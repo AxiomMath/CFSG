@@ -6,6 +6,9 @@ import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 import CFSG.GroupTheory.QuasiDihedralFusion.OddKernel
 import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowSupplements
 import CFSG.LocalAnalysis.SignalizerFunctor.PrimeValueHull
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.SignalizerFunctor.PrimeValueHull
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -19,24 +22,6 @@ variable {H : Type*} [Group H] {p : ℕ}
 section Coprime
 
 variable [Finite H]
-
-theorem exists_invariant_isSylowOf_ge_of_coprime {q r : ℕ} (hq : q.Prime) (hr : r.Prime)
-    {A K P : Subgroup H} (hA : IsPGroup q A) (hAK : A ≤ normalizer (K : Set H))
-    (hK : ¬ q ∣ Nat.card K) (hPK : P ≤ K) (hP : IsPGroup r P)
-    (hAP : A ≤ normalizer (P : Set H)) :
-    ∃ R : Subgroup H, IsSylowOf r R K ∧ P ≤ R ∧ A ≤ normalizer (R : Set H) := by
-  let _action := CFSG.SignalizerFunctor.Helpers.conjugationAction A K hAK
-  obtain ⟨Q, hPQ, hQ⟩ := CFSG.SignalizerFunctor.Helpers.invariant_sylow_containing q r hq hr hA
-    ((Nat.Prime.coprime_iff_not_dvd hq).mpr hK) (P.subgroupOf K) hP.comap_subtype
-    (CFSG.SignalizerFunctor.Helpers.normalized_subgroup_invariant_subgroup A K P hAK hAP)
-  refine ⟨(Q : Subgroup K).map K.subtype, ⟨Q, rfl⟩, ?_, ?_⟩
-  · rw [← Subgroup.map_subgroupOf_eq_of_le hPK]
-    exact Subgroup.map_mono hPQ
-  · apply CFSG.SignalizerFunctor.Helpers.invariant_subgroup_map_normalized A K hAK
-    change ∀ a : A, ∀ x ∈ (Q : Subgroup K), a • x ∈ (Q : Subgroup K)
-    intro a x hx
-    have hmem := Subgroup.smul_mem_pointwise_smul x a (Q : Subgroup K) hx
-    rwa [← Sylow.pointwise_smul_def, hQ a] at hmem
 
 end Coprime
 
@@ -69,7 +54,7 @@ theorem odd_card_sup_oddCore (hp : p ≠ 2) {R : Subgroup H} (hR : IsPGroup p R)
   have h1 := Subgroup.relIndex_mul_card (oddCore H) (R ⊔ oddCore H)
   rw [inf_eq_left.mpr le_sup_right, relIndex_sup_right] at h1
   rw [← h1]
-  refine Odd.mul ?_ (odd_card_oddCore (H := H))
+  refine Odd.mul ?_ (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := H))
   obtain ⟨k, hk⟩ := hR.exists_card_eq
   have hdvd : (oddCore H).relIndex R ∣ p ^ k := hk ▸ Subgroup.relIndex_dvd_card _ _
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hpp).mp hdvd
@@ -218,38 +203,12 @@ theorem relIndex_sup_dvd_relIndex {A B K : Subgroup H} [K.Normal] (hAB : A ≤ B
   rw [Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hne) key]
   exact dvd_mul_left _ _
 
-omit [Finite H] [Fact p.Prime] in
-theorem mem_normalizer_of_conj_mem {g : H} {K : Subgroup H} (h1 : ∀ k ∈ K, g * k * g⁻¹ ∈ K)
-    (h2 : ∀ k ∈ K, g⁻¹ * k * g ∈ K) : g ∈ normalizer (K : Set H) := by
-  rw [mem_normalizer_iff]
-  intro k
-  refine ⟨h1 k, fun hk => ?_⟩
-  have := h2 _ hk
-  simpa [mul_assoc] using this
-
 omit [Finite H] in
 theorem odd_card_of_isPGroup (hp : p ≠ 2) {G : Type*} [Group G] [Finite G] {X : Subgroup G}
     (hX : IsPGroup p X) : Odd (Nat.card X) := by
   obtain ⟨k, hk⟩ := hX.exists_card_eq
   rw [hk]
   exact ((Fact.out : p.Prime).odd_of_ne_two hp).pow
-
-omit [Finite H] in
-theorem card_comap_mk' (N : Subgroup H) [N.Normal] (V : Subgroup (H ⧸ N)) :
-    Nat.card (V.comap (QuotientGroup.mk' N)) = Nat.card N * Nat.card V := by
-  have hNV : N ≤ V.comap (QuotientGroup.mk' N) := by
-    intro n hn
-    rw [mem_comap, QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff n).mpr hn]
-    exact one_mem _
-  have h1 := relIndex_mul_card N (V.comap (QuotientGroup.mk' N))
-  rw [inf_eq_left.mpr hNV] at h1
-  have h2 : N.relIndex (V.comap (QuotientGroup.mk' N)) = Nat.card V := by
-    have h := relIndex_comap (H := (⊥ : Subgroup (H ⧸ N))) (QuotientGroup.mk' N)
-      (V.comap (QuotientGroup.mk' N))
-    rw [MonoidHom.comap_bot, QuotientGroup.ker_mk', map_comap_eq_self_of_surjective
-      (QuotientGroup.mk'_surjective N), relIndex_bot_left] at h
-    exact h
-  rw [← h1, h2, mul_comm]
 
 theorem IsMaximalPSignalizer.exists_sylow_le_normalizer_of_not_sq_dvd (hp : p ≠ 2)
     {D R : Subgroup H} (hD : IsPGroup 2 D) (hR : IsMaximalPSignalizer D p R)
@@ -301,7 +260,7 @@ theorem IsMaximalPSignalizer.exists_sylow_le_normalizer_of_not_sq_dvd (hp : p �
     have := mul_mem hcR hr
     simpa using this
   intro x hx
-  exact mem_normalizer_of_conj_mem (hconj x hx) (fun r hr => by
+  exact r5e_mem_normalizer_of_conj (hconj x hx) (fun r hr => by
     simpa using hconj x⁻¹ (inv_mem hx) r hr)
 
 theorem IsMaximalPSignalizer.covers_of_signalizerCover_oddCore (hp : p ≠ 2)
@@ -317,10 +276,10 @@ theorem IsMaximalPSignalizer.covers_of_signalizerCover_oddCore (hp : p ≠ 2)
     set Y := (pCore p (H ⧸ K)).comap (QuotientGroup.mk' K) with hY
     have hYn : Y.Normal := (pCore_normal (p := p) (G := H ⧸ K)).comap _
     have hYodd : Odd (Nat.card Y) := by
-      rw [hY, card_comap_mk' K]
+      rw [hY, HardMathSupport.Timmesfeld.Balance.Alt.card_comap_mk K]
       refine Odd.mul ?_ (odd_card_of_isPGroup hp (pCore_isPGroup (p := p) (G := H ⧸ K)))
-      exact Odd.of_dvd_nat (odd_card_oddCore (H := H)) (card_dvd_of_le hKO)
-    exact hR.isSylowOf_inf_of_le_oddCore hp hD (le_oddCore_of_normal hYn hYodd)
+      exact Odd.of_dvd_nat (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := H)) (card_dvd_of_le hKO)
+    exact hR.isSylowOf_inf_of_le_oddCore hp hD (ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hYn hYodd)
   ·
     obtain ⟨L₀, hL₀, hV⟩ := hcov
     have hRodd : Odd (Nat.card (R.map φ)) := odd_card_of_isPGroup hp (hR.1.1.map φ)
@@ -329,8 +288,8 @@ theorem IsMaximalPSignalizer.covers_of_signalizerCover_oddCore (hp : p ≠ 2)
     obtain ⟨V, hRV, hVodd, hDV, hidx⟩ := hV (R.map φ) hRodd hDR
     set W := V.comap φ with hW
     have hWodd : Odd (Nat.card W) := by
-      rw [hW, hφ, card_comap_mk']
-      exact (odd_card_oddCore (H := H)).mul hVodd
+      rw [hW, hφ, HardMathSupport.Timmesfeld.Balance.Alt.card_comap_mk]
+      exact (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := H)).mul hVodd
     have hDW : D ≤ normalizer (W : Set H) :=
       (Subgroup.map_le_iff_le_comap.mp hDV).trans (le_normalizer_comap φ)
     have hRW : R ≤ W := (le_comap_map φ R).trans (comap_mono hRV)
@@ -412,7 +371,7 @@ theorem card_solvableRadical_of_eq {S : Sylow 2 H}
   have hZ2 : IsPGroup 2 Z := (S.isPGroup.to_subgroup _).map _
   have hOZ : oddCore H ⊓ Z = ⊥ := by
     have hodd : Odd (Nat.card (oddCore H ⊓ Z : Subgroup H)) :=
-      Odd.of_dvd_nat (odd_card_oddCore (H := H)) (card_dvd_of_le inf_le_left)
+      Odd.of_dvd_nat (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := H)) (card_dvd_of_le inf_le_left)
     obtain ⟨k, hk⟩ := (hZ2.to_le inf_le_right).exists_card_eq
     rcases k with _ | k
     · exact card_eq_one.mp (by simpa using hk)
@@ -495,14 +454,14 @@ theorem IsMaximalPSignalizer.normal_or_covers_of_solvableRadical (hp : p ≠ 2)
       rw [isSylowOf_iff]
       refine ⟨hZS.trans hSW, (S.isPGroup.to_subgroup _).map _, ?_⟩
       have h1 := relIndex_mul_card Z W
-      rw [inf_eq_left.mpr (hZS.trans hSW), hW, hφ, card_comap_mk',
+      rw [inf_eq_left.mpr (hZS.trans hSW), hW, hφ, HardMathSupport.Timmesfeld.Balance.Alt.card_comap_mk,
         card_solvableRadical_of_eq hrad] at h1
       have h2 : Z.relIndex W = Nat.card (oddCore H) * Nat.card V := by
         apply Nat.eq_of_mul_eq_mul_right (Nat.card_pos (α := Z))
         rw [h1]
         ring
       rw [h2]
-      exact ((odd_card_oddCore (H := H)).mul hVodd).not_two_dvd_nat
+      exact ((GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := H)).mul hVodd).not_two_dvd_nat
     obtain ⟨T, hT⟩ := hZW.exists_sylow_eq_subgroupOf
     have hTcyc : IsCyclic T := by
       have e : (T : Subgroup W) ≃* Z :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Sporadic.Schreier.TitsPrim
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -41,7 +42,7 @@ theorem exists_titsHFlag_eq {j : Fin 8775} (hj : j ∈ titsF5) : ∃ h : titsH, 
   have hcard : (MulAction.orbit titsH (0 : Fin 8775)).ncard = 5 := by
     rw [← MulAction.index_stabilizer, hstab]
     have h1 := Subgroup.card_mul_index (titsS.subgroupOf titsH)
-    rw [card_subgroupOf_eq titsS_le_titsH, card_titsS, card_titsH] at h1
+    rw [natCard_subgroupOf titsS_le_titsH, card_titsS, card_titsH] at h1
     omega
   have heq := Set.eq_of_subset_of_ncard_le hsub (by rw [titsF5_ncard, hcard])
   rw [← heq] at hj
@@ -69,7 +70,7 @@ theorem not_normal_titsS : ¬ (titsS.subgroupOf titsH).Normal := by
     rw [← titsH5_range_ker.2]
     exact hfix s hs
   have := Subgroup.card_le_of_le hle
-  rw [card_subgroupOf_eq titsS_le_titsH, card_subgroupOf_eq titsJ_le_titsH, card_titsS,
+  rw [natCard_subgroupOf titsS_le_titsH, natCard_subgroupOf titsJ_le_titsH, card_titsS,
     card_titsJ] at this
   omega
 
@@ -86,7 +87,7 @@ theorem mem_titsS_of_normalizes (g : titsH)
   have h1 : Nat.card S' ∣ Nat.card NS := Subgroup.card_dvd_of_le hle
   have h2 : Nat.card NS ∣ Nat.card titsH := Subgroup.card_subgroup_dvd_card NS
   have h3 : Nat.card S' < Nat.card NS := Subgroup.card_lt_of_lt hlt
-  rw [card_subgroupOf_eq titsS_le_titsH, card_titsS] at h1 h3
+  rw [natCard_subgroupOf titsS_le_titsH, card_titsS] at h1 h3
   rw [card_titsH] at h2
   obtain ⟨k, hk⟩ := h1
   have hk5 : k ≤ 5 := by
@@ -131,7 +132,7 @@ theorem eq_zero_of_titsS_fix {y : Fin 1755} (hy : ∀ s ∈ titsS, s y = y) : y 
   have h1 := Subgroup.card_mul_index (MulAction.stabilizer titsH y)
   rw [MulAction.index_stabilizer, card_titsH] at h1
   have h2 := Subgroup.card_le_of_le hstab
-  rw [card_subgroupOf_eq titsS_le_titsH, card_titsS] at h2
+  rw [natCard_subgroupOf titsS_le_titsH, card_titsS] at h2
   nlinarith
 
 theorem mem_titsS_of_normalizes_D {g : Equiv.Perm (Fin 1755)} (hgD : g ∈ titsD)

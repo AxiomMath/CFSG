@@ -4,6 +4,7 @@ public import Mathlib.Algebra.Group.Basic
 import Mathlib.Tactic.IntervalCases
 public import Mathlib.Algebra.Group.Commute.Defs
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -29,9 +30,6 @@ structure Rel3 (x y z : M) (j : ℕ) : Prop where
 @[expose] def conjT (j : ℕ) (s t : ℕ × ℕ × ℕ) : ℕ × ℕ × ℕ := mulT j (mulT j s t) (mulT j s s)
 
 @[expose] def Bd (t : ℕ × ℕ × ℕ) : Prop := t.1 < 3 ∧ t.2.1 < 3 ∧ t.2.2 < 3
-
-theorem pow_mod3 {g : M} (h : g ^ 3 = 1) (n : ℕ) : g ^ n = g ^ (n % 3) := by
-  conv_lhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, h, one_pow, one_mul]
 
 variable {x y z : M} {j : ℕ}
 
@@ -78,7 +76,7 @@ theorem f_mul (R : Rel3 x y z j) (t s : ℕ × ℕ × ℕ) : f x y z t * f x y z
   have hxz := R.cxz
   change x ^ a * y ^ b * z ^ c * (x ^ a' * y ^ b' * z ^ c') =
     x ^ ((a + a' + j * (c * b')) % 3) * y ^ ((b + b') % 3) * z ^ ((c + c') % 3)
-  rw [← pow_mod3 R.x3, ← pow_mod3 R.y3, ← pow_mod3 R.z3]
+  rw [← CFSG.pow_mod_three R.x3, ← CFSG.pow_mod_three R.y3, ← CFSG.pow_mod_three R.z3]
   calc x ^ a * y ^ b * z ^ c * (x ^ a' * y ^ b' * z ^ c')
       = x ^ a * y ^ b * (z ^ c * x ^ a') * y ^ b' * z ^ c' := by simp only [mul_assoc]
     _ = x ^ a * y ^ b * (x ^ a' * z ^ c) * y ^ b' * z ^ c' := by rw [← hxz a' c]

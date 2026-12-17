@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.OrthE1Steps
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -13,16 +14,6 @@ namespace KF11a
 section Basic
 
 variable {K : Type} [Field K] [CharP K 2]
-
-lemma exists_sqrt [Finite K] (c : K) : ∃ t : K, t * t = c := by
-  have hinj : Function.Injective (fun t : K => t * t) := by
-    intro s t hst
-    have hst' : s * s = t * t := hst
-    have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-    have h : (s - t) * (s - t) = 0 := by
-      linear_combination hst' + (t * t - s * t) * h2
-    exact sub_eq_zero.mp (mul_self_eq_zero.mp h)
-  exact Finite.surjective_of_injective hinj c
 
 lemma mat_add_self {ι : Type} [Fintype ι] [DecidableEq ι] (X : Matrix ι ι K) :
     X + X = 0 := by
@@ -105,12 +96,12 @@ lemma core_iso [Finite K] (Q T : Matrix ι ι K) (hQ : Matrix.transpose Q = Q)
     intro h
     rw [h, finrank_top, hfin] at hSfin
     omega
-  obtain ⟨w2, -, hw2S⟩ := _root_.IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hSne)
+  obtain ⟨w2, -, hw2S⟩ := _root_.exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hSne)
   have hw2L : w2 ∉ L := fun h => hw2S (Submodule.mem_sup_left h)
   obtain ⟨x0, hx0q, hx0L⟩ : ∃ x0 : ι → K, x0 ⬝ᵥ (Q *ᵥ x0) = 0 ∧ Q *ᵥ x0 ≠ 0 := by
     by_cases hb : w2 ⬝ᵥ (Q *ᵥ w2) = 0
     · exact ⟨w2, hb, fun h => hw2L ((memL w2).mpr h)⟩
-    · obtain ⟨t, ht⟩ := exists_sqrt ((w1 ⬝ᵥ (Q *ᵥ w1)) * (w2 ⬝ᵥ (Q *ᵥ w2))⁻¹)
+    · obtain ⟨t, ht⟩ := exists_mul_self_eq ((w1 ⬝ᵥ (Q *ᵥ w1)) * (w2 ⬝ᵥ (Q *ᵥ w2))⁻¹)
       have ht0 : t ≠ 0 := by
         rintro rfl
         rw [zero_mul] at ht
@@ -272,7 +263,8 @@ lemma range_eq_of_sq_zero {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [
     simp only [LinearMap.mem_ker, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hNN,
       Matrix.zero_mulVec]
   have hrk := LinearMap.finrank_range_add_finrank_ker N.mulVecLin
-  have hr' : Module.finrank K (LinearMap.range N.mulVecLin) = 2 := hr
+  have hr' : Module.finrank K (LinearMap.range N.mulVecLin) = 2 := by
+    rw [Matrix.finrank_range_mulVecLin]; exact hr
   have heq : LinearMap.range N.mulVecLin = LinearMap.ker N.mulVecLin :=
     Submodule.eq_of_le_of_finrank_eq hle (by omega)
   have hwk : w ∈ LinearMap.ker N.mulVecLin := by
@@ -348,7 +340,8 @@ lemma c2_pow_four [Finite K] (G H : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K
     exact hiff v
   have hkerN : Module.finrank K (LinearMap.ker N.mulVecLin) = 2 := by
     have hrk := LinearMap.finrank_range_add_finrank_ker N.mulVecLin
-    have hr' : Module.finrank K (LinearMap.range N.mulVecLin) = 2 := hrank
+    have hr' : Module.finrank K (LinearMap.range N.mulVecLin) = 2 := by
+      rw [Matrix.finrank_range_mulVecLin]; exact hrank
     have hfin : Module.finrank K (Fin 2 ⊕ Fin 2 → K) = 4 := by
       rw [Module.finrank_fintype_fun_eq_card, hcard]
     omega

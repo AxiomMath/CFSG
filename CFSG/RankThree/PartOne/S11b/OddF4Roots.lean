@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Chevalley.RootDiagonalTorusWords
 public import CFSG.RankThree.CentralCover.SteinbergBNCoverPairingCore
 public import CFSG.LieType.Chevalley.RootCommutatorReduction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -95,7 +97,7 @@ theorem oddF4SixGens_comm {s t : (Module.End K (RootModule Tag.F4 K))ˣ}
 theorem oddF4SixU_comm {x y : (Module.End K (RootModule Tag.F4 K))ˣ} (hx : x ∈ oddF4SixU K)
     (hy : y ∈ oddF4SixU K) : x * y = y * x := by
   rw [oddF4SixU_eq_closure] at hx hy
-  exact (CFSG.RankThree.CentralCover.commute_of_mem_closure
+  exact (commute_of_mem_closure_pairwise
     (fun s hs t ht => oddF4SixGens_comm K hs ht) hx hy).eq
 
 theorem oddF4SixU_pow {p : ℕ} [Fact p.Prime] [CharP K p]
@@ -187,7 +189,7 @@ theorem oddF4SixTorus_ne_one (h2 : (2 : K) ≠ 0) : oddF4SixTorus K ≠ 1 := by
   simp only [one_apply_eq_self] at h4
   rw [rootDiag_single] at h4
   have h5 := congrArg (fun x : RootModule Tag.F4 K => x b) h4
-  simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h5
+  simp only [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h5
   have h6 : rootChar (oddF4SixSign K) (labelWt Tag.F4 b) = -1 := by
     rw [oddF4SixSign_rootChar_eq]
     change (-1 : Kˣ) ^ (Pi.single oddF4SixIdx (1 : ℤ) : Fin Tag.F4.rank → ℤ) oddF4SixIdx = -1

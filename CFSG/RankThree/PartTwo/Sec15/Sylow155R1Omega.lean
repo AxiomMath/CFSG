@@ -20,6 +20,8 @@ import CFSG.RankThree.PartTwo.Sec15.Item1514Steps1515
 import CFSG.RankThree.PartTwo.Sec15.Item1513StepsProofTransv
 import CFSG.RankThree.LocalRank.SolvablePrimeComplementCore
 import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.CharZero.Quotient
 
 public section
 
@@ -30,50 +32,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
   CFSG.RankThree.PartTwo.Sec15.Proof1511
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem res1_commute_of_threeElem_normalizer {c w : G} (hc3 : c ^ 3 = 1) {m : ℕ}
-    (hw : w ^ 3 ^ m = 1) (hN : w ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G)) :
-    w * c = c * w := by
-  have hwc : w * c * w⁻¹ ∈ Subgroup.zpowers c :=
-    (Subgroup.mem_normalizer_iff.mp hN c).mp (Subgroup.mem_zpowers c)
-  obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp hwc
-  have hjmod : c ^ j = c ^ (j % 3) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv j 3, zpow_add, zpow_mul]
-    rw [show ((3 : ℤ)) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast, hc3, one_zpow, mul_one]
-  rw [hjmod] at hj
-  obtain h0 | h1 | h2 : j % 3 = 0 ∨ j % 3 = 1 ∨ j % 3 = 2 := by omega
-  · rw [h0, zpow_zero] at hj
-    have : c = 1 := by
-      have e : c = w⁻¹ * (w * c * w⁻¹) * w := by group
-      rw [e, ← hj]
-      group
-    rw [this, mul_one, one_mul]
-  · rw [h1, zpow_one] at hj
-    calc w * c = w * c * w⁻¹ * w := by group
-      _ = c * w := by rw [← hj]
-  · rw [h2] at hj
-    have hinv : w * c * w⁻¹ = c⁻¹ := by
-      rw [← hj]
-      have : c ^ (2 : ℤ) = c⁻¹ * c ^ 3 := by group
-      rw [this, hc3, mul_one]
-    have hw2 : w ^ 2 * c = c * w ^ 2 := by
-      have e : w ^ 2 * c * (w ^ 2)⁻¹ = w * (w * c * w⁻¹) * w⁻¹ := by
-        rw [sq]
-        group
-      have e2 : w ^ 2 * c * (w ^ 2)⁻¹ = c := by
-        rw [e, hinv]
-        have : w * c⁻¹ * w⁻¹ = (w * c * w⁻¹)⁻¹ := by group
-        rw [this, hinv, inv_inv]
-      calc w ^ 2 * c = w ^ 2 * c * (w ^ 2)⁻¹ * w ^ 2 := by group
-        _ = c * w ^ 2 := by rw [e2]
-    obtain ⟨t, ht⟩ : ∃ t, 3 ^ m + 1 = 2 * t := by
-      obtain ⟨u, hu⟩ : Odd (3 ^ m) := Odd.pow (by decide)
-      exact ⟨u + 1, by omega⟩
-    have hwt : w = (w ^ 2) ^ t := by
-      rw [← pow_mul, ← ht, pow_succ, hw, one_mul]
-    rw [hwt]
-    exact (Commute.pow_left (show Commute (w ^ 2) c from hw2) t).eq
 
 
 theorem card_inf_irreducible_of_a7_m22 (h131 : Item131) {A L : Subgroup G} {c : G}
@@ -139,7 +97,7 @@ theorem mem_centralizer_of_threeElem_of_a7_m22 (h131 : Item131) {A L : Subgroup 
   obtain ⟨x, hx⟩ := hinn σ ⟨v, hσ3⟩
   have hx3 : x ^ 3 = 1 := by
     refine hexp x ⟨v, ?_⟩
-    apply KFacts.KS14.conj_injective_of_center_eq_bot hZ
+    apply conj_injective_of_center_bot hZ
     rw [map_pow, ← hx, hσ3, map_one]
   set π := QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L) with hπ
   set E := ((A ⊓ L).subgroupOf L).map π with hE

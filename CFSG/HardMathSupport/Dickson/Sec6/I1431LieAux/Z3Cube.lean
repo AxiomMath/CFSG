@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431LieAux.Inner
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431LieAux.Z3CubeLift
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Aux.Cube
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Quasithin.Vol2.F134Orders
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
 
 public section
 
@@ -112,9 +115,9 @@ theorem Y1431Cfg.exists_elemAbelian_27 (h0 : L2CentreThree) {V : InndiagVocab} {
     rw [Subgroup.coe_pow, Subgroup.coe_one]
     exact c.elemAbelian.2 _ hzÂ
   have hτ3 : τ ^ 3 = 1 := by rw [hτ, ← map_pow, hγ3, map_one]
-  have hQ := isQuasisimple_barOf_of_glaPComponent Nat.prime_three c.comp
+  have hQ := Timmesfeld.Coordinator.isQuasisimple_barOf Nat.prime_three c.comp
   have hO : GLAPPrimeCore 3 (barOf 3 J) = ⊥ := glaPPrimeCore_quotient_eq_bot Nat.prime_three
-  have hZp : IsPGroup 3 (Subgroup.center (barOf 3 J)) := isPGroup_center_of_core_eq_bot hO
+  have hZp : IsPGroup 3 (Subgroup.center (barOf 3 J)) := LocalAnalysis.GLTheoremA.SFM5.isPGroup_center_of_glaPPrimeCore_eq_bot hO
   obtain ⟨F, hFf, hFfin, θ, F₀, hF₀f, hF₀fin, h4, hqcube, ⟨ee⟩, hβ1⟩ :=
     fieldAut_cube_facts hU hF hQ hτ3 hτ1 hfld c.typeL2 c.not_dvd c.ne_eight
   have hZ : Subgroup.center (barOf 3 J) = ⊥ := by
@@ -122,7 +125,7 @@ theorem Y1431Cfg.exists_elemAbelian_27 (h0 : L2CentreThree) {V : InndiagVocab} {
     obtain ⟨F', hF'f, hF'fin, hF'card, ⟨e'⟩⟩ := c.typeL2
     have h9 := h0 (barOf 3 J) hQ hZp hZ F' ⟨e'⟩
     exact l2fld_not_cube_nine (Nat.card F₀) (hqcube.symm.trans (hF'card.symm.trans h9))
-  have h3dvd : 3 ∣ Nat.card (StatedProj (StatedSL 2 F₀)) := l2fld_three_dvd_card_psl2
+  have h3dvd : 3 ∣ Nat.card (StatedProj (StatedSL 2 F₀)) := Quasithin.F134.three_dvd_card_statedProj_statedSL_two
   obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' 3 h3dvd
   set β := MulAut.congr θ (centerDescend (barOf 3 J) τ) with hβ
   let w : ↥(Lemma510Ns.fixSub β) := ee.symm u
@@ -193,7 +196,7 @@ theorem Y1431Cfg.exists_elemAbelian_27 (h0 : L2CentreThree) {V : InndiagVocab} {
     have := not_isInnerAut_descend_of_fieldAut hU hF hQ hτ3 hτ1 hfld c.typeL2 c.not_dvd
       c.ne_eight
     rintro ⟨u, hu⟩
-    exact this ⟨QuotientGroup.mk u, by rw [← hu, CFSG.HardMathSupport.Solomon.Coordinator.centerDescend_conj]⟩
+    exact this ⟨QuotientGroup.mk u, by rw [← hu, RankThree.PartTwo.KFacts.centerDescend_conj]⟩
   have hm3 : m ^ 3 = 1 := by
     rw [hm, ← QuotientGroup.mk_pow, ht3]
     rfl
@@ -225,7 +228,7 @@ theorem Y1431Cfg.exists_elemAbelian_27 (h0 : L2CentreThree) {V : InndiagVocab} {
       refine ⟨(m ^ j)⁻¹, ?_⟩
       rw [map_inv, map_zpow, ← eq_inv_of_mul_eq_one_right hΨw]
     have hk3 : (3 : ℤ) ∣ k := three_dvd_of_isInnerAut_zpow hτ3 hnotinner hk_inner
-    have hτk : τ ^ k = 1 := zpow_eq_one_of_dvd_three hτ3 hk3
+    have hτk : τ ^ k = 1 := zpow_eq_one_of_three_dvd hτ3 hk3
     rw [hτk, mul_one] at hΨw
     have hmj : m ^ j = 1 := by
       have h1 : MulAut.conj (m ^ j) = 1 := by rw [map_zpow]; exact hΨw
@@ -246,7 +249,7 @@ theorem Y1431Cfg.exists_elemAbelian_27 (h0 : L2CentreThree) {V : InndiagVocab} {
       have : (t : Y) ^ 3 = 1 := by
         have := congrArg Subtype.val ht3
         simpa using this
-      exact zpow_eq_one_of_dvd_three this hj3
+      exact zpow_eq_one_of_three_dvd this hj3
     have hzk : z ^ k ∈ Subgroup.center Y := by
       obtain ⟨k', rfl⟩ := hk3
       rw [zpow_mul]

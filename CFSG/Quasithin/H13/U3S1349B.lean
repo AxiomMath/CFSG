@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.U3S1349A
 public import CFSG.Quasithin.H13.U3S1349S
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -28,7 +29,7 @@ theorem relIndex_eq_three_of_quot {K S : Subgroup G} (hK : quasithinO2QuotientIs
   have h6 : (pCoreOf 2 K).relIndex K = 6 := by
     rw [relIndex_pCoreOf_of_quot hK, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
     rfl
-  have hOS : pCoreOf 2 K ≤ S := pCoreOf_two_le_of_isSylowTwoOf hS
+  have hOS : pCoreOf 2 K ≤ S := F53Push.pCoreOf_le_of_sylow hS
   have hm := relIndex_mul_relIndex (pCoreOf 2 K) S K hOS hS.1
   rw [h6] at hm
   have hodd : ¬ 2 ∣ S.relIndex K := hS.2.2
@@ -40,7 +41,7 @@ theorem relIndex_eq_three_of_quot {K S : Subgroup G} (hK : quasithinO2QuotientIs
   · exfalso
     have hKS : K ≤ S := relIndex_eq_one.1 h
     have hKO : K ≤ pCoreOf 2 K :=
-      CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _ le_rfl
+      RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _ le_rfl
         ((normal_subgroupOf_iff_le_normalizer le_rfl).2 le_normalizer) (hS.2.1.to_le hKS)
     have : (pCoreOf 2 K).relIndex K = 1 := relIndex_eq_one.2 hKO
     omega
@@ -66,13 +67,13 @@ theorem quot_S3_sup {K T : Subgroup G} (hTK : T ≤ normalizer (K : Set G))
     have := A4.isSylowTwoOf_inf_normal hTsyl le_sup_left (sup_le le_normalizer hTK)
     rwa [inf_comm] at this
   have h3 : (K ⊓ T).relIndex K = 3 := relIndex_eq_three_of_quot hK hsyl
-  have h3' : T.relIndex (K ⊔ T) = 3 := by rw [relIndex_sup_eq hTK, h3]
+  have h3' : T.relIndex (K ⊔ T) = 3 := by rw [burnsideF429_relIndex_sup hTK, h3]
   refine ⟨quot_S3_of_index_three hTsyl h3' fun hN => ?_, h3'⟩
   have hKT : K ⊓ T ≤ pCoreOf 2 K := by
-    refine CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _
+    refine RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _
       inf_le_left ?_ (hTsyl.2.1.to_le inf_le_right)
     refine (normal_subgroupOf_iff_le_normalizer inf_le_left).2 fun k hk => ?_
-    exact mem_normalizer_inf (le_normalizer hk) (hN (le_sup_left (b := T) hk))
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hk) (hN (le_sup_left (b := T) hk))
   have h6 : (pCoreOf 2 K).relIndex K = 6 := by
     rw [relIndex_pCoreOf_of_quot hK, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
     rfl
@@ -82,7 +83,7 @@ theorem quot_S3_sup {K T : Subgroup G} (hTK : T ≤ normalizer (K : Set G))
 
 theorem oTwoRes_sup_eq {K T : Subgroup G} (hT : IsPGroup 2 T)
     (hTK : T ≤ normalizer (K : Set G)) : oTwoRes (K ⊔ T) = oTwoRes K := by
-  refine le_antisymm ?_ (oTwoRes_mono' le_sup_left)
+  refine le_antisymm ?_ (ASVolI.burnsideF4j_oTwoRes_mono le_sup_left)
   have hle : oTwoRes (K ⊔ T) ≤ K := oTwoRes_le_of_le_sup le_rfl hT hTK
   refine (closure_le _).2 fun x hx => subset_closure ⟨hle (subset_closure hx), hx.2⟩
 
@@ -104,7 +105,7 @@ theorem card_le_two_mul_inf_centralizer {V Z I T : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨φ, hφ, hker⟩ := id hI
   have hkerC : ∀ i : ↥I, φ i = 1 → (i : G) ∈ centralizer (V : Set G) := fun i h =>
-    hOI ((map_eq_one_iff_of_ker hker i).1 h)
+    hOI ((SBc17.map_eq_one_iff_mem_pCoreOf hker i).1 h)
   have hcV : ∀ c ∈ centralizer (V : Set G), ∀ v ∈ V, c * v * c⁻¹ = v := by
     intro c hc v hv
     rw [(mem_centralizer_iff.mp hc v hv).symm, mul_inv_cancel_right]
@@ -115,7 +116,7 @@ theorem card_le_two_mul_inf_centralizer {V Z I T : Subgroup G}
     have hcon' : ∀ s : ↥I, (s : G) ∈ T → φ s = 1 := fun s hs =>
       by_contra fun h => hcon ⟨s, hs, h⟩
     have hle : I ⊓ T ≤ pCoreOf 2 I := fun x hx =>
-      (map_eq_one_iff_of_ker hker ⟨x, hx.1⟩).1 (hcon' ⟨x, hx.1⟩ hx.2)
+      (SBc17.map_eq_one_iff_mem_pCoreOf hker ⟨x, hx.1⟩).1 (hcon' ⟨x, hx.1⟩ hx.2)
     have h3 := relIndex_eq_three_of_quot hI hsyl
     have h6 : (pCoreOf 2 I).relIndex I = 6 := by
       rw [relIndex_pCoreOf_of_quot hI, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]

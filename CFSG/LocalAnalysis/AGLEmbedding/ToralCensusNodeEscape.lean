@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusNodeWitness
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusNodeGroup
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrStruct
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrFrattini
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -49,7 +50,7 @@ theorem exists_conj_mem_rankOne_of_single [Finite K] [Finite Y] (h : BorelQuotie
       rw [Set.mem_singleton_iff.1 hj]
       exact le_sup_of_le_right le_sup_left
   have hTN : T ≤ Subgroup.normalizer ((Li ⊔ R : Subgroup Y) : Set Y) := fun t ht =>
-    ParabAutIrr.mem_normalizer_sup
+    i183_mem_normalizer_sup
       (((Subgroup.map_mono (iSup_torus_le_normalizer_rankOne h.ct i)).trans
         (Subgroup.le_normalizer_map π)) ht)
       (((Subgroup.map_mono (iSup_torus_le_normalizer_posUnipotentExcept h.ct i)).trans

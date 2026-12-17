@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.WeakCT.F4
 public import CFSG.RankThree.PartOne.CTP.SpEven
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCRecognition
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -13,7 +14,7 @@ open CFSG.LieType CFSG.LieType.Universal CFSG.Timmesfeld CFSG.Blueprint CFSG.Blu
   CFSG.Assembly.LowTwoRank
 open CFSG.ClassicalInvolution.Models.SymplecticPairs (SymplecticBlockStandardPair
   linearBlockStandardPair_subgroupOf symplecticBlockStandardPair_subgroupOf
-  linearBlockStandardPair_le_sup symplecticBlockStandardPair_le_sup iSup_subgroupOf_eq_top)
+  linearBlockStandardPair_le_sup symplecticBlockStandardPair_le_sup)
 
 theorem weakCT_f4_even
     (f : ℕ) (hadm : StatedLieAdmissible .F4 0 2 f) {F : Type} [Field F]
@@ -87,7 +88,7 @@ theorem weakCT_f4_subgroup_even
   set Gs : Subgroup G := ⨆ k, U k with hGs
   have hUle : ∀ k, U k ≤ Gs := fun k => le_iSup U k
   obtain ⟨Ψ', hsurj, hker, -, -, -, hblk⟩ := weakCT_f4_even f hadm
-    hF hq (U := fun k => (U k).subgroupOf Gs) (iSup_subgroupOf_eq_top U)
+    hF hq (U := fun k => (U k).subgroupOf Gs) (iSup_subgroupOf_self U)
     (fun i j hij x hx y hy => Subtype.ext (hcomm i j hij x.1 hx y.1 hy))
     (fun i j hij hi1 => by
       obtain ⟨W, hW⟩ := hpair i j hij hi1

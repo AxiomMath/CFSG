@@ -8,6 +8,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 public import Mathlib.Algebra.Group.Subgroup.Pointwise
 
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 namespace CFSG
 end CFSG

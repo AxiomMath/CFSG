@@ -45,7 +45,7 @@ theorem ks142L3HessGenNine_of_model (hM : KS142L3HessGenNineModel) : KS142L3Hess
     intro b hb hb1
     refine le_sSup ⟨?_, ?_⟩
     · rw [Subgroup.card_map_of_injective Φ.injective]
-      exact not_dvd_card_inSubgroup_theta _
+      exact Sec11.not_three_dvd_card_inSubgroup_theta _
     · rw [thetaC_map_equiv]
       refine le_trans (fun x hx => ?_)
         (CFSG.RankThree.PartOne.Vanish.le_normalizer_inSubgroup_aschbacherSolvableCore 3 _)

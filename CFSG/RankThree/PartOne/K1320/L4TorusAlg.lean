@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.K1320.L4Torus
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -277,7 +279,7 @@ theorem relIndex_torusF_one_three {r : ℕ} (hr : r.Prime) (_hr2 : r ≠ 2)
   · rintro ⟨hc, -, h01⟩
     have h : ((y 0 : rootsOfUnity r K) : Kˣ) = (y 1 : rootsOfUnity r K) := Units.ext hc
     have h0 : ((y 0 : rootsOfUnity r K) : Kˣ) = 1 := by
-      apply sq_units_eq_one
+      apply units_eq_one_of_sq_eq_one
       rw [pow_two]
       nth_rewrite 2 [h]
       exact h01

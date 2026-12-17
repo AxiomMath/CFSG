@@ -130,3 +130,84 @@ theorem isSimpleGroup_statedProj_of_eq (hQ : ⇑Q = Q₀)
 end Proj
 
 end CFSG.ClassicalGroups.Orthogonal
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80
+open CFSG.Open
+open CFSG.ClassicalGroups.Orthogonal
+open QuadraticMap
+open scoped Matrix commutatorElement
+variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
+
+public theorem commute_of_mem_derivedOrthogonal {Q : QuadraticForm K (ι → K)} {Q₀ : (ι → K) → K}
+    (hQ : ⇑Q = Q₀) (f : (ι → K) →+ (ι → K))
+    (hf : ∀ A ∈ StatedOmega Q₀, ∀ v, f ((A : Matrix ι ι K) *ᵥ v) = (A : Matrix ι ι K) *ᵥ f v)
+    {g : (ι → K) ≃ₗ[K] (ι → K)}
+    (hg : g ∈ ⁅TauCeti.QuadraticMap.orthogonalGroup Q,
+      TauCeti.QuadraticMap.orthogonalGroup Q⁆) (v : ι → K) : f (g v) = g (f v) := by
+  obtain ⟨A, hAg⟩ : ∃ A : GL ι K, toLinEquiv ι K A = g :=
+    ⟨(toLinEquiv ι K).symm g, (toLinEquiv ι K).apply_symm_apply g⟩
+  have hA : A ∈ StatedOmega Q₀ := by
+    rw [statedOmega_eq_comap hQ, Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, hAg]
+    exact hg
+  have hgA : ∀ w, g w = (A : Matrix ι ι K) *ᵥ w := fun w => by rw [← hAg, toLinEquiv_apply]
+  rw [hgA v, hf A hA v, hgA (f v)]
+
+end CFSG.RankThree.GF2n.Stroth80
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.OmSeven
+open CFSG.Open
+open CFSG.ClassicalGroups.Orthogonal
+open QuadraticMap
+variable {K : Type} [Field K]
+
+public theorem toLinEquiv_mem_orthogonalGroup_of_mem_statedOmega {ι : Type} [Fintype ι] [DecidableEq ι]
+    {Q : QuadraticForm K (ι → K)} {Q₀ : (ι → K) → K} (hQ : ⇑Q = Q₀) {A : GL ι K}
+    (hA : A ∈ StatedOmega Q₀) :
+    toLinEquiv ι K A ∈ TauCeti.QuadraticMap.orthogonalGroup Q := by
+  rw [statedOmega_eq_comap hQ, Subgroup.mem_comap] at hA
+  have hle : ⁅TauCeti.QuadraticMap.orthogonalGroup Q, TauCeti.QuadraticMap.orthogonalGroup Q⁆ ≤
+      TauCeti.QuadraticMap.orthogonalGroup Q :=
+    Subgroup.commutator_le.mpr fun a ha b hb => by
+      rw [commutatorElement_def]
+      exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
+  exact hle hA
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.OmSeven
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open Subgroup
+open scoped commutatorElement Pointwise Matrix
+open CFSG.ClassicalGroups.Orthogonal
+
+public theorem elementaryGroup_le_commutator_of_perfect {K V : Type*} [Field K] [AddCommGroup V]
+    [Module K V] {Q : QuadraticForm K V} (hperf : Group.IsPerfect ↥(elementaryGroup Q)) :
+    elementaryGroup Q ≤ ⁅TauCeti.QuadraticMap.orthogonalGroup Q,
+      TauCeti.QuadraticMap.orthogonalGroup Q⁆ := by
+  have := hperf
+  calc elementaryGroup Q = ⁅elementaryGroup Q, elementaryGroup Q⁆ :=
+        (Subgroup.commutator_eq_self).symm
+    _ ≤ _ := Subgroup.commutator_mono (elementaryGroup_le_orthogonalGroup Q)
+        (elementaryGroup_le_orthogonalGroup Q)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.Quasithin.H13.L1294O
+open Module
+open CFSG.ClassicalGroups.Orthogonal
+
+public theorem scalars_eq_bot {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] :
+    scalars (ZMod 2) V = ⊥ := by
+  rw [eq_bot_iff]
+  intro g hg
+  obtain ⟨c, hc⟩ := (mem_scalars).1 hg
+  rcases (by decide : ∀ c : ZMod 2, c = 0 ∨ c = 1) c with rfl | rfl
+  ·
+    refine (Subgroup.mem_bot).2 (LinearEquiv.ext fun v => ?_)
+    have h1 : v = 0 := g.injective (by rw [hc v, zero_smul, map_zero])
+    rw [h1, map_zero]
+    rfl
+  · exact (Subgroup.mem_bot).2 (LinearEquiv.ext fun v => by rw [hc v, one_smul]; rfl)
+
+end CFSG.Quasithin.H13.L1294O

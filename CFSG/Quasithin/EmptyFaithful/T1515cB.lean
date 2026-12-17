@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.C2Thirteen
 public import CFSG.Quasithin.Background.C1PackC19
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,9 +26,9 @@ theorem isBlock2_conjByElt_of_normalizer1515c {H B : Subgroup G} (hB : IsBlock2 
   have hsubH : IsSubnormal H H' :=
     A3.subnormal_of_normal hHH' ((Subgroup.normal_subgroupOf_iff_le_normalizer hHH').mpr hH'N)
   have hBH : B ≤ H := hB.2.1
-  have hsubB : IsSubnormal B H' := A3.subnormal_trans (IsBlock2.isSubnormal hB) hsubH
+  have hsubB : IsSubnormal B H' := LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (IsBlock2.isSubnormal hB) hsubH
   have hB' : IsBlock2 H' B :=
-    ⟨hB.1, hBH.trans hHH', (isSubnormal_iff_subgroupOf (hBH.trans hHH')).mp hsubB⟩
+    ⟨hB.1, hBH.trans hHH', (IsSubnormal.iff_subgroupOf (hBH.trans hHH')).mp hsubB⟩
   have hB'' : IsBlock2 H' (conjByElt g B) := IsBlock2.conjByElt_of_mem hB' hgH'
   have hle : conjByElt g B ≤ H := by
     intro x hx
@@ -34,7 +36,7 @@ theorem isBlock2_conjByElt_of_normalizer1515c {H B : Subgroup G} (hB : IsBlock2 
     have := (Subgroup.mem_normalizer_iff.mp hg (g⁻¹ * x * g)).mp (hBH hx')
     simpa [mul_assoc] using this
   have hsub : IsSubnormal (conjByElt g B) H' := IsBlock2.isSubnormal hB''
-  exact ⟨hB''.1, hle, (isSubnormal_iff_subgroupOf hle).mp (A3.subnormal_of_le_of_le hsub hle hHH')⟩
+  exact ⟨hB''.1, hle, (IsSubnormal.iff_subgroupOf hle).mp (A3.subnormal_of_le_of_le hsub hle hHH')⟩
 
 theorem conjByElt_eq_or_eq_or_eq1515c {H B : Subgroup G} (hH : IsSQTKIn H) (hCT : CharTwo H)
     (hB : IsBlock2 H B) {x : G} (hxB : x ∈ B) (hxo : (orderOf x).Prime) (hx2 : orderOf x ≠ 2)
@@ -58,18 +60,10 @@ theorem conjByElt_eq_or_eq_or_eq1515c {H B : Subgroup G} (hH : IsSQTKIn H) (hCT 
     exact h1
   have h3 := C2Eleven.three_le_pRank hxo (hcomm h₁ h₂ n12) (hcomm h₁ h₃ n13) (hcomm h₂ h₃ n23)
     (hle h₁) (hle h₂) (hle h₃) (C2Eleven.conj_mem_conjByElt hxB) (C2Eleven.conj_mem_conjByElt hxB)
-    (C2Eleven.conj_mem_conjByElt hxB) (C2Eleven.orderOf_conj_eq g₁ x) (C2Eleven.orderOf_conj_eq g₂ x)
-    (C2Eleven.orderOf_conj_eq g₃ x) (C2Eleven.not_mem_centerOf_conjByElt hxc)
+    (C2Eleven.conj_mem_conjByElt hxB) (ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g₁ x) (ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g₂ x)
+    (ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g₃ x) (C2Eleven.not_mem_centerOf_conjByElt hxc)
     (C2Eleven.not_mem_centerOf_conjByElt hxc) (C2Eleven.not_mem_centerOf_conjByElt hxc)
   omega
-
-omit [Finite G] in
-theorem eq_pow_sq_of_odd_orderOf1515c {y : G} (hy : Odd (orderOf y)) : ∃ m : ℕ, y = (y ^ 2) ^ m := by
-  obtain ⟨k, hk⟩ := hy
-  refine ⟨k + 1, ?_⟩
-  rw [← pow_mul]
-  have : y ^ (2 * (k + 1)) = y ^ orderOf y * y := by rw [← pow_succ, hk]; congr 1
-  rw [this, pow_orderOf_eq_one, one_mul]
 
 theorem mem_normalizer_of_odd1515c {H B : Subgroup G} (hH : IsSQTKIn H) (hCT : CharTwo H)
     (hB : IsBlock2 H B) {x : G} (hxB : x ∈ B) (hxo : (orderOf x).Prime) (hx2 : orderOf x ≠ 2)
@@ -83,11 +77,11 @@ theorem mem_normalizer_of_odd1515c {H B : Subgroup G} (hH : IsSQTKIn H) (hCT : C
   · exact C2Eleven.mem_normalizer_iff_conjByElt.mpr h.symm
   · have hy2B : y ^ 2 ∈ Subgroup.normalizer (B : Set G) :=
       C2Eleven.mem_normalizer_iff_conjByElt.mpr h.symm
-    obtain ⟨m, hm⟩ := eq_pow_sq_of_odd_orderOf1515c hyo
+    obtain ⟨m, hm⟩ := eq_pow_sq_of_odd_orderOf hyo
     rw [hm]
     exact Subgroup.pow_mem _ hy2B m
   · have hsq : conjByElt (y ^ 2) B = conjByElt y (conjByElt y B) := by
-      rw [pow_two, C2Eleven.conjByElt_mul]
+      rw [pow_two, GoldMLA.conjByElt_mul']
     rw [hsq] at h
     have := C2Thirteen.conjByElt_injective y h
     exact C2Eleven.mem_normalizer_iff_conjByElt.mpr this.symm
@@ -99,7 +93,7 @@ theorem commutator_mem_pCoreOf_of_odd1515c {X : Subgroup G} (ha : IsAltType X 3)
   set N : Subgroup ↥X := CFSG.pCore 2 ↥X with hN
   have hNn : N.Normal := CFSG.pCore_normal
   have hNc : N.Characteristic := CFSG.pCore_characteristic
-  have hcard : Nat.card (↥X ⧸ N) = 3 := C2Six.natCard_pCore_quotient_of_isAltType_three ha
+  have hcard : Nat.card (↥X ⧸ N) = 3 := H13.Sec77.card_quot_of_isAltType_three ha
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : IsCyclic (↥X ⧸ N) := isCyclic_of_prime_card hcard
   let σ : MulAut ↥X := X.normalizerMonoidHom ⟨y, hy⟩
@@ -138,7 +132,7 @@ theorem commutator_mem_pCoreOf_of_odd1515c {X : Subgroup G} (ha : IsAltType X 3)
     rw [← hσ'mk, hσ'1]
     rfl
   have hdiv : σ ⟨x, hx⟩ / ⟨x, hx⟩ ∈ N := QuotientGroup.eq_iff_div_mem.mp hmk
-  have hmem := (C2Six.mem_pCore_two_iff (L := X) (y := σ ⟨x, hx⟩ / ⟨x, hx⟩)).mp hdiv
+  have hmem := (H13.KGFFZ.mem_pCore_iff' (I := X) (k := σ ⟨x, hx⟩ / ⟨x, hx⟩)).mp hdiv
   have hcoe : (((σ ⟨x, hx⟩ / ⟨x, hx⟩ : ↥X)) : G) = y * x * y⁻¹ * x⁻¹ := by
     have h := X.normalizerMonoidHom_apply_apply_coe ⟨y, hy⟩ ⟨x, hx⟩
     simp only [div_eq_mul_inv, Subgroup.coe_mul, Subgroup.coe_inv]

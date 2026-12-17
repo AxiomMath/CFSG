@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightResidualStable
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotResidualMatrixSeparate
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.SeitzReduction.LinearPilotRigidityFieldRigid
 
 public section
 
@@ -115,9 +118,9 @@ theorem symmetryCore_spec_of_four_le (hK : Nat.card K = 2 ^ f) (hn : 4 ≤ n)
     (k := K) (by omega) (by omega)
   have e : ↥(autFixSubgroup (symmetryAut (coordinateQuadPlus n K) v)) ≃*
       StatedProj (StatedSp (n - 1) K) :=
-    (MulEquiv.subgroupCongr (autFixSubgroup_eq_fixedSubgroup' _)).trans (ε.trans
+    (MulEquiv.subgroupCongr (LinearPilot.autFixSubgroup_eq_fixedSubgroup _)).trans (ε.trans
       ((QuotientGroup.quotientMulEquivOfEq
-        (CFSG.Timmesfeld.ClassicalOrders.statedScalars_subgroupOf_statedSp_eq_bot
+        (SectionRank.EvenCover.statedScalars_subgroupOf_statedSp_eq_bot
           (n - 1))).trans QuotientGroup.quotientBot).symm)
   have hFperf : Group.IsPerfect ↥(autFixSubgroup (symmetryAut (coordinateQuadPlus n K) v)) :=
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
@@ -145,7 +148,7 @@ theorem not_isSimpleGroup_core_of_two_le_rank_of_four_le (hn : 4 ≤ n)
       hreg.1 hreg.2 hE
   have hchar' := CFSG.LocalAnalysis.ComponentInitial.isCharacteristicP_of_mulEquiv
     (CFSG.ComponentClassification.CatLeafProof.fixedInnerEquiv hcj _).symm hchar
-  rw [← autFixSubgroup_eq_fixedSubgroup'] at hchar'
+  rw [← LinearPilot.autFixSubgroup_eq_fixedSubgroup] at hchar'
   have hN : ((perfectCore (autFixSubgroup (isometryConjugationHom _ s))).subgroupOf
       (autFixSubgroup (isometryConjugationHom _ s))).Normal :=
     CFSG.Quasithin.perfectCore_normal _
@@ -221,10 +224,10 @@ theorem fieldCoresSeparated_plusFour (hK : Nat.card K = 2 ^ f)
     have hP : Odd (∏ j ∈ Finset.Icc 1 (4 - 1), (Nat.card K ^ (2 * j) - 1)) := by
       rw [hK]
       have hf1 : 1 ≤ f := LinearPilot.one_le_of_card_eq_two_pow hK
-      exact CFSG.Timmesfeld.Orders.odd_prod fun j hj =>
+      exact odd_prod fun j hj =>
         CFSG.Timmesfeld.Orders.odd_pow_sub_one hf1 (by simp at hj; omega)
     have hpow : Nat.card K ^ ((4 - 1) ^ 2) = 2 ^ (f * (4 - 1) ^ 2) := by rw [hK, ← pow_mul]
-    have key := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hr_odd hP (by
+    have key := eq_of_pow_mul_odd hr_odd hP (by
       rw [← hr_eq, ← hcard, hψcard, ← hpow]
       exact hcardβ)
     obtain ⟨g, hg⟩ := hfeven

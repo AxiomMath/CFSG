@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderPSU
 public import CFSG.LieType.Chevalley.OddExceptionalOuterTwoRank
 public import CFSG.RankThree.Chevalley.SteinbergCDTrialityTwelveLocalCore
 public import CFSG.RankThree.PartOne.CTP.SeitzMaxAbstract
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -18,8 +19,7 @@ open CFSG.Open (StatedLieTag StatedLieAdmissible)
 open CFSG.ComponentClassification.CatLeaf (lieOrderNumerator lieOrderDivisor)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-open CFSG.HardMathSupport.Lang.Coordinator
-  (card_fixedSubgroup_eq_of_intertwine card_fixedSubgroup_congr congr_mem_inner_iff)
+open CFSG.HardMathSupport.Lang.Coordinator (card_fixedSubgroup_congr)
 
 theorem card_fixed_trialityD4_of_rootGroup
     {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hp : p.Prime) (hp5 : 5 ≤ p) (K : Type) [Field K]
@@ -54,7 +54,7 @@ theorem card_fixed_trialityD4_of_rootGroup
   obtain ⟨δc, hδcdef⟩ : ∃ δc, φ ^ (3 * f') = δc := ⟨_, rfl⟩
   have hδc : ∀ c, δc c = c ^ ℓ ^ (3 * f') := fun c => by
     rw [← hδcdef]
-    exact ringAut_pow_apply_of_frobenius hφ _ c
+    exact pow_apply_eq_pow_of_frobenius hφ _ c
   have hδcord : orderOf δc = p := by
     rw [← hδcdef, orderOf_pow_of_dvd (by omega) (by rw [hφord, hff']; exact ⟨p, by ring⟩),
       hφord, hff', show 3 * (p * f') = 3 * f' * p by ring, Nat.mul_div_cancel_left p (by omega)]
@@ -68,7 +68,7 @@ theorem card_fixed_trialityD4_of_rootGroup
     exact IsCyclic.subgroup_eq_iff_card_eq.mpr (h1.trans h2.symm)
   have hcard1 : Nat.card (fixedSubgroup α) =
       Nat.card (fixedSubgroup (fieldActor (t := TwistTag.D4) σ (Θ α))) :=
-    card_fixedSubgroup_eq_of_intertwine (MulAut.conj h₀) α _ fun x => by
+    UniquenessCase.UCK.SzFix.card_fixed_eq_of_intertwine (MulAut.conj h₀) α _ fun x => by
       have h1 : MulAut.conj h₀ * α * (MulAut.conj h₀)⁻¹ = fieldActor σ (Θ α) := hh₀
       rw [← h1]
       simp only [MulAut.mul_apply, MulAut.inv_apply, MulEquiv.symm_apply_apply]
@@ -140,7 +140,7 @@ theorem fixedLowerBoundAt_trialityD4
     exists_mulEquiv_graphFixedRootGroup_card .D4 hℓ hf1 hchev.2
   have hβp : MulAut.congr e α ^ p = 1 := by rw [← map_pow, hαp, map_one]
   have hβout : MulAut.congr e α ∉ inner (graphFixedRootGroup TwistTag.D4 K' σ.toRingHom) :=
-    fun hin => hαin ((congr_mem_inner_iff e α).mp hin)
+    fun hin => hαin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).mp hin)
   obtain ⟨f₁, hf₁, hcardα⟩ := card_fixed_trialityD4_of_rootGroup hℓ hf1 hp hp5 K' hcard σ hσ _
     hβp hβout
   have hf₀ : f₀ = f₁ := Nat.eq_of_mul_eq_mul_left hp.pos (hf.symm.trans hf₁)

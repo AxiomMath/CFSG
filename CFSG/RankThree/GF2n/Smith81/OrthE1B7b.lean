@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Smith81.OrthE1B7bHeart
 public import CFSG.RankThree.GF2n.Smith81.OrthE1B7bCard
 public import CFSG.RankThree.GF2n.Smith81.OrthTensorNormT3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -177,7 +179,7 @@ theorem b7b_of (hB1 : B1Statement) (hB6 : B6Statement) (hT : TripleStatement)
   have hkerEq : ρ.ker = Q.subgroupOf (H0 M Z) := Subgroup.ext fun x => by
     rw [MonoidHom.mem_ker, b7b_coordHom_eq_one_iff, Subgroup.mem_subgroupOf]
   have hcardL : Nat.card (L.map ρ) = Nat.card AM.K ^ 3 := by
-    have h1 := b7b_card_map_mul_card_ker ρ L
+    have h1 := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker ρ L
     have hLinf : L ⊓ ρ.ker = ρ.ker :=
       inf_eq_right.mpr fun x hx => hker x (MonoidHom.mem_ker.mp hx)
     rw [hLinf, hkerEq] at h1

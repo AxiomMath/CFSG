@@ -18,6 +18,7 @@ public import CFSG.Quasithin.Background.B15P4LayerDict
 public import CFSG.RankThree.GF2n.Parrott.Section2J0NormalFinal
 public import CFSG.RankThree.PartTwo.NotationBlocks
 public import CFSG.RankThree.PartTwo.Sec6.Statements
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -29,15 +30,8 @@ open CFSG.ComponentClassification.CatFactsSmall.PSp43
 variable {G : Type} [Group G] [Finite G] {z : G}
 variable [hN : ((J z).subgroupOf (H z)).Normal] (D : QuotientData (z := z) hN)
 
-private theorem factorization_two_of_eq_two_pow_mul_odd {k m : ℕ} (hm0 : m ≠ 0)
-    (hm : ¬ 2 ∣ m) : Nat.factorization (2 ^ k * m) 2 = k := by
-  rw [Nat.factorization_mul (pow_ne_zero k (by norm_num)) hm0]
-  change (Nat.factorization (2 ^ k) + Nat.factorization m) 2 = k
-  rw [Finsupp.add_apply, Nat.factorization_pow_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
-
 omit [Finite G] hN in
-private theorem inf_centralizer_eq_map_centralizer (y : H z) :
+public theorem inf_centralizer_eq_map_centralizer (y : H z) :
     H z ⊓ Subgroup.centralizer ({(y : G)} : Set G) =
       (Subgroup.centralizer ({y} : Set ↥(H z))).map (H z).subtype := by
   ext g
@@ -52,7 +46,7 @@ private theorem inf_centralizer_eq_map_centralizer (y : H z) :
       (congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hh))⟩
 
 omit hN [Finite G] in
-private theorem center_subgroupOf_le_centralizerJ_of_conjZ_eq_one {x : H z}
+public theorem center_subgroupOf_le_centralizerJ_of_conjZ_eq_one {x : H z}
     (hx : conjZ z x = 1) : Subgroup.center (J z) ≤ centralizerJ x := by
   intro j hj
   rw [mem_centralizerJ_iff]
@@ -64,7 +58,7 @@ private theorem center_subgroupOf_le_centralizerJ_of_conjZ_eq_one {x : H z}
     (centerIn_le_centralizer_of_conjZ_eq_one (z := z) (x := x) hx hjZ)
 
 omit hN [Finite G] in
-private theorem card_centralizerJ_inf_center_eq_four_of_conjZ_eq_one (h : Tim79a.ParrottHyp z)
+public theorem card_centralizerJ_inf_center_eq_four_of_conjZ_eq_one (h : Tim79a.ParrottHyp z)
     {x : H z} (hx : conjZ z x = 1) :
     Nat.card ↥(centralizerJ x ⊓ Subgroup.center (J z)) = 4 := by
   rw [inf_eq_right.mpr (center_subgroupOf_le_centralizerJ_of_conjZ_eq_one (z := z) hx)]
@@ -78,7 +72,7 @@ private theorem card_centralizerJ_eq_four_mul_two_pow_fixDim_of_conjZ
     (z := z) (h := h) (x := x) hx3,
     card_centralizerJ_inf_center_eq_four_of_conjZ_eq_one (z := z) h hxZ]
 
-private theorem card_centralizer_eq_card_centralizerJ_mul_card_centralizer_QA45
+public theorem card_centralizer_eq_card_centralizerJ_mul_card_centralizer_QA45
     {x : H z} (hx3 : orderOf x = 3) {q : QA45.originalSubgroup} (hq : qH D x = q) :
     Nat.card (Subgroup.centralizer ({x} : Set ↥(H z))) =
       Nat.card (centralizerJ x) *
@@ -93,33 +87,21 @@ private theorem card_centralizer_eq_card_centralizerJ_mul_card_centralizer_QA45
   rw [hmain, card_centralizer_quotient_eq (D := D) x, hq,
     card_centralizer_inf_J_subgroupOf (z := z) (x := x)]
 
-private theorem qH_mul_sigma2_inv_eq {σ₂ : H z}
+public theorem qH_mul_sigma2_inv_eq {σ₂ : H z}
     (hq₂ : qH D σ₂ = (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup)) :
     qH D (sigma1Nine (z := z) D * σ₂⁻¹) =
       (⟨sigma1 * sigma2⁻¹, sigma1_mul_sigma2_inv_mem_A⟩ : QA45.originalSubgroup) := by
   rw [map_mul, map_inv, qH_sigma1Nine, hq₂]
   rfl
 
-private theorem qH_mul_sigma2_eq {σ₂ : H z}
+public theorem qH_mul_sigma2_eq {σ₂ : H z}
     (hq₂ : qH D σ₂ = (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup)) :
     qH D (sigma1Nine (z := z) D * σ₂) =
       (⟨sigma1 * sigma2, sigma1_mul_sigma2_mem_A⟩ : QA45.originalSubgroup) := by
   rw [map_mul, qH_sigma1Nine, hq₂]
   rfl
 
-private theorem conjZ_sigma2_of_qH (h : Tim79a.ParrottHyp z) {σ₂ : H z}
-    (hq₂ : qH D σ₂ = (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup)) :
-    conjZ z σ₂ = 1 :=
-  conjZ_eq_one_of_mem_Q (z := z) D h σ₂
-    (Subgroup.mem_subgroupOf.mpr (by rw [hq₂]; exact sigma2_mem_Q))
-
-private theorem conjZ_mul_sigma2_inv_eq_one (h : Tim79a.ParrottHyp z) {σ₂ : H z}
-    (hq₂ : qH D σ₂ = (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup)) :
-    conjZ z (sigma1Nine (z := z) D * σ₂⁻¹) = 1 := by
-  rw [map_mul, map_inv, conjZ_sigma1Nine h D, conjZ_sigma2_of_qH (z := z) D h hq₂,
-    inv_one, mul_one]
-
-private theorem conjZ_mul_sigma2_eq_one (h : Tim79a.ParrottHyp z) {σ₂ : H z}
+public theorem conjZ_mul_sigma2_eq_one (h : Tim79a.ParrottHyp z) {σ₂ : H z}
     (hq₂ : qH D σ₂ = (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup)) :
     conjZ z (sigma1Nine (z := z) D * σ₂) = 1 := by
   rw [map_mul, conjZ_sigma1Nine h D, conjZ_sigma2_of_qH (z := z) D h hq₂, mul_one]
@@ -308,26 +290,8 @@ theorem exists_inv_sigma1Nine (_h : Tim79a.ParrottHyp z) :
   have hm : qH D (vH D * sigma1Nine D * (vH D)⁻¹) = (qH D (sigma1Nine D))⁻¹ := by
     rw [map_mul, map_mul, map_inv, qH_vH, qH_sigma1Nine]
     apply Subtype.ext
-    exact sigma1_conj_v
+    exact CertificateChecks.Parrott946.Alg.sigma1_conj_v
   exact exists_inv_of_qH_eq_inv (z := z) D (sigma1Nine_order (z := z) D) hm
-
-private theorem u_conj_sigma1_mul_sigma2_inv :
-    u * (sigma1 * sigma2⁻¹) * u⁻¹ = (sigma1 * sigma2⁻¹)⁻¹ := by
-  have hu : u⁻¹ = u := inv_eq_of_mul_eq_one_right u_sq
-  have hu2 : u * sigma2 * u⁻¹ = sigma1 := by
-    calc u * sigma2 * u⁻¹ = u * (u * sigma1 * u⁻¹) * u⁻¹ := by rw [sigma1_conj_u]
-      _ = sigma1 := by
-        rw [hu]
-        rw [show u * (u * sigma1 * u) * u = (u * u) * sigma1 * (u * u) by
-          simp only [mul_assoc]]
-        rw [u_sq]
-        simp
-  calc u * (sigma1 * sigma2⁻¹) * u⁻¹
-      = (u * sigma1 * u⁻¹) * (u * sigma2⁻¹ * u⁻¹) := by group
-    _ = sigma2 * (u * sigma2 * u⁻¹)⁻¹ := by rw [sigma1_conj_u]; group
-    _ = sigma2 * sigma1⁻¹ := by rw [hu2]
-    _ = (sigma1 * sigma2⁻¹)⁻¹ := by
-        rw [mul_inv_rev, inv_inv]
 
 theorem exists_inv_sigma1Nine_mul_inv (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
     (hσ₂ : orderOf σ₂ = 3)
@@ -387,7 +351,7 @@ theorem card_isSylowOf_centralizer_sigma1Nine_mul_inv (h : Tim79a.ParrottHyp z)
   have hqy : qH D y =
       (⟨sigma1 * sigma2⁻¹, sigma1_mul_sigma2_inv_mem_A⟩ : QA45.originalSubgroup) :=
     qH_mul_sigma2_inv_eq (z := z) D hq₂
-  have hZy : conjZ z y = 1 := conjZ_mul_sigma2_inv_eq_one (z := z) D h hq₂
+  have hZy : conjZ z y = 1 := conjZ_sigma1Nine_mul_inv (z := z) D h hq₂
   have hfix : fixDimV h y = 4 :=
     fixDimV_sigma1Nine_mul_sigma2_inv_eq_four_of_not_equalityBranch (z := z) D h hIII
       hσ₂ hq₂ hc₂ hE27

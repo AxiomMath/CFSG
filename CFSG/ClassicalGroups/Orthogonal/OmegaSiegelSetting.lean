@@ -8,6 +8,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ClassicalGroups.SpecialLinear.TransvectionPencils
 public import CFSG.HardMathSupport.Kantor79.LongRootElementClass
 public import CFSG.HardMathSupport.Kantor79.OverlappingLongRoot
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -373,5 +375,26 @@ theorem top_le_iSup_of_generate (htop : commutatorSpace ρ.range = ⊤) {ι : Ty
       Subtype.ext hs]
     exact (hA i c).trans (le_iSup A i))
   rwa [htop] at hle
+
+end CFSG.ClassicalGroups.Orthogonal.OmegaSiegel
+
+end
+
+namespace CFSG.ClassicalGroups.Orthogonal.OmegaSiegel
+open QuadraticMap
+open Module
+variable {K' : Type*} [Field K'] [CharP K' 2] [Finite K'] {N : Type*} [AddCommGroup N] [Module K' N] [FiniteDimensional K' N] {QN : QuadraticForm K' N} {K : Type*} [Field K] [CharP K 2] [Finite K] {V : Type*} [AddCommGroup V] [Module K V] [FiniteDimensional K V] {ρ : ↥(elementaryGroup QN) →* (V ≃ₗ[K] V)}
+
+omit [Finite K'] [FiniteDimensional K' N] [CharP K 2] [Finite K] [FiniteDimensional K V] in
+public theorem rhoE_mem_of_forall_singular (Y : Subgroup (V ≃ₗ[K] V)) {u e₂ f₂ : N}
+    {H : Submodule K' N} (he₂ : e₂ ∈ H) (hf₂ : f₂ ∈ H) (hQe₂ : QN e₂ = 0) (hQf₂ : QN f₂ = 0)
+    (hef₂ : polar QN e₂ f₂ = 1) (hHu : ∀ w ∈ H, polar QN u w = 0)
+    (hY : ∀ w ∈ H, QN w = 0 → rhoE ρ u w ∈ Y) {x : N} (hx : x ∈ H) : rhoE ρ u x ∈ Y := by
+  obtain ⟨g, hg, hgx⟩ := eichler_mem_of_forall_singular (Q := QN)
+    (Y := (Y.comap ρ).map (elementaryGroup QN).subtype) he₂ hf₂ hQe₂ hQf₂ hef₂ hHu
+    (fun w hw hQw => ⟨⟨eichler QN u w, eichler_mem_elementaryGroup QN u w⟩, hY w hw hQw, rfl⟩) hx
+  have : g = ⟨eichler QN u x, eichler_mem_elementaryGroup QN u x⟩ := Subtype.ext hgx
+  rw [this] at hg
+  exact hg
 
 end CFSG.ClassicalGroups.Orthogonal.OmegaSiegel

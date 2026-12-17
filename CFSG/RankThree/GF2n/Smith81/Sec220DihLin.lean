@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.Sec220TvLemmas
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_2
 
 public section
 
@@ -28,7 +30,8 @@ theorem dihTv_det (p r : Fin n → K) : (dihTv p r).det = 1 + r ⬝ᵥ p := by
 theorem exists_eq_dihTv_of_rank_eq_one {M : Matrix (Fin n) (Fin n) K} (h : (M - 1).rank = 1)
     (hdet : M.det = 1) : ∃ p r : Fin n → K, p ≠ 0 ∧ r ≠ 0 ∧ r ⬝ᵥ p = 0 ∧ M = dihTv p r := by
   set N := M - 1 with hNdef
-  have hfin : Module.finrank K (LinearMap.range N.mulVecLin) = 1 := h
+  have hfin : Module.finrank K (LinearMap.range N.mulVecLin) = 1 := by
+    rw [Matrix.finrank_range_mulVecLin]; exact h
   obtain ⟨v, hv⟩ : ∃ v : LinearMap.range N.mulVecLin, v ≠ 0 :=
     Module.finrank_pos_iff_exists_ne_zero.mp (by rw [hfin]; exact Nat.one_pos)
   have hspan := (finrank_eq_one_iff_of_ne_zero' v hv).mp hfin

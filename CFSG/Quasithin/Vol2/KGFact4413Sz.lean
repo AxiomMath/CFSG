@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFact4413L2
 public import CFSG.Quasithin.H13.KGFact22TorSz
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -10,13 +13,6 @@ namespace CFSG.Quasithin.H13.KG4413
 open CFSG.QuasithinUnique CFSG.BenderSuzuki CFSG.BenderSuzuki.MatrixGroups
   CFSG.BenderSuzuki.PFAppendixIII CFSG.Quasithin.H13.KG22
 open scoped Matrix LinearAlgebra.Projectivization
-
-theorem suzukiWeylGL_mul_self (m : ℕ) : SuzukiWeylGL m * SuzukiWeylGL m = 1 := by
-  apply Units.ext
-  change SuzukiWeylMatrix m * SuzukiWeylMatrix m = 1
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [SuzukiWeylMatrix, Matrix.mul_apply, Fin.sum_univ_four]
 
 theorem not_dvd_sq_add_one {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : 1 ≤ q)
     (hpq : p ∣ q - 1) : ¬ p ∣ q ^ 2 + 1 := by
@@ -165,9 +161,9 @@ theorem weylOut_suzukiMatrixGroup (m : ℕ) (hm : 0 < m) :
     rw [hTcard]
     have hqe : Even q := Nat.even_pow.mpr ⟨even_two, by omega⟩
     exact Nat.Even.sub_odd hq_pos hqe odd_one
-  have hTR : T ⊓ R = ⊥ := E2.BorelLift.inf_eq_bot_of_odd hTodd hRp
+  have hTR : T ⊓ R = ⊥ := LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd hTodd hRp
   have hNcard : Nat.card (Subgroup.normalizer (R : Set G)) = q ^ 2 * (q - 1) := by
-    have h1 := E2.BorelLift.card_sup_mul_card_inf hTN
+    have h1 := nfCard_sup_mul_card_inf hTN
     rw [hTR, Subgroup.card_bot, mul_one, sup_comm, ← hNeq, hTcard, hRcard] at h1
     rw [h1, mul_comm]
   have hNidx : (Subgroup.normalizer (R : Set G)).index = q ^ 2 + 1 := by
@@ -238,7 +234,7 @@ theorem weylOut_suzukiMatrixGroup (m : ℕ) (hm : 0 < m) :
     exact not_dvd_sq_add_one hp' hp2 (by omega) hpq
   · intro d hd
     rw [pow_mul, hTexp d hd, one_pow]
-  · exact Subtype.ext (suzukiWeylGL_mul_self m)
+  · exact Subtype.ext (CFSG.BenderSuzuki.External.suzukiWeylGL_mul_self m)
   · intro d hd
     refine ⟨fun _ => hwinv d hd, fun h1 => ?_⟩
     have h2 := hTexp d hd

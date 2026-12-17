@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactL3EvenCore
 public import CFSG.Quasithin.Vol2.KGFactSL3
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -244,34 +245,9 @@ theorem jSL_mul_self : (jSL : SpecialLinearGroup (Fin 3) F) * jSL = 1 :=
 @[expose] def thetaFun (A : SpecialLinearGroup (Fin 3) F) : SpecialLinearGroup (Fin 3) F :=
   jSL * (SpecialLinearGroup.transpose A⁻¹) * jSL
 
-theorem transpose_mul' (A B : SpecialLinearGroup (Fin 3) F) :
-    SpecialLinearGroup.transpose (A * B) =
-      SpecialLinearGroup.transpose B * SpecialLinearGroup.transpose A := by
-  apply Subtype.ext
-  change ((A : Matrix (Fin 3) (Fin 3) F) * (B : Matrix (Fin 3) (Fin 3) F))ᵀ =
-    (B : Matrix (Fin 3) (Fin 3) F)ᵀ * (A : Matrix (Fin 3) (Fin 3) F)ᵀ
-  exact Matrix.transpose_mul _ _
-
-theorem transpose_one' :
-    SpecialLinearGroup.transpose (1 : SpecialLinearGroup (Fin 3) F) = 1 := by
-  apply Subtype.ext
-  change (1 : Matrix (Fin 3) (Fin 3) F)ᵀ = 1
-  exact Matrix.transpose_one
-
-theorem transpose_inv' (A : SpecialLinearGroup (Fin 3) F) :
-    SpecialLinearGroup.transpose A⁻¹ = (SpecialLinearGroup.transpose A)⁻¹ := by
-  apply eq_inv_of_mul_eq_one_left
-  rw [← transpose_mul', mul_inv_cancel, transpose_one']
-
-theorem transpose_transpose' (A : SpecialLinearGroup (Fin 3) F) :
-    SpecialLinearGroup.transpose (SpecialLinearGroup.transpose A) = A := by
-  apply Subtype.ext
-  change ((A : Matrix (Fin 3) (Fin 3) F)ᵀ)ᵀ = A
-  exact Matrix.transpose_transpose _
-
 theorem thetaFun_mul (A B : SpecialLinearGroup (Fin 3) F) :
     thetaFun (A * B) = thetaFun A * thetaFun B := by
-  simp only [thetaFun, _root_.mul_inv_rev, transpose_mul']
+  simp only [thetaFun, _root_.mul_inv_rev, slTranspose_mul]
   have hJ : (jSL : SpecialLinearGroup (Fin 3) F) * jSL = 1 := jSL_mul_self
   calc jSL * (SpecialLinearGroup.transpose A⁻¹ * SpecialLinearGroup.transpose B⁻¹) * jSL
       = jSL * SpecialLinearGroup.transpose A⁻¹ * (jSL * jSL) *
@@ -291,8 +267,8 @@ theorem thetaFun_thetaFun (A : SpecialLinearGroup (Fin 3) F) : thetaFun (thetaFu
       _ = X := by rw [hJ, one_mul, mul_one]
   change jSL * SpecialLinearGroup.transpose (jSL * SpecialLinearGroup.transpose A⁻¹ * jSL)⁻¹ *
     jSL = A
-  rw [_root_.mul_inv_rev, _root_.mul_inv_rev, hJi, transpose_mul', transpose_mul', hJt,
-    transpose_inv', transpose_transpose', inv_inv]
+  rw [_root_.mul_inv_rev, _root_.mul_inv_rev, hJi, slTranspose_mul, slTranspose_mul, hJt,
+    slTranspose_inv, transpose_transpose', inv_inv]
   simpa only [mul_assoc] using key A
 
 @[expose] def theta : SpecialLinearGroup (Fin 3) F ≃* SpecialLinearGroup (Fin 3) F where
@@ -330,15 +306,6 @@ theorem theta_vSL (a c : F) : theta (vSL a c) = uSL (-c) a := by
   exact thetaFun_thetaFun _
 
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag in
-theorem unitri_entries {t : SpecialLinearGroup (Fin 3) F} (ht : t ∈ unitriangular 3 F) :
-    (t : Matrix (Fin 3) (Fin 3) F) =
-      !![1, (t : Matrix (Fin 3) (Fin 3) F) 0 1, (t : Matrix (Fin 3) (Fin 3) F) 0 2;
-        0, 1, (t : Matrix (Fin 3) (Fin 3) F) 1 2; 0, 0, 1] := by
-  obtain ⟨hl, hd⟩ := ht
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [hl, hd]
-
-open CFSG.LocalAnalysis.ComponentInitial.LinearFlag in
 theorem le_uSub_or_le_vSub [CharP F 2] {R : Subgroup (SpecialLinearGroup (Fin 3) F)}
     (hR : R ≤ unitriangular 3 F) (hsq : ∀ r ∈ R, r * r = 1)
     (hcomm : ∀ r ∈ R, ∀ s ∈ R, r * s = s * r) :
@@ -352,7 +319,7 @@ theorem le_uSub_or_le_vSub [CharP F 2] {R : Subgroup (SpecialLinearGroup (Fin 3)
         (1 : Matrix (Fin 3) (Fin 3) F) 0 2 :=
       congrArg (fun g : SpecialLinearGroup (Fin 3) F => (g : Matrix (Fin 3) (Fin 3) F) 0 2)
         (hsq r hr)
-    rw [unitri_entries (hR hr)] at h
+    rw [Ch4.C135.ut_entries (hR hr)] at h
     simp [Matrix.mul_apply, Fin.sum_univ_three] at h
     linear_combination h - (r : Matrix (Fin 3) (Fin 3) F) 0 2 * h2
   have hcross : ∀ r ∈ R, ∀ s ∈ R, (r : Matrix (Fin 3) (Fin 3) F) 0 1 *
@@ -363,7 +330,7 @@ theorem le_uSub_or_le_vSub [CharP F 2] {R : Subgroup (SpecialLinearGroup (Fin 3)
         ((s : Matrix (Fin 3) (Fin 3) F) * (r : Matrix (Fin 3) (Fin 3) F)) 0 2 :=
       congrArg (fun g : SpecialLinearGroup (Fin 3) F => (g : Matrix (Fin 3) (Fin 3) F) 0 2)
         (hcomm r hr s hs)
-    rw [unitri_entries (hR hr), unitri_entries (hR hs)] at h
+    rw [Ch4.C135.ut_entries (hR hr), Ch4.C135.ut_entries (hR hs)] at h
     simp [Matrix.mul_apply, Fin.sum_univ_three] at h
     linear_combination h
   by_cases hex : ∃ r ∈ R, (r : Matrix (Fin 3) (Fin 3) F) 0 1 ≠ 0
@@ -385,7 +352,7 @@ theorem eq_uSL_of_unitri {t : SpecialLinearGroup (Fin 3) F} (ht : t ∈ unitrian
     t = uSL ((t : Matrix (Fin 3) (Fin 3) F) 0 2) ((t : Matrix (Fin 3) (Fin 3) F) 1 2) := by
   apply Subtype.ext
   change (t : Matrix (Fin 3) (Fin 3) F) = uMat _ _
-  rw [unitri_entries ht, h]
+  rw [Ch4.C135.ut_entries ht, h]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [uMat]
 
@@ -395,7 +362,7 @@ theorem eq_vSL_of_unitri {t : SpecialLinearGroup (Fin 3) F} (ht : t ∈ unitrian
     t = vSL ((t : Matrix (Fin 3) (Fin 3) F) 0 1) ((t : Matrix (Fin 3) (Fin 3) F) 0 2) := by
   apply Subtype.ext
   change (t : Matrix (Fin 3) (Fin 3) F) = vMat _ _
-  rw [unitri_entries ht, h]
+  rw [Ch4.C135.ut_entries ht, h]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [vMat]
 

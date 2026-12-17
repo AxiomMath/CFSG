@@ -14,7 +14,6 @@ import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.RankThree.Chevalley.SteinbergCFOddG2QPlusTorus
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.Chevalley.LangRootArithmetic
@@ -30,6 +29,9 @@ public import CFSG.RankThree.PartTwo.Sec8.Pairs
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public section
 
@@ -111,29 +113,9 @@ section PGL
 
 variable {K : Type} [Field K]
 
-omit [Field K] in
-theorem mem_normalizer_of_map_le {Q : Type*} [Group Q] [Finite Q] {N : Subgroup Q} {g : Q}
-    (hN : N.map (MulAut.conj g).toMonoidHom ≤ N) : g ∈ Subgroup.normalizer (N : Set Q) := by
-  have heq : N.map (MulAut.conj g).toMonoidHom = N :=
-    Subgroup.eq_of_le_of_card_ge hN (by
-      rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr heq
-
-omit [Field K] in
-theorem isPGroup_zpowers {Q : Type*} [Group Q] {p : ℕ} {g : Q} (hg : g ^ p = 1) :
-    IsPGroup p (Subgroup.zpowers g) := by
-  intro x
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp x.2
-  refine ⟨1, Subtype.ext ?_⟩
-  rw [pow_one, Subgroup.coe_pow, ← hk, Subgroup.coe_one, ← zpow_natCast, ← _root_.zpow_mul,
-    mul_comm k, _root_.zpow_mul, zpow_natCast, hg, _root_.one_zpow]
-
 theorem mk_mem_projImage {H : Subgroup (GL (Fin 3) K)} {g : GL (Fin 3) K} (hg : g ∈ H) :
     pmk g ∈ projImage H :=
   ⟨g, hg, rfl⟩
-
-theorem finite_pgl [Finite K] : Finite (ProjGenLinGroup (Fin 3) K) :=
-  Finite.of_surjective ProjGenLinGroup.mk ProjGenLinGroup.mk_surjective
 
 theorem mk_diagUnits_ne_one {a b c : Kˣ} (hab : a ≠ b) :
     pmk (diagUnits a b c : GL (Fin 3) K) ≠ 1 := by
@@ -207,11 +189,11 @@ theorem signOne_mul_signTwo :
   congr 1 <;> simp
 
 theorem signOne_sq : signOne K ^ 2 = 1 := by
-  rw [signOne, Sec12.KS128Move.diagUnits_pow]
+  rw [signOne, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow]
   simp [Sec12.KS128Move.diagUnits_one]
 
 theorem signTwo_sq : signTwo K ^ 2 = 1 := by
-  rw [signTwo, Sec12.KS128Move.diagUnits_pow]
+  rw [signTwo, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow]
   simp [Sec12.KS128Move.diagUnits_one]
 
 theorem exists_twoLocal_odd [CharP K p] (hK : PiField π p f K) (hq : ModThree π (p ^ f))
@@ -249,9 +231,9 @@ theorem exists_twoLocal_odd [CharP K p] (hK : PiField π p f K) (hq : ModThree �
   have ht12 : t₁ * t₂ = t₂ * t₁ := by
     rw [ht₁, ht₂, ← map_mul, ← map_mul, signOne, signTwo, Sec12.KS128Move.diagUnits_comm]
   obtain ⟨hd3, hd1⟩ := mk_diagTau_facts hτ hτ1
-  have hc3 : c ^ 3 = 1 := by rw [hc, ← map_pow, RonanK432.L3Hard.cycThree_cube, map_one]
+  have hc3 : c ^ 3 = 1 := by rw [hc, ← map_pow, Sec13.RonanItem137PGL.cycThree_cube, map_one]
   have hdc : c * d = d * c := RonanK432.L3Hard.mk_commute_cycThree_diagTau hτ
-  have hcd : c ∉ Subgroup.zpowers d := RonanK432.L3Hard.mk_cycThree_notMem_zpowers hτ
+  have hcd : c ∉ Subgroup.zpowers d := Sec13.Item138Proof.mk_cycThree_not_mem_zpowers hτ
   have hτ0 : τ ≠ 0 := by
     rintro rfl
     simp at hτ
@@ -269,7 +251,7 @@ theorem exists_twoLocal_odd [CharP K p] (hK : PiField π p f K) (hq : ModThree �
   have hTN : ∀ g : ProjGenLinGroup (Fin 3) K, g * t₁ * g⁻¹ ∈ T → g * t₂ * g⁻¹ ∈ T →
       g ∈ Subgroup.normalizer (T : Set (ProjGenLinGroup (Fin 3) K)) := by
     intro g h1 h2
-    refine mem_normalizer_of_map_le ?_
+    refine mem_normalizer_of_map_conj_le ?_
     rw [hT, Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
     exact sup_le (Subgroup.zpowers_le.mpr h1) (Subgroup.zpowers_le.mpr h2)
   have ht₁T : t₁ ∈ T := Subgroup.mem_sup_left (Subgroup.mem_zpowers _)
@@ -284,7 +266,7 @@ theorem exists_twoLocal_odd [CharP K p] (hK : PiField π p f K) (hq : ModThree �
     rw [Subgroup.mem_bot, ht₁, signOne] at h1
     exact mk_diagUnits_ne_one' hneg h1
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    refine IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers ht₁2) (isPGroup_zpowers ht₂2) ?_
+    refine IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_four ht₁2) (isPGroup_zpowers_four ht₂2) ?_
     rw [Subgroup.zpowers_le]
     refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr ?_)
     intro z hz
@@ -301,7 +283,7 @@ theorem exists_twoLocal_odd [CharP K p] (hK : PiField π p f K) (hq : ModThree �
         exact ht₂T
       · rw [hconj_c₂]
         exact T.mul_mem ht₁T ht₂T
-  · exact Sec13.isElemAbelian_zpowers_sup hd3 hc3 hdc.symm
+  · exact Sec12.Hering129C.isElemAbelian_zpowers_sup_three hd3 hc3 hdc.symm
   · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     exact Sec4.card_zpowers_sup_zpowers hc3 (orderOf_eq_prime hd3 hd1) hcd hdc
 
@@ -340,7 +322,7 @@ theorem rootGL_zero : rootGL (0 : K) = 1 := by
 theorem diagUnits_conj_rootGL (a b c : Kˣ) (t : K) :
     diagUnits a b c * rootGL t * (diagUnits a b c)⁻¹ =
       rootGL ((a : K) * ((b⁻¹ : Kˣ) : K) * t) := by
-  rw [Sec12.KS128Move.diagUnits_inv]
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv]
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, coe_diagUnits_eq, coe_diagUnits_eq, coe_rootGL, coe_rootGL]
   ext i j
@@ -404,12 +386,12 @@ theorem exists_twoLocal_even [CharP K 2] (hK : PiField true 2 f K) (h9 : 9 ∣ 2
     rw [hd, ← hdτ]
     exact (mk_diagTau_facts hτ hτ1).2
   have he3 : e ^ 3 = 1 := by
-    rw [he, ← map_pow, hh₂, Sec12.KS128Move.diagUnits_pow]
+    rw [he, ← map_pow, hh₂, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow]
     have hc : ((ζ * ζ)⁻¹) ^ 3 = ζ ^ 3 := by
       rw [inv_pow, inv_eq_iff_mul_eq_one]
       calc (ζ * ζ) ^ 3 * ζ ^ 3 = ζ ^ 9 := by rw [mul_pow, ← pow_add, ← pow_add]
         _ = 1 := hζ9
-    rw [hc, ← Sec12.KS128Move.scalar_eq_diagUnits, ProjGenLinGroup.mk_scalar]
+    rw [hc, ← LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.scalar_eq_diagUnits, ProjGenLinGroup.mk_scalar]
   have hde : d * e = e * d := by
     rw [hd, he, ← map_mul, ← map_mul, hh₁, hh₂, Sec12.KS128Move.diagUnits_comm]
   have hed : e ∉ Subgroup.zpowers d := by
@@ -428,7 +410,7 @@ theorem exists_twoLocal_even [CharP K 2] (hK : PiField true 2 f K) (h9 : 9 ∣ 2
       have h12 : τu = τu ^ 2 := h1.symm.trans h2
       have h' : τu * τu = τu * 1 := by rw [mul_one, ← pow_two, ← h12]
       exact mul_left_cancel h'
-    · rw [he, hd, ← map_inv, hh₂, hh₁, Sec12.KS128Move.diagUnits_inv] at h
+    · rw [he, hd, ← map_inv, hh₂, hh₁, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv] at h
       obtain ⟨u, h1, h2, -⟩ := (RonanK432.L3Hard.mk_diagUnits_eq_iff _ _ _ _ _ _).mp h
       apply hτu1
       have h12 : τu⁻¹ = (τu ^ 2)⁻¹ := h1.symm.trans h2
@@ -441,7 +423,7 @@ theorem exists_twoLocal_even [CharP K 2] (hK : PiField true 2 f K) (h9 : 9 ∣ 2
   have hTN : ∀ a b c : Kˣ, pmk (diagUnits a b c : GL (Fin 3) K) ∈
       Subgroup.normalizer (T : Set (ProjGenLinGroup (Fin 3) K)) := by
     intro a b c
-    refine mem_normalizer_of_map_le ?_
+    refine mem_normalizer_of_map_conj_le ?_
     rintro _ ⟨x, ⟨t, rfl⟩, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MonoidHom.coe_comp,
       Function.comp_apply]
@@ -475,7 +457,7 @@ theorem exists_twoLocal_even [CharP K 2] (hK : PiField true 2 f K) (h9 : 9 ∣ 2
   · refine sup_le (Subgroup.zpowers_le.mpr ?_) (Subgroup.zpowers_le.mpr ?_)
     · exact hTN _ _ _
     · exact hTN _ _ _
-  · exact Sec13.isElemAbelian_zpowers_sup hd3 he3 hde
+  · exact Sec12.Hering129C.isElemAbelian_zpowers_sup_three hd3 he3 hde
   · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     exact Sec4.card_zpowers_sup_zpowers he3 (orderOf_eq_prime hd3 hd1) hed hde.symm
 

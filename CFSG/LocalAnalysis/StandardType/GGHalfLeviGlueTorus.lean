@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHalfBlockCentral
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -18,13 +19,6 @@ theorem slUpper2Hom_mem_halfTorusK {m : ℕ} {s : SpecialLinearGroup (Fin (m + 1
   rw [halfTorusK_succ_succ m]
   exact Subgroup.mem_sup_right ⟨s, hs, rfl⟩
 
-private lemma mul_inv_comm {G : Type*} [Group G] {a b : G} (h : a * b = b * a) :
-    a * b⁻¹ = b⁻¹ * a := by
-  calc a * b⁻¹ = (b⁻¹ * b) * a * b⁻¹ := by group
-    _ = b⁻¹ * (b * a) * b⁻¹ := by group
-    _ = b⁻¹ * (a * b) * b⁻¹ := by rw [← h]
-    _ = b⁻¹ * a := by group
-
 private lemma conj_mul_of_commute {G : Type*} [Group G] {a b u : G} (h : a * b = b * a) :
     b * (a * u) * b⁻¹ = a * (b * u * b⁻¹) := by
   calc b * (a * u) * b⁻¹ = (b * a) * u * b⁻¹ := by group
@@ -34,7 +28,7 @@ private lemma conj_mul_of_commute {G : Type*} [Group G] {a b u : G} (h : a * b =
 private lemma conj_mul_eq_of_commute {G : Type*} [Group G] {a u w : G}
     (hu : a * u = u * a) (hw : a * w = w * a) :
     (a * u) * w * (a * u)⁻¹ = u * w * u⁻¹ := by
-  have hui : a * u⁻¹ = u⁻¹ * a := mul_inv_comm hu
+  have hui : a * u⁻¹ = u⁻¹ * a := comm_inv_of_comm hu
   have hX : a * (u * w * u⁻¹) = u * w * u⁻¹ * a := by
     calc a * (u * w * u⁻¹)
         = a * u * w * u⁻¹ := by group

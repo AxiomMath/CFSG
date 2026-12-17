@@ -74,14 +74,6 @@ theorem hdRo7CKCoordAux_zeroSet_card_add_suppSet_card {K : Type} [Field K] {n : 
   simpa [ChoiceTwo.SpFrame.zeroSet, ChoiceTwo.SpFrame.suppSet, Finset.card_univ,
     Fintype.card_fin] using h
 
-theorem hdRo7CKCoordAux_tor_add {K : Type} [Field K] {n : ℕ} {L : Type} [Field L]
-    [Algebra K L] {ζ : L} {E : Subgroup (StatedSp n K)} (F : ChoiceTwo.SpFrame K n ζ E)
-    (hζ3 : ζ ^ 3 = 1) (c c' : Fin F.s → ZMod 3) :
-    F.tor (c + c') = F.tor c * F.tor c' := by
-  refine ChoiceTwo.ActsAs.eq (F.tor_acts (c + c')) ?_
-  refine ((F.tor_acts c).mul (F.tor_acts c')).congr fun d => ?_
-  exact (ChoiceTwo.torE_add hζ3 c c' d).symm
-
 theorem hdRo7CKCoordAux_zeta_cube {G : Type} [Group G] {Bs K : Subgroup G}
     (n : ℕ) (τ : (Fin (n + 1) → Multiplicative (ZMod 3)) ≃* ↥Bs)
     {m : ℕ} (φ : StatedSp m (GaloisField 2 1) →* G) (hinj : Function.Injective φ)
@@ -114,7 +106,7 @@ theorem hdRo7CKCoordAux_zeta_cube {G : Type} [Group G] {Bs K : Subgroup G}
   let ui : Fin F.s → ZMod 3 := Pi.single i₀ 1
   have hpow : (F.tor ui) ^ 3 = 1 := hE3 _ (F.tor_mem ui)
   have heq : (spEnd (F.tor ui)) ^ 3 = 1 := by
-    rw [← ChoiceTwo.spEnd_pow, hpow, ChoiceTwo.spEnd_one]
+    rw [← WitSpNs.spEnd_pow, hpow, ChoiceTwo.spEnd_one]
   have happ : ∀ a : L,
       spEnd (F.tor ui) (F.Φ (Pi.single i₀ a)) = F.Φ (Pi.single i₀ (ζ * a)) := by
     intro a
@@ -142,25 +134,6 @@ theorem hdRo7CKCoordAux_zeta_cube {G : Type} [Group G] {Bs K : Subgroup G}
     simpa [Pi.single_eq_same] using h2
   calc ζ ^ 3 = ζ * (ζ * (ζ * 1)) := by ring
     _ = 1 := h2'
-
-theorem hdRo7CKCoordAux_tor_zero {K : Type} [Field K] {n : ℕ} {L : Type} [Field L]
-    [Algebra K L] {ζ : L} {E : Subgroup (StatedSp n K)} (F : ChoiceTwo.SpFrame K n ζ E) :
-    F.tor 0 = 1 := by
-  apply ChoiceTwo.eq_of_spEnd_eq'
-  intro v
-  obtain ⟨x, rfl⟩ := F.Φ.surjective v
-  rw [F.tor_acts 0, ChoiceTwo.torE_zero, ChoiceTwo.spEnd_one_apply]
-
-theorem hdRo7CKCoordAux_tor_injective {K : Type} [Field K] {n : ℕ} {L : Type} [Field L]
-    [Algebra K L] {ζ : L} {E : Subgroup (StatedSp n K)} (F : ChoiceTwo.SpFrame K n ζ E)
-    (hζ : IsPrimitiveRoot ζ 3) : Function.Injective F.tor := by
-  intro c c' h
-  apply ChoiceTwo.torE_injective hζ
-  intro d
-  have h1 := F.tor_acts c d
-  have h2 := F.tor_acts c' d
-  rw [← h] at h2
-  exact F.Φ.injective (h1.symm.trans h2)
 
 end CFSG.StandardType.HdRo7C
 

@@ -50,7 +50,7 @@ theorem p4Ctx_exists_F4 (hC129 : ∀ (G : Type) [Group G] [Finite G], ASC129Stat
   have hFN : oTwoFIn I ≤ N := by
     by_contra hnot
     have hF : CharTwo (oTwoFIn I) :=
-      CT.CharTwo.of_normal hchar C2Six.oTwoFIn_le C2Six.normal_oTwoFIn_subgroupOf
+      CharTwo.of_normal hchar C2Six.oTwoFIn_le C2Six.normal_oTwoFIn_subgroupOf
     obtain ⟨r, Lb, hLb, hprod⟩ := c2_6_two (hC129 G) hyp hF hnot
     have hr : 0 < r := by
       by_contra hr0
@@ -71,7 +71,7 @@ theorem p4Ctx_exists_F4 (hC129 : ∀ (G : Type) [Group G] [Finite G], ASC129Stat
     push Not at hcon
     have hFs : oTwoFstarIn I ≤ N := oTwoFstarIn_le_of_components1516 hPN hFN hcon
     have h441 := a4_4_1 (pCoreOf_le_oTwoFstarIn I)
-      (le_inf (oTwoFstarIn_le I) hFs) (a44Hyp_oTwoFstarIn I)
+      (le_inf (C2ThirteenStep.oTwoFstarIn_le I) hFs) (a44Hyp_oTwoFstarIn I)
     rw [inf_eq_right.mpr (inf_le_right : M ⊓ I ≤ I)] at h441
     have hRne : R ≠ ⊥ := hyp.radical.2.1
     have hIR : I ≤ Subgroup.normalizer (R : Set G) := by
@@ -92,7 +92,7 @@ theorem p4Ctx_exists_F4 (hC129 : ∀ (G : Type) [Group G] [Finite G], ASC129Stat
         hX).imp id And.left
     refine (Subgroup.closure_le _).mpr fun x hx => ?_
     exact odd_mem_normalizer_conjSubgroupsBy1516 hXI hc
-      (hKI (mem_oTwoUpper_of_odd hx.1 hx.2)) hx.2 ⟨1, I.one_mem, (conjByElt_one1516 X).symm⟩
+      (hKI (mem_oTwoUpper_of_odd hx.1 hx.2)) hx.2 ⟨1, I.one_mem, (C2Eleven.conjByElt_one X).symm⟩
 
   have hRX : R ≤ Subgroup.normalizer (X : Set G) := by
     by_contra hRX
@@ -102,7 +102,7 @@ theorem p4Ctx_exists_F4 (hC129 : ∀ (G : Type) [Group G] [Finite G], ASC129Stat
       C2Push.isSylowTwoOf_inf_of_not_le_normalizer hyp.radical hsyl hSR hX hXq hRX
     obtain ⟨hshort, htype, -⟩ := S146zV.exists_block_data_of_asc129 (hC129 G) hchar hyp.sqtk
       hyp.radical hyp.cgs hX hXq hS hXN
-    exact hno X ⟨⟨hshort, hXI, (isSubnormal_iff_subgroupOf hXI).mp (subnormal_of_mem_cComp hX)⟩,
+    exact hno X ⟨⟨hshort, hXI, (IsSubnormal.iff_subgroupOf hXI).mp (subnormal_of_mem_cComp hX)⟩,
       htype.imp id fun h5 => ⟨5, by decide, h5⟩⟩
 
   exact ⟨X, ⟨hs, hH, hB₀, hI, hchar, hD, h8 G T Mc M hs H hH, hno, hii, hyp, hX, hXq, hXchar, hXN,

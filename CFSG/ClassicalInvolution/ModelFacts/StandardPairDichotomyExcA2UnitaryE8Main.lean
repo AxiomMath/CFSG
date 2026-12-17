@@ -79,8 +79,8 @@ section Final
 variable {p e : ℕ} [Fact p.Prime]
 
 theorem a2Pairing_E8 : A2Pairing thetaE8 deltaE8 := by
-  have h1 := iform_self_isRoot_E8 isRoot_thetaE8
-  have h2 := iform_self_isRoot_E8 isPartnerE8_deltaE8.1
+  have h1 := HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 isRoot_thetaE8
+  have h2 := HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 isPartnerE8_deltaE8.1
   exact ⟨by rw [h1, h2], by rw [h1]; norm_num, by rw [isPartnerE8_deltaE8.2, h1]; norm_num⟩
 
 theorem a2UnitaryE8 : A2UnitaryE8 p e := by

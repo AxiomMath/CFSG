@@ -58,7 +58,7 @@ theorem GGSecFiveBNativeAt.map_mulEquiv (α : H ≃* H') {T : Subgroup H}
     have hJ : CFSG.Assembly.IsComponentOf J (Subgroup.centralizer ({(t : H)} : Set H)) := by
       have hOpen : CFSG.Open.IsComponentOf J
           ((Subgroup.centralizer ({(t' : H')} : Set H')).map α.symm.toMonoidHom) := by
-        have hmapc := CFSG.isComponentOf_map_mulEquiv α.symm (isComponentOf_iff_open.mp hJ')
+        have hmapc := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map α.symm (isComponentOf_iff_open.mp hJ')
         simpa only [hJdef] using hmapc
       rw [isComponentOf_iff_open]
       convert hOpen using 1
@@ -221,7 +221,7 @@ theorem GGSecFiveBNativeSparseAt.map_mulEquiv (α : H ≃* H') {T : Subgroup H}
     refine ⟨K.map α.toMonoidHom, ?_, ?_, ?_, ?_⟩
     · have hOpen : CFSG.Open.IsComponentOf K
           (Subgroup.centralizer ({(t : H)} : Set H)) := isComponentOf_iff_open.mp hK
-      have himg := CFSG.isComponentOf_map_mulEquiv α hOpen
+      have himg := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map α hOpen
       rw [isComponentOf_iff_open]
       convert himg using 1
       rw [← CFSG.OrderReductions.NormalizerAuxiliary.centralizer_image_eq α
@@ -231,7 +231,7 @@ theorem GGSecFiveBNativeSparseAt.map_mulEquiv (α : H ≃* H') {T : Subgroup H}
     · intro K'' hK''
       have hOpen : CFSG.Open.IsComponentOf K''
           (Subgroup.centralizer ({(t' : H')} : Set H')) := isComponentOf_iff_open.mp hK''
-      have himg := CFSG.isComponentOf_map_mulEquiv α.symm hOpen
+      have himg := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map α.symm hOpen
       have hback : CFSG.Assembly.IsComponentOf (K''.map α.symm.toMonoidHom)
           (Subgroup.centralizer ({(t : H)} : Set H)) := by
         rw [isComponentOf_iff_open]

@@ -18,8 +18,7 @@ public import CFSG.RankThree.PartOne.SEITZ7.D4Elim
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -295,7 +294,7 @@ theorem Asub_inf_Bsub [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) : Asub σ h�
     exact (slShort_commute_psi σ hσ M' N).eq
   have hM : M ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) :=
     Subgroup.mem_center_iff.2 fun M' => (hc M')
-  rw [CFSG.RankThree.PartOne.CTP.center_sl2_eq_bot, Subgroup.mem_bot] at hM
+  rw [center_SL2_eq_bot', Subgroup.mem_bot] at hM
   rw [hM, map_one]
   exact Subgroup.one_mem _
 

@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Klein
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Spin
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -120,17 +123,6 @@ open scoped MatrixGroups
 
 variable {F V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm F V}
 
-theorem swap_La_incl (fr : Frame Q) (B : SL(2, F)) (X : Matrix (Fin 2) (Fin 2) F) :
-    fr.swap.La B (fr.incl X) =
-      fr.incl (X * sigmaLin (B : Matrix (Fin 2) (Fin 2) F)) := by
-  have h := twinInv_incl fr (1 : SL(2, F)) B X
-  have e : twinInv fr (1 : SL(2, F)) B = fr.swap.La B := by
-    unfold twinInv
-    rw [map_one, one_mul]
-  rw [e] at h
-  rw [h]
-  simp
-
 theorem scalar_on_span_of_commute (h2 : (2 : F) ≠ 0) (fr : Frame Q) {a : V ≃ₗ[F] V}
     (hLa : ∀ A : SL(2, F), a * fr.La A = fr.La A * a)
     (hsw : ∀ B : SL(2, F), a * fr.swap.La B = fr.swap.La B * a) :
@@ -147,7 +139,7 @@ theorem scalar_on_span_of_commute (h2 : (2 : F) ≠ 0) (fr : Frame Q) {a : V ≃
       rw [← hz, La_neg_one_of_mem_span fr hx, map_neg]
     have h2' : fr.La (-1) (a x) = -s + r := by
       conv_lhs => rw [hdec]
-      rw [map_add, La_neg_one_of_mem_span fr ⟨_, rfl⟩, La_neg_one_of_mem_perp fr hr]
+      rw [map_add, La_neg_one_of_mem_span fr ⟨_, rfl⟩, Balance.Bootstrap.La_neg_one_of_mem_perp fr hr]
     have h3 : r = 0 := by
       have : r + r = 0 := by
         have e : -(a x) = -s + r := h1.symm.trans h2'
@@ -167,10 +159,10 @@ theorem scalar_on_span_of_commute (h2 : (2 : F) ≠ 0) (fr : Frame Q) {a : V ≃
     set s := fr.incl (fr.coords (a x)) with hs
     set r := a x - s with hr'
     have h1 : fr.La (-1) (a x) = a x := by
-      rw [← hz, La_neg_one_of_mem_perp fr hx]
+      rw [← hz, Balance.Bootstrap.La_neg_one_of_mem_perp fr hx]
     have h2' : fr.La (-1) (a x) = -s + r := by
       conv_lhs => rw [hdec]
-      rw [map_add, La_neg_one_of_mem_span fr ⟨_, rfl⟩, La_neg_one_of_mem_perp fr hr]
+      rw [map_add, La_neg_one_of_mem_span fr ⟨_, rfl⟩, Balance.Bootstrap.La_neg_one_of_mem_perp fr hr]
     have e2 : a x = s + r := by rw [hr']; abel
     have h3 : s = 0 := by
       have e : s + r = -s + r := by rw [← e2, ← h1, h2'] 
@@ -205,7 +197,7 @@ theorem scalar_on_span_of_commute (h2 : (2 : F) ≠ 0) (fr : Frame Q) {a : V ≃
     apply hinj
     have h := congrArg (fun g : V ≃ₗ[F] V => g (fr.incl X)) (hsw B)
     simp only [mul_apply_eq_comp] at h
-    rw [swap_La_incl, hT, hT, swap_La_incl] at h
+    rw [LieType.HighestRoot.swap_La_incl, hT, hT, LieType.HighestRoot.swap_La_incl] at h
     exact h
   have e12 : (!![1, 1; 0, 1] : Matrix (Fin 2) (Fin 2) F) = 1 + !![0, 1; 0, 0] := by
     ext i j
@@ -265,29 +257,11 @@ theorem glLin_spinMatrix (Q : QuadraticForm F (ι → F)) (x : spinGroup Q) :
   refine LinearEquiv.ext fun v => ?_
   rw [glLin_apply, spinMatrix_mulVec]
 
-theorem glFieldEquiv_refl (g : GL ι F) : glFieldEquiv ι (RingEquiv.refl F) g = g := by
-  apply Units.ext
-  ext i j
-  exact glFieldEquiv_entry ι (RingEquiv.refl F) g i j
-
 end GLLin
 
 section Abstract
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_mul_central_left {c : G} (hc : c ∈ Subgroup.center G) (g h : G) :
-    ⁅g * c, h⁆ = ⁅g, h⁆ := by
-  have e : c * h * c⁻¹ = h := by
-    rw [← Subgroup.mem_center_iff.mp hc h, mul_inv_cancel_right]
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc g * c * h * (c⁻¹ * g⁻¹) * h⁻¹ = g * (c * h * c⁻¹) * g⁻¹ * h⁻¹ := by group
-    _ = g * h * g⁻¹ * h⁻¹ := by rw [e]
-
-theorem commutatorElement_mul_central {c₁ c₂ : G} (h₁ : c₁ ∈ Subgroup.center G)
-    (h₂ : c₂ ∈ Subgroup.center G) (g₁ g₂ : G) : ⁅g₁ * c₁, g₂ * c₂⁆ = ⁅g₁, g₂⁆ := by
-  rw [commutatorElement_mul_central_left h₁, ← commutatorElement_inv,
-    commutatorElement_mul_central_left h₂, commutatorElement_inv]
 
 theorem alpha_fixes_commutators (α : G ≃* G) {S : Subgroup G}
     (h : ∀ s ∈ S, s⁻¹ * α s ∈ Subgroup.center G) : ∀ g ∈ ⁅S, S⁆, α g = g := by
@@ -298,7 +272,7 @@ theorem alpha_fixes_commutators (α : G ≃* G) {S : Subgroup G}
     rw [map_commutatorElement]
     obtain ⟨cs, hcs, hαs⟩ : ∃ cs ∈ Subgroup.center G, α s = s * cs := ⟨s⁻¹ * α s, h s hs, by group⟩
     obtain ⟨ct, hct, hαt⟩ : ∃ ct ∈ Subgroup.center G, α t = t * ct := ⟨t⁻¹ * α t, h t ht, by group⟩
-    rw [hαs, hαt, commutatorElement_mul_central hcs hct]
+    rw [hαs, hαt, commutator_mul_central_gc hcs hct]
   exact fun g hg => hle hg
 
 theorem exists_lift_commutator {K : Type*} [Group K] (θ : K →* G) {P : Subgroup G}
@@ -373,7 +347,7 @@ theorem La_transvection_eq (fr : Frame Q) (c : F) :
     rw [Matrix.eta_fin_two Y]
     ext i j
     fin_cases i <;> fin_cases j <;> simp
-  simp only [LinearEquiv.coe_coe, LinearMap.add_apply, one_apply_eq_self,
+  simp only [LinearEquiv.coe_toLinearMap, LinearMap.add_apply, one_apply_eq_self,
     LinearMap.smul_apply]
   rw [Frame.La_apply, Frame.coe_transvection_zero_one, e, map_smul]
   rfl
@@ -424,7 +398,7 @@ theorem exists_aut_of_centralizing (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.car
       (∀ x ∈ fr.span, a x = c • x) ∧ (∃ μ : Fˣ, (μ : F) = c ^ 2 ∧
         ∀ v, Q (a v) = μ * Q v) := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   set θ := spinAction Q with hθ
   obtain ⟨α, hαψ, A, φ, μ, hsim, hmat⟩ := hlift σ
   set P : Subgroup ((ι → F) ≃ₗ[F] (ι → F)) := fr.La.range ⊔ fr.swap.La.range with hP
@@ -551,7 +525,7 @@ theorem hom_eq_of_central_diff {K : Type*} [Group K] [Group.IsPerfect K] (α β 
       ⟨(β s)⁻¹ * α s, h s, by group⟩
     obtain ⟨ct, hct, hαt⟩ : ∃ ct ∈ Subgroup.center K, α t = β t * ct :=
       ⟨(β t)⁻¹ * α t, h t, by group⟩
-    rw [hαs, hαt, commutatorElement_mul_central hcs hct]
+    rw [hαs, hαt, commutator_mul_central_gc hcs hct]
   have htop : ⁅(⊤ : Subgroup K), ⊤⁆ = ⊤ := Group.isPerfect_def.mp inferInstance
   ext x
   have hx : x ∈ ⁅(⊤ : Subgroup K), (⊤ : Subgroup K)⁆ := by
@@ -619,7 +593,7 @@ omit [DecidableEq ι] in
 theorem sq_mem_of_frame (hodd : Odd (Nat.card F)) (hQ : (polarBilin Q).Nondegenerate)
     (fr : Frame Q) (hV : 7 ≤ Module.finrank F (ι → F)) {w : (ι → F) ≃ₗ[F] (ι → F)}
     (hwiso : w ∈ TauCeti.QuadraticMap.orthogonalGroup Q) : w * w ∈ elementaryGroup Q := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have hperp3 : 3 ≤ Module.finrank F fr.perp := by
     have := finrank_perp_add_four fr
     omega
@@ -733,7 +707,7 @@ theorem mul_La_neg_one_eq_neg (h2 : (2 : F) ≠ 0) (fr : Frame Q) {y : (ι → F
   have hs_span : fr.incl (fr.coords x) ∈ fr.span := ⟨_, rfl⟩
   show y (fr.La (-1) x) = -x
   conv_lhs => rw [hdec]
-  rw [map_add, La_neg_one_of_mem_span fr hs_span, La_neg_one_of_mem_perp fr hr, map_add,
+  rw [map_add, La_neg_one_of_mem_span fr hs_span, Balance.Bootstrap.La_neg_one_of_mem_perp fr hr, map_add,
     map_neg, hspan _ hs_span, hpr, hyr]
   conv_rhs => rw [hdec, hpr]
   abel
@@ -752,7 +726,7 @@ theorem alphaOf_spin_frame_centralizer_eq_bot (hodd : Odd (Nat.card F)) (h5 : 5 
     alphaOf (Subgroup.closure ({toInducedAutOn ψ.range ⟨ψ s₂, mem_normalizer_range ψ s₂⟩, v * v} :
       Set ↥(inducedAutOn ψ.range))) = ⊥ := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have h3 : 3 ≤ Module.finrank F (ι → F) := by omega
   obtain ⟨e, he, hker, hnorm, hcent⟩ := exists_hom_spin hodd hQ h3 hrange ψ hψ
   have : Finite ↥(inducedAutOn ψ.range) := inferInstance

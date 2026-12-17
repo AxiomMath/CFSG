@@ -4,6 +4,8 @@ public import CFSG.FeitThompson.Definitions.LocalTypesIIThroughV
 import CFSG.FeitThompson.Local.CyclicCentralizerFactorRestriction
 import CFSG.FeitThompson.Foundations.CoprimeAbelianComplementsConjugate
 import CFSG.FeitThompson.OddOrder.PConfigCoprimeFrobeniusAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson
 
@@ -121,7 +123,7 @@ theorem normalizer_cyclicTIset : normalizer (cyclicTIset W₁ W₂) = W₁ ⊔ W
 
 theorem isComplement'_subgroupOf_commutator_left :
     ((⁅S, S⁆ : Subgroup G).subgroupOf S).IsComplement' (W₁.subgroupOf S) := by
-  have := normal_subgroupOf_commutator_self S
+  have := normal_commutator_subgroupOf S
   refine (isComplement'_of_sup_eq_top_of_inf_eq_bot ?_ ?_).symm
   · rw [← Subgroup.subgroupOf_sup (Subgroup.commutator_le_self S) h.le_left_W₁,
       h.sup_commutator_left, Subgroup.subgroupOf_self]

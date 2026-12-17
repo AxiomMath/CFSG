@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD7Basic
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec7Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -14,16 +15,6 @@ namespace KD7
 
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : SDData t L}
   {C : A.CaseKD}
-
-omit [Finite X] in
-theorem elemAbelianTwo_zpowers {g : X} (hg : g ^ 2 = 1) : ElemAbelianTwo (zpowers g) := by
-  refine ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
-  · obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp ha
-    obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hb
-    rw [← zpow_add, ← zpow_add, add_comm]
-  · rcases eq_one_or_eq_of_mem_zpowers hg ha with rfl | rfl
-    · exact one_pow 2
-    · exact hg
 
 structure Frame (S : KDBase A C) where
   xF : X
@@ -42,11 +33,11 @@ section
 
 variable (S)
 
-theorem elemAbelianTwo_z : ElemAbelianTwo (zpowers S.z) := elemAbelianTwo_zpowers (z_sq S)
+theorem elemAbelianTwo_z : ElemAbelianTwo (zpowers S.z) := KD7.elemAbelianTwo_zpowers (z_sq S)
 
 theorem comm_zpowers_z {g : X} (hg : g ∈ A.T) {a : X} (ha : a ∈ zpowers S.z) :
     g * a = a * g := by
-  rcases eq_one_or_eq_of_mem_zpowers (z_sq S) ha with rfl | rfl
+  rcases mem_zpowers_of_sq (z_sq S) ha with rfl | rfl
   · rw [mul_one, one_mul]
   · exact z_comm_T S hg
 
@@ -65,7 +56,7 @@ theorem yF_mem_L : F.yF ∈ L := F.yF_mem.2.1
 theorem kF_mem_T : F.kF ∈ A.T := by
   rcases F.kF_eq with h | h <;> rw [h]
   · exact C.k_mem
-  · exact mul_mem (z_mem_T S) C.k_mem
+  · exact mul_mem (KD46.z_mem_T S) C.k_mem
 
 theorem kF_comm {r : X} (hr : r ∈ A.R) : F.kF * r = r * F.kF := by
   have hk : S.k * r = r * S.k := SDKD.commute_k C hr
@@ -175,7 +166,7 @@ theorem E0_eq' : S.E0 F.yF F.kF = zpowers S.z ⊔ zpowers F.kF ⊔ zpowers F.yF 
   rw [E0_eq, sup_right_comm]
 
 theorem elemAbelianTwo_zk : ElemAbelianTwo (zpowers S.z ⊔ zpowers F.kF) :=
-  Sec7.elemAbelianTwo_sup (elemAbelianTwo_z S) F.kF_sq fun _ ha =>
+  ComponentClassification.HSDihedral.elem_sup_zpowers (elemAbelianTwo_z S) F.kF_sq fun _ ha =>
     comm_zpowers_z S F.kF_mem_T ha
 
 theorem zk_le_E0 : (zpowers S.z ⊔ zpowers F.kF : Subgroup X) ≤ S.E0 F.yF F.kF :=
@@ -200,7 +191,7 @@ theorem yF_not_mem_zk : F.yF ∉ zpowers S.z ⊔ zpowers F.kF := by
   intro h
   rcases Sec7.mem_or_of_mem_sup (elemAbelianTwo_z S) F.kF_sq
     (fun _ ha => comm_zpowers_z S F.kF_mem_T ha) h with h1 | h1
-  · rcases eq_one_or_eq_of_mem_zpowers (z_sq S) h1 with h2 | h2
+  · rcases mem_zpowers_of_sq (z_sq S) h1 with h2 | h2
     · exact F.yF_ne_one h2
     · exact F.yF_ne_z h2
   · apply F.kF_not_mem_L
@@ -209,7 +200,7 @@ theorem yF_not_mem_zk : F.yF ∉ zpowers S.z ⊔ zpowers F.kF := by
 
 theorem elemAbelianTwo_E0 : ElemAbelianTwo (S.E0 F.yF F.kF) := by
   rw [E0_eq']
-  exact Sec7.elemAbelianTwo_sup F.elemAbelianTwo_zk F.yF_sq fun _ ha => F.yF_comm_zk ha
+  exact ComponentClassification.HSDihedral.elem_sup_zpowers F.elemAbelianTwo_zk F.yF_sq fun _ ha => F.yF_comm_zk ha
 
 theorem card_E0 : Nat.card (S.E0 F.yF F.kF) = 8 := by
   rw [E0_eq', Sec7.card_sup_of_not_mem F.elemAbelianTwo_zk F.yF_sq F.yF_not_mem_zk
@@ -217,7 +208,7 @@ theorem card_E0 : Nat.card (S.E0 F.yF F.kF) = 8 := by
 
 theorem E0_le_T : S.E0 F.yF F.kF ≤ A.T := by
   rw [E0_eq]
-  exact sup_le (sup_le (zpowers_le.mpr (z_mem_T S)) (zpowers_le.mpr F.yF_mem_T))
+  exact sup_le (sup_le (zpowers_le.mpr (KD46.z_mem_T S)) (zpowers_le.mpr F.yF_mem_T))
     (zpowers_le.mpr F.kF_mem_T)
 
 theorem t_comm_E0 {e : X} (he : e ∈ S.E0 F.yF F.kF) : t * e = e * t :=
@@ -235,7 +226,7 @@ theorem mem_V_or {e : X} (he : e ∈ S.E0 F.yF F.kF) :
       e * F.kF ∈ (zpowers S.z ⊔ zpowers F.yF : Subgroup X) := by
   rw [E0_eq] at he
   have hV : ElemAbelianTwo (zpowers S.z ⊔ zpowers F.yF : Subgroup X) :=
-    Sec7.elemAbelianTwo_sup (elemAbelianTwo_z S) F.yF_sq
+    ComponentClassification.HSDihedral.elem_sup_zpowers (elemAbelianTwo_z S) F.yF_sq
       fun _ ha => comm_zpowers_z S F.yF_mem_T ha
   refine Sec7.mem_or_of_mem_sup hV F.kF_sq (fun a ha => ?_) he
   have hle : (zpowers S.z ⊔ zpowers F.yF : Subgroup X) ≤ A.R :=
@@ -272,15 +263,15 @@ theorem E_eq : S.E F.yF = S.E0 F.yF F.kF ⊔ zpowers t := by
     intro g hg
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
     rcases hg with rfl | rfl | rfl | rfl
-    · exact mem_sup_left F.z_mem_E0
-    · exact mem_sup_left F.yF_mem_E0
-    · exact mem_sup_right (mem_zpowers _)
-    · exact mem_sup_left F.k_mem_E0
+    · exact Subgroup.mem_sup_left F.z_mem_E0
+    · exact Subgroup.mem_sup_left F.yF_mem_E0
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
+    · exact Subgroup.mem_sup_left F.k_mem_E0
   · exact sup_le F.E0_le_E (zpowers_le.mpr (t_mem_E _))
 
 theorem elemAbelianTwo_E : ElemAbelianTwo (S.E F.yF) := by
   rw [E_eq]
-  exact Sec7.elemAbelianTwo_sup F.elemAbelianTwo_E0 (SD.t_sq (A := A)) fun _ ha =>
+  exact ComponentClassification.HSDihedral.elem_sup_zpowers F.elemAbelianTwo_E0 (SD.t_sq (A := A)) fun _ ha =>
     F.t_comm_E0 ha
 
 theorem mem_E0_or {e : X} (he : e ∈ S.E F.yF) :
@@ -320,7 +311,7 @@ theorem x_inv_eq : S.x⁻¹ = S.z * S.x := by
   rw [inv_eq_of_mul_eq_one_right (a := S.x) (b := S.x ^ 3)]
   · show S.x ^ 3 = S.x ^ 2 * S.x
     rw [← pow_succ]
-  · rw [← pow_succ', x_pow_four S]
+  · rw [← pow_succ', KD46.x_pow_four S]
 
 @[expose] def frame₂ : Frame S where
   xF := S.x⁻¹

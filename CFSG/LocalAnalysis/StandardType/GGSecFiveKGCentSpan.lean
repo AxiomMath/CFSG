@@ -14,6 +14,8 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 import CFSG.LieType.TitsSimplicity.Unipotent
 import Mathlib.Tactic.Group
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -21,15 +23,6 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.LieType.Steinberg CFSG.LieType.CurtisTits
-
-private theorem ggKGCent_exists_units_ne_one {f : ℕ} (hf : 2 ≤ f) :
-    ∃ s : (GaloisField 2 f)ˣ, s ≠ 1 := by
-  have h4 : 2 ^ 2 ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  have hcard : 1 < Nat.card (GaloisField 2 f)ˣ := by
-    rw [Nat.card_units, GaloisField.card 2 f (by omega)]
-    omega
-  have : Nontrivial (GaloisField 2 f)ˣ := Finite.one_lt_card_iff_nontrivial.mp hcard
-  exact exists_ne 1
 
 private theorem ggKGCent_le_or_le_centralizer {G : Type*} [Group G] {J M B : Subgroup G}
     (hJ : CFSG.Assembly.IsQuasisimple J) (hJM : J ≤ Subgroup.normalizer (M : Set G))
@@ -39,7 +32,7 @@ private theorem ggKGCent_le_or_le_centralizer {G : Type*} [Group G] {J M B : Sub
   have hN : (M.subgroupOf J).Normal := ⟨fun a ha g => by
     rw [Subgroup.mem_subgroupOf] at ha ⊢
     exact (Subgroup.mem_normalizer_iff.mp (hJM g.2) a).mp ha⟩
-  rcases ComponentClassification.Quasisimple.normal_le_center_or_eq_top hJ (M.subgroupOf J)
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hJ (M.subgroupOf J)
     with h | h
   · refine Or.inr fun b hb => Walter.mem_centralizer_of_commutator_mem_center hJ.1 fun j hj => ?_
     have hbj : b * j * b⁻¹ * j⁻¹ ∈ J :=
@@ -93,7 +86,7 @@ private theorem ggKGCent_commutator_le {K : Type*} [Group K] {Δ : UniversalRoot
     exact fun a ha b hb => (Subgroup.mem_centralizer_iff.mp
       (LieType.TitsSimplicity.iSup_le_centralizer_iSup hext ha) b hb).symm
   rw [← Subgroup.map_commutator]
-  exact Subgroup.map_mono (QuasithinUnique.Setup.X6.commutator_le_of_sup_normalizer hTR hTc)
+  exact Subgroup.map_mono (commutator_le_of_sup_normalizer hTR hTc)
 
 private theorem ggKGCent_conj_rootSpan {K : Type*} [Group K] {Δ : UniversalRootDatum K}
     {nn : Fin Δ.rank → K} {H : Fin Δ.rank → Subgroup K} {F : Type*} [Field F] [Finite F]

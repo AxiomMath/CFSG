@@ -51,23 +51,23 @@ theorem hX_of_swap {m₁ : ℕ} (L₁ : SLPath M m₁) (L₂ : SLPath M 1) {v : 
       L₁.ε (β (kapMat θ false (1 : SpecialLinearGroup (Fin 2) Fld) (tv Fld 1 0 c)))) := by
   refine ⟨fun c => ?_, fun c => ?_, fun c => ?_, fun c => ?_⟩
   · rw [hβu c, L₁.tv_eq k₁.castSucc k₁.succ k₁.castSucc_lt_succ.ne c,
-      pathRoot_up L₁.e k₁, Res.kappa_single hct F M PC hπ₁ c]
+      CFSG.ClassicalInvolution.Phan.PhanE.Res.pathRoot_castSucc_succ L₁.e k₁, Res.kappa_single hct F M PC hπ₁ c]
     rw [kapMat_one_tv, L₂.tv_eq 0 1 (by decide) (θ c),
-      show pathRoot L₂.e 0 1 = Pi.single (L₂.e 0) 1 from pathRoot_up L₂.e 0]
+      show pathRoot L₂.e 0 1 = Pi.single (L₂.e 0) 1 from CFSG.ClassicalInvolution.Phan.PhanE.Res.pathRoot_castSucc_succ L₂.e 0]
   · rw [hβl c, L₁.tv_eq k₁.succ k₁.castSucc k₁.castSucc_lt_succ.ne.symm c,
-      pathRoot_down L₁.e k₁, Res.kappa_neg_single hct F M PC hπ₁ c]
+      CFSG.ClassicalInvolution.Phan.PhanE.Res.pathRoot_succ_castSucc L₁.e k₁, Res.kappa_neg_single hct F M PC hπ₁ c]
     rw [kapMat_one_tv, L₂.tv_eq 1 0 (by decide) (θ c),
-      show pathRoot L₂.e 1 0 = -Pi.single (L₂.e 0) 1 from pathRoot_down L₂.e 0]
+      show pathRoot L₂.e 1 0 = -Pi.single (L₂.e 0) 1 from CFSG.ClassicalInvolution.Phan.PhanE.Res.pathRoot_succ_castSucc L₂.e 0]
   · rw [L₂.tv_eq 0 1 (by decide) c,
-      show pathRoot L₂.e 0 1 = Pi.single (L₂.e 0) 1 from pathRoot_up L₂.e 0,
+      show pathRoot L₂.e 0 1 = Pi.single (L₂.e 0) 1 from CFSG.ClassicalInvolution.Phan.PhanE.Res.pathRoot_castSucc_succ L₂.e 0,
       Res.kappa_single hct F M PC hπ₂ c]
     rw [kapMat_one_tv, hβu (θ c),
-      L₁.tv_eq k₁.castSucc k₁.succ k₁.castSucc_lt_succ.ne (θ c), pathRoot_up L₁.e k₁]
+      L₁.tv_eq k₁.castSucc k₁.succ k₁.castSucc_lt_succ.ne (θ c), CFSG.ClassicalInvolution.Phan.PhanE.Res.pathRoot_castSucc_succ L₁.e k₁]
   · rw [L₂.tv_eq 1 0 (by decide) c,
-      show pathRoot L₂.e 1 0 = -Pi.single (L₂.e 0) 1 from pathRoot_down L₂.e 0,
+      show pathRoot L₂.e 1 0 = -Pi.single (L₂.e 0) 1 from CFSG.ClassicalInvolution.Phan.PhanE.Res.pathRoot_succ_castSucc L₂.e 0,
       Res.kappa_neg_single hct F M PC hπ₂ c]
     rw [kapMat_one_tv, hβl (θ c),
-      L₁.tv_eq k₁.succ k₁.castSucc k₁.castSucc_lt_succ.ne.symm (θ c), pathRoot_down L₁.e k₁]
+      L₁.tv_eq k₁.succ k₁.castSucc k₁.castSucc_lt_succ.ne.symm (θ c), CFSG.ClassicalInvolution.Phan.PhanE.Res.pathRoot_succ_castSucc L₁.e k₁]
 
 private theorem plh_tv_eq_timmesfeld {m : ℕ} (i j : Fin (m + 1)) (c : Fld) :
     tv Fld i j c = CFSG.Timmesfeld.tv i j c := by

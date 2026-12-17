@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S9.Defs
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -13,16 +14,6 @@ open CFSG Subgroup
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem le_normalizer_of_forall {R Y : Subgroup G} (h : ∀ r ∈ R, ∀ y ∈ Y, r * y * r⁻¹ ∈ Y) :
-    R ≤ Subgroup.normalizer (Y : Set G) := by
-  intro r hr
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h r hr y hy, fun hy => ?_⟩
-  have h1 := h r⁻¹ (R.inv_mem hr) _ hy
-  have e : r⁻¹ * (r * y * r⁻¹) * r⁻¹⁻¹ = y := by group
-  rwa [e] at h1
 
 theorem omegaOne_eq_of_forall {q : ℕ} {Q D : Subgroup G} (hDQ : D ≤ Q) (hDe : ∀ x ∈ D, x ^ q = 1)
     (h : ∀ x ∈ Q, x ^ q = 1 → x ∈ D) : omegaOne q Q = D :=
@@ -37,25 +28,6 @@ theorem commutator_commutator_eq_bot_of_central {W Q : Subgroup G} (hWQ : W ≤ 
   intro u hu
   exact h w hw g (hWQ hg) u (hWQ hu)
 
-theorem isElementaryAbelian_of_forall {p : ℕ} {X : Subgroup G}
-    (hc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x) (hp : ∀ x ∈ X, x ^ p = 1) :
-    IsElementaryAbelian p X := CFSG.IsElementaryAbelian.of_forall hc hp
-
-theorem mul_comm_of_isElementaryAbelian {p : ℕ} {X : Subgroup G} (h : IsElementaryAbelian p X)
-    {x y : G} (hx : x ∈ X) (hy : y ∈ X) : x * y = y * x :=
-  congrArg Subtype.val (h.toIsMulCommutative.is_comm.comm (⟨x, hx⟩ : X) ⟨y, hy⟩)
-
-theorem exists_mul_of_mem_sup_of_commute {K L : Subgroup G}
-    (hcomm : ∀ k ∈ K, ∀ l ∈ L, k * l = l * k) {x : G} (hx : x ∈ K ⊔ L) :
-    ∃ k ∈ K, ∃ l ∈ L, x = k * l := by
-  have comm : ∀ (m : K) (n : L), Commute (K.subtype m) (L.subtype n) :=
-    fun m n => hcomm m m.2 n n.2
-  have hrange := MonoidHom.noncommCoprod_range K.subtype L.subtype comm
-  rw [Subgroup.range_subtype, Subgroup.range_subtype] at hrange
-  rw [← hrange] at hx
-  obtain ⟨⟨a, b⟩, rfl⟩ := hx
-  exact ⟨a, a.2, b, b.2, rfl⟩
-
 theorem isElementaryAbelian_sup_of_commute {p : ℕ} {K L : Subgroup G}
     (hK : IsElementaryAbelian p K) (hL : IsElementaryAbelian p L)
     (hcomm : ∀ k ∈ K, ∀ l ∈ L, k * l = l * k) : IsElementaryAbelian p ↥(K ⊔ L) := by
@@ -65,28 +37,16 @@ theorem isElementaryAbelian_sup_of_commute {p : ℕ} {K L : Subgroup G}
   have hLe : ∀ x ∈ L, x ^ p = 1 := fun x hx => by
     have := hL
     exact elemPow_eq_one_of_isElementaryAbelian x hx
-  refine isElementaryAbelian_of_forall (fun x hx y hy => ?_) fun x hx => ?_
-  · obtain ⟨k, hk, l, hl, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hx
-    obtain ⟨k', hk', l', hl', rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hy
-    have h1 : Commute k k' := mul_comm_of_isElementaryAbelian hK hk hk'
-    have h2 : Commute l l' := mul_comm_of_isElementaryAbelian hL hl hl'
+  refine IsElementaryAbelian.of_forall (fun x hx y hy => ?_) fun x hx => ?_
+  · obtain ⟨k, hk, l, hl, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
+    obtain ⟨k', hk', l', hl', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hy
+    have h1 : Commute k k' := Quasithin.SteinbergBT.commute_of_isElementaryAbelian hK hk hk'
+    have h2 : Commute l l' := Quasithin.SteinbergBT.commute_of_isElementaryAbelian hL hl hl'
     have h3 : Commute k l' := hcomm k hk l' hl'
     have h4 : Commute l k' := (hcomm k' hk' l hl).symm
     exact ((h1.mul_right h3).mul_left (h4.mul_right h2)).eq
-  · obtain ⟨k, hk, l, hl, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hx
+  · obtain ⟨k, hk, l, hl, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
     rw [(show Commute k l from hcomm k hk l hl).mul_pow, hKe k hk, hLe l hl, one_mul]
-
-theorem card_sup_of_commute_disjoint {K L : Subgroup G}
-    (hcomm : ∀ k ∈ K, ∀ l ∈ L, k * l = l * k) (hdisj : Disjoint K L) :
-    Nat.card ↥(K ⊔ L) = Nat.card K * Nat.card L := by
-  have comm : ∀ (m : K) (n : L), Commute (K.subtype m) (L.subtype n) :=
-    fun m n => hcomm m m.2 n n.2
-  have hinj := (MonoidHom.noncommCoprod_injective K.subtype L.subtype comm).2
-    ⟨K.subtype_injective, L.subtype_injective, by simpa [Subgroup.range_subtype] using hdisj⟩
-  have hrange := MonoidHom.noncommCoprod_range K.subtype L.subtype comm
-  rw [Subgroup.range_subtype, Subgroup.range_subtype] at hrange
-  rw [← hrange, ← Nat.card_prod]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
 
 theorem zpowers_eq_of_mem_of_ne_one {q : ℕ} (hq : q.Prime) [Finite G] {x y : G}
     (hx : orderOf x = q) (hy : y ∈ Subgroup.zpowers x) (hy1 : y ≠ 1) :
@@ -139,7 +99,7 @@ theorem three_le_pRank_of_commuting {q : ℕ} (hq : q.Prime) [Finite G] {H : Sub
   have hE₂c : ∀ e ∈ Subgroup.zpowers x ⊔ Subgroup.zpowers z, ∀ m ∈ Subgroup.zpowers c,
       e * m = m * e := by
     intro e he m hm
-    obtain ⟨k, hk, l, hl, rfl⟩ := exists_mul_of_mem_sup_of_commute hKL he
+    obtain ⟨k, hk, l, hl, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hKL he
     have h1 := hcomm hxc k hk m hm
     have h2 := hcomm hzc l hl m hm
     calc k * l * m = k * (l * m) := by rw [mul_assoc]

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch1Sec3Lem139L42
 public import CFSG.Quasithin.H13.NQCoreP134Setup
 public import CFSG.Quasithin.Background.E6ElevenComp
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -137,15 +138,6 @@ theorem center_eq_bot_of_mulEquiv {Q : Type*} [Group Q] (e : Q ≃* L42.GL4) :
   rw [center_GL4, Subgroup.mem_bot] at hx'
   rw [Subgroup.mem_bot]
   exact e.injective (hx'.trans (map_one e).symm)
-
-theorem card_eq_64 {k m : ℕ} (h : 2 ^ k * m = 20160) (hm : ¬ 2 ∣ m) : 2 ^ k = 64 := by
-  have hk : k ≤ 14 := by
-    by_contra hk
-    have h1 : 2 ^ 15 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
-    have h2 : 0 < m := Nat.pos_of_ne_zero fun h0 => by rw [h0, mul_zero] at h; omega
-    have h3 : 2 ^ k ≤ 2 ^ k * m := Nat.le_mul_of_pos_right _ h2
-    omega
-  interval_cases k <;> omega
 
 variable [Finite G]
 

@@ -165,7 +165,7 @@ theorem le_normalizer_of_not_card_sq_dvd (h31 : KFactThreeOne) (hSch : KFactCata
   have hI₁sub : I₁.subgroupOf H =
       (I₀.subgroupOf H).map (MulAut.conj (⟨y, hy.1⟩ : H)).toMonoidHom := by
     rw [hI₁]
-    exact subgroupOf_map_conj hy.1 I₀
+    exact CFSG.AGLEmbedding.subgroupOf_map_conj hy.1 I₀
   have hperfH₁ : Group.IsPerfect ↥(I₁.subgroupOf H) := by
     rw [hI₁sub]
     exact Group.IsPerfect.map (f := (MulAut.conj (⟨y, hy.1⟩ : H)).toMonoidHom)

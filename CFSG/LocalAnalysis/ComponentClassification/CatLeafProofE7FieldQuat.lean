@@ -38,7 +38,7 @@ theorem quatComponentForm_entrywiseFixedGroup
       exact hcomm _ _
     exact (QuotientGroup.eq_one_iff _).mp h1
   intro L hL
-  have hLL : ⁅L, L⁆ = L := LocalAnalysis.ComponentInitial.commutator_self_of_isQuasisimple
+  have hLL : ⁅L, L⁆ = L := StandardType.commutator_self_eq_of_isQuasisimple
     ((AssemblyBPredicates.isQuasisimple_iff_native _).2 hL.1)
   have hLJ : L ≤ (fixedFieldImage τ σ).subgroupOf (entrywiseFixedGroup τ σ) := by
     rw [← hLL]

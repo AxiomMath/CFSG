@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTEightGraph
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTFourOrth
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotFourOrth
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotParamMain
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -348,7 +351,7 @@ theorem false_of_siegel_normal_of_ctLinParam (hset : SeitzSetting G L) {f : ℕ}
   have hx₀k : x₀ ∈ q2Block ε K {3} :=
     LinearPilot.blockSpecialLinear_mono (pair_ctE_subset_compl (by decide) (by decide)) hx₀I
   have hord := P.orderOf_ctGraph_mul_inv (l := 2) (by decide) (p := 0) (r := 1) (by decide)
-    (by decide) hx₀I (ct_transvection_one_mul_self _) (transvection_ctE_ne_one ε) hx₀k
+    (by decide) hx₀I (transvection_one_mul_self _) (transvection_ctE_ne_one ε) hx₀k
   rw [← hP x₀ hx₀k hx₀I] at hord
   have hyH : P.Φ ⟨x₀, hx₀k⟩ ∈ centralizer (modelToG e (siegelTorus K 4) : Set G) := by
     have h1 := P.mem_stringCore_ctE hq (p := 0) (r := 1) (by decide) (by decide) (by decide)
@@ -444,7 +447,7 @@ theorem spLinearFourOrthInput_of_clauses
     (hcat : LinearPilot.SLmCatalogueClausesAt 4) (hdet : LinearPilot.SLmEvenTypeDetAt 4)
     {κ : Sp2mKind} (hκ : κ = .linearEven ∨ κ = .linearOdd) : SpLinearFourOrthInput κ := by
   intro G _ _ L hset f K _ _ _ hKc hf e t ht hKt hroot
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hq : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
   have hsplit : OddCentralSplit (siegelLevi K 4) := oddCentralSplit_siegelLevi (by norm_num)
   have hS : Nonempty (SiegelSwapParam e t) := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5KstSetup
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5KstComb
+public import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -26,12 +27,9 @@ theorem exists_dd (h : KSetup U K x v t) {c : Γ} (hc : c ∈ cls K t) : ∃ i, 
   ⟨h.eqv ⟨c, hc⟩, by simp [dd]⟩
 
 omit [Finite Γ] in
-theorem t_mem_U0 : t ∈ U ⊔ zpowers t := mem_sup_right (mem_zpowers t)
-
-omit [Finite Γ] in
 theorem cls_le_U0 (h : KSetup U K x v t) {d : Γ} (hd : d ∈ cls K t) : d ∈ U ⊔ zpowers t := by
   obtain ⟨u, hu, rfl⟩ := h.cls_subset hd
-  exact mul_mem t_mem_U0 (mem_sup_left hu)
+  exact mul_mem x_mem_E (Subgroup.mem_sup_left hu)
 
 theorem dd_mem_U0 (h : KSetup U K x v t) (i : Fin 6) : h.dd i ∈ U ⊔ zpowers t :=
   h.cls_le_U0 (h.dd_mem_cls i)
@@ -121,7 +119,7 @@ theorem rho_base (h : KSetup U K x v t) {g : Γ} (hg : g ∈ K) (hgt : g * t = t
 
 omit [Finite Γ] in
 theorem v_mem_K (h : KSetup U K x v t) : v ∈ K :=
-  (le_sup_right.trans h.hCK) (mem_sup_right (mem_sup_right (mem_zpowers v)))
+  (le_sup_right.trans h.hCK) (Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers v)))
 
 theorem card_range_rho (h : KSetup U K x v t) : Nat.card h.rho.range = 120 := by
   have hker : h.rho.ker = (U ⊔ zpowers t).subgroupOf K := by
@@ -244,7 +242,7 @@ theorem cA_ev (h : KSetup U K x v t) {k : Γ} (hk : k ∈ K) (f : Fin 6 → ZMod
   rw [map_pow, h.cA_ddA hk i]
   simp
 
-@[expose] def tA (_h : KSetup U K x v t) : ↥(U ⊔ zpowers t) := ⟨t, t_mem_U0⟩
+@[expose] def tA (_h : KSetup U K x v t) : ↥(U ⊔ zpowers t) := ⟨t, x_mem_E⟩
 
 theorem t_mul_dd_mem_U (h : KSetup U K x v t) (i : Fin 6) : t * h.dd i ∈ U := by
   obtain ⟨u, hu, hd⟩ := h.cls_subset (h.dd_mem_cls i)
@@ -252,7 +250,7 @@ theorem t_mul_dd_mem_U (h : KSetup U K x v t) (i : Fin 6) : t * h.dd i ∈ U := 
   exact hu
 
 @[expose] noncomputable def uA (h : KSetup U K x v t) (i : Fin 6) : ↥(U ⊔ zpowers t) :=
-  ⟨t * h.dd i, mul_mem t_mem_U0 (h.dd_mem_U0 i)⟩
+  ⟨t * h.dd i, mul_mem x_mem_E (h.dd_mem_U0 i)⟩
 
 theorem ddA_eq (h : KSetup U K x v t) (i : Fin 6) : h.ddA i = h.tA * h.uA i := by
   apply Subtype.ext
@@ -521,7 +519,7 @@ theorem centralizer_U_eq [DecidableEq Γ] (h : KSetup U K x v t) {y : Γ} (hy : 
     Set.mem_image, Finset.mem_inter]
   constructor
   · rintro ⟨ha, hac⟩
-    obtain ⟨f, rfl⟩ := h.evG_surj (mem_sup_left ha)
+    obtain ⟨f, rfl⟩ := h.evG_surj (Subgroup.mem_sup_left ha)
     refine ⟨f, ⟨(h.fix_iff hy f).1 ?_, ?_⟩, rfl⟩
     · rw [mul_inv_eq_iff_eq_mul]
       exact hac.symm
@@ -598,7 +596,7 @@ theorem card_centralizer_U0_inter_le [DecidableEq Γ] (h : KSetup U K x v t) {y 
 
 theorem exists_pair (h : KSetup U K x v t) {a : Γ} (ha : a ∈ U) (ha1 : a ≠ 1) :
     ∃ p q : Fin 6, p ≠ q ∧ a = h.dd p * h.dd q := by
-  obtain ⟨f, rfl⟩ := h.evG_surj (mem_sup_left ha)
+  obtain ⟨f, rfl⟩ := h.evG_surj (Subgroup.mem_sup_left ha)
   have hev : ∑ i, f i = 0 := (h.evG_mem_U_iff f).1 ha
   have hf0 : f ≠ 0 := by
     rintro rfl

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.Blocks
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.TwistedABlocks
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,19 +23,10 @@ private theorem eq_one_of_mem_ker_of_pow_eq_one [Finite S] {p : ℕ} (hp : p.Pri
   · exact congrArg Subtype.val (orderOf_eq_one_iff.1 h)
   · exact absurd (h ▸ orderOf_dvd_natCard z) hpk
 
-private theorem ker_subgroupMap_le_center (π : S →* G) (hker : π.ker ≤ Subgroup.center S)
-    (D : Subgroup S) : (π.subgroupMap D).ker ≤ Subgroup.center ↥D := by
-  intro d hd
-  have h1 : π (d : S) = 1 := congrArg Subtype.val hd
-  have h2 : (d : S) ∈ Subgroup.center S := hker h1
-  rw [Subgroup.mem_center_iff]
-  intro y
-  exact Subtype.ext (Subgroup.mem_center_iff.1 h2 y)
-
 private theorem isQuasisimple_map_of_ker_le_center (π : S →* G) (hker : π.ker ≤ Subgroup.center S)
     {D : Subgroup S} (hD : CFSG.IsQuasisimple ↥D) : CFSG.IsQuasisimple ↥(D.map π) :=
   CFSG.LocalCores.isQuasisimple_of_surjective hD (π.subgroupMap D)
-    (MonoidHom.subgroupMap_surjective π D) (ker_subgroupMap_le_center π hker D)
+    (MonoidHom.subgroupMap_surjective π D) (Solomon.Coordinator.ChevQ.TwE6InnerAbs.ker_subgroupMap_le_center π hker D)
 
 private noncomputable def centerQuotEquiv {P Q : Type*} [Group P] [Group Q] (hP : Group.IsPerfect P)
     (f : P →* Q) (hf : Function.Surjective f) (hker : f.ker ≤ Subgroup.center P) :
@@ -50,7 +42,7 @@ private theorem noAp_map_of_ker_le_center {S G : Type} [Group S] [Group G] {p : 
     (h : NoAp p (↥D ⧸ Subgroup.center ↥D)) :
     NoAp p (↥(D.map π) ⧸ Subgroup.center ↥(D.map π)) :=
   NoAp.of_mulEquiv (centerQuotEquiv hD.1 (π.subgroupMap D) (MonoidHom.subgroupMap_surjective π D)
-    (ker_subgroupMap_le_center π hker D)) h
+    (Solomon.Coordinator.ChevQ.TwE6InnerAbs.ker_subgroupMap_le_center π hker D)) h
 
 private theorem isCyclic_of_injective_of_not_sq_dvd {Q H : Type*} [Group Q] [Group H] [Finite H] {p : ℕ}
     (hp : p.Prime) (hQ : IsPGroup p Q) (f : Q →* H) (hf : Function.Injective f)

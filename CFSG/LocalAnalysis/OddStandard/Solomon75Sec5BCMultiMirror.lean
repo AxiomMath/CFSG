@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5BCMultiBase
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5BCMultiQ8
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5BCLift
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5OneTrans
+import CFSG.Shared.LocalAnalysis.OddStandard.Solomon75Sec5SwapNorm
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -85,37 +87,6 @@ private theorem bcdMirror_le_centralizer {s : X} {Zs : Subgroup X}
   intro w hw
   exact Subgroup.mem_centralizer_singleton_iff.1 (hZs hw)
 
-private theorem bcdMirror_isSec5Inv (h : Sec5Data X n z Z S) {s : X} (hs : IsSec5Inv X Z s)
-    {u : X} (huZ : u ∈ Z) (hu1 : u ≠ 1) (hus : u * s = s * u) {g : X} {Zs : Subgroup X}
-    (hZsg : Zs = Z.map (MulAut.conj g).toMonoidHom)
-    (hZs : IsSylowTwoIn (zStar (K0 X n (centralizer ({s} : Set X)))) Zs)
-    (huN : u ∈ normalizer (Zs : Set X)) : IsSec5Inv X Zs u := by
-  have hu2 : u * u = 1 := h.Z_sq_eq_one huZ
-  have huC : u ∈ centralizer ({s} : Set X) := Subgroup.mem_centralizer_singleton_iff.2 hus
-  have hnot : u ∉ Zs := by
-    intro huZs
-    have hzs : u ∈ zStar (K0 X n (centralizer ({s} : Set X))) := hZs.1 huZs
-    obtain ⟨B, hB, -⟩ := h.exists_comp_centralizer hs
-    have hBK : B ≤ K0 X n (centralizer ({s} : Set X)) := le_sSup hB
-    have hBK' : IsPCompIn 2 (K0 X n (centralizer ({s} : Set X))) B :=
-      ⟨hBK, isPComponent_subgroupOf_mono hBK (K0_le n _) hB.isPCompIn.2⟩
-    have huK : u ∈ normalizer ((K0 X n (centralizer ({s} : Set X)) : Subgroup X) : Set X) :=
-      mem_normalizer_of_map_conj_eq (map_conj_K0 n (Subgroup.le_normalizer huC))
-    have hsc : u ∈ centralizerSection B (pPrimeCoreOf 2 B) :=
-      normalizes_isPCompIn_of_comm_mem (D := K0 X n (centralizer ({s} : Set X))) hBK' huK
-        (fun b hb => hzs.2.2.2 b (hBK hb))
-    exact K0_ne_bot_of_centralizerSection (by rw [sq]; exact hu2) hB hsc
-      (sec5_K0_inf_eq_bot h hs huZ hu1 hus)
-  refine ⟨huN, hnot, hu2, g⁻¹, ?_, ?_⟩
-  · rw [hZsg]
-    exact ⟨u, huZ, by simp [MulAut.conj_apply]⟩
-  · intro h1
-    apply hu1
-    have h2 : g * u * g⁻¹ = 1 := by simpa using h1
-    have h3 : u = g⁻¹ * (g * u * g⁻¹) * g := by group
-    rw [h3, h2]
-    group
-
 private theorem bcdMirror_exists_cover {s : X} {Zs : Subgroup X}
     {S₁ : Sylow 2 ↥(normalizer (Zs : Set X))} (hS₁ : Sec5Data X n s Zs S₁) {A' : Subgroup X}
     (hA' : Sec5Comp X n (normalizer (Zs : Set X)) A') :
@@ -148,31 +119,6 @@ private theorem bcdMirror_exists_cover {s : X} {Zs : Subgroup X}
     rwa [hself] at this
   exact eq_of_isPCompIn_of_le hAN hEc.isPCompIn hE'A' hE'le hE'q
 
-omit [Finite X] in
-private theorem bcdMirror_normalizes_E {Zs B : Subgroup X} {u : X}
-    (huN : u ∈ normalizer (Zs : Set X)) (huB : u ∈ normalizer (B : Set X)) :
-    u ∈ normalizer (oTwoPrimeOf (B ⊓ centralizer (Zs : Set X)) : Set X) := by
-  have hCZ : u ∈ normalizer ((centralizer (Zs : Set X) : Subgroup X) : Set X) := by
-    rw [Subgroup.mem_normalizer_iff]
-    intro x
-    have key : ∀ y : X, y ∈ normalizer (Zs : Set X) → ∀ x : X, x ∈ centralizer (Zs : Set X) →
-        y * x * y⁻¹ ∈ centralizer (Zs : Set X) := by
-      intro y hy x hx
-      rw [Subgroup.mem_centralizer_iff]
-      intro z hz
-      have hz' : y⁻¹ * z * y ∈ Zs := by
-        have := (Subgroup.mem_normalizer_iff.1 ((normalizer (Zs : Set X)).inv_mem hy) z).1 hz
-        simpa using this
-      have hxc := Subgroup.mem_centralizer_iff.1 hx (y⁻¹ * z * y) hz'
-      calc z * (y * x * y⁻¹) = y * ((y⁻¹ * z * y) * x) * y⁻¹ := by group
-        _ = y * (x * (y⁻¹ * z * y)) * y⁻¹ := by rw [hxc]
-        _ = y * x * y⁻¹ * z := by group
-    refine ⟨fun hx => key u huN x hx, fun hx => ?_⟩
-    have := key u⁻¹ ((normalizer (Zs : Set X)).inv_mem huN) _ hx
-    simpa [mul_assoc] using this
-  exact oTwoPrimeOf_normalizes (A := Subgroup.zpowers u) (H := B ⊓ centralizer (Zs : Set X))
-    ((Subgroup.zpowers_le).2 (mem_normalizer_inf huB hCZ)) (Subgroup.mem_zpowers u)
-
 theorem mirror_package (h : Sec5Data X n z Z S) {s : X} (hs : IsSec5Inv X Z s) {u : X}
     (huZ : u ∈ Z) (hu1 : u ≠ 1) (hus : u * s = s * u) {Q : Subgroup X}
     (hQs : Q ≤ centralizer ({s} : Set X)) (hQ2 : IsPGroup 2 ↥Q) (hQ8 : Nat.card ↥Q = 8)
@@ -191,10 +137,10 @@ theorem mirror_package (h : Sec5Data X n z Z S) {s : X} (hs : IsSec5Inv X Z s) {
   obtain ⟨g, Zs, S₁, hZsg, hZs, hQN, hS₁⟩ := exists_mirror_of_Q h hs hQ2 hQs
   have huN : u ∈ normalizer (Zs : Set X) := hQN huQ
   refine ⟨g, Zs, S₁, hZsg, hQN, bcdMirror_le_centralizer hS₁ hQN hQn, hS₁,
-    bcdMirror_isSec5Inv h hs huZ hu1 hus hZsg hZs huN, ?_, ?_⟩
+    bcdLarge_isSec5Inv h hs huZ hu1 hus hZsg hZs huN, ?_, ?_⟩
   · intro A' hA'
     obtain ⟨B, hB, rfl⟩ := bcdMirror_exists_cover hS₁ hA'
-    exact bcdMirror_normalizes_E huN (hQn B hB huQ)
+    exact bcdLarge_normalizes_E huN (hQn B hB huQ)
   · intro A' hA' hu M'
     obtain ⟨B, hB, rfl⟩ := bcdMirror_exists_cover hS₁ hA'
     obtain ⟨-, hEB, hcov⟩ := exists_mirror_comp hS₁ hB
@@ -206,9 +152,9 @@ theorem mirror_package (h : Sec5Data X n z Z S) {s : X} (hs : IsSec5Inv X Z s) {
     obtain ⟨c, hc⟩ := AhatModel.exists_perm_conj hn (MB.transport hEB hcov) M' hu
     have hτ1 : τ ≠ 1 := perm_ne_one_of_mem_Z h hs huZ hu1 hus hB (hQB huQ) MB
     obtain ⟨W, hW8, -, hWτ, hWc, -⟩ := q8_perm_data hn MB hQB hQ8 huQ hQpow hu2 hτ1
-    have hsupp : τ.support.card = 8 := q8_support_card_eq (by omega) hτ1 hW8 hWτ hWc
+    have hsupp : τ.supportFinset.card = 8 := q8_support_card_eq (by omega) hτ1 hW8 hWτ hWc
     have hfix : fixCount τ = n - 8 := by
-      have := fixCount_add_support τ
+      have := KC.Sol5Q.fix_add_supp τ
       omega
     have htrans : transCount τ = 4 := by
       unfold transCount

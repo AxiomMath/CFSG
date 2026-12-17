@@ -5,27 +5,11 @@ public import Mathlib.LinearAlgebra.Eigenspace.Semisimple
 public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
-
-theorem perfect_smul_eq_of_card_le_four {E S : Type*} [Group E] [Group.IsPerfect E]
-    [MulAction E S] [Finite S] (hS : Nat.card S ≤ 4) (e : E) (s : S) : e • s = s := by
-  have hsolv : Group.IsSolvable (Equiv.Perm S) := Equiv.Perm.isSolvable hS
-  let f : E →* Equiv.Perm S := MulAction.toPermHom E S
-  have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have : Group.IsSolvable f.range := inferInstance
-  have : Subsingleton f.range := by
-    by_contra h
-    have : Nontrivial f.range := not_subsingleton_iff_nontrivial.mp h
-    exact Group.IsPerfect.not_isSolvable f.range inferInstance
-  have h1 : f e = 1 := by
-    have : (⟨f e, e, rfl⟩ : f.range) = 1 := Subsingleton.elim _ _
-    exact congrArg Subtype.val this
-  have h2 : (f e) s = e • s := rfl
-  rw [← h2, h1]
-  rfl
 
 theorem perfect_commute_of_weight_spaces
     {K V Z E : Type*} [Field K] [IsAlgClosed K] [AddCommGroup V] [Module K V]

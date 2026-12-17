@@ -30,7 +30,7 @@ theorem xEmb_injective : Function.Injective (xEmb r K) := fun _ _ h =>
 
 theorem range_xEmb : LinearMap.range (xEmb r K) = flag r K r := by
   ext v
-  rw [LinearMap.mem_range, mem_flag_top_iff]
+  rw [LinearMap.mem_range, mem_flag_top]
   constructor
   · rintro ⟨x, rfl⟩ i
     rfl
@@ -107,7 +107,7 @@ section Opposite
 theorem flag_top_inf_ySpan : flag r K r ⊓ ySpan r K = ⊥ := by
   rw [eq_bot_iff]
   intro v hv
-  rw [Submodule.mem_inf, mem_flag_top_iff, mem_ySpan_iff] at hv
+  rw [Submodule.mem_inf, mem_flag_top, mem_ySpan_iff] at hv
   rw [Submodule.mem_bot]
   funext c
   rcases c with i | i
@@ -140,7 +140,7 @@ theorem exists_radical_map_ySpan_eq {Y' : Submodule K (Fin r ⊕ Fin r → K)}
     intro v hv
     rw [LinearMap.mem_ker] at hv
     have hvX : (v : Fin r ⊕ Fin r → K) ∈ flag r K r :=
-      mem_flag_top_iff.2 fun i => congrFun hv i
+      mem_flag_top.2 fun i => congrFun hv i
     have : (v : Fin r ⊕ Fin r → K) ∈ flag r K r ⊓ Y' := ⟨hvX, v.2⟩
     rw [hXY, Submodule.mem_bot] at this
     exact (Submodule.mem_bot K).2 (Subtype.ext this)
@@ -251,7 +251,7 @@ theorem eq_of_mem_ySpan (ψ : Points (quadPlus r K) ≃ Points (quadPlus r K))
       simpa using congrFun h (Sum.inl i))
     have huQ : quadPlus r K (Sum.elim u 0) = 0 := by simp [quadPlus_apply]
     have hfix := hX (spanPoint hu0 huQ) ((span_singleton_le_iff_mem _ _).2
-      (mem_flag_top_iff.2 fun i => rfl))
+      (mem_flag_top.2 fun i => rfl))
     have h := hψ L (spanPoint hu0 huQ)
     rw [hfix, hw', hw] at h
     change PolarOrtho _ (K ∙ w) (K ∙ _) ↔ PolarOrtho _ (K ∙ w') (K ∙ _) at h
@@ -299,7 +299,7 @@ theorem orthogonal_geometry_split_opposite_normalization {K : Type*} [Field K] {
     (g.symm : (Fin r ⊕ Fin r → K) →ₗ[K] (Fin r ⊕ Fin r → K)) with hY'
   have hY's : ∀ v ∈ Y', quadPlus r K v = 0 := by
     rintro _ ⟨v, hv, rfl⟩
-    rw [LinearEquiv.coe_coe, map_of_mem hginv]
+    rw [LinearEquiv.coe_toLinearMap, map_of_mem hginv]
     exact hY₁s v hv
   have hY'd : finrank K Y' = r := by rw [hY', LinearEquiv.finrank_map_eq, hY₁d]
   have hXY' : flag r K r ⊓ Y' = ⊥ := by

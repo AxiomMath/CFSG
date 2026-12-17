@@ -101,15 +101,11 @@ theorem not_isQuaternionPair_unitaryFourW {K : Type} [Field K] {hK : Nat.card K 
   have h8 : UnitaryFourW.fst x ^ 8 = 0 := by grind
   exact ha (pow_eq_zero_iff (by norm_num) |>.mp h8)
 
-theorem natCard_eq_of_statedClassicalModel_psu_three_two_two {F : Type} [Group F]
-    (hF : CFSG.Assembly.LowTwoRank.StatedClassicalModel F .PSU 3 2 2) : Nat.card F = 62400 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_four hF
-
 theorem false_of_witness_of_statedClassicalModel_psu_three_two_two {F : Type} [Group F]
     (hF : CFSG.Assembly.LowTwoRank.StatedClassicalModel F .PSU 3 2 2) {K : Subgroup F}
     (hw : classicalInvolutionWitness K) : False := by
   have : Finite F := CFSG.RankTwoShapes.finite_of_statedClassicalModel_PSU_three_two_two hF
-  have hcard := natCard_eq_of_statedClassicalModel_psu_three_two_two hF
+  have hcard := StatedAPI.card_of_statedClassicalModel_psu_three_four hF
   rcases exists_sylow_quaternion_or_dvd_of_witness hw with ⟨S, k, hk, ⟨q⟩⟩ | hdvd
   · obtain ⟨x₀, y₀, hxy⟩ := exists_isQuaternionPair_quaternionGroup k hk
     obtain ⟨U, hU⟩ := IsPGroup.exists_le_sylow (S.isPGroup.map K.subtype)

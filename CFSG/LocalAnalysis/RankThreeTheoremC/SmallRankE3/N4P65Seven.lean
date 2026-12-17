@@ -32,26 +32,6 @@ open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty (KFactP65RankThree KFactP65RankT
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem n4_one_le_pRank_of_ne_bot {f : ℕ} (hf : f.Prime) {F : Subgroup G} (hFp : IsPGroup f F)
-    (hF1 : F ≠ ⊥) : 1 ≤ Open.pRank f F := by
-  have : Fact f.Prime := ⟨hf⟩
-  obtain ⟨k, hk⟩ := hFp.exists_card_eq
-  have hk1 : k ≠ 0 := by
-    rintro rfl
-    exact hF1 (Subgroup.eq_bot_of_card_eq _ (by simpa using hk))
-  have hdvd : f ∣ Nat.card F := by
-    rw [hk]
-    exact dvd_pow_self f hk1
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' f hdvd
-  have hgo : orderOf (g : G) = f := by rw [Subgroup.orderOf_coe]; exact hg
-  have hgf : (g : G) ^ f = 1 := by rw [← hgo]; exact pow_orderOf_eq_one _
-  have hE : IsElemAbelian f (zpowers (g : G)) :=
-    (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian f _).1
-      (CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one hgf)
-  have hcard : Nat.card (zpowers (g : G)) = f ^ 1 := by
-    rw [Nat.card_zpowers, hgo, pow_one]
-  exact CFSG.SectionRank.le_pRank hf.one_lt (zpowers_le.mpr g.2) hE hcard
-
 theorem n4_isCyclic_of_pRank_le_one {f : ℕ} [Fact f.Prime] (hf2 : f ≠ 2) {F : Subgroup G}
     (hF : IsPGroup f F) (hr : CFSG.Open.pRank f F ≤ 1) : IsCyclic F := by
   have h1 : CFSG.pRank f ↥F = CFSG.Open.pRank f F :=

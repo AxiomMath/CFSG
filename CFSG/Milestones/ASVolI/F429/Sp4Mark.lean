@@ -99,7 +99,8 @@ theorem burnsideF429_rank_longRoot {c : k} (hc : c ≠ 0) :
   refine le_antisymm (Matrix.rank_vecMulVec_le _ _) ?_
   rw [Nat.one_le_iff_ne_zero]
   intro h0
-  rw [Matrix.rank, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h0
+  rw [← Matrix.finrank_range_mulVecLin, Submodule.finrank_eq_zero,
+    LinearMap.range_eq_bot] at h0
   have := congrFun (congrArg (fun f => f (Pi.single (Sum.inr 0) 1)) h0) (Sum.inl 0)
   simp [vecMulVec_apply] at this
   exact hc this
@@ -111,7 +112,7 @@ theorem burnsideF429_sp4_transvection_conj {A : GL (Fin 2 ⊕ Fin 2) k} (hA : A 
         1 + matrixUnit (Sum.inl 0) (Sum.inr 0) c := by
   set N : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) k := (A : Matrix _ _ k) - 1 with hN
   obtain ⟨⟨v, hvR⟩, hv0, hvspan⟩ := (finrank_eq_one_iff' (K := k)
-    (V := LinearMap.range N.mulVecLin)).mp hr
+    (V := LinearMap.range N.mulVecLin)).mp (by rw [Matrix.finrank_range_mulVecLin]; exact hr)
   have hv : v ≠ 0 := fun h => hv0 (Subtype.ext h)
   have hNx : ∀ x, ∃ c : k, N *ᵥ x = c • v := by
     intro x

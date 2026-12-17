@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4TD4Class
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -29,15 +30,6 @@ include hσ in
 theorem slShort_neg_one_mem_TK : slShort σ hσ (-1) ∈ TK σ :=
   ⟨aShortTD4 K, twistedIncl_slShort_neg_one hσ⟩
 
-theorem neg_one_mul_comm_SL2 {F : Type} [Field F] (A : SL(2, F)) : (-1 : SL(2, F)) * A =
-    A * (-1) := by
-  apply Subtype.ext
-  simp
-
-theorem neg_one_mul_neg_one_SL2 {F : Type} [Field F] : (-1 : SL(2, F)) * (-1) = 1 := by
-  apply Subtype.ext
-  simp
-
 include hσ in
 theorem SProd_le_centralizer {z : twistedGroup σ} (hz : z ∈ SProd σ hσ) :
     z * slLong σ hσ (-1) = slLong σ hσ (-1) * z := by
@@ -45,10 +37,10 @@ theorem SProd_le_centralizer {z : twistedGroup σ} (hz : z ∈ SProd σ hσ) :
   have h1 : Commute t (slLong σ hσ (-1)) := TK_mul_comm ht (slLong_neg_one_mem_TK hσ)
   have h2 : Commute (slLong σ hσ A) (slLong σ hσ (-1)) := by
     show slLong σ hσ A * slLong σ hσ (-1) = slLong σ hσ (-1) * slLong σ hσ A
-    rw [← map_mul, ← map_mul, ← neg_one_mul_comm_SL2]
+    rw [← map_mul, ← map_mul, ← neg_one_comm]
   have h3 : Commute (slB σ hσ B) (slLong σ hσ (-1)) := by
     show slB σ hσ B * slLong σ hσ (-1) = slLong σ hσ (-1) * slB σ hσ B
-    rw [← slB_neg_one hσ, ← map_mul, ← map_mul, ← neg_one_mul_comm_SL2]
+    rw [← slB_neg_one hσ, ← map_mul, ← map_mul, ← neg_one_comm]
   exact (h1.mul_left h2 |>.mul_left h3)
 
 end Basic
@@ -60,7 +52,7 @@ variable {K : Type} [Field K] {σ : K →+* K} (hσ : ∀ c, σ (σ (σ c)) = c)
 include hσ in
 theorem slLong_WSL : slLong σ hσ WSL = nHat σ (ng 0) := by
   apply Subtype.ext
-  rw [WSL_eq_td4]
+  rw [LieType.Chevalley.WSL_eq_uSL_mul_vSL_mul_uSL]
   simp only [map_mul, Subgroup.coe_mul]
   rw [uSL_eq_sl2Upper, vSL_eq_sl2Lower, slLong_val, slLong_val, slLongE_upper, slLongE_lower,
     nHat_val, nHatE_zero_eq]

@@ -39,6 +39,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -50,16 +52,6 @@ namespace CFSG.LargeExtraspecial.DW
 open Module Submodule
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem add_self_zmod2 (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-theorem zmod2_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
-theorem sub_eq_add_zmod2 (u v : V) : u - v = u + v := by
-  rw [sub_eq_iff_eq_add, add_assoc, add_self_zmod2, add_zero]
 
 theorem finite_linearEquiv [FiniteDimensional (ZMod 2) V] : Finite (V ≃ₗ[ZMod 2] V) := by
   have : Finite V := Module.finite_of_finite (ZMod 2)
@@ -116,7 +108,7 @@ theorem commSub_sup_le (W W' : Submodule (ZMod 2) V) :
   obtain ⟨w, hw, w', hw', rfl⟩ := mem_sup.mp hv
   have h : y (w + w') - (w + w') = (y w - w) + (y w' - w') := by rw [map_add]; abel
   rw [h]
-  exact add_mem (mem_sup_left (sub_mem_commSub hy hw)) (mem_sup_right (sub_mem_commSub hy hw'))
+  exact add_mem (Submodule.mem_sup_left (sub_mem_commSub hy hw)) (Submodule.mem_sup_right (sub_mem_commSub hy hw'))
 
 theorem commSub_le_of_isInv {W : Submodule (ZMod 2) V} (hW : IsInv Y W) : commSub Y W ≤ W :=
   commSub_le_iff.mpr fun y hy w hw => sub_mem (hW y hy w hw) hw
@@ -151,7 +143,7 @@ theorem IsInv.sup {W W' : Submodule (ZMod 2) V} (hW : IsInv Y W) (hW' : IsInv Y 
     IsInv Y (W ⊔ W') := fun y hy v hv => by
   obtain ⟨w, hw, w', hw', rfl⟩ := mem_sup.mp hv
   rw [map_add]
-  exact add_mem (mem_sup_left (hW y hy w hw)) (mem_sup_right (hW' y hy w' hw'))
+  exact add_mem (Submodule.mem_sup_left (hW y hy w hw)) (Submodule.mem_sup_right (hW' y hy w' hw'))
 
 theorem IsInv.inv_apply_mem {W : Submodule (ZMod 2) V} (hW : IsInv Y W) {y : V ≃ₗ[ZMod 2] V}
     (hy : y ∈ Y) {w : V} (hw : w ∈ W) : y⁻¹ w ∈ W :=
@@ -383,8 +375,8 @@ theorem pow_two_pow_sub_mem {y : V ≃ₗ[ZMod 2] V} (hy : y ∈ Y) (j : ℕ) :
     have h2 := ih (ih hv)
     have hz : (y ^ 2 ^ (j + 1)) v - v =
         (y ^ 2 ^ j) ((y ^ 2 ^ j) v - v) - ((y ^ 2 ^ j) v - v) := by
-      rw [pow_succ, pow_mul, sq, mul_apply_eq_comp, map_sub, sub_eq_add_zmod2, sub_eq_add_zmod2,
-        sub_eq_add_zmod2, sub_eq_add_zmod2, add_assoc, ← add_assoc ((y ^ 2 ^ j) v), add_self_zmod2,
+      rw [pow_succ, pow_mul, sq, mul_apply_eq_comp, map_sub, e_sub, e_sub,
+        e_sub, e_sub, add_assoc, ← add_assoc ((y ^ 2 ^ j) v), f2_add_self,
         zero_add]
     rw [hz, pow_succ, mul_two, iterComm_add]
     exact h2
@@ -439,17 +431,17 @@ section Form
 
 variable {Y : Subgroup (V ≃ₗ[ZMod 2] V)} {f : LinearMap.BilinForm (ZMod 2) V}
 
-theorem apply_apply_eq (hY : Y ≤ LinearMap.BilinForm.isometryGroup f) {y : V ≃ₗ[ZMod 2] V}
+theorem apply_apply_eq (hY : Y ≤ LinearMap.isometryGroup f) {y : V ≃ₗ[ZMod 2] V}
     (hy : y ∈ Y) (u v : V) : f (y u) (y v) = f u v :=
-  LinearMap.BilinForm.mem_isometryGroup_iff.mp (hY hy) u v
+  LinearMap.mem_isometryGroup_iff.mp (hY hy) u v
 
-theorem apply_sub_eq (hY : Y ≤ LinearMap.BilinForm.isometryGroup f) {y : V ≃ₗ[ZMod 2] V}
+theorem apply_sub_eq (hY : Y ≤ LinearMap.isometryGroup f) {y : V ≃ₗ[ZMod 2] V}
     (hy : y ∈ Y) (u v : V) : f (y u - u) v = f u (y⁻¹ v - v) := by
   have h := apply_apply_eq hY hy u (y⁻¹ v)
   have h' : f (y u) v = f u (y⁻¹ v) := by simpa using h
-  rw [sub_eq_add_zmod2, sub_eq_add_zmod2, map_add, LinearMap.add_apply, map_add, h']
+  rw [e_sub, e_sub, map_add, LinearMap.add_apply, map_add, h']
 
-theorem isInv_orth (hY : Y ≤ LinearMap.BilinForm.isometryGroup f) {W : Submodule (ZMod 2) V}
+theorem isInv_orth (hY : Y ≤ LinearMap.isometryGroup f) {W : Submodule (ZMod 2) V}
     (hW : IsInv Y W) : IsInv Y (f.orthogonal W) := by
   intro y hy v hv
   rw [LinearMap.BilinForm.mem_orthogonal_iff] at hv ⊢
@@ -459,7 +451,7 @@ theorem isInv_orth (hY : Y ≤ LinearMap.BilinForm.isometryGroup f) {W : Submodu
   rw [h']
   exact hv _ (hW.inv_apply_mem hy hw)
 
-theorem commSub_orth_iff (hY : Y ≤ LinearMap.BilinForm.isometryGroup f)
+theorem commSub_orth_iff (hY : Y ≤ LinearMap.isometryGroup f)
     {A B : Submodule (ZMod 2) V} :
     (∀ a ∈ commSub Y A, ∀ b ∈ B, f a b = 0) ↔ (∀ a ∈ A, ∀ b ∈ commSub Y B, f a b = 0) := by
   constructor
@@ -479,7 +471,7 @@ theorem commSub_orth_iff (hY : Y ≤ LinearMap.BilinForm.isometryGroup f)
       exact h w hw _ (sub_mem_commSub (Y.inv_mem hy) hb)
     exact hle ha
 
-theorem iterComm_orth_iff (hY : Y ≤ LinearMap.BilinForm.isometryGroup f) (k : ℕ)
+theorem iterComm_orth_iff (hY : Y ≤ LinearMap.isometryGroup f) (k : ℕ)
     {A B : Submodule (ZMod 2) V} :
     (∀ a ∈ iterComm Y A k, ∀ b ∈ B, f a b = 0) ↔ (∀ a ∈ A, ∀ b ∈ iterComm Y B k, f a b = 0) := by
   induction k generalizing B with
@@ -491,7 +483,7 @@ theorem iterComm_orth_iff (hY : Y ≤ LinearMap.BilinForm.isometryGroup f) (k : 
 variable [FiniteDimensional (ZMod 2) V]
 
 theorem iterComm_orth_le_iff (hf : f.Nondegenerate) (hr : f.IsRefl)
-    (hY : Y ≤ LinearMap.BilinForm.isometryGroup f) (k : ℕ) {A B : Submodule (ZMod 2) V} :
+    (hY : Y ≤ LinearMap.isometryGroup f) (k : ℕ) {A B : Submodule (ZMod 2) V} :
     iterComm Y (f.orthogonal A) k ≤ f.orthogonal B ↔ iterComm Y B k ≤ A := by
   have key : (iterComm Y (f.orthogonal A) k ≤ f.orthogonal B) ↔
       ∀ b ∈ B, ∀ x ∈ iterComm Y (f.orthogonal A) k, f b x = 0 := by
@@ -509,12 +501,12 @@ theorem iterComm_orth_le_iff (hf : f.Nondegenerate) (hr : f.IsRefl)
     exact hr _ _ (LinearMap.BilinForm.mem_orthogonal_iff.mp (h ha) x hx)
 
 theorem isUnip_orth_iff (hf : f.Nondegenerate) (hr : f.IsRefl)
-    (hY : Y ≤ LinearMap.BilinForm.isometryGroup f) {A B : Submodule (ZMod 2) V} :
+    (hY : Y ≤ LinearMap.isometryGroup f) {A B : Submodule (ZMod 2) V} :
     IsUnip Y (f.orthogonal B) (f.orthogonal A) ↔ IsUnip Y A B :=
   exists_congr fun k => iterComm_orth_le_iff hf hr hY k
 
 theorem isUnip_orth_top_iff (hf : f.Nondegenerate) (hr : f.IsRefl)
-    (hY : Y ≤ LinearMap.BilinForm.isometryGroup f) {W : Submodule (ZMod 2) V} :
+    (hY : Y ≤ LinearMap.isometryGroup f) {W : Submodule (ZMod 2) V} :
     IsUnip Y (f.orthogonal W) ⊤ ↔ IsUnip Y ⊥ W := by
   rw [← isUnip_orth_iff hf hr hY (A := ⊥), LinearMap.BilinForm.orthogonal_bot]
 

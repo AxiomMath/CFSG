@@ -59,9 +59,9 @@ theorem exists_diag_eq_mul (h : Swap X x y) {a : F} (ha : a ∈ X) :
   have hOX : O ≤ X := oddCoreOf_le_self X
   have hXO : ∀ a ∈ X, ∀ n ∈ O, a * n * a⁻¹ ∈ O := fun a ha n hn =>
     (Subgroup.mem_normalizer_iff.mp
-      (AscFusion.mem_normalizer_oddCoreOf_of_mem_normalizer' (Subgroup.le_normalizer ha)) n).mp hn
+      (Asc77.mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer ha)) n).mp hn
   have hX'O : ∀ a ∈ conjSub y X, a ∈ Subgroup.normalizer (O : Set F) := fun a ha =>
-    AscFusion.mem_normalizer_oddCoreOf_of_mem_normalizer' (hX'N ha)
+    Asc77.mem_normalizer_oddCore_of_mem_normalizer (hX'N ha)
   have hyO : ∀ n ∈ O, y * n * y⁻¹ ∈ O := by
     have hyC : y ∈ Subgroup.centralizer ({x} : Set F) :=
       Subgroup.mem_centralizer_singleton_iff.mpr h.comm
@@ -84,7 +84,7 @@ theorem exists_diag_eq_mul (h : Swap X x y) {a : F} (ha : a ∈ X) :
     intro k hk
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hk
     exact Commute.zpow_left (show Commute y x from h.comm) n
-  have hEC : E ≤ Subgroup.centralizer ({x} : Set F) := twinProd_le_centralizer' hX hzK
+  have hEC : E ≤ Subgroup.centralizer ({x} : Set F) := Q3T6B.twinProd_le_centralizer hX hzK
   have hXE : X ≤ E := le_twinProd ⟨1, Subgroup.one_mem _, (conjSub_one X).symm⟩
   have hX'E : conjSub y X ≤ E := le_twinProd ⟨y, Subgroup.mem_zpowers y, rfl⟩
   let M : Set F := {g | g ∈ P ∧ g ∈ E ∧ g * y = y * g ∧ Odd (orderOf g)}
@@ -136,7 +136,7 @@ theorem exists_diag_eq_mul (h : Swap X x y) {a : F} (ha : a ∈ X) :
   have hodd : ∀ s ∈ X, ∀ p k : ℕ, p.Prime → p ≠ 2 → s ^ p ^ k = 1 → s ∈ H := by
     intro s hsX p k hp hp2 hs
     have hsy : y * s * y⁻¹ ∈ conjSub y X := conj_mem_conjSub hsX
-    have hsP : s ∈ P := AscFusion.mem_normalizer_oddCoreOf_of_mem_normalizer'
+    have hsP : s ∈ P := Asc77.mem_normalizer_oddCore_of_mem_normalizer
       (Subgroup.le_normalizer hsX)
     have hsyP : y * s * y⁻¹ ∈ P := hX'O _ hsy
     have hx0 : (s * (y * s * y⁻¹))⁻¹ * (y * (s * (y * s * y⁻¹)) * y⁻¹) ∈ O := by

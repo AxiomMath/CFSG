@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisL32e
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 

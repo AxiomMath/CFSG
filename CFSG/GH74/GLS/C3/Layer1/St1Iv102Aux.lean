@@ -20,11 +20,11 @@ theorem shapes7_of_mulEquiv {K L : Type} [Group K] [Group L] (e : K ≃* L) (h :
   · refine Or.inl ⟨?_, ?_⟩
     · rw [← Subgroup.map_center_eq e, hz, Subgroup.map_bot]
     · rcases h with h | h | h | h | h
-      · exact Or.inl (lieModel_of_mulEquiv e h)
-      · exact Or.inr (Or.inl (lieModel_of_mulEquiv e h))
-      · exact Or.inr (Or.inr (Or.inl (lieModel_of_mulEquiv e h)))
-      · exact Or.inr (Or.inr (Or.inr (Or.inl (lieModel_of_mulEquiv e h))))
-      · exact Or.inr (Or.inr (Or.inr (Or.inr (isSporadic_of_mulEquiv e h))))
+      · exact Or.inl (LieModel.of_mulEquiv e h)
+      · exact Or.inr (Or.inl (LieModel.of_mulEquiv e h))
+      · exact Or.inr (Or.inr (Or.inl (LieModel.of_mulEquiv e h)))
+      · exact Or.inr (Or.inr (Or.inr (Or.inl (LieModel.of_mulEquiv e h))))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (ComponentClassification.GSThmB.OddQuot.isSporadic_of_equiv e h))))
   · exact Or.inr (Or.inl (Shape2M12.of_mulEquiv e h))
   · exact Or.inr (Or.inr (Shape2Sz8.of_mulEquiv e h))
 
@@ -63,7 +63,7 @@ theorem map_pPrimeCoreOf_le_involutionOddCore {x y : G} (hy : orderOf y = 2)
       rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
     rw [← h1, hcen, h2]
   obtain ⟨D, hD⟩ : ∃ D : Subgroup G, D = pPrimeCoreOf 2 (centralizer ({x, y} : Set G)) := ⟨_, rfl⟩
-  have hDxy : D ≤ centralizer ({x, y} : Set G) := hD ▸ TwoThin.pPrimeCoreOf_le _
+  have hDxy : D ≤ centralizer ({x, y} : Set G) := hD ▸ Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _
   have hDx : ∀ d ∈ D, d * x = x * d := fun d hd =>
     ((Subgroup.mem_centralizer_iff.mp (hDxy hd)) x (by simp)).symm
   have hDy : ∀ d ∈ D, d * y = y * d := fun d hd =>
@@ -110,7 +110,7 @@ theorem map_pPrimeCoreOf_le_involutionOddCore {x y : G} (hy : orderOf y = 2)
       rw [hW]; exact Subgroup.card_map_dvd _ π
     have h2 : Nat.card (D.subgroupOf H) = Nat.card D :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDH).toEquiv
-    have h3 : Odd (Nat.card D) := hD ▸ TwoThin.card_pPrimeCoreOf_odd _
+    have h3 : Odd (Nat.card D) := hD ▸ Stage2.Signalizer.L52Two.odd_card_O _
     exact Odd.of_dvd_nat (h2 ▸ h3) h1
   have hWle : W ≤ involutionOddCore v := le_involutionOddCore_of_normalized hWC hWn hWodd
   apply hWle
@@ -174,13 +174,13 @@ theorem mem_centralizerSection_of_image {x : G} {K : Subgroup G}
       (QuotientGroup.eq_one_iff _).1 h1
     have hκC : ⁅k, w⁆ ∈ C := hKC hκK
     have hκeq : (⁅(⟨k, hkC⟩ : ↥C), ⟨w, hw⟩⁆ : ↥C) = ⟨⁅k, w⁆, hκC⟩ := Subtype.ext rfl
-    exact C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨hκC, hκeq ▸ h2⟩
+    exact Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hκC, hκeq ▸ h2⟩
   have hN1 : K ⊓ pPrimeCoreOf 2 C ≤ pPrimeCoreOf 2 K := by
     refine C3.Layer1.Back.Setup91.le_pPrimeCoreOf_of_normalized inf_le_left
       (fun c hc n hn => ?_) ?_
     · exact ⟨K.mul_mem (K.mul_mem hc hn.1) (K.inv_mem hc),
         TwoThin.pPrimeCoreOf_normalized C (hKC hc) hn.2⟩
-    · exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd C) (Subgroup.card_dvd_of_le inf_le_right)
+    · exact Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O C) (Subgroup.card_dvd_of_le inf_le_right)
   exact hN1 ⟨hκK, hκO⟩
 
 end Pullback

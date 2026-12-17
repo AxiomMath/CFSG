@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.NQCatSuzukiCComponent
 public import CFSG.Quasithin.H13.NQBlockContainingComponent
 public import CFSG.Quasithin.SteinbergBMCoreQuotientCenterOdd
 public import CFSG.Quasithin.H13.NQRigidWitness
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 public section
 
@@ -19,24 +20,6 @@ theorem nonempty_suzukiGroup_mulEquiv_suzukiMatrixGroup {a : ℕ} (ha : 1 ≤ a)
     ((ShultStronglyClosedTI.glaSzEquivNative a ha hk).trans
       (ShultStronglyClosedTI.suzukiCoverNativeEquiv a))⟩
 
-theorem le_center_of_isSolvable_of_isQuasisimple {Q : Type*} [Group Q]
-    (hQ : CFSG.IsQuasisimple Q) {N : Subgroup Q} [N.Normal] (hN : Group.IsSolvable N) :
-    N ≤ center Q := by
-  obtain ⟨-, hs, a, b, hab⟩ := hQ
-  have hNm : (N.map (QuotientGroup.mk' (center Q))).Normal :=
-    Normal.map inferInstance _ (QuotientGroup.mk'_surjective _)
-  have hsol : Group.IsSolvable (N.map (QuotientGroup.mk' (center Q))) :=
-    Group.isSolvable_of_surjective ((QuotientGroup.mk' (center Q)).subgroupMap_surjective N)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map (QuotientGroup.mk' (center Q))) with
-    h | h
-  · rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-    exact h
-  · exfalso
-    have hQs : Group.IsSolvable (Q ⧸ center Q) :=
-      Group.isSolvable_of_surjective (f := (N.map (QuotientGroup.mk' (center Q))).subtype)
-        fun q => ⟨⟨q, by rw [h]; exact mem_top q⟩, rfl⟩
-    exact hab (IsSimpleGroup.comm_iff_isSolvable.mpr hQs a b)
-
 theorem solvableRadical_eq_pCore_of_suzuki {B : Type} [Group B] [Finite B] {a : ℕ} (ha : 1 ≤ a)
     (hQ : CFSG.IsQuasisimple (B ⧸ CFSG.pCore 2 B))
     (η : B ⧸ CFSG.solvableRadical B ≃* BenderSuzuki.MatrixGroups.SuzukiMatrixGroup a) :
@@ -47,7 +30,7 @@ theorem solvableRadical_eq_pCore_of_suzuki {B : Type} [Group B] [Finite B] {a : 
   have hRad : Group.IsSolvable (CFSG.solvableRadical B) :=
     SignalizerFunctorTheorem.Nonsolvable.isSolvable_solvableRadical
   have h2 : CFSG.pCore 2 B ≤ CFSG.solvableRadical B := by
-    refine SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical inferInstance ?_
+    refine Timmesfeld.Bridge.le_solvableRadical' inferInstance ?_
     have := (CFSG.pCore_isPGroup : IsPGroup 2 (CFSG.pCore 2 B)).isNilpotent
     infer_instance
   refine le_antisymm ?_ h2
@@ -81,7 +64,7 @@ theorem solvableRadical_eq_pCore_of_suzuki {B : Type} [Group B] [Finite B] {a : 
   have hRs : Group.IsSolvable R :=
     Group.isSolvable_of_surjective
       ((QuotientGroup.mk' (CFSG.pCore 2 B)).subgroupMap_surjective (CFSG.solvableRadical B))
-  have hRZ : R ≤ center (B ⧸ CFSG.pCore 2 B) := le_center_of_isSolvable_of_isQuasisimple hQ hRs
+  have hRZ : R ≤ center (B ⧸ CFSG.pCore 2 B) := A5.le_center_of_isSolvable_of_isQuasisimple hQ hRs
   have hRodd : Odd (Nat.card ν.ker) := by
     rw [hνk]
     exact Odd.of_dvd_nat hodd (Subgroup.card_dvd_of_le hRZ)
@@ -181,7 +164,7 @@ theorem primeToThreeComplementaryQuasisimple_holds :
     (QuotientGroup.quotientMulEquivOfEq hRadB.symm).trans η
   have hord : Nat.card (↥B ⧸ CFSG.pCore 2 ↥B) =
       (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) * ((2 ^ (2 * a + 1)) ^ 2 + 1) := by
-    rw [Nat.card_congr (eO2.trans ξ).toEquiv, SectionRank.card_suzukiMatrixGroup a (by omega)]
+    rw [Nat.card_congr (eO2.trans ξ).toEquiv, BenderSuzuki.lemma114_suzukiMatrixGroup_card_formula a (by omega)]
     ring
   refine ⟨⟨a, ha, k, hk, hkf, hcard, ⟨η⟩, hRadB, ⟨eO2⟩, hord, hord ▸ suzuki_order_ge ha⟩,
     hpart2, fun hBM => ?_⟩

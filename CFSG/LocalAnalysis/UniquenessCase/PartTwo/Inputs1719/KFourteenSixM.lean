@@ -40,7 +40,7 @@ theorem exists_perfectLift [Finite G] {Y E : Subgroup G} {X : Type} [Group X]
   classical
   have : Group.IsPerfect ↥E := Subgroup.isPerfect_iff.mpr hE
   have hinj : Function.Injective (MulAut.conj : X →* MulAut X) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hXZ
+    conj_injective_of_center_bot hXZ
   let ψE : ↥E →* MulAut X := ψN.comp (Subgroup.inclusion hEY)
   let f : ↥E → X := fun e =>
     Classical.choose (CFSG.ComponentClassification.OuterAutomorphisms.perfect_action_inner
@@ -114,7 +114,7 @@ theorem range_le_normalizer_of_lift [Finite G] {Y A E : Subgroup G} {X : Type} [
     (hs : ∀ e : ↥E, ψN (Subgroup.inclusion hEY e) = MulAut.conj (s e)) :
     πA.range ≤ Subgroup.normalizer (s.range : Set X) := by
   have hinj : Function.Injective (MulAut.conj : X →* MulAut X) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hXZ
+    conj_injective_of_center_bot hXZ
   let hNA : A ≤ normalizer (Y : Set G) := hAY.trans (Subgroup.le_normalizer)
   let conjE : ↥A → ↥E → ↥E := fun a e =>
     ⟨(a : G) * (e : G) * (a : G)⁻¹,
@@ -207,7 +207,7 @@ theorem commutator_action_eq_one [Finite G] (hU : U3EvenCentPerfect)
         CFSG.Quasithin.EmptyFaithfulMultiple.L15420.quotConj Y (a : G)
           (Subgroup.le_normalizer (hAY a.2)) from rfl]
     rw [CFSG.Quasithin.EmptyFaithfulMultiple.L15420.quotConj_of_mem (hAY a.2),
-      CFSG.ComponentClassification.OuterAutomorphisms.centerQuotient_conj]
+      ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj]
     rfl
   have : Group.IsPerfect B := Group.isPerfect_def.mpr hY.1.1
   have hXZ : Subgroup.center X = ⊥ := by

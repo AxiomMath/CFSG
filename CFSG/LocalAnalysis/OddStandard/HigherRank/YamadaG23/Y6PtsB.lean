@@ -14,11 +14,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {A C0 V : Subgroup G} {a₁ b₁ a₂ b₂ z t u : G}
 
 omit [Finite G] in
-private lemma y6_t_sq (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) : t * t = 1 := by
-  rw [← pow_two, ← h.t_ord]
-  exact pow_orderOf_eq_one t
-
-omit [Finite G] in
 private lemma y6_t_conj_V (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
     ∀ v ∈ V, t * v * t⁻¹ = v⁻¹ := by
   intro v hv
@@ -40,20 +35,10 @@ private lemma y6_mul_t_V (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
   simpa using (y6_t_mul_V h v⁻¹ (inv_mem hv)).symm
 
 omit [Finite G] in
-private lemma y6_A_comm_V (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
-    ∀ a ∈ A, ∀ v ∈ V, a * v = v * a := by
-  intro a ha v hv
-  exact y6_C0_comm h a ha v (y6_V_le_C0 h hv)
-
-omit [Finite G] in
 private lemma y6_z_comm_A (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
     ∀ a ∈ A, a * z = z * a := by
   intro a ha
   exact y6q8_z_central h.rel a (by rwa [h.hA] at ha)
-
-omit [Finite G] in
-private lemma y6_z_inv (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) : z⁻¹ = z :=
-  inv_eq_of_mul_eq_one_right (by simpa [pow_two] using h.rel.z_sq)
 
 private lemma y6_V_elems (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) :
     ∀ v ∈ V, v = 1 ∨ v = u ∨ v = z ∨ v = u ^ 3 := by

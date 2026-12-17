@@ -25,7 +25,7 @@ theorem squareCaseRankOneImpossible_of_swapOuter
   by_cases hN : escapingSylowImage S z ≤ Subgroup.normalizer (J : Set (EscapingQuotient z))
   · have := h.normal_of_le_normalizer hN
     exact h.false_of_normal
-  obtain ⟨s, hsS, hs⟩ := IsConcreteLE.not_le_iff_exists.mp hN
+  obtain ⟨s, hsS, hs⟩ := not_le_iff_exists_mem_notMem.mp hN
   by_cases hle : ∀ t ∈ escapingSylowImage S z,
       t ∈ Subgroup.normalizer (J : Set (EscapingQuotient z)) → t ∈ J ⊔ swapComponent J s
   · exact h.false_of_swap_le_sup hsS hs hle

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3WARoot
 public import CFSG.ClassicalInvolution.Q3.Q3WShape
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -10,22 +11,6 @@ namespace CFSG.ClassicalInvolution.Q3.Q3W
 open CFSG.Open hiding StatedLieTag
 open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.RouteD
   CFSG.Assembly.LowTwoRank
-
-theorem center_m11_eq_bot : Subgroup.center ↥CFSG.Blueprint.NativeSporadic.M11 = ⊥ := by
-  have : IsSimpleGroup ↥CFSG.Blueprint.NativeSporadic.M11 := isSimpleGroup_m11_kernel
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-      (Subgroup.center ↥CFSG.Blueprint.NativeSporadic.M11) with h | h
-  · exact h
-  · exfalso
-    let a : ↥CFSG.Blueprint.NativeSporadic.M11 :=
-      ⟨_, Subgroup.subset_closure (Set.mem_insert _ _)⟩
-    let b : ↥CFSG.Blueprint.NativeSporadic.M11 :=
-      ⟨_, Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _))⟩
-    have ha : a ∈ Subgroup.center ↥CFSG.Blueprint.NativeSporadic.M11 := h ▸ Subgroup.mem_top a
-    have hab := congrArg (fun x : ↥CFSG.Blueprint.NativeSporadic.M11 =>
-      ((x : Equiv.Perm (Fin 11)) 0 : ℕ)) (Subgroup.mem_center_iff.mp ha b)
-    revert hab
-    decide
 
 section Local
 
@@ -116,8 +101,8 @@ theorem false_of_locImg_top3 [IsSimpleGroup G] (hnab : ∃ x y : G, x * y ≠ y 
     rw [Subgroup.mem_center_iff]
     intro g
     have hg : g ∈ K := by rw [hKtop]; trivial
-    exact Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le hz.subnormal hg)
-  rw [CoreAssembly.center_eq_bot hnab, Subgroup.mem_bot] at hzc
+    exact Subgroup.mem_centralizer_singleton_iff.mp (Open.IsSubnormal.le hz.subnormal hg)
+  rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at hzc
   have h2 := hz.orderOf_eq_two
   rw [hzc, orderOf_one] at h2
   omega
@@ -145,10 +130,10 @@ theorem eq_one_of_central_comp3 (hMFZ : RouteD.Gaps.FundNoncentral 3) {X : Type}
       rw [Subgroup.mem_center_iff]
       intro y
       have h := hker (hcomm y)
-      rw [center_m11_eq_bot, Subgroup.mem_bot] at h
+      rw [ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot, Subgroup.mem_bot] at h
       calc y * r = (r * y * r⁻¹ * y⁻¹)⁻¹ * (r * y) := by group
         _ = r * y := by rw [h, inv_one, one_mul]
-    rw [center_m11_eq_bot, Subgroup.mem_bot] at h1
+    rw [ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot, Subgroup.mem_bot] at h1
     exact h1
 
 theorem shapePiece3_zero_of_mfz (hMFZ : RouteD.Gaps.FundNoncentral 3) (c : CompData) :
@@ -162,7 +147,7 @@ theorem shapePiece3_zero_of_mfz (hMFZ : RouteD.Gaps.FundNoncentral 3) (c : CompD
   have hΩ := hR.inClass
   have hz := hR.cls
   have hK : K ∈ conjClass3 K := ⟨1, conjSub_one K⟩
-  have hKz : K ∈ centralizingMembers (conjClass3 K) {z} := ⟨hK, isSubnormal_le hz.subnormal⟩
+  have hKz : K ∈ centralizingMembers (conjClass3 K) {z} := ⟨hK, Open.IsSubnormal.le hz.subnormal⟩
   have hmem : locImg (conjClass3 K) z K ∈ locFamily (conjClass3 K) z :=
     mem_locFamily_iff.mpr ⟨K, hKz, rfl⟩
   obtain ⟨i, R, hRf, hRK⟩ := D.fundamental _ hmem

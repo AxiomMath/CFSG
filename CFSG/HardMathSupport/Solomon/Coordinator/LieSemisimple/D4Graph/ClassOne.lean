@@ -71,13 +71,6 @@ theorem isQuasisimple_fixSubgroup_d4Graph_one (hK3 : 3 ≤ Nat.card K) :
   CFSG.IsQuasisimple.of_mulEquiv (fixSubgroupEquivG2 K hK3)
     (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_g2_of_three_le_card K hK3)
 
-theorem two_eq_zero_of_card_eq_two (h2 : Nat.card K = 2) : (2 : K) = 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hc : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact h2
-  have hr : ringChar K = 2 := (FiniteField.even_card_iff_char_two (F := K)).2 (by rw [hc])
-  have : CharP K 2 := ringChar.of_eq hr
-  exact_mod_cast CharP.cast_eq_zero K 2
-
 theorem conj_pow_two_eq_iff {M : Type*} [Group M] (P X : M) (hP : P ^ 3 = 1) :
     P ^ 2 * X * (P ^ 2)⁻¹ = X ↔ P ^ 1 * X * (P ^ 1)⁻¹ = X := by
   have h2 : (P ^ 2)⁻¹ = P := inv_eq_of_mul_eq_one_right (by rw [← pow_succ]; exact hP)

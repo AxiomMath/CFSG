@@ -2,6 +2,10 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BLocalQ8
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -14,23 +18,6 @@ section Quat
 
 variable {G : Type*} [Group G] {x y : G}
 
-theorem l3b_pow_mul_eq (hyx : y⁻¹ * x * y = x⁻¹) (k : ℕ) :
-    x ^ k * y = y * x ^ (-(k : ℤ)) := by
-  have h : y⁻¹ * x ^ k * y = (x ^ k)⁻¹ := by
-    have := map_pow (MulAut.conj y⁻¹) x k
-    simp only [MulAut.conj_apply, inv_inv] at this
-    rw [this, hyx, inv_pow]
-  calc x ^ k * y = y * (y⁻¹ * x ^ k * y) := by group
-    _ = y * x ^ (-(k : ℤ)) := by rw [h, zpow_neg, zpow_natCast]
-
-theorem l3b_pow_val_eq (h4 : x ^ 4 = 1) (i : ZMod 4) (m : ℤ) (hm : (m : ZMod 4) = i) :
-    x ^ i.val = x ^ m := by
-  have h4' : x ^ (4 : ℤ) = 1 := by
-    rw [show (4 : ℤ) = ((4 : ℕ) : ℤ) by norm_num, zpow_natCast, h4]
-  rw [zpow_eq_zpow_emod m h4', ← hm, ← zpow_natCast]
-  congr 1
-  exact ZMod.val_intCast m
-
 @[expose] def l3bQuatHom (h4 : x ^ 4 = 1) (hyy : y * y = x * x) (hyx : y⁻¹ * x * y = x⁻¹) :
     QuaternionGroup 2 →* G where
   toFun g := match g with
@@ -42,18 +29,18 @@ theorem l3b_pow_val_eq (h4 : x ^ 4 = 1) (i : ZMod 4) (m : ℤ) (hm : (m : ZMod 4
   map_mul' := by
     rintro (i | i) (j | j)
     · show x ^ (i + j).val = x ^ i.val * x ^ j.val
-      rw [l3b_pow_val_eq h4 (i + j) ((i.val : ℤ) + j.val)
+      rw [pow_val_eq h4 (i + j) ((i.val : ℤ) + j.val)
         (by push_cast [ZMod.natCast_zmod_val]; rfl), zpow_add, zpow_natCast, zpow_natCast]
     · show y * x ^ (j - i).val = x ^ i.val * (y * x ^ j.val)
-      rw [l3b_pow_val_eq h4 (j - i) (-(i.val : ℤ) + j.val)
+      rw [pow_val_eq h4 (j - i) (-(i.val : ℤ) + j.val)
         (by push_cast [ZMod.natCast_zmod_val]; ring), ← mul_assoc, l3b_pow_mul_eq hyx]
       group
     · show y * x ^ (i + j).val = y * x ^ i.val * x ^ j.val
-      rw [l3b_pow_val_eq h4 (i + j) ((i.val : ℤ) + j.val)
+      rw [pow_val_eq h4 (i + j) ((i.val : ℤ) + j.val)
         (by push_cast [ZMod.natCast_zmod_val]; rfl)]
       group
     · show x ^ ((2 : ℕ) + j - i : ZMod (2 * 2)).val = y * x ^ i.val * (y * x ^ j.val)
-      rw [l3b_pow_val_eq h4 _ (2 + (j.val : ℤ) - i.val)
+      rw [pow_val_eq h4 _ (2 + (j.val : ℤ) - i.val)
         (by push_cast [ZMod.natCast_zmod_val]; ring)]
       calc x ^ (2 + (j.val : ℤ) - i.val) = (x * x) * x ^ (-(i.val : ℤ)) * x ^ j.val := by
             group
@@ -149,7 +136,7 @@ theorem l3b_mem_normalizer_of_gens [Finite G] {x₁ x₂ n : G} (h12 : x₁ * x�
     (h₁ : n * x₁ * n⁻¹ ∈ Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂)
     (h₂ : n * x₂ * n⁻¹ ∈ Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂) :
     n ∈ Subgroup.normalizer ((Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂ : Subgroup G) : Set G) := by
-  apply l3b_mem_normalizer
+  apply mem_normalizer_of_forall
   intro x hx
   obtain ⟨i, j, rfl⟩ := CFSG.RankThree.PartTwo.Sec4.exists_zpow_mul_of_mem_sup h12 hx
   have e1 : n * (x₁ ^ i * x₂ ^ j) * n⁻¹ = (n * x₁ * n⁻¹) ^ i * (n * x₂ * n⁻¹) ^ j := by
@@ -157,33 +144,6 @@ theorem l3b_mem_normalizer_of_gens [Finite G] {x₁ x₂ n : G} (h12 : x₁ * x�
     group
   rw [e1]
   exact mul_mem (zpow_mem h₁ i) (zpow_mem h₂ j)
-
-theorem l3b_card_sup_zpowers [Finite G] {x₁ x₂ : G} (h12 : x₁ * x₂ = x₂ * x₁) (h1 : x₁ ^ 3 = 1)
-    (h2 : x₂ ^ 3 = 1) (hx1 : x₁ ≠ 1) (hx2 : x₂ ∉ Subgroup.zpowers x₁) :
-    Nat.card ↥(Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂) = 9 := by
-  have hx2' : x₂ ≠ 1 := fun h => hx2 (by rw [h]; exact Subgroup.one_mem _)
-  have o1 : Nat.card (Subgroup.zpowers x₁) = 3 := by
-    rw [Nat.card_zpowers, orderOf_eq_prime h1 hx1]
-  have o2 : Nat.card (Subgroup.zpowers x₂) = 3 := by
-    rw [Nat.card_zpowers, orderOf_eq_prime h2 hx2']
-  have hdisj : Subgroup.zpowers x₁ ⊓ Subgroup.zpowers x₂ = ⊥ := by
-    set W := Subgroup.zpowers x₁ ⊓ Subgroup.zpowers x₂ with hW
-    have hle : W ≤ Subgroup.zpowers x₂ := inf_le_right
-    have hd : Nat.card W ∣ 3 := o2 ▸ Subgroup.card_dvd_of_le hle
-    rcases (Nat.dvd_prime Nat.prime_three).1 hd with h | h
-    · exact Subgroup.eq_bot_of_card_eq W h
-    · exfalso
-      have heq : W = Subgroup.zpowers x₂ :=
-        Subgroup.eq_of_le_of_card_ge hle (by rw [h, o2])
-      apply hx2
-      have : x₂ ∈ W := by rw [heq]; exact Subgroup.mem_zpowers x₂
-      exact this.1
-  have hcomm : ∀ a ∈ Subgroup.zpowers x₁, ∀ b ∈ Subgroup.zpowers x₂, a * b = b * a := by
-    intro a ha b hb
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-    obtain ⟨l, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-    exact (Commute.zpow_zpow (show Commute x₁ x₂ from h12) k l).eq
-  rw [card_sup_of_commute_disjoint hcomm hdisj, o1, o2]
 
 theorem l3b_heis_q8_data [Finite G] {J E : Subgroup G} {x₁ x₂ n₁ n₂ : G}
     (hE : E = Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂)

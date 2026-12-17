@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81U4FFTorusDefs
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81U4FFSec
+import CFSG.Mathlib.RingTheory.WittVector.Frobenius
 
 public section
 
@@ -18,23 +19,6 @@ instance instIsF2SpaceSec [IsF2Space V] (M₀ M₁ : Subgroup V) : IsF2Space (Se
 
 instance instIsF2SpaceSubgroup [IsF2Space V] (M : Subgroup V) : IsF2Space ↥M :=
   ⟨fun v => Subtype.ext (by simpa using IsF2Space.sq_eq_one (v : V))⟩
-
-private theorem aeval_comm_of_linear {A B : Type*} [AddCommGroup A] [Module (ZMod 2) A]
-    [AddCommGroup B] [Module (ZMod 2) B] (f : Module.End (ZMod 2) A)
-    (g : Module.End (ZMod 2) B) (ι : A →ₗ[ZMod 2] B) (hι : ∀ x, ι (f x) = g (ι x))
-    (p : Polynomial (ZMod 2)) (x : A) :
-    ι (Polynomial.aeval f p x) = Polynomial.aeval g p (ι x) := by
-  induction p using Polynomial.induction_on generalizing x with
-  | C a =>
-    simp only [Polynomial.aeval_C, Module.algebraMap_end_apply, map_smul]
-  | add p q hp hq =>
-    simp only [map_add, LinearMap.add_apply, hp, hq]
-  | monomial n a ih =>
-    have hsplit : (Polynomial.C a * Polynomial.X ^ (n + 1) : Polynomial (ZMod 2)) =
-        Polynomial.C a * Polynomial.X ^ n * Polynomial.X := by
-      rw [pow_succ, mul_assoc]
-    rw [hsplit, map_mul (Polynomial.aeval f), map_mul (Polynomial.aeval g), Polynomial.aeval_X,
-      Polynomial.aeval_X, mul_apply_eq_comp, mul_apply_eq_comp, ih (f x), hι x]
 
 theorem polyAct_map {A B : Type} [CommGroup A] [CommGroup B] [IsF2Space A] [IsF2Space B]
     (f : A →* B) {θA : MulAut A} {θB : MulAut B} (hf : ∀ x, f (θA x) = θB (f x))

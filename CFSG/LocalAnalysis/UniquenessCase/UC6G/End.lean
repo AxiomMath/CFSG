@@ -23,9 +23,9 @@ theorem Z_le_normalizer_L : m.Z ≤ normalizer (m.L : Set G) := fun _z hz =>
 
 theorem Z_le_X : m.Z ≤ m.K ⊓ normalizer (m.L : Set G) := le_inf m.Z_le_K m.Z_le_normalizer_L
 
-theorem V_ne_bot : m.V ≠ ⊥ := pCoreOf_ne_bot_of_isTwoLocal Dat.maxLocal.1
+theorem V_ne_bot : m.V ≠ ⊥ := PreuniquenessRankFour.Helpers.twoLocal_pCoreOf_ne_bot Dat.maxLocal.1
 
-theorem M_le_normalizer_V : m.M ≤ normalizer (m.V : Set G) := le_normalizer_pCoreOf 2 m.M
+theorem M_le_normalizer_V : m.M ≤ normalizer (m.V : Set G) := LieType.BorelTits.le_normalizer_pCoreOf 2 m.M
 
 theorem false_of_claims (h67 : R6_7 Dat) (h619 : m.C619) (h620 : m.C620)
     (h624 : m.C624) (h629 : m.C629) (h632 : m.C632) (h635 : m.C635) (h636 : m.C636) : False := by

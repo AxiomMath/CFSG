@@ -3,6 +3,15 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2324
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporFi23FiveRow
 import CFSG.HardMathSupport.Dickson.I271.SporGenAux.Fi23FiveGen
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -11,30 +20,6 @@ namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsSpor5
 section General
 
 variable {G : Type*} [Group G]
-
-theorem card_sup_of_commute {H K : Subgroup G} (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h)
-    (hHK : H ⊓ K = ⊥) : Nat.card ↥(H ⊔ K) = Nat.card H * Nat.card K := by
-  have comm : ∀ (m : H) (n : K), Commute (H.subtype m) (K.subtype n) :=
-    fun m n => hc m m.2 n n.2
-  have hinj : Function.Injective (MonoidHom.noncommCoprod H.subtype K.subtype comm) := by
-    rw [MonoidHom.noncommCoprod_injective]
-    refine ⟨H.subtype_injective, K.subtype_injective, ?_⟩
-    rw [Subgroup.range_subtype, Subgroup.range_subtype, disjoint_iff]
-    exact hHK
-  have hrange : (MonoidHom.noncommCoprod H.subtype K.subtype comm).range = H ⊔ K := by
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  rw [← hrange, ← Nat.card_prod]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-
-theorem conj_inv_mul_comm {h w d : G} (hwe : w * (h * d * h⁻¹) = (h * d * h⁻¹) * w) :
-    h⁻¹ * w * h * d = d * (h⁻¹ * w * h) := by
-  calc h⁻¹ * w * h * d = h⁻¹ * (w * (h * d * h⁻¹)) * h := by group
-    _ = h⁻¹ * ((h * d * h⁻¹) * w) * h := by rw [hwe]
-    _ = d * (h⁻¹ * w * h) := by group
-
-theorem orderOf_inv_mul_mul (h w : G) : orderOf (h⁻¹ * w * h) = orderOf w := by
-  have := (MulAut.conj h⁻¹).orderOf_eq w
-  simpa [MulAut.conj_apply] using this
 
 theorem zpowers_conj_eq {a b : G} (h : G)
     (hab : Subgroup.zpowers a = Subgroup.zpowers b) :
@@ -158,37 +143,6 @@ section Structure
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnalysis.GLTheoremB.MovingAround
 
-theorem card_alt7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
-theorem card_perm7 : Nat.card (Equiv.Perm (Fin 7)) = 5040 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  decide
-
-theorem alt7_simple : IsSimpleGroup (alternatingGroup (Fin 7)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-theorem alt7_nonab : ∃ a b : alternatingGroup (Fin 7), a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  have htop : Subgroup.center (alternatingGroup (Fin 7)) = ⊤ :=
-    eq_top_iff.2 fun z _ => Subgroup.mem_center_iff.2 fun g => h g z
-  rw [alternatingGroup.center_eq_bot (by simp)] at htop
-  have h1 : Nat.card (⊥ : Subgroup (alternatingGroup (Fin 7))) =
-      Nat.card (⊤ : Subgroup (alternatingGroup (Fin 7))) := by rw [htop]
-  rw [Subgroup.card_bot, Subgroup.card_top, card_alt7] at h1
-  norm_num at h1
-
-theorem le_normalizer_of_conj_mem {S : Type*} [Group S] {H L : Subgroup S}
-    (h : ∀ g ∈ H, ∀ l ∈ L, g * l * g⁻¹ ∈ L) : H ≤ Subgroup.normalizer (L : Set S) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro l
-  refine ⟨h g hg l, fun hl => ?_⟩
-  have := h g⁻¹ (H.inv_mem hg) _ hl
-  simpa [mul_assoc] using this
-
 variable {S : Type} [Group S] [Finite S]
 
 theorem layer_of_model (ψ : Equiv.Perm (Fin 12) →* S) (hψ : Function.Injective ψ) {x : S}
@@ -228,10 +182,10 @@ theorem layer_of_model (ψ : Equiv.Perm (Fin 12) →* S) (hψ : Function.Injecti
     exact hle (Subgroup.mem_zpowers _)
   have hinf : Sg ⊓ Subgroup.zpowers x = ⊥ := GL83.CompFam.inf_zpowers_eq_bot hxo hxSg
   have hSgcard : Nat.card Sg = 5040 := by
-    rw [← card_perm7]
+    rw [← card_perm_seven]
     exact (Nat.card_congr (MonoidHom.ofInjective hφinj).toEquiv).symm
   have hsup : Nat.card ↥(Sg ⊔ Subgroup.zpowers x) = 25200 := by
-    rw [card_sup_of_commute hcommx hinf, hSgcard, Nat.card_zpowers, hxo]
+    rw [card_sup_of_comm hcommx hinf, hSgcard, Nat.card_zpowers, hxo]
   have hSgC : Sg ≤ C := fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.2 (hcommx a ha x (Subgroup.mem_zpowers x))
   have hxC : Subgroup.zpowers x ≤ C :=
@@ -241,12 +195,12 @@ theorem layer_of_model (ψ : Equiv.Perm (Fin 12) →* S) (hψ : Function.Injecti
   have hΛSg : Λ ≤ Sg := Subgroup.map_le_range _ _
   have hΛC : Λ ≤ C := hΛSg.trans hSgC
   have hSgN : Sg ≤ Subgroup.normalizer (Λ : Set S) := by
-    refine le_normalizer_of_conj_mem ?_
+    refine le_normalizer_of_forall_conj ?_
     rintro _ ⟨σ, rfl⟩ _ ⟨a, ha, rfl⟩
     refine ⟨σ * a * σ⁻¹, (alternatingGroup.normal (α := Fin 7)).conj_mem a ha σ, ?_⟩
     simp only [map_mul, map_inv]
   have hxN : Subgroup.zpowers x ≤ Subgroup.normalizer (Λ : Set S) := by
-    refine le_normalizer_of_conj_mem ?_
+    refine le_normalizer_of_forall_conj ?_
     intro g hg l hl
     rw [← hcommx l (hΛSg hl) g hg, mul_inv_cancel_right]
     exact hl
@@ -262,9 +216,9 @@ theorem layer_of_model (ψ : Equiv.Perm (Fin 12) →* S) (hψ : Function.Injecti
     have := congrArg eΛ h
     simpa using this
   have hΛq : CFSG.Open.IsQuasisimple ↥Λ :=
-    CFSG.HardMathSupport.Dickson.I271.isOpenQuasisimple_of_simple_nonab hΛnab
+    UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hΛnab
   have hΛZ : Subgroup.center ↥Λ = ⊥ :=
-    CFSG.HardMathSupport.Dickson.I271.center_eq_bot_of_simple_nonab hΛnab
+    center_eq_bot_of_nonabelian hΛnab
   have hΛcard : Nat.card Λ = 2520 := by
     rw [Nat.card_congr eΛ.toEquiv, card_alt7]
   set Zc : Subgroup S := C ⊓ Subgroup.centralizer (Λ : Set S) with hZc
@@ -282,7 +236,7 @@ theorem layer_of_model (ψ : Equiv.Perm (Fin 12) →* S) (hψ : Function.Injecti
   have hZcard : Nat.card Zc ≤ 10 := by
     have h1 : Nat.card ↥(Zc ⊔ Λ) ≤ Nat.card C :=
       Subgroup.card_le_of_le (sup_le inf_le_left hΛC)
-    rw [card_sup_of_commute hZcomm hZinf, hΛcard] at h1
+    rw [card_sup_of_comm hZcomm hZinf, hΛcard] at h1
     omega
   have hZsolv : Group.IsSolvable ↥Zc :=
     CFSG.GroupTheory.groups_order_below_sixty_solvable (by omega)
@@ -305,7 +259,7 @@ theorem fi22_line_conj (t : Equiv.Perm (Fin 3510)) (ht : t ∈ fi22P) (hto : ord
   have hQ := card_eq_of_sylow_subgroupOf hQP hQsyl
   have hlines := lines_of_eq hlinesSet
   obtain ⟨g, hgP, hgQ⟩ :=
-    CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3T.exists_conj_mem_of_full hQP hQ ht hto
+    RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card hQP hQ ht hto
   have huo : orderOf (g⁻¹ * t * g) = 5 := by
     have := (MulAut.conj g⁻¹ : Equiv.Perm (Fin 3510) ≃* Equiv.Perm (Fin 3510)).orderOf_eq t
     simpa [MulAut.conj_apply, hto] using this
@@ -466,7 +420,7 @@ theorem fusion_J
   have hQfull : Nat.card (Subgroup.closure ({ψ cyc5, ψ cyc5'} : Set CFSG.Sporadic.Fi23.J)) =
       5 ^ (Nat.card (⊤ : Subgroup CFSG.Sporadic.Fi23.J)).factorization 5 := by
     rw [hQ, Subgroup.card_top, CFSG.HardMathSupport.Dickson.I271.fi23J_card_five]
-  obtain ⟨g, -, hg⟩ := Co3T.exists_conj_mem_of_full le_top hQfull (Subgroup.mem_top w) hw
+  obtain ⟨g, -, hg⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card le_top hQfull (Subgroup.mem_top w) hw
   have hxu : ψ cyc5 * ψ (adjSwap 11 10) = ψ (adjSwap 11 10) * ψ cyc5 := by
     rw [← map_mul, ← map_mul, adjSwap_ten_comm_cyc5]
   have hyu : ψ cyc5' * ψ (adjSwap 11 10) = ψ (adjSwap 11 10) * ψ cyc5' := by
@@ -483,9 +437,9 @@ theorem fusion_J
   have ha := @conj_inv_mul_comm (↥CFSG.Sporadic.Fi23.J) inferInstance h (g⁻¹ * w * g) d hqu
   have hb := @conj_inv_mul_comm (↥CFSG.Sporadic.Fi23.J) inferInstance h (ψ cyc5) d hxu
   have hao : orderOf (h⁻¹ * (g⁻¹ * w * g) * h) = 5 := by
-    rw [orderOf_inv_mul_mul, orderOf_inv_mul_mul, hw]
+    rw [orderOf_conj_inv, orderOf_conj_inv, hw]
   have hbo : orderOf (h⁻¹ * ψ cyc5 * h) = 5 := by
-    rw [orderOf_inv_mul_mul, orderOf_injective ψ hψ cyc5]
+    rw [orderOf_conj_inv, orderOf_injective ψ hψ cyc5]
     exact orderOf_eq_prime cyc5_pow_five cyc5_ne_one
   obtain ⟨k, -, hk⟩ := cd_fusion ha hb hao hbo
   obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 hk
@@ -500,19 +454,6 @@ end FusionJ
 section Main
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnalysis.GLTheoremB.MovingAround
-
-theorem card_centralizer_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) (y : A) :
-    Nat.card (Subgroup.centralizer ({y} : Set A)) = Nat.card (Subgroup.centralizer ({e y} : Set B)) := by
-  have hmap : (Subgroup.centralizer ({y} : Set A)).map e.toMonoidHom =
-      Subgroup.centralizer ({e y} : Set B) := by
-    ext z
-    simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-    constructor
-    · rintro ⟨u, hu, rfl⟩
-      exact hu.map e.toMonoidHom
-    · intro hz
-      exact ⟨e.symm z, by simpa using hz.map e.symm.toMonoidHom, by simp⟩
-  rw [← hmap, Subgroup.card_map_of_injective e.injective]
 
 variable {S : Type} [Group S] [Finite S]
 
@@ -564,7 +505,7 @@ theorem layer_of_facts_equiv {B : Type} [instB : Group B] (e : S ≃* B) (ψ : E
     rw [← map_zpow, hn, map_mul, map_mul, map_inv, MulEquiv.symm_apply_apply]
   · intro y hy
     have hey : orderOf (e y) = 5 := by rw [MulEquiv.orderOf_eq]; exact hy
-    rw [card_centralizer_mulEquiv e y]
+    rw [card_centralizer_congr e y]
     exact hcard (e y) hey
 
 end Main

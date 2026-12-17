@@ -50,7 +50,7 @@ theorem pPrimeCore_cen_eq_bot_of_equiv {G K : Type} [Group G] [Finite G] [Group 
       rw [hN', hN, Subgroup.card_map_of_injective e.injective,
         Subgroup.card_map_of_injective C.subtype_injective]
     rw [h1]
-    exact CoreAux.odd_card_pPrimeCore _
+    exact ThmC.O2.A8.oc_odd_card _
   have hbot := hK (e t) hu2 hu1 N' hN'c hnorm hodd
   have hN0 : N = ⊥ := by
     have : N.map e.toMonoidHom = ⊥ := hbot

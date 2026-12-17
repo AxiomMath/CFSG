@@ -1,6 +1,10 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.GoodRankOne
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -20,23 +24,6 @@ set_option linter.unusedSectionVars false
 section RankOneTwo
 
 variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ}
-
-private theorem rootTorusSL2_conj_pinnedX_two {β α : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
-    (hα : IsRoot τ α) (c : Lˣ) (z : L) :
-    rootTorusSL2 τ L β c * pinnedX τ L α z * (rootTorusSL2 τ L β c)⁻¹ =
-      pinnedX τ L α (((c ^ (2 * iform β α / iform β β) : Lˣ) : L) * z) := by
-  obtain ⟨-, hdH, -, -, hv, hH, -, -⟩ := exceptional_Lang_root_rank_one_torus_transport τ L hβ
-  obtain ⟨a, ha, -⟩ := hH _ (hdH c)
-  have h1 := (hv c).2 α hα
-  rw [ha] at h1
-  change rootDiag a (rootVec τ L α) = _ at h1
-  rw [rootDiag_rootVec a hα] at h1
-  have hne : rootVec τ L α ≠ 0 := by
-    rw [rootVec_eq_single_of_isRoot hα]
-    exact Finsupp.single_ne_zero.2 one_ne_zero
-  have h2 := smul_left_injective L hne h1
-  rw [ha, rootDiagUnit_conj_pinnedX a hα]
-  congr 2
 
 theorem exists_untwist_pair_torus_two (S : LangSetup τ L p) (hq : S.D.q = 2)
     {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) {m : ℕ} (hm : 0 < m)
@@ -106,7 +93,7 @@ theorem exists_untwist_pair_torus_two (S : LangSetup τ L p) (hq : S.D.q = 2)
     exact hμμ
   have hexp : 2 * iform β β / iform β β = 2 := Int.mul_ediv_cancel 2 (iform_self_pos_of_isRoot hβ).ne'
   have hexp' : 2 * iform β (-β) / iform β β = -2 := by
-    rw [CFSG.LieType.Chevalley.iform_neg_right, show 2 * -(iform β β) = (-2) * iform β β by ring]
+    rw [CrossChar.iform_neg_snd, show 2 * -(iform β β) = (-2) * iform β β by ring]
     exact Int.mul_ediv_cancel (-2) (iform_self_pos_of_isRoot hβ).ne'
   have hzU : ∀ c : L, rootTorusSL2 τ L β cu * pinnedX τ L β c * (rootTorusSL2 τ L β cu)⁻¹ =
       pinnedX τ L β (c₀ ^ 2 * c) := by
@@ -169,7 +156,7 @@ theorem norm_mem_bigComponentSet_of_rankOneOrbit_two (S : LangSetup τ L p)
   obtain ⟨hβ, hm0, hρm, -⟩ := hm'
   have hτ2 : τ ≠ .G2 := by rcases hτ with rfl | rfl | rfl | rfl <;> decide
   have hlen : ∀ α, IsRoot τ α → iform α α = iform β β := fun α hα => by
-    rw [iform_self_eq_two_of_simplyLaced hτ hα, iform_self_eq_two_of_simplyLaced hτ hβ]
+    rw [outer_iform_self_of_simplyLaced hτ hα, outer_iform_self_of_simplyLaced hτ hβ]
   have hQ : S.D.q ^ 3 = 8 := by rw [hq]; norm_num
   have hQ4 : 4 ≤ S.D.q ^ 3 := by rw [hQ]; norm_num
   have hpm : p ∣ (S.D.q ^ 3) ^ 2 - 1 := by rw [hQ, hp]; norm_num
@@ -246,7 +233,7 @@ theorem norm_mem_bigComponentSet_of_rankOneOrbit_two (S : LangSetup τ L p)
     rw [norm_eq_list_prod, hθ]
     rfl
   have hdvd : p ∣ Nat.card (SL(2, fixSubfield σ)) := by
-    rw [card_SL2_field, hKcard]
+    rw [LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, hKcard]
     exact Dvd.dvd.mul_left hpm _
   have : Fact p.Prime := ⟨S.hp⟩
   obtain ⟨B, hB⟩ := exists_prime_orderOf_dvd_card' p hdvd

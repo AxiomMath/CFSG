@@ -2,6 +2,10 @@ module
 
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.H13.A5S1327d
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.FeitThompson.Local.CyclicCommonFixedFrobeniusKernelDerived
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -13,23 +17,6 @@ theorem isElementaryAbelian_of_forall {R : Type*} [Group R] {p : ℕ}
     (hcomm : ∀ a b : R, a * b = b * a) (hpow : ∀ a : R, a ^ p = 1) : IsElementaryAbelian p R :=
   { toIsMulCommutative := ⟨⟨hcomm⟩⟩
     exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one hpow }
-
-theorem pow_eq_one_zmod (p : ℕ) (m : Multiplicative (ZMod p)) : m ^ p = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one, nsmul_eq_mul, ZMod.natCast_self, zero_mul]
-
-theorem pow_eq_one_zmod_pi (p n : ℕ) (m : Multiplicative (Fin n → ZMod p)) : m ^ p = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one]
-  funext i
-  simp [nsmul_eq_mul]
-
-theorem frattini_eq_bot_of_forall {R : Type*} [Group R] [Finite R] {p : ℕ} (hp : p.Prime)
-    (hcomm : ∀ a b : R, a * b = b * a) (hpow : ∀ a : R, a ^ p = 1) : frattini R = ⊥ := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : IsElementaryAbelian p R := isElementaryAbelian_of_forall hcomm hpow
-  have : Fact (IsPGroup p R) := ⟨fun a => ⟨1, by rw [pow_one]; exact hpow a⟩⟩
-  exact frattini_eq_bot_of_isElementaryAbelian (p := p)
 
 section Extraspecial
 
@@ -98,7 +85,7 @@ theorem frattini_le_center [Finite Y] (hp : p.Prime) (h : IsPOnePlusTwo p ↥P) 
   obtain ⟨hex, -, hpow⟩ := h
   have hab := hex.quotient_elementary_abelian
   have hfr : frattini (↥P ⧸ Subgroup.center ↥P) = ⊥ := by
-    refine frattini_eq_bot_of_forall hp (fun a b => hab.toIsMulCommutative.is_comm.comm a b)
+    refine lemPc_frattini_eq_bot hp (fun a b => hab.toIsMulCommutative.is_comm.comm a b)
       (fun a => ?_)
     induction a using QuotientGroup.induction_on with
     | H x => rw [← QuotientGroup.mk_pow, hpow x, QuotientGroup.mk_one]
@@ -245,12 +232,12 @@ theorem E2_1_pOnePlusTwo {X : Type*} [Group X] [Finite X] {T M : Subgroup X}
       False := by
     intro Mo _ hMo ⟨e⟩
     apply hJ1
-    rw [hJbar, frattini_eq_bot_of_forall hp
+    rw [hJbar, lemPc_frattini_eq_bot hp
       (fun a b => e.injective (by rw [map_mul, map_mul, mul_comm]))
       (fun a => e.injective (by rw [map_pow, hMo, map_one])), Subgroup.map_bot]
   rcases hcases with h1 | h2 | h3
-  · exact (hEA _ (pow_eq_one_zmod p) h1).elim
-  · exact (hEA _ (pow_eq_one_zmod_pi p 2) h2).elim
+  · exact (hEA _ (pow_eq_one_multiplicative_zmod p) h1).elim
+  · exact (hEA _ (FeitThompson.pow_eq_one_multiplicative_pi_zmod p 2) h2).elim
   · refine ⟨p, hp, hp2, h3, ?_⟩
     have hle : (kerIn M ⊤).map φ ≤ centerIn P := by
       rw [hJbar]
@@ -267,10 +254,6 @@ theorem E2_1_pOnePlusTwo {X : Type*} [Group X] [Finite X] {T M : Subgroup X}
 section Transport
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_pCore_iff {H : Subgroup G} (g : ↥H) :
-    g ∈ CFSG.Open.pCore 2 ↥H ↔ (g : G) ∈ pCoreOf 2 H := (CFSG.mem_openPCoreOf_iff_open g).symm
 
 theorem mem_pCoreOf_of_commutator_mem {H T M : Subgroup G} (h : MinParabolic H T M)
     (hsolv : Group.IsSolvable ↥H) {a : G} (haT : a ∈ T)
@@ -307,14 +290,14 @@ theorem mem_pCoreOf_of_commutator_mem {H T M : Subgroup G} (h : MinParabolic H T
     obtain ⟨x, hx, rfl⟩ := hz
     have hxH : (x : G) ∈ twoResidual H := hx
     have h1 : π (⟨a, haH⟩ * x * (⟨a, haH⟩)⁻¹ * x⁻¹) = 1 := by
-      rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff]
+      rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, szN4_mem_pCore_iff]
       exact hca _ hxH
     rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h1
     calc π x * π ⟨a, haH⟩ = (π ⟨a, haH⟩ * π x * (π ⟨a, haH⟩)⁻¹ * (π x)⁻¹)⁻¹ *
           (π ⟨a, haH⟩ * π x) := by group
       _ = π ⟨a, haH⟩ * π x := by rw [h1, inv_one, one_mul]
   have h1 := E2.eq_one_of_mem_centralizer hp' hp2' h2P hO2 inferInstance hak hcent
-  rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff] at h1
+  rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, szN4_mem_pCore_iff] at h1
   exact h1
 
 theorem plusTwo_of {H T M : Subgroup G} (h : MinParabolic H T M) (hsolv : Group.IsSolvable ↥H)
@@ -337,10 +320,10 @@ theorem plusTwo_of {H T M : Subgroup G} (h : MinParabolic H T M) (hsolv : Group.
   have hmemK' : ∀ g : ↥H, g ∈ K' ↔ (g : G) ∈ kerIn M H := fun g => by
     rw [hK'eq, Subgroup.mem_subgroupOf]
   have hQK' : Q ≤ K' := by
-    rw [hQ, ← pCoreOf_top]
+    rw [hQ, ← F6.GoldAmL.pCoreOf_top_eq]
     exact hX.pCoreOf_le_kerIn
   have hO2K' : pCoreOf 2 K' = Q := by
-    rw [hQ, ← pCoreOf_top, hX.pCoreOf_eq_pCoreOf_kerIn]
+    rw [hQ, ← F6.GoldAmL.pCoreOf_top_eq, hX.pCoreOf_eq_pCoreOf_kerIn]
   have hSQT' : ∀ p : ℕ, p.Prime → p ≠ 2 → CFSG.Open.pRank p (⊤ : Subgroup ↥H) ≤ 2 := by
     intro p hp hp2
     have : Fact p.Prime := ⟨hp⟩
@@ -348,9 +331,9 @@ theorem plusTwo_of {H T M : Subgroup G} (h : MinParabolic H T M) (hsolv : Group.
     exact hSQT p hp hp2
   have hR : ∃ t ∈ T.subgroupOf H, (∀ j ∈ K', t * j * t⁻¹ * j⁻¹ ∈ pCoreOf 2 K') ∧ t ∉ Q := by
     refine ⟨⟨r, hTH hrT⟩, Subgroup.mem_subgroupOf.mpr hrT, fun j hj => ?_, ?_⟩
-    · rw [hO2K', mem_pCore_iff]
+    · rw [hO2K', szN4_mem_pCore_iff]
       exact hrK _ ((hmemK' j).1 hj)
-    · rw [mem_pCore_iff]
+    · rw [szN4_mem_pCore_iff]
       exact hrO
   have hK'Q : ¬ K' ≤ Q := by
     intro hle
@@ -358,7 +341,7 @@ theorem plusTwo_of {H T M : Subgroup G} (h : MinParabolic H T M) (hsolv : Group.
     intro k hk
     have hkH : k ∈ H := h.kerIn_le_H hk
     have := hle ((hmemK' ⟨k, hkH⟩).2 hk)
-    rwa [mem_pCore_iff] at this
+    rwa [szN4_mem_pCore_iff] at this
   obtain ⟨p, hp, hp2, hP3, hKeq⟩ := E2_1_pOnePlusTwo hX hSQT' hsolv hR hK'Q
   have hPmap : twoResidual (⊤ : Subgroup (↥H ⧸ Q)) = ((twoResidual H).subgroupOf H).map π := by
     rw [← B6.twoResidual_top_eq_subgroupOf, E1.map_twoResidual,
@@ -372,7 +355,7 @@ theorem plusTwo_of {H T M : Subgroup G} (h : MinParabolic H T M) (hsolv : Group.
     rw [hPmap]
     exact ⟨⟨g, hg⟩, hgR, rfl⟩
   have hone : ∀ (g : G) (hg : g ∈ H), π ⟨g, hg⟩ = 1 ↔ g ∈ pCoreOf 2 H := fun g hg => by
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff]
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, szN4_mem_pCore_iff]
   refine ⟨p, hp, hp2, fun k hk => ?_, ?_⟩
   · have hkH : k ∈ H := h.kerIn_le_H hk
     have h1 : π ⟨k, hkH⟩ ^ p = 1 := pow_eq_one_of_pOnePlusTwo hP3 (centerIn_le (hZ k hkH hk))
@@ -387,7 +370,7 @@ theorem plusTwo_of {H T M : Subgroup G} (h : MinParabolic H T M) (hsolv : Group.
       obtain ⟨k, hk, rfl⟩ := hz
       have hkK := (hmemK' k).1 hk
       have h1 : π (⟨a, haH⟩ * k * (⟨a, haH⟩)⁻¹ * k⁻¹) = 1 := by
-        rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff]
+        rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, szN4_mem_pCore_iff]
         exact haK _ hkK
       rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h1
       calc π ⟨a, haH⟩ * π k * (π ⟨a, haH⟩)⁻¹ =

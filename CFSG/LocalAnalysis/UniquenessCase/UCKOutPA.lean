@@ -2,8 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.CrossDefs
 public import Mathlib.GroupTheory.Sylow
-public import Mathlib.NumberTheory.Basic
+public import Mathlib.Algebra.Ring.GeomSum
+public import Mathlib.RingTheory.Ideal.Span
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -247,18 +249,13 @@ theorem diagGL_mem_torusFive {ζ : Fˣ} {u : Fin 5 → Fˣ} (hu : ∀ i, u i ∈
     (diagGL 5 u : GL (Fin 5) F) ∈ torusFive ζ :=
   Subgroup.mem_map.2 ⟨u, (Subgroup.mem_pi _).2 (fun i _ => hu i), rfl⟩
 
-theorem pow_five_of_mem_zpowers {ζ : Fˣ} (hζ : orderOf ζ = 5) {x : Fˣ}
-    (hx : x ∈ Subgroup.zpowers ζ) : x ^ 5 = 1 := by
-  rw [← orderOf_dvd_iff_pow_eq_one, ← hζ]
-  exact orderOf_dvd_of_mem_zpowers hx
-
 theorem pow_five_of_mem_torusFive {ζ : Fˣ} (hζ : orderOf ζ = 5) {g : GL (Fin 5) F}
     (hg : g ∈ torusFive ζ) : g ^ 5 = 1 := by
   obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.1 hg
   rw [← map_pow]
   have : u ^ 5 = 1 := by
     funext i
-    exact pow_five_of_mem_zpowers hζ ((Subgroup.mem_pi _).1 hu i (Set.mem_univ i))
+    exact zpowers_pow_five hζ ((Subgroup.mem_pi _).1 hu i (Set.mem_univ i))
   rw [this, map_one]
 
 theorem permGL_mem_normalizer_torusFive {ζ : Fˣ} (σ : Equiv.Perm (Fin 5)) :

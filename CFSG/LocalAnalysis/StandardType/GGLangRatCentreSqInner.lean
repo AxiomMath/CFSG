@@ -6,6 +6,7 @@ public import Certificates.Certificate13659
 import CFSG.HardMathSupport.Timmesfeld.RootAut.Main
 import CFSG.LieType.Chevalley.WeylRoots
 import CFSG.LocalAnalysis.StandardType.GGLangOrbitTwo
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -104,39 +105,6 @@ private theorem langRatCI_twistInner_sq {τ : Tag} {Ψ : Set (Fin τ.rank → �
   change σ (σ γ) = (a * a) • γ
   rw [hσ (σ γ) hγ', hσ γ hγ, mul_smul]
 
-private theorem langRatCI_symmetrizer_self {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8)
-    (j : Fin τ.rank) : τ.symmetrizer j j = 1 := by
-  rcases hτ with rfl | rfl <;> revert j <;> decide
-
-private theorem langRatCI_iform_self_eq_two {τ : Tag}
-    (hτ : τ = .E7 ∨ τ = .E8) {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
-    iform β β = 2 := by
-  obtain ⟨w, j, rfl⟩ := isRoot_iff_exists_smul_single.1 hβ
-  rw [iform_smul, iform_single_single, langRatCI_symmetrizer_self hτ j]
-  ring
-
-private theorem langRatCI_corootPair_eq_iform {τ : Tag}
-    {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (h2 : iform β β = 2)
-    (γ : Fin τ.rank → ℤ) : corootPair β γ = iform β γ := by
-  have h := corootPair_mul hβ γ
-  rw [h2] at h
-  omega
-
-private theorem langRatCI_cartanA_neg_one_iff {n : ℕ} (i j : Fin n) :
-    CartanMatrix.A n i j = -1 ↔ i.val + 1 = j.val ∨ j.val + 1 = i.val := by
-  rw [CartanMatrix.A, Matrix.of_apply]
-  by_cases hij : i = j
-  · subst hij
-    rw [ite_eq_left rfl]
-    exact ⟨fun h => absurd h (by norm_num), fun h => by
-      rcases h with h | h <;> omega⟩
-  · rw [ite_eq_right hij]
-    by_cases h : i.val + 1 = j.val ∨ j.val + 1 = i.val
-    · rw [ite_eq_left h]
-      exact ⟨fun _ => h, fun _ => rfl⟩
-    · rw [ite_eq_right h]
-      exact ⟨fun hh => absurd hh (by norm_num), fun hh => absurd hh h⟩
-
 private theorem langRatCI_permA_apply0 {n : ℕ} (hn : 2 ≤ n) (σ : Equiv.Perm (Fin n))
     (hσ : ∀ i j, CartanMatrix.A n (σ i) (σ j) = CartanMatrix.A n i j) :
     σ ⟨0, by omega⟩ = ⟨0, by omega⟩ ∨ σ ⟨0, by omega⟩ = ⟨n - 1, by omega⟩ := by
@@ -149,7 +117,7 @@ private theorem langRatCI_permA_apply0 {n : ℕ} (hn : 2 ≤ n) (σ : Equiv.Perm
       have h0 : CartanMatrix.A n (⟨0, by omega⟩ : Fin n) j = -1 :=
         (hσ ⟨0, by omega⟩ j).symm.trans hk
       have hj : j = ⟨1, by omega⟩ := by
-        have h := (langRatCI_cartanA_neg_one_iff (⟨0, by omega⟩ : Fin n) j).1 h0
+        have h := (A_eq_neg_one_iff (⟨0, by omega⟩ : Fin n) j).1 h0
         rcases h with h | h
         · exact Fin.ext (by simp only at h ⊢; omega)
         · simp only at h; omega
@@ -157,7 +125,7 @@ private theorem langRatCI_permA_apply0 {n : ℕ} (hn : 2 ≤ n) (σ : Equiv.Perm
     · intro hk
       rw [hk]
       exact (hσ ⟨0, by omega⟩ ⟨1, by omega⟩).trans
-        ((langRatCI_cartanA_neg_one_iff (⟨0, by omega⟩ : Fin n) (⟨1, by omega⟩ : Fin n)).2
+        ((A_eq_neg_one_iff (⟨0, by omega⟩ : Fin n) (⟨1, by omega⟩ : Fin n)).2
           (Or.inl (by simp)))
   by_cases h0 : σ ⟨0, by omega⟩ = ⟨0, by omega⟩
   · exact Or.inl h0
@@ -173,10 +141,10 @@ private theorem langRatCI_permA_apply0 {n : ℕ} (hn : 2 ≤ n) (σ : Equiv.Perm
       omega
     have ha : CartanMatrix.A n (σ ⟨0, by omega⟩)
         (⟨(σ ⟨0, by omega⟩).val - 1, by omega⟩ : Fin n) = -1 :=
-      (langRatCI_cartanA_neg_one_iff _ _).2 (Or.inr (by simp only; omega))
+      (A_eq_neg_one_iff _ _).2 (Or.inr (by simp only; omega))
     have hb : CartanMatrix.A n (σ ⟨0, by omega⟩)
         (⟨(σ ⟨0, by omega⟩).val + 1, by omega⟩ : Fin n) = -1 :=
-      (langRatCI_cartanA_neg_one_iff _ _).2 (Or.inl (by simp only))
+      (A_eq_neg_one_iff _ _).2 (Or.inl (by simp only))
     have haeq := (hneigh _).1 ha
     have hbeq := (hneigh _).1 hb
     have hfin : (⟨(σ ⟨0, by omega⟩).val - 1, by omega⟩ : Fin n) =
@@ -201,9 +169,9 @@ private theorem langRatCI_permA_eq_one_of_apply0 {n : ℕ} (hn : 2 ≤ n) (σ : 
         have hprev : (σ ⟨m - 1, hm1⟩).val = m - 1 := ih (m - 1) (by omega) hm1
         have hA : CartanMatrix.A n (σ ⟨m - 1, hm1⟩) (σ ⟨m, hm⟩) = -1 := by
           rw [hσ]
-          exact (langRatCI_cartanA_neg_one_iff (⟨m - 1, hm1⟩ : Fin n) (⟨m, hm⟩ : Fin n)).2
+          exact (A_eq_neg_one_iff (⟨m - 1, hm1⟩ : Fin n) (⟨m, hm⟩ : Fin n)).2
             (Or.inl (by simp only; omega))
-        have hdisj := (langRatCI_cartanA_neg_one_iff (σ ⟨m - 1, hm1⟩) (σ ⟨m, hm⟩)).1 hA
+        have hdisj := (A_eq_neg_one_iff (σ ⟨m - 1, hm1⟩) (σ ⟨m, hm⟩)).1 hA
         rcases hdisj with h | h
         · omega
         · have hle : 2 ≤ m := by omega
@@ -233,9 +201,9 @@ private theorem langRatCI_permA_eq_rev_of_apply0 {n : ℕ} (hn : 2 ≤ n) (σ : 
         have hprev : (σ ⟨m - 1, hm1⟩).val = n - 1 - (m - 1) := ih (m - 1) (by omega) hm1
         have hA : CartanMatrix.A n (σ ⟨m - 1, hm1⟩) (σ ⟨m, hm⟩) = -1 := by
           rw [hσ]
-          exact (langRatCI_cartanA_neg_one_iff (⟨m - 1, hm1⟩ : Fin n) (⟨m, hm⟩ : Fin n)).2
+          exact (A_eq_neg_one_iff (⟨m - 1, hm1⟩ : Fin n) (⟨m, hm⟩ : Fin n)).2
             (Or.inl (by simp only; omega))
-        have hdisj := (langRatCI_cartanA_neg_one_iff (σ ⟨m - 1, hm1⟩) (σ ⟨m, hm⟩)).1 hA
+        have hdisj := (A_eq_neg_one_iff (σ ⟨m - 1, hm1⟩) (σ ⟨m, hm⟩)).1 hA
         rcases hdisj with h | h
         · have hle : 2 ≤ m := by
             have := (σ ⟨m, hm⟩).isLt
@@ -412,12 +380,12 @@ theorem langRatSqInnerOrDet_holds :
   have hcard : (simpleRoots Ψ).card = t.rank := by
     rw [← Fintype.card_coe, Fintype.card_congr e, Fintype.card_fin]
   have hrank : compRank Ψ = t.rank := by rw [compRank_eq_card hΨ, hcard]
-  have hr8 : t.rank ≤ 8 := hrank ▸ (compRank_le Ψ).trans (rank_le_eight τ)
+  have hr8 : t.rank ≤ 8 := hrank ▸ (HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank Ψ).trans (rank_le_eight τ)
   have hiform_he : ∀ β γ : simpleRoots Ψ, iform (β : Fin τ.rank → ℤ) γ =
       t.cartanMatrix (e β) (e γ) := by
     intro β γ
     rw [← langRatCI_corootPair_eq_iform (simpleRoots_isRoot β.2)
-      (langRatCI_iform_self_eq_two hτ (simpleRoots_isRoot β.2))]
+      (langRatCW_iform_self hτ (simpleRoots_isRoot β.2))]
     exact he' β γ
   rcases mem_rigidTypes_or_mem_countTypes ht hr8 with hmem | hmem
   · have hok : rigidOK t = true :=

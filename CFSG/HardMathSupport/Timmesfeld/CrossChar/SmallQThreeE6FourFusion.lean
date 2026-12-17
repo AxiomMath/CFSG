@@ -7,6 +7,11 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6FourCore
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsFusion
 public import CFSG.RankThree.PartOne.KE.SuzukiDescent
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotFieldNormalizeTorus
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.ENNReal
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.LieType.Chevalley.GraphFixedD4TorusWords
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -214,7 +219,7 @@ theorem exists_rootDiagUnit_mul_of_frobenius_fixed {K L : Type} [Field K] [Finit
   set σ : L ≃+* L := RingEquiv.ofBijective Fr hbij
   have hσ : σ.toRingHom = Fr := RingHom.ext fun _ => rfl
   have hσfix : ∀ c, σ c = c → c ∈ Set.range (algebraMap K L) := fun c hc =>
-    CFSG.RankThree.PartOne.KE.mem_range_algebraMap_of_pow_card_eq (by rw [← hFr]; exact hc)
+    LieType.Chevalley.mem_range_algebraMap_of_pow_card_eq (by rw [← hFr]; exact hc)
   have hg' : g ∈ entrywiseFixedGroup Tag.E6 σ := ⟨hg, by
     change Units.map (entrywiseHom σ.toRingHom) g = g
     rw [hσ]
@@ -223,8 +228,8 @@ theorem exists_rootDiagUnit_mul_of_frobenius_fixed {K L : Type} [Field K] [Finit
   obtain ⟨hhT, -, hhF⟩ := hh
   obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hhT
   have hbσ : (fun i => Units.map σ.toRingHom.toMonoidHom (b i)) = b := by
-    apply rootDiagUnit_injective (τ := Tag.E6) (K := L)
-    rw [← baseChangeGL_rootDiagUnit, ← units_map_entrywiseHom_eq_baseChangeGL]
+    apply C14W1.rootDiagUnit_injective' (τ := Tag.E6) (K := L)
+    rw [← SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ← Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
     exact hhF
   have hbK : ∀ i, ∃ c : Kˣ, Units.map (algebraMap K L).toMonoidHom c = b i := by
     intro i
@@ -247,7 +252,7 @@ theorem exists_rootDiagUnit_mul_of_frobenius_fixed {K L : Type} [Field K] [Finit
       exact ⟨yUnit Tag.E6 K i c', yUnit_mem_adjointGroup i c', baseChangeGL_yUnit _ i c'⟩
   obtain ⟨jK, hjKC, rfl⟩ := hjK
   refine ⟨bK, jK, hjKC, ?_⟩
-  rw [map_mul, baseChangeGL_rootDiagUnit]
+  rw [map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   congr 2
   funext i
   exact (hbK i).symm
@@ -267,7 +272,7 @@ variable {K : Type} [Field K]
 
 theorem e6RootParams_e6InnerParam [Finite K] {ω : Kˣ} (hω : ω ^ 3 = 1) (y : Fin 5 → ZMod 3) :
     e6RootParams (e6InnerParam ω y) = torV ω (subLin (τ := .E6) e6InnerVec y) := by
-  apply rootDiagUnit_injective (τ := .E6) (K := K)
+  apply C14W1.rootDiagUnit_injective' (τ := .E6) (K := K)
   obtain ⟨π', hπ'⟩ : ∃ π' : (Fin Tag.E6.rank → Kˣ) →* ModGL Tag.E6 K,
       π' = (adjointGroup Tag.E6 K).subtype.comp ((e6Isogeny K).comp
         (minTorus e6Data_valid K)) := ⟨_, rfl⟩
@@ -279,7 +284,7 @@ theorem e6RootParams_e6InnerParam [Finite K] {ω : Kˣ} (hω : ω ^ 3 = 1) (y : 
     rw [hπ', dV_e6InnerVec hω]
     change ((e6Isogeny K (minTorus e6Data_valid K (Pi.mulSingle _ ω)) :
       adjointGroup Tag.E6 K) : ModGL Tag.E6 K) = _
-    rw [minTorus_mulSingle, e6Isogeny_hm_eq, ← torusElt_eq_rootDiagUnit]
+    rw [minTorus_mulSingle, StandardType.InnerDiagTwE6.e6Isogeny_hm, ← torusElt_eq_rootDiagUnit]
   have h2 : π' (e6InnerParam ω y) = dV ω (subLin (τ := .E6) e6InnerVec y) := by
     rw [e6InnerParam, map_list_prod, List.map_map, dV_subLin hω]
     congr 1
@@ -287,13 +292,6 @@ theorem e6RootParams_e6InnerParam [Finite K] {ω : Kˣ} (hω : ω ^ 3 = 1) (y : 
     rw [Function.comp_apply, map_pow, hπs]
   rw [← hπu, h2]
   rfl
-
-theorem e6RootParams_map {k k' : Type} [Field k] [Field k'] (ι : k →+* k')
-    (u : Fin Tag.E6.rank → kˣ) :
-    e6RootParams (fun l => Units.map ι.toMonoidHom (u l)) =
-      fun j => Units.map ι.toMonoidHom (e6RootParams u j) := by
-  funext j
-  simp only [e6RootParams, map_prod, map_zpow]
 
 end InnerLift
 
@@ -368,7 +366,7 @@ theorem lang_cocycle_mem_toralRootGroup_inner [CharP K 2] [CharP (AlgebraicClosu
     rw [map_mul, map_mul, map_inv, hy₃, hd₃, hs₃, hbcι, hbcι]
     exact hsy
   have hF₃bc : ∀ g : ModGL Tag.E6 K₃, Units.map (entrywiseHom Fr₃) g = baseChangeGL Fr₃ g :=
-    fun g => units_map_entrywiseHom_eq_baseChangeGL Fr₃ g
+    fun g => Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL Fr₃ g
   obtain ⟨c₃, hc₃⟩ : ∃ c, c = y₃⁻¹ * Units.map (entrywiseHom Fr₃) y₃ := ⟨_, rfl⟩
   have hc₃L : baseChangeGL K₃.subtype c₃ =
       y⁻¹ * entrywiseFrobGL Tag.E6 (AlgebraicClosure K) 2 2 y := by
@@ -388,7 +386,7 @@ theorem lang_cocycle_mem_toralRootGroup_inner [CharP K 2] [CharP (AlgebraicClosu
       a = fun i => Units.map ι₃.toMonoidHom (torV ω (subLin (τ := .E6) e6InnerVec y₀) i) :=
     ⟨_, rfl⟩
   have hd₃a : d₃ = rootDiagUnit Tag.E6 a₃ := by
-    rw [hd₃, dV, baseChangeGL_rootDiagUnit, ha₃]
+    rw [hd₃, dV, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ha₃]
   have hc₃d : c₃ * d₃ = d₃ * c₃ := by
     have h1 : Units.map (entrywiseHom Fr₃) y₃ * d₃ * (Units.map (entrywiseHom Fr₃) y₃)⁻¹ =
         y₃ * d₃ * y₃⁻¹ := by
@@ -510,7 +508,7 @@ theorem exists_conj_dE6_four (hK : Nat.card K = 4) {ω : Kˣ} (hω : orderOf ω 
     {s : ModGL Tag.E6 K} (hs : s ∈ adjointGroup Tag.E6 K) (hs3 : s ^ 3 = 1) :
     ∃ c ∈ adjointGroup Tag.E6 K, ∃ y : Fin 5 → ZMod 3,
       c * s * c⁻¹ = dV ω (subLin (τ := .E6) e6InnerVec y) := by
-  have : CharP K 2 := charP_two_of_card_four hK
+  have : CharP K 2 := FieldFourCover.charP_two_of_card hK
   have : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
   have hω3 : ω ^ 3 = 1 := pow_three_of_orderOf hω
@@ -530,7 +528,7 @@ theorem exists_conj_dE6_four (hK : Nat.card K = 4) {ω : Kˣ} (hω : orderOf ω 
     rw [Subgroup.zpowers_le]
     exact hsLG
   obtain ⟨c₁, hc₁, hc₁m⟩ := exists_conj_le_monomial_bar (ℓ := 2) (p := 3)
-    (by norm_num) (isAlgebraic_zmod_algebraicClosure_of_finite K 2) hzle hfin hexp
+    (by norm_num) (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2) hzle hfin hexp
   have hn := hc₁m sL (Subgroup.mem_zpowers sL)
   have hn3 : (c₁ * sL * c₁⁻¹) ^ 3 = 1 := by
     rw [conj_pow, hsL3, mul_one, mul_inv_cancel]
@@ -551,7 +549,7 @@ theorem exists_conj_dE6_four (hK : Nat.card K = 4) {ω : Kˣ} (hω : orderOf ω 
       rw [map_pow, map_one]
       change (rootDiagUnit Tag.E6 a) ^ 3 = 1
       rw [← hta, ht3]
-    have h2 := rootDiagUnit_injective (τ := Tag.E6) (K := AlgebraicClosure K) h1
+    have h2 := C14W1.rootDiagUnit_injective' (τ := Tag.E6) (K := AlgebraicClosure K) h1
     intro i
     have := congrFun h2 i
     simpa using this
@@ -566,7 +564,7 @@ theorem exists_conj_dE6_four (hK : Nat.card K = 4) {ω : Kˣ} (hω : orderOf ω 
     conv_rhs => rw [← Nat.mod_add_div (m i) 3]
     rw [pow_add, pow_mul, hω3, one_pow, mul_one]
   have htx : t = baseChangeGL (algebraMap K (AlgebraicClosure K)) (dV ω x) := by
-    rw [dV, baseChangeGL_rootDiagUnit, hax, hta]
+    rw [dV, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hax, hta]
   obtain ⟨y, hy⟩ : ∃ y, y = (c₂ * c₁)⁻¹ := ⟨_, rfl⟩
   have hyG : y ∈ adjointGroup Tag.E6 (AlgebraicClosure K) := hy ▸ inv_mem (mul_mem hc₂ hc₁)
   have hsy : sL = y * t * y⁻¹ := by rw [ht, hy]; group
@@ -637,7 +635,7 @@ theorem exists_conj_dE6_four (hK : Nat.card K = 4) {ω : Kˣ} (hω : orderOf ω 
     rw [h2] at h1
     rw [show entrywiseFrobGL Tag.E6 (AlgebraicClosure K) 2 2 g =
       baseChangeGL (iterateFrobenius (AlgebraicClosure K) 2 2) g from
-        units_map_entrywiseHom_eq_baseChangeGL _ g]
+        Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL _ g]
     exact h1
   obtain ⟨z, hz, hzc⟩ := toralRootGroup_lang 2 a 2 (by norm_num) hstab _ (hF ▸ hcM)
   rw [← hF] at hzc

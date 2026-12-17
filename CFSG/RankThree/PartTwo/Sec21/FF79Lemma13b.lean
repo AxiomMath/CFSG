@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma13bGL
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma13bCF2
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,15 +14,6 @@ open scoped IsMulCommutative
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {G : Type} [Group G] [Finite G] {b : G} {J B : Subgroup G}
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow_three {x : G} (hx : x ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers x) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hd : orderOf x ∣ 3 := orderOf_dvd_iff_pow_eq_one.mpr hx
-  rcases (Nat.dvd_prime Nat.prime_three).mp hd with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h]; norm_num)
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h]; norm_num)
 
 theorem exists_gen_of_card_three {D : Subgroup G} (hD : Nat.card D = 3) :
     ∃ d ∈ D, D = Subgroup.zpowers d := by
@@ -73,7 +65,7 @@ theorem not_conjInto (hstab : ∀ g ∈ c.X, ∀ w ∈ W, act33 g w ∈ W) : ¬ 
   have hk3 : (k * b * k⁻¹) ^ 3 = 1 := by
     rw [conj_pow, hD.pow_three]
     group
-  have hp : IsPGroup 3 (Subgroup.zpowers (k * b * k⁻¹)) := isPGroup_zpowers_of_pow_three hk3
+  have hp : IsPGroup 3 (Subgroup.zpowers (k * b * k⁻¹)) := isPGroup_three_zpowers hk3
   have hle : Subgroup.zpowers (k * b * k⁻¹) ≤ J := Subgroup.zpowers_le.mpr hk
   obtain ⟨j, hjJ, hj⟩ := exists_conj_le_sylowOf hD.hB0syl hle hp
   have hy := hj _ (Subgroup.mem_zpowers _)

@@ -35,17 +35,6 @@ structure FamData (H T V : Subgroup G) (hV : IsElemAbelian 2 V) where
     autI hV (thompsonJ H) ≤ X
   t_lift : ∃ φ ∈ autI hV (thompsonJ T), ∃ hφ : φ ∈ L, θ ⟨φ, hφ⟩ = swap (π 2) (π 3)
 
-theorem autI_le_normalizer_autI {H K V : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hK : H ≤ Subgroup.normalizer (K : Set G)) :
-    autI hV H ≤ Subgroup.normalizer (autI hV K : Set (MulAut (IntMod V hV))) := by
-  intro φ hφ
-  obtain ⟨g, hgH, rfl⟩ := (mem_autI hV).1 hφ
-  refine Subgroup.mem_normalizer_fintype fun n hn => ?_
-  obtain ⟨k, hkK, rfl⟩ := (mem_autI hV).1 hn
-  refine (mem_autI hV).2 ⟨g * k * g⁻¹, ?_, by simp [map_mul, map_inv]⟩
-  have := (Subgroup.mem_normalizer_iff.1 (hK hgH) (k : G)).1 hkK
-  simpa using this
-
 theorem card_eq_eight_of_isSylowTwoOf {Y : Type*} [Group Y] [Finite Y] {P L : Subgroup Y}
     (hP : IsSylowTwoOf P L) (hL : Nat.card ↥L = 120) : Nat.card ↥P = 8 := by
   obtain ⟨hle, hp, hodd⟩ := hP

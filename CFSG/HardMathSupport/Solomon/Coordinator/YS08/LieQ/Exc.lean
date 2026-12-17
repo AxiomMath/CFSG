@@ -11,12 +11,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Open
 
 set_option linter.unusedSectionVars false
 
-theorem charP_two_of_card_two_pow' {K : Type} [Field K] [Finite K] {f : ℕ}
-    (h : Nat.card K = 2 ^ f) : CharP K 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fintype K := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card]; exact h)
-
 section Exc
 
 

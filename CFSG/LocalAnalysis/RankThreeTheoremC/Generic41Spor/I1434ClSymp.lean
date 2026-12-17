@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434ClRank
 import CFSG.ClassicalInvolution.Orders.Symplectic
 import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194SpBlocks
 public import CFSG.Adapters.SpecialLinearPerfect
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -51,7 +53,7 @@ private theorem paired_a5 {G : Type*} [Group G] {E : Type} [Field E] [Fintype E]
     omega
   have hm : 2 ≤ m := by
     by_contra hlt
-    have := isSolvable_gl_of_le_one (E := E) (Nat.lt_succ_iff.1 (not_le.1 hlt))
+    have := lieSEightSp_isSolvable_gl_of_le_one (E := E) (Nat.lt_succ_iff.1 (not_le.1 hlt))
     exact not_isSolvable_of_isQuasisimple_commutator hQ
       (Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective)
   have hperf : commutator (Matrix.SpecialLinearGroup (Fin m) E) = ⊤ := by
@@ -63,7 +65,7 @@ private theorem paired_a5 {G : Type*} [Group G] {E : Type} [Field E] [Fintype E]
   let θ : Matrix.SpecialLinearGroup (Fin m) E →* Matrix.GeneralLinearGroup (Fin m) E :=
     Matrix.SpecialLinearGroup.toGL
   have hθ : θ.range = commutator (Matrix.GeneralLinearGroup (Fin m) E) := by
-    refine range_eq_commutator_of_perfect θ hperf
+    refine lieSEightSp_range_eq_commutator_of_perfect θ hperf
       (Matrix.GeneralLinearGroup.det : Matrix.GeneralLinearGroup (Fin m) E →* Eˣ) fun g hg => ?_
     rw [MonoidHom.mem_ker] at hg
     have hdet : (g : Matrix (Fin m) (Fin m) E).det = 1 := by
@@ -73,7 +75,7 @@ private theorem paired_a5 {G : Type*} [Group G] {E : Type} [Field E] [Fintype E]
   obtain ⟨e⟩ := derived_equiv φ θ Matrix.SpecialLinearGroup.toGL_injective hθ
   have hcard : Nat.card (Matrix.SpecialLinearGroup (Fin m) E ⧸
       Subgroup.center (Matrix.SpecialLinearGroup (Fin m) E)) = 60 := by
-    rw [card_quotient_center_of_mulEquiv e, h60]
+    rw [card_quotient_center_congr e, h60]
   obtain ⟨-, h45⟩ := sl_a5 hm hcard
   rw [Nat.card_eq_fintype_card] at h45
   omega
@@ -92,8 +94,8 @@ private theorem fixed_a5 {G : Type*} [Group G] {F : Type} [Field F] [Fintype F] 
       have : Subsingleton (StatedSp 0 F) := inferInstance
       have : Subsingleton A := φ.toEquiv.subsingleton
       have hsub : Subsingleton ↥⁅A, A⁆ := ⟨fun x y => Subtype.ext (by
-        have hx : (x : G) ∈ A := commutator_le_self' A x.2
-        have hy : (y : G) ∈ A := commutator_le_self' A y.2
+        have hx : (x : G) ∈ A := Subgroup.commutator_le_self A x.2
+        have hy : (y : G) ∈ A := Subgroup.commutator_le_self A y.2
         have hxy : (⟨x, hx⟩ : A) = ⟨y, hy⟩ := Subsingleton.elim _ _
         exact congrArg (Subtype.val : A → G) hxy)⟩
       have : Nat.card (↥⁅A, A⁆ ⧸ Subgroup.center ↥⁅A, A⁆) = 1 := by
@@ -113,7 +115,7 @@ private theorem fixed_a5 {G : Type*} [Group G] {F : Type} [Field F] [Fintype F] 
         (range_equiv_eq_commutator e1 hperf.commutator_eq_top)
       have hcard : Nat.card (Matrix.SpecialLinearGroup (Fin 2) F ⧸
           Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F)) = 60 := by
-        rw [card_quotient_center_of_mulEquiv e, h60]
+        rw [card_quotient_center_congr e, h60]
       obtain ⟨-, h45⟩ := sl_a5 (le_refl 2) hcard
       rw [Nat.card_eq_fintype_card] at h45
       exact ⟨rfl, h45⟩
@@ -139,8 +141,8 @@ private theorem fixed_a5 {G : Type*} [Group G] {F : Type} [Field F] [Fintype F] 
         simp [Nat.factorial]
       have h1 : Nat.card (↥⁅A, A⁆ ⧸ Subgroup.center ↥⁅A, A⁆) =
           Nat.card (↥(commutator sympFour) ⧸ Subgroup.center ↥(commutator sympFour)) :=
-        (card_quotient_center_of_mulEquiv e.symm).trans
-          (card_quotient_center_of_mulEquiv (commutatorSpFourEquiv hk))
+        (card_quotient_center_congr e.symm).trans
+          (card_quotient_center_congr (commutatorSpFourEquiv hk))
       omega
     · have hne : (s, Nat.card F) ≠ (2, 2) := fun h => hspecial ⟨congrArg Prod.fst h, by
         rw [Nat.card_eq_fintype_card] at h; exact congrArg Prod.snd h⟩
@@ -158,7 +160,7 @@ private theorem fixed_a5 {G : Type*} [Group G] {F : Type} [Field F] [Fintype F] 
       obtain ⟨e⟩ := derived_equiv φ (MonoidHom.id _) Function.injective_id (by
         rw [MonoidHom.range_eq_top.2 Function.surjective_id, hperf.commutator_eq_top])
       have hcard : Nat.card (StatedSp s F ⧸ Subgroup.center (StatedSp s F)) = 60 := by
-        rw [card_quotient_center_of_mulEquiv e, h60]
+        rw [card_quotient_center_congr e, h60]
       have h60' : Nat.card (StatedProj (StatedSp s F)) = 60 := by
         rw [← Nat.card_congr (CFSG.LieType.Universal.Symplectic.centerQuotientEquiv s F).toEquiv]
         exact hcard
@@ -199,7 +201,7 @@ private theorem selfdual_a5 {ℓ g : ℕ} {E : Type} [Field E] (hE : UnitaryFiel
       hperf.commutator_eq_top e
     have hcard : Nat.card (Matrix.SpecialLinearGroup (Fin 2) ↥hE.fixedField ⧸
         Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) ↥hE.fixedField)) = 60 := by
-      rw [card_quotient_center_of_mulEquiv
+      rw [card_quotient_center_congr
         ((MonoidHom.ofInjective hψi).trans (MulEquiv.subgroupCongr hψ)), h60]
     obtain ⟨-, h45⟩ := sl_a5 (le_refl 2) hcard
     rw [hFcard] at h45
@@ -226,7 +228,7 @@ private theorem selfdual_a5 {ℓ g : ℕ} {E : Type} [Field E] (hE : UnitaryFiel
       hperf.1.commutator_eq_top e'
     have hcard : Nat.card (↥(StatedSU m (ℓ ^ g) E) ⧸ Subgroup.center ↥(StatedSU m (ℓ ^ g) E)) =
         60 := by
-      rw [card_quotient_center_of_mulEquiv
+      rw [card_quotient_center_congr
         ((MonoidHom.ofInjective hψi).trans (MulEquiv.subgroupCongr hψ)), h60]
     exact su_a5_false hE hm3 hcard
 
@@ -484,7 +486,7 @@ theorem i1434Cl_PSp {K : Type} [Group K] [Finite K] {n ℓ f : ℕ}
   have hlayer0 := LieSemisimple.perfectInLayer_conj_sp hℓp hf hF hr Nat.prime_five (by norm_num)
     hpℓ A hA5
   have hβ : MulAut.congr eT (MulAut.conj x) = MulAut.conj (SymplecticFlag.proj n F A) := by
-    rw [congr_conj_eq, hAa]
+    rw [ggCongr_conj_eq, hAa]
   have hlayer : PerfectInLayer (MulAut.congr eT (MulAut.conj x)) := by
     rw [hβ]
     exact hlayer0

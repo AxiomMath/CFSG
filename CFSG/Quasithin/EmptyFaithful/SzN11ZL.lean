@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.SzN11Avg
 public import CFSG.Quasithin.EmptyFaithful.A38cAutOn
 public import CFSG.Quasithin.EmptyFaithful.A38cOrders
 public import CFSG.Quasithin.EmptyFaithful.SzN6RL
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCZ
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks_3
 
 public section
 
@@ -49,7 +52,7 @@ theorem szN11_short_of_lin2 (ctx : Ctx15316 T Mc M V₁ V₂ Yp I L t) {n : ℕ}
     have hF' : Nat.card F = 2 ^ m := by rw [Nat.card_eq_fintype_card]; exact hF
     have hA : Nat.card ↥(autOn L (omegaOneCenterOf (pCoreOf 2 (L ⊔ R153 T V₁ Yp)))) =
         2 ^ (3 * m) * ((2 ^ (3 * m) - 1) * (2 ^ (2 * m) - 1)) := by
-      rw [Nat.card_congr e.toEquiv, card_statedSL, card_SL_three_pow hF']
+      rw [Nat.card_congr e.toEquiv, StatedAPI.card_statedSL, Vol2.Ch11.SecC.B51.card_SL3_eq_pow hF']
     have hnt : 1 < Nat.card ↥(autOn L
         (omegaOneCenterOf (pCoreOf 2 (L ⊔ R153 T V₁ Yp)))) := by
       rw [hA]
@@ -73,26 +76,20 @@ theorem szN11_short_of_lin2 (ctx : Ctx15316 T Mc M V₁ V₂ Yp I L t) {n : ℕ}
     rcases hSL with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
     · have hA : Nat.card ↥(autOn L
           (omegaOneCenterOf (pCoreOf 2 (L ⊔ R153 T V₁ Yp)))) = 20160 := by
-        rw [Nat.card_congr e.toEquiv, card_statedSL,
-          card_SL_four_of_two (K := ZMod 2) (by simp)]
+        rw [Nat.card_congr e.toEquiv, StatedAPI.card_statedSL,
+          card_sl_four (F := ZMod 2) (by simp)]
       have heq := card_autOn_eq_card_quot hR hO hNV (by rw [hA]; norm_num)
       rw [hA] at heq
       exact not_shapeCard_20160 (heq ▸ hShape)
     · have hA : Nat.card ↥(autOn L
           (omegaOneCenterOf (pCoreOf 2 (L ⊔ R153 T V₁ Yp)))) = 9999360 := by
-        rw [Nat.card_congr e.toEquiv, card_statedSL,
-          card_SL_five_of_two (K := ZMod 2) (by simp)]
+        rw [Nat.card_congr e.toEquiv, StatedAPI.card_statedSL,
+          card_sl_five (F := ZMod 2) (by simp)]
       have heq := card_autOn_eq_card_quot hR hO hNV (by rw [hA]; norm_num)
       rw [hA] at heq
       exact not_shapeCard_9999360 (heq ▸ hShape)
 
 end Short
-
-theorem szN11_isElemAbelian_blockU {G : Type} [Group G] {L : Subgroup G} (hsh : IsShort2 L) :
-    IsElemAbelian 2 (blockU L) := by
-  obtain ⟨-, -, ⟨hUQ, hU2⟩, -⟩ := hsh
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, hU2⟩
-  exact (Subgroup.mem_centralizer_iff.mp (hUQ a.2).2 b (hUQ b.2).1).symm
 
 section Main
 
@@ -108,7 +105,7 @@ theorem lin2ZLInYL_holds (h37 : A37ForSQTK) (h38 : A38ForSQTK) : Lin2ZLInYL := b
   have hRL : IsSylowTwoOf (R153 T V₁ Yp ⊓ L) L :=
     lin2RLSylow_holds h37 h38 G T Mc M V₁ V₂ Yp I L t c ⟨n, hn1, hlin⟩
   have hsh : IsShort2 L := szN11_short_of_lin2 c hn1 hlin
-  have hU : IsElemAbelian 2 (blockU L) := szN11_isElemAbelian_blockU hsh
+  have hU : IsElemAbelian 2 (blockU L) := AppC.isElemAbelian_blockU hsh
   have hUQ : blockU L ≤ pCoreOf 2 L := szN4_blockU_le_pCoreOf
   have hQS₀ : pCoreOf 2 L ≤ R153 T V₁ Yp ⊓ L := pCoreOf_le_of_isSylowTwoOf hRL
   have hUS₀ : blockU L ≤ R153 T V₁ Yp ⊓ L := hUQ.trans hQS₀
@@ -152,7 +149,7 @@ theorem lin2ZLInYL_holds (h37 : A37ForSQTK) (h38 : A38ForSQTK) : Lin2ZLInYL := b
       rw [this]
       exact (YL153 Yp L).inv_mem ha
   have hUn : ∀ g ∈ L, ∀ u ∈ blockU L, g * u * g⁻¹ ∈ blockU L := fun g hg u hu =>
-    (Subgroup.mem_normalizer_iff.mp (szN4_mem_normalizer_blockU (Subgroup.le_normalizer hg)) u).mp hu
+    (Subgroup.mem_normalizer_iff.mp (S153F.mem_normalizer_blockU (Subgroup.le_normalizer hg)) u).mp hu
   let Wk : Subgroup G := YL153 Yp L ⊓ blockU L
   have hS₀Wk : ∀ s ∈ R153 T V₁ Yp ⊓ L, ∀ x, x ∈ Wk ↔ s * x * s⁻¹ ∈ Wk := by
     intro s hs x
@@ -182,7 +179,7 @@ theorem lin2ZLInYL_holds (h37 : A37ForSQTK) (h38 : A38ForSQTK) : Lin2ZLInYL := b
     rw [this]
     exact (blockU L).mul_mem hu (hUn y hyL u⁻¹ ((blockU L).inv_mem hu))
   have hLN : L ≤ Subgroup.normalizer (blockU L : Set G) := fun g hg =>
-    szN4_mem_normalizer_blockU (Subgroup.le_normalizer hg)
+    S153F.mem_normalizer_blockU (Subgroup.le_normalizer hg)
   let ψ : ↥L →* MulAut (IntMod (blockU L) hU) := (convI hU).comp (Subgroup.inclusion hLN)
   have hψ : ∀ (l : ↥L) (m : IntMod (blockU L) hU),
       (ψ l m).val = (l : G) * m.val * (l : G)⁻¹ := fun l m => convI_apply_val hU ⟨l, hLN l.2⟩ m

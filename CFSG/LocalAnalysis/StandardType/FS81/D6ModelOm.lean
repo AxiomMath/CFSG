@@ -17,7 +17,7 @@ theorem le_Om12_of_pair {W X Y : Subgroup (V12 ≃ₗ[ZMod 2] V12)}
     (hp : LinearBlockStandardPair (ZMod 2) W X Y)
     (hX : X ≤ TauCeti.QuadraticMap.orthogonalGroup Q12)
     (hY : Y ≤ TauCeti.QuadraticMap.orthogonalGroup Q12) : X ≤ Om12 ∧ Y ≤ Om12 := by
-  have hWsup : W = X ⊔ Y := CFSG.StandardType.linearBlockStandardPair_eq_sup hp
+  have hWsup : W = X ⊔ Y := ClassicalInvolution.Asc77.T7Z.linearBlockStandardPair_range_eq_sup hp
   obtain ⟨θ, c, hrange, -, -⟩ := hp
   have hperf : ⁅W, W⁆ = W := by
     rw [← hrange, MonoidHom.range_eq_map, ← Subgroup.map_commutator]

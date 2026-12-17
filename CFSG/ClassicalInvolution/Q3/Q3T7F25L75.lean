@@ -35,11 +35,11 @@ noncomputable def muGroupConjEquiv [Finite G] (hΩ : HypOmegaMod Ω) (g : G) (W 
         show nquotConj g (conjSub_sup_OCW g W) (piG W m) ∈ _
         rw [nquotConj_piG g W hmN]
         refine piG_mem_muGroup ?_
-        rw [← conjSub_MGrp hΩ, ← conjSub_OCW, ← Asc77.conjSub_sup]
+        rw [← conjSub_MGrp hΩ, ← conjSub_OCW, ← Disconnected.AschTight.Sec7.conjSub_sup_eq]
         exact conj_mem_conjSub hm
       · intro hq
         obtain ⟨m', hm', rfl⟩ := mem_muGroup_iff.mp hq
-        rw [← conjSub_MGrp hΩ, ← conjSub_OCW, ← Asc77.conjSub_sup, mem_conjSub_iff] at hm'
+        rw [← conjSub_MGrp hΩ, ← conjSub_OCW, ← Disconnected.AschTight.Sec7.conjSub_sup_eq, mem_conjSub_iff] at hm'
         refine ⟨piG W (g⁻¹ * m' * g), piG_mem_muGroup hm', ?_⟩
         have hmN : g⁻¹ * m' * g ∈ Subgroup.normalizer (W : Set G) :=
           MGrp_sup_le_normalizer Ω W hm'
@@ -261,7 +261,7 @@ theorem Data.exists_local_conj (D : Data Ω S η β) {V U : Subgroup G} (hV : V 
       have h1 : y₀ * (y⁻¹ * w * y) * y₀⁻¹ ∈ conjSub y₀ V := conj_mem_conjSub hv
       rw [hy₀V] at h1
       exact h1
-    exact Subgroup.eq_of_le_of_card_ge hle (by rw [AscL62.natCard_conjSub, hU4, hV4])
+    exact Subgroup.eq_of_le_of_card_ge hle (by rw [NDB.NDBG.card_conjSub, hU4, hV4])
   refine ⟨y, hyV, fun A hAη hAV g hg => ?_, fun A hAβ hAU g hg => ?_⟩
   · exact (hyP g ((le_iSup₂ (f := fun A (_ : A ∈ {A : Subgroup G |
       (A ∈ η ∧ A ≠ V) ∨ (A ∈ β ∧ A ≠ U)}) => A) A (Or.inl ⟨hAη, hAV⟩)) hg)).symm
@@ -378,9 +378,9 @@ theorem l7_5_2_of [Finite G] (hΩ : HypOmegaMod Ω) (hU : T75.OddConj Ω) {W : S
     Nonempty (↥(muGroup Ω W) ≃* ↥(muGroup Ω W')) := by
   obtain ⟨η, ⟨S₁, hη, hηi⟩, rfl⟩ := hW
   obtain ⟨β₀, ⟨S₂, hβ₀, hβ₀i⟩, rfl⟩ := hW'
-  obtain ⟨g, hg⟩ := exists_conjSub_eq_of_sylow S₂ S₁
+  obtain ⟨g, hg⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₂ S₁
   have hβ : conjSub g '' β₀ ∈ etaSet Ω (S₁ : Subgroup G) := by
-    have := conjSub_image_mem_etaSet hΩ.conjInvariant hβ₀ g
+    have := Disconnected.AschTight.Sec7.etaSet_conj hΩ.conjInvariant hβ₀ g
     rwa [hg] at this
   have hβi : ∀ s ∈ (S₁ : Subgroup G), ∀ U ∈ conjSub g '' β₀, conjSub s U ∈ conjSub g '' β₀ := by
     rintro s hs _ ⟨U, hU, rfl⟩

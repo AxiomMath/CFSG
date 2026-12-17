@@ -12,10 +12,6 @@ open CFSG.SectionRank.OddCover (diagHom coe_diagHom det_diagHom)
 
 variable {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
 
-private theorem ggQTUo_scalar_eq_diagHom {K : Type} [Field K] {n : ℕ} (c : Kˣ) :
-    Matrix.GeneralLinearGroup.scalar (Fin n) c = diagHom n (fun _ => c) :=
-  Units.ext (by rw [Matrix.GeneralLinearGroup.coe_scalar, coe_diagHom, Matrix.scalar_apply])
-
 theorem ggQTwoXInLU_onto {N : ℕ} {K : Type} [Field K] [Finite K]
     (hS : GGQTwoSetting 3 B Bs x L D J) (hN3 : ¬ 3 ∣ N)
     (F : GGQTwoXInLUFrame Bs (ggG0 3 B x L D J) N K) {b : G} (hb : b ∈ Bs) :

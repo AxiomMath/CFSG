@@ -108,3 +108,84 @@ open CFSG.KC.Enum CFSG.KS CFSG.Sporadic.Mathieu.Native
 end CFSG.KS.Mathieu
 
 end
+
+namespace CFSG.KS.PK
+open CFSG.KS
+open CFSG.KS.Mathieu
+
+public theorem _root_.CFSG.KC.O8.lenW_eq' (ws : List (List Int)) : lenW ws = ws.length := by
+  induction ws with
+  | nil => rfl
+  | cons wd ws ih =>
+    show Nat.succ (lenW ws) = ws.length + 1
+    rw [ih]
+
+end CFSG.KS.PK
+
+namespace CFSG.KC.LQT.Cov.T
+open CFSG.KS
+open CFSG.KS.Mathieu (icode)
+
+public theorem icode_negSucc (k : Nat) : icode (Int.negSucc k) = k + 1 + (k + 1) + 1 := rfl
+
+end CFSG.KC.LQT.Cov.T
+
+namespace CFSG.KC.LQT.Cov.T
+open CFSG.KS
+open CFSG.KS.Mathieu (icode)
+
+public theorem icode_ofNat (k : Nat) : icode (Int.ofNat k) = k + k := rfl
+
+end CFSG.KC.LQT.Cov.T
+
+namespace CFSG.KS.PK
+open CFSG.KS
+open CFSG.KS.Mathieu
+
+public theorem nget_eq (l : List Nat) (i : Nat) : nget l i = l.getD i 0 := by
+  induction l generalizing i with
+  | nil => cases i <;> rfl
+  | cons x l ih =>
+    cases i with
+    | zero => rfl
+    | succ j => exact (ih j).trans List.getD_cons_succ.symm
+
+end CFSG.KS.PK
+
+namespace CFSG.KS.PK
+
+public theorem _root_.CFSG.KS.SporSch.MOC.lenN_eq' (l : List Nat) : CFSG.KS.Mathieu.lenN l = l.length := by
+  induction l with
+  | nil => rfl
+  | cons x l ih =>
+    show Nat.succ (CFSG.KS.Mathieu.lenN l) = (x :: l).length
+    rw [ih]
+    rfl
+
+end CFSG.KS.PK
+
+namespace CFSG.KS.PK
+open CFSG.KS
+open CFSG.KS.Mathieu
+
+public theorem lenU_eq (l : List UInt32) : lenU l = l.length := by
+  induction l with
+  | nil => rfl
+  | cons x l ih =>
+    show Nat.succ (lenU l) = l.length + 1
+    rw [ih]
+
+end CFSG.KS.PK
+
+namespace CFSG.KS.SporSch.VOrb.TowerLib
+open CFSG.KS
+open CFSG.KS.Mathieu
+
+public theorem allLtN_iff (K : Nat) (l : List Nat) : allLtN K l = true ↔ ∀ x ∈ l, x < K := by
+  induction l with
+  | nil => simp [allLtN]
+  | cons x l ih =>
+    have e : allLtN K (x :: l) = (Nat.blt x K && allLtN K l) := KC.C690.gcBA _ _
+    simp [e, ih, Nat.blt_eq]
+
+end CFSG.KS.SporSch.VOrb.TowerLib

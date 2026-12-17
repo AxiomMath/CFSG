@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Main.BrTwoClassE
 public import CFSG.GH74.GLS.Stage1.Main.BrTwoClassS
 public import CFSG.Walter.ReeOrder.Ward.Quaternion
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -47,26 +48,6 @@ theorem exists_cycle_L2 {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F)
 end Cycle
 
 section AutOrdSection
-
-theorem card_mulAut_le_six' {U : Type*} [Group U] [Finite U] (hc : Nat.card U = 4) :
-    Nat.card (MulAut U) ≤ 6 := by
-  classical
-  have : Fintype U := Fintype.ofFinite U
-  have hT : Fintype.card {u : U // u ≠ 1} = 3 := by
-    rw [Fintype.card_subtype_compl, Fintype.card_subtype_eq, ← Nat.card_eq_fintype_card, hc]
-  let φ : MulAut U → Equiv.Perm {u : U // u ≠ 1} := fun e =>
-    Equiv.subtypeEquiv e.toEquiv (fun u => by simp)
-  have hφ : Function.Injective φ := by
-    intro e e' hee
-    ext u
-    by_cases hu : u = 1
-    · simp [hu]
-    · have := congrArg (fun σ => ((σ ⟨u, hu⟩ : {u : U // u ≠ 1}) : U)) hee
-      simpa [φ] using this
-  calc Nat.card (MulAut U) ≤ Nat.card (Equiv.Perm {u : U // u ≠ 1}) :=
-        Nat.card_le_card_of_injective φ hφ
-    _ = 6 := by
-      rw [Nat.card_eq_fintype_card, Fintype.card_perm, hT]; rfl
 
 variable {G : Type} [Group G] [Finite G] {z : G}
 
@@ -119,7 +100,7 @@ theorem autOrd_of_cycle {V : Subgroup G} (hV4 : IVK.IsFourSubgroup V) {ω : G}
     have : Finite (MulAut ↥V) :=
       Finite.of_injective (fun e : MulAut ↥V => (e : ↥V → ↥V)) DFunLike.coe_injective
     exact (Nat.card_le_card_of_injective (fun x : α.range => (x : MulAut ↥V)) Subtype.val_injective).trans
-      (card_mulAut_le_six' hV4.2)
+      (card_mulAut_le_six hV4.2)
   have hpos : 0 < Nat.card α.range := Nat.card_pos
   rw [← hcard]
   omega

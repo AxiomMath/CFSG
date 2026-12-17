@@ -4,19 +4,14 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291OuterLieOr
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongOFRCOrthCore
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongOFRCArith
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankChevSigma
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291OL
 
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel StatedProj StatedOmega StatedQuadOdd StatedSp)
-
-theorem two_ne_zero_of_odd_card_fintype {F : Type} [Field F] [Fintype F]
-    (hF : Odd (Fintype.card F)) : (2 : F) ≠ 0 := by
-  refine Ring.two_ne_zero fun h => ?_
-  have h2 := (FiniteField.even_card_iff_char_two (F := F)).mp h
-  rw [Nat.odd_iff] at hF
-  omega
 
 theorem odd_card_of_two_ne_zero_fintype {F : Type} [Field F] [Fintype F] (h2 : (2 : F) ≠ 0) :
     Odd (Fintype.card F) := by
@@ -46,7 +41,7 @@ theorem pRank_orthogonal_quadOdd {F : Type} [Field F] [Fintype F] {p n : ℕ} [F
         (CFSG.LieType.Universal.Spin.quadOdd n F))) =
       (if Even (orderOf (Fintype.card F : ZMod p)) then 2 * n else n) /
         orderOf (Fintype.card F : ZMod p) := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card_fintype hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_odd hF
   have hdim : Module.finrank F (Fin n ⊕ Fin n ⊕ Unit → F) = 2 * n + 1 := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_sum, Fintype.card_fin,
       Fintype.card_unit]
@@ -97,14 +92,14 @@ theorem outerFixedRankCrossAt_POmegaOdd : OuterFixedRankCrossAt .POmegaOdd := by
     rw [hFcard, hcard, ← pow_mul, Nat.div_mul_cancel hpf]
   have hpF : ¬ p ∣ Nat.card F := by
     rw [hFcard]
-    exact OFRC.not_dvd_pow_of_ne hp hℓp hℓ
+    exact not_dvd_pow hp hℓp hℓ
   have hF2 : (2 : F) ≠ 0 := by
     have h := OFRC.natCast_ne_zero_of_not_dvd_card (F := F) (p := 2) Nat.prime_two
-      (by rw [hFcard]; exact OFRC.not_dvd_pow_of_ne Nat.prime_two hℓp hℓ2)
+      (by rw [hFcard]; exact not_dvd_pow Nat.prime_two hℓp hℓ2)
     exact_mod_cast h
   have hF₀2 : (2 : F₀) ≠ 0 := by
     have h := OFRC.natCast_ne_zero_of_not_dvd_card (F := F₀) (p := 2) Nat.prime_two
-      (by rw [hcard]; exact OFRC.not_dvd_pow_of_ne Nat.prime_two hℓp hℓ2)
+      (by rw [hcard]; exact not_dvd_pow Nat.prime_two hℓp hℓ2)
     exact_mod_cast h
   have hK : CFSG.Open.pRank p (⊤ : Subgroup K) =
       CFSG.Open.pRank p (⊤ : Subgroup (StatedProj (StatedOmega (StatedQuadOdd n F)))) :=

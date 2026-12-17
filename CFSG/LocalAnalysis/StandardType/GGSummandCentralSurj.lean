@@ -13,31 +13,6 @@ section Config
 variable {X : Type} [Group X] [Finite X] (V E K : Subgroup X)
   [hN : ((ggRCSU V E K).subgroupOf (E ⊔ K)).Normal]
 
-private theorem exists_mul_of_mem_sup_of_le_centralizer {X : Type} [Group X]
-    {T₁ T₂ : Subgroup X} (hT₂ : T₂ ≤ Subgroup.centralizer (T₁ : Set X)) {x : X}
-    (hx : x ∈ T₁ ⊔ T₂) : ∃ a ∈ T₁, ∃ b ∈ T₂, x = a * b := by
-  have hcomm : ∀ a ∈ T₁, ∀ t ∈ T₂, a * t = t * a := fun a ha t ht =>
-    Subgroup.mem_centralizer_iff.mp (hT₂ ht) a ha
-  let B : Subgroup X :=
-    { carrier := {y | ∃ a ∈ T₁, ∃ b ∈ T₂, y = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-        refine ⟨a₁ * a₂, T₁.mul_mem ha₁ ha₂, b₁ * b₂, T₂.mul_mem hb₁ hb₂, ?_⟩
-        have h := hcomm a₂ ha₂ b₁ hb₁
-        calc a₁ * b₁ * (a₂ * b₂) = a₁ * (b₁ * a₂) * b₂ := by group
-          _ = a₁ * (a₂ * b₁) * b₂ := by rw [h]
-          _ = a₁ * a₂ * (b₁ * b₂) := by group
-      one_mem' := ⟨1, T₁.one_mem, 1, T₂.one_mem, (mul_one 1).symm⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, T₁.inv_mem ha, b⁻¹, T₂.inv_mem hb, ?_⟩
-        have h := hcomm a ha b hb
-        rw [h, mul_inv_rev] }
-  have hle : T₁ ⊔ T₂ ≤ B := sup_le
-    (fun t ht => ⟨t, ht, 1, T₂.one_mem, (mul_one t).symm⟩)
-    (fun t ht => ⟨1, T₁.one_mem, t, ht, (one_mul t).symm⟩)
-  exact hle hx
-
 theorem ggSum_exists_central_surj {p : ℕ} {Q : Subgroup X} {𝒞 : Set (Subgroup X)}
     (hp : p.Prime) (hp2 : p ≠ 2) (hE : IsElemAbelian p E) (hEV : E ≤ V)
     (hEK : E ≤ Subgroup.normalizer (K : Set X)) (hS : GGSummandStruct E K V Q 𝒞)
@@ -96,7 +71,7 @@ theorem ggSum_exists_central_surj {p : ℕ} {Q : Subgroup X} {𝒞 : Set (Subgro
       (show ggRCSU V E K ≤ Subgroup.centralizer (K : Set X) from inf_le_right).trans
         (Subgroup.centralizer_le (fun x hx => (hSKV (hQS hx)).1))
     obtain ⟨q, hqQ, u, huU, hsu⟩ :=
-      exists_mul_of_mem_sup_of_le_centralizer (T₁ := Q) (T₂ := ggRCSU V E K) hUQ hsQU
+      EvenSporadicStandard.Fin76b.exists_mul_of_mem_sup_comm' (T := Q) (C := ggRCSU V E K) hUQ hsQU
     have hqS : q ∈ S := hQS hqQ
     have huS : u ∈ S := by
       have hu_eq : u = q⁻¹ * (s : X) := by rw [hsu]; group

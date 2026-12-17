@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ4FS11
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.Vol2.Ch10SecQ4FS7
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,14 +13,11 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.QuasithinUnique
 
 variable {G : Type} [Group G]
 
-theorem subgroupOf_pCoreOf (L : Subgroup G) : (pCoreOf 2 L).subgroupOf L = CFSG.pCore 2 ↥L :=
-  CFSG.openPCoreOf_subgroupOf 2 L
-
 theorem mem_pCoreOf_of_alpha {L : Subgroup G} {α : ↥L →* alternatingGroup (Fin 5)}
     (hαk : α.ker = CFSG.pCore 2 ↥L) {x : G} (hxL : x ∈ L) (hx : α ⟨x, hxL⟩ = 1) :
     x ∈ pCoreOf 2 L := by
   have h1 : (⟨x, hxL⟩ : ↥L) ∈ (pCoreOf 2 L).subgroupOf L := by
-    rw [subgroupOf_pCoreOf, ← hαk]
+    rw [subgroupOf_pCoreOf_eq, ← hαk]
     exact hx
   exact Subgroup.mem_subgroupOf.mp h1
 
@@ -36,13 +34,13 @@ theorem relIndex_pCoreOf_eq_four {L S : Subgroup G} {α : ↥L →* alternatingG
     (hαs : Function.Surjective α) (hαk : α.ker = CFSG.pCore 2 ↥L) (hS : IsSylowTwoOf S L)
     (hOS : pCoreOf 2 L ≤ S) : (pCoreOf 2 L).relIndex S = 4 := by
   have hker : (pCoreOf 2 L).subgroupOf L = α.ker := by
-    rw [hαk, subgroupOf_pCoreOf]
+    rw [hαk, subgroupOf_pCoreOf_eq]
   have h2 := Subgroup.relIndex_map_map α ⊥ (S.subgroupOf L)
   rw [Subgroup.map_bot, Subgroup.relIndex_bot_left, bot_sup_eq, ← hker,
     sup_eq_left.mpr (Subgroup.subgroupOf_mono _ hOS),
     Subgroup.relIndex_subgroupOf hS.1] at h2
   rw [← h2]
-  exact card_of_isSylowTwoOf (SecB.isSylowTwoOf_map_of_surjective hS α hαs)
+  exact card_of_isSylowTwoOf (L619.isSylowTwoOf_map_surj hS α hαs)
 
 theorem inf_centralizer_le_pCoreOf {L S : Subgroup G} {α : ↥L →* alternatingGroup (Fin 5)}
     (hαk : α.ker = CFSG.pCore 2 ↥L) (hS2 : IsPGroup 2 S) (hSL : S ≤ L) {q : G} (hqL : q ∈ L)
@@ -89,11 +87,11 @@ theorem card_centralizer_modEq {V : Subgroup G} {q : G} (hq : q ^ 3 = 1)
     exact hf3 v
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fintype ↥V := Fintype.ofFinite _
-  have h1 := Equiv.Perm.card_compl_support_modEq hσ
-  have hfix : ∀ v : ↥V, v ∈ σ.supportᶜ ↔
+  have h1 := Equiv.Perm.card_compl_supportFinset_modEq hσ
+  have hfix : ∀ v : ↥V, v ∈ σ.supportFinsetᶜ ↔
       v ∈ (Subgroup.centralizer ({q} : Set G)).subgroupOf V := by
     intro v
-    rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not, Subgroup.mem_subgroupOf,
+    rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, Subgroup.mem_subgroupOf,
       Subgroup.mem_centralizer_singleton_iff]
     constructor
     · intro h
@@ -105,7 +103,7 @@ theorem card_centralizer_modEq {V : Subgroup G} {q : G} (hq : q ^ 3 = 1)
       show q * (v : G) * q⁻¹ = v
       rw [← h]
       group
-  have h2 : σ.supportᶜ.card =
+  have h2 : σ.supportFinsetᶜ.card =
       Nat.card ((Subgroup.centralizer ({q} : Set G)).subgroupOf V) := by
     rw [← Nat.card_eq_finsetCard]
     exact Nat.card_congr (Equiv.subtypeEquivRight hfix)

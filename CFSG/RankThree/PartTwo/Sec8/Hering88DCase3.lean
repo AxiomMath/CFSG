@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec8.Hering88DCommon
 public import CFSG.RankThree.PartTwo.Sec8.Hering88CL2
 public import CFSG.RankThree.PartTwo.Sec8.Hering88COdd
 public import CFSG.RankThree.PartTwo.Sec8.Item83ProofSU3KFact
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -41,7 +42,7 @@ theorem kF88StepDCaseThreeOdd_of
     have h2 : MulAut.congr e₁ (Sec4.thetaQuotMulAut Y (Sec4.compAction Y ⟨d, hdN⟩)) = 1 := h1
     exact (MulAut.congr e₁).injective (h2.trans (map_one _).symm)
   have hg3c : w ^ 3 ∈ Subgroup.center (StatedSU 3 (2 ^ (3 * m)) K) := by
-    apply Item83Proof.mem_center_of_conj_eq_one
+    apply mem_center_of_conj_eq_one
     rw [map_pow, ← hw]
     exact KFacts.inducedAutHom_pow_eq_one Y e₁ hdN hd3
   have hgc : w ∉ Subgroup.center (StatedSU 3 (2 ^ (3 * m)) K) := by

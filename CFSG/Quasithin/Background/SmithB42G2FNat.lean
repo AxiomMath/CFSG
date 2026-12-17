@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.SmithB42G2FDesc
 public import CFSG.Quasithin.Background.SmithB42G2FRank
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -135,25 +137,6 @@ end Single
 
 section Natural
 
-theorem exists_ringHom_of_dvd {F D : Type} [Field F] [Field D] [Finite F] [Finite D] [CharP F 2]
-    [CharP D 2] {f d : ℕ} (hF : Nat.card F = 2 ^ f) (hD : Nat.card D = 2 ^ d) (hfd : f ∣ d) :
-    Nonempty (F →+* D) := by
-  let _ : Algebra (ZMod 2) F := ZMod.algebra F 2
-  let _ : Algebra (ZMod 2) D := ZMod.algebra D 2
-  have : Fintype F := Fintype.ofFinite F
-  have : Fintype D := Fintype.ofFinite D
-  have hfF : Module.finrank (ZMod 2) F = f := by
-    have h := Module.card_eq_pow_finrank (K := ZMod 2) (V := F)
-    rw [ZMod.card, Fintype.card_eq_nat_card, hF] at h
-    exact (Nat.pow_right_injective le_rfl h).symm
-  have hfD : Module.finrank (ZMod 2) D = d := by
-    have h := Module.card_eq_pow_finrank (K := ZMod 2) (V := D)
-    rw [ZMod.card, Fintype.card_eq_nat_card, hD] at h
-    exact (Nat.pow_right_injective le_rfl h).symm
-  obtain ⟨ι⟩ := FiniteField.nonempty_algHom_of_finrank_dvd (F := ZMod 2) (K := F) (L := D)
-    (by rw [hfF, hfD]; exact hfd)
-  exact ⟨ι.toRingHom⟩
-
 variable {K : Type} [Field K] [CharP K 2] [Fintype K]
 variable {M : Type} [AddCommGroup M] [Module (ZMod 2) M] [Finite M]
   {ρ : Representation (ZMod 2) ↥(cayleyGroup K) M} [Fact ρ.IsIrreducible]
@@ -220,7 +203,7 @@ theorem exists_natural_of_six {f d : ℕ} (hK : Fintype.card K = 2 ^ f)
   obtain ⟨ι⟩ := exists_ringHom_of_dvd hFcard hDcard hfd
   obtain ⟨i, θ, hθ⟩ := exists_coords_of_six hK ι hdim
   have hsurj : Function.Surjective ι := by
-    obtain ⟨-, hirr⟩ := (isIrreducible_iff ρ).mp Fact.out
+    obtain ⟨-, hirr⟩ := (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp Fact.out
     let U₀ : AddSubgroup M :=
       { carrier := {w | ∀ a, θ w a ∈ ι.range}
         add_mem' := fun {x y} hx hy a => by

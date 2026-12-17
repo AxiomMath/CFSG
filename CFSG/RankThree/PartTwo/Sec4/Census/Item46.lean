@@ -19,11 +19,11 @@ theorem rank3II_4_6_of (h41 : Item4_1) (h42 : Item4_2) (h43 : Item4_3) (hin : In
   have hS := sectionFourHyp_thetaQuotient h41 hG hL
   have hZ3 := isPGroup_center_thetaQuotient L
   by_cases hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥
-  · have : IsSimpleGroup (L ⧸ aschbacherSolvableCore 3 L) := isSimpleGroup_of_center_eq_bot hq hZ
+  · have : IsSimpleGroup (L ⧸ aschbacherSolvableCore 3 L) := Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center hq hZ
     obtain ⟨z, hz, hz3⟩ := exists_orderOf_eq_three_of_dvd h3
     exact isList46_of_list42 hZ
       (localRank_thetaQuotient_le_two hG hz hz3 (not_mem_of_center_eq_bot hz hz3 hZ)) hin.rank
-      hin.bridge (h42 _ hS inferInstance (exists_ne_of_isQuasisimple hq))
+      hin.bridge (h42 _ hS inferInstance (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq))
   · have h3Z : 3 ∣ Nat.card (Subgroup.center (L ⧸ aschbacherSolvableCore 3 L)) := by
       obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hZ3
       have hk0 : k ≠ 0 := by

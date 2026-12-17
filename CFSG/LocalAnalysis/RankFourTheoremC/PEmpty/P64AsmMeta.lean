@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -12,22 +13,13 @@ section Conj
 
 variable {G : Type*} [Group G]
 
-theorem conj_pow_eq {x y : G} {ρ : ℕ} (h : y * x * y⁻¹ = x ^ ρ) (k : ℕ) :
-    y ^ k * x * (y ^ k)⁻¹ = x ^ (ρ ^ k) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have h1 : y ^ (k + 1) * x * (y ^ (k + 1))⁻¹ = y * (y ^ k * x * (y ^ k)⁻¹) * y⁻¹ := by
-      group
-    rw [h1, ih, ← conj_pow, h, ← pow_mul, pow_succ']
-
 theorem mul_pow_eq {x y : G} {ρ : ℕ} (h : y * x * y⁻¹ = x ^ ρ) (n : ℕ) :
     (x * y) ^ n = x ^ (∑ k ∈ range n, ρ ^ k) * y ^ n := by
   induction n with
   | zero => simp
   | succ n ih =>
     have h1 : y ^ n * x = x ^ (ρ ^ n) * y ^ n := by
-      have h2 := conj_pow_eq h n
+      have h2 := conj_pow_iterate h n
       calc y ^ n * x = (y ^ n * x * (y ^ n)⁻¹) * y ^ n := by group
         _ = x ^ (ρ ^ n) * y ^ n := by rw [h2]
     rw [pow_succ, ih, Finset.sum_range_succ, pow_add, pow_succ]
@@ -105,7 +97,7 @@ theorem comm_of_pow_eq_one {G : Type*} [Group G] [Finite G] {p m : ℕ} (hp : p.
     obtain ⟨r, hr⟩ := (mem_powers_iff_mem_zpowers).mpr hdg
     exact ⟨r, hr.symm⟩
   have hr1 : r ≡ 1 [MOD p] := by
-    have h1 := conj_pow_eq hr p
+    have h1 := conj_pow_iterate hr p
     rw [hd] at h1
     simp only [one_mul, inv_one, mul_one] at h1
     have h2 : g ^ (r ^ p) = g ^ 1 := by rw [pow_one]; exact h1.symm
@@ -119,7 +111,7 @@ theorem comm_of_pow_eq_one {G : Type*} [Group G] [Finite G] {p m : ℕ} (hp : p.
     rwa [ZMod.pow_card] at h4
   have hdx : d * g ^ s * d⁻¹ = (g ^ s) ^ r := by
     rw [← conj_pow, hr, ← pow_mul, ← pow_mul, mul_comm]
-  have hdi : d ^ i * g ^ s * (d ^ i)⁻¹ = (g ^ s) ^ (r ^ i) := conj_pow_eq hdx i
+  have hdi : d ^ i * g ^ s * (d ^ i)⁻¹ = (g ^ s) ^ (r ^ i) := conj_pow_iterate hdx i
   have hS := mul_pow_eq hdi p
   have hdip : (d ^ i) ^ p = 1 := by
     rw [← pow_mul, mul_comm, pow_mul, hd, one_pow]

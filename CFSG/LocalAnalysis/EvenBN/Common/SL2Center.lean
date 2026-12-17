@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LieType.Steinberg.CentralExt.SL2CentrallyClosed
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -11,17 +15,10 @@ open scoped commutatorElement
 
 variable {k : Type} [Field k] [Finite k]
 
-theorem ker_comp_mk'_center {X Y : Type*} [Group X] [Group Y] (ψ : X ⧸ center X ≃* Y) :
-    (ψ.toMonoidHom.comp (QuotientGroup.mk' (center X))).ker = center X := by
-  ext x
-  simp only [MonoidHom.mem_ker, MonoidHom.coe_comp, Function.comp_apply,
-    MulEquiv.coe_toMonoidHom, QuotientGroup.mk'_apply, EmbeddingLike.map_eq_one_iff,
-    QuotientGroup.eq_one_iff]
-
 theorem map_commutator_eq_top_of_sl2 (hk : 5 ≤ Nat.card k) {X : Type*} [Group X]
     (π : X →* SpecialLinearGroup (Fin 2) k) {Y : Subgroup X} (hY : Y.map π = ⊤) :
     (⁅Y, Y⁆ : Subgroup X).map π = ⊤ := by
-  have := LinearGroups.special_linear_dimension_two_perfect (SL2Closed.exists_four_of_five_le hk)
+  have := LinearGroups.special_linear_dimension_two_perfect (exists_card_eq_four hk)
   rw [map_commutator, hY]
   exact Group.IsPerfect.commutator_eq_top
 
@@ -44,8 +41,8 @@ theorem commutator_inf_ker_eq_bot
     have e : ⁅a, b⁆ = ⁅c, d⁆ := by
       have ha' : a = c * (c⁻¹ * a) := by group
       have hb' : b = d * (d⁻¹ * b) := by group
-      rw [ha', hb', TorusLift.commutatorElement_mul_central_left (hYk hz),
-        TorusLift.commutatorElement_mul_central_right (hYk hw)]
+      rw [ha', hb', commutatorElement_mul_center_left (hYk hz),
+        commutator_mul_central_right (hYk hw)]
     rw [e]
     exact commutator_mem_commutator hc hd
   have : Group.IsPerfect C := Subgroup.isPerfect_iff.2 hperf
@@ -128,16 +125,16 @@ theorem center_eq_bot_of_sl2_prod
     obtain ⟨y₁', hy₁', y₂', hy₂', hw⟩ := hdec b
     set u := y₁ * y₂
     set v := y₁' * y₂'
-    have hu : u ∈ Y₁ ⊔ Y₂ := mul_mem (mem_sup_left hy₁) (mem_sup_right hy₂)
-    have hv : v ∈ Y₁ ⊔ Y₂ := mul_mem (mem_sup_left hy₁') (mem_sup_right hy₂')
+    have hu : u ∈ Y₁ ⊔ Y₂ := mul_mem (Subgroup.mem_sup_left hy₁) (Subgroup.mem_sup_right hy₂)
+    have hv : v ∈ Y₁ ⊔ Y₂ := mul_mem (Subgroup.mem_sup_left hy₁') (Subgroup.mem_sup_right hy₂')
     have ha : a = u * (u⁻¹ * a) := by group
     have hb : b = v * (v⁻¹ * b) := by group
     rw [ha, hb]
     generalize u⁻¹ * a = z at hz
     generalize v⁻¹ * b = w at hw
     have e : ⁅u * z, v * w⁆ = ⁅u, v⁆ := by
-      rw [TorusLift.commutatorElement_mul_central_left hz,
-        TorusLift.commutatorElement_mul_central_right hw]
+      rw [commutatorElement_mul_center_left hz,
+        commutator_mul_central_right hw]
     rw [e, commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem hu hv) (inv_mem hu)) (inv_mem hv)
   refine eq_bot_iff.2 fun z hz => ?_

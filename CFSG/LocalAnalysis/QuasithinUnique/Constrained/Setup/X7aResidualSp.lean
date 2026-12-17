@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidualAbs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aOvergroupSp
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -87,15 +88,9 @@ theorem torus_le_normalizer_spWeylGroup (k : Fin r) :
     have e : h⁻¹ * (h * x * h⁻¹) * h⁻¹⁻¹ = x := by group
     rwa [e] at h2
 
-theorem torus_commute {a b : StatedSp r K} (ha : a ∈ torus r K) (hb : b ∈ torus r K) :
-    a * b = b * a := by
-  obtain ⟨s, rfl⟩ := ha
-  obtain ⟨t, rfl⟩ := hb
-  rw [← map_mul, ← map_mul, mul_comm]
-
 theorem borelSubgroup_le_sup_torus : borelSubgroup r K ≤ unipotent r K ⊔ torus r K := by
   intro b hb
-  obtain ⟨u, hu, t, ht, rfl⟩ := exists_unipotent_mul_torus hb
+  obtain ⟨u, hu, t, ht, rfl⟩ := LocalAnalysis.RankThreeUC.S15.exists_unipotent_mul_torus hb
   exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right ht)
 
 end Weyl
@@ -262,7 +257,7 @@ theorem contained_in_Q2 {A : Subgroup (StatedSp 2 K)} (hVA : unipotent 2 K ≤ A
   obtain ⟨hle, hiff⟩ :=
     (symplectic_unitriangular_overgroup_subflag_containment (r := 2) (K := K)).1 A hVA
   have hne : borelCuts K A ≠ ∅ := fun he => hAt (hiff.mp he)
-  obtain ⟨i, hi⟩ := Set.nonempty_iff_ne_empty.mpr hne
+  obtain ⟨i, hi⟩ := Set.ne_empty_iff_nonempty.mp hne
   have h12 := borelCuts_le A i hi
   have hAi : A ≤ stabilizer 2 K (flag 2 K i) := by
     rw [← flagStabilizer_singleton_sp]
@@ -297,7 +292,7 @@ theorem Q2_le_sup (j : Fin 2) : Q2 K j ≤ torus 2 K ⊔ H2 K j := by
 theorem commutator_Q2_le (j : Fin 2) : ⁅Q2 K j, Q2 K j⁆ ≤ H2 K j :=
   (Subgroup.commutator_mono (Q2_le_sup j) (Q2_le_sup j)).trans
     (commutator_le_of_sup_normalizer (torus_le_normalizer_spWeylGroup (K := K) (Fin.rev j))
-      (fun _ ha _ hb => torus_commute ha hb))
+      (fun _ ha _ hb => LocalAnalysis.RankThreeUC.S15.torus_mul_comm ha hb))
 
 theorem H2_le_of_nonsolvable (hB : Group.IsSolvable (borelSubgroup 2 K)) (j : Fin 2)
     {A : Subgroup (StatedSp 2 K)} (hVA : unipotent 2 K ≤ A) (hAQ : A ≤ Q2 K j)

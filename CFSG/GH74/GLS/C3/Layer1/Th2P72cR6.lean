@@ -48,7 +48,7 @@ theorem exists_pComponent_of_Z {u t : G} (ht2 : orderOf t = 2)
   set Y : Subgroup G := pPrimeCoreOf 2 (centralizer ({t} : Set G)) ⊓ H with hY
   have hYd : ∀ d ∈ D, d ≠ 1 → Y ≤ pPrimeCoreOf 2 (centralizer ({d} : Set G)) := by
     intro d hd hd1
-    rcases mem_zpowers_two ht2 hd with h0 | h0
+    rcases eq_one_or_eq_of_mem_zpowers_two ht2 hd with h0 | h0
     · exact absurd h0 hd1
     · rw [h0]
       exact inf_le_left

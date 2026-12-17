@@ -12,16 +12,6 @@ open CatalogueBHigherLinearAction
 
 universe u
 
-theorem ringChar_ne_two_of_odd_card (K : Type u) [Field K] [Finite K]
-    (hodd : Odd (Nat.card K)) : ringChar K ≠ 2 := by
-  let : Fintype K := Fintype.ofFinite K
-  have hmod : Fintype.card K % 2 = 1 := by
-    rw [← Nat.card_eq_fintype_card]
-    exact Nat.odd_iff.mp hodd
-  intro hchar
-  have heven := FiniteField.even_card_of_char_two hchar
-  omega
-
 theorem sl_quasisimple (n : ℕ) (K : Type u) [Field K] [Finite K]
     (hn : 2 ≤ n) (hparameter : 3 ≤ n ∨ 5 ≤ Nat.card K) :
     CFSG.IsQuasisimple (Matrix.SpecialLinearGroup (Fin n) K) := by
@@ -109,3 +99,9 @@ theorem scalarProjectiveSpecialLinearEquiv_mk (n : ℕ) (K : Type u) [Field K]
 end
 
 end CFSG.ComponentClassification.CatalogueBHigherLinearInner
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB
+
+end CFSG.ComponentClassification.GSThmB

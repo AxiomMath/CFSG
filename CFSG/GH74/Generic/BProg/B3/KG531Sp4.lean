@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.Generic.BProg.B3.KG531Crit
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73ClSp4Inv
 public import CFSG.LocalAnalysis.ComponentInitial.SolvableCoreComponents
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -47,8 +50,8 @@ theorem two_dvd_card₁ (h : KG531Cfg t B₁ B₂ p f) : 2 ∣ Nat.card ↥B₁ 
     Subgroup.card_eq_card_quotient_mul_card_subgroup _
   rw [hz, mul_one, KG531Crit.card_psl_two h.prime h.odd h.model₁] at hc
   rw [hc]
-  have hq := CFSG.GH74.Generic.S1.kl5_odd_pow (f := f) h.prime h.odd
-  obtain ⟨m, hm⟩ := CFSG.GH74.Generic.S1.kl5_eight_dvd_sq_sub_one hq
+  have hq := odd_pow_mod_two (f := f) h.prime h.odd
+  obtain ⟨m, hm⟩ := kl5_eight_dvd_sq_sub_one hq
   have hpow : p ^ (2 * f) = (p ^ f) ^ 2 := by rw [← pow_mul, mul_comm]
   rw [hpow, hm, show p ^ f * (8 * m) = 2 * (p ^ f * (4 * m)) by ring,
     Nat.mul_div_cancel_left _ (by norm_num)]
@@ -71,10 +74,10 @@ theorem transport {P : Type} [Group P] (ψ : S ≃* P) {B : Subgroup S}
     B.map ψ.toMonoidHom ≤ centralizer {ψ t} ∧
       CFSG.IsPComponent 2 ((B.map ψ.toMonoidHom).subgroupOf (centralizer {ψ t})) := by
   have hmap := isPComponent_map_subgroupOf 2 ψ hB.1 hB.2
-  rw [map_centralizer_singleton] at hmap
+  rw [map_centralizer_singleton_eq] at hmap
   refine ⟨?_, hmap⟩
   have := Subgroup.map_mono (f := ψ.toMonoidHom) hB.1
-  rwa [map_centralizer_singleton] at this
+  rwa [map_centralizer_singleton_eq] at this
 
 end Config
 
@@ -85,7 +88,7 @@ variable {S : Type} [Group S] [Finite S] {t : S} {B₁ B₂ : Subgroup S} {p f :
 theorem false_of_conj {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F))
     (ψ : S ≃* StatedProj (StatedSp 2 F)) (h : KG531Cfg t B₁ B₂ p f)
     (hψ : ψ t = u1 F ∨ ψ t = u2 F) : False := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hZ : Nat.card ↥(center ↥B₁) = 1 := by
     rw [h.center₁]
     exact Subgroup.card_bot

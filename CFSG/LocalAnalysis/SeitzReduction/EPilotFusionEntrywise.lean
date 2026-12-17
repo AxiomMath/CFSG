@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR4Basic
 public import CFSG.LocalAnalysis.SeitzReduction.Fusion
 public import CFSG.LieType.Chevalley.E6CanonicalFieldGraphFixed
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -58,7 +59,7 @@ theorem commutator_fixedFieldImage_subgroupOf (σ : K ≃+* K)
   have hJ : Group.IsPerfect (fixedFieldImage τ σ) :=
     Group.IsPerfect.map (H := adjointGroup τ (fixSubfield σ))
       (baseChangeGL (fixSubfield σ).subtype)
-  exact commutator_subgroupOf_eq_self (fixedFieldImage_le_adjointGroup' σ)
+  exact commutator_subgroupOf_self (fixedFieldImage_le_adjointGroup' σ)
     Subgroup.commutator_eq_self
 
 end Entrywise

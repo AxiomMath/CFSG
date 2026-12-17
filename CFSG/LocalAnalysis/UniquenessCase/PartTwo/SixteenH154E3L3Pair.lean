@@ -25,22 +25,6 @@ private theorem s16h_e3_l3_mem_normalizer_iff {H : Subgroup G} {g : G} :
     g ∈ normalizer H ↔ H.map (s16h_e3_l3_conj g) = H :=
   Subgroup.mem_normalizer_iff_map_conj_eq
 
-private theorem s16h_e3_l3_isPSL_of_isSLn {X : Type} [Group X] (h : IsSLn X 3 1) :
-    IsPSL 3 2 1 X := by
-  obtain ⟨K, hfield, hfin, hcard, ⟨eX⟩⟩ := h
-  let : Field K := hfield
-  let : Finite K := hfin
-  have hK : Nat.card K = 2 := by simpa using hcard
-  have : Fintype K := Fintype.ofFinite K
-  have hKf : Fintype.card K = Fintype.card (ZMod 2) := by
-    rw [← Nat.card_eq_fintype_card, ZMod.card, hK]
-  let ε : K ≃+* ZMod 2 := FiniteField.ringEquivOfCardEq hKf
-  let e0 : SpecialLinearGroup (Fin 3) K ≃* ↥(StatedSL 3 K) :=
-    (MonoidHom.ofInjective SpecialLinearGroup.toGL_injective).trans
-      (MulEquiv.subgroupCongr (StatedAPI.statedSL_eq_range_toGL 3 K).symm)
-  exact isPSL_three_two_iff.mpr
-    ⟨eX.trans (e0.symm.trans (slMulEquivOfRingEquiv ε 3))⟩
-
 private theorem s16h_e3_l3_card_of_isSLn {X : Type} [Group X] (h : IsSLn X 3 1) :
     Nat.card X = 168 := by
   obtain ⟨K, hfield, _hfin, hcard, ⟨eX⟩⟩ := h

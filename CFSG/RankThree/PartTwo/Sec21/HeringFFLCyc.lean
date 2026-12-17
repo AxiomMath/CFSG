@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.HeringFFPaperReduce
 public import CFSG.RankThree.PartTwo.Sec21.HeringFFNormal
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 

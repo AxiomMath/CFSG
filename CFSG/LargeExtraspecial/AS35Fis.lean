@@ -169,3 +169,15 @@ theorem false_of_sporadic
 end Setting
 
 end CFSG.LargeExtraspecial
+
+end
+
+namespace CFSG.LargeExtraspecial.S14.SmithQ
+open scoped MatrixGroups
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.LargeExtraspecial.Setting.mul_self_of_isConj (S : Setting G) {x : G} (hx : IsConj S.z x) : x * x = 1 := by
+  rw [← _root_.sq, ← S.orderOf_of_isConj hx, pow_orderOf_eq_one]
+
+end CFSG.LargeExtraspecial.S14.SmithQ

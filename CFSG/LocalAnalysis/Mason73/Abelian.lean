@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.Mason73.Coord
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -98,25 +101,12 @@ theorem card_ker_betaA (hn : 2 ≤ n) : Nat.card (betaA (n := n)).ker = 4 := by
   rw [h2] at h
   exact Nat.eq_of_mul_eq_mul_right (by positivity) h
 
-theorem card_comap_of_surjective' {G H : Type*} [Group G] [Group H] [Finite G] {f : G →* H}
-    (hf : Function.Surjective f) (K : Subgroup H) :
-    Nat.card (K.comap f) = Nat.card f.ker * Nat.card K := by
-  have : Finite H := Finite.of_surjective f hf
-  have h1 := Subgroup.card_mul_index (K.comap f)
-  have h2 := Subgroup.card_mul_index K
-  have h3 := Subgroup.card_ker_mul_card_of_surjective hf
-  rw [Subgroup.index_comap_of_surjective K hf] at h1
-  have hpos : 0 < K.index := Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite)
-  rw [← h3, ← h2] at h1
-  rw [← mul_assoc] at h1
-  exact Nat.eq_of_mul_eq_mul_right hpos h1
-
 theorem card_comap_beta (hn : 2 ≤ n) {S : Subgroup (L4Model n)} (hS : S ≤ A n) :
     Nat.card (S.comap beta) = 4 * Nat.card S := by
   have hc : S.comap beta = (S.subgroupOf (A n)).comap betaA := by
     ext e
     rfl
-  rw [hc, card_comap_of_surjective' betaA_surjective, card_ker_betaA hn]
+  rw [hc, natCard_comap_of_surjective betaA_surjective, card_ker_betaA hn]
   congr 1
   exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hS).toEquiv
 
@@ -140,12 +130,10 @@ theorem isConst_of_mem_comap_centA (hn : 2 ≤ n) {d : Fin 4 → ZMod (2 ^ n)} {
     simp only [vec, Subgroup.coe_mul, toAdd_mul, Pi.add_apply, toAdd_ofAdd]
     ring
 
-theorem exists_ne_ne : ∀ p q : Fin 4, ∃ r, r ≠ p ∧ r ≠ q := by decide
-
 theorem coordDiff_surjective {p q : Fin 4} (hpq : p ≠ q) :
     Function.Surjective (coordDiff (n := n) p q) := by
   intro a
-  obtain ⟨r, hrp, hrq⟩ := exists_ne_ne p q
+  obtain ⟨r, hrp, hrq⟩ := uniFour_exists_ne_ne p q
   set v : Fin 4 → ZMod (2 ^ n) := Pi.single p (Multiplicative.toAdd a) -
     Pi.single r (Multiplicative.toAdd a) with hv
   have hvB : Multiplicative.ofAdd v ∈ B n := by
@@ -363,11 +351,6 @@ theorem card_centA_le (hn : 2 ≤ n) {g : L4Model n} (hg : g ∉ A n) :
       rw [Perm.mul_apply, hi, hi]
     rw [hπ] at hi2
     exact (show ∀ j : Fin 4, (swap 0 1 * swap 2 3 : Perm (Fin 4)) j ≠ j by decide) i hi2
-
-theorem ncard_le_three {α : Type*} (a b c : α) : ({a, b, c} : Set α).ncard ≤ 3 := by
-  refine (Set.ncard_insert_le _ _).trans ?_
-  refine (Nat.succ_le_succ (Set.ncard_insert_le _ _)).trans ?_
-  rw [Set.ncard_singleton]
 
 theorem eq_A_of_comm (hn : 3 ≤ n) {A' : Subgroup (L4Model n)}
     (hc : ∀ a ∈ A', ∀ b ∈ A', a * b = b * a) (hcard : 2 ^ (3 * n - 2) ≤ Nat.card A') :

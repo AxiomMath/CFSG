@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGInnerDiagMpStdE6Core
 import CFSG.LocalAnalysis.StandardType.GGRootDetectTwE6
 import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangTwE6
 import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisTw.CoverTwE6
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,46 +17,6 @@ open CFSG.StandardType CFSG.Open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Che
   CFSG.LieType.Universal CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.LieType.Chevalley
   CFSG.LieType.Steinberg.Exceptional CFSG.LieType.Steinberg.Isogeny
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-
-private lemma g4bConj_injective {C : Type*} [Group C] (hZ : Subgroup.center C = ⊥) :
-    Function.Injective (MulAut.conj : C →* MulAut C) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  rw [Subgroup.mem_bot]
-  have hxc : x ∈ Subgroup.center C := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have h := congrArg (fun f : MulAut C => f y) hx
-    rw [MulAut.conj_apply, MulAut.one_apply] at h
-    calc y * x = (x * y * x⁻¹) * x := by rw [h]
-      _ = x * y := by group
-  rw [hZ] at hxc
-  simpa using hxc
-
-private lemma g4bConj_conj {C : Type*} [Group C] (κ : MulAut C) (g : C) :
-    κ⁻¹ * MulAut.conj g * κ = MulAut.conj (κ⁻¹ g) := by
-  ext x
-  change κ⁻¹ (g * κ x * g⁻¹) = κ⁻¹ g * x * (κ⁻¹ g)⁻¹
-  rw [map_mul, map_mul, map_inv, MulAut.inv_apply_self]
-
-private lemma g4bConj_mul_conj {C : Type*} [Group C] (f : MulAut C) (c : C) :
-    f * MulAut.conj c * f⁻¹ = MulAut.conj (f c) := by
-  ext y
-  change f (c * f⁻¹ y * c⁻¹) = f c * y * (f c)⁻¹
-  rw [map_mul, map_mul, map_inv, MulAut.apply_inv_self]
-
-private lemma g4bConj_range_normal {C : Type*} [Group C] :
-    (MulAut.conj : C →* MulAut C).range.Normal := by
-  rw [Subgroup.normal_iff_map_conj_eq]
-  intro f
-  apply le_antisymm
-  · rintro _ ⟨x, ⟨c, rfl⟩, rfl⟩
-    exact ⟨f c, (g4bConj_mul_conj f c).symm⟩
-  · rintro _ ⟨c, rfl⟩
-    refine ⟨MulAut.conj (f.symm c), ⟨f.symm c, rfl⟩, ?_⟩
-    show f * MulAut.conj (f.symm c) * f⁻¹ = MulAut.conj c
-    rw [g4bConj_mul_conj, MulEquiv.apply_symm_apply]
 
 theorem ggFixGp_conj_innDiagU_twE6
     {n f : ℕ} (hf : 1 ≤ f)
@@ -121,7 +82,7 @@ theorem ggFixGp_conj_innDiagU_twE6
     rw [Subgroup.mem_bot] at hxmap
     exact (ggKbEquivTwE6 n f hf).injective (by simpa using hxmap)
   have hconj_inj : Function.Injective (MulAut.conj : Cq →* MulAut Cq) :=
-    g4bConj_injective hcenterC
+    conj_injective_of_center_bot hcenterC
   have hψy : ∀ z : S, ggPsiU .twistedE6 n f z =
       MulAut.conj (QuotientGroup.mk z : Cq) := fun z => rfl
   have hmk : ∀ y y' : S, ggPsiU .twistedE6 n f y' = κ⁻¹ * ggPsiU .twistedE6 n f y * κ →
@@ -131,7 +92,7 @@ theorem ggFixGp_conj_innDiagU_twE6
     change MulAut.conj (QuotientGroup.mk y' : Cq) =
       MulAut.conj (κ⁻¹ (QuotientGroup.mk y : Cq))
     rw [← hψy y', h, hψy y]
-    exact g4bConj_conj κ (QuotientGroup.mk y)
+    exact inv_mul_conj_mul κ (QuotientGroup.mk y)
   have hκinv : ∀ z : Cq, (ggIota .twistedE6 n f hf) (κ⁻¹ z) =
       m⁻¹ * (ggIota .twistedE6 n f hf) z * m := by
     intro z
@@ -167,7 +128,7 @@ theorem ggFixGp_conj_innDiagU_twE6
         (baseChangeGL (algebraMap F GGL) e)⁻¹ from by rw [ha₀val, map_inv]]
     rw [show baseChangeGL (algebraMap F GGL) (rootDiagUnit TwistTag.E6.tag a⁻¹) =
         (baseChangeGL (algebraMap F GGL) (rootDiagUnit TwistTag.E6.tag a))⁻¹ from by
-          rw [← MpStdE6.rootDiagUnit_inv, map_inv]]
+          rw [← LieType.Chevalley.rootDiagUnit_inv, map_inv]]
     rw [hda]
     rw [← hdc, mul_inv_rev]
     group

@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch1Sec3Solvable
 public import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerived
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdRank
 public import CFSG.LieType.SteinbergBRSemidirectSLEven
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,22 +14,9 @@ namespace CFSG.Quasithin.Vol2.Ch11.OE6
 open CFSG.Open CFSG.Quasithin CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner equivalence)
 
-theorem conj_eq_one_iff {X : Type*} [Group X] {x : X} :
-    MulAut.conj x = 1 ↔ x ∈ Subgroup.center X := by
-  rw [Subgroup.mem_center_iff]
-  constructor
-  · intro h y
-    have h1 := congrArg (fun α : MulAut X => α y) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc y * x = (x * y * x⁻¹) * x := by rw [h1]
-      _ = x * y := by group
-  · intro h
-    refine MulEquiv.ext fun y => ?_
-    rw [MulAut.conj_apply, MulAut.one_apply, ← h y, mul_inv_cancel_right]
-
 noncomputable def innerEquiv (X : Type*) [Group X] : ↥(inner X) ≃* X ⧸ Subgroup.center X :=
   (QuotientGroup.quotientKerEquivRange (MulAut.conj : X →* MulAut X)).symm.trans
-    (QuotientGroup.quotientMulEquivOfEq (Subgroup.ext fun _ => conj_eq_one_iff))
+    (QuotientGroup.quotientMulEquivOfEq (Subgroup.ext fun _ => conj_eq_one_iff_mem_center))
 
 theorem isCyclic_of_mulAut {X : Type*} [Group X] [Finite X] {p : ℕ} [hp : Fact p.Prime]
     (hp2 : p ≠ 2) (hout : Nat.Coprime p (Nat.card (Outer X)))

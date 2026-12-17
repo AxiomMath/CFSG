@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.GilmanCensus.MkDataK
 import all Certificates.Data.Census
 public import CFSG.Certificates.Kernel.GilmanCensus.RelSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.List.Control
 
 public section
 
@@ -15,7 +17,7 @@ theorem gramB_eq (B : Array (Array Int)) (r s : IVec) :
   unfold gramB gramK
   simp only [Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size, Nat.sub_zero,
     Nat.add_sub_cancel, Nat.div_one]
-  rw [forIn_yield (fun t i => (List.range' 0 r.size).foldl
+  rw [CFSG.forIn_yield (fun t i => (List.range' 0 r.size).foldl
     (fun t j => t + r[i]! * B[i]![j]! * s[j]!) t) _ (fun i t => by
       rw [List.forIn_pure_yield_eq_foldl]
       rfl)]
@@ -75,7 +77,7 @@ theorem LL_aug (emb : Array (Array Nat)) (hv : Array Nat) (n : Nat) :
   apply List.ext_getElem
   · simp [LL]
   · intro i h1 h2
-    simp [LL, getElem!_eq_getD_toList, Function.comp_def]
+    simp [LL, CFSG.get!_nat, Function.comp_def]
 
 theorem coordsIn_eq (emb : Array (Array Nat)) (hv : Array Nat) (n : Nat) :
     (coordsIn emb hv n).map Array.toList = coordsInK (LL emb) hv.toList n := by
@@ -102,7 +104,7 @@ theorem coordsIn_eq (emb : Array (Array Nat)) (hv : Array Nat) (n : Nat) :
     congr 1
     apply List.map_congr_left
     intro r _
-    simp only [Function.comp_apply, Array.back!, getElem!_eq_getD_toList, Array.length_toList]
+    simp only [Function.comp_apply, Array.back!, CFSG.get!_nat, Array.length_toList]
   · rename_i hc
     rw [ite_eq_right (by simp only [beq_iff_eq] at hc ⊢; exact fun e => hc e.symm)]
     rfl

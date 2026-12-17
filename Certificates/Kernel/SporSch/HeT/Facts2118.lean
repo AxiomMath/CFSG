@@ -12,6 +12,8 @@ public meta import CFSG.Sporadic.HeldB.OuterArithCheck
 public meta import Certificates.Data.CFSGNative.HeldB.Tests
 public meta import Certificates.Data.CFSGNative.PairSchreier.Core
 import CFSG.Certificates.Kernel.Common.Harness
+import Certificates.Kernel.SporSch.PairHe.Check2223
+import CFSG.Shared.Certificates.Kernel.SporSch.HeT.CntGlue
 
 public section
 
@@ -28,7 +30,6 @@ open CertificateChecks.KernelSporSch.HeO16 CertificateChecks.KernelSporSch.HeCn
 
 theorem kU5 : Nat.beq (pp R 5) U5 = true := by quickRfl
 theorem kU0 : Nat.beq (pm U5 0) 0 = true := by quickRfl
-theorem kA0 : Nat.beq (pm (HeC.S 0) 0) 0 = true := by quickRfl
 theorem kFixU : Nat.beq (CFSG.KC.HeFixK.fixK 8330 14 U5) 98 = true := by quickRfl
 theorem kFixA : Nat.beq (CFSG.KC.HeFixK.fixK 8330 14 (HeC.S 0)) 346 = true := by quickRfl
 theorem kP2 : Nat.beq (pp (HeC.S 0) 2) (pidn 8330 14) = true := by quickRfl
@@ -45,17 +46,14 @@ theorem kYU0 : Nat.beq (pmR HeCnRYU 0) 0 = true := by quickRfl
 theorem U_eq : heUArr = unpack 8330 14 U5 := by
   rw [heUArr, R_eq, (pow_unpack kCanon 5).1, Nat.eq_of_beq_eq_true kU5]
 
-theorem gen0_fix0 : (heGen 0)[0]! = 0 := by
-  rw [gen_eq 0 (by norm_num), unpackGet (by norm_num)]
-  exact Nat.eq_of_beq_eq_true kA0
-
 theorem u_fix0 : heUArr[0]! = 0 := by
   rw [U_eq, unpackGet (by norm_num)]
   exact Nat.eq_of_beq_eq_true kU0
 
+set_option shiftLeft.threshold 131072 in
 theorem pow_id {j e : Nat} (hj : j < 2) (he : Nat.beq (pp (HeC.S j) e) (pidn 8330 14) = true) :
     eqA 8330 (hePowA (heGen j) e) (idA 8330) = true := by
-  rw [gen_eq j hj, (pow_unpack (canonS j (by omega)) e).1, Nat.eq_of_beq_eq_true he, ← hid]
+  rw [PHeCheck.gen_eq j hj, (pow_unpack (canonS j (by omega)) e).1, Nat.eq_of_beq_eq_true he, ← hid]
   exact eqK_sound (Nat.beq_refl _)
 
 theorem repU : RepF 8330 (pm U5) heAutU := by
@@ -113,10 +111,10 @@ theorem facts : (heUArr[0]! = 0)
         [heBlock1, heBlock2] == 15120 &&
       countWPar 1 (twistInvB heUArr heBase) (heBlock0.filter fun t0 => t0[0]! == 0)
         [heBlock1, heBlock2] == 3136) = true) := by
-  refine ⟨u_fix0, gen0_fix0, ?_, ?_, pow_id (by norm_num) kP2, pow_id (by norm_num) kP7, blocks⟩
+  refine ⟨u_fix0, HeF15.gen0_fix0, ?_, ?_, pow_id (by norm_num) kP2, pow_id (by norm_num) kP7, blocks⟩
   · rw [U_eq, CFSG.KC.HeFixK.countP_fix]
     exact Nat.eq_of_beq_eq_true kFixU
-  · rw [gen_eq 0 (by norm_num), CFSG.KC.HeFixK.countP_fix]
+  · rw [PHeCheck.gen_eq 0 (by norm_num), CFSG.KC.HeFixK.countP_fix]
     exact Nat.eq_of_beq_eq_true kFixA
 
 end CertificateChecks.KernelSporSch.HeF18

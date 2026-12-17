@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Smith1980Orth.S2Seven
 public import CFSG.GF2Type.Smith1980Orth.S3Types
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -49,7 +50,7 @@ private theorem apply_snd_mem_Psnd {a : S.O} (ha : D.IsTInv a ∨ D.IsUInv a)
     exact D.mem_Psnd_iff.mpr ⟨σ, 1, D.betaV_isAlt σ, by rw [one_smul, zero_add]⟩
   · rw [coe_mul_apply, coe_mul_apply, D.t_apply_coord, D.k_apply_coord, D.k_apply_coord]
     refine D.mem_Psnd_iff.mpr ⟨σ, 0, D.betaV_isAlt σ, ?_⟩
-    rw [zero_smul, zero_add, OrthoF2.vec_add_self, add_zero]
+    rw [zero_smul, zero_add, f2_add_self, add_zero]
   · refine D.mem_Psnd_iff.mpr ⟨D.resC ⟨a, hs⟩ σ, 0,
       D.betaV_apply_self_of_isTypeA hA σ, ?_⟩
     rw [zero_smul, add_zero]
@@ -62,10 +63,10 @@ private theorem apply_diag_mem_Pdiag {a : S.O} (ha : D.IsTInv a ∨ D.IsUInv a)
     exact D.mem_Pdiag_iff.mpr ⟨σ, 1, D.betaV_isAlt σ, by rw [one_smul]⟩
   · rw [coe_mul_apply, D.t_apply_coord, D.k_apply_coord]
     refine D.mem_Pdiag_iff.mpr ⟨σ, 0, D.betaV_isAlt σ, ?_⟩
-    rw [zero_smul, add_zero, OrthoF2.vec_add_self, zero_add]
+    rw [zero_smul, add_zero, f2_add_self, zero_add]
   · rw [coe_mul_apply, coe_mul_apply, D.t_apply_coord, D.k_apply_coord, D.k_apply_coord]
     refine D.mem_Pdiag_iff.mpr ⟨0, 1, map_zero _, ?_⟩
-    rw [one_smul, OrthoF2.vec_add_self, zero_add, OrthoF2.vec_add_self]
+    rw [one_smul, f2_add_self, zero_add, f2_add_self]
   · refine D.mem_Pdiag_iff.mpr ⟨D.resC ⟨a, hs⟩ σ, 0,
       D.betaV_apply_self_of_isTypeA hA σ, ?_⟩
     rw [zero_smul, add_zero]

@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.Cbar.Simple
 public import CFSG.Monster.B.Co2Catalog
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -89,28 +90,6 @@ theorem conj_xbar_not_mem_zpowers : taubar * xbar * taubar⁻¹ ∉ Subgroup.zpo
   rintro (h | h)
   · exact ybar_ne_one h
   · exact xbar_ne_ybar h.symm
-
-theorem exists_mul_ne_mul_Cbar : ∃ a b : Cbar, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  have htop : Subgroup.center Ebar = ⊤ := by
-    rw [eq_top_iff]
-    intro e _
-    rw [Subgroup.mem_center_iff]
-    intro f
-    exact Subtype.ext (h f e)
-  have hc := Ebar_extraspecial.1.2.2.2
-  rw [htop, Subgroup.card_top, Ebar_extraspecial.2] at hc
-  norm_num at hc
-
-theorem exists_surjective_ker_eq_of_quotient_equiv {J : Type*} [Group J] (N : Subgroup J)
-    [N.Normal] {G : Type*} [Group G] (e : J ⧸ N ≃* G) :
-    ∃ f : J →* G, Function.Surjective f ∧ f.ker = N := by
-  refine ⟨e.toMonoidHom.comp (QuotientGroup.mk' N),
-    e.surjective.comp (QuotientGroup.mk'_surjective N), ?_⟩
-  ext g
-  rw [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.map_eq_one_iff,
-    QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
 
 theorem jbar_exact_sequence : ∃ f : Jbar →* Blueprint.NativeSporadic.Co2,
     Function.Surjective f ∧ f.ker = Ebar.subgroupOf Jbar :=

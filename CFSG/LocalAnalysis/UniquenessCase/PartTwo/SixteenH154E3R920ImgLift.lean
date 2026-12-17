@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddQ7Lift
 import CFSG.Holt.Induced
 import CFSG.RankThree.GroupTheory.SteinbergBMCrossPrimeLocalCore
 public import CFSG.Adapters.LieModelSimple
+import CFSG.Shared.Adapters.LieModelOrders_2
 
 public section
 

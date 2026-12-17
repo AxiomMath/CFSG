@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Orders.Bang
 public import Mathlib.Algebra.Order.Star.Int
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -9,24 +10,11 @@ namespace CFSG.SeitzReduction.RankOne.LieTwo
 
 open CFSG.Timmesfeld
 
-theorem dvd_sub_one_of_isPrimitivePrimeDivisor {r K : ℕ} (hr : IsPrimitivePrimeDivisor r K)
-    (hK : 0 < K) : K ∣ r - 1 := by
-  have hp := hr.prime
-  have hcop : Nat.Coprime 2 r := (Nat.coprime_primes Nat.prime_two hp).2 (hr.ne_two hK).symm
-  have h1 : 2 ^ (r - 1) ≡ 1 [MOD r] := Nat.ModEq.pow_card_sub_one_eq_one hp hcop
-  have h2 : r ∣ 2 ^ (r - 1) - 1 := (Nat.modEq_iff_dvd' Nat.one_le_two_pow).1 h1.symm
-  exact (hr.dvd_sub_one_iff hK (r - 1)).1 h2
-
 theorem lt_of_isPrimitivePrimeDivisor {r K : ℕ} (hr : IsPrimitivePrimeDivisor r K)
     (hK : 0 < K) : K < r := by
   have h2 := hr.prime.two_le
   have h := Nat.le_of_dvd (by omega) (dvd_sub_one_of_isPrimitivePrimeDivisor hr hK)
   omega
-
-theorem ppd_dvd_pow_sub_one_iff {r K : ℕ} (hr : IsPrimitivePrimeDivisor r K) (hK : 0 < K)
-    (f a : ℕ) : r ∣ (2 ^ f) ^ a - 1 ↔ K ∣ f * a := by
-  rw [← pow_mul]
-  exact hr.dvd_sub_one_iff hK _
 
 theorem ppd_dvd_pow_sub_one {r f k a : ℕ} (hr : IsPrimitivePrimeDivisor r (f * k))
     (hka : k ∣ a) : r ∣ (2 ^ f) ^ a - 1 := by
@@ -79,11 +67,8 @@ theorem prime_le_of_dvd_mul_sub_one {r m : ℕ} (hr : r.Prime) (hm : 2 ≤ m)
   · exact Nat.le_of_dvd (by omega) h1
   · exact (Nat.le_of_dvd (by omega) h1).trans (Nat.sub_le m 1)
 
-theorem two_mul_tri (m : ℕ) : 2 * (m * (m - 1) / 2) = m * (m - 1) :=
-  Nat.two_mul_div_two_of_even (Nat.even_mul_pred_self m)
-
 theorem tri_dvd (m : ℕ) : m * (m - 1) / 2 ∣ m * (m - 1) :=
-  ⟨2, by rw [mul_comm (m * (m - 1) / 2) 2, two_mul_tri]⟩
+  ⟨2, by rw [mul_comm (m * (m - 1) / 2) 2, two_mul_choose]⟩
 
 theorem not_dvd_mul_sub_one {r m : ℕ} (hr : r.Prime) (hm : 2 ≤ m) (hrm : m < r) :
     ¬ r ∣ m * (m - 1) := fun h => absurd (prime_le_of_dvd_mul_sub_one hr hm h) (by omega)
@@ -104,23 +89,6 @@ theorem not_dvd_prod_of_primes {r : ℕ} (hr : r.Prime) :
       exact hpr ((Nat.prime_dvd_prime_iff_eq hr hp).1 h1).symm
     · exact not_dvd_prod_of_primes hr L (fun q hq => hL q (List.mem_cons_of_mem p hq)) h1
 
-theorem gcd_two_pow_eq_one {a x : ℕ} (hx : Odd x) : Nat.gcd (2 ^ a) x = 1 :=
-  Nat.Coprime.pow_left a (Nat.coprime_two_left.2 hx)
-
-theorem odd_two_pow_pow_sub_one {f a : ℕ} (hf : 1 ≤ f) (ha : 1 ≤ a) :
-    Odd ((2 ^ f) ^ a - 1) := by
-  rw [← pow_mul]
-  exact Nat.Even.sub_odd Nat.one_le_two_pow
-    ((Nat.even_pow' (Nat.mul_pos (by omega) (by omega)).ne').2 even_two) odd_one
-
-theorem odd_two_pow_pow_add_one {f a : ℕ} (hf : 1 ≤ f) (ha : 1 ≤ a) :
-    Odd ((2 ^ f) ^ a + 1) := by
-  rw [← pow_mul]
-  exact ((Nat.even_pow' (Nat.mul_pos (by omega) (by omega)).ne').2 even_two).add_one
-
-theorem succ_dvd_sq_sub_one (q : ℕ) : q + 1 ∣ q ^ 2 - 1 :=
-  ⟨q - 1, by rw [← one_pow 2, Nat.sq_sub_sq, one_pow]⟩
-
 theorem two_pow_mul_le_pow {f a : ℕ} (hf : 1 ≤ f) (ha : 1 ≤ a) : 2 ^ a * f ≤ (2 ^ f) ^ a := by
   have h1 : f ≤ 2 ^ (f - 1) := by
     have := @Nat.lt_two_pow_self (f - 1)
@@ -133,10 +101,5 @@ theorem two_pow_mul_le_pow {f a : ℕ} (hf : 1 ≤ f) (ha : 1 ≤ a) : 2 ^ a * f
     _ = 2 ^ (a + (f - 1)) := (pow_add 2 a (f - 1)).symm
     _ ≤ 2 ^ (f * a) := Nat.pow_le_pow_right (by norm_num) h2
     _ = (2 ^ f) ^ a := pow_mul 2 f a
-
-theorem two_mul_le_two_pow (f : ℕ) : 2 * f ≤ 2 ^ f := by
-  rcases Nat.eq_zero_or_pos f with rfl | hf
-  · simp
-  · simpa [mul_comm] using two_pow_mul_le_pow (a := 1) hf le_rfl
 
 end CFSG.SeitzReduction.RankOne.LieTwo

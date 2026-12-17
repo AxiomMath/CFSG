@@ -53,27 +53,6 @@ theorem oddCoreIn_commutes_of_inner_free {I : Subgroup G} [I.Normal] (f : G)
   rw [hM, Subgroup.mem_bot] at hc
   exact commutatorElement_eq_one_iff_mul_comm.mp hc
 
-omit [Finite G] in
-theorem closure_pair_commute {a b : G} (hab : a * b = b * a) :
-    ∀ g ∈ Subgroup.closure ({a, b} : Set G), ∀ h ∈ Subgroup.closure ({a, b} : Set G),
-      g * h = h * g := by
-  set A := Subgroup.closure ({a, b} : Set G) with hA
-  have h1 : ∀ c : G, c * a = a * c → c * b = b * c → ∀ g ∈ A, g * c = c * g := by
-    intro c hca hcb g hg
-    have : A ≤ Subgroup.centralizer ({c} : Set G) := by
-      refine (Subgroup.closure_le _).mpr ?_
-      intro y hy
-      rcases hy with rfl | hy
-      · exact Subgroup.mem_centralizer_singleton_iff.mpr hca.symm
-      · rw [Set.mem_singleton_iff] at hy
-        subst hy
-        exact Subgroup.mem_centralizer_singleton_iff.mpr hcb.symm
-    exact Subgroup.mem_centralizer_singleton_iff.mp (this hg)
-  intro g hg h hh
-  have hga : g * a = a * g := h1 a rfl hab g hg
-  have hgb : g * b = b * g := h1 b hab.symm rfl g hg
-  exact (h1 g hga hgb h hh).symm
-
 theorem alphaOf_eq_bot_of_cover (I : Subgroup G) [I.Normal] {B : Subgroup G}
     (hcov : ∀ a ∈ B, a ≠ 1 → CFSG.Assembly.Dichotomy.involutionOddCore a = ⊥ ∨
       (oddCoreIn (Subgroup.centralizer ({a} : Set G) ⊓ I) = ⊥ ∧

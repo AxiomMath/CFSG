@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.K1214.Omega
 public import CFSG.RankThree.PartOne.S11d.Facts11
 public import CFSG.RankThree.PartOne.S11d.Common
 import CFSG.RankThree.PartOne.S12.Sec12Three
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,13 +13,6 @@ namespace CFSG.RankThree.PartOne.SP4GA
 open CFSG CFSG.Assembly CFSG.RankThree CFSG.RankThree.GroupTheory CFSG.Blueprint
 open CFSG.RankThree.PartOne.K1214
 open CFSG.RankThree.PartOne.S12K (LieRigidity3)
-
-theorem card_fin_pi_zmod (n r : ℕ) [NeZero n] :
-    Nat.card (Fin r → Multiplicative (ZMod n)) = n ^ r := by
-  have h : Nat.card (Multiplicative (ZMod n)) = n := by
-    rw [Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod n) ≃ ZMod n)]
-    exact Nat.card_zmod n
-  rw [Nat.card_pi, Finset.prod_const, Finset.card_univ, Fintype.card_fin, h]
 
 theorem card_le_of_sylowShape {p r e : ℕ} (hp : p.Prime) {Γ : Type*} [Group Γ] [Finite Γ]
     (hZ : ¬ p ∣ Nat.card (Subgroup.center Γ))
@@ -35,7 +29,7 @@ theorem card_le_of_sylowShape {p r e : ℕ} (hp : p.Prime) {Γ : Type*} [Group �
   obtain ⟨φ⟩ := hφ
   have hcardS : Nat.card ↥(S : Subgroup (Γ ⧸ Subgroup.center Γ)) = p ^ (e * r) := by
     have : NeZero (p ^ e) := ⟨pow_ne_zero _ hp.ne_zero⟩
-    rw [Nat.card_congr φ.toEquiv, card_fin_pi_zmod, ← pow_mul]
+    rw [Nat.card_congr φ.toEquiv, card_coord, ← pow_mul]
   have hker : T ⊓ Subgroup.center Γ = ⊥ :=
     eq_bot_of_pGroup_le (p := p) (hT.to_inf_left) inf_le_right hZ
   refine (Nat.card_le_card_of_injective
@@ -73,7 +67,7 @@ theorem c_not_centralize_R
   have hRcard : Nat.card ↥(P ⊓ I) = p ^ (e * r) := by
     have : NeZero (p ^ e) := ⟨pow_ne_zero _ hp.ne_zero⟩
     rw [Nat.card_congr ((Subgroup.subgroupOfEquivOfLe hRs.1).symm.trans φ).toEquiv,
-      card_fin_pi_zmod, ← pow_mul]
+      card_coord, ← pow_mul]
   by_contra hcon
   push Not at hcon
   have hPp : IsPGroup p ↥P := P_isPGroup hC

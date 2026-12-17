@@ -16,6 +16,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P22ry
 import CFSG.LocalAnalysis.UniquenessCase.UC22FinThreeK1
 import CFSG.LocalAnalysis.UniquenessCase.UC22S217U3A
 import CFSG.LocalAnalysis.UniquenessCase.UC22S217U3B
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22uc
 
 public section
 
@@ -82,7 +83,7 @@ theorem uc22s217l2_false_of_not_isPowTwo (D : Data G) (Ch : Choice2011 G)
     refine uc22p2214_centralizesBar_conjClosure (hMX hbM) fun K hK k hk => ?_
     have hKC := uc22p2214_calC_of_mem_conjSetOf hL hK
     have h1 : (b : G) * k * (b : G)⁻¹ * k⁻¹ ∈ pCoreOf 2 D.M :=
-      uc22p22r_pCoreOf_le_of_isSubnormal hKC.1 ((hcb K hK).2 k hk)
+      Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hKC.1 ((hcb K hK).2 k hk)
     have hkX : k ∈ conjClosure D.M L := uc22s217u3a_le_conjClosure hK hk
     have h2 : (b : G) * k * (b : G)⁻¹ * k⁻¹ ∈ conjClosure D.M L :=
       (conjClosure D.M L).mul_mem ((mem_normalizer_iff.1 (hMX hbM) k).1 hkX)

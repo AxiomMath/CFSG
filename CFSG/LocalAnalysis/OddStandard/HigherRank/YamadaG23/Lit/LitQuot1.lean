@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitQuot0
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitPGrp
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitSylow
+import CFSG.Shared.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitDefs
 
 public section
 
@@ -43,14 +44,14 @@ private lemma lit_Z_relIndex_litP (h : LitCtx Z A) :
     Z.relIndex (litP Z) = Nat.card (CFSG.oddCore X) := by
   have h1 := Subgroup.relIndex_mul_card (H := Z) (K := litP Z)
   have hinf : Z ⊓ litP Z = Z := inf_eq_left.mpr le_sup_left
-  rw [hinf, h.card_Z, lit_card_litP h] at h1
+  rw [hinf, h.card_Z, litP_card h] at h1
   have h2 : Z.relIndex (litP Z) * 4 = Nat.card (CFSG.oddCore X) * 4 := by
     rw [h1]; ring
   exact Nat.mul_right_cancel (by norm_num : 0 < (4 : ℕ)) h2
 
 private lemma not_two_dvd_oddCore : ¬ 2 ∣ Nat.card (CFSG.oddCore X) := by
   intro h2
-  exact (Nat.not_even_iff_odd.mpr (lit_odd_card_oddCore X)) (even_iff_two_dvd.mpr h2)
+  exact (Nat.not_even_iff_odd.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X)) (even_iff_two_dvd.mpr h2)
 
 private lemma lit_relIndex_sup_odd (h : LitCtx Z A) :
     ¬ 2 ∣ (litC Z A).relIndex (litC Z A ⊔ litP Z) := by

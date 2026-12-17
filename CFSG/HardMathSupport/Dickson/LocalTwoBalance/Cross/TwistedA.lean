@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.Split
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossUniHeisSplit
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossUniOuter
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -60,7 +61,7 @@ theorem exists_fieldCore_unitary_outer_odd (h : UnitaryFieldData ℓ f K) (hn : 
   have hσp : (π x) ^ p = 1 := by rw [← map_pow, hxp, map_one]
   have hσord : orderOf (π x) = p := orderOf_eq_prime hσp hσ1
   obtain ⟨-, -, -, -, -, M, hM⟩ :=
-    CFSG.HardMathSupport.Lang.Coordinator.unitary_prime_semilinear_field_descent' h hn hne hp hp2
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn hne hp hp2
       x hxord (π x) rfl hσord
   set u := primeFormConjHom h (idGram K n) M with hu
   set σ := π x with hσ
@@ -98,7 +99,7 @@ theorem exists_fieldCore_unitary_outer_odd (h : UnitaryFieldData ℓ f K) (hn : 
       prime_subfield_fixed_group_package h hp hp2 hσord n hn hne hZ
     have hDpow : ∀ x : D, x ^ p = 1 := fun x => Subtype.ext (hD.2 x x.2)
     have : IsCyclic (K ≃+* K) :=
-      CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+      fieldAut_isCyclic K
     set π' : D →* (K ≃+* K) := π.comp D.subtype with hπ'
     have hπne : π' ≠ 1 := by
       intro h1

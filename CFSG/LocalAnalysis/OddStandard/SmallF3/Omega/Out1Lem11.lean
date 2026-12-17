@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XLemma38
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Assembly.ComponentTypeDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -11,42 +13,13 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint CFSG.ComponentClassification.AschbacherTightEmbedding
 open CFSG.ComponentClassification.LiteratureLocal.TightCommuting
 
-private theorem aor_mem_normalizer_subgroupOf_of_mem {G : Type*} [Group G] {S H : Subgroup G}
-    {g : ↥S} (hg : (g : G) ∈ normalizer (H : Set G)) :
-    g ∈ normalizer (H.subgroupOf S : Set ↥S) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using hg (x : G)
-
-private theorem aor_mem_normalizer_subgroupOf_rev {G : Type*} [Group G] {S H : Subgroup G}
-    (hHS : H ≤ S) {g : ↥S} (hg : g ∈ normalizer (H.subgroupOf S : Set ↥S)) :
-    (g : G) ∈ normalizer (H : Set G) := by
-  have hginv : g⁻¹ ∈ normalizer (H.subgroupOf S : Set ↥S) := inv_mem hg
-  rw [Subgroup.mem_normalizer_iff] at hg hginv ⊢
-  intro x
-  constructor
-  · intro hx
-    have h := (hg ⟨x, hHS hx⟩).mp (Subgroup.mem_subgroupOf.mpr hx)
-    rw [Subgroup.mem_subgroupOf] at h
-    simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using h
-  · intro hx
-    have hmS : (g : G) * x * (g : G)⁻¹ ∈ S := hHS hx
-    have hmH : (⟨(g : G) * x * (g : G)⁻¹, hmS⟩ : ↥S) ∈ H.subgroupOf S := hx
-    have h := (hginv ⟨(g : G) * x * (g : G)⁻¹, hmS⟩).mp hmH
-    rw [Subgroup.mem_subgroupOf] at h
-    have hxeq : ((g⁻¹ * ⟨(g : G) * x * (g : G)⁻¹, hmS⟩ * (g⁻¹)⁻¹ : ↥S) : G) = x := by
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-      group
-    rwa [hxeq] at h
-
 theorem aor_commutes_of_ti {T : Type} [Group T] [Finite T] (hT : IsPGroup 2 T) (K : Subgroup T)
     (hK : ¬ CFSG.Open.IsElemAbelian 2 K)
     (hTI : ∀ g : T, g ∉ normalizer (K : Set T) → K ⊓ rightConjugate K g = ⊥)
     {g : T} (hg : g ∉ normalizer (K : Set T)) : Commutes K (rightConjugate K g) := by
   have hK2 : IsPGroup 2 K := hT.to_subgroup K
   have hKne : K ≠ ⊥ := fun hbot =>
-    hK (by rw [hbot]; exact CFSG.Open.isElemAbelian_bot 2)
+    hK (by rw [hbot]; exact LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux 2)
   have heven : Even (Nat.card K) := by
     rcases hK2.card_eq_or_dvd with h1 | h2
     · exact absurd (Subgroup.eq_bot_of_card_eq K h1) hKne
@@ -104,7 +77,7 @@ theorem asc82Lemma11_holds : ∀ (G : Type) [Group G] [Finite G] (T X : Subgroup
     rw [hinf, Subgroup.mem_bot] at hmem
     exact Subtype.ext (by simpa using hmem)
   have hg' : (⟨t, ht⟩ : ↥T) ∉ normalizer (X.subgroupOf T : Set ↥T) :=
-    fun h => htn (aor_mem_normalizer_subgroupOf_rev hXT h)
+    fun h => htn (GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf hXT h)
   have hcomm := aor_commutes_of_ti hT (X.subgroupOf T) hK' hTI' hg'
   refine ⟨hTI t ht htn, ?_⟩
   intro a ha b hb

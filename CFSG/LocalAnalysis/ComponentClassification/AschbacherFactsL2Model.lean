@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2CaseThree
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsA7Core
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
@@ -18,7 +20,7 @@ theorem ringEquiv_involution_unique {K : Type} [Field K] [Finite K] {p f : ℕ}
   have : CharP K p := charP_of_card_eq_prime_pow hKF
   let : Algebra (ZMod p) K := ZMod.algebra K p
   let e : (K ≃+* K) ≃* (K ≃ₐ[ZMod p] K) :=
-    { toFun := fun σ => AlgEquiv.ofRingEquiv (f := σ) (by
+    { toFun := fun σ => AlgEquiv.ofCommutes (e := σ) (by
         intro x
         have h : (σ.toRingHom.comp (algebraMap (ZMod p) K) : ZMod p →+* K) =
             algebraMap (ZMod p) K := RingHom.ext_zmod _ _
@@ -33,10 +35,6 @@ theorem ringEquiv_involution_unique {K : Type} [Field K] [Finite K] {p f : ℕ}
     ext x
     exact congrFun h x)
   exact eq_of_sq_eq_one_of_isCyclic hσ hτ hσ1 hτ1
-
-theorem eq_inl_of_right_eq_one {K : Type} [Field K] {x : PGammaL2 K} (hx : x.right = 1) :
-    x = SemidirectProduct.inl x.left :=
-  SemidirectProduct.ext (by simp) (by simpa using hx)
 
 theorem psl2_generation_model {K : Type} [Field K] [Finite K] {p f : ℕ} [hp : Fact p.Prime]
     (hKcard : Nat.card K = p ^ f) (hK : IsOddPrimePower (Nat.card K)) (hcard : 3 < Nat.card K)
@@ -93,8 +91,8 @@ theorem psl2_generation_model {K : Type} [Field K] [Finite K] {p f : ℕ} [hp : 
       exact SemidirectProduct.inl_injective h
   rcases em (a.right = 1 ∧ b.right = 1) with ⟨har, hbr⟩ | hlin
   ·
-    have ha' := eq_inl_of_right_eq_one har
-    have hb' := eq_inl_of_right_eq_one hbr
+    have ha' := HSDihedral.Model.eq_inl_of_right har
+    have hb' := HSDihedral.Model.eq_inl_of_right hbr
     set a₀ := a.left with ha₀
     set b₀ := b.left with hb₀
     have hinj := SemidirectProduct.inl_injective (φ := pgl2FieldAut K)
@@ -145,7 +143,7 @@ theorem psl2_generation_model {K : Type} [Field K] [Finite K] {p f : ℕ} [hp : 
       refine Or.inl (hcase2 (a₀ * b₀) a₀ habS' haS' (by rw [htg]; exact hbS') htJ ?_ ?_ ha₀2
         hA ?_)
       · rw [← pow_two]
-        exact sq_mul_eq_one_of_commute ha₀2 hb₀2 hab₀
+        exact mul_sq_eq_one ha₀2 hb₀2 hab₀
       · intro h
         apply hne₀
         have hb₀' : b₀⁻¹ = b₀ := inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hb₀2)
@@ -169,7 +167,7 @@ theorem psl2_generation_model {K : Type} [Field K] [Finite K] {p f : ℕ} [hp : 
       by_cases hbr : b.right = 1
       · exact ⟨b, a, hbS, haS, habS, hb2, ha2, hab, hb1, hbr, har⟩
       have heq : a.right = b.right := ringEquiv_involution_unique hKcard hra hrb har hbr
-      refine ⟨a * b, a, habS, haS, ?_, sq_mul_eq_one_of_commute ha2 hb2 hab, ha2, ?_, ?_, ?_,
+      refine ⟨a * b, a, habS, haS, ?_, mul_sq_eq_one ha2 hb2 hab, ha2, ?_, ?_, ?_,
         har⟩
       · rw [← mul_assoc, ← pow_two, ha2, one_mul]
         exact hbS
@@ -180,7 +178,7 @@ theorem psl2_generation_model {K : Type} [Field K] [Finite K] {p f : ℕ} [hp : 
         rw [← hb']
         exact eq_inv_of_mul_eq_one_left h
       · rw [SemidirectProduct.mul_right, heq, ← pow_two, hrb]
-    have hz' := eq_inl_of_right_eq_one hzr
+    have hz' := HSDihedral.Model.eq_inl_of_right hzr
     set z₀ := z.left with hz₀
     have hz₀2 : z₀ ^ 2 = 1 :=
       SemidirectProduct.inl_injective (by rw [map_pow, ← hz', hz2, map_one])

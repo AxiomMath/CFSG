@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.InputPiGenProof
 public import CFSG.GroupTheory.PCore.PrimeSetCore
 public import CFSG.Adapters.LinearCatalog
 public import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -13,9 +14,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 
 namespace S8.L84
-
-private theorem a6f_sig_mem : (Equiv.swap (0 : Fin 6) 1 * Equiv.swap 1 2) ∈ alternatingGroup (Fin 6) := by
-  rw [Equiv.Perm.mem_alternatingGroup]; decide
 
 private theorem a6f_tau_mem : (Equiv.swap (0 : Fin 6) 1 * Equiv.swap 3 4) ∈ alternatingGroup (Fin 6) := by
   rw [Equiv.Perm.mem_alternatingGroup]; decide
@@ -32,7 +30,7 @@ private theorem a6f_cc_mem : (Equiv.swap (0 : Fin 6) 3 * Equiv.swap 1 2) ∈ alt
 private theorem a6f_gg_mem : (Equiv.swap (0 : Fin 6) 3 * Equiv.swap 1 4) ∈ alternatingGroup (Fin 6) := by
   rw [Equiv.Perm.mem_alternatingGroup]; decide
 
-private def a6s : alternatingGroup (Fin 6) := ⟨Equiv.swap 0 1 * Equiv.swap 1 2, a6f_sig_mem⟩
+private def a6s : alternatingGroup (Fin 6) := ⟨Equiv.swap 0 1 * Equiv.swap 1 2, three_cycle_mem⟩
 private def a6t : alternatingGroup (Fin 6) := ⟨Equiv.swap 0 1 * Equiv.swap 3 4, a6f_tau_mem⟩
 private def a6g : alternatingGroup (Fin 6) := ⟨Equiv.swap 0 3 * Equiv.swap 1 4, a6f_gg_mem⟩
 private def a6A : alternatingGroup (Fin 6) := ⟨Equiv.swap 0 1 * Equiv.swap 2 3, a6f_aa_mem⟩

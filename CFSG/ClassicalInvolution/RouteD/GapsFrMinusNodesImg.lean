@@ -94,9 +94,9 @@ theorem exists_nodes_typeTwistedD_img {m : ℕ} (hm : 4 ≤ m)
   · intro a
     by_cases h : a.val < m - 2
     · rw [hjl a h]
-      exact le_antisymm (commutator_self_le _) (hjLperf _)
+      exact le_antisymm (Subgroup.commutator_le_self _) (hjLperf _)
     · rw [hjsd a h]
-      exact le_antisymm (commutator_self_le _) hjsperf
+      exact le_antisymm (Subgroup.commutator_le_self _) hjsperf
   · intro a
     by_cases h : a.val < m - 2
     · rw [hjl a h]

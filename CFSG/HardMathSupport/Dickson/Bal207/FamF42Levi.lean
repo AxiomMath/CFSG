@@ -85,8 +85,8 @@ theorem exists_sp3Hom_f4_B3_two {K : Type} [Field K] [Finite K] (hK : Nat.card K
   obtain ⟨ψ0, hψ0a, hψ0b⟩ : ∃ ψ : SL(3, K) →* adjointGroup .F4 K,
       ψ.comp (blk K 0) = ρF (f4Node 1) ∧ ψ.comp (blk K 1) = ρF (f4Node 0) := by
     obtain ⟨emb, -, -, hv⟩ := exists_sl3Levi hE rfl (i := f4Node 1) (j := f4Node 0)
-      (k := f4Node 2) f4Node_zero_ne_one.symm f4_cartan_10 f4_cartan_01
-      CompsPF4Small.f4_sl3_witness_10_copy
+      (k := f4Node 2) ClassicalInvolution.Q3.Q3V.f4Node_zero_ne_one.symm ClassicalInvolution.Q3.Q3V.f4_cartan_10 ClassicalInvolution.Q3.Q3V.f4_cartan_01
+      ComponentClassification.CatLeafProof.f4_sl3_witness_10
     exact ⟨emb, sl3_comp_blk hv (hρFv (f4Node 1)) (hρFv (f4Node 0))⟩
   obtain ⟨φ, hφl, hφs⟩ : ∃ φ : StatedSp 2 K →* adjointGroup .F4 K,
       φ.comp (spBlock K 1) = ρF (f4Node 2) ∧ φ.comp (spBlock K 0) = ρF (f4Node 1) := by
@@ -118,3 +118,26 @@ theorem exists_sp3Hom_f4_B3_two {K : Type} [Field K] [Finite K] (hK : Nat.card K
 end CFSG.HardMathSupport.Dickson.Bal207.FamF42
 
 end
+
+namespace CFSG.StandardType.GGK0LQ
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.Open
+open CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+open CFSG.ComponentClassification.CatLeafProof
+open CFSG.HardMathSupport.Dickson.Bal207.FamF42
+
+public theorem lqRecC_cover_levi
+    {J : Set (Fin (Tag.rank .F4))} (hJ : J = f4LeviB3 ∨ J = f4LeviC3)
+    {K : Type} [Field K] [Finite K] [CharP K 2] {N : ℕ} (hN : 0 < N)
+    (hK : Nat.card K = 2 ^ N) :
+    ∃ Ψ : StatedSp 3 K →* ModGL Tag.F4 K, Ψ.ker ≤ Subgroup.center (StatedSp 3 K) ∧
+      Ψ.range = subsystemGroup .F4 K J := by
+  rcases hJ with rfl | rfl
+  · by_cases hK4 : 4 ≤ Nat.card K
+    · exact LocalAnalysis.GLTheoremA.CanonTriL.spRange_f4_B3_even hN hK hK4
+    · exact exists_sp3Hom_f4_B3_two (CompsPF4Small.card_eq_two_of_lt_four hN hK hK4)
+  · exact exists_sp3Hom_f4_C3 Nat.prime_two hN hK
+
+end CFSG.StandardType.GGK0LQ

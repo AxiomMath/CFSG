@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.LocalRank.SolvablePrimeComplementCore
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 import CFSG.GH74.GLS.IVK.Proofs2.GHInvQuasi
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -182,16 +183,7 @@ theorem isQuasisimple_quot_theta {X Q : Type} [Group X] [Finite X] [Group Q]
       rw [MonoidHom.mem_ker, map_mul, map_inv, map_mul, map_mul, hxy]
       group
     exact QuotientGroup.eq.mpr hmem
-  exact GH74.GLS.IVK.GHInv.isQuasisimple_of_perfect_cover inferInstance ρ hρ hQ.2.1 hQ.2.2 hcen
-
-theorem center_eq_bot_of_simple {S : Type} [Group S] (hS : IsSimpleGroup S)
-    (hn : ∃ a b : S, a * b ≠ b * a) : Subgroup.center S = ⊥ := by
-  rcases hS.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hn
-    have : a ∈ Subgroup.center S := by rw [h]; trivial
-    exact hab ((Subgroup.mem_center_iff.mp this b).symm)
+  exact LocalAnalysis.GLTheoremA.YS04Lift.isQuasisimple_of_perfect_cover inferInstance ρ hρ hQ.2.1 hQ.2.2 hcen
 
 theorem center_sq_quot_theta {X Q : Type} [Group X] [Finite X] [Group Q]
     (φ : X →* Q) (hφ : Function.Surjective φ) (hQ : CFSG.IsQuasisimple Q)
@@ -221,7 +213,7 @@ theorem center_sq_quot_theta {X Q : Type} [Group X] [Finite X] [Group Q]
     intro v
     obtain ⟨u, rfl⟩ := hρ v
     rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hw u]
-  rw [center_eq_bot_of_simple hQ.2.1 hQ.2.2, Subgroup.mem_bot] at h1
+  rw [center_eq_bot_of_simple' hQ.2.1 hQ.2.2, Subgroup.mem_bot] at h1
   have h2 : φ x ∈ Subgroup.center Q := (QuotientGroup.eq_one_iff _).mp h1
   have h3 : x ^ 2 ∈ θ := by
     apply hker

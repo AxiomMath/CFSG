@@ -6,6 +6,8 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915C4
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.P911Hyp
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915D1
 public import CFSG.Quasithin.Background.E1Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -46,7 +48,7 @@ theorem exists_caseC_J_X (hC : Ctx9 G z k S M p) (hzN : z ∈ N) (hXN : X ≤ N)
   have hJK : J.map (QuotientGroup.mk' (pCore p ↥N)) ≤ ncl Xb :=
     L915.component_le_of_noncentral hKn hJ' hXK hnc
   obtain ⟨F, iF, fF, hFcard, ⟨ι⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hLie
+    LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hLie
   have hsimple : IsSimpleGroup (↥(ncl Xb) ⧸ center ↥(ncl Xb)) := by
     have : IsSimpleGroup (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL 3 F) :=
       L46E.isSimpleGroup_P3
@@ -145,7 +147,7 @@ theorem exists_caseC_J_X (hC : Ctx9 G z k S M p) (hzN : z ∈ N) (hXN : X ≤ N)
     rw [hJK_eq]
     exact hLie
   exact ⟨J, n, hn, hJ, hJnorm, hOJ, hJK_eq, hzJ, hA₁J,
-    Odd87.Transport.lieModel_of_mulEquiv e.symm hLie', hXJ', hel, hcard⟩
+    LieModel.of_mulEquiv e.symm hLie', hXJ', hel, hcard⟩
 
 theorem V_le_centralizer_layer_of_caseC (h118 : IG_11_8) (H : Hyp911 z k S M p X V N)
     (hzN : z ∈ N) (hXA : X ≤ L915.A1 z M N p) (hXE : ¬ X ≤ centralizer (Em N : Set G))
@@ -161,7 +163,7 @@ theorem V_le_centralizer_layer_of_caseC (h118 : IG_11_8) (H : Hyp911 z k S M p X
   have hO2 : Op 2 N = ⊥ := L915.lemma9_2a h118 hC H.hXP H.hzX H.hXN
   have hO2' : pCore 2 ↥N = ⊥ := by
     have := hO2
-    rw [Op_eq_map, Subgroup.map_eq_bot_iff, Subgroup.ker_subtype] at this
+    rw [Final.Thm4.Op_eq, Subgroup.map_eq_bot_iff, Subgroup.ker_subtype] at this
     exact le_bot_iff.mp this
   have hz2 : z * z = 1 := by
     have h1 := pow_orderOf_eq_one z
@@ -186,9 +188,9 @@ theorem V_le_centralizer_layer_of_caseC (h118 : IG_11_8) (H : Hyp911 z k S M p X
     intro c hcz hcN
     have hcC : c ∈ Cen z := Subgroup.mem_centralizer_singleton_iff.mpr hcz
     have hcM : c ∈ M := hC.cen_le hcC
-    exact Thm1.mem_normalizer_inf (Thm1.mem_normalizer_inf (le_normalizer_Op' p M hcM)
+    exact mem_normalizer_inf_of (mem_normalizer_inf_of (le_normalizer_Op' p M hcM)
       (Subgroup.le_normalizer hcN))
-      (L915.mem_normalizer_centralizer_of_comm (S := {z}) fun s hs => by
+      (y5x_mem_normalizer_centralizer (S := {z}) fun s hs => by
         rw [Set.mem_singleton_iff.mp hs]; exact hcz.symm)
   have hA₀'n : ∀ c : ↥N, c * z' = z' * c →
       c ∈ normalizer ((A₀.subgroupOf N : Subgroup ↥N) : Set ↥N) := by

@@ -4,6 +4,7 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Background.B6Defs
 public import CFSG.RankThree.GroupTheory.SteinbergBYRelativeCores
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -28,7 +29,7 @@ theorem map_twoPrimeResidual_le_of_injective {X Y : Type*} [Group X] [Group Y] (
   have hx' := hx ((N'.comap f) ⊓ W) ⟨inf_le_right, ?_, ?_⟩
   · exact hx'.1
   · intro w hw
-    refine SteinbergBY.mem_normalizer_inf
+    refine mem_normalizer_inf_of_mem
       (le_normalizer_comap f (hWN' (Subgroup.mem_map_of_mem f hw)))
       (Subgroup.le_normalizer hw)
   · rw [← Subgroup.relIndex_map_map_of_injective _ _ hf, hmap]

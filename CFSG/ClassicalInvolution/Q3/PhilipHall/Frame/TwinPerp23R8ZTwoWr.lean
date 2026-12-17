@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf10Cent
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -181,7 +182,7 @@ theorem classify {β : Finset (Fin 6)} (hβ : β.card = 4) (w : Wr 6)
     intro i
     rw [mul_vec, hwperm1]
     rfl
-  have hzz : ∀ i, z.vec i + z.vec i = 0 := fun i => zmod_two_add_self _
+  have hzz : ∀ i, z.vec i + z.vec i = 0 := fun i => zmod2_add_self _
   have hcvβ : ∀ i ∈ β, c.vec i = 0 := fun i hi => (hcβ i hi).1
   have final : ∀ c₀ : Fin 6, c₀ ∉ β → (∀ i j, i ≠ c₀ → j ≠ c₀ → (w * z).vec i = (w * z).vec j) →
       ∃ c₀ : Fin 6, c₀ ∉ β ∧ ∀ (γ : Finset (Fin 6)) (hγ : γ.card = 4), c₀ ∉ γ → ∀ b : Bool,

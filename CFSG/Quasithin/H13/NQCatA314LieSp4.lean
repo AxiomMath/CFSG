@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQCatA314LieL3
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRk2ParSp4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -49,7 +50,7 @@ theorem lieP_perfectCore_of_projSp4 {f : ℕ} (hf : Nat.card K = 2 ^ f) (hf2 : 2
       (fun j : Fin 2 => (Q2 K j).map (proj 2 K)) := symplectic_two_residualOvergroupsAt hK
   obtain ⟨P, hP⟩ := exists_sylow_projUnipotent (K := K) 2 (r := 2) (by norm_num)
   have hU : CFSG.QuasithinUnique.IsSylowTwoOf (projUnipotent 2 K) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ L32A.C.SkPf.isSylowTwoOf_sylow P
   exact lieP_perfectCore_parabolic hU hres (fun j => lieP_perfectCore_projQ2 hf hf2 j) hpar hne
 
 end Sp4
@@ -61,7 +62,7 @@ theorem lieP_sp4 {G : Type} [Group G] [Finite G] (L P : Subgroup G) (f : ℕ) (h
   obtain ⟨-, K, hF, hFin, hcard, ⟨e⟩⟩ := hL
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two (by omega) hcard
   exact (lieP_perfectCore_of_equiv e (lieP_perfectCore_of_projSp4 hcard hf
-    (isParabolic2_top_map_equiv e hpa) (ne_top_of_map_ne_top e hna))).mono
+    (isParabolic2_top_map_equiv e hpa) (map_ne_top_equiv e hna))).mono
     (eq_two_of_card_eq_four hcard)
 
 end CFSG.Quasithin.H13.NQCat.A314D

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GF2Type.Aschbacher1976Full.WidthBasic
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -109,7 +112,7 @@ theorem sq_F (hD : Z4Data z w Z A) (hz : orderOf z = 2) {x : G} (hx : x ∈ Fz z
       exact h4
   have ha2 := sq_mem_zpowers_A hD hz ha
   have hzz : z * z = 1 := by rw [← sq]; exact z_sq hz
-  rcases hc2 with h1 | h1 <;> rcases mem_zpowers_involution hz ha2 with h2 | h2 <;>
+  rcases hc2 with h1 | h1 <;> rcases ProperTwoGeneratedCore.involution_zpowers_elements hz ha2 with h2 | h2 <;>
     simp [h1, h2, hzz]
 
 theorem comm_F (hD : Z4Data z w Z A) (hz : orderOf z = 2) {x y : G} (hx : x ∈ Fz z)
@@ -122,7 +125,7 @@ theorem comm_F (hD : Z4Data z w Z A) (hz : orderOf z = 2) {x y : G} (hx : x ∈ 
   have hc'a' : Commute c' a' := commute_ZA hD hc' ha'
   rw [comm_mul_left (commute_ZA hD hc ha) (hcc'.mul_right hca'),
     comm_mul_right hc'a' hc'a]
-  exact mem_zpowers_involution hz (comm_mem_zpowers_A hD hz ha ha')
+  exact ProperTwoGeneratedCore.involution_zpowers_elements hz (comm_mem_zpowers_A hD hz ha ha')
 
 theorem mem_Z_of_comm (hD : Z4Data z w Z A) (hz : orderOf z = 2) {x : G} (hx : x ∈ Fz z)
     (hxA : ∀ b ∈ A, x * b = b * x) : x ∈ Z := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8ZTwoSec
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8ZTwoCfg
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -184,8 +186,8 @@ theorem twin_labels (hc : P23Cfg n Y R S t K' W u e g)
   have hC := CoreData.of_S hc.std.perp.core
   have hz : IsUniqueInvolution (tightCore R) t := Inner.isUniqueInvolution_core hC.datum
   have hz' : IsUniqueInvolution K' t := isUniqueInvolution_of_mem_twinSet hz hc.std.hK'
-  have hKtq := (twins_tq hc).1
-  have hK'tq := (twins_tq hc).2
+  have hKtq := (p23_twin_tq hc).1
+  have hK'tq := (p23_twin_tq hc).2
   obtain ⟨htC, htY, hzA⟩ := isUniqueInvolution_secImg (hΩ_of hc) (hc2e_of hc) hKtq hz
   obtain ⟨htC', htY', hzA'⟩ := isUniqueInvolution_secImg (hΩ_of hc) (hc2e_of hc) hK'tq hz'
   have hne_img := secImg_ne_of_twins (hΩ_of hc) (hc2e_of hc) hKtq hK'tq hc.std.hne hz hz'
@@ -257,7 +259,7 @@ theorem secAut_fix_member (hc : P23Cfg n Y R S t K' W u e g) {y : Y}
     refine Subgroup.mul_mem _ ?_ (Subgroup.inv_mem _ (hKP ⟨h, hh, rfl⟩))
     refine hσP ⟨_, ⟨h, hh, rfl⟩, ?_⟩
     exact hσ
-  have h1 := TwinExitPf6.eq_one_of_odd_orderOf hP2 hmd (Odd.of_dvd_nat hodd (orderOf_map_dvd _ _))
+  have h1 := eq_one_of_odd_of_mem hP2 hmd (Odd.of_dvd_nat hodd (orderOf_map_dvd _ _))
   rw [hd, map_mul, map_inv, mul_inv_eq_one] at h1
   exact h1
 
@@ -280,8 +282,8 @@ theorem y_cases (hc : P23Cfg n Y R S t K' W u e g)
   have hσΦ : ∀ L ∈ TwinDisc.secFam (Om R) e,
       L.map σy.toMonoidHom ∈ TwinDisc.secFam (Om R) e :=
     fun L hL => secAut_preserves hc ⟨y, hyC⟩ hL
-  have hKtq := (twins_tq hc).1
-  have hK'tq := (twins_tq hc).2
+  have hKtq := (p23_twin_tq hc).1
+  have hK'tq := (p23_twin_tq hc).2
   have hA := secImg_mem_secFam hKtq
   have hA' := secImg_mem_secFam hK'tq
   have hE := (t_e_mem_rLayer hc).1

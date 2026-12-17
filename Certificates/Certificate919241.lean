@@ -25,7 +25,7 @@ theorem ofFn_val {α : Type*} (n : Nat) (g : Nat → α) :
   intro k h1 h2
   simp
 
-theorem sqOneCount_eq : sqOneCount () = 36 := by
+public theorem sqOneCount_eq : sqOneCount () = 36 := by
   unfold sqOneCount
   rw [closure_eq.1]
   simp only [hRec, Array.toList_ofFn]
@@ -45,10 +45,6 @@ public section
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.CGT.Foote82.Proof511.McLSyl in
-theorem certificate919241 : sqOneCount () = 36 :=
-  CertificateChecks.Batch919241.sqOneCount_eq
 
 end Certificates
 

@@ -77,11 +77,11 @@ theorem false_of_sl2_sym5 {H L : Subgroup (MulAut W)} (hLH : L ≤ H) {U Z : Sub
     [Field K] [CharP K 2] {ρ : ↥(StatedSL 2 K) →* ↥L}
     (hρ : (FFModel.nat (StatedSL 2 K)).RealizesVia L U Z ρ) {π : Perm (Fin 5) →* ↥H}
     (hπ : (FFModel.symDn 5).RealizesVia H U Z π) : False := by
-  have hρinj : Function.Injective ρ := injective_of_faithful_sec (FFModel.nat_faithful _) hρ
+  have hρinj : Function.Injective ρ := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hρ
   have hπinj : Function.Injective π :=
-    injective_of_faithful_sec (symDn_faithful (by norm_num)) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (symDn_faithful (by norm_num)) hπ
   obtain ⟨f₁, hf₁s, hf₁k, hf₁e⟩ := RealizesVia.secMap (D := FFModel.nat (StatedSL 2 K)) rfl hρ
-  obtain ⟨f₂, hf₂s, hf₂k, hf₂e⟩ := RealizesVia.secMap (D := FFModel.symDn 5) symDn_ker_five hπ
+  obtain ⟨f₂, hf₂s, hf₂k, hf₂e⟩ := RealizesVia.secMap (D := FFModel.symDn 5) B42L2.symDn_five_ker hπ
   have hgH : ((ρ (stThree K) : ↥L) : MulAut W) ∈ H := hLH (ρ (stThree K)).2
   obtain ⟨σ, hσ⟩ : ∃ σ : Perm (Fin 5), π σ = ⟨((ρ (stThree K) : ↥L) : MulAut W), hgH⟩ :=
     hπ.1 ⟨((ρ (stThree K) : ↥L) : MulAut W), hgH⟩
@@ -162,7 +162,7 @@ theorem false_of_sl3_sym5 {H L : Subgroup (MulAut W)} {U Z : Subgroup W} {K : Ty
     (hρ : (FFModel.nat (StatedSL 3 K)).RealizesVia L U Z ρ) {π : Perm (Fin 5) →* ↥H}
     (hπ : (FFModel.symDn 5).RealizesVia H U Z π) : False := by
   have h1 := card_eq_of_realizes (D := FFModel.nat (StatedSL 3 K)) rfl hρ
-  have h2 := card_eq_of_realizes (D := FFModel.symDn 5) symDn_ker_five hπ
+  have h2 := card_eq_of_realizes (D := FFModel.symDn 5) B42L2.symDn_five_ker hπ
   rw [card_sec_nat, hK] at h1
   rw [show Nat.card ↥(FFModel.symDn 5).sec = 16 from card_coreMod_five] at h2
   have hZ : 0 < Nat.card Z := Nat.card_pos

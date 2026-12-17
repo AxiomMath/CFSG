@@ -8,6 +8,8 @@ import CFSG.RankThree.PartOne.S11d.OutLinear
 import CFSG.LieType.Steinberg.CentralExt.SLCentrallyClosed
 import CFSG.Adapters.StatedSLPerfect
 import CFSG.LocalAnalysis.GL83PartI.I_22_5.Basic
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -33,22 +35,6 @@ private theorem coe_equivSL (g : SpecialLinearGroup (Fin n) K) :
     ((CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL n K g : GL (Fin n) K)) =
       SpecialLinearGroup.toGL g :=
   rfl
-
-theorem normalizer_statedSL (A : GL (Fin n) K) :
-    A ∈ Subgroup.normalizer (StatedSL n K : Set (GL (Fin n) K)) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  constructor
-  · intro hk
-    apply CFSG.Open.StatedAPI.mem_statedSL_of_det
-    rw [Units.val_mul, Units.val_mul, det_mul, det_mul, CFSG.Open.StatedAPI.det_of_mem_statedSL hk,
-      mul_one, ← det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, det_one]
-  · intro hk
-    apply CFSG.Open.StatedAPI.mem_statedSL_of_det
-    have h := CFSG.Open.StatedAPI.det_of_mem_statedSL hk
-    rw [Units.val_mul, Units.val_mul, det_mul, det_mul, mul_comm, ← mul_assoc, ← det_mul,
-      ← Units.val_mul, inv_mul_cancel, Units.val_one, det_one, one_mul] at h
-    exact h
 
 theorem mem_center_of_conj_statedSL [Finite K] (hn : 3 ≤ n) {c : GL (Fin n) K}
     (hc : ∀ k ∈ StatedSL n K, c * k * c⁻¹ * k⁻¹ ∈ StatedScalars (Fin n) K) :
@@ -76,7 +62,7 @@ theorem mem_center_of_conj_statedSL [Finite K] (hn : 3 ≤ n) {c : GL (Fin n) K}
       exact ⟨u⁻¹, by rw [map_inv]⟩
     rw [he, mul_assoc, ← Subgroup.mem_center_iff.1 hs, inv_mul_cancel_left]
     exact hs
-  obtain ⟨u, rfl⟩ := (conjAut_eq_one_iff hn c).1 h1
+  obtain ⟨u, rfl⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le hn c).1 h1
   rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
   exact ⟨u, rfl⟩
 
@@ -111,24 +97,6 @@ theorem exists_cover_statedSL {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S : 
 
 theorem commutator_statedSL_eq_top (hn : 3 ≤ n) : commutator ↥(StatedSL n K) = ⊤ :=
   (CFSG.Open.StatedAPI.isPerfect_statedSL_of_three_le hn K).commutator_eq_top
-
-private theorem mem_semilinearAutGroup_of_pow_eq_one [Finite K] (hn : 3 ≤ n)
-    {γ : MulAut (projectiveSL n K)} {m : ℕ} (hm : Odd m) (hγ : γ ^ m = 1) :
-    γ ∈ semilinearAutGroup n K := by
-  obtain ⟨hgenTop, -⟩ := automorphism_generation (K := K) hn
-  obtain ⟨-, -, -, -, -, -, -, hidx, -, -⟩ := standard_outer_quotients (n := n) (K := K)
-  have : Finite (MulAut (projectiveSL n K)) := finite_mulAut_projectiveSL n
-  have hidx' : (semilinearAutGroup n K).index ≤ 2 := by
-    have h2 : (semilinearAutGroup n K).relIndex (standardAutGroup n K) ≤ 2 := hidx
-    rwa [hgenTop, Subgroup.relIndex_top_right] at h2
-  exact CFSG.RankThree.PartOne.OutStructure.mem_of_pow_mem_of_index_le_two _ hidx' hm
-    (by rw [hγ]; exact one_mem _)
-
-private theorem isCyclic_ringEquiv' [Finite K] : IsCyclic (K ≃+* K) := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨p, -, n, hp, hK⟩ := FiniteField.card' K
-  have hK' : Nat.card K = p ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hK]
-  exact (card_ringAut_and_isCyclic hp K hK').2
 
 end Model
 
@@ -229,7 +197,7 @@ private theorem isCyclic_semilinear_quot {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 
   obtain ⟨-, -, -, -, hsup, hDn, -, -⟩ :=
     CFSG.RankThree.LinearDescent.higher_linear_prime_semilinear_field_descent hℓ hf hn hK
   have := hDn
-  have := isCyclic_ringEquiv' (K := K)
+  have := isCyclic_ringAut (K := K)
   set R := (fieldAut n K).range
   have hRE : R ≤ semilinearAutGroup n K := hsup ▸ le_sup_right
   have : IsCyclic ↥R := isCyclic_of_surjective (fieldAut n K).rangeRestrict
@@ -348,21 +316,6 @@ private theorem five_le_card_of_dvd {p ℓ f : ℕ} (hp : p.Prime) (hp2 : p ≠ 
   obtain ⟨k, hk⟩ := hodd
   omega
 
-private theorem isElemAbelian_range {G G' : Type*} [Group G] [Group G'] {B : Subgroup G}
-    (hB : IsElemAbelian p B) (f : ↥B →* G') : IsElemAbelian p f.range := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨_, x, rfl⟩ := a
-    obtain ⟨_, y, rfl⟩ := b
-    apply Subtype.ext
-    show f x * f y = f y * f x
-    rw [← map_mul, ← map_mul, hB.1.is_comm.comm x y]
-  · rintro _ ⟨x, rfl⟩
-    rw [← map_pow, show x ^ p = 1 from Subtype.ext (hB.2 x x.2), map_one]
-
-private theorem isElemAbelian_mono' {G : Type*} [Group G] {E F : Subgroup G}
-    (hE : IsElemAbelian p E) (hFE : F ≤ E) : IsElemAbelian p F :=
-  ⟨⟨⟨fun a b => Subtype.ext (hE.comm (hFE a.2) (hFE b.2))⟩⟩, fun x hx => hE.2 x (hFE hx)⟩
-
 omit [S.Normal] in
 private theorem caseL_setup_lin (hp : p.Prime) (hp2 : p ≠ 2) (hperf : ⁅S, S⁆ = S)
     (hcore : GLAPPrimeCore p ↥S = ⊥) (hn : 3 ≤ n) {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2)
@@ -409,7 +362,7 @@ theorem card_le_of_caseL_lin (hp : p.Prime) (hp2 : p ≠ 2) (hperf : ⁅S, S⁆ 
     have hb1 : b ≠ 1 := fun h => hbB₁ (h ▸ one_mem _)
     have hzc : Nat.card (Subgroup.zpowers b) = p := by
       rw [Nat.card_zpowers, orderOf_eq_prime (hB.2 b hbB) hb1]
-    rw [hBb, GL83.CompFam.card_sup_of_commute_of_inf_eq_bot hcomm (by rwa [inf_comm]), hzc,
+    rw [hBb, Quasithin.H13.S126L26.card_sup_of_comm hcomm (by rwa [inf_comm]), hzc,
       pow_succ]
     exact Nat.mul_le_mul_right _ hB₁c
 
@@ -555,7 +508,7 @@ theorem exists_caseLData_lin (hp : p.Prime) (hp2 : p ≠ 2) (hperf : ⁅S, S⁆ 
     ·
       have hφH : ∀ k, φ k ∈ S := fun k => hφS ▸ ⟨k, rfl⟩
       have h1 := torus_rank_lin hp hpK h2K hm hφS hφZ 1 (σ := RingEquiv.refl K) (one_pow p)
-        (isElemAbelian_mono' hB inf_le_left) (s := 1) (by rw [hB₀, pow_one])
+        (HardMathSupport.Solomon.Coordinator.Generation228.reduce_isElemAbelian_mono hB inf_le_left) (s := 1) (by rw [hB₀, pow_one])
         (fun x hx => hx.1.2)
         (fun y hy k _ => ((Subgroup.mem_centralizer_iff.1 hy.2) _ (hφH k)).symm)
       have h2 : p ^ (m + 1) ≤ Nat.card B :=
@@ -576,7 +529,7 @@ theorem exists_caseLData_lin (hp : p.Prime) (hp2 : p ≠ 2) (hperf : ⁅S, S⁆ 
       have hzc : Nat.card (Subgroup.zpowers b) = p := by
         rw [Nat.card_zpowers, orderOf_eq_prime (hB.2 b hbB) hb1]
       have hB₂c : Nat.card ↥(D ⊔ Subgroup.zpowers b) = p ^ 2 := by
-        rw [GL83.CompFam.card_sup_of_commute_of_inf_eq_bot hcommD hDb, hB₀, hzc, sq]
+        rw [Quasithin.H13.S126L26.card_sup_of_comm hcommD hDb, hB₀, hzc, sq]
       have hB₂le : D ⊔ Subgroup.zpowers b ≤ B := sup_le inf_le_left (Subgroup.zpowers_le.2 hbB)
       have hB₂S : (D ⊔ Subgroup.zpowers b) ⊓ S ≤ Subgroup.centralizer (S : Set Ω) := by
         rintro x ⟨hx, hxS⟩
@@ -602,7 +555,7 @@ theorem exists_caseLData_lin (hp : p.Prime) (hp2 : p ≠ 2) (hperf : ⁅S, S⁆ 
         rw [hbinf, Subgroup.mem_bot] at this
         rw [this, mul_one]
         exact hz.2
-      have h1 := torus_rank_lin hp hpK h2K hm hφS hφZ A hσ (isElemAbelian_mono' hB hB₂le)
+      have h1 := torus_rank_lin hp hpK h2K hm hφS hφZ A hσ (HardMathSupport.Solomon.Coordinator.Generation228.reduce_isElemAbelian_mono hB hB₂le)
         (s := 2) hB₂c hB₂S (fun y hy k hk => by
           have hsk : semiConj A σ k = k := by
             rw [semiConj_apply, hk]
@@ -626,7 +579,7 @@ theorem exists_caseLData_lin (hp : p.Prime) (hp2 : p ≠ 2) (hperf : ⁅S, S⁆ 
         have hcomm : ∀ x ∈ B₁, ∀ y ∈ Subgroup.zpowers b, x * y = y * x := fun x hx y hy =>
           hB.comm (innerDiag_le hx) (Subgroup.zpowers_le.2 hbB hy)
         conv_lhs => rw [hBb]
-        rw [GL83.CompFam.card_sup_of_commute_of_inf_eq_bot hcomm (by rwa [inf_comm]), hzc]
+        rw [Quasithin.H13.S126L26.card_sup_of_comm hcomm (by rwa [inf_comm]), hzc]
       rw [hBc, hB₁c, pow_succ, pow_succ] at h2
       have h3 : p ^ m * p * p ≤ Nat.card ψ.range * p * p := by linarith
       exact Nat.le_of_mul_le_mul_right (Nat.le_of_mul_le_mul_right h3 hp.pos) hp.pos

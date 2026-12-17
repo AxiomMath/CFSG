@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Ree.LargeReeInvolutionFusionWord
 public import CFSG.LieType.Ree.LargeReeInvolutionTCentralizer
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -326,7 +327,7 @@ theorem torusOne_conj_sylowA
     pairedTorusHom m (f4i 0) (f4i 3) s * sylowA m K a * (pairedTorusHom m (f4i 0) (f4i 3) s)⁻¹ =
       sylowA m K (largeReeSigma m (s : K) * a) := by
   obtain ⟨h24, h33⟩ := torusWeight_left_A (m := m) s
-  rw [← rankOneTorusPair_left, sylowA, sylowA, sylowX, sylowX, sylowX, sylowX, weyl_conj_mul,
+  rw [← rankOneTorusPair_left, sylowA, sylowA, sylowX, sylowX, sylowX, sylowX, aux_conj_mul,
     torusPair_conj_pinnedX m (s, 1) (sylowRoot_pos (r := 24) (by norm_num) (by norm_num)).1,
     torusPair_conj_pinnedX m (s, 1) (sylowRoot_pos (r := 33) (by norm_num) (by norm_num)).1,
     h24, h33, largeReeSigma_mul, largeReeSigma_sigma hK]
@@ -364,7 +365,7 @@ theorem torusTwo_conj_sylowB
     rw [h1', h2', zero_add, largeReeSigma, show (2 : ℤ) * 2 ^ m = ((2 * 2 ^ m : ℕ) : ℤ) by
       push_cast; ring, zpow_natCast, Units.val_pow_eq_pow_val]
   rw [← rankOneTorusPair_right, sylowB_zero_left, sylowB_zero_left, sylowX, sylowX, sylowX,
-    sylowX, weyl_conj_mul,
+    sylowX, aux_conj_mul,
     torusPair_conj_pinnedX m (1, u) (sylowRoot_pos (r := 28) (by norm_num) (by norm_num)).1,
     torusPair_conj_pinnedX m (1, u) (sylowRoot_pos (r := 30) (by norm_num) (by norm_num)).1,
     w28, w30, largeReeSigma_mul]
@@ -392,7 +393,7 @@ theorem torusOne_conj_sylowB
     rw [show ((2 : ℤ) ^ (2 * m + 1)) = 2 * (2 ^ m) ^ 2 by ring]
     ring
   rw [← rankOneTorusPair_left, sylowB_zero_left, sylowB_zero_left, sylowX, sylowX, sylowX,
-    sylowX, weyl_conj_mul,
+    sylowX, aux_conj_mul,
     torusPair_conj_pinnedX m (s, 1) (sylowRoot_pos (r := 28) (by norm_num) (by norm_num)).1,
     torusPair_conj_pinnedX m (s, 1) (sylowRoot_pos (r := 30) (by norm_num) (by norm_num)).1,
     w28, w30, largeReeSigma_mul]
@@ -414,7 +415,7 @@ theorem torusTwo_conj_sylowL
     push_cast
     rw [show ((2 : ℤ) ^ (2 * m + 1)) = 2 * (2 ^ m) ^ 2 by ring]
     ring
-  rw [← rankOneTorusPair_right, sylowL, sylowL, sylowX, sylowX, sylowX, sylowX, weyl_conj_mul,
+  rw [← rankOneTorusPair_right, sylowL, sylowL, sylowX, sylowX, sylowX, sylowX, aux_conj_mul,
     torusPair_conj_pinnedX m (1, u) (sylowRoot_pos (r := 41) (by norm_num) (by norm_num)).1,
     torusPair_conj_pinnedX m (1, u) (sylowRoot_pos (r := 45) (by norm_num) (by norm_num)).1,
     torusWeight_right_41, w45, largeReeSigma_mul]
@@ -422,7 +423,7 @@ theorem torusTwo_conj_sylowL
 theorem torusOne_mem
     (hK : Nat.card K = 2 ^ (2 * m + 1)) (s : Kˣ) :
     pairedTorusHom m (f4i 0) (f4i 3) s ∈ F4.reeFixedTorus K m :=
-  rankOneTorusOne_le hK ⟨s, rfl⟩
+  QuasithinUnique.Setup.X6.rankOneTorusOne_le_reeFixedTorus hK ⟨s, rfl⟩
 
 theorem torusTwo_mem
     (hK : Nat.card K = 2 ^ (2 * m + 1)) (u : Kˣ) :
@@ -480,3 +481,35 @@ theorem exists_torus_conj_sylowB_mul_sylowH
     largeReeSigma_pow_two_pow hK, div_mul_cancel₀ _ hi]
 
 end CFSG.LieType.Ree.LargeReeInvolution
+
+end
+
+namespace CFSG.RankThree.PartOne.SEITZRF.Unip
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.LieType.Ree.LargeReeInvolution
+variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
+
+public theorem sylowB_mem_rankOneGroupTwo (hK : Nat.card K = 2 ^ (2 * a + 1)) (b c : K) :
+    sylowB a K b c ∈ rankOneGroupTwo K a :=
+  Subgroup.subset_closure (Or.inl (Or.inl (sylowB_mem_U2 hK b c)))
+
+end CFSG.RankThree.PartOne.SEITZRF.Unip
+
+namespace CFSG.RankThree.PartOne.SEITZRF.Unip
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.LieType.Ree.LargeReeInvolution
+variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
+
+public theorem sylowA_mem_rankOneGroupOne (hK : Nat.card K = 2 ^ (2 * a + 1)) (s : K) :
+    sylowA a K s ∈ rankOneGroupOne K a :=
+  Subgroup.subset_closure (Or.inl (Or.inl (sylowA_mem_U1 hK s)))
+
+end CFSG.RankThree.PartOne.SEITZRF.Unip

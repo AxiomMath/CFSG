@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpDesc
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviSp6Hom
 public import CFSG.Quasithin.Background.A3ComponentsBasic
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTISymplectic
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -80,32 +85,12 @@ section FiniteField
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-theorem exists_natCard_eq_two_pow_of_charTwo : ∃ f : ℕ, 1 ≤ f ∧ Nat.card K = 2 ^ f := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  exact ⟨n, n.pos, by rw [Nat.card_eq_fintype_card, hn]⟩
-
-theorem exists_ringEquiv_eq_sq_of_charTwo : ∃ φ : K ≃+* K, ∀ c, φ c = c ^ 2 := by
-  obtain ⟨f, hf, hK⟩ := exists_natCard_eq_two_pow_of_charTwo (K := K)
-  obtain ⟨φ, hφ, -⟩ := finite_field_automorphism_fixed_field_cardinality Nat.prime_two hf hK
-  exact ⟨φ, hφ⟩
-
-theorem exists_pow_eq_of_charTwo (ρ : K ≃+* K) : ∃ m : ℕ, ∀ c, ρ c = c ^ 2 ^ m := by
-  obtain ⟨f, hf, hK⟩ := exists_natCard_eq_two_pow_of_charTwo (K := K)
-  obtain ⟨φ, hφ, hord, hzp, -⟩ :=
-    finite_field_automorphism_fixed_field_cardinality Nat.prime_two hf hK
-  have hfin : IsOfFinOrder φ := orderOf_pos_iff.mp (by rw [hord]; omega)
-  obtain ⟨m, hm⟩ := (Submonoid.mem_powers_iff _ _).mp
-    (hfin.mem_powers_iff_mem_zpowers.mpr (hzp ▸ Subgroup.mem_top ρ))
-  exact ⟨m, fun c => by
-    rw [← hm, CFSG.ComponentClassification.UnbalancedCatalog.SpChain.ringAut_pow_apply_of_sq hφ]⟩
-
 theorem exists_ringEquiv_comp_eq {k : Type} [Field k] [Finite k] [CharP k 2] (ι : k →+* K)
     (ρ : k ≃+* k) : ∃ ρ' : K ≃+* K, ∀ c, ρ' (ι c) = ι (ρ c) := by
-  obtain ⟨m, hm⟩ := exists_pow_eq_of_charTwo ρ
-  obtain ⟨φ, hφ⟩ := exists_ringEquiv_eq_sq_of_charTwo (K := K)
+  obtain ⟨m, hm⟩ := exists_frob_pow ρ
+  obtain ⟨φ, hφ⟩ := exists_frobenius_equiv (K := K)
   exact ⟨φ ^ m, fun c => by
-    rw [CFSG.ComponentClassification.UnbalancedCatalog.SpChain.ringAut_pow_apply_of_sq hφ, hm,
+    rw [ringAut_pow_apply_of_sq hφ, hm,
       map_pow]⟩
 
 end FiniteField
@@ -119,7 +104,7 @@ theorem exists_eq_conj_mul_fieldSp_mul_conj_inv (hr : 3 ≤ r) {σ : K ≃+* K}
     (hβi : β ∉ (MulAut.conj : StatedSp r K →* MulAut (StatedSp r K)).range) :
     ∃ h : StatedSp r K, β = MulAut.conj h * fieldSp r K σ * (MulAut.conj h)⁻¹ := by
   have : NeZero r := ⟨by omega⟩
-  obtain ⟨f, hf, hK⟩ := exists_natCard_eq_two_pow_of_charTwo (K := K)
+  obtain ⟨f, hf, hK⟩ := spFlag_card_eq_two_pow (K := K)
   set a := MulAut.congr (spProjEquiv r K) β with ha_def
   have ha : a * a = 1 := by rw [ha_def, ← map_mul, hβ, map_one]
   obtain ⟨A, ρ, hA⟩ := (automorphism_generation (K := K) hr).2 a
@@ -242,18 +227,6 @@ theorem eq_one_of_fieldSp_eq_one {r : ℕ} [NeZero r] {σ : K ≃+* K} (h : fiel
     (r := r) (K := K) (g := 1) (h := 1) (φ := σ) (ψ := 1) ?_).2
   rw [h1]
 
-theorem map_centralizer_singleton_mulEquiv' {A B : Type*} [Group A] [Group B] (f : A ≃* B)
-    (u : A) : (centralizer ({u} : Set A)).map f.toMonoidHom = centralizer ({f u} : Set B) := by
-  ext x
-  rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h1 := congrArg f h
-    rwa [map_mul, map_mul, f.apply_symm_apply] at h1
-  · intro h
-    apply f.injective
-    rw [map_mul, map_mul, f.apply_symm_apply, h]
-
 theorem not_mem_range_conj_of_range_eq_perfectCore {k : Type} [Field k] [Finite k] [CharP k 2]
     (ι : k →+* K) {σ : K ≃+* K} (hσ : orderOf σ = 2)
     (hfix : ∀ x : K, σ x = x ↔ x ∈ Set.range ι) {M : Type*} [Group M] (ψ : StatedSp 3 K ≃* M)
@@ -322,8 +295,8 @@ theorem not_mem_range_conj_of_range_eq_perfectCore {k : Type} [Field k] [Finite 
     have hχz : orderOf (χ z) = 2 := by rw [MulEquiv.orderOf_eq, hzord]
     set φC : C ≃* centralizer ({χ z} : Set (StatedProj (StatedSp 3 K))) :=
       (C.equivMapOfInjective χ.toMonoidHom χ.injective).trans
-        (MulEquiv.subgroupCongr (map_centralizer_singleton_mulEquiv' χ z)) with hφC
-    obtain ⟨f, hf, hK⟩ := exists_natCard_eq_two_pow_of_charTwo (K := K)
+        (MulEquiv.subgroupCongr (map_centralizer_singleton_eq χ z)) with hφC
+    obtain ⟨f, hf, hK⟩ := spFlag_card_eq_two_pow (K := K)
     exact even_symplectic_involution_centralizers_component_free
       hf (by norm_num) hK (χ z) hχz _ (CFSG.LocalCores.isComponent_map_mulEquiv φC hcomp)
 

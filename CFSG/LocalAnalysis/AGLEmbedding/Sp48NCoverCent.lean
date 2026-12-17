@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.Sp48NRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -21,7 +22,7 @@ theorem mul_comm_of_mem_homocyclic_nine {U : Subgroup G} {u v : G} (huU : u ∈ 
     Subgroup.eq_of_le_of_card_ge hle
       (by rw [hU, card_zpowers_sup_zpowers_of_orderOf_eq_nine hu hv huv hbot]; norm_num)
   have hset := Subgroup.coe_mul_of_left_le_normalizer_right (Subgroup.zpowers u)
-    (Subgroup.zpowers v) (zpowers_le_normalizer_zpowers_of_mul_comm huv)
+    (Subgroup.zpowers v) (OddTranspositions.PartThree.Nine.NineSixSetting.zpowers_le_normalizer_of_commute huv)
   rw [sup_comm, heq] at hset
   have hx' : x ∈ ((Subgroup.zpowers u : Set G) * (Subgroup.zpowers v : Set G)) := by
     rw [← hset]; exact hx

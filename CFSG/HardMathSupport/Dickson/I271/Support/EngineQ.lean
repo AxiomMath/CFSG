@@ -25,7 +25,7 @@ theorem le_of_isComponentOf_of_coprime_quotient {Z : Type*} [Group Z] [Finite Z]
       rw [_root_.commutator_def]
       exact Subgroup.commutator_mono le_top le_top
     exact (hLL ▸ h1).trans hab
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
     (N.subgroupOf L) with hcen | htop
   · exfalso
     have hquot : Nat.Coprime p (Nat.card (↥L ⧸ Subgroup.center ↥L)) := by

@@ -121,15 +121,6 @@ theorem fix_of_stdpair3 {K β : Subgroup G} {z t : G} (hz : IsClassicalMember3 K
   rw [mul_inv_eq_iff_eq_mul]
   exact hzt.symm
 
-theorem conjSub_mem_centralizingMembers3 (hΩ : ConjInvariant Ω) {t z : G}
-    (htz : t * z * t⁻¹ = z) {L : Subgroup G} (hL : L ∈ centralizingMembers Ω {z}) :
-    conjSub t L ∈ centralizingMembers Ω {z} := by
-  have hconj_t : centralizingMembers Ω {z} = conjSub t '' centralizingMembers Ω {z} := by
-    have := centralizingMembers_conj hΩ t z
-    rwa [htz] at this
-  have : conjSub t L ∈ conjSub t '' centralizingMembers Ω {z} := ⟨L, hL, rfl⟩
-  rwa [← hconj_t] at this
-
 variable [Finite G]
 
 theorem commute_of_conjSub_eq3 {L : Subgroup G} {w t : G} (hL : IsClassicalMember3 L w)
@@ -171,7 +162,7 @@ theorem commutes_iff_le_centralizer3 (hMFZ : RouteD.Gaps.FundNoncentral 3) {ι :
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact h x hx t hwβ.mem
   · intro h
-    have hβt : β ∈ centralizingMembers Ω {t} := ⟨hβ, isSubnormal_le hwβ.subnormal⟩
+    have hβt : β ∈ centralizingMembers Ω {t} := ⟨hβ, Open.IsSubnormal.le hwβ.subnormal⟩
     have hNt : N ∈ centralizingMembers Ω {t} := ⟨hN, h⟩
     rcases commutes_or_eq_of_involution3 hMFZ hΩ hex hP1 hO3 Dt hβt hNt hwβ with hc | he
     · exact hc.symm
@@ -222,7 +213,7 @@ theorem ACtx3.partner_pattern {m : ℕ} (c : ACtx3 m Ω K z) (hm : 4 ≤ m) (nd 
   have attach := fun (N : Subgroup G) (hN : N ∈ Ω) (hNK : Commutes N K) =>
     c.commutes_partner_iff hMFZ D hsingle hβ hwβ hnK hN hNK
   have hmemΩz : ∀ L ∈ centralizingMembers Ω {z}, conjSub t L ∈ centralizingMembers Ω {z} :=
-    fun L hL => conjSub_mem_centralizingMembers3 hconj htz hL
+    fun L hL => TypeEPattern.conjSub_mem_centralizingMembers hconj htz hL
   set σ := locAut hconj htz with hσdef
   have hσ2 : ∀ y, σ (σ y) = y := locAut_locAut hconj htz htt
   set ψ := c.d.ψ with hψ
@@ -230,7 +221,7 @@ theorem ACtx3.partner_pattern {m : ℕ} (c : ACtx3 m Ω K z) (hm : 4 ≤ m) (nd 
     have := c.hz.conj t
     rwa [htz] at this
   have hmem : conjSub t K ∈ centralizingMembers Ω {z} :=
-    ⟨hconj t K c.hK, isSubnormal_le hcK.subnormal⟩
+    ⟨hconj t K c.hK, Open.IsSubnormal.le hcK.subnormal⟩
   have hKt : conjSub t K = K :=
     eq_of_locImg_le_Q₀3 c.hm hΩ hex c.hK c.hz c.hP1 c.hO3 c.d hmem
       (locImg_self_le_Q₀3 c.hm (hconj t K c.hK) hcK c.d)
@@ -288,9 +279,9 @@ theorem ACtx3.partner_pattern {m : ℕ} (c : ACtx3 m Ω K z) (hm : 4 ≤ m) (nd 
       obtain ⟨_, ⟨A, rfl⟩, rfl⟩ := ha
       exact hcon A
     have hle := (locAut_fixed_iff3 hΩ hex c.hP1 c.hO3 htz (nd.mem 0 (by omega))).mpr hfx
-    exact hfirst (Gaps.commutes_symm
+    exact hfirst (Commutes.symm
       ((attach (nd.j 0) (nd.mem 0 (by omega)).1
-        (Gaps.commutes_symm (nd.commK 0 (by omega)))).mpr hle))
+        (Commutes.symm (nd.commK 0 (by omega)))).mpr hle))
   exact partner_pattern_amb3 card_gf3 hm hcl ψ c.d.ker_le σ hσ2 hstab hfix hmove
 
 theorem ACtx3.partner_normalizes_nodes {m : ℕ} (c : ACtx3 m Ω K z) (hm : 4 ≤ m) (nd : Nodes3 c)
@@ -330,7 +321,7 @@ theorem ACtx3.partner_normalizes_nodes {m : ℕ} (c : ACtx3 m Ω K z) (hm : 4 �
     map_eq_of_involutive σ hσ2 _ hsub
   have h1 := locAut_locImg hconj htz (nd.j a)
   rw [hmapeq] at h1
-  exact locImg_injOn3 hΩ hex c.hP1 c.hO3 (conjSub_mem_centralizingMembers3 hconj htz (nd.mem a ha))
+  exact locImg_injOn3 hΩ hex c.hP1 c.hO3 (TypeEPattern.conjSub_mem_centralizingMembers hconj htz (nd.mem a ha))
     (nd.mem a ha) h1.symm
 
 end Partner

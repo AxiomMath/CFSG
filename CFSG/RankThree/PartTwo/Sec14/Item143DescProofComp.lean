@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec12.Item122
 import CFSG.RankThree.PartTwo.Sec4.Item413Cases
 import CFSG.RankThree.PartTwo.KFacts.KS14HJBasic
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -61,7 +62,7 @@ theorem false_of_isSLThreePiAt {K : Type} [Group K] [Finite K]
       (Multiplicative (ZMod 3)))
     {q : ℕ} (hq : Sec4.IsSLThreePiAt K q) : False := by
   have hZ : Nat.card (Subgroup.center K) = 3 :=
-    Sec12.card_center_eq_three_of_isSLThreePi ⟨q, hq⟩
+    Sec13.card_center_of_isSLThreePi ⟨q, hq⟩
   obtain ⟨-, -, hθ3, -⟩ :=
     solvable_prime_complement_core_characterization (H := K) Nat.prime_three
   have hdvd : Nat.card (aschbacherSolvableCore 3 K) ∣ 3 := by

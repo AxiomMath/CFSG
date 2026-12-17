@@ -2,9 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.TC7U43Defs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43Tables
-public import Certificates.Certificate27270
 public import CFSG.LieType.Multipliers.U43
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import Certificates.Kernel.U43Seven.Glue
 
 public section
 
@@ -34,18 +35,6 @@ theorem exists_conj_mem_zpowers {H : Type*} [Group H] [Finite H] {p : ℕ} [Fact
   rw [h2] at h1
   simpa using h1
 
-theorem centralizer_eq_of_zpowers_eq {M : Type*} [Group M] {x z : M}
-    (h : zpowers x = zpowers z) : centralizer ({x} : Set M) = centralizer ({z} : Set M) := by
-  have key : ∀ {x z : M}, zpowers z ≤ zpowers x →
-      centralizer ({x} : Set M) ≤ centralizer ({z} : Set M) := by
-    intro x z hle g hg
-    rw [mem_centralizer_singleton_iff] at hg ⊢
-    obtain ⟨m, hm⟩ := mem_zpowers_iff.1 (hle (mem_zpowers z))
-    have hc : Commute g x := hg
-    rw [← hm]
-    exact (hc.zpow_right m).eq
-  exact le_antisymm (key h.ge) (key h.le)
-
 theorem mem_of_coprime_card_quotient {Γ : Type*} [Group Γ] [Finite Γ] (N : Subgroup Γ)
     [N.Normal] {n : ℕ} (hn : Nat.card (Γ ⧸ N) ∣ n) {g : Γ} (hg : Nat.Coprime (orderOf g) n) :
     g ∈ N := by
@@ -62,7 +51,7 @@ theorem w7_facts :
     isInvA 820 w7Arr (invCand 820 w7Arr) = true ∧ inP w7Arr = true ∧
     eqA 820 (powA 820 w7Arr 7) (idA 820) = true ∧ eqA 820 w7Arr (idA 820) = false ∧
     countW (commW (idA 820) [w7Arr]) blocks [] = 7 := by
-  have h := Certificates.certificate27270
+  have h := CertificateChecks.KernelU43Seven.G.w7Check_true
   simp only [w7Check, Bool.and_eq_true, Bool.not_eq_true', beq_iff_eq] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   exact ⟨h1, h2, h3, h4, h5⟩
@@ -114,7 +103,7 @@ theorem card_inf_centralizer_of_orderOf_seven
     rw [card_P]
     have h : (3265920 : ℕ) = 7 * 466560 := by norm_num
     rw [h, Nat.factorization_mul (by norm_num) (by norm_num)]
-    simp only [Finsupp.add_apply]
+    simp only [add_apply]
     have h1 : (Nat.factorization 7) 7 = 1 := Nat.Prime.factorization_self (by norm_num)
     have h2 : (Nat.factorization 466560) 7 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)

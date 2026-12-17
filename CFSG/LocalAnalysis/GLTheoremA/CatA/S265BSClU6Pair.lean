@@ -22,7 +22,7 @@ theorem exists_layer_pair_u6 (h : UnitaryFieldData 2 1 K)
     (hy1 : y ≠ 1) (hdy : d * y = y * d) (hV2 : IsPGroup 2 V) (hV : V ≠ ⊥)
     (hVD : V ≤ primeFormD h (idGram K 6)) (hAV : ∀ a ∈ A, ∀ v ∈ V, a * v * a⁻¹ ∈ V) :
     ∃ e ∈ A, e * y ≠ y * e ∧ GLAPLayer 3 (fixSubgroup d ⊓ fixSubgroup e) ≠ ⊥ := by
-  obtain ⟨ω, hζ⟩ := CFSG.RankThree.PartOne.KCUnitaryPlane.exists_primitiveRoot_of_dvd h
+  obtain ⟨ω, hζ⟩ := RankThree.PartOne.KFU.exists_isPrimitiveRoot h
     Nat.prime_three (by norm_num)
   have hω : ω ^ 2 + ω + 1 = 0 := by
     have e1 : (ω - 1) * (ω ^ 2 + ω + 1) = ω ^ 3 - 1 := by ring

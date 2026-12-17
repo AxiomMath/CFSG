@@ -6,8 +6,9 @@ public import Certificates.Kernel.SporSch.J4S.NoCPBase
 public import Certificates.Kernel.SporSch.J4S.NoCK
 public import Certificates.Kernel.SporSch.J4S.Form
 import CFSG.Certificates.Kernel.Common.Harness
-import CFSG.Certificates.Kernel.SporSch.J4SBfsProved
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Core
+import CFSG.Init.Prelude
 
 public section
 
@@ -50,8 +51,8 @@ theorem facts : (∀ l < 7,
   · intro i hi i' hi' e
     rw [hpt i hi, hpt i' hi'] at e
     have h := allN_spec (allN_spec tdo i hi) i' hi'
-    have e' : Nat.beq (Nat.xor (J4O14.PT i) 1) (J4O14.PT i') = true := beq_iff.2 e
-    rw [bIf_t e'] at h
+    have e' : Nat.beq (Nat.xor (J4O14.PT i) 1) (J4O14.PT i') = true := CFSG.beq_eq_true.2 e
+    rw [CFSG.q125bIfT e'] at h
     rw [hpt i hi]
     exact memL_iff.1 h
   · intro j hj hj1
@@ -64,9 +65,9 @@ theorem facts : (∀ l < 7,
     rw [List.mem_range] at hi hi'
     refine ⟨List.any_eq_true.2 ⟨i, List.mem_range.2 hi, ?_⟩,
       List.any_eq_true.2 ⟨i', List.mem_range.2 hi', ?_⟩⟩
-    · rw [hpt i hi, beq_iff.1 e1]
+    · rw [hpt i hi, CFSG.beq_eq_true.1 e1]
       simp
-    · rw [hpt i' hi', beq_iff.1 e2]
+    · rw [hpt i' hi', CFSG.beq_eq_true.1 e2]
       simp
   · intro l hl hl1 i hi hm
     have h := allN_spec (allN_spec tdd (l - 1) (by omega)) i hi
@@ -81,9 +82,9 @@ theorem facts : (∀ l < 7,
     have hl := hl7 e he
     obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 hk
     rw [rv_get hl, app11W_eq]
-    refine ⟨beq_iff.1 h1, fun a ha => ?_⟩
+    refine ⟨CFSG.beq_eq_true.1 h1, fun a ha => ?_⟩
     rw [app11W_eq, etaV_eq]
-    exact beq_iff.1 (allL_iff.1 h2 a ha)
+    exact CFSG.beq_eq_true.1 (allL_iff.1 h2 a ha)
 
 end CertificateChecks.KernelSporSch.J4NoCP
 

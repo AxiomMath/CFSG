@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three.SpPair
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three.Map
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Invol.SpQv
+import CFSG.Mathlib.Algebra.Module.LinearMap.DivisionRing
 
 public section
 
@@ -17,94 +18,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
   (unipSp spForm spN spT isSp_spN spN_mul_self spT_mul_spT spForm_swap spForm_self)
 
 variable {r : ℕ} {K : Type} [Field K]
-
-private lemma spForm_add_right (y z w : Fin r ⊕ Fin r → K) :
-    spForm y (z + w) = spForm y z + spForm y w := by
-  simp [spForm, Matrix.mulVec_add, dotProduct_add]
-
-private lemma spForm_smul_right (y z : Fin r ⊕ Fin r → K) (c : K) :
-    spForm y (c • z) = c * spForm y z := by
-  simp [spForm, Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul]
-
-private theorem spT_smul_left (c : K) (a b : Fin r ⊕ Fin r → K) :
-    spT (c • a) b = c • spT a b := by
-  simp only [spT, Matrix.mulVec_smul, Matrix.vecMulVec_smul]
-
-private theorem spT_smul_right (c : K) (a b : Fin r ⊕ Fin r → K) :
-    spT b (c • a) = c • spT b a := by
-  simp only [spT, Matrix.smul_vecMulVec]
-
-private theorem spN_smul_self (κ : K) (v : Fin r ⊕ Fin r → K) :
-    spN v (κ • v) = (2 * κ) • spT v v := by
-  rw [spN, spT_smul_left, spT_smul_right, ← add_smul, ← two_mul]
-
-private theorem spT_self_mul_spN_of_orth {v c : Fin r ⊕ Fin r → K} (hvc : spForm v c = 0) :
-    spT v v * spN v c = 0 := by
-  rw [spN, Matrix.mul_add, spT_mul_spT, spT_mul_spT, spForm_self, spForm_swap v c, hvc,
-    neg_zero]
-  simp
-
-private theorem spN_mul_spN_of_orth {v c c' : Fin r ⊕ Fin r → K} (hvc : spForm v c = 0)
-    (hvc' : spForm v c' = 0) : spN v c * spN v c' = spForm c' c • spT v v := by
-  rw [spN, spN, Matrix.add_mul, Matrix.mul_add, Matrix.mul_add]
-  simp only [spT_mul_spT, hvc, spForm_self, spForm_swap v c', hvc', neg_zero, zero_smul,
-    zero_add, add_zero]
-
-private theorem spT_self_ne_zero {v : Fin r ⊕ Fin r → K} (hv : v ≠ 0) : spT v v ≠ 0 := by
-  obtain ⟨y, hy⟩ : ∃ y, spForm y v ≠ 0 := by
-    obtain ⟨y, -, hy⟩ := exists_spForm_sep (S := (∅ : Set (Fin r ⊕ Fin r → K))) (c := v)
-      (by simpa using hv)
-    exact ⟨y, by rw [spForm_swap, hy]; norm_num⟩
-  intro h
-  have h2 : spT v v *ᵥ y = 0 := by rw [h, Matrix.zero_mulVec]
-  rw [spT_mulVec] at h2
-  rcases smul_eq_zero.mp h2 with h3 | h3
-  · exact hy h3
-  · exact hv h3
-
-private theorem exists_orth_notMem_span (hr : 2 ≤ r) {v : Fin r ⊕ Fin r → K} (hv : v ≠ 0) :
-    ∃ e : Fin r ⊕ Fin r → K, spForm v e = 0 ∧ e ∉ Submodule.span K {v} := by
-  classical
-  obtain ⟨y, -, hy⟩ := exists_spForm_sep (S := (∅ : Set (Fin r ⊕ Fin r → K))) (c := v)
-    (by simpa using hv)
-  let φ : (Fin r ⊕ Fin r → K) →ₗ[K] K :=
-    { toFun := fun z => spForm v z
-      map_add' := by intro a b; simp [spForm, Matrix.mulVec_add, dotProduct_add]
-      map_smul' := by
-        intro c a
-        simp [spForm, Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul] }
-  have hφ : ∀ z, φ z = spForm v z := fun _ => rfl
-  have hφy : φ y = 1 := by rw [hφ]; exact hy
-  have hφne : φ ≠ 0 := fun h0 => by rw [h0] at hφy; exact one_ne_zero hφy.symm
-  have hfin : Module.finrank K (LinearMap.ker φ) + 1 = Module.finrank K (Fin r ⊕ Fin r → K) :=
-    Module.Dual.finrank_ker_add_one_of_ne_zero hφne
-  have hV : Module.finrank K (Fin r ⊕ Fin r → K) = 2 * r := by
-    rw [Module.finrank_pi, Fintype.card_sum, Fintype.card_fin]
-    omega
-  have hle : Submodule.span K {v} ≤ LinearMap.ker φ := by
-    rw [Submodule.span_le]
-    intro a ha
-    rw [Set.mem_singleton_iff] at ha
-    rw [ha, SetLike.mem_coe, LinearMap.mem_ker, hφ]
-    exact spForm_self v
-  have hlt : Module.finrank K (Submodule.span K {v}) < Module.finrank K (LinearMap.ker φ) := by
-    rw [finrank_span_singleton hv]
-    omega
-  obtain ⟨-, e, he1, he2⟩ :=
-    IsConcreteLE.lt_iff_le_and_exists.mp (Submodule.lt_of_le_of_finrank_lt_finrank hle hlt)
-  exact ⟨e, by rw [← hφ]; exact LinearMap.mem_ker.mp he1, he2⟩
-
-private lemma mem_span_three {V : Type} [AddCommGroup V] [Module K V] (v e g x : V)
-    (h : x ∈ Submodule.span K ({v, e, g} : Set V)) :
-    ∃ α β γ : K, x = α • v + β • e + γ • g := by
-  rw [show ({v, e, g} : Set V) = insert v (insert e {g}) by simp] at h
-  rw [Submodule.mem_span_insert] at h
-  obtain ⟨α, z, hz, rfl⟩ := h
-  rw [Submodule.mem_span_insert] at hz
-  obtain ⟨β, w, hw, rfl⟩ := hz
-  rw [Submodule.mem_span_singleton] at hw
-  obtain ⟨γ, rfl⟩ := hw
-  exact ⟨α, β, γ, by rw [add_assoc]⟩
 
 private def tripleForm (v u f : Fin r ⊕ Fin r → K) :
     (Fin r ⊕ Fin r → K) →ₗ[K] K × K × K where
@@ -172,7 +85,7 @@ private theorem exists_orth_three (hr : 3 ≤ r) {v u f : Fin r ⊕ Fin r → K}
     rw [hfinInf]
     omega
   obtain ⟨-, e, he1, he2⟩ :=
-    IsConcreteLE.lt_iff_le_and_exists.mp (Submodule.lt_of_le_of_finrank_lt_finrank inf_le_left hlt)
+    lt_iff_le_and_exists_mem_notMem.mp (Submodule.lt_of_le_of_finrank_lt_finrank inf_le_left hlt)
   obtain ⟨hv0, hu0, hf0⟩ := (hker e).mp he1
   refine ⟨e, hv0, hu0, hf0, fun heS => he2 ⟨he1, heS⟩⟩
 
@@ -290,7 +203,7 @@ theorem good_unipSp_spN_three [Finite K] (hK : Nat.card K = 3) (hr : 3 ≤ r)
       rintro rfl
       rw [zero_smul] at hκ
       exact hu hκ.symm
-    obtain ⟨e, hve, hespan⟩ := exists_orth_notMem_span (by omega) hv
+    obtain ⟨e, hve, hespan⟩ := TenFive.exists_orth_notMem_span (by omega) hv
     obtain ⟨f, ι₁, ι₂, hvf, hef, hι₁, hι₂, hcomm, hceneq, hι1, hlast⟩ :=
       exists_heis_pair_orth hr h2 hv hve hespan
     have hEq : (-κ) • (spN v e * spN v f - spN v f * spN v e) = spN v u := by

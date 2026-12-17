@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2Struct
 public import CFSG.GH74.GLS.C3.Layer1.Th2A7
 public import CFSG.GH74.GLS.C3.Layer1.Th2Dih
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -61,11 +62,6 @@ theorem isS_sup_iff [Finite G] {P Q : Subgroup G} (h : CommDisj P Q) (hP : RankT
       2 ≤ pRank 2 ↥E ∧ B = U ⊔ E :=
   isS_sup_iff_add_two h hP 2 B
 
-theorem isElementaryAbelian_bot' : CFSG.IsElementaryAbelian 2 ↥(⊥ : Subgroup G) :=
-  C3.Layer1.Back.isElementaryAbelian_of_forall
-    (fun u hu v hv => by simp [Subgroup.mem_bot.1 hu, Subgroup.mem_bot.1 hv])
-    (fun u hu => by simp [Subgroup.mem_bot.1 hu])
-
 theorem isKBal_cj [Finite G] {k : ℕ} {A : Subgroup G} (g : G) (h : IsKBal k A) :
     IsKBal k (cj g A) := by
   intro D hD a ha ha1
@@ -112,7 +108,7 @@ variable {G : Type} [Group G] {x y : G} {K T S : Subgroup G}
 
 theorem exists_isFourSub_of_rankTwoShape {P : Subgroup G} (hP : RankTwoShape P) :
     ∃ U : Subgroup G, IsFourSub P U := by
-  obtain ⟨U, -, hU⟩ := hP.2.1 ⊥ bot_le isElementaryAbelian_bot'
+  obtain ⟨U, -, hU⟩ := hP.2.1 ⊥ bot_le isElementaryAbelian_bot
   exact ⟨U, hU⟩
 
 theorem false_of_three_le_rank_Q [Finite G] (hG : C3Hyp G) (h : Th2Std x y K T S)
@@ -185,7 +181,7 @@ theorem conn_A7_3c [Finite G] (h : Th2Std x y K T S)
       obtain ⟨U, hU, E, hE, hrk, rfl⟩ := (isS_sup_iff hPQ hP B').1 hSn
       have hDU : D ≤ U := by
         intro d hd
-        obtain ⟨u, hu, e, he, hde⟩ := exists_mul_of_mem_sup_of_commute
+        obtain ⟨u, hu, e, he, hde⟩ := exists_mul_of_mem_sup_of_comm
           (fun k hk l hl => hPQ.comm k (hU.1 hk) l (hE.1 hl)) (hDB hd)
         have h1 := hPQ.mul_cancel (hD.1 hd) (hU.1 hu) (one_mem _) (hE.1 he)
           (by rw [mul_one]; exact hde)
@@ -211,7 +207,7 @@ theorem conn_A7_3c [Finite G] (h : Th2Std x y K T S)
   intro p hp
   have hp' := (hPQ.mem_projP_iff).1 hp
   obtain ⟨hpP, q, hq, hpq⟩ := hp'
-  obtain ⟨d, hd, q', hq', e⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨d, hd, q', hq', e⟩ := exists_mul_of_mem_sup_of_comm
     (fun k hk l hl => hPQ.comm k (hD₀.1 hk) l hl) (hXle (hA'X hpq))
   have h1 := hPQ.mul_cancel hpP (hD₀.1 hd) hq hq' e
   rw [h1.1]; exact hd
@@ -233,7 +229,7 @@ theorem row3a_BT_eq_fam [Finite G] {x y : G} {K T S : Subgroup G}
       (isS_sup_iff_add_two hPQ hP 3 B).1 hSn
     have hDU : D ≤ U := by
       intro d hd
-      obtain ⟨u, hu, e, he, hde⟩ := exists_mul_of_mem_sup_of_commute
+      obtain ⟨u, hu, e, he, hde⟩ := exists_mul_of_mem_sup_of_comm
         (fun k hk l hl => hPQ.comm k (hU.1 hk) l (hE.1 hl)) (hDB hd)
       have h1 := hPQ.mul_cancel (hD.1 hd) (hU.1 hu) (one_mem _) (hE.1 he)
         (by rw [mul_one]; exact hde)

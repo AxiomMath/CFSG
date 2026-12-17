@@ -6,6 +6,9 @@ public import CFSG.ThirdParty.BrauerInduction.Background.Group.Conjugacy
 public import CFSG.Timmesfeld.Defs
 public import CFSG.Mathlib.GroupTheory.CardTwo
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -14,8 +17,6 @@ namespace CFSG.LieType.HighestRoot
 open CFSG.LieType.RootSystem CFSG.LieType.Steinberg CFSG.LieType.Universal
   CFSG.LieType.CurtisTits
 open CFSG.ClassicalInvolution.ModelFacts (IsIrreducible)
-open CFSG.GroupTheory (eq_of_mem_of_card_eq_two eq_one_or_eq_of_mem_of_card_eq_two
-  orderOf_eq_two_of_mem_of_card_eq_two)
 open scoped commutatorElement
 
 theorem odd_orderOf_mul_of_conj_eq {G : Type*} [Group G] {x y m : G} (hx : x * x = 1)
@@ -180,11 +181,11 @@ theorem odd_orderOf_mul_of_card_rootGroup_eq_two
     apply hx1
     apply (MulAut.conj m).injective
     simpa [MulAut.conj_apply] using h
-  have hmxy : m * x * m⁻¹ = y := eq_of_mem_of_card_eq_two h2neg hmx hy hmx1 hy1
+  have hmxy : m * x * m⁻¹ = y := Multipliers.L34Upper.eq_of_card_two h2neg hmx hy hmx1 hy1
   have hx2 : x * x = 1 := by
-    rw [← pow_two, ← orderOf_eq_two_of_mem_of_card_eq_two h2 hx hx1, pow_orderOf_eq_one]
+    rw [← pow_two, ← orderOf_eq_two_of_card_two h2 hx hx1, pow_orderOf_eq_one]
   have hy2 : y * y = 1 := by
-    rw [← pow_two, ← orderOf_eq_two_of_mem_of_card_eq_two h2neg hy hy1, pow_orderOf_eq_one]
+    rw [← pow_two, ← orderOf_eq_two_of_card_two h2neg hy hy1, pow_orderOf_eq_one]
   have hm_closure : m ∈ Subgroup.closure ({x, y} : Set K) := by
     have hle : D.rootGroup r ⊔ D.rootGroup (-r) ≤ Subgroup.closure ({x, y} : Set K) := by
       apply sup_le
@@ -433,7 +434,7 @@ theorem mem_borel_conj_eq (hct : IsCTGroupDatum cs ρ D.roots D.rootGroup n H)
     apply hx1
     calc x₀ = b⁻¹ * (b * x₀ * b⁻¹) * b := by group
       _ = 1 := by rw [hv, mul_one, inv_mul_cancel]
-  exact eq_of_mem_of_card_eq_two h2 hmem hx₀ hmem1 hx1
+  exact Multipliers.L34Upper.eq_of_card_two h2 hmem hx₀ hmem1 hx1
 
 theorem exists_mem_borel_conj_eq (hct : IsCTGroupDatum cs ρ D.roots D.rootGroup n H)
     (hext : SteinbergExtras D n H) (hN : DivisibleNormalizes D) {r : Fin D.rank → ℤ}
@@ -470,7 +471,7 @@ private theorem key_weyl (hct : IsCTGroupDatum cs ρ D.roots D.rootGroup n H)
   have hzmem : z ∈ D.rootGroup δ := by
     rw [hδdef, hzdef]
     exact (actsAs_nrep hct w).conj_mem hr.mem_roots hx₀
-  have hxord : orderOf x₀ = 2 := orderOf_eq_two_of_mem_of_card_eq_two h2 hx₀ hx₀1
+  have hxord : orderOf x₀ = 2 := orderOf_eq_two_of_card_two h2 hx₀ hx₀1
   have hx2 : x₀ * x₀ = 1 := by
     have h := pow_orderOf_eq_one x₀
     rwa [hxord, pow_two] at h
@@ -494,7 +495,7 @@ private theorem key_weyl (hct : IsCTGroupDatum cs ρ D.roots D.rootGroup n H)
       exact (actsAs_nrep hct w) r hr.mem_roots
     rw [← hmap, Subgroup.card_map_of_injective (MulAut.conj (nrep hct w)).injective, h2]
   by_cases hδr : δ = r
-  · have hzx : z = x₀ := eq_of_mem_of_card_eq_two h2 (hδr ▸ hzmem) hx₀ hz1 hx₀1
+  · have hzx : z = x₀ := Multipliers.L34Upper.eq_of_card_two h2 (hδr ▸ hzmem) hx₀ hz1 hx₀1
     have h1 : x₀ * z = 1 := by rw [hzx, hx2]
     refine ⟨Or.inr (Or.inr ?_), ?_⟩
     · rw [h1, orderOf_one]
@@ -646,7 +647,7 @@ theorem isRootInvolutionSet_conj_rootGroup (hct : IsCTGroupDatum cs ρ D.roots D
     {r : Fin D.rank → ℤ} (hr : IsHighestRoot D r) (h2 : Nat.card (D.rootGroup r) = 2)
     {x₀ : K} (hx₀ : x₀ ∈ D.rootGroup r) (hx₀1 : x₀ ≠ 1) :
     CFSG.Timmesfeld.IsRootInvolutionSet {g : K | IsConj x₀ g} := by
-  have hxord : orderOf x₀ = 2 := orderOf_eq_two_of_mem_of_card_eq_two h2 hx₀ hx₀1
+  have hxord : orderOf x₀ = 2 := orderOf_eq_two_of_card_two h2 hx₀ hx₀1
   have hN : DivisibleNormalizes D := divisibleNormalizes_of_divisible_eq_empty hdiv
   refine ⟨?_, ?_, ?_⟩
   · intro d hd

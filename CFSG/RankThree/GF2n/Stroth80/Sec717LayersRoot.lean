@@ -169,9 +169,9 @@ theorem Ctx.sec717_T_eq_image (hZcard : Sec7ZCardStatement) (hZc : Sec7CentreMpS
   obtain ⟨s, hsZ0, hsQ⟩ := sec7_exists_Z0_not_Q hZcard hc hs hZ0
   have hsM : s ∈ M := hc.centre_le_M t hZ0 hsZ0
   have hsbar : QuotientGroup.mk' (Q.subgroupOf M) ⟨s, hsM⟩ ∈ bar M Q Z0 :=
-    (mk_mem_bar_iff_sec4 hQZ0 _).mpr hsZ0
+    (mk_mem_bar_iff hQZ0 _).mpr hsZ0
   have hsH : QuotientGroup.mk' (Q.subgroupOf M) ⟨s, hsM⟩ ∈ bar M Q (H0 M Z) :=
-    (mk_mem_bar_iff_sec4 hQH _).mpr ((hc.Rt_le_H0 t) (hZ0.le hsZ0))
+    (mk_mem_bar_iff hQH _).mpr ((hc.Rt_le_H0 t) (hZ0.le hsZ0))
   have ha₀V : (⟨_, hsH⟩ : ↥(bar M Q (H0 M Z))) ∈ (bar M Q Z0).subgroupOf (bar M Q (H0 M Z)) :=
     Subgroup.mem_subgroupOf.mpr hsbar
   have ha₀1 : (⟨_, hsH⟩ : ↥(bar M Q (H0 M Z))) ≠ 1 := fun h => hsQ (Subgroup.mem_subgroupOf.mp
@@ -276,14 +276,14 @@ theorem Ctx.sec717_exists_transport (hZcard : Sec7ZCardStatement) (hZc : Sec7Cen
       rw [hρ]
       exact hA
     have hxH : QuotientGroup.mk' (Q.subgroupOf M) ⟨(x : G), hc.Rt_le_M t x.2⟩ ∈
-        bar M Q (H0 M Z) := (mk_mem_bar_iff_sec4 hQH _).mpr (hc.Rt_le_H0 t x.2)
-    refine ⟨⟨_, hxH⟩, Subgroup.mem_subgroupOf.mpr ((mk_mem_bar_iff_sec4 hQR _).mpr x.2),
+        bar M Q (H0 M Z) := (mk_mem_bar_iff hQH _).mpr (hc.Rt_le_H0 t x.2)
+    refine ⟨⟨_, hxH⟩, Subgroup.mem_subgroupOf.mpr ((mk_mem_bar_iff hQR _).mpr x.2),
       fun u => ?_⟩
     rw [← hx]
     exact hequiv x hxH u
   · obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) (r : Mbar M Q)
     have hyR : (y : G) ∈ Rt M (LB M Q B) t :=
-      (mk_mem_bar_iff_sec4 hQR y).mp (hy ▸ Subgroup.mem_subgroupOf.mp hr)
+      (mk_mem_bar_iff hQR y).mp (hy ▸ Subgroup.mem_subgroupOf.mp hr)
     have hyH : QuotientGroup.mk' (Q.subgroupOf M) ⟨((⟨(y : G), hyR⟩ : ↥(Rt M (LB M Q B) t)) : G),
         hc.Rt_le_M t hyR⟩ ∈ bar M Q (H0 M Z) := hy ▸ r.2
     have hr' : r = ⟨_, hyH⟩ := Subtype.ext hy.symm
@@ -323,9 +323,9 @@ theorem Ctx.sec717_rootGroup (hZcard : Sec7ZCardStatement) (hZc : Sec7CentreMpSt
     obtain ⟨x, hx⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) (r : Mbar M Q)
     obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) (a : Mbar M Q)
     have hxR : (x : G) ∈ Rt M (LB M Q B) t :=
-      (mk_mem_bar_iff_sec4 hQR x).mp (hx ▸ Subgroup.mem_subgroupOf.mp hr)
+      (mk_mem_bar_iff hQR x).mp (hx ▸ Subgroup.mem_subgroupOf.mp hr)
     have hyZ : (y : G) ∈ Z0 :=
-      (mk_mem_bar_iff_sec4 hQZ0 y).mp (hy ▸ Subgroup.mem_subgroupOf.mp ha)
+      (mk_mem_bar_iff hQZ0 y).mp (hy ▸ Subgroup.mem_subgroupOf.mp ha)
     have hyx : ⁅(y : G), (x : G)⁆ ∈ Q := ((hZ0 y).mp hyZ).2 x hxR
     have hq : ⁅y, x⁆ ∈ Q.subgroupOf M := by
       rw [Subgroup.mem_subgroupOf]
@@ -343,7 +343,7 @@ theorem Ctx.sec717_rootGroup (hZcard : Sec7ZCardStatement) (hZc : Sec7CentreMpSt
   have hVcard : Nat.card ↥((bar M Q Z0).subgroupOf (bar M Q (H0 M Z))) = Nat.card K := by
     have hle : bar M Q Z0 ≤ bar M Q (H0 M Z) := bar_mono' (hZ0.le.trans (hc.Rt_le_H0 t))
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv, hM.card]
-    have h := bar_card_mul_card_of_le (M := M) (S := Z0) hQZ0 (hc.centre_le_M t hZ0)
+    have h := Tim37.card_bar_mul_card_of_le (M := M) (S := Z0) hQZ0 (hc.centre_le_M t hZ0)
     rw [hZcard G M Q Z B hc n t hs Z0 hZ0, Nat.mul_comm (Nat.card Q) (Nat.card Z)] at h
     exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h
   exact opm_eq_smul_of_transport (addCommutantScalar_statedOmegaPlus le_rfl) hKK.symm φ hcent hT
@@ -408,8 +408,8 @@ theorem Ctx.sec717_fixed_P_mod_T (h34 : Stroth34Statement) (hZcard : Sec7ZCardSt
     intro l hl
     have hlM : l ∈ M := hc.Rt_le_M t hl
     have hlH : QuotientGroup.mk' (Q.subgroupOf M) ⟨l, hlM⟩ ∈ bar M Q (H0 M Z) :=
-      (mk_mem_bar_iff_sec4 hQH _).mpr (hc.Rt_le_H0 t hl)
-    have h := hfix ⟨_, hlH⟩ (Subgroup.mem_subgroupOf.mpr ((mk_mem_bar_iff_sec4 hQR _).mpr hl))
+      (mk_mem_bar_iff hQH _).mpr (hc.Rt_le_H0 t hl)
+    have h := hfix ⟨_, hlH⟩ (Subgroup.mem_subgroupOf.mpr ((mk_mem_bar_iff hQR _).mpr hl))
     rw [opm_apply, ← hφπ ⟨l, hlM⟩ hlH x hxQ] at h
     have hlx : l * x * l⁻¹ ∈ Q := hQM l hlM x hxQ
     have hcQ : ⁅l, x⁆ ∈ Q := by

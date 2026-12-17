@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.T9Shape
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -21,7 +23,7 @@ theorem t9_triv_of_inv {N4 : T2N4 G} {u : G} (h : T6Ctx N4.toT2N3 u N4.p) (hS6 :
   have h3 : x * x = 1 := by
     calc x * x = x * x⁻¹ := by rw [← h1]
       _ = 1 := by group
-  have hodd := t6_odd_of_pGroup h.prime h.p_ne_two hS6.P_pGroup hxP
+  have hodd := odd_orderOf_of_isPGroup h.prime h.p_ne_two hS6.P_pGroup hxP
   have hdvd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h3)
   rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h4 | h4
   · exact orderOf_eq_one_iff.1 h4
@@ -33,7 +35,7 @@ theorem t9_inv_X₁X₂ {N4 : T2N4 G} {u : G} (h : T6Ctx N4.toT2N3 u N4.p) {v : 
   intro x hx
   have hX₁K : N4.X₁ ≤ N4.K₁ := X₁_le_K₁ h
   have hX₂K : N4.X₂ ≤ N4.K₂ := by rw [h.sec5.loc.K₂_eq]; exact le_sup_left
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm (fun x hx y hy =>
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm' (fun x hx y hy =>
     h.sec5.loc.K_comm x (hX₁K hx) y (hX₂K hy)) x).1 hx
   have hab : a * b = b * a := h.sec5.loc.K_comm a (hX₁K ha) b (hX₂K hb)
   calc v * (a * b) * v⁻¹ = (v * a * v⁻¹) * (v * b * v⁻¹) := by group

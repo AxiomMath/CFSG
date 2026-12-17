@@ -54,7 +54,7 @@ theorem conjQ_hPair_rStar (i : Fin 24) : conjQ (hPair i) Short.rStar = Short.rSt
 
 theorem hElt_mem_Jstar (i : Fin 24) : hElt i ∈ Jstar := by
   refine ⟨hElt_mem_Gvis i, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-  have h := Short.thetaEquiv_conj_rhoEquiv (hPair i) Short.rStar
+  have h := Visible.thetaEquiv_conj_rhoEquiv (hPair i) Short.rStar
   rw [conjQ_hPair_rStar, mul_inv_eq_iff_eq_mul] at h
   show thetaEquiv (hPair i) * rhoEquiv Short.rStar = rhoEquiv Short.rStar * thetaEquiv (hPair i)
   exact h

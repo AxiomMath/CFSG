@@ -127,7 +127,7 @@ theorem exists_coords [Finite F] [CharP F 2] {E : Subgroup (SL3 F)}
     have hcommPt : commN (E.map (MulAut.conj x).toMonoidHom) ≤ pt0 := by
       rw [commN, Submodule.span_le]
       rintro _ ⟨g, hg, v, rfl⟩
-      obtain ⟨a, b, rfl⟩ := mem_qPt_iff_uniTri.mp (hPt hg)
+      obtain ⟨a, b, rfl⟩ := ML3.mem_qPt_iff_uniTri.mp (hPt hg)
       rw [SetLike.mem_coe, mem_pt0, uniTri_mulVec]
       simp
     have hd1 : Module.finrank F (commN E) = 1 := by
@@ -141,14 +141,14 @@ theorem exists_coords [Finite F] [CharP F 2] {E : Subgroup (SL3 F)}
       rw [Nat.card_congr (E.equivMapOfInjective _ (MulAut.conj x).injective).toEquiv.symm, hcard,
         hf1']
     have heq : E.map (MulAut.conj x).toMonoidHom = qPt :=
-      Subgroup.eq_of_le_of_card_ge hPt (by rw [card_qPt, hcard₁])
+      Subgroup.eq_of_le_of_card_ge hPt (by rw [AS.card_qPt, hcard₁])
     have hX : (rootGroup 0 2 : Subgroup (SL3 F)) ≤ E.map (MulAut.conj x).toMonoidHom :=
       heq ▸ le_sup_right
     exact ⟨x, fixN_apply_two_of_le hX, Or.inl ⟨hX, hd1⟩⟩
   ·
     have hln : ln01 ≤ fixN (E.map (MulAut.conj x).toMonoidHom) := by
       intro v hv g hg
-      obtain ⟨b, c, rfl⟩ := mem_qLn_iff_uniTri.mp (hLn hg)
+      obtain ⟨b, c, rfl⟩ := ML3.mem_qLn_iff_uniTri.mp (hLn hg)
       rw [uniTri_mulVec]
       have hv2 : v 2 = 0 := hv
       ext i
@@ -158,7 +158,7 @@ theorem exists_coords [Finite F] [CharP F 2] {E : Subgroup (SL3 F)}
       rw [finrank_ln01, hfE₁] at this
       omega
     have hd2 : Module.finrank F (commN E) = 2 := by
-      have := S46.finrank_commN_le_two_of_pGroup hP
+      have := finrank_commN_le_two hP
       by_contra hne
       exact hroot ⟨by omega, hf2⟩
     have hE₁ne : E.map (MulAut.conj x).toMonoidHom ≠ ⊥ := by
@@ -171,7 +171,7 @@ theorem exists_coords [Finite F] [CharP F 2] {E : Subgroup (SL3 F)}
       rw [Subgroup.mem_bot]
       exact (MulAut.conj x).injective (h1.trans (map_one _).symm)
     obtain ⟨g, hg1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hE₁ne
-    obtain ⟨b, c, hbc⟩ := mem_qLn_iff_uniTri.mp (hLn g.2)
+    obtain ⟨b, c, hbc⟩ := ML3.mem_qLn_iff_uniTri.mp (hLn g.2)
     have hbc0 : b ≠ 0 ∨ c ≠ 0 := by
       by_contra h0
       push Not at h0

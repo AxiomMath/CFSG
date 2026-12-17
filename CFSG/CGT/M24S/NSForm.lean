@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.M24S.NSGL3
 public import CFSG.CGT.M24S.NSSecondBasic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -71,7 +73,7 @@ theorem tail_vec_t : tail (c.vec t) = 0 := by
 
 include c in
 theorem mul_self_of_mem_T {s : G} (hs : s ∈ T) : s * s = 1 :=
-  c.eq_of_vec_eq (T.mul_mem hs hs) T.one_mem (by rw [c.vec_mul hs hs, vec_add_self, c.vec_one])
+  c.eq_of_vec_eq (T.mul_mem hs hs) T.one_mem (by rw [c.vec_mul hs hs, inv_add_self_fin, c.vec_one])
 
 include c in
 theorem commute_of_mem_T {s s' : G} (hs : s ∈ T) (hs' : s' ∈ T) : s * s' = s' * s :=
@@ -138,7 +140,7 @@ theorem mem_T_of_fix {g y : G} (hg : g ∈ H ⊓ Subgroup.centralizer ({t} : Set
   have e : y⁻¹ * g * y * g⁻¹ = y⁻¹ * (g * y * g⁻¹) := by group
   rw [e]
   apply mem_T_of_top_eq_zero c (c.E.mul_mem (c.E.inv_mem hy) hy')
-  rw [top_mul_of_mem_E c (c.E.inv_mem hy) hy', top_inv_of_mem_E c hy, htop, vec_add_self]
+  rw [top_mul_of_mem_E c (c.E.inv_mem hy) hy', top_inv_of_mem_E c hy, htop, inv_add_self_fin]
 
 theorem disp_eq_zero_iff {g y : G} (hT : y⁻¹ * g * y * g⁻¹ ∈ T) :
     disp c g y = 0 ↔ g * y * g⁻¹ = y ∨ g * y * g⁻¹ = y * t := by
@@ -178,7 +180,7 @@ theorem disp_mul_right {g y s : G} {cc : Fin 3 → ZMod 2}
   rw [disp, e, c.vec_mul (T.mul_mem (T.inv_mem hs) hT) hc, c.vec_mul (T.inv_mem hs) hT,
     vec_inv c hs, GL4.tail_add, GL4.tail_add, tail_vec_conj c hg hs, hB, lv_mulVec, disp]
   rw [add_comm (tail (c.vec s)) (tail (c.vec (y⁻¹ * g * y * g⁻¹))), add_assoc, ← add_assoc
-    (tail (c.vec s)), vec_add_self, zero_add]
+    (tail (c.vec s)), inv_add_self_fin, zero_add]
 
 theorem disp_of_blk_eq {g g' y : G} (hg : g ∈ H ⊓ Subgroup.centralizer ({t} : Set G))
     (hg' : g' ∈ H ⊓ Subgroup.centralizer ({t} : Set G)) (hy : y ∈ c.E)

@@ -10,20 +10,6 @@ open CFSG.Blueprint.Fischer
 
 variable {X Y : Type} [Group X] [Group Y] {E : Set X} {F : Set Y}
 
-theorem LocalPoints.muSet_eq_of_muImg_eq {P : Type} {M : LocalModel P} {d : X}
-    (L : LocalPoints M E d) {c c' : X} (h : L.muImg c = L.muImg c') :
-    muSet E d c = muSet E d c' := by
-  ext s
-  constructor
-  · intro hs
-    have := (L.χ_mem_muImg_iff ⟨s, hs.1⟩).2 hs
-    rw [h] at this
-    exact (L.χ_mem_muImg_iff ⟨s, hs.1⟩).1 this
-  · intro hs
-    have := (L.χ_mem_muImg_iff ⟨s, hs.1⟩).2 hs
-    rw [← h] at this
-    exact (L.χ_mem_muImg_iff ⟨s, hs.1⟩).1 this
-
 theorem F22.muSet_fib
     (hPF : PolarFacts) (hF : F22 Y F) (hconnF : (commGraph F).Connected)
     {p q q' : Y} (hp : p ∈ F) (hq : q ∈ F) (hq' : q' ∈ F) (hpq : q * p ≠ p * q)

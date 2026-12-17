@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23GOCBasic
 public import CFSG.GH74.Uniqueness.Bender.Out
 public import CFSG.LocalAnalysis.ComponentInitial.LinearTwoOuterOrder
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -28,19 +30,6 @@ theorem outCyc_psu3 {L : Type} [Group L] [Finite L] {f : ℕ}
     (hf : 2 ≤ f) (e : L ≃* PSU3 2 f) : OutCyc L := by
   have h : BenderType L f 3 ((2 ^ f + 1) / Nat.gcd 3 (2 ^ f + 1)) := BenderType.unitary f hf e
   exact outCyc_of_sylow fun S => h.isCyclic_sylow_outer S
-
-theorem odd_of_pow_mod_eight {p f : ℕ} (hp : Odd p) (h8 : p ^ f % 8 = 3 ∨ p ^ f % 8 = 5) :
-    Odd f := by
-  rcases Nat.even_or_odd f with ⟨g, hg⟩ | hodd
-  · exfalso
-    have h1 : p ^ f = (p ^ g) ^ 2 := by rw [hg, ← two_mul, pow_mul']
-    obtain ⟨c, hc⟩ := hp.pow (n := g)
-    obtain ⟨d, hd⟩ := Nat.even_mul_succ_self c
-    have h2 : (p ^ g) ^ 2 = 8 * d + 1 := by
-      calc (p ^ g) ^ 2 = 4 * (c * (c + 1)) + 1 := by rw [hc]; ring
-        _ = 8 * d + 1 := by rw [hd]; ring
-    omega
-  · exact hodd
 
 theorem outCyc_psl2_odd {L : Type} [Group L] {p f : ℕ} [hp : Fact p.Prime] (hpo : Odd p)
     (hf : 0 < f) (h8 : p ^ f % 8 = 3 ∨ p ^ f % 8 = 5) (e : L ≃* PSL(2, GaloisField p f)) :

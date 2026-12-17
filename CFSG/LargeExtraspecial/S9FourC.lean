@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S6ThreeG
 public import CFSG.LargeExtraspecial.S9Fus
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -59,7 +60,7 @@ theorem false_of_three_forms [FiniteDimensional (ZMod 2) U] {X B : Submodule (ZM
     omega
   have key : ∀ i, P (φ i w₁) w₂ = 1 := by
     intro i
-    rcases zmod2_eq_zero_or_eq_one (P (φ i w₁) w₂) with h0 | h1
+    rcases A2Mod.zmodTwo_eq_zero_or_one (P (φ i w₁) w₂) with h0 | h1
     · exfalso
       refine hw₁X (hnd i w₁ hw₁B fun w' hw' => ?_)
       rw [← hsup] at hw'
@@ -104,7 +105,7 @@ theorem apply_spRho_one_eq_one {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     smul_eq_mul]
   ring_nf
   generalize f v e = a
-  rcases zmod2_eq_zero_or_eq_one a with rfl | rfl <;> decide
+  rcases A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl <;> decide
 
 theorem q_eq_zero_of_mem_sup {t : S.O} {h : S.M} (H : Hyp4 S g) (C : Cons311 S g)
     (ht : t ∈ S.Lbar g) (ht1 : t ≠ 1) (hVQ : ¬ V S g t ≤ S.Qa g) (hh : S.ρ h ∈ Rbar S g t)
@@ -263,7 +264,7 @@ theorem false_of_sp_four_seven (h4 : finrank (ZMod 2) (Vt S g t) = 4) (h7 : S.wi
       rw [hSp.LmodN_eq]
       exact spRho_mem_spPointRadical hβa he 1
     obtain ⟨l, hl, hle⟩ := hmem
-    obtain ⟨y, hyL, rfl⟩ := (mem_Lbar S).mp hl
+    obtain ⟨y, hyL, rfl⟩ := (Setting.mem_Lbar_iff S).mp hl
     exact ⟨y, hyL, hle⟩
   obtain ⟨y₁, hy₁L, hy₁⟩ := hlift hd
   obtain ⟨y₂, hy₂L, hy₂⟩ := hlift hd'

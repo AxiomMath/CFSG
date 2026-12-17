@@ -119,16 +119,11 @@ theorem unitPairDickson_apply [CharP K 2] (hQ : Q.polarBilin.Nondegenerate)
       matrixDickson Q hQ ⟨_, left_mem_matrixIsometries_of_unit hσQ g⟩ :=
   rfl
 
-theorem matrixIsometryInclusion_mem_unitMultiplierPairs (A : matrixIsometries Q) :
-    matrixIsometryInclusion Q A ∈ unitMultiplierPairs Q := fun v => by
-  change Q (matrixLinearEquiv (A : GL (Fin d) K) v) = Q v
-  exact (mem_matrixIsometries_iff Q _).1 A.2 v
-
 theorem unitPairDickson_inclusion [CharP K 2] (hQ : Q.polarBilin.Nondegenerate)
     (hσQ : ∀ (σ : K ≃+* K) (v : Fin d → K), Q (coordinateFieldMap d σ v) = σ (Q v))
     (A : matrixIsometries Q) :
     unitPairDickson hQ hσQ
-        ⟨matrixIsometryInclusion Q A, matrixIsometryInclusion_mem_unitMultiplierPairs A⟩ =
+        ⟨matrixIsometryInclusion Q A, ComponentClassification.UnbalancedCatalog.inclusion_mem_unitMultiplierPairs A⟩ =
       matrixDickson Q hQ A :=
   rfl
 
@@ -181,7 +176,7 @@ theorem omegaPlusDicksonInput_holds : OmegaPlusDicksonInput := by
   ·
     obtain ⟨g, rfl⟩ := matrixProjectiveProjection_surjective (coordinateQuadPlus N K) x
     rw [← kappa_derived_eq_conj, MonoidHom.comp_apply,
-      hψ (matrixDerivedInclusion _ g) (matrixIsometryInclusion_mem_unitMultiplierPairs
+      hψ (matrixDerivedInclusion _ g) (ComponentClassification.UnbalancedCatalog.inclusion_mem_unitMultiplierPairs
         (Subgroup.inclusion (matrixDerived_le_isometries _) g))]
     refine (unitPairDickson_inclusion hreg.1 hσQ
       (Subgroup.inclusion (matrixDerived_le_isometries _) g)).trans ?_
@@ -198,7 +193,7 @@ theorem omegaPlusDicksonInput_holds : OmegaPlusDicksonInput := by
       exact hy
     exact MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker _ hmem)
   ·
-    rw [MonoidHom.comp_apply, hψ _ (matrixIsometryInclusion_mem_unitMultiplierPairs _),
+    rw [MonoidHom.comp_apply, hψ _ (ComponentClassification.UnbalancedCatalog.inclusion_mem_unitMultiplierPairs _),
       unitPairDickson_inclusion, matrixDickson_apply]
     have : Invertible (coordinateQuadPlus N K v) := by
       rw [hv]

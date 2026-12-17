@@ -41,32 +41,32 @@ open Equiv Perm Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.C3.
 
 set_option maxRecDepth 100000
 
-private theorem gTw_mul_self_0 : gTw * gTw = 1 := by
+public theorem gTw_mul_self_0 : gTw * gTw = 1 := by
   decide +kernel
 
-private theorem gTw_inv_1 : gTw⁻¹ = gTw := by
+public theorem gTw_inv_1 : gTw⁻¹ = gTw := by
   decide +kernel
 
-private theorem gTw_conj_F5_chk_2 : allAmb5.all (fun p => CFSG.GH74.GLS.C3.Layer2.L5.imp (F5b p) (F5b (gTw * p * gTw⁻¹))) = true := by
+public theorem gTw_conj_F5_chk_2 : allAmb5.all (fun p => CFSG.GH74.GLS.C3.Layer2.L5.imp (F5b p) (F5b (gTw * p * gTw⁻¹))) = true := by
   decide +kernel
 
-private theorem gTw_conj_T5_chk_3 : allAmb5.all (fun p => decide (T5b p = T5b (gTw * p * gTw⁻¹))) = true := by
+public theorem gTw_conj_T5_chk_3 : allAmb5.all (fun p => decide (T5b p = T5b (gTw * p * gTw⁻¹))) = true := by
   decide +kernel
 
-private theorem gTw_x0_4 : gTw * x0 5 * gTw⁻¹ = x0 5 := by
+public theorem gTw_x0_4 : gTw * x0 5 * gTw⁻¹ = x0 5 := by
   decide +kernel
 
 private theorem gTw_wm_5 : gTw * wm * gTw⁻¹ = wm := by
   decide +kernel
 
-private theorem gTw_el16_chk_6 : (List.finRange 16).all
+public theorem gTw_el16_chk_6 : (List.finRange 16).all
     (fun i => decide (gTw * el16 (twG i) * gTw⁻¹ = el16 i)) = true := by
   decide +kernel
 
-private theorem twG_twG_chk_7 : (List.finRange 16).all (fun i => decide (twG (twG i) = i)) = true := by
+public theorem twG_twG_chk_7 : (List.finRange 16).all (fun i => decide (twG (twG i) = i)) = true := by
   decide +kernel
 
-private theorem gTw_conj_Rml_chk_8 : Rml.all (fun p => decide (gTw * p * gTw⁻¹ ∈ Rml)) = true := by
+public theorem gTw_conj_Rml_chk_8 : Rml.all (fun p => decide (gTw * p * gTw⁻¹ ∈ Rml)) = true := by
   decide +kernel
 
 private theorem gTw_conj_Pml_chk_9 : Pml.all (fun p => decide (gTw * p * gTw⁻¹ ∈ Pml)) = true := by
@@ -75,7 +75,7 @@ private theorem gTw_conj_Pml_chk_9 : Pml.all (fun p => decide (gTw * p * gTw⁻�
 private theorem gTw_conj_Qml_chk_10 : Qml.all (fun p => decide (gTw * p * gTw⁻¹ ∈ Qml)) = true := by
   decide +kernel
 
-private theorem fam1G_image_tw_11 : fam1G.image (fun V => V.image twG) = fam0G := by
+public theorem fam1G_image_tw_11 : fam1G.image (fun V => V.image twG) = fam0G := by
   decide +kernel
 
 private theorem fam0G_image_tw_12 : fam0G.image (fun V => V.image twG) = fam1G := by

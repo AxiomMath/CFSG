@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQCatA314SL25
 public import CFSG.Quasithin.H13.NQCatA314CentU35
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -54,22 +55,11 @@ theorem eq_perfectCore_of_sl25 {G : Type} [Group G] [Finite G] {L B : Subgroup G
             Subgroup.centralizer ({w} : Set ↥L)⁆ :=
           Subgroup.card_map_of_injective L.subtype_injective
       _ ≤ 120 := hL w hw2
-  have hcB : Nat.card B = 120 := (Nat.card_congr e.toEquiv).trans card_sl25
+  have hcB : Nat.card B = 120 := (Nat.card_congr e.toEquiv).trans card_sl2_five
   exact Subgroup.eq_of_le_of_card_ge h1 (by
     calc Nat.card ↥(perfectCore X) ≤ Nat.card ↥⁅Y, Y⁆ := Subgroup.card_le_of_le h2
       _ ≤ 120 := h3
       _ = Nat.card B := hcB.symm)
-
-theorem center_sl35 : Subgroup.center (SpecialLinearGroup (Fin 3) (ZMod 5)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  have h3 : ∀ r : ZMod 5, r ^ 3 = 1 → r = 1 := by decide
-  rw [Subgroup.mem_bot]
-  ext i j
-  rw [← hrA, h3 r hr, map_one]
-  rfl
 
 theorem cent_of_mulEquiv {X M : Type} [Group X] [Group M] [Finite M] (φ : X ≃* M)
     (hM : ∀ w : M, orderOf w = 2 →
@@ -86,13 +76,6 @@ theorem nonempty_ringEquiv_zmod_five (K : Type) [Field K] [Finite K] (hK : Nat.c
   exact ⟨FiniteField.ringEquivOfCardEq (by
     rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hK, Nat.card_zmod])⟩
 
-theorem nonempty_ringEquiv_f25' (K : Type) [Field K] [Finite K] (hK : Nat.card K = 25) :
-    Nonempty (K ≃+* CFSG.RankThree.PartOne.HNB.F25) := by
-  have : Fintype K := Fintype.ofFinite K
-  exact ⟨FiniteField.ringEquivOfCardEq (by
-    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card,
-      CFSG.RankThree.PartOne.HNB.F25.card, hK])⟩
-
 theorem cent_sl3five {X : Type} [Group X] (hX : ∃ s : Bool, IsPSLEps3 s 5 1 X ∨ IsSLEps3 s 5 X) :
     ∀ w : X, orderOf w = 2 →
       Nat.card ↥⁅Subgroup.centralizer ({w} : Set X), Subgroup.centralizer ({w} : Set X)⁆ ≤ 120 := by
@@ -102,14 +85,14 @@ theorem cent_sl3five {X : Type} [Group X] (hX : ∃ s : Bool, IsPSLEps3 s 5 1 X 
   · rcases hs with hQ | hQ
     ·
       obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := hQ
-      obtain ⟨φ⟩ := nonempty_ringEquiv_f25' K (by rw [hK]; norm_num)
+      obtain ⟨φ⟩ := T513.nonempty_ringEquiv_f25 K (by rw [hK]; norm_num)
       let E : X ≃* PU := e₀.trans
         ((statedProjCongr (glCongr (ι := Fin 3) φ) (glCongr_statedSU φ 3 (5 ^ 1))
           (glCongr_statedScalars φ)).trans (unitaryPSUEquiv f25Data (n := 3) (by norm_num)).symm)
       exact cent_of_mulEquiv E fun w hw => card_commutator_centralizer_pu35 hw
     ·
       obtain ⟨K, _, _, hK, ⟨e₀⟩⟩ := hQ
-      obtain ⟨φ⟩ := nonempty_ringEquiv_f25' K (by rw [hK]; norm_num)
+      obtain ⟨φ⟩ := T513.nonempty_ringEquiv_f25 K (by rw [hK]; norm_num)
       let E : X ≃* ↥SU := e₀.trans
         (((glCongr (ι := Fin 3) φ).subgroupMap (CFSG.Assembly.LowTwoRank.StatedSU 3 5 K)).trans
           (MulEquiv.subgroupCongr (glCongr_statedSU φ 3 5)))
@@ -120,7 +103,7 @@ theorem cent_sl3five {X : Type} [Group X] (hX : ∃ s : Bool, IsPSLEps3 s 5 1 X 
       obtain ⟨σ⟩ := nonempty_ringEquiv_zmod_five K (by rw [hK, pow_one])
       let e₂ : ProjectiveSpecialLinearGroup (Fin 3) (ZMod 5) ≃*
           SpecialLinearGroup (Fin 3) (ZMod 5) :=
-        (QuotientGroup.quotientMulEquivOfEq center_sl35).trans QuotientGroup.quotientBot
+        (QuotientGroup.quotientMulEquivOfEq center_specialLinear_three_zmod_five_eq_bot).trans QuotientGroup.quotientBot
       let E : X ≃* SpecialLinearGroup (Fin 3) (ZMod 5) := e₀.trans
         ((projectiveSpecialLinearGroupEquivStatedProj 3 K).symm.trans
           ((projectiveSpecialLinearGroupCongr (Fin 3) σ).trans e₂))

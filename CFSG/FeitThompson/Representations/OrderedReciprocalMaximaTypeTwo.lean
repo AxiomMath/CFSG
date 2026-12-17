@@ -66,7 +66,7 @@ theorem FPF_ordered_reciprocal_maxima_type_two
     (u := (Nat.card ↥U : ℝ)) (v := (Nat.card ↥V : ℝ))
     (by exact_mod_cast (Nat.card_pos : 0 < Nat.card ↥U))
     (by exact_mod_cast hule) (by rw [hv]; push_cast; rfl)
-  have hle := FPF_reciprocal_type_three_low_family_bound h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉ h₁₀
+  have hle := reciprocalTypeThreeLowFamilyBound_residual h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉ h₁₀
     G hG S T U V W₁ W₂ hS hT hcS hcT p q _ _ rfl rfl rfl rfl hlt hTIII
   have hleR := (Rat.cast_le (K := ℝ)).2 hle
   push_cast at hleR

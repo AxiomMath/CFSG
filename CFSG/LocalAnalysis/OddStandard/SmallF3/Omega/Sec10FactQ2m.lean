@@ -52,7 +52,7 @@ theorem asc82FactQ2m_of_cert :
     rw [← himgX, F.card_img hXL, hcardX]
   have hQ : F.img (twoCoreIn (K1 ⊔ K2)) = Q32 := by
     rw [F.img_twoCoreIn hXL, himgX, twoCoreIn_oTwoC h288]
-  have hqL : q ∈ L := hXL (twoCoreIn_le_self (K1 ⊔ K2) hq)
+  have hqL : q ∈ L := hXL (twoCoreIn_le (K1 ⊔ K2) hq)
   have hqmem : F.ψ ⟨q, hqL⟩ ∈ Q32 := by
     rw [← hQ]
     exact F.psi_mem_img.2 hq

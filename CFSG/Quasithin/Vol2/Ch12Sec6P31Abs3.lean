@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -9,45 +10,11 @@ namespace CFSG.Quasithin.H13.S126P31
 
 open Equiv
 
-private theorem card_mulAut_alt5_abs3 :
-    Nat.card (MulAut (alternatingGroup (Fin 5))) = 120 := by
-  rw [← Nat.card_congr (Equiv.ofBijective _
-    (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 5 (by norm_num)
-      (by norm_num))), Nat.card_perm, Nat.card_fin]
-  rfl
-
-private theorem ker_conjNormal_eq_centralizer_abs3 {Y : Type*} [Group Y] (K : Subgroup Y)
-    [K.Normal] :
-    (MulAut.conjNormal (H := K)).ker = Subgroup.centralizer (K : Set Y) := by
-  ext x
-  rw [MonoidHom.mem_ker]
-  constructor
-  · intro hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro k hk
-    have hfix : MulAut.conjNormal x ⟨k, hk⟩ = ⟨k, hk⟩ := by
-      have hfix' := congrArg (fun e : MulAut K => e ⟨k, hk⟩) hx
-      rw [MulAut.one_apply] at hfix'
-      exact hfix'
-    have hconj : x * k * x⁻¹ = k :=
-      (MulAut.conjNormal_apply x ⟨k, hk⟩).symm.trans (congrArg Subtype.val hfix)
-    calc
-      k * x = (x * k * x⁻¹) * x := by rw [hconj]
-      _ = x * k := by simp [mul_assoc]
-  · intro hx
-    ext k
-    rw [MulAut.conjNormal_apply, MulAut.one_apply]
-    have hx' : (k : Y) * x = x * (k : Y) :=
-      (Subgroup.mem_centralizer_iff.mp hx) (k : Y) k.2
-    calc
-      x * (k : Y) * x⁻¹ = ((k : Y) * x) * x⁻¹ := by rw [hx']
-      _ = (k : Y) := by simp [mul_assoc]
-
 theorem card_le_mul_centralizer_alt5 {Y : Type*} [Group Y] [Finite Y]
     (K : Subgroup Y) [K.Normal] (e : ↥K ≃* alternatingGroup (Fin 5)) :
     Nat.card Y ≤ 120 * Nat.card (Subgroup.centralizer (K : Set Y)) := by
   have hMA : Nat.card (MulAut K) = 120 := by
-    rw [Nat.card_congr (MulAut.congr e).toEquiv, card_mulAut_alt5_abs3]
+    rw [Nat.card_congr (MulAut.congr e).toEquiv, RankThree.PartTwo.Sec15.Proof15Res8Diag.card_mulAut_five]
   have : Finite (MulAut K) := Nat.finite_of_card_ne_zero (by rw [hMA]; norm_num)
   have hrange : Nat.card (MulAut.conjNormal (H := K)).range ≤ 120 := by
     rw [← hMA]
@@ -55,7 +22,7 @@ theorem card_le_mul_centralizer_alt5 {Y : Type*} [Group Y] [Finite Y]
   have hcard : Nat.card Y = Nat.card (MulAut.conjNormal (H := K)).ker *
       Nat.card (MulAut.conjNormal (H := K)).range := by
     rw [← Subgroup.index_ker, Subgroup.card_mul_index]
-  rw [ker_conjNormal_eq_centralizer_abs3 K] at hcard
+  rw [ker_conjNormal K] at hcard
   calc Nat.card Y = Nat.card (Subgroup.centralizer (K : Set Y)) *
         Nat.card (MulAut.conjNormal (H := K)).range := hcard
     _ ≤ Nat.card (Subgroup.centralizer (K : Set Y)) * 120 := Nat.mul_le_mul le_rfl hrange

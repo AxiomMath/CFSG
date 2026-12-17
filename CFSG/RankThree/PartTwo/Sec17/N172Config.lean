@@ -48,6 +48,7 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Interface46
 import CFSG.RankThree.PartTwo.Sec6.Item612
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -87,7 +88,7 @@ theorem lB_closure_eq_ld {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
       exact Set.mem_singleton_iff.mp hb'Ω
     have hLL' : L = L' := by
       have hL : L ∈ lA A b' := by
-        rw [CFSG.RankThree.PartTwo.Sec14.lA_eq_of_zpowers_eq hb'c]
+        rw [Sec13.lA_congr hb'c]
         exact hLc
       rw [hLb'] at hL
       exact Set.mem_singleton_iff.mp hL
@@ -95,7 +96,7 @@ theorem lB_closure_eq_ld {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
     have hcfg2 : IsLBConfig A (Subgroup.closure ({c, d} : Set G)) b' e L :=
       ⟨hDeq, hb'Ω, hLb', hJ2, heL, S, heS, heSc⟩
     have hcN : Subgroup.zpowers c ≤ Subgroup.normalizer (Subgroup.zpowers d : Set G) :=
-      Subgroup.zpowers_le.mpr (Sec14.centralizer_singleton_le_normalizer_zpowers d
+      Subgroup.zpowers_le.mpr (ggCentralizer_le_normalizer_zpowers d
         (Subgroup.mem_centralizer_singleton_iff.mpr (hAcomm c hcA d hdA)))
     have hcd : Subgroup.closure ({c, d} : Set G) = Subgroup.zpowers c ⊔ Subgroup.zpowers d := by
       rw [Set.insert_eq, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure,
@@ -142,7 +143,7 @@ theorem lB_closure_eq_ld {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
       · exact Subgroup.zpowers_le.mpr hed
       · rw [Nat.card_zpowers, Nat.card_zpowers, hode, hodd]
     have hcent : Subgroup.centralizer ({d} : Set G) = Subgroup.centralizer ({e} : Set G) :=
-      centralizer_singleton_eq_of_zpowers_eq hzd.symm
+      centralizer_eq_of_zpowers_eq hzd.symm
     rw [hcent]
     unfold lB
     exact le_iSup_of_le b' (le_iSup_of_le e (le_iSup_of_le L (le_iSup_of_le hcfg2 le_rfl)))

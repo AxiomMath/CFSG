@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.Classical.SteinbergBJSymplecticCrossPrimeBlocks
 import CFSG.Mathlib.FieldTheory.Finite.QuadraticZero
 import CFSG.Mathlib.FieldTheory.Finite.QuadraticZeroSubmodule
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.ToLin
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_5
 
 public section
 
@@ -15,29 +18,10 @@ open CFSG.RankThree.Classical (spForm spForm_apply spForm_isAlt spForm_mulVec)
 
 variable {F : Type} [Field F] {r : ℕ}
 
-private lemma spForm_swap (x y : Fin r ⊕ Fin r → F) :
-    spForm r F y x = - spForm r F x y :=
-  (spForm_isAlt (r := r) (K := F)).neg_eq x y |>.symm
-
 private lemma dotProduct_mulVec_transpose {M : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) F}
     (v w : Fin r ⊕ Fin r → F) :
     (M *ᵥ v) ⬝ᵥ w = v ⬝ᵥ (Mᵀ *ᵥ w) := by
   rw [← Matrix.vecMul_transpose M v, ← Matrix.dotProduct_mulVec]
-
-private lemma spForm_mulVec_of_isometry {A : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) F}
-    (hA : Aᵀ * formJ r F * A = formJ r F) (x y : Fin r ⊕ Fin r → F) :
-    spForm r F (A *ᵥ x) (A *ᵥ y) = spForm r F x y := by
-  rw [spForm_mulVec]
-  rw [show CFSG.ClassicalInvolution.Models.SymplecticPairs.gram F r = formJ r F from rfl, hA]
-  rfl
-
-private lemma spForm_mulVec_of_similitude {B : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) F}
-    {ν : F} (hB : Bᵀ * formJ r F * B = ν • formJ r F) (x y : Fin r ⊕ Fin r → F) :
-    spForm r F (B *ᵥ x) (B *ᵥ y) = ν * spForm r F x y := by
-  rw [spForm_mulVec]
-  rw [show CFSG.ClassicalInvolution.Models.SymplecticPairs.gram F r = formJ r F from rfl, hB,
-    Matrix.toBilin'_apply', Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul, spForm_apply]
-  rfl
 
 
 private lemma spForm_apply_adjoint {M : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) F} {c : F}
@@ -53,12 +37,6 @@ private lemma spForm_apply_adjoint {M : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin 
     show CFSG.ClassicalInvolution.Models.SymplecticPairs.gram F r = formJ r F from rfl]
   rw [Matrix.mulVec_mulVec, hJM, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul,
     ← Matrix.mulVec_mulVec, dotProduct_mulVec_transpose]
-
-private lemma transpose_smul_one_mul_formJ (c : F) :
-    (c • 1 : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) F)ᵀ * formJ r F * (c • 1) =
-      (c * c) • formJ r F := by
-  rw [Matrix.transpose_smul, Matrix.transpose_one, Matrix.smul_mul, Matrix.one_mul,
-    Matrix.mul_smul, Matrix.mul_one, smul_smul]
 
 private lemma spForm_span_eq_zero {S : Set (Fin r ⊕ Fin r → F)}
     (hS : ∀ x ∈ S, ∀ y ∈ S, spForm r F x y = 0) :
@@ -79,86 +57,6 @@ private lemma spForm_span_eq_zero {S : Set (Fin r ⊕ Fin r → F)}
   have h0 : spForm r F y x = 0 := hle hx
   rw [spForm_swap y x, h0, neg_zero]
 
-private lemma mulVec_mem_span {M : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) F}
-    {S : Set (Fin r ⊕ Fin r → F)}
-    (hS : ∀ s ∈ S, M *ᵥ s ∈ Submodule.span F S) :
-    ∀ w ∈ Submodule.span F S, M *ᵥ w ∈ Submodule.span F S := by
-  set W : Submodule F (Fin r ⊕ Fin r → F) := Submodule.span F S with hW
-  have hle : W ≤ W.comap (Matrix.toLin' M) := by
-    rw [hW, Submodule.span_le]
-    intro s hs
-    change Matrix.toLin' M s ∈ W
-    rw [Matrix.toLin'_apply]
-    exact hS s hs
-  intro w hw
-  have h := hle hw
-  change Matrix.toLin' M w ∈ W at h
-  rw [Matrix.toLin'_apply] at h
-  exact h
-
-private lemma mem_ker_sub_iff {M N : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) F}
-    {x : Fin r ⊕ Fin r → F} :
-    x ∈ LinearMap.ker (Matrix.toLin' (M - N)) ↔ M *ᵥ x = N *ᵥ x := by
-  change Matrix.toLin' (M - N) x = 0 ↔ M *ᵥ x = N *ᵥ x
-  rw [Matrix.toLin'_apply, Matrix.sub_mulVec, sub_eq_zero]
-
-private lemma mem_ker_sub_one_iff {A : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) F}
-    {x : Fin r ⊕ Fin r → F} :
-    x ∈ LinearMap.ker (Matrix.toLin' (A - 1)) ↔ A *ᵥ x = x := by
-  rw [mem_ker_sub_iff, Matrix.one_mulVec]
-
-private lemma mem_ker_add_one_iff {A : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) F}
-    {x : Fin r ⊕ Fin r → F} :
-    x ∈ LinearMap.ker (Matrix.toLin' (A + 1)) ↔ A *ᵥ x = -x := by
-  change Matrix.toLin' (A + 1) x = 0 ↔ A *ᵥ x = -x
-  rw [Matrix.toLin'_apply, Matrix.add_mulVec, Matrix.one_mulVec, add_eq_zero_iff_eq_neg]
-
-private lemma ker_sub_ne_bot_of_mul_eq {M N : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) F}
-    (hcomm : M * N = N * M) (hsq : M * M = N * N) (hM : M ≠ -N) :
-    LinearMap.ker (Matrix.toLin' (M - N)) ≠ ⊥ := by
-  intro hker
-  obtain hzero := Matrix.ker_toLin'_eq_bot_iff.mp hker
-  have hprod : (M - N) * (M + N) = 0 := by
-    rw [Matrix.sub_mul, Matrix.mul_add, Matrix.mul_add, hcomm, hsq]
-    abel
-  have hsum : M + N = 0 := by
-    rw [Matrix.ext_iff_mulVec]
-    intro x
-    have hy : (M - N) *ᵥ ((M + N) *ᵥ x) = 0 := by
-      rw [Matrix.mulVec_mulVec, hprod, Matrix.zero_mulVec]
-    have h0 := hzero ((M + N) *ᵥ x) hy
-    simpa using h0
-  exact hM (eq_neg_iff_add_eq_zero.mpr hsum)
-
-private lemma exists_eigenspace_finrank_ge {A : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) F}
-    (h2 : (2 : F) ≠ 0) (hAA : A * A = 1) :
-    ∃ U : Submodule F (Fin r ⊕ Fin r → F),
-      (U = LinearMap.ker (Matrix.toLin' (A - 1)) ∨
-        U = LinearMap.ker (Matrix.toLin' (A + 1))) ∧ r ≤ Module.finrank F U := by
-  set Vp : Submodule F (Fin r ⊕ Fin r → F) := LinearMap.ker (Matrix.toLin' (A - 1)) with hVp
-  set Vm : Submodule F (Fin r ⊕ Fin r → F) := LinearMap.ker (Matrix.toLin' (A + 1)) with hVm
-  have hsup : Vp ⊔ Vm = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    have hAx : A *ᵥ (A *ᵥ x) = x := by
-      rw [Matrix.mulVec_mulVec, hAA, Matrix.one_mulVec]
-    have hx : x = (2 : F)⁻¹ • (x + A *ᵥ x) + (2 : F)⁻¹ • (x - A *ᵥ x) := by
-      rw [← smul_add, show x + A *ᵥ x + (x - A *ᵥ x) = (2 : F) • x by rw [two_smul]; abel,
-        smul_smul, inv_mul_cancel₀ h2, one_smul]
-    rw [hx]
-    refine Submodule.add_mem_sup ?_ ?_
-    · rw [hVp, mem_ker_sub_one_iff, Matrix.mulVec_smul, Matrix.mulVec_add, hAx, add_comm]
-    · rw [hVm, mem_ker_add_one_iff, Matrix.mulVec_smul, Matrix.mulVec_sub, hAx,
-        ← neg_sub x (A *ᵥ x), smul_neg]
-  have hle : Module.finrank F ↥(Vp ⊔ Vm) ≤ Module.finrank F ↥Vp + Module.finrank F ↥Vm :=
-    Submodule.finrank_add_le_finrank_add_finrank Vp Vm
-  rw [hsup, finrank_top F (Fin r ⊕ Fin r → F), Module.finrank_fintype_fun_eq_card F,
-    Fintype.card_sum, Fintype.card_fin] at hle
-  have hcase : r ≤ Module.finrank F ↥Vp ∨ r ≤ Module.finrank F ↥Vm := by omega
-  rcases hcase with h | h
-  · exact ⟨Vp, Or.inl hVp, h⟩
-  · exact ⟨Vm, Or.inr hVm, h⟩
-
 private lemma beta_eq_or_neg [NeZero r] {B : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) F}
     {ν β : F} (hB : Bᵀ * formJ r F * B = ν • formJ r F) (hBB : B * B = β • 1)
     (hν : ¬ IsSquare ν) : ν ≠ 0 ∧ β ≠ 0 ∧ (β = ν ∨ β = -ν) := by
@@ -178,21 +76,6 @@ private lemma beta_eq_or_neg [NeZero r] {B : Matrix (Fin r ⊕ Fin r) (Fin r ⊕
   rcases hβν with h | h
   · rw [h]; exact hν0
   · rw [h]; exact neg_ne_zero.mpr hν0
-
-private lemma exists_sq_add_sq [Finite F] (h2 : (2 : F) ≠ 0) {α β : F} (hα : α ≠ 0)
-    (hβ : β ≠ 0) (γ : F) : ∃ s t : F, α * s ^ 2 + β * t ^ 2 + γ = 0 := by
-  classical
-  have := Fintype.ofFinite F
-  have hch : ringChar F ≠ 2 := fun h => h2 (by
-    have := ringChar.spec F 2
-    exact_mod_cast this.2 (by rw [h]))
-  obtain ⟨s, t, h⟩ := FiniteField.exists_root_sum_quadratic
-    (f := Polynomial.C α * Polynomial.X ^ 2 + Polynomial.C γ)
-    (g := Polynomial.C β * Polynomial.X ^ 2) (by compute_degree!) (by compute_degree!)
-    (FiniteField.odd_card_of_char_ne_two hch)
-  simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
-    Polynomial.eval_X] at h
-  exact ⟨s, t, by linear_combination h⟩
 
 
 theorem exists_isotropic_of_anticommute_of_eq {F : Type} [Field F] [Finite F]
@@ -450,7 +333,7 @@ theorem exists_isotropic_of_anticommute {F : Type} [Field F] [Finite F] (hF : ri
         rw [smul_smul, smul_smul, inv_mul_cancel₀ hν0, one_smul, one_smul] at h'
         exact neg_eq_iff_eq_neg.mp h'
       have hneg1 : (-1 : F) ≠ 0 := neg_ne_zero.mpr one_ne_zero
-      obtain ⟨x, y, hxy⟩ := exists_sq_add_sq (F := F) h2F hneg1 hβ0 (-1)
+      obtain ⟨x, y, hxy⟩ := SpSeitz.exists_sq_add_sq (K := F) h2F hneg1 hβ0 (-1)
       have hxy' : -x ^ 2 + β * y ^ 2 = 1 := by linear_combination hxy
       let P : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) F := x • A + y • B
       have hPdef : P = x • A + y • B := rfl

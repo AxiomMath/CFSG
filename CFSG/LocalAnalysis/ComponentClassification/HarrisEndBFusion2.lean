@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBLayer
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public noncomputable section
 
@@ -16,7 +17,7 @@ theorem exists_perfect_lift {K Q : Type} [Group K] [Group Q] [Finite K] [Finite 
     (hAC : A ≤ centralizer {π e}) [hA : Group.IsPerfect ↥A] :
     ∃ B : Subgroup K, Group.IsPerfect ↥B ∧ B ≤ centralizer {e} ∧ B.map π = A := by
   set Ã := A.comap π with hÃ
-  refine ⟨(perfectResidual ↥Ã).map Ã.subtype, isPerfect_perfectResidual_map Ã, ?_, ?_⟩
+  refine ⟨(perfectResidual ↥Ã).map Ã.subtype, SignalizerFunctorTheorem.Nonsolvable.isPerfect_perfectResidual_map Ã, ?_, ?_⟩
   ·
     have hκ : ∀ a : Ã, (a : K) * e * (a : K)⁻¹ * e⁻¹ ∈ center K := by
       intro a

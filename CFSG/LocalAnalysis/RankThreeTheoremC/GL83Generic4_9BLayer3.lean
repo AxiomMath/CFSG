@@ -35,7 +35,7 @@ theorem gen49bl_exists_inner (h : Gen49BHyp p S R Γ x) (hInn : KFactInnerAction
   have hcat : IsCatalogGroup K := h.catalog.simple_subgroup K hsimple hnonab
   obtain ⟨Q, hQ⟩ := h.gen49bl_exists_sylow
   obtain ⟨P, hP⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Q
-    (CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hK.2.1
+    (IsSubnormal.mathlib hK.2.1
       Subgroup.IsSubnormal.top)
   rw [hQ] at hP
   have hmem := gen49bl_mem_sylow_iff hP

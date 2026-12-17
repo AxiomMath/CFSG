@@ -25,10 +25,6 @@ private theorem exists_conj_mem_of_not_dvd_index [Finite G] {p : ℕ} [Fact p.Pr
     rw [e]
     exact A.inv_mem h1
 
-theorem commutator_zpowers_le {Q₀ : Subgroup G} {x : G} (hx : x ∈ normalizer (Q₀ : Set G)) :
-    ⁅Q₀, zpowers x⁆ ≤ Q₀ :=
-  le_normalizer_iff_commutator_le_left.1 (zpowers_le.2 hx)
-
 private theorem exists_conj_mem_zpowers_of_index_twenty [Finite G] {M Q₀ : Subgroup G}
     (hQM : Q₀ ≤ M) (hN : M ≤ normalizer (Q₀ : Set G)) (hQ2 : IsPGroup 2 Q₀) {x : G}
     (hxM : x ∈ M) (hx : orderOf x = 5) (hcard : Nat.card M = 20 * Nat.card Q₀) {m : G}
@@ -39,7 +35,7 @@ private theorem exists_conj_mem_zpowers_of_index_twenty [Finite G] {M Q₀ : Sub
   have hAp : IsPGroup 5 (zpowers x) := IsPGroup.of_card (n := 1) (by rw [hA5, pow_one])
   have hdisj : Disjoint Q₀ (zpowers x) := hQ2.disjoint_of_coprime hAp (by norm_num)
   have hAnorm : zpowers x ≤ normalizer (Q₀ : Set G) := zpowers_le.2 (hN hxM)
-  have hxY : x ∈ (Q₀ ⊔ zpowers x : Subgroup G) := mem_sup_right (mem_zpowers x)
+  have hxY : x ∈ (Q₀ ⊔ zpowers x : Subgroup G) := Subgroup.mem_sup_right (mem_zpowers x)
   have hYcard : Nat.card (Q₀ ⊔ zpowers x : Subgroup G) = Nat.card Q₀ * 5 := by
     rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer Q₀ (zpowers x) hAnorm
       hdisj, hA5]

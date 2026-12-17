@@ -6,6 +6,7 @@ import CFSG.GroupTheory.SubnormalJoin
 import CFSG.GroupTheory.BaerSuzuki.Helpers
 import CFSG.LocalAnalysis.AGLEmbedding.CZeroLift
 public import CFSG.Assembly.Subnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -41,11 +42,6 @@ theorem exists_inv_of_mulEquiv_perm_three {X : Subgroup V} (e : ↥X ≃* Equiv.
       exact h
     simpa using congrArg Subtype.val (e.injective h')
 
-theorem card_eq_six_of_mulEquiv_perm_three {X : Subgroup V} (e : ↥X ≃* Equiv.Perm (Fin 3)) :
-    Nat.card X = 6 := by
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
-
 theorem eq_zpowers_sup_of_mulEquiv_perm_three [Finite V] {X : Subgroup V}
     (e : ↥X ≃* Equiv.Perm (Fin 3)) {z s : V} (hz : z ∈ X) (hzo : orderOf z = 3) (hs : s ∈ X)
     (hs2 : s ^ 2 = 1) (hs1 : s ≠ 1) : zpowers z ⊔ zpowers s = X := by
@@ -59,7 +55,7 @@ theorem eq_zpowers_sup_of_mulEquiv_perm_three [Finite V] {X : Subgroup V}
     exact card_dvd_of_le le_sup_right
   have h6 : 6 ∣ Nat.card ↥(zpowers z ⊔ zpowers s) :=
     Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num : Nat.Coprime 3 2) h3 h2
-  have hX6 := card_eq_six_of_mulEquiv_perm_three e
+  have hX6 := card_eq_six_of_mulEquiv e
   have hd : Nat.card ↥(zpowers z ⊔ zpowers s) ∣ 6 := hX6 ▸ card_dvd_of_le hle
   exact eq_of_le_of_card_ge hle (by rw [hX6, Nat.dvd_antisymm hd h6])
 
@@ -136,7 +132,7 @@ theorem eq_of_isSubnormal_symThree [Finite V] (hV : CFSG.pCore 2 V = ⊥) {X W Z
       obtain ⟨b, -, hb⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd
       exact IsPGroup.of_card (by rw [hU, Nat.card_zpowers, hb])
     have hle : U.subgroupOf T ≤ CFSG.pCore 2 ↥T :=
-      CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup
+      Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup
         ((normal_subgroupOf_iff_le_normalizer hUT).2 hN) hUp.comap_subtype
     rw [hO] at hle
     have h1 : (⟨ρ ^ m, hUT (mem_zpowers _)⟩ : ↥T) ∈ (⊥ : Subgroup ↥T) :=
@@ -152,8 +148,8 @@ theorem eq_of_isSubnormal_symThree [Finite V] (hV : CFSG.pCore 2 V = ⊥) {X W Z
     rw [h]
     exact X.mul_mem (X.inv_mem hsX) hρX
   have hWX : W ≤ X := hWg ▸ sup_le (zpowers_le.mpr hzX) (zpowers_le.mpr hs'X)
-  exact (eq_of_le_of_card_ge hWX (by rw [card_eq_six_of_mulEquiv_perm_three eX,
-    card_eq_six_of_mulEquiv_perm_three eW])).symm
+  exact (eq_of_le_of_card_ge hWX (by rw [card_eq_six_of_mulEquiv eX,
+    card_eq_six_of_mulEquiv eW])).symm
 
 theorem mem_of_isSubnormal_of_mul {X T : Subgroup V} (h : IsSubnormal X T) {p k : ℕ} {x y c : V}
     (hxT : x ∈ T) (hx : x ^ p ^ k = 1) (hy : y ∈ X) (hc : Nat.Coprime p (orderOf c))
@@ -270,17 +266,5 @@ theorem mem_pCore_of_symThree [Finite V] {I Y : Subgroup V}
       rw [hw', map_mul, map_mul, map_mul, map_inv, map_inv, map_mul, map_mul, map_mul, map_inv,
         map_inv, hr', MulEquiv.apply_symm_apply]
     exact hr1 (hew ▸ key w' hw'Y (hew ▸ hr3))
-
-theorem eq_bot_of_perfect_of_le {N X : Subgroup V} [Group.IsSolvable ↥N] (hXN : X ≤ N)
-    (hX : ⁅X, X⁆ = X) : X = ⊥ := by
-  by_contra hne
-  set X' := X.subgroupOf N with hX'
-  have hmap : X'.map N.subtype = X := map_subgroupOf_eq_of_le hXN
-  have hne' : X' ≠ ⊥ := fun h => hne (by rw [← hmap, h, Subgroup.map_bot])
-  have hlt := Group.IsSolvable.commutator_lt_of_ne_bot hne'
-  have heq : ⁅X', X'⁆ = X' := by
-    apply map_injective N.subtype_injective
-    rw [map_commutator, hmap, hX]
-  exact (ne_of_lt hlt) heq
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.TwelveNotLe

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4OutNF
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4OutMix
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -29,14 +30,9 @@ variable {F : Type} [Field F]
     field_simp
     linear_combination 4 * hσ⟩
 
-theorem coe_inv_fin_two (g : SL(2, F)) :
-    ((g⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = !![(g : Matrix (Fin 2) (Fin 2) F) 1 1, -(g : Matrix (Fin 2) (Fin 2) F) 0 1;
-      -(g : Matrix (Fin 2) (Fin 2) F) 1 0, (g : Matrix (Fin 2) (Fin 2) F) 0 0] := by
-  rw [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
-
 theorem dgS_e12 (s : Fˣ) (a : F) : dgS s * e12 a * (dgS s)⁻¹ = e12 ((s : F) ^ 2 * a) := by
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_inv_fin_two]
+  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_inv_sl]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [dgS, e12, Matrix.mul_apply, Fin.sum_univ_two]; field_simp
 
@@ -75,7 +71,7 @@ theorem plane_unipotent (h2 : (2 : F) ≠ 0) (γ ρ : Fˣ) (h4 : (ρ : F) ^ 4 �
     have hk := key_identity (γ : F) (ρ : F) γ.ne_zero hρ0 h4 h1 h2
     simp only at hk
     rw [← hk]
-    simp only [hv, Matrix.SpecialLinearGroup.coe_mul, coe_inv_fin_two]
+    simp only [hv, Matrix.SpecialLinearGroup.coe_mul, coe_inv_sl]
     simp [hg, hG', hσ, hs, hypS, dgS, Units.val_inv_eq_inv_val]
   have hv2 : v * v = e12 (-2 * (4 * ((ρ : F) ^ 4 + 1) / ((γ : F) * ((ρ : F) ^ 4 - 1)))) := by
     apply Subtype.ext
@@ -117,7 +113,7 @@ theorem e12_all_of_ne [Finite F] (hodd : Nat.card F % 2 = 1) (H : Subgroup SL(2,
 
 theorem wS_conj (x : F) : wS * e12 x * wS⁻¹ = e21 (-x) := by
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_inv_fin_two]
+  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_inv_sl]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [wS, e12, e21, Matrix.mul_apply, Fin.sum_univ_two]
 

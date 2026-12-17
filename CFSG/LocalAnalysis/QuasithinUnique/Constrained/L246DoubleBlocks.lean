@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourRank1
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourSylow
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedSylow
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -15,15 +17,12 @@ namespace L246Double
 
 variable {G : Type} [Group G]
 
-theorem le_conjJoin_self {S L : Subgroup G} : L ≤ conjJoin S L := fun x hx =>
-  Subgroup.mem_iSup_of_mem (⟨1, S.one_mem⟩ : S) ⟨x, hx, by simp⟩
-
 theorem conjJoin_mono {S₁ S L : Subgroup G} (h : S₁ ≤ S) : conjJoin S₁ L ≤ conjJoin S L :=
   iSup_le fun s => le_iSup (fun s : S => L.map (MulAut.conj (s : G)).toMonoidHom) ⟨s, h s.2⟩
 
 theorem le_normalizer_conjJoin {S L : Subgroup G} :
     S ≤ Subgroup.normalizer (conjJoin S L : Set G) := by
-  refine CFSG.QuasithinUnique.Setup.le_normalizer_of_map_conj_le fun g hg => ?_
+  refine le_normalizer_of_forall_map_conj_le fun g hg => ?_
   rw [conjJoin, Subgroup.map_iSup]
   refine iSup_le fun s => ?_
   rw [Subgroup.map_map]
@@ -34,15 +33,9 @@ theorem le_normalizer_conjJoin {S L : Subgroup G} :
   rw [h1]
   exact le_iSup (fun s : S => L.map (MulAut.conj (s : G)).toMonoidHom) ((⟨g, hg⟩ : S) * s)
 
-theorem conjJoin_le_of_le {S₁ L K : Subgroup G} (hLK : L ≤ K) (hS : S₁ ≤ K) :
-    conjJoin S₁ L ≤ K := by
-  refine iSup_le fun s => ?_
-  rintro _ ⟨l, hl, rfl⟩
-  exact K.mul_mem (K.mul_mem (hS s.2) (hLK hl)) (K.inv_mem (hS s.2))
-
 theorem le_normalizer_of_le_normalizer {L N : Subgroup G} (hLN : L ≤ N)
     (hN : N ≤ Subgroup.normalizer (L : Set G)) : L ≤ Subgroup.normalizer (N : Set G) := by
-  refine CFSG.QuasithinUnique.Setup.le_normalizer_of_map_conj_le fun x hx => ?_
+  refine le_normalizer_of_forall_map_conj_le fun x hx => ?_
   rintro _ ⟨n, hn, rfl⟩
   have h1 : n⁻¹ * x * n ∈ L := by
     have := (Subgroup.mem_normalizer_iff.1 (hN (N.inv_mem hn)) x).1 hx
@@ -70,7 +63,7 @@ theorem eq_of_le_isChi0Block_conj
   have hS₁Lh : S₁ ≤ Lh := inf_le_right
   have hA : L ⊔ S₁ ≤ Lh := sup_le hLLh hS₁Lh
   have hLQ : blockQ Lh ⊓ L ≤ blockQ L := by
-    refine le_pCoreOf_of_normalizes inf_le_right ?_ ((C1.blockQ_isPGroup Lh).to_le inf_le_left)
+    refine GroupTheory.le_pCoreOf_of_le_normalizer' inf_le_right ?_ ((C1.blockQ_isPGroup Lh).to_le inf_le_left)
     intro l hl
     exact Subgroup.inf_normalizer_le_normalizer_inf
       ⟨C1.le_normalizer_blockQ Lh (hLLh hl), Subgroup.le_normalizer hl⟩
@@ -95,7 +88,7 @@ theorem eq_of_le_isChi0Block_conj
             rw [hAeq]
             exact g.2
           exact sup_le_sup_right hLN S₁ this
-        exact C1.exists_pow_mem_of_mem_sup hS₁.isPGroup hS₁nN hgA
+        exact exists_pow_mem hS₁.isPGroup hS₁nN hgA
       have hnormal : ((conjJoin S₁ L).subgroupOf Lh).Normal := by
         refine (Subgroup.normal_subgroupOf_iff_le_normalizer hNLh).mpr ?_
         rw [← hAeq]
@@ -114,7 +107,7 @@ theorem eq_of_le_isChi0Block_conj
       have hlt : L < Lh := lt_of_le_of_ne hLLh hne
       have hsubL : IsSubnormal L Lh := A3.subnormal_of_normal hLLh hLn
       exact not_subnormal_of_mem_cComp hKC hlt hL0 hLperf
-        (A3.subnormal_trans hsubL (subnormal_of_mem_cComp hKC))
+        (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hsubL (subnormal_of_mem_cComp hKC))
     ·
       exfalso
       have hS₁A : IsSylowTwoOf S₁ (L ⊔ S₁) := C1GN.isSylowTwoOf_of_le hS₁ le_sup_right hA
@@ -131,7 +124,7 @@ theorem eq_of_le_isChi0Block_conj
         have := hzy (Subgroup.mem_zpowers x)
         rwa [hyS] at this
       have hxQ' : x ∈ blockQ L := by
-        refine le_pCoreOf_of_normalizes (inf_le_left : L ⊓ S₁ ≤ L) ?_
+        refine GroupTheory.le_pCoreOf_of_le_normalizer' (inf_le_left : L ⊓ S₁ ≤ L) ?_
           (hS₁.isPGroup.to_le (inf_le_right : L ⊓ S₁ ≤ S₁)) ⟨hxL, hxS⟩
         intro l hl
         exact Subgroup.inf_normalizer_le_normalizer_inf

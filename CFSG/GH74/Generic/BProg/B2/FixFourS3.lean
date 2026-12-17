@@ -4,6 +4,9 @@ public import CFSG.GH74.Generic.BProg.B2.FixFourS45
 public import CFSG.GH74.Generic.BProg.B2.GenLocL5Out
 public import CFSG.GH74.Generic.BProg.B2.GenLocDiagU
 public import CFSG.GH74.Generic.BProg.B2.GenLocL3NF
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
 
 public section
 
@@ -18,15 +21,6 @@ variable {F : Type} [Field F]
 
 def diagSet (F : Type) [Field F] : Set (GL (Fin 3) F) :=
   {x | (x : Matrix (Fin 3) (Fin 3) F).IsDiag ∧ x * x = 1 ∧ (x : Matrix (Fin 3) (Fin 3) F).det = 1}
-
-theorem sq_eq_one_iff_pm {a : F} : a * a = 1 ↔ a = 1 ∨ a = -1 := by
-  constructor
-  · intro h
-    have : (a - 1) * (a + 1) = 0 := by linear_combination h
-    rcases mul_eq_zero.1 this with h1 | h1
-    · exact Or.inl (sub_eq_zero.1 h1)
-    · exact Or.inr (eq_neg_of_add_eq_zero_left h1)
-  · rintro (rfl | rfl) <;> ring
 
 theorem diag_entry_sq {x : GL (Fin 3) F} (hd : (x : Matrix (Fin 3) (Fin 3) F).IsDiag) (hx : x * x = 1)
     (i : Fin 3) : (x : Matrix (Fin 3) (Fin 3) F) i i = 1 ∨ (x : Matrix (Fin 3) (Fin 3) F) i i = -1 := by
@@ -132,28 +126,8 @@ theorem det_torus1 (δ : Fˣ) : ((torus1 δ : GL (Fin 3) F) : Matrix (Fin 3) (Fi
   rw [Matrix.det_diagonal, Fin.prod_univ_three]
   simp
 
-theorem diag_commute {x y : GL (Fin 3) F} (hx : (x : Matrix (Fin 3) (Fin 3) F).IsDiag)
-    (hy : (y : Matrix (Fin 3) (Fin 3) F).IsDiag) : x * y = y * x := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, ← Matrix.IsDiag.diagonal_diag hx, ← Matrix.IsDiag.diagonal_diag hy,
-    Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
-  congr 1
-  ext i
-  simp [mul_comm]
-
 theorem torus1_isDiag (δ : Fˣ) : ((torus1 δ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).IsDiag :=
   Matrix.isDiag_diagonal _
-
-theorem det_conj_gl (B g : GL (Fin 3) F) :
-    ((B⁻¹ * g * B : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det =
-      ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det := by
-  rw [Units.val_mul, Units.val_mul, Matrix.det_mul, Matrix.det_mul]
-  have h : ((B⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det * (B : Matrix (Fin 3) (Fin 3) F).det = 1 := by
-    rw [← Matrix.det_mul, ← Units.val_mul, inv_mul_cancel]
-    simp
-  calc _ = (((B⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det * (B : Matrix (Fin 3) (Fin 3) F).det) *
-      ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det := by ring
-    _ = _ := by rw [h, one_mul]
 
 end LinMain
 
@@ -175,7 +149,7 @@ theorem exists_conj_four_projectiveSL3 [Finite F] (hF : ringChar F ≠ 2)
     · have h1 : (B⁻¹ * toGL g * B) * (B⁻¹ * toGL g * B) = B⁻¹ * (toGL g * toGL g) * B := by group
       rw [h1, ← map_mul, hsq, map_one]
       group
-    · rw [det_conj_gl]
+    · rw [det_inv_mul_mul]
       exact g.2
   have hinj' : Function.Injective (fun d' : ↥D' => B'⁻¹ * toGL (σ' d') * B') := by
     intro a b hab
@@ -217,7 +191,7 @@ theorem exists_conj_four_projectiveSL3 [Finite F] (hF : ringChar F ≠ 2)
     have hdiag : ((B⁻¹ * toGL (σ d) * B : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).IsDiag :=
       (hσ d).1
     have hcomm : t * (B⁻¹ * toGL (σ d) * B) = (B⁻¹ * toGL (σ d) * B) * t :=
-      diag_commute (torus1_isDiag δ) hdiag
+      gl_diag_comm (torus1_isDiag δ) hdiag
     rw [map_mul, map_mul, map_inv, hs]
     simp only at hd'
     calc toGL (σ' d') = B' * (B'⁻¹ * toGL (σ' d') * B') * B'⁻¹ := by group
@@ -304,8 +278,8 @@ theorem exists_conj_four_statedSU3 (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card
     · have h1 : (B⁻¹ * g * B) * (B⁻¹ * g * B) = B⁻¹ * (g * g) * B := by group
       rw [h1, hsq]
       group
-    · rw [det_conj_gl]
-      exact det_eq_one_of_mem_statedSU hg
+    · rw [det_inv_mul_mul]
+      exact GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated hg
   have hinj' : Function.Injective (fun d' : ↥D' => B'⁻¹ * ρ' d' * B') := by
     intro a b hab
     have h1 : ρ' a = ρ' b := by
@@ -364,7 +338,7 @@ theorem exists_conj_four_statedSU3 (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card
     refine ⟨d', ?_⟩
     have hdiag : ((B⁻¹ * ρ d * B : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).IsDiag := (hρ d).1
     have hcomm : t * (B⁻¹ * ρ d * B) = (B⁻¹ * ρ d * B) * t :=
-      diag_commute (torus1_isDiag δ) hdiag
+      gl_diag_comm (torus1_isDiag δ) hdiag
     simp only at hd'
     calc ρ' d' = B' * (B'⁻¹ * ρ' d' * B') * B'⁻¹ := by group
       _ = B' * (B⁻¹ * ρ d * B) * B'⁻¹ := by rw [hd']
@@ -424,25 +398,10 @@ theorem map_conj_transport {Kt Y : Type} [Group Kt] [Group Y] (ψ : Kt ≃* Y) {
     rw [← this]
     exact hb
 
-theorem isElementaryAbelian_map_equiv {Kt Y : Type} [Group Kt] [Group Y] (ψ : Kt ≃* Y)
-    {E : Subgroup Kt} (hE : CFSG.IsElementaryAbelian 2 ↥E) :
-    CFSG.IsElementaryAbelian 2 ↥(E.map ψ.toMonoidHom) := by
-  have hEc := hE.1
-  refine WeakSigGen.isElementaryAbelian_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
-  · obtain ⟨a, ha, rfl⟩ := hu
-    obtain ⟨b, hb, rfl⟩ := hv
-    have := (WeakSigGen.forall_of_isElementaryAbelian hE).1 a ha b hb
-    change ψ a * ψ b = ψ b * ψ a
-    rw [← map_mul, ← map_mul, this]
-  · obtain ⟨a, ha, rfl⟩ := hu
-    have := (WeakSigGen.forall_of_isElementaryAbelian hE).2 a ha
-    change ψ a * ψ a = 1
-    rw [← map_mul, this, map_one]
-
 theorem fourConj_shape3 : FourConj QShape3 := by
   intro Kt _ _ hKt E E' hE hcE hE' hcE'
   obtain ⟨p, f, hp, hp2, -, hm | hm⟩ := hKt
-  · obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := GenLocL5Out.stated_PSL hm
+  · obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := T4.T4OutCore.stated_PSL hm
     let ψ : Kt ≃* LinearFlag.projectiveSL 3 F :=
       e.trans ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 F).symm.trans
         (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 F))
@@ -452,7 +411,7 @@ theorem fourConj_shape3 : FourConj QShape3 := by
       (isElementaryAbelian_map_equiv ψ hE')
       (by rw [Subgroup.card_map_of_injective ψ.injective, hcE'])
     exact ⟨ψ.symm (LinearFlag.proj 3 F s), map_conj_transport ψ hs⟩
-  · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := GenLocL5Out.stated_PSU hm
+  · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := T4.T4OutCore.stated_PSU hm
     obtain ⟨s, hs⟩ := exists_conj_four_statedSU3 hp hp2 hK (isElementaryAbelian_map_equiv e hE)
       (by rw [Subgroup.card_map_of_injective e.injective, hcE])
       (isElementaryAbelian_map_equiv e hE')
@@ -603,7 +562,7 @@ theorem card_Vproj [Finite F] (h2 : (2 : F) ≠ 0) : Nat.card ↥(Vproj F) = 4 :
   exact (Nat.card_congr (MonoidHom.ofInjective proj_injective_Vhat).toEquiv).symm
 
 theorem isElementaryAbelian_Vproj : CFSG.IsElementaryAbelian 2 ↥(Vproj F) := by
-  refine WeakSigGen.isElementaryAbelian_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
+  refine GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
   · obtain ⟨⟨s, hs⟩, rfl⟩ := hu
     obtain ⟨⟨t, ht⟩, rfl⟩ := hv
     show (LinearFlag.proj 3 F s) * (LinearFlag.proj 3 F t) = (LinearFlag.proj 3 F t) * (LinearFlag.proj 3 F s)
@@ -611,14 +570,6 @@ theorem isElementaryAbelian_Vproj : CFSG.IsElementaryAbelian 2 ↥(Vproj F) := b
   · obtain ⟨⟨s, hs⟩, rfl⟩ := hu
     show (LinearFlag.proj 3 F s) * (LinearFlag.proj 3 F s) = 1
     rw [← map_mul, hs.2, map_one]
-
-theorem matrix_diag_comm {a b : Matrix (Fin 3) (Fin 3) F} (ha : a.IsDiag) (hb : b.IsDiag) :
-    a * b = b * a := by
-  rw [← Matrix.IsDiag.diagonal_diag ha, ← Matrix.IsDiag.diagonal_diag hb,
-    Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
-  congr 1
-  ext i
-  simp [mul_comm]
 
 def stabV (F : Type) [Field F] : Subgroup (MulAut (LinearFlag.projectiveSL 3 F)) where
   carrier := {g | ∀ v ∈ Vproj F, g v = v}
@@ -644,7 +595,7 @@ theorem frameStab_le_stabV [Finite F] : frameStab 3 F ≤ stabV F := by
     rw [LinearFlag.conjAut_proj]
     congr 1
     apply Subtype.ext
-    rw [LinearFlag.coe_slConjugation, matrix_diag_comm hx hs.1, Matrix.mul_assoc]
+    rw [LinearFlag.coe_slConjugation, commute_of_isDiag hx hs.1, Matrix.mul_assoc]
     have h1 : (x : Matrix (Fin 3) (Fin 3) F) * ((x⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = 1 :=
       Units.mul_inv x
     rw [h1, Matrix.mul_one]
@@ -695,7 +646,7 @@ theorem involFixFour_linear {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat
     rw [← map_mul, h1, map_one]
   let D : Subgroup (MulAut (LinearFlag.projectiveSL 3 F)) := Subgroup.zpowers α
   have hD : CFSG.IsElementaryAbelian 2 ↥D := by
-    refine WeakSigGen.isElementaryAbelian_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
+    refine GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
     · obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hv
       exact (Commute.zpow_zpow_self α m n).eq
@@ -718,8 +669,8 @@ theorem involFixFour_linear {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat
   refine ⟨(Vproj F).map Θ, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨v, _, rfl⟩
     exact hΘL v
-  · obtain ⟨hcomm, hsq⟩ := WeakSigGen.forall_of_isElementaryAbelian (isElementaryAbelian_Vproj (F := F))
-    refine WeakSigGen.isElementaryAbelian_of_forall (fun u hu w hw => ?_) (fun u hu => ?_)
+  · obtain ⟨hcomm, hsq⟩ := GLS.C3.Layer1.Back.forall_of_isElementaryAbelian (isElementaryAbelian_Vproj (F := F))
+    refine GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun u hu w hw => ?_) (fun u hu => ?_)
     · obtain ⟨a, ha, rfl⟩ := hu
       obtain ⟨b, hb, rfl⟩ := hw
       rw [← map_mul, ← map_mul, hcomm a ha b hb]
@@ -759,12 +710,12 @@ section Assembly
 theorem involFixFour_shape3 (hU : InvolFixFourSU3) : InvolFixFour QShape3 := by
   intro X _ _ L hL hKt y hy
   obtain ⟨p, f, hp, hp2, -, hm | hm⟩ := hKt
-  · obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := GenLocL5Out.stated_PSL hm
+  · obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := T4.T4OutCore.stated_PSL hm
     let ψ : ↥L ≃* LinearFlag.projectiveSL 3 F :=
       e.trans ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 F).symm.trans
         (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 F))
     exact involFixFour_linear hp hp2 hF L ψ hy
-  · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := GenLocL5Out.stated_PSU hm
+  · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := T4.T4OutCore.stated_PSU hm
     exact hU hp hp2 hK X L e y hy
 
 end Assembly

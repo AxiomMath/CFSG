@@ -89,7 +89,7 @@ theorem false_of_qhatInt_lt_F4
 
   have hUHU : UH ≤ U₁ := conjClosure_mono le_rfl hHG₁
   have hUHtU : UHt ≤ Ut := tildeOf_mono hUHU
-  have hUHab : IsElemAbelian 2 UHt := isElemAbelian_mono hU hUHtU
+  have hUHab : IsElemAbelian 2 UHt := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hU hUHtU
   have hHtUH : Ht ≤ Subgroup.normalizer (UHt : Set _) :=
     tildeOf_le_normalizer_tildeOf (le_normalizer_conjClosure _ H)
   have hG₁tU : G₁t ≤ Subgroup.normalizer (Ut : Set _) :=
@@ -131,7 +131,7 @@ theorem false_of_qhatInt_lt_F4
       rw [Subgroup.mem_subgroupOf] at hyT
       exact ⟨⟨y, (tildeOf_mono (hTH.trans hHG₁)) hyT⟩, hyT, rfl⟩
   have hTs : IsSylowTwoOf (autOn Tt Ut) (autOn G₁t Ut) := by
-    have := isSylowTwoOf_map_hom' hTtsyl ρ
+    have := A38c7.isSylowTwoOf_map_hom_range hTtsyl ρ
     rwa [hρT, hρrange] at this
   obtain ⟨g, hgX, hAg⟩ := F7.isSylowTwoOf_exists_conj_le hTs hA2.1 hA2.2.2.isPGroup
 
@@ -177,7 +177,7 @@ theorem false_of_qhatInt_lt_F4
     intro x hx u
     obtain ⟨g', hgY, rfl⟩ := Subgroup.mem_map.mp hx
     rw [Subgroup.mem_subgroupOf] at hgY
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, conjAct_coe_apply]
+    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, AutOn.coe_conjAct_apply]
     have h1 := Subgroup.mem_normalizer_iff.mp (hHtUH hgY) (u : SecQuot _ _)
     exact ⟨fun h => h1.mpr h, fun h => h1.mp h⟩
   have hLstab : autOn Kt Ut ≤ stabSub (UHt.subgroupOf Ut) := (autOn_le_autOn _ hKtHt).trans hY
@@ -211,7 +211,7 @@ theorem false_of_qhatInt_lt_F4
         rw [Subgroup.mem_centralizer_iff]
         intro w hw
         have h1 := congrArg Subtype.val (hcfix ⟨w, hUHtU hw⟩ hw)
-        rw [← hye, conjAct_coe_apply] at h1
+        rw [← hye, AutOn.coe_conjAct_apply] at h1
         have h2 := congrArg (· * tmk Z₁ k) h1
         simpa [mul_assoc] using h2.symm
       have hkO : (⟨k, hk⟩ : ↥(oTwoUpper H)) ∈ CFSG.pCore 2 ↥(oTwoUpper H) := by
@@ -222,7 +222,7 @@ theorem false_of_qhatInt_lt_F4
         (x := k) hkO')
       rw [← hye]
       ext u
-      rw [conjAct_coe_apply, MulAut.one_apply]
+      rw [AutOn.coe_conjAct_apply, MulAut.one_apply]
       have hcu := Subgroup.mem_centralizer_iff.mp hcU (u : SecQuot _ _) u.2
       rw [← hcu, mul_inv_cancel_right]
     calc l * a = (a * l * a⁻¹ * l⁻¹)⁻¹ * (a * l) := by group

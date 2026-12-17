@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LnToral
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -34,20 +35,6 @@ theorem conjAut_diagGLK_proj_diag (d : Fin n → K) (hd : ∀ k, d k ≠ 0)
   funext l
   exact mul_comm _ _
 
-theorem exists_third (hn : 3 ≤ n) (i j : Fin n) : ∃ k : Fin n, i ≠ k ∧ j ≠ k := by
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin n)) ⊆ {i, j} := by
-    intro k _
-    by_cases hik : i = k
-    · simp [hik]
-    · have := h k hik
-      simp [this]
-  have h1 := Finset.card_le_card hsub
-  rw [Finset.card_univ, Fintype.card_fin] at h1
-  have h2 : ({i, j} : Finset (Fin n)).card ≤ 2 := Finset.card_le_two
-  omega
-
 theorem rootElt_mem_derived (hn : 3 ≤ n) {B : GL (Fin n) K} {w : MulAut (projectiveSL n K)}
     (hw : ∃ (x : GL (Fin n) K) (d : Fin n → K), w = conjAut n K x ∧
       (x : Matrix (Fin n) (Fin n) K) * (B : Matrix (Fin n) (Fin n) K) =
@@ -55,7 +42,7 @@ theorem rootElt_mem_derived (hn : 3 ≤ n) {B : GL (Fin n) K} {w : MulAut (proje
     {i j : Fin n} (hij : i ≠ j) (hfix : ∀ t, w (rootElt B hij t) = rootElt B hij t)
     {g : K} (hg0 : g ≠ 0) (hg1 : g ≠ 1) (t : K) :
     rootElt B hij t ∈ ⁅fixSub w, fixSub w⁆ := by
-  obtain ⟨k, hik, hjk⟩ := exists_third hn i j
+  obtain ⟨k, hik, hjk⟩ := exists_one_ne hn i j
   set S : Matrix.SpecialLinearGroup (Fin n) K := Matrix.SpecialLinearGroup.diag2n hik g hg0 with hSdef
   set dd : Fin n → K := fun l => if l = i then g else if l = k then g⁻¹ else 1 with hddef
   have hSd : (S : Matrix (Fin n) (Fin n) K) = Matrix.diagonal dd :=

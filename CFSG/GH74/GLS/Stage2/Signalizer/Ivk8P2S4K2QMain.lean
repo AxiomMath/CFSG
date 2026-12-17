@@ -10,6 +10,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4K2Alt
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4K2L2
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L53M
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L55B
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -39,7 +41,7 @@ theorem kaTwoY_of_narrow (hL : Lemma31Narrow) {z : G} {k : Kind} {S : Subgroup G
     CFSG.GH74.GLS.C3.Layer1.Bk.isPCompIn_two_of_isCompIn_of_even hJ' hev'
   have hcomm : ∀ a ∈ J', ∀ b ∈ J, a * b = b * a := comps_commute hJ' hJ hne.symm
   set C : Subgroup G := H ⊓ centralizerSection J' (pPrimeCoreOf 2 J') with hC
-  have hJC : J ≤ C := le_inf hJ.1 (le_centralizerSection (TwoThin.pPrimeCoreOf_le J') hcomm)
+  have hJC : J ≤ C := le_inf hJ.1 (le_centralizerSection (Bender.Thm2.L128.pPrimeCoreOf_le J') hcomm)
   obtain ⟨T⟩ : Nonempty (Sylow 2 ↥J) := inferInstance
   let ι₀ : ↥J →* ↥C := Subgroup.inclusion hJC
   have hι₀ : Function.Injective ι₀ := Subgroup.inclusion_injective hJC

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAUModGens
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAUModFacts
+import Certificates.Kernel.TwoHSLe4.S9Glue
 
 public section
 
@@ -150,7 +151,7 @@ theorem zdata_model (hF : FourHyp G L f) (hyy : y * y = 1)
       _ = bL M.ι mzA * (bL M.ι (M.hΛ.sigma mzA) * M.y₁) * M.y₁ := by rw [M.y₁_mul_bL]
       _ = bL M.ι (mzA * M.hΛ.sigma mzA) * (M.y₁ * M.y₁) := by rw [bL_mul]; group
       _ = 1 := by rw [hAA, M.sq, bL_one, one_mul]
-  have hLF : ListFacts := Certificates.certificate26753
+  have hLF : ListFacts := CertificateChecks.KernelTwoHSLe4.S9.listFacts
   obtain ⟨hact, hcent⟩ := ModelData.count_core hF hyy hyf hN M
   have hx₁n : bL M.ι gamma1L ∈ normalizer (C.E : Set G) :=
     ModelData.normalizer_of_basis hF M fun j => by

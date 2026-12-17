@@ -10,8 +10,6 @@ public import CFSG.LieType.Steinberg.TwistedD4.Perfect
 public import CFSG.LieType.Chevalley.TrialityExactFiniteOrder
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
-public import CFSG.Foundations
 public import CFSG.GH74.GLS.Classes
 public import CFSG.GH74.Statements
 public import CFSG.GroupTheory.PerfectResidualNodes
@@ -22,9 +20,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
@@ -38,8 +34,9 @@ public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
 public import CFSG.Quasithin.H13.StatementsL3
-public import CFSG.Sporadic.J4Base
-public import Certificates.Certificate8026Base
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -80,11 +77,11 @@ theorem rankOne_not_solvable_d4
     rw [MonoidHom.range_eq_map, ← CFSG.LocalAnalysis.ComponentInitial.sl2_closure_upper_lower,
       MonoidHom.map_closure, closure_le]
     rintro _ ⟨g, ⟨c, rfl⟩ | ⟨c, rfl⟩, rfl⟩
-    · refine mem_sup_left ((mem_twistedRootGroup σ).2 ?_)
+    · refine Subgroup.mem_sup_left ((mem_twistedRootGroup σ).2 ?_)
       change (slLong σ hσ (sl2Upper c) : adjointGroup d4 K) ∈ _
       rw [slLong_val, slLongE_upper]
       exact xPar_single_two_mem_twisted hσ c.2
-    · refine mem_sup_right ((mem_twistedRootGroup σ).2 ?_)
+    · refine Subgroup.mem_sup_right ((mem_twistedRootGroup σ).2 ?_)
       change (slLong σ hσ (sl2Lower c) : adjointGroup d4 K) ∈ _
       rw [slLong_val, slLongE_lower]
       exact xPar_neg_single_two_mem_twisted hσ c.2
@@ -93,12 +90,12 @@ theorem rankOne_not_solvable_d4
     rw [MonoidHom.range_eq_map, ← CFSG.LocalAnalysis.ComponentInitial.sl2_closure_upper_lower,
       MonoidHom.map_closure, closure_le]
     rintro _ ⟨g, ⟨c, rfl⟩ | ⟨c, rfl⟩, rfl⟩
-    · refine mem_sup_left ((mem_twistedRootGroup σ).2 ?_)
+    · refine Subgroup.mem_sup_left ((mem_twistedRootGroup σ).2 ?_)
       change (slShort σ hσ (sl2Upper c) : adjointGroup d4 K) ∈ _
       rw [slShort_upper]
       have h := xOuter_mem σ (s := 1) (Or.inl rfl) (hσ c)
       rwa [one_smul] at h
-    · refine mem_sup_right ((mem_twistedRootGroup σ).2 ?_)
+    · refine Subgroup.mem_sup_right ((mem_twistedRootGroup σ).2 ?_)
       change (slShort σ hσ (sl2Lower c) : adjointGroup d4 K) ∈ _
       rw [slShort_lower]
       have h := xOuter_mem σ (s := -1) (Or.inr rfl) (hσ c)
@@ -146,7 +143,7 @@ theorem exists_sylow_posUnipotent_d4
     (twistedDatum_steinbergExtras σ hσ) (rankOne_not_solvable_d4 hσ hK4 hF4)
     (A := zpowers t ⊔ CFSG.LieType.Steinberg.posUnipotent (twistedDatum σ)) le_sup_right
     inferInstance
-  have htB := borel_twisted_le σ (hB (mem_sup_left (mem_zpowers t)))
+  have htB := borel_twisted_le σ (hB (Subgroup.mem_sup_left (mem_zpowers t)))
   rw [mem_comap] at htB
   have htU := (nativeRootSubgroups d4 K).mem_U_of_pow_eq_one 2 (borel_adjDatum_le d4 htB)
     (k := k) (by simpa using congrArg Subtype.val hk)
@@ -213,7 +210,7 @@ theorem solvOver_of_is3D4
       fun _ hUA hA => le_borel_of_isSolvable hct (twistedDatum_steinbergExtras σ hσ)
         (rankOne_not_solvable_d4 hσ hK4 hF4) hUA hA
   obtain ⟨Q, hQ⟩ := exists_sylow_posUnipotent_d4 hσ hK4 hF4
-  have hU₀ := isSylowTwoOf_map π hπs (hQ ▸ isSylowTwoOf_top_of_sylow Q)
+  have hU₀ := isSylowTwoOf_map π hπs (hQ ▸ L32A.C.SkPf.isSylowTwoOf_sylow Q)
   exact solvOver_of_sylow hsol hU₀ e.symm hP
 
 end CFSG.Quasithin.H13.NQCat.BN

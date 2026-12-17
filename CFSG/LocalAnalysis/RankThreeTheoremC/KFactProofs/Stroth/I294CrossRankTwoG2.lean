@@ -8,19 +8,6 @@ public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3
 
-private theorem mem_conj_range_of_congr {L H : Type} [Group L] [Group H] (ψ : L ≃* H)
-    (α : MulAut L) (h : MulAut.congr ψ α ∈ (MulAut.conj : H →* MulAut H).range) :
-    α ∈ (MulAut.conj : L →* MulAut L).range := by
-  obtain ⟨g, hg⟩ := h
-  refine ⟨ψ.symm g, ?_⟩
-  ext y
-  apply ψ.injective
-  have hy : g * ψ y * g⁻¹ = ψ (α y) := by
-    have h' := congrArg (fun φ : MulAut H => φ (ψ y)) hg
-    simpa [MulAut.conj_apply, MulAut.congr_apply, MulEquiv.trans_apply] using h'
-  simp only [MulAut.conj_apply, map_mul, map_inv, MulEquiv.apply_symm_apply]
-  exact hy
-
 theorem i294CrossThreeRankTwoOn_G2 :
     I294CrossThreeRankTwoOn I294CrossIsG2 := by
   intro L _ _ _ _ d hG hc3 hLe _ _ hr h81 α hα

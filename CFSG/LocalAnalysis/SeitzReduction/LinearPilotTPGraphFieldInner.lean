@@ -41,8 +41,8 @@ theorem map_ne_perfectCore_centralizer_of_isSimpleGroup (hq : 4 ≤ Nat.card K)
     have hmemQ : proj n K (Matrix.SpecialLinearGroup.transvection hab (1 : K)) ∈
         P.radicalP K := by
       rw [h, hΛeq]
-      exact mem_sup_right (mem_sup_right hmem)
-    have h1 := disjoint_def.1 hdisj hmemQ (mem_sup_right hmem)
+      exact Subgroup.mem_sup_right (Subgroup.mem_sup_right hmem)
+    have h1 := disjoint_def.1 hdisj hmemQ (Subgroup.mem_sup_right hmem)
     exact proj_transvection_ne_one hab one_ne_zero h1
   exact false_of_map_eq_of_isSimpleGroup hφ₁ hφ₂ hX hXY hQΛ hΛN hQ1 hQΛ'
 
@@ -112,7 +112,7 @@ theorem map_ne_perfectCore_centralizer_of_isSimpleGroup_of_two_le (hq : 4 ≤ Na
       exact hM₁Λ hmM
     have hmQ : m ∈ Q := (mem_inf.1 hmΛQ).2
     have hm1 : m = 1 :=
-      disjoint_def.1 P.disjoint_radicalP hmQ (mem_sup_left hmM)
+      disjoint_def.1 P.disjoint_radicalP hmQ (Subgroup.mem_sup_left hmM)
     apply hnc
     rw [hm1, one_mul, mul_one]
   exact false_of_map_eq_of_isSimpleGroup hφ₁ hφ₂ hX hXY inf_le_left hQ₀N hQ₀1 hQ₀Λ

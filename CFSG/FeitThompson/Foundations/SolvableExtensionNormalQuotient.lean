@@ -36,10 +36,4 @@ theorem derivedSeries_add_eq_bot (N : Subgroup G) [N.Normal] {r s : ℕ}
   rw [add_comm, ← map_subtype_derivedSeries_derivedSeries G s r]
   exact h2
 
-theorem isSolvable_of_normal_of_quotient (N : Subgroup G) [N.Normal] [Group.IsSolvable N]
-    [Group.IsSolvable (G ⧸ N)] : Group.IsSolvable G := by
-  obtain ⟨r, hr⟩ := Group.IsSolvable.solvable (G := N)
-  obtain ⟨s, hs⟩ := Group.IsSolvable.solvable (G := G ⧸ N)
-  exact (Group.isSolvable_def G).2 ⟨r + s, derivedSeries_add_eq_bot N hr hs⟩
-
 end CFSG.FeitThompson

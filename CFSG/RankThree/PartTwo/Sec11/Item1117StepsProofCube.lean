@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.Item1117Proof
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -76,7 +77,7 @@ theorem kFact1117Cube_of (h45 : Sec4.Item4_5) (h117 : Item117) (h118 : Item118)
   have hgc' : g * c * g⁻¹ ≠ c := by
     intro he
     apply h.g_not_mem
-    refine Sec10.mem_normalizer_zpowers_of_conj_mem ?_
+    refine mem_normalizer_zpowers ?_
     rw [he]
     exact Subgroup.mem_zpowers c
   rcases hcase with ⟨h2, hD⟩ | ⟨h3, hS⟩

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2UnitaryCTParam
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -93,7 +95,7 @@ theorem exists_nsGramParam_even {m : ℕ} [Finite K] [CharP K 2] (hset : SeitzSe
     (hφ x).trans (UnitaryPilot.barRingEquiv_apply h' x).symm
   subst hφb
   have hk2 : CharP h'.fixedField 2 :=
-    CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer.fixedField_charP h'
+    Quasithin.H13.U4Par.charP_fixedField h'
   have hq : ¬(2 * m = 3 ∧ 2 ^ 1 = 2) := fun h3 => by omega
   obtain ⟨ι, Φ, hrange, hker, hN1⟩ := exists_nsParam_of_proj e hK hm htC k h' hC
     (gramSU_exists_section_of_odd_two h' hC (by omega))
@@ -133,7 +135,7 @@ theorem exists_nsGramParam_odd {m : ℕ} [Finite K] [CharP K 2] (hset : SeitzSet
     (hφ x).trans (UnitaryPilot.barRingEquiv_apply h' x).symm
   subst hφb
   have hk2 : CharP h'.fixedField 2 :=
-    CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer.fixedField_charP h'
+    Quasithin.H13.U4Par.charP_fixedField h'
   have hq : ¬(2 * m + 1 = 3 ∧ 2 ^ 1 = 2) := fun h3 => by omega
   refine ⟨K', inferInstance, h', hk2, C₀, hC, h1, fun β => ?_⟩
   have hμ : Function.Injective ((QuotientGroup.mk' (normOneScalars h'
@@ -177,7 +179,7 @@ variable {G : Type} [Group G] {L : Subgroup G} {K : Type} [Field K] [CharP K 2] 
     (ctuGramEquiv h hC₀ θ)).toMonoidHom)
   ker_le := by
     intro x hx
-    exact mem_center_of_mulEquiv_mem_center _ (hker hx)
+    exact mem_center_of_equiv _ (hker hx)
   range_eq := by
     rw [MonoidHom.range_comp, MonoidHom.range_eq_top.2 (MulEquiv.surjective _),
       ← MonoidHom.range_eq_map, hrange]
@@ -209,7 +211,7 @@ variable {G : Type} [Group G] {L : Subgroup G} {K : Type} [Field K] [CharP K 2] 
     (ctuOddGramEquiv h hC₀ θ P hP)).toMonoidHom)
   ker_le := by
     intro x hx
-    exact mem_center_of_mulEquiv_mem_center _ (hker hx)
+    exact mem_center_of_equiv _ (hker hx)
   range_eq := by
     rw [MonoidHom.range_comp, MonoidHom.range_eq_top.2 (MulEquiv.surjective _),
       ← MonoidHom.range_eq_map, hrange]
@@ -230,7 +232,7 @@ section Input
 theorem spTwoUniParamInput_unitaryEven_holds :
     SpTwoUniParamInput .unitaryEven 0 (Nat.zero_le 1) := by
   intro G _ _ L hset n K _ _ _ hK hn e t ht hKt hroot
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hP := fun k => exists_nsGramParam_even hset hK (by omega : 3 ≤ n) e htC ht k (hroot k)
   obtain ⟨K₀', _, h₀, _, -, -, -, ι₀, -⟩ := hP 0
   have : Finite K₀' := h₀.finite
@@ -249,7 +251,7 @@ theorem spTwoUniParamInput_unitaryEven_holds :
 
 theorem spTwoUniParamInput_unitaryOdd_holds : SpTwoUniParamInput .unitaryOdd 1 le_rfl := by
   intro G _ _ L hset n K _ _ _ hK hn e t ht hKt hroot
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hP := fun k => exists_nsGramParam_odd hset hK (by omega : 3 ≤ n) e htC ht k (hroot k)
   obtain ⟨K₀', _, h₀, _, C₀, hC, hC₀, hβ₀⟩ := hP 0
   have : Finite K₀' := h₀.finite

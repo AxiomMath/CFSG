@@ -110,7 +110,7 @@ theorem fixV_T (hV : ∀ v : V, v ^ 2 = 1) (c : CycCtx X) {W : Subgroup V}
     (hW : ∀ t ∈ TInv X, ∀ w ∈ W, t w = w) : W = ⊥ := by
   refine (D2_20 hV c.hyp).2 W fun B hB w hw => ?_
   obtain ⟨t, ht, rfl⟩ := c.exists_tinv hB
-  exact mem_fixV_zpowers_iff.mpr (hW t ht w hw)
+  exact mem_fixV_zpowers_iff_apply.mpr (hW t ht w hw)
 
 theorem comm_pCoreOf_ge_five (hV : ∀ v : V, v ^ 2 = 1) (c : CycCtx X) {t : MulAut V}
     (ht : t ∈ TInv X) {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hp3 : p ≠ 3) :
@@ -157,7 +157,7 @@ theorem pCoreOf_eq_bot (hV : ∀ v : V, v ^ 2 = 1) (c : CycCtx X) {p : ℕ} [Fac
   have hWinv : ∀ g ∈ Z, ∀ w ∈ W, g w ∈ W := by
     intro g hg w hw
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-    exact commV_smul_mem (fun q hq => by
+    exact commV_apply_mem_of_normalizes (fun q hq => by
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hq
       have : z ^ k * z ^ j * (z ^ k)⁻¹ = z ^ j := by group
       rw [this]
@@ -182,7 +182,7 @@ theorem pCoreOf_eq_bot (hV : ∀ v : V, v ^ 2 = 1) (c : CycCtx X) {p : ℕ} [Fac
         have hc : Commute (t ^ k) (z ^ j) := (show Commute t z from hcomm t ht).zpow_zpow k j
         rw [hc.eq]; group
       rw [this]; exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers z) j
-    exact commV_smul_mem htz hw
+    exact commV_apply_mem_of_normalizes htz hw
   have hFle : F ≤ W := commSub_le_of_invariant htW
   have hFinv : ∀ g ∈ Z, ∀ f ∈ F, g f ∈ F := by
     intro g hg f hf

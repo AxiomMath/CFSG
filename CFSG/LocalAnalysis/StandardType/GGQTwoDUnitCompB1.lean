@@ -12,7 +12,7 @@ namespace CFSG.StandardType.QTwo
 
 open CFSG
 
-private theorem qtwoDB7_b1_isComponent_of_isPComponent {X : Type} [Group X] [Finite X]
+public theorem qtwoDB7_b1_isComponent_of_isPComponent {X : Type} [Group X] [Finite X]
     (hX : CFSG.pPrimeCore 3 X = ⊥) {A : Subgroup X} (hA : CFSG.IsPComponent 3 A) :
     CFSG.IsComponent A := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩

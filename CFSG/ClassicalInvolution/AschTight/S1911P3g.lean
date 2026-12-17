@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.S1911P3f
 public import CFSG.ClassicalInvolution.AschTight.S1911P3a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -19,7 +20,7 @@ theorem mem_normalizer_perfectCoreIn (hd : Sec19Data p f K z S W) {a : G}
     t ∈ Subgroup.normalizer ((perfectCoreIn K a : Subgroup _) : Set ↥(Subgroup.centralizer
       ({a} : Set G))) := by
   have hN : (t : G) ∈ Subgroup.normalizer (K : Set G) := by
-    rw [normalizer_eq_centralizer_of_tight hd.tight.toTightBranch,
+    rw [S19R.TightStdDelta.normEq hd.tight.toTightBranch,
       Subgroup.mem_centralizer_singleton_iff]
     exact htz
   have h := mem_normalizer_conjSub_of (K := K) 1 t (by rwa [OneMemClass.coe_one, conjSub_one])
@@ -38,7 +39,7 @@ theorem two_lt_card_of_noncomm {H : Subgroup G} [Finite H] (h : ∃ x ∈ H, ∃
     exact hxy (by rw [hx, hy])
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hc : IsCyclic H := isCyclic_of_prime_card h2
-    exact hxy (commute_of_isCyclic hc hx hy)
+    exact hxy (mul_comm_of_isCyclic hc hx hy)
 
 theorem false_of_fixes_nonabelian (hd : Sec19Data p f K z S W) {a : G}
     {t : ↥(Subgroup.centralizer ({a} : Set G))}

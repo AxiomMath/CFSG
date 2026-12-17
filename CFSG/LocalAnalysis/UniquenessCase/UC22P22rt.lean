@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ry
 import CFSG.Adapters.StatedPSLTwo
 import CFSG.LocalAnalysis.GLTheoremB.TwoGroupTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -55,7 +58,7 @@ theorem uc22p22r_exists_rbar {Mb : Type} [Group Mb] [Finite Mb] {Vmod : Type} [A
       (hconj (h * t)).resolve_left fun h' => hht (Subgroup.mem_normalizer_iff_map_conj_eq.2 h')
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     show Kt.map (MulAut.conj h).toMonoidHom = Kt
-    rw [hKt, ← uc22p22r_map_conj_mul]
+    rw [hKt, ← conj_map_mul]
     exact h1
   have htt : t * t ∈ normalizer (Kb : Set Mb) := by
     have := uc22p22r_inv_mul_mem_normalizer hconj (g := t⁻¹) (h := t)
@@ -317,7 +320,7 @@ theorem uc22p22r_exists_rbar {Mb : Type} [Group Mb] [Finite Mb] {Vmod : Type} [A
       rw [h0, zero_mul] at hN₂rel
       exact (Nat.card_pos (α := ↥N₂)).ne' hN₂rel.symm
     have hpm : ¬ p ∣ S'.relIndex N₂ := fun h => hpN₂ (hN₂rel ▸ h.mul_right _)
-    rw [hcardQ, Nat.factorization_mul hm0 hp.ne_zero, Finsupp.add_apply,
+    rw [hcardQ, Nat.factorization_mul hm0 hp.ne_zero, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hpm, hp.factorization_self, zero_add]
   have hT2 : IsPGroup 2 Tb := hT.isPGroup
   have hTS'' : Tb ≤ normalizer (S' : Set Mb) := hTS'

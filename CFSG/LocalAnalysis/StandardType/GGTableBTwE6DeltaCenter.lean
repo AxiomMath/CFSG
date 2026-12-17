@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeRestCover
 public import CFSG.LocalAnalysis.StandardType.GGInnLocal
 public import CFSG.LieType.Steinberg.CentralExt.TwistedE6Coprime
 public import CFSG.LieType.Steinberg.CentralExt.TwistedE6Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -81,7 +82,7 @@ theorem ggCenterPrime_twE6 (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) {p : �
     exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h4)
   intro L' _ _ ψ hψ hker hperf hdvd
   have hnt := StdSubRestU.noTorsion_ker_of_section hq hsplit hp hp2 hnp hψ hker hperf
-  have hkc := TableBUR.ker_eq_center_of_surjective hψ hker (center_recipeR_eq_bot hn hK)
+  have hkc := ker_eq_center_of_surjective_of_center_eq_bot hψ hker (center_recipeR_eq_bot hn hK)
   have := Fact.mk hp
   obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' p hdvd
   have hzk : (z : L') ∈ ψ.ker := by

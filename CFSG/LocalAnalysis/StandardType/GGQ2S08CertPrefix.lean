@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08CertPerm
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08CertFrame
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08PrefixLin
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -85,8 +86,8 @@ theorem TestHyp.prefix_cover
   subst hcv
   have hc := List.all_eq_true.mp (List.all_eq_true.mp (List.all_eq_true.mp (List.all_eq_true.mp
     (List.all_eq_true.mp hcov a' (List.mem_range.mpr (by omega))) b'
-    (List.mem_range.mpr (by omega))) _ (mem_triples (f 0, f 1, f 2))) g (zmod3_mem_list g)) d
-    (zmod3_mem_list d)
+    (List.mem_range.mpr (by omega))) _ (mem_triples (f 0, f 1, f 2))) g (mem_zmod3 g)) d
+    (mem_zmod3 d)
   rw [hcond, Bool.not_true, Bool.false_or, decide_eq_true_eq] at hc
   obtain ⟨p, hp, hpeq⟩ := List.mem_map.mp hc
   have hp2 : p.1.2 ⬝ᵥ p.1.1 = 2 := by

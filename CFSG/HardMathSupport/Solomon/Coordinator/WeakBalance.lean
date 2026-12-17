@@ -3,6 +3,11 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.SignalizerFunctor
 public import CFSG.RankThree.PartTwo.Sec20.Step208MSPairProof
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma23Proof
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,16 +19,6 @@ open scoped Pointwise commutatorElement
 section CoprimeAction
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem commutator_le_left_of_le_normalizer {A Y : Subgroup G}
-    (hAY : A ≤ Subgroup.normalizer (Y : Set G)) : ⁅Y, A⁆ ≤ Y := by
-  refine Subgroup.commutator_le.2 fun y hy a ha => ?_
-  have h1 : a * y⁻¹ * a⁻¹ ∈ Y :=
-    (Subgroup.mem_normalizer_iff.1 (hAY ha) y⁻¹).1 (Y.inv_mem hy)
-  have h2 : y * a * y⁻¹ * a⁻¹ = y * (a * y⁻¹ * a⁻¹) := by group
-  rw [commutatorElement_def, h2]
-  exact Y.mul_mem hy h1
 
 theorem le_commutator_sup_inf_centralizer_of_solvable {A Y : Subgroup G}
     (hAY : A ≤ Subgroup.normalizer (Y : Set G)) (hsolv : Group.IsSolvable ↥Y)
@@ -53,7 +48,7 @@ theorem le_commutator_sup_inf_centralizer_of_isPGroup {p : ℕ} (hp : p.Prime) {
     Y ≤ ⁅Y, A⁆ ⊔ (Y ⊓ Subgroup.centralizer (A : Set G)) := by
   have : Fact p.Prime := ⟨hp⟩
   set S : Subgroup G := ⁅Y, A⁆ ⊔ (Y ⊓ Subgroup.centralizer (A : Set G)) with hS
-  have hSY : S ≤ Y := sup_le (commutator_le_left_of_le_normalizer hAY) inf_le_left
+  have hSY : S ≤ Y := sup_le (burnsideC121_commutator_le hAY) inf_le_left
   have hcopY : Nat.Coprime (Nat.card A) (Nat.card Y) := by
     obtain ⟨a, ha⟩ := hA.exists_card_eq
     rw [ha]
@@ -86,7 +81,7 @@ omit [Finite G] in
 theorem not_dvd_card_sup_of_le_normalizer {p : ℕ} (hp : p.Prime) {H N : Subgroup G}
     (hHN : H ≤ Subgroup.normalizer (N : Set G)) (hH : ¬ p ∣ Nat.card H)
     (hN : ¬ p ∣ Nat.card N) : ¬ p ∣ Nat.card (H ⊔ N : Subgroup G) := by
-  have hrel := CFSG.RankThree.PartTwo.Sec20.relIndex_sup_eq_of_le_normalizer hHN
+  have hrel := relIndex_sup_right_of_le_normalizer hHN
   have hcard : N.relIndex (H ⊔ N) * Nat.card N = Nat.card (H ⊔ N : Subgroup G) := by
     have h := Subgroup.relIndex_mul_card N (H ⊔ N)
     rwa [inf_eq_left.2 le_sup_right] at h
@@ -164,13 +159,6 @@ theorem glaDelta_anti {p : ℕ} {D E : Subgroup G} (hDE : D ≤ E) : GLADelta p 
     iInf_le_of_le d (iInf_le_of_le (hDE hd) (iInf_le _ hd1))
 
 omit [Finite G] in
-theorem le_centralizer_of_le_of_isElemAbelian {p : ℕ} {A D : Subgroup G} (hA : IsElemAbelian p A)
-    (hDA : D ≤ A) : A ≤ Subgroup.centralizer (D : Set G) := fun a ha => by
-  rw [Subgroup.mem_centralizer_iff]
-  intro d hd
-  exact elemAbelian_comm hA (hDA hd) ha
-
-omit [Finite G] in
 theorem sup_inf_le_inf_sup_of_le {U O C : Subgroup G} (hOU : O ≤ Subgroup.normalizer (U : Set G))
     (hOC : O ≤ C) : (U ⊔ O) ⊓ C ≤ (U ⊓ C) ⊔ O := by
   rintro y ⟨hy, hyC⟩
@@ -199,21 +187,10 @@ theorem not_dvd_card_thetaStarValue {p : ℕ} (hp : p.Prime) {A D : Subgroup G} 
     (not_dvd_card_glaPPrimeCoreOf hp _) (not_dvd_card_glaDelta hp hD)
 
 omit [Finite G] in
-theorem le_normalizer_sup {A H K : Subgroup G} (hH : A ≤ Subgroup.normalizer (H : Set G))
-    (hK : A ≤ Subgroup.normalizer (K : Set G)) :
-    A ≤ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  intro a ha
-  have h1 := mem_normalizer_iff_gLBConj_eq.1 (hH ha)
-  have h2 := mem_normalizer_iff_gLBConj_eq.1 (hK ha)
-  rw [mem_normalizer_iff_gLBConj_eq]
-  unfold GLBConj at h1 h2 ⊢
-  rw [Subgroup.map_sup, h1, h2]
-
-omit [Finite G] in
 theorem le_normalizer_thetaStarValue {p : ℕ} {A D : Subgroup G} (hA : IsElemAbelian p A)
     (hDA : D ≤ A) : A ≤ Subgroup.normalizer (thetaStarValue p A D : Set G) :=
-  le_normalizer_sup (le_normalizer_glaDelta hA hDA)
-    ((le_centralizer_of_le_of_isElemAbelian hA le_rfl).trans (le_normalizer_glaPPrimeCoreOf p _))
+  Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (le_normalizer_glaDelta hA hDA)
+    ((MovingAround.le_centralizer_of_comm' hA le_rfl).trans (le_normalizer_glaPPrimeCoreOf p _))
 
 end ThetaStar
 
@@ -235,7 +212,7 @@ theorem thetaStarValue_inf_centralizer_le {p k : ℕ} (hp : p.Prime) (hk : 1 ≤
     have h1 := le_normalizer_thetaStarValue (p := p) hA hD.1
     have h2 : A ≤ Subgroup.normalizer
         ((Subgroup.centralizer (D' : Set G) : Subgroup G) : Set G) :=
-      (le_centralizer_of_le_of_isElemAbelian hA hD'.1).trans Subgroup.le_normalizer
+      (MovingAround.le_centralizer_of_comm' hA hD'.1).trans Subgroup.le_normalizer
     intro a ha
     rw [Subgroup.mem_normalizer_iff]
     intro x
@@ -337,7 +314,7 @@ theorem alphaE_le_thetaClosure {p k : ℕ} (hp : p.Prime) {A E : Subgroup G}
     alphaE p k E ≤ thetaClosure p k A := by
   refine sup_le (iSup₂_le fun D hD => ?_) ?_
   · have hDA : D ≤ A := hD.1.trans hE.1
-    exact (commutator_le_left_of_le_normalizer
+    exact (burnsideC121_commutator_le
       ((hE.1.trans (le_normalizer_glaDelta hA hDA)))).trans
         (le_iSup₂_of_le D ⟨hDA, hD.2⟩ le_rfl)
   · obtain ⟨D₀, hD₀E, hD₀el, hD₀card⟩ :=

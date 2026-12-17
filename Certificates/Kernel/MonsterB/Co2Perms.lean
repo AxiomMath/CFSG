@@ -12,6 +12,7 @@ import CFSG.Certificates.Kernel.Common.EachUnfold
 import CFSG.Certificates.Kernel.Common.ForallChunks
 public import Mathlib.GroupTheory.Perm.Basic
 public import Std.Data.HashMap
+import CFSG.Certificates.Kernel.Spor.RawOrbHead
 
 set_option maxRecDepth 400000
 
@@ -25,10 +26,6 @@ public section
 namespace CertificateChecks.KernelMonB
 
 open CFSG.KS.Raw CFSG.KC.Enum CFSG.KC.Co2Mem CFSG.Monster.B.Co2
-
-theorem unpack_getElem! {n w X k : Nat} (hk : k < n) :
-    (unpack n w X)[k]! = pg w (CFSG.KS.mask w) X k := by
-  rw [unpack, getElem!_pos _ _ (by simpa using hk), Array.getElem_ofFn]
 
 theorem permutations_getElem! {i : Nat} (hi : i < 24) :
     (Native.permutations ())[i]! = unpack 2300 12 (Co2P.F i) := by
@@ -59,9 +56,9 @@ theorem unpack_perm {X : Nat} (h : permK 2300 12 X = true) :
       ∀ a b, a < 2300 → b < 2300 → (unpack 2300 12 X)[a]! = (unpack 2300 12 X)[b]! → a = b := by
   obtain ⟨h1, h2⟩ := permK_sound h
   refine ⟨fun k hk => ?_, fun a b ha hb e => ?_⟩
-  · rw [unpack_getElem! hk]
+  · rw [CFSG.KS.SporSch.unpack_getT hk]
     exact h1 k hk
-  · rw [unpack_getElem! ha, unpack_getElem! hb] at e
+  · rw [CFSG.KS.SporSch.unpack_getT ha, CFSG.KS.SporSch.unpack_getT hb] at e
     exact h2 a b ha hb e
 
 theorem permutations_perm {i : Nat} (hi : i < 24) :

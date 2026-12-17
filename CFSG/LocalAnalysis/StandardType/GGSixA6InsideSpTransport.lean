@@ -13,8 +13,7 @@ namespace CFSG.StandardType.A6InsideSp
 open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.Assembly.LowTwoRank
 
-open CFSG.Quasithin.SimsD1.TransGrp (map_inf_centralizer_eq isElemAbelian_map_iff
-  isPGroup_map_iff le_normalizer_map_iff)
+open CFSG.Quasithin.SimsD1.TransGrp (isElemAbelian_map_iff isPGroup_map_iff le_normalizer_map_iff)
 open CFSG.LocalAnalysis.ComponentInitial (isComponentOf_map_iff)
 
 theorem largeEvenLayer_map {G G' : Type*} [Group G] [Group G'] {f : G →* G'}
@@ -47,9 +46,9 @@ theorem largeEvenStdSubPre_map_iff {G G' : Type*} [Group G] [Group G'] {f : G �
     LargeEvenStdSubPre p (B.map f) (f x) (L.map f) (D.map f) (K.map f) ↔
       LargeEvenStdSubPre p B x L D K := by
   unfold LargeEvenStdSubPre
-  rw [← map_inf_centralizer_eq f hf L D,
+  rw [← OddStandard.SmallF3.Omega.map_inf_centralizer_eq f hf L D,
     largeEvenLayer_map hf (L ⊓ Subgroup.centralizer (D : Set G)),
-    ← map_inf_centralizer_eq f hf B K,
+    ← OddStandard.SmallF3.Omega.map_inf_centralizer_eq f hf B K,
     Subgroup.map_le_map_iff_of_injective hf,
     isElemAbelian_map_iff f hf p D,
     Subgroup.card_map_of_injective hf,
@@ -130,11 +129,11 @@ theorem ggSixA6InsideSpKnown_of_core (h : Core) : GGSixA6InsideSpKnown := by
     have hV2 : IsPGroup 2 V :=
       (isPGroup_map_iff eR.toMonoidHom eR.injective 2 U').mpr hU'2
     have hB'N : B' ≤ Subgroup.normalizer (U' : Set ↥G₀) := by
-      rw [← le_normalizer_map_iff G₀.subtype G₀.subtype_injective B' U', hBmap, hUmap]
+      rw [← CFSG.Quasithin.SimsD1.TransGrp.le_normalizer_map_iff G₀.subtype G₀.subtype_injective B' U', hBmap, hUmap]
       exact hBN
     have hAV : A ≤ Subgroup.normalizer (V : Set (LargeEvenProj (LargeEvenSpGroup K n))) := by
       dsimp only [A, V]
-      rw [le_normalizer_map_iff eR.toMonoidHom eR.injective B' U']
+      rw [CFSG.Quasithin.SimsD1.TransGrp.le_normalizer_map_iff eR.toMonoidHom eR.injective B' U']
       exact hB'N
     have hcardA : Nat.card A = Nat.card B := by
       rw [Subgroup.card_map_of_injective eR.injective,
@@ -172,7 +171,7 @@ theorem ggSixA6InsideSpKnown_of_core (h : Core) : GGSixA6InsideSpKnown := by
       rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
     have hCmap : G₀ ⊓ Subgroup.centralizer ({x} : Set X) =
         (Subgroup.centralizer ({x'} : Set (CFSG.Open.StatedSp n K))).map ι := by
-      have h := map_inf_centralizer_eq ι hι_inj (⊤ : Subgroup (CFSG.Open.StatedSp n K))
+      have h := OddStandard.SmallF3.Omega.map_inf_centralizer_eq ι hι_inj (⊤ : Subgroup (CFSG.Open.StatedSp n K))
         (Subgroup.zpowers x')
       rw [Subgroup.map_top, top_inf_eq, MonoidHom.map_zpowers, hxι, hczx', hczx] at h
       rw [← hι_range, h]
@@ -190,7 +189,7 @@ theorem ggSixA6InsideSpKnown_of_core (h : Core) : GGSixA6InsideSpKnown := by
       intro S' hS' hS'3
       have hCL : (Subgroup.centralizer (L' : Set (CFSG.Open.StatedSp n K))).map ι =
           G₀ ⊓ Subgroup.centralizer (L : Set X) := by
-        have h := map_inf_centralizer_eq ι hι_inj (⊤ : Subgroup (CFSG.Open.StatedSp n K)) L'
+        have h := OddStandard.SmallF3.Omega.map_inf_centralizer_eq ι hι_inj (⊤ : Subgroup (CFSG.Open.StatedSp n K)) L'
         rw [Subgroup.map_top, top_inf_eq, hLmap, hι_range] at h
         exact h
       have hSmap : S'.map ι ≤ G₀ ⊓ Subgroup.centralizer (L : Set X) := by
@@ -225,7 +224,7 @@ theorem ggSixA6InsideSpKnown_of_core (h : Core) : GGSixA6InsideSpKnown := by
       have hU'2 : IsPGroup 2 U' :=
         (isPGroup_map_iff ι hι_inj 2 U').mp (by rwa [hUmap])
       have hB'N : B' ≤ Subgroup.normalizer (U' : Set (CFSG.Open.StatedSp n K)) := by
-        rw [← le_normalizer_map_iff ι hι_inj B' U', hBmap, hUmap]
+        rw [← CFSG.Quasithin.SimsD1.TransGrp.le_normalizer_map_iff ι hι_inj B' U', hBmap, hUmap]
         exact hBN
       have hbot : U' = ⊥ := hU' U' hU'L' hU'2 hB'N
       rw [← hUmap, hbot, Subgroup.map_bot]

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L13a
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Milestones.CL_LIT_SQTK_simple_listBase
 
 public section
 
@@ -94,7 +97,7 @@ theorem a23List_Kv (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.A36For
     have := congrArg (fun z : ↥(CFSG.pCore 2 ↥H) => ((z : ↥H) : G)) hn
     simpa using this
   rcases hcases with ⟨-, -, hlist⟩ | ⟨-, hc3, -⟩ | h3 | h4
-  · exact CFSG.QuasithinUnique.Ch1.sqtkSimpleList_of_mulEquiv eX hlist
+  · exact F6.sqtkSimpleList_of_mulEquiv eX hlist
   · exfalso
     have hsQ := isSimple_Kv h1222 h36 hC
     have hs : IsSimpleGroup ↥(modO2Image H Kv) := (MulEquiv.isSimpleGroup_congr eX).1 hsQ
@@ -104,7 +107,7 @@ theorem a23List_Kv (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.A36For
     have hnab : ∃ a b : ↥(modO2Image H Kv), a * b ≠ b * a := ⟨eX a', eX b', fun h => hab (by
       have h' : eX (a' * b') = eX (b' * a') := by rw [map_mul, map_mul, h]
       rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, eX.injective h'])⟩
-    rw [RankThreeCoreUniqueness.Helpers.nonabelian_simple_center_eq_bot hnab,
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab,
       Subgroup.card_bot] at hc3
     omega
   · exfalso
@@ -164,7 +167,7 @@ theorem center_Kv_eq (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.A36F
       rw [e1, e2, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, Subgroup.mem_center_iff.1 hz₂ z₁]
   have := hsQ
   exact (RankThreeCoreUniqueness.Helpers.surjective_centerless_image_center_eq_kernel φ hφs hcen
-    (RankThreeCoreUniqueness.Helpers.nonabelian_simple_center_eq_bot hnab)).trans
+    (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab)).trans
     (QuotientGroup.ker_mk' _)
 
 end S126T2

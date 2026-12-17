@@ -9,6 +9,7 @@ public import CFSG.GH74.Generic.S45.LSporJ3
 public import CFSG.GH74.Generic.S45.LSporMathA
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineL34Small
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -31,7 +32,7 @@ theorem mul_self_and_ne_one {S : Type} [Group S] {σ : MulAut S} (hσ : orderOf 
 theorem card_fixedSubgroup_eq {S T : Type} [Group S] [Group T] (e : S ≃* T) (σ : MulAut S) :
     Nat.card (fixedSubgroup σ) = Nat.card {x : T // (MulAut.congr e σ) x = x} := by
   rw [show Nat.card (fixedSubgroup σ) = Nat.card ↥(CFSG.GH74.Uniqueness.Bender.autFixed σ)
-      from rfl, ← CFSG.GH74.Generic.S45.card_fixed_congr' e σ]
+      from rfl, ← GH74.Generic.S45.ru_card_autFixed_congr e σ]
 
 theorem congr_mul_self_and_ne_one {S T : Type} [Group S] [Group T] (e : S ≃* T) {σ : MulAut S}
     (hσ : orderOf σ = 2) :
@@ -83,7 +84,7 @@ theorem card_fixedSubgroup_j2 {S : Type} [Group S] (e : S ≃* NativeSporadic.J2
   have hc : Nat.card (fixedSubgroup σ) =
       Nat.card (CFSG.Sporadic.Schreier.fixSub (transportAut θ σ)) :=
     Nat.card_congr ((MulEquiv.subgroupCongr
-      (SeitzReduction.SporadicRefine.fixedSubgroup_eq_fixSub' σ)).trans
+      (SeitzReduction.SporadicRefine.fixedSubgroup_eq_fixSub σ)).trans
       (fixSubTransportEquiv θ σ)).toEquiv
   rw [hc]
   exact CFSG.QuasithinUnique.Id2519.Tab.j2_fixSub_card (transportAut θ σ)
@@ -93,15 +94,6 @@ theorem card_fixedSubgroup_j2 {S : Type} [Group S] (e : S ≃* NativeSporadic.J2
 end J2
 
 section J1
-
-theorem exists_conj_of_equiv {Y T : Type} [Group Y] [Group T] (e : Y ≃* T)
-    (h : ∀ φ : MulAut T, ∃ g : T, φ = MulAut.conj g) (α : MulAut Y) :
-    ∃ t : Y, α = MulAut.conj t := by
-  obtain ⟨g, hg⟩ := h (MulAut.congr e α)
-  refine ⟨e.symm g, ?_⟩
-  ext y
-  have h1 := congrArg (fun φ : MulAut T => e.symm (φ (e y))) hg
-  simpa [MulAut.congr_apply] using h1
 
 theorem card_fixedSubgroup_j1 {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (hna : ∃ a b : S, a * b ≠ b * a) (e : S ≃* NativeSporadic.J1) {σ : MulAut S}

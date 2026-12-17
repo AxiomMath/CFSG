@@ -4,6 +4,7 @@ public import CFSG.Assembly.Defs
 public import CFSG.Foundations.Basic
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.LocalEmbeddingConsequences
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.StrongEmbeddingConjugacy
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 

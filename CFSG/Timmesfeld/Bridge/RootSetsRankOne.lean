@@ -201,7 +201,7 @@ theorem moufangPair_iff_rankOneTransitive [Finite G] (hclass : ∃ d₀ : G, D =
       set a := σ * g * σ⁻¹ with ha_def
       have haA : a ∈ A := by
         rw [← hσB]
-        exact conj_mem_map_conj σ hg
+        exact LargeExtraspecial.DW.Sm77.conj_mem_map_conj σ hg
       have heq : A.map (MulAut.conj b).toMonoidHom = B.map (MulAut.conj a).toMonoidHom := by
         have h1 : (A.map (MulAut.conj (σ * b)).toMonoidHom).map (MulAut.conj σ⁻¹).toMonoidHom =
             (A.map (MulAut.conj g).toMonoidHom).map (MulAut.conj σ⁻¹).toMonoidHom := by

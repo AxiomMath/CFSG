@@ -61,7 +61,4 @@ theorem s36_of_ext (h32 : S32) (h33 : S33w) (hSp : S36Sp4Excl) : S36 := by
       · exact Or.inl (uq_inf_dq_eq_bot_of_g2 h hb h1 hVU)
       · exact Or.inl (uq_inf_dq_eq_bot h (hZU hVU))
 
-theorem s36_of (h32 : S32) (h33 : S33w) (hSp : S36Sp4Excl) : S36 :=
-  s36_of_ext h32 h33 hSp
-
 end CFSG.Quasithin.MS93

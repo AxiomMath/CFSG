@@ -155,7 +155,7 @@ theorem candB_false_of_cent {gs : Array (ℕ × ℕ)} {E : Enum} (hE : enumOK gs
     exact fun i hi => (hks i hi).1
   have heq := o8_cent_eq_of_orb hE ts ks hts hys hks' hkz hcard
   simp only [List.all_eq_true, Bool.and_eq_true] at hks
-  apply candB_false_of_zfix hlen hnd hfix
+  apply CFSG.KC.O8.candB_false_of_zfix_proved hlen hnd hfix
   rw [List.all_eq_true]
   intro i hi
   by_cases hc : mulK (E.keys.getD i 0) s = mulK s (E.keys.getD i 0)

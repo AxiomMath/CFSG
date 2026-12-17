@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S14110AuxBlocks
 public import CFSG.Quasithin.EmptyFaithful.S14110AuxS4
 public import CFSG.Quasithin.EmptyFaithful.S14110AuxDihedral
 public import CFSG.Quasithin.EmptyFaithful.S14110D8
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,28 +15,6 @@ open CFSG.Open CFSG.LieType.BorelTits Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem le_normalizer_of_commutator_eq {X J : Subgroup G} (hJ : ⁅X, J⁆ = X) :
-    J ≤ normalizer (X : Set G) := by
-  have key : ∀ j ∈ J, ∀ x ∈ X, j * x * j⁻¹ ∈ X := by
-    intro j hj x hx
-    have h1 : ⁅x, j⁆ ∈ ⁅X, J⁆ := Subgroup.commutator_mem_commutator hx hj
-    rw [hJ] at h1
-    have h2 : (⁅x, j⁆)⁻¹ ∈ X := X.inv_mem h1
-    have : j * x * j⁻¹ = (⁅x, j⁆)⁻¹ * x := by rw [commutatorElement_def]; group
-    rw [this]
-    exact X.mul_mem h2 hx
-  intro j hj
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨key j hj x, fun hx => ?_⟩
-  have := key j⁻¹ (J.inv_mem hj) _ hx
-  rwa [show j⁻¹ * (j * x * j⁻¹) * j⁻¹⁻¹ = x by group] at this
-
-omit [Finite G] in
-theorem thompsonJ_le_self (R : Subgroup G) : thompsonJ R ≤ R :=
-  iSup₂_le fun _ hA => hA.1
 
 omit [Finite G] in
 theorem not_two_dvd_index_subgroupOf {T M : Subgroup G} (hT : quasithinIsSylowTwo T)
@@ -67,18 +46,6 @@ theorem mem_normalizer_iff_cj {g : G} {X : Subgroup G} :
       rw [← h, mem_cj, h1] at hy
       exact hy
 
-omit [Finite G] in
-theorem le_normalizer_inf_centralizer {M X₀ : Subgroup G}
-    (hn : M ≤ normalizer (X₀ : Set G)) :
-    M ≤ normalizer ((M ⊓ centralizer (X₀ : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ m ∈ M, ∀ k ∈ M ⊓ centralizer (X₀ : Set G),
-      m * k * m⁻¹ ∈ M ⊓ centralizer (X₀ : Set G) := fun m hm k hk =>
-    ⟨M.mul_mem (M.mul_mem hm hk.1) (M.inv_mem hm), conj_mem_centralizer hn hm hk.2⟩
-  intro m hm
-  rw [mem_normalizer_iff]
-  intro k
-  exact ⟨key m hm k, fun hk => by simpa [mul_assoc] using key m⁻¹ (M.inv_mem hm) _ hk⟩
-
 theorem case_normal {T Mc M X W R : Subgroup G} {c : G} (h : quasithinQTFE14Cat G T Mc)
     (hM : InM T M) (hX : A4Data X W c) (hXM : X ≤ M) (hXn : M ≤ normalizer (X : Set G))
     (hRT : R ≤ T) (hJ : ⁅X, thompsonJ R⁆ = X) :
@@ -87,7 +54,7 @@ theorem case_normal {T Mc M X W R : Subgroup G} {c : G} (h : quasithinQTFE14Cat 
   have hTM : T ≤ M := hM.2
   set K : Subgroup G := M ⊓ centralizer (X : Set G) with hK
   have hWn : M ≤ normalizer (W : Set G) := hXn.trans hX.normalizer_le_normalizer_W
-  have hKn : M ≤ normalizer (K : Set G) := le_normalizer_inf_centralizer hXn
+  have hKn : M ≤ normalizer (K : Set G) := normalizer_inf_centralizer hXn
   have hXnK : X ≤ normalizer (K : Set G) := hXM.trans hKn
   have hNM : K ⊔ X ≤ M := sup_le inf_le_left hXM
   have hMN : M ≤ normalizer ((K ⊔ X : Subgroup G) : Set G) := fun m hm =>
@@ -124,7 +91,7 @@ theorem case_normal {T Mc M X W R : Subgroup G} {c : G} (h : quasithinQTFE14Cat 
       have hTX : T ≤ X := fun t ht => hcon t (hTM ht)
       have hJW : thompsonJ R ≤ W := by
         intro j hj
-        have hjT : j ∈ T := hRT (thompsonJ_le_self R hj)
+        have hjT : j ∈ T := hRT (S152Fin.thompsonJ_le_left R hj)
         obtain ⟨n, hn⟩ := h.sylow.1 (⟨j, hjT⟩ : T)
         exact hX.mem_W_of_two_pow (hTX hjT) (by simpa using congrArg Subtype.val hn)
       have hXW : X ≤ W := by

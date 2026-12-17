@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3VCtMainFrame
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofF4C3
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofSp4Levi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -79,9 +80,9 @@ theorem exists_symplecticBlockStandardPair_rankOne_three
       (longBlock_injective (K := GaloisField 3 1) (n := 2) 1))
   · exact hφ.comp ((MulAut.conj (1 : StatedSp 2 (GaloisField 3 1))⁻¹).injective.comp
       (shortBlock_injective (K := GaloisField 3 1) (zero_ne_one : (0 : Fin 2) ≠ 1)))
-  · rw [CFSG.ClassicalInvolution.Models.SymplecticPairs.map_conj_one, hL, MonoidHom.range_comp,
+  · rw [conjg_one, hL, MonoidHom.range_comp,
       spBlock_one_eq_longBlock]
-  · rw [CFSG.ClassicalInvolution.Models.SymplecticPairs.map_conj_one, hS, MonoidHom.range_comp,
+  · rw [conjg_one, hS, MonoidHom.range_comp,
       spBlock_zero_eq_shortBlock]
 
 end Sp

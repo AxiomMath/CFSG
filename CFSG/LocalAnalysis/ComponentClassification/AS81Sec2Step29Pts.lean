@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Planes
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -48,14 +49,14 @@ theorem card_le_of_mem_inf_frame (h11 : Step11)
     (huD : u ∈ D) (hu1 : u ≠ 1) : Nat.card D ≤ 64 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hstd := hF.base.hyp.standard
-  have hKte := AS76b.tightlyEmbedded_centralizer hstd
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hstd
   have hNK := AS76b.normalizer_centralizer_eq hstd
   have hR := hF.sylowR
   set K := centralizer (A : Set G) with hK
   have hRA : R ≤ K := hR.le
   have hDc : ∀ a ∈ D, ∀ b ∈ D, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hD.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  have hD2 := isPGroup_two_of_isElemAbelian hD
+  have hD2 := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hD
   have hDNK : D ≤ normalizer (K : Set G) := fun d hd =>
     RankTwoSporadic.mem_normalizer_of_commute_of_tightlyEmbedded hKte (hRA huR) hu1
       (hF.elemR.2 u huR) (hDc d hd u huD)
@@ -137,7 +138,7 @@ theorem rightConjugate_le_of_mem_inf (h11 : Step11)
   simpa [mul_assoc] using h1
 
 theorem le_sec2P_of_frame (hF : Frame G A A R g E F) : E ≤ sec2P E :=
-  Sec2.le_sec2P (isPGroup_two_of_isElemAbelian hF.elemE) le_normalizer le_rfl
+  Sec2.le_sec2P (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.elemE) le_normalizer le_rfl
 
 theorem sec2F0_le_sec2P (hF : Frame G A A R g E F) (x : G) : sec2F0 A E x ≤ sec2P E :=
   sup_le (inf_le_left.trans (le_sec2P_of_frame hF)) inf_le_right
@@ -152,7 +153,7 @@ theorem mem_normalizer_of_mem_inf_normalizer (hF : Frame G A A R g E F) {n : G}
   have hEeq := eq_inf_sup_of_le_sup hRA hF.R_le_E hF.E_le
   rw [← rightConjugate_eq_self_iff] at hnR ⊢
   have hnH := (rightConjugate_eq_self_iff _ n).mpr hn.2
-  rw [hEeq, rightConjugate_sup', hnH, hnR]
+  rw [hEeq, rightConjugate_sup, hnH, hnR]
 
 variable (h11 : Step11)
   {d : L34E16Cert} (hE16 : RankTwoL3Four.HypII.l34CheckWE16 d = true)
@@ -197,12 +198,12 @@ theorem inf_le_of_mem_planes_of_le {V : Subgroup G} (hV : V ∈ planes E F)
   have hu1 : h⁻¹ * r * h ≠ 1 := fun h1 => hr1 (by
     have := congrArg (fun z => h * z * h⁻¹) h1
     simpa [mul_assoc] using this)
-  have hEAe : IsElemAbelian 2 (E ⊓ A) := AS76b.IsElemAbelian.mono hF.elemE inf_le_left
+  have hEAe : IsElemAbelian 2 (E ⊓ A) := IsElemAbelian.mono hF.elemE inf_le_left
   have hVC : V ≤ centralizer ((E ⊓ A : Subgroup G) : Set G) :=
     hVP.trans (sec2P_le_centralizer_inf h11 hE16 hF hL hodd)
   have hDe := isElemAbelian_sup_of_le_centralizer hVe hEAe hVC
   have hcard := card_le_of_mem_rightConjugate h11 hE16 hF hL hodd hDe
-    (hV64 ▸ card_le_of_le le_sup_left) hu (mem_sup_left (hRV hu)) hu1
+    (hV64 ▸ card_le_of_le le_sup_left) hu (Subgroup.mem_sup_left (hRV hu)) hu1
   have heq : V = V ⊔ (E ⊓ A) := eq_of_le_of_card_ge le_sup_left (by rw [hV64]; exact hcard)
   exact le_sup_right.trans heq.ge
 
@@ -214,10 +215,10 @@ theorem mem_centralizerMod_iff_of_frame {c : G} :
     obtain ⟨hcP, -, hcomm⟩ := mem_centralizerMod.mp hc
     refine ⟨hcP, fun y hy => ?_⟩
     have hr : c * y * c⁻¹ ∈ R := (mem_rightConjugate_iff R c y).mp hy
-    have h1 := hcomm _ (mem_sup_left hr)
+    have h1 := hcomm _ (Subgroup.mem_sup_left hr)
     have hy' : y = (c * y * c⁻¹) * ((c * y * c⁻¹)⁻¹ * c⁻¹ * (c * y * c⁻¹) * c) := by group
     rw [← hF.sup_sec2Z, hy']
-    exact mul_mem (mem_sup_left hr) (mem_sup_right h1)
+    exact mul_mem (Subgroup.mem_sup_left hr) (Subgroup.mem_sup_right h1)
   · rintro ⟨hcP, hcR⟩
     exact mem_centralizerMod_of_rightConjugate_le h11 hE16 hF hL hodd hcP hcR
 
@@ -226,7 +227,7 @@ theorem exists_conj_mem_centralizerMod {p : G} (hp : p ∈ sec2P E) :
       n⁻¹ * p * n ∈ centralizerMod (sec2P E) (R ⊔ sec2Z A E F) (sec2Z A E F) := by
   obtain ⟨hD, T, hT⟩ := exists_pointsData h11 hE16 hF hL hodd
   have hCE := mem_of_mem_centralizer_of_frame hF hL hodd
-  have hPR := sec2P_inf_normalizer_eq hD hT hCE (isPGroup_two_of_isElemAbelian hF.elemE)
+  have hPR := sec2P_inf_normalizer_eq hD hT hCE (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.elemE)
   by_cases hpE : p ∈ E
   · refine ⟨1, ⟨A.one_mem, Subgroup.one_mem _⟩, ?_⟩
     simpa using le_centralizerMod hF hpE
@@ -263,11 +264,11 @@ theorem mem_rightConjugate_centralizerMod_iff {m : G} (hmE : m ∈ normalizer (E
     · have := (mem_normalizer_iff.mp (inv_mem hmP) _).mp h1
       simpa [mul_assoc] using this
     · have := AschbacherTheorem3.rightConjugate_le_rightConjugate h2 m
-      rwa [rightConjugate_rightConjugate_inv] at this
+      rwa [Asc76.L28.rightConjugate_inv_cancel'] at this
   · rintro ⟨h1, h2⟩
     refine ⟨(mem_normalizer_iff.mp hmP p).mp h1, ?_⟩
     have := AschbacherTheorem3.rightConjugate_le_rightConjugate h2 m⁻¹
-    rwa [rightConjugate_inv_rightConjugate] at this
+    rwa [Asc76.L26.rightConjugate_inv] at this
 
 theorem rightConjugate_centralizerMod_eq {m m' : G} (hmE : m ∈ normalizer (E : Set G))
     (hmR : m ∈ normalizer (R : Set G)) (hm'E : m' ∈ normalizer (E : Set G))
@@ -279,8 +280,8 @@ theorem rightConjugate_centralizerMod_eq {m m' : G} (hmE : m ∈ normalizer (E :
       rightConjugate (centralizerMod (sec2P E) (R ⊔ sec2Z A E F) (sec2Z A E F)) m' := by
   obtain ⟨hD, T, hT⟩ := exists_pointsData h11 hE16 hF hL hodd
   have hCE := mem_of_mem_centralizer_of_frame hF hL hodd
-  have hPR := sec2P_inf_normalizer_eq hD hT hCE (isPGroup_two_of_isElemAbelian hF.elemE)
-  have hKte := AS76b.tightlyEmbedded_centralizer hF.base.hyp.standard
+  have hPR := sec2P_inf_normalizer_eq hD hT hCE (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.elemE)
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hF.base.hyp.standard
   obtain ⟨htP, htL⟩ := (mem_rightConjugate_centralizerMod_iff h11 hE16 hF hL hodd hmE hmR).mp ht
   obtain ⟨-, htL'⟩ :=
     (mem_rightConjugate_centralizerMod_iff h11 hE16 hF hL hodd hm'E hm'R).mp ht'
@@ -368,7 +369,7 @@ theorem eq_or_exists_of_mem_planes {V : Subgroup G} (hV : V ∈ planes E F) (hVP
     have := congrArg (fun z => n * z * n⁻¹) h1
     simpa [mul_assoc] using this)
   have hUe : IsElemAbelian 2 (rightConjugate R (h * n) ⊓ (sec2P E ⊓ sec2S A R E F)) :=
-    AS76b.IsElemAbelian.mono (AS76b.isElemAbelian_rightConjugate hF.elemR _) inf_le_left
+    IsElemAbelian.mono (AS76b.isElemAbelian_rightConjugate hF.elemR _) inf_le_left
   have huU : n⁻¹ * (h⁻¹ * r * h) * n ∈
       rightConjugate R (h * n) ⊓ (sec2P E ⊓ sec2S A R E F) := by
     refine ⟨hu, ?_⟩
@@ -388,7 +389,7 @@ theorem eq_or_exists_of_mem_planes {V : Subgroup G} (hV : V ∈ planes E F) (hVP
       eq_of_le_of_card_ge (sup_le hEAW hB'W) (by rw [hcard, hW64])
     rw [← h1, h2]
   have hVeq : V = rightConjugate (rightConjugate V n) n⁻¹ :=
-    (rightConjugate_inv_rightConjugate V n).symm
+    (Asc76.L26.rightConjugate_inv V n).symm
   rcases le_or_le_of_isElemAbelian h11 hE16 hF hL hodd hx hxS inf_le_right hUe with hUE | hUF
   · left
     rw [hVeq, key E hF.elemE hF.cardE (le_sec2P_of_frame hF) inf_le_left (hUE huU)]
@@ -403,7 +404,7 @@ theorem rightConjugate_sec2F0_ne {n : G} (hnE : n ∈ normalizer (E : Set G)) :
   intro h
   have h' : sec2F0 A E x = E := by
     have := congrArg (fun V => rightConjugate V n⁻¹) h
-    simp only [rightConjugate_inv_rightConjugate] at this
+    simp only [Asc76.L26.rightConjugate_inv] at this
     rw [this]
     exact (rightConjugate_eq_self_iff E n⁻¹).mpr (inv_mem hnE)
   have h16 := card_inf_left hF hodd
@@ -478,7 +479,7 @@ theorem ncard_planes_ne :
     · exact absurd h hVE
     · refine ⟨n, hn, rfl, ?_⟩
       obtain ⟨hnE, -⟩ := mem_normalizer_of_mem_inf_normalizer hF hn
-      rw [hCdef, hCeq, rightConjugate_sup', (rightConjugate_eq_self_iff E n).mpr hnE, sup_comm]
+      rw [hCdef, hCeq, rightConjugate_sup, (rightConjugate_eq_self_iff E n).mpr hnE, sup_comm]
   have hVEP : ∀ V ∈ 𝒱, V ⊔ E ≤ sec2P E := fun V hV => sup_le hV.2.1 hEP
   have hcover : (sec2P E : Set G) \ (E : Set G) =
       ⋃ V ∈ 𝒱, ((V ⊔ E : Subgroup G) : Set G) \ (E : Set G) := by
@@ -494,7 +495,7 @@ theorem ncard_planes_ne :
       have hmem : p ∈ rightConjugate C n⁻¹ := by
         rw [mem_rightConjugate_iff, inv_inv]
         exact hnp
-      rw [hCdef, hCeq, rightConjugate_sup',
+      rw [hCdef, hCeq, rightConjugate_sup,
         (rightConjugate_eq_self_iff E n⁻¹).mpr (inv_mem hnE), sup_comm] at hmem
       exact hmem
     · rintro ⟨V, hV, hpV, hpE⟩

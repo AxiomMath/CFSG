@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankTwoUDefs
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S218Borel
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S218BorelDiag
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -47,7 +48,7 @@ private theorem mul_conj_mul_inv_mem_map {Y : Type} [Group Y] {U H : Subgroup Y}
         (MulAut.conj : Y →* MulAut Y) := by
   have hσg : σ g ∈ Subgroup.normalizer (U : Set Y) := (D.F_B σ hσ g).mpr hg
   refine Subgroup.mem_map.mpr ⟨σ g, hσg, ?_⟩
-  rw [CFSG.Quasithin.H13.Sec53F.BA.aut_mul_conj_mul_inv]
+  rw [mul_conj_mul_inv]
 
 theorem isScalarTorus_of_normalForm {Y : Type} [Group Y] {U H A : Subgroup Y}
     {F D : Subgroup (MulAut Y)} {q : ℕ}
@@ -68,7 +69,7 @@ theorem isScalarTorus_of_normalForm {Y : Type} [Group Y] {U H A : Subgroup Y}
   · intro hα2
     obtain ⟨e, he, σ, hσ, hαeσ⟩ := hnf α fun x => by
       have h : α x ∈ U.map α.toMonoidHom ↔ x ∈ U :=
-        CFSG.Quasithin.H13.Sec53F.BA.mem_map_equiv_iff' α U x
+        mem_map_iff_symm α U x
       rwa [hα] at h
     have hσ2F : σ * σ ∈ F := F.mul_mem hσ hσ
     have heD : e * (σ * e * σ⁻¹) ∈ D := D.mul_mem he (hFD σ hσ e he)

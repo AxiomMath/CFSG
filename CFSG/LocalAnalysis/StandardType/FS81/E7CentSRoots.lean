@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.E7CentPieces
 public import CFSG.LocalAnalysis.StandardType.FS81.E7CentHeis
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotQ2OverlapCent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -71,7 +72,7 @@ private theorem e7Cent_coord_eq_zero_of_centralizes_rootPair {K : Type} [Field K
   · have hlt : iform μ β < 0 := by omega
     have hne' : μ ≠ -β := by
       intro e
-      rw [e, iform_neg_left, hself] at h
+      rw [e, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, hself] at h
       omega
     exact e7Cent_coord_eq_zero_of_shift hshiftβ
       (isRoot_add_of_iform_neg hμ.1 hβ.1 hne' hlt)
@@ -211,6 +212,6 @@ theorem e7CentSRoots_holds :
     E7CentSRoots := by
   have h := e7Cent_rootSpan_inter_eq (ZMod 2)
   unfold E7CentSRoots e7CentS perpLevi
-  rw [← subgroupOf_inf_subgroupOf, ← h]
+  rw [← inf_subgroupOf, ← h]
 
 end CFSG.StandardType.FrameRoute.FS81

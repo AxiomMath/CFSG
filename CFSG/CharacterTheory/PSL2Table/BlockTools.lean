@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.BlockResidues
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.ClassCoefficients
 public import CFSG.CharacterTheory.Blocks.VirtualCharacterRing
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -26,14 +27,11 @@ theorem odd_not_mem (h2 : (2 : BlocksAlgInt) ∈ m) {n : ℤ} (hn : Odd n) :
   exact one_not_mem m hm (h1 ▸ m.sub_mem h (m.mul_mem_right _ h2))
 
 theorem intCast_mem_localRing (n : ℤ) : (n : ℂ) ∈ BlocksLocalRing m := by
-  simpa using localRing_of_algInt m hm (n : BlocksAlgInt)
+  simpa using BlockSectionOrthogonality.Helpers.algebraicInteger_mem_localRing m hm (n : BlocksAlgInt)
 
 theorem inv_odd_mem_localRing (h2 : (2 : BlocksAlgInt) ∈ m) {n : ℤ} (hn : Odd n) :
     ((n : ℂ))⁻¹ ∈ BlocksLocalRing m :=
   ⟨1, n, odd_not_mem m hm h2 hn, by simp⟩
-
-theorem integral_mem_localRing {x : ℂ} (hx : IsIntegral ℤ x) : x ∈ BlocksLocalRing m :=
-  localRing_of_algInt m hm ⟨x, (mem_integralClosure_iff ℤ ℂ).mpr hx⟩
 
 theorem two_mem_localMaxIdeal (h2 : (2 : BlocksAlgInt) ∈ m) : (2 : ℂ) ∈ BlocksLocalMaxIdeal m := by
   have h := localMaxIdeal_of_mem m hm h2
@@ -49,9 +47,6 @@ theorem div_odd_mem_localRing (h2 : (2 : BlocksAlgInt) ∈ m) {a : ℂ} (ha : a 
     {n : ℤ} (hn : Odd n) : a / n ∈ BlocksLocalRing m := by
   rw [div_eq_mul_inv]
   exact localRing_mul m hm ha (inv_odd_mem_localRing m hm h2 hn)
-
-theorem natCast_mem_localRing (n : ℕ) : (n : ℂ) ∈ BlocksLocalRing m := by
-  simpa using intCast_mem_localRing m hm n
 
 theorem intCast_div_sub_one_mem (h2 : (2 : BlocksAlgInt) ∈ m) {a b : ℤ} (ha : Odd a)
     (hb : Odd b) : (a : ℂ) / b - 1 ∈ BlocksLocalMaxIdeal m := by
@@ -141,12 +136,6 @@ theorem mem_blockOf_of_pointwise (hm : m.IsMaximal) {G : Type} [Group G] [Fintyp
   rw [this]
   exact localMaxIdeal_mul_localRing m hm hterm (hz.1 _)
 
-theorem card_carrier_mul_card_centralizer {G : Type} [Group G] [Finite G] (g : G) :
-    Nat.card (ConjClasses.mk g).carrier * Nat.card (Subgroup.centralizer {g}) = Nat.card G := by
-  rw [← ConjAct.orbit_eq_carrier_conjClasses, Subgroup.nat_card_centralizer_nat_card_stabilizer,
-    Nat.card_coe_set_eq, ← MulAction.index_stabilizer, mul_comm, Subgroup.card_mul_index]
-  exact Nat.card_congr ConjAct.ofConjAct.toEquiv
-
 theorem card_carrier_conj {G : Type} [Group G] (g h : G) :
     Nat.card (ConjClasses.mk (h * g * h⁻¹)).carrier = Nat.card (ConjClasses.mk g).carrier := by
   rw [ConjClasses.mk_eq_mk_iff_isConj.mpr (isConj_iff.mpr ⟨h, rfl⟩).symm]
@@ -168,7 +157,7 @@ theorem even_card_carrier {G : Type} [Group G] [Finite G] (hG : 4 ∣ Nat.card G
     have := Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr hodd)
     norm_num at this
     exact this
-  rw [← card_carrier_mul_card_centralizer g] at hG
+  rw [← card_conjClass_carrier_mul_card_centralizer g] at hG
   exact hcop.dvd_of_dvd_mul_left hG
 
 open scoped Classical in
@@ -213,7 +202,7 @@ theorem blockOf_eq_singleton (hm : m.IsMaximal) (h2 : (2 : BlocksAlgInt) ∈ m) 
     refine admissible_of_finset m (fun θ hθ => by rw [Finset.mem_singleton.mp hθ]; exact hχ)
       (fun g => ?_)
     rw [Finset.sum_singleton, hG, mul_div_mul_left _ _ (irr_degree_ne_zero hχ)]
-    exact div_odd_mem_localRing m hm h2 (integral_mem_localRing m hm (irr_integral hχ g)) hN
+    exact div_odd_mem_localRing m hm h2 (BlockSectionOrthogonality.Helpers.integral_mem_localRing m hm (irr_integral hχ g)) hN
   rw [Finset.coe_singleton] at hadm
   apply Set.Subset.antisymm (blockOf_subset_of_admissible' m hadm rfl)
   rw [Set.singleton_subset_iff]
@@ -253,7 +242,7 @@ theorem blockOf_eq_pair (hm : m.IsMaximal) (h2 : (2 : BlocksAlgInt) ∈ m) {G : 
           field_simp
           ring
         rw [this]
-        exact div_odd_mem_localRing m hm h2 (integral_mem_localRing m hm (irr_integral hχ g)) hN
+        exact div_odd_mem_localRing m hm h2 (BlockSectionOrthogonality.Helpers.integral_mem_localRing m hm (irr_integral hχ g)) hN
       · rw [hg, mul_neg, add_neg_cancel, zero_div]
         exact localRing_zero m hm
   rw [Finset.coe_pair] at hadm
@@ -275,15 +264,15 @@ theorem mem_principalBlock_of_odd (hm : m.IsMaximal) (h2 : (2 : BlocksAlgInt) �
   simp only [div_one]
   rcases h g with ⟨k, hk⟩ | ⟨a, ha, hga⟩
   · refine mem_localMaxIdeal_of_eq_two_mul m hm h2 (y := (k : ℂ) * (ψ g / ψ 1 - 1)) ?_ ?_
-    · refine localRing_mul m hm (natCast_mem_localRing m hm k)
+    · refine localRing_mul m hm (BrauerThirdMainTheorem.Helpers.localRing_natCast m hm k)
         (localRing_sub m hm ?_ (localRing_one m hm))
       rw [hb1]
-      exact div_odd_mem_localRing m hm h2 (integral_mem_localRing m hm (irr_integral hψ g)) hb
+      exact div_odd_mem_localRing m hm h2 (BlockSectionOrthogonality.Helpers.integral_mem_localRing m hm (irr_integral hψ g)) hb
     · rw [hk]
       push_cast
       ring
   · rw [hga, hb1, mul_comm]
     exact localMaxIdeal_mul_localRing m hm (intCast_div_sub_one_mem m hm h2 ha hb)
-      (natCast_mem_localRing m hm _)
+      (BrauerThirdMainTheorem.Helpers.localRing_natCast m hm _)
 
 end CFSG.PSL2Table

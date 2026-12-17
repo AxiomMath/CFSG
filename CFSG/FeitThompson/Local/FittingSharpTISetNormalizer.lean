@@ -44,6 +44,8 @@ import Mathlib.Tactic.NormNum.Parity
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 namespace CFSG.FeitThompson
 
@@ -90,7 +92,7 @@ theorem normalizer_sharp_mixedFitting_eq [IsSimpleGroup G] (hM : IsCoatom M)
     normalizer (sharp (mixedFitting M)) = M := by
   have hbot := mixedFitting_ne_bot_of_normal_sylow hq S hSnormal
   have hsharp : sharp (mixedFitting M) = (mixedFitting M : Set G) \ {1} := rfl
-  rw [hsharp, normalizer_sdiff_singleton_one]
+  rw [hsharp, normalizer_diff_one]
   exact normalizer_eq_of_isCoatom hM hbot (mixedFitting_le M) (le_normalizer_mixedFitting M)
 
 theorem inter_conjSet_sharp_mixedFitting_eq_empty [IsSimpleGroup G]

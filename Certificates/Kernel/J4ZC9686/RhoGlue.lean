@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.J4ZC9686.RhoChecks
 public import Certificates.Kernel.J4M2.C4202Glue
 public import CFSG.Quasithin.EmptyFaithful.ONanJ4ZCentB0Defs
+import CFSG.Init.Core
 
 public section
 
@@ -59,8 +60,8 @@ theorem rho_parts :
       closedK7 77 (rW.map wordC) (bfsK7 77 (rW.map wordC) 64) = true ∧
       ∀ i < 60, i ≠ 0 → memT (bfsK7 77 (rW.map wordC) 64).t (wordC (tW.getD i [])) = false := by
   have h := ch9686rho
-  rw [rhoChk, strictB_eq', strictB_eq', rhoCore] at h
-  simp only [brec_and, Bool.and_eq_true, nbeq_iff, allR_eq, List.all_eq_true,
+  rw [rhoChk, CFSG.KS.PK.strictB_eq, CFSG.KS.PK.strictB_eq, rhoCore] at h
+  simp only [CFSG.KS.PK.bAnd_eq, Bool.and_eq_true, CFSG.beq_eq_true, allR_eq, List.all_eq_true,
     List.mem_range] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := h
   refine ⟨h1, h2, h3, h4, h5, h6, h7, h8, fun i hi hi0 => ?_⟩
@@ -131,9 +132,9 @@ theorem phiL_spec {j : ℕ} (hj : j < 2) :
   have h : ch9686phiL j = true := by
     interval_cases j
     exacts [ch9686phiL0, ch9686phiL1]
-  rw [ch9686phiL, strictB_eq', strictB_eq', allR_eq, List.all_eq_true] at h
+  rw [ch9686phiL, CFSG.KS.PK.strictB_eq, CFSG.KS.PK.strictB_eq, allR_eq, List.all_eq_true] at h
   intro i hi
-  exact nbeq_iff.1 (h i (List.mem_range.2 hi))
+  exact CFSG.beq_eq_true.1 (h i (List.mem_range.2 hi))
 
 theorem perm_spec {j : ℕ} (hj : j < 2) :
     ∀ i : Fin 77, ((permImg (PL.getD j [])) i : ℕ) = (PL.getD j []).getD i 0 := by

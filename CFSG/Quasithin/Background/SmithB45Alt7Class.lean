@@ -9,17 +9,6 @@ namespace CFSG.Quasithin.B45Alt7
 
 open Equiv Equiv.Perm CFSG.QuasithinUnique.Setup.X3E CFSG.QuasithinUnique.Setup.X3
 
-theorem blkOf_one {i : ℕ} (hi : i = 1 ∨ i = 3 ∨ i = 4 ∨ i = 7 ∨ i = 9) (b : Bool) :
-    blkOf i b = [1] := by
-  rcases hi with rfl | rfl | rfl | rfl | rfl <;> cases b <;> decide
-
-theorem lin_one {d : ℕ} (hd : d = 1) (s : Vec d) : lin d [1] s = s := by
-  subst hd
-  funext j
-  rw [lin_apply]
-  fin_cases j
-  simp [toVec]
-
 theorem conj_facts : ∀ p ∈ [(5, 0), (8, 0), (6, 2), (10, 2)],
     (∀ k < 4, papply 4 (indP p.1) ((indQ p.1).getD k 0) = 1 <<< k) ∧
     ∀ b : Bool, ∀ k < 4, papply 4 (blkOf p.1 b) ((indQ p.1).getD k 0) =
@@ -116,7 +105,7 @@ theorem classify (hirr : ∀ J : Subgroup V, (∀ l ∈ L, ∀ v ∈ J, l v ∈ 
       simp [he0] at h2
     refine exists_coreEquiv ι hirr hfix hv0 fun b => ?_
     have := hψ b e0
-    rw [blkOf_one hi1, lin_one hd] at this
+    rw [CFSG.Quasithin.B42Alt6.blkOf_one hi1, HardMathSupport.Meierfrankenfeld.AGL81.I542.lin_one_of_dim hd] at this
     exact this.symm
   interval_cases i
   · exact Or.inr (exists_four_offender ι (exists_four_block ι hirr hcard false hψi hψ).choose_spec.1

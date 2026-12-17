@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotKleinThreeMinus
 public import CFSG.RankThree.PartOne.AUTSL.Interface
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -111,7 +114,7 @@ theorem exists_mulEquiv_comp_eq_incl_three {σ : F ≃+* F} (hσ : orderOf σ = 
     rw [h1, orderOf_one] at hσ
     exact absurd hσ (by norm_num)
   have : CharP k 2 := RingHom.charP k.subtype Subtype.val_injective 2
-  obtain ⟨f, hf1, hkf⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := k)
+  obtain ⟨f, hf1, hkf⟩ := spFlag_card_eq_two_pow (K := k)
   have hfix : ∀ x : F, σ x = x ↔ x ∈ Set.range k.subtype := fun x => by
     rw [← hσk]
     exact ⟨fun h => ⟨⟨x, h⟩, rfl⟩, by rintro ⟨y, rfl⟩; exact y.2⟩
@@ -159,7 +162,7 @@ theorem plusNormalizationThree_of_isComponent :
     exact ⟨fun h => ⟨⟨x, h⟩, rfl⟩, by rintro ⟨y, rfl⟩; exact y.2⟩
   have hF : Nat.card F = 2 ^ (2 * f) :=
     SymplecticPilot.natCard_eq_two_pow_two_mul_of_fix k.subtype hkf hσ hfix
-  obtain ⟨K₁, _, _, hK₁, ⟨e₁⟩⟩ := CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel
+  obtain ⟨K₁, _, _, hK₁, ⟨e₁⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel
     hmodel
   have : Fintype K₁ := Fintype.ofFinite K₁
   have : Fintype F := Fintype.ofFinite F

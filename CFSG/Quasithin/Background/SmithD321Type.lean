@@ -4,6 +4,13 @@ public import CFSG.Quasithin.Vol2.Ch10SecAShapeB42
 public import CFSG.Quasithin.Background.F918J0
 import CFSG.Quasithin.Background.B4ModelsWitness
 public import CFSG.Quasithin.Background.B4ModelsApi
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Support
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -33,18 +40,6 @@ theorem card_symDn_mod_of_odd {n : ℕ} (hn : 1 ≤ n) (ho : ¬ Even n) :
   rw [ite_eq_right ho] at h
   exact h
 
-theorem eq_of_two_pow_mul_eq_of_not_dvd {a b x y : ℕ} (hx : ¬ 2 ∣ x) (hy : ¬ 2 ∣ y)
-    (h : 2 ^ a * x = 2 ^ b * y) : a = b := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hx0 : x ≠ 0 := fun h0 => hx (h0 ▸ dvd_zero 2)
-  have hy0 : y ≠ 0 := fun h0 => hy (h0 ▸ dvd_zero 2)
-  have h1 := congrArg (fun n => multiplicity 2 n) h
-  rwa [Nat.multiplicity_mul (p := 2) (pow_ne_zero _ two_ne_zero) hx0,
-    Nat.multiplicity_mul (p := 2) (pow_ne_zero _ two_ne_zero) hy0,
-    Nat.multiplicity_prime_pow (p := 2), Nat.multiplicity_prime_pow (p := 2),
-    multiplicity_eq_zero_of_not_dvd hx, multiplicity_eq_zero_of_not_dvd hy,
-    add_zero, add_zero] at h1
-
 theorem isPSL_three_two_of_mulEquiv {X : Type} [Group X] {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2 ^ 1) (e : X ≃* ↥(StatedSL 3 K)) : IsPSL 3 2 1 X := by
   have hunits : ∀ c : Kˣ, c = 1 := by
@@ -64,25 +59,14 @@ theorem isPSL_three_two_of_mulEquiv {X : Type} [Group X] {K : Type} [Field K] [F
 
 section Swap
 
-theorem eq_swap_of_isSwap {α : Type*} [DecidableEq α] {σ : Equiv.Perm α} (hσ : σ.IsSwap)
-    {x : α} (hx : σ x ≠ x) : σ = Equiv.swap x (σ x) := by
-  obtain ⟨a, b, -, rfl⟩ := hσ
-  by_cases hxa : x = a
-  · subst hxa
-    simp
-  · by_cases hxb : x = b
-    · subst hxb
-      simp [Equiv.swap_comm]
-    · exact absurd (Equiv.swap_apply_of_ne_of_ne hxa hxb) hx
-
 theorem disjoint_of_commute_isSwap {α : Type*} [DecidableEq α] {σ τ : Equiv.Perm α}
     (hσ : σ.IsSwap) (hτ : τ.IsSwap) (hne : σ ≠ τ) (hc : Commute σ τ) : σ.Disjoint τ := by
   intro x
   by_contra hx
   rw [not_or] at hx
   obtain ⟨hx1, hx2⟩ := hx
-  have e1 := eq_swap_of_isSwap hσ hx1
-  have e2 := eq_swap_of_isSwap hτ hx2
+  have e1 := HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap hσ hx1
+  have e2 := HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap hτ hx2
   have hyz : σ x ≠ τ x := fun h => hne (by rw [e1, e2, h])
   have h1 := congrArg (fun π : Equiv.Perm α => π x) hc.eq
   simp only [Equiv.Perm.mul_apply] at h1
@@ -98,13 +82,13 @@ theorem disjoint_of_commute_isSwap {α : Type*} [DecidableEq α] {σ τ : Equiv.
 theorem not_three_commuting_isSwap {s t u : Equiv.Perm (Fin 5)} (hs : s.IsSwap) (ht : t.IsSwap)
     (hu : u.IsSwap) (hst : s ≠ t) (hsu : s ≠ u) (htu : t ≠ u) (cst : Commute s t)
     (csu : Commute s u) (ctu : Commute t u) : False := by
-  have d1 := Equiv.Perm.disjoint_iff_disjoint_support.1 (disjoint_of_commute_isSwap hs ht hst cst)
-  have d2 := Equiv.Perm.disjoint_iff_disjoint_support.1 (disjoint_of_commute_isSwap hs hu hsu csu)
-  have d3 := Equiv.Perm.disjoint_iff_disjoint_support.1 (disjoint_of_commute_isSwap ht hu htu ctu)
-  have h := Finset.card_le_univ (s.support ∪ t.support ∪ u.support)
+  have d1 := Equiv.Perm.disjoint_iff_disjoint_supportFinset.1 (disjoint_of_commute_isSwap hs ht hst cst)
+  have d2 := Equiv.Perm.disjoint_iff_disjoint_supportFinset.1 (disjoint_of_commute_isSwap hs hu hsu csu)
+  have d3 := Equiv.Perm.disjoint_iff_disjoint_supportFinset.1 (disjoint_of_commute_isSwap ht hu htu ctu)
+  have h := Finset.card_le_univ (s.supportFinset ∪ t.supportFinset ∪ u.supportFinset)
   rw [Finset.card_union_of_disjoint (Finset.disjoint_union_left.2 ⟨d2, d3⟩),
-    Finset.card_union_of_disjoint d1, Equiv.Perm.card_support_eq_two.2 hs,
-    Equiv.Perm.card_support_eq_two.2 ht, Equiv.Perm.card_support_eq_two.2 hu,
+    Finset.card_union_of_disjoint d1, Equiv.Perm.card_supportFinset_eq_two.2 hs,
+    Equiv.Perm.card_supportFinset_eq_two.2 ht, Equiv.Perm.card_supportFinset_eq_two.2 hu,
     Fintype.card_fin] at h
   omega
 
@@ -187,7 +171,7 @@ theorem a38B42Concl_of_isShapeGroup (hF : Facts10_1)
     (hc : B42Conclusion G L A) [hs : IsSimpleGroup ↥L] (hsh : IsShapeGroup ↥L) :
     A38B42Concl G L A := by
   have hcard := shapeCard_of_isShapeGroup hsh
-  have hnc := InternalSec.exists_noncomm_of_isQuasisimple hB.2.2.1
+  have hnc := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hB.2.2.1
   have hGL : G ≤ Subgroup.normalizer (L : Set (MulAut V)) :=
     hB.2.1 ▸ le_normalizer_quasithinGenFitting G
   have hnt : Nontrivial ↥L := hs.toNontrivial
@@ -210,7 +194,7 @@ theorem a38B42Concl_of_isShapeGroup (hF : Facts10_1)
       MulEquiv.ofBijective π ⟨hπ.injective_of_faithful (FFModel.nat_faithful _), hπ.1⟩
     have h1n := one_le hK
     have hLc : Nat.card ↥L = 2 ^ n * (4 ^ n - 1) := by
-      rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_two_pow hK]
+      rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL, card_SL_two_pow hK]
     have h2n : 2 ≤ n := by
       by_contra hlt
       have hn1 : n = 1 := by omega
@@ -225,7 +209,7 @@ theorem a38B42Concl_of_isShapeGroup (hF : Facts10_1)
       have h4 : 2 ∣ 4 ^ n := dvd_pow (by norm_num) (by omega)
       have hpos : 0 < 4 ^ n := by positivity
       have hodd' : ¬ 2 ∣ 4 ^ n - 1 := by omega
-      rw [hk, eq_of_two_pow_mul_eq_of_not_dvd hodd hodd' hidx]
+      rw [hk, pow_two_eq_of_odd hodd hodd' hidx]
   ·
     obtain ⟨-, ⟨n, hnat⟩, -⟩ := id h2
     obtain ⟨K, _, _, hK, π, hπ⟩ := id hnat
@@ -235,7 +219,7 @@ theorem a38B42Concl_of_isShapeGroup (hF : Facts10_1)
     have hn1 : n = 1 := by
       by_contra hne
       refine card_false ?_ (not_shapeCard_SL_three (n := n) (by omega))
-      rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_three_pow hK]
+      rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL, Vol2.Ch11.SecC.B51.card_SL3_eq_pow hK]
     subst hn1
     refine Or.inr (Or.inl ⟨h2, hnat, isPSL_three_two_of_mulEquiv hK e.symm, ?_⟩)
     rw [card_eq_of_realizesVia_nat hπ, hK, Fintype.card_fin]
@@ -305,13 +289,13 @@ theorem a38B42Concl_of_isShapeGroup (hF : Facts10_1)
       rw [Nat.card_congr e.toEquiv, card_alt 7 (by norm_num)]
       decide
   ·
-    obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (isSimpleGroup_alt (n := 6) (by norm_num)) π
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (QuasithinUnique.Bridge.alt_isSimple (m := 6) (by norm_num)) π
       hR.1
     refine (card_false ?_ not_shapeCard_360).elim
     rw [← Nat.card_congr e.toEquiv, card_alt 6 (by norm_num)]
     decide
   ·
-    obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (isSimpleGroup_alt (n := 7) (by norm_num)) π
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (QuasithinUnique.Bridge.alt_isSimple (m := 7) (by norm_num)) π
       hR.1
     refine (card_false ?_ not_shapeCard_2520).elim
     rw [← Nat.card_congr e.toEquiv, card_alt 7 (by norm_num)]
@@ -320,7 +304,7 @@ theorem a38B42Concl_of_isShapeGroup (hF : Facts10_1)
     have e : ↥Γ₀ ≃* ↥L := MulEquiv.ofBijective π
       ⟨hR.injective_of_faithful (FFModel.nat_faithful _), hR.1⟩
     have hc1 : Nat.card (Subgroup.center ↥L) = 1 := by
-      rw [center_eq_bot_of_simple hnc, Subgroup.card_bot]
+      rw [center_eq_bot_of_nonabelian hnc, Subgroup.card_bot]
     have hc3 := hhat.2.1
     rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv, hc1] at hc3
     norm_num at hc3
@@ -329,19 +313,19 @@ theorem a38B42Concl_of_isShapeGroup (hF : Facts10_1)
     have hF2 : Nat.card F = 2 := by rw [hFc]; norm_num
     rcases hn with rfl | rfl
     · refine (card_false ?_ not_shapeCard_20160).elim
-      rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_four_of_two hF2]
+      rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL, card_sl_four hF2]
     · refine (card_false ?_ not_shapeCard_9999360).elim
-      rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_five_of_two hF2]
+      rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL, card_sl_five hF2]
   ·
     obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective
       (isSimpleGroup_statedSL_two (n := 4) (by norm_num)) π hR.1
     refine (card_false ?_ not_shapeCard_20160).elim
-    rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_four_two]
+    rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL, card_SL_four_two]
   ·
     obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective
       (isSimpleGroup_statedSL_two (n := 5) (by norm_num)) π hR.1
     refine (card_false ?_ not_shapeCard_9999360).elim
-    rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_five_two]
+    rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL, card_sl_five_zmod_two]
 
 end Shape
 

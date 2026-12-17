@@ -91,3 +91,62 @@ theorem le_pComplCore {p : ℕ} (hN : N.Normal) (hN' : p ∉ (Nat.card N).primeF
 end
 
 end CFSG.FeitThompson
+
+namespace CFSG.FeitThompson
+open Pointwise
+open Subgroup
+open scoped commutatorElement
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+universe u
+variable {G : Type u} [Group G]
+
+end CFSG.FeitThompson
+
+namespace CFSG.FeitThompson.Proofs
+open Subgroup
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+universe u
+variable {G : Type u} [Group G] {E : Subgroup G}
+
+public theorem map_subtype_eq_bot_iff {X : Subgroup E} : X.map E.subtype = ⊥ ↔ X = ⊥ :=
+  Subgroup.map_eq_bot_iff_of_injective X E.subtype_injective
+
+end CFSG.FeitThompson.Proofs
+
+namespace CFSG.FeitThompson.Proofs
+
+public theorem isMulComm_of_mulEquiv {A B : Type*} [Mul A] [Mul B] [IsMulCommutative B]
+    (e : A ≃* B) : IsMulCommutative A := by
+  refine ⟨⟨fun a b => ?_⟩⟩
+  have h : e (a * b) = e (b * a) := by
+    rw [map_mul, map_mul]; exact IsMulCommutative.is_comm.comm _ _
+  exact e.injective h
+
+end CFSG.FeitThompson.Proofs
+
+namespace CFSG.FeitThompson
+open Subgroup
+open Pointwise
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {G : Type*} [Group G]
+
+public theorem mem_normalizer_of_smul_eq {u : G} {S : Subgroup G} (h : MulAut.conj u • S = S) :
+    u ∈ normalizer (S : Set G) := by
+  rw [Subgroup.pointwise_smul_def] at h
+  exact Subgroup.mem_normalizer_iff_map_conj_eq.2 h
+
+end CFSG.FeitThompson
+
+namespace CFSG.FeitThompson
+open Subgroup
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {G : Type*} [Group G]
+
+public theorem map_top_subtype (H : Subgroup G) : (⊤ : Subgroup H).map H.subtype = H := by
+  rw [← Subgroup.subgroupOf_self H, Subgroup.map_subgroupOf_eq_of_le le_rfl]
+
+end CFSG.FeitThompson

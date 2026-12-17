@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoDRMLin
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDWeyl
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLWeyl
 import TauCeti.LinearAlgebra.IntegralLattice.RootLattice.TypeD.SimpleRoots
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -32,34 +33,42 @@ theorem ggDSimple_fork {k : Fin m} (hk : ¬ k.val + 1 < m) (hm : 2 ≤ m) :
   split_ifs <;> first | (exfalso; omega) | simp
 
 theorem dDot_ggDSimple (hm : 4 ≤ m) (i j : Fin m) :
-    dDot m (ggDSimple 3 m i) (ggDSimple 3 m j) = (CartanMatrix.D m i j : ZMod 3) :=
-  ggQ2_DW_simple_dot 3 m hm i j
+    dDot m (ggDSimple 3 m i) (ggDSimple 3 m j) =
+        ((CartanMatrix.D m).submatrix Fin.rev Fin.rev i j : ZMod 3) :=
+  ggQ2x_simple_dot 3 m hm i j
 
 theorem ggDSimple_linearIndependent (hm : 4 ≤ m) : LinearIndependent (ZMod 3) (ggDSimple 3 m) := by
   rw [Fintype.linearIndependent_iff]
   intro g hg
-  have hG : ∀ j : Fin m, ∑ i, g i * (CartanMatrix.D m i j : ZMod 3) = 0 := by
+  have hG : ∀ j : Fin m, ∑ i, g i * ((CartanMatrix.D m).submatrix Fin.rev Fin.rev i j : ZMod 3) =
+      0 := by
     intro j
     have h := congrArg (fun v => dDot m v (ggDSimple 3 m j)) hg
     simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul,
       map_zero, LinearMap.zero_apply] at h
     rw [← h]
     exact Finset.sum_congr rfl fun i _ => by rw [dDot_ggDSimple hm]
-  have hdet : (Matrix.of fun i j : Fin m => (CartanMatrix.D m i j : ZMod 3)).det ≠ 0 := by
-    have hmap : (Matrix.of fun i j : Fin m => (CartanMatrix.D m i j : ZMod 3)) =
-        (Int.castRingHom (ZMod 3)).mapMatrix (CartanMatrix.D m) := by
+  have hdet : (Matrix.of fun i j : Fin m =>
+      ((CartanMatrix.D m).submatrix Fin.rev Fin.rev i j : ZMod 3)).det ≠ 0 := by
+    have hmap : (Matrix.of fun i j : Fin m =>
+        ((CartanMatrix.D m).submatrix Fin.rev Fin.rev i j : ZMod 3)) =
+        (Int.castRingHom (ZMod 3)).mapMatrix ((CartanMatrix.D m).submatrix Fin.rev Fin.rev) := by
       ext i j
       rfl
-    rw [hmap, ← RingHom.map_det, CartanMatrix.D_det (by omega)]
+    rw [hmap, ← RingHom.map_det,
+      show (CartanMatrix.D m).submatrix Fin.rev Fin.rev =
+          (CartanMatrix.D m).submatrix Fin.revPerm Fin.revPerm from rfl,
+      Matrix.det_submatrix_equiv_self, CartanMatrix.D_det (by omega)]
     decide
-  have hv : Matrix.vecMul g (Matrix.of fun i j : Fin m => (CartanMatrix.D m i j : ZMod 3)) = 0 := by
+  have hv : Matrix.vecMul g (Matrix.of fun i j : Fin m =>
+      ((CartanMatrix.D m).submatrix Fin.rev Fin.rev i j : ZMod 3)) = 0 := by
     funext j
     simpa [Matrix.vecMul, dotProduct] using hG j
   exact fun j => congrFun (Matrix.eq_zero_of_vecMul_eq_zero hdet hv) j
 
 theorem cartanD_zero_row (hm : 4 ≤ m) (y : Fin m) (hy : y.val ≠ 0) :
-    CartanMatrix.D m ⟨0, by omega⟩ y ≠ 0 ↔ y.val = 1 := by
-  simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+    (CartanMatrix.D m).submatrix Fin.rev Fin.rev ⟨0, by omega⟩ y ≠ 0 ↔ y.val = 1 := by
+  simp only [D_apply']
   split_ifs <;> simp_all <;> omega
 
 end Coordinates
@@ -67,7 +76,7 @@ end Coordinates
 @[expose, reducible] noncomputable def dRMLin (m : ℕ) (hm : 4 ≤ m) : GGQ2Lin 3 where
   ι := Fin m
   coxeter := ggCoxeterMatrixD m
-  cartan := CartanMatrix.D m
+  cartan := (CartanMatrix.D m).submatrix Fin.rev Fin.rev
   V := DVec m
   coroot := ggDSimple 3 m
   root := fun k => dDot m (ggDSimple 3 m k)

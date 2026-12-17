@@ -31,14 +31,6 @@ theorem thetaH_mem_UVp (h : HypF91 T V L V₁ Vp H) {x : ↥H} (hx : (x : G) ∈
     (h.L₁T_normalizes_Vp hx) hu
 
 omit [Finite G] in
-theorem tildeOf_self_eq_bot (V₁ : Subgroup G) : tildeOf V₁ V₁ = ⊥ := by
-  rw [eq_bot_iff]
-  intro y hy
-  obtain ⟨a, ha, rfl⟩ := mem_secImg.1 hy
-  rw [Subgroup.mem_bot]
-  exact secMk_eq_one_iff.2 ha
-
-omit [Finite G] in
 theorem uvp_irred (h : HypF91 T V L V₁ Vp H) (U' : Subgroup ↥(UT V₁ Vp H))
     (hU'U : U' ≤ UVp V₁ Vp H)
     (hinv : ∀ x : ↥H, (x : G) ∈ L₁Of L V₁ ⊔ T → ∀ u ∈ U', thetaH h x u ∈ U') :
@@ -79,7 +71,7 @@ theorem uvp_irred (h : HypF91 T V L V₁ Vp H) (U' : Subgroup ↥(UT V₁ Vp H))
   · left
     have h1 : Y' = secImg (N1 V₁) V₁ X := (secImg_secPre Y').symm
     rw [hX1] at h1
-    have h2 : Y' = ⊥ := h1.trans (tildeOf_self_eq_bot V₁)
+    have h2 : Y' = ⊥ := h1.trans (S153E57.tildeOf_Z_eq_bot V₁)
     rw [eq_bot_iff]
     intro u hu
     have : ((u : ↥(UT V₁ Vp H)) : SecQuot (N1 V₁) V₁) ∈ Y' := ⟨u, hu, rfl⟩

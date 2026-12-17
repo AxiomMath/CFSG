@@ -266,7 +266,7 @@ theorem mul_self_eq_one_of_isTwoM22TwoModel_of_card_ker_eq_six
       (fun c hc => hnorm (n0 : G) n0.2 c hc) hg
   obtain ⟨qbar, hqbar_surj, hqbar_ker, hqbar_card⟩ :=
     CFSG.GroupTheory.exists_lift_ker_eq_center_of_isPerfect_of_ker_le hperf q hq hker
-      CFSG.Sporadic.Schreier.m22_center_eq_bot' φ hφ hφq hcard hφker_card
+      H13.J4.center_M22 φ hφ hφq hcard hφker_card
   let tN : ↥N := ⟨t, htN⟩
   let nN : ↥N := ⟨n, hnN⟩
   have htCN : tN ∉ CN := fun h => htC (Subgroup.mem_subgroupOf.mp h)

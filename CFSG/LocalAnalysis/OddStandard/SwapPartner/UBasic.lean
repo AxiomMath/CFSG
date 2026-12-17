@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdSecTenSwapPair
 import CFSG.Mathlib.GroupTheory.PermCommute
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTenSwapReps
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.UD8A
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -29,18 +30,6 @@ structure UFrame (z : G) (ι ιd : Perm (Fin 10) →* G) : Prop where
 namespace UFrame
 
 variable {z : G} {ι ιd : Perm (Fin 10) →* G}
-
-private theorem u_swap_comm_of_fixes {f : Perm (Fin 10)} {a b : Fin 10}
-    (ha : f a = a) (hb : f b = b) : f * swap a b = swap a b * f := by
-  rw [mul_swap_eq_swap_mul, ha, hb]
-
-private theorem u_liftS8_apply_zero {ρ : Perm (Fin 8)} (h0 : ρ 0 = 0) : liftS8 ρ 0 = 0 := by
-  rw [show (0 : Fin 10) = Fin.castLEEmb (by norm_num : 8 ≤ 10) (0 : Fin 8) from rfl,
-    liftS8, Equiv.Perm.viaEmbeddingHom_apply, Equiv.Perm.viaEmbedding_apply, h0]
-
-private theorem u_liftS8_apply_one {ρ : Perm (Fin 8)} (h1 : ρ 1 = 1) : liftS8 ρ 1 = 1 := by
-  rw [show (1 : Fin 10) = Fin.castLEEmb (by norm_num : 8 ≤ 10) (1 : Fin 8) from rfl,
-    liftS8, Equiv.Perm.viaEmbeddingHom_apply, Equiv.Perm.viaEmbedding_apply, h1]
 
 theorem g_sq (_F : UFrame z ι ιd) : gElt ιd * gElt ιd = 1 := by
   rw [gElt, ← map_mul, ← map_one ιd]
@@ -97,7 +86,7 @@ theorem y_comm_sigma (F : UFrame z ι ιd) {ρ : Perm (Fin 8)} (h0 : ρ 0 = 0) (
   have hfix1 : liftS8 ρ 1 = 1 := u_liftS8_apply_one h1
   have hfix8 : liftS8 ρ 8 = 8 := liftS8_apply_eight ρ
   have hperm : liftS8 ρ * swap (1 : Fin 10) 8 = swap (1 : Fin 10) 8 * liftS8 ρ :=
-    u_swap_comm_of_fixes hfix1 hfix8
+    fixesSwapComm hfix1 hfix8
   rw [yElt, ← F.eq (liftS8 ρ) hfix0 hfix1]
   rw [← map_mul, ← map_mul, hperm]
 

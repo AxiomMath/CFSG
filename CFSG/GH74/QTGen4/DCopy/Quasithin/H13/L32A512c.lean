@@ -6,6 +6,8 @@ public import CFSG.Quasithin.H13.L32A511Gold
 import CFSG.Quasithin.H13.L32A512c
 public import CFSG.Quasithin.H13.L32A512a
 public import CFSG.Quasithin.H13.L32A513a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -91,7 +93,7 @@ theorem lemma14_5_12CaseOne_holds_F4 : Lemma14_5_12CaseOne_F4 := by
     · exact h
   have hcard4 : Nat.card W ≤ 4 * Nat.card ↥(W ⊓ Subgroup.centralizer (A : Set G)) :=
     C.card_le_four_mul_F4 hQ hAT hA hmax hA2
-  obtain ⟨t₀, ht₀A, ht₀C⟩ := IsConcreteLE.not_le_iff_exists.mp hAC
+  obtain ⟨t₀, ht₀A, ht₀C⟩ := not_le_iff_exists_mem_notMem.mp hAC
   have ht₀2 : t₀ ^ 2 = 1 := hA.2 t₀ ht₀A
   have ht₀T : t₀ ∈ T := hAT ht₀A
   set σt := ψ ⟨t₀, hTH ht₀T⟩ with hσt
@@ -173,7 +175,7 @@ theorem lemma14_5_12CaseOne_holds_F4 : Lemma14_5_12CaseOne_F4 := by
       u * w = w * u → u = w := by
     intro u hu w hw hu2 hw2 hu1 hw1 huw
     have hKe : IsElemAbelian 2 (Subgroup.closure ({u, w} : Set (MulAut (IntMod W hWe)))) := by
-      refine B2F.isElemAbelian_closure ?_ ?_
+      refine Sporadic.Th.Max3.Rank.isElemAbelian_closure ?_ ?_
       · rintro p (rfl | rfl) q (rfl | rfl)
         · rfl
         · exact huw
@@ -188,7 +190,7 @@ theorem lemma14_5_12CaseOne_holds_F4 : Lemma14_5_12CaseOne_F4 := by
       · exact hu
       · exact hw
     obtain ⟨g, -, hg⟩ :=
-      exists_conj_le_of_isSylowTwoOf hSyl hKH (B2F.isPGroup_of_isElemAbelian hKe)
+      exists_conj_le_of_isSylowTwoOf hSyl hKH (G92.isPGroup_two_of_elem hKe)
     have hmem : ∀ p ∈ ({u, w} : Set (MulAut (IntMod W hWe))), g * p * g⁻¹ ∈ autI hWe T := by
       intro p hp
       refine hg (mem_cjSub.mpr ?_)
@@ -199,7 +201,7 @@ theorem lemma14_5_12CaseOne_holds_F4 : Lemma14_5_12CaseOne_F4 := by
       apply hp
       calc p = g⁻¹ * (g * p * g⁻¹) * g := by group
         _ = 1 := by rw [h]; group
-    have := eq_of_mem_of_card_eq_two hT2 (hmem u (Set.mem_insert u _))
+    have := LieType.Multipliers.L34Upper.eq_of_card_two hT2 (hmem u (Set.mem_insert u _))
       (hmem w (Set.mem_insert_of_mem u rfl)) (hne u hu1) (hne w hw1)
     exact mul_left_cancel (mul_right_cancel this)
   have hr : Open.pRank 3 (⊤ : Subgroup ↥H) ≤ 2 :=
@@ -277,7 +279,7 @@ theorem lemma14_5_12CaseOne_holds_F4 : Lemma14_5_12CaseOne_F4 := by
     by_cases h1 : ψ ⟨t', hTH ht'⟩ = 1
     · rw [h1, one_mul, mul_one]
     · have hmemT : ψ ⟨t', hTH ht'⟩ ∈ autI hWe T := convI_mem_autI hWe ht' (hHW (hTH ht'))
-      rw [eq_of_mem_of_card_eq_two hT2 hmemT hσtT h1 hσt1]
+      rw [LieType.Multipliers.L34Upper.eq_of_card_two hT2 hmemT hσtT h1 hσt1]
       exact hct.symm
   have hHZ : H ≤ Zc := sup_le (sup_le hXZ hYZ) hTZ
   have hcent : ∀ h : ↥H, c * ψ h = ψ h * c := by

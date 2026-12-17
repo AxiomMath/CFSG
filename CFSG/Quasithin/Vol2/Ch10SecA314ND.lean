@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecA314NC
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H68
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3A314Model
 public import CFSG.Quasithin.Vol2.Ch11SecA11Comp
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -19,7 +20,7 @@ theorem absurd_of_isExt_dvd {X : Type} [Group X] (hX : Nat.card X = 60)
 
 theorem eight_dvd_of_isE2 {n : ℕ} (hn : 3 ≤ n) (V : Type) [Group V] (h : IsE2 n V) :
     8 ∣ Nat.card V := by
-  rw [C10KH.card_isElemAbelianOfRank h]
+  rw [He16.card_isElemAbelianOfRank h]
   exact (pow_dvd_pow 2 hn : 2 ^ 3 ∣ 2 ^ n)
 
 theorem eight_dvd_of_isExtraspecial2 {m : ℕ} (hm : 1 ≤ m) (V : Type) [Group V]
@@ -61,7 +62,7 @@ theorem alt5_overgroup_cases' (h312 : Vol2Native.A312ListFactsCat)
     IsAlt 7 Y ∨ IsHat Y ↥(alternatingGroup (Fin 7)) ∨ IsPSL 2 5 2 Y ∨
       (∃ p : ℕ, p.Prime ∧ 11 ≤ p ∧ (p % 8 = 3 ∨ p % 8 = 5) ∧ IsPSL 2 p 1 Y) ∨
       IsSporadic .J1 Y := by
-  have hcard : Nat.card ↥B = 60 := A314.card_isAlt_five hB
+  have hcard : Nat.card ↥B = 60 := H13.L32A.C.card_of_isAlt_five hB
   have hBne : B ≠ ⊥ := by
     intro h
     rw [h, Subgroup.card_bot] at hcard
@@ -89,7 +90,7 @@ theorem alt5_overgroup_cases' (h312 : Vol2Native.A312ListFactsCat)
   · exact (A314.excl_model_mod hM _ hO2 (Or.inr (Or.inl h.1)) hA).elim
   ·
     rcases h.2 with hL | hL
-    · exact Or.inl (IsAlt.of_mulEquiv Subgroup.topEquiv hL)
+    · exact Or.inl (isAlt_congr Subgroup.topEquiv hL)
     · exact Or.inr (Or.inl (IsHat.of_mulEquiv Subgroup.topEquiv hL))
   · rcases h with ⟨h6, -⟩ | ⟨h6, -⟩
     · exact (A314.card_ne_sixty_of_isAlt_six h6 hcard).elim
@@ -100,9 +101,9 @@ theorem alt5_overgroup_cases' (h312 : Vol2Native.A312ListFactsCat)
         (by rw [← (hM.2.2 p hp hp3 ↥B hBp).2.2]; exact hcard)
       subst hp5
       exact Or.inr (Or.inr (Or.inl
-        (CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv Subgroup.topEquiv hLp)))
-    · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p, hp, C10KH.eleven_le_of_mod hp h5 h8', h8',
-        CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv Subgroup.topEquiv hLp⟩)))
+        (StatedAPI.statedClassicalModel_of_mulEquiv Subgroup.topEquiv hLp)))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p, hp, eleven_le hp h5 h8', h8',
+        StatedAPI.statedClassicalModel_of_mulEquiv Subgroup.topEquiv hLp⟩)))
   · rcases h with ⟨s, p, hp, hp3, hSL, -⟩ | ⟨h6, -⟩ | ⟨h6, -⟩
     · have hp4 : p ≠ 4 := by
         rintro rfl
@@ -112,7 +113,7 @@ theorem alt5_overgroup_cases' (h312 : Vol2Native.A312ListFactsCat)
     · exact (A314.excl_hat_self h6 A314.hS_alt_six hA).elim
   · obtain ⟨p, -, hp3, hE, -⟩ := h
     exact absurd_of_isExt_dvd hcard hE (not_sq_dvd_sixty hp3)
-      (fun V _ hV => (C10KH.card_isElemAbelianOfRank hV).symm ▸ dvd_rfl)
+      (fun V _ hV => (He16.card_isElemAbelianOfRank hV).symm ▸ dvd_rfl)
   · exact (A314.card_ne_sixty_of_isAlt_six h.1 hcard).elim
   · rcases h with ⟨hE | hE, -⟩ | ⟨hE | hE, -⟩ <;>
       exact absurd_of_isExt_dvd hcard hE h8 (eight_dvd_of_isE2 (by norm_num))
@@ -140,7 +141,7 @@ theorem alt5_overgroup_cases' (h312 : Vol2Native.A312ListFactsCat)
     · exact absurd_of_isExt_dvd hcard hE h8 (eight_dvd_of_isExtraspecial2 (by norm_num))
     · exact absurd_of_isExt_dvd hcard hE h8 (eight_dvd_of_isE2 (by norm_num))
   · obtain ⟨-, h11, -⟩ := h
-    rw [C10KH.pCore_eq_bot_of_isAlt_five hB, Subgroup.card_bot] at h11
+    rw [SecB.KRR.pCore_eq_bot_of_isAlt5 hB, Subgroup.card_bot] at h11
     norm_num at h11
 
 end CFSG.Quasithin.Vol2.Ch10.SecF.A5N

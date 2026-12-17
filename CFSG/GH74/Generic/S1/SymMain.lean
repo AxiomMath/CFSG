@@ -52,7 +52,7 @@ theorem s1_symFrame_lin (hExo : S1ExoticExcludedExplicit) {x : G}
     {F : Type} [Field F] [Finite F] (hF : Nat.card F % 4 = 3) (e : ↥K ≃* ↥(StatedSL 4 F)) :
     S1SymFrameLin x u F := by
   have hodd : Odd (Nat.card F) := Nat.odd_iff.2 (by omega)
-  have h2 : (2 : F) ≠ 0 := CFSG.GH74.L5U5.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   intro i
   obtain ⟨hy, hw, hw2, hwc, hwconj, hwne, hind2, hind3, hprod⟩ :=
     sym_hyps hset.shape.2 hset.inv hf i

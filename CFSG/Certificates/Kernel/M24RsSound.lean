@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.M24Rs
 public import Mathlib.GroupTheory.Index
 import CFSG.Certificates.Kernel.M24RsGroup
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -24,7 +26,7 @@ theorem lettersLt_spec {R : List ℕ} {k2 : ℕ} (h : lettersLt R k2 = true) :
     rw [RS.mAnd_iff] at h
     rcases List.mem_cons.1 hx with rfl | hx
     · intro i hi
-      exact (RS.blt_iff _ _).1 ((RS.natRec_and_iff _).1 h.1 i hi)
+      exact (cent_blt _ _).1 ((RS.natRec_and_iff _).1 h.1 i hi)
     · exact ih h.2 x hx
 
 theorem rsOk_sound {T P k2 nc : ℕ} {R0 A0 : List ℕ} {G0 : ℕ}
@@ -44,12 +46,12 @@ theorem rsOk_sound {T P k2 nc : ℕ} {R0 A0 : List ℕ} {G0 : ℕ}
     rfl
   classical
   unfold rsOk at hok
-  simp only [RS.mAnd_iff, RS.beq_iff, RS.blt_iff] at hok
+  simp only [RS.mAnd_iff, nat_beq_iff, cent_blt] at hok
   obtain ⟨hk2, hnc, hb, hlet, hinit, hchain⟩ := hok
   change k2 % 2 = 0 at hk2
   change nc * k2 < 32768 at hb
   unfold chkInit at hinit
-  rw [RS.mAnd_iff, RS.mAnd_iff, RS.beq_iff] at hinit
+  rw [RS.mAnd_iff, RS.mAnd_iff, nat_beq_iff] at hinit
   obtain ⟨ht, hG0, htr⟩ := hinit
   set sv := RS.sch T P k2 gen
   have hB15 : nc * k2 ≤ 32768 := by omega
@@ -125,7 +127,7 @@ theorem rsOk_sound {T P k2 nc : ℕ} {R0 A0 : List ℕ} {G0 : ℕ}
   generalize hcr : RS.crRec N Gf kq ng = cr at hren
   obtain ⟨ok, im⟩ := cr
   dsimp only at hren
-  rw [RS.mAnd_iff, RS.mAnd_iff, RS.blt_iff, RS.beq_iff] at hren
+  rw [RS.mAnd_iff, RS.mAnd_iff, cent_blt, nat_beq_iff] at hren
   obtain ⟨hok, hGf, him⟩ := hren
   obtain ⟨c1, c2, c3⟩ := RS.crRec_spec N Gf kq ng (by rw [hcr]; exact hok)
   rw [hcr] at c3

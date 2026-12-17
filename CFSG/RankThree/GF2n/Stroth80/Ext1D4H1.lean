@@ -120,7 +120,7 @@ theorem exists_add_fixed_of_minWt {m : ℕ} (hm : 2 * m = Fintype.card K)
       rw [hdz z hz1] at h
       have h' : ((wtChar m a (χ : Fin 4 → ℤ) z : K) - 1) * bS.repr d χ = 0 := by
         rw [sub_mul, ← h, one_mul, sub_self]
-      rw [map_zero, Finsupp.zero_apply]
+      rw [map_zero, zero_apply]
       exact (mul_eq_zero.1 h').resolve_left (sub_ne_zero.2 fun h => hz2 (Units.ext h))
     have := congrArg Subtype.val hd0
     simp only [hd, ZeroMemClass.coe_zero] at this

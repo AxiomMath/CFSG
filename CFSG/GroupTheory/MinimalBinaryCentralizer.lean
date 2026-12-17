@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.ElemAbelianPlaneAction
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.BinaryRank
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.OffenderTensorDecomp
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsCommutant
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -219,7 +220,7 @@ theorem centralizer_commutative_of_elementaryAbelian_seven
       (acting := E) (space := Fin 9 → ZMod 2) 7 r hEcard
       (CFSG.StandardType.LayerFacts.rhoOf E) hpow hfaith
   have hrle : r ≤ 3 := by
-    rw [CFSG.GroupTheory.PlaneAction.orderOf_two_zmod_seven] at hbound
+    rw [orderOf_two_zmod_seven] at hbound
     have hbound9 : 3 * r ≤ 9 := by
       calc
         3 * r ≤ Module.finrank (ZMod 2) (Fin 9 → ZMod 2) := hbound
@@ -231,7 +232,7 @@ theorem centralizer_commutative_of_elementaryAbelian_seven
     calc
       Module.finrank (ZMod 2) (Fin 9 → ZMod 2) = 9 := hdim9
       _ = orderOf (2 : ZMod 7) * r := by
-        rw [CFSG.GroupTheory.PlaneAction.orderOf_two_zmod_seven, hr]
+        rw [orderOf_two_zmod_seven, hr]
   have hEnd := endomorphism_commutative_of_minimal_faithful_binary_representation
     (acting := E) (space := Fin 9 → ZMod 2) 7 r hEcard
     (CFSG.StandardType.LayerFacts.rhoOf E) hpow hfaith hdim

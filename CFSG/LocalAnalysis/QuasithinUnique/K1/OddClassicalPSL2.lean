@@ -15,22 +15,6 @@ section PSL2
 
 variable {F : Type} [Field F]
 
-theorem nonsplitTorus_isCyclic [Finite F] {ν : F} (hν : ¬ IsSquare ν) :
-    IsCyclic (nonsplitTorus ν) := by
-  have hν0 : ν ≠ 0 := ne_zero_of_not_isSquare hν
-  let a : Fˣ := Units.mk0 (-ν) (neg_ne_zero.mpr hν0)
-  have hsq : ¬ IsSquare (-(a : F)) := by simpa [a] using hν
-  have hcyc : IsCyclic (CFSG.Semidihedral.MatrixTorus.Torus F a) :=
-    CFSG.Semidihedral.MatrixTorus.nonsplit_torus_cyclic F a hsq
-  have heq : CFSG.Semidihedral.MatrixTorus.Torus F a = nonsplitSL ν := by
-    ext X
-    rw [CFSG.Semidihedral.MatrixTorus.mem_torus_iff, mem_nonsplitSL_iff]
-    simp only [a, Units.val_mk0, neg_neg]
-    exact and_comm
-  rw [heq] at hcyc
-  exact isCyclic_of_surjective ((mk : SL(2, F) →* PSL(2, F)).subgroupMap (nonsplitSL ν))
-    (MonoidHom.subgroupMap_surjective _ _)
-
 variable [Fintype F] [DecidableEq F]
 
 theorem psl2_torus_data (hF : ringChar F ≠ 2) (hq : 5 ≤ Fintype.card F) :
@@ -56,7 +40,7 @@ theorem psl2_torus_data (hF : ringChar F ≠ 2) (hq : 5 ≤ Fintype.card F) :
     · rw [ite_eq_left h41]; exact hsplit
   · have h43 : Fintype.card F % 4 = 3 := by omega
     obtain ⟨w, hwT, hw2, hwinv, -⟩ := exists_nonsplitWeyl hF hν
-    refine ⟨nonsplitTorus ν, w, nonsplitTorus_isCyclic hν, hwT, hw2, hwinv,
+    refine ⟨nonsplitTorus ν, w, Glauberman.Dickson.MaxStructure.nonsplitTorus_isCyclic hν, hwT, hw2, hwinv,
       fun y hy hy1 => ?_, fun x hx hx1 hx2 => ?_, ?_⟩
     · exact (hinv y (hord y hy hy1)).2 h43
     · rw [hcnons x hx hx1, ite_eq_left (by rw [sq]; exact hx2)]

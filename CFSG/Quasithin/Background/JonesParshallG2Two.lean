@@ -13,21 +13,22 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Monster.Code.Weights
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.Module
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+import CFSG.Mathlib.Data.Fin.VecNotation
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 
 public noncomputable section
@@ -52,7 +53,7 @@ theorem zornCoord_map (g : quasithinZorn F →ₗ[F] quasithinZorn F) (x : quasi
 
 theorem zmat_eq_of_mulVec {g : quasithinZorn F →ₗ[F] quasithinZorn F}
     {M : Matrix (Fin 8) (Fin 8) F} (h : ∀ x, zornCoord (g x) = M *ᵥ zornCoord x) : zmat g = M := by
-  rw [zmat, ← LinearMap.toMatrix'_toLin' M]
+  rw [zmat, ← Matrix.toMatrix'_mulVecLin M]
   congr 1
   refine LinearMap.ext fun c => ?_
   simp [h]
@@ -111,38 +112,9 @@ theorem ellG_eq_of_cmat [CharP F 2] {g : ↥(cayleyGroup F)} {M : Matrix (Fin 8)
 
 end Mat
 
-theorem forall_vec3 {α : Type*} {P : α → Prop} {a b c : α} (ha : P a) (hb : P b) (hc : P c) :
-    ∀ i, P (![a, b, c] i) := by
-  intro i
-  fin_cases i
-  · exact ha
-  · exact hb
-  · exact hc
-
-theorem coe_wordEval_sub {G : Type*} [Group G] {H : Subgroup G} {k : ℕ} (gens : Fin k → ↥H)
-    (w : List (Fin k)) : ((wordEval gens w : ↥H) : G) = wordEval (fun i => (gens i : G)) w := by
-  induction w with
-  | nil => rfl
-  | cons i w ih =>
-    change ((gens i : G) * ((wordEval gens w : ↥H) : G)) = _
-    rw [ih]
-    rfl
-
 section Two
 
 local notation "Amb" => quasithinZorn (ZMod 2) ≃ₗ[ZMod 2] quasithinZorn (ZMod 2)
-
-theorem cmat_g2X_e0 :
-    cmat (g2X (![1, 0, 0] : Fin 3 → ZMod 2)) = matX2 :=
-  Certificates.certificate17028.1
-
-theorem cmat_g2Y_e1 :
-    cmat (g2Y (![0, 1, 0] : Fin 3 → ZMod 2)) = matY2 :=
-  Certificates.certificate17028.2
-
-theorem adj_transvection_two {i j : Fin 3} (hij : i ≠ j) :
-    (adjugate (Matrix.transvection i j (1 : ZMod 2)))ᵀ = Matrix.transvection j i 1 :=
-  Certificates.certificate8953 hij
 
 @[expose] def g2t (i j : Fin 3) (hij : i ≠ j) : ↥(cayleyGroup (ZMod 2)) :=
   g2A (transvection hij 1)
@@ -151,7 +123,7 @@ theorem cmat_g2t {i j : Fin 3} (hij : i ≠ j) :
     cmat (g2t i j hij) =
       zornBlockMat (Matrix.transvection i j 1) (Matrix.transvection j i 1) := by
   rw [g2t, cmat_g2A]
-  exact congrArg _ (adj_transvection_two hij)
+  exact congrArg _ (certificate8953 hij)
 
 @[expose] def gens8 : Fin 8 → ↥(cayleyGroup (ZMod 2)) :=
   ![g2X ![1, 0, 0], g2Y ![0, 1, 0], g2t 0 1 (by decide), g2t 0 2 (by decide),
@@ -160,8 +132,8 @@ theorem cmat_g2t {i j : Fin 3} (hij : i ≠ j) :
 theorem cmat_gens8 (i : Fin 8) :
     cmat (gens8 i) = mats8 i := by
   fin_cases i
-  · exact cmat_g2X_e0
-  · exact cmat_g2Y_e1
+  · exact CertificateChecks.Batch17028.cmat_g2X_e0_0
+  · exact CertificateChecks.Batch17028.cmat_g2Y_e1_1
   all_goals exact cmat_g2t _
 
 @[expose] def g2a : ↥(cayleyGroup (ZMod 2)) := wordEval gens8 [6, 1, 5, 1, 6, 5]

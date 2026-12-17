@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank614ExtDefs
 import CFSG.Goldschmidt.Steps.G310Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -55,7 +57,7 @@ theorem s622_isSylowOf_inf {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Pri
   have hSD : S ≤ normalizer (D : Set G) := hSH.trans hHD
   have hAD : S ⊔ D ≤ normalizer (D : Set G) := sup_le hSD Subgroup.le_normalizer
   have hBA : B ≤ normalizer ((S ⊔ D : Subgroup G) : Set G) :=
-    CFSG.Goldschmidt.G310.le_normalizer_sup hBS hBD
+    le_normalizer_sup' hBS hBD
   have hpA : ¬ p ∣ Nat.card (S ⊔ D : Subgroup G) :=
     s622_sylow_not_dvd_card_sup Nat.prime_two hp (Ne.symm hp2) hS2 hSD hpD
   obtain ⟨S', hS'syl, hSS', hBS'⟩ := CFSG.Goldschmidt.G310.exists_invariant_sylow_containing hp
@@ -106,7 +108,7 @@ theorem s622_exists_invariant_sylow_inf_ne_bot {G : Type} [Group G] [Finite G] {
   have hpE : ¬ p ∣ Nat.card (D ⊓ M : Subgroup G) :=
     fun h => hpD (h.trans (Subgroup.card_dvd_of_le inf_le_left))
   have hBE : B ≤ normalizer ((D ⊓ M : Subgroup G) : Set G) :=
-    CFSG.Goldschmidt.G310.le_normalizer_inf hBD (hBM.trans Subgroup.le_normalizer)
+    le_normalizer_inf_of_le hBD (hBM.trans Subgroup.le_normalizer)
   have hbotp : IsPGroup f (⊥ : Subgroup G) := IsPGroup.of_card (n := 0) (by simp)
   obtain ⟨F₀, hF₀, -, hBF₀⟩ := CFSG.Goldschmidt.G310.exists_invariant_sylow_containing hp hf hB
     hpE hBE bot_le hbotp (CFSG.Goldschmidt.G310.le_normalizer_of_normal (K := ⊥))

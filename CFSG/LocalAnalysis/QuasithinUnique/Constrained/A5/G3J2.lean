@@ -1,8 +1,10 @@
 module
 
-public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3J2Check
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3J2Group
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3Tab
+import Certificates.Kernel.J2Cover.K4105
+public meta import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutCheck
+public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutModel
 
 public section
 
@@ -19,7 +21,7 @@ theorem noPairTwoFive_P :
   have hcard := card_image_pairs_eq_classTotal hn autChain autChain_valid (mx := 2) (my := 5)
     (r := 5) (s := 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num) genTables_spec
     4000 (by rw [orderTables_autChain]; exact hcl)
-  rw [orderTables_autChain, orderTables_autChain, j2_pair_five_total, autChain_originalSubgroup]
+  rw [orderTables_autChain, orderTables_autChain, CertificateChecks.KernelJ2Cover.total4105, autChain_originalSubgroup]
     at hcard
   have hne : Nonempty {p : P × P // orderOf p.1 = 2 ∧ orderOf p.2 = 5 ∧
       orderOf (p.1 * p.2) = 5 ∧ orderOf (p.1 * p.2 * p.1⁻¹ * p.2⁻¹) = 2} :=

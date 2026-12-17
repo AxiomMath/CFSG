@@ -178,7 +178,7 @@ theorem e7_twisted_core (hp2 : p ≠ 2) {e : ℕ} (he : 1 ≤ e) (hq3 : p ^ e = 
     refine mem_fixedPointsIn.2 ⟨by rw [hMeq]; exact hnorm, ?_⟩
     rw [hφapp, map_mul, map_mul, map_inv, hFy, hvF]
   have hMG : M ≤ adjointGroup .E7 k :=
-    sup_le torusGroup_le_adjointGroup (rootSpan_le_adjointGroup k _)
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootSpan_le_adjointGroup k _)
   have hCmX : ∀ c' ∈ D.orbitGroup, u * c' * u⁻¹ ∈ fixedPointsIn M F₀ := by
     intro c' hc'
     have h1 : c' ∈ Xh := by

@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Chevalley.E7Three.CentralizerFour
 public import CFSG.LieType.Chevalley.E7Three.Automizer
 import CFSG.LieType.Chevalley.E7Three.CentralizerBaseChange
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_6
 
 public noncomputable section
 
@@ -134,14 +136,11 @@ theorem exists_sl2_conj_of_kronSL2 [IsAlgClosed K] (Y : SL(6, K)) (ψ : SL(2, K)
     fun X => (hslice a c X).symm
 
 omit [CharP K 2] in
-theorem HSL_inv_eq (r : Kˣ) : (HSL r : SL(2, K))⁻¹ = HSL r⁻¹ := ((diagSL2 K).map_inv r).symm
-
-omit [CharP K 2] in
 theorem coe_HSL_conj (r : Kˣ) (x : SL(2, K)) :
     ((HSL r * x * (HSL r)⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) =
       !![(x : Matrix (Fin 2) (Fin 2) K) 0 0, (r : K) ^ 2 * (x : Matrix (Fin 2) (Fin 2) K) 0 1;
         (r : K)⁻¹ ^ 2 * (x : Matrix (Fin 2) (Fin 2) K) 1 0, (x : Matrix (Fin 2) (Fin 2) K) 1 1] := by
-  rw [HSL_inv_eq]
+  rw [StandardType.splitDiagHSL_inv]
   have hr : (r : K) ≠ 0 := r.ne_zero
   change (HSL r : Matrix (Fin 2) (Fin 2) K) * (x : Matrix (Fin 2) (Fin 2) K) *
     (HSL r⁻¹ : Matrix (Fin 2) (Fin 2) K) = _
@@ -149,13 +148,6 @@ theorem coe_HSL_conj (r : Kˣ) (x : SL(2, K)) :
   simp only [HSL, Matrix.mul_fin_two, Units.val_inv_eq_inv_val]
   ext i j
   fin_cases i <;> fin_cases j <;> simp <;> field_simp
-
-omit [CharP K 2] in
-theorem HSL_conj_uSL_eq (r : Kˣ) (t : K) : HSL r * uSL t * (HSL r)⁻¹ = uSL ((r : K) ^ 2 * t) := by
-  apply Subtype.ext
-  rw [coe_HSL_conj]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [uSL]
 
 omit [CharP K 2] in
 theorem HSL_conj_vSL_eq (r : Kˣ) (t : K) :
@@ -215,7 +207,7 @@ theorem exists_uSL_of_fix_HSL [IsAlgClosed K] {ζ : Kˣ} (hζ : IsPrimitiveRoot 
       !![a, t * b; t⁻¹ * c, d] := by
     intro t ht
     obtain ⟨r, hr⟩ := exists_unit_sq ht
-    rw [← hr, ← mul_one ((r : K) ^ 2), ← HSL_conj_uSL_eq, map_mul, map_mul, map_inv, hT,
+    rw [← hr, ← mul_one ((r : K) ^ 2), ← ClassicalInvolution.G2D4Models.HSL_conj_uSL_tt, map_mul, map_mul, map_inv, hT,
       coe_HSL_conj, mul_one, inv_pow]
   have hmul : ∀ t : K, t ≠ 0 → t ≠ 1 →
       !![a, b; c, d] * !![a, t * b; t⁻¹ * c, d] = !![a, (1 + t) * b; (1 + t)⁻¹ * c, d] := by
@@ -223,7 +215,7 @@ theorem exists_uSL_of_fix_HSL [IsAlgClosed K] {ζ : Kˣ} (hζ : IsPrimitiveRoot 
     have h1t : 1 + t ≠ 0 := fun h => ht1 (by linear_combination h2 * t - h)
     have e := congrArg (fun g : SL(2, K) => (g : Matrix (Fin 2) (Fin 2) K))
       (show ψ (uSL 1) * ψ (uSL t) = ψ (uSL (1 + t)) by
-        rw [← map_mul, CFSG.RankThree.PartOne.KLAY.uSL_mul_uSL])
+        rw [← map_mul, ClassicalInvolution.G2D4Models.uSL_mul_uSL_tt])
     change (ψ (uSL 1) : Matrix (Fin 2) (Fin 2) K) * (ψ (uSL t) : Matrix (Fin 2) (Fin 2) K) = _ at e
     rw [hent t ht0, hent (1 + t) h1t, ← hx, Matrix.eta_fin_two (x : Matrix (Fin 2) (Fin 2) K)] at e
     exact e
@@ -269,7 +261,7 @@ theorem exists_uSL_of_fix_HSL [IsAlgClosed K] {ζ : Kˣ} (hζ : IsPrimitiveRoot 
     simp [uSL] at this
   refine ⟨b, hb, fun t => ?_⟩
   rcases eq_or_ne t 0 with rfl | ht
-  · rw [mul_zero, CFSG.RankThree.PartOne.KLAY.uSL_zero', map_one]
+  · rw [mul_zero, ClassicalInvolution.G2D4Models.uSL_zero_tt, map_one]
   · apply Subtype.ext
     rw [hent t ht, ha, hc, hd]
     ext i j
@@ -374,28 +366,6 @@ theorem exists_sl2_conj_of_fix_HSL [IsAlgClosed K] {ζ : Kˣ} (hζ : IsPrimitive
       simp
     rw [hMψ X, hmap, Matrix.mul_assoc, M.inv_mul, Matrix.mul_one]
 
-theorem mem_normalizer_centralizer_of_mem_normalizer {G : Type*} [Group G] {E : Subgroup G}
-    {h : G} (hN : h ∈ Subgroup.normalizer (E : Set G)) :
-    h ∈ Subgroup.normalizer (Subgroup.centralizer (E : Set G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hN ⊢
-  intro g
-  simp only [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hg e he
-    have he' : h⁻¹ * e * h ∈ E :=
-      (hN _).2 (by rwa [show h * (h⁻¹ * e * h) * h⁻¹ = e by group])
-    have := hg _ he'
-    calc e * (h * g * h⁻¹) = h * ((h⁻¹ * e * h) * g) * h⁻¹ := by group
-      _ = h * (g * (h⁻¹ * e * h)) * h⁻¹ := by rw [this]
-      _ = h * g * h⁻¹ * e := by group
-  · intro hg e he
-    have := hg _ ((hN e).1 he)
-    have h' : h * (e * g) * h⁻¹ = h * (g * e) * h⁻¹ := by
-      calc h * (e * g) * h⁻¹ = h * e * h⁻¹ * (h * g * h⁻¹) := by group
-        _ = h * g * h⁻¹ * (h * e * h⁻¹) := this
-        _ = h * (g * e) * h⁻¹ := by group
-    exact mul_left_cancel (mul_right_cancel h')
-
 
 @[expose] def IsInnerOnCubeSL2 (g : ModGL .E7 K) : Prop :=
   ∃ M : SL(2, K), ∀ X : SL(2, K), g * cubeSL2 K X * g⁻¹ = cubeSL2 K (M * X * M⁻¹)
@@ -449,7 +419,7 @@ theorem mem_normalizer_range_cubeSL2 {ζ : Kˣ} (hζ : IsPrimitiveRoot ζ 3) {h 
     h ∈ Subgroup.normalizer ((cubeSL2 K).range : Set (ModGL .E7 K)) := by
   have hC : h ∈ Subgroup.normalizer (cubeCent ζ hζ.pow_eq_one : Set (ModGL .E7 K)) :=
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hG, mem_normalizer_centralizer_of_mem_normalizer hN⟩
+      ⟨Subgroup.le_normalizer hG, mem_normalizer_centralizer_of_mem hN⟩
   have h' := normalizer_le_normalizer_closedIdentityComponent _ hC
   rwa [closedIdentityComponent_cubeCent hζ] at h'
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherCommonBasis
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherRoots
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherBruhat
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherInvariant
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
 
 public noncomputable section
 
@@ -91,17 +92,6 @@ theorem isSelfDualFlag_flag : IsSelfDualFlag (pairedSympForm K r) r (flag r K) :
     | zero => simp
     | add x y _ _ hx hy => rw [map_add, LinearMap.add_apply, hx, hy, add_zero]
     | smul c x _ hx => rw [map_smul, LinearMap.smul_apply, hx, smul_zero]
-
-theorem pairedSympForm_mulVec (g : StatedSp r K) (u v : Fin r ⊕ Fin r → K) :
-    pairedSympForm K r
-      (((g : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) *ᵥ u)
-      (((g : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) *ᵥ v) =
-      pairedSympForm K r u v := by
-  have hg := mem_statedSp_iff.mp g.2
-  set M := ((g : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K)
-  simp only [pairedSympForm, toBilin'_apply']
-  rw [mulVec_mulVec, dotProduct_mulVec, ← vecMul_transpose, vecMul_vecMul, ← Matrix.mul_assoc, hg,
-    ← dotProduct_mulVec]
 
 theorem isSelfDualFlag_map (g : StatedSp r K) :
     IsSelfDualFlag (pairedSympForm K r) r fun i => (flag r K i).map

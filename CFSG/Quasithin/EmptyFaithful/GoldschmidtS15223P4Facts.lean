@@ -7,6 +7,9 @@ public import CFSG.Quasithin.EmptyFaithful.S152He4Quot
 public import CFSG.Quasithin.EmptyFaithful.Der6DAux
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtE68SporCrit
 public import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -99,7 +102,7 @@ theorem K_inf_A (c : P4Ctx T Mc M H B₀ I X) (hK : oTwoUpper H ≤ X) :
 theorem card_K_sup_A (c : P4Ctx T Mc M H B₀ I X) (hK : oTwoUpper H ≤ X) :
     Nat.card ↥(oTwoUpper H ⊔ (sOf152 T Mc M B₀ ⊓ X)) =
       9 * Nat.card ↥(sOf152 T Mc M B₀ ⊓ X) := by
-  have hcard := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     c.A_le_normalizer_K
   rw [c.K_inf_A hK] at hcard
   have hK9 : Nat.card ↥(oTwoUpper H) = Nat.card ↥(pCoreOf 2 (oTwoUpper H)) * 9 := by
@@ -140,7 +143,7 @@ theorem P4Ctx.facts (hθ : ThetaEqComponent) (c : P4Ctx T Mc M H B₀ I X)
       (le_inf inf_le_right (inf_le_left.trans c.S_le_centralizer))
   have hcard := c.card_K_sup_A hKX
   obtain ⟨a, ha⟩ := (IsPGroup.iff_card (p := 2)).mp c.A_isPGroup
-  refine ⟨htheta, hKX, ?_, S153D.isSylowTwoOf_inf_of_isSubnormal
+  refine ⟨htheta, hKX, ?_, L246C127.isSylowTwoOf_inf_of_isSubnormal'
     (subnormal_of_mem_cComp c.comp) c.sylow, ?_, hcard, ?_, ?_, hY_le⟩
   · intro g hg
     have := S153D.normalizer_le_normalizer_thetaOf I (Subgroup.le_normalizer hg)
@@ -149,12 +152,12 @@ theorem P4Ctx.facts (hθ : ThetaEqComponent) (c : P4Ctx T Mc M H B₀ I X)
     have h := c.inputs.hN.eq_inf
     rw [h]
     exact ⟨hx.2, oTwoUpper_le H hx.1⟩
-  · exact E6.Spor.isSolvable_of_card_two_pow_mul_three_pow (a := a) (b := 2)
+  · exact Vol2Native.A312L.isSolvable_of_card_two_three (a := a) (b := 2)
       (by rw [hcard, ha]; ring)
   · apply le_antisymm
     · exact CFSG.SectionRank.pRank_mono (by norm_num) (hY_le.trans inf_le_left) |>.trans hr.le
     · obtain ⟨E, hEK, hE, hE9⟩ := c.exists_E9
-      exact le_pRank Nat.prime_three (hEK.trans le_sup_left) hE hE9
+      exact HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three (hEK.trans le_sup_left) hE hE9
 
 end S15223P4
 

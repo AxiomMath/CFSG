@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.PlaneCardAuxExch
 public import CFSG.RankThree.PartOne.TCX.E.E6A2Sigma
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Frames
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -136,7 +139,7 @@ theorem e6Six_X₁ (K : Type) [Field K] [Finite K] (hK : 3 ≤ Nat.card K)
         Nat.card K ^ 3 * ((Nat.card K ^ 2 - 1) * (Nat.card K ^ 3 + 1)) ∧
       Nat.card ↥(Subgroup.center ↥(TwClass.e6Six.X₁ D)) = Nat.gcd 3 (Nat.card K + 1) := by
   classical
-  obtain ⟨ℓ, f, hℓ, hf, hk⟩ := exists_prime_pow_card K
+  obtain ⟨ℓ, f, hℓ, hf, hk⟩ := GH74.Generic.exists_prime_pow_card K
   have : Fact ℓ.Prime := ⟨hℓ⟩
   have : IsAlgClosed D.L := IsAlgClosure.isAlgClosed K
   have : CharP D.L ℓ := charP_langLevi D hℓ hk
@@ -162,7 +165,7 @@ theorem e6Six_X₁ (K : Type) [Field K] [Finite K] (hK : 3 ≤ Nat.card K)
   · rw [show TwClass.e6Six.X₁ D = D.frame TwClass.e6Six.S₁ from rfl, Nat.card_congr e₁.toEquiv,
       hcard₁, h3, hk]
   · rw [show TwClass.e6Six.X₁ D = D.frame TwClass.e6Six.S₁ from rfl,
-      natCard_center_eq_of_mulEquiv e₁, hq₁'.2, hk]
+      card_center_congr e₁, hq₁'.2, hk]
 
 @[expose] def e6Sa : Set (Fin Tag.E6.rank → ℤ) := {r | ∃ i j : Fin 3, i ≠ j ∧ r = chainRoot chain13 i j}
 
@@ -244,7 +247,7 @@ theorem e6Six_X₂_dvd (K : Type) [Field K] [Finite K]
     e6_Sb_isRoot e6_hab e6_hba hsq ?_
     (e6_hcomm D.L) hp (by omega) (hrat_pgroup (Or.inl ⟨rfl, rfl⟩) D hp (by omega)) hk
   show rootSpan Tag.E6 D.L TwClass.e6Six.S₂ = _
-  rw [e6_S₂_eq, rootSpan_union_eq]
+  rw [e6_S₂_eq, RankThree.PartOne.KE.rootSpan_union_eq]
   rfl
 
 end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.TwCardAux

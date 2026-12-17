@@ -51,6 +51,4 @@ theorem gEnt_17 : gEnt 17 = true := gEnt_of_entAll 17 (by decide +kernel) (by de
 
 theorem hc : ∀ k < 18, canonK 693 10 (mask 10) (693 * 10) (sec3G k) = true := by decide +kernel
 
-theorem hid : canonK 693 10 (mask 10) (693 * 10) (pidn 693 10) = true := by decide +kernel
-
 end CertificateChecks.KernelU6.Sec3

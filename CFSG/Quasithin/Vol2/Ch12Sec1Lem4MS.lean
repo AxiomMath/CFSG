@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem6Comp
 public import CFSG.Quasithin.Background.C2PushY
 public import CFSG.Quasithin.EmptyFaithful.SBd7Ms
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -49,7 +52,7 @@ theorem G₀_le : Sec1216Lv.lv L v ⊔ (T ⊓ Subgroup.normalizer (V₁ : Set G)
 theorem isSylowTwoOf_G₀ : IsSylowTwoOf (T ⊓ Subgroup.normalizer (V₁ : Set G))
     (Sec1216Lv.lv L v ⊔ (T ⊓ Subgroup.normalizer (V₁ : Set G))) := by
   have := c.S.ctx.hVe.1
-  exact Sec1215.isSylowTwoOf_of_le_of_le
+  exact ya7_isSylowTwoOf_restrict
     (Sec1215.isSylowTwoOf_inf_normalizer c.S.ctx.hyp c.S.ctx.hTL).2 le_sup_right
     (c.G₀_le.trans fun m hm => ⟨hm.1, Sec1215.mem_normalizer_of_mem_centralizer c.S.ctx.hyp
       c.S.ctx.v_mem_V₁ c.S.ctx.v_ne_one hm.1 hm.2⟩)
@@ -70,7 +73,7 @@ theorem conj_mem_T₁ {t s : G} (ht : t ∈ T) (hs : s ∈ T ⊓ Subgroup.normal
     htV (by simpa using (Subgroup.normalizer (V₁ : Set G)).inv_mem h)
   have hsw := Sec121Swap.swap_of_hyp121 c.S.ctx.hyp (c.S.ctx.hTL ht) htV
   have hsw' := Sec121Swap.swap_of_hyp121 c.S.ctx.hyp (c.S.ctx.hTL (T.inv_mem ht)) htV'
-  refine Sec121Swap.mem_normalizer_of_conj_mem fun a ha => ?_
+  refine mem_normalizer_of_forall_conj_mem fun a ha => ?_
   have h1 : s * (t⁻¹ * a * t⁻¹⁻¹) * s⁻¹ ∈ V₂ :=
     c.S.ctx.conj_V₂ (c.S.ctx.T₁_le_NL hs) hs.2 (hsw'.1 a ha)
   have e : t * s * t⁻¹ * a * (t * s * t⁻¹)⁻¹ = t * (s * (t⁻¹ * a * t⁻¹⁻¹) * s⁻¹) * t⁻¹ := by
@@ -80,7 +83,7 @@ theorem conj_mem_T₁ {t s : G} (ht : t ∈ T) (hs : s ∈ T ⊓ Subgroup.normal
 
 theorem T_le_normalizer_T₁ :
     T ≤ Subgroup.normalizer ((T ⊓ Subgroup.normalizer (V₁ : Set G) : Subgroup G) : Set G) :=
-  fun _ ht => Sec121Swap.mem_normalizer_of_conj_mem fun _ hs => c.conj_mem_T₁ ht hs
+  fun _ ht => mem_normalizer_of_forall_conj_mem fun _ hs => c.conj_mem_T₁ ht hs
 
 theorem pCoreOf_L_le : pCoreOf 2 L ≤ T ⊓ Subgroup.normalizer (V₁ : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -108,7 +111,7 @@ theorem le_of_lv_le {X : Subgroup G} (hLv : Sec1216Lv.lv L v ≤ X) (hO : pCoreO
   have hne0 : ∀ g : SpecialLinearGroup (Fin 4) (ZMod 2),
       (g : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ x₀ ≠ 0 := fun g h0 => by
     apply c.S.x₀_ne
-    have := VecStab.inv_mulVec_mulVec g x₀
+    have := sl_mulVec_inv_self g x₀
     rw [h0, mulVec_zero] at this
     exact this.symm
   have htop : H = ⊤ := by
@@ -123,7 +126,7 @@ theorem le_of_lv_le {X : Subgroup G} (hLv : Sec1216Lv.lv L v ≤ X) (hO : pCoreO
       have e : ((A * c.S.C₁.ρ ⟨l, hl⟩ : SpecialLinearGroup (Fin 4) (ZMod 2)) :
           Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ x₀ = (h : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ x₀ := by
         rw [Matrix.SpecialLinearGroup.coe_mul, ← mulVec_mulVec, hA]
-      rw [← e, VecStab.inv_mulVec_mulVec]
+      rw [← e, sl_mulVec_inv_self]
     have := H.mul_mem hk (hstab hk')
     rwa [mul_inv_cancel_left] at this
   intro x hx
@@ -196,7 +199,7 @@ theorem isUniqueM_sup : IsUniqueM (L ⊔ T) (Subgroup.normalizer (L : Set G)) :=
 theorem normalizer_le {C : Subgroup G} (hC1 : C ≠ ⊥) (hC2 : IsPGroup 2 C)
     (hLT : L ⊔ T ≤ Subgroup.normalizer (C : Set G)) :
     Subgroup.normalizer (C : Set G) ≤ Subgroup.normalizer (L : Set G) := by
-  obtain ⟨M'', hM'', hle⟩ := exists_maxTwoLocal_ge ⟨C, hC1, hC2, rfl⟩
+  obtain ⟨M'', hM'', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal ⟨C, hC1, hC2, rfl⟩
   rw [← c.isUniqueM_sup.2 M'' ⟨hM'', hLT.trans hle⟩]
   exact hle
 
@@ -207,7 +210,7 @@ theorem ms3 {C : Subgroup G} (hCR : C ≤ T ⊓ Subgroup.normalizer (V₁ : Set 
   have hNC : Subgroup.normalizer
       ((T ⊓ Subgroup.normalizer (V₁ : Set G) : Subgroup G) : Set G) ≤
       Subgroup.normalizer (C : Set G) := by
-    have h1 := normalizer_le_normalizer_map_of_characteristic
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
       (C.subgroupOf (T ⊓ Subgroup.normalizer (V₁ : Set G)))
     rwa [Subgroup.map_subgroupOf_eq_of_le hCR] at h1
   have hT : T ≤ Subgroup.normalizer (C : Set G) := c.T_le_normalizer_T₁.trans hNC
@@ -244,9 +247,9 @@ theorem isMSPair : IsMSPair (Sec1216Lv.lv L v ⊔ (T ⊓ Subgroup.normalizer (V�
       rwa [hb, Subgroup.mem_bot] at this))) (c.G₀_le.trans inf_le_right)
   have hTM : T ≤ Subgroup.normalizer (L : Set G) := c.S.ctx.hTL
   have hTsyl : IsSylowTwoOf T (Subgroup.normalizer (L : Set G)) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo c.S.ctx.hyp.sylow hTM
+    isSylowTwoOf_of_isSylowTwo c.S.ctx.hyp.sylow hTM
   have hOM : pCoreOf 2 (Subgroup.normalizer (L : Set G)) ≤ T₁ := by
-    refine le_inf (B6.pCoreOf_two_le_of_isSylowTwoOf hTsyl) ?_
+    refine le_inf (pCoreOf_le_of_isSylowTwoOf hTsyl) ?_
     have h1 := InternalSec.pCoreOf_le_centralizer_of_isPrimeReduced c.S.ctx.hyp.le
       c.S.ctx.hyp.reduced (IsSubnormal.refl _)
     exact h1.trans ((Subgroup.centralizer_le (by exact_mod_cast c.S.ctx.V₁_le)).trans
@@ -285,9 +288,9 @@ theorem isMSPair : IsMSPair (Sec1216Lv.lv L v ⊔ (T ⊓ Subgroup.normalizer (V�
     rw [← Subgroup.relIndex_mul_relIndex T₁ H' G₀ hT₁H' inf_le_left]
     exact Dvd.dvd.mul_left h2 _
   have hO : T₁ = pCoreOf 2 H' := by
-    have hsyl' : IsSylowTwoOf T₁ H' := Sec1215.isSylowTwoOf_of_le_of_le hsyl hT₁H' inf_le_left
+    have hsyl' : IsSylowTwoOf T₁ H' := ya7_isSylowTwoOf_restrict hsyl hT₁H' inf_le_left
     exact le_antisymm (le_pCoreOf_of_le_normalizer 2 hT₁H' inf_le_right c.T₁_two)
-      (B6.pCoreOf_two_le_of_isSylowTwoOf hsyl')
+      (pCoreOf_le_of_isSylowTwoOf hsyl')
   exact ⟨⟨hsq, hchar, Sec1216Lv.lv L v, hcomp, c.coe_G₀, hLie⟩, Or.inl ⟨H', hlt, hodd, hO⟩,
     hms3⟩
 

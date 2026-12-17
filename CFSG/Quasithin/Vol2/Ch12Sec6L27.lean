@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L24d
 public import CFSG.Quasithin.Vol2.Ch12Sec6Final
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -19,7 +21,7 @@ theorem lemma12_6_27_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1262 : Theorem
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := hH.hyp.irrPlus.2.2.1
   have hfus := (h1219 G T L V F hH).1
   have hinj := S126L24.beta_injective F hZ
-  have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb => S126L1b.comm_of_mem ha hb
+  have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb => comm_of_mem_M₁ ha hb
   by_cases hgV : g ∈ Subgroup.normalizer (V : Set G)
   · rw [conjSubgroup_eq_iff_mem_normalizer.2 hgV, Subgroup.commutator_eq_bot_iff_le_centralizer]
     intro v hv
@@ -52,7 +54,7 @@ theorem lemma12_6_27_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1262 : Theorem
     intro w hw
     by_cases hw1 : w = 1
     · rw [hw1, one_mul, mul_one]
-    · rw [S126L23d.eq_of_card_two hcard hw hz1 hw1 hzne1]
+    · rw [eq_of_card_two_subgroup hcard hw hz1 hw1 hzne1]
       exact (Subgroup.mem_centralizer_singleton_iff.1 hc).symm
   have hab := h1226 G T L V F hH hZ _ (S126L24.inHz_G1 h1222 h1221 F hH hZ)
   have hcomm : ∀ v ∈ V, ∀ y ∈ conjSubgroup V c, v * y = y * v := by

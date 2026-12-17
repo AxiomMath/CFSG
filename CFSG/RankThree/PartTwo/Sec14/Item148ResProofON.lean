@@ -6,15 +6,12 @@ public import CFSG.RankThree.PartTwo.Sec14.Item148ResProofONSeven
 public import CFSG.RankThree.PartTwo.Sec14.Item148ResProofONL37
 import CFSG.RankThree.PartTwo.Sec14.Item148ResProofONTools
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.RankThree.PartTwo.Sec8.Pairs
 public import CFSG.RankThree.PartTwo.Sec8.Statements
-public import Certificates.Certificate2201
-public import Certificates.Certificate2202
 public import Certificates.Certificate8169
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
 import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
@@ -24,6 +21,15 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Interface46
 import CFSG.RankThree.PartTwo.Sec4.LThreePiSLOn
 import CFSG.Sporadic.Schreier.J4SProfileNode
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
+public import CFSG.Sporadic.Schreier.M22
+public meta import CFSG.Sporadic.Schreier.M22
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -70,20 +76,6 @@ theorem center_l37_eq_bot :
     have h3' : (3 : GaloisField 7 1) = 0 := by linear_combination h3
     have h1' : (1 : GaloisField 7 1) = 0 := by linear_combination 5 * h3' - 2 * h7
     exact one_ne_zero h1'
-
-theorem exists_surjective_range_of_ker_le {P Λ L : Type*} [Group P] [Group Λ] [Group L]
-    (ι : P →* Λ) (f : P →* L) (hf : Function.Surjective f) (hker : ι.ker ≤ f.ker) :
-    ∃ f' : ι.range →* L, Function.Surjective f' := by
-  refine ⟨(QuotientGroup.lift ι.ker f hker).comp
-    (QuotientGroup.quotientKerEquivRange ι).symm.toMonoidHom, fun z => ?_⟩
-  obtain ⟨w, rfl⟩ := hf z
-  refine ⟨⟨ι w, w, rfl⟩, ?_⟩
-  have h1 : (QuotientGroup.quotientKerEquivRange ι).symm ⟨ι w, w, rfl⟩ =
-      ((w : P) : P ⧸ ι.ker) := by
-    rw [MulEquiv.symm_apply_eq]
-    rfl
-  simp only [MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom, Function.comp_apply, h1,
-    QuotientGroup.lift_mk]
 
 end Res148
 

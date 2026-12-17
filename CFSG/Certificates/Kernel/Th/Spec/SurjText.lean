@@ -4,6 +4,9 @@ public import CFSG.Certificates.Kernel.Th.S.SurjS
 public import CFSG.Sporadic.Bridge.ThData
 public import CFSG.Certificates.Kernel.Th.Spec.Seed
 import CFSG.Certificates.Kernel.Common.StrSplit
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.String.Defs
 
 public section
 
@@ -16,19 +19,10 @@ open CFSG.KC.Th CFSG.KC.Th.SurjS CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
   | _, [] => 0
   | j, ch :: ds => hexD ch.toNat * 16 ^ j + hexSum (j + 1) ds
 
-private theorem stStrictB (y : ℕ) (k : ℕ → Bool) : SeedS.strictB y k = k y := by cases y <;> rfl
-
-private theorem stBeq {a b : ℕ} : Nat.beq a b = true ↔ a = b := iff_of_eq Nat.beq_eq
-
-private theorem stBlt {a b : ℕ} : Nat.blt a b = true ↔ a < b := iff_of_eq Nat.blt_eq
-
-private theorem stAndB {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> simp [andB]
-
 private theorem stRun_nil {RB : ℕ → ℕ} {rm q j acc : ℕ}
     (h : textRun RB rm [] q j acc = true) : q = 1984 ∧ j = 0 := by
   have h' : andB (Nat.beq q 1984) (Nat.beq j 0) = true := h
-  rw [stAndB, stBeq, stBeq] at h'
+  rw [stAndB, beq_eq_true, beq_eq_true] at h'
   exact h'
 
 private theorem stRun_cons_nl {RB : ℕ → ℕ} {rm : ℕ} {ch : Char} {l : List Char} {q j acc : ℕ}
@@ -38,7 +32,7 @@ private theorem stRun_cons_nl {RB : ℕ → ℕ} {rm : ℕ} {ch : Char} {l : Lis
         (andB (Nat.beq (textRow RB rm q) acc) (textRun RB rm l (q + 1) 0 0)) := by
   delta textRun
   dsimp only
-  simp only [stStrictB, hb]
+  simp only [strictB_eq_th, hb]
 
 private theorem stRun_cons_digit {RB : ℕ → ℕ} {rm : ℕ} {ch : Char} {l : List Char} {q j acc : ℕ}
     (hb : Nat.beq ch.toNat 10 = false) :
@@ -47,13 +41,13 @@ private theorem stRun_cons_digit {RB : ℕ → ℕ} {rm : ℕ} {ch : Char} {l : 
         (textRun RB rm l q (j + 1) (acc + Nat.shiftLeft (hexD ch.toNat) (Nat.mul 4 j))) := by
   delta textRun
   dsimp only
-  simp only [stStrictB, hb]
+  simp only [strictB_eq_th, hb]
   rfl
 
 private theorem stRun_nl {RB : ℕ → ℕ} {rm : ℕ} {ch : Char} {l : List Char} {q j acc : ℕ}
     (h10 : ch.toNat = 10) (h : textRun RB rm (ch :: l) q j acc = true) :
     j = 62 ∧ q < 1984 ∧ textRow RB rm q = acc ∧ textRun RB rm l (q + 1) 0 0 = true := by
-  rw [stRun_cons_nl (stBeq.2 h10), stAndB, stAndB, stAndB, stBeq, stBlt, stBeq] at h
+  rw [stRun_cons_nl (beq_eq_true.2 h10), stAndB, stAndB, stAndB, beq_eq_true, blt_eq_true, beq_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2.1, h.2.2⟩
 
 private theorem stRun_digit {RB : ℕ → ℕ} {rm : ℕ} {ch : Char} {l : List Char} {q j acc : ℕ}
@@ -63,8 +57,8 @@ private theorem stRun_digit {RB : ℕ → ℕ} {rm : ℕ} {ch : Char} {l : List 
   have hb : Nat.beq ch.toNat 10 = false := by
     cases hh : Nat.beq ch.toNat 10
     · rfl
-    · exact absurd (stBeq.1 hh) h10
-  rw [stRun_cons_digit hb, stAndB, stAndB, stBlt, stBlt] at h
+    · exact absurd (beq_eq_true.1 hh) h10
+  rw [stRun_cons_digit hb, stAndB, stAndB, blt_eq_true, blt_eq_true] at h
   have e : Nat.shiftLeft (hexD ch.toNat) (Nat.mul 4 j) = hexD ch.toNat * 16 ^ j := by
     show hexD ch.toNat <<< (4 * j) = _
     rw [Nat.shiftLeft_eq, pow_mul]
@@ -102,11 +96,9 @@ private theorem stLine {RB : ℕ → ℕ} {rm : ℕ} : ∀ (l : List Char) (q j 
         · rw [hexSum, ← hs]
           ring
 
-private theorem stBle {a b : ℕ} : Nat.ble a b = true ↔ a ≤ b := iff_of_eq Nat.ble_eq
-
 private theorem stAndBle {a b c d : ℕ} :
     andB (Nat.ble a b) (Nat.ble c d) = decide (a ≤ b ∧ c ≤ d) := by
-  rw [Bool.eq_iff_iff, stAndB, stBle, stBle, decide_eq_true_iff]
+  rw [Bool.eq_iff_iff, stAndB, ble_gl, ble_gl, decide_eq_true_iff]
 
 private theorem stHexD (n : ℕ) : hexD n =
     if 48 ≤ n ∧ n ≤ 57 then n - 48 else if 97 ≤ n ∧ n ≤ 102 then n - 87 else 16 := by
@@ -241,9 +233,6 @@ private theorem stSplit : ∀ (pieces : List (List Char)), (∀ p ∈ pieces, �
       stSplit ps (fun q hq => h q (by simp [hq]))]
     simp
 
-private theorem stOfList_isEmpty (p : List Char) : (String.ofList p).isEmpty = p.isEmpty := by
-  rw [Bool.eq_iff_iff, String.isEmpty_iff, String.ofList_eq_empty_iff, List.isEmpty_iff]
-
 @[expose] def lineRows (pieces : List (List Char)) : Array V4 :=
   (pieces.map fun p => hexRow (String.ofList p)).toArray
 
@@ -257,7 +246,7 @@ theorem splitLines_ofList {pieces : List (List Char)} (hne : ∀ p ∈ pieces, p
   have h1 : (pieces.map String.ofList).filter (fun l => !l.isEmpty) = pieces.map String.ofList :=
     List.filter_eq_self.2 fun s hs => by
       obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hs
-      simpa [stOfList_isEmpty] using hne p hp
+      simpa [ofList_isEmpty] using hne p hp
   have h2 : ([[]].map String.ofList).filter (fun l => !l.isEmpty) = [] := by
     simp
   rw [h1, h2, List.append_nil]

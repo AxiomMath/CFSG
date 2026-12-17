@@ -115,26 +115,13 @@ section Main
 
 variable {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Module.Finite K V]
 
-theorem natCast_ne_zero_of_not_dvd_card {p : ℕ} (hp : p.Prime) (hpK : ¬ p ∣ Nat.card K) :
-    (p : K) ≠ 0 := by
-  intro h
-  obtain ⟨ch, hch⟩ := CharP.exists K
-  have hchp : ch ∣ p := (CharP.cast_eq_zero_iff K ch p).1 h
-  have hch' := CharP.char_is_prime K ch
-  obtain rfl : ch = p := (Nat.prime_dvd_prime_iff_eq hch' hp).1 hchp
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hcard⟩ := FiniteField.card K ch
-  apply hpK
-  rw [Nat.card_eq_fintype_card, hcard]
-  exact dvd_pow_self ch n.ne_zero
-
 theorem le_pRank_centralizer_GL {p : ℕ} [hp : Fact p.Prime] (hp5 : 5 ≤ p)
     (hpK : ¬ p ∣ Nat.card K) {e : ℕ} (he : 0 < e)
     (hpe : ∀ j : ℕ, p ∣ Nat.card K ^ j - 1 ↔ e ∣ j) {c : ℕ} (hc : c < p)
     (hcn : c * e ≤ Module.finrank K V) {u : (Module.End K V)ˣ} (hu : u ^ p = 1) :
     c ≤ CFSG.Open.pRank p (centralizer ({u} : Set (Module.End K V)ˣ)) := by
   have hp2 : Odd p := hp.out.odd_of_ne_two (by omega)
-  have hp0 := natCast_ne_zero_of_not_dvd_card hp.out hpK
+  have hp0 := LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp.out hpK
   set y : Module.End K V := (u : Module.End K V) with hy
   have hyp : y ^ p = 1 := by rw [hy, ← Units.val_pow_eq_pow_val, hu, Units.val_one]
   have hdeg : ∀ f : K[X], Irreducible f → f ∣ X ^ p - 1 → f.natDegree ≤ e :=

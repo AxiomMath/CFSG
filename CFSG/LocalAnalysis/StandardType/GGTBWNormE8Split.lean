@@ -47,7 +47,7 @@ theorem _root_.CFSG.StandardType.ExcFrames.exists_scalar_weyl_of_mulAut_torusPow
     have hxm : (x : ModGL τ K) ^ m ∈ torusGroup τ K := pow_mem hx.1 m
     have hc : rootDiagUnit τ a * (x : ModGL τ K) ^ m =
         (x : ModGL τ K) ^ m * rootDiagUnit τ a :=
-      CFSG.LieType.Chevalley.RootTorus.torusGroup_mul_comm hda hxm
+      RankThree.Chevalley.commute_of_mem_torusGroup hda hxm
     calc g * rootDiagUnit τ a * (x : ModGL τ K) ^ m * (rootDiagUnit τ a)⁻¹ * g⁻¹ =
         g * (rootDiagUnit τ a * (x : ModGL τ K) ^ m) * (rootDiagUnit τ a)⁻¹ * g⁻¹ := by
           group
@@ -100,7 +100,7 @@ theorem eq_torusPow_of_conj_le_of_selfCent {τ : Tag} {K : Type} [Field K]
     have hx : c⁻¹ * t * c ∈ E := by
       apply hsc
       · intro e he
-        have hc := CFSG.LieType.Chevalley.RootTorus.torusGroup_mul_comm ht.1 (hct e he).1
+        have hc := RankThree.Chevalley.commute_of_mem_torusGroup ht.1 (hct e he).1
         have hc' : t * (c * e * c⁻¹) = (c * e * c⁻¹) * t := Subtype.ext hc
         calc (c⁻¹ * t * c) * e = c⁻¹ * (t * (c * e * c⁻¹)) * c := by group
           _ = e * (c⁻¹ * t * c) := by rw [hc']; group

@@ -22,6 +22,8 @@ public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.S11.CatalogLeaves
 public import CFSG.RankThree.PartOne.S11c.HNProps
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
@@ -99,7 +101,7 @@ theorem gI_generate : Subgroup.closure (Set.range gI) = ⊤ := by
 
 theorem smallPerms_get {s : ℕ} (hs : s < 6) : smallPerms[s]! = iSm[s]! := by
   have h1 : smallPerms[s]! = (smallPermLists[s]!).toArray :=
-    map_getElem! List.toArray smallPermLists (by simpa [smallPermLists] using hs)
+    getElem!_map_of_lt List.toArray smallPermLists (by simpa [smallPermLists] using hs)
   rw [h1, smallPermLists_eq, iSm_get hs]
 
 theorem rhoI_gI (k : Fin 6) (x : Fin 50) :

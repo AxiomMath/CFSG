@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Tim81.Sec4.W0Bound
 public import CFSG.GroupTheory.SubgroupCardMul
 public import CFSG.RankThree.GF2n.Tim81.Sec2.OrthModelAbstract
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -125,7 +126,7 @@ theorem inf_Pc_W0_eq_commutator_of_isOrthModule (h : RootHyp M V) (hPH : Pc M V 
       _ = 1 := map_one _
   have hAcardh : Nat.card ((imgK V H (conjSubgroup h₀ (Pc M V))).map ψ.toMonoidHom) =
       2 ^ (2 * l) := by
-    rw [hb, card_conjSubgroup, card_utri, Nat.card_eq_fintype_card, hl]
+    rw [hb, Stroth80.natCard_conjSubgroup, card_utri, Nat.card_eq_fintype_card, hl]
   set ρ : Representation (ZMod 2) SL(2, F) (subW hW W₀) := subRepW hW ψ hW₀ hN
   have hfixh := IsOrthModule.card_fixedSub (hF := hl) horth
     ((imgK V H (conjSubgroup h₀ (Pc M V))).map ψ.toMonoidHom) hA2h hAcardh
@@ -212,16 +213,16 @@ theorem conj_Pc_inf_kOf_eq_sup_of_isOrthModule
     ψ hl hW₀ hN horth
   obtain ⟨y, hyH, hPy, hVy, -⟩ := h.exists_mem_conj_eq_of_eq_sup hPH hH
   have hKconj : conjSubgroup y (kOf V H) = kOf V H :=
-    conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V H hyH)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V H hyH)
   have hWconj : conjSubgroup y W₀ = W₀ :=
-    conjSubgroup_eq_self_iff.mpr (hN hyH)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hN hyH)
   have hconj := congrArg (conjSubgroup y) hmain
   have h1 : conjSubgroup y (Pc M V ⊓ kOf V H) =
       conjSubgroup y (Pc M V) ⊓ kOf V H := by
     rw [CFSG.RankThree.GF2n.conjSubgroup_inf y (Pc M V) (kOf V H), hKconj]
   have h2 : conjSubgroup y ((Pc M V ⊓ W₀) ⊔ V) =
       (conjSubgroup y (Pc M V) ⊓ W₀) ⊔ conjSubgroup y V := by
-    rw [CFSG.CGT.Timmesfeld75.conjSubgroup_sup y (Pc M V ⊓ W₀) V,
+    rw [CGT.Timmesfeld75.conjSubgroup_sup_eq_sup y (Pc M V ⊓ W₀) V,
       CFSG.RankThree.GF2n.conjSubgroup_inf y (Pc M V) W₀, hWconj]
   rw [h1, h2, ← hPy, ← hVy] at hconj
   exact hconj

@@ -3,13 +3,14 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidCZ
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalURigidCore
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidXtCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.ComponentClassification.RankTwoClassical.ORigid
 
 open Matrix QuadraticMap Subgroup CFSG.Assembly.LowTwoRank CFSG.LieType.Universal.Spin
-open CFSG.ComponentClassification.RankTwoClassical.URigid (conjAut coe_conjAut mulAut_mem_center)
+open CFSG.ComponentClassification.RankTwoClassical.URigid (conjAut coe_conjAut)
 open CFSG.ComponentClassification.AschbacherTightEmbedding
 open CFSG.Quasithin (perfectCore)
 open scoped MatrixGroups
@@ -156,7 +157,7 @@ theorem exists_qEGL_zero_of_mem_center_oXt {z : ↥(oXt oe Q₂)} (hz : z ∈ ce
     ∃ a : K, (z : GL ι K) = qEGL oe Q₂ 0 a := by
   refine eq_qEGL_zero_of_commute hQ hnd (quad_mulVec_of_mem_statedOmega (hle z.2))
     fun u c => ?_
-  have hq : qEGL oe Q₂ u c ∈ oXt oe Q₂ := mem_sup_left (qEGL_mem_oQE oe Q₂ u c)
+  have hq : qEGL oe Q₂ u c ∈ oXt oe Q₂ := Subgroup.mem_sup_left (qEGL_mem_oQE oe Q₂ u c)
   exact (congrArg Subtype.val (mem_center_iff.mp hz ⟨_, hq⟩)).symm
 
 theorem eq_one_of_mem_center_oXt {z : ↥(oXt oe Q₂)} (hz : z ∈ center ↥(oXt oe Q₂)) {m : ℕ}

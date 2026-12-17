@@ -4,6 +4,7 @@ public import CFSG.GH74.KGroups.Generic6
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB45Perm
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB45Fin
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB45Model
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -30,7 +31,7 @@ structure TablesFacts : Prop where
 
 theorem tablesFacts_of_ok (h : tablesOK = true) : TablesFacts := by
   unfold tablesOK at h
-  simp only [Bool.and_eq_true, beq_iff_eq, allBelow_eq_true, decide_eq_true_eq] at h
+  simp only [Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩, h14⟩,
     h15⟩ := h
   refine ⟨h1, h2, h3, h4, h5, ?_, ?_, ?_, ?_, ?_, h13, ?_, ?_, ?_⟩
@@ -214,15 +215,8 @@ variable {K : Type} [Group K] (M : AutModel K (Equiv.Perm (Fin 42)))
 @[expose] noncomputable def innL : Subgroup ↥M.A :=
   (MulAut.conj : K →* MulAut K).range.map M.Φ.toMonoidHom
 
-theorem normal_inn : ((MulAut.conj : K →* MulAut K).range).Normal := by
-  refine ⟨fun a ha φ => ?_⟩
-  obtain ⟨k, rfl⟩ := ha
-  refine ⟨φ k, ?_⟩
-  ext x
-  simp [MulAut.conj_apply]
-
 instance innL_normal : (innL M).Normal :=
-  (normal_inn (K := K)).map M.Φ.toMonoidHom M.Φ.surjective
+  (conj_range_normal (D := K)).map M.Φ.toMonoidHom M.Φ.surjective
 
 theorem natCard_innL_dvd : Nat.card (innL M) ∣ Nat.card K := by
   unfold innL

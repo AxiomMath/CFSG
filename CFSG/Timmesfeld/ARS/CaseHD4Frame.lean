@@ -261,22 +261,6 @@ theorem d4_hWL :
       _root_.map_neg (CFSG.LieType.RootSystem.reflection (Tag.cartan .G2) i) (hexRoot j)]
     exact c.d4_weyl_negL ι i j hl' t
 
-omit [CharP E 2] [CharP F 2] in
-theorem map_sl2Upper {K L : Type} [Field K] [Field L] (f : K →+* L) (t : K) :
-    SpecialLinearGroup.map f (sl2Upper t) = sl2Upper (f t) := by
-  apply Subtype.ext
-  change f.mapMatrix !![1, t; 0, 1] = !![1, f t; 0, 1]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
-omit [CharP E 2] [CharP F 2] in
-theorem map_sl2Lower {K L : Type} [Field K] [Field L] (f : K →+* L) (t : K) :
-    SpecialLinearGroup.map f (sl2Lower t) = sl2Lower (f t) := by
-  apply Subtype.ext
-  change f.mapMatrix !![1, 0; t, 1] = !![1, 0; f t, 1]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
 theorem single_ng_zero : (Pi.single (ng 0) 1 : Fin (Tag.rank .G2) → ℤ) = hexRoot 5 := by
   funext k
   obtain ⟨k, hk⟩ := k
@@ -295,11 +279,11 @@ theorem d4_hrank (hσ3 : ∀ x, σ (σ (σ x)) = x) :
       (d43PhiOf hσ3 c.d4PsiS (c.d4PsiL ι τ)) :=
   d43_extendsToHom_rankOne hσ3 c.d4PsiS (c.d4PsiL ι τ) (c.rankOneB.comp (SpecialLinearGroup.map ι))
     (fun t => by
-      rw [MonoidHom.comp_apply, map_sl2Upper, c.rankOneB_upper]
+      rw [MonoidHom.comp_apply, SeitzReduction.SymplecticPilot.usa_map_sl2Upper, c.rankOneB_upper]
       exact ((c.d4PsiL_pos ι τ 5 t).symm.trans
         (congrArg (fun γ => c.d4PsiL ι τ γ t) single_ng_zero.symm)))
     (fun t => by
-      rw [MonoidHom.comp_apply, map_sl2Lower, c.rankOneB_lower]
+      rw [MonoidHom.comp_apply, SeitzReduction.SymplecticPilot.usa_map_sl2Lower, c.rankOneB_lower]
       exact ((c.d4PsiL_neg ι τ 5 t).symm.trans
         (congrArg (fun γ => c.d4PsiL ι τ (-γ) t) single_ng_zero.symm)))
     ((Subgroup.subtype _).comp c.φ.symm.toMonoidHom)

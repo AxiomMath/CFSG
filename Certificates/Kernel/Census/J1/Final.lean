@@ -23,6 +23,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicExcW
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicGenCensus
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicPairCensus
 public import CFSG.Monster.Code.Weights
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -74,10 +75,6 @@ theorem inXP_eq {P : Nat} (hP : canon1 3080 12 P = true) :
   rw [← pinXL_slpRegs_proved (by norm_num) (by norm_num) kGc kGv hP, regs_eq]
   rfl
 
-theorem getElem!_map_lt {α β : Type} [Inhabited α] [Inhabited β] (a : Array α) (f : α → β)
-    {k : Nat} (hk : k < a.size) : (a.map f)[k]! = f a[k]! := by
-  rw [getElem!_pos (a.map f) k (by simpa using hk), Array.getElem_map, getElem!_pos a k hk]
-
 theorem all_getElem! {a : Array Nat} {f : Nat → Bool} (h : a.toList.all f = true) {k : Nat}
     (hk : k < a.size) : f a[k]! = true := by
   rw [getElem!_pos a k hk]
@@ -111,7 +108,7 @@ theorem j1_ok : ∃ (prog : List (ℕ × ℕ)) (sG : Array ℕ) (nodes : Array F
   · rw [allLt_iff]
     intro k hk
     rw [Array.size_map] at hk
-    rw [getElem!_map_lt _ _ hk, ← inXP_eq (all_getElem! kSc hk)]
+    rw [CFSG.getElem!_map_lt _ _ hk, ← inXP_eq (all_getElem! kSc hk)]
     exact List.all_eq_true.1 kG k (List.mem_range.2 hk)
   · simp only [ArrCertP.toMain, Array.size_map]
     exact Nat.eq_of_beq_eq_true kCs

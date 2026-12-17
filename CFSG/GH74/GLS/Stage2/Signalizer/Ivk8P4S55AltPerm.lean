@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55AltBlk
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55AltFib
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -241,39 +244,24 @@ theorem exists_conj_mem_sylow {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p
   rw [h1] at h2
   exact h2
 
-theorem factorization_two_pow_mul_odd' (e m : ℕ) (hm : ¬ 2 ∣ m) :
-    (2 ^ e * m).factorization 2 = e := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact hm (dvd_zero 2)
-  rw [Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hm]
-  simp
-
-theorem card_alt_fin' {n : ℕ} (hn : 2 ≤ n) :
-    Nat.card ↥(alternatingGroup (Fin n)) = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-
 theorem card_alt_exp {n e : ℕ}
     (hne : (n = 7 ∧ e = 3) ∨ (n = 8 ∧ e = 6) ∨ (n = 9 ∧ e = 6) ∨ (n = 10 ∧ e = 7) ∨
       (n = 11 ∧ e = 7)) :
     (Nat.card ↥(alternatingGroup (Fin n))).factorization 2 = e := by
   rcases hne with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · rw [card_alt_fin' (by norm_num), show (7 : ℕ).factorial / 2 = 2 ^ 3 * 315 by decide]
-    exact factorization_two_pow_mul_odd' 3 315 (by decide)
-  · rw [card_alt_fin' (by norm_num), show (8 : ℕ).factorial / 2 = 2 ^ 6 * 315 by decide]
-    exact factorization_two_pow_mul_odd' 6 315 (by decide)
-  · rw [card_alt_fin' (by norm_num), show (9 : ℕ).factorial / 2 = 2 ^ 6 * 2835 by decide]
-    exact factorization_two_pow_mul_odd' 6 2835 (by decide)
-  · rw [card_alt_fin' (by norm_num), show (10 : ℕ).factorial / 2 = 2 ^ 7 * 14175 by decide]
-    exact factorization_two_pow_mul_odd' 7 14175 (by decide)
-  · rw [card_alt_fin' (by norm_num), show (11 : ℕ).factorial / 2 = 2 ^ 7 * 155925 by decide]
-    exact factorization_two_pow_mul_odd' 7 155925 (by decide)
+  · rw [card_altGroup (by norm_num), show (7 : ℕ).factorial / 2 = 2 ^ 3 * 315 by decide]
+    exact factorization_two_pow_mul 3 315 (by decide)
+  · rw [card_altGroup (by norm_num), show (8 : ℕ).factorial / 2 = 2 ^ 6 * 315 by decide]
+    exact factorization_two_pow_mul 6 315 (by decide)
+  · rw [card_altGroup (by norm_num), show (9 : ℕ).factorial / 2 = 2 ^ 6 * 2835 by decide]
+    exact factorization_two_pow_mul 6 2835 (by decide)
+  · rw [card_altGroup (by norm_num), show (10 : ℕ).factorial / 2 = 2 ^ 7 * 14175 by decide]
+    exact factorization_two_pow_mul 7 14175 (by decide)
+  · rw [card_altGroup (by norm_num), show (11 : ℕ).factorial / 2 = 2 ^ 7 * 155925 by decide]
+    exact factorization_two_pow_mul 7 155925 (by decide)
 
 theorem dt_exists {n : ℕ} (hn : 4 ≤ n) :
-    ∃ d₀ : Perm (Fin n), d₀ ∈ alternatingGroup (Fin n) ∧ d₀ * d₀ = 1 ∧ d₀.support.card = 4 := by
+    ∃ d₀ : Perm (Fin n), d₀ ∈ alternatingGroup (Fin n) ∧ d₀ * d₀ = 1 ∧ d₀.supportFinset.card = 4 := by
   let a : Fin n := ⟨0, by omega⟩
   let b : Fin n := ⟨1, by omega⟩
   let c : Fin n := ⟨2, by omega⟩
@@ -298,13 +286,13 @@ theorem dt_exists {n : ℕ} (hn : 4 ≤ n) :
         = (swap a b * swap a b) * (swap c d * swap c d) := by
           rw [mul_assoc, ← mul_assoc (swap c d), ← hcomm.eq, mul_assoc, ← mul_assoc]
       _ = 1 := by simp
-  · rw [hdisj.card_support_mul, card_support_swap hab, card_support_swap hcd]
+  · rw [hdisj.card_supportFinset_mul, card_supportFinset_swap hab, card_supportFinset_swap hcd]
 
 theorem exists_double_transposition {n e : ℕ}
     (hne : (n = 7 ∧ e = 3) ∨ (n = 8 ∧ e = 6) ∨ (n = 9 ∧ e = 6) ∨ (n = 10 ∧ e = 7) ∨
       (n = 11 ∧ e = 7))
     {T : Subgroup (Perm (Fin n))} (hTA : T ≤ alternatingGroup (Fin n))
-    (hTc : Nat.card ↥T = 2 ^ e) : ∃ d ∈ T, d * d = 1 ∧ d.support.card = 4 := by
+    (hTc : Nat.card ↥T = 2 ^ e) : ∃ d ∈ T, d * d = 1 ∧ d.supportFinset.card = 4 := by
   have hn4 : 4 ≤ n := by omega
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨d₀, hd₀A, hd₀2, hd₀s⟩ := dt_exists hn4
@@ -329,7 +317,7 @@ theorem exists_double_transposition {n e : ℕ}
           (h : Perm (Fin n))⁻¹) = (h : Perm (Fin n)) * (d₀ * d₀) * (h : Perm (Fin n))⁻¹ := by
           group
       _ = 1 := by rw [hd₀2]; group
-  · rw [card_support_conj]
+  · rw [card_supportFinset_conj]
     exact hd₀s
 
 section Nine
@@ -366,16 +354,16 @@ theorem nine_orbit_false
   have hFB : F ⊆ B := fun b hb => hb.1
   have hdiff : (B \ F).ncard = 9 - F.ncard := by
     rw [Set.ncard_sdiff hFB (Set.toFinite _), hB]
-  have hsupp : (d.support : Set (Fin n)).ncard = 4 := by rw [Set.ncard_coe_finset, hds]
-  have hsub1 : B \ F ⊆ (d.support : Set (Fin n)) := by
+  have hsupp : (d.supportFinset : Set (Fin n)).ncard = 4 := by rw [Set.ncard_coe_finset, hds]
+  have hsub1 : B \ F ⊆ (d.supportFinset : Set (Fin n)) := by
     rintro b ⟨hbB, hbF⟩
-    simp only [Finset.mem_coe, Perm.mem_support]
+    simp only [Finset.mem_coe, Perm.mem_supportFinset_iff]
     intro h
     exact hbF ⟨hbB, h⟩
   have h1 : (B \ F).ncard ≤ 4 := hsupp ▸ Set.ncard_le_ncard hsub1 (Set.toFinite _)
-  have hsub2 : (d.support : Set (Fin n)) ⊆ (B \ F) ∪ Bᶜ := by
+  have hsub2 : (d.supportFinset : Set (Fin n)) ⊆ (B \ F) ∪ Bᶜ := by
     intro x hx
-    simp only [Finset.mem_coe, Perm.mem_support] at hx
+    simp only [Finset.mem_coe, Perm.mem_supportFinset_iff] at hx
     by_cases hxB : x ∈ B
     · left
       exact ⟨hxB, fun hxF => hx hxF.2⟩
@@ -384,7 +372,7 @@ theorem nine_orbit_false
   have hcompl : (Bᶜ).ncard = n - 9 := by
     rw [Set.ncard_compl B (Set.toFinite _), Nat.card_fin, hB]
   have h2 : 4 ≤ (B \ F).ncard + (Bᶜ).ncard := by
-    calc 4 = (d.support : Set (Fin n)).ncard := hsupp.symm
+    calc 4 = (d.supportFinset : Set (Fin n)).ncard := hsupp.symm
       _ ≤ ((B \ F) ∪ Bᶜ).ncard := Set.ncard_le_ncard hsub2 (Set.toFinite _)
       _ ≤ (B \ F).ncard + (Bᶜ).ncard := Set.ncard_union_le _ _
   have hF9 : F.ncard ≤ 9 := hB ▸ Set.ncard_le_ncard hFB (Set.toFinite _)
@@ -513,22 +501,22 @@ theorem perm_core (hp2 : p ≠ 2)
     rw [hk, hB1, hcompl, ← pow_succ'] at hd
     rw [hk] at hH
     exact num_m3 hne hn hH hd
-  have hsub : (c.support : Set (Fin n)) ⊆ B := by
+  have hsub : (c.supportFinset : Set (Fin n)) ⊆ B := by
     intro x hx
-    simp only [Finset.mem_coe, Perm.mem_support] at hx
+    simp only [Finset.mem_coe, Perm.mem_supportFinset_iff] at hx
     by_contra hxB
     exact hx (hfix c hc x hxB)
-  have hcard3 : c.support.card ≤ 3 := by
+  have hcard3 : c.supportFinset.card ≤ 3 := by
     have := Set.ncard_le_ncard hsub (Set.toFinite _)
     rw [Set.ncard_coe_finset, hB] at this
     exact this
-  have hcard1 : c.support.card ≠ 1 := card_support_ne_one c
-  have hcard0 : c.support.card ≠ 0 := by
-    rw [Ne, Finset.card_eq_zero, Perm.support_eq_empty_iff]
+  have hcard1 : c.supportFinset.card ≠ 1 := card_supportFinset_ne_one c
+  have hcard0 : c.supportFinset.card ≠ 0 := by
+    rw [Ne, Finset.card_eq_zero, Perm.supportFinset_eq_empty_iff]
     exact hc1
-  have hcard2 : c.support.card ≠ 2 := by
+  have hcard2 : c.supportFinset.card ≠ 2 := by
     intro h2
-    have hswap : c.IsSwap := card_support_eq_two.1 h2
+    have hswap : c.IsSwap := card_supportFinset_eq_two.1 h2
     have hord : orderOf c = 2 := hswap.orderOf
     have hpg := (IsPGroup.iff_orderOf.1 hX) ⟨c, hc⟩
     obtain ⟨i, hi⟩ := hpg
@@ -540,8 +528,8 @@ theorem perm_core (hp2 : p ≠ 2)
         rw [hi]
         exact dvd_pow_self 3 (by omega)
       omega
-  have h3c : c.support.card = 3 := by omega
-  exact ⟨rfl, hn, card_support_eq_three_iff.1 h3c⟩
+  have h3c : c.supportFinset.card = 3 := by omega
+  exact ⟨rfl, hn, card_supportFinset_eq_three_iff.1 h3c⟩
 
 end Main
 

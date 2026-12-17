@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitOmBlock
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelSp
 public import CFSG.LocalAnalysis.StandardType.GGA8NbrOmFrameCore
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataCoordinateRegular
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -21,11 +23,6 @@ private theorem om6_map_add {K : Type} [Field K] {V : Type} [AddCommGroup V] [Mo
     (Q : QuadraticForm K V) (x y : V) :
     Q (x + y) = Q x + Q y + QuadraticMap.polar Q x y := by
   rw [QuadraticMap.polar]; ring
-
-private theorem om6_polar_self_eq_zero {K : Type} [Field K] [CharP K 2] {V : Type}
-    [AddCommGroup V] [Module K V] (Q : QuadraticForm K V) (x : V) :
-    QuadraticMap.polar Q x x = 0 := by
-  rw [QuadraticMap.polar_self, two_nsmul, CharTwo.add_self_eq_zero]
 
 private noncomputable def om6_siegelLin {K : Type} [Field K] [CharP K 2] {V : Type}
     [AddCommGroup V] [Module K V] (Q : QuadraticForm K V) (e f : V) : V →ₗ[K] V where
@@ -49,7 +46,7 @@ private theorem om6_polar_siegelLin_left {K : Type} [Field K] [CharP K 2] {V : T
   have hfe : QuadraticMap.polar Q f e = 0 := by rw [QuadraticMap.polar_comm]; exact hef
   constructor <;>
   simp only [om6_siegelLin_apply, QuadraticMap.polar_add_left, QuadraticMap.polar_smul_left,
-    om6_polar_self_eq_zero, hef, hfe, smul_zero, add_zero]
+    rckFlagOm_polar_self, hef, hfe, smul_zero, add_zero]
 
 private theorem om6_siegelLin_involutive {K : Type} [Field K] [CharP K 2] {V : Type}
     [AddCommGroup V] [Module K V] {Q : QuadraticForm K V} {e f : V}
@@ -106,27 +103,6 @@ private theorem om6_siegel_fix {K : Type} [Field K] [CharP K 2] {V : Type}
     om6_siegel hef x = x := by
   rw [om6_siegel_apply, hxe, hxf, zero_smul, zero_smul, add_zero, add_zero]
 
-private theorem om6_singular_of_eigen {K : Type} [Field K] {V : Type} [AddCommGroup V]
-    [Module K V] {Q : QuadraticForm K V} {T : V ≃ₗ[K] V} (hT : ∀ v, Q (T v) = Q v) {u : V}
-    {ν : K} (hTu : T u = ν • u) (hν : ν ^ 2 ≠ 1) : Q u = 0 := by
-  have h := hT u
-  rw [hTu, QuadraticMap.map_smul, smul_eq_mul, ← sq] at h
-  have : (ν ^ 2 - 1) * Q u = 0 := by rw [sub_mul, h, one_mul, sub_self]
-  exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hν)
-
-private theorem om6_polar_isometry {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
-    {Q : QuadraticForm K V} {T : V ≃ₗ[K] V} (hT : ∀ v, Q (T v) = Q v) (x y : V) :
-    QuadraticMap.polar Q (T x) (T y) = QuadraticMap.polar Q x y := by
-  simp only [QuadraticMap.polar, ← map_add, hT]
-
-private theorem om6_pow_apply_of_eigen {K : Type} [Field K] {V : Type} [AddCommGroup V]
-    [Module K V] {T : V ≃ₗ[K] V} {u : V} {ν : K} (h : T u = ν • u) (n : ℕ) :
-    (T ^ n) u = ν ^ n • u := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, mul_apply_eq_comp, h, map_smul, ih, smul_smul, pow_succ, mul_comm]
-
 private theorem om6_exists_pair {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ}
     {A : Subgroup (V ≃ₗ[K] V)} {r : ℕ}
@@ -161,7 +137,7 @@ private theorem om6_exists_pair {K : Type} [Field K] [Finite K] [CharP K 2] {V :
     intro h
     exact hζ2 (by rw [← inv_inv ((ζ : K) ^ 2), h, inv_one])
   have hQw : Q w = 0 := om6_singular_of_eigen hTO hTw hζ2'
-  have huu : QuadraticMap.polar Q u u = 0 := om6_polar_self_eq_zero Q u
+  have huu : QuadraticMap.polar Q u u = 0 := rckFlagOm_polar_self Q u
   have hd : QuadraticMap.polar Q u w ≠ 0 := by
     intro hd
     apply hu0
@@ -178,9 +154,9 @@ private theorem om6_exists_pair {K : Type} [Field K] [Finite K] [CharP K 2] {V :
     refine ⟨α, γ * d, ?_⟩
     rw [smul_smul, mul_assoc, mul_inv_cancel₀ hd, mul_one]
   · intro s
-    rw [frame_apply_eq_pow F s i hu, om6_pow_apply_of_eigen hTu]
+    rw [frame_apply_eq_pow F s i hu, omf_pow_apply_of_eigen hTu]
   · intro s
-    rw [map_smul, frame_apply_eq_pow F s i hw, om6_pow_apply_of_eigen hTw, inv_pow, smul_comm]
+    rw [map_smul, frame_apply_eq_pow F s i hw, omf_pow_apply_of_eigen hTw, inv_pow, smul_comm]
 
 private structure om6_Pairs {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ}
@@ -204,10 +180,6 @@ private theorem om6_exists_pairs {K : Type} [Field K] [Finite K] [CharP K 2] {V 
   choose up hup um hum hQp hQm hpol hspan hactp hactm using
     om6_exists_pair hp hp2 hAΩ F hζ hal hdim
   exact ⟨up, um, ⟨hup, hum, hQp, hQm, hpol, hspan, fun s i => hactp i s, fun s i => hactm i s⟩⟩
-
-private theorem om6_two_eq_zero_vec {K : Type} [Field K] [CharP K 2] {V : Type}
-    [AddCommGroup V] [Module K V] (v : V) : v + v = 0 := by
-  rw [← two_smul K v, show (2 : K) = 0 from CharTwo.two_eq_zero, zero_smul]
 
 private def om6_Perp4 {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V] {r : ℕ}
     (Q : QuadraticForm K V) (up um : Fin r → V) (i j : Fin r) (z : V) : Prop :=
@@ -287,9 +259,9 @@ private theorem om6_tau_up_i {K : Type} [Field K] [Finite K] [CharP K 2] {V : Ty
     (P : om6_Pairs F ζ up um) {i j : Fin r} (hij : i ≠ j) :
     P.om6_tau hij (up i) = up j := by
   rw [om6_tau, om6_siegel_apply]
-  simp only [QuadraticMap.polar_add_right, om6_polar_self_eq_zero, P.om6_orth_pp hij, P.pol,
+  simp only [QuadraticMap.polar_add_right, rckFlagOm_polar_self, P.om6_orth_pp hij, P.pol,
     P.om6_orth_pm hij, add_zero, zero_smul, one_smul]
-  rw [← add_assoc, om6_two_eq_zero_vec (K := K), zero_add]
+  rw [← add_assoc, TorDNs.dnsRot_add_self (F := K), zero_add]
 
 private theorem om6_tau_um_i {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ}
@@ -297,9 +269,9 @@ private theorem om6_tau_um_i {K : Type} [Field K] [Finite K] [CharP K 2] {V : Ty
     (P : om6_Pairs F ζ up um) {i j : Fin r} (hij : i ≠ j) :
     P.om6_tau hij (um i) = um j := by
   rw [om6_tau, om6_siegel_apply]
-  simp only [QuadraticMap.polar_add_right, om6_polar_self_eq_zero, P.om6_orth_mm hij, P.om6_pol',
+  simp only [QuadraticMap.polar_add_right, rckFlagOm_polar_self, P.om6_orth_mm hij, P.om6_pol',
     P.om6_orth_mp hij, add_zero, zero_smul, one_smul]
-  rw [← add_assoc, om6_two_eq_zero_vec (K := K), zero_add]
+  rw [← add_assoc, TorDNs.dnsRot_add_self (F := K), zero_add]
 
 private theorem om6_tau_up_j {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ}
@@ -307,9 +279,9 @@ private theorem om6_tau_up_j {K : Type} [Field K] [Finite K] [CharP K 2] {V : Ty
     (P : om6_Pairs F ζ up um) {i j : Fin r} (hij : i ≠ j) :
     P.om6_tau hij (up j) = up i := by
   rw [om6_tau, om6_siegel_apply]
-  simp only [QuadraticMap.polar_add_right, om6_polar_self_eq_zero, P.om6_orth_pp hij.symm, P.pol,
+  simp only [QuadraticMap.polar_add_right, rckFlagOm_polar_self, P.om6_orth_pp hij.symm, P.pol,
     P.om6_orth_pm hij.symm, zero_add, add_zero, zero_smul, one_smul]
-  rw [add_comm (up i) (up j), ← add_assoc, om6_two_eq_zero_vec (K := K), zero_add]
+  rw [add_comm (up i) (up j), ← add_assoc, TorDNs.dnsRot_add_self (F := K), zero_add]
 
 private theorem om6_tau_um_j {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ}
@@ -317,9 +289,9 @@ private theorem om6_tau_um_j {K : Type} [Field K] [Finite K] [CharP K 2] {V : Ty
     (P : om6_Pairs F ζ up um) {i j : Fin r} (hij : i ≠ j) :
     P.om6_tau hij (um j) = um i := by
   rw [om6_tau, om6_siegel_apply]
-  simp only [QuadraticMap.polar_add_right, om6_polar_self_eq_zero, P.om6_orth_mm hij.symm,
+  simp only [QuadraticMap.polar_add_right, rckFlagOm_polar_self, P.om6_orth_mm hij.symm,
     P.om6_pol', P.om6_orth_mp hij.symm, zero_add, add_zero, zero_smul, one_smul]
-  rw [add_comm (um i) (um j), ← add_assoc, om6_two_eq_zero_vec (K := K), zero_add]
+  rw [add_comm (um i) (um j), ← add_assoc, TorDNs.dnsRot_add_self (F := K), zero_add]
 
 private theorem om6_tau_perp {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ}
@@ -360,7 +332,7 @@ private theorem om6_decomp {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type
   have hpj' := P.om6_pol' j
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
   · simp only [hy, QuadraticMap.polar_sub_right, QuadraticMap.polar_add_right,
-      QuadraticMap.polar_smul_right, om6_polar_self_eq_zero, P.om6_orth_pp hij,
+      QuadraticMap.polar_smul_right, rckFlagOm_polar_self, P.om6_orth_pp hij,
       P.om6_orth_pp hij.symm, P.om6_orth_pm hij, P.om6_orth_pm hij.symm, P.om6_orth_mp hij,
       P.om6_orth_mp hij.symm, P.om6_orth_mm hij, P.om6_orth_mm hij.symm, hpi, hpj, hpi', hpj',
       smul_eq_mul, mul_zero, mul_one, add_zero, zero_add]
@@ -388,7 +360,7 @@ private theorem om6_perp4_frame {K : Type} [Field K] [Finite K] [CharP K 2] {V :
   have key : ∀ (w : V) (μ : K), μ ≠ 0 → F.ι (ofAdd s) w = μ • w →
       QuadraticMap.polar Q w z = 0 → QuadraticMap.polar Q w (F.ι (ofAdd s) z) = 0 := by
     intro w μ hμ hw h0
-    have h1 := om6_polar_isometry hT w z
+    have h1 := polar_map hT w z
     rw [hw, QuadraticMap.polar_smul_left, h0, smul_eq_mul] at h1
     exact (mul_eq_zero.mp h1).resolve_left hμ
   obtain ⟨h1, h2, h3, h4⟩ := hz
@@ -427,16 +399,16 @@ private theorem om6_tau_conj {K : Type} [Field K] [Finite K] [CharP K 2] {V : Ty
   refine P.om6_ext4 hij (L₁ := (F.ι (ofAdd s)).toLinearMap ∘ₗ (P.om6_tau hij).toLinearMap)
     (L₂ := (P.om6_tau hij).toLinearMap ∘ₗ (F.ι (ofAdd (s ∘ Equiv.swap i j))).toLinearMap)
     ?_ ?_ ?_ ?_ ?_ x
-  · simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply, P.om6_tau_up_i, P.actp,
+  · simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply, P.om6_tau_up_i, P.actp,
       map_smul, Equiv.swap_apply_left]
-  · simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply, P.om6_tau_um_i, P.actm,
+  · simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply, P.om6_tau_um_i, P.actm,
       map_smul, Equiv.swap_apply_left]
-  · simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply, P.om6_tau_up_j, P.actp,
+  · simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply, P.om6_tau_up_j, P.actp,
       map_smul, Equiv.swap_apply_right]
-  · simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply, P.om6_tau_um_j, P.actm,
+  · simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply, P.om6_tau_um_j, P.actm,
       map_smul, Equiv.swap_apply_right]
   · intro z hz
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply]
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply]
     rw [P.om6_tau_perp hij hz, P.om6_tau_perp hij (P.om6_perp4_frame hAΩ _ hz),
       P.om6_frame_perp_swap s hz]
 
@@ -454,22 +426,6 @@ private theorem om6_tau_conj_group {K : Type} [Field K] [Finite K] [CharP K 2] {
   exact om6_siegelLin_involutive (P.om6_polar_ef hij) _
 
 end om6_Pairs
-
-private theorem om6_polar_eq_zero_of_eigen {K : Type} [Field K] {V : Type} [AddCommGroup V]
-    [Module K V] {Q : QuadraticForm K V} {T : V ≃ₗ[K] V} (hT : ∀ v, Q (T v) = Q v) {x y : V}
-    {l n : K} (hx : T x = l • x) (hy : T y = n • y) (hln : l * n ≠ 1) :
-    QuadraticMap.polar Q x y = 0 := by
-  have h := om6_polar_isometry hT x y
-  rw [hx, hy, QuadraticMap.polar_smul_left, QuadraticMap.polar_smul_right, smul_eq_mul,
-    smul_eq_mul, ← mul_assoc] at h
-  have : (l * n - 1) * QuadraticMap.polar Q x y = 0 := by rw [sub_mul, h, one_mul, sub_self]
-  exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hln)
-
-private theorem om6_eigen_of_mem_primaryComponent {K : Type} [Field K] {V : Type}
-    [AddCommGroup V] [Module K V] {x : V ≃ₗ[K] V} {l : K} {v : V}
-    (hv : v ∈ primaryComponent x.toLinearMap (X - C l)) : x v = l • v := by
-  rw [mem_primaryComponent] at hv
-  simpa [sub_eq_zero] using hv
 
 namespace om6_Pairs
 

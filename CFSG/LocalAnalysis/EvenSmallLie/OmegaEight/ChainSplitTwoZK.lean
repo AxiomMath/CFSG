@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainSplitTwoZ
 import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainT0
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainSplitTwoKill
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -50,7 +51,7 @@ theorem false_of_zX [Finite G]
   · apply hS.t_not_mem_Urho hρ
     have : t = (q * k)⁻¹ * h := by rw [hhk]; group
     rw [this]
-    exact mul_mem (inv_mem (mul_mem (mem_sup_left (hR.Q_le_U hq)) (hX₂U hk))) hh
+    exact mul_mem (inv_mem (mul_mem (Subgroup.mem_sup_left (hR.Q_le_U hq)) (hX₂U hk))) hh
   have hkz : Rep Φ k Tz := fun v => by
     have hq1 := hΦ.rep_of_mem_A hC.level.comm (hC.level.Q_le hq)
     have h1 := hhz v
@@ -162,7 +163,7 @@ theorem false_of_zX [Finite G]
     · obtain ⟨hcT, hcC⟩ := Subgroup.mem_inf.1 hc
       have hcu := mem_centralizer_singleton_iff.1 hcC
       obtain ⟨w₀, hw₀, y, hy, hcy⟩ :=
-        exists_mul_of_mem_sup_normalizer (hC.TH_le_normalizerX hS) hcT
+        exists_mul_of_sup (hC.TH_le_normalizerX hS) hcT
       obtain ⟨q', hq', k', hk', hyk | hyk⟩ := hdec y hy
       all_goals
         obtain ⟨j, hj, hk'j⟩ := hrepU k' (hX₂U hk')

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.E2Two
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherSylowNormalizer
 public import CFSG.LieType.Ree.SuzukiOrder
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -173,22 +174,6 @@ theorem exists_order_normalizer_suzuki {a : ℕ} {K : Type} [Field K]
     exact orderOf_injective f (fun l m h => (suzukiDElt_inj hK).1 h) l
 
 end Suzuki
-
-theorem exists_odd_prime_dvd_two_pow_sub_one {n : ℕ} (hn : 2 ≤ n) :
-    ∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ r ∣ 2 ^ n - 1 := by
-  have h4 : 4 ≤ 2 ^ n := by
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  have hne : 2 ^ n - 1 ≠ 1 := by omega
-  refine ⟨(2 ^ n - 1).minFac, Nat.minFac_prime hne, ?_, Nat.minFac_dvd _⟩
-  intro h2
-  have hd : 2 ∣ 2 ^ n - 1 := by
-    have := Nat.minFac_dvd (2 ^ n - 1)
-    rw [h2] at this
-    exact this
-  have hev : Even (2 ^ n) := Nat.even_pow.mpr ⟨even_two, by omega⟩
-  obtain ⟨c, hc⟩ := hev
-  omega
 
 theorem exists_odd_order_mem_borel_psl2 {Y : Type} [Group Y] [Finite Y] {Ks MKs : Subgroup Y}
     {n : ℕ} (hn : 2 ≤ n) (hs : IsPSL 2 2 n ↥Ks) (hB : E2.IsBorelIn Ks MKs) :

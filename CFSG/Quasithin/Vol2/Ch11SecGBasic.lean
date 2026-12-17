@@ -1,10 +1,11 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecB25
-public import CFSG.Quasithin.Vol2.Ch11SecD552
 public import CFSG.Quasithin.Vol2.Ch11SecANat
 public import CFSG.Quasithin.Vol2.Ch11SecDK
 public import CFSG.Quasithin.Vol2.Ch11StatementsH
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -14,19 +15,13 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 CFSG.Quasithin.CosetGeom
 
 variable {G : Type} [Group G]
 
-theorem le_centralizer_of_le_abelian {A B W : Subgroup G} (hW : IsMulCommutative ↥W)
-    (hA : A ≤ W) (hB : B ≤ W) : A ≤ Subgroup.centralizer (B : Set G) := fun a ha => by
-  rw [Subgroup.mem_centralizer_iff]
-  intro b hb
-  exact congrArg Subtype.val (hW.is_comm.comm (⟨b, hB hb⟩ : ↥W) ⟨a, hA ha⟩)
-
 theorem isEndStable_conjSub {L V U : Subgroup G} {m : G}
     (hmL : m ∈ Subgroup.normalizer (L : Set G)) (hmV : m ∈ Subgroup.normalizer (V : Set G))
     (hU : IsEndStable L V (V ⊓ Subgroup.centralizer (L : Set G)) U) :
     IsEndStable L V (V ⊓ Subgroup.centralizer (L : Set G)) (conjSub m U) := by
   set C := V ⊓ Subgroup.centralizer (L : Set G) with hCdef
   have hmC : m ∈ Subgroup.normalizer (C : Set G) :=
-    F7.mem_normalizer_inf hmV (F7.normalizer_le_normalizer_centralizer L hmL)
+    ABGLocalTools.mem_normalizer_inf hmV (F7.normalizer_le_normalizer_centralizer L hmL)
   have hm' : m⁻¹ ∈ Subgroup.normalizer (V : Set G) := inv_mem hmV
   intro φ hφC hφL u hu
   let ψ : ↥V →* ↥V := (SecA.conjV V m⁻¹ hm').toMonoidHom.comp
@@ -91,7 +86,7 @@ theorem not_kt_le_M (h1110 : Stmt11_1_0) (h1112 : Stmt11_1_2) (h : Hyp11 G T L I
 
 theorem oTwoUpper_sup_le (h : Hyp11 G T L I n) {K₁ : Subgroup G}
     (hTK₁ : T ≤ Subgroup.normalizer (K₁ : Set G)) : oTwoUpper (K₁ ⊔ T) ≤ K₁ :=
-  SecD.oTwoUpper_le_of_le_sup' le_rfl h.fsu.sylow.1 hTK₁
+  SBd2.oTwoUpper_le_of_le_sup_two le_rfl h.fsu.sylow.1 hTK₁
 
 theorem oTwoUpper_kt_le (h : Hyp11 G T L I n) {V₁ : Subgroup G} (hV₁ : IsVi T L I n 1 V₁) :
     oTwoUpper (KOf L V₁ V₁ ⊔ T) ≤ KOf L V₁ V₁ :=
@@ -125,7 +120,7 @@ theorem isElemAbelian_U_of_le (h1157 : Stmt11_5_7) (h : Hyp11 G T L I n) {V₁ H
   have hC := le_centralizer_of_le_abelian hab hle hle
   have hVel := SecA.isElemAbelian_fsuV h
   unfold conjClosure
-  refine F7.isElemAbelian_closure _ (fun x hx y hy => ?_) (fun x hx => ?_)
+  refine ComponentClassification.Sol76.Sig.GSYard02.elemAbelian_closure _ (fun x hx y hy => ?_) (fun x hx => ?_)
   · exact Subgroup.mem_centralizer_iff.mp (hC (Subgroup.subset_closure hy)) x
       (Subgroup.subset_closure hx)
   · obtain ⟨g, -, z, hz, rfl⟩ := hx
@@ -146,7 +141,7 @@ theorem fsuV_le_pCoreOf_of_le (h1157 : Stmt11_5_7) (h : Hyp11 G T L I n) {V₁ H
         (Subgroup.inv_mem _ hg)
   exact (le_conjClosure _ _).trans (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hUH
     (le_normalizer_conjClosure _ _)
-    (F7.isPGroup_of_isElemAbelian (isElemAbelian_U_of_le h1157 h hV₁ hHN)))
+    (G92.isPGroup_two_of_elem (isElemAbelian_U_of_le h1157 h hV₁ hHN)))
 
 theorem fsuV_le_pCoreOf_kt (h1157 : Stmt11_5_7) (h : Hyp11 G T L I n) {V₁ : Subgroup G}
     (hV₁ : IsVi T L I n 1 V₁) : fsuV T I ≤ pCoreOf 2 (KOf L V₁ V₁ ⊔ T) :=
@@ -196,7 +191,7 @@ theorem centralizer_le_normalizer_kOf (hTI : SecD.PointsTIFact) (h1102 : Stmt11_
   have h1 : l⁻¹ * c * l ∈ Subgroup.normalizer (KOf L V₁ V₁ : Set G) := by
     rw [← hK0]
     exact SecD.normalizer_le_normalizer_kOf L V₁ _
-      (SecD.mem_normalizer_zpowers_of_mem_centralizer hc')
+      (mem_normalizer_zpowers_of_mem_centralizer hc')
   have e : c = l * (l⁻¹ * c * l) * l⁻¹ := by group
   rw [e]
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hlK h1) (inv_mem hlK)
@@ -217,7 +212,7 @@ theorem exists_centralizer_conjSub_eq (h1141 : Stmt11_4_1) (h : Hyp11 G T L I n)
   · rw [Subgroup.mem_centralizer_singleton_iff]
     calc x * l⁻¹ * z = x * l⁻¹ * (l * (x⁻¹ * z * x) * l⁻¹) := by rw [hlw]
       _ = z * (x * l⁻¹) := by group
-  · rw [conjSub_mul, F7.conjSub_eq_of_mem_normalizer
+  · rw [conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer'
       (inv_mem (SecA.L_le_normalizer_fsuV h hl))]
 
 end CFSG.Quasithin.Vol2.Ch11.SecG

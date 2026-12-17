@@ -22,10 +22,6 @@ open CFSG.StandardType.F4ExplicitPos.ToralBlocks
 
 open CFSG.StandardType.F4ExplicitPos.ToralDescent
 
-theorem conj_pow_eq_one_F4 {G : Type*} [Group G] (c : G) {x : G} {p : ℕ} (hx : x ^ p = 1) :
-    (c * x * c⁻¹) ^ p = 1 := by
-  rw [conj_pow, hx, mul_one, mul_inv_cancel]
-
 theorem rootDiagUnit_pow_F4 {L : Type} [Field L] (a : Fin Tag.F4.rank → Lˣ) (p : ℕ) :
     rootDiagUnit Tag.F4 (a ^ p) = rootDiagUnit Tag.F4 a ^ p := by
   induction p with
@@ -61,7 +57,7 @@ theorem weylQuotientHom_torus_mul_F4
 
 theorem monomialToralAt_three_F4 :
     MonomialToralAt Tag.F4 3 :=
-  monomialToralAt_three_of_block_F4 CFSG.StandardType.F4ExplicitPos.ToralBlocks.a2BlockToral_F4
+  monomialToralAt_three_of_block_F4 CFSG.HardMathSupport.Timmesfeld.Torality.a2BlockToral_F4
 
 theorem exists_conj_mem_torusGroup_of_mem_monomial_F4
     {L : Type} [Field L] [IsAlgClosed L]
@@ -174,7 +170,7 @@ theorem exists_conj_le_torusGroup_of_plane_three_F4
   obtain ⟨c₁, hc₁, hc₁N⟩ :=
     exists_conj_le_monomial_bar_zmod2 (p := 3) halg (by norm_num : (3 : ℕ) ≠ 2) hA hAfin hexp
   obtain ⟨g, hg, hgn⟩ := exists_conj_mem_torusGroup_of_mem_monomial_F4 hLp (hc₁N x₀ hx₀A)
-    (conj_pow_eq_one_F4 c₁ (hexp x₀ hx₀A))
+    (HardMathSupport.Timmesfeld.CrossChar.conj_pow_eq_one' c₁ (hexp x₀ hx₀A))
   set c := g * c₁ with hcdef
   have hcC : c ∈ adjointGroup Tag.F4 L := mul_mem hg hc₁
   obtain ⟨a, ha⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hgn
@@ -183,7 +179,7 @@ theorem exists_conj_le_torusGroup_of_plane_three_F4
     group
   have hap : ∀ i, a i ^ 3 = 1 := by
     have h : rootDiagUnit Tag.F4 (a ^ 3) = rootDiagUnit Tag.F4 1 := by
-      rw [rootDiagUnit_pow_F4, rootDiagUnit_one, ← hda, conj_pow_eq_one_F4 c (hexp x₀ hx₀A)]
+      rw [rootDiagUnit_pow_F4, rootDiagUnit_one, ← hda, HardMathSupport.Timmesfeld.CrossChar.conj_pow_eq_one' c (hexp x₀ hx₀A)]
     intro i
     have := congrFun (CFSG.LieType.Chevalley.rootDiagUnit_injective h) i
     simpa using this
@@ -202,7 +198,7 @@ theorem exists_conj_le_torusGroup_of_plane_three_F4
       _ = c * x * c⁻¹ * (c * x₀ * c⁻¹) := by group
   have hA'exp : ∀ y ∈ A', y ^ 3 = 1 := by
     rintro _ ⟨x, hx, rfl⟩
-    exact conj_pow_eq_one_F4 c (hexp x hx)
+    exact HardMathSupport.Timmesfeld.CrossChar.conj_pow_eq_one' c (hexp x hx)
   obtain ⟨z, hz, hzd, hzN⟩ :=
     exists_conj_le_monomial_centralizer_bar_zmod2 (p := 3) halg a (by norm_num : (3 : ℕ) ≠ 2)
       hA'C hA'fin hA'a hA'exp
@@ -228,7 +224,7 @@ theorem exists_conj_le_torusGroup_of_plane_three_F4
       _ = z * (rootDiagUnit Tag.F4 a * (c * y₀ * c⁻¹)) * z⁻¹ := by rw [hzd]; group
       _ = z * (c * y₀ * c⁻¹) * (rootDiagUnit Tag.F4 a * z⁻¹) := by rw [h1]; group
       _ = n' * rootDiagUnit Tag.F4 a := by rw [hzd', hn']; group
-  have hn'p : n' ^ 3 = 1 := conj_pow_eq_one_F4 z (hA'exp _ (hA'mem y₀ hy₀A))
+  have hn'p : n' ^ 3 = 1 := HardMathSupport.Timmesfeld.CrossChar.conj_pow_eq_one' z (hA'exp _ (hA'mem y₀ hy₀A))
   obtain ⟨g', hg', hg'd, hg'n⟩ :=
     exists_conj_mem_torusGroup_of_mem_monomial_centralizer_F4 hLp (hstab a hap) hn'N hn'a hn'p
   set C := g' * z * c with hCdef
@@ -289,7 +285,7 @@ theorem isToralSubgroup_of_not_dvd_weyl_F4
   refine ⟨c⁻¹, inv_mem hc, fun x hx => ?_⟩
   rw [inv_inv]
   exact mem_torusGroup_of_monomial_pow_eq_one_F4 hp hW (hcN x hx)
-    (conj_pow_eq_one_F4 c (hel.2 x hx))
+    (HardMathSupport.Timmesfeld.CrossChar.conj_pow_eq_one' c (hel.2 x hx))
 
 end CFSG.StandardType.F4ExplicitPos.ToralFinish
 end

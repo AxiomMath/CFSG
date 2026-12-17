@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7.CertQ8
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S5.RowU3Model
 public import Certificates.Certificate517002
+import Certificates.Kernel.Misc.KGroups.U33Valid
 
 public section
 
@@ -100,7 +101,7 @@ theorem mem_sylowA {x : Equiv.Perm (Fin 28)} (hx : x ∈ sylowA ()) : x ∈ U33.
 
 theorem mem_elemsA {x : Equiv.Perm (Fin 28)} (hx : x ∈ elemsA ()) :
     x ∈ U33.QA.originalSubgroup :=
-  (mem_elemsT U33.QA U33.QA_ok x).mp hx
+  (mem_elemsT U33.QA CertificateChecks.KernelMisc.U33AC.valid x).mp hx
 
 theorem mem_czA {x : Equiv.Perm (Fin 28)} (hx : x ∈ czA ()) : x ∈ U33.QA.originalSubgroup :=
   mem_elemsA (List.mem_filter.mp hx).1
@@ -112,7 +113,7 @@ noncomputable abbrev CL : List AA := liftA (czA ()) fun _ => mem_czA
 theorem mem_SL {s : AA} (hs : s ∈ sylowU33) : s ∈ SL := mem_liftA.mpr (mem_elemsT_QSA hs)
 
 theorem mem_CL {c : AA} (hc : c * (i1A * i1A) = i1A * i1A * c) : c ∈ CL := by
-  refine mem_liftA.mpr (List.mem_filter.mpr ⟨(mem_elemsT U33.QA U33.QA_ok _).mpr c.2, ?_⟩)
+  refine mem_liftA.mpr (List.mem_filter.mpr ⟨(mem_elemsT U33.QA CertificateChecks.KernelMisc.U33AC.valid _).mpr c.2, ?_⟩)
   rw [decide_eq_true_iff]
   exact congrArg Subtype.val hc
 

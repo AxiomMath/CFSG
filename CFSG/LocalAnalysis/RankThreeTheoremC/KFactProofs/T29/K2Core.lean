@@ -6,6 +6,7 @@ public import CFSG.LieType.SeitzGeneration.HyperPlaneCube
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_Tools
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28Generic
 public import CFSG.HardMathSupport.Solomon.Coordinator.I23_16FieldMain
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -145,26 +146,6 @@ theorem le_gammaQ_of_field_aut (h2316 : Input23_16Three) {X : Type} [Group X] [F
   intro l hl
   exact htop (Subgroup.mem_top (⟨l, hl⟩ : ↥L))
 
-theorem k2_isQuasisimple_of_simple {S : Type} [Group S] [hS : IsSimpleGroup S]
-    (hnab : ∃ a b : S, a * b ≠ b * a) : CFSG.Open.IsQuasisimple S := by
-  have hcomm : commutator S = ⊤ := by
-    rcases (Subgroup.commutator_normal (⊤ : Subgroup S) (⊤ : Subgroup S)).eq_bot_or_eq_top with
-      h | h
-    · obtain ⟨a, b, hab⟩ := hnab
-      exact (hab (isMulCommutative_iff.mp ((commutator_eq_bot_iff S).mp h) a b)).elim
-    · exact h
-  have hcenter : Subgroup.center S = ⊥ := by
-    rcases (inferInstance : (Subgroup.center S).Normal).eq_bot_or_eq_top with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      have hb : b ∈ Subgroup.center S := by rw [h]; exact Subgroup.mem_top b
-      exact hab (Subgroup.mem_center_iff.mp hb a)
-  refine ⟨hcomm, ?_⟩
-  let e : S ⧸ Subgroup.center S ≃* S :=
-    (QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot
-  exact MulEquiv.isSimpleGroup e
-
 theorem le_gammaQ_of_typeL3 (hF2 : InnDiagRankTwo) (hFs : Field3Structure)
     (h2316 : Input23_16Three) {X : Type} [Group X] [Finite X] {L : Subgroup X} [L.Normal]
     (hq : CFSG.Open.IsQuasisimple ↥L) (hT : IsLThreeEps (↥L ⧸ center ↥L))
@@ -194,7 +175,7 @@ theorem kfactRankThreeCore_of_T29 (hT : GL83I291Three) (hF2 : InnDiagRankTwo)
   have hLn' : L.Normal := hLn
   have hLs' : IsSimpleGroup ↥L := hLs
   obtain ⟨x, hxo, hxc⟩ := hx
-  have hq : CFSG.Open.IsQuasisimple ↥L := k2_isQuasisimple_of_simple hLnab
+  have hq : CFSG.Open.IsQuasisimple ↥L := UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hLnab
   have hcomp : IsComponentOf L ⊤ :=
     ⟨le_top, CFSG.Open.IsSubnormal.of_mathlib (Subgroup.Normal.isSubnormal hLn'), hq⟩
   have huniq : ∀ K : Subgroup X, IsComponentOf K ⊤ → K = L := by
@@ -203,7 +184,7 @@ theorem kfactRankThreeCore_of_T29 (hT : GL83I291Three) (hF2 : InnDiagRankTwo)
     have hcomm := CFSG.ComponentClassification.LocalComponents.commute_of_ne K L hK hcomp hne
     have hKC : K ≤ centralizer (L : Set X) := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
     rw [hC, le_bot_iff] at hKC
-    exact ne_bot_of_isQuasisimple K hK.2.2 hKC
+    exact SmallRankE3.N3.kd291_ne_bot_of_quasisimple K hK.2.2 hKC
   have hrank : 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X) :=
     hQ.trans (CFSG.RankThreeCoreUniqueness.Helpers.pRank_mono 3 (by norm_num) le_top)
   obtain ⟨-, -, -, hconc⟩ := hT X hcat hcore L hcomp huniq hrank x hxo hxc

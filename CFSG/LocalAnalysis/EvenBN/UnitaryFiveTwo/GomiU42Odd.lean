@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42OddClSp
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42OddClOm
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42OddExcFinal
 public import CFSG.LocalAnalysis.SeitzReduction.GLS3OddHolds
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 

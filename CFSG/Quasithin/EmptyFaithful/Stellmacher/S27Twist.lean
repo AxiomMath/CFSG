@@ -4,6 +4,10 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S27Untwist
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S27LiftDef
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S42
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S41
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.Background.A4Four
 
 public section
 
@@ -179,7 +183,7 @@ theorem mem_oTwoRes_sup (hA : F53Amalgam H M S) (P : Sit27 α β)
   have hQβs : Qv β ≤ stab α := Qv_le_stab_of_mem_nbrs hA P.nbr'
   have hR : oTwoRes (stab α) ≤ Subgroup.normalizer (K : Set G) := by
     have key : ∀ r ∈ oTwoRes (stab α), ∀ v ∈ K, r * v * r⁻¹ ∈ K := fun r hr =>
-      conj_mem_sup (fun a ha => Subgroup.mem_sup_left
+      conj_mem_sup_of (fun a ha => Subgroup.mem_sup_left
           (Subgroup.mul_mem _ (Subgroup.mul_mem _ hr ha) (Subgroup.inv_mem _ hr)))
         (fun d hd => by
           have h1 : d * r⁻¹ * d⁻¹ ∈ oTwoRes (stab α) :=
@@ -189,14 +193,14 @@ theorem mem_oTwoRes_sup (hA : F53Amalgam H M S) (P : Sit27 α β)
           exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mul_mem _ hr h1))
             (Subgroup.mem_sup_right hd))
     intro r hr
-    exact mem_normalizer_of_conj_le (key r hr) (key r⁻¹ (Subgroup.inv_mem _ hr))
+    exact keyRR_mem_normalizer_of (key r hr) (key r⁻¹ (Subgroup.inv_mem _ hr))
   have hS : stab α ⊓ stab β ≤ Subgroup.normalizer (K : Set G) := by
     have key : ∀ s ∈ stab α ⊓ stab β, ∀ v ∈ K, s * v * s⁻¹ ∈ K := fun s hs =>
-      conj_mem_sup (fun a ha => Subgroup.mem_sup_left (hconjR s hs.1 a ha))
+      conj_mem_sup_of (fun a ha => Subgroup.mem_sup_left (hconjR s hs.1 a ha))
         (fun d hd => Subgroup.mem_sup_right
           ((Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 (stab β) hs.2) d).mp hd))
     intro s hs
-    exact mem_normalizer_of_conj_le (key s hs) (key s⁻¹ (Subgroup.inv_mem _ hs))
+    exact keyRR_mem_normalizer_of (key s hs) (key s⁻¹ (Subgroup.inv_mem _ hs))
   have hKn : stab α ≤ Subgroup.normalizer (K : Set G) :=
     (le_oTwoRes_sup_of_isSylowTwoOf (sylow_stab_inf_left hA P.nbr)).trans (sup_le hR hS)
   have hKN : (K.subgroupOf (stab α)).Normal := ⟨fun n hn g => by
@@ -212,7 +216,7 @@ theorem mem_oTwoRes_sup (hA : F53Amalgam H M S) (P : Sit27 α β)
 
 theorem sq_mem_Qv (hA : F53Amalgam H M S) (P : Sit27 α β) {o : G}
     (ho : o ∈ oTwoRes (stab α)) (hoS : o ∈ stab α ⊓ stab β) : o ^ 2 ∈ Qv α := by
-  obtain ⟨ψ, hψ, hψk⟩ := exists_quotHom_five (quot_stab_five hA P.vα)
+  obtain ⟨ψ, hψ, hψk⟩ := EmptyFaithful.Stellmacher.OrdinaryProofs.epi_of_otwo (quot_stab_five hA P.vα)
   replace hψk : ψ.ker = (Qv α).subgroupOf (stab α) := hψk
   have hos : o ∈ stab α := oTwoRes_le _ ho
   have hsign := sign_eq_one_of_mem_oTwoRes ψ ho
@@ -236,12 +240,12 @@ theorem false_of_normalClosure_eq_top (hA : F53Amalgam H M S) (h28 : Hss28At H M
     (htop : Subgroup.normalClosure (((Qv β).subgroupOf (stab α) : Subgroup ↥(stab α)) :
       Set ↥(stab α)) = ⊤) : False := by
   obtain ⟨α', hc⟩ := exists_critData hA P.bα P.adj
-  have hz : ⁅Zv α, Zv α'⁆ ≠ ⊥ := fun hz => P.ncen (Zv_central_of_comm_eq_bot hA hc hz)
+  have hz : ⁅Zv α, Zv α'⁆ ≠ ⊥ := fun hz => P.ncen (zvCentral_of_comm hA hc hz)
   have hmod := h113c α α' ⟨hc.not_le, hc.dist_eq⟩ hz P.vα
   set C₀ := Zv α ⊓ Subgroup.centralizer (oTwoRes (stab α) : Set G) with hC₀
   have hC₀n : stab α ≤ Subgroup.normalizer (C₀ : Set G) :=
-    le_normalizer_inf (stab_le_normalizer_Zv hA α)
-      ((le_normalizer_oTwoRes (stab α)).trans (normalizer_le_normalizer_centralizer _))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (stab_le_normalizer_Zv hA α)
+      ((le_normalizer_oTwoRes (stab α)).trans (normalizer_le_centralizer_normalizer _))
   have hC₀R : ∀ r ∈ oTwoRes (stab α), ∀ x ∈ C₀, r * x = x * r := fun r hr x hx =>
     Subgroup.mem_centralizer_iff.mp hx.2 r hr
   have hZc : ∀ a ∈ Zv α, ∀ v ∈ Qv α, v * a = a * v := fun a ha v hv =>

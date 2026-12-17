@@ -24,7 +24,7 @@ theorem tr_cj (x' : L52.Hc) (X : Subgroup L52.Hc) :
 theorem emb_mem_normalizer_tr {X : Subgroup L52.Hc} {x' : L52.Hc} :
     emb e x' ∈ Subgroup.normalizer ((tr e X : Subgroup G) : Set G) ↔
       x' ∈ Subgroup.normalizer (X : Set L52.Hc) := by
-  rw [Gen.mem_normalizer_iff_cj, Gen.mem_normalizer_iff_cj, ← tr_cj]
+  rw [RankThree.PartTwo.Sec19.SolEven.TI.mem_normalizer_iff_conj, RankThree.PartTwo.Sec19.SolEven.TI.mem_normalizer_iff_conj, ← tr_cj]
   exact (Subgroup.map_injective (emb_injective e)).eq_iff
 
 @[expose] noncomputable def frame3 [Finite G] (hz : orderOf z = 2) (hF6 : L52.F6Model) : Frame3 G z :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -45,7 +46,7 @@ theorem exists_pow_mem_of_mul {H M R : Subgroup G} (hN : M ≤ Subgroup.normaliz
     rw [this]; exact M.mul_mem (M.inv_mem (hHM hx)) hm
   obtain ⟨k, hk⟩ := hR ⟨r, hr⟩
   have hk' : r ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  obtain ⟨x', hx', h⟩ := exists_pow_mul_eq hx (hN hrM) (2 ^ k)
+  obtain ⟨x', hx', h⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hx (hN hrM) (2 ^ k)
   refine ⟨k, ?_⟩
   rw [hmxr, h, hk', mul_one]
   exact hx'
@@ -71,7 +72,7 @@ theorem oTwoUpper_le_of_subnormal_mul {H K R : Subgroup G} (h : IsSubnormal H K)
       exact ⟨x, hle hx, r, hr, h⟩
     have hHM : M ≤ Subgroup.normalizer (H : Set G) :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mp hN
-    have hMK' : M ≤ K := subnormal_le hMK
+    have hMK' : M ≤ K := IsSubnormal.le hMK
     have h1 : oTwoUpper K ≤ oTwoUpper M := by
       refine (Subgroup.closure_le _).mpr fun x hx => ?_
       exact mem_oTwoUpper_of_odd (hM (Subgroup.subset_closure hx)) hx.2
@@ -86,8 +87,8 @@ theorem a4_2_1 {R : Subgroup G} (hRM : R ≤ M) (hR : IsPGroup 2 R) :
 theorem a4_2_2 (hX : X = oTwoUpper X) (hXM : IsSubnormal X M) {R : Subgroup G} (hRM : R ≤ M)
     (hR : IsPGroup 2 R) (hRX : (R : Set G) * X = X * R) :
     X = oTwoUpper (X ⊔ R) ∧ (X.subgroupOf (X ⊔ R)).Normal := by
-  have hKM : X ⊔ R ≤ M := sup_le (subnormal_le hXM) hRM
-  have hXK : IsSubnormal X (X ⊔ R) := subnormal_of_le_of_le hXM le_sup_left hKM
+  have hKM : X ⊔ R ≤ M := sup_le (IsSubnormal.le hXM) hRM
+  have hXK : IsSubnormal X (X ⊔ R) := A3.subnormal_of_le_of_le hXM le_sup_left hKM
   have hmul := coe_sup_eq_mul_of_mul_comm hRX
   have hle : oTwoUpper (X ⊔ R) ≤ X := by
     refine oTwoUpper_le_of_subnormal_mul hXK hR fun k hk => ?_
@@ -179,12 +180,12 @@ theorem isSignalizer_of_isSylowTwoOf_centralizerSection (hXM : X ≤ M) {S : Sub
 theorem a4_2_4 (hX : X = oTwoUpper X) (hXM : IsSubnormal X M) (R : Subgroup G) :
     IsMaxSignalizer M X R ↔ IsSylowTwoOf R (centralizerSection M X (pCoreOf 2 X)) := by
   have key := fun S (hS : IsSylowTwoOf S (centralizerSection M X (pCoreOf 2 X))) =>
-    isSignalizer_of_isSylowTwoOf_centralizerSection (subnormal_le hXM) hS
+    isSignalizer_of_isSylowTwoOf_centralizerSection (IsSubnormal.le hXM) hS
   constructor
   · intro hR
     have hRM₀ : R ≤ centralizerSection M X (pCoreOf 2 X) :=
       signalizer_le_centralizerSection hX hXM hR.1
-    obtain ⟨S, hS, hRS⟩ := exists_isSylowTwoOf_ge hRM₀ hR.1.2.1
+    obtain ⟨S, hS, hRS⟩ := Loc442Q.exists_sylowTwo_ge hRM₀ hR.1.2.1
     have := hR.eq_of_le (key S hS) hRS
     rw [← this]
     exact hS
@@ -198,24 +199,9 @@ theorem a4_2_4 (hX : X = oTwoUpper X) (hXM : IsSubnormal X M) (R : Subgroup G) :
 
 theorem pCoreOf_le_of_isMaxSignalizer_of_subnormal (hX : X = oTwoUpper X)
     (hXM : IsSubnormal X M) {S : Subgroup G} (hS : IsMaxSignalizer M X S) : pCoreOf 2 X ≤ S :=
-  pCoreOf_le_of_isSylowTwoOf_centralizerSection (subnormal_le hXM) ((a4_2_4 hX hXM S).mp hS)
+  pCoreOf_le_of_isSylowTwoOf_centralizerSection (IsSubnormal.le hXM) ((a4_2_4 hX hXM S).mp hS)
 
 namespace A4
-
-theorem exists_mem_normalizer_not_mem {R S : Subgroup G} (hS : IsPGroup 2 S) (hRS : R < S) :
-    ∃ s ∈ S, s ∈ Subgroup.normalizer (R : Set G) ∧ s ∉ R := by
-  have : Group.IsNilpotent S := hS.isNilpotent
-  have hle : R ≤ S := hRS.le
-  have hlt : R.subgroupOf S < ⊤ := by
-    rw [lt_top_iff_ne_top, Ne, Subgroup.subgroupOf_eq_top]
-    exact fun h => hRS.not_ge h
-  have hlt' := Group.normalizerCondition_of_isNilpotent (G := S) (R.subgroupOf S) hlt
-  obtain ⟨s, hs, hsn⟩ := IsConcreteLE.exists_of_lt hlt'
-  refine ⟨s, s.2, ?_, fun h => hsn h⟩
-  have : s ∈ (Subgroup.normalizer (R : Set G)).subgroupOf S := by
-    rw [Subgroup.subgroupOf_normalizer_eq hle]
-    exact hs
-  exact this
 
 end A4
 
@@ -228,7 +214,7 @@ theorem a4_2_5 (hX : X = oTwoUpper X) (hXM : IsSubnormal X M) {T : Subgroup G}
   have hmax : IsMaxSignalizer M X (T ⊓ M₀) :=
     (a4_2_4 hX hXM _).mpr (isSylowTwoOf_inf_centralizerSection hT)
   have hTN : T ≤ N := hT.1
-  have hXM' : X ≤ M := subnormal_le hXM
+  have hXM' : X ≤ M := IsSubnormal.le hXM
   have hle : T ⊓ M₀ ≤ pCoreOf 2 (X ⊔ T) := by
     refine le_pCoreOf_of_le_normalizer 2 (inf_le_left.trans le_sup_right) ?_ hmax.1.2.1
     refine sup_le hmax.1.2.2 ?_
@@ -267,7 +253,7 @@ theorem a4_2_6_2 {R : Subgroup G} (hR : IsMaxSignalizer M X R)
   have heq := hR.eq_of_le hsig hRle
   by_contra hSR
   have hlt : R < S := lt_of_le_of_ne hRS (fun h => hSR (h ▸ le_rfl))
-  obtain ⟨s, hsS, hsN, hsR⟩ := exists_mem_normalizer_not_mem hS.2.1 hlt
+  obtain ⟨s, hsS, hsN, hsR⟩ := exists_mem_normalizer_ssub_twoGroup hS.2.1 hlt
   exact hsR (heq ▸ (⟨hsS, hsN⟩ : s ∈ S ⊓ Subgroup.normalizer (R : Set G)))
 
 omit [Finite G] in
@@ -288,9 +274,9 @@ theorem a4_2_7 (hX : X = oTwoUpper X) (hXM : X ≤ M) (hXN : (X.subgroupOf M).No
     IsSylowTwoOf R (conjClosure R M) := by
   have hMN : M ≤ Subgroup.normalizer (X : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hXM).mp hXN
-  have hsub : IsSubnormal X M := subnormal_of_normal hXM hXN
+  have hsub : IsSubnormal X M := A3.subnormal_of_normal hXM hXN
   have hsubN : IsSubnormal X (Subgroup.normalizer (X : Set G)) :=
-    subnormal_of_normal Subgroup.le_normalizer (Subgroup.normal_subgroupOf_of_le_normalizer le_rfl)
+    A3.subnormal_of_normal Subgroup.le_normalizer (Subgroup.normal_subgroupOf_of_le_normalizer le_rfl)
   have hT' : IsSylowTwoOf T (M ⊓ Subgroup.normalizer (X : Set G)) := by
     rwa [inf_eq_left.mpr hMN]
   have hRmax : IsMaxSignalizer M X R := hR ▸ a4_2_5 hX hsub hT'
@@ -370,7 +356,7 @@ theorem a4_3_1 (hX : X = oTwoUpper X) (hXM : IsSubnormal X M) {Y : Subgroup G} (
         IsPGroup.to_sup_of_normal_left' (pCoreOf_isPGroup 2 M) hB.2.1 hBP
       exact h1.to_le (sup_le_sup_right hO2 B)
     have hCM : pCoreOf 2 X ⊔ B ≤ M :=
-      sup_le ((pCoreOf_le 2 X).trans (subnormal_le hXM)) hB.1
+      sup_le ((pCoreOf_le 2 X).trans (IsSubnormal.le hXM)) hB.1
     have hCX : X ≤ Subgroup.normalizer ((pCoreOf 2 X ⊔ B : Subgroup G) : Set G) := by
       intro x hx
       have hx' : x ∈ (↑(Y ⊓ X) : Set G) * (pCoreOf 2 X : Set G) := hX' ▸ hx
@@ -395,7 +381,7 @@ theorem a4_3_2 (hX : X = oTwoUpper X) (hXM : IsSubnormal X M) {Y : Subgroup G} (
     {B : Subgroup G} (hB : IsMaxSignalizer M Y B) : IsMaxSignalizer M X B := by
   obtain ⟨h1, h1Y⟩ := a4_3_1 hX hXM hYM hY hX'
   have hBM₀ := h1 B hB.1
-  obtain ⟨S, hS, hBS⟩ := exists_isSylowTwoOf_ge hBM₀ hB.1.2.1
+  obtain ⟨S, hS, hBS⟩ := Loc442Q.exists_sylowTwo_ge hBM₀ hB.1.2.1
   have hSM₀ : S ≤ centralizerSection M X (pCoreOf 2 X) := hS.1
   have hO2XB : pCoreOf 2 X ≤ B := by
     have hbnorm : B ≤ Subgroup.normalizer (pCoreOf 2 X : Set G) :=
@@ -403,7 +389,7 @@ theorem a4_3_2 (hX : X = oTwoUpper X) (hXM : IsSubnormal X M) {Y : Subgroup G} (
     have hYnorm : Y ≤ Subgroup.normalizer (pCoreOf 2 X : Set G) :=
       fun y hy => normalizer_le_normalizer_pCoreOf 2 X (h1Y hy).2
     have hsig : IsSignalizer M Y (pCoreOf 2 X ⊔ B) :=
-      ⟨sup_le ((pCoreOf_le 2 X).trans (subnormal_le hXM)) hB.1.1,
+      ⟨sup_le ((pCoreOf_le 2 X).trans (IsSubnormal.le hXM)) hB.1.1,
         IsPGroup.to_sup_of_normal_left' (pCoreOf_isPGroup 2 X) hB.1.2.1 hbnorm,
         fun y hy => Subgroup.inf_normalizer_le_normalizer_sup _ _
           ⟨hYnorm hy, hB.1.2.2 hy⟩⟩
@@ -427,3 +413,33 @@ theorem a4_3_2 (hX : X = oTwoUpper X) (hXM : IsSubnormal X M) {Y : Subgroup G} (
 end Finite
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.C58
+open CFSG.Quasithin
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.Quasithin.C58
+
+namespace CFSG.Quasithin.H13.L1449
+open CFSG.QuasithinUnique
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+public theorem sylow_of_normalizer_le {M X S : Subgroup G} (hS : IsSylowTwoOf S (M ⊓ X))
+    (hN : X ⊓ Subgroup.normalizer (S : Set G) ≤ M) : IsSylowTwoOf S X := by
+  have hSX : S ≤ X := hS.1.trans inf_le_right
+  obtain ⟨R, hR, hSR⟩ := Loc442Q.exists_sylowTwo_ge hSX hS.2.1
+  rcases eq_or_lt_of_le hSR with h | h
+  · rw [h]
+    exact hR
+  · exfalso
+    obtain ⟨s, hsR, hsN, hsS⟩ := exists_mem_normalizer_ssub_twoGroup hR.2.1 h
+    have hsM : s ∈ M := hN ⟨hR.1 hsR, hsN⟩
+    have hmax := (A4.isSylowTwoOf_iff_maximal.mp hS).2.2 (R ⊓ M)
+      (fun x hx => ⟨hx.2, hR.1 hx.1⟩) (hR.2.1.to_inf_left) (le_inf hSR (hS.1.trans inf_le_left))
+    exact hsS (hmax ⟨hsR, hsM⟩)
+
+end CFSG.Quasithin.H13.L1449

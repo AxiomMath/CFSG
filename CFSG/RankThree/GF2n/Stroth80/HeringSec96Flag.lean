@@ -21,7 +21,7 @@ theorem sec96Flag_of (h34 : Stroth34Statement) (h311a : Stroth311aStatement) :
   classical
   intro G _ _ M Q Z B hc n t hs X Y hsplit
   have ht : t ∈ LB M Q B := hs.toSec5.mem
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
   have hYR : Y ≤ Rt M (LB M Q B) t := hsplit.1.2.2.2.1
   obtain ⟨K, fK, finK, chK, hn, φ, ψ, u, hK, hrange, hker, hnorm, hψ, hBiff, hflag, hdet, hu0⟩ :=

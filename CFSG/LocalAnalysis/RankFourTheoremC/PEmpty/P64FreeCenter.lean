@@ -2,6 +2,9 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 public import CFSG.GH74.Uniqueness.SU.SU1Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -19,14 +22,14 @@ theorem mem_of_central_of_pRank_le_two (hp : p.Prime) {Q B : Subgroup A}
     intro a ha b hb
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hb
     exact (Commute.zpow_right (show Commute a w from hw a (hBQ ha)) k).eq
-  have hel := CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.sup hB
-    (CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_zpowers hwp) hcomm
-  obtain ⟨k, hk⟩ := CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.exists_card hp hel
+  have hel := IsElemAbelian.sup_of_commute hB
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hwp) hcomm
+  obtain ⟨k, hk⟩ := RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hel
   have hlt : B < B ⊔ zpowers w := by
     refine lt_of_le_of_ne le_sup_left fun h => hwB ?_
     rw [h]
-    exact mem_sup_right (mem_zpowers w)
-  have hcard := CFSG.GH74.Uniqueness.SU.SU1.card_lt_of_lt hlt
+    exact Subgroup.mem_sup_right (mem_zpowers w)
+  have hcard := SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt
   rw [hBcard, hk] at hcard
   have hk3 : 3 ≤ k := by
     have := (Nat.pow_lt_pow_iff_right hp.one_lt).mp hcard

@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3ThetaExc
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE6C4
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE6InInner
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE6InOuter
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public noncomputable section
 
@@ -14,15 +17,6 @@ open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Chevalley.ToralSign CFSG.LieType.AlgebraicGroups
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-
-theorem card_add_one_dvd_sq_sub_one (q : ℕ) : q + 1 ∣ q ^ 2 - 1 := by
-  rcases Nat.eq_zero_or_pos q with rfl | hq
-  · simp
-  refine ⟨q - 1, ?_⟩
-  obtain ⟨r, rfl⟩ : ∃ r, q = r + 1 := ⟨q - 1, by omega⟩
-  simp only [Nat.add_sub_cancel]
-  ring_nf
-  omega
 
 
 namespace TwE6T1
@@ -167,7 +161,7 @@ theorem burgRowExp_twistedE6_nonGraph (p f : ℕ) (hp : p.Prime) (hp2 : p ≠ 2)
   rw [not_not] at hin
   obtain ⟨t, rfl⟩ := hin
   have hZ := exceptional_fixed_center_trivial TwistTag.E6 K σ
-  have ht2 : t ^ 2 = 1 := conj_injective hZ (by rw [map_pow, hα2, map_one])
+  have ht2 : t ^ 2 = 1 := conj_inj_of_center_bot hZ (by rw [map_pow, hα2, map_one])
   have ht1 : t ≠ 1 := by
     rintro rfl
     rw [map_one, orderOf_one] at hα
@@ -274,7 +268,7 @@ theorem pow_eq_one_of_mem_oddCentralizerCore_twistedE6 (X : Type) [Group X] [Fin
     have : Finite (graphFixedRootGroup TwistTag.E6 K σ.toRingHom) := Subtype.finite
     have h1 := pow_eq_one_of_rows hsimple hnab (exceptional_fixed_center_trivial TwistTag.E6 K σ)
       e (burgRowExp_twistedE6 p f hp hp2 hf K hK σ hσ) ht hy
-    obtain ⟨c, hc⟩ := card_add_one_dvd_sq_sub_one (p ^ f)
+    obtain ⟨c, hc⟩ := RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd (p ^ f)
     rw [hc, pow_mul, h1, one_pow]
   · exfalso
     simp [reeTitsTags] at hree

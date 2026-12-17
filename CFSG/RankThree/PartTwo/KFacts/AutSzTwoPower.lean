@@ -11,7 +11,6 @@ import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureConjugation
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProperPair
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyData
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
-import CFSG.Sporadic.M23.M23Group
 import CFSG.Sporadic.Th.F2Spec
 
 public section
@@ -178,7 +177,7 @@ theorem exists_eq_map_conj_rootSub (hm : 0 < m) (T : Sylow 2 (SuzukiMatrixGroup 
   refine ⟨g, ?_⟩
   rw [← congrArg (fun P : Sylow 2 (SuzukiMatrixGroup m) =>
     (P : Subgroup (SuzukiMatrixGroup m))) hg, Sylow.coe_subgroup_smul, hR,
-    CFSG.GroupActions.mulAut_smul_subgroup_eq_map]
+    mulAut_smul_eq_map]
 
 theorem exists_eq_conj_of_two_pow_sylow (hm : 0 < m)
     (T : Sylow 2 (SuzukiMatrixGroup m)) (θ : MulAut (SuzukiMatrixGroup m))

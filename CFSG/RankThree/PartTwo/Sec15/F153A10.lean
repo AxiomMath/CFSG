@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec15.F153Leaf
 public import CFSG.RankThree.PartTwo.KFacts.KP2Alternating10
 import CFSG.RankThree.PartTwo.Sec16.Item163StepsAltProofTools
 import CFSG.RankThree.PartTwo.Sec17.Item171GenProofPerm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -262,8 +265,8 @@ theorem exists_central_factor_W315' (hS2 : IsPGroup 2 S)
     rw [hφ1]
     have h1 : QuotientGroup.mk' Q (l : X) = 1 := congrArg Subtype.val hl
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    exact pCore_le_centralizer_W315 h1
-  have hq' := CFSG.HardMathSupport.Cooperstein.Coordinator.isQuasisimple_to_open' hq
+    exact SimsBaumann.sbl2triv_pCore_le_centralizer h1
+  have hq' := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq
   have hLn : L.Normal := Stage1.Thm6.Prod.oResidual_normal 2 X
   have hcen : ∀ a ∈ φ.ker, π a ∈ Subgroup.center ↥K := by
     have hN : (φ.ker.map π).Normal := Subgroup.Normal.map inferInstance π hπ
@@ -434,7 +437,7 @@ theorem leaf_false_of_a10 {G : Type} [Group G] [Finite G] {Y S A : Subgroup G}
       have h2 := hSmap
       rw [h, Subgroup.map_bot] at h2
       exact h2.symm
-    exact (Push153.thompsonJ_le_self S).trans (hSb.le.trans bot_le)
+    exact (B6.thompsonJ_le S).trans (hSb.le.trans bot_le)
   have hQS' : CFSG.pCore 2 ↥(Y ⊔ S) ≤ S.subgroupOf (Y ⊔ S) := by
     intro x hx
     rw [Subgroup.mem_subgroupOf]
@@ -463,7 +466,7 @@ theorem leaf_false_of_a10 {G : Type} [Group G] [Finite G] {Y S A : Subgroup G}
       exact hC'b ((Subgroup.map_eq_bot_iff_of_injective C' (Y ⊔ S).subtype_injective).mp h)
     · exact Subgroup.map_le_iff_le_comap.mpr hC'S
     · let ι : ↥(S.subgroupOf (Y ⊔ S)) ≃* ↥S := Subgroup.subgroupOfEquivOfLe (le_sup_right : S ≤ Y ⊔ S)
-      have hc := CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.characteristic_map_equiv' ι hC'char
+      have hc := characteristic_map_equiv ι hC'char
       have heq : (C'.subgroupOf (S.subgroupOf (Y ⊔ S))).map ι.toMonoidHom =
           (C'.map (Y ⊔ S).subtype).subgroupOf S := by
         ext x

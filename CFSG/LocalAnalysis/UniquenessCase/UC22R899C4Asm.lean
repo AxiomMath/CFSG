@@ -14,6 +14,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P22a
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22l
 import CFSG.GroupTheory.BarImageConj
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -120,7 +121,7 @@ theorem uc22r899c4_sp_of_facts {D : Data G}
   have hA₀el : IsElemAbelian p (barImage D.M A₀) := (hA₀.subgroupOf D.M).map (uc22p21cPi D.M)
   have hA₀card : Nat.card (barImage D.M A₀) = p ^ 4 := by
     rw [← hA₀c, ← Nat.card_congr (Subgroup.subgroupOfEquivOfLe hA₀M).toEquiv]
-    exact UC6S846.card_map_of_disjoint_ker (uc22p21cPi D.M) (A₀.subgroupOf D.M) hdisj
+    exact RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint (uc22p21cPi D.M) (A₀.subgroupOf D.M) hdisj
   have hKSf : ∀ i, ∀ y ∈ Kb i, y ∈ normalizer (Sf i : Set (Bar2 D.M)) → orderOf y ≠ p :=
     fun i => hKS (Kf i) (hKfS i) (Sf i) (hSfS i)
   obtain ⟨d, hdo, hdN⟩ := uc22r899c4_exists_frattini3 hpp hr hSfS hKSf

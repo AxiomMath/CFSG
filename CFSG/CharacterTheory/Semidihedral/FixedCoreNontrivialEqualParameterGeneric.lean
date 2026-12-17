@@ -4,6 +4,9 @@ public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialLocal
 public import Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -44,9 +47,9 @@ theorem isKleinFour_sup_zpowers {u z : X} (hu2 : orderOf u = 2) (hz2 : orderOf z
     rw [disjoint_iff, eq_bot_iff]
     rintro x ⟨hxu, hxz⟩
     rw [Subgroup.mem_bot]
-    rcases zpowers_cases_of_mul_self hu x hxu with h1 | h1
+    rcases zpowers_involution hu x hxu with h1 | h1
     · exact h1
-    · rcases zpowers_cases_of_mul_self hz x hxz with h2 | h2
+    · rcases zpowers_involution hz x hxz with h2 | h2
       · exact h2
       · exact absurd (h1.symm.trans h2) huz
   have hcard : Nat.card (Subgroup.zpowers u ⊔ Subgroup.zpowers z : Subgroup X) = 4 := by
@@ -54,13 +57,13 @@ theorem isKleinFour_sup_zpowers {u z : X} (hu2 : orderOf u = 2) (hz2 : orderOf z
       Nat.card_zpowers, Nat.card_zpowers, hu2, hz2]
   have hsq : ∀ x ∈ (Subgroup.zpowers u ⊔ Subgroup.zpowers z : Subgroup X), x * x = 1 := by
     intro x hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcomm hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
     have ha2 : a * a = 1 := by
-      rcases zpowers_cases_of_mul_self hu a ha with rfl | rfl
+      rcases zpowers_involution hu a ha with rfl | rfl
       · simp
       · exact hu
     have hb2 : b * b = 1 := by
-      rcases zpowers_cases_of_mul_self hz b hb with rfl | rfl
+      rcases zpowers_involution hz b hb with rfl | rfl
       · simp
       · exact hz
     calc a * b * (a * b) = a * (b * a) * b := by group

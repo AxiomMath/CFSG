@@ -26,11 +26,6 @@ theorem cComp_of_isLocal {S L : Subgroup G} (h : quasithinIsLocal S L) : L ∈ c
 theorem mem_lFamily_of_isLocal {S L : Subgroup G} (h : quasithinIsLocal S L) : L ∈ lFamily S :=
   h.2.1
 
-theorem isSylowTwoOf_of_quasithinIsSylowTwo {T H : Subgroup G} (hT : quasithinIsSylowTwo T)
-    (hTH : T ≤ H) : IsSylowTwoOf T H :=
-  ⟨hTH, hT.1, fun h => hT.2 (h.trans (by
-    simpa [Subgroup.relIndex] using Subgroup.relIndex_dvd_index_of_le hTH))⟩
-
 theorem isLocal_of_mem_cComp_of_sylow [Finite G] {H T L : Subgroup G} (hT : IsSylowTwoOf T H)
     (hH : pCoreOf 2 H ≠ ⊥) (hL : L ∈ cComp H) : quasithinIsLocal T L := by
   have hLH : L ≤ H := le_of_mem_cComp hL
@@ -60,3 +55,16 @@ theorem lemma_1_2_6 [Finite G] {T H : Subgroup G} (hT : quasithinIsSylowTwo T) (
     lFamilyOf_subset_isLocal H T⟩
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecA
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G]
+
+public theorem autOn_perfectCore {X V : Subgroup G} (hX : X ≤ Subgroup.normalizer (V : Set G)) :
+    autOn (perfectCore X) V = perfectCore (autOn X V) := by
+  unfold autOn
+  rw [LocalAnalysis.UniquenessCase.PartTwo.s16c1_subgroupOf_perfectCore hX, map_perfectCore]
+
+end CFSG.Quasithin.Vol2.Ch11.SecA

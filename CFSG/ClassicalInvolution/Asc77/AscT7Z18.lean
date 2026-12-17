@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.WeakCT.SU4SpinMinusFinal
 public import CFSG.ClassicalInvolution.ModelFacts.UnitaryAutMain
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -40,10 +41,6 @@ theorem wE_mul_self : (wE : SL(2, E)) * wE = torusHom E (-1) := by
   fin_cases i <;> fin_cases j <;>
     simp [coe_wE, coe_torusHom, Matrix.mul_apply, Fin.sum_univ_two]
 
-theorem torusHom_neg_one_eq : (torusHom E (-1) : SL(2, E)) = -1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_torusHom]
-
 theorem diagConj2_neg_one_wE : diagConj2 (-1 : Eˣ) 1 (wE : SL(2, E)) =
     torusHom E (-1) * wE := by
   ext i j
@@ -53,12 +50,6 @@ theorem diagConj2_neg_one_wE : diagConj2 (-1 : Eˣ) 1 (wE : SL(2, E)) =
 
 theorem diagConj2_comp (a b a' b' : Eˣ) (X : SL(2, E)) :
     diagConj2 a b (diagConj2 a' b' X) = diagConj2 (a * a') (b * b') X := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [coe_diagConj2, Matrix.mul_apply, Matrix.diagonal_apply] <;>
-    field_simp
-
-theorem diagConj2_self' (a : Eˣ) (X : SL(2, E)) : diagConj2 a a X = X := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [coe_diagConj2, Matrix.mul_apply, Matrix.diagonal_apply] <;>
@@ -78,7 +69,7 @@ theorem diagConj2_swap_wE (μ : Eˣ) (B : SL(2, E)) :
   rw [wE_mul_diagConj2]
   have : wE * (wE⁻¹ * B * wE) * wE⁻¹ = B := by group
   rw [this, diagConj2_comp, show μ * 1 = μ from mul_one μ, show 1 * μ = μ from one_mul μ,
-    diagConj2_self']
+    Generic.diagConj2_self]
 
 end SL2
 
@@ -154,11 +145,11 @@ theorem spin_core (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) (h2 : (2 : F) ≠ 
         rw [Subgroup.mem_centralizer_singleton_iff]
         have h := P.conj_sl (-1) A
         have hν : P.nu (-1) = 1 := spinNu_neg_one
-        rw [hν, diagConj2_self'] at h
+        rw [hν, Generic.diagConj2_self] at h
         have h' : c₀ * P.lb A * c₀⁻¹ = P.lb A := h
         exact (mul_inv_eq_iff_eq_mul.mp h').symm
       · rintro _ ⟨B, rfl⟩
-        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hc₀, torusHom_neg_one_eq,
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hc₀, RouteD.Gaps.torusHom_neg_one,
           ← map_mul, ← map_mul]
         congr 1
         exact Subgroup.mem_center_iff.mp ((CFSG.ClassicalInvolution.mem_center_sl2_iff
@@ -246,7 +237,7 @@ theorem spin_adapted (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {ω : GaloisField p f} (
     simp at hq
   have : NeZero (2 * f) := ⟨by omega⟩
   have hK : Nat.card (GaloisField p (2 * f)) = (p ^ f) ^ 2 :=
-    ModelFacts.UnitaryAut.card_galoisField_two_mul_eq hq
+    card_K hq
   have h2 : (2 : GaloisField p f) ≠ 0 := ModelFacts.two_ne_zero_galoisField f hp2
   obtain ⟨e, he⟩ := WeakCT.SU4.su4SpinMinus_galois hp2 hq
   have hg6 : RouteD.SpinMinus6Generated (minusCoeffs_irr p f) :=

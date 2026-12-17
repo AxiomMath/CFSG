@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.GroupTheory.PrimeCorefreeQuasisimple
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -11,10 +12,6 @@ open Subgroup CFSG CFSG.ABGLocalTools
 open scoped commutatorElement
 
 variable {C : Type} [Group C]
-
-theorem pow_odd_of_mul_self {v : C} (hv : v * v = 1) {k : ℕ} (hk : Odd k) : v ^ k = v := by
-  obtain ⟨m, hm⟩ := hk
-  rw [hm, pow_succ, pow_mul, sq, hv, one_pow, one_mul]
 
 theorem mem_commutator_of_mem_commutator_subtype {L : Subgroup C} {g : ↥L} (hg : (g : C) ∈ ⁅L, L⁆) :
     g ∈ commutator ↥L := by
@@ -153,7 +150,7 @@ theorem le_sup_pPrimeCore_of_abelian_sylow [Finite C] {L E : Subgroup C} [L.Norm
     rw [← Subgroup.orderOf_coe, Subgroup.coe_mk, hord, Subgroup.orderOf_coe]
     exact Odd.of_dvd_nat hNodd (Subgroup.orderOf_dvd_natCard N hn₀)
   have hN'le : N' ≤ pPrimeCore 2 C :=
-    CFSG.GroupTheory.le_pPrimeCore_of_normal hN'n (Nat.coprime_two_left.2 hN'odd)
+    LocalAnalysis.ComponentInitial.le_pPrimeCore hN'n (Nat.coprime_two_left.2 hN'odd)
   intro l hl
   obtain ⟨⟨⟨n, hn⟩, ⟨q, hq⟩⟩, hnq⟩ := hcompl.2 ⟨l, hl⟩
   have hnq' : (n : C) * (q : C) = l := congrArg Subtype.val hnq

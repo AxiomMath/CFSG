@@ -108,7 +108,7 @@ theorem ggB2der_hker {G : Type} [Group G] [Finite G] {B L D J : Subgroup G} {x :
       J.normalizerMonoidHom (Subgroup.inclusion hBJ b) j * j⁻¹ ∈ Subgroup.center ↥J :=
     fun j => l48bK_central hM hJL hψJW b j hcomm
   let φ : ↥J →* ↥J := J.normalizerMonoidHom (Subgroup.inclusion hBJ b)
-  have hφ : ∀ j : ↥J, φ j = j := fun j => ggB2der_eq_of_perfect hJperf φ hcen j
+  have hφ : ∀ j : ↥J, φ j = j := fun j => eq_of_central_aut hJperf φ hcen j
   have hbC : (b : G) ∈ Subgroup.centralizer (J : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro j hj

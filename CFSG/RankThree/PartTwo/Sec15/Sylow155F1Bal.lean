@@ -54,7 +54,7 @@ theorem inf_centralizer_le_of_bal {A : Subgroup G} (hA : Late.IsE27 A)
       exact congrArg Subtype.val (hA.1.1.is_comm.comm ⟨e, hB.1 he⟩ ⟨a, ha⟩)
     have hAS : A ≤ Subgroup.normalizer
         ((V ⊓ Subgroup.centralizer (B : Set G) : Subgroup G) : Set G) :=
-      Late.le_normalizer_inf hAV (hAB.trans Subgroup.le_normalizer)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAV (hAB.trans Subgroup.le_normalizer)
     have hAg : A ≤ Subgroup.normalizer (Subgroup.zpowers g : Set G) := by
       refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
       intro a ha

@@ -133,7 +133,7 @@ theorem exact_two_power_point_index_dvd
     (hesc : ¬ Subgroup.centralizer ({w} : Set G) ≤ H) :
     Nat.card ({1} ∪ distinguishedRoots H z w : Set G) * (Nat.card (elementFixedSet H w) - 1) ∣
       Nat.card (pointRightCosetSpace H) - 1 := by
-  have hcomm := properStrongEmbeddingCommutingImages_holds G
+  have hcomm := ShultStronglyClosedTI.properStrongEmbeddingCommutingImages G
   have hR1 := smallerR1Full G
   have hrank2 := RankOnePair.two_le_twoRank_localInvolutionPointHull_of_pair_rank_one h hcomm hR1
     beta hbeta hrank hwB hw hwz hesc
@@ -145,24 +145,12 @@ theorem exact_two_power_point_index_dvd
   rw [← card_cosetUnitSet_eq]
   exact hdvd
 
-theorem not_mem_of_mem_rightPairFlipFiber {H : Subgroup G} {z : G} {beta : rightCosetSpace H}
-    (hbeta : beta ≠ rightCosetMk H 1) {t : G} (ht : t ∈ rightPairFlipFiber H z beta) :
-    t ∉ H := by
-  intro htH
-  apply hbeta
-  rw [← ht.2]
-  change rightCosetMk H (1 * t) = rightCosetMk H 1
-  refine Quotient.sound ?_
-  change (QuotientGroup.rightRel H) (1 * t) 1
-  rw [QuotientGroup.rightRel_apply]
-  simpa using H.inv_mem htH
-
 theorem unitaryContradictionTheorem_of_parts
     [Finite G]
     (hNum : UnitaryNumeratorTheorem G) (hMon : UnitaryMonomialTheorem G) :
     UnitaryContradictionTheorem G := by
   intro H z h beta hbeta t ht hrank w hwB hw hwz hwt hdeg
-  have hcomm := properStrongEmbeddingCommutingImages_holds G
+  have hcomm := ShultStronglyClosedTI.properStrongEmbeddingCommutingImages G
   have hR1 := smallerR1Full G
   obtain ⟨⟨f, hf, hq⟩, hnum⟩ := hNum H z h beta hbeta t ht hrank w hwB hw hwz hwt hdeg
   have hmon := hMon H z h beta hbeta t ht hrank w hwB hw hwz hwt hdeg

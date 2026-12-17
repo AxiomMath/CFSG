@@ -7,12 +7,6 @@ public section
 
 namespace CFSG.Quasithin.H13.U3.GC137.SQ
 
-theorem isSolvable_of_card_two_three {G : Type} [Group G] [Finite G] {a b : ℕ}
-    (h : Nat.card G = 2 ^ a * 3 ^ b) : Group.IsSolvable G := by
-  have := Fintype.ofFinite G
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card, h])
-
 theorem exists_pow_two_pow_three_of_dvd {d : ℕ} (h : d ∣ 864) : ∃ a b : ℕ, d = 2 ^ a * 3 ^ b := by
   obtain ⟨d1, d2, h1, h2, rfl⟩ := Nat.dvd_mul.1 (show d ∣ 2 ^ 5 * 3 ^ 3 from h)
   obtain ⟨a, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1

@@ -17,7 +17,7 @@ theorem step1_odd (p : OddInv α) (h7 : 7 ≤ Fintype.card α) {Y : Subgroup (Pe
     (hS : ∀ y ∈ Y, ∀ z ∈ S, y z ∈ S) (hω : p.ω ∈ S) (hmove : ∃ e ∈ E, ∃ z ∈ S, e z ≠ z) :
     ∀ e ∈ E, ∀ z, z ∉ S → e z = z := by
   have h5 : 5 ≤ Fintype.card α := by omega
-  have hperf : ⁅E, E⁆ = E := quasisimple_comm_eq hE.2.2
+  have hperf : ⁅E, E⁆ = E := MAbs.comm_eq_self hE.2.2
   have hWcl : ∀ x ∈ (Sᶜ : Set α), p.μ x ∈ (Sᶜ : Set α) := by
     intro x hx
     rw [Set.mem_compl_iff] at hx ⊢
@@ -166,7 +166,7 @@ theorem generic_odd (p : OddInv α) (h7 : 7 ≤ Fintype.card α) {Y : Subgroup (
     (Subgroup.subgroupOfEquivOfLe hE.1).symm.trans (MonoidHom.ofInjective hφinj)
   have hE' : IsComponentOf φ.range ρ.range :=
     ⟨by rintro _ ⟨g, rfl⟩; exact ⟨(g : ↥Y), rfl⟩, hE'sub,
-      open_isQuasisimple_of_mulEquiv isoE hE.2.2⟩
+      RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv isoE hE.2.2⟩
   obtain ⟨C, hC5, hEC⟩ := tc_odd q hq hE'
   refine ⟨C.card, hC5, ?_, ?_⟩
   · calc C.card ≤ Fintype.card ↥S := Finset.card_le_univ C

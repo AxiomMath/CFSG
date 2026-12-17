@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.SmallOddCore.GroupFacts
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Proving.AschbacherCoreTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -86,22 +87,12 @@ theorem aschbacherSolvableCore_inf_centralizer_conj (H : Subgroup M) [Finite M] 
     (H ⊓ centralizer ({t} : Set M)).equivMapOfInjective _ (MulAut.conj g).injective
   rw [Proving.aschbacherSolvableCore_map_mulEquiv Nat.prime_three e, ht, Subgroup.map_bot]
 
-theorem map_subtype_centralizer {H : Subgroup M} (b : H) :
-    (centralizer ({b} : Set H)).map H.subtype = H ⊓ centralizer ({(b : M)} : Set M) := by
-  ext x
-  simp only [mem_map, mem_inf, mem_centralizer_singleton_iff, Subgroup.coe_subtype]
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    exact ⟨c.2, congrArg Subtype.val hc⟩
-  · rintro ⟨hx, hxb⟩
-    exact ⟨⟨x, hx⟩, Subtype.ext hxb, rfl⟩
-
 theorem aschbacherSolvableCore_centralizer_subtype {H : Subgroup M} [Finite H] (b : H)
     (h : aschbacherSolvableCore 3 ↥(H ⊓ centralizer ({(b : M)} : Set M)) = ⊥) :
     aschbacherSolvableCore 3 (centralizer ({b} : Set H)) = ⊥ := by
   let e : centralizer ({b} : Set H) ≃* ↥(H ⊓ centralizer ({(b : M)} : Set M)) :=
     ((centralizer ({b} : Set H)).equivMapOfInjective H.subtype H.subtype_injective).trans
-      (MulEquiv.subgroupCongr (map_subtype_centralizer b))
+      (MulEquiv.subgroupCongr (map_subtype_centralizer_eq b))
   have hnat := Proving.aschbacherSolvableCore_map_mulEquiv Nat.prime_three e
   rw [h] at hnat
   exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp hnat.symm
@@ -112,7 +103,7 @@ theorem aschbacherSolvableCore_three_centralizer_eq_bot_iff {X Y : Type*} [Group
       aschbacherSolvableCore 3 (centralizer ({e b} : Set Y)) = ⊥ := by
   let ψ : centralizer ({b} : Set X) ≃* centralizer ({e b} : Set Y) :=
     (e.subgroupMap (centralizer ({b} : Set X))).trans
-      (MulEquiv.subgroupCongr (Proving.map_centralizer_singleton_eq e b))
+      (MulEquiv.subgroupCongr (map_centralizer_singleton_eq e b))
   have hnat := Proving.aschbacherSolvableCore_map_mulEquiv Nat.prime_three ψ
   rw [hnat, Subgroup.map_eq_bot_iff_of_injective _ ψ.injective]
 

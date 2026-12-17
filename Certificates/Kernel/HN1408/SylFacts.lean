@@ -4,6 +4,8 @@ public import Certificates.Kernel.HN1408.FixRGlue
 public import Certificates.Kernel.HN1408.SylChk
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.FixPrime
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.FixFacts
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -21,21 +23,21 @@ theorem tree_closure {yws : List (List Nat)} {YG Y YI YP : Nat → Nat} {nY : Na
     (h : yTreeF YG Y YI YP yws.length nY = true) :
     ∀ k < nY, ∃ y ∈ genC yws, RepC (Y k) y := by
   unfold yTreeF at h
-  obtain ⟨h0, hall⟩ := mkA h
+  obtain ⟨h0, hall⟩ := SporSch.Pf.band_t h
   intro k
   induction k using Nat.strong_induction_on with
   | _ k ih =>
     intro hk
     have hk' := allN_spec hall k hk
-    simp only [strictB_app] at hk'
-    obtain ⟨-, hk'⟩ := mkA hk'
-    obtain ⟨-, hk'⟩ := mkA hk'
+    simp only [CFSG.KS.Raw.strictB_eq] at hk'
+    obtain ⟨-, hk'⟩ := SporSch.Pf.band_t hk'
+    obtain ⟨-, hk'⟩ := SporSch.Pf.band_t hk'
     rcases Nat.eq_zero_or_pos k with rfl | hpos
-    · exact ⟨1, one_mem _, by rw [Nat.eq_of_beq_eq_true h0]; exact repC_idK'⟩
-    · rcases mkIf hk' with ⟨hc0, -⟩ | ⟨-, hk'⟩
+    · exact ⟨1, one_mem _, by rw [Nat.eq_of_beq_eq_true h0]; exact Cent3.repC_idK⟩
+    · rcases bIf_cases hk' with ⟨hc0, -⟩ | ⟨-, hk'⟩
       · exact absurd (Nat.eq_of_beq_eq_true hc0) (by omega)
-      obtain ⟨hp, hk'⟩ := mkA hk'
-      obtain ⟨hl', he⟩ := mkA hk'
+      obtain ⟨hp, hk'⟩ := SporSch.Pf.band_t hk'
+      obtain ⟨hl', he⟩ := SporSch.Pf.band_t hk'
       have hp' := Nat.blt_eq.mp hp
       have hl'' := Nat.blt_eq.mp hl'
       obtain ⟨y, hyS, hy⟩ := ih _ hp' (by omega)
@@ -65,8 +67,8 @@ theorem sub_spec {yws : List (List Nat)} {YG Y YI YP C D : Nat → Nat} {nY : Na
       ∃ k < nY, RepC (Y k) (elemW (yws.getD l []) * g) := by
     rintro l hl' g ⟨k, hk, hkg⟩
     have h1 := allN_spec (allN_spec hc k hk) l hl'
-    simp only [strictB_app] at h1
-    obtain ⟨a, b⟩ := mkA h1
+    simp only [CFSG.KS.Raw.strictB_eq] at h1
+    obtain ⟨a, b⟩ := SporSch.Pf.band_t h1
     refine ⟨_, Nat.blt_eq.mp a, ?_⟩
     rw [← Nat.eq_of_beq_eq_true b]
     have hG : RepC (YG l) (elemW (yws.getD l [])) := by
@@ -94,8 +96,8 @@ theorem sub_spec {yws : List (List Nat)} {YG Y YI YP C D : Nat → Nat} {nY : Na
       exact hgen s hs _ (ih g hQ)
   have hQ1 : ∃ k < nY, RepC (Y k) (1 : Equiv.Perm (Fin 1408)) := by
     unfold yTreeF at ht
-    obtain ⟨h0, -⟩ := mkA ht
-    exact ⟨0, hn, by rw [Nat.eq_of_beq_eq_true h0]; exact repC_idK'⟩
+    obtain ⟨h0, -⟩ := SporSch.Pf.band_t ht
+    exact ⟨0, hn, by rw [Nat.eq_of_beq_eq_true h0]; exact Cent3.repC_idK⟩
   have hall : ∀ g ∈ genC yws, ∃ k < nY, RepC (Y k) g := by
     intro g hg'
     induction hg' using Subgroup.closure_induction_left with
@@ -118,14 +120,14 @@ theorem sub_spec {yws : List (List Nat)} {YG Y YI YP C D : Nat → Nat} {nY : Na
   have hD : ∀ m < nY, f16 (D m) 0 < nY := by
     intro m hm
     have h1 := allN_spec hd m hm
-    simp only [strictB_app] at h1
-    exact Nat.blt_eq.mp (mkA h1).1
+    simp only [CFSG.KS.Raw.strictB_eq] at h1
+    exact Nat.blt_eq.mp (SporSch.Pf.band_t h1).1
   let e : Nat → Equiv.Perm (Fin 1408) := fun m => yy (f16 (D m) 0)
   have hsucc : ∀ m, m + 1 < nY → keyQ (e m) < keyQ (e (m + 1)) := by
     intro m hm
     have h1 := allN_spec hd m (by omega)
-    simp only [strictB_app] at h1
-    obtain ⟨-, h1⟩ := mkA h1
+    simp only [CFSG.KS.Raw.strictB_eq] at h1
+    obtain ⟨-, h1⟩ := SporSch.Pf.band_t h1
     rw [Nat.blt_eq.mpr hm] at h1
     dsimp only [e]
     rw [← keyS_eq (hyy _ (hD m (by omega))).2, ← keyS_eq (hyy _ (hD (m + 1) hm)).2]
@@ -185,29 +187,20 @@ theorem cov_spec {Y W : Nat → Nat} {nY : Nat} {wit : Nat → Nat → Nat → N
   intro k hk hpos g hg
   unfold covF at h
   have h1 := allN_spec h k hk
-  rcases mkIf h1 with ⟨hc0, -⟩ | ⟨-, h1⟩
+  rcases bIf_cases h1 with ⟨hc0, -⟩ | ⟨-, h1⟩
   · exact absurd (Nat.eq_of_beq_eq_true hc0) (by omega)
-  simp only [strictB_app] at h1
+  simp only [CFSG.KS.Raw.strictB_eq] at h1
   exact hw _ _ _ _ h1 g hg
 
 theorem witF_spec {Y YI R : Nat → Nat} {w : List Nat} {fix nY n cnt X i j : Nat}
     (hrec : RecFacts w fix nY n cnt Y YI R) (h : witF Y YI R nY n X i j = true) :
     ∀ g, RepC X g → g ∈ conjClass P1408 (elemW w) := by
   unfold witF at h
-  obtain ⟨a, h⟩ := mkA h
-  obtain ⟨b, c⟩ := mkA h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b, c⟩ := SporSch.Pf.band_t h
   intro g hg
   rw [Nat.eq_of_beq_eq_true c] at hg
   exact hrec.2.2 i (Nat.blt_eq.mp a) j (Nat.blt_eq.mp b) g hg
-
-theorem factorization_eq_of_decomp {p k m N : ℕ} (hp : p.Prime) (hN : N = p ^ k * m)
-    (hm : ¬ p ∣ m) : N.factorization p = k := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact hm (dvd_zero p)
-  rw [hN, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm0, Finsupp.add_apply,
-    hp.factorization_pow, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hm,
-    add_zero]
 
 theorem syl_facts {p : Nat} [Fact p.Prime] {ds : List FixData} {yws : List (List Nat)}
     {YG Y YI YP C D W : Nat → Nat} {nY : Nat} {wit : Nat → Nat → Nat → Nat → Bool}
@@ -222,8 +215,8 @@ theorem syl_facts {p : Nat} [Fact p.Prime] {ds : List FixData} {yws : List (List
   obtain ⟨hcard, hall⟩ := sub_spec hl hg ht hc hd hn
   have hY0 : RepC (Y 0) 1 := by
     unfold yTreeF at ht
-    rw [Nat.eq_of_beq_eq_true (mkA ht).1]
-    exact repC_idK'
+    rw [Nat.eq_of_beq_eq_true (SporSch.Pf.band_t ht).1]
+    exact Cent3.repC_idK
   refine ⟨fun d hd => hcent d hd, fun t ht' => isConj_of_fixPrimeOK (sw := yws) ?_ ?_ ht'⟩
   · rw [hP]
     exact hcard.trans hnY
@@ -254,7 +247,7 @@ theorem prime3 (hP : Nat.card ↥P1408 = 177408000) : PrimeFacts 3 [fix3] := by
     syl3_letters s3_gen s3_tree s3_clos s3_dist (by norm_num) ?_
     (fun c X i j h g hg => ⟨fix3, List.mem_singleton_self _,
       witF_spec rec3 (by unfold wit3 at h; exact h) g hg⟩) s3_cov
-  rw [factorization_eq_of_decomp (k := 2) (m := 19712000) Nat.prime_three (by norm_num)
+  rw [factorization_eq_of_decomp (a := 2) (b := 19712000) Nat.prime_three (by norm_num)
     (by norm_num)]
   norm_num
 
@@ -268,7 +261,7 @@ theorem prime7 (hP : Nat.card ↥P1408 = 177408000) : PrimeFacts 7 [fix7] := by
     syl7_letters s7_gen s7_tree s7_clos s7_dist (by norm_num) ?_
     (fun c X i j h g hg => ⟨fix7, List.mem_singleton_self _,
       witF_spec rec7 (by unfold wit7 at h; exact h) g hg⟩) s7_cov
-  rw [factorization_eq_of_decomp (k := 1) (m := 25344000) Nat.prime_seven (by norm_num)
+  rw [factorization_eq_of_decomp (a := 1) (b := 25344000) Nat.prime_seven (by norm_num)
     (by norm_num)]
   norm_num
 
@@ -276,9 +269,9 @@ theorem headF_parts {ws yws : List (List Nat)} {w : List Nat} {fix nY : Nat}
     {G GI YG Y YI YP R : Nat → Nat} (h : headF ws yws w fix nY G GI YG Y YI YP R = true) :
     yGenF yws YG = true ∧ yTreeF YG Y YI YP yws.length nY = true := by
   unfold headF at h
-  obtain ⟨-, h⟩ := mkA h
-  obtain ⟨hg, h⟩ := mkA h
-  exact ⟨hg, (mkA h).1⟩
+  obtain ⟨-, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hg, h⟩ := SporSch.Pf.band_t h
+  exact ⟨hg, (SporSch.Pf.band_t h).1⟩
 
 theorem prime5 (hP : Nat.card ↥P1408 = 177408000) : PrimeFacts 5 [fix5A, fix5B, fix5C] := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
@@ -295,12 +288,12 @@ theorem prime5 (hP : Nat.card ↥P1408 = 177408000) : PrimeFacts 5 [fix5A, fix5B
     syl5_letters hyg hyt s5_clos s5_dist (by norm_num) ?_
     (fun c X i j h g hg => by
       unfold wit5 at h
-      rcases mkIf h with ⟨-, h⟩ | ⟨-, h⟩
+      rcases bIf_cases h with ⟨-, h⟩ | ⟨-, h⟩
       · exact ⟨fix5A, by simp, witF_spec rec5a h g hg⟩
-      rcases mkIf h with ⟨-, h⟩ | ⟨-, h⟩
+      rcases bIf_cases h with ⟨-, h⟩ | ⟨-, h⟩
       · exact ⟨fix5B, by simp, witF_spec rec5b h g hg⟩
       · exact ⟨fix5C, by simp, witF_spec rec5c h g hg⟩) s5_cov
-  rw [factorization_eq_of_decomp (k := 3) (m := 1419264) Nat.prime_five (by norm_num)
+  rw [factorization_eq_of_decomp (a := 3) (b := 1419264) Nat.prime_five (by norm_num)
     (by norm_num)]
   norm_num
 

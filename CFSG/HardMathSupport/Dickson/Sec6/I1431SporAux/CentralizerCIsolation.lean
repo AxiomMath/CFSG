@@ -219,15 +219,6 @@ theorem isolated_of_unique_involution {X : Type*} [Group X] {x c : X} (hx2 : x *
     simpa [mul_assoc] using this
   · exact Subtype.ext h
 
-theorem xGmat_mul_self' : xGmat * xGmat = 1 := by
-  rw [← pow_two, ← orderOf_xGmat, pow_orderOf_eq_one]
-
-theorem xGmat_ne_one' : xGmat ≠ 1 := by
-  intro h
-  have := orderOf_xGmat
-  rw [h, orderOf_one] at this
-  omega
-
 end Generic
 
 section Monster
@@ -267,7 +258,7 @@ theorem co1_facts_c13H
 theorem exists_order_four_c13 :
     ∃ w : cent xGmat, w ^ 4 = 1 ∧ w ^ 2 ≠ 1 ∧ w * c13H = c13H * w := by
   obtain ⟨-, -, -, -, -, -, -, -, hw4, hwv, hwc, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hw2, -, -⟩ :=
-    thirteen_b_facts
+    Certificates.certificate16958
   have hwK : gw wvW13 ∈ cent xGmat := by
     rw [Subgroup.mem_centralizer_singleton_iff, ← gw_vW13_eq]
     exact hwv.symm
@@ -277,15 +268,15 @@ theorem exists_order_four_c13 :
 theorem eq_one_or_eq_xGmat_of_involution {t : Gmat} (ht : t * t = 1)
     (htx : t * xGmat = xGmat * t) (htc : t * gw genD13W1 = gw genD13W1 * t) :
     t = 1 ∨ t = xGmat := by
-  have : Finite (cent xGmat) := finite_cent_xGmat
-  obtain ⟨e⟩ := twoB_xGmat₁₃.2.2.2.1
+  have : Finite (cent xGmat) := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterElevenLocal.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmatCentXGmat
+  obtain ⟨e⟩ := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterElevenLocal.twoB_xGmat.2.2.2.1
   obtain ⟨h156, hNE⟩ := co1_facts_c13H e
   obtain ⟨w, hw4, hw2, hwc⟩ := exists_order_four_c13
   have htK : t ∈ cent xGmat := Subgroup.mem_centralizer_singleton_iff.2 htx
   have key := @eq_one_or_eq_of_involution_of_quotient (cent xGmat)
     CFSG.Blueprint.NativeSporadic.Co1 _ _ Units.instGroup (CFSG.pCore 2 (cent xGmat)) _ e
     not_dvd_card_pCore_thirteen c13H xH w ⟨t, htK⟩ orderOf_c13H (orderOf_image_c13H e)
-    (fun h => xGmat_ne_one' (congrArg Subtype.val h)) (Subtype.ext xGmat_mul_self')
+    (fun h => M.xGmat_ne_one (congrArg Subtype.val h)) (Subtype.ext Timmesfeld.SporadicBalance.MonsterEleven.xGmat_mul_self)
     xH_mem_pCore
     (fun g => Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 g.2))
     c13H_mul_xH (card_pCore_inf_centralizer_le_two orderOf_c13H) h156 hNE

@@ -343,7 +343,7 @@ theorem outer_involution_classes (hab : a ≠ b) :
       (∃ O : Finset (Fin 24), IsOctad O ∧ ¬ (a ∈ O ∧ b ∈ O) ∧ ∀ x, x ∈ O ↔ i x = x) →
       (∃ O : Finset (Fin 24), IsOctad O ∧ ¬ (a ∈ O ∧ b ∈ O) ∧ ∀ x, x ∈ O ↔ i' x = x) →
         IsConjIn (M2ab a b) i i') := by
-  obtain ⟨τ, hτ, hτ0, hτ1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two a b hab
+  obtain ⟨τ, hτ, hτ0, hτ1⟩ := Monster.Schur.autPerm_maps_two' a b hab
   have hpart1 : ∀ i ∈ M2ab a b, i ∉ M22g a b → orderOf i = 2 →
       ((∀ x : Fin 24, i x ≠ x) ∨
         ∃ O : Finset (Fin 24), IsOctad O ∧ ¬ (a ∈ O ∧ b ∈ O) ∧ ∀ x, x ∈ O ↔ i x = x) := by

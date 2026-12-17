@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.SteinbergR3EUnitaryFieldDescent
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 

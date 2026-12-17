@@ -16,19 +16,6 @@ section Aux
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_of_conjSub_eq' {x : G} {H : Subgroup G} (h : conjSub x H = H) :
-    x ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have : x * y * x⁻¹ ∈ conjSub x H := mul_mem_conjSub hy
-    rwa [h] at this
-  · intro hy
-    have h1 : x * y * x⁻¹ ∈ conjSub x H := by rwa [h]
-    have := mem_conjSub.mp h1
-    simpa [mul_assoc] using this
-
 theorem S_le_normalizer_vBeta (K1 L2 S Zs : Subgroup G) :
     S ≤ Subgroup.normalizer (vBeta K1 L2 S Zs : Set G) := fun _ hs =>
   le_normalizer_conjClosure (conjClosure Zs L2) (K1 ⊔ S) (Subgroup.mem_sup_right hs)
@@ -68,7 +55,7 @@ theorem exists_conjSub_Vf_of_mem_S {s : G} (hs : s ∈ S) (ω : Ω) :
     _ = conjSub (s * (C.D.kf ω : G) * s⁻¹) (conjSub s (conjClosure Zs L2)) :=
         conjSub_mul _ _ _
     _ = conjSub (s * (C.D.kf ω : G) * s⁻¹) (conjClosure Zs L2) := by
-        rw [F7.conjSub_eq_of_mem_normalizer (C.hSV hs)]
+        rw [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (C.hSV hs)]
 
 theorem exists_conjSub_Vf_of_mem_sup {g : G} (hg : g ∈ K1 ⊔ S) (ω : Ω) :
     ∃ ω' : Ω, conjSub g (C.D.Vf (conjClosure Zs L2) ω) = C.D.Vf (conjClosure Zs L2) ω' := by
@@ -86,7 +73,7 @@ theorem mem_kerM {x : G} : x ∈ C.kerM ↔ x ∈ K1 ⊔ S ∧
   unfold kerM
   simp only [Subgroup.mem_inf, Subgroup.mem_iInf]
   exact and_congr_right fun _ => forall_congr' fun ω =>
-    ⟨F7.conjSub_eq_of_mem_normalizer, mem_normalizer_of_conjSub_eq'⟩
+    ⟨SzVB.OddAux.conjSub_eq_of_mem_normalizer', mem_normalizer_of_conjSub_eq152⟩
 
 theorem kerM_le_sup : C.kerM ≤ K1 ⊔ S := fun _ hx => (C.mem_kerM.mp hx).1
 
@@ -195,7 +182,7 @@ theorem commutator_kerM_vBeta_le : ⁅C.kerM, vBeta K1 L2 S Zs⁆ ≤ Zs := by
 
 theorem Vf_pt : C.D.Vf (conjClosure Zs L2) C.D.pt = conjClosure Zs L2 := by
   have h := (C.D.stab (C.D.kf C.D.pt)).mp (C.D.kf_spec C.D.pt)
-  exact F7.conjSub_eq_of_mem_normalizer (C.hVn h)
+  exact SzVB.OddAux.conjSub_eq_of_mem_normalizer' (C.hVn h)
 
 theorem exists_sigma {s : G} (hs : s ∈ S) :
     ∃ (σ : Ω → Ω) (c : Ω → G), (∀ i, c i ∈ Zs) ∧
@@ -255,7 +242,7 @@ theorem mem_kerM_of_fix {i₀ j₀ : Ω} (hij : i₀ ≠ j₀)
   by_cases hω : ω = C.D.pt
   · subst hω
     rw [C.Vf_pt]
-    exact F7.conjSub_eq_of_mem_normalizer (C.hSV hs)
+    exact SzVB.OddAux.conjSub_eq_of_mem_normalizer' (C.hSV hs)
   · have hσω : σ ω = ω := by
       obtain ⟨j, k, hj, hk, hωj, hωk, hjk⟩ := h4 ω hω
       have hG := C.gramRel hij

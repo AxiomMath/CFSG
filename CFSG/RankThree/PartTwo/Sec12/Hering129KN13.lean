@@ -11,6 +11,7 @@ public import CFSG.RankThree.PartTwo.Sec12.Hering129KSub
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KY5
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KYa
 public import CFSG.RankThree.PartTwo.Sec4.Item41Narrow
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13SetupAt_2
 
 public section
 
@@ -91,7 +92,7 @@ theorem gap129EndENotD42_of (hN : Sec11.Item1134E27N) (hST : Sec21.Item1134E27ST
       · exact Or.inr ⟨hm2, ⟨ePC.trans f⟩⟩
     · exfalso
       have hS4 : SectionFourHyp (Y ⧸ aschbacherSolvableCore 3 Y) :=
-        sectionFourHyp_quot_of_mem_thetaComponentsAt h1 hstd.toTheoremFourHyp hx1 hYx
+        Hering129C.sectionFourHyp_quot h1 hstd.toTheoremFourHyp hx1 hYx
       have hp2 : r₀.p = 2 :=
         p_eq_two_of_sectionFourHyp_d4 hS4 (Or.inr ⟨rfl, hr₀, ⟨ePC.trans ee⟩⟩)
       have hlt : ¬ 4 ≤ r₀.card := fun h4 =>

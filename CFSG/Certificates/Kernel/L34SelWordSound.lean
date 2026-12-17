@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.L34NormSound
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourEnumSpec
 import CFSG.Certificates.Kernel.L34KSnd.Tab
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -18,13 +19,13 @@ theorem selK_sound {N M : Nat} {J W : Nat → Nat} {P : Nat → Bool} {ok : Nat 
     (h : selK N J P M W ok = true) {q : Nat} (hq : q < N) (hP : P (J q % 32) = true) :
     ∃ m < M, fget (W m) 0 32 = J q / 32 ∧ ok m (J q / 32) = true := by
   have h1 := CFSG.KS.Raw.Orb.allN_iff.1 h q hq
-  rw [strictB_eq, CFSG.KC.L34KSnd.orB_iff, CFSG.KC.L34KSnd.notB_iff] at h1
+  rw [CFSG.KS.PF.strictB_eqP, Sporadic.Co1.Module.Odd.orB73, U45.notB45] at h1
   rcases h1 with h1 | h1
   · change P (J q % 32) = false at h1
     rw [hP] at h1
     exact absurd h1 (by decide)
-  · obtain ⟨m, hm, hok⟩ := anyN_iff.1 h1
-    rw [CFSG.KC.L34KSnd.andB_iff] at hok
+  · obtain ⟨m, hm, hok⟩ := O8.PA.ctAnyN_iff.1 h1
+    rw [SortTree.andB_true_iff] at hok
     exact ⟨m, hm, Nat.eq_of_beq_eq_true hok.1, hok.2⟩
 
 variable {n w : Nat}
@@ -33,7 +34,7 @@ theorem wordK_succ (c0 c1 len wd acc : Nat) :
     wordK n w c0 c1 (len + 1) wd acc = wordK n w c0 c1 len (wd / 2)
       (pcomp n w (mask w) acc (nIf(Nat.beq (wd % 2) 0, c0, c1))) := by
   change strictN _ _ = _
-  rw [strictN_eq]
+  rw [CFSG.KS.PF.strictN_eqP]
   rfl
 
 theorem wordK_mem {H : Subgroup (Equiv.Perm (Fin n))} {c0 c1 : Nat}
@@ -56,7 +57,7 @@ theorem wordK_mem {H : Subgroup (Equiv.Perm (Fin n))} {c0 c1 : Nat}
     obtain ⟨hLc, gL, hgL, hrL⟩ := hL
     obtain ⟨ga, hga, hra⟩ := hg
     refine ih _ _ (canonK_pcomp ha hLc) ⟨ga * gL, H.mul_mem hga hgL, ?_⟩
-    rw [← CFSG.KC.L34KSnd.comp_unpack' ha hLc]
+    rw [← KD.LQT.HO.comp_unp ha hLc]
     exact hra.comp hrL
 
 theorem wordK_rep {H : Subgroup (Equiv.Perm (Fin n))} {c0 c1 : Nat}
@@ -66,7 +67,7 @@ theorem wordK_rep {H : Subgroup (Equiv.Perm (Fin n))} {c0 c1 : Nat}
     ∃ g ∈ H, TabRep (unpack n w G) g := by
   have hsz := CFSG.KC.L34KSnd.canon_sz h0
   obtain ⟨-, hg⟩ := wordK_mem h0 h1 g0 g1 len wd (pidn n w) (CFSG.KC.L34KSnd.canon_pidn hsz)
-    ⟨1, H.one_mem, by rw [← CFSG.KC.L34KSnd.idTab_unpack' hsz]; exact TabRep.idTab⟩
+    ⟨1, H.one_mem, by rw [← PEnum.idTab_unpack hsz]; exact TabRep.idTab⟩
   rwa [hw] at hg
 
 end CFSG.KC.L34SelWord

@@ -6,6 +6,13 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalCommutatorRot
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapPair
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCatTypeDetOrders
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -45,22 +52,6 @@ theorem factorization_two_ordD_four_two : (CFSG.Open.ordD 4 2).factorization 2 =
 theorem five_dvd_ordD_four_two : 5 ∣ CFSG.Open.ordD 4 2 := by
   decide +kernel
 
-theorem center_eq_bot_of_isSimpleGroup_noncomm {X : Type*} [Group X] [IsSimpleGroup X]
-    (hnc : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    exact hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top a) b).symm
-
-theorem one_le_fieldExponent_of_card_eq_two_pow {K : Type} [Field K] [Finite K] {f : ℕ}
-    (hK : Nat.card K = 2 ^ f) : 1 ≤ f := by
-  rcases Nat.eq_zero_or_pos f with rfl | h
-  · rw [pow_zero] at hK
-    have h1 : 1 < Nat.card K := Finite.one_lt_card
-    omega
-  · exact h
-
 theorem factorization_two_card_sl2 {K : Type} [Field K] [Finite K] {f : ℕ}
     (hK : Nat.card K = 2 ^ f) (hf : 1 ≤ f) :
     (Nat.card (Matrix.SpecialLinearGroup (Fin 2) K)).factorization 2 = f := by
@@ -78,11 +69,11 @@ theorem factorization_two_card_sl2 {K : Type} [Field K] [Finite K] {f : ℕ}
   have hodd0 : (((2 ^ f) ^ 2 - 1)).factorization 2 = 0 := by
     refine Nat.factorization_eq_zero_of_not_dvd (fun h2 => ?_)
     have hodd : Odd (((2 ^ f) ^ 2) - 1) := by
-      have h := CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one (f := f) (n := 2)
+      have h := odd_pow_sub_one_two_pow (n := f) (j := 2)
         hf (by norm_num)
       simpa using h
     exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2)
-  rw [Nat.factorization_mul (by positivity) hne, Finsupp.add_apply, hpow, hodd0, add_zero]
+  rw [Nat.factorization_mul (by positivity) hne, add_apply, hpow, hodd0, add_zero]
 
 theorem exists_threeSingular_of_four_le {K : Type} [Field K] [Finite K] [CharP K 2]
     {W : Type} [AddCommGroup W] [Module K W] [FiniteDimensional K W]
@@ -129,7 +120,7 @@ theorem d42_orthogonal_high
   have hqs : CFSG.IsQuasisimple ↥(orthDerived R) :=
     CFSG.RankThree.PartOne.KCOrthogonal.isQuasisimple_orthDerived hR hT
   have hMtop : M = ⊤ :=
-    CFSG.ComponentClassification.RestrictedStd.Spor.eq_top_of_isComponent_of_isQuasisimple hqs hM
+    ComponentClassification.OddSelector.eq_top_of_isComponent_quasisimple hqs hM
   have hZ : Subgroup.center ↥(orthDerived R) = ⊥ :=
     CFSG.RankThree.PartOne.center_orthDerived_eq_bot hR hT
   have hN : Nat.card (↥M ⧸ Subgroup.center ↥M) = CFSG.Open.ordD 4 2 :=
@@ -234,11 +225,11 @@ theorem d42_orthogonal_minus_four
   have hnonab' : ∃ a b : ↥(orthDerived R), a * b ≠ b * a := by
     simpa only [not_forall] using hnonab
   have hZ : Subgroup.center ↥(orthDerived R) = ⊥ :=
-    center_eq_bot_of_isSimpleGroup_noncomm hnonab'
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab'
   have hqs : CFSG.IsQuasisimple ↥(orthDerived R) :=
-    CFSG.RankThree.PartOne.KCOrthogonal.isQuasisimple_of_simple_nonabelian hnonab
+    Timmesfeld.CrossChar.isQuasisimple_of_simple_nonabelian hnonab
   have hMtop : M = ⊤ :=
-    CFSG.ComponentClassification.RestrictedStd.Spor.eq_top_of_isComponent_of_isQuasisimple hqs hM
+    ComponentClassification.OddSelector.eq_top_of_isComponent_quasisimple hqs hM
   have hcardN : Nat.card ↥(orthDerived R) = CFSG.Open.ordD 4 2 :=
     card_orthDerived_of_top hcat hMtop hZ
   obtain ⟨E, _, _, D, ψ, ρ, -, -, -, hrange, hcardρ⟩ := h4 hdim
@@ -265,11 +256,11 @@ theorem d42_orthogonal_minus_four
     have hodd0 : (((2 ^ f) ^ 4 - 1)).factorization 2 = 0 := by
       refine Nat.factorization_eq_zero_of_not_dvd (fun h2 => ?_)
       have hodd : Odd (((2 ^ f) ^ 4) - 1) := by
-        have h := CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one (f := f) (n := 4)
+        have h := odd_pow_sub_one_two_pow (n := f) (j := 4)
           hf (by norm_num)
         simpa using h
       exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2)
-    rw [Nat.factorization_mul (by positivity) hne, Finsupp.add_apply, hpow, hodd0, add_zero]
+    rw [Nat.factorization_mul (by positivity) hne, add_apply, hpow, hodd0, add_zero]
   have hfacN : (CFSG.Open.ordD 4 2).factorization 2 = 2 * f := by
     rw [← hcardN]
     exact hfac
@@ -299,11 +290,11 @@ theorem d42_orthogonal_minus_six
   have hnonab' : ∃ a b : ↥(orthDerived R), a * b ≠ b * a := by
     simpa only [not_forall] using hnonab
   have hZ : Subgroup.center ↥(orthDerived R) = ⊥ :=
-    center_eq_bot_of_isSimpleGroup_noncomm hnonab'
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab'
   have hqs : CFSG.IsQuasisimple ↥(orthDerived R) :=
-    CFSG.RankThree.PartOne.KCOrthogonal.isQuasisimple_of_simple_nonabelian hnonab
+    Timmesfeld.CrossChar.isQuasisimple_of_simple_nonabelian hnonab
   have hMtop : M = ⊤ :=
-    CFSG.ComponentClassification.RestrictedStd.Spor.eq_top_of_isComponent_of_isQuasisimple hqs hM
+    ComponentClassification.OddSelector.eq_top_of_isComponent_quasisimple hqs hM
   have hcardN : Nat.card ↥(orthDerived R) = CFSG.Open.ordD 4 2 :=
     card_orthDerived_of_top hcat hMtop hZ
   obtain ⟨E, _, _, D, ψ, ρ, -, -, -, hrange, hcardρ⟩ := h6 hdim
@@ -334,15 +325,15 @@ theorem d42_orthogonal_minus_six
               (by norm_num : 1 ≤ 4)
       exact (Nat.sub_pos_of_lt h2).ne'
     have h2odd : Odd (((2 ^ f) ^ 2) - 1) := by
-      have h := CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one (f := f) (n := 2)
+      have h := odd_pow_sub_one_two_pow (n := f) (j := 2)
         hf (by norm_num)
       simpa using h
     have h3odd : Odd (((2 ^ f) ^ 3) + 1) := by
-      have h := CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_add_one (f := f) (n := 3)
+      have h := LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one (a := f) (j := 3)
         hf (by norm_num)
       simpa using h
     have h4odd : Odd (((2 ^ f) ^ 4) - 1) := by
-      have h := CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one (f := f) (n := 4)
+      have h := odd_pow_sub_one_two_pow (n := f) (j := 4)
         hf (by norm_num)
       simpa using h
     have hodd : Odd ((((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 + 1)) * ((2 ^ f) ^ 4 - 1)) :=
@@ -351,7 +342,7 @@ theorem d42_orthogonal_minus_six
         (2 ^ f) ^ 6 * ((((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 + 1)) * ((2 ^ f) ^ 4 - 1)) := by
       ring_nf
     rw [hassoc, Nat.factorization_mul (by positivity) hodd.pos.ne']
-    simp only [Finsupp.add_apply]
+    simp only [add_apply]
     rw [Nat.factorization_eq_zero_of_not_dvd
       (fun h => (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h)), add_zero]
     rw [show (2 ^ f) ^ 6 = 2 ^ (f * 6) by rw [pow_mul],
@@ -385,7 +376,7 @@ theorem d42_orthogonal_split_six
   have hqs : CFSG.IsQuasisimple ↥(orthDerived R) :=
     CFSG.RankThree.PartOne.KCOrthogonal.isQuasisimple_orthDerived hR hT
   have hMtop : M = ⊤ :=
-    CFSG.ComponentClassification.RestrictedStd.Spor.eq_top_of_isComponent_of_isQuasisimple hqs hM
+    ComponentClassification.OddSelector.eq_top_of_isComponent_quasisimple hqs hM
   have hZ : Subgroup.center ↥(orthDerived R) = ⊥ :=
     CFSG.RankThree.PartOne.center_orthDerived_eq_bot hR hT
   have hcardN : Nat.card ↥(orthDerived R) = CFSG.Open.ordD 4 2 :=
@@ -410,11 +401,11 @@ theorem d42_orthogonal_split_six
     have hprod_odd : Odd (∏ j ∈ Finset.Icc 2 4, ((2 ^ f) ^ j - 1)) := by
       refine Finset.prod_induction _ _ (fun a b ha hb => ha.mul hb) odd_one ?_
       intro j hj
-      exact CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one hf (by
+      exact odd_pow_sub_one_two_pow hf (by
         have := (Finset.mem_Icc.mp hj).1
         omega)
     rw [Nat.factorization_mul (by positivity) hprod_odd.pos.ne']
-    simp only [Finsupp.add_apply]
+    simp only [add_apply]
     rw [Nat.factorization_eq_zero_of_not_dvd
       (fun h => (Nat.not_even_iff_odd.mpr hprod_odd) (even_iff_two_dvd.mpr h)), add_zero]
     rw [show (2 ^ f) ^ 6 = 2 ^ (f * 6) by rw [pow_mul],
@@ -503,7 +494,7 @@ theorem d42_orthogonal_split_four_big
     · exact hF _ (Or.inr rfl) h
   have hcenterM : Subgroup.center ↥M = ⊥ := by
     have hcen := Subgroup.map_center_eq e1
-    rw [CFSG.Timmesfeld.RankOne.center_SL2_eq_bot] at hcen
+    rw [center_sl_eq_bot] at hcen
     exact (Subgroup.map_eq_bot_iff_of_injective (Subgroup.center ↥M) e1.injective).mp hcen
   have hcardMZ : Nat.card (↥M ⧸ Subgroup.center ↥M) = Nat.card ↥M := by
     rw [hcenterM]
@@ -573,7 +564,7 @@ theorem d42_orthogonal_layer
     (hcat : IsCatalogLieIso (↥M ⧸ Subgroup.center ↥M) IsD42Index) :
     f = 1 ∧ Module.finrank K W = 8 := by
   classical
-  have hf : 1 ≤ f := one_le_fieldExponent_of_card_eq_two_pow hK
+  have hf : 1 ≤ f := one_le_of_card_field hK
   obtain ⟨n, hdim⟩ :=
     CFSG.ComponentClassification.UnbalancedCatalog.even_finrank_of_charTwo R hR
   rcases Nat.lt_or_ge n 2 with hn2 | hn2

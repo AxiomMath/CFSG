@@ -6,18 +6,11 @@ public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Tactic.Basify
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_19
 
 public section
 namespace CFSG.KS.LyOm.SB2
 open CFSG.KC.LyOm CFSG.KC.Ord CFSG.KC.LL CFSG.KS.LyOm
-
-private theorem strictN_eq' (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem bEnt_eq (X i j : ℕ) : bEnt X i j = X / 2 ^ (1332 * i + 12 * j) % 2 ^ 12 := by
-  unfold bEnt fldW
-  show (X >>> (1332 * i + 12 * j)) &&& ((1 <<< 12) - 1) = _
-  rw [Nat.shiftLeft_eq, one_mul, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
 
 private theorem bEnt_lt (X i j : ℕ) : bEnt X i j < 2 ^ 12 := by
   rw [bEnt_eq]; exact Nat.mod_lt _ (by positivity)
@@ -39,7 +32,7 @@ private theorem fTr_eq (X : ℕ) : fTr X = outer X 111 := by
     | zero => rfl
     | succ n ih =>
       show CFSG.KC.Loop.strictN _ _ = _
-      rw [strictN_eq', ih]; rfl
+      rw [Ord.strictN_eqO, ih]; rfl
   exact h 111
 
 private theorem tb_shift (a s b : ℕ) (ha : a < 2 ^ 12) (J i : ℕ) (hs : s = 1332 * J + 12 * i)

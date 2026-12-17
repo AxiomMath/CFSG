@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveQuot
+import Mathlib.GroupTheory.Perm.ViaEmbedding
 
 public section
 
@@ -22,7 +23,7 @@ theorem cycleType_eq_singleton_five {x : Perm (Fin 10)} (hx : orderOf x = 5)
     · exact h
   have hsum : x.cycleType.sum ≤ 10 := by
     rw [sum_cycleType]
-    simpa using Finset.card_le_univ x.support
+    simpa using Finset.card_le_univ x.supportFinset
   obtain ⟨m, hm⟩ : ∃ m, x.cycleType = Multiset.replicate m 5 :=
     ⟨_, Multiset.eq_replicate_card.2 hall⟩
   rcases m with _ | _ | _ | m

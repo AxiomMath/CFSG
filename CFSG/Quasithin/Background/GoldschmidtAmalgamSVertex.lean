@@ -40,6 +40,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -56,12 +57,12 @@ theorem card_modEq_fixed {G : Type*} [Group G] (Q : Subgroup G) [Q.Normal] [Fini
   let σ : Perm Q := MulAut.toPerm Q (MulAut.conjNormal x)
   have hσ : σ ^ 3 ^ 1 = 1 := by
     rw [pow_one, ← map_pow, ← map_pow, hx, map_one, map_one]
-  have key := Equiv.Perm.card_compl_support_modEq hσ
-  have h2 : Nat.card {q : Q // x * (q : G) * x⁻¹ = q} = ((Equiv.Perm.support σ)ᶜ).card := by
+  have key := Equiv.Perm.card_compl_supportFinset_modEq hσ
+  have h2 : Nat.card {q : Q // x * (q : G) * x⁻¹ = q} = ((Equiv.Perm.supportFinset σ)ᶜ).card := by
     rw [Nat.card_eq_fintype_card, ← Fintype.card_coe]
     apply Fintype.card_congr
     exact Equiv.subtypeEquivRight (fun q => by
-      simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not]
+      simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not]
       change x * (q : G) * x⁻¹ = q ↔ MulAut.conjNormal x q = q
       rw [Subtype.ext_iff, MulAut.conjNormal_apply])
   rw [h2, Nat.card_eq_fintype_card]
@@ -187,12 +188,6 @@ theorem eq_one_of_normalizes (hQ : Nat.card Q = 4) (hQe : ∀ q ∈ Q, q * q = 1
     calc y * q * y⁻¹ = q * y * y⁻¹ := by rw [this]
       _ = q := by group
   exact hfix q hq hcomm
-
-theorem factorization_24 : (24 : ℕ).factorization 3 = 1 := by
-  have h := Nat.factorization_mul (show (3 : ℕ) ≠ 0 by norm_num) (show (8 : ℕ) ≠ 0 by norm_num)
-  rw [show (24 : ℕ) = 3 * 8 by norm_num, h, Finsupp.add_apply,
-    Nat.Prime.factorization_self Nat.prime_three,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem vertex_four (hQ : Nat.card Q = 4) (hQe : ∀ q ∈ Q, q * q = 1)
     (hC : ∀ g : G, (∀ q ∈ Q, g * q = q * g) → g ∈ Q) (hG : Nat.card G = 24) :
@@ -377,19 +372,5 @@ theorem exp_two_of_card_four (hQ : Nat.card Q = 4) (hG3 : 3 ∣ Nat.card G)
   exact hu1 (hfix u huQ hcu)
 
 end Exponent
-
-theorem eq_of_card_le_two {G : Type*} [Group G] [Finite G] (hG : Nat.card G ≤ 2) {a b : G}
-    (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  classical
-  by_contra hab
-  have : Fintype G := Fintype.ofFinite G
-  have h3 : ({1, a, b} : Finset G).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair hab]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨fun h => ha h.symm, fun h => hb h.symm⟩
-  have h4 : ({1, a, b} : Finset G).card ≤ Nat.card G := by
-    rw [Nat.card_eq_fintype_card]
-    exact Finset.card_le_univ _
-  omega
 
 end CFSG.Quasithin.F6.GoldAmS

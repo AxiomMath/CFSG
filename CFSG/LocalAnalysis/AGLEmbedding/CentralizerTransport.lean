@@ -217,17 +217,6 @@ theorem exists_inf_centralizer_le [Fact p.Prime] {P D : Subgroup G} (hD : IsElem
   exact Subgroup.mem_centralizer_iff.mpr fun d hd =>
     Subgroup.mem_centralizer_singleton_iff.mp (hDx hd)
 
-omit [Finite G] in
-theorem centralizer_singleton_ne_top (hs : IsSimpleGroup G) (hnab : ∃ a b : G, a * b ≠ b * a)
-    {z : G} (hz : z ≠ 1) : Subgroup.centralizer ({z} : Set G) ≠ ⊤ := by
-  intro htop
-  have hzZ : z ∈ Subgroup.center G := Subgroup.mem_center_iff.mpr fun g =>
-    Subgroup.mem_centralizer_singleton_iff.mp (htop ▸ Subgroup.mem_top g)
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center G) with hZ | hZ
-  · exact hz (Subgroup.mem_bot.mp (hZ ▸ hzZ))
-  · obtain ⟨a, b, hab⟩ := hnab
-    exact hab (Subgroup.mem_center_iff.mp (hZ ▸ Subgroup.mem_top b) a)
-
 end Elements
 
 theorem D1Extremal.exists_reduced_centralizer_data {G : Type} [Group G] [Finite G] {p : ℕ}

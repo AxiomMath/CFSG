@@ -6,6 +6,7 @@ public import CFSG.GroupTheory.PrimeCorefreeQuasisimple
 public import CFSG.Walter.AStar.Subnormal
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -15,15 +16,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.RankThree.GF2n CFSG.LocalCores
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {M V : Subgroup G}
-
-omit [Finite G] in
-private theorem mul_ne_one_of_mem_of_components {X Y : Subgroup G} (hinf : X ⊓ Y = ⊥)
-    {a b : G} (ha : a ∈ X) (hb : b ∈ Y) (ha1 : a ≠ 1) : a * b ≠ 1 := by
-  intro h
-  have haY : a ∈ Y := by
-    have h' : a = b⁻¹ := eq_inv_of_mul_eq_one_left h
-    rw [h']; exact Y.inv_mem hb
-  exact ha1 (Subgroup.mem_bot.mp (hinf ▸ Subgroup.mem_inf.mpr ⟨ha, haY⟩))
 
 omit [Finite G] in
 private theorem exists_conjSubgroup_ne_of_not_le_normalizer {H P : Subgroup G}
@@ -399,7 +391,7 @@ private theorem only_two_components_setup (h : Hyp M V) (hV : 4 ≤ Nat.card V)
     simpa [mul_inv_rev, inv_inv] using h2
   have ht2ne : t * t ≠ 1 := by
     rw [ht_sq]
-    exact mul_ne_one_of_mem_of_components
+    exact dec_mul_ne_one
       ((components_commute_inf hF hX hY' hXY').2)
       (X.mul_mem (X.inv_mem hsX) (X.inv_mem hsX))
       (Y'.mul_mem hsxY' hsxY') hinv2
@@ -478,7 +470,7 @@ private theorem sq_eq_one_of_mem_sylow_inf_component (h : Hyp M V) (hV : 4 ≤ N
   have hpair : s * s * ((x * s * x⁻¹) * (x * s * x⁻¹)) = 1 := by
     rw [← hdiag]
     exact hf2
-  exact mul_ne_one_of_mem_of_components
+  exact dec_mul_ne_one
     ((components_commute_inf hF hX hY' hXY').2)
     (X.mul_mem hsX hsX) (Y'.mul_mem hsxY hsxY) hs2 hpair
 
@@ -873,8 +865,8 @@ private theorem commutator_Pc_sylow_inf_layer_aux (h : Hyp M V) (hV : 4 ≤ Nat.
     rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup]
     change Subgroup.map (MulAut.conj m).toMonoidHom V ⊔
       Subgroup.map (MulAut.conj m).toMonoidHom PS = V ⊔ PS
-    rw [Quasithin.MS93.map_conj_eq_of_mem_normalizer (h.le_normalizer hm),
-      Quasithin.MS93.map_conj_eq_of_mem_normalizer (hM_PS hm)]
+    rw [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (h.le_normalizer hm),
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hM_PS hm)]
   have hmax : V ⊔ PS ≤ V :=
     h.maxAb.le_of_ge ⟨hVPS_M, hM_VPS, hVPS_ab⟩ le_sup_left
   have hPS_le_V : PS ≤ V := le_sup_right.trans hmax

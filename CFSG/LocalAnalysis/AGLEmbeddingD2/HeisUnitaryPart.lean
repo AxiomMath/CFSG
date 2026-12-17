@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HeisUnitaryArith
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.PartStab
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.SquareUnitary
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

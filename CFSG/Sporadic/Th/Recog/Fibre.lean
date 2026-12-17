@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.ML1.Gri
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.ML1.CompatC
 public import CFSG.LocalAnalysis.ComponentClassification.BMCaseExtraspecial
 public import CFSG.RankThree.Literature.FSmithInvolution
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 
@@ -33,8 +35,8 @@ theorem eQM_val (x : ↥(Max3.Q.subgroupOf Max3.M)) :
 
 private theorem isExtraspecial_Q_M :
     IsExtraspecialPGroup 2 ↥(Max3.Q.subgroupOf Max3.M) :=
-  CFSG.LargeExtraspecial.isExtraspecialPGroup_of_mulEquiv
-    (P := ↥Max3.Q) (R := ↥(Max3.Q.subgroupOf Max3.M)) eQM.symm Max3.isExtraspecialPGroup_Q
+  RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
+    (M := ↥Max3.Q) (N := ↥(Max3.Q.subgroupOf Max3.M)) eQM.symm Max3.isExtraspecialPGroup_Q
 
 theorem mem_toSetting_Q_iff (S : ThSetting G) (x : S.toSetting.M) :
     x ∈ S.toSetting.Q ↔ (x : G) ∈ S.Q := by
@@ -394,7 +396,7 @@ private theorem fibreHqf : ∀ u : Additive (Group.Abelianization ↥(Max3.Q.sub
       · intro h
         exact eQM.injective (by rw [map_one]; exact h)
     rw [hx1, hsq, hfin]
-  rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases (qf v) with h0 | h1
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (qf v) with h0 | h1
   · rw [ite_eq_left (hiff.mpr h0), h0]
   · rw [ite_eq_right (fun hx => by rw [hiff.mp hx] at h1; exact absurd h1 (by decide)), h1]
 

@@ -223,3 +223,69 @@ termination_by levels.size - l
 @[expose] def co2ChainCertOK (_ : Unit := ()) : Bool := chainCheck 8 && stabCheck
 
 end CFSG.Monster.B.Co2.Native
+
+end
+
+namespace CFSG.KC.CosetJ.ModelKS
+open CFSG.Monster.B.Co2.Native
+
+public theorem allLt_iffM {n : Nat} {p : Nat → Bool} :
+    allLt n p = true ↔ ∀ i < n, p i = true := by
+  unfold allLt
+  rw [Nat.all_eq_finRange_all, List.all_eq_true]
+  constructor
+  · intro h i hi
+    exact h ⟨i, hi⟩ (List.mem_finRange _)
+  · intro h i _
+    exact h i i.2
+
+end CFSG.KC.CosetJ.ModelKS
+
+namespace CFSG.KC.YModel.Sem
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+
+public theorem invCand_eq_foldl (n : Nat) (t : Array Nat) :
+    invCand n t = (List.range n).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0) := by
+  unfold invCand
+  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', List.forIn_pure_yield_eq_foldl,
+    Std.Legacy.Range.size]
+  simp only [Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, bind_pure, List.range_eq_range']
+  rfl
+
+end CFSG.KC.YModel.Sem
+
+namespace CertificateChecks.KernelSpor.OddCore
+open CFSG.Monster.B.Co2.Native
+
+public theorem _root_.CFSG.KS.PK.idA_get' {n i : Nat} (hi : i < n) : (idA n)[i]! = i := by
+  rw [getElem!_pos (idA n) i (by simp [idA, hi])]
+  simp [idA]
+
+end CertificateChecks.KernelSpor.OddCore
+
+namespace CFSG.KS.SporSch
+open CFSG.Monster.B.Co2.Native
+
+public theorem _root_.CFSG.Sporadic.FischerOddCore.SearchSpec.compA_size (n : Nat) (t u : Array Nat) : (compA n t u).size = n := by
+  simp only [compA, Array.size_ofFn]
+
+end CFSG.KS.SporSch
+
+namespace CFSG.KS.Raw
+open CFSG.Monster.B.Co2.Native
+
+public theorem _root_.CFSG.KS.SporSch.size_wordA (n : Nat) (S Sinv : Array (Array Nat)) (wd : List Int) :
+    (wordA n S Sinv wd).size = n := by
+  cases wd <;> simp [wordA, idA, compA]
+
+end CFSG.KS.Raw
+
+namespace CFSG.KC.LQT.Cov.T
+open CFSG.Monster.B.Co2.Native
+
+public theorem compA_getElem {n i : Nat} {t u : Array Nat} (h : i < (compA n t u).size) :
+    (compA n t u)[i] = t[u[i]!]! := by
+  simp [compA]
+
+end CFSG.KC.LQT.Cov.T

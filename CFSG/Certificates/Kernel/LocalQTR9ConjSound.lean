@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.LocalQTR9CodeSound
 public import CFSG.Certificates.Kernel.LocalQTSmallSound
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -91,7 +94,7 @@ theorem eqL_iff : ∀ l m : List ℕ, eqL l m = true ↔ l = m
   | _ :: _, [] => by simp [eqL]
   | x :: l, y :: m => by
     change andB (Nat.beq x y) (eqL l m) = true ↔ _
-    rw [P.andB_iff, P.beq_iff, eqL_iff l m, List.cons.injEq]
+    rw [P.andB_iff, beq_eq_true, eqL_iff l m, List.cons.injEq]
 
 theorem getL_eq : ∀ (l : List ℕ) (i : ℕ), getL l i = l.getD i 0
   | [], _ => rfl
@@ -148,7 +151,7 @@ theorem testBit_mN (f : ℕ → Bool) : ∀ (l : List ℕ) (i : ℕ), i < l.leng
 
 theorem bit_maskL (l : List ℕ) (f : ℕ → Bool) {i : ℕ} (hi : i < l.length)
     (hf : f (getL l i) = true) : Nat.blt 0 (Nat.land (maskL l f) (Nat.shiftLeft 1 i)) = true := by
-  rw [P.bit_eq, maskL, maskRec_eq, pow_zero, one_mul]
+  rw [CoPair.blt_land_shiftLeft, maskL, maskRec_eq, pow_zero, one_mul]
   rw [getL_eq] at hf
   exact testBit_mN f l i hi hf
 

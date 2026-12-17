@@ -69,11 +69,6 @@ theorem exists_mulAut_apply_sp4T_eq {x : StatedSp 2 F} (hx3 : x ^ 3 = 1) (hx1 : 
   · obtain ⟨g, rfl⟩ := exists_conj_eq_sp4T hx3 hx1 hN
     exact ⟨MulAut.conj g, rfl⟩
 
-omit [Finite F] in
-theorem center_statedSp_eq_bot : Subgroup.center (StatedSp 2 F) = ⊥ := by
-  rw [CFSG.LieType.Universal.Symplectic.center_eq,
-    CFSG.LieType.SteinbergBR.EvenSp.statedScalars_subgroupOf_statedSp (by norm_num)]
-
 theorem nonempty_perfectResidual_centralizer_mulEquiv_sl2_of_pow_three (hF : 4 ≤ Nat.card F)
     {M : Type*} [Group M] (ψ : StatedSp 2 F ≃* M) {y : M} (hy3 : y ^ 3 = 1) (hy1 : y ≠ 1) :
     Nonempty (inSubgroup perfectResidual (Subgroup.centralizer {y}) ≃* SL(2, F)) := by

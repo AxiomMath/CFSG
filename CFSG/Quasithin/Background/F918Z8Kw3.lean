@@ -35,15 +35,6 @@ theorem nl3w_two_dvd_index {H : Subgroup W} (hW : Nat.card W = 8) (hH : H ≠ �
   rw [hk']
   exact dvd_pow_self 2 hk0
 
-omit [Finite W] in
-theorem nl3w_fixV_ne_top {E : Subgroup (MulAut W)} (hE1 : E ≠ ⊥) : fixV E ≠ ⊤ := by
-  intro htop
-  obtain ⟨⟨g, hg⟩, hne⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hE1
-  apply hne
-  apply Subtype.ext
-  ext w
-  exact (mem_fixV.1 (htop ▸ Subgroup.mem_top w)) g hg
-
 theorem natL3_weight {L E : Subgroup (MulAut W)} (hnat : BinaryNaturalSL L ⊤ ⊥ 3 1)
     (hE : IsElemAbelian2 E) (hE1 : E ≠ ⊥) : rk ↥E ≤ 2 * rkIdx (fixV E) := by
   obtain ⟨e₀⟩ := nl3w_equiv hnat
@@ -84,7 +75,7 @@ theorem natL3_weight {L E : Subgroup (MulAut W)} (hnat : BinaryNaturalSL L ⊤ �
     unfold rkIdx
     rw [Nat.padicValNat_def]
     exact one_le_multiplicity_of_dvd (Subgroup.index_ne_zero_of_finite)
-      (nl3w_two_dvd_index hW (nl3w_fixV_ne_top hE1))
+      (nl3w_two_dvd_index hW (LocalAnalysis.UniquenessCase.PartTwo.fixV_ne_top hE1))
   omega
 
 end CFSG.Quasithin

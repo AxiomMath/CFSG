@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3A75D4Sub
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SubSec31TwoAux
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3A75D4Cover
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 
 public noncomputable section
 
@@ -13,20 +19,6 @@ open scoped MatrixGroups commutatorElement
 
 namespace F3D4
 
-theorem sl2_center_cases {K : Type} [Field K] {z : SL(2, K)} (hz : z ∈ center SL(2, K)) :
-    z = 1 ∨ z = -1 := by
-  obtain ⟨r, hr, hrz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hz
-  rw [Fintype.card_fin] at hr
-  have h2 : r * r = 1 := by rw [← sq]; exact hr
-  rcases mul_self_eq_one_iff.mp h2 with h | h
-  · left
-    apply Subtype.ext
-    rw [← hrz, h, map_one, Matrix.SpecialLinearGroup.coe_one]
-  · right
-    apply Subtype.ext
-    rw [← hrz, h, map_neg, map_one, Matrix.SpecialLinearGroup.coe_neg,
-      Matrix.SpecialLinearGroup.coe_one]
-
 @[expose] def slTwoEquivZModThree {K : Type} [Field K] [Fintype K] (hK : Fintype.card K = 3) :
     SL(2, K) ≃* SL(2, ZMod 3) :=
   { toFun := Matrix.SpecialLinearGroup.map
@@ -36,19 +28,12 @@ theorem sl2_center_cases {K : Type} [Field K] {z : SL(2, K)} (hz : z ∈ center 
     right_inv := fun g => by ext i j; simp
     map_mul' := map_mul _ }
 
-theorem isQuasisimple_sl2 {K : Type} [Field K] [Finite K] (h4 : 4 ≤ Nat.card K) :
-    IsQuasisimple SL(2, K) :=
-  CFSG.GH74.GLS.Stage2.Signalizer.Odd87.isQuasisimple_special_linear_two h4
-
 theorem sl23_exists_pair : ∃ a b : SL23, a ^ 2 = -1 ∧ b ^ 2 = -1 ∧ (b⁻¹ * a) ^ 2 = -1 := by
-  decide +kernel
-
-theorem sl23_pow_four_mul : ∀ a b : SL23, a ^ 4 = 1 → b ^ 4 = 1 → (a * b) ^ 4 = 1 := by
   decide +kernel
 
 @[expose] def sl23Q8 : Subgroup SL23 where
   carrier := {g | g ^ 4 = 1}
-  mul_mem' := fun {a b} ha hb => sl23_pow_four_mul a b ha hb
+  mul_mem' := fun {a b} ha hb => sl23_mul_pow_four a b ha hb
   one_mem' := one_pow 4
   inv_mem' := fun {a} ha => by
     change a⁻¹ ^ 4 = 1
@@ -59,13 +44,6 @@ instance sl23Q8_normal : sl23Q8.Normal :=
     change (g * n * g⁻¹) ^ 4 = 1
     rw [conj_pow, show n ^ 4 = 1 from hn, mul_one, mul_inv_cancel]⟩
 
-theorem not_isSolvable_of_isPerfect {G : Type*} [Group G] [Nontrivial G]
-    (hG : Group.IsPerfect G) : ¬ Group.IsSolvable G := by
-  intro hs
-  have h := Group.IsSolvable.commutator_lt_top_of_nontrivial (G := G)
-  rw [Group.isPerfect_def.mp hG] at h
-  exact lt_irrefl _ h
-
 variable {Q : Type} [Group Q] [Finite Q] {L M : Subgroup Q} {t : Q}
 
 omit [Finite Q] in
@@ -75,9 +53,9 @@ theorem normalizer_le_normalizer_map {D : Subgroup ↥L} [D.Characteristic] :
   rw [mem_normalizer_iff]
   intro y
   constructor
-  · exact conj_mem_map_of_characteristic hg
+  · exact comp618_conj_mem_map_of_characteristic hg
   · intro hy
-    have h1 := conj_mem_map_of_characteristic (inv_mem hg) hy
+    have h1 := comp618_conj_mem_map_of_characteristic (inv_mem hg) hy
     rwa [show g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y by group] at h1
 
 variable {S : Type} [Group S]
@@ -112,7 +90,7 @@ theorem false_of_ker_trivial (htL : t ∈ L) (hM : IsSolvableTwoComponentIn M (c
     exact hinj g (c.ker_le hg) hg
   set A := normalizer (L : Set Q) ⊓ centralizer ({t} : Set Q) with hA
   have hMA : M ≤ A := le_inf hMN hM.1
-  have hMs : (M.subgroupOf A).IsSubnormal := F3L226.isSubnormal_subgroupOf_mono inf_le_right hM.2.1
+  have hMs : (M.subgroupOf A).IsSubnormal := isSubnormal_subgroupOf_mono inf_le_right hM.2.1
   set U := (center ↥L).map L.subtype with hU
   have hUA : U ≤ A := by
     rintro _ ⟨z, hz, rfl⟩
@@ -143,7 +121,7 @@ theorem false_of_ker_trivial (htL : t ∈ L) (hM : IsSolvableTwoComponentIn M (c
     have h1 := hcomm (commutator_mem_commutator (hθcen z hz) (mem_zpowers m))
     refine ⟨(mem_inf.mp h1).1, (mem_inf.mp h1).2, ?_⟩
     rw [commutatorElement_coe_eq (hMN hm) hα z]
-    have hzα : z * (α z)⁻¹ ∈ center S := mul_mem hz (inv_mem (Cover.mem_center_map α hz))
+    have hzα : z * (α z)⁻¹ ∈ center S := mul_mem hz (inv_mem (aut_mem_center α hz))
     apply orderOf_eq_prime
     · rw [sq, ← Subgroup.coe_mul, ← map_mul, hZ2 _ hzα, map_one, Subgroup.coe_one]
     · intro h
@@ -153,7 +131,7 @@ theorem false_of_ker_trivial (htL : t ∈ L) (hM : IsSolvableTwoComponentIn M (c
       calc α z = (z * (α z)⁻¹)⁻¹ * z := by group
         _ = z := by rw [h3, inv_one, one_mul]
   obtain ⟨hw1M, hw1U, hw1⟩ := hw z₀ hz₀ hαz
-  have hz₁ : α z₀ ∈ center S := Cover.mem_center_map α hz₀
+  have hz₁ : α z₀ ∈ center S := aut_mem_center α hz₀
   have hαz' : α (α z₀) ≠ α z₀ := fun h => hαz (α.injective h)
   obtain ⟨hw2M, hw2U, hw2⟩ := hw (α z₀) hz₁ hαz'
   obtain ⟨k, hk⟩ := hU2 ⟨_, mul_mem hw1U hw2U⟩
@@ -165,7 +143,7 @@ theorem false_of_ker_trivial (htL : t ∈ L) (hM : IsSolvableTwoComponentIn M (c
   have h4 := hθinj (Subtype.ext heq)
   apply hαz2
   have hi1 : (α z₀)⁻¹ = α z₀ := inv_eq_of_mul_eq_one_right (hZ2 _ hz₁)
-  have hz₂ : α (α z₀) ∈ center S := Cover.mem_center_map α hz₁
+  have hz₂ : α (α z₀) ∈ center S := aut_mem_center α hz₁
   have hi2 : (α (α z₀))⁻¹ = α (α z₀) := inv_eq_of_mul_eq_one_right (hZ2 _ hz₂)
   rw [hi1, hi2] at h4
   have h5 := mem_center_iff.mp hz₁ (α (α z₀))
@@ -207,11 +185,11 @@ theorem false_of_component {K : Type} [Field K] [Finite K] (h4 : 4 ≤ Nat.card 
     (hJs : (J.subgroupOf (centralizer ({x} : Set S))).IsSubnormal) (eJ : ↥J ≃* SL(2, K))
     {z : S} (hz : z ∈ center S) (hxz : x * z ∈ J) (hxZ : x ∉ center S) (hαz : α z ≠ z) :
     False := by
-  have hJq : IsQuasisimple ↥J := LocalCores.isQuasisimple_of_mulEquiv eJ.symm (isQuasisimple_sl2 h4)
+  have hJq : IsQuasisimple ↥J := LocalCores.isQuasisimple_of_mulEquiv eJ.symm (CatFactsSp4.isQuasisimple_SL2' h4)
   set θ' : S →* Q := L.subtype.comp c.θ with hθ'
   set A := normalizer (L : Set Q) ⊓ centralizer ({t} : Set Q) with hA
   have hMA : M ≤ A := le_inf hMN hM.1
-  have hMs : (M.subgroupOf A).IsSubnormal := F3L226.isSubnormal_subgroupOf_mono inf_le_right hM.2.1
+  have hMs : (M.subgroupOf A).IsSubnormal := isSubnormal_subgroupOf_mono inf_le_right hM.2.1
   have hXs := isSubnormal_map_of_centralizer htL c.surj c.ker_le hx hJx hJs
   have hxzc : (⟨x * z, hxz⟩ : ↥J) ∈ center ↥J := by
     rw [mem_center_iff]
@@ -229,7 +207,7 @@ theorem false_of_component {K : Type} [Field K] [Finite K] (h4 : 4 ≤ Nat.card 
     exact inv_mem hz)
   have hexz : eJ ⟨x * z, hxz⟩ = -1 := by
     have h1 : eJ ⟨x * z, hxz⟩ ∈ center SL(2, K) := (mem_center_mulEquiv_iff eJ _).mpr hxzc
-    rcases sl2_center_cases h1 with h | h
+    rcases GH74.GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center h1 with h | h
     · exact absurd (congrArg Subtype.val ((map_eq_one_iff eJ eJ.injective).mp h)) hxz1
     · exact h
   have hinjJ : Function.Injective (θ'.comp J.subtype) := by
@@ -241,7 +219,7 @@ theorem false_of_component {K : Type} [Field K] [Finite K] (h4 : 4 ≤ Nat.card 
       rw [mem_center_iff]
       intro g
       exact Subtype.ext (mem_center_iff.mp hjZ (g : S))
-    rcases sl2_center_cases ((mem_center_mulEquiv_iff eJ _).mpr hjc) with h | h
+    rcases GH74.GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center ((mem_center_mulEquiv_iff eJ _).mpr hjc) with h | h
     · exact (map_eq_one_iff eJ eJ.injective).mp h
     · exfalso
       have h2 : j = ⟨x * z, hxz⟩ := eJ.injective (h.trans hexz.symm)
@@ -268,7 +246,7 @@ theorem false_of_component {K : Type} [Field K] [Finite K] (h4 : 4 ≤ Nat.card 
   have hXq : IsQuasisimple ↥((J.map θ').subgroupOf A) :=
     LocalCores.isQuasisimple_of_mulEquiv eX.symm hJq
   have hXc : GorensteinWalter.IsComponentOf ((J.map θ').subgroupOf A) ⊤ :=
-    ⟨le_top, hXs.subgroupOf, F3L221.gwIsQuasisimple hXq⟩
+    ⟨le_top, hXs.subgroupOf, Quasithin.SBc3.gwQuasisimple hXq⟩
   have hmemX : ∀ (j : S) (hj : j ∈ J), (⟨θ' j, hJA ⟨j, hj, rfl⟩⟩ : ↥A) ∈
       (J.map θ').subgroupOf A :=
     fun j hj => ⟨j, hj, rfl⟩
@@ -323,7 +301,7 @@ theorem false_of_sl23 (htL : t ∈ L) (hM : IsSolvableTwoComponentIn M (centrali
   set θ' : S →* Q := L.subtype.comp c.θ with hθ'
   set A := normalizer (L : Set Q) ⊓ centralizer ({t} : Set Q) with hA
   have hMA : M ≤ A := le_inf hMN hM.1
-  have hMs : (M.subgroupOf A).IsSubnormal := F3L226.isSubnormal_subgroupOf_mono inf_le_right hM.2.1
+  have hMs : (M.subgroupOf A).IsSubnormal := isSubnormal_subgroupOf_mono inf_le_right hM.2.1
   set U := (CFSG.pCore 2 ↥A).map A.subtype with hU
   have hUA : U ≤ A := map_subtype_le _
   have hAU : A ≤ normalizer (U : Set Q) := by
@@ -355,7 +333,7 @@ theorem false_of_sl23 (htL : t ∈ L) (hM : IsSolvableTwoComponentIn M (centrali
       Subgroup.comap_map_eq_self_of_injective J₁.subtype_injective]
     exact Subgroup.Normal.comap sl23Q8_normal eJ.toMonoidHom
   have hQs : (Q₁.subgroupOf (centralizer ({x} : Set S))).IsSubnormal :=
-    GroupTheory.isSubnormal_subgroupOf_trans hQJ hJx hQn.isSubnormal hJs
+    fj_isSubnormal_subgroupOf_trans hQJ hJx hQn.isSubnormal hJs
   have hQ2 : IsPGroup 2 ↥(Q₁.map θ') := by
     rintro ⟨_, ⟨_, ⟨j, hj, rfl⟩, rfl⟩⟩
     refine ⟨2, Subtype.ext ?_⟩
@@ -388,7 +366,7 @@ theorem false_of_sl23 (htL : t ∈ L) (hM : IsSolvableTwoComponentIn M (centrali
     exact inv_mem hz)
   have hexz : eJ ⟨x * z, hxz⟩ = -1 := by
     have h1 : eJ ⟨x * z, hxz⟩ ∈ center SL23 := (mem_center_mulEquiv_iff eJ _).mpr hxzc
-    rcases sl2_center_cases h1 with h | h
+    rcases GH74.GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center h1 with h | h
     · exact absurd (congrArg Subtype.val ((map_eq_one_iff eJ eJ.injective).mp h)) hxz1
     · exact h
   have hsq : ∀ u : ↥J₁, eJ u ^ 2 = -1 → (u : S) * u = x * z := by
@@ -413,7 +391,7 @@ theorem false_of_sl23 (htL : t ∈ L) (hM : IsSolvableTwoComponentIn M (centrali
         _ = ((v : S) * (α v)⁻¹) * ((g : S) * α v) := by rw [← mul_assoc, h1, mul_assoc]
         _ = ((v : S) * (α v)⁻¹) * (α v * g) := by rw [h2]
         _ = v * g := by group
-    rcases sl2_center_cases ((mem_center_mulEquiv_iff eJ _).mpr hvc) with h | h
+    rcases GH74.GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center ((mem_center_mulEquiv_iff eJ _).mpr hvc) with h | h
     · rw [h, one_pow]
     · rw [h]
       exact neg_one_sq
@@ -428,7 +406,7 @@ theorem false_of_sl23 (htL : t ∈ L) (hM : IsSolvableTwoComponentIn M (centrali
     have hc : Commute (u : S) (α u) := hcomm u u.2 (α u) (hαJ u)
     have hc' : (u : S) * (α u)⁻¹ = (α u)⁻¹ * u := hc.inv_right.eq
     have hbb : α (u : S) * α u = x * α z := by rw [← map_mul, hsq u hu, map_mul, hαx]
-    have hzz : z * (α z)⁻¹ ∈ center S := mul_mem hz (inv_mem (Cover.mem_center_map α hz))
+    have hzz : z * (α z)⁻¹ ∈ center S := mul_mem hz (inv_mem (aut_mem_center α hz))
     have hsq' : ((u : S) * (α u)⁻¹) * ((u : S) * (α u)⁻¹) = z * (α z)⁻¹ := by
       calc ((u : S) * (α u)⁻¹) * ((u : S) * (α u)⁻¹) = (u : S) * ((α u)⁻¹ * u) * (α u)⁻¹ := by
             group

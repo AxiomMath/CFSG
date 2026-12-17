@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.S11d.LieCentralizerTags
 public import CFSG.RankThree.PartOne.S11d.LieComponentLift
 public import CFSG.RankThree.PartOne.S11d.LayerDecomp
 public import CFSG.RankThree.PartOne.S11d.FiveClaimAux
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -13,7 +15,6 @@ open Subgroup CFSG CFSG.Assembly CFSG.RankThree
 open CFSG.Assembly.LowTwoRank (StatedLieTag)
 open CFSG.Blueprint (LieModel)
 open CFSG.RankThree.PartOne.Sec66T CFSG.RankThree.PartOne.FieldFix
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 
 variable {G : Type} [Group G]
 
@@ -150,12 +151,12 @@ theorem fieldLike_pair_of_quotient {p : ℕ} (hp : p.Prime) {J : Subgroup G}
       rw [Subgroup.mem_center_iff]
       intro h
       exact Subtype.ext (Subgroup.mem_center_iff.mp h2 (h : ↥J))
-    obtain ⟨e₂⟩ := nonempty_centerQuotientEquiv_of_surjective hD'q.1 f hf hker
+    obtain ⟨e₂⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv hD'q.1 f hf hker
     let e₁ : ↥D ≃* ↥D' := (Subgroup.subgroupOfEquivOfLe hDJ).symm
     let e₃ : ↥D ⧸ Subgroup.center ↥D ≃* ↥D' ⧸ Subgroup.center ↥D' :=
       QuotientGroup.congr (Subgroup.center ↥D) (Subgroup.center ↥D') e₁
         (Subgroup.map_center_eq e₁)
-    exact ⟨t', n', f', hf', lieModel_of_mulEquiv (e₃.trans e₂).symm hmodel'⟩
+    exact ⟨t', n', f', hf', Blueprint.LieModel.of_mulEquiv (e₃.trans e₂).symm hmodel'⟩
   ·
     obtain ⟨g₁, hg₁D, hug₁, hg₁o, hg₁J, hg₁t⟩ :=
       exists_two_element_lift hp hZ hZ2 hu hup ht₁ hα₁ ho₁
@@ -287,7 +288,7 @@ theorem lieGoodComponent_of_tags (hOdd : OddCenterLie)
   ·
     intro D hD
     have hYn : u ∈ Subgroup.normalizer ((J ⊓ Subgroup.centralizer ({d} : Set G) : Subgroup G) :
-        Set G) := mem_normalizer_inf_centralizer hu hud
+        Set G) := fiveCard_normalizer_inf hu hud
     have hcord : ∃ k : ℕ, orderOf u = p ^ k := by
       rcases (Nat.dvd_prime hp).mp (orderOf_dvd_of_pow_eq_one hup) with h | h
       · exact ⟨0, by rw [h, pow_zero]⟩

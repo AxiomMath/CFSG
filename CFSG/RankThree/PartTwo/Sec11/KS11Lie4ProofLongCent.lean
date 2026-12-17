@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie4ProofSplit
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCalculus_2
 
 public section
 
@@ -79,12 +80,12 @@ theorem stabilizer_le_torusA_of_five_le :
     (coxeterSystem .G2).inv_simple
   rcases g2_weyl_cases w with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ |
     ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · rw [weyl_G2_ext (w := w) (w' := 1) (by rw [h1, one_smul]) (by rw [h2, one_smul])]
+  · rw [ComponentClassification.RankTwoExceptional.weyl_eq_of_smul (w := w) (w' := 1) (by rw [h1, one_smul]) (by rw [h2, one_smul])]
     exact one_mem _
   rotate_left 9
   ·
     refine Subgroup.subset_closure ⟨simple .G2 g2ir * simple .G2 g2ia, g2ir, ?_,
-      weyl_G2_ext ?_ ?_⟩
+      ComponentClassification.RankTwoExceptional.weyl_eq_of_smul ?_ ?_⟩
     · have e : (simple .G2 g2ir * simple .G2 g2ia) • (Pi.single g2ir 1 : Fin Tag.G2.rank → ℤ) =
           g2v := by
         rw [mul_smul, simple_smul, simple_smul]
@@ -131,7 +132,7 @@ theorem mem_range_rhoV_of_torus {t : ModGL .G2 K} (ht : t ∈ torusGroup .G2 K)
   have h2 := pinnedX_injective .G2 K g2e0 h1
   rw [mul_one] at h2
   have hχ : rootChar l g2e0 = 1 := Units.ext (by rw [Units.val_one]; exact h2.symm)
-  rw [rootChar_g2] at hχ
+  rw [PartOne.KFU.rootChar_g2] at hχ
   have e1 : g2e0 g2ia = 1 := by decide
   have e2 : g2e0 g2ir = 0 := by decide
   rw [e1, e2, zpow_one, zpow_zero, mul_one] at hχ

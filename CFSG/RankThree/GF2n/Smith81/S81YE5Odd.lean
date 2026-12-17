@@ -124,7 +124,7 @@ theorem jHom_eq_one_imp [CharP K 2] (P : Matrix.SpecialLinearGroup (Fin 2) K)
         (Finsupp.single b1 1) b1 := by
       rw [hfix]
     rw [jOp_apply, jFun_of_pos hb1] at key
-    simpa [Finsupp.single_apply, hne'] using key
+    simpa [Finsupp.single_apply, hne] using key
   have e01 : (P : Matrix (Fin 2) (Fin 2) K) 0 1 = 0 := by
     have key : jOp (P : Matrix (Fin 2) (Fin 2) K) (Finsupp.single b1 1)
         (shift (-theta) b1) = (Finsupp.single b1 1) (shift (-theta) b1) := by
@@ -136,7 +136,7 @@ theorem jHom_eq_one_imp [CharP K 2] (P : Matrix.SpecialLinearGroup (Fin 2) K)
         (shift (-theta) b1) = (Finsupp.single (shift (-theta) b1) 1) (shift (-theta) b1) := by
       rw [hfix]
     rw [jOp_apply, jFun_of_neg hb2] at key
-    simpa [Finsupp.single_apply, hs, hne] using key
+    simpa [Finsupp.single_apply, hs, hne'] using key
   apply Matrix.SpecialLinearGroup.ext
   intro i j
   fin_cases i <;> fin_cases j <;> simp [e00, e01, e10, e11]
@@ -229,18 +229,18 @@ theorem e7_odd_disj [CharP K 2] {r s : V K ≃ₗ[K] V K} (hr : IsRt5 r) (hs : I
     obtain ⟨u, hu⟩ := LinearMap.mem_range.mp hw1
     subst hu
     refine LinearMap.mem_range.mpr ⟨a • act7 e u, ?_⟩
-    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, map_sub, map_smul]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, map_sub, map_smul]
     rw [hvA u, act7_xm]
     abel
   have hmem2 : act7 e w ∈ LinearMap.range (e7Data.rootOp K (-theta)) := by
     obtain ⟨u, hu⟩ := LinearMap.mem_range.mp hw2
     subst hu
     refine LinearMap.mem_range.mpr ⟨b • act7 e u, ?_⟩
-    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, map_sub, map_smul]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, map_sub, map_smul]
     rw [hvB u, act7_xm]
     abel
   rw [rootOp_range_eq_supported (K := K) isRoot_theta, Finsupp.mem_supported'] at hmem1
-  rw [rootOp_range_eq_supported (K := K) (isRoot_neg isRoot_theta), Finsupp.mem_supported'] at hmem2
+  rw [rootOp_range_eq_supported (K := K) (GF2Type.SmithTypeE.E8.F.isRoot_neg isRoot_theta), Finsupp.mem_supported'] at hmem2
   have hz : act7 e w = 0 := by
     ext c
     by_cases h : pr c theta = 1

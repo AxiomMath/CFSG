@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseAClose7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -30,7 +33,7 @@ theorem conjSub_inf_centralizer {G : Type} [Group G] (δ b : G) (W : Subgroup G)
     conjSub δ W ⊓ centralizer ({b} : Set G) =
       (W ⊓ centralizer ({δ⁻¹ * b * δ} : Set G)).map (MulAut.conj δ).toMonoidHom := by
   ext x
-  rw [mem_inf, mem_conjSub_iff, mem_centralizer_singleton_iff, mem_map_conj_iff, mem_inf,
+  rw [mem_inf, mem_conjSub_iff, mem_centralizer_singleton_iff, ffTorus_mem_map_conj_iff, mem_inf,
     mem_centralizer_singleton_iff]
   refine and_congr_right fun _ => ?_
   constructor
@@ -148,7 +151,7 @@ theorem elem_le_S₀ (hle : conjSub δ W ≤ S₀) (hκ : ∀ b : F, ∃ w ∈ c
         rw [extFun_apply Φ' (hBhat hx)]
         refine ⟨?_, Set.mem_univ _⟩
         have hxx : (⟨x, hBhat hx⟩ : ↥(hat D)) * ⟨x, hBhat hx⟩ = 1 :=
-          Subtype.ext (mul_self_of_isElemAbelian_two hab hx)
+          Subtype.ext (IsElemAbelian.mul_self_eq_one hab hx)
         have h1 := congrArg (fun z : ↥(hat D) => fieldHom (ρ z)) hxx
         simp only [map_mul, map_one] at h1
         exact h1
@@ -174,7 +177,7 @@ theorem elem_le_S₀ (hle : conjSub δ W ≤ S₀) (hκ : ∀ b : F, ∃ w ∈ c
     have hE' : ∀ g ∈ E', g * g = 1 := by
       rintro _ ⟨z, hz, rfl⟩
       have hz2 : z * z = 1 :=
-        Subtype.ext (mul_self_of_isElemAbelian_two hab (mem_subgroupOf.mp hz).1)
+        Subtype.ext (IsElemAbelian.mul_self_eq_one hab (mem_subgroupOf.mp hz).1)
       show e z * e z = 1
       rw [← map_mul, hz2, map_one]
     rcases le_radOne_or_le_radTwo E' hE' with h | h
@@ -187,7 +190,7 @@ theorem elem_le_S₀ (hle : conjSub δ W ≤ S₀) (hκ : ∀ b : F, ∃ w ∈ c
       have : e ⟨x, hx.2⟩ ∈ E' := ⟨⟨x, hx.2⟩, mem_subgroupOf.mpr hx, rfl⟩
       exact (E.hW' ⟨x, hx.2⟩).2 (h this)
   have hcent : B ⊓ S₀ ≤ centralizer ({b} : Set G) := fun x hx =>
-    mem_centralizer_singleton_iff.mpr (comm_of_isElemAbelian_two hab hx.1 hbB)
+    mem_centralizer_singleton_iff.mpr (LocalAnalysis.RankThreeTheoremC.parity_comm hab hx.1 hbB)
   obtain ⟨h16, h16'⟩ := S.card_cent_le hle hκ D hinf (hBhat hbB) hbS₀
   rcases hcases with h | h
   · have := Subgroup.card_le_of_le (le_inf h hcent : B ⊓ S₀ ≤ W ⊓ centralizer ({b} : Set G))
@@ -206,7 +209,7 @@ theorem elem_eq (hle : conjSub δ W ≤ S₀) {e : ↥S₀ ≃* ↥(unipAll F)}
   let E' : Subgroup ↥(unipAll F) := (B.subgroupOf S₀).map e.toMonoidHom
   have hE' : ∀ g ∈ E', g * g = 1 := by
     rintro _ ⟨z, hz, rfl⟩
-    have hz2 : z * z = 1 := Subtype.ext (mul_self_of_isElemAbelian_two hab (mem_subgroupOf.mp hz))
+    have hz2 : z * z = 1 := Subtype.ext (IsElemAbelian.mul_self_eq_one hab (mem_subgroupOf.mp hz))
     show e z * e z = 1
     rw [← map_mul, hz2, map_one]
   have hcard : Nat.card E' = Nat.card F ^ 2 := by
@@ -254,7 +257,7 @@ theorem hat_eq (hT : IsPGroup 2 T) (hST : S₁ ≤ T) (hle : conjSub δ W ≤ S�
     have h2 : δ' * (δ'⁻¹ * x * δ') * δ'⁻¹ ∈ hat D := (hδ'N _).1 (S₁_le_hat D (S.W_le_S₁ h1))
     simpa [mul_assoc] using h2
   obtain ⟨hab, hsq⟩ := S.elem_conjSub (δ := δ')
-  have hE : IsElemAbelian 2 (conjSub δ' W) := isElemAbelian_of_forall_two hab hsq
+  have hE : IsElemAbelian 2 (conjSub δ' W) := LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_of hab hsq
   have hcard : Nat.card (conjSub δ' W) = 2 ^ 8 := S.card_conjSub
   have hle' := S.elem_le_S₀ hle hκ D hinf E hWle hE hcard
   apply hδ'not

@@ -3,24 +3,14 @@ module
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Fin76b
 
 open Subgroup
-
-theorem mem_zpowers_sq_eq_one {G : Type*} [Group G] {z : G} (hz : z * z = 1) {c : G}
-    (hc : c ∈ zpowers z) : c = 1 ∨ c = z := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hc
-  have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hz
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    obtain ⟨m, hm⟩ : ∃ m, k = 2 * m := ⟨k / 2, by omega⟩
-    rw [hm, zpow_mul, h2, one_zpow]
-  · right
-    obtain ⟨m, hm⟩ : ∃ m, k = 2 * m + 1 := ⟨k / 2, by omega⟩
-    rw [hm, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
 
 structure InnerConfig (G : Type*) [Group G] (A : Subgroup G) (z t : G) (T₀ : Subgroup G) :
     Prop where
@@ -74,17 +64,17 @@ theorem mem_T_iff {x : G} : x ∈ T₀ ⊔ zpowers z ↔ ∃ s ∈ T₀, x = s �
   · intro hx
     obtain ⟨s, hs, c, hc, rfl⟩ :=
       exists_mul_of_mem_sup_of_le_centralizer h.zpowers_le_centralizer hx
-    rcases mem_zpowers_sq_eq_one h.z_sq hc with rfl | rfl
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.z_sq hc with rfl | rfl
     · exact ⟨s, hs, Or.inl (mul_one s)⟩
     · exact ⟨s, hs, Or.inr rfl⟩
   · rintro ⟨s, hs, rfl | rfl⟩
-    · exact mem_sup_left hs
-    · exact mul_mem (mem_sup_left hs) (mem_sup_right (mem_zpowers z))
+    · exact Subgroup.mem_sup_left hs
+    · exact mul_mem (Subgroup.mem_sup_left hs) (Subgroup.mem_sup_right (mem_zpowers z))
 
-theorem z_mem_T (T₀ : Subgroup G) (z : G) : z ∈ T₀ ⊔ zpowers z := mem_sup_right (mem_zpowers z)
+theorem z_mem_T (T₀ : Subgroup G) (z : G) : z ∈ T₀ ⊔ zpowers z := Subgroup.mem_sup_right (mem_zpowers z)
 
 include h in
-theorem t_mem_T : t ∈ T₀ ⊔ zpowers z := mem_sup_left h.t_mem
+theorem t_mem_T : t ∈ T₀ ⊔ zpowers z := Subgroup.mem_sup_left h.t_mem
 
 theorem T₀_le_T (T₀ : Subgroup G) (z : G) : T₀ ≤ T₀ ⊔ zpowers z := le_sup_left
 

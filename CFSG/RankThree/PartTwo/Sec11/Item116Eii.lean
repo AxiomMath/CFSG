@@ -5,6 +5,10 @@ import CFSG.RankThree.PartTwo.Sec6.Item68
 import CFSG.RankThree.PartTwo.Sec4.Item420
 import CFSG.Goldschmidt.Steps.Balance
 public import CFSG.RankThree.PartTwo.Sec11.Item116TheoremOCor
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -43,7 +47,7 @@ theorem le_of_le_normalizer_of_kMap_ne_one {L : Subgroup G} {x : G}
   have hK₀'n : K₀'.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hK₀).mpr hKK₀
   have hMn : (K₀'.map ψ).Normal := hK₀'n.map ψ hψs
   have hz' : (⟨z, hK₀ hz⟩ : K) ∈ K₀' := Subgroup.mem_subgroupOf.mpr hz
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hQ (K₀'.map ψ) with h | h
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hQ (K₀'.map ψ) with h | h
   · exfalso
     rw [hZ] at h
     have h1 : ψ ⟨z, hK₀ hz⟩ ∈ K₀'.map ψ := ⟨_, hz', rfl⟩
@@ -82,7 +86,7 @@ theorem le_of_le_normalizer_of_kMap_ne_one {L : Subgroup G} {x : G}
     have hqs : Group.IsSolvable (K ⧸ K₀') := Group.isSolvable_of_surjective hsurj
     have hKp : Group.IsPerfect K :=
       PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
-    have htop := Sec4.eq_top_of_isPerfect_of_isSolvable_quotient K₀' hqs
+    have htop := eq_top_of_isPerfect_of_isSolvable_quotient K₀' hqs
     intro k hk
     have h1 : (⟨k, hk⟩ : K) ∈ K₀' := htop ▸ Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.mp h1
@@ -95,8 +99,8 @@ theorem le_normalizer_map_conj {A K : Subgroup G} (hAK : A ≤ Subgroup.normaliz
   have hg' : n⁻¹ * g * n ∈ A := by
     have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hnW) g).mp hg
     rwa [inv_inv] at this
-  refine GroupTheory.SteinbergBY.mem_normalizer_of_map_conj_eq ?_
-  have hKg := GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer (hAK hg')
+  refine mem_normalizer_of_map_conj_eq' ?_
+  have hKg := map_conj_eq_of_mem_normalizer' (hAK hg')
   calc (K.map (MulAut.conj n).toMonoidHom).map (MulAut.conj g).toMonoidHom
       = ((K.map (MulAut.conj (n⁻¹ * g * n)).toMonoidHom)).map (MulAut.conj n).toMonoidHom := by
         rw [Subgroup.map_map, Subgroup.map_map]
@@ -123,11 +127,11 @@ theorem le_normalizer_sec11K (h : Sec11Std G A c L a R Y) {d : G}
   have hAe := h.mem_partTwoF.1
   have hAL := Item116Fusion.le_normalizer_L h hdL hdc
   intro g hg
-  refine GroupTheory.SteinbergBY.mem_normalizer_of_map_conj_eq ?_
+  refine mem_normalizer_of_map_conj_eq' ?_
   have hga : g * a * g⁻¹ = a := by
     have hga' : g * a = a * g := congrArg Subtype.val (hAe.1.is_comm.comm ⟨g, hg⟩ ⟨a, h.a_mem⟩)
     rw [hga', mul_inv_cancel_right]
-  rw [TheoremO.map_conj_sec11K, GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer (hAL hg),
+  rw [TheoremO.map_conj_sec11K, map_conj_eq_of_mem_normalizer' (hAL hg),
     hga]
 
 end Eii
@@ -149,14 +153,14 @@ theorem commutator_KKn_odd_of_Eii (h45 : Sec4.Item4_5) (h : Sec11Std G A c L a R
   have hAe := h.mem_partTwoF.1
   have hexp : ∀ u ∈ A, u ^ 3 = 1 := hAe.2
   have hA3 : IsPGroup 3 A :=
-    CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_isPGroup 3 A hAe
+    RankThreeCoreUniqueness.Helpers.elementary_isPGroup 3 A hAe
   have haA := h.a_mem
   have hna1 : n * a * n⁻¹ ≠ 1 := fun h1 => h.a_ne_one (by
     calc a = n⁻¹ * (n * a * n⁻¹) * n := by group
       _ = 1 := by rw [h1]; group)
   have hYnL : Y.map (MulAut.conj n).toMonoidHom ∈ thetaComponentsAt 3 a := by
     have h1 := map_mem_thetaComponentsAt (MulAut.conj n) h.mem_thetaComponentsAt_Y
-    rwa [MulAut.conj_apply, TheoremO.thetaComponentsAt_eq_of_zpowers_eq
+    rwa [MulAut.conj_apply, Sec21.Item2119EndProof.thetaComponentsAt_eq_of_zpowers_eq
       (TheoremO.zpowers_eq_of_mem_of_ne_one (hexp a haA) hna hna1)] at h1
   have hDθ : D ≤ θa :=
     (Subgroup.commutator_mono h.sec11K_le (Subgroup.map_mono h.sec11K_le)).trans
@@ -171,10 +175,10 @@ theorem commutator_KKn_odd_of_Eii (h45 : Sec4.Item4_5) (h : Sec11Std G A c L a R
   have hAK := Eii.le_normalizer_sec11K h hdL hdc
   have hAK' : A ≤ Subgroup.normalizer (K' : Set G) := Eii.le_normalizer_map_conj hAK hnW
   have hAD : A ≤ Subgroup.normalizer (D : Set G) :=
-    CFSG.RankThreeEvenClassification.Helpers.normalizes_commutator_of_normalizes_both A K K'
+    normalizes_commutator_pair A K K'
       hAK hAK'
   have hAθ : A ≤ Subgroup.normalizer (θa : Set G) :=
-    (CFSG.RankThreeEvenClassification.Helpers.commutative_plane_le_element_centralizer A hAe.1 a
+    (abelian_actor_le_element_centralizer A hAe.1 a
       haA).trans (Subgroup.le_normalizer.trans (Sec6.normalizer_le_normalizer_theta _))
   have hAS : A ≤ Subgroup.normalizer (S : Set G) :=
     (Subgroup.commutator_eq_bot_iff_le_centralizer.mp
@@ -194,7 +198,7 @@ theorem commutator_KKn_odd_of_Eii (h45 : Sec4.Item4_5) (h : Sec11Std G A c L a R
   have hA : A = Subgroup.closure {c, a, d} := by
     rw [← Item116Fusion.closure_cda_eq h hdL hdc, Set.pair_comm d a]
   have haB : a ∉ Subgroup.closure ({c, d} : Set G) := fun ha =>
-    Item116Fusion.not_mem_innerPreimage h (Item116Fusion.closure_le_innerPreimage h hdL ha)
+    Sec11Std.a_not_mem_innerPreimage h (Item116Fusion.closure_le_innerPreimage h hdL ha)
   obtain ⟨hxN, hx3, hZ, hQ, hdK⟩ := basic_facts_of_conj h45 h hdL hA haA haB
   have hdA : d ∈ A := (show d ∈ A ⊓ L by rw [hdL]; exact Subgroup.mem_zpowers d).1
   have hd1 : d ≠ 1 := fun h1 => hdc (by rw [h1]; exact Subgroup.one_mem _)
@@ -210,7 +214,7 @@ theorem commutator_KKn_odd_of_Eii (h45 : Sec4.Item4_5) (h : Sec11Std G A c L a R
     intro k hk
     have hkD := hKD hk
     have hkO := hKO hk
-    refine Goldschmidt.Balance.mem_normalizer_of_conj_mem (fun z hz => ?_) (fun z hz => ?_)
+    refine mem_normalizer_of_both (fun z hz => ?_) (fun z hz => ?_)
     · refine ⟨K.mul_mem (K.mul_mem hk hz.1) (K.inv_mem hk), fun y hy => ?_⟩
       have hy' : k⁻¹ * y * k ∈ D := by
         have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hkD) y).mp hy

@@ -61,7 +61,7 @@ theorem x_alternative_abs {θ : S →* ↥Q} (hθs : Function.Surjective θ) (h�
     rintro _ ⟨_, ⟨⟨n, hn⟩, rfl⟩, rfl⟩
     exact hcw n (mem_centralizer_singleton_iff.mp hn)
   have hNX₁ : N₀ ≤ normalizer (X₁ : Set G) := by
-    apply Sol76.le_normalizer_of_forall_conj_mem
+    apply LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem
     rintro _ ⟨_, ⟨⟨n, hn⟩, rfl⟩, rfl⟩ _ ⟨_, ⟨a, rfl⟩, rfl⟩
     obtain ⟨a', ha'⟩ := hcl n (mem_centralizer_singleton_iff.mp hn) a
     refine ⟨_, ⟨a', rfl⟩, ?_⟩
@@ -69,7 +69,7 @@ theorem x_alternative_abs {θ : S →* ↥Q} (hθs : Function.Surjective θ) (h�
     rw [← ha', map_mul, map_mul, map_inv]
     rfl
   have hNX₂ : N₀ ≤ normalizer (X₂ : Set G) := by
-    apply Sol76.le_normalizer_of_forall_conj_mem
+    apply LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem
     rintro _ ⟨_, ⟨⟨n, hn⟩, rfl⟩, rfl⟩ _ ⟨_, ⟨b, rfl⟩, rfl⟩
     obtain ⟨b', hb'⟩ := hcr n (mem_centralizer_singleton_iff.mp hn) b
     refine ⟨_, ⟨b', rfl⟩, ?_⟩
@@ -77,7 +77,7 @@ theorem x_alternative_abs {θ : S →* ↥Q} (hθs : Function.Surjective θ) (h�
     rw [← hb', map_mul, map_mul, map_inv]
     rfl
   have hCN : CW ≤ normalizer (N₀ : Set G) := by
-    apply Sol76.le_normalizer_of_forall_conj_mem
+    apply LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem
     rintro y ⟨hyQ, hyw⟩ _ ⟨_, ⟨⟨n, hn⟩, rfl⟩, rfl⟩
     obtain ⟨m, hm⟩ := hθs ⟨y, hyQ⟩
     have hmt : m * t * m⁻¹ * t⁻¹ ∈ center S := hθk (by

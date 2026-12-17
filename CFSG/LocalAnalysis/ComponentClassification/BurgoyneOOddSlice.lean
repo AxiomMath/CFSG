@@ -21,12 +21,6 @@ theorem card_jSet (hd : 2 ≤ d) : (jSet : Finset (Fin d)).card = 2 := by
     omega]
   exact Finset.card_pair (by simp [Fin.ext_iff])
 
-theorem eq_one_of_forall_mulVec {M : Matrix (Fin d) (Fin d) K} (h : ∀ v, M *ᵥ v = v) : M = 1 := by
-  ext i j
-  have e := congrFun (h (Pi.single j 1)) i
-  rw [mulVec_single_one, Matrix.col_apply] at e
-  rw [e, Pi.single_apply, Matrix.one_apply]
-
 theorem eigM_neg (A : Matrix (Fin d) (Fin d) K) : eigM (-A) = eigP A := by
   ext v
   rw [mem_eigM, mem_eigP, neg_mulVec, neg_inj]

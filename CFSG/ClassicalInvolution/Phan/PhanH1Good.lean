@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Phan.PhanB10Family
 public import CFSG.ClassicalInvolution.Phan.PhanB3Good
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

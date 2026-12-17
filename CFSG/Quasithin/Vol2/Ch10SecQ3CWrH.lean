@@ -42,10 +42,10 @@ theorem exists_borel_elt (hBC : FactBorelCartan) {X H K : Subgroup G} {n : ℕ} 
     (hBor : E2.IsBorelIn (E2.star X H K) (E2.star X H (X ⊓ K))) :
     ∃ d ∈ E2.star X H (X ⊓ K), orderOf d = 2 ^ n - 1 := by
   obtain ⟨S, hS, hB⟩ := hBor
-  obtain ⟨d, hdN, hdo⟩ := hBC _ n hn htype _ (isSylowTwoOf_top_subgroupOf hS)
+  obtain ⟨d, hdN, hdo⟩ := hBC _ n hn htype _ (isSylowTwoOf_top_subgroupOf' hS)
   refine ⟨d, ?_, by rw [Subgroup.orderOf_coe]; exact hdo⟩
   rw [hB]
-  exact ⟨d.2, coe_mem_normalizer hS.1 hdN⟩
+  exact ⟨d.2, OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hS.1 hdN⟩
 
 theorem exists_hall_dvd {X H K T B₀ B : Subgroup G} (hT : IsSylowTwoOf T X)
     (hB₀ : Lin2.IsHallTwoPrimeOf B₀ X)
@@ -90,14 +90,6 @@ theorem nonempty_equiv_aFive {Y : Type} [Group Y]
   obtain ⟨f⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five K
     (Or.inl (by rw [hK]; norm_num))
   exact ⟨e.trans f⟩
-
-theorem card_of_isPSL_two_two_two {Y : Type} [Group Y] (h : IsPSL 2 2 2 Y) :
-    Nat.card Y = 60 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_two_four h
-
-theorem card_of_isPSU_three_two_two {Y : Type} [Group Y] (h : IsPSU 3 2 2 Y) :
-    Nat.card Y = 62400 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_four h
 
 end C11AmS
 

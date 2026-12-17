@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LargeExtraspecial.S4EightF5
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_7
 
 public section
 
@@ -35,7 +40,7 @@ theorem exists_isPGroup_gt_pointRadical (hq : q.polarBilin.Nondegenerate)
     ∃ P : Subgroup (U ≃ₗ[ZMod 2] U), IsPGroup 2 P ∧ pointRadical q a < P ∧
       P ≤ omegaGroup q hq := by
   have : Finite U := Module.finite_of_finite (ZMod 2)
-  have : Finite (U ≃ₗ[ZMod 2] U) := finite_linearEquiv_of_finite
+  have : Finite (U ≃ₗ[ZMod 2] U) := finite_linEquiv
   have hbot : (⊥ : Submodule (ZMod 2) U) ⊓ S2.perp q ⊥ = ⊥ := bot_inf_eq _
   have hmem : ∀ v : U, v ∈ S2.perp q ⊥ := fun v => by rw [S2.perp_bot]; trivial
   obtain ⟨a', -, -, haa'⟩ := S2.exists_hyperbolic_partner hq hbot (hmem a) ha0 ha
@@ -62,9 +67,9 @@ theorem exists_isPGroup_gt_pointRadical (hq : q.polarBilin.Nondegenerate)
   have hEa : E a = a := by
     rw [hEdef, eichler_apply_zmod2 hd hud, hda, hua]
     simp
-  have hEsq : E * E = 1 := eichler_mul_self hud
+  have hEsq : E * E = 1 := AS35YR.siegel_mul_self hud
   have hEnorm : E ∈ normalizer (pointRadical q a : Set (U ≃ₗ[ZMod 2] U)) :=
-    CFSG.LargeExtraspecial.S4.mem_normalizer_of_conj_le fun w hw => by
+    mem_normalizer_of_forall fun w hw => by
       have := conj_mem_pointRadical hEO hw
       rwa [hEa] at this
   have hEnot : E ∉ pointRadical q a := by
@@ -97,8 +102,8 @@ theorem exists_isPGroup_gt_pointRadical (hq : q.polarBilin.Nondegenerate)
   refine ⟨pointRadical q a ⊔ zpowers E, ?_, ?_, ?_⟩
   · rw [sup_comm]
     exact IsPGroup.to_sup_of_normal_right' hE2 hN2 (zpowers_le.mpr hEnorm)
-  · exact lt_of_le_of_ne le_sup_left fun h => hEnot (h ▸ mem_sup_right (mem_zpowers E))
-  · exact sup_le (pointRadical_le_omegaGroup hq ha0 ha)
+  · exact lt_of_le_of_ne le_sup_left fun h => hEnot (h ▸ Subgroup.mem_sup_right (mem_zpowers E))
+  · exact sup_le (S2.pointRadical_le_omegaGroup hq ha0 ha)
       (zpowers_le.mpr (S2.eichler_mem_omegaGroup hq d u))
 
 end Abstract
@@ -114,7 +119,7 @@ theorem false_of_omegaCase_of_beta_ne_zero (hΩ : OmegaCase H C ht ht1 hVQ)
     (h6 : 6 ≤ finrank (ZMod 2) (Vt S g t)) {f₁ f₂ : S.O} (hf₁ : f₁ ∈ F) (hf₂ : f₂ ∈ F)
     (hβne : beta H C ht ht1 hVQ (orbV H.conj_mem ht (hFR hf₁))
       (orbV H.conj_mem ht (hFR hf₂)) ≠ 0) : False := by
-  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linearEquiv_of_finite
+  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linEquiv
   obtain ⟨Q, hQ, hQβ, hX, hE, hsing⟩ := hΩ.exists_form
   set Fh := FhatV S H.conj_mem t F with hFh
   have hFh2 := odd_card_FhatV H.conj_mem hFodd hFR
@@ -128,7 +133,7 @@ theorem false_of_omegaCase_of_beta_ne_zero (hΩ : OmegaCase H C ht ht1 hVQ)
       rw [coe_orbV, ZeroMemClass.coe_zero] at this
       have h3 := congrArg ((f⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) this
       rw [inv_apply_apply_O, map_zero] at h3
-      exact cl_conj_z_ne_zero S H.conj_mem H.conj_ne h3
+      exact Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne h3
     exact (hsing _ h0).mpr ⟨_, ⟨f, hFR hf, fun v => coe_resV_apply H.conj_mem _ v⟩, rfl⟩
   have hN : ∀ {f : S.O} (hf : f ∈ F), pointRadical Q (orbV H.conj_mem ht (hFR hf)) ≤
       Fh ⊔ LmodN S g t := by
@@ -140,11 +145,11 @@ theorem false_of_omegaCase_of_beta_ne_zero (hΩ : OmegaCase H C ht ht1 hVQ)
     rw [orbV, ← map_conj_pointRadical hxO, ← hE]
     rintro _ ⟨w, hw, rfl⟩
     have hx := resV_mem_FhatV H.conj_mem hf (hFR hf)
-    exact mul_mem (mul_mem (mem_sup_left hx) (mem_sup_right hw)) (inv_mem (mem_sup_left hx))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hw)) (inv_mem (Subgroup.mem_sup_left hx))
   obtain ⟨k, hk⟩ := even_finrank_Vt H C ht ht1 hVQ
   have hβ1 : polar Q (orbV H.conj_mem ht (hFR hf₁)) (orbV H.conj_mem ht (hFR hf₂)) = 1 := by
     rw [hpol]
-    exact zmod2_eq_one_of_ne_zero hβne
+    exact zmod_two_eq_one hβne
   have hb0 : orbV H.conj_mem ht (hFR hf₁) ≠ 0 := fun h0 => by
     rw [h0, polar_zero_left] at hβ1
     exact zero_ne_one hβ1

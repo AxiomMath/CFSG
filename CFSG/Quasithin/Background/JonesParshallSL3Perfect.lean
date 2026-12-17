@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.JonesParshallSL3
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public noncomputable section
 
@@ -30,10 +31,6 @@ theorem diag_mul_one_add_single_mul {d e : Fin 3 → F} (hde : ∀ k, d k * e k 
 
 theorem sl3Diag_coe (d : Fin 3 → F) (h : d 0 * d 1 * d 2 = 1) :
     ((sl3Diag d h : SL3 F) : Matrix (Fin 3) (Fin 3) F) = diagonal d := rfl
-
-theorem sl3Diag_ne_zero {d : Fin 3 → F} (h : d 0 * d 1 * d 2 = 1) (k : Fin 3) : d k ≠ 0 := by
-  intro hk
-  fin_cases k <;> simp_all
 
 theorem sl3Diag_inv_prod {d : Fin 3 → F} (h : d 0 * d 1 * d 2 = 1) :
     (d 0)⁻¹ * (d 1)⁻¹ * (d 2)⁻¹ = 1 := by

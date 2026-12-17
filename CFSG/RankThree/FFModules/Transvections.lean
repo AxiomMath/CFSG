@@ -20,7 +20,7 @@ variable {F : Type*} [Field F]
 
 theorem subOne_apply (g : SL(3, F)) (v : Fin 3 → F) :
     subOne g v = (g : Matrix (Fin 3) (Fin 3) F) *ᵥ v - v := by
-  simp [subOne, Matrix.toLin'_apply]
+  simp [subOne, Matrix.toLin'_apply']
 
 theorem subOne_eq_zero_iff (g : SL(3, F)) : subOne g = 0 ↔ g = 1 := by
   constructor
@@ -30,7 +30,8 @@ theorem subOne_eq_zero_iff (g : SL(3, F)) : subOne g = 0 ↔ g = 1 := by
     refine LinearMap.ext fun v => ?_
     have := LinearMap.congr_fun h v
     rw [subOne_apply, LinearMap.zero_apply, sub_eq_zero] at this
-    rw [Matrix.toLin'_apply, this, Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, this, Matrix.SpecialLinearGroup.coe_one,
+      Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   · rintro rfl
     refine LinearMap.ext fun v => ?_
@@ -340,7 +341,7 @@ theorem toHom_injective (S : Submodule F (Fin 3 → F)) : Function.Injective (to
   have := congrArg (fun φ : ((Fin 3 → F) ⧸ S) →ₗ[F] S => ((φ (Submodule.Quotient.mk v) : S) :
     Fin 3 → F)) hgh
   simp only [key] at this
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   exact sub_left_injective this
 
 variable [Fintype F]

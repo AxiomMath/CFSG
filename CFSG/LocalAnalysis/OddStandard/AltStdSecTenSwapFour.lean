@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTenSwapPair
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -12,71 +14,9 @@ section Rigidity
 
 variable {G : Type} [Group G] {a b c : G}
 
-private lemma ab_inv (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
-    (a * b)⁻¹ = a * b := by
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb, hab.symm]
-
-private lemma ab_mul_ab (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
-    (a * b) * (a * b) = 1 := by
-  calc (a * b) * (a * b) = (a * b) * (a * b)⁻¹ := by rw [ab_inv ha hb hab]
-    _ = 1 := mul_inv_cancel (a * b)
-
-private lemma a_mul_ab (ha : a * a = 1) : a * (a * b) = b := by
-  rw [← mul_assoc, ha, one_mul]
-
-private lemma ab_mul_a (ha : a * a = 1) (hab : a * b = b * a) : (a * b) * a = b := by
-  rw [mul_assoc, hab.symm, ← mul_assoc, ha, one_mul]
-
-private lemma b_mul_ab (hb : b * b = 1) (hab : a * b = b * a) : b * (a * b) = a := by
-  rw [← mul_assoc, hab.symm, mul_assoc, hb, mul_one]
-
-private lemma ab_mul_b (hb : b * b = 1) : (a * b) * b = a := by
-  rw [mul_assoc, hb, mul_one]
-
-private lemma a_mul_ac (ha : a * a = 1) : a * (a * c) = c := by
-  rw [← mul_assoc, ha, one_mul]
-
-private lemma ac_mul_a (ha : a * a = 1) (hac : a * c = c * a) : (a * c) * a = c := by
-  rw [mul_assoc, hac.symm, ← mul_assoc, ha, one_mul]
-
-private lemma b_mul_bc (hb : b * b = 1) : b * (b * c) = c := by
-  rw [← mul_assoc, hb, one_mul]
-
-private lemma bc_mul_b (hb : b * b = 1) (hbc : b * c = c * b) : (b * c) * b = c := by
-  rw [mul_assoc, hbc.symm, ← mul_assoc, hb, one_mul]
-
-private lemma hABc (_hab : a * b = b * a) (hac : a * c = c * a) (hbc : b * c = c * b) :
-    (a * b) * c = c * (a * b) := by
-  calc (a * b) * c = a * (b * c) := mul_assoc a b c
-    _ = a * (c * b) := by rw [hbc]
-    _ = (a * c) * b := by rw [← mul_assoc]
-    _ = (c * a) * b := by rw [hac.symm]
-    _ = c * (a * b) := by rw [mul_assoc]
-
-private lemma hAbc (hab : a * b = b * a) (hac : a * c = c * a) (_hbc : b * c = c * b) :
-    a * (b * c) = (b * c) * a := by
-  calc a * (b * c) = (a * b) * c := (mul_assoc a b c).symm
-    _ = (b * a) * c := by rw [hab]
-    _ = b * (a * c) := by rw [mul_assoc]
-    _ = b * (c * a) := by rw [hac]
-    _ = (b * c) * a := by rw [← mul_assoc]
-
-private lemma hBac (hab : a * b = b * a) (_hac : a * c = c * a) (hbc : b * c = c * b) :
-    b * (a * c) = (a * c) * b := by
-  calc b * (a * c) = (b * a) * c := (mul_assoc b a c).symm
-    _ = (a * b) * c := by rw [hab.symm]
-    _ = a * (b * c) := by rw [mul_assoc]
-    _ = a * (c * b) := by rw [hbc]
-    _ = (a * c) * b := by rw [← mul_assoc]
-
-private lemma abc_eq_ac_mul_b (hbc : b * c = c * b) : a * b * c = (a * c) * b := by
-  calc a * b * c = a * (b * c) := mul_assoc a b c
-    _ = a * (c * b) := by rw [hbc]
-    _ = (a * c) * b := by rw [← mul_assoc]
-
 private lemma ab_mul_abc (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
     (a * b) * (a * b * c) = c := by
-  rw [← mul_assoc (a * b) (a * b), ab_mul_ab ha hb hab, one_mul]
+  rw [← mul_assoc (a * b) (a * b), mul_self_of_commute ha hb hab, one_mul]
 
 private lemma abc_mul_ab (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a)
     (hac : a * c = c * a) (hbc : b * c = c * b) : (a * b * c) * (a * b) = c := by
@@ -84,7 +24,7 @@ private lemma abc_mul_ab (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a)
     _ = (a * b) * (c * (a * b)) := by rw [mul_assoc]
     _ = (a * b) * ((a * b) * c) := by rw [hABc hab hac hbc]
     _ = ((a * b) * (a * b)) * c := by rw [← mul_assoc]
-    _ = c := by rw [ab_mul_ab ha hb hab, one_mul]
+    _ = c := by rw [mul_self_of_commute ha hb hab, one_mul]
 
 private lemma ab_mul_ac (ha : a * a = 1) (hab : a * b = b * a) :
     (a * b) * (a * c) = b * c := by
@@ -229,12 +169,12 @@ private theorem pairOrder_class
     | exact Or.inl ⟨trivial, by
         ext x
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-        simp only [a_mul_ab ha, ab_mul_a ha hab, b_mul_ab hb hab, ab_mul_b hb, hab.symm]
+        simp only [klein_aab ha, klein_aba ha hab, klein_bab hb hab, mul_z_z hb, hab.symm]
         simp only [or_comm, or_left_comm, or_assoc]⟩
     | exact Or.inl ⟨trivial, trivial⟩
     | exact Or.inr (Or.inl ⟨trivial, by
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-        try simp only [a_mul_ac ha, ac_mul_a ha hac, b_mul_bc hb, bc_mul_b hb hbc,
+        try simp only [klein_aab ha, klein_aba ha hac, klein_aab hb, klein_aba hb hbc,
           ab_mul_abc ha hb hab, abc_mul_ab ha hb hab hac hbc]
         simp only [or_comm, true_or]⟩)
     | exact Or.inr (Or.inr trivial)

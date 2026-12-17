@@ -14,11 +14,6 @@ open Subgroup CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin
 
 variable {G : Type} [Group G]
 
-theorem autI_baum_le_u33 [Finite G] {V R : Subgroup G} (hV : IsElemAbelian 2 V) (hVR : V ≤ R)
-    (hRN : R ≤ normalizer (V : Set G)) :
-    autI hV (baum R) ≤ autI hV R ⊓ centSub (fixV (autI hV (thompsonJ R))) :=
-  CFSG.Quasithin.H13.U3.GC137.autI_baum_le hV hVR hRN
-
 structure PtA {W : Type} [CommGroup W] [Finite W] (X₀ P₀ A : Subgroup (MulAut W)) : Prop where
   le : A ≤ pCoreOf 2 P₀
   off : IsFFStarOffender X₀ A
@@ -83,11 +78,11 @@ theorem autI_J : autI h.hVe (thompsonJ (pCoreOf 2 P)) = A := by
 
 theorem autI_baum : autI h.hVe (baum (pCoreOf 2 P)) = A := by
   apply le_antisymm
-  · have h1 := autI_baum_le_u33 h.hVe h.hVR h.hRN
+  · have h1 := autI_baum_le h.hVe h.hVR h.hRN
     rw [autI_J h E hA, h.autI_R] at h1
     exact h1.trans hA.cent
   · rw [← autI_J h E hA]
-    exact autI_mono h.hVe (B2F.thompsonJ_le_baum _)
+    exact autI_mono h.hVe (C5.thompsonJ_le_baum' _)
 
 theorem no_strong : ∀ B, ¬ IsStrongFFStarOffender (autI h.hVe (pCoreOf 2 P)) B := by
   rintro B ⟨hB, hr⟩

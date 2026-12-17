@@ -36,13 +36,8 @@ section Cert
 
 variable {K : Type} [Field K]
 
-theorem rootDiagUnit_g2_mem (a : Fin Tag.G2.rank → Kˣ) :
-    rootDiagUnit Tag.G2 a ∈ adjointGroup Tag.G2 K := by
-  obtain ⟨⟨B, hB, -⟩, hrest⟩ := G2_F4_root_character_diagonals_inner Tag.G2 (Or.inl rfl) K
-  exact (hrest B hB a).2.2.1
-
 noncomputable def g2Tor : Kˣ →* adjointGroup Tag.G2 K where
-  toFun c := ⟨rootDiagUnit Tag.G2 (g2Tup c), rootDiagUnit_g2_mem _⟩
+  toFun c := ⟨rootDiagUnit Tag.G2 (g2Tup c), Ivk47ab.rootDiagUnit_mem_adjoint _⟩
   map_one' := Subtype.ext (by simp [g2Tup_one, rootDiagUnit_one])
   map_mul' c c' := Subtype.ext (by simp [g2Tup_mul, rootDiagUnit_mul])
 

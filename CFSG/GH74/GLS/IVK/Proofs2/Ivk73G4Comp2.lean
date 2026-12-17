@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4Comp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GH74.GLS.Basic
 
 public section
 
@@ -53,7 +55,7 @@ theorem Ivk73Cfg.false_of_comp_u2
   have hterm := h.terminal u hu2 huC
   have hKM : K ≤ centralizer ({u} : Set N) ⊓ L := le_inf hterm.1 h.K_le
   have hM : IsCompIn (centralizer ({u} : Set N) ⊓ L) K :=
-    LU.Local.isCompIn_mono' hterm hKM inf_le_left
+    E2.isCompIn_mono hterm hKM inf_le_left
   have hB : IsCompIn (centralizer ({y} : Set ↥L)) (K.subgroupOf L) := by
     rw [← subgroupOf_centralizer_inf_eq u huL]
     exact ⟨Subgroup.subgroupOf_mono L hKM,

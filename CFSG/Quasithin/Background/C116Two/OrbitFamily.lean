@@ -36,6 +36,6 @@ theorem orbit_family_hyps {H T V L A : Subgroup G} (h : Ctx H T V L) (hAT : A â‰
         (orbitBlocks_ctx h hAT j.2).chi.1 hne
     have hc : (i : Subgroup G) â‰¤ Subgroup.centralizer (j : Set G) :=
       Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
-    exact ((Subgroup.mem_centralizer_iff.mp (hc hl)) u (blockU_le_left (j : Subgroup G) hu)).symm
+    exact ((Subgroup.mem_centralizer_iff.mp (hc hl)) u (HardMathSupport.Curtis.Proving.blockU_le_L (j : Subgroup G) hu)).symm
 
 end CFSG.Quasithin.C116Two

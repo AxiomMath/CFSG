@@ -67,7 +67,7 @@ theorem xE_mul_cell
     (s : Fin 4) {g : G5} (hg : IsCell g) : IsCell (xE s * g) := by
   obtain ⟨q, hq, k, u, hu, rfl⟩ := hg
   obtain ⟨hxe, hxy⟩ := cell_checks s
-  have hxx : xE s * xE s = 1 := xE_mul_self s
+  have hxx : xE s * xE s = 1 := CertificateChecks.Batch17000.xE_mul_self_0 s
   have e0 : xE s * (q * wE k * u) = xE s * q * (xE s * xE s) * wE k * u := by
     rw [hxx, mul_one]
     group
@@ -88,7 +88,7 @@ theorem xE_mul_cell
         _ = _ := by group
   ·
     set q₀ := yE s * q
-    have hq0 : q = yE s * q₀ := by rw [← mul_assoc, yE_mul_self, one_mul]
+    have hq0 : q = yE s * q₀ := by rw [← mul_assoc, CertificateChecks.Batch17000.yE_mul_self_1, one_mul]
     have hs : sE s * q₀ * sE s ∈ Lgrp := Qm_sconj h
     refine ⟨yE s * (sE s * q₀ * sE s), Lgrp.mul_mem (yE_mem s) hs, mulTab s k, u, hu, ?_⟩
     rw [← sE_mul_wE]
@@ -96,7 +96,7 @@ theorem xE_mul_cell
           rw [hq0]
           group
       _ = yE s * sE s * q₀ * wE k * u := by rw [hxy]
-      _ = yE s * sE s * q₀ * (sE s * sE s) * wE k * u := by rw [sE_mul_self, mul_one]
+      _ = yE s * sE s * q₀ * (sE s * sE s) * wE k * u := by rw [CertificateChecks.Batch17000.sE_mul_self_2, mul_one]
       _ = _ := by group
 
 theorem bruhat_cover

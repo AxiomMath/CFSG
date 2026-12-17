@@ -8,6 +8,7 @@ import CFSG.HardMathSupport.Timmesfeld.LangTorus.ComponentsExc
 import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
 import CFSG.RankThree.PartOne.KE.E8D4Family
 import CFSG.RankThree.PartOne.KE.ThreeA1Group
+import CFSG.LocalAnalysis.StandardType.GGLangCoroot
 
 public section
 
@@ -68,7 +69,7 @@ theorem langRatLN_norm_sum_mem
     | zero => simp
     | succ j ih =>
       have hroot : IsRoot τ ((S.ρ : (Fin τ.rank → ℤ) → _)^[j] δ') :=
-        langRatFC_isRoot_of_mem_rationalRoots S i ⟨j, δ', hδ'₁, rfl⟩
+        isRoot_of_mem_rationalRoots S i ⟨j, δ', hδ'₁, rfl⟩
       rw [Function.iterate_succ_apply', hρ _ hroot, ih, pow_succ', mul_smul]
   obtain ⟨u, huv, hur⟩ := langRatFC_exists_unit_root_fixed e hqe v j (s * r) hvr
   have hprod : ∏ k ∈ Finset.range (s * r), Hchar ((w ^ k) • ((w ^ j) • δ')) (v ^ S.D.q ^ k) =

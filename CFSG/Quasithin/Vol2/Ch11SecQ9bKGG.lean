@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecAFacts12
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aCartA
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aS4D
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aS4F
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,10 +17,9 @@ open Matrix CFSG.Quasithin CFSG.Assembly.LowTwoRank
   CFSG.QuasithinUnique.Vol2Native.A312L CFSG.ClassicalInvolution.ModelFacts.OddCover
   CFSG.Quasithin.Vol2.Ch11.SecS CFSG.Quasithin.Vol2.Ch11.SecS.C11P9A
 open CFSG.Open (pCoreOf)
-open CFSG.Quasithin.Vol2.KGNat (charP_two_of_card four_le_card exists_isCoord linModelNat
+open CFSG.Quasithin.Vol2.KGNat (charP_two_of_card exists_isCoord linModelNat
   exists_sylow_eq_conj_Usp psiSp psiSp_apply psiSp_injective exists_eq_pre_of_isFlagW_sp
-  eq_std_of_stable_sp map_stabilizer_eq perfectCore_map flag_one_eq spLine gmapSp mem_gmapSp
-  mat_inv_mulVec)
+  eq_std_of_stable_sp map_stabilizer_eq flag_one_eq spLine gmapSp mem_gmapSp mat_inv_mulVec)
 open CFSG.LieType.Universal.Symplectic.SpExtras (mat)
 
 theorem factCartanPointSp4_holds : FactCartanPointSp4 := by
@@ -40,7 +40,7 @@ theorem factCartanPointSp4_holds : FactCartanPointSp4 := by
   have hψ : Function.Injective ψ := psiSp_injective hf (g * x)
   have hΓ₁ : gammaW H (hf.pre (gmapSp (g * x) (spLine K)).toAddSubgroup) =
       (perfectCore (Q2 K 0)).map ψ := by
-    rw [gammaW, ← map_stabilizer_eq hf (g * x) (spLine K), perfectCore_map _ hψ, ← flag_one_eq]
+    rw [gammaW, ← map_stabilizer_eq hf (g * x) (spLine K), H13.F431.perfectCore_map_of_injective _ hψ, ← flag_one_eq]
     rfl
   have hC₁ : centW D (gammaW H (hf.pre (gmapSp (g * x) (spLine K)).toAddSubgroup)) =
       ((tSb K).map torusHom).map ψ := by

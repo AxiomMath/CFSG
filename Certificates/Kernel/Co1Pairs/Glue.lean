@@ -13,6 +13,8 @@ public import CFSG.Sporadic.Co1.Module.InvSpec
 import all Init.Data.Nat.Fold
 import all Init.Data.Range.Basic
 import all Init.Data.Array.Basic
+import Certificates.Kernel.Co1ThreeK.GlueNodes
+import CFSG.Shared.Certificates.Kernel.Co1BSound
 
 public section
 
@@ -28,22 +30,13 @@ open CFSG.Sporadic.SmallF2 (toVecD)
 open CFSG.Sporadic.SmallF2.Native (transposeRows)
 open CertificateChecks.KernelSporSch.Co1Elem (AF aRows_eq)
 
-theorem bAnd_eq {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a <;> simp_all
-
-theorem validRows_unpack24 (X : Nat) :
-    CFSG.Sporadic.Co1.InvNative.validRows (unpack 24 24 X) = true := by
-  rw [← unpackR_eq_unpack]
-  exact CFSG.KC.Co1F2.validRows_unpackR X
-
 theorem ne_one_of_neK {X : Nat} {g : GL24} (hX : MRep (unpack 24 24 X) g) (h : neK X = true) :
     g ≠ 1 := by
   rintro rfl
   have e : unpack 24 24 X = unpack 24 24 CFSG.KC.Co1B.oneK :=
-    CFSG.Sporadic.Co1.Module.rowsMatrix_injective_of_valid (validRows_unpack24 X)
-      (validRows_unpack24 _) (hX.trans (by rw [← one_unpack]; exact MRep.one.symm))
-  have h2 := beq_unpackW X CFSG.KC.Co1B.oneK
+    CFSG.Sporadic.Co1.Module.rowsMatrix_injective_of_valid (SporSch.M24.co1Bfs_validRows_unpack X)
+      (SporSch.M24.co1Bfs_validRows_unpack _) (hX.trans (by rw [← KernelCo1Syl5.one_u]; exact MRep.one.symm))
+  have h2 := KernelCo1B.C25171.eqU X CFSG.KC.Co1B.oneK
   rw [e, beq_self_eq_true] at h2
   unfold neK at h
   rw [← h2] at h
@@ -69,12 +62,12 @@ theorem elt_facts {w : List Nat} {X R q : Nat} {x : ↥GA} (hq : q.Prime)
     MRep (unpack 24 24 X) (Co1T.wG w : GL24) ∧ Co1T.wG w * x = x * Co1T.wG w ∧
       orderOf (Co1T.wG w) = q := by
   unfold eltOK at h
-  obtain ⟨hl, h⟩ := bAnd_eq h
-  obtain ⟨hw, h⟩ := bAnd_eq h
-  obtain ⟨hc, h⟩ := bAnd_eq h
-  obtain ⟨hp, -⟩ := bAnd_eq h
+  obtain ⟨hl, h⟩ := CFSG.KC.Benes.andB_true h
+  obtain ⟨hw, h⟩ := CFSG.KC.Benes.andB_true h
+  obtain ⟨hc, h⟩ := CFSG.KC.Benes.andB_true h
+  obtain ⟨hp, -⟩ := CFSG.KC.Benes.andB_true h
   have hrep : MRep (unpack 24 24 X) (Co1T.wG w : GL24) := by
-    have e := Co1T.wordL_rep w
+    have e := KernelCo1ThreeK.wordL_repK w
     rwa [wordL_eq hl, Nat.eq_of_beq_eq_true hw] at e
   refine ⟨hrep, ?_, order_of hq hrep (by rw [Nat.eq_of_beq_eq_true hp, MatL.unpack_idM]) hn⟩
   have e1 := hrep.mul hR
@@ -90,7 +83,7 @@ theorem eltR_unpack (gs e : List Nat) :
     _root_.Timmesfeld.Co1Leaf.eltR (gs.map (unpack 24 24)) e =
       unpack 24 24 (eltK gs e) := by
   unfold _root_.Timmesfeld.Co1Leaf.eltR eltK
-  rw [List.zip_map_left, List.foldl_map, one_unpack]
+  rw [List.zip_map_left, List.foldl_map, KernelCo1Syl5.one_u]
   generalize CFSG.KC.Co1B.oneK = a
   induction (gs.zip e) generalizing a with
   | nil => rfl
@@ -115,15 +108,15 @@ theorem rep_elt
 theorem rep_root2 :
     MRep (unpack 24 24 (R.M 2)) (Co1T.root 2 : GL24) := by
   obtain ⟨h1, h2, -⟩ := rootK (j := 2) (by norm_num)
-  have e := Co1T.wordL_rep (Co1T.Data.rootWords.getD 2 [])
+  have e := KernelCo1ThreeK.wordL_repK (Co1T.Data.rootWords.getD 2 [])
   rwa [wordL_eq h1, Nat.eq_of_beq_eq_true h2] at e
 
 theorem order_three {X : Nat} {g : ↥GA} (hX : MRep (unpack 24 24 X) (g : GL24))
     (h : threeK X = true) : orderOf g = 3 := by
   unfold threeK at h
-  obtain ⟨hp, hn⟩ := bAnd_eq h
-  have e := beq_unpackW (CFSG.KC.Co1B.powWK X 3) CFSG.KC.Co1B.oneK
-  rw [hp, beq_iff_eq, ← one_unpack] at e
+  obtain ⟨hp, hn⟩ := CFSG.KC.Benes.andB_true h
+  have e := KernelCo1B.C25171.eqU (CFSG.KC.Co1B.powWK X 3) CFSG.KC.Co1B.oneK
+  rw [hp, beq_iff_eq, ← KernelCo1Syl5.one_u] at e
   exact order_of Nat.prime_three hX e hn
 
 open scoped Matrix
@@ -198,7 +191,7 @@ theorem prod_order {X Y d : Nat} {a b : ↥GA} (hd : d.Prime) (ra : MRep (unpack
     (hn : neK (CFSG.KC.Co1B.mulWK X Y) = true) : orderOf (a * b) = d := by
   unfold prodOK at h
   rw [CFSG.KS.F2Set24.strict_eq] at h
-  obtain ⟨hp, -⟩ := bAnd_eq h
+  obtain ⟨hp, -⟩ := CFSG.KC.Benes.andB_true h
   have r : MRep (unpack 24 24 (CFSG.KC.Co1B.mulWK X Y)) ((a * b : ↥GA) : GL24) := by
     rw [← mul_unpackW, Subgroup.coe_mul]
     exact ra.mul rb

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec9P5Ids
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -20,11 +21,11 @@ theorem p2_yub :
 
 theorem p2_yza :
     ∀ i, fcomm (ym 0) (za' i) = 1 :=
-  by refine fin3_forall ?_ ?_ ?_ <;> idc h hR
+  by refine forall_fin_three ?_ ?_ ?_ <;> idc h hR
 
 theorem p2_uza :
     ∀ i, fcomm ub (za' i) = 1 :=
-  by refine fin3_forall ?_ ?_ ?_ <;> idc h hR
+  by refine forall_fin_three ?_ ?_ ?_ <;> idc h hR
 
 theorem p2_zaz :
     ∀ i j, fcomm (zm j) (za' i) = 1 :=
@@ -36,7 +37,7 @@ theorem p2_zay :
 
 theorem p2_zaw1 :
     ∀ i, fcomm w (za' i) = 1 :=
-  by refine fin3_forall ?_ ?_ ?_ <;> idc h hR
+  by refine forall_fin_three ?_ ?_ ?_ <;> idc h hR
 
 theorem p2_zaza :
     ∀ i j, fcomm (za' i) (za' j) = 1 :=

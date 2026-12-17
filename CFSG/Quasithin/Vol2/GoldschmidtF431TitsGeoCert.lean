@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TitsGeoModel
+import Certificates.Kernel.TitsD.Glue
 
 public section
 
@@ -10,7 +11,7 @@ open CFSG.Quasithin
 
 theorem titsModel :
     TitsModel titsSetting.ι 6 ∧ IsGenPolygon titsSetting.ι.graph 8 :=
-  titsModel_of_check Certificates.certificate4190
+  titsModel_of_check CertificateChecks.KernelTitsD.facts4190
 
 theorem lemma_F424_tits
     {Y : Type} [Group Y] [Finite Y]

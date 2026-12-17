@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3GTrans
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3RBase
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3RLab
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -72,7 +73,7 @@ theorem GoldHyp.eq_bot_of_acts_trivially (h : GoldHyp A B) {Y₁ Z Y₂ : Subgro
     by_cases htQ : t ∈ pCoreOf 2 A
     · exact Subgroup.mem_sup_right htQ
     · have h1 : t * u⁻¹ ∈ pCoreOf 2 A :=
-        GoldAmL3.mul_inv_mem_of_relIndex_eq_two h.vertex_left.relIndex_pCoreOf_T ht huT htQ huQ
+        mul_inv_mem_of_relIndex_eq_two h.vertex_left.relIndex_pCoreOf_T ht huT htQ huQ
       have e : t = (t * u⁻¹) * u := by group
       rw [e]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_right h1) (Subgroup.mem_sup_left huK)

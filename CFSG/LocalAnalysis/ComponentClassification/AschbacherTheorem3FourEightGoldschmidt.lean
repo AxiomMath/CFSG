@@ -21,21 +21,13 @@ theorem rightConjugate_le_conjugateClosure {G Z : Subgroup X} {c : X} (hc : c �
   le_iSup (fun x : G => rightConjugate Z (x : X)) ⟨c, hc⟩
 
 omit [Finite X] in
-theorem map_rightConjugate (Z : Subgroup X) (c x : X) :
-    (rightConjugate Z c).map (MulAut.conj x).toMonoidHom = rightConjugate Z (c * x⁻¹) := by
-  rw [rightConjugate, rightConjugate, Subgroup.map_map]
-  congr 1
-  ext u
-  simp [MulAut.conj_apply, mul_assoc]
-
-omit [Finite X] in
 theorem le_normalizer_conjugateClosure (G Z : Subgroup X) :
     G ≤ Subgroup.normalizer ((conjugateClosure G Z : Subgroup X) : Set X) := by
-  refine le_normalizer_of_map_le fun x hx => ?_
+  refine StandardType.le_normalizer_of_map_conj_le fun x hx => ?_
   unfold conjugateClosure
   rw [Subgroup.map_iSup]
   refine iSup_le fun c => ?_
-  rw [map_rightConjugate]
+  rw [GMS78.Sec3.map_conj_rightConjugate]
   exact rightConjugate_le_conjugateClosure (G.mul_mem c.2 (G.inv_mem hx))
 
 omit [Finite X] in
@@ -48,12 +40,12 @@ theorem mem_normalizer_conjugateClosure {G Z : Subgroup X} {t : X}
     unfold conjugateClosure
     rw [Subgroup.map_iSup]
     refine iSup_le fun c => ?_
-    rw [map_rightConjugate]
+    rw [GMS78.Sec3.map_conj_rightConjugate]
     have h1 : (c : X) * s⁻¹ = s⁻¹ * (s * c * s⁻¹) := by group
     rw [h1, ← rightConjugate_mul, (rightConjugate_eq_self_iff Z s⁻¹).mpr (Subgroup.inv_mem _ hsZ)]
     exact rightConjugate_le_conjugateClosure
       ((Subgroup.mem_normalizer_iff.mp hsG c).mp c.2)
-  have h := le_normalizer_of_map_le (A := Subgroup.zpowers t) (K := conjugateClosure G Z)
+  have h := StandardType.le_normalizer_of_map_conj_le (K := Subgroup.zpowers t) (N := conjugateClosure G Z)
     (fun s hs => key s (Subgroup.zpowers_le.mpr htG hs) (Subgroup.zpowers_le.mpr htZ hs))
   exact h (Subgroup.mem_zpowers t)
 

@@ -54,7 +54,7 @@ theorem y4_K_norm (c : Ctx4 s e) {y : G} (hy : y ∈ normalizer (s.T₂ : Set G)
     rw [y4Zt', Subgroup.mem_inf] at hu ⊢
     exact ⟨hZt u hu.1, hCent u hu.2⟩
   have hcen : ∀ u ∈ cen (y4Zt' c), y * u * y⁻¹ ∈ cen (y4Zt' c) :=
-    fun u hu => y4_conj_cen hyU hu
+    fun u hu => y7a_conj_mem_cen hyU hu
   refine y4_mem_normalizer_of_conj_mem fun v hv => ?_
   rw [← y4_omega1_cen_Zt' c] at hv ⊢
   exact y4_conj_omega1 hcen hv

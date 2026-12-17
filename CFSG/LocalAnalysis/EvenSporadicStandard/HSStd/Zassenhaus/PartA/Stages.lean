@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerE1Assembly
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -362,24 +363,6 @@ section Assembly
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {t : G} {E W : Subgroup G} {z : G}
 
-omit [Finite G] in
-theorem centralizer_sup_eq_inf (A B : Subgroup G) :
-    centralizer ((A ⊔ B : Subgroup G) : Set G) =
-      centralizer (A : Set G) ⊓ centralizer (B : Set G) := by
-  apply le_antisymm
-  · exact le_inf (centralizer_le (SetLike.coe_subset_coe.2 le_sup_left))
-      (centralizer_le (SetLike.coe_subset_coe.2 le_sup_right))
-  · rintro g ⟨hA, hB⟩
-    have hsup : A ⊔ B ≤ centralizer ({g} : Set G) := by
-      refine sup_le (fun h hh => ?_) (fun h hh => ?_)
-      · rw [mem_centralizer_singleton_iff]
-        exact mem_centralizer_iff.1 hA h hh
-      · rw [mem_centralizer_singleton_iff]
-        exact mem_centralizer_iff.1 hB h hh
-    rw [mem_centralizer_iff]
-    intro h hh
-    exact mem_centralizer_singleton_iff.1 (hsup hh)
-
 theorem PA14.nonempty_configC (hb : PAB G L t E W z) (a : PA14 L t E z)
     (hdiag : ∀ b : MulAut ↥a.L₁, b * b = 1 → b ≠ 1 →
       ∃ x ∈ L, x ∈ centralizer ({a.u} : Set G) ∧ x * x = 1 ∧
@@ -402,7 +385,7 @@ theorem PA14.nonempty_configC (hb : PAB G L t E W z) (a : PA14 L t E z)
     exact this
   have hF : centralizer ({a.u} : Set G) ⊓ centralizer (a.L₁ : Set G) ⊓
       centralizer ((conjSub t a.L₁ : Subgroup G) : Set G) = a.F₀ := by
-    rw [← a.CPE_eq, centralizer_sup_eq_inf, hub, inf_assoc]
+    rw [← a.CPE_eq, LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, hub, inf_assoc]
   refine ⟨
     { u := a.u
       u₁ := a.u₁
@@ -490,5 +473,40 @@ theorem hsInnerPartA_of_steps
   obtain ⟨a12⟩ := h12 G L t E W z hb a11
   obtain ⟨a14⟩ := h14 G L t E W z hb a12
   exact PA14.nonempty_configC hb a14 (h15 G L t E W z hb a14)
+
+end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA
+
+end
+
+namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA
+open Subgroup
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {t : G} {E : Subgroup G} {z : G}
+
+public theorem PA0.u_mem_L (a : PA0 L t E z) : a.u ∈ L := (a.K₀_le a.u_mem).1
+
+end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA
+
+namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA
+open Subgroup
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+set_option linter.style.haveILetI false
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {t : G} {E : Subgroup G} {W : Subgroup G} {z : G}
+
+public theorem s6_Abar_comm_ub (hb : PAB G L t E W z) (a : PA5 L t E z) {g : G} (hg : g ∈ a.Abar) :
+    g * a.ub = a.ub * g := by
+  have hgL : g ∈ L := (a.Abar_le hg).1
+  have hgu' : g * a.u = a.u * g := mem_Cen.1 (a.Abar_le hg).2
+  have hgt : g * t = t * g := (mem_centralizer_iff.1 hb.t_cent g hgL)
+  rcases a.ub_cases with h | h
+  · rw [h]; exact hgu'
+  · rw [h]
+    calc g * (t * a.u) = (g * t) * a.u := (mul_assoc _ _ _).symm
+      _ = t * g * a.u := by rw [hgt]
+      _ = t * (g * a.u) := mul_assoc _ _ _
+      _ = t * (a.u * g) := by rw [hgu']
+      _ = t * a.u * g := (mul_assoc _ _ _).symm
 
 end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA

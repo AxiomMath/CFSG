@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Multipliers.U62Bridge
 public import CFSG.LieType.Multipliers.U62Cover
 public import CFSG.LieType.Multipliers.U62Action
+import Certificates.Kernel.Misc.Coset.C10017
 
 public section
 
@@ -25,12 +26,6 @@ private theorem mk_pow_two {G : Type*} [Group G] (φ : FreeGroup (Fin 5) →* G)
     φ (FreeGroup.mk (u ++ u)) = φ (FreeGroup.mk u) ^ 2 := by
   rw [mk_append, sq]
 
-private theorem kerThree_mem : kerThree ∈ rels := by decide
-
-private theorem kerTwo_mem : kerTwo ∈ rels := by decide
-
-private theorem kerSix_mem : kerSix ∈ rels := by decide
-
 theorem multiplier_PSU_six_two
     (X : Type) [Group X] (h : CFSG.Blueprint.LieModel X .PSU 6 2 1) :
     commutator X = ⊤ ∧
@@ -45,7 +40,7 @@ theorem multiplier_PSU_six_two
   refine ⟨(isPerfect_of_isPresentation hP hw hwg).commutator_eq_top, ?_⟩
   have hX : Nat.card X = 9196830720 := by rw [Nat.card_congr e.toEquiv, card_T46]
   obtain ⟨hfin, hle⟩ := cover_card_le
-  obtain ⟨E, _, ψ, hfix, hmove⟩ := kernel_hom
+  obtain ⟨E, _, ψ, hfix, hmove⟩ := CertificateChecks.KernelMiscCoset.C10017.hom
   set mkP := PresentedGroup.mk {r : FreeGroup (Fin 5) | r ∈ coverWs.map FreeGroup.mk}
   set z₃ := ψ (mkP (FreeGroup.mk kerThree))
   set z₂ := ψ (mkP (FreeGroup.mk kerTwo))

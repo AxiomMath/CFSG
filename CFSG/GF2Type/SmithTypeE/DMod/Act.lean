@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.SmithTypeE.DMod.Points
 public import CFSG.GF2Type.SmithTypeE.DMod.Omega
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 

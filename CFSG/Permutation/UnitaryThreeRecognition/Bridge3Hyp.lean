@@ -2,6 +2,8 @@ module
 
 public import CFSG.Permutation.UnitaryThreeRecognition.Bridge3Perm
 public import CFSG.Permutation.UnitaryThreeRecognition.BridgeHyp4
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
 
 public section
 
@@ -17,13 +19,6 @@ variable {G Ω : Type*} [Group G] [MulAction G Ω] {Q : Subgroup G} {a b : Ω} {
   (C : CoordHyp Q a b j J φ) (S : StdHyp G Q a b j s p f d)
 include S
 
-omit S in
-theorem conj_ne_one {t : G} {u : G} (hu : u ≠ 1) : t * u * t⁻¹ ≠ 1 := by
-  intro e
-  apply hu
-  calc u = t⁻¹ * (t * u * t⁻¹) * t := by group
-    _ = 1 := by rw [e]; group
-
 theorem sMapCoord_torus3 (k : Kˣ) {c : Coord J} (hc : c ≠ 1) :
     S.sMapCoord φ (hermitianTorusAction J k c) =
       hermitianTorusAction J (C.sigma3 S k) (S.sMapCoord φ c) := by
@@ -31,7 +26,7 @@ theorem sMapCoord_torus3 (k : Kˣ) {c : Coord J} (hc : c ≠ 1) :
   have hu : (u : G) ≠ 1 := phi_ne_one.mpr hc
   have hmem := S.root.normal _ (C.tOf k).2.1 u u.2
   have hv : (((C.tOf k : pairStab G a b) : G) * u * ((C.tOf k : pairStab G a b) : G)⁻¹) ≠ 1 :=
-    conj_ne_one hu
+    LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hu
   rw [← C.tOf_spec k u hmem, S.sMapCoord_apply φ _ hv, S.sMapCoord_apply φ u hu, sigma3_def]
   obtain ⟨hL, -, -⟩ := S.root.sFactors_conj S.hb S.hsa S.hs2 u.2 hu (C.tOf k).2
   apply C.kOf_spec'
@@ -50,7 +45,7 @@ theorem hmap3_torus (k : Kˣ) {c : Coord J} (hc : c ≠ 1) :
   have hu : (u : G) ≠ 1 := phi_ne_one.mpr hc
   have hmem := S.root.normal _ (C.tOf k).2.1 u u.2
   have hv : (((C.tOf k : pairStab G a b) : G) * u * ((C.tOf k : pairStab G a b) : G)⁻¹) ≠ 1 :=
-    conj_ne_one hu
+    LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hu
   rw [← C.tOf_spec k u hmem, C.hmap3_apply S _ hv, C.hmap3_apply S u hu]
   obtain ⟨-, hT, -⟩ := S.root.sFactors_conj S.hb S.hsa S.hs2 u.2 hu (C.tOf k).2
   have he : (⟨sTor Q a b s (((C.tOf k : pairStab G a b) : G) * u *

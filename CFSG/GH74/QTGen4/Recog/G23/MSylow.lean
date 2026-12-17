@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.G23TypeDefs
 public import CFSG.Quasithin.Background.A1aFStar
 public meta import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -13,15 +15,11 @@ open scoped MatrixGroups
 
 variable {G : Type*} [Group G]
 
-theorem card_SL3_two : Nat.card (SL(3, ZMod 2)) = 168 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
 theorem G23Two.card_quotient {M : Subgroup G} (hM : G23Two M) :
     Nat.card (M ⧸ (quasithinGenFitting M).subgroupOf M) = 168 := by
   obtain ⟨θ, hθs, hθk⟩ := hM.quot
   rw [← hθk, Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective θ hθs).toEquiv,
-    card_SL3_two]
+    E9P2.FinL3.card_sl3]
 
 theorem G23Two.card_group [Finite G] {M : Subgroup G} (hM : G23Two M) :
     Nat.card M = 1344 := by

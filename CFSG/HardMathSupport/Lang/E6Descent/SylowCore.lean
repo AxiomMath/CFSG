@@ -2,6 +2,8 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -14,29 +16,6 @@ open CFSG.Open (IsElemAbelian)
     Nat.card (Subgroup.centralizer ({x} : Set Q)) = 9 →
     ∀ (M : Subgroup Q) [M.Normal], M.index = 3 → x ∉ M → 81 ≤ Nat.card M →
       ∀ E : Subgroup Q, E ≤ M → IsElemAbelian 3 E → Nat.card E < 27
-
-theorem card_modEq_card_fixedPoints_iterate' {X : Type*} [Finite X] (g : X → X) {r m : ℕ}
-    [Fact r.Prime] (hg : ∀ x, g^[r ^ m] x = x) :
-    Nat.card X ≡ Nat.card {x // g x = x} [MOD r] := by
-  classical
-  have := Fintype.ofFinite X
-  let g' : Function.End X := g
-  have hpow : ∀ (n : ℕ) (x : X), (g' ^ n) x = g^[n] x := by
-    intro n
-    induction n with
-    | zero => intro x; rw [pow_zero]; rfl
-    | succ n ih =>
-      intro x
-      rw [pow_succ]
-      show (g' ^ n) (g x) = _
-      rw [ih, Function.iterate_succ_apply]
-  have hg' : g' ^ r ^ m = 1 := by
-    funext x
-    rw [hpow]
-    exact hg x
-  have h1 := Equiv.Perm.card_fixedPoints_modEq hg'
-  rw [Fintype.card_eq_nat_card, Fintype.card_eq_nat_card] at h1
-  exact h1
 
 theorem exists_ne_one_commute {Q : Type*} [Group Q] [Finite Q] (T : Subgroup Q) {v : Q}
     (hv3 : v ^ 3 = 1) (hvT : v ∈ Subgroup.normalizer (T : Set Q))
@@ -57,7 +36,7 @@ theorem exists_ne_one_commute {Q : Type*} [Group Q] [Finite Q] (T : Subgroup Q) 
         simp only [pow_succ', mul_inv_rev, mul_assoc]
     rw [h, pow_one, hv3]
     simp
-  have hmod := card_modEq_card_fixedPoints_iterate' g hg
+  have hmod := card_modEq_card_fixedPoints_iterate g hg
   have hfix : 3 ∣ Nat.card {t : T // g t = t} :=
     (Nat.modEq_zero_iff_dvd.1 ((hmod.symm.trans (Nat.modEq_zero_iff_dvd.2 h3))))
   have hpos : 0 < Nat.card {t : T // g t = t} := by
@@ -178,24 +157,6 @@ theorem card_centralizer_quotient_le {P : Type*} [Group P] [Finite P] (Z : Subgr
   have : Nat.card Cb * Nat.card Z ≤ Nat.card C * Nat.card Z := by
     rw [← hDcard, ← h1]; exact Nat.mul_le_mul hker hrange
   exact Nat.le_of_mul_le_mul_right this Nat.card_pos
-
-theorem card_eq_mul_card_map_mk {P : Type*} [Group P] [Finite P] (Z T : Subgroup P) [Z.Normal]
-    (hZT : Z ≤ T) :
-    Nat.card T = Nat.card Z * Nat.card (T.map (QuotientGroup.mk' Z)) := by
-  have hker : (QuotientGroup.mk' Z).ker = Z := QuotientGroup.ker_mk' Z
-  have hidx : (T.map (QuotientGroup.mk' Z)).index = T.index :=
-    Subgroup.index_map_eq T (QuotientGroup.mk'_surjective Z) (by rw [hker]; exact hZT)
-  have h1 := Subgroup.card_mul_index T
-  have h2 := Subgroup.card_mul_index (T.map (QuotientGroup.mk' Z))
-  have h3 := Subgroup.card_eq_card_quotient_mul_card_subgroup Z
-  have hpos : 0 < T.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  rw [hidx] at h2
-  have : Nat.card T * T.index = (Nat.card Z * Nat.card (T.map (QuotientGroup.mk' Z))) * T.index := by
-    calc Nat.card T * T.index = Nat.card P := h1
-      _ = Nat.card (P ⧸ Z) * Nat.card Z := h3
-      _ = (Nat.card Z * Nat.card (T.map (QuotientGroup.mk' Z))) * T.index := by
-          rw [← h2]; ring
-  exact Nat.eq_of_mul_eq_mul_right hpos this
 
 theorem eq_one_of_mem_zpowers_of_mem {Q : Type*} [Group Q] (T : Subgroup Q) {v : Q}
     (hv3 : v ^ 3 = 1) (hvT : v ∉ T) {x : Q} (hxT : x ∈ T) (hx : x ∈ Subgroup.zpowers v) :

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2011AdBal
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2011AdBarComp
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2011AdSet
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -15,25 +16,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem normalizes_of_comm {K₁ K₂ : Subgroup G} (hc : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a) :
-    K₂ ≤ normalizer (K₁ : Set G) := by
-  intro m hm
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  constructor
-  · intro ha
-    have h1 : m * a = a * m := (hc a ha m hm).symm
-    rwa [h1, mul_inv_cancel_right]
-  · intro hb
-    have h2 := hc _ hb m hm
-    have e : m * a * m⁻¹ = a := by
-      have h3 : m * a = m * (m * a * m⁻¹) := by
-        calc m * a = (m * a * m⁻¹) * m := by group
-          _ = m * (m * a * m⁻¹) := h2
-      exact (mul_left_cancel h3).symm
-    rwa [e] at hb
-
-omit [Finite G] in
 theorem subnormal_of_norm {x : G} {K₁ K₂ : Subgroup G} (hle₁ : K₁ ≤ centralizer ({x} : Set G))
     (hle₂ : K₂ ≤ centralizer ({x} : Set G)) (hc : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a)
     (hn : ∀ c ∈ centralizer ({x} : Set G), ∀ a ∈ K₁ ⊔ K₂, c * a * c⁻¹ ∈ K₁ ⊔ K₂) :
@@ -41,7 +23,7 @@ theorem subnormal_of_norm {x : G} {K₁ K₂ : Subgroup G} (hle₁ : K₁ ≤ ce
   set C : Subgroup G := centralizer ({x} : Set G) with hC
   have hsupC : K₁ ⊔ K₂ ≤ C := sup_le hle₁ hle₂
   have hnorm : K₁ ⊔ K₂ ≤ normalizer (K₁ : Set G) :=
-    sup_le Subgroup.le_normalizer (normalizes_of_comm hc)
+    sup_le Subgroup.le_normalizer (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hc)
   have hLn : ((K₁ ⊔ K₂).subgroupOf C).Normal := ⟨fun a ha c => by
     rw [Subgroup.mem_subgroupOf] at ha ⊢
     exact hn c c.2 a ha⟩

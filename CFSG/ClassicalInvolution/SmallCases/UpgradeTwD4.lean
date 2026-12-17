@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTriality
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTrialityD4Chain
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Conj
 public import CFSG.LieType.Chevalley.OddE7AllInvolutionComponents
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -109,7 +110,7 @@ theorem card_eq_of_isClassicalMember_trialityD4 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ 
   have hz' : Φ' z ≠ 1 := fun h1 => hz1 (hinj ((congrArg Subtype.val h1).trans (map_one Φ).symm))
   have hL' := isClassicalMember_map_central Φ' hΦ'surj hker' hodd hL hz'
   have hL'cent : L.map Φ' ≤ Subgroup.centralizer ({Φ' z} : Set ↥⁅R, R⁆) :=
-    isSubnormal_le hL'.subnormal
+    IsSubnormal.le hL'.subnormal
   have h4 : 4 ≤ Nat.card (GaloisField p f) := by omega
   have hP := isPComponent_two_of_isClassicalMember h4 hL'
   have hPM := isPComponent_inf_centralizer_of_isPComponent ⁅R, R⁆ (Φ' z) hL'cent hP
@@ -129,7 +130,7 @@ theorem card_eq_of_isClassicalMember_trialityD4 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ 
   have hf0 : f ≠ 0 := by
     rintro rfl
     simp at hq
-  have hcard := d4_card_eq_cross r hr2 (isAlgebraic_zmod_of_isAlgClosure r K0 k) he hxR hx2
+  have hcard := d4_card_eq_cross r hr2 (RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' r K0 k) he hxR hx2
     hL₁le hPM ((L.map Φ').equivMapOfInjective (⁅R, R⁆).subtype (⁅R, R⁆).subtype_injective)
     (classicalInvolutionOddCore (L.map Φ')) (CFSG.ComponentClassification.OddCore.odd_card _)
     hodd eY

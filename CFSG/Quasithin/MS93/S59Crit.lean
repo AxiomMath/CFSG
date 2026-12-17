@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S510Loc
 public import CFSG.Quasithin.MS93.S510Path
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -40,7 +42,7 @@ theorem not_puTrans_le_qv (h : PUHyp M T L) {ε : Vtx (puAmalgam h.le)} (hε : �
   intro hle
   have h2 : IsPGroup 2 (puTrans h.le L (baseA (puAmalgam h.le))) :=
     (isPGroup_qv _ h.hyp20 hε).to_le hle
-  rw [S5B.puTrans_L_baseA h] at h2
+  rw [S5.puTrans_L_baseA h] at h2
   have e1 : ↥L ≃* ↥(imM h.le L) := by
     refine (Subgroup.subgroupOfEquivOfLe h.L_le).symm.trans ?_
     exact Subgroup.equivMapOfInjective _ _ (puAmalgam h.le).ofA_injective
@@ -56,15 +58,15 @@ theorem zHat_not_le_qv_of_geo (h55 : S55) (h56 : S56) (h : PUHyp M T L) (hmin : 
     (hαβ : geo _ (baseA (puAmalgam h.le)) α' 1 = baseB _) :
     ¬ S5.zHat _ (baseA (puAmalgam h.le)) α' ≤ Qv _ (baseA (puAmalgam h.le)) := by
   intro hZ
-  have hα := isMVtx_baseA (puAmalgam h.le)
-  have hβ := not_isMVtx_baseB (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
+  have hβ := PU.not_isMVtx_baseB (puAmalgam h.le)
   have hgβ : ∀ g ∈ stab _ (baseA (puAmalgam h.le)),
       (puAmalgam h.le).treeGraph.Adj (baseA _) (g⁻¹ • baseB (puAmalgam h.le)) := by
     intro g hg
     have := (adj_smul _ g⁻¹ _ _).2 (adj_baseA_baseB (puAmalgam h.le))
     rwa [(mem_stab _).1 (inv_mem hg)] at this
   have hgM : ∀ g : (puAmalgam h.le).Universal, ¬ IsMVtx _ (g⁻¹ • baseB (puAmalgam h.le)) :=
-    fun g => by rw [isMVtx_smul]; exact hβ
+    fun g => by rw [PU.isMVtx_smul]; exact hβ
   by_cases hl : ∃ l : Submodule F (MSP.V4 F), MSP.IsLine l ∧
       Qv _ (baseB (puAmalgam h.le)) ≤ S5.vPre h.le a (MSP.stab l) ∧
       S5.jOff h.le L (2 ^ k) (baseA _) (baseB _) ≤ S5.vPre h.le a (MSP.qLine l)
@@ -201,11 +203,11 @@ theorem s33_dich (hX2 : S33.S33X52) (h32 : S32) (h : PUHyp M T L)
   set ρ := g⁻¹ • δ' with hρ
   rw [e] at hYT hYR hAYY ⊢
   set Y₀ := Y.map (MulAut.conj g⁻¹).toMonoidHom with hY₀
-  have hYY : Y = Y₀.map (MulAut.conj g).toMonoidHom := by rw [hY₀, map_conj_map_conj_inv]
+  have hYY : Y = Y₀.map (MulAut.conj g).toMonoidHom := by rw [hY₀, conj_inv_conj]
   rw [hYY] at hYT hYR hYX hAYY ⊢
   rw [geo_smul, qv_smul, map_conj_le_map_conj_iff] at hYT
-  rw [critR_smul, PU.centralizer_map_mulEquiv, map_conj_le_map_conj_iff] at hYR
-  rw [xm_smul, PU.centralizer_map_mulEquiv, map_conj_le_map_conj_iff] at hYX
+  rw [critR_smul, centralizer_map_mulEquiv_toMonoidHom, map_conj_le_map_conj_iff] at hYR
+  rw [xm_smul, centralizer_map_mulEquiv_toMonoidHom, map_conj_le_map_conj_iff] at hYX
   rw [critA_smul, ← Subgroup.map_commutator, ← Subgroup.map_commutator] at hAYY
   have hAYY' : ⁅⁅critA _ (baseA (puAmalgam h.le)) ρ, Y₀⁆, Y₀⁆ = ⊥ := by
     rw [eq_bot_iff] at hAYY ⊢
@@ -220,7 +222,7 @@ theorem s33_dich (hX2 : S33.S33X52) (h32 : S32) (h : PUHyp M T L)
       ← Subgroup.map_sup, map_conj_le_map_conj_iff]
     exact hl
   · right
-    rw [critA_smul, ← Subgroup.map_commutator, S5B.card_map_conj, critR_smul,
+    rw [critA_smul, ← Subgroup.map_commutator, S5.card_map_conj, critR_smul,
       S510.stabCenter_smul, ← Subgroup.map_sup, map_conj_le_map_conj_iff]
     exact ⟨hcard, hle⟩
 

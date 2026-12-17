@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecB5Three
 public import CFSG.Quasithin.Vol2.Ch10SecBL32Gen
 public import CFSG.Quasithin.Vol2.Ch1Faithful
 public import CFSG.Quasithin.Vol2.Ch3Sec1Defs
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -35,7 +36,7 @@ theorem inH_HA (h : MaxCtx T L I t Ψ c) : InH T (preIn Ψ (A.prod A) ⊔ T) := 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine ⟨le_sup_right, fun hb => SecA.pCoreOf_fsuM_ne_bot h.hyp.fsu.faithful ?_⟩
   refine le_bot_iff.mp (hb ▸ CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-    ((SecA.pCoreOf_le_of_sylow h.hyp.fsu.sylow (SecA.le_fsuM T L)).trans le_sup_right) ?_
+    ((A6.pCoreOf_le_of_sylow h.hyp.fsu.sylow (SecA.le_fsuM T L)).trans le_sup_right) ?_
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _))
   exact (sup_le ((preIn_le Ψ _).trans (SecA.fsuL0_le_fsuM T L)) (SecA.le_fsuM T L)).trans
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)

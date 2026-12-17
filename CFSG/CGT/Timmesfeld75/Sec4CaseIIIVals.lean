@@ -46,9 +46,9 @@ theorem Sec3.values_of_mem_conj (hS : Sec3 T T₁)
   have hL₂ : normIn (conjSubgroup g T₁) T = conjSubgroup g (normIn T₁ T) :=
     normIn_conj_right_of_mem_normalizer hg T₁
   have hLg : normIn T (conjSubgroup g T₁) = conjSubgroup g (normIn T T₁) :=
-    normIn_conj_left_of_mem_normalizer hg T₁
+    normIn_conjSubgroup_of_mem_normalizer hg T₁
   have hcardU : Nat.card T = Nat.card (normIn T (conjSubgroup g T₁)) * 2 := by
-    rw [hLg, card_conjSubgroup]
+    rw [hLg, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
     exact hcard
   have hzL : z ∈ normIn (conjSubgroup g T₁) T := by
     rw [hL₂]
@@ -73,7 +73,7 @@ theorem Sec3.values_of_mem_conj (hS : Sec3 T T₁)
     have hcu : (s * t₀) * ⁅t₀, z⁆ = ⁅t₀, z⁆ * (s * t₀) :=
       elemAbelian_mul_comm hwc.1 hwT (hUT hu)
     have hst : s = (s * t₀) * t₀ := by
-      have : t₀ * t₀ = 1 := elemAbelian_mul_self hwc.1 ht₀
+      have : t₀ * t₀ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hwc.1 ht₀
       rw [mul_assoc, this, mul_one]
     calc ⁅s, z⁆ = s * z * s⁻¹ * z⁻¹ := rfl
       _ = (s * t₀) * t₀ * z * ((s * t₀) * t₀)⁻¹ * z⁻¹ := by rw [← hst]
@@ -90,7 +90,7 @@ theorem commutator_eq_of_conj_eq {T : Subgroup G} (hT : IsElemAbelian 2 T) {t₀
   have ht₀i : t₀⁻¹ = t₀ := elemAbelian_inv hT ht₀
   have hui : u⁻¹ = u := elemAbelian_inv hT hu
   have hc : t₀ * u = u * t₀ := elemAbelian_mul_comm hT ht₀ hu
-  have htt : t₀ * t₀ = 1 := elemAbelian_mul_self hT ht₀
+  have htt : t₀ * t₀ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT ht₀
   have h1 : z * t₀⁻¹ * z⁻¹ = (t₀ * u)⁻¹ := by rw [← h]; group
   calc ⁅t₀, z⁆ = t₀ * (z * t₀⁻¹ * z⁻¹) := by
         simp only [commutatorElement_def]
@@ -111,9 +111,9 @@ theorem Sec3.exists_two_mem_conj (hS : Sec3 T T₁)
       x ≠ y ∧ ⁅t₀, x⁆ ∈ normIn T T₁ ∧ ⁅t₀, y⁆ ∈ normIn T T₁ := by
   have hS2 := hS.conj_of_mem_normalizer hg
   have hLg : normIn T (conjSubgroup g T₁) = conjSubgroup g (normIn T T₁) :=
-    normIn_conj_left_of_mem_normalizer hg T₁
+    normIn_conjSubgroup_of_mem_normalizer hg T₁
   have hcardU : Nat.card T = Nat.card (normIn T (conjSubgroup g T₁)) * 2 := by
-    rw [hLg, card_conjSubgroup]
+    rw [hLg, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
     exact hcard
   have hwc := hS.cfg.wc
   have hUT : normIn T (conjSubgroup g T₁) ≤ T := normIn_le _ _
@@ -124,7 +124,7 @@ theorem Sec3.exists_two_mem_conj (hS : Sec3 T T₁)
     have hpos : 0 < Nat.card T := Nat.card_pos
     rw [heq] at hcardU
     omega
-  obtain ⟨t₀, ht₀T, ht₀U⟩ := IsConcreteLE.not_le_iff_exists.1 hTnle
+  obtain ⟨t₀, ht₀T, ht₀U⟩ := not_le_iff_exists_mem_notMem.1 hTnle
   have ht₀M : t₀ ∉ cfgM T (conjSubgroup g T₁) := fun hM => ht₀U (by
     rw [← hS2.cfg.inf_cfgM]
     exact ⟨ht₀T, hM⟩)

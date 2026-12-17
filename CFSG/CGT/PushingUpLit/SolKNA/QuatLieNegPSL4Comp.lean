@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.QuatLieNegCrit
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerPSLComplex
 import CFSG.RankThree.PartTwo.Census.OddClassical.Component
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -305,7 +306,7 @@ theorem exists_gaussBasis {F : Type} [Field F] [Finite F] (hF : Nat.card F = 3) 
       ((specialLinearBasisEquiv c g : Matrix.SpecialLinearGroup (Fin m × Fin 2) F) :
         Matrix (Fin m × Fin 2) (Fin m × Fin 2) F) =
         gaussIota m (Matrix.scalar (Fin m) (QuadraticAlgebra.omega : GaussField F)) := by
-  have hns := not_isSquare_neg_one_of_card_eq_three hF
+  have hns := not_isSquare_neg_one_of_card_three hF
   have hnpos : 0 < n := by omega
   have : Nonempty (Fin n) := ⟨⟨0, hnpos⟩⟩
   set f : Module.End F (Fin n → F) :=
@@ -355,7 +356,7 @@ theorem componentAt_psl4_of_sq_eq_neg_one (g : SL(4, ZMod 3))
     (hg2 : (g : Matrix (Fin 4) (Fin 4) (ZMod 3)) * g = -1) :
     ComponentAt (QuotientGroup.mk g : SL(4, ZMod 3) ⧸ Subgroup.center SL(4, ZMod 3)) := by
   have hF : Nat.card (ZMod 3) = 3 := Nat.card_zmod 3
-  have := Fact.mk (not_isSquare_neg_one_of_card_eq_three hF)
+  have := Fact.mk (not_isSquare_neg_one_of_card_three hF)
   obtain ⟨m, c, hnm, hψg⟩ := exists_gaussBasis hF (n := 4) (by norm_num) g hg2
   obtain rfl : m = 2 := by omega
   have hZ : IsPGroup 2 (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2 × Fin 2) (ZMod 3))) :=

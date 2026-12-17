@@ -146,7 +146,7 @@ theorem exists_wild_subgroup (h52a : Stroth52aStatement) (hA : Sec7AExistsStatem
     have hcardP : Nat.card ↥P ≤
         Nat.card ↥(Vt M (LB M Q B) B Z t ⊔ conjSubgroup g (Vt M (LB M Q B) B Z t)) :=
       Nat.card_mono (Set.toFinite _) hPle
-    have h1 := card_sup_conj_mul_le hc sec39_Z_le_Vt (hc.Vt_le_Q t) hg
+    have h1 := card_sup_conj_mul_le hc aux_Z_le_Vt (hc.Vt_le_Q t) hg
     have hV := card_Vt_orthogonal hc hm2 hmtype
     have hZpos : 0 < Nat.card ↥Z := Nat.card_pos
     refine Nat.le_of_mul_le_mul_right ?_ hZpos
@@ -211,7 +211,7 @@ theorem no_wild_plus8_of (hA : Sec7AExistsStatement) (hPts : Sec5NatPointsOmegaS
       simp
     exact (ne_of_lt hVP) (Subgroup.eq_of_le_of_card_ge hVP.le hcardle)
   have h52c : Stroth52cStatement := stroth_5_2c_of_chi h310chi
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hWQ : Wt Q (Vt M (LB M Q B) B Z t) ≤ Q := inf_le_left
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have : (Z.subgroupOf (Vt M (LB M Q B) B Z t)).Normal :=

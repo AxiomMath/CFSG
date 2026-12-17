@@ -5,6 +5,7 @@ import CFSG.GroupTheory.WeirSylow.CrossRankLinear
 import CFSG.GroupTheory.WeirSylow.CrossRankUnitary
 import CFSG.GroupTheory.WeirSylow.CrossRankForms
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -27,14 +28,6 @@ private theorem qPlusPi_dvd_sq_sub_one (r f : ℕ) : qPlusPi r f ∣ (r ^ f) ^ 2
     apply Nat.sub_eq_of_eq_add
     ring
   · simpa using Nat.sub_dvd_pow_sub_pow (r ^ f) 1 2
-
-private theorem qPlusPi_eq_add_one {r f : ℕ} (h : r ^ f % 3 = 1) : qPlusPi r f = r ^ f + 1 := by
-  unfold qPlusPi
-  rw [ite_eq_left h]
-
-private theorem qPlusPi_eq_sub_one {r f : ℕ} (h : r ^ f % 3 = 2) : qPlusPi r f = r ^ f - 1 := by
-  unfold qPlusPi
-  rw [ite_eq_right (by omega)]
 
 end Arithmetic
 
@@ -120,7 +113,7 @@ private theorem pRank_le_two_of_l4 {X : Type} [Group X] [Finite X] {r f p : ℕ}
     have := Nat.le_of_dvd (by norm_num) hd
     omega
   obtain ⟨-, -, ⟨h3, hm⟩ | ⟨h3, hm⟩⟩ := h
-  · rw [qPlusPi_eq_add_one h3] at hpq
+  · rw [SignedModel.qPlusPi_of_mod_one h3] at hpq
     have := pRank_le_div_two_of_psl hodd hp4 hpq (hm.statedClassicalModel_of_ne_zero (by norm_num))
     omega
   · rw [qPlusPi_eq_sub_one h3] at hpq

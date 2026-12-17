@@ -24,6 +24,7 @@ import Mathlib.Tactic.IntervalCases
 import CFSG.Certificates.Kernel.Enum.ZChkISound
 import CFSG.Certificates.Kernel.Spor.BaseMaskSound
 import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
+import CFSG.Init.Core
 
 set_option maxRecDepth 400000
 
@@ -41,9 +42,6 @@ abbrev Cn (P : ℕ) : Prop := canonK 24 5 (mask 5) (24 * 5) P = true
 
 theorem band {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
   cases a <;> simp_all
-
-theorem band_iff (a b : Bool) : bAnd(a, b) = true ↔ a = true ∧ b = true := by
-  cases a <;> simp
 
 theorem sz : szOK 24 5 = true := rfl
 
@@ -63,10 +61,10 @@ theorem rep_iff {P : ℕ} {g : Pm} (hc : Cn P) :
   constructor
   · intro h x
     have e := h x x.2
-    rw [ap_tabT _ (unpack_lt hc), unpack_get x.2, idx_of_lt _ x.2] at e
+    rw [ap_tabT _ (unpack_lt hc), SporSch.unpack_getT x.2, idx_of_lt _ x.2] at e
     simpa using e
   · intro h i hi
-    rw [ap_tabT _ (unpack_lt hc), unpack_get hi, idx_of_lt _ hi]
+    rw [ap_tabT _ (unpack_lt hc), SporSch.unpack_getT hi, idx_of_lt _ hi]
     simpa using h ⟨i, hi⟩
 
 theorem eq_of_prep {P Q : ℕ} {g : Pm} (hP : Cn P) (hQ : Cn Q) (h1 : PRep 24 5 P g)
@@ -109,7 +107,7 @@ theorem pB : PRep 24 5 (GN 1) m24gB := by
 theorem el_parts : invK (GN 0) (GN 2) = true ∧ invK (GN 1) (GN 3) = true ∧
     ∀ j < 24, elK j = true := by
   have h := ch12613_el
-  simp only [band_iff] at h
+  simp only [bAnd_eq_true] at h
   exact ⟨h.1, h.2.1, allN_spec h.2.2⟩
 
 theorem pAi : PRep 24 5 (GN 2) m24gA⁻¹ :=
@@ -219,18 +217,11 @@ theorem wd_parts : eG 0 = wordG letG xW ∧ eG 1 = wordG letG x2W ∧ eG 12 = wo
     eG 19 = wordG letG rb1W ∧ eG 20 = wordG letG rb2W ∧ eG 21 = wordG letG hb0W ∧
     eG 22 = wordG letG hb1W ∧ eG 23 = wordG letG hb2W := by
   have h := ch12613_wd
-  simp only [band_iff] at h
+  simp only [bAnd_eq_true] at h
   obtain ⟨h0, h1, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23⟩ := h
   exact ⟨eG_word h0, eG_word h1, eG_word h12, eG_word h13, eG_word h14, eG_word h15,
     eG_word h16, eG_word h17, eG_word h18, eG_word h19, eG_word h20, eG_word h21, eG_word h22,
     eG_word h23⟩
-
-theorem sbeq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem beq_ne {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hc : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hc) h
 
 theorem slices {K L cnt : ℕ} {P : ℕ → Prop} (hL : 0 < L) (hc : cnt ≤ K * L)
     (h : ∀ s < K, ∀ i, Nat.mul s L ≤ i → i < Nat.mul s L + L → i < cnt → P i) :
@@ -323,7 +314,7 @@ theorem mul_rec {H : Subgroup Pm} {cnt cap : ℕ} {G GI T PL POS SRT SRI HS HSI 
   have hinj := List.nodup_ofFn.1 hnd
   refine ⟨fun i => if h : i < cnt then c ⟨i, h⟩ else 1, fun i hi => ?_, fun a ha b hb e => ?_⟩
   · simp only [dite_eq_left hi]
-    exact ⟨(rep_iff (penumPt_specH (hp i hi)).1).1 (hcR ⟨i, hi⟩), hcH _⟩
+    exact ⟨(rep_iff (PEnum.penumPt_spec (hp i hi)).1).1 (hcR ⟨i, hi⟩), hcH _⟩
   · simp only [dite_eq_left ha, dite_eq_left hb] at e
     exact congrArg Fin.val (hinj e)
 
@@ -368,16 +359,16 @@ theorem lv0_spec {l b : ℕ} (hb : b < 24) (h : allN 24 (lv0K l b) = true) (q : 
     tw l q ⟨b, hb⟩ = q := by
   have e := allN_spec h q q.2
   unfold lv0K at e
-  simp only [sbeq] at e
+  simp only [Raw.strictB_eq] at e
   exact Fin.ext (tw_at hb e)
 
 theorem lv1_spec {l b p : ℕ} (hb : b < 24) (hp : p < 24) (h : allN 24 (lv1K l b p) = true)
     (q : Fin 24) (hq : (q : ℕ) ≠ p) : tw l q ⟨b, hb⟩ = q ∧ tw l q ⟨p, hp⟩ = ⟨p, hp⟩ := by
   have e := allN_spec h q q.2
   unfold lv1K at e
-  rw [beq_ne hq] at e
+  rw [KC.SlpM.chk_beq_false hq] at e
   dsimp only at e
-  simp only [sbeq] at e
+  simp only [Raw.strictB_eq] at e
   obtain ⟨e1, e2⟩ := band e
   exact ⟨Fin.ext (tw_at hb e1), Fin.ext (tw_at hp e2)⟩
 
@@ -386,11 +377,11 @@ theorem lv2_spec {l b p p' : ℕ} (hb : b < 24) (hp : p < 24) (hp' : p' < 24)
     tw l q ⟨b, hb⟩ = q ∧ tw l q ⟨p, hp⟩ = ⟨p, hp⟩ ∧ tw l q ⟨p', hp'⟩ = ⟨p', hp'⟩ := by
   have e := allN_spec h q q.2
   unfold lv2K at e
-  rw [beq_ne hq] at e
+  rw [KC.SlpM.chk_beq_false hq] at e
   dsimp only at e
-  rw [beq_ne hq'] at e
+  rw [KC.SlpM.chk_beq_false hq'] at e
   dsimp only at e
-  simp only [sbeq] at e
+  simp only [Raw.strictB_eq] at e
   obtain ⟨e1, e2⟩ := band e
   obtain ⟨e2, e3⟩ := band e2
   exact ⟨Fin.ext (tw_at hb e1), Fin.ext (tw_at hp e2), Fin.ext (tw_at hp' e3)⟩
@@ -406,7 +397,7 @@ theorem chain_le {l1 l2 b0 b1 b2 : ℕ} (h0 : b0 < 24)
   have ne : (⟨b1, h1⟩ : Fin 24) ≠ ⟨b0, h0⟩ := fun h => h10 (congrArg Fin.val h)
   have key := card_stab3_le NativeSporadic.M24 (bs ⟨b0, h0⟩ ⟨b1, h1⟩ ⟨b2, h2⟩) Finset.univ
     (Finset.univ.erase ⟨b0, h0⟩) ((Finset.univ.erase ⟨b0, h0⟩).erase ⟨b1, h1⟩) ?_ ?_ ?_
-  · rw [m24_card, Finset.card_erase_of_mem (Finset.mem_erase.2 ⟨ne, Finset.mem_univ _⟩),
+  · rw [CFSG.Sporadic.Mathieu.card_M24, Finset.card_erase_of_mem (Finset.mem_erase.2 ⟨ne, Finset.mem_univ _⟩),
       Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin] at key
     omega
   · intro x _
@@ -450,7 +441,7 @@ theorem comm_mem {i j : ℕ} (hi : i < 24) (hj : j < 24) (h : cmK (EL i) (EL j) 
   rw [mem_centralizer_iff]
   intro y hy
   rw [Set.mem_singleton_iff.1 hy]
-  exact (eq22_prep h (pEL hi) (pEL hj) (pEL hj) (pEL hi)).symm
+  exact (KC.A45Cls.eq22_sound h (pEL hi) (pEL hj) (pEL hj) (pEL hi)).symm
 
 theorem bind_parts :
     (OA.G 0 = EL 8 ∧ OA.G 1 = EL 9 ∧ OA.GI 0 = EI 8 ∧ OA.GI 1 = EI 9 ∧ OA.R = EL 0 ∧
@@ -465,7 +456,7 @@ theorem bind_parts :
       S.R = pidn 24 5 ∧ S.cnt = 27 ∧ penumHdK S.R S.cnt 100 S.T S.PL = true) ∧
     SI 0 = EI 2 ∧ SI 1 = EI 3 := by
   have h := ch12613_bind
-  simp only [band_iff] at h
+  simp only [bAnd_eq_true] at h
   have E := @Nat.eq_of_beq_eq_true
   obtain ⟨-, a1, a2, a3, a4, a5, a6, a7, -, b1, b2, b3, b4, b5, b6, b7, -, c1, c2, c3, c4, c5,
     c6, c7, -, d1, d2, d3, d4, d5, d6, d7, -, e1, e2, e3, e4, e5, e6, e7, f1, f2⟩ := h
@@ -477,7 +468,7 @@ theorem fix_parts : fix3K (EL 8) 0 3 5 = true ∧ fix3K (EL 9) 0 3 5 = true ∧
     fix3K (EL 10) 0 17 13 = true ∧ fix3K (EL 11) 0 17 13 = true ∧
     eG 0 0 = 3 ∧ eG 0 3 = 5 ∧ eG 1 0 = 17 ∧ eG 1 17 = 13 := by
   have h := ch12613_fix
-  simp only [band_iff] at h
+  simp only [bAnd_eq_true] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
   exact ⟨h1, h2, h3, h4, Fin.ext (pt_of (by norm_num) (by norm_num) h5),
     Fin.ext (pt_of (by norm_num) (by norm_num) h6), Fin.ext (pt_of (by norm_num) (by norm_num) h7),
@@ -488,14 +479,14 @@ theorem comm_parts : cmK (EL 4) (EL 0) = true ∧ cmK (EL 5) (EL 0) = true ∧
     cmK (EL 6) (EL 1) = true ∧ cmK (EL 7) (EL 1) = true ∧ cmK (EL 21) (EL 1) = true ∧
     cmK (EL 22) (EL 1) = true ∧ cmK (EL 23) (EL 1) = true := by
   have h := ch12613_comm
-  simp only [band_iff] at h
+  simp only [bAnd_eq_true] at h
   exact h
 
 theorem lv_parts : allN 24 (lv0K 0 0) = true ∧ allN 24 (lv1K 1 3 0) = true ∧
     allN 24 (lv2K 2 5 0 3) = true ∧ allN 24 (lv1K 3 17 0) = true ∧
     allN 24 (lv2K 4 13 0 17) = true := by
   have h := ch12613_lv
-  simp only [band_iff] at h
+  simp only [bAnd_eq_true] at h
   exact h
 
 #kc_forall_tree oaE_all (fun s => oaE s = true) 6 CFSG.KD.M24Three.ch12613oaE_
@@ -578,7 +569,7 @@ theorem selK_true {e Y : ℕ} {y : Pm} (hc : Cn Y) (hY : PRep 24 5 Y y) (h1 : y 
   unfold selK
   rw [beq_false_of_ne hY h1]
   dsimp only
-  simp only [sbeq]
+  simp only [Raw.strictB_eq]
   have p2 := prep_pc hY hY
   have c2 := cn_pc hc hc
   cases hb : Nat.beq (pc Y Y) idK
@@ -590,7 +581,7 @@ theorem selK_true {e Y : ℕ} {y : Pm} (hc : Cn Y) (hY : PRep 24 5 Y y) (h1 : y 
     · subst he
       change Nat.beq (pc (pc (pc Y Y) (pc Y Y)) Y) idK = true
       exact beq_of_one (cn_pc c4 hc) (prep_pc p4 hY) (by rw [← h5]; simp only [pow_succ, pow_zero, one_mul, mul_assoc])
-    · rw [beq_ne he]
+    · rw [KC.SlpM.chk_beq_false he]
       dsimp only
       exact beq_of_one (cn_pc c4 (cn_pc c2 hc)) (prep_pc p4 (prep_pc p2 hY))
         (by rw [← h7]; simp only [pow_succ, pow_zero, one_mul, mul_assoc])
@@ -621,14 +612,14 @@ theorem wit_z {r h : ℕ} (hr : r < 24) (hh : h < 24) :
 theorem wit0 {r h : ℕ} (hr : r < 24) (hh : h < 24) (hw : wit3K r h 0 = true) :
     3 ∣ orderOf (eG r * (eG h * eG r * (eG h)⁻¹)) := by
   unfold wit3K at hw
-  simp only [sbeq] at hw
+  simp only [Raw.strictB_eq] at hw
   change ord3K _ = true at hw
   rw [ord3 (wit_z hr hh).1 (wit_z hr hh).2 hw]
 
 theorem wit1 {r h : ℕ} (hr : r < 24) (hh : h < 24) (hw : wit3K r h 1 = true) :
     3 ∣ orderOf (eG r * (eG h * eG r * (eG h)⁻¹)) := by
   unfold wit3K at hw
-  simp only [sbeq] at hw
+  simp only [Raw.strictB_eq] at hw
   change ord3K (pw5 _) = true at hw
   obtain ⟨c, p⟩ := wit_z hr hh
   set z := eG r * (eG h * eG r * (eG h)⁻¹)
@@ -649,7 +640,7 @@ theorem wit_parts : 3 ∣ orderOf (eG 12 * (eG 15 * eG 12 * (eG 15)⁻¹)) ∧
     3 ∣ orderOf (eG 19 * (eG 22 * eG 19 * (eG 22)⁻¹)) ∧
     3 ∣ orderOf (eG 20 * (eG 23 * eG 20 * (eG 23)⁻¹)) := by
   have h := ch12613_wit3
-  simp only [band_iff] at h
+  simp only [bAnd_eq_true] at h
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
   exact ⟨wit0 (by norm_num) (by norm_num) h1, wit0 (by norm_num) (by norm_num) h2,
     wit1 (by norm_num) (by norm_num) h3, wit0 (by norm_num) (by norm_num) h4,
@@ -658,7 +649,7 @@ theorem wit_parts : 3 ∣ orderOf (eG 12 * (eG 15 * eG 12 * (eG 15)⁻¹)) ∧
 theorem wd2_parts : eG 2 = wordG letG s1W ∧ eG 3 = wordG letG s2W ∧ eG 4 = wordG letG ca1W ∧
     eG 5 = wordG letG ca2W ∧ eG 6 = wordG letG cb1W ∧ eG 7 = wordG letG cb2W := by
   have h := ch12613_wd2
-  simp only [band_iff] at h
+  simp only [bAnd_eq_true] at h
   obtain ⟨h2, h3, h4, h5, h6, h7⟩ := h
   exact ⟨eG_word h2, eG_word h3, eG_word h4, eG_word h5, eG_word h6, eG_word h7⟩
 
@@ -789,13 +780,13 @@ theorem coverA (y : Pm)
     rw [e, orderOf_one] at hq
     exact Nat.not_prime_one hq
   have hsel : selK 0 (CA.T i) = true := by
-    refine selK_true (penumPt_specH (ca_pt i (by rw [hc]; exact hi))).1 (hf i hi).1 h1 ?_
+    refine selK_true (PEnum.penumPt_spec (ca_pt i (by rw [hc]; exact hi))).1 (hf i hi).1 h1 ?_
     rcases primes1080 hq hdvd hq3 with h | h
     · exact Or.inl (by rw [← h]; exact pow_orderOf_eq_one _)
     · exact Or.inr (Or.inl ⟨rfl, by rw [← h]; exact pow_orderOf_eq_one _⟩)
   have h := cvA_at hi
   unfold cvAK at h
-  simp only [sbeq] at h
+  simp only [Raw.strictB_eq] at h
   rw [hsel] at h
   dsimp only at h
   obtain ⟨hj, h⟩ := band h
@@ -805,7 +796,7 @@ theorem coverA (y : Pm)
   rw [Nat.blt_eq] at hj hk
   rw [hc] at hk
   obtain ⟨r, hr, er⟩ := rowA hj
-  have e := eq22_prep he (hf i hi).1 (hf k hk).1 (hf k hk).1
+  have e := KC.A45Cls.eq22_sound he (hf i hi).1 (hf k hk).1 (hf k hk).1
     (pEL (j := Nat.add 12 j) (by simp only [Nat.add_eq]; omega))
   refine ⟨r, hr, f k, (hf k hk).2, ?_⟩
   rw [← er, ← e, mul_inv_cancel_right]
@@ -928,13 +919,13 @@ theorem coverB (y : Pm)
     rw [e, orderOf_one] at hq
     exact Nat.not_prime_one hq
   have hsel : selK 1 (CB.T i) = true := by
-    refine selK_true (penumPt_specH (cb_pt i (by rw [hc]; exact hi))).1 (hf i hi).1 h1 ?_
+    refine selK_true (PEnum.penumPt_spec (cb_pt i (by rw [hc]; exact hi))).1 (hf i hi).1 h1 ?_
     rcases primes504 hq hdvd hq3 with h | h
     · exact Or.inl (by rw [← h]; exact pow_orderOf_eq_one _)
     · exact Or.inr (Or.inr ⟨by norm_num, by rw [← h]; exact pow_orderOf_eq_one _⟩)
   have h := cvB_at hi
   unfold cvBK at h
-  simp only [sbeq] at h
+  simp only [Raw.strictB_eq] at h
   rw [hsel] at h
   dsimp only at h
   obtain ⟨hj, h⟩ := band h
@@ -944,7 +935,7 @@ theorem coverB (y : Pm)
   rw [Nat.blt_eq] at hj hk
   rw [hc] at hk
   obtain ⟨r, hr, er⟩ := rowB hj
-  have e := eq22_prep he (hf i hi).1 (hf k hk).1 (hf k hk).1
+  have e := KC.A45Cls.eq22_sound he (hf i hi).1 (hf k hk).1 (hf k hk).1
     (pEL (j := Nat.add 18 j) (by simp only [Nat.add_eq]; omega))
   refine ⟨r, hr, f k, (hf k hk).2, ?_⟩
   rw [← er, ← e, mul_inv_cancel_right]
@@ -1015,7 +1006,7 @@ theorem s_all {f : ℕ → Pm} (hf : ∀ i < 27, PRep 24 5 (S.T i) (f i)) :
   obtain ⟨-, -, -, -, ⟨-, -, -, -, hR, -, hh⟩, -⟩ := bind_parts
   have h0 : f 0 = 1 := by
     unfold penumHdK at hh
-    simp only [band_iff] at hh
+    simp only [bAnd_eq_true] at hh
     have e : S.T 0 = S.R := Nat.eq_of_beq_eq_true hh.2.2.1
     have p := hf 0 (by norm_num)
     rw [e, hR] at p
@@ -1057,7 +1048,7 @@ theorem conj3 (t : Pm) (ht : t ∈ NativeSporadic.M24)
     (closure_le _).2 (Set.insert_subset_iff.2 ⟨eG_mem 2, Set.singleton_subset_iff.2 (eG_mem 3)⟩)
   have hcard : Nat.card ↥(closure ({eG 2, eG 3} : Set Pm)) =
       3 ^ (Nat.card NativeSporadic.M24).factorization 3 := by
-    rw [cardS, m24_card, show (244823040 : ℕ) = 3 ^ 3 * 9067520 by norm_num,
+    rw [cardS, CFSG.Sporadic.Mathieu.card_M24, show (244823040 : ℕ) = 3 ^ 3 * 9067520 by norm_num,
       CFSG.RankThree.PartTwo.Sec4.Item434AltPerm.factorization_three_pow_mul 3 (by norm_num)]
     norm_num
   obtain ⟨x, hx, hxs⟩ :=
@@ -1071,7 +1062,7 @@ theorem conj3 (t : Pm) (ht : t ∈ NativeSporadic.M24)
     exact absurd ht3 (by norm_num)
   have h := allN_spec ch12613_syl i (by rw [hc]; exact hi)
   unfold sylK at h
-  simp only [sbeq] at h
+  simp only [Raw.strictB_eq] at h
   rw [beq_false_of_ne (hf i hi).1 hne] at h
   dsimp only at h
   obtain ⟨hcl, he⟩ := band h
@@ -1079,7 +1070,7 @@ theorem conj3 (t : Pm) (ht : t ∈ NativeSporadic.M24)
   generalize Nat.land (SL i) 65535 = L at he
   rw [Nat.blt_eq] at hcl
   have pu := wperm_prep_code (W := SW i) (len := L) (by norm_num) (by norm_num) pA pAi pB pBi
-  have e := eq22_prep he pu (hf i hi).1 (pEL (j := c) (by omega)) pu
+  have e := KC.A45Cls.eq22_sound he pu (hf i hi).1 (pEL (j := c) (by omega)) pu
   set u := wC m24gA m24gB (SW i) L
   have hu : u ∈ NativeSporadic.M24 := wC_memM _ _
   have key : t = (x * u⁻¹) * eG c * (x * u⁻¹)⁻¹ := by

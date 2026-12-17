@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLieCoreDefs
 public import CFSG.LocalAnalysis.StandardType.GGLieCoreToralHolds
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.FrobeniusOnRoots
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.PlanesToral
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -21,22 +22,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.Assembly.LowTwoRank
   CFSG.StandardType.LieCore CFSG.HardMathSupport.Timmesfeld.CrossChar
 open CFSG.StandardType.ExcFramesHalf (IsToralSubgroup)
-
-private theorem ggA6F4_isElemAbelian_map {G H : Type*} [Group G] [Group H] {p : ℕ}
-    {D : Subgroup G} (f : G →* H) (_hinj : Function.Injective f) (hD : IsElemAbelian p D) :
-    IsElemAbelian p (D.map f) := by
-  constructor
-  · rw [isMulCommutative_iff]
-    intro a b
-    obtain ⟨a', ha', ha'eq⟩ := a.2
-    obtain ⟨b', hb', hb'eq⟩ := b.2
-    have hcomm : a' * b' = b' * a' :=
-      congrArg Subtype.val (isMulCommutative_iff.1 hD.1 ⟨a', ha'⟩ ⟨b', hb'⟩)
-    apply Subtype.ext
-    show a.1 * b.1 = b.1 * a.1
-    rw [← ha'eq, ← hb'eq, ← map_mul, ← map_mul, hcomm]
-  · rintro _ ⟨a, ha, rfl⟩
-    rw [← map_pow, hD.2 a ha, map_one]
 
 theorem ggA6F4_not_seven
     {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) {G : Type} [Group G] [Finite G]
@@ -58,7 +43,7 @@ theorem ggA6F4_not_seven
   have hfinj : Function.Injective f := hιinj.comp e.injective
   have hAcard : Nat.card A = 7 ^ 2 := by
     rw [Subgroup.card_map_of_injective (K := D) (f := f) hfinj, hDc]
-  have hAel : IsElemAbelian 7 A := ggA6F4_isElemAbelian_map f hfinj hD
+  have hAel : IsElemAbelian 7 A := LieType.SeitzGeneration.ExcHigh.isElemAbelian_map_inj f hfinj hD
   have hArat : A ≤ ratPoints Φ := by
     rintro x ⟨d, hd, rfl⟩
     exact hιrange ⟨e d, rfl⟩
@@ -67,7 +52,7 @@ theorem ggA6F4_not_seven
     exact Nat.pow_lt_pow_right (by norm_num) (by decide)
   have halg : letI := ZMod.algebra (AlgebraicClosure K) 2
       Algebra.IsAlgebraic (ZMod 2) (AlgebraicClosure K) :=
-    isAlgebraic_zmod_algebraicClosure_of_finite K 2
+    OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2
   have hT : IsToralSubgroup Tag.F4 (AlgebraicClosure K) A :=
     ggLieToralPosition_holds Tag.F4 (isExcTag Tag.F4) (AlgebraicClosure K) halg 1 (le_refl 1) Φ
       (isSteinbergEndZ_of_isSteinbergEnd hΦ)

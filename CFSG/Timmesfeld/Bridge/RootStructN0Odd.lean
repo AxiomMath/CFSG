@@ -76,7 +76,7 @@ private theorem reflection_point (h : Hyp G D) (hc : RootClosure D) (hs : Specia
   have hyD : k * a₂ * k⁻¹ ∈ D := conj_mem_of_isClass hclass k h2
   have hyL : k * a₂ * k⁻¹ ∈ rootGroup D a₂ ⊔ rootGroup D a₁ := hkL (left_mem_line h2)
   have hyT2 : k * a₂ * k⁻¹ ∉ rootSet D a₂ := fun h' =>
-    not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one h2) hk2
+    Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one h2) hk2
       (orderOf_mul_eq_four_of_mem_rootSet hD h2 h0 (mem_rootSet_self h2) hkT s20)
       (commute_of_conj_mem_rootSet hclass hD h2 hkD h')
   have hyT1 : k * a₂ * k⁻¹ ∉ rootSet D a₁ := by
@@ -213,7 +213,7 @@ private theorem opposite_conj_of_inv (hD : IsRootInvolutionSet D) {μ t : G} (h�
     rw [show t * μ * t⁻¹ * (t * μ * t⁻¹) = t * (μ * μ) * t⁻¹ by group, hD.mul_self_eq_one hμ,
       mul_one, mul_inv_cancel]
   have hdvd := orderOf_dvd_of_pow_eq_one
-    ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hμ) hsq).1 hcomm)
+    ((commute_iff_sq_eq_one (hD.mul_self_eq_one hμ) hsq).1 hcomm)
   rw [ho] at hdvd
   have h2 := ht.1.two_le
   have := Nat.le_of_dvd (by norm_num) hdvd

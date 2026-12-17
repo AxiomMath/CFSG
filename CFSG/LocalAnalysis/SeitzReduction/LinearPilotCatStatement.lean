@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatStatement
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -105,7 +106,7 @@ theorem not_mem_range_conj_of_twoFree {S : Type} [Group S] [IsSimpleGroup S]
     σ ∉ (MulAut.conj : S →* MulAut S).range := by
   rintro ⟨t, rfl⟩
   have ht : orderOf t = 2 := by
-    rw [← orderOf_injective _ (ComponentClassification.CatLeaf.mulAut_conj_injective_of_simple hna)
+    rw [← orderOf_injective _ (conj_injective_of_simple hna)
       t]
     exact hσ
   have hfix : ∀ x : S, x ∈ fixedSubgroup (MulAut.conj t) → x * t = t * x := by

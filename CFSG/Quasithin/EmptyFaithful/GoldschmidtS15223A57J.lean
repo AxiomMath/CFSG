@@ -19,7 +19,7 @@ theorem not_thompsonJ_le_pCoreOf_of_le {H Mc X Q Q₁ : Subgroup G} (hU : IsUniq
     (hO : pCoreOf 2 (X ⊔ Q₁) ≤ Q) (hX : ¬ X ≤ Mc) :
     ¬ thompsonJ Q ≤ pCoreOf 2 (X ⊔ Q₁) := by
   intro hJ
-  have hJe := B6.thompsonJ_eq_of_le hJ hO
+  have hJe := GammaExtra.thompsonJ_eq_of_le hJ hO
   have hXN : X ≤ Subgroup.normalizer (thompsonJ Q : Set G) := by
     rw [← hJe]
     exact (le_sup_left.trans (le_normalizer_pCoreOf 2 (X ⊔ Q₁))).trans
@@ -27,7 +27,7 @@ theorem not_thompsonJ_le_pCoreOf_of_le {H Mc X Q Q₁ : Subgroup G} (hU : IsUniq
   have hHJ : H ≤ Subgroup.normalizer (thompsonJ Q : Set G) :=
     hHQ.trans (normalizer_le_normalizer_thompsonJ Q)
   have hJ2 : IsPGroup 2 (thompsonJ Q) := hQ2.to_le (B6.thompsonJ_le Q)
-  have hle := normalizer_le_of_normal hU hJ2 (S1414.thompsonJ_ne_bot hQ2 hQ0) hHJ
+  have hle := normalizer_le_of_normal hU hJ2 (H13.thompsonJ_ne_bot' hQ2 hQ0) hHJ
   exact hX (hXN.trans hle)
 
 theorem exists_isMaxElemAbelian_not_le_pCoreOf {H Mc X Q Q₁ : Subgroup G} (hU : IsUniqueM H Mc)

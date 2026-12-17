@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.PGroup
 public import CFSG.FeitThompson.Foundations.ProductSubgroupsCardinality
 public import Mathlib.Data.Rat.Floor
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 namespace CFSG.FeitThompson
 
@@ -15,19 +17,9 @@ open Pointwise Subgroup
 
 variable {R : Type*} [Group R] {p : ℕ}
 
-private theorem normal_of_le_center {C : Subgroup R} (h : C ≤ Subgroup.center R) : C.Normal := by
-  constructor
-  intro x hx g
-  rw [(Subgroup.mem_center_iff.mp (h hx)) g]
-  simpa using hx
-
-private theorem commute_of_isMulCommutative {X : Subgroup R} (hX : IsMulCommutative X) {x y : R}
-    (hx : x ∈ X) (hy : y ∈ X) : Commute x y :=
-  congrArg Subtype.val (hX.is_comm.comm (⟨x, hx⟩ : X) ⟨y, hy⟩)
-
 private theorem le_centralizer_self {X : Subgroup R} (hX : IsMulCommutative X) :
     X ≤ Subgroup.centralizer (X : Set R) := fun _ hx =>
-  Subgroup.mem_centralizer_iff.2 fun _ hy => (commute_of_isMulCommutative hX hy hx).eq
+  Subgroup.mem_centralizer_iff.2 fun _ hy => (commute_of_mem_comm hX hy hx).eq
 
 private theorem inf_eq_bot_of_ne_of_card_eq_prime {H K : Subgroup R} [Finite H] [Finite K]
     (hp : p.Prime) (hH : Nat.card H = p) (hK : Nat.card K = p) (hne : H ≠ K) : H ⊓ K = ⊥ := by
@@ -37,17 +29,6 @@ private theorem inf_eq_bot_of_ne_of_card_eq_prime {H K : Subgroup R} [Finite H] 
   · have e1 : H ⊓ K = H := Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [hp', hH])
     have e2 : H ⊓ K = K := Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [hp', hK])
     exact absurd (e1 ▸ e2) hne
-
-theorem map_center_subtype (X : Subgroup R) :
-    (Subgroup.center X).map X.subtype = X ⊓ Subgroup.centralizer (X : Set R) := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_center_iff, Subgroup.coe_subtype,
-    Subgroup.mem_inf, Subgroup.mem_centralizer_iff, SetLike.mem_coe]
-  constructor
-  · rintro ⟨⟨y, hy⟩, hz, rfl⟩
-    exact ⟨hy, fun g hg => congrArg Subtype.val (hz ⟨g, hg⟩)⟩
-  · rintro ⟨hx, hc⟩
-    exact ⟨⟨x, hx⟩, fun g => Subtype.ext (hc g g.2), rfl⟩
 
 def omega1Subgroup (p : ℕ) (X : Subgroup R) : Subgroup R :=
   Subgroup.closure {x ∈ (X : Set R) | x ^ p = 1}
@@ -77,7 +58,7 @@ theorem mem_omega1Subgroup_iff_of_isMulCommutative {X : Subgroup R} (hX : IsMulC
     { carrier := {x ∈ (X : Set R) | x ^ p = 1}
       one_mem' := ⟨X.one_mem, one_pow p⟩
       mul_mem' := fun {a b} ha hb => ⟨X.mul_mem ha.1 hb.1, by
-        rw [(commute_of_isMulCommutative hX ha.1 hb.1).mul_pow, ha.2, hb.2, one_mul]⟩
+        rw [(commute_of_mem_comm hX ha.1 hb.1).mul_pow, ha.2, hb.2, one_mul]⟩
       inv_mem' := fun {a} ha => ⟨X.inv_mem ha.1, by rw [inv_pow, ha.2, inv_one]⟩ }
   exact omega1Subgroup_le (H := S) (fun _ hy hyp => ⟨hy, hyp⟩) hx
 
@@ -111,7 +92,7 @@ theorem sup_eq : U ⊔ V = X := by
 theorem disjoint : Disjoint U V := disjoint_iff.2 h.inf_eq_bot
 
 theorem card_eq_mul : Nat.card X = Nat.card U * Nat.card V := by
-  have hc := natCard_mul_mul_natCard_inf U V
+  have hc := card_setMul_mul_card_inf U V
   rw [h.inf_eq_bot, Subgroup.card_bot, mul_one] at hc
   rw [← hc]
   exact Nat.card_congr (Set.equivOfEq h.coe_eq_mul)
@@ -150,7 +131,7 @@ variable {B C Z₀ : Subgroup R} (h : IsRankTwoCentralProduct p R B C Z₀)
 
 include h
 
-theorem normal_central : C.Normal := normal_of_le_center h.central
+theorem normal_central : C.Normal := Subgroup.normal_of_le_center h.central
 
 theorem isMulCommutative_central : IsMulCommutative C :=
   IsMulCommutative.of_comm fun a b => Subtype.ext ((Subgroup.mem_center_iff.1 (h.central b.2)) a)
@@ -164,7 +145,7 @@ theorem socle_le_base : Z₀ ≤ B := h.inf_base_central ▸ inf_le_left
 
 theorem socle_le_central : Z₀ ≤ C := h.inf_base_central ▸ inf_le_right
 
-theorem normal_socle : Z₀.Normal := normal_of_le_center (h.socle_le_central.trans h.central)
+theorem normal_socle : Z₀.Normal := Subgroup.normal_of_le_center (h.socle_le_central.trans h.central)
 
 theorem exists_mem_base_mem_central (x : R) : ∃ b ∈ B, ∃ c ∈ C, b * c = x := by
   have hn := h.normal_central

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7IsoBase
 public import CFSG.Quasithin.H13.L1332Inputs
 public import CFSG.Quasithin.H13.VolIAltCoverSix
 public import CFSG.Quasithin.Vol2.Ch12Sec2Action
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -30,8 +31,8 @@ theorem modules13_3_2_of_modules12_2_2_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1242 : 
     have h2 := CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := V.subgroupOf (K ⊔ T))
       (⟨v, hVLT v.2⟩ : ↥(K ⊔ T)) (Subgroup.mem_subgroupOf.mpr v.2)
     exact Subtype.ext (by simpa using congrArg Subtype.val h2)
-  have hcomm' : commV (autOn K V) = ⊤ := commV_autOn_eq_top hKV hc
-  have hfix := fixV_autOn_eq hKV
+  have hcomm' : commV (autOn K V) = ⊤ := Vol2.Ch11.SecB.BK4.commV_autOn_top hKV hc
+  have hfix := Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hKV
   have h1242' := (stmt12_4_2_iff_F4.mp h1242) G T K V hH
   have hnc : ¬ K ≤ Subgroup.centralizer (V : Set G) := by
     intro h
@@ -67,7 +68,7 @@ theorem modules13_3_2_of_modules12_2_2_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1242 : 
     · exact absurd ⟨e⟩ (not_mulEquiv_sl_of_qt13Five h5K (Or.inr rfl))
   · exfalso
     have hC := h1242'.1 (Or.inl ⟨e⟩)
-    have := Vol2Native.A312L.Seven.slThree_isSimple
+    have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
     obtain ⟨eA⟩ := nonempty_autOn_mulEquiv_of_simple hKV hO2 hnc e
     obtain ⟨W, hW1, hWtop, hWinv⟩ := hL32 ↥V hsq hcard (autOn K V) ⟨eA⟩
     have hKW := le_normalizer_map_of_invariant hKV hWinv

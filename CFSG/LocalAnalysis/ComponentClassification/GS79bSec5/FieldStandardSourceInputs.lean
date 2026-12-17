@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutPowerMap
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphUnitaryLift
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SStdOrder
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitInputs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -52,7 +53,7 @@ theorem isCyclic_sylow_centralizer_of_l34_field
   · exact hcyc
   ·
     have hdvd : Nat.card (A ⧸ Subgroup.center A) ∣ Nat.card G :=
-      CFSG.OddStandard.GlueL34.card_quotient_center_dvd A
+      fstd_cq_dvd_card A
     have h4096A : 4096 ∣ Nat.card (A ⧸ Subgroup.center A) := by
       have hval : padicValNat 2 (Nat.card (A ⧸ Subgroup.center A)) = 3 * n :=
         CFSG.ComponentClassification.GrSLit.L34Sec5S.padicValNat_card_of_lieModel_psl_three

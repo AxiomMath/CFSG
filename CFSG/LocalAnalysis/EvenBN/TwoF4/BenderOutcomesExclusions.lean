@@ -160,7 +160,7 @@ end U3
 theorem card_le_of_lieModel_PSU3 {X : Type} [Group X] {n : ℕ}
     (h : CFSG.Blueprint.LieModel X .PSU 3 2 n) {E : Subgroup X} (hE : ∀ x ∈ E, x * x = 1) :
     Nat.card E ≤ 2 ^ n := by
-  have hn := CFSG.LocalAnalysis.EvenBN.GMSK.two_le_of_lieModel_PSU3 h
+  have hn := UniquenessCase.UC22.InS3.two_le_of_lieModel_psu3 h
   obtain ⟨e₁⟩ := CFSG.LocalAnalysis.EvenBN.GMSK.exists_mulEquiv_psu3_of_lieModel_PSU3 h
   let k := GaloisField 2 n
   let K := FiniteField.Extension k 2 2
@@ -365,17 +365,6 @@ theorem false_of_not_mem_semilinear [Finite K] [CharP K 2] {E : Subgroup (projec
     exact not_le_projRad_of_not_mem hy' 0 (hFeq ▸ hyF)
   · have hFeq : F = projRad K 1 := eq_of_le_of_card_ge h (by rw [hR.card₂, hFcard])
     exact not_le_projRad_of_not_mem hy' 1 (hFeq ▸ hyF)
-
-theorem conj_mem_semilinearAutGroup [Finite K] (g : MulAut (projectiveSL 3 K))
-    {x : MulAut (projectiveSL 3 K)} (hx : x ∈ semilinearAutGroup 3 K) :
-    g * x * g⁻¹ ∈ semilinearAutGroup 3 K := by
-  have htop := (automorphism_generation (K := K) (n := 3) le_rfl).1
-  have hN := (standard_outer_quotients (n := 3) (K := K)).2.2.2.1
-  have hg : g ∈ standardAutGroup 3 K := htop ▸ mem_top g
-  have hx' : x ∈ standardAutGroup 3 K := semilinearAutGroup_le_standardAutGroup hx
-  have h := hN.conj_mem ⟨x, hx'⟩ (by rw [mem_subgroupOf]; exact hx) ⟨g, hg⟩
-  rw [mem_subgroupOf] at h
-  exact h
 
 end L3
 

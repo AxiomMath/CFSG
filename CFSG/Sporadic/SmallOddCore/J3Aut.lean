@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.SmallOddCore.J3WordBound
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -91,6 +92,6 @@ theorem ctuc_j3_generalized_fitting_involution_centralizer_odd_core_trivial
     have := congrArg ψ h
     simpa only [map_mul, MulEquiv.apply_symm_apply] using this
   exact ctuc_j3_almost_simple_involution_centralizer_odd_core_trivial _ ⟨ψ⟩
-    (centralizer_generalizedFitting_eq_bot hF hnab) t ht
+    (ComponentClassification.CatalogueU.centralizer_generalizedFitting_eq_bot_of_simple hF hnab) t ht
 
 end CFSG.Sporadic.SmallOddCore

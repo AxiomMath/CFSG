@@ -155,14 +155,11 @@ theorem walk_sound {k w m wr mr R d NC G0 G1 N D : Nat} {T CS CP : Nat → Nat}
   · obtain ⟨l', hl'⟩ := IH (CP c' / 2 ^ 20 - CP c' % 2 ^ 20) (by omega) c' hc' le_rfl i h3 h4
     exact ⟨l' ++ l, by rw [hl', hl, act_append]⟩
 
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem sortOK_spec {T SKT : Nat → Nat} {N lo len : Nat} (h : sortOK T SKT N lo len = true) :
     ∀ t < len, SortStep T SKT N (lo + t) := by
   intro t ht
   have h1 := CFSG.KS.allN_spec h t ht
-  simp only [strictB_eq'] at h1
+  simp only [CFSG.KS.PK.strictB_eq] at h1
   obtain ⟨ha, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h1
   obtain ⟨hb, hk⟩ := (CFSG.KS.bAnd_iff _ _).1 h2
   exact ⟨Nat.blt_eq.mp ha, Nat.blt_eq.mp hb, Nat.blt_eq.mp hk⟩
@@ -198,7 +195,7 @@ theorem fixOK_spec {k w m G S : Nat} (h : fixOK k w m G S = true) :
       Nat.land (Nat.shiftRight S (w * j)) m := by
   intro i hi
   unfold fixOK at h
-  rw [strictB_eq'] at h
+  rw [CFSG.KS.PK.strictB_eq] at h
   have h2 := Nat.eq_of_beq_eq_true (CFSG.KS.allN_spec h i hi)
   have hb : (setMask k w m S).testBit (pg w m G fld(S, Nat.mul w i, m)) = true := by
     change (setMask k w m S >>> pg w m G fld(S, Nat.mul w i, m)) &&& 1 = 1 at h2

@@ -19,21 +19,6 @@ section aux
 
 variable {E : Type*} [Group E]
 
-private theorem comm_mul_of_central {g h a : E} (hc : ⁅h, a⁆ ∈ Subgroup.center E) :
-    ⁅g * h, a⁆ = ⁅g, a⁆ * ⁅h, a⁆ := by
-  have h1 := Subgroup.mem_center_iff.1 hc g
-  simp only [commutatorElement_def] at h1 ⊢
-  calc g * h * a * (g * h)⁻¹ * a⁻¹
-      = g * (h * a * h⁻¹ * a⁻¹) * g⁻¹ * (g * a * g⁻¹ * a⁻¹) := by group
-    _ = (g * (h * a * h⁻¹ * a⁻¹)) * g⁻¹ * (g * a * g⁻¹ * a⁻¹) := rfl
-    _ = ((h * a * h⁻¹ * a⁻¹) * g) * g⁻¹ * (g * a * g⁻¹ * a⁻¹) := by rw [← h1]
-    _ = (g * a * g⁻¹ * a⁻¹) * (h * a * h⁻¹ * a⁻¹) := by
-        have h2 : ((h * a * h⁻¹ * a⁻¹) * g) * g⁻¹ * (g * a * g⁻¹ * a⁻¹)
-            = (h * a * h⁻¹ * a⁻¹) * (g * a * g⁻¹ * a⁻¹) := by group
-        rw [h2]
-        have h3 := Subgroup.mem_center_iff.1 hc (g * a * g⁻¹ * a⁻¹)
-        exact h3.symm
-
 private theorem comm_conj {g a : E} : g * a * g⁻¹ = ⁅g, a⁆ * a := by
   simp [commutatorElement_def, mul_assoc]
 
@@ -102,7 +87,7 @@ theorem linearIndependent {F : Type*} [Field F] (hF : (2 : F) ≠ 0)
       map_one' := by simp [sgn]
       map_mul' := by
         intro g h
-        rw [comm_mul_of_central (hcm h (r q))]
+        rw [LocalAnalysis.GorensteinLyons.commutatorElement_mul_left_of_mem_center' (hcm h (r q))]
         exact sgn_mul hz1 hzz hZ (hcm g _) (hcm h _) }
   refine CFSG.LinearAlgebra.CoprimeActions.DistinctCharacterEigenvectorIndependent.linearIndependent τ χ _ ?_ ?_ ?_
   · intro q h0

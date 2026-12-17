@@ -15,13 +15,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.Vol2Nati
     IsSporadic .J4 ↥Λ → IsSylowTwoOf T Λ → B ≤ Λ → T ≤ Subgroup.normalizer (B : Set G) →
     ¬ IsDelta5Group ↥B
 
-theorem card_of_isElemAbelianOfRank {V : Type*} [Group V] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n V) : Nat.card V = p ^ n := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_congr (Multiplicative.toAdd : Multiplicative (Fin n →
-    ZMod p) ≃ (Fin n → ZMod p)), Nat.card_pi]
-  simp [Nat.card_zmod]
-
 theorem card_isSL2_five {X : Type} [Group X] (h : IsSL2 5 X) : Nat.card X = 120 := by
   rw [A313.IsSL2.card_eq (by norm_num) h]
   norm_num
@@ -38,7 +31,7 @@ theorem injective_modO2 {C L : Subgroup G} (hLC : L ≤ C)
   rw [injective_iff_map_eq_one]
   intro x hx
   have h1 : Subgroup.inclusion hLC x ∈ CFSG.pCore 2 ↥C := (QuotientGroup.eq_one_iff _).mp hx
-  have hxO : (x : G) ∈ pCoreOf 2 C := (mem_pCore_iff_mem_pCoreOf _).mp h1
+  have hxO : (x : G) ∈ pCoreOf 2 C := (Quasithin.szN4_mem_pCore_iff _).mp h1
   have hxc : (x : G) ∈ Subgroup.centralizer (C : Set G) := hOZ hxO
   have hN2 : IsPGroup 2 ↥(pCoreOf 2 C ⊓ L) :=
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 C).to_le inf_le_left

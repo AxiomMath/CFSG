@@ -4,6 +4,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76SigFourConn
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -15,34 +17,12 @@ private theorem commute_of_isKleinFour_gsy {X : Type} [Group X] {E : Subgroup X}
     (hE : IsKleinFour E) {g h : X} (hg : g ∈ E) (hh : h ∈ E) : Commute g h := by
   have hinv : ∀ x ∈ E, x⁻¹ = x := fun x hx => by
     rw [inv_eq_iff_mul_eq_one, ← sq]
-    exact FooteLit.sq_eq_one_of_isKleinFour hE hx
+    exact kleinFour_sq hE hx
   have hgh : g * h ∈ E := E.mul_mem hg hh
   show g * h = h * g
   calc g * h = (g * h)⁻¹ := (hinv _ hgh).symm
     _ = h⁻¹ * g⁻¹ := mul_inv_rev g h
     _ = h * g := by rw [hinv g hg, hinv h hh]
-
-private theorem exists_mem_ne_ne_gsy {X : Type} [Group X] {E : Subgroup X} (h4 : Nat.card E = 4)
-    (y : X) : ∃ x ∈ E, x ≠ 1 ∧ x ≠ y := by
-  by_contra hc
-  push Not at hc
-  have hsub : (E : Set X) ⊆ {1, y} := fun x hx => by
-    by_cases h1 : x = 1
-    · exact Or.inl h1
-    · exact Or.inr (hc x hx h1)
-  have hle : Nat.card E ≤ 2 := by
-    have e : Nat.card E = (E : Set X).ncard := Nat.card_coe_set_eq (E : Set X)
-    rw [e]
-    calc (E : Set X).ncard ≤ ({1, y} : Set X).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
-      _ ≤ ({y} : Set X).ncard + 1 := Set.ncard_insert_le 1 {y}
-      _ = 2 := by rw [Set.ncard_singleton]
-  omega
-
-private theorem mem_kf_gsy {X : Type} [Group X] {a b : X} {ha : a * a = 1} {hb : b * b = 1}
-    {hab : Commute a b} {g : X} :
-    g ∈ GorensteinWalter.kleinFourOfCommutingInvolutions a b ha hb hab ↔
-      g = a * b ∨ g = a ∨ g = b ∨ g = 1 :=
-  Iff.rfl
 
 private theorem commute_mem_kf_gsy {X : Type} [Group X] {a b g : X} {ha : a * a = 1}
     {hb : b * b = 1} {hab : Commute a b} (hga : Commute g a) (hgb : Commute g b) {k : X}
@@ -324,11 +304,11 @@ theorem reflTransGen_commFourAdj_of_wreath {X : Type} [Group X] [Finite X] {S A 
   have hjoin : ∀ D : Subgroup X, IsKleinFour D → D ≤ S →
       Relation.ReflTransGen (CommFourAdj X) D V := by
     intro D hD hDS
-    obtain ⟨x, hxD, hx1, hxz⟩ := exists_mem_ne_ne_gsy hD.card_four z
+    obtain ⟨x, hxD, hx1, hxz⟩ := CFSG.exists_mem_ne_ne hD.card_four z
     have hxS : x ∈ S := hDS hxD
     have hx : x * x = 1 := by
       rw [← sq]
-      exact FooteLit.sq_eq_one_of_isKleinFour hD hxD
+      exact kleinFour_sq hD hxD
     have hKx : IsKleinFour
         (GorensteinWalter.kleinFourOfCommutingInvolutions x z hx hzz (hzcen x hxS)) :=
       GorensteinWalter.isKleinFour_kleinFourOfCommutingInvolutions x z hx hzz hx1 hz1 hxz

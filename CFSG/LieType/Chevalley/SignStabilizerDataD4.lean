@@ -132,15 +132,15 @@ theorem card_kernelPosStabilizer_le_D4
   have hlen : d4SignReps.length = 5 := rfl
   rw [hlen] at hρ
   interval_cases ρ
-  · exact (StabCert.card_kernelPosStabilizer_le d4Certificate_check d4SignStab0_check).trans
+  · exact (StabCert.card_kernelPosStabilizer_le CertificateChecks.Batch113.d4Certificate_check d4SignStab0_check).trans
       d4SignStab0_passing
-  · exact (StabCert.card_kernelPosStabilizer_le d4Certificate_check d4SignStab1_check).trans
+  · exact (StabCert.card_kernelPosStabilizer_le CertificateChecks.Batch113.d4Certificate_check d4SignStab1_check).trans
       d4SignStab1_passing
-  · exact (StabCert.card_kernelPosStabilizer_le d4Certificate_check d4SignStab2_check).trans
+  · exact (StabCert.card_kernelPosStabilizer_le CertificateChecks.Batch113.d4Certificate_check d4SignStab2_check).trans
       d4SignStab2_passing
-  · exact (StabCert.card_kernelPosStabilizer_le d4Certificate_check d4SignStab3_check).trans
+  · exact (StabCert.card_kernelPosStabilizer_le CertificateChecks.Batch113.d4Certificate_check d4SignStab3_check).trans
       d4SignStab3_passing
-  · exact (StabCert.card_kernelPosStabilizer_le d4Certificate_check d4SignStab4_check).trans
+  · exact (StabCert.card_kernelPosStabilizer_le CertificateChecks.Batch113.d4Certificate_check d4SignStab4_check).trans
       d4SignStab4_passing
 
 theorem kernelPosStabilizer_comm_sq_D4
@@ -152,15 +152,15 @@ theorem kernelPosStabilizer_comm_sq_D4
   have hlen : d4SignReps.length = 5 := rfl
   rw [hlen] at hρ
   interval_cases ρ
-  · exact StabCert.kernelPosStabilizer_comm_sq d4Certificate_check d4SignStab0_check
+  · exact StabCert.kernelPosStabilizer_comm_sq CertificateChecks.Batch113.d4Certificate_check d4SignStab0_check
       d4SignStab0_elemAb hω hω'
-  · exact StabCert.kernelPosStabilizer_comm_sq d4Certificate_check d4SignStab1_check
+  · exact StabCert.kernelPosStabilizer_comm_sq CertificateChecks.Batch113.d4Certificate_check d4SignStab1_check
       d4SignStab1_elemAb hω hω'
-  · exact StabCert.kernelPosStabilizer_comm_sq d4Certificate_check d4SignStab2_check
+  · exact StabCert.kernelPosStabilizer_comm_sq CertificateChecks.Batch113.d4Certificate_check d4SignStab2_check
       d4SignStab2_elemAb hω hω'
-  · exact StabCert.kernelPosStabilizer_comm_sq d4Certificate_check d4SignStab3_check
+  · exact StabCert.kernelPosStabilizer_comm_sq CertificateChecks.Batch113.d4Certificate_check d4SignStab3_check
       d4SignStab3_elemAb hω hω'
-  · exact StabCert.kernelPosStabilizer_comm_sq d4Certificate_check d4SignStab4_check
+  · exact StabCert.kernelPosStabilizer_comm_sq CertificateChecks.Batch113.d4Certificate_check d4SignStab4_check
       d4SignStab4_elemAb hω hω'
 
 end CFSG.LieType.Chevalley

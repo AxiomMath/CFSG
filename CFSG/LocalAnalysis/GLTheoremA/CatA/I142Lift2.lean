@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142Lift
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142Abs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -12,24 +17,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem comm_self_eq_of_commutator_eq_top {Q : Type*} [Group Q] {M : Subgroup Q}
-    (h : commutator M = ⊤) : ⁅M, M⁆ = M := by
-  have h1 : (⁅(⊤ : Subgroup M), ⊤⁆ : Subgroup M) = ⊤ := h
-  have h2 := Subgroup.map_commutator (⊤ : Subgroup M) (⊤ : Subgroup M) M.subtype
-  rw [h1, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h2
-  exact h2.symm
-
-theorem commutator_eq_top_of_comm_self {Q : Type*} [Group Q] {M : Subgroup Q}
-    (h : ⁅M, M⁆ = M) : commutator M = ⊤ := by
-  apply Subgroup.map_injective (f := M.subtype) M.subtype_injective
-  show Subgroup.map M.subtype ⁅(⊤ : Subgroup M), ⊤⁆ = Subgroup.map M.subtype ⊤
-  rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  exact h
-
-theorem commutator_mul_central {Q : Type*} [Group Q] {x y a b : Q}
-    (ha : a ∈ Subgroup.center Q) (hb : b ∈ Subgroup.center Q) : ⁅x * a, y * b⁆ = ⁅x, y⁆ := by
-  rw [commutatorElement_mul_center_left ha, commutatorElement_mul_center_right hb]
 
 theorem barAut_commutator_fixed {p : ℕ} {K E : Subgroup G} {x y : PQuot p K}
     (hx : ∀ γ ∈ E.subgroupOf (Subgroup.normalizer (K : Set G)),
@@ -49,7 +36,7 @@ theorem barAut_commutator_fixed {p : ℕ} {K E : Subgroup G} {x y : PQuot p K}
   obtain ⟨d, hd, hdy⟩ : ∃ d ∈ Subgroup.center (PQuot p K),
       barAut p K γ y = y * d :=
     ⟨((barAut p K γ y)⁻¹ * y)⁻¹, Subgroup.inv_mem _ hy', by group⟩
-  rw [map_commutatorElement, hcx, hdy, commutator_mul_central hc hd]
+  rw [map_commutatorElement, hcx, hdy, commutatorElement_mul_center hc hd]
 
 theorem cbar_le_centFix {p : ℕ} {K E : Subgroup G} (x : PQuot p K) (hx : x ∈ Cbar p K E) :
     QuotientGroup.mk' (Subgroup.center (PQuot p K)) x ∈ centFix (Ebar p K E) := by
@@ -78,22 +65,22 @@ theorem glaPLayer_ne_bot_of_component [Finite G] {p : ℕ} [hp : Fact p.Prime] {
     refine Subgroup.commutator_le.2 fun x hx y hy => ?_
     refine mem_Cbar_of_fixed hEN hE fun γ hγ => ?_
     exact barAut_commutator_fixed (hMq_fix x hx) (hMq_fix y hy) γ hγ
-  have hMq_sub : CFSG.Open.IsSubnormal Mq (H.comap π) := isSubnormal_comap' π hM.2.1
+  have hMq_sub : CFSG.Open.IsSubnormal Mq (H.comap π) := IsSubnormal.comap π hM.2.1
   have hDq_Mq : CFSG.Open.IsSubnormal Dq Mq := by
     refine CFSG.Open.IsSubnormal.step ?_ ?_ (CFSG.Open.IsSubnormal.refl Mq)
     · refine Subgroup.commutator_le.2 fun a ha b hb => ?_
       rw [commutatorElement_def]
       exact Mq.mul_mem (Mq.mul_mem (Mq.mul_mem ha hb) (Mq.inv_mem ha)) (Mq.inv_mem hb)
     · show (⁅Mq, Mq⁆ : Subgroup (PQuot p K)).subgroupOf Mq |>.Normal
-      rw [subgroupOf_commutator le_rfl le_rfl, Subgroup.subgroupOf_self]
+      rw [subgroupOf_commutator_of_le le_rfl le_rfl, Subgroup.subgroupOf_self]
       exact Subgroup.commutator_normal ⊤ ⊤
   have hDq_M : CFSG.Open.IsSubnormal Dq (H.comap π) :=
-    CFSG.LocalAnalysis.GLTheoremB.isSubnormal_trans' hDq_Mq hMq_sub
+    I142N.isSubnormal_trans' hDq_Mq hMq_sub
   have hCb_le : Cbar p K E ≤ H.comap π := fun x hx => Subgroup.mem_comap.2 (cbar_le_centFix x hx)
   have hDq_Cb : CFSG.Open.IsSubnormal Dq (Cbar p K E) :=
-    isSubnormal_of_le_of_le hDq_M hDq_le hCb_le
+    Quasithin.A3.subnormal_of_le_of_le hDq_M hDq_le hCb_le
   have hMq_map : Mq.map π = M := Subgroup.map_comap_eq_self_of_surjective hπ M
-  have hMperf : ⁅M, M⁆ = M := comm_self_eq_of_commutator_eq_top hM.2.2.1
+  have hMperf : ⁅M, M⁆ = M := commutator_self_eq_of_commutator_eq_top hM.2.2.1
   have hDq_map : Dq.map π = M := by
     show (⁅Mq, Mq⁆ : Subgroup (PQuot p K)).map π = M
     rw [Subgroup.map_commutator, hMq_map, hMperf]
@@ -118,9 +105,9 @@ theorem glaPLayer_ne_bot_of_component [Finite G] {p : ℕ} [hp : Fact p.Prime] {
       refine Subgroup.commutator_le.2 fun x hx y hy => ?_
       obtain ⟨dx, hdx, zx, hzx, rfl⟩ := hMq_decomp x hx
       obtain ⟨dy, hdy, zy, hzy, rfl⟩ := hMq_decomp y hy
-      rw [commutator_mul_central hzx hzy]
+      rw [commutatorElement_mul_center hzx hzy]
       exact Subgroup.commutator_mem_commutator hdx hdy
-  have hDq_top : commutator ↥Dq = ⊤ := commutator_eq_top_of_comm_self hDq_comm
+  have hDq_top : commutator ↥Dq = ⊤ := Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect hDq_comm
   let f : ↥Dq →* ↥M := (π.comp Dq.subtype).codRestrict M (fun x => hDq_sub_M x x.2)
   have hf : Function.Surjective f := by
     intro m
@@ -150,7 +137,7 @@ theorem glaPLayer_ne_bot_of_component [Finite G] {p : ℕ} [hp : Fact p.Prime] {
     intro h
     have hb := hΛbar
     rw [h, barX, Subgroup.bot_subgroupOf, Subgroup.map_bot] at hb
-    have := isQuasisimple_nontrivial hquot
+    have := ComponentClassification.Quasisimple.nontrivial hquot
     exact (bot_ne_top : (⊥ : Subgroup (↥Dq ⧸ GLAPPrimeCore p ↥Dq)) ≠ ⊤) hb
   have hΛcomp : GLAPComponent p (Cbar p K E) (GLAPLayer p Dq) :=
     glaPComponent_of_isSubnormal' hp.out hDq_Cb hΛc

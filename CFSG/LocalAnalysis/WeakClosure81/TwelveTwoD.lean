@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.TwelveCartanRel
 public import CFSG.LocalAnalysis.WeakClosure81.TwelvePartOne
 public import CFSG.LocalAnalysis.WeakClosure81.TwelveTwoC
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -22,7 +24,7 @@ theorem Setting12One.m_le_n {ρ : G →* LGL 2 V} {B A : Subgroup G}
   have : Finite G := rankOne_finite h.type
   obtain ⟨S, hSB⟩ := exists_sylow_of_isBorelIn h.borel
   have hAS : A ≤ (S : Subgroup G) :=
-    le_sylow_of_le_normalizer (IsElemAbelian.isPGroup h.A_elem) (hSB ▸ h.A_le_B)
+    b12_TwelveSubgroup_le_sylow_of_le_normalizer (IsElemAbelian.isPGroup h.A_elem) (hSB ▸ h.A_le_B)
   have h1 := (rankOne_card_elemAbelian_le h.type hAS h.A_elem).1
   rw [h.A_card] at h1
   exact (Nat.pow_le_pow_iff_right (by norm_num)).1 h1
@@ -108,7 +110,7 @@ theorem twelveTwo_two_spec {ρ : G →* LGL 2 V} {B A : Subgroup G}
       ((cartan (S : Subgroup G) t).map ρ) Z, ρ x y = y → y = 0 := fun x hx hx1 y hy hfix =>
     eq_zero_of_mem_commSpace_of_inverted h hmin ht2 hTinv hTodd Z hx hx1 hy hfix
   have hcard := card_add_one_le_card_of_free ρ hYinv hY0 hfreeY
-  rw [hTcard, card_submodule_eq_two_pow_finrank] at hcard
+  rw [hTcard, natCard_submodule_eq] at hcard
   have hYdim : n ≤ Module.finrank (ZMod 2) (commSpace ((cartan (S : Subgroup G) t).map ρ) Z) := by
     have hpos : 1 ≤ 2 ^ n := Nat.one_le_two_pow
     have h2 : 2 ^ n ≤ 2 ^ Module.finrank (ZMod 2)
@@ -131,7 +133,7 @@ theorem twelveTwo_two_spec {ρ : G →* LGL 2 V} {B A : Subgroup G}
     rw [hYeq]
     exact hz
   have hcardZ : Nat.card (cartan (S : Subgroup G) t) + 1 = Nat.card Z := by
-    rw [hTcard, card_submodule_eq_two_pow_finrank, hZn, ← hnm]
+    rw [hTcard, natCard_submodule_eq, hZn, ← hnm]
     have hpos : 1 ≤ 2 ^ n := Nat.one_le_two_pow
     omega
   have hreg : RegularOnNonzero ρ (cartan (S : Subgroup G) t) Z :=

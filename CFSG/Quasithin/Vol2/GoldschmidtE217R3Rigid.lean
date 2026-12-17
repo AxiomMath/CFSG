@@ -44,7 +44,7 @@ theorem centralizes_of_borelRigid {L S : Subgroup X} (hrig : BorelRigid ↥L)
   have happ : ∀ k : ↥L, ((L.normalizerMonoidHom ⟨v, hvL⟩ k : ↥L) : X) = v * k * v⁻¹ :=
     fun k => rfl
   have hβ : L.normalizerMonoidHom ⟨v, hvL⟩ = 1 := by
-    refine hrig (S.subgroupOf L) (isSylowTwoOf_subgroupOf_top' hS) _ (fun y => ?_) (fun b hb => ?_)
+    refine hrig (S.subgroupOf L) (isSylowTwoOf_subgroupOf_top'' hS) _ (fun y => ?_) (fun b hb => ?_)
     · apply Subtype.ext
       rw [happ, happ]
       calc v * (v * (y : X) * v⁻¹) * v⁻¹ = (v * v) * (y : X) * (v * v)⁻¹ := by group

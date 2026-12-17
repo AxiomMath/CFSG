@@ -206,8 +206,8 @@ theorem canonicalRep_mem_zJ_sup_zS_of_length [CharP K 2] :
     have hmem := ih (n - 1) (by omega) _ hlen1 (mul_mem hwJ hsi) hF'
     have e : w = w * simple .E6 1 * simple .E6 1 := by
       rw [mul_assoc, CoxeterSystem.simple_mul_simple_self, mul_one]
-    rw [e, canonicalRep_mul_charTwo', canonicalRep_simple]
-    exact mul_mem hmem (mem_sup_left (EPilot.weylElt_mem_rootPair 1 1))
+    rw [e, StandardType.KG87B.canonicalRep_mul_two, canonicalRep_simple]
+    exact mul_mem hmem (Subgroup.mem_sup_left (EPilot.weylElt_mem_rootPair 1 1))
   · obtain ⟨j, a, b, ha, hb, hab, hij, hsij, hsF, hji, hjJ⟩ :
         ∃ (j : Fin Tag.E6.rank) (a b : Fin Tag.E6.rank → ℤ), a ∈ zFrame ∧ b ∈ zFrame ∧ a ≠ b ∧
           (Pi.single j 1 : Fin Tag.E6.rank → ℤ) = Pi.single i 1 + (a - b) ∧
@@ -251,9 +251,9 @@ theorem canonicalRep_mem_zJ_sup_zS_of_length [CharP K 2] :
       rw [mul_assoc (w * simple .E6 i) (simple .E6 j) (simple .E6 j),
         CoxeterSystem.simple_mul_simple_self, mul_one, mul_assoc w (simple .E6 i) (simple .E6 i),
         CoxeterSystem.simple_mul_simple_self, mul_one]
-    rw [e, canonicalRep_mul_charTwo', canonicalRep_mul_charTwo', canonicalRep_simple,
+    rw [e, StandardType.KG87B.canonicalRep_mul_two, StandardType.KG87B.canonicalRep_mul_two, canonicalRep_simple,
       canonicalRep_simple, mul_assoc]
-    exact mul_mem hmem (mem_sup_right hji)
+    exact mul_mem hmem (Subgroup.mem_sup_right hji)
 
 theorem canonicalRep_mem_zJ_sup_zS [CharP K 2] {w : WeylGroup .E6}
     (hwJ : w ∈ parabolicWeylGroup .E6 zNodes) (hF : ∀ β ∈ zFrame, w • β ∈ zFrame) :
@@ -343,8 +343,8 @@ theorem mem_zJ_sup_zS_of_mem_torusGroup {h : ModGL .E6 K} (hh : h ∈ torusGroup
   have h25 : ((2 : Fin Tag.E6.rank), (5 : Fin Tag.E6.rank)) ∈
       ([(0, 4), (2, 5)] : List (Fin Tag.E6.rank × Fin Tag.E6.rank)) := by simp
   rw [hdec]
-  exact mul_mem (mul_mem (mem_sup_left (F4Pilot.torusElt_mem_rootPair 1 (c 1)))
-    (mem_sup_right (torusElt_mul_torusElt_mem_zS h04 (c 0))))
-    (mem_sup_right (torusElt_mul_torusElt_mem_zS h25 (c 2)))
+  exact mul_mem (mul_mem (Subgroup.mem_sup_left (F4Pilot.torusElt_mem_rootPair 1 (c 1)))
+    (Subgroup.mem_sup_right (torusElt_mul_torusElt_mem_zS h04 (c 0))))
+    (Subgroup.mem_sup_right (torusElt_mul_torusElt_mem_zS h25 (c 2)))
 
 end CFSG.SeitzReduction.E6Pilot

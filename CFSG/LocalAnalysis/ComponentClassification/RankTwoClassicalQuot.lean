@@ -9,6 +9,9 @@ public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.GroupTheory.LocalCores.MinimalNormal
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bExistBasic
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bHypII
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -38,38 +41,13 @@ theorem rightConjugate_map_mk' (H : Subgroup Q) (q : Q) :
     refine ⟨q * h * q⁻¹, (mem_rightConjugate_iff H q h).mp hh, ?_⟩
     rw [map_mul, map_mul, map_inv, he]
 
-omit [Finite Q] in
-theorem mem_of_mem_sup {M N : Subgroup Q} [N.Normal] (hodd : Odd (Nat.card N))
-    (hNM : N ≤ centralizer (M : Set Q)) {x : Q} (hx : x ∈ M ⊔ N) {k : ℕ} (hk : x ^ 2 ^ k = 1) :
-    x ∈ M := by
-  obtain ⟨m, hm, n, hn, rfl⟩ := mem_sup_of_normal_right.mp hx
-  have hc : Commute m n := (mem_centralizer_iff.mp (hNM hn)) m hm
-  have h1 : n ^ 2 ^ k = (m ^ 2 ^ k)⁻¹ := by
-    rw [hc.mul_pow] at hk
-    exact eq_inv_of_mul_eq_one_right hk
-  have hcop : Nat.Coprime (2 ^ k) (orderOf n) := by
-    refine Nat.Coprime.pow_left k (Nat.prime_two.coprime_iff_not_dvd.mpr fun h2 => ?_)
-    have : Odd (orderOf n) := by
-      have h := Subgroup.orderOf_dvd_natCard N hn
-      exact hodd.of_dvd_nat h
-    exact (Nat.not_even_iff_odd.mpr this) (even_iff_two_dvd.mpr h2)
-  obtain ⟨j, hj⟩ := exists_pow_eq_self_of_coprime hcop
-  have hnM : n ∈ M := by
-    rw [← hj, h1]
-    exact pow_mem (inv_mem (pow_mem hm _)) j
-  exact mul_mem hm hnM
-
-theorem inf_eq_bot_of_two {P N : Subgroup Q} (hP : IsPGroup 2 P) (hodd : Odd (Nat.card N)) :
-    P ⊓ N = ⊥ :=
-  AschbacherTightEmbedding.two_subgroup_of_odd_eq_bot _ N hP.to_inf_left hodd inf_le_right
-
 theorem mk'_injOn_of_two {P : Subgroup Q} (hP : IsPGroup 2 P) {x y : Q} (hx : x ∈ P) (hy : y ∈ P)
     (h : π x = π y) : x = y := by
   have h1 : x⁻¹ * y ∈ P ⊓ O := by
     rw [mem_inf]
     refine ⟨mul_mem (inv_mem hx) hy, ?_⟩
     rw [← QuotientGroup.ker_mk' O, MonoidHom.mem_ker, map_mul, map_inv, h, inv_mul_cancel]
-  rw [inf_eq_bot_of_two hP RankTwoSporadic.odd_card_standardComponentOddCore, mem_bot,
+  rw [inf_eq_bot_of_two hP GMS78.odd_card_standardComponentOddCore', mem_bot,
     inv_mul_eq_one] at h1
   exact h1
 
@@ -89,7 +67,7 @@ variable {M : Subgroup Q} (hH : RankTwoHyp Q M)
 include hH
 
 theorem rankTwoHyp_map : RankTwoHyp (Q ⧸ O) (M.map π) := by
-  have hodd := odd_card_standardComponentOddCore (G := Q)
+  have hodd := GMS78.odd_card_standardComponentOddCore' (H := Q)
   have hNA := (oddCore_le_of_rankTwoHyp hH)
   refine ⟨?_, ?_, ?_, ?_⟩
   · exact CatalogueKProperOver.kProper_quotient (fun e h => SectionRank.catalog_of_mulEquiv e h)
@@ -123,7 +101,7 @@ theorem odd_card_center_map (hZ : Odd (Nat.card (center ↥M))) :
 theorem isSylowOf_map {R : Subgroup Q} (hR : IsSylowOf 2 R (centralizer (M : Set Q))) :
     IsSylowOf 2 (R.map π) (centralizer ((M.map π : Subgroup (Q ⧸ O)) : Set (Q ⧸ O))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [centralizer_map_eq odd_card_standardComponentOddCore (oddCore_le_of_rankTwoHyp hH)
+  rw [centralizer_map_eq GMS78.odd_card_standardComponentOddCore' (oddCore_le_of_rankTwoHyp hH)
     hH.standard.1.1]
   exact RankTwoSporadic.IsSylowOf.map hR π
 
@@ -140,7 +118,7 @@ theorem not_conj_le_map {R : Subgroup Q} (hR : IsPGroup 2 R)
     rwa [comap_map_eq, QuotientGroup.ker_mk'] at this
   have hRq : IsPGroup 2 (rightConjugate R q) := hR.map _
   obtain ⟨k, hk⟩ := hRq ⟨x, hx⟩
-  exact mem_of_mem_sup odd_card_standardComponentOddCore (oddCore_le_of_rankTwoHyp hH) hxMO
+  exact mem_of_mem_sup GMS78.odd_card_standardComponentOddCore' (oddCore_le_of_rankTwoHyp hH) hxMO
     (by simpa using congrArg Subtype.val hk)
 
 theorem exists_lift {R : Subgroup Q} (hR : IsPGroup 2 R) {t : Q ⧸ O} (ht : t ^ 2 = 1)
@@ -149,7 +127,7 @@ theorem exists_lift {R : Subgroup Q} (hR : IsPGroup 2 R) {t : Q ⧸ O} (ht : t ^
     ∃ b : Q, b ^ 2 = 1 ∧ π b = t ∧ b ∈ normalizer (M : Set Q) ∧
       b ∈ normalizer (R : Set Q) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hodd := odd_card_standardComponentOddCore (G := Q)
+  have hodd := GMS78.odd_card_standardComponentOddCore' (H := Q)
   set Rb := R.map π with hRb
   set Tb := Rb ⊔ zpowers t with hTb
   have hz : IsPGroup 2 (zpowers t) := by
@@ -159,7 +137,7 @@ theorem exists_lift {R : Subgroup Q} (hR : IsPGroup 2 R) {t : Q ⧸ O} (ht : t ^
   have hTb2 : IsPGroup 2 Tb :=
     IsPGroup.to_sup_of_normal_left' (hR.map π) hz (zpowers_le.mpr htR)
   set X := Tb.comap π with hX
-  have hRX : R ≤ X := fun r hr => mem_sup_left ⟨r, hr, rfl⟩
+  have hRX : R ≤ X := fun r hr => Subgroup.mem_sup_left ⟨r, hr, rfl⟩
   obtain ⟨S, hS, hRS⟩ : ∃ S : Subgroup Q, IsSylowOf 2 S X ∧ R ≤ S := by
     have hR' : IsPGroup 2 (R.subgroupOf X) := hR.comap_subtype
     obtain ⟨P, hP⟩ := hR'.exists_le_sylow
@@ -174,7 +152,7 @@ theorem exists_lift {R : Subgroup Q} (hR : IsPGroup 2 R) {t : Q ⧸ O} (ht : t ^
   obtain ⟨b, hbS, hbt⟩ : ∃ b ∈ S, π b = t := by
     have : t ∈ S.map π := by
       rw [hSmap]
-      exact mem_sup_right (mem_zpowers t)
+      exact Subgroup.mem_sup_right (mem_zpowers t)
     obtain ⟨b, hb, hbt⟩ := this
     exact ⟨b, hb, hbt⟩
   refine ⟨b, ?_, hbt, ?_, ?_⟩
@@ -209,31 +187,6 @@ end Standard
 section Equiv
 
 variable {H H' : Type*} [Group H] [Group H'] (e : H ≃* H')
-
-omit [Finite Q] in
-theorem centralizer_map_equiv (S : Subgroup H) :
-    centralizer ((S.map e.toMonoidHom : Subgroup H') : Set H') =
-      (centralizer (S : Set H)).map e.toMonoidHom := by
-  ext x
-  obtain ⟨y, rfl⟩ := e.surjective x
-  rw [mem_map_equiv, MulEquiv.symm_apply_apply, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro h s hs
-    apply e.injective
-    rw [map_mul, map_mul]
-    exact h (e s) ⟨s, hs, rfl⟩
-  · rintro h _ ⟨s, hs, rfl⟩
-    change e s * e y = e y * e s
-    rw [← map_mul, ← map_mul, h s hs]
-
-omit [Finite Q] in
-theorem map_conj_map_equiv (K : Subgroup H) (g : H) :
-    (K.map (MulAut.conj g).toMonoidHom).map e.toMonoidHom =
-      (K.map e.toMonoidHom).map (MulAut.conj (e g)).toMonoidHom := by
-  rw [map_map, map_map]
-  congr 1
-  ext x
-  simp
 
 omit [Finite Q] in
 theorem standardComponentIsStandard_map_equiv {M : Subgroup H}

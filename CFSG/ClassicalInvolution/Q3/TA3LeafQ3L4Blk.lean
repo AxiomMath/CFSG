@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ3L4Gen
 public import CFSG.LieType.HighestRoot.CentChevalleySLThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -130,7 +132,7 @@ theorem le_pair_of_normal (hwu : w * u = u * w)
   have hu1 := u_ne_one hF β hker hβu
   have huu := u_mul_u β hβu
   have hZ : ∀ z ∈ Subgroup.zpowers u, z = 1 ∨ z = u := fun z hz =>
-    eq_one_or_eq_of_mem_zpowers huu hz
+    mem_zpowers_involution huu hz
   intro g hg
   apply hcent
   intro x hx

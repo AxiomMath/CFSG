@@ -9,6 +9,7 @@ public import CFSG.ClassicalInvolution.SolvableCase.M12Inputs
 import CFSG.Certificates.Kernel.ListBridge.SelfCommSound
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.Basic
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+import CFSG.Shared.Certificates.Kernel.SmallSpor.M12Checks
 
 namespace CertificateChecks.KernelSmallSpor.M12
 
@@ -16,13 +17,6 @@ open CFSG CFSG.Sporadic CFSG.Sporadic.Schreier CFSG.Certificates CFSG.Sporadic.M
 open CFSG.Sporadic.Schreier.Native CFSG.Monster.B.Mathieu CFSG.ClassicalInvolution
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Raw.Orb CFSG.KS.Prim CFSG.KC.ListBridge
 open CFSG.ClassicalInvolution.ListBridge
-
-theorem getD_map_lt {α β : Type*} [Inhabited β] (ws : List α) (f : α → β) (d : α) (b : β)
-    {j : Nat} (hj : j < ws.length) : (ws.map f).getD j b = f (ws.getD j d) := by
-  rw [List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_map, List.getD_eq_getElem _ _ hj]
-
-theorem k1_eq : m12KGens1 = m12CentWords1.map (evalCodes [m12gA, m12gB]) := by
-  simp only [m12KGens1, tabWords, tab_eq]
 
 theorem k2_eq : m12KGens2 = m12CentWords2.map (evalCodes [m12gA, m12gB]) := by
   simp only [m12KGens2, tabWords, tab_eq]
@@ -32,10 +26,6 @@ theorem u1_eq : m12UGens1 = u1Words.map (evalCodes m12KGens1) := by
 
 theorem n2_eq : m12NGens2 = n2Words.map (evalCodes m12KGens2) := by
   simp only [m12NGens2, tabWords, tab_eq, n2Words]
-
-theorem lenK1 : m12KGens1.length = EK1.ng := by
-  rw [Nat.eq_of_beq_eq_true nums.1, k1_eq, List.length_map]
-  rfl
 
 theorem lenU1 : m12UGens1.length = EU1.ng := by
   rw [Nat.eq_of_beq_eq_true nums.2.1, u1_eq, List.length_map]

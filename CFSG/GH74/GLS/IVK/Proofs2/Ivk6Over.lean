@@ -78,7 +78,7 @@ theorem isCoatom_centralizer_of_inner (hF : L2Field F)
     IsCoatom (centralizer ({u} : Set K)) := by
   obtain ⟨k, hk6, hkev, hkq, ⟨ψ⟩⟩ := exists_dihedral_inner hF hq e hu
   have hfix : fixedSubgroup K (MulAut.conj u) = centralizer ({u} : Set K) :=
-    Lemma118.fixedSubgroup_conj u
+    Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer u
   let ψ' : ↥(fixedSubgroup K (MulAut.conj u)) ≃* DihedralGroup k :=
     (MulEquiv.subgroupCongr hfix).trans ψ
   have hk4 : k ≠ 4 := by omega

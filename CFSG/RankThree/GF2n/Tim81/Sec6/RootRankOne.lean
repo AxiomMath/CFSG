@@ -122,14 +122,14 @@ theorem RootSetup.setup_rootElts (h : RootSetup X Δ f) :
             have hb2 : b * b = 1 := h.isTransvectionClass_quot.root.mul_self A' hA' b hb
             have hab2 : (a * b) * (a * b) = 1 :=
               h.isTransvectionClass_quot.root.mul_self A' hA' (a * b) (A'.mul_mem ha hb)
-            exact (commute_iff_mul_sq_eq_one ha2 hb2).mpr (by simpa [pow_two] using hab2)
+            exact (commute_iff_sq_eq_one ha2 hb2).mpr (by simpa [pow_two] using hab2)
           left
           exact orderOf_dvd_of_pow_eq_one
-            ((commute_iff_mul_sq_eq_one hd2 he2).mp (hc d hdA' e heB'))
+            ((commute_iff_sq_eq_one hd2 he2).mp (hc d hdA' e heB'))
         · rcases h.quot_pair A' hA' B' hB' hAB with hcomm | hL2
           · left
             exact orderOf_dvd_of_pow_eq_one
-              ((commute_iff_mul_sq_eq_one hd2 he2).mp
+              ((commute_iff_sq_eq_one hd2 he2).mp
                 ((commuting_iff_commutator_eq_bot.mpr hcomm) d hdA' e heB'))
           · right
             exact hL2.odd_orderOf_mul hdA' heB' hd1 he1
@@ -177,7 +177,7 @@ theorem RootSetup.meetsSq_rootElts (h : RootSetup X Δ f) :
   have huv2 : ((u : quotY X) * v) * ((u : quotY X) * v) = 1 :=
     h.isTransvectionClass_quot.root.mul_self T' hT'mem _ huvT'
   have hcomm : Commute (u : quotY X) v :=
-    (commute_iff_mul_sq_eq_one hu2 hv2).mpr (by simpa [pow_two] using huv2)
+    (commute_iff_sq_eq_one hu2 hv2).mpr (by simpa [pow_two] using huv2)
   have huv1 : (u : quotY X) * v ≠ 1 := by
     intro h
     have h1 : (u : quotY X) = v := by

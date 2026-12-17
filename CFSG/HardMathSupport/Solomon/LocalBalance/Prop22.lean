@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.GlueTools
 public import CFSG.HardMathSupport.Solomon.LocalBalance.TwoSubgroup
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma57
 public import CFSG.LocalAnalysis.GL83PartI.I_33
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -48,23 +50,6 @@ theorem commutator_sup_le_of_normalized {X N L K₁ K₂ : Subgroup G}
       simpa using this
   exact key.2
 
-theorem mem_normalizer_of_le_centralizer_singleton {b : G} {L : Subgroup G}
-    (h : L ≤ Subgroup.centralizer ({b} : Set G)) : b ∈ Subgroup.normalizer (L : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have hcb : ∀ y ∈ L, b * y * b⁻¹ = y := fun y hy => by
-    have : y * b = b * y := Subgroup.mem_centralizer_singleton_iff.1 (h hy)
-    rw [← this]; group
-  constructor
-  · intro hx; rw [hcb x hx]; exact hx
-  · intro hx
-    have hc : (b * x * b⁻¹) * b = b * (b * x * b⁻¹) :=
-      Subgroup.mem_centralizer_singleton_iff.1 (h hx)
-    have h1 : b * x = b * (b * x * b⁻¹) := by
-      rw [inv_mul_cancel_right] at hc; exact hc
-    have h2 : x = b * x * b⁻¹ := mul_left_cancel h1
-    rw [h2]; exact hx
-
 theorem prop22_of_lemmas (hFT : InputFeitThompson) (h24 : Lemma24) (h26 : Lemma26Plus)
     (h27 : Lemma27) (h28 : Lemma28) (h29 : Lemma29) : Prop22 := by
   intro G _ _ m p hS
@@ -95,7 +80,7 @@ theorem prop22_of_lemmas (hFT : InputFeitThompson) (h24 : Lemma24) (h26 : Lemma2
   have hBel : IsElemAbelian 3 B₀ := hB₀.1.1
   have hbB : b ∈ B₀ := hset.mem
   have hb1 : b ≠ 1 := hset.ne_one
-  have hcomm : ∀ x ∈ B₀, ∀ y ∈ B₀, x * y = y * x := fun x hx y hy => elemAbelian_comm hBel hx hy
+  have hcomm : ∀ x ∈ B₀, ∀ y ∈ B₀, x * y = y * x := fun x hx y hy => StandardType.a8nr_comm_of_mem hBel hx hy
   have hCbne : Subgroup.centralizer ({b} : Set G) ≠ ⊤ := centralizer_ne_top_of_simple hS.nonabelian hb1
   have hBCb : B₀ ≤ Subgroup.centralizer ({b} : Set G) := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.2 (hcomm x hx b hbB)
@@ -123,7 +108,7 @@ theorem prop22_of_lemmas (hFT : InputFeitThompson) (h24 : Lemma24) (h26 : Lemma2
   obtain ⟨Bs, hBsX, hBsel, hBsrank, hBsnorm, hBsJ⟩ :=
     h29 G m hS B₀ hBel hrank (Subgroup.centralizer ({b} : Set G)) hBCb hCbne
   have hzp : IsElemAbelian 3 (Subgroup.zpowers b) :=
-    isElemAbelian_mono hBel (Subgroup.zpowers_le.2 hbB)
+    LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hBel (Subgroup.zpowers_le.2 hbB)
   have hBs_cent : Bs ≤ Subgroup.centralizer (Subgroup.zpowers b : Set G) := by
     intro x hx
     have hxb : x * b = b * x := Subgroup.mem_centralizer_singleton_iff.1 (hBsX hx)
@@ -131,7 +116,7 @@ theorem prop22_of_lemmas (hFT : InputFeitThompson) (h24 : Lemma24) (h26 : Lemma2
     rintro _ ⟨n, rfl⟩
     exact (Commute.zpow_left (show Commute b x from hxb.symm) n).eq
   have hB'el : IsElemAbelian 3 (Bs ⊔ Subgroup.zpowers b) :=
-    isElemAbelian_sup_of_commute hBsel hzp hBs_cent
+    AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hBsel hzp hBs_cent
   have hbB' : b ∈ Bs ⊔ Subgroup.zpowers b := Subgroup.mem_sup_right (Subgroup.mem_zpowers b)
   have hbC : b ∈ Subgroup.centralizer ({b} : Set G) := Subgroup.mem_centralizer_singleton_iff.2 rfl
   have hB'X : Bs ⊔ Subgroup.zpowers b ≤ Subgroup.centralizer ({b} : Set G) :=
@@ -140,13 +125,13 @@ theorem prop22_of_lemmas (hFT : InputFeitThompson) (h24 : Lemma24) (h26 : Lemma2
       Bs ⊔ Subgroup.zpowers b ≤ Subgroup.normalizer (L' : Set G) := by
     intro L' hL'
     refine sup_le (hBsnorm L' hL') (Subgroup.zpowers_le.2 ?_)
-    exact mem_normalizer_of_le_centralizer_singleton hL'.1
+    exact cKind_mem_normalizer hL'.1
   have hB'rank : GLATwoLocalRank 3 G ≤ CFSG.Open.pRank 3 (Bs ⊔ Subgroup.zpowers b) :=
     calc GLATwoLocalRank 3 G = CFSG.Open.pRank 3 B₀ := hrank.symm
       _ ≤ CFSG.Open.pRank 3 Bs := hBsrank
       _ ≤ _ := CFSG.SectionRank.pRank_mono Nat.prime_three.one_lt le_sup_left
-  obtain ⟨a₂, ha₂, ha₂n⟩ := IsConcreteLE.not_le_iff_exists.1 (hBsJ L₂ hL₂c hL₂n)
-  obtain ⟨a₃, ha₃, ha₃n⟩ := IsConcreteLE.not_le_iff_exists.1 (hBsJ L₃ hL₃c hL₃n)
+  obtain ⟨a₂, ha₂, ha₂n⟩ := not_le_iff_exists_mem_notMem.1 (hBsJ L₂ hL₂c hL₂n)
+  obtain ⟨a₃, ha₃, ha₃n⟩ := not_le_iff_exists_mem_notMem.1 (hBsJ L₃ hL₃c hL₃n)
   have hbO₂ : b ∈ oPrimePOf 3 L₂ := mem_oPrimePOf_of_forall_comm Nat.prime_three hbL₂ fun y hy =>
     (Subgroup.mem_centralizer_singleton_iff.1 (hL₂c.1 hy)).symm
   have ha₂zp : a₂ ∉ Subgroup.zpowers b := fun h =>
@@ -159,7 +144,7 @@ theorem prop22_of_lemmas (hFT : InputFeitThompson) (h24 : Lemma24) (h26 : Lemma2
     exact ha₃n (hL₃₂ ⟨ha₃.2, hle h⟩)
   have hmemB' : ∀ x ∈ Bs, x ∈ Bs ⊔ Subgroup.zpowers b := fun x hx => Subgroup.mem_sup_left hx
   have hcB' : ∀ x ∈ Bs ⊔ Subgroup.zpowers b, ∀ y ∈ Bs ⊔ Subgroup.zpowers b, x * y = y * x :=
-    fun x hx y hy => elemAbelian_comm hB'el hx hy
+    fun x hx y hy => StandardType.a8nr_comm_of_mem hB'el hx hy
   obtain ⟨hEel, hEcard⟩ := exists_isElemAbelian_card_three_of_independent
     (hcB' b hbB' a₂ (hmemB' a₂ ha₂.1)) (hcB' b hbB' a₃ (hmemB' a₃ ha₃.1))
     (hcB' a₂ (hmemB' a₂ ha₂.1) a₃ (hmemB' a₃ ha₃.1))
@@ -173,8 +158,8 @@ theorem prop22_of_lemmas (hFT : InputFeitThompson) (h24 : Lemma24) (h26 : Lemma2
       (Subgroup.zpowers_le.2 (Subgroup.mem_sup_left ha₂.2)))
       (Subgroup.zpowers_le.2 (Subgroup.mem_sup_right ha₃.2))
   have hAel : IsElemAbelian 3 ((Bs ⊔ Subgroup.zpowers b) ⊓ (L₂ ⊔ L₃)) :=
-    isElemAbelian_mono hB'el inf_le_left
-  obtain ⟨k, hk⟩ := exists_card_eq_pow (GL83.isPGroup_of_isElemAbelian hAel)
+    LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hB'el inf_le_left
+  obtain ⟨k, hk⟩ := exists_card_eq_pow (IsElemAbelian.isPGroup hAel)
   have hk3 : 3 ≤ k := by
     have h1 := CFSG.SectionRank.le_pRank Nat.prime_three.one_lt hEA hEel hEcard
     have h2 := pRank_eq_of_card Nat.prime_three hAel hk
@@ -191,7 +176,7 @@ theorem prop22_of_lemmas (hFT : InputFeitThompson) (h24 : Lemma24) (h26 : Lemma2
         (commutator_le_gLAPPrimeCore_of_ne Nat.prime_three hcompL hL₂c h12)
         (commutator_le_gLAPPrimeCore_of_ne Nat.prime_three hcompL hL₃c h13))
   have hN2 := exists_twoGroup_normalized_of_centralizes hFT Nat.prime_three (by norm_num) hcompL
-    (inf_le_left.trans hB'X) (GL83.isPGroup_of_isElemAbelian hAel) hLA
+    (inf_le_left.trans hB'X) (IsElemAbelian.isPGroup hAel) hLA
   have hbA : b ∈ (Bs ⊔ Subgroup.zpowers b) ⊓ (L₂ ⊔ L₃) := ⟨hbB', Subgroup.mem_sup_left hbL₂⟩
   have hcore : ∀ a ∈ (Bs ⊔ Subgroup.zpowers b) ⊓ (L₂ ⊔ L₃), a ≠ 1 →
       b ∈ oPrimePOf 3 (Subgroup.centralizer ({a} : Set G)) := by

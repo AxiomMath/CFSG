@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.L32ARuOne
 public import CFSG.Quasithin.H13.L32NLem14332h
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7IsoBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public section
 
@@ -35,7 +38,7 @@ theorem quasithinO2QuotientIso_SL3_of_surj {X V : Subgroup G}
     exact CFSG.LieType.BorelTits.le_pCore 2 hnorm hp
   ·
     have hS : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=
-      Vol2Native.A312L.Seven.slThree_isSimple
+      ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
     have hN : ((CFSG.Open.pCore 2 ↥X).map (repV hXV e)).Normal :=
       (CFSG.LieType.BorelTits.pCore_normal (G := ↥X) (r := 2)).map _ hsurj
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
@@ -63,7 +66,7 @@ theorem quasithinO2QuotientIso_SL3_of {X V : Subgroup G} [IsMulCommutative ↥V]
     (h2 : IsPGroup 2 ↥(X ⊓ Subgroup.centralizer (V : Set G))) :
     quasithinO2QuotientIso X (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := by
   obtain ⟨e⟩ : Nonempty (↥V ≃* Multiplicative (Fin 3 → ZMod 2)) :=
-    Vol2.Ch10.SecA.nonempty_mulEquiv_pi_of_sq_eq_one
+    nonempty_mulEquiv_vec
       (fun x => Subtype.ext (by simpa using hsq x x.2)) hcard
   exact quasithinO2QuotientIso_SL3_of_surj hXV e (repV_surjective hXV e htop) h2
 
@@ -75,7 +78,7 @@ theorem quasithinO2QuotientIso_LT (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4)
   have htop : autOn (L ⊔ T) V = ⊤ := by
     have h1 : autOn L V = ⊤ := autOn_eq_top_of_hyp1281One S'.h1281
     rw [eq_top_iff, ← h1]
-    exact autOn_mono le_sup_left
+    exact SBc17.autOn_mono_left le_sup_left
   exact quasithinO2QuotientIso_SL3_of (sup_le S'.LV S'.TV) (fun v hv => S'.sq_V hv)
     (by rw [S'.card_V]; norm_num) htop S'.isPGroup_cent_sup
 

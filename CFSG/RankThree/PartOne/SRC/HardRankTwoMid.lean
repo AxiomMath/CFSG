@@ -64,7 +64,7 @@ theorem noHardRankTwoMid : NoLowTwoRankSectionFor IsHardRankTwoMidIndex := by
       have : Fact (ValidLieTypeIndex.characteristic ⟨.B 2 q, hv⟩).Prime := ⟨hpr⟩
       have hp2 : ValidLieTypeIndex.characteristic ⟨.B 2 q, hv⟩ ≠ 2 := by rw [hc]; exact hq2
       have he2 : 2 ≤ ValidLieTypeIndex.fieldExponent ⟨.B 2 q, hv⟩ := by rw [hfe]; exact he
-      have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.B 2 q, hv⟩
+      have := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.B 2 q, hv⟩
       have hKc : Nat.card ↥(ValidLieTypeIndex.fixedField ⟨.B 2 q, hv⟩) =
           ValidLieTypeIndex.characteristic ⟨.B 2 q, hv⟩ ^
             ValidLieTypeIndex.fieldExponent ⟨.B 2 q, hv⟩ := by

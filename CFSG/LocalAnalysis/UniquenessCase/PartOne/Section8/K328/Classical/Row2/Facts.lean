@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Matrix
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -8,17 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328
 
 open CFSG.Open
 open scoped Matrix commutatorElement
-
-private theorem k328r2f_scalars {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 4)
-    {ω : F} (hω : ω ^ 2 + ω + 1 = 0) : ω ^ 3 = 1 ∧ ω ≠ 1 ∧ ω ^ 2 ≠ ω := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP F 2 := charP_of_card_eq_prime_pow (p := 2) (f := 2) (by rw [hF]; norm_num)
-  refine ⟨by linear_combination (ω - 1) * hω, fun h => ?_, fun h => ?_⟩
-  · have h2 : (1 : F) + 1 = 0 := CharTwo.add_self_eq_zero 1
-    rw [h] at hω
-    exact one_ne_zero (by linear_combination hω - h2 : (1 : F) = 0)
-  · have h2 : ω + ω = 0 := CharTwo.add_self_eq_zero ω
-    exact one_ne_zero (by linear_combination hω - h - h2 : (1 : F) = 0)
 
 private theorem k328r2f_order {F : Type} [Field F] {ι : Type} [Fintype ι] [DecidableEq ι]
     {z : GL ι F} {d : ι → F} (hz : (z : Matrix ι ι F) = Matrix.diagonal d)
@@ -63,46 +54,6 @@ private theorem k328r2f_not_mem {F : Type} [Field F] {ω : F} (hω2 : ω ^ 2 ≠
     (g : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) F) (Sum.inl 1) (Sum.inl 1)) hn
   simp [Units.val_pow_eq_pow_val, hz, ht, Matrix.diagonal_pow] at h1 h2
   exact hω2 (h2.symm.trans h1)
-
-private theorem k328r2f_exists_blk {F : Type} [Field F] {X Y : Matrix (Fin 3) (Fin 3) F}
-    (h : Xᵀ * Y = 1) :
-    ∃ A : GL (Fin 3 ⊕ Fin 3) F,
-      (A : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) F) = Matrix.fromBlocks X 0 0 Y := by
-  have hY : Y * Xᵀ = 1 := mul_eq_one_comm.mp h
-  have hX : X * Yᵀ = 1 := by
-    simpa [Matrix.transpose_mul] using congrArg Matrix.transpose hY
-  have hYX : Yᵀ * X = 1 := mul_eq_one_comm.mp hX
-  refine ⟨⟨Matrix.fromBlocks X 0 0 Y, Matrix.fromBlocks Yᵀ 0 0 Xᵀ, ?_, ?_⟩, rfl⟩
-  · simp [Matrix.fromBlocks_multiply, hX, hY]
-  · simp [Matrix.fromBlocks_multiply, hYX, h]
-
-private theorem k328r2f_mem_sp {F : Type} [Field F] {A : GL (Fin 3 ⊕ Fin 3) F}
-    {X Y : Matrix (Fin 3) (Fin 3) F}
-    (hA : (A : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) F) = Matrix.fromBlocks X 0 0 Y)
-    (h : Xᵀ * Y = 1) : A ∈ StatedSp 3 F := by
-  rw [StatedAPI.mem_statedSp_iff, hA]
-  have hYX : Yᵀ * X = 1 := by simpa [Matrix.transpose_mul] using congrArg Matrix.transpose h
-  simp [Matrix.fromBlocks_transpose, Matrix.fromBlocks_multiply, h, hYX]
-
-private theorem k328r2f_comm_z {F : Type} [Field F] {ω : F} {z A : GL (Fin 3 ⊕ Fin 3) F}
-    (hz : (z : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) F) =
-      Matrix.diagonal (Sum.elim ![ω, ω, ω] ![ω ^ 2, ω ^ 2, ω ^ 2]))
-    {X Y : Matrix (Fin 3) (Fin 3) F}
-    (hA : (A : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) F) = Matrix.fromBlocks X 0 0 Y) :
-    A ∈ Subgroup.centralizer {z} := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro g hg
-  rw [Set.mem_singleton_iff] at hg
-  subst hg
-  have hz' : (g : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) F) =
-      Matrix.fromBlocks (Matrix.scalar (Fin 3) ω) 0 0 (Matrix.scalar (Fin 3) (ω ^ 2)) := by
-    rw [hz, ← Matrix.fromBlocks_diagonal]
-    congr 2 <;> (funext i; fin_cases i <;> rfl)
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, hz', hA, Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply]
-  simp only [Matrix.zero_mul, Matrix.mul_zero, add_zero]
-  rw [(Matrix.scalar_commute ω (fun r => Commute.all ω r) X).eq,
-    (Matrix.scalar_commute (ω ^ 2) (fun r => Commute.all (ω ^ 2) r) Y).eq]
 
 private theorem k328r2f_mem_stdComp {F : Type} [Field F] {ω : F} {z w : GL (Fin 3 ⊕ Fin 3) F}
     (hz : (z : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) F) =

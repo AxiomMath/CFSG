@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.NineteenFourOrestLK
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.NineteenThree
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -46,10 +47,10 @@ theorem mQuot_ne_zero_19 (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L K : Sub
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hJdata.1).mp hJdata.2))
   have hJN : J ≤ Subgroup.normalizer (pCoreOf 2 (J ⊔ D.T) : Set G) :=
     (le_sup_left : J ≤ J ⊔ D.T).trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (J ⊔ D.T))
-  have h1 : ⁅J, A⁆ ≤ J := CFSG.GroupTheory.FT63ChII.commutator_le_of_le_normalizer hAJ
+  have h1 : ⁅J, A⁆ ≤ J := F112W.commutator_le_self_of_le_normalizer hAJ
   have h2 : ⁅J, pCoreOf 2 (J ⊔ D.T)⁆ ≤ pCoreOf 2 (J ⊔ D.T) := by
     rw [Subgroup.commutator_comm]
-    exact CFSG.GroupTheory.FT63ChII.commutator_le_of_le_normalizer hJN
+    exact F112W.commutator_le_self_of_le_normalizer hJN
   have hcomm : ⁅J, A⁆ ≤ J ⊓ pCoreOf 2 (J ⊔ D.T) :=
     le_inf h1 ((Subgroup.commutator_mono le_rfl hAQ).trans h2)
   exact hJA ((hcomm.trans hJQ).trans hO2J)
@@ -156,7 +157,7 @@ theorem false_of_twoSided_mem_of_isAlt_19 {D : Data G}
   have hAgamma : A ∈ E3.gammaSet V₀ 0 D.T := hA
   obtain ⟨hAT, gA, hAg, -⟩ := hA
   have hAel : IsElemAbelian 2 A :=
-    CFSG.Quasithin.B2F.isElemAbelian_mono hAg
+    Fan86.Sigma3.elem_mono hAg
       (E3.isElemAbelian_conjSubgroup h.hyp.hyp125.pairFacts.elemAbelian₀ gA)
   have hd2 : d ^ 2 = 1 := hAel.2 d hd
   have hAO : ¬ A ≤ pCoreOf 2 (L ⊔ K ⊔ D.T) := fun hle =>
@@ -345,10 +346,10 @@ theorem pin_one_twoSided_19 (D : Data G)
   have hAMO : ¬ A ≤ pCoreOf 2 D.M := by
     intro hle
     apply hLA
-    have h1 : ⁅L, A⁆ ≤ L := CFSG.GroupTheory.FT63ChII.commutator_le_of_le_normalizer hAL
+    have h1 : ⁅L, A⁆ ≤ L := F112W.commutator_le_self_of_le_normalizer hAL
     have h2 : ⁅L, pCoreOf 2 D.M⁆ ≤ pCoreOf 2 D.M := by
       rw [Subgroup.commutator_comm]
-      exact CFSG.GroupTheory.FT63ChII.commutator_le_of_le_normalizer
+      exact F112W.commutator_le_self_of_le_normalizer
         (hLM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 D.M))
     exact (le_inf h1 ((Subgroup.commutator_mono le_rfl hle).trans h2)).trans
       (CFSG.GroupTheory.inf_pCoreOf_le_pCoreOf 2 hLM)
@@ -356,10 +357,10 @@ theorem pin_one_twoSided_19 (D : Data G)
     intro hle
     apply hLA
     have hLX : L ≤ X := le_sup_left.trans le_sup_left
-    have h1 : ⁅L, A⁆ ≤ L := CFSG.GroupTheory.FT63ChII.commutator_le_of_le_normalizer hAL
+    have h1 : ⁅L, A⁆ ≤ L := F112W.commutator_le_self_of_le_normalizer hAL
     have h2 : ⁅L, Q⁆ ≤ Q := by
       rw [Subgroup.commutator_comm]
-      exact CFSG.GroupTheory.FT63ChII.commutator_le_of_le_normalizer
+      exact F112W.commutator_le_self_of_le_normalizer
         (hLX.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X))
     exact (le_inf h1 ((Subgroup.commutator_mono le_rfl hle).trans h2)).trans
       (CFSG.GroupTheory.inf_pCoreOf_le_pCoreOf 2 hLX)
@@ -413,7 +414,7 @@ theorem pin_two_of_isAlt_19 (D : Data G)
       hJM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 D.M)
     have hcalc : ⁅J, pCoreOf 2 D.M⁆ ≤ pCoreOf 2 D.M := by
       rw [Subgroup.commutator_comm]
-      exact CFSG.GroupTheory.FT63ChII.commutator_le_of_le_normalizer hJN
+      exact F112W.commutator_le_self_of_le_normalizer hJN
     exact (Subgroup.commutator_mono le_rfl hle).trans hcalc
   have hAF : A ≤ Subgroup.normalizer (J : Set G) := hAT.trans hTN
   have hCF : E3.cClos V₀ 2 D.T ≤ Subgroup.normalizer (J : Set G) :=

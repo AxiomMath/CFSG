@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Background.S1549DLnStar
 public import CFSG.Quasithin.Background.S1549DA6Geo
 public import CFSG.Quasithin.Background.S1549CC
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -42,15 +46,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G]
 
-theorem conj_mem_sup_EA {A B : Subgroup G} {x : G} (hA : ∀ a ∈ A, x * a * x⁻¹ ∈ A)
-    (hB : ∀ b ∈ B, x * b * x⁻¹ ∈ B) : ∀ y ∈ A ⊔ B, x * y * x⁻¹ ∈ A ⊔ B := by
-  have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj x).toMonoidHom :=
-    sup_le (fun a ha => (le_sup_left : A ≤ A ⊔ B) (hA a ha))
-      (fun b hb => (le_sup_right : B ≤ A ⊔ B) (hB b hb))
-  intro y hy
-  have := hle hy
-  simpa [Subgroup.mem_comap, MulAut.conj_apply] using this
-
 theorem le_of_isMaxSubgroupIn_EA {X K : Subgroup G} (h : IsMaxSubgroupIn X K) : K ≤ X := h.1.le
 
 theorem ne_of_isMaxSubgroupIn_EA {X K : Subgroup G} (h : IsMaxSubgroupIn X K) : K ≠ X := h.1.ne
@@ -71,17 +66,13 @@ theorem eq_of_isMaxSubgroupIn_of_le_EA {X Q M' : Subgroup G} (hmax : IsMaxSubgro
   by_contra hne'
   exact hne (hmax.2 M' (lt_of_le_of_ne hQM (Ne.symm hne')) hMX)
 
-theorem isQuasisimple_of_equiv_aux {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : CFSG.IsQuasisimple X) : CFSG.IsQuasisimple Y :=
-  h.of_mulEquiv e.symm
-
 theorem isQuasisimple_of_equiv_statedSL_four_five {Y : Type} [Group Y] {n : ℕ} (hn : n = 4 ∨ n = 5)
     (e : Y ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL n (ZMod 2))) : CFSG.IsQuasisimple Y := by
   rcases hn with rfl | rfl
-  · exact isQuasisimple_of_equiv_aux e.symm (isQuasisimple_of_equiv_aux
+  · exact H13.isQuasisimple_of_mulEquiv_kz3 e.symm (H13.isQuasisimple_of_mulEquiv_kz3
       (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL (3 + 1) (ZMod 2))
       (CFSG.LieType.Universal.SpecialLinear.isQuasisimple 3 (ZMod 2) (by norm_num)))
-  · exact isQuasisimple_of_equiv_aux e.symm (isQuasisimple_of_equiv_aux
+  · exact H13.isQuasisimple_of_mulEquiv_kz3 e.symm (H13.isQuasisimple_of_mulEquiv_kz3
       (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL (4 + 1) (ZMod 2))
       (CFSG.LieType.Universal.SpecialLinear.isQuasisimple 4 (ZMod 2) (by norm_num)))
 
@@ -91,29 +82,10 @@ theorem card_of_equiv_statedSL_four_five {Y : Type} [Group Y] {n : ℕ} (hn : n 
   rcases hn with rfl | rfl
   · left
     rw [Nat.card_congr e.toEquiv]
-    exact card_statedSL_four_zmod1527d
+    exact StatedAPI.card_statedSL_four_zmod_two
   · right
     rw [Nat.card_congr e.toEquiv]
-    exact card_statedSL_five_zmod1527d
-
-theorem mem_sup_prod_of_normalizes_EA {P₀ S : Subgroup G} (hn : ∀ s ∈ S, ∀ p ∈ P₀, s * p * s⁻¹ ∈ P₀) :
-    ∀ x ∈ P₀ ⊔ S, ∃ p ∈ P₀, ∃ s ∈ S, x = p * s := by
-  let PS : Subgroup G :=
-    { carrier := {x | ∃ p ∈ P₀, ∃ s ∈ S, x = p * s}
-      one_mem' := ⟨1, P₀.one_mem, 1, S.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨p, hp, s, hs, rfl⟩ ⟨p', hp', s', hs', rfl⟩
-        refine ⟨p * (s * p' * s⁻¹), P₀.mul_mem hp (hn s hs p' hp'), s * s', S.mul_mem hs hs', ?_⟩
-        group
-      inv_mem' := by
-        rintro _ ⟨p, hp, s, hs, rfl⟩
-        refine ⟨s⁻¹ * p⁻¹ * s⁻¹⁻¹, ?_, s⁻¹, S.inv_mem hs, ?_⟩
-        · exact hn s⁻¹ (S.inv_mem hs) p⁻¹ (P₀.inv_mem hp)
-        · group }
-  have hle : P₀ ⊔ S ≤ PS :=
-    sup_le (fun p hp => ⟨p, hp, 1, S.one_mem, by simp⟩) (fun s hs => ⟨1, P₀.one_mem, s, hs, by simp⟩)
-  intro x hx
-  exact hle hx
+    exact StatedAPI.card_statedSL_five_zmod_two
 
 theorem centSub_inf_invariant_EA {V : Type} [CommGroup V] {L T : Subgroup (MulAut V)} {s : MulAut V}
     (hsL : ∀ l ∈ L, s * l * s⁻¹ ∈ L) (hsT : ∀ t ∈ T, s * t * s⁻¹ ∈ T) {p : MulAut V}
@@ -128,10 +100,6 @@ theorem centSub_inf_invariant_EA {V : Type} [CommGroup V] {L T : Subgroup (MulAu
   calc (s * p * s⁻¹) v = s (p (s⁻¹ v)) := by simp
     _ = s (s⁻¹ v) := by rw [hpv]
     _ = v := by simp
-
-theorem card_GL_two_zmod_two_EA : Nat.card (Matrix.GeneralLinearGroup (Fin 2) (ZMod 2)) = 6 := by
-  rw [Matrix.card_GL_field]
-  simp [Fin.prod_univ_two, ZMod.card]
 
 section SecondCase
 
@@ -151,7 +119,7 @@ theorem ln_second_case (hB51 : AsB51) (hB : LnSumNatDual) (hC : LnInvariantParab
     hB V hV X L S P₀ z hiso hLX hLn hS hXLS hne hO2 hHyp hpar hPn hmax hzS hgen hMz
   have hGL : ffJ X = L := h3.1
   have hpart6 : B51Part6 (ffJ X) L := (hB51 V hV (ffJ X) L hHyp).2.2.2.2.2
-  have hXn : X ≤ Subgroup.normalizer (L : Set (MulAut V)) := le_normalizer_of_conj hLn
+  have hXn : X ≤ Subgroup.normalizer (L : Set (MulAut V)) := LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem hLn
   have hTL : IsSylowTwoOf (S ⊓ L) L := B6.isSylowTwoOf_inf_normal hS hLX hXn
   have hTG : IsSylowTwoOf (S ⊓ L) (ffJ X) := by rw [hGL]; exact hTL
   obtain ⟨⟨R, hRle, -, hRcard, hRn, ⟨hRiso⟩⟩, hnoff⟩ := hpart6 4 h3 (S ⊓ L) hTG
@@ -162,7 +130,7 @@ theorem ln_second_case (hB51 : AsB51) (hB : LnSumNatDual) (hC : LnInvariantParab
     rw [Nat.card_congr hRiso.toEquiv, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRle).toEquiv,
       hRcard] at h1
     have h2 : Nat.card (Matrix.GeneralLinearGroup (Fin (4 - 2)) (ZMod 2)) = 6 :=
-      card_GL_two_zmod_two_EA
+      natCard_GL_two
     rw [h2] at h1
     omega
   have hTC : S ⊓ L ≤ L ⊓ centSub (fixV (S ⊓ L)) := fun t ht => ⟨ht.2, fun u hu => hu t ht⟩
@@ -178,13 +146,13 @@ theorem ln_second_case (hB51 : AsB51) (hB : LnSumNatDual) (hC : LnInvariantParab
   have hTP : S ⊓ L ≤ P₀ := hCeq ▸ hTC
   have hKL : (P₀ ⊔ S) ⊓ L ≤ P₀ := by
     rintro x ⟨hxK, hxL⟩
-    obtain ⟨p, hp, s, hs, rfl⟩ := mem_sup_prod_of_normalizes_EA hPn x hxK
+    obtain ⟨p, hp, s, hs, rfl⟩ := mem_sup_prod_of_conj hPn x hxK
     have hsL : s ∈ L := by
       have := L.mul_mem (L.inv_mem (hP₀L hp)) hxL
       simpa [mul_assoc] using this
     exact P₀.mul_mem hp (hTP ⟨hs, hsL⟩)
   have hBL : B ≤ L := by
-    have := B6.le_ffJ hoff
+    have := B19.le_ffJ hoff
     rwa [hGL] at this
   have hBK : B ≤ P₀ ⊔ S := hBP.trans (pCoreOf_le 2 _)
   have hBP₀ : B ≤ P₀ := fun b hb => hKL ⟨hBK hb, hBL hb⟩
@@ -258,12 +226,12 @@ theorem _root_.CFSG.Quasithin.S1549C.input49Ln_of_named_inputs
     · exfalso
       obtain ⟨e7⟩ := h7
       have h1 := Nat.card_congr e7.toEquiv
-      rw [card_alternatingGroup1527d 7 (by norm_num)] at h1
+      rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at h1
       norm_num [Nat.factorial] at h1
       omega
     · exfalso
       have h1 := card_of_isHat1527d hhat (by
-        rw [card_alternatingGroup1527d 6 (by norm_num)]
+        rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
         norm_num [Nat.factorial])
       omega
     · rwa [starOf_eq_starOfSub cx hb hLH,
@@ -281,7 +249,7 @@ theorem _root_.CFSG.Quasithin.S1549C.input49Ln_of_named_inputs
     obtain ⟨y, hyP, rfl⟩ := (mem_starOfSub h).mp hp
     refine (mem_starOfSub h).mpr ⟨x * y * x⁻¹, ?_, by simp [map_mul, map_inv]⟩
     have hN : ∀ g ∈ (Y0 T Mc M ⊔ (T ⊓ L)), (x : G) * g * (x : G)⁻¹ ∈ (Y0 T Mc M ⊔ (T ⊓ L)) := by
-      refine conj_mem_sup_EA (fun g hg => ?_) (fun g hg => ?_)
+      refine keyRR_fwd (fun g hg => ?_) (fun g hg => ?_)
       · exact (Subgroup.mem_normalizer_iff.mp
           (le_normalizer_Y0 cx.c.hyp (cx.c.hyp.T_le hxT)) g).mp hg
       · exact ⟨T.mul_mem (T.mul_mem hxT hg.1) (T.inv_mem hxT), hTnL _ hxT _ hg.2⟩

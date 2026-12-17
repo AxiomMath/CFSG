@@ -84,6 +84,9 @@ public import CFSG.RankThree.PartOne.S15K.FixedWitt
 public import CFSG.RankThree.PartOne.S15K.LayerModel
 public import CFSG.Sporadic.Schreier.Fi22Schreier
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -251,7 +254,7 @@ theorem four_le_nonBotBlocks_card {K : Type} [Field K] [Finite K] [CharP K 2] {V
       intro h
       have h1 : D.1.index = 1 := by rw [h, Subgroup.index_top]
       omega
-    obtain ⟨x, -, hx⟩ := IsConcreteLE.not_le_iff_exists.mp (fun hle => hD (top_le_iff.mp hle))
+    obtain ⟨x, -, hx⟩ := not_le_iff_exists_mem_notMem.mp (fun hle => hD (top_le_iff.mp hle))
     exact ⟨x, hx⟩
   let t : Hyperplane A 3 → A := fun D => Classical.choose (ht_exists D)
   have ht : ∀ D, t D ∉ D.1 := fun D => Classical.choose_spec (ht_exists D)
@@ -438,7 +441,7 @@ theorem exists_block_element_moving {K : Type} [Field K] [Finite K] [CharP K 2] 
     intro h
     have h1 : D.1.index = 1 := by rw [h, Subgroup.index_top]
     omega
-  obtain ⟨x, -, hx⟩ := IsConcreteLE.not_le_iff_exists.mp (fun hle => hDtop (top_le_iff.mp hle))
+  obtain ⟨x, -, hx⟩ := not_le_iff_exists_mem_notMem.mp (fun hle => hDtop (top_le_iff.mp hle))
   exact ⟨x, v, hv, fun hfix => hv0 (eq_zero_of_fixed_mem_blockSpace A hp hpF hA hx hv hfix)⟩
 
 theorem fourBlockData_exists {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
@@ -1112,7 +1115,7 @@ theorem exists_pow_eq_restrictEquiv_of_anisotropic {K : Type} [Field K] [Finite 
     ∃ k < 3, (restrictEquiv P a haP hainv) ^ k = restrictEquiv P y hyP hyinv := by
   classical
   have hPnd := polarNondegOn_of_anisotropic_plane hK hP haniso
-  have hQP := CFSG.RankThree.PartOne.S15K.polarBilin_comp_subtype_nondegenerate hPnd
+  have hQP := LocalAnalysis.GLTheoremA.KD264Lie.KD4.nondeg_comp_subtype' hPnd
   have hPW : IsCompl P (orthPerp Q P) := isCompl_orthPerp hQP
   let yP := restrictEquiv P y hyP hyinv
   let aP := restrictEquiv P a haP hainv
@@ -1164,7 +1167,7 @@ theorem mem_zpowers_of_fixes_orthPerp_of_anisotropic {K : Type} [Field K] [Finit
   obtain ⟨k, hklt, hk⟩ := exists_pow_eq_restrictEquiv_of_anisotropic hK hP haniso hyO haO
     hy3 ha3 hy1 ha1 hyP haP hyinv hainv hy ha
   have hPW : IsCompl P (orthPerp Q P) := isCompl_orthPerp
-    (CFSG.RankThree.PartOne.S15K.polarBilin_comp_subtype_nondegenerate
+    (LocalAnalysis.GLTheoremA.KD264Lie.KD4.nondeg_comp_subtype'
       (polarNondegOn_of_anisotropic_plane hK hP haniso))
   have hPpart : ∀ u ∈ P, y u = (a ^ k) u := by
     intro u hu
@@ -1173,7 +1176,7 @@ theorem mem_zpowers_of_fixes_orthPerp_of_anisotropic {K : Type} [Field K] [Finit
     exact h
   have hWpart : ∀ w ∈ orthPerp Q P, y w = (a ^ k) w := by
     intro w hw
-    rw [hy w hw, CFSG.LieType.SeitzGeneration.OrthBlk.pow_apply_of_fixed (ha w hw) k]
+    rw [hy w hw, pow_apply_of_mem_fixSub (ha w hw) k]
   have hyeq : y = a ^ k := LinearEquiv.toLinearMap_injective
     (CFSG.RankThree.PartOne.LIT.ext_of_isCompl hPW hPpart hWpart)
   exact Subgroup.mem_zpowers_iff.mpr ⟨k, by rw [zpow_natCast]; exact hyeq.symm⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2EnnolaBlock
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2TenFrame
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -115,9 +116,6 @@ theorem polar_aniso_plusHyp {b c : K} {i : Fin (m + 2)}
   · rw [plusHypE_of_not_lt h, plusHypF_of_not_lt h, polar_zero_right, polar_zero_right]
     exact ⟨⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩
 
-theorem fin_succ_succ_ne_zero' (j : Fin m) : (j.succ.succ : Fin (m + 2)) ≠ 0 :=
-  Fin.succ_ne_zero _
-
 end Plus
 
 section Frame
@@ -163,8 +161,8 @@ theorem isOrthUnitFamily_plusFrame (hirr : ∀ s : K, s ^ 2 + 1 * s + 1 ≠ 0) :
   have hA0 : IsAnisoCoord (plusAnisoQuad K (m' + 1) 1 1) (plusIndexEquiv (m' + 1 + 2) (.inl 0))
       (plusIndexEquiv (m' + 1 + 2) (.inr 0)) 1 1 := isAnisoCoord_plusAnisoQuad hirr
   have hA1 := isAnisoCoord_plusAnisoQuad_one (K := K) (m := m' + 1) hirr
-  have h0 := polar_aniso_plusHyp hA0 (fun j => fin_succ_succ_ne_zero' j)
-  have h1 := polar_aniso_plusHyp hA1 (fun j => fin_succ_succ_ne_one j)
+  have h0 := polar_aniso_plusHyp hA0 (fun j => CFSG.SeitzReduction.OmegaPilot.fin_succ_succ_ne_zero j)
+  have h1 := polar_aniso_plusHyp hA1 (fun j => Fin.succ_succ_ne_one j)
   have hp : ∀ (w : Fin (2 * (m' + 1 + 2)) → K), (∀ l,
       polar (plusAnisoQuad K (m' + 1) 1 1) w (plusHypE l) = 0 ∧
         polar (plusAnisoQuad K (m' + 1) 1 1) w (plusHypF l) = 0) →

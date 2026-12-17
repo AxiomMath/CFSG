@@ -11,6 +11,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P22l
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_4Aux
 import CFSG.Adapters.StatedPSLTwo
 import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -35,9 +37,9 @@ theorem uc22r899e3_three_le_pRank {M : Subgroup G}
     intro i
     rcases hshape i with hX | hX
     · have := CFSG.LocalAnalysis.EvenBN.GMSK.isSimpleGroup_of_lieModel_twistedB2 hX
-      exact uc22p21k_center_eq_bot (hL i).2.2
+      exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple (hL i).2.2
     · have := CFSG.Blueprint.LieModel.isSimpleGroup_psl_two hX
-      exact uc22p21k_center_eq_bot (hL i).2.2
+      exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple (hL i).2.2
   have hcen : ∀ i, ∀ x ∈ barImage M (L i), (∀ y ∈ barImage M (L i), y * x = x * y) →
       x ^ r = 1 → x = 1 := by
     intro i x hx hxc _
@@ -64,7 +66,7 @@ theorem uc22r899e3_three_le_pRank {M : Subgroup G}
       (hcb 0 1 (by decide)) (hcb 0 2 (by decide)) (hcb 1 2 (by decide)) (hcen 0) (hcen 1)
       (hdvd 0) (hdvd 1) (hdvd 2)
   have h3 : 3 ≤ CFSG.Open.pRank r (⊤ : Subgroup (Bar2 M)) :=
-    UC6S846.le_pRank' hr le_top hE hEc
+    GLTheoremA.S11.y10xE_le_pRank hr le_top hE hEc
   rwa [pRank_bar2_eq_of_odd hr hr2] at h3
 
 theorem uc22r899e3_of_sigmaStd (D : Data G)
@@ -72,7 +74,7 @@ theorem uc22r899e3_of_sigmaStd (D : Data G)
     (h3 : ∀ r : ℕ, r.Prime → 7 ≤ r → 3 ≤ CFSG.Open.pRank r D.M → r ∈ D.sig) :
     F08.R899 D := by
   intro L n s r hinj hL hshape hs hsn hr hrd _
-  have hr7 : 7 ≤ r := PartTwo.s13_seven_le_of_dvd hs hr hrd
+  have hr7 : 7 ≤ r := seven_le_of_prime_dvd_two_pow_sub_one hs hr hrd
   have hrank := uc22r899e3_three_le_pRank hinj hL hshape hsn hr hrd (by omega)
   exact UC6S846.sp_of_mem_sig hSg (UC6S846.not_solvable_of_mem_calC (hL 0)) (h3 r hr hr7 hrank)
 

@@ -187,7 +187,7 @@ theorem isComponentOf_commutator_comap_ggHypCent
     {J_R : Subgroup R} (hcomp : IsComponentOf J_R (ggHypCent A_R (ψ n))) :
     IsComponentOf ⁅J_R.comap ψ, J_R.comap ψ⁆ (ggHypCent A n) ∧
       (⁅J_R.comap ψ, J_R.comap ψ⁆).map ψ = J_R := by
-  have hq : CFSG.IsQuasisimple ↥J_R := (TableBSymp.isQuasisimple_iff ↥J_R).mp hcomp.2.2
+  have hq : CFSG.IsQuasisimple ↥J_R := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥J_R).mp hcomp.2.2
   have hperf : ⁅J_R, J_R⁆ = J_R := Subgroup.isPerfect_iff.1 hq.1
   have hmap : (⁅J_R.comap ψ, J_R.comap ψ⁆).map ψ = J_R :=
     CFSG.RankThree.PartOne.S15K.map_commutator_comap hψ hperf
@@ -218,12 +218,12 @@ theorem isComponentOf_commutator_comap_ggHypCent
       rw [MonoidHom.mem_ker, map_mul, map_inv, ← he ⟨a, ha.1⟩ y, hfix, inv_mul_cancel])
   have hsub : IsSubnormal ⁅J_R.comap ψ, J_R.comap ψ⁆ (ggHypCent A n) := by
     have hnorm : ((⁅J_R.comap ψ, J_R.comap ψ⁆).subgroupOf (J_R.comap ψ)).Normal :=
-      ⟨fun n hn g => CFSG.RankThree.PartOne.KCUnitary.conj_mem_commutator_self g.2 hn⟩
+      ⟨fun n hn g => twE6Two_conj_mem_commutator g.2 hn⟩
     have h1 : IsSubnormal ⁅J_R.comap ψ, J_R.comap ψ⁆ ((ggHypCent A_R (ψ n)).comap ψ) :=
-      IsSubnormal.step (CFSG.RankThree.PartOne.KCUnitary.commutator_self_le _) hnorm
+      IsSubnormal.step (Subgroup.commutator_le_self _) hnorm
         (hcomp.2.1.comap ψ)
-    exact LayerCC.isSubnormal_of_le h1 hleJ hle
-  exact ⟨⟨hleJ, hsub, (TableBSymp.isQuasisimple_iff _).mpr
+    exact ggIsSubnormal_of_le_of_le h1 hleJ hle
+  exact ⟨⟨hleJ, hsub, (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr
     (CFSG.RankThree.PartOne.S15K.isQuasisimple_commutator_comap hψ hker hq)⟩, hmap⟩
 
 end InducedSubEquiv
@@ -357,7 +357,7 @@ theorem ggTorusRootGenAvoid_of_inducedSub {p : ℕ} {L' R : Type} [Group L'] [Gr
     obtain ⟨-, hreflR, hneR, hmJ, hcompR, hdvdR⟩ := hcond
     have hmapJ : (⁅J_R.comap ψ, J_R.comap ψ⁆).map ψ = J_R :=
       CFSG.RankThree.PartOne.S15K.map_commutator_comap hψ
-        (Subgroup.isPerfect_iff.1 ((TableBSymp.isQuasisimple_iff ↥J_R).mp hcompR.2.2).1)
+        (Subgroup.isPerfect_iff.1 ((ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥J_R).mp hcompR.2.2).1)
     have hmem : m ∈ (⁅J_R.comap ψ, J_R.comap ψ⁆).map ψ := by rw [hmapJ]; exact hmJ
     obtain ⟨n, hnJ, hψn⟩ := Subgroup.mem_map.mp hmem
     obtain rfl : m = ψ n := hψn.symm

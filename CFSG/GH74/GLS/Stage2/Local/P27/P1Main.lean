@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93OneCls
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.IG327Proof
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Cls
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93L4G
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -70,17 +71,6 @@ theorem p1_exists_diag_L2 (hP : Stage1Pair G z S q L₁ L₂) {t : G} (hsw : Swa
       have : x ∈ commutator ↥B := by rw [hperf'.commutator_eq_top]; exact Subgroup.mem_top x
       exact MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker ψ this)
     exact ⟨⟨b, hB hb⟩, MonoidHom.mem_ker.2 (congrArg (fun f : ↥B →* Multiplicative (ZMod 2) => f ⟨b, hb⟩) hψ), rfl⟩
-
-theorem p1_ringChar_ne_two_of_odd_card {F : Type} [Field F] [Finite F] (h : Odd (Nat.card F)) :
-    ringChar F ≠ 2 := by
-  intro h2
-  have : CharP F 2 := by rw [← h2]; exact ringChar.charP F
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨n, hp, hn⟩ := FiniteField.card F 2
-  rw [Nat.card_eq_fintype_card, hn] at h
-  exact absurd h (by
-    rw [Nat.not_odd_iff_even]
-    exact (Nat.even_pow.2 ⟨by norm_num, by exact PNat.ne_zero n⟩))
 
 theorem p1_even_card_L2 {F₀ : Type} [Field F₀] [Finite F₀]
     (hodd : GorensteinWalter.IsOddPrimePower (Nat.card F₀)) : 2 ∣ Nat.card (IVK.L2 F₀) := by
@@ -177,7 +167,7 @@ theorem ixz_L2_ext (hz : IsCentralInvolution z) (hS : CFSG.ABGLocalTools.IsSylow
   have hA2 : 2 ∣ Nat.card ↥A := by
     have hodd : GorensteinWalter.IsOddPrimePower (Nat.card F) :=
       LinearGroups.isOddPrimePower_card_of_ringChar_ne_two
-        (p1_ringChar_ne_two_of_odd_card (by rw [hFq]; exact hP.odd))
+        (ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card (by rw [hFq]; exact hP.odd))
     rw [Nat.card_congr eA.toEquiv]
     exact p1_even_card_L2 hodd
   set R0 : Subgroup ↥(Cen z) := pPrimeCore 2 ↥(Cen z) with hR0
@@ -241,7 +231,7 @@ theorem ixz_L2_ext (hz : IsCentralInvolution z) (hS : CFSG.ABGLocalTools.IsSylow
       obtain ⟨b, -, rfl⟩ := hg
       exact hYC b.2
     have hB'LC : B' ≤ LC z :=
-      IVK.Proofs2.Ivk93Adapt.perfect_le_LC z (perfInner_of_pair hP) hB'C (Subgroup.isPerfect_iff.mpr hB')
+      perfect_le_LC_of z (perfInner_of_pair hP) hB'C (Subgroup.isPerfect_iff.mpr hB')
     have hBCL : B.map ρX ≤ CL z t := by
       rintro _ ⟨b, hb, rfl⟩
       apply hCLmem
@@ -308,9 +298,6 @@ theorem ixz_L2 (hz : IsCentralInvolution z) (hS : CFSG.ABGLocalTools.IsSylowOf 2
       (fun r => r = q) :=
   (ixz_L2_ext hz hS hP ht htc hsw).1
 
-omit [Finite G] in
-theorem p1_pLayerOf_le (H : Subgroup G) : pLayerOf 2 H ≤ H := sSup_le fun _ hL => hL.1
-
 theorem p1_pLayerOf_normal (H : Subgroup G) : ((pLayerOf 2 H).subgroupOf H).Normal := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [Stage1.Thm2.Recip.IG327B.pLayerOf_eq_map' 2 H,
@@ -338,7 +325,7 @@ theorem p1_t_ne_z (hP : Stage1Pair G z S q L₁ L₂) {t : G} (hsw : Swaps z t L
 
 omit [Finite G] in
 theorem ixz_le_centralizer (z t : G) : Ixz z (t * z) ≤ centralizer ({t * z, z} : Set G) :=
-  p1_pLayerOf_le _
+  Final.Thm6.L2011.pLayerOf_le_H _
 
 theorem ixz_normal (z t : G) :
     ((Ixz z (t * z)).subgroupOf (centralizer ({t * z, z} : Set G))).Normal :=

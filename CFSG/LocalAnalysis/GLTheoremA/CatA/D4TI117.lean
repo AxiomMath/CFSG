@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S9.Inputs
 public import CFSG.LocalAnalysis.GLTheoremA.S9.L94Quot
 public import CFSG.LocalAnalysis.GLTheoremA.S8.Lemma84Tools
 public import CFSG.HardMathSupport.Solomon.Coordinator.L5Conj
+import CFSG.Shared.LocalAnalysis.SignalizerFunctor.PrimeValueHull
 
 public section
 
@@ -14,32 +15,13 @@ open CFSG.Open
 
 section Lift
 
-theorem card_comap_of_surjective {X Q : Type} [Group X] [Group Q] [Finite X] [Finite Q]
-    (f : X →* Q) (hf : Function.Surjective f) (L : Subgroup Q) :
-    Nat.card (L.comap f) = Nat.card L * Nat.card f.ker := by
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (L.comap f)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup L
-  have h3 := Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker
-  have h4 : Nat.card (X ⧸ f.ker) = Nat.card Q :=
-    Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv
-  have h5 : Nat.card (X ⧸ L.comap f) = Nat.card (Q ⧸ L) := Subgroup.index_comap_of_surjective L hf
-  have hpos : 0 < Nat.card (Q ⧸ L) := Nat.card_pos
-  apply Nat.eq_of_mul_eq_mul_left hpos
-  calc Nat.card (Q ⧸ L) * Nat.card (L.comap f)
-      = Nat.card (X ⧸ L.comap f) * Nat.card (L.comap f) := by rw [h5]
-    _ = Nat.card X := h1.symm
-    _ = Nat.card (X ⧸ f.ker) * Nat.card f.ker := h3
-    _ = Nat.card Q * Nat.card f.ker := by rw [h4]
-    _ = Nat.card (Q ⧸ L) * Nat.card L * Nat.card f.ker := by rw [h2]
-    _ = Nat.card (Q ⧸ L) * (Nat.card L * Nat.card f.ker) := Nat.mul_assoc _ _ _
-
 theorem exists_lift_isElemAbelian {X Q : Type} [Group X] [Group Q] [Finite X] [Finite Q]
     (π : X →* Q) (hπs : Function.Surjective π) (hO : Nat.Coprime 3 (Nat.card π.ker))
     {P : Subgroup Q} (hP : IsElemAbelian 3 P) :
     ∃ K : Subgroup X, IsElemAbelian 3 K ∧ Nat.card K = Nat.card P := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hQc : Nat.card (P.comap π) = Nat.card P * Nat.card π.ker := card_comap_of_surjective π hπs P
-  obtain ⟨a, ha⟩ := exists_card_eq_pow_of_isElemAbelian Nat.prime_three hP
+  have hQc : Nat.card (P.comap π) = Nat.card P * Nat.card π.ker := l94q_card_comap π hπs P
+  obtain ⟨a, ha⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow Nat.prime_three hP
   have hdvd : 3 ^ a ∣ Nat.card (P.comap π) := by
     rw [hQc, ha]
     exact dvd_mul_right _ _
@@ -97,7 +79,7 @@ theorem card_le_of_quot_even {G : Type} [Group G] [Finite G] {C : Subgroup G}
     exact Subgroup.le_normalizer_map C.subtype (Subgroup.mem_map_of_mem _ (h1 hk))
   obtain ⟨R, ⟨S, rfl⟩, -, hQR⟩ :=
     CFSG.ABGLocalTools.exists_invariant_isSylowOf_ge_of_coprime (q := 3) (r := 2)
-      Nat.prime_three Nat.prime_two (isPGroup_of_isElemAbelian hK') hKY hY3 bot_le
+      Nat.prime_three Nat.prime_two (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hK') hKY hY3 bot_le
       IsPGroup.of_bot (fun g _ => Subgroup.mem_normalizer_iff.2 fun h => by
         simp only [Subgroup.mem_bot]
         constructor <;> intro hh <;> simp_all)
@@ -126,11 +108,6 @@ open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnaly
 @[expose] def D4TwoFactsAt : Prop :=
   ∀ (K : Type) [Group K] [Finite K], catalogIs K S9.isD4two → D4TwoFacts K
 
-theorem catalogIs_mono' {S : Type} [Group S] {Q Q' : TauCeti.CFSGIndex → Prop}
-    (hQ : ∀ i, Q i → Q' i) (h : catalogIs S Q) : catalogIs S Q' := by
-  obtain ⟨i, hi, f⟩ := h
-  exact ⟨i, hQ i hi, f⟩
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem i117At_of_facts (hR : Rank23At G) (hF : D4TwoFactsAt) (h112 : D4TwoNormalizes G) :
@@ -148,7 +125,7 @@ theorem i117At_of_facts (hR : Rank23At G) (hF : D4TwoFactsAt) (h112 : D4TwoNorma
   have hLC : L ≤ C := hcomp.1
   have hLsn : IsSubnormal L C := hcomp.2.1
   have hD4' : catalogIs (PSimple 3 L) S9.isList94 :=
-    catalogIs_mono' (fun i hi => Or.inr (Or.inr (Or.inl hi))) hD4
+    S10.catalogIs_imp (fun i hi => Or.inr (Or.inr (Or.inl hi))) hD4
   have hZ : Subgroup.center (PQuot 3 L) = ⊥ := (hR C L hcomp hD4').1
   set Kb : Subgroup (↥C ⧸ GLAPPrimeCore 3 ↥C) := barX 3 C L with hKb
   set Bb : Subgroup (↥C ⧸ GLAPPrimeCore 3 ↥C) := barX 3 C B with hBb
@@ -279,7 +256,7 @@ theorem i117At_of_facts (hR : Rank23At G) (hF : D4TwoFactsAt) (h112 : D4TwoNorma
             rw [commutatorElement_def]
           rw [e3]
           exact Subgroup.mul_mem _ h1 (inv_mem (hBL hb'))
-        exact ⟨barX 3 C ⁅T₀, B⁆, l94t_isPGroup_barX hT'X hT'2,
+        exact ⟨barX 3 C ⁅T₀, B⁆, HardMathSupport.Solomon.LocalBalance.Lemma43Rest.b4_isPGroup_barX hT'X hT'2,
           l94t_barX_ne_bot hT'X hT'2 hne hodd, l94t_barX_le_normalizer (p := 3) hT'X hT'B,
           l94t_barX_le_normalizer (p := 3) hLC hTN⟩
     · left

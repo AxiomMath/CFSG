@@ -69,12 +69,12 @@ theorem asc82Step105C_of (hS : Asc82Step105S) (h102 : Asc82Lemma102) (hb : Asc82
     intro x hxH hxS
     have hxz : x * z = z * x := Subgroup.mem_centralizer_singleton_iff.mp hxH
     have hzV : z ∈ CFSG.conjugate W x := by
-      rw [mem_conjugate_iff', hxz, mul_assoc, mul_inv_cancel, mul_one]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hxz, mul_assoc, mul_inv_cancel, mul_one]
       exact hzW
     have hVmod : IsElemAbelianMod z (CFSG.conjugate W x) := by
       intro a ha b hb
-      have hax : x * a * x⁻¹ ∈ W := mem_conjugate_iff'.mp ha
-      have hbx : x * b * x⁻¹ ∈ W := mem_conjugate_iff'.mp hb
+      have hax : x * a * x⁻¹ ∈ W := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp ha
+      have hbx : x * b * x⁻¹ ∈ W := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hb
       constructor
       · apply mem_zpowers_of_conj_zpowers hxz
         have h2 : x * (a * b * a⁻¹ * b⁻¹) * x⁻¹

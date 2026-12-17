@@ -34,15 +34,12 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.A3Structure318Red
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B5FinOut
 public import CFSG.Quasithin.Background.C1GNSolvConnect
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.F420Orders
@@ -95,18 +92,16 @@ public import CFSG.Sporadic.Schreier.M11
 public import CFSG.Sporadic.Schreier.M22
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
-public import CFSG.Walter.J1
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -126,7 +121,7 @@ theorem mulVec_mem_suppSp {s g : SL6} (hg : g ∈ Subgroup.centralizer ({s} : Se
     (hv : v ∈ suppSp s) : (g : Matrix (Fin 6) (Fin 6) F4) *ᵥ v ∈ suppSp s := by
   obtain ⟨w, rfl⟩ := hv
   refine ⟨(g : Matrix (Fin 6) (Fin 6) F4) *ᵥ w, ?_⟩
-  simp only [LinearMap.sub_apply, Matrix.toLin'_apply, LinearMap.id_apply, Matrix.mulVec_sub,
+  simp only [LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.id_apply, Matrix.mulVec_sub,
     Matrix.mulVec_mulVec, coe_mul_comm_of_mem_centralizer hg]
 
 theorem mulVec_pow_eq_smul {s : SL6} {a : V6} {c : F4}
@@ -158,7 +153,7 @@ theorem eq_zero_of_mulVec_eq_smul {s : SL6} (hs : s ^ 5 = 1)
       _ = (c ^ 3) ^ 2 := by ring
       _ = 1 := by rw [h3, one_pow]
   have hfix : a ∈ fixSp s := by
-    rw [fixSp, LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply, LinearMap.id_apply, hc, hc1, one_smul, sub_self]
+    rw [fixSp, LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.id_apply, hc, hc1, one_smul, sub_self]
   exact ha0 ((Submodule.disjoint_def.mp hdisj) a ha hfix)
 
 theorem span_pair_eq_suppSp {s : SL6} (hs : s ^ 5 = 1)
@@ -277,12 +272,6 @@ theorem eq_one_of_mem_center_of_mulVec_eq {z : SL6} (hz : z ∈ Subgroup.center 
   apply Subtype.ext
   rw [← hrz, hr, map_one, Matrix.SpecialLinearGroup.coe_one]
 
-theorem commutator_le_self {M : Type*} [Group M] (K : Subgroup M) : ⁅K, K⁆ ≤ K := by
-  rw [Subgroup.commutator_le]
-  intro g hg h hh
-  rw [commutatorElement_def]
-  exact K.mul_mem (K.mul_mem (K.mul_mem hg hh) (K.inv_mem hg)) (K.inv_mem hh)
-
 variable {G : Type} [Group G] {ψ : SL6 →* G}
 
 theorem slice_lift (hψ : ψ.ker ≤ Subgroup.center SL6) {X : Subgroup G} (hX : X ≤ ψ.range)
@@ -298,7 +287,7 @@ theorem slice_lift (hψ : ψ.ker ≤ Subgroup.center SL6) {X : Subgroup G} (hX :
     rw [← comap_inf_centralizer hψ X hs]
     exact Subgroup.comap_mono hH
   have hT : ⁅H.comap ψ, H.comap ψ⁆ ≤ X.comap ψ ⊓ Subgroup.centralizer ({s} : Set SL6) :=
-    (commutator_le_self (H.comap ψ)).trans hΦ
+    (Subgroup.commutator_le_self (H.comap ψ)).trans hΦ
   have hfix : ∀ t ∈ ⁅H.comap ψ, H.comap ψ⁆, ∀ v ∈ suppSp s,
       (t : Matrix (Fin 6) (Fin 6) F4) *ᵥ v = v := by
     have hle : ⁅H.comap ψ, H.comap ψ⁆ ≤ stabSub (suppSp s) ⊤ := by

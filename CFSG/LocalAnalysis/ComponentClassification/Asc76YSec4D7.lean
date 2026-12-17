@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D6
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D5
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,7 +17,7 @@ theorem eq_of_mem_of_mem (hΩ : Assumption41 Ω) {K L : Subgroup G} (hK : K ∈ 
     {z : G} (hzK : z ∈ K) (hzL : z ∈ L) (hz1 : z ≠ 1) (hzz : z * z = 1) : K = L := by
   by_contra hne
   have hP : IsPGroup 2 (zpowers z) :=
-    isPGroup_zpowers_of_pow_eq_one (n := 1) (by rw [pow_one, pow_two]; exact hzz)
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, pow_two]; exact hzz)
   have h1 := Assumption41.inf_eq_bot hΩ hK hL hne hP ((zpowers_le).mpr hzK)
     ((zpowers_le).mpr hzL)
   rw [inf_idem] at h1
@@ -54,12 +55,12 @@ theorem isDihedralTwoGroup_of_not_dStarAdj (h22 : Asc76Lemma22) (hΩ : Assumptio
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set V : Subgroup G := zpowers t with hVdef
   have hV2 : IsPGroup 2 V :=
-    isPGroup_zpowers_of_pow_eq_one (n := 1) (by rw [pow_one, pow_two]; exact htt)
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, pow_two]; exact htt)
   have hVle : V ≤ J ⊓ normalizer (L : Set G) := (zpowers_le).mpr (mem_inf.mpr ⟨htJ, htL⟩)
   have hVcard : Nat.card V = 2 := by
     rw [hVdef, Nat.card_zpowers]
     exact orderOf_eq_prime (by rw [pow_two]; exact htt) ht1
-  obtain ⟨V₁, hV₁, hVV₁⟩ := exists_isSylowOf_le hV2 hVle
+  obtain ⟨V₁, hV₁, hVV₁⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hV2 hVle
   have hV₁1 : V₁ ≠ ⊥ := by
     intro h
     rw [h] at hVV₁

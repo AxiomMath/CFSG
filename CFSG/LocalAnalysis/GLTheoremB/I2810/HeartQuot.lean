@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.I2810.Defs
 import CFSG.CharacterTheory.Semidihedral.Local.FourQuaternionAutomorphismsSupport
 import CFSG.LargeExtraspecial.S7Perm
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,30 +15,6 @@ namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.HeartQuot
 
 section Abstract
 variable {G : Type*} [Group G]
-
-theorem mem_zpowers_two {x z : G} (hx : x ^ 2 = 1) (hz : z ∈ Subgroup.zpowers x) :
-    z = 1 ∨ z = x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  have hx' : x ^ (2 : ℤ) = 1 := by rw [zpow_two]; simpa [pow_two] using hx
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, hx', one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, hx', one_zpow, one_mul, zpow_one]
-
-theorem card_sup_le_of_le_normalizer [Finite G] (S T : Subgroup G)
-    (h : S ≤ Subgroup.normalizer (T : Set G)) : Nat.card ↥(S ⊔ T) ≤ Nat.card S * Nat.card T := by
-  have hco := Subgroup.coe_mul_of_left_le_normalizer_right S T h
-  let f : ↥S × ↥T → ↥(S ⊔ T) := fun p => ⟨(p.1 : G) * p.2, Subgroup.mul_mem _
-    (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩
-  have hf : Function.Surjective f := by
-    rintro ⟨g, hg⟩
-    have : g ∈ (↑(S ⊔ T) : Set G) := hg
-    rw [hco] at this
-    obtain ⟨s, hs, t, ht, rfl⟩ := this
-    exact ⟨(⟨s, hs⟩, ⟨t, ht⟩), rfl⟩
-  have := Nat.card_le_card_of_surjective f hf
-  rwa [Nat.card_prod] at this
 
 theorem s3_of_gen [Finite G] (N : Subgroup G) [N.Normal] (x y : G)
     (hx2 : x ^ 2 ∈ N) (hxN : x ∉ N) (hy3 : y ^ 3 ∈ N) (hyN : y ∉ N)
@@ -90,7 +68,7 @@ theorem s3_of_gen [Finite G] (N : Subgroup G) [N.Normal] (x y : G)
           _ = g := by rw [← pow_two, hx2']; group
       rwa [h2] at this
   have hcard_le : Nat.card (G ⧸ N) ≤ 6 := by
-    have h1 := card_sup_le_of_le_normalizer (Subgroup.zpowers x') (Subgroup.zpowers y') hxn
+    have h1 := GH74.Uniqueness.SU.K.R4.Q64.card_sup_le_of_le_normalizer (Subgroup.zpowers x') (Subgroup.zpowers y') hxn
     rw [hE, Subgroup.card_top, Nat.card_zpowers, Nat.card_zpowers, hox, hoy] at h1
     exact h1
   have h6 : 6 ∣ Nat.card (G ⧸ N) := by
@@ -106,7 +84,7 @@ theorem s3_of_gen [Finite G] (N : Subgroup G) [N.Normal] (x y : G)
   have hmem := hn.conj_mem x' (Subgroup.mem_zpowers x') y'
   have hmem' : y' * x' * y'⁻¹ ∈ Subgroup.zpowers x' := hmem
   have hxsq : x' ^ 2 = 1 := hx2'
-  rcases mem_zpowers_two hxsq hmem' with h1 | h1
+  rcases mem_zpowers_of_sq hxsq hmem' with h1 | h1
   · apply hx1
     have := congrArg (fun u => y'⁻¹ * u * y') h1
     simpa [mul_assoc] using this

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FM
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,7 +23,7 @@ theorem borelL_le_normalizer_thompsonJ_ch615 (c : Cx615C G T M L V H n) :
   have hQT : pCoreOf 2 (L ⊔ T) ≤ T :=
     F7.isSylowTwoOf_pCoreOf_le (h.toHyp5_0_1.isSylowTwoOf le_sup_right)
   have hRT : R ≤ T := sup_le inf_le_left hQT
-  have hJ := B6.thompsonJ_eq_of_le c.thompsonJ_le_ch615 hRT
+  have hJ := GammaExtra.thompsonJ_eq_of_le c.thompsonJ_le_ch615 hRT
   intro b hb
   have hbR : b ∈ Subgroup.normalizer (R : Set G) := by
     have h1 : b ∈ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) := hb.2
@@ -31,7 +34,7 @@ theorem borelL_le_normalizer_thompsonJ_ch615 (c : Cx615C G T M L V H n) :
   have hc : B6.conjSub b (thompsonJ R) = thompsonJ R := by
     rw [← B6.thompsonJ_conjSub, B6.conjSub_eq_self hbR]
   rw [← hJ]
-  refine mem_normalizer_of_conj_mem_l32_ch615 fun y hy => ?_
+  refine mem_normalizer_of_forall fun y hy => ?_
   rw [← hc, B6.mem_conjSub]
   simpa [mul_assoc] using hy
 
@@ -92,7 +95,7 @@ theorem exists_of_fix_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 2 (UX
   have hzZ : z ∈ quasithinOmegaOneCenter T :=
     mem_quasithinOmegaOneCenter_iff.mpr ⟨hUT hzU, hzC, hz2⟩
   have hz1 : z ≠ 1 := fun h => hw1 (IntMod.val_injective (by rw [← hz, h, IntMod.val_one]))
-  have hzc : z ∈ ⁅UX615 T L H, borelL T L ⊔ H⁆ := val_mem_commutator_ch615 hU hwX
+  have hzc : z ∈ ⁅UX615 T L H, borelL T L ⊔ H⁆ := Vol2.Ch10.SecE.val_mem_commutator_of_mem_commV hU hwX
   obtain ⟨⟨dG, hdN⟩, hdGD, rfl⟩ := (mem_autI hU).mp hdD
   have hdG1 : dG ≠ 1 := fun h => hd1 (by
     have : (⟨dG, hdN⟩ : ↥(Subgroup.normalizer (UX615 T L H : Set G))) = 1 := Subtype.ext h
@@ -144,7 +147,7 @@ theorem autI_oTwoUpper_eq_bot_ch615 (hU : IsElemAbelian 2 (UX615 T L H))
   have hodd : Odd (orderOf (convI hU ⟨x, hxN⟩)) := by
     refine Odd.of_dvd_nat hx.2 ?_
     exact (orderOf_map_dvd _ _).trans (by rw [Subgroup.orderOf_mk])
-  rw [eq_one_of_odd_of_mem_l32_ch615 hQ (hle hxK) hodd]
+  rw [eq_one_of_odd_of_mem hQ (hle hxK) hodd]
   exact Subgroup.one_mem _
 
 

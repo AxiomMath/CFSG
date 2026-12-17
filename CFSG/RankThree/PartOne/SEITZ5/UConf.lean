@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.SEITZ5.UVec
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -10,21 +11,6 @@ open Matrix CFSG.ClassicalGroups.Unitary CFSG.LieType.Universal.Unitary
   CFSG.RankThree.PartOne.SEITZ2
 
 variable {K : Type} [Field K] {σ : K ≃+* K} {n : ℕ}
-
-theorem exists_two_indices (hn : 4 ≤ n) (i j : Fin n) :
-    ∃ l m : Fin n, l ≠ i ∧ l ≠ j ∧ m ≠ i ∧ m ≠ j ∧ l ≠ m := by
-  classical
-  set S : Finset (Fin n) := ((Finset.univ : Finset (Fin n)).erase i).erase j with hS
-  have hcard : 2 ≤ S.card := by
-    have h1 : n - 1 ≤ ((Finset.univ : Finset (Fin n)).erase i).card := by
-      rw [Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Fintype.card_fin]
-    have h2 : ((Finset.univ : Finset (Fin n)).erase i).card - 1 ≤ S.card := by
-      rw [hS]
-      exact Finset.pred_card_le_card_erase
-    omega
-  obtain ⟨l, hl, m, hm, hlm⟩ := Finset.one_lt_card.1 (by omega : 1 < S.card)
-  simp only [hS, Finset.mem_erase, Finset.mem_univ, and_true] at hl hm
-  exact ⟨l, m, hl.2, hl.1, hm.2, hm.1, hlm⟩
 
 theorem config_vec2 [CharP K 2] {k : Subfield K} {p q p' q' : Fin n} (hpq : p ≠ q) (hpp : p ≠ p')
     (hpq' : p ≠ q') (hqp : q ≠ p') (hqq : q ≠ q') {a b ω : K} (hωk : ω ∈ k) (ha : a ∈ k)
@@ -102,7 +88,7 @@ theorem exists_config [CharP K 2] {k : Subfield K} {ω : K} (hωk : ω ∈ k) (h
       herm σ e y ≠ 0 ∧ herm σ w y / herm σ e y ∉ k := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have hij : i ≠ j := fun h => hj 1 k.one_mem (by rw [← h, one_mul])
-  obtain ⟨l, m, hli, hlj, hmi, hmj, hlm⟩ := exists_two_indices hn i j
+  obtain ⟨l, m, hli, hlj, hmi, hmj, hlm⟩ := exists_two hn i j
   have h1n : σ (1 : K) * 1 = 1 := by simp
   by_cases hlm0 : y l = 0 ∧ y m = 0
   · obtain ⟨hyl, hym⟩ := hlm0

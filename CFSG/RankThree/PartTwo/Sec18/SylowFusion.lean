@@ -54,12 +54,12 @@ theorem mem_pCoreOf_of_forall_mem {K : Subgroup G}
     intro z
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective z
     have h1 : (((⟨x, hx⟩ : K) * y * (⟨x, hx⟩ : K)⁻¹ * y⁻¹ : K) : K ⧸ CFSG.pCore 2 K) = 1 := by
-      rw [QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf]
+      rw [QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
       exact hcen y y.2
     rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv,
       QuotientGroup.mk_inv, ← commutatorElement_def, commutatorElement_eq_one_iff_mul_comm] at h1
     exact h1.symm
-  rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf] at hmem
+  rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf] at hmem
   exact hmem
 
 theorem commute_of_inducesInnerMod {K S : Subgroup G} {a : G} (ha3 : a ^ 3 = 1)
@@ -103,7 +103,7 @@ theorem commute_of_inducesInnerMod {K S : Subgroup G} {a : G} (ha3 : a ^ 3 = 1)
     have hapS : a * p * a⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.mp haS _).mp hpS
     refine ⟨⟨a * p * a⁻¹, hSK hapS⟩, (hmemS _).mpr hapS, ?_⟩
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, ← QuotientGroup.mk_inv,
-      ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq, mem_pCore_iff_mem_pCoreOf]
+      ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq, Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
     have h2 := (Subgroup.mem_normalizer_iff.mp (hKQ (K.inv_mem (hSK hapS))) _).mp
       (Q.inv_mem (hak p (hSK hpS)))
     convert h2 using 1
@@ -111,7 +111,7 @@ theorem commute_of_inducesInnerMod {K S : Subgroup G} {a : G} (ha3 : a ^ 3 = 1)
     group
   have hk3' : IsPGroup 3 (Subgroup.zpowers ((⟨k, hk⟩ : K) : K ⧸ CFSG.pCore 2 K)) := by
     have hpow : ((⟨k, hk⟩ : K) : K ⧸ CFSG.pCore 2 K) ^ 3 = 1 := by
-      rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf]
+      rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
       exact hk3
     have hdvd : Nat.card (Subgroup.zpowers ((⟨k, hk⟩ : K) : K ⧸ CFSG.pCore 2 K)) ∣ 3 ^ 1 := by
       rw [Nat.card_zpowers, pow_one]
@@ -123,7 +123,7 @@ theorem commute_of_inducesInnerMod {K S : Subgroup G} {a : G} (ha3 : a ^ 3 = 1)
   rw [hP', Sylow.coe_mapSurjective] at hkP
   obtain ⟨p₀, hp₀, hp₀k⟩ := hkP
   have hq₀ : (p₀ : G)⁻¹ * k ∈ Q := by
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq, mem_pCore_iff_mem_pCoreOf] at hp₀k
+    rw [QuotientGroup.mk'_apply, QuotientGroup.eq, Sec15.Push153.mem_pCore_iff_mem_pCoreOf] at hp₀k
     exact hp₀k
   have hp₀S : (p₀ : G) ∈ S := (hmemS p₀).mp hp₀
   have hsK := hSK hs
@@ -290,7 +290,7 @@ theorem exists_mem_normalizer_conj_eq (h1812 : Item181_2) (h184 : Item184_1)
     rintro s ⟨hsR, hsK⟩
     exact ⟨R.mul_mem (R.mul_mem (hA'R hx) hsR) (R.inv_mem (hA'R hx)),
       (Subgroup.mem_normalizer_iff.mp (hA'K x hx) s).mp hsK⟩
-  obtain ⟨y, hyK, hSy⟩ := exists_map_conj_eq_of_isSylowOf (isSylowOf_lc h1812 h184 hH) hSK
+  obtain ⟨y, hyK, hSy⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj (isSylowOf_lc h1812 h184 hH) hSK
   have hmemS : ∀ s ∈ S, ∃ b ∈ B, s = y * b * y⁻¹ := by
     intro s hs
     rw [hSy] at hs

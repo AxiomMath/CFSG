@@ -10,6 +10,10 @@ public import CFSG.Certificates.Kernel.LyS0.Parse
 import CFSG.Certificates.Kernel.SporSch.LyLoop
 import Mathlib.Data.List.Nodup
 public import CFSG.Sporadic.Schreier.LyCheckSeven
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Array
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Prelude
 
 public section
 
@@ -19,36 +23,20 @@ open CFSG.KD.LyS0 CFSG.KC.Ord CFSG.KC.Enum CFSG.KS.SporSch.LyM CFSG.KS.LyS0Parse
 open CFSG.Sporadic.Ly.S0 CFSG.Sporadic.He.Native CFSG.HardMathSupport.Foote.E27
 open CFSG.KS.Ord CFSG.Sporadic.Ly.Native
 
-theorem blt_of {a b : Nat} (h : Nat.blt a b = true) : a < b := Eq.mp Nat.blt_eq h
-
-theorem blt_iff {a b : Nat} (h : a < b) : Nat.blt a b = true := Eq.mpr Nat.blt_eq h
-
 local notation "U" X:max => unpackL 111 12 1332 X
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem nIf_eq (c : Bool) (t e : Nat) : nIf(c, t, e) = if c then t else e := by cases c <;> rfl
-
-theorem bIf_eq (c t e : Bool) : bIf(c, t, e) = if c then t else e := by cases c <;> rfl
-
-theorem ofFnG {α : Type} [Inhabited α] (P : Nat → α) {n i : Nat} (h : i < n) :
-    (Array.ofFn (n := n) fun j => P j.val)[i]! = P i := by
-  rw [getElem!_pos (Array.ofFn (n := n) fun j => P j.val) i (by simpa using h), Array.getElem_ofFn]
 
 theorem hv {X : Nat} (h : vld X = true) :
     validM 5 (111 * 1332) CFSG.KD.OrdLy.L CFSG.KD.OrdLy.H X = true := h
 
 theorem mulE {X Y : Nat} (hX : vld X = true) (hY : vld Y = true) :
-    mulM 5 111 (U X) (U Y) = U (mul X Y) := (mulR_eq CFSG.KD.OrdLy.consts (hv hX) (hv hY)).1
+    mulM 5 111 (U X) (U Y) = U (mul X Y) := (CFSG.KS.SporSch.LyM.mulR_eqL CFSG.KD.OrdLy.consts (hv hX) (hv hY)).1
 
 theorem mulV {X Y : Nat} (hX : vld X = true) (hY : vld Y = true) : vld (mul X Y) = true :=
-  (mulR_eq CFSG.KD.OrdLy.consts (hv hX) (hv hY)).2
+  (CFSG.KS.SporSch.LyM.mulR_eqL CFSG.KD.OrdLy.consts (hv hX) (hv hY)).2
 
-theorem idE : idM 111 = U CFSG.KD.OrdLy.ONE := (idM_eq CFSG.KD.OrdLy.consts).1
+theorem idE : idM 111 = U CFSG.KD.OrdLy.ONE := (CFSG.KS.SporSch.LyM.idM_eqL CFSG.KD.OrdLy.consts).1
 
-theorem vOne : vld CFSG.KD.OrdLy.ONE = true := (idM_eq CFSG.KD.OrdLy.consts).2
+theorem vOne : vld CFSG.KD.OrdLy.ONE = true := (CFSG.KS.SporSch.LyM.idM_eqL CFSG.KD.OrdLy.consts).2
 
 theorem matEqB_self (p d : Nat) (X : Array (Array Nat)) : matEqB p d X X = true := by
   unfold matEqB
@@ -70,16 +58,16 @@ theorem eq_of_matEqB {X Y : Nat} (hX : vld X = true) (hY : vld Y = true)
 theorem ek_succ (G T : Nat → Nat) (d i : Nat) :
     ek G T (d + 1) i = mul (G (PJ T i)) (ek G T d (PP T i)) := by
   change strictN (PP T i) (fun p => strictN (PJ T i) (fun j => mul (G j) (ek G T d p))) = _
-  rw [strictN_eq, strictN_eq]
+  rw [QMdlK.strictN_q, QMdlK.strictN_q]
 
 theorem E_succ {G T : Nat → Nat} {i : Nat} (hD : DT T i = DT T (PP T i) + 1) :
     E G T i = mul (G (PJ T i)) (E G T (PP T i)) := by
   unfold E
-  rw [strictN_eq, strictN_eq, hD, ek_succ]
+  rw [QMdlK.strictN_q, QMdlK.strictN_q, hD, ek_succ]
 
 theorem E_zero {G T : Nat → Nat} (hD : DT T 0 = 0) : E G T 0 = CFSG.KD.OrdLy.ONE := by
   unfold E
-  rw [strictN_eq, hD]
+  rw [QMdlK.strictN_q, hD]
   rfl
 
 structure Shape (T : Nat → Nat) : Prop where
@@ -93,7 +81,7 @@ theorem shapeK_spec {T : Nat → Nat} (h : shapeK T = true) : Shape T := by
   obtain ⟨h2, h3⟩ := (bAnd_iff _ _).1 h
   refine ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, fun i hi hi0 => ?_⟩
   have e := allN_spec h3 i hi
-  rw [strictB_eq, bIf_eq] at e
+  rw [KC.C690.gcSB, ON.bIfE] at e
   have hb : Nat.beq i 0 = false := by
     cases i with
     | zero => exact absurd rfl hi0
@@ -102,7 +90,7 @@ theorem shapeK_spec {T : Nat → Nat} (h : shapeK T = true) : Shape T := by
   simp only [Bool.false_eq_true, ↓reduceIte] at e
   obtain ⟨e1, e⟩ := (bAnd_iff _ _).1 e
   obtain ⟨e2, e3⟩ := (bAnd_iff _ _).1 e
-  exact ⟨blt_of e1, blt_of e2, Nat.eq_of_beq_eq_true e3⟩
+  exact ⟨lt_of_blt e1, lt_of_blt e2, Nat.eq_of_beq_eq_true e3⟩
 
 theorem PP_zero {T : Nat → Nat} (h : T 0 = 0) : PP T 0 = 0 := by
   unfold PP
@@ -182,13 +170,13 @@ theorem opsK_spec {T : Nat → Nat} (h : opsK T = true) :
   intro t ht
   have e := allN_spec h t ht
   obtain ⟨e1, e2⟩ := (bAnd_iff _ _).1 e
-  exact ⟨blt_of e1, blt_of e2⟩
+  exact ⟨lt_of_blt e1, lt_of_blt e2⟩
 
 theorem gensK_spec {A B : Nat} {T G : Nat → Nat} (h : gensK A B T G = true) :
     ∀ j < 5, R A B T (nth gensL j) = G j := by
   intro j hj
   unfold gensK at h
-  rw [strictB_eq] at h
+  rw [KC.C690.gcSB] at h
   have e := allBlk_spec h j hj
   rw [Nat.add_eq, Nat.zero_add, nth_eq (regs A B T 745)] at e
   exact Nat.eq_of_beq_eq_true e
@@ -332,7 +320,7 @@ theorem regsM_eq {A B : Nat} {T : Nat → Nat}
     have hrs : r.size = n + 2 := by simpa [Nat.add_comm] using hr
     obtain ⟨hp, hq⟩ := hoK n hn
     have hon : (ops ())[r.size - 2]! = (OP T n, OQ T n) := by
-      rw [hrs, Nat.add_sub_cancel, hops, ofFnG (fun t => (OP T t, OQ T t)) hn]
+      rw [hrs, Nat.add_sub_cancel, hops, SporSch.LyLoop.ofFn_getP (fun t => (OP T t, OQ T t)) hn]
     simp only [hon]
     obtain ⟨e1, v1⟩ := hP (OP T n) (by omega)
     obtain ⟨e2, v2⟩ := hP (OQ T n) (by omega)
@@ -380,7 +368,7 @@ theorem eltsM_eq {G T : Nat → Nat}
     have hlt : r.size < 2187 := by unfold nS at hn; omega
     obtain ⟨hp, hj, hD⟩ := hs.tree r.size hlt (by omega)
     have hpn : (par ())[r.size]! = (PP T r.size, PJ T r.size) := by
-      rw [hpar, ofFnG (fun i => (PP T i, PJ T i)) hlt]
+      rw [hpar, SporSch.LyLoop.ofFn_getP (fun i => (PP T i, PJ T i)) hlt]
     simp only [hpn]
     rw [hgen _ hj, hP _ hp, mulE (hG _ hj) (vE hs hG _ (by omega)), E_succ hD]
 
@@ -389,11 +377,11 @@ theorem leftK_spec {G T : Nat → Nat} {b len : Nat} (h : leftK G T b len = true
       mul (G j) (E G T (b + l)) = E G T (LT T j (b + l)) := by
   intro l hl j hj
   have e := allBlk_spec h l hl
-  rw [strictB_eq] at e
+  rw [KC.C690.gcSB] at e
   have e2 := allBlk_spec e j hj
-  rw [strictB_eq, strictB_eq, Nat.add_eq, Nat.zero_add] at e2
+  rw [KC.C690.gcSB, KC.C690.gcSB, Nat.add_eq, Nat.zero_add] at e2
   obtain ⟨e3, e4⟩ := (bAnd_iff _ _).1 e2
-  exact ⟨blt_of e3, Nat.eq_of_beq_eq_true e4⟩
+  exact ⟨lt_of_blt e3, Nat.eq_of_beq_eq_true e4⟩
 
 theorem slices {P : Nat → Prop} (h : ∀ q < 27, ∀ l < 81, P (81 * q + l)) : ∀ i < 2187, P i := by
   intro i hi
@@ -413,8 +401,8 @@ theorem leftOK_of {G T : Nat → Nat}
   intro j hj i hi
   unfold nS at hi
   have hLji : ((L ())[j]!)[i]! = LT T j i := by
-    rw [hL, ofFnG (fun j => Array.ofFn (n := 2187) fun i => LT T j i.val) hj,
-      ofFnG (fun i => LT T j i) hi]
+    rw [hL, SporSch.LyLoop.ofFn_getP (fun j => Array.ofFn (n := 2187) fun i => LT T j i.val) hj,
+      SporSch.LyLoop.ofFn_getP (fun i => LT T j i) hi]
   obtain ⟨h1, h2⟩ := hall i hi j hj
   rw [hLji]
   refine ⟨h1, ?_⟩
@@ -425,7 +413,7 @@ theorem sortK_spec {G T : Nat → Nat} {b len : Nat} (h : sortK G T b len = true
     ∀ l < len, sortB (E G T) (SO T) (SOI T) 2187 (b + l) = true := by
   intro l hl
   have e := allBlk_spec h l hl
-  rw [strictB_eq] at e
+  rw [KC.C690.gcSB] at e
   exact e
 
 theorem distinctOK_of {G T : Nat → Nat}
@@ -457,10 +445,10 @@ theorem tabMul_eq {T : Nat → Nat}
   | 0, a, _, h => absurd h (Nat.not_lt_zero a)
   | f + 1, a, ha, hf => by
     have hpa : (par ())[a]! = (PP T a, PJ T a) := by
-      rw [hpar, ofFnG (fun i => (PP T i, PJ T i)) ha]
+      rw [hpar, SporSch.LyLoop.ofFn_getP (fun i => (PP T i, PJ T i)) ha]
     rw [tabMul, tmF_succ, nIf_eq, hpa]
     by_cases hlt : PP T a < a
-    · have hb' : Nat.blt (PP T a) a = true := blt_iff hlt
+    · have hb' : Nat.blt (PP T a) a = true := blt_t hlt
       rw [dite_eq_left hlt, hb']
       simp only [↓reduceIte]
       have ha0 : a ≠ 0 := by
@@ -468,13 +456,13 @@ theorem tabMul_eq {T : Nat → Nat}
         exact absurd hlt (by omega)
       obtain ⟨-, hj, -⟩ := hs.tree a ha ha0
       obtain ⟨e1, e2⟩ := tabMul_eq hpar hL hs hLt hb f (PP T a) (by omega) (by omega)
-      rw [e1, hL, ofFnG (fun j => Array.ofFn (n := 2187) fun i => LT T j i.val) hj,
-        ofFnG (fun i => LT T (PJ T a) i) e2]
+      rw [e1, hL, SporSch.LyLoop.ofFn_getP (fun j => Array.ofFn (n := 2187) fun i => LT T j i.val) hj,
+        SporSch.LyLoop.ofFn_getP (fun i => LT T (PJ T a) i) e2]
       exact ⟨rfl, hLt _ hj _ e2⟩
     · have hb' : Nat.blt (PP T a) a = false := by
         rw [Bool.eq_false_iff]
         intro e
-        exact hlt (blt_of e)
+        exact hlt (lt_of_blt e)
       rw [dite_eq_right hlt, hb']
       exact ⟨rfl, hb⟩
 
@@ -520,11 +508,11 @@ theorem witK_spec {T : Nat → Nat} {a : Nat} (h : witK T a = true) :
       tm T a (WT T a k) = tm T (WT T a k) a := by
   intro k hk
   have e := allBlk_spec h k hk
-  rw [Nat.add_eq, Nat.zero_add, strictB_eq, strictB_eq] at e
+  rw [Nat.add_eq, Nat.zero_add, KC.C690.gcSB, KC.C690.gcSB] at e
   obtain ⟨e1, e⟩ := (bAnd_iff _ _).1 e
   obtain ⟨e2, e3⟩ := (bAnd_iff _ _).1 e
-  refine ⟨blt_of e1, fun hk0 => ?_, Nat.eq_of_beq_eq_true e3⟩
-  rw [bIf_eq] at e2
+  refine ⟨lt_of_blt e1, fun hk0 => ?_, Nat.eq_of_beq_eq_true e3⟩
+  rw [ON.bIfE] at e2
   have hb : Nat.beq k 0 = false := by
     cases k with
     | zero => exact absurd rfl hk0
@@ -533,7 +521,7 @@ theorem witK_spec {T : Nat → Nat} {a : Nat} (h : witK T a = true) :
   simp only [Bool.false_eq_true, ↓reduceIte] at e2
   have e4 : Nat.sub k 1 = k - 1 := rfl
   rw [e4] at e2
-  exact blt_of e2
+  exact lt_of_blt e2
 
 theorem killOK_of {T : Nat → Nat}
     (hpar : par () = Array.ofFn (n := 2187) fun i => (PP T i.val, PJ T i.val))
@@ -545,7 +533,7 @@ theorem killOK_of {T : Nat → Nat}
   intro a ha
   unfold nS at ha
   have e := allN_spec hk a ha
-  rw [strictB_eq, bIf_eq] at e
+  rw [KC.C690.gcSB, ON.bIfE] at e
   by_cases ha0 : a = 0
   · subst ha0
     rfl
@@ -555,7 +543,7 @@ theorem killOK_of {T : Nat → Nat}
     | succ n => rfl
   rw [hb] at e
   simp only [Bool.false_eq_true, ↓reduceIte] at e
-  rw [strictB_eq, bIf_eq] at e
+  rw [KC.C690.gcSB, ON.bIfE] at e
   obtain ⟨m1, l1⟩ := tm_eq hpar hL hs hLt ha ha
   obtain ⟨m2, -⟩ := tm_eq hpar hL hs hLt ha l1
   have hcube : tabMul (par ()) (L ()) a (tabMul (par ()) (L ()) a a) = tm T a (tm T a a) := by
@@ -599,7 +587,7 @@ theorem shapeOK_of {T : Nat → Nat}
   refine ⟨⟨⟨⟨⟨⟨hsz, rfl⟩, by rw [hpar, Array.size_ofFn]; rfl⟩, by rw [hL, Array.size_ofFn]⟩,
     fun t ht => ?_⟩, fun j hj => ?_⟩, fun i hi => ?_⟩
   · rw [hsz] at ht
-    rw [hops, ofFnG (fun t => (OP T t, OQ T t)) ht]
+    rw [hops, SporSch.LyLoop.ofFn_getP (fun t => (OP T t, OQ T t)) ht]
     exact hoK t ht
   · have hj5 : j < 5 := hj
     rw [hsz]
@@ -609,7 +597,7 @@ theorem shapeOK_of {T : Nat → Nat}
     · left
       rw [hi0]
     · right
-      rw [hpar, ofFnG (fun i => (PP T i, PJ T i)) hi]
+      rw [hpar, SporSch.LyLoop.ofFn_getP (fun i => (PP T i, PJ T i)) hi]
       obtain ⟨h1, h2, -⟩ := hs.tree i hi hi0
       exact ⟨h1, h2⟩
 

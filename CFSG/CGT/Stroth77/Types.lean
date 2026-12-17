@@ -479,3 +479,63 @@ end
 end Type201
 
 end CFSG.CGT.Stroth77
+
+end
+
+namespace CFSG.CGT.Stroth77
+open Matrix
+
+public theorem type200_uM_mulVec (Q : Fin 3 → ℤ) :
+    Type200.uM *ᵥ Q = ![Q 0, Q 2, Q 1] := by
+  funext i
+  fin_cases i <;>
+    simp [Type200.uM, uMat, ofCols, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+
+end CFSG.CGT.Stroth77
+
+namespace CFSG.CGT.Stroth77
+open Matrix
+
+public theorem type200_rhoM_mulVec (Q : Fin 3 → ℤ) :
+    Type200.ρM *ᵥ Q = ![Q 0 - Q 2, -Q 2, Q 1 - Q 2] := by
+  funext i
+  fin_cases i <;>
+    simp [Type200.ρM, ofCols, Matrix.mulVec, dotProduct, Fin.sum_univ_three] <;> ring
+
+end CFSG.CGT.Stroth77
+
+namespace CFSG.CGT.Stroth77
+open Matrix
+open scoped IsMulCommutative
+
+public theorem type100_uvM_mulVec (v : Fin 3 → ℤ) :
+    Type100.uvM *ᵥ v = ![-3 * v 0 + 2 * v 1 + 2 * v 2, -2 * v 0 + v 1 + 2 * v 2,
+      -2 * v 0 + 2 * v 1 + v 2] := by
+  funext i
+  fin_cases i <;>
+    simp [Type100.uvM, Type100.uvA, Type100.tM, Type100.ρM, ofCols, Matrix.mulVec,
+      dotProduct, Fin.sum_univ_three]
+
+end CFSG.CGT.Stroth77
+
+namespace CFSG.CGT.Stroth77
+open Matrix
+
+public theorem rhoM_mulVec (Q : Fin 3 → ℤ) :
+    Type100.ρM *ᵥ Q = ![Q 0 - 2 * Q 2, -Q 2, Q 1 - Q 2] := by
+  funext i
+  fin_cases i <;>
+    simp [Type100.ρM, ofCols, Matrix.mulVec, dotProduct, Fin.sum_univ_three] <;> ring
+
+end CFSG.CGT.Stroth77
+
+namespace CFSG.CGT.Stroth77
+open Matrix
+
+public theorem uM_mulVec (Q : Fin 3 → ℤ) :
+    Type100.uM *ᵥ Q = ![Q 0, Q 2, Q 1] := by
+  funext i
+  fin_cases i <;>
+    simp [Type100.uM, uMat, ofCols, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+
+end CFSG.CGT.Stroth77

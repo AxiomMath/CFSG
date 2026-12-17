@@ -4,6 +4,7 @@ public import CFSG.LieType.Steinberg.Adjoint.Unipotent
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -74,13 +75,6 @@ theorem torus_le_charSub {i j : Fin τ.rank} (hij : j ≠ i) : torus K j ≤ cha
   rw [wtChar_mulSingle]
   exact torusElt_single j s b
 
-theorem zpow_finset_sum {G : Type*} [CommGroup G] (a : G) {ι : Type*} (s : Finset ι)
-    (f : ι → ℤ) : a ^ (∑ i ∈ s, f i) = ∏ i ∈ s, a ^ f i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert x s hx ih => rw [Finset.sum_insert hx, Finset.prod_insert hx, zpow_add, ih]
-
 theorem eq_one_of_prod_zpow_cartan {B : Matrix (Fin τ.rank) (Fin τ.rank) ℤ}
     (hB : τ.cartan * B = 1) {u : Fin τ.rank → Kˣ}
     (hu : ∀ m, ∏ j, u j ^ τ.cartan j m = 1) (l : Fin τ.rank) : u l = 1 := by
@@ -129,7 +123,7 @@ theorem torus_iSupIndep {B : Matrix (Fin τ.rank) (Fin τ.rank) ℤ} (hB : τ.ca
     rw [h1] at h2
     have h4 := congrArg (fun x : RootModule τ K =>
       x (Sum.inr ⟨Pi.single m 1, isRoot_single τ m⟩)) h2
-    simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h4
+    simp only [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h4
     exact Units.ext h4
   set u : Fin τ.rank → Kˣ := Function.update t i s⁻¹ with hu_def
   have hu : ∀ m, ∏ j, u j ^ τ.cartan j m = 1 := by

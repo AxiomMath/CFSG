@@ -3,39 +3,26 @@ module
 public import CFSG.Monster.B.CTIB.UniqueComponent
 public import CFSG.Monster.Existence.TwoB
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTIBasic
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate3027
 public import CFSG.Open.MonsterY443Defs
-public import CFSG.Sporadic.Co1Base
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -75,7 +62,7 @@ theorem conjCbar_self (hc : c * s * c⁻¹ = xs) : conjCbar c s = xbar⁻¹ :=
 theorem centralizer_conjCbar (hc : c * s * c⁻¹ = xs) :
     Subgroup.centralizer {conjCbar c s} = Jbar :=
   (congrArg (fun y : Cbar => Subgroup.centralizer {y}) (conjCbar_self hc)).trans
-    ((centralizer_inv xbar).trans centralizer_xbar)
+    ((centralizer_inv_singleton xbar).trans centralizer_xbar)
 
 @[expose] noncomputable def centJbar (hc : c * s * c⁻¹ = xs) :
     Subgroup.centralizer {s} ≃* Jbar :=
@@ -120,7 +107,7 @@ instance qCent_normal (hc : c * s * c⁻¹ = xs) : (qCent hc).Normal :=
 
 theorem qCent_extraspecial (hc : c * s * c⁻¹ = xs) :
     IsExtraspecialPGroup 2 (qCent hc) ∧ Nat.card (qCent hc) = 2 ^ 23 :=
-  ⟨CFSG.Monster.Existence.IsExtraspecialPGroup.of_mulEquiv (qCentEquiv hc).symm
+  ⟨RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv (qCentEquiv hc).symm
       Ebar_extraspecial.1,
     (Nat.card_congr (qCentEquiv hc).toEquiv).trans Ebar_extraspecial.2⟩
 
@@ -139,18 +126,6 @@ theorem centralizer_qCent_le (hc : c * s * c⁻¹ = xs) :
   have hz : conjCbar c g ∈ Subgroup.zpowers xbar :=
     (SetLike.ext_iff.1 centralizer_Ebar _).1 ⟨(centJbar hc g).2, hE⟩
   exact Subgroup.zpowers_le.2 xbar_mem_Ebar hz
-
-theorem centralizer_eq_map_center {G : Type*} [Group G] {Q : Subgroup G}
-    (h : Subgroup.centralizer (Q : Set G) ≤ Q) :
-    Subgroup.centralizer (Q : Set G) = (Subgroup.center Q).map Q.subtype := by
-  ext g
-  constructor
-  · intro hg
-    refine ⟨⟨g, h hg⟩, Subgroup.mem_center_iff.2 fun q => Subtype.ext ?_, rfl⟩
-    exact Subgroup.mem_centralizer_iff.1 hg q q.2
-  · rintro ⟨q, hq, rfl⟩
-    exact Subgroup.mem_centralizer_iff.2 fun y hy =>
-      congrArg Subtype.val (Subgroup.mem_center_iff.1 hq ⟨y, hy⟩)
 
 theorem native_rank_2048_centralizer_has_no_components :
     ∀ s : Sbp, orderOf s = 2 → ((βr s) - 1).rank = 2048 →

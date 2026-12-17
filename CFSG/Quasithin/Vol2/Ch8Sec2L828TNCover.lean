@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SmallSylowCentralCover
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -9,20 +10,12 @@ namespace CFSG.Quasithin.H13.L828N
 
 open scoped commutatorElement
 
-private lemma factorization_eq_one_of_dvd_not_sq {n p : ℕ} (hp : p.Prime) (hn : n ≠ 0)
-    (h1 : p ∣ n) (h2 : ¬ p ^ 2 ∣ n) : n.factorization p = 1 := by
-  have hle1 : 1 ≤ n.factorization p :=
-    (hp.pow_dvd_iff_le_factorization (k := 1) hn).mp (by rw [pow_one]; exact h1)
-  have hle2 : ¬ 2 ≤ n.factorization p := fun h =>
-    h2 ((hp.pow_dvd_iff_le_factorization (k := 2) hn).mpr h)
-  omega
-
 theorem sylow5_card_five {R : Type*} [Group R] [Finite R] (h5 : 5 ∣ Nat.card R)
     (h25 : ¬ 25 ∣ Nat.card R) (S : Sylow 5 R) : Nat.card S = 5 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hn : Nat.card R ≠ 0 := fun h => h25 (by rw [h]; exact dvd_zero 25)
   have hfac : (Nat.card R).factorization 5 = 1 :=
-    factorization_eq_one_of_dvd_not_sq (by norm_num : Nat.Prime 5) hn h5
+    factorization_eq_one_of (by norm_num : Nat.Prime 5) hn h5
       (by rw [show (5 : ℕ) ^ 2 = 25 by norm_num]; exact h25)
   calc Nat.card S = 5 ^ (Nat.card R).factorization 5 := Sylow.card_eq_multiplicity S
     _ = 5 := by rw [hfac, pow_one]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2CentKCoreB
 public import CFSG.Quasithin.Vol2.Ch4Sec2CentKLaMain
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -35,21 +37,6 @@ private theorem conj_comm_coreC {s z b a : G} (ha : a = ⁅z, s⁆) (hsa : s * a
     _ = (s * a * z) * b * s⁻¹ := by group
     _ = (z * s) * b * s⁻¹ := by rw [key1]
     _ = z * (s * b * s⁻¹) := by group
-
-omit [Finite G] in
-private theorem conj_comm_sub_coreC {s a b : G} (hsa : s * a = a * s) (hba : b * a = a * b) :
-    s * b * s⁻¹ * a = a * (s * b * s⁻¹) := by
-  have hinv : s⁻¹ * a = a * s⁻¹ := by
-    calc s⁻¹ * a = s⁻¹ * (a * s) * s⁻¹ := by group
-      _ = s⁻¹ * (s * a) * s⁻¹ := by rw [hsa]
-      _ = a * s⁻¹ := by group
-  calc s * b * s⁻¹ * a = s * b * (s⁻¹ * a) := by group
-    _ = s * b * (a * s⁻¹) := by rw [hinv]
-    _ = s * (b * a) * s⁻¹ := by group
-    _ = s * (a * b) * s⁻¹ := by rw [hba]
-    _ = (s * a) * b * s⁻¹ := by group
-    _ = (a * s) * b * s⁻¹ := by rw [hsa]
-    _ = a * (s * b * s⁻¹) := by group
 
 private theorem mem_normalizer_perfectCore_coreC (h : CoreHyp R Rp H K Q LH V F α β)
     (hZC : omegaOneCenterOf R ⊓ Subgroup.centralizer (K : Set G) ≠ ⊥) {s : G}
@@ -87,7 +74,7 @@ private theorem mem_normalizer_perfectCore_coreC (h : CoreHyp R Rp H K Q LH V F 
     intro g hg a ha
     obtain ⟨b, hb, rfl⟩ := Subgroup.mem_map.mp hg
     rw [hf_apply]
-    exact (conj_comm_sub_coreC (hsA a ha) (hBA b hb a ha).symm).symm
+    exact (thg_conj_centralizer (hsA a ha) (hBA b hb a ha).symm).symm
   have hB'H : B' ≤ H := fun g hg =>
     (h.NZ hZC) (Subgroup.centralizer_le_normalizer _
       (Subgroup.mem_centralizer_iff.mpr (hB'cent g hg)))
@@ -154,7 +141,7 @@ theorem false_of_good (h : CoreHyp R Rp H K Q LH V F α β)
   have hBn := mem_normalizer_perfectCore_coreC h hZC hsV hAV hZA ⟨ρ, hρs, hρk⟩
   have hΩn : s' ∈ Subgroup.normalizer (omegaOneCenterOf R : Set G) :=
     A4.normalizer_le_normalizer_omegaOneCenterOf R hs'.2.1
-  have hcomm := CFSG.Quasithin.A4.mem_normalizer_commutator hΩn hBn
+  have hcomm := mem_normalizer_commutator' hΩn hBn
   set B := perfectCore (K ⊓ Subgroup.centralizer ((Subgroup.closure S : Subgroup G) : Set G))
     with hBdef
   have hBK : B ≤ K := (perfectCore_le _).trans inf_le_left

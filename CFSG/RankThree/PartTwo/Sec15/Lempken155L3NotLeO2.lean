@@ -11,6 +11,7 @@ import CFSG.RankThree.PartTwo.Sec15.KSL3TwoProofSub
 import CFSG.RankThree.PartTwo.Sec16.Item16Tail13
 import CFSG.RankThree.PartTwo.Sec13.Ronan138P5Main
 import CFSG.RankThree.PartTwo.Sec19.Step1917EqProofArith
+import CFSG.Shared.RankThree.PartTwo.Sec19.Step1914Tri
 
 public section
 
@@ -31,7 +32,7 @@ theorem isoLThreePi_quot_pCore_two_of_cover {L K : Subgroup G} (hLK : L ≤ K)
     (hLK.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K))
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K)
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) K)
-  exact Proof1511.isoLThreePi_of_mulEquiv
+  exact isoLThreePi_of_mulEquiv'
     ((QuotientGroup.quotientMulEquivOfEq hθ).trans φ) hiso
 
 theorem pCoreOf_two_le_of_isLThreeEpsAt {A X K : Subgroup G} (hX4 : X ∈ scriptY4 A (lB A))
@@ -44,7 +45,7 @@ theorem pCoreOf_two_le_of_isLThreeEpsAt {A X K : Subgroup G} (hX4 : X ∈ script
     (isPerfect_of_mem_scriptY4 hX4) hsimp
   intro H _ hne
   exact ⟨fun φ => hne (ks1521SubTwoCore _ e he hK H (CFSG.pCore 2 ↥H)
-    CFSG.pCore_isPGroup 2 n (IsLThreeEpsAt.of_mulEquiv φ.symm hX))⟩
+    CFSG.pCore_isPGroup 2 n (Main148.isLThreeEpsAt_congr148 φ.symm hX))⟩
 
 theorem pCoreOf_two_le_of_omg155_of_not_isoA5 (h154 : Item154R) {A L : Subgroup G} {c : G}
     (hR : Sec15R G A c L) {p e : ℕ} [Fact p.Prime] (he : 1 ≤ e) {X K : Subgroup G}

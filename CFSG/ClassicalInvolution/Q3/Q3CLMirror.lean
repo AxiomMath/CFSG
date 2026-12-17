@@ -70,14 +70,14 @@ theorem outerFusion_of (hs : Std8Frame Ω K J S R T W z t)
   have hΩ : HypOmegaGen Ω := hs.hyp
   obtain ⟨hRΩ, hRK, hRS⟩ := hs.hR
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
-  have hRsyl : IsSylow2In R K := T3.isSylow2In_of_mem_RSet_of_le hΩ hs.mem hRΩ hRK
-  have hTsyl : IsSylow2In T J := T3.isSylow2In_of_mem_RSet_of_le hΩ hs.hJ.1 hTΩ hTJ
+  have hRsyl : IsSylow2In R K := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hs.mem hRΩ hRK
+  have hTsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hs.hJ.1 hTΩ hTJ
   have h8R := Sec6Gen.eight_le_of_mem_RSet hΩ hRΩ
   have h8T := Sec6Gen.eight_le_of_mem_RSet hΩ hTΩ
   have hzR : z ∈ R := T3.mem_of_isPGroup hs.hz hRK hRsyl.2.1 (by omega)
   have htT : t ∈ T := T3.mem_of_isPGroup hs.ht hTJ hTsyl.2.1 (by omega)
-  have hzRu : IsUniqueInvolution R z := uniqueInvolution_restrict hs.hz hRK hzR
-  have htTu : IsUniqueInvolution T t := uniqueInvolution_restrict hs.ht hTJ htT
+  have hzRu : IsUniqueInvolution R z := AscL62.isUniqueInvolution_of_le hs.hz hRK hzR
+  have htTu : IsUniqueInvolution T t := AscL62.isUniqueInvolution_of_le hs.ht hTJ htT
   have hz2 : z * z = 1 := hs.hz.sq
   have ht2 : t * t = 1 := hs.ht.sq
   have hz1 : z ≠ 1 := hs.hz.ne_one

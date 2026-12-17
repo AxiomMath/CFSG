@@ -2,64 +2,13 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.M22
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.M23
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
 namespace CFSG.OddStandard.Solomon75
 
 open Subgroup CFSG CFSG.Blueprint CFSG.Sporadic.Schreier CFSG.ClassicalInvolution
-
-theorem natCard_centralizer_singleton_mulEquiv {G M : Type*} [Group G] [Group M] (e : G ≃* M)
-    (t : G) :
-    Nat.card (centralizer ({t} : Set G)) = Nat.card (centralizer ({e t} : Set M)) := by
-  have h : (centralizer ({t} : Set G)).map e.toMonoidHom = centralizer ({e t} : Set M) := by
-    ext y
-    simp only [mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, Commute, SemiconjBy]
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      rw [← map_mul, ← map_mul, hz]
-    · intro hy
-      refine ⟨e.symm y, e.injective ?_, e.apply_symm_apply y⟩
-      rw [map_mul, map_mul, e.apply_symm_apply, hy]
-  rw [← h]
-  exact (Nat.card_congr
-    (Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).toEquiv)
-
-theorem natCard_centralizer_subtype {P : Type*} [Group P] (M : Subgroup P) (x : M) :
-    Nat.card (centralizer ({x} : Set M)) = Nat.card (centralizerIn M (x : P)) := by
-  have h : (centralizer ({x} : Set M)).map M.subtype = centralizerIn M (x : P) := by
-    ext y
-    simp only [mem_map, mem_centralizer_singleton_iff, centralizerIn, mem_inf]
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      exact ⟨z.2, congrArg Subtype.val hz⟩
-    · rintro ⟨hy, hc⟩
-      exact ⟨⟨y, hy⟩, Subtype.ext hc, rfl⟩
-  rw [← h]
-  exact Nat.card_congr (Subgroup.equivMapOfInjective _ M.subtype M.subtype_injective).toEquiv
-
-theorem natCard_centralizerIn_conj {P : Type*} [Group P] (M : Subgroup P) {c : P} (hc : c ∈ M)
-    (r : P) : Nat.card (centralizerIn M (c * r * c⁻¹)) = Nat.card (centralizerIn M r) := by
-  have h : (centralizerIn M r).map (MulAut.conj c).toMonoidHom = centralizerIn M (c * r * c⁻¹) := by
-    ext y
-    simp only [mem_map, centralizerIn, mem_inf, mem_centralizer_singleton_iff,
-      MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    constructor
-    · rintro ⟨z, ⟨hz, hzc⟩, rfl⟩
-      refine ⟨M.mul_mem (M.mul_mem hc hz) (M.inv_mem hc), ?_⟩
-      calc c * z * c⁻¹ * (c * r * c⁻¹) = c * (z * r) * c⁻¹ := by group
-        _ = c * (r * z) * c⁻¹ := by rw [hzc]
-        _ = c * r * c⁻¹ * (c * z * c⁻¹) := by group
-    · rintro ⟨hy, hyc⟩
-      refine ⟨c⁻¹ * y * c, ⟨M.mul_mem (M.mul_mem (M.inv_mem hc) hy) hc, ?_⟩, by group⟩
-      have : c⁻¹ * y * c * r = r * (c⁻¹ * y * c) := by
-        calc c⁻¹ * y * c * r = c⁻¹ * (y * (c * r * c⁻¹)) * c := by group
-          _ = c⁻¹ * ((c * r * c⁻¹) * y) * c := by rw [hyc]
-          _ = r * (c⁻¹ * y * c) := by group
-      exact this
-  rw [← h]
-  exact (Nat.card_congr (Subgroup.equivMapOfInjective _ (MulAut.conj c).toMonoidHom
-    (MulAut.conj c).injective).toEquiv).symm
 
 theorem natCard_centralizer_of_cover {n : ℕ} {M : Subgroup (Equiv.Perm (Fin n))}
     {r : Equiv.Perm (Fin n)} {K : Subgroup (Equiv.Perm (Fin n))}
@@ -70,8 +19,8 @@ theorem natCard_centralizer_of_cover {n : ℕ} {M : Subgroup (Equiv.Perm (Fin n)
   have hu : orderOf ((e t : ↥M) : Equiv.Perm (Fin n)) = 2 := by
     rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq, ht]
   obtain ⟨c, hcM, hc⟩ := hcov _ (by simp) hu
-  rw [natCard_centralizer_singleton_mulEquiv e t, natCard_centralizer_subtype, hc,
-    natCard_centralizerIn_conj M hcM, hcent]
+  rw [card_centralizer_congr e t, natCard_centralizer_subtype, hc,
+    Quasithin.AppendixH.H14.card_centralizerIn_conj M hcM, hcent]
 
 theorem natCard_centralizer_involution_M22
     {G : Type} [Group G]

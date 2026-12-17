@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTypeACrossLiftRot
 public import CFSG.LocalAnalysis.StandardType.GGTypeAFarConfig
 public import CFSG.LocalAnalysis.StandardType.GGTypeAFarEnd
 public import CFSG.LocalAnalysis.StandardType.GGTypeAFarPComp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

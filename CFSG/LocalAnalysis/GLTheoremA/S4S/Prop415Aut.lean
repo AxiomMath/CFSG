@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S4S.Common
 public import CFSG.CharacterTheory.OddOrderBasics.Solvability
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,14 +14,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Solomon.Coordinator
 open scoped commutatorElement
-
-theorem commutator_le_of_normalizes {M : Type*} [Group M] {S B : Subgroup M}
-    (hB : B ≤ Subgroup.normalizer (S : Set M)) : (⁅S, B⁆ : Subgroup M) ≤ S := by
-  rw [Subgroup.commutator_le]
-  intro s hs b hb
-  rw [commutatorElement_def]
-  have h1 : b * s⁻¹ * b⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.1 (hB hb) s⁻¹).1 (S.inv_mem hs)
-  simpa [mul_assoc] using S.mul_mem hs h1
 
 theorem localDeltaIn_zpowers {p : ℕ} (hp : p.Prime) {M : Type} [Group M] [Finite M] {x : M} (hx : x ^ p = 1)
     (hx1 : x ≠ 1) (H : Subgroup M) :
@@ -76,22 +72,6 @@ theorem card_inf_centralizer_modEq {q : ℕ} (hq : q.Prime) {M : Type} [Group M]
   rw [← e2, ← e1]
   exact hcong.symm
 
-private theorem p415_two_mul_card_le_of_lt {P : Type} [Group P] [Finite P] {H K : Subgroup P}
-    (hHK : H < K) : 2 * Nat.card H ≤ Nat.card K := by
-  obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le hHK.le
-  have hpos : 0 < Nat.card K := Nat.card_pos
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    rw [mul_zero] at hk
-    omega
-  have hk1 : k ≠ 1 := by
-    rintro rfl
-    exact hHK.ne (Subgroup.eq_of_le_of_card_ge hHK.le (le_of_eq (by rw [hk, mul_one])))
-  have hk2 : 2 ≤ k := by omega
-  rw [hk]
-  calc 2 * Nat.card H = Nat.card H * 2 := by ring
-    _ ≤ Nat.card H * k := Nat.mul_le_mul_left _ hk2
-
 private theorem p415_three_le_index {P : Type} [Group P] [Finite P] (C : Subgroup P)
     (u v w : P) (h1 : u⁻¹ * v ∉ C) (h2 : u⁻¹ * w ∉ C) (h3 : v⁻¹ * w ∉ C) : 3 ≤ C.index := by
   classical
@@ -146,7 +126,7 @@ theorem card_commutator_le_two {P : Type} [Group P] [Finite P]
       apply haZ
       rw [h]
       exact (hmemC a a).2 (commutatorElement_self a)
-    have h2 := p415_two_mul_card_le_of_lt hlt
+    have h2 := card_ge_of_lt hlt
     have hmul : Nat.card (Subgroup.centralizer ({a} : Set P)) *
         (Subgroup.centralizer ({a} : Set P)).index = Nat.card P := Subgroup.card_mul_index _
     have hpos : 0 < Nat.card (Subgroup.center P) := Nat.card_pos
@@ -263,7 +243,7 @@ theorem card_commutator_le_two {P : Type} [Group P] [Finite P]
       rw [← h] at hx'
       exact hx'
     have hZx_card : 2 * Nat.card (Subgroup.center P) ≤ Nat.card ↥(Subgroup.center P ⊔ Subgroup.zpowers x) :=
-      p415_two_mul_card_le_of_lt hZltZx
+      card_ge_of_lt hZltZx
     have hxC : x ∈ Subgroup.centralizer ({x} : Set P) := (hmemC x x).2 (commutatorElement_self x)
     have hsup_le : Subgroup.center P ⊔ Subgroup.zpowers x ≤ Subgroup.centralizer ({x} : Set P) :=
       sup_le (Subgroup.center_le_centralizer _) (Subgroup.zpowers_le.2 hxC)
@@ -355,11 +335,11 @@ theorem small_two_group {M : Type} [Group M] [Finite M] {B S : Subgroup M} (hB :
     (_hBSS : (⁅B, S⁆ : Subgroup M) = S) (hcard : Nat.card S ≤ 16) :
     (⁅B, (⁅S, S⁆ : Subgroup M)⁆ : Subgroup M) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hTS : (⁅S, S⁆ : Subgroup M) ≤ S := commutator_self_le S
+  have hTS : (⁅S, S⁆ : Subgroup M) ≤ S := Subgroup.commutator_le_self S
   have hBT : B ≤ Subgroup.normalizer ((⁅S, S⁆ : Subgroup M) : Set M) :=
-    le_normalizer_commutator hBS hBS
+    le_normalizer_commutator_of hBS hBS
   have hSN : S ≤ Subgroup.normalizer ((⁅S, S⁆ : Subgroup M) : Set M) :=
-    le_normalizer_commutator Subgroup.le_normalizer Subgroup.le_normalizer
+    le_normalizer_commutator_of Subgroup.le_normalizer Subgroup.le_normalizer
   have hT2 : IsPGroup 2 (⁅S, S⁆ : Subgroup M) := hS.to_le hTS
   by_contra hne
   have hT4 : 4 ≤ Nat.card (⁅S, S⁆ : Subgroup M) := by
@@ -516,10 +496,10 @@ theorem step10_aut {K : Type} [Group K] [Finite K] (hKq : CFSG.Open.IsQuasisimpl
       catalogIs (K ⧸ Subgroup.center K) (k3 3)) : False := by
   have hpp : Nat.Prime 3 := Nat.prime_three
   have hx3 : xt ^ 3 = 1 := hBt.2 xt hxB
-  have hBpg : IsPGroup 3 Bt := isPGroup_of_isElemAbelian hBt
-  have hSS' : (⁅St, St⁆ : Subgroup (MulAut K)) ≤ St := commutator_self_le St
+  have hBpg : IsPGroup 3 Bt := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBt
+  have hSS' : (⁅St, St⁆ : Subgroup (MulAut K)) ≤ St := Subgroup.commutator_le_self St
   have hBS' : Bt ≤ Subgroup.normalizer ((⁅St, St⁆ : Subgroup (MulAut K)) : Set (MulAut K)) :=
-    le_normalizer_commutator hBS hBS
+    le_normalizer_commutator_of hBS hBS
   by_cases hbal : IsTwoPrimaryWeaklyLocallyBalanced 3 1 Bt
   ·
     have hEk : IsEkIn 3 1 Bt (Subgroup.zpowers xt) :=
@@ -536,7 +516,7 @@ theorem step10_aut {K : Type} [Group K] [Finite K] (hKq : CFSG.Open.IsQuasisimpl
         _ ≤ _ := Subgroup.commutator_mono hSx le_rfl
     have h2sub : (⁅Bt, (⁅St, St⁆ : Subgroup (MulAut K))⁆ : Subgroup (MulAut K)) ≤ St := by
       rw [Subgroup.commutator_comm]
-      exact (commutator_le_of_normalizes hBS').trans hSS'
+      exact (comm_le_of_le_normalizer hBS').trans hSS'
     have h2 : 2 ∣ Nat.card (⁅Bt, (⁅St, St⁆ : Subgroup (MulAut K))⁆ : Subgroup (MulAut K)) := by
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       have hP : IsPGroup 2 (⁅Bt, (⁅St, St⁆ : Subgroup (MulAut K))⁆ : Subgroup (MulAut K)) :=

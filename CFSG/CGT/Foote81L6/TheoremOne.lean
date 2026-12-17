@@ -13,6 +13,9 @@ public import CFSG.RankThree.PartTwo.Sec21.HoltCatalog
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
 public import Certificates.Certificate43
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -51,18 +54,18 @@ variable {G : Type*} [Group G] {T : Subgroup G} {m n : ℕ} (D : FooteCore G T m
 theorem exists_conj_of_involution {x y : G} (hx : x ∈ D.A) (hx2 : orderOf x = 2) (hxa : x ≠ D.a)
     (hy : y ∈ D.A) (hy2 : orderOf y = 2) (hya : y ≠ D.a) :
     ∃ g ∈ D.A ⊔ zpowers D.t, g * x * g⁻¹ = y := by
-  obtain ⟨i, hi⟩ := D.eAt_sr_of_involution (x := ⟨x, mem_sup_left hx⟩) hx hx2 hxa
-  obtain ⟨i', hi'⟩ := D.eAt_sr_of_involution (x := ⟨y, mem_sup_left hy⟩) hy hy2 hya
-  have hp := D.zpar_of_eAt_sr (x := ⟨x, mem_sup_left hx⟩) hx hi
-  have hp' := D.zpar_of_eAt_sr (x := ⟨y, mem_sup_left hy⟩) hy hi'
+  obtain ⟨i, hi⟩ := D.eAt_sr_of_involution (x := ⟨x, Subgroup.mem_sup_left hx⟩) hx hx2 hxa
+  obtain ⟨i', hi'⟩ := D.eAt_sr_of_involution (x := ⟨y, Subgroup.mem_sup_left hy⟩) hy hy2 hya
+  have hp := D.zpar_of_eAt_sr (x := ⟨x, Subgroup.mem_sup_left hx⟩) hx hi
+  have hp' := D.zpar_of_eAt_sr (x := ⟨y, Subgroup.mem_sup_left hy⟩) hy hi'
   have hd : zpar m D.one_le_m (i - i') = 0 := by
     have : i - i' = (i - D.jt) - (i' - D.jt) := by ring
     rw [this, map_sub, hp, hp']
     decide
   obtain ⟨c, hc⟩ := (zpar_eq_zero_iff D.one_le_m).1 hd
   refine ⟨(D.eAt.symm (r c) : G), (D.eAt.symm (r c)).2, ?_⟩
-  have : D.eAt.symm (r c) * ⟨x, mem_sup_left hx⟩ * (D.eAt.symm (r c))⁻¹ =
-      ⟨y, mem_sup_left hy⟩ := by
+  have : D.eAt.symm (r c) * ⟨x, Subgroup.mem_sup_left hx⟩ * (D.eAt.symm (r c))⁻¹ =
+      ⟨y, Subgroup.mem_sup_left hy⟩ := by
     apply D.eAt.injective
     rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply, hi, hi', inv_r, r_mul_sr,
       sr_mul_r]
@@ -83,9 +86,9 @@ theorem stronglyInvolutionClosed_of_closure_eq
       exact mem_zpowers _
     rw [h] at hle
     have : Finite ↥(zpowers D.a) := Nat.finite_of_card_ne_zero (by
-      rw [card_zpowers_of_involution D.a_mul_a D.a_ne_one]; norm_num)
+      rw [card_zpowers_of_sq D.a_mul_a D.a_ne_one]; norm_num)
     have hcard := Subgroup.card_le_of_le hle
-    rw [D.card_A, card_zpowers_of_involution D.a_mul_a D.a_ne_one] at hcard
+    rw [D.card_A, card_zpowers_of_sq D.a_mul_a D.a_ne_one] at hcard
     have : 2 ^ 2 ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) D.two_le_m
     omega
   obtain ⟨x₀, hx₀T, hx₀c, hx₀a⟩ := hex
@@ -112,7 +115,7 @@ theorem A_le_closure_involutions :
       ((D.eAt.symm (sr v) : G)) ∈ closure {x | x ∈ D.A ∧ orderOf x = 2 ∧ x ≠ D.a} :=
     fun hv => subset_closure ⟨D.eAt_symm_sr_mem hv, D.orderOf_eAt_symm_sr _,
       D.eAt_symm_sr_ne_a _⟩
-  set g : ↥(D.A ⊔ zpowers D.t) := ⟨x, mem_sup_left hx⟩
+  set g : ↥(D.A ⊔ zpowers D.t) := ⟨x, Subgroup.mem_sup_left hx⟩
   rcases (D.mem_A_iff_eAt g).1 hx with ⟨i, hi, hpar⟩ | ⟨i, hi, hpar⟩
   · have hu : zpar m D.one_le_m ((D.jt + 1) - D.jt) = 1 := by
       rw [add_sub_cancel_left, map_one]
@@ -134,14 +137,11 @@ theorem A_le_closure_involutions :
     rw [hx']
     exact hrefl hpar
 
-theorem orderOf_conj_eq (g x : G) : orderOf (g * x * g⁻¹) = orderOf x :=
-  (SemiconjBy.orderOf_eq g (by simp [SemiconjBy, mul_assoc])).symm
-
 theorem A_le_closure_conj_of {x₀ : G} (hx₀A : x₀ ∈ D.A) (hx₀a : x₀ ≠ D.a) (hx₀c : IsConj D.a x₀) :
     D.A ≤ closure {x | x ∈ T ∧ IsConj D.a x} := by
   have hx₀2 : orderOf x₀ = 2 := by
     obtain ⟨c, hc⟩ := isConj_iff.1 hx₀c
-    rw [← hc, orderOf_conj_eq, D.a_order]
+    rw [← hc, Monster.GMS.orderOf_conj_aux, D.a_order]
   refine D.A_le_closure_involutions.trans ((closure_le _).2 ?_)
   rintro y ⟨hyA, hy2, hya⟩
   obtain ⟨g, -, hg⟩ := D.exists_conj_of_involution hx₀A hx₀2 hx₀a hyA hy2 hya
@@ -247,7 +247,7 @@ theorem footeTheorem1_of (hL6 : FooteLemma6) (hC4 : FooteCaseFour) (hB : FooteB�
       rw [Subgroup.orderOf_mk, D.a_order]
     obtain ⟨-, hcen⟩ := CFSG.Adapters.glauberman_zStar T ⟨D.a, D.a_mem_T⟩ hzZ hz hwc
     set O := CFSG.oddCore G
-    have hO : Odd (Nat.card O) := CFSG.Holt.StarLemma26.odd_card_oddCore G
+    have hO : Odd (Nat.card O) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore G
     have haO : ∀ g : G, g * D.a * g⁻¹ * D.a⁻¹ ∈ O := by
       intro g
       have h1 := Subgroup.mem_center_iff.1 hcen (QuotientGroup.mk g)

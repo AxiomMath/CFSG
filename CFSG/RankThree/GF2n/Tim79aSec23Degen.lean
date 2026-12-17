@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Tim79aSec22Ti
 public import CFSG.RankThree.GF2n.Tim79aSec23Defs
 public import CFSG.RankThree.GF2n.Tim79aSec2Root
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,13 +11,6 @@ namespace CFSG.RankThree.GF2n.Tim79a
 
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open
 open scoped commutatorElement
-
-theorem isPGroup_zpowers_two {K : Type*} [Group K] {x : K} (h : x ^ 4 = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hd : orderOf x ∣ 2 ^ 2 := by simpa using orderOf_dvd_of_pow_eq_one h
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd
-  exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
 
 theorem isPGroup_zpowers_sup_zpowers {K : Type*} [Group K] {a b : K} (ha : a * a = 1)
     (hb : b * b = 1) (hab : (a * b) ^ 4 = 1) :
@@ -46,7 +40,7 @@ theorem isPGroup_zpowers_sup_zpowers {K : Type*} [Group K] {a b : K} (ha : a * a
       calc a * (a * x * a) * a = (a * a) * x * (a * a) := by simp only [mul_assoc]
         _ = x := by rw [ha]; simp
     rwa [e] at this
-  have hP := (isPGroup_zpowers_two ha4).to_sup_of_normal_right' (isPGroup_zpowers_two hab) hnorm
+  have hP := (isPGroup_zpowers_of_pow_four ha4).to_sup_of_normal_right' (isPGroup_zpowers_of_pow_four hab) hnorm
   refine hP.to_le (sup_le le_sup_left (Subgroup.zpowers_le.2 ?_))
   have := mul_mem (inv_mem (le_sup_left (a := Subgroup.zpowers a) (b := Subgroup.zpowers (a * b))
     (Subgroup.mem_zpowers a))) (le_sup_right (a := Subgroup.zpowers a)

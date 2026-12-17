@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainRows
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6CascadeFinal
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,7 +17,7 @@ section Transport
 
 theorem baseChangeGL_mem_adjointGroup_E6 {K K' : Type} [Field K] [Field K'] (ε : K →+* K')
     (g : adjointGroup .E6 K) : baseChangeGL ε (g : ModGL .E6 K) ∈ adjointGroup .E6 K' :=
-  map_baseChangeGL_adjointGroup_le ε ⟨g, g.2, rfl⟩
+  TauCetiBridge.BigCell.map_baseChangeGL_adjointGroup_le ε ⟨g, g.2, rfl⟩
 
 @[expose] noncomputable def adjointGroupE6RingEquiv {K K' : Type} [Field K] [Field K']
     (ε : K ≃+* K') : adjointGroup .E6 K ≃* adjointGroup .E6 K' where
@@ -55,7 +56,7 @@ theorem hypothesisOne_quotient_center_E6 {G : Type} [Group G] {L : Subgroup G}
 theorem lieModel_of_mulEquiv_E6 {G : Type} [Group G] {L : Subgroup G} {f : ℕ} (hf : 1 ≤ f)
     {K : Type} [Field K] (hK : Nat.card K = 2 ^ f) (e : L ≃* adjointGroup .E6 K) :
     LieModel L .E6 0 2 f := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
   refine Or.inr (Or.inl ⟨by decide, by decide, ⟨Nat.prime_two, hf, rfl⟩, K, inferInstance,
     inferInstance, hK, ⟨e.trans (CFSG.RankThree.Chevalley.adjointQuotientEquiv .E6 K).symm⟩⟩)
 
@@ -65,7 +66,7 @@ theorem exists_e6Work_of_mulEquiv {G : Type} [Group G] [Finite G] {L : Subgroup 
     ∃ (K₂ : Type) (_ : Field K₂) (_ : Finite K₂) (_ : CharP K₂ 2) (σ : K₂ ≃+* K₂),
       QuadraticFrobenius K₂ σ f ∧
         ∃ (_ : L ≃* adjointGroup .E6 (fixSubfield σ)) (t : G), F4Work L (fixSubfield σ) t f := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
   obtain ⟨K₂, _, _, _, σ, hK₂, hσ, hσc, hk⟩ := exists_quadraticFrobenius_F4 hf
   let := Fintype.ofFinite K
   let := Fintype.ofFinite (fixSubfield σ)

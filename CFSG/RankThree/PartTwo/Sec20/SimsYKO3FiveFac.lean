@@ -14,12 +14,10 @@ public import CFSG.Combinatorics.AperiodicOppositeComponents
 public import CFSG.Combinatorics.AperiodicSixteenGraphDistances
 public import CFSG.Combinatorics.OuterLayerPredecessors
 public import CFSG.Fischer.NoF25.Local
-public import CFSG.Foundations
 public import CFSG.GH74.GLS.C3.Layer1.BackBasic
 public import CFSG.GH74.GLS.C3.Layer1.BackStmt
 public import CFSG.GH74.GLS.C3.Layer1.Split
 public import CFSG.GH74.GLS.C3.Layer3.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -41,7 +39,6 @@ public import CFSG.LargeExtraspecial.AS35MInd
 public import CFSG.LargeExtraspecial.BridgeSetting
 public import CFSG.LargeExtraspecial.GLRElimInv
 public import CFSG.LargeExtraspecial.GLRTransfer
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S10Five
 public import CFSG.LargeExtraspecial.S10FourA
 public import CFSG.LargeExtraspecial.S10SixA
@@ -106,8 +103,6 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCen
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.NoLeastLocalFailure
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-public import CFSG.Permutation.BurnsideSchur
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.G10Local
 public import CFSG.RankThree.GroupTheory.SteinbergCEPrimeDimScalarCentralizer
 public import CFSG.RankThree.Literature.FSmithTheorem2
@@ -117,27 +112,25 @@ public import CFSG.Sporadic.FischerOddCore.Fi24R2CompBase
 public import CFSG.Sporadic.FischerOddCore.FischerOuterBasic
 public import CFSG.Sporadic.Schreier.MathieuOddCoreWords
 public import CFSG.Sporadic.ThSchreier.Max3Action
-public import CFSG.Sporadic.ThSchreier.Max3ActionBase1
 public import CFSG.Sporadic.ThSchreier.Rigidity
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
 public import CFSG.Walter.JRFacts
-public import Certificates.Certificate10091Base
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec20.SimsYKO3
 
 open CFSG.Open CFSG.HardMathSupport.Solomon.UniquenessMaximal
-open CFSG.HardMathSupport.Solomon.Coordinator.I28_8
-  (relIndex_sup_of_le_normalizer mem_normalizer_of_conj_mem' eq_one_of_mem_pgroup_odd
-    layer_eq_bot_of_solvable')
-open CFSG.HardMathSupport.Solomon.Coordinator.I28_8.Th1J1
-  (Fac fac_of_normal exists_mul_mem_normalizer not_two_dvd_relIndex_inf
-    omegaOneZ_jOneOf_le_of_local fac_zero_one_of_local le_normalizer_jOf
-    le_normalizer_omegaOneZ_jOneOf mem_normalizer_of_mem_centralizer jOneOf_eq_of_le
-    isElemAbelian_omegaOneZ)
+open CFSG.HardMathSupport.Solomon.Coordinator.I28_8.Th1J1 (Fac fac_of_normal
+  exists_mul_mem_normalizer not_two_dvd_relIndex_inf omegaOneZ_jOneOf_le_of_local
+  fac_zero_one_of_local le_normalizer_jOf le_normalizer_omegaOneZ_jOneOf jOneOf_eq_of_le
+  isElemAbelian_omegaOneZ)
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
@@ -170,13 +163,13 @@ theorem HypThree.exists_O2 {R S : Subgroup G} (h : HypThree R S) :
         have key : ∀ r : R, ∀ y ∈ K.map R.subtype, (r : G) * y * (r : G)⁻¹ ∈ K.map R.subtype := by
           rintro r _ ⟨k, hk, rfl⟩
           exact ⟨r * k * r⁻¹, hKn.conj_mem k hk r, by simp⟩
-        exact mem_normalizer_of_conj_mem' (key ⟨_, hr⟩) (fun y hy => by
+        exact mem_normalizer_of_both (key ⟨_, hr⟩) (fun y hy => by
           simpa using key ⟨_, R.inv_mem hr⟩ y hy))
       (by rwa [Subgroup.card_map_of_injective R.subtype_injective])
     exact le_of_eq ((Subgroup.map_eq_bot_iff_of_injective K R.subtype_injective).1 hbot)
   have hchar : CFSG.IsCharacteristicP 2 ↥R :=
     CFSG.isCharacteristicP_of_pPrimeCore_eq_bot_of_layer_eq_bot ↥R 2 hcore
-      layer_eq_bot_of_solvable'
+      WholeGroup.layer_eq_bot_of_isSolvable
   have hCP : Subgroup.centralizer (CFSG.pCore 2 ↥R : Set ↥R) ≤ CFSG.pCore 2 ↥R := hchar
   have hnorm : (CFSG.pCore 2 ↥R).Normal := CFSG.pCore_normal
   have hp2 : IsPGroup 2 (CFSG.pCore 2 ↥R) := CFSG.pCore_isPGroup
@@ -191,7 +184,7 @@ theorem HypThree.exists_O2 {R S : Subgroup G} (h : HypThree R S) :
         (r : G) * y * (r : G)⁻¹ ∈ (CFSG.pCore 2 ↥R).map R.subtype := by
       rintro r _ ⟨k, hk, rfl⟩
       exact ⟨r * k * r⁻¹, hnorm.conj_mem k hk r, by simp⟩
-    exact mem_normalizer_of_conj_mem' (key ⟨_, hr⟩) (fun y hy => by
+    exact mem_normalizer_of_both (key ⟨_, hr⟩) (fun y hy => by
       simpa using key ⟨_, R.inv_mem hr⟩ y hy)
   ·
     intro K hKR hKn hK2 x hxK
@@ -235,145 +228,6 @@ theorem HypThree.mono {R S R' : Subgroup G} (h : HypThree R S) (hSR' : S ≤ R')
   · have h1 := Subgroup.relIndex_mul_relIndex S R' R hSR' hR'R
     exact fun h2 => h.syl (h2.trans ⟨_, h1.symm⟩)
 
-omit [Finite G] in
-private theorem le_normalizer_sup {R A B : Subgroup G} (hA : R ≤ Subgroup.normalizer (A : Set G))
-    (hB : R ≤ Subgroup.normalizer (B : Set G)) :
-    R ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ R, ∀ x ∈ A ⊔ B, g * x * g⁻¹ ∈ A ⊔ B := by
-    intro g hg
-    have h1 : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj g).toMonoidHom :=
-      sup_le (fun x hx => Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.1 (hA hg) x).1 hx))
-        (fun x hx => Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.1 (hB hg) x).1 hx))
-    exact fun x hx => h1 hx
-  intro g hg
-  exact mem_normalizer_of_conj_mem' (key g hg)
-    (fun x hx => by simpa using key g⁻¹ (inv_mem hg) x hx)
-
-omit [Finite G] in
-private theorem le_normalizer_inf {A X Y : Subgroup G} (hX : A ≤ Subgroup.normalizer (X : Set G))
-    (hY : A ≤ Subgroup.normalizer (Y : Set G)) :
-    A ≤ Subgroup.normalizer ((X ⊓ Y : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf]
-  exact and_congr (Subgroup.mem_normalizer_iff.1 (hX hg) h)
-    (Subgroup.mem_normalizer_iff.1 (hY hg) h)
-
-omit [Finite G] in
-private theorem inf_sup_eq_of_le {S L K : Subgroup G} (hKS : K ≤ S)
-    (hKL : K ≤ Subgroup.normalizer (L : Set G)) : S ⊓ (L ⊔ K) = (S ⊓ L) ⊔ K := by
-  apply le_antisymm
-  · intro x hx
-    obtain ⟨hxS, hxLK⟩ := Subgroup.mem_inf.1 hx
-    have hx' : x ∈ ((L ⊔ K : Subgroup G) : Set G) := hxLK
-    rw [Subgroup.coe_mul_of_right_le_normalizer_left L K hKL] at hx'
-    obtain ⟨l, hl, k, hk, rfl⟩ := hx'
-    have hlS : l ∈ S := by
-      have := mul_mem hxS (inv_mem (hKS hk))
-      simpa using this
-    exact Subgroup.mul_mem_sup (Subgroup.mem_inf.2 ⟨hlS, hl⟩) hk
-  · exact sup_le (inf_le_inf_left S le_sup_left) (le_inf hKS le_sup_right)
-
-private theorem le_of_not_two_dvd_relIndex {A B : Subgroup G} (hB : IsPGroup 2 B)
-    (h : ¬ 2 ∣ A.relIndex B) : B ≤ A := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2)).1 hB
-  have hd := Subgroup.relIndex_dvd_card A B
-  rw [hn] at hd
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
-  have hj0 : j = 0 := by
-    by_contra hj0
-    exact h (hj ▸ dvd_pow_self 2 hj0)
-  rw [hj0, pow_zero] at hj
-  exact Subgroup.relIndex_eq_one.1 hj
-
-private theorem relIndex_sup_right_of_le_normalizer {S M : Subgroup G}
-    (hSM : S ≤ Subgroup.normalizer (M : Set G)) :
-    M.relIndex (S ⊔ M) = (S ⊓ M).relIndex S := by
-  have h1 := Subgroup.relIndex_mul_relIndex (S ⊓ M) S (S ⊔ M) inf_le_left le_sup_left
-  have h2 := Subgroup.relIndex_mul_relIndex (S ⊓ M) M (S ⊔ M) inf_le_right le_sup_right
-  rw [relIndex_sup_of_le_normalizer hSM] at h1
-  have hpos : (S ⊓ M).relIndex M ≠ 0 := Subgroup.index_ne_zero_of_finite
-  apply Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hpos)
-  rw [h2, ← h1, mul_comm]
-
-private theorem exists_chief_aux {X : Type} [Group X] [Finite X] [Group.IsSolvable X]
-    {L : Subgroup X} [L.Normal] (hL : L ≠ ⊤) :
-    ∃ M : Subgroup X, L < M ∧ M.Normal ∧ ∃ p : ℕ, p.Prime ∧ ∃ k : ℕ, L.relIndex M = p ^ k := by
-  have hcard : Nat.card (X ⧸ L) ≠ 1 := by
-    rw [← Subgroup.index_eq_card]
-    exact fun h => hL (Subgroup.index_eq_one.1 h)
-  have hfit : CFSG.fittingSubgroup (X ⧸ L) ≠ ⊥ :=
-    fun h => hcard ((CFSG.fitting_eq_bot_iff_card_eq_one_of_solvable _).1 h)
-  rw [CFSG.fitting_eq_sup_pCore] at hfit
-  obtain ⟨q, hq⟩ : ∃ q : ↥((Nat.card (X ⧸ L)).primeFactors.attach),
-      CFSG.pCore q.1.1 (X ⧸ L) ≠ ⊥ := by
-    by_contra hall
-    exact hfit (iSup_eq_bot.2 fun q => by_contra fun h => hall ⟨q, h⟩)
-  have hqp : (q.1.1).Prime := Nat.prime_of_mem_primeFactors q.1.2
-  have : Fact (q.1.1).Prime := ⟨hqp⟩
-  set A := CFSG.pCore q.1.1 (X ⧸ L) with hA
-  have hAn : A.Normal := CFSG.pCore_normal
-  have hAp : IsPGroup (q.1.1) A := CFSG.pCore_isPGroup
-  set M : Subgroup X := A.comap (QuotientGroup.mk' L) with hM
-  have hsurj : Function.Surjective (QuotientGroup.mk' L) := QuotientGroup.mk'_surjective L
-  have hLM : L ≤ M := by
-    intro x hx
-    show QuotientGroup.mk' L x ∈ A
-    have : QuotientGroup.mk' L x = 1 := (QuotientGroup.eq_one_iff x).2 hx
-    rw [this]; exact A.one_mem
-  have hLM' : L ≠ M := by
-    intro h
-    apply hq
-    rw [eq_bot_iff]
-    intro a ha
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-    have hx : x ∈ M := ha
-    rw [← h] at hx
-    exact Subgroup.mem_bot.2 ((QuotientGroup.eq_one_iff x).2 hx)
-  have hidxL : L.index = Nat.card (X ⧸ L) := Subgroup.index_eq_card L
-  have hidxM : M.index = A.index := Subgroup.index_comap_of_surjective A hsurj
-  have h1 : L.relIndex M * M.index = L.index := Subgroup.relIndex_mul_index hLM
-  have h2 : Nat.card A * A.index = Nat.card (X ⧸ L) := Subgroup.card_mul_index A
-  have hA0 : 0 < A.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  have h3 : L.relIndex M = Nat.card A := by
-    apply Nat.eq_of_mul_eq_mul_right hA0
-    calc L.relIndex M * A.index = L.relIndex M * M.index := by rw [hidxM]
-      _ = Nat.card A * A.index := by rw [h1, hidxL, h2]
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := q.1.1)).1 hAp
-  exact ⟨M, lt_of_le_of_ne hLM hLM', hAn.comap _, q.1.1, hqp, k, h3.trans hk⟩
-
-private theorem exists_chief {R L : Subgroup G} (hR : Group.IsSolvable ↥R) (hLR : L < R)
-    (hLn : R ≤ Subgroup.normalizer (L : Set G)) :
-    ∃ M : Subgroup G, L < M ∧ M ≤ R ∧ R ≤ Subgroup.normalizer (M : Set G) ∧
-      ∃ p : ℕ, p.Prime ∧ ∃ k : ℕ, L.relIndex M = p ^ k := by
-  have := hR
-  have hLnormal : (L.subgroupOf R).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hLR.le).2 hLn
-  have hLtop : L.subgroupOf R ≠ ⊤ := by
-    intro h
-    obtain ⟨x, hxR, hxL⟩ := _root_.IsConcreteLE.exists_of_lt hLR
-    apply hxL
-    have : (⟨x, hxR⟩ : ↥R) ∈ L.subgroupOf R := h ▸ Subgroup.mem_top _
-    exact this
-  obtain ⟨M', hLM', hM'n, p, hp, k, hk⟩ := exists_chief_aux hLtop
-  have hMR : M'.map R.subtype ≤ R := Subgroup.map_subtype_le M'
-  have hMsub : (M'.map R.subtype).subgroupOf R = M' :=
-    Subgroup.comap_map_eq_self_of_injective R.subtype_injective M'
-  refine ⟨M'.map R.subtype, ?_, hMR, ?_, p, hp, k, ?_⟩
-  · refine lt_of_le_of_ne ?_ ?_
-    · rw [← Subgroup.map_subgroupOf_eq_of_le hLR.le]
-      exact Subgroup.map_mono hLM'.le
-    · intro h
-      have := congrArg (fun K : Subgroup G => K.subgroupOf R) h
-      simp only [hMsub] at this
-      exact hLM'.ne this
-  · have : ((M'.map R.subtype).subgroupOf R).Normal := by rw [hMsub]; exact hM'n
-    exact (Subgroup.normal_subgroupOf_iff_le_normalizer hMR).1 this
-  · rw [← Subgroup.relIndex_subgroupOf (H := L) hMR, hMsub]
-    exact hk
-
 theorem fac_of_local_three {S T₁ T₂ : Subgroup G}
     (hT₁ : S ≤ Subgroup.normalizer (T₁ : Set G)) (hT₂ : S ≤ Subgroup.normalizer (T₂ : Set G))
     (hlocal : ∀ R L H : Subgroup G, HypThree R S → (∀ R' : Subgroup G, HypThree R' S → R' < R →
@@ -407,9 +261,9 @@ theorem fac_of_local_three {S T₁ T₂ : Subgroup G}
       intro K hKR hKn hK2
       have hKS : K ≤ S := (hUmax K hKR hKn hK2).trans hUS
       have hmem : L ⊔ K ∈ 𝓛 := by
-        refine ⟨sup_le hLR hKR, le_normalizer_sup hLn hKn, ?_⟩
-        rw [inf_sup_eq_of_le hKS (hKR.trans hLn)]
-        exact le_normalizer_sup hSLn hKn
+        refine ⟨sup_le hLR hKR, Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hLn hKn, ?_⟩
+        rw [inf_sup_of_le hKS (hKR.trans hLn)]
+        exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hSLn hKn
       have := hmax hmem le_sup_left
       exact le_inf hKS (le_sup_right.trans this)
     have hUeq : S ⊓ L = U := by
@@ -429,7 +283,7 @@ theorem fac_of_local_three {S T₁ T₂ : Subgroup G}
         exact R.mul_mem hx (hSR hy)
       · intro x hx
         exact ⟨x, hx, 1, S.one_mem, mul_one x⟩
-    obtain ⟨M, hLM, hMR, hMn, p, hp, k, hk⟩ := exists_chief hR.solv hLlt hLn
+    obtain ⟨M, hLM, hMR, hMn, p, hp, k, hk⟩ := HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.exists_chief hR.solv hLlt hLn
     have hSM : S ≤ Subgroup.normalizer (M : Set G) := hSR.trans hMn
     by_cases hp2 : p = 2
     · subst hp2
@@ -440,7 +294,7 @@ theorem fac_of_local_three {S T₁ T₂ : Subgroup G}
         have hN₁lt : N₁ < R :=
           lt_of_le_of_ne hN₁R fun h => hMS (by rw [← h]; exact inf_le_left)
         have hSN₁ : S ≤ N₁ :=
-          le_inf (le_normalizer_inf Subgroup.le_normalizer hSM) hSR
+          le_inf (le_normalizer_inf' Subgroup.le_normalizer hSM) hSR
         have hFacN₁ : Fac N₁ T₁ T₂ := ih' N₁ (hR.mono hSN₁ hN₁R) hN₁lt
         by_cases hMSR : M ⊔ S < R
         · have hFacMS : Fac (M ⊔ S) T₁ T₂ :=
@@ -450,7 +304,7 @@ theorem fac_of_local_three {S T₁ T₂ : Subgroup G}
           have hMSeq : M ⊔ S = R := eq_of_le_of_not_lt (sup_le hMR hSR) hMSR
           apply hLS
           have hRM : M.relIndex R = (S ⊓ M).relIndex S := by
-            rw [← hMSeq, sup_comm, relIndex_sup_right_of_le_normalizer hSM]
+            rw [← hMSeq, sup_comm, relIndex_sup_eq_inf hSM]
           obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2)).1 hS2
           have h1 : M.relIndex R ∣ 2 ^ n := by
             rw [hRM, ← hn]; exact Subgroup.relIndex_dvd_card _ _
@@ -506,15 +360,6 @@ theorem fac_zero_one_three {R S : Subgroup G} (hRs : Group.IsSolvable ↥R)
     hRLS
   exact fac_zero_one_of_local hR.not3 hR.le hR.two hLR hLn hH hHn hLodd hRLS hZ
 
-omit [Finite G] in
-private theorem conj_mem_centralizer_of_normalizer {U : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (U : Set G)) {n : G}
-    (hn : n ∈ Subgroup.centralizer (U : Set G)) :
-    g * n * g⁻¹ ∈ Subgroup.centralizer (U : Set G) := by
-  simpa using Subgroup.mem_subgroupOf.1
-    ((Subgroup.normal_subgroupOf_centralizer_normalizer (U : Set G)).conj_mem
-      ⟨n, Subgroup.centralizer_le_normalizer _ hn⟩ (Subgroup.mem_subgroupOf.2 hn) ⟨g, hg⟩)
-
 theorem fac_two_one_of_le_centralizer {R S U : Subgroup G} (hSR : S ≤ R) (hS : IsPGroup 2 S)
     (hSyl : ¬ 2 ∣ S.relIndex R) (hUn : R ≤ Subgroup.normalizer (U : Set G))
     (hZU : omegaOneZ S ≤ U) (hJ : jOneOf S ≤ Subgroup.centralizer (U : Set G)) :
@@ -524,9 +369,9 @@ theorem fac_two_one_of_le_centralizer {R S U : Subgroup G} (hSR : S ≤ R) (hS :
   have hKn : R ≤ Subgroup.normalizer (K : Set G) := by
     intro r hr
     have hrU : r ∈ Subgroup.normalizer (U : Set G) := hUn hr
-    refine mem_normalizer_of_conj_mem' (fun x hx => ⟨conj_mem_centralizer_of_normalizer hrU hx.1,
+    refine mem_normalizer_of_both (fun x hx => ⟨HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer hrU hx.1,
       R.mul_mem (R.mul_mem hr hx.2) (R.inv_mem hr)⟩) (fun x hx => ⟨?_, ?_⟩)
-    · simpa using conj_mem_centralizer_of_normalizer (inv_mem hrU) hx.1
+    · simpa using HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer (inv_mem hrU) hx.1
     · exact R.mul_mem (R.mul_mem (R.inv_mem hr) hx.2) hr
   have hJeq : jOneOf (S ⊓ K) = jOneOf S := jOneOf_eq_of_le inf_le_left
     (le_inf (Sec7.jOneOf_le S) (le_inf hJ ((Sec7.jOneOf_le S).trans hSR)))
@@ -537,24 +382,10 @@ theorem fac_two_one_of_le_centralizer {R S U : Subgroup G} (hSR : S ≤ R) (hS :
   · intro hr
     obtain ⟨k, hk, n, hn, rfl⟩ := exists_mul_mem_normalizer hSR hS hSyl hKR hKn r hr
     refine ⟨k, ⟨?_, hk.2⟩, n, ⟨?_, hn.2⟩, rfl⟩
-    · exact mem_normalizer_of_mem_centralizer
+    · exact sec32d_mem_normalizer_of_centralizer
         (Subgroup.centralizer_le (s := (omegaOneZ S : Set G)) hZU hk.1)
     · have := Sec7.normalizer_le_normalizer_tripleOf (S ⊓ K) 1 hn.1
       rwa [Sec7.tripleOf_one, hJeq] at this
-
-omit [Finite G] in
-private theorem closure_comm_of_gens {gens : Set G} {k : G} (h : ∀ g ∈ gens, g * k = k * g) :
-    ∀ _u ∈ Subgroup.closure gens, _u * k = k * _u := fun _u hu =>
-  Subgroup.mem_centralizer_singleton_iff.1 ((Subgroup.closure_le (Subgroup.centralizer {k})).2
-    (fun g hg => Subgroup.mem_centralizer_singleton_iff.2 (h g hg)) hu)
-
-omit [Finite G] in
-private theorem closure_conj_mem {gens : Set G} {g : G}
-    (hgen : ∀ x ∈ gens, g * x * g⁻¹ ∈ gens) :
-    ∀ u ∈ Subgroup.closure gens, g * u * g⁻¹ ∈ Subgroup.closure gens := fun u hu =>
-  ((Subgroup.closure_le ((Subgroup.closure gens).comap (MulAut.conj g).toMonoidHom)).2
-    (fun x hx => Subgroup.subset_closure (hgen x hx)) hu :
-      (MulAut.conj g).toMonoidHom u ∈ Subgroup.closure gens)
 
 @[expose] def reducedClosure (R S : Subgroup G) : Subgroup G :=
   Subgroup.closure {g | ∃ r ∈ R, ∃ z ∈ omegaOneZ S, g = r * z * r⁻¹}
@@ -572,7 +403,7 @@ theorem reducedClosure_spec {R S H : Subgroup G} (hSR : S ≤ R) (hS : IsPGroup 
   have hZR : omegaOneZ S ≤ R := hZS.trans hSR
   have hZcen : omegaOneZ S ≤ centerOf S := (Subgroup.closure_le _).2 fun _ hx => hx.1
   have hZcomm : ∀ z ∈ omegaOneZ S, ∀ y ∈ S, z * y = y * z := fun z hz y hy =>
-    (Sec7.mem_centerOf_iff'.1 (hZcen hz)).2 y hy
+    (Sec18.Item187Proof.mem_centerOf_iff.1 (hZcen hz)).2 y hy
   have hZsq : ∀ z ∈ omegaOneZ S, z ^ 2 = 1 := (isElemAbelian_omegaOneZ S).2
   set gens : Set G := {g | ∃ r ∈ R, ∃ z ∈ omegaOneZ S, g = r * z * r⁻¹}
   have hmem : ∀ g, g ∈ gens ↔ ∃ r ∈ R, ∃ z ∈ omegaOneZ S, g = r * z * r⁻¹ := fun _ => Iff.rfl
@@ -610,17 +441,17 @@ theorem reducedClosure_spec {R S H : Subgroup G} (hSR : S ≤ R) (hS : IsPGroup 
     refine (hmem _).2 ⟨g * r, R.mul_mem hg hr, z, hz, ?_⟩
     group
   have hconj : ∀ g ∈ R, ∀ u ∈ Subgroup.closure gens, g * u * g⁻¹ ∈ Subgroup.closure gens :=
-    fun g hg => closure_conj_mem (hgenConj g hg)
+    fun g hg => res822_closure_conj (hgenConj g hg)
   have hZU : omegaOneZ S ≤ Subgroup.closure gens := by
     intro z hz
     exact Subgroup.subset_closure ((hmem z).2 ⟨1, R.one_mem, z, hz, by group⟩)
   have hRN : R ≤ Subgroup.normalizer ((Subgroup.closure gens : Subgroup G) : Set G) := fun g hg =>
-    Sec7.mem_normalizer_of_conj_mem (hconj g hg)
+    OddStandard.HigherRank.YamadaG23.y6_mem_normalizer_of_conj (hconj g hg)
       (fun x hx => by simpa using hconj g⁻¹ (R.inv_mem hg) x hx)
   have hHcent : H ≤ Subgroup.centralizer ((Subgroup.closure gens : Subgroup G) : Set G) := by
     intro h hh
     rw [Subgroup.mem_centralizer_iff]
-    exact closure_comm_of_gens (fun g hg => (hgenC g hg h hh).symm)
+    exact forall_commute_of_closure (fun g hg => (hgenC g hg h hh).symm)
   refine ⟨(Subgroup.closure_le R).2 (fun g hg => hgenR g hg), hRN,
     IsElemAbelian.closure_of_commute hgenComm hgenSq, hZU,
     (Subgroup.closure_le H).2 (fun g hg => hgenH g hg), hHcent, ?_⟩
@@ -632,7 +463,7 @@ theorem reducedClosure_spec {R S H : Subgroup G} (hSR : S ≤ R) (hS : IsPGroup 
       R).Normal :=
     ⟨fun n hn g => by
       rw [Subgroup.mem_subgroupOf] at hn ⊢
-      simpa using conj_mem_centralizer_of_normalizer (hRN g.2) hn⟩
+      simpa using HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer (hRN g.2) hn⟩
   have hDN : (K.subgroupOf R).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hKR).2 hKn
   have hZc : ∀ z ∈ (omegaOneZ S).subgroupOf R, ∀ t ∈ (T : Subgroup R), t * z = z * t := by
     intro z hz t ht
@@ -666,7 +497,7 @@ theorem reducedClosure_spec {R S H : Subgroup G} (hSR : S ≤ R) (hS : IsPGroup 
     simpa using h2.symm
   intro k hk
   rw [Subgroup.mem_centralizer_iff]
-  refine closure_comm_of_gens ?_
+  refine forall_commute_of_closure ?_
   intro g hg
   obtain ⟨r, hr, z, hz, rfl⟩ := (hmem g).1 hg
   have hk' : r⁻¹ * k * r ∈ K := by
@@ -684,11 +515,11 @@ theorem mem_normalizer_reducedClosure {R S : Subgroup G} {g : G}
       g ∈ Subgroup.normalizer (S : Set G) →
       ∀ x ∈ reducedClosure R S, g * x * g⁻¹ ∈ reducedClosure R S := by
     intro g hgR hgS x hx
-    refine closure_conj_mem (fun y hy => ?_) x hx
+    refine res822_closure_conj (fun y hy => ?_) x hx
     obtain ⟨r, hr, z, hz, rfl⟩ := hy
     exact ⟨g * r * g⁻¹, (Subgroup.mem_normalizer_iff.1 hgR r).1 hr, g * z * g⁻¹,
       Sec7.conj_mem_omegaOneZ hgS hz, by group⟩
-  exact Sec7.mem_normalizer_of_conj_mem (key hgR hgS)
+  exact OddStandard.HigherRank.YamadaG23.y6_mem_normalizer_of_conj (key hgR hgS)
     (fun x hx => by simpa using key (inv_mem hgR) (inv_mem hgS) x hx)
 
 end CFSG.RankThree.PartTwo.Sec20.SimsYKO3

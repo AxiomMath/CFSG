@@ -23,7 +23,6 @@ public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.N143.Weyl613Defs
 public import CFSG.RankThree.PartOne.N143X.KF64WSimple
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCorePrimeCore
@@ -61,11 +60,13 @@ import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 import CFSG.Walter.Defs
-import Certificates.Certificate1
-import Certificates.Certificate2
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
 
 public section
 
@@ -118,15 +119,10 @@ section Blocks
 
 variable {K : Type} [Field K] {f r : ℕ}
 
-theorem charP_two_of_card_eq_two_pow [Finite K] (hK : Nat.card K = 2 ^ f) : CharP K 2 := by
-  have := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := f) (by rw [Fintype.card_eq_nat_card, hK])
-
 theorem blocks_of_orderOf_five [Finite K] (hK : Nat.card K = 2 ^ f) (hf : 1 ≤ f) (hr : 1 ≤ r)
     (x : StatedSp r K) (hx : orderOf x = 5) :
     ∃ _blocks : SpPrimaryBlocks 2 f 5 x (proj r K x), Squarefree (minpoly K (spEnd x)) := by
-  have hchar : CharP K 2 := charP_two_of_card_eq_two_pow hK
+  have hchar : CharP K 2 := LieType.ChevTwo.Semi.charP_two_of_card_two_pow hK
   have hpK : ((5 : ℕ) : K) ≠ 0 := by
     have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
     have h5 : ((5 : ℕ) : K) = 1 := by
@@ -183,7 +179,7 @@ theorem involution_radical_trivial_on_block [Finite K] (hK : Nat.card K = 2 ^ f)
     exact Commute.map (show Commute (y : StatedSp r K) g₀ from (hcomm hm g₀ hg₀).symm)
       (spLin r K)
   obtain ⟨c, hc⟩ := facts.scalar _ hYc hYcomm
-  have hchar : CharP K 2 := charP_two_of_card_eq_two_pow hK
+  have hchar : CharP K 2 := LieType.ChevTwo.Semi.charP_two_of_card_two_pow hK
   have h2K : (2 : K) = 0 := CharTwo.two_eq_zero
   have hyy : ∀ v : Fin r ⊕ Fin r → K,
       spEnd (y : StatedSp r K) (spEnd (y : StatedSp r K) v) = v := by
@@ -292,7 +288,7 @@ theorem oddRadConcl_conj_of_centralizer (hK : Nat.card K = 2 ^ f) (hf : 1 ≤ f)
     rw [← orderOf_injective (proj r K) hinj x]
     exact ha
   unfold OddRadConcl
-  rw [eqLocus_conj_eq_centralizer]
+  rw [eqLocus_mulAut_conj]
   have h1 := card_radical_residual_of_embedding (proj r K) hinj x
   rw [MonoidHom.range_eq_top.2
     (CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.proj_surjective (r := r) (K := K)),

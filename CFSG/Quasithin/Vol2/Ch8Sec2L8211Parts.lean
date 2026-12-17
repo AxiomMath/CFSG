@@ -70,7 +70,7 @@ theorem ker_actTo_le_pCore {X V : Subgroup G} {P : Subgroup (MulAut V)}
     (hX : X ≤ Subgroup.normalizer (V : Set G)) (hP : autOn X V = P)
     (hXC : IsPGroup 2 ↥(X ⊓ Subgroup.centralizer (V : Set G))) :
     (actTo hX hP).ker ≤ CFSG.pCore 2 ↥X :=
-  CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup (MonoidHom.normal_ker _)
+  SteinbergCC.le_pCore_of_normal_of_isPGroup (MonoidHom.normal_ker _)
     (isPGroup_ker_actTo hX hP hXC)
 
 theorem transfer_pCore [Finite G] {X V : Subgroup G}
@@ -172,7 +172,7 @@ theorem row_setup {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
       conjAct (fsuV T I) ⟨t, ht⟩ ⟨z, hzV'⟩ = ⟨z, hzV'⟩ := by
     intro t ht htN
     apply Subtype.ext
-    rw [CFSG.QuasithinUnique.Setup.coe_conjAct_apply,
+    rw [F95gens_conjAct_apply,
       Subgroup.mem_centralizer_iff.mp hzT t ht, mul_inv_cancel_right]
   have hSz : (⟨z, hzV'⟩ : ↥(fsuV T I)) ∈ fixV (autOn (T ⊓ L) (fsuV T I)) := by
     rintro _ ⟨t, ht, rfl⟩
@@ -212,7 +212,7 @@ theorem stmt8_2_11_tnorm_of : ∀ (G : Type) [Group G] [Finite G] (T L I : Subgr
     have htLN : t ∈ Subgroup.normalizer (L : Set G) := hTL ht
     have htCN : t ∈ Subgroup.normalizer ((Subgroup.centralizer ({z} : Set G) : Subgroup G) :
         Set G) :=
-      Subgroup.mem_normalizer_iff_map_conj_eq.mpr (map_conj_centralizer_singleton htC)
+      Subgroup.mem_normalizer_iff_map_conj_eq.mpr (GH74.Generic.BProg.B3.S3Sec29D5.map_conj_centralizer htC)
     rw [Subgroup.mem_normalizer_iff]
     intro x
     constructor

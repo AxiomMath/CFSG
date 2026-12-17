@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB42F4Rank
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -59,7 +60,7 @@ theorem card_lt_of_pureZ_of_coord_two (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 *
   have hE'sq : ∀ y ∈ E', y ^ 2 = 1 := by
     intro y hy
     obtain ⟨e, he, rfl⟩ := mem_map_conj.1 hy
-    exact conj_sq_eq_one (hsq e he)
+    exact ct_rt_conj_pow_two (hsq e he)
   have hE'comm : ∀ y ∈ E', ∀ y' ∈ E', y * y' = y' * y := by
     intro y hy y' hy'
     obtain ⟨e, he, rfl⟩ := mem_map_conj.1 hy
@@ -185,7 +186,7 @@ theorem weylOne_conj_stratum (hK : Nat.card K = 2 ^ (2 * m + 1)) (e g i j k l : 
       sylowH m K 0 g * sylowF m K 0 i * sylowK m K j * sylowJ m K k * sylowL m K l ∈
         F4.reeFixedOrbitComplementUnipotent K m ⟨1, by decide⟩ := by
   refine ⟨?_, ?_⟩
-  · rw [sylowV_blocks, weyl_conj_mul, weyl_conj_mul, weyl_conj_mul, weyl_conj_mul, weyl_conj_mul,
+  · rw [sylowV_blocks, aux_conj_mul, aux_conj_mul, aux_conj_mul, aux_conj_mul, aux_conj_mul,
       weylOne_conj_sylowD, weylOne_conj_sylowF, weylOne_conj_sylowH, weylOne_conj_sylowJ,
       weylOne_conj_sylowK, weylOne_conj_sylowL]
     group
@@ -232,7 +233,7 @@ theorem pureZ_map_conj {E : Subgroup (ModGL F4.tag K)} {b : ModGL F4.tag K}
       _ = b * e' * b⁻¹ * (b * e * b⁻¹) := by group
   · intro y hy
     obtain ⟨e, he, rfl⟩ := mem_map_conj.1 hy
-    exact conj_sq_eq_one (hsq e he)
+    exact ct_rt_conj_pow_two (hsq e he)
   · intro y hy hy1
     obtain ⟨e, he, rfl⟩ := mem_map_conj.1 hy
     refine (hpure e he fun h1 => hy1 ?_).conj hb
@@ -381,7 +382,7 @@ theorem card_lt_of_pureZ (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 * m + 1))
       _ = y * e' * y⁻¹ * (y * e * y⁻¹) := by group
   · intro a ha
     obtain ⟨e, he, rfl⟩ := hmem a ha
-    rw [← Subgroup.coe_pow, conj_sq_eq_one (hsq e he), Subgroup.coe_one]
+    rw [← Subgroup.coe_pow, ct_rt_conj_pow_two (hsq e he), Subgroup.coe_one]
   · intro z hz hz1
     obtain ⟨e, he, rfl⟩ := hmem z hz
     have he1 : e ≠ 1 := by

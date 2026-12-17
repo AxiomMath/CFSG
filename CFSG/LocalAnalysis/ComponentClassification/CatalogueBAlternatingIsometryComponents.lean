@@ -16,7 +16,7 @@ theorem pComponent_eq_top_of_quasisimple {G : Type*} [Group G]
   let : Nontrivial L := CatalogueBAlternating.pComponent_nontrivial hL
   exact (Quasisimple.perfect_subnormal_eq_bot_or_eq_top
     (CatalogueBAlternating.quasisimple_iff_native.mp hG) L
-    (Components.chain_of_mathlib_subnormal hL.choose_spec.2.1)).resolve_left
+    (Open.IsSubnormal.of_mathlib hL.choose_spec.2.1)).resolve_left
       (L.nontrivial_iff_ne_bot.mp inferInstance)
 
 variable {K V : Type*} [Field K] [Finite K] [AddCommGroup V] [Module K V]
@@ -36,7 +36,7 @@ theorem plane_quasisimple (B : BilinForm K V) (hB : B.IsAlt) (hnd : B.Nondegener
     norm_num at hodd
   obtain ⟨e⟩ := exists_planeIsometryEquivSL B hB hnd hd
   exact CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv e
+    (Open.IsQuasisimple.of_mulEquiv e
       (CatalogueBAlternating.quasisimple_iff_native.mp
         (CatalogueBGeneralLinear.specialLinear_quasisimple 2 K (by omega)
           (Or.inr hne2) (Or.inr hne3))))
@@ -47,7 +47,7 @@ theorem isometry_quasisimple_of_four_le (B : BilinForm K V) (hB : B.IsAlt)
   obtain ⟨m, hd, ⟨e⟩⟩ := exists_isometryEquiv_symplectic B hB hnd
   have hm : 2 ≤ m := by omega
   exact CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv e
+    (Open.IsQuasisimple.of_mulEquiv e
       (CatalogueBAlternating.quasisimple_iff_native.mp
         (symplectic_quasisimple K m (by omega) hodd (Or.inl (by omega)))))
 
@@ -76,7 +76,7 @@ theorem isometry_pComponent_quasisimple (B : BilinForm K V) (hB : B.IsAlt)
     have hG := isometry_quasisimple B hB hnd hdim hodd hretained
     have htop := pComponent_eq_top_of_quasisimple hG p L hL
     exact CatalogueBAlternating.quasisimple_iff_native.mpr
-      (Components.quasisimple_of_equiv
+      (Open.IsQuasisimple.of_mulEquiv
         ((MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv)
         (CatalogueBAlternating.quasisimple_iff_native.mp hG))
 

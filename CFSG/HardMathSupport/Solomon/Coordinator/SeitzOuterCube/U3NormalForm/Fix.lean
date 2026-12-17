@@ -31,10 +31,6 @@ theorem exists_fixData (h : UnitaryFieldData ℓ f F) {σ : F ≃+* F} (hσ : or
   rw [mem_fixF]
   exact Iff.symm (RingHom.mem_eqLocusField (f := (σ : F →+* F)) (g := RingHom.id F) (x := x))
 
-theorem three_dvd_of_orderOf (h : UnitaryFieldData ℓ f F) {σ : F ≃+* F} (hσ : orderOf σ = 3) :
-    3 ∣ f :=
-  (CFSG.RankThree.Classical.dvd_and_card_fixSubfield_unitary h Nat.prime_three (by norm_num) hσ).1
-
 theorem pow_eq_cube (h : UnitaryFieldData ℓ f F) {σ : F ≃+* F} (hσ : orderOf σ = 3) :
     ℓ ^ f = (ℓ ^ (f / 3)) ^ 3 := by
   obtain ⟨e, he⟩ := three_dvd_of_orderOf h hσ

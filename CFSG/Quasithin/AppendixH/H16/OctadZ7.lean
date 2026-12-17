@@ -66,7 +66,7 @@ private theorem xorF_two_mul (p q : ℕ) (hp : p < 8) (hq : q < 8)
 
 private theorem dPerm_odd_eq (p : ℕ) (hp : p < 8) (h2p : 2 * p < 16) (hodd : 2 * p + 1 < 16) :
     dPerm ⟨2 * p + 1, hodd⟩ = dPerm ⟨2 * p, h2p⟩ * dPerm 1 := by
-  rw [dPerm_mul]
+  rw [dPerm_mul_closed]
   congr 1
   apply Fin.ext
   simp only [xorF, Fin.val_mk]
@@ -105,7 +105,7 @@ theorem exists_dSub_key {B : Subgroup S24} (hz : koPerm 1 ∈ B) (_hB : B ≤ dG
         simpa using hx
       have Hpq : 2 * (p ^^^ q) < 16 := by omega
       have hmul : dPerm (xorF (⟨2 * p, hup⟩ : Fin 16) (⟨2 * q, huq⟩ : Fin 16)) ∈ B := by
-        rw [← dPerm_mul]
+        rw [← dPerm_mul_closed]
         exact B.mul_mem hmp hmq
       have hkey' : dPerm ⟨2 * (p ^^^ q), Hpq⟩ ∈ B := by
         rw [← xorF_two_mul p q hp hq hup huq Hpq]
@@ -214,7 +214,7 @@ theorem fixV_eq_maskSub_of_dSub_key {B : Subgroup S24} (hB : B ≤ dGrp) {n : �
     fixV (rImg (rhoC11 AutPerm le_rfl) B) = maskSub 11 (dSubBasis n) := by
   ext x
   obtain ⟨m, hm, rfl⟩ := toW_surj 11 x
-  rw [mem_fixV, toW_mem_maskSub_iff_of_lt (dSub_lt n hn) hm,
+  rw [mem_fixV, H153.toW_mem_maskSub_iff (dSub_lt n hn) hm,
     ← dSub_fixed n hn m hm]
   constructor
   · intro hfix u hu hmem

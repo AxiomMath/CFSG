@@ -50,16 +50,6 @@ structure Ctx {G : Type} [Group G] [Finite G] (T L I H K : Subgroup G) (n k : �
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
 
-omit [Finite G] in
-theorem map_conj_eq_self {H : Subgroup G} {t : G} (ht : t ∈ H) :
-    H.map (MulAut.conj t).toMonoidHom = H := by
-  apply le_antisymm
-  · rintro _ ⟨h, hh, rfl⟩
-    exact H.mul_mem (H.mul_mem ht hh) (H.inv_mem ht)
-  · intro h hh
-    refine ⟨t⁻¹ * h * t, H.mul_mem (H.mul_mem (H.inv_mem ht) hh) ht, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
 end C11AmS
 
 end CFSG.Quasithin.Vol2.Ch10.SecB

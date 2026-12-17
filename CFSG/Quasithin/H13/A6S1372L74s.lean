@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.A1bReduced
 public import CFSG.Quasithin.H13.A6S1372L74e
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -153,7 +155,7 @@ theorem exists_minimal_reduced {K X X' W : Subgroup G} (hKX : K ≤ X)
   obtain ⟨⟨hUW, hU1, hX'U⟩, hmin'⟩ := hmin
   refine ⟨U, hUW, hU1, hX'U, ?_⟩
   have hXU : X ≤ Subgroup.normalizer (U : Set G) := hXX'.trans hX'U
-  have hUe : IsElemAbelian 2 U := A1b.isElemAbelian_of_le hUW hWe
+  have hUe : IsElemAbelian 2 U := RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono hUW hWe
   have hX'O : X' ≤ Subgroup.normalizer (pCoreOf 2 X : Set G) :=
     hX'X.trans (normalizer_le_normalizer_pCoreOf 2 X)
   have hD : ∀ d ∈ pCoreOf 2 X, ∃ k : ℕ, d ^ 2 ^ k ∈ Subgroup.centralizer (U : Set G) := by
@@ -175,7 +177,7 @@ theorem exists_minimal_reduced {K X X' W : Subgroup G} (hKX : K ≤ X)
     rw [Subgroup.mem_bot.mp hy, one_mul, mul_one]
   have hX'C : X' ≤ Subgroup.normalizer
       ((U ⊓ Subgroup.centralizer (pCoreOf 2 X : Set G) : Subgroup G) : Set G) :=
-    fun g hg => mem_normalizer_inf_of (hX'U hg) (InternalSec.le_normalizer_centralizer hX'O hg)
+    fun g hg => mem_normalizer_inf_of (hX'U hg) (CFSG.le_normalizer_centralizer_of_le hX'O hg)
   have hle := hmin' ⟨inf_le_left.trans hUW, hne, hX'C⟩ inf_le_left
   exact Subgroup.le_centralizer_iff.mp (hle.trans inf_le_right)
 
@@ -185,7 +187,7 @@ theorem exists_pow_of_card_three {K : Subgroup G} (h3 : Nat.card (↥K ⧸ CFSG.
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hk1 : (QuotientGroup.mk ⟨k, hk⟩ : ↥K ⧸ CFSG.pCore 2 ↥K) ≠ 1 := by
     rw [Ne, QuotientGroup.eq_one_iff]
-    exact fun h => hkO ((mem_pCoreOf_iff _).2 h)
+    exact fun h => hkO ((RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).2 h)
   have hord : orderOf (QuotientGroup.mk ⟨k, hk⟩ : ↥K ⧸ CFSG.pCore 2 ↥K) = 3 := by
     refine orderOf_eq_prime ?_ hk1
     rw [← h3]
@@ -200,7 +202,7 @@ theorem exists_pow_of_card_three {K : Subgroup G} (h3 : Nat.card (↥K ⧸ CFSG.
   obtain ⟨i, hi⟩ := Submonoid.mem_powers_iff _ _ |>.mp (mem_powers_iff_mem_zpowers.mpr hmem)
   refine ⟨i, ?_⟩
   rw [← QuotientGroup.mk_pow, QuotientGroup.eq] at hi
-  have h := (mem_pCoreOf_iff _).2 hi
+  have h := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).2 hi
   simpa using h
 
 end A6L74

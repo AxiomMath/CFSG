@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ONPair.NQOrbits
-public import Certificates.Certificate753521
+import Certificates.Kernel.Sporadic.ONNQ.Final
 
 public section
 
@@ -15,7 +15,7 @@ theorem isCoatom_G2 : IsCoatom G2 := by
   exact isCoatom_lineStab _
 
 theorem M1_inf_G2 : M1 ⊓ G2 = Subgroup.normalizer ((on7F 0 : Subgroup Pv) : Set Pv) := by
-  obtain ⟨g, n, m, u, hF⟩ := Certificates.certificate753521
+  obtain ⟨g, n, m, u, hF⟩ := CertificateChecks.KernelSpor.ONNQ.nq_facts
   rcases eq_normalizer_or_eq card_on7F0 card_M1 card_normalizer_on7F0 normalizer_on7F0_le_M1
       noInvariantPlane_on7F0 (le_inf normalizer_on7F0_le_M1 normalizer_on7F0_le_G2)
       inf_le_left with h | h
@@ -36,7 +36,7 @@ theorem inf_eq_normalizer_of_not_le {W Y : Subgroup Pv} (hY : IsCoatom Y)
 
 theorem onanNQOvergroups_holds : OnanNQOvergroups := by
   intro W hNW hW
-  obtain ⟨g, n, m, u, hF⟩ := Certificates.certificate753521
+  obtain ⟨g, n, m, u, hF⟩ := CertificateChecks.KernelSpor.ONNQ.nq_facts
   have hIW : M1 ⊓ G2 ≤ W := by
     rw [M1_inf_G2]
     exact hNW

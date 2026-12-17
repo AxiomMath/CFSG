@@ -2,6 +2,7 @@ module
 
 public import CFSG.Permutation.FiveTransitive.SevenCycleGenericChecks
 public import CFSG.Permutation.FiveTransitive.SmallSupportGeneric
+import CFSG.Mathlib.GroupTheory.Perm.List
 
 public section
 
@@ -144,7 +145,7 @@ private theorem alternatingGroup_le_of_sevenCycle_viaEmbedding_mem
         List.formPerm [e 0, e 1, e 2, e 3, x, y, z]
     rw [← Equiv.permCongr_eq_mul, sevenCycle8,
       ← formPerm_map_eq_viaEmbedding,
-      Helpers.permCongr_formPerm]
+      permCongr_formPerm]
     simp [x, y, z, hq0, hq1, hq2, hq3]
   have hhP : h ∈ P :=
     P.mul_mem (P.mul_mem q.prop hc) (P.inv_mem q.prop)
@@ -324,7 +325,7 @@ theorem alternatingGroup_le_of_sevenCycle_mem
       ∃ q : P, ∀ i, q • a i = b i)
     {c : Equiv.Perm X}
     (hc : c ∈ P) (hcCycle : c.IsCycle)
-    (hcSupport : c.support.card = 7) :
+    (hcSupport : c.supportFinset.card = 7) :
     alternatingGroup X ≤ P := by
   classical
   have heNonempty : Nonempty (Fin 8 ↪ X) := by

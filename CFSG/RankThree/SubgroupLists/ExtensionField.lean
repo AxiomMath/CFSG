@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.SubgroupLists.SchurCommutant
 public import CFSG.RankThree.SubgroupLists.SL2Perfect
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -111,7 +112,7 @@ theorem perfect_irreducible_not_absolutely (hp2 : p ≠ 2) (hσ : Fintype.card �
   have hdet : ∀ g, ((ρ g : GL (Fin 2) (commutant G)) : Matrix (Fin 2) (Fin 2)
       (commutant G)).det = 1 := by
     intro g
-    have h := CFSG.SectionRank.Ccomm.perfect_hom_eq_one (GeneralLinearGroup.det.comp ρ) g
+    have h := ext_perfect_hom_eq_one (GeneralLinearGroup.det.comp ρ) g
     have := congrArg Units.val h
     simpa using this
   let s : G →* SL(2, commutant G) :=

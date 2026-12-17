@@ -10,7 +10,7 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.CurtisTits
   CFSG.LieType.Steinberg.Adjoint CFSG.ComponentClassification
 open CFSG.ComponentClassification.CatLeafProof (weylWordElt map_conj_weylWordElt_rootPair
-  isRoot_wordReflect map_conj_weylElement_rootPair_adj map_subtype_rootGroup)
+  isRoot_wordReflect map_conj_weylElement_rootPair_adj)
 
 section Roots
 
@@ -231,7 +231,7 @@ theorem e6RootGroup_le_comap_iff {M : Subgroup (ModGL .E6 K)} {γ : Fin Tag.E6.r
     (adjDatum (rootOperatorFamily .E6) K).rootGroup γ ≤ M.comap (adjointGroup .E6 K).subtype ↔
       rootSubgroup .E6 K γ ≤ M := by
   rw [← Subgroup.map_le_iff_le_comap]
-  exact iff_of_eq (congrArg (· ≤ M) (map_subtype_rootGroup (rootOperatorFamily .E6) hγ))
+  exact iff_of_eq (congrArg (· ≤ M) (StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup (rootOperatorFamily .E6) hγ))
 
 theorem map_conj_weylWordElt_rootSubgroup_sup (ω : List (Fin Tag.E6.rank))
     {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot .E6 γ) :
@@ -246,12 +246,12 @@ theorem map_conj_weylWordElt_rootSubgroup_sup (ω : List (Fin Tag.E6.rank))
     ext x
     simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
       Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv]
-  rw [← map_subtype_rootGroup (rootOperatorFamily .E6) hγ,
-    ← map_subtype_rootGroup (rootOperatorFamily .E6) (IsRoot.neg hγ), ← Subgroup.map_sup,
+  rw [← StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup (rootOperatorFamily .E6) hγ,
+    ← StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup (rootOperatorFamily .E6) (IsRoot.neg hγ), ← Subgroup.map_sup,
     Subgroup.map_map, e, ← Subgroup.map_map]
   rw [map_conj_weylWordElt_rootPair (K := K) ω hγ, Subgroup.map_sup,
-    map_subtype_rootGroup (rootOperatorFamily .E6) hγ',
-    map_subtype_rootGroup (rootOperatorFamily .E6) (IsRoot.neg hγ')]
+    StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup (rootOperatorFamily .E6) hγ',
+    StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup (rootOperatorFamily .E6) (IsRoot.neg hγ')]
 
 theorem adjointGroup_le_of_e6A2_le (M : Subgroup (ModGL .E6 K))
     (hX : rootSpan .E6 K (⋃ i, (e6LineRoots i : Set (Fin Tag.E6.rank → ℤ))) ≤ M)

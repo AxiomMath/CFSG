@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS.SymNatWeight
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -24,7 +25,7 @@ theorem card_le_card_fixV_mul_card_commV [Finite V] {X : Subgroup (MulAut V)} (a
     exact mul_inv_eq_one.1 h1
   have hrange : ψ.range ≤ commV (Subgroup.zpowers a) := by
     rintro _ ⟨v, rfl⟩
-    exact G6.mem_commV_of_mem (Subgroup.mem_zpowers a) v
+    exact AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers a) v
   calc Nat.card V = Nat.card ψ.ker * Nat.card ψ.range := (Subgroup.card_ker_mul_card_range ψ).symm
     _ ≤ Nat.card (fixV (Subgroup.zpowers a)) * Nat.card (commV (Subgroup.zpowers a)) :=
         Nat.mul_le_mul (Subgroup.card_le_of_le hker) (Subgroup.card_le_of_le hrange)
@@ -32,31 +33,13 @@ theorem card_le_card_fixV_mul_card_commV [Finite V] {X : Subgroup (MulAut V)} (a
 theorem commV_le_bot_of_eq_one {X : Subgroup (MulAut V)} (a : MulAut V)
     (hX : X = Subgroup.zpowers a) (ha : a = 1) : commV X ≤ ⊥ := by
   subst hX ha
-  rw [G6.commV_le_iff]
+  rw [FixVLat.commV_le_iff]
   intro x hx v
   rw [Subgroup.zpowers_one_eq_bot, Subgroup.mem_bot] at hx
   subst hx
   simp
 
 end Generic
-
-theorem zpow_eq_one_or_self_or_sq {G : Type*} [Group G] {d : G} (hd : d ^ 3 = 1) (k : ℤ) :
-    d ^ k = 1 ∨ d ^ k = d ∨ d ^ k = d ^ 2 := by
-  have h1 : d ^ k = d ^ (k % 3) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 3]
-    have h3 : d ^ (3 : ℤ) = 1 := by exact_mod_cast hd
-    rw [zpow_add, zpow_mul, h3, one_zpow, mul_one]
-  have h2 : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases h2 with h | h | h
-  · left
-    rw [h1, h, zpow_zero]
-  · right
-    left
-    rw [h1, h, zpow_one]
-  · right
-    right
-    rw [h1, h]
-    exact zpow_ofNat d 2
 
 variable {n : ℕ}
 
@@ -137,7 +120,7 @@ theorem sym_isThreeCycle (n : ℕ) (hn : Odd n) {d : Equiv.Perm (Fin n)} (hd : d
     intro y hy
     obtain ⟨a, ha, hax⟩ := orbOf_eq_iff.1 (hsame y hy)
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-    rcases zpow_eq_one_or_self_or_sq hd k with h | h | h
+    rcases zpow_eq_of_pow_three hd k with h | h | h
     · left
       rw [← hax, h]
       rfl
@@ -155,10 +138,10 @@ theorem sym_isThreeCycle (n : ℕ) (hn : Odd n) {d : Equiv.Perm (Fin n)} (hd : d
     intro h
     apply hx₀
     exact (congrArg d h).trans hdd
-  rw [← card_support_eq_three_iff, Finset.card_eq_three]
+  rw [← card_supportFinset_eq_three_iff, Finset.card_eq_three]
   refine ⟨x₀, d x₀, d (d x₀), Ne.symm hx₀, hxdd, fun h => hx₀ (d.injective h).symm, ?_⟩
   ext y
-  simp only [Equiv.Perm.mem_support, Finset.mem_insert, Finset.mem_singleton]
+  simp only [Equiv.Perm.mem_supportFinset_iff, Finset.mem_insert, Finset.mem_singleton]
   constructor
   · exact hcases y
   · rintro (rfl | rfl | rfl)

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.LieChar
 public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoAutCard
 import CFSG.Dihedral.Glauberman.DicksonMaxUp
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSmallReeTorus
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

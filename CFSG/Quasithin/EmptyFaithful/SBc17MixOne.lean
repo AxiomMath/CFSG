@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBc16S
 public import CFSG.Quasithin.EmptyFaithful.SBc17Mix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -14,19 +16,13 @@ namespace SBc17
 
 variable {G : Type} [Group G] [Finite G] {T M H : Subgroup G} {p : ℕ} {H₀ H₁ H₂ : Subgroup G} {t : G}
 
-theorem pCoreOf_le_sup_of_normalizes {K₁ K₂ : Subgroup G}
-    (h₂ : K₂ ≤ Subgroup.normalizer (K₁ : Set G)) : pCoreOf 2 K₁ ≤ pCoreOf 2 (K₁ ⊔ K₂) := by
-  refine le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 K₁).trans le_sup_left) ?_
-    (pCoreOf_isPGroup 2 K₁)
-  exact sup_le (le_normalizer_pCoreOf 2 K₁) (h₂.trans (normalizer_le_normalizer_pCoreOf 2 K₁))
-
 theorem inf_le_pCoreOf_of_simple {K₁ K₂ : Subgroup G} (hperf : ⁅K₁, K₁⁆ = K₁)
     (hsimple : IsSimpleGroup (OTwoQuot K₁)) (h₁ : K₁ ≤ Subgroup.normalizer (K₂ : Set G))
     (hne : ¬ K₁ ≤ K₂) : K₁ ⊓ K₂ ≤ pCoreOf 2 K₁ := by
   set A := K₁ ⊓ K₂
   have hAK : A ≤ K₁ := inf_le_left
   have hKN : K₁ ≤ Subgroup.normalizer (A : Set G) := fun g hg =>
-    SBc14.mem_normalizer_inf (Subgroup.le_normalizer hg) (h₁ hg)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hg) (h₁ hg)
   have hAn : (A.subgroupOf K₁).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hAK).mpr hKN
   let π : ↥K₁ →* OTwoQuot K₁ := QuotientGroup.mk' (CFSG.Open.pCore 2 ↥K₁)
@@ -40,7 +36,7 @@ theorem inf_le_pCoreOf_of_simple {K₁ K₂ : Subgroup G} (hperf : ⁅K₁, K₁
     have h1 : π ⟨x, hxK⟩ ∈ (A.subgroupOf K₁).map π :=
       Subgroup.mem_map_of_mem π (Subgroup.mem_subgroupOf.mpr hx)
     rw [hbot, Subgroup.mem_bot] at h1
-    exact (SBc16.mem_pCore_iff_coe K₁ ⟨x, hxK⟩).mp ((QuotientGroup.eq_one_iff _).mp h1)
+    exact (ASVolI.burnsideJ7_mem_pCore_iff K₁ ⟨x, hxK⟩).mp ((QuotientGroup.eq_one_iff _).mp h1)
   · exfalso
     have hKAR : ∀ k ∈ K₁, ∃ a ∈ A, ∃ r ∈ pCoreOf 2 K₁, a * r = k := by
       intro k hk
@@ -69,7 +65,7 @@ theorem exists_commuting_five_of_inf_le {K₁ K₂ : Subgroup G}
   have hzK : z ∈ K := Subgroup.mem_sup_left hz
   have hz₂K : z₂ ∈ K := Subgroup.mem_sup_right hz₂
   have hzN : z ∈ Subgroup.normalizer (W : Set G) :=
-    SBc14.mem_normalizer_inf (h₁ hz) (le_normalizer_pCoreOf 2 K hzK)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (h₁ hz) (le_normalizer_pCoreOf 2 K hzK)
   have hy : ∀ e ∈ Subgroup.zpowers z, ∃ w ∈ W, e * z₂ * e⁻¹ = z₂ * w := by
     intro e he
     have heK₁ : e ∈ K₁ := (Subgroup.zpowers_le.mpr hz) he
@@ -99,7 +95,7 @@ theorem exists_commuting_five_of_inf_le {K₁ K₂ : Subgroup G}
     rw [this]
     exact O.mul_mem hxO (O.inv_mem hwW.2)
   have hx5 : x ^ 5 ∈ O := by
-    obtain ⟨c, hc, h⟩ := exists_pow_mul_eq (le_normalizer_pCoreOf 2 K hz₂K) hwW.2 5
+    obtain ⟨c, hc, h⟩ := exists_pow_mul_eq_pow_mul (le_normalizer_pCoreOf 2 K hz₂K) hwW.2 5
     have h5 : z₂ ^ 5 = 1 := hz₂5 ▸ pow_orderOf_eq_one z₂
     rw [hx, h, h5, one_mul]
     exact hc
@@ -142,7 +138,7 @@ theorem le_of_diag_shapeOne {K₁ K₂ J : Subgroup G} (h₁ : K₁ ≤ Subgroup
   have hK₁K : K₁ ≤ K := le_sup_left
   have hK₂K : K₂ ≤ K := le_sup_right
   have hKN₀ : K ≤ Subgroup.normalizer (N₀ : Set G) := fun g hg =>
-    SBc14.mem_normalizer_inf (hKJ hg) (Subgroup.le_normalizer hg)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hKJ hg) (Subgroup.le_normalizer hg)
   have hKO' : K ≤ Subgroup.normalizer (O : Set G) := le_normalizer_pCoreOf 2 K
   have hKP : K ≤ Subgroup.normalizer (P : Set G) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_sup N₀ O ⟨hKN₀ hg, hKO' hg⟩
@@ -200,7 +196,7 @@ theorem le_of_diag_shapeOne {K₁ K₂ J : Subgroup G} (h₁ : K₁ ≤ Subgroup
     rw [SBc16.center_L216, Subgroup.mem_bot, map_eq_one_iff φ φ.injective] at hz
     have h1 : (⟨k₁, hk₁⟩ : ↥K₁) ∈ CFSG.Open.pCore 2 ↥K₁ := (QuotientGroup.eq_one_iff _).mp hz
     exact not_mem_of_isPGroup_two (pCoreOf_isPGroup 2 K₁) hk₁5
-      ((SBc16.mem_pCore_iff_coe K₁ _).mp h1)
+      ((ASVolI.burnsideJ7_mem_pCore_iff K₁ _).mp h1)
   ·
     have hK₁P : K₁ ≤ P := by
       intro g hg
@@ -209,8 +205,8 @@ theorem le_of_diag_shapeOne {K₁ K₂ J : Subgroup G} (h₁ : K₁ ≤ Subgroup
         exact Subgroup.mem_top _
       obtain ⟨n, hn, hng⟩ := Subgroup.mem_map.mp hmem
       have h1 : n⁻¹ * ⟨g, hg⟩ ∈ CFSG.Open.pCore 2 ↥K₁ := QuotientGroup.eq.mp hng
-      have h2 : (n : G)⁻¹ * g ∈ pCoreOf 2 K₁ := (SBc16.mem_pCore_iff_coe K₁ _).mp h1
-      have h3 : (n : G)⁻¹ * g ∈ O := pCoreOf_le_sup_of_normalizes h₂ h2
+      have h2 : (n : G)⁻¹ * g ∈ pCoreOf 2 K₁ := (ASVolI.burnsideJ7_mem_pCore_iff K₁ _).mp h1
+      have h3 : (n : G)⁻¹ * g ∈ O := pCoreOf_le_pCoreOf_sup_of_normalizer h₂ h2
       have e : g = (n : G) * ((n : G)⁻¹ * g) := by group
       rw [e]
       exact P.mul_mem ((Subgroup.mem_subgroupOf.mp (hN₁ ▸ hn))) (Subgroup.mem_sup_right h3)
@@ -248,7 +244,7 @@ theorem le_of_innerSub_shapeOne (h36 : A36ForSQTK) (S : Setting146 G T M) {PQ : 
     SBc13.K₁_ne_K₂ hset (Subgroup.eq_of_le_of_card_ge h (SBc13.card_K₁ hset).symm.le)
   have hKO : K₁ ⊓ K₂ ≤ pCoreOf 2 (K₁ ⊔ K₂) :=
     (inf_le_pCoreOf_of_simple (perfect_of_mem_cComp hc₁) (isSimpleGroup_oTwoQuot_of_equiv hφ) h₁
-      hnle).trans (pCoreOf_le_sup_of_normalizes h₂)
+      hnle).trans (pCoreOf_le_pCoreOf_sup_of_normalizer h₂)
   have hgen₁ : K₁ ≤ Subgroup.closure {x | x ∈ K₁ ∧ orderOf x = 5} :=
     le_closure_five_of_sl2_component le_rfl hc₁ hφ
   have hK₁nc : ¬ K₁ ≤ cMod J := by

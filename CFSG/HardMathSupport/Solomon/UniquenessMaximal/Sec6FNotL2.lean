@@ -4,16 +4,13 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Defs
 public import CFSG.HardMathSupport.Solomon.LocalBalance.PartIInputs2
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.HardMathSupport.Solomon.UniquenessMaximal
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalBalance
-
-theorem card_statedSL_two_aux {K : Type} [Field K] [Finite K] :
-    Nat.card ↥(StatedSL 2 K) = Nat.card K * (Nat.card K ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_statedSL_two K
 
 theorem center_eq_bot_of_equiv_statedSL_two {X : Type*} [Group X] {K : Type} [Field K] [CharP K 2]
     (e : X ≃* ↥(StatedSL 2 K)) : Subgroup.center X = ⊥ := by
@@ -45,12 +42,6 @@ theorem center_eq_bot_of_equiv_statedSL_two {X : Type*} [Group X] {K : Type} [Fi
   rw [← hrA, hr1, map_one]
   rfl
 
-theorem charP_two_of_card_pow {K : Type} [Field K] [Finite K] {f : ℕ} (hK : Nat.card K = 2 ^ f) :
-    CharP K 2 := by
-  have := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card, hK])
-
 theorem card_slThreeFour {X : Type*} [Group X] [Finite X] (h : IsSLThreeFour X) :
     Nat.card X = 60480 := by
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := h
@@ -69,7 +60,7 @@ theorem card_of_isLTwoOddPow {X : Type*} [Group X] [Finite X] (h : IsLTwoOddPow 
     ∃ n : ℕ, n % 2 = 1 ∧ 1 < n ∧ Nat.card X = 2 ^ n * (4 ^ n - 1) := by
   obtain ⟨K, _, _, n, hn, hn1, hK, ⟨e⟩⟩ := h
   refine ⟨n, hn, hn1, ?_⟩
-  rw [Nat.card_congr e.toEquiv, card_statedSL_two_aux, hK]
+  rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage4.Rest.ng_card_statedSL, hK]
   congr 1
   rw [← pow_mul, mul_comm, pow_mul]
   norm_num
@@ -122,7 +113,7 @@ theorem not_isLThreeFour_quot_of_isLTwoOddPow {M : Type*} [Group M] [Finite M]
     ¬ IsLThreeFour (M ⧸ Z) := by
   intro hL
   obtain ⟨K, _, _, n, hn, hn1, hK, ⟨e⟩⟩ := hM
-  have := charP_two_of_card_pow hK
+  have := Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hc : Subgroup.center M = ⊥ := center_eq_bot_of_equiv_statedSL_two e
   have hZb : Z = ⊥ := by
     rw [eq_bot_iff]

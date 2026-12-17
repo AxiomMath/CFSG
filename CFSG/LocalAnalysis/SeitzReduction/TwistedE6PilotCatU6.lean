@@ -87,8 +87,4 @@ theorem sum_not_inner_of_clausesF {m f : ℕ} (h : SUmCatalogueClausesAtF m f) {
   exact UnitaryPilot.not_sumSmall_of_ne hmf
     ((sum_simple_of_clausesF h hK.2.1 hK.2.2 hcat hτ' hm hD' hD'm).1 (hinn hin) hs' (hZD' hZD))
 
-theorem six_ne_four_one (f : ℕ) : ((6 : ℕ), f) ≠ (4, 1) := fun h => by
-  have := congrArg Prod.fst h
-  norm_num at this
-
 end CFSG.SeitzReduction.TwistedE6Pilot

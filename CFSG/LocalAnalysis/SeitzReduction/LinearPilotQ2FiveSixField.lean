@@ -13,6 +13,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2BLift
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2RowParam
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotSiegelParamCore
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -64,7 +68,7 @@ theorem exists_surjective_lift_four_of_card_four {F : Type} [Field F] [Finite F]
       obtain ⟨x, hx⟩ := hdecomp y
       obtain ⟨x', hx'⟩ := hdecomp z
       have e : ⁅y, z⁆ = ⁅Φ x, Φ x'⁆ := by
-        have h := CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center hx hx' (Φ x)
+        have h := commutatorElement_mul_central' hx hx' (Φ x)
           (Φ x')
         rwa [inv_mul_cancel_right, inv_mul_cancel_right] at h
       rw [e, ← map_commutatorElement]

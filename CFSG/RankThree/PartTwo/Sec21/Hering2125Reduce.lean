@@ -41,9 +41,9 @@ theorem theta_two_torsion_fixed {G : Type} [Group G] [Finite G] {A : Subgroup G}
   have htC : t ∈ inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({e} : Set G)) :=
     htmem.2
   have hcN : c ∈ Subgroup.normalizer (Y : Set G) := hAY hcA
-  have := Sec4.aschbacherSolvableCore_characteristic ↥Y
+  have := Sec14.Ronan148B.PS.theta_characteristic ↥Y
   have hcΘ : c ∈ Subgroup.normalizer (inSubgroup (aschbacherSolvableCore 3) Y : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    Holt.General.NoRelevant.normalizer_le_normalizer_map
       (aschbacherSolvableCore 3 ↥Y) hcN
   have hct : c * t * c⁻¹ ∈ inSubgroup (aschbacherSolvableCore 3) Y :=
     (Subgroup.mem_normalizer_iff.mp hcΘ t).mp ht
@@ -99,7 +99,7 @@ theorem item2125StarLocal_of_cases (h44 : Sec4.Item4_4)
   have h27 : Nat.card A = 27 := by rw [hcfg.card]; norm_num
   have hEA : E ≤ A := hpair.mem_E.2
   have hEeq : E = A := Subgroup.eq_of_le_of_card_ge hEA (by rw [h27, hpair.mem_E.1.2.1])
-  have hE3 : IsPGroup 3 E := Sec5.isPGroup_of_isElemAbelian hpair.mem_E.1.1
+  have hE3 : IsPGroup 3 E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hpair.mem_E.1.1
   have hcA : c ∈ A := hpair.mem_E.2 hpairs.1.1
   have he := hgen.mem_e
   have hed : e ∉ Subgroup.zpowers d := fun h => hgen.not_mem_cd (Subgroup.mem_sup_right h)
@@ -115,7 +115,7 @@ theorem item2125StarLocal_of_cases (h44 : Sec4.Item4_4)
   have hLC : L ≤ Subgroup.centralizer ({c} : Set G) :=
     Sec6.le_centralizer_of_mem_thetaComponentsAt hLc
   have hU₁Y : U₁ ≤ Y := hU₁I.trans hgen.le_I
-  have hU₁L : U₁ ≤ L := hU₁I.trans ((Sec6.inSubgroup_perfectResidual_le _).trans inf_le_left)
+  have hU₁L : U₁ ≤ L := hU₁I.trans ((PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left)
   have hcU₁ : c ∈ Subgroup.centralizer (U₁ : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro u hu

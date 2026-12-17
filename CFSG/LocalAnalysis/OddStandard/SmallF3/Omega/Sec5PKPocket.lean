@@ -27,7 +27,7 @@ theorem sec5pk_pocket {L K R K' : Subgroup G} {z : G}
       (∀ k ∈ K', Odd (orderOf k) → ∃ n : ℕ, orderOf k = 3 ^ n) ∧ twoRes K' = K' := by
   obtain ⟨hKz, hKX, hKsn, hKsl⟩ := hK
   subst hK'
-  have hO : Odd (Nat.card (oddCoreIn L)) := odd_card_oddCoreIn L
+  have hO : Odd (Nat.card (oddCoreIn L)) := s888GT3_odd_card_oddCoreIn L
   have hOL : oddCoreIn L ≤ L := (oddCoreIn_normal L).1
   have hKL : K ≤ L := hKX.trans inf_le_left
   have hOcM : ∀ o ∈ oddCoreIn L, ∀ m ∈ K ⊔ oddCoreIn L, m * o * m⁻¹ = o :=
@@ -99,7 +99,7 @@ theorem sec5pk_pocket {L K R K' : Subgroup G} {z : G}
     have hqc : q ∈ centralizer (R : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       exact fun x hx => hRQ x hx q hq
-    exact ⟨Subgroup.mem_sup_left (twoCoreIn_le_self K hq), hqc⟩
+    exact ⟨Subgroup.mem_sup_left (twoCoreIn_le K hq), hqc⟩
   have hK'two : twoCoreIn ((K ⊔ oddCoreIn L) ⊓ centralizer (R : Set G)) =
       twoCoreIn K :=
     sec5pk_twoCoreIn_cent hO hOcK hKM hdec hKsl hK'sl hQ hQK'

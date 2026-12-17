@@ -8,21 +8,11 @@ namespace CFSG.Quasithin
 
 namespace S152Fin
 
-theorem Wr_cube_comm : ∀ x y : Wr, x ^ 3 = 1 → y ^ 3 = 1 → x * y = y * x :=
-  Certificates.certificate17020.1
-
-theorem Wr_cube_conj : ∀ x : Wr, x ^ 3 = 1 → x ≠ 1 →
-    ∃ g : Wr, g * x * g⁻¹ ≠ 1 ∧ g * x * g⁻¹ ≠ x ∧ g * x * g⁻¹ ≠ x ^ 2 :=
-  Certificates.certificate17020.2.1
-
-theorem Wr_card_cube : Fintype.card {x : Wr // x ^ 3 = 1} = 9 :=
-  Certificates.certificate17020.2.2
-
 def Wr3 : Subgroup Wr where
   carrier := {x | x ^ 3 = 1}
   one_mem' := one_pow 3
   mul_mem' := fun {x y} hx hy => by
-    have hc : Commute x y := Wr_cube_comm x y hx hy
+    have hc : Commute x y := CertificateChecks.Batch17020.Wr_cube_comm_0 x y hx hy
     show (x * y) ^ 3 = 1
     rw [hc.mul_pow]
     have hx' : x ^ 3 = 1 := hx
@@ -36,7 +26,7 @@ def Wr3 : Subgroup Wr where
 theorem Wr3_card : Nat.card Wr3 = 9 := by
   show Nat.card {x : Wr // x ^ 3 = 1} = 9
   rw [Nat.card_eq_fintype_card]
-  exact Wr_card_cube
+  exact CertificateChecks.Batch17020.Wr_card_cube_2
 
 instance instNormalWr3 : Wr3.Normal where
   conj_mem := fun n hn g => by
@@ -67,7 +57,7 @@ theorem not_exists_surj_Wr_perm3 :
     have : x = 1 := Subtype.ext h
     rw [this, orderOf_one] at hx
     omega
-  obtain ⟨g, hg1, hg2, hg3⟩ := Wr_cube_conj x hx3 hx1
+  obtain ⟨g, hg1, hg2, hg3⟩ := CertificateChecks.Batch17020.Wr_cube_conj_1 x hx3 hx1
   have hxY : (x : Wr) ∈ f.ker ⊓ Wr3 := ⟨x.2, hx3⟩
   have hyY : g * (x : Wr) * g⁻¹ ∈ f.ker ⊓ Wr3 := by
     refine ⟨hN.conj_mem _ x.2 g, ?_⟩

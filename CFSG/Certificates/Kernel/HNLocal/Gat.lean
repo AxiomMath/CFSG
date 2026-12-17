@@ -5,28 +5,15 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.Group.Nat
 public import Mathlib.Algebra.Order.Monoid.NatCast
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Init.Prelude
+import CFSG.Init.Core
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
 namespace CFSG.KS.HNLocal.GatPf
 
 open CFSG.KC.HNLocal CFSG.KC.Loop Finset
-
-theorem letB_eq (y : Nat) (k : Nat → Bool) : letB y k = k y := by
-  cases y <;> rfl
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem bAnd_iff {a b : Bool} : Bool.rec (motive := fun _ => Bool) false b a = true ↔
-    a = true ∧ b = true := by
-  cases a <;> simp
-
-theorem nIf_beq (a b t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t (Nat.beq a b) = if a = b then t else e := by
-  cases hb : Nat.beq a b
-  · rw [ite_eq_right (Nat.ne_of_beq_eq_false hb)]
-  · rw [ite_eq_left (Nat.eq_of_beq_eq_true hb)]
 
 theorem nIf_ble (a b : Nat) : Bool.rec (motive := fun _ => Nat) b a (Nat.ble a b) = min a b := by
   cases hb : Nat.ble a b
@@ -68,8 +55,8 @@ theorem childrenOK_spec {h j c : Nat} : ∀ {n t0 : Nat}, childrenOK h j c n t0 
     ∀ t, t0 ≤ t → t < t0 + n → childF h t / 2 < 133 ∧ 133 * j + childF h t / 2 < c + t
   | 0, t0, _, t, h1, h2 => absurd h2 (by omega)
   | n + 1, t0, hc, t, h1, h2 => by
-    rw [childrenOK_succ, letB_eq] at hc
-    simp only [bAnd_iff, Nat.blt_eq, Nat.shiftRight_eq_div_pow, pow_one] at hc
+    rw [childrenOK_succ, CenPf.letB_eq] at hc
+    simp only [band_true, Nat.blt_eq, Nat.shiftRight_eq_div_pow, pow_one] at hc
     rcases Nat.eq_or_lt_of_le h1 with e | lt
     · subst e
       exact ⟨hc.1, hc.2.1⟩
@@ -136,7 +123,7 @@ theorem gat_succ (M C CH h : Nat) (fin : Nat → Nat → Nat → Nat → Bool)
       gat M C CH h fin n (t + 1) (PA ||| recC M C (childF h t / 2) <<< (1729 * nA))
         (CA ||| recC M CH t <<< (1729 * nA)) (nA + 1) PB CB nB := by
   rw [gat_succ_raw]
-  simp only [letB_eq, Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, pow_one]
+  simp only [CenPf.letB_eq, Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, pow_one]
   rcases Nat.mod_two_eq_zero_or_one (childF h t) with h0 | h0
   · rw [h0, ite_eq_right (by omega)]
     rfl
@@ -253,23 +240,13 @@ private theorem card_filter_range_succ (P : Nat → Prop) [DecidablePred P] (n :
   · rw [card_insert_of_notMem (by simp)]
   · rfl
 
-private theorem mod_div_mod (a n m k : Nat) (h : m + k ≤ n) :
-    a % 2 ^ n / 2 ^ m % 2 ^ k = a / 2 ^ m % 2 ^ k := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow]
-  by_cases hi : i < k
-  · have : i + m < n := by omega
-    simp [hi, this]
-  · simp [hi]
-
 set_option exponentiation.threshold 1729 in
 theorem fixRows_spec {RM : Nat} (hRM : RM = 2 ^ 1729 - 1) (Y : Nat) : ∀ nr, fixRows RM Y nr =
     ((range nr).filter fun r => Y / 2 ^ (1729 * r) % 2 ^ 728 = 0).card +
       2 ^ 24 * ((range nr).filter fun r => Y / 2 ^ (1729 * r + 728) % 2 ^ 832 = 0).card
   | 0 => rfl
   | r + 1 => by
-    rw [fixRows_succ_raw, strictN_eq]
+    rw [fixRows_succ_raw, Ord.strictN_eqO]
     rw [Nat.one_shiftLeft, Nat.one_shiftLeft, Nat.one_shiftLeft, fixRows_spec hRM Y r,
       card_filter_range_succ, card_filter_range_succ, rowL_eq, hRM,
       Nat.shiftRight_eq_div_pow, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow,
@@ -298,13 +275,13 @@ private theorem treeLeaf_raw (XC TD MSF : Nat → Nat) (N M L H CM3 RM GA GB GFC
         fixRows RM (mulC L H CM3 RM (leafA M (XC j) 133) GFC) (min (N - 133 * j) 133),
         2 ^ 50) := by
   show strictN (XC j) _ = _
-  rw [strictN_eq]
-  rw [strictN_eq]
-  rw [strictN_eq]
-  rw [strictN_eq]
-  rw [letB_eq]
-  rw [strictN_eq]
-  rw [strictN_eq]
+  rw [Ord.strictN_eqO]
+  rw [Ord.strictN_eqO]
+  rw [Ord.strictN_eqO]
+  rw [Ord.strictN_eqO]
+  rw [CenPf.letB_eq]
+  rw [Ord.strictN_eqO]
+  rw [Ord.strictN_eqO]
   rw [land_21, land_21, land_9, nIf_ble]
   rfl
 
@@ -329,7 +306,7 @@ theorem treeLeaf_unfold {XC TD MSF : Nat → Nat} {N M L H CM3 RM GA GB GFC j : 
           (TD j / 2 ^ 21 % 512) 0 0 0 0 0 0 0))) = b at h ⊢
   cases b
   · exact absurd h (lt_irrefl _)
-  · simp only [bAnd_iff] at hc
+  · simp only [band_true] at hc
     exact ⟨Nat.eq_of_beq_eq_true hc.1, Nat.le_of_ble_eq_true hc.2.1, hc.2.2.1, hc.2.2.2, rfl⟩
 
 end CFSG.KS.HNLocal.GatPf

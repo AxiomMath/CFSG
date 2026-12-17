@@ -43,7 +43,7 @@ theorem le_of_commutator_eq_of_pGoodOut {X : Type*} [Group X] {L A B : Subgroup 
     hDp (psi x) (hAD hx) k (by rw [hxpow]; exact Subgroup.one_mem _)
   obtain ⟨l, hl⟩ := hxI
   have hxl : x = (l : X) :=
-    Subgroup.conjNormal_injective_of_centralizer_eq_bot hcen (by
+    CGT.PushingUpLit.SolKNA.R4.TwinSocF4.conjNormal_injective hcen (by
       change psi x = MulAut.conjNormal (l : X)
       rw [← hl, MulAut.conjNormal_val])
   rw [hxl]

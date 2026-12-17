@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLiePsu
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLiePsuDiag
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.InnerActionN1Unitary
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLiePslNonab
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -115,7 +116,7 @@ private theorem factorization_card_projSU {p : ℕ} [Fact p.Prime] {n q : ℕ} {
       Nat.card (StatedProj (StatedSU n q L)) *
         Nat.card ((StatedScalars (Fin n) L).subgroupOf (StatedSU n q L)) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup _
-  rw [hcard, Nat.factorization_mul hP hZ0, Finsupp.add_apply,
+  rw [hcard, Nat.factorization_mul hP hZ0, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hZ, add_zero]
 
 theorem wcOn_projSU_of_not_dvd_add_one {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {L : Type}
@@ -143,7 +144,7 @@ theorem wcOn_projSU_of_not_dvd_add_one {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) 
     have hfac : (Nat.card (StatedProj (StatedSU n q L))).factorization p =
         (Nat.card (StatedGU n q L)).factorization p := by
       rw [factorization_card_projSU hZ, natCard_statedGU_eq_mul_statedSU hq hn,
-        Nat.factorization_mul (by omega : q + 1 ≠ 0) hSU0, Finsupp.add_apply,
+        Nat.factorization_mul (by omega : q + 1 ≠ 0) hSU0, add_apply,
         Nat.factorization_eq_zero_of_not_dvd hpq1, zero_add]
     obtain ⟨e, he⟩ : ∃ e, orderOf (-(q : ZMod p)) = e := ⟨_, rfl⟩
     obtain ⟨a, ha_def⟩ : ∃ a, padicValInt p ((-(q : ℤ)) ^ e - 1) = a := ⟨_, rfl⟩

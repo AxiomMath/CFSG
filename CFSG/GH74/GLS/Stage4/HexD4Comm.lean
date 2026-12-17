@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.RankTwo.ModelD43
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public noncomputable section
 
@@ -74,9 +75,6 @@ theorem rho_d4Root_2' : rho (d4Root 2) = d4Root 2 := by
 theorem rho_d4Root_19' : rho (d4Root 19) = d4Root 19 := by
   funext k; fin_cases k <;> decide
 
-theorem rho_d4Root_22' : rho (d4Root 22) = d4Root 22 := by
-  funext k; fin_cases k <;> decide
-
 theorem twistSign_R0 :
     twistSign σ (d4Root 0) = 1 := by
   rw [d4Root_zero_eq]; exact twistSign_single σ _
@@ -122,13 +120,13 @@ variable (hσ : ∀ c, σ (σ (σ c)) = c)
 include hσ in
 theorem twistSign_R22 :
     twistSign σ (d4Root 22) = 1 :=
-  twistSign_of_rho_eq σ hσ (CFSG.LieType.Steinberg.TwistedD4.isRoot_d4Root (by decide)) rho_d4Root_22'
+  twistSign_of_rho_eq σ hσ (CFSG.LieType.Steinberg.TwistedD4.isRoot_d4Root (by decide)) CFSG.LieType.Steinberg.TwistedD4.rho_d4Root_22
 
 include hσ in
 theorem twistSign_R15 :
     twistSign σ (d4Root 15) = 1 := by
   have h := twistSign_rel σ (K := K) (a := 5) (b := 15) (g := 22) (a' := 7) (b' := 13) (g' := 22)
-    (C := 1) (C' := 1) (by decide) (by decide) rho_d4Root_5 rho_d4Root_15 rho_d4Root_22'
+    (C := 1) (C' := 1) (by decide) (by decide) rho_d4Root_5 rho_d4Root_15 CFSG.LieType.Steinberg.TwistedD4.rho_d4Root_22
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   rw [twistSign_R5, twistSign_R22 σ hσ] at h
   linear_combination h
@@ -137,7 +135,7 @@ include hσ in
 theorem twistSign_R13 :
     twistSign σ (d4Root 13) = 1 := by
   have h := twistSign_rel σ (K := K) (a := 7) (b := 13) (g := 22) (a' := 9) (b' := 12) (g' := 22)
-    (C := 1) (C' := -1) (by decide) (by decide) rho_d4Root_7 rho_d4Root_13 rho_d4Root_22'
+    (C := 1) (C' := -1) (by decide) (by decide) rho_d4Root_7 rho_d4Root_13 CFSG.LieType.Steinberg.TwistedD4.rho_d4Root_22
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   rw [twistSign_R7, twistSign_R22 σ hσ] at h
   linear_combination h
@@ -146,7 +144,7 @@ include hσ in
 theorem twistSign_R12 :
     twistSign σ (d4Root 12) = 1 := by
   have h := twistSign_rel σ (K := K) (a := 9) (b := 12) (g := 22) (a' := 5) (b' := 15) (g' := 22)
-    (C := -1) (C' := 1) (by decide) (by decide) rho_d4Root_9' rho_d4Root_12' rho_d4Root_22'
+    (C := -1) (C' := 1) (by decide) (by decide) rho_d4Root_9' rho_d4Root_12' CFSG.LieType.Steinberg.TwistedD4.rho_d4Root_22
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   rw [twistSign_R9, twistSign_R22 σ hσ] at h
   linear_combination -h
@@ -258,10 +256,6 @@ theorem d4g_commute12
   exact ((d4_commute (by decide +kernel) _ _).mul_right
     (d4_commute (by decide +kernel) _ _)).mul_right (d4_commute (by decide +kernel) _ _)
 
-theorem d4g_commute13
-    (s t : K) : Commute (𝕩 (d4Root 19) s) (𝕩 (d4Root 22) t) :=
-  d4_commute (by decide +kernel) _ _
-
 theorem d4g_commute14
     (s t : K) : Commute (𝕩 (d4Root 19) s) (xOrbit σ (d4Root 5) t) := by
   rw [xOrbit_R5 σ]
@@ -287,10 +281,6 @@ theorem d4g_commute34
   rw [xOrbit_R5 σ]
   exact ((d4_commute (by decide +kernel) _ _).mul_right
     (d4_commute (by decide +kernel) _ _)).mul_right (d4_commute (by decide +kernel) _ _)
-
-theorem d4g_commute35
-    (s t : K) : Commute (𝕩 (d4Root 22) s) (𝕩 (d4Root 2) t) :=
-  d4_commute (by decide +kernel) _ _
 
 theorem d4g_commute45
     (s t : K) : Commute (xOrbit σ (d4Root 5) s) (𝕩 (d4Root 2) t) := by

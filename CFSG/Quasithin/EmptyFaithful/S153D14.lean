@@ -17,7 +17,7 @@ theorem lemma_15_3_14_one (h : Hyp15310 G T Mc M V₁ V₂ Yp t) (hF : Facts1531
   have hV := h.hyp.elemAbelian
   have hVT : VZ T M ≤ T := h.hyp.VZ_le_T
   have hVc : ∀ v ∈ VZ T M, ∀ w ∈ VZ T M, v * w = w * v := fun v hv w hw =>
-    B2F.isElemAbelian_comm hV hv hw
+    LocalAnalysis.RankThreeTheoremC.parity_comm hV hv hw
   have hVC : VZ T M ≤ Subgroup.centralizer (VZ T M : Set G) := fun v hv =>
     Subgroup.mem_centralizer_iff.mpr fun w hw => (hVc v hv w hw).symm
   intro v hv

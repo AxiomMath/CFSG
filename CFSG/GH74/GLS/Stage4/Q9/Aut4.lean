@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.IndexNormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,44 +15,6 @@ section Klein
 
 variable {G : Type*} [Group G]
 
-private theorem mem_closure_pair_iff {z u : G} (hz : z * z = 1) (hu : u * u = 1) (hzu : z * u = u * z)
-    (x : G) : x ∈ closure ({z, u} : Set G) ↔ x = 1 ∨ x = z ∨ x = u ∨ x = z * u := by
-  have e1 : z * (z * u) = u := by rw [← mul_assoc, hz, one_mul]
-  have e2 : z * u * z = u := by rw [hzu, mul_assoc, hz, mul_one]
-  have e3 : u * (z * u) = z := by rw [hzu, ← mul_assoc, hu, one_mul]
-  have e4 : z * u * u = z := by rw [mul_assoc, hu, mul_one]
-  have e5 : z * u * (z * u) = 1 := by rw [mul_assoc, e3, hz]
-  have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz
-  have hui : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu
-  have hzui : (z * u)⁻¹ = z * u := by rw [mul_inv_rev, hzi, hui, hzu]
-  constructor
-  · intro hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      rcases hx with h | h
-      · exact Or.inr (Or.inl h)
-      · exact Or.inr (Or.inr (Or.inl h))
-    | one => exact Or.inl rfl
-    | mul x y _ _ hx hy =>
-      rcases hx with h | h | h | h <;> rcases hy with h' | h' | h' | h' <;> rw [h, h'] <;>
-        simp [hz, hu, e1, e2, e3, e4, e5, hzu.symm]
-    | inv x _ hx =>
-      rcases hx with h | h | h | h <;> rw [h] <;> simp [hzi, hui, hzui]
-  · rintro (h | h | h | h) <;> rw [h]
-    · exact one_mem _
-    · exact subset_closure (Set.mem_insert _ _)
-    · exact subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _))
-    · exact mul_mem (subset_closure (Set.mem_insert _ _))
-        (subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _)))
-
-private theorem mul_self_eq_one_of_orderOf_eq_two' {z : G} (hz : orderOf z = 2) : z * z = 1 := by
-  rw [← pow_two, ← hz]
-  exact pow_orderOf_eq_one z
-
-private theorem ne_one_of_orderOf_eq_two' {z : G} (hz : orderOf z = 2) : z ≠ 1 := by
-  rintro rfl
-  simp at hz
-
 end Klein
 
 theorem normalizer_fixes_z {G : Type*} [Group G] [Finite G] {z t : G} (hz : orderOf z = 2)
@@ -61,11 +25,11 @@ theorem normalizer_fixes_z {G : Type*} [Group G] [Finite G] {z t : G} (hz : orde
     (n₀ : G) (hn₀A : n₀ ∈ A) (hn₀z : n₀ * z * n₀⁻¹ = z) (hn₀t : n₀ * t * n₀⁻¹ = z * t) :
     ∀ n ∈ A, (∀ x ∈ Subgroup.closure ({z, t} : Set G),
       n * x * n⁻¹ ∈ Subgroup.closure ({z, t} : Set G)) → n * z * n⁻¹ = z := by
-  have hz2 : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two' hz
-  have ht2 : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two' ht
-  have hz1 : z ≠ 1 := ne_one_of_orderOf_eq_two' hz
-  have ht1 : t ≠ 1 := ne_one_of_orderOf_eq_two' ht
-  have hmem := mem_closure_pair_iff hz2 ht2 hzt
+  have hz2 : z * z = 1 := mul_self_of_orderOf_eq_two hz
+  have ht2 : t * t = 1 := mul_self_of_orderOf_eq_two ht
+  have hz1 : z ≠ 1 := fendel_ne_one hz
+  have ht1 : t ≠ 1 := fendel_ne_one ht
+  have hmem := mem_closure_klein_iff hz2 ht2 hzt
   set T : Subgroup G := Subgroup.closure ({z, t} : Set G) with hT
   have hzT : z ∈ T := (hmem z).2 (Or.inr (Or.inl rfl))
   have htT : t ∈ T := (hmem t).2 (Or.inr (Or.inr (Or.inl rfl)))

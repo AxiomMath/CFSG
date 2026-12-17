@@ -37,12 +37,12 @@ structure PumpE (S : Sig36 X t J n e E D) (e₀ : X) (L₀ F N : Subgroup X) (r 
   perm : IsPermAction θN ρN
   case : r = n - 4 ∨ (N.map (MulAut.conj t).toMonoidHom = N ∧
     IsPComponent 2 (L₀.subgroupOf (N ⊓ centralizer ({t} : Set X))))
-  τk : r - τ'.support.card = n - 4
+  τk : r - τ'.supportFinset.card = n - 4
   iso : ∃ ψ : ↥L₀ ⧸ pPrimeCore 2 ↥L₀ ≃* fixAlt τ', ∀ x : ↥L₀,
     (((ψ (x : ↥L₀ ⧸ pPrimeCore 2 ↥L₀) : fixAlt τ') : alternatingGroup (Fin r)) :
       Perm (Fin r)) = ρN ⟨x, L₀NN x.2⟩
   DN4 : DN.card = 4
-  DNfix : DN ⊆ τ'.supportᶜ
+  DNfix : DN ⊆ τ'.supportFinsetᶜ
   Fsupp : ∀ (x : X) (hx : x ∈ F), ∀ ω ∉ DN, ρN ⟨x, L₀NN (FL₀ hx)⟩ ω = ω
 
 theorem exists_pumpE (S : Sig36 X t J n e E D) (hPump : Sol78.AlternatingPumpUpInput)
@@ -63,7 +63,7 @@ theorem exists_pumpE (S : Sig36 X t J n e E D) (hPump : Sol78.AlternatingPumpUpI
   obtain ⟨L₀, hL₀J, hL₀pc, hinv, -, χ, hχ⟩ :=
     exists_fixed_component_of_acts S.pair.1.2.1 S.pair.1.2.2.1 e (le_normalizer he₀J) he₀2
       he₀J (by rw [mul_inv_cancel]; exact one_mem _) (by rw [h4]; omega)
-  have hβ : Fintype.card ↥((coreImage e he₀J).supportᶜ : Finset (Fin n)) = n - 4 := by
+  have hβ : Fintype.card ↥((coreImage e he₀J).supportFinsetᶜ : Finset (Fin n)) = n - 4 := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, h4]
   let eL₀ : ↥L₀ ⧸ pPrimeCore 2 ↥L₀ ≃* alternatingGroup (Fin (n - 4)) :=
     χ.trans (Fintype.equivFinOfCardEq hβ).altCongrHom
@@ -90,11 +90,11 @@ theorem exists_pumpE (S : Sig36 X t J n e E D) (hPump : Sol78.AlternatingPumpUpI
   have hL₀NN : L₀ ≤ normalizer (N : Set X) := hL₀N.trans (sup_le le_normalizer hNtN)
   obtain ⟨F, DF, hFJ, hF4, hFsq, hDF, hdisj, hFs, hFE⟩ :=
     exists_commuting_four_subgroup S.nine_le e S.le S.isPGroup S.card S.supp
-  have hsuppD : (coreImage e he₀J).support ⊆ D := by
+  have hsuppD : (coreImage e he₀J).supportFinset ⊆ D := by
     intro ω hω
     by_contra hωD
-    exact (Perm.mem_support.mp hω) (S.supp ⟨e₀, he₀J⟩ he₀E ω hωD)
-  have hDFc : DF ⊆ (coreImage e he₀J).supportᶜ := by
+    exact (Perm.mem_supportFinset_iff.mp hω) (S.supp ⟨e₀, he₀J⟩ he₀E ω hωD)
+  have hDFc : DF ⊆ (coreImage e he₀J).supportFinsetᶜ := by
     intro ω hω
     rw [Finset.mem_compl]
     intro h
@@ -107,8 +107,8 @@ theorem exists_pumpE (S : Sig36 X t J n e E D) (hPump : Sol78.AlternatingPumpUpI
     · intro ω hω
       refine hDFc ?_
       by_contra hωF
-      exact (Perm.mem_support.mp hω) (hFs ⟨x, hxJ⟩ hx ω hωF)
-  have hperf : ⁅L₀, L₀⁆ = L₀ := UnbalancedCorr.commutator_eq_of_isPComponent hL₀C hL₀pc
+      exact (Perm.mem_supportFinset_iff.mp hω) (hFs ⟨x, hxJ⟩ hx ω hωF)
+  have hperf : ⁅L₀, L₀⁆ = L₀ := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hL₀C hL₀pc
   have hL₀q : Nontrivial (↥L₀ ⧸ pPrimeCore 2 ↥L₀) := by
     have : Nontrivial (Fin (n - 4)) := Fin.nontrivial_iff_two_le.mpr (by omega)
     have : Nontrivial (alternatingGroup (Fin (n - 4))) :=
@@ -126,8 +126,8 @@ theorem exists_pumpE (S : Sig36 X t J n e E D) (hPump : Sol78.AlternatingPumpUpI
   obtain ⟨τ', hτ'k, ψ, hψ⟩ := exists_image_equiv (by omega) hkr (by omega) θN hρN hL₀NN
     (primeResidual_eq_top_of_isPComponent hL₀C hL₀pc) hperf hβ χ hne hcase'
   obtain ⟨DN, hDN4, hDNfix, hDNs⟩ := exists_support_of_mulEquiv_fixAlt (by omega) hβ hτ'k
-    (χ.symm.trans ψ) (DF.subtype (· ∈ (coreImage e he₀J).supportᶜ))
-  have hDYcard : (DF.subtype (· ∈ (coreImage e he₀J).supportᶜ)).card = 4 := by
+    (χ.symm.trans ψ) (DF.subtype (· ∈ (coreImage e he₀J).supportFinsetᶜ))
+  have hDYcard : (DF.subtype (· ∈ (coreImage e he₀J).supportFinsetᶜ)).card = 4 := by
     rw [Finset.card_subtype, Finset.filter_true_of_mem (fun ω hω => hDFc hω), hDF]
   refine ⟨L₀, F, N, r, θN, ρN, τ', DN, ⟨hL₀J.trans inf_le_left, hL₀C, hL₀pc, hFL₀, hF4,
     hFsq, ⟨DF, hDF, hFs⟩, hNC, hNpc, hL₀N, hL₀NN, hkr, hrn, hρN, hcase, hτ'k, ⟨ψ, hψ⟩,
@@ -135,9 +135,9 @@ theorem exists_pumpE (S : Sig36 X t J n e E D) (hPump : Sol78.AlternatingPumpUpI
   intro x hx ω hω
   have hxL₀ : x ∈ L₀ := hFL₀ hx
   have hxJ : x ∈ J := hFJ hx
-  have hχx : ∀ y ∉ DF.subtype (· ∈ (coreImage e he₀J).supportᶜ),
+  have hχx : ∀ y ∉ DF.subtype (· ∈ (coreImage e he₀J).supportFinsetᶜ),
       ((χ ((⟨x, hxL₀⟩ : ↥L₀) : ↥L₀ ⧸ pPrimeCore 2 ↥L₀) : alternatingGroup _) :
-        Perm ↥((coreImage e he₀J).supportᶜ : Finset (Fin n))) y = y := by
+        Perm ↥((coreImage e he₀J).supportFinsetᶜ : Finset (Fin n))) y = y := by
     intro y hy
     rw [Finset.mem_subtype] at hy
     have h1 := congrArg (fun p : Perm (Fin n) => p y.1) (hχ ⟨x, hxL₀⟩ hxJ)

@@ -263,7 +263,7 @@ theorem rho_embed3GL_mem_statedOmega (H : HypForm r M F) (hr : 3 ≤ r) {Q : (Fi
     exact H.rho_isometry _ v
   have hperf : (⁅(⊤ : Subgroup (SpecialLinearGroup (Fin 3) F)), ⊤⁆ :
       Subgroup (SpecialLinearGroup (Fin 3) F)) = ⊤ :=
-    (CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := F) (n := 3)
+    (ClassicalModels.specialLinear_isPerfect_of_three_le (K := F) (n := 3)
       le_rfl).commutator_eq_top
   have hmem : φ ⟨g, hg⟩ ∈ StatedOmega Q := by
     have hx : φ ⟨g, hg⟩ ∈ (⁅(⊤ : Subgroup (SpecialLinearGroup (Fin 3) F)), ⊤⁆ :

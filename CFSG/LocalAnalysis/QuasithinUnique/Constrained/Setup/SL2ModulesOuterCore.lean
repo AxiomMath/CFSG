@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesOuterAut
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesOuterTransport
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesFourModules
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -60,10 +62,6 @@ theorem numerics_nontrivial {s d m' n : ℕ} (hs : 1 ≤ s) (hd : 1 ≤ d) (hm :
   rw [hr_eq] at h1
   simp at h1
   omega
-
-theorem le_of_two_pow_le_mul {a b c : ℕ} (h : 2 ^ a ≤ 2 ^ b * 2 ^ c) : a ≤ b + c := by
-  rw [← pow_add] at h
-  exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h
 
 end Numerics
 
@@ -249,7 +247,7 @@ theorem outer_core {n : ℕ} (hn : 2 ≤ n) {F : Type*} [Field F] [Fintype F]
       rw [hW, hCa2] at h1
       have h2 : 2 ^ (d * 2 ^ (2 * m')) ≤ 2 ^ 1 * 2 ^ (d * (2 ^ m' * (2 ^ m' + 1) / 2)) := by
         simpa using h1
-      have h3 := le_of_two_pow_le_mul h2
+      have h3 := exp_le_of_pow_le h2
       obtain ⟨hd, hm⟩ := numerics_trivial hd1 hm1 h3
       subst hd hm
       refine ⟨?_, rfl, rfl⟩
@@ -270,7 +268,7 @@ theorem outer_core {n : ℕ} (hn : 2 ≤ n) {F : Type*} [Field F] [Fintype F]
             rwa [hρU_val] at h5
       rw [hW, hCb, hDcard, ← pow_mul, hm'] at h1
       have h2 : 2 ^ (d * 2 ^ (2 * m')) ≤ 2 ^ (s + 1) * 2 ^ (d * 2 ^ (2 * m' - 1)) := h1
-      exact numerics_nontrivial hs1 hd1 hm1 hns hrn horb (le_of_two_pow_le_mul h2)
+      exact numerics_nontrivial hs1 hd1 hm1 hns hrn horb (exp_le_of_pow_le h2)
   obtain ⟨hn2, hd, hm⟩ := hnum
   subst hd hm
   have hDcard2 : Nat.card (EndRing ρ) = 2 := by rw [hDcard]; norm_num

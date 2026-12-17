@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.VisCert.CyclicSpanVis
 public import CFSG.Monster.Visible.Faithful
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -32,8 +33,6 @@ instance finite_L2 : Finite L2 := Nat.finite_of_card_ne_zero (by
 theorem isPGroup_multiplicative_C : IsPGroup 2 (Multiplicative C) :=
   IsPGroup.of_card (n := 12) ((Nat.card_congr Multiplicative.toAdd).trans natCard_C)
 
-theorem zmod_two_cases : ∀ t : ZMod 2, t = 0 ∨ t = 1 := by decide
-
 theorem twoΩCls_mem_of_sign_invariant {W : Submodule (ZMod 2) L2}
     (hW : ∀ a : C, ∀ w ∈ W, modTwoEnd (gO a) w ∈ W) (hne : W ≠ ⊥) : twoΩCls ∈ W := by
   let _ := signAct W hW
@@ -56,7 +55,7 @@ theorem twoΩCls_mem_of_sign_invariant {W : Submodule (ZMod 2) L2}
   rw [signFixed_eq_span, Submodule.mem_span_singleton] at hvfix
   obtain ⟨c, hc⟩ := hvfix
   have hc1 : c = 1 := by
-    rcases zmod_two_cases c with h | h
+    rcases CFSG.zmod2_cases c with h | h
     · exfalso
       apply hv0
       apply Subtype.ext

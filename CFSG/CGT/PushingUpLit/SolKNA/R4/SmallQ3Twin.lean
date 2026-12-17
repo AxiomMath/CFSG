@@ -11,6 +11,7 @@ public import CFSG.GH74.GLS.Stage1.Main.Gen4NoL34Proof
 public import CFSG.GH74.Generic.GKFFinal
 public import CFSG.GH74.Generic.S1.Exo.NbCenterClasses
 public import CFSG.LocalAnalysis.ComponentClassification.GoldschmidtTDGriess
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -26,7 +27,7 @@ theorem noCentralTwinR_of_gh74
   intro Y _ _ R S t hd hc hE2 hQ hsmall c hcN hc1 y hy
   have hq8 := exists_q8Emb (by omega) hd hc.1
   have hH := twinHyp_fstar_R hd hc hE2 hsmall
-  have : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hq := isQuasisimple_fstar hQ
   have hZ2 := isPGroup_center_fstar_R hc
   have hne : Subgroup.center ↥(genFittingFStar Y) ≠ ⊥ := by
@@ -53,7 +54,7 @@ theorem noCentralTwinR_of_gh74
     · rcases hL with ⟨F, _, _, hF4, ⟨e⟩⟩ | ⟨q, F, _, _, hFq, hq4, ⟨e⟩⟩
       · have hodd : Odd (Nat.card F) := Nat.odd_iff.2 (by omega)
         exact hH.good_of_model hodd (model_frame (ModelData.lin F)
-          (GH74.L5U5.two_ne_zero_of_odd_card hodd) (lin_sl2_equiv_H2 F)) lin_frame3
+          (Models.two_ne_zero_of_odd_natCard hodd) (lin_sl2_equiv_H2 F)) lin_frame3
           (fun u hu huc => lin_conj hF4 hu huc) (sl4FrameOuterQ8Free_holds F hF4) e
       · obtain ⟨p, f, hp, hchar, rfl⟩ := exists_prime_pow_of_card_eq_sq hFq
         obtain ⟨e2⟩ := nonempty_sl2_equiv_uni_H2 hFq
@@ -64,10 +65,10 @@ theorem noCentralTwinR_of_gh74
           rw [hFq]
           exact (Nat.odd_iff.2 (by omega : p ^ f % 2 = 1)).pow
         exact hH.good_of_model hodd' (model_frame (ModelData.uni hFq)
-          (GH74.L5U5.two_ne_zero_of_odd_card hoddF) e2)
+          (Models.two_ne_zero_of_odd_natCard hoddF) e2)
           (fun h3 => absurd h3 (by rw [card_fixedSubfield hFq]; omega))
           (fun u hu huc => uni_conj hFq hq4 hu huc) (su4FrameOuterQ8Free_holds F p f hFq hq4) e
-    · exact hH.good_of_model hodd (sp4_frame (GH74.L5U5.two_ne_zero_of_odd_card hodd)) sp4_frame3
+    · exact hH.good_of_model hodd (sp4_frame (Models.two_ne_zero_of_odd_natCard hodd)) sp4_frame3
         (fun u hu huc => sp4_conj hodd hu huc) (sp4FrameOuterQ8Free_holds F hodd) e
   exact not_goodThreeElement_of_four_le hr hd hc.1 hgood
 

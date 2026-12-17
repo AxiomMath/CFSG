@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitDefs
 public import CFSG.LocalAnalysis.StandardType.GGSLBstarFrame
 public import CFSG.LocalAnalysis.StandardType.GGRoundFourSmallALinearBlock
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -23,8 +24,8 @@ theorem exists_mem_ggInducedPairs {φ : Matrix.SpecialLinearGroup (Fin (m + 1)) 
     (hb : ∀ s, b * φ s * b⁻¹ = φ (SLRep.slConj (m + 1) F D s)) :
     ∃ d : Fin (m + 1) → Fˣ, (∀ k, (d k : F) = t k) ∧
       (b, InnerDiagA.diagGL d) ∈ LinFusion.ggInducedPairs φ := by
-  refine ⟨fun k => Units.mk0 (t k) (SLRep.ne_zero_of_diagonal hD k), fun k => rfl, ?_⟩
-  have hDd : InnerDiagA.diagGL (fun k => Units.mk0 (t k) (SLRep.ne_zero_of_diagonal hD k)) = D := by
+  refine ⟨fun k => Units.mk0 (t k) (ne_zero_of_diagonal hD k), fun k => rfl, ?_⟩
+  have hDd : InnerDiagA.diagGL (fun k => Units.mk0 (t k) (ne_zero_of_diagonal hD k)) = D := by
     apply Units.ext
     rw [InnerDiagA.coe_diagGL, hD]
     rfl

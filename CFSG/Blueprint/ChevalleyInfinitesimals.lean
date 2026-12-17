@@ -64,11 +64,7 @@ open Classical in
 
 variable {τ R}
 
-private theorem rootVec_of_isRoot {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
-    rootVec τ R β = Finsupp.single (Sum.inr ⟨β, hβ⟩) 1 :=
-  dite_eq_left hβ
-
-private theorem rootVec_of_not_isRoot {β : Fin τ.rank → ℤ} (hβ : ¬IsRoot τ β) :
+public theorem rootVec_of_not_isRoot {β : Fin τ.rank → ℤ} (hβ : ¬IsRoot τ β) :
     rootVec τ R β = 0 :=
   dite_eq_right hβ
 
@@ -117,12 +113,12 @@ theorem infE_hVec (i j : Fin τ.rank) :
   rw [infE, Finsupp.linearCombination_single, one_smul]
 
 theorem infE_rootVec_single (i : Fin τ.rank) : infE τ R i (rootVec τ R (Pi.single i 1)) = 0 := by
-  rw [rootVec_of_isRoot (isRoot_single τ i), infE, Finsupp.linearCombination_single, one_smul]
+  rw [rootVec_eq_basisVec_of_isRoot (isRoot_single τ i), infE, Finsupp.linearCombination_single, one_smul]
   exact ite_eq_left rfl
 
 theorem infE_rootVec_neg_single (i : Fin τ.rank) :
     infE τ R i (rootVec τ R (-Pi.single i 1)) = hVec τ R i := by
-  rw [rootVec_of_isRoot (isRoot_neg_single τ i), infE, Finsupp.linearCombination_single,
+  rw [rootVec_eq_basisVec_of_isRoot (isRoot_neg_single τ i), infE, Finsupp.linearCombination_single,
     one_smul]
   exact (ite_eq_right (single_ne_neg_single i).symm).trans (ite_eq_left rfl)
 
@@ -130,7 +126,7 @@ theorem infE_rootVec_of_ne (i : Fin τ.rank) {α : Fin τ.rank → ℤ} (hα : I
     (h₁ : α ≠ Pi.single i 1) (h₂ : α ≠ -Pi.single i 1) :
     infE τ R i (rootVec τ R α) =
       ((stringDown τ i α + 1 : ℕ) : R) • rootVec τ R (α + Pi.single i 1) := by
-  rw [rootVec_of_isRoot hα, infE, Finsupp.linearCombination_single, one_smul]
+  rw [rootVec_eq_basisVec_of_isRoot hα, infE, Finsupp.linearCombination_single, one_smul]
   exact (ite_eq_right h₁).trans (ite_eq_right h₂)
 
 theorem infF_hVec (i j : Fin τ.rank) :
@@ -140,20 +136,20 @@ theorem infF_hVec (i j : Fin τ.rank) :
 
 theorem infF_rootVec_neg_single (i : Fin τ.rank) :
     infF τ R i (rootVec τ R (-Pi.single i 1)) = 0 := by
-  rw [rootVec_of_isRoot (isRoot_neg_single τ i), infF, Finsupp.linearCombination_single,
+  rw [rootVec_eq_basisVec_of_isRoot (isRoot_neg_single τ i), infF, Finsupp.linearCombination_single,
     one_smul]
   exact ite_eq_left rfl
 
 theorem infF_rootVec_single (i : Fin τ.rank) :
     infF τ R i (rootVec τ R (Pi.single i 1)) = hVec τ R i := by
-  rw [rootVec_of_isRoot (isRoot_single τ i), infF, Finsupp.linearCombination_single, one_smul]
+  rw [rootVec_eq_basisVec_of_isRoot (isRoot_single τ i), infF, Finsupp.linearCombination_single, one_smul]
   exact (ite_eq_right (single_ne_neg_single i)).trans (ite_eq_left rfl)
 
 theorem infF_rootVec_of_ne (i : Fin τ.rank) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
     (h₁ : α ≠ Pi.single i 1) (h₂ : α ≠ -Pi.single i 1) :
     infF τ R i (rootVec τ R α) =
       ((stringUp τ i α + 1 : ℕ) : R) • rootVec τ R (α - Pi.single i 1) := by
-  rw [rootVec_of_isRoot hα, infF, Finsupp.linearCombination_single, one_smul]
+  rw [rootVec_eq_basisVec_of_isRoot hα, infF, Finsupp.linearCombination_single, one_smul]
   exact (ite_eq_right h₂).trans (ite_eq_right h₁)
 
 theorem xCoeff_hVec (i j : Fin τ.rank) (k : ℕ) :
@@ -166,7 +162,7 @@ theorem xCoeff_hVec (i j : Fin τ.rank) (k : ℕ) :
 theorem xCoeff_rootVec_single (i : Fin τ.rank) (k : ℕ) :
     xCoeff τ R i k (rootVec τ R (Pi.single i 1)) =
       if k = 0 then rootVec τ R (Pi.single i 1) else 0 := by
-  rw [rootVec_of_isRoot (isRoot_single τ i), xCoeff, Finsupp.linearCombination_single, one_smul]
+  rw [rootVec_eq_basisVec_of_isRoot (isRoot_single τ i), xCoeff, Finsupp.linearCombination_single, one_smul]
   exact ite_eq_left rfl
 
 theorem xCoeff_rootVec_neg_single (i : Fin τ.rank) (k : ℕ) :
@@ -174,7 +170,7 @@ theorem xCoeff_rootVec_neg_single (i : Fin τ.rank) (k : ℕ) :
       if k = 0 then rootVec τ R (-Pi.single i 1)
       else if k = 1 then hVec τ R i
       else if k = 2 then rootVec τ R (Pi.single i 1) else 0 := by
-  rw [rootVec_of_isRoot (isRoot_neg_single τ i), xCoeff, Finsupp.linearCombination_single,
+  rw [rootVec_eq_basisVec_of_isRoot (isRoot_neg_single τ i), xCoeff, Finsupp.linearCombination_single,
     one_smul]
   exact (ite_eq_right (single_ne_neg_single i).symm).trans (ite_eq_left rfl)
 
@@ -182,7 +178,7 @@ theorem xCoeff_rootVec_of_ne (i : Fin τ.rank) (k : ℕ) {α : Fin τ.rank → �
     (h₁ : α ≠ Pi.single i 1) (h₂ : α ≠ -Pi.single i 1) :
     xCoeff τ R i k (rootVec τ R α) =
       ((stringDown τ i α + k).choose k : R) • rootVec τ R (α + (k : ℤ) • Pi.single i 1) := by
-  rw [rootVec_of_isRoot hα, xCoeff, Finsupp.linearCombination_single, one_smul]
+  rw [rootVec_eq_basisVec_of_isRoot hα, xCoeff, Finsupp.linearCombination_single, one_smul]
   exact (ite_eq_right h₁).trans (ite_eq_right h₂)
 
 theorem yCoeff_hVec (i j : Fin τ.rank) (k : ℕ) :
@@ -195,7 +191,7 @@ theorem yCoeff_hVec (i j : Fin τ.rank) (k : ℕ) :
 theorem yCoeff_rootVec_neg_single (i : Fin τ.rank) (k : ℕ) :
     yCoeff τ R i k (rootVec τ R (-Pi.single i 1)) =
       if k = 0 then rootVec τ R (-Pi.single i 1) else 0 := by
-  rw [rootVec_of_isRoot (isRoot_neg_single τ i), yCoeff, Finsupp.linearCombination_single,
+  rw [rootVec_eq_basisVec_of_isRoot (isRoot_neg_single τ i), yCoeff, Finsupp.linearCombination_single,
     one_smul]
   exact ite_eq_left rfl
 
@@ -204,14 +200,14 @@ theorem yCoeff_rootVec_single (i : Fin τ.rank) (k : ℕ) :
       if k = 0 then rootVec τ R (Pi.single i 1)
       else if k = 1 then hVec τ R i
       else if k = 2 then rootVec τ R (-Pi.single i 1) else 0 := by
-  rw [rootVec_of_isRoot (isRoot_single τ i), yCoeff, Finsupp.linearCombination_single, one_smul]
+  rw [rootVec_eq_basisVec_of_isRoot (isRoot_single τ i), yCoeff, Finsupp.linearCombination_single, one_smul]
   exact (ite_eq_right (single_ne_neg_single i)).trans (ite_eq_left rfl)
 
 theorem yCoeff_rootVec_of_ne (i : Fin τ.rank) (k : ℕ) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
     (h₁ : α ≠ Pi.single i 1) (h₂ : α ≠ -Pi.single i 1) :
     yCoeff τ R i k (rootVec τ R α) =
       ((stringUp τ i α + k).choose k : R) • rootVec τ R (α - (k : ℤ) • Pi.single i 1) := by
-  rw [rootVec_of_isRoot hα, yCoeff, Finsupp.linearCombination_single, one_smul]
+  rw [rootVec_eq_basisVec_of_isRoot hα, yCoeff, Finsupp.linearCombination_single, one_smul]
   exact (ite_eq_right h₂).trans (ite_eq_right h₁)
 
 private theorem xOp_hVec (i j : Fin τ.rank) (c : R) :
@@ -222,13 +218,13 @@ private theorem xOp_hVec (i j : Fin τ.rank) (c : R) :
 
 private theorem xOp_rootVec_single (i : Fin τ.rank) (c : R) :
     xOp τ R i c (rootVec τ R (Pi.single i 1)) = rootVec τ R (Pi.single i 1) := by
-  rw [rootVec_of_isRoot (isRoot_single τ i), xOp, Finsupp.linearCombination_single, one_smul]
+  rw [rootVec_eq_basisVec_of_isRoot (isRoot_single τ i), xOp, Finsupp.linearCombination_single, one_smul]
   exact ite_eq_left rfl
 
 private theorem xOp_rootVec_neg_single (i : Fin τ.rank) (c : R) :
     xOp τ R i c (rootVec τ R (-Pi.single i 1)) =
       rootVec τ R (-Pi.single i 1) + c • hVec τ R i + c ^ 2 • rootVec τ R (Pi.single i 1) := by
-  rw [rootVec_of_isRoot (isRoot_neg_single τ i), xOp, Finsupp.linearCombination_single,
+  rw [rootVec_eq_basisVec_of_isRoot (isRoot_neg_single τ i), xOp, Finsupp.linearCombination_single,
     one_smul]
   exact (ite_eq_right (single_ne_neg_single i).symm).trans (ite_eq_left rfl)
 
@@ -238,7 +234,7 @@ private theorem xOp_rootVec_of_ne (i : Fin τ.rank) (c : R) {α : Fin τ.rank �
       ∑ k ∈ Finset.range (stringUp τ i α + 1),
         (((stringDown τ i α + k).choose k : R) * c ^ k) •
           rootVec τ R (α + (k : ℤ) • Pi.single i 1) := by
-  rw [rootVec_of_isRoot hα, xOp, Finsupp.linearCombination_single, one_smul]
+  rw [rootVec_eq_basisVec_of_isRoot hα, xOp, Finsupp.linearCombination_single, one_smul]
   exact (ite_eq_right h₁).trans (ite_eq_right h₂)
 
 private theorem yOp_hVec (i j : Fin τ.rank) (c : R) :
@@ -249,14 +245,14 @@ private theorem yOp_hVec (i j : Fin τ.rank) (c : R) :
 
 private theorem yOp_rootVec_neg_single (i : Fin τ.rank) (c : R) :
     yOp τ R i c (rootVec τ R (-Pi.single i 1)) = rootVec τ R (-Pi.single i 1) := by
-  rw [rootVec_of_isRoot (isRoot_neg_single τ i), yOp, Finsupp.linearCombination_single,
+  rw [rootVec_eq_basisVec_of_isRoot (isRoot_neg_single τ i), yOp, Finsupp.linearCombination_single,
     one_smul]
   exact ite_eq_left rfl
 
 private theorem yOp_rootVec_single (i : Fin τ.rank) (c : R) :
     yOp τ R i c (rootVec τ R (Pi.single i 1)) =
       rootVec τ R (Pi.single i 1) + c • hVec τ R i + c ^ 2 • rootVec τ R (-Pi.single i 1) := by
-  rw [rootVec_of_isRoot (isRoot_single τ i), yOp, Finsupp.linearCombination_single, one_smul]
+  rw [rootVec_eq_basisVec_of_isRoot (isRoot_single τ i), yOp, Finsupp.linearCombination_single, one_smul]
   exact (ite_eq_right (single_ne_neg_single i)).trans (ite_eq_left rfl)
 
 private theorem yOp_rootVec_of_ne (i : Fin τ.rank) (c : R) {α : Fin τ.rank → ℤ}
@@ -265,7 +261,7 @@ private theorem yOp_rootVec_of_ne (i : Fin τ.rank) (c : R) {α : Fin τ.rank �
       ∑ k ∈ Finset.range (stringDown τ i α + 1),
         (((stringUp τ i α + k).choose k : R) * c ^ k) •
           rootVec τ R (α - (k : ℤ) • Pi.single i 1) := by
-  rw [rootVec_of_isRoot hα, yOp, Finsupp.linearCombination_single, one_smul]
+  rw [rootVec_eq_basisVec_of_isRoot hα, yOp, Finsupp.linearCombination_single, one_smul]
   exact (ite_eq_right h₂).trans (ite_eq_right h₁)
 
 theorem xOp_eq_sum_xCoeff (i : Fin τ.rank) (c : R) :
@@ -278,7 +274,7 @@ theorem xOp_eq_sum_xCoeff (i : Fin τ.rank) (c : R) :
     simp only [xOp_hVec, xCoeff_hVec, Finset.sum_range_succ, Finset.sum_range_zero]
     simp only [OfNat.ofNat_ne_zero, OfNat.ofNat_ne_one, one_ne_zero, ite_true, ite_false]
     module
-  · rw [← rootVec_of_isRoot hα]
+  · rw [← rootVec_eq_basisVec_of_isRoot hα]
     by_cases h₁ : α = Pi.single i 1
     · subst h₁
       simp [xOp_rootVec_single, xCoeff_rootVec_single]
@@ -303,7 +299,7 @@ theorem yOp_eq_sum_yCoeff (i : Fin τ.rank) (c : R) :
     simp only [yOp_hVec, yCoeff_hVec, Finset.sum_range_succ, Finset.sum_range_zero]
     simp only [OfNat.ofNat_ne_zero, OfNat.ofNat_ne_one, one_ne_zero, ite_true, ite_false]
     module
-  · rw [← rootVec_of_isRoot hα]
+  · rw [← rootVec_eq_basisVec_of_isRoot hα]
     by_cases h₂ : α = -Pi.single i 1
     · subst h₂
       simp [yOp_rootVec_neg_single, yCoeff_rootVec_neg_single]
@@ -336,7 +332,7 @@ theorem infE_mul_xCoeff (i : Fin τ.rank) (k : ℕ) :
     · simp [infE_hVec]
     · simp [infE_rootVec_single]
     · simp
-  · rw [← rootVec_of_isRoot hα]
+  · rw [← rootVec_eq_basisVec_of_isRoot hα]
     by_cases h₁ : α = Pi.single i 1
     · subst h₁
       rw [xCoeff_rootVec_single, xCoeff_rootVec_single]
@@ -375,7 +371,7 @@ theorem infF_mul_yCoeff (i : Fin τ.rank) (k : ℕ) :
     · simp [infF_hVec]
     · simp [infF_rootVec_neg_single]
     · simp
-  · rw [← rootVec_of_isRoot hα]
+  · rw [← rootVec_eq_basisVec_of_isRoot hα]
     by_cases h₂ : α = -Pi.single i 1
     · subst h₂
       rw [yCoeff_rootVec_neg_single, yCoeff_rootVec_neg_single]
@@ -407,7 +403,7 @@ theorem xCoeff_zero (i : Fin τ.rank) : xCoeff τ R i 0 = 1 := by
   rcases b with j | ⟨α, hα⟩
   · change xCoeff τ R i 0 (hVec τ R j) = hVec τ R j
     rw [xCoeff_hVec, ite_eq_left rfl]
-  · rw [← rootVec_of_isRoot hα]
+  · rw [← rootVec_eq_basisVec_of_isRoot hα]
     by_cases h₁ : α = Pi.single i 1
     · subst h₁
       rw [xCoeff_rootVec_single, ite_eq_left rfl]
@@ -423,7 +419,7 @@ theorem yCoeff_zero (i : Fin τ.rank) : yCoeff τ R i 0 = 1 := by
   rcases b with j | ⟨α, hα⟩
   · change yCoeff τ R i 0 (hVec τ R j) = hVec τ R j
     rw [yCoeff_hVec, ite_eq_left rfl]
-  · rw [← rootVec_of_isRoot hα]
+  · rw [← rootVec_eq_basisVec_of_isRoot hα]
     by_cases h₂ : α = -Pi.single i 1
     · subst h₂
       rw [yCoeff_rootVec_neg_single, ite_eq_left rfl]
@@ -439,7 +435,7 @@ theorem xCoeff_eq_zero (i : Fin τ.rank) {k : ℕ} (hk : 4 ≤ k) : xCoeff τ R 
   rcases b with j | ⟨α, hα⟩
   · change xCoeff τ R i k (hVec τ R j) = 0
     rw [xCoeff_hVec, ite_eq_right (show k ≠ 0 by omega), ite_eq_right (show k ≠ 1 by omega)]
-  · rw [← rootVec_of_isRoot hα]
+  · rw [← rootVec_eq_basisVec_of_isRoot hα]
     by_cases h₁ : α = Pi.single i 1
     · subst h₁
       rw [xCoeff_rootVec_single, ite_eq_right (show k ≠ 0 by omega)]
@@ -457,7 +453,7 @@ theorem yCoeff_eq_zero (i : Fin τ.rank) {k : ℕ} (hk : 4 ≤ k) : yCoeff τ R 
   rcases b with j | ⟨α, hα⟩
   · change yCoeff τ R i k (hVec τ R j) = 0
     rw [yCoeff_hVec, ite_eq_right (show k ≠ 0 by omega), ite_eq_right (show k ≠ 1 by omega)]
-  · rw [← rootVec_of_isRoot hα]
+  · rw [← rootVec_eq_basisVec_of_isRoot hα]
     by_cases h₂ : α = -Pi.single i 1
     · subst h₂
       rw [yCoeff_rootVec_neg_single, ite_eq_right (show k ≠ 0 by omega)]
@@ -541,7 +537,7 @@ theorem mapRange_xCoeff_single (i : Fin τ.rank) (k : ℕ) (b : Label τ) :
     · exact mapRange_hVec f j
     · rw [mapRange_natCast_smul, mapRange_rootVec]
     · exact Finsupp.mapRange_zero
-  · rw [← rootVec_of_isRoot (R := R) hα, ← rootVec_of_isRoot (R := S) hα]
+  · rw [← rootVec_eq_basisVec_of_isRoot (R := R) hα, ← rootVec_eq_basisVec_of_isRoot (R := S) hα]
     by_cases h₁ : α = Pi.single i 1
     · subst h₁
       rw [xCoeff_rootVec_single, xCoeff_rootVec_single]
@@ -564,7 +560,7 @@ theorem mapRange_yCoeff_single (i : Fin τ.rank) (k : ℕ) (b : Label τ) :
     · exact mapRange_hVec f j
     · rw [mapRange_natCast_smul, mapRange_rootVec]
     · exact Finsupp.mapRange_zero
-  · rw [← rootVec_of_isRoot (R := R) hα, ← rootVec_of_isRoot (R := S) hα]
+  · rw [← rootVec_eq_basisVec_of_isRoot (R := R) hα, ← rootVec_eq_basisVec_of_isRoot (R := S) hα]
     by_cases h₂ : α = -Pi.single i 1
     · subst h₂
       rw [yCoeff_rootVec_neg_single, yCoeff_rootVec_neg_single]
@@ -585,17 +581,17 @@ open Polynomial
 theorem xOp_X_single_apply (i : Fin τ.rank) (a b : Label τ) :
     xOp τ ℤ[X] i X (Finsupp.single b 1) a =
       ∑ k ∈ Finset.range 4, C (xCoeff τ ℤ i k (Finsupp.single b 1) a) * X ^ k := by
-  rw [xOp_eq_sum_xCoeff, LinearMap.sum_apply, Finsupp.finsetSum_apply]
+  rw [xOp_eq_sum_xCoeff, LinearMap.sum_apply, sum_apply]
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul, mul_comm,
+  rw [LinearMap.smul_apply, smul_apply, smul_eq_mul, mul_comm,
     ← mapRange_xCoeff_single C, Finsupp.mapRange_apply]
 
 theorem yOp_X_single_apply (i : Fin τ.rank) (a b : Label τ) :
     yOp τ ℤ[X] i X (Finsupp.single b 1) a =
       ∑ k ∈ Finset.range 4, C (yCoeff τ ℤ i k (Finsupp.single b 1) a) * X ^ k := by
-  rw [yOp_eq_sum_yCoeff, LinearMap.sum_apply, Finsupp.finsetSum_apply]
+  rw [yOp_eq_sum_yCoeff, LinearMap.sum_apply, sum_apply]
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul, mul_comm,
+  rw [LinearMap.smul_apply, smul_apply, smul_eq_mul, mul_comm,
     ← mapRange_yCoeff_single C, Finsupp.mapRange_apply]
 
 private theorem coeff_sum_range_four (n : ℕ → ℤ) (m : ℕ) :

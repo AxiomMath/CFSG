@@ -132,8 +132,8 @@ theorem commute_gens_of_diag {x g : R} (hx : π x ∈ hypTorus h r 0)
     (hg : g ∈ torusEvenGens h π hc hc0) : Commute x g := by
   obtain ⟨a, d, -, -, hm⟩ := hx
   rcases hg with ⟨i, j, hij, t, rfl⟩ | ⟨k, b, rfl⟩
-  · exact commute_of_conj_eq (conj_hRho_of_diag h hS hm hij t)
-  · exact commute_of_conj_eq (conj_hIota_of_diag h hS hc hc0 hm k b)
+  · exact Monster.B.CTIB.commute_of_conj_eq (conj_hRho_of_diag h hS hm hij t)
+  · exact Monster.B.CTIB.commute_of_conj_eq (conj_hIota_of_diag h hS hc hc0 hm k b)
 
 theorem torusEven_commute {x y : R} (hx : x ∈ torusEven h π hc hc0)
     (hy : y ∈ torusEven h π hc hc0) : Commute x y := by

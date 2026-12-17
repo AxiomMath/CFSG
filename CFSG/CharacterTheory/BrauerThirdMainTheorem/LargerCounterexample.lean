@@ -4,24 +4,13 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.EqualDefectPrincipal
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.LocalBlockExistence
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerReduction
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalImage
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
 open CFSG
 namespace CFSG.BrauerThirdMainTheorem.Helpers
-
-theorem subgroupOf_map_subtype_self {G : Type*} [Group G]
-    (overgroup : Subgroup G) (subgroup : Subgroup overgroup) :
-    (subgroup.map overgroup.subtype).subgroupOf overgroup = subgroup := by
-  ext element
-  change element.val ∈ subgroup.map overgroup.subtype ↔ element ∈ subgroup
-  constructor
-  · intro hmember
-    obtain ⟨factor, hfactor, hequal⟩ := Subgroup.mem_map.mp hmember
-    have hequal' : factor = element := Subtype.ext hequal
-    exact hequal' ▸ hfactor
-  · intro hmember
-    exact Subgroup.mem_map.mpr ⟨element, hmember, rfl⟩
 
 theorem normalizer_counterexample_larger
     (prime : ℕ) (hprime : prime.Prime) (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
@@ -98,7 +87,7 @@ theorem normalizer_counterexample_larger
     have hequivalence : ∀ element : normalizer, element ∈ defect ↔ element.val ∈ larger := by
       intro element
       change element ∈ defect ↔ element ∈ larger.subgroupOf normalizer
-      rw [subgroupOf_map_subtype_self]
+      rw [subgroupOf_subtype_map]
     rw [hequivalence, hequivalence]
     exact Subgroup.mem_normalizer_iff.mp (hovergroupNormalizer hmember) factor.val
   obtain ⟨localBlock, hlocalBlock, hlocalCorr⟩ := localBlock_exists_of_subconjugate_defect
@@ -146,7 +135,7 @@ theorem normalizer_counterexample_larger
     ext element
     have hequal := brauerProj_transitive subgroup larger normalizer overgroup hsubgroupLarger
       hlargerNormalizer hovergroupSmallNormalizer coefficients (equivalence element)
-    have hdefectEq : larger.subgroupOf normalizer = defect := subgroupOf_map_subtype_self normalizer defect
+    have hdefectEq : larger.subgroupOf normalizer = defect := subgroupOf_subtype_map normalizer defect
     rw [hdefectEq] at hequal
     exact hequal
   rw [hprojection] at hsecond

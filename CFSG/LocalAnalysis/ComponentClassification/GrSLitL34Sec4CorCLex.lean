@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UGSChainNormalizerSylow
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4CorCCentral
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -21,14 +22,14 @@ variable {X : Type} [Group X]
 theorem Config.index_eq {a : X} {J E : Subgroup X} (h : Config a J E) :
     (pPrimeCore 2 J).index = 2520 := by
   obtain ⟨e7⟩ := h.equiv
-  rw [index_eq_card, Nat.card_congr e7.toEquiv, GSThmB.card_alternatingGroup_seven]
+  rw [index_eq_card, Nat.card_congr e7.toEquiv, card_alt7]
 
 theorem wCore_map (φ : X ≃* X) (E : Subgroup X) :
     wCore (E.map φ.toMonoidHom) = (wCore E).map φ.toMonoidHom := by
   have hO : ∀ e : X, (pPrimeCore 2 (centralizer ({φ e} : Set X))).map
       (centralizer ({φ e} : Set X)).subtype = ((pPrimeCore 2 (centralizer ({e} : Set X))).map
       (centralizer ({e} : Set X)).subtype).map φ.toMonoidHom := fun e => by
-    rw [UGSChain.map_map_pPrimeCore, UGSChain.map_centralizer_singleton]
+    rw [GSLit.map_map_pPrimeCore, Wreathed.ReducedInvolution.centralizer_map_mulEquiv]
   ext y
   rw [mem_map_equiv]
   simp only [wCore, mem_iInf]
@@ -54,11 +55,11 @@ theorem Config.conj {a : X} {J E : Subgroup X} (h : Config a J E) {g : X}
       _ = g⁻¹ * (g * a) := by rw [hga]
       _ = a := by group
   have hCφ : (centralizer ({a} : Set X)).map φ.toMonoidHom = centralizer ({a} : Set X) := by
-    rw [UGSChain.map_centralizer_singleton, hφa]
+    rw [Wreathed.ReducedInvolution.centralizer_map_mulEquiv, hφa]
   obtain ⟨e4⟩ := h.four
   refine ⟨h.orderOf_eq, h.le_centralizer, h.isPComponent, h.equiv, fun y hy => ?_,
     ⟨(E.equivMapOfInjective φ.toMonoidHom φ.injective).symm.trans e4⟩, ?_⟩
-  · rw [mem_conjugate_iff] at hy
+  · rw [SolAltLit.mem_conjugate_iff_conj] at hy
     have h1 := mul_mem (mul_mem (inv_mem hg) (h.le_H hy)) hg
     rwa [show g⁻¹ * (g * y * g⁻¹) * g = y by group] at h1
   · have hW : centralizer ({a} : Set X) ⊓ wCore (conjugate E g) =

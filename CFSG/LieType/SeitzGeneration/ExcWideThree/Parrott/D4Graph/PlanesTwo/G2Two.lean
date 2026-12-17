@@ -9,6 +9,7 @@ public import CFSG.HardMathSupport.Seitz.G2Anisotropic.UnitaryEmbedding.QuadExt
 public import CFSG.RankThree.SteinbergR3EEvenQuadraticSL2Fixed
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.Defs
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.EvenClass
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -169,7 +170,7 @@ theorem closure_eq_top_short_two (hK : Nat.card K = 2) {A : SL2 K} (hA3 : sl2Sho
 
 theorem pairGenAt_d4Graph_one_two (hK : Nat.card K = 2) : PairGenAt (d4Graph K 1) := by
   intro x hx3 hx1 hγx
-  have h2 : (2 : K) = 0 := two_eq_zero_of_card_two' hK
+  have h2 : (2 : K) = 0 := HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hK
   set Φ := fixSubgroupEquivG2Two K h2
   set y : ↥(fixSubgroup (d4Graph K 1)) := ⟨x, mem_fixSubgroup.2 hγx⟩
   have hy3 : y ^ 3 = 1 := Subtype.ext (by simp [y, hx3])

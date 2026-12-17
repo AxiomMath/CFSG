@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSPLZeroIaThreePairLift
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSPLZeroIaThreeNoSz
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieReduced
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -145,7 +146,7 @@ theorem exists_pair_czLift (hRC : D1ReducedCentralizer 3 P' M z Pbar KC)
     exact h1
   have hc'Z : (c : D1CzQuot 3 z) ∈ Subgroup.normalizer (Zc : Set (D1CzQuot 3 z)) := by
     rw [← hVder]
-    exact mem_normalizer_commutator_of_mem_normalizer hc'V.2
+    exact mem_normalizer_commutator_self hc'V.2
   have hnt : ∃ v ∈ V, (c : D1CzQuot 3 z) * v * (c : D1CzQuot 3 z)⁻¹ * v⁻¹ ∉ Zc := by
     refine ⟨(u : D1CzQuot 3 z), by rw [← hT₁]; exact ⟨u, hu, rfl⟩, fun hmem => hcu ?_⟩
     rw [← hZcT] at hmem

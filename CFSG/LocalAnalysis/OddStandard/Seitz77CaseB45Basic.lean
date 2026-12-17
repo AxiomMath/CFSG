@@ -87,51 +87,24 @@ section Residual
 
 variable {G : Type*} [Group G]
 
-theorem perfectResidualOf_le' (H : Subgroup G) : perfectResidualOf H ≤ H :=
-  Subgroup.map_subtype_le _
-
-theorem perfectResidualOf_perfect [Finite G] (H : Subgroup G) :
-    ⁅perfectResidualOf H, perfectResidualOf H⁆ = perfectResidualOf H :=
-  Subgroup.isPerfect_iff.1 (finite_perfectResidualOf_isPerfect H)
-
-theorem le_perfectResidualOf_of_perfect {H Q : Subgroup G} (hQH : Q ≤ H) (hQ : ⁅Q, Q⁆ = Q) :
-    Q ≤ perfectResidualOf H := by
-  have hQ' : ⁅Q.subgroupOf H, Q.subgroupOf H⁆ = Q.subgroupOf H := by
-    apply Subgroup.map_injective H.subtype_injective
-    rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hQH, hQ]
-  have key : ∀ n : ℕ, Q.subgroupOf H ≤ Subgroup.derivedSeries H n := by
-    intro n
-    induction n with
-    | zero => exact le_top
-    | succ n ih =>
-      rw [Subgroup.derivedSeries_succ]
-      calc Q.subgroupOf H = ⁅Q.subgroupOf H, Q.subgroupOf H⁆ := hQ'.symm
-        _ ≤ ⁅Subgroup.derivedSeries H n, Subgroup.derivedSeries H n⁆ := Subgroup.commutator_mono ih ih
-  intro x hx
-  refine ⟨⟨x, hQH hx⟩, ?_, rfl⟩
-  show (⟨x, hQH hx⟩ : H) ∈ ⨅ index, Subgroup.derivedSeries H index
-  rw [Subgroup.mem_iInf]
-  intro n
-  exact key n (Subgroup.mem_subgroupOf.2 hx)
-
 theorem perfectResidualOf_mono [Finite G] {H K : Subgroup G} (h : H ≤ K) :
     perfectResidualOf H ≤ perfectResidualOf K :=
-  le_perfectResidualOf_of_perfect ((perfectResidualOf_le' H).trans h) (perfectResidualOf_perfect H)
+  AGLEmbedding.le_perfectResidualOf_of_perfect' ((perfectResidualOf_le' H).trans h) (QuasithinUnique.Id2519.HSAut.commutator_perfectResidualOf H)
 
 theorem perfectResidualOf_cs [Finite G] (g : G) (H : Subgroup G) :
     perfectResidualOf (cs g H) = cs g (perfectResidualOf H) := by
   apply le_antisymm
   · have h1 : cs g⁻¹ (perfectResidualOf (cs g H)) ≤ perfectResidualOf H := by
-      apply le_perfectResidualOf_of_perfect
+      apply AGLEmbedding.le_perfectResidualOf_of_perfect'
       · calc cs g⁻¹ (perfectResidualOf (cs g H)) ≤ cs g⁻¹ (cs g H) :=
             cs_mono _ (perfectResidualOf_le' _)
           _ = H := cs_inv_cs g H
-      · rw [← cs_commutator, perfectResidualOf_perfect]
+      · rw [← cs_commutator, QuasithinUnique.Id2519.HSAut.commutator_perfectResidualOf]
     have := cs_mono g h1
     rwa [cs_cs_inv] at this
-  · apply le_perfectResidualOf_of_perfect
+  · apply AGLEmbedding.le_perfectResidualOf_of_perfect'
     · exact cs_mono g (perfectResidualOf_le' H)
-    · rw [← cs_commutator, perfectResidualOf_perfect]
+    · rw [← cs_commutator, QuasithinUnique.Id2519.HSAut.commutator_perfectResidualOf]
 
 end Residual
 

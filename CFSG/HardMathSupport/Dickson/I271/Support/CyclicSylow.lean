@@ -58,16 +58,6 @@ theorem card_fixedSubgroupOf_modEq {p : ℕ} [Fact p.Prime] (σ : MulAut K) (hσ
   rw [hfix] at hmod
   exact hmod
 
-theorem exists_fixed_orderOf_eq_prime {p : ℕ} [hp : Fact p.Prime] (σ : MulAut K) (hσ : σ ^ p = 1)
-    (hdvd : p ∣ Nat.card K) : ∃ y : K, orderOf y = p ∧ σ y = y := by
-  have hmod := card_fixedSubgroupOf_modEq (p := p) σ hσ
-  have h0 : p ∣ Nat.card (fixedSubgroupOf σ) := by
-    exact Nat.modEq_zero_iff_dvd.1 (hmod.symm.trans (Nat.modEq_zero_iff_dvd.2 hdvd))
-  obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := fixedSubgroupOf σ) p h0
-  refine ⟨(y : K), ?_, y.2⟩
-  rw [Subgroup.orderOf_coe]
-  exact hy
-
 end Fixed
 
 section RankOne

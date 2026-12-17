@@ -16,6 +16,9 @@ public import CFSG.Sporadic.Schreier.RuCheckOrbLBInputs
 public meta import CFSG.Sporadic.Schreier.RuOrbLDefs
 public import CFSG.Sporadic.Schreier.RuCheckTreeInputs
 public import CFSG.Sporadic.Schreier.RuWitArrays
+import Certificates.Kernel.SporSch.Ru.LA2254Facts
+import Certificates.Kernel.SporSch.Ru.LB2255P
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -35,12 +38,12 @@ theorem ncard_ruRoots :
   rw [e, ncard_setOf_mem_and ruC (fun x => x ^ 2 = ruZ),
     ruC_card_of_count (P := fun g => g ^ 2 = ruZ) (p := ruSqZA) fun t g ht => by
       rw [ruSqZA_iff ht, pow_two]]
-  exact ruOrbLB_check.2.2.1
+  exact CertificateChecks.KernelSporSch.RuLB.facts.2.2.1
 
 theorem ruFibCounts :
     (ruFib (ruRepZ 3)).ncard = 0 ∧ (ruFib (ruRepZ 6)).ncard = 0 ∧
     (ruFib (ruRepZ 11)).ncard = 4 := by
-  have h := ruOrbLB_check.2.2.2
+  have h := CertificateChecks.KernelSporSch.RuLB.facts.2.2.2
   simp only [List.cons.injEq, and_true] at h
   rw [ncard_ruFib_rep, ncard_ruFib_rep, ncard_ruFib_rep]
   exact h
@@ -98,7 +101,7 @@ theorem CTUC_Ru_constrained_second_generator_orbit_count :
     (ruFib (ruRepZ 11)).ncard = 4 ∧
     {x | x ∈ ruP ∧ x ^ 2 = ruZ}.ncard = 816 := by
   refine ⟨ncard_ruT, fun k _ => ruRepZ_mem k, ruZP_eq_iUnion,
-    fun k hk k' hk' h => ruOrb_disjoint hk hk' h, fun k hk t ht => ruOrb_ord14 hk ht, ?_, rfl,
+    fun k hk k' hk' h => CertificateChecks.KernelSporSch.RuLA.ruOrb_disjoint hk hk' h, fun k hk t ht => ruOrb_ord14 hk ht, ?_, rfl,
     ruFibCounts.1, ruFibCounts.2.1, ruFibCounts.2.2, ncard_ruRoots⟩
   intro k hk
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hk

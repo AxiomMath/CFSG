@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.ONanE68Lin3Par
 public import CFSG.Quasithin.Background.ONanE68LieFacts
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -9,13 +10,6 @@ namespace CFSG.Quasithin.E6.E68Proof.Lin3
 
 open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.QuasithinUnique.Lin2.L3Core
-
-theorem exists_finset_card_four {F : Type} [Finite F] (h : 4 ≤ Nat.card F) :
-    ∃ s : Finset F, s.card = 4 := by
-  have := Fintype.ofFinite F
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset F)) (n := 4)
-    (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact h)
-  exact ⟨s, hs⟩
 
 theorem e68Lin3Data_projectiveSL {F : Type} [Field F] [Finite F] [CharP F 2] {n : ℕ}
     (hn : 2 ≤ n) (hcard : Nat.card F = 2 ^ n) :
@@ -31,7 +25,7 @@ theorem e68Lin3Data_projectiveSL {F : Type} [Field F] [Finite F] [CharP F 2] {n 
   refine ⟨?_, fun c hc h3 => four_lt_relIndex hq hc h3, ?_, ?_, ?_, ?_⟩
   · rw [normalizer_projUnitriangular 2]
     rintro _ ⟨A, hA, rfl⟩ _ ⟨B, hB, rfl⟩
-    exact ⟨A * B * A⁻¹ * B⁻¹, comm_mem_unitriangular hA hB, by simp [map_mul, map_inv]⟩
+    exact ⟨A * B * A⁻¹ * B⁻¹, H13.L32A.C.SkPf.comm_mem_unitriangular hA hB, by simp [map_mul, map_inv]⟩
   · rw [← hcard]
     refine Nat.card_congr (Equiv.symm (Equiv.ofBijective
       (fun c : F => (⟨hei 0 0 c, (hroot _).mpr ⟨c, rfl⟩⟩ : omegaCenter (projUnitriangular 3 F)))
@@ -47,6 +41,6 @@ theorem e68Lin3Data_projectiveSL {F : Type} [Field F] [Finite F] [CharP F 2] {n 
     obtain ⟨c, rfl⟩ := (hroot g).mp hg
     exact mem_normalizer_of_comm_hei (hne c hg1) hy
   · intro Y hY hYt
-    exact not_isSolvable_of_between (exists_finset_card_four hq) hY hYt
+    exact not_isSolvable_of_between (exists_finset_four hq) hY hYt
 
 end CFSG.Quasithin.E6.E68Proof.Lin3

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Wielandt.SubgroupRectangular
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -61,7 +62,7 @@ theorem characteristically_simple_solvable_isElementaryAbelian
     (ne_of_gt (show 1 < Nat.card H from Finite.one_lt_card))
   let : Fact p.Prime := ⟨hp⟩
   let T := (powMonoidHom p : H →* H).ker
-  have hTchar : T.Characteristic := CFSG.Wielandt.powMonoidHom_ker_characteristic p
+  have hTchar : T.Characteristic := power_kernel_characteristic p
   have hTnonzero : T ≠ ⊥ := by
     obtain ⟨x, hxorder⟩ := exists_prime_orderOf_dvd_card' p hpdivides
     intro hbot

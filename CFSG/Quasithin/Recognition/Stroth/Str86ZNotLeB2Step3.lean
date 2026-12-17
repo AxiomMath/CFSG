@@ -38,11 +38,11 @@ theorem str86_oTwoUpper_le_of_normal {L1 L2 S C : Subgroup G}
   have hQ2C : Q2 L1 L2 S ≤ Subgroup.normalizer (C : Set G) := le_sup_right.trans hCn
   have hsup : C ⊔ Q2 L1 L2 S = L2 ⊔ Q2 L1 L2 S := by
     rcases eq_or_eq_sup_of_normal_of_isL2Quot hF.toW hn hL2 (sup_le hC le_sup_right)
-      (F1.le_normalizer_sup hCn hHQ2) le_sup_right with h | h
+      (A1a.le_normalizer_sup hCn hHQ2) le_sup_right with h | h
     · exact absurd (h ▸ le_sup_left) hCQ
     · exact h
   have hsub : IsSubnormal C (L2 ⊔ Q2 L1 L2 S) :=
-    A4.subnormal_of_normal hC ((Subgroup.normal_subgroupOf_iff_le_normalizer hC).mpr hCn)
+    A3.subnormal_of_normal hC ((Subgroup.normal_subgroupOf_iff_le_normalizer hC).mpr hCn)
   refine oTwoUpper_le_of_subnormal_mul hsub (pCoreOf_isPGroup 2 (P2 L1 L2 S)) fun x hx => ?_
   rw [← hsup] at hx
   obtain ⟨c, hc, q, hq, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hQ2C).mp hx
@@ -165,7 +165,7 @@ theorem str86_b2_false_of_inf_le_core {L1 L2 S : Subgroup G}
       z ^ 2 = 1 → z ∈ Z2 L1 L2 S := fun z hz hzc hz2 =>
     mem_omegaOneCenterOf hz (fun y hy => Subgroup.mem_centralizer_iff.mp hzc y hy) hz2
   have hQZ : Q2 L1 L2 S = Z2 L1 L2 S :=
-    eq_of_commutator_le_of_fixedPointFree hQ2p (omegaOneCenterOf_le _) hZc hinv hcomm
+    eq_of_commutator_le_of_fixedPointFree hQ2p (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _) hZc hinv hcomm
       (hfree ω hωL hω3)
   have hSQ1 : S ≤ Q1 L1 L2 S := hWS.symm.le.trans (sup_le hWQ1 (hQZ.le.trans hZ))
   have h := str86_relIndex_q1_s hF hSB hk hFc hU3

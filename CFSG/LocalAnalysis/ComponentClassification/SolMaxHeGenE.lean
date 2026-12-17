@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxHeGenP
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxHeGenD
 public import CFSG.LieType.CurtisTits.Recognition
 public import CFSG.Sporadic.HeldB.OuterCentQS
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,7 +17,7 @@ theorem pPrimeCore_heOuterD :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, hq, -⟩ := ctbh_outer_centralizer_derived_quasisimple
   apply le_antisymm
-  · rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq
+  · rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq
       (CFSG.pPrimeCore 2 heOuterD) with h | h
     · exact h
     · exfalso
@@ -26,17 +27,6 @@ theorem pPrimeCore_heOuterD :
   · refine le_sSup ?_
     rw [Set.mem_ofPred_eq]
     exact ⟨inferInstance, by rw [card_center_heOuterD]; norm_num⟩
-
-theorem map_subtype_normalizer {G : Type*} [Group G] {H : Subgroup G} (F : Subgroup H) :
-    (normalizer (F : Set H)).map H.subtype =
-      H ⊓ normalizer ((F.map H.subtype : Subgroup G) : Set G) := by
-  have h1 : F = (F.map H.subtype).comap H.subtype :=
-    (comap_map_eq_self_of_injective H.subtype_injective F).symm
-  have h2 : F.map H.subtype ≤ H.subtype.range := by
-    rw [range_subtype]
-    exact map_subtype_le F
-  conv_lhs => rw [h1, ← comap_normalizer_eq_of_le_range h2]
-  rw [map_comap_eq, range_subtype]
 
 theorem sq_eq_one_of_four {G : Type*} [Group G] {F : Subgroup G}
     (φ : F ≃* Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) : ∀ f ∈ F, f ^ 2 = 1 := by
@@ -70,7 +60,7 @@ theorem genAt_u
     have hKn : ((layerIn heOuterC).subgroupOf heOuterD).Normal := ⟨fun k hk d => by
       rw [mem_subgroupOf] at hk ⊢
       exact conj_mem_layerIn heOuterC (heOuterD_le_C d.2) hk⟩
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq
       ((layerIn heOuterC).subgroupOf heOuterD) with h | h
     · exfalso
       have hab : ⁅layerIn heOuterC, layerIn heOuterC⁆ = ⊥ := by
@@ -176,7 +166,7 @@ theorem genAt_u
     congr 1
   have hb : ι a ∈ heOuterD := hιr ▸ MonoidHom.mem_range.2 ⟨a, rfl⟩
   apply Subgroup.map_injective (f := heP.subtype) heP.subtype_injective
-  rw [Subgroup.map_sup, hLD, map_subtype_normalizer, hFmap, ← MonoidHom.range_eq_map,
+  rw [Subgroup.map_sup, hLD, zjc_map_normalizer, hFmap, ← MonoidHom.range_eq_map,
     Subgroup.range_subtype]
   exact heOuterD_sup_normalizer_conj hb
 

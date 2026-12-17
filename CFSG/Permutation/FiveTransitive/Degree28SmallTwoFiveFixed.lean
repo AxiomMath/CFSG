@@ -33,7 +33,7 @@ theorem global_fixed_eq_three
     rw [Subgroup.orderOf_coe,hz]; norm_num)
   have hsum := z.val.sum_cycleType
   rw [hu,Multiset.sum_replicate,nsmul_eq_mul,Nat.cast_id,Subgroup.orderOf_coe,hz] at hsum
-  have hbound := Finset.card_le_univ z.val.support
+  have hbound := Finset.card_le_univ z.val.supportFinset
   rw [hcard] at hbound
   rw [Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,z.val.sum_cycleType,hcard] at hle ⊢
   omega
@@ -45,11 +45,11 @@ theorem local_fixed_eq_one
   obtain ⟨u,hu⟩ := Equiv.Perm.cycleType_prime_order (σ := z) (by rw [hz]; norm_num)
   have hsum := z.sum_cycleType
   rw [hu,Multiset.sum_replicate,nsmul_eq_mul,Nat.cast_id,hz] at hsum
-  have hbound := Finset.card_le_univ z.support
+  have hbound := Finset.card_le_univ z.supportFinset
   rw [hcard] at hbound
-  have hpos : z.support.card ≠ 0 := by
+  have hpos : z.supportFinset.card ≠ 0 := by
     intro hh
-    have he : z = 1 := Equiv.Perm.card_support_eq_zero.mp hh
+    have he : z = 1 := Equiv.Perm.card_supportFinset_eq_zero.mp hh
     rw [he,orderOf_one] at hz
     omega
   rw [Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,z.sum_cycleType,hcard]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172BCentKey
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -26,20 +28,6 @@ theorem exists_mem_ne_of_two_le_length {l : List (V × V)} (hl : IsFrame Q l) (h
     have h := (hperp b (by simp)).2.1
     rw [← hab, ha.ab] at h
     exact one_ne_zero h
-
-omit [FiniteDimensional (ZMod 2) V] in
-theorem pow_apply_eq_of_apply_eq {ρ : V ≃ₗ[ZMod 2] V} {x : V} (hx : ρ x = x) (j : ℕ) :
-    (ρ ^ j) x = x := by
-  induction j with
-  | zero => rfl
-  | succ j ih => rw [pow_succ, mul_apply_eq_comp, hx, ih]
-
-omit [FiniteDimensional (ZMod 2) V] in
-theorem rot_apply_mem_planeSpan {p : V × V} (hp : MinusPair Q p.1 p.2) {x : V}
-    (hx : x ∈ planeSpan p) : rot Q p.1 p.2 x ∈ planeSpan p := by
-  rw [rot_apply hp]
-  exact add_mem (add_mem hx (Submodule.smul_mem _ _ (left_mem_planeSpan p)))
-    (Submodule.smul_mem _ _ (right_mem_planeSpan p))
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem rot_pow_apply_mem_planeSpan {p : V × V} (hp : MinusPair Q p.1 p.2) (k : ℕ) {x : V}
@@ -116,7 +104,7 @@ theorem mem_zpowers_rot_of_fixes_perpPlane {l : List (V × V)} (hl : IsFrame Q l
     · obtain ⟨e1, -, e3, -⟩ := hl.perp_of_mem_of_ne hp₀ hp (Ne.symm hpp)
       have hperp : p.1 ∈ perpPlane Q p₀ := (mem_perpPlane_iff p₀ p.1).2 ⟨e1, e3⟩
       have hfx : (rot Q p₀.1 p₀.2 ^ j) p.1 = p.1 :=
-        pow_apply_eq_of_apply_eq (rot_apply_left_of_ne hl hp₀ hp (Ne.symm hpp)) j
+        I269R.pow_apply_of_fixed (rot_apply_left_of_ne hl hp₀ hp (Ne.symm hpp)) j
       rw [mul_apply_eq_comp, hfx]
       exact hfix _ hperp
   have : b = (rot Q p₀.1 p₀.2 ^ j)⁻¹ := eq_inv_of_mul_eq_one_left h1
@@ -133,7 +121,7 @@ theorem mem_planeSpan_of_rot_sq_add {p : V × V} (hp : MinusPair Q p.1 p.2) {v :
   have hw0 : rot Q p.1 p.2 (rot Q p.1 p.2 w) + rot Q p.1 p.2 w + w = 0 := by
     rw [← hwce]
     simp only [map_add, map_smul, rot_apply_left hp, rot_apply_right hp]
-    linear_combination (norm := module) (c + e) • vec_add_self p.1 + (c + 2 * e) • vec_add_self p.2
+    linear_combination (norm := module) (c + e) • add_self_V p.1 + (c + 2 * e) • add_self_V p.2
   have h2 : rot Q p.1 p.2 v = rot Q p.1 p.2 w + (v - w) := by
     rw [map_sub] at h1
     linear_combination (norm := module) h1
@@ -141,7 +129,7 @@ theorem mem_planeSpan_of_rot_sq_add {p : V × V} (hp : MinusPair Q p.1 p.2) {v :
     rw [h2, map_add, h1]
   have h0 : v - w = 0 := by
     rw [h3, h2] at hv
-    linear_combination (norm := module) hv - hw0 - vec_add_self (v - w)
+    linear_combination (norm := module) hv - hw0 - add_self_V (v - w)
   rw [sub_eq_zero.1 h0]
   exact hw
 
@@ -161,7 +149,7 @@ theorem exists_pair_adjust {l : List (V × V)} (hl : IsFrame Q l) {p₁ : V × V
   have hother : ∀ p ∈ l, p ≠ p₁ → (d * rot Q p₁.1 p₁.2 ^ j) p.1 ≠ p.1 := by
     intro p hp hne
     rw [mul_apply_eq_comp,
-      pow_apply_eq_of_apply_eq (rot_apply_left_of_ne hl hp₁ hp (Ne.symm hne)) j]
+      I269R.pow_apply_of_fixed (rot_apply_left_of_ne hl hp₁ hp (Ne.symm hne)) j]
     exact hmov p hp
   refine ⟨j, hj, hother, ?_, fun v hv => hid v (mem_planeSpan_of_rot_sq_add (hl.pair p₁ hp₁) hv)⟩
   have hallmov : ∀ p ∈ l, ((d * rot Q p₁.1 p₁.2 ^ j) * rot Q p₁.1 p₁.2) p.1 ≠ p.1 := by

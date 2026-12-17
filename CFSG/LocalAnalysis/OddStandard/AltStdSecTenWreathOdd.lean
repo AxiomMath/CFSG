@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTenWreathRigid
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTenWreathNorm
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

@@ -141,7 +141,7 @@ theorem unitary_noninner_plane_general {ℓ f n p : ℕ} {K : Type} [Field K]
   have h3q : 3 < ℓ ^ f := by
     have : 2 ^ 4 ≤ 2 ^ p := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
-  obtain ⟨a₀, ha₀A, ha₀H⟩ := IsConcreteLE.not_le_iff_exists.mp hAnot
+  obtain ⟨a₀, ha₀A, ha₀H⟩ := not_le_iff_exists_mem_notMem.mp hAnot
   have hnotD : ∀ a ∈ A, a ∉ innU h n → π a ≠ 1 := fun a haA haH h1 =>
     haH (hADH a haA ((hD a haA).mp h1))
   have hordσ : ∀ a ∈ A, π a ≠ 1 → orderOf (π a) = p := fun a haA hne => by

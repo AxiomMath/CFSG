@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35T2LB
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -40,7 +41,7 @@ theorem link_of_K0 (hS : Sit H M S) (I : Inputs H M) {β l : Geo H M} (hβ : vty
     not_le_conj hS I hβ hl ((stab β).inv_mem hx) hmov' (inf_eq_left.mp h)
   have hrel : (Wl l ⊓ K₀).relIndex (Wl l) ≤ 2 := by
     rw [Subgroup.inf_relIndex_left]
-    exact (Subgroup.relIndex_le_of_le_right (Wl_le_Wb hS hβ hl) (relIndex_ne_zero' K₀ _)).trans hKi
+    exact (Subgroup.relIndex_le_of_le_right (E10.Wl_le_Wb hS hβ hl) (Stroth.s1_relIndex_ne_zero K₀ _)).trans hKi
   obtain ⟨hAB, hBi⟩ := eq_of_relIndex_le_two hrel hA inf_le_left hne
   exact ⟨hBi, by rw [← hAB]; exact inf_le_right⟩
 

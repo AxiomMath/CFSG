@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymmetricThreeLinear
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -364,7 +365,7 @@ theorem card_K (hK : Hyp K) : Nat.card K = 10752 := by
       invFun := fun g => ⟨⟨toAff g.1, (hK.stab _).mpr g.2⟩, map_zero g.1⟩
       left_inv := fun k => Subtype.ext (Subtype.ext (eq_toAffineEquiv_of_apply_zero k.2).symm)
       right_inv := fun g => rfl }
-  rw [Nat.card_congr e1, Nat.card_prod, Nat.card_congr e2, card_symThreeCongrGroup, card_symThree]
+  rw [Nat.card_congr e1, Nat.card_prod, Nat.card_congr e2, card_symThreeCongrGroup, SymThreeCosetData.card_sym]
 
 @[expose] def transSub (K : Subgroup (𝕍 ≃ᵃ[ZMod 2] 𝕍)) : AddSubgroup 𝕍 where
   carrier := {v | tr v ∈ K}
@@ -450,7 +451,7 @@ theorem linear_preserves_alt_of_bot (hK : Hyp K) (hT : transSub K = ⊥) {k : �
     (by rw [hG]; norm_num)
   have hSp : IsPGroup 2 S := IsPGroup.of_card hS
   obtain ⟨v₀, hv₀, hfix⟩ := exists_fixed_ne_of_isPGroup_two hSp (α := 𝕍)
-    (by rw [card_symThree]; norm_num) 0 fun s => by
+    (by rw [SymThreeCosetData.card_sym]; norm_num) 0 fun s => by
       change ((s : G) : 𝕍 ≃ₗ[ZMod 2] 𝕍) 0 = 0
       exact map_zero _
   let O : Set 𝕍 := MulAction.orbit G v₀
@@ -570,9 +571,9 @@ theorem indLin_congr (D : GL (Fin 3) (ZMod 2)) (e : 𝔼) :
 theorem gl_eq_one_of_mulVec (D : GL (Fin 3) (ZMod 2)) (h : ∀ e : 𝔼, (D : M₃) *ᵥ e = e) :
     D = 1 := by
   refine Units.ext ?_
-  rw [Units.val_one, ← Matrix.toLin'.injective.eq_iff]
+  rw [Units.val_one, ← Matrix.mulVecLin_injective.eq_iff]
   refine LinearMap.ext fun v => ?_
-  rw [Matrix.toLin'_apply, h, Matrix.toLin'_one, LinearMap.id_apply]
+  rw [Matrix.mulVecLin_apply, h, Matrix.mulVecLin_one, LinearMap.id_apply]
 
 @[expose] noncomputable def glOfUnit (u : (𝔼 →ₗ[ZMod 2] 𝔼)ˣ) : GL (Fin 3) (ZMod 2) :=
   Matrix.GeneralLinearGroup.toLin.symm u
@@ -659,7 +660,7 @@ theorem exists_mem_pSub_apply_zero (A : 𝕍) : ∃ p ∈ pSub hK, p 0 = A := by
     rw [map_zero, hk0]
 
 theorem card_pSub : Nat.card (pSub hK) = 64 := by
-  rw [← card_symThree]
+  rw [← SymThreeCosetData.card_sym]
   refine Nat.card_congr (Equiv.ofBijective (fun p : pSub hK => p.1 0)
     ⟨fun p p' h => Subtype.ext (eq_of_mem_pSub p.2 p'.2 h), fun A => ?_⟩)
   obtain ⟨p, hp, hpA⟩ := exists_mem_pSub_apply_zero (hK := hK) A
@@ -673,7 +674,7 @@ theorem linear_fix_alt {p : 𝕍 ≃ᵃ[ZMod 2] 𝕍} (hp : p ∈ pSub hK) {i : 
   let Gp := (pSub hK).map (AffineEquiv.linearHom : (𝕍 ≃ᵃ[ZMod 2] 𝕍) →* (𝕍 ≃ₗ[ZMod 2] 𝕍))
   have hGp : IsPGroup 2 Gp := isPGroup_pSub.map _
   obtain ⟨v₀, hv₀, hfix⟩ := exists_fixed_ne_of_isPGroup_two hGp (α := 𝕍)
-    (by rw [card_symThree]; norm_num) 0 fun g => map_zero (g : 𝕍 ≃ₗ[ZMod 2] 𝕍)
+    (by rw [SymThreeCosetData.card_sym]; norm_num) 0 fun g => map_zero (g : 𝕍 ≃ₗ[ZMod 2] 𝕍)
   let C : AddSubgroup 𝕍 :=
     { carrier := {B | ∀ q ∈ pSub hK, q.linear B = B}
       add_mem' := fun {B B'} hB hB' q hq => by
@@ -706,7 +707,7 @@ theorem tau_diag {p : 𝕍 ≃ᵃ[ZMod 2] 𝕍} (hp : p ∈ pSub hK) (B : 𝕍) 
     symThreeDiag ((p.linear B + B : 𝕍) : M₃) = 0 := by
   rw [AddSubgroup.coe_add, symThreeDiag_add, diag_linear_of_mem_pSub hp]
   funext k
-  exact symThree_zmod_add_self _
+  exact two_add_self _
 
 theorem linear_linear_apply {p q : 𝕍 ≃ᵃ[ZMod 2] 𝕍} (hp : p ∈ pSub hK) (hq : q ∈ pSub hK)
     (B : 𝕍) : p.linear (q.linear B) = p.linear B + (q.linear B + B) := by
@@ -843,7 +844,7 @@ theorem linear_eq_of_diag {p q : 𝕍 ≃ᵃ[ZMod 2] 𝕍} (hp : p ∈ pSub hK) 
     have h2 : symThreeDiag ((q⁻¹ * p) 0 : M₃) = 0 := by
       rw [AffineEquiv.coe_mul, Function.comp_apply, diag_apply_of_mem_pSub hqi, hqinv, h]
       funext k
-      exact symThree_zmod_add_self _
+      exact two_add_self _
     rw [diag_apply_of_mem_pSub hqp, h2, add_zero]
   obtain ⟨i, -, hi⟩ := mem_altTranslations_of_diag hK (pSub_le hqp) hdiag
   have hlin : (q⁻¹ * p).linear = 1 := by

@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuBorelGroup
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuLocalProved
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuLink
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public noncomputable section
 
@@ -23,7 +27,7 @@ theorem exists_sylow_conj {R'' : Subgroup (Equiv.Perm (Fin 4060))} (hR'' : R'' �
   have : Finite K0 := K0_finite
   have h64 : (2 : ℕ) ^ (Nat.card K0).factorization 2 = 64 := by
     rw [card_K0, show (29120 : ℕ) = 2 ^ 6 * 455 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     norm_num
@@ -40,7 +44,7 @@ theorem exists_sylow_conj {R'' : Subgroup (Equiv.Perm (Fin 4060))} (hR'' : R'' �
   · intro hx
     have hxK : x ∈ K0 := hR'' hx
     have h1 : (⟨x, hxK⟩ : K0) ∈ S₂ := Subgroup.mem_subgroupOf.2 hx
-    rw [← hg, CFSG.RankThree.mem_smul_sylow_iff] at h1
+    rw [← hg, mem_sylow_smul_iff_inv_mul_mul_mem] at h1
     exact Subgroup.mem_subgroupOf.1 h1
   · intro hx
     have hxK : x ∈ K0 := by
@@ -49,7 +53,7 @@ theorem exists_sylow_conj {R'' : Subgroup (Equiv.Perm (Fin 4060))} (hR'' : R'' �
         K0.mul_mem (K0.mul_mem g.2 (hR0K hx)) (K0.inv_mem g.2)
       simpa [mul_assoc] using this
     have h1 : g⁻¹ * (⟨x, hxK⟩ : K0) * g ∈ S₁ := Subgroup.mem_subgroupOf.2 (by simpa using hx)
-    rw [← CFSG.RankThree.mem_smul_sylow_iff, hg] at h1
+    rw [← mem_sylow_smul_iff_inv_mul_mul_mem, hg] at h1
     exact Subgroup.mem_subgroupOf.1 h1
 
 theorem N'_le_K0 : N' ≤ K0 := by
@@ -92,7 +96,7 @@ theorem card_centralizer_borel_le {Y : Type} [Group Y] (hY : IsSporadic Y .Ru) {
       obtain ⟨k', hk', hkk⟩ := this
       exact emb_injective e hkk ▸ hk'
     have hyN : y ∈ Subgroup.normalizer (Rl : Set Y) := by
-      refine mem_normalizer_of_conj_mem (fun r hr => ?_)
+      refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem (fun r hr => ?_)
       have hrR : emb e r ∈ Rl.map (emb e) := Subgroup.mem_map_of_mem _ hr
       have hr0 := (hk _).1 hrR
       have h1 := (hnR _).1 hr0
@@ -149,7 +153,7 @@ theorem ruNormalizerFacts_proved : RuNormalizerFacts := by
         K.subgroupOf L : Subgroup ↥L) ≤ N.subgroupOf L := by
       intro y hy
       refine Subgroup.mem_subgroupOf.2 ⟨?_, Subgroup.mem_subgroupOf.1 hy.2⟩
-      refine mem_normalizer_of_conj_mem (fun r hr => ?_)
+      refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem (fun r hr => ?_)
       have hrL : r ∈ L := hRL hr
       have h1 := (Subgroup.mem_normalizer_iff.1 hy.1 ⟨r, hrL⟩).1 (Subgroup.mem_subgroupOf.2 hr)
       exact Subgroup.mem_subgroupOf.1 h1

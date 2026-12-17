@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.S3.LyVertSL2
 import CFSG.RankThree.PartTwo.Sec21.Item211Lie2ProofExcInner
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -25,7 +27,7 @@ theorem exists_glConj_eq {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hF : Nat.card
   have : Fact (ringChar F).Prime := ⟨ringChar_prime⟩
   obtain ⟨γ, hγ⟩ := pGammaL2ToMulAutPSL2_surjective F hKcard hK h3 (psl2MulAutOf α)
   obtain ⟨G, hG⟩ := ProjGenLinGroup.mk_surjective γ.left
-  have hσ : γ.right = 1 := Item211Lie2Proof.ringEquiv_eq_one_of_card_prime hp hF _
+  have hσ : γ.right = 1 := ringAut_eq_one hp hF _
   have hu := coe_mulAut_eq_smul_conj hK h3 α γ hγ G hG
   have h4 : 4 ≤ Nat.card F := by omega
   have hcen : ∀ b, (α.toMonoidHom b)⁻¹ * ((glConj G).toMonoidHom b) ∈
@@ -57,7 +59,7 @@ theorem exists_glConj_eq {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hF : Nat.card
     · rw [Fintype.card_fin, inv_pow, hu2, inv_one]
     · rw [Matrix.SpecialLinearGroup.coe_mul, hYX, Matrix.mul_smul, hXiX, Matrix.scalar_apply,
         Matrix.smul_one_eq_diagonal]
-  have key := eq_of_inv_mul_mem_center (CFSG.ClassicalInvolution.sl2_isPerfect h4)
+  have key := hom_eq_of_central_diff (CFSG.ClassicalInvolution.sl2_isPerfect h4)
     α.toMonoidHom (glConj G).toMonoidHom hcen
   exact ⟨G, fun b => DFunLike.congr_fun key b⟩
 

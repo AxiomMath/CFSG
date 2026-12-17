@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.AS35YSIrr
 public import CFSG.LargeExtraspecial.AS35YRSet
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -64,7 +65,7 @@ theorem bQuo_quoHom {H : Subgroup (V ≃ₗ[ZMod 2] V)} {hiso : ∀ g ∈ H, ∀
     induction w using Submodule.Quotient.induction_on with
     | H y =>
       rw [quoHom_mk, quoHom_mk, bQuo_mk, bQuo_mk]
-      exact polar_map_YS (hiso g g.2) x y
+      exact polar_map_YL (hiso g g.2) x y
 
 end AS35YS
 
@@ -82,7 +83,7 @@ theorem card_lbar_le_sp_YT (hst : S.Asc512Standing) :
       Nat.card S.LbarAsc ≤ 2 ^ (j ^ 2) * ∏ i ∈ Finset.Icc 1 j, (2 ^ (2 * i) - 1) := by
   have : Module.Finite (ZMod 2) S.Qt := Module.Finite.of_finite
   have : Finite (V0_YS S) := Module.finite_of_finite (ZMod 2)
-  have : Finite (V0_YS S ≃ₗ[ZMod 2] V0_YS S) := AS35YR.finite_linearEquiv_YR
+  have : Finite (V0_YS S ≃ₗ[ZMod 2] V0_YS S) := O62.finite_linearEquiv
   obtain ⟨j, hj⟩ := S2.sp_even_finrank (f := AS35YS.bQuo S.q (commU_YS S)) AS35YS.bQuo_isAlt
     AS35YS.bQuo_nondegenerate
   have hdim : finrank (ZMod 2) (V0_YS S) = 2 * j := by
@@ -90,11 +91,11 @@ theorem card_lbar_le_sp_YT (hst : S.Asc512Standing) :
     exact hj
   refine ⟨j, hdim, ?_⟩
   have hmem : ∀ l : S.LbarAsc, actL_YS hst l ∈
-      LinearMap.BilinForm.isometryGroup (AS35YS.bQuo S.q (commU_YS S)) := fun l =>
-    LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun v w => bQuo_act0_YS hst _ v w
+      LinearMap.isometryGroup (AS35YS.bQuo S.q (commU_YS S)) := fun l =>
+    LinearMap.mem_isometryGroup_iff.mpr fun v w => bQuo_act0_YS hst _ v w
   have h1 := Nat.card_le_card_of_injective
     (fun l : S.LbarAsc => (⟨actL_YS hst l, hmem l⟩ :
-      LinearMap.BilinForm.isometryGroup (AS35YS.bQuo S.q (commU_YS S))))
+      LinearMap.isometryGroup (AS35YS.bQuo S.q (commU_YS S))))
     fun a b hab => actL_YS_injective hst (congrArg Subtype.val hab)
   rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_isometryGroup j
     (AS35YS.bQuo S.q (commU_YS S)) AS35YS.bQuo_isAlt AS35YS.bQuo_nondegenerate hdim,

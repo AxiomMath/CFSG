@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Lang.E27Lie.TrialityArith
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixedTriality2Classes
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixedTriality2PglMain
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -16,16 +19,6 @@ open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
-
-theorem two_pow_mod_three_even {n : ℕ} (hn : Even n) : (2 ^ n) % 3 = 1 := by
-  obtain ⟨m, rfl⟩ := hn
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
-
-theorem two_pow_mod_three_odd {n : ℕ} (hn : Odd n) : (2 ^ n) % 3 = 2 := by
-  obtain ⟨m, rfl⟩ := hn
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
 
 theorem card_isoPGUThree {n : ℕ} (hn : 1 ≤ n) {X : Type} [Group X] (h : IsoPGUThree X (2 ^ n)) :
     Nat.card X = (2 ^ n) ^ 3 * ((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 + 1) := by
@@ -57,11 +50,11 @@ theorem twentySeven_dvd_fixedSubgroup_trialityD4_two {n : ℕ} (hn : 1 ≤ n) {K
     · have := Tri2Pgl.card_autFix_y0_even hn he σ hK hσ
       rw [autFix_eq_fixedSubgroup] at this
       rw [this, ← mul_assoc]
-      exact twentySeven_dvd_ordPGL3_even (two_pow_mod_three_even he)
+      exact twentySeven_dvd_sl (two_pow_mod_three_even he)
     · obtain ⟨F, hF, hFf, hFc, ⟨e⟩⟩ := kF82D4SecondCentY0_holds n ho K σ hK hσ
       have := card_isoPGUThree hn ⟨F, hF, hFf, hFc, ⟨e⟩⟩
       rw [autFix_eq_fixedSubgroup] at this
       rw [this]
-      exact twentySeven_dvd_ordPGU3 (two_pow_mod_three_odd ho)
+      exact twentySeven_dvd_su (two_pow_mod_three_odd ho)
 
 end CFSG.HardMathSupport.Lang.E27Lie

@@ -12,7 +12,6 @@ public import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
 public import CFSG.Dihedral.DihedralFusionPrefixes
 public import CFSG.GH74.GLS.Bg.Statements
-public import CFSG.GH74.GLS.Defs
 public import CFSG.Goldschmidt.Basic
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DInputs
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Interface
@@ -43,7 +42,6 @@ public import CFSG.LocalAnalysis.GLTheoremA.S3.Lemma35
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Lemma62Aux
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
@@ -53,7 +51,6 @@ public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.KC.OrthogonalBinaryDickson
 public import CFSG.RankThree.PartOne.KC.OrthogonalBlockProduct
 public import CFSG.RankThree.PartOne.S10.Defs
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.IG1114
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.TheoremB
@@ -63,6 +60,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfi
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -279,12 +278,6 @@ theorem commutator_commutator_centralizerImage_le (hx : OddOrderIsometry Q p x)
     (Subgroup.commutator_mono inf_le_left inf_le_left)
     (Subgroup.commutator_mono inf_le_left inf_le_left) hz'
 
-omit [FiniteDimensional K V] in
-theorem isPerfect_of_commutator_eq {G : Type*} [Group G] {L : Subgroup G} (h : ⁅L, L⁆ = L) :
-    Group.IsPerfect ↥L := by
-  refine ⟨Subgroup.map_injective L.subtype_injective ?_⟩
-  rw [Subgroup.map_subtype_commutator, h, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
 theorem le_fixedComponentImage_of_glaPComponent (hx : OddOrderIsometry Q p x) (hp2 : p ≠ 2)
     (hp : p.Prime) (h2 : (2 : K) ≠ 0) (hR : finrank K R = 2) {L : Subgroup (ProjOrthDerived Q)}
     (hL : GLAPComponent p (centralizerImage Q x) L) : L ≤ fixedComponentImage Q x := by
@@ -325,8 +318,8 @@ theorem eq_fixedComponentImage_of_glaPComponent [Finite K] (hx : OddOrderIsometr
     have := hL.2.1.inf_of_le (fixedComponentImage_le_centralizerImage (Q := Q) (x := x))
     rwa [inf_eq_left.mpr hLJ] at this
   exact CFSG.RankThree.PartOne.eq_of_isSubnormal_of_isPerfect_of_isQuasisimple hJ hLJ
-    (isPerfect_of_commutator_eq (CFSG.LocalAnalysis.GLTheoremB.glaPComponent_perfect hL))
-    (CFSG.HardMathSupport.Solomon.LocalBalance.glaPComponent_ne_bot hL) hsn.subgroupOf
+    (isPerfect_of_comm_eq (CFSG.LocalAnalysis.GLTheoremB.glaPComponent_perfect hL))
+    (GLTheoremB.MovingAround.glaPComponent_ne_bot' hL) hsn.subgroupOf
 
 end Centralizer
 

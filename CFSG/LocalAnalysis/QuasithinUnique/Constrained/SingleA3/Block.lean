@@ -72,7 +72,7 @@ theorem alt3_lemmaP {X : Type*} [Group X] (Q : Subgroup X) [Q.Normal]
         _ = q * (c * c ^ n) * (c ^ n)⁻¹ * q⁻¹ := by rw [hcn]
         _ = (q * c * q⁻¹ * c⁻¹) * c := by group
     rw [this]
-    exact mul_mem (mem_sup_right (hcomm q hq)) (mem_sup_left (mem_zpowers c))
+    exact mul_mem (Subgroup.mem_sup_right (hcomm q hq)) (Subgroup.mem_sup_left (mem_zpowers c))
   have hKn : K.Normal := by
     constructor
     intro n hn g
@@ -81,7 +81,7 @@ theorem alt3_lemmaP {X : Type*} [Group X] (Q : Subgroup X) [Q.Normal]
     have h1 : g * (c ^ m * u) * g⁻¹ = (g * c * g⁻¹) ^ m * (g * u * g⁻¹) := by
       rw [conj_zpow]; group
     rw [h1]
-    exact mul_mem (zpow_mem (hconjc g) m) (mem_sup_right (hUn.conj_mem u hu g))
+    exact mul_mem (zpow_mem (hconjc g) m) (Subgroup.mem_sup_right (hUn.conj_mem u hu g))
   have hquot : IsPGroup 2 (X ⧸ K) := by
     intro x
     induction x using QuotientGroup.induction_on with | _ z => ?_
@@ -89,7 +89,7 @@ theorem alt3_lemmaP {X : Type*} [Group X] (Q : Subgroup X) [Q.Normal]
     obtain ⟨k, hk⟩ := hQ2 ⟨q, hq⟩
     refine ⟨k, ?_⟩
     have hc : ((c ^ n : X) : X ⧸ K) = 1 :=
-      (QuotientGroup.eq_one_iff (N := K) (c ^ n)).mpr (zpow_mem (mem_sup_left (mem_zpowers c)) n)
+      (QuotientGroup.eq_one_iff (N := K) (c ^ n)).mpr (zpow_mem (Subgroup.mem_sup_left (mem_zpowers c)) n)
     have hq1 : q ^ 2 ^ k = (1 : X) := by simpa using congrArg Subtype.val hk
     rw [QuotientGroup.mk_mul, hc, mul_one, ← QuotientGroup.mk_pow, hq1]
     exact QuotientGroup.mk_one K

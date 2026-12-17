@@ -166,7 +166,7 @@ theorem toMatrix_eq_diagonal {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Mod
   by_cases hij : i = j
   · subst hij
     simp
-  · simp [hij, Ne.symm hij]
+  · simp [hij]
 
 theorem card_ker_det_dvd (b : Module.Basis (Fin 3) F4 V) :
     Nat.card (LinearEquiv.det : (V ≃ₗ[F4] V) →* F4ˣ).ker ∣ 60480 := by

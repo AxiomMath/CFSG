@@ -5,6 +5,8 @@ public import CFSG.Combinatorics.FourByFourPeriodicGraphSupport
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Combinatorics.SimpleGraph.Paths
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -180,29 +182,7 @@ theorem act_dmul (q p : Vertex) (x : Ω) : act r (dmul q p) x = act r p (act r q
 
 end Relations
 
-theorem exists_isCycle_three {V : Type*} {G : SimpleGraph V} {a b c : V}
-    (hab : G.Adj a b) (hbc : G.Adj b c) (hca : G.Adj c a) :
-    ∃ p : G.Walk a a, p.IsCycle ∧ p.length = 3 := by
-  refine ⟨.cons hab (.cons hbc (.cons hca .nil)), ?_, rfl⟩
-  rw [SimpleGraph.Walk.cons_isCycle_iff, SimpleGraph.Walk.isPath_def]
-  simp [hab.ne, hab.ne.symm, hbc.ne, hca.ne, hca.ne.symm]
-
-theorem exists_isCycle_four {V : Type*} {G : SimpleGraph V} {a b c d : V}
-    (hab : G.Adj a b) (hbc : G.Adj b c) (hcd : G.Adj c d) (hda : G.Adj d a) (hac : a ≠ c)
-    (hbd : b ≠ d) : ∃ p : G.Walk a a, p.IsCycle ∧ p.length = 4 := by
-  refine ⟨.cons hab (.cons hbc (.cons hcd (.cons hda .nil))), ?_, rfl⟩
-  rw [SimpleGraph.Walk.cons_isCycle_iff, SimpleGraph.Walk.isPath_def]
-  simp [hab.ne, hab.ne.symm, hbc.ne, hcd.ne, hda.ne, hda.ne.symm, hac, hac.symm, hbd]
-
 variable {Ω : Type*} {r : Fin 3 → Ω → Ω}
-
-theorem rr_ne (hinv : ∀ i x, r i (r i x) = x) (hdist : ∀ x, Function.Injective fun i => r i x)
-    {a b : Fin 3} (hab : a ≠ b) (x : Ω) : r b (r a x) ≠ x := by
-  intro h
-  apply hab
-  apply hdist x
-  change r a x = r b x
-  rw [← hinv b (r a x), h]
 
 theorem alt_four_ne (hinv : ∀ i x, r i (r i x) = x) (hfix : ∀ i x, r i x ≠ x)
     (hdist : ∀ x, Function.Injective fun i => r i x)

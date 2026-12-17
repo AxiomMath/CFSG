@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 public import CFSG.Quasithin.Vol2.KGNatCoord
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -10,14 +11,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Quasithin.Vol2.KGNat Matrix
 
 variable {W : Type} [CommGroup W]
-
-private lemma s16t3_eq_zero_or_eq_one_of_card_eq_two {K : Type} [Field K]
-    (hK : Nat.card K = 2) (x : K) : x = 0 ∨ x = 1 := by
-  obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (0 : K)).mp hK
-  by_cases hx : x = 0
-  · exact Or.inl hx
-  · right
-    rw [hy x hx, hy 1 one_ne_zero]
 
 private theorem s16t3_rep_aux {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
     (hK : Nat.card K = 2) {X : Subgroup (MulAut W)}
@@ -87,7 +80,7 @@ private theorem s16t3_rep_aux {ι : Type} [Fintype ι] [DecidableEq ι] {K : Typ
       A_apply x ⟨(y : MulAut W) u, hXU y y.2 u huU⟩, harg]
   have A_smul (x : ↥X) : ∀ (c : K) (m : ι → K), A x (c • m) = c • A x m := by
     intro c m
-    rcases s16t3_eq_zero_or_eq_one_of_card_eq_two hK c with hc | hc
+    rcases eq_zero_or_eq_one_of_card hK c with hc | hc
     · rw [hc, zero_smul, zero_smul, A_zero x]
     · rw [hc, one_smul, one_smul]
   let Alin : ↥X → ((ι → K) ≃ₗ[K] (ι → K)) := fun x =>

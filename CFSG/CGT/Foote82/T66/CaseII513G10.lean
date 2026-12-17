@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.Foote82.T66.CitedCaseII
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -11,16 +13,6 @@ open CFSG.Open CFSG.Quasithin.G11 CFSG.RankThree.PartTwo CFSG.PGLModel
 namespace CaseII
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
-
-theorem mem_center_map_iff {Δ : Type*} [Group Δ] {P : Subgroup Δ} {c : Δ} :
-    c ∈ (Subgroup.center ↥P).map P.subtype ↔ c ∈ P ∧ ∀ p ∈ P, p * c = c * p := by
-  constructor
-  · rintro ⟨c', hc', rfl⟩
-    refine ⟨c'.2, fun p hp => ?_⟩
-    have := Subgroup.mem_center_iff.1 hc' ⟨p, hp⟩
-    exact congrArg Subtype.val this
-  · rintro ⟨hcP, hc⟩
-    exact ⟨⟨c, hcP⟩, Subgroup.mem_center_iff.2 fun p => Subtype.ext (hc p p.2), rfl⟩
 
 theorem card_le_of_sylow {G Sy : Subgroup Γ} (hSy : Sy ≤ G) (hSy2 : IsPGroup 2 ↥Sy)
     (hmax : ∀ Y : Subgroup Γ, Sy ≤ Y → Y ≤ G → IsPGroup 2 ↥Y → Y = Sy) :
@@ -79,7 +71,7 @@ theorem card_le_of_G10 (hG10 : CaseIIG10) {G P : Subgroup Γ} {z : Γ}
   set Zg := (Subgroup.center ↥P).map P.subtype with hZg
   have hZgc : Nat.card ↥Zg = 4 := by
     rw [hZg, Subgroup.card_map_of_injective P.subtype_injective, hZ]
-  have hzZ : z ∈ Zg := mem_center_map_iff.2 ⟨hzP, fun p hp =>
+  have hzZ : z ∈ Zg := Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨hzP, fun p hp =>
     Subgroup.mem_centralizer_singleton_iff.1 (hPG hp).2⟩
   set P' := P.subgroupOf Ps with hP'
   have hG10' := hG10 ↥Ps hPsc P' hidx
@@ -97,7 +89,7 @@ theorem card_le_of_G10 (hG10 : CaseIIG10) {G P : Subgroup Γ} {z : Γ}
     exact congrArg Subtype.val h
   have hnorm : ∀ n ∈ G, Ps.map (MulAut.conj n).toMonoidHom = Ps → ∀ c ∈ Zg, n * c * n⁻¹ ∈ Zg := by
     intro n hnG hnPs c hc
-    obtain ⟨hcP, hcc⟩ := mem_center_map_iff.1 hc
+    obtain ⟨hcP, hcc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.1 hc
     set M₀ := P.map (MulAut.conj n).toMonoidHom with hM₀
     have hM₀Ps : M₀ ≤ Ps := by
       rw [← hnPs]
@@ -114,7 +106,7 @@ theorem card_le_of_G10 (hG10 : CaseIIG10) {G P : Subgroup Γ} {z : Γ}
         (P.equivMapOfInjective _ (MulAut.conj n).injective).symm).trans eD⟩
     have hncP : n * c * n⁻¹ ∈ M₀ := ⟨c, hcP, rfl⟩
     have h1 : (⟨n * c * n⁻¹, hM₀Ps hncP⟩ : ↥Ps) ∈ (Subgroup.center ↥M).map M.subtype := by
-      rw [mem_center_map_iff]
+      rw [Quasithin.SteinbergBQ.mem_map_center_subtype]
       refine ⟨Subgroup.mem_subgroupOf.2 hncP, fun m hm => ?_⟩
       apply Subtype.ext
       obtain ⟨p, hp, hpm⟩ := Subgroup.mem_subgroupOf.1 hm
@@ -124,9 +116,9 @@ theorem card_le_of_G10 (hG10 : CaseIIG10) {G P : Subgroup Γ} {z : Γ}
       calc n * p * n⁻¹ * (n * c * n⁻¹) = n * (p * c) * n⁻¹ := by group
         _ = n * (c * p) * n⁻¹ := by rw [hcc p hp]
         _ = n * c * n⁻¹ * (n * p * n⁻¹) := by group
-    rw [hG10' M hMidx hMiso, mem_center_map_iff] at h1
+    rw [hG10' M hMidx hMiso, Quasithin.SteinbergBQ.mem_map_center_subtype] at h1
     obtain ⟨h2, h3⟩ := h1
-    refine mem_center_map_iff.2 ⟨Subgroup.mem_subgroupOf.1 h2, fun p hp => ?_⟩
+    refine Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨Subgroup.mem_subgroupOf.1 h2, fun p hp => ?_⟩
     have := h3 ⟨p, hPPs hp⟩ (Subgroup.mem_subgroupOf.2 hp)
     exact congrArg Subtype.val this
   refine fun Y hYG hY2 => hPsc ▸ card_le_of_sylow hPsG hPs2 ?_ Y hYG hY2
@@ -142,7 +134,7 @@ theorem card_le_of_G10 (hG10 : CaseIIG10) {G P : Subgroup Γ} {z : Γ}
     intro x hx
     have : (⟨x, hx⟩ : ↥Y) ∈ Ps.subgroupOf Y := h ▸ Subgroup.mem_top _
     exact this
-  obtain ⟨y', hy'N, hy'T⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨y', hy'N, hy'T⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent _ hT')
   set y : Γ := (y' : Γ) with hy
   have hyY : y ∈ Y := y'.2
@@ -173,8 +165,8 @@ theorem card_le_of_G10 (hG10 : CaseIIG10) {G P : Subgroup Γ} {z : Γ}
         exact Subgroup.mem_subgroupOf.1 this
       have hconjP : ∀ t ∈ Ps, ∀ c ∈ Zg, t * c * t⁻¹ ∈ Zg := by
         intro t ht c hc
-        obtain ⟨hcP, hcc⟩ := mem_center_map_iff.1 hc
-        refine mem_center_map_iff.2 ⟨hmemP t ht c hcP, fun p hp => ?_⟩
+        obtain ⟨hcP, hcc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.1 hc
+        refine Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨hmemP t ht c hcP, fun p hp => ?_⟩
         have hp' : t⁻¹ * p * t ∈ P := by simpa using hmemP t⁻¹ (Ps.inv_mem ht) p hp
         have h1 := hcc _ hp'
         calc p * (t * c * t⁻¹) = t * ((t⁻¹ * p * t) * c) * t⁻¹ := by group

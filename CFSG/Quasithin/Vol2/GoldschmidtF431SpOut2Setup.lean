@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpOut2Frob
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Basic
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_2
 
 public section
 
@@ -73,18 +74,6 @@ theorem OutProps.eq_one_of_mem_range {n : ℕ} (P : OutProps Φ ψ k₀) (hn : 1
   have hg1 : g = 1 := conj_eq_frobAut_pow hn hF hc
   rw [← hg, hg1, map_one]
 
-omit [Finite F] [CharP F 2] in
-theorem OutProps.mem_zpowers_iff [Finite H] (ψ : H) (x : H) :
-    x ∈ Subgroup.zpowers ψ ↔ ∃ s : ℕ, ψ ^ s = x := by
-  classical
-  rw [mem_zpowers_iff_mem_range_orderOf]
-  simp [Finset.mem_image, Finset.mem_range]
-  constructor
-  · rintro ⟨s, -, hs⟩
-    exact ⟨s, hs⟩
-  · rintro ⟨s, hs⟩
-    exact ⟨s % orderOf ψ, Nat.mod_lt _ (orderOf_pos ψ), by rw [pow_mod_orderOf, hs]⟩
-
 theorem OutProps.inf_zpowers_eq_bot [Finite H] {n : ℕ} (P : OutProps Φ ψ k₀) (hn : 1 ≤ n)
     (hF : Nat.card F = 2 ^ n) : Φ.range ⊓ Subgroup.zpowers ψ = ⊥ := by
   rw [eq_bot_iff]
@@ -103,8 +92,8 @@ theorem OutProps.sup_eq_top (P : OutProps Φ ψ k₀) : Subgroup.zpowers ψ ⊔ 
 theorem OutProps.card_eq [Finite H] {n : ℕ} (P : OutProps Φ ψ k₀) (hn : 1 ≤ n)
     (hF : Nat.card F = 2 ^ n) : Nat.card H = Nat.card (antiSp F) * orderOf ψ := by
   have hnorm := P.range_normal
-  have h1 := CFSG.QuasithinUnique.Lin2.card_sup_mul_card_inf
-    (A := Subgroup.zpowers ψ) (B := Φ.range) Subgroup.le_normalizer_of_normal
+  have h1 := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer
+    (H := Subgroup.zpowers ψ) (K := Φ.range) Subgroup.le_normalizer_of_normal
   rw [inf_comm, P.inf_zpowers_eq_bot hn hF, Subgroup.card_bot, mul_one, P.sup_eq_top,
     Subgroup.card_top, Nat.card_zpowers] at h1
   rw [h1, mul_comm]

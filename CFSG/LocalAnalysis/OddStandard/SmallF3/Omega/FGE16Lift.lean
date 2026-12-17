@@ -56,7 +56,7 @@ theorem fg_elemAb2_ffLift (hQ : Q.Nondegenerate) (hπ : piOrth Q ∉ omegaGroup 
       rw [map_pow, map_one]
       exact hU.1.2 _ hxU
     simpa using congrArg Subtype.val h2
-  · rw [ffLift_card_of_not_mem hQ hπ U, hU.2]
+  · rw [ffOutFF6PSDef_lift_card hQ hπ U, hU.2]
 
 theorem fg_mem_ffLift_conj_iff (hQ : Q.Nondegenerate) {U : Subgroup ↥(omegaProj hQ)}
     {f : OGroup Q} (hfΩ : f ∈ omegaGroup hQ)

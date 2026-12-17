@@ -39,6 +39,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -52,97 +54,30 @@ section DihedralHom
 
 variable {G : Type*} [Group G]
 
-private theorem rel_zpow_mul {ρ σ : G} (hrel : σ * ρ * σ⁻¹ = ρ⁻¹) (t : ℕ) :
-    σ * ρ ^ t = ρ ^ (-(t : ℤ)) * σ := by
-  induction t with
-  | zero => simp
-  | succ t ih =>
-      have h' : σ * ρ = ρ⁻¹ * σ := by
-        simpa [mul_assoc] using congrArg (fun x : G => x * σ) hrel
-      calc
-        σ * ρ ^ (t + 1) = σ * (ρ ^ t * ρ) := by rw [pow_succ]
-        _ = (σ * ρ ^ t) * ρ := by rw [mul_assoc]
-        _ = (ρ ^ (-(t : ℤ)) * σ) * ρ := by rw [ih]
-        _ = ρ ^ (-(t : ℤ)) * (σ * ρ) := by rw [mul_assoc]
-        _ = ρ ^ (-(t : ℤ)) * (ρ⁻¹ * σ) := by rw [h']
-        _ = (ρ ^ (-(t : ℤ)) * ρ⁻¹) * σ := by rw [mul_assoc]
-        _ = ρ ^ (-((t + 1 : ℕ) : ℤ)) * σ := by
-              rw [← zpow_neg_one ρ, ← zpow_add]
-              exact congrArg (fun e : ℤ => ρ ^ e * σ) (by omega)
-
-private theorem zpow_mul_rel {ρ σ : G} (hσ2 : σ ^ 2 = 1) (hrel : σ * ρ * σ⁻¹ = ρ⁻¹) (t : ℕ) :
-    ρ ^ t * σ = σ * ρ ^ (-(t : ℤ)) := by
-  have h1 := rel_zpow_mul (ρ := ρ) (σ := σ) hrel t
-  have hstep : ρ ^ t = σ * ρ ^ (-(t : ℤ)) * σ := by
-    calc
-      ρ ^ t = (σ * σ) * ρ ^ t := by rw [← pow_two, hσ2, one_mul]
-      _ = σ * (σ * ρ ^ t) := by rw [mul_assoc]
-      _ = σ * (ρ ^ (-(t : ℤ)) * σ) := by rw [h1]
-      _ = σ * ρ ^ (-(t : ℤ)) * σ := by rw [mul_assoc]
-  calc
-    ρ ^ t * σ = (σ * ρ ^ (-(t : ℤ)) * σ) * σ := by rw [hstep]
-    _ = σ * ρ ^ (-(t : ℤ)) * (σ * σ) := by group
-    _ = σ * ρ ^ (-(t : ℤ)) := by rw [← pow_two, hσ2, mul_one]
-
-private theorem pow_val_add_eq {ρ : G} (hx : ρ ^ 4 = 1) (i j : ZMod 4) :
-    ρ ^ ((i + j).val) = ρ ^ i.val * ρ ^ j.val := by
-  have hcong : (i.val + j.val) % 4 ≡ i.val + j.val [MOD 4] := Nat.mod_modEq (i.val + j.val) 4
-  calc
-    ρ ^ ((i + j).val) = ρ ^ ((i.val + j.val) % 4) := by rw [ZMod.val_add (n := 4) i j]
-    _ = ρ ^ (i.val + j.val) := pow_eq_pow_of_modEq hcong hx
-    _ = ρ ^ i.val * ρ ^ j.val := by rw [pow_add]
-
-private theorem pow_val_sub_zpow {ρ : G} (hx : ρ ^ 4 = 1) (i j : ZMod 4) :
-    ρ ^ ((j - i).val) = ρ ^ ((j.val : ℤ) - (i.val : ℤ)) := by
-  have hji : (i + (j - i) : ZMod 4) = j := by simp [sub_eq_add_neg]
-  have hval : j.val = (i.val + (j - i).val) % 4 := by
-    calc
-      j.val = (i + (j - i) : ZMod 4).val := by rw [hji]
-      _ = (i.val + (j - i).val) % 4 := ZMod.val_add (n := 4) i (j - i)
-  have hcong : j.val ≡ i.val + (j - i).val [MOD 4] := by
-    rw [hval]
-    exact Nat.mod_modEq _ _
-  have hp : ρ ^ j.val = ρ ^ i.val * ρ ^ ((j - i).val) := by
-    calc
-      ρ ^ j.val = ρ ^ (i.val + (j - i).val) := pow_eq_pow_of_modEq hcong hx
-      _ = ρ ^ i.val * ρ ^ ((j - i).val) := by rw [pow_add]
-  calc
-    ρ ^ ((j - i).val) = (ρ ^ i.val)⁻¹ * ρ ^ j.val := by rw [hp]; group
-    _ = ρ ^ (-(i.val : ℤ)) * ρ ^ (j.val : ℤ) := by
-          rw [← zpow_natCast (a := ρ) (n := i.val), ← zpow_neg (a := ρ) (n := (i.val : ℤ)),
-            ← zpow_natCast (a := ρ) (n := j.val)]
-    _ = ρ ^ ((j.val : ℤ) - (i.val : ℤ)) := by
-          rw [← zpow_add]
-          exact congrArg (fun e : ℤ => ρ ^ e) (by ring)
-
 private theorem map_mul_rs {ρ σ : G} (hx : ρ ^ 4 = 1) (hσ2 : σ ^ 2 = 1)
     (hrel : σ * ρ * σ⁻¹ = ρ⁻¹) (i j : ZMod 4) :
     ρ ^ i.val * (σ * ρ ^ j.val) = σ * ρ ^ (j - i).val := by
   calc
     ρ ^ i.val * (σ * ρ ^ j.val) = (ρ ^ i.val * σ) * ρ ^ j.val := by rw [mul_assoc]
-    _ = (σ * ρ ^ (-(i.val : ℤ))) * ρ ^ j.val := by rw [zpow_mul_rel hσ2 hrel i.val]
+    _ = (σ * ρ ^ (-(i.val : ℤ))) * ρ ^ j.val := by rw [OddStandard.SmallF3.HarrisU33.zpow_mul_rel hσ2 hrel i.val]
     _ = σ * (ρ ^ (-(i.val : ℤ)) * ρ ^ j.val) := by rw [mul_assoc]
     _ = σ * ρ ^ ((j.val : ℤ) - (i.val : ℤ)) := by
           rw [← zpow_natCast (a := ρ) (n := j.val), ← zpow_add]
           exact congrArg (fun e : ℤ => σ * ρ ^ e) (by ring)
-    _ = σ * ρ ^ (j - i).val := by rw [pow_val_sub_zpow hx i j]
+    _ = σ * ρ ^ (j - i).val := by rw [pow_val_sub_zpow_four hx i j]
 
 private theorem map_mul_ss {ρ σ : G} (hx : ρ ^ 4 = 1) (hσ2 : σ ^ 2 = 1)
     (hrel : σ * ρ * σ⁻¹ = ρ⁻¹) (i j : ZMod 4) :
     (σ * ρ ^ i.val) * (σ * ρ ^ j.val) = ρ ^ (j - i).val := by
   calc
     (σ * ρ ^ i.val) * (σ * ρ ^ j.val) = σ * (ρ ^ i.val * σ) * ρ ^ j.val := by group
-    _ = σ * (σ * ρ ^ (-(i.val : ℤ))) * ρ ^ j.val := by rw [zpow_mul_rel hσ2 hrel i.val]
+    _ = σ * (σ * ρ ^ (-(i.val : ℤ))) * ρ ^ j.val := by rw [OddStandard.SmallF3.HarrisU33.zpow_mul_rel hσ2 hrel i.val]
     _ = (σ * σ) * (ρ ^ (-(i.val : ℤ)) * ρ ^ j.val) := by group
     _ = ρ ^ (-(i.val : ℤ)) * ρ ^ j.val := by rw [← pow_two, hσ2, one_mul]
     _ = ρ ^ ((j.val : ℤ) - (i.val : ℤ)) := by
           rw [← zpow_natCast (a := ρ) (n := j.val), ← zpow_add]
           exact congrArg (fun e : ℤ => ρ ^ e) (by ring)
-    _ = ρ ^ (j - i).val := by rw [pow_val_sub_zpow hx i j]
-
-private theorem map_mul_sr {ρ σ : G} (hx : ρ ^ 4 = 1) (i j : ZMod 4) :
-    σ * ρ ^ (i + j).val = (σ * ρ ^ i.val) * ρ ^ j.val := by
-  rw [pow_val_add_eq hx i j, mul_assoc]
+    _ = ρ ^ (j - i).val := by rw [pow_val_sub_zpow_four hx i j]
 
 @[expose] def d8Hom (ρ σ : G) (hx : ρ ^ 4 = 1) (hσ2 : σ ^ 2 = 1)
     (hrel : σ * ρ * σ⁻¹ = ρ⁻¹) : D8 →* G where
@@ -157,11 +92,11 @@ private theorem map_mul_sr {ρ σ : G} (hx : ρ ^ 4 = 1) (i j : ZMod 4) :
     match x with
     | r i =>
         match y with
-        | r j => simpa [DihedralGroup.r_mul_r] using pow_val_add_eq hx i j
+        | r j => simpa [DihedralGroup.r_mul_r] using pow_val_add_four hx i j
         | sr j => simpa [DihedralGroup.r_mul_sr] using (map_mul_rs hx hσ2 hrel i j).symm
     | sr i =>
         match y with
-        | r j => simpa [DihedralGroup.sr_mul_r] using map_mul_sr hx i j
+        | r j => simpa [DihedralGroup.sr_mul_r] using OddStandard.SmallF3.HarrisU33.map_mul_sr_four hx i j
         | sr j => simpa [DihedralGroup.sr_mul_sr] using (map_mul_ss hx hσ2 hrel i j).symm
 
 end DihedralHom
@@ -170,8 +105,6 @@ theorem mem_center_D8 (x : D8) : x ∈ Subgroup.center D8 ↔ x = r 0 ∨ x = r 
   rw [Subgroup.mem_center_iff]
   revert x
   decide
-
-theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
 
 @[expose] def ind2 (x : D8) : ZMod 2 := if x = r 2 then 1 else 0
 

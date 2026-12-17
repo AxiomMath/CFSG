@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec25c
 public import CFSG.RankThree.GF2n.Stroth80.Sec26
 public import CFSG.RankThree.GF2n.Stroth80.Conclusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -21,12 +23,12 @@ theorem Ctx.exists_swap' (hc : Ctx M Q Z B) :
   have hQB : QB B = conjSubgroup g Q := (Ctx.QB_eq hc hg).2
   rw [hQB] at h1 h2
   have hgn : g⁻¹ * n ∈ M := by
-    rw [← hc.hyp.normalizer_Z.2, ← conjSubgroup_eq_self_iff, conjSubgroup_mul, h1,
+    rw [← hc.hyp.normalizer_Z.2, ← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, conjSubgroup_mul, h1,
       ← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one]
   have hng : n * g ∈ M := by
-    rw [← hc.hyp.normalizer_Z.2, ← conjSubgroup_eq_self_iff, conjSubgroup_mul, h2]
+    rw [← hc.hyp.normalizer_Z.2, ← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, conjSubgroup_mul, h2]
   have hZM : ∀ m ∈ M, conjSubgroup m Z = Z := fun m hm => by
-    rw [conjSubgroup_eq_self_iff, hc.hyp.normalizer_Z.1]; exact hm
+    rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, hc.hyp.normalizer_Z.1]; exact hm
   refine ⟨n, by rw [hQB]; exact h1, by rw [hQB]; exact h2, ?_, ?_⟩
   · have : conjSubgroup n Z = conjSubgroup g (conjSubgroup (g⁻¹ * n) Z) := by
       rw [← conjSubgroup_mul]; congr 1; group
@@ -39,7 +41,7 @@ theorem Ctx.QB_inf_M_eq (hc : Ctx M Q Z B) :
     QB B ⊓ M = QB B ⊓ Subgroup.centralizer (Z : Set G) := by
   refine le_antisymm (fun x hx => ⟨hx.1, hc.QB_inf_M_le hx⟩) fun x hx => ⟨hx.1, ?_⟩
   have hN : Subgroup.centralizer (Z : Set G) ≤ Subgroup.normalizer (Z : Set G) := by
-    apply le_normalizer_of_comm
+    apply shift_le_normalizer_of_comm
     intro a ha b hb
     exact (Subgroup.mem_centralizer_iff.mp ha b hb).symm
   rw [← hc.hyp.normalizer_Z.1]
@@ -77,11 +79,6 @@ theorem conjSubgroup_commutator (g : G) (H K : Subgroup G) :
     conjSubgroup g ⁅H, K⁆ = ⁅conjSubgroup g H, conjSubgroup g K⁆ :=
   Subgroup.map_commutator _ _ _
 
-omit [Finite G] in
-theorem conjSubgroup_sup' (g : G) (A B : Subgroup G) :
-    conjSubgroup g (A ⊔ B) = conjSubgroup g A ⊔ conjSubgroup g B :=
-  Subgroup.map_sup _ _ _
-
 theorem Ctx.commutator_L0 (hc : Ctx M Q Z B) {w : ℕ} (hw : Width Q Z w) (hw2 : 2 ≤ w) :
     ⁅QB B ⊓ Subgroup.centralizer (Z : Set G), QB B ⊓ Subgroup.centralizer (Z : Set G)⁆ = B := by
   obtain ⟨n, h1, -, h3, h4⟩ := hc.exists_swap'
@@ -102,7 +99,7 @@ theorem Ctx.mem_center_iff_L0 (hc : Ctx M Q Z B) {y : G}
   have key := hc.mem_center_iff_centralizer_B h hy0
   have hsup : y ∈ Z ⊔ B ↔ n⁻¹ * y * n ∈ Z ⊔ B := by
     have e : conjSubgroup n (Z ⊔ B) = Z ⊔ B := by
-      rw [conjSubgroup_sup', h3, h4, sup_comm]
+      rw [Tim77.conjSubgroup_sup_t77, h3, h4, sup_comm]
     rw [← mem_conjSubgroup (g := n), e]
   rw [hsup, ← key]
   constructor
@@ -156,7 +153,7 @@ theorem IsA2.conj {Q Z : Subgroup G} {a : G} (h : IsA2 Q Z a) (g : G) :
     simpa [mul_assoc] using this
   · rw [mem_conjSubgroup, show g⁻¹ * (g * a * g⁻¹) ^ 2 * g = a ^ 2 by rw [pow_two, pow_two]; group]
     exact ha2
-  · rw [← hcomm, ← conjSubgroup_sup', card_conjSubgroup, card_conjSubgroup]
+  · rw [← hcomm, ← Tim77.conjSubgroup_sup_t77, natCard_conjSubgroup, natCard_conjSubgroup]
     exact hcard
   · rw [← hcomm]
     exact CFSG.Open.IsElemAbelian.map hel (MulAut.conj g).toMonoidHom

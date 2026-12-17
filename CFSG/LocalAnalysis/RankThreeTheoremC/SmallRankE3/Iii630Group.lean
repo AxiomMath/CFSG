@@ -2,6 +2,9 @@ module
 
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -93,29 +96,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem r10a2_exists_mem_conj {p : ℕ} [Fact p.Prime] {P P' K : Subgroup G}
-    (h : IsSylowOf p P K) (h' : IsSylowOf p P' K) :
-    ∃ k ∈ K, ∀ x : G, x ∈ P' ↔ k⁻¹ * x * k ∈ P := by
-  obtain ⟨Q, rfl⟩ := h
-  obtain ⟨Q', rfl⟩ := h'
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq K Q Q'
-  have key : ∀ y : K, y ∈ (Q' : Subgroup K) ↔ g⁻¹ * y * g ∈ (Q : Subgroup K) := by
-    intro y
-    rw [← hg]
-    change y ∈ MulAut.conj g • (Q : Subgroup K) ↔ _
-    rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, MulAut.smul_def, MulAut.conj_inv_apply]
-  refine ⟨g, g.2, fun x => ?_⟩
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨g⁻¹ * y * g, (key y).mp hy, by simp⟩
-  · rintro ⟨z, hz, hzx⟩
-    have hzx' : (z : G) = (g : G)⁻¹ * x * g := hzx
-    have hx : x = (g : G) * z * (g : G)⁻¹ := by
-      rw [hzx']
-      group
-    have e : g⁻¹ * (g * z * g⁻¹) * g = z := by group
-    exact ⟨g * z * g⁻¹, (key _).mpr (by rw [e]; exact hz), hx.symm⟩
-
 theorem exists_inv_mul_mem_normalizer_of_isSylowOf {C N Q : Subgroup G} {p : ℕ}
     [Fact p.Prime] (hCN : C ≤ N) (hnorm : ∀ n ∈ N, ∀ c ∈ C, n * c * n⁻¹ ∈ C)
     (hQ : IsSylowOf p Q C) :
@@ -130,7 +110,7 @@ theorem exists_inv_mul_mem_normalizer_of_isSylowOf {C N Q : Subgroup G} {p : ℕ
   have hcard : Nat.card (Q.map (MulAut.conj n).toMonoidHom) =
       p ^ (Nat.card C).factorization p := by
     rw [Subgroup.card_map_of_injective hinj, hQ.card_eq]
-  obtain ⟨k, hk, hkQ⟩ := r10a2_exists_mem_conj (isSylowOf_of_card hle hcard) hQ
+  obtain ⟨k, hk, hkQ⟩ := Quasithin.H13.L32A.exists_conj_of_isSylowOf_726 (isSylowOf_of_card hle hcard) hQ
   refine ⟨k⁻¹, C.inv_mem hk, ?_⟩
   rw [inv_inv]
   refine Subgroup.mem_inf.mpr ⟨N.mul_mem (hCN hk) hn, Subgroup.mem_normalizer_iff.mpr ?_⟩
@@ -215,18 +195,6 @@ open CFSG.Open CFSG.ABGLocalTools Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem r10a5_conj_mem_centralizer {F : Subgroup G} {n c : G}
-    (hn : n ∈ normalizer (F : Set G)) (hc : c ∈ centralizer (F : Set G)) :
-    n * c * n⁻¹ ∈ centralizer (F : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro a ha
-  have ha' : n⁻¹ * a * n ∈ (F : Set G) := (Subgroup.mem_set_normalizer_iff''.mp hn a).mp ha
-  have key : n⁻¹ * a * n * c = c * (n⁻¹ * a * n) := Subgroup.mem_centralizer_iff.mp hc _ ha'
-  calc a * (n * c * n⁻¹) = n * (n⁻¹ * a * n * c) * n⁻¹ := by group
-    _ = n * (c * (n⁻¹ * a * n)) * n⁻¹ := by rw [key]
-    _ = n * c * n⁻¹ * a := by group
-
 private def r10a5_prod {C Z : Subgroup G} (hZ : ∀ a ∈ Z, ∀ c ∈ C, a * c * a⁻¹ ∈ C) :
     Subgroup G where
   carrier := {g | ∃ c ∈ C, ∃ a ∈ Z, g = c * a}
@@ -258,7 +226,7 @@ theorem exists_inv_mul_mem_of_odd {M F : Subgroup G} {x y : G} (hy1 : y ≠ 1) (
     Subgroup.centralizer_le_normalizer _
   have hnorm : ∀ n ∈ normalizer (F : Set G), ∀ c ∈ centralizer (F : Set G),
       n * c * n⁻¹ ∈ centralizer (F : Set G) :=
-    fun n hn c hc => r10a5_conj_mem_centralizer hn hc
+    fun n hn c hc => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hn hc
   obtain ⟨c₁, hc₁, hn₁⟩ := exists_inv_mul_mem_centralizer_of_inverts hy1 hy2 hinv hodd h hh
   have hn₁N : c₁⁻¹ * h ∈ normalizer (F : Set G) := mul_mem (hCN (inv_mem hc₁)) hh
   have hn₁M : c₁⁻¹ * h ∈ M := hyM hn₁
@@ -316,15 +284,6 @@ open CFSG.Open CFSG.ABGLocalTools Subgroup
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem r10a4_isPGroup_zpowers {r s : ℕ} {x : G} (hx : x ^ (r ^ s) = 1) :
-    IsPGroup r (zpowers x) := by
-  intro g
-  refine ⟨s, Subtype.ext ?_⟩
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  rw [Subgroup.coe_pow, Subgroup.coe_one, ← hm, ← zpow_natCast (x ^ m) (r ^ s), ← zpow_mul,
-    mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
-omit [Finite G] in
 private theorem r10a4_mem_of_isCoprime {C : Subgroup G} {h : G} {a b : ℕ}
     (ha : h ^ a ∈ C) (hb : h ^ b ∈ C) (hab : IsCoprime (a : ℤ) (b : ℤ)) : h ∈ C := by
   obtain ⟨u, v, huv⟩ := hab
@@ -349,7 +308,7 @@ theorem exists_pow_isPGroup_not_mem_of_pow_mem {h : G} {C : Subgroup G} {r e : �
   have hpow : (h ^ o') ^ (r ^ s) = 1 := by
     rw [← pow_mul, show o' * r ^ s = orderOf h by rw [hdecomp, Nat.mul_comm]]
     exact pow_orderOf_eq_one h
-  refine ⟨o', r10a4_isPGroup_zpowers hpow, fun hA => hh ?_⟩
+  refine ⟨o', AGLEmbedding.isPGroup_zpowers_of_pow_eq_one hpow, fun hA => hh ?_⟩
   exact r10a4_mem_of_isCoprime hA hmod (r10a4_isCoprime_pow hr hdvd e)
 
 private theorem r10a4_exists_aux {C : Subgroup G} (n : ℕ) :
@@ -410,7 +369,7 @@ private theorem r10a4_exists_aux {C : Subgroup G} (n : ℕ) :
     · have hpow : (h ^ o') ^ (r ^ s) = 1 := by
         rw [← pow_mul, show o' * r ^ s = orderOf h by rw [hn, hdecomp, Nat.mul_comm]]
         exact pow_orderOf_eq_one h
-      refine ⟨r, hr, ?_, o', r10a4_isPGroup_zpowers hpow, hA⟩
+      refine ⟨r, hr, ?_, o', AGLEmbedding.isPGroup_zpowers_of_pow_eq_one hpow, hA⟩
       rw [hn]
       exact hrn
 

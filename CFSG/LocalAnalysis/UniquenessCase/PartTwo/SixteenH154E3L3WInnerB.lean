@@ -105,7 +105,7 @@ theorem s16h_e3_l3_exists_twist_stable_natural (_hQ : ∀ q : Q, q ^ 2 = 1)
     {τ : MulAut Q} (hτ : τ ∈ normalizer (L : Set (MulAut Q))) :
     ∃ V : Subgroup Q, (∀ x ∈ L, ∀ v ∈ V, x v ∈ V) ∧ Nat.card ↥V = 8 ∧
       (∃ x ∈ L, ∃ v ∈ V, x v ≠ v) ∧ H.Pair.IsoMod L (V.map τ.toMonoidHom) V := by
-  have hL3 : IsL3 ↥L 1 := CFSG.GH74.lieModel_of_statedClassicalModel (by decide) hL
+  have hL3 : IsL3 ↥L 1 := GH74.Filter.lieModel_of_classical (by decide) hL
   obtain ⟨I, -, hind, hsup, hnat⟩ := hsum
   have hLmap : L.map (MulAut.conj τ).toMonoidHom = L := by
     simpa using (Subgroup.mem_normalizer_iff_map_conj_eq).mp hτ

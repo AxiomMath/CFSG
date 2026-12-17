@@ -18,14 +18,6 @@ abbrev p0 : Fin 4060 := ⟨0, by norm_num⟩
 
 abbrev p1 : Fin 4060 := ⟨1, by norm_num⟩
 
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem bAnd_eq (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
-
-theorem bIf_eq (c t e : Bool) : bIf(c, t, e) = (if c = true then t else e) := by cases c <;> rfl
-
 theorem beq_eq (a b : Nat) : Nat.beq a b = true ↔ a = b := ⟨Nat.eq_of_beq_eq_true, Nat.beq_eq.mpr⟩
 
 theorem code_lt {c : Nat} (hc : c < 16384) : Nat.shiftRight c 3 < 2048 ∧ Nat.land c 7 < 8 := by
@@ -81,13 +73,13 @@ theorem cov_parts {c : Nat} (hc : c < 16384) :
         (imgC TR o0 o1 c 0 = 0 ∧ imgC TR o0 o1 c 1 = 1) ∨ fixC TR o0 o1 c ≠ 92) := by
   have h := hcov c hc
   unfold covC at h
-  rw [strictB_eq, strictB_eq, bAnd_eq, Bool.and_eq_true, beq_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq, Bool.and_eq_true, beq_eq] at h
   refine ⟨h.1, ?_⟩
   have h2 := h.2
   by_cases hl : IX c < 495 ∧ CD (IX c) = c
   · exact Or.inl hl
   have hl' : bAnd(Nat.blt (IX c) 495, Nat.beq (CD (IX c)) c) = false :=
-    Bool.eq_false_iff.2 fun e => hl (by rwa [bAnd_eq, Bool.and_eq_true, Nat.blt_eq, beq_eq] at e)
+    Bool.eq_false_iff.2 fun e => hl (by rwa [Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, beq_eq] at e)
   rw [hl'] at h2
   dsimp only at h2
   by_cases hs : imgC TR o0 o1 c (imgC TR o0 o1 c 0) = 0 ∧
@@ -96,14 +88,14 @@ theorem cov_parts {c : Nat} (hc : c < 16384) :
   · exact Or.inr (Or.inl hs)
   have hs' : bAnd(Nat.beq (imgC TR o0 o1 c (imgC TR o0 o1 c 0)) 0,
       Nat.beq (imgC TR o0 o1 c (imgC TR o0 o1 c 1)) 1) = true := by
-    rw [bAnd_eq, Bool.and_eq_true, beq_eq, beq_eq]
+    rw [Orb.bAnd_eq, Bool.and_eq_true, beq_eq, beq_eq]
     exact hs
   rw [hs'] at h2
   dsimp only at h2
   by_cases hf : imgC TR o0 o1 c 0 = 0 ∧ imgC TR o0 o1 c 1 = 1
   · exact Or.inr (Or.inr (Or.inl hf))
   have hf' : bAnd(Nat.beq (imgC TR o0 o1 c 0) 0, Nat.beq (imgC TR o0 o1 c 1) 1) = false :=
-    Bool.eq_false_iff.2 fun e => hf (by rwa [bAnd_eq, Bool.and_eq_true, beq_eq, beq_eq] at e)
+    Bool.eq_false_iff.2 fun e => hf (by rwa [Orb.bAnd_eq, Bool.and_eq_true, beq_eq, beq_eq] at e)
   rw [hf'] at h2
   dsimp only at h2
   refine Or.inr (Or.inr (Or.inr fun e => ?_))
@@ -163,8 +155,8 @@ theorem inv_parts {TR CD IX K0 K1 : Nat → Nat} {o0 o1 i : Nat}
       imgC TR o0 o1 (CD i) 1 = K1 i ∧ imgC TR o0 o1 (CD i) (K0 i) = 0 ∧
       imgC TR o0 o1 (CD i) (K1 i) = 1 ∧ ¬ (K0 i = 0 ∧ K1 i = 1) := by
   unfold invC at h
-  rw [strictB_eq] at h
-  simp only [bAnd_eq, Bool.and_eq_true, beq_eq, Nat.blt_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true, beq_eq, Nat.blt_eq] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
   refine ⟨h1, h2, h3, h4, h5, h6, fun hk => ?_⟩
   have hk' : (Nat.beq (K0 i) 0 && Nat.beq (K1 i) 1) = true := by
@@ -184,20 +176,20 @@ theorem pair_parts {TR CD K0 K1 CM PR : Nat → Nat} {o0 o1 i j : Nat}
         imgC TR o0 o1 (CD i) (K1 j) = imgC TR o0 o1 (CD j) (K1 i)) →
       Nat.testBit (CM i) j = false) := by
   unfold pairC at h
-  rw [strictB_eq, strictB_eq, strictB_eq, strictB_eq, strictB_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   refine ⟨fun he => ?_, fun hne => ?_⟩
   · have he' : bAnd(Nat.beq (imgC TR o0 o1 (CD i) (K0 j)) (imgC TR o0 o1 (CD j) (K0 i)),
         Nat.beq (imgC TR o0 o1 (CD i) (K1 j)) (imgC TR o0 o1 (CD j) (K1 i))) = true := by
-      rw [bAnd_eq, Bool.and_eq_true, beq_eq, beq_eq]
+      rw [Orb.bAnd_eq, Bool.and_eq_true, beq_eq, beq_eq]
       exact he
     rw [he'] at h
     dsimp only at h
     unfold keyC at h
-    simp only [bAnd_eq, Bool.and_eq_true, beq_eq, Nat.ble_eq] at h
+    simp only [Orb.bAnd_eq, Bool.and_eq_true, beq_eq, Nat.ble_eq] at h
     exact h
   · have hne' : bAnd(Nat.beq (imgC TR o0 o1 (CD i) (K0 j)) (imgC TR o0 o1 (CD j) (K0 i)),
         Nat.beq (imgC TR o0 o1 (CD i) (K1 j)) (imgC TR o0 o1 (CD j) (K1 i))) = false :=
-      Bool.eq_false_iff.2 fun e => hne (by rwa [bAnd_eq, Bool.and_eq_true, beq_eq, beq_eq] at e)
+      Bool.eq_false_iff.2 fun e => hne (by rwa [Orb.bAnd_eq, Bool.and_eq_true, beq_eq, beq_eq] at e)
     rw [hne'] at h
     dsimp only at h
     cases e : Nat.testBit (CM i) j
@@ -295,7 +287,7 @@ theorem row_pair {i j : Nat} (hi : i < 495) (hj : j < 495) :
     pairC TR CD K0 K1 CM PR o0 o1 i (CD i) j = true := by
   have h := hrow i hi
   unfold rowC at h
-  rw [strictB_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   exact allN_spec h j hj
 
 include hT0 hT1 hinv hk in
@@ -396,7 +388,7 @@ theorem x_cover {x : G} (hx : x ∈ H) (h2 : x * x = 1) (h92 : (fixFinset x).car
     have hfold : fixC TR o0 o1 c =
         ((List.range 4060).filter fun x => Nat.beq (imgC TR o0 o1 c x) x).length := by
       unfold fixC
-      rw [strictN_eq, strictN_eq]
+      rw [CFSG.KS.PF.strictN_eqP, CFSG.KS.PF.strictN_eqP]
       exact CFSG.KC.Misc.RuInv.P.foldN_count (fun x => Nat.beq (imgC TR o0 o1 c x) x) 4060
     rw [hfold, count_fix (g := sig T0 T1 c) fun y hy => img_eq hT0 hT1 hc hy, h92]
 

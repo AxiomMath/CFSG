@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.KFacts.K72SLPiIdent
 import CFSG.RankThree.PartTwo.KFacts.K72SLPiAut
 import CFSG.RankThree.PartTwo.KFacts.K72L3Linear
 import CFSG.RankThree.PartTwo.KFacts.AutKindsUnique
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.Sec4.LThreePiKind
 
 public section
 
@@ -61,7 +64,7 @@ theorem exists_pow_three_eq_one_not_mem_center_slPi (hK : PiField π p f K)
 theorem isQuasisimple_of_isSLThreePiAt_two_pow {X : Type} [Group X] {m : ℕ} (hm : 2 ≤ m)
     (hX : IsSLThreePiAt X (2 ^ m)) : IsQuasisimple X := by
   obtain ⟨K, _, _, ⟨-, -, ⟨e⟩⟩ | ⟨hK, -, ⟨e⟩⟩⟩ := hX
-  · exact CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv
+  · exact LocalCores.isQuasisimple_of_mulEquiv
       (e.trans (slPiTrueEquiv (2 ^ m) K)).symm
       (CFSG.LieType.Universal.SpecialLinear.isQuasisimple 2 K le_rfl)
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -72,7 +75,7 @@ theorem isQuasisimple_of_isSLThreePiAt_two_pow {X : Type} [Group X] {m : ℕ} (h
       have h2 := congrArg Prod.snd h
       simp only at h2
       omega
-    exact CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv e.symm
+    exact LocalCores.isQuasisimple_of_mulEquiv e.symm
       (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card hK le_rfl hnq).1
 
 theorem card_center_of_isSLThreePiAt_two_pow {X : Type} [Group X] {m : ℕ} (hm : 1 ≤ m)
@@ -87,7 +90,7 @@ theorem exists_pow_three_eq_one_not_mem_center_of_isSLThreePiAt_two_pow {X : Typ
   obtain ⟨π, K, _, hK, hq, ⟨e⟩⟩ := exists_slPi_of_isSLThreePiAt_two_pow hm hX
   obtain ⟨s, hs3, hs⟩ := exists_pow_three_eq_one_not_mem_center_slPi hK hq
   refine ⟨e.symm s, by rw [← map_pow, hs3, map_one], fun h => hs ?_⟩
-  simpa using mem_center_of_mulEquiv e h
+  simpa using mem_center_map e h
 
 end Model
 

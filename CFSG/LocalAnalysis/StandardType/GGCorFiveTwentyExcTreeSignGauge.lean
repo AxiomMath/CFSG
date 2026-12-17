@@ -36,10 +36,10 @@ theorem treeGauge_eq_one_or_neg_one {ι : Type*} [DecidableEq ι] (A c : ι → 
   intro i
   induction hd : depth i using Nat.strong_induction_on generalizing i with
   | ind n ih =>
-    rw [treeGauge.eq_1]
-    split
-    · exact Or.inl rfl
-    · rename_i hne
+    by_cases hne : i = root
+    · left
+      rw [treeGauge.eq_1, dite_eq_left hne]
+    · rw [treeGauge_eq_of_ne_root c par root depth hdepth hne]
       have hine : i ≠ par i := by
         intro heq
         have h1 : depth (par i) < depth i := hdepth i hne

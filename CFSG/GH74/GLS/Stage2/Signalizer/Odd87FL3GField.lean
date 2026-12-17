@@ -15,7 +15,7 @@ section GField
 variable {F : Type} [Field F]
 
 @[expose] noncomputable def suSL (q : ℕ) : ↥(StatedSU 3 q F) →* SpecialLinearGroup (Fin 3) F where
-  toFun B := ⟨(B : GL (Fin 3) F), det_eq_one_of_mem_statedSU B.2⟩
+  toFun B := ⟨(B : GL (Fin 3) F), GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated B.2⟩
   map_one' := Matrix.SpecialLinearGroup.ext _ _ fun i j => by simp
   map_mul' A B := Matrix.SpecialLinearGroup.ext _ _ fun i j => rfl
 
@@ -38,7 +38,7 @@ theorem ker_suToProj (q : ℕ) :
     exact hc.symm
   · rintro ⟨c, hc⟩
     refine ⟨c, ?_, ?_⟩
-    · have hdet := det_eq_one_of_mem_statedSU B.2
+    · have hdet := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated B.2
       rw [← hc, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, det_diagonal,
         Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hdet
       exact Units.ext (by simpa using hdet)

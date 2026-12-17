@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandTagsBasic
 public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,19 +43,6 @@ end General
 section InG
 
 variable {G : Type} [Group G]
-
-theorem ggRCQL_range_inf_centralizer {C : Type*} [Group C] {φ : C →* G}
-    (hφ : Function.Injective φ) (z : C) :
-    φ.range ⊓ Subgroup.centralizer {φ z} = (Subgroup.centralizer ({z} : Set C)).map φ := by
-  apply le_antisymm
-  · rintro _ ⟨⟨s, rfl⟩, hs⟩
-    refine ⟨s, ?_, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    exact (Subgroup.mem_centralizer_singleton_iff.mp hs).of_map hφ
-  · rintro _ ⟨s, hs, rfl⟩
-    refine Subgroup.mem_inf.mpr ⟨⟨s, rfl⟩, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (Subgroup.mem_centralizer_singleton_iff.mp hs).map φ
 
 theorem ggRootCentDerivedAt_of_sup_eq [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {G₀ : Subgroup G} {r : G} {Q L : Subgroup G} (hQ2 : IsPGroup 2 Q)

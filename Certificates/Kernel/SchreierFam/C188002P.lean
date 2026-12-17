@@ -7,6 +7,8 @@ import CFSG.Certificates.Kernel.Common.Loop
 import all Init.Data.Nat.Fold
 import all Init.Data.Range.Basic
 import all Init.Data.Array.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -161,16 +163,6 @@ theorem bitsK_mem : ∀ {l : List Nat} {c : Nat}, (bitsK l).testBit c = true →
     · exact List.mem_cons.2 (Or.inl (of_decide_eq_true h).symm)
     · exact List.mem_cons_of_mem a (bitsK_mem h)
 
-theorem bit_of {n c : Nat} (h : Nat.beq (Nat.land (Nat.shiftRight n c) 1) 1 = true) :
-    n.testBit c = true := by
-  have h1 : (n >>> c) % 2 = 1 := by
-    rw [← Nat.and_one_is_mod]
-    exact Nat.eq_of_beq_eq_true h
-  rw [Nat.testBit_eq_decide_div_mod_eq, ← Nat.shiftRight_eq_div_pow, h1]
-  rfl
-
-theorem fld_lt (n : Nat) : Nat.land n 63 < 64 := Nat.lt_succ_of_le Nat.and_le_right
-
 theorem toNat_lt (a : GF64) : a.toNat < 64 := a.val.isLt
 
 theorem eq_ofNat (a : GF64) : a = ofNat' a.toNat := by
@@ -186,7 +178,7 @@ theorem tn_mul (a b : GF64) : (a * b).toNat = mT a.toNat b.toNat := by
     (allK_sound (allK_sound mulOK a.toNat (toNat_lt a)) b.toNat (toNat_lt b))
   change mulNat a.toNat b.toNat % 64 = _
   rw [h]
-  exact Nat.mod_eq_of_lt (fld_lt _)
+  exact Nat.mod_eq_of_lt (CFSG.land63_lt _)
 
 theorem tn_add (a b : GF64) : (a + b).toNat = (a.toNat ^^^ b.toNat) % 64 := rfl
 
@@ -194,7 +186,7 @@ theorem tn_c8 (a : GF64) : (c8 a).toNat = c8T a.toNat := by
   have h := Nat.eq_of_beq_eq_true (allK_sound c8TOK a.toNat (toNat_lt a))
   change c8L.getD a.toNat 0 % 64 = _
   rw [h]
-  exact Nat.mod_eq_of_lt (fld_lt _)
+  exact Nat.mod_eq_of_lt (CFSG.land63_lt _)
 
 theorem tn_inv (a : GF64) : (a⁻¹).toNat = iT a.toNat := by
   have h := Nat.eq_of_beq_eq_true (allK_sound invOK a.toNat (toNat_lt a))
@@ -212,11 +204,6 @@ theorem ofNat'_eq_zero {x : Nat} (hx : x < 64) : ofNat' x = 0 ↔ x = 0 := by
   · rintro rfl
     rfl
 
-theorem beq_false {x y : Nat} (h : x ≠ y) : Nat.beq x y = false := by
-  cases e : Nat.beq x y
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
 theorem isoB_eq {x y z : Nat} (hx : x < 64) (hy : y < 64) (hz : z < 64) :
     isoB (ofNat' x) (ofNat' y) (ofNat' z) = isoK x y z := by
   have ha : (ofNat' x).toNat = x := Nat.mod_eq_of_lt hx
@@ -227,7 +214,7 @@ theorem isoB_eq {x y z : Nat} (hx : x < 64) (hy : y < 64) (hz : z < 64) :
   exact Iff.rfl
 
 theorem memB_sound {c : Nat} (h : memB c = true) : codesL.contains c = true := by
-  have h1 := bit_of (n := CB) h
+  have h1 := CFSG.bit_of (n := CB) h
   rw [Nat.eq_of_beq_eq_true cbOK] at h1
   rw [codesL_eq, List.contains_iff_mem]
   exact bitsK_mem h1
@@ -240,12 +227,6 @@ theorem memB_sound {c : Nat} (h : memB c = true) : codesL.contains c = true := b
 theorem ptsOKK : allK 513 (fun j => bAnd(normK (pK j 0) (pK j 1) (pK j 2),
     isoK (pK j 0) (pK j 1) (pK j 2))) = true := by
   quickRfl
-
-theorem bAnd_sound {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
 
 theorem norm_sound {x y z : Nat} (h : normK x y z = true) :
     NormalizedV ![ofNat' x, ofNat' y, ofNat' z] := by
@@ -269,15 +250,15 @@ theorem norm_sound {x y z : Nat} (h : normK x y z = true) :
 theorem ptsOKc :
     ∀ i : Fin 513, NormalizedV (ptsVc i.val) ∧ Iso3 (ptsVc i.val 0) (ptsVc i.val 1) (ptsVc i.val 2) := by
   intro i
-  have h := bAnd_sound (allK_sound ptsOKK i.val i.2)
+  have h := CFSG.KS.SporSch.Pf.band_t (allK_sound ptsOKK i.val i.2)
   have ev : ptsVc i.val = ![ofNat' (pK i.val 0), ofNat' (pK i.val 1), ofNat' (pK i.val 2)] := by
     funext t
     fin_cases t <;> rfl
   rw [ev]
   refine ⟨norm_sound h.1, ?_⟩
   have hi := h.2
-  rw [← isoB_eq (x := pK i.val 0) (y := pK i.val 1) (z := pK i.val 2) (fld_lt _) (fld_lt _)
-    (fld_lt _)] at hi
+  rw [← isoB_eq (x := pK i.val 0) (y := pK i.val 1) (z := pK i.val 2) (CFSG.land63_lt _) (CFSG.land63_lt _)
+    (CFSG.land63_lt _)] at hi
   unfold Iso3
   rw [c8OK, c8OK, c8OK]
   exact beq_iff_eq.1 hi
@@ -300,12 +281,12 @@ theorem code_eq {x y z : Nat} (hx : x < 64) (hy : y < 64) (hz : z < 64) :
       rw [normV3, ite_eq_right (by simp [h0]), ite_eq_right (by simp [h0])]
       rfl
     · have hne : ofNat' y ≠ 0 := fun e => hy0 ((ofNat'_eq_zero hy).1 e)
-      rw [normV3, ite_eq_right (by simp [h0]), ite_eq_left hne, codeK, Nat.beq_refl, beq_false hy0]
+      rw [normV3, ite_eq_right (by simp [h0]), ite_eq_left hne, codeK, Nat.beq_refl, CFSG.nbeqF hy0]
       simp only [vcode, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
         Matrix.head_cons, Matrix.tail_cons, tn_zero, tn_one, tn_mul, tn_inv, hb, hc]
   · have ha : (ofNat' x).toNat = x := Nat.mod_eq_of_lt hx
     have hne : ofNat' x ≠ 0 := fun e => hx0 ((ofNat'_eq_zero hx).1 e)
-    rw [normV3, ite_eq_left hne, codeK, beq_false hx0]
+    rw [normV3, ite_eq_left hne, codeK, CFSG.nbeqF hx0]
     simp only [vcode, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons, tn_one, tn_mul, tn_inv, ha, hb, hc]
 

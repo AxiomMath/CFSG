@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec16.Item163StepsQProofDefs
 import CFSG.RankThree.PartTwo.Sec16.Item165StepsProofL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -119,7 +120,7 @@ theorem ks163QLInvL3_of (hK : KSL3OddE9Aut) : KS163QLInvL3 := by
   have hKL : K ≤ L := Subgroup.map_subtype_le K₀
   have hKcard : Nat.card K = Nat.card S * Nat.card θ := by
     rw [hKdef, Subgroup.card_map_of_injective L.subtype_injective, hK₀,
-      Steps165.card_comap_of_surjective' π (QuotientGroup.mk'_surjective θ) S, hπ,
+      ggRCSS_card_comap_of_surjective π (QuotientGroup.mk'_surjective θ) S, hπ,
       QuotientGroup.ker_mk']
   have hθ3 : ¬ 3 ∣ Nat.card θ :=
     (solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three).2.2.1

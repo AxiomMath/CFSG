@@ -28,10 +28,10 @@ theorem isFFModule_autOn_of_equiv {A W : Subgroup G} [IsMulCommutative ↥W]
   refine B1Red.isFFModule_mono ?_ hFF
   rintro _ ⟨γ, rfl⟩
   obtain ⟨a, rfl⟩ := hα γ
-  refine ⟨conjAct W ⟨a, hAW a.2⟩, Setup.mem_autOn_iff.mpr ⟨⟨a, hAW a.2⟩, a.2, rfl⟩, ?_⟩
+  refine ⟨conjAct W ⟨a, hAW a.2⟩, CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨a, hAW a.2⟩, a.2, rfl⟩, ?_⟩
   ext m
   obtain ⟨w, rfl⟩ := f.surjective m
-  have hw := hf a w (conjAct W ⟨a, hAW a.2⟩ w) (Setup.coe_conjAct_apply _ _)
+  have hw := hf a w (conjAct W ⟨a, hAW a.2⟩ w) (F95gens_conjAct_apply _ _)
   show f (conjAct W ⟨a, hAW a.2⟩ (f.symm (f w))) = _
   rw [MulEquiv.symm_apply_apply]
   exact hw

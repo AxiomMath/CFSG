@@ -8,6 +8,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.D44
 import CFSG.CGT.T75P.SylowSplit
 import CFSG.GH74.Uniqueness.SU.SU7Gen3
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267P3ModelA
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -36,16 +38,6 @@ section Core
 
 variable {q : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B : Subgroup Ω}
 
-omit [Finite Ω] in
-theorem inf_centralizer_eq_bot_of_center (hZ : Subgroup.center ↥S = ⊥) :
-    S ⊓ Subgroup.centralizer (S : Set Ω) = ⊥ := by
-  rw [eq_bot_iff]
-  rintro x ⟨hxS, hxC⟩
-  have : (⟨x, hxS⟩ : ↥S) ∈ Subgroup.center ↥S := Subgroup.mem_center_iff.2 fun g =>
-    Subtype.ext ((Subgroup.mem_centralizer_iff.1 hxC) g g.2)
-  rw [hZ, Subgroup.mem_bot] at this
-  exact Subgroup.mem_bot.2 (congrArg Subtype.val this)
-
 theorem P3Hyp.inf_centMod_le_centralizer (H : P3Hyp q S B) :
     B ⊓ centModSubgroup 3 S ≤ Subgroup.centralizer (S : Set Ω) := fun _ hb =>
   Subgroup.mem_centralizer_iff.2 fun _ hs => (H.comm_of_mem_centMod hb.2 hs).symm
@@ -62,7 +54,7 @@ theorem P3Hyp.le_sup_centralizer (H : P3Hyp q S B)
     B ≤ S ⊔ Subgroup.centralizer (S : Set Ω) := by
   have := H.normal
   by_contra hBN
-  obtain ⟨b, hbB, hbN⟩ := IsConcreteLE.not_le_iff_exists.1 hBN
+  obtain ⟨b, hbB, hbN⟩ := not_le_iff_exists_mem_notMem.1 hBN
   set C : Subgroup Ω := Subgroup.centralizer (S : Set Ω) with hC
   set β : MulAut ↥S := MulAut.conjNormal b with hβdef
   have hb3 : b ^ 3 = 1 := H.elem.2 b hbB
@@ -137,7 +129,7 @@ theorem P3Hyp.le_sup_centralizer (H : P3Hyp q S B)
   have hC'c : Nat.card C' = 3 ^ 2 := by
     rw [hC', CFSG.CGT.T75P.card_sup_of_commute hcomm hinf, Nat.card_zpowers, hbord, H.cent]
     norm_num
-  have hr := CFSG.HardMathSupport.Solomon.Coordinator.i271_pRank_eq Nat.prime_three hC'el hC'c
+  have hr := HardMathSupport.Solomon.LocalBalance.pRank_eq_of_card Nat.prime_three hC'el hC'c
   have := H.twoLocalRank_le
   omega
 
@@ -148,7 +140,7 @@ theorem P3Hyp.eq_sup_of_le (H : P3Hyp q S B) (hZ : Subgroup.center ↥S = ⊥)
   have := H.normal
   set C : Subgroup Ω := Subgroup.centralizer (S : Set Ω) with hC
   set B₀ : Subgroup Ω := B ⊓ centModSubgroup 3 S with hB₀
-  have hSC := inf_centralizer_eq_bot_of_center hZ
+  have hSC := CFSG.inf_centralizer_eq_bot_of_center hZ
   have hB₀C := H.inf_centMod_le_centralizer
   have hinf : B₀ ⊓ (B ⊓ S) = ⊥ := by
     rw [eq_bot_iff]
@@ -190,16 +182,16 @@ theorem P3Hyp.eq_sup_of_le (H : P3Hyp q S B) (hZ : Subgroup.center ↥S = ⊥)
       rw [hSC, Subgroup.mem_bot] at hx
       exact hx
   have hcardC : Nat.card (C.map φ) = Nat.card C := by
-    have h := CFSG.GH74.Uniqueness.SU.SU7.Gen.card_map_mul_card_inf_ker φ C
+    have h := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker φ C
     rw [hker, inf_comm, hSC, Subgroup.card_bot, mul_one] at h
     exact h
-  have hcardB := CFSG.GH74.Uniqueness.SU.SU7.Gen.card_map_mul_card_inf_ker φ B
+  have hcardB := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker φ B
   rw [hker, hmapB, ← hmapC, hcardC, H.card] at hcardB
   have h4 := CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.le_twoLocalRank_of_central
     Nat.prime_three hCel le_rfl hZ (n := 3) (by norm_num) hW
   have h4' := H.twoLocalRank_le
-  obtain ⟨c, hc⟩ := CFSG.HardMathSupport.Solomon.Coordinator.i271_exists_card_eq Nat.prime_three hCel
-  have hr := CFSG.HardMathSupport.Solomon.Coordinator.i271_pRank_eq Nat.prime_three hCel hc
+  obtain ⟨c, hc⟩ := RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hCel
+  have hr := HardMathSupport.Solomon.LocalBalance.pRank_eq_of_card Nat.prime_three hCel hc
   have hc1 : c ≤ 1 := by omega
   have hB₀le : Nat.card B₀ ≤ Nat.card C := Subgroup.card_le_of_le hB₀C
   rw [H.cent, hc] at hB₀le
@@ -265,7 +257,7 @@ theorem p3At_B3 (Q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.B 3 Q).Vali
   have hQ5 : 5 ≤ Q.p ^ Q.exponent := (Q.prime_p.five_le_of_ne_two_of_ne_three hq2 hq3).trans
     (Nat.le_self_pow Q.exponent_pos.ne' _)
   have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B 3 Q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B 3 Q, hv⟩) =
       Q.p ^ Q.exponent := by
     rw [CFSG.LieType.SeitzGeneration.card_fixedField_eq]
@@ -301,7 +293,7 @@ theorem p3At_twistedD4
   have hq2 : Q.p ≠ 2 := hQq ▸ H.two
   have hq3 : Q.p ≠ 3 := hQq ▸ H.three
   have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD 4 Q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD 4 Q, hv⟩) =
       Q.p ^ Q.exponent := by
     rw [CFSG.LieType.SeitzGeneration.card_fixedField_eq]

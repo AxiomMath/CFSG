@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.EscapeTwoCore
 public import CFSG.Assembly.Subnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -11,15 +14,6 @@ open CFSG.Open
 open scoped Pointwise
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem le_normalizer_of_forall_mul_mul_inv_mem {R T : Subgroup G}
-    (h : ∀ r ∈ R, ∀ t ∈ T, r * t * r⁻¹ ∈ T) : R ≤ Subgroup.normalizer (T : Set G) := by
-  intro r hr
-  rw [Subgroup.mem_normalizer_iff]
-  intro t
-  refine ⟨h r hr t, fun ht => ?_⟩
-  simpa [mul_assoc] using h r⁻¹ (R.inv_mem hr) _ ht
 
 theorem exists_mem_map_conj_eq_of_card_eq {p : ℕ} [Fact p.Prime] {L P₁ P₂ : Subgroup G}
     (h₁L : P₁ ≤ L) (h₂L : P₂ ≤ L) (h₁ : IsPGroup p P₁) (h₂ : IsPGroup p P₂)
@@ -81,7 +75,7 @@ theorem exists_le_normalizer_of_coprime {p q : ℕ} [Fact p.Prime] [Fact q.Prime
       (hdvd.trans (T₀.card_dvd_index.trans (T₀ : Subgroup N).index_dvd_card))
   obtain ⟨T₀, hT₀⟩ := hR'.nonempty_fixed_point_of_prime_not_dvd_card (Sylow q N) hnd
   refine ⟨(T₀ : Subgroup N).map N.subtype, Subgroup.map_subtype_le _, T₀.isPGroup.map _, ?_,
-    le_normalizer_of_forall_mul_mul_inv_mem ?_⟩
+    le_normalizer_of_forall_conj ?_⟩
   · rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective N.subtype_injective]
     exact T₀.not_dvd_index
   · rintro r hr _ ⟨t, htT, rfl⟩
@@ -173,16 +167,11 @@ theorem not_dvd_index_of_inf_normalizer_le {q : ℕ} [Fact q.Prime] {T N D : Sub
     · rw [h]
       exact Subgroup.comap_map_eq_self_of_injective D.subtype_injective _
   have hP2 : IsPGroup q ((P : Subgroup D).map D.subtype) := P.isPGroup.map _
-  obtain ⟨y, hyP, hyT, hyN⟩ := exists_mem_normalizer_not_mem_of_lt_of_isPGroup hP2 hTP
+  obtain ⟨y, hyP, hyT, hyN⟩ := RankThree.PartTwo.Late.exists_mem_normalizer_not_mem_of_lt hP2 hTP
   have hU := hle (((P : Subgroup D).map D.subtype) ⊓ Subgroup.normalizer (T : Set G))
     (hP2.to_le inf_le_left) (inf_le_inf_right _ (Subgroup.map_subtype_le _))
   exact hyT (le_of_le_of_isPGroup_of_not_dvd_index (le_inf hTP.le Subgroup.le_normalizer) hU
     (hP2.to_le inf_le_left) hidx ⟨hyP, hyN⟩)
-
-omit [Finite G] in
-theorem isSubnormal_of_isSubnormal_of_normal {Y D M : Subgroup G} (hY : IsSubnormal Y D)
-    (hDM : D ≤ M) (hD : (D.subgroupOf M).Normal) : IsSubnormal Y M :=
-  hY.trans (.step hDM hD (.refl M))
 
 section CentralizerProduct
 
@@ -265,7 +254,7 @@ theorem le_normalizer_sup_inf_centralizer (hX : IsPGroup p X) (hQ : p.Coprime (N
     M ≤ Subgroup.normalizer
       ((Q ⊔ (M ⊓ Subgroup.centralizer (X : Set G)) : Subgroup G) : Set G) := by
   have hDM : Q ⊔ (M ⊓ Subgroup.centralizer (X : Set G)) ≤ M := sup_le hQM inf_le_left
-  refine le_normalizer_of_forall_mul_mul_inv_mem fun m hm d hd => ?_
+  refine le_normalizer_of_forall_conj fun m hm d hd => ?_
   refine mem_sup_inf_centralizer_of_commutator_mem hX hQ hXM hQM hMQ hMXQ
     (M.mul_mem (M.mul_mem hm (hDM hd)) (M.inv_mem hm)) fun x hx => ?_
   have hy : m⁻¹ * x * m ∈ X ⊔ Q := by

@@ -14,14 +14,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private theorem y53_A_le_S (s : Setting3 G L) : s.fr.A ≤ s.fr.S := by
-  show Subgroup.closure {s.fr.a₁, s.fr.b₁, s.fr.a₂, s.fr.b₂} ≤
-    Subgroup.closure {s.fr.a₁, s.fr.b₁, s.fr.a₂, s.fr.b₂, s.fr.h₀}
-  exact Subgroup.closure_mono (by
-    intro x hx
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx ⊢
-    tauto)
-
 omit [Finite G] in
 private theorem y53_zSeries_le (n : ℕ) (T : Subgroup G) : zSeries n T ≤ T := by
   rintro _ ⟨x, -, rfl⟩
@@ -127,7 +119,7 @@ theorem y53_jrS {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
   have hZleA : s.fr.Z ≤ s.fr.A := by
     show Subgroup.zpowers s.fr.z ≤ s.fr.A
     exact Subgroup.zpowers_le.mpr hA.z_mem
-  have hZleS : s.fr.Z ≤ s.fr.S := hZleA.trans (y53_A_le_S s)
+  have hZleS : s.fr.Z ≤ s.fr.S := hZleA.trans (A_le_S s)
   have hNleA : N ≤ s.fr.A.subgroupOf s.fr.S := Subgroup.subgroupOf_mono s.fr.S hZleA
   have hNcard : Nat.card N = 2 := by
     show Nat.card (s.fr.Z.subgroupOf s.fr.S) = 2
@@ -135,7 +127,7 @@ theorem y53_jrS {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
       show Nat.card s.fr.Z = 2 from by
         rw [show s.fr.Z = Subgroup.zpowers s.fr.z from rfl, Nat.card_zpowers, hA.z_order]]
   have hAcard : Nat.card (s.fr.A.subgroupOf s.fr.S) = 32 := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (y53_A_le_S s)).toEquiv, hA.card_A]
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (A_le_S s)).toEquiv, hA.card_A]
   have hAbcard : Nat.card Ab = 16 := by
     have hmk := QuotientGroup.card_preimage_mk N (Ab : Set (↥s.fr.S ⧸ N))
     have hcomap : Subgroup.comap (QuotientGroup.mk' N) Ab = N ⊔ s.fr.A.subgroupOf s.fr.S := by
@@ -198,16 +190,16 @@ theorem y53_jrS {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     have hwA : (w : G) ∈ s.fr.A := by
       refine y53_centS hH (w : G) w.2 ?_
       intro a ha
-      have ha' : (QuotientGroup.mk' N) ⟨a, y53_A_le_S s ha⟩ ∈ Ab :=
-        Subgroup.mem_map.mpr ⟨⟨a, y53_A_le_S s ha⟩, Subgroup.mem_subgroupOf.mpr ha, rfl⟩
+      have ha' : (QuotientGroup.mk' N) ⟨a, A_le_S s ha⟩ ∈ Ab :=
+        Subgroup.mem_map.mpr ⟨⟨a, A_le_S s ha⟩, Subgroup.mem_subgroupOf.mpr ha, rfl⟩
       have hcomm := hx _ ha'
-      have h1 : (QuotientGroup.mk' N) ⁅(⟨a, y53_A_le_S s ha⟩ : ↥s.fr.S), w⁆ = 1 := by
+      have h1 : (QuotientGroup.mk' N) ⁅(⟨a, A_le_S s ha⟩ : ↥s.fr.S), w⁆ = 1 := by
         rw [map_commutatorElement]
         exact commutatorElement_eq_one_iff_mul_comm.mpr hcomm.symm
-      have hmem : ⁅(⟨a, y53_A_le_S s ha⟩ : ↥s.fr.S), w⁆ ∈ N :=
-        (QuotientGroup.eq_one_iff ⁅(⟨a, y53_A_le_S s ha⟩ : ↥s.fr.S), w⁆).mp h1
+      have hmem : ⁅(⟨a, A_le_S s ha⟩ : ↥s.fr.S), w⁆ ∈ N :=
+        (QuotientGroup.eq_one_iff ⁅(⟨a, A_le_S s ha⟩ : ↥s.fr.S), w⁆).mp h1
       rw [Subgroup.mem_subgroupOf] at hmem
-      change s.fr.S.subtype ⁅(⟨a, y53_A_le_S s ha⟩ : ↥s.fr.S), w⁆ ∈ s.fr.Z at hmem
+      change s.fr.S.subtype ⁅(⟨a, A_le_S s ha⟩ : ↥s.fr.S), w⁆ ∈ s.fr.Z at hmem
       rw [map_commutatorElement] at hmem
       simpa using hmem
     exact Subgroup.mem_map.mpr ⟨w, Subgroup.mem_subgroupOf.mpr hwA, rfl⟩
@@ -222,8 +214,8 @@ theorem y53_jrS_T1 {c : Ctx5 G L} (hH : F33Hyp c.s c.e) :
   have hWT : c.s.fr.S ≤ c.e.T₁ := hH.h32.2.1.1
   have hZW : c.s.fr.Z ≤ c.s.fr.S :=
     (show Subgroup.zpowers c.s.fr.z ≤ c.s.fr.A from Subgroup.zpowers_le.mpr hA.z_mem).trans
-      (y53_A_le_S c.s)
-  have hAW : c.s.fr.A ≤ c.s.fr.S := y53_A_le_S c.s
+      (A_le_S c.s)
+  have hAW : c.s.fr.A ≤ c.s.fr.S := A_le_S c.s
   exact y53_section_transport hWT hZW hAW (y5_Z_normal_T1 hH) (y53_jrS hH)
 
 end CFSG.OddStandard.HigherRank.YamadaG23

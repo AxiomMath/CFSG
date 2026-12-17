@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Certificates.Kernel.TcRes.MovedSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -70,8 +75,8 @@ theorem anaBlk_of_fin {τ : Tag} {N : ℕ} {vec : ℕ → Fin τ.rank → ℤ} {
   obtain ⟨hrt, hall⟩ := hI
   have hmem : ∀ x, x ∈ mset N C ↔ C.testBit x = true := fun x =>
     ⟨fun h => Lane.bit_iff.1 h.2, fun h => ⟨ana_testBit_lt hP (hall x h).1, Lane.bit_iff.2 h⟩⟩
-  simp only [finOK, Lane.orB_eq_true, Lane.beq_eq_true, Lane.strictB_eq, Lane.andB_eq_true,
-    Lane.nland] at hfin
+  simp only [finOK, Lane.orB_eq_true, beq_eq_true, Lane.strictB_eq, Lane.andB_eq_true,
+    CFSG.raw_land] at hfin
   have hcl : (NB &&& P) &&& C = NB &&& P := by
     rcases hfin with h | ⟨h, -⟩
     · exact absurd h hC
@@ -109,8 +114,8 @@ theorem compEnd_spec {RT X Y ADJ POS DEC : ℕ} {ph LS : ℕ → ℕ} {q P u1 u2
     {k : ℕ → Bool} (h : compEnd RT X Y ADJ POS DEC ph LS q P u1 u2 A C rt i k = true) :
     0 < olen ph C 12 rt 1 ∧ (olen ph C 12 rt 1 = 1 ∨
       ∃ jb, jbOK RT X Y ADJ POS DEC ph LS q P u1 u2 C rt jb = true) ∧ ∃ j, k j = true := by
-  simp only [compEnd, Lane.strictB_eq, Lane.andB_eq_true, Lane.blt_eq_true, Lane.boolRec_true,
-    Lane.beq_eq_true, Lane.beq_eq_false] at h
+  simp only [compEnd, Lane.strictB_eq, Lane.andB_eq_true, blt_eq_true, Lane.boolRec_true,
+    beq_eq_true, beqF_iff] at h
   obtain ⟨hpos, h1, h2⟩ := h
   by_cases he : olen ph C 12 rt 1 = 1
   · exact ⟨hpos, Or.inl he, _, h1 he⟩
@@ -134,7 +139,7 @@ theorem anaWalk_spec {vec : ℕ → Fin Tag.E6.rank → ℤ} {RT X Y ADJ POS DEC
   | zero =>
     intro rest acc C rt NB i hI hE hA g hg
     change CFSG.TcRes.TK.andB (finOK ph P mv C rt NB) (Nat.beq acc P) = true at hE
-    rw [Lane.andB_eq_true, Lane.beq_eq_true] at hE
+    rw [Lane.andB_eq_true, beq_eq_true] at hE
     obtain ⟨hfin, hacc⟩ := hE
     rw [hacc] at hI
     have hA' : compEnd RT X Y ADJ POS DEC ph LS q P u1 u2 A C rt i
@@ -151,8 +156,8 @@ theorem anaWalk_spec {vec : ℕ → Fin Tag.E6.rank → ℤ} {RT X Y ADJ POS DEC
     intro rest acc C rt NB i hI hE hA
     rw [entWalk_succ] at hE
     rw [aWalk_succ] at hA
-    simp only [Lane.andB_eq_true, Lane.notB_eq_true, Lane.boolRec_true, Lane.beq_eq_true,
-      Lane.beq_eq_false] at hE hA
+    simp only [Lane.andB_eq_true, Lane.notB_eq_true, Lane.boolRec_true, beq_eq_true,
+      beqF_iff] at hE hA
     obtain ⟨hPg, -, hroot, hnon⟩ := hE
     rw [Lane.bit_iff] at hPg
     obtain ⟨hAroot, hAnon⟩ := hA
@@ -236,16 +241,16 @@ theorem anaBlocks_of_checks {vec : ℕ → Fin Tag.E6.rank → ℤ} {rt : ℕ �
   simp only [plOK, anaOK, Lane.strictB_eq] at hpl hana
   intro g hg
   obtain ⟨C, r, hgC, hr, hsub, hpath, hcl, hol, hJ⟩ := anaWalk_spec (vec := vec) hP
-    (fun a ha b hb h => Lane.fld_one_eq_one.1 (Lane.beq_eq_true.1
+    (fun a ha b hb h => Lane.fld_one_eq_one.1 (beq_eq_true.1
       ((hD.adj a ha b hb).2 (by rw [hsym]; exact h))))
-    (fun g hg pa hpa h => (hD.adj g hg pa hpa).1 (Lane.beq_eq_true.2 (Lane.fld_one_eq_one.2 h)))
+    (fun g hg pa hpa h => (hD.adj g hg pa hpa).1 (beq_eq_true.2 (Lane.fld_one_eq_one.2 h)))
     _ _ 0 0 0 0 0 ⟨fun x hx => by rw [Nat.zero_testBit] at hx; exact absurd hx (by decide),
       fun h => absurd rfl h⟩ hpl hana g (Lane.bit_iff.1 hg.2)
   exact ⟨C, r, hgC, hr, hsub, hpath, hcl, hol, hJ⟩
 
 theorem sel4_map (f : ℕ → ℕ) (a b c d i : ℕ) :
     f (sel4 a b c d i) = sel4 (f a) (f b) (f c) (f d) i := by
-  simp only [sel4, brecN_eq, nbeq_eq]
+  simp only [sel4, brecN_eq, cen_beq]
   by_cases h0 : i = 0
   · simp [h0]
   · by_cases h1 : i = 1
@@ -260,7 +265,7 @@ theorem leK_spec {LS : ℕ → ℕ} {q g0 jb j x : ℕ} {k : ℕ → ℕ → Boo
       bit (leP (LS (fld jb 8 (Nat.add 128 j)))) g0 = true ∧
       k (leP (LS (fld jb 8 (Nat.add 128 j)))) (leD (LS (fld jb 8 (Nat.add 128 j)))) = true := by
   rw [leK, strictB_eq, andB_eq, andB_eq, andB_eq] at h
-  simp only [Bool.and_eq_true, nbeq_eq, decide_eq_true_eq] at h
+  simp only [Bool.and_eq_true, cen_beq, decide_eq_true_eq] at h
   exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩
 
 structure LineRaw (vec : ℕ → Fin Tag.E6.rank → ℤ) (RT : ℕ) (ph : ℕ → ℕ) (RC : ℕ → ℕ)
@@ -272,7 +277,7 @@ structure LineRaw (vec : ℕ → Fin Tag.E6.rank → ℤ) (RT : ℕ) (ph : ℕ �
   kind : KindRaw vec (fun g v => rtv RT g v) ph (mset 72 (leP E)) (leD E)
 
 theorem bit_zero (g : ℕ) : bit 0 g = false := by
-  simp [bit, nblt_eq]
+  simp [bit, blt_eq_decide]
 
 theorem jbOK_spec {vec : ℕ → Fin Tag.E6.rank → ℤ} {neg : ℕ → ℕ}
     {RT X Y ADJ POS DEC NEG PW V : ℕ} {RC LS : ℕ → ℕ} {q P u1 u2 C g0 jb : ℕ}
@@ -295,7 +300,7 @@ theorem jbOK_spec {vec : ℕ → Fin Tag.E6.rank → ℤ} {neg : ℕ → ℕ}
           (sel4 (leD E0) (leD E1) (leD E2) (leD E3)) = true := by
   obtain ⟨ψ, d, r0, hk, hc, hkd⟩ := compRaw_of_cbK hvec hD hX hpos hdec hph
     (hsub P (Or.inl rfl)) h
-  simp only [andB_eq, Bool.and_eq_true, nbeq_eq, decide_eq_true_eq, nble_eq] at hk
+  simp only [andB_eq, Bool.and_eq_true, cen_beq, decide_eq_true_eq, ble_dec] at hk
   obtain ⟨rfl, hd2, hk⟩ := hk
   have hg0 : g0 < 72 := hc.g0_mem.1
   have hline : ∀ (ℓ x : ℕ), ℓ < 256 → leQ (LS ℓ) = q → leX (LS ℓ) = x →
@@ -311,7 +316,7 @@ theorem jbOK_spec {vec : ℕ → Fin Tag.E6.rank → ℤ} {neg : ℕ → ℕ}
     rw [hq, hx] at hcb
     obtain ⟨ψ', d', r1, hk', hc', hkd'⟩ := compRaw_of_cbK hvec hD hX hpos hdec hph
       (hsub _ (Or.inr ⟨x, rfl⟩)) hcb
-    simp only [Bool.and_eq_true, nbeq_eq, decide_eq_true_eq] at hk'
+    simp only [Bool.and_eq_true, cen_beq, decide_eq_true_eq] at hk'
     obtain ⟨rfl, rfl⟩ := hk'
     exact ⟨hx, ⟨hg0, hb⟩, ⟨_, r1, hc'⟩, hkd'⟩
   obtain ⟨q0, x0, b0, hk⟩ := leK_spec hk
@@ -368,8 +373,8 @@ theorem compEnd8_spec {ADJ POS DEC : ℕ} {ph LS : ℕ → ℕ} {s P c1 c2 A C r
     {k : ℕ → Bool} (h : compEnd8 ADJ POS DEC ph LS s P c1 c2 A C rt i k = true) :
     0 < olen ph C 12 rt 1 ∧ (olen ph C 12 rt 1 = 1 ∨
       ∃ blk, jb8OK ADJ POS DEC ph LS s P c1 c2 C rt blk = true) ∧ ∃ j, k j = true := by
-  simp only [compEnd8, Lane.strictB_eq, Lane.andB_eq_true, Lane.blt_eq_true, Lane.boolRec_true,
-    Lane.beq_eq_true, Lane.beq_eq_false] at h
+  simp only [compEnd8, Lane.strictB_eq, Lane.andB_eq_true, blt_eq_true, Lane.boolRec_true,
+    beq_eq_true, beqF_iff] at h
   obtain ⟨hpos, h1, h2⟩ := h
   by_cases he : olen ph C 12 rt 1 = 1
   · exact ⟨hpos, Or.inl he, _, h1 he⟩
@@ -393,7 +398,7 @@ theorem ana8Walk_spec {vec : ℕ → Fin Tag.E8.rank → ℤ} {ADJ POS DEC P mv 
   | zero =>
     intro rest acc C rt NB i hI hE hA g hg
     change CFSG.TcRes.TK.andB (finOK ph P mv C rt NB) (Nat.beq acc P) = true at hE
-    rw [Lane.andB_eq_true, Lane.beq_eq_true] at hE
+    rw [Lane.andB_eq_true, beq_eq_true] at hE
     obtain ⟨hfin, hacc⟩ := hE
     rw [hacc] at hI
     have hA' : compEnd8 ADJ POS DEC ph LS s P c1 c2 A C rt i
@@ -410,8 +415,8 @@ theorem ana8Walk_spec {vec : ℕ → Fin Tag.E8.rank → ℤ} {ADJ POS DEC P mv 
     intro rest acc C rt NB i hI hE hA
     rw [entWalk8_succ] at hE
     rw [aWalk8_succ] at hA
-    simp only [Lane.andB_eq_true, Lane.notB_eq_true, Lane.boolRec_true, Lane.beq_eq_true,
-      Lane.beq_eq_false] at hE hA
+    simp only [Lane.andB_eq_true, Lane.notB_eq_true, Lane.boolRec_true, beq_eq_true,
+      beqF_iff] at hE hA
     obtain ⟨hPg, -, hroot, hnon⟩ := hE
     rw [Lane.bit_iff] at hPg
     obtain ⟨hAroot, hAnon⟩ := hA
@@ -502,16 +507,16 @@ theorem ana8Blocks_of_checks {vec : ℕ → Fin Tag.E8.rank → ℤ} {rt : ℕ �
   simp only [pl5OK, ana8OK, Lane.strictB_eq] at hpl hana
   intro g hg
   obtain ⟨C, r, hgC, hr, hsub, hpath, hcl, hol, hJ⟩ := ana8Walk_spec (vec := vec) hP
-    (fun a ha b hb h => Lane.fld_one_eq_one.1 (Lane.beq_eq_true.1
+    (fun a ha b hb h => Lane.fld_one_eq_one.1 (beq_eq_true.1
       ((hD.adj a ha b hb).2 (by rw [hsym]; exact h))))
-    (fun g hg pa hpa h => (hD.adj g hg pa hpa).1 (Lane.beq_eq_true.2 (Lane.fld_one_eq_one.2 h)))
+    (fun g hg pa hpa h => (hD.adj g hg pa hpa).1 (beq_eq_true.2 (Lane.fld_one_eq_one.2 h)))
     _ _ 0 0 0 0 0 ⟨fun x hx => by rw [Nat.zero_testBit] at hx; exact absurd hx (by decide),
       fun h => absurd rfl h⟩ hpl hana g (Lane.bit_iff.1 hg.2)
   exact ⟨C, r, hgC, hr, hsub, hpath, hcl, hol, hJ⟩
 
 theorem sel6_map (f : ℕ → ℕ) (a b c d e g i : ℕ) :
     f (sel6 a b c d e g i) = sel6 (f a) (f b) (f c) (f d) (f e) (f g) i := by
-  simp only [sel6, brecN_eq, nbeq_eq, nblt_eq]
+  simp only [sel6, brecN_eq, cen_beq, blt_eq_decide]
   by_cases h2 : i < 2
   · by_cases h0 : i = 0
     · simp [h0]
@@ -528,7 +533,7 @@ theorem leK8_spec {LS : ℕ → ℕ} {s g0 blk j x : ℕ} {k : ℕ → ℕ → �
         (Nat.land (Nat.shiftRight (LS (fld (Nat.shiftRight blk 128) 12 j)) 11) 16777215)
         (Nat.land (Nat.shiftRight (LS (fld (Nat.shiftRight blk 128) 12 j)) 275) 63) = true := by
   rw [leK8, strictB_eq, strictB_eq, andB_eq, andB_eq, andB_eq] at h
-  simp only [Bool.and_eq_true, nbeq_eq, decide_eq_true_eq] at h
+  simp only [Bool.and_eq_true, cen_beq, decide_eq_true_eq] at h
   exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩
 
 structure LineRaw8 (vec : ℕ → Fin Tag.E8.rank → ℤ) (RTs : ℕ → ℕ) (ph : ℕ → ℕ)
@@ -577,7 +582,7 @@ theorem jb8OK_spec
             (Nat.land (Nat.shiftRight E4 275) 63) (Nat.land (Nat.shiftRight E5 275) 63)) = true := by
   obtain ⟨ψ, d, r0, hk, hc, hks⟩ := compRaw_of_crK8 hvec hD hX hq hmv hpos hdec hph
     (hsub P (Or.inl rfl)) hVl hYc hYl hQb h
-  simp only [andB_eq, Bool.and_eq_true, nbeq_eq, decide_eq_true_eq, nble_eq] at hk
+  simp only [andB_eq, Bool.and_eq_true, cen_beq, decide_eq_true_eq, ble_dec] at hk
   obtain ⟨rfl, hd2, hk⟩ := hk
   have hg0 : g0 < 240 := hc.g0_mem.1
   have hline : ∀ (ℓ x : ℕ), ℓ < 4096 → Nat.land (LS ℓ) 1 = s →
@@ -593,7 +598,7 @@ theorem jb8OK_spec
     rw [line8OK, strictB_eq, hs, hx] at hlo
     obtain ⟨ψ', d', r1, hk', hc', hks'⟩ := compRaw_of_crK8 hvec hD hX hq hmv hpos hdec hph
       (hsub _ (Or.inr ⟨s, x, rfl⟩)) hVl hYc hYl hQb hlo
-    simp only [andB_eq, Bool.and_eq_true, nbeq_eq, decide_eq_true_eq] at hk'
+    simp only [andB_eq, Bool.and_eq_true, cen_beq, decide_eq_true_eq] at hk'
     obtain ⟨rfl, rfl, hfl⟩ := hk'
     exact ⟨hx, ⟨hg0, hb⟩, ⟨_, r1, hc'⟩, hks', hfl.symm⟩
   obtain ⟨s0, x0, b0, hk⟩ := leK8_spec hk

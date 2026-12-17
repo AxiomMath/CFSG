@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeCFrameData
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 

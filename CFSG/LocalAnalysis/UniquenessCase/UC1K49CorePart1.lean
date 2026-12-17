@@ -25,9 +25,9 @@ private theorem commutator_le_commutator_left_of_normalizer {A B : Subgroup G}
     simpa [hA] using h
   have hNnorm : A ⊔ B ≤ Subgroup.normalizer ((⁅⁅A, B⁆, A⁆ : Subgroup G) : Set G) := by
     refine sup_le ?_ ?_
-    · exact CFSG.GroupTheory.FT63ChII.le_normalizer_commutator
+    · exact le_normalizer_commutator_of_le_normalizer₂
         (Subgroup.normalizer_commutator_ge_left A B) Subgroup.le_normalizer
-    · exact CFSG.GroupTheory.FT63ChII.le_normalizer_commutator
+    · exact le_normalizer_commutator_of_le_normalizer₂
         (Subgroup.normalizer_commutator_ge_right A B) hBA
   have hrot := CFSG.GroupTheory.commutator_commutator_le_of_rotate_normal
     (M := A ⊔ B) (A := A) (B := B) (N := ⁅⁅A, B⁆, A⁆)
@@ -64,23 +64,6 @@ theorem commutator_eq_bot_of_perfect_of_mutual {A B Q : Subgroup G}
     exact le_bot_iff.mp hTA
   rw [hTAeq] at hA_le
   exact le_bot_iff.mp hA_le
-
-omit [Finite G] in
-theorem zpowers_eq_triple {x y : G} (hord : orderOf x = 3) (hy : y ∈ Subgroup.zpowers x) :
-    y = 1 ∨ y = x ∨ y = x ^ 2 := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hmod : x ^ (m % (3 : ℤ)) = x ^ m := by
-    have h := zpow_mod_orderOf x m
-    rw [hord] at h
-    exact h
-  rw [← hmod]
-  set k : ℤ := m % 3 with hk
-  have h0 : 0 ≤ k := by rw [hk]; exact Int.emod_nonneg m (by norm_num)
-  have h1 : k < 3 := by rw [hk]; exact Int.emod_lt_of_pos m (by norm_num)
-  interval_cases k
-  · left; rw [zpow_zero]
-  · right; left; rw [zpow_one]
-  · right; right; rw [zpow_ofNat]
 
 private theorem commutator_commutator_conjugate_eq_bot {H X L Q I : Subgroup G}
     (h : Setup49 H X L Q I) {x₀ : G} (hx₀X : x₀ ∈ X) {N1 : Subgroup G} (hN1I : ⁅N1, I⁆ = ⊥)

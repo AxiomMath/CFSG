@@ -105,7 +105,7 @@ theorem exists_setup : ∃ P O : Subgroup G, ∃ s : G, SetupData θ hn z P O s 
   have hfact : (Nat.card (D0 θ hn z)).factorization 2 = a + 3 := by
     rw [hD', Nat.factorization_mul (by positivity) (Nat.odd_iff.1 hOodd |> fun h => by omega),
       Nat.Prime.factorization_pow Nat.prime_two]
-    simp only [Finsupp.add_apply, Finsupp.single_eq_same]
+    simp only [add_apply, Finsupp.single_eq_same]
     rw [Nat.factorization_eq_zero_of_not_dvd (by
       rw [← even_iff_two_dvd, Nat.not_even_iff_odd]; exact hOodd)]
   have hScard : Nat.card S = 2 ^ (a + 3) := by

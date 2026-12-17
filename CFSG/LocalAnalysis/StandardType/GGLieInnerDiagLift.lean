@@ -19,22 +19,6 @@ namespace CFSG.StandardType.SCFourCover
 
 open CFSG CFSG.Assembly
 
-private theorem ltlift_fixSubgroup_conj_eq_centralizer {R : Type*} [Group R] (x : R) :
-    CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj x) =
-      Subgroup.centralizer ({x} : Set R) := by
-  ext y
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup,
-    Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply]
-  constructor
-  · intro h
-    have h' : x * y = y * x := by
-      calc x * y = (x * y * x⁻¹) * x := by group
-        _ = y * x := by rw [h]
-    exact h'.symm
-  · intro h
-    calc x * y * x⁻¹ = y * x * x⁻¹ := by rw [h.symm]
-      _ = y := by group
-
 private theorem ltlift_largeEvenInduces_eq_comm {X : Type*} [Group X] {J : Subgroup X}
     {R : Type} [Group R] (θ : ↥J ⧸ Subgroup.center ↥J ≃* R) {a : MulAut X} {φ : MulAut R} :
     LargeEvenInduces θ (fun l l' : ↥J => a (l : X) = (l' : X)) φ ↔
@@ -224,7 +208,7 @@ theorem ggLieInnerDiag_of_lift (hraw : GGRawInnFieldInput) (hiso : GGRawInndiagI
     Subgroup.isPerfect_iff.1 (Group.isPerfect_def.2 hl.2.2.2.1.2.2.1)
   have hJcompO : CFSG.Open.IsComponentOf (J.map ψ)
       (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj d)) := by
-    rw [ltlift_fixSubgroup_conj_eq_centralizer]
+    rw [ggTBJ_fixSubgroup_conj]
     exact (CFSG.Assembly.isComponentOf_iff_open).mp hJan
   intro P hP
   have hT : LargeEvenMarking ↥J (fun _ _ _ _ _ _ => True) :=

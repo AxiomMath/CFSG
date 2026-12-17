@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25Inputs
 public import CFSG.Quasithin.Background.PSL2TwoNilpotent
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -51,35 +53,12 @@ theorem twoNilpotent_of_isCyclic {A : Type*} [Group A] [Finite A] [IsCyclic A] :
     TwoNilpotent A :=
   twoNilpotent_of_comm fun a b => (IsCyclic.commGroup).mul_comm a b
 
-theorem twoNilpotent_of_isPGroup_two {A : Type*} [Group A] (h : IsPGroup 2 A) : TwoNilpotent A :=
-  ⟨⊥, inferInstance, by rw [Subgroup.card_bot]; exact odd_one, fun a => by
-    obtain ⟨k, hk⟩ := h a
-    exact ⟨k, by rw [hk]; exact Subgroup.one_mem _⟩⟩
-
 theorem twoNilpotent_of_odd {A : Type*} [Group A] (h : Odd (Nat.card A)) : TwoNilpotent A :=
   ⟨⊤, inferInstance, by rwa [Subgroup.card_top], fun a => ⟨0, by simp⟩⟩
 
-theorem isPerfect_of_simple {S : Type*} [Group S] [IsSimpleGroup S]
-    (hnab : ∃ a b : S, a * b ≠ b * a) : Group.IsPerfect S := by
-  refine ⟨?_⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab (((commutator_eq_bot_iff S).mp h).is_comm.comm a b)
-  · exact h
-
-theorem center_eq_bot_of_simple {S : Type*} [Group S] [IsSimpleGroup S]
-    (hnab : ∃ a b : S, a * b ≠ b * a) : Subgroup.center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center S := by rw [h]; exact Subgroup.mem_top a
-    exact hab ((Subgroup.mem_center_iff.mp ha b).symm)
-
 noncomputable def centerQuotientEquiv {S : Type*} [Group S] [IsSimpleGroup S]
     (hnab : ∃ a b : S, a * b ≠ b * a) : S ⧸ Subgroup.center S ≃* S :=
-  (QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_simple hnab)).trans
+  (QuotientGroup.quotientMulEquivOfEq (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab)).trans
     QuotientGroup.quotientBot
 
 end CFSG.Quasithin.H13.OutTwoNilp

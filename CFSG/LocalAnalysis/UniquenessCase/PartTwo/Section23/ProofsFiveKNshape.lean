@@ -6,6 +6,10 @@ public import CFSG.GroupTheory.ComponentDirectProduct
 public import CFSG.GroupTheory.ProdFactors
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3M1Eight
 public import CFSG.Timmesfeld.Orders.ClassicalLinearThree
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Adapters.LieModelOrders
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -15,20 +19,6 @@ open Subgroup
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Blueprint (LieModel)
 open scoped Pointwise commutatorElement
-
-private theorem isComponent_eq_top_of_isSimpleGroup {X : Type} [Group X] [IsSimpleGroup X]
-    {K : Subgroup X} (hK : CFSG.IsComponent K) : K = ⊤ := by
-  rcases Subgroup.IsSubnormal.eq_bot_or_top_of_isSimpleGroup
-    (inferInstance : IsSimpleGroup X) hK.2 with h | h
-  · exfalso
-    have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hK.1.2.1
-    have : Subsingleton (↥K ⧸ Subgroup.center ↥K) := by
-      rw [h]
-      have hZ : Subgroup.center ↥(⊥ : Subgroup X) = ⊤ := Subsingleton.elim _ _
-      rw [hZ]
-      exact QuotientGroup.subsingleton_quotient_top
-    exact false_of_nontrivial_of_subsingleton (↥K ⧸ Subgroup.center ↥K)
-  · exact h
 
 private theorem not_isSimpleGroup_of_isL2Square {X : Type} [Group X] {j : ℕ}
     (h : IsL2Square X j) : ¬ IsSimpleGroup X := by
@@ -42,7 +32,7 @@ private theorem not_isSimpleGroup_of_isL2Square {X : Type} [Group X] {j : ℕ}
   have : Nontrivial A := hAs.toNontrivial
   have : Nontrivial B := hBs.toNontrivial
   intro hX
-  exact CFSG.LocalAnalysis.EvenBN.U5.not_isSimpleGroup_prod (G₁ := A) (G₂ := B)
+  exact not_isSimpleGroup_prod (G₁ := A) (G₂ := B)
     ((MulEquiv.isSimpleGroup_congr e).mp hX)
 
 theorem not_isQuasisimple_of_isL2Square {X : Type} [Group X] {j : ℕ}
@@ -78,13 +68,8 @@ theorem not_isQuasisimple_of_isL2Square {X : Type} [Group X] {j : ℕ}
   let eBot : ((A × B) ⧸ Subgroup.center (A × B)) ≃* A × B :=
     (QuotientGroup.quotientMulEquivOfEq hZAB).trans QuotientGroup.quotientBot
   have : IsSimpleGroup (X ⧸ Subgroup.center X) := hq.2
-  exact CFSG.LocalAnalysis.EvenBN.U5.not_isSimpleGroup_prod (G₁ := A) (G₂ := B)
+  exact not_isSimpleGroup_prod (G₁ := A) (G₂ := B)
     ((eQ.trans eBot).symm.isSimpleGroup)
-
-private theorem not_isL2_of_isSz {X : Type} [Group X] {k j : ℕ}
-    (hSz : IsSz X k) (hL2 : IsL2 X j) : False :=
-  CFSG.LocalAnalysis.EvenBN.GMSK.not_three_dvd_card_of_lieModel_twistedB2 hSz
-    (S17.three_dvd_card_of_isL2Even hL2)
 
 private theorem card_mul_gcd_of_isL3 {X : Type} [Group X] {k : ℕ} (h3 : IsL3 X k) :
     Nat.card X * Nat.gcd 3 (2 ^ k - 1) =
@@ -146,7 +131,7 @@ private theorem isL3_isL2_twoPart_eq {X : Type} [Group X] [Finite X] {k j : ℕ}
   have hodd2 : Odd (2 ^ (2 * j) - 1) :=
     CFSG.Timmesfeld.Orders.odd_two_pow_sub_one (by omega)
   have hjk : 3 * k = j :=
-    CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hoddR hodd2 (hcardR.symm.trans hcard2)
+    eq_of_pow_mul_odd hoddR hodd2 (hcardR.symm.trans hcard2)
   refine ⟨hjk, ?_⟩
   have h := hcardR.symm.trans hcard2
   rw [← hjk] at h
@@ -184,8 +169,8 @@ private theorem not_isL2_of_isL3 {X : Type} [Group X] [Finite X] {k j : ℕ}
 private theorem nparamSingle_isL2_eq {X : Type} [Group X] [Finite X] {k j : ℕ}
     (h : NParamSingle X k) (hL2 : IsL2 X j) : k = j := by
   rcases h with hSz | hL2k | hSU3 | hSL3 | hSp4
-  · exact (not_isL2_of_isSz hSz hL2).elim
-  · exact S17.isL2_field_unique hL2k hL2
+  · exact (uc22s23pc_false_isSz_isL2 hSz hL2).elim
+  · exact Inputs1719.Thm14_5.isL2_param_unique hL2k hL2
   · have : IsSimpleGroup X :=
       LieModel.isSimpleGroup_of_mem_classicalTags (t := .PSL) (by decide) hL2
     have hnc : ¬ IsMulCommutative X := by
@@ -296,7 +281,7 @@ private theorem isL2_of_isL2_of_mem_calC {G : Type} [Group G] [Finite G]
   have : IsSimpleGroup (Bar2 L) :=
     LieModel.isSimpleGroup_of_mem_classicalTags (t := .PSL) (by decide) h
   have htop : barImage L L₁ = ⊤ :=
-    isComponent_eq_top_of_isSimpleGroup (uc22p22l_barImage_isComponent hL₁)
+    SeitzReduction.F4Pilot.eq_top_of_isComponent_of_isSimpleGroup (uc22p22l_barImage_isComponent hL₁)
   have hbar : IsL2 (barImage L L₁) j := by
     rw [htop]
     exact LieModel.of_mulEquiv Subgroup.topEquiv.symm h

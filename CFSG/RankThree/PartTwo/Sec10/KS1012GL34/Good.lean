@@ -7,22 +7,13 @@ public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec10.KS1012GL34
 
 open CFSG.Fischer
-
-theorem pow_three_eq_zero_of_isNilpotent' {K : Type*} [Field K] {N : Matrix (Fin 3) (Fin 3) K}
-    (h : IsNilpotent N) : N ^ 3 = 0 := by
-  have hc : N.charpoly = Polynomial.X ^ 3 := by
-    have := (Matrix.isNilpotent_charpoly_sub_pow_of_isNilpotent h).eq_zero
-    rw [sub_eq_zero, Fintype.card_fin] at this
-    exact this
-  have := Matrix.aeval_self_charpoly N
-  rw [hc, map_pow, Polynomial.aeval_X] at this
-  exact this
 
 theorem pow_four_eq_one_of_pow_two_pow (M : Matrix (Fin 3) (Fin 3) F4) (k : ℕ)
     (hM : M ^ 2 ^ k = 1) : M ^ 4 = 1 := by
@@ -34,7 +25,7 @@ theorem pow_four_eq_one_of_pow_two_pow (M : Matrix (Fin 3) (Fin 3) F4) (k : ℕ)
     rw [← hMN, hM] at h1
     simp at h1
     exact h1
-  have hN3 : N ^ 3 = 0 := pow_three_eq_zero_of_isNilpotent' ⟨2 ^ k, hNk⟩
+  have hN3 : N ^ 3 = 0 := pow_three_eq_zero_of_isNilpotent ⟨2 ^ k, hNk⟩
   have hN4 : N ^ 2 ^ 2 = 0 := by
     rw [show (2 : ℕ) ^ 2 = 3 + 1 from rfl, pow_succ, hN3, zero_mul]
   rw [hMN, show (4 : ℕ) = 2 ^ 2 from rfl,

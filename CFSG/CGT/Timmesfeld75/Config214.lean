@@ -4,6 +4,7 @@ public import CFSG.CGT.Timmesfeld75.Config
 public import CFSG.CGT.Timmesfeld75.StrongClosure
 public import CFSG.CGT.Timmesfeld75.NormalClosure
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,10 +14,6 @@ open CFSG.Open
 open scoped commutatorElement
 
 variable {G : Type*} [Group G] {T T₁ : Subgroup G}
-
-private theorem isElemAbelian_map {H : Type*} [Group H] {S : Subgroup G}
-    (hS : IsElemAbelian 2 S) (f : G →* H) : IsElemAbelian 2 (S.map f) :=
-  CFSG.Open.IsElemAbelian.map hS _
 
 private theorem Cfg.not_mem_cfgM_of_not_mem_normIn (c : Cfg T T₁) {a : G} (ha : a ∈ T)
     (haL : a ∉ normIn T T₁) : a ∉ cfgM T T₁ := fun h =>
@@ -31,12 +28,12 @@ theorem Cfg.of_conj [Finite G] (hT : IsWC T) {g : G} (hne : conjSubgroup g T ≠
   obtain ⟨hxT, hxN⟩ := mem_normIn.1 hxL
   have hnc : ¬ conjSubgroup g T ≤ Subgroup.centralizer ({x} : Set G) := fun hle =>
     hne ((hT.2 x hxT hx1').2 g hle)
-  obtain ⟨y, hyT₁, hy⟩ := IsConcreteLE.not_le_iff_exists.1 hnc
+  obtain ⟨y, hyT₁, hy⟩ := not_le_iff_exists_mem_notMem.1 hnc
   rw [Subgroup.mem_centralizer_singleton_iff] at hy
   have hxi : x⁻¹ = x := elemAbelian_inv hT.1 hxT
   have hyi : y⁻¹ = y := elemAbelian_inv hwc₁.1 hyT₁
-  have hwT₁ : ⁅x, y⁆ ∈ conjSubgroup g T := comm_mem_of_mem_normalizer hxN hyT₁
-  have hw2 : ⁅x, y⁆ * ⁅x, y⁆ = 1 := elemAbelian_mul_self hwc₁.1 hwT₁
+  have hwT₁ : ⁅x, y⁆ ∈ conjSubgroup g T := commutator_mem_of_normalizes hxN hyT₁
+  have hw2 : ⁅x, y⁆ * ⁅x, y⁆ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hwc₁.1 hwT₁
   have hxw : x * ⁅x, y⁆ = ⁅x, y⁆ * x := (comm_commute_of_sq hxi hyi hw2).2
   have hw1 : ⁅x, y⁆ ≠ 1 := fun h => hy (commutatorElement_eq_one_iff_mul_comm.1 h).symm
   have hwN : ⁅x, y⁆ ∈ Subgroup.normalizer (T : Set G) :=
@@ -61,10 +58,10 @@ theorem Cfg.normIn_lt [Finite G] (c : Cfg T T₁) (hconj : ∃ x : G, T₁ = con
     intro t ht
     have htL : t ∈ normIn T T₁ := by rw [hLT]; exact ht
     have htN : t ∈ Subgroup.normalizer (T₁ : Set G) := (mem_normIn.1 htL).2
-    have h1 : ⁅t, y⁆ ∈ T₁ := comm_mem_of_mem_normalizer htN hyT₁
+    have h1 : ⁅t, y⁆ ∈ T₁ := commutator_mem_of_normalizes htN hyT₁
     have h2 : ⁅t, y⁆ ∈ T := by
       rw [← commutatorElement_inv]
-      exact T.inv_mem (comm_mem_of_mem_normalizer hyN ht)
+      exact T.inv_mem (commutator_mem_of_normalizes hyN ht)
     have h3 : ⁅t, y⁆ ∈ T ⊓ T₁ := ⟨h2, h1⟩
     rw [c.inf, Subgroup.mem_bot] at h3
     exact Subgroup.mem_centralizer_singleton_iff.2 (commutatorElement_eq_one_iff_mul_comm.1 h3)
@@ -87,8 +84,8 @@ theorem Cfg.odd_orderOf_mul [Finite G] (c : Cfg T T₁) (hX : T ⊔ T₁ = ⊤)
   · exact hodd
   exfalso
   have hmemX : ∀ h : G, h ∈ T ⊔ T₁ := fun h => by rw [hX]; exact Subgroup.mem_top h
-  have haa : a * a = 1 := elemAbelian_mul_self c.wc.1 ha
-  have hbb : b * b = 1 := elemAbelian_mul_self c.wc₁.1 hb
+  have haa : a * a = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian c.wc.1 ha
+  have hbb : b * b = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian c.wc₁.1 hb
   have hm0 : 0 < m := by
     have := orderOf_pos (a * b)
     omega
@@ -132,7 +129,7 @@ theorem Cfg.odd_orderOf_mul [Finite G] (c : Cfg T T₁) (hX : T ⊔ T₁ = ⊤)
 
 theorem Cfg.strongWC_map [Finite G] (c : Cfg T T₁) (hX : T ⊔ T₁ = ⊤)
     [(cfgM T T₁).Normal] : StrongWC (T.map (QuotientGroup.mk' (cfgM T T₁))) := by
-  refine ⟨isElemAbelian_map c.wc.1 _, ?_⟩
+  refine ⟨RankThree.S4Free.isElemAbelian_map c.wc.1 _, ?_⟩
   intro t' ht' ht'1 a' ha' g' hg'
   obtain ⟨t, ht, rfl⟩ := ht'
   obtain ⟨a, ha, rfl⟩ := ha'

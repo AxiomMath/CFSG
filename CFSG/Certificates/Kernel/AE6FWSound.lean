@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.AE6FWN
 public import CFSG.Certificates.Kernel.AE6FSound
 public import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -45,21 +46,6 @@ section Frames
 
 variable {α β γ : Type}
 
-theorem all_congr' {l : List γ} {f g : γ → Bool} (h : ∀ x ∈ l, f x = g x) : l.all f = l.all g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.all_cons, List.all_cons, h a List.mem_cons_self,
-      ih fun x hx => h x (List.mem_cons_of_mem a hx)]
-
-theorem all_and2 (l : List γ) (p q : γ → Bool) :
-    (l.all fun x => p x && q x) = (l.all p && l.all q) := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.all_cons, List.all_cons, List.all_cons, ih]
-    cases p a <;> cases q a <;> simp
-
 theorem framesG_mapS (f : γ → β) (ST : List γ) (K0 K1 K2 K3 : List α)
     (c0 c1 c2 c3 : β → α → Bool) (w0 w1 w2 w3 : α → Bool) :
     framesG (ST.map f) K0 K1 K2 K3 c0 c1 c2 c3 w0 w1 w2 w3 =
@@ -86,13 +72,13 @@ theorem framesG_congr {ST : List β} {K0 K1 K2 K3 : List α}
     framesG ST K0 K1 K2 K3 c0 c1 c2 c3 w0 w1 w2 w3 =
       framesG ST K0 K1 K2 K3 c0' c1' c2' c3' w0' w1' w2' w3' := by
   unfold framesG
-  refine all_congr' fun X0 m0 => ?_
+  refine all_eq_of fun X0 m0 => ?_
   rw [(h0 X0 m0).1, (h0 X0 m0).2]
-  refine all_congr' fun X1 m1 => ?_
+  refine all_eq_of fun X1 m1 => ?_
   rw [(h1 X1 m1).1, (h1 X1 m1).2]
-  refine all_congr' fun X2 m2 => ?_
+  refine all_eq_of fun X2 m2 => ?_
   rw [(h2 X2 m2).1, (h2 X2 m2).2]
-  refine all_congr' fun X3 m3 => ?_
+  refine all_eq_of fun X3 m3 => ?_
   rw [(h3 X3 m3).1, (h3 X3 m3).2]
 
 theorem testBit_bitsOf : ∀ (L : List Bool) (i : Nat), (bitsOf L).testBit i = L.getD i false

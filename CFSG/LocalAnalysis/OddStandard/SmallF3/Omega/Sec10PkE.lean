@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Sylow
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.Goldschmidt.BasicG
 public import CFSG.LocalAnalysis.LargeEvenClassification.C8FourSubgroupExhaustion
@@ -34,10 +33,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.Walter.Bender1970.S3.Setup
 public import CFSG.Walter.JRFacts
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -51,7 +48,6 @@ public import Certificates.Certificate108
 public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -65,6 +61,10 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -104,14 +104,14 @@ theorem pow_nine_of_odd {x : P45}
 
 theorem odd_mem_E {x : P45}
     (hx : x ∈ Cs) (ho : Odd (orderOf x)) : x ∈ KA ⊔ KB := by
-  obtain ⟨A, B, hAB⟩ := facts.e.1 x hx (pow_nine_of_odd hx ho)
+  obtain ⟨A, B, hAB⟩ := Certificates.certificate442010.e.1 x hx (pow_nine_of_odd hx ho)
   exact mem_E_iff.2 ⟨A, B, hAB⟩
 
 theorem relIndex_E :
     (KA ⊔ KB).relIndex Cs = 2 := by
   rw [Subgroup.relIndex_eq_two_iff]
   refine ⟨gz, gz_mem, fun b hb => ?_⟩
-  have h := facts.e.2.2 b hb
+  have h := Certificates.certificate442010.e.2.2 b hb
   rw [← mem_E_iff, ← mem_E_iff] at h
   by_cases h1 : b ∈ KA ⊔ KB
   · exact Or.inr ⟨h1, h.1 h1⟩
@@ -136,26 +136,18 @@ theorem conj_KA_E {h l : P45} (hh : h ∈ KA) (hl : l ∈ KA ⊔ KB) :
 
 theorem subnormal_KA :
     (KA.subgroupOf Cs).IsSubnormal :=
-  isSubnormal_subgroupOf_of_two_step le_sup_left (fun _ hh _ hl => conj_KA_E hh hl)
+  s888_isSubnormal_subgroupOf_of_two_step le_sup_left (fun _ hh _ hl => conj_KA_E hh hl)
     (fun _ hl _ hc => conj_E hl hc)
 
 theorem sl23Pocket_KA :
     Sl23PocketIn P0 tA KA :=
   ⟨tA_mem_KA, KA_le, subnormal_KA, isSL23Mod_KA⟩
 
-theorem conjugate_self_of_mem {G : Type} [Group G] {H : Subgroup G} {g : G} (hg : g ∈ H) :
-    CFSG.conjugate H g = H := by
-  ext x
-  rw [mem_conjugate_iff']
-  refine ⟨fun h => ?_, fun h => H.mul_mem (H.mul_mem hg h) (H.inv_mem hg)⟩
-  have h2 := H.mul_mem (H.mul_mem (H.inv_mem hg) h) hg
-  rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at h2
-
 theorem sl23Pocket_KB :
     Sl23PocketIn P0 tA KB := by
   have h := sl23Pocket_KA.conjugate gz
   have hc : Commute gz tA := gz_comm
-  rw [conjugate_self_of_mem (Subgroup.mem_inf.1 gz_mem).1,
+  rw [Quasithin.H13.conjugate_eq_self_of_mem (Subgroup.mem_inf.1 gz_mem).1,
     show gz⁻¹ * tA * gz = tA by rw [hc.inv_left.eq]; exact inv_mul_cancel_right tA gz] at h
   exact h
 

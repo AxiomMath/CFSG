@@ -21,9 +21,9 @@ theorem s16e_d3_exists_ctx (D : Data G) {V₀ V L : Subgroup G} (hV : IsElemAbel
       (σ : ↥(Mbar D.M V₀ V hV) →* Equiv.Perm (Fin (r + 1))),
       s16e_d3_Ctx (Mbar D.M V₀ V hV) (lBar V₀ V hV L) r Δ σ := by
   obtain ⟨Δ, σ, hcfg⟩ := s16e_d3_cfg_of_symSumOfConj hS
-  rw [s16c1610_dParam_seven] at hcfg
+  rw [s16n9b_dParam_seven] at hcfg
   exact ⟨Δ, σ, { cfg := hcfg
-                 sq_eq_one := s15_Infra_vtil_sq_eq_one V₀ V hV
+                 sq_eq_one := s15_LP_vtil_sq_eq_one V₀ V hV
                  elem := hE
                  le := barSub_mono V₀ V hV hset.hyp151.le
                  normal := fun g hg => lBar_conj_eq_of_s15_eq_one hs hg
@@ -46,7 +46,7 @@ theorem s16e_d3_two_lt_mBar (D : Data G) {V₀ V L : Subgroup G} (hV : IsElemAbe
     (hS : SymSumOfConj (Mbar D.M V₀ V hV) (⊤ : Subgroup (Vtil V₀ V hV)) r (dParam 7)) :
     2 < mBar D.M V₀ V hV := by
   obtain ⟨Δ, σ, hctx⟩ := s16e_d3_exists_ctx D hV hset hs (by omega) hr5 hE hS
-  exact s16c1610_two_lt_mParam_of_case4_seven (s15_Infra_vtil_sq_eq_one V₀ V hV) (by omega) hE
+  exact s16c1610_two_lt_mParam_of_case4_seven (s15_LP_vtil_sq_eq_one V₀ V hV) (by omega) hE
     (s16e_d3_le_pCoreOf hctx) hS (s16e_d3_three_le_pRank_seven hctx hr3)
 
 theorem s16e_d3_mem_sig_seven_of_ne_five (D : Data G) (hx : DataExt D)

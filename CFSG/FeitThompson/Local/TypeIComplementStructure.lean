@@ -15,6 +15,9 @@ import CFSG.FeitThompson.Local.NoSigmaKappaPrimesRankTwoPrimes
 public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.FeitThompson.Statements.KappaResidualCoreStatements_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -29,10 +32,6 @@ open CFSG.FeitThompson.Prep09
 universe u
 
 variable {G : Type*} [Group G]
-
-private theorem natCard_subgroupOf_of_le_aux {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card ↥(H.subgroupOf K) = Nat.card ↥H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
 
 theorem maxElementaryAbelianPRank_le_of_isPGroup {p n : ℕ} {Q : Type*} [Group Q] [Finite Q]
     (hp : p.Prime) (hQ : IsPGroup p Q) (h : elementaryAbelianPRank p Q ≤ n) :
@@ -164,13 +163,13 @@ theorem FTS_type_I_complement_structure
       isPiSubgroup_iff.2 fun s hs => primeFactors_subset_tauTwoPrimes hG.not_isMulCommutative
         hG.odd_natCard hG.isSolvable_of_ne_top hM hXM hXsk hXc (Finset.mem_coe.2 hs)
     obtain ⟨E₂, hE₂hall, hXE₂⟩ :=
-      exists_isHallPiSubgroupOf_ge_of_isPiSubgroup (X := U) (U := X) hUsolv hXU hXpi
+      exists_isHallPiSubgroupOf_ge (M := U) (Q := X) hUsolv hXU hXpi
     have hE₂ab : IsMulCommutative ↥E₂ :=
       FBG_tau_two_hall_abelian h₁ h₂ h₄ h₅ h₆ h₇ h₈ G hG2 M hM U hsemi E₂ hE₂hall
     have hE₂in : _root_.CFSG.FeitThompson.Prep06.IsHallPiIn (tauTwoPrimes M) E₂ U := by
       refine ⟨hE₂hall.1, fun s hs => ?_, fun s hs => ?_⟩
       · exact (isHallPiSubgroup_iff.1 hE₂hall.2).1 s
-          (by rw [natCard_subgroupOf_of_le_aux hE₂hall.1]; exact hs)
+          (by rw [natCard_subgroupOf_eq_natCard_of_le hE₂hall.1]; exact hs)
       · exact (isHallPiSubgroup_iff.1 hE₂hall.2).2 s hs
     obtain ⟨hCle, huniq⟩ := FTS_abelian_rank_two_hall_centralizer_uniqueness h₃ G hG6 M U E₂
       hM hUM hsup hinf hE₂hall.1 hE₂ab hE₂in X hXE₂ hXbot hXc

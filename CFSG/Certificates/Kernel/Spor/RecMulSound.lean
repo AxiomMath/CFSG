@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.Spor.RecMul
 public import CFSG.Certificates.Kernel.Spor.MulHSound
 public import CFSG.Certificates.Kernel.Spor.RawOrbHead
 public import Std.Tactic.BVDecide.Normalize.Bool
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 public section
 
@@ -94,10 +96,6 @@ theorem oddRf_spec {odd : ℕ → Bool} {P : Subgroup G} {u : G} (hu2 : u * u = 
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.MulH CFSG.KS.Raw.Orb
 
-theorem prep_unique {n w P : ℕ} {σ τ : Equiv.Perm (Fin n)} (h1 : PRep n w P σ)
-    (h2 : PRep n w P τ) : σ = τ :=
-  Equiv.ext fun y => Fin.ext ((h1 y).symm.trans (h2 y))
-
 theorem penumRight_rec {n w k cnt cap : ℕ} {G GI T PL POS SRT SRI : ℕ → ℕ}
     {g : ℕ → Equiv.Perm (Fin n)} (hn : n < 16777216) (hw : n + 1 < 2 ^ w)
     (hG : ∀ j < k, G j = pidn n w) (hg : ∀ j < k, PRep n w (GI j) (g j))
@@ -113,7 +111,7 @@ theorem penumRight_rec {n w k cnt cap : ℕ} {G GI T PL POS SRT SRI : ℕ → �
   simp only [bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq] at hh
   obtain ⟨hc0, -, hT0, -⟩ := hh
   have hT0' : T 0 = pidn n w := Nat.eq_of_beq_eq_true hT0
-  have sp := fun i (hi : i < cnt) => penumPt_specH (hp i hi)
+  have sp := fun i (hi : i < cnt) => PEnum.penumPt_spec (hp i hi)
   have hn32 : n < 2 ^ 32 := by omega
   have hid : PRep n w (pidn n w) 1 := prep_pidn hn hw
   have hstep : ∀ j < k, ∀ t (σ : Equiv.Perm (Fin n)), PRep n w t σ →
@@ -139,26 +137,26 @@ theorem penumRight_rec {n w k cnt cap : ℕ} {G GI T PL POS SRT SRI : ℕ → �
     intro i hi
     simp only [x, dite_eq_left hi]
     exact (hex i hi).choose_spec
-  have hx0 : x 0 = 1 := prep_unique (hx 0 hc0) (by rw [hT0']; exact hid)
+  have hx0 : x 0 = 1 := Suz27216.suzPrep_eq (hx 0 hc0) (by rw [hT0']; exact hid)
   have htree : ∀ i, 0 < i → i < cnt → parOf PL i < i ∧ labOf PL i < k ∧
       x i = x (parOf PL i) * g (labOf PL i) := by
     intro i hpos hi
     obtain ⟨h1, h2, h3, -⟩ := (sp i hi).2.1 (by omega)
-    refine ⟨h1, h2, prep_unique (hx i hi) ?_⟩
+    refine ⟨h1, h2, Suz27216.suzPrep_eq (hx i hi) ?_⟩
     rw [h3]
     exact hstep _ h2 _ _ (hx _ (by omega))
   have hpos : ∀ i < cnt, ∀ j < k, r32 POS (i * k + j) < cnt ∧
       x (r32 POS (i * k + j)) = x i * g j := by
     intro i hi j hj
     obtain ⟨h1, h2, -⟩ := (sp i hi).2.2.1 j hj
-    refine ⟨h1, prep_unique (hx _ h1) ?_⟩
+    refine ⟨h1, Suz27216.suzPrep_eq (hx _ h1) ?_⟩
     rw [h2]
     exact hstep j hj _ _ (hx i hi)
   have hinjT : ∀ a < cnt, ∀ b < cnt, T a = T b → a = b :=
-    inj_of_sortH (T := T) (S := r32 SRT) (SI := r32 SRI) fun i hi => (sp i hi).2.2.2
+    inj_of_sort (T := T) (S := r32 SRT) (SI := r32 SRI) fun i hi => (sp i hi).2.2.2
   have hinj : ∀ a < cnt, ∀ b < cnt, x a = x b → a = b := by
     intro a ha b hb e
-    refine hinjT a ha b hb (unpack_injH (sp a ha).1 (sp b hb).1 ?_)
+    refine hinjT a ha b hb (KC.L34KSnd.unpack_inj' (sp a ha).1 (sp b hb).1 ?_)
     have h1 := hx a ha
     have h2 := hx b hb
     rw [e] at h1

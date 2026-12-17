@@ -76,7 +76,7 @@ theorem center_eq_bot_of_le {X T M V : Subgroup Γ} {g : Γ} (hp : E2.Pair X T M
       have hc := Subgroup.mem_center_iff.mp hyc (π ⟨i, hi⟩)
       rw [e1, map_mul, map_mul, map_inv, hc, mul_inv_cancel_right]
       exact hyc
-    exact fun i hi => B6.mem_normalizer_of_forall_mem (key i hi)
+    exact fun i hi => r5e_mem_normalizer_of_conj (key i hi)
       (fun y hy => by simpa using key i⁻¹ (X.inv_mem hi) y hy)
   have hJD : kerIn M X ≤ D := by
     intro j hj

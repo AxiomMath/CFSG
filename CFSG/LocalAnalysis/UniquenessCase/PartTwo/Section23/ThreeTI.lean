@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeBasics
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 

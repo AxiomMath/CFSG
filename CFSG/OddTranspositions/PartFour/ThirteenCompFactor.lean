@@ -137,7 +137,7 @@ theorem oddTranspFactor_of_almostSimpleCase (hD : OddTranspositionCompFactorDeri
     index_oddCore_eq_two_of_widthOne hSQ hW
   have hsolvQ : Group.IsSolvable (G ⧸ M) := by
     have : Group.IsSolvable (CFSG.oddCore (G ⧸ M)) :=
-      CFSG.FeitThompson.isSolvable_of_odd_natCard _ PartThree.EightOne.odd_card_oddCore
+      CFSG.FeitThompson.isSolvable_of_odd_natCard _ oddCore_odd_cfsg
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have : IsCyclic ((G ⧸ M) ⧸ CFSG.oddCore (G ⧸ M)) := isCyclic_of_prime_card h2
     have : Group.IsSolvable ((G ⧸ M) ⧸ CFSG.oddCore (G ⧸ M)) := by

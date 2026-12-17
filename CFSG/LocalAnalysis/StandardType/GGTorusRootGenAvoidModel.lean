@@ -38,7 +38,7 @@ theorem GGTorusModelAt.map {p : ℕ} {G G' : Type} [Group G] [Group G'] {E : Sub
       refine forall₂_congr fun f _ => ?_
       rw [← α.injective.eq_iff, map_mul, map_mul, MulEquiv.apply_symm_apply]
     rw [← hC]
-    exact isComponentOf_map_mulEquiv α (hcomp i)
+    exact SporadicShape.gk1_isComponentOf_map_mulEquiv α (hcomp i)
   · rw [Subgroup.card_map_of_injective α.injective]
     exact hdvd i
   · rw [← Subgroup.map_top_of_surjective α.toMonoidHom α.surjective, ← hgen j]
@@ -335,7 +335,7 @@ theorem ggTorusRootGenAvoidKG_of_scTorusModel {p r : ℕ} (hp : p.Prime) {G : Ty
     rw [Subgroup.card_map_of_injective Φ.injective]
     exact hdvd i
   have hComp : IsComponentOf ((S i).map Φ.toMonoidHom) (ggHypCent A (nOf i)) := by
-    have h1 := isComponentOf_map_mulEquiv Φ (hcomp i)
+    have h1 := SporadicShape.gk1_isComponentOf_map_mulEquiv Φ (hcomp i)
     rwa [← hhyp i] at h1
   refine le_iSup_of_le (nOf i) ?_
   refine le_iSup_of_le ((hkey i).choose) ?_

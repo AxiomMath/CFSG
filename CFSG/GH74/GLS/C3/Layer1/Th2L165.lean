@@ -12,6 +12,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GS82P10Centre
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4CoverCore
 public import CFSG.GroupTheory.PRankZeroOfPrimeNotDvd
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig32G
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 namespace CFSG.GH74.GLS.Th2.L165
@@ -36,10 +40,10 @@ theorem pGroup_le_of_centralizer_le {p : ℕ} [Fact p.Prime] {R M : Subgroup G}
     (hR.to_subgroup ((R ⊓ M).subgroupOf R)).of_equiv
       (Subgroup.subgroupOfEquivOfLe inf_le_left)
   obtain ⟨t, htR0, htord, -⟩ :=
-    CFSG.HardMathSupport.Timmesfeld.ComponentBalance.i116e_exists_central
+    i116e_exists_central
       (p := p) hR0 le_rfl (Subgroup.le_normalizer) hne
   obtain ⟨z, hzR, hzord, hzcent⟩ :=
-    CFSG.HardMathSupport.Timmesfeld.ComponentBalance.i116e_exists_central
+    i116e_exists_central
       (p := p) hR le_rfl (Subgroup.le_normalizer) hRne
   have htz : t * z = z * t := hzcent t htR0.1
   have hzCt : z ∈ centralizer ({t} : Set G) := by
@@ -110,7 +114,7 @@ theorem oddCore_le_of_fourCentralizers {M N E : Subgroup G}
     (hpreN : ∀ e ∈ E, e ≠ 1 → centralizer ({e} : Set G) ≤ N) :
     pPrimeCoreOf 2 M ≤ N := by
   have hNodd : Odd (Nat.card ↥(pPrimeCoreOf 2 M)) :=
-    CFSG.GH74.GLS.TwoThin.card_pPrimeCoreOf_odd M
+    Stage2.Signalizer.L52Two.odd_card_O M
   have hMN : M ≤ normalizer (pPrimeCoreOf 2 M : Set G) :=
     fun m hm => CFSG.GH74.GLS.TwoThin.mem_normalizer_pPrimeCoreOf (Subgroup.le_normalizer hm)
   have hWN : E ≤ normalizer (pPrimeCoreOf 2 M : Set G) := hEM.trans hMN
@@ -190,7 +194,7 @@ theorem K_le_of_oddCore_of_isPCompIn {M N K K0 : Subgroup G}
     (hK : IsPCompIn 2 M K) (hOMN : pPrimeCoreOf 2 M ≤ N) (hK0N : K0 ≤ N)
     (hcover : ∀ k ∈ K, ∃ k0 ∈ K0, ∃ o ∈ pPrimeCoreOf 2 K, k = k0 * o) :
     K ≤ N :=
-  K_le_of_oddCore_cover hK0N ((oddCore_K_le_of_isPCompIn hK).trans hOMN) hcover
+  K_le_of_oddCore_cover hK0N ((Bal.pPrimeCoreOf_le_of_pCompIn hK).trans hOMN) hcover
 
 theorem oddCore_and_K_le_of_sectionSylow_rank_of_isPCompIn {M N K K0 Q : Subgroup G}
     (hK : IsPCompIn 2 M K)
@@ -314,9 +318,9 @@ theorem K_eq_I_of_fourCentralizers_and_oddCores {M N K I K0 E F : Subgroup G}
   obtain ⟨hKN, hIM⟩ :=
     K_and_I_le_of_oddCores hK hI hK0M hK0N hOMN hONM hcoverK hcoverI
   have hK0comp : IsPCompIn 2 (M ⊓ N) K :=
-    CFSG.GH74.GLS.C3.Layer1.Bk.isPCompIn_of_le hK (fun x hx => ⟨hK.1 hx, hKN hx⟩) inf_le_left
+    C3.Layer1.Iv251.isPCompIn_of_le hK (fun x hx => ⟨hK.1 hx, hKN hx⟩) inf_le_left
   have hI0comp : IsPCompIn 2 (M ⊓ N) I :=
-    CFSG.GH74.GLS.C3.Layer1.Bk.isPCompIn_of_le hI (fun x hx => ⟨hIM hx, hI.1 hx⟩) inf_le_right
+    C3.Layer1.Iv251.isPCompIn_of_le hI (fun x hx => ⟨hIM hx, hI.1 hx⟩) inf_le_right
   exact eq_of_isPCompIn_common_cover hK0comp hI0comp hK0K hK0I hcoverK hcoverI
 theorem le_CMK_of_isPCompIn_ne {N I L : Subgroup G}
     (hI : IsPCompIn 2 N I) (hL : IsPCompIn 2 N L) (hne : I ≠ L) :
@@ -344,7 +348,7 @@ theorem isSylowOf_inf_of_isPCompIn_ne {N I L R : Subgroup G}
     obtain ⟨K', _hcomp', hsub', _hmap', _hmin'⟩ := hL.2
     exact hsub'
   have hLsubH : (L.subgroupOf H).IsSubnormal :=
-    CFSG.GH74.GLS.PU3.isSubnormal_restrict (S := L) (H := N) (K := H) hLsubN hHleN
+    isSubnormal_restrict (S := L) (H := N) (K := H) hLsubN hHleN
   obtain ⟨Q, hQmap⟩ := hRsyl
   have hQtop : IsSylowOf 2 (Q : Subgroup H) ⊤ := by
     rw [CFSG.ABGLocalTools.isSylowOf_iff]
@@ -391,7 +395,7 @@ theorem exists_sylow_cmk_le_M_of_ne {M N K I L R : Subgroup G}
   have hSne : S ≠ ⊥ := ne_bot_of_isSylowOf_of_even hSyl hLeven
   have hSleCMK : S ≤ CMK M K := fun x hx => hRleCMK hx.1
   obtain ⟨s, hsS, hs2, -⟩ :=
-    CFSG.HardMathSupport.Timmesfeld.ComponentBalance.i116e_exists_central
+    i116e_exists_central
       (p := 2) hSyl.isPGroup le_rfl (Subgroup.le_normalizer) hSne
   have hHleCS : H ≤ centralizerSection L (pPrimeCoreOf 2 L) := by
     dsimp [H, CMK]
@@ -421,7 +425,7 @@ theorem exists_sylow_cmk_le_M_of_ne {M N K I L R : Subgroup G}
   obtain ⟨V, hVsyl, hVcent⟩ :=
     CFSG.ComponentClassification.Foote47L216.exists_isSylowOf_le_centralizer_l216
       (O := pPrimeCoreOf 2 L) (H := H) (W := S)
-      (CFSG.GH74.GLS.TwoThin.card_pPrimeCoreOf_odd L) hSH hSyl.isPGroup hcommOH
+      (Stage2.Signalizer.L52Two.odd_card_O L) hSH hSyl.isPGroup hcommOH
   refine ⟨V, hVsyl, ?_⟩
   have hsCMK : s ∈ CMK M K := hSleCMK hsS
   have hCsM : centralizer ({s} : Set G) ≤ M := hpreM s hsCMK hs2
@@ -687,7 +691,7 @@ theorem false_of_two_distinct_isPCompIn_of_pRank_le_one {H I L : Subgroup G}
     exact hrankType
   have hquotGe : 1 ≤ CFSG.pRank 2 Y := by
     rw [hquot, CFSG.SectionRank.pRank_eq_open_pRank_top 2 ↥H]
-    exact CFSG.one_le_pRank_of_dvd_card Nat.prime_two h2H
+    exact LocalAnalysis.UniquenessCase.PartTwo.s15_Three_one_le_pRank_of_dvd Nat.prime_two h2H
   have hquotEq : CFSG.pRank 2 Y = 1 := le_antisymm hquotLe hquotGe
   let P : Sylow 2 Y := default
   have hPtop : IsSylowOf 2 (P : Subgroup Y) ⊤ := by
@@ -734,7 +738,7 @@ theorem cmk_cmap {N L : Subgroup G} {u : G} (hu : u ∈ N) :
   have hN : cmap u N = N :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hu)
   unfold CMK
-  rw [CFSG.GH74.GLS.C3.Layer1.PumpL42.cmap_inf,
+  rw [Generic.BProg.B3.S3T2L291.cmap_inf,
     CFSG.GH74.GLS.C3.Layer1.PumpL42.cmap_centralizerSection,
     pPrimeCoreOf_cmap, hN]
 
@@ -769,7 +773,7 @@ theorem normal_of_not_normal_of_pRank_le_one {N I L : Subgroup G}
   have hnotnorm : ¬ N ≤ normalizer (L : Set G) := by
     intro h
     exact hnotnormal ((Subgroup.normal_subgroupOf_iff_le_normalizer hL.1).2 h)
-  rw [_root_.IsConcreteLE.le_iff] at hnotnorm
+  rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hnotnorm
   push Not at hnotnorm
   obtain ⟨u, huN, huNotNorm⟩ := hnotnorm
   have hLune : cmap u L ≠ L := by
@@ -788,9 +792,9 @@ theorem normal_of_not_normal_of_pRank_le_one {N I L : Subgroup G}
   have hLleH : L ≤ H := le_CMK_of_isPCompIn_ne hI hL hILne
   have hLuleH : cmap u L ≤ H := le_CMK_of_isPCompIn_ne hI hLuP (Ne.symm (hnotconj u huN))
   have hLcompH : IsPCompIn 2 H L :=
-    CFSG.GH74.GLS.C3.Layer1.Bk.isPCompIn_of_le hL hLleH hHleN
+    C3.Layer1.Iv251.isPCompIn_of_le hL hLleH hHleN
   have hLucompH : IsPCompIn 2 H (cmap u L) :=
-    CFSG.GH74.GLS.C3.Layer1.Bk.isPCompIn_of_le hLuP hLuleH hHleN
+    C3.Layer1.Iv251.isPCompIn_of_le hLuP hLuleH hHleN
   exact false_of_two_distinct_isPCompIn_of_pRank_le_one hLcompH hLucompH
     (Ne.symm hLune) (by simpa [H] using hrankI)
 
@@ -907,8 +911,8 @@ theorem isPCompIn_le_pLayerOf_of_cover {M N I1 I0 : Subgroup G}
   let N0 : Subgroup D := Subgroup.normalClosure ((I0.subgroupOf I1 : Subgroup D) : Set D)
   have hOodd : Odd (Nat.card ↥O) := by
     have hcard : Nat.card ↥O = Nat.card ↥(pPrimeCoreOf 2 I1) :=
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe (TwoThin.pPrimeCoreOf_le I1)).toEquiv
-    simpa [hcard] using TwoThin.card_pPrimeCoreOf_odd I1
+      Nat.card_congr (Subgroup.subgroupOfEquivOfLe (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le I1)).toEquiv
+    simpa [hcard] using Stage2.Signalizer.L52Two.odd_card_O I1
   have hres : CFSG.ComponentClassification.CatalogueBPrimeJoin.primeResidual 2 ↥I1 = ⊤ :=
     CFSG.ComponentClassification.SolMax.primeResidual_eq_top_of_isPComponent hI1.1 hI1.2
   have hLtop : CFSG.ComponentClassification.CatalogueBPrimeJoin.primeResidual 2 ↥(⊤ : Subgroup D) = ⊤ := by
@@ -929,9 +933,9 @@ theorem isPCompIn_le_pLayerOf_of_cover {M N I1 I0 : Subgroup G}
     have hsupI : (I0.subgroupOf I1 : Subgroup D) ⊔ O = ⊤ := by
       apply Subgroup.map_injective I1.subtype_injective
       rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hI0I1,
-        Subgroup.map_subgroupOf_eq_of_le (TwoThin.pPrimeCoreOf_le I1)]
+        Subgroup.map_subgroupOf_eq_of_le (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le I1)]
       have hsupG : I0 ⊔ pPrimeCoreOf 2 I1 = I1 :=
-        le_antisymm (sup_le hI0I1 (TwoThin.pPrimeCoreOf_le I1)) hcover
+        le_antisymm (sup_le hI0I1 (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le I1)) hcover
       rw [hsupG]
       simpa using (Subgroup.map_subgroupOf_eq_of_le (le_rfl : I1 ≤ I1)).symm
     rw [← hsupI]
@@ -1006,7 +1010,7 @@ theorem mem_of_pLayerOf_eq {M N K : Subgroup G} {g : G} [IsSimpleGroup G]
   have hHne : H ≠ ⊥ := by
     intro hbot
     exact hKne (le_bot_iff.mp (hKle.trans (le_of_eq hbot)))
-  have hHleM : H ≤ M := TwoThin.pLayerOf_le 2 M
+  have hHleM : H ≤ M := Stage2.Local.P27.pLayerOf_le_P27 2 M
   have hHM : M ≤ normalizer (H : Set G) :=
     fun m hm => CFSG.GH74.GLS.Stage1.Thm2.Recip.mem_normalizer_pLayerOf hm
   have hNle : normalizer (H : Set G) ≤ M := by
@@ -1067,7 +1071,7 @@ theorem le_pLayerOf_of_isPComponent_centralizer {M : Subgroup G} {x : G} {T : Su
     CFSG.GH74.GLS.Th2.IV26.lBalanceIsKGroup_of_isKGroupNative hbridge hKgroupM
   have hxM2 : orderOf xM = 2 := (Subgroup.orderOf_mk x hxM).trans hx2
   have hTwo : IsPGroup 2 (Subgroup.zpowers xM) :=
-    CFSG.GH74.L5U5.isPGroup_zpowers_of_orderOf_eq_two hxM2
+    isPGroup_zpowers_of_orderOf_two hxM2
   have hclause := (hLB ↥M hXbar 2 Nat.prime_two (Subgroup.zpowers xM) hTwo).2.1
   have hcent : Subgroup.centralizer (Subgroup.zpowers xM : Set ↥M) =
       Subgroup.centralizer ({xM} : Set ↥M) := by
@@ -1150,7 +1154,7 @@ theorem commonComponent_mem_of_isPCompIn {M N J L : Subgroup G} {g : G} [IsSimpl
     have hcmk_map : cmap g (CMK M J) = CMK N L := by
       rw [hN, hL]
       unfold CMK
-      rw [CFSG.GH74.GLS.C3.Layer1.PumpL42.cmap_inf,
+      rw [Generic.BProg.B3.S3T2L291.cmap_inf,
         CFSG.GH74.GLS.C3.Layer1.PumpL42.cmap_centralizerSection,
         CFSG.GH74.GLS.Stage1.Thm3.Sec4.pPrimeCoreOf_cmap]
     have hpreN : ∀ t ∈ CMK N L, orderOf t = 2 →
@@ -1160,7 +1164,7 @@ theorem commonComponent_mem_of_isPCompIn {M N J L : Subgroup G} {g : G} [IsSimpl
       rcases Subgroup.mem_map.mp htmap with ⟨u, hu, hut⟩
       have hut' : g * u * g⁻¹ = t := by simpa [MulAut.conj_apply] using hut
       have hu2 : orderOf u = 2 := by
-        rw [← CFSG.GH74.GLS.orderOf_conj' g u, hut']
+        rw [← ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g u, hut']
         exact ht2
       have hCuM : centralizer ({u} : Set G) ≤ M := hpreM u hu hu2
       intro z hz
@@ -1181,7 +1185,7 @@ theorem commonComponent_mem_of_isPCompIn {M N J L : Subgroup G} {g : G} [IsSimpl
     have hLayerM : pLayerOf 2 N ≤ M :=
       pLayerOf_le_M_of_isPCompIn hM hJM hJN hpreM
     obtain ⟨x, hxJ, hx2⟩ :=
-      CFSG.GH74.AS16.exists_involution_of_even
+      exists_involution_of_even
         (CFSG.GH74.GLS.C3.Layer1.Bk.even_card_of_isPCompIn hJM)
     have hxM : x ∈ M := hJM.1 hxJ
     have hxN : x ∈ N := hJN.1 hxJ

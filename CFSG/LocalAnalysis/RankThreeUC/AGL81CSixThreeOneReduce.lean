@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81LThreeFourAutModel
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenG1
 public import CFSG.LocalAnalysis.AGLEmbedding.TwoCoreObstruction
 public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -90,7 +91,7 @@ theorem nonempty_oPPrimeHull_quot_pCore_mulEquiv {p : ℕ} [Fact p.Prime] {X : T
     (QuotientGroup.mk' (CFSG.pCore p ↥φ.range))
     (QuotientGroup.mk'_surjective (CFSG.pCore p ↥φ.range))
     (by rw [QuotientGroup.ker_mk']; exact CFSG.pCore_isPGroup)
-    (CFSG.AGLEmbedding.pCore_quotient_pCore_eq_bot' (X := ↥φ.range) p)
+    (Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot (G := ↥φ.range) p)
   obtain ⟨e₃⟩ := nonempty_quot_pCore_oPPrimeHull_map_subtype (p := p) φ.range
   exact ⟨e₁.trans (e₂.symm.trans e₃)⟩
 
@@ -132,7 +133,7 @@ theorem ker_le_pCore_of_exists_pow_mem {p : ℕ} [Fact p.Prime] {X M : Type} [Gr
     (MonoidHom.normal_ker φ).map _ (QuotientGroup.mk'_surjective _)
   have hNle : (φ.ker).map (QuotientGroup.mk' (CFSG.pCore p X)) ≤
       CFSG.pCore p (X ⧸ CFSG.pCore p X) := le_sSup ⟨hNn, hNp⟩
-  rw [CFSG.AGLEmbedding.pCore_quotient_pCore_eq_bot'] at hNle
+  rw [Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot] at hNle
   have hxN : (QuotientGroup.mk' (CFSG.pCore p X)) x ∈
       (φ.ker).map (QuotientGroup.mk' (CFSG.pCore p X)) := Subgroup.mem_map_of_mem _ hx
   have hx1 : (QuotientGroup.mk' (CFSG.pCore p X)) x = 1 := by

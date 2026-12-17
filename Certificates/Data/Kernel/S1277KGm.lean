@@ -71,3 +71,11 @@ open CFSG.Quasithin.H13.S127.Mod
 end CFSG.KC.S1277Gm
 
 end
+
+namespace CFSG.KS.S1277ML
+open CFSG.Quasithin.H13.S127.Mod
+open CFSG.KC.S1277Gm
+
+public theorem ofP_id : B6.ofP 34630287489 = B6.id := rfl
+
+end CFSG.KS.S1277ML

@@ -19,6 +19,9 @@ public import CFSG.RankThree.PartOne.AUTSL.Rows
 public import CFSG.RankThree.PartOne.AUTSL.SylowTrick
 public import CFSG.RankThree.PartOne.S12.Sec1511Y1
 public import CFSG.RankThree.PartOne.S12.Sec15Items
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 @[expose] public section
 
@@ -90,7 +93,7 @@ theorem card_cen_ge_of_mem_rootSL2 (hK : Nat.card K = 2) {γ : Fin (Tag.rank .F4
     exact (Subgroup.mem_bot).2 (congrArg Subtype.val h2)
   have hcomm : core ≤ Subgroup.centralizer ((Subgroup.zpowers y : Subgroup ↥(adjointGroup .F4 K)) :
       Set ↥(adjointGroup .F4 K)) := hcoreZ
-  have hsup := card_sup_eq_mul_of_le_centralizer (A := Subgroup.zpowers y) (B := core) hcomm hdisj
+  have hsup := card_sup_of_commute (U := Subgroup.zpowers y) (U' := core) hcomm hdisj
   have hle : Subgroup.zpowers y ⊔ core ≤
       Subgroup.centralizer ({y} : Set ↥(adjointGroup .F4 K)) := by
     refine sup_le ?_ ?_
@@ -110,7 +113,7 @@ end Cen3
 section Cen2
 
 open CFSG.LieType.Chevalley.RootOps (orbitCertRoot)
-open CFSG.RankThree.PartTwo.Sec21.FF81.F4 (rootElt card_cen_rootElt orderOf_rootElt card_cen_isConj)
+open CFSG.RankThree.PartTwo.Sec21.FF81.F4 (rootElt card_cen_rootElt orderOf_rootElt)
 open CFSG.RankThree.PartTwo.Sec21.FF79 (conjBy IsSylowOf)
 open CFSG.RankThree.PartTwo.Sec21.FF79.L41 (exists_conjBy_eq_sylowOf isSylowOf_of_card_p)
 open CFSG.ComponentClassification.RankTwoExceptional.F4Sec8 (f4Rep coe_f4Rep_singleton)
@@ -119,26 +122,6 @@ open CFSG.LieType.Chevalley.RootOps (orbitCertRoot)
 
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-theorem card_cen_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (x : G) :
-    Nat.card (Subgroup.centralizer ({e x} : Set H)) =
-      Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-  have h : Subgroup.centralizer ({e x} : Set H) =
-      (Subgroup.centralizer ({x} : Set G)).map e.toMonoidHom := by
-    ext y
-    constructor
-    · intro hy
-      refine ⟨e.symm y, ?_, by simp⟩
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-      rw [Subgroup.mem_centralizer_singleton_iff] at hy
-      apply e.injective
-      simp only [map_mul, MulEquiv.apply_symm_apply]
-      exact hy
-    · rintro ⟨z, hz, rfl⟩
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hz
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      exact hz.map (e : G →* H)
-  rw [h, Subgroup.card_map_of_injective e.injective]
 
 omit [Finite K] [CharP K 2] in
 theorem pinnedFamilySign_cast_one' {K : Type} [Field K] [CharP K 2]
@@ -176,7 +159,7 @@ theorem card_cen_f4Par_one (ζ : K ≃+* ZMod 2) (i : Fin 24) :
     Nat.card ↥(Subgroup.centralizer
       ({Adjoint.f4Par K (orbitCertRoot .F4 (24 + i)) 1} : Set ↥(adjointGroup .F4 K))) =
       2 ^ 24 * 3 ^ 4 * 5 * 7 := by
-  have h1 := card_cen_equiv (CFSG.TauCetiBridge.adjointGroupCongr ζ)
+  have h1 := card_centralizer_equiv (CFSG.TauCetiBridge.adjointGroupCongr ζ)
     (Adjoint.f4Par K (orbitCertRoot .F4 (24 + i)) 1)
   rw [congr_f4Par_one] at h1
   rw [← h1]
@@ -249,7 +232,7 @@ theorem card_cen_involution_of_mem_Lv (ζ : K ≃+* ZMod 2) (hK : Nat.card K = 2
       (CFSG.TauCetiBridge.adjointGroupCongr ζ).injective]
     exact (congrArg orderOf h).trans (orderOf_rootElt i)
   obtain ⟨g, -, hgx⟩ := exists_conj_involution_rootSL2 hK hγ hu hxJ hu2 hx2
-  rw [← card_cen_isConj (isConj_iff.2 ⟨g, hgx⟩), ← hi]
+  rw [← natCard_centralizer_eq_of_isConj (isConj_iff.2 ⟨g, hgx⟩), ← hi]
   exact card_cen_f4Par_one ζ i
 
 end Cen2

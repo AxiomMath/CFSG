@@ -8,6 +8,7 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.GH74.Statements
 public import CFSG.LieType.Multipliers.U62Sylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -26,7 +27,7 @@ theorem exists_suzD_subgroup_suzM : ∃ K : Subgroup ↥suzM, Nonempty (↥K ≃
     obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, ht0M, -⟩ := suz_row_facts
     exact ht0M
   have hP : SuzPair (Equiv.Perm (Fin 1782)) suzM K (suzInv 0) :=
-    ⟨ht0, orderOf_eq_two_of_mul_self (suzInv_sq (by norm_num)) (suzInv_ne_one (by norm_num)), hKM,
+    ⟨ht0, OddStandard.Solomon75.sca_orderOf_two (suzInv_sq (by norm_num)) (suzInv_ne_one (by norm_num)), hKM,
       hKc, hperf, hKcard⟩
   obtain ⟨e⟩ := suz_K_equiv hP suzM.subtype suzM.subtype_injective (fun x => x.2) rfl
   exact ⟨K.subgroupOf suzM, ⟨(Subgroup.subgroupOfEquivOfLe hKM).trans e⟩⟩
@@ -51,7 +52,7 @@ theorem suz_cover_rank (hb : LieModel ↥suzD .PSL 3 2 2) {X : Type} [Group X] [
     rw [Subgroup.mem_center_iff]
     intro y
     exact Subtype.ext (Subgroup.mem_center_iff.1 h2 y)
-  have hL : LieModel ↥K' .PSL 3 2 2 := CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hb
+  have hL : LieModel ↥K' .PSL 3 2 2 := LieModel.of_mulEquiv e.symm hb
   exact (three_le_pRank_of_cover_L3 le_rfl hL hφ hφk).trans
     (CFSG.RankThree.GroupTheory.SteinbergBY.pRank_subgroup_le_pRank (by norm_num) J)
 

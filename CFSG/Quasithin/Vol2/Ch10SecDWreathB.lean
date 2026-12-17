@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecDWreathA
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -42,7 +43,7 @@ theorem eq_mul_wrIota {w : SymFiveWrTwo} (hw : w.right = 1) :
   conv_lhs => rw [eq_wrBaseHom hw]
   congr 1
   funext x
-  rcases zmod2_cases x with rfl | rfl
+  rcases zmodTwo_cases x with rfl | rfl
   · simp [show (zs : Multiplicative (ZMod 2)) ≠ 1 by decide]
   · simp
 

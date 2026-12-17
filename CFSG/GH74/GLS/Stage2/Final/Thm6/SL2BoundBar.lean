@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Local.Defs
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,47 +16,6 @@ open scoped Pointwise
 section Basic
 
 variable {G : Type} [Group G] {z : G}
-
-theorem bar_mem_barOf_iff {X : Subgroup G} {y : CentralizerBar z} :
-    y ∈ barOf z X ↔ ∃ (x : G) (hx : x ∈ Cen z), x ∈ X ∧ toBar z ⟨x, hx⟩ = y := by
-  unfold barOf
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨⟨x, hx⟩, hxX, rfl⟩
-    exact ⟨x, hx, hxX, rfl⟩
-  · rintro ⟨x, hx, hxX, rfl⟩
-    exact ⟨⟨x, hx⟩, hxX, rfl⟩
-
-theorem bar_mem_conjugate_iff {H : Subgroup G} {g x : G} :
-    x ∈ conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  unfold conjugate
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have : g * (MulAut.conj g⁻¹).toMonoidHom y * g⁻¹ = y := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group
-    rw [this]
-    exact hy
-  · intro hx
-    refine ⟨g * x * g⁻¹, hx, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group
-
-theorem bar_mem_normalizer_iff_conjugate_eq {H : Subgroup G} {g : G} :
-    g ∈ normalizer (H : Set G) ↔ conjugate H g = H := by
-  rw [Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h
-    ext x
-    rw [bar_mem_conjugate_iff]
-    exact (h x).symm
-  · intro h x
-    have := Subgroup.ext_iff.1 h x
-    rw [bar_mem_conjugate_iff] at this
-    exact this.symm
-
-theorem bar_isComponent_conjugate {H : Subgroup G} (hH : IsComponent H) (g : G) :
-    IsComponent (conjugate H g) :=
-  CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj g⁻¹) hH
 
 end Basic
 
@@ -101,13 +62,6 @@ end S1
 section Bar
 
 variable {H : Type} [Group H]
-
-theorem bar_le_centralizer_of_comm {L L' : Subgroup H} (hcomm : ∀ a ∈ L, ∀ b ∈ L', a * b = b * a) :
-    L' ≤ centralizer (L : Set H) := by
-  intro b hb
-  rw [Subgroup.mem_centralizer_iff]
-  intro a ha
-  exact hcomm a ha b hb
 
 theorem bar_sup_le_normalizer_inf {L L' : Subgroup H} (hcomm : ∀ a ∈ L, ∀ b ∈ L', a * b = b * a) :
     L ⊔ L' ≤ normalizer (L : Set H) ⊓ normalizer (L' : Set H) := by
@@ -221,10 +175,6 @@ theorem bar_not_SBar_le {S : Subgroup G} {q : ℕ} {L L' : Subgroup (Centralizer
   have hcL : (c : CentralizerBar z) ∈ L ∧ (c : CentralizerBar z) ∈ L' := Subgroup.mem_inf.1 c.2
   exact ⟨c, hcL.1, fun h => hc (Subtype.ext h), bar_le_centralizer_of_comm hcomm hcL.2⟩
 
-theorem bar_relIndex_ne_zero (H K : Subgroup G) : H.relIndex K ≠ 0 := by
-  have : H.IsFiniteRelIndex K := Subgroup.isFiniteRelIndex_of_finiteIndex
-  exact Subgroup.relIndex_ne_zero
-
 theorem inner_mem_LC_bar {S : Subgroup G} {q : ℕ} {L L' : Subgroup (CentralizerBar z)}
     (hSC : S ≤ Cen z) (hne : L ≠ L') (hprod : IsCentralProd L L' (LBar z))
     (hcomps : {K : Subgroup (CentralizerBar z) | IsComponent K} = {L, L'})
@@ -278,14 +228,14 @@ theorem inner_mem_LC_bar {S : Subgroup G} {q : ℕ} {L L' : Subgroup (Centralize
   have e1 := Subgroup.relIndex_mul_relIndex (RC S z) T (S1 S z) hRT hTS₁
   have e2 := Subgroup.relIndex_mul_relIndex (RC S z) (S1 S z) S hRS₁ hS₁S
   have hb : 2 ≤ T.relIndex (S1 S z) := by
-    have h0 : T.relIndex (S1 S z) ≠ 0 := bar_relIndex_ne_zero _ _
+    have h0 : T.relIndex (S1 S z) ≠ 0 := Quasithin.Stroth.s1_relIndex_ne_zero _ _
     have h1 : T.relIndex (S1 S z) ≠ 1 := fun h => hnT (Subgroup.relIndex_eq_one.1 h)
     omega
   have hc : 2 ≤ (S1 S z).relIndex S := by
-    have h0 : (S1 S z).relIndex S ≠ 0 := bar_relIndex_ne_zero _ _
+    have h0 : (S1 S z).relIndex S ≠ 0 := Quasithin.Stroth.s1_relIndex_ne_zero _ _
     have h1 : (S1 S z).relIndex S ≠ 1 := fun h => hnS (Subgroup.relIndex_eq_one.1 h)
     omega
-  have ha0 : (RC S z).relIndex T ≠ 0 := bar_relIndex_ne_zero _ _
+  have ha0 : (RC S z).relIndex T ≠ 0 := Quasithin.Stroth.s1_relIndex_ne_zero _ _
   have ha : (RC S z).relIndex T = 1 := by
     by_contra hne1
     have h2 : 2 ≤ (RC S z).relIndex T := by omega

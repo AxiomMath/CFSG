@@ -8,6 +8,9 @@ import CFSG.Quasithin.Recognition.St84.Gen.L2SectionHall
 import CFSG.Quasithin.EmptyFaithful.S1422Center
 import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
 import CFSG.CGT.PushingUpLit.Glue.NaturalIrred
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -61,27 +64,16 @@ private theorem indecFix_conj_mem_commutator {L : Subgroup G} {l k : G} (hl : l 
   rw [show l * k * l⁻¹ = ⁅l, k⁆ * k by rw [commutatorElement_def]; group]
   exact mul_mem h hk
 
-private theorem indecFix_le_left (hH : Hyp111 L1 L2 S) (hD : G2qLocalData L1 L2 S f)
-    (h1 : IsL2Quot f (oTwoQuot ↥L1)) (h2 : IsL2Quot f (oTwoQuot ↥L2)) : S ≤ L1 := by
-  obtain ⟨c⟩ := hD.exists_coordRight hH h2
-  exact hD.le_left hH c.one_le_f h1
-
 private theorem indecFix_le_right (hH : Hyp111 L1 L2 S) (hD : G2qLocalData L1 L2 S f)
     (h2 : IsL2Quot f (oTwoQuot ↥L2)) : S ≤ L2 := by
   obtain ⟨c⟩ := hD.exists_coordRight hH h2
   exact hD.le_right hH c.one_le_f h2
 
-omit [Finite G] in
-private theorem indecFix_comm_left (hD : G2qLocalData L1 L2 S f) {z y : G}
-    (hz : z ∈ centerOf (pCoreOf 2 L1)) (hy : y ∈ L1) : y * z = z * y := by
-  rw [hD.center_left] at hz
-  exact mul_comm_of_mem_centerOf hz hy
-
 private theorem indecFix_exists_mul_left (hH : Hyp111 L1 L2 S) (hD : G2qLocalData L1 L2 S f)
     (h1 : IsL2Quot f (oTwoQuot ↥L1)) (h2 : IsL2Quot f (oTwoQuot ↥L2)) {s : G} (hs : s ∈ S) :
     ∃ x ∈ pCoreOf 2 L1, ∃ a ∈ pCoreOf 2 L2, s = x * a := by
   have hnorm : pCoreOf 2 L2 ≤ Subgroup.normalizer (pCoreOf 2 L1 : Set G) :=
-    (hH.pCoreOf_le_right.trans (indecFix_le_left hH hD h1 h2)).trans
+    (hH.pCoreOf_le_right.trans (le_left_of_g2q hH hD h1 h2)).trans
       (le_normalizer_pCoreOf 2 L1)
   rw [← hD.pCoreOf_left_sup_right hH h1 h2] at hs
   exact (mem_sup_iff_exists_mul_of_normalizes hnorm).mp hs
@@ -98,7 +90,7 @@ omit [Finite G] in
 private theorem indecFix_exists_commutator_mul (c : G2qCoordRight L2 S f) {a : G}
     (ha : a ∈ pCoreOf 2 L2) : ∃ r ∈ ⁅pCoreOf 2 L2, L2⁆, ∃ w ∈ c.W, a = r * w := by
   have hnorm : c.W ≤ Subgroup.normalizer ((⁅pCoreOf 2 L2, L2⁆ : Subgroup G) : Set G) :=
-    le_normalizer_of_forall_conj_mem_of_mem fun l hl k hk =>
+    le_normalizer_of_forall_conj fun l hl k hk =>
       indecFix_conj_mem_commutator (pCoreOf_le 2 L2 (c.le_pCoreOf hl)) hk
   rw [← c.commutator_sup_W] at ha
   exact (mem_sup_iff_exists_mul_of_normalizes hnorm).mp ha
@@ -119,7 +111,7 @@ private theorem indecFix_snd_of_mem_left (hH : Hyp111 L1 L2 S) (hD : G2qLocalDat
   apply mulVec_apply_one_eq_zero hα hmem
   intro x hx
   have hxz : (x : G) * z * (x : G)⁻¹ = z := by
-    rw [indecFix_comm_left hD hz (indecFix_le_left hH hD h1 h2 hx), mul_inv_cancel_right]
+    rw [comm_of_mem_centerOf_left hD hz (le_left_of_g2q hH hD h1 h2 hx), mul_inv_cancel_right]
   have key := natSecVec_conj hβe x hzZ (by rw [hxz]; exact hzZ)
   rw [hxz] at key
   exact key.symm
@@ -221,7 +213,7 @@ private theorem indecFix_commutator_mem_inf (hH : Hyp111 L1 L2 S) (hD : G2qLocal
       (le_normalizer_pCoreOf 2 L2 (pCoreOf_le 2 L2 ha)) hyx))
       (Subgroup.commutator_mem_commutator ha hxL2)
   · rw [commutatorElement_def]
-    exact mul_mem (conj_mem_pCoreOf_of_mem (indecFix_le_left hH hD h1 h2 hs) hx) (inv_mem hx)
+    exact mul_mem (EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (le_left_of_g2q hH hD h1 h2 hs) hx) (inv_mem hx)
 
 theorem G2qLocalData.commutator_mem_centerOf_left_of_mem_inf (hH : Hyp111 L1 L2 S)
     (hD : G2qLocalData L1 L2 S f) (h1 : IsL2Quot f (oTwoQuot ↥L1))
@@ -235,12 +227,12 @@ theorem G2qLocalData.commutator_mem_centerOf_left_of_mem_inf (hH : Hyp111 L1 L2 
   obtain ⟨x, hx, a, ha, rfl⟩ := indecFix_exists_mul_left hH hD h1 h2 hs
   obtain ⟨r, hr, w, hw, rfl⟩ := indecFix_exists_commutator_mul c ha
   have hwy := indecFix_commutator_W_mem hH hD h1 h2 c hw hy1 hy2
-  have hrL1 : r ∈ L1 := indecFix_le_left hH hD h1 h2
+  have hrL1 : r ∈ L1 := le_left_of_g2q hH hD h1 h2
     (hH.pCoreOf_le_right (commutator_pCoreOf_le_pCoreOf L2 hr))
   have hr' : r * ⁅w, y⁆ * r⁻¹ = ⁅w, y⁆ := by
-    rw [indecFix_comm_left hD hwy hrL1, mul_inv_cancel_right]
+    rw [comm_of_mem_centerOf_left hD hwy hrL1, mul_inv_cancel_right]
   have hx' : x * ⁅w, y⁆ * x⁻¹ = ⁅w, y⁆ := by
-    rw [indecFix_comm_left hD hwy (pCoreOf_le 2 L1 hx), mul_inv_cancel_right]
+    rw [comm_of_mem_centerOf_left hD hwy (pCoreOf_le 2 L1 hx), mul_inv_cancel_right]
   have e : ⁅x * (r * w), y⁆ = ⁅w, y⁆ * ⁅x, y⁆ := by
     calc ⁅x * (r * w), y⁆ = x * (r * ⁅w, y⁆ * r⁻¹ * ⁅r, y⁆) * x⁻¹ * ⁅x, y⁆ := by
           simp only [commutatorElement_def]; group
@@ -278,8 +270,8 @@ private theorem indecFix_fixed_mem_right (hH : Hyp111 L1 L2 S) (hD : G2qLocalDat
     rw [utriElt_zero] at ht
     exact hyQ ((c.ker _).mp ht)
   obtain ⟨a, ha, hav⟩ := exists_natSecVec_eq hβs ![0, 1]
-  have haL1 : a ∈ L1 := indecFix_le_left hH hD h1 h2 (hH.pCoreOf_le_right ha)
-  have hc : y * a * y⁻¹ ∈ pCoreOf 2 L2 := conj_mem_pCoreOf_of_mem hyL2 ha
+  have haL1 : a ∈ L1 := le_left_of_g2q hH hD h1 h2 (hH.pCoreOf_le_right ha)
+  have hc : y * a * y⁻¹ ∈ pCoreOf 2 L2 := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj hyL2 ha
   have hya : ⁅y, a⁆ ∈ c.W := by
     rw [← commutatorElement_inv]
     exact c.center_le (hD.centerOf_pCoreOf_left_le_right hH h1 h2 (inv_mem (hyl a haL1)))
@@ -297,7 +289,7 @@ private theorem indecFix_fixed_mem_center_right (hH : Hyp111 L1 L2 S)
     y ∈ centerOf (pCoreOf 2 L2) :=
   c.mem_centerOf_of_commutator_mem hH hD h1 h2 hyW fun a ha => by
     rw [← commutatorElement_inv]
-    exact inv_mem (hyl a (indecFix_le_left hH hD h1 h2 (hH.pCoreOf_le_right ha)))
+    exact inv_mem (hyl a (le_left_of_g2q hH hD h1 h2 (hH.pCoreOf_le_right ha)))
 
 private theorem indecFix_fixed_conj (hH : Hyp111 L1 L2 S) (hD : G2qLocalData L1 L2 S f)
     (h1 : IsL2Quot f (oTwoQuot ↥L1)) (h2 : IsL2Quot f (oTwoQuot ↥L2)) {b y : G}
@@ -334,7 +326,7 @@ private theorem indecFix_fixed_mem_center_left (hH : Hyp111 L1 L2 S)
     by_cases hz1 : natSecVec β z 1 = 0
     · have hzZ1 := indecFix_mem_left_of_snd hH hD h1 h2 c.card c.surj c.memS hβk hβe hz hz1
       intro l hl
-      rw [commutatorElement_eq_one_iff_mul_comm.mpr (indecFix_comm_left hD hzZ1 hl)]
+      rw [commutatorElement_eq_one_iff_mul_comm.mpr (comm_of_mem_centerOf_left hD hzZ1 hl)]
       exact one_mem _
     · obtain ⟨g, hgB, hg⟩ := indecFix_exists_borel_mulVec hv hz1
       obtain ⟨b, rfl⟩ := c.surj g
@@ -354,7 +346,7 @@ private theorem indecFix_fixed_mem_center_left (hH : Hyp111 L1 L2 S)
     le_normalizer_centerOf_of_le_normalizer (le_normalizer_pCoreOf 2 L2)
   have hN : L1 ⊔ L2 ⊔ S ≤ Subgroup.normalizer (centerOf (pCoreOf 2 L2) : Set G) := by
     refine sup_le (sup_le ?_ hL2) (hS2.trans hL2)
-    refine le_normalizer_of_forall_conj_mem_of_mem fun l hl z hz => ?_
+    refine le_normalizer_of_forall_conj fun l hl z hz => ?_
     rw [show l * z * l⁻¹ = ⁅l, z⁆ * z by rw [commutatorElement_def]; group]
     exact mul_mem (hZ12 (hall z hz l hl)) hz
   have hZQ : centerOf (pCoreOf 2 L2) ≤ pCoreOf 2 L2 := inf_le_left
@@ -374,9 +366,9 @@ private theorem indecFix_exists_conj_mul (c : G2qCoordRight L2 S f) {y a : G}
   obtain ⟨β, -, hβk, hβe⟩ := c.natW
   have hu : natSecVec β y ≠ 0 := fun h => hyW ((natSecVec_eq_zero_iff hβk hy).mp h)
   have hv : natSecVec β a ≠ 0 := fun h => haW ((natSecVec_eq_zero_iff hβk ha).mp h)
-  obtain ⟨g, hg⟩ := CFSG.CGT.PushingUpLit.Glue.exists_sl2_mulVec_eq_of_ne_zero hu hv
+  obtain ⟨g, hg⟩ := exists_SL_mulVec_eq hu hv
   obtain ⟨l, rfl⟩ := c.surj g
-  have hc : (l : G) * y * (l : G)⁻¹ ∈ pCoreOf 2 L2 := conj_mem_pCoreOf_of_mem l.2 hy
+  have hc : (l : G) * y * (l : G)⁻¹ ∈ pCoreOf 2 L2 := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj l.2 hy
   refine ⟨l, l.2, ((l : G) * y * (l : G)⁻¹)⁻¹ * a, ?_, by group⟩
   refine (natSecVec_eq_iff hβk hc ha).mp ?_
   rw [natSecVec_conj hβe l hy hc]
@@ -423,7 +415,7 @@ private theorem indecFix_commutator_mem_of_fixed (hH : Hyp111 L1 L2 S)
   have huy : w⁻¹ * (t * w * t⁻¹) * y = y * (w⁻¹ * (t * w * t⁻¹)) := by
     have hd : ⁅t, y⁆ ∈ centerOf (pCoreOf 2 L2) := hZ12 (hyl t htL)
     have hc : t * ⁅w, y⁆ * t⁻¹ = ⁅w, y⁆ := by
-      rw [indecFix_comm_left hD (hyl w hwL1) htL, mul_inv_cancel_right]
+      rw [comm_of_mem_centerOf_left hD (hyl w hwL1) htL, mul_inv_cancel_right]
     have key : ⁅t * w * t⁻¹, y⁆ = ⁅w, y⁆ := by
       calc ⁅t * w * t⁻¹, y⁆ = ⁅t * w * t⁻¹, ⁅t, y⁆ * y⁆ :=
             (commutator_mul_right_eq_of_mem_centerOf hd (c.le_pCoreOf hw') hy2).symm
@@ -454,7 +446,7 @@ private theorem indecFix_exists_mul_hall (hf : 2 ≤ f) (hH : Hyp111 L1 L2 S)
   obtain ⟨hc1, -⟩ := hD.torus_left_of_hall hf hH h1 h2 hHB hSH hSinfH hHcard hHcomm
   obtain ⟨hc2, -⟩ := hD.torus_right_of_hall hf hH h1 h2 hHB hSH hSinfH hHcard hHcomm
   have hN : H ⊓ L2 ≤ Subgroup.normalizer ((H ⊓ L1 : Subgroup G) : Set G) := by
-    refine le_normalizer_of_forall_conj_mem_of_mem fun g hg x hx => ?_
+    refine le_normalizer_of_forall_conj fun g hg x hx => ?_
     rw [hHcomm g (Subgroup.mem_inf.mp hg).1 x (Subgroup.mem_inf.mp hx).1, mul_inv_cancel_right]
     exact hx
   have hinf : (H ⊓ L2) ⊓ (H ⊓ L1) = ⊥ := by
@@ -465,7 +457,7 @@ private theorem indecFix_exists_mul_hall (hf : 2 ≤ f) (hH : Hyp111 L1 L2 S)
     have htN : t ∈ Subgroup.normalizer (S : Set G) :=
       (hD.bigB_le_normalizer hH h1 h2 (hHB htH)).2
     have htB1 : t ∈ borelOf L1 S := by
-      rw [borelOf_eq_inf_of_le (indecFix_le_left hH hD h1 h2)]
+      rw [borelOf_eq_inf_of_le (le_left_of_g2q hH hD h1 h2)]
       exact Subgroup.mem_inf.mpr ⟨(Subgroup.mem_inf.mp ht1).2, htN⟩
     have htB2 : t ∈ borelOf L2 S := by
       rw [borelOf_eq_inf_of_le (indecFix_le_right hH hD h2)]

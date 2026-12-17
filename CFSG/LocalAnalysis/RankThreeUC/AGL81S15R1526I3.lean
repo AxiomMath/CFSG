@@ -267,15 +267,6 @@ theorem normal_I_of_noncyclic_aux_isPComponent_conj {C I : Subgroup X} [C.Normal
   simpa [MulAut.conj_apply] using ‹C.Normal›.conj_mem a (hIC ha) g
 
 omit [Finite X] in
-theorem mem_normalizer_I_of_odd_order_aux_conj_mul (g h : X) (H : Subgroup X) :
-    conjSub g (conjSub h H) = conjSub (g * h) H := by
-  unfold conjSub
-  rw [Subgroup.map_map]
-  congr 1
-  ext y
-  simp [mul_assoc]
-
-omit [Finite X] in
 theorem mem_normalizer_I_of_odd_order_aux_coset {I : Subgroup X} {g g' : X}
     (h : conjSub g I = conjSub g' I) : g⁻¹ * g' ∈ Subgroup.normalizer (I : Set X) := by
   apply mem_normalizer_iff_map_conj_eq.2

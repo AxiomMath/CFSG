@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsHarrisIdxTools
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCoverAut
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsStandardBase
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -48,7 +49,7 @@ theorem exists_aut_realization {G : Type} [Group G] [Finite G] [Group.IsPerfect 
     ∃ q : G →* Equiv.Perm (Fin 42), (∀ e, q e ∈ S) ∧ (∀ s ∈ S, ∃ e, q e = s) ∧
       q.ker = center G ∧ ∃ ρ : Equiv.Perm (Fin 42), (ρ = r₂ ∨ ρ = r₃ ∨ ρ = r₄) ∧
         ∀ e, q (τ e) = ρ * q e * ρ⁻¹ := by
-  obtain ⟨ψ⟩ := CatFactsSmall.nonempty_equiv_psl34_of_lieModel hL
+  obtain ⟨ψ⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hL
   set q₀ : G →* Equiv.Perm (Fin 42) :=
     S.subtype.comp (ψ.toMonoidHom.comp (QuotientGroup.mk' (center G))) with hq₀
   have hqS : ∀ e, q₀ e ∈ S := fun e => (ψ (QuotientGroup.mk e)).2
@@ -154,7 +155,7 @@ theorem false_of_L34_sixteen {G : Type} [Group G] [Finite G] (hq : IsQuasisimple
     have hcomm : ⁅(k₁ : G), (k₄ : G)⁆ = l z₁ ^ 2 := by
       rw [show (k₁ : G) = l (cv (tw 1)) * ((l (cv (tw 1)))⁻¹ * k₁) by group,
         show (k₄ : G) = l (cv (tw 4)) * ((l (cv (tw 4)))⁻¹ * k₄) by group,
-        CFSG.SectionRank.commutatorElement_mul_mem_center _ _ (hcen (by norm_num) hq₁)
+        comm_mul_central _ _ (hcen (by norm_num) hq₁)
           (hcen (by norm_num) hq₄), ← map_commutatorElement, commutatorElement_def]
       have h := comm_spec (d := (1, 4, 2, 0, 0)) (by decide)
       simp only [pow_zero, mul_one] at h

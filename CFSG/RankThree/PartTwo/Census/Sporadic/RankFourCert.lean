@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.Elem3
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.RankThree.PartTwo.Census.Sporadic.Common
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -53,7 +54,7 @@ theorem step_regs {R : Array M} (hR : ∀ r < R.size, Sp.WF R[r]! ∧ Sp.toMat R
     refine ⟨hs, fun r hr => ?_⟩
     rw [hs] at hr
     simp only [Ops.step, Array.set!]
-    rw [CFSG.SectionRank.OpsSpec.getElem!_setIfInBounds_of_lt hr]
+    rw [getElem!_setIfInBounds_of_lt' hr]
     split
     · obtain ⟨wi, mi⟩ := hR i hi
       obtain ⟨wj, mj⟩ := hR j hj
@@ -67,7 +68,7 @@ theorem step_regs {R : Array M} (hR : ∀ r < R.size, Sp.WF R[r]! ∧ Sp.toMat R
     refine ⟨hs, fun r hr => ?_⟩
     rw [hs] at hr
     simp only [Ops.step, Array.set!]
-    rw [CFSG.SectionRank.OpsSpec.getElem!_setIfInBounds_of_lt hr]
+    rw [getElem!_setIfInBounds_of_lt' hr]
     split
     · obtain ⟨wi, mi⟩ := hR i hi
       obtain ⟨w, m⟩ := Sp.pow_spec wi e

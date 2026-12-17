@@ -63,7 +63,7 @@ private theorem starImg_sup_relPPrimeCore (hp : p.Prime) {H A : Subgroup G} (hAH
   set π : ↥H →* StarGroup p H := QuotientGroup.mk' P with hπ
   have hOH : relPPrimeCore p H ≤ H := relPPrimeCore_le H
   have hOsub : (relPPrimeCore p H).subgroupOf H = P := by
-    rw [nineTenGen_relPPrimeCore_eq_map hp H]
+    rw [RankThreeUC.AGL81C.relPPrimeCore_eq_map_self hp H]
     exact Subgroup.comap_map_eq_self_of_injective H.subtype_injective P
   have hsub : (A ⊔ relPPrimeCore p H).subgroupOf H = A.subgroupOf H ⊔ P := by
     rw [Subgroup.subgroupOf_sup hAH hOH, hOsub]
@@ -84,7 +84,7 @@ private theorem pRank_sup_relPPrimeCore_le_one (hp : p.Prime)
   set π : ↥H →* StarGroup p H := QuotientGroup.mk' P with hπ
   have hOH : relPPrimeCore p H ≤ H := relPPrimeCore_le H
   have hOsub : (relPPrimeCore p H).subgroupOf H = P := by
-    rw [nineTenGen_relPPrimeCore_eq_map hp H]
+    rw [RankThreeUC.AGL81C.relPPrimeCore_eq_map_self hp H]
     exact Subgroup.comap_map_eq_self_of_injective H.subtype_injective P
   have hcardO : Nat.card ↥((relPPrimeCore p H).subgroupOf H) = Nat.card (relPPrimeCore p H) :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hOH).toEquiv
@@ -109,13 +109,13 @@ private theorem pRank_sup_relPPrimeCore_le_one (hp : p.Prime)
       = CFSG.Open.pRank 3 ((I ⊔ relPPrimeCore p H).subgroupOf H) :=
         (CFSG.Quasithin.H13.Ch4.L436.pRank_subgroupOf_eq_pRank hIOle Nat.prime_three).symm
     _ = CFSG.Open.pRank 3 (((I ⊔ relPPrimeCore p H).subgroupOf H).map π) :=
-        (nineTenGen_pRank_map_eq_of_coprime_ker (p := 3) Nat.prime_three π
+        (GLTheoremB.MovingAround.Lemma137.pRank_map_eq_of_kernel (p := 3) Nat.prime_three π
           ((I ⊔ relPPrimeCore p H).subgroupOf H) (hker _ hIOle)).symm
     _ = CFSG.Open.pRank 3 (starImg p H (I ⊔ relPPrimeCore p H)) := by rw [hmapIO]
     _ = CFSG.Open.pRank 3 (starImg p H I) := by rw [hstar]
     _ = CFSG.Open.pRank 3 ((I.subgroupOf H).map π) := by rw [hmapI]
     _ = CFSG.Open.pRank 3 (I.subgroupOf H) :=
-        nineTenGen_pRank_map_eq_of_coprime_ker (p := 3) Nat.prime_three π
+        GLTheoremB.MovingAround.Lemma137.pRank_map_eq_of_kernel (p := 3) Nat.prime_three π
           (I.subgroupOf H) (hker I hIH)
     _ = CFSG.Open.pRank 3 I :=
         CFSG.Quasithin.H13.Ch4.L436.pRank_subgroupOf_eq_pRank hIH Nat.prime_three
@@ -379,7 +379,7 @@ private theorem inf_normalizer_le_of_three_dvd {H I P W : Subgroup G}
     normalizer_le_of_order_three_conjugate hIOrank hWI hW hNW hIOM hW₀IO hW₀card hNT_le
   have hPH' : P ≤ H ⊓ normalizer (P : Set G) := le_inf hPH Subgroup.le_normalizer
   have hH'norm : H ⊓ normalizer (P : Set G) ≤ normalizer (P : Set G) := inf_le_right
-  have hfr := nineTenGen_frattini_le_sup_normalizer (q := 3)
+  have hfr := RankThreeUC.AGL81C.frattini_le_sup_normalizer (q := 3)
     (H := H ⊓ normalizer (P : Set G)) (K := P) (S := T) hPH' hH'norm hTsyl
   exact hfr.trans (sup_le hPM (inf_le_right.trans hNT))
 

@@ -44,7 +44,7 @@ theorem card_dvd_of_pKer {A H Q₀ : Type*} [Group A] [Group H] [Finite H] [Grou
     intro y
     obtain ⟨a, rfl⟩ := hf₀ y
     exact ⟨QuotientGroup.quotientKerEquivRange Φ (QuotientGroup.mk a), by simp [g]⟩
-  exact (card_dvd_of_surjective g hg).trans (Subgroup.card_subgroup_dvd_card _)
+  exact (GH72.G4c.card_dvd_of_surjective g hg).trans (Subgroup.card_subgroup_dvd_card _)
 
 theorem exists_pKer_of_mulEquiv {A A' H : Type*} [Group A] [Group A'] [Group H] (e : A ≃* A')
     (h : ∃ Φ : A' →* H, ∀ a : A', Φ a = 1 → ∃ n : ℕ, a ^ 2 ^ n = 1) :
@@ -247,7 +247,7 @@ theorem core3At_U4eight :
     omega
   obtain ⟨hmB, h, ⟨ψ⟩⟩ := exists_model_hyp hv hq8 e
   obtain ⟨Syl, P, hP, hNT, -, -, hSN, -⟩ :=
-    CFSG.Milestones.cl_lit_borel_tits_local_parabolic_all_models S .PSU (3 + 1) 2 3 hmB T hT hT2
+    LieType.BorelTits.lieModel_conclusion S .PSU (3 + 1) 2 3 hmB T hT hT2
   have hPP : CFSG.RankThree.PartTwo.Sec19.IsProperParabolic P := ⟨hP, Syl, hSN (by decide)⟩
   obtain ⟨hP', Syl', hSyl'⟩ :=
     CFSG.RankThree.PartTwo.Sec19.Step1910Proof.isProperParabolic_map ψ hPP

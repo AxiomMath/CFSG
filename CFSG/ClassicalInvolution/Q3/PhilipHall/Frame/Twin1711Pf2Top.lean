@@ -36,25 +36,6 @@ theorem conjSub_le_range {ψ : H →* G} {R : Subgroup G} (hR : R ≤ ψ.range) 
   rw [this]
   exact ψ.range.mul_mem (ψ.range.mul_mem hx h1) (ψ.range.inv_mem hx)
 
-theorem uniqueInv_of_comap {ψ : H →* G} (hψ : Function.Injective ψ) {J : Subgroup G}
-    {u : G} (h : IsUniqueInvolution J u) {u' : H} (hu : ψ u' = u) :
-    IsUniqueInvolution (J.comap ψ) u' where
-  mem := by rw [Subgroup.mem_comap, hu]; exact h.mem
-  ne_one := by
-    intro h1
-    apply h.ne_one
-    rw [← hu, h1, map_one]
-  sq := hψ (by rw [map_mul, hu, map_one]; exact h.sq)
-  unique := by
-    intro y hy hy2
-    rw [Subgroup.mem_comap] at hy
-    have h2 : ψ y * ψ y = 1 := by rw [← map_mul, hy2, map_one]
-    rcases h.unique _ hy h2 with h1 | h1
-    · left
-      exact hψ (by rw [h1, map_one])
-    · right
-      exact hψ (by rw [h1, hu])
-
 theorem psi_mem_T {ψ : H →* G} {t' : H} {t : G} (ht' : ψ t' = t) {s : H}
     (hs : s ∈ (⊤ : Subgroup H) ⊓ Subgroup.centralizer ({t'} : Set H)) :
     ψ s ∈ ψ.range ⊓ Subgroup.centralizer ({t} : Set G) := by

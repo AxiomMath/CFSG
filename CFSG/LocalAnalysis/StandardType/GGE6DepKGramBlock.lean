@@ -12,10 +12,6 @@ namespace E6Dep
 
 open Matrix
 
-private lemma gram6_transpose : gram6ᵀ = gram6 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [gram6, Matrix.transpose_apply]
-
 private lemma gram6_symm (i j : Fin 6) : gram6 i j = gram6 j i := by
   have h := congr_fun (congr_fun gram6_transpose j) i
   simpa [Matrix.transpose_apply] using h

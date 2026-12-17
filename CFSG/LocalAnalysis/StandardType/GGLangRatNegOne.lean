@@ -214,8 +214,8 @@ private theorem langRatNO_step_canonicalRep
     rw [← hσ]
     exact entrywise_canonicalRep σ c
   show S.D.n * S.D.Φ (canonicalRep (coxeterSystem τ) L c) * S.D.n⁻¹ = _
-  rw [hΦ, h1, hn, CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo,
-    CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo,
+  rw [hΦ, h1, hn, KG87B.canonicalRep_mul_two,
+    KG87B.canonicalRep_mul_two,
     ← CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_inv_of_charTwo]
 
 private theorem langRatNO_iterHom_canonicalRep
@@ -250,7 +250,7 @@ private theorem langRatNO_canonicalRep_mem_rootSpan
     · exact le_iSup₂_of_le (-δ) (hneg δ hδ) le_rfl
   | one => simp [canonicalRep_one]
   | mul a b _ _ iha ihb =>
-    rw [CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo]
+    rw [KG87B.canonicalRep_mul_two]
     exact mul_mem iha ihb
   | inv a _ iha =>
     rw [← CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_inv_of_charTwo]
@@ -356,7 +356,7 @@ theorem langRatNegOne_localNorm_of_twistInner
     | zero => simp
     | succ j ih =>
       have hrt : IsRoot τ ((S.ρ : (Fin τ.rank → ℤ) → _)^[j] δ) :=
-        langRatFC_isRoot_of_mem_rationalRoots S i ⟨j, δ, hδ, rfl⟩
+        isRoot_of_mem_rationalRoots S i ⟨j, δ, hδ, rfl⟩
       rw [Function.iterate_succ_apply', hρ _ hrt, ih, pow_succ', mul_smul]
   have hwm : ∀ δ ∈ componentRoots (rootCharHom b) i,
       (w ^ m) • δ ∈ componentRoots (rootCharHom b) i := by
@@ -384,7 +384,7 @@ theorem langRatNegOne_localNorm_of_twistInner
     refine langRatNO_eq_one_of_fix hroot (mul_mem ha ha) fun δ hδ => ?_
     rw [mul_smul, haneg δ hδ, smul_neg, haneg δ hδ, neg_neg]
   have hg₀sq : canonicalRep (coxeterSystem τ) L a * canonicalRep (coxeterSystem τ) L a = 1 := by
-    rw [← CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo, haa, canonicalRep_one]
+    rw [← KG87B.canonicalRep_mul_two, haa, canonicalRep_one]
   have hg₀fix : iterHom S.D.step m (canonicalRep (coxeterSystem τ) L a) =
       canonicalRep (coxeterSystem τ) L a := by
     rw [langRatNO_iterHom_canonicalRep S hFr hΦ hn a m,

@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.InternalSecRealB
 public import CFSG.Quasithin.Vol2.Ch10SecAShapeB45
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -25,14 +27,14 @@ theorem case_two_of_alt
   have hLV : L ≤ Subgroup.normalizer (fsuVM T L I : Set G) :=
     (le_fsuL0 T L).trans (fsuL0_le_normalizer_fsuVM T L I)
   have hLU : L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    le_normalizer_commutator hLV Subgroup.le_normalizer
+    A5.le_normalizer_commutator hLV Subgroup.le_normalizer
   have hcomm := commutator_fsuUL_eq h37 h38 hyp hUI
   have hUel : IsElemAbelian 2 (fsuUL T L I) :=
     ⟨hUab, fun u hu => (isec_of_one h37 h38 h322 hyp hUI).elem u hu⟩
   obtain ⟨π, hR⟩ := id halt
   have := h.simple
   have : Nontrivial ↥(lSec T L I) := IsSimpleGroup.toNontrivial
-  obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (isSimpleGroup_alt (n := 5) (by norm_num)) π hR.1
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (Bridge.alt_isSimple (m := 5) (by norm_num)) π hR.1
   obtain ⟨eL⟩ := h.equiv
   have hmod := InternalSec.alternatingNatural_of_autSec h.stab h.faithful halt
   have hmod' := hmod
@@ -61,8 +63,8 @@ theorem cases_of_b42Out
       InternalSec.binaryNaturalSL_of_autSec h.stab h.faithful hnat⟩
   · obtain ⟨F, _, _, hFc, ⟨e⟩⟩ := InternalSec.BinaryNaturalSL.equiv_of_autSec h.stab h.faithful hnat
     have hc : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 168 := by
-      rw [← Nat.card_congr eA.toEquiv, ← Nat.card_congr e.toEquiv, card_statedSL,
-        card_SL_three_pow hFc]
+      rw [← Nat.card_congr eA.toEquiv, ← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL,
+        Ch11.SecC.B51.card_SL3_eq_pow hFc]
       norm_num
     exact Or.inr (Or.inr ⟨equiv_SL_three_of_card h.shapeL hc, hUab,
       InternalSec.binaryNaturalSL_of_autSec h.stab h.faithful hnat⟩)
@@ -83,7 +85,7 @@ theorem cases_of_one
   have hLV : L ≤ Subgroup.normalizer (fsuVM T L I : Set G) :=
     (le_fsuL0 T L).trans (fsuL0_le_normalizer_fsuVM T L I)
   have hLU : L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    le_normalizer_commutator hLV Subgroup.le_normalizer
+    A5.le_normalizer_commutator hLV Subgroup.le_normalizer
   have hcomm := commutator_fsuUL_eq h37 h38 hyp hUI
   have helem := (isec_of_one h37 h38 h322 hyp hUI).elem'
   rcases h45 _ h.sq _ _ h.b4 (qhatOf_ySec_le h37 h38 h322 hyp hUI) with

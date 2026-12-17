@@ -2,6 +2,10 @@ module
 
 public import CFSG.LargeExtraspecial.S9Fus
 public import CFSG.LargeExtraspecial.S9Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -37,7 +41,7 @@ theorem inf_le_commSpace {h : S.M} {τ : S.O} (hτL : τ ∈ S.Lbar g)
   obtain ⟨v, hv, w₁, hw₁, rfl⟩ := Submodule.mem_sup.mp hv₁
   have hvP : v ∉ S.clSub (S.QG ⊓ S.Qa g) := fun hvP => hv₁P (add_mem hvP hw₁.1)
   have hβv : beta H C ht ht1 hVQ (aV ht) ⟨v, hv⟩ = 1 := by
-    rcases zmod2_eq_zero_or_eq_one (beta H C ht ht1 hVQ (aV ht) ⟨v, hv⟩) with h0 | h0
+    rcases A2Mod.zmodTwo_eq_zero_or_one (beta H C ht ht1 hVQ (aV ht) ⟨v, hv⟩) with h0 | h0
     · exact absurd ((beta_aV_eq_zero_iff H C ht ht1 hVQ _).mp h0) hvP
     · exact h0
   have hβd : beta H C ht ht1 hVQ (aV ht) ⟨d, hd.2⟩ = 0 :=
@@ -57,14 +61,14 @@ theorem inf_le_commSpace {h : S.M} {τ : S.O} (hτL : τ ∈ S.Lbar g)
       commSpace (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) := by
     intro w hw
     have h1 := Lbar_apply_sub_mem_span' haQ hw hl
-    rcases mem_span_cl_iff.mp h1 with h0 | h0
+    rcases mem_span_singleton_iff.mp h1 with h0 | h0
     · rw [h0]
       exact zero_mem _
     · rw [h0]
       exact haV
   have hlu : (l : S.Qt ≃ₗ[ZMod 2] S.Qt) (p + (v + w₁)) - (p + (v + w₁)) ∈
       commSpace (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) :=
-    sub_mem (S6.apply_mem_commSpace_of_commute (Lbar_comm S haQ hl hτL) hpv) hpv
+    sub_mem (S7.apply_mem_commSpace_of_comm (Setting.Lbar_comm S haQ hl hτL) hpv) hpv
   have e : d = ((l : S.Qt ≃ₗ[ZMod 2] S.Qt) (p + (v + w₁)) - (p + (v + w₁))) -
       ((l : S.Qt ≃ₗ[ZMod 2] S.Qt) p - p) - ((l : S.Qt ≃ₗ[ZMod 2] S.Qt) w₁ - w₁) -
       beta H C ht ht1 hVQ ⟨v, hv⟩ ⟨d, hd.2⟩ • S.cl (g * S.z * g⁻¹) := by
@@ -91,7 +95,7 @@ theorem false_of_commute_Nbar {x : S.O} (hxM : x ∈ S.Mbar)
     by_contra hna
     apply hτ1
     refine C.faithful _ hτA.1 fun v hv => ?_
-    rcases mem_span_cl_iff.mp (Lbar_apply_sub_mem_span' haQ hv hτA.1) with h0 | h0
+    rcases mem_span_singleton_iff.mp (Lbar_apply_sub_mem_span' haQ hv hτA.1) with h0 | h0
     · exact sub_eq_zero.mp h0
     · exact absurd (h0 ▸ sub_mem_commSpace _ v) hna
   obtain ⟨u, hu, huP⟩ : ∃ u ∈ commSpace ((x * t * x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt),
@@ -143,8 +147,8 @@ theorem false_of_commute_Nbar {x : S.O} (hxM : x ∈ S.Mbar)
       centralizer ({x * t * x⁻¹} : Set S.O) := by
     refine sup_le (fun l hl => mem_centralizer_singleton_iff.mpr ?_)
       (fun l hl => mem_centralizer_singleton_iff.mpr ?_)
-    · exact Lbar_comm S (conj_mem_QG' S kα.2 haQ) hl hτα
-    · exact Lbar_comm S hkβQ hl hτβ
+    · exact Setting.Lbar_comm S (conj_mem_QG' S kα.2 haQ) hl hτα
+    · exact Setting.Lbar_comm S hkβQ hl hτβ
   have hc : ∀ y ∈ Rbar S g t, y * (x * t * x⁻¹) = x * t * x⁻¹ * y := by
     intro y hy
     rw [hR] at hy
@@ -165,7 +169,7 @@ theorem exists_conj_eq_mul_t {x : S.O} (hxM : x ∈ S.Mbar)
   push Not at hcon
   refine false_of_commute_Nbar hCE H hNo C ht ht1 hVQ hSp hxM hτA hτt fun n hn => ?_
   have h1 := hNQ.comm n hn _ hτA.2
-  rcases S8.eq_one_or_eq_of_mem_zpowers htt h1 with h2 | h2
+  rcases mem_zpowers_involution htt h1 with h2 | h2
   · calc n * (x * t * x⁻¹) = (n * (x * t * x⁻¹) * n⁻¹ * (x * t * x⁻¹)⁻¹) *
         ((x * t * x⁻¹) * n) := by group
       _ = x * t * x⁻¹ * n := by rw [h2, one_mul]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ2.SUnMain
 public import CFSG.RankThree.PartOne.SEITZ2.SUnBlocks
+import CFSG.Mathlib.Algebra.Field.Subfield.Defs
 
 public section
 

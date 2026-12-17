@@ -26,7 +26,7 @@ theorem uc22p22wc_compShape_of_diag (D : Data G) {K : Subgroup G} (hK : K ∈ ca
   have hKq : CFSG.Open.IsQuasisimple (Bar2 K) := hK.2.2
   have : IsSimpleGroup (Bar2 K) := uc22p22r_lieModel_isSimple_classical (Or.inr (Or.inr (Or.inl rfl))) hsp
   have hψi : Function.Injective ψ := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← P22w.center_eq_bot_of_isSimpleGroup hKq]
+    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hKq]
     exact hψk
   set e₁ : Bar2 K ≃* ↥Lb := MulEquiv.ofBijective ψ ⟨hψi, hψs⟩ with he₁
   have he₁c : ∀ k : ↥K, ((e₁ (QuotientGroup.mk k) : ↥Lb) : MBar D.M D.U) =

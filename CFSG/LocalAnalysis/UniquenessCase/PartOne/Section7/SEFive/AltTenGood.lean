@@ -41,6 +41,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 import CFSG.LocalAnalysis.AGLEmbedding.UnitaryFacts
 import CFSG.LocalAnalysis.UniquenessCase.UCKInputs
 import CFSG.RankThree.PartOne.CTP.StrongPClassification
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -138,7 +140,7 @@ theorem exists_altTen_setup (hO : CFSG.pPrimeCore 5 X = ⊥)
   have hWne : (N.subgroupOf K).map e.toMonoidHom ≠ ⊤ :=
     CFSG.KCore.map_ne_top_of_injective e.injective hne
   obtain ⟨B, hBcard, hBS, -, hBover⟩ :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.RankOneCent.kFactAltTenOvergroup_holds S
+    RankThreeTheoremC.RankOneCent.AltTen.holds S
   exact ⟨hN, K, rfl, hKn, P, hPN, T, hT, hTN, hKC, e, S, hScoe, hNW, hWne, B,
     hBcard, hBS, hBover⟩
 
@@ -263,7 +265,7 @@ private theorem mem_map_of_commute (N : Subgroup X) (D : AltTenSetup X N)
     rw [Ne, Subgroup.zpowers_eq_bot]
     exact fun h => ht1 (Subtype.ext h)
   have hC_le : Subgroup.centralizer ({((t : ↥D.K) : X)} : Set X) ≤ N :=
-    (CFSG.RankThree.PartOne.StrongP.centralizer_singleton_le_normalizer_zpowers _).trans
+    (ggSix_centralizer_le_normalizer_zpowers _).trans
       (D.hN.normalizer_le hUne hUp hUN)
   have hcommK : D.e.symm g * t = t * D.e.symm g := by
     apply D.e.injective
@@ -622,6 +624,6 @@ theorem good_altTen (hO : CFSG.pPrimeCore 5 X = ⊥)
       kiC_preserves N D hQdvd hxN hyN hx1 hxp hyr hy2 hy5 hxy
     obtain ⟨cK, hcKy, hcKN, hcKpow⟩ := kiC_candidate N D hyK hc5 hc1 hcy hcpres
     exact ⟨(cK : X), D.hKdef ▸ cK.2, hcKy,
-      CFSG.RankThree.PartOne.StrongP.isPGroup_zpowers_of_pow_eq_one hcKpow, hcKN⟩
+      isPGroup_zpowers_four hcKpow, hcKN⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.SEFive

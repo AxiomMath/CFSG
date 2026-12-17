@@ -64,10 +64,6 @@ theorem asc_Lbar_le_Mbar : S.LbarAsc ≤ S.Mbar := by
   rintro _ ⟨t, -, htM, rfl⟩
   exact ⟨⟨t, htM⟩, rfl⟩
 
-theorem asc_mul_self_of_mem {d : S.O} (hd : d ∈ S.DbarAsc) : d * d = 1 := by
-  obtain ⟨t, ht, htM, rfl⟩ := hd
-  exact S.ρ_mul_self_eq_one htM (S.mul_self_of_isConj (S.isConj_of_mem_ESet ht.1))
-
 theorem asc_conj_mem_centralizer {m : S.O} (hm : m ∈ S.Mbar) {c : S.O}
     (hc : ∀ d ∈ S.DbarAsc, c * d = d * c) :
     ∀ d ∈ S.DbarAsc, m * c * m⁻¹ * d = d * (m * c * m⁻¹) := by

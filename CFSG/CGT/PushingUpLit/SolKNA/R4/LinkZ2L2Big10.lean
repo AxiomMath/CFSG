@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big5
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big6
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big7
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -113,7 +115,7 @@ theorem rho_comm_ubar (E : PGamEmb X F) (hr : 4 ≤ r) (e : ↥Q ≃* Quaternion
     rw [ubar_eq, ← inl_pD_eq, ← hz]
   have hconj : E.ρ β * E.ρ (MulAut.conj (quatInvolution r e)) * (E.ρ β)⁻¹ =
       E.ρ (MulAut.conj (quatInvolution r e)) := by
-    rw [← map_inv, ← map_mul, ← map_mul, mulAut_mul_conj_mul_inv,
+    rw [← map_inv, ← map_mul, ← map_mul, mul_conj_mul_inv,
       mulAut_quatInvolution hr e hβ]
   calc E.ρ β * ubar F
       = E.ρ β * E.ρ (MulAut.conj (quatInvolution r e)) := by rw [huz]

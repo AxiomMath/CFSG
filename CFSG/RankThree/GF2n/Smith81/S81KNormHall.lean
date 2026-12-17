@@ -3,41 +3,15 @@ module
 public import CFSG.GroupTheory.SolvableHallNodes
 public import Mathlib.GroupTheory.Nilpotent
 public import Mathlib.RingTheory.Coprime.Lemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
 open scoped Pointwise
 
 namespace CFSG.RankThree.GF2n.Smith81.D6Normalizer
-
-theorem eq_one_of_isPGroup_two_of_odd {G : Type*} [Group G] {U : Subgroup G} (hU : IsPGroup 2 U)
-    {x : G} (hx : x ∈ U) (hodd : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨k, hk⟩ := hU ⟨x, hx⟩
-  have h1 : x ^ (2 ^ k) = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  have h2 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h1
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h2
-  have hi0 : i = 0 := by
-    by_contra hne
-    have : Even (orderOf x) := by
-      rw [hi]
-      exact (Nat.even_pow.2 ⟨even_two, hne⟩)
-    exact (Nat.not_even_iff_odd.2 hodd) this
-  rw [hi0, pow_zero, orderOf_eq_one_iff] at hi
-  exact hi
-
-theorem odd_card_of_odd_orderOf {G : Type*} [Group G] [Finite G]
-    (h : ∀ x : G, Odd (orderOf x)) : Odd (Nat.card G) := by
-  by_contra hne
-  have h2 : 2 ∣ Nat.card G := by
-    rw [Nat.not_odd_iff_even] at hne
-    exact even_iff_two_dvd.1 hne
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  have := h x
-  rw [hx] at this
-  exact absurd this (by decide)
 
 theorem exists_mul_normalizes {G : Type*} [Group G] [Finite G] {U H B : Subgroup G}
     (hU : IsPGroup 2 U) (hH : ∀ h ∈ H, Odd (orderOf h))
@@ -74,7 +48,7 @@ theorem exists_mul_normalizes {G : Type*} [Group G] [Finite G] {U H B : Subgroup
     rintro n ⟨hn1, hn2⟩
     have hn1' : (n : G) ∈ U := Subgroup.mem_subgroupOf.1 hn1
     have hn2' : (n : G) ∈ X := Subgroup.mem_subgroupOf.1 hn2
-    have := eq_one_of_isPGroup_two_of_odd hU hn1' (hX _ hn2')
+    have := eq_one_of_odd_of_mem hU hn1' (hX _ hn2')
     exact Subgroup.mem_bot.2 (Subtype.ext this)
   have hNH' : N ⊓ H₁ = ⊥ := hdisj H hH
   have hNK' : N ⊓ K₁ = ⊥ := hdisj H' hH'odd
@@ -105,7 +79,7 @@ theorem exists_mul_normalizes {G : Type*} [Group G] [Finite G] {U H B : Subgroup
     have hN0 : 0 < Nat.card N := Nat.card_pos
     exact Nat.eq_of_mul_eq_mul_left hN0 (h1.trans hcardH.symm)
   have hH1odd : Odd (Nat.card H₁) := by
-    refine odd_card_of_odd_orderOf fun x => ?_
+    refine odd_card_of_forall_odd_orderOf fun x => ?_
     have h1 : orderOf (x : B) = orderOf x := Subgroup.orderOf_coe x
     have h2 : orderOf ((x : B) : G) = orderOf (x : B) := Subgroup.orderOf_coe (x : B)
     rw [← h1, ← h2]
@@ -131,19 +105,6 @@ theorem exists_mul_normalizes {G : Type*} [Group G] [Finite G] {U H B : Subgroup
     group
   rw [e]
   exact hh'H
-
-theorem conj_inv_mem_of_finite {G : Type*} [Group G] [Finite G] {H : Subgroup G} {T : G}
-    (hT : ∀ h ∈ H, T * h * T⁻¹ ∈ H) : ∀ h ∈ H, T⁻¹ * h * T ∈ H := by
-  have hle : H.map (MulAut.conj T).toMonoidHom ≤ H := by
-    rintro _ ⟨h, hh, rfl⟩
-    exact hT h hh
-  have heq : H.map (MulAut.conj T).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj T).injective])
-  intro h hh
-  rw [← heq] at hh
-  obtain ⟨h₀, hh₀, rfl⟩ := hh
-  simpa [MulAut.conj_apply, mul_assoc] using hh₀
 
 theorem pow_mul_pow_inv_mem {G : Type*} [Group G] {Γ : Subgroup G} {T D c : G} (hc : c ∈ Γ)
     (hTD : T = c⁻¹ * D) (hD : D ∈ Subgroup.normalizer (Γ : Set G)) (n : ℕ) :

@@ -8,6 +8,7 @@ public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 import CFSG.RankThree.PartTwo.Sec5.Hyp
+public import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearUnitaryField
 
 public section
 
@@ -19,10 +20,7 @@ open CFSG.ClassicalGroups.UnitaryFlag
 
 local notation "Mat4" => Matrix (Fin 4) (Fin 4) F9
 
-theorem hU9 : UnitaryFieldData 3 1 F9 :=
-  ⟨Nat.prime_three, le_rfl, by rw [Nat.card_eq_fintype_card, F9.card_eq]; norm_num⟩
-
-theorem bar9_apply (x : F9) : hU9.bar x = x ^ 3 := by
+theorem bar9_apply (x : F9) : ComponentClassification.HarrisLit.P1.U43.unitaryFieldData.bar x = x ^ 3 := by
   rw [UnitaryFieldData.bar_apply, pow_one]
 
 abbrev idG : Matrix (Fin 4) (Fin 4) F9 := ((1 : GL (Fin 4) F9) : Matrix (Fin 4) (Fin 4) F9)
@@ -34,27 +32,27 @@ theorem isPrimeFormGram_one9 : IsPrimeFormGram (1 : GL (Fin 4) F9) := by
   · exact one_mem _
   · exact zero_mem _
 
-abbrev PF : Type := primeFormP hU9 idG
+abbrev PF : Type := primeFormP ComponentClassification.HarrisLit.P1.U43.unitaryFieldData idG
 
-noncomputable def ePF : unitaryPSU hU9 4 ≃* PF :=
-  QuotientGroup.congr _ _ (MulEquiv.subgroupCongr (unitarySU_eq_gramSU hU9 4)) (by
+noncomputable def ePF : unitaryPSU ComponentClassification.HarrisLit.P1.U43.unitaryFieldData 4 ≃* PF :=
+  QuotientGroup.congr _ _ (MulEquiv.subgroupCongr (unitarySU_eq_gramSU ComponentClassification.HarrisLit.P1.U43.unitaryFieldData 4)) (by
     ext z
     constructor
     · rintro ⟨y, ⟨c, hcN, hcn, hy⟩, rfl⟩
       exact ⟨c, hcN, hcn, hy⟩
     · rintro ⟨c, hcN, hcn, hz⟩
-      exact ⟨(MulEquiv.subgroupCongr (unitarySU_eq_gramSU hU9 4)).symm z, ⟨c, hcN, hcn, hz⟩,
+      exact ⟨(MulEquiv.subgroupCongr (unitarySU_eq_gramSU ComponentClassification.HarrisLit.P1.U43.unitaryFieldData 4)).symm z, ⟨c, hcN, hcn, hz⟩,
         MulEquiv.apply_symm_apply _ _⟩)
 
 noncomputable def eUXP : UX ≃* PF :=
-  (unitaryPSUEquiv hU9 (by norm_num : 1 ≤ 4)).symm.trans ePF
+  (unitaryPSUEquiv ComponentClassification.HarrisLit.P1.U43.unitaryFieldData (by norm_num : 1 ≤ 4)).symm.trans ePF
 
-@[expose] noncomputable def toGram (g : SUg) : gramSU hU9 idG :=
-  MulEquiv.subgroupCongr (unitarySU_eq_gramSU hU9 4) g
+@[expose] noncomputable def toGram (g : SUg) : gramSU ComponentClassification.HarrisLit.P1.U43.unitaryFieldData idG :=
+  MulEquiv.subgroupCongr (unitarySU_eq_gramSU ComponentClassification.HarrisLit.P1.U43.unitaryFieldData 4) g
 
-theorem eUXP_piU (g : SUg) : eUXP (piU g) = ((toGram g : gramSU hU9 idG) : PF) := by
-  have h1 : (unitaryPSUEquiv hU9 (by norm_num : 1 ≤ 4)).symm (piU g) = unitaryProj hU9 4 g :=
-    (MulEquiv.symm_apply_eq _).mpr (unitaryPSUEquiv_unitaryProj hU9 (by norm_num) g).symm
+theorem eUXP_piU (g : SUg) : eUXP (piU g) = ((toGram g : gramSU ComponentClassification.HarrisLit.P1.U43.unitaryFieldData idG) : PF) := by
+  have h1 : (unitaryPSUEquiv ComponentClassification.HarrisLit.P1.U43.unitaryFieldData (by norm_num : 1 ≤ 4)).symm (piU g) = unitaryProj ComponentClassification.HarrisLit.P1.U43.unitaryFieldData 4 g :=
+    (MulEquiv.symm_apply_eq _).mpr (unitaryPSUEquiv_unitaryProj ComponentClassification.HarrisLit.P1.U43.unitaryFieldData (by norm_num) g).symm
   unfold eUXP
   rw [MulEquiv.trans_apply, h1]
   exact QuotientGroup.congr_mk _ _ _ _ g
@@ -98,15 +96,15 @@ theorem eq_of_scalar_cube {g' y : GL (Fin 4) F9} {c : F9ˣ} (hy3 : y ^ 3 = 1) (h
   rw [hc1, map_one, mul_one] at hy
   exact hy.symm
 
-theorem conj_eq_of_fix {A : primeFormUnitary hU9 idG} {φ : F9 ≃+* F9} {y : SUg} (hy3 : y ^ 3 = 1)
-    (hfix : (primeFormConjHom hU9 idG A * primeFormFieldHom hU9 isPrimeFormGram_one9 φ)
+theorem conj_eq_of_fix {A : primeFormUnitary ComponentClassification.HarrisLit.P1.U43.unitaryFieldData idG} {φ : F9 ≃+* F9} {y : SUg} (hy3 : y ^ 3 = 1)
+    (hfix : (primeFormConjHom ComponentClassification.HarrisLit.P1.U43.unitaryFieldData idG A * primeFormFieldHom ComponentClassification.HarrisLit.P1.U43.unitaryFieldData isPrimeFormGram_one9 φ)
       (eUXP (piU y)) = eUXP (piU y)) :
     (A : GL (Fin 4) F9) * glAut φ (y : GL (Fin 4) F9) * (A : GL (Fin 4) F9)⁻¹ =
       (y : GL (Fin 4) F9) := by
   rw [eUXP_piU, MulAut.mul_apply] at hfix
-  have h1 : primeFormFieldHom hU9 isPrimeFormGram_one9 φ ((toGram y : gramSU hU9 idG) : PF) =
-      ((primeFormFieldSU hU9 isPrimeFormGram_one9 φ (toGram y) : gramSU hU9 idG) : PF) :=
-    primeFormFieldAut_mk hU9 isPrimeFormGram_one9 φ (toGram y)
+  have h1 : primeFormFieldHom ComponentClassification.HarrisLit.P1.U43.unitaryFieldData isPrimeFormGram_one9 φ ((toGram y : gramSU ComponentClassification.HarrisLit.P1.U43.unitaryFieldData idG) : PF) =
+      ((primeFormFieldSU ComponentClassification.HarrisLit.P1.U43.unitaryFieldData isPrimeFormGram_one9 φ (toGram y) : gramSU ComponentClassification.HarrisLit.P1.U43.unitaryFieldData idG) : PF) :=
+    primeFormFieldAut_mk ComponentClassification.HarrisLit.P1.U43.unitaryFieldData isPrimeFormGram_one9 φ (toGram y)
   rw [h1, primeFormConjHom_mk, QuotientGroup.eq] at hfix
   obtain ⟨c, -, hc4, hc⟩ := hfix
   have hcoe : (((A : GL (Fin 4) F9) * glAut φ (y : GL (Fin 4) F9) * (A : GL (Fin 4) F9)⁻¹)⁻¹ *
@@ -134,7 +132,7 @@ theorem inner_of_fix_triple {z a b : SUg} {zc ac bc Qc Tc Tic : List ℕ} {u : F
     rw [hα']
     simp [MulAut.congr_apply]
   obtain ⟨φ, ⟨A, hA⟩, -⟩ :=
-    (unitary_prime_form_full_semilinear_realization hU9 isPrimeFormGram_one9 (by norm_num)
+    (unitary_prime_form_full_semilinear_realization ComponentClassification.HarrisLit.P1.U43.unitaryFieldData isPrimeFormGram_one9 (by norm_num)
       (by norm_num)).2.2.2.2.1 α'
   have hfix : ∀ y : SUg, y ^ 3 = 1 → α (piU y) = piU y →
       ((A : GL (Fin 4) F9) : Mat4) * ((y : GL (Fin 4) F9) : Mat4).map φ =
@@ -156,7 +154,7 @@ theorem inner_of_fix_triple {z a b : SUg} {zc ac bc Qc Tc Tic : List ℕ} {u : F
     have h := A.2
     rw [mem_primeFormUnitary] at h
     simp only [Units.val_one, Matrix.mul_one] at h
-    have e : ((A : GL (Fin 4) F9) : Mat4).map hU9.bar = ((A : GL (Fin 4) F9) : Mat4).map (· ^ 3) :=
+    have e : ((A : GL (Fin 4) F9) : Mat4).map ComponentClassification.HarrisLit.P1.U43.unitaryFieldData.bar = ((A : GL (Fin 4) F9) : Mat4).map (· ^ 3) :=
       Matrix.ext fun i j => bar9_apply _
     rwa [e] at h
   have hz' : (((z : GL (Fin 4) F9) : Mat4)) = dec4 zc := hz
@@ -173,16 +171,16 @@ theorem inner_of_fix_triple {z a b : SUg} {zc ac bc Qc Tc Tic : List ℕ} {u : F
     have hmap : ∀ M : Mat4, M.map φ = M := fun M => Matrix.ext fun i j => hφ _
     rw [hmap] at hfz hfa hfb
     have hdet1 : ((A : GL (Fin 4) F9) : Mat4).det = 1 := plain_det hg hfa hfb hAu
-    have hAgram : (A : GL (Fin 4) F9) ∈ gramSU hU9 idG := by
+    have hAgram : (A : GL (Fin 4) F9) ∈ gramSU ComponentClassification.HarrisLit.P1.U43.unitaryFieldData idG := by
       rw [mem_gramSU_iff_unitary]
       exact ⟨A.2, hdet1⟩
     have hφ1 : φ = 1 := RingEquiv.ext hφ
-    have hα'A : α' = primeFormConjHom hU9 idG A := by
+    have hα'A : α' = primeFormConjHom ComponentClassification.HarrisLit.P1.U43.unitaryFieldData idG A := by
       rw [hA, hφ1, map_one, mul_one]
-    set s : gramSU hU9 idG := ⟨(A : GL (Fin 4) F9), hAgram⟩ with hs
+    set s : gramSU ComponentClassification.HarrisLit.P1.U43.unitaryFieldData idG := ⟨(A : GL (Fin 4) F9), hAgram⟩ with hs
     have hconj : α' = MulAut.conj (s : PF) := by
       rw [hα'A]
-      exact primeFormConjHom_eq_conj hU9 idG s
+      exact primeFormConjHom_eq_conj ComponentClassification.HarrisLit.P1.U43.unitaryFieldData idG s
     refine ⟨eUXP.symm (s : PF), ?_⟩
     ext x
     apply eUXP.injective

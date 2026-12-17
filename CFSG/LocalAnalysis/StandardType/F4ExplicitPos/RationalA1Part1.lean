@@ -16,20 +16,6 @@ open Matrix CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType
 
 open scoped Matrix
 
-theorem map_uSL_a1 {K L : Type} [Field K] [Field L] (f : K →+* L) (t : K) :
-    Matrix.SpecialLinearGroup.map f (uSL t) = uSL (f t) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [uSL]
-
-theorem map_vSL_a1 {K L : Type} [Field K] [Field L] (f : K →+* L) (t : K) :
-    Matrix.SpecialLinearGroup.map f (vSL t) = vSL (f t) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [vSL]
-
 theorem SL2_map_algebraMap_range_eq_eqLocus {k Ω : Type} [Field k] [Finite k] [Field Ω]
     [Algebra k Ω] (Fr : Ω →+* Ω) (hFr : ∀ c, Fr c = c ^ Nat.card k) :
     (Matrix.SpecialLinearGroup.map (algebraMap k Ω) :
@@ -65,7 +51,7 @@ theorem rootSL2_range_eq_sup
     (hγ : IsRoot Tag.F4 γ) :
     (rootSL2 Tag.F4 Ω γ).range =
       rootSubgroup Tag.F4 Ω γ ⊔ rootSubgroup Tag.F4 Ω (-γ) :=
-  range_rootSL2_of_isRoot hγ
+  ComponentClassification.ExcSelector.range_rootSL2_eq hγ
 
 noncomputable def phiA1
     {Ω k : Type} [Field Ω] [Field k] [Algebra k Ω]
@@ -114,7 +100,7 @@ theorem phiA1_range
     change z * rootSL2 Tag.F4 Ω γ (Matrix.SpecialLinearGroup.map σ.toRingHom A) * z⁻¹ =
       D.step (z * rootSL2 Tag.F4 Ω γ A * z⁻¹)
     rw [hzF (rootSL2 Tag.F4 Ω γ A) (MonoidHom.mem_range.mpr ⟨A, rfl⟩)]
-    rw [CFSG.StandardType.F4ExplicitPos.NativePinFinal.frobGL_rootSL2_native σ hγ A]
+    rw [HardMathSupport.Timmesfeld.LangTorus.frobGL_rootSL2 σ hγ A]
   exact CFSG.StandardType.F4ExplicitPos.RationalC3.range_comp_eq_inf_eqLocus
     ((MulAut.conj z).toMonoidHom.comp (rootSL2 Tag.F4 Ω γ))
     (Matrix.SpecialLinearGroup.map σ.toRingHom) D.step
@@ -153,24 +139,13 @@ theorem phiA1_range_of_normalizes
   rw [show D.model = adjointGroup Tag.F4 Ω ⊓ D.step.eqLocus (MonoidHom.id _) from rfl,
     ← inf_assoc, inf_eq_left.mpr hH_adj]
 
-theorem isSolvable_SL2_card_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) K) := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fintype (Matrix.SpecialLinearGroup (Fin 2) K) := Fintype.ofFinite _
-  have hcard : Fintype.card (Matrix.SpecialLinearGroup (Fin 2) K) = 2 ^ 1 * 3 ^ 1 := by
-    rw [← Nat.card_eq_fintype_card,
-      CFSG.LieType.BorelTits.card_specialLinearGroup_fin_two (K := K) hK]
-    norm_num
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow
-    Nat.prime_two Nat.prime_three (by norm_num) hcard
-
 theorem isQuasisimple_range_phiA1
     {Ω k : Type} [Field Ω] [CharP Ω 2] [Field k] [Finite k]
     [Algebra k Ω] (z : ModGL Tag.F4 Ω) (γ : Fin Tag.F4.rank → ℤ) (h4 : 4 ≤ Nat.card k) :
     CFSG.IsQuasisimple ↥(phiA1 (k := k) z γ).range :=
   CFSG.IsQuasisimple.of_mulEquiv
     (MonoidHom.ofInjective (phiA1_injective (Ω := Ω) (k := k) z γ)).symm
-    (CFSG.LieType.HighestRoot.isQuasisimple_SL2_of_four_le (K := k) h4)
+    (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 (F := k) h4)
 
 end CFSG.StandardType.F4ExplicitPos.RationalA1
 end

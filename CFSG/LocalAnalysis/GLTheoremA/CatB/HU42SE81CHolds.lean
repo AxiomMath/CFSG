@@ -5,16 +5,13 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.HU42SE81CLin
 import CFSG.LocalAnalysis.GLTheoremA.CatB.HU42SE81CU
 import CFSG.LocalAnalysis.GLTheoremA.CatB.HU42SE81CD4
 import CFSG.LocalAnalysis.GLTheoremA.CatB.HU42SInnU6Main
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.CatB.U42Cat
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA.CatB
-
-private theorem unitaryFieldData_gf4 :
-    CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 1 (GaloisField 2 2) :=
-  ⟨Nat.prime_two, le_rfl, (GaloisField.card 2 2 (by norm_num)).trans (by norm_num)⟩
 
 theorem E81C.innerOfFix_of_host (S : Type) [Group S] [Finite S] (h : catalogIs S IsU42Host) :
     E81C.InnerOfFix S := by
@@ -27,18 +24,18 @@ theorem E81C.innerOfFix_of_host (S : Type) [Group S] [Finite S] (h : catalogIs S
     obtain ⟨e1⟩ := nonempty_equiv_timmesfeldPSU 4 q hv hq2 e0
     exact E81C.InnerOfFix.of_mulEquiv
       (e1.trans (CFSG.GF2Type.timmesfeldPSUEquivStatedProj 5)).symm
-      (E81C.innerOfFix_unitary unitaryFieldData_gf4 (by norm_num) (by norm_num))
+      (E81C.innerOfFix_unitary LargeExtraspecial.S14.unitaryFieldData_two_one (by norm_num) (by norm_num))
   · obtain ⟨q, hv, hq2, ⟨e0⟩⟩ :=
-      U62RankSound.lieIndex_isU6two (⟨i, hU6, ⟨e⟩⟩ : catalogIs S S9.isU6two)
+      lieIndex_u6two (⟨i, hU6, ⟨e⟩⟩ : catalogIs S S9.isU6two)
     obtain ⟨e1⟩ := nonempty_equiv_timmesfeldPSU 5 q hv hq2 e0
     exact E81C.InnerOfFix.of_mulEquiv
       (e1.trans (CFSG.GF2Type.timmesfeldPSUEquivStatedProj 6)).symm
-      (E81C.innerOfFix_unitary unitaryFieldData_gf4 (by norm_num) (by norm_num))
+      (E81C.innerOfFix_unitary LargeExtraspecial.S14.unitaryFieldData_two_one (by norm_num) (by norm_num))
 
 theorem u42E81CentAt_holds : U42E81CentAt := by
   intro S _ _ hS E hE hcard t ht hcomm
   have := isSimple_of_host S hS
-  have hinj := conj_injective_of_center (center_eq_bot_of_simple E hcard)
+  have hinj := conj_inj_of_center_bot (center_eq_bot_of_simple E hcard)
   have hfix : ∀ e ∈ E, t e = e := by
     intro e he
     apply hinj

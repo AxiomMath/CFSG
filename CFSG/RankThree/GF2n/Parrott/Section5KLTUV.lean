@@ -28,48 +28,12 @@ local notation "s1A" => (⟨sigma1, sigma1_mem_A⟩ : A45)
 set_option quotPrecheck false in
 local notation "s2A" => (⟨sigma2, sigma2_mem_A⟩ : A45)
 
-private theorem mem_closure_t_uv_iff_kl (e : A45) :
-    e ∈ Subgroup.closure ({tA, uA * vA} : Set A45) ↔
-      e = 1 ∨ e = tA ∨ e = uA * vA ∨ e = tA * (uA * vA) := by
-  constructor
-  · intro he
-    let S : Subgroup A45 :=
-      { carrier := {y | y = 1 ∨ y = tA ∨ y = uA * vA ∨ y = tA * (uA * vA)}
-        one_mem' := Or.inl rfl
-        mul_mem' := by
-          intro y w hy hw
-          simp only [Set.mem_ofPred_eq] at hy hw ⊢
-          rcases hy with rfl | rfl | rfl | rfl <;>
-            rcases hw with rfl | rfl | rfl | rfl <;>
-            simp only [Subtype.ext_iff, Subgroup.coe_mul, Subgroup.coe_one] <;>
-            decide +kernel
-        inv_mem' := by
-          intro y hy
-          simp only [Set.mem_ofPred_eq] at hy ⊢
-          rcases hy with rfl | rfl | rfl | rfl <;>
-            simp only [Subtype.ext_iff, Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_one] <;>
-            decide +kernel }
-    have hle : Subgroup.closure ({tA, uA * vA} : Set A45) ≤ S := by
-      rw [Subgroup.closure_le]
-      intro y hy
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
-      rcases hy with rfl | rfl
-      · exact Or.inr (Or.inl rfl)
-      · exact Or.inr (Or.inr (Or.inl rfl))
-    exact hle he
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.subset_closure (by simp)
-    · exact Subgroup.subset_closure (by simp)
-    · exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
-        (Subgroup.subset_closure (by simp))
-
 private theorem mul_self_eq_one_of_mem_closure_t_uv_kl {e : A45}
     (he : e ∈ Subgroup.closure ({tA, uA * vA} : Set A45)) : e * e = 1 := by
-  rcases (mem_closure_t_uv_iff_kl e).mp he with rfl | rfl | rfl | rfl
+  rcases (SpinFixedCardSigma.mem_closure_t_uv_iff e).mp he with rfl | rfl | rfl | rfl
   · simp
   · apply Subtype.ext
-    simpa only [Subgroup.coe_mul, Subgroup.coe_one] using t_sq
+    simpa only [Subgroup.coe_mul, Subgroup.coe_one] using CertificateChecks.Parrott946.Alg.t_sq
   · apply Subtype.ext
     show u * v * (u * v) = 1
     decide +kernel

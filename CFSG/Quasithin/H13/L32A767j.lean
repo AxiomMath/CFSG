@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A767i
+import CFSG.Shared.Quasithin.Background.F7Basic
 
 public section
 
@@ -28,11 +29,11 @@ theorem conjSub_le_pCoreOf_of (h : Hyp147 G T L V) (hMod : StmtL32NModule)
   set P := conjSub g V with hP
   set O := pCoreOf 2 Y with hO
   have hOR : O ≤ R := EscapingLocal.pCoreOf_le_of_isSylowTwoOf hS
-  have hP8 : Nat.card P = 8 := by rw [hP, card_conjSub, hV8]
+  have hP8 : Nat.card P = 8 := by rw [hP, Loc442Q.card_conjSub_eq, hV8]
   by_contra hPO
   have hPN : P ≤ Subgroup.normalizer (O : Set G) :=
     (hg.trans hS.1).trans (le_normalizer_pCoreOf 2 Y)
-  have e1 := L32NSet14.card_sup_mul_card_inf hPN
+  have e1 := TJ1.card_sup_mul_card_inf hPN
   have i1 := Subgroup.relIndex_mul_card O R
   rw [inf_eq_left.mpr hOR] at i1
   have hle := Subgroup.card_le_of_le (sup_le hg hOR)
@@ -140,9 +141,9 @@ theorem le_normalizer_wClos_R1_of (h : Hyp147 G T L V) (hMod : StmtL32NModule)
     refine E3.wClos_le_of_forall fun A hA => ?_
     obtain ⟨hAR, g, hAg, hm⟩ := hA
     have hAeq : A = conjSubgroup V g :=
-      (E3.mQuot_eq_zero_iff (E3.isPGroup_conjSubgroup (B2F.isPGroup_of_isElemAbelian hVel) g)
+      (E3.mQuot_eq_zero_iff (E3.isPGroup_conjSubgroup (G92.isPGroup_two_of_elem hVel) g)
         hAg).1 hm
-    rw [hAeq, conjSubgroup_eq_conjSub_inv] at hAR ⊢
+    rw [hAeq, S126L26.conjSubgroup_eq] at hAR ⊢
     exact conjSub_le_pCoreOf_of h hMod h13322 h672 hS hidx hYV hOV hCV hU hAR
   rw [E3.e3_15 hS (pCoreOf_le 2 Y) (pCoreOf_isPGroup 2 Y) hW]
   exact (le_normalizer_pCoreOf 2 Y).trans (E3.normalizer_le_normalizer_wClos _)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.RonanG25GroupV
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,24 +14,6 @@ open scoped MatrixGroups Pointwise commutatorElement
 section Helpers
 
 variable {G : Type} [Group G]
-
-theorem grpU_sup_mul {W K : Subgroup G} (hK : ∀ w ∈ W, ∀ k ∈ K, w * k * w⁻¹ ∈ K) {x : G}
-    (hx : x ∈ W ⊔ K) : ∃ w ∈ W, ∃ k ∈ K, x = w * k := by
-  let T : Subgroup G :=
-    { carrier := {x | ∃ w ∈ W, ∃ k ∈ K, x = w * k}
-      one_mem' := ⟨1, W.one_mem, 1, K.one_mem, (mul_one 1).symm⟩
-      mul_mem' := by
-        rintro _ _ ⟨w₁, hw₁, k₁, hk₁, rfl⟩ ⟨w₂, hw₂, k₂, hk₂, rfl⟩
-        refine ⟨w₁ * w₂, W.mul_mem hw₁ hw₂, (w₂⁻¹ * k₁ * w₂) * k₂, K.mul_mem ?_ hk₂, ?_⟩
-        · simpa [mul_assoc] using hK w₂⁻¹ (W.inv_mem hw₂) k₁ hk₁
-        · group
-      inv_mem' := by
-        rintro _ ⟨w, hw, k, hk, rfl⟩
-        exact ⟨w⁻¹, W.inv_mem hw, w * k⁻¹ * w⁻¹, hK w hw k⁻¹ (K.inv_mem hk), by group⟩ }
-  have hle : W ⊔ K ≤ T :=
-    sup_le (fun w hw => ⟨w, hw, 1, K.one_mem, (mul_one w).symm⟩)
-      (fun k hk => ⟨1, W.one_mem, k, hk, (one_mul k).symm⟩)
-  exact hle hx
 
 theorem grpU_dual {F : Type} [Field F] (Q : SL(3, F)) (lam : Fin 3 → F)
     (hlam : ∀ k, lam k ≠ 0) (u : Fin 3 → Fin 3 → F) (hQ : ∀ k, Q • vE F k = lam k • u k) :
@@ -391,7 +374,7 @@ theorem chain_WS₃_W_group (St : L3Setting n V V₁ L T H) {g h : G} (hg : g �
       refine ⟨c, ?_⟩
       rw [hx, toAdd_ofAdd, hc]
     obtain ⟨w, hw, s', hs', hxws⟩ :=
-      grpU_sup_mul (W := gW V H L) (K := gS₃ V H L g h)
+      exists_mul_of_mem_sup_of_normalizes (K := gW V H L) (O := gS₃ V H L g h)
         (fun w hw k hk => grpU_normalizes hsub hw hk) hxmem
     have hwS : w ∈ gS V H L := hWS hw
     have hs'S : s' ∈ gS V H L := hsub.S₃_le_S hs'

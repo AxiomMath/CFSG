@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB42LnL4Dim
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -128,7 +129,7 @@ theorem exists_inv_of_outer (hHyp : B4Hyp G L) (hZ : Subgroup.center ↥L = ⊥)
   have h1 := index_fixV_le_prod B hle
   rw [Fin.prod_univ_two] at h1
   have hB1 : (fixV (B 1)).index = (fixV (B 0)).index :=
-    CFSG.QuasithinUnique.B42A57.index_fixV_conj _ _
+    B45Exc.HSRu.index_fixV_map_conj _ _
   rw [hB1] at h1
   calc _ ≤ (fixV (B 0)).index * (fixV (B 0)).index := h1
     _ = (fixV (Subgroup.zpowers a₀)).index ^ 2 := (sq _).symm
@@ -161,7 +162,7 @@ theorem card_le_or_l4Model [Module (ZMod 2) (Additive V)] (hHyp : B4Hyp G L)
     intro a₀ ha₀ ha₀L
     obtain ⟨P, hP⟩ := exists_conjG4_eq hHyp hZ e (hAG ha₀) ha₀L
     exact ⟨P, hAG ha₀, hP, conjG4_fix hHyp e hel ha₀ (hAG ha₀)⟩
-  obtain ⟨k, hk⟩ := (CFSG.QuasithinUnique.B42A57.isPGroup_two_of_sq S h2S).exists_card_eq
+  obtain ⟨k, hk⟩ := (isPGroup_two_of_forall_sq S h2S).exists_card_eq
   by_cases hk0 : k = 0
   · subst hk0
     have hAL : ¬ A ≤ L := by
@@ -198,7 +199,7 @@ theorem card_le_or_l4Model [Module (ZMod 2) (Additive V)] (hHyp : B4Hyp G L)
     calc (Nat.card A ^ 2) ^ 4 ≤ (4 ^ 2) ^ 4 := Nat.pow_le_pow_left (Nat.pow_le_pow_left hA4 2) 4
       _ ≤ 2 ^ 18 := by norm_num
   have hk2 : 2 ≤ k := by omega
-  obtain ⟨h, hh⟩ := exists_conj_le_U4 (CFSG.QuasithinUnique.B42A57.isPGroup_two_of_sq S h2S)
+  obtain ⟨h, hh⟩ := exists_conj_le_U4 (isPGroup_two_of_forall_sq S h2S)
   set T := codesOf S h with hTdef
   have hT : IsCodeGroup T := isCodeGroup_codesOf hcS h2S
   have hTc : T.card = 2 ^ k := by rw [card_codesOf hh, hk]

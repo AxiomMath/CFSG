@@ -52,7 +52,7 @@ theorem hunit_Ug (hω : ω ^ 4 + ω ^ 3 + ω ^ 2 + ω + 1 = 0) :
 theorem det_Ug (hω : ω ^ 4 + ω ^ 3 + ω ^ 2 + ω + 1 = 0) : (valMat ω Ug).det = 1 := by
   have h5 : σ₄ (valMat ω Ug).det * (valMat ω Ug).det = 1 :=
     Eich.norm_det_of_conjTr σ₄ (hunit_Ug hω)
-  rw [sigma_apply] at h5
+  rw [CTP.U5Four.sigma_omega] at h5
   have h41 : (valMat ω Ug).det ^ 41 = 1 := by
     rw [← Matrix.det_pow, ← valMat_U41 hω, check_Ug_order, valMat_I5, Matrix.det_one]
   have e : (valMat ω Ug).det ^ 41 = (valMat ω Ug).det * ((valMat ω Ug).det ^ 4 *
@@ -278,7 +278,7 @@ theorem Yk_mem_Cset (hK : Nat.card K = (2 ^ 2) ^ 2)
   have hp : val ω ![1, 0, 1, 1] * (val ω ![1, 0, 1, 1] + 1) = 1 := by
     linear_combination hw2 - h20
   refine ⟨herm_Yk ω, fun c hc => ?_⟩
-  have hc4 : c + c ^ 4 = 0 := by rwa [sigma_apply] at hc
+  have hc4 : c + c ^ 4 = 0 := by rwa [CTP.U5Four.sigma_omega] at hc
   rcases four_roots h20 hs hp hc4 with rfl | rfl | rfl | rfl
   · rw [tv_zero hσ (herm_Yk ω) hc]
     exact M.one_mem

@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.SolvableHallNodes
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionFourGroupCommutatorDecomposition
 import all CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionFourGroupCommutatorAction
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionFourGroupCommutatorOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -96,7 +97,7 @@ theorem frattini_fixed_eq_commutator_image [Finite A] {p : ℕ} [Fact p.Prime]
       Subgroup.mem_map.mpr ⟨a⁻¹ * (t • a),
         actorCommutatorSubgroup_generator_mem t ha, rfl⟩
     rw [frattini_commutator_image t ht a, hax] at hgen
-    apply odd_square_mem_implies_mem (frattini_kernel_structure hP hpodd).2.2.2.2
+    apply square_mem_implies_mem (frattini_kernel_structure hP hpodd).2.2.2.2
     have hinv := (K.map q).inv_mem hgen
     simpa only [mul_inv_rev, inv_inv, pow_two] using hinv
   · rw [hfixed]

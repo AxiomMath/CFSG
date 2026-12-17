@@ -5,13 +5,14 @@ public import CFSG.Monster.GMS.S365CentRootSpec
 public import CFSG.Monster.GMS.S365CentDefs
 public import Certificates.Data.CFSGNative.Co1.S365CentWit
 public import CFSG.Monster.GMS.S365CentWitSpecInputs
-public import Certificates.Certificate10040
 public meta import CFSG.Sporadic.Co1.Module.PairsCheck
 public meta import CFSG.Sporadic.Co1.Module.InvData
 public meta import CFSG.Monster.GMS.S365CosetSpec
 public meta import CFSG.Monster.GMS.S365Root
 public meta import Certificates.Data.CFSGNative.Co1.S365CentRoot
 public meta import Certificates.Data.CFSGNative.Co1.S365CentWit
+import Certificates.Kernel.Co1M.C10038
+import Certificates.Kernel.Co1M.C10040
 
 public section
 
@@ -25,16 +26,6 @@ open scoped Matrix
 open CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Co1.Module
   CFSG.Sporadic.Co1.Module.Pairs CFSG.Sporadic.Co1.S365Native CFSG.Sporadic.Co1.InvNative
   CFSG.Sporadic.Co1.S365CentNative
-
-theorem witCheckRef_ok : witCheckRef = true :=
-  Certificates.certificate10040.1
-
-theorem lbl_three_iff
-    {w : ℕ} (hw : w < 2 ^ 24) :
-    tyLab (orbitOf 2 98280).pts (posTable 24 (orbitOf 2 98280).pts) 98280 w = 3 ↔
-      toVecD 24 w ∈ co1Orbit 0 := by
-  rw [co1Orbit_zero, orbit_Co1_eq]
-  exact tyLab_spec w hw 3 (by norm_num)
 
 theorem pat0_iff
     {x : ℕ} (hx : x < 2 ^ 24) :
@@ -71,7 +62,7 @@ theorem witness_ref :
       ∃ g ∈ ({g₁, g₂} : Set Co1), ν + g • ν ≠ 0 ∧
         ¬ Pat0 (toVecD 24 2) (toVecD 24 4) (toVecD 24 40) (ν + g • ν) := by
   obtain ⟨gl, hgl⟩ := exists_cosetElems
-  have hc := witCheckRef_ok
+  have hc := CertificateChecks.KernelCo1M.c10040_wit
   unfold witCheckRef witCheck at hc
   simp only [Bool.and_eq_true, beq_iff_eq] at hc
   obtain ⟨⟨hA40, hB40⟩, hcnt⟩ := hc
@@ -109,7 +100,7 @@ theorem witness_ref :
     ⟨hfix2 _ hsA, hfix4 _ hsA, hωA⟩, ⟨hfix2 _ hsB, hfix4 _ hsB, hωB⟩, ?_⟩
   intro ν hν hne
   obtain ⟨x, hx, rfl⟩ : ν ∈ toVecD 24 '' Set.Iio (2 ^ 24) := by
-    rw [toVecD_image_Iio]
+    rw [Odd.toVecD_image_Iio]
     trivial
   have hx' : x < 2 ^ 24 := hx
   have hxne : x ≠ 1 := fun h => hne (by rw [h])
@@ -175,9 +166,6 @@ theorem co1WitnessS :
     exact ⟨g₀ * g * g₀⁻¹, Set.mem_insert_of_mem _ rfl,
       hfin g (Set.mem_insert_of_mem _ rfl) rfl⟩
 
-theorem noPatRef_ok : noPatRef = true :=
-  Certificates.certificate10040.2
-
 theorem mem_collectLt (p : ℕ → Bool) (n : ℕ) (acc : List ℕ) (x : ℕ) :
     x ∈ collectLt p n acc ↔ x ∈ acc ∨ (x < n ∧ p x = true) := by
   induction n generalizing acc with
@@ -211,16 +199,16 @@ theorem noPat_spec
     {a b ω : Fin 24 → ZMod 2} (hP : FourPattern a b ω)
     (ha : ∀ c ∈ rootFix, bil₀ a (toVecD 24 c) = 0) (hb : ∀ c ∈ rootFix, bil₀ b (toVecD 24 c) = 0)
     (hω : ∀ c ∈ rootFix, bil₀ ω (toVecD 24 c) = 0) : False := by
-  have hcheck := noPatRef_ok
+  have hcheck := CertificateChecks.KernelCo1M.c10040_nopat
   unfold noPatRef noPat at hcheck
   obtain ⟨xa, hxa, rfl⟩ : a ∈ toVecD 24 '' Set.Iio (2 ^ 24) := by
-    rw [toVecD_image_Iio]
+    rw [Odd.toVecD_image_Iio]
     trivial
   obtain ⟨xb, hxb, rfl⟩ : b ∈ toVecD 24 '' Set.Iio (2 ^ 24) := by
-    rw [toVecD_image_Iio]
+    rw [Odd.toVecD_image_Iio]
     trivial
   obtain ⟨xω, hxω, rfl⟩ : ω ∈ toVecD 24 '' Set.Iio (2 ^ 24) := by
-    rw [toVecD_image_Iio]
+    rw [Odd.toVecD_image_Iio]
     trivial
   have hxa' : xa < 2 ^ 24 := hxa
   have hxb' : xb < 2 ^ 24 := hxb
@@ -273,7 +261,7 @@ theorem noPat_spec
 theorem orth_of_inIm
     {sA : Co1} (hs : matHom sA = rowsMatrix 24 rowsSA) {u : Fin 24 → ZMod 2}
     (hu : ∃ v, u = v + co1Act sA v) : ∀ c ∈ rootFix, bil₀ u (toVecD 24 c) = 0 := by
-  have hfix := rootFixOK_ok
+  have hfix := CertificateChecks.KernelCo1M.c10038_fix
   unfold rootFixOK at hfix
   obtain ⟨v, hv⟩ := hu
   intro c hc

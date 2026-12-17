@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6OrthIrred
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34ModCoord
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -84,7 +85,7 @@ theorem eq_one_of_two_pow_centralizes {L V : Subgroup G} (horth : IsOrthCh5 L V 
     exact hw0_ne (Subtype.ext hmem)
   have hLW : L ≤ Subgroup.normalizer (W : Set G) := by
     intro ℓ hℓ
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     intro g hg
     obtain ⟨w, hwW, rfl⟩ := Subgroup.mem_map.mp hg
     have hc : conjAct V ⟨(ℓ : G), hLV hℓ⟩ ∈ autOn L V := AutOn.conjAct_mem_autOn_of_mem (hLV hℓ) hℓ

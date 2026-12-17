@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec6.Item611Res2Proof
 import CFSG.RankThree.PartTwo.Sec6.Item612
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.LocalAnalysis.LargeEvenClassification.CoprimeCommutators
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,41 +37,6 @@ end Certs
 namespace Res611Field
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer (T : Subgroup G) :
-    Subgroup.normalizer (T : Set G) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (T : Set G) : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  simp only [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hx t ht
-    have ht' : g⁻¹ * t * g ∈ T := by
-      have h := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) t).mp ht
-      simpa using h
-    have h := hx _ ht'
-    calc t * (g * x * g⁻¹) = g * ((g⁻¹ * t * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * t * g)) * g⁻¹ := by rw [h]
-      _ = g * x * g⁻¹ * t := by group
-  · intro hx t ht
-    have ht' : g * t * g⁻¹ ∈ T := (Subgroup.mem_normalizer_iff.mp hg t).mp ht
-    have h := hx _ ht'
-    have h2 : g * (t * x) * g⁻¹ = g * (x * t) * g⁻¹ := by
-      calc g * (t * x) * g⁻¹ = (g * t * g⁻¹) * (g * x * g⁻¹) := by group
-        _ = (g * x * g⁻¹) * (g * t * g⁻¹) := h
-        _ = g * (x * t) * g⁻¹ := by group
-    simpa using h2
-
-omit [Finite G] in
-theorem le_normalizer_commutator_of {X H K : Subgroup G} (hH : X ≤ Subgroup.normalizer (H : Set G))
-    (hK : X ≤ Subgroup.normalizer (K : Set G)) :
-    X ≤ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hH hx),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hK hx)]
 
 theorem mem_of_mem_lZero {A E L : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A)
     (hEA : E ≤ A) {c : G} (hc1 : c ≠ 1)
@@ -117,8 +84,8 @@ theorem exists_d_S (hchar : CFSG.Assembly.IsCharTwoType G) {E T : Subgroup G}
   have hQ2 : IsPGroup 2 Q := CFSG.pCore_isPGroup.map _
   have hQC : Q ≤ Subgroup.centralizer (T : Set G) := Subgroup.map_subtype_le _
   have hNQ : Subgroup.normalizer (T : Set G) ≤ Subgroup.normalizer (Q : Set G) :=
-    (normalizer_le_normalizer_centralizer T).trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    (normalizer_le_normalizer_CE T).trans
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
         (CFSG.pCore 2 (Subgroup.centralizer (T : Set G))))
   have hcN : c ∈ Subgroup.normalizer (T : Set G) := hEN hcE
   have hdE : d ∈ E := hdB.1

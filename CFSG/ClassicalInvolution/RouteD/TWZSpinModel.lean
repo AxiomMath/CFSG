@@ -56,6 +56,7 @@ public import Certificates.Certificate3951
 public import Certificates.Certificate3952
 public import CFSG.ClassicalInvolution.Asc77.AscIHThm2
 public import CFSG.ClassicalInvolution.Asc77.AscIHWitness
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -148,11 +149,11 @@ theorem sqTrichotomy_odd3 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
     isPerfect_spinGroup_quadOdd h2 hn3
   have hperf := Gaps.fundPerfect_modelUniv hp2 (t := .POmegaOdd) (n := 3) (e := e) trivial hadm
     (by omega)
-  have hnc := fund_noncentral_modelUniv (p := p) (e := e) (t := .POmegaOdd) (n := 3) trivial hadm
+  have hnc := S28.fund_noncentral_center (p := p) (f := e) (t := .POmegaOdd) (n := 3) trivial hadm
     (by simp)
   show SqTrichotomyOn .POmegaOdd ⟨spinGroup (quadOdd 3 (GaloisField p e)),
     oddDatum 3 (GaloisField p e)⟩
-  refine sqTrichotomyOn_of_spin hodd (five_le_card_galoisField hq)
+  refine sqTrichotomyOn_of_spin hodd (five_le_card_gf hq)
     (nondegenerate_polarBilin_quadOdd 3 _ h2) (range_spinAction_quadOdd h2 hn3)
     (centerScalar_quadOdd h2 hn3) (by omega) (fun F₁ F₂ h => ?_) (fun F₀ F₁ h => ?_)
     (fun H _ ψ hψ => liftSim_quadOdd hp2 hn3 he ψ hψ) _ (fundCorr_odd hp2 hq hadm).1 hperf hnc
@@ -180,11 +181,11 @@ theorem sqTrichotomy_minus4 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
       (minusCoeffs p e).2)) := isPerfect_spinGroup_quadMinus hn4 (minusCoeffs_irr p e)
   have hperf := Gaps.fundPerfect_modelUniv hp2 (t := .POmegaMinus) (n := 4) (e := e) trivial hadm
     (by omega)
-  have hnc := fund_noncentral_modelUniv (p := p) (e := e) (t := .POmegaMinus) (n := 4) trivial
+  have hnc := S28.fund_noncentral_center (p := p) (f := e) (t := .POmegaMinus) (n := 4) trivial
     hadm (by simp)
   show SqTrichotomyOn .POmegaMinus ⟨spinGroup (quadMinus 4 (GaloisField p e)
     (minusCoeffs p e).1 (minusCoeffs p e).2), Twisted.minusDatum 4 (minusCoeffs_irr p e)⟩
-  exact sqTrichotomyOn_of_spin hodd (five_le_card_galoisField hq)
+  exact sqTrichotomyOn_of_spin hodd (five_le_card_gf hq)
     (nondegenerate_polarBilin_quadMinus_of_finite 4 _ (minusCoeffs_irr p e))
     (range_spinAction_quadMinus hn4 (minusCoeffs_irr p e))
     (centerScalar_quadMinus hn4 (minusCoeffs_irr p e)) (by omega)

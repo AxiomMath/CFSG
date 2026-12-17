@@ -8,28 +8,16 @@ namespace CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPTwoThree
 
 open Equiv Subgroup Janko
 
-theorem sbar₁_mem_Ebar : sbar₁ ∈ Ebar :=
-  subset_closure (by simp)
-
-theorem ebar₂_mem_Ebar : ebar₂ ∈ Ebar :=
-  subset_closure (by simp)
-
-theorem ebar₃_mem_Ebar : ebar₃ ∈ Ebar :=
-  subset_closure (by simp)
-
-theorem sbar₂_eq : sbar₂ = ebar₂ * ebar₃ :=
-  Subtype.ext (show (sbar₂ : Perm (Fin 9)) = ebar₂ * ebar₃ by decide)
-
 theorem sbar₃_eq : sbar₃ = sbar₁ * ebar₂ * ebar₃ :=
   Subtype.ext (show (sbar₃ : Perm (Fin 9)) = sbar₁ * ebar₂ * ebar₃ by decide)
 
 theorem sbar₂_mem_Ebar : sbar₂ ∈ Ebar := by
-  rw [sbar₂_eq]
-  exact mul_mem ebar₂_mem_Ebar ebar₃_mem_Ebar
+  rw [JankoF.sbar₂_eq]
+  exact mul_mem JankoF.ebar₂_mem_Ebar JankoF.ebar₃_mem_Ebar
 
 theorem sbar₃_mem_Ebar : sbar₃ ∈ Ebar := by
   rw [sbar₃_eq]
-  exact mul_mem (mul_mem sbar₁_mem_Ebar ebar₂_mem_Ebar) ebar₃_mem_Ebar
+  exact mul_mem (mul_mem sbar₁_mem_Ebar JankoF.ebar₂_mem_Ebar) JankoF.ebar₃_mem_Ebar
 
 theorem Ebar_le_centralizer {g : alternatingGroup (Fin 9)} (h₁ : sbar₁ * g = g * sbar₁)
     (h₂ : ebar₂ * g = g * ebar₂) (h₃ : ebar₃ * g = g * ebar₃) : Ebar ≤ centralizer {g} := by
@@ -60,7 +48,7 @@ theorem Ebar_le_centralizer_sbar₃ : Ebar ≤ centralizer {sbar₃} :=
   sbar₁ ^ (p.1 : ℕ) * ebar₂ ^ (p.2.1 : ℕ) * ebar₃ ^ (p.2.2 : ℕ)
 
 theorem eword_mem (p : Fin 3 × Fin 3 × Fin 3) : eword p ∈ Ebar :=
-  mul_mem (mul_mem (pow_mem sbar₁_mem_Ebar _) (pow_mem ebar₂_mem_Ebar _)) (pow_mem ebar₃_mem_Ebar _)
+  mul_mem (mul_mem (pow_mem sbar₁_mem_Ebar _) (pow_mem JankoF.ebar₂_mem_Ebar _)) (pow_mem JankoF.ebar₃_mem_Ebar _)
 
 private theorem eword_apply_inj : ∀ p q : Fin 3 × Fin 3 × Fin 3,
     (eword p : Perm (Fin 9)) 0 = (eword q : Perm (Fin 9)) 0 →

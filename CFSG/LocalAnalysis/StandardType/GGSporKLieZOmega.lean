@@ -46,6 +46,7 @@ import CFSG.RankThree.GF2n.Tim79CentL
 import CFSG.RankThree.GF2n.Tim79Mod
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Gaschutz
 import Certificates.Certificate9530
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -54,17 +55,6 @@ namespace CFSG.StandardType.SporadicShape
 open CFSG CFSG.Open Matrix
 open CFSG.StandardType.ClassicalPosition
 open CFSG.StandardType.ClassicalBlocks
-
-private lemma l937z_om_gram {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (Φ : QuadraticForm K (ι → K)) {b : GL ι K} (hb : b ∈ StatedOmega ⇑Φ) :
-    Matrix.transpose (b : Matrix ι ι K) *
-      LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ) * (b : Matrix ι ι K) =
-      LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ) := by
-  have hg : ∀ v : ι → K, Φ ((b : Matrix ι ι K) *ᵥ v) = Φ v :=
-    fun v => CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.isometry_of_mem_statedOmega
-      (f := ⇑Φ) hb v
-  have h := CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.gram_invariant (Q := Φ) hg
-  simpa [CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.polarGram_eq_toMatrix₂'] using h
 
 private lemma l937z_om_hSU {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (Φ : QuadraticForm K (ι → K)) {b : GL ι K} (hb : b ∈ StatedOmega ⇑Φ) :
@@ -75,7 +65,7 @@ private lemma l937z_om_hSU {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
   intro s hs
   rw [Set.mem_singleton_iff] at hs
   rw [hs]
-  simpa [Matrix.map_id] using l937z_om_gram Φ hb
+  simpa [Matrix.map_id] using TableC.j3b_gram_of_mem_statedOmega Φ hb
 
 private lemma l937z_om_hS {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K] (b : GL ι K) :
     ∀ s ∈ ({b} : Set (GL ι K)), ∀ s' ∈ ({b} : Set (GL ι K)), Commute s s' := by
@@ -100,21 +90,6 @@ private lemma l937z_om_cent_eq {ι K : Type} [Fintype ι] [DecidableEq ι] [Fiel
     rw [hv]
     exact Subtype.ext (h (x : GL ι K) (by simp))
 
-private lemma l937z_om_commute {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (b : GL ι K) {x y : Matrix ι ι K}
-    (hx : x ∈ Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K))))
-    (hy : y ∈ Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K)))) :
-    x * y = y * x := by
-  let A : Subalgebra K (Matrix ι ι K) :=
-    Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K)))
-  have hcommP : (Units.val '' ({b} : Set (GL ι K)) : Set (Matrix ι ι K)).Pairwise Commute := by
-    rintro x ⟨s, hs, rfl⟩ y ⟨t, ht, rfl⟩ _
-    rw [Set.mem_singleton_iff] at hs ht
-    subst hs; subst ht
-    exact Commute.refl _
-  have : IsMulCommutative A := Algebra.isMulCommutative_adjoin K hcommP
-  exact congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : A) (⟨y, hy⟩ : A))
-
 private lemma l937z_om_prim_orthogonal {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (b : GL ι K) {e e' : Matrix ι ι K}
     (he : IsPrimIdemIn (Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K)))) e)
@@ -122,7 +97,7 @@ private lemma l937z_om_prim_orthogonal {ι K : Type} [Fintype ι] [DecidableEq �
     (hne : e ≠ e') : e * e' = 0 := by
   have hA : ∀ x ∈ Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K))),
       ∀ y ∈ Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K))), x * y = y * x :=
-    fun x hx y hy => l937z_om_commute b hx hy
+    fun x hx y hy => ggOmW5aB_adjoin_mul_comm b hx hy
   have hfA : e * e' ∈ Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K))) :=
     Subalgebra.mul_mem _ he.1 he'.1
   have hfid : IsIdempotentElem (e * e') := by
@@ -161,12 +136,12 @@ private lemma l937z_om_rank_sum {ι K : Type} [Fintype ι] [DecidableEq ι] [Fie
   have hidem' : ∀ i, IsIdempotentElem (e i) := by
     intro i
     change IsIdempotentElem (Matrix.toLin' (i : Matrix ι ι K))
-    rw [IsIdempotentElem, Module.End.mul_eq_comp, ← Matrix.toLin'_mul, (hidem i i.2).eq]
+    rw [IsIdempotentElem, Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, (hidem i i.2).eq]
   have horth' : Pairwise (e · * e · = 0) := by
     intro i j hij
     change Matrix.toLin' (i : Matrix ι ι K) * Matrix.toLin' (j : Matrix ι ι K) = 0
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul,
-      horth i i.2 j j.2 (fun h => hij (Subtype.ext h)), map_zero]
+    rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
+      horth i i.2 j j.2 (fun h => hij (Subtype.ext h)), Matrix.mulVecLin_zero]
   have hOrth : OrthogonalIdempotents e := ⟨hidem', horth'⟩
   have hInd : iSupIndep fun i => LinearMap.range (e i) := by
     rw [iSupIndep_def]
@@ -193,7 +168,7 @@ private lemma l937z_om_rank_sum {ι K : Type} [Fintype ι] [DecidableEq ι] [Fie
         hsum_matrix, Matrix.one_mulVec]
     rw [hv']
     exact Submodule.sum_mem _ fun i _ => Submodule.mem_iSup_of_mem i
-      ⟨v, Matrix.toLin'_apply (i : Matrix ι ι K) v⟩
+      ⟨v, Matrix.mulVecLin_apply (i : Matrix ι ι K) v⟩
   have hfin := TauCeti.finrank_iSup_eq_sum_finrank_of_iSupIndep hInd
   rw [hsup, finrank_top] at hfin
   have hfin' : (∑ i : {ε // ε ∈ P}, Module.finrank K
@@ -217,8 +192,8 @@ private lemma l937z_om_exists_prim {ι K : Type} [Fintype ι] [DecidableEq ι] [
           (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)) e)) := by
   refine CFSG.StandardType.ClassicalPosition.exists_isPrimIdemIn_of_isPrimAdjIdemIn
     (RingHom.id K) (fun _ => rfl) ?_ ?_ (l937z_om_hS b) (l937z_om_hSU Φ hb) hε
-  · simpa [Matrix.map_id] using TableC.polarGram_isUnit_det Φ hΦ
-  · simpa [Matrix.map_id] using TableC.polarGram_transpose Φ
+  · simpa [Matrix.map_id] using polarGram_isUnit_det Φ hΦ
+  · simpa [Matrix.map_id] using nbrpom_polar_matrix_transpose_eq Φ
 
 private lemma l937z_om_unique_one_block {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     [Fintype K] [CharP K 2] (Φ : QuadraticForm K (ι → K))
@@ -242,14 +217,14 @@ private lemma l937z_om_unique_one_block {ι K : Type} [Fintype ι] [DecidableEq 
   have he1 : (b : Matrix ι ι K) * e = e := by
     calc (b : Matrix ι ι K) * e = (b : Matrix ι ι K) * (e * ε) := by rw [heε]
       _ = ((b : Matrix ι ι K) * e) * ε := by rw [mul_assoc]
-      _ = (e * (b : Matrix ι ι K)) * ε := by rw [l937z_om_commute b hbA he.1]
+      _ = (e * (b : Matrix ι ι K)) * ε := by rw [ggOmW5aB_adjoin_mul_comm b hbA he.1]
       _ = e * ((b : Matrix ι ι K) * ε) := by rw [mul_assoc]
       _ = e * ε := by rw [h1]
       _ = e := heε
   have he1' : (b : Matrix ι ι K) * e' = e' := by
     calc (b : Matrix ι ι K) * e' = (b : Matrix ι ι K) * (e' * ε') := by rw [he'ε']
       _ = ((b : Matrix ι ι K) * e') * ε' := by rw [mul_assoc]
-      _ = (e' * (b : Matrix ι ι K)) * ε' := by rw [l937z_om_commute b hbA he'.1]
+      _ = (e' * (b : Matrix ι ι K)) * ε' := by rw [ggOmW5aB_adjoin_mul_comm b hbA he'.1]
       _ = e' * ((b : Matrix ι ι K) * ε') := by rw [mul_assoc]
       _ = e' * ε' := by rw [h1']
       _ = e' := he'ε'
@@ -295,7 +270,7 @@ private lemma l937z_om_nontrivial_block_data {ι K : Type} [Fintype ι] [Decidab
     exact pow_orderOf_eq_one b
   have hdich := TableC.blockDegree_trivial_or_eq_orderOf_gram K (by norm_num : Nat.Prime 7)
     (by norm_num : (7 : ℕ) ≠ 2) (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ))
-    (TableC.polarGram_transpose Φ) (TableC.polarGram_isUnit_det Φ hΦ)
+    (nbrpom_polar_matrix_transpose_eq Φ) (polarGram_isUnit_det Φ hΦ)
     (l937z_om_hSU Φ hb) (l937z_om_hS b) hsp he
   have horder : orderOf ((2 : ℕ) : ZMod 7) = 3 := by
     rw [orderOf_eq_iff (by norm_num : 0 < 3)]
@@ -317,7 +292,7 @@ private lemma l937z_om_nontrivial_block_data {ι K : Type} [Fintype ι] [Decidab
   · have he' : IsPrimIdemIn (Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K))))
         (formAdj (RingHom.id K) (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)) e) :=
       TableC.isPrimIdemIn_formAdj_gram K (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ))
-        (TableC.polarGram_transpose Φ) (TableC.polarGram_isUnit_det Φ hΦ)
+        (nbrpom_polar_matrix_transpose_eq Φ) (polarGram_isUnit_det Φ hΦ)
         (l937z_om_hSU Φ hb) (l937z_om_hS b) he
     have hne' : e ≠ formAdj (RingHom.id K)
         (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)) e := fun h => hneadj h.symm

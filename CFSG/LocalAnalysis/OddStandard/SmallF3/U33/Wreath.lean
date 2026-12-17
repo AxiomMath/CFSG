@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.WreathModel
 public import CFSG.GF2Type.Aschbacher1976Full.Z4Q8Wreath
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_5
 
 public section
 
@@ -159,7 +161,7 @@ private theorem anti_pow_four : (wx₁⁻¹ * wx₂) ^ 4 = 1 := by decide
 
 private theorem pow_anti (n : ℕ) :
     (wx₁⁻¹ * wx₂) ^ n = (⟨-(n : Fin 4), (n : Fin 4), 0⟩ : WMod) := by
-  rw [← CFSG.GF2Type.Aschbacher1976Full.Z4Q8.pow_mod_four anti_pow_four n]
+  rw [← pow_mod_four anti_pow_four n]
   exact pow_anti_fin (n : Fin 4)
 
 private theorem antiSub_eq_zpowers : antiSub = zpowers (wx₁⁻¹ * wx₂) := by

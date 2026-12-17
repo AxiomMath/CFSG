@@ -59,11 +59,11 @@ theorem StrothFrame.IsD.exists_d8_inv_mul_mem (h : F.IsD D dD) (hk : ∀ i, 1 �
     rw [← hx _ (Subgroup.mem_subgroupOf.mp w.2), mul_inv_cancel_right]
   have hV8 : Nat.card ↥(Ω.subgroupOf N) = 8 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hΩN).toEquiv]
-    exact natCard_omegaIn_one_of_pos dD.e hk
+    exact card_omegaIn_one_eq_eight dD.e hk
   have hV2 : ∀ v : ↥(Ω.subgroupOf N), v * v = 1 := fun v => Subtype.ext (Subtype.ext
     ((mem_omegaIn_one_iff hDc).mp (Subgroup.mem_subgroupOf.mp v.2)).2)
   have h168 : Nat.card (MulAut ↥(Ω.subgroupOf N)) = 168 :=
-    CFSG.OddStandard.ChengHeld.card_mulAut_elemAb8 hV8 hV2
+    OddStandard.ChengHeld.GL32Aux.card_mulAut_aux hV8 hV2
   have hNp : IsPGroup 2 N := F.S.isPGroup.to_le inf_le_left
   have hPp : IsPGroup 2 θ.range := hNp.of_surjective θ.rangeRestrict θ.rangeRestrict_surjective
   have hdvd8 : ∀ H : Subgroup (MulAut ↥(Ω.subgroupOf N)), H ≤ θ.range → Nat.card H ∣ 8 := by
@@ -565,7 +565,7 @@ theorem relIndex_le_two_of_le_sup_zpowers {D : Subgroup G} {e : G}
   by_cases hQD : Q ≤ D
   · rw [Subgroup.relIndex_eq_one.mpr hQD]
     norm_num
-  obtain ⟨q₀, hq₀Q, hq₀D⟩ := IsConcreteLE.not_le_iff_exists.mp hQD
+  obtain ⟨q₀, hq₀Q, hq₀D⟩ := not_le_iff_exists_mem_notMem.mp hQD
   have hq₀ : e⁻¹ * q₀ ∈ D := (mem_or_inv_mul_mem_of_mem_sup_zpowers he he2 (hQ hq₀Q)).resolve_left
     hq₀D
   let f : Bool × ↥(D ⊓ Q) → ↥Q := fun p =>
@@ -690,7 +690,7 @@ theorem StrothFrame.IsD.hB_of_zpowers (_h : F.IsD D dD) {e : G}
     congrArg Subtype.val (dD.isMulCommutative.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   rw [hRe] at hx hQR
   have hidx := relIndex_le_two_of_le_sup_zpowers heN he2 hQR
-  obtain ⟨q₀, hq₀Q, hq₀D⟩ := IsConcreteLE.not_le_iff_exists.mp hQD
+  obtain ⟨q₀, hq₀Q, hq₀D⟩ := not_le_iff_exists_mem_notMem.mp hQD
   have hq₀ : e⁻¹ * q₀ ∈ D :=
     (mem_or_inv_mul_mem_of_mem_sup_zpowers heN he2 (hQR hq₀Q)).resolve_left hq₀D
   have hCQ : D ⊓ Subgroup.centralizer ({dD.uv * x} : Set G) ⊓ Subgroup.centralizer (Q : Set G) ≤

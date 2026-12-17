@@ -17,7 +17,7 @@ theorem ivk95_u5 : ∀ p f : ℕ, p.Prime → 1 ≤ f → p ^ f % 4 = 1 →
     have h2 : 2 ∣ 2 ^ f := dvd_pow_self 2 (Nat.one_le_iff_ne_zero.mp hf)
     omega
   refine ivk95_empty_of_cfg fun J _ _ hJ z hcfg => ?_
-  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSU hJ
+  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := Generic.BProg.B2.T4.T4OutCore.stated_PSU hJ
   have hud : UnitaryFieldData p f F := ⟨hp, hf, by rw [hF, ← pow_mul, mul_comm]⟩
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨R, hR⟩ := (unitary_hyperbolic_model_transport hud (r := 2) (ε := 1) (by norm_num)

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.LieDispatch
 public import CFSG.RankThree.PartOne.CTP.StrongPNoncentral
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.FamilyTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -163,11 +164,6 @@ theorem mk_inj {g h : StatedSp 2 F} (hg : g ∈ pW F p) (hh : h ∈ pW F p)
   rw [hd, map_one] at hc
   have : g⁻¹ * h = 1 := Subtype.ext hc.symm
   exact inv_mul_eq_one.1 this
-
-theorem commutator_mem_of_mem {G : Type*} [Group G] (H : Subgroup G) {a b : G} (ha : a ∈ H)
-    (hb : b ∈ H) : ⁅a, b⁆ ∈ H := by
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
 
 theorem sylowDichotomyAt_proj_sp4 (h5 : 5 ≤ p) [Finite (StatedProj (StatedSp 2 F))] :
     SylowDichotomyAt (StatedProj (StatedSp 2 F)) p := by

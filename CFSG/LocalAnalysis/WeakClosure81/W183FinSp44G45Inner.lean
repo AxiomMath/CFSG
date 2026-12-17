@@ -28,18 +28,6 @@ theorem weyl_check : symp weylCode = true ∧ mmul weylCode weylCode = idM ∧
     (Z0list.filter fun z => inZ0 (weylConj z)).length ≤ 4 :=
   ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel⟩
 
-private theorem w183finSp44gi_e2_lt (m i j : Nat) : e2 m i j < 4 := by
-  unfold e2
-  exact Nat.and_lt_two_pow _ (y := 3) (n := 2) (by norm_num)
-
-private theorem w183finSp44gi_inU_eq (m : Nat) :
-    inU m = true ↔ m = uMat (e2 m 0 1) (e2 m 0 2) (e2 m 0 3) (e2 m 1 2) := by
-  simp [inU, beq_iff_eq]
-
-private theorem w183finSp44gi_ofNat'_surj (x : GF4) : ∃ n < 4, GF4.ofNat' n = x := by
-  obtain ⟨⟨n, hn⟩⟩ := x
-  exact ⟨n, hn, by simp [GF4.ofNat', Nat.mod_eq_of_lt hn]⟩
-
 private theorem w183finSp44gi_symp_uMat {a b c d : Nat} (ha : a < 4) (hb : b < 4)
     (hc : c < 4) (hd : d < 4) : symp (uMat a b c d) = true := by
   rw [symp_iff, decodeM_uMat ha hb hc hd]
@@ -66,29 +54,6 @@ private theorem w183finSp44gi_uElt_glMat (a b c d : GF4) :
     SpChain.glMat (↑(uElt a b c d)) = SpChain.uMat a b c d :=
   glMat_uElt a b c d
 
-private theorem w183finSp44gi_autOf_uMat {a b c d : Nat} (ha : a < 4) (hb : b < 4)
-    (hc : c < 4) (hd : d < 4) :
-    autOf (uMat a b c d, 0) =
-      MulAut.conj (uElt (GF4.ofNat' a) (GF4.ofNat' b) (GF4.ofNat' c) (GF4.ofNat' d)) := by
-  have hvalid : validB (uMat a b c d, 0) = true := w183finSp44gi_uMat_valid ha hb hc hd
-  have hauto : autOf (uMat a b c d, 0) =
-      MulAut.conj (toS4 (uMat a b c d, 0).1 (validB_symp hvalid)) *
-        minorAut GF4 ^ (uMat a b c d, 0).2 := by
-    rw [autOf, dite_eq_left hvalid]
-  have hto : toS4 (uMat a b c d, 0).1 (validB_symp hvalid) =
-      uElt (GF4.ofNat' a) (GF4.ofNat' b) (GF4.ofNat' c) (GF4.ofNat' d) := by
-    apply antiSp_ext
-    show ((toS4 (uMat a b c d, 0).1 (validB_symp hvalid) : GL (Fin 4) GF4) :
-        Matrix (Fin 4) (Fin 4) GF4) =
-      ((uElt (GF4.ofNat' a) (GF4.ofNat' b) (GF4.ofNat' c) (GF4.ofNat' d) : GL (Fin 4) GF4) :
-        Matrix (Fin 4) (Fin 4) GF4)
-    rw [toS4_val]
-    rw [show (uMat a b c d, 0).1 = uMat a b c d from rfl]
-    rw [decodeM_uMat ha hb hc hd]
-    exact (glMat_uElt (GF4.ofNat' a) (GF4.ofNat' b) (GF4.ofNat' c) (GF4.ofNat' d)).symm
-  rw [hauto, show (uMat a b c d, 0).2 = 0 from rfl, pow_zero, mul_one]
-  exact congrArg MulAut.conj hto
-
 private theorem w183finSp44gi_mem_Pel_uMat {a b c d j : Nat} (ha : a < 4) (hb : b < 4)
     (hc : c < 4) (hd : d < 4) (hj : j < 4) : (uMat a b c d, j) ∈ Pel := by
   rw [Pel]
@@ -103,16 +68,16 @@ private theorem w183finSp44gi_U_le_Psub_inner :
   intro α hα
   obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hα
   obtain ⟨a, b, c, d, rfl⟩ := hu
-  obtain ⟨a', ha', ha⟩ := w183finSp44gi_ofNat'_surj a
-  obtain ⟨b', hb', hb⟩ := w183finSp44gi_ofNat'_surj b
-  obtain ⟨c', hc', hc⟩ := w183finSp44gi_ofNat'_surj c
-  obtain ⟨d', hd', hd⟩ := w183finSp44gi_ofNat'_surj d
+  obtain ⟨a', ha', ha⟩ := w183finSp44_rad_ofNat'_surj a
+  obtain ⟨b', hb', hb⟩ := w183finSp44_rad_ofNat'_surj b
+  obtain ⟨c', hc', hc⟩ := w183finSp44_rad_ofNat'_surj c
+  obtain ⟨d', hd', hd⟩ := w183finSp44_rad_ofNat'_surj d
   rw [← ha, ← hb, ← hc, ← hd]
   refine Subgroup.mem_inf.mpr ⟨?_, ⟨uElt (GF4.ofNat' a') (GF4.ofNat' b') (GF4.ofNat' c')
     (GF4.ofNat' d'), rfl⟩⟩
   exact (mem_Psub_iff _).mpr ⟨(uMat a' b' c' d', 0),
     w183finSp44gi_mem_Pel_uMat ha' hb' hc' hd' (by norm_num),
-    w183finSp44gi_autOf_uMat ha' hb' hc' hd'⟩
+    w183finSp44_rad_autOf_uMat ha' hb' hc' hd'⟩
 
 theorem w183finSp44gi_Q1_inf_Q2 :
     Q1sub ⊓ Q2sub = (antiUnipotentCenter GF4).map (MulAut.conj : S4 →* MulAut S4) := by
@@ -179,8 +144,8 @@ private theorem w183finSp44gi_weylConj_glMat (z : Nat) (hz : symp z = true) :
 
 private theorem w183finSp44gi_inZ0_of_decodeM {m : Nat} (hm : m < 4294967296) {b c : GF4}
     (h : decodeM m = SpChain.uMat 0 b c 0) : inZ0 m = true := by
-  obtain ⟨n, hn, hy⟩ := w183finSp44gi_ofNat'_surj b
-  obtain ⟨k, hk, hz⟩ := w183finSp44gi_ofNat'_surj c
+  obtain ⟨n, hn, hy⟩ := w183finSp44_rad_ofNat'_surj b
+  obtain ⟨k, hk, hz⟩ := w183finSp44_rad_ofNat'_surj c
   rw [← hy, ← hz] at h
   have h2 := decodeM_uMat (a := 0) (b := n) (c := k) (d := 0) (by norm_num) hn hk
     (by norm_num)
@@ -195,12 +160,6 @@ private noncomputable def w183finSp44gi_toS4' (z : Nat) : S4 :=
 private theorem w183finSp44gi_toS4'_eq {z : Nat} (h : symp z = true) :
     w183finSp44gi_toS4' z = toS4 z h := dite_eq_left h
 
-private theorem w183finSp44gi_conj_conj {G : Type*} [Group G] (g : MulAut G) (a : G) :
-    MulAut.conj g (MulAut.conj a) = MulAut.conj (g a) := by
-  ext x
-  simp only [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv]
-  simp
-
 private theorem w183finSp44gi_autConj_le_innAutOf {A : Subgroup (MulAut S4)}
     (hA : A ≤ innAutOf S4) (g : MulAut S4) : autConj g A ≤ innAutOf S4 := by
   intro α hα
@@ -210,14 +169,14 @@ private theorem w183finSp44gi_autConj_le_innAutOf {A : Subgroup (MulAut S4)}
   obtain ⟨a, ha⟩ := hA hβ
   rw [← ha,
     show (MulAut.conj g).toMonoidHom (MulAut.conj a) = MulAut.conj (g a) from
-      w183finSp44gi_conj_conj g a]
+      mulAutConj_conjAut g a]
   exact ⟨g a, rfl⟩
 
 private theorem w183finSp44gi_conj_W_mem_U_of_mem_Z {b : S4}
     (hb : b ∈ antiUnipotentCenter GF4) : MulAut.conj w183finSp44gi_W b ∈ antiUnipotent GF4 := by
   obtain ⟨y, z, hb_eq⟩ := hb
-  obtain ⟨n, hn, hy⟩ := w183finSp44gi_ofNat'_surj y
-  obtain ⟨k, hk, hz⟩ := w183finSp44gi_ofNat'_surj z
+  obtain ⟨n, hn, hy⟩ := w183finSp44_rad_ofNat'_surj y
+  obtain ⟨k, hk, hz⟩ := w183finSp44_rad_ofNat'_surj z
   rw [← hy, ← hz] at hb_eq
   have hzmem : uMat 0 n k 0 ∈ Z0list := w183finSp44gi_uMat_mem_Z0 hn hk
   have hsymp := w183finSp44gi_symp_of_Z0 hzmem
@@ -231,19 +190,19 @@ private theorem w183finSp44gi_conj_W_mem_U_of_mem_Z {b : S4}
     GF4.ofNat' (e2 (weylConj (uMat 0 n k 0)) 0 2),
     GF4.ofNat' (e2 (weylConj (uMat 0 n k 0)) 0 3),
     GF4.ofNat' (e2 (weylConj (uMat 0 n k 0)) 1 2), ?_⟩
-  have hiu := (w183finSp44gi_inU_eq (weylConj (uMat 0 n k 0))).mp
+  have hiu := (w183finSp44_inU_eq (weylConj (uMat 0 n k 0))).mp
     (w183finSp44gi_inU_weylConj_of_Z0 hzmem)
   rw [w183finSp44gi_weylConj_glMat (uMat 0 n k 0) hsymp]
-  conv_lhs => rw [hiu, decodeM_uMat (w183finSp44gi_e2_lt _ 0 1) (w183finSp44gi_e2_lt _ 0 2)
-    (w183finSp44gi_e2_lt _ 0 3) (w183finSp44gi_e2_lt _ 1 2)]
+  conv_lhs => rw [hiu, decodeM_uMat (w183finSp44_e2_lt _ 0 1) (w183finSp44_e2_lt _ 0 2)
+    (w183finSp44_e2_lt _ 0 3) (w183finSp44_e2_lt _ 1 2)]
 
 private theorem w183finSp44gi_exists_Z0 {b : S4} (hb : b ∈ antiUnipotentCenter GF4)
     (hbw : MulAut.conj w183finSp44gi_W b ∈ antiUnipotentCenter GF4) :
     ∃ (z : Nat) (_hz : z ∈ Z0list), inZ0 (weylConj z) = true ∧
       w183finSp44gi_toS4' z = b := by
   obtain ⟨y, z, hb_eq⟩ := hb
-  obtain ⟨n, hn, hy⟩ := w183finSp44gi_ofNat'_surj y
-  obtain ⟨k, hk, _hz⟩ := w183finSp44gi_ofNat'_surj z
+  obtain ⟨n, hn, hy⟩ := w183finSp44_rad_ofNat'_surj y
+  obtain ⟨k, hk, _hz⟩ := w183finSp44_rad_ofNat'_surj z
   rw [← hy, ← _hz] at hb_eq
   have hzmem : uMat 0 n k 0 ∈ Z0list := w183finSp44gi_uMat_mem_Z0 hn hk
   have hsymp := w183finSp44gi_symp_of_Z0 hzmem
@@ -342,7 +301,7 @@ private theorem w183finSp44gi_conj_W_le {C : Subgroup (MulAut S4)}
   rw [← hbβ,
     show (MulAut.conj (MulAut.conj w183finSp44gi_W)).toMonoidHom (MulAut.conj b) =
       MulAut.conj (MulAut.conj w183finSp44gi_W b) from
-        w183finSp44gi_conj_conj (MulAut.conj w183finSp44gi_W) b]
+        mulAutConj_conjAut (MulAut.conj w183finSp44gi_W) b]
   exact w183finSp44gi_U_le_Psub_inner (Subgroup.mem_map.mpr
     ⟨MulAut.conj w183finSp44gi_W b, w183finSp44gi_conj_W_mem_U_of_mem_Z hb, rfl⟩)
 
@@ -402,7 +361,7 @@ theorem inner_case (A : Subgroup (MulAut S4)) (hel : IsElemAbelian 2 A) (h8 : 8 
         have hmem : MulAut.conj (MulAut.conj w183finSp44gi_W b) ∈
             autConj (MulAut.conj w183finSp44gi_W) (autConj k A) :=
           Subgroup.mem_map.mpr ⟨MulAut.conj b, hbc,
-            w183finSp44gi_conj_conj (MulAut.conj w183finSp44gi_W) b⟩
+            mulAutConj_conjAut (MulAut.conj w183finSp44gi_W) b⟩
         have hZ : MulAut.conj (MulAut.conj w183finSp44gi_W b) ∈ Q1sub ⊓ Q2sub := hconj hmem
         rw [w183finSp44gi_Q1_inf_Q2] at hZ
         obtain ⟨b', hb', hb'b⟩ := Subgroup.mem_map.mp hZ

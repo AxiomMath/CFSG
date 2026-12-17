@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.OddOrderLift
 public import CFSG.ClassicalInvolution.Asc77.AscIHWitness
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

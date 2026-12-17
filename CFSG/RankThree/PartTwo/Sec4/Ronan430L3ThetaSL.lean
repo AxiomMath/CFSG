@@ -6,6 +6,10 @@ import CFSG.RankThree.PartTwo.Sec4.Item424Res6ProofFrame
 import CFSG.RankThree.PartTwo.Sec4.Item417Res2ProofEven
 import CFSG.RankThree.PartTwo.Sec4.LThreePiFieldTwo
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
 
 public section
 
@@ -192,7 +196,7 @@ theorem exists_mem_of_frame (hK : PiField π p f K) (e : L ≃* slPi π 3 (p ^ f
     have : n * a * n⁻¹ = (n * (a * n⁻¹ * a⁻¹)) * a := by group
     rw [this]
     exact A.mul_mem hmA ha
-  refine ⟨n, hnL, mem_normalizer_of_conj_mem hnA, fun a ha y hy => ?_⟩
+  refine ⟨n, hnL, mem_normalizer_of_forall_conj_mem hnA, fun a ha y hy => ?_⟩
   have hninv : ((e ⟨n⁻¹, L.inv_mem hnL⟩ : slPi π 3 (p ^ f) K) : GL (Fin 3) K) =
       ((e ⟨n, hnL⟩ : slPi π 3 (p ^ f) K) : GL (Fin 3) K)⁻¹ := by
     have e2 : (⟨n⁻¹, L.inv_mem hnL⟩ : L) = (⟨n, hnL⟩ : L)⁻¹ := rfl

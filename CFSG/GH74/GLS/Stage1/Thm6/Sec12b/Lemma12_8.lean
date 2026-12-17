@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Lemma12_8Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -38,7 +40,7 @@ theorem part_b4 (h : HBase G x S T P Q Rd F) (hz : HZ T P z) (h127 : After127 G 
   have hsq : s * s ∈ Q := hexp s hsT (fun p hp => hsc p (h.T_le_S (h.P_le_T hp)))
   rw [h127.Q_eq] at hsq
   have hs2 : s * s = 1 := by
-    rcases zpowers_sq_cases h.x_sq hsq with h1 | h1
+    rcases mem_zpowers_involution h.x_sq hsq with h1 | h1
     · exact h1
     · exfalso
       apply haT

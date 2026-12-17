@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Local.P34S5Bal
 public import CFSG.GH74.GLS.Stage2.Local.P34S5A
 public import CFSG.GH74.GLS.Stage2.Local.P34S5Jbar
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,7 +24,7 @@ theorem frattini_involution {N J : Subgroup G} (hJN : J ≤ N) (hnorm : ∀ n �
   have hu : n * u₀ * n⁻¹ ∈ J := hnorm n hn u₀ hu₀
   have hu2 : orderOf (n * u₀ * n⁻¹) = 2 := by
     rw [← hu₀2]
-    exact (orderOf_eq_of_isConj' (isConj_iff.2 ⟨n, rfl⟩)).symm
+    exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class (isConj_iff.2 ⟨n, rfl⟩)).symm
   obtain ⟨j, hj, hjn⟩ := hone _ hu hu2
   refine ⟨j, hj, j⁻¹ * n, Subgroup.mem_inf.2 ⟨N.mul_mem (N.inv_mem (hJN hj)) hn, ?_⟩, by group⟩
   rw [Subgroup.mem_centralizer_singleton_iff]
@@ -103,7 +105,7 @@ theorem centralizer_ne_top_of_nonCentral {x : G} (hx : IsNonCentralInvolution x)
     centralizer ({x} : Set G) ≠ ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro htop
-  obtain ⟨Q, hQ⟩ := (isPGroup_zpowers_of_orderOf_eq_two hx.1).exists_le_sylow
+  obtain ⟨Q, hQ⟩ := (isPGroup_zpowers_of_two hx.1).exists_le_sylow
   refine hx.2 ⟨hx.1, Q, hQ (mem_zpowers x), fun s _ => ?_⟩
   have hs : s ∈ centralizer ({x} : Set G) := htop ▸ Subgroup.mem_top s
   exact Subgroup.mem_centralizer_singleton_iff.1 hs

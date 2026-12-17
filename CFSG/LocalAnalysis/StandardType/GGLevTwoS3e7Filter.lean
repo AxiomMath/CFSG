@@ -40,9 +40,6 @@ abbrev levTwoS3e7_sideOK (m s : ℕ) : Prop :=
     levTwoS3e7_ipf (levTwoS3e7_roots.getD i.val []) (levTwoS3e7_roots.getD j.val []) ≠ 0 →
     s.testBit j.val = true)
 
-theorem levTwoS3e7_roots_nodup : levTwoS3e7_roots.Nodup :=
-  levTwoS3e7_keys_nodup.of_map levTwoS3e7_key
-
 theorem levTwoS3e7_getD_inj {i j : ℕ} (hi : i < 126) (hj : j < 126)
     (h : levTwoS3e7_roots.getD i [] = levTwoS3e7_roots.getD j []) : i = j := by
   have hlen : levTwoS3e7_roots.length = 126 := levTwoS3e7_roots_length
@@ -51,7 +48,7 @@ theorem levTwoS3e7_getD_inj {i j : ℕ} (hi : i < 126) (hj : j < 126)
   have h' : levTwoS3e7_roots[i] = levTwoS3e7_roots[j] := by
     rw [← List.getD_eq_getElem _ _ hi', ← List.getD_eq_getElem _ _ hj']
     exact h
-  exact (List.Nodup.getElem_inj levTwoS3e7_roots_nodup).mp h'
+  exact (List.Nodup.getElem_inj levTwoS3e7_hnodup).mp h'
 
 theorem levTwoS3e7_roots_all_length :
     levTwoS3e7_roots.all (fun v => decide (v.length = Tag.rank Tag.E7)) = true := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.GriessSchurMultipliersMilestoneDefs
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -8,16 +9,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 
 open CFSG.Open
 open scoped commutatorElement
-
-theorem i1021_commutatorElement_mul_mul {Q : Type*} [Group Q] {a b z₁ z₂ : Q} (h1b : Commute z₁ b)
-    (h12 : Commute z₁ z₂) (h2a : Commute z₂ a) : ⁅a * z₁, b * z₂⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev, mul_inv_rev]
-  have e1 : z₁ * (b * z₂) = b * z₂ * z₁ := (h1b.mul_right h12).eq
-  have e2 : z₂ * a⁻¹ = a⁻¹ * z₂ := h2a.inv_right.eq
-  calc a * z₁ * (b * z₂) * (z₁⁻¹ * a⁻¹) * (z₂⁻¹ * b⁻¹)
-      = a * (z₁ * (b * z₂)) * z₁⁻¹ * a⁻¹ * z₂⁻¹ * b⁻¹ := by group
-    _ = a * b * (z₂ * a⁻¹) * z₂⁻¹ * b⁻¹ := by rw [e1]; group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [e2]; group
 
 theorem i1021_exists_surj_hopf {X Y : Type} [Group X] [Group Y] (π : Y →* X)
     (hπ : Function.Surjective π) (hcen : π.ker ≤ Subgroup.center Y)
@@ -70,7 +61,7 @@ theorem i1021_exists_surj_hopf {X Y : Type} [Group X] [Group Y] (π : Y →* X)
     intro a _ b _
     obtain ⟨u, c, hc, rfl⟩ := hsup a
     obtain ⟨v, c', hc', rfl⟩ := hsup b
-    rw [i1021_commutatorElement_mul_mul (hC c hc _) (hC c hc c') (hC c' hc' _)]
+    rw [commutatorElement_mul_mul (hC c hc _) (hC c hc c') (hC c' hc' _)]
     refine ⟨⁅u, v⁆, ?_, map_commutatorElement φ u v⟩
     rw [commutator_def]
     exact Subgroup.commutator_mem_commutator (H₁ := (⊤ : Subgroup (FreeGroup X)))

@@ -27,15 +27,6 @@ private theorem torus_comm_torus (c : Fˣ) {y : ModGL τ F} (hy : y ∈ torusGro
   obtain ⟨b, hb, -⟩ := hH y hy
   rw [ha, hb, ← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
 
-private theorem torus_comm_pinnedX {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (h0 : α (iθ τ) = 0)
-    (c : Fˣ) (z : F) :
-    rootTorusSL2 τ F (highRoot τ) c * pinnedX τ F α z =
-      pinnedX τ F α z * rootTorusSL2 τ F (highRoot τ) c := by
-  have h := ScalarTorusAux.torus_conj_pinnedX (isRoot_highRoot τ) hα c z
-  rw [iform_highRoot_apply τ α, h0, mul_zero, mul_zero, Int.zero_ediv, zpow_zero, Units.val_one,
-    one_mul] at h
-  exact mul_inv_eq_iff_eq_mul.1 h
-
 variable (τ F) in
 private def goodSub (g : ModGL τ F) (c : F) : Subgroup (ModGL τ F) where
   carrier := {q | q ∈ Qθ τ F ∧ g * q * g⁻¹ ∈ Qθ τ F ∧
@@ -119,42 +110,6 @@ theorem exists_scalarTorus_central {a : F} (ha : a ≠ 0) :
   · exact (Qθ_le_goodSub (Units.mk0 a ha) hq).2
 
 end Field
-
-theorem mem_range_algebraMap_of_pow_card {K L : Type} [Field K] [Finite K] [Field L] [Algebra K L]
-    {x : L} (hx : x ^ Nat.card K = x) : x ∈ Set.range (algebraMap K L) := by
-  classical
-  have := Fintype.ofFinite K
-  have hq : 1 < Nat.card K := Finite.one_lt_card
-  have hP0 : (Polynomial.X ^ Nat.card K - Polynomial.X : Polynomial L) ≠ 0 :=
-    Polynomial.X_pow_sub_X_ne_zero hq
-  have hdeg : (Polynomial.X ^ Nat.card K - Polynomial.X : Polynomial L).natDegree =
-      Nat.card K := Polynomial.natDegree_X_pow_sub_X hq
-  have hroot : ∀ y : L, y ^ Nat.card K = y →
-      y ∈ (Polynomial.X ^ Nat.card K - Polynomial.X : Polynomial L).roots.toFinset := by
-    intro y hy
-    rw [Multiset.mem_toFinset, Polynomial.mem_roots hP0, Polynomial.IsRoot.def]
-    simp only [Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X]
-    rw [hy, sub_self]
-  have hSc : (Finset.univ.image (algebraMap K L)).card = Nat.card K := by
-    rw [Finset.card_image_of_injective _ (algebraMap K L).injective, Finset.card_univ,
-      ← Nat.card_eq_fintype_card]
-  have hSsub : Finset.univ.image (algebraMap K L) ⊆
-      (Polynomial.X ^ Nat.card K - Polynomial.X : Polynomial L).roots.toFinset := by
-    intro y hy
-    obtain ⟨t, -, rfl⟩ := Finset.mem_image.1 hy
-    refine hroot _ ?_
-    rw [← map_pow, Nat.card_eq_fintype_card, FiniteField.pow_card]
-  have hle : (Polynomial.X ^ Nat.card K - Polynomial.X : Polynomial L).roots.toFinset.card ≤
-      (Finset.univ.image (algebraMap K L)).card :=
-    calc _ ≤ Multiset.card (Polynomial.X ^ Nat.card K - Polynomial.X : Polynomial L).roots :=
-          Multiset.toFinset_card_le _
-      _ ≤ (Polynomial.X ^ Nat.card K - Polynomial.X : Polynomial L).natDegree :=
-          Polynomial.card_roots' _
-      _ = _ := by rw [hdeg, hSc]
-  have hxmem := hroot x hx
-  rw [← Finset.eq_of_subset_of_card_le hSsub hle] at hxmem
-  obtain ⟨t, -, ht⟩ := Finset.mem_image.1 hxmem
-  exact ⟨t, ht⟩
 
 end CoordsAux
 

@@ -54,7 +54,7 @@ theorem not_isSolvable_posWeylGroup [CharP K 2] (hK4 : ∃ s : Finset K, s.card 
     rw [hrange]
     refine (Subgroup.closure_le _).2 ?_
     rintro _ (⟨c, rfl⟩ | ⟨c, rfl⟩)
-    · exact posUnipotent_le_posWeylGroup i (xUnit_mem_posUnipotent i c)
+    · exact posUnipotent_le_posWeylGroup i (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent i c)
     · exact yUnit_mem_posWeylGroup i c
   have hr : Group.IsSolvable ↥ρ.range :=
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)

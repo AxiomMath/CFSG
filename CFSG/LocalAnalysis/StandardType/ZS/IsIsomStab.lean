@@ -255,13 +255,13 @@ theorem two_mul_natCard_stabilizer_dvd [Module.Finite (ZMod p) U] (hp : p ≠ 2)
     rw [smul_smul, hn2]
     simp
   have heven : 2 ∣ Nat.card (MulAction.orbit ↥O x) := by
-    have h2supp : 2 ∣ (hτ.toPerm τ).support.card := by
-      refine Equiv.Perm.two_dvd_card_support ?_
+    have h2supp : 2 ∣ (hτ.toPerm τ).supportFinset.card := by
+      refine Equiv.Perm.two_dvd_card_supportFinset ?_
       ext v
       exact congrArg Subtype.val (hτ v)
-    have hsupp : (hτ.toPerm τ).support = Finset.univ := by
+    have hsupp : (hτ.toPerm τ).supportFinset = Finset.univ := by
       ext v
-      simp only [Finset.mem_univ, iff_true, Equiv.Perm.mem_support]
+      simp only [Finset.mem_univ, iff_true, Equiv.Perm.mem_supportFinset_iff]
       intro hv
       apply hX v
       have hv' : n • (v : U) = (v : U) := congrArg Subtype.val hv

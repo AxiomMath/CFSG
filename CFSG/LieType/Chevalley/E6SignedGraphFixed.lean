@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.ExactNormalFormE
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -44,15 +45,11 @@ theorem conjP_yUnit
       yUnit TwistTag.E6.tag K (TwistTag.E6.perm i) c :=
   diagramMap_mul_yUnit_mul_inv TwistTag.E6 K i c
 
-theorem conj_mul_mul {G : Type*} [Group G] (p a b c : G) :
-    p * (a * b * c) * p⁻¹ = (p * a * p⁻¹) * (p * b * p⁻¹) * (p * c * p⁻¹) := by
-  group
-
 theorem conjP_weylElt
     (i : Fin TwistTag.E6.tag.rank) :
     diagramMap TwistTag.E6 K * weylElt TwistTag.E6.tag K i 1 * (diagramMap TwistTag.E6 K)⁻¹ =
       weylElt TwistTag.E6.tag K (TwistTag.E6.perm i) 1 := by
-  rw [weylElt_eq_xUnit_mul, weylElt_eq_xUnit_mul, conj_mul_mul, conjP_xUnit, conjP_yUnit]
+  rw [weylElt_eq_xUnit_mul, weylElt_eq_xUnit_mul, conj_mul3, conjP_xUnit, conjP_yUnit]
 
 theorem conjD_xUnit
     (i : Fin TwistTag.E6.tag.rank) (c : K) :
@@ -84,7 +81,7 @@ theorem conjD_weylElt_of_ne
     {i : Fin TwistTag.E6.tag.rank} (hi : i ≠ ⟨1, by decide⟩) :
     rootDiagUnit TwistTag.E6.tag (signTuple K) * weylElt TwistTag.E6.tag K i 1 *
         (rootDiagUnit TwistTag.E6.tag (signTuple K))⁻¹ = weylElt TwistTag.E6.tag K i 1 := by
-  rw [weylElt_eq_xUnit_mul, conj_mul_mul, conjD_xUnit_of_ne hi, conjD_yUnit_of_ne hi]
+  rw [weylElt_eq_xUnit_mul, conj_mul3, conjD_xUnit_of_ne hi, conjD_yUnit_of_ne hi]
 
 theorem commute_twistA_of_conj {g : ModGL TwistTag.E6.tag K}
     (hP : diagramMap TwistTag.E6 K * g * (diagramMap TwistTag.E6 K)⁻¹ = g)

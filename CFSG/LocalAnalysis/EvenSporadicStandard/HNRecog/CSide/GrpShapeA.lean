@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.CSide.GrpShapeBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 @[expose] public section
 
@@ -18,7 +22,7 @@ private theorem cSideShape_baseEmb_fst {p : ℕ} (hp : p = 3 ∨ p = 5)
     IsShapeZpTimesA5 p
       ↥(Subgroup.centralizer ({A5WrTwo.baseEmb (x, 1)} : Set A5WrTwo)) := by
   have : Finite A5WrTwo :=
-    Nat.finite_of_card_ne_zero (by rw [cSideShape_natCard_A5WrTwo]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [Section3.card_A5WrTwo_eq]; norm_num)
   have hCx' : Nat.card ↥(Subgroup.centralizer
       ({x} : Set (alternatingGroup (Fin 5)))) = p := cSideShape_card_centralizer_a5 hp hx
   let Cx : Subgroup (alternatingGroup (Fin 5)) :=
@@ -52,7 +56,7 @@ private theorem cSideShape_baseEmb_fst {p : ℕ} (hp : p = 3 ∨ p = 5)
     dsimp only [M]
     rw [Subgroup.card_map_of_injective A5WrTwo.baseEmb_injective,
       Nat.card_congr (Subgroup.prodEquiv Cx ⊤).toEquiv, Nat.card_prod]
-    rw [hCx, Subgroup.card_top, cSideShape_natCard_A5]
+    rw [hCx, Subgroup.card_top, card_alternatingGroup_fin_five]
   have hM : M = Subgroup.centralizer ({A5WrTwo.baseEmb (x, 1)} : Set A5WrTwo) :=
     Subgroup.eq_of_le_of_card_ge hle (by rw [hCbase, hMcard])
   have eZp : ↥Cx ≃* Z p := cSideShape_centralizerMulEquiv (x := x) hp hCx'
@@ -76,7 +80,7 @@ private theorem cSideShape_baseEmb_same {p : ℕ} (hp : p = 3 ∨ p = 5)
     IsShapeZpWrTwo p
       ↥(Subgroup.centralizer ({A5WrTwo.baseEmb (x, x)} : Set A5WrTwo)) := by
   have : Finite A5WrTwo :=
-    Nat.finite_of_card_ne_zero (by rw [cSideShape_natCard_A5WrTwo]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [Section3.card_A5WrTwo_eq]; norm_num)
   have hCx' : Nat.card ↥(Subgroup.centralizer
       ({x} : Set (alternatingGroup (Fin 5)))) = p := cSideShape_card_centralizer_a5 hp hx
   let Cx : Subgroup (alternatingGroup (Fin 5)) :=
@@ -100,11 +104,11 @@ private theorem cSideShape_baseEmb_same {p : ℕ} (hp : p = 3 ∨ p = 5)
               else (κ (g (Multiplicative.ofAdd 1)), κ (g 1))) =
             (κ (f 1 * g (r⁻¹ * 1)),
               κ (f (Multiplicative.ofAdd 1) * g (r⁻¹ * Multiplicative.ofAdd 1))) := by
-          rcases cSideShape_coord_cases r with rfl | rfl
+          rcases zmodTwo_cases r with rfl | rfl
           · dsimp only [κ]
             simp [map_mul]
           · dsimp only [κ]
-            simp [cSideShape_sigma_inv, cSideShape_sigma_mul_self, map_mul]
+            simp [cSideShape_sigma_inv, ofAdd_one_mul_self, map_mul]
         have hcomm : cSideShape_t r * A5WrTwo.baseEmb (κ (g 1), κ (g (Multiplicative.ofAdd 1))) =
             A5WrTwo.baseEmb (if r = 1 then (κ (g 1), κ (g (Multiplicative.ofAdd 1)))
               else (κ (g (Multiplicative.ofAdd 1)), κ (g 1))) * cSideShape_t r :=
@@ -165,7 +169,7 @@ private theorem cSideShape_baseEmb_same {p : ℕ} (hp : p = 3 ∨ p = 5)
         rw [hright] at h1
         exact mul_right_cancel h1
       have hpair := A5WrTwo.baseEmb_injective hbase
-      rcases cSideShape_coord_cases q with rfl | rfl
+      rcases zmodTwo_cases q with rfl | rfl
       · exact ι.injective (Subtype.ext (congrArg Prod.fst hpair))
       · exact ι.injective (Subtype.ext (congrArg Prod.snd hpair))
     · exact hright

@@ -20,12 +20,6 @@ theorem card_coreMod_eight : Nat.card (G6.coreMod 8) = 128 := by
   rw [this, Nat.card_eq_fintype_card, Fintype.card_subtype]
   decide +kernel
 
-theorem sq_eq_one_permMod {n : ℕ} (x : G6.PermMod n) : x ^ 2 = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  simp only [pow_two, toAdd_mul, Pi.add_apply, toAdd_one, Pi.zero_apply]
-  exact CharTwo.add_self_eq_zero _
-
 theorem card_ker_le_two :
     Nat.card ↥((Subgroup.zpowers (G6.allOnes 8) ⊓ G6.coreMod 8).subgroupOf (G6.coreMod 8)) ≤ 2 := by
   have hord : orderOf (G6.allOnes 8) ≤ 2 := by

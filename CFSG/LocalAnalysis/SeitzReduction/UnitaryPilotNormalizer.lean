@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotOuter
 import CFSG.GroupTheory.OddKernelImage
+import CFSG.Shared.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealization
 
 public section
 

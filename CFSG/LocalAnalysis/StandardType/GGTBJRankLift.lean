@@ -55,7 +55,7 @@ private theorem l48tR_succ_le {G : Type} [Group G] [Finite G] {L : Subgroup G} {
     apply hx1
     rw [← hex, he1]
     rfl
-  obtain ⟨hab, hcard'⟩ := isElemAbelian_sup_zpowers_of_card hp hE' (k := k)
+  obtain ⟨hab, hcard'⟩ := LocalAnalysis.GLTheoremA.isElemAbelian_sup_zpowers_of_card hp hE' (k := k)
     (by rw [hE'card, hcard]) hx3 hxE hcomm
   have hxU : x ∈ Subgroup.centralizer (U.map L.subtype : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -78,7 +78,7 @@ private theorem l48tR_exists_twoGroup {Y : Type} [Group Y] [Finite Y]
     exact hcon ⟨T, hT, hT2⟩
   have h0 : LargeEvenTwoLocalRank 3 Y = 0 := by
     show CFSG.Open.twoLocalPrimeRank 3 Y = 0
-    rw [CFSG.Open.twoLocalPrimeRank, hempty, csSup_empty]
+    rw [CFSG.Open.twoLocalPrimeRank, hempty, sSup_empty]
     rfl
   omega
 

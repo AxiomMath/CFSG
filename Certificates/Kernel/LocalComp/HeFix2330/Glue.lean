@@ -7,6 +7,8 @@ public import CFSG.Certificates.Kernel.MaxD2.Basic
 public import CFSG.Certificates.Kernel.L34KSnd.Tab
 public import Certificates.Kernel.LocalComp.HePtW
 public import Certificates.Kernel.SporSch.HeT.B2114
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -31,7 +33,7 @@ theorem pg_H (w : List Nat) {x : Nat} (hx : x < 8330) :
 
 theorem c1T {k : Nat} (hk : k < 9) :
     hfC1Tabs[k]! = unpack 8330 14 (CertificateChecks.KernelSporSch.HeB14.C1 k) := by
-  rw [hfC1Tabs, ofFn_get _ hk]
+  rw [hfC1Tabs, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk]
   exact (CertificateChecks.KernelSporSch.HeB14.C1_word hk).1
 
 theorem c1can {j : Nat} (hj : j < 9) : cn (CertificateChecks.KernelSporSch.HeB14.C1 j) = true ∧
@@ -119,9 +121,6 @@ theorem cmp {p q : Nat} (hp : cn p = true) (hq : cn q = true) :
 theorem cnpc {p q : Nat} (hp : cn p = true) (hq : cn q = true) : cn (pc p q) = true :=
   canonK_pcomp hp hq
 
-theorem hidT : idTab 8330 = unpack 8330 14 (pidn 8330 14) := by
-  rw [CFSG.KC.PermTool.idTab_eq, hidA]
-
 theorem ne_id {p : Nat} (hp : cn p = true) (h : Nat.beq p (pidn 8330 14) = false) :
     unpack 8330 14 p ≠ idTab 8330 := by
   intro e
@@ -180,11 +179,9 @@ theorem oparts :(∀ i < 2, Nat.beq (H (hfRep 7 (hfOrd7Words.getD i []))) (pidn 
       exacts [kO30, kO31, kO32]
     exact ord_parts (o3lt i hi) g
 
-theorem hidT42 : idTab 42 = unpack 42 6 (pidn 42 6) := He2276.idTab_eq
-
 theorem hx {w : List Nat} (h : ∀ j ∈ w, j < 9) :
     hfCTab42 w = unpack 42 6 (X w) ∧ canonK 42 6 (mask 6) (42 * 6) (X w) = true :=
-  ⟨CFSG.KC.PermTool.wordTabS_unpack He2276.idc.1 hidT42 w (fun k hk => (He2276.x_get (h k hk)).2)
+  ⟨CFSG.KC.PermTool.wordTabS_unpack He2276.idc.1 CertificateChecks.KernelSpor.He2276.idTab_eq w (fun k hk => (He2276.x_get (h k hk)).2)
     (fun k hk => (He2276.x_get (h k hk)).1),
     CFSG.KC.PermTool.canonK_wordTabK He2276.idc.1 w fun k hk => (He2276.x_get (h k hk)).2⟩
 
@@ -238,7 +235,7 @@ theorem gensC : GensOK 42 6 HCE.k HCE.G hfCommTabs42 := by
   have h1 : 2 * i < 6 := by omega
   have h2 : 2 * i + 1 < 6 := by omega
   refine ⟨?_, (gparts.2.2.2.1 i hi).2⟩
-  rw [(gparts.2.2.2.1 i hi).1, hfCommTabs42, ofFn_get _ hi]
+  rw [(gparts.2.2.2.1 i hi).1, hfCommTabs42, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi]
   dsimp only
   unfold commTab
   have a := (hx (clt _ h1)).2
@@ -256,14 +253,14 @@ theorem gensS : GensOK 42 6 HSE.k HSE.G hfOrd7Tabs42 := by
   refine ⟨by rw [gparts.2.1]; rfl, fun i hi => ?_⟩
   rw [gparts.2.1] at hi
   refine ⟨?_, (gparts.2.2.2.2.1 i hi).2⟩
-  rw [(gparts.2.2.2.2.1 i hi).1, hfOrd7Tabs42, ofFn_get _ hi]
+  rw [(gparts.2.2.2.2.1 i hi).1, hfOrd7Tabs42, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi]
   exact (hx (o7lt i hi)).1
 
 theorem gensT : GensOK 42 6 HTE.k HTE.G hfOrd3Tabs42 := by
   refine ⟨by rw [gparts.2.2.1]; rfl, fun i hi => ?_⟩
   rw [gparts.2.2.1] at hi
   refine ⟨?_, (gparts.2.2.2.2.2 i hi).2⟩
-  rw [(gparts.2.2.2.2.2 i hi).1, hfOrd3Tabs42, ofFn_get _ hi]
+  rw [(gparts.2.2.2.2.2 i hi).1, hfOrd3Tabs42, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi]
   exact (hx (o3lt i hi)).1
 
 theorem hd : penumHdK (pidn 42 6) HCE.cnt 10752 HCE.T HCE.PL = true ∧
@@ -369,7 +366,7 @@ theorem check :
     · rw [h1.1]
       exact ne_id h1.2 (oparts.2 i hi).2
   · refine ⟨?_, ?_⟩
-    · rw [(xinv hi).1, (hx (clt i hi)).1, cmp42 (xinv hi).2 (hx (clt i hi)).2, hidT42,
+    · rw [(xinv hi).1, (hx (clt i hi)).1, cmp42 (xinv hi).2 (hx (clt i hi)).2, CertificateChecks.KernelSpor.He2276.idTab_eq,
         Nat.eq_of_beq_eq_true (cparts hi).2]
     · rw [(xinv hi).1]
       exact CFSG.KS.MaxD2.size_u _

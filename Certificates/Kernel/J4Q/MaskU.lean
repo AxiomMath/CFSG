@@ -44,8 +44,6 @@ theorem pcSeq_lt_chk : decide (∀ e ∈ List.range 1024, ∀ i ∈ pcSeq e, i <
 theorem pcSeq_lt : ∀ e < 1024, ∀ i ∈ pcSeq e, i < 4 :=
   fun e he => of_decide_eq_true pcSeq_lt_chk e (List.mem_range.2 he)
 
-theorem e_split (e : Nat) : 32 * (e / 32) + e % 32 = e := Nat.div_add_mod e 32
-
 theorem div32_lt {e : Nat} (he : e < 1024) : e / 32 < 32 := Nat.div_lt_of_lt_mul (by omega)
 
 theorem chunk_spec {f : Nat → Nat → Bool} (h : ∀ k < 32, CFSG.KC.Enum.allN 32 (f k) = true)
@@ -71,7 +69,7 @@ theorem tab_eq {e : Nat} (he : e < 1024) : seqT (pcSeq e) = mkTL.getD e [] := by
   rw [seqT_eq (pcSeq_lt e he)]
   have h := chunk_spec (f := fun k j => decide (mkSeq (pcSeq (32 * k + j)) = mkTL.getD (32 * k + j) []))
     TLC.all he
-  simp only [e_split] at h
+  simp only [CertificateChecks.KernelJ4Q.mkSplit] at h
   exact of_decide_eq_true h
 
 theorem tabL_eq : tabL = mkTL := by

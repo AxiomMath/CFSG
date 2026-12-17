@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P22uj
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846a
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.JankoOne
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore_2
 
 public section
 
@@ -26,7 +28,7 @@ theorem uc22s217v_mem_centralizer_barImage {M L : Subgroup G} (hL : L ∈ calC M
   intro y hy
   obtain ⟨m, hmL, rfl⟩ := uc22p21c_mem_barImage.1 hy
   have h0 : (⟨a, haM⟩ * m * ⟨a, haM⟩⁻¹ * m⁻¹ : ↥M) ∈ CFSG.pCore 2 ↥M :=
-    (CFSG.mem_openPCoreOf_iff _).1 (uc22p21c_pCoreOf_le_of_subnormal hL.1 (ha.2 m hmL))
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).1 (PartOne.Section8.r873s52_pCoreOf_le_pCoreOf_of_isSubnormal hL.1 (ha.2 m hmL))
   have h1 : uc22p21cPi M (⟨a, haM⟩ * m * ⟨a, haM⟩⁻¹ * m⁻¹) = 1 := by
     rw [← MonoidHom.mem_ker, QuotientGroup.ker_mk']
     exact h0
@@ -54,7 +56,7 @@ theorem uc22s217v_exists_centralizesBar_le {L A : Subgroup G} (hJ1 : IsJ1 (Bar2 
     exact hR
   have hj1 : j ≤ 1 := by
     by_contra h
-    exact uc22s217v_not_sq_dvd hp hp2 ((pow_dvd_pow p (by omega)).trans hR')
+    exact not_sq_dvd_J1 hp hp2 ((pow_dvd_pow p (by omega)).trans hR')
   refine ⟨f.ker.map A.subtype, Subgroup.map_subtype_le _, ?_, ?_⟩
   · have hpj : p ^ j ≤ p := (Nat.pow_le_pow_right hp.pos hj1).trans_eq (pow_one p)
     calc Nat.card A = Nat.card f.ker * Nat.card f.range := hkr.symm
@@ -99,8 +101,8 @@ theorem uc22s217v_exists_elemAbelian_centralizer {M A : Subgroup G} {W₁ W₂ :
     fun a ha => hcomm a (zpowers_le.2 hy₁W ha) y₂ hy₂W
   obtain ⟨Eb, hEb⟩ : ∃ Eb : Subgroup (Bar2 M), Eb = zpowers y₁ ⊔ zpowers y₂ := ⟨_, rfl⟩
   rw [← hEb] at hEbel hEbcard
-  have hy₁E : y₁ ∈ Eb := by rw [hEb]; exact mem_sup_left (mem_zpowers y₁)
-  have hy₂E : y₂ ∈ Eb := by rw [hEb]; exact mem_sup_right (mem_zpowers y₂)
+  have hy₁E : y₁ ∈ Eb := by rw [hEb]; exact Subgroup.mem_sup_left (mem_zpowers y₁)
+  have hy₂E : y₂ ∈ Eb := by rw [hEb]; exact Subgroup.mem_sup_right (mem_zpowers y₂)
   have hAE : ∀ a (ha : a ∈ A), uc22p21cPi M ⟨a, hAM ha⟩ ∈ centralizer (Eb : Set (Bar2 M)) := by
     intro a ha
     have hcE : Eb ≤ centralizer ({uc22p21cPi M ⟨a, hAM ha⟩} : Set (Bar2 M)) := by
@@ -113,7 +115,7 @@ theorem uc22s217v_exists_elemAbelian_centralizer {M A : Subgroup G} {W₁ W₂ :
     uc22ine229_mem_normalizer_barPreimage (x := ⟨a, hAM ha⟩)
       (Subgroup.centralizer_le_normalizer _ (hAE a ha))
   have hYp : ¬ p ∣ Nat.card (barPreimage M Eb) := by
-    obtain ⟨a, ha⟩ := (uc22p21c_isPGroup_pCoreOf M).exists_card_eq
+    obtain ⟨a, ha⟩ := (Quasithin.H13.I1277.pcore_isPGroup M).exists_card_eq
     rw [uc22p22u_card_barPreimage, hEbcard, ha]
     intro h
     rcases (Nat.Prime.dvd_mul hp).1 h with h | h
@@ -127,7 +129,7 @@ theorem uc22s217v_exists_elemAbelian_centralizer {M A : Subgroup G} {W₁ W₂ :
     exact uc22ine229_barImage_map_sylow hEbel.isPGroup S
   have hEM : E ≤ M := by
     rw [hE]
-    exact (map_subtype_le _).trans (uc22p21c_barPreimage_le M Eb)
+    exact (map_subtype_le _).trans (PartTwo.s13_barPreimage_le M Eb)
   have hEr : IsPGroup r E := by
     rw [hE]
     exact S.isPGroup.map _
@@ -135,9 +137,9 @@ theorem uc22s217v_exists_elemAbelian_centralizer {M A : Subgroup G} {W₁ W₂ :
     rw [QuotientGroup.ker_mk']
     refine Subgroup.disjoint_def.2 fun {x} hxE hxO => Subtype.ext ?_
     exact UC6S846.eq_one_of_mem_isPGroup_of_mem_isPGroup hr hr2 hEr
-      (uc22p21c_isPGroup_pCoreOf M) (Subgroup.mem_subgroupOf.1 hxE) ⟨x, hxO, rfl⟩
+      (Quasithin.H13.I1277.pcore_isPGroup M) (Subgroup.mem_subgroupOf.1 hxE) ⟨x, hxO, rfl⟩
   have hcardE : Nat.card E = r ^ 2 := by
-    rw [← hEbcard, ← hbar, barImage, UC6S846.card_map_of_disjoint_ker _ _ hdisj]
+    rw [← hEbcard, ← hbar, barImage, RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint _ _ hdisj]
     exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEM).toEquiv).symm
   have hEel : IsElemAbelian r E := by
     have h1 : IsElemAbelian r (barImage M E) := by rw [hbar]; exact hEbel
@@ -159,7 +161,7 @@ theorem uc22s217v_exists_elemAbelian_centralizer {M A : Subgroup G} {W₁ W₂ :
     have haeE : a * e * a⁻¹ * e⁻¹ ∈ E :=
       mul_mem ((mem_normalizer_iff.1 (hAN ha) e).1 he) (inv_mem he)
     exact (mul_inv_eq_iff_eq_mul.1 (mul_inv_eq_one.1
-      (UC6S846.eq_one_of_mem_isPGroup_of_mem_isPGroup hr hr2 hEr (uc22p21c_isPGroup_pCoreOf M)
+      (UC6S846.eq_one_of_mem_isPGroup_of_mem_isPGroup hr hr2 hEr (Quasithin.H13.I1277.pcore_isPGroup M)
         haeE hae))).symm
   refine ⟨E, hEM, hEel, hcardE, hAcE, fun R hRM hRr hER e he => ?_⟩
   rw [mem_centralizer_iff]
@@ -172,7 +174,7 @@ theorem uc22s217v_exists_elemAbelian_centralizer {M A : Subgroup G} {W₁ W₂ :
   have hcR : uc22p21cPi M ⟨x, hxM⟩ ∈ barImage M R := uc22p21c_mem_barImage.2 ⟨_, hx, rfl⟩
   have hEbR : Eb ≤ barImage M R := by
     rw [← hbar]
-    exact uc22p22u_barImage_mono hER
+    exact barImage_mono hER
   have h₁ := uc22ine229_commute_of_pRank_le_one hW₁.1 hRb hy₁W (hEbR hy₁E) hy₁o hcR
     (mem_inf.1 hcN).1
   have h₂ := uc22ine229_commute_of_pRank_le_one hW₂.1 hRb hy₂W (hEbR hy₂E) hy₂o hcR
@@ -191,7 +193,7 @@ theorem uc22s217v_exists_elemAbelian_centralizer {M A : Subgroup G} {W₁ W₂ :
   have hxeR : x * e * x⁻¹ * e⁻¹ ∈ R :=
     mul_mem (mul_mem (mul_mem hx (hER he)) (inv_mem hx)) (inv_mem (hER he))
   exact mul_inv_eq_iff_eq_mul.1 (mul_inv_eq_one.1
-    (UC6S846.eq_one_of_mem_isPGroup_of_mem_isPGroup hr hr2 hRr (uc22p21c_isPGroup_pCoreOf M) hxeR
+    (UC6S846.eq_one_of_mem_isPGroup_of_mem_isPGroup hr hr2 hRr (Quasithin.H13.I1277.pcore_isPGroup M) hxeR
       hxe))
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

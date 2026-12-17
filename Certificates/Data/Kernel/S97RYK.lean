@@ -141,3 +141,17 @@ open CFSG.LargeExtraspecial.S11.PairCheck
 end CFSG.KC.S97RYK
 
 end
+
+namespace CFSG.KC.S97RYK
+
+public theorem strictK_eq {α : Type} (y : Nat) (k : Nat → α) : strictK y k = k y := by
+  cases y <;> rfl
+
+end CFSG.KC.S97RYK
+
+namespace CFSG.KC.S97RYK
+
+public theorem bIfK_eq {α : Type} (c : Bool) (t e : α) : bIfK c t e = if c then t else e := by
+  cases c <;> rfl
+
+end CFSG.KC.S97RYK

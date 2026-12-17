@@ -6,6 +6,8 @@ public import CFSG.Quasithin.H13.NQRigidWMGroups
 import CFSG.Quasithin.EmptyFaithful.S1565M7
 public import CFSG.Quasithin.EmptyFaithful.S153MTwoData
 public import CFSG.Quasithin.EmptyFaithful.S146xB2Excl
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -17,26 +19,6 @@ open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin
 namespace FFTwo
 
 section Orders
-
-theorem two_pow_mul_odd_inj {a b u w : ℕ} (hu : Odd u) (hw : Odd w)
-    (h : 2 ^ a * u = 2 ^ b * w) : a = b := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hu0 : u ≠ 0 := by rintro rfl; exact (Nat.not_odd_zero hu)
-  have hw0 : w ≠ 0 := by rintro rfl; exact (Nat.not_odd_zero hw)
-  have hu2 : ¬ 2 ∣ u := by have := Nat.odd_iff.mp hu; omega
-  have hw2 : ¬ 2 ∣ w := by have := Nat.odd_iff.mp hw; omega
-  have h1 := congrArg (multiplicity 2) h
-  rw [Nat.multiplicity_mul (by positivity) hu0, Nat.multiplicity_mul (by positivity) hw0,
-    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd hu2, multiplicity_eq_zero_of_not_dvd hw2] at h1
-  simpa using h1
-
-theorem odd_two_pow_sub_one {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k - 1) := by
-  have h2 : 2 ≤ 2 ^ k := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
-  obtain ⟨c, hc⟩ : ∃ c, 2 ^ k = 2 * c := ⟨2 ^ (k - 1), by rw [← pow_succ']; congr 1; omega⟩
-  exact ⟨c - 1, by omega⟩
 
 theorem le_card_sl3 {m : ℕ} (hm : 1 ≤ m) :
     168 ≤ (2 ^ m) ^ 3 * (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 - 1)) := by
@@ -68,13 +50,13 @@ theorem card_sl3_ne_card_sl2 {m n : ℕ} (hm : 1 ≤ m) :
     norm_num at this
   have hodd1 : Odd (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 - 1)) := by
     rw [← pow_mul, ← pow_mul]
-    exact (odd_two_pow_sub_one (by omega)).mul (odd_two_pow_sub_one (by omega))
+    exact (odd_two_pow_sub_one' (by omega)).mul (odd_two_pow_sub_one' (by omega))
   have hodd2 : Odd ((2 ^ n) ^ 2 - 1) := by
     rw [← pow_mul]
-    exact odd_two_pow_sub_one (by omega)
+    exact odd_two_pow_sub_one' (by omega)
   have h' : 2 ^ (m * 3) * (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 - 1)) =
       2 ^ n * ((2 ^ n) ^ 2 - 1) := by rw [pow_mul]; exact h
-  have hn := two_pow_mul_odd_inj hodd1 hodd2 h'
+  have hn := eq_of_pow_mul_odd hodd1 hodd2 h'
   subst hn
   rw [Nat.mul_right_inj (by positivity), pow_mul] at h'
   set q := 2 ^ m with hqdef
@@ -115,17 +97,6 @@ section Pieces
 
 variable {V : Type} [CommGroup V] [Finite V]
 
-omit [CommGroup V] [Finite V] in
-theorem card_statedSL_two' {F : Type} [Field F] [Finite F] :
-    Nat.card ↥(StatedSL 2 F) = Nat.card F * (Nat.card F ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_statedSL_two F
-
-omit [CommGroup V] [Finite V] in
-theorem card_statedSL_three' {F : Type} [Field F] [Finite F] :
-    Nat.card ↥(StatedSL 3 F) =
-      Nat.card F ^ 3 * ((Nat.card F ^ 2 - 1) * (Nat.card F ^ 3 - 1)) :=
-  CFSG.Open.StatedAPI.card_statedSL_three F
-
 omit [Finite V] in
 theorem card_eq_of_natural {G : Subgroup (MulAut V)} {W C : Subgroup V} {d : ℕ} {K : Type}
     [Field K] [Finite K] (hR : (FFModel.nat (StatedSL d K)).Realizes G W C) :
@@ -145,7 +116,7 @@ theorem card_sl3_not_mem {K : Type} [Field K] [Finite K] {m n : ℕ} (hK : Nat.c
     have := Finite.one_lt_card (α := K)
     rw [hK] at this
     norm_num at this
-  rw [card_statedSL_three', hK]
+  rw [card_statedSL_three1527d, hK]
   rcases hc with rfl | rfl
   · exact card_sl3_ne_card_sl2 hm
   · have := le_card_sl3 hm
@@ -192,7 +163,7 @@ theorem piece_natural_or_sym {G L : Subgroup (MulAut V)} {W C : Subgroup V}
   have hG : Nat.card ↥G = 2 ^ n * ((2 ^ n) ^ 2 - 1) ∨ Nat.card ↥G = 120 := by
     rcases hf with ⟨n', F, _, _, hn', hF, ⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨m, F, _, _, hm, hmodd, hF, ⟨e⟩⟩
     · have hcardG : Nat.card ↥G = Nat.card F * (Nat.card F ^ 2 - 1) := by
-        rw [Nat.card_congr e.toEquiv, card_statedSL_two']
+        rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage4.Rest.ng_card_statedSL]
       by_cases hn1 : n' = 1
       · exfalso
         subst hn1
@@ -208,7 +179,7 @@ theorem piece_natural_or_sym {G L : Subgroup (MulAut V)} {W C : Subgroup V}
           rw [hF]
           calc 4 = 2 ^ 2 := by norm_num
             _ ≤ 2 ^ n' := Nat.pow_le_pow_right (by norm_num) (by omega)
-        have := CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_two_charTwo h4
+        have := Ch4.CentK.isSimpleGroup_statedSL2_S3 h4
         have hs : IsSimpleGroup ↥G := e.isSimpleGroup
         rw [← heq hs, hcard]
     · right
@@ -235,7 +206,7 @@ theorem piece_natural_or_sym {G L : Subgroup (MulAut V)} {W C : Subgroup V}
     · exact card_sl3_not_mem (n := n) hK (Or.inr rfl) ((card_eq_of_natural hR).symm.trans h)
   · exfalso
     have h168 : Nat.card ↥G = 168 := by
-      rw [Nat.card_congr e.toEquiv, card_statedSL_three', Nat.card_zmod]
+      rw [Nat.card_congr e.toEquiv, card_statedSL_three1527d, Nat.card_zmod]
       norm_num
     rcases hG with h | h
     · exact (card_sl2_ne hn).2 (h.symm.trans h168)
@@ -272,7 +243,7 @@ theorem TwoB56Gen.card_mul_card_fixV_le {X L₁ L₂ : Subgroup (MulAut V)} (h :
       ∀ g ∈ G, ∀ w ∈ W, g w * w⁻¹ ∈ fixV (ffJ X) := by
     intro G W W' hGJ hp hI hWW g hg w hw
     rw [← hWW]
-    exact ⟨commV_le_of_b56Piece hp (Subgroup.subset_closure ⟨g, hg, w, rfl⟩),
+    exact ⟨InternalSec.commV_le_of_b56Piece hp (Subgroup.subset_closure ⟨g, hg, w, rfl⟩),
       W.mul_mem (hI ⟨g, hGJ hg⟩ w hw) (W.inv_mem hw)⟩
   by_contra hlt
   rw [not_le] at hlt
@@ -281,7 +252,7 @@ theorem TwoB56Gen.card_mul_card_fixV_le {X L₁ L₂ : Subgroup (MulAut V)} (h :
     (Set.toFinite _) ⟨A, le_rfl, hA1⟩
   have hAmax : Nat.card ↥A * Nat.card ↥(fixV A) ≤ Nat.card ↥B * Nat.card ↥(fixV B) :=
     hmax A ⟨le_rfl, hA1⟩
-  have hBe : IsElemAbelian2 B := B6.isElemAbelian2_mono hA2 hBA
+  have hBe : IsElemAbelian2 B := CGT.PushingUpLit.BHS.isElemAbelian2_mono' hA2 hBA
   have hBoff : IsFFStarOffender X B := by
     refine ⟨hBA.trans hAX, hB0, hBe, fun B' hB' => ?_⟩
     by_cases hB'0 : B' = ⊥
@@ -289,7 +260,7 @@ theorem TwoB56Gen.card_mul_card_fixV_le {X L₁ L₂ : Subgroup (MulAut V)} (h :
       rw [B1.card_bot_mul_card_fixV]
       exact hlt.le.trans hAmax
     · exact hmax B' ⟨hB'.trans hBA, hB'0⟩
-  have hBJ : B ≤ G₁ ⊔ G₂ := hsup ▸ B6.le_ffJ hBoff
+  have hBJ : B ≤ G₁ ⊔ G₂ := hsup ▸ B19.le_ffJ hBoff
   have := card_mul_card_fixV_le_of_factors hc hinf hWsup hWinf
     (fun g hg c hc => hc g (hG₁J hg)) (fun g hg c hc => hc g (hG₂J hg))
     (hinv hG₁J hI₁) (hinv hG₂J hI₂) (hmove hG₁J hp₁ hI₂ hWinf)
@@ -343,12 +314,12 @@ theorem twoSum_of_action (hA21 : AsA21SQTKSection) (h56 : AsB56) {Hg : Type} [Gr
       2 ^ n * ((2 ^ n) ^ 2 - 1) := by
     rw [hconj, Subgroup.card_map_of_injective (MulAut.conj (ρ t)).injective, hcard₁]
   have hinf : K₁.map ρ ⊓ (K₁.map (MulAut.conj t).toMonoidHom).map ρ = ⊥ := by
-    have hs : IsSimpleGroup ↥(K₁.map ρ) := isSimpleGroup_of_psl2_or_sz (Or.inl hK)
+    have hs : IsSimpleGroup ↥(K₁.map ρ) := E2.isSimpleGroup_of_psl_or_sz (Or.inl hK)
     have hcen : Subgroup.center ↥(K₁.map ρ) = ⊥ := by
       rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center ↥(K₁.map ρ)) with h | h
       · exact h
       · exfalso
-        apply InternalSec.not_commute_of_isQuasisimple hq₁
+        apply not_commute_of_isQuasisimple1527d hq₁
         intro a ha b hb
         have hb' : (⟨b, hb⟩ : ↥(K₁.map ρ)) ∈ Subgroup.center ↥(K₁.map ρ) := h ▸ Subgroup.mem_top _
         exact (congrArg Subtype.val (Subgroup.mem_center_iff.mp hb' ⟨a, ha⟩))

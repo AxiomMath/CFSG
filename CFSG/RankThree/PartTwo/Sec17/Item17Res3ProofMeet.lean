@@ -63,7 +63,7 @@ theorem nonempty_quotient_pCore_two_equiv {L Y : Subgroup G} (hLY : L ≤ Y)
     obtain ⟨a, ha, b, hb, hab⟩ := hy
     refine ⟨⟨a, ha⟩, ?_⟩
     rw [hφ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-      Sec16.Step163Alt.mem_pCore_two_iff]
+      Quasithin.szN4_mem_pCore_iff]
     have e : (((Subgroup.inclusion hLY ⟨a, ha⟩)⁻¹ * y : ↥Y) : G) = b := by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_inclusion]
       rw [← hab]
@@ -235,7 +235,7 @@ theorem claim1724DeltaMeet_of
     hs.le_normalizer_y0.trans Subgroup.le_normalizer
   have hAD : A ≤ Subgroup.normalizer
       ((Q ⊓ Subgroup.normalizer (Y₀ : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_inf h.mem_qStar_G.prop.1.1.1.2.2 hAM
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf h.mem_qStar_G.prop.1.1.1.2.2 hAM
   have hB3 : IsPGroup 3 (A ⊓ L : Subgroup G) := hs.isE27.isPGroup.to_le inf_le_left
   have hp2 : p ≠ 2 := by
     have := h.three_lt_p

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixStepThreeCFComp
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionWitness
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneInputs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -46,7 +47,7 @@ theorem isComponentOf_inf (h : GGSixSeventeenPair p B Bs x L D J t f b L₁) :
   have hle' : ggG0 p B x L D J ⊓ Subgroup.centralizer {b} ≤
       ggM p B x L D J ⊓ Subgroup.centralizer {b} :=
     inf_le_inf_right _ Subgroup.le_normalizer
-  exact ⟨hle.trans hle', ggIsSubnormal_trans hsn
+  exact ⟨hle.trans hle', IsSubnormal.trans hsn
     (ggIsSubnormal_of_normal hle' (ggStepTwo_inf_normal _ b)), hq⟩
 
 theorem le_ggM (h : GGSixSeventeenPair p B Bs x L D J t f b L₁) : L₁ ≤ ggM p B x L D J :=
@@ -148,7 +149,7 @@ theorem ggSixSeventeenComponent_le (hKF : GGKGroupFusionLayerInput)
     ggLemmaThreeThirteenInput_holds G p hp hp2 (Subgroup.centralizer {b})
       (ggM p B x L D J ⊓ Subgroup.centralizer {b}) _
       (ggStepTwo_kGroup_of_ne_top hctx.1.2.2.1
-        (ggStepTwo_centralizer_ne_top hctx.1.2.1 hpair.2.1))
+        (centralizer_ne_top hctx.1.2.1 hpair.2.1))
       hE0el hE0card (hfusE.inf_in hEC) K hK (fun h => hKM (h.trans inf_le_left))
   have hEM : D.map (MulAut.conj m⁻¹).toMonoidHom ≤ ggM p B x L D J := hfusE.1
   have hH₀C : D.map (MulAut.conj m⁻¹).toMonoidHom ⊔ (K ⊓ ggM p B x L D J) ≤
@@ -179,10 +180,10 @@ theorem ggSixSeventeen_isSubnormal (h314 : GGLemmaThreeFourteenInput)
     exact congrArg Subtype.val (mul_comm' (⟨d, hBBs (hDB hd)⟩ : Bs) ⟨b, hpair.1⟩)
   obtain ⟨K, hKc, hLK⟩ := h314 G p hctx.1.2.2.2.2.2.1.1 hctx.1.2.2.2.2.2.1.2.1
     (Subgroup.centralizer {b}) _ D
-    (ggStepTwo_kGroup_of_ne_top hctx.1.2.2.1 (ggStepTwo_centralizer_ne_top hctx.1.2.1 hpair.2.1))
+    (ggStepTwo_kGroup_of_ne_top hctx.1.2.2.1 (centralizer_ne_top hctx.1.2.1 hpair.2.1))
     hDel hDcard (s1.2.1.inf_in hDN) L₁ hpair.isComponentOf_inf
   have hKM := ggSixSeventeenComponent_le hKF hR hctx s1 hpair hKc hLK
-  exact ggIsSubnormal_trans
+  exact IsSubnormal.trans
     (ggIsSubnormal_of_le_of_le hpair.isComponentOf_inf.2.1 hLK (le_inf hKM hKc.1)) hKc.2.1
 
 theorem ggSixSeventeenDirect_controls (hctx : GGSixCtxV2 p B Bs x L D J (ggU t n f).D t n f ψ)

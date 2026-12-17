@@ -92,7 +92,7 @@ theorem FBG_paired_local_geometry
           (((K ⊔ Kstar : Subgroup G) : Set G) \ ((K : Set G) ∪ (Kstar : Set G)))
           = Prep03.conjSet
             (((K ⊔ Kstar : Subgroup G) : Set G) \ ((K : Set G) ∪ (Kstar : Set G))) g⁻¹ := by
-        refine Set.image_congr' fun x => ?_
+        refine Set.image_congr' rfl fun x => ?_
         simp
       rw [himg]
       exact hd

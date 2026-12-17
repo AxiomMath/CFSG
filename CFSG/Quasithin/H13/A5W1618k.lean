@@ -18,7 +18,7 @@ variable {F : Type} [Field F] [Fintype F]
 
 theorem commutator_sl2_eq_top {n : ℕ} (hcard : Fintype.card F = 2 ^ n) (hn : 2 ≤ n) :
     commutator (Matrix.SpecialLinearGroup (Fin 2) F) = ⊤ := by
-  have hcharF : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow (f := n)
+  have hcharF : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := n)
     (by rw [Nat.card_eq_fintype_card]; exact hcard)
   have h4 : 4 ≤ Nat.card F := by
     rw [Nat.card_eq_fintype_card, hcard]
@@ -28,7 +28,7 @@ theorem commutator_sl2_eq_top {n : ℕ} (hcard : Fintype.card F = 2 ^ n) (hn : 2
     ⟨fun a b h => Matrix.SpecialLinearGroup.toGL_injective (congrArg Subtype.val h),
       slOf_surjective⟩
   have hsl : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) F) :=
-    @MulEquiv.isSimpleGroup _ _ _ _ (NQRigid.isSimpleGroup_statedSL_two_charTwo h4)
+    @MulEquiv.isSimpleGroup _ _ _ _ (Ch4.CentK.isSimpleGroup_statedSL2_S3 h4)
       (MulEquiv.ofBijective _ hbij)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
       (commutator (Matrix.SpecialLinearGroup (Fin 2) F)) with h | h
@@ -71,8 +71,8 @@ theorem not_le_centralizer_z_of_plus_eq (h1222 : Stmt12_2_2)
   intro k hk
   have hkW := hKW hk
   have hkp : conjAct (S.WK K) ⟨k, hkW⟩ ∈ autOn K₀ (S.WK K) := by
-    rw [hK₀im]; exact Setup.mem_autOn_iff.2 ⟨⟨k, hkW⟩, hk, rfl⟩
-  obtain ⟨⟨k₀, hk₀N⟩, hk₀, hk₀e⟩ := Setup.mem_autOn_iff.1 hkp
+    rw [hK₀im]; exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨k, hkW⟩, hk, rfl⟩
+  obtain ⟨⟨k₀, hk₀N⟩, hk₀, hk₀e⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hkp
   have hc : k₀⁻¹ * k ∈ Subgroup.centralizer ((S.WK K : Subgroup G) : Set G) := by
     have h1 : conjAct (S.WK K) ((⟨k₀, hk₀N⟩ :
         ↥(Subgroup.normalizer ((S.WK K : Subgroup G) : Set G)))⁻¹ * ⟨k, hkW⟩) = 1 := by
@@ -123,7 +123,7 @@ theorem e23_cases (h23 : E2.E23Statement) (h1222 : Stmt12_2_2)
       rw [Nat.card_zpowers, pow_one]
       exact orderOf_eq_prime (S.elemAbelian_V.2 _ S.v12_mem_V) S.v12_ne_one
     intro h
-    have hvO := le_pCoreOf_of_normalizes hle hN h2 (Subgroup.mem_zpowers _)
+    have hvO := GroupTheory.le_pCoreOf_of_le_normalizer' hle hN h2 (Subgroup.mem_zpowers _)
     rw [h, Subgroup.mem_bot] at hvO
     exact S.v12_ne_one hvO
   have hSQ : SQTKGroup ↥H :=
@@ -166,13 +166,13 @@ theorem e23_cases (h23 : E2.E23Statement) (h1222 : Stmt12_2_2)
     have hcV : ⁅K₀, thompsonJ S.Tv⁆ ≤ Subgroup.centralizer (V' : Set G) :=
       Subgroup.commutator_eq_bot_iff_le_centralizer.mp h3
     have hKJ : autOn ⁅K₀, thompsonJ S.Tv⁆ (S.WK K) = S.plus K := by
-      rw [CFSG.Quasithin.H13.A5.autOn_commutator hK₀W hJW, hK₀im]
+      rw [CGT.PushingUpLit.BHS7.autOn_commutator_eq hK₀W hJW, hK₀im]
       exact S.plus_eq_commutator h1222 h517 hF hK hT
     intro k hk
     have hkN := hK₀W hk
     have hkp : conjAct (S.WK K) ⟨k, hkN⟩ ∈ autOn ⁅K₀, thompsonJ S.Tv⁆ (S.WK K) := by
-      rw [hKJ, ← hK₀im]; exact Setup.mem_autOn_iff.2 ⟨⟨k, hkN⟩, hk, rfl⟩
-    obtain ⟨⟨c, hcN⟩, hc, hce⟩ := Setup.mem_autOn_iff.1 hkp
+      rw [hKJ, ← hK₀im]; exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨k, hkN⟩, hk, rfl⟩
+    obtain ⟨⟨c, hcN⟩, hc, hce⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hkp
     have hcW : c⁻¹ * k ∈ Subgroup.centralizer ((S.WK K : Subgroup G) : Set G) := by
       have h1 : conjAct (S.WK K) ((⟨c, hcN⟩ :
           ↥(Subgroup.normalizer ((S.WK K : Subgroup G) : Set G)))⁻¹ * ⟨k, hkN⟩) = 1 := by

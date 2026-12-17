@@ -301,8 +301,8 @@ theorem uF4AS_le_parabolicLevi :
         pinnedX .E7 K (-Pi.single i 1) c ∈ parabolicLevi .E7 K uNodes := by
     intro i hi c
     rw [pinnedX_single, pinnedX_neg_single]
-    exact ⟨mem_sup_right (subset_closure ⟨i, hi, c, Or.inl rfl⟩),
-      mem_sup_right (subset_closure ⟨i, hi, c, Or.inr rfl⟩)⟩
+    exact ⟨Subgroup.mem_sup_right (subset_closure ⟨i, hi, c, Or.inl rfl⟩),
+      Subgroup.mem_sup_right (subset_closure ⟨i, hi, c, Or.inr rfl⟩)⟩
   refine (closure_le _).2 ?_
   rintro g ⟨j, c, h | h⟩
   · rw [SetLike.mem_coe, mem_subgroupOf, h]

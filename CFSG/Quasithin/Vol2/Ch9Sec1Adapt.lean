@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch9Sec2Hyp
 public import CFSG.Quasithin.Vol2.Ch10SecASL2OverQ
 public import CFSG.Quasithin.Vol2.Ch9Sec2Z
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -110,7 +111,7 @@ theorem exists_coord_adapted :
     refine ⟨⟨x, hxL⟩, Om4.rho_injective ?_⟩
     rw [hψ₀, ← hx]
     rfl
-  have hS' := Vol2.Ch10.SecA.isSylowTwoOf_map_of_surjective S.isSylowTwoOf_T_inf_L0 ψ₀ hψ₀s
+  have hS' := L619.isSylowTwoOf_map_surj S.isSylowTwoOf_T_inf_L0 ψ₀ hψ₀s
   have hU := isSylowTwoOf_uni_prod (K := K) (by have := S.two_le; omega) hK'
   obtain ⟨δ, -, hδ⟩ := A4.exists_conj_of_isSylowTwoOf hU hS'
   let c : SpecialLinearGroup (Fin 2) K × SpecialLinearGroup (Fin 2) K →*

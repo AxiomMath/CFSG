@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBd5Perf
 public import CFSG.Quasithin.EmptyFaithful.SBd5UL
 public import CFSG.Quasithin.EmptyFaithful.SBd6Tw
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -25,7 +28,7 @@ theorem exists_fixed_of_ne_top {F : Type} [Field F] [Fintype F] (hF : Fintype.ca
       add_mem' := fun {a b} ha hb => B.add_mem ha hb
       zero_mem' := B.zero_mem
       smul_mem' := fun c x hx => by
-        rcases SBd5.eq_zero_or_one_of_card_two hF c with rfl | rfl
+        rcases LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF c with rfl | rfl
         · simp
         · simpa using hx }
   have hlt : W < ⊤ := by
@@ -85,7 +88,7 @@ theorem le_commutator_of_case3 {L Q : Subgroup G} {F : Type} [Field F] [Fintype 
     rw [hβ₂k, Subgroup.mem_subgroupOf] at h2
     exact h2
   have hLD : L ≤ Subgroup.normalizer ((⁅Q, Q⁆ : Subgroup G) : Set G) := fun l hl =>
-    SBd5.mem_normalizer_commutator_of (hLQ hl) (hLQ hl)
+    mem_normalizer_commutator_of_mem (hLQ hl) (hLQ hl)
   let X : AddSubgroup (Fin 3 → F) :=
     { carrier := {x | ∃ d : ↥(centerOf Q), (d : G) ∈ ⁅Q, Q⁆ ∧ Multiplicative.toAdd (β₁ d) 0 = x}
       zero_mem' := ⟨1, ⁅Q, Q⁆.one_mem, by simp⟩

@@ -8,6 +8,9 @@ public import CFSG.GH74.GLS.IVK.L2.Borel
 public import CFSG.GH74.GLS.IVK.L2.Fixed14a
 public import CFSG.HardMathSupport.Foote.ModuleExclusions.Hilbert90
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -42,7 +45,7 @@ theorem exists_cycles_of_a4 {G : Type} [Group G] [Finite G] (S : Subgroup G)
     · exact h
   have hK : IsKleinFour V := ⟨hVcard, hexp⟩
   have h3 : 3 ∣ Nat.card S := by
-    rw [Nat.card_congr e.toEquiv, card_alternatingFour']
+    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_four]
     decide
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨x, hx3⟩ := exists_prime_orderOf_dvd_card' 3 h3
@@ -125,14 +128,14 @@ theorem exists_a4_le_fixed (hF : L2Field F) (e : K ≃* L2 F) (σ : F ≃+* F) :
         exact (Nat.odd_pow_iff (by
           have := orderOf_pos σ
           omega)).mp this
-      exact exists_a4_of_equiv_pgl2 (two_ne_zero_of_odd_card hodd₀) φ
+      exact exists_a4_of_equiv_pgl2 (two_ne_zero_of_odd_card' hodd₀) φ
     · obtain ⟨F₀, _, _, hq₀, ⟨φ⟩⟩ := isL2_fixedSubgroup e σ hodd
       have hodd₀ : Odd (Nat.card F₀) := by
         have : Odd (Nat.card F₀ ^ orderOf σ) := hq₀ ▸ hF.1
         exact (Nat.odd_pow_iff (by
           have := orderOf_pos σ
           omega)).mp this
-      exact exists_a4_of_equiv_psl2 (two_ne_zero_of_odd_card hodd₀) (φ.trans (L2.equivPSL F₀))
+      exact exists_a4_of_equiv_psl2 (two_ne_zero_of_odd_card' hodd₀) (φ.trans (L2.equivPSL F₀))
   obtain ⟨S₀, ⟨eS⟩⟩ := key
   exact ⟨S₀.map (fixedSubgroup K (fieldAutHom e σ)).subtype, Subgroup.map_subtype_le S₀,
     ⟨(Subgroup.equivMapOfInjective S₀ _ (fixedSubgroup K (fieldAutHom e σ)).subtype_injective).symm.trans

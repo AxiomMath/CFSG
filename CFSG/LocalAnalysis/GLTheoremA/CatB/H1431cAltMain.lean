@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cAltCard
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cAltPerm
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.SchurFacts
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CTrans
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -25,24 +26,6 @@ theorem altS_fixSubgroup_eq {Y : Type} [Group Y] (α : MulAut Y) :
       CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup α :=
   Subgroup.ext fun _ => Iff.rfl
 
-private theorem altS_fixSubgroup_congr {S T : Type} [Group S] [Group T] (e : S ≃* T)
-    (α : MulAut S) :
-    CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.congr e α) =
-      (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup α).map e.toMonoidHom := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · intro hy
-    have h2 : e (α (e.symm y)) = y := hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    show α (e.symm y) = e.symm y
-    have h3 := congrArg e.symm h2
-    simpa using h3
-  · rintro ⟨x, hx, rfl⟩
-    have hx' : α x = x := hx
-    show e (α (e.symm (e x))) = e x
-    rw [MulEquiv.symm_apply_apply, hx']
-
 theorem altS_eight_le
     {Y : Type} [Group Y] [Finite Y] (hq : CFSG.Open.IsQuasisimple Y) {n : ℕ} (hn : 5 ≤ n)
     (e : Y ⧸ Subgroup.center Y ≃* alternatingGroup (Fin n)) {J : Subgroup Y}
@@ -58,7 +41,7 @@ theorem altS_eight_le
     refine (Nat.le_of_dvd (by split_ifs <;> norm_num) hZ).trans ?_
     split_ifs <;> norm_num
   have hAle : Nat.card (alternatingGroup (Fin n)) ≤ 2520 := by
-    have h := altS_two_mul_card_alt (m := n) (by omega)
+    have h := card_alt_two_mul_factorial (m := n) (by omega)
     have h7 : Nat.factorial n ≤ Nat.factorial 7 := Nat.factorial_le hn7
     rw [show Nat.factorial 7 = 5040 from by decide] at h7
     omega
@@ -97,7 +80,7 @@ theorem altS_twelve_le
     exact hJ
   have hI : GLAPComponent 3 (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup
       (MulAut.congr φ ξ)) (J.map φ.toMonoidHom) := by
-    rw [altS_fixSubgroup_congr]
+    rw [kdc_fixSubgroup_congr]
     exact (T123C.glaPComponent_map_iff (f := φ.toMonoidHom) φ.injective 3 _ _).2 hJ'
   obtain ⟨m, hm, hmn, ⟨g⟩⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.kdAltDown_holds n 3 hn Nat.prime_three (by norm_num)

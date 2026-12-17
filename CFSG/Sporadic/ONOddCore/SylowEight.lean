@@ -1,8 +1,10 @@
 module
 
-public import CFSG.Sporadic.ONOddCore.SylowEightCheck
 public import CFSG.Sporadic.Schreier.ONSylowCenter
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrSporadicEight
+import Certificates.Kernel.Sporadic.OddCore.ON2129F
+public import CFSG.Sporadic.ONOddCore.SylowEightCheckInputs
+public meta import Certificates.Certificate2216
 
 public noncomputable section
 
@@ -98,7 +100,7 @@ theorem sqTabs_get {k : ℕ} (hk : k < t32Enum.tabs.size) :
 
 theorem sq32_enumerates :
     Enumerates sq32 sqEnum.tabs.toList := by
-  refine enumerates_closure ?_ ?_ sylow_eight_cert.1
+  refine enumerates_closure ?_ ?_ CertificateChecks.KernelSpor.ON2129.facts2129.1
   · rintro _ ⟨s, hs, rfl⟩
     obtain ⟨k, hk, hrep⟩ := t32_enumerates.exists_pos hs
     exact ⟨k, by rw [sqTabs_size]; exact hk, by rw [sqTabs_get hk, sq]; exact hrep.comp hrep⟩
@@ -109,7 +111,7 @@ theorem sq32_enumerates :
 
 theorem card_sq32 :
     Nat.card sq32 = 64 := by
-  rw [sq32_enumerates.card, Array.length_toList, sylow_eight_cert.2.1]
+  rw [sq32_enumerates.card, Array.length_toList, CertificateChecks.KernelSpor.ON2129.facts2129.2.1]
 
 theorem mem_omegaTabs {t : Tab} :
     t ∈ omegaTabs.toList ↔ t ∈ sqEnum.tabs.toList ∧ comp 32 t t = idTab 32 := by
@@ -117,7 +119,7 @@ theorem mem_omegaTabs {t : Tab} :
 
 theorem omega32_enumerates :
     Enumerates omega32 omegaEnum.tabs.toList := by
-  refine enumerates_closure ?_ ?_ sylow_eight_cert.2.2.1
+  refine enumerates_closure ?_ ?_ CertificateChecks.KernelSpor.ON2129.facts2129.2.2.1
   · rintro y ⟨hy, hy2⟩
     obtain ⟨t, ht, hrep⟩ := sq32_enumerates.complete y hy
     have hsq : comp 32 t t = idTab 32 :=
@@ -136,13 +138,13 @@ theorem omega32_enumerates :
 
 theorem card_omega32 :
     Nat.card omega32 = 8 := by
-  rw [omega32_enumerates.card, Array.length_toList, sylow_eight_cert.2.2.2.1]
+  rw [omega32_enumerates.card, Array.length_toList, CertificateChecks.KernelSpor.ON2129.facts2129.2.2.2.1]
 
 theorem omega32_comm_cert :
     ∀ a ∈ omegaEnum.tabs, ∀ b ∈ omegaEnum.tabs,
     comp 32 a b = comp 32 b a := by
   intro a ha b hb
-  have h := sylow_eight_cert.2.2.2.2.1
+  have h := CertificateChecks.KernelSpor.ON2129.facts2129.2.2.2.2.1
   rw [Array.all_eq_true'] at h
   have h' := h a ha
   rw [Array.all_eq_true'] at h'
@@ -151,7 +153,7 @@ theorem omega32_comm_cert :
 theorem omega32_sq_cert :
     ∀ a ∈ omegaEnum.tabs, comp 32 a a = idTab 32 := by
   intro a ha
-  have h := sylow_eight_cert.2.2.2.2.2
+  have h := CertificateChecks.KernelSpor.ON2129.facts2129.2.2.2.2.2
   rw [Array.all_eq_true'] at h
   exact beq_iff_eq.1 (h a ha)
 

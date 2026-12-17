@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoTools
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Quasithin.Background.A3Structure312Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -137,17 +140,17 @@ theorem threeFourTwoAt_of_planeCore {p : ℕ} {X : Type*} [Group X] [Finite X]
     rw [← Subgroup.map_equiv_normalizer_eq]
     refine Subgroup.map_mono fun k hk => ?_
     exact Subgroup.mem_subgroupOf.2
-      (hF ((CFSG.Quasithin.A312.mem_normalizer_map_subtype_iff K F k).1 hk))
+      (hF ((mem_normalizer_subtype_iff K F k).1 hk))
   have hrkY : ∀ F : Subgroup K, CFSG.Open.pRank p (F.map K.subtype) =
       CFSG.Open.pRank p (F.map e.toMonoidHom) := by
     intro F
     rw [← CFSG.SectionRank.pRank_coe_eq_openPRank, ← CFSG.SectionRank.pRank_coe_eq_openPRank,
       CFSG.QuasithinUnique.Setup.Campbell.pRank_map_of_injective p _ K.subtype_injective,
       CFSG.QuasithinUnique.Setup.Campbell.pRank_map_of_injective p _ hei]
-  have hKC := CFSG.AGLEmbedding.inf_centralizer_eq_bot_of_center hZK
+  have hKC := inf_centralizer_eq_bot_of_center_eq_bot hZK
   have hnotK : ∀ c ∈ centralizer (K : Set Y), c ≠ 1 → c ∉ K := fun c hc h1 hcK =>
     h1 (Subgroup.mem_bot.1 (hKC ▸ Subgroup.mem_inf.2 ⟨hcK, hc⟩))
-  obtain ⟨SK, hSK⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨SK, hSK⟩ := exists_sylow_inf_normal R K
   set S' : Sylow p X := SK.mapSurjective hes with hS'
   have hS'eq : (S' : Subgroup X) = (SK : Subgroup K).map e.toMonoidHom := rfl
   have hQF : ∀ Q : Subgroup X, (Q.comap e.toMonoidHom).map e.toMonoidHom = Q := fun Q =>
@@ -157,7 +160,7 @@ theorem threeFourTwoAt_of_planeCore {p : ℕ} {X : Type*} [Group X] [Finite X]
       c ≠ 1 → c ^ p = 1 → IsElemAbelian p (B ⊔ zpowers c) ∧
         Nat.card B < Nat.card ↥(B ⊔ zpowers c) := by
     intro B hBK hB c hc hc1 hcp
-    refine ⟨hB.sup_of_commute (CFSG.Open.isElemAbelian_zpowers hcp) fun a ha b hb => ?_, ?_⟩
+    refine ⟨hB.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hcp) fun a ha b hb => ?_, ?_⟩
     · obtain ⟨k, hk⟩ := mem_zpowers_iff.1 hb
       rw [← hk]
       exact (Commute.zpow_right ((mem_centralizer_iff.1 hc) a (hBK ha)) k).eq

@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.Within
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma213Weak
 import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.Plane
 import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.Self
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -57,7 +60,7 @@ theorem invariantTwoMaximalWithin_le_sup_of_isSylow {n : ℕ} (hS : KFactSetting
   have hzM : z ∈ M := hDM' hzD
   have hCD : centralizer (D : Set G) ≤ M :=
     (centralizer_le (Set.singleton_subset_iff.mpr hzD)).trans
-      ((RankThreeTheoremC.centralizer_singleton_le_normalizer_zpowers z).trans hN₀M)
+      ((ggCentralizer_le_normalizer_zpowers z).trans hN₀M)
   have := hS.simple
   have hMtop : M ≠ ⊤ := CFSG.PreuniquenessRankFour.Helpers.twoLocal_ne_top hS.nonab hM.1.1
   have hcat : CFSG.AGLEmbedding.CatalogSimpleSections M :=
@@ -76,7 +79,7 @@ theorem invariantTwoMaximalWithin_le_sup_of_isSylow {n : ℕ} (hS : KFactSetting
   have hPN₀ : (P : Subgroup G) ≤ N₀ := le_normalizer_zpowers_of_le_centralizer hzc
   have hCN₀ : centralizer (D : Set G) ≤ N₀ :=
     (centralizer_le (Set.singleton_subset_iff.mpr hzD)).trans
-      (RankThreeTheoremC.centralizer_singleton_le_normalizer_zpowers z)
+      (ggCentralizer_le_normalizer_zpowers z)
   have hDN₀ : D ≤ N₀ := by
     refine le_trans ?_ (centralizer_le_normalizer _)
     refine le_centralizer_iff.mp (zpowers_le.mpr (mem_centralizer_iff.mpr fun d hd => ?_))
@@ -173,7 +176,7 @@ theorem invariantTwoMaximalWithin_le_sup_of_isSylow {n : ℕ} (hS : KFactSetting
         have hu2 : (u : G) ∈ centralizer ({z} : Set G) := by
           rw [mem_centralizer_singleton_iff] at hu1 ⊢
           exact congrArg Subtype.val hu1
-        exact RankThreeTheoremC.centralizer_singleton_le_normalizer_zpowers z hu2
+        exact ggCentralizer_le_normalizer_zpowers z hu2
       have hUcop : p.Coprime (Nat.card (U'.map M.subtype)) := by
         rw [Subgroup.card_map_of_injective M.subtype_injective]
         exact hU'cop
@@ -188,7 +191,7 @@ theorem invariantTwoMaximalWithin_le_sup_of_isSylow {n : ℕ} (hS : KFactSetting
       exact hTle.trans (sup_le (hUO.trans le_sup_right) le_sup_left)
     ·
       exfalso
-      obtain ⟨g₀, hg₀N, hg₀M⟩ := IsConcreteLE.not_le_iff_exists.mp hDM
+      obtain ⟨g₀, hg₀N, hg₀M⟩ := not_le_iff_exists_mem_notMem.mp hDM
       have hyD : g₀ * z * g₀⁻¹ ∈ D := (mem_normalizer_iff.mp hg₀N z).mp hzD
       have hyM : g₀ * z * g₀⁻¹ ∈ M := hDM' hyD
       have hy : (⟨g₀ * z * g₀⁻¹, hyM⟩ : M) ∈ D.subgroupOf M := hyD
@@ -230,7 +233,7 @@ theorem invariantTwoMaximalWithin_le_sup {n : ℕ} (hS : KFactSetting n G) (hD1 
       CFSG.ABGTheoremB.pPrimeCoreIn p (normalizer ((zpowers z : Subgroup G) : Set G)) := by
   have hCM : centralizer (D : Set G) ≤ M :=
     (centralizer_le (Set.singleton_subset_iff.mpr hzD)).trans
-      ((RankThreeTheoremC.centralizer_singleton_le_normalizer_zpowers z).trans hN₀M)
+      ((ggCentralizer_le_normalizer_zpowers z).trans hN₀M)
   exact invariantTwoMaximalWithin_le_sup_of_isSylow hS hD1 h212 h213 hp hext hPD hab hzD hz1 hzc
     hzp hN₀M hcon
     ((hS.obstruction.isSylowOf_centralizer_iff hD1 hp hext hPD hab hCM hzD hz1 hzc hN₀M).mpr

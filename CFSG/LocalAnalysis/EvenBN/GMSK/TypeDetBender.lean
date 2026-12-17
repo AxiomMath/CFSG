@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatTypeDet
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -11,14 +13,6 @@ open CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.Open CFSG.ComponentClassificat
 open CFSG.ComponentClassification.CatLeaf
 
 namespace TypeDet
-
-theorem three_dvd_mul_sq_sub_one (q : ℕ) : 3 ∣ q * (q ^ 2 - 1) := by
-  rcases (show q % 3 = 0 ∨ q % 3 = 1 ∨ q % 3 = 2 by omega) with h | h | h
-  · exact Dvd.dvd.mul_right (Nat.dvd_of_mod_eq_zero h) _
-  · exact Dvd.dvd.mul_left
-      ((show 3 ∣ q - 1 by omega).trans (CatLeafProof.sub_one_dvd_sq_sub_one q)) _
-  · exact Dvd.dvd.mul_left
-      ((show 3 ∣ q + 1 by omega).trans (CatLeafProof.add_one_dvd_sq_sub_one q)) _
 
 theorem three_mul_dvd_pow_mul {q N C b d : ℕ} (hN : N ≠ 0) (hC : (q ^ 2 - 1) * b ∣ C)
     (hd : d ∣ b) : 3 * d ∣ q ^ N * C :=
@@ -178,11 +172,6 @@ theorem three_mul_lieOrderDivisor_dvd {t : StatedLieTag} {n p f : ℕ}
     simp only [lieOrderDivisor, lieSylowExponent, CatLeafProof.lieOrderCofactor, mul_one]
     exact Dvd.dvd.mul_left (by norm_num) _
 
-theorem two_pow_mod_three_of_odd {f : ℕ} (hf : Odd f) : 2 ^ f % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hf
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem not_three_dvd_ordSuzuki {q : ℕ} (hq : q % 3 = 2) : ¬ 3 ∣ ordSuzuki q := by
   have hq2 : q ^ 2 % 3 = 1 := by rw [Nat.pow_mod, hq]
   intro h
@@ -202,13 +191,6 @@ theorem evenLieOrder_eq_ordTwistedA_two {t : StatedLieTag} {n g f : ℕ}
     all_goals exact h
   exact RankThree.PartOne.S12K.rigid_U hadm hf h'
 
-theorem two_le_of_lieModel_PSU_three_two {X : Type} [Group X] {f : ℕ}
-    (h : LieModel X .PSU 3 2 f) : 2 ≤ f := by
-  obtain ⟨-, hf, -, h32⟩ := SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel h
-  by_contra hlt
-  obtain rfl : f = 1 := by omega
-  exact h32 rfl
-
 end TypeDet
 
 open TypeDet
@@ -221,7 +203,7 @@ theorem not_three_dvd_card_twistedB2_of_lieModel {X : Type}
   · exact absurd hrt (by decide)
   · obtain ⟨-, a, -, rfl, hc⟩ := GH74.card_of_suzukiModel hsz
     rw [hc]
-    exact not_three_dvd_ordSuzuki (two_pow_mod_three_of_odd ⟨a, rfl⟩)
+    exact not_three_dvd_ordSuzuki (two_pow_mod_three_odd ⟨a, rfl⟩)
 
 section Orders
 
@@ -240,8 +222,8 @@ theorem su3EvenTypeDet : SeitzReduction.UnitaryPilot.SUmEvenTypeDetAt 3 := by
   have he := SeitzReduction.F4Pilot.card_eq_evenLieOrder h
   rw [SeitzReduction.F4Pilot.card_eq_evenLieOrder_of_mem_classicalTags (by decide) hX] at he
   exact evenLieOrder_eq_ordTwistedA_two
-    (SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel h)
-    (two_le_of_lieModel_PSU_three_two hX) he.symm
+    (LieModel.admissible h)
+    (UniquenessCase.UC22.InS3.two_le_of_lieModel_psu3 hX) he.symm
 
 theorem szEvenTypeDet :
     ∀ (X : Type) [Group X] (f : ℕ) (t : StatedLieTag) (n f' : ℕ),
@@ -253,9 +235,9 @@ theorem szEvenTypeDet :
     obtain ⟨-, -, rfl, -, -, -⟩ := hadm
     refine ⟨rfl, rfl, ?_⟩
     have h1 := (CatLeafProof.lieOrderFormulasInput X .twistedB2 0 2 f
-      (SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hX) hX).2.2
+      (LieModel.admissible hX) hX).2.2
     have h2 := (CatLeafProof.lieOrderFormulasInput X .twistedB2 0 2 f'
-      (SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel h) h).2.2
+      (LieModel.admissible h) h).2.2
     simp only [lieSylowExponent] at h1 h2
     omega
   · exact absurd (three_dvd_card_of_lieModel hadm h ht)

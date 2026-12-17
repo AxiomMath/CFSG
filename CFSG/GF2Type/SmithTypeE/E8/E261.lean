@@ -3,6 +3,10 @@ module
 public import CFSG.GF2Type.SmithTypeE.E8.E261Mod
 public import CFSG.GF2Type.SmithTypeE.E8.E23a
 public import CFSG.GF2Type.SmithTypeE.E8.IdentSimple
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GF2Type.SmithTypeE.E8.ModFacts
+import CFSG.Shared.LargeExtraspecial.S14SMHLevi
 
 public section
 
@@ -18,15 +22,10 @@ open CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors (e7Rep56 e7Y56 e7n6)
 open CFSG.SeitzReduction (highRoot)
 open CFSG.SeitzReduction.EPilot (pinnedElt perpLevi perpRoots pinnedElt_mem_perpLevi)
 open CFSG.GF2Type.SmithTypeE.L6Ident (conj_inv_mem_M_of_commute)
-open CFSG.LargeExtraspecial.S14.SME (mem_Qa_iff mem_Qa_symm)
+open CFSG.LargeExtraspecial.S14.SME (mem_Qa_symm)
 
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem commute_conj_inv_E8 (g : G) {x y : G} (h : Commute x y) :
-    Commute (g⁻¹ * x * g) (g⁻¹ * y * g) := by
-  simpa using (commute_conj_iff_E8 g⁻¹ x y).2 h
 
 theorem exists_conj_eq_mul_of_mem_Qa (hE : SmithE8E23a) [IsSimpleGroup G] (S : Setting G)
     (hw : S.width = 28) (hU : LieModel S.Mbar .E7 0 2 1) {t u h a : G}
@@ -94,7 +93,7 @@ theorem mem_K_of_lift (hF : E23FourFacts8) (h33 : SmithE8E33) (h34a : SmithE8E34
   have hbK : b ∈ K := hQK (mem_inf.mpr ⟨hbQ, mem_cent2.mpr ⟨hbt, hbu⟩⟩)
   obtain ⟨hb, rfl⟩ := isConj_iff.mp hbD
   have hyQb : hb⁻¹ * (g * S.z * g⁻¹) * hb ∈ S.QG := by
-    have hQ : g⁻¹ * (hb * S.z * hb⁻¹) * g ∈ S.QG := (mem_Qa_iff S g _).mp hbQa
+    have hQ : g⁻¹ * (hb * S.z * hb⁻¹) * g ∈ S.QG := (Quasithin.H13.AS91.mem_Qa_iff_conj S g _).mp hbQa
     refine mem_Qa_symm S hQ fun e => hyQ ?_
     rw [← e]
     exact hbQ
@@ -105,45 +104,6 @@ theorem mem_K_of_lift (hF : E23FourFacts8) (h33 : SmithE8E33) (h34a : SmithE8E34
   have hby : hb * S.z * hb⁻¹ * (g * S.z * g⁻¹) ∈ K := hq ▸ hnK q hqH _ hbK
   have := K.mul_mem (K.inv_mem hbK) hby
   rwa [inv_mul_cancel_left] at this
-
-theorem card_eq_two_of_isPGroup_E8 {K : Type} [Group K] [Finite K] [IsSimpleGroup K]
-    (hp : IsPGroup 2 K) : Nat.card K = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent K := hp.isNilpotent
-  let : CommGroup K := instCommGroupOfIsSimpleGroupOfIsNilpotent
-  have hpr : (Nat.card K).Prime := IsSimpleGroup.prime_card
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2)).mp hp
-  rw [hn] at hpr ⊢
-  rcases n with _ | n
-  · exact absurd hpr (by norm_num)
-  · rcases n with _ | n
-    · rfl
-    · exfalso
-      have hd : 2 ∣ 2 ^ (n + 1 + 1) := dvd_pow_self 2 (by omega)
-      rcases hpr.eq_one_or_self_of_dvd 2 hd with h | h
-      · norm_num at h
-      · have : 4 ≤ 2 ^ (n + 1 + 1) := by
-          calc 4 = 2 ^ 2 := by norm_num
-            _ ≤ 2 ^ (n + 1 + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-        omega
-
-theorem toMbar_injective_of_simple_E8 (S : Setting G) {K : Subgroup G} (hKM : K ≤ S.M)
-    [IsSimpleGroup K] (h2 : 2 < Nat.card K) : Function.Injective (SMH.toMbar S hKM) := by
-  have : Finite S.Mbar := Bridge.finite_Mbar S
-  have hker : (SMH.toMbar S hKM).ker = ⊥ := by
-    rcases (SMH.toMbar S hKM).normal_ker.eq_bot_or_eq_top with h | h
-    · exact h
-    · exfalso
-      have hKQ : ∀ k : K, (k : G) ∈ S.QG := fun k => by
-        have h1 : k ∈ (SMH.toMbar S hKM).ker := by rw [h]; exact mem_top _
-        rw [MonoidHom.mem_ker] at h1
-        exact (S.ρ_eq_one_iff ⟨k, hKM k.2⟩).mp (congrArg Subtype.val h1)
-      have hp : IsPGroup 2 K := fun k => by
-        obtain ⟨n, hn⟩ := S.isPGroup_QG ⟨k, hKQ k⟩
-        exact ⟨n, Subtype.ext (by simpa using congrArg Subtype.val hn)⟩
-      rw [card_eq_two_of_isPGroup_E8 hp] at h2
-      exact lt_irrefl _ h2
-  exact (MonoidHom.ker_eq_bot_iff _).mp hker
 
 theorem card_mul_card_perpLevi_le (S : Setting G) (ψ : S.Mbar ≃* ↥(adjointGroup .E7 (ZMod 2)))
     {C : Subgroup G} (hCM : C ≤ S.M)
@@ -181,7 +141,7 @@ theorem nonempty_mulEquiv_Mbar_of_card_centralizer (S : Setting G)
       Nat.card ↥(K ⊓ centralizer ({x} : Set G))) :
     Nonempty (K ≃* S.Mbar) := by
   classical
-  have hinj := toMbar_injective_of_simple_E8 S hKM h2
+  have hinj := E7.toMbar_injective_of_simple S hKM h2
   obtain ⟨ι, hι⟩ : ∃ ι : K →* ↥(adjointGroup .E7 (ZMod 2)),
       ∀ k : K, ι k = ψ (mbarPt S (hKM k.2)) :=
     ⟨ψ.toMonoidHom.comp (SMH.toMbar S hKM), fun k => rfl⟩
@@ -251,13 +211,13 @@ theorem exists_N_std (hE : SmithE8E23a) (h33 : SmithE8E33) (h34a : SmithE8E34a)
     intro γ hγ
     obtain ⟨hrt, hru⟩ := (commute_xT_xTn_iff _).2 (pinnedElt_mem_perpLevi hγ 1)
     obtain ⟨y, hyM, hyD, hyQ, hyt, hyu, hψy⟩ := exists_lift h34a h34b hLoc hw hU h5 ht hu htM huM
-      htQ htu hψt hψu (isRootInvol_pinnedElt hγ.1) hrt hru
+      htQ htu hψt hψu (F.isRootInvol_pinnedElt hγ.1) hrt hru
     obtain ⟨w, hwW, hEw, hwV⟩ := exists_inComm_mem_V0 hγ
     have hAy : Acts S φ y (pinnedElt .E7 γ (1 : ZMod 2)) := by
       have := acts_of_equiv hE0 hyM
       rwa [hψy] at this
     exact ⟨y, mem_K_of_lift hF h33 h34a h34b hE S hw hU hE0 h2a ht hu htM huM htQ huQ htu hAt hAu
-      hQK hnK hyD hyM hyQ hyt hyu (isRootInvol_pinnedElt hγ.1) hAy hwW hEw hwV, hyM, hψy⟩
+      hQK hnK hyD hyM hyQ hyt hyu (F.isRootInvol_pinnedElt hγ.1) hAy hwW hEw hwV, hyM, hψy⟩
   have hCM : K ⊓ centralizer ({S.z} : Set G) ≤ S.M := inf_le_right
   have hcardC : 2 ^ 33 * Nat.card ↥(perpLevi .E7 (ZMod 2)) ≤
       Nat.card ↥(K ⊓ centralizer ({S.z} : Set G)) := by
@@ -347,9 +307,9 @@ theorem smithE8E261_of (h34a : SmithE8E34a) (h34b : SmithE8E34b) (hLoc : SmithE8
     obtain ⟨h1, h2⟩ := hN'c n hn
     rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     refine ⟨?_, ?_⟩
-    · have := (commute_conj_iff_E8 m⁻¹ n (m * t * m⁻¹)).2 h1
+    · have := (commute_conj_iff_L6 m⁻¹ n (m * t * m⁻¹)).2 h1
       simpa [mul_assoc] using this
-    · have := (commute_conj_iff_E8 m⁻¹ n (m * u * m⁻¹)).2 h2
+    · have := (commute_conj_iff_L6 m⁻¹ n (m * u * m⁻¹)).2 h2
       simpa [mul_assoc] using this
   · exact LieModel.of_mulEquiv
       ((Subgroup.equivMapOfInjective N' (MulAut.conj m⁻¹).toMonoidHom

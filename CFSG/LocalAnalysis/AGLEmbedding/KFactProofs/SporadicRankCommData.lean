@@ -6,6 +6,7 @@ import CFSG.Sporadic.Catalog.Finiteness
 import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.LocalAnalysis.SectionRank.Sporadic.Elem3
 public import CFSG.Open.LocalVocabulary
+import CFSG.Shared.Blueprint.NativeSporadic_2
 
 public section
 

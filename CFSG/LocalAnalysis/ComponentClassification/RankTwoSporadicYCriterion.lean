@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicYCore
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicActionHom
 import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -31,14 +34,6 @@ theorem sq_eq_one_of_isPGroup_zpowers [Finite G] {K : Subgroup G}
   refine (hR _ hsyl).2 x ⟨⟨x, hx⟩, hS ?_, rfl⟩
   exact mem_zpowers _
 
-theorem tightlyEmbedded_centralizer_of_standard {A : Subgroup G}
-    (hA : standardComponentIsStandard A) : TightlyEmbedded (centralizer (A : Set G)) :=
-  hA.tightlyEmbedded_centralizer
-
-theorem tightlyEmbedded_rightConjugate' {K : Subgroup G} (hK : TightlyEmbedded K) (g : G) :
-    TightlyEmbedded (rightConjugate K g) :=
-  StandardSubgroupAPI.tightlyEmbedded_rightConjugate hK g
-
 theorem four_dvd_card_of_one_lt_pRank [Finite G] {K : Subgroup G} (hK : 1 < Open.pRank 2 K) :
     4 ∣ Nat.card K := by
   set S := {k : ℕ | ∃ E : Subgroup G, E ≤ K ∧ IsElemAbelian 2 E ∧ Nat.card E = 2 ^ k}
@@ -47,7 +42,7 @@ theorem four_dvd_card_of_one_lt_pRank [Finite G] {K : Subgroup G} (hK : 1 < Open
     rw [Set.not_nonempty_iff_eq_empty] at hS
     have : Open.pRank 2 K = 0 := by
       change sSup S = 0
-      rw [hS, csSup_empty]
+      rw [hS, sSup_empty]
       rfl
     omega
   obtain ⟨k, ⟨E, hEK, -, hE⟩, hk⟩ := exists_lt_of_lt_csSup hne hK
@@ -156,14 +151,6 @@ end HypII
 
 section Standard
 
-theorem commute_of_sq_eq_one {G : Type*} [Group G] {T : Subgroup G}
-    (h : ∀ x ∈ T, x ^ 2 = 1) {x y : G} (hx : x ∈ T) (hy : y ∈ T) : x * y = y * x := by
-  have hxy := h _ (T.mul_mem hx hy)
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right (by rw [← sq]; exact h x hx)
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right (by rw [← sq]; exact h y hy)
-  have : x * y = (x * y)⁻¹ := (inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hxy)).symm
-  rw [this, mul_inv_rev, hx', hy']
-
 theorem exc_of_yCensus (h32 : AS76b.Lemma32) (h33 : AS76b.Lemma33Three) {G : Type} [Group G]
     [Finite G] {A : Subgroup G} (hA : AS76b.Hyp31 A) {X₀ W : Type*} [Group X₀] [Group W]
     [Finite W] {X : Subgroup W} (hW : AutModel X₀ W X) (e : ↥A ⧸ center ↥A ≃* X₀) :
@@ -179,7 +166,7 @@ theorem exc_of_yCensus (h32 : AS76b.Lemma32) (h33 : AS76b.Lemma33Three) {G : Typ
   obtain ⟨ψ, hψ⟩ := exists_isActionHom hW hA.standard.1.1 e
   refine ⟨ψ, hψ, g, hg, T, hT1, hT2, fun Exc hc => ?_⟩
   by_contra hExc
-  have hK := tightlyEmbedded_centralizer_of_standard hA.standard
+  have hK := standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard
   have hgK : g ∉ normalizer (centralizer (A : Set G) : Set G) := by
     rw [hA.standard.2.2.2.1]
     exact hg
@@ -199,7 +186,7 @@ theorem exc_of_yCensus (h32 : AS76b.Lemma32) (h33 : AS76b.Lemma33Three) {G : Typ
   have hQ : ∀ t ∈ T, t ≠ 1 → ∀ c ∈ A, c * t = t * c →
       c ∈ normalizer (rightConjugate (centralizer (A : Set G)) g : Set G) :=
     fun t ht ht1 c _ hct => mem_normalizer_of_commute_of_tightlyEmbedded
-      (tightlyEmbedded_rightConjugate' hK g) (hT2.le ht) ht1 (hTab t ht) hct
+      (StandardSubgroupAPI.tightlyEmbedded_rightConjugate hK g) (hT2.le ht) ht1 (hTab t ht) hct
   refine not_yWitness_map hψ hT1 hTab hQ (hc _ ?_ ?_ hExc)
   ·
     refine ⟨⟨⟨?_⟩⟩, ?_⟩
@@ -209,7 +196,7 @@ theorem exc_of_yCensus (h32 : AS76b.Lemma32) (h33 : AS76b.Lemma33Three) {G : Typ
       rw [← map_mul, ← map_mul]
       congr 1
       apply Subtype.ext
-      exact commute_of_sq_eq_one hTab hx hy
+      exact FooteLit.commute_of_sq_eq_one hTab hx hy
     · rintro _ ⟨x, hx, rfl⟩
       rw [← map_pow]
       have : x ^ 2 = 1 := Subtype.ext (by simpa using hTab _ hx)
@@ -217,7 +204,7 @@ theorem exc_of_yCensus (h32 : AS76b.Lemma32) (h33 : AS76b.Lemma33Three) {G : Typ
   ·
     have hTN : T ≤ normalizer (A : Set G) := hT1.le.trans inf_le_right
     have hTC : T ⊓ centralizer (A : Set G) = ⊥ := by
-      refine two_subgroup_of_odd_eq_bot _ (centralizer (A : Set G) ⊓
+      refine two_in_odd_eq_bot _ (centralizer (A : Set G) ⊓
         rightConjugate (centralizer (A : Set G)) g) (hT2.isPGroup.to_inf_left) (hK.2 g hgK) ?_
       exact le_inf inf_le_right (inf_le_left.trans hT2.le)
     rw [card_map_eq_of_inf_centralizer hψ hTC,

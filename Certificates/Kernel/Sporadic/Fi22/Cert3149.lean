@@ -18,13 +18,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.F3152 CFSG.KC.BM.Pkt CFSG.KS.Text
 open CFSG.F3.Native CFSG.KS.F3L CFSG.KC.Misc.HexAt
 open CFSG.Monster.B.Fischer CFSG.Monster.B.Fischer.Native
 
-theorem utf8_size {cs : List Char} (h : ∀ c ∈ cs, c.toNat < 128) :
-    (String.ofList cs).toUTF8.size = cs.length := by
-  rw [String.toUTF8_eq_toByteArray, String.toByteArray_ofList, List.utf8Encode,
-    flatMap_ascii' cs h]
-  change (List.toByteArray _).data.size = _
-  rw [List.data_toByteArray, List.size_toArray, List.length_map]
-
 theorem flat_len : ∀ L : List (Nat × Nat), (∀ p ∈ L, p.2 = 752) →
     (L.flatMap pieceBytes).length = 752 * L.length
   | [], _ => rfl
@@ -143,9 +136,6 @@ theorem D3_eq {i : Nat} (hi : i + 2 < 49112) :
   rw [hexAt3, D_eq (by omega), D_eq (by omega), D_eq (by omega)]
   rfl
 
-theorem ascii_of {cs : List Char} (h : asciiK cs = true) : ∀ c ∈ cs, c.toNat < 128 :=
-  asciiK_spec h
-
 theorem start_le : ∀ t < 3, fi22StabOrbitStart t + fi22StabOrbitSizes.getD t 0 ≤ 3510 := by
   decide
 
@@ -171,7 +161,6 @@ theorem orbit_pw {s L : Nat} (hs : s + L ≤ 3510)
   rw [G_eq (by omega), G_eq (by omega)]
   exact h k hk
 
-open Certificates in
 open CFSG.Monster.B.Fischer.Native CFSG.Monster.B.Fischer in
 theorem c3149 : linesOK fi22FormsBytes 3510 = true ∧ linesOK fi22InvFormBytes 1 = true ∧
       fi22StabOrbitsBytes.size = 3 * 3510 ∧ fi22MergeBytes.size = 7 * 2 * fi22MergeLength ∧
@@ -182,8 +171,8 @@ theorem c3149 : linesOK fi22FormsBytes 3510 = true ∧ linesOK fi22InvFormBytes 
       (fi22Merges.map fun m => m.2.length) = [3508, 3508] ∧
       (∀ m < 2, ∀ k < fi22MergeLength, (fi22MergeRaw m k).1 < 2 ∧ (fi22MergeRaw m k).2.1 < 3510 ∧
         (fi22MergeRaw m k).2.2 < 3510) := by
-  have aSO := ascii_of asciiSO
-  have aMG := ascii_of asciiMG
+  have aSO := Text.asciiK_spec asciiSO
+  have aMG := Text.asciiK_spec asciiMG
   have lSO : SOC.length = 10530 := Nat.eq_of_beq_eq_true lenSO
   have lMG : MGC.length = 49112 := Nat.eq_of_beq_eq_true lenMG
   refine ⟨forms_lines, inv_lines, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩

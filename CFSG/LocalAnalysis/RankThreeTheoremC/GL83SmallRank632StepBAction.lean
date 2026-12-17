@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank632NearCyclic
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627Lines
 import CFSG.LocalAnalysis.PreuniquenessRankFour.CoprimeAction
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,20 +16,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem stepBAction_not_three_dvd_card {H : Type*} [Group H] [Finite H]
-    (hH : IsPGroup 2 H) : ¬ 3 ∣ Nat.card H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hH
-  rw [hn]
-  intro h
-  have h2 := Nat.prime_three.dvd_of_dvd_pow h
-  omega
-
-omit [Finite G] in
-private theorem stepBAction_commutator_le {T : Subgroup G} {z : G}
-    (hz : z ∈ normalizer (T : Set G)) : ⁅T, zpowers z⁆ ≤ T :=
-  le_normalizer_iff_commutator_le_left.mp (zpowers_le.mpr hz)
 
 omit [Finite G] in
 private theorem stepBAction_le_normalizer {P T : Subgroup G} {z : G}
@@ -236,7 +225,7 @@ theorem exists_faithful_two_group_action (hS : Setting G) {P : Sylow 3 G} {M : S
       NearCyclic ↥(fixedSubgroup ρ ⟨x, hd.point.mem⟩) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hzT : z ∈ normalizer (T : Set G) := hd.sylowTwo.normalized hd.central.mem
-  have hST : ⁅T, zpowers z⁆ ≤ T := stepBAction_commutator_le hzT
+  have hST : ⁅T, zpowers z⁆ ≤ T := commutator_zpowers_le_self hzT
   have hS2 : IsPGroup 2 ↥(⁅T, zpowers z⁆ : Subgroup G) := hd.sylowTwo.isPGroup.to_le hST
   have hPS := stepBAction_le_normalizer hd.sylowTwo.normalized hd.central.centralizes
   have hidem : ⁅⁅T, zpowers z⁆, zpowers z⁆ = ⁅T, zpowers z⁆ :=

@@ -1,9 +1,9 @@
 module
 
-public import Certificates.Certificate10509
 public import CFSG.Sporadic.HNSchreier.Order
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 public import CFSG.Assembly.QuasithinDefs
+public import Certificates.Kernel.SporSch.HN.T0
 
 public section
 
@@ -11,13 +11,9 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22.F10.HNRank
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Sporadic.HNSchreier CFSG.Sporadic.HNOddCore
 
-theorem hnT0_facts :
-    HNT0Facts :=
-  Certificates.certificate10509
-
 theorem card_hnT0 :
     Nat.card hnT0 = 2 ^ 14 :=
-  hnT0_facts.card
+  CertificateChecks.KernelSporSch.HNT0.facts.card
 
 theorem isSylowTwoOf_hnT0 :
     IsSylowTwoOf hnT0 ⊤ := by
@@ -32,11 +28,11 @@ theorem isSylowTwoOf_hnT0 :
 
 theorem t4J_mem_omegaOneCenterOf_thompsonJ :
     t4J ∈ omegaOneCenterOf (thompsonJ hnT0) :=
-  hnT0_facts.t4_mem
+  CertificateChecks.KernelSporSch.HNT0.facts.t4_mem
 
 theorem card_omegaOneCenterOf_thompsonJ_le :
     Nat.card (omegaOneCenterOf (thompsonJ hnT0)) ≤ 4 :=
-  hnT0_facts.card_omega_le
+  CertificateChecks.KernelSporSch.HNT0.facts.card_omega_le
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.F10.HNRank
 

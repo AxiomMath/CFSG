@@ -218,3 +218,150 @@ theorem commute_xPar (hτ : NoG2 τ) {γ δ : Fin τ.rank → ℤ} (hγ : IsRoot
 end Comm
 
 end CFSG.LieType.Steinberg.Adjoint
+
+end
+
+namespace CFSG.StandardType.KG87B
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {τ : Tag} {K : Type} [Field K] [CharP K 2]
+
+public theorem weylElt_mul_canonicalRep_two
+    (i : Fin τ.rank) (w : WeylGroup τ) :
+    weylElt τ K i 1 * canonicalRep (coxeterSystem τ) K w =
+      canonicalRep (coxeterSystem τ) K ((coxeterSystem τ).simple i * w) := by
+  rw [weylElt_mul_canonicalRep]
+  split_ifs
+  · rfl
+  · rw [show (-1 : Kˣ) = 1 from Units.ext (CharTwo.neg_eq (1 : K)), torusElt_one, one_mul]
+
+end CFSG.StandardType.KG87B
+
+namespace CFSG.LocalAnalysis.EvenBN.G2.Model
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem canonicalRep_simple_mul' (i : Fin Tag.G2.rank) (w : WeylGroup .G2) :
+    canonicalRep (coxeterSystem .G2) K (simple .G2 i * w) =
+      weylElt .G2 K i 1 * canonicalRep (coxeterSystem .G2) K w := by
+  rw [weylElt_mul_canonicalRep]
+  split_ifs
+  · rfl
+  · rw [show (-1 : Kˣ) = 1 from Units.ext (by simp [CharTwo.neg_eq]), torusElt_one, one_mul]
+
+end CFSG.LocalAnalysis.EvenBN.G2.Model
+
+namespace CFSG.StandardType.F4ExplicitPos.RankOneTorus
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.Adjoint
+variable {K : Type} [Field K] [CharP K 2]
+
+omit [CharP K 2] in
+public theorem xPar_single_eq
+    (F : RootOperatorFamily Tag.F4) (i : Fin Tag.F4.rank) (c : K) :
+    xPar F (Pi.single i 1) c = F.eltElement (simpleRoot Tag.F4 i) c := by
+  classical
+  rw [show xPar F (Pi.single i 1) c =
+      F.eltElement ⟨Pi.single i 1, isRoot_single Tag.F4 i⟩ c from
+    dite_eq_left (isRoot_single Tag.F4 i)]
+  rfl
+
+end CFSG.StandardType.F4ExplicitPos.RankOneTorus
+
+namespace CFSG.ClassicalInvolution.ModelFacts
+open CFSG.LieType
+open CFSG.LieType.Steinberg
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+variable {K : Type} [Field K]
+
+public theorem xPar_pow' {τ : Tag} {F : RootOperatorFamily τ} (γ : Fin τ.rank → ℤ) (c : K) (n : ℕ) :
+    (xPar F γ c) ^ n = xPar F γ (n • c) := by
+  induction n with
+  | zero => simp [xPar_zero]
+  | succ n ih => rw [pow_succ, ih, ← xPar_add, succ_nsmul]
+
+end CFSG.ClassicalInvolution.ModelFacts
+
+namespace CFSG.StandardType.KG87B
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {τ : Tag} {K : Type} [Field K] [CharP K 2]
+
+public theorem canonicalRep_wordProd_mul_two
+    (ω : List (Fin τ.rank)) (v : WeylGroup τ) :
+    canonicalRep (coxeterSystem τ) K ((coxeterSystem τ).wordProd ω * v) =
+      (ω.map fun i => weylElt τ K i 1).prod * canonicalRep (coxeterSystem τ) K v := by
+  induction ω with
+  | nil => rw [CoxeterSystem.wordProd_nil, one_mul, List.map_nil, List.prod_nil, one_mul]
+  | cons i ω ih =>
+    rw [CoxeterSystem.wordProd_cons, mul_assoc, ← weylElt_mul_canonicalRep_two, ih,
+      List.map_cons, List.prod_cons, mul_assoc]
+
+end CFSG.StandardType.KG87B
+
+namespace CFSG.RankThree.Chevalley
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem _root_.CFSG.RankThree.Chevalley.SteinbergBN.canonicalRep_rootVec_unit {τ : Tag} {K : Type} [Field K] (w : WeylGroup τ)
+    {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) : ∃ ε : K, ε ≠ 0 ∧
+      (canonicalRep (coxeterSystem τ) K w : Module.End K (RootModule τ K))
+        (rootVec τ K β) = ε • rootVec τ K (w • β) := by
+  obtain ⟨ω, hω, rfl⟩ := (coxeterSystem τ).exists_isReduced w
+  rw [canonicalRep_wordProd hω]
+  exact SteinbergBN.list_prod_weylElt_rootVec_unit ω hβ
+
+end CFSG.RankThree.Chevalley
+
+namespace CFSG.LieType.Chevalley.E6A5Cube
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open scoped Pointwise
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.RankThree.E6.canonicalRep_rootVec_E6
+    (w : WeylGroup Tag.E6) {β : Fin Tag.E6.rank → ℤ}
+    (hβ : IsRoot Tag.E6 β) : ∃ ε : K, ε ≠ 0 ∧
+      (canonicalRep (coxeterSystem Tag.E6) K w : Module.End K (RootModule Tag.E6 K))
+        (rootVec Tag.E6 K β) = ε • rootVec Tag.E6 K (w • β) := by
+  obtain ⟨ω, hω, rfl⟩ := (coxeterSystem Tag.E6).exists_isReduced w
+  rw [canonicalRep_wordProd hω]
+  exact RankThree.E6.list_prod_weylElt_rootVec_E6 ω hβ
+
+end CFSG.LieType.Chevalley.E6A5Cube
+
+namespace CFSG.RankThree.PartOne.KE
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {τ : Tag} {K : Type} [Field K] [CharP K 2]
+
+public theorem qplus_canonicalRep_wordProd (ω : List (Fin τ.rank)) :
+    canonicalRep (coxeterSystem τ) K ((coxeterSystem τ).wordProd ω) =
+      (ω.map fun i => weylElt τ K i 1).prod := by
+  have h := StandardType.KG87B.canonicalRep_wordProd_mul_two (K := K) ω 1
+  rwa [mul_one, canonicalRep_one (coxeterSystem τ) K, mul_one] at h
+
+end CFSG.RankThree.PartOne.KE
+
+namespace CFSG.StandardType.KG87B
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {τ : Tag} {K : Type} [Field K] [CharP K 2]
+
+public theorem canonicalRep_mul_two
+    (w v : WeylGroup τ) :
+    canonicalRep (coxeterSystem τ) K (w * v) =
+      canonicalRep (coxeterSystem τ) K w * canonicalRep (coxeterSystem τ) K v := by
+  obtain ⟨ω, hω, rfl⟩ := (coxeterSystem τ).exists_isReduced w
+  rw [canonicalRep_wordProd_mul_two, canonicalRep_wordProd hω]
+
+end CFSG.StandardType.KG87B

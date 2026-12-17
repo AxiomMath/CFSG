@@ -7,6 +7,10 @@ public import CFSG.Quasithin.H13.L32A702b
 public import CFSG.Quasithin.H13.L32A711a
 public import CFSG.Quasithin.H13.L32A771a
 public import CFSG.Quasithin.H13.L32NLem14413a
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -37,10 +41,6 @@ omit [Finite G] in
 theorem le_of_pow_dvd {k a m : ℕ} (hm : Odd m) (h : 2 ^ k ∣ 2 ^ a * m) : 2 ^ k ≤ 2 ^ a := by
   have hcop : Nat.Coprime (2 ^ k) m := Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hm)
   exact Nat.le_of_dvd (pow_pos two_pos a) (hcop.dvd_of_dvd_mul_right h)
-
-theorem card_pCoreOf_pow (H : Subgroup G) : ∃ k : ℕ, Nat.card (pCoreOf 2 H) = 2 ^ k := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact (pCoreOf_isPGroup 2 H).exists_card_eq
 
 namespace Ctx711
 
@@ -76,7 +76,7 @@ theorem false_of_le (h : pCoreOf 2 H ≤ conjClosure V H) : False := by
   group
 
 theorem card_T_eq : (pCoreOf 2 H).relIndex T * Nat.card (pCoreOf 2 H) = Nat.card T :=
-  relIndex_card_mul (pCoreOf_le_of_le C.S.hyp C.TH)
+  relIndex_mul_card_of_le (pCoreOf_le_of_le C.S.hyp C.TH)
 
 theorem z_central {g : G} (hg : g ∈ H) : g * z = z * g := by
   have := C.V_comm
@@ -100,7 +100,7 @@ theorem false_A3 (hidx : ¬ T.relIndex H ∣ 9)
   have hE : Nat.card ↥(H ⊔ d1 T L H₂ V₂ ⊔ (L ⊔ T)) = 20160 := by
     have h1 := Nat.card_congr e.toEquiv
     have h2 := Nat.card_congr (L14413.slEquivGLn 4).toEquiv
-    rw [A5.card_GL4] at h2
+    rw [card_GL_four_two] at h2
     change Nat.card ↥(H ⊔ d1 T L H₂ V₂ ⊔ (L ⊔ T)) = _ at h1
     rw [h1, h2]
   have hTE : T ≤ H ⊔ d1 T L H₂ V₂ ⊔ (L ⊔ T) := C.TH.trans (le_sup_left.trans le_sup_left)
@@ -150,7 +150,7 @@ theorem false_C3 (hidx : ¬ T.relIndex H ∣ 9)
     rw [← C.card_V]
     exact Subgroup.card_le_of_le hVO
   have h5H : 5 ∣ Nat.card H := by
-    have := relIndex_card_mul (pCoreOf_le 2 H)
+    have := relIndex_mul_card_of_le (pCoreOf_le 2 H)
     rw [← this]
     exact Dvd.dvd.mul_right h5 _
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥H) 5 h5H
@@ -189,12 +189,12 @@ theorem false_C3 (hidx : ¬ T.relIndex H ∣ 9)
       rw [h, Subgroup.mem_bot] at this
       exact C.hz1 this
     omega
-  have hmod1 := card_modEq_card_inf_centralizer (p := 5) hx5 hxN
+  have hmod1 := CFSG.card_modEq_card_inf_centralizer (p := 5) hx5 hxN
   rw [← hPdef, hcardP] at hmod1
   have hO32 := eq_32_of_modEq (card_pCoreOf_pow H) hO8 hO64 hmod1
   have hxU : (x : G) ∈ Subgroup.normalizer (conjClosure V H : Set G) :=
     le_normalizer_conjClosure V H x.2
-  have hmod2 := card_modEq_card_inf_centralizer (p := 5) hx5 hxU
+  have hmod2 := CFSG.card_modEq_card_inf_centralizer (p := 5) hx5 hxU
   have hUC : Nat.card ↥(conjClosure V H ⊓ Subgroup.centralizer ({(x : G)} : Set G)) = 2 := by
     have hle : conjClosure V H ⊓ Subgroup.centralizer ({(x : G)} : Set G) ≤ P :=
       inf_le_inf_right _ C.UH_le_O2H
@@ -251,17 +251,17 @@ theorem exists_ctx711 {K : Type*} [Group K] [Finite K] {P₀ X₁ X₂ : Subgrou
       T.relIndex H = P₀.index ∧ (pCoreOf 2 H).relIndex T = Nat.card P₀ := by
   have hTH : T ≤ H := le_sup_right.trans S.hz.1.1
   have hL1H : l1 T L V ≤ H := le_sup_left.trans S.hz.1.1
-  have hsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTH
+  have hsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTH
   obtain ⟨A₁, A₂, hT₁, hT₂, h₁X, h₂X, h₁₂, h₂₁, -, -, i₁, i₂, n₁, n₂, hidx, hO, hcls⟩ :=
     hM.transport hiso hsyl
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 S.hyp h1222 h1332 h1334 hV2
   obtain ⟨z, a, b, hz, hz1, ha, haV, hb, hbV⟩ := S14.exists_basis
   obtain ⟨l, hl, hl3, hlz⟩ := exists_L2_cube S14 hz hz1 ha haV hb hbV
   have hTG : T ≤ A6.g1 T V := hTH.trans S.hz.2.1
-  have hcomm := lemma14_7_4_one S.hyp (stmt13_3_2_two_of h1332) hMod h13314 hV2
+  have hcomm := lemma14_7_4_one S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h13314 hV2
   obtain ⟨p, hp, hpa⟩ : ∃ p ∈ pCoreOf 2 (A6.g1 T V), p * a * p⁻¹ ≠ a := by
     by_contra h
     push Not at h
@@ -319,7 +319,7 @@ theorem lemma14_7_11_of (hThm : Thm14_5_3) (h4 : Lemma14_7_4_two_three) (h1222 :
     rw [index_QA6] at hidx
     rw [card_QA6_A6] at hO
     refine C.false_C3 (by rw [hidx]; norm_num) (Or.inl hiso) hO.ge ?_
-    rw [U3.relIndex_pCoreOf_of_quot hiso, card_A6]
+    rw [U3.relIndex_pCoreOf_of_quot hiso, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     norm_num
   · obtain ⟨V₂, H₂, z, a, l, p, C, hidx, hO⟩ :=
       exists_ctx711 modelIdx_S6 hThm h4 h1222 h1332 h1334 h13314 S hiso

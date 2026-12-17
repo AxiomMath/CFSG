@@ -41,7 +41,7 @@ private theorem r8100_core {D : Data G}
   · exact Or.inl hsp
   have hn0 : 2 ≤ n 0 := by
     rcases hshape 0 with hX | hX
-    · exact uc22p20g_two_le_of_isL2 hX
+    · exact two_le_of_isL2 hX
     · have := (PartTwo.s13_odd_three_le_of_isSz hX).2
       omega
   have hr2 : r ≠ 2 := by
@@ -88,7 +88,7 @@ private theorem r8100_core {D : Data G}
     push Not at hsw
     have hN : ∀ i, D.M ≤ normalizer (L i : Set G) := by
       intro i m hm
-      rw [UC6S846.mem_normalizer_iff_map_conj]
+      rw [sz32b_mem_normalizer_iff_map]
       rcases hperm m hm with ⟨h0, h1⟩ | ⟨h0, -⟩
       · fin_cases i
         · exact h0

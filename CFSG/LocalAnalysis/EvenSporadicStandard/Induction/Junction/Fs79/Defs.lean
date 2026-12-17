@@ -33,7 +33,7 @@ theorem ExcType.of_cqEquiv {X Y : Type} [Group X] [Group Y]
   rcases h with h | ⟨p, f, hp, hp2, hmodel⟩
   · obtain ⟨f⟩ := h
     exact Or.inl ⟨e.trans f⟩
-  · exact Or.inr ⟨p, f, hp, hp2, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hmodel⟩
+  · exact Or.inr ⟨p, f, hp, hp2, Blueprint.LieModel.of_mulEquiv e.symm hmodel⟩
 
 @[expose] def LConn (K M : Subgroup H) : Prop := Conn (fun _ _ _ => True) K M
 

@@ -27,19 +27,14 @@ variable {Y : Type} [Group Y] [Finite Y]
 @[expose] def diagK (E J : Subgroup Y) : Subgroup Y := ⨆ e ∈ E, GLBConj e J
 
 omit [Finite Y] in
-theorem t263_isComponentOf_gLBConj {J : Subgroup Y} (hJ : IsComponentOf J ⊤) (g : Y) :
-    IsComponentOf (GLBConj g J) ⊤ :=
-  i25_isComponentOf_gLBConj hJ (Subgroup.mem_normalizer_iff.2 fun h => by simp)
-
-omit [Finite Y] in
 theorem t263_conj_le_diagK {E J : Subgroup Y} {e : Y} (he : e ∈ E) : GLBConj e J ≤ diagK E J :=
   le_biSup (fun e => GLBConj e J) he
 
 omit [Finite Y] in
 theorem t263_conj_isComponentOf_diagK {E J : Subgroup Y} (hJ : IsComponentOf J ⊤) {e : Y} (he : e ∈ E) :
     IsComponentOf (GLBConj e J) (diagK E J) := by
-  have hc := t263_isComponentOf_gLBConj hJ e
-  exact ⟨t263_conj_le_diagK he, isSubnormal_of_le_of_le hc.2.1 (t263_conj_le_diagK he) le_top, hc.2.2⟩
+  have hc := MovingAround.Claims1113.isComp_conj hJ e
+  exact ⟨t263_conj_le_diagK he, Quasithin.A3.subnormal_of_le_of_le hc.2.1 (t263_conj_le_diagK he) le_top, hc.2.2⟩
 
 omit [Finite Y] in
 theorem t263_gLBConj_conj {J : Subgroup Y} (g e : Y) : GLBConj g (GLBConj e J) = GLBConj (e * g) J :=
@@ -77,7 +72,7 @@ theorem t263_diagK_components {E J : Subgroup Y} (hJ : IsComponentOf J ⊤) {L :
     refine iSup₂_le fun e he y hy => ?_
     exact Subgroup.mem_centralizer_iff.2 fun x hx => hcomm e he x hx y hy
   have hbot : ⁅L, L⁆ = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.2 (hL.1.trans hK)
-  rw [i25_commutator_eq hL.2.2] at hbot
+  rw [AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hL.2.2] at hbot
   have := CFSG.ComponentClassification.Quasisimple.nontrivial hL.2.2
   exact (Subgroup.nontrivial_iff_ne_bot _).1 this hbot
 
@@ -104,7 +99,7 @@ theorem t263_diagK_free {p : ℕ} {E J : Subgroup Y} (hE : IsElemAbelian p E) (h
   apply hfree e he he1
   rw [t263_gLBConj_conj] at h
   have h2 := congrArg (GLBConj a⁻¹) h
-  rw [gLBConj_gLBConj, gLBConj_inv_gLBConj, isElemAbelian_commute hE ha he, mul_inv_cancel_right] at h2
+  rw [gLBConj_gLBConj, gLBConj_inv_gLBConj, RankThreeUC.S15.tiPair_comm hE ha he, mul_inv_cancel_right] at h2
   exact h2
 
 theorem t263_diagK_isSubnormal {E J : Subgroup Y} (hJ : IsComponentOf J ⊤) :
@@ -112,7 +107,7 @@ theorem t263_diagK_isSubnormal {E J : Subgroup Y} (hJ : IsComponentOf J ⊤) :
   let 𝒮 : Set (Subgroup Y) := {A | ∃ e ∈ E, A = GLBConj e J}
   have hsn : ∀ A ∈ 𝒮, A.IsSubnormal := by
     rintro A ⟨e, -, rfl⟩
-    exact CFSG.Open.IsSubnormal.top_iff.1 (t263_isComponentOf_gLBConj hJ e).2.1
+    exact CFSG.Open.IsSubnormal.top_iff.1 (MovingAround.Claims1113.isComp_conj hJ e).2.1
   obtain ⟨h, -⟩ := CFSG.GroupTheory.subnormal_subgroups_generated_join 𝒮 hsn
   have heq : diagK E J = Subgroup.closure (⋃ A ∈ 𝒮, (A : Set Y)) := by
     apply le_antisymm

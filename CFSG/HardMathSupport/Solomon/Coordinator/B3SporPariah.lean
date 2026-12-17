@@ -10,6 +10,7 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Assemble
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ONWitness
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.LyThree
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.LyFive
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -24,7 +25,7 @@ open CFSG.Open CFSG.HardMathSupport.Timmesfeld.Coordinator CFSG.HardMathSupport.
 theorem b3SporPair_pariah :
     ∀ p : ℕ, p.Prime → p ≠ 2 → ∀ name ∈ ({.J1, .J3, .J4, .ONan, .Ly, .Ru} :
       Finset TauCeti.SporadicName), B3SporPair name p := by
-  have hbr : SporadicBridges := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  have hbr : SporadicBridges := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hOut : SporadicOuterLeTwo :=
     CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
   intro p hp hp2 name hname

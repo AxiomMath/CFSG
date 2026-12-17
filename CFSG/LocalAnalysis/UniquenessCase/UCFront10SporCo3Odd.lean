@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront10SporCo3Facts
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront10SporCo3Group
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_3
 
 public noncomputable section
 
@@ -44,7 +46,7 @@ theorem exists_conj_pow {G : Type*} [Group G] [Finite G] {x y : G} {r : ℕ} (hr
     group
 
 theorem card_centralizer_of_support {σ : Equiv.Perm (Fin 36)} {r k : ℕ} (hr : r.Prime)
-    (hσ : orderOf σ = r) (hs : σ.support.card = 35) (hk : k * r = 35) :
+    (hσ : orderOf σ = r) (hs : σ.supportFinset.card = 35) (hk : k * r = 35) :
     Nat.card (centralizer {σ}) = r ^ k * k.factorial := by
   obtain ⟨n, hn⟩ := Equiv.Perm.cycleType_prime_order (hσ ▸ hr)
   rw [hσ] at hn
@@ -73,8 +75,8 @@ theorem orderOf_co3Kx7M :
 
 theorem kappa_support_of_orderOf
     {x : co3M} {r : ℕ} (hr : r = 5 ∨ r = 7)
-    (hx : orderOf x = r) : (co3Kappa x).support.card = 35 ∧ orderOf (co3Kappa x) = r := by
-  obtain ⟨xr, hxr, hs⟩ : ∃ xr : co3M, orderOf xr = r ∧ (co3Kappa xr).support.card = 35 := by
+    (hx : orderOf x = r) : (co3Kappa x).supportFinset.card = 35 ∧ orderOf (co3Kappa x) = r := by
+  obtain ⟨xr, hxr, hs⟩ : ∃ xr : co3M, orderOf xr = r ∧ (co3Kappa xr).supportFinset.card = 35 := by
     rcases hr with rfl | rfl
     · exact ⟨_, orderOf_co3Kx5M, co3Kx5_support⟩
     · exact ⟨_, orderOf_co3Kx7M, co3Kx7_support⟩
@@ -85,19 +87,19 @@ theorem kappa_support_of_orderOf
     rw [card_co3M]
     rcases hr with rfl | rfl <;> decide
   obtain ⟨g, n, hn, hxg⟩ := exists_conj_pow hrp hG hx hxr
-  have hne : ∀ σ : Equiv.Perm (Fin 36), σ.support.card = 35 → σ ≠ 1 := fun σ h h1 => by
-    rw [h1, Equiv.Perm.support_one, Finset.card_empty] at h
+  have hne : ∀ σ : Equiv.Perm (Fin 36), σ.supportFinset.card = 35 → σ ≠ 1 := fun σ h h1 => by
+    rw [h1, Equiv.Perm.supportFinset_one, Finset.card_empty] at h
     exact absurd h (by norm_num)
   have hκo : orderOf (co3Kappa xr) = r :=
     orderOf_eq_prime (by rw [← map_pow, ← hxr, pow_orderOf_eq_one, map_one]) (hne _ hs)
-  have hsupp : (co3Kappa xr ^ n).support = (co3Kappa xr).support :=
-    Equiv.Perm.support_pow_coprime (by
+  have hsupp : (co3Kappa xr ^ n).supportFinset = (co3Kappa xr).supportFinset :=
+    Equiv.Perm.supportFinset_pow_coprime (by
       rw [hκo]
       exact Nat.coprime_comm.1 ((Nat.Prime.coprime_iff_not_dvd hrp).2 hn))
   have hcx : co3Kappa x = co3Kappa g * co3Kappa xr ^ n * (co3Kappa g)⁻¹ := by
     rw [hxg, map_mul, map_mul, map_inv, map_pow]
-  have hsx : (co3Kappa x).support.card = 35 := by
-    rw [hcx, Equiv.Perm.card_support_conj, hsupp, hs]
+  have hsx : (co3Kappa x).supportFinset.card = 35 := by
+    rw [hcx, Equiv.Perm.card_supportFinset_conj, hsupp, hs]
   exact ⟨hsx, orderOf_eq_prime (by rw [← map_pow, ← hx, pow_orderOf_eq_one, map_one])
     (hne _ hsx)⟩
 
@@ -203,27 +205,6 @@ theorem false_of_le_normalizer
   have hle := Nat.le_of_dvd hpos hdiv
   rcases hr57 with rfl | rfl <;> omega
 
-theorem mem_normalizer_inf_centralizer {G : Type*} [Group G] {A : Subgroup G} {c t : G}
-    (htA : t ∈ normalizer (A : Set G)) (htc : t * c = c * t) :
-    t ∈ normalizer ((A ⊓ centralizer {c} : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at htA ⊢
-  have hc : t * c * t⁻¹ = c := by rw [htc, mul_inv_cancel_right]
-  intro y
-  rw [mem_inf, mem_inf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, ← htA y]
-  refine and_congr_right fun _ => ⟨fun h => ?_, fun h => ?_⟩
-  · calc t * y * t⁻¹ * c = t * y * t⁻¹ * (t * c * t⁻¹) := by rw [hc]
-      _ = t * (y * c) * t⁻¹ := by group
-      _ = t * (c * y) * t⁻¹ := by rw [h]
-      _ = t * c * t⁻¹ * (t * y * t⁻¹) := by group
-      _ = c * (t * y * t⁻¹) := by rw [hc]
-  · have h' : t * (y * c) * t⁻¹ = t * (c * y) * t⁻¹ := by
-      calc t * (y * c) * t⁻¹ = t * y * t⁻¹ * (t * c * t⁻¹) := by group
-        _ = t * y * t⁻¹ * c := by rw [hc]
-        _ = c * (t * y * t⁻¹) := h
-        _ = t * c * t⁻¹ * (t * y * t⁻¹) := by rw [hc]
-        _ = t * (c * y) * t⁻¹ := by group
-    simpa [Commute, SemiconjBy] using h'
-
 theorem card_co3T_inf_centralizer_e :
     512 ≤ Nat.card ↥(co3T ⊓ centralizer {co3Ke}) := by
   classical
@@ -278,7 +259,7 @@ theorem false_of_normal_odd
     · rw [co3M_eq_centralizer]
       exact inf_le_inf_right _ hRP
     · intro t ht
-      exact mem_normalizer_inf_centralizer (hTR ht)
+      exact Extraspecial.mem_normalizer_inf_centralizer (hTR ht)
         (mem_centralizer_singleton_iff.1 (co3T_le_centralizer_Z ht))
   have hinv : ∀ s ∈ co3T, s * s = 1 → R ⊓ centralizer {s} = ⊥ → ∀ y ∈ R, s * y * s⁻¹ = y⁻¹ := by
     intro s hs hss hRs y hy
@@ -341,7 +322,7 @@ theorem false_of_normal_odd
   set L₁ := R ⊓ centralizer {co3Ke}
   set Q₁ := co3T ⊓ centralizer {co3Ke}
   have hQL : Q₁ ≤ normalizer (L₁ : Set (Equiv.Perm (Fin 276))) := fun t ht =>
-    mem_normalizer_inf_centralizer (hTR (mem_inf.1 ht).1)
+    Extraspecial.mem_normalizer_inf_centralizer (hTR (mem_inf.1 ht).1)
       (mem_centralizer_singleton_iff.1 (mem_inf.1 ht).2)
   refine false_of_le_normalizer (Q := Q₁.map c.toMonoidHom) (L := L₁.map c.toMonoidHom)
     (hmapM Q₁ (inf_le_left.trans co3T_le_P) inf_le_right) (hmapM L₁ (inf_le_left.trans hRP)

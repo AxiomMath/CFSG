@@ -10,6 +10,9 @@ import CFSG.Goldschmidt.Steps.Sec83a
 import CFSG.Goldschmidt.Steps.PropHSetup
 import CFSG.Walter.Bender1970.S3.FStar
 public import CFSG.Goldschmidt.StatementsG3
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -26,7 +29,7 @@ theorem qCoreOf_facts (c : Ctx S A a H p M L) {q : ℕ} (hq : q.Prime) :
       L ≤ Subgroup.centralizer (qCoreOf M q : Set G) := by
   have hQF := qCoreOf_le_fittingSubgroupOf M q hq
   have hQA := hQF.trans (fittingSubgroupOf_le_centralizer_A c)
-  exact ⟨hQA, hQA.trans c.hCH, le_normalizer_of_isNormalIn (qCoreOf_normal_in M q),
+  exact ⟨hQA, hQA.trans c.hCH, GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in M q),
     Subgroup.le_centralizer_iff.mp (hQF.trans (fittingSubgroupOf_le_centralizer c))⟩
 
 theorem centralizer_le_of_mem (h64 : S_G64) (hE : componentLayerOf H = ⊥)
@@ -66,7 +69,7 @@ theorem centralizer_le_of_mem (h64 : S_G64) (hE : componentLayerOf H = ⊥)
       _ hY
   have hva : v ∈ Subgroup.centralizer ({a} : Set G) := c.hHa ▸ qCoreOf_le H q hvR
   have haY : a ∈ Subgroup.normalizer (Subgroup.zpowers v : Set G) :=
-    Subgroup.centralizer_le_normalizer _ (Sec8.mem_centralizer_zpowers
+    Subgroup.centralizer_le_normalizer _ (mem_centralizer_zpowers_of
       (Subgroup.mem_centralizer_singleton_iff.mpr
         (Subgroup.mem_centralizer_singleton_iff.mp hva).symm))
   have hYA := hU (Subgroup.zpowers v) (fun h => hv1 (Subgroup.zpowers_eq_bot.mp h)) hY hYsub haY
@@ -84,7 +87,7 @@ theorem centralizer_le_of_mem (h64 : S_G64) (hE : componentLayerOf H = ⊥)
     · exact h
     · exact absurd hFr (Sec8.not_isPGroup_fstar h64 c.hset c.h4 c.ha c.ha1 c.hH hr)
   intro x hx
-  exact hM'H ▸ hNM' (Subgroup.centralizer_le_normalizer _ (Sec8.mem_centralizer_zpowers hx))
+  exact hM'H ▸ hNM' (Subgroup.centralizer_le_normalizer _ (mem_centralizer_zpowers_of hx))
 
 theorem isCyclic_qCoreOf_of_three_le (h64 : S_G64) (h51 : S_G51) (h81 : S_G81)
     (hE : componentLayerOf H = ⊥) (c : Ctx S A a H p M L) {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
@@ -103,7 +106,7 @@ theorem isCyclic_qCoreOf_of_three_le (h64 : S_G64) (h51 : S_G51) (h81 : S_G81)
       omega
   have hRc : ¬ IsCyclic R := not_isCyclic_of_two_le_pRank hq (by omega)
   have hQR : Q ≤ Subgroup.normalizer (R : Set G) :=
-    hQH.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in H q))
+    hQH.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H q))
   have hT : IsPGroup q (Q ⊔ R : Subgroup G) := IsPGroup.to_sup_of_normal_right' hQp hRp hQR
   have hTR : Q ⊔ R ≤ Subgroup.normalizer (R : Set G) := sup_le hQR Subgroup.le_normalizer
   obtain ⟨V, hVR, hTV, hVc, hVq, -⟩ :=
@@ -123,7 +126,7 @@ theorem isCyclic_qCoreOf_of_three_le (h64 : S_G64) (h51 : S_G51) (h81 : S_G81)
       intro htop
       apply hQ1
       have := c.hsimple
-      have hZ := PropHSetup.center_eq_bot c.hset.nonabelian
+      have hZ := Helpers.center_eq_bot_of_noncommutative c.hset.nonabelian
       refine eq_bot_iff.mpr fun x hx => ?_
       have hxZ : x ∈ Subgroup.center G := Subgroup.mem_center_iff.mpr fun g =>
         (Subgroup.mem_centralizer_iff.mp (htop ▸ Subgroup.mem_top g) x hx).symm

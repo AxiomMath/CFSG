@@ -2,6 +2,7 @@ module
 
 public import CFSG.LinearAlgebra.RootGroupSL.FpfCommon
 public import CFSG.LinearAlgebra.RootGroupSL.FpfArith
+import CFSG.Shared.LinearAlgebra.RootGroupSL.FpfArith
 
 public section
 
@@ -43,21 +44,6 @@ private lemma eq_mulLeft_of_commute_mulLeft (ψ : E →ₗ[k] E) {ν : E}
   rw [LinearMap.mulLeft_apply, mul_comm]
   exact h.symm
 
-private lemma mulLeftEquiv_toLinearMap (s : Eˣ) :
-    (mulLeftEquiv k s).toLinearMap = LinearMap.mulLeft k (s : E) := rfl
-
-private lemma mulLeftEquiv_symm_apply (s : Eˣ) (x : E) :
-    (mulLeftEquiv k s).symm x = ((s⁻¹ : Eˣ) : E) * x := by
-  apply (mulLeftEquiv k s).injective
-  rw [LinearEquiv.apply_symm_apply, mulLeftEquiv_apply]
-  rw [← mul_assoc, Units.mul_inv, one_mul]
-
-private lemma mulLeftEquiv_symm_toLinearMap (s : Eˣ) :
-    (mulLeftEquiv k s).symm.toLinearMap = LinearMap.mulLeft k ((s⁻¹ : Eˣ) : E) := by
-  ext x
-  change (mulLeftEquiv k s).symm x = ((s⁻¹ : Eˣ) : E) * x
-  rw [mulLeftEquiv_symm_apply]
-
 private lemma mulLeftEquiv_mul (s t : Eˣ) :
     mulLeftEquiv k s * mulLeftEquiv k t = mulLeftEquiv k (s * t) := by
   ext x
@@ -74,16 +60,6 @@ private lemma mulLeftEquiv_pow (s : Eˣ) (n : ℕ) :
   induction n with
   | zero => rw [pow_zero, pow_zero, mulLeftEquiv_one]
   | succ n ih => rw [pow_succ, ih, mulLeftEquiv_mul, pow_succ]
-
-private lemma det_mulLeftEquiv (s : Eˣ) :
-    ((LinearEquiv.det (mulLeftEquiv k s) : kˣ) : k) = Algebra.norm k (s : E) :=
-  det_mulLeft_eq_norm (mulLeftEquiv k s) (s : E) (mulLeftEquiv_toLinearMap s)
-
-private lemma det_mulLeftEquiv_eq_one (s : Eˣ) (hs : Algebra.norm k (s : E) = 1) :
-    LinearEquiv.det (mulLeftEquiv k s) = 1 := by
-  apply Units.ext
-  rw [det_mulLeftEquiv, hs]
-  simp
 
 variable [Finite k] [Finite E] [Module.Finite k X] [CharP k 2]
 
@@ -116,7 +92,7 @@ theorem exists_fpf_of_two_le_finrank (hd : 2 ≤ Module.finrank k E) :
     simp
   have hdet : LinearEquiv.det (mulLeftEquiv k ν') * LinearEquiv.det (1 : X ≃ₗ[k] X) *
       LinearEquiv.det (mulLeftEquiv k ν') = 1 := by
-    rw [det_mulLeftEquiv_eq_one ν' hnorm', map_one]
+    rw [UCasesStep.det_mulLeftEquiv_eq_one ν' hnorm', map_one]
     simp
   let h : SpecialLinearGroup k (DSpace E X) :=
     blockSL (mulLeftEquiv k ν') 1 (mulLeftEquiv k ν') hdet
@@ -125,8 +101,8 @@ theorem exists_fpf_of_two_le_finrank (hd : 2 ≤ Module.finrank k E) :
     have hν'0 : (ν' : E) ≠ 0 := by rw [hν'val]; exact hν0
     intro t
     ext y
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, mulLeftEquiv_toLinearMap,
-      mulLeftEquiv_symm_toLinearMap, LinearMap.mulLeft_apply, LinearMap.mulLeft_apply,
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, UCasesStep.mulLeftEquiv_toLinearMap,
+      UCasesStep.mulLeftEquiv_symm_toLinearMap, LinearMap.mulLeft_apply, LinearMap.mulLeft_apply,
       LinearMap.mulLeft_apply]
     simp only [LinearMap.mulLeft_apply]
     rw [Units.val_inv_eq_inv_val]
@@ -174,17 +150,17 @@ theorem exists_fpf_of_two_le_finrank (hd : 2 ≤ Module.finrank k E) :
       intro x
       have h := congrArg (fun f : X →ₗ[k] E => f x) hφ
       rw [LinearMap.comp_apply, LinearMap.comp_apply] at h
-      simpa [mulLeftEquiv_toLinearMap, LinearMap.mulLeft_apply] using h
+      simpa [UCasesStep.mulLeftEquiv_toLinearMap, LinearMap.mulLeft_apply] using h
     have hχ' : ∀ t : E, χ ((ν' : E) * t) = χ t := by
       intro t
       have h := congrArg (fun f : E →ₗ[k] X => f t) hχ
       rw [LinearMap.comp_apply, LinearMap.comp_apply] at h
-      simpa [mulLeftEquiv_toLinearMap, LinearMap.mulLeft_apply] using h.symm
+      simpa [UCasesStep.mulLeftEquiv_toLinearMap, LinearMap.mulLeft_apply] using h.symm
     have hψ' : ∀ t : E, (ν' : E) * ψ t = ψ ((ν' : E) * t) := by
       intro t
       have h := congrArg (fun f : E →ₗ[k] E => f t) hψ
       rw [LinearMap.comp_apply, LinearMap.comp_apply] at h
-      simpa [mulLeftEquiv_toLinearMap, LinearMap.mulLeft_apply] using h
+      simpa [UCasesStep.mulLeftEquiv_toLinearMap, LinearMap.mulLeft_apply] using h
     have hψ'' : ∀ t : E, ν * ψ t = ψ (ν * t) := by
       intro t
       rw [← hν'val]

@@ -157,16 +157,6 @@ theorem chG5a_even_J3a : ∀ j ∈ JofL [0, 2, 3, 4, 5, 6], Even (iform chG5a (P
       Even (iform chG5a (Pi.single j 1)) := by decide +kernel
   exact this
 
-theorem chG3_even_J3b : ∀ j ∈ JofL [0, 2, 4, 5, 6], Even (iform chG3 (Pi.single j 1)) := by
-  have : ∀ j : Fin (Tag.rank .E7), j.val ∉ [0, 2, 4, 5, 6] →
-      Even (iform chG3 (Pi.single j 1)) := by decide +kernel
-  exact this
-
-theorem chG4_even_J3b : ∀ j ∈ JofL [0, 2, 4, 5, 6], Even (iform chG4 (Pi.single j 1)) := by
-  have : ∀ j : Fin (Tag.rank .E7), j.val ∉ [0, 2, 4, 5, 6] →
-      Even (iform chG4 (Pi.single j 1)) := by decide +kernel
-  exact this
-
 theorem chG5b_even_J3b : ∀ j ∈ JofL [0, 2, 4, 5, 6], Even (iform chG5b (Pi.single j 1)) := by
   have : ∀ j : Fin (Tag.rank .E7), j.val ∉ [0, 2, 4, 5, 6] →
       Even (iform chG5b (Pi.single j 1)) := by decide +kernel

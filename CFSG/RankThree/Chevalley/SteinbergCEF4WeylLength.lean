@@ -419,9 +419,6 @@ theorem transpose_f4J_mul_inv_mul_f4J :
     _ = C * (Jq * Jq) := by rw [hBC, mul_one, mul_assoc]
     _ = (2 : ℚ) • C := by rw [hJJ, Matrix.mul_smul, mul_one]
 
-instance instFintypeF4WeylGroupSteinbergCEF4WeylLength : Fintype (WeylGroup .F4) :=
-  Fintype.ofFinite _
-
 theorem sum_length_eq (q : ℕ) :
     ∑ w : WeylGroup .F4, q ^ (coxeterSystem .F4).length w =
       (([2, 6, 8, 12] : List ℕ).map fun d => ∑ i ∈ Finset.range d, q ^ i).prod := by

@@ -29,7 +29,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG.EvenSporadicStandard.G24Model in
-theorem certificate27210 : hexOK = true := CertificateChecks.Batch27210.hex_0
-
 end Certificates

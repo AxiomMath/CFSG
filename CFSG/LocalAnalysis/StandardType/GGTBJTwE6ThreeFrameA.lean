@@ -25,7 +25,7 @@ theorem ggTwE6Three_frameA
   let V : Set (Fin Tag.E6.rank → ZMod 3) := {x | Multiplicative.ofAdd x ∈ Fm.κ.range}
   have hVmem : ∀ x, Multiplicative.ofAdd x ∈ Fm.κ.range ↔ x ∈ V := fun _ => Iff.rfl
   have hV : V = Set.univ ∨ V = (NoOffRest.hypE6 : Set (Fin Tag.E6.rank → ZMod 3)) :=
-    coordSet_eq_univ_or_hypE6_twE6Three Fm.hκrange
+    TwE6ThreeRootGen.coordSet_eq_univ_or_hypE6 Fm.hκrange
   have htmul : ∀ x y, Fm.t (x + y) = Fm.t x * Fm.t y :=
     t_add_twE6Three (algebraMap K (AlgebraicClosure K)) Fm.hζ Fm.htF
   have hZ : Subgroup.center ↥(twistedE6RootGroup K σ) = ⊥ :=
@@ -50,7 +50,7 @@ theorem ggTwE6Three_frameA
       hψ₀ hker hZ hker3 (Subgroup.subtype_injective _) Fm.hκinj htmul Fm.hconj Fm.hTfix
       (fun z hz => Fm.hTodd z hz (hodd z hz)) hr
       (fun i a => ExcSplitRootGen.excRefl_excRefl (τ := Tag.E6) (p := 3) i.2 _)
-      (fun i => card_fix_excRefl_mul_three_twE6Three (κ := Fm.κ) Fm.hκinj hVmem hV i.2)
+      (fun i => TwE6ThreeRootGen.card_fix_excRefl_toAdd_mul_three (κ := Fm.κ) Fm.hκinj hVmem hV i.2)
       (fun i a => exists_t_pow_three_twE6Three (κ := Fm.κ) Fm.hHyp a) hrJ
       (fun i => isComponentOf_image_fix_twE6Three (κ := Fm.κ) hn hK hσ Fm.F Fm.hv Fm.hζ Fm.hζo
         Fm.htF hVmem hV i)

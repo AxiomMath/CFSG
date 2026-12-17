@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Local.P34NS12Grp
 public import CFSG.GH74.GLS.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -10,23 +11,6 @@ namespace CFSG.GH74.GLS.Stage2.Local.P34NS
 open Subgroup CFSG CFSG.GH74.GLS
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem normal_subgroupOf_of_conj {N X : Subgroup G} (hX : ∀ n ∈ N, ∀ j ∈ X, n * j * n⁻¹ ∈ X) :
-    (X.subgroupOf N).Normal :=
-  ⟨fun n hn g => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    exact hX g g.2 n hn⟩
-
-omit [Finite G] in
-theorem le_oPrimeResidualOf_of_isPGroup {N T : Subgroup G} (hTN : T ≤ N) (hT : IsPGroup 2 ↥T) :
-    T ≤ oPrimeResidualOf 2 N := by
-  intro t ht
-  obtain ⟨k, hk⟩ := hT ⟨t, ht⟩
-  refine ⟨⟨t, hTN ht⟩, Subgroup.subset_closure ⟨k, ?_⟩, rfl⟩
-  apply Subtype.ext
-  have := congrArg (fun u : ↥T => (u : G)) hk
-  simpa using this
 
 theorem not_two_dvd_relIndex_oPrimeResidual_sup {N O : Subgroup G} :
     ¬ 2 ∣ (oPrimeResidualOf 2 N ⊔ O).relIndex N := by

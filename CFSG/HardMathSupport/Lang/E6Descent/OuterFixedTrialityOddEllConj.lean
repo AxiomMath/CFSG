@@ -128,7 +128,7 @@ theorem torus_normalize_two {a : Fin TwistTag.D4.tag.rank → Lˣ} (ha : a 0 * a
     calc (diagramMap TwistTag.D4 L)⁻¹ * rootDiagUnit TwistTag.D4.tag v⁻¹ =
         ((diagramMap TwistTag.D4 L)⁻¹ * rootDiagUnit TwistTag.D4.tag v⁻¹ *
           diagramMap TwistTag.D4 L) * (diagramMap TwistTag.D4 L)⁻¹ := by group
-      _ = _ := by rw [d4Minus_h90_conj]
+      _ = _ := by rw [LocalAnalysis.UniquenessCase.PartOne.Section8.TrialityL7.diagramMap_conj_rootDiagUnit_l7t]
   have h2 : v * a * (fun i => v⁻¹ (TwistTag.D4.perm i)) =
       (![1, 1, a 2, 1] : Fin TwistTag.D4.tag.rank → Lˣ) := by
     funext i

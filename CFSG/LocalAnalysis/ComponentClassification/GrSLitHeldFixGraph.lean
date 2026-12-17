@@ -12,14 +12,6 @@ open CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four CFSG.GH74.KGroup
 @[expose] def catTab (n m : ℕ) (a b : Tab) : Tab :=
   Array.ofFn (n := n + m) fun i => if i.val < n then a[i.val]! else b[i.val - n]! + n
 
-theorem blockHom_castAdd {n m : ℕ} (σ : Equiv.Perm (Fin n)) (τ : Equiv.Perm (Fin m))
-    (x : Fin n) : blockHom n m (σ, τ) (Fin.castAdd m x) = Fin.castAdd m (σ x) := by
-  simp [blockHom, Equiv.permCongr_apply]
-
-theorem blockHom_natAdd {n m : ℕ} (σ : Equiv.Perm (Fin n)) (τ : Equiv.Perm (Fin m))
-    (y : Fin m) : blockHom n m (σ, τ) (Fin.natAdd n y) = Fin.natAdd n (τ y) := by
-  simp [blockHom, Equiv.permCongr_apply]
-
 theorem tabRep_catTab {n m : ℕ} {a b : Tab} {σ : Equiv.Perm (Fin n)} {τ : Equiv.Perm (Fin m)}
     (ha : TabRep a σ) (hb : TabRep b τ) : TabRep (catTab n m a b) (blockHom n m (σ, τ)) := by
   refine ⟨Array.size_ofFn, fun i => ?_⟩

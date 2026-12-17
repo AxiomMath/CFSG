@@ -78,7 +78,7 @@ omit [Finite G] in
 theorem normalizer_le_normalizer_oTwoFive (X : Subgroup G) :
     Subgroup.normalizer (X : Set G) ≤ Subgroup.normalizer (oTwoFive X : Set G) := by
   have := oTwoP_characteristic' (T := ↥X) 5
-  exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (Sec4.oTwoP 5 ↥X)
+  exact Holt.General.NoRelevant.normalizer_le_normalizer_map (Sec4.oTwoP 5 ↥X)
 
 omit [Finite G] in
 theorem exists_pow_mem_pCoreOf {x : G} (hx : x ∈ oTwoFive X) :

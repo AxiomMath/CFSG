@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotMainLift
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotQ2Neighbour
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotQ2PositionFusion
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_3
 
 public section
 
@@ -31,15 +34,15 @@ theorem mem_center_of_mem_oddCore_of_commute_nonsplit_E7_of_finite
     (htX : t ∈ centralizer (X : Set G)) :
     ∀ c ∈ oddCore (centralizer (X : Set G)), c * ⟨t, htX⟩ = ⟨t, htX⟩ * c →
       c ∈ center (centralizer (X : Set G)) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hKc
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   have hf := F4Pilot.one_le_of_natCard_eq_two_pow hKc
   obtain ⟨hcent, -, hAD⟩ := centralizer_nonsplit_E7_of_finite hAJ hA hcyc
   have hodd : Odd (Nat.card A) := by
     rw [hA, hKc]
     exact (Nat.even_pow.2 ⟨even_two, by omega⟩).add_one
   exact mem_center_of_mem_oddCore_of_commute_E7 hL htC ht hK e hcent hAD
-    (F4Pilot.le_centralizer_self_of_isCyclic hcyc) hodd le_rfl hX htX
+    (le_centralizer_self_of_isCyclic hcyc) hodd le_rfl hX htX
 
 theorem nonempty_spinGroup_mulEquiv_centralizerPerfectCore_nonsplit_E7_of_finite
     (hL : standardComponentIsStandard L) {t : G} (htC : t ∈ centralizer (L : Set G))
@@ -131,7 +134,7 @@ theorem perfectCore_centralizerPerfectCore_inf_centralizer_nonsplit_E7 [Finite K
   rw [hLX] at hPLX
   have hXD := le_centralizer_iff.mp (F4Pilot.map_map_symm_le_centralizer (G := G) (L := L) e hAD)
   have hXX := F4Pilot.map_map_symm_le_centralizer (G := G) (L := L) e
-    (F4Pilot.le_centralizer_self_of_isCyclic hcyc)
+    (le_centralizer_self_of_isCyclic hcyc)
   have hXsolv : Group.IsSolvable ((A.map e.symm.toMonoidHom).map L.subtype : Subgroup G) :=
     Group.isSolvable_of_comm fun a b => Subtype.ext (mem_centralizer_iff.1 (hXX b.2) a a.2)
   exact perfect_le_of_le_sup (hXD.trans (centralizer_le_normalizer _)) hXsolv hP

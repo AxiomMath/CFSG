@@ -29,11 +29,6 @@ theorem s13_Thirteen2_orderOf_bar {M : Subgroup G} {p k : ℕ} {x : G} (hxM : x 
   orderOf_dvd_of_pow_eq_one (s13_Thirteen2_pow_bar hxM hx)
 
 omit [Finite G] in
-theorem s13_Thirteen2_pElementSubgroup_le (p : ℕ) (X : Subgroup G) :
-    pElementSubgroup p X ≤ X :=
-  (Subgroup.closure_le X).2 fun _ hx => hx.1
-
-omit [Finite G] in
 theorem s13_Thirteen2_pElementSubgroup_mono {p : ℕ} {X Y : Subgroup G} (h : X ≤ Y) :
     pElementSubgroup p X ≤ pElementSubgroup p Y :=
   Subgroup.closure_mono fun _ hx => ⟨h hx.1, hx.2⟩
@@ -71,7 +66,7 @@ theorem s13_pElement_mem_layer_mul (hThin : ThinList13)
   refine s13_exists_mul_of_inner (s13_normalSimple hThin D hS)
     (x := (QuotientGroup.mk' (CFSG.pCore 2 ↥D.M) ⟨x, hxM⟩ : Bar2 D.M)) ?_
   intro J hJ
-  obtain ⟨L, hL, rfl⟩ := s13_exists_calC_of_component D.M hJ
+  obtain ⟨L, hL, rfl⟩ := UC22.uc22p21c_exists_calC_of_component D.M hJ
   exact s13_pElement_inner hThin hCyc D hS hSig hp hL hxM hx
 
 theorem s13_pElement_mem_Lp_sup_Sp (hThin : ThinList13)
@@ -99,7 +94,7 @@ theorem s13_pElement_mem_Lp_sup_Sp (hThin : ThinList13)
         (s13_Thirteen2_pElementSubgroup_le p (CFSG.layer (Bar2 D.M)))) hb'
   have hbar : (QuotientGroup.mk' (CFSG.pCore 2 ↥D.M) ⟨x, hxM⟩ : Bar2 D.M) ∈
       barImage D.M (Lp D.M p ⊔ Sp D.M p) := by
-    rw [s13_barImage_sup (s13_Lp_le D.M p) (s13_Sp_le D.M p), hab]
+    rw [UC22.u4x_barImage_sup (s13_Lp_le D.M p) (s13_Sp_le D.M p), hab]
     exact Subgroup.mul_mem_sup ha'E hb'S
   have hLpn : ((Lp D.M p).subgroupOf D.M).Normal := s13_Lp_normal D.M p
   have hSpn : ((Sp D.M p).subgroupOf D.M).Normal := s13_Sp_normal D.M p
@@ -146,7 +141,7 @@ theorem s13_pRank_bar_eq_add (hThin : ThinList13)
       pElementSubgroup p (CFSG.layer (Bar2 D.M)) ⊔
         pElementSubgroup p (Subgroup.centralizer
           (pElementSubgroup p (CFSG.layer (Bar2 D.M)) : Set (Bar2 D.M))) := by
-    rw [s13_barImage_sup (s13_Lp_le D.M p) (s13_Sp_le D.M p),
+    rw [UC22.u4x_barImage_sup (s13_Lp_le D.M p) (s13_Sp_le D.M p),
       s13_barImage_Lp D.M hp'.1, s13_barImage_Sp D.M hp'.1]
   have hAB : pElementSubgroup p (Subgroup.centralizer
         (pElementSubgroup p (CFSG.layer (Bar2 D.M)) : Set (Bar2 D.M))) ≤

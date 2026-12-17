@@ -24,11 +24,6 @@ section YParam
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {K : Type} [Field K] [Finite K]
   [CharP K 2] {X₀ : Subgroup (adjointGroup .F4 K)}
 
-theorem twTrans_graphAutF4_symm_symm_apply (e : L ≃* adjointGroup .F4 K)
-    (m : adjointGroup .F4 K) :
-    (e.trans (graphAutF4 K).symm).symm m = e.symm (graphAutF4 K m) := by
-  rw [MulEquiv.symm_trans_apply, MulEquiv.symm_symm]
-
 variable (e : L ≃* adjointGroup .F4 K) (g : adjointGroup .F4 K)
 
 @[expose] noncomputable def twEdgeYParam
@@ -60,7 +55,7 @@ theorem twEdgeYParam_iota {ι : StatedSp 3 K →* StatedOmega (StatedQuadPlus (3
     (hΦ₁ : IsTwoGraphParam (e.trans (graphAutF4 K).symm) X₀ ι Φ₁) (s : StatedSp 3 K) :
     twEdgeYParam e g Φ₁ (ι s) =
       ((e.symm (g * graphAutF4 K (c3LeviHom K s) * g⁻¹) : L) : G) := by
-  rw [twEdgeYParam_apply, hΦ₁ s, twTrans_graphAutF4_symm_symm_apply, map_mul, map_mul, map_inv,
+  rw [twEdgeYParam_apply, hΦ₁ s, trans_graphAutF4_symm_symm_apply, map_mul, map_mul, map_inv,
     Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv]
 
 theorem commute_twEdgeYParam
@@ -72,7 +67,7 @@ theorem commute_twEdgeYParam
       (((e.trans (graphAutF4 K).symm).symm z : L) : G) := by
     have h := centralizerPerfectCore_le_centralizer _ (Φ₁ y).2
     exact (mem_centralizer_iff.1 h _ ⟨_, ⟨z, hz, rfl⟩, rfl⟩).symm
-  rw [twTrans_graphAutF4_symm_symm_apply] at hc
+  rw [trans_graphAutF4_symm_symm_apply] at hc
   rw [twEdgeYParam_apply, map_mul, map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_mul,
     Subgroup.coe_inv]
   exact (Commute.conj_iff _).2 hc

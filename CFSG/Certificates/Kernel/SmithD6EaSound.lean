@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.SmithD6.EaK
 public import CFSG.Certificates.Kernel.PkTreeSound
+import CFSG.Init.Prelude
 
 public section
 
@@ -24,13 +25,13 @@ theorem eaGo_sound : ∀ (l ps : List Nat), eaGo l ps = true → ps = l.filter e
     rw [e] at h
     cases hk : eaInK k
     · rw [List.filter_cons_of_neg (by simp [hk])]
-      exact eaGo_sound l ps (pkIf_false h hk)
+      exact eaGo_sound l ps (bIf_f h hk)
     · rw [List.filter_cons_of_pos hk]
-      have h2 := pkIf_true h hk
+      have h2 := bIf_of h hk
       cases ps with
       | nil => exact absurd h2 (by simp)
       | cons a t =>
-        obtain ⟨ha, ht⟩ := pkAnd_true h2
+        obtain ⟨ha, ht⟩ := KS.SporSch.Pf.band_t h2
         rw [Nat.eq_of_beq_eq_true ha, eaGo_sound l t ht]
 
 @[expose] def eaF (k : Nat) : Nat := packL (eaRestr (pairK k))

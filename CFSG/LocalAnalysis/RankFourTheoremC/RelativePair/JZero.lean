@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.RelativePair.Endgame
 import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2A7_Main
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -67,7 +68,7 @@ theorem ObstructionSetting.not_dvd_card_invariantTwoJoinIn_of_rank_three
     hzc hN₀M hdD hd1
   have hBMg : B ≤ M.map (MulAut.conj g).toMonoidHom := by
     refine (hBQ.trans inf_le_right).trans
-      ((centralizer_singleton_le_normalizer_zpowers d).trans ?_)
+      ((ggCentralizer_le_normalizer_zpowers d).trans ?_)
     rw [hgz, ← Subgroup.map_equiv_normalizer_eq]
     exact map_mono hN₀M
   have hBM' : B ≤ M' := (hBQ.trans inf_le_left).trans hQM'

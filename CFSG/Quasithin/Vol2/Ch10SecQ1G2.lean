@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ1SL3Hom
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57G2Eq
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -44,7 +46,7 @@ theorem psi_g2Y_eq {X : Type} [Group X] (ψ : ↥(cayleyGroup K) →* X)
 theorem cayley_hom_trivial [Finite K] (h4 : 4 ≤ Nat.card K) {X : Type} [Group X]
     (ψ : ↥(cayleyGroup K) →* X) (hA : ∀ A : SL3 K, ψ (g2A A) = 1) :
     ∀ g : ↥(cayleyGroup K), ψ g = 1 := by
-  obtain ⟨c, hc0, hc1⟩ := exists_ne_zero_one h4
+  obtain ⟨c, hc0, hc1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one h4
   have hc10 : (1 + c) ≠ 0 := fun h => hc1 (CharTwo.add_eq_zero.1 h).symm
   have hne1 : c • (e0 : Fin 3 → K) ≠ 0 := fun h0 => hc0 (by simpa [e0] using congrFun h0 0)
   have hne2 : (1 + c) • (e0 : Fin 3 → K) ≠ 0 := fun h0 =>

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBd17I
 public import CFSG.Quasithin.EmptyFaithful.SBd17CV
 public import CFSG.Quasithin.EmptyFaithful.SBd16B2
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,7 +31,7 @@ theorem RestHyp.not_mem_L_of_regular (r : RestHyp T Mc M V₁ V₂ Yp I L t) {X 
       rw [this]
       exact Subgroup.mul_mem _ hσQ hx'
     have h3 : σ * x * σ⁻¹ * x⁻¹ = 1 :=
-      SylowX.eq_one_of_isPGroup_two_three hQ2 hX3 h2 h1
+      eq_one_of_isPGroup_two_three hQ2 hX3 h2 h1
     calc σ * x = (σ * x * σ⁻¹ * x⁻¹) * (x * σ) := by group
       _ = x * σ := by rw [h3, one_mul]
   have : σ ∈ Sgp153 T V₁ ⊓ L ⊓ Subgroup.centralizer (X : Set G) :=

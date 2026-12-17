@@ -7,6 +7,8 @@ public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.LocalAnalysis.AGLEmbedding.SeitzEqTwo.DescentE
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GTriLab
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_3
+import CFSG.Shared.LieType.Chevalley.NoncentralNormalSolvable
 
 public section
 
@@ -222,10 +224,6 @@ set_option linter.unusedSectionVars false
 
 variable {K : Type} [Field K] [Finite K]
 
-private theorem t1428NonInn_d4Graph_zero : d4Graph K 0 = 1 :=
-  MulEquiv.ext fun h => Subtype.ext (by
-    rw [coe_d4Graph, pow_zero, one_mul, inv_one, mul_one]; rfl)
-
 theorem nonInnCore_entrywise_D4 (σ : K ≃+* K) :
     NonInnCore ↥(fixSubgroup (entrywiseAdjointAut Tag.D4 σ)) := by
   classical
@@ -328,7 +326,7 @@ theorem nonInnCore_d4_graph_type {f : ℕ} (hf : 1 ≤ f) [CharP K 2] (hKf : Nat
         hα g a hε rfl
     exact (nonInnCore_triality_outer hf hK₃ Fr hFr φ hφ3 hφout).of_mulEquiv e
   · obtain ⟨ℓ', e, T, hℓ', hchar', he, hK, hT, hσT⟩ :=
-      CFSG.HardMathSupport.Solomon.Coordinator.LieComp.exists_frobenius_data_D4 σ hσ1 hσ3
+      HardMathSupport.Solomon.Coordinator.LieSemisimple.exists_frobenius_data σ hσ1 hσ3
     obtain rfl : ℓ' = 2 := CharP.eq K hchar' ‹CharP K 2›
     refine nonInnCore_of_lang_D4 he hK T hT g a σ hσT ε (fun j hj => ?_) hα
     refine nonInnCore_twisted_D4 he hK T hT j ?_
@@ -346,7 +344,7 @@ theorem nonInnCore_d4 [CharP K 2] (α : MulAut ↥(adjointGroup Tag.D4 K)) (hα 
   obtain ⟨g, a, σ, ε, hε, hσ3, hαeq⟩ := exists_cube_normal_form_sigma α hα
   interval_cases ε
   · have hα' : α = MulAut.conj g * exactNormalAut Tag.D4 K a σ 0 := by
-      rw [hαeq, t1428NonInn_d4Graph_zero, mul_one]
+      rw [hαeq, GLTheoremB.MovingAround.Inputs141d.d4Graph_zero_eq, mul_one]
     by_cases hσ1 : σ = 1
     · exfalso
       subst hσ1

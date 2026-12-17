@@ -36,10 +36,9 @@ open CFSG.Blueprint
 namespace Item2113Res2Proof
 
 open Subgroup
-open Item2113Proof (commGroupOf map_subtype_zpowers map_subtype_closure_pair
-  map_eq_iff_mem_normalizer normalizer_le_of_forall transvection_data data_of_choice
-  inv_apply_mem_of_map_eq apply_mem_of_map_eq fixSub_eq_closure apply_eq_mul_of_ne
-  conj_comm_mem ofCoords ofCoords_apply coords_smul)
+open Item2113Proof (commGroupOf map_eq_iff_mem_normalizer normalizer_le_of_forall transvection_data
+  data_of_choice inv_apply_mem_of_map_eq fixSub_eq_closure apply_eq_mul_of_ne conj_comm_mem ofCoords
+  ofCoords_apply coords_smul)
 
 theorem item2112NoFusion_of (h219 : Item219) (h2101 : Item2110One) (hR : Item2112Rank) :
     Item2112NoFusion := by

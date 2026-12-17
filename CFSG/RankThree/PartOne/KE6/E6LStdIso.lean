@@ -254,7 +254,7 @@ theorem StdTwist6.stdLayer_eq_range_of_rho [M27Ok τ]
 theorem StdTwist6.finite_quasisimple_of_rho [M27Ok τ] [E6Sub τ] {n₁ : ModGL τ L}
     {π : Equiv.Perm (Fin τ.rank)} (h : StdTwist6 n₁ π) (hπ : π = rhoτ τ) (hf : 1 ≤ f) :
     Finite (stdLayer τ ℓ f n₁) ∧ CFSG.IsQuasisimple (stdLayer τ ℓ f n₁) := by
-  have := certificate123_of_kernel
+  have := Certificates.certificate123
   have hK : Finite (K2 L ℓ f) := finite_frobeniusFixedField (by omega)
   have hcard : 4 ≤ Nat.card (K2 L ℓ f) := by
     rw [card_K2 hf]

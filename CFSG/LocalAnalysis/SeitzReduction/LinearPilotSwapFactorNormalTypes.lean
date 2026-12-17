@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTPGraphFieldCore
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotUniqueGraph
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -60,15 +63,15 @@ theorem le_two_mul_factorization_card_centralizer_GL {e : ℕ} (he : 1 ≤ e)
   have hGk := factorization_card_GL_two_pow he hF k
   have hGm := factorization_card_GL_two_pow he hF m
   rw [Nat.factorization_mul (mul_ne_zero Nat.card_pos.ne' Nat.card_pos.ne')
-      (pow_ne_zero _ (by rw [hF]; positivity)), Finsupp.add_apply,
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, hGk, hGm,
+      (pow_ne_zero _ (by rw [hF]; positivity)), add_apply,
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, hGk, hGm,
     hF, ← pow_mul, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
   have hid := choose_identity k m
   rw [show 2 * k + m = n by omega] at hid
   have hkr : k * (k - 1) ≤ (n / 2) * (n / 2 - 1) :=
     Nat.mul_le_mul (by omega) (by omega)
-  have h2k := two_mul_choose_two_eq k
-  have h2m := two_mul_choose_two_eq m
+  have h2k := two_mul_choose k
+  have h2m := two_mul_choose m
   have hsub : n * (n - 1) - (n / 2) * (n / 2 - 1) ≤
       k * (k - 1) + m * (m - 1) + 2 * (k * k + m * k + k * m) := by omega
   calc e * (n * (n - 1) - (n / 2) * (n / 2 - 1))
@@ -106,7 +109,7 @@ theorem le_two_mul_factorization_card_centralizer_projectiveSL {e : ℕ} (he : 1
     Nat.factorization_eq_zero_of_not_dvd fun h2 =>
       (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 (h2.trans hkerdvd))
   have hv : (Nat.card (C.map (proj n F))).factorization 2 = (Nat.card C).factorization 2 := by
-    rw [← hfac, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+    rw [← hfac, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
       hker2, zero_add]
   rw [hv, ← factorization_card_centralizer_toGL he hF hn A]
   exact le_two_mul_factorization_card_centralizer_GL he hF (by rw [← map_mul, hAA, map_one])
@@ -222,9 +225,9 @@ theorem factorization_card_projectiveSL_two_pow {a : ℕ} (ha : 1 ≤ a) {K₀ :
   have hSL : (Nat.card (Matrix.SpecialLinearGroup (Fin n) K₀)).factorization 2 =
       a * (n * (n - 1) / 2) := by
     rw [card_SL_eq hn, hK₀, Nat.factorization_mul (pow_ne_zero _ (pow_ne_zero _ two_ne_zero)) hne,
-      Finsupp.add_apply, ← pow_mul, Nat.Prime.factorization_pow Nat.prime_two,
+      add_apply, ← pow_mul, Nat.Prime.factorization_pow Nat.prime_two,
       Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hodd, add_zero]
-  rw [h1, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, hsc,
+  rw [h1, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, hsc,
     add_zero] at hSL
   exact hSL
 
@@ -244,7 +247,7 @@ theorem factorization_card_unitaryPSU_two_pow {a : ℕ} {K : Type} [Field K]
   have hP0 : Nat.card (unitaryPSU h n) ≠ 0 := by
     have := h.finite
     exact Nat.card_pos.ne'
-  rw [← hmul, Nat.factorization_mul hP0 hg0, Finsupp.add_apply,
+  rw [← hmul, Nat.factorization_mul hP0 hg0, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hgcd, add_zero] at hSU
   exact hSU
 
@@ -324,7 +327,7 @@ theorem le_four_mul_factorization_of_fieldTypeCore (hn : 1 ≤ n) {f : ℕ} (hf 
       (Nat.card (fixedSubgroup θ)).factorization 2 :=
     factorization_two_le_of_dvd (Subgroup.card_dvd_of_le (CFSG.Quasithin.perfectCore_le _))
       Nat.card_pos.ne'
-  have h2 := two_mul_choose_two_eq n
+  have h2 := two_mul_choose n
   have h3 : f * (n * (n - 1)) = 4 * (a * (n * (n - 1) / 2)) := by
     calc f * (n * (n - 1)) = (a + a) * (2 * (n * (n - 1) / 2)) := by rw [h2, ha]
       _ = 4 * (a * (n * (n - 1) / 2)) := by ring

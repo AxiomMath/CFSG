@@ -14,7 +14,7 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77.Thompson CFSG.ClassicalInvolution.Asc77.AscP1Nine3
   CFSG.ClassicalInvolution.Disconnected.AschTight.Sec6Gen CFSG.ClassicalInvolution.Q3.Q3NL
 open CFSG.ClassicalInvolution.Q3.Q3AM (nbrLayer exactCore3_le_nbrLayer nbrLayer_le_centralizer
-  conj_mem_nbrLayer conj_mem_oddCoreOf_of_mem_self)
+  conj_mem_nbrLayer)
 open scoped commutatorElement
 
 section Frame
@@ -121,8 +121,8 @@ theorem conj_zt_mul_inv_mem_of_orderFour (hs : Std8 Ω K J S R T W z t)
   obtain ⟨hRΩ, hRK, hRS⟩ := hs.hR
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
   have hJΩ : J ∈ Ω := hs.hJ.1
-  have hRsyl : IsSylow2In R K := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
-  have hTsyl : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
+  have hRsyl : IsSylow2In R K := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
+  have hTsyl : IsSylow2In T J := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
   have h8R := hΩ.eight_le_of_mem_RSet hRΩ
   have h8T := hΩ.eight_le_of_mem_RSet hTΩ
   have hx2 : IsPGroup 2 (Subgroup.zpowers x) :=

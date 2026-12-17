@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrG2
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -57,16 +58,10 @@ theorem fieldMap_torusElt (σ : K ≃+* K) (i : Fin τ.rank) (t : Kˣ) :
   funext j
   simp [map_zpow]
 
-theorem torusElt_pow (i : Fin τ.rank) (t : Kˣ) (n : ℕ) :
-    torusElt τ K i (t ^ n) = torusElt τ K i t ^ n := by
-  induction n with
-  | zero => simpa using torusElt_one (τ := τ) (R := K) i
-  | succ n ih => rw [pow_succ, torusElt_mul, ih, pow_succ]
-
 theorem fieldMap_torusElt_pow {σ : K ≃+* K} {k : ℕ} (hk : ∀ x : K, σ x = x ^ k)
     (i : Fin τ.rank) (t : Kˣ) :
     fieldMap τ σ (torusElt τ K i t) = torusElt τ K i t ^ k := by
-  rw [fieldMap_torusElt, ← torusElt_pow]
+  rw [fieldMap_torusElt, ← LocalAnalysis.RankThreeTheoremC.torusElt_pow_eq]
   congr 1
   exact Units.ext (by simpa using hk t)
 
@@ -164,7 +159,7 @@ theorem autScalarTorus_adjoint_g2 {K : Type} [Field K] [Finite K] [CharP K 2]
     (hq4 : 4 ≤ Nat.card K) : AutScalarTorus (adjointGroup .G2 K) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨f, -, hK⟩ := CFSG.AGLEmbedding.ParabHub.exists_card_eq_two_pow K
+  obtain ⟨f, -, hK⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow K
   have hf2 : 2 ≤ f := by
     by_contra hlt
     have : f ≤ 1 := by omega
@@ -211,7 +206,7 @@ theorem autScalarTorus_adjoint_g2 {K : Type} [Field K] [Finite K] [CharP K 2]
     obtain ⟨hex, -⟩ :=
       CFSG.ComponentClassification.UnbalancedCatalog.even_G2_exact_automorphism_normal_form hf2 K hK
     obtain ⟨⟨g, σ⟩, hgσ, -⟩ := hex α
-    obtain ⟨j, hj⟩ := exists_pow_two_of_ringEquiv σ
+    obtain ⟨j, hj⟩ := exists_frob_pow σ
     have hφ : ∀ w : adjointGroup .G2 K,
         (((MulAut.conj g⁻¹ * α) w : adjointGroup .G2 K) : ModGL .G2 K) = fieldMap .G2 σ w := by
       intro w

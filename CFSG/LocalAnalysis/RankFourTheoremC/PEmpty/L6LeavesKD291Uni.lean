@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291Lin
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294ODUnitaryMono
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -173,7 +174,7 @@ theorem unitary_model (hGA : CFSG.Open.GriessAllModelsStatement) {p : ℕ} [hpp 
   · rw [(Commute.symm (l212in_scalar_comm (B : GL (Fin n) K) d)).mul_pow, hBp, ← map_pow,
       ← map_mul]
   · rw [hd, hfac]
-  · exact unitary_compat hK L e B _ (scalar_mul_conj d (B : GL (Fin n) K)) hB
+  · exact unitary_compat hK L e B _ (StandardType.KD2Pieces1615.ltrcu2d_scalar_conj_cancel d (B : GL (Fin n) K)) hB
 
 end Unitary
 

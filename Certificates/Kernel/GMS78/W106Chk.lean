@@ -107,9 +107,6 @@ theorem RV_bind : relsEqK RV (mkNeK ((List.range 7).map fun k => ruA0PowWord (k 
 theorem RV_c0 : relsAll RA0 (CFSG.KC.Ord.mulR (nat_lit 2) (nat_lit 6) (nat_lit 168) (nat_lit 28) (nat_lit 4) CFSG.KD.OrdRu.L CFSG.KD.OrdRu.H CFSG.KD.OrdRu.CM CFSG.KD.OrdRu.RM) RV (nat_lit 16) CFSG.KD.OrdRu.ONE (nat_lit 0) (nat_lit 7) = true := by
   quickRfl
 
-theorem RV_all : relsAll RA0 (CFSG.KC.Ord.mulR (nat_lit 2) (nat_lit 6) (nat_lit 168) (nat_lit 28) (nat_lit 4) CFSG.KD.OrdRu.L CFSG.KD.OrdRu.H CFSG.KD.OrdRu.CM CFSG.KD.OrdRu.RM) RV (nat_lit 16) CFSG.KD.OrdRu.ONE (nat_lit 0) (nat_lit 7) = true :=
-  RV_c0
-
 end CertificateChecks.KernelGMS78.W
 
 end

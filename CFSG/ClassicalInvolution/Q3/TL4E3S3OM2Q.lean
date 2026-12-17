@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM2B
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM2A
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,25 +33,6 @@ theorem commute_of_twin {K K₁ : Subgroup W} {a b : W}
   rw [h0, Subgroup.mem_bot] at hc
   calc x * y = x * y * x⁻¹ * y⁻¹ * (y * x) := by group
     _ = y * x := by rw [hc, one_mul]
-
-theorem centralizer_mul_central {a ν : W} (hν : ν ∈ Subgroup.center W) :
-    Subgroup.centralizer ({a * ν} : Set W) = Subgroup.centralizer ({a} : Set W) := by
-  ext y
-  simp only [Subgroup.mem_centralizer_singleton_iff]
-  have hνy : y * ν = ν * y := Subgroup.mem_center_iff.mp hν y
-  constructor
-  · intro h
-    calc y * a = y * (a * ν) * ν⁻¹ := by group
-      _ = a * ν * y * ν⁻¹ := by rw [h]
-      _ = a * (ν * y) * ν⁻¹ := by group
-      _ = a * (y * ν) * ν⁻¹ := by rw [hνy]
-      _ = a * y := by group
-  · intro h
-    calc y * (a * ν) = y * a * ν := by group
-      _ = a * y * ν := by rw [h]
-      _ = a * (y * ν) := by group
-      _ = a * (ν * y) := by rw [hνy]
-      _ = a * ν * y := by group
 
 variable [Finite W] {Φ : Set (Subgroup W)} {K K' : Subgroup W} {k k' : W} {Q : Type} [Group Q]
   [Finite Q]

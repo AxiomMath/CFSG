@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SingleA3.Block
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonSmallAlternating
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -35,9 +36,6 @@ theorem permAct_add (σ : Equiv.Perm (Fin 3)) (w w' : Fin 3 → ZMod 2) :
   funext i
   simp [permAct]
 
-theorem mem_evenWeight_iff {m : ℕ} {w : Fin m → ZMod 2} : w ∈ evenWeight m ↔ ∑ i, w i = 0 := by
-  simp [evenWeight, AddMonoidHom.mem_ker]
-
 theorem key_fact : ∀ σ : alternatingGroup (Fin 3), σ ≠ 1 →
     permAct σ e0 ≠ e0 ∧ (∑ i, permAct σ e0 i = 0) ∧
       permAct σ (permAct σ e0) = e0 + permAct σ e0 ∧
@@ -46,7 +44,7 @@ theorem key_fact : ∀ σ : alternatingGroup (Fin 3), σ ≠ 1 →
   decide
 
 theorem e0_mem : e0 ∈ evenWeight 3 := by
-  rw [mem_evenWeight_iff]; decide
+  rw [Quasithin.C124.mem_evenWeight_iff']; decide
 
 theorem e0_ne_zero : e0 ≠ 0 := by decide
 
@@ -98,22 +96,6 @@ theorem klein_hom_exists {X : Type*} [Group X] (Q : Subgroup X) {u v : X} (hu : 
   · simp [g, hv1, huv.symm]
 
 open scoped commutatorElement
-
-theorem klein_mul_mem {X : Type*} [Group X] {u v : X} (hu2 : u * u = 1) (hv2 : v * v = 1)
-    (hcomm : u * v = v * u) {x y : X} (hx : x = 1 ∨ x = u ∨ x = v ∨ x = u * v)
-    (hy : y = 1 ∨ y = u ∨ y = v ∨ y = u * v) :
-    x * y = 1 ∨ x * y = u ∨ x * y = v ∨ x * y = u * v := by
-  have e1 : u * (u * v) = v := by rw [← mul_assoc, hu2, one_mul]
-  have e2 : v * (u * v) = u := by rw [hcomm, ← mul_assoc, hv2, one_mul]
-  have e3 : u * v * u = v := by rw [mul_assoc, ← hcomm, ← mul_assoc, hu2, one_mul]
-  have e4 : u * v * v = u := by rw [mul_assoc, hv2, mul_one]
-  have e5 : u * v * (u * v) = 1 := by
-    calc u * v * (u * v) = (u * v * u) * v := (mul_assoc (u * v) u v).symm
-      _ = v * v := by rw [e3]
-      _ = 1 := hv2
-  have e6 : v * u = u * v := hcomm.symm
-  rcases hx with h | h | h | h <;> rcases hy with h' | h' | h' | h' <;> simp only [h, h'] <;>
-    simp [hu2, hv2, e1, e2, e3, e4, e5, e6]
 
 theorem alt3_klein_data {X : Type*} [Group X] [Finite X] (Q : Subgroup X) [Q.Normal]
     {c : X} (hc3 : orderOf c = 3) (hQc : Q ⊔ zpowers c = ⊤)
@@ -230,7 +212,7 @@ theorem alt3_klein_data {X : Type*} [Group X] [Finite X] (Q : Subgroup X) [Q.Nor
       · simp
       · simp
     | one => simp
-    | mul x y _ _ hx hy => exact klein_mul_mem hu2 hv2 hcomm hx hy
+    | mul x y _ _ hx hy => exact ASVolI.H16.klein_mul_mem hu2 hv2 hcomm hx hy
     | inv x _ hx =>
       have e3' : u * v * u = v := by rw [mul_assoc, ← hcomm, ← mul_assoc, hu2, one_mul]
       have e5 : u * v * (u * v) = 1 := by
@@ -406,7 +388,7 @@ theorem alt3_of_irreducible {X : Type*} [Group X] [Finite X] (Q : Subgroup X) [Q
   obtain ⟨hk1, hk2, hk3, hk4⟩ := key_fact (α c) hσ
   set σ : alternatingGroup (Fin 3) := α c with hσdef
   let m : evenWeight 3 := ⟨e0, e0_mem⟩
-  let n : evenWeight 3 := ⟨permAct σ e0, mem_evenWeight_iff.mpr hk2⟩
+  let n : evenWeight 3 := ⟨permAct σ e0, Quasithin.C124.mem_evenWeight_iff'.mpr hk2⟩
   have hvec2 : ∀ w : Fin 3 → ZMod 2, w + w = 0 := by
     intro w; funext i
     have : (2 : ZMod 2) = 0 := by decide
@@ -457,7 +439,7 @@ theorem alt3_of_irreducible {X : Type*} [Group X] [Finite X] (Q : Subgroup X) [Q
       rw [this, hfuv]; exact ⟨rfl, rfl⟩
   have hfs : Function.Surjective f := by
     intro w
-    have hw := hk4 w.1 (mem_evenWeight_iff.mp w.2)
+    have hw := hk4 w.1 (Quasithin.C124.mem_evenWeight_iff'.mp w.2)
     rcases hw with h | h | h | h
     · exact ⟨1, by rw [hf1]; exact (congrArg Multiplicative.ofAdd (Subtype.ext h)).symm⟩
     · exact ⟨⟨u, hu⟩, by rw [hfu]; exact (congrArg Multiplicative.ofAdd (Subtype.ext h)).symm⟩
@@ -549,14 +531,10 @@ section TypeLevel
 
 variable {G : Type*} [Group G]
 
-theorem blockQ_eq_map (L : Subgroup G) : blockQ L = (CFSG.pCore 2 L).map L.subtype := by
-  unfold blockQ pCoreOf
-  with_reducible rfl
-
 theorem blockU_eq_map (L : Subgroup G) :
     blockU L = ⁅CFSG.pCore 2 L, (⊤ : Subgroup L)⁆.map L.subtype := by
   change ⁅blockQ L, L⁆ = _
-  rw [blockQ_eq_map, Subgroup.map_commutator]
+  rw [HardMathSupport.Curtis.Proving.blockQ_eq_map, Subgroup.map_commutator]
   congr 1
   rw [← MonoidHom.range_eq_map]
   exact (Subgroup.range_subtype L).symm
@@ -598,7 +576,7 @@ theorem short_order_three_is_alternating_four {L : Subgroup G} (hs : IsShort2 L)
   have hQtn : Qt.Normal := CFSG.pCore_normal
   have hQ2 : IsPGroup 2 Qt := CFSG.pCore_isPGroup
   set Ut : Subgroup L := ⁅Qt, (⊤ : Subgroup L)⁆ with hUt
-  have hQmap : blockQ L = Qt.map ι := blockQ_eq_map L
+  have hQmap : blockQ L = Qt.map ι := HardMathSupport.Curtis.Proving.blockQ_eq_map L
   have hUmap : blockU L = Ut.map ι := blockU_eq_map L
   have hZmap : blockZ L = (Ut ⊓ Subgroup.center L).map ι := blockZ_eq_map L
   have hUQ : Ut ≤ Qt := by
@@ -679,3 +657,21 @@ theorem short_order_three_is_alternating_four {L : Subgroup G} (hs : IsShort2 L)
 end OrderThree
 
 end CFSG.QuasithinUnique.Setup.Campbell
+
+end
+
+namespace CFSG.QuasithinUnique.L246C127.Deg
+open CFSG.QuasithinUnique
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem blockZ_eq_bot_of_alt3 {K : Subgroup G} (hK : IsShort2 K) (h3 : IsAltType K 3) :
+    blockZ K = ⊥ := by
+  obtain ⟨α, hα, hαk, -⟩ := h3
+  have hcard : Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = 3 := by
+    rw [← hαk, Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective α hα).toEquiv,
+      Nat.card_eq_fintype_card, card_alternatingGroup]
+    simp [Nat.factorial]
+  exact (Setup.Campbell.short_order_three_is_alternating_four hK hcard).2.2.1
+
+end CFSG.QuasithinUnique.L246C127.Deg

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.MS93.ML3Rec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -53,28 +56,6 @@ theorem ker_le_center_of_surjective [Finite F] {G : Type*} [Group G] (θ : SL3 F
     obtain ⟨y, rfl⟩ := hθ x
     exact hx (MonoidHom.mem_ker.mp (hker ▸ Subgroup.mem_top y))
 
-theorem pow_three_eq_one_of_mem_center {g : SL3 F} (hg : g ∈ Subgroup.center (SL3 F)) :
-    g ^ 3 = 1 := by
-  obtain ⟨r, hr3, hrg⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hg
-  rw [Fintype.card_fin] at hr3
-  apply Subtype.ext
-  change ((g ^ 3 : SL3 F) : Matrix (Fin 3) (Fin 3) F) = ((1 : SL3 F) : Matrix (Fin 3) (Fin 3) F)
-  rw [Matrix.SpecialLinearGroup.coe_pow, ← hrg, ← map_pow, hr3, map_one]
-  rfl
-
-private theorem pow_two_eq_of_mul_odd {a b O O' : ℕ} (hO : Odd O) (hO' : Odd O')
-    (h : 2 ^ a * O = 2 ^ b * O') : a = b := by
-  have hO0 : O ≠ 0 := fun h0 => by simp [h0] at hO
-  have hO0' : O' ≠ 0 := fun h0 => by simp [h0] at hO'
-  have h2 := congrArg (multiplicity 2) h
-  rw [Nat.multiplicity_mul (by positivity) hO0, Nat.multiplicity_mul (by positivity) hO0',
-    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd
-      (fun hd => (Nat.not_even_iff_odd.mpr hO) (even_iff_two_dvd.mpr hd)),
-    multiplicity_eq_zero_of_not_dvd
-      (fun hd => (Nat.not_even_iff_odd.mpr hO') (even_iff_two_dvd.mpr hd))] at h2
-  simpa using h2
-
 private theorem odd_card_SL3_part [Finite F] [CharP F 2] :
     ∃ n : ℕ, 1 ≤ n ∧ Nat.card F = 2 ^ n ∧
       Odd ((Nat.card F ^ 3 - 1) * (Nat.card F ^ 2 - 1)) := by
@@ -115,7 +96,7 @@ theorem injective_of_surjective [Finite F] [CharP F 2] [Finite F'] [CharP F' 2]
     rw [pow_mul, pow_mul, ← hF, ← hF', hcard]
     ring
   have hnn : n = n' := by
-    have := pow_two_eq_of_mul_odd hO (Nat.odd_mul.mpr ⟨Odd.pow (by decide), hO'⟩) h
+    have := eq_of_pow_mul_odd hO (Nat.odd_mul.mpr ⟨Odd.pow (by decide), hO'⟩) h
     omega
   have hqq : Nat.card F = Nat.card F' := by rw [hF, hF', hnn]
   refine ⟨?_, hqq⟩
@@ -135,80 +116,6 @@ end Bij
 section Unipotent
 
 variable {F : Type} [Field F]
-
-theorem uniTri_eq_iff {a b c a' b' c' : F} :
-    uniTri a b c = uniTri a' b' c' ↔ a = a' ∧ b = b' ∧ c = c' := by
-  constructor
-  · intro h
-    have := uniTri_injective (F := F) (a₁ := (a, b, c)) (a₂ := (a', b', c')) h
-    simp only [Prod.mk.injEq] at this
-    exact this
-  · rintro ⟨rfl, rfl, rfl⟩
-    rfl
-
-theorem mem_qPt_iff_uniTri {g : SL3 F} :
-    g ∈ (qPt : Subgroup (SL3 F)) ↔ ∃ a b : F, uniTri a b 0 = g := by
-  let P : Subgroup (SL3 F) :=
-    { carrier := {g | ∃ a b : F, uniTri a b 0 = g}
-      one_mem' := ⟨0, 0, uniTri_zero⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, b, rfl⟩ ⟨a', b', rfl⟩
-        exact ⟨a + a', b + a * 0 + b', by rw [uniTri_mul, add_zero]⟩
-      inv_mem' := by
-        rintro _ ⟨a, b, rfl⟩
-        exact ⟨-a, a * 0 - b, by rw [uniTri_inv, neg_zero]⟩ }
-  constructor
-  · intro hg
-    have hle : (qPt : Subgroup (SL3 F)) ≤ P := by
-      refine sup_le ?_ ?_
-      · rintro _ ⟨a, rfl⟩
-        exact ⟨a, 0, (rootElt01_eq_uniTri a).symm⟩
-      · rintro _ ⟨b, rfl⟩
-        exact ⟨0, b, (rootElt02_eq_uniTri b).symm⟩
-    exact hle hg
-  · rintro ⟨a, b, rfl⟩
-    have he : uniTri a b (0 : F) = rootElt 0 1 a * rootElt 0 2 b := by
-      rw [rootElt01_eq_uniTri, rootElt02_eq_uniTri, uniTri_mul]
-      simp
-    rw [he]
-    exact Subgroup.mul_mem_sup (rootElt_mem_rootGroup 0 1 a) (rootElt_mem_rootGroup 0 2 b)
-
-theorem mem_qLn_iff_uniTri {g : SL3 F} :
-    g ∈ (qLn : Subgroup (SL3 F)) ↔ ∃ b c : F, uniTri 0 b c = g := by
-  rw [mem_qLn_iff]
-  constructor
-  · rintro ⟨a, b, rfl⟩
-    refine ⟨a, b, ?_⟩
-    rw [rootElt02_eq_uniTri, rootElt12_eq_uniTri, uniTri_mul]
-    simp
-  · rintro ⟨b, c, rfl⟩
-    refine ⟨b, c, ?_⟩
-    rw [rootElt02_eq_uniTri, rootElt12_eq_uniTri, uniTri_mul]
-    simp
-
-theorem qPt_le_sStar : (qPt : Subgroup (SL3 F)) ≤ sStar := le_sup_left
-
-theorem card_qPt [Finite F] : Nat.card (qPt : Subgroup (SL3 F)) = Nat.card F ^ 2 := by
-  have e : F × F ≃ (qPt : Subgroup (SL3 F)) :=
-    Equiv.ofBijective (fun p => ⟨uniTri p.1 p.2 0, mem_qPt_iff_uniTri.mpr ⟨_, _, rfl⟩⟩)
-      ⟨fun p p' h => by
-        have := uniTri_eq_iff.mp (congrArg Subtype.val h)
-        exact Prod.ext this.1 this.2.1, by
-        rintro ⟨g, hg⟩
-        obtain ⟨a, b, rfl⟩ := mem_qPt_iff_uniTri.mp hg
-        exact ⟨(a, b), rfl⟩⟩
-  rw [← Nat.card_congr e, Nat.card_prod, sq]
-
-theorem card_qLn [Finite F] : Nat.card (qLn : Subgroup (SL3 F)) = Nat.card F ^ 2 := by
-  have e : F × F ≃ (qLn : Subgroup (SL3 F)) :=
-    Equiv.ofBijective (fun p => ⟨uniTri 0 p.1 p.2, mem_qLn_iff_uniTri.mpr ⟨_, _, rfl⟩⟩)
-      ⟨fun p p' h => by
-        have := uniTri_eq_iff.mp (congrArg Subtype.val h)
-        exact Prod.ext this.2.1 this.2.2, by
-        rintro ⟨g, hg⟩
-        obtain ⟨b, c, rfl⟩ := mem_qLn_iff_uniTri.mp hg
-        exact ⟨(b, c), rfl⟩⟩
-  rw [← Nat.card_congr e, Nat.card_prod, sq]
 
 theorem qPt_ne_qLn : (qPt : Subgroup (SL3 F)) ≠ qLn := by
   intro h
@@ -261,7 +168,7 @@ theorem eq_qPt_or_qLn [Finite F] [CharP F 2] {A : Subgroup (SL3 F)} (hA : A ≤ 
     (hc : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x) (hs : ∀ x ∈ A, x * x = 1)
     (hcard : Nat.card A = Nat.card F ^ 2) : A = qPt ∨ A = qLn := by
   rcases le_qPt_or_le_qLn hA hc hs with h | h
-  · exact Or.inl (Subgroup.eq_of_le_of_card_ge h (by rw [hcard, card_qPt]))
+  · exact Or.inl (Subgroup.eq_of_le_of_card_ge h (by rw [hcard, AS.card_qPt]))
   · exact Or.inr (Subgroup.eq_of_le_of_card_ge h (by rw [hcard, card_qLn]))
 
 end Unipotent
@@ -270,31 +177,13 @@ section Conj
 
 variable {F : Type} [Field F]
 
-theorem mem_map_conj {G : Type*} [Group G] {H : Subgroup G} {g x : G} :
-    x ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-    exact hy
-  · intro h
-    refine ⟨g⁻¹ * x * g, h, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
-theorem mem_sylow_smul {G : Type*} [Group G] {p : ℕ} {P : Sylow p G} {g x : G} :
-    x ∈ (g • P : Sylow p G) ↔ g⁻¹ * x * g ∈ (P : Subgroup G) := by
-  show x ∈ ((g • P : Sylow p G) : Subgroup G) ↔ _
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv,
-    MulAut.smul_def, MulAut.conj_apply, inv_inv]
-
 theorem mem_fixN_map_conj {H : Subgroup (SL3 F)} {g : SL3 F} {v : Fin 3 → F} :
     v ∈ fixN (H.map (MulAut.conj g).toMonoidHom) ↔
       ((g⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v ∈ fixN H := by
   rw [mem_fixN, mem_fixN]
   constructor
   · intro h k hk
-    have h1 := h (g * k * g⁻¹) (mem_map_conj.mpr (by group; exact hk))
+    have h1 := h (g * k * g⁻¹) (mem_map_conj_iff'.mpr (by group; exact hk))
     have e : g⁻¹ * (g * k * g⁻¹) = k * g⁻¹ := by group
     calc ((k : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ
           (((g⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v)
@@ -303,7 +192,7 @@ theorem mem_fixN_map_conj {H : Subgroup (SL3 F)} {g : SL3 F} {v : Fin 3 → F} :
           rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← coe_mul_SL3, ← coe_mul_SL3, e]
       _ = ((g⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v := by rw [h1]
   · intro h x hx
-    have hk := h _ (mem_map_conj.mp hx)
+    have hk := h _ (mem_map_conj_iff'.mp hx)
     have h2 := congrArg (fun u => ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ u) hk
     simp only [Matrix.mulVec_mulVec, ← coe_mul_SL3] at h2
     rw [show g * (g⁻¹ * x * g * g⁻¹) = x by group, show g * g⁻¹ = 1 from mul_inv_cancel g,
@@ -326,19 +215,6 @@ theorem card_fixN_map_conj [Finite F] (H : Subgroup (SL3 F)) (g : SL3 F) :
       right_inv := fun v => Subtype.ext (by
         simp only [Matrix.mulVec_mulVec, ← coe_mul_SL3, inv_mul_cancel, coe_one_SL3,
           Matrix.one_mulVec]) }
-
-theorem card_pt0 [Finite F] : Nat.card (pt0 : Submodule F (Fin 3 → F)) = Nat.card F := by
-  symm
-  refine Nat.card_congr
-    { toFun := fun a => ⟨![a, 0, 0], ⟨rfl, rfl⟩⟩
-      invFun := fun x => (x : Fin 3 → F) 0
-      left_inv := fun a => rfl
-      right_inv := fun x => Subtype.ext (by
-        funext k
-        fin_cases k
-        · rfl
-        · exact x.2.1.symm
-        · exact x.2.2.symm) }
 
 theorem card_fixN_qPt [Finite F] : Nat.card (fixN (qPt : Subgroup (SL3 F))) = Nat.card F := by
   rw [fixN_qPt, card_pt0]
@@ -391,11 +267,6 @@ theorem elemAb_map {G G' : Type*} [Group G] [Group G'] {A : Subgroup G} (f : G �
   · rintro _ ⟨x, hx, rfl⟩
     rw [← map_mul, h.2 x hx, map_one]
 
-theorem exists_card_eq_two_pow [Finite F] [CharP F 2] : ∃ n : ℕ, Nat.card F = 2 ^ n := by
-  have := Fintype.ofFinite F
-  obtain ⟨n, -, hn⟩ := FiniteField.card F 2
-  exact ⟨n, by rw [Nat.card_eq_fintype_card, hn]⟩
-
 end Conj
 
 section Radicals
@@ -407,8 +278,8 @@ theorem exists_conj_sStar_image (θ : SL3 F →* SL3 F') (hθi : Function.Inject
     ∃ g : SL3 F', ∀ x : SL3 F',
       x ∈ ((sStar : Subgroup (SL3 F)).map (MulAut.conj c).toMonoidHom).map θ ↔
         g⁻¹ * x * g ∈ (sStar : Subgroup (SL3 F')) := by
-  obtain ⟨n, hF⟩ := exists_card_eq_two_pow (F := F)
-  obtain ⟨n', hF'⟩ := exists_card_eq_two_pow (F := F')
+  obtain ⟨n, hF⟩ := orthMinus_card_eq_two_pow (F := F)
+  obtain ⟨n', hF'⟩ := orthMinus_card_eq_two_pow (F := F')
   set H := ((sStar : Subgroup (SL3 F)).map (MulAut.conj c).toMonoidHom).map θ with hH
   have hHp : IsPGroup 2 H := ((isPGroup_sStar hF).map _).map _
   have hker : θ.ker ≤ (sStar : Subgroup (SL3 F)).map (MulAut.conj c).toMonoidHom := by
@@ -450,7 +321,7 @@ theorem image_radicals (θ : SL3 F →* SL3 F') (hθi : Function.Injective θ)
       D ≤ (sStar : Subgroup (SL3 F)).map (MulAut.conj c).toMonoidHom →
       ((D.map θ).map (MulAut.conj g⁻¹).toMonoidHom) ≤ sStar := by
     intro D hD x hx
-    rw [mem_map_conj, inv_inv] at hx
+    rw [mem_map_conj_iff', inv_inv] at hx
     have h := (hg (g * x * g⁻¹)).mp (Subgroup.map_mono hD hx)
     rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at h
   have hcd : ∀ {D : Subgroup (SL3 F)}, Nat.card D = Nat.card F ^ 2 →
@@ -469,7 +340,7 @@ theorem image_radicals (θ : SL3 F →* SL3 F') (hθi : Function.Injective θ)
         D.map θ = R.map (MulAut.conj g).toMonoidHom := by
     intro D R h
     ext x
-    rw [mem_map_conj, ← h, mem_map_conj, inv_inv,
+    rw [mem_map_conj_iff', ← h, mem_map_conj_iff', inv_inv,
       show g * (g⁻¹ * x * g) * g⁻¹ = x by group]
   have hne : (A.map θ).map (MulAut.conj g⁻¹).toMonoidHom ≠
       (B.map θ).map (MulAut.conj g⁻¹).toMonoidHom := fun h =>
@@ -660,7 +531,7 @@ theorem exists_natEquiv_of_radical (θ : SL3 F →* SL3 F') (hθi : Function.Inj
       Nat.card B = Nat.card F ^ 2 → (qPt : Subgroup (SL3 F)) ≠ B → p ∈ fixN (B.map θ) := by
     intro c B hA hB hBe hBc hAB
     obtain ⟨g, ⟨h1, h2⟩ | ⟨h1, h2⟩⟩ := image_radicals θ hθi hθs hcard c hA hB qPt_elemAb hBe
-      card_qPt hBc hAB
+      AS.card_qPt hBc hAB
     · rw [mem_fixN_of_map_eq h2, fixN_qLn]
       have := (mem_fixN_of_map_eq h1).mp hpPt
       rw [fixN_qPt] at this
@@ -671,7 +542,7 @@ theorem exists_natEquiv_of_radical (θ : SL3 F →* SL3 F') (hθi : Function.Inj
       exact card_ne_sq this
   have hsStar1 : ∀ x : SL3 F, x ∈ (sStar : Subgroup (SL3 F)) →
       x ∈ (sStar : Subgroup (SL3 F)).map (MulAut.conj (1 : SL3 F)).toMonoidHom := fun x hx => by
-    rw [mem_map_conj]
+    rw [mem_map_conj_iff']
     simpa using hx
   have hpLn : p ∈ fixN ((qLn : Subgroup (SL3 F)).map θ) :=
     hrad 1 _ (fun x hx => hsStar1 x (qPt_le_sStar hx)) (fun x hx => hsStar1 x (qLn_le_sStar hx))
@@ -682,14 +553,14 @@ theorem exists_natEquiv_of_radical (θ : SL3 F →* SL3 F') (hθi : Function.Inj
       (elemAb_map _ qLn_elemAb)
       (by rw [Subgroup.card_map_of_injective (MulEquiv.injective _), card_qLn]) ?_
     · obtain ⟨a, b, rfl⟩ := mem_qPt_iff_uniTri.mp hx
-      rw [mem_map_conj, swap12_conj_uniTri]
+      rw [mem_map_conj_iff', swap12_conj_uniTri]
       exact qPt_le_sStar (mem_qPt_iff_uniTri.mpr ⟨b, a, rfl⟩)
     · intro h
       have hm : uniTri (0 : F) 1 0 ∈ (qLn : Subgroup (SL3 F)).map
           (MulAut.conj swap12).toMonoidHom := by
         rw [← h]
         exact mem_qPt_iff_uniTri.mpr ⟨0, 1, rfl⟩
-      rw [mem_map_conj, swap12_conj_uniTri] at hm
+      rw [mem_map_conj_iff', swap12_conj_uniTri] at hm
       obtain ⟨b, c, hbc⟩ := mem_qLn_iff_uniTri.mp hm
       exact zero_ne_one (uniTri_eq_iff.mp hbc).1
   let P : Subgroup (SL3 F) :=
@@ -716,7 +587,7 @@ theorem exists_natEquiv_of_radical (θ : SL3 F →* SL3 F') (hθi : Function.Inj
     · exact (le_sup_right : rootGroup 1 2 ≤ (qLn : Subgroup (SL3 F))).trans (hfixP hpLn)
     · refine le_trans ?_ (hfixP hpLn2)
       rintro _ ⟨c, rfl⟩
-      rw [mem_map_conj, swap12_conj_rootElt21]
+      rw [mem_map_conj_iff', swap12_conj_rootElt21]
       exact (le_sup_right : rootGroup 1 2 ≤ (qLn : Subgroup (SL3 F)))
         (rootElt_mem_rootGroup 1 2 c)
   have hw' : ∀ h ∈ (ptLevi : Subgroup (SL3 F)), ρ h w = w := fun h hh => by
@@ -733,7 +604,7 @@ theorem exists_natEquiv_of_radical (θ : SL3 F →* SL3 F') (hθi : Function.Inj
       rw [mem_fixN_of_map_eq hpt, fixN_qPt]
       have hy : g₀⁻¹ * θ a * g₀ ∈ (qPt : Subgroup (SL3 F')) := by
         have := (Subgroup.mem_map_of_mem θ haPt)
-        rw [hpt, mem_map_conj] at this
+        rw [hpt, mem_map_conj_iff'] at this
         exact this
       have := sub_mem_commN hy (((g₀⁻¹ : SL3 F') : Matrix (Fin 3) (Fin 3) F') *ᵥ
         Multiplicative.toAdd (e v))
@@ -776,11 +647,11 @@ theorem exists_natEquiv_of_radical (θ : SL3 F →* SL3 F') (hθi : Function.Inj
       have h01 : rootElt 0 1 (1 : F) ∈ (qPt : Subgroup (SL3 F)) :=
         (le_sup_left : rootGroup 0 1 ≤ (qPt : Subgroup (SL3 F))) (rootElt_mem_rootGroup 0 1 1)
       have := Subgroup.mem_map_of_mem θ h01
-      rw [hpt, mem_map_conj] at this
+      rw [hpt, mem_map_conj_iff'] at this
       exact this
     have hz := conj_mem_qPt_of_mem_ptStab hkP hy
     have hθx : θ (rootElt 1 0 1) ∈ (qPt : Subgroup (SL3 F)).map θ := by
-      rw [hpt, mem_map_conj]
+      rw [hpt, mem_map_conj_iff']
       convert hz using 1
       rw [← swap01_conj_rootElt01, map_mul, map_mul, map_inv, hk]
       group
@@ -863,7 +734,7 @@ theorem map_transposeInv_qPt :
     (qPt : Subgroup (SL3 F)).map transposeInv =
       (qLn : Subgroup (SL3 F)).map (MulAut.conj cyc).toMonoidHom := by
   ext x
-  rw [mem_map_conj]
+  rw [mem_map_conj_iff']
   constructor
   · rintro ⟨y, hy, rfl⟩
     obtain ⟨a, b, rfl⟩ := mem_qPt_iff_uniTri.mp hy
@@ -876,14 +747,6 @@ theorem map_transposeInv_qPt :
     have h := transposeInv_uniTri_mul_cyc (-b) (-c)
     rw [neg_neg, neg_neg, hbc, ← mul_assoc, ← mul_assoc, mul_inv_cancel, one_mul] at h
     exact mul_right_cancel h
-
-theorem map_map_conj {G G' : Type*} [Group G] [Group G'] (θ : G →* G') (c : G)
-    (H : Subgroup G) : (H.map (MulAut.conj c).toMonoidHom).map θ =
-      (H.map θ).map (MulAut.conj (θ c)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp
 
 theorem transposeInv_bijective : Function.Bijective (transposeInv : SL3 F →* SL3 F) :=
   Function.bijective_iff_has_inverse.mpr ⟨transposeInv, transposeInv_transposeInv,
@@ -932,12 +795,12 @@ theorem exists_natEquiv_or_dual_of_surj (θ : SL3 F →* SL3 F') (hθ : Function
   obtain ⟨hθi, hcard⟩ := injective_of_surjective θ hθ
   have hsStar1 : ∀ x : SL3 F, x ∈ (sStar : Subgroup (SL3 F)) →
       x ∈ (sStar : Subgroup (SL3 F)).map (MulAut.conj (1 : SL3 F)).toMonoidHom := fun x hx => by
-    rw [mem_map_conj]
+    rw [mem_map_conj_iff']
     simpa using hx
   have hfixLn := card_fixV_map he qLn
   obtain ⟨g, ⟨h1, h2⟩ | ⟨h1, h2⟩⟩ := image_radicals θ hθi hθ hcard 1
     (fun x hx => hsStar1 x (qPt_le_sStar hx)) (fun x hx => hsStar1 x (qLn_le_sStar hx))
-    qPt_elemAb qLn_elemAb card_qPt card_qLn qPt_ne_qLn
+    qPt_elemAb qLn_elemAb AS.card_qPt card_qLn qPt_ne_qLn
   · obtain ⟨β, hβ⟩ := exists_natEquiv_of_radical θ hθi hθ hcard ρ e he h1
     refine ⟨false, β, fun g v => by rw [natAct_false]; exact hβ g v, ?_⟩
     rw [hfixLn, card_fixN_of_map_eq h2, card_fixN_qLn, hcard]
@@ -952,9 +815,9 @@ theorem exists_natEquiv_or_dual_of_surj (θ : SL3 F →* SL3 F') (hθ : Function
           Multiplicative.toAdd (e v) := fun g v => he _ v
     have hpt' : (qPt : Subgroup (SL3 F)).map (θ.comp transposeInv) =
         (qPt : Subgroup (SL3 F')).map (MulAut.conj (θ cyc * g)).toMonoidHom := by
-      rw [← Subgroup.map_map, map_transposeInv_qPt, map_map_conj, h2]
+      rw [← Subgroup.map_map, map_transposeInv_qPt, map_map_conj_comm, h2]
       ext x
-      rw [mem_map_conj, mem_map_conj, mem_map_conj]
+      rw [mem_map_conj_iff', mem_map_conj_iff', mem_map_conj_iff']
       constructor <;> intro h <;> convert h using 1 <;> group
     obtain ⟨β, hβ⟩ := exists_natEquiv_of_radical (θ.comp transposeInv) hθi' hθ' hcard
       (ρ.comp transposeInv) e he' hpt'

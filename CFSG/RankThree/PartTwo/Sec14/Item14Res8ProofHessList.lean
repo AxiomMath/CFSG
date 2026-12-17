@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.Sec13.Item138ProofOmega
 import CFSG.RankThree.PartTwo.Sec19.Step1915WProofLie3K
 import CFSG.RankThree.PartTwo.Sec19.Step1919NarrowRank
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
+import CFSG.Shared.RankThree.PartTwo.Sec6.Item612Plus
 
 public section
 
@@ -21,7 +23,7 @@ theorem ks142L3HessList : KS142L3HessList := by
   have hp2 : p ≠ 2 := by omega
   have h9 : (Nat.card X).factorization 3 = 2 :=
     Sec13.Item138Proof.factorization_card_three_eq_two le_rfl hiso (by simp; omega)
-  obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := Sec13.exists_projImage_model le_rfl hiso
+  obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi le_rfl hiso
   have := hK.finite
   have : Finite (Matrix.ProjGenLinGroup (Fin 3) K) := by
     unfold Matrix.ProjGenLinGroup
@@ -33,7 +35,7 @@ theorem ks142L3HessList : KS142L3HessList := by
     Sec19.Step1915WProof.exists_heisPair hK hq hτ hτ1
   set Ê := Subgroup.zpowers dM ⊔ Subgroup.zpowers cM with hÊ
   have hÊ9 : Nat.card Ê = 9 := by
-    rw [hÊ, Sec19.Step1919NarrowRank.card_sup_zpowers_of_orderOf _ hco hcd (by
+    rw [hÊ, Sec20.Res7.card_sup_zpowers _ hco hcd (by
       rintro _ ⟨k, rfl⟩
       exact ((Commute.zpow_left hdc k).eq)), Nat.card_zpowers, hdo]
   set S₀ := Sylow.ofCard Ê (by rw [hÊ9, h9M]; norm_num) with hS₀

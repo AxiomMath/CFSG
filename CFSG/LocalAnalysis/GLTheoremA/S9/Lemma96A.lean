@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Contra
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Inputs96
 public import CFSG.LocalAnalysis.GLTheoremA.P55.Dihedral
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -46,7 +47,7 @@ theorem card_le_two_pow_center {p : ℕ} {L E : Subgroup G}
     (hEO : E ≤ GLAPPrimeCoreOf p L) :
     Nat.card E ≤ 2 ^ CFSG.Open.pRank 2 (Subgroup.center (LTilde p L)) := by
   have hEL : E ≤ L := hEO.trans coreOf_le
-  obtain ⟨k, hk⟩ := exists_card_eq_pow_of_isElemAbelian Nat.prime_two hE
+  obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow Nat.prime_two hE
   set N : Subgroup ↥L := ⁅(⊤ : Subgroup ↥L), GLAPPrimeCore p ↥L⁆ with hNdef
   set φ : ↥E →* LTilde p L := (QuotientGroup.mk' N).comp (Subgroup.inclusion hEL) with hφ
   have hdisj : Disjoint E (⁅L, GLAPPrimeCoreOf p L⁆ : Subgroup G) :=
@@ -86,7 +87,7 @@ theorem card_le_two_pow_center {p : ℕ} {L E : Subgroup G}
         simp only [commutatorElement_def]; group
       rw [this]; exact N.inv_mem hc
   have h2 := CFSG.SectionRank.le_pRank_of_injective Nat.prime_two.one_lt
-    (fun a b => Subtype.ext (isElemAbelian_commute hE a.2 b.2))
+    (fun a b => Subtype.ext (RankThreeUC.S15.tiPair_comm hE a.2 b.2))
     (fun a => Subtype.ext (by simpa using hE.2 a a.2)) hk φ hinj hcentral
   rw [hk]
   exact Nat.pow_le_pow_right (by norm_num) h2
@@ -123,30 +124,10 @@ theorem two_part_le_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {L Q₁ S : Su
   exact Subgroup.mem_map_of_mem _ h3
 
 omit [Finite G] in
-theorem le_normalizer_of_le_elemAbelian {p : ℕ} {S A B : Subgroup G} (hS : IsElemAbelian p S)
-    (hA : A ≤ S) (hB : B ≤ S) : B ≤ Subgroup.normalizer (A : Set G) := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  constructor
-  · intro ha
-    have := isElemAbelian_commute hS (hB hb) (hA ha)
-    rw [this]; simpa using ha
-  · intro hba
-    have haS : a ∈ S := by
-      have h1 : b * a * b⁻¹ ∈ S := hA hba
-      have h2 : b⁻¹ * (b * a * b⁻¹) * b ∈ S :=
-        S.mul_mem (S.mul_mem (S.inv_mem (hB hb)) h1) (hB hb)
-      simpa [mul_assoc] using h2
-    have := isElemAbelian_commute hS (hB hb) haS
-    rw [this] at hba
-    simpa using hba
-
-omit [Finite G] in
 theorem card_sup_mul_card_inf_of_le_elemAbelian {p : ℕ} {S A B : Subgroup G}
     (hS : IsElemAbelian p S) (hA : A ≤ S) (hB : B ≤ S) :
     Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B :=
-  card_sup_mul_card_inf_of_le_normalizer (le_normalizer_of_le_elemAbelian hS hA hB)
+  GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (ComponentClassification.Asc75Lemma31.le_normalizer_of_le hS hA hB)
 
 
 theorem exists_complement {p : ℕ} (hp : p.Prime) {S S₀ : Subgroup G} (hS : IsElemAbelian p S)
@@ -161,7 +142,7 @@ theorem exists_complement {p : ℕ} (hp : p.Prime) {S S₀ : Subgroup G} (hS : I
   have hM : S₀ ⊔ S₁ = S := by
     by_contra hne
     have hlt : S₀ ⊔ S₁ < S := lt_of_le_of_ne (sup_le h hS₁.1) hne
-    obtain ⟨x, hxS, hxM⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨x, hxS, hxM⟩ := _root_.exists_mem_notMem_of_lt hlt
     set M := S₀ ⊔ S₁ with hMdef
     set Z := Subgroup.zpowers x with hZdef
     have hx1 : x ≠ 1 := fun h1 => hxM (h1 ▸ M.one_mem)
@@ -224,7 +205,7 @@ theorem card_le_two_pow_of_faithful (hD : DihedralUsed) {q : ℕ} (hq : q.Prime)
     (hN : S₁ ≤ Subgroup.normalizer (Q₁ : Set G))
     (hf : S₁ ⊓ Subgroup.centralizer (Q₁ : Set G) = ⊥) :
     Nat.card S₁ ≤ 2 ^ (GLATwoLocalRank q G + 1) := by
-  obtain ⟨j, hj⟩ := exists_card_eq_pow_of_isElemAbelian Nat.prime_two hS
+  obtain ⟨j, hj⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow Nat.prime_two hS
   by_cases hj0 : j = 0
   · rw [hj, hj0]
     exact Nat.pow_le_pow_right (by norm_num) (Nat.zero_le _)
@@ -265,12 +246,12 @@ theorem exists_S0 (hc : S9Ctx G p) (hC : Contra92 p B x L q Q₁)
   have hp2 := hc.ctx.odd
   have hq := hC.setup.prime
   obtain ⟨S, hSL, hS, hScard⟩ := CFSG.SectionRank.exists_pRank (G := G) (p := 2) (by norm_num) L
-  have hS2 : IsPGroup 2 S := isPGroup_of_isElemAbelian hS
+  have hS2 : IsPGroup 2 S := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hS
   have hS₀O : S ⊓ Subgroup.centralizer (Q₁ : Set G) ≤ GLAPPrimeCoreOf p L :=
     two_part_le_core hp hp2 hC.setup.cent hSL hS2
   obtain ⟨S₁, hS₁S, hdisj, hprod⟩ :=
     exists_complement Nat.prime_two hS (inf_le_left : S ⊓ Subgroup.centralizer (Q₁ : Set G) ≤ S)
-  have hS₁ : IsElemAbelian 2 S₁ := isElemAbelian_mono hS hS₁S
+  have hS₁ : IsElemAbelian 2 S₁ := MovingAround.l1110_isElemAbelian_of_le hS hS₁S
   have hfaith : S₁ ⊓ Subgroup.centralizer (Q₁ : Set G) = ⊥ := by
     rw [eq_bot_iff]
     intro g hg
@@ -280,7 +261,7 @@ theorem exists_S0 (hc : S9Ctx G p) (hC : Contra92 p B x L q Q₁)
   have hN : S₁ ≤ Subgroup.normalizer (Q₁ : Set G) :=
     (hS₁S.trans hSL).trans (Subgroup.le_normalizer.trans hC.setup.char)
   have hcard := card_le_two_pow_of_faithful P55.dihedralUsed hq hC.setup.ne_two hS₁ hC.setup.exp hN hfaith
-  refine ⟨S ⊓ Subgroup.centralizer (Q₁ : Set G), hS₀O, isElemAbelian_mono hS inf_le_left, ?_⟩
+  refine ⟨S ⊓ Subgroup.centralizer (Q₁ : Set G), hS₀O, MovingAround.l1110_isElemAbelian_of_le hS inf_le_left, ?_⟩
   rw [← hScard, ← hprod]
   exact Nat.mul_le_mul_left _ (hcard.trans (Nat.pow_le_pow_right (by norm_num) (by omega)))
 
@@ -307,7 +288,7 @@ theorem pRank_L_le_of_odd (hc : S9Ctx G p) (hC : Contra92 p B x L q Q₁)
   obtain ⟨S₀, hS₀O, hS₀, hS⟩ := exists_S0 hc hC h95
   have hdisj : Disjoint S₀ (GLAPPrimeCoreOf p L) := by
     refine Subgroup.disjoint_of_coprime_natCard ?_
-    obtain ⟨k, hk⟩ := exists_card_eq_pow_of_isElemAbelian Nat.prime_two hS₀
+    obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow Nat.prime_two hS₀
     rw [hk]
     exact Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hodd)
   have hbot : S₀ = ⊥ := by

@@ -90,21 +90,12 @@ theorem comm_D_S_mem_Q1 (F : Frame L1 L2 S D X) {d s : G} (hd : d ∈ D) (hs : s
   exact (hcomm.zpow_right j).eq
 
 
-omit [Finite G] in
-theorem relIndex_pCoreOf_eq_card_quot' (L : Subgroup G) :
-    (pCoreOf 2 L).relIndex L = Nat.card (OTwoQuot L) := by
-  have h3 : (pCoreOf 2 L).subgroupOf L = CFSG.Open.pCore 2 ↥L := by
-    unfold pCoreOf Subgroup.subgroupOf
-    exact Subgroup.comap_map_eq_self_of_injective L.subtype_injective _
-  show ((pCoreOf 2 L).subgroupOf L).index = _
-  rw [h3, Subgroup.index]
-
 theorem relIndex_Q2_S (F : Frame L1 L2 S D X) : (Q2 L1 L2 S).relIndex S = 4 := by
   obtain ⟨e⟩ := F.pair.alt2
   set T : Subgroup G := S ⊓ L2 with hT
   set R : Subgroup G := pCoreOf 2 L2 with hR
   have h60 : R.relIndex L2 = 60 := by
-    rw [hR, relIndex_pCoreOf_eq_card_quot', FA5.card_oTwoQuot_alt5 e]
+    rw [hR, C1Pack153.relIndex_pCoreOf_eq_card_quot, FA5.card_oTwoQuot_alt5 e]
     norm_num
   have h15 : T.relIndex L2 = 15 := F.pair.relIndex_sylow_right
   have hRQ : R ≤ Q2 L1 L2 S := F.pCore_L2_le_Q2
@@ -126,7 +117,7 @@ theorem relIndex_Q2_S (F : Frame L1 L2 S D X) : (Q2 L1 L2 S).relIndex S = 4 := b
   have hTN : T ≤ Subgroup.normalizer (Q2 L1 L2 S : Set G) :=
     inf_le_left.trans ((show S ≤ bigB L1 L2 S from le_sup_right).trans
       ((le_sup_right : bigB L1 L2 S ≤ P2 L1 L2 S).trans (P2_le_normalizer_Q2 L1 L2 S)))
-  have h1 := F1.relIndex_sup_eq_of_le_normalizer hTN
+  have h1 := Lin2.relIndex_sup_of_le_normalizer hTN
   rw [hSeq] at h1
   rw [h1, ← Subgroup.inf_relIndex_right, inf_comm, hTQ, hRT4]
 
@@ -182,14 +173,14 @@ theorem not_L2_le_normalizer_S (F : Frame L1 L2 S D X) :
     ¬ L2 ≤ Subgroup.normalizer (S : Set G) := by
   intro h
   apply F.pair.hyp.r2.borel_ne
-  exact inf_eq_left.mpr (le_normalizer_inf h Subgroup.le_normalizer)
+  exact inf_eq_left.mpr (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf h Subgroup.le_normalizer)
 
 omit [Finite G] in
 theorem not_L1_le_normalizer_S (F : Frame L1 L2 S D X) :
     ¬ L1 ≤ Subgroup.normalizer (S : Set G) := by
   intro h
   apply F.pair.hyp.r1.borel_ne
-  exact inf_eq_left.mpr (le_normalizer_inf h Subgroup.le_normalizer)
+  exact inf_eq_left.mpr (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf h Subgroup.le_normalizer)
 
 theorem not_Q1_le_Q2 (F : Frame L1 L2 S D X) : ¬ Q1 L1 L2 S ≤ Q2 L1 L2 S := by
   intro hle
@@ -205,7 +196,7 @@ theorem not_Q1_le_Q2 (F : Frame L1 L2 S D X) : ¬ Q1 L1 L2 S ≤ Q2 L1 L2 S := b
 theorem Q1_sup_Q2 (F : Frame L1 L2 S D X) : Q1 L1 L2 S ⊔ Q2 L1 L2 S = S := by
   have hDN : D ≤ Subgroup.normalizer ((Q1 L1 L2 S ⊔ Q2 L1 L2 S : Subgroup G) : Set G) := by
     have hB : D ≤ bigB L1 L2 S := F.D_le_B
-    exact F1.le_normalizer_sup
+    exact A1a.le_normalizer_sup
       (hB.trans ((le_sup_right : bigB L1 L2 S ≤ P1 L1 L2 S).trans (P1_le_normalizer_Q1 L1 L2 S)))
       (hB.trans ((le_sup_right : bigB L1 L2 S ≤ P2 L1 L2 S).trans (P2_le_normalizer_Q2 L1 L2 S)))
   rcases eq_or_eq_of_D_invariant F (le_sup_right : Q2 L1 L2 S ≤ Q1 L1 L2 S ⊔ Q2 L1 L2 S)

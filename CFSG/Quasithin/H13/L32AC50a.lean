@@ -6,6 +6,7 @@ public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Powerset
 public import CFSG.Quasithin.H13.L32AC50aPack
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -16,14 +17,10 @@ open Equiv Equiv.Perm
 @[expose] def ofSwaps (l : List (Fin 7 × Fin 7)) : Perm (Fin 7) :=
   (l.map fun p => swap p.1 p.2).prod
 
-theorem of_all {α : Type*} {l : List α} {p : α → Prop} [DecidablePred p]
-    (h : l.all (fun a => decide (p a)) = true) : ∀ a ∈ l, p a :=
-  fun a ha => of_decide_eq_true (List.all_eq_true.mp h a ha)
-
 theorem of_all₂ {α β : Type*} {l : List α} {m : List β} {p : α → β → Prop}
     [∀ a, DecidablePred (p a)] (h : l.all (fun a => m.all fun b => decide (p a b)) = true) :
     ∀ a ∈ l, ∀ b ∈ m, p a b :=
-  fun a ha => of_all (List.all_eq_true.mp h a ha)
+  fun a ha => forall_mem_of_all (List.all_eq_true.mp h a ha)
 
 theorem of_any {α : Type*} {l : List α} {p : α → Prop} [DecidablePred p]
     (h : l.any (fun a => decide (p a)) = true) : ∃ a ∈ l, p a := by
@@ -215,7 +212,7 @@ theorem v4_closed : (1 : Perm (Fin 7)) ∈ v4List ∧
       v4List.all (fun a => v4List.all fun b => decide (a * b ∈ v4List)) = true ∧
       v4List.all (fun a => decide (a⁻¹ ∈ v4List)) = true := by
     decide +kernel
-  exact ⟨of_decide_eq_true h.1, of_all₂ h.2.1, of_all h.2.2⟩
+  exact ⟨of_decide_eq_true h.1, of_all₂ h.2.1, forall_mem_of_all h.2.2⟩
 
 theorem v4_nodup : v4List.Nodup ∧ v4List.length = 4 := by
   decide +kernel
@@ -271,62 +268,62 @@ theorem rcA_nodup : rcAList.Nodup ∧ rcAList.length = 24 := by
 theorem ta_sign : ∀ a ∈ taList, sign a = 1 := by
   have h : taList.all (fun a => decide (sign a = 1)) = true := by
     decide +kernel
-  exact of_all h
+  exact forall_mem_of_all h
 
 theorem stab_sign : ∀ a ∈ stabList, sign a = 1 := by
   have h : stabList.all (fun a => decide (sign a = 1)) = true := by
     decide +kernel
-  exact of_all h
+  exact forall_mem_of_all h
 
 theorem raA_sign : ∀ a ∈ raAList, sign a = 1 := by
   have h : raAList.all (fun a => decide (sign a = 1)) = true := by
     decide +kernel
-  exact of_all h
+  exact forall_mem_of_all h
 
 theorem rbA_sign : ∀ a ∈ rbAList, sign a = 1 := by
   have h : rbAList.all (fun a => decide (sign a = 1)) = true := by
     decide +kernel
-  exact of_all h
+  exact forall_mem_of_all h
 
 theorem rcA_sign : ∀ a ∈ rcAList, sign a = 1 := by
   have h : rcAList.all (fun a => decide (sign a = 1)) = true := by
     decide +kernel
-  exact of_all h
+  exact forall_mem_of_all h
 
 theorem ts_sub_raS : ∀ a ∈ tsList, a ∈ raSList := by
   have h : tsList.all (fun a => decide (a ∈ raSList)) = true := by
     decide +kernel
-  exact of_all h
+  exact forall_mem_of_all h
 
 theorem ts_sub_rbS : ∀ a ∈ tsList, a ∈ rbSList := by
   have h : tsList.all (fun a => decide (a ∈ rbSList)) = true := by
     decide +kernel
-  exact of_all h
+  exact forall_mem_of_all h
 
 theorem ts_sub_rcS : ∀ a ∈ tsList, a ∈ rcSList := by
   have h : tsList.all (fun a => decide (a ∈ rcSList)) = true := by
     decide +kernel
-  exact of_all h
+  exact forall_mem_of_all h
 
 theorem ta_sub_raA : ∀ a ∈ taList, a ∈ raAList := by
   have h : taList.all (fun a => decide (a ∈ raAList)) = true := by
     decide +kernel
-  exact of_all h
+  exact forall_mem_of_all h
 
 theorem ta_sub_rbA : ∀ a ∈ taList, a ∈ rbAList := by
   have h : taList.all (fun a => decide (a ∈ rbAList)) = true := by
     decide +kernel
-  exact of_all h
+  exact forall_mem_of_all h
 
 theorem ta_sub_rcA : ∀ a ∈ taList, a ∈ rcAList := by
   have h : taList.all (fun a => decide (a ∈ rcAList)) = true := by
     decide +kernel
-  exact of_all h
+  exact forall_mem_of_all h
 
 theorem ta_sub_ts : ∀ a ∈ taList, a ∈ tsList := by
   have h : taList.all (fun a => decide (a ∈ tsList)) = true := by
     decide +kernel
-  exact of_all h
+  exact forall_mem_of_all h
 
 theorem raS_not_normal : ∃ r ∈ raSList, ∃ t ∈ tsList, r * t * r⁻¹ ∉ tsList := by
   have h : raSList.any (fun r =>
@@ -389,7 +386,7 @@ theorem stab_nodup : stabList.Nodup ∧ stabList.length = 72 := by
 theorem stab_maps : ∀ g ∈ stabList, ∀ i ∈ d3, g i ∈ d3 := by
   have h : stabList.all (fun g => decide (∀ i ∈ d3, g i ∈ d3)) = true := by
     decide +kernel
-  exact of_all h
+  exact forall_mem_of_all h
 
 @[expose] def EvenOn (g : Perm (Fin 7)) : Prop :=
   (g 4 = 4 ∧ g 5 = 5) ∨ (g 4 = 5 ∧ g 5 = 6) ∨ (g 4 = 6 ∧ g 5 = 4)
@@ -403,7 +400,7 @@ theorem d1 : ∀ x ∈ stabList, x ∉ v4List → x ^ 4 = 1 →
   have h : stabList.all (fun x => decide (x ∉ v4List → x ^ 4 = 1 →
       ∃ g ∈ stabList, (x * g * x⁻¹ * g⁻¹) ^ 3 = 1 ∧ x * g * x⁻¹ * g⁻¹ ≠ 1)) = true := by
     decide +kernel
-  exact of_all h
+  exact forall_mem_of_all h
 
 theorem d2a : ∀ g ∈ stabList, ∀ x ∈ stabList, x ^ 3 = 1 → EvenOn g →
     g * x * g⁻¹ * x⁻¹ ∈ v4List := by
@@ -421,7 +418,7 @@ theorem d2b : ∀ g ∈ stabList, ∀ x ∈ stabList, x ^ 3 = 1 → ¬ EvenOn g 
 theorem d3_v4 : ∀ v ∈ v4List, v ^ 3 = 1 → v = 1 := by
   have h : v4List.all (fun v => decide (v ^ 3 = 1 → v = 1)) = true := by
     decide +kernel
-  exact of_all h
+  exact forall_mem_of_all h
 
 theorem stab_exp : ∀ x ∈ stabList, x ^ 12 = 1 := by
   exact fun x hx => Alt7Pack.powImp_of_K (by norm_num) stabList Alt7Pack.stabCodes Alt7Pack.one7
@@ -478,7 +475,7 @@ theorem e0123_fixed : (∀ r ∈ rbSList, ∀ i, e0123 (r⁻¹ i) = e0123 i) ∧
   have h : rbSList.all (fun r => decide (∀ i, e0123 (r⁻¹ i) = e0123 i)) = true ∧
       rcSList.all (fun r => decide (∀ i, e0123 (r⁻¹ i) = e0123 i)) = true := by
     decide +kernel
-  exact ⟨of_all h.1, of_all h.2⟩
+  exact ⟨forall_mem_of_all h.1, forall_mem_of_all h.2⟩
 
 @[expose] def cycList : List (Perm (Fin 7)) :=
   [[(0, 2), (0, 1)], [(0, 5), (0, 3)], [(1, 3), (1, 2)], [(1, 6), (1, 4)], [(2, 4), (2, 3)],
@@ -488,7 +485,7 @@ theorem e0123_fixed : (∀ r ∈ rbSList, ∀ i, e0123 (r⁻¹ i) = e0123 i) ∧
 theorem cyc_sign : ∀ c ∈ cycList, sign c = 1 := by
   have h : cycList.all (fun c => decide (sign c = 1)) = true := by
     decide +kernel
-  exact of_all h
+  exact forall_mem_of_all h
 
 theorem exists_cycles : ∀ i : Fin 7, ∃ c₁ ∈ cycList, ∃ c₂ ∈ cycList, c₁ i ≠ i ∧ c₂ i ≠ i ∧
     ∀ x, c₁ x ≠ x → c₂ x ≠ x → x = i := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431G2OutFixAbsCent
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -34,7 +36,7 @@ omit [Finite X] [Finite H] in
 theorem OutProps.psi2_pow_comm_of_fixed (P : OutProps Φ ψ α) {y : X} (hy : α y = y) (s : ℕ) :
     psi2 ψ ^ s * Φ y = Φ y * psi2 ψ ^ s := by
   have h := P.act_pow (oddPart ψ * s) y
-  rw [pow_apply_of_fixed hy, ← psi2_pow_eq] at h
+  rw [HardMathSupport.Dickson.Sec6.I923.mulAut_pow_apply_of_fixed hy, ← psi2_pow_eq] at h
   calc psi2 ψ ^ s * Φ y = psi2 ψ ^ s * Φ y * (psi2 ψ ^ s)⁻¹ * psi2 ψ ^ s := by group
     _ = Φ y * psi2 ψ ^ s := by rw [h]
 
@@ -48,7 +50,7 @@ theorem OutProps.card_inf_centralizer_invol_lt (P : OutProps Φ ψ α) {U : Subg
   have hmemC : ∀ (k : ℕ) (x : X), (α ^ k) x ∈ Subgroup.centralizer ({y} : Set X) ↔
       x ∈ Subgroup.centralizer ({y} : Set X) := by
     intro k x
-    have hk := pow_apply_of_fixed hy k
+    have hk := HardMathSupport.Dickson.Sec6.I923.mulAut_pow_apply_of_fixed hy k
     simp only [Subgroup.mem_centralizer_iff, Set.mem_singleton_iff, forall_eq]
     constructor
     · intro h
@@ -87,7 +89,7 @@ theorem OutProps.map_mem_inf_centralizer_invol (P : OutProps Φ ψ α) {U : Subg
     Φ x ∈ spT Φ ψ U ⊓ Subgroup.centralizer ({invol ψ} : Set H) := by
   refine ⟨Subgroup.mem_sup_left ⟨x, hx, rfl⟩, Subgroup.mem_centralizer_iff.2 fun g hg => ?_⟩
   rw [Set.mem_singleton_iff.1 hg]
-  exact P.invol_mul_comm x (pow_apply_of_fixed hα _)
+  exact P.invol_mul_comm x (HardMathSupport.Dickson.Sec6.I923.mulAut_pow_apply_of_fixed hα _)
 
 omit [Finite X] in
 theorem OutProps.spW_le_centerOf (P : OutProps Φ ψ α) {U : Subgroup X}

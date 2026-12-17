@@ -7,6 +7,11 @@ public import CFSG.LieType.SeitzGeneration.ExcHigh.E7SplitTorus
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E7TorusFrame
 public import CFSG.LieType.SeitzGeneration.ExcHigh.TwE6FiveMain
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311i
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -30,15 +35,6 @@ theorem exists_pow_char_eq_one_of_mem_unipotent
     exact ⟨m, Subtype.ext (by simpa using congrArg Subtype.val hm)⟩
   · obtain ⟨m, hm⟩ := hN ⟨_, h⟩
     exact ⟨m, Subtype.ext (by simpa using congrArg Subtype.val hm)⟩
-
-theorem two_ne_zero_of_charP_odd {k : Type} [Field k] {ℓ : ℕ} [CharP k ℓ] (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) :
-    (2 : k) ≠ 0 := by
-  intro h
-  have h2 : ((2 : ℕ) : k) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff k ℓ] at h2
-  have hle := Nat.le_of_dvd (by norm_num) h2
-  have := hℓ.two_le
-  omega
 
 end Unipotent
 
@@ -73,7 +69,7 @@ theorem twE6ThreeUniNative_odd (σ : K ≃+* K) {ℓ f : ℕ} (hℓ : ℓ.Prime)
     exact FiniteField.pow_card c
   have hp' : p ∣ Nat.card k ^ 2 + Nat.card k + 1 := by
     rw [hk]
-    exact CFSG.HardMathSupport.Lang.AnisoE6.dvd_sq_add_add_one_of_orderOf_eq_three hp he
+    exact dvd_sq_add_add_one_of_orderOf hp he
   have hTG : SylowTorus (twistedE6RootGroup K σ) p 2 :=
     sylowTorus_twistedE6_three hℓ hf K hK σ hσ hp he
   have hTΓ : SylowTorus (twistedFixedGroup TwistTag.E6 k (RingHom.id k)) p 2 :=
@@ -244,7 +240,7 @@ theorem twE6FourUniNative_odd (σ : K ≃+* K) {ℓ f : ℕ} (hℓ : ℓ.Prime) 
     exact FiniteField.pow_card c
   have hp' : p ∣ Nat.card k ^ 2 + 1 := by
     rw [hk]
-    exact CFSG.LieType.SeitzGeneration.dvd_sq_add_one_of_orderOf_eq_four hp he
+    exact dvd_sq_add_one_of_orderOf hp he
   have hTG : SylowTorus (twistedE6RootGroup K σ) p 2 :=
     sylowTorus_twistedE6_four hℓ hf K hK σ hσ hp he
   have hTΓ : SylowTorus (twistedFixedGroup TwistTag.E6 k (RingHom.id k)) p 2 :=
@@ -442,7 +438,7 @@ theorem uniSeitzPlanes_twE6ThreeFour_inner_odd :
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   have hZ : Subgroup.center ↥(twistedE6RootGroup K σ) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
-  have hinj := conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot hZ)
+  have hinj := conj_injective_of_mulEquiv e (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ)
   have hf := q.exponent_pos
   have hord' : orderOf (((q.p ^ q.exponent : ℕ)) : ZMod p) = 3 ∨
       orderOf (((q.p ^ q.exponent : ℕ)) : ZMod p) = 4 := by
@@ -604,7 +600,7 @@ theorem closure_uniCen_spinPlus_odd {K : Type} [Field K] [Finite K] (hK2 : ringC
     (isPerfect_spinGroup_quadPlus hn3).commutator_eq_top
   have hEbarea : IsElemAbelian p (F.map π) := hF.map π
   have hcardEbar : Nat.card (F.map π) = p ^ 2 := by
-    rw [CFSG.LieType.SeitzGeneration.ExcHigh.card_map_eq_of_disjoint_ker π
+    rw [card_map_of_disjoint_ker π
       (disjoint_ker_of_exponent π hπcop hF.2), hc]
   have hmodel := CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311d.orthU3_plusPlanes (r := n) hn hp hp2
     hpK hK2 (F.map π) hEbarea hcardEbar
@@ -662,7 +658,7 @@ theorem uniPlaneGen_cat_odd {τ : Tag} {c : PrimePower → LieTypeIndex}
   have hK2 : ringChar K ≠ 2 := by rw [hring]; exact hq2
   have h := CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311f.uniPlaneGen_of_native_uniClosure
     (p := p) (r := ringChar K) e
-    (conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot center_adjointGroup_eq_bot))
+    (conj_injective_of_mulEquiv e (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot center_adjointGroup_eq_bot))
     (fun E₀ h1 h2 h3 => hnat K hKq hK2 E₀ h1 h2 h3) hE hc hin ?_
   · rw [hring] at h
     rw [hchar]
@@ -847,7 +843,7 @@ theorem uniSeitzPlanes_E7Two_inner_odd :
     LieTypeIndex.characteristic_E7 hv hq2 ?_ hE hc hin hn
   intro K _ _ hKq hK2 E₀ hE₀p hE₀c hN
   exact e7TwoUniNative_odd K hK2 p hp5
-    (by rw [hKq]; exact Inputs2311h.dvd_add_one_of_orderOf_eq_two_even hp h2) E₀ hE₀p hE₀c hN
+    (by rw [hKq]; exact dvd_add_one_of_orderOf_eq_two hp h2) E₀ hE₀p hE₀c hN
 
 end E7TwoOdd
 
@@ -983,7 +979,7 @@ theorem twE6TwoUniNative_odd (K : Type) [Field K] [Finite K] (σ : K ≃+* K) {�
   obtain ⟨ψ₁, hk₁, -, hX₁⟩ := CFSG.LieType.SeitzGeneration.ExcHigh.TwFive.twE6SU6Cover_five K σ ℓ f hℓ hf hK hσ
     p hp5 hpq
   obtain ⟨Ψ, hΨker, hΨrange⟩ := exists_psi_d4 hℓ hf σ' hkcard
-  have := finite_spinPlus_four (RingHom.eqLocusField σ' (RingHom.id K))
+  have := ExcHigh.finite_spinGroup_quadPlus_four (RingHom.eqLocusField σ' (RingHom.id K))
   have hcen := not_dvd_card_center_spinPlus_four hpF.out hp5 hpk1
   have hcomm : ∀ t x, Commute (torusG σ' t) (Ψ x) := fun t x => by
     have hmem : Ψ x ∈ d4Group σ' := by
@@ -1153,7 +1149,7 @@ theorem uniSeitzPlanes_twE6Two_inner_odd :
   have : Fact p.Prime := ⟨hp⟩
   have hZ : Subgroup.center ↥(twistedE6RootGroup K σ) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
-  have hinj := conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot hZ)
+  have hinj := conj_injective_of_mulEquiv e (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ)
   have hpq' : p ∣ q.p ^ q.exponent + 1 := by
     rw [← PrimePower.card_def]
     exact hpq

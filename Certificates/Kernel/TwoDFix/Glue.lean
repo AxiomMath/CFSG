@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicBTwoDFixInputs
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Certificates.Kernel.MonsterB.KSearchSound
 
 public section
 
@@ -9,27 +12,6 @@ namespace CertificateChecks.KernelTwoDFix
 open CFSG.ComponentClassification.RankTwoSporadic.B.TwoDFix
 open CFSG.Monster.B CFSG.Monster.B.TwoA CFSG.Monster.B.Co2
 open CFSG.Monster.VisCert.Native (actGo)
-
-theorem actGo_acc (rows : Array ℕ) (v : ℕ) :
-    ∀ n acc, actGo rows v n acc = acc ^^^ actGo rows v n 0
-  | 0, acc => by simp [actGo]
-  | n + 1, acc => by
-    simp only [actGo]
-    rw [actGo_acc rows v n, actGo_acc rows v n (if v.testBit n then 0 ^^^ rows[n]! else 0)]
-    split <;> simp [Nat.xor_assoc]
-
-theorem xor_xor_xor (a b c d : ℕ) : (a ^^^ b) ^^^ (c ^^^ d) = (a ^^^ c) ^^^ (b ^^^ d) := by
-  rw [Nat.xor_assoc, ← Nat.xor_assoc b, Nat.xor_comm b c, Nat.xor_assoc c, ← Nat.xor_assoc]
-
-theorem actGo_xor (rows : Array ℕ) (a b : ℕ) :
-    ∀ n, actGo rows (a ^^^ b) n 0 = actGo rows a n 0 ^^^ actGo rows b n 0
-  | 0 => by simp [actGo]
-  | n + 1 => by
-    simp only [actGo]
-    rw [actGo_acc rows (a ^^^ b) n, actGo_acc rows a n, actGo_acc rows b n, actGo_xor rows a b n,
-      Nat.testBit_xor, xor_xor_xor]
-    congr 1
-    cases a.testBit n <;> cases b.testBit n <;> simp
 
 theorem actGo_lt (rows : Array ℕ) (v : ℕ) (hr : ∀ i < 22, rows[i]! < 2 ^ 22) :
     ∀ n acc, n ≤ 22 → acc < 2 ^ 22 → actGo rows v n acc < 2 ^ 22
@@ -73,7 +55,7 @@ theorem actGo_eq_of_xor (ℓ : ℕ → ℕ) (hℓ : ∀ a b, ℓ (a ^^^ b) = ℓ
           have h2 : ¬ i < n := by omega
           simp [h1, h2]
     simp only [actGo]
-    rw [actGo_acc, actGo_eq_of_xor ℓ hℓ rows v n (fun t ht => h t (by omega)), hsplit, hℓ]
+    rw [CFSG.KC.KSearch.actGo_acc, actGo_eq_of_xor ℓ hℓ rows v n (fun t ht => h t (by omega)), hsplit, hℓ]
     congr 1
     split
     · rw [Nat.zero_xor, h n (by omega)]
@@ -108,7 +90,7 @@ theorem vecW_xor (w : List ℕ) (a b : ℕ) : vecW w (a ^^^ b) = vecW w a ^^^ ve
   induction w with
   | nil => rfl
   | cons k w ih => rw [vecW_cons, vecW_cons, vecW_cons, ih, Native.actD, Native.actD,
-      Native.actD, actGo_xor]
+      Native.actD, CFSG.KC.KSearch.actGo_xor]
 
 @[expose] def liftsK : Bool :=
   (List.range 44).all fun k => (List.range 22).all fun t => decide ((liftRows k)[t]! < 2 ^ 22)
@@ -415,14 +397,6 @@ theorem u7Mask_testBit (x : ℕ) : u7Mask.testBit x = u7Idx.contains x := by
   ((List.range 15).all fun n => Native.actD 15 commRows (2 ^ n) == commRows[n]!) &&
     betaGo commRows 15 0 0
 
-theorem lt_of_testBit_false {x n : ℕ} (hx : x < 2 ^ (n + 1)) (hb : x.testBit n = false) :
-    x < 2 ^ n := by
-  apply Nat.lt_pow_two_of_testBit
-  intro i hi
-  rcases Nat.eq_or_lt_of_le hi with rfl | hi
-  · exact hb
-  · exact Nat.testBit_lt_two_pow (lt_of_lt_of_le hx (Nat.pow_le_pow_right (by norm_num) hi))
-
 theorem betaGo_spec (rows : Array ℕ)
     (hr : ∀ n < 15, Native.actD 15 rows (2 ^ n) = rows[n]!) :
     ∀ n, n ≤ 15 → ∀ m, betaGo rows n m (Native.actD 15 rows m) = true →
@@ -435,10 +409,10 @@ theorem betaGo_spec (rows : Array ℕ)
     simp only [betaGo, Bool.and_eq_true] at h
     by_cases hb : lo.testBit n = true
     · have hf : Native.actD 15 rows (m ^^^ 2 ^ n) = Native.actD 15 rows m ^^^ rows[n]! := by
-        rw [← hr n (by omega), Native.actD, Native.actD, Native.actD, actGo_xor]
+        rw [← hr n (by omega), Native.actD, Native.actD, Native.actD, CFSG.KC.KSearch.actGo_xor]
       rw [← hf] at h
       have hlo' : lo ^^^ 2 ^ n < 2 ^ n := by
-        apply lt_of_testBit_false (Nat.xor_lt_two_pow hlo
+        apply CFSG.lt_of_testBit_false (Nat.xor_lt_two_pow hlo
           (Nat.pow_lt_pow_right (by norm_num) (by omega)))
         rw [Nat.testBit_xor, hb, Nat.testBit_two_pow_self]
         rfl
@@ -448,7 +422,7 @@ theorem betaGo_spec (rows : Array ℕ)
       rw [e]
       exact betaGo_spec rows hr n (by omega) _ h.2 _ hlo'
     · exact betaGo_spec rows hr n (by omega) m h.1 lo
-        (lt_of_testBit_false hlo (by simpa using hb))
+        (CFSG.lt_of_testBit_false hlo (by simpa using hb))
 
 theorem betaCheck_of (h : betaK = true) : betaCheck = true := by
   simp only [betaK, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq] at h

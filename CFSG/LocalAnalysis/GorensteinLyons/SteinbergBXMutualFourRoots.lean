@@ -3,6 +3,10 @@ module
 public import CFSG.Foundations.Basic
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBMFourGroupNormalizer
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXCenterFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -92,14 +96,6 @@ theorem eq_or_eq_inv_of_mem_zpowers {c x : G} (hc : orderOf c = 4) (hx : x ∈ z
   · right
     rw [eq_inv_iff_mul_eq_one, ← pow_succ]
     exact hc4
-
-theorem mem_normalizer_of_conj_mem {g : G} {H : Subgroup G} (h1 : ∀ x ∈ H, g * x * g⁻¹ ∈ H)
-    (h2 : ∀ x ∈ H, g⁻¹ * x * g ∈ H) : g ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have := h2 _ hx
-  rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at this
 
 theorem mutual_cyclic_four_roots_elementary_common_centralizer [Finite G] {z a : G}
     (hz : orderOf z = 2) (ha : orderOf a = 2) (hza : z ≠ a) (hcomm : z * a = a * z)
@@ -239,7 +235,7 @@ theorem mutual_cyclic_four_roots_elementary_common_centralizer [Finite G] {z a :
     apply le_antisymm
     · intro r hr
       rcases hX r hr with h | h
-      · refine mem_sup_left (hCX r hr ?_)
+      · refine Subgroup.mem_sup_left (hCX r hr ?_)
         calc r * g = r * (r⁻¹ * g * r) := by rw [h]
           _ = g * r := by group
       · have e : r⁻¹ * g⁻¹ * r = g := by
@@ -250,7 +246,7 @@ theorem mutual_cyclic_four_roots_elementary_common_centralizer [Finite G] {z a :
             _ = b * (b⁻¹ * g * b) * r := by rw [hbg]
             _ = g * (b * r) := by group)
         rw [show r = b⁻¹ * (b * r) by group]
-        exact mul_mem (mem_sup_right (inv_mem (mem_zpowers b))) (mem_sup_left hk)
+        exact mul_mem (Subgroup.mem_sup_right (inv_mem (mem_zpowers b))) (Subgroup.mem_sup_left hk)
     · exact sup_le hKX (zpowers_le.mpr hbX)
   have hRK : R = K ⊔ zpowers a := hsplit hCRc hRc haR hca hKR
   have hPK : P = K ⊔ zpowers z := hsplit hCPs hPs hzP hsz hKP
@@ -258,14 +254,14 @@ theorem mutual_cyclic_four_roots_elementary_common_centralizer [Finite G] {z a :
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨hxK, hxa⟩ := mem_inf.mp hx
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two ha hxa with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements ha hxa with h | h
     · exact h ▸ one_mem _
     · exact absurd (h ▸ hKQz hxK) haQz
   have hKz : K ⊓ zpowers z = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨hxK, hxz⟩ := mem_inf.mp hx
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hz hxz with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hz hxz with h | h
     · exact h ▸ one_mem _
     · exact absurd (h ▸ hKQa hxK) hzQa
   have hRcomm : ∀ x ∈ R, ∀ y ∈ R, x * y = y * x := fun x hx y hy =>
@@ -342,7 +338,7 @@ theorem mutual_cyclic_four_roots_elementary_common_centralizer [Finite G] {z a :
       rw [h] at h3
       have hle2 := relIndex_eq_one.mp (by omega :
         (N ⊓ centralizer ({z} : Set G)).relIndex (C ⊔ zpowers c ⊔ zpowers s) = 1)
-      have hs' := (mem_inf.mp (hle2 (mem_sup_right (mem_zpowers s)))).2
+      have hs' := (mem_inf.mp (hle2 (Subgroup.mem_sup_right (mem_zpowers s)))).2
       have : s⁻¹ * z * s = z := by
         rw [mul_assoc, ← mem_centralizer_singleton_iff.mp hs', ← mul_assoc, inv_mul_cancel,
           one_mul]
@@ -365,15 +361,15 @@ theorem mutual_cyclic_four_roots_elementary_common_centralizer [Finite G] {z a :
         rw [hK, hQz, hQa] at hx ⊢
         obtain ⟨hx1, hx2⟩ := mem_inf.mp hx
         exact mem_inf.mpr ⟨conj_mem_twoCore hgz hx1, conj_mem_twoCore hga hx2⟩
-      refine mem_normalizer_of_conj_mem (hK1 hgz hga) fun x hx => ?_
+      refine r5e_mem_normalizer_of_conj (hK1 hgz hga) fun x hx => ?_
       have := hK1 (inv_mem hgz) (inv_mem hga) x hx
       rwa [inv_inv] at this
     · rw [zpowers_le]
-      refine mem_normalizer_of_conj_mem (fun x hx => ?_) (fun x hx => ?_)
+      refine r5e_mem_normalizer_of_conj (fun x hx => ?_) (fun x hx => ?_)
       · rw [← (hcentK x hx).1, mul_inv_cancel_right]; exact hx
       · rw [mul_assoc, (hcentK x hx).1, ← mul_assoc, inv_mul_cancel, one_mul]; exact hx
     · rw [zpowers_le]
-      refine mem_normalizer_of_conj_mem (fun x hx => ?_) (fun x hx => ?_)
+      refine r5e_mem_normalizer_of_conj (fun x hx => ?_) (fun x hx => ?_)
       · rw [← (hcentK x hx).2, mul_inv_cancel_right]; exact hx
       · rw [mul_assoc, (hcentK x hx).2, ← mul_assoc, inv_mul_cancel, one_mul]; exact hx
   have hNE : N ≤ normalizer ((P ⊔ R : Subgroup G) : Set G) := by
@@ -389,7 +385,7 @@ theorem mutual_cyclic_four_roots_elementary_common_centralizer [Finite G] {z a :
         · rintro _ ⟨u, hu, rfl⟩
           exact (mem_normalizer_iff.mp (hN ▸ hg) u).mp hu
       exact hmap ⟨x, hx, rfl⟩
-    refine mem_normalizer_of_conj_mem (hcon hn) fun x hx => ?_
+    refine r5e_mem_normalizer_of_conj (hcon hn) fun x hx => ?_
     have := hcon (inv_mem hn) x hx
     rwa [inv_inv] at this
   have hsurj : Function.Surjective (U.normalizerMonoidHom) := by

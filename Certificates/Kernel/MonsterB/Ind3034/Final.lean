@@ -3,6 +3,7 @@ module
 
 public import Certificates.Kernel.MonsterB.Ind3034.Checks
 public import Certificates.Kernel.MonsterB.IndCandGet
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -121,7 +122,7 @@ theorem zOne_get {g i : ℕ} (hg : g < 2) (hi : i < 77) :
   obtain ⟨h5, h6⟩ := andB_true_iff.1 h4
   obtain ⟨hl', hk'⟩ := eqPre_sound _ _ 0 h5
   rw [Nat.zero_add] at hl'
-  refine ⟨_, blt_iff.1 h1, blt_iff.1 h3, fun t ht => ?_, hl', fun q hq => ?_⟩
+  refine ⟨_, blt_eq_true.1 h1, blt_eq_true.1 h3, fun t ht => ?_, hl', fun q hq => ?_⟩
   · rw [← hk' t (by omega), Nat.zero_add]
   · exact Nat.eq_of_beq_eq_true ((SortTree.allN_iff _ _).1 h6 q hq)
 
@@ -217,7 +218,7 @@ theorem check_T : ∀ t < 10, (∀ n < 22, (indTransGen t)[n]! = n) ∧
     exact Nat.eq_of_beq_eq_true ((SortTree.allN_iff _ _).1 h2 u hu)
   · obtain ⟨h4, h5⟩ := andB_true_iff.1 ((SortTree.allN_iff _ _).1 h3 i hi)
     rw [zShift_eq ht hi]
-    refine ⟨blt_iff.1 h4, fun q hq => ?_⟩
+    refine ⟨blt_eq_true.1 h4, fun q hq => ?_⟩
     rw [IndCand.trans_get ht (by omega)]
     exact Nat.eq_of_beq_eq_true ((SortTree.allN_iff _ _).1 h5 q hq)
 

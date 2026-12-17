@@ -87,12 +87,12 @@ theorem PartnerPatternMinus3.of_fixed_member_ge3 (hMFZ : Gaps.FundNoncentral 3) 
       rw [hyz] at this
       rw [this]
       exact ⟨j ⟨0, by omega⟩, mem_centralizingMembers_of_commutes (hjΩ _ (by simp)).1.1
-        c.hz.mem (commutes_symm (hjK _)), rfl⟩
+        c.hz.mem (Commutes.symm (hjK _)), rfl⟩
     have hK2 : Commutes K (nd.J ⟨2, by omega⟩) := by
       rw [← h0]
       exact nd.commutes_of_not_adj (Gaps.fin_ne_of_val_ne (by simp)) (by fr_idx)
     have hJ2 : nd.J ⟨2, by omega⟩ ∈ centralizingMembers Ω {z} :=
-      mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem (commutes_symm hK2)
+      mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem (Commutes.symm hK2)
     have heq : conjSub (y₀ : G) (j ⟨0, by omega⟩) = nd.J ⟨2, by omega⟩ :=
       c.eq_of_locImg_eq hmemy hJ2 (by rw [himg, hx2])
     rw [heq]

@@ -127,3 +127,12 @@ theorem card_Irr_eq_card_monoidHom [Finite A] :
 end Abelian
 
 end CFSG.FeitThompson
+
+end
+
+namespace CFSG.FeitThompson
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {A : Type*} [Group A] [IsMulCommutative A]
+
+end CFSG.FeitThompson

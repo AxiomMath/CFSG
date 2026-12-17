@@ -13,11 +13,6 @@ namespace CertificateChecks.KernelAE6Tri
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KC.AE6Tri CFSG.KD.AE6Tri CFSG.KD.AE6TA
 open CertificateChecks.KernelAE6TriTA
 
-theorem nthD_eq {α : Type} (d : α) : ∀ (L : List α) (j : Nat), nthD L d j = L.getD j d
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: L, j + 1 => nthD_eq d L j
-
 theorem ml_letters : ∀ c < 8, bit 93 c = true → c ∈ taEL ∧ c ∈ ml := by decide
 
 theorem taSI_lt : ∀ j < 6, ∀ t < 6, nthN (nthD taSI [] j) t < 168 := by decide

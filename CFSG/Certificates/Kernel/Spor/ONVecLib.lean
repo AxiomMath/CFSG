@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.Spor.ONK
 public import Certificates.Data.CFSGNative.ONSchreier.Vectors
 import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Init.Data.UInt.BasicAux
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -20,19 +23,9 @@ private theorem tn_shr (x k i : Nat) :
 private theorem tn_nat (x i : Nat) : (UInt64.ofNat x).toNat.testBit i = (decide (i < 64) && x.testBit i) := by
   rw [UInt64.toNat_ofNat', Nat.testBit_mod_two_pow]
 
-private theorem u64_ext {a b : UInt64} (h : ∀ i < 64, a.toNat.testBit i = b.toNat.testBit i) : a = b := by
-  apply UInt64.toNat_inj.mp
-  apply Nat.eq_of_testBit_eq
-  intro i
-  by_cases hi : i < 64
-  · exact h i hi
-  · rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le a.toNat_lt (Nat.pow_le_pow_right (by omega)
-      (by omega))), Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le b.toNat_lt (Nat.pow_le_pow_right
-      (by omega) (by omega)))]
-
 theorem add_ofV (a b : V) : (ofV a).add (ofV b) = ofV (a.add b) := by
   simp only [W.add, ofV, V.add, W.mk.injEq]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> apply u64_ext <;> intro i hi <;>
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> apply uint64_eq_of_testBit <;> intro i hi <;>
     simp only [CFSG.Sporadic.Fi23.Native.addP, CFSG.Sporadic.Fi23.Native.addM, UInt64.toNat_or,
       UInt64.toNat_xor, UInt64.toNat_and, Nat.testBit_or, Nat.testBit_xor, Nat.testBit_and,
       tn_nat, Nat.testBit_shiftRight, hi, decide_true, Bool.true_and]
@@ -76,7 +69,7 @@ theorem bit_ofV (v : V) {t : Nat} (ht : t < 256) :
 
 theorem vP_vmk {p m : Nat} (hp : p < 2 ^ 256) : vP (vmk p m) = p := by
   change (p ||| m <<< 256) &&& mask 256 = p
-  rw [PackFld.mask_eq]
+  rw [Raw.Orb.mask_eq']
   apply Nat.eq_of_testBit_eq
   intro k
   rw [Nat.testBit_and, Nat.testBit_or, Nat.testBit_shiftLeft, Nat.testBit_two_pow_sub_one]
@@ -97,7 +90,7 @@ theorem vM_vmk {p m : Nat} (hp : p < 2 ^ 256) : vM (vmk p m) = m := by
 
 theorem vmk_vP_vM (X : Nat) : vmk (vP X) (vM X) = X := by
   change (X &&& mask 256) ||| (X >>> 256) <<< 256 = X
-  rw [PackFld.mask_eq]
+  rw [Raw.Orb.mask_eq']
   apply Nat.eq_of_testBit_eq
   intro k
   rw [Nat.testBit_or, Nat.testBit_and, Nat.testBit_shiftLeft, Nat.testBit_two_pow_sub_one,
@@ -116,9 +109,9 @@ theorem canon_bits {X : Nat} (h : canon X = true) :
   obtain ⟨h0, hp, hm⟩ := h
   refine ⟨Nat.eq_of_beq_eq_true h0, ?_, ?_⟩
   · have := Nat.blt_eq.mp hp
-    rwa [PackFld.shl_eq, Nat.one_mul] at this
+    rwa [PF.shl_eq, Nat.one_mul] at this
   · have := Nat.blt_eq.mp hm
-    rwa [PackFld.shl_eq, Nat.one_mul] at this
+    rwa [PF.shl_eq, Nat.one_mul] at this
 
 theorem bit_testBit (x j : Nat) : bit x j = x.testBit j := by
   unfold bit
@@ -139,7 +132,7 @@ theorem bit_testBit (x j : Nat) : bit x j = x.testBit j := by
     rfl
 
 private theorem u64_zero {a : UInt64} (h : ∀ i < 64, a.toNat.testBit i = false) : a = 0 :=
-  u64_ext fun i hi => by rw [h i hi, UInt64.toNat_zero, Nat.zero_testBit]
+  uint64_eq_of_testBit fun i hi => by rw [h i hi, UInt64.toNat_zero, Nat.zero_testBit]
 
 theorem canon154_vOf {X : Nat} (h : canon X = true) : canon154 (ofV (vOf X)) = true := by
   obtain ⟨h0, hp, hm⟩ := canon_bits h
@@ -204,16 +197,7 @@ theorem combW_ofV {Yw : Array W} {Yv : Array V} (r : V) : ∀ {d : Nat}, d ≤ 2
       · rw [ite_eq_left h2, ite_eq_left h2, W.sub, V.sub, neg_ofV, add_ofV]
       · rw [ite_eq_right h2, ite_eq_right h2]
 
-private theorem nIfE (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-private theorem land_one_beq (y : Nat) : Nat.beq (Nat.land y 1) 1 = y.testBit 0 := by
-  change Nat.beq (y &&& 1) 1 = _
-  rw [Nat.and_one_is_mod, Nat.testBit_zero]
-  rcases Nat.mod_two_eq_zero_or_one y with h | h <;> rw [h] <;> rfl
-
-private theorem mvL_cons (c : Nat) (L : List Nat) (xp xm ap am : Nat) : mvL (c :: L) xp xm ap am =
+public theorem mvL_cons (c : Nat) (L : List Nat) (xp xm ap am : Nat) : mvL (c :: L) xp xm ap am =
     if xp.testBit 0 = true then
       mvL L (xp >>> 1) (xm >>> 1) (addP ap am (vP c) (vM c)) (addM ap am (vP c) (vM c))
     else if xm.testBit 0 = true then
@@ -228,7 +212,7 @@ private theorem mvL_cons (c : Nat) (L : List Nat) (xp xm ap am : Nat) : mvL (c :
             mvL L (Nat.shiftRight xp (nat_lit 1)) (Nat.shiftRight xm (nat_lit 1)) ap' am',
           mvL L (Nat.shiftRight xp (nat_lit 1)) (Nat.shiftRight xm (nat_lit 1)) ap am)) := rfl
   rw [e]
-  simp only [PackFld.strictN_eqP, nIfE, land_one_beq]
+  simp only [QMdlK.strictN_q, nIf_eq, land_one_beq]
   rfl
 
 private theorem mvL_comb (L : List Nat) (r : V) : ∀ t j, j + t = L.length → ∀ acc : V,
@@ -271,7 +255,7 @@ theorem mv_comb (L : List Nat) (X : Nat) :
   have := mvL_comb L (vOf X) L.length 0 (by omega) V.zero (by rw [Nat.fold_zero])
   rw [List.drop_zero, Nat.shiftRight_zero, Nat.shiftRight_zero] at this
   unfold mv
-  rw [PackFld.strictN_eqP, PackFld.strictN_eqP]
+  rw [QMdlK.strictN_q, QMdlK.strictN_q]
   exact this
 
 @[expose] def VB (B : Nat) (v : V) : Prop := ∀ i, B ≤ i → v.p.testBit i = false ∧ v.m.testBit i = false
@@ -336,10 +320,6 @@ theorem mulVecT_vOf {cA : Array W} {LA : List Nat}
   rw [vOf_mv (by rw [hl]; exact hCA), hl, mulVecT]
   exact combW_ofV _ (by omega) fun j hj => by rw [map_vOf_get (by omega), hc j hj]
 
-private theorem bIfE (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
 theorem sortAt_spec {K SO SOI : Nat → Nat} {n i : Nat} (h : sortAt K SO SOI n i = true) :
     tab SO i < n ∧ tab SOI (tab SO i) = i ∧
       (i + 1 < n → key K (tab SO i) < key K (tab SO (i + 1))) := by
@@ -395,7 +375,7 @@ theorem sort_distinct {n : Nat} {K SO SOI : Nat → Nat} (h : ∀ i < n, sortAt 
 
 theorem ordImg_eq (a s : Nat) : ordImg a s = if a = s then s + 1 else if a < s then s else 0 := by
   unfold ordImg
-  rw [nIfE, nIfE]
+  rw [nIf_eq, nIf_eq]
   by_cases h1 : a = s
   · subst h1
     simp [Nat.beq_refl]
@@ -431,7 +411,7 @@ theorem ordStep_eq (A B : Nat → Nat) (h s : Nat) : ordStep A B h s =
     if h < s then (if ordImg (tab A h) s = 0 then 0 else ordImg (tab B h) (ordImg (tab A h) s))
     else 0 := by
   unfold ordStep
-  rw [nIfE, PackFld.strictN_eqP, nIfE]
+  rw [nIf_eq, QMdlK.strictN_q, nIf_eq]
   by_cases h1 : h < s
   · rw [Nat.blt_eq.mpr h1, ite_eq_left rfl, ite_eq_left h1]
     by_cases h2 : ordImg (tab A h) s = 0
@@ -454,12 +434,12 @@ theorem ordRun_succ (A B : Nat → Nat) : ∀ k lo s, ordRun A B lo (k + 1) s =
     ordStep A B (lo + k) (ordRun A B lo k s)
   | 0, lo, s => by
     change strictN (ordStep A B lo s) (fun s' => s') = _
-    rw [PackFld.strictN_eqP]
+    rw [QMdlK.strictN_q]
     rfl
   | k + 1, lo, s => by
     have e : ∀ m, ordRun A B lo (m + 1) s = ordRun A B (lo + 1) m (ordStep A B lo s) := fun m => by
       change strictN (ordStep A B lo s) (fun s' => ordRun A B (Nat.succ lo) m s') = _
-      rw [PackFld.strictN_eqP]
+      rw [QMdlK.strictN_q]
     rw [e, e, ordRun_succ A B k (lo + 1), Nat.add_right_comm, Nat.add_assoc]
 
 theorem ordRun_add (A B : Nat → Nat) (lo s a : Nat) : ∀ b,

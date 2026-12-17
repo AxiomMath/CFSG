@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Push28U
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec4Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -326,7 +327,7 @@ variable [Finite G]
 
 theorem mem_normalizer_gmsA (hO : Push28Out L T U₁ q y d) (hy : Sec3.IsTorus L T y) :
     d ∈ normalizer (gmsA L T : Set G) :=
-  mem_normalizer_of_conj_mem_of_finite' fun a ha => by
+  mem_normalizer_of_forall_conj_mem fun a ha => by
     rw [hO.conj_A a ha]
     exact (mem_normalizer_iff.mp hy.mem_normalizer_gmsA a).mp ha
 
@@ -384,9 +385,9 @@ theorem conj_mem_zpowers_of_mem_T (hO : Push28Out L T U₁ q y d) (hy : Sec3.IsT
   have hCM : centralizer (gmsV L T : Set G) ≤ M := by
     intro c hc
     have hcA : ∀ a ∈ gmsA L T, c * a * c⁻¹ = a := fun a ha => by
-      rw [← mem_centralizer_iff.mp hc a (mem_sup_left ha), mul_inv_cancel_right]
+      rw [← mem_centralizer_iff.mp hc a (Subgroup.mem_sup_left ha), mul_inv_cancel_right]
     have hcN : c ∈ normalizer (gmsA L T : Set G) :=
-      mem_normalizer_of_conj_mem_of_finite' fun a ha => by rw [hcA a ha]; exact ha
+      mem_normalizer_of_forall_conj_mem fun a ha => by rw [hcA a ha]; exact ha
     refine mem_map.mpr ⟨⟨c, hcN⟩, mem_comap.mpr ?_, rfl⟩
     have : ρ ⟨c, hcN⟩ = 1 := MulEquiv.ext fun a => Subtype.ext (by
       rw [normalizerMonoidHom_apply_apply_coe]
@@ -430,7 +431,7 @@ theorem conj_mem_zpowers_of_swap (hO : Push28Out L T U₁ q y d) (hy : Sec3.IsTo
   have he'T : ∀ t ∈ T ⊓ centralizer (L : Set G), e' * t * e'⁻¹ ∈ gmsV L T := by
     intro t ht
     rw [show e' * t * e'⁻¹ = e * (d * (e⁻¹ * t * e) * d⁻¹) * e⁻¹ by rw [he']; group]
-    exact hUV _ (hdU _ (hVU' t (mem_sup_right ht)))
+    exact hUV _ (hdU _ (hVU' t (Subgroup.mem_sup_right ht)))
   have he'U : ∀ u ∈ U₁, ∃ β ∈ gmsA L T, e' * u * e'⁻¹ = u * β := by
     intro u hu
     obtain ⟨β, hβ, hβeq⟩ := hO.exists_conj_eq_mul_of_mem_V hy (hUV' u hu)
@@ -438,7 +439,7 @@ theorem conj_mem_zpowers_of_swap (hO : Push28Out L T U₁ q y d) (hy : Sec3.IsTo
     calc e' * u * e'⁻¹ = e * (d * (e⁻¹ * u * e) * d⁻¹) * e⁻¹ := by rw [he']; group
       _ = e * (e⁻¹ * u * e * β) * e⁻¹ := by rw [hβeq]
       _ = u * (e * β * e⁻¹) := by group
-  obtain ⟨u₀, hu₀, hu₀A⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨u₀, hu₀, hu₀A⟩ := exists_mem_notMem_of_lt hlt
   have hkey : ∀ a ∈ gmsA L T, e' * (d * a * d⁻¹) * e'⁻¹ = d * (e' * a * e'⁻¹) * d⁻¹ := by
     intro a ha
     obtain ⟨t, ht, rfl⟩ := hE.exists_comm_eq hcard hu₀ hu₀A ha

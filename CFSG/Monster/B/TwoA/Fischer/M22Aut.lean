@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.TwoA.Fischer.M22AutCheck
 public import CFSG.Sporadic.Schreier.M22
 public import CFSG.Monster.B.TwoA.Base.M22
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public noncomputable section
 
@@ -96,7 +97,7 @@ theorem catalog_M22_full_automorphism_order :
   obtain ⟨hfin, -, hsimple⟩ := fam_m22_simplicity
   obtain ⟨ha, hb, hab, hc, -, -, -⟩ := at_m22_image_pair_count
   have hgen : Subgroup.closure ({m22a, m22b} : Set CFSG.Blueprint.NativeSporadic.M22) = ⊤ :=
-    closure_pair_eq_top m22_eq _ _
+    closure_pair_top m22_eq _ _
   have hle := card_mulAut_le_five m22a m22b hgen
   rw [ha, hb, hab, hc, orderOf_m22a_mul_m22b_mul_m22b, card_m22_pairs5] at hle
   have hge : 887040 ≤ Nat.card (MulAut CFSG.Blueprint.NativeSporadic.M22) := by
@@ -116,7 +117,7 @@ theorem catalog_M22_full_automorphism_order :
   have hinner : Nat.card (inner CFSG.Blueprint.NativeSporadic.M22) = 443520 := by
     rw [card_inner_of_center_eq_bot
       (center_eq_bot_of_simple hsimple (mul_ne_mul_of_orderOf_commutator hc (by norm_num))),
-      m22_card]
+      CFSG.Sporadic.Mathieu.card_M22]
   have hout : Nat.card (Outer CFSG.Blueprint.NativeSporadic.M22) = 2 := by
     have h := (inner CFSG.Blueprint.NativeSporadic.M22).card_eq_card_quotient_mul_card_subgroup
     rw [hcard, hinner] at h

@@ -83,7 +83,7 @@ theorem typeOf_case3 (hq : CFSG.IsQuasisimple ↥L) (hLJ : L ≤ ffJ G)
     have hq' : CFSG.IsQuasisimple ↥(L.subgroupOf (ffJ G)) :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLJ).symm hq
     obtain ⟨f⟩ := perm_perfect_normal_equiv (n := 6) (by norm_num) π hπ _ hnorm
-      hq'.1.commutator_eq_top (exists_noncomm_of_quasisimple hq')
+      hq'.1.commutator_eq_top (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq')
     exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨6, Or.inr (Or.inl rfl),
       ⟨(Subgroup.subgroupOfEquivOfLe hLJ).symm.trans f.symm⟩⟩)))))
   · have heq : ffJ G = L := hn2 hge
@@ -114,7 +114,7 @@ theorem typeOf_case5 (hq : CFSG.IsQuasisimple ↥L) (hLJ : L ≤ ffJ G)
   have hq' : CFSG.IsQuasisimple ↥(L.subgroupOf (ffJ G)) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLJ).symm hq
   obtain ⟨f⟩ := perm_perfect_normal_equiv hn5 π hπ.1 _ hnorm hq'.1.commutator_eq_top
-    (exists_noncomm_of_quasisimple hq')
+    (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq')
   refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨n, ?_,
     ⟨(Subgroup.subgroupOfEquivOfLe hLJ).symm.trans f.symm⟩⟩)))))
   rcases hn with rfl | rfl

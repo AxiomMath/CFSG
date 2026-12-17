@@ -21,15 +21,9 @@ variable (X : Type*) [Group X]
 theorem lit_oddCore_eq :
     CFSG.oddCore X = CFSG.Open.componentClassificationOddCore X := rfl
 
-theorem lit_odd_card_oddCore [Finite X] : Odd (Nat.card (CFSG.oddCore X)) :=
-  CFSG.ComponentClassification.OddCore.odd_card X
-
 theorem lit_le_oddCore {N : Subgroup X} (hN : N.Normal) (hodd : Odd (Nat.card N)) :
     N ≤ CFSG.oddCore X :=
   CFSG.ComponentClassification.OddCore.maximal X N hN hodd
-
-theorem lit_oddCore_characteristic : (CFSG.oddCore X).Characteristic :=
-  CFSG.ComponentClassification.OddCore.characteristic X
 
 end OddCore
 

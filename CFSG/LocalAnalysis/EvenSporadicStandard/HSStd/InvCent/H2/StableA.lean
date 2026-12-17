@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.H2.NormalC
 public import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.Dichotomy
 import CFSG.GroupTheory.NonabelianSimpleOrderSixty
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -23,14 +24,14 @@ theorem stable_aux_A [Finite G] (cfg : H2Cfg G t v J) (hF : fittingSubgroup G = 
     exact hwL (by rw [h]; exact one_mem _)
   let L' : Subgroup G := L.map (MulAut.conj w).toMonoidHom
   have hL'_def : L' = L.map (MulAut.conj w).toMonoidHom := rfl
-  have hL' : IsComponent L' := by rw [hL'_def]; exact isComponent_conj hL w
+  have hL' : IsComponent L' := by rw [hL'_def]; exact CGT.PushingUpLit.CGT6.isComponent_map_conj hL w
   have hne' : L' ≠ L := by
     intro h
     refine hwL ((Subgroup.mem_normalizer_iff_map_conj_eq (H := L) (g := w)).2 ?_)
     change L' = L
     exact h
   have hne : L ≠ L' := fun h => hne' h.symm
-  have hcom := component_commute hL hL' hne
+  have hcom := ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne hL hL' hne
   have hdisj := component_inf_eq_bot hF hL hL' hne
   have huw : u * w = w * u := cfg.comm_of_mem hu hw
   have h_inv_uw : w⁻¹ * u⁻¹ = u⁻¹ * w⁻¹ := by
@@ -82,7 +83,7 @@ theorem stable_aux_A [Finite G] (cfg : H2Cfg G t v J) (hF : fittingSubgroup G = 
       calc u * s * u⁻¹ = s * (s⁻¹ * (u * s * u⁻¹)) := by group
         _ = s * 1 := by rw [h1]
         _ = s := by simp
-    exact conj_eq_self_iff.1 hs'_eq
+    exact conj_eq_iff_commute.1 hs'_eq
   have hLcent : L ≤ centralizer ({u} : Set G) := by
     intro s hs
     rw [mem_centralizer_singleton_iff]

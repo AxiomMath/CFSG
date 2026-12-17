@@ -3,6 +3,13 @@ module
 public import CFSG.RankThree.GF2n.BenderTwoTrans
 public import CFSG.GH74.Uniqueness.Bender.SuzukiOdd
 public import CFSG.GH74.Uniqueness.Bender.LinearOdd
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -97,14 +104,6 @@ theorem sec33_partner_unique {n i : ℕ} (h : BenderType K n i 1) {m : ℕ} (_hm
   rw [← hQxS]
   exact rootCenter_le _ hQx
 
-omit [Finite K] in
-theorem sec33_eq_one_of_sq_of_pow {g : K} (hg : g * g = 1) {m : ℕ} (hm : Odd m) (hgm : g ^ m = 1) :
-    g = 1 := by
-  obtain ⟨k, rfl⟩ := hm
-  have h2 : g ^ 2 = 1 := by rw [sq]; exact hg
-  rw [pow_succ, pow_mul, h2, one_pow, one_mul] at hgm
-  exact hgm
-
 theorem sec33_partner_exists {n i : ℕ} (h : BenderType K n i 1) {m : ℕ} (hm : Odd m)
     (_hT : Sec33DihTrans K m) (hne : ∃ a x : K, a * a = 1 ∧ x * x = 1 ∧ a ≠ x ∧ (a * x) ^ m = 1)
     {P P' : Sylow 2 K} (hPP : P ≠ P') {x : K} (hx : x ∈ rootCenter (P' : Subgroup K))
@@ -118,13 +117,13 @@ theorem sec33_partner_exists {n i : ℕ} (h : BenderType K n i 1) {m : ℕ} (hm 
     apply hne₀
     rw [h1, mul_one] at hm₀
     rw [h1]
-    exact sec33_eq_one_of_sq_of_pow ha₀ hm hm₀
+    exact eq_one_of_sq_of_odd_pow ha₀ hm hm₀
   have ha₀1 : a₀ ≠ 1 := by
     intro h1
     apply hne₀
     rw [h1, one_mul] at hm₀
     rw [h1]
-    exact (sec33_eq_one_of_sq_of_pow hx₀ hm hm₀).symm
+    exact (eq_one_of_sq_of_odd_pow hx₀ hm hm₀).symm
   obtain ⟨c, hc⟩ := isConj_iff.mp (h.lemma_3_4_a hx₀ hx₀1 hxx hx1)
   have hconj : ∀ y : K, c * y * c⁻¹ * (c * y * c⁻¹) = c * (y * y) * c⁻¹ := fun y => by group
   set a₁ := c * a₀ * c⁻¹ with ha₁def
@@ -155,7 +154,7 @@ theorem sec33_partner_exists {n i : ℕ} (h : BenderType K n i 1) {m : ℕ} (hm 
         _ = a₁ * (a₁ * x) * x := by rw [← hcomm]
         _ = (a₁ * a₁) * (x * x) := by group
         _ = 1 := by rw [ha₁, hxx, one_mul]
-    have h1 := sec33_eq_one_of_sq_of_pow hsq hm hpow
+    have h1 := eq_one_of_sq_of_odd_pow hsq hm hpow
     apply ha₁x
     calc a₁ = a₁ * x * x := by rw [mul_assoc, hxx, mul_one]
       _ = x := by rw [h1, one_mul]
@@ -165,9 +164,9 @@ theorem sec33_partner_exists {n i : ℕ} (h : BenderType K n i 1) {m : ℕ} (hm 
   · rw [mem_rootCenter_iff]
     obtain ⟨hQa, hQc⟩ := mem_rootCenter_iff.mp hQ₁
     refine ⟨?_, fun y hy => ?_⟩
-    · rw [← hpQ, mem_smul_sylow_iff, show p⁻¹ * (p * a₁ * p⁻¹) * p = a₁ by group]
+    · rw [← hpQ, mem_smul_sylow, show p⁻¹ * (p * a₁ * p⁻¹) * p = a₁ by group]
       exact hQa
-    · rw [← hpQ, mem_smul_sylow_iff] at hy
+    · rw [← hpQ, mem_smul_sylow] at hy
       have := hQc _ hy
       calc y * (p * a₁ * p⁻¹) = p * ((p⁻¹ * y * p) * a₁) * p⁻¹ := by group
         _ = p * (a₁ * (p⁻¹ * y * p)) * p⁻¹ := by rw [this]
@@ -256,7 +255,7 @@ theorem sec33_exists_centralizes_conj_of_invert {m : ℕ} (hm : m.Prime) (hodd :
     · obtain ⟨t, ht⟩ := hodd
       rw [hk, pow_succ] at ht
       omega
-  obtain ⟨k, hk⟩ := exists_sq_eq_of_odd_orderOf hcodd
+  obtain ⟨k, hk⟩ := exists_sq_eq_of_odd hcodd
   refine ⟨c ^ k, (Commute.pow_left (show Commute c u from hcu) k).eq, ?_⟩
   have hxk : x * c ^ k * x = (c ^ k)⁻¹ := by
     have h1 := conj_pow (a := x) (b := c) (i := k)
@@ -377,7 +376,7 @@ theorem sec33_g1_of_cyclic {m : ℕ} (hm : m.Prime) (hodd : Odd m)
     rw [← hu]
     simpa using orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective u
   have hAB : zpowers (g * u * g⁻¹) = zpowers v := by
-    refine eq_of_card_eq_of_cyclic hT ?_ ?_ ?_
+    refine eq_of_le_of_isCyclic hT ?_ ?_ ?_
     · exact (Subgroup.zpowers_le.mpr huPv).trans hPvT
     · exact (Subgroup.zpowers_le.mpr (hPv (Subgroup.mem_zpowers v))).trans hPvT
     · rw [hord _ hgu, hord _ hv]
@@ -508,7 +507,7 @@ theorem sec33_g2_five {n : ℕ} (h : BenderType K n 2 1) {a x : K} (_ha : a * a 
       rw [← hu5]
       simpa using orderOf_injective (MulAut.conj k).toMonoidHom (MulAut.conj k).injective u
     have h1 : zpowers (k * u * k⁻¹) = zpowers u := by
-      refine eq_of_card_eq_of_cyclic hCcyc ?_ ?_ ?_
+      refine eq_of_le_of_isCyclic hCcyc ?_ ?_ ?_
       · exact Subgroup.zpowers_le.mpr hkuC
       · exact Subgroup.zpowers_le.mpr huC
       · rw [hord _ hko, hord _ hu5]
@@ -686,7 +685,7 @@ theorem sec33_type_match {J : Type} [Group J] [Finite J] {f n j i : ℕ} (hJ : B
         have : 1 < 2 ^ f := Nat.one_lt_two_pow (by omega)
         nlinarith
       omega
-    obtain ⟨y, hyP, hyc⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨y, hyP, hyc⟩ := _root_.exists_mem_notMem_of_lt hlt
     have hyc' : ¬ ∀ p ∈ (P : Subgroup J), p * y = y * p := fun h' =>
       hyc (mem_rootCenter_iff.mpr ⟨hyP, h'⟩)
     push Not at hyc'
@@ -711,19 +710,11 @@ end TypeMatch
 
 
 omit [Finite K] in
-theorem sec33_mul_sq_of_comm_invol {a x : K} (ha : a * a = 1) (hx : x * x = 1)
-    (hc : a * x = x * a) : (a * x) * (a * x) = 1 := by
-  calc (a * x) * (a * x) = a * (x * a) * x := by group
-    _ = a * (a * x) * x := by rw [← hc]
-    _ = (a * a) * (x * x) := by group
-    _ = 1 := by rw [ha, hx, one_mul]
-
-omit [Finite K] in
 theorem sec33_exists_sylow_centralizes [Finite K] {n i e : ℕ}
     (h : BenderType K n i e) {U : Subgroup K} (hU : ∀ t ∈ U, t * t = 1) (hUne : U ≠ ⊥) {b : K}
     (hb : b * b = 1) (hbU : ∀ t ∈ U, b * t = t * b) :
     ∃ S : Sylow 2 K, U ≤ rootCenter (S : Subgroup K) ∧ b ∈ rootCenter (S : Subgroup K) := by
-  obtain ⟨S, hUS⟩ := (isPGroup_two_of_sq_eq_one hU).exists_le_sylow
+  obtain ⟨S, hUS⟩ := (isPGroup_of_mul_self hU).exists_le_sylow
   obtain ⟨tS, hcS⟩ := h.exists_benderCore S
   have hUR : U ≤ rootCenter (S : Subgroup K) := by
     intro t ht
@@ -761,7 +752,7 @@ theorem sec33_bender_root_le {n i : ℕ} (h : BenderType K n i 1) (hi : i = 1 �
     rw [h1, conj_pow, hxbm]
     group
   obtain ⟨a, haT, ha1, hax, haxm⟩ := h4 x hxT hx1
-  obtain ⟨S, hTS⟩ := (isPGroup_two_of_sq_eq_one hT).exists_le_sylow
+  obtain ⟨S, hTS⟩ := (isPGroup_of_mul_self hT).exists_le_sylow
   obtain ⟨tS, hcS⟩ := h.exists_benderCore S
   have haR : a ∈ rootCenter (S : Subgroup K) := hcS.mem_rootCenter_of_mul_self (hTS haT) (hT a haT)
   obtain ⟨⟨t₀, ht₀T⟩, ht₀1'⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hTne
@@ -782,8 +773,8 @@ theorem sec33_bender_root_le {n i : ℕ} (h : BenderType K n i 1) (hi : i = 1 �
     have hxR : x ∈ rootCenter (S : Subgroup K) :=
       hcS.mem_rootCenter_of_mul_self hxS (hTbar x hxT)
     have hcm : a * x = x * a := (mem_rootCenter_iff.mp hxR).2 a (rootCenter_le _ haR)
-    have hsq := sec33_mul_sq_of_comm_invol (hT a haT) (hTbar x hxT) hcm
-    have h1 := sec33_eq_one_of_sq_of_pow hsq (odd_two_mul_add_one i) haxm
+    have hsq := mul_self_of_commute (hT a haT) (hTbar x hxT) hcm
+    have h1 := eq_one_of_sq_of_odd_pow hsq (odd_two_mul_add_one i) haxm
     apply hax
     calc a = a * x * x := by rw [mul_assoc, hTbar x hxT, mul_one]
       _ = x := by rw [h1, one_mul]
@@ -867,12 +858,12 @@ theorem sec33_bender_type3_ne_top {n e : ℕ} (h : BenderType K n 3 e) {S S' : S
     intro y hy
     rw [← hts] at hy
     obtain ⟨hyS, hyc⟩ := mem_rootCenter_iff.mp hy
-    rw [mem_smul_sylow_iff] at hyS
+    rw [mem_smul_sylow] at hyS
     have hyR : t⁻¹ * y * t ∈ rootCenter (S : Subgroup K) := by
       rw [mem_rootCenter_iff]
       refine ⟨hyS, fun p hp => ?_⟩
       have hp' : t * p * t⁻¹ ∈ ((t • S : Sylow 2 K) : Subgroup K) := by
-        rw [mem_smul_sylow_iff, show t⁻¹ * (t * p * t⁻¹) * t = p by group]
+        rw [mem_smul_sylow, show t⁻¹ * (t * p * t⁻¹) * t = p by group]
         exact hp
       have := hyc _ hp'
       calc p * (t⁻¹ * y * t) = t⁻¹ * ((t * p * t⁻¹) * y) * t := by group

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcRank
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4EndNode
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotToral
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotCentralizerHigh
+import CFSG.RankThree.PartOne.KE.CTTorusFixed
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -48,16 +50,11 @@ theorem commutator_mem_of_mem_sup {G : Type*} [Group G] {T D : Subgroup G}
   rw [e]
   exact mul_mem (mul_mem (mul_mem hd hd') (inv_mem hd)) (inv_mem hd')
 
-theorem rootChar_single {τ : Tag} {K : Type} [Field K] (b : Fin τ.rank → Kˣ) (i : Fin τ.rank) :
-    rootChar b (Pi.single i 1) = b i := by
-  rw [rootChar, Finset.prod_eq_single i (fun j _ hj => by rw [Pi.single_eq_of_ne hj, zpow_zero])
-    (fun h => absurd (Finset.mem_univ i) h), Pi.single_eq_same, zpow_one]
-
 variable {τ : Tag} {K : Type} [Field K]
 
 theorem rootDiagUnit_highDiag_mem_adjointGroup (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (c : Kˣ) :
     rootDiagUnit τ (highDiag τ c) ∈ adjointGroup τ K :=
-  CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup
+  LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
     (highTorusLine_le_torusGroup hτ (rootDiagUnit_highDiag_mem_highTorusLine c))
 
 @[expose] noncomputable def endNodeElt (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (ζ : Kˣ) :
@@ -146,7 +143,7 @@ theorem endNodeAt_torusPow [Finite K] (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
         have hconj := rootDiagUnit_conj_pinnedX (fun j => ζ ^ (x j).val) (isRoot_single τ i)
           (1 : K)
         rw [← coe_torusPowElt hfull p ζ x, hx, hc', mul_inv_cancel_right, mul_one,
-          rootChar_single] at hconj
+          RankThree.PartOne.KE.CTTorus.rootChar_single] at hconj
         have h4 := pinnedX_injective τ K (Pi.single i 1) hconj
         have h5 : ζ ^ (x i).val = 1 := Units.ext (by rw [Units.val_one]; exact h4.symm)
         have h6 := orderOf_dvd_of_pow_eq_one h5

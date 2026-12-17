@@ -12,6 +12,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Item413FixProof
 public import CFSG.RankThree.PartTwo.Sec4.Item413J3
 public import CFSG.RankThree.PartTwo.Sec4.Item413Native
 public import CFSG.RankThree.PartTwo.Sec4.Item47CoreClosed
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -35,7 +38,7 @@ theorem rank3II_4_13_forwardFix_of
     congrArg Subtype.val (hA.1.1.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hLθ : L ∈ thetaComponents 3 G := mem_thetaComponents_of_isComponent3 hL
   have hAN : A ≤ Subgroup.normalizer (L : Set G) :=
-    h45 G hG A (isPGroup_of_isElemAbelian hA) (Or.inr ⟨hA, m, by omega, hm⟩) L hLθ
+    h45 G hG A (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hA) (Or.inr ⟨hA, m, by omega, hm⟩) L hLθ
   set B := (thetaAct hAN).range with hBdef
   have hB := isElemAbelian_range_thetaAct hAN hA
   have hBk : Nat.card B = 3 ^ (m - 1) := by
@@ -57,7 +60,7 @@ theorem rank3II_4_13_forwardFix_of
     (Subgroup.mem_centralizer_iff.mp hcAC.2 x hx)
   have hAH : A ≤ H := fun a ha => Subgroup.mem_centralizer_singleton_iff.mpr
     (hcomm c hcAC.1 a ha).symm
-  have hH : SectionFourHyp H := sectionFourHyp_subgroup hG H
+  have hH : SectionFourHyp H := Census.sectionFourHyp_subgroup hG H
   have h3H : 3 ∣ Nat.card (Subgroup.center H) := by
     have hz : (⟨c, hcH⟩ : H) ∈ Subgroup.center H := by
       rw [Subgroup.mem_center_iff]
@@ -71,7 +74,7 @@ theorem rank3II_4_13_forwardFix_of
   set eθ : L' ⧸ aschbacherSolvableCore 3 L' ≃* L ⧸ aschbacherSolvableCore 3 L :=
     thetaQuotCongr (Subgroup.subgroupOfEquivOfLe hLH)
   set B' := B.map (MulAut.congr eθ.symm).toMonoidHom
-  have hB' : CFSG.Assembly.IsElemAbelian 3 B' := isElemAbelian_map _ hB
+  have hB' : CFSG.Assembly.IsElemAbelian 3 B' := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hB
   have hBk' : Nat.card B' = 3 ^ (m - 1) := by
     rw [Subgroup.card_map_of_injective (MulAut.congr eθ.symm).injective, hBk]
   by_cases hout : ∃ a ∈ A, InducesOuterTheta a L
@@ -122,7 +125,7 @@ theorem rank3II_4_13_forwardFix_of
       ·
         exact (hON G L A E c hyp (IsExtOf.of_mulEquiv eθ hext)).elim
     · refine Or.inl (Res413Fix.alt413_three hR hL hAmax hAc hAN hout hZL
-        (center_eq_bot_of_mulEquiv eθ.symm hZ) ?_)
+        (GorensteinWalter.center_eq_bot_of_mulEquiv eθ.symm hZ) ?_)
       rcases h5 with h | ⟨⟨e₁⟩⟩ | ⟨⟨e₁⟩⟩ | ⟨⟨e₁⟩⟩
       · exact Or.inl (CFSG.SectionRank.chevalleyExceptionalModel_of_mulEquiv eθ.symm h)
       · exact Or.inr (Or.inl ⟨eθ.symm.trans e₁⟩)

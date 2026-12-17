@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.NineChoiceSteps
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -50,7 +52,7 @@ theorem normalizer_le_of_normalized [Finite G] {M I S P' B : Subgroup G}
   have hPH' : P' ≤ H' := hPB.trans hNH'
   obtain ⟨S', hS', hPS'⟩ := exists_isSylowOf_ge hP2 hPH'
   have h1 := hmax H' S' hH' (hIS.trans (hSP.le.trans hPH')) hH'M hS' (hIS.trans (hSP.le.trans hPS'))
-  have h2 := card_lt_of_lt hSP
+  have h2 := r889_card_lt_of_lt hSP
   have h3 := Subgroup.card_le_of_le hPS'
   omega
 
@@ -233,7 +235,7 @@ theorem nine_five_aux [Finite G] (hchar : CFSG.Assembly.IsCharTwoType G) {M I H 
       have hP'Q : P' ≤ Q :=
         le_of_isSylowOf_of_le hQ hP'2 (hPQeq ▸ hPP'.le) hP'Z
       exact hPP'.not_ge (by rw [hPQeq]; exact hP'Q)
-    have hlt : Nat.card P < Nat.card Q := card_lt_of_lt (lt_of_le_of_ne hPQ hPQne)
+    have hlt : Nat.card P < Nat.card Q := r889_card_lt_of_lt (lt_of_le_of_ne hPQ hPQne)
     have hQG : Nat.card Q ≤ Nat.card G := Subgroup.card_le_card_group Q
     have hind := ih (Nat.card G - Nat.card Q) (by omega) _ Q rfl hK' hYK' hIK' hQ (hIP.trans hPQ)
     refine hind ?_

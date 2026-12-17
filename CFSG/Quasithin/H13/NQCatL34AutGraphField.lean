@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQCatL34AutGraph
 public import CFSG.Quasithin.Recognition.HSTypeFactAut2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -113,7 +114,7 @@ theorem swap_aut_model (hk : Nat.card k = 4) {β : MulAut (projectiveSL 3 k)}
   have hσ : ∀ a, frobeniusEquiv k 2 a = a ^ 2 := fun a => frobeniusEquiv_apply k 2 a
   refine ⟨swap_aut_square hk hσ h1 h2, fun hβ => ?_⟩
   obtain ⟨A, a, rfl, hA12, hA22, hA21⟩ := swap_nf hk hσ h1 h2
-  rcases zmod_two_cases a with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl
   · exact Or.inr (swap_graph_fixed hk hσ hA12 hA22 hA21 hβ)
   · exact Or.inl (graphField_fixed hk hσ hβ)
 

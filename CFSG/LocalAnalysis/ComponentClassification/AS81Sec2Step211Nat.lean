@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step211NatSq
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step211NatMod
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -116,7 +117,7 @@ theorem step211Natural_of
   · rw [OneMemClass.coe_eq_one]
     exact natTheta_eq_one_iff hsq hone hsurj h16 hv
   ·
-    have hkP := sec2K_le_normalizer_sec2P E k.2
+    have hkP := Sec2.sec2K_le_normalizer E k.2
     set σ := sec2PlanesActionFin E F e ⟨k, hkP⟩ with hσ
     have hφk : ((φ k : alternatingGroup (Fin 6)) : Equiv.Perm (Fin 6)) = totalPerm σ := by
       rw [hφ, MonoidHom.comp_apply, coe_totalPermAlt, coe_sec2KAction_apply]

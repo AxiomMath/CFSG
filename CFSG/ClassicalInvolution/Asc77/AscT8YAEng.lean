@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT8T3
 public import CFSG.ClassicalInvolution.Asc77.AscT8YB2
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -68,9 +69,9 @@ theorem alphaOf_vGroup_eqE (F : FrameData Ω W K J z t)
     · rw [F.hz0, F.hz1]; exact hztB
     · rw [F.hz0]; exact hzwB
   have hVa : (F.zz 0 * F.zz 1) * (F.zz 0 * F.zz 1) = 1 := by
-    rw [F.hz0, F.hz1]; exact T8.mul_self_of_commute hz2 ht2 hc01
+    rw [F.hz0, F.hz1]; exact CFSG.mul_self_of_commute hz2 ht2 hc01
   have hVb : (F.zz 0 * F.zz 2) * (F.zz 0 * F.zz 2) = 1 := by
-    rw [F.hz0]; exact T8.mul_self_of_commute hz2 hw2 hc02
+    rw [F.hz0]; exact CFSG.mul_self_of_commute hz2 hw2 hc02
   have hVcomm : (F.zz 0 * F.zz 1) * (F.zz 0 * F.zz 2) = (F.zz 0 * F.zz 2) * (F.zz 0 * F.zz 1) := by
     rw [F.hz0, F.hz1]
     have h1 : Commute (z * t) z :=
@@ -122,7 +123,7 @@ theorem centralizer_le_normalizer_alpha_of_frattiniE (F : FrameData Ω W K J z t
   have hw1 : F.zz 2 ≠ 1 := hF.ne_one 2
   have hzt : z ≠ t := hF.x_ne hnt (i := 0) (j := 1) (by decide)
   have hB : IsElemAbelian 2 (Subgroup.closure ({z, t, F.zz 2} : Set G)) :=
-    T8T.isElemAbelian_closure_three hz2 ht2 hw2 hc01 hc02 hc12
+    ConnectedA2.isElemAbelian_closure_triple hz2 ht2 hw2 hc01 hc02 hc12
   have hB8 : Nat.card ↥(Subgroup.closure ({z, t, F.zz 2} : Set G)) = 8 :=
     T8T.natCard_closure_three hz2 ht2 hw2 hc01 hc02 hc12 hz1 ht1 hzt hw1 (by simpa using hind)
   have hDB : Subgroup.closure ({t, z} : Set G) ≤ Subgroup.closure ({z, t, F.zz 2} : Set G) := by
@@ -150,9 +151,9 @@ theorem centralizer_le_normalizer_alpha_of_frattiniE (F : FrameData Ω W K J z t
     · rw [F.hz0, F.hz1]; exact hztB
     · rw [F.hz0]; exact hzwB
   have hVa : (F.zz 0 * F.zz 1) * (F.zz 0 * F.zz 1) = 1 := by
-    rw [F.hz0, F.hz1]; exact T8.mul_self_of_commute hz2 ht2 hc01
+    rw [F.hz0, F.hz1]; exact CFSG.mul_self_of_commute hz2 ht2 hc01
   have hVb : (F.zz 0 * F.zz 2) * (F.zz 0 * F.zz 2) = 1 := by
-    rw [F.hz0]; exact T8.mul_self_of_commute hz2 hw2 hc02
+    rw [F.hz0]; exact CFSG.mul_self_of_commute hz2 hw2 hc02
   have hVcomm : (F.zz 0 * F.zz 1) * (F.zz 0 * F.zz 2) = (F.zz 0 * F.zz 2) * (F.zz 0 * F.zz 1) := by
     rw [F.hz0, F.hz1]
     have h1 : Commute (z * t) z :=

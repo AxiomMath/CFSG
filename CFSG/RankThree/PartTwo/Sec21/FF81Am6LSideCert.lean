@@ -1,7 +1,11 @@
 module
 
-public import Certificates.Certificate799750
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIIISp62Check
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.LSide.Final
+public import Certificates.Data.FF81Am6LSide
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public section
 
@@ -77,10 +81,6 @@ theorem mat6_v : mat6 (zH 0 * zH 1 ^ 2) = dec6 lsV := by
 theorem mat6_vinv : mat6 (zH 0 ^ 2 * zH 1) = dec6 lsVInv := by
   have h := mat6_pow_mul 2 1 0
   rwa [pow_one, pow_zero, mul_one] at h
-
-theorem mat6_u : mat6 (zH 0 * zH 1) = dec6 (vecCode 1 1 0) := by
-  have h := mat6_pow_mul 1 1 0
-  rwa [pow_one, pow_one, pow_zero, mul_one] at h
 
 theorem inv_v : (zH 0 * zH 1 ^ 2)⁻¹ = zH 0 ^ 2 * zH 1 :=
   inv_eq_of_mul_eq_one_right (mul_eq_of_code mat6_v mat6_vinv
@@ -175,15 +175,9 @@ end Orders
 section Cert
 
 theorem lside_check_parts : admCheck = true ∧ countCheck = true ∧ frameCheck = true := by
-  have h : lsideCheck = true := Certificates.certificate799750
+  have h : lsideCheck = true := KD.LSide.lside_ok
   simp only [lsideCheck, Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
-
-theorem val_one_or_two {a : ZMod 3} (ha : a ≠ 0) : a.val = 1 ∨ a.val = 2 := by
-  fin_cases a
-  · exact absurd rfl ha
-  · exact Or.inl rfl
-  · exact Or.inr rfl
 
 theorem exists_frame_conj {p₁ p₂ p₃ : Fin 3} {a₁ a₂ a₃ : ZMod 3} (h12 : p₁ ≠ p₂) (h23 : p₂ ≠ p₃)
     (h13 : p₁ ≠ p₃) (ha₁ : a₁ ≠ 0) (ha₂ : a₂ ≠ 0) (ha₃ : a₃ ≠ 0) :
@@ -208,28 +202,6 @@ theorem exists_frame_conj {p₁ p₂ p₃ : Fin 3} {a₁ a₂ a₃ : ZMod 3} (h1
   · exact conj_eq_of_code (mat6_ofCode _ _) (mat6_ofCode_inv _ _) (hx _ _) (mat6_zH 0) e2
   · exact conj_eq_of_code (mat6_ofCode _ _) (mat6_ofCode_inv _ _) (hx _ _) (mat6_zH 1) e3
 
-theorem lsAVec_three : aVec 3 = ![1, 1, 0] := by
-  ext i
-  fin_cases i <;> rfl
-
-theorem lsAVec_four : aVec 4 = ![1, 2, 0] := by
-  ext i
-  fin_cases i <;> rfl
-
-theorem lsAElt_three : aElt 3 = zH 0 * zH 1 := by
-  rw [aElt, lsAVec_three]
-  simp only [vecElt, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.head_cons, Matrix.tail_cons]
-  rw [show (1 : ZMod 3).val = 1 from rfl, show (0 : ZMod 3).val = 0 from rfl, pow_one, pow_one,
-    pow_zero, mul_one]
-
-theorem lsAElt_four : aElt 4 = zH 0 * zH 1 ^ 2 := by
-  rw [aElt, lsAVec_four]
-  simp only [vecElt, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.head_cons, Matrix.tail_cons]
-  rw [show (1 : ZMod 3).val = 1 from rfl, show (2 : ZMod 3).val = 2 from rfl,
-    show (0 : ZMod 3).val = 0 from rfl, pow_one, pow_zero, mul_one]
-
 theorem inv_z0_pow {k : ℕ} (hk : k ≤ 3) : (zH 0 ^ k)⁻¹ = zH 0 ^ (3 - k) := by
   rw [inv_eq_iff_mul_eq_one, ← pow_add, Nat.add_sub_cancel' hk, zH_pow_three]
 
@@ -243,7 +215,7 @@ theorem adm_classify {s : H6} (hs2 : s * s = 1) (hs₂ : s * zH 2 = zH 2 * s)
     (hsv : s * (zH 0 * zH 1 ^ 2) * s⁻¹ = (zH 0 * zH 1 ^ 2)⁻¹) :
     ∃ k : ℕ, k < 3 ∧ s = zH 0 ^ k * sigH * (zH 0 ^ k)⁻¹ := by
   have hy : s ∈ centSub 3 := by
-    rw [centSub_eq, lsAElt_three, Subgroup.mem_centralizer_singleton_iff]
+    rw [centSub_eq, Sp6Transv.aElt_three, Subgroup.mem_centralizer_singleton_iff]
     exact hsu
   obtain ⟨t, ht, hcode, hcanon⟩ := exists_code_closure _ _ _ (cent_spec 3).2.1 hy
   have hadm : admCheck = true := lside_check_parts.1
@@ -323,28 +295,13 @@ theorem card_inf_eq_count (l : List (List ℕ × List ℕ)) (hl : l.all pairChec
     _ = countP p tab := by
         rw [countP, Nat.card_eq_fintype_card, Fintype.card_subtype]
 
-theorem centralizer_pair {G : Type*} [Group G] (a b : G) :
-    Subgroup.centralizer ({a, b} : Set G) =
-      Subgroup.centralizer {a} ⊓ Subgroup.centralizer {b} := by
-  ext x
-  simp only [Subgroup.mem_centralizer_iff, Subgroup.mem_inf, Set.mem_insert_iff,
-    Set.mem_singleton_iff, forall_eq_or_imp, forall_eq]
-
-theorem centralizer_sup_eq {G : Type*} [Group G] (A B : Subgroup G) :
-    Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) =
-      Subgroup.centralizer (A : Set G) ⊓ Subgroup.centralizer (B : Set G) := by
-  ext x
-  rw [Subgroup.sup_eq_closure, Subgroup.centralizer_closure]
-  simp only [Subgroup.mem_centralizer_iff, Subgroup.mem_inf, Set.mem_union, SetLike.mem_coe,
-    or_imp, forall_and]
-
 noncomputable def K4s : Subgroup H6 := Subgroup.closure ({zH 0 * zH 1 ^ 2, sigH} : Set H6)
 
 noncomputable def J2s : Subgroup H6 := Subgroup.closure ({zH 2, x2pH} : Set H6)
 
 theorem card_cen_K4s : Nat.card ↥(Subgroup.centralizer (K4s : Set H6)) = 36 := by
   have h : Subgroup.centralizer (K4s : Set H6) = centSub 4 ⊓ Subgroup.centralizer {sigH} := by
-    rw [K4s, Subgroup.centralizer_closure, centralizer_pair, centSub_eq, lsAElt_four]
+    rw [K4s, Subgroup.centralizer_closure, centralizer_pair, centSub_eq, Sp6Levi.aElt_four]
   rw [h]
   have hc := card_inf_eq_count (centGens 4) (pairs_spec.2.2.2 4) (centOrder 4) (cent_spec 4).2.1
     (Subgroup.centralizer {sigH}) (fun c => commutes6 c lsSig) (fun g c hg _ => by
@@ -365,8 +322,8 @@ theorem card_cen_K4s_J2s :
   have h : Subgroup.centralizer ((K4s ⊔ J2s : Subgroup H6) : Set H6) = centSub 4 ⊓
       (Subgroup.centralizer {sigH} ⊓ (Subgroup.centralizer {zH 2} ⊓
         Subgroup.centralizer {x2pH})) := by
-    rw [centralizer_sup_eq, K4s, J2s, Subgroup.centralizer_closure, Subgroup.centralizer_closure,
-      centralizer_pair, centralizer_pair, centSub_eq, lsAElt_four]
+    rw [centralizer_sup_eq_inf, K4s, J2s, Subgroup.centralizer_closure, Subgroup.centralizer_closure,
+      centralizer_pair, centralizer_pair, centSub_eq, Sp6Levi.aElt_four]
     exact inf_assoc _ _ _
   rw [h]
   have hc := card_inf_eq_count (centGens 4) (pairs_spec.2.2.2 4) (centOrder 4) (cent_spec 4).2.1

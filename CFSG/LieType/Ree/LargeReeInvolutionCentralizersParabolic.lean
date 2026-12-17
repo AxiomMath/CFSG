@@ -232,7 +232,7 @@ theorem map_conj_reeFixedOrbitComplementUnipotent
     (canonical_weyl_root_transport F4.tag K).1 _ _
       fun α hα => (mem_fixedOrbitComplementRoots_iff.1 hα).1,
     (bijOn_fixedOrbitComplementRoots j).image_eq,
-    map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hn)]
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hn)]
 
 theorem exists_mul_eq_of_mem_reeFixedPosUnipotent'
     (j : Fin F4.fixedOrbitCount)

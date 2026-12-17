@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.CommVCommute
 public import CFSG.CGT.PushingUpLit.CGT6.EmbAltOT
 import CFSG.CGT.PushingUpLit.CGT6.EmbAltCAw
 import CFSG.CGT.PushingUpLit.CGT6.EmbAltCAp
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,13 +19,9 @@ section Group
 
 variable {Γ : Type*} [Group Γ]
 
-private theorem refl_conj_pow {c ρ : Γ} (h : c * ρ * c⁻¹ = ρ⁻¹) (j : ℕ) :
-    c * ρ ^ j * c⁻¹ = (ρ ^ j) ⁻¹ := by
-  rw [← conj_pow, h, inv_pow]
-
 private theorem refl_conj_eq {c ρ : Γ} (h : c * ρ * c⁻¹ = ρ⁻¹) (j : ℕ) :
     (ρ ^ j)⁻¹ * c * ((ρ ^ j)⁻¹)⁻¹ = c * ρ ^ (j + j) := by
-  have h1 := refl_conj_pow h j
+  have h1 := w16g_conj_pow_inv h j
   have h2 : (ρ ^ j)⁻¹ * c = c * ρ ^ j := by
     calc (ρ ^ j)⁻¹ * c = c * ρ ^ j * c⁻¹ * c := by rw [h1]
       _ = c * ρ ^ j := by group
@@ -62,7 +60,7 @@ private theorem exists_commuting_conj {a b : Γ} [Finite Γ] (ha : a * a = 1) (h
     rw [hz, ← pow_add, ← hl]
     exact pow_orderOf_eq_one ρ
   have hcomm : a * z = z * a := by
-    have h2 : a * z * a⁻¹ = z⁻¹ := refl_conj_pow hca l
+    have h2 : a * z * a⁻¹ = z⁻¹ := w16g_conj_pow_inv hca l
     have h3 : z⁻¹ = z := inv_eq_of_mul_eq_one_right hzz
     rw [h3] at h2
     calc a * z = a * z * a⁻¹ * a := by group
@@ -91,10 +89,6 @@ end Group
 section Module
 
 variable {V : Type} [CommGroup V]
-
-private theorem caseA_commV_conj (x g : MulAut V) :
-    commV (Subgroup.zpowers (g * x * g⁻¹)) = (commV (Subgroup.zpowers x)).map g.toMonoidHom :=
-  CFSG.Quasithin.commV_zpowers_conj_eq x g
 
 private theorem caseA_commV_invariant {a b : MulAut V} (hab : a * b = b * a) {w : V}
     (hw : w ∈ commV (Subgroup.zpowers b)) : a w ∈ commV (Subgroup.zpowers b) :=
@@ -181,7 +175,7 @@ theorem EndCfg4.caseA_inf (hA : AltCaseA) (h : EndCfg4 G T Y) (hV : ∀ v : V, v
       (e : MulAut V)⁻¹ := by
     conv_lhs => rw [hb']
     rfl
-  rw [e1, e2, caseA_commV_conj, caseA_commV_conj,
+  rw [e1, e2, commV_zpowers_conj, commV_zpowers_conj,
     ← Subgroup.map_inf _ _ (e : MulAut V).toMonoidHom (e : MulAut V).injective, key,
     Subgroup.map_bot]
 
@@ -310,20 +304,6 @@ section CardTwo
 
 variable {V : Type} [CommGroup V]
 
-private theorem caseA_mem_zpowers_sq {x : MulAut V} (hx : x ^ 2 = 1) {z : MulAut V}
-    (hz : z ∈ Subgroup.zpowers x) : z = 1 ∨ z = x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  have hd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hx
-  rcases (Nat.dvd_prime Nat.prime_two).mp hd with h1 | h1
-  · left
-    have : x = 1 := orderOf_eq_one_iff.mp h1
-    rw [this, one_zpow]
-  · have hk : k % 2 = 0 ∨ k % 2 = 1 := by omega
-    rw [← zpow_mod_orderOf, h1]
-    rcases hk with hk | hk
-    · left; rw [show ((2 : ℕ) : ℤ) = 2 from rfl, hk, zpow_zero]
-    · right; rw [show ((2 : ℕ) : ℤ) = 2 from rfl, hk, zpow_one]
-
 private theorem caseA_card_commV_swap (hV : ∀ v : V, v ^ 2 = 1) {Y : Subgroup (MulAut V)}
     {m : ℕ} {w : Fin m → V} (hwinj : Function.Injective w)
     (hwspan : Subgroup.closure (Set.range w) = commV Y)
@@ -373,7 +353,7 @@ private theorem caseA_card_commV_swap (hV : ∀ v : V, v ^ 2 = 1) {Y : Subgroup 
     apply le_antisymm
     · refine (Subgroup.closure_le _).mpr ?_
       rintro _ ⟨z, hz, v, rfl⟩
-      rcases caseA_mem_zpowers_sq hs2 hz with h3 | h3
+      rcases zpowers_eq_of_sq hs2 hz with h3 | h3
       · rw [h3]
         simp
       · rw [h3]
@@ -505,7 +485,7 @@ theorem EndCfg4.card_commV_eq_two_of_caseA (h2 : Alt2Rank1) (hA : AltCaseA) (h :
     have he' : (s : MulAut V) = (e : MulAut V) * (t : MulAut V) * (e : MulAut V)⁻¹ := by
       rw [he]
       rfl
-    rw [he', caseA_commV_conj, Subgroup.card_map_of_injective (e : MulAut V).injective] at hcard
+    rw [he', commV_zpowers_conj, Subgroup.card_map_of_injective (e : MulAut V).injective] at hcard
     exact hcard
   ·
     push Not at hsw

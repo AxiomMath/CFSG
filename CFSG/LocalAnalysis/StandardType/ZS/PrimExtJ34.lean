@@ -3,17 +3,13 @@ module
 public import CFSG.LocalAnalysis.StandardType.ZS.PrimExtBond
 public import CFSG.LocalAnalysis.StandardType.ZS.PrimExtSetting
 import CFSG.LocalAnalysis.StandardType.ZS.ExcMatricesRefl
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
 namespace CFSG.StandardType.ZS
 
 variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
-
-private theorem isUnit_det_of_mul_self {n : ℕ} {K : Type} [Field K]
-    (M : Matrix (Fin n) (Fin n) K) (h : M * M = 1) : IsUnit M.det :=
-  isUnit_iff_exists.mpr ⟨M.det, by rw [← Matrix.det_mul, h, Matrix.det_one],
-    by rw [← Matrix.det_mul, h, Matrix.det_one]⟩
 
 theorem exists_mem_j34Mats (hp : p ≠ 2) {β : ZMod p} (hβ : 2 * β ^ 2 + β + 1 = 0)
     (f : Module.Basis (Fin 4) (ZMod p) U) :

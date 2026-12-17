@@ -22,10 +22,6 @@ theorem X_le_normalizer_V (c : P4Ctx T Mc M H B₀ I X) :
     X ≤ Subgroup.normalizer (P4V M I X : Set G) :=
   le_sup_left.trans c.c27.1.2.2.2.1
 
-theorem pCoreOf_X_le_centralizer_V (c : P4Ctx T Mc M H B₀ I X) :
-    pCoreOf 2 X ≤ Subgroup.centralizer (P4V M I X : Set G) := fun _ hx =>
-  (c.c27.1.1 (pCoreOf_le_pCoreOf_sup_of_normalizer c.R_norm hx)).2
-
 theorem pCoreOf_le_A (f : P4Fact T Mc M H B₀ I X) : pCoreOf 2 X ≤ sOf152 T Mc M B₀ ⊓ X :=
   f.sylow.pCoreOf_le
 
@@ -57,7 +53,7 @@ theorem Y_ne_X (c : P4Ctx T Mc M H B₀ I X) (f : P4Fact T Mc M H B₀ I X) :
     oTwoUpper H ⊔ (sOf152 T Mc M B₀ ⊓ X) ≠ X := fun h => not_isSolvable_X c (h ▸ f.solv_Y)
 
 theorem isBlock2_of_short (c : P4Ctx T Mc M H B₀ I X) (hs : IsShort2 X) : IsBlock2 I X :=
-  ⟨hs, c.X_le_I, (isSubnormal_iff_subgroupOf c.X_le_I).mp (subnormal_of_mem_cComp c.comp)⟩
+  ⟨hs, c.X_le_I, (IsSubnormal.iff_subgroupOf c.X_le_I).mp (subnormal_of_mem_cComp c.comp)⟩
 
 end B
 

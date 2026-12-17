@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CSevenOne
 public import CFSG.LocalAnalysis.AGLEmbedding.CatalogSchreier
 import CFSG.LargeExtraspecial.S8CBFOut
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -22,7 +23,7 @@ theorem sevenOneOne_holds :
       (QuotientGroup.mk' (center ↥L)) (QuotientGroup.mk'_surjective (center ↥L))
   have hsol : Group.IsSolvable
       (CFSG.ComponentClassification.OuterAutomorphisms.Outer S) :=
-    CFSG.AGLEmbedding.kFactCatalogSchreier_holds S hSsimple hnonab hcat
+    AGLEmbedding.kFactCatalogSchreier S hSsimple hnonab hcat
   exact CFSG.LargeExtraspecial.S8.exists_derivedSeries_le_sup_centralizer L
     (Subgroup.isPerfect_iff.mp hL.1.1) hsol
 

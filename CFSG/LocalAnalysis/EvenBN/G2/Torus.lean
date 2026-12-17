@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.G2.Radicals
 public import CFSG.LieType.Chevalley.KernelComponentRoots
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -14,16 +16,6 @@ section Units
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-theorem card_sub_one_odd : Odd (Nat.card K - 1) := by
-  have := Fintype.ofFinite K
-  have hq1 : 1 < Nat.card K := Finite.one_lt_card
-  have h2q : 2 ∣ Nat.card K := by
-    have h := FiniteField.cast_card_eq_zero K
-    rw [Fintype.card_eq_nat_card] at h
-    exact (CharP.cast_eq_zero_iff K 2 _).1 h
-  obtain ⟨k, hk⟩ := h2q
-  exact ⟨k - 1, by omega⟩
-
 theorem units_eq_one_of_zpow_eq_one {β : Kˣ} {e : ℤ}
     (he : e = 1 ∨ e = -1 ∨ e = 2 ∨ e = -2 ∨ ((e = 3 ∨ e = -3) ∧ ¬ 3 ∣ Nat.card K - 1))
     (h : β ^ e = 1) : β = 1 := by
@@ -35,8 +27,8 @@ theorem units_eq_one_of_zpow_eq_one {β : Kˣ} {e : ℤ}
     rcases he with rfl | rfl | rfl | rfl | ⟨he3 | he3, h3⟩
     · exact Nat.coprime_one_left _
     · exact Nat.coprime_one_left _
-    · exact Nat.coprime_two_left.2 card_sub_one_odd
-    · exact Nat.coprime_two_left.2 card_sub_one_odd
+    · exact Nat.coprime_two_left.2 odd_card_sub_one
+    · exact Nat.coprime_two_left.2 odd_card_sub_one
     · subst he3
       exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 h3
     · subst he3
@@ -44,12 +36,6 @@ theorem units_eq_one_of_zpow_eq_one {β : Kˣ} {e : ℤ}
   exact orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop hdvd hq)
 
 end Units
-
-theorem eq_zero_of_units_mul_eq' {K : Type} [Field K] {c : Kˣ} (hc : c ≠ 1) {X : K}
-    (h : (c : K) * X = X) : X = 0 := by
-  have hc' : (c : K) - 1 ≠ 0 := fun h0 => hc (Units.ext (by simpa [sub_eq_zero] using h0))
-  have : ((c : K) - 1) * X = 0 := by rw [sub_mul, h, one_mul, sub_self]
-  exact (mul_eq_zero.1 this).resolve_left hc'
 
 theorem nonempty_closure_pair_mulEquiv_dihedral {G : Type*} [Group G] {x y : G}
     (hx : x * x = 1) (hy : y * y = 1) (hn : ¬ orderOf (x * y) ∣ 2) :
@@ -720,14 +706,6 @@ section CharTwo
 
 variable [CharP K 2]
 
-theorem canonicalRep_simple_mul' (i : Fin Tag.G2.rank) (w : WeylGroup .G2) :
-    canonicalRep (coxeterSystem .G2) K (simple .G2 i * w) =
-      weylElt .G2 K i 1 * canonicalRep (coxeterSystem .G2) K w := by
-  rw [weylElt_mul_canonicalRep]
-  split_ifs
-  · rfl
-  · rw [show (-1 : Kˣ) = 1 from Units.ext (by simp [CharTwo.neg_eq]), torusElt_one, one_mul]
-
 theorem canonicalRep_wordProd_mul (ω : List (Fin Tag.G2.rank)) (v : WeylGroup .G2) :
     canonicalRep (coxeterSystem .G2) K ((coxeterSystem .G2).wordProd ω * v) =
       (ω.map fun i => weylElt .G2 K i 1).prod * canonicalRep (coxeterSystem .G2) K v := by
@@ -959,9 +937,9 @@ theorem coords_of_mem_centralizer_Ji [Finite K] (i : Fin 6) {A B C D E F : K}
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := g2N_injective hconj
   refine ⟨fun hk' => ?_, fun hk' => ?_, fun hk' => ?_, fun hk' => ?_, fun hk' => ?_,
     fun hk' => ?_⟩ <;> subst hk'
-  exacts [eq_zero_of_units_mul_eq' hne h1, eq_zero_of_units_mul_eq' hne h2,
-    eq_zero_of_units_mul_eq' hne h3, eq_zero_of_units_mul_eq' hne h4,
-    eq_zero_of_units_mul_eq' hne h5, eq_zero_of_units_mul_eq' hne h6]
+  exacts [units_eq_zero hne h1, units_eq_zero hne h2,
+    units_eq_zero hne h3, units_eq_zero hne h4,
+    units_eq_zero hne h5, units_eq_zero hne h6]
 
 end Coordinates
 
@@ -1038,7 +1016,7 @@ theorem S_inf_centralizer_J [Finite K] (hK : 4 ≤ Nat.card K) :
   change hCo K 0 1 β₀ * pinnedX .G2 K (yamadaRoot 1) D * (hCo K 0 1 β₀)⁻¹ = _ at h1
   rw [hc, mul_inv_cancel_right] at h1
   have h2 := pinnedX_injective .G2 K _ h1
-  rw [eq_zero_of_units_mul_eq' hne h2.symm, pinnedX_zero]
+  rw [units_eq_zero hne h2.symm, pinnedX_zero]
   exact one_mem _
 
 theorem adjointGroup_inf_normalizer_J [Finite K] (hK : 4 ≤ Nat.card K) :
@@ -1114,7 +1092,7 @@ theorem adjointGroup_inf_normalizer_J [Finite K] (hK : 4 ≤ Nat.card K) :
       rw [S_inf_centralizer_J hK] at this
       exact this
     rw [← hbu, hu1, hu₀1, mul_one, mul_one]
-    exact mul_mem (mem_sup_left hh₀) (mem_sup_right (canonicalRep_mem_closure _ K w))
+    exact mul_mem (Subgroup.mem_sup_left hh₀) (Subgroup.mem_sup_right (canonicalRep_mem_closure _ K w))
   · refine le_inf (sup_le (J_le_adjointGroup K) ((closure_le _).2 ?_)) ?_
     · rintro _ ⟨i, rfl⟩
       exact weylElt_mem_adjointGroup i 1
@@ -1144,7 +1122,7 @@ theorem yamada_3_7 [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K) :
   obtain ⟨ψ, hψ, -⟩ := (Weyl_normalizer_quotient .G2 K).2.2
   let χ : WeylGroup .G2 →* monomialSubgroup .G2 K ⧸ (J K).subgroupOf (monomialSubgroup .G2 K) :=
     (QuotientGroup.mk' _).comp ((canonicalRepHom K).codRestrict _ fun w =>
-      mem_sup_right (canonicalRep_mem_closure (coxeterSystem .G2) K w))
+      Subgroup.mem_sup_right (canonicalRep_mem_closure (coxeterSystem .G2) K w))
   have hχ : ψ.toMonoidHom = χ := (coxeterSystem .G2).ext_simple fun i => by
     change ψ (simple .G2 i) = QuotientGroup.mk ⟨canonicalRep (coxeterSystem .G2) K
       (simple .G2 i), _⟩
@@ -1307,3 +1285,18 @@ end BruhatG
 end G2Data
 
 end CFSG.LocalAnalysis.EvenBN.G2
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.ComponentClassification.UnbalancedCatalog
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+
+public theorem rootReflection_g2b_g2v_eq : rootReflection g2b • g2v = -g2r := by
+  rw [rootReflection_smul isRoot_g2b]
+  exact List.ofFn_injective (by decide +kernel)
+
+end CFSG.RankThree.GF2n.Stroth80

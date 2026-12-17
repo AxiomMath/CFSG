@@ -1,23 +1,11 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Harada
-
-private theorem dvd_natCard_of_forall_dvd_ncard_orbit {H α : Type*} [Group H] [MulAction H α]
-    [Finite α] {n : ℕ} (h : ∀ x : α, n ∣ (MulAction.orbit H x).ncard) : n ∣ Nat.card α := by
-  classical
-  have := Fintype.ofFinite (MulAction.orbitRel.Quotient H α)
-  rw [Nat.card_congr (MulAction.selfEquivSigmaOrbits' H α), Nat.card_sigma]
-  refine Finset.dvd_sum fun ω _ => ?_
-  induction ω using Quotient.inductionOn with
-  | h x =>
-    rw [Nat.card_coe_set_eq]
-    change n ∣ (MulAction.orbitRel.Quotient.orbit (Quotient.mk'' x)).ncard
-    rw [MulAction.orbitRel.Quotient.orbit_mk (G := H) x]
-    exact h x
 
 theorem exists_orbit_card_two {Q X : Type*} [Group Q] [Finite Q] [MulAction Q X] [Finite X]
     (hQ : IsPGroup 2 Q) (hX : Nat.card X % 4 = 2) (hmove : ∀ x : X, ∃ q : Q, q • x ≠ x) :

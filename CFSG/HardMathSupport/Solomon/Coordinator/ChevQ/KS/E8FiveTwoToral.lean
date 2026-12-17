@@ -71,7 +71,7 @@ theorem nonempty_langPlaneData_of_toral {K : Type} [Field K] [Finite K] {p : ℕ
       congr 1
       rw [← hf]
       exact FiniteField.pow_card c
-    rw [entrywiseFrobGL, CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+    rw [entrywiseFrobGL, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
   have hn : ∀ x : A, (g⁻¹ * entrywiseFrobGL Tag.E8 L ℓ (f : ℕ) g) *
       entrywiseFrobGL Tag.E8 L ℓ (f : ℕ) (rootDiagUnit Tag.E8 (a x)) *

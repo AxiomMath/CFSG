@@ -15,6 +15,7 @@ import Certificates.Kernel.ThDemp.Res4
 import Certificates.Kernel.ThDemp.Res5
 import CFSG.Certificates.Kernel.Th.Spec.Seed
 import CFSG.Certificates.Kernel.Th.Checks2.Seed_S
+import Certificates.Kernel.Th.Append
 
 @[expose] public section
 
@@ -22,13 +23,9 @@ namespace CertificateChecks.KernelThDemp
 
 open CFSG.KC.ThDemp CFSG.KC.Th CFSG.Certificates.ThDemp CFSG.Sporadic.Th
 
-theorem andB_tt {x y : Bool} (hx : x = true) (hy : y = true) : andB x y = true := by
-  subst hx
-  exact hy
-
 theorem demp_chk : dempChk dempData = true :=
-  andB_tt slp_ok (andB_tt shape_ok (andB_tt levels_ok (andB_tt res0_ok (andB_tt res1_ok
-    (andB_tt res2_ok (andB_tt res3_ok (andB_tt res4_ok res5_ok)))))))
+  KernelTh.andB_true slp_ok (KernelTh.andB_true shape_ok (KernelTh.andB_true levels_ok (KernelTh.andB_true res0_ok (KernelTh.andB_true res1_ok
+    (KernelTh.andB_true res2_ok (KernelTh.andB_true res3_ok (KernelTh.andB_true res4_ok res5_ok)))))))
 
 theorem rd_zero : BigS.regAt dempData.rd 0 = 1 := by decide +kernel
 

@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.C3L29Rank
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk6NI
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -127,7 +130,7 @@ theorem sup_fixed_eq_top_of_inner_outer (hF : L2Field F)
     exfalso
     have hq9 : Nat.card F = 9 := by omega
     have hM60 : Nat.card ↥(fixedSubgroup K (MulAut.conj u) ⊔ fixedSubgroup K w) = 60 := by
-      rw [Nat.card_congr e5.toEquiv, card_alternatingFive']
+      rw [Nat.card_congr e5.toEquiv, card_alternatingGroup_fin_five]
     have hdvd := Subgroup.card_dvd_of_le (le_sup_left : fixedSubgroup K (MulAut.conj u) ≤
       fixedSubgroup K (MulAut.conj u) ⊔ fixedSubgroup K w)
     rw [hCz, hM60] at hdvd

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42OddExcE6Gr
 import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofE6TwistedOuter
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -28,7 +29,7 @@ theorem gomi_TwE6_outer_false
     (show 1 ≤ f * 2 by omega) (by rw [hF, ← pow_mul])
   have : CharP (AlgebraicClosure F) p :=
     charP_of_injective_algebraMap (algebraMap F (AlgebraicClosure F)).injective p
-  have halg := isAlgebraic_zmod_of_isAlgClosure p F (AlgebraicClosure F)
+  have halg := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p F (AlgebraicClosure F)
   obtain ⟨x, hxR, hx2, ⟨Φ⟩⟩ := exists_mulEquiv_twisted_E6_outer_fixed hp2 hf F hF σ hσ β hβ2 hβo
   have hΦL := CFSG.LocalCores.isComponent_map_mulEquiv Φ hL
   have h5 := gomi_pow_dvd_of_isComponent_graphCosetFixed p hp2 hf (AlgebraicClosure F) halg 1

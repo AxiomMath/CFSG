@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.PhanELocalAdm
+import CFSG.Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 
 public section
 
@@ -14,28 +15,6 @@ variable {K : Type} [Field K]
     (𝒩 : Submodule K (Fin 4 → K) → Prop)
     (a : Submodule K (Fin 4 → K) × Submodule K (Fin 4 → K)) : Prop :=
   IsFlag p a.1 a.2 ∧ ¬ a.1 ≤ W ∧ 𝒩 (a.2 ⊓ W)
-
-private lemma plh_finrank_plane_inf {S T : Submodule K (Fin 4 → K)}
-    (hS : finrank K S = 3) (hT : finrank K T = 3) (hne : S ≠ T) :
-    S ⊔ T = ⊤ ∧ finrank K ↥(S ⊓ T) = 2 := by
-  have hle : finrank K ↥(S ⊔ T) ≤ 4 := by
-    have h := Submodule.finrank_le (S ⊔ T)
-    rwa [Module.finrank_fin_fun] at h
-  have hge : 3 ≤ finrank K ↥(S ⊔ T) := by
-    have h := Submodule.finrank_mono (le_sup_left : S ≤ S ⊔ T)
-    rwa [hS] at h
-  have hfin : finrank K ↥(S ⊔ T) = 4 := by
-    have hne3 : finrank K ↥(S ⊔ T) ≠ 3 := by
-      intro h3
-      have hEq : S = S ⊔ T :=
-        Submodule.eq_of_le_of_finrank_eq le_sup_left (by rw [h3, hS])
-      have hTS : T ≤ S := hEq.symm ▸ le_sup_right
-      exact hne (Submodule.eq_of_le_of_finrank_eq hTS (by rw [hT, hS])).symm
-    omega
-  refine ⟨Submodule.eq_top_of_finrank_eq (by rw [hfin, Module.finrank_fin_fun]), ?_⟩
-  have h := Submodule.finrank_sup_add_finrank_inf_eq S T
-  rw [hfin, hS, hT] at h
-  omega
 
 private lemma plh_inf_eq_of_not_le {p L W : Submodule K (Fin 4 → K)}
     (hp : finrank K p = 1) (hL : finrank K L = 2) (hpL : p ≤ L) (hpW : p ≤ W)
@@ -104,7 +83,7 @@ theorem pencilGood_connected {p W : Submodule K (Fin 4 → K)} (hW : finrank K W
     have hLH₂ : L ≤ H₂ := by rw [hH₂]; exact le_sup_left
     exact hLnW (h ▸ hLH₂)
   have hH₂inf : H₂ ⊓ W = n₂ := by
-    have hfin := (plh_finrank_plane_inf hH₂fin hW hH₂neW).2
+    have hfin := (plh_planes_ne_facts hH₂fin hW hH₂neW).2
     exact (Submodule.eq_of_le_of_finrank_eq
       (le_inf (by rw [hH₂]; exact le_sup_right) hn₂W) (by rw [hn₂2, hfin])).symm
   have goodH₂ : PencilGood p W 𝒩 (L, H₂) :=
@@ -120,7 +99,7 @@ theorem pencilGood_connected {p W : Submodule K (Fin 4 → K)} (hW : finrank K W
     have hLH₃ : L' ≤ H₃ := by rw [hH₃]; exact le_sup_left
     exact hL'nW (h ▸ hLH₃)
   have hH₃inf : H₃ ⊓ W = n₃ := by
-    have hfin := (plh_finrank_plane_inf hH₃fin hW hH₃neW).2
+    have hfin := (plh_planes_ne_facts hH₃fin hW hH₃neW).2
     exact (Submodule.eq_of_le_of_finrank_eq
       (le_inf (by rw [hH₃]; exact le_sup_right) hn₃W) (by rw [hn₃2, hfin])).symm
   have goodH₃ : PencilGood p W 𝒩 (L', H₃) :=
@@ -131,7 +110,7 @@ theorem pencilGood_connected {p W : Submodule K (Fin 4 → K)} (hW : finrank K W
     exact hne (by rw [← hH₂inf, ← hH₃inf, h])
   have hRfin : finrank K R = 2 := by
     rw [hR]
-    exact (plh_finrank_plane_inf hH₂fin hH₃fin hH₂neH₃).2
+    exact (plh_planes_ne_facts hH₂fin hH₃fin hH₂neH₃).2
   have hpR : p ≤ R := by
     rw [hR]
     exact le_inf (hflagL.pL.trans (by rw [hH₂]; exact le_sup_left))

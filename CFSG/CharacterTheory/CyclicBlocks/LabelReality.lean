@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeInversionFamily
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.CharacterConjugateInverse
 
 public section
 
@@ -27,8 +28,8 @@ theorem real_of_one_add_sub_real {G : Type*} [Group G] [Fintype G]
       (basis.representation a).character g) ∧
     ∀ g, starRingEnd ℂ ((basis.representation b).character g) =
       (basis.representation b).character g := by
-  obtain ⟨a', ha'⟩ := exists_conj_label basis a
-  obtain ⟨b', hb'⟩ := exists_conj_label basis b
+  obtain ⟨a', ha'⟩ := CyclicInversion.exists_conj_label basis a
+  obtain ⟨b', hb'⟩ := CyclicInversion.exists_conj_label basis b
   have hfun : (fun g => 1 + (δ : ℂ) * (basis.representation a').character g -
       δ * (basis.representation b').character g) =
       fun g => 1 + (δ : ℂ) * (basis.representation a).character g -
@@ -41,7 +42,7 @@ theorem real_of_one_add_sub_real {G : Type*} [Group G] [Fintype G]
   have hδ0 : (δ : ℂ) ≠ 0 := by rcases hδ with rfl | rfl <;> norm_num
   have haa : a' = a := by
     have h := hpair a
-    simp only [characterPairing_one_add_sub_left, characterPairing_label_label] at h
+    simp only [characterPairing_one_add_sub_left, KleinFourColumns.pairing_basis] at h
     simp only [hab, ↓reduceIte] at h
     by_contra hne
     simp only [hne, ↓reduceIte] at h
@@ -54,7 +55,7 @@ theorem real_of_one_add_sub_real {G : Type*} [Group G] [Fintype G]
       linear_combination (-1 : ℂ) * h
   have hbb : b' = b := by
     have h := hpair b
-    simp only [characterPairing_one_add_sub_left, characterPairing_label_label, haa] at h
+    simp only [characterPairing_one_add_sub_left, KleinFourColumns.pairing_basis, haa] at h
     have hab' : a ≠ b := fun h' => hab h'.symm
     simp only [hab', ↓reduceIte] at h
     by_contra hne

@@ -61,7 +61,7 @@ theorem isOppDecomp95 (_h34 : Stroth34Statement) (h91b : Stroth91bStatement)
   obtain ⟨hds, -⟩ := h91b G M Q Z B hc n t hs r hr _ _ rfl rfl
   obtain ⟨hVA₁, hA₁W, hVA₂, hA₂W, hsup, hinf⟩ := hds
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hWQ : Wt Q (Vt M (LB M Q B) B Z t) ≤ Q := inf_le_left
   have hcomm : ∀ x ∈ Wt Q (Vt M (LB M Q B) B Z t), ∀ y ∈ Wt Q (Vt M (LB M Q B) B Z t),
       ⁅x, y⁆ ∈ Vt M (LB M Q B) B Z t := fun x hx y hy =>

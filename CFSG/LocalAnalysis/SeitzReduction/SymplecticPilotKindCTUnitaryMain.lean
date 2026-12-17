@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUnitaryParam
 public import CFSG.LieType.CurtisTits.Unitary
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

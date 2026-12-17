@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.PSL2Table.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonTwoTransvections
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -69,15 +70,6 @@ theorem map_neg_SL (A : SL(2, K)) :
   intro i j
   simp only [Matrix.SpecialLinearGroup.coe_neg, Matrix.neg_apply, coe_map, map_neg]
 
-theorem map_injective_SL :
-    Function.Injective (Matrix.SpecialLinearGroup.map f : SL(2, K) →* SL(2, F)) := by
-  intro A B hAB
-  apply Matrix.SpecialLinearGroup.ext
-  intro i j
-  have h := congrArg (fun X : SL(2, F) => (X : Matrix (Fin 2) (Fin 2) F) i j) hAB
-  simp only [coe_map] at h
-  exact f.injective h
-
 theorem coe_map_unip (t : K) :
     (Matrix.SpecialLinearGroup.map f (CFSG.PSL2Table.unip t) : Matrix (Fin 2) (Fin 2) F) =
       !![1, f t; 0, 1] := by
@@ -100,7 +92,7 @@ theorem ker_comp_mk (ψ : SL(2, K) →* SL(2, F)) (hψ : Function.Injective ψ) 
     rw [← hneg]
     exact hψ.eq_iff
   rw [MonoidHom.mem_ker, MonoidHom.comp_apply, CFSG.PSL2Table.mk_eq_one_iff, h1, h2,
-    CFSG.PSL2Table.mem_center_SL_iff]
+    mem_center_SL_iff]
 
 end Kernel
 
@@ -116,7 +108,7 @@ theorem coe_lower : (lower K : Matrix (Fin 2) (Fin 2) K) = !![1, 0; 1, 1] := rfl
 
 theorem weyl_mul_unip : CFSG.PSL2Table.weyl * CFSG.PSL2Table.unip (-1 : K) =
     lower K * CFSG.PSL2Table.weyl := by
-  apply CFSG.PSL2Table.SL_ext <;> simp [CFSG.PSL2Table.mul_apply_SL, coe_lower]
+  apply SL_ext_entries <;> simp [sl_mul_apply, coe_lower]
 
 theorem closure_unip_lower (p : ℕ) [Fact p.Prime] :
     Subgroup.closure ({CFSG.PSL2Table.unip (-1 : ZMod p), lower (ZMod p)} :
@@ -206,7 +198,7 @@ theorem unipotent_closure_pair {F : Type} [Field F] [Finite F] {p : ℕ} [Fact p
   let f : ZMod p →+* F := ZMod.castHom (dvd_refl p) F
   let ψ : SL(2, ZMod p) →* SL(2, F) := (conjSL h).comp (Matrix.SpecialLinearGroup.map f)
   let φ : SL(2, ZMod p) →* PSL(2, F) := CFSG.PSL2Table.mk.comp ψ
-  have hψinj : Function.Injective ψ := (conjSL_injective h).comp (map_injective_SL f)
+  have hψinj : Function.Injective ψ := (conjSL_injective h).comp (sl2_map_injective f)
   have hψneg : ψ (-1) = -1 := by
     change conjSL h (Matrix.SpecialLinearGroup.map f (-1)) = -1
     rw [map_neg_SL, map_one, conjSL_neg, map_one]

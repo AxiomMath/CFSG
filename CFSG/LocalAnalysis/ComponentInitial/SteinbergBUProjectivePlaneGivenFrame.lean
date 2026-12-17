@@ -72,9 +72,9 @@ theorem large_torus_of_given_frame (hp : p.Prime) (hp5 : 5 ≤ p) (L : Γ →* G
   set ι := rangeLift L τ hker
   have hιinj := rangeLift_injective L τ hker
   have hιrange := range_rangeLift L τ hker
-  have hAP : τ A = P * TauCeti.diagGL (rootVec ζu) * P⁻¹ := by
+  have hAP : τ A = P * Matrix.GeneralLinearGroup.diagonal (rootVec ζu) * P⁻¹ := by
     apply Units.ext
-    rw [Units.val_mul, Units.val_mul, TauCeti.diagGL_coe, hP]
+    rw [Units.val_mul, Units.val_mul, Matrix.GeneralLinearGroup.coe_diagonal_apply, hP]
     rfl
   have hd'J : frameElt P ζu ∈ J := ⟨A, by rw [MonoidHom.comp_apply, hAP]; rfl⟩
   set d' : J := ⟨frameElt P ζu, hd'J⟩

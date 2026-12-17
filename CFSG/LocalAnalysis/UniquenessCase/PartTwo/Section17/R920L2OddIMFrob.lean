@@ -18,6 +18,7 @@ import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6KOdd2Fin
 import CFSG.RankThree.PartOne.SRC.ModelL3
 import CFSG.Adapters.LieModelSimple
 import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -32,35 +33,6 @@ open CFSG.HardMathSupport.Solomon.UniquenessMaximal.Odd2
 open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem card_map_quotient_of_inf_eq_bot {Q : Type} [Group Q] (N : Subgroup Q)
-    [N.Normal] (A : Subgroup Q) (h : A ⊓ N = ⊥) :
-    Nat.card (A.map (QuotientGroup.mk' N)) = Nat.card A := by
-  let f : ↥A →* Q ⧸ N := (QuotientGroup.mk' N).comp A.subtype
-  have hrange : f.range = A.map (QuotientGroup.mk' N) := by
-    ext x
-    constructor
-    · rintro ⟨a, rfl⟩
-      exact Subgroup.mem_map_of_mem _ a.2
-    · rintro ⟨a, ha, rfl⟩
-      exact ⟨⟨a, ha⟩, rfl⟩
-  have hker : f.ker = ⊥ := by
-    ext x
-    constructor
-    · intro hx
-      have hxN : (x : Q) ∈ N := by
-        have hx1 : f x = 1 := hx
-        exact (QuotientGroup.eq_one_iff (x : Q)).mp hx1
-      have hxA : (x : Q) ∈ A ⊓ N := ⟨x.2, hxN⟩
-      rw [h] at hxA
-      exact Subtype.ext (Subgroup.mem_bot.mp hxA)
-    · intro hx
-      rw [Subgroup.mem_bot] at hx
-      rw [hx]
-      exact map_one f
-  have hcard := Subgroup.card_ker_mul_card_range f
-  rw [hker, hrange, Subgroup.card_bot, one_mul] at hcard
-  exact hcard
 
 omit [Finite G] in
 private theorem exists_surjective_quotient_bar2 {L : Subgroup G} {n : ℕ}

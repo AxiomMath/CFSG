@@ -5,6 +5,10 @@ public import CFSG.Holt.H78.AltModelAut
 public import CFSG.Holt.H78.Sec4AltSylow
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecPartSwap
 import CFSG.Holt.PermFacts
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -24,10 +28,6 @@ theorem sign_map_commutatorElement (ρ : K →* Perm X) [Fintype X] [DecidableEq
   have h : ∀ u v : ℤˣ, u * v * u⁻¹ * v⁻¹ = 1 := fun u v => by
     rw [mul_right_comm u, mul_inv_cancel, one_mul, mul_inv_cancel]
   simpa only [map_mul, map_inv] using h (sign (ρ a)) (sign (ρ b))
-
-omit [Fintype Y] [DecidableEq Y] in
-theorem sign_mul_self_perm (σ : Perm X) : sign (σ * σ) = 1 := by
-  rw [Perm.sign_mul, Int.units_mul_self]
 
 theorem ker_le_ker_of_alternatingGroup_le (ρ : K →* Perm X) (ρ' : K →* Perm Y)
     (h3 : 3 ≤ Fintype.card X) (h5 : 5 ≤ Fintype.card Y) (hA : alternatingGroup X ≤ ρ.range)
@@ -94,14 +94,6 @@ theorem ker_le_ker_of_alternatingGroup_le (ρ : K →* Perm X) (ρ' : K →* Per
     group
   rw [centralizer_alternatingGroup_perm_eq_bot (by omega), Subgroup.mem_bot] at hc
   exact hc
-
-omit [Fintype Y] [DecidableEq Y] in
-theorem sign_eq_one_of_pow_three_eq_one {σ : Perm X} (hσ : σ ^ 3 = 1) : sign σ = 1 := by
-  rcases Int.units_eq_one_or (sign σ) with h | h
-  · exact h
-  · have := congrArg sign hσ
-    rw [map_pow, h, map_one] at this
-    exact absurd this (by decide)
 
 theorem coe_mem_alternatingGroup_of_hom {H : Subgroup (Perm X)} (f : H →* Perm Y)
     (hA : alternatingGroup X ≤ H) {σ : Perm X} (hσ : σ ∈ alternatingGroup X) :
@@ -249,23 +241,23 @@ variable {Y : Type*} [Fintype Y] [DecidableEq Y]
 
 theorem two_mul_card_cycleType_of_forall_apply_ne {σ : Perm Y} (h2 : σ * σ = 1)
     (hf : ∀ y, σ y ≠ y) : 2 * Multiset.card σ.cycleType = Fintype.card Y := by
-  have hct := CFSG.OddStandard.AltStdSec.cycleType_eq_replicate_of_mul_self h2
-  have hsupp : σ.support = Finset.univ :=
-    Finset.eq_univ_of_forall fun y => mem_support.mpr (hf y)
+  have hct := cycleType_eq_replicate_of_mul_self h2
+  have hsupp : σ.supportFinset = Finset.univ :=
+    Finset.eq_univ_of_forall fun y => mem_supportFinset_iff.mpr (hf y)
   have h := sum_cycleType σ
   rw [hct, Multiset.sum_replicate, hsupp, Finset.card_univ, smul_eq_mul] at h
   omega
 
 theorem card_support_eq_two_mul_card_cycleType {σ : Perm Y} (h : σ * σ = 1) :
-    σ.support.card = 2 * Multiset.card σ.cycleType := by
-  rw [← sum_cycleType, CFSG.OddStandard.AltStdSec.cycleType_eq_replicate_of_mul_self h,
+    σ.supportFinset.card = 2 * Multiset.card σ.cycleType := by
+  rw [← sum_cycleType, cycleType_eq_replicate_of_mul_self h,
     Multiset.sum_replicate, smul_eq_mul, Multiset.card_replicate, mul_comm]
 
 theorem sign_eq_neg_one_of_forall_apply_ne (hY : Fintype.card Y = 6) {σ : Perm Y}
     (h2 : σ * σ = 1) (hf : ∀ y, σ y ≠ y) : sign σ = -1 := by
   have hc := two_mul_card_cycleType_of_forall_apply_ne h2 hf
-  have hsupp : σ.support = Finset.univ :=
-    Finset.eq_univ_of_forall fun y => mem_support.mpr (hf y)
+  have hsupp : σ.supportFinset = Finset.univ :=
+    Finset.eq_univ_of_forall fun y => mem_supportFinset_iff.mpr (hf y)
   rw [sign_of_cycleType, sum_cycleType, hsupp, Finset.card_univ, hY,
     show Multiset.card σ.cycleType = 3 by omega]
   decide
@@ -282,9 +274,9 @@ theorem isSwap_of_ker_eq_of_card_eq_six (ρ : K →* Perm X) (ρ' : K →* Perm 
     (hA' : alternatingGroup Y ≤ ρ'.range) (hker : ρ.ker = ρ'.ker) {t : K}
     (ht : ρ t * ρ t = 1 ∧ ∀ x, ρ t x ≠ x) (ht' : ρ' t * ρ' t = 1 ∧ ∀ y, ρ' t y ≠ y) {k : K}
     (hk : (ρ k).IsSwap) : (ρ' k).IsSwap := by
-  have hr : ρ.range = ⊤ := eq_top_of_alternatingGroup_le hA ⟨k, rfl⟩ hk.sign_eq
+  have hr : ρ.range = ⊤ := eq_top_of_alt_odd hA ⟨k, rfl⟩ hk.sign_eq
   have hr' : ρ'.range = ⊤ :=
-    eq_top_of_alternatingGroup_le hA' ⟨t, rfl⟩ (sign_eq_neg_one_of_forall_apply_ne hY ht'.1 ht'.2)
+    eq_top_of_alt_odd hA' ⟨t, rfl⟩ (sign_eq_neg_one_of_forall_apply_ne hY ht'.1 ht'.2)
   let θ₀ := rangeEquivOfKerEq ρ ρ' hker
   let θ : Perm X ≃* Perm Y := ((Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr hr.symm)).trans
     θ₀).trans ((MulEquiv.subgroupCongr hr').trans Subgroup.topEquiv)
@@ -296,12 +288,12 @@ theorem isSwap_of_ker_eq_of_card_eq_six (ρ : K →* Perm X) (ρ' : K →* Perm 
     rw [← hθ, ← map_mul, hk1, map_one]
   have hc1 : Multiset.card (ρ k).cycleType = 1 := by
     have := card_support_eq_two_mul_card_cycleType hk1
-    rw [card_support_eq_two.mpr hk] at this
+    rw [card_supportFinset_eq_two.mpr hk] at this
     omega
   have hcen : Nat.card (Subgroup.centralizer ({ρ' k} : Set (Perm Y))) =
       Nat.card (Subgroup.centralizer ({ρ k} : Set (Perm X))) := by
     rw [← hθ k]
-    exact CFSG.OddStandard.AltStdSec.natCard_centralizer_map θ (ρ k)
+    exact card_centralizer_equiv θ (ρ k)
   rw [CFSG.OddStandard.AltStdSec.natCard_centralizer_involution hk2,
     CFSG.OddStandard.AltStdSec.natCard_centralizer_involution hk1, hX, hY, hc1] at hcen
   have ha : 2 * Multiset.card (ρ' k).cycleType ≤ 6 := by
@@ -311,16 +303,16 @@ theorem isSwap_of_ker_eq_of_card_eq_six (ρ : K →* Perm X) (ρ' : K →* Perm 
   have ha3 : a ≤ 3 := by omega
   interval_cases a
   · norm_num [Nat.factorial] at hcen
-  · rw [← card_support_eq_two, card_support_eq_two_mul_card_cycleType hk2, ← ha_def]
+  · rw [← card_supportFinset_eq_two, card_support_eq_two_mul_card_cycleType hk2, ← ha_def]
   · norm_num [Nat.factorial] at hcen
   ·
     exfalso
-    have hsupp : (ρ' k).support = Finset.univ := Finset.eq_of_subset_of_card_le
+    have hsupp : (ρ' k).supportFinset = Finset.univ := Finset.eq_of_subset_of_card_le
       (Finset.subset_univ _)
       (by rw [Finset.card_univ, hY, card_support_eq_two_mul_card_cycleType hk2, ← ha_def])
-    have hfpf : ∀ y, ρ' k y ≠ y := fun y => mem_support.mp (hsupp ▸ Finset.mem_univ y)
-    have hsupp_t : (ρ' t).support = Finset.univ :=
-      Finset.eq_univ_of_forall fun y => mem_support.mpr (ht'.2 y)
+    have hfpf : ∀ y, ρ' k y ≠ y := fun y => mem_supportFinset_iff.mp (hsupp ▸ Finset.mem_univ y)
+    have hsupp_t : (ρ' t).supportFinset = Finset.univ :=
+      Finset.eq_univ_of_forall fun y => mem_supportFinset_iff.mpr (ht'.2 y)
     obtain ⟨g, hg, hgk⟩ := exists_mem_alternatingGroup_conj_eq_of_card_support_eq
       (by rw [pow_two]; exact ht'.1) (by rw [pow_two]; exact hk2) (by rw [hsupp_t, hsupp])
     obtain ⟨k₁, rfl⟩ := hA' hg
@@ -332,9 +324,9 @@ theorem isSwap_of_ker_eq_of_card_eq_six (ρ : K →* Perm X) (ρ' : K →* Perm 
       rw [map_mul, map_mul, map_mul, map_inv, map_inv, mul_inv_eq_one] at this
       exact this.symm
     obtain ⟨c, -, hc⟩ := Finset.exists_mem_notMem_of_card_lt_card
-      (s := (ρ k).support) (t := Finset.univ)
-      (by rw [Finset.card_univ, hX, card_support_eq_two.mpr hk]; norm_num)
-    have hfix : ρ k c = c := notMem_support.mp hc
+      (s := (ρ k).supportFinset) (t := Finset.univ)
+      (by rw [Finset.card_univ, hX, card_supportFinset_eq_two.mpr hk]; norm_num)
+    have hfix : ρ k c = c := notMem_supportFinset_iff.mp hc
     rw [hρk, Perm.mul_apply, Perm.mul_apply] at hfix
     exact ht.2 ((ρ k₁)⁻¹ c) (Perm.eq_inv_iff_eq.mpr hfix)
 
@@ -357,11 +349,11 @@ theorem Realizes3.alternatingGroup_le_inducedPerm_sdiff {A : Subgroup G} {x : Ω
   rw [← closure_three_cycles_eq_alternating, Subgroup.closure_le]
   intro σ hσ
   have hσ3 : σ.IsThreeCycle := hσ
-  obtain ⟨p, hp⟩ : σ.support.Nonempty := by
-    rw [← Finset.card_pos, hσ3.card_support]
+  obtain ⟨p, hp⟩ : σ.supportFinset.Nonempty := by
+    rw [← Finset.card_pos, hσ3.card_supportFinset]
     norm_num
-  have hnd := hσ3.nodup_iff_mem_support.mpr hp
-  have heq := hσ3.eq_swap_mul_swap_iff_mem_support.mpr hp
+  have hnd := hσ3.nodup_iff_mem_supportFinset.mpr hp
+  have heq := hσ3.eq_swap_mul_swap_iff_mem_supportFinset.mpr hp
   simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
     List.nodup_nil, and_true] at hnd
   obtain ⟨⟨h01, h02⟩, h12⟩ := hnd
@@ -471,21 +463,6 @@ theorem isSwap_of_diag [Fintype ↥(L \ {x})] [Fintype ↥(L' \ {x})] (hL : IsLi
 end Diagonal
 
 section Sylow
-
-private theorem fusionIsSylowIn_inf_of_conj_mem'' {X : Type*} [Group X] [Finite X] {p : ℕ}
-    [Fact p.Prime] {S H N : Subgroup X} (hS : fusionIsSylowIn p S H) (hNH : N ≤ H)
-    (hN : ∀ h ∈ H, ∀ n ∈ N, h * n * h⁻¹ ∈ N) : fusionIsSylowIn p (S ⊓ N) N := by
-  refine ⟨inf_le_right, hS.2.1.to_le inf_le_left, fun P hPN hP hle => ?_⟩
-  obtain ⟨R, hPR, hR⟩ := exists_fusionIsSylowIn_ge hP (hPN.trans hNH)
-  obtain ⟨k, hk, hkR⟩ := exists_mem_conj_of_fusionIsSylowIn hS hR
-  have hconj : ∀ x ∈ P, k⁻¹ * x * k ∈ S ⊓ N := fun x hx => ⟨(hkR x).mp (hPR hx), by
-    simpa using hN k⁻¹ (inv_mem hk) x (hPN hx)⟩
-  have hcard : Nat.card P ≤ Nat.card ↥(S ⊓ N) := Nat.card_le_card_of_injective
-    (fun x : P => (⟨k⁻¹ * x * k, hconj x x.2⟩ : ↥(S ⊓ N))) (fun x y h => by
-      have h' := congrArg Subtype.val h
-      simp only [mul_left_inj, mul_right_inj] at h'
-      exact Subtype.ext h')
-  exact (Subgroup.eq_of_le_of_card_ge hle hcard).symm
 
 theorem eq_one_or_eq_swap_of_mem_fixingSubgroup {X : Type*} [DecidableEq X] {Λ : Set X}
     {a b : X} (hab : a ≠ b) (hΛ : Λᶜ = {a, b}) {σ : Perm X}
@@ -655,7 +632,7 @@ theorem exists_swap_of_eq_seven [Fintype ↥(L \ {x})] (hL : IsLine G L) (hx : x
     exact congrArg Subtype.val (congrArg (fun π : Perm ↥(L \ {x}) => π u) hρv)
   obtain ⟨t, ht, -⟩ := hL.exists_mem_longInvAt hx
   have hft := inducedHom_sdiff_of_mem_longInvAt hKL (t := ⟨t, Subgroup.subset_closure ht⟩) ht
-  have htop : ρ.range = ⊤ := eq_top_of_alternatingGroup_le
+  have htop : ρ.range = ⊤ := eq_top_of_alt_odd
     ((hL.threeCycle x hx).alternatingGroup_le_inducedPerm_sdiff hKL) ⟨_, rfl⟩
     (sign_eq_neg_one_of_forall_apply_ne hcard hft.1 hft.2)
   obtain ⟨k, hk⟩ : swap a b ∈ ρ.range := by rw [htop]; exact Subgroup.mem_top _
@@ -673,7 +650,7 @@ theorem exists_swap_of_eq_seven [Fintype ↥(L \ {x})] (hL : IsLine G L) (hx : x
     rw [swap_apply_of_ne_of_ne hθa hθb] at this
     exact this
   have h2 : IsPGroup 2 (Subgroup.zpowers (swap a b)) :=
-    isPGroup_zpowers_of_orderOf_eq_two (orderOf_eq_prime (by rw [pow_two, swap_mul_self])
+    isPGroup_zpowers_of_orderOf_two (orderOf_eq_prime (by rw [pow_two, swap_mul_self])
       (fun h => hab (swap_eq_one_iff.mp h)))
   have heq := hV'.2.2 _ (Subgroup.zpowers_le.mpr hswap) h2 (by rw [hbot]; exact bot_le)
   rw [hbot] at heq

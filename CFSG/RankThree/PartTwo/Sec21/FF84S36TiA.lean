@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S34
 public import CFSG.RankThree.PartTwo.Sec21.FF84S36Gen
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -58,7 +60,7 @@ theorem S36_invol_cen_mem_L {b t b₁ b₂ : G} {L B : Subgroup G} (d : F6Data b
     (h31 : FF84_3_1) {x : G} (hxb : x ∈ Cen b) (hx2 : x * x = 1) : x ∈ L := by
   have hZ : Subgroup.center L = ⊥ := (h31 G b L B b₁ b₂ d.sec).2
   have hbL : Subgroup.zpowers b ⊓ L = ⊥ := zpowers_inf_eq_bot d.sec hZ
-  have htt : t * t = 1 := by rw [← sq]; exact S36_sq_of_orderOf_two d.ht
+  have htt : t * t = 1 := by rw [← sq]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf d.ht
   have hb3 : orderOf b = 3 := d.sec.hyp.ord
   have hb1 : b ≠ 1 := by
     intro h
@@ -66,7 +68,7 @@ theorem S36_invol_cen_mem_L {b t b₁ b₂ : G} {L B : Subgroup G} (d : F6Data b
     norm_num at hb3
   have hcube : b ^ 3 = 1 := by rw [← hb3]; exact pow_orderOf_eq_one b
   have hLC : L ≤ Cen b := d.sec.hyp.hLC
-  have hxN : x ∈ Nor (Subgroup.zpowers b) := S36_cen_le_nor b hxb
+  have hxN : x ∈ Nor (Subgroup.zpowers b) := FF81.fs79_cen_le_nor_zpowers b hxb
   rw [← d.hN] at hxN
   have hD : Subgroup.closure ({b, t} : Set G) ≤ Subgroup.centralizer (L : Set G) := by
     rw [Subgroup.closure_le]
@@ -103,7 +105,7 @@ theorem S36_invol_cen_mem_L {b t b₁ b₂ : G} {L B : Subgroup G} (d : F6Data b
       have hmem : b ^ k * b ^ k ∈ Subgroup.zpowers b ⊓ L := Subgroup.mem_inf.2 ⟨huZ, huL⟩
       rw [hbL] at hmem
       exact Subgroup.mem_bot.1 hmem
-    have hcube' : (b ^ k) ^ 3 = 1 := zpow_cube' hcube k
+    have hcube' : (b ^ k) ^ 3 = 1 := zpow_cube hcube k
     have hk1 : b ^ k = 1 := by
       calc b ^ k = (b ^ k) ^ 3 * (b ^ k * b ^ k)⁻¹ := by group
         _ = 1 := by rw [hcube', hu1, inv_one, mul_one]

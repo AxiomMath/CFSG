@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.Sec77Model
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -80,10 +81,10 @@ theorem _root_.CFSG.CGT.Timmesfeld75.TModel.toAdd_phi_comm_eq {n : ℕ} (M : TMo
     {e : G} (he : e ∈ normD T)
     {f : Module.Dual (GaloisField 2 m) (Fin n → GaloisField 2 m)} {v : Fin n → GaloisField 2 m}
     (hdata : ∀ w, sact (ubar M.ε e) w = w + f w • v) {s : G} (hs : s ∈ T) :
-    Multiplicative.toAdd (M.φ ⟨⁅e, s⁆, comm_mem_of_mem_normalizer he.2 hs⟩) =
+    Multiplicative.toAdd (M.φ ⟨⁅e, s⁆, commutator_mem_of_normalizes he.2 hs⟩) =
       f (Multiplicative.toAdd (M.φ ⟨s, hs⟩)) • v := by
   have heH := M.mem_H he
-  have h := toAdd_phi_comm M.compat heH he.2 hs (comm_mem_of_mem_normalizer he.2 hs)
+  have h := toAdd_phi_comm M.compat heH he.2 hs (commutator_mem_of_normalizes he.2 hs)
   rw [h]
   have h2 : ((M.ε (QuotientGroup.mk (⟨e, heH⟩ : ↥(hSub T (normIn T₁ T)))) :
       SL(n, GaloisField 2 m)) : Matrix (Fin n) (Fin n) (GaloisField 2 m)) *ᵥ
@@ -104,14 +105,14 @@ theorem _root_.CFSG.CGT.Timmesfeld75.TModel.comm_iff_apply_eq_zero {n : ℕ}
   have key : ⁅e, t⁆ = 1 ↔ f (Multiplicative.toAdd (M.φ ⟨t, ht⟩)) • v = 0 := by
     constructor
     · intro h1
-      have h2 : (⟨⁅e, t⁆, comm_mem_of_mem_normalizer he.2 ht⟩ : ↥T) = 1 := Subtype.ext h1
+      have h2 : (⟨⁅e, t⁆, commutator_mem_of_normalizes he.2 ht⟩ : ↥T) = 1 := Subtype.ext h1
       rw [← hcomm, h2, map_one]
       rfl
     · intro h1
-      have h2 : Multiplicative.toAdd (M.φ ⟨⁅e, t⁆, comm_mem_of_mem_normalizer he.2 ht⟩) = 0 := by
+      have h2 : Multiplicative.toAdd (M.φ ⟨⁅e, t⁆, commutator_mem_of_normalizes he.2 ht⟩) = 0 := by
         rw [hcomm]
         exact h1
-      have h3 : M.φ ⟨⁅e, t⁆, comm_mem_of_mem_normalizer he.2 ht⟩ = M.φ 1 := by
+      have h3 : M.φ ⟨⁅e, t⁆, commutator_mem_of_normalizes he.2 ht⟩ = M.φ 1 := by
         rw [map_one]
         exact Multiplicative.toAdd.injective h2
       exact congrArg Subtype.val (M.φ.injective h3)

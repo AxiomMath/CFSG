@@ -34,6 +34,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -68,22 +69,6 @@ theorem card_eq_of_sylow_le_of_isPGroup [Finite G] (P : Sylow 2 G) {C : Subgroup
   have h3 : Nat.card P ≤ Nat.card C := Subgroup.card_le_of_le hPC
   omega
 
-theorem natCard_centralizer_singleton_mulEquiv {H : Type*} [Group H] (φ : G ≃* H) (z : G) :
-    Nat.card (Subgroup.centralizer {φ z} : Subgroup H) =
-      Nat.card (Subgroup.centralizer {z} : Subgroup G) := by
-  refine Nat.card_congr
-    { toFun := fun x => ⟨φ.symm x, ?_⟩
-      invFun := fun y => ⟨φ y, ?_⟩
-      left_inv := fun x => Subtype.ext (by simp)
-      right_inv := fun y => Subtype.ext (by simp) }
-  · have hx := x.2
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-    apply φ.injective
-    simpa using hx.eq
-  · have hy := y.2
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    exact hy.map φ
-
 theorem exists_comm_subgroup_of_mulEquiv {H : Type*} [Group H] (φ : G ≃* H) (z : G)
     {T : Subgroup H} (hTC : T ≤ Subgroup.centralizer {φ z})
     (hcomm : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a)
@@ -101,7 +86,7 @@ theorem exists_comm_subgroup_of_mulEquiv {H : Type*} [Group H] (φ : G ≃* H) (
     simp only [MulEquiv.coe_toMonoidHom]
     rw [← map_mul, ← map_mul, hcomm s hs t ht]
   · exact Subgroup.card_map_of_injective φ.symm.injective
-  · rw [← natCard_centralizer_singleton_mulEquiv φ z, hcard,
+  · rw [← card_centralizer_map_equiv φ z, hcard,
       Subgroup.card_map_of_injective φ.symm.injective]
 
 end CFSG.QuasithinUnique.I43Dihedral

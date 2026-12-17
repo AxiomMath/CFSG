@@ -234,7 +234,7 @@ private theorem l10se6i_a_parabolicLevi_le_normalizer_subsystem
   rw [show parabolicLevi .E6 K l10se6i_J =
       torusGroup .E6 K ⊔ subsystemGroup .E6 K E6GraphLevi.setA from rfl]
   exact sup_le
-    (CFSG.LieType.Chevalley.RootTorus.torusGroup_le_normalizer_subsystemGroup _)
+    (RankThree.Chevalley.NativeLevi.torusGroup_le_normalizer_subsystemGroup _)
     Subgroup.le_normalizer
 
 private theorem l10se6i_a_parabolicLevi_le_normalizer_theta
@@ -244,7 +244,7 @@ private theorem l10se6i_a_parabolicLevi_le_normalizer_theta
       Subgroup.normalizer (rootSubgroup .E6 K (highRoot .E6) : Set (ModGL .E6 K)) := by
   rw [show parabolicLevi .E6 K l10se6i_J =
       torusGroup .E6 K ⊔ subsystemGroup .E6 K E6GraphLevi.setA from rfl]
-  refine sup_le (RootCentExc.torusGroup_le_normalizer_rootSubgroup
+  refine sup_le (QuasithinUnique.Setup.X6.torusGroup_normalizes_rootSubgroup
     (l10se6i_a_highRootData).maxHeight.1) ?_
   have hcent : subsystemGroup TwistTag.E6.tag K E6GraphLevi.setA ≤
       Subgroup.centralizer (E6GraphLevi.thetaRankOneGroup (RingHom.id K)) :=
@@ -504,7 +504,7 @@ private theorem l10se6i_a_parabolicLevi_le_normalizer_negtheta
   have hneg : IsRoot .E6 (-(highRoot .E6)) :=
     IsRoot.neg (l10se6i_a_highRootData).maxHeight.1
   refine sup_le ?_ ?_
-  · exact RootCentExc.torusGroup_le_normalizer_rootSubgroup (α := -(highRoot .E6)) hneg
+  · exact QuasithinUnique.Setup.X6.torusGroup_normalizes_rootSubgroup (α := -(highRoot .E6)) hneg
   · have hcent : subsystemGroup TwistTag.E6.tag K E6GraphLevi.setA ≤
         Subgroup.centralizer (E6GraphLevi.thetaRankOneGroup (RingHom.id K)) :=
       Subgroup.le_centralizer_iff.2
@@ -593,7 +593,7 @@ private theorem l10se6i_inner_maxHeight
   simp only [MulAut.mul_apply, MulAut.conj_apply]
   group
 
-private theorem l10se6i_inner_root
+public theorem l10se6i_inner_root
     {f : ℕ} (hf : 1 ≤ f)
     {β : Fin (adjDatum (rootOperatorFamily .E6) (GaloisField 2 f)).rank → ℤ}
     (hβ : β ∈ (adjDatum (rootOperatorFamily .E6) (GaloisField 2 f)).roots) :
@@ -619,12 +619,5 @@ private theorem l10se6i_inner_root
     rw [hβeq, ← ham γ₀ hγ₀mem]
   have hI := ggRootNormInner_map_mulEquiv (MulAut.conj m) hI0
   rwa [← hβmap] at hI
-
-theorem ggRootNormInner_adj_E6
-    {f : ℕ} (hf : 1 ≤ f)
-    {β : Fin (adjDatum (rootOperatorFamily .E6) (GaloisField 2 f)).rank → ℤ}
-    (hβ : β ∈ (adjDatum (rootOperatorFamily .E6) (GaloisField 2 f)).roots) :
-    GGRootNormInner ((adjDatum (rootOperatorFamily .E6) (GaloisField 2 f)).rootGroup β) :=
-  l10se6i_inner_root hf hβ
 
 end CFSG.StandardType.LieKnownR2.ExcInner

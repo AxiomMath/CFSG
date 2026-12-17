@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRowsUnique
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotF6Conj
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotHR8
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotNeighbourStandard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma34Basic
 
 public section
 
@@ -41,7 +43,7 @@ theorem NeighbourRowOmega.unique [Finite Y] {s : Y} (hs : s ^ 2 = 1) {D : Subgro
       Kc.map (MulAut.conj s).toMonoidHom = Kc := by
     rcases SymplecticPilot.eq_or_eq_map_conj_of_le_sup hs hDperf hD1 hKc hKc' hDK hDK' with h | h
     · rw [h]
-    · rw [h, SymplecticPilot.map_conj_map_conj_of_sq_eq_one hs]
+    · rw [h, map_conj_map_conj_of_sq_eq_one hs]
       exact ⟨fun h1 => h1.symm, fun h1 => h1.symm⟩
   cases r <;> cases r'
   · rfl
@@ -55,9 +57,9 @@ theorem NeighbourRowOmega.map_mulEquiv (γ : Y ≃* Y') {s : Y} {D : Subgroup Y}
     (h : NeighbourRowOmega s D r) : NeighbourRowOmega (γ s) (D.map γ.toMonoidHom) r := by
   obtain ⟨Kc, hKc, hDK, hr⟩ := h
   refine ⟨Kc.map γ.toMonoidHom, CFSG.LocalCores.isComponent_map_mulEquiv γ hKc, ?_, ?_⟩
-  · rw [← SymplecticPilot.map_map_conj_mulEquiv, ← Subgroup.map_sup]
+  · rw [← map_conj_equiv, ← Subgroup.map_sup]
     exact map_mono hDK
-  · rw [hr, ← SymplecticPilot.map_map_conj_mulEquiv]
+  · rw [hr, ← map_conj_equiv]
     exact ⟨fun h1 => by rw [h1], fun h1 => map_injective γ.injective h1⟩
 
 end Abstract
@@ -98,7 +100,7 @@ theorem OmegaRowAt.unique [Finite G] {t : G} (ht : orderOf t = 2) {X D : Subgrou
   have hs : (QuotientGroup.mk' (oddCore (centralizer (X : Set G))) ⟨t, htX⟩) ^ 2 = 1 := by
     rw [← map_pow, h2, map_one]
   exact NeighbourRowOmega.unique hs
-    (SymplecticPilot.commutator_eq_self_of_isQuasisimple (hDq htX).2.2)
+    (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple (hDq htX).2.2)
     (ne_bot_of_isQuasisimple (hDq htX).2.2) hr hr'
 
 variable {G' : Type} [Group G']
@@ -277,7 +279,7 @@ theorem map_conj_pairSwap_eq (h : IsHypCoord Q a b) (h' : IsHypCoord Q a' b')
   have hmm : ∀ A : Subgroup (matrixProjectiveDerived Q),
       (A.map (MulAut.conj (projHom Q ⟨_, hg⟩)).toMonoidHom).map
         (MulAut.conj (projHom Q ⟨_, hg⟩)).toMonoidHom = A := fun A =>
-    SymplecticPilot.map_conj_map_conj_of_sq_eq_one (by rw [pow_two]; exact hxx) A
+    map_conj_map_conj_of_sq_eq_one (by rw [pow_two]; exact hxx) A
   refine ⟨le_antisymm h1 ?_, le_antisymm h2 ?_⟩
   · calc pairTorusOf Q a' b' = ((pairTorusOf Q a' b').map
           (MulAut.conj (projHom Q ⟨_, hg⟩)).toMonoidHom).map

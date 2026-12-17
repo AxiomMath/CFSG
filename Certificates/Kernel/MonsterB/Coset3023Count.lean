@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Kernel.MonsterB.Coset3023Sound
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic_2
 
 public section
 
@@ -12,36 +14,23 @@ namespace CertificateChecks.Coset3023
 open CFSG.KC.KDense CFSG.KLie.CT CFSG.Monster.B CFSG.KC.SortTree
   CFSG.Monster.B.TwoA.Census
 
-theorem sumN_eq (n : ℕ) (f : ℕ → ℕ) : sumN n f = ∑ i ∈ Finset.range n, f i := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    change f n + sumN n f = _
-    rw [ih, Finset.sum_range_succ, Nat.add_comm]
-
 theorem jF_lt (J : ℕ → ℕ) (j o w : ℕ) : jF J j o w < 2 ^ w := by
   unfold jF maskN pw2
   change (recT J 6 50 j >>> o) &&& ((1 <<< w) - 1) < 2 ^ w
   rw [Nat.one_shiftLeft, Nat.and_two_pow_sub_one_eq_mod]
   exact Nat.mod_lt _ (by positivity)
 
-theorem sum_blocks (f : ℕ → ℕ) (n : ℕ) : ∀ m,
-    ∑ x ∈ Finset.range (n * m), f x = ∑ k ∈ Finset.range m, ∑ i ∈ Finset.range n, f (n * k + i)
-  | 0 => by simp
-  | m + 1 => by
-    rw [Nat.mul_succ, Finset.sum_range_add, sum_blocks f n m, Finset.sum_range_succ]
-
 theorem block_sum {TT : ℕ → ℕ} {w : Model.Pauli} {J : ℕ → ℕ} (hs : sortOK TT J = true) {a : ℕ}
     (hb : blockOK TT w J a = true) :
     ∑ d ∈ Finset.range 4096, (if kA TT w a = kD TT d then hW TT w a d else 0) =
       blockSum TT w J a := by
-  rw [sortOK, andB_iff, allN_iff', allN_iff'] at hs
+  rw [sortOK, CFSG.KC.SortTree.andB_true_iff, CFSG.KC.SortTree.allN_iff, CFSG.KC.SortTree.allN_iff] at hs
   obtain ⟨hp, hm⟩ := hs
   have hpi : ∀ j, jpi J j < 4096 := fun j => jF_lt J j 0 12
   have hrho : ∀ j, jrho J j < 4096 := fun j => jF_lt J j 12 12
   have hp' : ∀ d < 4096, jpi J (jrho J d) = d ∧ jrho J (jpi J d) = d := fun d hd => by
     have := hp d hd
-    rw [andB_iff, Nat.beq_eq, Nat.beq_eq] at this
+    rw [CFSG.KC.SortTree.andB_true_iff, Nat.beq_eq, Nat.beq_eq] at this
     exact this
   have hmono := mono_of_succ (K := fun j => kD TT (jpi J j)) (N := 4096) fun j hj => by
     have := hm j (by omega)
@@ -55,10 +44,10 @@ theorem block_sum {TT : ℕ → ℕ} {w : Model.Pauli} {J : ℕ → ℕ} (hs : s
   rw [e1]
   clear e1
   unfold blockSum
-  rw [sumN_eq]
+  rw [CFSG.KC.GmsPath.sumN_eq]
   unfold blockOK at hb
   dsimp only at hb
-  rw [andB_iff, andB_iff, andB_iff, allN_iff', Nat.ble_eq] at hb
+  rw [CFSG.KC.SortTree.andB_true_iff, CFSG.KC.SortTree.andB_true_iff, CFSG.KC.SortTree.andB_true_iff, CFSG.KC.SortTree.allN_iff, Nat.ble_eq] at hb
   obtain ⟨hle, heq, hlo, hhi⟩ := hb
   generalize kA TT w a = k at heq hlo hhi ⊢
   generalize jlo J a = lo at hle heq hlo hhi ⊢
@@ -110,10 +99,10 @@ theorem keys_sum_eq {TT : ℕ → ℕ} {w : Model.Pauli} {J : ℕ → ℕ} (hs :
     ∑ a ∈ Finset.range 4096, ∑ d ∈ Finset.range 4096,
       (if kA TT w a = kD TT d then hW TT w a d else 0) = ∑ k ∈ Finset.range 8, v k := by
   rw [Finset.sum_congr rfl fun a ha => block_sum hs (hb a (Finset.mem_range.1 ha)),
-    show (4096 : ℕ) = 512 * 8 from rfl, sum_blocks]
+    show (4096 : ℕ) = 512 * 8 from rfl, CFSG.sum_slices]
   refine Finset.sum_congr rfl fun k hk => ?_
   have := hv k (Finset.mem_range.1 hk)
-  rw [partOK, Nat.beq_eq, sumN_eq] at this
+  rw [partOK, Nat.beq_eq, CFSG.KC.GmsPath.sumN_eq] at this
   rw [← this]
   rfl
 
@@ -128,13 +117,13 @@ theorem countSq_eq_keys {TT : ℕ → ℕ} {tA tB : Array Model.Pauli} (hT : Tab
     (w : Model.Pauli) : Rep4371.Native.CosetEnum.countSq tA tB w =
       ∑ a ∈ Finset.range 4096, ∑ d ∈ Finset.range 4096,
         (if kA TT w a = kD TT d then hW TT w a d else 0) := by
-  rw [countSq_eq, Finset.card_filter, show (2 : ℕ) ^ 25 = 2 ^ 24 * 2 from rfl, sum_blocks]
+  rw [countSq_eq, Finset.card_filter, show (2 : ℕ) ^ 25 = 2 ^ 24 * 2 from rfl, CFSG.sum_slices]
   have inner : ∀ k, ∑ i ∈ Finset.range (2 ^ 24),
       (if Rep4371.Native.CosetEnum.sqTest tA tB w (2 ^ 24 * k + i) = true then 1 else 0) =
       ∑ d ∈ Finset.range 4096, ∑ a ∈ Finset.range 4096,
         (if Rep4371.Native.CosetEnum.sqTest tA tB w (2 ^ 24 * k + (4096 * d + a)) = true
           then 1 else 0) := fun k => by
-    rw [show Finset.range (2 ^ 24) = Finset.range (4096 * 4096) from rfl, sum_blocks]
+    rw [show Finset.range (2 ^ 24) = Finset.range (4096 * 4096) from rfl, CFSG.sum_slices]
   rw [Finset.sum_congr rfl fun k _ => inner k, Finset.sum_comm]
   conv_rhs => rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun d hd => ?_

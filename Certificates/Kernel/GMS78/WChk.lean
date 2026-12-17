@@ -76,9 +76,6 @@ theorem RA_bind : relsEqK RA (mkCodesK relsA) = true := by quickRfl
 theorem RA_c0 : relsAll RG (CFSG.KC.Ord.mulR (nat_lit 2) (nat_lit 6) (nat_lit 168) (nat_lit 28) (nat_lit 4) CFSG.KD.OrdRu.L CFSG.KD.OrdRu.H CFSG.KD.OrdRu.CM CFSG.KD.OrdRu.RM) RA (nat_lit 9) CFSG.KD.OrdRu.ONE (nat_lit 0) (nat_lit 31) = true := by
   quickRfl
 
-theorem RA_all : relsAll RG (CFSG.KC.Ord.mulR (nat_lit 2) (nat_lit 6) (nat_lit 168) (nat_lit 28) (nat_lit 4) CFSG.KD.OrdRu.L CFSG.KD.OrdRu.H CFSG.KD.OrdRu.CM CFSG.KD.OrdRu.RM) RA (nat_lit 9) CFSG.KD.OrdRu.ONE (nat_lit 0) (nat_lit 31) = true :=
-  RA_c0
-
 theorem RE_bd : relsBounded RE (nat_lit 9) = true := by quickRfl
 
 theorem RE_len : Nat.beq (lenRels RE) (nat_lit 28) = true := by quickRfl
@@ -88,9 +85,6 @@ theorem RE_bind : relsEqK RE (mkCodesK relsE) = true := by quickRfl
 theorem RE_c0 : relsAll RG (CFSG.KC.Ord.mulR (nat_lit 2) (nat_lit 6) (nat_lit 168) (nat_lit 28) (nat_lit 4) CFSG.KD.OrdRu.L CFSG.KD.OrdRu.H CFSG.KD.OrdRu.CM CFSG.KD.OrdRu.RM) RE (nat_lit 9) CFSG.KD.OrdRu.ONE (nat_lit 0) (nat_lit 28) = true := by
   quickRfl
 
-theorem RE_all : relsAll RG (CFSG.KC.Ord.mulR (nat_lit 2) (nat_lit 6) (nat_lit 168) (nat_lit 28) (nat_lit 4) CFSG.KD.OrdRu.L CFSG.KD.OrdRu.H CFSG.KD.OrdRu.CM CFSG.KD.OrdRu.RM) RE (nat_lit 9) CFSG.KD.OrdRu.ONE (nat_lit 0) (nat_lit 28) = true :=
-  RE_c0
-
 theorem RS_bd : relsBounded RS (nat_lit 9) = true := by quickRfl
 
 theorem RS_len : Nat.beq (lenRels RS) (nat_lit 2) = true := by quickRfl
@@ -99,9 +93,6 @@ theorem RS_bind : relsEqK RS (mkSurjK pi7RuSurjWords.toList (nat_lit 0)) = true 
 
 theorem RS_c0 : relsAll RG (CFSG.KC.Ord.mulR (nat_lit 2) (nat_lit 6) (nat_lit 168) (nat_lit 28) (nat_lit 4) CFSG.KD.OrdRu.L CFSG.KD.OrdRu.H CFSG.KD.OrdRu.CM CFSG.KD.OrdRu.RM) RS (nat_lit 9) CFSG.KD.OrdRu.ONE (nat_lit 0) (nat_lit 2) = true := by
   quickRfl
-
-theorem RS_all : relsAll RG (CFSG.KC.Ord.mulR (nat_lit 2) (nat_lit 6) (nat_lit 168) (nat_lit 28) (nat_lit 4) CFSG.KD.OrdRu.L CFSG.KD.OrdRu.H CFSG.KD.OrdRu.CM CFSG.KD.OrdRu.RM) RS (nat_lit 9) CFSG.KD.OrdRu.ONE (nat_lit 0) (nat_lit 2) = true :=
-  RS_c0
 
 end CertificateChecks.KernelGMS78.W
 

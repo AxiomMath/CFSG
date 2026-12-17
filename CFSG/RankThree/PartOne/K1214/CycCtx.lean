@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.K1214.CycMain
 public import CFSG.RankThree.PartOne.S12.Sec15Frattini
 import CFSG.RankThree.PartOne.S12.Sec12Three
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -222,11 +223,11 @@ theorem cycBase_of_ctx (h112 : InSec11Two) (ctx : Fus12Ctx G p A c L E)
       E_le := hEP
       E_elem := ctx.hyp.E_elem
       E_max := fun F hF' hEF => ctx.hyp.E_max F hF' (fun f hf a ha =>
-        Torsion37.mul_comm_of_isElementaryAbelian hF' (hEF (ctx.hyp.A_le_E ha)) hf) hEF
+        Quasithin.SteinbergBT.commute_of_isElementaryAbelian hF' (hEF (ctx.hyp.A_le_E ha)) hf) hEF
       shape := ⟨r, e, hr, he2, ⟨φ⟩, hEcard⟩ }
   refine eq_bot_of_pGroup_le (N := I ⊓ Subgroup.centralizer (I : Set G))
     (hPp.to_le (fun x hx => hx.1.1)) (fun x hx => ⟨hx.1.2, hx.2.1⟩) ?_
-  rw [card_inf_centralizer]
+  rw [card_inf_centralizer_eq_card_center]
   exact zI_pPrime h112 ctx hL hF
 
 theorem cycData_of_ctx (h112 : InSec11Two) (ctx : Fus12Ctx G p A c L E)

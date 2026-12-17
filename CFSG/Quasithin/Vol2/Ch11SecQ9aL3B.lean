@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecSQuot
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListRank2
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidual
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -25,7 +26,7 @@ theorem isCComponent_self {G : Type} [Group G] [Finite G] {X : Subgroup G} (hX :
         exact Subsingleton.elim _ _⟩
     exact not_nontrivial_iff_subsingleton.mpr hss hs.toNontrivial
   · intro L hLX hL hLp hLsub
-    have hpc := CFSG.Quasithin.BlueprintB2.pCore_eq_open_pCore 2 ↥X
+    have hpc := GH74.QTGen4.Recog.G23.open_pCore_eq 2 ↥X
     obtain ⟨P, hPX, hPn, hLP⟩ := CFSG.Quasithin.A3.subnormal_exists_normal_of_lt hLsub hLX
     have : (P.subgroupOf X).Normal := hPn
     have hNs : Group.IsSolvable ↥(pCoreOf 2 X) := isSolvable_pCoreOf_two X
@@ -117,7 +118,7 @@ theorem exists_l34Parabs [Finite Q] (hQ : IsPSL 3 2 2 Q) {S : Subgroup Q}
   have hres' : ResidualOvergroupsAt Q S (pm34 φ) := hres
   obtain ⟨hne, hSP, hmax, -, hC2, -⟩ := hres'
   have hQc : Nat.card Q = 20160 := by
-    rw [Nat.card_congr φ.toEquiv, card_projectiveSL_four hK4]
+    rw [Nat.card_congr φ.toEquiv, HardMathSupport.Curtis.NaturalModuleCensus.AltIb.card_projectiveSL_three_of_card_four hK4]
   have hcov : ∀ j, pm34 φ j ⋖ ⊤ := fun j => (hmax (pm34 φ j) (hSP j)).mpr ⟨j, rfl⟩
   have hcard : ∀ j, Nat.card ↥(dInf (pm34 φ j)) = 960 := by
     intro j
@@ -172,7 +173,7 @@ theorem exists_l34Parabs [Finite Q] (hQ : IsPSL 3 2 2 Q) {S : Subgroup Q}
         rw [← perfectCore_eq_self_of_perfect hXp]
         exact (isSolvable_iff_perfectCore_eq_bot X).mp hXs
       obtain ⟨j, -, hdj⟩ := hC2 (X ⊔ S) le_sup_right htop hns
-      rw [CFSG.QuasithinUnique.Vol2Native.A312L.dInf_eq_perfectCore, hcore, hdP j] at hdj
+      rw [QuasithinUnique.A5.Kc3G2.dInf_eq_perfectCore', hcore, hdP j] at hdj
       fin_cases j
       · exact Or.inl hdj
       · exact Or.inr (Or.inl hdj)

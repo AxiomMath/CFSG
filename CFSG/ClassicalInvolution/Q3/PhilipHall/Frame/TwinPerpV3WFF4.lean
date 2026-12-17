@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscT8ZA1
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3WFQ8
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,53 +19,6 @@ open CFSG.ClassicalInvolution.Asc77
 section Klein
 
 variable {Y : Type*} [Group Y]
-
-theorem klein_closure {t s : Y} (ht : t * t = 1) (hs : s * s = 1) (hc : t * s = s * t) :
-    ∀ g ∈ Subgroup.closure ({t, s} : Set Y), g = 1 ∨ g = t ∨ g = s ∨ g = t * s := by
-  have hmt : ∀ g : Y, (g = 1 ∨ g = t ∨ g = s ∨ g = t * s) →
-      (g * t = 1 ∨ g * t = t ∨ g * t = s ∨ g * t = t * s) := by
-    rintro g (rfl | rfl | rfl | rfl)
-    · right; left; simp
-    · left; exact ht
-    · right; right; right; exact hc.symm
-    · right; right; left
-      calc t * s * t = t * (s * t) := mul_assoc _ _ _
-        _ = t * (t * s) := by rw [hc]
-        _ = t * t * s := (mul_assoc _ _ _).symm
-        _ = s := by rw [ht, one_mul]
-  have hms : ∀ g : Y, (g = 1 ∨ g = t ∨ g = s ∨ g = t * s) →
-      (g * s = 1 ∨ g * s = t ∨ g * s = s ∨ g * s = t * s) := by
-    rintro g (rfl | rfl | rfl | rfl)
-    · right; right; left; simp
-    · right; right; right; rfl
-    · left; exact hs
-    · right; left
-      calc t * s * s = t * (s * s) := mul_assoc _ _ _
-        _ = t := by rw [hs, mul_one]
-  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  have hsi : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs
-  intro g hg
-  induction hg using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | hx
-    · right; left; rfl
-    · rw [Set.mem_singleton_iff] at hx
-      subst hx
-      right; right; left; rfl
-  | one => left; rfl
-  | mul x y _ _ hx hy =>
-    rcases hy with rfl | rfl | rfl | rfl
-    · rw [mul_one]; exact hx
-    · exact hmt x hx
-    · exact hms x hx
-    · rw [← mul_assoc]; exact hms _ (hmt x hx)
-  | inv x _ hx =>
-    rcases hx with rfl | rfl | rfl | rfl
-    · left; simp
-    · right; left; exact hti
-    · right; right; left; exact hsi
-    · right; right; right
-      rw [mul_inv_rev, hti, hsi, hc.symm]
 
 theorem fix_of_odd_klein {t s x : Y} (hxo : Odd (orderOf x)) (hxt : x * t = t * x) (ht : t * t = 1)
     (ht1 : t ≠ 1) (h : x * s * x⁻¹ = s ∨ x * s * x⁻¹ = t * s) : x * s * x⁻¹ = s := by

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.P4InspOrthA8
 public import CFSG.Quasithin.Background.B3Off
 public import CFSG.Quasithin.Background.HTransport
 public import CFSG.Quasithin.EmptyFaithful.Vocabulary
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,8 +20,6 @@ open CFSG.Quasithin.B3
 section Iso
 
 variable {W : Type} [CommGroup W]
-
-theorem zmod_two_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
 
 theorem quadPolar_one_left (q : W → ZMod 2) (hq : IsQuadraticFormOn q) (y : W) :
     quadPolar q 1 y = 0 := by
@@ -47,12 +46,12 @@ variable [Module (ZMod 2) (Additive W)]
   LinearMap.mk₂ (ZMod 2) (fun x y => quadPolar q (Additive.toMul x) (Additive.toMul y))
     (fun x x' y => hq.2.1 _ _ _)
     (fun c x y => by
-      rcases zmod_two_cases c with rfl | rfl
+      rcases zmod2_cases c with rfl | rfl
       · simp [quadPolar_one_left q hq]
       · simp)
     (fun x y y' => hq.2.2 _ _ _)
     (fun c x y => by
-      rcases zmod_two_cases c with rfl | rfl
+      rcases zmod2_cases c with rfl | rfl
       · simp [quadPolar_one_right q hq]
       · simp)
 

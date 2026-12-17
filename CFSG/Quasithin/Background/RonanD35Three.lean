@@ -14,12 +14,6 @@ section Perm
 
 variable {W : Type} [CommGroup W]
 
-private theorem three_map_inv_of_map_eq {x : MulAut W} {J J' : Subgroup W}
-    (h : J.map x.toMonoidHom = J') : J'.map x⁻¹.toMonoidHom = J := by
-  rw [← h, ← map_mul_aut', inv_mul_cancel]
-  ext u
-  simp
-
 private def threePermSub (U U' : Subgroup W) : Subgroup (MulAut W) where
   carrier := {x | (U.map x.toMonoidHom = U ∧ U'.map x.toMonoidHom = U') ∨
     (U.map x.toMonoidHom = U' ∧ U'.map x.toMonoidHom = U)}
@@ -35,8 +29,8 @@ private def threePermSub (U U' : Subgroup W) : Subgroup (MulAut W) where
     intro x hx
     simp only [Set.mem_ofPred_eq] at hx ⊢
     rcases hx with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · exact Or.inl ⟨three_map_inv_of_map_eq h1, three_map_inv_of_map_eq h2⟩
-    · exact Or.inr ⟨three_map_inv_of_map_eq h2, three_map_inv_of_map_eq h1⟩
+    · exact Or.inl ⟨map_inv_of_map_eqQ2 h1, map_inv_of_map_eqQ2 h2⟩
+    · exact Or.inr ⟨map_inv_of_map_eqQ2 h2, map_inv_of_map_eqQ2 h1⟩
 
 private theorem three_mem_permSub_iff {U U' : Subgroup W} {x : MulAut W} :
     x ∈ threePermSub U U' ↔ (U.map x.toMonoidHom = U ∧ U'.map x.toMonoidHom = U') ∨
@@ -47,12 +41,6 @@ end Perm
 section Three
 
 variable {W : Type} [CommGroup W] [Finite W] {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W}
-
-theorem d3Std_Mp_le (hD : D3Std M Mp T L V) : Mp ≤ M := by
-  rw [hD.hyp.Mp_eq]
-  exact conjClosure_le fun s hs z hz =>
-    M.mul_mem (M.mul_mem (hD.hyp.sylow.1 hs) (le_of_mem_cComp hD.hyp.comp hz))
-      (M.inv_mem (hD.hyp.sylow.1 hs))
 
 theorem d35_three (hD : D3Std M Mp T L V) (hMp : Mp = L) {t : MulAut W} (ht : t ∈ T)
     (htV : t ∉ stabSub V) (hTs : ∀ s ∈ T, s ∈ stabSub V ∨ t⁻¹ * s ∈ stabSub V)
@@ -70,28 +58,28 @@ theorem d35_three (hD : D3Std M Mp T L V) (hMp : Mp = L) {t : MulAut W} (ht : t 
   have hVle : V ≤ orbSup T V := le_orbSup T V
   have hVtle : V.map t.toMonoidHom ≤ orbSup T V := map_le_orbSup ht
   have hVinv : ∀ x ∈ Mp, ∀ v ∈ V, x v ∈ V := fun x hx v hv => hD'.irr.2.1 ⟨x, hx⟩ v hv
-  have hMpS : Mp ≤ stabSub V := le_stabSub_of_forall_memQ2 hVinv
+  have hMpS : Mp ≤ stabSub V := RonanD34.leStab_of_inv hVinv
   have hTn : T ≤ Subgroup.normalizer (Mp : Set (MulAut W)) := fun s hs =>
     hD'.Mp_normal (hD'.sylow.1 hs)
   have hMpP : Mp ≤ threePermSub V (V.map t.toMonoidHom) := by
     intro x hx
-    refine Or.inl ⟨mem_stabSub_iff_map_eq.mp (hMpS hx), ?_⟩
+    refine Or.inl ⟨StabLat.mem_stabSub_iff_map.mp (hMpS hx), ?_⟩
     have hx' : t⁻¹ * x * t ∈ Mp :=
       (Subgroup.mem_normalizer_iff''.mp (hTn ht) x).mp hx
     have e : x * t = t * (t⁻¹ * x * t) := by group
-    rw [← map_mul_aut', e, map_mul_aut', mem_stabSub_iff_map_eq.mp (hMpS hx')]
+    rw [← map_mul_aut', e, map_mul_aut', StabLat.mem_stabSub_iff_map.mp (hMpS hx')]
   have key : ∀ y ∈ T, y ∉ stabSub V → V.map y.toMonoidHom = V.map t.toMonoidHom := by
     intro y hy hyV
     rcases hTs y hy with h | h
     · exact absurd h hyV
     · have e : y = t * (t⁻¹ * y) := by group
-      rw [e, map_mul_aut', mem_stabSub_iff_map_eq.mp h]
+      rw [e, map_mul_aut', StabLat.mem_stabSub_iff_map.mp h]
   have hTP : T ≤ threePermSub V (V.map t.toMonoidHom) := by
     intro s hs
     rw [three_mem_permSub_iff]
     by_cases hsV : s ∈ stabSub V
     · left
-      refine ⟨mem_stabSub_iff_map_eq.mp hsV, ?_⟩
+      refine ⟨StabLat.mem_stabSub_iff_map.mp hsV, ?_⟩
       have hst : s * t ∉ stabSub V := fun h => htV (by
         have h1 := (stabSub V).mul_mem ((stabSub V).inv_mem hsV) h
         rwa [← mul_assoc, inv_mul_cancel, one_mul] at h1)
@@ -100,17 +88,17 @@ theorem d35_three (hD : D3Std M Mp T L V) (hMp : Mp = L) {t : MulAut W} (ht : t 
       refine ⟨key s hs hsV, ?_⟩
       rw [← map_mul_aut']
       rcases hTs (s * t) (T.mul_mem hs ht) with h | h
-      · exact mem_stabSub_iff_map_eq.mp h
+      · exact StabLat.mem_stabSub_iff_map.mp h
       · exfalso
         have e : s * t = t * (t⁻¹ * (s * t)) := by group
         have h1 : V.map (s * t).toMonoidHom = V.map t.toMonoidHom := by
-          rw [e, map_mul_aut', mem_stabSub_iff_map_eq.mp h]
+          rw [e, map_mul_aut', StabLat.mem_stabSub_iff_map.mp h]
         rw [map_mul_aut'] at h1
         have h2 : (V.map t.toMonoidHom).map s.toMonoidHom = V.map s.toMonoidHom :=
           h1.trans (key s hs hsV).symm
         have h3 : V.map t.toMonoidHom = V :=
           Subgroup.map_injective (f := s.toMonoidHom) s.injective h2
-        exact htV (mem_stabSub_iff_map_eq.mpr h3)
+        exact htV (StabLat.mem_stabSub_iff_map.mpr h3)
   have hTS : TwoSummands (autSub (Mp ⊔ T) (orbSup T V)) (V.subgroupOf (orbSup T V))
       ((V.map t.toMonoidHom).subgroupOf (orbSup T V)) := by
     refine ⟨?_, ?_, ?_⟩

@@ -17,7 +17,7 @@ variable (P : DcSoundCtx Γ n)
 omit [Finite Γ] in
 theorem lab_lab {x : List ℕ} (hx : PtValid n x) (g h : Γ) :
     lab n ptLab (lab n ptLab x h) g = lab n ptLab x (g * h) :=
-  (lab_mul (A := ptLab) (Δ := x) hlaw hx g h).symm
+  (lab_mul (A := ptLab) (Δ := x) QuasithinUnique.Ch1.SporLat.ptLab_lawful hx g h).symm
 
 private theorem Sx_shift {x : List ℕ} (hx : PtValid n x) {g : Γ} (hg : g ∈ P.S)
     {M : List ℕ} (hM : M ∈ P.Sx x) : lab n ptLab M g ∈ P.Sx x := by

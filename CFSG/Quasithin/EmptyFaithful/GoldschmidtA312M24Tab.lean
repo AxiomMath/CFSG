@@ -19,27 +19,12 @@ section Tab
 
 variable {Γ : Type} [Group Γ] {n : ℕ} [MulAction Γ (Fin n)]
 
-theorem tab_one_L : tab n (1 : Γ) = List.range n := by
-  have h := tab_one_toArray (Γ := Γ) (n := n)
-  have := congrArg Array.toList h
-  simpa [idTab] using this
-
-theorem eq_of_tab_eq [FaithfulSMul Γ (Fin n)] {x y : Γ} (h : tab n x = tab n y) : x = y := by
-  have hxy : ∀ b < n, act n x b = act n y b := fun b _ => by unfold act; rw [h]
-  have h1 : x⁻¹ * y = 1 := by
-    apply base_of_faithful (n := n)
-    intro b hb
-    have hbn := List.mem_range.mp hb
-    rw [act_mul _ _ hbn, ← hxy b hbn, ← act_mul _ _ hbn, inv_mul_cancel, act_one hbn]
-  calc x = x * (x⁻¹ * y) := by rw [h1, mul_one]
-    _ = y := by group
-
 theorem tab_injective [FaithfulSMul Γ (Fin n)] : Function.Injective (tab (Γ := Γ) n) :=
-  fun _ _ h => eq_of_tab_eq h
+  fun _ _ h => KC.ConjCount.eq_of_tab h
 
 theorem comm_of_tab [FaithfulSMul Γ (Fin n)] {x y : Γ}
     (h : compTab (tab n x) (tab n y) = compTab (tab n y) (tab n x)) : x * y = y * x := by
-  apply eq_of_tab_eq (n := n)
+  apply KC.ConjCount.eq_of_tab (n := n)
   rw [tab_mul, tab_mul]
   exact h
 

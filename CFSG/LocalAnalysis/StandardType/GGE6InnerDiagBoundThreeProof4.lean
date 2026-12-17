@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGE6InnerDiagBoundThreeProof3
 public import CFSG.LocalAnalysis.StandardType.GGTableBE6ThreeEndCount
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -158,7 +160,7 @@ theorem exists_normalized_two_of_le_hatGroup [Finite K] [CharP K 2] (h3 : 3 ∣ 
   have := Fact.mk Nat.prime_three
   have : Finite (hatGroup .E6 K) := finite_hatGroup
   obtain ⟨c, hc⟩ := TableBF4.exists_conj_le_of_not_dvd_index Nat.prime_three
-    (not_three_dvd_index_xHat h3) (TableB.isPGroup_of_isElemAbelian hW)
+    (not_three_dvd_index_xHat h3) (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hW)
   set W' := W.map (MulAut.conj c).toMonoidHom with hW'
   set E : Subgroup (ModGL .E6 K) := W'.map (hatGroup .E6 K).subtype with hEdef
   have hEX : E ≤ xHat .E6 K modelHomE6.range := by

@@ -5,6 +5,7 @@ public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -56,12 +57,6 @@ theorem isHerm_hAct (hσσ : ∀ x, σ (σ x) = x) (P : Matrix (Fin 2) (Fin 2) K
   rw [Matrix.map_mul, Matrix.map_mul, e, Matrix.transpose_mul, Matrix.transpose_mul,
     Matrix.transpose_transpose, hX]
   simp only [Matrix.mul_assoc]
-
-theorem triple_apply (A X B : Matrix (Fin 2) (Fin 2) K) (i j : Fin 2) :
-    (A * X * Bᵀ) i j = A i 0 * X 0 0 * B j 0 + A i 0 * X 0 1 * B j 1 +
-      A i 1 * X 1 0 * B j 0 + A i 1 * X 1 1 * B j 1 := by
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply]
-  ring
 
 theorem hAct_apply (P X : Matrix (Fin 2) (Fin 2) K) (i j : Fin 2) :
     hAct σ P X i j = P i 0 * X 0 0 * σ (P j 0) + P i 0 * X 0 1 * σ (P j 1) +

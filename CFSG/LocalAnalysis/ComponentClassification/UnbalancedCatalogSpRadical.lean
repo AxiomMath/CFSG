@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpCommon
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogEvenSymplectic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.BilinearMap
 
 public noncomputable section
 
@@ -16,18 +19,6 @@ namespace SpChain
 section Abstract
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {B : LinearMap.BilinForm K V}
-
-theorem exists_pair_eq_one (hBn : ∀ a : V, (∀ x, B x a = 0) → a = 0) {w : V} (hw : w ≠ 0) :
-    ∃ x, B x w = 1 := by
-  obtain ⟨x, hx⟩ : ∃ x, B x w ≠ 0 := by
-    by_contra! h
-    exact hw (hBn w h)
-  exact ⟨(B x w)⁻¹ • x, by rw [map_smul, LinearMap.smul_apply, smul_eq_mul, inv_mul_cancel₀ hx]⟩
-
-theorem eq_one_of_mul_self_eq_one [CharP K 2] {c : K} (h : c * c = 1) : c = 1 := by
-  have h2 : (c - 1) * (c - 1) = 0 := by
-    linear_combination h + (1 - c) * (CharTwo.two_eq_zero : (2 : K) = 0)
-  exact sub_eq_zero.mp (mul_self_eq_zero.mp h2)
 
 theorem eq_of_forall_smul_eq [CharP K 2] (hBn : ∀ a : V, (∀ x, B x a = 0) → a = 0) {u w : V}
     (hw : w ≠ 0) (h : ∀ x, B x u • u = B x w • w) : u = w := by
@@ -44,7 +35,7 @@ theorem eq_of_forall_smul_eq [CharP K 2] (hBn : ∀ a : V, (∀ x, B x a = 0) �
     have h3 : (1 - B x u * B x u) • u = 0 := by
       rw [sub_smul, one_smul, ← h2, sub_self]
     exact (sub_eq_zero.mp ((smul_eq_zero.mp h3).resolve_right hu)).symm
-  rw [hwu, eq_one_of_mul_self_eq_one hc, one_smul]
+  rw [hwu, eq_one_of_mul_self_charTwo hc, one_smul]
 
 theorem mem_span_of_forall_add_eq_zero (hBn : ∀ a : V, (∀ x, B x a = 0) → a = 0) {w x : V}
     (hw : w ≠ 0) (h : ∀ v, B v x • w + B v w • x = 0) : x ∈ K ∙ w := by

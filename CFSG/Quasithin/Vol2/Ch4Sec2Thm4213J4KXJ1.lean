@@ -86,31 +86,8 @@ theorem false_of_E9_elt {Q : Type} [Group Q] [Finite Q] {H A : Subgroup Q} {p : 
     rw [hc.mul_pow, hA.2 _ x.1.2, hpow _ x.2.2, one_mul]
   have hRel : CFSG.Open.IsElemAbelian 3 R :=
     ⟨⟨⟨fun x y => Subtype.ext (hRcomm x.1 x.2 y.1 y.2)⟩⟩, hRexp⟩
-  have hk := le_pRank_of_elemAbelian_card (k := 3) hRH hRel (by rw [hRc]; norm_num)
+  have hk := LocalAnalysis.GLTheoremA.u6_le_pRank (k := 3) hRH hRel (by rw [hRc]; norm_num)
   omega
-
-theorem mem_sup_decomp {Γ : Type} [Group Γ] {J J' : Subgroup Γ}
-    (hcomm : ∀ j ∈ J, ∀ j' ∈ J', j * j' = j' * j) {x : Γ} (hx : x ∈ J ⊔ J') :
-    ∃ j ∈ J, ∃ j' ∈ J', x = j * j' := by
-  let S : Subgroup Γ :=
-    { carrier := {y | ∃ j ∈ J, ∃ j' ∈ J', y = j * j'}
-      mul_mem' := by
-        rintro _ _ ⟨j1, hj1, j1', hj1', rfl⟩ ⟨j2, hj2, j2', hj2', rfl⟩
-        refine ⟨j1 * j2, J.mul_mem hj1 hj2, j1' * j2', J'.mul_mem hj1' hj2', ?_⟩
-        calc j1 * j1' * (j2 * j2') = j1 * (j1' * j2) * j2' := by group
-          _ = j1 * (j2 * j1') * j2' := by rw [← hcomm j2 hj2 j1' hj1']
-          _ = j1 * j2 * (j1' * j2') := by group
-      one_mem' := ⟨1, J.one_mem, 1, J'.one_mem, by group⟩
-      inv_mem' := by
-        rintro _ ⟨j, hj, j', hj', rfl⟩
-        refine ⟨j⁻¹, J.inv_mem hj, j'⁻¹, J'.inv_mem hj', ?_⟩
-        have hc : Commute j j' := hcomm j hj j' hj'
-        rw [mul_inv_rev]
-        exact (Commute.inv_inv hc).eq.symm }
-  have hle : J ⊔ J' ≤ S := by
-    refine sup_le (fun j hj => ⟨j, hj, 1, J'.one_mem, by group⟩)
-      (fun j' hj' => ⟨1, J.one_mem, j', hj', by group⟩)
-  exact hle hx
 
 end CFSG.Quasithin.H13.Ch4.J4KX
 

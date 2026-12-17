@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.CentScan
 public import CFSG.Certificates.Kernel.L34ScanSound
 import CFSG.Certificates.Kernel.L34KSnd.Tab
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -35,11 +36,11 @@ theorem centralOK_of {N m : Nat} {T CP : Nat → Nat} {gs : Array Tab} (hsz : sz
   rw [CFSG.KS.BfsReplay.allBelow_iff, size_pts]
   intro i hi
   have hx := hT i hi
-  rw [pts_get' hi, commAll_gs hx hg hgs hc, idTab_unpack' hsz,
+  rw [L34Inv.pts_get' hi, commAll_gs hx hg hgs hc, PEnum.idTab_unpack hsz,
     beq_unpack hx (canon_pidn hsz)]
   have h' := h i hi
   unfold centIdK at h'
-  rwa [orB_eq, notB_eq] at h'
+  rwa [HeAutK.oB_eq, O8.PA.ctNotB_eq] at h'
 
 theorem offOK_of {N m s : Nat} {T CP : Nat → Nat} {gs : Array Tab}
     (hT : ∀ i < N, canonK n w (mask w) (n * w) (T i) = true)
@@ -54,10 +55,10 @@ theorem offOK_of {N m s : Nat} {T CP : Nat → Nat} {gs : Array Tab}
   rw [CFSG.KS.BfsReplay.allBelow_iff, size_pts]
   intro i hi
   have hx := hT i hi
-  rw [pts_get' hi, comp_unpack' hs hx, commAll_gs (canonK_pcomp hs hx) hg hgs hc]
+  rw [L34Inv.pts_get' hi, KD.LQT.HO.comp_unp hs hx, commAll_gs (canonK_pcomp hs hx) hg hgs hc]
   have h' := h i hi
   unfold offK at h'
-  rwa [notB_eq] at h'
+  rwa [O8.PA.ctNotB_eq] at h'
 
 end CFSG.KC.CentScan
 

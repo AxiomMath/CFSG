@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Dihedral.Glauberman.DicksonMaxConditions
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -67,23 +70,6 @@ section Borel
 
 variable {F : Type} [Field F]
 
-theorem unipotent_le_borel : unipotent F ≤ borel F := by
-  rintro x ⟨A, ⟨h1, -, -⟩, rfl⟩
-  exact ⟨A, h1, rfl⟩
-
-theorem splitTorus_le_borel : splitTorus F ≤ borel F := by
-  rintro x ⟨A, ⟨-, h2⟩, rfl⟩
-  exact ⟨A, h2, rfl⟩
-
-theorem unip_pow (t : F) (n : ℕ) : unip t ^ n = unip ((n : F) * t) := by
-  induction n with
-  | zero => rw [pow_zero, Nat.cast_zero, zero_mul, unip_zero]
-  | succ n ih =>
-    rw [pow_succ, ih, ← unip_add]
-    congr 1
-    push_cast
-    ring
-
 theorem isElementaryAbelian_unipotent {p : ℕ} [CharP F p] : IsElementaryAbelian p (unipotent F) :=
   { toIsMulCommutative := ⟨⟨fun a b => Subtype.ext (unipotent_mul_comm a.2 b.2)⟩⟩
     exponent_dvd_p := by
@@ -115,13 +101,13 @@ theorem borel_structure (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2) :
   have hF2 := ringChar_ne_two hF hp2
   have h2 := Ring.two_ne_zero hF2
   have hq : Fintype.card F = p ^ f := by rw [← Nat.card_eq_fintype_card, hF]
-  have hf0 : f ≠ 0 := BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := huppert_II_8_27_field_exponent_ne_zero hF
   have hodd : Odd (p ^ f) := (hp'.odd_of_ne_two hp2).pow
   have hEcard : Nat.card ((unipotent F).subgroupOf (borel F)) = p ^ f := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe unipotent_le_borel).toEquiv,
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe GH74.GLS.IVK.L2Borel.unipotent_le_borel).toEquiv,
       card_unipotent h2, hq]
   have hCcard : Nat.card ((splitTorus F).subgroupOf (borel F)) = (p ^ f - 1) / 2 := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe splitTorus_le_borel).toEquiv,
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe GH74.GLS.IVK.L2Borel.splitTorus_le_borel).toEquiv,
       card_splitTorus_eq hF2, hq]
   have hBcard : Nat.card (borel F) = p ^ f * ((p ^ f - 1) / 2) := by
     have h := card_borel h2 (F := F)
@@ -137,11 +123,11 @@ theorem borel_structure (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2) :
   have hcomp := Subgroup.isComplement'_of_coprime (by rw [hEcard, hCcard, hBcard]) hcop
   have := isElementaryAbelian_unipotent (F := F) (p := p)
   have := splitTorus_isCyclic (F := F)
-  refine ⟨_, _, unipotent_subgroupOf_normal h2, IsElementaryAbelian.subgroupOf unipotent_le_borel,
-    hEcard, isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe splitTorus_le_borel).symm
+  refine ⟨_, _, unipotent_subgroupOf_normal h2, IsElementaryAbelian.subgroupOf GH74.GLS.IVK.L2Borel.unipotent_le_borel,
+    hEcard, isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe GH74.GLS.IVK.L2Borel.splitTorus_le_borel).symm
       (MulEquiv.surjective _), hCcard, hcomp.disjoint, hcomp.sup_eq_top, ?_⟩
   intro c hc hcx
-  have hx : mk (unip (1 : F)) ∈ borel F := unipotent_le_borel (mk_unip_mem_unipotent 1)
+  have hx : mk (unip (1 : F)) ∈ borel F := GH74.GLS.IVK.L2Borel.unipotent_le_borel (mk_unip_mem_unipotent 1)
   have hcomm := hcx ⟨_, hx⟩ (show mk (unip (1 : F)) ∈ unipotent F from mk_unip_mem_unipotent 1)
   have hc' : (c : PSL(2, F)) ∈ splitTorus F := hc
   have hcop' : Nat.Coprime (orderOf (c : PSL(2, F))) p := by
@@ -420,7 +406,7 @@ theorem exists_isCoatom
       unfold Nat.ModEq
       subst hf
       rw [pow_one]
-      exact sq_mod_sixteen_of_mod_eight' (by unfold Nat.ModEq at h8; omega)
+      exact sq_mod_sixteen_of_mod_eight (by unfold Nat.ModEq at h8; omega)
     obtain ⟨H, ⟨e⟩⟩ := hB.2.2.2.2.2.2.1 h16
     exact ⟨H, isCoatom_of_mulEquiv_permFour hF hp2 hq5 hf e, ⟨e⟩⟩
 

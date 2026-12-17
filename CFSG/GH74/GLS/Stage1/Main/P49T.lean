@@ -18,16 +18,6 @@ section Abstract
 
 variable {X : Type} [Group X]
 
-theorem sq_of_four {U : Subgroup X} (hU : IVK.IsFourSubgroup U) {x : X} (hx : x ∈ U) :
-    x * x = 1 := by
-  have := hU.1
-  simpa [pow_two] using elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := U) x hx
-
-theorem comm_of_four {U : Subgroup X} (hU : IVK.IsFourSubgroup U) {x y : X} (hx : x ∈ U)
-    (hy : y ∈ U) : x * y = y * x := by
-  have := hU.1.toIsMulCommutative
-  exact congrArg Subtype.val (IsMulCommutative.is_comm.comm (⟨x, hx⟩ : ↥U) ⟨y, hy⟩)
-
 theorem three_cycle {U : Subgroup X} (hU : IVK.IsFourSubgroup U) {a b : X}
     (ha : ∀ x ∈ U, a * x * a⁻¹ ∈ U) (hb : ∀ x ∈ U, b * x * b⁻¹ ∈ U) (hb2 : b * b = 1)
     (hnt : ∃ x ∈ U, a * x * a⁻¹ ≠ x)
@@ -54,7 +44,7 @@ theorem three_cycle {U : Subgroup X} (hU : IVK.IsFourSubgroup U) {a b : X}
     (CFSG.QuasithinUnique.Unc25Small.mem_klein_iff hU.2 hsq hw0 hu1U hw01 hu11 hwu x).1 hx
   have hw0inv : w0⁻¹ = w0 := inv_eq_of_mul_eq_one_right (hsq w0 hw0)
   have hu1inv : u1⁻¹ = u1 := inv_eq_of_mul_eq_one_right (hsq u1 hu1U)
-  have hcomm : w0 * u1 = u1 * w0 := comm_of_four hU hw0 hu1U
+  have hcomm : w0 * u1 = u1 * w0 := Stage2.Signalizer.Odd87.comm_of_mem_four hU hw0 hu1U
   have hau1 : a * u1 * a⁻¹ ≠ u1 := by
     intro h
     obtain ⟨x, hxU, hx⟩ := hnt
@@ -166,7 +156,7 @@ theorem transport49 {h₀ t t' : G} (hz : IsConj z h₀) (hU4 : IVK.IsFourSubgro
   obtain ⟨c, hc⟩ := isConj_iff.1 hz
   set U' := conjugate U c with hU'
   have hU'4 : IVK.IsFourSubgroup U' := isFour_conjugate c hU4
-  have hmemU' : ∀ x, x ∈ U' ↔ c * x * c⁻¹ ∈ U := fun x => mem_conjugate_iff
+  have hmemU' : ∀ x, x ∈ U' ↔ c * x * c⁻¹ ∈ U := fun x => ASVolI.ChIJK.burnsideI2BN_mem_conjugate
   set a := c⁻¹ * t * c with ha_def
   set b := c⁻¹ * t' * c with hb_def
   have hsq : ∀ s : G, orderOf s = 2 → s * s = 1 := fun s hs => by

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalEvenUni
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalEvenOrthogonalComponents
 public import CFSG.LocalAnalysis.ComponentInitial.EscapingBlockQuotient
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -14,22 +15,6 @@ namespace CFSG.ComponentClassification.OutcomeLocal
 open Subgroup CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.ComponentClassification
 
-theorem map_centralizer_mulEquiv {T X : Type*} [Group T] [Group X] (e : T ≃* X) (u : T) :
-    (centralizer ({u} : Set T)).map e.toMonoidHom = centralizer ({e u} : Set X) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hx
-    rw [mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-    exact hx.map e.toMonoidHom
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [mem_centralizer_singleton_iff] at hy
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hy.eq
-
 theorem no_component_centralizer_of_mulEquiv {T X : Type*} [Group T] [Group X] (e : T ≃* X)
     (hX : ∀ x : X, orderOf x = 2 → ∀ B : Subgroup (centralizer ({x} : Set X)),
       ¬ CFSG.IsComponent B)
@@ -37,7 +22,7 @@ theorem no_component_centralizer_of_mulEquiv {T X : Type*} [Group T] [Group X] (
     ¬ CFSG.IsComponent B := by
   let ec : centralizer ({u} : Set T) ≃* centralizer ({e u} : Set X) :=
     ((centralizer ({u} : Set T)).equivMapOfInjective e.toMonoidHom e.injective).trans
-      (MulEquiv.subgroupCongr (map_centralizer_mulEquiv e u))
+      (MulEquiv.subgroupCongr (map_centralizer_singleton_eq e u))
   intro hB
   exact hX (e u) ((orderOf_injective e.toMonoidHom e.injective u).trans hu) _
     (((CFSG.LocalCores.component_isomorphism ec).1 B).mp hB)

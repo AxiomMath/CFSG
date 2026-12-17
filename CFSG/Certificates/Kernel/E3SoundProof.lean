@@ -13,28 +13,25 @@ public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Co3IdentRigidCheckInputs
 public import Certificates.Data.Kernel.E3
 import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
 import CFSG.Sporadic.Schreier.MathieuOddCoreWords
+import CFSG.Init.Data.List.Control
+import CFSG.Init.Data.Range.Lemmas
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 namespace CFSG.KC.E3
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.Fendel CFSG.KC.Child3
 open CFSG.Monster.B.Co2.Native CFSG.EvenSmallLie.SympSix.Co3Ident
 open CFSG.KS.KeyBfsG
-open CFSG.KS.KeyBfs (forIn_range'_yield push_lt push_eq)
 
 abbrev Cn3 (X : ℕ) : Prop := canonK 276 9 (mask 9) (276 * 9) X = true
-
-theorem strictB_e3 (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 theorem unpack_get3 (P : ℕ) {p : ℕ} (hp : p < 276) : (unpack 276 9 P)[p]! = pg 9 (mask 9) P p := by
   rw [unpack, getElem!_pos _ p (by simpa using hp), Array.getElem_ofFn]
 
 theorem pg_lt3 {P : ℕ} (h : Cn3 P) {p : ℕ} (hp : p < 276) : pg 9 (mask 9) P p < 276 :=
   Nat.blt_eq.mp (allN_spec (range_of_canonK h) p hp)
-
-theorem compA_get3 (t u : Array ℕ) {p : ℕ} (hp : p < 276) : (compA 276 t u)[p]! = t[u[p]!]! := by
-  unfold compA
-  rw [getElem!_pos _ p (by rw [Array.size_ofFn]; exact hp), Array.getElem_ofFn]
 
 theorem cmp3 {p q : ℕ} (hp : Cn3 p) (hq : Cn3 q) :
     compA 276 (unpack 276 9 p) (unpack 276 9 q) = unpack 276 9 (pc p q) :=
@@ -56,22 +53,6 @@ theorem conj3 {g X gi : ℕ} (hg : Cn3 g) (hX : Cn3 X) (hgi : Cn3 gi) :
     compA 276 (unpack 276 9 g) (compA 276 (unpack 276 9 X) (unpack 276 9 gi)) =
       unpack 276 9 (pc (pc g X) gi) := by
   rw [assoc3 _ _ hgi, cmp3 hg hX, cmp3 (CFSG.KC.Co3Bfs.canon_pc hg hX) hgi]
-
-theorem lexLtK_iff3 (a b c d : ℕ) : lexLtK a b c d = true ↔ a < c ∨ (a = c ∧ b < d) := by
-  have e1 : Nat.blt a c = decide (a < c) :=
-    Bool.eq_iff_iff.mpr (by rw [Nat.blt_eq, decide_eq_true_iff])
-  have e2 : Nat.beq a c = decide (a = c) :=
-    Bool.eq_iff_iff.mpr (by rw [Nat.beq_eq, decide_eq_true_iff])
-  have e3 : Nat.blt b d = decide (b < d) :=
-    Bool.eq_iff_iff.mpr (by rw [Nat.blt_eq, decide_eq_true_iff])
-  unfold lexLtK
-  rw [e1, e2, e3]
-  by_cases p : a < c <;> by_cases q : a = c <;> by_cases r : b < d <;> simp [p, q, r]
-
-theorem lget_eq3 : ∀ (L : List ℕ) (i : ℕ), lget L i = L.getD i 0
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: L, i + 1 => lget_eq3 L i
 
 theorem offR_facts3 {N : ℕ} : ∀ (CS : List ℕ) (s : ℕ) (O : List ℕ),
     List.rec (motive := fun _ => ℕ → List ℕ → Bool)
@@ -103,17 +84,6 @@ theorem sum_take_succ3 (CS : List ℕ) {i : ℕ} (hi : i < CS.length) :
     (CS.take (i + 1)).sum = (CS.take i).sum + lget CS i := by
   rw [List.sum_take_succ _ _ hi, lget_eq3, List.getD_eq_getElem _ _ hi]
 
-theorem sum_take_mono3 (CS : List ℕ) {a b : ℕ} (h : a ≤ b) :
-    (CS.take a).sum ≤ (CS.take b).sum := by
-  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le h
-  rw [List.take_add, List.sum_append]
-  omega
-
-theorem sum_take_le3 (CS : List ℕ) (a : ℕ) : (CS.take a).sum ≤ CS.sum := by
-  conv_rhs => rw [← List.take_append_drop a CS]
-  rw [List.sum_append]
-  omega
-
 theorem forIn_sim2 {β γ : Type} : ∀ (n s : ℕ) (Rl : ℕ → β → γ → Prop)
     (f : ℕ → β → Id (ForInStep β)) (g : ℕ → γ → Id (ForInStep γ)),
     (∀ i < n, ∀ b c, Rl i b c → ∃ b' c', f (s + i) b = pure (ForInStep.yield b') ∧
@@ -128,11 +98,6 @@ theorem forIn_sim2 {β γ : Type} : ∀ (n s : ℕ) (Rl : ℕ → β → γ → 
       obtain ⟨b'', c'', e1, e2, e3⟩ := h (i + 1) (by omega) b c hr
       have e : s + 1 + i = s + (i + 1) := by omega
       exact ⟨b'', c'', by rw [e]; exact e1, by rw [e]; exact e2, e3⟩) b' c' h1
-
-theorem fr {β : Type} (n : ℕ) (init : β) (f : ℕ → β → Id (ForInStep β)) :
-    forIn [:n] init f = forIn (List.range' 0 n) init f := by
-  simp only [Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size, Nat.sub_zero,
-    Nat.add_sub_cancel, Nat.div_one]
 
 def bodyI (L G : Array (Array ℕ)) (idx : Array ℕ → ℕ) (k : ℕ) (pc : ℕ × Array ℕ) (i : ℕ)
     (__s : Array ℕ × Array ℕ × Array Bool × Array (ℕ × Array ℕ)) :
@@ -255,7 +220,7 @@ theorem bodyH_eq (L G : Array (Array ℕ)) (idx : Array ℕ → ℕ) (k x : ℕ)
             (bodyI L G idx k s.2.2.2.1[s.2.2.2.2]!))).2.2.2, s.2.2.2.2 + 1))
       else pure (ForInStep.yield (s.1, s.2.1, s.2.2.1, s.2.2.2.1, s.2.2.2.2)) := by
   unfold bodyH
-  simp only [fr]
+  simp only [forIn_rngS]
   rfl
 
 def runC (L G : Array (Array ℕ)) (idx : Array ℕ → ℕ) (k j : ℕ) (ck ci : Array ℕ)
@@ -271,7 +236,7 @@ theorem bodyO_eq (L G : Array (Array ℕ)) (idx : Array ℕ → ℕ) (tst : Arra
           (runC L G idx s.1.size j s.2.1 s.2.2.1 s.2.2.2).2.2.1))
       else pure (ForInStep.yield (s.1, s.2.1, s.2.2.1, s.2.2.2)) := by
   unfold bodyO
-  simp only [fr]
+  simp only [forIn_rngS]
   rfl
 
 theorem classDataN_eq (L G : Array (Array ℕ)) (idx : Array ℕ → ℕ) (tst : Array ℕ → Bool) :
@@ -283,7 +248,7 @@ theorem classDataN_eq (L G : Array (Array ℕ)) (idx : Array ℕ → ℕ) (tst :
         (Id.run (forIn (List.range' 0 4608) ((#[] : Array ℕ), Array.replicate 4608 0,
           Array.replicate 4608 0, Array.replicate 4608 false) (bodyO L G idx tst))).2.2.1) := by
   unfold classDataN
-  simp only [fr, Id.run, bind, pure]
+  simp only [forIn_rngS, Id.run, bind, pure]
 
 section Inner
 
@@ -381,7 +346,7 @@ theorem inner_step (R : GRec Prod.fst (stE L G idx) 3 (j, idA 276) j cnt (3 * cn
       have hm : g.1.size < cnt := by omega
       have hyT : stE L G idx i (T h) = T g.1.size := by
         have := (hget' g.1.size (by rw [Array.size_push]; omega) hm).1
-        rwa [push_eq] at this
+        rwa [BfsReplay.push_eq] at this
       have hyj : (stE L G idx i (T h)).1 ≠ j := by
         intro e
         rw [e, hj0] at hnc
@@ -593,8 +558,6 @@ theorem ciF_not {CS OFF : List ℕ} {CI CV MI : ℕ → ℕ} {N x : ℕ} (h : ¬
   unfold ciF
   rw [Bool.eq_false_iff.2 fun e => h (Nat.blt_eq.mp e)]
 
-theorem lit_get0 {α : Type} [Inhabited α] (a : α) : (#[a] : Array α)[0]! = a := rfl
-
 theorem arr_eq3 {α : Type} [Inhabited α] {A : Array α} {c : ℕ} {f : ℕ → α}
     (hs : A.size = c) (he : ∀ i < c, A[i]! = f i) :
     A = Array.ofFn (n := c) fun k => f k.val := by
@@ -613,7 +576,6 @@ namespace CFSG.KC.E3
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.Fendel CFSG.KC.Child3
 open CFSG.Monster.B.Co2.Native CFSG.EvenSmallLie.SympSix.Co3Ident
 open CFSG.KS.KeyBfsG
-open CFSG.KS.KeyBfs (forIn_range'_yield push_lt push_eq)
 
 theorem classData_rec {L G : Array (Array ℕ)} {idx : Array ℕ → ℕ} {tst : Array ℕ → Bool}
     {E GP GIP TB CI M PA LB CC CV K MI : ℕ → ℕ} {CS OFF : List ℕ} {N : ℕ}
@@ -647,7 +609,7 @@ theorem classData_rec {L G : Array (Array ℕ)} {idx : Array ℕ → ℕ} {tst :
     intro p hp
     have h := hpos p hp
     unfold cdPosK at h
-    simp only [strictB_e3] at h
+    simp only [C690.gcSB] at h
     obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h
     obtain ⟨h2, h⟩ := (bAnd_iff _ _).1 h
     obtain ⟨h3, h⟩ := (bAnd_iff _ _).1 h
@@ -669,18 +631,18 @@ theorem classData_rec {L G : Array (Array ℕ)} {idx : Array ℕ → ℕ} {tst :
   have hend : ∀ c < CS.length, lget OFF c + lget CS c ≤ N := by
     intro c hc
     rw [hOFF c hc, ← sum_take_succ3 CS hc, ← hsum]
-    exact sum_take_le3 CS _
+    exact sum_take_le CS _
   have huniq : ∀ c < CS.length, ∀ c' < CS.length, ∀ p, lget OFF c ≤ p →
       p < lget OFF c + lget CS c → lget OFF c' ≤ p → p < lget OFF c' + lget CS c' → c = c' := by
     intro c hc c' hc' p h1 h2 h1' h2'
     rw [hOFF c hc] at h1 h2
     rw [hOFF c' hc'] at h1' h2'
     rcases Nat.lt_trichotomy c c' with hlt | heq | hgt
-    · have := sum_take_mono3 CS (Nat.succ_le_of_lt hlt)
+    · have := sum_take_mono CS (Nat.succ_le_of_lt hlt)
       rw [sum_take_succ3 CS hc] at this
       omega
     · exact heq
-    · have := sum_take_mono3 CS (Nat.succ_le_of_lt hgt)
+    · have := sum_take_mono CS (Nat.succ_le_of_lt hgt)
       rw [sum_take_succ3 CS hc'] at this
       omega
   have hpart : ∀ c < CS.length, ∀ i < lget CS c,
@@ -731,7 +693,7 @@ theorem classData_rec {L G : Array (Array ℕ)} {idx : Array ℕ → ℕ} {tst :
         exact ht
       rw [hb] at h2
       dsimp only at h2
-      rw [strictB_e3] at h2
+      rw [C690.gcSB] at h2
       obtain ⟨m1, h2⟩ := (bAnd_iff _ _).1 h2
       obtain ⟨m2, m3⟩ := (bAnd_iff _ _).1 h2
       exact ⟨Nat.blt_eq.mp m1, Nat.eq_of_beq_eq_true m2, Nat.le_of_ble_eq_true m3⟩
@@ -795,7 +757,7 @@ theorem classData_rec {L G : Array (Array ℕ)} {idx : Array ℕ → ℕ} {tst :
       have hb1 : Nat.blt (Nat.succ i) (lget CS c) = true := Nat.blt_eq.mpr (by omega)
       rw [hb0, hb1] at a8
       dsimp only at a8
-      have hl := (lexLtK_iff3 _ _ _ _).1 a8
+      have hl := (Co3Bfs.lex_iff _ _ _ _).1 a8
       obtain ⟨-, l1, -⟩ := ST i hi0 (by omega)
       obtain ⟨-, l2, -⟩ := ST (i + 1) (by omega) hi
       have hne : i ≠ 0 := by omega
@@ -820,7 +782,7 @@ theorem classData_rec {L G : Array (Array ℕ)} {idx : Array ℕ → ℕ} {tst :
       have h := a9 _ hi
       rw [hk, hci] at h
       unfold cloPos at h
-      rw [strictB_e3] at h
+      rw [C690.gcSB] at h
       simp only [Nat.add_eq, Nat.mul_eq] at h
       dsimp only
       generalize K (3 * (lget OFF c + e / 3) + e % 3) = q at h ⊢
@@ -847,7 +809,7 @@ theorem classData_rec {L G : Array (Array ℕ)} {idx : Array ℕ → ℕ} {tst :
           simp only [hq0, ↓reduceIte]
           obtain ⟨-, hlb, -⟩ := ST q (by omega) hql
           cases hx : lexLtK (e / 3) (e % 3) (PA (lget OFF c + q)) (LB (lget OFF c + q))
-          · have := (lexLtK_iff3 _ _ _ _).not.1 (by rw [hx]; exact Bool.false_ne_true)
+          · have := (Co3Bfs.lex_iff _ _ _ _).not.1 (by rw [hx]; exact Bool.false_ne_true)
             omega
           · rw [hx] at c3
             dsimp only at c3
@@ -1078,10 +1040,10 @@ theorem sigmaTab_tree {P L : Array ℕ} {Y : Array (Array ℕ)} {PP LL YP DD : �
         have hm : 1 + n < 4608 := by omega
         obtain ⟨hp, hl, -⟩ := hs _ hm0 hm
         rcases Nat.lt_or_ge i (n + 1) with a | a
-        · rw [push_lt (by rw [hT.1]; exact a)]
+        · rw [ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt (by rw [hT.1]; exact a)]
           exact hT.2 i a
         · have ei : i = T.size := by rw [hT.1]; omega
-          rw [ei, push_eq, hP _ hm, hL _ hm, hT.2 (PP (1 + n)) (by omega), hY _ hl,
+          rw [ei, BfsReplay.push_eq, hP _ hm, hL _ hm, hT.2 (PP (1 + n)) (by omega), hY _ hl,
             cmp3 (hc (PP (1 + n)) (by omega)) (hYc _ hl), ← hstep _ hm0 hm, ← ei]
           have e2 : 1 + n = i := by omega
           rw [e2])
@@ -1090,7 +1052,7 @@ theorem sigmaTab_tree {P L : Array ℕ} {Y : Array (Array ℕ)} {PP LL YP DD : �
       subst this
       have e0 : treeP PP LL YP 0 0 = pidn 276 9 := rfl
       rw [hD0, e0, hid]
-      exact lit_get0 _⟩
+      exact singleton_get _⟩
   rw [e]
   exact arr_eq3 (c := 4608) (f := fun i => unpack 276 9 (treeP PP LL YP (DD i) i)) inv.1 inv.2
 

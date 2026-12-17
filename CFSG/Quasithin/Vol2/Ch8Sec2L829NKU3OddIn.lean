@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKDefs
 public import CFSG.Goldschmidt.Steps.Rank2List
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -57,18 +58,6 @@ end Matrices
 section Order
 
 variable {K : Type} [Field K]
-
-theorem u3odd_exists_unit [Finite K] {q : ℕ} (hq : 2 ≤ q) (hK : Nat.card K = q ^ 2) :
-    ∃ a : Kˣ, orderOf a = q + 1 := by
-  have hcard : Nat.card Kˣ = (q + 1) * (q - 1) := by
-    rw [Nat.card_units, hK, ← Nat.sq_sub_sq, one_pow]
-  obtain ⟨μ, hμ⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := Kˣ)
-  have hdvd : q - 1 ∣ orderOf μ := by
-    rw [hμ, hcard]
-    exact dvd_mul_left _ _
-  refine ⟨μ ^ (q - 1), ?_⟩
-  rw [orderOf_pow_of_dvd (by omega) hdvd, hμ, hcard,
-    Nat.mul_div_cancel (q + 1) (show 0 < q - 1 by omega)]
 
 theorem u3odd_order_pair [Finite K] {q : ℕ} (hq : Odd q) (hq5 : 5 ≤ q)
     (hK : Nat.card K = q ^ 2) :

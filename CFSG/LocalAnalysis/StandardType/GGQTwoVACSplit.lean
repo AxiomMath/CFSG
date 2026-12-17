@@ -70,7 +70,7 @@ theorem ggQTwoK1_of_eq {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgrou
     GGQTwoK1 p B Bs x D J := by
   intro y K hnbr b hb hbK
   have hN : Bs ≤ Subgroup.normalizer (K : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn (hS.1.2.2.1.2 y K hnbr)
+    ggInnerDiagOn_le_normalizer (hS.1.2.2.1.2 y K hnbr)
   exact (hnbr.1.2.2.2.2.2 b).mp ⟨by rw [hB]; exact hb, hN hb, hbK⟩
 
 end CFSG.StandardType

@@ -14,10 +14,6 @@ theorem exists_odd_two_mul_card_of_hasL2Model {H : Type} [Group H] (h : HasL2Mod
   obtain ⟨p, f, hp, hf, hodd, hL⟩ := h
   exact ⟨p ^ f, hodd, C3.Layer1.Bk.two_mul_card_of_hasL2Model_eq hodd ⟨p, f, hp, hf, rfl, hL⟩⟩
 
-theorem card_eq_of_lieModel_L34 {X : Type} [Group X] (h : LieModel X .PSL 3 2 2) :
-    Nat.card X = 20160 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_four (h.statedClassicalModel (by decide))
-
 theorem no_q_mul_sq_sub_one_eq_5040 (q : ℕ) (h : q * (q ^ 2 - 1) = 5040) : False := by
   have hq : q ≤ 18 := by
     by_contra hcon

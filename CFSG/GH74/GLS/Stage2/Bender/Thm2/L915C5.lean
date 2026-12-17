@@ -39,7 +39,7 @@ theorem caseC_false_of_tail (hNo : NoL3Overgroup) (hTail : Prop9_5Tail) (hC : Ct
   obtain ⟨J, n, hn, hJ, hJn, hOJ, hJK, hzJ, hA₁J, hLie, hAJ, hel, hcard⟩ := exists_caseC_J hC h hAE hcC
   have hO2' : pCore 2 ↥N = ⊥ := by
     have := hO2
-    rw [Op_eq_map, Subgroup.map_eq_bot_iff, Subgroup.ker_subtype] at this
+    rw [Final.Thm4.Op_eq, Subgroup.map_eq_bot_iff, Subgroup.ker_subtype] at this
     exact le_bot_iff.mp this
   have htrans := A1_transitive hC h hO2 hA₀ hJ hOJ hJK hzJ hcC
   have hPA : Op p M = A1 z M N p :=
@@ -54,7 +54,7 @@ theorem caseC_false_of_tail (hNo : NoL3Overgroup) (hTail : Prop9_5Tail) (hC : Ct
   have hzJG : z ∈ JG := ⟨⟨z, hzN⟩, hzJ, rfl⟩
   have hnoc : ∀ c ∈ JG, (∀ g ∈ JG, c * g = g * c) → c * c = 1 → c = 1 := noc_of_component hJ hO2'
   have hLieG : LieModel (↥JG ⧸ center ↥JG) .PSL 3 p n := by
-    refine Odd87.Transport.lieModel_of_mulEquiv ?_ hLie
+    refine LieModel.of_mulEquiv ?_ hLie
     exact QuotientGroup.congr (center ↥J) (center ↥JG)
       (J.equivMapOfInjective N.subtype N.subtype_injective) (Subgroup.map_center_eq _)
   have hPJ : Op p M ≤ JG := by
@@ -132,7 +132,7 @@ theorem prop9_5caseC_of_tail (hNo : NoL3Overgroup) (hTail : Prop9_5Tail) : Prop9
 
 theorem prop9_5core_of_43E_tail (h43E : Prop4_3E) (hNo : NoL3Overgroup) (hTail : Prop9_5Tail) :
     Prop9_5Core :=
-  prop9_5core_of_43E h43E ig_5_12_thm (prop9_5caseC_of_tail hNo hTail)
+  prop9_5core_of_43E h43E CFSG.GH74.GLS.Stage2.Bender.Thm2.IG512Proof.ig_5_12_thm (prop9_5caseC_of_tail hNo hTail)
 
 theorem lemma9_15_of_43E (h43E : Prop4_3E) (hNo : NoL3Overgroup) (hTail : Prop9_5Tail)
     (h911 : Prop9_11Core) : Lemma9_15 :=

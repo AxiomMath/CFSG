@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.E27.D4StepALeavesAuxH
 public import CFSG.RankThree.PartTwo.Sec4.E27.D4TwoLines
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3CoverGenBase
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -58,7 +60,7 @@ theorem layer_closure_of_plane
     D ≤ Subgroup.closure {l | l ∈ D ∧ ∃ y ∈ E,
       y ∉ Subgroup.zpowers (MulAut.conj x : MulAut K) ∧ y l = l} := by
   classical
-  have hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb => comm_of_isElemAbelian hE ha hb
+  have hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb => StandardType.a8nr_comm_of_mem hE ha hb
   have hmemC : ∀ c : K, c ∈ C ↔ c * x = x * c := by
     intro c
     rw [hC]
@@ -86,7 +88,7 @@ theorem layer_closure_of_plane
   have hxfix : ∀ y ∈ E, (y : MulAut K) x = x := by
     intro y hy
     apply hinj
-    have h1 := aut_mul_conj_eq y x
+    have h1 := aut_mul_conj y x
     have h2 := hEc y hy _ hxE
     have h3 : MulAut.conj (y x) * y = MulAut.conj x * y := by rw [← h1, h2]
     exact mul_right_cancel h3

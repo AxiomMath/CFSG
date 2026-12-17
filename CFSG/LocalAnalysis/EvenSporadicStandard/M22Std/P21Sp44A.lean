@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.P21Cent
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.A6Facts
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -10,16 +14,6 @@ namespace CFSG.EvenSporadicStandard.M22Std
 open Subgroup CFSG.EvenSporadicStandard.M24Std
 
 variable {G : Type} [Group G] [Finite G] {z : G} {Q : Type} [Group Q] [IsCyclic Q]
-
-theorem mul_comm_of_isCyclic (a b : Q) : a * b = b * a := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Q)
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 (hg a)
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 (hg b)
-  exact (Commute.zpow_zpow_self g m n).eq
-
-theorem mul_self_eq_one_z2 (ε : Multiplicative (ZMod 2)) : ε * ε = 1 := by
-  have h : ∀ x : ZMod 2, x + x = 0 := by decide
-  exact Multiplicative.toAdd.injective (h _)
 
 theorem sq_mem_alternatingGroup (σ : Equiv.Perm (Fin 6)) : σ * σ ∈ alternatingGroup (Fin 6) := by
   rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul]
@@ -40,7 +34,7 @@ theorem card_ker_eq_720 (π : G →* Q)
     · exfalso
       have hinj : Function.Injective (ψ.comp ι) := (MonoidHom.ker_eq_bot_iff _).1 h0
       have hc : ∀ a b : alternatingGroup (Fin 6), a * b = b * a := fun a b =>
-        hinj (by rw [map_mul, map_mul]; exact mul_comm_of_isCyclic _ _)
+        hinj (by rw [map_mul, map_mul]; exact LocalAnalysis.RankFourTheoremC.PEmpty.L6Delta.comm_of_isCyclic _ _)
       have hcen : Subgroup.center (alternatingGroup (Fin 6)) = ⊤ := by
         rw [eq_top_iff]
         intro a _
@@ -62,7 +56,7 @@ theorem card_ker_eq_720 (π : G →* Q)
       rw [h1]
       show _ = φ (φ.symm (1, σ * σ))
       rw [MulEquiv.apply_symm_apply]
-      exact Prod.ext (mul_self_eq_one_z2 ε) rfl
+      exact Prod.ext (z2_mul_self ε) rfl
     rw [← map_mul, hdd]
     exact hA _
   have hrange : Nat.card ψ.range ≤ 2 := by
@@ -133,7 +127,7 @@ theorem nonempty_ker_equiv_perm_six (π : G →* Q)
       have hmk : ψ (m : D) = 1 := MonoidHom.mem_ker.1 m.2
       rw [this] at hmk
       exact hz' hmk
-  have hcard : Nat.card ψ.ker = Nat.card (Equiv.Perm (Fin 6)) := by rw [h720, CResH4.card_perm_six]
+  have hcard : Nat.card ψ.ker = Nat.card (Equiv.Perm (Fin 6)) := by rw [h720, card_perm_six]
   exact ⟨MulEquiv.ofBijective θ ((Nat.bijective_iff_injective_and_card θ).2 ⟨hinj, hcard⟩)⟩
 
 

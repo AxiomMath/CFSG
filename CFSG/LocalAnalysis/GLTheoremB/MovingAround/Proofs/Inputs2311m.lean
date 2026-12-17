@@ -14,6 +14,8 @@ public import CFSG.LocalAnalysis.SolvableSignalizer.CoprimeAction
 public import CFSG.Quasithin.Background.A3Structure36BPrime
 public import CFSG.RankThree.PartTwo.Sec21.Item223CensusResProofCrossLin
 public import CFSG.RankThree.PartTwo.Sec21.Item223CensusResProofHighWit
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -61,15 +63,6 @@ theorem map_closure_pair_eq_inputs2311m {M : Type*} [Group M] (φ : M →* M) {a
   · rw [ha]
   · rw [ha, closure_pair_inv_mul_inputs2311m]
 
-theorem conj_mul_conj_inv_eq_inputs2311m (α : MulAut G) (c : G) :
-    MulAut.conj c * α * (MulAut.conj c)⁻¹ = MulAut.conj (c * (α c)⁻¹) * α := by
-  ext y
-  have h1 : (MulAut.conj c)⁻¹ y = c⁻¹ * y * c := by
-    rw [← map_inv, MulAut.conj_apply, inv_inv]
-  simp only [MulAut.mul_apply, h1, MulAut.conj_apply]
-  simp only [map_mul, map_inv]
-  group
-
 end Normalizer
 
 section Coprime
@@ -110,13 +103,6 @@ theorem le_uniPlaneClosure_of_invariant_pGroup {G : Type*} [Group G] [Finite G] 
     rw [htop]
     exact Subgroup.mem_top _
   exact hle hy'
-
-theorem subgroupOf_sup_subgroupOf_eq_top_inputs2311m {M : Type*} [Group M] (A B : Subgroup M) :
-    A.subgroupOf (A ⊔ B) ⊔ B.subgroupOf (A ⊔ B) = ⊤ := by
-  apply Subgroup.map_injective (A ⊔ B).subtype_injective
-  rw [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-    inf_eq_left.2 le_sup_left, inf_eq_left.2 le_sup_right, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype]
 
 end Coprime
 
@@ -408,14 +394,14 @@ theorem uniPlaneClosure_eq_top_frameDiag [Finite K] (hK2 : ringChar K ≠ 2) (hK
     refine mem_normalizer_uniPlaneClosure_of_map_eq _ ?_
     refine map_closure_pair_eq_inputs2311m _ (Or.inl ?_) ?_
     · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      rw [conj_mul_conj_inv_eq_inputs2311m, hαw, mul_inv_cancel, map_one, one_mul]
+      rw [conj_mul_mul_conj_inv, hαw, mul_inv_cancel, map_one, one_mul]
     · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       rw [← map_inv, ← map_mul, ← map_mul, hwΔ, mul_inv_cancel_right]
   have hNd : frameD K (orderThreeSL K) ∈ Subgroup.normalizer (H : Set ↥(adjointGroup Tag.D4 K)) := by
     refine mem_normalizer_uniPlaneClosure_of_map_eq _ ?_
     refine map_closure_pair_eq_inputs2311m _ (Or.inr ?_) ?_
     · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      rw [conj_mul_conj_inv_eq_inputs2311m, frameD_mul_inv_gammaP_frameD hB3, map_inv]
+      rw [conj_mul_mul_conj_inv, frameD_mul_inv_gammaP_frameD hB3, map_inv]
     · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       rw [← map_inv, ← map_mul, ← map_mul, (commute_frameD_frameDiag (orderThreeSL K)).eq,
         mul_inv_cancel_right]
@@ -550,7 +536,7 @@ theorem uniSeitzPlanes_triality_borelPair :
         (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) ⊔
       (graphFixedNegUnipotent TwistTag.D4 K σ.toRingHom).subgroupOf
         (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊤ :=
-    subgroupOf_sup_subgroupOf_eq_top_inputs2311m _ _
+    sup_subgroupOf_sup_eq_top _ _
   have htop : uniPlaneClosure q.p (E.map (MulAut.congr e).toMonoidHom) = ⊤ := by
     rw [eq_top_iff, ← hsup]
     exact sup_le hpos hneg

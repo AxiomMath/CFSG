@@ -81,7 +81,7 @@ theorem ggTBJ_su_blockData {K : Type} [Field K] [Finite K] {n d : ℕ}
       SUTorus.isSubnormal_map_blockSU hker hδ i
     have hcI : IsComponentOf ((TableBUE.blockSU (K := K) (n := n) I).map ψ)
         (ψ.range ⊓ Subgroup.centralizer S) :=
-      ⟨isSubnormal_le_of_assembly hsubI, hsubI,
+      ⟨IsSubnormal.le hsubI, hsubI,
         SURepair.isQuasisimple_map_blockSU_of_two_le h hn hker hI2⟩
     have hJI_eq : J = (TableBUE.blockSU (K := K) (n := n) I).map ψ := by
       refine le_antisymm hJi ?_

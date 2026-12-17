@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.NineteenFourPi
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.NineteenFourPFiveTau
 import CFSG.GroupTheory.SupZpowersIndexTwo
 import CFSG.Quasithin.Background.E6TwentyA
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -31,7 +32,7 @@ theorem mQuot_le_two_of_swap_normalizes_19 (D : Data G)
   obtain ⟨hAT, gA, hAg, -⟩ := hA
   have hAM : A ≤ D.M := hAT.trans D.sylowM.le
   have hAel : IsElemAbelian 2 A :=
-    CFSG.Quasithin.B2F.isElemAbelian_mono hAg
+    Fan86.Sigma3.elem_mono hAg
       (E3.isElemAbelian_conjSubgroup h.hyp.hyp125.pairFacts.elemAbelian₀ gA)
   have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
     have : IsMulCommutative A := hAel.1
@@ -40,7 +41,7 @@ theorem mQuot_le_two_of_swap_normalizes_19 (D : Data G)
   have hLalt : IsAlt (Bar2 L) 5 := isAlt_bar2_left_19 h hLn
   have hAK : A ≤ normalizer (K : Set G) := fun a ha =>
     mem_normalizer_right_19 h (hAM ha) (hAL ha) h.hne.symm
-  obtain ⟨t, htτ, htNL⟩ := IsConcreteLE.not_le_iff_exists.mp hτ
+  obtain ⟨t, htτ, htNL⟩ := not_le_iff_exists_mem_notMem.mp hτ
   have htT : t ∈ D.T := E1.tauOf_le X D.T A htτ
   have htsd : ∀ a ∈ A, ⁅t, a⁆ ∈ Q := (E1.mem_tauOf.mp htτ).2.2
   have hker : ∀ a (ha : a ∈ A), UC6S846.rhoL L ⟨a, hAL ha⟩ = 1 ↔ a ∈ Q := by
@@ -92,11 +93,11 @@ theorem mQuot_inf_normalizer_le_two_of_swap_19 (D : Data G)
   change E3.mQuot A₀ (A₀ ⊓ Q) ≤ 2
   obtain ⟨hAT, gA, hAg, -⟩ := hA
   have hAel : IsElemAbelian 2 A :=
-    CFSG.Quasithin.B2F.isElemAbelian_mono hAg
+    Fan86.Sigma3.elem_mono hAg
       (E3.isElemAbelian_conjSubgroup h.hyp.hyp125.pairFacts.elemAbelian₀ gA)
   have : IsMulCommutative A := hAel.1
   have hA0el : IsElemAbelian 2 A₀ :=
-    CFSG.Quasithin.B2F.isElemAbelian_mono (inf_le_left.trans hAg)
+    Fan86.Sigma3.elem_mono (inf_le_left.trans hAg)
       (E3.isElemAbelian_conjSubgroup h.hyp.hyp125.pairFacts.elemAbelian₀ gA)
   have hA0c : ∀ a ∈ A₀, ∀ b ∈ A₀, a * b = b * a := by
     intro a ha b hb
@@ -168,7 +169,7 @@ theorem eq_sup_zpowers_of_swap_19 {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {
   have hss : s * s = 1 := by
     obtain ⟨-, gA, hAg, -⟩ := hA
     have hAel : IsElemAbelian 2 A :=
-      CFSG.Quasithin.B2F.isElemAbelian_mono hAg
+      Fan86.Sigma3.elem_mono hAg
         (E3.isElemAbelian_conjSubgroup h.hyp.hyp125.pairFacts.elemAbelian₀ gA)
     simpa [pow_two] using hAel.2 s hsA
   have hswapS := map_pair_of_mem_not_normalizer_19 h hA hsA hsL
@@ -207,7 +208,7 @@ theorem mQuot_eq_three_of_swap_19 (D : Data G)
   have hAgamma : A ∈ E3.gammaSet V₀ 0 D.T := hA
   obtain ⟨hAT, gA, hAg, -⟩ := hA
   have hAel : IsElemAbelian 2 A :=
-    CFSG.Quasithin.B2F.isElemAbelian_mono hAg
+    Fan86.Sigma3.elem_mono hAg
       (E3.isElemAbelian_conjSubgroup h.hyp.hyp125.pairFacts.elemAbelian₀ gA)
   have : IsMulCommutative A := hAel.1
   have hA2 : IsPGroup 2 A := D.sylowM.isPGroup.to_le hAT
@@ -293,7 +294,7 @@ theorem not_mem_pCoreOf_of_swap_19 (D : Data G)
   have hAgamma : A ∈ E3.gammaSet V₀ 0 D.T := hA
   obtain ⟨hAT, gA, hAg, -⟩ := hA
   have hAel : IsElemAbelian 2 A :=
-    CFSG.Quasithin.B2F.isElemAbelian_mono hAg
+    Fan86.Sigma3.elem_mono hAg
       (E3.isElemAbelian_conjSubgroup h.hyp.hyp125.pairFacts.elemAbelian₀ gA)
   have : IsMulCommutative A := hAel.1
   have hA2 : IsPGroup 2 A := D.sylowM.isPGroup.to_le hAT
@@ -423,7 +424,7 @@ theorem mQuot_inf_sup_zpowers_eq_two_of_swap_19 (D : Data G)
   have hAgamma : A ∈ E3.gammaSet V₀ 0 D.T := hA
   obtain ⟨hAT, gA, hAg, -⟩ := hA
   have hAel : IsElemAbelian 2 A :=
-    CFSG.Quasithin.B2F.isElemAbelian_mono hAg
+    Fan86.Sigma3.elem_mono hAg
       (E3.isElemAbelian_conjSubgroup h.hyp.hyp125.pairFacts.elemAbelian₀ gA)
   have hsQ : s ∉ Q := not_mem_pCoreOf_of_swap_19 D h hAgamma hLn hsA hsL hq
   have hQN : X ≤ Subgroup.normalizer (Q : Set G) :=
@@ -498,7 +499,7 @@ theorem inf_centerOf_wClos_two_ne_bot_of_swap_19 (D : Data G)
   have hAgamma : A ∈ E3.gammaSet V₀ 0 D.T := hA
   obtain ⟨hAT, gA, hAg, hmq0⟩ := hA
   have hAel : IsElemAbelian 2 A :=
-    CFSG.Quasithin.B2F.isElemAbelian_mono hAg
+    Fan86.Sigma3.elem_mono hAg
       (E3.isElemAbelian_conjSubgroup h.hyp.hyp125.pairFacts.elemAbelian₀ gA)
   have : IsMulCommutative A := hAel.1
   have hss : s * s = 1 := by simpa [pow_two] using hAel.2 s hsA
@@ -608,7 +609,7 @@ theorem inf_centerOf_wClos_two_ne_bot_of_swap_19 (D : Data G)
       (sup_le hLM hKM).trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 D.M)
     have hcalc : ⁅L ⊔ K, pCoreOf 2 D.M⁆ ≤ pCoreOf 2 D.M := by
       rw [Subgroup.commutator_comm]
-      exact CFSG.GroupTheory.FT63ChII.commutator_le_of_le_normalizer hJN
+      exact F112W.commutator_le_self_of_le_normalizer hJN
     exact (Subgroup.commutator_mono le_rfl hle).trans hcalc
   have hP5 : ∀ N : Subgroup G, N ≤ H'' → H'' ≤ Subgroup.normalizer (N : Set G) →
       ¬ N ≤ Q'' → 5 ∣ Nat.card N := by
@@ -644,7 +645,7 @@ theorem exists_rhoL_conj_normalizer_trivial_19 {F A : Subgroup G} (hFalt : IsAlt
       change (x : MulAut (Bar2 F)) * (y : MulAut (Bar2 F)) =
         (y : MulAut (Bar2 F)) * (x : MulAut (Bar2 F))
       rw [← ha, ← hb, ← map_mul, ← map_mul]
-      exact congrArg φN (Subtype.ext (CFSG.Quasithin.B2F.isElemAbelian_comm hAel
+      exact congrArg φN (Subtype.ext (RankThreeTheoremC.parity_comm hAel
         (Subgroup.mem_subgroupOf.mp haA) (Subgroup.mem_subgroupOf.mp hbA)))
     · rintro x ⟨a, haA, ha⟩
       rw [← ha, ← map_pow, show (a : ↥N) ^ 2 = 1 from
@@ -753,7 +754,7 @@ theorem orest_LK_swap_19 (D : Data G)
   by_cases hAL : A ≤ normalizer (L : Set G)
   · have h2 := mQuot_le_two_of_swap_normalizes_19 D h hA hLn hAL hτ
     omega
-  obtain ⟨s, hsA, hsL⟩ := IsConcreteLE.not_le_iff_exists.mp hAL
+  obtain ⟨s, hsA, hsL⟩ := not_le_iff_exists_mem_notMem.mp hAL
   let X : Subgroup G := L ⊔ K ⊔ D.T
   let Q : Subgroup G := pCoreOf 2 X
   let N : Subgroup G := normalizer (L : Set G)
@@ -763,7 +764,7 @@ theorem orest_LK_swap_19 (D : Data G)
   have hAgamma : A ∈ E3.gammaSet V₀ 0 D.T := hA
   obtain ⟨hAT, gA, hAg, -⟩ := hA
   have hAel : IsElemAbelian 2 A :=
-    CFSG.Quasithin.B2F.isElemAbelian_mono hAg
+    Fan86.Sigma3.elem_mono hAg
       (E3.isElemAbelian_conjSubgroup h.hyp.hyp125.pairFacts.elemAbelian₀ gA)
   have : IsMulCommutative A := hAel.1
   have hss : s * s = 1 := by simpa [pow_two] using hAel.2 s hsA
@@ -773,7 +774,7 @@ theorem orest_LK_swap_19 (D : Data G)
   have hq2 : E3.mQuot A (A ⊓ (pCoreOf 2 (L ⊔ K ⊔ D.T) ⊔ Subgroup.zpowers s)) = 2 :=
     mQuot_inf_sup_zpowers_eq_two_of_swap_19 D h hAgamma hLn hsA hsL hq
   obtain ⟨E, l, hEeq, hgood, hgoodinv⟩ := exists_rhoL_conj_normalizer_trivial_19
-    (isAlt_bar2_left_19 h hLn) (CFSG.Quasithin.B2F.isElemAbelian_mono inf_le_left hAel :
+    (isAlt_bar2_left_19 h hLn) (Fan86.Sigma3.elem_mono inf_le_left hAel :
       IsElemAbelian 2 (A ⊓ normalizer (L : Set G)))
   have hlL : (l : G) ∈ L := l.2
   have hlN : (l : G) ∈ N := Subgroup.le_normalizer hlL

@@ -71,10 +71,10 @@ theorem inputSL34Sylow_holds :
   intro Y _ _ hq hZ3 hZ1 hL P hP hZP hcard
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hpc : CFSG.pCore 3 Y = Subgroup.center Y :=
-    le_antisymm (Proving.pCore_three_le_center_of_quasisimple hq)
+    le_antisymm (LocalBalance.Lemma210Ns.KQ1_pCore_le_center hq)
       (le_sSup ⟨inferInstance, hZ3⟩)
   have hL' : IsLThreeFour (Y ⧸ CFSG.pCore 3 Y) :=
-    UniquenessMaximal.IsLThreeFour.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hpc.symm) hL
+    I28_8.isLThreeFour_of_equiv (QuotientGroup.quotientMulEquivOfEq hpc.symm) hL
   rcases Proving.inputL34Cover_holds Y hq hL' with h | h
   · exfalso
     have h1 := card_of_isLThreeFour h

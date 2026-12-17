@@ -2,6 +2,8 @@ module
 
 public import CFSG.Permutation.FiveTransitive.Helpers
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.Perm.List
+public import Mathlib.GroupTheory.Perm.ViaEmbedding
 
 public section
 
@@ -237,7 +239,7 @@ private theorem tripleSwap_difference_small
     (hxy : x ≠ y) :
     let w :=
       tripleSwap e * (comparisonTripleSwap e x y)⁻¹
-    w ≠ 1 ∧ w.support.card ≤ 5 := by
+    w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   classical
   let a : Perm X := List.formPerm [e 0, e 1]
   let b : Perm X := List.formPerm [e 2, e 3]
@@ -307,15 +309,15 @@ private theorem tripleSwap_difference_small
       _ = (c * d⁻¹) * u * u⁻¹ := by
         rw [(huc.mul_right hud.inv_right).eq]
       _ = c * d⁻¹ := by simp
-  have hcCard : c.support.card = 2 := by
+  have hcCard : c.supportFinset.card = 2 := by
     dsimp only [c]
     rw [List.formPerm_pair,
-      Equiv.Perm.card_support_swap
+      Equiv.Perm.card_supportFinset_swap
         (e.injective.ne (by decide))]
-  have hdCard : d.support.card = 2 := by
+  have hdCard : d.supportFinset.card = 2 := by
     dsimp only [d]
     rw [List.formPerm_pair,
-      Equiv.Perm.card_support_swap hxy]
+      Equiv.Perm.card_supportFinset_swap hxy]
   constructor
   · intro hwOne
     have hcdOne : c * d⁻¹ = 1 := by
@@ -324,23 +326,23 @@ private theorem tripleSwap_difference_small
       calc
         c = (c * d⁻¹) * d := by simp
         _ = d := by rw [hcdOne, one_mul]
-    have he4c : e 4 ∈ c.support := by
+    have he4c : e 4 ∈ c.supportFinset := by
       simp [c, e.injective.eq_iff]
-    have he4d : e 4 ∉ d.support := by
+    have he4d : e 4 ∉ d.supportFinset := by
       simp [d, Equiv.swap_apply_def,
         hx4.symm, hy4.symm]
     rw [hcd] at he4c
     exact he4d he4c
   · rw [hwEq]
     calc
-      (c * d⁻¹).support.card ≤
-          (c.support ∪ d⁻¹.support).card :=
+      (c * d⁻¹).supportFinset.card ≤
+          (c.supportFinset ∪ d⁻¹.supportFinset).card :=
         Finset.card_le_card
-          (Equiv.Perm.support_mul_le c d⁻¹)
-      _ ≤ c.support.card + d⁻¹.support.card :=
+          (Equiv.Perm.supportFinset_mul_subset c d⁻¹)
+      _ ≤ c.supportFinset.card + d⁻¹.supportFinset.card :=
         Finset.card_union_le _ _
       _ = 4 := by
-        rw [hcCard, Equiv.Perm.support_inv, hdCard]
+        rw [hcCard, Equiv.Perm.supportFinset_inv, hdCard]
       _ ≤ 5 := by norm_num
 
 private theorem doubleThreeCycle_difference_small
@@ -352,7 +354,7 @@ private theorem doubleThreeCycle_difference_small
     let w :=
       doubleThreeCycle e *
         (comparisonDoubleThreeCycle e x y)⁻¹
-    w ≠ 1 ∧ w.support.card ≤ 5 := by
+    w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   classical
   let u : Perm X := List.formPerm [e 0, e 1, e 2]
   let c : Perm X := List.formPerm [e 3, e 4, e 5]
@@ -396,11 +398,11 @@ private theorem doubleThreeCycle_difference_small
         rw [(huc.mul_right hud.inv_right).eq]
       _ = c * d⁻¹ := by simp
   have hcSupport :
-      c.support ≤ [e 3, e 4, e 5].toFinset := by
-    exact List.support_formPerm_le _
+      c.supportFinset ≤ [e 3, e 4, e 5].toFinset := by
+    exact List.supportFinset_formPerm_subset _
   have hdSupport :
-      d.support ≤ [e 3, x, y].toFinset := by
-    exact List.support_formPerm_le _
+      d.supportFinset ≤ [e 3, x, y].toFinset := by
+    exact List.supportFinset_formPerm_subset _
   constructor
   · intro hwOne
     have hcdOne : c * d⁻¹ = 1 := by
@@ -409,13 +411,13 @@ private theorem doubleThreeCycle_difference_small
       calc
         c = (c * d⁻¹) * d := by simp
         _ = d := by rw [hcdOne, one_mul]
-    have he4c : e 4 ∈ c.support := by
+    have he4c : e 4 ∈ c.supportFinset := by
       dsimp only [c]
-      rw [List.support_formPerm_of_nodup
+      rw [List.supportFinset_formPerm_of_nodup
         [e 3, e 4, e 5]
         (by simp [e.injective.eq_iff]) (by simp)]
       simp
-    have he4d : e 4 ∉ d.support := by
+    have he4d : e 4 ∉ d.supportFinset := by
       intro hmem
       have hlist := hdSupport hmem
       simp [hx4.symm, hy4.symm,
@@ -424,12 +426,12 @@ private theorem doubleThreeCycle_difference_small
     exact he4d he4c
   · rw [hwEq]
     have hsupport :
-        (c * d⁻¹).support ≤
+        (c * d⁻¹).supportFinset ≤
           [e 3, e 4, e 5, x, y].toFinset := by
       intro z hz
       have hz' :=
-        Equiv.Perm.support_mul_le c d⁻¹ hz
-      rw [Equiv.Perm.support_inv] at hz'
+        Equiv.Perm.supportFinset_mul_subset c d⁻¹ hz
+      rw [Equiv.Perm.supportFinset_inv] at hz'
       rcases Finset.mem_union.mp hz' with hzC | hzD
       · have := hcSupport hzC
         simp only [List.mem_toFinset, List.mem_cons] at this ⊢
@@ -438,7 +440,7 @@ private theorem doubleThreeCycle_difference_small
         simp only [List.mem_toFinset, List.mem_cons] at this ⊢
         tauto
     calc
-      (c * d⁻¹).support.card ≤
+      (c * d⁻¹).supportFinset.card ≤
           [e 3, e 4, e 5, x, y].toFinset.card :=
         Finset.card_le_card hsupport
       _ ≤ [e 3, e 4, e 5, x, y].length :=
@@ -517,9 +519,9 @@ private theorem alternatingGroup_le_of_tripleSwap_mem
         comparisonTripleSwap e x y
     rw [← Equiv.permCongr_eq_mul, tripleSwap,
       Equiv.permCongr_mul, Equiv.permCongr_mul,
-      Helpers.permCongr_formPerm,
-      Helpers.permCongr_formPerm,
-      Helpers.permCongr_formPerm]
+      permCongr_formPerm,
+      permCongr_formPerm,
+      permCongr_formPerm]
     simp [comparisonTripleSwap, x, y,
       hq0, hq1, hq2, hq3]
   let w :=
@@ -611,8 +613,8 @@ private theorem alternatingGroup_le_of_doubleThreeCycle_mem
         comparisonDoubleThreeCycle e x y
     rw [← Equiv.permCongr_eq_mul,
       doubleThreeCycle, Equiv.permCongr_mul,
-      Helpers.permCongr_formPerm,
-      Helpers.permCongr_formPerm]
+      permCongr_formPerm,
+      permCongr_formPerm]
     simp [comparisonDoubleThreeCycle, x, y,
       hq0, hq1, hq2, hq3]
   let w :=
@@ -640,7 +642,7 @@ private theorem alternatingGroup_le_of_prime_order_support_six
       ∃ q : P, ∀ i, q • a i = b i)
     {g : Equiv.Perm X} (hg : g ∈ P)
     {p : ℕ} (hp : p.Prime) (hgorder : orderOf g = p)
-    (hgsupport : g.support.card = 6) :
+    (hgsupport : g.supportFinset.card = 6) :
     alternatingGroup X ≤ P := by
   classical
   have heNonempty : Nonempty (Fin 8 ↪ X) := by
@@ -694,7 +696,7 @@ theorem alternatingGroup_le_of_nontrivial_support_le_six
       Function.Injective b →
       ∃ q : P, ∀ i, q • a i = b i)
     {g : Equiv.Perm X} (hg : g ∈ P)
-    (hgNe : g ≠ 1) (hgsupport : g.support.card ≤ 6) :
+    (hgNe : g ≠ 1) (hgsupport : g.supportFinset.card ≤ 6) :
     alternatingGroup X ≤ P := by
   classical
   let Z : Subgroup (Equiv.Perm X) :=
@@ -724,16 +726,16 @@ theorem alternatingGroup_le_of_nontrivial_support_le_six
     intro hw
     rw [hw, orderOf_one] at hworder
     exact hp.ne_one hworder.symm
-  have hwsupport : w.support.card ≤ 6 := by
+  have hwsupport : w.supportFinset.card ≤ 6 := by
     calc
-      w.support.card ≤ g.support.card := by
-        change (v : Equiv.Perm X).support.card ≤
-          g.support.card
+      w.supportFinset.card ≤ g.supportFinset.card := by
+        change (v : Equiv.Perm X).supportFinset.card ≤
+          g.supportFinset.card
         rw [← hz]
         exact Finset.card_le_card
-          (Equiv.Perm.support_zpow_le g z)
+          (Equiv.Perm.supportFinset_zpow_subset g z)
       _ ≤ 6 := hgsupport
-  by_cases hsmall : w.support.card ≤ 5
+  by_cases hsmall : w.supportFinset.card ≤ 5
   · exact
       Helpers.alternatingGroup_le_of_nontrivial_card_support_le_five
         X P h5 (by omega) hwP hwNe hsmall

@@ -88,7 +88,7 @@ theorem exists_commute_of_quotAct_fixed {J A : Subgroup G}
     obtain ⟨j', hj', hact⟩ := Step1910Proof.quotAct_mk hAJ a x
     rw [hx] at hact
     have h1 : (x : J)⁻¹ * j' ∈ CFSG.pCore 2 J := QuotientGroup.eq.mp hact
-    rw [Step1911EndProof.mem_pCore_iff] at h1
+    rw [Quasithin.szN4_mem_pCore_iff] at h1
     simpa [hj'] using h1
   obtain ⟨y, hy, hyB⟩ := Step199Proof.exists_fixed_mem_coset hB3 hN3 hBN (k := (x : G))
     (fun b hb => ((Subgroup.zpowers_le.mpr haS) hb).2)
@@ -98,7 +98,7 @@ theorem exists_commute_of_quotAct_fixed {J A : Subgroup G}
     simpa using h2
   refine ⟨⟨y, hyJ⟩, ?_, hyB _ (Subgroup.mem_zpowers _)⟩
   apply QuotientGroup.eq.mpr
-  rw [Step1911EndProof.mem_pCore_iff]
+  rw [Quasithin.szN4_mem_pCore_iff]
   simpa using hy
 
 theorem step1919CoreSplitLieRest_of (hK : KS1919SplitAut) : Step1919CoreSplitLieRest := by
@@ -129,7 +129,7 @@ theorem step1919CoreSplitLieRest_of (hK : KS1919SplitAut) : Step1919CoreSplitLie
     obtain ⟨j', hj', hact⟩ := Step1910Proof.quotAct_mk hEJ e ⟨k, hk⟩
     rw [← hρ, he, MulAut.one_apply] at hact
     have h1 : (⟨k, hk⟩ : J)⁻¹ * j' ∈ CFSG.pCore 2 J := QuotientGroup.eq.mp hact
-    rw [Step1911EndProof.mem_pCore_iff] at h1
+    rw [Quasithin.szN4_mem_pCore_iff] at h1
     have h2 : k⁻¹ * ((e : G) * k * (e : G)⁻¹) ∈ CFSG.Open.pCoreOf 2 J := by
       simpa [hj'] using h1
     have h3 : (e : G) * k * (e : G)⁻¹ * k⁻¹ ∈ CFSG.Open.pCoreOf 2 J := by

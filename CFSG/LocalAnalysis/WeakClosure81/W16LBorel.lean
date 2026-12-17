@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.WeakClosure81.TwelveSubgroup
 import CFSG.LocalAnalysis.EvenBN.GMSK.CatSporadicBenderLarge
 import CFSG.LocalAnalysis.ComponentClassification.AS81L34Transport
 public import CFSG.LocalAnalysis.WeakClosure81.W16QDInputs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,7 +23,7 @@ theorem borel166Conclusion_of_map {X K : Type} [Group X] [Finite X] [Group K] (�
     (h : Borel166Conclusion (Y.map π) (P.map π)) : Borel166Conclusion Y P := by
   classical
   obtain ⟨b, hbY, hbP, hbodd, hirr, hfpf⟩ := h
-  obtain ⟨g, hg, hgodd⟩ := CFSG.GroupTheory.exists_odd_orderOf_preimage π hπ hbodd
+  obtain ⟨g, hg, hgodd⟩ := exists_odd_orderOf_preimage π hπ hbodd
   have hnormP : g ∈ Subgroup.normalizer (P : Set X) :=
     CFSG.ComponentClassification.AS81.mem_normalizer_of_map π hcen hodd hP (by rw [hg]; exact hbP)
   have hnormY : g ∈ Subgroup.normalizer (Y : Set X) :=

@@ -49,3 +49,18 @@ variable {G : Type*} [Group G]
       ∃ K : Subgroup G, IsComponentIn K (Subgroup.centralizer ({v} : Set G)) ∧ L ≤ K
 
 end CFSG.QuasithinUnique
+
+end
+
+namespace CFSG.QuasithinUnique.ComponentEmbedding
+open Subgroup
+variable {G : Type*} [Group G]
+
+public theorem isComponentIn_map_subtype {H : Subgroup G} {K' : Subgroup H} (hK' : CFSG.IsComponent K') :
+    IsComponentIn (K'.map H.subtype) H := by
+  refine ⟨map_subtype_le K', ?_⟩
+  have h : (K'.map H.subtype).subgroupOf H = K' :=
+    comap_map_eq_self_of_injective H.subtype_injective K'
+  rwa [h]
+
+end CFSG.QuasithinUnique.ComponentEmbedding

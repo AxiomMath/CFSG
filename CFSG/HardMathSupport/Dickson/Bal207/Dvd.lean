@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
 import CFSG.LocalAnalysis.OddStandard.SporadicRow.ThreeDvdClassical
 import CFSG.LocalAnalysis.OddStandard.SporadicRow.ThreeDvdExceptional
 import CFSG.Adapters.TauCetiLieModels
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -13,10 +14,6 @@ namespace CFSG.HardMathSupport.Dickson.Bal207
 
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ CFSG.Assembly.LowTwoRank
 
-
-theorem dvdAux_not_three_dvd_two_pow (f : ℕ) : ¬ 3 ∣ 2 ^ f := fun h => by
-  have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
-  omega
 
 theorem dvdAux_three_dvd_of_lieModel {G : Type} [Group G] {t : StatedLieTag} {n f : ℕ}
     (hL : CFSG.Blueprint.LieModel G t n 2 f)
@@ -26,7 +23,7 @@ theorem dvdAux_three_dvd_of_lieModel {G : Type} [Group G] {t : StatedLieTag} {n 
   have hadm := hL.admissible
   obtain ⟨-, hmul, -⟩ :=
     CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput G t n 2 f hadm hL
-  have hq := dvdAux_not_three_dvd_two_pow f
+  have hq := not_three_dvd_two_pow f
   rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact CFSG.ComponentClassification.HarrisLit.T1.SporRow.three_dvd_of_classical hadm
       (by simp) hq hmul

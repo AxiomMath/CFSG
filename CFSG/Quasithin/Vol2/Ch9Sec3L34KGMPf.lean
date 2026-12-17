@@ -202,12 +202,12 @@ theorem false_of_isModelOf [Finite E] {ρ : G →* Module.End (ZMod 2) E} {m : �
             e₂.toLinearMap) y), hW₂ g _ ((e₂.symm.toLinearMap ∘ₗ S.mulVecLin ∘ₗ
               e₂.toLinearMap) y).2⟩ := by
         rw [he₂]
-        simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply,
+        simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply,
           Matrix.mulVecLin_apply]
         rw [he₂, Matrix.mulVec_mulVec, hS, ← Matrix.mulVec_mulVec]
       exact congrArg Subtype.val (e₂.injective h1)
     · apply e₂.injective
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply,
         Matrix.mulVecLin_apply, hSv]
 
 end Models
@@ -572,7 +572,7 @@ theorem factL34Modules_holds : FactL34Modules := by
   have hφu : φ (uSL (f4c 1) 0 0) ≠ 1 := fun h => hψu (Subtype.ext h)
   set ρ : SL(3, F4) →* Module.End (ZMod 2) (Additive V) := linV.comp φ with hρdef
   have : Nontrivial (Additive V) := by
-    obtain ⟨v, -, hv⟩ := IsConcreteLE.exists_of_lt hirr.1
+    obtain ⟨v, -, hv⟩ := exists_mem_notMem_of_lt hirr.1
     refine ⟨⟨Additive.ofMul v, 0, fun h => hv ?_⟩⟩
     rw [Subgroup.mem_bot]
     exact Additive.ofMul.injective h

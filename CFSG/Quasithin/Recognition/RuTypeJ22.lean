@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.RuTypeNorm
 public import CFSG.Quasithin.Recognition.RuTypeSigma
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -146,7 +148,7 @@ theorem card_pullL (X : Subgroup SL(3, ZMod 2)) :
     rw [Subgroup.mem_comap, MonoidHom.mem_ker.mp hx]
     exact X.one_mem
   rw [inf_eq_left.mpr hker, h1, Subgroup.map_comap_eq_self_of_surjective N.θ_surj, N.θ_ker,
-    card_subgroupOf_of_le N.toRuData.S_le_L, N.toRuData.card_S] at h2
+    GH74.GLS.TwoThin.card_subgroupOf_eq N.toRuData.S_le_L, N.toRuData.card_S] at h2
   rw [← h2, mul_comm]
 
 omit [Finite G] in
@@ -174,7 +176,7 @@ theorem Q_le_LT1 : ruQ N.T ≤ N.LT1 := by
   let K : Subgroup (ruH N.T) := N.LT1.subgroupOf (ruH N.T)
   have h := Subgroup.card_ker_mul_card_range (N.σ5.comp K.subtype)
   have hK : Nat.card K = 2 ^ 11 * 24 := by
-    rw [card_subgroupOf_of_le N.LT1_le_H, N.card_LT1]
+    rw [GH74.GLS.TwoThin.card_subgroupOf_eq N.LT1_le_H, N.card_LT1]
   have hker : Nat.card (N.σ5.comp K.subtype).ker = Nat.card ↥(ruQ N.T ⊓ N.LT1) := by
     refine Nat.card_congr ?_
     exact
@@ -277,7 +279,7 @@ theorem θQ_eq : ((ruQ N.T).subgroupOf N.L).map N.θ = SL3.R0 := by
         have := congrArg Subtype.val hk
         simpa using this)
       have hdvd' : orderOf x ∣ 168 := by
-        rw [← SL3.card_SL3]
+        rw [← E9P2.FinL3.card_sl3]
         exact orderOf_dvd_natCard x
       have : orderOf x ∣ 8 := by
         have h1 : orderOf x ∣ Nat.gcd (2 ^ k) 168 := Nat.dvd_gcd hdvd hdvd'

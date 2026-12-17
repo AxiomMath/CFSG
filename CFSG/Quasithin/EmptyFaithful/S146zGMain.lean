@@ -13,6 +13,7 @@ public import CFSG.Quasithin.Background.B1MoreEleven
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.EmptyFaithful.S146F4
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -26,16 +27,6 @@ section Contain
 variable {G : Type} [Group G] [Finite G] {T M : Subgroup G}
 
 local notation "Zz" => quasithinOmegaOneCenter T
-
-omit [Finite G] in
-theorem mul_inv_mem_of_relIndex_two {D E : Subgroup G} (h : D.relIndex E = 2) {x y : G}
-    (hx : x ∈ E) (hy : y ∈ E) (hxD : x ∉ D) (hyD : y ∉ D) : x * y⁻¹ ∈ D := by
-  obtain ⟨b₀, hb₀, hb⟩ := Subgroup.relIndex_dvd_two_iff.mp (by rw [h])
-  have h1 : x * b₀ ∈ D := (hb x hx).resolve_right hxD
-  have h2 : y * b₀ ∈ D := (hb y hy).resolve_right hyD
-  have e : x * y⁻¹ = (x * b₀) * (y * b₀)⁻¹ := by group
-  rw [e]
-  exact D.mul_mem h1 (D.inv_mem h2)
 
 theorem contain_main (S : Setting146 G T M) (c19 : Conc14619 T M) (c23 : Conc14623 T M)
     {Ko Kop Uo₁ Uo₂ Vo₁ Vo₂ : Subgroup G} {so so' : G}
@@ -59,7 +50,7 @@ theorem contain_main (S : Setting146 G T M) (c19 : Conc14619 T M) (c23 : Conc146
   have hKoH : Ko ≤ mcOf T := le_of_mem_cComp hKo
   have hKopH : Kop ≤ mcOf T := le_of_mem_cComp hKop
   have hUab : IsElemAbelian 2 (conjClosure (VZ T M) (mcOf T)) := S.lemma_14_5_15_two hG
-  have hUp : IsPGroup 2 (conjClosure (VZ T M) (mcOf T)) := isPGroup_of_isElemAbelian hUab
+  have hUp : IsPGroup 2 (conjClosure (VZ T M) (mcOf T)) := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hUab
   have hHU : mcOf T ≤ Subgroup.normalizer (uOfL22 T M : Set G) := le_normalizer_conjClosure _ _
   have hUN : conjClosure (VZ T M) (mcOf T) ≤ Subgroup.normalizer (Zz : Set G) :=
     S.conjClosure_le_normalizer_Z hG
@@ -103,12 +94,12 @@ theorem contain_main (S : Setting146 G T M) (c19 : Conc14619 T M) (c23 : Conc146
     rw [hL]
     exact (MulEquiv.isSimpleGroup_congr e).mpr hsK
   have hL168 : (pCoreOf 2 L).relIndex L = 168 := by
-    rw [hL, pCoreOf_conjSub, F9.relIndex_conjSub]
+    rw [hL, pCoreOf_conjSub, F6.GoldAmLab6.relIndex_conjSub_eq]
     exact cKop.h168
   obtain ⟨E, hE⟩ : ∃ E : Subgroup G, E = F8.Uγ (VZ T M) (mcOf T) (k : G) := ⟨_, rfl⟩
   have hEH : E ≤ mcOf T := by rw [hE]; exact hF98.Uγ_le_H hsetup'
   have hEab : IsElemAbelian 2 E := by rw [hE]; exact hF98.isElemAbelian_Uγ
-  have hEp : IsPGroup 2 E := isPGroup_of_isElemAbelian hEab
+  have hEp : IsPGroup 2 E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hEab
   have hEy : E = conjSub (y : G) (conjClosure (VZ T M) (mcOf T)) := by rw [hE]; exact hUδ
   have hDeq : F8.Dγ (VZ T M) Zz (mcOf T) (k : G) = E ⊓ pCoreOf 2 (mcOf T) := by
     rw [hE]; exact hF98.Dγ_eq_inf_pCoreOf hsetup'
@@ -151,8 +142,8 @@ theorem contain_main (S : Setting146 G T M) (c19 : Conc14619 T M) (c23 : Conc146
       simpa [pow_two] using this
     have hUKU := commutator_sup_le_U (T := T) (M := M) hKoH
     have hswapK : conjSub b (⁅uOfL22 T M, Ko⁆ ⊔ Zz) = ⁅uOfL22 T M, Kop⁆ ⊔ Zz := by
-      rw [conjSub_sup, conjSub_commutator', conjSub_eq_of_mem_normalizer hbU, hsw,
-        conjSub_eq_of_mem_normalizer hbZ]
+      rw [conjSub_sup, H13.conjSub_commutator', SzVB.OddAux.conjSub_eq_of_mem_normalizer' hbU, hsw,
+        SzVB.OddAux.conjSub_eq_of_mem_normalizer' hbZ]
     have h6 := ThreeC.swap_count (Z := Zz) (U := conjClosure (VZ T M) (mcOf T))
       (UK := ⁅uOfL22 T M, Ko⁆ ⊔ Zz) (Up := ⁅uOfL22 T M, Kop⁆ ⊔ Zz) hUp hUKU le_sup_right
       (inf_eq_Z_two S c23 hKo hKop hneo) hbZ hb2 hswapK hrk

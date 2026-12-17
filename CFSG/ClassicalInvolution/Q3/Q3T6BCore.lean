@@ -30,13 +30,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.BadTwoComponentSubgroup
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Milestones.CL_LIT_Goldschmidt_strongly_closed_abelian_models
-public import CFSG.Sporadic.Bridge.M11CheckInputs
-public import CFSG.Walter.J1
-public import CFSG.Walter.J1Recog
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
 public import Certificates.Certificate110
 public import Certificates.Certificate7000
@@ -54,6 +49,18 @@ public import Certificates.Certificate7011
 public import Certificates.Certificate8046
 public import Certificates.Certificate8049
 public import Certificates.Certificate8052
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -67,17 +74,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open scoped commutatorElement MatrixGroups
 
 variable {F : Type} [Group F] [Finite F]
-
-theorem isPGroup_two_zpowers_of_pow_two_pow {g : F} {k : ℕ} (h : g ^ 2 ^ k = 1) :
-    IsPGroup 2 (Subgroup.zpowers g) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [IsPGroup.iff_card, Nat.card_zpowers]
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h)
-  exact ⟨j, hj⟩
-
-theorem twinProd_le_centralizer {K J : Subgroup F} {t : F} (hJ : Mem3 J t)
-    (htK : ∀ k ∈ K, k * t = t * k) : twinProd K J ≤ Subgroup.centralizer ({t} : Set F) :=
-  iSup₂_le fun _ hL => (mem3_of_mem_twinClass hJ htK hL).le_centralizer
 
 section Core
 
@@ -119,7 +115,7 @@ theorem diag_dichotomy (hs : Swap X x y) (hxex : ExAt x) (hyex : ExAt y) (hY : M
       (Subgroup.centralizer ({x} : Set F) ⊓ Subgroup.centralizer ({y} : Set F)) :=
     isSubnormal_diagGroupOf hs hxex
   have hsub : IsSubnormal Δ (Δ ⊔ A) :=
-    isSubnormal_of_le_of_le hsubH (sup_le hΔC hAC) le_sup_left
+    Q3T6X.isSubnormal_of_le_of_le' hsubH (sup_le hΔC hAC) le_sup_left
   have hM : ∀ m ∈ Δ ⊔ A, ∃ k ∈ Δ, ∃ a ∈ A, m = k * a := by
     intro m hm
     rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right Δ A hKA] at hm
@@ -166,7 +162,7 @@ theorem diag_dichotomy (hs : Swap X x y) (hxex : ExAt x) (hyex : ExAt y) (hY : M
         rw [diag_pow_of_mem hs hxex hq'X, ← hq']
         exact hcm
       have hq'2 : IsPGroup 2 (Subgroup.zpowers q') := by
-        refine isPGroup_two_zpowers_of_pow_two_pow (k := m + 1) ?_
+        refine ksm_isPGroup_zpowers (k := m + 1) ?_
         rcases diag_eq_one hs hxex (X.pow_mem hq'X _) hq'm with h1 | h1
         · rw [pow_succ, pow_mul, h1, one_pow]
         · rw [pow_succ, pow_mul, h1, pow_two, hx2]

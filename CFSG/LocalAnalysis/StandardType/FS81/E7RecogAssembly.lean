@@ -271,8 +271,8 @@ private theorem e7_step613_centralizer_le {G : Type} [Group G] {Y : Subgroup G}
       Subgroup.centralizer ({e7ModelHom ψ (g * r * g⁻¹)} : Set G) ⊓
         Subgroup.centralizer ({e7ModelHom ψ e7HighInv} : Set G) ⊓ Y) := by
   have hιinj := e7ModelHom_injective (ψ := ψ)
-  have h1 := centralizer_singleton_inf_range_eq_map (e7ModelHom ψ) hιinj (g * r * g⁻¹)
-  have h2 := centralizer_singleton_inf_range_eq_map (e7ModelHom ψ) hιinj e7HighInv
+  have h1 := map_cent_single (e7ModelHom ψ) hιinj (g * r * g⁻¹)
+  have h2 := map_cent_single (e7ModelHom ψ) hιinj e7HighInv
   rw [e7ModelHom_range] at h1 h2
   refine ⟨?_, ?_⟩
   · intro x hx

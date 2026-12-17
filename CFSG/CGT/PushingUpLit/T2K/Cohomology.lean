@@ -97,9 +97,9 @@ theorem delta_oTwoIn_mem (h : NatBlock L n) (hLM : L ≤ M)
     (hMN : M ≤ Subgroup.normalizer (L : Set G)) {u o : G}
     (hu : u ∈ M ⊓ Subgroup.centralizer (blockU L : Set G)) (ho : o ∈ oTwoIn L) :
     delta u o ∈ blockZ L := by
-  refine Subgroup.mem_inf.2 ⟨h.delta_mem hMN hu (oTwoIn_le L ho), ?_⟩
+  refine Subgroup.mem_inf.2 ⟨h.delta_mem hMN hu (SixThree.oTwoIn_le L ho), ?_⟩
   have hoU : o ∈ M ⊓ Subgroup.centralizer (blockU L : Set G) :=
-    ⟨hLM (oTwoIn_le L ho), Subgroup.mem_centralizer_iff.2 fun v hv =>
+    ⟨hLM (SixThree.oTwoIn_le L ho), Subgroup.mem_centralizer_iff.2 fun v hv =>
       blockU_comm_of_short h.short v hv o ho⟩
   have := h.comm_mem_centralizer hMN (u := u⁻¹) (u' := o) ⟨M.inv_mem hu.1, Subgroup.inv_mem _ hu.2⟩
     hoU

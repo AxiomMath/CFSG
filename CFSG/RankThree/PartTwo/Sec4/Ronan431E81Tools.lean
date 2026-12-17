@@ -60,28 +60,13 @@ theorem noCfgS431_of_elemAbelian {E : Subgroup S} (hE : CFSG.Open.IsElemAbelian 
 
 end NoCfg
 
-theorem isElemAbelian_map_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    {E : Subgroup X} (hE : CFSG.Open.IsElemAbelian 3 E) :
-    CFSG.Open.IsElemAbelian 3 (E.map e.toMonoidHom) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨_, ⟨x, hx, rfl⟩⟩ := a
-    obtain ⟨_, ⟨y, hy, rfl⟩⟩ := b
-    apply Subtype.ext
-    have hxy : x * y = y * x :=
-      congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-    change e x * e y = e y * e x
-    rw [← map_mul, hxy, map_mul]
-  · rintro _ ⟨x, hx, rfl⟩
-    change e x ^ 3 = 1
-    rw [← map_pow, hE.2 x hx, map_one]
-
 theorem rowSOf431_of_three_lt_pRank {X : Type} [Group X] (h : 3 < CFSG.pRank 3 X) :
     RowSOf431 X := fun _ _ _ _ _ ⟨e⟩ =>
   (noCfgS431_of_three_lt_pRank (by rwa [CFSG.pRank_congr_of_mulEquiv e 3])).rowS431
 
 theorem rowSOf431_of_elemAbelian {X : Type} [Group X] {E : Subgroup X}
     (hE : CFSG.Open.IsElemAbelian 3 E) (h81 : 81 ≤ Nat.card E) : RowSOf431 X :=
-  fun _ _ _ _ _ ⟨e⟩ => (noCfgS431_of_elemAbelian (isElemAbelian_map_mulEquiv e.symm hE)
+  fun _ _ _ _ _ ⟨e⟩ => (noCfgS431_of_elemAbelian (LocalAnalysis.GLTheoremA.KD264Lie.isElemAbelian_three_map e.symm hE)
     (by rwa [Subgroup.card_map_of_injective e.symm.injective])).rowS431
 
 end CFSG.RankThree.PartTwo.Sec4.Ronan431E81

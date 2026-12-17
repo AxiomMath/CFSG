@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3T6OpenFinal
 public import CFSG.ClassicalInvolution.Q3.Q3T6FusM11Out
 public import CFSG.ClassicalInvolution.AschTight.S19BMain
 public import CFSG.ClassicalInvolution.AschTight.Thm6TightB3
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -21,8 +22,8 @@ section Proved
 
 
 theorem thm6A3_proved : Thm6A3 :=
-  thm6A3_of_gold S19B.goldschmidtB1Tmp_holds goldschmidtB3Tmp_holds Q3.m11Facts
-    (m11_outer_trivial Q3.m11Facts) residualL3Stmt
+  thm6A3_of_gold S19B.goldschmidtB1Tmp_holds goldschmidtB3Tmp_holds MilestoneAssembly.m11Facts
+    (m11_outer_trivial MilestoneAssembly.m11Facts) residualL3Stmt
 
 end Proved
 

@@ -54,7 +54,7 @@ private theorem perfect_e8T3QLayer {k : Type} [Field k] [Finite k] {ℓ f : ℕ}
     ⁅e8T3QLayer n (Units.map (entrywiseHom (iterateFrobenius L ℓ f))),
       e8T3QLayer n (Units.map (entrywiseHom (iterateFrobenius L ℓ f)))⁆ =
         e8T3QLayer n (Units.map (entrywiseHom (iterateFrobenius L ℓ f))) :=
-  CFSG.Quasithin.F6.InspRest.commutator_eq_self_of_isQuasisimple
+  RankThreeTheoremC.KFactProofs.K3.perfect_of_quasisimple
     (isQuasisimple_e8T3QLayer (L := L) hf hk hε hq2 n hnm
       (monomialSubgroup_le_adjointGroup' hnm) hnW)
 

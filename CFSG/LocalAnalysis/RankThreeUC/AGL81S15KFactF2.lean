@@ -9,12 +9,8 @@ public import CFSG.CGT.PushingUpLit.BHS.SymNatDefs
 public import CFSG.CGT.Timmesfeld75.Statements
 public import CFSG.Holt.Centralizer
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
@@ -43,7 +39,6 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15GNPair
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15GNSetting
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15Reduction
 public import CFSG.LocalAnalysis.RankThreeUC.TheoremDFFDatum
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Quasithin.Background.B1More13A
 public import CFSG.Quasithin.Background.B1More13Defs
 public import CFSG.Quasithin.Background.B1MoreEleven
@@ -67,6 +62,7 @@ public import CFSG.RankThree.PartTwo.Sec19.Item194Used
 public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.RankThree.PartTwo.Sec4.T444.Statement
 public import CFSG.StronglyEmbedded.BenderNormalSeries
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -76,10 +72,6 @@ namespace KFactF2Proof
 
 open CFSG.AGLEmbeddingD2.McLaughlin.OddIndex
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData (IsLThreeTwo)
-
-theorem act_mul_apply {Z M : Type*} [Group Z] [Group M] (ρ : Z →* MulAut M) (a b : Z) (x : M) :
-    ρ (a * b) x = ρ a (ρ b x) := by
-  rw [map_mul, MulAut.mul_apply]
 
 theorem trivial_of_fpf {Z : Type} [Group Z] [Finite Z] (hZ : IsLThreeTwo Z) {c : Z}
     (hc : orderOf c = 3) {M : Type*} [CommGroup M] (hodd : ∀ x : M, x * x = 1 → x = 1)
@@ -91,17 +83,17 @@ theorem trivial_of_fpf {Z : Type} [Group Z] [Finite Z] (hZ : IsLThreeTwo Z) {c :
     · exact hfix m hm
     · apply hfix m
       calc ρ c m = ρ c (ρ c⁻¹ m) := by rw [hm]
-        _ = m := by rw [← act_mul_apply, mul_inv_cancel, map_one, MulAut.one_apply]
+        _ = m := by rw [← hom_mul_apply, mul_inv_cancel, map_one, MulAut.one_apply]
   have hd3' : d * d * d = 1 := by rw [← pow_two, ← pow_succ]; exact hd3
   have hrel : A4Rel (ρ u) (ρ v) (ρ d) :=
-    { sq_σ := fun m => by rw [← act_mul_apply, huu, map_one, MulAut.one_apply]
-      sq_τ := fun m => by rw [← act_mul_apply, hvv, map_one, MulAut.one_apply]
-      comm := fun m => by rw [← act_mul_apply, ← act_mul_apply, huv]
+    { sq_σ := fun m => by rw [← hom_mul_apply, huu, map_one, MulAut.one_apply]
+      sq_τ := fun m => by rw [← hom_mul_apply, hvv, map_one, MulAut.one_apply]
+      comm := fun m => by rw [← hom_mul_apply, ← hom_mul_apply, huv]
       cube := fun m => by
-        rw [← act_mul_apply, ← act_mul_apply, hd3', map_one, MulAut.one_apply]
-      ασ := fun m => by rw [← act_mul_apply, ← act_mul_apply, hdu]
+        rw [← hom_mul_apply, ← hom_mul_apply, hd3', map_one, MulAut.one_apply]
+      ασ := fun m => by rw [← hom_mul_apply, ← hom_mul_apply, hdu]
       ατ := fun m => by
-        rw [← act_mul_apply, ← act_mul_apply, ← act_mul_apply, hdv, mul_assoc] }
+        rw [← hom_mul_apply, ← hom_mul_apply, ← hom_mul_apply, hdv, mul_assoc] }
   have hσ : ∀ m : M, ρ u m = m := fun m => hrel.apply_eq hodd hfixd m
   have hsimple : IsSimpleGroup Z := CFSG.AGLEmbeddingD2.McLaughlin.isLThreeTwo_simple hZ
   have hker : ρ.ker = ⊤ := by

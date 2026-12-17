@@ -31,6 +31,9 @@ public import CFSG.RankThree.GF2n.Tim79Mod
 public import CFSG.RankThree.PartOne.S15K.FixedWitt
 public import CFSG.RankThree.PartOne.S15K.LayerModel
 public import CFSG.RankThree.PartOne.TCP.AlSL2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.StandardType.ClassicalPosition.IDPOmegaMinus
+import CFSG.Shared.LocalAnalysis.StandardType.ClassicalPosition.IDPOmegaPlus
 
 public section
 
@@ -42,49 +45,6 @@ open CFSG.LieType.Universal CFSG.RankThree.Classical2
 open CFSG.StandardType.ClassicalPosition
 
 section CaseA
-
-private lemma a0p_spinMatrix_injective (F : Type) [Field F] [CharP F 2] (n : ℕ) :
-    Function.Injective (Spin.spinMatrix (Spin.quadPlus n F)) := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  exact Spin.ker_spinMatrix_quadPlus_eq_bot (CharP.cast_eq_zero F 2)
-
-private lemma a0p_conj_of_lift {F : Type} [Field F] [CharP F 2] {n : ℕ}
-    {X : Type} [Group X] (ψ : spinGroup (Spin.quadPlus n F) →* X)
-    {d : X} {s₀ : spinGroup (Spin.quadPlus n F)}
-    (hsl : IsGLLift (Spin.spinMatrix (Spin.quadPlus n F)) ψ
-      (Spin.spinMatrix (Spin.quadPlus n F) s₀) d) :
-    ∀ u, d⁻¹ * ψ u * d = ψ (s₀ * u * s₀⁻¹) := by
-  intro u
-  obtain ⟨u', hu'j, hu'ψ⟩ := hsl u
-  have h : u' = s₀ * u * s₀⁻¹ :=
-    a0p_spinMatrix_injective F n (by rw [hu'j]; simp only [map_mul, map_inv])
-  rw [h] at hu'ψ
-  exact hu'ψ
-
-private lemma a0p_spin_pow_eq_one {F : Type} [Field F] [CharP F 2] {n : ℕ} (hn : 3 ≤ n)
-    {X : Type} [Group X] (ψ : spinGroup (Spin.quadPlus n F) →* X)
-    (hψ : ψ.ker ≤ Subgroup.center (spinGroup (Spin.quadPlus n F)))
-    {d : X} {p : ℕ} (hdp : d ^ p = 1)
-    {s₀ : spinGroup (Spin.quadPlus n F)}
-    (hconj : ∀ u, d⁻¹ * ψ u * d = ψ (s₀ * u * s₀⁻¹)) :
-    s₀ ^ p = 1 := by
-  have hinj := a0p_spinMatrix_injective F n
-  have hsl : IsGLLift (Spin.spinMatrix (Spin.quadPlus n F)) ψ
-      (Spin.spinMatrix (Spin.quadPlus n F) s₀) d := by
-    intro u
-    exact ⟨s₀ * u * s₀⁻¹, by simp only [map_mul, map_inv], hconj u⟩
-  have hslp : IsGLLift (Spin.spinMatrix (Spin.quadPlus n F)) ψ
-      (Spin.spinMatrix (Spin.quadPlus n F) (s₀ ^ p)) 1 := by
-    have h := hsl.pow p
-    rw [hdp, ← map_pow] at h
-    exact h
-  apply conj_eq_unique_POmegaPlus n F hn ψ hψ (s' := 1)
-  intro u
-  obtain ⟨u', hu'j, hu'ψ⟩ := hslp u
-  have h : u' = (s₀ ^ p) * u * (s₀ ^ p)⁻¹ :=
-    hinj (by rw [hu'j]; simp only [map_mul, map_inv])
-  rw [h] at hu'ψ
-  simpa using hu'ψ.symm
 
 theorem ggSixTCLiftBPOmegaPlus_holds
     {X : Type} [Group X] [Finite X] (k f : ℕ) (ψ : (ggU .POmegaPlus (k + 3) f).K →* X) (p : ℕ)
@@ -146,7 +106,7 @@ theorem ggSixTCLiftBPOmegaPlus_holds
     rw [hanti, hcomm]
   have hpow : ∀ b : ↥B₁, g b ^ p = 1 := by
     intro b
-    exact a0p_spin_pow_eq_one (n := n) (F := F) (by omega) ψ' hker
+    exact ClassicalPosition.spin_pow_eq_one_of_conj_POmegaPlus (n := n) (F := F) (by omega) ψ' hker
       (hpos.elemAbelian.2 (b : X) b.2) (hg b)
   let ℓB : ↥B₁ →* spinGroup (Spin.quadPlus n F) :=
     { toFun := g, map_one' := hone, map_mul' := hmul }
@@ -177,31 +137,6 @@ private lemma a0m_conj_of_lift {F : Type} [Field F] [Finite F] [CharP F 2] {n : 
     a0m_spinMatrix_injective F n hirr (by rw [hu'j]; simp only [map_mul, map_inv])
   rw [h] at hu'ψ
   exact hu'ψ
-
-private lemma a0m_spin_pow_eq_one {F : Type} [Field F] [Finite F] [CharP F 2] {n : ℕ} {bq cq : F}
-    (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
-    {X : Type} [Group X] (ψ : spinGroup (Spin.quadMinus n F bq cq) →* X)
-    (hψ : ψ.ker ≤ Subgroup.center (spinGroup (Spin.quadMinus n F bq cq)))
-    {b : X} {p : ℕ} (hbp : b ^ p = 1)
-    {s₀ : spinGroup (Spin.quadMinus n F bq cq)}
-    (hconj : ∀ u, b⁻¹ * ψ u * b = ψ (s₀ * u * s₀⁻¹)) :
-    s₀ ^ p = 1 := by
-  have hsl : IsGLLift (Spin.spinMatrix (Spin.quadMinus n F bq cq)) ψ
-      (Spin.spinMatrix (Spin.quadMinus n F bq cq) s₀) b := by
-    intro u
-    exact ⟨s₀ * u * s₀⁻¹, by simp only [map_mul, map_inv], hconj u⟩
-  have hslp : IsGLLift (Spin.spinMatrix (Spin.quadMinus n F bq cq)) ψ
-      (Spin.spinMatrix (Spin.quadMinus n F bq cq) (s₀ ^ p)) 1 := by
-    have h := hsl.pow p
-    rw [hbp, ← map_pow] at h
-    exact h
-  apply conj_eq_unique_POmegaMinus n hirr hn ψ hψ (s' := 1)
-  intro u
-  obtain ⟨u', hu'j, hu'ψ⟩ := hslp u
-  have h : u' = (s₀ ^ p) * u * (s₀ ^ p)⁻¹ :=
-    a0m_spinMatrix_injective F n hirr (by rw [hu'j]; simp only [map_mul, map_inv])
-  rw [h] at hu'ψ
-  simpa using hu'ψ.symm
 
 theorem ggSixTCLiftBPOmegaMinus_holds
     {X : Type} [Group X] [Finite X] (n f : ℕ) (ψ : (ggU .POmegaMinus n f).K →* X) (p : ℕ)
@@ -267,7 +202,7 @@ theorem ggSixTCLiftBPOmegaMinus_holds
     rw [hanti, hcomm]
   have hpow : ∀ b : ↥B₁, g b ^ p = 1 := by
     intro b
-    exact a0m_spin_pow_eq_one hirr hn4 ψ' hker (hpos.elemAbelian.2 (b : X) b.2) (hg b)
+    exact RCKRP.spin_pow_eq_one_of_conj_POmegaMinus hirr hn4 ψ' hker (hpos.elemAbelian.2 (b : X) b.2) (hg b)
   let ℓB : ↥B₁ →* U := { toFun := g, map_one' := hone, map_mul' := hmul }
   refine ⟨ℓB, ?_, ?_, ?_⟩
   · intro b
@@ -285,23 +220,13 @@ section A1Helpers
 
 open CFSG.ClassicalGroups.Orthogonal.Small
 
-private lemma a1_polar_eq_dot {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (Q : QuadraticForm F (ι → F)) (x y : ι → F) :
-    QuadraticMap.polar Q x y =
-      dotProduct x ((LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)).mulVec y) := by
-  have h1 : (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)) =
-      LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Q) := rfl
-  rw [h1]
-  rw [← Matrix.toBilin'_apply' (LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Q)) x y,
-    Matrix.toBilin'_toMatrix', QuadraticMap.polarBilin_apply_apply]
-
 private lemma a1_selfadj {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     (Q : QuadraticForm F (ι → F)) (hQ : (polarBilin Q).Nondegenerate) {e : Matrix ι ι F}
     (hadj : formAdj (RingHom.id F) (LinearMap.toMatrix₂' F (polarBilin Q)) e = e)
     (v w : ι → F) :
     QuadraticMap.polar Q (e.mulVec v) w = QuadraticMap.polar Q v (e.mulVec w) := by
   set G := LinearMap.toMatrix₂' F (polarBilin Q)
-  have hG : IsUnit G.det := CFSG.StandardType.TableC.polarGram_isUnit_det Q hQ
+  have hG : IsUnit G.det := polarGram_isUnit_det Q hQ
   have htrans : Matrix.transpose e * G = G * e := by
     have heid : e.map ⇑(RingHom.id F) = e := by
       ext i j
@@ -316,7 +241,7 @@ private lemma a1_selfadj {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
       _ = G * (G⁻¹ * (Matrix.transpose e * G)) := by rw [Matrix.mul_assoc]
       _ = G * (G⁻¹ * Matrix.transpose e * G) := by rw [Matrix.mul_assoc]
       _ = G * e := h
-  rw [a1_polar_eq_dot Q (e.mulVec v) w, a1_polar_eq_dot Q v (e.mulVec w)]
+  rw [nbrpom_polar_eq_dot Q (e.mulVec v) w, nbrpom_polar_eq_dot Q v (e.mulVec w)]
   calc (e.mulVec v) ⬝ᵥ (G.mulVec w)
       = Matrix.vecMul (e.mulVec v) G ⬝ᵥ w := Matrix.dotProduct_mulVec _ _ _
     _ = Matrix.vecMul v (Matrix.transpose e * G) ⬝ᵥ w := by rw [Matrix.vecMul_mulVec]
@@ -375,15 +300,8 @@ private lemma a1_hns {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
 private lemma a1_finrank {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] {e : Matrix ι ι F}
     (hrk : Matrix.rank e = 4) :
     Module.finrank F (LinearMap.range (Matrix.mulVecLin e)) = 4 := by
-  rw [← hrk]
-  rfl
-
-private lemma a1_odd_orderOf_pow_prime {G : Type} [Group G] {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) {x : G} (hx : x ^ p = 1) : Odd (orderOf x) := by
-  have hdvd : orderOf x ∣ p := orderOf_dvd_iff_pow_eq_one.mpr hx
-  rcases hp.eq_one_or_self_of_dvd (orderOf x) hdvd with h1 | hp'
-  · rw [h1]; exact odd_one
-  · rw [hp']; exact hp.odd_of_ne_two hp2
+  rw [Matrix.finrank_range_mulVecLin]
+  exact hrk
 
 private lemma a1_rho_mem_stab {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] [CharP F 2]
     (Q : QuadraticForm F (ι → F)) (E : Subgroup (spinGroup Q)) {e : Matrix ι ι F}
@@ -481,7 +399,7 @@ private lemma a1_rho_odd {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] [
     (hcomm : ∀ x ∈ E, ((Spin.spinMatrix Q x : GL ι F) : Matrix ι ι F) * e =
       e * ((Spin.spinMatrix Q x : GL ι F) : Matrix ι ι F)) (x : E) :
     Odd (orderOf (a1_rho Q E hcomm x)) := by
-  refine a1_odd_orderOf_pow_prime hp hp2 ?_
+  refine o5a_odd_orderOf_of_pow_prime hp hp2 ?_
   have hxp : x ^ p = 1 := Subtype.ext (hE.2 (x : spinGroup Q) x.2)
   rw [← map_pow, hxp, map_one]
 
@@ -512,15 +430,6 @@ private lemma a1_rho_ker {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] [
   rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, Subgroup.mem_comap, a1_rho_eq_one_iff]
   rfl
 
-private lemma a1_isElemAbelian_top {G : Type} [Group G] {p : ℕ} {E : Subgroup G}
-    (hE : IsElemAbelian p E) : IsElemAbelian p (⊤ : Subgroup E) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · apply Subtype.ext
-    apply Subtype.ext
-    exact hE.comm (a : E).2 (b : E).2
-  · intro x _
-    exact Subtype.ext (hE.2 (x : G) x.2)
-
 end A1Helpers
 
 theorem card_le_mul_of_minusFour {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] [Finite F]
@@ -550,7 +459,7 @@ theorem card_le_mul_of_minusFour {ι F : Type} [Fintype ι] [DecidableEq ι] [Fi
   let Ψ : E →* Matrix.SpecialLinearGroup (Fin 2) E' := e3.toMonoidHom.comp ρd
   have hA : IsElemAbelian p Ψ.range := by
     rw [MonoidHom.range_eq_map]
-    exact (a1_isElemAbelian_top hE).map Ψ
+    exact (LocalAnalysis.GLTheoremB.MovingAround.Lemma113d.isElemAbelian_top hE).map Ψ
   have hcardΨ : Nat.card ↥Ψ.range ≤ p :=
     CFSG.StandardType.TableBExcSmallRest.card_le_of_isElemAbelian_sl2 hp hp2 hA
   have hker : Ψ.ker = (a1_rho Q E hcomm).ker := by
@@ -598,7 +507,7 @@ private lemma a2_transpose_mul {ι F : Type} [Fintype ι] [DecidableEq ι] [Fiel
     Matrix.transpose e * LinearMap.toMatrix₂' F (polarBilin Q) =
       LinearMap.toMatrix₂' F (polarBilin Q) * e := by
   set G := LinearMap.toMatrix₂' F (polarBilin Q)
-  have hG : IsUnit G.det := CFSG.StandardType.TableC.polarGram_isUnit_det Q hQ
+  have hG : IsUnit G.det := polarGram_isUnit_det Q hQ
   have heid : e.map ⇑(RingHom.id F) = e := by ext i j; rfl
   have h : G * (G⁻¹ * Matrix.transpose e * G) = G * e := by
     have hh := congrArg (fun M => G * M) hadj
@@ -627,8 +536,8 @@ private lemma a2_preserve {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
       e * ((Spin.spinMatrix Q u : GL ι F) : Matrix ι ι F) := by
   set G := LinearMap.toMatrix₂' F (polarBilin Q)
   set A := ((Spin.spinMatrix Q u : GL ι F) : Matrix ι ι F)
-  have hG : IsUnit G.det := CFSG.StandardType.TableC.polarGram_isUnit_det Q hQ
-  have hGt : Matrix.transpose G = G := CFSG.StandardType.TableC.polarGram_transpose Q
+  have hG : IsUnit G.det := polarGram_isUnit_det Q hQ
+  have hGt : Matrix.transpose G = G := nbrpom_polar_matrix_transpose_eq Q
   have hfix : A * (1 - e) = 1 - e := hu
   have hiso : Matrix.transpose A * G * A = G :=
     CFSG.StandardType.TableC.spinMatrix_isometry Q u
@@ -715,15 +624,6 @@ private lemma a2_restrict_injective {ι F : Type} [Fintype ι] [DecidableEq ι] 
   refine Subtype.ext (hj ?_)
   rw [hGL, Subgroup.coe_one, map_one]
 
-private lemma a2_toLin_spinMatrix {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (Q : QuadraticForm F (ι → F)) (u : spinGroup Q) :
-    Matrix.toLin' ((Spin.spinMatrix Q u : GL ι F) : Matrix ι ι F) =
-      (Spin.spinAction Q u : (ι → F) →ₗ[F] (ι → F)) := by
-  apply LinearMap.ext
-  intro v
-  rw [Matrix.toLin'_apply, Spin.spinMatrix_mulVec]
-  rfl
-
 private noncomputable def a2_ext {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     {W K : Submodule F (ι → F)} (hc : IsCompl W K) :
     (W ≃ₗ[F] W) →* ((ι → F) ≃ₗ[F] (ι → F)) where
@@ -789,7 +689,7 @@ private lemma a2_mat_fix_W {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     ∀ w ∈ LinearMap.range (Matrix.mulVecLin e),
       Matrix.toLin' (s : Matrix ι ι F) w = w := by
   rintro w ⟨x, rfl⟩
-  rw [Matrix.mulVecLin_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec, hse]
+  rw [Matrix.mulVecLin_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hse]
 
 private lemma a2_mat_stab_K {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     {e : Matrix ι ι F} {s : GL ι F} (hes : e * (s : Matrix ι ι F) = e) :
@@ -797,7 +697,7 @@ private lemma a2_mat_stab_K {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F
       Matrix.toLin' (s : Matrix ι ι F) k ∈ LinearMap.ker (Matrix.mulVecLin e) := by
   intro k hk
   rw [LinearMap.mem_ker] at hk ⊢
-  rw [Matrix.mulVecLin_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec, hes]
+  rw [Matrix.mulVecLin_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hes]
   simpa [Matrix.mulVecLin_apply] using hk
 
 private lemma a2_one_sub_mem_K {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
@@ -864,17 +764,18 @@ private lemma a2_ext_mem {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] [
     · rw [Subgroup.mem_centralizer_iff]
       intro s hs
       apply Units.ext
-      apply (LinearEquiv.injective Matrix.toLin')
-      rw [Units.val_mul, Units.val_mul, Matrix.toLin'_mul, Matrix.toLin'_mul,
-        a2_toLin_spinMatrix, hu]
+      apply Matrix.mulVecLin_injective
+      rw [Units.val_mul, Units.val_mul, Matrix.mulVecLin_mul, Matrix.mulVecLin_mul,
+        ← Matrix.toLin'_apply' ((Spin.spinMatrix Q u : GL ι F) : Matrix ι ι F), a2_toLin_spinMatrix, hu]
       exact a2_ext_commute hc (hse s hs) (by rw [← hcomm s hs, hse s hs]) g
     · show ((Spin.spinMatrix Q u : GL ι F) : Matrix ι ι F) * (1 - e) = 1 - e
-      apply (LinearEquiv.injective Matrix.toLin')
-      rw [Matrix.toLin'_mul, a2_toLin_spinMatrix, hu]
+      apply Matrix.mulVecLin_injective
+      rw [Matrix.mulVecLin_mul, ← Matrix.toLin'_apply' ((Spin.spinMatrix Q u : GL ι F) : Matrix ι ι F),
+        a2_toLin_spinMatrix, hu]
       apply LinearMap.ext
       intro v
       change (a2_ext hc g) (Matrix.toLin' (1 - e) v) = Matrix.toLin' (1 - e) v
-      rw [Matrix.toLin'_apply]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact a2_ext_apply_k hc g ⟨(1 - e).mulVec v, a2_one_sub_mem_K hee v⟩
   · apply LinearEquiv.ext
     intro w
@@ -965,7 +866,7 @@ theorem minus_of_fieldExt_four
         ← Subgroup.map_subtype_commutator (TauCeti.QuadraticMap.orthogonalGroup R)]
       exact Group.IsPerfect.map (TauCeti.QuadraticMap.orthogonalGroup R).subtype
     have hupper : ((⁅G_e, G_e⁆).subgroupOf G_e).map r = orthDerived R := by
-      rw [CFSG.StandardType.ggCommutator_subgroupOf, commutator_def, Subgroup.map_commutator,
+      rw [ggCommutator_subgroupOf, commutator_def, Subgroup.map_commutator,
         (MonoidHom.range_eq_map r).symm]
       apply le_antisymm
       · rw [orthDerived]
@@ -1279,8 +1180,8 @@ theorem ggSixTCCaseAPOmega_false
     (hrk : Matrix.rank e = 4) : False := by
   classical
   let G := LinearMap.toMatrix₂' F (polarBilin Q)
-  have hGt : Matrix.transpose G = G := CFSG.StandardType.TableC.polarGram_transpose Q
-  have hGu : IsUnit G.det := CFSG.StandardType.TableC.polarGram_isUnit_det Q hQ
+  have hGt : Matrix.transpose G = G := nbrpom_polar_matrix_transpose_eq Q
+  have hGu : IsUnit G.det := polarGram_isUnit_det Q hQ
   have hinj : Function.Injective ℓB := a4_ker_trivial (Spin.spinMatrix Q) hj ψ hBG ℓB hlift
   have hcardE : Nat.card ↥(ℓB.range) = Nat.card ↥B₁ := a4_card_E ℓB hinj
   have hEelem : IsElemAbelian p (ℓB.range) := a4_elemAbelian ℓB hBab hpow
@@ -1351,7 +1252,7 @@ theorem ggSixTCCaseAPOmegaPlus_holds :
   have hQnd : (QuadraticMap.polarBilin Q).Nondegenerate :=
     Spin.nondegenerate_polarBilin_quadPlus (k + 3) (GaloisField 2 f)
   have hj : Function.Injective (Spin.spinMatrix Q) := by
-    simpa only [Q, ggOmQuadPlus] using a0p_spinMatrix_injective (GaloisField 2 f) (k + 3)
+    simpa only [Q, ggOmQuadPlus] using ClassicalPosition.sAOp_spinMatrix_injective (GaloisField 2 f) (k + 3)
   have hrange : (Spin.spinAction Q).range = orthDerived Q := by
     simpa only [Q, ggOmQuadPlus, orthDerived] using
       Spin.range_spinAction_quadPlus_eq_commutator (n := k + 3) (K := GaloisField 2 f) (by omega)

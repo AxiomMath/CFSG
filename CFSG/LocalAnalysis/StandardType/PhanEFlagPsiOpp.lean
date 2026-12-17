@@ -20,7 +20,7 @@ private theorem q2cFPo_finrank_Vsub_sup_A {n : ℕ} (_hK : Nat.card K = (2 ^ f) 
     (hb : b + 1 < d.length) (hs : blockSize d b ≤ 4) (hr : r ≤ blockSize d b) :
     finrank K (Vsub n (d.getD b 0) ⊔ q2cFPo_A d pol ω b r : Submodule K (Fin n → K)) =
       d.getD b 0 + r := by
-  have hbn : d.getD b 0 ≤ n := q2cFPo_le_last hd (by omega)
+  have hbn : d.getD b 0 ≤ n := CFSG.ClassicalInvolution.Phan.PhanE.Flag.q2cFPt_le_last hd (by omega)
   have hinf : Vsub n (d.getD b 0) ⊓ q2cFPo_A d pol ω b r = ⊥ := by
     refine le_antisymm ?_ bot_le
     calc Vsub n (d.getD b 0) ⊓ q2cFPo_A d pol ω b r

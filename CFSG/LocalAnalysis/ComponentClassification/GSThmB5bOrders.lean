@@ -3,27 +3,16 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bTable
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bOrbit
 public import CFSG.ClassicalInvolution.Orders.Classical
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.ComponentClassification.GSThmB
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
-
-theorem statedClassicalModel_of_lieModel_ne_zero {G : Type} [Group G]
-    {t : Assembly.LowTwoRank.StatedLieTag} {n p f : ℕ} (hn : n ≠ 0)
-    (h : Blueprint.LieModel G t n p f) : Assembly.LowTwoRank.StatedClassicalModel G t n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero hn h
-
-theorem card_alternatingGroup_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
-theorem lt_div_of_mul_succ_le {X d k N : ℕ} (hd0 : 0 < d) (hdk : d ≤ k)
-    (hX : k * (N + 1) ≤ X) : N < X / d := by
-  have h1 : N + 1 ≤ X / k := (Nat.le_div_iff_mul_le (by omega)).mpr (by rw [mul_comm]; exact hX)
-  have h2 : X / k ≤ X / d := Nat.div_le_div_left hdk hd0
-  omega
 
 theorem ordA_one_ne_2520 (m : ℕ) : Open.ordA 1 m ≠ 2520 := by
   unfold Open.ordA
@@ -40,7 +29,7 @@ theorem ordA_one_ne_2520 (m : ℕ) : Open.ordA 1 m ≠ 2520 := by
           omega
         exact Nat.mul_le_mul hm h2
       omega
-    exact (lt_div_of_mul_succ_le hg hle hX).ne'
+    exact (lt_div_aux hg hle hX).ne'
 
 theorem le_prod_of_mem {s : Finset ℕ} {g : ℕ → ℕ} (hg : ∀ i ∈ s, 1 ≤ g i) {j : ℕ} (hj : j ∈ s) :
     g j ≤ ∏ i ∈ s, g i :=
@@ -50,7 +39,7 @@ theorem ordBC_two_gt {q : ℕ} (hq : 3 ≤ q) : 2520 < Open.ordBC 2 q := by
   unfold Open.ordBC
   have hg : 0 < Nat.gcd 2 (q - 1) := Nat.gcd_pos_of_pos_left _ (by norm_num)
   have hle : Nat.gcd 2 (q - 1) ≤ 2 := Nat.gcd_le_left _ (by norm_num)
-  refine lt_div_of_mul_succ_le hg hle ?_
+  refine lt_div_aux hg hle ?_
   have h4 : 81 ≤ q ^ (2 * 2) := by
     calc 81 = 3 ^ (2 * 2) := by norm_num
       _ ≤ q ^ (2 * 2) := Nat.pow_le_pow_left hq _
@@ -70,7 +59,7 @@ theorem ordA_three_gt {q : ℕ} (hq : 3 ≤ q) : 2520 < Open.ordA 3 q := by
   unfold Open.ordA
   have hg : 0 < Nat.gcd (3 + 1) (q - 1) := Nat.gcd_pos_of_pos_left _ (by norm_num)
   have hle : Nat.gcd (3 + 1) (q - 1) ≤ 4 := Nat.gcd_le_left _ (by norm_num)
-  refine lt_div_of_mul_succ_le hg hle ?_
+  refine lt_div_aux hg hle ?_
   have h6 : 729 ≤ q ^ (3 * (3 + 1) / 2) := by
     calc 729 = 3 ^ (3 * (3 + 1) / 2) := by norm_num
       _ ≤ q ^ (3 * (3 + 1) / 2) := Nat.pow_le_pow_left hq _
@@ -95,7 +84,7 @@ theorem ordTwistedA_three_gt {q : ℕ} (hq : 3 ≤ q) : 2520 < Open.ordTwistedA 
   unfold Open.ordTwistedA
   have hg : 0 < Nat.gcd (3 + 1) (q + 1) := Nat.gcd_pos_of_pos_left _ (by norm_num)
   have hle : Nat.gcd (3 + 1) (q + 1) ≤ 4 := Nat.gcd_le_left _ (by norm_num)
-  refine lt_div_of_mul_succ_le hg hle ?_
+  refine lt_div_aux hg hle ?_
   have h6 : 729 ≤ q ^ (3 * (3 + 1) / 2) := by
     calc 729 = 3 ^ (3 * (3 + 1) / 2) := by norm_num
       _ ≤ q ^ (3 * (3 + 1) / 2) := Nat.pow_le_pow_left hq _
@@ -129,7 +118,7 @@ theorem ordTwistedD_four_gt {q : ℕ} (hq : 3 ≤ q) : 2520 < Open.ordTwistedD 4
   unfold Open.ordTwistedD
   have hg : 0 < Nat.gcd 4 (q ^ 4 + 1) := Nat.gcd_pos_of_pos_left _ (by norm_num)
   have hle : Nat.gcd 4 (q ^ 4 + 1) ≤ 4 := Nat.gcd_le_left _ (by norm_num)
-  refine lt_div_of_mul_succ_le hg hle ?_
+  refine lt_div_aux hg hle ?_
   have h12 : 4 * (2520 + 1) ≤ q ^ (4 * (4 - 1)) := by
     calc 4 * (2520 + 1) ≤ 3 ^ (4 * (4 - 1)) := by norm_num
       _ ≤ q ^ (4 * (4 - 1)) := Nat.pow_le_pow_left hq _
@@ -143,16 +132,11 @@ theorem ordTwistedD_four_gt {q : ℕ} (hq : 3 ≤ q) : 2520 < Open.ordTwistedD 4
     _ ≤ q ^ (4 * (4 - 1)) * (q ^ 4 + 1) * ∏ i ∈ Finset.Icc 1 (4 - 1), (q ^ (2 * i) - 1) :=
       Nat.le_mul_of_pos_right _ hpos
 
-theorem three_le_pow_of_odd_prime {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) :
-    3 ≤ p ^ f := by
-  have h3 : 3 ≤ p := by have := hp.two_le; omega
-  exact le_trans h3 (Nat.le_self_pow (by omega) p)
-
 theorem fusionZStar_eq_of_center_eq_bot {Y : Type*} [Group Y]
     (hZ : center (Y ⧸ pPrimeCore 2 Y) = ⊥) : Open.fusionZStar Y = pPrimeCore 2 Y := by
-  have hN : Open.fusionOddCore Y = pPrimeCore 2 Y := fusionOddCore_eq_pPrimeCore Y
+  have hN : Open.fusionOddCore Y = pPrimeCore 2 Y := EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore Y
   have hcen : center (Y ⧸ Open.fusionOddCore Y) = ⊥ :=
-    center_eq_bot_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hN).symm hZ
+    center_eq_bot_congr (QuotientGroup.quotientMulEquivOfEq hN).symm hZ
   unfold Open.fusionZStar
   rw [hcen, MonoidHom.comap_bot, QuotientGroup.ker_mk', hN]
 
@@ -171,9 +155,9 @@ theorem oddBar_J_A5_of_oddBar_K_A7 (hB1 : ConjFixStatement) (hCF : CFProp23Fusio
     Nonempty (OddBar h.J ≃* alternatingGroup (Fin 5)) := by
   obtain ⟨e⟩ := hK
   have hcard : Nat.card (OddBar h.K) = 2520 := by
-    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_seven]
+    rw [Nat.card_congr e.toEquiv, card_alt7]
   have hZ : center (OddBar h.K) = ⊥ :=
-    center_eq_bot_of_mulEquiv e.symm (alternatingGroup.center_eq_bot (by simp))
+    center_eq_bot_congr e.symm (alternatingGroup.center_eq_bot (by simp))
   have hcardZ : Nat.card (ZStarBar h.K) = 2520 := by
     rw [card_zStarBar_of_center_eq_bot hZ, hcard]
   rcases h.table hB1 hCF with ⟨n, hn, hJ, (⟨-, hK' | hK'⟩ | ⟨hKa', -⟩)⟩ |
@@ -203,31 +187,31 @@ theorem oddBar_J_A5_of_oddBar_K_A7 (hB1 : ConjFixStatement) (hCF : CFProp23Fusio
   · exact absurd hZ hZ'
   · exact absurd hZ hZ'
   ·
-    have hq := three_le_pow_of_odd_prime hp hp2 hf
+    have hq := three_le_prime_pow hp hp2 hf
     rcases hK' with hL | hL | ⟨e', hfe, hL⟩
     · have := (ClassicalInvolution.card_statedClassicalModel_of_ne_two hp2
-        (statedClassicalModel_of_lieModel_ne_zero (by norm_num) hL)).1 rfl
+        (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL)).1 rfl
       rw [hcardZ] at this
       exact absurd this (ordA_three_gt hq).ne
     · have := (ClassicalInvolution.card_statedClassicalModel_of_ne_two hp2
-        (statedClassicalModel_of_lieModel_ne_zero (by norm_num) hL)).2.1 rfl
+        (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL)).2.1 rfl
       rw [hcardZ] at this
       exact absurd this (ordTwistedA_three_gt hq).ne
     · have := (ClassicalInvolution.card_statedClassicalModel_of_ne_two hp2
-        (statedClassicalModel_of_lieModel_ne_zero (by norm_num) hL)).2.2.2.2.2 rfl
+        (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL)).2.2.2.2.2 rfl
       rw [hcardZ] at this
-      have hq' : 3 ≤ p ^ e' := three_le_pow_of_odd_prime hp hp2 (by omega)
+      have hq' : 3 ≤ p ^ e' := three_le_prime_pow hp hp2 (by omega)
       exact absurd this (ordTwistedD_four_gt hq').ne
   ·
     have := (ClassicalInvolution.card_statedClassicalModel_of_ne_two hp2
-      (statedClassicalModel_of_lieModel_ne_zero (by norm_num) hK')).1 rfl
+      (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hK')).1 rfl
     rw [hcard] at this
     exact absurd this.symm (ordA_one_ne_2520 _)
   · exact absurd hKa hKa'
   ·
-    have hq := three_le_pow_of_odd_prime hp hp2 hf
+    have hq := three_le_prime_pow hp hp2 hf
     have := (ClassicalInvolution.card_statedClassicalModel_of_ne_two hp2
-      (statedClassicalModel_of_lieModel_ne_zero (by norm_num) hK')).2.2.1 rfl
+      (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hK')).2.2.1 rfl
     rw [hcard] at this
     exact absurd this (ordBC_two_gt hq).ne
 

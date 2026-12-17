@@ -3,6 +3,14 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFarSecShape
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecGenPerm
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupDefs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.GroupTheory.PCore.Defs_2
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -38,12 +46,6 @@ theorem pow_eq_one_of_mul_pow {A B : Subgroup G} (hAB : A ⊓ B = ⊥) {a b : G}
     Subgroup.mem_inf.2 ⟨by rw [h2]; exact inv_mem (pow_mem ha k), pow_mem hb k⟩
   rw [hAB] at h3
   exact h3
-
-theorem eq_one_of_odd_of_sq {b : G} (hodd : Odd (orderOf b)) (h2 : b ^ 2 = 1) : b = 1 := by
-  have h := orderOf_dvd_of_pow_eq_one h2
-  rcases (Nat.dvd_prime Nat.prime_two).1 h with h1 | h1
-  · exact orderOf_eq_one_iff.1 h1
-  · rw [h1] at hodd; exact absurd hodd (by decide)
 
 theorem eq_one_of_pow_four_of_odd {b : G} (h4 : b ^ 4 = 1) {k : ℕ} (hk : Odd k) (hb : b ^ k = 1) :
     b = 1 := by
@@ -331,24 +333,11 @@ section Elts
 
 variable {G : Type*} [Group G]
 
-theorem mul_mul_self_of_comm {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hc : a * b = b * a) :
-    (a * b) * (a * b) = 1 := by
-  calc (a * b) * (a * b) = a * (b * a) * b := by group
-    _ = a * (a * b) * b := by rw [hc]
-    _ = (a * a) * (b * b) := by group
-    _ = 1 := by rw [ha, hb, one_mul]
-
-theorem orderOf_conj' (a x : G) : orderOf (a * x * a⁻¹) = orderOf x := by
-  have := orderOf_injective (MulAut.conj a).toMonoidHom (MulAut.conj a).injective x
-  rwa [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
-
 end Elts
 
 section Dt
 
 variable {m : ℕ}
-
-theorem fin_ne {N : ℕ} {i j : Fin N} (h : (i : ℕ) ≠ j) : i ≠ j := fun h' => h (congrArg Fin.val h')
 
 theorem fin_ne_mk {N : ℕ} {i : Fin N} {k : ℕ} {hk : k < N} (h : (i : ℕ) ≠ k) :
     i ≠ ⟨k, hk⟩ := fun h' => h (congrArg Fin.val h')
@@ -358,7 +347,7 @@ theorem dt_mem_altSub_fourTail (hm : 7 ≤ m) :
         swap (⟨6, by omega⟩ : Fin (m + 3)) ⟨7, by omega⟩ ∈ altSub (fourTail m) := by
   rw [mem_altSub]
   refine ⟨by
-    rw [Perm.sign_mul, Perm.sign_swap (fin_ne (by simp)), Perm.sign_swap (fin_ne (by simp))]
+    rw [Perm.sign_mul, Perm.sign_swap (Fin.ne_of_val_ne (by simp)), Perm.sign_swap (Fin.ne_of_val_ne (by simp))]
     rfl, fun i hi => ?_⟩
   rw [mem_fourTail] at hi
   have h67 : swap (⟨6, by omega⟩ : Fin (m + 3)) ⟨7, by omega⟩ i = i :=
@@ -366,16 +355,14 @@ theorem dt_mem_altSub_fourTail (hm : 7 ≤ m) :
   rw [Perm.mul_apply, h67]
   exact swap_apply_of_ne_of_ne (fin_ne_mk (by omega)) (fin_ne_mk (by omega))
 
-theorem fourTail_subset_compl' : fourTail m ⊆ (fourSet (m + 3))ᶜ := fourTail_subset_compl
-
 theorem dt_mul_self (hm : 7 ≤ m) :
     (swap (⟨4, by omega⟩ : Fin (m + 3)) ⟨5, by omega⟩ *
         swap (⟨6, by omega⟩ : Fin (m + 3)) ⟨7, by omega⟩) *
       (swap (⟨4, by omega⟩ : Fin (m + 3)) ⟨5, by omega⟩ *
         swap (⟨6, by omega⟩ : Fin (m + 3)) ⟨7, by omega⟩) = 1 :=
-  mul_mul_self_of_comm (swap_mul_self _ _) (swap_mul_self _ _)
-    (swap_mul_swap_comm_of_ne (fin_ne (by simp)) (fin_ne (by simp)) (fin_ne (by simp))
-      (fin_ne (by simp)))
+  mul_mul_self_eq_one (swap_mul_self _ _) (swap_mul_self _ _)
+    (Permutation.SymmetricCoxeter.swap_mul_swap_comm (Fin.ne_of_val_ne (by simp)) (Fin.ne_of_val_ne (by simp)) (Fin.ne_of_val_ne (by simp))
+      (Fin.ne_of_val_ne (by simp)))
 
 theorem dt_apply_four (hm : 7 ≤ m) :
     (swap (⟨4, by omega⟩ : Fin (m + 3)) ⟨5, by omega⟩ *
@@ -396,7 +383,7 @@ omit [Finite G] in
 theorem closure_involutions_secL (hm : 7 ≤ m) :
     closure {u : ↥(secL O hR) | u * u = 1} = ⊤ := by
   have : IsSimpleGroup ↥(secL O hR) := isSimpleGroup_of_alt (by omega) (secLEquiv O hR)
-  have hdt := altSub_mono fourTail_subset_compl' (dt_mem_altSub_fourTail hm)
+  have hdt := altSub_mono CFSG.OddStandard.AltStdSec.fourTail_subset_compl (dt_mem_altSub_fourTail hm)
   apply closure_eq_top_of_simple
   · intro a x hx
     change x * x = 1 at hx
@@ -587,7 +574,7 @@ theorem closure_odd_altSub (hm : 7 ≤ m) :
   apply closure_eq_top_of_simple
   · intro a x hx
     change Odd (orderOf ((a * x * a⁻¹ : ↥(altSub (fourSet (m + 3))ᶜ)) : Perm (Fin (m + 3))))
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, orderOf_conj']
+    rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, Monster.GMS.orderOf_conj_aux]
     exact hx
   · have h3 : (swap (⟨4, by omega⟩ : Fin (m + 3)) ⟨5, by omega⟩ *
         swap (⟨4, by omega⟩ : Fin (m + 3)) ⟨6, by omega⟩).IsThreeCycle :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotTransvectionCoreGroup
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -192,6 +193,6 @@ theorem mem_perfectCore_centralizer_stdTransvection_of_five_le (hn : 5 ≤ n)
     stdTransvection h hij ∈ perfectCore (centralizer {stdTransvection h hij}) := by
   obtain ⟨Q, -, hΛ, -, -, hz⟩ := perfectCore_centralizer_stdTransvection_of_five_le h hn hnq hij
   rw [hΛ]
-  exact mem_sup_left hz
+  exact Subgroup.mem_sup_left hz
 
 end CFSG.SeitzReduction.UnitaryPilot

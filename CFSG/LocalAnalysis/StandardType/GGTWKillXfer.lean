@@ -118,17 +118,13 @@ lemma l05nKX_frame_mem {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
   · intro a b _ _ ha hb
     rw [map_mul]; exact Submonoid.mul_mem _ ha hb
 
-lemma l05nKX_form_apply {p N : ℕ} (f v : GGTWE p N) :
-    ggDepAform f v = ggDepAdot f v := by
-  simp [ggDepAform, ggDepAdot]
-
 lemma l05nKX_form_ne_zero {p N : ℕ} (f : GGTWE p N) (hf : f ≠ 0) :
     ggDepAform f ≠ 0 := by
   intro h
   apply hf
   ext j
   have h1 := congrArg (fun g : GGTWE p N →ₗ[ZMod p] ZMod p => g (Pi.single j 1)) h
-  rw [l05nKX_form_apply] at h1
+  rw [l05nDA_form_apply] at h1
   have h2 : ggDepAdot f (Pi.single j 1) = f j := by
     rw [ggDepAdot, Finset.sum_eq_single j]
     · simp
@@ -139,15 +135,15 @@ lemma l05nKX_form_ne_zero {p N : ℕ} (f : GGTWE p N) (hf : f ≠ 0) :
 
 lemma l05nKX_refl_apply {p N : ℕ} (c f v : GGTWE p N) :
     ggDepARefl c f v = v - ggDepAdot f v • c := by
-  simp [ggDepARefl, l05nKX_form_apply]
+  simp [ggDepARefl, l05nDA_form_apply]
 
 lemma l05nKX_dot_sub {p N : ℕ} (a v w : GGTWE p N) :
     ggDepAdot a (v - w) = ggDepAdot a v - ggDepAdot a w := by
-  rw [← l05nKX_form_apply a (v - w), map_sub, l05nKX_form_apply a v, l05nKX_form_apply a w]
+  rw [← l05nDA_form_apply a (v - w), map_sub, l05nDA_form_apply a v, l05nDA_form_apply a w]
 
 lemma l05nKX_dot_smul {p N : ℕ} (a : GGTWE p N) (k : ZMod p) (v : GGTWE p N) :
     ggDepAdot a (k • v) = k * ggDepAdot a v := by
-  rw [← l05nKX_form_apply a (k • v), map_smul, l05nKX_form_apply a v]
+  rw [← l05nDA_form_apply a (k • v), map_smul, l05nDA_form_apply a v]
   simp
 
 lemma l05nKX_refl_invol {p N : ℕ} (c f : GGTWE p N) (h : ggDepAdot f c = 2) :
@@ -163,7 +159,7 @@ lemma l05nKX_refl_invol {p N : ℕ} (c f : GGTWE p N) (h : ggDepAdot f c = 2) :
 lemma l05nKX_range_refl {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     {c f : GGTWE p N} (h : ggTWdot f c = 2) :
     LinearMap.range (ggTWRefl c f - LinearMap.id) = Submodule.span (ZMod p) {c} := by
-  have hform : ggDepAform f c = 2 := by rw [l05nKX_form_apply]; exact h
+  have hform : ggDepAform f c = 2 := by rw [l05nDA_form_apply]; exact h
   have hf0 : f ≠ 0 := by
     intro hf
     exact (ne_zero_of_apply_eq_two hp2 hform).2 (by rw [hf]; simp [ggDepAform])
@@ -213,7 +209,7 @@ lemma l05nKX_refl_of_conj {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type}
     {g : V ≃ₗ[ZMod p] V} (hr : GGTWIsRefl (l05nKXconj θ g)) : GGLinRefl g := by
   rw [GGTWIsRefl] at hr
   obtain ⟨c, f, hcf, hs⟩ := hr
-  have hform : ggDepAform f c = 2 := by rw [l05nKX_form_apply]; exact hcf
+  have hform : ggDepAform f c = 2 := by rw [l05nDA_form_apply]; exact hcf
   have hc0 : c ≠ 0 := (ne_zero_of_apply_eq_two hp2 hform).1
   constructor
   · apply l05nKXconj_injective θ

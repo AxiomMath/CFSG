@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem21
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -110,7 +113,7 @@ theorem V_le_inf_conjSubgroup (h : Hyp6116 G T M L V n) {l : G} (hl : l ∈ L) :
       conjSubgroup (conjClosure V (Subgroup.centralizer (ch6ZS T L V : Set G))) l := by
   refine le_inf (le_conjClosure V _) ?_
   have h1 := conjSub_mono l⁻¹ (le_conjClosure V (Subgroup.centralizer (ch6ZS T L V : Set G)))
-  rwa [conjSub_eq_of_mem_normalizer'
+  rwa [zl_conjSub_eq
     (Subgroup.inv_mem _ (h.toHyp611.L_le_normalizer hl))] at h1
 
 theorem lemma_6_1_24_one (h432 : Stmt4_3_2) (h6111 : Stmt6_1_11) (h6119 : Stmt6_1_19)
@@ -188,19 +191,19 @@ theorem lemma_6_1_24_two (h432 : Stmt4_3_2) (h6111 : Stmt6_1_11) (h6119 : Stmt6_
   ·
     have hBA : B ≤ Subgroup.normalizer (A : Set G) := by
       intro b hb
-      refine mem_normalizer_of_forall_conj_mem_of_le fun a ha => ?_
+      refine od_mem_normalizer_of_conj_subset fun a ha => ?_
       have e : b * a * b⁻¹ = (b * a * b⁻¹ * a⁻¹) * a := by group
       rw [e]
       exact A.mul_mem (hEA (hRE b (hBR hb) a (hAR ha)).1) ha
     have h1 : A.relIndex R = E.relIndex B := by
-      rw [hRAB, sup_comm, relIndex_sup_eq_relIndex_of_le_normalizer hBA,
+      rw [hRAB, sup_comm, relIndex_sup_right_of_le_normalizer hBA,
         ← Subgroup.inf_relIndex_right, hABE]
     have hlMV : l ∈ ch6MV M V := ⟨h.L_le hl, h.toHyp611.L_le_normalizer hl⟩
-    have hEl : conjSub l⁻¹ E = E := conjSub_eq_of_mem_normalizer' (Subgroup.inv_mem _ (hEN hlMV))
+    have hEl : conjSub l⁻¹ E = E := zl_conjSub_eq (Subgroup.inv_mem _ (hEN hlMV))
     have hAl : conjSub l⁻¹ A = B := by
       show conjSub l⁻¹ (U ⊓ Subgroup.centralizer (V : Set G)) =
         conjSub l⁻¹ U ⊓ Subgroup.centralizer (V : Set G)
-      rw [conjSub_inf, conjSub_centralizer', conjSub_eq_of_mem_normalizer'
+      rw [conjSub_inf, conjSub_centralizer', zl_conjSub_eq
         (Subgroup.inv_mem _ (h.toHyp611.L_le_normalizer hl))]
     have h2 : E.relIndex B = E.relIndex A := by
       calc E.relIndex B = (conjSub l⁻¹ E).relIndex (conjSub l⁻¹ A) := by rw [hEl, hAl]

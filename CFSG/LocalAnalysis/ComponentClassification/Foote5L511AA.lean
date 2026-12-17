@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L511W
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L511S
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -30,7 +33,7 @@ theorem dsdData_Q_of_mul_t_L511AA (hTS : Foote5TwoSubgroupOverInner) (h𝕊 : Fo
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hsN := mem_normalizer_of_card_eq_two_mul h.ST hT2 hsT
-  have hss : s * s ∈ S := mul_mem_of_card_eq_two_mul h.ST hT2 hsT hsT hsS hsS
+  have hss : s * s ∈ S := mul_mem_of_index_two h.ST hT2 hsT hsT hsS hsS
   have hs'zs : s⁻¹ * z * s = t := by
     rw [hz]
     have h1 := h.tZ _ hss
@@ -38,7 +41,7 @@ theorem dsdData_Q_of_mul_t_L511AA (hTS : Foote5TwoSubgroupOverInner) (h𝕊 : Fo
       _ = (s * s)⁻¹ * ((s * s) * t) := by rw [← h1]
       _ = t := by group
   set Q' := conjugate Q s⁻¹ with hQ'def
-  have hQ'S : Q' ≤ S := conjugate_le_of_mem_normalizer (inv_mem hsN) h.QS
+  have hQ'S : Q' ≤ S := RankThree.PartTwo.Sec4.Sporadic.conjugate_le_of_mem_normalizer (inv_mem hsN) h.QS
   have hQQ' : Q ⊓ Q' = ⊥ := h.inf_conjugate_Q_inv_L513 hsT hz
   have hQ'N : Q' ≤ normalizer (L : Set G) := hQ'S.trans h.S_le
   have hzS := h.zS_mem
@@ -48,14 +51,14 @@ theorem dsdData_Q_of_mul_t_L511AA (hTS : Foote5TwoSubgroupOverInner) (h𝕊 : Fo
     intro ρ hρ
     have hρS := (mem_inf.mp hρ).1
     have hmem : s⁻¹ * ρ * s ∈ conjugate (S ⊓ L) s := by
-      rw [mem_conjugate_iff, show s * (s⁻¹ * ρ * s) * s⁻¹ = ρ by group]
+      rw [SolAltLit.mem_conjugate_iff_conj, show s * (s⁻¹ * ρ * s) * s⁻¹ = ρ by group]
       exact hρ
     rcases hRsQt _ hmem with h1 | h1
     · refine ⟨ρ, ?_, hρS, rfl, Or.inl rfl⟩
-      rw [hQ'def, mem_conjugate_iff, inv_inv]
+      rw [hQ'def, SolAltLit.mem_conjugate_iff_conj, inv_inv]
       exact h1
     · refine ⟨ρ * z, ?_, mul_mem hρS hzS, ?_, Or.inr rfl⟩
-      · rw [hQ'def, mem_conjugate_iff, inv_inv,
+      · rw [hQ'def, SolAltLit.mem_conjugate_iff_conj, inv_inv,
           show s⁻¹ * (ρ * z) * s = s⁻¹ * ρ * s * (s⁻¹ * z * s) by group, hs'zs]
         exact h1
       · rw [actG_mul ε (h.S_le hρS) (h.S_le hzS), hz1, mul_one]
@@ -235,7 +238,7 @@ theorem dsdData_Q_of_mul_t_L511AA (hTS : Foote5TwoSubgroupOverInner) (h𝕊 : Fo
       · rw [← mul_assoc, hyR x hxR, mul_assoc, (h.zS y hyS), mul_assoc]
     have hVy : ∀ v ∈ V, ∀ w ∈ zpowers y, v * w = w * v := by
       intro v hv w hw
-      rcases eq_one_or_eq_of_mem_zpowers_sq hyy hw with h1 | h1 <;> rw [h1]
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hyy hw with h1 | h1 <;> rw [h1]
       · rw [mul_one, one_mul]
       · rcases (mem_kleinFour_iff hx'2 ht2 hx't).mp hv with h2 | h2 | h2 | h2 <;> rw [h2]
         · rw [mul_assoc, ← h.tZ y hyS, ← mul_assoc, ← hyx', mul_assoc]
@@ -245,7 +248,7 @@ theorem dsdData_Q_of_mul_t_L511AA (hTS : Foote5TwoSubgroupOverInner) (h𝕊 : Fo
     have hdisj : V ⊓ zpowers y = ⊥ := by
       rw [eq_bot_iff]
       intro w hw
-      rcases eq_one_or_eq_of_mem_zpowers_sq hyy (mem_inf.mp hw).2 with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hyy (mem_inf.mp hw).2 with h1 | h1
       · rw [h1]; exact one_mem _
       · exfalso
         apply hylin
@@ -255,28 +258,28 @@ theorem dsdData_Q_of_mul_t_L511AA (hTS : Foote5TwoSubgroupOverInner) (h𝕊 : Fo
     have hyo : orderOf y = 2 := orderOf_eq_prime (by rw [sq]; exact hyy) hy1
     have h8 : Nat.card ↥(V ⊔ zpowers y) = 8 := by
       rw [card_sup_eq_mul_of_disjoint_of_le_normalizer V (zpowers y)
-        (le_normalizer_of_commute hVy) (disjoint_iff.mpr hdisj), hV4, Nat.card_zpowers, hyo]
+        (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hVy) (disjoint_iff.mpr hdisj), hV4, Nat.card_zpowers, hyo]
     have hEQ' : V ⊔ zpowers y ≤ Q' := sup_le hVQ' (zpowers_le.mpr hyQ')
     have hEsq : ∀ w ∈ V ⊔ zpowers y, w ^ 2 = 1 := fun w hw => by
       rw [sq]
       exact sq_eq_one_of_mem_sup hVsq (fun w hw => by
-        rcases eq_one_or_eq_of_mem_zpowers_sq hyy hw with h1 | h1 <;> rw [h1]
+        rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hyy hw with h1 | h1 <;> rw [h1]
         · exact one_mul 1
         · exact hyy) hVy hw
     set F := conjugate (V ⊔ zpowers y) s with hFdef
     have hFQ : F ≤ Q := fun w hw => by
-      rw [hFdef, mem_conjugate_iff] at hw
+      rw [hFdef, SolAltLit.mem_conjugate_iff_conj] at hw
       have h1 := hEQ' hw
-      rw [hQ'def, mem_conjugate_iff] at h1
+      rw [hQ'def, SolAltLit.mem_conjugate_iff_conj] at h1
       rwa [show s⁻¹ * (s * w * s⁻¹) * s⁻¹⁻¹ = w by group] at h1
     have hFsq : ∀ w ∈ F, w ^ 2 = 1 := fun w hw => by
-      rw [hFdef, mem_conjugate_iff] at hw
+      rw [hFdef, SolAltLit.mem_conjugate_iff_conj] at hw
       have h1 := hEsq _ hw
       rw [sq] at h1 ⊢
       calc w * w = s⁻¹ * ((s * w * s⁻¹) * (s * w * s⁻¹)) * s := by group
         _ = 1 := by rw [h1]; group
     have h3 := Foote47.three_le_pRank_of_card_eight hFQ hFsq
-      (by rw [hFdef, card_conjugate_eq_card, h8])
+      (by rw [hFdef, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, h8])
     rw [h.pRank_Q] at h3
     omega
 

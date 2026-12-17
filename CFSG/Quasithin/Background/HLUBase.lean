@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HParabBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A57M5D5
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -102,28 +103,6 @@ theorem autSub_eq_top_of_map (e : V ≃* W) (P : Subgroup (MulAut V)) {U : Subgr
   ((autSub P U).equivMapOfInjective _ (congrHom_injective (resEquiv e hU))).trans
     (MulEquiv.subgroupCongr (autSub_map e P hU).symm)
 
-theorem isQuasisimple_of_simple {S : Type*} [Group S] [IsSimpleGroup S]
-    (hnc : ∃ a b : S, a * b ≠ b * a) : CFSG.IsQuasisimple S := by
-  obtain ⟨a, b, hab⟩ := hnc
-  have hZ : Subgroup.center S = ⊥ := by
-    rcases (Subgroup.center S).normal_of_characteristic.eq_bot_or_eq_top with h | h
-    · exact h
-    · exact absurd ((Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b)) a) hab
-  have hP : commutator S = ⊤ := by
-    rcases (inferInstance : (commutator S).Normal).eq_bot_or_eq_top with h | h
-    · exfalso
-      apply hab
-      have hm : ⁅a, b⁆ ∈ commutator S := by
-        rw [commutator_def]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hm
-      exact hm
-    · exact h
-  let e : S ⧸ Subgroup.center S ≃* S :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨⟨hP⟩, e.isSimpleGroup, e.symm a, e.symm b, fun h => hab (e.symm.injective ?_)⟩
-  rw [map_mul, map_mul, h]
-
 theorem isQuasisimple_quot_pCore {G S : Type*} [Group G] [Group S] [Finite G] (f : G →* S)
     (hf : Function.Surjective f) [IsSimpleGroup S] (hnc : ∃ a b : S, a * b ≠ b * a)
     (hker : IsPGroup 2 f.ker) : CFSG.IsQuasisimple (G ⧸ CFSG.pCore 2 G) := by
@@ -150,7 +129,7 @@ theorem isQuasisimple_quot_pCore {G S : Type*} [Group G] [Group S] [Finite G] (f
     (QuotientGroup.quotientMulEquivOfEq heq).trans (QuotientGroup.quotientKerEquivOfSurjective f hf)
   have : IsSimpleGroup (G ⧸ CFSG.pCore 2 G) := e.isSimpleGroup
   obtain ⟨a, b, hab⟩ := hnc
-  exact isQuasisimple_of_simple ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by
+  exact LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by
     rw [map_mul, map_mul, h]))⟩
 
 @[expose] def resP {P : Subgroup (MulAut V)} {U : Subgroup V} (hP : P ≤ stabSub U) :
@@ -169,7 +148,7 @@ theorem isQuasisimple_of_autSub [Finite V] {P : Subgroup (MulAut V)} {U : Subgro
     (hP : P ≤ stabSub U) [IsSimpleGroup ↥(autSub P U)]
     (hnc : ∃ a b : ↥(autSub P U), a * b ≠ b * a) (hC : IsPGroup 2 ↥(P ⊓ centSub U)) :
     CFSG.IsQuasisimple (↥P ⧸ CFSG.pCore 2 ↥P) := by
-  have : Finite (MulAut V) := ZTrans.finite_mulAut_z (V := V)
+  have : Finite (MulAut V) := finite_mulAut_z (W := V)
   refine isQuasisimple_quot_pCore (resP hP) (resP_surjective hP) hnc ?_
   let j : ↥(resP hP).ker →* ↥(P ⊓ centSub U) :=
     { toFun := fun k => ⟨((k : ↥P) : MulAut V), (k : ↥P).2, fun u hu => by
@@ -231,7 +210,7 @@ theorem alt5_of_gens {S : Type} [CommGroup S] {L : Subgroup (MulAut S)} [Finite 
   have hLeq : L = Subgroup.closure ({x, y} : Set (MulAut S)) :=
     (Subgroup.eq_of_le_of_card_ge hle (by rw [hcl, hcard]; exact hL)).symm
   have : Finite (FFModel.altDn 5).Gam := (inferInstance : Finite (alternatingGroup (Fin 5)))
-  refine ⟨realizesMod_of_two_generators hD altDn5_ker altDn5_faithful L ?_ β' x y a0' b0'
+  refine ⟨realizesMod_of_two_generators hD H13.altDn5_ker_828 altDn5_faithful L ?_ β' x y a0' b0'
     hβx hβy hLeq, ?_⟩
   · show Nat.card ↥(alternatingGroup (Fin 5)) ≤ Nat.card ↥L
     rw [a5_card, hLeq, hcl, hcard]
@@ -267,8 +246,8 @@ theorem alt5_of_map {V W : Type} [CommGroup V] [CommGroup W] [Finite V] (e : V �
     (hβy : ∀ s, ((β (y s) : ↥(G6.coreMod 5)) : G6.PermMod 5) = G6.permAct 5 b0 (β s)) :
     AlternatingNatural (autSub P U) ⊤ ⊥ 5 ∧
       Nonempty (↥(alternatingGroup (Fin 5)) ≃* ↥(autSub P U)) := by
-  have : Finite (MulAut V) := ZTrans.finite_mulAut_z (V := V)
-  have : Finite (MulAut ↥U) := ZTrans.finite_mulAut_z (V := ↥U)
+  have : Finite (MulAut V) := finite_mulAut_z (W := V)
+  have : Finite (MulAut ↥U) := finite_mulAut_z (W := ↥U)
   set f := resEquiv e hU
   rw [autSub_map e P hU] at hx hy
   obtain ⟨x₀, hx₀, rfl⟩ := hx
@@ -294,7 +273,7 @@ theorem lu_A5_of_std {V W : Type} [CommGroup V] [CommGroup W] [Finite V] [Finite
         CFSG.pCore 2 ↥(perfectCore (H ⊓ stabSub (fixV X)))) ∧
       AlternatingNatural (V := ↥(fixV X)) (autSub (perfectCore (H ⊓ stabSub (fixV X))) (fixV X))
         ⊤ ⊥ 5 := by
-  have : Finite (MulAut V) := ZTrans.finite_mulAut_z (V := V)
+  have : Finite (MulAut V) := finite_mulAut_z (W := V)
   set P := perfectCore (H ⊓ stabSub (fixV X))
   have hUe : ∀ v, v ∈ fixV X ↔ e v ∈ U' := fun v => by
     rw [← hU, fixV_map_congrHom]

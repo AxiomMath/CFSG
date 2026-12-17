@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.Kernel.LocalQT.TreeR
 public import CFSG.Certificates.Kernel.LocalQTFusionSSound
+import CFSG.Init.Prelude
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -123,7 +126,7 @@ theorem cen_of_cenR {W g N zi K L : ℕ} {PT CT : ℕ → ℕ} (hKL : N ≤ K * 
   rw [cenR] at hci
   have := allR_true hci (i % L) (Nat.mod_lt _ hL)
   rw [Nat.div_add_mod'] at this
-  exact P.beq_iff.1 this
+  exact beq_eq_true.1 this
 
 theorem cen_of_cayley {Γ : Type} [Group Γ] {N g gi : ℕ} {par cl : Array ℕ} {gens : List Γ}
     {ι : ℕ → Γ} (h : Cayley N g gi par cl gens ι) {zi : ℕ} (hzi : zi < N)
@@ -170,14 +173,14 @@ theorem treeRT_of_split {W g N zi K : ℕ} {PT CT : ℕ → ℕ} {nodes : Array 
     (hch : ∀ k < K, childR W g N zi PT CT nodes C k = true) :
     treeRT W g N zi PT CT nodes = true := by
   have hC : candR W g N PT CT = C := (CFSG.KC.LQT.BW.Pf.eqLW_iff _ _).1 hc
-  simp only [topR, andB_eq, Bool.and_eq_true] at ht
+  simp only [topR, Misc.E6Std.andB_eq', Bool.and_eq_true] at ht
   obtain ⟨hzi, hzz, htop, hK⟩ := ht
-  rw [treeRT, hC, andB_eq, andB_eq]
+  rw [treeRT, hC, Misc.E6Std.andB_eq', Misc.E6Std.andB_eq']
   simp only [Bool.and_eq_true]
   refine ⟨hzi, hzz, nodeCheck_of_top htop fun rc hrc => ?_⟩
   obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.1 hrc
   have hkK : k < K := by
-    rw [← P.beq_iff.1 hK]
+    rw [← beq_eq_true.1 hK]
     exact hk
   have := hch k hkK
   simp only [childR, List.getD_eq_getElem _ _ hk] at this
@@ -206,9 +209,9 @@ theorem treeR_sound {N g W zi : ℕ} {par cl : Array ℕ} {PT CT : ℕ → ℕ}
     (hcen : ∀ i < N, mulT W g N PT CT zi i = mulT W g N PT CT i zi)
     (ht : treeRT W g N zi PT CT nodes = true) :
     treeCheck N g g par cl zi nodes = true := by
-  rw [treeRT, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at ht
+  rw [treeRT, Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Bool.and_eq_true, Bool.and_eq_true] at ht
   obtain ⟨hzi, hzz, ht⟩ := ht
-  have hzi' : zi < N := P.blt_iff.1 hzi
+  have hzi' : zi < N := blt_eq_true.1 hzi
   have hN : 0 < N := by omega
   have hm := mulG_spec' hfP hfC hpar hcl N
   have hmT : ∀ i < N, ∀ k < N, mulT W g N PT CT i k = mulIdx g g par cl N i k :=
@@ -231,14 +234,14 @@ theorem treeR_sound {N g W zi : ℕ} {par cl : Array ℕ} {PT CT : ℕ → ℕ}
     have hyN : y + 1 < N' + 1 := by
       have := List.mem_range.1 hy
       omega
-    rw [andB_eq, notB_eq, hmT _ hyN _ hyN]
+    rw [Misc.E6Std.andB_eq', Cov.Parse.notB_eq', hmT _ hyN _ hyN]
     have e1 : Nat.beq (y + 1) 0 = false := rfl
     rw [e1, Bool.not_false, Bool.true_and, nbeq_eq]
   unfold treeCheck
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, List.all_eq_true, List.mem_range]
   refine ⟨⟨⟨hzi', ?_⟩, fun i hi => ?_⟩, ?_⟩
   · rw [← hmT _ hzi' _ hzi']
-    exact P.beq_iff.1 hzz
+    exact beq_eq_true.1 hzz
   · rw [← hmT _ hzi' _ hi, ← hmT _ hi _ hzi']
     exact hcen i hi
   · rw [nodeCheck_filter]

@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Orders.OrthogonalCount
 public import CFSG.ClassicalInvolution.Orders.OrthogonalNeg
 public import CFSG.Open.Defs
 public import CFSG.ClassicalGroups.Orthogonal.Simple
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -14,14 +16,6 @@ open QuadraticMap CFSG.Open CFSG.ClassicalGroups.Orthogonal CFSG.LieType.Univers
   CFSG.Assembly.LowTwoRank
 
 section Arith
-
-theorem cast_prod_pow_sub_one' {q : ℕ} (hq : 1 ≤ q) (s : Finset ℕ) (g : ℕ → ℕ) :
-    ((∏ i ∈ s, (q ^ g i - 1) : ℕ) : ℤ) = ∏ i ∈ s, ((q : ℤ) ^ g i - 1) := by
-  rw [Nat.cast_prod]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [Nat.cast_sub (Nat.one_le_pow _ _ hq)]
-  push_cast
-  rfl
 
 theorem odd_pow_mod_four {q : ℕ} (hq : Odd q) (n : ℕ) : q ^ n % 4 = 1 ∨ q ^ n % 4 = 3 := by
   have := Nat.odd_iff.1 (hq.pow (n := n))
@@ -105,7 +99,7 @@ variable {K : Type} [Field K] [Finite K] {p f : ℕ}
 theorem card_statedProj_statedOmega_quadPlus_eq_ordD (hp : p.Prime) (hp2 : p ≠ 2)
     (hK : Nat.card K = p ^ f) {n : ℕ} (hn : 4 ≤ n) :
     Nat.card (StatedProj (StatedOmega (StatedQuadPlus n K))) = ordD n (p ^ f) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq_prime_pow hp hp2 hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hK
   have : Invertible (2 : K) := invertibleOfNonzero h2
   have hodd : Odd (p ^ f) := odd_of_card_eq_prime_pow hp hp2 rfl
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
@@ -119,7 +113,7 @@ theorem card_statedProj_statedOmega_quadPlus_eq_ordD (hp : p.Prime) (hp2 : p ≠
     plusPair_orth (by simp [Fin.ext_iff])
   have hv : ∃ v, quadPlus (m + 1) K v ≠ 0 :=
     ⟨(plusPair K (⟨0, by omega⟩ : Fin (m + 1))).e + (1 : K) • (plusPair K ⟨0, by omega⟩).f, by
-      rw [map_hypPair_add_smul]; exact one_ne_zero⟩
+      rw [LieType.Universal.Spin.map_hyp]; exact one_ne_zero⟩
   have hO := card_orthogonalGroup_quadPlus_of_two_ne_zero h2 m
   rw [hK] at hO
   have hq1 : 1 ≤ p ^ f := Nat.one_le_pow _ _ hp.pos
@@ -129,7 +123,7 @@ theorem card_statedProj_statedOmega_quadPlus_eq_ordD (hp : p.Prime) (hp2 : p ≠
     apply Nat.cast_injective (R := ℤ)
     rw [hO]
     push_cast [Nat.cast_sub (Nat.one_le_pow (m + 1) (p ^ f) (by omega)),
-      cast_prod_pow_sub_one' hq1]
+      cast_prod_pow_sub_one hq1]
     rw [mul_comm (m + 1) m]
     ring
   have hsq := isSquare_neg_one_pow_iff hK hodd (m + 1)
@@ -169,7 +163,7 @@ theorem card_statedProj_statedOmega_quadMinus_eq_ordTwistedD (hp : p.Prime) (hp2
     (hK : Nat.card K = p ^ f) {n : ℕ} (hn : 4 ≤ n) {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     Nat.card (StatedProj (StatedOmega (StatedQuadMinus n K b c))) = ordTwistedD n (p ^ f) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq_prime_pow hp hp2 hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hK
   have : Invertible (2 : K) := invertibleOfNonzero h2
   have hodd : Odd (p ^ f) := odd_of_card_eq_prime_pow hp hp2 rfl
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
@@ -192,7 +186,7 @@ theorem card_statedProj_statedOmega_quadMinus_eq_ordTwistedD (hp : p.Prime) (hp2
         ∏ i ∈ Finset.Icc 1 (m + 1 - 1), ((p ^ f) ^ (2 * i) - 1)) := by
     apply Nat.cast_injective (R := ℤ)
     rw [hO]
-    push_cast [cast_prod_pow_sub_one' hq1]
+    push_cast [cast_prod_pow_sub_one hq1]
     rw [mul_comm (m + 1) m]
     ring
   have hν : ¬ IsSquare (b ^ 2 - 4 * c) := by
@@ -239,7 +233,7 @@ theorem card_statedProj_statedOmega_quadMinus_eq_ordTwistedD (hp : p.Prime) (hp2
 theorem card_statedProj_statedOmega_quadOdd_eq_ordBC (hp : p.Prime) (hp2 : p ≠ 2)
     (hK : Nat.card K = p ^ f) {n : ℕ} (hn : 3 ≤ n) :
     Nat.card (StatedProj (StatedOmega (StatedQuadOdd n K))) = ordBC n (p ^ f) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq_prime_pow hp hp2 hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hK
   have : Invertible (2 : K) := invertibleOfNonzero h2
   have hodd : Odd (p ^ f) := odd_of_card_eq_prime_pow hp hp2 rfl
   have hE := commutator_orthogonalGroup_quadOdd (K := K) (n := n) h2 hn
@@ -252,7 +246,7 @@ theorem card_statedProj_statedOmega_quadOdd_eq_ordBC (hp : p.Prime) (hp2 : p ≠
     oddPair_orth (by simp [Fin.ext_iff])
   have hv : ∃ v, quadOdd n K v ≠ 0 :=
     ⟨(oddPair K (⟨0, by omega⟩ : Fin n)).e + (1 : K) • (oddPair K ⟨0, by omega⟩).f, by
-      rw [map_hypPair_add_smul]; exact one_ne_zero⟩
+      rw [LieType.Universal.Spin.map_hyp]; exact one_ne_zero⟩
   have hs := card_scalars_subgroupOf_elementaryGroup_of_neg_not_mem hv
     (neg_not_mem_elementaryGroup_quadOdd h2 hn)
   have h4 := four_mul_card_projElementary_mul (nondegenerate_polarBilin_quadOdd n K h2)
@@ -264,7 +258,7 @@ theorem card_statedProj_statedOmega_quadOdd_eq_ordBC (hp : p.Prime) (hp2 : p ≠
       2 * ((p ^ f) ^ (n * n) * ∏ i ∈ Finset.Icc 1 n, ((p ^ f) ^ (2 * i) - 1)) := by
     apply Nat.cast_injective (R := ℤ)
     rw [hO]
-    push_cast [cast_prod_pow_sub_one' hq1]
+    push_cast [cast_prod_pow_sub_one hq1]
     rw [pow_two]
     ring
   rw [hOA] at h4

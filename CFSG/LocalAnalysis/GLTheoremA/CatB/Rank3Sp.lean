@@ -6,6 +6,7 @@ public import Mathlib.GroupTheory.PGroup
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -102,16 +103,16 @@ theorem index_le_of_isotropic (hE3 : ∀ e : E, e ^ 3 = 1) (hB : B.Nondegenerate
         have h1 : ρ e p = p := he p hp
         have h2 := hρ e p v
         rw [h1] at h2
-        rw [ha, map_add, h2, add_self_vec]
+        rw [ha, map_add, h2, f2_add_self]
       rw [hP, LinearMap.BilinForm.orthogonal_orthogonal hB hrefl] at haR
       have haP : a ∈ P := hRP haR
       have h3 : ρ e a = a := he a haP
       have h4 : ρ e (ρ e v) = v := by
         have hv : ρ e v = a + v := by
-          rw [ha, add_assoc, add_self_vec, add_zero]
+          rw [ha, add_assoc, f2_add_self, add_zero]
         rw [congrArg (ρ e) hv, map_add, h3]
         have : a + ρ e v = (ρ e v + ρ e v) + v := by rw [ha]; abel
-        rw [this, add_self_vec, zero_add]
+        rw [this, f2_add_self, zero_add]
       have h5 : ρ e (ρ e (ρ e v)) = v := by
         have h : ρ (e ^ 3) = 1 := by rw [hE3 e, map_one]
         have := congrArg (fun f : Module.End (ZMod 2) V => f v) h

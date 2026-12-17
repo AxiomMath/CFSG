@@ -69,7 +69,7 @@ theorem exists_opposite_not_commute [Finite G] (hclass : ∃ d₀ : G, D = {g | 
   obtain ⟨c, hc, h1, hodd⟩ := exists_opposite hclass hD hO2 hd
   refine ⟨c, hc, fun hdc => ?_, hodd⟩
   have h2 := orderOf_dvd_of_pow_eq_one
-    ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hd) (hD.mul_self_eq_one hc)).1 hdc)
+    ((commute_iff_sq_eq_one (hD.mul_self_eq_one hd) (hD.mul_self_eq_one hc)).1 hdc)
   have h3 : orderOf (d * c) ≤ 2 := Nat.le_of_dvd (by norm_num) h2
   rcases hodd with ⟨k, hk⟩
   omega

@@ -4,6 +4,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LieType.Universal.Spin.Chevalley.Odd
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -149,21 +150,13 @@ theorem eq_of_polar_quadOdd (h2 : (2 : K) ≠ 0) {w w' : Fin n ⊕ Fin n ⊕ Uni
     rw [oddFrame_z, oddZ, polar_quadOdd_single_inr_inr, polar_quadOdd_single_inr_inr] at hz
     exact mul_left_cancel₀ h2 hz
 
-theorem mul_self_eq_one_of_card_three [Finite K] (hK : Nat.card K = 3) {a : K} (ha : a ≠ 0) :
-    a * a = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.pow_card_sub_one_eq_one a ha
-  rw [Fintype.card_eq_nat_card, hK] at h
-  rw [← pow_two]
-  simpa using h
-
 theorem hyperbolic_sq_three [Finite K] (hK : Nat.card K = 3) {a b c d : K} (hab : a * b = 0)
     (hcd : c * d = 0) (h : a * d + b * c = 1) :
     a * a + b * c = 1 ∧ a * b + b * d = 0 ∧ c * a + d * c = 0 ∧ c * b + d * d = 1 := by
   by_cases hb : b = 0
   · have had : a * d = 1 := by linear_combination h - c * hb
-    have ha2 := mul_self_eq_one_of_card_three hK (left_ne_zero_of_mul_eq_one had)
-    have hd2 := mul_self_eq_one_of_card_three hK (right_ne_zero_of_mul_eq_one had)
+    have ha2 := mul_self_eq_one hK (left_ne_zero_of_mul_eq_one had)
+    have hd2 := mul_self_eq_one hK (right_ne_zero_of_mul_eq_one had)
     have hc : c = 0 := (mul_eq_zero.mp hcd).resolve_right (right_ne_zero_of_mul_eq_one had)
     refine ⟨?_, ?_, ?_, ?_⟩
     · linear_combination ha2 + c * hb

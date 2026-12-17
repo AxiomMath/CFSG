@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Smith81.S81BA5Planes
 public import CFSG.LinearAlgebra.S81JSchurEq
 import TauCeti.RepresentationTheory.Unipotent.Solvable
+import CFSG.Mathlib.Algebra.Module.LinearMap.DivisionRing
+import CFSG.TauCeti.LinearAlgebra.Matrix.Triangular
 
 public section
 
@@ -11,59 +13,6 @@ namespace CFSG.LinearAlgebra.S81JSchur
 open Module Submodule
 
 variable {K : Type} [Field K]
-
-private theorem sub_one_mem_flag {V : Type*} [AddCommGroup V] [Module K V] {n : ℕ}
-    (b : Basis (Fin n) K V) {T : V →ₗ[K] V}
-    (hT : (LinearMap.toMatrixAlgEquiv b T).IsUpperUnitriangular) (i : ℕ) {v : V}
-    (hv : v ∈ span K (b '' {j | (j : ℕ) < i + 1})) :
-    (T - 1) v ∈ span K (b '' {j | (j : ℕ) < i}) := by
-  obtain ⟨hTu, hTd⟩ := (Matrix.isUpperUnitriangular_def _).mp hT
-  have hle : span K (b '' {j | (j : ℕ) < i + 1}) ≤
-      (span K (b '' {j | (j : ℕ) < i})).comap (T - 1) := by
-    rw [span_le]
-    rintro _ ⟨j, hj, rfl⟩
-    rw [SetLike.mem_coe, mem_comap, Basis.mem_span_image]
-    intro k hk
-    rw [Finset.mem_coe, Finsupp.mem_support_iff] at hk
-    simp only [Set.mem_ofPred_eq] at hj ⊢
-    by_contra hki
-    apply hk
-    have hjk : j ≤ k := by
-      rw [Fin.le_iff_val_le_val]
-      omega
-    rcases hjk.lt_or_eq with hlt | heq
-    · have h0 : LinearMap.toMatrixAlgEquiv b T k j = 0 := hTu (show id j < id k from hlt)
-      rw [LinearMap.toMatrixAlgEquiv_apply] at h0
-      rw [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, h0, one_apply_eq_self,
-        Basis.repr_self, Finsupp.single_apply, ite_eq_right hlt.ne, sub_zero]
-    · subst heq
-      have h1 : LinearMap.toMatrixAlgEquiv b T j j = 1 := hTd j
-      rw [LinearMap.toMatrixAlgEquiv_apply] at h1
-      rw [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, h1, one_apply_eq_self,
-        Basis.repr_self, Finsupp.single_eq_same, sub_self]
-  exact hle hv
-
-private theorem commute_of_mem_span {V : Type*} [AddCommGroup V] [Module K V]
-    {S : Set (V →ₗ[K] V)}
-    (hS : ∀ x ∈ S, ∀ y ∈ S, Commute x y) {y z : V →ₗ[K] V} (hy : y ∈ span K S)
-    (hz : z ∈ span K S) : Commute y z := by
-  induction hy using Submodule.span_induction with
-  | mem x hx =>
-    induction hz using Submodule.span_induction with
-    | mem w hw => exact hS x hx w hw
-    | zero => exact Commute.zero_right _
-    | add a c _ _ ha hc => exact ha.add_right hc
-    | smul r a _ ha => exact ha.smul_right r
-  | zero => exact Commute.zero_left _
-  | add a c _ _ ha hc => exact ha.add_left hc
-  | smul r a _ ha => exact ha.smul_left r
-
-open CFSG.RankThree.GF2n.Smith81.A5Cube in
-private theorem mem_UnipGL_iff' {S : Submodule K (Fin 6 → K)} {g : GL (Fin 6) K} :
-    g ∈ UnipGL K S ↔ ((g : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K).det = 1 ∧
-      (∀ v, ((g : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K).mulVec v - v ∈ S) ∧
-      ∀ s ∈ S, ((g : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K).mulVec s = s :=
-  Iff.rfl
 
 open CFSG.RankThree.GF2n.Smith81.A5Cube in
 theorem card_unipGL_le [Finite K] {W : Submodule K (Fin 6 → K)} (hW : finrank K W = 3) :
@@ -81,7 +30,7 @@ theorem card_unipGL_le [Finite K] {W : Submodule K (Fin 6 → K)} (hW : finrank 
   let f : ↥(UnipGL K W) → (C →ₗ[K] W) := fun g =>
     LinearMap.codRestrict W ((T g).comp C.subtype) (fun c => by
       rw [LinearMap.comp_apply, hT]
-      exact (mem_UnipGL_iff'.1 g.2).2.1 (c : Fin 6 → K))
+      exact (RankThree.GF2n.Smith81.A5Cube.mem_UnipGL_iff.1 g.2).2.1 (c : Fin 6 → K))
   have hinj : Function.Injective f := by
     intro g g' hgg'
     have hc : ∀ c ∈ C, ((g : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K).mulVec c =
@@ -94,17 +43,17 @@ theorem card_unipGL_le [Finite K] {W : Submodule K (Fin 6 → K)} (hW : finrank 
     have hw : ∀ w ∈ W, ((g : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K).mulVec w =
         ((g' : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K).mulVec w := by
       intro w hw0
-      rw [(mem_UnipGL_iff'.1 g.2).2.2 w hw0, (mem_UnipGL_iff'.1 g'.2).2.2 w hw0]
+      rw [(RankThree.GF2n.Smith81.A5Cube.mem_UnipGL_iff.1 g.2).2.2 w hw0, (RankThree.GF2n.Smith81.A5Cube.mem_UnipGL_iff.1 g'.2).2.2 w hw0]
     have hall : ((g : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) =
         ((g' : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) := by
-      apply Matrix.toLin'.injective
+      apply Matrix.mulVecLin_injective
       apply LinearMap.ext
       intro v
       have hv : v ∈ W ⊔ C := by
         rw [hC.sup_eq_top]
         trivial
       obtain ⟨w, hw0, c, hc0, rfl⟩ := mem_sup.mp hv
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_add, Matrix.mulVec_add,
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_add, Matrix.mulVec_add,
         hw w hw0, hc c hc0]
     exact Subtype.ext (Units.ext hall)
   have : Finite (C →ₗ[K] W) := Module.finite_of_finite K
@@ -209,7 +158,7 @@ theorem lemmaJ [Finite K] [CharP K 2] {E : Subgroup (GL (Fin 6) K)}
       exact sub_eq_zero.mp (mul_self_eq_zero.mp hsq1)
     have hact : ∀ v, ρ ⟨e, he⟩ v = ((e : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K).mulVec v :=
       fun v => Matrix.toLinAlgEquiv'_apply _ v
-    refine mem_UnipGL_iff'.2 ⟨hdet, fun v => ?_, fun s hs => ?_⟩
+    refine RankThree.GF2n.Smith81.A5Cube.mem_UnipGL_iff.2 ⟨hdet, fun v => ?_, fun s hs => ?_⟩
     · have h1 := hWN _ hy v
       rw [LinearMap.sub_apply, one_apply_eq_self, hact] at h1
       exact h1

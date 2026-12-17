@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight89KJ2Basic
 public import CFSG.GF2Type.Smith1979.CaseIIExclJ2
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -17,7 +19,7 @@ private theorem k91j2out_fixes_subgroup {J : Type} [Group J] (K : Subgroup J)
     (mem_normalizer_iff.mp (hN k hk) s⁻¹).mp (S.inv_mem hs)
   have h2 : MulAut.conj (s k * k⁻¹) ∈ S := by
     have := S.mul_mem hs h1
-    rwa [← mul_assoc, ← mul_assoc, mulAut_mul_conj_mul_inv, ← map_inv, ← map_mul] at this
+    rwa [← mul_assoc, ← mul_assoc, mul_conj_mul_inv, ← map_inv, ← map_mul] at this
   have h3 : s k * k⁻¹ ∈ S.comap (MulAut.conj : J →* MulAut J) := h2
   rw [hT, mem_bot, mul_inv_eq_one] at h3
   exact h3
@@ -33,7 +35,7 @@ theorem j2AutCore_eq_bot_of_comap_eq_bot
   have hfixK := k91j2out_fixes_subgroup K S hN hT
   by_contra hne
   have : Nontrivial S := (nontrivial_iff_ne_bot S).mpr hne
-  obtain ⟨⟨σ, hσS⟩, hσ⟩ := exists_orderOf_eq_two_of_isPGroup hS
+  obtain ⟨⟨σ, hσS⟩, hσ⟩ := exists_orderOf_two hS
   rw [Subgroup.orderOf_mk] at hσ
   have hσσ : σ * σ = 1 := by rw [← pow_two, ← hσ, pow_orderOf_eq_one]
   have hout : ∀ x : J, σ ≠ MulAut.conj x := by

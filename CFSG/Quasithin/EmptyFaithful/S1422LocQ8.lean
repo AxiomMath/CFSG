@@ -5,6 +5,8 @@ public import Mathlib.GroupTheory.Nilpotent
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,66 +17,6 @@ namespace S1422Loc
 open Subgroup
 
 variable {P : Type*} [Group P]
-
-theorem card_le_two_mul_card_inf_centralizer [Finite P] {z : P} (hz : z * z = 1)
-    {A : Subgroup P} (q : P) (hcomm : ∀ a ∈ A, a * q * a⁻¹ * q⁻¹ = 1 ∨ a * q * a⁻¹ * q⁻¹ = z)
-    (hcentral : ∀ a ∈ A, a * z = z * a) :
-    Nat.card A ≤ 2 * Nat.card ↥(A ⊓ Subgroup.centralizer ({q} : Set P)) := by
-  classical
-  by_cases hA : A ≤ Subgroup.centralizer ({q} : Set P)
-  · rw [inf_eq_left.2 hA]; omega
-  · obtain ⟨a₀, ha₀, ha₀C⟩ := Set.not_subset.mp hA
-    have hmem : ∀ a ∈ A, a ∈ Subgroup.centralizer ({q} : Set P) ↔ a * q = q * a := by
-      intro a _
-      exact Subgroup.mem_centralizer_singleton_iff
-    have hz0 : ∀ a ∈ A, a * q ≠ q * a → a * q = z * (q * a) := by
-      intro a ha hne
-      rcases hcomm a ha with h | h
-      · exact absurd (by
-          calc a * q = (a * q * a⁻¹ * q⁻¹) * (q * a) := by group
-            _ = q * a := by rw [h, one_mul]) hne
-      · calc a * q = (a * q * a⁻¹ * q⁻¹) * (q * a) := by group
-          _ = z * (q * a) := by rw [h]
-    have hsub : (A : Set P) ⊆ ↑(A ⊓ Subgroup.centralizer ({q} : Set P)) ∪
-        (fun c => a₀ * c) '' ↑(A ⊓ Subgroup.centralizer ({q} : Set P)) := by
-      intro a ha
-      by_cases haC : a ∈ Subgroup.centralizer ({q} : Set P)
-      · exact Or.inl ⟨ha, haC⟩
-      · refine Or.inr ⟨a₀⁻¹ * a, ⟨A.mul_mem (A.inv_mem ha₀) ha, ?_⟩, by group⟩
-        show a₀⁻¹ * a ∈ Subgroup.centralizer ({q} : Set P)
-        rw [hmem _ (A.mul_mem (A.inv_mem ha₀) ha)]
-        have hne : a * q ≠ q * a := fun h => haC ((hmem a ha).2 h)
-        have hne₀ : a₀ * q ≠ q * a₀ := fun h => ha₀C ((hmem a₀ ha₀).2 h)
-        have h1 := hz0 a ha hne
-        have h2 := hz0 a₀ ha₀ hne₀
-        have hza : a₀⁻¹ * z = z * a₀⁻¹ := hcentral _ (A.inv_mem ha₀)
-        have hq0 : a₀⁻¹ * q = z * (q * a₀⁻¹) := by
-          calc a₀⁻¹ * q = a₀⁻¹ * (q * a₀) * a₀⁻¹ := by group
-            _ = a₀⁻¹ * (z * (a₀ * q)) * a₀⁻¹ := by
-              rw [show q * a₀ = z * (a₀ * q) from by
-                calc q * a₀ = z * (z * (q * a₀)) := by rw [← mul_assoc, hz, one_mul]
-                  _ = z * (a₀ * q) := by rw [h2]]
-            _ = z * (q * a₀⁻¹) := by
-              calc a₀⁻¹ * (z * (a₀ * q)) * a₀⁻¹ = (a₀⁻¹ * z) * (a₀ * q) * a₀⁻¹ := by group
-                _ = (z * a₀⁻¹) * (a₀ * q) * a₀⁻¹ := by rw [hza]
-                _ = z * q * a₀⁻¹ := by group
-                _ = z * (q * a₀⁻¹) := by group
-        calc a₀⁻¹ * a * q = a₀⁻¹ * (a * q) := by group
-          _ = a₀⁻¹ * (z * (q * a)) := by rw [h1]
-          _ = (a₀⁻¹ * z) * (q * a) := by group
-          _ = (z * a₀⁻¹) * (q * a) := by rw [hza]
-          _ = z * ((a₀⁻¹ * q) * a) := by group
-          _ = z * ((z * (q * a₀⁻¹)) * a) := by rw [hq0]
-          _ = (z * z) * (q * (a₀⁻¹ * a)) := by group
-          _ = q * (a₀⁻¹ * a) := by rw [hz, one_mul]
-    have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-    have h2 := Set.ncard_union_le (↑(A ⊓ Subgroup.centralizer ({q} : Set P)) : Set P)
-      ((fun c => a₀ * c) '' ↑(A ⊓ Subgroup.centralizer ({q} : Set P)))
-    rw [Set.ncard_image_of_injective _ (mul_right_injective a₀)] at h2
-    have e1 : Nat.card ↥A = (A : Set P).ncard := Nat.card_coe_set_eq _
-    have e2 : Nat.card ↥(A ⊓ Subgroup.centralizer ({q} : Set P)) =
-        (↑(A ⊓ Subgroup.centralizer ({q} : Set P)) : Set P).ncard := Nat.card_coe_set_eq _
-    omega
 
 theorem card_le_two_of_forall_eq {z : P} {C : Subgroup P} (hC : ∀ c ∈ C, c = 1 ∨ c = z) :
     Nat.card C ≤ 2 := by
@@ -87,26 +29,6 @@ theorem card_le_two_of_forall_eq {z : P} {C : Subgroup P} (hC : ∀ c ∈ C, c =
     exact this
   have e : Nat.card C = (C : Set P).ncard := Nat.card_coe_set_eq _
   omega
-
-theorem abelian_sup_of_commute {E F : Subgroup P}
-    (hE : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (hF : ∀ a ∈ F, ∀ b ∈ F, a * b = b * a)
-    (hEF : ∀ a ∈ E, ∀ b ∈ F, a * b = b * a) :
-    ∀ a ∈ E ⊔ F, ∀ b ∈ E ⊔ F, a * b = b * a := by
-  intro a ha b hb
-  rw [Subgroup.sup_eq_closure] at ha hb
-  induction ha, hb using Subgroup.closure_induction₂ with
-  | mem x y hx hy =>
-    rcases hx with hx | hx <;> rcases hy with hy | hy
-    · exact hE x hx y hy
-    · exact hEF x hx y hy
-    · exact (hEF y hy x hx).symm
-    · exact hF x hx y hy
-  | one_left x hx => simp
-  | one_right x hx => simp
-  | mul_left x y z hx hy hz h1 h2 => exact (Commute.mul_left h1 h2 : Commute (x * y) z)
-  | mul_right y z x hy hz hx h1 h2 => exact (Commute.mul_right h1 h2 : Commute x (y * z))
-  | inv_left x y hx hy h => exact (Commute.inv_left h : Commute x⁻¹ y)
-  | inv_right x y hx hy h => exact (Commute.inv_right h : Commute x y⁻¹)
 
 section Q8
 
@@ -191,7 +113,7 @@ theorem card_abelian_le (A : Subgroup P) (hab : ∀ a ∈ A, ∀ b ∈ A, a * b 
       have := Subgroup.mem_centralizer_singleton_iff.1 (hle hy')
       exact this.symm
     have hC2 := card_le_two_of_forall_eq hcent
-    have hcount := card_le_two_mul_card_inf_centralizer hc2 (A := A) q
+    have hcount := card_le_two_mul_card_centralizer hc2 (A := A) q
       (fun a _ => hcomm a q) (fun a _ => (hcc a).symm)
     omega
   · have hAQ : A = ⊤ := Subgroup.eq_top_of_card_eq _ (by rw [h32, d.card])
@@ -208,7 +130,7 @@ theorem center_le_of_abelian_eight (E : Subgroup P)
   by_contra hxE
   have hxc : ∀ y : P, x * y = y * x := fun y => (Subgroup.mem_center_iff.mp hx y).symm
   have hX : ∀ a ∈ E ⊔ Subgroup.zpowers x, ∀ b ∈ E ⊔ Subgroup.zpowers x, a * b = b * a := by
-    refine abelian_sup_of_commute hab ?_ ?_
+    refine comm_sup_of_comm hab ?_ ?_
     · intro a ha b hb
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
@@ -231,7 +153,7 @@ theorem mem_of_commutes_abelian_eight (E : Subgroup P)
   have hfin : Finite P := Nat.finite_of_card_ne_zero (by rw [d.card]; norm_num)
   by_contra hxE
   have hX : ∀ a ∈ E ⊔ Subgroup.zpowers x, ∀ b ∈ E ⊔ Subgroup.zpowers x, a * b = b * a := by
-    refine abelian_sup_of_commute hab ?_ ?_
+    refine comm_sup_of_comm hab ?_ ?_
     · intro a ha b hb
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb

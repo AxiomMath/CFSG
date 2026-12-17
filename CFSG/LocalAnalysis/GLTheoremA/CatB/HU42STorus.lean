@@ -5,6 +5,8 @@ public import CFSG.ClassicalGroups.Unitary.Finite
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.GroupTheory.OrderOfElement
 public import CFSG.LieType.BorelTits.CompleteFlag
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -15,18 +17,6 @@ open Matrix CFSG.Open
 section Basic
 
 variable {K : Type} [Field K] [Finite K]
-
-omit [Finite K] in
-theorem units_pow_three (hK : Nat.card K = 4) (c : Kˣ) : c ^ 3 = 1 := by
-  have h : Nat.card Kˣ = 3 := by rw [Nat.card_units, hK]
-  have hd : orderOf c ∣ 3 := by
-    rw [← h]
-    exact orderOf_dvd_natCard c
-  exact orderOf_dvd_iff_pow_eq_one.1 hd
-
-omit [Finite K] in
-theorem card_units_eq_three (hK : Nat.card K = 4) : Nat.card Kˣ = 3 := by
-  rw [Nat.card_units, hK]
 
 omit [Finite K] in
 theorem diag_mul_inv_aux (a : Fin 6 → Kˣ) :
@@ -91,7 +81,7 @@ theorem diagGL_mem_SU (hK : Nat.card K = 4) {a : Fin 6 → Kˣ} (ha : ∏ i, a i
     have hc : ∀ i, ((a i : K)) ^ (2 ^ 1) * (a i : K) = 1 := by
       intro i
       have h3 : ((a i : K)) ^ 3 = 1 := by
-        have := congrArg Units.val (units_pow_three hK (a i))
+        have := congrArg Units.val (unit_pow_three hK (a i))
         simpa [Units.val_pow_eq_pow_val] using this
       calc ((a i : K)) ^ (2 ^ 1) * (a i : K) = (a i : K) ^ 3 := by ring
         _ = 1 := h3
@@ -113,7 +103,7 @@ theorem scalar_mem_SU (hK : Nat.card K = 4) (c : Kˣ) :
   rw [scalar_eq_diagGL]
   apply diagGL_mem_SU hK
   simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-  have h3 := units_pow_three hK c
+  have h3 := unit_pow_three hK c
   calc c ^ 6 = (c ^ 3) ^ 2 := by rw [← pow_mul]
     _ = 1 := by rw [h3, one_pow]
 
@@ -183,7 +173,7 @@ theorem card_range_of_injective' {G H : Type} [Group G] [Finite G] [Group H] (f 
 
 omit [Finite K] in
 theorem card_fun_six (hK : Nat.card K = 4) : Nat.card (Fin 6 → Kˣ) = 3 ^ 6 := by
-  rw [Nat.card_fun, card_units_eq_three hK]
+  rw [Nat.card_fun, card_units_four hK]
   simp
 
 omit [Finite K] in
@@ -196,7 +186,7 @@ omit [Finite K] in
 theorem card_T₀ (hK : Nat.card K = 4) : Nat.card (T₀ (K := K)) = 3 ^ 5 := by
   have h := Subgroup.card_ker_mul_card_range (prodHom (K := K))
   rw [MonoidHom.range_eq_top.2 prodHom_surjective, Subgroup.card_top, card_fun_six hK,
-    card_units_eq_three hK] at h
+    card_units_four hK] at h
   have h3 : (3 : ℕ) ^ 6 = 3 ^ 5 * 3 := by norm_num
   rw [h3] at h
   exact Nat.eq_of_mul_eq_mul_right (by norm_num) h
@@ -219,13 +209,13 @@ theorem card_T₁ (hK : Nat.card K = 4) : Nat.card (T₁ K) = 3 ^ 4 := by
   have h := Subgroup.card_ker_mul_card_range
     ((Pi.evalMonoidHom (fun _ : Fin 6 => Kˣ) 0).comp (T₀ (K := K)).subtype)
   rw [MonoidHom.range_eq_top.2 eval_zero_surjective, Subgroup.card_top, card_TT hK,
-    card_units_eq_three hK] at h
+    card_units_four hK] at h
   have h3 : (3 : ℕ) ^ 5 = 3 ^ 4 * 3 := by norm_num
   rw [h3] at h
   exact Nat.eq_of_mul_eq_mul_right (by norm_num) h
 
 theorem card_scalSub (hK : Nat.card K = 4) : Nat.card (scalSub hK) = 3 := by
-  rw [scalSub, card_range_of_injective' (scalY hK) (scalY_injective hK), card_units_eq_three hK]
+  rw [scalSub, card_range_of_injective' (scalY hK) (scalY_injective hK), card_units_four hK]
 
 end Counts
 
@@ -246,17 +236,10 @@ theorem pow_three_TT (hK : Nat.card K = 4) (a : TT K) : a ^ 3 = 1 := by
   apply Subtype.ext
   funext i
   simp only [Subgroup.coe_pow, Pi.pow_apply, Subgroup.coe_one, Pi.one_apply]
-  exact units_pow_three hK _
-
-theorem isElemAbelian_range_of_cube {G H : Type} [CommGroup G] [Group H] (f : G →* H)
-    (h3 : ∀ a : G, a ^ 3 = 1) : CFSG.Open.IsElemAbelian 3 f.range := by
-  refine ⟨isMulCommutative_range f, ?_⟩
-  intro x hx
-  obtain ⟨a, rfl⟩ := MonoidHom.mem_range.1 hx
-  rw [← map_pow, h3 a, map_one]
+  exact unit_pow_three hK _
 
 theorem W6_isElemAbelian (hK : Nat.card K = 4) : CFSG.Open.IsElemAbelian 3 (W6 hK) :=
-  isElemAbelian_range_of_cube (torusY hK) (pow_three_TT hK)
+  KDRank3SmallL3.isElemAbelian_three_range (torusY hK) (pow_three_TT hK)
 
 theorem scalSub_le_center (hK : Nat.card K = 4) :
     scalSub hK ≤ Subgroup.center (StatedSU 6 (2 ^ 1) K) := by

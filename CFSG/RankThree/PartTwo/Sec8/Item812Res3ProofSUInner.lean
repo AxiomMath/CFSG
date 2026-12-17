@@ -35,9 +35,9 @@ theorem exists_eigenvector_of_commute {K : Type*} [Field K] {A N : Matrix (Fin 3
     push Not at hall
     exact hN0 (Matrix.ext_of_mulVec_single fun i => by rw [hall, Matrix.zero_mulVec])
   have hv₀k : v₀ ∈ LinearMap.ker f := by
-    rw [LinearMap.mem_ker, hf, Matrix.toLin'_apply]
+    rw [LinearMap.mem_ker, hf, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact hNv₀
-  have hwr : N *ᵥ w ∈ LinearMap.range f := ⟨w, by rw [hf, Matrix.toLin'_apply]⟩
+  have hwr : N *ᵥ w ∈ LinearMap.range f := ⟨w, by rw [hf, Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
   have hk0 : finrank K (LinearMap.ker f) ≠ 0 := by
     rw [Ne, Submodule.finrank_eq_zero]
     intro h
@@ -54,13 +54,13 @@ theorem exists_eigenvector_of_commute {K : Type*} [Field K] {A N : Matrix (Fin 3
     with h1 | h1
   · refine ⟨v₀, hv₀, ?_⟩
     have hAv : A *ᵥ v₀ ∈ LinearMap.ker f := by
-      rw [LinearMap.mem_ker, hf, Matrix.toLin'_apply, ← hcomm, hNv₀, Matrix.mulVec_zero]
+      rw [LinearMap.mem_ker, hf, Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← hcomm, hNv₀, Matrix.mulVec_zero]
     obtain ⟨ν, hν⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨v₀, hv₀k⟩ : LinearMap.ker f)
       (fun h => hv₀ (congrArg Subtype.val h))).mp h1 ⟨A *ᵥ v₀, hAv⟩
     exact ⟨ν, (congrArg Subtype.val hν).symm⟩
   · refine ⟨N *ᵥ w, hw, ?_⟩
     have hAv : A *ᵥ (N *ᵥ w) ∈ LinearMap.range f := ⟨A *ᵥ w, by
-      rw [hf, Matrix.toLin'_apply, hcomm]⟩
+      rw [hf, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hcomm]⟩
     obtain ⟨ν, hν⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨N *ᵥ w, hwr⟩ : LinearMap.range f)
       (fun h => hw (congrArg Subtype.val h))).mp h1 ⟨A *ᵥ (N *ᵥ w), hAv⟩
     exact ⟨ν, (congrArg Subtype.val hν).symm⟩

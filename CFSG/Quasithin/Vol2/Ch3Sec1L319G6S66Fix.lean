@@ -138,19 +138,6 @@ theorem card_fixed_of_involution_four {K : Type} [Field K] [Finite K] (hK : Nat.
     exact LinearMap.mem_ker.mp hmem
   rw [hcardeq, Module.natCard_eq_pow_finrank (K := K), hK, hfin1, pow_one]
 
-theorem card_specialLinear_two (K : Type) [Field K] [Fintype K] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) = Fintype.card K * (Fintype.card K ^ 2 - 1) := by
-  rw [Matrix.card_SL_field 2, Fin.prod_univ_two]
-  have hq : 1 < Fintype.card K := Fintype.one_lt_card
-  obtain ⟨r, hr⟩ : ∃ r, Fintype.card K = r + 2 := ⟨Fintype.card K - 2, by omega⟩
-  rw [hr]
-  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-  have e1 : (r + 2) ^ 2 - 1 = r ^ 2 + 4 * r + 3 := Nat.sub_eq_of_eq_add (by ring)
-  have e2 : (r + 2) ^ 2 - (r + 2) = r ^ 2 + 3 * r + 2 := Nat.sub_eq_of_eq_add (by ring)
-  have e3 : r + 2 - 1 = r + 1 := by omega
-  rw [e1, e2, e3]
-  exact Nat.div_eq_of_eq_mul_left (by omega) (by ring)
-
 theorem exp_eq_two_of_card_specialLinear {e : ℕ} (h : 2 ^ e * ((2 ^ e) ^ 2 - 1) = 60) : e = 2 := by
   by_contra hne
   rcases Nat.lt_or_ge e 3 with hlt | hge

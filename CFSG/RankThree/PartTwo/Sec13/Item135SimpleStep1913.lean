@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec19.Step1913Omega
 public import CFSG.RankThree.PartTwo.Sec17.Item1730Split
 import CFSG.RankThree.PartTwo.Sec13.Item131Facts
 import CFSG.RankThree.PartTwo.Sec13.Item136PGL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -48,9 +50,9 @@ theorem rank3II_19_13_of_hj' (h131 : Item131) (hspor : SporadicModels131) (hSLC 
       rw [← Subgroup.map_subgroupOf_eq_of_le hAH]
       exact Subgroup.map_mono hAQ
     have hΩP := hΩ G A c L hD hctx.hypS hctx.chosen136 hS _ hP hAP
-    obtain ⟨g, hg⟩ := exists_map_conj_le_sylow (hE.isPGroup.comap_subtype (K := H)) Q
+    obtain ⟨g, hg⟩ := exists_conj_le_sylow (hE.isPGroup.comap_subtype (K := H)) Q
     have hEg : E.map (MulAut.conj (g : G)).toMonoidHom ≤ (Q : Subgroup H).map H.subtype := by
-      rw [← map_subtype_map_conj_subgroupOf hEH g]
+      rw [← LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SevenFour.map_conj_map_subtype hEH g]
       exact Subgroup.map_mono hg
     have hEA : E.map (MulAut.conj (g : G)).toMonoidHom ≤ A := by
       rw [← hΩP]
@@ -67,7 +69,7 @@ theorem rank3II_19_13_of_hj' (h131 : Item131) (hspor : SporadicModels131) (hSLC 
   rcases cases131 h131 ⟨⟨hM22p, hM22z⟩, ⟨hM12p, hM12z⟩, ⟨hJ2p, hJ2z⟩⟩ hSLC hD with
     ⟨-, -, -, hcase⟩ | ⟨-, -, hcase, -⟩ | ⟨-, hPGL, -⟩ | ⟨hcL', -⟩
   · rcases hcase with ⟨hL3, -⟩ | ⟨⟨φ⟩, -⟩ | ⟨⟨φ⟩, -⟩
-    · exact Or.inl (isLThreePi_of_mulEquiv (hiso (theta_eq_pCore_two_of_mult hmult
+    · exact Or.inl (Sec14.isLThreePi_of_mulEquiv148 (hiso (theta_eq_pCore_two_of_mult hmult
         (h135 G A c L hD (Or.inl hL3)) (Or.inl hL3))) hL3)
     · exact absurd (Or.inl ⟨φ⟩) (fun h => hexcl h)
     · exact absurd (Or.inr ⟨φ⟩) (fun h => hexcl h)
@@ -84,7 +86,7 @@ theorem rank3II_19_13_of_hj' (h131 : Item131) (hspor : SporadicModels131) (hSLC 
       exact (h1730 G hst hctx.partTwoS_eq A hctx.mem_partTwoE hctx.not_mem_partTwoT c
         hctx.zpowers_mem_omegaA L hctx.mem_lA).false ((hiso hθ).trans ψ)
   · obtain ⟨hL3, -, -⟩ := facts_of_isZ3PGLThreePi hD hPGL
-    exact Or.inl (isLThreePi_of_mulEquiv (hiso (theta_eq_pCore_two_of_mult hmult
+    exact Or.inl (Sec14.isLThreePi_of_mulEquiv148 (hiso (theta_eq_pCore_two_of_mult hmult
       (h135 G A c L hD (Or.inl hL3)) (Or.inl hL3))) hL3)
   · exact absurd hcL' hcL
 

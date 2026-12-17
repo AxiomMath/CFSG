@@ -4,6 +4,7 @@ public import CFSG.LieType.Simplicity.Classical
 public import CFSG.Blueprint.Catalog
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentInitial.LinearUnitaryField
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -33,16 +34,10 @@ theorem L4U4Form.lieModel {X : Type} [Group X] {p f : ℕ} (hp : p.Prime) (hf : 
   · refine Or.inr ⟨hq, Or.inl ⟨by decide, ⟨hp, hf, by norm_num, by simp⟩, F, inferInstance,
       hu.finite, by rw [hu.card, ← pow_mul, mul_comm], ⟨e⟩⟩⟩
 
-theorem isSimpleGroup_of_lieModel_psl {X : Type} [Group X] {n p e : ℕ} (hn : n ≠ 0)
-    (h : Blueprint.LieModel X .PSL n p e) : IsSimpleGroup X := by
-  rcases h with ⟨-, h⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
-  · exact (LieType.Simplicity.fam_PSL_simplicity X n p e h).2
-  all_goals exact absurd h0 hn
-
 theorem L4U4Form.isSimpleGroup {X : Type} [Group X] {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
     (h : L4U4Form X p f) : IsSimpleGroup X := by
   rcases h.lieModel hp hf with ⟨-, h⟩ | ⟨-, h⟩
-  · exact isSimpleGroup_of_lieModel_psl (by norm_num) h
+  · exact CatLeafProof.X10Sp.isSimpleGroup_of_lieModel_psl (by norm_num) h
   · rcases h with ⟨-, h⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
     · exact (ClassicalGroups.Unitary.fam_PSU_simplicity X 4 p f h).2
     all_goals exact absurd h0 (by norm_num)

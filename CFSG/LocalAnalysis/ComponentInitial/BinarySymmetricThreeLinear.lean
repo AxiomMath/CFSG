@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCongruenceO
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BinaryThreeSpaceFixedCodimensions
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverFour
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -63,7 +65,7 @@ theorem symThreeDiag_add_diagSection (B : 𝕍) :
 where
   symThree_add_self_diag (x : Fin 3 → ZMod 2) : x + x = 0 := by
     funext k
-    exact symThree_zmod_add_self _
+    exact two_add_self _
 
 theorem symThreeCongr_one (B : 𝕍) : symThreeCongr 1 B = B :=
   Subtype.ext (by rw [coe_symThreeCongr, Units.val_one, Matrix.one_mul, transpose_one,
@@ -133,16 +135,13 @@ theorem symThreeCongrHom_injective : Function.Injective symThreeCongrHom := by
     simp only [symThreeCongrHom_apply, symThreeCongr_rankOne] at h
     exact BinarySymplecticSix.vecMulVec_self_injective h
   have h1 : (D : M₃) = 1 := by
-    rw [← Matrix.toLin'.injective.eq_iff]
+    rw [← Matrix.mulVecLin_injective.eq_iff]
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, hv, Matrix.toLin'_one, LinearMap.id_apply]
+    rw [Matrix.mulVecLin_apply, hv, Matrix.mulVecLin_one, LinearMap.id_apply]
   exact Subgroup.mem_bot.mpr (Units.ext h1)
 
-theorem card_glThree : Nat.card (GL (Fin 3) (ZMod 2)) = 168 :=
-  CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.FixedCodim.card_GL3
-
 theorem card_symThreeCongrGroup : Nat.card symThreeCongrGroup = 168 := by
-  rw [symThreeCongrGroup, ← card_glThree]
+  rw [symThreeCongrGroup, ← card_gl32]
   exact Nat.card_congr (Equiv.ofInjective _ symThreeCongrHom_injective).symm
 
 theorem symThreeDiagLin_congr (D : GL (Fin 3) (ZMod 2)) (B : 𝕍) :
@@ -160,10 +159,6 @@ theorem symThreeDiagLin_congr (D : GL (Fin 3) (ZMod 2)) (B : 𝕍) :
 
 theorem card_symThreeType : ∀ t : Fin 5,
     (Finset.univ.filter fun B : 𝕍 => symThreeType (B : M₃) = t).card = symThreeTypeCount t := by
-  decide +kernel
-
-theorem card_symThree : Nat.card 𝕍 = 64 := by
-  rw [Nat.card_eq_fintype_card]
   decide +kernel
 
 theorem symThreeType_eq_zero_iff : ∀ B : 𝕍, symThreeType (B : M₃) = 0 ↔ B = 0 := by
@@ -295,7 +290,7 @@ theorem invariant_addSubgroup (W : AddSubgroup 𝕍) (hW : IsSymThreeCongrInvari
     W = ⊥ ∨ (∀ B, B ∈ W ↔ symThreeDiag (B : M₃) = 0) ∨ W = ⊤ := by
   have hcard : Nat.card W = ∑ t ∈ symThreeTypesOf (W : Set 𝕍), symThreeTypeCount t :=
     card_eq_sum_of_invariant hW
-  have hdvd : Nat.card W ∣ 64 := card_symThree ▸ AddSubgroup.card_addSubgroup_dvd_card W
+  have hdvd : Nat.card W ∣ 64 := SymThreeCosetData.card_sym ▸ AddSubgroup.card_addSubgroup_dvd_card W
   have hmem : ∀ B : 𝕍, symThreeType (B : M₃) ∈ symThreeTypesOf (W : Set 𝕍) ↔ B ∈ W :=
     fun B => mem_symThreeTypesOf hW
   have h0 : (0 : Fin 5) ∈ symThreeTypesOf (W : Set 𝕍) := by

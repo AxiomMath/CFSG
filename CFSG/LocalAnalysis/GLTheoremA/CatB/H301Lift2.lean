@@ -37,31 +37,6 @@ private theorem fusionIsSylowIn_two_of_card {S P : Subgroup H} (hSP : S ≤ P)
     exact Nat.le_of_dvd (by positivity) h1
   exact (Subgroup.eq_of_le_of_card_ge hSQ h2).symm
 
-omit [Finite H] in
-private theorem mem_normalizer_of_map_conj_eq {S : Subgroup H} {g : H}
-    (h : S.map (MulAut.conj g).toMonoidHom = S) : g ∈ Subgroup.normalizer (S : Set H) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have : g * y * g⁻¹ ∈ S.map (MulAut.conj g).toMonoidHom := ⟨y, hy, rfl⟩
-    rwa [h] at this
-  · intro hy
-    rw [← h] at hy
-    obtain ⟨s, hs, hsy⟩ := hy
-    have hsy' : g * s * g⁻¹ = g * y * g⁻¹ := hsy
-    have : s = y := by simpa using hsy'
-    exact this ▸ hs
-
-omit [Finite H] in
-private theorem map_conj_map_conj (S : Subgroup H) (a b : H) :
-    (S.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      S.map (MulAut.conj (a * b)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext y
-  simp [MulAut.conj_apply, mul_assoc]
-
 theorem exists_mem_normalizer_centralizer_map_eq {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (π : H →* M) (hkp : ¬ p ∣ Nat.card π.ker) (hk2 : ¬ 2 ∣ Nat.card π.ker)
     {S D : Subgroup H} (hS : IsPGroup 2 S) (hSinj : Function.Injective (π.comp S.subtype))
@@ -80,7 +55,7 @@ theorem exists_mem_normalizer_centralizer_map_eq {p : ℕ} (hp : p.Prime) (hp2 :
     exact congrArg Subtype.val this
   have hPcard : Nat.card P = Nat.card S * Nat.card π.ker := by
     have hP : P = π.ker ⊔ S := by rw [hPdef, Subgroup.comap_map_eq, sup_comm]
-    have h1 := card_sup_mul_card_inf_of_normal π.ker S
+    have h1 := RankThree.PartTwo.KFacts.KF430ONProof.card_sup_inf_of_normal π.ker S
     rw [inf_comm, hSk, Subgroup.card_bot, mul_one, ← hP] at h1
     rw [h1, mul_comm]
   have hS'P : S' ≤ P := by
@@ -143,10 +118,10 @@ theorem exists_mem_normalizer_centralizer_map_eq {p : ℕ} (hp : p.Prime) (hp2 :
   refine ⟨s * (c⁻¹ * h), ⟨?_, ?_⟩, ?_⟩
   ·
     have hch : S.map (MulAut.conj (c⁻¹ * h)).toMonoidHom = S := by
-      rw [← map_conj_map_conj, ← hS'def, hc, map_conj_map_conj, inv_mul_cancel]
+      rw [← UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, ← hS'def, hc, UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, inv_mul_cancel]
       ext y
       simp
-    exact Subgroup.mul_mem _ (Subgroup.le_normalizer hsS) (mem_normalizer_of_map_conj_eq hch)
+    exact Subgroup.mul_mem _ (Subgroup.le_normalizer hsS) (mem_normalizer_of_map_conj_eq_self hch)
   · exact Subgroup.mul_mem _ hsD (Subgroup.mul_mem _ (Subgroup.inv_mem _ hcD) hhD')
   · rw [map_mul, map_mul, map_inv, hsc, mul_inv_cancel_left]
 

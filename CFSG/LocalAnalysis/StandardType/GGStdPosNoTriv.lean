@@ -27,7 +27,7 @@ theorem ggStdPos_noTrivRoot {K : Type*} [Group K] {D : UniversalRootDatum K}
   swap
   · rw [hdiv] at hj
     exact absurd hj (Set.notMem_empty j)
-  have hα : Pi.single j 1 ∈ D.roots := single_mem_roots j
+  have hα : Pi.single j 1 ∈ D.roots := AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem j
   have hpar := hE.param (Pi.single j 1) hα
   have hm := actsAs_nrep hct w
   set m := nrep hct w
@@ -44,7 +44,7 @@ theorem ggStdPos_noTrivRoot {K : Type*} [Group K] {D : UniversalRootDatum K}
   have hhB : ψ h ∈ Bs := by
     rw [hh]
     refine hC3 _ (ggStdPos_psi_mem_centralizer hct hext hBU hE ψ hker hBs _
-      (ggStdPos_conj_mem_ggTorus_of_actsAs heT hm)) ?_
+      (conj_mem_ggTorus_of_actsAs heT hm)) ?_
     rw [← map_pow, conj_pow, hep, mul_one, mul_inv_cancel, map_one]
   have hzX : z ∈ D.rootGroup (weylAction D.isFiniteType w (Pi.single j 1)) := by
     rw [hz]
@@ -52,7 +52,7 @@ theorem ggStdPos_noTrivRoot {K : Type*} [Group K] {D : UniversalRootDatum K}
   refine ⟨ψ h, hhB, z, hzX, fun hfix => hζ1 ?_⟩
   obtain ⟨s, hs⟩ : ∃ s : F, s = ((ζ ^ (2 : ℤ) : Fˣ) : F) := ⟨_, rfl⟩
   have he : ∀ a, e * x (Pi.single j 1) a * e⁻¹ = x (Pi.single j 1) (s * a) := fun a => by
-    rw [PsiDiag.torusElt_conj hE j ζ hα, coroot_single, D.isFiniteType.apply_self j, hs]
+    rw [PsiDiag.torusElt_conj hE j ζ hα, coroot_single, D.isFiniteType.isGeneralizedCartan.diag j, hs]
   have hsub : ∀ a b : F,
       x (Pi.single j 1) a * (x (Pi.single j 1) b)⁻¹ = x (Pi.single j 1) (a - b) := fun a b => by
     rw [mul_inv_eq_iff_eq_mul, ← hpar.2.1, sub_add_cancel]

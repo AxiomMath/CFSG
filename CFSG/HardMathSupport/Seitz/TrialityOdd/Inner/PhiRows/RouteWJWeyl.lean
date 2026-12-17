@@ -12,11 +12,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThr
   CFSG.RankThree.PartOne.KGD CFSG.RankThree.PartOne.KE
 open scoped Matrix
 
-theorem permLattice_D4_permLattice_symm (x : Fin TwistTag.D4.tag.rank → ℤ) :
-    permLattice TwistTag.D4.perm (permLattice TwistTag.D4.perm.symm x) = x := by
-  ext j
-  simp [permLattice]
-
 theorem weylTwist_D4_wordProd (l : List (Fin TwistTag.D4.tag.rank)) :
     weylTwist TwistTag.D4 ((coxeterSystem TwistTag.D4.tag).wordProd l) =
       (coxeterSystem TwistTag.D4.tag).wordProd (l.map TwistTag.D4.perm) := by

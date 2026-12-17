@@ -8,6 +8,7 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.OrthOrder
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.OffenderBound
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoEscapeBlocksAux
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFReduction
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -16,30 +17,6 @@ namespace CFSG.HardMathSupport.Meierfrankenfeld.LieOdd
 open CFSG.Quasithin TauCeti CFSG.HardMathSupport.Cooperstein.Coordinator
 open CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
-
-theorem card_mulAut_eq_mul_card_outer {S : Type} [Group S] [Finite S]
-    (hS : Subgroup.center S = ⊥) :
-    Nat.card (MulAut S) = Nat.card S * Nat.card (Outer S) := by
-  have : Finite (MulAut S) :=
-    Finite.of_injective (fun f : MulAut S => (f : S → S)) DFunLike.coe_injective
-  have hinj : Function.Injective (MulAut.conj : S →* MulAut S) := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    intro g hg
-    rw [MonoidHom.mem_ker] at hg
-    have hc : g ∈ Subgroup.center S := by
-      rw [Subgroup.mem_center_iff]
-      intro x
-      have h := congrArg (fun φ : MulAut S => φ x) hg
-      simp only [MulAut.conj_apply, MulAut.one_apply] at h
-      calc x * g = g * x * g⁻¹ * g := by rw [h]
-        _ = g * x := by group
-    rw [hS] at hc
-    exact hc
-  have h1 := Subgroup.card_mul_index (inner S)
-  have h2 : Nat.card (inner S) = Nat.card S :=
-    (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-  rw [← h1, h2]
-  rfl
 
 theorem card_sup_le_of_psu {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w * w = 1)
     {L E : Subgroup (MulAut W)} (hq : CFSG.IsQuasisimple ↥L)
@@ -56,7 +33,7 @@ theorem card_sup_le_of_psu {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, 
   have : Finite S := Finite.of_equiv _ θ.toEquiv
   have hS : Subgroup.center S = ⊥ := by
     have : Group.IsPerfect ↥L := hq.1
-    have h0 := CFSG.AGLEmbedding.center_quotient_center_eq_bot_of_isPerfect
+    have h0 := center_quotient_center_eq_bot_of_isPerfect
       (Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective (Subgroup.center ↥L)) :
         Group.IsPerfect (↥L ⧸ Subgroup.center ↥L))
     rw [eq_bot_iff]
@@ -76,7 +53,7 @@ theorem card_sup_le_of_psu {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, 
     rw [← Nat.card_congr θ.toEquiv, mul_comm]
     exact (Subgroup.card_eq_card_quotient_mul_card_subgroup _)
   have hAut : Nat.card S * Nat.card (Outer S) ≤ 2 * e * (2 * (p ^ e) ^ (n ^ 2 - 1)) := by
-    rw [← card_mulAut_eq_mul_card_outer hS]
+    rw [← Solomon.Proving.fi22_card_mulAut hS]
     exact (card_mulAut_psu_le hp2 hK hn).trans
       (Nat.mul_le_mul_left _ (card_statedSU_le hK (by omega)))
   calc Nat.card ↥(L ⊔ E) ≤ Nat.card (Outer S) * Nat.card ↥L := hsup

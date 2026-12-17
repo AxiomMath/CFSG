@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompOdd
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompAlt
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalLinear
 public import CFSG.RankThree.PartTwo.KFacts.L34Sylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_14
 
 public section
 
@@ -33,10 +35,10 @@ theorem exists_conj_mem_l34 (hF : Nat.card F = 4)
     rw [← SemidirectProduct.rightHom_eq_right]
     exact key _ h3
   have hlt : Nat.card Fˣ < Nat.card Pb := by
-    rw [LinearThreeFourOuter.card_units_eq_three hF, hP]
+    rw [nat_card_units_of_card_four hF, hP]
     norm_num
   have : Finite Fˣ := Nat.finite_of_card_ne_zero (by
-    rw [LinearThreeFourOuter.card_units_eq_three hF]; norm_num)
+    rw [nat_card_units_of_card_four hF]; norm_num)
   have hni : ¬ Function.Injective (fun p : Pb => (Ψ (p : MulAut (projectiveSL 3 F))).left) :=
     fun hinj => absurd (Nat.card_le_card_of_injective _ hinj) (not_le.mpr hlt)
   obtain ⟨x, y, hfxy, hxy⟩ := Function.not_injective_iff.mp hni
@@ -57,7 +59,7 @@ theorem false_of_autConf_l34 (hF : Nat.card F = 4) {ν : MulAut (projectiveSL 3 
   have := LinearFieldFour.finite_of_card_eq_four hF
   have := LinearFieldFour.charP_two_of_card_eq_four hF
   have hZ := LinearThreeFourOuter.center_projectiveSL_three_eq_bot hF
-  have hcj := conj_injective_of_center_eq_bot hZ
+  have hcj := conj_inj_of_center_bot hZ
   obtain ⟨S, hS, hSν⟩ := h.sylow
   obtain ⟨x, hx⟩ := CFSG.QuasithinUnique.K1.sylowCentralizingAutInner_projectiveSL
     (K := F) (le_refl 3) S hS ν hSν

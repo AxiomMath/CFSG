@@ -70,7 +70,7 @@ theorem isSymModule_of_realizes {n : ℕ} {Z : Subgroup (G6.PermMod n)}
     ∃ (θ : ↥H ≃* Equiv.Perm (Fin n)) (β : ↥(G6.coreMod n) →* V),
       (∀ (x : ↥H) (u : ↥(G6.coreMod n)), β (G6.coreAct n (θ x) u) = (x : MulAut V) (β u)) ∧
         β.range = U ∧ ∀ m : ↥(G6.coreMod n), β m = 1 ↔ (m : G6.PermMod n) ∈ Z := by
-  have hinj : Function.Injective π := RealizesVia.injective_of_faithful' hfaith h
+  have hinj : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on hfaith h
   obtain ⟨β, hrange, hker, he⟩ := exists_secHomU h
   refine ⟨(MulEquiv.ofBijective π ⟨hinj, h.1⟩).symm, β, fun x u => ?_, hrange, hker⟩
   have hx : π ((MulEquiv.ofBijective π ⟨hinj, h.1⟩).symm x) = x :=
@@ -101,7 +101,7 @@ theorem isSymCore_of_symmetricCore {n : ℕ} (hn : 3 ≤ n) {H : Subgroup (MulAu
 
 noncomputable def statedSLEquivGL (n : ℕ) :
     ↥(StatedSL n (ZMod 2)) ≃* Matrix.GeneralLinearGroup (Fin n) (ZMod 2) :=
-  (MulEquiv.subgroupCongr (eq_top_iff.2 fun x _ => mem_statedSL_zmod x)).trans Subgroup.topEquiv
+  (MulEquiv.subgroupCongr (eq_top_iff.2 fun x _ => Open.StatedAPI.mem_statedSL_zmod_two x)).trans Subgroup.topEquiv
 
 theorem isLnNatural_of_binaryNaturalSL {n : ℕ} {H : Subgroup (MulAut V)} {U : Subgroup V}
     (h : BinaryNaturalSL H U ⊥ n 1) : G6.IsLnNatural H U n := by

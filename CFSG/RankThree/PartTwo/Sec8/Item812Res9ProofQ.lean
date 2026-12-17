@@ -8,6 +8,9 @@ import CFSG.RankThree.PartTwo.Sec11.Item113
 import CFSG.RankThree.PartTwo.Sec6.Item612
 import CFSG.RankThree.PartTwo.Late.Transitivity
 import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.RankThree.PartTwo.Sec4.Item413Setup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -71,7 +74,7 @@ theorem q_struct (h45 : Sec4.Item4_5) (h84 : Pair84A) {A : Subgroup G} {c : G}
   have hAB : A ≤ Subgroup.centralizer (sec8B A X : Set G) := fun x hx =>
     Subgroup.mem_centralizer_iff.mpr fun y hy => hAc y (Item812Res4.b_le_a hy) x hx
   have hQA := hQ.2.2 _ (Item812Res4.isPGroup_sup hQ.2.1
-    (Item812Res4.isPGroup_of_isElemAbelian hAab) hAQN) le_sup_left (sup_le hQ.1 hAB)
+    (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hAab) hAQN) le_sup_left (sup_le hQ.1 hAB)
   have hAQ : A ≤ Q := hQA ▸ le_sup_right
   have haQ : a ∈ Q := hAQ haA
   have hbA : b ∈ A := h.isGammaIndex.1
@@ -182,7 +185,7 @@ theorem mem_b_of_mem_r_of_commute (hW : KF812WreathCent) {A : Subgroup G} {c : G
   have haA : a ∈ A := h.a_mem
   have hCN : Pa ≤ Subgroup.normalizer
       ((Q ⊓ Subgroup.centralizer ({a} : Set G) : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf hPaQ (hPa.1.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hPaQ (hPa.1.trans Subgroup.le_normalizer)
   have hS := Item812Res4.isPGroup_sup (hQ.2.1.to_le inf_le_left) hPa.2.1 hCN
   have hSeq := hPa.2.2 _ hS le_sup_right (sup_le inf_le_right hPa.1)
   have hrPa : r ∈ Pa := hSeq ▸ Subgroup.mem_sup_left
@@ -215,7 +218,7 @@ theorem mem_b_of_mem_r_of_commute (hW : KF812WreathCent) {A : Subgroup G} {c : G
   obtain ⟨k, hk⟩ := hPa.2.1 ⟨y, hy.1⟩
   have hyk : y ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
   have hyB' := Item812Res4.mem_of_forall_commute hW h.item89_Y hBY
-    (Item812Res4.isElemAbelian_of_le hAab Item812Res4.b_le_a) (Item812Res8.card_sec8B h) hy.2
+    (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hAab Item812Res4.b_le_a) (Item812Res8.card_sec8B h) hy.2
     hyk hyB
   refine ⟨?_, hr.2⟩
   rw [← huy]
@@ -291,8 +294,8 @@ theorem fin812RWeak_of (h45 : Sec4.Item4_5) (h84 : Pair84A)
   have hinf27 : Nat.card (R ⊓ Rg : Subgroup G) ≤ 27 :=
     (Subgroup.card_le_of_le hinfB).trans (Item812Res8.card_sec8B h).le
   have hRgN : Rg ≤ Subgroup.normalizer (R : Set G) := fun u hu =>
-    Item812Res8.mem_normalizer_of_forall_conj_mem R fun r hr => hnorm u (hg hu) r hr
-  have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hRgN
+    res1L2B_mem_normalizer R fun r hr => hnorm u (hg hu) r hr
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hRgN
   have h2 : Nat.card (R ⊔ Rg : Subgroup G) ≤ Nat.card Q :=
     Subgroup.card_le_of_le (sup_le inf_le_left hg)
   rw [hRcard, hRgcard] at h1

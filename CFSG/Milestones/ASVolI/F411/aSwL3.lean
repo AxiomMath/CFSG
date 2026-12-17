@@ -4,6 +4,9 @@ public import CFSG.Milestones.ASVolI.F411.aSwCore
 public import CFSG.Milestones.ASVolI.F411.aSwL3Aut
 import all CFSG.Milestones.ASVolI.F4
 public import CFSG.Milestones.ASVolI.F4Native
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -26,7 +29,7 @@ theorem burnsideF411a_swap_of_comm {E : Type} [Group E] [Finite E] {p : ℕ} [Fa
   have hsplit' : ∀ e : E, ∃ n ∈ Gp, ∃ h ∈ M₂ ⊓ M₁, e = n * h := fun e => by
     obtain ⟨n, hn, h, hh, rfl⟩ := hsplit e
     exact ⟨n, hn, h, ⟨hh.2, hh.1⟩, rfl⟩
-  have hM₂ := burnsideF411_eq_normalizer hN hsplit' (burnsideF411a_isLieParabolics_symm hP)
+  have hM₂ := burnsideF411_eq_normalizer hN hsplit' (burnsideF48_isLieParabolics_swap hP)
   refine burnsideF411_swap_of_aut hC hM₁ hM₂ ζ (fun e => ?_) hζ1 hζ2
   obtain ⟨y, hy⟩ := hcomm (MulAut.conjNormal e)
   refine ⟨(y : E) * e, ?_⟩
@@ -46,14 +49,6 @@ theorem burnsideF411a_comm_congr {G H : Type*} [Group G] [Group H] (χ : G ≃* 
   ext y
   simp [MulAut.congr_apply, MulAut.conj_apply]
 
-theorem burnsideF411a_L3_map_map_congr {G H : Type*} [Group G] [Group H] (χ : G ≃* H)
-    (φ : MulAut G) (L : Subgroup G) :
-    (L.map χ.toMonoidHom).map (MulAut.congr χ φ).toMonoidHom =
-      (L.map φ.toMonoidHom).map χ.toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  exact MonoidHom.ext fun x => by simp [MulAut.congr_apply]
-
 theorem burnsideF411a_L3_chart {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
     (hyp : HypF_4_4 .L3 p f Gp M₁ M₂) :
     ∃ (K : Type) (_ : Field K) (_ : Finite K) (e : projectiveSL 3 K ≃* ↥Gp),
@@ -72,7 +67,7 @@ theorem burnsideF411a_L3_chart {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : 
   have : Fact p.Prime := ⟨marking.prime⟩
   set K := marking.field
   have hK : Nat.card K = p ^ f := by simpa using marking.field_card
-  have : CharP K p := burnsideF4h_cl_charP hK
+  have : CharP K p := SectionRank.charP_of_natCard_eq_pow hK
   have hbasis : marking.basis = 1 := marking.basis_compatible
   let s : Matrix.SpecialLinearGroup (Fin 3) K ≃* StatedSL 3 K :=
     specialLinearGroupEquivStatedSL 3 K
@@ -93,7 +88,7 @@ theorem burnsideF411a_L3_chart {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : 
         ((s.symm x : Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) := by
       conv_lhs => rw [← s.apply_symm_apply x]
       rfl
-    rw [h1, burnsideF4h_cl_mem_rawStabilizer, mem_stabilizer,
+    rw [h1, ChF.burnsideF4c_mem_rawStabilizer, mem_stabilizer,
       burnsideF4h_cl_map_eq_iff _
         (C := (((s.symm x)⁻¹ : Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K))
         (coe_inv_mul_coe _)
@@ -127,8 +122,8 @@ theorem burnsideF411a_L3_chart {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : 
       rw [MulEquiv.symm_apply_apply] at this
       exact this.symm
   have hcl := burnsideF4h_cl_L3 p f ↥Gp marking
-  have hmap := burnsideF4h_isLieParabolics_map Gp.subtype Gp.subtype_injective hcl
-  rw [burnsideF4h_map_subtype_top, ← h1, ← h2, ← h3, ← hB, ← hP1, ← hP2] at hmap
+  have hmap := burnsideF4h_ree_isLieParabolics_map Gp.subtype Gp.subtype_injective hcl
+  rw [map_top_subtype, ← h1, ← h2, ← h3, ← hB, ← hP1, ← hP2] at hmap
   refine ⟨K, inferInstance, inferInstance, e, marking.prime, hK, ?_, ?_, hmap⟩
   · rw [hP1, h2, hpar false]
     exact Subgroup.map_map _ _ _
@@ -140,7 +135,7 @@ theorem burnsideF411a_swap_L3_of_mod {p f : ℕ} {E : Type} [Group E] {Gp M₁ M
   have : Finite E := hyp.finite
   obtain ⟨K, fK, finK, e, hpr, hK, hP1, hP2, hP⟩ := burnsideF411a_L3_chart hyp
   have : Fact p.Prime := ⟨hpr⟩
-  have : CharP K p := burnsideF4h_cl_charP hK
+  have : CharP K p := SectionRank.charP_of_natCard_eq_pow hK
   have hQ : ∀ (X : Subgroup E) (L : Subgroup (projectiveSL 3 K)),
       Gp ⊓ X = L.map (Gp.subtype.comp e.toMonoidHom) →
         (Gp ⊓ X).subgroupOf Gp = L.map e.toMonoidHom := by
@@ -154,9 +149,9 @@ theorem burnsideF411a_swap_L3_of_mod {p f : ℕ} {E : Type} [Group E] {Gp M₁ M
   refine burnsideF411a_swap_of_comm hyp.normal hyp.centralizer_trivial hyp.split hP
     (MulAut.congr e (burnsideF411a_L3zeta K (frobeniusEquiv K p)))
     (burnsideF411a_comm_congr e _ (burnsideF411a_L3zeta_comm hp)) ?_ ?_
-  · rw [hQ1, hQ2, burnsideF411a_L3_map_map_congr]
+  · rw [hQ1, hQ2, burnsideF411a_map_map_congr]
     exact congrArg (fun L => L.map e.toMonoidHom) hz1
-  · rw [hQ1, hQ2, burnsideF411a_L3_map_map_congr]
+  · rw [hQ1, hQ2, burnsideF411a_map_map_congr]
     exact congrArg (fun L => L.map e.toMonoidHom) hz2
 
 
@@ -175,7 +170,7 @@ theorem burnsideF411a_swap_of_normalizing {E : Type} [Group E] [Finite E] {p : �
   have hsplit' : ∀ e : E, ∃ n ∈ Gp, ∃ h ∈ M₂ ⊓ M₁, e = n * h := fun e => by
     obtain ⟨n, hn, h, hh, rfl⟩ := hsplit e
     exact ⟨n, hn, h, ⟨hh.2, hh.1⟩, rfl⟩
-  have hM₂ := burnsideF411_eq_normalizer hN hsplit' (burnsideF411a_isLieParabolics_symm hP)
+  have hM₂ := burnsideF411_eq_normalizer hN hsplit' (burnsideF48_isLieParabolics_swap hP)
   exact burnsideF411_swap_of_aut hC hM₁ hM₂ ζ hζE hζ1 hζ2
 
 theorem burnsideF411a_swap_L3_of_normalizes {p f : ℕ} {E : Type} [Group E]
@@ -193,7 +188,7 @@ theorem burnsideF411a_swap_L3_of_normalizes {p f : ℕ} {E : Type} [Group E]
   have := hyp.normal
   obtain ⟨K, fK, finK, e, hpr, hK, hP1, hP2, hP⟩ := burnsideF411a_L3_chart hyp
   have : Fact p.Prime := ⟨hpr⟩
-  have : CharP K p := burnsideF4h_cl_charP hK
+  have : CharP K p := SectionRank.charP_of_natCard_eq_pow hK
   have hQ : ∀ (X : Subgroup E) (L : Subgroup (projectiveSL 3 K)),
       Gp ⊓ X = L.map (Gp.subtype.comp e.toMonoidHom) →
         (Gp ⊓ X).subgroupOf Gp = L.map e.toMonoidHom := by
@@ -206,9 +201,9 @@ theorem burnsideF411a_swap_L3_of_normalizes {p f : ℕ} {E : Type} [Group E]
   have hz2 := burnsideF411a_L3zeta_map_flag_two (K := K) (frobeniusEquiv K p)
   refine burnsideF411a_swap_of_normalizing hyp.normal hyp.centralizer_trivial hyp.split hP
     (MulAut.congr e (burnsideF411a_L3zeta K (frobeniusEquiv K p))) (hnorm K e hP1 hP2) ?_ ?_
-  · rw [hQ1, hQ2, burnsideF411a_L3_map_map_congr]
+  · rw [hQ1, hQ2, burnsideF411a_map_map_congr]
     exact congrArg (fun L => L.map e.toMonoidHom) hz1
-  · rw [hQ1, hQ2, burnsideF411a_L3_map_map_congr]
+  · rw [hQ1, hQ2, burnsideF411a_map_map_congr]
     exact congrArg (fun L => L.map e.toMonoidHom) hz2
 
 end CFSG.ASVolI

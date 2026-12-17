@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81Fus1
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7S4c
 public import CFSG.LocalAnalysis.ComponentInitial.OddLinearTwoAliases
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -36,7 +40,7 @@ theorem sec8_exists_sylow_Dbar : ∃ T : Sylow 2 (h.J ⧸ pPrimeCore 2 h.J),
     rw [QuotientGroup.ker_mk']
     exact (Nat.prime_two.coprime_iff_not_dvd).mp (pPrimeCore_coprime_card (p := 2) (G := ↥h.J))
   rw [Sylow.coe_mapSurjective, Eight.card_map_of_isPGroup hker R.isPGroup, hR,
-    Six.card_subgroupOf_eq, inf_eq_left.mpr inf_le_right]
+    natCard_subgroupOf_eq_inf, inf_eq_left.mpr inf_le_right]
 
 variable {h}
 
@@ -46,7 +50,7 @@ theorem sec8_conj_mem_D {t e : X} (ht : t ∈ h.S) (he : e ∈ h.D) : t * e * t�
 
 theorem sec8_conj_mem_conjugate_P {g t e : X} (hg : g ∈ normalizer (h.S : Set X))
     (ht : t ∈ h.S) (he : e ∈ conjugate h.P g) : t * e * t⁻¹ ∈ conjugate h.P g := by
-  rw [mem_conjugate_iff] at he ⊢
+  rw [SolAltLit.mem_conjugate_iff_conj] at he ⊢
   have htg : g * t * g⁻¹ ∈ h.S := (mem_normalizer_iff.mp hg t).mp ht
   have := h.conj_mem_P' htg he
   rwa [show g * t * g⁻¹ * (g * e * g⁻¹) * (g * t * g⁻¹)⁻¹ = g * (t * e * t⁻¹) * g⁻¹ by group]
@@ -55,7 +59,7 @@ theorem sec8_conj_mem_conjugate_P {g t e : X} (hg : g ∈ normalizer (h.S : Set 
 theorem sec8_conjugate_P_le_S {g : X} (hg : g ∈ normalizer (h.S : Set X)) :
     conjugate h.P g ≤ h.S := by
   intro e he
-  rw [mem_conjugate_iff] at he
+  rw [SolAltLit.mem_conjugate_iff_conj] at he
   have h1 := (mem_normalizer_iff.mp (inv_mem hg) _).mp (mem_inf.mp he).1
   rwa [show g⁻¹ * (g * e * g⁻¹) * g⁻¹⁻¹ = e by group] at h1
 
@@ -110,18 +114,18 @@ theorem not_conj_a_az (hC : CFL2C) (F : d.Facts) (c : H) :
     have hv : g' * w * g'⁻¹ ∈ h.P ⊓ centralizer (h.S : Set H) :=
       mem_inf.mpr ⟨hwP, mem_centralizer_iff.mpr hpZ⟩
     rw [hC_eq] at hv
-    exact mem_zpowers_two h.orderOf_a hv
+    exact ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_a hv
   have hw_eq : ∀ w : H, g' * w * g'⁻¹ = h.a → w = h.a * d.z := fun w h1 => by
     calc w = g'⁻¹ * (g' * w * g'⁻¹) * g' := by group
       _ = h.a * d.z := by rw [h1, hg']
   have hDP' : h.D ⊓ conjugate h.P g' = ⊥ := by
     by_contra hne
-    obtain ⟨w, hw, hw1, hwZ⟩ := Seven.exists_mem_center_of_normal h.toHyp52.isPGroup_S
+    obtain ⟨w, hw, hw1, hwZ⟩ := exists_mem_center_of_normal h.toHyp52.isPGroup_S
       (inf_le_left.trans h.toHyp52.D_le_S)
       (fun t ht v hv => mem_inf.mpr ⟨h.toHyp52.sec8_conj_mem_D ht (mem_inf.mp hv).1,
         h.toHyp52.sec8_conj_mem_conjugate_P hg'N ht (mem_inf.mp hv).2⟩) hne
     obtain ⟨hwD, hwg⟩ := mem_inf.mp hw
-    rw [mem_conjugate_iff] at hwg
+    rw [SolAltLit.mem_conjugate_iff_conj] at hwg
     rcases hZ w hwZ hwg with h1 | h1
     · apply hw1
       calc w = g'⁻¹ * (g' * w * g'⁻¹) * g' := by group
@@ -133,17 +137,17 @@ theorem not_conj_a_az (hC : CFL2C) (F : d.Facts) (c : H) :
       exact a_ne_one' (h := h) (mem_bot.mp this)
   have hPP' : h.P ⊓ conjugate h.P g' = ⊥ := by
     by_contra hne
-    obtain ⟨w, hw, hw1, hwZ⟩ := Seven.exists_mem_center_of_normal h.toHyp52.isPGroup_S
+    obtain ⟨w, hw, hw1, hwZ⟩ := exists_mem_center_of_normal h.toHyp52.isPGroup_S
       (inf_le_left.trans inf_le_left)
       (fun t ht v hv => mem_inf.mpr ⟨h.toHyp52.conj_mem_P' ht (mem_inf.mp hv).1,
         h.toHyp52.sec8_conj_mem_conjugate_P hg'N ht (mem_inf.mp hv).2⟩) hne
     obtain ⟨hwP, hwg⟩ := mem_inf.mp hw
-    rw [mem_conjugate_iff] at hwg
+    rw [SolAltLit.mem_conjugate_iff_conj] at hwg
     have hwa : w = h.a := by
       have hv : w ∈ h.P ⊓ centralizer (h.S : Set H) :=
         mem_inf.mpr ⟨hwP, mem_centralizer_iff.mpr fun t ht => (hwZ t ht)⟩
       rw [hC_eq] at hv
-      rcases mem_zpowers_two h.orderOf_a hv with h1 | h1
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_a hv with h1 | h1
       · exact absurd h1 hw1
       · exact h1
     rcases hZ w hwZ hwg with h1 | h1
@@ -196,7 +200,7 @@ theorem not_conj_a_az (hC : CFL2C) (F : d.Facts) (c : H) :
   obtain ⟨p', f', hp', hp2', hf', hJL⟩ := lieModel_of_isSec8JType hp hp2 hf hJ
   have h8 : 8 ≤ Nat.card (T : Subgroup (h.J ⧸ pPrimeCore 2 h.J)) := hTD ▸ F.eight_le
   have h4 := hC _ p' f' hp' hp2' hf' hJL T h8 _ hR2 hle
-  rw [Seven.card_rhoImg hWN hW le_rfl, Seven.card_conjugate] at h4
+  rw [Seven.card_rhoImg hWN hW le_rfl, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card] at h4
   have := H₁.eight_le
   omega
 

@@ -160,12 +160,12 @@ theorem mem_U_of_mem_commOn {w : ↥V} (hw : w ∈ commOn hV A) : (w : G) ∈ �
 
 omit [Finite G] [V.Normal] in
 theorem coe_mem_U (u : ↥(shortU ↥A)) : ((u : ↥A) : G) ∈ ⁅oTwoIn A, A⁆ := by
-  rw [← SixThree.map_shortU A]
+  rw [← map_shortU A]
   exact Subgroup.mem_map.mpr ⟨(u : ↥A), u.2, rfl⟩
 
 omit [Finite G] [V.Normal] in
 theorem mem_shortU_of_mem_U {a : ↥A} (h : (a : G) ∈ ⁅oTwoIn A, A⁆) : a ∈ shortU ↥A := by
-  rw [← SixThree.map_shortU A] at h
+  rw [← map_shortU A] at h
   obtain ⟨b, hb, hba⟩ := Subgroup.mem_map.mp h
   have : b = a := Subtype.ext hba
   rwa [← this]
@@ -224,7 +224,7 @@ theorem kappa0_surjective : Function.Surjective (kappa0 hV D) := by
   obtain ⟨w, hw⟩ := hy
   have hwU := mem_U_of_mem_commOn hV D w.2
   have hwA : ((w : ↥V) : G) ∈ A :=
-    (SixThree.oTwoIn_le A) ((SixThree.U_le_oTwoIn A) hwU)
+    (SixThree.oTwoIn_le A) ((SixThree.commutator_oTwoIn_le A) hwU)
   refine ⟨⟨⟨(w : G), hwA⟩, mem_shortU_of_mem_U hwU⟩, Subtype.ext ?_⟩
   rw [coe_kappa0]
   exact hw

@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.NQS1345
 public import CFSG.Quasithin.H13.A6S1322
 public import CFSG.Quasithin.H13.NQS134Defs2
 public import CFSG.Quasithin.H13.U3S1344A
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.PCore.Transport
+import CFSG.Shared.Quasithin.H13.StatementsFSU_2
 
 public section
 
@@ -13,10 +16,6 @@ open Subgroup CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.QuasithinUnique
 open CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
-
-omit [Finite G] in
-theorem oTwoRes_oTwoRes_eq (X : Subgroup G) : oTwoRes (oTwoRes X) = oTwoRes X := by
-  rw [oTwoRes_eq_oTwoUpper, oTwoRes_eq_oTwoUpper, A4.oTwoUpper_oTwoUpper]
 
 theorem isCyclic_of_pRank_three_le_one {X C : Subgroup G} (hX : IsPGroup 3 X) (hXC : X ≤ C)
     (hr : CFSG.pRank 3 ↥C ≤ 1) : IsCyclic ↥X := by
@@ -33,29 +32,6 @@ theorem isCyclic_of_pRank_three_le_one {X C : Subgroup G} (hX : IsPGroup 3 X) (h
       rw [card_map_of_injective X.subtype_injective, hS])
   omega
 
-omit [Finite G] in
-theorem pCoreOf_centralizer_ne_bot {z : G} (hz1 : z ≠ 1) (hz2 : z ^ 2 = 1) :
-    pCoreOf 2 (centralizer ({z} : Set G)) ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro hbot
-  have hzmem : z ∈ centralizer ({z} : Set G) := mem_centralizer_singleton_iff.mpr rfl
-  have hp : IsPGroup 2 (zpowers z) := by
-    have hc : Nat.card (zpowers z) = 2 ^ 1 := by
-      rw [Nat.card_zpowers, pow_one]
-      exact orderOf_eq_prime hz2 hz1
-    exact IsPGroup.of_card hc
-  have hN : centralizer ({z} : Set G) ≤ normalizer ((zpowers z : Subgroup G) : Set G) := by
-    intro y hy
-    refine Subgroup.centralizer_le_normalizer _ ?_
-    rw [mem_centralizer_iff]
-    intro w hw
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hw
-    exact ((Commute.zpow_left (mem_centralizer_singleton_iff.mp hy).symm k).symm).eq.symm
-  have hle : zpowers z ≤ pCoreOf 2 (centralizer ({z} : Set G)) :=
-    le_pCoreOf_of_le_normalizer 2 (zpowers_le.mpr hzmem) hN hp
-  rw [hbot, le_bot_iff, zpowers_eq_bot] at hle
-  exact hz1 hle
-
 theorem comm_J_of (hC58 : TheoremC58) (h317 : AS317Sylow) (h1332 : Stmt13_3_2)
     (S : A6.Setting134 G T L V) {K : Subgroup G} (hKf : quasithinIsFaithfulLocal T K)
     {z : G} (hzZ : z ∈ quasithinOmegaOneCenter T)
@@ -65,7 +41,7 @@ theorem comm_J_of (hC58 : TheoremC58) (h317 : AS317Sylow) (h1332 : Stmt13_3_2)
   obtain ⟨-, -, hfsu, -⟩ := hall VK hVK
   have hKc : K ∈ cComp (K ⊔ T) := hKf.1.2.1
   have hTKsyl : IsSylowTwoOf T (K ⊔ T) := ⟨le_sup_right, hKf.1.1, hKf.1.2.2.1⟩
-  have hred := twoReduced_R2 (K ⊔ T)
+  have hred := NQBlock.isTwoReducedIn_reducedAggregate (K ⊔ T)
   have hKR : ¬ K ≤ centralizer (reducedAggregate (K ⊔ T) : Set G) := by
     intro hle
     have hVc : K ≤ centralizer (VK : Set G) :=
@@ -75,7 +51,7 @@ theorem comm_J_of (hC58 : TheoremC58) (h317 : AS317Sylow) (h1332 : Stmt13_3_2)
     exact hVK.2.1 (hVK.2.2.2.1.symm.trans h1)
   have hqo : CFSG.Open.IsQuasisimple (↥K ⧸ CFSG.Open.pCore 2 ↥K) :=
     A3.isQuasisimple_iff_open.1 (CFSG.LocalCores.isQuasisimple_of_mulEquiv
-      (QuotientGroup.quotientMulEquivOfEq (A3.pCore_eq_openCore 2 ↥K)) hfsu.quasisimple)
+      (QuotientGroup.quotientMulEquivOfEq (Open.pCore_eq_pCore 2 ↥K)) hfsu.quasisimple)
   have hcen := (Ch3Sec3.centralizer_reduced_of_cComp hKc hqo hTKsyl hred hKR).2.1
   have hLTK : ¬ L ⊔ T ≤ normalizer (K : Set G) := fun h => hLK (le_sup_left.trans h)
   obtain ⟨H₀, hH₀, -⟩ := A5.exists_isHStar_le' (⟨le_sup_right, S.h13.faithful.1.2.2.2⟩ :
@@ -117,7 +93,7 @@ theorem four_of (h1222 : Stmt12_2_2) (h1338 : A6.Stmt13_3_8) (h1337 : A6.Stmt13_
   have hLTM : L ⊔ T ≤ M := sup_le le_normalizer S.T_le_NL
   have hPM : P ≤ M := inf_le_left
   have hMP : M ≤ normalizer (P : Set G) := fun m hm =>
-    inf_normalizer_le_normalizer_inf ⟨le_normalizer hm, U3.mem_normalizer_centralizer_of (hMV hm)⟩
+    inf_normalizer_le_normalizer_inf ⟨le_normalizer hm, mem_normalizer_centralizer_of_mem_normalizer (hMV hm)⟩
   have hMLTP : M ≤ (L ⊔ T) ⊔ P := by
     intro m hm
     obtain ⟨h, hh, hact⟩ := S.exists_act_eq ⟨m, hMV hm⟩
@@ -140,7 +116,7 @@ theorem four_of (h1222 : Stmt12_2_2) (h1338 : A6.Stmt13_3_8) (h1337 : A6.Stmt13_
   have hInHM : InH T M := ⟨S.T_le_NL, fun h => S.irr.2.1 (le_bot_iff.mp (h ▸ hVM))⟩
   have hMK : ¬ M ≤ normalizer (K : Set G) := fun h => hLK (le_normalizer.trans h)
   have h23 : A6.IsTwoThreeGroup Y :=
-    (h1338 G T L K M Y S.h13 hKf hInHM hMK (oTwoRes_oTwoRes_eq P) (hYP.trans hPM) hMY hYK).2
+    (h1338 G T L K M Y S.h13 hKf hInHM hMK (A6.S14.oTwoRes_idem P) (hYP.trans hPM) hMY hYK).2
   have hTsylM : IsSylowTwoOf T M := A5.isSylowTwoOf_of_le S.h13.sylow S.T_le_NL
   have hTP : IsSylowTwoOf (T ⊓ P) P := A4.isSylowTwoOf_inf_normal hTsylM hPM hMP
   have hPYT : P ≤ Y ⊔ (T ⊓ P) := le_oTwoRes_sup_of_isSylowTwoOf hTP
@@ -213,7 +189,7 @@ theorem stmt13_4_6_of (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h13316 : Stmt13
   have hz1 : z ≠ 1 := fun h => hzL (h ▸ one_mem _)
   have hz2 : z ^ 2 = 1 := (mem_quasithinOmegaOneCenter_iff.1 hzZ).2.2
   have hInHGz : InH T (centralizer ({z} : Set G)) :=
-    ⟨hH.1.trans hHz.2.1, pCoreOf_centralizer_ne_bot hz1 hz2⟩
+    ⟨hH.1.trans hHz.2.1, kzPCoreCentralizerNeBot_kz3 hz1 hz2⟩
   have key : ∀ K ∈ cComp H, quasithinIsFaithfulLocal T K ∧
       K ≤ centralizer ({z} : Set G) ∧ centralizer ({z} : Set G) ≤ normalizer (K : Set G) ∧
       ¬ L ≤ normalizer (K : Set G) := by

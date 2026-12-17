@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenTenClaimOf
 import CFSG.LocalAnalysis.AGLEmbedding.A9MSideWreath
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneHolds
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneThreeOf
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -130,7 +131,7 @@ theorem agl81TenNineNormal_of_pRank_nx_noTenSeven (hNX3 : D1NoXBlock3 G)
   have hcomm : ∀ x ∈ E, ∀ y ∈ E', Commute x y := fun x hx y hy =>
     hL.toIsTwoPrimeComponent.commute_of_mem_barM hL'2 hLL' ((hsub L).1 (hEP hx))
       ((hsub L').1 (hEP' hy))
-  have hcen := CFSG.ComponentClassification.GSThmB.center_eq_bot_of_mulEquiv_alternating
+  have hcen := center_eq_bot_of_mulEquiv_alt
     (by norm_num : 4 ≤ 7) e
   have hdisj : ∀ x ∈ E, x ∈ E' → x = 1 := by
     intro x hx hx'
@@ -168,7 +169,7 @@ theorem agl81TenNineOneCfg_of_kfacts_cert_nx_noTenSeven
     (h93 : Asc81bNineThree) : AGL81TenNineOneCfg G := fun hS =>
   agl81TenNineOneCfg_of_nx aschbacherLocalCGTBlock_proved (noXBlockFor_of_setting hNX3 hS) h98 hX
     (agl81TenNineNormalCfg_of_nx_noTenSeven hNX3 h98 hRk hE) h3
-    (asc81bASevenBlockAutNX_holds (asc81bEightSix_of_bhs bhsLocalCStar_proved) h93
+    (asc81bASevenBlockAutNX_holds (CFSG.AGLEmbedding.asc81bEightSix_of_tenThree bhsLocalCStar_proved) h93
       fun q hv _ => CFSG.RankThree.PartTwo.Sec11.KSListsProof.card_G2_carrier q hv) hS
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

@@ -3,6 +3,10 @@ module
 public import Certificates.Data.Kernel.Fi22Nbr3153M
 public import CFSG.Certificates.Kernel.Fi22Snd.RowsW
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Core
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -26,7 +30,7 @@ theorem mod48_count : ∀ k Z, Z < 2 ^ (48 * k) → (∀ q, Z.testBit q = true �
       intro j hj
       have hj48 : j < 48 := by
         by_contra hj'
-        rw [testBit_ge hb48 (by omega)] at hj
+        rw [bit_hi hb48 (by omega)] at hj
         exact Bool.noConfusion hj
       have h1 : Z.testBit j = true := by
         rw [hZe, Nat.testBit_two_pow_mul_add _ hb48, ite_eq_left hj48]
@@ -178,11 +182,11 @@ theorem rowOKW_of_P {n d : Nat} {R M S D : Nat → Nat} (hD : DilOK D) {x : Nat}
     (h : rowOKP n d R M S D x = true) : rowOKW n d R M S D x = true := by
   unfold rowOKP at h
   rw [CFSG.KC.Pack.strictB_eq, CFSG.KC.Pack.strictB_eq, CFSG.KC.Pack.strictB_eq] at h
-  obtain ⟨h1, h'⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h2, h''⟩ := CFSG.KC.Pack.band_iff.1 h'
-  obtain ⟨h3, h'''⟩ := CFSG.KC.Pack.band_iff.1 h''
-  obtain ⟨h4, h''''⟩ := CFSG.KC.Pack.band_iff.1 h'''
-  obtain ⟨h5, h6⟩ := CFSG.KC.Pack.band_iff.1 h''''
+  obtain ⟨h1, h'⟩ := band_true.1 h
+  obtain ⟨h2, h''⟩ := band_true.1 h'
+  obtain ⟨h3, h'''⟩ := band_true.1 h''
+  obtain ⟨h4, h''''⟩ := band_true.1 h'''
+  obtain ⟨h5, h6⟩ := band_true.1 h''''
   unfold rowOKW
   rw [CFSG.KC.Pack.strictB_eq, CFSG.KC.Pack.strictB_eq]
   set r := R x with hr
@@ -198,15 +202,15 @@ theorem rowOKW_of_P {n d : Nat} {R M S D : Nat → Nat} (hD : DilOK D) {x : Nat}
   have hent : ∀ i < d, rg r i < 4096 := fun i hi => by
     by_contra hc
     have := hmem i hi
-    rw [testBit_ge hm (by omega)] at this
+    rw [bit_hi hm (by omega)] at this
     exact Bool.noConfusion this
   have hinc : ∀ i, i + 1 < d → rg r i < rg r (i + 1) := fun i hi =>
     sortK16_spec (k := d - 1) (fun j hj => ⟨by have := hent j (by omega); omega,
       by have := hent (j + 1) (by omega); omega⟩) h2 i (by omega)
-  refine CFSG.KC.Pack.band_iff.2 ⟨h1, CFSG.KC.Pack.band_iff.2
+  refine band_true.2 ⟨h1, band_true.2
     ⟨CFSG.KS.PackFld.allN_of_forall fun i hi => Nat.blt_eq.mpr (hinc i (by
       change i < d - 1 at hi
-      omega)), CFSG.KC.Pack.band_iff.2 ⟨?_, CFSG.KC.Pack.band_iff.2 ⟨h4, h6⟩⟩⟩⟩
+      omega)), band_true.2 ⟨?_, band_true.2 ⟨h4, h6⟩⟩⟩⟩
   have hstrict : ∀ i j, i < j → j < d → rg r i < rg r j := by
     intro i j hij hj
     induction j with
@@ -289,7 +293,7 @@ theorem rowOKW_of_P {n d : Nat} {R M S D : Nat → Nat} (hD : DilOK D) {x : Nat}
   · intro hq
     have hq4 : q < 4096 := by
       by_contra hc
-      rw [testBit_ge hm (by omega)] at hq
+      rw [bit_hi hm (by omega)] at hq
       exact Bool.noConfusion hq
     have : q ∈ A := by
       rw [hEq]

@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Roots
 public import CFSG.ClassicalInvolution.ModelFacts.FundPerfectNodes
 public import CFSG.LieType.Chevalley.OddE7AllInvolutionComponents
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -52,9 +54,9 @@ theorem twistedE6_map_eq_conj_fixed (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     obtain ⟨y₁, y₂, hy₁, hy₂, hne⟩ := exists_two_involutions_fixedGroup (frobQ p f)
       (two_ne_zero_galoisField (2 * f) hp2)
     by_cases h : y₁ = z
-    · exact false_of_isClassicalMember_of_central (open_isQuasisimple hqs) hodd hL hzc hy₂
+    · exact false_of_isClassicalMember_of_central (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hqs) hodd hL hzc hy₂
         (fun h' => hne (h.trans h'.symm))
-    · exact false_of_isClassicalMember_of_central (open_isQuasisimple hqs) hodd hL hzc hy₁ h
+    · exact false_of_isClassicalMember_of_central (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hqs) hodd hL hzc hy₁ h
   let Φ' : twistedE6Group p f →* ↥⁅R, R⁆ :=
     Φ.codRestrict _ (fun g => by rw [← hrange]; exact ⟨g, rfl⟩)
   have hΦ'surj : Function.Surjective Φ' := by
@@ -69,7 +71,7 @@ theorem twistedE6_map_eq_conj_fixed (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
   have hz' : Φ' z ≠ 1 := fun h1 => hz (congrArg Subtype.val h1)
   have hL' := isClassicalMember_map_central Φ' hΦ'surj hker' hodd hL hz'
   have hL'cent : L.map Φ' ≤ Subgroup.centralizer ({Φ' z} : Set ↥⁅R, R⁆) :=
-    isSubnormal_le hL'.subnormal
+    IsSubnormal.le hL'.subnormal
   have h4 : 4 ≤ Nat.card (GaloisField p f) := by omega
   have hP := isPComponent_two_of_isClassicalMember h4 hL'
   have hPM := isPComponent_inf_centralizer_of_isPComponent ⁅R, R⁆ (Φ' z) hL'cent hP
@@ -90,7 +92,7 @@ theorem twistedE6_map_eq_conj_fixed (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     exact Subgroup.mem_centralizer_singleton_iff.2 (congrArg Subtype.val h1)
   obtain ⟨eY⟩ := hL'.nonempty_equiv
   obtain ⟨g₁, hg₁G, hFg₁, β, hβ, hβfix, hLeq⟩ := e6_exists_conj_eq_fixedRankOne p hp2
-    (isAlgebraic_zmod_of_isAlgClosure p K0 k) hf hxR hx2 hL₁le hPM
+    (RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K0 k) hf hxR hx2 hL₁le hPM
     ((L.map Φ').equivMapOfInjective (⁅R, R⁆).subtype (⁅R, R⁆).subtype_injective)
     (classicalInvolutionOddCore (L.map Φ')) (CFSG.ComponentClassification.OddCore.odd_card _)
     hcardF hq eY
@@ -152,7 +154,7 @@ theorem twistedE6_exists_conj_eq_rootGroup (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     refine MonoidHom.ext fun y => ?_
     simp [map_mul, map_inv]
   exact ⟨x₀⁻¹, β, hβ', hβfix',
-    eq_of_map_eq_of_isPerfect Φ hker (Subgroup.isPerfect_iff.1 hL.perfect) hRperf hmap⟩
+    StandardType.TableCRes.tcPerfect_eq_of_map_eq Φ hker (Subgroup.isPerfect_iff.1 hL.perfect) hRperf hmap⟩
 
 theorem twistedE6_mem_fundamentalSubgroups (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     (hadm : StatedLieAdmissible .twistedE6 0 p f) [Finite (twistedE6Group p f)]

@@ -18,8 +18,6 @@ open CertificateChecks.KernelE81 CertificateChecks.KernelSpor
 
 theorem hw12 : szOK 2300 12 = true := by quickRfl
 
-theorem eq_of_beq {a b : ℕ} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
 theorem pgE : ∀ j < 2, co2E81.pg[j]! = unpack 2300 12 (Co2A.S j) := by
   intro j hj
   interval_cases j
@@ -57,14 +55,14 @@ theorem wordsH : co2E81.hW.toList.map (posWordK 2300 12 Co2A.S) = (List.range 16
     have e := hc (i / 2) (by rw [hWlen] at hlt; omega) (i % 2) (Nat.mod_lt _ (by decide))
     rw [Nat.div_add_mod] at e
     simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt, Option.getD_some] at e
-    exact eq_of_beq e
+    exact Nat.eq_of_beq_eq_true e
 
 theorem zOK' : pm (C2Z 0) (pm (C2Z 0) (C2Z 0)) = pidn 2300 12 ∧ C2Z 0 ≠ pidn 2300 12 ∧
     pm (C2Z 0) (C2Z 0) = C2Z 1 ∧ ∀ k < 3, pm (C2Z 0) (C2Q.G k) = pm (C2Q.G k) (C2Z 0) := by
   have h := zOK
   simp only [Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
-  refine ⟨eq_of_beq h1, fun e => ?_, eq_of_beq h3, fun k hk => eq_of_beq (allN_spec h4 k hk)⟩
+  refine ⟨Nat.eq_of_beq_eq_true h1, fun e => ?_, Nat.eq_of_beq_eq_true h3, fun k hk => Nat.eq_of_beq_eq_true (allN_spec h4 k hk)⟩
   rw [e, Nat.beq_refl] at h2
   exact absurd h2 (by decide)
 
@@ -80,7 +78,7 @@ theorem e81Check_true : e81Check co2E81 = true := by
   · intro t _ a ha
     have h := allN_spec elem a ha
     rw [Bool.and_eq_true] at h
-    exact ⟨eq_of_beq h.1, fun b hb => eq_of_beq (allN_spec h.2 b hb)⟩
+    exact ⟨Nat.eq_of_beq_eq_true h.1, fun b hb => Nat.eq_of_beq_eq_true (allN_spec h.2 b hb)⟩
   · intro k hk
     rw [dsize]
     exact cov_of zOK'.2.2.1 (allN_spec zw) (allN_spec cov k hk)

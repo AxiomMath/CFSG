@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcPSL2E7S
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcPSL2E7T
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcPSL2Fam
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public noncomputable section
 
@@ -26,7 +27,7 @@ theorem excInnerNoPSL2_E7
     LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp hf hK
   have : CharP (AlgebraicClosure K) p :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective p
-  have hk := isAlgebraic_zmod_of_isAlgClosure p K (AlgebraicClosure K)
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K (AlgebraicClosure K)
   have hα2 : α ^ 2 = 1 := by
     rw [← hα]
     exact pow_orderOf_eq_one α

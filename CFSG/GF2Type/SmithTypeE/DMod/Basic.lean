@@ -2,6 +2,7 @@ module
 
 public import Certificates.Certificate38702
 public import CFSG.GF2Type.SmithTypeE.DMod.LineTree
+import Certificates.Kernel.SmithD6Adj.Glue
 
 public section
 
@@ -126,7 +127,7 @@ theorem exL_tvLin_gensArr
     exL (tvLin gensArr[g]! v) = tlift (dec12 (CFSG.KD.SmithD6.gensV.getD g (0, 0)).1)
       (dec12 (CFSG.KD.SmithD6.gensV.getD g (0, 0)).2) (exL v) := by
   unfold tvLin
-  rw [exL_colsLin_tvCols, lineTreeCheck_holds.1 g hg, tlift_lineOf_gensV hg]
+  rw [exL_colsLin_tvCols, Certificates.certificate38701.1 g hg, tlift_lineOf_gensV hg]
 
 set_option maxRecDepth 20000 in
 theorem good_of_exL {k g : ℕ}
@@ -231,32 +232,6 @@ theorem fModel_tvEquiv {k : ℕ} (hk : k < 365211) (v w : V) :
   rw [tvEquiv_apply hk, tvEquiv_apply hk]
   exact (good_all hk).form v w
 
-theorem tvCols_lt (k : ℕ) {c : ℕ} (hc : c < 32) : (tvCols k)[c]! < 2 ^ 32 := by
-  unfold tvCols
-  simp only
-  rw [getElem!_pos _ c (by simp [hc])]
-  simp only [Array.getElem_ofFn]
-  exact Nat.xor_lt_two_pow (Nat.and_lt_two_pow _ (by norm_num))
-    (Nat.pow_lt_pow_right (by norm_num) hc)
-
-theorem applyCols_lt {cols : Array ℕ} (hsz : cols.size = 32) (h : ∀ c < 32, cols[c]! < 2 ^ 32)
-    (y : ℕ) : applyCols cols y < 2 ^ 32 := by
-  unfold applyCols
-  rw [hsz]
-  have key : ∀ n ≤ 32, (List.range n).foldl
-      (fun acc m => if y.testBit m then acc ^^^ cols[m]! else acc) 0 < 2 ^ 32 := by
-    intro n
-    induction n with
-    | zero => intro _; simp
-    | succ n ih =>
-      intro hn
-      rw [List.range_succ, List.foldl_append]
-      simp only [List.foldl_cons, List.foldl_nil]
-      split_ifs
-      · exact Nat.xor_lt_two_pow (ih (by omega)) (h n (by omega))
-      · exact ih (by omega)
-  exact key 32 le_rfl
-
 theorem tvEquiv_wtV {k i : ℕ} (hk : k < 365211) (hi : i < 75735) :
     planeImg k i < 75735 ∧ tvEquiv k (wtV i) = wtV (planeImg k i) := by
   obtain ⟨j, hj, hw, -⟩ := (good_all hk).perm i hi
@@ -264,7 +239,7 @@ theorem tvEquiv_wtV {k i : ℕ} (hk : k < 365211) (hi : i < 75735) :
     have h1 : decode32 (applyCols (tvCols k) (wt i)) = decode32 (wt j) := by
       rw [← tvLin_decode]
       exact hw
-    exact eq_of_decode32_eq (applyCols_lt (size_tvCols k) (fun c hc => tvCols_lt k hc) _)
+    exact eq_of_decode32_eq (CertificateChecks.SmithD6Adj.d6a_applyCols_lt (CFSG.KD.SmithD6.tvCols_size k) (fun c hc => CFSG.KD.SmithD6.tvCols_lt k hc) _)
       (wt_lt hj) h1
   have hpi : planeImg k i = j := by
     show wtIdx (applyCols (tvCols k) (wtArr[i]!)) = j
@@ -295,7 +270,7 @@ theorem planeTree_induct
     rw [hT]
     exact he)
   rw [tvLin_decode] at hw
-  have e := eq_of_decode32_eq (applyCols_lt (size_tvCols _) (fun c hc => tvCols_lt _ hc) _)
+  have e := eq_of_decode32_eq (CertificateChecks.SmithD6Adj.d6a_applyCols_lt (CFSG.KD.SmithD6.tvCols_size _) (fun c hc => CFSG.KD.SmithD6.tvCols_lt _ hc) _)
     (wt_lt hv) hw
   unfold planeImg
   rw [← wt, e, wtIdx_wt hv]

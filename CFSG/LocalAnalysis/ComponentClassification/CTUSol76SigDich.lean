@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigCover
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5SolType
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigPump
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -24,8 +28,8 @@ theorem le_of_perfect_of_le_sup {X B O : Subgroup G} (hX : ⁅X, X⁆ = X)
     rw [hZ, mem_subgroupOf] at ha ⊢
     refine ⟨(g * a * g⁻¹).2, ?_⟩
     simpa using (mem_normalizer_iff.mp (hXB g.2) a).mp ha.2
-  have h1 := AS81.card_sup_mul_card_inf_of_le_normalizer_left hXB
-  have h2 := AS81.card_sup_mul_card_inf_of_le_normalizer_left hOB
+  have h1 := nfCard_sup_mul_card_inf hXB
+  have h2 := nfCard_sup_mul_card_inf hOB
   have hZcard : Nat.card Z = Nat.card (X ⊓ B : Subgroup G) := by
     rw [hZ, ← Subgroup.card_map_of_injective X.subtype_injective, Subgroup.subgroupOf_map_subtype,
       inf_eq_left.mpr inf_le_left]
@@ -65,11 +69,6 @@ theorem eq_of_le_of_le_isTwoComponentIn {C J J' Y : Subgroup G} (hJ : IsTwoCompo
   exact not_le_coreActionKernel_of_le hYJ hY hYinv
     (hYJ'.trans (GSThmB.B5a.le_coreActionKernel_of_ne hJ.1 hJ'.1 hJ.2 hJ'.2 hne))
 
-theorem twoLayerIn_twoLayerIn (C : Subgroup G) : twoLayerIn (twoLayerIn C) = twoLayerIn C :=
-  le_antisymm (map_subtype_le _) (twoLayerIn_le_of_forall fun _ hM =>
-    le_twoLayerIn_of_isTwoComponentIn
-      (isTwoComponentIn_of_le hM (le_twoLayerIn_of_isTwoComponentIn hM) (map_subtype_le _)))
-
 theorem isTwoComponentIn_of_twoLayerIn {C J : Subgroup G}
     (hJ : IsTwoComponentIn J (twoLayerIn C)) : IsTwoComponentIn J C := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -93,7 +92,7 @@ theorem twoLayerIn_centralizer_le {H : Subgroup G} {t : G} (htH : t ∈ H) {k : 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hA2 : IsPGroup 2 (zpowers t) := IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, htk])
   have h := GrSLit.pLayer_inf_centralizer_le (zpowers_le.mpr htH) hA2
-  rw [centralizer_zpowers_eq] at h
+  rw [centralizer_zpowers'] at h
   exact (twoLayerIn_le_twoLayerIn_inf hLH).trans h
 
 theorem exists_pump_sup_eq (hq : QuasisimpleTwoPartInput)
@@ -145,9 +144,9 @@ theorem exists_pump_sup_eq (hq : QuasisimpleTwoPartInput)
       refine h212.trans (iSup₂_le fun J' hJ' => ?_)
       exact GSThmB.B5a.le_coreActionKernel_of_ne hJC.1 hJ'.1.1 hJC.2 hJ'.1.2
         fun h => hJs (h ▸ hJ'.2)
-  have hYL' : Y ≤ twoLayerIn (twoLayerIn C) := by rw [twoLayerIn_twoLayerIn]; exact hYL
+  have hYL' : Y ≤ twoLayerIn (twoLayerIn C) := by rw [Foote5.SolMax.twoLayerIn_twoLayerIn]; exact hYL
   exact sup_oddCoreIn_eq_of_moves_only hMt hYL'
-    (UnbalancedCorr.commutator_eq_of_isPComponent hY2.1 hY2.2)
+    (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hY2.1 hY2.2)
     (isQuasisimple_quotient_of_isPComponent hY2.1 hY2.2) hM.2 ht hother
 
 variable {H : Subgroup G}
@@ -169,7 +168,7 @@ theorem le_twoLayerIn_of_le (hN : IsSolomonChoice N)
         (hLH K' hK' t htK' ht2))
   have hKN : K ≤ normalizer (twoLayerIn H : Set G) :=
     (hKH K hK).trans (le_normalizer_twoLayerIn H)
-  exact le_of_perfect_of_le_sup (UnbalancedCorr.commutator_eq_of_isPComponent hK.1.1 hK.1.2)
+  exact le_of_perfect_of_le_sup (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK.1.1 hK.1.2)
     hKN ((map_subtype_le _).trans hKN) (Nat.coprime_two_left.mp (coprime_card_oddCoreIn K))
     (hsup.symm.le.trans (sup_le_sup_right hYL _))
 
@@ -202,7 +201,7 @@ theorem exists_pump_le (hq : QuasisimpleTwoPartInput)
   have htB : conjugate B t = B := mem_normalizer_iff_map_conj_eq.mp (inv_mem (hLHB (hK'L htK')))
   rw [htB, sup_idem] at hMB
   have hYB : twoLayerIn (K ⊓ C) ≤ B := by
-    refine le_of_perfect_of_le_sup (UnbalancedCorr.commutator_eq_of_isPComponent hY2.1 hY2.2)
+    refine le_of_perfect_of_le_sup (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hY2.1 hY2.2)
       (((hY2.1.trans inf_le_left).trans hKL).trans hLHB)
       (((map_subtype_le _).trans hLtL).trans hLHB)
       (Nat.coprime_two_left.mp (coprime_card_oddCoreIn _)) ?_
@@ -210,7 +209,7 @@ theorem exists_pump_le (hq : QuasisimpleTwoPartInput)
       _ = M ⊔ oddCoreIn (twoLayerIn C) := hPsup
       _ ≤ B ⊔ oddCoreIn (twoLayerIn C) := sup_le_sup_right hMB _
   refine ⟨M, hM, B, ⟨hBH, hBpc⟩, hMB, ?_, hMHC⟩
-  exact le_of_perfect_of_le_sup (UnbalancedCorr.commutator_eq_of_isPComponent hK.1.1 hK.1.2)
+  exact le_of_perfect_of_le_sup (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK.1.1 hK.1.2)
     (hKL.trans hLHB) (((map_subtype_le _).trans hKL).trans hLHB)
     (Nat.coprime_two_left.mp (coprime_card_oddCoreIn K))
     (hsup.symm.le.trans (sup_le_sup_right hYB _))
@@ -237,7 +236,7 @@ theorem cover_of_ne (hq : QuasisimpleTwoPartInput)
     (hBB' : B ≠ B') : K ⊔ oddCoreIn B = B ∧ B ∈ solomonKStar G := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hKperf := UnbalancedCorr.commutator_eq_of_isPComponent hK.1.1 hK.1.2
+  have hKperf := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK.1.1 hK.1.2
   have hKinv := exists_orderOf_eq_two_of_mem_solomonKStar hK.2
   have hne : K ≠ K' := by
     rintro rfl
@@ -253,7 +252,7 @@ theorem cover_of_ne (hq : QuasisimpleTwoPartInput)
   have hs2' : IsPGroup 2 (zpowers s) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hs2, pow_one])
   have hcov := inf_centralizer_sup_oddCoreIn_eq hs2' (zpowers_le.mpr hsB)
-  rw [centralizer_zpowers_eq] at hcov
+  rw [centralizer_zpowers'] at hcov
   have hBq : IsQuasisimple (↥B'' ⧸ pPrimeCore 2 ↥B'') :=
     isQuasisimple_quotient_of_isPComponent hB.1 hB.2
   obtain ⟨hJ2, hJL, hJsup, ⟨eJ⟩⟩ := cover_facts hBq inf_le_left hcov
@@ -263,7 +262,7 @@ theorem cover_of_ne (hq : QuasisimpleTwoPartInput)
   have hMJ : M = oddResidualIn (B'' ⊓ C) := by
     have hMle : M ≤ oddResidualIn (B'' ⊓ C) := hJL ▸ le_twoLayerIn_of_isTwoComponentIn hMY
     exact eq_of_le_of_le_isTwoComponentIn hMY hJ2 le_rfl hMle
-      (UnbalancedCorr.commutator_eq_of_isPComponent hMY.1 hMY.2)
+      (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hMY.1 hMY.2)
       (exists_orderOf_eq_two_of_mem_solomonKStar hM.1.2)
   rw [← hMJ] at hJsup eJ
   have hsQ : s ∈ coreActionKernel K := mem_coreActionKernel_of_ne hK' hK hne.symm hsK'
@@ -287,7 +286,7 @@ theorem cover_of_ne (hq : QuasisimpleTwoPartInput)
     · set W := oddCoreIn C ⊔ (oddCoreIn B'' ⊓ C) with hW
       have hWM : W ≤ normalizer (M : Set G) :=
         sup_le hOCM ((inf_le_inf_right _ (map_subtype_le _)).trans hMn)
-      have hWodd : Odd (Nat.card W) := odd_card_sup_of_le_normalizer
+      have hWodd : Odd (Nat.card W) := odd_card_sup
         (inf_le_right.trans (le_normalizer_oddCoreIn C))
         (Nat.coprime_two_left.mp (coprime_card_oddCoreIn C))
         (Nat.coprime_two_left.mp (Nat.Coprime.coprime_dvd_right
@@ -295,14 +294,14 @@ theorem cover_of_ne (hq : QuasisimpleTwoPartInput)
       have hYle : B'' ⊓ C ≤ M ⊔ W := by
         intro y hy
         have hyB : y ∈ oddCoreIn B'' ⊔ M := by rw [sup_comm, hJsup]; exact hy.1
-        obtain ⟨o, ho, m, hm, rfl⟩ := exists_mul_of_mem_sup_normalizer
+        obtain ⟨o, ho, m, hm, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer
           (hMB''.trans (le_normalizer_oddCoreIn B'')) hyB
         have hmC : m ∈ C := (hMY.1 hm).2
         have hoC : o ∈ C := by
           have e : o = o * m * m⁻¹ := by group
           rw [e]
           exact mul_mem hy.2 (inv_mem hmC)
-        exact mul_mem (mem_sup_right (mem_sup_right ⟨ho, hoC⟩)) (mem_sup_left hm)
+        exact mul_mem (Subgroup.mem_sup_right (Subgroup.mem_sup_right ⟨ho, hoC⟩)) (Subgroup.mem_sup_left hm)
       have hle : oddCoreIn C ⊔ (B'' ⊓ C) ≤ M ⊔ W := sup_le (le_sup_left.trans le_sup_right) hYle
       rw [oddResidualIn, closure_le]
       rintro g ⟨hg, k, hk⟩
@@ -310,10 +309,10 @@ theorem cover_of_ne (hq : QuasisimpleTwoPartInput)
         (Subgroup.index_dvd_card _) (Nat.coprime_two_left.mpr hWodd)) (hle hg) hk
     · calc M = oddResidualIn (B'' ⊓ C) := hMJ
         _ ≤ oddResidualIn (oddCoreIn C ⊔ (B'' ⊓ C)) :=
-          closure_mono fun g hg => ⟨mem_sup_right hg.1, hg.2⟩
-  have hCU : centralizer ((zpowers s : Subgroup G) : Set G) = C := centralizer_zpowers_eq s
+          closure_mono fun g hg => ⟨Subgroup.mem_sup_right hg.1, hg.2⟩
+  have hCU : centralizer ((zpowers s : Subgroup G) : Set G) = C := centralizer_zpowers' s
   have hmemB : IsSolomonMember B'' := by
-    refine ⟨UnbalancedCorr.commutator_eq_of_isPComponent hB.1 hB.2, zpowers s,
+    refine ⟨GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hB.1 hB.2, zpowers s,
       zpowers_ne_bot_of_orderOf_eq_two hs2, hs2', zpowers_le.mpr hsB, ?_⟩
     rw [hCU, hres]
     exact hM.1.1

@@ -7,6 +7,7 @@ import CFSG.Adapters.StatedClassicalUnitaryOrders
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.ClassicalGroups.Unitary.Simple
 public import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -43,15 +44,6 @@ private theorem statedScalars_subgroupOf_statedSL_eq_bot {K : Type} [Field K]
 theorem card_of_isPSL_three_two (h : IsPSL 3 2 1 X) : Nat.card X = 168 :=
   CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_two h
 
-theorem card_of_isAlt_six (h : IsAlt 6 X) : Nat.card X = 360 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
-    Fintype.card_fin]
-  decide
-
-theorem card_of_isPSU_three_three (h : IsPSU 3 3 1 X) : Nat.card X = 6048 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_three h
-
 theorem isSimpleGroup_of_list (h : IsPSL 3 2 1 X ∨ IsAlt 6 X ∨ IsPSU 3 3 1 X) :
     IsSimpleGroup X := by
   rcases h with h | h | h
@@ -66,7 +58,7 @@ theorem card_of_list (h : IsPSL 3 2 1 X ∨ IsAlt 6 X ∨ IsPSU 3 3 1 X) :
   rcases h with h | h | h
   · exact Or.inl (card_of_isPSL_three_two h)
   · exact Or.inr (Or.inl (card_of_isAlt_six h))
-  · exact Or.inr (Or.inr (card_of_isPSU_three_three h))
+  · exact Or.inr (Or.inr (Vol2.Ch11.SecA.card_of_isPSU_three h))
 
 theorem center_eq_bot_of_list (h : IsPSL 3 2 1 X ∨ IsAlt 6 X ∨ IsPSU 3 3 1 X) :
     Subgroup.center X = ⊥ := by

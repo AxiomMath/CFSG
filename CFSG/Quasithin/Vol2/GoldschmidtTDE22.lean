@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1HallE22
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1NNH
+import CFSG.Shared.Quasithin.Background.C2Blocks_2
 
 public section
 

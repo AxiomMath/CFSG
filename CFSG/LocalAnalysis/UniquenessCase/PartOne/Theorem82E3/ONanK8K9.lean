@@ -70,7 +70,7 @@ theorem K8Cat_holds :
   have hN : N.Normal := inferInstance
   have eS : (↥H ⧸ N) ≃* S := QuotientGroup.quotientKerEquivOfSurjective f hf
   have hSuzQuot : CFSG.Blueprint.SuzukiModel (↥H ⧸ N) 2 f' :=
-    CFSG.CGT.Timmesfeld75.suzukiModel_of_mulEquiv eS.symm hSuz
+    SectionRank.QTK.suzuki_mulEquiv eS.symm hSuz
   exact hNoSz H N 2 f' hSuzQuot
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan

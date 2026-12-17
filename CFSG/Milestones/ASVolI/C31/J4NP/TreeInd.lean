@@ -17,6 +17,10 @@ public import Certificates.Certificate7871
 public import Certificates.Certificate7872
 public import Certificates.Certificate7873
 public import Certificates.Certificate7874
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.J4TreeNode.W
 
 public section
 
@@ -35,8 +39,8 @@ theorem burnsideJ4NP_isHCl_of_isPGroup {A' : Subgroup J}
 theorem burnsideJ4NP_centralizer_inf_map_conj (X : Subgroup J) {h : J} (hh : h ∈ Hj) :
     (Hj ⊓ Subgroup.centralizer (X : Set J)).map (MulAut.conj h).toMonoidHom =
       Hj ⊓ Subgroup.centralizer ((X.map (MulAut.conj h).toMonoidHom : Subgroup J) : Set J) := by
-  rw [burnsideJ4NP_map_conj_inf, burnsideJ4NP_map_conj_of_mem hh,
-    burnsideJ4NP_centralizer_map_conj]
+  rw [burnsideJ4NP_map_conj_inf, map_conj_self_of_mem hh,
+    centralizer_map_conj_eq_map_centralizer]
 
 section Spec
 
@@ -47,11 +51,6 @@ theorem burnsideJ4NP_treeT_spec {x : J} (hx : x ∈ Hj) (hsq : x * x = 1) (hne :
   rfl
 
 end Spec
-
-theorem burnsideJ4NP_not_mem_contains {k : ℕ} {l : List ℕ} (h : k ∉ l) : l.contains k = false := by
-  cases hh : l.contains k
-  · rfl
-  · exact absurd (List.mem_of_elem_eq_true hh) h
 
 section Chunks
 
@@ -73,9 +72,6 @@ theorem burnsideJ4NP_chunkOK : ∀ c < 14, burnsideJ4NP_TreeChunkFacts c := by
   · exact Certificates.certificate7873
   · exact Certificates.certificate7874
 
-theorem burnsideJ4NP_globalOK : globalOK = true :=
-  (burnsideJ4NP_chunkOK 0 (by norm_num)).2.2 rfl
-
 theorem burnsideJ4NP_nodeFacts {k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ treeN) (hkt : k ∉ treeTopIds) :
     burnsideJ4NP_NodeFacts k := by
   have hN : treeN = 1327 := rfl
@@ -85,11 +81,11 @@ theorem burnsideJ4NP_parent {k : ℕ} (hk1 : 1 ≤ k) (hkN : k ≤ treeN) (hkt :
     (hkk : k ∉ treeTopKids) :
     ∃ k₀, 1 ≤ k₀ ∧ k₀ < k ∧ k₀ ∉ treeTopIds ∧ burnsideJ4NP_EdgeFact k₀ k := by
   have hN : treeN = 1327 := rfl
-  have hg := burnsideJ4NP_globalOK
+  have hg := KC.J4TreeN.global_ok
   unfold globalOK at hg
   simp only [Bool.and_eq_true, List.all_eq_true] at hg
   have hk := hg.2 k (by rw [List.mem_range'_1]; omega)
-  rw [burnsideJ4NP_not_mem_contains hkt, burnsideJ4NP_not_mem_contains hkk] at hk
+  rw [not_contains hkt, not_contains hkk] at hk
   simp only [Bool.false_or, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true'] at hk
   obtain ⟨⟨hp1, hpk⟩, hpt⟩ := hk
   have hpt' : (treeParent k).1 ∉ treeTopIds := fun hm => by
@@ -210,7 +206,7 @@ end Step
 
 theorem burnsideJ4NP_tree_h0 :
     Subgroup.zpowers CFSG.Quasithin.J4Loc.z0 = burnsideJ4NP_Rep 1 := by
-  have hg := burnsideJ4NP_globalOK
+  have hg := KC.J4TreeN.global_ok
   unfold globalOK at hg
   simp only [Bool.and_eq_true, beq_iff_eq] at hg
   have hb : treeBasis 1 = [(1131, 0)] := hg.1

@@ -29,6 +29,8 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveL1PhanMemberOut
 import CFSG.Quasithin.Vol2.Ch4Sec4L443E3Conj
 import CFSG.Quasithin.Vol2.Ch4Sec4L443EIn
 import CFSG.Quasithin.Vol2.Ch4Sec4W446
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Shared.Quasithin.Background.A3Structure38Facts
 
 public section
 
@@ -39,19 +41,6 @@ open CFSG.Open CFSG.Assembly CFSG.LieType.Universal CFSG.Quasithin
 section Pure
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem outSolvable_congr' {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : OutSolvable A) : OutSolvable B := by
-  obtain ⟨n, hn⟩ := h
-  refine ⟨n, ?_⟩
-  let φ : MulAut A →* MulAut B := (MulAut.congr e).toMonoidHom
-  have hφ : Function.Surjective φ := (MulAut.congr e).surjective
-  refine (Subgroup.derivedSeries_le_map_derivedSeries (f := φ) hφ n).trans ?_
-  rintro _ ⟨y, hy, rfl⟩
-  obtain ⟨a, rfl⟩ := hn hy
-  refine ⟨e a, ?_⟩
-  ext b
-  simp [φ, MulAut.congr_apply]
 
 theorem ggF4QGeFour_perfectCore_le_of_normalizer {Bs X : Subgroup G} {r : MulAut ↥Bs}
     (hOut : OutSolvable ↥X) (hBsX : Bs ≤ Subgroup.normalizer (X : Set G))
@@ -292,8 +281,8 @@ variable {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K :
 theorem GGF4QGeFourCfg.bstar_le_normalizer (hcfg : GGF4QGeFourCfg p B Bs x L D J y K)
     {X : Subgroup G} (hX : X = L ∨ X = K) : Bs ≤ Subgroup.normalizer (X : Set G) := by
   rcases hX with rfl | rfl
-  · exact GGDichotomy.le_normalizer_of_innerDiagOn hcfg.1.2.2.1.1
-  · exact GGDichotomy.le_normalizer_of_innerDiagOn (hcfg.1.2.2.1.2 y _ hcfg.2.2.2)
+  · exact ggInnerDiagOn_le_normalizer hcfg.1.2.2.1.1
+  · exact ggInnerDiagOn_le_normalizer (hcfg.1.2.2.1.2 y _ hcfg.2.2.2)
 
 theorem ggF4QGeFour_centralizer_le_normalizer_L (ha₀ : GGLNoncyclicInput)
     (hcfg : GGF4QGeFourCfg p B Bs x L D J y K) {r : MulAut ↥Bs} (hrA : r ∈ ggAutomizer L Bs) :
@@ -366,7 +355,7 @@ theorem ggF4QGeFour_centralizer_le_normalizer_K_of_noncyclic
   have hP : GGCoxeterPres p (ggAutomizerJoin L Bs {K}) CoxeterMatrix.F₄ e' :=
     ⟨hpres.1, fun i => hpres.2 i⟩
   have hF4 : GGIsWeylMatrixF4 CoxeterMatrix.F₄ :=
-    ⟨Equiv.refl _, (ggCoxeterMatrix_reindex_refl _).symm⟩
+    ⟨Equiv.refl _, (ggBCDE_reindex_refl _).symm⟩
   have hFixL : ∀ b : ↥Bs, (∀ a ∈ ggAutomizer L Bs, a b = b) →
       (b : G) ∈ Subgroup.zpowers x := fun b hb =>
     ((GGSecFiveRestHyp.fixLineComp_L hTBF hRC.1 hRC.2.1).fix_iff b).1 hb
@@ -464,7 +453,7 @@ theorem outSolvable_of_centralImage_PSp {f : ℕ} {X : Subgroup G}
   have hS : OutSolvable ↥(StatedSp 3 (GaloisField 2 f)) :=
     CFSG.QuasithinUnique.Vol2Native.outSolvable_of_isSolvable_outer
       (CFSG.SeitzReduction.SymplecticPilot.isSolvable_outer_statedSp (n := 3) (by norm_num))
-  exact outSolvable_congr' e hS
+  exact LocalAnalysis.WeakClosure81.outSolvable_of_mulEquiv e hS
 
 theorem ggF4QGeFour_centralizer_le_normalizer_K_S1 (ha₀ : GGLNoncyclicInput)
     (hTBF : GGTBFixInput) (hFC : GGResNbrFixCentralizesInput)

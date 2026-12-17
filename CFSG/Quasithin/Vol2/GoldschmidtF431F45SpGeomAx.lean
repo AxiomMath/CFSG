@@ -132,7 +132,7 @@ theorem exists_line_not_le (p : Pt F) (S : Submodule F (W F)) (hS : Module.finra
       have := Submodule.finrank_mono hle
       rwa [hfr] at this
     exact absurd (lt_of_lt_of_le hS h3) (lt_irrefl _)
-  obtain ⟨v, hvo, hvS⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨v, hvo, hvS⟩ := not_le_iff_exists_mem_notMem.mp hnle
   have hv0 : v ≠ 0 := fun h => hvS (h ▸ S.zero_mem)
   have huv : minorForm F u v = 0 := by
     have := (LinearMap.BilinForm.mem_orthogonal_iff.mp hvo) u
@@ -240,7 +240,7 @@ theorem thickB (L : Ln F) : 2 ≤ {p : Pt F | inc p L}.encard := by
     have := Submodule.finrank_mono hle
     rw [L.2.1, p₁.2] at this
     exact absurd this (by norm_num)
-  obtain ⟨v₂, hv₂L, hv₂p⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨v₂, hv₂L, hv₂p⟩ := not_le_iff_exists_mem_notMem.mp hnle
   have hv₂0 : v₂ ≠ 0 := fun h => hv₂p (h ▸ p₁.1.zero_mem)
   have hne : p₁ ≠ mkPt v₂ hv₂0 := fun h => hv₂p (h ▸ mem_mkPt hv₂0)
   have hinc2 : inc (mkPt v₂ hv₂0) L := by

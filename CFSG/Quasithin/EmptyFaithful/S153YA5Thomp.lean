@@ -56,7 +56,7 @@ theorem commutator_thompsonJ_eq_single {I S K M₀ : Subgroup G} (hS : IsSylowTw
   · exact h
   exfalso
   have hQKI : blockQ K ≤ pCoreOf 2 I :=
-    C1.le_pCoreOf_of_normalized ((C1.blockQ_le K).trans hKI)
+    C1.le_pCoreOf_of_normalized ((Setup.Campbell.blockQ_le_self K).trans hKI)
       (fun g hg => C1.mem_normalizer_blockQ (hIK hg)) (C1.blockQ_isPGroup K)
   have hQS : pCoreOf 2 I ≤ S := hS.pCoreOf_le
   have hJQ : J ≤ pCoreOf 2 I := by
@@ -78,10 +78,10 @@ theorem commutator_thompsonJ_eq_single {I S K M₀ : Subgroup G} (hS : IsSylowTw
     exact (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 I).trans
       (GammaExtra.normalizer_le_normalizer_thompsonJ _)
   have hJne : J ≠ ⊥ := by
-    obtain ⟨A, hA⟩ := GammaExtra.exists_isMaxElemAbelian S
+    obtain ⟨A, hA⟩ := exists_isMaxElemAbelian S
     intro hbot
-    have hAbot : A = ⊥ := le_bot_iff.mp (hbot ▸ GammaExtra.le_thompsonJ hA)
-    have hUS : blockU K ≤ S := ((C1.blockU_le_blockQ hK).trans hQKI).trans hQS
+    have hAbot : A = ⊥ := le_bot_iff.mp (hbot ▸ B6.le_thompsonJ hA)
+    have hUS : blockU K ≤ S := ((H13.Ch4.G2Ru.blockU_le_blockQ hK).trans hQKI).trans hQS
     have hU : Nat.card (blockU K) ≤ Nat.card A := hA.2.2 (blockU K) hUS (AppC.isElemAbelian_blockU hK)
     rw [hAbot, Subgroup.card_bot] at hU
     have : blockU K = ⊥ := Subgroup.eq_bot_of_card_eq _ (le_antisymm hU Nat.card_pos)

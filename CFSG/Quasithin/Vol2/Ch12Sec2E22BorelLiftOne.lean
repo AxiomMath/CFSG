@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2E22BorelLiftTwo
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5110One
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
+import CFSG.Shared.Quasithin.Background.B2FactorizationBridge
 
 public section
 
@@ -39,13 +44,7 @@ theorem isComponent_star_of_eq {H M L : Subgroup Γ} (hJ : kerIn M H = pCoreOf 2
   have : Group.IsNilpotent (starPi M H).ker := h2.isNilpotent
   have h1 := map_mem_cComp_top (starPi M H) (starPi_surjective _ _) inferInstance
     (subgroupOf_mem_cComp hL)
-  exact ⟨hq, A3.subnormal_top_iff.mp (subnormal_of_mem_cComp h1)⟩
-
-omit [Finite Γ] in
-theorem cjSub_mem_cComp {H K : Subgroup Γ} (hK : K ∈ cComp H) {u : Γ} (hu : u ∈ H) :
-    cjSub u K ∈ cComp H := by
-  have := cComp_map_mulEquiv (MulAut.conj u) hK
-  rwa [Vol2.Ch11.SecB.map_conj_eq_self_of_mem_normalizer (Subgroup.le_normalizer hu)] at this
+  exact ⟨hq, IsSubnormal.top_iff.mp (subnormal_of_mem_cComp h1)⟩
 
 theorem isComponent_star_cjSub {H M K : Subgroup Γ} (hK : K ∈ cComp H)
     (hJ : kerIn M H = pCoreOf 2 H) (hsimple : IsSimpleGroup ↥(E2.star M H K)) {u : Γ}
@@ -77,7 +76,7 @@ theorem inf_le_normalizer_one {H T M K : Subgroup Γ} (hT : IsSylowTwoOf T H) (h
   have hperf : ⁅K, K⁆ = K := perfect_of_mem_cComp hK
   have hReq : R = conjClosure K T := oTwoUpper_eq_conjClosure_T hperf hT.2.1 hHK
   have hKR : K ≤ R := hReq ▸ le_conjClosure K T
-  have hQT : pCoreOf 2 H ≤ T := pCoreOf_le_of_sylow hT
+  have hQT : pCoreOf 2 H ≤ T := LocalAnalysis.RankThreeTheoremC.TwelveNotLe.Tower.pCoreOf_le_of_isSylowTwoOf hT
   have hKperf : Group.IsPerfect ↥Ks := by
     have : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.2 hperf
     exact Group.IsPerfect.ofSurjective (starRes_surjective (M' := M) hKH)
@@ -152,7 +151,7 @@ theorem inf_le_normalizer_one {H T M K : Subgroup Γ} (hT : IsSylowTwoOf T H) (h
       rw [MonoidHom.mem_ker, hπ, starPi_eq_one_iff, hJ] at hx
       exact Subgroup.mem_subgroupOf.mpr (hQT hx)
     have h1 := Vol2.Ch11.SecB.map_inf_eq_of_ker_le π (Q := K.subgroupOf H) hker
-    rw [← Vol2.Ch11.SecB.inf_subgroupOf'] at h1
+    rw [← inf_subgroupOf] at h1
     exact h1.symm
   intro m hm
   have hmH : m ∈ H := hKH hm.2
@@ -162,7 +161,7 @@ theorem inf_le_normalizer_one {H T M K : Subgroup Γ} (hT : IsSylowTwoOf T H) (h
     rw [hSK]
     exact h1.2
   have hmS := mem_normalizer_of_commute hRKC hc hKC hS (starPi_mem_star hm.2) hmN
-  refine mem_normalizer_of_conj_mem' fun x hx => ⟨?_, ?_⟩
+  refine mem_normalizer_of_forall_conj_mem fun x hx => ⟨?_, ?_⟩
   · have hxH : x ∈ H := hT.1 hx.1
     have h1 : π ⟨x, hxH⟩ ∈ Ss := ⟨starPi_mem_star hx.1, starPi_mem_star hx.2⟩
     have h2 := (Subgroup.mem_normalizer_iff.mp hmS _).mp h1
@@ -223,7 +222,7 @@ theorem comm_mem_of_cjSub {H T M K : Subgroup Γ} (hT : IsSylowTwoOf T H) (hTM :
     (hy : y ∈ M ⊓ cjSub u' K) : x * y * x⁻¹ * y⁻¹ ∈ T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Q := pCoreOf 2 H with hQ
-  have hQT : Q ≤ T := pCoreOf_le_of_sylow hT
+  have hQT : Q ≤ T := LocalAnalysis.RankThreeTheoremC.TwelveNotLe.Tower.pCoreOf_le_of_isSylowTwoOf hT
   have hQN : H ≤ Subgroup.normalizer (Q : Set Γ) := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H
   have hxH : x ∈ H := hMH hx.1
   have hyH : y ∈ H := hMH hy.1
@@ -288,17 +287,17 @@ theorem lift_one (hTor : E2.E22TorusCover)
   have hTM : T ≤ MH := hmin.le
   have hMH : MH ≤ H := hmin.maximal.1.le
   set Q := pCoreOf 2 H with hQ
-  have hQT : Q ≤ T := pCoreOf_le_of_sylow hT
+  have hQT : Q ≤ T := LocalAnalysis.RankThreeTheoremC.TwelveNotLe.Tower.pCoreOf_le_of_isSylowTwoOf hT
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hperf : ⁅K, K⁆ = K := perfect_of_mem_cComp hK
-  have hsimple : IsSimpleGroup ↥(E2.star MH H K) := isSimpleGroup_of_psl2_or_sz hty
+  have hsimple : IsSimpleGroup ↥(E2.star MH H K) := isSimpleGroup_of_psl_or_sz hty
   set R := oTwoUpper H with hRdef
   have hReq : R = conjClosure K T := oTwoUpper_eq_conjClosure_T hperf hT.2.1 hHK
   have hKR : K ≤ R := hReq ▸ le_conjClosure K T
   have hsK : IsSylowTwoOf (T ⊓ K) K :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hK) hT
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK) hT
   have hKQ : ∀ j ∈ K, j ∈ Q → j ∈ pCoreOf 2 K := fun j hjK hjQ =>
-    Vol2.Ch11.SecB.inf_pCoreOf_le_pCoreOf hKH ⟨hjK, hjQ⟩
+    U3.inf_pCoreOf_le_pCoreOf_of_le hKH ⟨hjK, hjQ⟩
   have hP₂T : pCoreOf 2 K ≤ T :=
     (A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hK)).trans hQT
   have hJK : ∀ j ∈ K, j ∈ kerIn MH H → ∀ x ∈ T ⊓ K, j * x * j⁻¹ ∈ T ⊓ K := by
@@ -312,7 +311,7 @@ theorem lift_one (hTor : E2.E22TorusCover)
     intro k hk
     rw [MonoidHom.mem_ker, starRes_eq_one_iff]
     exact pCoreOf_le_kerIn hT hTM
-      (A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hK) (coe_mem_pCoreOf hk))
+      (A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hK) (Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 hk))
   have hZ : ∀ k ∈ (starRes MH H K hKH).ker, ∀ x : ↥K,
       k * x * k⁻¹ * x⁻¹ ∈ CFSG.pCore 2 ↥K := by
     intro k hk x

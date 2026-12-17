@@ -411,7 +411,7 @@ theorem card_e7FrameAut_eq_2903040
     Nat.card ↥(e7FrameAut A') = 2903040 := by
   obtain ⟨φ⟩ := hAut
   rw [Nat.card_congr φ.symm.toEquiv]
-  exact card_coxeterE7_group
+  exact OrthF3.ct_od2_card_coxeterE7
 
 end E7Realized
 

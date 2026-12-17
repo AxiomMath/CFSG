@@ -1,6 +1,5 @@
 module
 
-public import Certificates.Kernel.Sporadic.OddCore.MNAll
 public import Certificates.Kernel.Sporadic.OddCore.CentGlue
 public import Certificates.Kernel.Sporadic.OddCore.PEnumGlue3
 public import CFSG.Certificates.Kernel.J2CoverSound
@@ -43,6 +42,11 @@ public import Certificates.Kernel.Sporadic.OddCore.MNS5
 public import Certificates.Kernel.Sporadic.OddCore.MNS6
 public import Certificates.Kernel.Sporadic.OddCore.MNS7
 public import Certificates.Kernel.Sporadic.OddCore.MNS8
+import CFSG.Init.Prelude
+import CFSG.Certificates.Kernel.J2CoverSnd.Packed
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Shared.Init.Data.Bool
+import CFSG.Shared.Init.Data.Nat.Lemmas
 
 public section
 
@@ -110,7 +114,7 @@ theorem sift_eq {X : Nat} (hX : canonK 275 9 (mask 9) (275 * 9) X = true) :
     mclSift (tabT (unpack 275 9 X)) = sK X := by
   unfold mclSift
   rw [natArr_tabT hX]
-  exact CFSG.KC.J2Cover.siftK_eq CertificateChecks.KernelCensus.McLK.binds
+  exact CFSG.KC.J2Cover.Snd.siftK_eq' CertificateChecks.KernelCensus.McLK.binds
       CertificateChecks.KernelCensus.McLK.hperm CertificateChecks.KernelCensus.McLC.hl hX
 
 theorem involF {X : Nat} (hX : canonK 275 9 (mask 9) (275 * 9) X = true) :
@@ -121,7 +125,7 @@ theorem involF {X : Nat} (hX : canonK 275 9 (mask 9) (275 * 9) X = true) :
 theorem pows (X : Nat) : Pows 275 9 X (fun e => pw e X) := by
   refine ⟨rfl, fun e => ?_⟩
   change strictN (pw e X) (fun a => pc X a) = _
-  rw [strictN_app']
+  rw [QMdlK.strictN_q]
   rfl
 
 theorem canonP {X : Nat} (hX : canonK 275 9 (mask 9) (275 * 9) X = true) (e : Nat) :
@@ -180,14 +184,6 @@ theorem eq_of {G G' : Nat → Nat} {k : Nat} (h : allN k (fun j => Nat.beq (G' j
     ∀ j < k, G' j = G j := fun j hj => Nat.eq_of_beq_eq_true (allN_spec h j hj)
 
 
-theorem cover {L N : Nat} {P : Nat → Prop} (hL : 0 < L)
-    (h : ∀ s < N, ∀ i, L * s ≤ i → i < L * s + L → P i) : ∀ i < L * N, P i := by
-  intro i hi
-  refine h (i / L) (Nat.div_lt_of_lt_mul hi) i (Nat.mul_div_le i L) ?_
-  have := Nat.lt_mul_div_succ i hL
-  rw [Nat.mul_add, Nat.mul_one] at this
-  exact this
-
 theorem blk {F : Nat → Bool} {a b : Nat} (h1 : ∀ s < a, F s = true)
     (h2 : ∀ s < b, F (a + s) = true) : ∀ s < a + b, F s = true := by
   intro s hs
@@ -201,7 +197,7 @@ theorem pe_join {k cnt L N : Nat} {G GI T PL POS SRT SRI : Nat → Nat} (hL : 0 
     (hc : cnt ≤ L * N) (h : ∀ s < N, peSl k cnt G GI T PL POS SRT SRI L s = true) :
     ∀ i < cnt, penumPtK 275 9 (mask 9) (275 * 9) true G GI k cnt T PL POS SRT SRI i = true := by
   intro i hi
-  refine cover (N := N) (P := fun i => i < cnt →
+  refine CFSG.cover' (N := N) (P := fun i => i < cnt →
     penumPtK 275 9 (mask 9) (275 * 9) true G GI k cnt T PL POS SRT SRI i = true) hL
     (fun s hs i h1 h2 => ?_) i (by omega) hi
   have h' : penumSlK 275 9 (mask 9) (275 * 9) true G GI k cnt T PL POS SRT SRI (L * s) L = true :=
@@ -211,7 +207,7 @@ theorem pe_join {k cnt L N : Nat} {G GI T PL POS SRT SRI : Nat → Nat} (hL : 0 
 theorem sl_join {cnt L N : Nat} {P : Nat → Bool} (hL : 0 < L) (hc : cnt ≤ L * N)
     (h : ∀ s < N, slSl cnt P L s = true) : ∀ i < cnt, P i = true := by
   intro i hi
-  refine cover (N := N) (P := fun i => i < cnt → P i = true) hL (fun s hs i h1 h2 => ?_) i (by omega) hi
+  refine CFSG.cover' (N := N) (P := fun i => i < cnt → P i = true) hL (fun s hs i h1 h2 => ?_) i (by omega) hi
   have h' : slK cnt P (L * s) L = true := h s hs
   exact slK_spec h' i h1 h2
 
@@ -588,18 +584,6 @@ theorem ufacts : involK (F 0) = true ∧ bIf(sK (F 0), false, true) = true ∧
     allN 2 (fun j => bAnd(sK (S j), sK (pc (pc (F 0) (S j)) (I 0)))) = true := by
   simpa only [bAnd_iff] using k_u
 
-theorem notB {b : Bool} (h : bIf(b, false, true) = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h (by decide)
-
-theorem orB {a b : Bool} (h : bIf(a, true, b) = true) : (a || b) = true := by
-  cases a
-  · simpa using h
-  · rfl
-
-theorem succ_eq (a j : Nat) : Nat.add a j = a + j := rfl
-
 theorem sy_tabs' : TabsOK 275 9 3 (fun j => F (Nat.succ j)) (cgL 1 3).toArray :=
   TabsOK_congr (fun j _ => by
     change F (j + 1) = F (1 + j)
@@ -627,7 +611,7 @@ theorem syl_ok : CFSG.Sporadic.SmallOddCore.sylowOK 275 120000 mclPGTbls mclPGIn
   · exact permF (by norm_num)
   · rw [u_tab, involF (Fc (by norm_num))]
     exact hu1
-  · rw [u_tab, sift_eq (Fc (by norm_num)), notB (b := sK (F 0)) hu2]
+  · rw [u_tab, sift_eq (Fc (by norm_num)), MaxD2.bnot_e (c := sK (F 0)) hu2]
     rfl
   · exact invOKF (by norm_num)
   · rw [Array.all_eq_true]
@@ -661,7 +645,7 @@ theorem syl_ok : CFSG.Sporadic.SmallOddCore.sylowOK 275 120000 mclPGTbls mclPGIn
         hj').1⟩,
       ?_⟩
     rw [compT_unpack hc (Fc (by norm_num)), sift_eq hc, sift_eq (compF hc (Fc (by norm_num)))]
-    exact orB (allN_spec k_syl j hj')
+    exact KernelSporSch.TitsPairs.or2 (allN_spec k_syl j hj')
   · exact closedOK_of (fun i hi => penumPt_canon (sy_pe i hi))
       (TabsOK_both sy_tabs' sy_invs) sy_cl
   · rw [hRec_size, sizes.2.2.1]
@@ -766,11 +750,6 @@ theorem rec_lt {cnt i : Nat} {T PL : Nat → Nat} (hi : i < (hRec 275 9 cnt T PL
     i < cnt := by
   simpa [hRec] using hi
 
-theorem bIf_or' {a b : Bool} (h : bIf(a, true, b) = true) : a = true ∨ b = true := by
-  cases a
-  · exact Or.inr h
-  · exact Or.inl rfl
-
 theorem invol_of {k : Nat} (hk : k < 30) (h : involK (F k) = true) : involOK 275 (mclCentTbl k) =
     true := by
   rw [tabF hk, involF (Fc hk)]
@@ -788,7 +767,7 @@ theorem pwS (e Y : Nat) : pw (e + 1) Y = pc Y (pw e Y) := (pows Y).2 e
 
 theorem pw1 {Y : Nat} (hY : canonK 275 9 (mask 9) (275 * 9) Y = true) : pw 1 Y = Y := by
   rw [pwS]
-  exact (CFSG.KC.J2Cover.pcomp_id hY).1
+  exact (CFSG.KC.J2Cover.Snd.pcomp_id' hY).1
 
 theorem sel357_eq {Y : Nat} (hY : canonK 275 9 (mask 9) (275 * 9) Y = true) :
     sel357 Y = (!Nat.beq Y (pidn 275 9) && [3, 5, 7].any fun p => Nat.beq (pw p Y) (pidn 275 9)) :=
@@ -797,7 +776,7 @@ theorem sel357_eq {Y : Nat} (hY : canonK 275 9 (mask 9) (275 * 9) Y = true) :
   have h5 : pw 5 Y = pc Y (pc Y (pc Y (pc Y Y))) := by rw [pwS, pwS, h3]
   have h7 : pw 7 Y = pc Y (pc Y (pc Y (pc Y (pc Y (pc Y Y))))) := by rw [pwS, pwS, h5]
   unfold sel357
-  simp only [strictB_eq'', List.any_cons, List.any_nil, Bool.or_false, h3, h5, h7]
+  simp only [PackFld.strictB_eqP, List.any_cons, List.any_nil, Bool.or_false, h3, h5, h7]
   unfold idK
   cases Nat.beq Y (pidn 275 9) <;> cases Nat.beq (pc Y (pc Y Y)) (pidn 275 9) <;>
     cases Nat.beq (pc Y (pc Y (pc Y (pc Y Y)))) (pidn 275 9) <;> rfl
@@ -810,7 +789,7 @@ theorem sel3511_eq {Y : Nat} (hY : canonK 275 9 (mask 9) (275 * 9) Y = true) :
   have h11 : pw 11 Y = pc Y (pc Y (pc Y (pc Y (pc Y (pc Y (pc Y (pc Y (pc Y (pc Y Y))))))))) := by
     rw [pwS, pwS, pwS, pwS, pwS, pwS, h5]
   unfold sel3511
-  simp only [strictB_eq'', List.any_cons, List.any_nil, Bool.or_false, h3, h5, h11]
+  simp only [PackFld.strictB_eqP, List.any_cons, List.any_nil, Bool.or_false, h3, h5, h11]
   unfold idK
   cases Nat.beq Y (pidn 275 9) <;> cases Nat.beq (pc Y (pc Y Y)) (pidn 275 9) <;>
     cases Nat.beq (pc Y (pc Y (pc Y (pc Y Y)))) (pidn 275 9) <;> rfl
@@ -833,18 +812,18 @@ theorem sel1 : (hRec 275 9 MN.K1.cnt MN.K1.T MN.K1.PL).1.all (fun y => !selOK 27
   rw [rec_get hi, selF3 hc, ← sel357_eq hc]
   have h := sel1_all i hi'
   unfold sel1K at h
-  rw [strictB_eq''] at h
+  rw [PackFld.strictB_eqP] at h
   cases hs : sel357 (MN.K1.T i)
   · rfl
   · rw [hs] at h
     simp only [Bool.not_true, Bool.false_or, Bool.or_eq_true]
-    rcases bIf_or' h with h1 | h1
+    rcases MaxD2.bor_e h with h1 | h1
     · exact Or.inl (mem_at (canonR q1a_pe) hc h1)
-    rcases bIf_or' h1 with h2 | h2
+    rcases MaxD2.bor_e h1 with h2 | h2
     · exact Or.inr (Or.inl (mem_at (canonR q1b_pe) hc h2))
-    rcases bIf_or' h2 with h3 | h3
+    rcases MaxD2.bor_e h2 with h3 | h3
     · exact Or.inr (Or.inr (Or.inl (mem_at (canonR q1c_pe) hc h3)))
-    rcases bIf_or' h3 with h4 | h4
+    rcases MaxD2.bor_e h3 with h4 | h4
     · exact Or.inr (Or.inr (Or.inr (Or.inl (mem_at (canonR q1d_pe) hc h4))))
     · exact Or.inr (Or.inr (Or.inr (Or.inr (mem_at (canonR q1e_pe) hc h4))))
 
@@ -860,16 +839,16 @@ theorem sel2 : (hRec 275 9 MN.K2.cnt MN.K2.T MN.K2.PL).1.all (fun y => !selOK 27
   rw [rec_get hi, selF3 hc, ← sel3511_eq hc]
   have h := sel2_all i hi'
   unfold sel2K at h
-  rw [strictB_eq''] at h
+  rw [PackFld.strictB_eqP] at h
   cases hs : sel3511 (MN.K2.T i)
   · rfl
   · rw [hs] at h
     simp only [Bool.not_true, Bool.false_or, Bool.or_eq_true]
-    rcases bIf_or' h with h1 | h1
+    rcases MaxD2.bor_e h with h1 | h1
     · exact Or.inl (mem_at (canonR q2a_pe) hc h1)
-    rcases bIf_or' h1 with h2 | h2
+    rcases MaxD2.bor_e h1 with h2 | h2
     · exact Or.inr (Or.inl (mem_at (canonR q2b_pe) hc h2))
-    rcases bIf_or' h2 with h3 | h3
+    rcases MaxD2.bor_e h2 with h3 | h3
     · exact Or.inr (Or.inr (Or.inl (mem_at (canonR q2c_pe) hc h3)))
     · exact Or.inr (Or.inr (Or.inr (mem_at (canonR q2d_pe) hc h3)))
 
@@ -961,7 +940,7 @@ theorem row2 : CFSG.Sporadic.SmallOddCore.classOK 275 898128000 120000 mclPGTbls
       true := by
     rw [siftF (by norm_num), u_tab, tabF (by norm_num), compT_unpack (Fc (by norm_num))
       (Fc (by norm_num)), sift_eq (compF (Fc (by norm_num)) (Fc (by norm_num))),
-      notB (b := sK (F 17)) kreps.2.2.2.1]
+      MaxD2.bnot_e (c := sK (F 17)) kreps.2.2.2.1]
     exact kreps.2.2.2.2
   unfold CFSG.Sporadic.SmallOddCore.classOK
   simp only [e, recR2.1, recK2.1, recQ2a.1, recQ2b.1, recQ2c.1, recQ2d.1, recR2.2.1, recR2.2.2,
@@ -981,12 +960,12 @@ theorem scov_all : (hRec 275 9 MN.SY.cnt MN.SY.T MN.SY.PL).1.all (fun s => !invo
   rw [rec_get hi, involF hc]
   have h := allN_spec k_scov i hi'
   unfold scovK at h
-  rw [strictB_eq''] at h
+  rw [PackFld.strictB_eqP] at h
   cases hs : involK (MN.SY.T i)
   · rfl
   · rw [hs] at h
     simp only [Bool.not_true, Bool.false_or, Bool.or_eq_true]
-    rcases bIf_or' h with h1 | h1
+    rcases MaxD2.bor_e h with h1 | h1
     · exact Or.inl (mem_at (canonR r1_pe) hc h1)
     · exact Or.inr (mem_at (canonR r2_pe) hc h1)
 
@@ -1003,9 +982,9 @@ theorem ucov_of {i t : Nat} (ht : t < 30) (h : ucovK i t = true) :
     conjT_unpack (Fc (by norm_num)) (Ic (by norm_num)) (Fc ht)]
   have hy := compF (compF (Fc (k := 0) (by norm_num)) (Fc ht)) (Ic (k := 0) (by norm_num))
   unfold ucovK at h
-  rw [strictB_eq''] at h
+  rw [PackFld.strictB_eqP] at h
   simp only [Bool.or_eq_true]
-  rcases bIf_or' h with h1 | h1
+  rcases MaxD2.bor_e h with h1 | h1
   · exact Or.inl (mem_at (canonR r1_pe) hy h1)
   · exact Or.inr (mem_at (canonR r2_pe) hy h1)
 
@@ -1034,7 +1013,7 @@ theorem strong_tab {j : Nat} (hj : j < 13) :
 
 theorem ap_S {j x : Nat} (hj : j < 13) (hx : x < 275) :
     ap (tabT (unpack 275 9 (S j))) x = pg 9 (mask 9) (S j) x := by
-  rw [ap_tabT _ (unpack_lt (allN_spec stab_facts.1 j hj)), CFSG.KC.Misc.PairCount.unpack_get hx]
+  rw [ap_tabT _ (unpack_lt (allN_spec stab_facts.1 j hj)), SporSch.unpack_getT hx]
 
 theorem stab_mem {s : Table} (hs : s ∈ ((List.range 13).map fun j =>
     (CFSG.Sporadic.Schreier.mclStrongArrs)[j]!.map UInt32.ofNat)) :
@@ -1064,7 +1043,7 @@ theorem stab_ok : mclStabOK = true := by
     have h := allN_spec stab_facts.2.2 x hx'
     cases e : Nat.beq x 0
     · rw [e] at h
-      have hn := notB h
+      have hn := MaxD2.bnot_e h
       unfold noneK at hn
       have hex : ∃ j < 13, bAnd(Nat.beq (pg 9 (mask 9) (S j) 0) 0,
           bIf(Nat.beq (pg 9 (mask 9) (S j) x) x, false, true)) = true := by

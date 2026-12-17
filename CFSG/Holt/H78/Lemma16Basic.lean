@@ -41,6 +41,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
 
 public section
 
@@ -190,25 +191,6 @@ end Arith
 
 section FreeAction
 
-theorem natCard_dvd_natCard_of_free {G X : Type*} [Group G] [Finite G] [MulAction G X]
-    [Finite X] (hfree : ∀ (g : G) (x : X), g • x = x → g = 1) : Nat.card G ∣ Nat.card X := by
-  classical
-  have := Fintype.ofFinite G
-  have := Fintype.ofFinite X
-  have := Fintype.ofFinite (Quotient (MulAction.orbitRel G X))
-  have hB := MulAction.sum_card_fixedBy_eq_card_orbits_mul_card_group G X
-  have hsum : ∑ g : G, Fintype.card (MulAction.fixedBy X g) = Fintype.card X := by
-    rw [Finset.sum_eq_single (1 : G)]
-    · rw [Fintype.card_congr (Equiv.subtypeUnivEquiv (fun x => MulAction.mem_fixedBy.2
-        (one_smul G x)))]
-    · intro g _ hg
-      rw [Fintype.card_eq_zero_iff]
-      exact ⟨fun x => hg (hfree g x x.2)⟩
-    · intro h; exact absurd (Finset.mem_univ _) h
-  rw [hsum] at hB
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, hB]
-  exact Dvd.intro_left _ rfl
-
 theorem dvd_natCard_of_perm {X : Type*} [Finite X] (σ : Equiv.Perm X) {k : ℕ} (hk : σ ^ k = 1)
     (hfree : ∀ (x : X) (j : ℕ), (σ ^ j) x = x → k ∣ j) : k ∣ Nat.card X := by
   rcases isEmpty_or_nonempty X with hX | ⟨⟨x₀⟩⟩
@@ -223,7 +205,7 @@ theorem dvd_natCard_of_perm {X : Type*} [Finite X] (σ : Equiv.Perm X) {k : ℕ}
     apply Subtype.ext
     obtain ⟨c, rfl⟩ := hkm
     simp [pow_mul, hk]
-  have := natCard_dvd_natCard_of_free hfreeG
+  have := free_action_card_dvd hfreeG
   rwa [Nat.card_zpowers, hord] at this
 
 end FreeAction

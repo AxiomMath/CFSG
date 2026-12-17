@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.LeafC1Swap
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.LeafC1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -57,7 +59,7 @@ theorem L_norm (hII : II4_4_4_center) (h : Std4 G z S K₁ K₂) :
   intro c hc l hl
   have hM := m4_of_std hII h
   have hK12 : K₁ ⊔ K₂ ≤ Cz z := sup_le hM.K₁_le hM.K₂_le
-  obtain ⟨n, hn, o, ho, rfl⟩ := A.mem_sup_of_le_normalizer (le_normalizer_Oz hK12) hl
+  obtain ⟨n, hn, o, ho, rfl⟩ := mem_sup_of_normalizer (le_normalizer_Oz hK12) hl
   have e : c * (n * o) * c⁻¹ = (c * n * c⁻¹) * (c * o * c⁻¹) := by group
   rw [e]
   exact mul_mem (Subgroup.mem_sup_left (hM.C_norm_K hc hn)) (Subgroup.mem_sup_right (Oz_conj hc ho))
@@ -74,13 +76,13 @@ theorem odd_normalizes_N (h : Std4 G z S K₁ K₂) (hxs : OddCommS z S K₁ K�
     simp [D, Subgroup.mem_comap, MulAut.conj_apply]
   have hK₁D : K₁ ≤ D := fun k hk => by
     rw [hmemD]
-    exact mem_sup_left (mem_sup_left (mem_sup_left ((mem_normalizer_iff.1 hx₁ k).1 hk)))
+    exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left ((mem_normalizer_iff.1 hx₁ k).1 hk)))
   have hK₂D : K₂ ≤ D := fun k hk => by
     rw [hmemD]
-    exact mem_sup_left (mem_sup_left (mem_sup_right ((mem_normalizer_iff.1 hx₂ k).1 hk)))
+    exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right ((mem_normalizer_iff.1 hx₂ k).1 hk)))
   have hOD : Oz z ≤ D := fun o ho => by
     rw [hmemD]
-    exact mem_sup_right (Oz_conj hxC ho)
+    exact Subgroup.mem_sup_right (Oz_conj hxC ho)
   have hSD : S ≤ D := fun s hs => by
     rw [hmemD]
     have e : x * s * x⁻¹ = (x * s * x⁻¹ * s⁻¹) * s := by group
@@ -109,7 +111,7 @@ theorem N_normal (hII : II4_4_4_center) (h : Std4 G z S K₁ K₂) (hxs : OddCom
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hL : IsPGroup 2 (↥(Cz z) ⧸ oResidual 2 ↥(Cz z)) :=
     CFSG.RankThree.Transfer.isPGroup_quotient_of_oResidual_le _ le_rfl
-  have hmap := CFSG.RankThree.Transfer.map_mk_eq_top_of_isPGroup (M.toSylow hM.S_syl)
+  have hmap := map_mk_eq_top_of_isPGroup (M.toSylow hM.S_syl)
     (oResidual 2 ↥(Cz z)) hL
   have hcmem : QuotientGroup.mk' (oResidual 2 ↥(Cz z)) (⟨c, hc⟩ : ↥(Cz z)) ∈
       ((M.toSylow hM.S_syl : Subgroup ↥(Cz z))).map (QuotientGroup.mk' (oResidual 2 ↥(Cz z))) := by
@@ -148,7 +150,7 @@ theorem oPrimeResidual_eq (hII : II4_4_4_center) (h : Std4 G z S K₁ K₂)
   rintro a ⟨k, hk⟩
   obtain ⟨c, rfl, j, hcj⟩ := Leaf.exists_two_lift (QuotientGroup.mk' (pPrimeCore 2 ↥(Cz z)))
     (QuotientGroup.mk'_surjective _)
-    (by rw [QuotientGroup.ker_mk']; exact TwoThin.odd_card_pPrimeCore ↥(Cz z)) hk
+    (by rw [QuotientGroup.ker_mk']; exact EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥(Cz z)) hk
   have hcj' : (c : G) ^ (2 ^ j) = 1 := by simpa using congrArg Subtype.val hcj
   have hzp : IsPGroup 2 ↥(zpowers (c : G)) := by
     have hdvd : orderOf (c : G) ∣ 2 ^ j := orderOf_dvd_of_pow_eq_one hcj'
@@ -161,12 +163,12 @@ theorem oPrimeResidual_eq (hII : II4_4_4_center) (h : Std4 G z S K₁ K₂)
     rw [hg, M.mem_cj] at this
     exact this
   have hgN : g⁻¹ * (g * (c : G) * g⁻¹) * g⁻¹⁻¹ ∈ K₁ ⊔ K₂ ⊔ S ⊔ Oz z :=
-    hN g⁻¹ (inv_mem hgC) _ (mem_sup_left (mem_sup_right hgcS))
+    hN g⁻¹ (inv_mem hgC) _ (Subgroup.mem_sup_left (Subgroup.mem_sup_right hgcS))
   have hcN : (c : G) ∈ K₁ ⊔ K₂ ⊔ S ⊔ Oz z := by
     have e : g⁻¹ * (g * (c : G) * g⁻¹) * g⁻¹⁻¹ = c := by group
     rwa [e] at hgN
-  obtain ⟨n, hn, o, ho, hno⟩ := A.mem_sup_of_le_normalizer (le_normalizer_Oz hNC) hcN
-  have hoC : o ∈ Cz z := TwoThin.pPrimeCoreOf_le (Cz z) ho
+  obtain ⟨n, hn, o, ho, hno⟩ := mem_sup_of_normalizer (le_normalizer_Oz hNC) hcN
+  have hoC : o ∈ Cz z := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le (Cz z) ho
   have hnC : n ∈ Cz z := hNC hn
   refine ⟨⟨n, hnC⟩, hn, ?_⟩
   have e1 : (c : ↥(Cz z)) = ⟨n, hnC⟩ * ⟨o, hoC⟩ := Subtype.ext hno

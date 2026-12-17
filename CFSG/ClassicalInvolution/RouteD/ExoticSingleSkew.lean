@@ -25,7 +25,7 @@ theorem no_skew_adjoint_odd (h2 : (2 : F) ≠ 0) {Q : QuadraticForm F V}
     set u := e.symm f with hu
     rw [hf]
     simp only [LinearMap.dualMap_apply, LinearMap.neg_apply, LinearMap.comp_apply,
-      LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+      LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
     show B u (g y) = -(B (g u) y)
     simp only [hB, polarBilin_apply_apply]
     rw [hskew]

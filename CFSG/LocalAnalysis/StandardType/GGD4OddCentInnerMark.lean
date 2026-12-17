@@ -16,7 +16,7 @@ theorem largeEvenMarking_of_rawDatum {X : Type} [Group X] (hX : commutator X = �
     {S : LargeEvenLabel → Prop} (hS : S lab) :
     LargeEvenMarking X fun lab' _ _ _ _ _ => S lab' :=
   ⟨hX, lab, hlab, largeEvenRawDatum_mono (fun _ _ _ _ ⟨θ⟩ => ⟨θ.symm.isSimpleGroup,
-    nonabelian_of_mulEquiv θ (exists_mul_ne_mul_centerQuot_of_perfect hX inferInstance), θ, hS⟩)
+    exists_noncomm_of_mulEquiv' θ (exists_mul_ne_mul_centerQuot_of_perfect hX inferInstance), θ, hS⟩)
     hraw⟩
 
 theorem largeEvenMarking_A1_of_mulEquiv {X : Type} [Group X] (hX : commutator X = ⊤)

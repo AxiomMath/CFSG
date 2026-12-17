@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec4.DegSol
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec4.DegSS
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 
@@ -117,7 +119,7 @@ theorem kernel_block_le [Finite G] [Finite Q] (π : G →* Q) (hπ : Function.Su
   have hP8 : P = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    have := eq_one_of_isPerfect_of_isSolvable (Subgroup.inclusion hP7) ⟨x, hx⟩
+    have := eq_one_of_perfect_of_isSolvable (Subgroup.inclusion hP7) ⟨x, hx⟩
     exact Subgroup.mem_bot.mpr (congrArg Subtype.val this)
   have h9 : (K ⊓ pointFix f Γ).map π = ⊥ := by rw [← hP3, hP8, Subgroup.map_bot]
   exact (Subgroup.map_eq_bot_iff _).mp h9

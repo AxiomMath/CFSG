@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -28,7 +29,7 @@ theorem comm_of_sq_one {V : Subgroup G} (hsq : ∀ a ∈ V, a * a = 1) :
 theorem card_mulAut_of_card_four [Finite G] {V : Subgroup G} (hV4 : Nat.card V = 4)
     (hsq : ∀ a ∈ V, a * a = 1) : Nat.card (MulAut V) = 6 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (n := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) (n := 2)
     (W := ↥V) (comm_of_sq_one hsq)
     (fun a => by rw [pow_two]; exact Subtype.ext (hsq _ a.2)) (by rw [hV4]; norm_num)
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]

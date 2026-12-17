@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalGroups.Symplectic.Model
 public import CFSG.LieType.Universal.SpecialLinearRoots.SignedPerm
 public import CFSG.Open.StatedAPI
+import CFSG.Mathlib.Tactic.Matrix.Swaps
 
 public section
 
@@ -501,7 +502,7 @@ theorem pairGL_inl_inr_mem (i : Fin r) (g : SpecialLinearGroup (Fin 2) k) :
           single_apply] <;>
         split_ifs <;> aesop
     rw [h]
-    exact SymplecticGroup.fromBlocks_upper_mem (by simp)
+    exact SymplecticGroup.fromBlocks_upper_mem_iff.mpr (by simp)
   · have h : pairMat (Sum.inl i) (Sum.inr i)
         ((Matrix.SpecialLinearGroup.transvection hpq c : SpecialLinearGroup (Fin 2) k) :
           Matrix (Fin 2) (Fin 2) k) = fromBlocks 1 0 (single i i c) 1 := by
@@ -510,7 +511,7 @@ theorem pairGL_inl_inr_mem (i : Fin r) (g : SpecialLinearGroup (Fin 2) k) :
           single_apply] <;>
         split_ifs <;> aesop
     rw [h]
-    exact SymplecticGroup.fromBlocks_lower_mem (by simp)
+    exact SymplecticGroup.fromBlocks_lower_mem_iff.mpr (by simp)
   · exact absurd rfl hpq
 
 @[expose] noncomputable def lam (i : Fin r) : SpecialLinearGroup (Fin 2) k →* StatedSp r k :=
@@ -541,14 +542,14 @@ theorem coe_rho' {i j : Fin r} (hij : i ≠ j) (g : SpecialLinearGroup (Fin 2) k
   rw [coe_rho, pairMat_transpose hij]
 
 @[expose] noncomputable def torusHom : (Fin r → kˣ) →* StatedSp r k :=
-  leviSp.comp TauCeti.diagGL
+  leviSp.comp Matrix.GeneralLinearGroup.diagonal
 
 theorem coe_torusHom (t : Fin r → kˣ) :
     (((torusHom t : StatedSp r k) : GL (Fin r ⊕ Fin r) k) :
       Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) k) =
       diagonal (Sum.elim (fun i => (t i : k)) fun i => ((t i)⁻¹ : kˣ)) := by
-  rw [torusHom, MonoidHom.comp_apply, coe_leviSp, ← map_inv, TauCeti.diagGL_coe,
-    TauCeti.diagGL_coe, diagonal_transpose, fromBlocks_diagonal]
+  rw [torusHom, MonoidHom.comp_apply, coe_leviSp, ← map_inv, Matrix.GeneralLinearGroup.coe_diagonal_apply,
+    Matrix.GeneralLinearGroup.coe_diagonal_apply, diagonal_transpose, fromBlocks_diagonal]
   rfl
 
 @[expose] noncomputable def torus (r : ℕ) (k : Type) [Field k] : Subgroup (StatedSp r k) :=
@@ -733,11 +734,6 @@ theorem signedPerm_mul_pairMat_of_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
   rw [signedPerm_mul_pairMat σ ε hab (g' := g) (mul_comm _ _) (by rw [hε, mul_comm])
     (by rw [hε, mul_comm]) (mul_comm _ _), ha, hb]
 
-theorem transpose_w_inv :
-    (!![0, 1; -1, 0] : Matrix (Fin 2) (Fin 2) k)ᵀ = !![0, -1; 1, 0] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> rfl
-
 theorem coe_lam_sl2W (i : Fin r) :
     (((lam i sl2W : StatedSp r k) : GL (Fin r ⊕ Fin r) k) :
       Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) k) =
@@ -752,7 +748,7 @@ theorem coe_rho_sl2W {i j : Fin r} (hij : i ≠ j) :
       Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) k) =
       signedPerm (Equiv.sumCongr (Equiv.swap i j) (Equiv.swap i j))
         (Sum.elim (wSign j) (wSign j)) := by
-  rw [coe_rho', coe_sl2W, coe_sl2W_inv, transpose_w_inv, pairMat_w hij, fromBlocks_signedPerm]
+  rw [coe_rho', coe_sl2W, coe_sl2W_inv, sMat_transpose, pairMat_w hij, fromBlocks_signedPerm]
   rfl
 
 theorem wSign_ne_zero (j x : Fin r) : wSign (k := k) j x ≠ 0 := by
@@ -809,7 +805,7 @@ theorem conj_lam_sl2Diag_inv_comp_rho {i j : Fin r} (hij : i ≠ j) (a : kˣ) :
     MonoidHom.comp_apply, MonoidHom.comp_apply, ← map_mul, ← map_mul]
   congr 1
   apply Units.ext
-  rw [Units.val_mul, Units.val_mul, coe_pairGL, coe_pairGL, ← map_inv, TauCeti.diagGL_coe,
+  rw [Units.val_mul, Units.val_mul, coe_pairGL, coe_pairGL, ← map_inv, Matrix.GeneralLinearGroup.coe_diagonal_apply,
     ← signedPerm_one, coe_sl2ConjDiag]
   refine signedPerm_mul_pairMat _ _ hij ?_ ?_ ?_ ?_ <;> simp [hij, mul_comm]
 
@@ -883,3 +879,385 @@ theorem commute_rho_rho {i j l m : Fin r} (hij : i ≠ j) (hlm : l ≠ m) (hil :
 end Identities
 
 end CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
+
+end
+
+namespace CFSG.HardMathSupport.Meierfrankenfeld.Proving
+open Matrix
+open CFSG.Assembly.LowTwoRank
+open CFSG.LocalAnalysis.ComponentInitial
+
+public theorem _root_.CFSG.ComponentClassification.OddSelector.scalar_mem_statedSp_iff' {K : Type} [Field K] {n : ℕ} (hn : 1 ≤ n) (c : Kˣ) :
+    GeneralLinearGroup.scalar (Fin n ⊕ Fin n) c ∈ StatedSp n K ↔ c ^ 2 = 1 :=
+  CFSG.Open.StatedAPI.scalar_mem_statedSp_iff hn c
+
+end CFSG.HardMathSupport.Meierfrankenfeld.Proving
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecS.SWeyl
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
+variable {K : Type} [Field K]
+
+public theorem torusHom_eq_lam (t : Fin 2 → Kˣ) :
+    torusHom t = lam 0 (sl2Diag (t 0)) * lam 1 (sl2Diag (t 1)) := by
+  rw [lam_sl2Diag, lam_sl2Diag, ← map_mul]
+  congr 1
+  funext i
+  fin_cases i <;> simp
+
+end CFSG.Quasithin.Vol2.Ch11.SecS.SWeyl
+
+namespace CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
+open Matrix
+variable {k : Type} [Field k]
+
+public theorem sl2W_conj_sl2Diag (t : kˣ) :
+    (sl2W : SpecialLinearGroup (Fin 2) k) * sl2Diag t * sl2W⁻¹ = sl2Diag t⁻¹ := by
+  rw [sl2W_mul_sl2Diag, mul_assoc, mul_inv_cancel, mul_one]
+
+end CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
+
+namespace CFSG.StandardType
+open Matrix
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.SpecialLinear
+variable {ι : Type*} {F : Type*} [Fintype ι] [DecidableEq ι] [Field F]
+
+public theorem signedPerm_one_mul_apply (X : Matrix ι ι F) (π : Equiv.Perm ι) (i k : ι) :
+    (signedPerm π (1 : ι → F) * X) i k = X (π.symm i) k := by
+  rw [Matrix.mul_apply, Finset.sum_eq_single (π.symm i)
+    (fun l _ hl => by
+      have : i ≠ π l := fun e => hl (by rw [e, Equiv.symm_apply_apply])
+      rw [signedPerm_apply, ite_eq_right this, zero_mul]) (by simp)]
+  simp [signedPerm_apply]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open Matrix
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.SpecialLinear
+variable {ι : Type*} {F : Type*} [Fintype ι] [DecidableEq ι] [Field F]
+
+public theorem mul_signedPerm_one_apply (X : Matrix ι ι F) (π : Equiv.Perm ι) (i k : ι) :
+    (X * signedPerm π (1 : ι → F)) i k = X i (π k) := by
+  rw [Matrix.mul_apply, Finset.sum_eq_single (π k)
+    (fun l _ hl => by rw [signedPerm_apply, ite_eq_right hl, mul_zero]) (by simp)]
+  simp [signedPerm_apply]
+
+end CFSG.StandardType
+
+namespace CFSG.LinearAlgebra
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem _root_.CFSG.StandardType.SympMinus.smuElt_sl2W_mul_self : (sl2W : Matrix.SpecialLinearGroup (Fin 2) K) * sl2W = 1 := by
+  rw [sl2W_mul_sl2W]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [coe_sl2Diag, CharTwo.neg_eq]
+
+end CFSG.LinearAlgebra
+
+namespace CFSG.ClassicalGroups.Symplectic.Sp4
+open Matrix
+open Subgroup
+open CFSG.Open
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
+
+public theorem eq_one_of_lam_zero_eq_lam_one {K : Type} [Field K]
+    {h h' : SpecialLinearGroup (Fin 2) K}
+    (heq : lam (r := 2) (k := K) 0 h = lam (r := 2) (k := K) 1 h') :
+    h = 1 := by
+  have hm := congrArg (fun z : StatedSp 2 K =>
+    ((z : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)) heq
+  simp only [coe_lam] at hm
+  obtain ⟨a1, a2, a3, a4⟩ := pairMat_apply_pair
+    (R := K) (Sum.inl_ne_inr : (Sum.inl (0 : Fin 2) : Fin 2 ⊕ Fin 2) ≠ Sum.inr 0)
+    (h : Matrix (Fin 2) (Fin 2) K)
+  rw [hm] at a1 a2 a3 a4
+  have e00 : (h : Matrix (Fin 2) (Fin 2) K) 0 0 = 1 := by
+    rw [pairMat_apply_of_ne (x := Sum.inl (0 : Fin 2)) (by simp) (by simp)] at a1
+    simpa using a1.symm
+  have e01 : (h : Matrix (Fin 2) (Fin 2) K) 0 1 = 0 := by
+    rw [pairMat_apply_of_ne (x := Sum.inl (0 : Fin 2)) (y := Sum.inr (0 : Fin 2))
+      (by simp) (by simp)] at a2
+    simpa using a2.symm
+  have e10 : (h : Matrix (Fin 2) (Fin 2) K) 1 0 = 0 := by
+    rw [pairMat_apply_of_ne (x := Sum.inr (0 : Fin 2)) (y := Sum.inl (0 : Fin 2))
+      (by simp) (by simp)] at a3
+    simpa using a3.symm
+  have e11 : (h : Matrix (Fin 2) (Fin 2) K) 1 1 = 1 := by
+    rw [pairMat_apply_of_ne (x := Sum.inr (0 : Fin 2)) (by simp) (by simp)] at a4
+    simpa using a4.symm
+  ext j k
+  fin_cases j <;> fin_cases k
+  · simpa using e00
+  · simpa using e01
+  · simpa using e10
+  · simpa using e11
+
+end CFSG.ClassicalGroups.Symplectic.Sp4
+
+namespace CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
+open Subgroup
+open CFSG.Open
+variable {K : Type} [Field K]
+
+public theorem mem_torus_of_commute_torusHom_sp4 {t : Fin 2 → Kˣ}
+    (hinj : Function.Injective (Sum.elim (fun i => (t i : K)) fun i => (((t i)⁻¹ : Kˣ) : K)))
+    {y : StatedSp 2 K} (hy : y * torusHom t = torusHom t * y) : y ∈ torus 2 K := by
+  have hcomm : Matrix.diagonal (Sum.elim (fun i => (t i : K)) fun i => (((t i)⁻¹ : Kˣ) : K)) *
+      ((y : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) =
+      ((y : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *
+        Matrix.diagonal (Sum.elim (fun i => (t i : K)) fun i => (((t i)⁻¹ : Kˣ) : K)) := by
+    have h := congrArg (fun z : StatedSp 2 K => ((z : GL (Fin 2 ⊕ Fin 2) K) :
+      Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)) hy
+    simp only [coe_mul_statedSp, coe_torusHom] at h
+    exact h.symm
+  have hdiag : ((y : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) =
+      Matrix.diagonal fun x =>
+        ((y : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) x x := by
+    ext a b
+    by_cases hab : a = b
+    · subst hab
+      simp
+    · rw [Matrix.diagonal_apply_ne _ hab]
+      exact TauCeti.apply_eq_zero_of_commute_diagonal hcomm (hinj.ne hab)
+  have hsp := mem_statedSp_iff.mp y.2
+  have hprod : ∀ i,
+      ((y : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)
+          (Sum.inl i) (Sum.inl i) *
+        ((y : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)
+          (Sum.inr i) (Sum.inr i) = 1 := by
+    intro i
+    have h := congrFun (congrFun hsp (Sum.inl i)) (Sum.inr i)
+    rw [hdiag, Matrix.diagonal_transpose, Matrix.mul_diagonal, Matrix.diagonal_mul] at h
+    simpa using h
+  refine ⟨fun i => Units.mkOfMulEqOne _ _ (hprod i), statedSp_ext ?_⟩
+  rw [coe_torusHom]
+  refine (congrArg Matrix.diagonal ?_).trans hdiag.symm
+  funext x
+  rcases x with i | i <;> rfl
+
+end CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+open CFSG
+open Subgroup
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl (lam coe_lam pairMat statedSp_ext isSupp_pairMat IsSupp.commute)
+open scoped MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem spLam_zero_commute_one (X Y : SL(2, F)) :
+    lam (k := F) (0 : Fin 2) X * lam 1 Y = lam 1 Y * lam 0 X := by
+  apply statedSp_ext
+  simp only [Subgroup.coe_mul, Units.val_mul, coe_lam]
+  refine (IsSupp.commute (isSupp_pairMat _) (isSupp_pairMat _) ?_).eq
+  rw [Set.disjoint_left]
+  rintro x (rfl | rfl) (h | h) <;> simp_all
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+
+namespace CFSG.RankThree.CentralLift.LinearRoots
+open Matrix
+open scoped commutatorElement
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl (pairMat pairMat_apply_pair pairMat_cases sl2Diag coe_sl2Diag sl2ConjDiag coe_sl2ConjDiag IsLinePerm monomialGL linePerm isLinePerm_linePerm linePerm_eq isLinePerm_signedPerm mem_monomialGL isLinePerm_one)
+variable {k : Type} [Field k]
+
+public theorem sl2ConjDiag_one (g : SpecialLinearGroup (Fin 2) k) : sl2ConjDiag 1 g = g := by
+  refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
+  rw [coe_sl2ConjDiag]
+  fin_cases x <;> fin_cases y <;> simp
+
+end CFSG.RankThree.CentralLift.LinearRoots
+
+namespace CFSG.LinearAlgebra
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
+variable {K : Type} [Field K] [CharP K 2]
+
+omit [CharP K 2] in
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.UC22.KAdjE.sl2Diag_injective_C04 :
+    Function.Injective (sl2Diag : Kˣ →* Matrix.SpecialLinearGroup (Fin 2) K) := by
+  intro a b h
+  have h00 := congrArg (fun x : Matrix.SpecialLinearGroup (Fin 2) K =>
+    (x : Matrix (Fin 2) (Fin 2) K) 0 0) h
+  exact Units.ext (by simpa [coe_sl2Diag] using h00)
+
+end CFSG.LinearAlgebra
+
+namespace CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
+open Matrix
+open CFSG.Open
+variable {k : Type} [Field k] {r : ℕ}
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.k330c_lam_injective (i : Fin r) :
+    Function.Injective (lam (k := k) i) := by
+  intro g h hgh
+  have hmat : (pairMat (Sum.inl i) (Sum.inr i) (g : Matrix (Fin 2) (Fin 2) k) :
+      Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) k) =
+      pairMat (Sum.inl i) (Sum.inr i) (h : Matrix (Fin 2) (Fin 2) k) := by
+    simpa only [coe_lam] using congrArg
+      (fun x : StatedSp r k => ((x : GL (Fin r ⊕ Fin r) k) :
+        Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) k)) hgh
+  obtain ⟨g00, g01, g10, g11⟩ := pairMat_apply_pair (a := Sum.inl i) (b := Sum.inr i)
+    Sum.inl_ne_inr (g := (g : Matrix (Fin 2) (Fin 2) k))
+  obtain ⟨h00, h01, h10, h11⟩ := pairMat_apply_pair (a := Sum.inl i) (b := Sum.inr i)
+    Sum.inl_ne_inr (g := (h : Matrix (Fin 2) (Fin 2) k))
+  refine Matrix.SpecialLinearGroup.ext _ _ fun a b => ?_
+  have e00 : g 0 0 = h 0 0 := by
+    have := congrFun (congrFun hmat (Sum.inl i)) (Sum.inl i)
+    rw [g00, h00] at this
+    exact this
+  have e01 : g 0 1 = h 0 1 := by
+    have := congrFun (congrFun hmat (Sum.inl i)) (Sum.inr i)
+    rw [g01, h01] at this
+    exact this
+  have e10 : g 1 0 = h 1 0 := by
+    have := congrFun (congrFun hmat (Sum.inr i)) (Sum.inl i)
+    rw [g10, h10] at this
+    exact this
+  have e11 : g 1 1 = h 1 1 := by
+    have := congrFun (congrFun hmat (Sum.inr i)) (Sum.inr i)
+    rw [g11, h11] at this
+    exact this
+  fin_cases a <;> fin_cases b <;> assumption
+
+end CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
+
+namespace CFSG.RankThree.CentralLiftSO.Sp
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
+variable {k : Type} [Field k]
+
+public theorem conj_apply_of_isLinePerm {ι : Type*} [Fintype ι] [DecidableEq ι] {g : GL ι k}
+    {σ : Equiv.Perm ι} (hg : IsLinePerm σ (g : Matrix ι ι k)) (X : Matrix ι ι k) (a b : ι) :
+    ((g : Matrix ι ι k) * X * ((g⁻¹ : GL ι k) : Matrix ι ι k)) (σ a) (σ b) =
+      (g : Matrix ι ι k) (σ a) a * X a b * ((g : Matrix ι ι k) (σ b) b)⁻¹ := by
+  have hginv := hg.inv
+  have h1 : ((g⁻¹ : GL ι k) : Matrix ι ι k) b (σ b) = ((g : Matrix ι ι k) (σ b) b)⁻¹ := by
+    have hmul : (((g⁻¹ : GL ι k) : Matrix ι ι k) * (g : Matrix ι ι k)) b b = 1 := by
+      rw [← Units.val_mul, inv_mul_cancel, Units.val_one, one_apply_eq]
+    rw [Matrix.mul_apply, Finset.sum_eq_single (σ b)] at hmul
+    · exact eq_inv_of_mul_eq_one_left hmul
+    · intro c _ hc
+      rw [hg.apply_eq_zero (x := b) (y := c) hc, mul_zero]
+    · simp
+  rw [Matrix.mul_apply, Finset.sum_eq_single b]
+  · rw [Matrix.mul_apply, Finset.sum_eq_single a, h1]
+    · intro c _ hca
+      rw [hg.apply_eq_zero (x := c) (y := σ a) (fun h => hca (σ.injective h).symm), zero_mul]
+    · simp
+  · intro d _ hdb
+    rw [hginv.apply_eq_zero (x := σ b) (y := d) (by simpa using hdb), mul_zero]
+  · simp
+
+end CFSG.RankThree.CentralLiftSO.Sp
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.S19
+open Subgroup
+open CFSG.Open
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
+variable {K : Type} [Field K]
+
+public theorem tcsp_card_torus [Finite K] : Nat.card (torus 2 K) = (Nat.card K - 1) ^ 2 := by
+  show Nat.card (torusHom (r := 2) (k := K)).range = _
+  rw [← Nat.card_congr (MonoidHom.ofInjective (torusHom_injective (r := 2) (k := K))).toEquiv,
+    Nat.card_fun, Nat.card_units, Nat.card_fin]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S19
+
+namespace CFSG.ComponentClassification.Sol76.Sig.GSYard02
+open CFSG
+open Subgroup
+open Blueprint
+open Assembly.LowTwoRank
+open Matrix
+open CFSG.Assembly.LowTwoRank
+variable {F : Type} [Field F]
+
+public lemma neg_one_mem_statedSp2 : (-1 : GL (Fin 2 ⊕ Fin 2) F) ∈ StatedSp 2 F := by
+  rw [CFSG.Open.StatedAPI.mem_statedSp_iff]
+  simp
+
+end CFSG.ComponentClassification.Sol76.Sig.GSYard02
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.S19
+open Subgroup
+open CFSG.Open
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
+variable {K : Type} [Field K]
+
+public theorem tcsp_conj_lam_one_sl2W (t : Fin 2 → Kˣ) :
+    lam (r := 2) 1 sl2W * torusHom t * (lam (r := 2) 1 sl2W)⁻¹ =
+      lam 0 (sl2Diag (t 0)) * lam 1 (sl2Diag (t 1)⁻¹) := by
+  set s : StatedSp 2 K := lam 1 sl2W with hs
+  have hc : s * lam 0 (sl2Diag (t 0)) = lam 0 (sl2Diag (t 0)) * s :=
+    (commute_lam_lam (by decide) _ _).eq
+  rw [Quasithin.Vol2.Ch11.SecS.SWeyl.torusHom_eq_lam, ← sl2W_conj_sl2Diag, map_mul, map_mul, map_inv, ← hs]
+  calc s * (lam 0 (sl2Diag (t 0)) * lam 1 (sl2Diag (t 1))) * s⁻¹
+      = (s * lam 0 (sl2Diag (t 0))) * lam 1 (sl2Diag (t 1)) * s⁻¹ := by
+        simp only [mul_assoc]
+    _ = (lam 0 (sl2Diag (t 0)) * s) * lam 1 (sl2Diag (t 1)) * s⁻¹ := by
+        rw [hc]
+    _ = lam 0 (sl2Diag (t 0)) * (s * lam 1 (sl2Diag (t 1)) * s⁻¹) := by
+        simp only [mul_assoc]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S19
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.S19
+open Subgroup
+open CFSG.Open
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
+variable {K : Type} [Field K]
+
+public theorem tcsp_centralizer_eq_torus {t : Fin 2 → Kˣ}
+    (hinj : Function.Injective (Sum.elim (fun i => (t i : K)) fun i => (((t i)⁻¹ : Kˣ) : K))) :
+    centralizer ({torusHom t} : Set (StatedSp 2 K)) = torus 2 K := by
+  apply le_antisymm
+  · intro y hy
+    rw [mem_centralizer_singleton_iff] at hy
+    exact ComponentInitial.SymplecticTorusWeyl.mem_torus_of_commute_torusHom_sp4 hinj hy
+  · rintro _ ⟨s, rfl⟩
+    rw [mem_centralizer_singleton_iff]
+    show torusHom s * torusHom t = torusHom t * torusHom s
+    rw [← map_mul, ← map_mul, mul_comm]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S19
+
+namespace CFSG.Quasithin.H13.Sp4Z
+open Matrix
+open CFSG.Assembly.LowTwoRank
+open CFSG.QuasithinUnique
+open CFSG.Open (pCoreOf)
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec6.BThreeCensus.map_mem_statedSp_two {K K' : Type} [Field K] [Field K'] (f : K →+* K')
+    {g : GL (Fin 2 ⊕ Fin 2) K} (hg : g ∈ StatedSp 2 K) :
+    Matrix.GeneralLinearGroup.map f g ∈ StatedSp 2 K' := by
+  rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.mem_statedSp_iff] at hg ⊢
+  have h1 := congrArg (fun M => M.map f) hg
+  simp only [Matrix.map_mul, Matrix.transpose_map, Matrix.fromBlocks_map, Matrix.map_zero _
+    (map_zero f), Matrix.map_one _ (map_zero f) (map_one f), Matrix.map_neg _ (map_neg f)] at h1
+  exact h1
+
+end CFSG.Quasithin.H13.Sp4Z
+
+namespace CFSG.QuasithinUnique.Setup.X7a
+open Matrix
+open CFSG.Assembly.LowTwoRank
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
+open CFSG.QuasithinUnique.Setup.X6
+open scoped commutatorElement
+variable {r : ℕ} {K : Type} [Field K]
+
+public theorem _root_.CFSG.LocalAnalysis.RankThreeUC.S15.torus_mul_comm {a b : StatedSp r K} (ha : a ∈ torus r K) (hb : b ∈ torus r K) :
+    a * b = b * a := by
+  obtain ⟨s, rfl⟩ := ha
+  obtain ⟨t, rfl⟩ := hb
+  rw [← map_mul, ← map_mul, mul_comm]
+
+end CFSG.QuasithinUnique.Setup.X7a

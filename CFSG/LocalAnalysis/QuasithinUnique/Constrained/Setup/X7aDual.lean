@@ -296,9 +296,9 @@ theorem permT_mul_self : permT k * permT k = 1 := by
     rw [← Matrix.mulVec_mulVec, permT_mulVec, permT_mulVec,
       Xm_co k (by rw [Matrix.trace_transpose]; exact trace_Xm k c), Matrix.transpose_transpose,
       co_Xm]
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun c => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h, Matrix.one_mulVec]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, h, Matrix.one_mulVec]
 
 theorem adjRep_mulVec (i : ℕ) (g : SL(3, F)) (c : Fin 8 → k) :
     (adjRep k i g).mulVec c = co (conjMat k i g (Xm c)) := by
@@ -315,7 +315,7 @@ theorem permT_adjRep (i : ℕ) (g : SL(3, F)) :
     permT k * adjRep k i g = adjRep k i (tauSL F g) * permT k := by
   apply Matrix.toLin'.injective
   refine LinearMap.ext fun c => ?_
-  simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec]
   rw [adjRep_mulVec, permT_mulVec, permT_mulVec, adjRep_mulVec,
     Xm_co k (by rw [trace_conjMat, trace_Xm]),
     Xm_co k (by rw [Matrix.trace_transpose]; exact trace_Xm k c), conjMat_tauSL_transpose]

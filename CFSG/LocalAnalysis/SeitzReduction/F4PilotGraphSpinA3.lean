@@ -25,7 +25,7 @@ variable {K : Type} [Field K]
 
 theorem snocOne_sp6ParamA_of_ne_zero (a : Kˣ) {m : Fin 4} (hm : m ≠ 0) :
     snocOne K (sp6ParamA K a) m = 1 := by
-  rw [c3Torus_sp6ParamA_apply]
+  rw [sp6ParamA_apply]
   fin_cases m
   · exact absurd rfl hm
   · rfl
@@ -165,7 +165,7 @@ theorem e6ScLevi_A3_le_map_centralizer :
     obtain ⟨c, rfl⟩ := (e6Data_valid.mem_rootGroup K).1 hg
     refine ⟨SpinPlus.x 4 K three_le_rank_D4 (Pi.single k 1) c,
       hmem _ (hsingle k) (Pi.single_eq_of_ne hk.symm 1) c, ?_⟩
-    rw [spinToE6Sc_x (hsingle k), d4Embed_single]
+    rw [spinToE6Sc_x (hsingle k), CFSG.SeitzReduction.F4Pilot.d4Embed_single_check]
   · intro g hg
     obtain ⟨c, rfl⟩ := (e6Data_valid.mem_rootGroup K).1 hg
     refine ⟨SpinPlus.x 4 K three_le_rank_D4 (-Pi.single k 1) c,

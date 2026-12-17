@@ -68,7 +68,7 @@ theorem triple_odd_core_full_prime_parts_in_both_pairs
       (Nat.card V).factorization p = (Nat.card (oppositePairOddCore H z beta)).factorization p := by
   dsimp only
   constructor
-  · obtain ⟨t, ht⟩ := original_pair_flip_exists h beta hbeta
+  · obtain ⟨t, ht⟩ := ShultStronglyClosedTI.localPointHull_pair_flip_nonempty h beta hbeta
     obtain ⟨Q, hQ⟩ := hcontains
     exact generatedPairGrowth_triple_odd_core_full_prime_part h S hzS hzcenter hbeta ht hp Q hQ
   · obtain ⟨Q, hQ⟩ := triple_contains_opposite_pair_sylow h S hzS hzcenter beta hbeta p hp hcontains

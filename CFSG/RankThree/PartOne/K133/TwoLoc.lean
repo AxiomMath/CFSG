@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.K133.KillBasic
 import CFSG.RankThree.PartOne.S10.PlaneLocalRankTwoLocal
 import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 import CFSG.RankThree.PartOne.S10.SelectedPrimeNormalizeThetaComponents
+import CFSG.Shared.LocalAnalysis.SignalizerFunctor.PrimeValueHull
 
 public section
 

@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.N588B8
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588B10
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -29,7 +35,7 @@ theorem mem_M_of_normalizes (h620 : m.C620) {Y : Subgroup G} (hY : Y ≤ m.A ⊓
     rw [eq_bot_iff]
     intro x hx
     have h1 : x ∈ m.Z ⊓ m.L := ⟨hx.2, (hY hx.1).2⟩
-    rwa [inf_eq_bot_of_not_le_of_card_prime m.hr m.card_Z h620.2] at h1
+    rwa [inf_eq_bot_of_natCard_eq_prime m.hr m.card_Z h620.2] at h1
   have hSA : S ≤ m.A := sup_le hYA m.Z_le_A
   have hSp : IsPGroup m.r S := m.d.sylow.isPGroup.to_le (hSA.trans m.A_le_R)
   have hYcard : m.r ≤ Nat.card Y := by
@@ -42,13 +48,13 @@ theorem mem_M_of_normalizes (h620 : m.C620) {Y : Subgroup G} (hY : Y ≤ m.A ⊓
     calc m.r = m.r ^ 1 := (pow_one _).symm
       _ ≤ m.r ^ k := Nat.pow_le_pow_right m.hr.pos (Nat.one_le_iff_ne_zero.2 hk0)
   have hScard : m.r ^ 2 ≤ Nat.card S := by
-    rw [hS, card_sup_of_commute_of_disjoint hcomm hYZ, m.card_Z, sq]
+    rw [hS, card_sup_of_comm hcomm hYZ, m.card_Z, sq]
     exact Nat.mul_le_mul_right _ hYcard
   have hX1 : m.E ⊓ S ≠ ⊥ := by
     intro hbot
     have hcES : ∀ x ∈ m.E, ∀ y ∈ S, x * y = y * x := fun x hx y hy =>
       congrArg Subtype.val (m.isElemAbelian_A.1.is_comm.comm ⟨x, m.E_le_A hx⟩ ⟨y, hSA hy⟩)
-    have h1 := card_sup_of_commute_of_disjoint hcES hbot
+    have h1 := card_sup_of_comm hcES hbot
     have h2 : Nat.card ↥(m.E ⊔ S) ≤ Nat.card m.A := Subgroup.card_le_of_le (sup_le m.E_le_A hSA)
     rw [h1, m.d.E_card, m.card_A] at h2
     have h3 : m.r ^ 2 * m.r ^ 2 ≤ m.r ^ 2 * Nat.card S := Nat.mul_le_mul_left _ hScard
@@ -58,14 +64,14 @@ theorem mem_M_of_normalizes (h620 : m.C620) {Y : Subgroup G} (hY : Y ≤ m.A ⊓
   have hNS : normalizer (S : Set G) ≤ m.M :=
     m.d.normalizer_le_of_le_pGroup m.hC inf_le_left hX1 inf_le_right hSp
   apply hNS
-  refine mem_normalizer_of_forward_uc6 fun s hs => ?_
-  obtain ⟨y, hy, z, hz, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hs
+  refine mem_normalizer_of_forall fun s hs => ?_
+  obtain ⟨y, hy, z, hz, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hs
   have hnz : n * z * n⁻¹ = z := by
     rw [mul_inv_eq_iff_eq_mul]
     exact (m.Z_comm_L hz hnL).symm
   have e : n * (y * z) * n⁻¹ = (n * y * n⁻¹) * (n * z * n⁻¹) := by group
   rw [e, hnz]
-  exact S.mul_mem (mem_sup_left ((mem_normalizer_iff.1 hn y).1 hy)) (mem_sup_right hz)
+  exact S.mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.1 hn y).1 hy)) (Subgroup.mem_sup_right hz)
 
 namespace A10Setup
 
@@ -78,7 +84,7 @@ theorem ι_t₀_mem_M (h620 : m.C620) : D.ι t₀ ∈ m.M := by
     have := D.card_map_ι line₂
     rw [h, Subgroup.card_bot, card_line₂] at this
     norm_num at this
-  refine mem_M_of_normalizes h620 hY hY1 (D.ι_mem_L t₀) (mem_normalizer_of_forward_uc6 ?_)
+  refine mem_M_of_normalizes h620 hY hY1 (D.ι_mem_L t₀) (mem_normalizer_of_forall ?_)
   rintro _ ⟨σ, hσ, rfl⟩
   have hσ' : σ ∈ zpowers a₂ := line₂_eq ▸ hσ
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hσ'
@@ -197,7 +203,7 @@ theorem kleinSub_facts :
     rw [mem_centralizer_iff]
     rintro _ ⟨v, hv, rfl⟩
     exact (mem_centralizer_iff.1 hk _ ⟨v, kleinSub_le hv, rfl⟩)
-  · refine mem_normalizer_of_forward_uc6 ?_
+  · refine mem_normalizer_of_forall ?_
     rintro _ ⟨v, hv, rfl⟩
     refine ⟨x₃ * v * x₃⁻¹, x₃_normalizes_kleinSub v hv, ?_⟩
     simp
@@ -211,7 +217,7 @@ theorem pRank_Ka (h619 : m.C619) (h620 : m.C620) : CFSG.Open.pRank 3 D.Ka = 2 :=
     have hι3 : D.ι τ ^ 3 = 1 := by rw [← map_pow, h3, map_one]
     have hcard : Nat.card (zpowers (D.ι τ)) = 3 := by
       rw [Nat.card_zpowers, orderOf_eq_prime hι3 hι1]
-    exact ⟨isElemAbelian_of_card_prime Nat.prime_three hcard, by rw [hcard, pow_one]⟩
+    exact ⟨PartTwo.s16h_isElemAbelian_of_card_eq_prime Nat.prime_three hcard, by rw [hcard, pow_one]⟩
   apply le_antisymm
   ·
     obtain ⟨P, hPK, hPel, hPcard⟩ :=

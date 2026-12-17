@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.St1EndNFamCl5
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvStar
 public import CFSG.GH74.Generic.S3.V1InnerLib
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.GH74.Generic.S3.L3Class
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -83,7 +87,7 @@ theorem lin_star_data {F : Type} [Field F] [Finite F] (h2 : (2 : F) ≠ 0) (h4 :
       (∀ a ∈ Subgroup.centralizer ({x} : Set K), ∀ b ∈ Subgroup.centralizer ({x} : Set K), ⁅a, b⁆ ∈ S) := by
   have hex2 : e x * e x = 1 := by rw [← map_mul, hx2, map_one]
   have hex1 : e x ≠ 1 := fun h => hx1 (e.injective (h.trans (map_one e).symm))
-  obtain ⟨g, hg⟩ := Generic.S3.singleInv_projectiveSL h2 (e x) tInv hex2 hex1 tInv_mul_self
+  obtain ⟨g, hg⟩ := Generic.BProg.B3.LocBalL3Lin.singleInv_proj h2 (e x) tInv hex2 hex1 tInv_mul_self
     (tInv_ne_one h2)
   let e' : K ≃* projectiveSL 3 F := e.trans (MulAut.conj g)
   have ht : e' x = tInv := by
@@ -175,54 +179,12 @@ theorem lem711_l3_ge5 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h5 : 5 ≤ p ^
   obtain ⟨k, _, _, hk, ⟨eL⟩⟩ := CFSG.LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
   have hpodd : Odd p := hp.odd_of_ne_two hp2
   have hodd : Odd (Nat.card k) := by rw [hk]; exact hpodd.pow
-  have h2 : (2 : k) ≠ 0 := Generic.S3.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : k) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have h4 : 4 ≤ Nat.card k := by rw [hk]; omega
   have hxL : x ∈ L := h.x_mem_L_of_lin hp hk eL
   exact h.false_of_comp_mem_of_mem hxL fun u hu2 hu1 B hB => L3Aut.lin_comp_mem h2 h4 eL u hu2 hu1 B hB
 
 namespace L3Aut
-
-theorem cube_one_zmod3 : ∀ r : ZMod 3, r ^ 3 = 1 → r = 1 := by decide
-
-theorem center_bot_zmod3 : Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) (ZMod 3)) = ⊥ := by
-  ext A
-  rw [Subgroup.mem_bot, Matrix.SpecialLinearGroup.mem_center_iff]
-  constructor
-  · rintro ⟨r, hr, hA⟩
-    have h1 : r = 1 := cube_one_zmod3 r (by simpa using hr)
-    subst h1
-    apply Subtype.ext
-    rw [← hA]
-    simp
-  · rintro rfl
-    exact ⟨1, by simp, by simp⟩
-
-theorem card_psl_zmod3 :
-    Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 3)) = 5616 := by
-  rw [KGroups.PSLN.card_psl_of_center_bot center_bot_zmod3, Matrix.card_SL_field 3]
-  norm_num [ZMod.card, Fin.prod_univ_three]
-
-theorem odd_prime_pow_eq_three_or_five_le {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) :
-    (p = 3 ∧ f = 1) ∨ 5 ≤ p ^ f := by
-  have hodd : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
-  have hp3 : 3 ≤ p := by
-    have := hp.two_le
-    have := hp.odd_of_ne_two hp2
-    obtain ⟨k, hk⟩ := this
-    omega
-  have hpf : p ≤ p ^ f := Nat.le_self_pow (by omega) p
-  obtain ⟨k, hk⟩ := hodd
-  by_cases h5 : 5 ≤ p ^ f
-  · exact Or.inr h5
-  · left
-    have h3 : p ^ f = 3 := by omega
-    have hpd : p ∣ 3 := by rw [← h3]; exact dvd_pow_self p (by omega)
-    have hp3' : p = 3 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 hpd
-    subst hp3'
-    refine ⟨rfl, ?_⟩
-    by_contra hne
-    have : 3 ^ 2 ≤ 3 ^ f := Nat.pow_le_pow_right (by norm_num) (by omega)
-    omega
 
 end L3Aut
 
@@ -232,12 +194,12 @@ theorem lem711_l33 : Lem711Empty (fun X _ => LieModel X .PSL 3 3 1) := by
   obtain ⟨e⟩ := KGroups.PSLN.psl_equiv_of_lieModel (F := ZMod 3) 3 3 1 (by norm_num)
     (by rw [Nat.card_zmod, pow_one]) hL
   have hcard : Nat.card ↥L = 5616 := by
-    rw [Nat.card_congr e.toEquiv, L3Aut.card_psl_zmod3]
+    rw [Nat.card_congr e.toEquiv, ClassicalInvolution.Q3.TL4.Z2W.card_psl3_three]
   exact h.false_of_card (by rw [hcard]; norm_num)
 
 theorem lem711_l3 (p f : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) :
     Lem711Empty (fun X _ => LieModel X .PSL 3 p f) := by
-  rcases L3Aut.odd_prime_pow_eq_three_or_five_le hp hp2 hf with ⟨rfl, rfl⟩ | h5
+  rcases odd_prime_pow_eq_three_or_five_le hp hp2 hf with ⟨rfl, rfl⟩ | h5
   · exact lem711_l33
   · exact lem711_l3_ge5 hp hp2 h5
 

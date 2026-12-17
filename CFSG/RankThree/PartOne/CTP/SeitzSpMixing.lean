@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.SymplecticFullCentralizerMixing
+import CFSG.Mathlib.Algebra.Polynomial.AlgebraMap
+import CFSG.Mathlib.Algebra.Algebra.Basic
 
 public section
 
@@ -132,31 +134,6 @@ section Anisotropic
 
 variable {E : Type*} [Field E] {W : Type*} [AddCommGroup W] [Module E W] {bar : E →+* E}
 
-theorem exists_anisotropic_of_pairing (Hf : W →ₛₗ[bar] W →ₗ[E] E)
-    (hsymm : ∀ a b, bar (Hf a b) = Hf b a) (hbar : ∃ s, bar s ≠ s) (R : Submodule E W)
-    {w₀ w₁ : W} (h₀ : w₀ ∈ R) (h₁ : w₁ ∈ R) (hz : Hf w₀ w₁ ≠ 0) :
-    ∃ w ∈ R, Hf w w ≠ 0 := by
-  by_contra hcon
-  push Not at hcon
-  have key : ∀ t : E, t + bar t = 0 := by
-    intro t
-    set z := Hf w₀ w₁ with hzdef
-    have h00 := hcon w₀ h₀
-    have h11 := hcon w₁ h₁
-    have h10 : Hf w₁ w₀ = bar z := (hsymm w₀ w₁).symm
-    have hc := hcon (w₀ + (t * z⁻¹) • w₁) (R.add_mem h₀ (R.smul_mem _ h₁))
-    have hexp : Hf (w₀ + (t * z⁻¹) • w₁) (w₀ + (t * z⁻¹) • w₁) =
-        t * z⁻¹ * z + bar (t * z⁻¹) * bar z := by
-      simp only [map_add, LinearMap.add_apply, map_smulₛₗ, LinearMap.smul_apply, smul_eq_mul,
-        RingHom.id_apply, h00, h11, h10]
-      ring
-    rw [hexp, ← map_mul, inv_mul_cancel_right₀ hz] at hc
-    exact hc
-  obtain ⟨s, hs⟩ := hbar
-  have h2 : (1 : E) + 1 = 0 := by simpa using key 1
-  apply hs
-  linear_combination (key s) - s * h2
-
 end Anisotropic
 
 section Paired
@@ -222,7 +199,7 @@ theorem coe_smul_mem_of_stable {V : Type*} [AddCommGroup V] [Module K V] {T : Mo
     ((c • v : primaryComponent T a) : V) ∈ Sub := by
   obtain ⟨g, rfl⟩ := AdjoinRoot.mk_surjective c
   rw [coe_mk_smul_primaryComponent]
-  exact CFSG.RankThree.PartOne.KCUnitaryMixing.aeval_apply_mem hstab g hv
+  exact aeval_apply_mem hstab g hv
 
 theorem exists_pairing_in_component {V : Type*} [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] {B : LinearMap.BilinForm K V}
@@ -238,7 +215,7 @@ theorem exists_pairing_in_component {V : Type*} [AddCommGroup V] [Module K V]
     exact hw0 (congrArg Subtype.val (hnd.1 ⟨w₀, hw₀⟩ fun z => hcon z z.2))
   have hsq := H.squarefree
   refine ⟨primaryProjection (x : Module.End K V) a s,
-    CFSG.RankThree.PartOne.KCUnitaryMixing.aeval_apply_mem hstab _ hs,
+    aeval_apply_mem hstab _ hs,
     primaryProjection_mem hsq ha s, ?_⟩
   have h1 : B (primaryProjection (x : Module.End K V) a s) w₀ = B s w₀ := by
     rw [H.adj_spec, H.adj_primaryProjection ha, hself, primaryProjection_of_mem hsq ha hw₀a]

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalHJ
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalSp44Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -44,7 +47,7 @@ theorem mem_centralizer_of_disp_mem {M : Subgroup Q} (hOM : O ≤ centralizer (M
   · exfalso
     have hinj : Function.Injective δ := (MonoidHom.ker_eq_bot_iff δ).mp h
     have hdvd : Nat.card ↥M ∣ Nat.card ↥O := Subgroup.card_dvd_of_injective δ hinj
-    exact (Nat.not_even_iff_odd.mpr ((odd_card_standardComponentOddCore (G := Q)).of_dvd_nat hdvd))
+    exact (Nat.not_even_iff_odd.mpr ((GMS78.odd_card_standardComponentOddCore' (H := Q)).of_dvd_nat hdvd))
       hev
   · rw [mem_centralizer_iff]
     intro m hm
@@ -144,11 +147,6 @@ theorem isSimpleGroup_of_isQuasisimple {M : Subgroup Q} (hq : CFSG.Open.IsQuasis
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
   exact e.symm.isSimpleGroup
 
-theorem commutator_subgroupOf_eq {X : Type*} [Group X] {H K : Subgroup X} (hHK : H ≤ K)
-    (hH : ⁅H, H⁆ = H) : ⁅H.subgroupOf K, H.subgroupOf K⁆ = H.subgroupOf K := by
-  apply Subgroup.map_injective K.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_of_le_left hHK, hH]
-
 omit [Finite Q] in
 theorem orderOf_mk'_of_inf {M : Subgroup Q} (hMO : M ⊓ O = ⊥) {m : Q} (hm : m ∈ M) :
     orderOf (π m) = orderOf m := by
@@ -165,7 +163,7 @@ theorem mk'_eq_one_of_mem {o : Q} (ho : o ∈ O) : π o = 1 := by
 theorem mem_centralizer_of_mem_oddCore {P : Subgroup Q}
     (hP : IsPGroup 2 P) {f : Q} (hfO : f ∈ O)
     (hfP : f ∈ normalizer (P : Set Q)) : f ∈ centralizer (P : Set Q) := by
-  have hbot := inf_eq_bot_of_two hP (odd_card_standardComponentOddCore (G := Q))
+  have hbot := inf_eq_bot_of_two hP (GMS78.odd_card_standardComponentOddCore' (H := Q))
   rw [mem_centralizer_iff]
   intro p hp
   have h1 : f * p * f⁻¹ * p⁻¹ ∈ P :=
@@ -204,13 +202,13 @@ theorem j2A4_apply (hJ : J2A4Facts) {M R : Subgroup Q} (hH : RankTwoHyp Q M)
   have hMO := inf_oddCore_eq_bot hH hZM
   have hMX : M.map π ≤ X := le_normalClosure
   have hRX := map_le_rankTwoX hH hX hR hRM hZM hwM hw5
-  have hR2 := isPGroup_of_isElemAbelian hR
+  have hR2 := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hR
   have hcardV : Nat.card ((R.map π).subgroupOf X) = Nat.card R := by
     rw [Nat.card_congr (subgroupOfEquivOfLe hRX).toEquiv, card_map_mk'_of_two hR2]
   have hcardΛ : Nat.card ((M.map π).subgroupOf X) = 60 := by
     rw [Nat.card_congr (subgroupOfEquivOfLe hMX).toEquiv, card_map_mk'_of_inf hMO, hM60]
   have hΛp : ⁅(M.map π).subgroupOf X, (M.map π).subgroupOf X⁆ = (M.map π).subgroupOf X := by
-    refine commutator_subgroupOf_eq hMX ?_
+    refine perfect_subgroupOf hMX ?_
     rw [← Subgroup.map_commutator, hMp]
   have hVΛ : (R.map π).subgroupOf X ≤ centralizer (((M.map π).subgroupOf X : Subgroup ↥X) :
       Set ↥X) := by
@@ -257,7 +255,7 @@ theorem exists_three_of_j2A4 (hJ : J2A4Facts) {M R : Subgroup Q} (hH : RankTwoHy
       exact mem_subgroupOf.mp h
   obtain ⟨f₀, hf₀⟩ := QuotientGroup.mk'_surjective O (fb : Q ⧸ O)
   rw [← hf₀] at hf1R
-  obtain ⟨o, ho, hof⟩ := exists_mul_mem_normalizer_of_mk' (isPGroup_of_isElemAbelian hR) hf1R
+  obtain ⟨o, ho, hof⟩ := exists_mul_mem_normalizer_of_mk' (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hR) hf1R
   have hπf₂ : π (o * f₀) = (fb : Q ⧸ O) := by rw [map_mul, mk'_eq_one_of_mem ho, one_mul, hf₀]
   have hf₂M : o * f₀ ∈ centralizer (M : Set Q) := by
     refine mem_centralizer_of_disp_mem (oddCore_le_of_rankTwoHyp hH)

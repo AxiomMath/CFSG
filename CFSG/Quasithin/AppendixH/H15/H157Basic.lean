@@ -51,7 +51,7 @@ theorem mem_tFix_iff_exists {i : Fin 24} : i ∈ tFix ↔ ∃ j, fixPt j = i := 
   fixV (Subgroup.zpowers (rhoM24 y))
 
 theorem mem_fixW {y : ↥AutPerm} {w : W11} : w ∈ fixW y ↔ rhoM24 y w = w :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff
+  Quasithin.mem_fixV_zpowers_iff_apply
 
 @[expose] def Is3A (y : ↥AutPerm) : Prop := ∃ c : ↥AutPerm, c * y * c⁻¹ = tA
 

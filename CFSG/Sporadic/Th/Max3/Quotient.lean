@@ -4,6 +4,9 @@ module
 
 public import CFSG.Sporadic.Th.Max3.Core
 public import Certificates.Certificate10091
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -78,20 +81,9 @@ theorem isRows_wb :
 theorem isRows_nfIdx
     (k : Fin 512) : IsRows (rowsNfIdx k) (nfAt k) := isRows_nfN _ _
 
-private theorem native_quotient_facts :
-    (∀ k : CarmichaelIndex 9,
-      eqRows (powRows (carmRows k) 3) (rowsNfIdx (carmCubeIdx k)) = true) ∧
-    (∀ j k : CarmichaelIndex 9, j.1 < k.1 →
-      eqRows (powRows (mulRows (carmRows j) (carmRows k)) 2) (rowsNfIdx (carmPairIdx j k)) =
-        true) ∧
-    eqRows (mulRows rowsX waRows) (rowsNfIdx 299) = true ∧
-    eqRows (mulRows (powRows rowsY 5) wbRows) (rowsNfIdx 201) = true ∧
-    eqRows rowsCommXQ idRows = false ∧ eqRows rowsCommXQ rowsZ = false :=
-  Certificates.certificate10091
-
 theorem carm_pow_three_eq
     (k : CarmichaelIndex 9) : carm k ^ 3 = nfAt (carmCubeIdx k) := by
-  obtain ⟨h, -⟩ := native_quotient_facts
+  obtain ⟨h, -⟩ := Certificates.certificate10091
   exact ((isRows_carm k).pow 3).eq_of_eqRows (isRows_nfIdx _) (h k)
 
 theorem carm_pow_three_mem_Q
@@ -102,7 +94,7 @@ theorem carm_pow_three_mem_Q
 theorem carm_mul_sq_eq
     {j k : CarmichaelIndex 9} (h : j.1 < k.1) :
     (carm j * carm k) ^ 2 = nfAt (carmPairIdx j k) := by
-  obtain ⟨-, h2, -⟩ := native_quotient_facts
+  obtain ⟨-, h2, -⟩ := Certificates.certificate10091
   exact (((isRows_carm j).mul (isRows_carm k)).pow 2).eq_of_eqRows (isRows_nfIdx _) (h2 j k h)
 
 theorem carm_mul_sq_mem_Q
@@ -113,7 +105,7 @@ theorem carm_mul_sq_mem_Q
 
 theorem x_inv_mul_wa_eq :
     x⁻¹ * (waM : J) = nfAt 299 := by
-  obtain ⟨-, -, h, -⟩ := native_quotient_facts
+  obtain ⟨-, -, h, -⟩ := Certificates.certificate10091
   rw [x_inv]
   exact (isRows_x.mul isRows_wa).eq_of_eqRows (isRows_nfIdx _) h
 
@@ -124,7 +116,7 @@ theorem x_inv_mul_wa_mem_Q :
 
 theorem y_inv_mul_wb_eq :
     y⁻¹ * (wbM : J) = nfAt 201 := by
-  obtain ⟨-, -, -, h, -⟩ := native_quotient_facts
+  obtain ⟨-, -, -, h, -⟩ := Certificates.certificate10091
   rw [y_inv]
   exact ((isRows_y.pow 5).mul isRows_wb).eq_of_eqRows (isRows_nfIdx _) h
 
@@ -150,13 +142,13 @@ theorem comm_x_q_one_eq :
 
 theorem comm_x_q_one_not_mem :
     ⁅x, q 1⁆ ∉ Subgroup.zpowers z := by
-  obtain ⟨-, -, -, -, h1, h2⟩ := native_quotient_facts
+  obtain ⟨-, -, -, -, h1, h2⟩ := Certificates.certificate10091
   have hR : IsRows rowsCommXQ (x * q 1 * x * q 1) :=
     ((isRows_x.mul (isRows_q 1)).mul isRows_x).mul (isRows_q 1)
   intro hmem
   obtain ⟨b, hb⟩ := (CFSG.Certificates.ExtraspecialNF.mem_zpowers_iff_exists symplectic_rel).1 hmem
   rw [comm_x_q_one_eq] at hb
-  rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases b with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl
   · exact hR.ne_of_eqRows IsRows.one h1 (by simpa using hb.symm)
   · exact hR.ne_of_eqRows isRows_z h2
       (by simpa [CFSG.Certificates.ExtraspecialNF.val_one_two] using hb.symm)

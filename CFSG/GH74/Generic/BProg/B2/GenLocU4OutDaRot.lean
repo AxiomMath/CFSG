@@ -111,16 +111,10 @@ theorem daP_comm_B {ι a a' b b' s s' c0 d0 c1 d1 : K} (F1 : s' * (c0 + ι * d0)
     | linear_combination (ι * b') * F1 + (-(ι * b)) * F2
         + (-b * d0 + b * d1 * s - b' * d0 * s' + b' * d1) * hι
 
-theorem two_ne_zero_of_card [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = (p ^ f) ^ 2) :
-    (2 : K) ≠ 0 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := GenLocDiagU.charP_of_card hp hK
-  exact Ring.two_ne_zero (by rw [ringChar.eq K p]; exact hp2)
-
 theorem isSquare_of_fixed [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = (p ^ f) ^ 2)
     {w : K} (hw : w ^ (p ^ f) = w) : IsSquare w := by
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := GenLocDiagU.charP_of_card hp hK
+  have : CharP K p := AGLEmbedding.UnitaryModel.charP_of_card hp hK
   have := Fintype.ofFinite K
   by_cases h0 : w = 0
   · exact ⟨0, by simp [h0]⟩
@@ -242,7 +236,7 @@ theorem daRot_mem (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = (p ^ f) ^ 2)
       daRot (p ^ f) ι a b σ *ᵥ ![1, ι, 0, 0] = a • ![1, ι, 0, 0] + b • ![0, 0, 1, ι] ∧
       daRot (p ^ f) ι a b σ *ᵥ ![1, -ι, 0, 0] = a ^ (p ^ f) • ![1, -ι, 0, 0] + (σ ^ (p ^ f) * b ^ (p ^ f)) • ![0, 0, 1, -ι] := by
   have h : UnitaryFieldData p f K := GenLocDiagU.unitaryFieldData_of_card hp hK
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card hp hp2 hK
+  have h2 : (2 : K) ≠ 0 := GenLocU4ExtFrame.two_ne_zero_of_card hp hp2 hK
   have hab' : a ^ (p ^ f) * a ^ (p ^ f) + σ ^ (p ^ f) * b ^ (p ^ f) * b ^ (p ^ f) = 1 := by
     have := congrArg h.bar hab
     simp only [map_add, map_mul, map_one] at this
@@ -272,7 +266,7 @@ theorem daRot_fixOut (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = (p ^ f) ^
   have _ := hab
   have _ := hBs
   have h : UnitaryFieldData p f K := GenLocDiagU.unitaryFieldData_of_card hp hK
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card hp hp2 hK
+  have h2 : (2 : K) ≠ 0 := GenLocU4ExtFrame.two_ne_zero_of_card hp hp2 hK
   obtain ⟨c0, d0, c1, d1, hB⟩ : ∃ c0 d0 c1 d1 : K, B = bMat c0 d0 c1 d1 :=
     ⟨_, _, _, _, B_shape h2 htB hxiB⟩
   subst hB
@@ -299,7 +293,7 @@ theorem daRot_fixOut (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = (p ^ f) ^
 theorem exists_rot_param (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = (p ^ f) ^ 2) (hq : p ^ f % 4 = 1)
     {σ : K} (hσ : ∀ t : K, t * t ≠ σ) :
     ∃ a b : K, a * a + σ * b * b = 1 ∧ b ≠ 0 ∧ (a * a) ^ (p ^ f) ≠ a * a := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card hp hp2 hK
+  have h2 : (2 : K) ≠ 0 := GenLocU4ExtFrame.two_ne_zero_of_card hp hp2 hK
   have hodd : Odd (p ^ f) := Nat.odd_iff.2 (by omega)
   have hm1 : (-1 : K) ^ (p ^ f) = -1 := hodd.neg_one_pow
   obtain ⟨r, hr⟩ := isSquare_of_fixed hp hp2 hK hm1

@@ -10,6 +10,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2InvariantOddPSubgroupCen
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2LowDihedralOvergroup
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ReflectedCyclicIndexTwoSubgroup
 import Mathlib.Tactic
+import Mathlib.GroupTheory.IndexNormal
 
 namespace CFSG
 end CFSG

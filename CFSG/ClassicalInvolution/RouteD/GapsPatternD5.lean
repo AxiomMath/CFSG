@@ -51,6 +51,7 @@ public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import CFSG.ClassicalInvolution.RouteD.GapsChainConfig
+import CFSG.Shared.ClassicalInvolution.RouteD.GapsEnd4Aux
 
 public section
 
@@ -96,7 +97,7 @@ theorem adapted_pattern_D5
     rw [← h] at this
     exact hnKβ this
   have hsymm : Commute (nd.w pp) t :=
-    (commute_of_conjSub_eq' h2 (c.hex _ (nd.mem pp)) (nd.cl pp) hnorm).symm
+    (commute_of_conjSub_eq h2 (c.hex _ (nd.mem pp)) (nd.cl pp) hnorm).symm
   have hp0 : pp.val = 0 := by
     by_contra hne
     have hpv := pp.isLt
@@ -149,13 +150,13 @@ theorem adapted_pattern_D5
           nd.conjSub_w h2 (by idx_tac)⟩
         ⟨nd.ne_J hΩ (by idx_tac), nd.not_commutes_of_adj (by idx_tac), nd.commute_w h2 _ _,
           nd.conjSub_w h2 (by idx_tac)⟩
-        ⟨(hβJ _).symm, fun h => hmov (commutes_symm h), hsymm, hnorm⟩
-        ⟨hKne.symm, fun h => hnKβ (commutes_symm h), hzt.symm,
+        ⟨(hβJ _).symm, fun h => hmov (Commutes.symm h), hsymm, hnorm⟩
+        ⟨hKne.symm, fun h => hnKβ (Commutes.symm h), hzt.symm,
           conjSub_eq_of_standardPair h2 (linearBlockStandardPair_symm hW) c.hz.mem
             c.hz.orderOf_eq_two⟩
-        (nd.commutes_of_not_adj (by idx_tac) (by idx_tac)) (commutes_symm (hfix _ (by idx_tac)))
-        (commutes_symm (nd.commK _)) (commutes_symm (hfix _ (by idx_tac)))
-        (commutes_symm (nd.commK _)) (commutes_symm (nd.commK _))
+        (nd.commutes_of_not_adj (by idx_tac) (by idx_tac)) (Commutes.symm (hfix _ (by idx_tac)))
+        (Commutes.symm (nd.commK _)) (Commutes.symm (hfix _ (by idx_tac)))
+        (Commutes.symm (nd.commK _)) (Commutes.symm (nd.commK _))
     ·
       obtain ⟨cx⟩ := exists_ctx_member c hsingle hshape (nd.mem ⟨0, by omega⟩)
         (nd.cl ⟨0, by omega⟩)
@@ -173,13 +174,13 @@ theorem adapted_pattern_D5
           nd.conjSub_w h2 (by idx_tac)⟩
         ⟨nd.ne_J hΩ (by idx_tac), nd.not_commutes_of_adj (by idx_tac), nd.commute_w h2 _ _,
           nd.conjSub_w h2 (by idx_tac)⟩
-        ⟨(hβJ _).symm, fun h => hmov (commutes_symm h), hsymm, hnorm⟩
-        ⟨hKne.symm, fun h => hnKβ (commutes_symm h), hzt.symm,
+        ⟨(hβJ _).symm, fun h => hmov (Commutes.symm h), hsymm, hnorm⟩
+        ⟨hKne.symm, fun h => hnKβ (Commutes.symm h), hzt.symm,
           conjSub_eq_of_standardPair h2 (linearBlockStandardPair_symm hW) c.hz.mem
             c.hz.orderOf_eq_two⟩
-        (nd.commutes_of_not_adj (by idx_tac) (by idx_tac)) (commutes_symm (hfix _ (by idx_tac)))
-        (commutes_symm (nd.commK _)) (commutes_symm (hfix _ (by idx_tac)))
-        (commutes_symm (nd.commK _)) (commutes_symm (nd.commK _))
+        (nd.commutes_of_not_adj (by idx_tac) (by idx_tac)) (Commutes.symm (hfix _ (by idx_tac)))
+        (Commutes.symm (nd.commK _)) (Commutes.symm (hfix _ (by idx_tac)))
+        (Commutes.symm (nd.commK _)) (Commutes.symm (nd.commK _))
   refine ⟨hp0, ?_⟩
   refine scenario_C hF c hsingle hshape nd hβ ht ⟨W, hW⟩ (pp := pp) (b := ⟨2, by omega⟩) hfix hmov
     hnorm ?_ ?_ <;>

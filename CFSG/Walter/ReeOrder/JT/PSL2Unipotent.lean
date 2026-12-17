@@ -27,7 +27,7 @@ theorem psl2_card_sylow_p (hK : Nat.card K = p ^ f) (hp : p ≠ 2) (hf : f ≠ 0
     exact ⟨k, by omega⟩
   rw [Nat.mul_div_assoc _ hev, Nat.factorization_mul (by positivity) (by
     have : 2 < (p ^ f) ^ 2 := by nlinarith
-    omega), Finsupp.add_apply, Nat.Prime.factorization_pow Fact.out, Finsupp.single_eq_same,
+    omega), add_apply, Nat.Prime.factorization_pow Fact.out, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd, add_zero]
   intro hdvd
   have h1 : p ∣ (p ^ f) ^ 2 - 1 := hdvd.trans (Nat.div_dvd_of_dvd hev)

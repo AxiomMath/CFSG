@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.HM22TwelveModel
 public import CFSG.Quasithin.Background.HM22LinkComm
 public import CFSG.Quasithin.Vol2.Ch8Sec2KG
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,37 +16,10 @@ open scoped commutatorElement
 attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
   instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem isQuasisimple_of_open' {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  obtain ⟨h1, h2⟩ := h
-  refine ⟨⟨h1⟩, h2, ?_⟩
-  by_contra hc
-  push Not at hc
-  have hZ : commutator Q ≤ Subgroup.center Q := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff]
-    change QuotientGroup.mk' (Subgroup.center Q) ⁅x, y⁆ = 1
-    rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hc _ _
-  rw [h1] at hZ
-  have hall : ∀ q : Q ⧸ Subgroup.center Q, q = 1 := fun q => by
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-    exact (QuotientGroup.eq_one_iff x).mpr (hZ (Subgroup.mem_top x))
-  obtain ⟨a, b, hab⟩ := exists_pair_ne (Q ⧸ Subgroup.center Q)
-  exact hab ((hall a).trans (hall b).symm)
-
 theorem isHat_of_quasisimple {K : Type} [Group K] (hq : CFSG.Open.IsQuasisimple K)
     (hZ : Nat.card ↥(Subgroup.center K) = 3) (hM : IsSporadic .M22 (K ⧸ Subgroup.center K)) :
     IsHat K (CFSG.Blueprint.NativeSporadic.Carrier .M22) :=
-  ⟨isQuasisimple_of_open' hq, hZ, hM⟩
-
-theorem mem_center_of_mulEquiv {A B : Type*} [Group A] [Group B] (f : A ≃* B) {a : A}
-    (ha : a ∈ Subgroup.center A) : f a ∈ Subgroup.center B := by
-  rw [Subgroup.mem_center_iff] at ha ⊢
-  intro b
-  obtain ⟨c, rfl⟩ := f.surjective b
-  rw [← map_mul, ← map_mul, ha c]
+  ⟨ClassicalInvolution.ModelFacts.native_isQuasisimple hq, hZ, hM⟩
 
 theorem kg82HatM22Twelve_holds :
     CFSG.Quasithin.H13.KG82HatM22Twelve := by
@@ -52,7 +27,7 @@ theorem kg82HatM22Twelve_holds :
   let e : K ≃* ↥ρ.range := MonoidHom.ofInjective hρ
   have he : ∀ k : K, ((e k : ↥ρ.range) : MulAut W) = ρ k := fun _ => rfl
   have hL : IsHat ↥ρ.range (CFSG.Blueprint.NativeSporadic.Carrier .M22) :=
-    isHat_of_mulEquiv' e (isHat_of_quasisimple hKq hKZ hKM)
+    H12Pf.isHat_of_mulEquiv e (isHat_of_quasisimple hKq hKZ hKM)
   obtain ⟨ψ, θ, hψθ⟩ := exists_model_of_isHat hW2 hW hL
   apply le_antisymm
   · intro φ hφ
@@ -111,7 +86,7 @@ theorem kg82HatM22Twelve_holds :
       apply θ.injective
       apply Multiplicative.toAdd.injective
       rw [hψθ, ← hAg₀, hA, hfa, ofAdd_toAdd, MulEquiv.symm_apply_apply]
-    refine ⟨e.symm (ψ g₀), mem_center_of_mulEquiv e.symm (mem_center_of_mulEquiv ψ hg₀), ?_⟩
+    refine ⟨e.symm (ψ g₀), mem_center_map e.symm (mem_center_map ψ hg₀), ?_⟩
     rw [hφg, ← he, MulEquiv.apply_symm_apply]
   · rintro _ ⟨z, hz, rfl⟩
     rw [Subgroup.mem_centralizer_iff]

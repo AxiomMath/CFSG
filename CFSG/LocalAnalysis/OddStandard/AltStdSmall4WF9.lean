@@ -141,7 +141,7 @@ theorem sec4WreathFalseSmall_holds :
       exact P.not_dvd_index (h ▸ hidx)
     have hnil : Group.IsNilpotent P := P.isPGroup.isNilpotent
     have hlt := Group.normalizerCondition_of_isNilpotent (G := P) _ (lt_of_le_of_ne le_top hne)
-    obtain ⟨⟨y, hyP⟩, hyN, hyTH⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨⟨y, hyP⟩, hyN, hyTH⟩ := _root_.exists_mem_notMem_of_lt hlt
     have hyN' : y ∈ normalizer ((K₁ ⊓ T ⊔ D₁ ⊔ conjSub z (K₁ ⊓ T ⊔ D₁) ⊔ zpowers z :
         Subgroup G) : Set G) := by
       have h : (⟨y, hyP⟩ : P) ∈ (normalizer ((K₁ ⊓ T ⊔ D₁ ⊔ conjSub z (K₁ ⊓ T ⊔ D₁) ⊔
@@ -152,13 +152,13 @@ theorem sec4WreathFalseSmall_holds :
     have hyTH' : y ∉ K₁ ⊓ T ⊔ D₁ ⊔ conjSub z (K₁ ⊓ T ⊔ D₁) ⊔ zpowers z := fun h =>
       hyTH (mem_subgroupOf.2 h)
     have hxTH : y⁻¹ * z * y ∈ K₁ ⊓ T ⊔ D₁ ⊔ conjSub z (K₁ ⊓ T ⊔ D₁) ⊔ zpowers z :=
-      (mem_normalizer_iff''.1 hyN' z).1 (mem_sup_right (mem_zpowers z))
+      (mem_normalizer_iff''.1 hyN' z).1 (Subgroup.mem_sup_right (mem_zpowers z))
     have hx2 : y⁻¹ * z * y * (y⁻¹ * z * y) = 1 := by
       calc y⁻¹ * z * y * (y⁻¹ * z * y) = y⁻¹ * (z * z) * y := by group
         _ = 1 := by rw [hzz]; group
     obtain ⟨b, hbR, hbx⟩ := hWr.exists_conj_of_not_mem hxTH (hnc y) hx2
     have hbTH : b ∈ K₁ ⊓ T ⊔ D₁ ⊔ conjSub z (K₁ ⊓ T ⊔ D₁) ⊔ zpowers z :=
-      mem_sup_left (mem_sup_left hbR)
+      Subgroup.mem_sup_left (Subgroup.mem_sup_left hbR)
     have hybC : y * b ∈ centralizer ({z} : Set G) := by
       rw [mem_centralizer_singleton_iff]
       calc y * b * z = y * (b * z * b⁻¹) * b := by group
@@ -183,7 +183,7 @@ theorem sec4WreathFalseSmall_holds :
   ·
     obtain ⟨g, hg, -, -⟩ :=
       CFSG.ComponentClassification.HarrisLit.HarrisEnd.exists_extremal_conj_of_relIndex_two
-        c.ot.std.nonab hTHp hidx le_sup_left hWr.relIndex_base (mem_sup_right (mem_zpowers z))
+        c.ot.std.nonab hTHp hidx le_sup_left hWr.relIndex_base (Subgroup.mem_sup_right (mem_zpowers z))
         hWr.not_mem (by rw [pow_two]; exact hzz)
     exact hnc g hg
 

@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.Nilpotent
 import CFSG.LocalAnalysis.SectionRank.CentralLift
 import CFSG.LocalAnalysis.SectionRank.Ccomm.NonabelianCube
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,21 +14,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type*} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
-
-private theorem exists_iterate_eq_one {S : Subgroup G} (hS : IsPGroup p S) {x : G} (hx : x ∈ S)
-    {y : G} (hy : y ∈ S) : ∃ n : ℕ, (fun z => z⁻¹ * x * z * x⁻¹)^[n] y = 1 := by
-  obtain ⟨c, hc⟩ := (Subgroup.isNilpotent_iff_lowerCentralSeries S).1 hS.isNilpotent
-  refine ⟨c, ?_⟩
-  have hmem : ∀ n, (fun z => z⁻¹ * x * z * x⁻¹)^[n] y ∈ S.lowerCentralSeries n := by
-    intro n
-    induction n with
-    | zero => simpa using hy
-    | succ n ih =>
-      rw [Function.iterate_succ_apply', Subgroup.lowerCentralSeries_succ]
-      have := Subgroup.commutator_mem_commutator (inv_mem ih) hx
-      simpa [commutatorElement_def] using this
-  have := hmem c
-  rwa [hc, Subgroup.mem_bot] at this
 
 theorem isMulCommutative_of_card_lt {H : Subgroup G} (hH : IsPGroup p H)
     (h : Nat.card H < p ^ 3) : IsMulCommutative H := by
@@ -86,10 +73,6 @@ theorem pow_eq_one_of_mem_closure {s : Set G} (hcomm : s.Pairwise Commute)
       simpa using congrArg Subtype.val (hab.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
     rw [(Commute.mul_pow hc p), iha, ihb, one_mul]
   | inv a _ iha => rw [inv_pow, iha, inv_one]
-
-omit [Finite G] hp in
-private theorem pow_eq_pow_mod {g : G} (hg : g ^ p = 1) (a : ℕ) : g ^ a = g ^ (a % p) := by
-  conv_lhs => rw [← Nat.mod_add_div a p, pow_add, pow_mul, hg, one_pow, mul_one]
 
 private theorem heis_of_rel (hp2 : p ≠ 2) {Q : Subgroup G} (hQ : IsPGroup p Q) {w y c : G}
     (hwQ : w ∈ Q) (hyQ : y ∈ Q) (hwp : w ^ p = 1) (hyp : y ^ p = 1) (hcp : c ^ p = 1)
@@ -157,7 +140,7 @@ private theorem heis_of_rel (hp2 : p ≠ 2) {Q : Subgroup G} (hQ : IsPGroup p Q)
       refine ⟨(⟨a % p, Nat.mod_lt _ hp.out.pos⟩, ⟨b % p, Nat.mod_lt _ hp.out.pos⟩,
         ⟨k % p, Nat.mod_lt _ hp.out.pos⟩), Subtype.ext ?_⟩
       change w ^ (a % p) * c ^ (b % p) * y ^ (k % p) = _
-      rw [← pow_eq_pow_mod hwp, ← pow_eq_pow_mod hcp, ← pow_eq_pow_mod hyp]
+      rw [← pow_eq_pow_mod' hwp, ← pow_eq_pow_mod' hcp, ← pow_eq_pow_mod' hyp]
     have := Nat.card_le_card_of_surjective f hf
     simpa [Nat.card_prod, pow_succ, mul_assoc] using this
   have hEp : IsPGroup p E := hQ.to_le hEQ
@@ -264,7 +247,7 @@ theorem exists_heis_of_not_commute (hp2 : p ≠ 2) {Q : Subgroup G} (hQ : IsPGro
     induction k with
     | zero => exact hxN
     | succ k ih => rw [Function.iterate_succ_apply']; exact hFN _ ih
-  have hex : ∃ n, F^[n] x = 1 := exists_iterate_eq_one hQ hyQ hxQ
+  have hex : ∃ n, F^[n] x = 1 := exists_iterate_eq_one_of_isPGroup hQ hyQ hxQ
   classical
   set m₀ := Nat.find hex with hm₀
   have hm₀1 : F^[m₀] x = 1 := Nat.find_spec hex

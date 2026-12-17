@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.P34Cfg
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -10,16 +12,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {X : Type} [Group X]
-
-theorem W_le_normalizer_of {Q W : Subgroup X} (hQW : ∀ w ∈ W, ∀ q ∈ Q, w * q * w⁻¹ ∈ Q) :
-    W ≤ normalizer (Q : Set X) := fun w hw => by
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  constructor
-  · intro ha; exact hQW w hw a ha
-  · intro ha
-    have := hQW w⁻¹ (W.inv_mem hw) _ ha
-    simpa [mul_assoc] using this
 
 theorem exists_retraction {Q W : Subgroup X}
     (hQW : ∀ w ∈ W, ∀ q ∈ Q, w * q * w⁻¹ ∈ Q) (hinf : Q ⊓ W = ⊥) :
@@ -204,10 +196,5 @@ theorem isDihedralGE8_conj {A : Subgroup X} (hA : IsDihedralGE8 A) (e : X) :
     IsDihedralGE8 (CFSG.Quasithin.conjSubgroup A e) :=
   IsDihedralGE8.of_equiv hA
     (Subgroup.equivMapOfInjective A (MulAut.conj e⁻¹).toMonoidHom (MulAut.conj e⁻¹).injective).symm
-
-theorem conjSubgroup_sup (A B : Subgroup X) (e : X) :
-    CFSG.Quasithin.conjSubgroup (A ⊔ B) e =
-      CFSG.Quasithin.conjSubgroup A e ⊔ CFSG.Quasithin.conjSubgroup B e :=
-  Subgroup.map_sup _ _ _
 
 end CFSG.GH74.GLS.C3.Layer1.P34

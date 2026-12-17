@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixSevenAltProof
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResH2A8
 public import CFSG.RankThree.PartTwo.KFacts.KS44Multiplier
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -30,7 +31,7 @@ theorem card_dvd_of_a3Case (hq : CFSG.Assembly.IsQuasisimple J) (hA : GGSixLSeve
   have hZ := card_center_dvd_two_of_a3Case hq hA
   have hQ : Nat.card (↥J ⧸ Subgroup.center ↥J) = 20160 := by
     rw [Nat.card_congr e.toEquiv]
-    exact CFSG.EvenSporadicStandard.M24Std.card_alternatingGroup_eight
+    exact card_alt8
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥J), hQ]
   exact (Nat.mul_dvd_mul_left 20160 hZ).trans (by norm_num)
 

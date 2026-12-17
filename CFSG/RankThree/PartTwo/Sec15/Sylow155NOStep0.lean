@@ -25,30 +25,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem eq_bot_of_cover_simple {T X : Type*} [Group T] [Group X] [IsSimpleGroup X]
-    (e : T ≃* X) {V E : Subgroup T} (hV : V.IsSubnormal) (hVq : CFSG.IsQuasisimple ↥V)
-    (hEp : Group.IsPerfect ↥E) (hVE : ⁅V, E⁆ = ⊥) : E = ⊥ :=
-  Proof155P.eq_bot_of_cover (ψ := MonoidHom.id X) Function.surjective_id
-    (by rw [MonoidHom.ker_id]; exact bot_le) (φ := e.symm.toMonoidHom) e.symm.surjective
-    hV hVq hEp hVE
-
-private theorem eq_bot_of_cover_quasisimple {T X : Type*} [Group T] [Group X]
-    (hX : CFSG.IsQuasisimple X) (e : T ≃* X) {V E : Subgroup T} (hV : V.IsSubnormal)
-    (hVq : CFSG.IsQuasisimple ↥V) (hEp : Group.IsPerfect ↥E) (hVE : ⁅V, E⁆ = ⊥) : E = ⊥ := by
-  obtain ⟨-, hsimple, -⟩ := hX
-  let : IsSimpleGroup (X ⧸ Subgroup.center X) := hsimple
-  exact Proof155P.eq_bot_of_cover (ψ := QuotientGroup.mk' (Subgroup.center X))
-    (QuotientGroup.mk'_surjective _) (by rw [QuotientGroup.ker_mk'])
-    (φ := e.symm.toMonoidHom) e.symm.surjective hV hVq hEp hVE
-
-private theorem eq_bot_of_cover_triple {T S : Type*} [Group T] [Group S] [IsSimpleGroup S]
-    (h : Sec4.IsTripleCover T S) {V E : Subgroup T} (hV : V.IsSubnormal)
-    (hVq : CFSG.IsQuasisimple ↥V) (hEp : Group.IsPerfect ↥E) (hVE : ⁅V, E⁆ = ⊥) : E = ⊥ := by
-  obtain ⟨-, ⟨ε⟩⟩ := h
-  obtain ⟨hψ, hk⟩ := Proof153Twin2.tripleCover_cover ε
-  exact Proof155P.eq_bot_of_cover hψ hk (φ := MonoidHom.id T) Function.surjective_id hV hVq hEp
-    hVE
-
 theorem case148Three_of_not_le
     {A L : Subgroup G} {c : G} (h : Sec14Std G A c L) (h148 : Item148 A (lB A))
     {X Y M P : Subgroup G} (hf : Proof155Wx.Facts155W A X Y M P) (hX : X ∈ thetaComponentsIn M)
@@ -143,36 +119,36 @@ theorem case148Three_of_not_le
     obtain ⟨c', hc', hdec, hL'⟩ := h2
     obtain ⟨L', hL', hcases⟩ := hL'
     rcases hcases with ⟨⟨φ⟩⟩ | ⟨-, ⟨φ⟩⟩ | ⟨p, f, e', hp, hf, -, -, hε⟩ | ⟨-, h6 | ⟨⟨φ⟩⟩⟩
-    · exact hEne (eq_bot_of_cover_quasisimple
+    · exact hEne (Proof155P.eq_bot_of_cover_quasisimple
         (Sec6.isQuasisimple_of_mem_thetaComponentsAt hL'.1) φ hVsub hVq hEperf hVE)
-    · exact hEne (eq_bot_of_cover_simple φ hVsub hVq hEperf hVE)
+    · exact hEne (Proof155P.eq_bot_of_cover_simple φ hVsub hVq hEperf hVE)
     · have : Fact p.Prime := hp
       rcases hε with ⟨⟨φ⟩⟩ | ⟨h2q, ⟨φ⟩⟩
       · have : IsSimpleGroup
             (CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField p f)) :=
           Sec19.Step1914TriProof.isSimpleGroup_projSL_three_of_field _
-        exact hEne (eq_bot_of_cover_simple φ hVsub hVq hEperf hVE)
+        exact hEne (Proof155P.eq_bot_of_cover_simple φ hVsub hVq hEperf hVE)
       · have : IsSimpleGroup (CFSG.Assembly.RankThreeEven.projSU 3 p f) :=
           Sec19.Step1914TriProof.isSimpleGroup_projSU_three_of_ne_two p f hf (by omega)
-        exact hEne (eq_bot_of_cover_simple φ hVsub hVq hEperf hVE)
-    · exact hEne (eq_bot_of_cover_triple h6 hVsub hVq hEperf hVE)
-    · exact hEne (eq_bot_of_cover_simple φ hVsub hVq hEperf hVE)
+        exact hEne (Proof155P.eq_bot_of_cover_simple φ hVsub hVq hEperf hVE)
+    · exact hEne (Proof155P.eq_bot_of_cover_triple h6 hVsub hVq hEperf hVE)
+    · exact hEne (Proof155P.eq_bot_of_cover_simple φ hVsub hVq hEperf hVE)
   ·
     obtain ⟨c', d, L', hc', hL', hJ2, hdA, hd1, hd3, hdecomp, htypes⟩ := h3
     rcases htypes with hON | hCP | hCTA | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨hp7, ⟨φ⟩⟩
-    · exact (hEne (eq_bot_of_cover_triple hON hVsub hVq hEperf hVE)).elim
+    · exact (hEne (Proof155P.eq_bot_of_cover_triple hON hVsub hVq hEperf hVE)).elim
     · exact ⟨c', d, L', hc', hL', hJ2, hdA, hd1, hd3, hdecomp, Or.inl hCP⟩
     · exact ⟨c', d, L', hc', hL', hJ2, hdA, hd1, hd3, hdecomp, Or.inr (Or.inl hCTA)⟩
     · exact ⟨c', d, L', hc', hL', hJ2, hdA, hd1, hd3, hdecomp, Or.inr (Or.inr ⟨φ⟩)⟩
-    · exact (hEne (eq_bot_of_cover_simple φ hVsub hVq hEperf hVE)).elim
+    · exact (hEne (Proof155P.eq_bot_of_cover_simple φ hVsub hVq hEperf hVE)).elim
     · have : Fact (Nat.Prime 7) := hp7
       have : IsSimpleGroup
           (CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 7 1)) :=
         Sec19.Step1914TriProof.isSimpleGroup_projSL_three_of_field _
-      exact (hEne (eq_bot_of_cover_simple φ hVsub hVq hEperf hVE)).elim
+      exact (hEne (Proof155P.eq_bot_of_cover_simple φ hVsub hVq hEperf hVE)).elim
   ·
     obtain ⟨⟨φ⟩, -, -⟩ := h4
-    exact (hEne (eq_bot_of_cover_simple φ hVsub hVq hEperf hVE)).elim
+    exact (hEne (Proof155P.eq_bot_of_cover_simple φ hVsub hVq hEperf hVE)).elim
   ·
     obtain ⟨-, -, -, n, -, -, -, hn, -, hiso, -⟩ := h5
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -180,14 +156,14 @@ theorem case148Three_of_not_le
     · have : IsSimpleGroup
           (CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 2 (3 * n))) :=
         Sec19.Step1914TriProof.isSimpleGroup_projSL_three_of_field _
-      exact (hEne (eq_bot_of_cover_simple φ hVsub hVq hEperf hVE)).elim
+      exact (hEne (Proof155P.eq_bot_of_cover_simple φ hVsub hVq hEperf hVE)).elim
     · have h2 : 2 ^ (3 * n) ≠ 2 := by
         intro h22
         have := Nat.pow_right_injective (le_refl 2) (h22.trans (pow_one 2).symm)
         omega
       have : IsSimpleGroup (CFSG.Assembly.RankThreeEven.projSU 3 2 (3 * n)) :=
         Sec19.Step1914TriProof.isSimpleGroup_projSU_three_of_ne_two 2 (3 * n) (by omega) h2
-      exact (hEne (eq_bot_of_cover_simple φ hVsub hVq hEperf hVE)).elim
+      exact (hEne (Proof155P.eq_bot_of_cover_simple φ hVsub hVq hEperf hVE)).elim
   ·
     exfalso
     obtain ⟨⟨eJ2⟩, -, -⟩ := h6

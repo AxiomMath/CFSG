@@ -4,6 +4,7 @@ import CFSG.LocalAnalysis.ComponentClassification.FooteLitSmallCentGrp
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddQ7U3Iso
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddQ7U3Levi
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddQ7U3Max
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -22,7 +23,7 @@ theorem r95_u3_eq_centralizer_of_le {F : Type} [Field F] [Finite F] {p f : ℕ} 
     (hCW : Subgroup.centralizer ({zSU hF} : Set (SU (unitaryInvolution F p f) 3)) ≤ W)
     (hU : rootU hF ≤ W → W = ⊤) (hW : W ≠ ⊤) :
     W = Subgroup.centralizer ({zSU hF} : Set (SU (unitaryInvolution F p f) 3)) := by
-  have hq2 := two_le_prime_pow_of_card hF
+  have hq2 := RankThreeTheoremC.WeakClosureHeis.psu_two_le hF
   have hC := centralizer_zSU hF hp2
   have hCW' : (embSU (unitaryInvolution F p f)).range ⊔ (tSU hF).range ≤ W := hC ▸ hCW
   have hLW : (embSU (unitaryInvolution F p f)).range ≤ W := le_sup_left.trans hCW'

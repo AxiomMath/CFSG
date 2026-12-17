@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.Griess.AxisSpectrum
 public import CFSG.Monster.Visible.Action
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -50,37 +51,21 @@ theorem symm_conj (r t : Q) : spinEquiv.symm (r⁻¹ * t * r) =
     ((map_mul spinEquiv.symm r⁻¹ t).trans
       (congrArg (· * spinEquiv.symm t) (map_inv spinEquiv.symm r))))
 
-private theorem two_eq_zero_zmod : (2 : ZMod 2) = 0 := rfl
-
-private theorem add_self_cocode (δ : Cocode) : δ + δ = 0 := by
-  rw [← two_smul (ZMod 2) δ, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-theorem spinCoord_conj (x y : SpinCoord) :
-    x⁻¹ * y * x = ⟨y.s + pair y.a x.δ + pair x.a y.δ, y.a, y.δ⟩ := by
-  ext
-  · simp only [SpinCoord.mul_s, SpinCoord.inv_s, SpinCoord.inv_δ, SpinCoord.mul_δ,
-      pair_add_right]
-    linear_combination (x.s + pair x.a x.δ) * two_eq_zero_zmod
-  · simp only [SpinCoord.mul_a, SpinCoord.inv_a]
-    rw [add_comm x.a y.a, add_assoc, add_self_C, add_zero]
-  · simp only [SpinCoord.mul_δ, SpinCoord.inv_δ]
-    rw [add_comm x.δ y.δ, add_assoc, add_self_cocode, add_zero]
-
 theorem symm_conj_rep (r : Q) (p : C × Cocode) :
     spinEquiv.symm (r⁻¹ * rep p * r) =
       ⟨pair p.1 (coordOf r).2 + pair (coordOf r).1 p.2, p.1, p.2⟩ := by
   have h2 : spinEquiv.symm (rep p) = ⟨0, p.1, p.2⟩ := spinEquiv.symm_apply_apply _
   refine (symm_conj r (rep p)).trans ?_
-  rw [h2, spinCoord_conj, zero_add]
+  rw [h2, Rep4371.spinCoord_conj, zero_add]
   rfl
 
 theorem pair_add_pair_eq_alphaS (c d : ShortIdx) :
     pair d.1.1 c.1.2 + pair c.1.1 d.1.2 = ((alphaS c d : ℤ) : ZMod 2) := by
   have h1 := bL_phi0 c.1.1 d.1.1 c.1.2 d.1.2
   have hc : phi0 (c.1.1, c.1.2) = cls (uvec c) (uvec_mem c).1 :=
-    (classOf_uvec c).symm.trans (classOf_of_mem' (uvec_mem c).1)
+    (classOf_uvec c).symm.trans (ScalarKernel.classOf_of_mem (uvec_mem c).1)
   have hd : phi0 (d.1.1, d.1.2) = cls (uvec d) (uvec_mem d).1 :=
-    (classOf_uvec d).symm.trans (classOf_of_mem' (uvec_mem d).1)
+    (classOf_uvec d).symm.trans (ScalarKernel.classOf_of_mem (uvec_mem d).1)
   rw [hc, hd, bL_cls] at h1
   rw [add_comm]
   exact h1.symm
@@ -138,7 +123,7 @@ theorem F_Kop_single {σ : ℚ} (hσ : σ * σ = 1) {c d : ShortIdx} (hcd : d �
     have hpe : pair e.1.1 c.1.2 = pair d.1.1 c.1.2 := by
       rw [he, Prod.fst_add, pair_add_left, pair_eq_zero_of_isShortCoord c.2, zero_add]
     have hss : (2 * σ * sgn (pair d.1.1 c.1.2)) * (2 * σ * sgn (pair d.1.1 c.1.2)) = 4 := by
-      have := sgn_sq (pair d.1.1 c.1.2)
+      have := CFSG.Monster.sgn_mul_self (pair d.1.1 c.1.2)
       linear_combination 4 * sgn (pair d.1.1 c.1.2) ^ 2 * hσ + 4 * this
     have k1 := Kop_single_of_eq_add σ he
     have k2 := Kop_single_of_eq_add σ he'
@@ -174,7 +159,7 @@ theorem thetaX_rhoPair_eq {r : Q} (hr : IsShortCoord (coordOf r)) {x : SpaceX}
     (hx : x (shortCls hr) = 0) :
     thetaX (rhoPair r) x =
       x - (16 / 217 : ℚ) • axisCubic (Kop (sgn (centralCoord r)) (shortCls hr)) x := by
-  have hσ := sgn_sq (centralCoord r)
+  have hσ := CFSG.Monster.sgn_mul_self (centralCoord r)
   have hdec : x = ∑ d, x d • (Pi.single d 1 : SpaceX) := by
     funext e
     simp [Finset.sum_apply, Pi.single_apply]

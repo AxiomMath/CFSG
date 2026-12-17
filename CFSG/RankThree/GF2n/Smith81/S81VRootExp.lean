@@ -18,23 +18,23 @@ variable {K : Type} [Field K] [Fintype K] [CharP K 2] {V : Type} [AddCommGroup V
 
 @[expose] def bitSum {f : ℕ} (B : Finset (Fin f)) : ℕ := ∑ r ∈ B, 2 ^ (r : ℕ)
 
-private theorem bitSum_map {f : ℕ} (B : Finset (Fin f)) :
+public theorem bitSum_map {f : ℕ} (B : Finset (Fin f)) :
     bitSum B = ∑ k ∈ B.map Fin.valEmbedding, (2 : ℕ) ^ k :=
   (Finset.sum_map B Fin.valEmbedding (fun k : ℕ => (2 : ℕ) ^ k)).symm
 
-private theorem bitSum_injective {f : ℕ} : Function.Injective (bitSum (f := f)) := by
+public theorem bitSum_injective {f : ℕ} : Function.Injective (bitSum (f := f)) := by
   intro B C h
   rw [bitSum_map, bitSum_map] at h
   exact Finset.map_injective Fin.valEmbedding (Finset.geomSum_injective le_rfl h)
 
-private theorem bitSum_lt {f : ℕ} (B : Finset (Fin f)) : bitSum B < 2 ^ f := by
+public theorem bitSum_lt {f : ℕ} (B : Finset (Fin f)) : bitSum B < 2 ^ f := by
   rw [bitSum_map]
   refine Nat.geomSum_lt (by norm_num) ?_
   intro k hk
   obtain ⟨r, -, rfl⟩ := Finset.mem_map.1 hk
   exact r.isLt
 
-private theorem bitSum_empty {f : ℕ} : bitSum (∅ : Finset (Fin f)) = 0 := by
+public theorem bitSum_empty {f : ℕ} : bitSum (∅ : Finset (Fin f)) = 0 := by
   simp [bitSum]
 
 private theorem image_bitSum (f : ℕ) :

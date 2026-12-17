@@ -40,9 +40,6 @@ abbrev levTwoS3b_e8_sideOK (m s : ℕ) : Prop :=
     levTwoS3b_ipf (levTwoS3b_roots.getD i.val []) (levTwoS3b_roots.getD j.val []) ≠ 0 →
     s.testBit j.val = true)
 
-theorem levTwoS3b_e8_roots_nodup : levTwoS3b_roots.Nodup := by
-  simpa [levTwoS3b_roots] using nodup_artifactRoots Tag.E8
-
 theorem levTwoS3b_e8_getD_inj {i j : ℕ} (hi : i < 240)
     (hj : j < 240) (h : levTwoS3b_roots.getD i [] = levTwoS3b_roots.getD j []) : i = j := by
   have hlen : levTwoS3b_roots.length = 240 := levTwoS3b_e8_roots_length240
@@ -52,7 +49,7 @@ theorem levTwoS3b_e8_getD_inj {i j : ℕ} (hi : i < 240)
     rw [← List.getD_eq_getElem levTwoS3b_roots [] hi',
       ← List.getD_eq_getElem levTwoS3b_roots [] hj']
     exact h
-  exact (List.Nodup.getElem_inj levTwoS3b_e8_roots_nodup).mp h'
+  exact (List.Nodup.getElem_inj levTwoS3b_e8_hnodup).mp h'
 
 theorem levTwoS3b_e8_not_irred_of_sideOK {m s : ℕ}
     (h : levTwoS3b_e8_sideOK m s) : ¬ levTwoS3b_e8_irred m := by

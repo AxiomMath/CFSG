@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.P21O10
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -13,41 +15,13 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem eq_zero_or_one (hK : Nat.card K = 2) (x : K) : x = 0 ∨ x = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  have h2 : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card, hK]
-  have h := FiniteField.pow_card x
-  rw [h2] at h
-  have : x * (x - 1) = 0 := by linear_combination h
-  rcases mul_eq_zero.1 this with h0 | h1
-  · exact Or.inl h0
-  · exact Or.inr (sub_eq_zero.1 h1)
-
-theorem units_eq_one (hK : Nat.card K = 2) (c : Kˣ) : c = 1 := by
-  rcases eq_zero_or_one hK (c : K) with h | h
-  · exact absurd h c.ne_zero
-  · exact Units.ext h
-
-theorem ringEquiv_apply (hK : Nat.card K = 2) (σ : K ≃+* K) (x : K) : σ x = x := by
-  rcases eq_zero_or_one hK x with rfl | rfl
-  · exact map_zero σ
-  · exact map_one σ
-
-theorem scalars_eq_bot (hK : Nat.card K = 2) (n : ℕ) : scalars n K = ⊥ := by
-  rw [eq_bot_iff]
-  rintro A ⟨c, -, hA⟩
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [hA, units_eq_one hK c]
-  simp
-
 noncomputable def eSL (hK : Nat.card K = 2) (n : ℕ) :
     projectiveSL n K ≃* SpecialLinearGroup (Fin n) K :=
   (QuotientGroup.quotientMulEquivOfEq (scalars_eq_bot hK n)).trans QuotientGroup.quotientBot
 
 theorem det_eq_one (hK : Nat.card K = 2) {n : ℕ} (A : GL (Fin n) K) :
     (A : Matrix (Fin n) (Fin n) K).det = 1 := by
-  have := congrArg (fun u : Kˣ => (u : K)) (units_eq_one hK (Matrix.GeneralLinearGroup.det A))
+  have := congrArg (fun u : Kˣ => (u : K)) (unit_eq_one_of_card_two hK (Matrix.GeneralLinearGroup.det A))
   simpa using this
 
 theorem charTwo (hK : Nat.card K = 2) : CharP K 2 := by
@@ -82,7 +56,7 @@ theorem rep_injective : Function.Injective (rep (K := K)) := by
   apply Subtype.ext
   apply Matrix.toLin'.injective
   refine LinearMap.ext fun v => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   have := congrArg (fun T => T v) hgh
   simpa [rep] using this
 

@@ -13,7 +13,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearMonomial
 public import CFSG.Mathlib.FieldTheory.InfiniteUnitPowers
 public import TauCeti.Algebra.AlgebraicGroup.ConstantGroup.Points
 public import TauCeti.Algebra.AlgebraicGroup.DiagonalizableGroup.ClosedSubgroup
-public import TauCeti.Algebra.AlgebraicGroup.GeneralLinear.Conjugation
+public import TauCeti.Algebra.AlgebraicGroup.GeneralLinear.Conjugation.Basic
 public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Points.Equalizer
 public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Quotient.Kernel.Finiteness
 public import TauCeti.Algebra.Coalgebra.Comodule.MatrixCoefficient.ChangeBasis
@@ -21,6 +21,7 @@ public import TauCeti.LinearAlgebra.Matrix.Rank
 public import TauCeti.RingTheory.FiniteType.Tensor.PointSeparation
 public import TauCeti.RingTheory.Polynomial.Binomial.Basis
 public import TauCeti.RingTheory.TensorProduct.PointSeparation
+import CFSG.Mathlib.Algebra.Field.TransferInstance
 
 public noncomputable section
 
@@ -62,7 +63,7 @@ theorem eigenWeight_le_weightSpace [Infinite k] (l : M →ₐc[k] LaurentPolynom
       intro h
       apply hn
       rw [← ofAdd_toAdd n, show Multiplicative.toAdd n = m by omega]
-    obtain ⟨t, ht⟩ := CFSG.MonoidAlgebra.exists_zpow_ne_one_of_infinite (k := k) hne
+    obtain ⟨t, ht⟩ := exists_units_zpow_ne_one (k := k) hne
     have h1 := weightProj_basePointsRepresentation_pointsHom l t n v
     rw [hv t, map_smul] at h1
     have ht' : (t : k) ^ m ≠ (t : k) ^ Multiplicative.toAdd n := by
@@ -96,7 +97,7 @@ theorem exists_mem_weightSpace_of_forall_pointsHom_mem_span [Infinite k]
   · exact ⟨0, h0 ▸ Submodule.zero_mem _⟩
   obtain ⟨f, hfW, hfsum⟩ := exists_finsupp_mem_weightSpace l ω
   obtain ⟨n, hn⟩ : f.support.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty, Ne, Finsupp.support_eq_empty]
+    rw [← Finset.ne_empty_iff_nonempty, Ne, Finsupp.support_eq_empty]
     rintro rfl
     exact h0 (by rw [← hfsum, Finsupp.sum_zero_index])
   have hfn : weightProj W l n ω ≠ 0 := by
@@ -177,11 +178,8 @@ theorem weightProj_basePointsRepresentation_of_mem_unipotent (l : M →ₐc[k] L
       sub_self]
   have hcoeff : ∀ n : ℤ, p.coeff n = if n = m - m' then c else 0 := by
     intro n
-    rw [hp, ← LaurentPolynomial.single_eq_C_mul_T, AddMonoidAlgebra.coeff_single,
-      Finsupp.single_apply]
-    by_cases hn : n = m - m'
-    · rw [ite_eq_left hn, ite_eq_left hn.symm]
-    · rw [ite_eq_right hn, ite_eq_right (Ne.symm hn)]
+    rw [hp, ← LaurentPolynomial.single_eq_C_mul_T, AddMonoidAlgebra.coeff_single]
+    exact Finsupp.single_apply
   by_cases hmm : m = m'
   · subst hmm
     rw [ite_eq_left rfl]

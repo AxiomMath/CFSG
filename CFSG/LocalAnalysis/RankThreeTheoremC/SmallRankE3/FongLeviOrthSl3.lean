@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLeviBlocksGen
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLeviSL4
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicLeviSubOMBlocks
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -29,7 +32,7 @@ theorem orth8_orthogonal_zero_eq_one {F : Type} [Field F] [Finite F] [CharP F 2]
   rcases (Nat.Prime.dvd_mul hp).1 hdvd with h2 | h2
   · have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h2
     omega
-  · exact hpq (h2.trans (orthMinus_add_one_dvd_sq_sub_one _))
+  · exact hpq (h2.trans (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd _))
 
 theorem orth8_mem_orthogonalGroup_zero_of_mem_commutator {F : Type} [Field F] [Finite F]
     [CharP F 2] {b c : F}
@@ -43,13 +46,6 @@ theorem orth8_mem_orthogonalGroup_zero_of_mem_commutator {F : Type} [Field F] [F
     exact mul_mem (mul_mem (mul_mem hg hh) (inv_mem hg)) (inv_mem hh)
   exact hle hx
 
-theorem orth8_orthResDer_zero_mul_comm {F : Type} [Field F] [Finite F] [CharP F 2] {b c : F}
-    (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) (x y : ↥(orthResDer F b c 0)) : x * y = y * x := by
-  set e := orthMinusCommutatorCongr (minusTailZeroIsometry (b := b) (c := c))
-  refine e.injective ?_
-  rw [map_mul, map_mul]
-  exact Subtype.ext (commute_of_mem_commutator_minusTailForm hirr (e x).2 (e y).2)
-
 theorem orth8_orthResDer_eq_zero_facts {F : Type} [Field F] [Finite F] [CharP F 2] {b c : F}
     (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (hpq : ¬ p ∣ Nat.card F ^ 2 - 1) {m : ℕ} (hm : m = 0) :
@@ -57,7 +53,7 @@ theorem orth8_orthResDer_eq_zero_facts {F : Type} [Field F] [Finite F] [CharP F 
       ∀ x ∈ orthResDer F b c m, x ^ p = 1 → x = 1 := by
   subst hm
   refine ⟨fun x hx x' hx' => ?_, fun x hx hxp => ?_⟩
-  · exact congrArg Subtype.val (orth8_orthResDer_zero_mul_comm hirr ⟨x, hx⟩ ⟨x', hx'⟩)
+  · exact congrArg Subtype.val (LeviBlock.comm_orthResDer_zero hirr ⟨x, hx⟩ ⟨x', hx'⟩)
   · have hxO := orth8_mem_orthogonalGroup_zero_of_mem_commutator hx
     have hy : (⟨x, hxO⟩ : ↥(TauCeti.QuadraticMap.orthogonalGroup
         (quadTail 0 (minusTailForm F b c)))) = 1 := by

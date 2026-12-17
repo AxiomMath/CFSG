@@ -5,6 +5,7 @@ public import CFSG.RankThree.GroupTheory.SteinbergCEExtraspecialMinusModule
 public import CFSG.RankThree.PartOne.S9.OddCore.TorsionBridge
 public import CFSG.RankThree.PartOne.S9.QD32.Basic
 public import CFSG.RankThree.GroupTheory.SteinbergCESmallBinaryOrbitCounts
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -60,12 +61,6 @@ theorem rep_eq_neg_one_of_central_involution {ρ : Representation K Γ W} (hρ :
 
 end Irreducible
 
-theorem two_ne_zero_zmod {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) : (2 : ZMod q) ≠ 0 := by
-  intro h
-  have h1 : ((2 : ℕ) : ZMod q) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h1
-  exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp h1)
-
 section Group
 
 variable {S A : Type*} [Group S] [Group A] {φ : A →* MulAut S}
@@ -90,7 +85,7 @@ theorem inr_central {b : A} (hbφ : ∀ s : S, φ b s = s) (hbc : ∀ a : A, a *
 
 theorem aut_fixes_center_generator {z : S} (hz2 : orderOf z = 2)
     (hz : Subgroup.center S = Subgroup.zpowers z) (α : MulAut S) : α z = z := by
-  have hc : α z ∈ Subgroup.center S := QD32Facts.aut_mem_center α (hz ▸ Subgroup.mem_zpowers z)
+  have hc : α z ∈ Subgroup.center S := mulAut_mem_center α (hz ▸ Subgroup.mem_zpowers z)
   rw [hz, SteinbergBY.mem_zpowers_of_orderOf_eq_two hz2] at hc
   rcases hc with h | h
   · exfalso
@@ -145,7 +140,7 @@ theorem exists_fixed_two_qd32 (e : S ≃* QD32) (hK : (2 : K) ≠ 0)
     ∃ s : S, s ≠ 1 ∧ 2 ≤ Module.finrank K (Module.End.eigenspace (ρ (inl s)) 1) := by
   obtain ⟨hcardQ, hextQ, -⟩ := SteinbergBY.quaternion_dihedral_extraspecial_involution_generation
   have hext : IsExtraspecialPGroup 2 S :=
-    Torsion37.isExtraspecialPGroup_of_mulEquiv e.symm hextQ
+    FixedRank36.isExtraspecialPGroup_of_equiv e.symm hextQ
   have hcard : Nat.card S = 2 ^ (1 + 2 * 2) := by
     rw [Nat.card_congr e.toEquiv, hcardQ]
     norm_num

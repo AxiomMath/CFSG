@@ -10,21 +10,12 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
 
-private lemma gamma_oddA8_elem2_mul_self (u : Elem2 2) : u * u = 1 := by
-  apply Multiplicative.ext
-  rw [toAdd_mul]
-  funext i
-  change u.toAdd i + u.toAdd i = (0 : ZMod 2)
-  have h2 : (2 : ZMod 2) = 0 := ZMod.natCast_self 2
-  calc u.toAdd i + u.toAdd i = (2 : ZMod 2) * u.toAdd i := by ring
-    _ = 0 := by rw [h2, zero_mul]
-
 private lemma gamma_oddA8_pair_sq_one {x : Elem2 2 × alternatingGroup (Fin 8)}
     (hx : x.2 = 1) : x * x = 1 := by
   have hxe : x = (x.1, (1 : alternatingGroup (Fin 8))) := by
     ext <;> simp [hx]
   rw [hxe]
-  ext <;> simp [gamma_oddA8_elem2_mul_self]
+  ext <;> simp [elem2_sq]
 
 private lemma gamma_oddA8_centralizer_dvd {K : Type} [Group K] [Finite K]
     (f : K →* Equiv.Perm (Fin 8)) (hf : Function.Injective f) (hodd : Odd (Nat.card K)) :

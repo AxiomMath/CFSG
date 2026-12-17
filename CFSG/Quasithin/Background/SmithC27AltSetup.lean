@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.C124AsmBuild
 public import CFSG.Quasithin.Background.C124YZActOdd
 public import CFSG.Quasithin.Background.SmithC27Perm
 public import CFSG.Quasithin.Background.C124YZJR
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -53,11 +55,6 @@ theorem mem_swapGroupOf {z : Perm Ω} {hz : z * z = 1} {g : Perm Ω} :
     g ∈ swapGroupOf z hz ↔ ∀ x, g x = x ∨ g x = z x := Iff.rfl
 
 omit [DecidableEq Ω] in
-theorem apply_apply_of_mul_self {z : Perm Ω} (hz : z * z = 1) (x : Ω) : z (z x) = x := by
-  have := congrArg (fun p : Perm Ω => p x) hz
-  simpa using this
-
-omit [DecidableEq Ω] in
 theorem map_conj_swapGroupOf {z : Perm Ω} (hz : z * z = 1) (σ : Perm Ω)
     (hz' : σ * z * σ⁻¹ * (σ * z * σ⁻¹) = 1) :
     (swapGroupOf z hz).map (MulAut.conj σ).toMonoidHom = swapGroupOf (σ * z * σ⁻¹) hz' := by
@@ -88,9 +85,9 @@ variable [Fintype Ω]
 theorem exists_eq_swapGroupOf {D : Subgroup (Perm Ω)} (hsw : C124.YZ.IsSwapGroup D)
     (hp : IsPGroup 2 D) : ∃ (z : Perm Ω) (hz : z * z = 1), z ∈ D ∧ D = swapGroupOf z hz := by
   classical
-  obtain ⟨z, hzD, hmax⟩ : ∃ z ∈ D, ∀ g ∈ D, g.support.card ≤ z.support.card := by
+  obtain ⟨z, hzD, hmax⟩ : ∃ z ∈ D, ∀ g ∈ D, g.supportFinset.card ≤ z.supportFinset.card := by
     obtain ⟨z, hz, hmax⟩ := Finset.exists_max_image (Finset.univ.filter (· ∈ D))
-      (fun g : Perm Ω => g.support.card) ⟨1, by simp⟩
+      (fun g : Perm Ω => g.supportFinset.card) ⟨1, by simp⟩
     exact ⟨z, by simpa using hz, fun g hg => hmax g (by simpa using hg)⟩
   have hzz : ∀ x, z (z x) = x := by
     intro x
@@ -121,27 +118,27 @@ theorem exists_eq_swapGroupOf {D : Subgroup (Perm Ω)} (hsw : C124.YZ.IsSwapGrou
             _ = z x := by rw [← h3]
             _ = x := hzx
         have hD' : z * swap x (g x) ∈ D := D.mul_mem hzD hs
-        have hsub : insert x (insert (g x) z.support) ⊆ (z * swap x (g x)).support := by
+        have hsub : insert x (insert (g x) z.supportFinset) ⊆ (z * swap x (g x)).supportFinset := by
           intro w hw
           rw [Finset.mem_insert, Finset.mem_insert] at hw
-          rw [Perm.mem_support, Perm.mul_apply]
+          rw [Perm.mem_supportFinset_iff, Perm.mul_apply]
           rcases hw with rfl | rfl | hw
           · rw [swap_apply_left, hzy]
             exact hgx
           · rw [swap_apply_right, hzx]
             exact Ne.symm hgx
-          · have hwz : z w ≠ w := Perm.mem_support.1 hw
+          · have hwz : z w ≠ w := Perm.mem_supportFinset_iff.1 hw
             have hwx : w ≠ x := fun e => hwz (e ▸ hzx)
             have hwy : w ≠ g x := fun e => hwz (e ▸ hzy)
             rw [swap_apply_of_ne_of_ne hwx hwy]
             exact hwz
-        have hxn : x ∉ insert (g x) z.support := by
-          rw [Finset.mem_insert, Perm.mem_support]
+        have hxn : x ∉ insert (g x) z.supportFinset := by
+          rw [Finset.mem_insert, Perm.mem_supportFinset_iff]
           rintro (h | h)
           · exact hgx h.symm
           · exact h hzx
-        have hyn : g x ∉ z.support := by
-          rw [Perm.mem_support]
+        have hyn : g x ∉ z.supportFinset := by
+          rw [Perm.mem_supportFinset_iff]
           exact fun h => h hzy
         have hc := Finset.card_le_card hsub
         rw [Finset.card_insert_of_notMem hxn, Finset.card_insert_of_notMem hyn] at hc
@@ -199,7 +196,7 @@ theorem normalizer_swapGroupOf {z : Perm Ω} (hz : z * z = 1) :
   rw [swapGroupOf_eq_closure, normalizer_closure_swapsOf (apply_apply_of_mul_self hz)]
 
 theorem cycleType_of_mul_self {z : Perm Ω} (hz : z * z = 1) :
-    z.cycleType = Multiset.replicate (z.support.card / 2) 2 := by
+    z.cycleType = Multiset.replicate (z.supportFinset.card / 2) 2 := by
   have h2 : ∀ a ∈ z.cycleType, a = 2 := by
     intro a ha
     have h1 : a ∣ orderOf z := Perm.dvd_of_mem_cycleType ha
@@ -217,7 +214,7 @@ theorem cycleType_of_mul_self {z : Perm Ω} (hz : z * z = 1) :
   omega
 
 theorem exists_conj_of_mul_self {z w : Perm Ω} (hz : z * z = 1) (hw : w * w = 1)
-    (hc : z.support.card = w.support.card) : ∃ σ : Perm Ω, σ * z * σ⁻¹ = w := by
+    (hc : z.supportFinset.card = w.supportFinset.card) : ∃ σ : Perm Ω, σ * z * σ⁻¹ = w := by
   have : IsConj z w := by
     rw [Perm.isConj_iff_cycleType_eq, cycleType_of_mul_self hz, cycleType_of_mul_self hw, hc]
   exact isConj_iff.1 this
@@ -312,7 +309,7 @@ theorem isAltQuotient_of_surj {K : Subgroup G} {m : ℕ} (hm : m = 5 ∨ m = 7)
   refine ⟨α, hα, ?_⟩
   rw [hker, oTwoZIn_eq_of_center_eq_bot hZ]
   ext y
-  rw [Subgroup.mem_subgroupOf, mem_pCore_iff_mem_pCoreOf]
+  rw [Subgroup.mem_subgroupOf, szN4_mem_pCore_iff]
 
 end AltQuot
 
@@ -369,10 +366,10 @@ theorem transport_odd_ker (E : Entry X T V L R m hV) (hodd : Odd m) (hm5 : 5 ≤
     have h2 : β₁ u = 1 := (dmEquivCore hodd).map_eq_one_iff.1 h1
     have h3 := (hβ₀k u).1 h2
     have h4 : g (u : IntMod V hV) ∈ fixV (autI hV L) ⊓ commV (autI hV L) :=
-      ⟨apply_mem_fixV (hXsN hg) h3.1, hu⟩
+      ⟨fixV_apply_mem_of_mem_normalizer (hXsN hg) h3.1, hu⟩
     exact (dmEquivCore hodd).map_eq_one_iff.2 ((hβ₀k _).2 h4)
   obtain ⟨ι, hι, hιπ, hβe⟩ := exists_embedding_of_normalizer hLsXs (commV (autI hV L))
-    (fun g hg u hu => apply_mem_commV (hXsN hg) hu)
+    (fun g hg u hu => commV_apply_mem_of_mem_normalizer (hXsN hg) hu)
     (act := G6.coreAct m)
     (fun ρ hρ => G64.symCore_faithful (by omega) ρ fun x hx => by
       have := hρ ⟨x, hx⟩
@@ -401,17 +398,17 @@ noncomputable abbrev starOf (R K A : Subgroup G) : Subgroup (MulAut (Wc R K)) :=
   autI (isElemAbelian_omegaOneCenterOf _) A
 
 theorem stdInv_facts_five {k : ℕ} (hk1 : 1 ≤ k) (hk : 2 * k ≤ 5) :
-    stdInv 5 k * stdInv 5 k = 1 ∧ (stdInv 5 k).support.card = 2 * k := by
+    stdInv 5 k * stdInv 5 k = 1 ∧ (stdInv 5 k).supportFinset.card = 2 * k := by
   have hk3 : k ≤ 2 := by omega
   interval_cases k <;> decide
 
 theorem stdInv_facts_seven {k : ℕ} (hk1 : 1 ≤ k) (hk : 2 * k ≤ 7) :
-    stdInv 7 k * stdInv 7 k = 1 ∧ (stdInv 7 k).support.card = 2 * k := by
+    stdInv 7 k * stdInv 7 k = 1 ∧ (stdInv 7 k).supportFinset.card = 2 * k := by
   have hk3 : k ≤ 3 := by omega
   interval_cases k <;> decide
 
 theorem stdInv_facts {n : ℕ} [NeZero n] (hn : n = 5 ∨ n = 7) {k : ℕ} (hk1 : 1 ≤ k)
-    (hk : 2 * k ≤ n) : stdInv n k * stdInv n k = 1 ∧ (stdInv n k).support.card = 2 * k := by
+    (hk : 2 * k ≤ n) : stdInv n k * stdInv n k = 1 ∧ (stdInv n k).supportFinset.card = 2 * k := by
   rcases hn with rfl | rfl
   · exact stdInv_facts_five hk1 hk
   · exact stdInv_facts_seven hk1 hk
@@ -466,7 +463,7 @@ theorem exists_altCtx {H R M K : Subgroup G} (h : Hyp27 H R M K) {n : ℕ} [NeZe
     rw [h0, Subgroup.mem_bot] at h1
     have := hι₀ (h1.trans (map_one ι₀).symm)
     exact Subgroup.mem_bot.2 (congrArg Subtype.val this)
-  set k := z.support.card / 2 with hk
+  set k := z.supportFinset.card / 2 with hk
   have hzc := cycleType_of_mul_self hz
   have hsum := Perm.sum_cycleType z
   rw [hzc, Multiset.sum_replicate, smul_eq_mul] at hsum
@@ -478,12 +475,12 @@ theorem exists_altCtx {H R M K : Subgroup G} (h : Hyp27 H R M K) {n : ℕ} [NeZe
     rw [Subgroup.mem_bot]
     exact Equiv.ext fun x => (hg x).elim id id
   have hk1 : 1 ≤ k := by
-    have h1 : 0 < z.support.card :=
-      Finset.card_pos.2 (Finset.nonempty_iff_ne_empty.2 fun h0 =>
-        hz1 (Perm.support_eq_empty_iff.1 h0))
+    have h1 : 0 < z.supportFinset.card :=
+      Finset.card_pos.2 (Finset.ne_empty_iff_nonempty.1 fun h0 =>
+        hz1 (Perm.supportFinset_eq_empty_iff.1 h0))
     omega
   have hkn : 2 * k ≤ n := by
-    have h1 : z.support.card ≤ n := (Finset.card_le_univ _).trans (by simp)
+    have h1 : z.supportFinset.card ≤ n := (Finset.card_le_univ _).trans (by simp)
     omega
   obtain ⟨hstd2, hstdc⟩ := stdInv_facts hn hk1 hkn
   obtain ⟨σ, hσ⟩ := exists_conj_of_mul_self hz hstd2 (by rw [hstdc]; omega)
@@ -594,12 +591,6 @@ section CtxFacts
 
 open C124 C124.YZ
 
-theorem fin_zero_ne_one {n : ℕ} [NeZero n] (hn : 2 ≤ n) : (0 : Fin n) ≠ 1 := by
-  intro h
-  have := congrArg Fin.val h
-  rw [Fin.val_zero, Fin.val_one', Nat.mod_eq_of_lt (by omega)] at this
-  omega
-
 theorem swap_mem_std_five {k : ℕ} (hk1 : 1 ≤ k) (hk : 2 * k ≤ 5) :
     ∀ x : Fin 5, swap 0 1 x = x ∨ swap 0 1 x = stdInv 5 k x := by
   have hk3 : k ≤ 2 := by omega
@@ -697,13 +688,6 @@ section SylowMap
 
 variable {A : Type*} [Group A] {B : Type*} [Group B]
 
-theorem isSylowTwoOf_of_le_of_le'' {P Z Y : Subgroup A} (hP : IsSylowTwoOf P Y) (hPZ : P ≤ Z)
-    (hZY : Z ≤ Y) : IsSylowTwoOf P Z := by
-  refine ⟨hPZ, hP.2.1, fun hdvd => hP.2.2 ?_⟩
-  have h1 := Subgroup.relIndex_mul_relIndex P Z Y hPZ hZY
-  have h2 : 2 ∣ P.relIndex Y := by rw [← h1]; exact Dvd.dvd.mul_right hdvd _
-  exact h2
-
 theorem isSylowTwoOf_map' (φ : A →* B) {S Y : Subgroup A} (h : IsSylowTwoOf S Y) :
     IsSylowTwoOf (S.map φ) (Y.map φ) := by
   refine ⟨Subgroup.map_mono h.1, h.2.1.map φ, fun hd => h.2.2 ?_⟩
@@ -722,19 +706,6 @@ theorem isSylowTwoOf_map' (φ : A →* B) {S Y : Subgroup A} (h : IsSylowTwoOf S
       exact ⟨⟨y, h.1 hyS⟩, hyS, rfl⟩
   rw [← hmap] at hd
   exact hd.trans (Subgroup.index_map_dvd _ hψ)
-
-theorem map_conjClosure' (φ : A →* B) (Z Y : Subgroup A) :
-    (conjClosure Z Y).map φ = conjClosure (Z.map φ) (Y.map φ) := by
-  apply le_antisymm
-  · rw [Subgroup.map_le_iff_le_comap]
-    refine conjClosure_le fun h hh z hz => ?_
-    show φ (h * z * h⁻¹) ∈ conjClosure (Z.map φ) (Y.map φ)
-    rw [map_mul, map_mul, map_inv]
-    exact mem_conjClosure (Subgroup.mem_map_of_mem φ hh) (Subgroup.mem_map_of_mem φ hz)
-  · refine conjClosure_le fun h' hh' z' hz' => ?_
-    obtain ⟨h, hh, rfl⟩ := hh'
-    obtain ⟨z, hz, rfl⟩ := hz'
-    exact ⟨h * z * h⁻¹, mem_conjClosure hh hz, by simp⟩
 
 end SylowMap
 
@@ -778,20 +749,10 @@ theorem bar_eq {A : Subgroup G} (hA : A ≤ K ⊔ R) : C.bar A = (A.subgroupOf (
 end AltCtx
 
 omit [Finite G] [NeZero n] in
-theorem isSylowTwoOf_subgroupOf {S Y X : Subgroup G} (h : IsSylowTwoOf S Y) (hYX : Y ≤ X) :
-    IsSylowTwoOf (S.subgroupOf X) (Y.subgroupOf X) := by
-  refine ⟨fun x hx => h.1 hx, ?_, ?_⟩
-  · exact h.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe (h.1.trans hYX)).symm
-  · have h1 : ((S.subgroupOf X).subgroupOf (Y.subgroupOf X)).index = (S.subgroupOf Y).index :=
-      Subgroup.relIndex_subgroupOf hYX
-    rw [h1]
-    exact h.2.2
-
-omit [Finite G] [NeZero n] in
 theorem conjClosure_subgroupOf {Z Y X : Subgroup G} (hZ : Z ≤ X) (hY : Y ≤ X) :
     (conjClosure Z Y).subgroupOf X = conjClosure (Z.subgroupOf X) (Y.subgroupOf X) := by
   apply Subgroup.map_injective X.subtype_injective
-  rw [map_conjClosure', Subgroup.map_subgroupOf_eq_of_le hZ, Subgroup.map_subgroupOf_eq_of_le hY,
+  rw [A3.map_conjClosure, Subgroup.map_subgroupOf_eq_of_le hZ, Subgroup.map_subgroupOf_eq_of_le hY,
     Subgroup.map_subgroupOf_eq_of_le]
   exact conjClosure_le fun h hh z hz => X.mul_mem (X.mul_mem (hY hh) (hZ hz)) (X.inv_mem (hY hh))
 
@@ -812,8 +773,8 @@ theorem sylow_closure :
   have h1 : IsSylowTwoOf R (conjClosure R (M ⊓ K)) :=
     isSylowTwoOf_of_le_of_le'' C.hyp.hyp.sylow (le_conjClosure R _)
       (conjClosure_mono le_rfl inf_le_left)
-  have h2 := isSylowTwoOf_map' C.φ (isSylowTwoOf_subgroupOf h1 hCX)
-  rw [conjClosure_subgroupOf hRX MK_le, map_conjClosure'] at h2
+  have h2 := isSylowTwoOf_map' C.φ (AGLEmbedding.AscEightFive.isSylowTwoOf_subgroupOf h1 hCX)
+  rw [conjClosure_subgroupOf hRX MK_le, A3.map_conjClosure] at h2
   rw [C.bar_eq hRX, C.bar_eq MK_le]
   exact h2
 
@@ -936,7 +897,7 @@ theorem sylow_iff : IsSylowTwoOf R (K ⊔ R) ↔ IsSylowTwoOf (C.bar R) ⊤ := b
     exact C.surj
   constructor
   · intro h
-    have h1 := isSylowTwoOf_map' C.ι (isSylowTwoOf_subgroupOf h le_rfl)
+    have h1 := isSylowTwoOf_map' C.ι (AGLEmbedding.AscEightFive.isSylowTwoOf_subgroupOf h le_rfl)
     rw [Subgroup.subgroupOf_self, htop] at h1
     exact h1
   · intro h
@@ -977,7 +938,7 @@ theorem isSylowTwoOf_Bmap_iff {W : Type} [CommGroup W] {m : ℕ} {Xs : Subgroup 
     IsSylowTwoOf S Y ↔ IsSylowTwoOf (Bmap ι S) (Bmap ι Y) := by
   constructor
   · intro h
-    exact isSylowTwoOf_map' ι (isSylowTwoOf_subgroupOf h hY)
+    exact isSylowTwoOf_map' ι (AGLEmbedding.AscEightFive.isSylowTwoOf_subgroupOf h hY)
   · intro h
     let e : ↥Xs ≃* Perm (Fin m) := MulEquiv.ofBijective ι hι
     have h1 := isSylowTwoOf_map' e.symm.toMonoidHom h

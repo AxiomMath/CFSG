@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -52,51 +58,6 @@ section Map
 
 variable (Φ : G ≃* G')
 
-theorem map_inf_mulEquiv (A B : Subgroup G) :
-    (A ⊓ B).map Φ.toMonoidHom = A.map Φ.toMonoidHom ⊓ B.map Φ.toMonoidHom := by
-  ext x
-  simp only [Subgroup.mem_map_equiv, Subgroup.mem_inf]
-
-theorem map_centralizer_set (S : Set G) :
-    (centralizer S).map Φ.toMonoidHom = centralizer (Φ '' S) := by
-  ext x
-  rw [Subgroup.mem_map_equiv, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · rintro h _ ⟨s, hs, rfl⟩
-    have := h s hs
-    apply Φ.symm.injective
-    simpa using this
-  · intro h s hs
-    have := h (Φ s) ⟨s, hs, rfl⟩
-    apply Φ.injective
-    simpa using this
-
-theorem map_centralizer_subgroup (S : Subgroup G) :
-    (centralizer (S : Set G)).map Φ.toMonoidHom =
-      centralizer ((S.map Φ.toMonoidHom : Subgroup G') : Set G') := by
-  rw [map_centralizer_set, Subgroup.coe_map]
-  rfl
-
-theorem map_centralizer_singleton (w : G) :
-    (centralizer {w}).map Φ.toMonoidHom = centralizer {Φ w} := by
-  rw [map_centralizer_set, Set.image_singleton]
-
-theorem map_zpowers_mulEquiv (w : G) : (zpowers w).map Φ.toMonoidHom = zpowers (Φ w) :=
-  MonoidHom.map_zpowers _ _
-
-theorem map_symm_map_mulEquiv (A : Subgroup G) :
-    (A.map Φ.toMonoidHom).map Φ.symm.toMonoidHom = A := by
-  ext x
-  simp
-
-theorem map_map_symm_mulEquiv (A : Subgroup G') :
-    (A.map Φ.symm.toMonoidHom).map Φ.toMonoidHom = A := by
-  ext x
-  simp
-
-theorem card_map_mulEquiv (A : Subgroup G) : Nat.card (A.map Φ.toMonoidHom) = Nat.card A :=
-  Subgroup.card_map_of_injective Φ.injective
-
 theorem SylowShape.map {I : Subgroup G} {FA FAany : G → Prop} {I' : Subgroup G'}
     {FA' FAany' : G' → Prop} (hI : I.map Φ.toMonoidHom = I') (hFA : ∀ x, FA x ↔ FA' (Φ x))
     (hFAany : ∀ x, FAany x ↔ FAany' (Φ x)) {T : Subgroup G} {v : G}
@@ -105,13 +66,13 @@ theorem SylowShape.map {I : Subgroup G} {FA FAany : G → Prop} {I' : Subgroup G
   set f := Φ.toMonoidHom
   set R := T ⊓ I with hRdef
   set T' := T.map f
-  have hR : R.map f = T' ⊓ I' := by rw [map_inf_mulEquiv, hI]
+  have hR : R.map f = T' ⊓ I' := by rw [map_equiv_inf, hI]
   have hord : orderOf (Φ v) = orderOf v := MulEquiv.orderOf_eq Φ v
   have hw : Φ (v ^ (orderOf v / 2)) = Φ v ^ (orderOf (Φ v) / 2) := by rw [map_pow, hord]
   have hH : (R ⊔ zpowers v).map f = (T' ⊓ I') ⊔ zpowers (Φ v) := by
     rw [Subgroup.map_sup, hR, map_zpowers_mulEquiv]
   have hCR : (centralizer (R : Set G)).map f = centralizer ((T' ⊓ I' : Subgroup G') : Set G') := by
-    rw [map_centralizer_subgroup, hR]
+    rw [map_centralizer_of_equiv, hR]
   have hne : T' ≠ (T' ⊓ I') ⊔ zpowers (Φ v) → T ≠ R ⊔ zpowers v := by
     intro hne heq
     apply hne
@@ -136,7 +97,7 @@ theorem SylowShape.map {I : Subgroup G} {FA FAany : G → Prop} {I' : Subgroup G
   · exact (hFAany v).mp h.field
   · rw [← hw]
     exact (hFA _).mp h.field₀
-  · rw [← hR, ← map_zpowers_mulEquiv, ← map_inf_mulEquiv, h.disj, Subgroup.map_bot]
+  · rw [← hR, ← map_zpowers_mulEquiv, ← map_equiv_inf, h.disj, Subgroup.map_bot]
   · rw [← hH, Subgroup.relIndex_map_map_of_injective _ _ Φ.injective]
     exact h.relIndex_le
   · rw [← hH, ← hR, ← Subgroup.map_commutator, ← Subgroup.map_commutator, h.derived]
@@ -146,8 +107,8 @@ theorem SylowShape.map {I : Subgroup G} {FA FAany : G → Prop} {I' : Subgroup G
     rw [← hw]
     change Φ ρ₀ * Φ _ = Φ _ * Φ ρ₀
     rw [← map_mul, ← map_mul, h.comm_v₀ ρ₀ hρ₀]
-  · rw [← hw, ← map_centralizer_singleton, ← map_inf_mulEquiv, h.centralizer_v₀, hH]
-  · rw [← hw, ← hCR, ← hR, ← map_zpowers_mulEquiv, ← map_inf_mulEquiv, ← map_inf_mulEquiv,
+  · rw [← hw, ← map_centralizer_singleton_eq, ← map_equiv_inf, h.centralizer_v₀, hH]
+  · rw [← hw, ← hCR, ← hR, ← map_zpowers_mulEquiv, ← map_equiv_inf, ← map_equiv_inf,
       ← Subgroup.map_sup, h.centralizer_R]
   · intro k hk hFk
     have hk₀ : Φ.symm k ∈ T := (Subgroup.mem_map_equiv).mp hk
@@ -156,8 +117,8 @@ theorem SylowShape.map {I : Subgroup G} {FA FAany : G → Prop} {I' : Subgroup G
     rw [← hw, ← map_mul, ← hkρ]
     simp
   · intro hne'
-    rw [← hR, ← map_centralizer_subgroup, ← map_centralizer_subgroup, ← map_inf_mulEquiv,
-      ← map_inf_mulEquiv, h.center_of_ne (hne hne')]
+    rw [← hR, ← map_centralizer_of_equiv, ← map_centralizer_of_equiv, ← map_equiv_inf,
+      ← map_equiv_inf, h.center_of_ne (hne hne')]
   · intro hne' α hα hα'
     obtain ⟨h1, h2, h3⟩ := hpull α hα hα'
     rw [← hR, ← h3, ← map_zpowers_mulEquiv, ← Subgroup.map_commutator,
@@ -192,7 +153,7 @@ theorem SylowShape.map {I : Subgroup G} {FA FAany : G → Prop} {I' : Subgroup G
     obtain ⟨h1, h2, h3⟩ := hpull α hα hα'
     have hα₀2 : (Φ.symm α) ^ 2 = 1 := by rw [← map_pow, hα2, map_one]
     have := h.small_of_ne (hne hne') _ h1 h2 hα₀2
-    rw [← hR, ← h3, ← map_centralizer_singleton, ← map_inf_mulEquiv, card_map_mulEquiv]
+    rw [← hR, ← h3, ← map_centralizer_singleton_eq, ← map_equiv_inf, card_map_mulEquiv]
     exact this
 
 end Map
@@ -243,17 +204,7 @@ theorem IsSylowIn.map (Φ : G ≃* G') {T K : Subgroup G} (h : IsSylowIn T K) :
     rw [← map_symm_map_mulEquiv Φ T]
     exact Subgroup.map_mono hTQ
   have := hmax _ h1 (hQ.map _) h3
-  rw [← this, map_map_symm_mulEquiv]
-
-theorem mem_smul_sylow_iff_conj {H : Type*} [Group H] {p : ℕ} (P : Sylow p H) (g d : H) :
-    d ∈ ((g • P : Sylow p H) : Subgroup H) ↔ g⁻¹ * d * g ∈ (P : Subgroup H) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [MulAut.smul_def, MulAut.conj_apply, show g⁻¹ * (g * y * g⁻¹) * g = y by group]
-    exact hy
-  · intro h
-    exact ⟨_, h, by rw [MulAut.smul_def, MulAut.conj_apply]; group⟩
+  rw [← this, map_symm_map']
 
 theorem IsSylowIn.exists_conj [Finite G] {T₁ T₂ K : Subgroup G} (h₁ : IsSylowIn T₁ K)
     (h₂ : IsSylowIn T₂ K) : ∃ g ∈ K, T₂ = T₁.map (MulAut.conj g).toMonoidHom := by
@@ -270,7 +221,7 @@ theorem IsSylowIn.exists_conj [Finite G] {T₁ T₂ K : Subgroup G} (h₁ : IsSy
     have h1 : (⟨x, hxK⟩ : K) ∈ ((g • P₁ : Sylow 2 K) : Subgroup K) := by
       rw [hg, hP₂]
       exact hx
-    rw [mem_smul_sylow_iff_conj, hP₁] at h1
+    rw [mem_sylow_smul_iff, hP₁] at h1
     exact h1
   · intro hx
     have hxK : x ∈ K := by
@@ -279,7 +230,7 @@ theorem IsSylowIn.exists_conj [Finite G] {T₁ T₂ K : Subgroup G} (h₁ : IsSy
     have h1 : g⁻¹ * (⟨x, hxK⟩ : K) * g ∈ (P₁ : Subgroup K) := by
       rw [hP₁]
       exact hx
-    rw [← mem_smul_sylow_iff_conj, hg, hP₂] at h1
+    rw [← mem_sylow_smul_iff, hg, hP₂] at h1
     exact h1
 
 end CFSG.ComponentClassification.AutL2Facts

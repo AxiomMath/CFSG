@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Background.A1cTransfer
 import CFSG.GroupTheory.BaerSuzuki
 import CFSG.Assembly.Defs
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,14 +21,6 @@ variable {G : Type*} [Group G]
 
 namespace A1a
 
-theorem le_normalizer_sup {K S₁ S₂ : Subgroup G}
-    (h₁ : K ≤ Subgroup.normalizer (S₁ : Set G)) (h₂ : K ≤ Subgroup.normalizer (S₂ : Set G)) :
-    K ≤ Subgroup.normalizer ((S₁ ⊔ S₂ : Subgroup G) : Set G) := by
-  intro g hg
-  have e₁ := Subgroup.mem_normalizer_iff_map_conj_eq.mp (h₁ hg)
-  have e₂ := Subgroup.mem_normalizer_iff_map_conj_eq.mp (h₂ hg)
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup, e₁, e₂]
-
 theorem le_normalizer_inf {K S₁ S₂ : Subgroup G}
     (h₁ : K ≤ Subgroup.normalizer (S₁ : Set G)) (h₂ : K ≤ Subgroup.normalizer (S₂ : Set G)) :
     K ≤ Subgroup.normalizer ((S₁ ⊓ S₂ : Subgroup G) : Set G) := by
@@ -34,39 +30,9 @@ theorem le_normalizer_inf {K S₁ S₂ : Subgroup G}
   rw [Subgroup.mem_normalizer_iff_map_conj_eq,
     Subgroup.map_inf _ _ _ (MulAut.conj g).injective, e₁, e₂]
 
-theorem le_normalizer_centralizer {K R : Subgroup G}
-    (h : K ≤ Subgroup.normalizer (R : Set G)) :
-    K ≤ Subgroup.normalizer ((Subgroup.centralizer (R : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.le_normalizer_iff] at h ⊢
-  intro g hg c hc
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro r hr
-  have hr' : g⁻¹ * r * g ∈ R := by simpa using h g⁻¹ (K.inv_mem hg) r hr
-  have := hc _ hr'
-  calc r * (g * c * g⁻¹) = g * ((g⁻¹ * r * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * r * g)) * g⁻¹ := by rw [this]
-    _ = g * c * g⁻¹ * r := by group
-
-theorem normal_centralizer_of_normal (N : Subgroup G) [N.Normal] :
-    (Subgroup.centralizer (N : Set G)).Normal :=
-  Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp (le_normalizer_centralizer
-    (K := ⊤) (R := N) (by rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance])))
-
-theorem exists_pow_mul_eq {L : Subgroup G} {l w : G} (hl : l ∈ L)
-    (hw : w ∈ Subgroup.normalizer (L : Set G)) (n : ℕ) :
-    ∃ l' ∈ L, (l * w) ^ n = l' * w ^ n := by
-  induction n with
-  | zero => exact ⟨1, L.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨l', hl', h⟩ := ih
-    have hwn : w ^ n ∈ Subgroup.normalizer (L : Set G) := Subgroup.pow_mem _ hw n
-    refine ⟨l' * (w ^ n * l * (w ^ n)⁻¹), L.mul_mem hl' ?_, ?_⟩
-    · exact (Subgroup.mem_normalizer_iff.mp hwn l).mp hl
-    · rw [pow_succ, h]; group
-
 theorem pow_mem_of_pow_eq_one {L : Subgroup G} {l w : G} (hl : l ∈ L)
     (hw : w ∈ Subgroup.normalizer (L : Set G)) {n : ℕ} (hwn : w ^ n = 1) : (l * w) ^ n ∈ L := by
-  obtain ⟨l', hl', h⟩ := exists_pow_mul_eq hl hw n
+  obtain ⟨l', hl', h⟩ := mul_pow_mem_of_normalizes hl hw n
   rw [h, hwn, mul_one]
   exact hl'
 
@@ -90,18 +56,9 @@ theorem eq_one_of_pow_eq_one_of_not_dvd {p : ℕ} (hp : p.Prime) {c : G} {m k : 
   rw [hcop.gcd_eq_one] at hd
   exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp hd)
 
-theorem eq_one_of_odd_of_pow_two {c : G} {j k : ℕ} (hj : Odd j) (h1 : c ^ j = 1)
-    (h2 : c ^ 2 ^ k = 1) : c = 1 :=
-  eq_one_of_pow_eq_one_of_not_dvd Nat.prime_two (c := c) (m := j) (k := k)
-    (fun h => (Nat.not_even_iff_odd.mpr hj) (even_iff_two_dvd.mpr h)) h1 h2
-
 end A1a
 
 open A1a
-
-theorem three_subgroup_lemma {X Y Z : Subgroup G} (hXYZ : ⁅⁅X, Y⁆, Z⁆ = ⊥)
-    (hYZX : ⁅⁅Y, Z⁆, X⁆ = ⊥) : ⁅⁅Z, X⁆, Y⁆ = ⊥ :=
-  Subgroup.commutator_commutator_eq_bot_of_rotate hXYZ hYZX
 
 @[expose] def conjugatesOf (X : Subgroup G) : Set (Subgroup G) :=
   {Y | ∃ g : G, Y = conjSubgroup X g}
@@ -209,60 +166,6 @@ theorem baer_suzuki_subgroup [Finite G] {p : ℕ} [Fact p.Prime] {X : Subgroup G
   · right
     exact not_forall.mp h
 
-private theorem isPGroup_closure_of_involutions {t s : G} (htt : t * t = 1) (hss : s * s = 1)
-    {k : ℕ} (hk : (t * s) ^ 2 ^ k = 1) : IsPGroup 2 ↥(Subgroup.closure ({t, s} : Set G)) := by
-  set a : G := t * s with ha
-  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
-  have hsi : s⁻¹ = s := inv_eq_of_mul_eq_one_right hss
-  have hta : t * a * t⁻¹ = a⁻¹ := by
-    calc t * a * t⁻¹ = (t * t) * s * t := by rw [ha, hti]; group
-      _ = s * t := by rw [htt]; group
-      _ = a⁻¹ := by rw [ha, mul_inv_rev, hti, hsi]
-  have hconj : ∀ i : ℤ, a ^ i * t = t * a ^ (-i) := by
-    intro i
-    have h1 : t * a ^ i * t = a ^ (-i) := by
-      have : t * a ^ i * t⁻¹ = a ^ (-i) := by
-        rw [← conj_zpow, hta, inv_zpow']
-      rwa [hti] at this
-    calc a ^ i * t = t * (t * a ^ i * t) := by
-          rw [show t * (t * a ^ i * t) = (t * t) * a ^ i * t by group, htt]; group
-      _ = t * a ^ (-i) := by rw [h1]
-  have hmain : ∀ z ∈ Subgroup.closure ({t, s} : Set G), ∃ i : ℤ, z = a ^ i ∨ z = t * a ^ i := by
-    intro z hz
-    induction hz using Subgroup.closure_induction with
-    | mem x hx =>
-      rcases hx with rfl | hx
-      · exact ⟨0, Or.inr (by simp)⟩
-      · rw [Set.mem_singleton_iff] at hx
-        refine ⟨1, Or.inr ?_⟩
-        rw [hx, zpow_one, ha, ← mul_assoc, htt, one_mul]
-    | one => exact ⟨0, Or.inl (by simp)⟩
-    | mul x y _ _ hx hy =>
-      obtain ⟨i, hi | hi⟩ := hx <;> obtain ⟨j, hj | hj⟩ := hy
-      · exact ⟨i + j, Or.inl (by rw [hi, hj, zpow_add])⟩
-      · refine ⟨j - i, Or.inr ?_⟩
-        rw [hi, hj, ← mul_assoc, hconj, mul_assoc, ← zpow_add, neg_add_eq_sub]
-      · exact ⟨i + j, Or.inr (by rw [hi, hj, mul_assoc, ← zpow_add])⟩
-      · refine ⟨j - i, Or.inl ?_⟩
-        rw [hi, hj, mul_assoc, ← mul_assoc (a ^ i), hconj, mul_assoc t, ← mul_assoc t,
-          ← mul_assoc (t * t), htt, one_mul, ← zpow_add, neg_add_eq_sub]
-    | inv x _ hx =>
-      obtain ⟨i, hi | hi⟩ := hx
-      · exact ⟨-i, Or.inl (by rw [hi, zpow_neg])⟩
-      · refine ⟨i, Or.inr ?_⟩
-        rw [hi, mul_inv_rev, hti, ← zpow_neg, hconj, neg_neg]
-  intro z
-  obtain ⟨i, hi | hi⟩ := hmain z z.2
-  · refine ⟨k, Subtype.ext ?_⟩
-    simp only [Subgroup.coe_pow, Subgroup.coe_one]
-    rw [hi, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hk, one_zpow]
-  · refine ⟨1, Subtype.ext ?_⟩
-    simp only [Subgroup.coe_pow, Subgroup.coe_one, pow_one]
-    rw [hi]
-    calc (t * a ^ i) ^ 2 = t * (a ^ i * t) * a ^ i := by rw [pow_two]; group
-      _ = (t * t) * a ^ (-i) * a ^ i := by rw [hconj]; group
-      _ = 1 := by rw [htt, one_mul, ← zpow_add, neg_add_cancel, zpow_zero]
-
 theorem baer_suzuki_involution [Finite G] {X : Subgroup G} (hX : Nat.card X = 2)
     (hXc : ¬ X ≤ CFSG.Open.pCore 2 G) :
     ∃ y : G, y ≠ 1 ∧ Odd (orderOf y) ∧ ∀ x ∈ X, x ≠ 1 → x * y * x⁻¹ = y⁻¹ := by
@@ -314,7 +217,7 @@ theorem baer_suzuki_involution [Finite G] {X : Subgroup G} (hX : Nat.card X = 2)
   have hm1 : m ≠ 1 := by
     rintro rfl
     apply hg
-    refine isPGroup_closure_of_involutions htt hss (k := k) ?_
+    refine isPGroup_closure_pair_involutions htt hss (k := k) ?_
     rw [← orderOf_dvd_iff_pow_eq_one, hord, mul_one]
   have hdvd : 2 ^ k ∣ orderOf a := ⟨m, hord⟩
   have hy : orderOf (a ^ 2 ^ k) = m := by
@@ -326,14 +229,6 @@ theorem baer_suzuki_involution [Finite G] {X : Subgroup G} (hX : Nat.card X = 2)
     exact hm1 hy.symm
   · intro x hx hx1
     rw [hunique x hx hx1, ← conj_pow, hta, inv_pow]
-
-theorem pCoreOf_top (p : ℕ) : pCoreOf p (⊤ : Subgroup G) = CFSG.Open.pCore p G := by
-  unfold pCoreOf
-  rw [← map_pCore_mulEquiv p (Subgroup.topEquiv (G := G)).symm, Subgroup.map_map]
-  have : (Subgroup.subtype ⊤).comp (Subgroup.topEquiv (G := G)).symm.toMonoidHom =
-      MonoidHom.id G := by
-    ext x; rfl
-  rw [this, Subgroup.map_id]
 
 section A16
 
@@ -374,7 +269,7 @@ theorem not_dvd_index_subgroupOf_of_sylow (T : Sylow p G) {K : Subgroup G}
 
 theorem pCore_le_pCoreOf_of_sylow (T : Sylow p G) {H : Subgroup G}
     (hTH : (T : Subgroup G) ≤ H) : CFSG.Open.pCore p G ≤ pCoreOf p H := by
-  rw [← pCoreOf_top p]
+  rw [← F6.GoldAmL.pCoreOf_top_eq p]
   exact pCoreOf_le_pCoreOf_of_sylow le_top T.isPGroup hTH
     (not_dvd_index_subgroupOf_of_sylow T le_top)
 
@@ -518,7 +413,7 @@ theorem centralizer_pCoreOf_le_of_sup [Finite G] {H L M : Subgroup G}
       (hHL.trans (normalizer_le_normalizer_pCoreOf 2 L)) (pCoreOf_isPGroup 2 L)
   have hHN : H ≤ Subgroup.normalizer
       ((H ⊓ Subgroup.centralizer (pCoreOf 2 H : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_inf Subgroup.le_normalizer (le_normalizer_centralizer hHR)
+    le_normalizer_inf Subgroup.le_normalizer (le_normalizer_centralizer_of hHR)
   generalize hNdef : H ⊓ Subgroup.centralizer (pCoreOf 2 H : Set G) = N at hHN ⊢
   have hNH : N ≤ H := hNdef ▸ inf_le_left
   have hNc : ∀ x ∈ N, ∀ r ∈ pCoreOf 2 H, r * x = x * r := fun x hx r hr => by
@@ -603,7 +498,7 @@ theorem centralizer_pCoreOf_le_of_sup [Finite G] {H L M : Subgroup G}
       have hc1 : c ^ orderOf x = 1 := by simpa using hpow.symm
       obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 H ⟨c, hcR⟩
       have hck : c ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-      have hc' : c = 1 := eq_one_of_odd_of_pow_two hxodd hc1 hck
+      have hc' : c = 1 := eq_one_of_odd_of_two hxodd hc1 hck
       rw [hzx, hc']; simp
     have hxM : x ∈ M := by
       apply hNQ
@@ -634,3 +529,77 @@ theorem centralizer_pCoreOf_le_of_sup [Finite G] {H L M : Subgroup G}
   exact le_pCoreOf_of_le_normalizer 2 hNH hHN hNp
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem conjSubgroup_iSup {ι : Sort*} (A : ι → Subgroup G) (g : G) :
+    conjSubgroup (⨆ i, A i) g = ⨆ i, conjSubgroup (A i) g :=
+  Subgroup.map_iSup _ _
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81.Nine3Core
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G] {K : Subgroup G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16c1_conjSubgroup_pCoreOf_self (K : Subgroup G) {y : G} (hy : y ∈ K) :
+    conjSubgroup (pCoreOf 2 K) y = pCoreOf 2 K :=
+  nineThree_conjSubgroup_eq_self (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K hy)
+
+end CFSG.LocalAnalysis.WeakClosure81.Nine3Core
+
+namespace CFSG.HardMathSupport.Cooperstein.Proving
+variable {G : Type} [Group G]
+
+end CFSG.HardMathSupport.Cooperstein.Proving
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem nineTwoA_conjSubgroup_le_of_le {A B : Subgroup G} (h : A ≤ B) {k : G}
+    (hk : k ∈ B) : CFSG.Quasithin.conjSubgroup A k ≤ B := by
+  intro x hx
+  rw [CFSG.Quasithin.mem_conjSubgroup_iff] at hx
+  exact (Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer hk) x).mpr (h hx)
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecS
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem le_pCoreOf_of_centralizer {A V : Subgroup G} (hA : A ≤ Subgroup.normalizer (V : Set G))
+    (hC : IsPGroup 2 ↥(A ⊓ Subgroup.centralizer (V : Set G))) :
+    A ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 A :=
+  CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
+    (fun _ ha => Subgroup.inf_normalizer_le_normalizer_inf
+      ⟨Subgroup.le_normalizer ha, mem_normalizer_centralizer_of_mem_normalizer (hA ha)⟩) hC
+
+end CFSG.Quasithin.Vol2.Ch11.SecS
+
+namespace CFSG.Quasithin.RonanE611
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem mem_normalizer_inf_normalizer {L S : Subgroup G} {g : G}
+    (hL : g ∈ Subgroup.normalizer (L : Set G)) (hS : g ∈ Subgroup.normalizer (S : Set G)) :
+    g ∈ Subgroup.normalizer ((L ⊓ Subgroup.normalizer (S : Set G) : Subgroup G) : Set G) :=
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hL (mem_normalizer_normalizer_of hS)
+
+end CFSG.Quasithin.RonanE611

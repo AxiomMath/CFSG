@@ -21,26 +21,6 @@ open scoped Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem normalizes_conj_of_mem_normalizer_normalizer {T K : Subgroup G} {a : G}
-    (haT : a ∈ Subgroup.normalizer (T : Set G))
-    (hTK : T ≤ Subgroup.normalizer (K : Set G)) :
-    T ≤ Subgroup.normalizer (K.map (MulAut.conj a).toMonoidHom : Set G) := by
-  intro t ht
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hta : a⁻¹ * t * a ∈ T :=
-    (Subgroup.mem_normalizer_iff''.mp haT t).mp ht
-  have hKt : K.map (MulAut.conj (a⁻¹ * t * a)).toMonoidHom = K :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hTK hta)
-  calc
-    (K.map (MulAut.conj a).toMonoidHom).map (MulAut.conj t).toMonoidHom
-        = K.map (MulAut.conj (t * a)).toMonoidHom := Subgroup.map_conj_map_conj K a t
-    _ = K.map (MulAut.conj (a * (a⁻¹ * t * a))).toMonoidHom := by
-          rw [show t * a = a * (a⁻¹ * t * a) by group]
-    _ = (K.map (MulAut.conj (a⁻¹ * t * a)).toMonoidHom).map
-          (MulAut.conj a).toMonoidHom := (Subgroup.map_conj_map_conj K (a⁻¹ * t * a) a).symm
-    _ = K.map (MulAut.conj a).toMonoidHom := by rw [hKt]
-
-omit [Finite G] in
 theorem normalizes_conjugatePower_of_normalizes_one {T L : Subgroup G} {a : G} {r : ℕ}
     (ha : a ^ r = 1) (haT : a ∈ Subgroup.normalizer (T : Set G))
     {j : ℕ} (hj : j < r) (hTj : T ≤ Subgroup.normalizer (conjugatePower a L j : Set G)) :
@@ -54,7 +34,7 @@ theorem normalizes_conjugatePower_of_normalizes_one {T L : Subgroup G} {a : G} {
     induction k with
     | zero => simpa using hTj
     | succ k ih =>
-        have hstep := normalizes_conj_of_mem_normalizer_normalizer haT ih
+        have hstep := ggQ2_trivialLine_conj_normalizer haT ih
         have hEq : (conjugatePower a L j).map (MulAut.conj (a ^ (k + 1))).toMonoidHom =
             ((conjugatePower a L j).map (MulAut.conj (a ^ k)).toMonoidHom).map
               (MulAut.conj a).toMonoidHom := by

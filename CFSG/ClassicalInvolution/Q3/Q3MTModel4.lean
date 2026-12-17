@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3MTModel3
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabStar
 public import CFSG.ClassicalInvolution.Uniform.U5Three
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -26,7 +28,7 @@ theorem card_cls3 (M : Ih8Model 3 1 Ω t k e) (hG2 : t ≠ .G2) (hD4 : t ≠ .tr
   subst he
   obtain ⟨eR⟩ := M.cls_equiv_sl2 (by norm_num) hG2 hD4 hR
   rw [Nat.card_congr eR.toEquiv]
-  exact natCard_sl2_galoisField_three
+  exact Q3Z.card_sl2_three
 
 theorem card_map3 (M : Ih8Model 3 1 Ω t k e) (hΩ : HypOmegaModU (.sl2 3 1) Ω) (hG2 : t ≠ .G2)
     (hD4 : t ≠ .trialityD4) {R : Subgroup (modelUniv t k 3 e Fact.out).K} (hR : R ∈ M.cls) :
@@ -47,37 +49,16 @@ theorem injOn_map3 (M : Ih8Model 3 1 Ω t k e) (hΩ : HypOmegaModU (.sl2 3 1) Ω
     (hD4 : t ≠ .trialityD4) {R : Subgroup (modelUniv t k 3 e Fact.out).K} (hR : R ∈ M.cls) :
     ∀ r ∈ R, ∀ s ∈ R, M.ψ r = M.ψ s → r = s := by
   have := finite_K3 M
-  exact T3CII.injOn_of_natCard_map M.ψ
+  exact injOn_of_natCard_map M.ψ
     (by rw [card_cls3 M hG2 hD4 hR, card_map3 M hΩ hG2 hD4 hR])
 
 end Orders
-
-theorem orderOf_map_of_injOn {K G : Type} [Group K] [Group G] (ψ : K →* G) {S : Subgroup K}
-    (hinj : ∀ r ∈ S, ∀ s ∈ S, ψ r = ψ s → r = s) {x : K} (hx : x ∈ S) :
-    orderOf (ψ x) = orderOf x := by
-  rw [orderOf_eq_orderOf_iff]
-  intro n
-  constructor
-  · intro h
-    exact hinj (x ^ n) (S.pow_mem hx n) 1 S.one_mem (by rw [map_pow, h, map_one])
-  · intro h
-    rw [← map_pow, h, map_one]
 
 theorem natCard_isSylow2In_of_card {G : Type} [Group G] [Finite G] {K P : Subgroup G}
     (hP : IsSylow2In P K) : Nat.card P = 2 ^ (Nat.card K).factorization 2 := by
   rw [← Sylow.card_eq_multiplicity (Uniform.sylowOfIsSylow2In hP),
     Uniform.coe_sylowOfIsSylow2In,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hP.1).toEquiv]
-
-theorem two_pow_factorization_24 : (2 : ℕ) ^ (Nat.factorization 24) 2 = 8 := by
-  have h : (Nat.factorization 24) 2 = 3 := by
-    rw [Nat.factorization_def _ Nat.prime_two]
-    have h1 : (24 : ℕ) = 2 ^ 3 * 3 := by norm_num
-    rw [h1, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow]
-    have h0 : multiplicity 2 3 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
-    omega
-  rw [h]
-  norm_num
 
 section Star
 
@@ -99,7 +80,7 @@ theorem star_elt3 (M : Ih8Model 3 1 Ω t k e) (hΩ : HypOmegaModU (.sl2 3 1) Ω)
     exact card_map3 M hΩ hG2 hD4 hR₁
   have hR'card : Nat.card R' = 8 := by
     rw [natCard_isSylow2In_of_card hRJ', hJ'card]
-    exact two_pow_factorization_24
+    exact CFSG.ClassicalInvolution.Uniform.two_pow_factorization_24
   have h1 := Subgroup.relIndex_mul_card U R'
   rw [inf_eq_left.mpr hUR', hidx, hR'card] at h1
   have hUc : Nat.card U = 4 := by omega

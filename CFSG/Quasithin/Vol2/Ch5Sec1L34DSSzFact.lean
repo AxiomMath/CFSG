@@ -11,6 +11,8 @@ public import CFSG.Quasithin.Recognition.CertTitsBridge
 public import CFSG.Sporadic.Schreier.M12
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34InputsDSSz
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LieType.Ree.SuzukiOrder
 
 public section
 
@@ -50,19 +52,6 @@ theorem le_card_sz_two {a : ℕ} (ha : 2 ≤ a) :
 theorem card_sz_one : Nat.card ↥(Sz 1) = 29120 := by
   rw [CFSG.SignalizerFunctorTheorem.McBride.NearSolvable.card_sz]
   norm_num
-
-theorem five_dvd_card_sz (a : ℕ) : 5 ∣ Nat.card ↥(Sz a) := by
-  rw [CFSG.SignalizerFunctorTheorem.McBride.NearSolvable.card_sz]
-  apply Dvd.dvd.mul_right
-  apply Dvd.dvd.mul_left
-  have : (2 ^ (2 * a + 1)) ^ 2 = 4 * 16 ^ a := by
-    rw [← pow_mul, show (2 * a + 1) * 2 = 2 + 4 * a by ring, pow_add, pow_mul]
-    norm_num
-  rw [this]
-  have h16 : 16 ^ a % 5 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  omega
 
 theorem oddPart_dvd_of_card_sz_dvd (a : ℕ) {k m : ℕ}
     (h : Nat.card ↥(Sz a) ∣ 2 ^ k * m) :
@@ -122,7 +111,7 @@ theorem not_card_sz_dvd_of_lt {a N : ℕ} (ha : 1 ≤ a)
   absurd (Nat.le_of_dvd hN hd) (by have := le_card_sz ha; omega)
 
 theorem not_card_sz_dvd_of_five {a N : ℕ} (h : ¬ 5 ∣ N) :
-    ¬ Nat.card ↥(Sz a) ∣ N := fun hd => h ((five_dvd_card_sz a).trans hd)
+    ¬ Nat.card ↥(Sz a) ∣ N := fun hd => h ((SignalizerFunctorTheorem.CatalogBridge.five_dvd_card_sz a).trans hd)
 
 theorem not_card_sz_dvd_of_lt_two {a N : ℕ} (ha : 1 ≤ a)
     (hN : 0 < N) (h : N < 32537600) (h8 : ¬ 29120 ∣ N) : ¬ Nat.card ↥(Sz a) ∣ N := by
@@ -137,9 +126,6 @@ theorem not_card_sz_dvd_of_lt_two {a N : ℕ} (ha : 1 ≤ a)
 end Section
 
 section Aut
-
-theorem finite_mulAut_of_finite (X : Type*) [Group X] [Finite X] : Finite (MulAut X) :=
-  Finite.of_injective (fun f : MulAut X => (f : X → X)) DFunLike.coe_injective
 
 theorem finite_psu3_three_one : Finite ↥(CFSG.Open.PSU3 3 1) := by
   have : Finite (Matrix.ProjGenLinGroup (Fin 3) (GaloisField 3 (2 * 1))) :=
@@ -348,7 +334,7 @@ theorem sz_simple_facts {a : ℕ} (ha : 1 ≤ a) :
       GaloisField.card 2 (2 * a + 1) (by omega),
       CFSG.SignalizerFunctorTheorem.NearModels.Suzuki.nonempty_mulEquiv_sz_suzukiGroup a⟩
   have hs := (CFSG.LieType.Simplicity.fam_2b2_simplicity _ 2 (2 * a + 1) hSM).2
-  have h3 := CFSG.RankThree.ThinCatalog.not_three_dvd_card_of_suzukiModel hSM
+  have h3 := RankThree.PartTwo.KFacts.KP7.three_not_dvd_card hSM
   refine ⟨hs, ?_, h3⟩
   by_contra hall
   push Not at hall

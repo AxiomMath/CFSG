@@ -5,6 +5,7 @@ public import CFSG.LieType.Chevalley.PositiveRootCollection
 public import CFSG.LieType.Chevalley.D4TripleA2Lemmas
 public import CFSG.RankThree.Chevalley.EvenTrialityElementaryNine
 public import CFSG.RankThree.Chevalley.EvenFourCommutingSL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -200,7 +201,7 @@ theorem exists_outer_sl2
       revert i
       decide
     exact h3 _ h
-  refine ⟨Ro.comp ιo, fun A B h => CFSG.RankThree.Chevalley.SL2_map_injective _
+  refine ⟨Ro.comp ιo, fun A B h => SL2_map_injective _
     (CFSG.RankThree.Chevalley.injective_of_ker_scalar_of_charTwo hRoker h), ?_, ?_⟩
   · rintro _ ⟨g, rfl⟩
     have h : Ro (ιo g) ∈ Ro.range := ⟨_, rfl⟩

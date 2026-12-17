@@ -9,6 +9,13 @@ import CFSG.RankThree.PartTwo.KFacts.K72L3Linear
 import CFSG.RankThree.PartTwo.KFacts.K72L3Unitary
 import CFSG.RankThree.PartTwo.Sec4.Item47Diag
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherLinearAutNormal
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 
 public section
 
@@ -17,40 +24,10 @@ namespace CFSG.RankThree.PartTwo.Sec16.ProofNoE4
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo Matrix
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.ComponentClassification
-open CFSG.RankThree.PartTwo.Sec16.ProofHess (not_cube_of_not_nine_dvd exists_normal_form_det_one
-  eq_diagonal_of_commute exists_eq_smul_pow_of_diag conj_commute conj_pow unconj det_conj
-  exists_two_of_card_nine)
+open CFSG.RankThree.PartTwo.Sec16.ProofHess (exists_normal_form_det_one eq_diagonal_of_commute
+  exists_eq_smul_pow_of_diag conj_commute conj_pow unconj det_conj exists_two_of_card_nine)
 
 section Groups
-
-theorem commutator_mul_center {S : Type*} [Group S] {s t : S} (hs : s ∈ Subgroup.center S)
-    (ht : t ∈ Subgroup.center S) (a b : S) :
-    (s * a) * (t * b) * (s * a)⁻¹ * (t * b)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have hs' : ∀ x : S, x * s = s * x := fun x => Subgroup.mem_center_iff.mp hs x
-  have ht' : ∀ x : S, x * t = t * x := fun x => Subgroup.mem_center_iff.mp ht x
-  calc (s * a) * (t * b) * (s * a)⁻¹ * (t * b)⁻¹
-      = s * (a * (t * b) * a⁻¹) * s⁻¹ * (b⁻¹ * t⁻¹) := by group
-    _ = (a * (t * b) * a⁻¹) * (b⁻¹ * t⁻¹) := by rw [← hs']; group
-    _ = t * (a * b * a⁻¹ * b⁻¹) * t⁻¹ := by
-        rw [show a * (t * b) * a⁻¹ = a * t * b * a⁻¹ by group, ht' a]; group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [← ht']; group
-
-theorem eq_of_sq_eq_one_of_isCyclic {C : Type*} [Group C] [Finite C] [IsCyclic C] {x y : C}
-    (hx : x ^ 2 = 1) (hy : y ^ 2 = 1) (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  have : Fintype C := Fintype.ofFinite C
-  classical
-  by_contra hxy
-  have hsub : ({1, x, y} : Finset C) ⊆ Finset.univ.filter (fun a : C => a ^ 2 = 1) := by
-    intro a ha
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-    rcases ha with rfl | rfl | rfl
-    · simp
-    · simpa using hx
-    · simpa using hy
-  have hcard := (Finset.card_le_card hsub).trans (IsCyclic.card_pow_eq_one_le (by norm_num))
-  rw [Finset.card_insert_of_notMem (by simp [Ne.symm hx1, Ne.symm hy1]),
-    Finset.card_pair hxy] at hcard
-  omega
 
 theorem eq_one_of_sq_of_pow_three {S : Type*} [Monoid S] {γ : S} (hγ2 : γ ^ 2 = 1) {k : ℕ}
     (hk : γ ^ 3 ^ k = 1) : γ = 1 := by
@@ -104,7 +81,7 @@ theorem pow_three_eq_one_of_proj (h9 : ¬ 9 ∣ Nat.card K - 1) {y : SpecialLine
             (Matrix.SpecialLinearGroup.coe_pow y 3).symm
         _ = (ε : K) • 1 := by
             rw [hεy, Matrix.smul_one_eq_diagonal, Matrix.scalar_apply]
-    have h := Sec4.det_eq_of_cube (not_cube_of_not_nine_dvd h9 hε3' hε1') hcube
+    have h := Sec4.det_eq_of_cube (pow_three_ne h9 hε3' hε1') hcube
     rw [y.2] at h
     exact hε1' h.symm
 
@@ -282,9 +259,6 @@ theorem map_zeta_of_fix {E : Subgroup (projectiveSL 3 K)} {g₁ g₂ : SpecialLi
   simp only [Matrix.scalar_apply, Matrix.diagonal_apply_eq] at h00
   exact h00.symm
 
-theorem linearAutGroup_normal : (linearAutGroup 3 K).Normal :=
-  CFSG.LocalAnalysis.ComponentInitial.LinearFlag.linearAutGroup_normal_of_three_le le_rfl
-
 theorem noE4_linear (h9 : ¬ 9 ∣ Nat.card K - 1) (h3 : (3 : K) ≠ 0) {τ : K} (hτ : τ ^ 3 = 1)
     (hτ1 : τ ≠ 1) {E : Subgroup (projectiveSL 3 K)} (hE : CFSG.Assembly.IsElemAbelian 3 E)
     (hE9 : Nat.card E = 9)
@@ -292,7 +266,7 @@ theorem noE4_linear (h9 : ¬ 9 ∣ Nat.card K - 1) (h3 : (3 : K) ≠ 0) {τ : K}
     {α β : MulAut (projectiveSL 3 K)} (hα : ∀ d ∈ E, α d = d) (hβ : ∀ d ∈ E, β d = d)
     (hα2 : α ^ 2 = 1) (hβ2 : β ^ 2 = 1) (hcomm : α * β = β * α) (hα1 : α ≠ 1) (hβ1 : β ≠ 1) :
     α = β := by
-  have hnorm := linearAutGroup_normal (K := K)
+  have hnorm := ASVolI.burnsideF447_D_normal (F := K)
   obtain ⟨g₁, g₂, hg₁, hg₂, ζ, hζ3, hζ1, hζ⟩ := exists_hessian_lifts h9 h3 hτ hτ1 hE hE9
   have hζinv : ζ⁻¹ ≠ ζ := by
     intro h
@@ -350,7 +324,7 @@ theorem noE4_linear (h9 : ¬ 9 ∣ Nat.card K - 1) (h3 : (3 : K) ≠ 0) {τ : K}
     exact hγ1 (eq_one_of_inner hcent hγE hγ2 (exists_conj_of_conjAut A hγ2))
   obtain ⟨ρ, ε, hε, hρ1, hρ2, hzα, hπα⟩ := hkey α hα hα2 hα1
   obtain ⟨ρ', ε', hε', hρ'1, hρ'2, hzβ, hπβ⟩ := hkey β hβ hβ2 hβ1
-  have : IsCyclic (K ≃+* K) := CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+  have : IsCyclic (K ≃+* K) := fieldAut_isCyclic K
   have : Finite (K ≃+* K) :=
     Finite.of_injective (fun e : K ≃+* K => (e : K → K)) (fun _ _ h => RingEquiv.ext (congrFun h))
   have hρρ' : ρ = ρ' := eq_of_sq_eq_one_of_isCyclic hρ2 hρ'2 hρ1 hρ'1
@@ -434,7 +408,7 @@ theorem noE4_psu (hq : 2 < p ^ f) {E : Subgroup (unitaryPSU h 3)}
     exact hγ1 (eq_one_of_inner hcent hγE hγ2 (hinner A hγ2))
   obtain ⟨ρ, hρ1, hρ2, hπα⟩ := hkey α hα hα2 hα1
   obtain ⟨ρ', hρ'1, hρ'2, hπβ⟩ := hkey β hβ hβ2 hβ1
-  have : IsCyclic (K ≃+* K) := CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+  have : IsCyclic (K ≃+* K) := fieldAut_isCyclic K
   have : Finite (K ≃+* K) :=
     Finite.of_injective (fun e : K ≃+* K => (e : K → K)) (fun _ _ h => RingEquiv.ext (congrFun h))
   have hρρ' : ρ = ρ' := eq_of_sq_eq_one_of_isCyclic hρ2 hρ'2 hρ1 hρ'1
@@ -467,14 +441,14 @@ open ProofNoE4
 
 theorem ks168NoE4 : KS168NoE4 := by
   intro X _ _ n hn2 hn3 hiso D hD hD9 α β hα hβ hα2 hβ2 hcomm hα1 hβ1
-  have h9' := ProofKSL3Two.not_two_pow_mod_nine hn3
+  have h9' := not_two_pow_mod_nine hn3
   have key : ∀ {M : Type} [Group M] [Finite M] (ψ : X ≃* M), Sec4.IsoLThreePi M 2 n →
       (∀ E : Subgroup M, CFSG.Assembly.IsElemAbelian 3 E → Nat.card E = 9 →
         IsPGroup 3 (Subgroup.centralizer (E : Set M)) →
         ∀ α' β' : MulAut M, (∀ d ∈ E, α' d = d) → (∀ d ∈ E, β' d = d) → α' ^ 2 = 1 →
           β' ^ 2 = 1 → α' * β' = β' * α' → α' ≠ 1 → β' ≠ 1 → α' = β') → α = β := by
     intro M _ _ ψ hisoM hM
-    have hE := ProofPComm.isElemAbelian_map hD ψ.toMonoidHom
+    have hE := Quasithin.Vol2.Ch11.O10.isElemAbelian_map_hom hD ψ.toMonoidHom
     have hE9 : Nat.card (D.map ψ.toMonoidHom) = 9 := by
       rw [Subgroup.card_map_of_injective ψ.injective, hD9]
     have hcent := kS169HessCent M n (by omega) hisoM h9' _ hE hE9

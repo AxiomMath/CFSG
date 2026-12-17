@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aSecImg
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrTwoLocalTools
 import CFSG.Adapters.StatedPSLTwo
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -12,48 +17,6 @@ open CFSG Subgroup CFSG.LocalCores CFSG.ComponentClassification.UnbalancedLayer
 open scoped commutatorElement
 
 namespace B5a
-
-theorem center_eq_bot_of_equiv_alternating {G : Type*} [Group G] {n : ℕ} (hn : 4 ≤ n)
-    (e : G ≃* alternatingGroup (Fin n)) : center G = ⊥ := by
-  rw [eq_bot_iff]
-  intro y hy
-  have hcen : e y ∈ center (alternatingGroup (Fin n)) := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    obtain ⟨w, rfl⟩ := e.surjective z
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hy w]
-  rw [alternatingGroup.center_eq_bot (by simpa using hn)] at hcen
-  have : e y = e 1 := by rw [map_one]; exact mem_bot.mp hcen
-  exact mem_bot.mpr (e.injective this)
-
-theorem isSimpleGroup_of_lieModel_psl2 {X : Type} [Group X] {p f : ℕ}
-    (hL : Blueprint.LieModel X .PSL 2 p f) : IsSimpleGroup X :=
-  CFSG.Blueprint.LieModel.isSimpleGroup_psl_two hL
-
-theorem center_eq_bot_of_isSimpleGroup' {G : Type*} [Group G] [IsSimpleGroup G]
-    (hq : IsQuasisimple G) : center G = ⊥ := by
-  rcases (inferInstance : (center G).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨-, -, a, b, hab⟩ := hq
-    apply hab
-    have : Subsingleton (G ⧸ center G) := by
-      rw [h]
-      exact QuotientGroup.subsingleton_quotient_top
-    exact Subsingleton.elim _ _
-
-theorem center_eq_bot_of_equiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
-    (hG : center G = ⊥) : center G' = ⊥ := by
-  rw [eq_bot_iff]
-  intro y hy
-  have hcen : e.symm y ∈ center G := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    apply e.injective
-    simp only [map_mul, MulEquiv.apply_symm_apply]
-    exact Subgroup.mem_center_iff.mp hy (e z)
-  rw [hG, mem_bot] at hcen
-  rw [mem_bot, ← e.apply_symm_apply y, hcen, map_one]
 
 end B5a
 
@@ -94,7 +57,7 @@ theorem mem_coreActionKernel_secJ0 {g : X} (hgG : g ∈ h.secG0 y) (hgJ : g ∈ 
     rw [GSLit.map_fixedLayer]
     change GSLit.fixedLayer (conjugate h.J g) (conjugate (h.secB0 y) g) = _
     rw [conjugate_eq_of_mem_normalizer hgN, conjugate_eq_of_mem_normalizer hgG]
-  have hgN0 := mem_normalizer_of_conjugate_eq hconj
+  have hgN0 := LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hconj
   refine mem_coreActionKernel.mpr ⟨hgN0, fun j hj => ?_⟩
   have hjJ : j ∈ h.J := ((GSLit.fixedLayer_le_inf h.J (h.secB0 y)).trans inf_le_left) hj
   have h1 : j⁻¹ * g⁻¹ * j * g ∈ oddCoreIn h.J := (mem_coreActionKernel.mp hgJ).2 j hjJ
@@ -117,7 +80,7 @@ theorem nonempty_secJ_pPrimeCore_equiv (hZ : center (↥h.J ⧸ pPrimeCore 2 ↥
   let e₂ := UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2 e₁
   have hZ' : center (↥((h.secJ0 y).subgroupOf (h.secG0 y)) ⧸
       pPrimeCore 2 ↥((h.secJ0 y).subgroupOf (h.secG0 y))) = ⊥ :=
-    B5a.center_eq_bot_of_equiv (e₂.trans e₀).symm hZ
+    center_eq_bot_congr (e₂.trans e₀).symm hZ
   obtain ⟨e₃⟩ := TwoQuot.nonempty_pPrimeCore_equiv_map (h.secMk y)
     (h.subgroupOf_le_centralizer_ker y ((h.secJ0_le y).trans inf_le_right))
     (h.isPGroup_ker_secMk y) hZ'
@@ -141,7 +104,7 @@ theorem nonempty_secJ_fusionZStar_equiv :
 theorem secMk_mem_normalizer {Y : Subgroup X} {g : X} (hg : g ∈ h.secG0 y)
     (hgN : g ∈ normalizer (Y : Set X)) :
     h.secMk y ⟨g, hg⟩ ∈ normalizer (h.secImage y Y : Set (h.secBar y)) := by
-  apply mem_normalizer_of_conjugate_eq
+  apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
   rw [← secImage_conjugate Y hg, conjugate_eq_of_mem_normalizer hgN]
 
 theorem secMk_mem_centralizer {Y : Subgroup X} {g : X} (hg : g ∈ h.secG0 y)
@@ -239,7 +202,7 @@ theorem secYa_le_normalizer : hc.secYa ≤
           = (g' : X) * (c * ((g' : X)⁻¹ * h.a * g')) * (g' : X)⁻¹ := by group
         _ = (g' : X) * (((g' : X)⁻¹ * h.a * g') * c) * (g' : X)⁻¹ := by rw [hcc]
         _ = h.a * ((g' : X) * c * (g' : X)⁻¹) := by group
-    · exact (B5a.mem_normalizer_centralizer hgB |> fun hN =>
+    · exact (mem_normalizer_centralizer_of_mem hgB |> fun hN =>
         (mem_normalizer_iff.mp hN c).mp hcB)
   intro g hg
   rw [mem_normalizer_iff]
@@ -268,13 +231,13 @@ theorem smallType_secJ : SmallType (h.secImage y (h.secJ0 y)) := by
   have hq := B5a.isQuasisimple_J h
   rcases h.smallType with ⟨⟨e⟩⟩ | ⟨p, f, hp, hp2, hf, hpf, hm⟩ | hm
   · obtain ⟨e₁⟩ := nonempty_secJ_pPrimeCore_equiv (h := h) (y := y)
-      (B5a.center_eq_bot_of_equiv_alternating (by norm_num) e)
+      (center_eq_bot_of_mulEquiv_alt (by norm_num) e)
     exact Or.inl ⟨e₁.trans e⟩
-  · have : IsSimpleGroup (↥h.J ⧸ pPrimeCore 2 ↥h.J) := B5a.isSimpleGroup_of_lieModel_psl2 hm
+  · have : IsSimpleGroup (↥h.J ⧸ pPrimeCore 2 ↥h.J) := Blueprint.LieModel.isSimpleGroup_psl_two hm
     obtain ⟨e₁⟩ := nonempty_secJ_pPrimeCore_equiv (h := h) (y := y)
-      (B5a.center_eq_bot_of_isSimpleGroup' hq)
-    exact Or.inr (Or.inl ⟨p, f, hp, hp2, hf, hpf, OddQuot.lieModel_of_equiv e₁.symm hm⟩)
-  · exact Or.inr (Or.inr (OddQuot.lieModel_of_equiv e₂.symm hm))
+      (Quasithin.SmithD37.center_eq_bot_b hq)
+    exact Or.inr (Or.inl ⟨p, f, hp, hp2, hf, hpf, Blueprint.LieModel.of_mulEquiv e₁.symm hm⟩)
+  · exact Or.inr (Or.inr (Blueprint.LieModel.of_mulEquiv e₂.symm hm))
 
 theorem secS_le : h.secImage y h.S ≤ centralizer ({hc.secA} : Set (h.secBar y)) ⊓
     normalizer (h.secImage y (h.secJ0 y) : Set (h.secBar y)) := by
@@ -290,7 +253,7 @@ theorem secS_le : h.secImage y h.S ≤ centralizer ({hc.secA} : Set (h.secBar y)
       rw [GSLit.map_fixedLayer]
       change GSLit.fixedLayer (conjugate h.J s) (conjugate (h.secB0 y) s) = _
       rw [conjugate_eq_of_mem_normalizer hsJ, conjugate_eq_of_mem_normalizer s.2]
-    exact secMk_mem_normalizer s.2 (mem_normalizer_of_conjugate_eq hconj)
+    exact secMk_mem_normalizer s.2 (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hconj)
 
 omit hc in
 theorem secB_le : h.secImage y h.B ≤ h.secImage y h.S ⊓
@@ -366,7 +329,7 @@ theorem kGroup_normalizer_secB :
       map_mul' := fun _ _ => rfl }
   have h1 : SectionRank.IsKGroupCat ↥((normalizer (h.B : Set X)).subgroupOf (h.secG0 y)) :=
     (h.kGroup_normalizer.subgroup _).of_mulEquiv e
-  have h2 := OddQuot.isKGroupCat_of_surjective h1
+  have h2 := SectionRank.IsKGroupCat.of_surjective h1
     ((h.secMk y).subgroupMap ((normalizer (h.B : Set X)).subgroupOf (h.secG0 y)))
     ((h.secMk y).subgroupMap_surjective _)
   exact h2.of_mulEquiv (MulEquiv.subgroupCongr hc.normalizer_secB)

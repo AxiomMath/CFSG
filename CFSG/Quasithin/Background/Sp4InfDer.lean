@@ -74,8 +74,8 @@ theorem eq_one_of_commute
   let M : Matrix I4 I4 (ZMod 2) := LinearMap.toMatrix' Fl
   have hM : ∀ v, M *ᵥ v = toAddMap f v := fun v => by
     have h := congrArg (fun L : (I4 → ZMod 2) →ₗ[ZMod 2] (I4 → ZMod 2) => L v)
-      (Matrix.toLin'_toMatrix' Fl)
-    simp only [Matrix.toLin'_apply] at h
+      (LinearMap.mulVecLin_toMatrix' Fl)
+    simp only [Matrix.mulVecLin_apply] at h
     exact h
   have hcomm : ∀ γ ∈ D, M * ((γ : GL I4 (ZMod 2)) : Matrix I4 I4 (ZMod 2)) =
       ((γ : GL I4 (ZMod 2)) : Matrix I4 I4 (ZMod 2)) * M := by
@@ -88,7 +88,7 @@ theorem eq_one_of_commute
   have h2 := hcomm bSp (bSp_mem hD)
   rw [coe_aSp] at h1
   rw [coe_bSp] at h2
-  rcases commutant_ab M h1 h2 with h0 | h0
+  rcases Certificates.certificate8068 M h1 h2 with h0 | h0
   · exfalso
     have hz : ∀ x : StdMod I4 (ZMod 2), f x = 1 := fun x => by
       apply Multiplicative.toAdd.injective

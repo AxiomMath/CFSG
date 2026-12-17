@@ -6,6 +6,8 @@ public import CFSG.Certificates.Kernel.Spor.RawSound
 import CFSG.Certificates.Kernel.LocalQTBfsKSound
 import CFSG.Certificates.Kernel.Spor.Loops
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -60,15 +62,7 @@ section Proof
 
 open CFSG.KC.Enum CFSG.KC.LQT.L CFSG.KS.PackFld
 
-private theorem beq_false' {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
-
 private theorem mask12 : mask 12 = 4095 := rfl
-
-private theorem unpack_get' {n w P i : ℕ} (hi : i < n) : (unpack n w P)[i]! = pg w (mask w) P i := by
-  simp [unpack, hi]
 
 private theorem lt_of_canon {P : ℕ} (h : CFSG.KS.Prim.canonK 3850 12 4095 46200 P = true) :
     ∀ q < 3850, pg 12 4095 P q < 3850 := by
@@ -77,10 +71,6 @@ private theorem lt_of_canon {P : ℕ} (h : CFSG.KS.Prim.canonK 3850 12 4095 4620
   have h2 := CFSG.KS.allN_spec h1 q hq
   rw [mask12] at h2
   simpa [Nat.blt_eq] using h2
-
-private theorem evR_snoc (u : List (Array ℕ)) (t : Array ℕ) (p : ℕ) :
-    evR (u ++ [t]) p = t[evR u p]! := by
-  simp [evR, List.foldl_append]
 
 private theorem wArrG_cons (g0 g1 g1i : Array ℕ) (l : ℕ) (w : List ℕ) :
     wArrG g0 g1 g1i (l :: w) = wArrG g0 g1 g1i w ++ [letterArrG g0 g1 g1i l] := by
@@ -107,7 +97,7 @@ private theorem imgA_lt {P0 P1 Q1 : ℕ} (hg : Good P0 P1 Q1) (l : ℕ) {p : ℕ
   · by_cases hl1 : l = 1
     · subst hl1
       exact hg.2.1 p hp
-    · rw [beq_false' hl0, beq_false' hl1]
+    · rw [nbeqF hl0, nbeqF hl1]
       exact hg.2.2 p hp
 
 private theorem imgA_zero (P0 P1 Q1 p : ℕ) : imgA P0 P1 Q1 0 p = pg 12 4095 P0 p := rfl
@@ -117,7 +107,7 @@ private theorem imgA_one (P0 P1 Q1 p : ℕ) : imgA P0 P1 Q1 1 p = pg 12 4095 P1 
 private theorem imgA_other {P0 P1 Q1 : ℕ} {l : ℕ} (h0 : l ≠ 0) (h1 : l ≠ 1) (p : ℕ) :
     imgA P0 P1 Q1 l p = pg 12 4095 Q1 p := by
   unfold imgA
-  rw [beq_false' h0, beq_false' h1]
+  rw [nbeqF h0, nbeqF h1]
 
 private theorem imgA_get {P0 P1 Q1 : ℕ} {g0 g1 g1i : Array ℕ} (h0 : g0 = unpack 3850 12 P0)
     (h1 : g1 = unpack 3850 12 P1) (h2 : g1i = unpack 3850 12 Q1) (l : ℕ) {p : ℕ}
@@ -125,20 +115,20 @@ private theorem imgA_get {P0 P1 Q1 : ℕ} {g0 g1 g1i : Array ℕ} (h0 : g0 = unp
   by_cases hl0 : l = 0
   · subst hl0
     have e : letterArrG g0 g1 g1i 0 = g0 := by simp [letterArrG]
-    rw [e, h0, imgA_zero, unpack_get' hp, mask12]
+    rw [e, h0, imgA_zero, SporSch.unpack_getT hp, mask12]
   · by_cases hl1 : l = 1
     · subst hl1
       have e : letterArrG g0 g1 g1i 1 = g1 := by simp [letterArrG]
-      rw [e, h1, imgA_one, unpack_get' hp, mask12]
+      rw [e, h1, imgA_one, SporSch.unpack_getT hp, mask12]
     · have e : letterArrG g0 g1 g1i l = g1i := by simp [letterArrG, hl0, hl1]
-      rw [e, h2, imgA_other hl0 hl1, unpack_get' hp, mask12]
+      rw [e, h2, imgA_other hl0 hl1, SporSch.unpack_getT hp, mask12]
 
 private theorem evWK_lt {P0 P1 Q1 : ℕ} (hg : Good P0 P1 Q1) : ∀ (w : List ℕ) {p : ℕ},
     p < 3850 → evWK P0 P1 Q1 w p < 3850
   | [], _, hp => hp
   | l :: w, p, hp => by
     change strictN (evWK P0 P1 Q1 w p) (imgA P0 P1 Q1 l) < 3850
-    rw [strictN_eqP]
+    rw [QMdlK.strictN_q]
     exact imgA_lt hg l (evWK_lt hg w hp)
 
 private theorem evWK_eq {P0 P1 Q1 : ℕ} (hg : Good P0 P1 Q1) {g0 g1 g1i : Array ℕ}
@@ -149,7 +139,7 @@ private theorem evWK_eq {P0 P1 Q1 : ℕ} (hg : Good P0 P1 Q1) {g0 g1 g1i : Array
     have ih := evWK_eq hg h0 h1 h2 w hp
     have hlt := evWK_lt hg w hp
     change strictN (evWK P0 P1 Q1 w p) (imgA P0 P1 Q1 l) = _
-    rw [strictN_eqP, wArrG_cons, evR_snoc, ← ih, imgA_get h0 h1 h2 l hlt]
+    rw [QMdlK.strictN_q, wArrG_cons, Dec.evR_append_one, ← ih, imgA_get h0 h1 h2 l hlt]
 
 private theorem evR_lt {P0 P1 Q1 : ℕ} (hg : Good P0 P1 Q1) {g0 g1 g1i : Array ℕ}
     (h0 : g0 = unpack 3850 12 P0) (h1 : g1 = unpack 3850 12 P1) (h2 : g1i = unpack 3850 12 Q1)
@@ -164,7 +154,7 @@ private theorem powK_eq' {W : List (Array ℕ)} {f : ℕ → ℕ} (hf : ∀ p < 
   | e + 1, p, hp => by
     obtain ⟨ih1, ih2⟩ := powK_eq' hf hW e p hp
     change strictN (powK f e p) f = evR W (evPow W e p) ∧ evR W (evPow W e p) < 3850
-    rw [strictN_eqP, ih1, hf _ ih2]
+    rw [QMdlK.strictN_q, ih1, hf _ ih2]
     exact ⟨rfl, hW _ ih2⟩
 
 private theorem fixK_iff {f : ℕ → ℕ} : fixK f = true ↔ ∀ b < 4, f b = b := by
@@ -198,25 +188,13 @@ private theorem ordPK_eq {f : ℕ → ℕ} {W : List (Array ℕ)} (hf : ∀ p < 
     (hm : CFSG.Sporadic.Schreier.Native.divParts m = [1]) :
     ordPK f m = ordB PairHS.bs W m := by
   have e1 : fixK f = fixB PairHS.bs W 1 := by
-    have h1 : powK f 1 = f := funext fun p => strictN_eqP p f
+    have h1 : powK f 1 = f := funext fun p => QMdlK.strictN_q p f
     have := fixK_powK hf hW 1
     rwa [h1] at this
   unfold ordPK ordB
   rw [fixK_powK hf hW m, e1, hm]
   simp only [List.all_cons, List.all_nil, Bool.and_true]
   cases fixB PairHS.bs W m <;> cases fixB PairHS.bs W 1 <;> rfl
-
-private theorem div3 : CFSG.Sporadic.Schreier.Native.divParts 3 = [1] := by decide
-private theorem div5 : CFSG.Sporadic.Schreier.Native.divParts 5 = [1] := by decide
-private theorem div2 : CFSG.Sporadic.Schreier.Native.divParts 2 = [1] := by decide
-
-private theorem arrGetN (par : Array ℕ) (k : ℕ) : par[k]! = par.toList.getD k 0 := by
-  rw [List.getD_eq_getElem?_getD, Array.getElem?_toList, getElem!_def]
-  cases par[k]? <;> rfl
-
-private theorem arrGetW (cw : Array (List ℕ)) (k : ℕ) : cw[k]! = cw.toList.getD k [] := by
-  rw [List.getD_eq_getElem?_getD, Array.getElem?_toList, getElem!_def]
-  cases cw[k]? <;> rfl
 
 private theorem getK_cons (x : ℕ) (l : List ℕ) (j : ℕ) :
     CFSG.KC.LQT.S.getK (x :: l) j =
@@ -226,7 +204,7 @@ private theorem getK_eq : ∀ (l : List ℕ) (i : ℕ), CFSG.KC.LQT.S.getK l i =
   | [], i => by simp [CFSG.KC.LQT.S.getK]
   | x :: l, 0 => by simp [getK_cons]
   | x :: l, i + 1 => by
-    rw [getK_cons, beq_false' (Nat.succ_ne_zero i)]
+    rw [getK_cons, nbeqF (Nat.succ_ne_zero i)]
     change CFSG.KC.LQT.S.getK l i = _
     rw [getK_eq l i]
     simp
@@ -238,7 +216,7 @@ private theorem getW_eq : ∀ (l : List (List ℕ)) (i : ℕ), getW l i = l.getD
   | [], i => by simp [getW]
   | x :: l, 0 => by simp [getW_cons]
   | x :: l, i + 1 => by
-    rw [getW_cons, beq_false' (Nat.succ_ne_zero i)]
+    rw [getW_cons, nbeqF (Nat.succ_ne_zero i)]
     change getW l i = _
     rw [getW_eq l i]
     simp
@@ -248,7 +226,7 @@ private theorem recBool_eq (a : ℕ) (y1 y2 : List ℕ) :
   by_cases h : a = 0
   · subst h
     rfl
-  · rw [beq_false' h, ite_eq_right h]
+  · rw [nbeqF h, ite_eq_right h]
 
 private theorem evNodeK_succ (P0 P1 Q1 : ℕ) (y1 y2 par lab : List ℕ) (f k p : ℕ) :
     evNodeK P0 P1 Q1 y1 y2 par lab (f + 1) k p =
@@ -259,7 +237,7 @@ private theorem evNodeK_succ (P0 P1 Q1 : ℕ) (y1 y2 par lab : List ℕ) (f k p 
   change Bool.rec (motive := fun _ => ℕ)
     (strictN (evWK P0 P1 Q1 (Bool.rec y2 y1 (Nat.beq (CFSG.KC.LQT.S.getK lab k) 0)) p)
       (evNodeK P0 P1 Q1 y1 y2 par lab f (CFSG.KC.LQT.S.getK par k))) p (Nat.beq k 0) = _
-  rw [strictN_eqP]
+  rw [QMdlK.strictN_q]
 
 private theorem nodeWordFuelG_succ (par lab : Array ℕ) (y1 y2 : List ℕ) (f k : ℕ) (hk : k ≠ 0) :
     nodeWordFuelG par lab y1 y2 (f + 1) k =
@@ -279,11 +257,11 @@ private theorem evNodeK_eq {P0 P1 Q1 : ℕ} (hg : Good P0 P1 Q1) (y1 y2 : List �
       rw [evNodeK_succ]
       simp [nodeWordFuelG]
       rfl
-    · have hkb : Nat.beq k 0 = false := beq_false' hk
+    · have hkb : Nat.beq k 0 = false := nbeqF hk
       have hs : evNodeK P0 P1 Q1 y1 y2 par.toList lab.toList (f + 1) k p =
           evNodeK P0 P1 Q1 y1 y2 par.toList lab.toList f par[k]!
             (evWK P0 P1 Q1 (if lab[k]! = 0 then y1 else y2) p) := by
-        rw [evNodeK_succ, hkb, getK_eq, getK_eq, ← arrGetN par, ← arrGetN lab, ← recBool_eq]
+        rw [evNodeK_succ, hkb, getK_eq, getK_eq, ← get!_nat par, ← get!_nat lab, ← recBool_eq]
       rw [hs, nodeWordFuelG_succ par lab y1 y2 f k hk, evWK_append]
       exact evNodeK_eq hg y1 y2 par lab f par[k]! _ (evWK_lt hg _ hp)
 
@@ -344,10 +322,6 @@ private theorem eqB_iff {f g : ℕ → ℕ} : eqB f g = true ↔ ∀ b < 4, f b 
   · intro h
     exact allN_of_forall fun b hb => by rw [h b hb]; exact Nat.beq_refl _
 
-private theorem lenA_eq' {α : Type} : ∀ l : List α, lenA l = l.length
-  | [] => rfl
-  | _ :: l => congrArg Nat.succ (lenA_eq' l)
-
 private theorem baseImgs_beq {P0 P1 Q1 : ℕ} (hg : Good P0 P1 Q1) {g0 g1 g1i : Array ℕ}
     (h0 : g0 = unpack 3850 12 P0) (h1 : g1 = unpack 3850 12 P1) (h2 : g1i = unpack 3850 12 Q1)
     {W1 W2 : List ℕ} (hq : ∀ b < 4, evWK P0 P1 Q1 W1 b = evWK P0 P1 Q1 W2 b) :
@@ -359,9 +333,6 @@ private theorem baseImgs_beq {P0 P1 Q1 : ℕ} (hg : Good P0 P1 Q1) {g0 g1 g1i : 
     exact hq b hb
   simp only [baseImgs, PairHS.bs, List.map_cons, List.map_nil]
   rw [e 0 (by norm_num), e 1 (by norm_num), e 2 (by norm_num), e 3 (by norm_num)]
-
-private theorem allBs_cons' (b : Bool) (l : List Bool) :
-    CFSG.KC.LQT.S.allBs (b :: l) = CFSG.KC.Ord.andB b (CFSG.KC.LQT.S.allBs l) := rfl
 
 private theorem allBs_nil' : CFSG.KC.LQT.S.allBs [] = true := rfl
 
@@ -382,9 +353,9 @@ private theorem a6Check_of_a6K {g0 g1 g1i : Array ℕ} {P0 P1 Q1 : ℕ} (h0 : g0
   unfold a6CheckG
   simp only [Bool.and_eq_true, decide_eq_true_eq, and_assoc]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [← ordPK_eq (fun p hp => hE y1 p hp) (hW y1) div3]
+  · rw [← ordPK_eq (fun p hp => hE y1 p hp) (hW y1) CertificateChecks.KernelSpor.B24603.divParts3]
     exact ho1
-  · rw [← ordPK_eq (fun p hp => hE y2 p hp) (hW y2) div5]
+  · rw [← ordPK_eq (fun p hp => hE y2 p hp) (hW y2) CertificateChecks.KernelRuTwoB.divParts_five]
     exact ho2
   · refine baseImgs_beq hg h0 h1 h2 fun b hb => ?_
     rw [evWK_append, evWK_append]
@@ -393,10 +364,10 @@ private theorem a6Check_of_a6K {g0 g1 g1i : Array ℕ} {P0 P1 Q1 : ℕ} (h0 : g0
     rw [evWK_append, evWK_append]
     exact eqB_iff.1 he2 b hb
   · have := Nat.eq_of_beq_eq_true hp
-    rw [lenA_eq', Array.length_toList] at this
+    rw [BW.Pf.lenA_eq, Array.length_toList] at this
     exact this
   · have := Nat.eq_of_beq_eq_true hl
-    rw [lenA_eq', Array.length_toList] at this
+    rw [BW.Pf.lenA_eq, Array.length_toList] at this
     exact this
   · have hnd := (distinctK_spec _ 360 NT.lf (by simp [OrdN]) hd).2
     have key_eq : ∀ k, imgKey 3850 (baseImgs PairHS.bs (wArrG g0 g1 g1i (nw k))) =
@@ -424,13 +395,13 @@ private theorem a6Check_of_a6K {g0 g1 g1i : Array ℕ} {P0 P1 Q1 : ℕ} (h0 : g0
       rw [hnw k, (evNodeK_eq hg y1 y2 par lab 360 k p hp).1, hE _ p hp]
     by_cases hord : ordB PairHS.bs (wArrG g0 g1 g1i (nw k)) 2 = true
     · have hpk : ordPK (evNodeK P0 P1 Q1 y1 y2 par.toList lab.toList 360 k) 2 = true := by
-        rw [ordPK_eq eN (hW (nw k)) div2]
+        rw [ordPK_eq eN (hW (nw k)) Child3.divParts_two]
         exact hord
       have heq := eqB_iff.1 (himp hpk)
       rw [hord, Bool.not_true, Bool.false_or]
       refine baseImgs_beq hg h0 h1 h2 fun b hb => ?_
       have hb' := heq b hb
-      rw [getW_eq, ← arrGetW] at hb'
+      rw [getW_eq, ← BW.Pf.arr_getL] at hb'
       have hlt := evWK_lt hg cw[k]! (p := b) (by omega)
       simp only [evWK_append]
       rw [hb']

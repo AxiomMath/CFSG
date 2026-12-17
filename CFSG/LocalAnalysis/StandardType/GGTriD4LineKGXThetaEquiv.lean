@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTriD4LineKGXThetaQ
 public import CFSG.LocalAnalysis.StandardType.GGTriD4LineKGXThetaH
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.SetTheory.Cardinal.ENNReal
 
 public section
 
@@ -43,17 +45,7 @@ private lemma thetaDiag_det {K k : Type} [Field K] [Field k] [Algebra k K]
   rw [map_mul, Algebra.norm_algebraMap, hdeg]
   ring
 
-private lemma triD4LineMk_congr {K k : Type} [Field K] [Field k] [Algebra k K]
-    {g g' : GL (Fin 3) k} {c c' : Kˣ} (hg : g = g') (hc : c = c')
-    (h : Matrix.GeneralLinearGroup.det g = Units.map (Algebra.norm k (S := K)) c)
-    (h' : Matrix.GeneralLinearGroup.det g' = Units.map (Algebra.norm k (S := K)) c') :
-    triD4LineMk k K g c h = triD4LineMk k K g' c' h' := by
-  cases hg
-  cases hc
-  unfold triD4LineMk
-  exact congrArg QuotientGroup.mk (Subtype.ext rfl)
-
-private lemma exists_algebraMap_fixedUnit {K k : Type} [Field K] [Field k] [Algebra k K]
+public lemma exists_algebraMap_fixedUnit {K k : Type} [Field K] [Field k] [Algebra k K]
     [Finite K] (hdeg : Module.finrank k K = 3) (τ : K ≃ₐ[k] K)
     (hτorder : orderOf τ = 3) (σ : K ≃+* K) (hτ : ∀ c, τ c = σ c)
     (b : (trialityFixedField K σ.toRingHom)ˣ) :
@@ -71,20 +63,12 @@ private lemma exists_algebraMap_fixedUnit {K k : Type} [Field K] [Field k] [Alge
   change ((b : trialityFixedField K σ.toRingHom) : K) = algebraMap k K a
   exact ha.symm
 
-private lemma theta_sigma_algebraMap {K k : Type} [Field K] [Field k] [Algebra k K]
-    {n : ℕ} (hk : Nat.card k = 2 ^ n) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ 2 ^ n) (x : k) :
-    σ (algebraMap k K x) = algebraMap k K x := by
-  have : Finite k := Nat.finite_of_card_ne_zero (by rw [hk]; positivity)
-  have : Fintype k := Fintype.ofFinite k
-  rw [hσ, ← map_pow,
-    show x ^ 2 ^ n = x by rw [← hk, Nat.card_eq_fintype_card, FiniteField.pow_card]]
-
 private lemma theta_sigma_cube_eq_one {K : Type} [Field K] [Finite K] {n : ℕ}
     (hK : Nat.card K = (2 ^ n) ^ 3) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ 2 ^ n) :
     σ ^ 3 = 1 := by
   have : Fintype K := Fintype.ofFinite K
   refine RingEquiv.ext fun c => ?_
-  rw [ringEquiv_pow_three_apply]
+  rw [iter_three]
   have hcard : ∀ x : K, x ^ Nat.card K = x := fun x => by
     rw [Nat.card_eq_fintype_card]
     exact FiniteField.pow_card x
@@ -96,22 +80,6 @@ private lemma theta_sigma_cube_eq_one {K : Type} [Field K] [Finite K] {n : ℕ}
         rw [hK]
         ring
     _ = c := hcard c
-
-private lemma baseChangeGL_entrywise {τ : Tag} {K L : Type} [Field K] [Field L]
-    (ι : K →+* L) (η : K →+* K) (η' : L →+* L) (hcomm : ∀ c, η' (ι c) = ι (η c))
-    (x : ModGL τ K) :
-    baseChangeGL ι (Units.map (entrywiseHom η) x) =
-      Units.map (entrywiseHom η') (baseChangeGL ι x) := by
-  refine Units.ext (end_ext_single fun b => ?_)
-  have hfun : entrywiseHom η' (↑(baseChangeGL ι x) : Module.End L (RootModule τ L))
-      = entrywise η' (↑(baseChangeGL ι x) : Module.End L (RootModule τ L)) := rfl
-  have hLfun : (↑(Units.map (entrywiseHom η) x) : Module.End K (RootModule τ K))
-      = entrywise η (x : Module.End K (RootModule τ K)) := rfl
-  simp only [Units.coe_map]
-  rw [baseChangeGL_apply_single, hfun, entrywise_single, baseChangeGL_apply_single]
-  ext c
-  rw [hLfun, entrywise_single]
-  simp only [Finsupp.mapRange_apply, hcomm]
 
 private lemma entrywise_trialityTorusHom {K : Type} [Field K]
     (σ : K ≃+* K) (hσ3 : σ ^ 3 = 1)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Kron
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public noncomputable section
 
@@ -154,7 +155,7 @@ theorem exists_map_of_det_eq_one_qAlg {a : K} (h2 : (2 : K) ≠ 0)
     ∃ g : Matrix (Fin 2) (Fin 2) K, g.det = 1 ∧
       Z = g.map (algebraMap K (QuadraticAlgebra K a 0)) := by
   have hT : Zᵀ * jE a * Z = jE a := by
-    rw [jE, transpose_mul_J₁_mul, hdet, one_smul]
+    rw [jE, transpose_mul_gram_two_mul, hdet, one_smul]
   have hu : IsUnit (jE a * Z) := by
     rw [Matrix.isUnit_iff_isUnit_det, det_mul, hdet, mul_one]
     simp [jE, det_fin_two]

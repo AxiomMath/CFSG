@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoClSp
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoClUni
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoClWit
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -21,7 +22,7 @@ theorem false_of_twistedA_three {S : Type} [Group S] [Finite S] {q : TauCeti.Pri
     (e : S ≃* (TauCeti.CFSGIndex.lie ⟨.twistedA 3 q, hv⟩).Group) {α : MulAut S}
     (hP : U42Pumpup S α) : False := by
   have hT : catalogIs S S9.isU4two := ⟨.lie ⟨.twistedA 3 q, hv⟩, hq, ⟨e⟩⟩
-  have hc : Nat.card S = 25920 := CFSG.LocalAnalysis.GLTheoremA.I1431Z.card_eq_of_u4two hT
+  have hc : Nat.card S = 25920 := CatB.U48.card_of_isU4two hT
   exact false_of_pumpup_of_card_le hP hc.le
 
 theorem false_of_local81_group (hGA : CFSG.Open.GriessAllModelsStatement) {Y : Type} [Group Y]
@@ -54,7 +55,7 @@ theorem u42FieldTwoAt_classical_of (hGA : CFSG.Open.GriessAllModelsStatement)
     · exact (false_of_twistedA_high hGA hRk hv hq h6 e).elim
   | B n q =>
     have hq : q.card = 2 := hf
-    obtain ⟨hp2, -⟩ := cl_primePower_card_two hq
+    obtain ⟨hp2, -⟩ := primePower_card_two hq
     have hr := (TauCeti.LieTypeIndex.inStandardRange_iff _).1 hrange.1
     simp only [] at hr
     rcases (show n = 3 ∨ n = 4 ∨ 5 ≤ n by omega) with rfl | rfl | h5
@@ -71,7 +72,7 @@ theorem u42FieldTwoAt_classical_of (hGA : CFSG.Open.GriessAllModelsStatement)
     exact absurd ((TauCeti.LieTypeIndex.characteristic_C n q).symm.trans hc) hr.2
   | D n q =>
     have hq : q.card = 2 := hf
-    obtain ⟨hp2, -⟩ := cl_primePower_card_two hq
+    obtain ⟨hp2, -⟩ := primePower_card_two hq
     have hr := (TauCeti.LieTypeIndex.inStandardRange_iff _).1 hrange.1
     simp only [] at hr
     rcases (show n = 4 ∨ 5 ≤ n by omega) with rfl | h5
@@ -80,7 +81,7 @@ theorem u42FieldTwoAt_classical_of (hGA : CFSG.Open.GriessAllModelsStatement)
         (local81_D n q hv hp2 h5)).elim
   | twistedD n q =>
     have hq : q.card = 2 := hf
-    obtain ⟨hp2, hexp⟩ := cl_primePower_card_two hq
+    obtain ⟨hp2, hexp⟩ := primePower_card_two hq
     have hr := (TauCeti.LieTypeIndex.inStandardRange_iff _).1 hrange.1
     simp only [] at hr
     rcases (show n = 4 ∨ 5 ≤ n by omega) with rfl | h5

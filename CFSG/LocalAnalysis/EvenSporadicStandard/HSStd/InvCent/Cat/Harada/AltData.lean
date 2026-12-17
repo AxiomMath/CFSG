@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterKGA8TAlt
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
 
 public section
 
@@ -85,16 +86,16 @@ theorem alt_data {K : Type} [Group K] (n : ℕ) (hn : 5 ≤ n) (hn6 : n ≠ 6)
     intro u _
     rcases Int.units_eq_one_or u with rfl | rfl
     · exact one_mem _
-    · obtain ⟨t, ht, hs⟩ := Zassenhaus.Outer.exists_odd_mem_centralizer_perm π hsq hne
+    · obtain ⟨t, ht, hs⟩ := exists_odd_mem_centralizer_perm π hsq hne
       exact ⟨⟨t, ht⟩, hs⟩
   have hunits : Nat.card ℤˣ = 2 := by
     rw [Nat.card_eq_fintype_card]
     exact Fintype.card_units_int
   have hker : Nat.card (centralizer ({π} : Set (Perm (Fin n)))) = Nat.card sg.ker * 2 := by
     rw [← Subgroup.card_mul_index sg.ker, Subgroup.index_ker, hrange, Subgroup.card_top, hunits]
-  obtain ⟨a, ha1, ha2, hc⟩ := Zassenhaus.Outer.cycleType_eq_replicate_two π hsq hne
+  obtain ⟨a, ha1, ha2, hc⟩ := M24Std.KForm.Mod.cycleType_eq_replicate_two' π hsq hne
   refine ⟨π, hsq, hconj, a, ha1, ha2, hc, ?_⟩
-  rw [← Zassenhaus.Outer.nat_card_centralizer_perm_two π ha1 hc, hker, hbij]
+  rw [← M24Std.KForm.Mod.nat_card_centralizer_perm_two' π ha1 hc, hker, hbij]
   ring
 
 theorem alt_numeric_one {m r d : ℕ} (hm : Odd m) (hm7 : 7 ≤ m) (hr : 1 ≤ r) (hrm : 2 * r ≤ m)

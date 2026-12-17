@@ -22,19 +22,19 @@ open CFSG.GH74.GLS.C3.Layer2
 open CFSG.GH74.GLS.C3.Layer2.Model
 open Equiv Perm Subgroup
 
-private theorem Dl_spec_0 : ∀ d : Perm (Fin 4), d * x4 = x4 * d ↔ d ∈ Dl := by
+public theorem Dl_spec_0 : ∀ d : Perm (Fin 4), d * x4 = x4 * d ↔ d ∈ Dl := by
   decide +kernel
 
-private theorem plClosedB6_1 : plClosedB 6 = true := by
+public theorem plClosedB6_1 : plClosedB 6 = true := by
   decide +kernel
 
-private theorem plClosedB7_2 : plClosedB 7 = true := by
+public theorem plClosedB7_2 : plClosedB 7 = true := by
   decide +kernel
 
-private theorem tlFactsB6_3 : tlFactsB 6 = true := by
+public theorem tlFactsB6_3 : tlFactsB 6 = true := by
   decide +kernel
 
-private theorem tlFactsB7_4 : tlFactsB 7 = true := by
+public theorem tlFactsB7_4 : tlFactsB 7 = true := by
   decide +kernel
 
 end CertificateChecks.Batch5039

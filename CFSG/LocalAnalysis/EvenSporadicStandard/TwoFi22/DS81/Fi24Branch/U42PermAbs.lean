@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.NonLocalExc.SmallIndex
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec10.Item107ProofGood
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,23 +18,10 @@ section General
 
 variable {G : Type} [Group G]
 
-theorem conj_pow_eq_of_conj_eq {y z : G} (h : y * z * y⁻¹ = z) (n : ℕ) :
-    y ^ n * z * (y ^ n)⁻¹ = z := by
-  have hc : Commute y z := mul_inv_eq_iff_eq_mul.mp h
-  rw [(hc.pow_left n).eq, mul_inv_cancel_right]
-
-theorem exists_pow_eq_of_mem_zpowers {d y : G} (hd3 : d ^ 3 = 1)
-    (hy : y ∈ Subgroup.zpowers d) : ∃ i : ℕ, y = d ^ i := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  rcases zpow_cases_of_pow_three hd3 k with h | h | h
-  · exact ⟨0, by rw [h, pow_zero]⟩
-  · exact ⟨1, by rw [h, pow_one]⟩
-  · exact ⟨2, h⟩
-
 theorem mem_normalizer_of_closure_three [Finite G] {A : Subgroup G} {x y z : G}
     (hA : A = Subgroup.closure {x, y, z}) {w : G} (hx : w * x * w⁻¹ ∈ A)
     (hy : w * y * w⁻¹ ∈ A) (hz : w * z * w⁻¹ ∈ A) : w ∈ Subgroup.normalizer (A : Set G) := by
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   have hle : A ≤ A.comap (MulAut.conj w).toMonoidHom := by
     conv_lhs => rw [hA]
     rw [Subgroup.closure_le]
@@ -148,26 +139,26 @@ theorem item107_of (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h98 : Sec9.Item98) 
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h1
     rw [← hk]
     exact ⟨k, by simp⟩
-  obtain ⟨i, hi⟩ := Item107Proof.exists_pow_eq_of_mem_zpowers hd3' hσc
-  have hdε : d ∈ Subgroup.zpowers ε := KFacts.mem_zpowers_of_mem_zpowers_of_ne_one' hd3 hεd hε1
+  obtain ⟨i, hi⟩ := exists_pow_of_mem_zpowers hd3' hσc
+  have hdε : d ∈ Subgroup.zpowers ε := mem_zpowers_of_orderOf_eq_prime hd3 hεd hε1
   have hε3 : ε ^ 3 = 1 := by
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hεd
     rw [← hk, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hd3', one_zpow]
   obtain ⟨t, ht⟩ : ∃ t : ℕ, ((σ ⟨a, h.a_mem⟩ : A) : G) * a⁻¹ = ε ^ t := by
     have h1 : ((σ ⟨a, h.a_mem⟩ : A) : G) * a⁻¹ ∈ Subgroup.zpowers ε :=
       (Subgroup.zpowers_le.mpr hdε) hσa
-    exact Item107Proof.exists_pow_eq_of_mem_zpowers hε3 h1
+    exact exists_pow_of_mem_zpowers hε3 h1
   set g := v ^ i * x₁ ^ t with hg
-  have hvt : v ^ i * c * (v ^ i)⁻¹ = c * d ^ i := conj_pow_iterate_eq hvc hvd i
-  have hva' : ∀ n : ℕ, v ^ n * a * (v ^ n)⁻¹ = a := Item107Proof.conj_pow_eq_of_conj_eq hva
-  have hvd' : ∀ n : ℕ, v ^ n * d * (v ^ n)⁻¹ = d := Item107Proof.conj_pow_eq_of_conj_eq hvd
+  have hvt : v ^ i * c * (v ^ i)⁻¹ = c * d ^ i := conj_pow_eq_mul_pow hvc hvd i
+  have hva' : ∀ n : ℕ, v ^ n * a * (v ^ n)⁻¹ = a := conj_pow_eq_of_conj_eq hva
+  have hvd' : ∀ n : ℕ, v ^ n * d * (v ^ n)⁻¹ = d := conj_pow_eq_of_conj_eq hvd
   have hvε : ∀ n : ℕ, v ^ n * ε * (v ^ n)⁻¹ = ε := by
     intro n
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hεd
     rw [← hk, ← conj_zpow, hvd' n]
-  have hx₁t : x₁ ^ t * a * (x₁ ^ t)⁻¹ = a * ε ^ t := conj_pow_iterate_eq hx₁a hx₁ε t
-  have hx₁c' : x₁ ^ t * c * (x₁ ^ t)⁻¹ = c := Item107Proof.conj_pow_eq_of_conj_eq hx₁c t
-  have hx₁d'' : x₁ ^ t * d * (x₁ ^ t)⁻¹ = d := Item107Proof.conj_pow_eq_of_conj_eq hx₁d' t
+  have hx₁t : x₁ ^ t * a * (x₁ ^ t)⁻¹ = a * ε ^ t := conj_pow_eq_mul_pow hx₁a hx₁ε t
+  have hx₁c' : x₁ ^ t * c * (x₁ ^ t)⁻¹ = c := conj_pow_eq_of_conj_eq hx₁c t
+  have hx₁d'' : x₁ ^ t * d * (x₁ ^ t)⁻¹ = d := conj_pow_eq_of_conj_eq hx₁d' t
   have hgc : g * c * g⁻¹ = c * d ^ i := by
     calc g * c * g⁻¹ = v ^ i * (x₁ ^ t * c * (x₁ ^ t)⁻¹) * (v ^ i)⁻¹ := by rw [hg]; group
       _ = c * d ^ i := by rw [hx₁c', hvt]
@@ -190,13 +181,13 @@ theorem item107_of (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h98 : Sec9.Item98) 
   have hσg : σ = A.normalizerMonoidHom ⟨g, hgN⟩ := by
     apply Item107Proof.mulAut_ext_of_closure_three hA h.mem_A h.a_mem hd
     · apply Subtype.ext
-      rw [Sec4.normalizerMonoidHom_apply_coe, hgc, ← hi, ← mul_assoc,
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hgc, ← hi, ← mul_assoc,
         hcomm c _ h.mem_A (σ ⟨c, h.mem_A⟩).2, mul_inv_cancel_right]
     · apply Subtype.ext
-      rw [Sec4.normalizerMonoidHom_apply_coe, hga, ← ht, ← mul_assoc,
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hga, ← ht, ← mul_assoc,
         hcomm a _ h.a_mem (σ ⟨a, h.a_mem⟩).2, mul_inv_cancel_right]
     · apply Subtype.ext
-      rw [Sec4.normalizerMonoidHom_apply_coe, hgd]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hgd]
       exact congrArg Subtype.val hσd
   rw [hσg]
   exact Sec4.mem_autIn_iff.mpr ⟨g, hgN, Subgroup.mem_top g, rfl⟩

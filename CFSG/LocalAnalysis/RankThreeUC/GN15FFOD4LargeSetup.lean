@@ -8,6 +8,8 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.OffenderUni
 import CFSG.RankThree.PartOne.S11d.OrthRankBase
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.BinRep
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesCollapse
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.Rank_3
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 set_option linter.unusedSectionVars false
 
@@ -109,7 +111,7 @@ private theorem exists_equivariant_embedding_aux
         funext i
         have h : c (Additive.toMul (v + w)) = c (Additive.toMul v) + c (Additive.toMul w) := by
           simp [c, hc_add]
-        rw [h, b.repr.map_add, Finsupp.add_apply, ιD.map_add, Pi.add_apply] }
+        rw [h, b.repr.map_add, add_apply, ιD.map_add, Pi.add_apply] }
   have hνinj : Function.Injective ν := by
     intro v w h
     have h1 : b.repr (c (Additive.toMul v)) = b.repr (c (Additive.toMul w)) := by
@@ -201,15 +203,14 @@ private theorem rank_formula_aux
     exact (Matrix.rank_eq_finrank_range_toLin (matRep b (φS g) - 1) b b).symm
   have hρsub : ρ g - 1 = Matrix.toLin' ((matRep b (φS g) - 1).map ιD) := by
     rw [hρfun g,
-      show (1 : Module.End k (Fin m → k)) = Matrix.toLin' 1 from Matrix.toLin'_one.symm]
+      show (1 : Module.End k (Fin m → k)) = Matrix.toLin' 1 from Matrix.mulVecLin_one.symm]
     rw [← map_sub]
     congr 1
     rw [Matrix.map_sub ιD (fun a b => RingHom.map_sub ιD a b) ((matRep b (φS g))) 1,
       Matrix.map_one ιD (map_zero ιD) (map_one ιD)]
   have hfink : Module.finrank k (LinearMap.range (ρ g - 1)) =
       ((matRep b (φS g) - 1).map ιD).rank := by
-    rw [hρsub, Matrix.rank]
-    congr 1
+    rw [hρsub, Matrix.toLin'_apply', Matrix.finrank_range_mulVecLin]
   have hfinrank_eq : Module.finrank (EndRing (repOfSubgroup L')) (LinearMap.range f) =
       Module.finrank k (LinearMap.range (ρ g - 1)) := by
     rw [hfinD, hfink]

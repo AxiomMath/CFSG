@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5BCLift
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5OneTrans
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5BCMultiNorm
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5BCMultiSL23
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -38,83 +39,6 @@ private theorem pieceProj_eq_one_iff (M : AhatModel X n A) (a : ↥A) :
   rw [map_one] at this
   rw [eq_comm]
   simpa using this
-
-private theorem piece_eq_one_of_mem_odd_of_pow {G : Type*} [Group G] {O : Subgroup G}
-    (hodd : Odd (Nat.card O)) {x : G} (hx : x ∈ O) {k : ℕ} (hk : x ^ (2 ^ k) = 1) : x = 1 := by
-  have h1 : orderOf (⟨x, hx⟩ : O) ∣ Nat.card O := orderOf_dvd_natCard _
-  have h2 : orderOf (⟨x, hx⟩ : O) ∣ 2 ^ k := by
-    apply orderOf_dvd_of_pow_eq_one
-    apply Subtype.ext
-    simpa using hk
-  have h3 : Nat.Coprime (2 ^ k) (Nat.card O) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hodd)
-  have h4 : orderOf (⟨x, hx⟩ : O) = 1 := Nat.eq_one_of_dvd_coprimes h3 h2 h1
-  exact congrArg (fun w : O => (w : G)) (orderOf_eq_one_iff.1 h4)
-
-private theorem piece_exists_sq_eq_of_card_eight {K : Type*} [Group K] {Qb : Subgroup K} {c : K}
-    (_hc2 : c * c = 1) (hc1 : c ≠ 1) (hQ : Nat.card Qb = 8)
-    (hpow : ∀ q ∈ Qb, q ≠ 1 → ∃ k : ℕ, q ^ k = c) : ∃ y ∈ Qb, y * y = c := by
-  classical
-  have hex : ∃ q ∈ Qb, q * q ≠ 1 := by
-    by_contra hcon
-    push Not at hcon
-    have hsub : ∀ q ∈ Qb, q ≠ 1 → q = c := by
-      intro q hq hq1
-      obtain ⟨k, hk⟩ := hpow q hq hq1
-      have hq2 : q ^ 2 = 1 := by rw [sq]; exact hcon q hq
-      rw [pow_eq_pow_mod k hq2] at hk
-      rcases Nat.mod_two_eq_zero_or_one k with h0 | h1
-      · rw [h0, pow_zero] at hk
-        exact absurd hk.symm hc1
-      · rw [h1, pow_one] at hk
-        exact hk
-    have hle : Nat.card Qb ≤ 2 := by
-      have hinj : Function.Injective (fun q : Qb => decide ((q : K) = 1)) := by
-        intro q₁ q₂ h12
-        simp only [decide_eq_decide] at h12
-        by_cases h1 : (q₁ : K) = 1
-        · exact Subtype.ext (h1.trans (h12.1 h1).symm)
-        · have h2 : (q₂ : K) ≠ 1 := fun h => h1 (h12.2 h)
-          exact Subtype.ext ((hsub q₁ q₁.2 h1).trans (hsub q₂ q₂.2 h2).symm)
-      have := Nat.card_le_card_of_injective _ hinj
-      simpa using this
-    omega
-  obtain ⟨q, hq, hq2⟩ := hex
-  have hord : orderOf q ∣ 2 ^ 3 := by
-    have h1 : orderOf (⟨q, hq⟩ : Qb) ∣ Nat.card Qb := orderOf_dvd_natCard _
-    rw [Subgroup.orderOf_mk, hQ] at h1
-    simpa using h1
-  have hord2 : ¬ orderOf q ∣ 2 := by
-    intro h2
-    apply hq2
-    rw [← sq]
-    exact orderOf_dvd_iff_pow_eq_one.1 h2
-  have h4 : ∃ y ∈ Qb, orderOf y = 4 := by
-    obtain ⟨i, hi, hi'⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hord
-    interval_cases i
-    · exact absurd (by rw [hi']; exact one_dvd 2) hord2
-    · exact absurd (by rw [hi']; norm_num) hord2
-    · exact ⟨q, hq, by rw [hi']; norm_num⟩
-    · refine ⟨q ^ 2, pow_mem hq 2, ?_⟩
-      rw [orderOf_pow_of_dvd (by norm_num) (by rw [hi']; norm_num), hi']
-      norm_num
-  obtain ⟨y, hy, hyo⟩ := h4
-  have hy4 : y ^ 4 = 1 := by rw [← hyo]; exact pow_orderOf_eq_one y
-  have hyy : (y ^ 2) ^ 2 = 1 := by rw [← pow_mul]; exact hy4
-  have hyy1 : y ^ 2 ≠ 1 := by
-    intro h
-    have : orderOf y ∣ 2 := orderOf_dvd_of_pow_eq_one h
-    rw [hyo] at this
-    omega
-  obtain ⟨k, hk⟩ := hpow (y ^ 2) (pow_mem hy 2) hyy1
-  refine ⟨y, hy, ?_⟩
-  rw [pow_eq_pow_mod k hyy] at hk
-  rcases Nat.mod_two_eq_zero_or_one k with h0 | h1
-  · rw [h0, pow_zero] at hk
-    exact absurd hk.symm hc1
-  · rw [h1, pow_one] at hk
-    rw [← sq]
-    exact hk
 
 private theorem piece_exists_odd_pow_eq {z : X} (M : AhatModel X n A) (hzA : z ∈ A)
     (hzc : ∀ g ∈ A, z * g = g * z) (hzz : z * z = 1) {g : X} (hg : g ∈ A) {k : ℕ}
@@ -175,7 +99,7 @@ private theorem piece_sylow_bij {T K : Type*} [Group T] [Finite T] [Group K] [Fi
       have := Nat.odd_iff.1 hodd
       omega
     have hfac : (8 * Nat.card φ.ker).factorization 2 = 3 := by
-      rw [Nat.factorization_mul (by norm_num) hk0, Finsupp.add_apply,
+      rw [Nat.factorization_mul (by norm_num) hk0, add_apply,
         Nat.factorization_eq_zero_of_not_dvd h2, add_zero]
       have : (8 : ℕ) = 2 ^ 3 := by norm_num
       rw [this, Nat.Prime.factorization_pow Nat.prime_two]
@@ -191,7 +115,7 @@ private theorem piece_sylow_bij {T K : Type*} [Group T] [Finite T] [Group K] [Fi
       have := congrArg (fun w : ↥(P : Subgroup T) => (w : T)) hk
       simpa using this
     have hX : p₁⁻¹ * p₂ ∈ φ.ker := hφ1
-    exact inv_mul_eq_one.1 (piece_eq_one_of_mem_odd_of_pow hodd hX hk')
+    exact inv_mul_eq_one.1 (eq_one_of_mem_odd hodd hX hk')
   let ψ : ↥(P : Subgroup T) →* ↥φ.range :=
     (φ.comp (P : Subgroup T).subtype).codRestrict φ.range (fun p => ⟨p, rfl⟩)
   have hψinj : Function.Injective ψ := by
@@ -243,7 +167,7 @@ private theorem piece_le_LPlusIn {L : Subgroup X} (M : AhatModel X n L) {t : X}
     intro y hy
     have h1 : pieceProj M ⟨(y : X), hYL y.2⟩ = 1 := hy
     have h2 : (y : X) ∈ oddCoreOf L := (pieceProj_eq_one_iff M _).1 h1
-    have h3 : (y : X) ∈ oddCoreOf Y := inf_oddCoreOf_le_oddCoreOf hYL ⟨y.2, h2⟩
+    have h3 : (y : X) ∈ oddCoreOf Y := sca_inf_oddCoreOf_le hYL ⟨y.2, h2⟩
     obtain ⟨_, h5⟩ := mem_oddCoreOf_iff.1 h3
     exact h5
   have hPt_ker : Pt ⊓ pPrimeCore 2 ↥Y ≤ ρ.ker := by
@@ -342,7 +266,7 @@ private theorem piece_exists_quat {u t : X} (hu2 : u * u = 1) (hu1 : u ≠ 1)
   have hzK1 : c ≠ 1 := by
     intro h1
     rw [← hc] at h1
-    exact hu1 (eq_one_of_sq_eq_one_of_mem_odd (odd_card_oddCoreOf L)
+    exact hu1 (eq_one_of_mul_self_of_odd (odd_card_oddCoreOf L)
       ((pieceProj_eq_one_iff M ⟨u, huL⟩).1 h1) hu2)
   have hc2 : c * c = 1 := M.C.sq_of_mem_center hzK
   have hcr : ∀ r : ℕ, Odd r → c ^ r = c := by
@@ -431,7 +355,7 @@ private theorem piece_exists_quat {u t : X} (hu2 : u * u = 1) (hu1 : u ≠ 1)
     obtain ⟨p₁, hp₁, rfl⟩ := (hmemQ q₁).1 hq₁
     obtain ⟨p₂, hp₂, rfl⟩ := (hmemQ q₂).1 hq₂
     exact congrArg Subtype.val (hinj p₁ hp₁ p₂ hp₂ h12)
-  obtain ⟨y₀, hy₀Q, hy₀sq⟩ := piece_exists_sq_eq_of_card_eight hc2 hzK1 hQbcard hpow'
+  obtain ⟨y₀, hy₀Q, hy₀sq⟩ := exists_sq_eq_of_card_eight hc2 hzK1 hQbcard hpow'
   obtain ⟨q, hqQ, hqL, hqy⟩ := hQlift y₀ hy₀Q
   obtain ⟨r, hr, hqr⟩ := piece_exists_odd_pow_eq M huL huc hu2 hqL (k := 2)
     (by rw [hqy, sq, hy₀sq, hc])
@@ -505,7 +429,7 @@ theorem exists_sl23_piece (hn : 8 ≤ n) {u t : X} (hu2 : u * u = 1) (hu1 : u �
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite M.K := Finite.of_equiv _ M.e.toEquiv
   have hα := M.induces_perm hn t htL
-  have hσ2 := perm_sq_eq_one hn M htL ht2
+  have hσ2 := AhatModel.perm_mul_self_eq_one hn M htL ht2
   obtain ⟨P, Qb, hPfix, hPnorm, hPiso, hPodd, hQbP, hQbcard, hQbnorm, hQbpow, hQbcomm⟩ :=
     exists_sl23_model M.C hn hα hσ2 hbad
   have huc : ∀ g ∈ L, u * g = g * u := fun g hg =>
@@ -563,7 +487,7 @@ theorem exists_sl23_piece (hn : 8 ≤ n) {u t : X} (hu2 : u * u = 1) (hu1 : u �
     have ho1 : r'⁻¹ * (y * r * y⁻¹) ∈ Y := mul_mem (inv_mem (hQY hr'Q)) hyrY
     have ho3 : r'⁻¹ * (y * r * y⁻¹) ∈ oddCoreOf L :=
       (pieceProj_eq_iff M ⟨r', hr'L⟩ ⟨y * r * y⁻¹, hyrL⟩).1 hr'
-    exact ⟨r', hr'Q, r'⁻¹ * (y * r * y⁻¹), inf_oddCoreOf_le_oddCoreOf hYL ⟨ho1, ho3⟩, by group⟩
+    exact ⟨r', hr'Q, r'⁻¹ * (y * r * y⁻¹), sca_inf_oddCoreOf_le hYL ⟨ho1, ho3⟩, by group⟩
 
 end Piece
 

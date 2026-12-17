@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec13.Item135CritProof
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 public import CFSG.Walter.Cited.HuppertBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -21,26 +24,6 @@ private theorem card_GL_three_zero : Nat.card (GL (Fin 0) (ZMod 3)) = 1 := by
   rw [CFSG.SectionRank.Ccomm.card_GL_zmod]
   decide +kernel
 
-private theorem card_GL_three_one : Nat.card (GL (Fin 1) (ZMod 3)) = 2 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [CFSG.SectionRank.Ccomm.card_GL_zmod]
-  decide +kernel
-
-private theorem card_GL_three_two : Nat.card (GL (Fin 2) (ZMod 3)) = 48 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [CFSG.SectionRank.Ccomm.card_GL_zmod]
-  decide +kernel
-
-private theorem card_GL_three_three : Nat.card (GL (Fin 3) (ZMod 3)) = 11232 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [CFSG.SectionRank.Ccomm.card_GL_zmod]
-  decide +kernel
-
-private theorem card_GL_three_four : Nat.card (GL (Fin 4) (ZMod 3)) = 24261120 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [CFSG.SectionRank.Ccomm.card_GL_zmod]
-  decide +kernel
-
 theorem prime_dvd_card_GL_three {k q : ℕ} (hk : k ≤ 4) (hq : q.Prime) (hq2 : q ≠ 2)
     (hq3 : q ≠ 3) (hdvd : q ∣ Nat.card (GL (Fin k) (ZMod 3))) :
     (k = 3 ∧ q = 13) ∨ (k = 4 ∧ (q = 5 ∨ q = 13)) := by
@@ -49,13 +32,13 @@ theorem prime_dvd_card_GL_three {k q : ℕ} (hk : k ≤ 4) (hq : q.Prime) (hq2 :
     exact absurd hdvd (hq.not_dvd_one)
   · rw [card_GL_three_one] at hdvd
     exact absurd ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp hdvd) hq2
-  · rw [card_GL_three_two] at hdvd
+  · rw [card_GL_two_three] at hdvd
     rw [show (48 : ℕ) = 2 ^ 4 * 3 by norm_num] at hdvd
     rcases hq.dvd_mul.mp hdvd with h | h
     · exact absurd ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp
         (hq.dvd_of_dvd_pow h)) hq2
     · exact absurd ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).mp h) hq3
-  · rw [card_GL_three_three] at hdvd
+  · rw [card_gl3] at hdvd
     rw [show (11232 : ℕ) = 2 ^ 5 * 3 ^ 3 * 13 by norm_num] at hdvd
     rcases hq.dvd_mul.mp hdvd with h | h
     · rcases hq.dvd_mul.mp h with h' | h'
@@ -64,7 +47,7 @@ theorem prime_dvd_card_GL_three {k q : ℕ} (hk : k ≤ 4) (hq : q.Prime) (hq2 :
       · exact absurd ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).mp
           (hq.dvd_of_dvd_pow h')) hq3
     · exact Or.inl ⟨rfl, (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 13)).mp h⟩
-  · rw [card_GL_three_four] at hdvd
+  · rw [card_GL_four_three] at hdvd
     rw [show (24261120 : ℕ) = 2 ^ 9 * 3 ^ 6 * 5 * 13 by norm_num] at hdvd
     refine Or.inr ⟨rfl, ?_⟩
     rcases hq.dvd_mul.mp hdvd with h | h
@@ -261,7 +244,7 @@ theorem exists_omega_of_mulAut {R : Type} [Group R] [Finite R] (hR : IsPGroup 3 
   have hWcomm : ∀ a b : ↥D ⧸ frattini ↥D, a * b = b * a := fun a b => mul_comm' a b
   have hWpow : ∀ a : ↥D ⧸ frattini ↥D, a ^ 3 = 1 :=
     CFSG.RankThree.PartTwo.quotient_pow_eq_one (p := 3) hDexp' (frattini ↥D)
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 3) hWcomm hWpow hk
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 3) hWcomm hWpow hk
   have hp_dvd_GL : p ∣ Nat.card (GL (Fin k) (ZMod 3)) := by
     rw [← CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e]
     rw [← hγ_eq]

@@ -10,6 +10,8 @@ import CFSG.FeitThompson.Local.FrattiniQuotientAutomorphismKernelPGroup
 import CFSG.FeitThompson.Representations.QuadraticPrimeElementsPrimePowerImage
 import CFSG.FeitThompson.Foundations.QuotientOrderByNormal
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG.FeitThompson
 
@@ -169,7 +171,7 @@ private theorem isPGroup_range_aux (hp : p.Prime) (hAodd : Odd (Nat.card A)) {x 
       have hNtop : N ≠ ⊤ := (not_or.1 hN).2
       have hNn : N.Normal := hNnorm
       have hcardN : Nat.card N ≤ n := by
-        have h := natCard_lt_natCard_of_lt_top (H := N) (lt_of_le_of_ne le_top hNtop)
+        have h := GorensteinWalter.natCard_lt_of_lt_top (H := N) (lt_of_le_of_ne le_top hNtop)
         omega
       have hcardQ : Nat.card (P ⧸ N) ≤ n := by
         have h := natCard_quotient_lt_natCard_of_bot_lt N (lt_of_le_of_ne bot_le (Ne.symm hNbot))

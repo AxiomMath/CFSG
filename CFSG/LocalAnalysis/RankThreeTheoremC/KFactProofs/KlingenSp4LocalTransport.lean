@@ -11,20 +11,6 @@ open CFSG.Open CFSG.Quasithin
 
 variable {p : ℕ} {P Y : Type} [Group P] [Group Y]
 
-theorem centerOf_map {ι : P →* Y} (hι : Function.Injective ι) (T : Subgroup P) :
-    centerOf (T.map ι) = (centerOf T).map ι := by
-  ext y
-  constructor
-  · rintro ⟨hy, hyc⟩
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy
-    refine Subgroup.mem_map.mpr ⟨x, ⟨hx, Subgroup.mem_centralizer_iff.mpr fun t ht => ?_⟩, rfl⟩
-    have := Subgroup.mem_centralizer_iff.mp hyc (ι t) ⟨t, ht, rfl⟩
-    exact hι (by rw [map_mul, map_mul]; exact this)
-  · rintro ⟨x, ⟨hx, hxc⟩, rfl⟩
-    refine ⟨Subgroup.mem_map.mpr ⟨x, hx, rfl⟩, Subgroup.mem_centralizer_iff.mpr ?_⟩
-    rintro _ ⟨t, ht, rfl⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.mp hxc t ht]
-
 theorem normalizer_map_inf_range {ι : P →* Y} (hι : Function.Injective ι) (U : Subgroup P) :
     Subgroup.normalizer ((U.map ι : Subgroup Y) : Set Y) ⊓ ι.range =
       (Subgroup.normalizer (U : Set P)).map ι := by
@@ -38,15 +24,6 @@ theorem normalizer_map_inf_range {ι : P →* Y} (hι : Function.Injective ι) (
       ((U.map ι : Subgroup Y) : Set Y)).comap ι), rfl⟩
   · refine le_inf (Subgroup.le_normalizer_map ι) (Subgroup.map_le_range ι _)
 
-theorem mem_normalizer_map_iff {ι : P →* Y} (hι : Function.Injective ι) (H : Subgroup P) (x : P) :
-    ι x ∈ Subgroup.normalizer ((H.map ι : Subgroup Y) : Set Y) ↔
-      x ∈ Subgroup.normalizer (H : Set P) := by
-  have h1 : (Subgroup.normalizer ((H.map ι : Subgroup Y) : Set Y)).comap ι =
-      Subgroup.normalizer (((H.map ι).comap ι : Subgroup P) : Set P) :=
-    Subgroup.comap_normalizer_eq_of_le_range (Subgroup.map_le_range ι H)
-  rw [Subgroup.comap_map_eq_self_of_injective hι] at h1
-  exact SetLike.ext_iff.mp h1 x
-
 namespace SiegelRadicalData
 
 theorem map [Fact p.Prime] {T U : Subgroup P} (h : SiegelRadicalData p ⊤ T U) (ι : P →* Y)
@@ -57,7 +34,7 @@ theorem map [Fact p.Prime] {T U : Subgroup P} (h : SiegelRadicalData p ⊤ T U) 
   card_U := (Subgroup.card_map_of_injective hι).trans h.card_U
   card_T := (Subgroup.card_map_of_injective hι).trans h.card_T
   card_center := by
-    rw [centerOf_map hι, Subgroup.card_map_of_injective hι, h.card_center]
+    rw [ASVolI.burnsideC56_tr_centerOf hι, Subgroup.card_map_of_injective hι, h.card_center]
   unique := by
     intro B hBT hB hBc
     have hBr : B ≤ ι.range := hBT.trans (Subgroup.map_le_range ι T)

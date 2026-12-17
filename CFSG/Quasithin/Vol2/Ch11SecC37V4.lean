@@ -63,7 +63,7 @@ theorem point_of_u (i : Inp37) (hTVS : FactTransvPointSL3) (hTVP : FactTransvPoi
 theorem exists_u : ∃ u ∈ VZ T H,
     u ∉ Subgroup.centralizer (conjSubgroup (fsuV T I) g : Set G) := by
   have h := s.hAC
-  rw [IsConcreteLE.not_le_iff_exists] at h
+  rw [not_le_iff_exists_mem_notMem] at h
   obtain ⟨a, ha, haC⟩ := h
   rw [Subgroup.mem_centralizer_iff] at haC
   push Not at haC

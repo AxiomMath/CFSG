@@ -45,7 +45,7 @@ theorem card_stabW : Nat.card stabW = 720 := by rw [← sb_eq_stab, sb_exact.1]
 
 theorem index_stabW : stabW.index = 28 := by
   have h := Subgroup.card_mul_index stabW
-  rw [card_stabW, card_GL4] at h
+  rw [card_stabW, CFSG.KC.Misc.GL4.card_gl4] at h
   omega
 
 theorem exists_fm (g : GL4) : ∃ k < 28, fW g = ofCode (FM k) := by
@@ -69,11 +69,11 @@ theorem exists_fm (g : GL4) : ∃ k < 28, fW g = ofCode (FM k) := by
 theorem fm_tree {k : ℕ} (hk : k < 28) (hs : isStart k = false) :
     ∃ p < k, blk p = blk k ∧ ∃ l < 2, FM k = formF (FM p) (SG2 l) := by
   have h := (CFSG.KC.LQT.P.allN_iff _ _).1 (andB_iff.1 sp4_form_ok).2 k hk
-  rw [formAt, CFSG.KC.LQT.P.letB_eq, andB_iff, andB_iff, andB_iff, andB_iff, orB_iff] at h
+  rw [formAt, CFSG.KC.Misc.E6Std.letB_eq', andB_iff, andB_iff, andB_iff, andB_iff, orB_iff] at h
   rcases h.2.2.1 with h1 | h1
   · rw [hs] at h1
     exact absurd h1 (by decide)
-  · rw [CFSG.KC.LQT.P.letB_eq, CFSG.KC.LQT.P.letB_eq, CFSG.KC.LQT.P.letB_eq, andB_iff, andB_iff,
+  · rw [CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', andB_iff, andB_iff,
       andB_iff] at h1
     exact ⟨_, Nat.blt_eq.mp h1.1, Nat.eq_of_beq_eq_true h1.2.1, _, Nat.blt_eq.mp h1.2.2.1,
       Nat.eq_of_beq_eq_true h1.2.2.2⟩
@@ -194,7 +194,7 @@ theorem sb_max {Z : Subgroup GL4} (hZ : SB ≤ Z) : Z = SB ∨ Z = ⊤ := by
     rcases blk_cases k hk' with h | h | h <;> simp [h, h0]
   have hn := card_Z hZ
   rw [Finset.filter_congr key, cnt_eq] at hn
-  have hdvd : Nat.card Z ∣ 20160 := card_GL4 ▸ Subgroup.card_subgroup_dvd_card Z
+  have hdvd : Nat.card Z ∣ 20160 := CFSG.KC.Misc.GL4.card_gl4 ▸ Subgroup.card_subgroup_dvd_card Z
   generalize decide (∃ z ∈ Z, fW z = ofCode (FM 1)) = a at hn
   generalize decide (∃ z ∈ Z, fW z = ofCode (FM 16)) = b at hn
   cases a <;> cases b <;>
@@ -205,7 +205,7 @@ theorem sb_max {Z : Subgroup GL4} (hZ : SB ≤ Z) : Z = SB ∨ Z = ⊤ := by
   · exact absurd hdvd (by norm_num)
   · exact absurd hdvd (by norm_num)
   · right
-    exact Subgroup.eq_top_of_card_eq Z (by rw [hn, card_GL4])
+    exact Subgroup.eq_top_of_card_eq Z (by rw [hn, CFSG.KC.Misc.GL4.card_gl4])
 
 end CertificateChecks.KernelMisc.Sp4Cen
 

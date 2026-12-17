@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CB3
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7S4h
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog82L2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -29,29 +32,6 @@ theorem a_mem_commutator {h : Hyp52 X} {y : X} (hyP : y ∈ h.P) (h61 : h.Lemma6
     rw [← h1]
     exact commutator_mem_commutator hxS hbS
 
-omit [Finite X] in
-theorem commutator_le_self' (D : Subgroup X) : ⁅D, D⁆ ≤ D :=
-  commutator_le.mpr fun _ h₁ _ h₂ => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem h₁ h₂) (inv_mem h₁)) (inv_mem h₂)
-
-omit [Finite X] in
-theorem conj_mem_commutator_self {D : Subgroup X} {s w : X} (hs : s ∈ D) (hw : w ∈ ⁅D, D⁆) :
-    s * w * s⁻¹ ∈ ⁅D, D⁆ := by
-  have hD : D.map (MulAut.conj s).toMonoidHom = D := by
-    ext v
-    constructor
-    · rintro ⟨v', hv', rfl⟩
-      exact mul_mem (mul_mem hs hv') (inv_mem hs)
-    · intro hv
-      refine ⟨s⁻¹ * v * s, mul_mem (mul_mem (inv_mem hs) hv) hs, ?_⟩
-      change s * (s⁻¹ * v * s) * s⁻¹ = v
-      group
-  have h1 : ⁅D, D⁆.map (MulAut.conj s).toMonoidHom = ⁅D, D⁆ := by
-    rw [map_commutator, hD]
-  rw [← h1]
-  exact ⟨w, hw, rfl⟩
-
 variable {h : Hyp52 X}
 
 theorem z_mem_commutator (Z : ZData h) (hD8 : 8 ≤ Nat.card h.D) : Z.z ∈ ⁅h.S, h.S⁆ := by
@@ -69,11 +49,11 @@ theorem z_mem_commutator (Z : ZData h) (hD8 : 8 ≤ Nat.card h.D) : Z.z ∈ ⁅h
       · exact one_mem _
       · exact mem_zpowers _
     have h2 := Subgroup.card_le_of_le hle
-    rw [Nat.card_zpowers, orderOf_eq_two_of Z.hzz Z.hz1] at h2
+    rw [Nat.card_zpowers, OddStandard.Solomon75.sca_orderOf_two Z.hzz Z.hz1] at h2
     omega
-  obtain ⟨w, hw, hw1, hwZ⟩ := exists_mem_center_of_normal hD2 (commutator_le_self' _)
-    (fun s hs v hv => conj_mem_commutator_self hs hv) hne
-  have hwD : w ∈ h.D := commutator_le_self' _ hw
+  obtain ⟨w, hw, hw1, hwZ⟩ := exists_mem_center_of_normal hD2 (sd_commutator_self_le _)
+    (fun s hs v hv => mul_mul_inv_mem_commutator_of_mem hs hv) hne
+  have hwD : w ∈ h.D := sd_commutator_self_le _ hw
   rcases Z.hZDz w hwD (fun d hd => (hwZ d hd).symm) with h1 | h1
   · exact absurd h1 hw1
   · rw [← h1]
@@ -100,7 +80,7 @@ theorem comm_center_cases (hComm : CF82L2Comm) (Z : ZData h)
     (hC : h.P ⊓ centralizer (h.S : Set X) = zpowers h.a) {w : X} (hw : w ∈ ⁅h.S, h.S⁆)
     (hwZ : ∀ t ∈ h.S, t * w = w * t) :
     w = 1 ∨ w = h.a ∨ w = Z.z ∨ w = h.a * Z.z := by
-  have hwS : w ∈ h.S := commutator_le_self' _ hw
+  have hwS : w ∈ h.S := sd_commutator_self_le _ hw
   have hSN : h.S ≤ normalizer (h.J : Set X) := h.S_le_normalizer
   obtain ⟨T₀, hT₀⟩ := Z.sylow
   obtain ⟨p, f, hp, hp2, hf, hJL⟩ := Z.lie
@@ -119,7 +99,7 @@ theorem comm_center_cases (hComm : CF82L2Comm) (Z : ZData h)
     have hv : v ∈ h.P ⊓ centralizer (h.S : Set X) :=
       mem_inf.mpr ⟨hvP, mem_centralizer_iff.mpr hvZ⟩
     rw [hC] at hv
-    exact eq_one_or_of_mem_zpowers h.orderOf_a hv
+    exact eq_one_or_eq_of_mem_zpowers_two h.orderOf_a hv
   have hzS : Z.z ∈ h.S := h.D_le_S Z.hzD
   rcases Z.hZD t htT htC with h1 | h1 <;> rw [← hσ] at h1
   · have hwP : w ∈ h.P := mem_inf.mpr ⟨hwS, (rhoE_eq_one_iff (hSN hwS)).mp h1⟩

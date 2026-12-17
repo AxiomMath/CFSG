@@ -20,7 +20,7 @@ theorem displacement_eq_orthogonal_of_rank_three {y : StatedSp 3 K} (hy : y * y 
     displacement y = (pairedSympForm K 3).orthogonal (displacement y) := by
   have hdim : Module.finrank K (displacement y) = 3 := by
     change Module.finrank K (LinearMap.range (spMat y - 1).mulVecLin) = 3
-    rw [Matrix.range_mulVecLin, ← Matrix.rank_eq_finrank_span_cols]
+    rw [Matrix.range_mulVecLin, Matrix.finrank_span_range_col]
     exact hrk
   have hle : displacement y ≤ (pairedSympForm K 3).orthogonal (displacement y) := by
     intro x hx

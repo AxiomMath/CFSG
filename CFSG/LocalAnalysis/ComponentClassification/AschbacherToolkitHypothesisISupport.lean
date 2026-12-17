@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.Quasisimple
 public import CFSG.Adapters.Involutions
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitCentralExtension
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitTwoGroupShapes
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -162,24 +165,6 @@ section Quotient
 
 variable {L : Type*} [Group L] [Finite L]
 
-theorem card_le_two_of_forall_ne_one_eq {H : Type*} [Group H] [Finite H]
-    (h : ∀ a b : H, a ≠ 1 → b ≠ 1 → a = b) : Nat.card H ≤ 2 := by
-  by_cases htriv : ∃ a : H, a ≠ 1
-  · obtain ⟨a, ha⟩ := htriv
-    have hsub : (Set.univ : Set H) ⊆ {1, a} := by
-      intro x _
-      by_cases hx : x = 1
-      · simp [hx]
-      · simp [h x a hx ha]
-    calc Nat.card H = Set.ncard (Set.univ : Set H) := (Set.ncard_univ H).symm
-      _ ≤ Set.ncard ({1, a} : Set H) := Set.ncard_le_ncard hsub
-      _ ≤ Set.ncard ({a} : Set H) + 1 := Set.ncard_insert_le 1 {a}
-      _ = 2 := by rw [Set.ncard_singleton]
-  · push Not at htriv
-    have : Subsingleton H := ⟨fun a b => (htriv a).trans (htriv b).symm⟩
-    rw [Nat.card_unique]
-    omega
-
 omit [Finite L] in
 theorem map_mk_congr_eq (α : MulAut L) (Z : Subgroup L) [Z.Normal]
     (hZα : Z.map (α : L →* L) = Z) (P : Subgroup L) (hPα : P.map (α : L →* L) = P) :
@@ -201,7 +186,7 @@ theorem card_fixedSubgroup_quotient_le_two (α : MulAut L) (hα : α ^ 2 = 1) (Z
       P.map (QuotientGroup.mk' Z)) :
     Nat.card (fixedSubgroup (restrictAut (QuotientGroup.congr Z Z α hZα)
       (P.map (QuotientGroup.mk' Z)) hPα)) ≤ 2 := by
-  apply card_le_two_of_forall_ne_one_eq
+  apply card_le_two_of_forall_eq
   have hlift : ∀ a : fixedSubgroup (restrictAut (QuotientGroup.congr Z Z α hZα)
       (P.map (QuotientGroup.mk' Z)) hPα), a ≠ 1 →
       ∃ t ∈ P, t⁻¹ * α t ∈ Z ∧ t ∉ Z ∧ (((a : _) : L ⧸ Z) = QuotientGroup.mk' Z t) := by
@@ -243,7 +228,7 @@ theorem mem_center_of_isolated_image (hL : IsQuasisimple L) (Z : Subgroup L) [Z.
   set Ohat := O.comap π with hOhat
   have : Ohat.Normal := Subgroup.Normal.comap inferInstance π
   have hOhat : Ohat ≤ Subgroup.center L := by
-    rcases Quasisimple.normal_le_center_or_eq_top hL Ohat with h | h
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hL Ohat with h | h
     · exact h
     · exfalso
       have htO : t ∈ Ohat := h ▸ Subgroup.mem_top t
@@ -287,7 +272,7 @@ theorem twoRank_eq_one_of_sylow (P : Sylow 2 L) (hP : AtMostOneInvolution (P : S
         rw [MulAut.smul_def, ← map_inv, MulAut.conj_apply, inv_inv]
       rwa [this] at haQ
     have hcardE : Nat.card E ≤ 2 := by
-      apply card_le_two_of_forall_ne_one_eq
+      apply card_le_two_of_forall_eq
       rintro ⟨a, ha⟩ ⟨b, hb⟩ ha1 hb1
       have ha1' : a ≠ 1 := fun h => ha1 (Subtype.ext h)
       have hb1' : b ≠ 1 := fun h => hb1 (Subtype.ext h)
@@ -411,7 +396,7 @@ theorem dihedral_central_involution_sqrt (hP : IsPGroup 2 P) (x y : P)
     intro g
     have hg : g ∈ C ⊔ Subgroup.zpowers y := hgen ▸ Subgroup.mem_top g
     obtain ⟨c, hc, b, hb, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hg
-    rcases CFSG.RankTwoShapes.eq_one_or_eq_of_mem_zpowers hyo hb with rfl | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hyo hb with rfl | rfl
     · left
       rw [mul_one]
       exact hc

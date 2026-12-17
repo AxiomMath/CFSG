@@ -5,6 +5,7 @@ public import CFSG.Goldschmidt.Steps.G3b35Basic
 public import CFSG.Walter.Bender1970.S2.AutJR
 public import CFSG.Walter.Bender1970.S2.AutOdd
 public import CFSG.Walter.Bender1970.S2.Cyclic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -34,10 +35,6 @@ theorem coe_sylowOfMax {L A : Subgroup G} (hAL : A ≤ L) (hA2 : IsPGroup 2 A)
     (hAmax : ∀ P : Subgroup G, P ≤ L → IsPGroup 2 P → A ≤ P → P = A) :
     ((sylowOfMax hAL hA2 hAmax : Sylow 2 L) : Subgroup L) = A.subgroupOf L := rfl
 
-omit [Finite G] in
-theorem isPGroup_two_of_sq {A : Subgroup G} (hA : ∀ x ∈ A, x ^ 2 = 1) : IsPGroup 2 A :=
-  fun x => ⟨1, Subtype.ext (by simpa using hA x x.2)⟩
-
 theorem orderOf_le_natCard (x : G) : orderOf x ≤ Nat.card G :=
   Nat.le_of_dvd Nat.card_pos (orderOf_dvd_natCard x)
 
@@ -52,7 +49,7 @@ theorem G35_one_L2
       ∃ y ∈ Y, Y ≤ Subgroup.zpowers y ⊔ (L ⊔ Subgroup.centralizer (L : Set G)) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hA2' : IsPGroup 2 A := isPGroup_two_of_sq hA2
+  have hA2' : IsPGroup 2 A := OddStandard.Solomon75.isPGroup_two_of_sq hA2
   set π := QuotientGroup.mk' (Subgroup.center L) with hπ
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _
   set AB : Sylow 2 (L ⧸ Subgroup.center L) :=
@@ -159,7 +156,7 @@ theorem G35_two_L2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact r.Prime := ⟨hr⟩
   have : IsSimpleGroup (L ⧸ Subgroup.center L) := hLq.2
-  have hA2' : IsPGroup 2 A := isPGroup_two_of_sq hA2
+  have hA2' : IsPGroup 2 A := OddStandard.Solomon75.isPGroup_two_of_sq hA2
   set C := Subgroup.centralizer (L : Set G) with hC
   set π := QuotientGroup.mk' (Subgroup.center L) with hπ
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _

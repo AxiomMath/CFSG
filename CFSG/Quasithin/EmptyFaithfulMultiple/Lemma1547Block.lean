@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma1547Facts
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
 public import CFSG.Quasithin.Background.B2FactorizationBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -24,27 +25,11 @@ structure IsA4 (X Q : Subgroup G) : Prop where
   cube : ∀ x ∈ X, x ^ 3 ∈ Q
   fpf : ∀ p ∈ X, orderOf p = 3 → ∀ q ∈ Q, p * q = q * p → q = 1
 
-theorem mem_normalizer_of_conj_mem [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : H.map (MulAut.conj g).toMonoidHom = H := by
-    refine Subgroup.eq_of_le_of_card_ge hle ?_
-    rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨y, hy, hyx⟩ := hx
-  have : y = x := (MulAut.conj g).injective hyx
-  rwa [← this]
-
 theorem le_normalizer_sup [Finite G] {A B C : Subgroup G}
     (hA : C ≤ Subgroup.normalizer (A : Set G)) (hB : C ≤ Subgroup.normalizer (B : Set G)) :
     C ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
   intro c hc
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   have hmap : (A ⊔ B).map (MulAut.conj c).toMonoidHom ≤ A ⊔ B := by
     rw [Subgroup.map_sup]
     refine sup_le_sup ?_ ?_
@@ -53,13 +38,6 @@ theorem le_normalizer_sup [Finite G] {A B C : Subgroup G}
     · rintro _ ⟨b, hb, rfl⟩
       exact (Subgroup.mem_normalizer_iff.mp (hB hc) b).mp hb
   exact hmap ⟨x, hx, rfl⟩
-
-theorem card_evenWeight_three : Nat.card (Multiplicative ↥(evenWeight 3)) = 4 := by
-  have : Nat.card (Multiplicative ↥(evenWeight 3)) =
-      Nat.card {x : Fin 3 → ZMod 2 // ∑ i, x i = 0} :=
-    Nat.card_congr (Equiv.subtypeEquivRight (fun x => by rfl))
-  rw [this, Nat.card_eq_fintype_card]
-  decide
 
 section Short
 
@@ -97,13 +75,13 @@ theorem isA4_of_isAltType (hX : IsShort2 X) (halt : IsAltType X 3) : IsA4 X (pCo
   have hcardU : Nat.card U = 4 * Nat.card (blockZ X) := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup β.ker,
       Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective β hβs).toEquiv, hβker,
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZU).toEquiv, card_evenWeight_three]
+      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZU).toEquiv, C116Two.alt3_card_mult]
   obtain ⟨hshort1, -, ⟨hUZQ, hU2⟩, -, -⟩ := hX
   have hUQ : U ≤ Q := hUZQ.trans inf_le_left
   have hUC : U ≤ Subgroup.centralizer (Q : Set G) := hUZQ.trans inf_le_right
   have hXU : X ≤ Subgroup.normalizer (U : Set G) := by
     intro x hx
-    refine mem_normalizer_of_conj_mem fun u hu => ?_
+    refine mem_normalizer_of_forall fun u hu => ?_
     have hmap : U.map (MulAut.conj x).toMonoidHom ≤ U := by
       rw [hUQX, Subgroup.map_commutator]
       refine Subgroup.commutator_mono ?_ ?_
@@ -153,7 +131,7 @@ theorem isA4_of_isAltType (hX : IsShort2 X) (halt : IsAltType X 3) : IsA4 X (pCo
     set N : Subgroup G := R ⊔ Subgroup.zpowers p with hNdef
     have hNX : N ≤ X := sup_le (hRQ.trans hQX) (Subgroup.zpowers_le.mpr hpX)
     have hpRn : p ∈ Subgroup.normalizer (R : Set G) := by
-      refine mem_normalizer_of_conj_mem fun r hr => ?_
+      refine mem_normalizer_of_forall fun r hr => ?_
       have hmap : R.map (MulAut.conj p).toMonoidHom ≤ R := by
         rw [hRdef, Subgroup.map_commutator]
         refine Subgroup.commutator_mono ?_ ?_
@@ -170,7 +148,7 @@ theorem isA4_of_isAltType (hX : IsShort2 X) (halt : IsAltType X 3) : IsA4 X (pCo
         (Subgroup.mem_zpowers p)
     have hQN : Q ≤ Subgroup.normalizer (N : Set G) := by
       intro q hq
-      refine mem_normalizer_of_conj_mem fun n hn => ?_
+      refine mem_normalizer_of_forall fun n hn => ?_
       have hmap : N.map (MulAut.conj q).toMonoidHom ≤ N := by
         rw [hNdef, Subgroup.map_sup]
         refine sup_le ?_ ?_
@@ -312,7 +290,7 @@ theorem cjSub_zpowers (g p : G) :
 
 theorem mem_normalizer_of_cjSub_eq [Finite G] {g : G} {A : Subgroup G} (hA : cjSub g A = A) :
     g ∈ Subgroup.normalizer (A : Set G) := by
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   rw [← hA, mem_cjSub]
   simpa [mul_assoc] using hx
 
@@ -485,7 +463,7 @@ theorem card_syl3 [Finite G] (h : IsA4 X Q) : Nat.card (syl3 X) = 4 := by
     intro a b hab
     have hab' : cjSub (a : G) P₀ = cjSub (b : G) P₀ := congrArg Subtype.val hab
     have hN : (b : G)⁻¹ * a ∈ Subgroup.normalizer (P₀ : Set G) := by
-      refine mem_normalizer_of_conj_mem fun x hx => ?_
+      refine mem_normalizer_of_forall fun x hx => ?_
       have h1 : (a : G) * x * (a : G)⁻¹ ∈ cjSub (b : G) P₀ := by
         rw [← hab', mem_cjSub]
         simpa [mul_assoc] using hx
@@ -582,7 +560,7 @@ theorem cjSub' [Finite G] (h : IsA4 X Q) (g : G) : IsA4 (cjSub g X) (cjSub g Q) 
   refine ⟨cjSub_mono h.le, ?_, by rw [card_cjSub, h.card_Q], ?_, by rw [card_cjSub, h.card], ?_, ?_⟩
   · intro y hy
     rw [mem_cjSub] at hy
-    refine mem_normalizer_of_conj_mem fun w hw => ?_
+    refine mem_normalizer_of_forall fun w hw => ?_
     rw [mem_cjSub] at hw ⊢
     have hc := h.conj_mem hy hw
     have : g⁻¹ * (y * w * y⁻¹) * g = (g⁻¹ * y * g) * (g⁻¹ * w * g) * (g⁻¹ * y * g)⁻¹ := by

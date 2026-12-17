@@ -162,3 +162,26 @@ theorem factG2DerivedOrder_holds : Ch11.SecA.FactG2DerivedOrder := by
     cayley_commutator_eq hc0 hc1, card_cayleyGroup, hK]
 
 end CFSG.Quasithin.Vol2.KGNat
+
+end
+
+namespace CFSG.Quasithin.C124
+
+public theorem card_G2_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
+    Nat.card ↥(CFSG.Open.quasithinG2 K) = 12096 := by
+  have hcp : CharP K 2 := Vol2.KGNat.charP_two_of_card (n := 1) (by norm_num) (by rw [hK]; rfl)
+  rw [CFSG.QuasithinUnique.Bridge.Alt57Model.quasithinG2_eq_cayleyGroup,
+    Vol2.KGNat.card_cayleyGroup, hK]
+  norm_num
+
+end CFSG.Quasithin.C124
+
+namespace CFSG.Quasithin
+
+public theorem card_quasithinG2_1527d {F : Type} [Field F] [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n) :
+    Nat.card ↥(CFSG.Open.quasithinG2 F) = Nat.card F ^ 6 * ((Nat.card F ^ 6 - 1) * (Nat.card F ^ 2 - 1)) := by
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
+  rw [CFSG.QuasithinUnique.Bridge.Alt57Model.quasithinG2_eq_cayleyGroup]
+  exact CFSG.Quasithin.Vol2.KGNat.card_cayleyGroup
+
+end CFSG.Quasithin

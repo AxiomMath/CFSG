@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.T1515C7Grp
 public import CFSG.Quasithin.EmptyFaithful.T1515C6Grp
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -186,7 +187,7 @@ theorem mem_Cbar {a : MulAut V} (ha : a ∈ A) (hfix : a ∈ fixingV (fixOf y : 
     apply_mem_fixOf_of_commute (yz h g).symm hc
   have hay : (p * u) * y * (p * u)⁻¹ ∈ Subgroup.zpowers y := by
     rw [← CP_eq h g]
-    refine ⟨SevenCtx.P_conj ha g.yP, fun c hc => ?_⟩
+    refine ⟨FourCtx.P_conj ha g.yP, fun c hc => ?_⟩
     show ((p * u) * y * (p * u)⁻¹) c = c
     show (p * u) (y ((p * u)⁻¹ c)) = c
     rw [hainv c hc, hfixy c hc, hac c hc]
@@ -368,7 +369,7 @@ theorem card_Cbar : Nat.card (sixCbar A (fixOf y)) = 6 := by
       have := Nat.dvd_gcd hd2 hd3
       simpa using this
     exact Subgroup.card_eq_one.mp this
-  have hrel := A4.relIndex_sup_eq_of_le_normalizer' (tau_normalizes g)
+  have hrel := relIndex_sup_of_le_normalizer_ctl (tau_normalizes g)
   have hc1 := Subgroup.relIndex_mul_card (Subgroup.zpowers y) (Subgroup.zpowers τ)
   rw [inf_comm, hbot, Subgroup.card_bot, mul_one] at hc1
   have hc2 := Subgroup.relIndex_mul_card (Subgroup.zpowers y)

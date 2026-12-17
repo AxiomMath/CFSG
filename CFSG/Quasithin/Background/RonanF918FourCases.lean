@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.RonanF918Kstar
 public import CFSG.Quasithin.Background.RonanF918A7
 public import CFSG.Quasithin.Background.F918C9
 public import CFSG.Quasithin.Background.RonanF918A6
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -44,29 +45,6 @@ variable {G : Type} [Group G] [Finite G] {T V L V₁ Vp H K I : Subgroup G}
       (hat' V₁ Vp H K T K) (hat' V₁ Vp H K T I) ∨
     (Nonempty (↥(autIH V₁ Vp H K) ≃* alternatingGroup (Fin 7)) ∧
       Nat.card ↥(tildeOf V₁ I) = 2 ^ 4)
-
-theorem not_isPerfect_statedSp_card_two {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2) :
-    ¬ Group.IsPerfect ↥(StatedSp 2 F) := by
-  intro hP
-  have := Fintype.ofFinite F
-  have hF' : Fintype.card F = 2 := by rw [← Nat.card_eq_fintype_card]; exact hF
-  have e := CFSG.QuasithinUnique.Bridge.Alt57Model.spEquivPerm F hF'
-  have hPerm : Group.IsPerfect (Equiv.Perm (Fin 6)) :=
-    Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
-  have h1 : commutator (Equiv.Perm (Fin 6)) = ⊤ := hPerm.commutator_eq_top
-  have h2 := alternatingGroup.commutator_perm_le (α := Fin 6)
-  rw [h1] at h2
-  have h3 : Equiv.swap (0 : Fin 6) 1 ∈ alternatingGroup (Fin 6) := h2 (Subgroup.mem_top _)
-  rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_swap (by decide)] at h3
-  exact absurd h3 (by decide)
-
-theorem one_le_of_card_field {F : Type} [Field F] [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n) :
-    1 ≤ n := by
-  by_contra h0
-  have hn : n = 0 := by omega
-  have h1 : 1 < Nat.card F := Finite.one_lt_card
-  rw [hF, hn] at h1
-  exact absurd h1 (by norm_num)
 
 theorem alt_mulEquiv_of_surj {n : ℕ} (hn : 5 ≤ n) {Y : Type} [Group Y] {A : Subgroup Y}
     (hA : A ≠ ⊥) (π : ↥(alternatingGroup (Fin n)) →* ↥A) (hπ : Function.Surjective π) :
@@ -125,7 +103,7 @@ theorem natChoice4U_of_alt
     left
     refine ⟨n, F, hFld, hFin, hcard, ?_, modelOnU_of_realizes h hIU hKI hAV hreal⟩
     obtain ⟨π, hπ⟩ := hreal
-    have hinj := realizesVia_injective_of_faithful (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     let πe : ↥(StatedSL 3 F) ≃* ↥(autIH V₁ I H (conjClosure K T)) :=
       MulEquiv.ofBijective π ⟨hinj, hπ.1⟩
     exact kstar_equiv_sl3 hGA h hK hIU hnt (one_le_of_card_field hcard) hcard
@@ -134,7 +112,7 @@ theorem natChoice4U_of_alt
     right; left
     refine ⟨n, F, hFld, hFin, hcard, ?_, modelOnU_of_realizes h hIU hKI hAV hreal⟩
     obtain ⟨π, hπ⟩ := hreal
-    have hinj := realizesVia_injective_of_faithful (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     let πe : ↥(StatedSp 2 F) ≃* ↥(autIH V₁ I H (conjClosure K T)) :=
       MulEquiv.ofBijective π ⟨hinj, hπ.1⟩
     have hn2 : 2 ≤ n := by
@@ -158,7 +136,7 @@ theorem natChoice4U_of_alt
     right; right; right; left
     refine ⟨F, hFld, hFin, hcard, ?_, modelOnU_of_realizes h hIU hKI hAV hreal⟩
     obtain ⟨π, hπ⟩ := hreal
-    have hinj := realizesVia_injective_of_faithful (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     let πe : ↥(StatedSL 4 F) ≃* ↥(autIH V₁ I H (conjClosure K T)) :=
       MulEquiv.ofBijective π ⟨hinj, hπ.1⟩
     exact kstar_equiv_sl4 hGA h hK hIU hnt hcard (πe.trans (MulEquiv.subgroupCongr hMp))
@@ -166,7 +144,7 @@ theorem natChoice4U_of_alt
     right; right; right; right; left
     refine ⟨F, hFld, hFin, hcard, ?_, modelOnU_of_realizes h hIU hKI hAV hreal⟩
     obtain ⟨π, hπ⟩ := hreal
-    have hinj := realizesVia_injective_of_faithful (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     let πe : ↥(StatedSL 5 F) ≃* ↥(autIH V₁ I H (conjClosure K T)) :=
       MulEquiv.ofBijective π ⟨hinj, hπ.1⟩
     exact kstar_equiv_sl5 hGA h hIU hnt hcard (πe.trans (MulEquiv.subgroupCongr hMp))

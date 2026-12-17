@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupA10Five
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.TypeIIEndgame41Aux
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupA10
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.PlaneStruct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -177,11 +179,11 @@ theorem a10_fusion_core (hS : Setting G) (hD1 : TheoremD1 G) (_hU0 : FullCoreLoc
   set D : Set (Subgroup G) := conjLinesIn x (u3S P x) with hDdef
   have hx0 : Subgroup.zpowers x ∈ D := by
     refine ⟨1, ?_, Subgroup.zpowers_le.mpr hxS⟩
-    rw [map_conj_zpowers, one_mul, inv_one, mul_one]
+    rw [spw_zpowers_conj, one_mul, inv_one, mul_one]
   have hconjD : ∀ (γ : G) (A : Subgroup G), A ∈ D → A.map (MulAut.conj γ).toMonoidHom ≤ u3S P x →
       A.map (MulAut.conj γ).toMonoidHom ∈ D := by
     rintro γ A ⟨g, hAg, -⟩ hle
-    exact ⟨γ * g, by rw [hAg, map_conj_map_conj], hle⟩
+    exact ⟨γ * g, by rw [hAg, a6vi_map_conj_mul], hle⟩
   have hPC : (P : Subgroup G) ≤ Subgroup.centralizer ({x} : Set G) := by
     refine fusion_P_le_C_of_fix hc ?_
     intro y hyP hyN
@@ -214,7 +216,7 @@ theorem a10_fusion_core (hS : Setting G) (hD1 : TheoremD1 G) (_hU0 : FullCoreLoc
         induction k with
         | zero =>
           intro A
-          rw [pow_zero, pow_zero, map_conj_one]
+          rw [pow_zero, pow_zero, conj_map_one]
           rfl
         | succ k ih =>
           intro A
@@ -222,10 +224,10 @@ theorem a10_fusion_core (hS : Setting G) (hD1 : TheoremD1 G) (_hU0 : FullCoreLoc
           change ((f ^ k) (f A)).1 = _
           rw [ih (f A)]
           show (A.1.map (MulAut.conj y).toMonoidHom).map (MulAut.conj (y ^ k)).toMonoidHom = _
-          rw [map_conj_map_conj]
+          rw [a6vi_map_conj_mul]
       funext A
       apply Subtype.ext
-      rw [key, hym, map_conj_one]
+      rw [key, hym, conj_map_one]
       rfl
     have hx0f : Subgroup.zpowers x ∈ Df := (hmemDf _).2 hx0
     have hmod := Equiv.Perm.card_fixedPoints_modEq (α := ↥Df) (p := 5) (n := m) hf
@@ -240,7 +242,7 @@ theorem a10_fusion_core (hS : Setting G) (hD1 : TheoremD1 G) (_hU0 : FullCoreLoc
       omega
     have h1 := congrArg Subtype.val hfx
     change (Subgroup.zpowers x).map (MulAut.conj y).toMonoidHom = Subgroup.zpowers x at h1
-    rw [map_conj_zpowers] at h1
+    rw [spw_zpowers_conj] at h1
     have h2 : y * x * y⁻¹ ∈ Subgroup.zpowers (y * x * y⁻¹) := Subgroup.mem_zpowers _
     rwa [h1] at h2
   have hSP : (u3S P x : Subgroup G) = (P : Subgroup G) :=
@@ -267,7 +269,7 @@ theorem a10_fusion_core (hS : Setting G) (hD1 : TheoremD1 G) (_hU0 : FullCoreLoc
       rw [h] at this
       simpa using this
     have hswap : (Subgroup.zpowers t₁).map (MulAut.conj γ₀).toMonoidHom = Subgroup.zpowers t₂ := by
-      rw [map_conj_zpowers]
+      rw [spw_zpowers_conj]
       exact hgen t₂ ht₂T ht₂1 _ hγ₀ hγ₀1
     have h12 : Subgroup.zpowers t₁ ∈ D ∧ Subgroup.zpowers t₂ ∈ D := by
       rcases hA with h | h
@@ -279,7 +281,7 @@ theorem a10_fusion_core (hS : Setting G) (hD1 : TheoremD1 G) (_hU0 : FullCoreLoc
       · refine ⟨?_, h⟩
         have hinv : Subgroup.zpowers t₁ =
             (Subgroup.zpowers t₂).map (MulAut.conj γ₀⁻¹).toMonoidHom := by
-          rw [← hswap, map_conj_cancel]
+          rw [← hswap, wj_map_conj_map_conj_inv]
         rw [hinv]
         refine hconjD γ₀⁻¹ _ h ?_
         rw [← hinv]

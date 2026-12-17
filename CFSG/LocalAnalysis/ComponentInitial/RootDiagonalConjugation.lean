@@ -23,7 +23,7 @@ theorem mapsLabelWt_yCoeff (j : Fin τ.rank) {k : ℕ} (hk : 1 ≤ k) :
     rw [yCoeff_hVec, ite_eq_right (by omega)] at hab
     split_ifs at hab with hk1
     · subst hk1
-      rw [Finsupp.smul_apply, smul_eq_mul] at hab
+      rw [smul_apply, smul_eq_mul] at hab
       rw [labelWt_of_rootVec_apply_ne_zero (right_ne_zero_of_mul hab)]
       simp [labelWt]
     · exact absurd rfl hab
@@ -45,7 +45,7 @@ theorem mapsLabelWt_yCoeff (j : Fin τ.rank) {k : ℕ} (hk : 1 ≤ k) :
         rw [two_nsmul]
         abel
       · exact absurd rfl hab
-    · rw [yCoeff_rootVec_of_ne j k hβ h₁ h₂, Finsupp.smul_apply, smul_eq_mul] at hab
+    · rw [yCoeff_rootVec_of_ne j k hβ h₁ h₂, smul_apply, smul_eq_mul] at hab
       rw [labelWt_of_rootVec_apply_ne_zero (right_ne_zero_of_mul hab), natCast_zsmul]
       rfl
 
@@ -83,12 +83,12 @@ theorem rootDiag_mul_of_mapsLabelWt (a : Fin τ.rank → Kˣ) {f : Module.End K 
     rootDiag a * f = ((rootChar a v : Kˣ) : K) • (f * rootDiag a) := by
   refine end_ext_single fun b => Finsupp.ext fun c => ?_
   simp only [mul_apply_eq_comp, LinearMap.smul_apply, rootDiag_single, map_smul,
-    Finsupp.smul_apply, smul_eq_mul]
+    smul_apply, smul_eq_mul]
   rw [← Finsupp.sum_single (f (Finsupp.single b 1))]
-  simp only [Finsupp.sum, map_sum, Finsupp.finsetSum_apply, Finset.mul_sum]
+  simp only [Finsupp.sum, map_sum, sum_apply, Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
-  rw [← Finsupp.smul_single_one, map_smul, rootDiag_single, smul_smul, Finsupp.smul_apply,
-    Finsupp.smul_apply, smul_eq_mul, smul_eq_mul]
+  rw [← Finsupp.smul_single_one, map_smul, rootDiag_single, smul_smul, smul_apply,
+    smul_apply, smul_eq_mul, smul_eq_mul]
   by_cases hdc : d = c
   · subst hdc
     rw [hf d b (Finsupp.mem_support_iff.1 hd), rootChar_add, Units.val_mul]
@@ -192,3 +192,483 @@ theorem root_diagonal_conjugation (τ : Tag) (K : Type) [Field K] (a : Fin τ.ra
 end FourGroupChevalley
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem rootDiagUnit_one : rootDiagUnit τ (1 : Fin τ.rank → Kˣ) = 1 :=
+  Units.ext rootDiag_one
+
+end CFSG.LieType.Chevalley
+
+namespace CFSG.StandardType.F4TwoNonToral
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+
+public theorem _root_.CFSG.ClassicalInvolution.Balance.Bootstrap.rootChar_mul_tuple' {L : Type} [Field L] (a b : Fin Tag.F4.rank → Lˣ)
+    (v : Fin Tag.F4.rank → ℤ) :
+    rootChar (a * b) v = rootChar a v * rootChar b v := by
+  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
+
+end CFSG.StandardType.F4TwoNonToral
+
+namespace CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1Exc
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {τ : Tag} {L : Type} [Field L]
+
+public theorem rootChar_pow_three_eq_one' {a : Fin τ.rank → Lˣ} (ha : ∀ i, a i ^ 3 = 1)
+    (v : Fin τ.rank → ℤ) : rootChar a v ^ 3 = 1 := by
+  unfold rootChar
+  rw [← Finset.prod_pow]
+  refine Finset.prod_eq_one fun i _ => ?_
+  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ha i, one_zpow]
+
+end CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1Exc
+
+namespace CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem rootDiagUnit_mul (a b : Fin τ.rank → Kˣ) :
+    rootDiagUnit τ (a * b) = rootDiagUnit τ a * rootDiagUnit τ b :=
+  Units.ext (rootDiag_mul_rootDiag a b).symm
+
+end CFSG.LieType.Chevalley
+
+namespace CFSG.ClassicalInvolution.G2D4Models
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped MatrixGroups
+variable {τ : Tag} {K : Type} [Field K]
+
+end CFSG.ClassicalInvolution.G2D4Models
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+
+public theorem peel_rootChar_neg {L : Type} [Field L] (b : Fin TwistTag.E6.tag.rank → Lˣ)
+    (γ : Fin TwistTag.E6.tag.rank → ℤ) : rootChar b (-γ) = (rootChar b γ)⁻¹ := by
+  rw [← zero_sub, rootChar_sub, rootChar_zero, one_mul]
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner
+
+namespace CFSG.SeitzReduction.F4Pilot
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.LieType.SeitzGeneration.ExcHigh.rootChar_mul_apply {τ : Tag} (a b : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
+    rootChar (a * b) v = rootChar a v * rootChar b v := by
+  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
+
+end CFSG.SeitzReduction.F4Pilot
+
+namespace CFSG.ClassicalInvolution.G2D4Models
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped MatrixGroups
+variable {K : Type} [Field K]
+
+public theorem rootChar_single_g2 (a : Fin Tag.G2.rank → Kˣ) (i : Fin Tag.G2.rank) :
+    rootChar a (Pi.single i 1 : Fin Tag.G2.rank → ℤ) = a i := by
+  have := rootChar_nsmul_single a i 1
+  rw [one_smul, pow_one] at this
+  exact this
+
+end CFSG.ClassicalInvolution.G2D4Models
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+set_option linter.unusedSectionVars false
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn
+
+namespace CFSG.StandardType.SmallExc.E6Node
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {L : Type} [Field L]
+
+public theorem _root_.CFSG.StandardType.ExcFrames.rootChar_mul_E6 (a b : Fin Tag.E6.rank → Lˣ) (v : Fin Tag.E6.rank → ℤ) :
+    rootChar (a * b) v = rootChar a v * rootChar b v := by
+  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
+
+end CFSG.StandardType.SmallExc.E6Node
+
+namespace CFSG.StandardType.TableCRes
+open CFSG.Blueprint.Chevalley
+open CFSG.Blueprint
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+
+public theorem tc_range_rootDiagUnit_eq {τ : Tag} {Lf : Type} [Field Lf] {Dg : Subgroup (ModGL τ Lf)}
+    (a : ↥Dg → Fin τ.rank → Lfˣ) (ha : ∀ u : ↥Dg, (u : ModGL τ Lf) = rootDiagUnit τ (a u)) :
+    (Set.range fun u : ↥Dg => rootDiagUnit τ (a u)) = (Dg : Set (ModGL τ Lf)) := by
+  have : (fun u : ↥Dg => rootDiagUnit τ (a u)) = Subtype.val := funext fun u => (ha u).symm
+  rw [this]
+  exact Subtype.range_coe
+
+end CFSG.StandardType.TableCRes
+
+namespace CFSG.HardMathSupport.Timmesfeld.Tables.T1b
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+
+public theorem _root_.CFSG.StandardType.RCKRP.rck_rootChar_zpow {τ : Tag} {K : Type} [Field K]
+    (a : Fin τ.rank → Kˣ) (m : ℤ) (v : Fin τ.rank → ℤ) :
+    rootChar (a ^ m) v = rootChar a v ^ m := by
+  simp only [rootChar, Pi.pow_apply]
+  rw [← Finset.prod_zpow]
+  exact Finset.prod_congr rfl fun i _ => by rw [← zpow_mul, ← zpow_mul, mul_comm]
+
+end CFSG.HardMathSupport.Timmesfeld.Tables.T1b
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped TensorProduct
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem rootDiag_coord (a : Fin τ.rank → Kˣ) (v : RootModule τ K) (b : Label τ) :
+    rootDiag a v b = ((rootChar a (labelWt τ b) : Kˣ) : K) * v b := by
+  classical
+  induction v using Finsupp.induction_linear with
+  | zero => simp
+  | add f g hf hg => rw [map_add, add_apply, add_apply, hf, hg, mul_add]
+  | single c r =>
+    have hs : Finsupp.single c r = r • Finsupp.single c (1 : K) := by
+      rw [Finsupp.smul_single, smul_eq_mul, mul_one]
+    rw [hs, map_smul, rootDiag_single, smul_smul, smul_apply, smul_apply,
+      smul_eq_mul, smul_eq_mul, Finsupp.single_apply]
+    split_ifs with h
+    · subst h
+      ring
+    · ring
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
+
+namespace CFSG.SeitzReduction.F4Pilot
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped commutatorElement
+variable {K : Type} [Field K] {τ : Tag}
+
+end CFSG.SeitzReduction.F4Pilot
+
+namespace CFSG.StandardType.F4TwoNonToral
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec8.ReeF4Conj2Proof.rootChar_inv' {L : Type} [Field L] (a : Fin Tag.F4.rank → Lˣ)
+    (v : Fin Tag.F4.rank → ℤ) :
+    rootChar a⁻¹ v = (rootChar a v)⁻¹ := by
+  simp only [rootChar, Pi.inv_apply, inv_zpow, Finset.prod_inv_distrib]
+
+end CFSG.StandardType.F4TwoNonToral
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S267.BadExc
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem _root_.CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv (j : Fin τ.rank) (c : Kˣ) (v : Fin τ.rank → ℤ) :
+    rootChar (Pi.mulSingle j c) v = c ^ (v j) := by
+  unfold rootChar
+  rw [Finset.prod_eq_single j (fun i _ hij => by rw [Pi.mulSingle_eq_of_ne hij, one_zpow])
+    (fun h => absurd (Finset.mem_univ j) h), Pi.mulSingle_eq_same]
+
+end CFSG.LocalAnalysis.GLTheoremA.S267.BadExc
+
+namespace CFSG.HardMathSupport.Lang.TwE6Step3
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+set_option linter.unusedSectionVars false
+variable {Ω : Type} [Field Ω]
+
+end CFSG.HardMathSupport.Lang.TwE6Step3
+
+namespace CFSG.LocalAnalysis.GLTheoremA.KD264Lie.TriInn
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped MatrixGroups
+variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L]
+
+omit [IsAlgClosed L] in
+public theorem _root_.CFSG.StandardType.rootChar_neg_unit {b : Fin τ.rank → Lˣ} (x : Fin τ.rank → ℤ) :
+    rootChar b (-x) = (rootChar b x)⁻¹ := by
+  rw [← zero_sub, rootChar_sub, rootChar_zero, one_mul]
+
+end CFSG.LocalAnalysis.GLTheoremA.KD264Lie.TriInn
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+
+public theorem twE6CI_rootChar_single {L : Type} [Field L] (a : Fin TwistTag.E6.tag.rank → Lˣ)
+    (j : Fin TwistTag.E6.tag.rank) : rootChar a (Pi.single j 1) = a j := by
+  have h := rootChar_nsmul_single a j 1
+  rwa [one_smul, pow_one] at h
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner
+
+namespace CFSG.StandardType.TwE6TwA2K
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped MatrixGroups
+
+public theorem rootChar_sum_aux {τ : Tag} {K : Type} [Field K] (x : Fin τ.rank → Kˣ)
+    {ι : Type*} (s : Finset ι) (f : ι → Fin τ.rank → ℤ) :
+    rootChar x (∑ i ∈ s, f i) = ∏ i ∈ s, rootChar x (f i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => rw [Finset.sum_empty, Finset.prod_empty, rootChar_zero]
+  | insert j s hj ih => rw [Finset.sum_insert hj, Finset.prod_insert hj, rootChar_add, ih]
+
+end CFSG.StandardType.TwE6TwA2K
+
+namespace CFSG.RankThree.PartOne.KE.CTTorus
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped Matrix Polynomial
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem rootChar_one (u : Fin τ.rank → ℤ) : rootChar (1 : Fin τ.rank → Kˣ) u = 1 := by
+  simp [rootChar]
+
+end CFSG.RankThree.PartOne.KE.CTTorus
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KSFourU
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {L : Type} [Field L]
+
+public theorem rootDiagUnit_rootVec (a : Fin Tag.E6.rank → Lˣ) {β : Fin Tag.E6.rank → ℤ}
+    (hβ : IsRoot Tag.E6 β) :
+    (rootDiagUnit Tag.E6 a : Module.End L (RootModule Tag.E6 L)) (rootVec Tag.E6 L β) =
+      ((rootChar a β : Lˣ) : L) • rootVec Tag.E6 L β := by
+  rw [CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootVec_eq_single hβ]
+  change rootDiag a (Finsupp.single (Sum.inr ⟨β, hβ⟩) 1) = _
+  rw [rootDiag_single]
+  rfl
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KSFourU
+
+namespace CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.A2Pair
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+variable {L : Type} [Field L]
+
+public theorem _root_.CFSG.StandardType.TableBF4.rootChar_single_F4 (a : Fin Tag.F4.rank → Lˣ) (i : Fin Tag.F4.rank) :
+    rootChar a (Pi.single i 1) = a i := by
+  have := rootChar_nsmul_single a i 1
+  rwa [one_smul, pow_one] at this
+
+end CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.A2Pair
+
+namespace CFSG.LieType.SeitzGeneration.ExcHighThree
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+
+public theorem rootChar_neg_single_apply {τ : Tag} {K : Type} [Field K] (a : Fin τ.rank → Kˣ)
+    (i : Fin τ.rank) : rootChar a (-Pi.single i 1) = (a i)⁻¹ := by
+  simp [rootChar, Pi.single_apply]
+
+end CFSG.LieType.SeitzGeneration.ExcHighThree
+
+namespace CFSG.RankThree.Chevalley
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped Pointwise commutatorElement
+variable {K : Type} [Field K]
+
+public theorem rootChar_pi_single {τ : Tag} (a : Fin τ.rank → Kˣ) (i : Fin τ.rank) :
+    rootChar a (Pi.single i 1) = a i := by
+  simpa using rootChar_nsmul_single a i 1
+
+end CFSG.RankThree.Chevalley
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T158
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+
+public theorem rootChar_pow_three' {L : Type} [Field L] {a : Fin Tag.E6.rank → Lˣ}
+    (ha : ∀ j, a j ^ 3 = 1) (v : Fin Tag.E6.rank → ℤ) : rootChar a v ^ 3 = 1 := by
+  simp only [rootChar, ← Finset.prod_pow]
+  refine Finset.prod_eq_one fun j _ => ?_
+  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ha j, one_zpow]
+
+end CFSG.LocalAnalysis.GLTheoremA.T158
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+
+public theorem fd_rootChar_zsmul {τ : Tag} {L : Type} [Field L] (a : Fin τ.rank → Lˣ) (k : ℤ)
+    (v : Fin τ.rank → ℤ) : rootChar a (k • v) = rootChar a v ^ k := by
+  unfold rootChar
+  rw [← Finset.prod_zpow]
+  refine Finset.prod_congr rfl fun i _ => ?_
+  rw [Pi.smul_apply, smul_eq_mul, mul_comm, zpow_mul]
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner
+
+namespace CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem rootDiagUnit_inv (a : Fin τ.rank → Kˣ) : (rootDiagUnit τ a)⁻¹ = rootDiagUnit τ a⁻¹ :=
+  Units.ext rfl
+
+end CFSG.LieType.Chevalley
+
+namespace CFSG.HardMathSupport.Timmesfeld.Tables.T1b
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem _root_.CFSG.RankThree.PartOne.KE.CTTorus.rootChar_single (a : Fin τ.rank → Kˣ) (i : Fin τ.rank) :
+    rootChar a (Pi.single i 1) = a i := by
+  have h := rootChar_nsmul_single a i 1
+  rwa [one_smul, pow_one] at h
+
+end CFSG.HardMathSupport.Timmesfeld.Tables.T1b
+
+namespace CFSG.HardMathSupport.C14Torus
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped Matrix
+
+public theorem rootChar_inv_left {τ : Tag} {K : Type} [Field K] (t : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
+    rootChar t⁻¹ v = (rootChar t v)⁻¹ := by
+  simp only [rootChar, Pi.inv_apply, inv_zpow, Finset.prod_inv_distrib]
+
+end CFSG.HardMathSupport.C14Torus
+
+namespace CFSG.ClassicalInvolution.ModelFacts.Levi
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {τ : Tag} {k : Type} [Field k]
+
+public theorem rootChar_mul (a b : Fin τ.rank → kˣ) (v : Fin τ.rank → ℤ) :
+    rootChar (a * b) v = rootChar a v * rootChar b v := by
+  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
+
+end CFSG.ClassicalInvolution.ModelFacts.Levi
+
+namespace CFSG.HardMathSupport.C14Torus
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped Matrix
+
+public theorem _root_.CFSG.LieType.Chevalley.rootChar_pow {τ : Tag} {K : Type} [Field K] (t : Fin τ.rank → Kˣ) (n : ℕ) (v : Fin τ.rank → ℤ) :
+    rootChar (t ^ n) v = rootChar t v ^ n := by
+  have := StandardType.RCKRP.rck_rootChar_zpow t n v
+  simpa using this
+
+end CFSG.HardMathSupport.C14Torus
+
+namespace CFSG.LieType.Chevalley
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem rootDiagUnit_pow (b : Fin τ.rank → Kˣ) (n : ℕ) :
+    rootDiagUnit τ b ^ n = rootDiagUnit τ (b ^ n) := by
+  induction n with
+  | zero => rw [pow_zero, pow_zero, rootDiagUnit_one]
+  | succ n ih => rw [pow_succ, ih, ← rootDiagUnit_mul, ← pow_succ]
+
+end CFSG.LieType.Chevalley
+
+namespace CFSG.SeitzReduction.F4Pilot
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.RankThree.PartOne.rootChar_one' {τ : Tag} (v : Fin τ.rank → ℤ) :
+    rootChar (1 : Fin τ.rank → Kˣ) v = 1 := by
+  simp only [rootChar, Pi.one_apply, one_zpow, Finset.prod_const_one]
+
+end CFSG.SeitzReduction.F4Pilot
+
+namespace CFSG.StandardType.MpStdE6
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {t : Tag} {K : Type} [Field K]
+
+public theorem rootDiagUnit_mul (a b : Fin t.rank → Kˣ) :
+    rootDiagUnit t a * rootDiagUnit t b = rootDiagUnit t (a * b) :=
+  Units.ext (rootDiag_mul_rootDiag a b)
+
+end CFSG.StandardType.MpStdE6
+
+namespace CFSG.HardMathSupport.Timmesfeld.Tables.T1b
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem eq_of_rootChar_eq {a b : Fin τ.rank → Kˣ} (h : ∀ v, rootChar a v = rootChar b v) :
+    a = b :=
+  funext fun i => by rw [← RankThree.PartOne.KE.CTTorus.rootChar_single a i, ← RankThree.PartOne.KE.CTTorus.rootChar_single b i, h]
+
+end CFSG.HardMathSupport.Timmesfeld.Tables.T1b
+
+namespace CFSG.StandardType.SmallExcC12
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+
+public theorem rootDiagUnit_pow_eq {τ : Tag} {K : Type} [Field K] (b : Fin τ.rank → Kˣ) (n : ℕ) :
+    rootDiagUnit τ (b ^ n) = rootDiagUnit τ b ^ n := by
+  induction n with
+  | zero => rw [pow_zero, pow_zero, CFSG.LieType.Chevalley.rootDiagUnit_one]
+  | succ n ih => rw [pow_succ, CFSG.LieType.Chevalley.rootDiagUnit_mul, ih, pow_succ]
+
+end CFSG.StandardType.SmallExcC12
+
+namespace CFSG.StandardType.E6ThreeModel
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped Pointwise
+
+public theorem rootDiagUnit_zpow {τ : Tag} {K : Type} [Field K] (b : Fin τ.rank → Kˣ)
+    (n : ℤ) : rootDiagUnit τ b ^ n = rootDiagUnit τ (b ^ n) := by
+  rcases n with m | m
+  · rw [Int.ofNat_eq_natCast, zpow_natCast, zpow_natCast, rootDiagUnit_pow]
+  · rw [zpow_negSucc, zpow_negSucc, rootDiagUnit_pow, rootDiagUnit_inv]
+
+end CFSG.StandardType.E6ThreeModel

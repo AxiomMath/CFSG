@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Goldschmidt.Steps.G2Tr
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -48,7 +50,7 @@ theorem eq_of_transitive
     obtain ⟨d, hd, w, hw, rfl⟩ := h.exists_add u
     rcases hWw w hw with rfl | rfl
     · exact absurd (by rwa [add_zero]) hu
-    · rw [add_assoc, add_self, add_zero]
+    · rw [add_assoc, f2_add_self, add_zero]
       exact hd
   have hDidx : ∀ u u' : V, (u + u' ∈ comSp η ↔ (u ∈ comSp η ↔ u' ∈ comSp η)) := by
     intro u u'
@@ -62,7 +64,7 @@ theorem eq_of_transitive
       rwa [add_sub_cancel_right] at this
     · refine iff_of_true ?_ (iff_of_false hu hu')
       have := (comSp η).add_mem (hD2 u hu) (hD2 u' hu')
-      rwa [add_add_add_comm, add_self, add_zero] at this
+      rwa [add_add_add_comm, f2_add_self, add_zero] at this
   have hstabW : ∀ z ∈ X, z w₀ = w₀ → z • fixSp η = fixSp η := by
     intro z hz hzw
     have hne : z • fixSp η ⊓ (1 : V ≃ₗ[ZMod 2] V) • fixSp η ≠ ⊥ := by
@@ -160,7 +162,7 @@ theorem eq_of_transitive
         rw [map_add, hηw₀] at hi
         have : (η ^ i) (x b) = x' a := by
           have := congrArg (· + w₀) hi
-          simpa [add_assoc, add_self] using this
+          simpa [add_assoc, f2_add_self] using this
         rw [mul_apply_eq_comp, mul_apply_eq_comp, this]
         simp
       exact hab (hnoswap _ (hgX i) a b (hga i) hgb)
@@ -193,7 +195,7 @@ theorem eq_of_transitive
   obtain ⟨d₁, hd₁, hd₁0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot h.comSp_ne_bot
   have hw₀d₁ : w₀ ≠ d₁ := fun h' => hw₀D (h' ▸ hd₁)
   have hu₃0 : w₀ + d₁ ≠ 0 := fun h0 => hw₀d₁ ((ONan.add_eq_zero_iff_eq _ _).mp h0)
-  have hsum : w₀ + d₁ + (w₀ + d₁) = 0 := add_self _
+  have hsum : w₀ + d₁ + (w₀ + d₁) = 0 := f2_add_self _
   let L : V →+ ZMod 2 :=
     { toFun := fun z => χ w₀ z + χ d₁ z + χ (w₀ + d₁) z
       map_zero' := by rw [hχ0 _ hw₀0, hχ0 _ hd₁0, hχ0 _ hu₃0]; rfl

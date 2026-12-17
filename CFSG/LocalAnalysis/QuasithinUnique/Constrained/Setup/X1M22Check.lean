@@ -10,8 +10,6 @@ public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M22Dat
 public meta import CFSG.Sporadic.Schreier.M22
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M22CheckInputs
 public import Certificates.Certificate4057
-public meta import CFSG.Foundations
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public meta import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public meta import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -26,6 +24,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public meta import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public meta import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.LocalAnalysis.SectionRank.SQT
+public import CFSG.Foundations.Catalog
+public meta import CFSG.Foundations.Catalog
 
 public section
 

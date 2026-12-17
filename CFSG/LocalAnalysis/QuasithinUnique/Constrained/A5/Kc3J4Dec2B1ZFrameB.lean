@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2B1ZK
 public import CFSG.Sporadic.J4.QT2LocBasicRep
+import Certificates.Kernel.J4Q.C4002
 
 public section
 
@@ -14,7 +15,7 @@ theorem card_centralizer_eta_one_b
     (hF : J4Basic) :
     Nat.card ↥(Subgroup.centralizer ({eta uJ 11 1} : Set J)) = 1816657920 := by
   have hM := hF.mat
-  have hz : eta uJ 11 1 ∈ tFin := mem_tFin.2 ⟨1, one_mem_tMasks, rfl⟩
+  have hz : eta uJ 11 1 ∈ tFin := mem_tFin.2 ⟨1, CertificateChecks.KernelJ4Q.one_mem, rfl⟩
   have hHM := card_eq_card_mul_centralizer Hj (eta uJ 11 1) tFin hz (tFin_conj hM)
     (fun x hx => tFin_trans hM x hx)
   have hle : Subgroup.centralizer ({eta uJ 11 1} : Set J) ≤ Hj := by

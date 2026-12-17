@@ -3,6 +3,9 @@ module
 public import CFSG.Sporadic.Co2Smith.Complement
 public import Certificates.Certificate16039
 public import CFSG.Sporadic.Co2Smith.OrbitIndex
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.Co2SmithS.Smith
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
@@ -49,18 +52,13 @@ theorem chain_spec {k : ℕ} (hk : k < 6) :
       (i = 0 ∨ ((chainRec k).2.1[i]! < i ∧ (chainRec k).2.2[i]! < (chainRows k).size ∧
         (chainRec k).1[i]! = Native.vecStep (chainRows k) (chainRec k).2.2[i]!
           (chainRec k).1[(chainRec k).2.1[i]!]!)) := by
-  have h := chain_check
+  have h := CertificateChecks.KernelCo2SmithS.chain_ok'
   simp only [Native.chainOK, Native.treeOK, Bool.and_eq_true, beq_iff_eq, List.all_eq_true,
     List.mem_range, Bool.or_eq_true, decide_eq_true_eq, and_assoc, Array.all_eq_true,
     Bool.not_false, Bool.true_or, and_true] at h
   obtain ⟨-, -, -, h⟩ := h
   obtain ⟨h1, -, -, -, h2, h3⟩ := h k hk
   exact ⟨h1, h2, h3⟩
-
-theorem chainGens_letters :
-    ∀ k < 6, ∀ i < (Native.chainGens[k]!).size,
-    ∀ x ∈ (Native.chainGens[k]!)[i]!, x = 2 ∨ x = 3 :=
-  Certificates.certificate16039
 
 theorem chainBase_lt : ∀ k < 6, Native.chainBase[k]! < 2 ^ 22 := by decide
 
@@ -73,14 +71,14 @@ theorem chainRows_size (k : ℕ) : (chainRows k).size = (Native.chainGens[k]!).s
 theorem chainElt_mem_S0
     {k i : ℕ} (hk : k < 6) (hi : i < (Native.chainGens[k]!).size) :
     chainElt k i ∈ S0 :=
-  mWord_mem_S0 _ (chainGens_letters k hk i hi)
+  mWord_mem_S0 _ (Certificates.certificate16039 k hk i hi)
 
 theorem chainElt_val
     {k i : ℕ} (hk : k < 6) (hi : i < (Native.chainGens[k]!).size) :
     (chainElt k i).val.val = rowsMatrix 22 (chainRows k)[i]! := by
   rw [chainRows, getElem!_map_of_lt _ _ hi, chainElt, mWord_val]
   intro x hx
-  rcases chainGens_letters k hk i hi x hx with rfl | rfl <;> norm_num
+  rcases Certificates.certificate16039 k hk i hi x hx with rfl | rfl <;> norm_num
 
 @[expose] noncomputable def chainStab : ℕ → Subgroup K
   | 0 => S0
@@ -189,7 +187,7 @@ theorem res_spec :
       Native.zetaComb Native.colsB[j]! =
         Native.colAct (Native.mRows seedRowsArr [3]) Native.zetaVecs[j]!) ∧
     ∀ k < 6, ∃ c < 64, Native.zetaComb c = Native.chainBase[k]! := by
-  have h := res_check
+  have h := CertificateChecks.KernelCo2SmithS.res_ok
   simp only [Native.resOK, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.any_eq_true,
     List.mem_range, and_assoc] at h
   obtain ⟨h1, -, h3⟩ := h

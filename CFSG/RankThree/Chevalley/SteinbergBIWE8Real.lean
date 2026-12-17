@@ -93,7 +93,7 @@ theorem e8Form_castV (u v : L8) : e8Form (castV u) (castV v) = iform u v := by
   rw [e8Form_apply, iform]
   push_cast
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  rw [symmetrizedCartan_E8]
+  rw [KC.TcRes.e8_sym]
   rfl
 
 theorem e8Form_self_root {β : L8} (hβ : IsRoot .E8 β) : e8Form (castV β) (castV β) = 2 := by

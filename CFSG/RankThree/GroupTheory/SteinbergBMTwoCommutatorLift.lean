@@ -26,26 +26,6 @@ theorem map_actionCommutator {X Y : Type*} [Group X] [Group Y] [MulDistribMulAct
   · rintro ⟨_, ⟨h, hh, rfl⟩, a, rfl⟩
     exact ⟨h⁻¹ * (a • h), ⟨h, hh, a, rfl⟩, by rw [map_mul, map_inv, hf]⟩
 
-theorem actionCommutator_le_of_invariant {X : Type*} [Group X] [MulDistribMulAction A X]
-    {K : Subgroup X} (hK : ∀ a : A, ∀ x ∈ K, a • x ∈ K) : actionCommutator A K ≤ K := by
-  refine (closure_le _).2 ?_
-  rintro _ ⟨h, hh, a, rfl⟩
-  exact K.mul_mem (K.inv_mem hh) (hK a h hh)
-
-theorem smul_mem_actionCommutator_of_invariant {X : Type*} [Group X] [MulDistribMulAction A X]
-    {K : Subgroup X} (hK : ∀ a : A, ∀ x ∈ K, a • x ∈ K) (a : A) {x : X}
-    (hx : x ∈ actionCommutator A K) : a • x ∈ actionCommutator A K := by
-  have hle : actionCommutator A K ≤
-      (actionCommutator A K).comap (MulDistribMulAction.toMonoidHom X a) := by
-    refine (closure_le _).2 ?_
-    rintro _ ⟨h, hh, b, rfl⟩
-    change a • (h⁻¹ * (b • h)) ∈ actionCommutator A K
-    have e : a • (h⁻¹ * (b • h)) = (a • h)⁻¹ * ((a * b * a⁻¹) • (a • h)) := by
-      rw [smul_mul', smul_inv', ← mul_smul, ← mul_smul, inv_mul_cancel_right]
-    rw [e]
-    exact gen_mem_actionCommutator (hK a h hh) _
-  exact hle hx
-
 theorem coprime_two_commutator_lifts_through_invariant_supplement {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) {L : Type*} [Group L] [Finite A] [Finite L] [MulDistribMulAction A L]
     (hA : IsPGroup p A) (N : Subgroup L) [N.Normal] [CFSG.IsInvariant A L N]

@@ -23,7 +23,7 @@ theorem false_of_n_one (h : Setup28 W K S) (hR : Red28 W K S) (h1 : Hyp28One W K
     have := OmegaSmall.solvable_plus_two
     have := OmegaSmall.nontrivial_plus_two
     exact not_subsingleton _
-      (OmegaSmall.subsingleton_of_perfect_solvable (InducedAux.commutator_K h) θ hθs)
+      (OmegaSmall.subsingleton_of_perfect_solvable (A5Ind.commutator_K h) θ hθs)
   · obtain ⟨θ, t, hθs, hθW, -⟩ := hmi
     let e := CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.statedOmega_quadMinus_two_mulEquiv_alt5
     refine OmegaAux.false_of_alt_quotient hR h1 (m := 5) le_rfl (e.toMonoidHom.comp θ)

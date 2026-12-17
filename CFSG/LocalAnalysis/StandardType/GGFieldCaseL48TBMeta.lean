@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TBTorus
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -49,7 +51,7 @@ theorem exists_mem_normalizer_of_conj_mem_sup {p : ℕ} {B Bs : Subgroup G} {x :
     mem_centralizer_singleton_iff.mp (hLx hl)⟩
   have hHY : H ≤ Subgroup.normalizer (Y : Set G) := fun h hh =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hh, ggNormalizer_le_normalizer_centralizer L (hN hh)⟩
+      ⟨Subgroup.le_normalizer hh, normalizer_le_centralizer_normalizer L (hN hh)⟩
   have hB₁p : IsPGroup p B₁ := fun b => ⟨1, Subtype.ext (by simpa using hBsp _ (hB₁Bs b.2))⟩
   have hcycY : ∀ S : Subgroup G, S ≤ Y → IsPGroup p S → IsCyclic S := fun S hSY hSp =>
     hcycL S (hSY.trans inf_le_right) hSp
@@ -59,7 +61,7 @@ theorem exists_mem_normalizer_of_conj_mem_sup {p : ℕ} {B Bs : Subgroup G} {x :
   have hTp : IsPGroup p ↥(Bs ⊓ Subgroup.centralizer (L : Set G)) := fun t =>
     ⟨1, Subtype.ext (by simpa using hBsp _ t.2.1)⟩
   have hTle : Bs ⊓ Subgroup.centralizer (L : Set G) ≤ zpowers x :=
-    GGL48TW.Cent.le_zpowers_of_isCyclic hp (hcycL _ inf_le_right hTp) (fun t ht => hBsp t ht.1)
+    le_zpowers_of_isCyclic hp (hcycL _ inf_le_right hTp) (fun t ht => hBsp t ht.1)
       ⟨hxBs, hxY.2⟩ hx1
   have htriv : ∀ c ∈ B₁, c ∈ zpowers w → c = 1 := by
     intro c hcB hcw
@@ -129,12 +131,12 @@ theorem exists_mem_normalizer_of_conj_mem_sup {p : ℕ} {B Bs : Subgroup G} {x :
   have hYM : Y ≤ M := by
     intro t ht
     obtain ⟨o, ho, s, hs, rfl⟩ := hdec t ht
-    exact M.mul_mem (hOM ho) (hPM (mem_sup_right hs))
+    exact M.mul_mem (hOM ho) (hPM (Subgroup.mem_sup_right hs))
   have hBsM : Bs ≤ M := by
     intro s hs
     rw [h43.2] at hs
     exact (sup_le ((le_sup_left : B₁ ≤ P).trans hPM)
-      (zpowers_le.mpr (hPM (mem_sup_right hxw)))) hs
+      (zpowers_le.mpr (hPM (Subgroup.mem_sup_right hxw)))) hs
   have hQM : Q ≤ M := by
     rintro _ ⟨b, hb, rfl⟩
     have : (MulAut.conj g).toMonoidHom b = g * b * g⁻¹ := by
@@ -259,7 +261,7 @@ theorem homocyclic_of_irredModTableB (hF : GGL48NbrFieldInput) {p : ℕ} {B Bs :
   have hTp : IsPGroup p ↥(Bs ⊓ Subgroup.centralizer (L : Set G)) := fun t =>
     ⟨1, Subtype.ext (by simpa using hBsp _ t.2.1)⟩
   have hCx : Bs ⊓ Subgroup.centralizer (L : Set G) = zpowers x :=
-    le_antisymm (GGL48TW.Cent.le_zpowers_of_isCyclic hp (hcycL _ inf_le_right hTp)
+    le_antisymm (le_zpowers_of_isCyclic hp (hcycL _ inf_le_right hTp)
       (fun t ht => hBsp t ht.1) ⟨hxBs, hxC⟩ hx1) (zpowers_le.mpr ⟨hxBs, hxC⟩)
   have hirr := hKG G L Bs θ hBsN (tableBPosition_of_setup hS θ hL hBsN h3)
   have h1 := ggL48AutomizerFirst_of_nbrField hF hS h46
@@ -336,7 +338,7 @@ theorem mem_centralizer_of_ggLAut_mem {p : ℕ} {B Bs : Subgroup G} {x : G}
   have hTp : IsPGroup p ↥(Bs ⊓ Subgroup.centralizer (L : Set G)) := fun t =>
     ⟨1, Subtype.ext (by simpa using hBsp _ t.2.1)⟩
   have hCx : Bs ⊓ Subgroup.centralizer (L : Set G) ≤ zpowers x :=
-    GGL48TW.Cent.le_zpowers_of_isCyclic hp (hcycL _ inf_le_right hTp)
+    le_zpowers_of_isCyclic hp (hcycL _ inf_le_right hTp)
       (fun t ht => hBsp t ht.1) ⟨hxBs, hxC⟩ hx1
   have hB₁ab : ∀ b ∈ B₁, b * (a : G) = (a : G) * b := by
     intro b hb
@@ -413,7 +415,7 @@ theorem automizerMeta_at_of_tableB {p : ℕ} {B Bs : Subgroup G} {x : G}
       have : (ℓ : G) * b * (ℓ : G)⁻¹ = (b' : G) * ((b' : G)⁻¹ * ((ℓ : G) * b * (ℓ : G)⁻¹)) := by
         group
       rw [this]
-      exact Subgroup.mul_mem _ (mem_sup_left hb'G) (mem_sup_right hc)
+      exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hb'G) (Subgroup.mem_sup_right hc)
     obtain ⟨o, hoY, hoN⟩ := exists_mem_normalizer_of_conj_mem_sup hS hN hℓH hconj
     have hoN' : o ∈ Subgroup.normalizer (L : Set G) := hN hoY.1
     have hoℓH : o⁻¹ * (ℓ : G) ∈ Subgroup.centralizer ({x} : Set G) :=
@@ -438,7 +440,7 @@ theorem automizerMeta_at_of_tableB {p : ℕ} {B Bs : Subgroup G} {x : G}
       exact (hρ ⟨b, hb⟩).eq.symm
     have : a = MulAut.conj ρ * ((MulAut.conj ρ)⁻¹ * a) := by group
     rw [this]
-    exact mul_mem (mem_sup_left ⟨ρ, rfl⟩) (mem_sup_right hcC)
+    exact mul_mem (Subgroup.mem_sup_left ⟨ρ, rfl⟩) (Subgroup.mem_sup_right hcC)
   have hMÊ : ggLAutImage L θ Mc ≤ ggLAutImage L θ Ec := by
     rintro _ ⟨m, hm, rfl⟩; exact ⟨m, hME hm, rfl⟩
   have hÊÂ : ggLAutImage L θ Ec ≤ ggLAutImage L θ A := by
@@ -477,7 +479,7 @@ theorem automizerMeta_at_of_tableB {p : ℕ} {B Bs : Subgroup G} {x : G}
       rw [Subgroup.coe_mul, SubgroupClass.coe_zpow]
       exact het.symm
     rw [this, map_mul, map_zpow]
-    exact mul_mem (mem_sup_left ⟨⟨e, heN⟩, he, rfl⟩) (mem_sup_right (zpow_mem (mem_zpowers _) j))
+    exact mul_mem (Subgroup.mem_sup_left ⟨⟨e, heN⟩, he, rfl⟩) (Subgroup.mem_sup_right (zpow_mem (mem_zpowers _) j))
   have key := hKGw G L Bs θ hBsN hpos hZ (ggLAutImage L θ A) (ggLAutImage L θ Mc)
     (ggLAutImage L θ Ec) (ggLAut L θ ⟨h, hhN⟩) hX hAN hpel hMÊ hÊÂ hCM' hÂM hÂE hEp'
     ⟨⟨h, hhN⟩, hh, rfl⟩ hcop hÂEh
@@ -494,5 +496,39 @@ theorem automizerMeta_at_of_tableB {p : ℕ} {B Bs : Subgroup G} {x : G}
     show e = (m : G) * ((m : G)⁻¹ * e); group
   rw [this]
   exact mul_mem hm haM
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem ggLAutImage_eq_inducedSub {M : Type} [Group M] [Finite M] {L' E : Subgroup M}
+    {R : Type} [Group R] {θ : L' ⧸ Subgroup.center L' ≃* R}
+    (hE : E ≤ Subgroup.normalizer (L' : Set M)) :
+    ggLAutImage L' θ E = TypeA.inducedSub (ggQuotHom θ) (ggGamma L' hE).range := by
+  ext a
+  constructor
+  · intro ha
+    change a ∈ (E.subgroupOf (Subgroup.normalizer (L' : Set M))).map (ggLAut L' θ) at ha
+    obtain ⟨g, hg, rfl⟩ := Subgroup.mem_map.mp ha
+    let b₀ : E := ⟨g.1, Subgroup.mem_subgroupOf.mp hg⟩
+    refine ⟨ggGamma L' hE b₀, ⟨b₀, rfl⟩, ?_⟩
+    intro l
+    have h1 : ggLAut L' θ g = ggBeta L' θ hE b₀ := by
+      rw [ggBeta_eq]
+    rw [h1]
+    exact ggBeta_ggQuotHom L' hE θ b₀ l
+  · intro ha
+    obtain ⟨γ, ⟨b, rfl⟩, hact⟩ := ha
+    change a ∈ (E.subgroupOf (Subgroup.normalizer (L' : Set M))).map (ggLAut L' θ)
+    refine Subgroup.mem_map.mpr ⟨⟨b.1, hE b.2⟩, Subgroup.mem_subgroupOf.mpr b.2, ?_⟩
+    symm
+    refine TypeA.induced_unique (ggQuotHom θ) (ggQuotHom_surjective θ) hact ?_
+    intro l
+    have h1 : ggLAut L' θ ⟨b.1, hE b.2⟩ = ggBeta L' θ hE b := by
+      rw [ggBeta_eq]
+    rw [h1]
+    exact ggBeta_ggQuotHom L' hE θ b l
 
 end CFSG.StandardType

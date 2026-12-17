@@ -50,7 +50,7 @@ theorem k323_holds : K323 := by
   have hK : LinearMap.ker (Matrix.toLin' (((x ^ 2 : GL (Fin 3) (ZMod p)) :
       Matrix (Fin 3) (Fin 3) (ZMod p)) - 1)) = Z := by
     ext v
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero]
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero]
     exact Set.ext_iff.1 hfix v
   have hfixK : Module.finrank (ZMod p) (LinearMap.ker (Matrix.toLin'
       (((x ^ 2 : GL (Fin 3) (ZMod p)) : Matrix (Fin 3) (Fin 3) (ZMod p)) - 1))) = 1 := by
@@ -69,7 +69,7 @@ theorem k323_holds : K323 := by
   ·
     exact hHp (by rw [hSL]; exact K322Rows.p_dvd_card_statedSL)
   ·
-    exact hHp (by rw [hΩ]; exact K322Rows.p_dvd_card_omegaGL hp5 hMt hMdet)
+    exact hHp (by rw [hΩ]; exact RankThree.PartTwo.Sec20.p_dvd_card_omegaGL hp5 hMt hMdet)
   ·
     have hc := K322Rows.central_sq_of_alt5 hHG e hprod hint hxG hx4
     apply hZne

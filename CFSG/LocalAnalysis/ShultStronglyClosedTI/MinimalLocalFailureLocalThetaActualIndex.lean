@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureLocalThetaIntersection
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureLocalThetaConfinement
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureLocalThetaIndex
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -94,17 +95,17 @@ theorem local_theta_actual_index [Finite G]
     · intro x hx
       exact ⟨hx.1, hx.2.1⟩
   have hRnorm : K ≤ Subgroup.normalizer (RA : Set G) :=
-    Subgroup.le_normalizer.trans (generatedPairGrowth_normalizer_le_characteristic_image
+    Subgroup.le_normalizer.trans (normalizer_le_normalizer_characteristic_map
       K R (CFSG.ComponentClassification.OddCore.characteristic K))
   have hJnorm : B ≤ Subgroup.normalizer (J : Set G) :=
-    Subgroup.le_normalizer.trans (generatedPairGrowth_normalizer_le_characteristic_image
+    Subgroup.le_normalizer.trans (normalizer_le_normalizer_characteristic_map
       B (CFSG.oddCore B) (CFSG.ComponentClassification.OddCore.characteristic B))
   have hUnorm : U ≤ Subgroup.normalizer (N : Set G) :=
     (le_inf ((le_sup_right : U ≤ K).trans hRnorm)
       (hUD.trans (inf_le_right.trans hJnorm))).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   have hzV : z ∈ Subgroup.normalizer (V : Set G) :=
-    (generatedPairGrowth_normalizer_le_characteristic_image E (CFSG.oddCore E)
+    (normalizer_le_normalizer_characteristic_map E (CFSG.oddCore E)
       (CFSG.ComponentClassification.OddCore.characteristic E))
       (triple_stabilizer_normalized_by_distinguished h.local_datum beta.val)
   have hzN : z ∈ Subgroup.normalizer (N : Set G) := by

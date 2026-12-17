@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneCompPCore
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneSmallImage
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,7 +21,7 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem largeEvenPPrimeCoreOf_inf_le {p : ℕ} [Fact p.Prime] {H J : Subgroup G} (hJH : J ≤ H) :
     LargeEvenPPrimeCoreOf p H ⊓ J ≤ LargeEvenPPrimeCoreOf p J := by
-  refine ggLe_pPrimeCoreOf inf_le_right (fun g hg => ggMem_normalizer_inf_of ?_
+  refine ggLe_pPrimeCoreOf inf_le_right (fun g hg => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf ?_
     (Subgroup.le_normalizer hg)) ?_
   · exact ggNormalizer_le_normalizer_pPrimeCoreOf p H (Subgroup.le_normalizer (hJH hg))
   · exact (ggPPrimeCoreOf_coprime H).coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
@@ -55,14 +59,14 @@ theorem eq_iSup_conj_of_pComponent {p : ℕ} [Fact p.Prime] {H X J : Subgroup G}
   have hNX : N ≤ X := by
     rw [hN]
     refine iSup₂_le fun a ha => ?_
-    exact (Subgroup.map_mono hJX).trans (le_of_eq (map_conj_eq_of_mem (X.inv_mem ha)))
+    exact (Subgroup.map_mono hJX).trans (le_of_eq (ggRCS_map_conj_eq_of_mem (X.inv_mem ha)))
   have hNnorm : X ≤ Subgroup.normalizer (N : Set G) := by
     refine le_normalizer_of_map_conj_le fun b hb => ?_
     rw [hN]
     simp only [Subgroup.map_iSup]
     refine iSup_le fun a => ?_
     refine iSup_le fun ha => ?_
-    rw [map_conj_map_conj]
+    rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
     have hba : b * a⁻¹ = (a * b⁻¹)⁻¹ := by group
     rw [hba]
     exact le_iSup₂ (f := fun (a : G) (_ : a ∈ X) => J.map (MulAut.conj a⁻¹).toMonoidHom)

@@ -16,17 +16,6 @@ private theorem conj_mul_conj_split (s a b : X) :
   group
 
 omit [Finite X] in
-private theorem conj_conj_eq {s t k : X} (hst : s * t = t * s) :
-    s * (t * k * t⁻¹) * s⁻¹ = t * (s * k * s⁻¹) * t⁻¹ := by
-  have hsinv : t⁻¹ * s⁻¹ = s⁻¹ * t⁻¹ := by
-    simpa [mul_inv_rev] using congrArg (fun x : X => x⁻¹) hst
-  calc s * (t * k * t⁻¹) * s⁻¹
-      = s * t * k * (t⁻¹ * s⁻¹) := by simp only [mul_assoc]
-    _ = t * s * k * (t⁻¹ * s⁻¹) := by rw [hst]
-    _ = t * s * k * (s⁻¹ * t⁻¹) := by rw [hsinv]
-    _ = t * (s * k * s⁻¹) * t⁻¹ := by simp only [mul_assoc]
-
-omit [Finite X] in
 private theorem conj_inv_conj_eq {s t k : X} (hst : s * t = t * s) :
     s * (t⁻¹ * k * t) * s⁻¹ = t⁻¹ * (s * k * s⁻¹) * t := by
   have hstinv : s * t⁻¹ = t⁻¹ * s := by
@@ -51,7 +40,7 @@ omit [Finite X] in
 private theorem conj_diag_eq {s t k : X} (hst : s * t = t * s) :
     s * (k * (t * k * t⁻¹)) * s⁻¹ =
       (s * k * s⁻¹) * (t * (s * k * s⁻¹) * t⁻¹) := by
-  rw [conj_mul_conj_split s k (t * k * t⁻¹), conj_conj_eq hst]
+  rw [conj_mul_conj_split s k (t * k * t⁻¹), fiveCyc_comm_conj hst]
 
 theorem WreathK.card_inf_centralizer_eq_diag (hK : WreathK t A K) {s : X}
     (hs : s ∈ normalizer (K : Set X)) (hst : s * t = t * s) :
@@ -145,7 +134,7 @@ theorem WreathK.card_conjSub_inf_centralizer (_hK : WreathK t A K) {s : X} (hst 
       Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp k.2).2
     have hsk : s * k.1 * s⁻¹ = k.1 := by rw [← hk]; group
     have hconj : s * (t * k.1 * t⁻¹) * s⁻¹ = t * k.1 * t⁻¹ := by
-      rw [conj_conj_eq hst, hsk]
+      rw [fiveCyc_comm_conj hst, hsk]
     have hcomm : s * (t * k.1 * t⁻¹) = (t * k.1 * t⁻¹) * s := by
       have h := congrArg (fun y => y * s) hconj
       simpa [mul_assoc] using h

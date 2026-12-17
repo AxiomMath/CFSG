@@ -9,7 +9,6 @@ public import CFSG.Certificates.Kernel.Spor.SlpCard
 public import CFSG.Certificates.Kernel.Spor.HeVOrbOK
 public import CFSG.Certificates.Kernel.Spor.He3168Sound
 public import CFSG.Certificates.Kernel.Orders.He.RelsBind
-public import Certificates.Certificate9118
 import CFSG.Certificates.Kernel.Spor.F3R
 import CFSG.Certificates.Kernel.Spor.VOrbSound
 import CFSG.Certificates.Kernel.Spor.OrdSound
@@ -20,10 +19,12 @@ import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.CosetTableCompactPresented
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.BfsPinUnpack
 public import CFSG.Sporadic.Presentation.Common
 public import CFSG.Sporadic.Schreier.LyCheckSeven
+import CFSG.Certificates.Kernel.Spor.PackFld
+import Certificates.Kernel.He.Bridge
+public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 
 public section
 
@@ -39,23 +40,17 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.PEnum CFSG.KS.TBfs CFSG.KS.PC CFSG.KS.VO CFSG.
   CFSG.KC.Ord CFSG.KC.HeOrb CFSG.KS.HeVO CFSG.KS.SporSch.LyM CFSG.KD.HeOrb
 open CFSG.Sporadic.He.Native CFSG.Perm.Native CFSG.Sporadic.Th.Native
 
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem sl_spec {lo len n : Nat} {p : Nat → Bool}
     (h : allN len (fun d => strictB (Nat.add lo d) fun i => bIf(Nat.blt i n, p i, true)) = true) :
     ∀ i, lo ≤ i → i < lo + len → i < n → p i = true := by
   intro i h1 h2 h3
   have h' := allN_spec h (i - lo) (by omega)
-  rw [strictB_eq] at h'
+  rw [PackFld.strictB_eqP] at h'
   have e : Nat.add lo (i - lo) = i := by
     change lo + (i - lo) = i
     omega
   rw [e, Eq.mpr Nat.blt_eq h3] at h'
   exact h'
-
-theorem allN_eq_iff {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ i < n, f i = true :=
-  CFSG.KD.HeTab.allN_iff
 
 theorem consts : constsOK 7 12 600 50 8 cL cH cCM cRM cONE cLV cHV = true := mat_parts.1
 
@@ -77,9 +72,9 @@ theorem matrix_ok : matrixChecks () = true := by
   rw [CFSG.KD.HeOrb.matA_eq, CFSG.KD.HeOrb.matB_eq]
   change (mulM 7 50 (unpackL 50 12 600 MAK) (unpackL 50 12 600 MAK) == idM 50 &&
     powM 7 50 (unpackL 50 12 600 MBK) 7 == idM 50) = true
-  rw [(mulR_eq consts vA vA).1, (powM_eq consts vB 7).1, (idM_eq consts).1,
-    beq_eq consts (mulR_eq consts vA vA).2 (idM_eq consts).2,
-    beq_eq consts (powM_eq consts vB 7).2 (idM_eq consts).2, hAA, hB7]
+  rw [(CFSG.KS.SporSch.LyM.mulR_eqL consts vA vA).1, (CFSG.KS.SporSch.LyM.powM_eqL consts vB 7).1, (CFSG.KS.SporSch.LyM.idM_eqL consts).1,
+    CFSG.KS.SporSch.LyM.beq_eqL consts (CFSG.KS.SporSch.LyM.mulR_eqL consts vA vA).2 (CFSG.KS.SporSch.LyM.idM_eqL consts).2,
+    CFSG.KS.SporSch.LyM.beq_eqL consts (CFSG.KS.SporSch.LyM.powM_eqL consts vB 7).2 (CFSG.KS.SporSch.LyM.idM_eqL consts).2, hAA, hB7]
   rfl
 
 theorem canon_T {i : Nat} (hi : i < 8330) : canonV 7 50 (T i) = true := by
@@ -152,7 +147,7 @@ theorem inv_spec {j x : Nat} (hj : j < 8) (hx : x < 8330) : LJ (2 * j) x < 8330 
   unfold invK at h0
   have hj' : j < Nat.div 16 2 := by change j < 16 / 2; omega
   have h := allN_spec (allN_spec h0 j hj') x hx
-  rw [strictB_eq] at h
+  rw [PackFld.strictB_eqP] at h
   simp only [bAnd_iff, Nat.blt_eq, Nat.beq_eq] at h
   exact h
 
@@ -162,7 +157,7 @@ theorem word_spec {j x : Nat} (hj : j < 8) (hx : x < 8330) :
   have hs : 9 * j + x / 1000 < 72 := by omega
   have h := wordsAll (9 * j + x / 1000) hs
   unfold wordsSl at h
-  rw [strictB_eq, strictB_eq] at h
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at h
   have e1 : Nat.div (9 * j + x / 1000) 9 = j := by
     change (9 * j + x / 1000) / 9 = j
     omega
@@ -238,7 +233,7 @@ theorem rels_spec : ∀ v ∈ TauCeti.Sporadic.hePresentation.relatorLetters, �
   have hs : 5 * r + x / 1700 < 35 := by omega
   have h := relAll (5 * r + x / 1700) hs
   unfold relSl at h
-  rw [strictB_eq, strictB_eq] at h
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at h
   have e1 : Nat.div (5 * r + x / 1700) 5 = r := by
     change (5 * r + x / 1700) / 5 = r
     omega
@@ -271,9 +266,9 @@ theorem permBE : PermF 8330 (r32 BE) := by
 theorem card_le : Nat.card (Subgroup.closure (Set.range fun l : Fin 16 => permOfT 8330 LT16[l.val]!)) ≤
     ((List.range 5).map CNTJ).prod := by
   have hf : Finite TauCeti.Sporadic.hePresentation.Group :=
-    Certificates.certificate9118.1
+    KernelHe.he.1
   have hcard : Nat.card TauCeti.Sporadic.hePresentation.Group ≤ 4030387200 :=
-    Certificates.certificate9118.2
+    KernelHe.he.2
   have hP : TauCeti.Sporadic.hePresentation.generatorCount = 2 := by
     simp [TauCeti.Sporadic.hePresentation_generatorCount]
   set K := Subgroup.closure ({permF 8330 (r32 AL), permF 8330 (r32 BE)} :
@@ -330,7 +325,7 @@ theorem lv1_eq : levelLetters LT16 chainBase 1 = (lvK LJ BJ 16 1).toArray := by
   intro l hl
   have hl' : l < 16 := List.mem_range.1 hl
   have e : chainBase[0]! = 0 := rfl
-  rw [e, letters_get.2 l hl' 0 (by norm_num), Bool.eq_iff_iff, allN_eq_iff]
+  rw [e, letters_get.2 l hl' 0 (by norm_num), Bool.eq_iff_iff, CFSG.KD.HeTab.allN_iff]
   simp [BJ]
 
 theorem lab_facts : (∀ z < 8330, r32 LBL z < 7 ∧ r32 (SPOSJ (r32 LBL z)) z < SCNTJ (r32 LBL z) ∧
@@ -341,7 +336,7 @@ theorem lab_facts : (∀ z < 8330, r32 LBL z < 7 ∧ r32 (SPOSJ (r32 LBL z)) z <
   rw [Bool.and_eq_true] at h
   refine ⟨fun z hz => ?_, fun l hl q hq => ?_⟩
   · have h1 := allN_spec h.1 z hz
-    rw [strictB_eq] at h1
+    rw [PackFld.strictB_eqP] at h1
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h1
     exact ⟨h1.1.1, h1.1.2, h1.2⟩
   · have h2 := allN_spec (allN_spec h.2 l hl) q hq
@@ -360,12 +355,9 @@ theorem sub_ok : subChecks LT16 (levelLetters LT16 chainBase 1)
       rw [bAnd_iff] at h
       exact ⟨h.1, allN_spec h.2⟩) rfl lab_facts.1 lab_facts.2
 
-theorem allIn_iff' {n : Nat} {p : Nat → Bool} : allIn 0 n p = true ↔ ∀ i < n, p i = true :=
-  CFSG.KS.TW.allIn_iff
-
 theorem isIdT_iff {T : Table} {f : Nat → Nat} (hT : ∀ x < 8330, ap T x = f x) :
     isIdT T = allN 8330 (fun x => f x == x) := by
-  rw [Bool.eq_iff_iff, isIdT, allIn_iff', allN_eq_iff]
+  rw [Bool.eq_iff_iff, isIdT, CFSG.KS.TW.allIn_iff, CFSG.KD.HeTab.allN_iff]
   constructor
   · intro h x hx
     have := h x hx
@@ -426,8 +418,8 @@ theorem basis_ok : basisCheck OJ = true := by
     CFSG.KS.HeSub.colsMat_eq (c := PH) (fun t ht => keys_get (by omega)) hcol
   rw [hM]
   dsimp only
-  rw [invM_eq (by norm_num) consts vQ vY hQY, (mulR_eq consts vQ vY).1, (idM_eq consts).1,
-    beq_eq consts (mulR_eq consts vQ vY).2 (idM_eq consts).2, hQY]
+  rw [CFSG.KS.SporSch.LyM.invM_eqL (by norm_num) consts vQ vY hQY, (CFSG.KS.SporSch.LyM.mulR_eqL consts vQ vY).1, (CFSG.KS.SporSch.LyM.idM_eqL consts).1,
+    CFSG.KS.SporSch.LyM.beq_eqL consts (CFSG.KS.SporSch.LyM.mulR_eqL consts vQ vY).2 (CFSG.KS.SporSch.LyM.idM_eqL consts).2, hQY]
 
 theorem he_cert : heCertificate 3 = true := by
   unfold heCertificate
@@ -470,7 +462,7 @@ theorem he_cert : heCertificate 3 = true := by
     invB1⟩, basis_ok⟩, ?_⟩, by decide⟩, by decide⟩, by decide⟩, chain_eq.2 3⟩, sizes⟩, sub_ok.1⟩,
     rfl⟩, rfl⟩, rfl⟩, rfl⟩, rfl⟩, rfl⟩, rfl⟩, rfl⟩, rfl⟩, rfl⟩
   · unfold CFSG.Sporadic.Th.Native.invoOK
-    rw [allIn_iff']
+    rw [CFSG.KS.TW.allIn_iff]
     intro i hi
     rw [alpha_ap hi, alpha_ap (al_lt hi), invA_spec hi]
     simp

@@ -32,9 +32,9 @@ theorem t1PK_parts {j : Nat} (h : t1PK 1401 1 nS S T1 P1 j = true) :
       (∀ j' < j, pt (T1 j) 1401 = pt (T1 j') 1401 → pt (T1 j) 1 = pt (T1 j') 1 → False) ∧
       (j ≠ 0 → ∃ p r, p < j ∧ r < nS ∧ T1 j = pc (S r) (T1 p)) := by
   unfold t1PK at h
-  simp only [strictB_app] at h
-  obtain ⟨a, h⟩ := mkA h
-  obtain ⟨b, h⟩ := mkA h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b, h⟩ := SporSch.Pf.band_t h
   refine ⟨Nat.eq_of_beq_eq_true a, fun j' hj' e1 e2 => ?_, fun h0 => ?_⟩
   · have h' := allN_spec b j' hj'
     rw [e1, e2, Nat.beq_refl, Nat.beq_refl] at h'
@@ -42,8 +42,8 @@ theorem t1PK_parts {j : Nat} (h : t1PK 1401 1 nS S T1 P1 j = true) :
   · have e0 : Nat.beq j 0 = false := Bool.eq_false_iff.2 fun h'' => h0 (Nat.eq_of_beq_eq_true h'')
     rw [e0] at h
     simp only at h
-    obtain ⟨c, h⟩ := mkA h
-    obtain ⟨d, f⟩ := mkA h
+    obtain ⟨c, h⟩ := SporSch.Pf.band_t h
+    obtain ⟨d, f⟩ := SporSch.Pf.band_t h
     exact ⟨_, _, Nat.blt_eq.mp c, Nat.blt_eq.mp d, Nat.eq_of_beq_eq_true f⟩
 
 theorem t1Q_mem : ∀ j < 120, ∃ g ∈ genC classb.centGens, RepC (T1 j) g := by
@@ -53,7 +53,7 @@ theorem t1Q_mem : ∀ j < 120, ∃ g ∈ genC classb.centGens, RepC (T1 j) g := 
     intro hj
     by_cases h0 : j = 0
     · subst h0
-      exact ⟨1, one_mem _, by rw [(headK_parts cbT_ok.head).2.2.2]; exact repC_idK⟩
+      exact ⟨1, one_mem _, by rw [(headK_parts cbT_ok.head).2.2.2]; exact Cent3.repC_idK⟩
     · obtain ⟨p, r, hp, hr, e⟩ := (t1PK_parts (allN_spec cbT_t1P j hj)).2.2 h0
       obtain ⟨g, hg, hgR⟩ := ih p hp (by omega)
       obtain ⟨s, hs, hsR⟩ := s_mem cbT_ok hr
@@ -190,7 +190,7 @@ theorem cnt2_rec (F : Nat → Nat → Bool) :
   | 0 => rfl
   | n + 1 => by
     change strictN _ (fun a => Nat.add a (strictN (T0 n) fun A => cntN 120 fun j => F A (T1 j))) = _
-    rw [TabX.strictN_eq', TabX.strictN_eq', cnt2_rec F n, cbSet_succ, TabX.cntN_eq']
+    rw [CFSG.KS.PF.strictN_eqP, CFSG.KS.PF.strictN_eqP, cnt2_rec F n, cbSet_succ, TabX.cntN_eq']
     rfl
 
 theorem cnt2_eq (F : Nat → Nat → Bool) : cnt2 672 120 T0 T1 F = (cbSet F 672).card :=
@@ -227,7 +227,7 @@ theorem scan2_spec {F : Nat → Nat → Bool} (h : scan2 F = true) :
   intro i hi j hj
   unfold scan2 at h
   have h1 := allN_spec h i hi
-  rw [strictB_app] at h1
+  rw [CFSG.KS.Raw.strictB_eq] at h1
   exact allN_spec h1 j hj
 
 theorem forall_of_scan2 (hP : Nat.card ↥P1408 = 177408000) {F : Nat → Nat → Bool}

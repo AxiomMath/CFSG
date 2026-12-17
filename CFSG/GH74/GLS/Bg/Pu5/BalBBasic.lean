@@ -14,40 +14,10 @@ variable {G : Type} [Group G]
 
 theorem subnormal_of_isPCompIn {X M : Subgroup G} (hM : IsPCompIn 2 X M) :
     (M.subgroupOf X).IsSubnormal :=
-  Components.mathlib_subnormal_of_chain (TwoThin.isPCompIn_two_iff.mp hM).2.1
+  Open.IsSubnormal.mathlib (TwoThin.isPCompIn_two_iff.mp hM).2.1
     Subgroup.IsSubnormal.top
 
 variable [Finite G]
-
-theorem pPrimeCoreOf_le_of_isPCompIn {X M : Subgroup G} (hM : IsPCompIn 2 X M) :
-    pPrimeCoreOf 2 M ≤ pPrimeCoreOf 2 X := by
-  have h1 := CFSG.Walter.map_pPrimeCore_le_of_isSubnormal (subnormal_of_isPCompIn hM)
-  rw [TwoThin.pPrimeCoreOf_eq_map_subgroupOf hM.1]
-  exact Subgroup.map_mono h1
-
-theorem inf_pPrimeCoreOf_le {M K : Subgroup G} (hMK : M ≤ K) :
-    M ⊓ pPrimeCoreOf 2 K ≤ pPrimeCoreOf 2 M := by
-  have hnorm : ((M ⊓ pPrimeCoreOf 2 K).subgroupOf M).Normal := by
-    refine ⟨fun x hx m => ?_⟩
-    rw [Subgroup.mem_subgroupOf] at hx ⊢
-    refine ⟨M.mul_mem (M.mul_mem m.2 hx.1) (M.inv_mem m.2), ?_⟩
-    have hmn : (m : G) ∈ normalizer (pPrimeCoreOf 2 K : Set G) :=
-      TwoThin.mem_normalizer_pPrimeCoreOf (le_normalizer (hMK m.2))
-    exact (Subgroup.mem_normalizer_iff.mp hmn _).mp hx.2
-  have hodd : Odd (Nat.card ((M ⊓ pPrimeCoreOf 2 K).subgroupOf M)) := by
-    have hcard : Nat.card ((M ⊓ pPrimeCoreOf 2 K).subgroupOf M) =
-        Nat.card ↥(M ⊓ pPrimeCoreOf 2 K) :=
-      Nat.card_congr
-        (Subgroup.subgroupOfEquivOfLe (inf_le_left : M ⊓ pPrimeCoreOf 2 K ≤ M)).toEquiv
-    rw [hcard]
-    exact (TwoThin.card_pPrimeCoreOf_odd K).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right)
-  have hle : (M ⊓ pPrimeCoreOf 2 K).subgroupOf M ≤ pPrimeCore 2 ↥M :=
-    le_sSup ⟨hnorm, Nat.coprime_two_left.mpr hodd⟩
-  intro g hg
-  have hgM : g ∈ M := hg.1
-  have hmem : (⟨g, hgM⟩ : ↥M) ∈ (M ⊓ pPrimeCoreOf 2 K).subgroupOf M :=
-    Subgroup.mem_subgroupOf.mpr hg
-  exact ⟨⟨g, hgM⟩, hle hmem, rfl⟩
 
 omit [Finite G] in
 theorem commutator_mem_of_le_sSup {C N : Subgroup G} {y : G}
@@ -78,7 +48,7 @@ theorem commutator_mem_of_le_sSup {C N : Subgroup G} {y : G}
 omit [Finite G] in
 theorem rigidProduct_le_pLayerOf (b : G) :
     rigidProduct b ≤ pLayerOf 2 (centralizer ({b} : Set G)) :=
-  sSup_le_sSup fun _ hK => rr_pcomp hK
+  sSup_le_sSup fun _ hK => IVK.Lifted.rigid_isPCompIn hK
 
 theorem mem_cSec_of_mem_zStar_rigidProduct {b y : G} (hy : y ∈ zStar (rigidProduct b))
     {M : Subgroup G} (hM : IsPCompIn 2 (centralizer ({b} : Set G)) M) : y ∈ cSec M := by
@@ -95,9 +65,9 @@ theorem mem_cSec_of_mem_zStar_rigidProduct {b y : G} (hy : y ∈ zStar (rigidPro
         group
       rw [e]
       exact M.mul_mem hk ((Subgroup.mem_normalizer_iff.mp hyN k⁻¹).mp (M.inv_mem hk))
-    exact inf_pPrimeCoreOf_le hMK ⟨h2, h1⟩
+    exact OddStandard.Solomon75.inf_pPrimeCoreOf_le_pPrimeCoreOf hMK ⟨h2, h1⟩
   · have hle : rigidProduct b ≤ cSec M :=
-      sSup_le fun K hK => le_cSec_of_ne (rr_pcomp hK) hM (fun h => hrig (h ▸ hK))
+      sSup_le fun K hK => le_cSec_of_ne (IVK.Lifted.rigid_isPCompIn hK) hM (fun h => hrig (h ▸ hK))
     exact hle hy.1
 
 theorem commutator_mem_pPrimeCoreOf_of_forall_mem_cSec {b y : G}
@@ -105,6 +75,6 @@ theorem commutator_mem_pPrimeCoreOf_of_forall_mem_cSec {b y : G}
     ∀ l ∈ pLayerOf 2 (centralizer ({b} : Set G)), ⁅l, y⁆ ∈ pPrimeCoreOf 2 (centralizer ({b} : Set G)) :=
   commutator_mem_of_le_sSup (fun _ hg => TwoThin.mem_normalizer_pPrimeCoreOf (le_normalizer hg))
     (fun _ hM => hM.1)
-    (fun M hM m hm => pPrimeCoreOf_le_of_isPCompIn hM ((hy M hM).2.2 m hm))
+    (fun M hM m hm => Th2.Bal.pPrimeCoreOf_le_of_pCompIn hM ((hy M hM).2.2 m hm))
 
 end CFSG.GH74.GLS.Bg.Pu5

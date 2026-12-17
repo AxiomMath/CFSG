@@ -16,7 +16,7 @@ theorem weylElt_mul_infE_mul_weylElt_neg
         (weylElt τ R i (-1) : Module.End R (RootModule τ R)) =
       (signOf τ j i : R) • entriesOp τ R (entries τ (τ.rootCertificate.image j i) 1) := by
   rw [← entriesOp_entries_simple (simpleRow_eq_true τ) j]
-  exact weylElt_mul_entriesOp_mul_inv (dataChecks τ) (val_lt_rootCertificate_length j) i
+  exact weylElt_mul_entriesOp_mul_inv (dataChecks τ) (Steinberg.Adjoint.simple_lt j) i
 
 theorem weylElt_mul_infF_mul_weylElt_neg
     (i j : Fin τ.rank) :
@@ -26,7 +26,7 @@ theorem weylElt_mul_infF_mul_weylElt_neg
         entriesOp τ R (entries τ (τ.rootCertificate.image (τ.rootCertificate.image j j) i) 1) := by
   rw [← entriesOp_entries_neg_simple (simpleRow_eq_true τ) j]
   exact weylElt_mul_entriesOp_mul_inv (dataChecks τ)
-    (rootCertificate_image_lt (val_lt_rootCertificate_length j) j) i
+    (rootCertificate_image_lt (Steinberg.Adjoint.simple_lt j) j) i
 
 theorem weylElt_conj_pow
     (i : Fin τ.rank) (X : Module.End R (RootModule τ R)) (k : ℕ) :

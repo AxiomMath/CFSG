@@ -112,7 +112,7 @@ theorem he_isL2Odd_bar2_Y7 {Γ : Type} [Group Γ] [Finite Γ] (hl : CFSG.Quasith
   have hpsl : CFSG.Quasithin.IsPSL 3 2 1 (Bar2 (hl.Y 7)) :=
     CFSG.Quasithin.IsPSL.of_mulEquiv e.symm CFSG.Quasithin.RonanE114.P7.isPSL_sl3_two
   have h7 : CFSG.Assembly.LowTwoRank.StatedClassicalModel (Bar2 (hl.Y 7)) .PSL 2 7 1 :=
-    CFSG.QuasithinUnique.Vol2Native.statedClassicalModel_psl_two_seven_of_three_two
+    StatedAPI.statedClassicalModel_psl_two_seven_of_psl_three_two
       hpsl
   exact Or.inl ⟨by decide, h7⟩
 

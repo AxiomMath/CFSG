@@ -5,6 +5,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GroupTheory.ABGLocalTools.Constraint
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public noncomputable section
 
@@ -14,15 +16,6 @@ open CFSG Subgroup
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem mem_centralizer_of_conjNormal_eq_one {P : Subgroup G} [P.Normal] {x : G}
-    (h : (MulAut.conjNormal x : MulAut ↥P) = 1) : x ∈ centralizer (P : Set G) := by
-  rw [mem_centralizer_iff]
-  intro y hy
-  have h1 := congrArg (fun φ : MulAut ↥P => ((φ ⟨y, hy⟩ : ↥P) : G)) h
-  simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h1
-  calc y * x = x * y * x⁻¹ * x := by rw [h1]
-    _ = x * y := by group
 
 theorem mem_centralizer_of_odd_of_isPGroup_mulAut [Finite G] {P : Subgroup G} [P.Normal]
     (hA : IsPGroup 2 (MulAut ↥P)) {x : G} (hx : Odd (orderOf x)) :
@@ -34,24 +27,6 @@ theorem mem_centralizer_of_odd_of_isPGroup_mulAut [Finite G] {P : Subgroup G} [P
   have hcop : Nat.Coprime (orderOf x) (2 ^ k) :=
     Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hx)
   exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
-
-theorem mulAut_sq_eq_one_of_kleinFour {V : Type*} [Group V] [IsKleinFour V] (ψ : MulAut V) {b : V}
-    (hb : b ≠ 1) (hψb : ψ b = b) : ψ ^ 2 = 1 := by
-  have hsq : ∀ x : V, x * x = 1 := fun x => by
-    rw [← sq, ← IsKleinFour.exponent_two (G := V)]
-    exact Monoid.pow_exponent_eq_one x
-  ext y
-  rw [sq, MulAut.mul_apply, MulAut.one_apply]
-  by_cases hy1 : y = 1
-  · rw [hy1, map_one, map_one]
-  by_cases hyb : y = b
-  · rw [hyb, hψb, hψb]
-  have hψy1 : ψ y ≠ 1 := fun h => hy1 (ψ.injective (h.trans (map_one ψ).symm))
-  have hψyb : ψ y ≠ b := fun h => hyb (ψ.injective (h.trans hψb.symm))
-  by_cases hψyy : ψ y = y
-  · rw [hψyy, hψyy]
-  · have h1 : ψ y = y * b := IsKleinFour.eq_mul_of_ne_all hy1 hb hyb hψy1 hψyy hψyb
-    rw [h1, map_mul, h1, hψb, mul_assoc, hsq b, mul_one]
 
 theorem mem_centralizer_of_odd_of_kleinFour [Finite G] {P : Subgroup G} [P.Normal]
     [IsKleinFour ↥P] {b : G} (hbP : b ∈ P) (hb1 : b ≠ 1) (hbc : b ∈ center G) {x : G}

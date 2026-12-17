@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecU1L3IR
 public import CFSG.Quasithin.Vol2.Ch11SecU1L3IL
 public import CFSG.Quasithin.Vol2.Ch11SecU1L3IM
 public import CFSG.Quasithin.Vol2.Ch11SecU1L3IN
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -43,7 +44,7 @@ theorem exists_hom_pgl2_centralizer {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {y 
   have := zmod_ringEquiv_subsingleton p
   let e' : ↥(Y.subgroupOf C) ≃* SL(2, ZMod p) := (Subgroup.subgroupOfEquivOfLe hYC).trans e
   obtain ⟨φ, hker, hmap, hpsl⟩ := exists_hom_pgl2_of_normal_sl2
-    (isOddPrimePower_zmod (by omega)) (by rw [Nat.card_zmod]; omega) (Y.subgroupOf C) e'
+    (E2.E22N.E111L.isOddPrimePower_zmod (by omega)) (by rw [Nat.card_zmod]; omega) (Y.subgroupOf C) e'
   have hcen : ∀ h : ↥C, h ∈ Subgroup.centralizer ((Y.subgroupOf C : Subgroup ↥C) : Set ↥C) →
       (h : G) ∈ Subgroup.centralizer (Y : Set G) := by
     intro h hh
@@ -80,14 +81,6 @@ theorem nParam_centralizer_le_one_of_sl2
   rw [nParam_subgroupOf]
   exact nParam_le_one_of_quotient hks hQ
 
-theorem sl2_center_mul_self {F : Type} [Field F] {A : SL(2, F)}
-    (hA : A ∈ Subgroup.center SL(2, F)) : A * A = 1 := by
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, ← hrA, ← map_mul, ← pow_two, hr, map_one,
-    Matrix.SpecialLinearGroup.coe_one]
-
 theorem inner_torus_of_sl2 {L : Subgroup G} {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {y : G}
     {Y : Subgroup G} (hYL : Y ≤ L) (hYC : Y ≤ Subgroup.centralizer ({y} : Set G))
     (hYn : Subgroup.centralizer ({y} : Set G) ≤ Subgroup.normalizer (Y : Set G))
@@ -121,7 +114,7 @@ theorem inner_torus_of_sl2 {L : Subgroup G} {p : ℕ} [Fact p.Prime] (hp5 : 5 �
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp
       (hQC (Subgroup.mem_subgroupOf.mp hq)).1)
   obtain ⟨Pbar, hPJ, hPp, hP2, hQN, hPx⟩ := exists_odd_torus_of_outer_involution
-    (isOddPrimePower_zmod (by omega)) (by rw [Nat.card_zmod]; omega) hφx2 hφxJ hQ' hQ'C
+    (E2.E22N.E111L.isOddPrimePower_zmod (by omega)) (by rw [Nat.card_zmod]; omega) hφx2 hφxJ hQ' hQ'C
   have hcen : ∀ k ∈ Y.subgroupOf C, φ k = 1 → ∀ y' ∈ Y.subgroupOf C, k * y' = y' * k := by
     intro k _ hk y' hy'
     have h1 := Subgroup.mem_centralizer_iff.mp (hker k hk) y' (Subgroup.mem_subgroupOf.mp hy')
@@ -136,7 +129,7 @@ theorem inner_torus_of_sl2 {L : Subgroup G} {p : ℕ} [Fact p.Prime] (hp5 : 5 �
       intro B
       obtain ⟨b, rfl⟩ := e.surjective B
       rw [← map_mul, ← map_mul, hcomm b]
-    have h3 := sl2_center_mul_self hZ
+    have h3 := center_mul_self hZ
     rw [← map_mul] at h3
     have h4 : (⟨k, hkY'⟩ : ↥Y) * ⟨k, hkY'⟩ = 1 := e.injective (by rw [h3, map_one])
     have h5 := congrArg Subtype.val h4
@@ -152,7 +145,7 @@ theorem inner_torus_of_sl2 {L : Subgroup G} {p : ℕ} [Fact p.Prime] (hp5 : 5 �
       (hQN ⟨⟨q, hqC⟩, Subgroup.mem_subgroupOf.mpr hq, rfl⟩)
     have hsub : (P.map C.subtype).subgroupOf C = P :=
       Subgroup.comap_map_eq_self_of_injective C.subtype_injective P
-    exact mem_normalizer_of_subgroupOf (V := P.map C.subtype) (J := C)
+    exact GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf (V := P.map C.subtype) (J := C)
       (Subgroup.map_subtype_le P) (n := ⟨q, hqC⟩) (by rw [hsub]; exact hqN)
   · rw [← hPmap]
     rintro _ ⟨r, hr, rfl⟩

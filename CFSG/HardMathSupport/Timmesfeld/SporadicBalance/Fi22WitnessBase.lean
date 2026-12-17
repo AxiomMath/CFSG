@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi22ThreeInputs
 public import CFSG.HardMathSupport.Foote.E27.SporFi22Base
 public import CFSG.Sporadic.Fi22.Centralizer
 public import CFSG.HardMathSupport.Foote.E27.TableSylow
+import CFSG.Mathlib.Data.Array
 
 @[expose] public section
 
@@ -16,15 +17,11 @@ open CFSG.Sporadic.Fi22 CFSG.Sporadic.Fi22.Native CFSG.Sporadic.Th CFSG.Sporadic
   CFSG.F3.Native
 open scoped Pointwise
 
-theorem getElem!_ofFn_any {α : Type*} [Inhabited α] {m : ℕ} (f : Fin m → α) {i : ℕ}
-    (hi : i < m) : (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
-
 theorem eq_of_rep_eqT {T T' : Table} {g h : J} (hT : Rep 3510 T g) (hT' : Rep 3510 T' h)
     (he : eqT T T' = true) : g = h := by
   apply eq_of_smul_eq_smul (α := Fin 3510)
   intro i
-  have h1 := allIn_eq_true.1 he i.val (Nat.zero_le _) i.2
+  have h1 := KS.PK.mth_allIn_iff.1 he i.val (Nat.zero_le _) i.2
   rw [beq_iff_eq, hT i.val i.2, hT' i.val i.2, idx_of_lt g i.2, idx_of_lt h i.2] at h1
   exact Fin.ext h1
 
@@ -42,18 +39,13 @@ theorem regT_eq (O : COrbit) : regT O = buildN #[O.alpha, O.beta, invT 3510 O.be
 
 theorem genOf_get (R : Array Table) {j : ℕ} (hj : j < 3) : (genOf R)[j]! = R[gens[j]!]! := by
   unfold genOf
-  exact getElem!_ofFn_any _ hj
+  exact getElem!_ofFn_lt _ hj
 
 theorem eltT_eq (P : Array (ℕ × ℕ)) (G : Array Table) (i : ℕ) :
     eltT P G i = if 0 < i ∧ (P[i]!).1 < i then compT 3510 G[(P[i]!).2]! (eltT P G (P[i]!).1)
       else idT 3510 := by
   rw [eltT.eq_def]
   split_ifs <;> rfl
-
-theorem rep_chainLetters :
-    ∀ l < (chainLetters orb).size, Rep 3510 (chainLetters orb)[l]! (pairG gs l) := by
-  have hc := chainOK_parts actionChecks_parts.2.2.2.2.2.2.2.1
-  exact rep_pairG rep_letters hc.1 hc.2.1
 
 theorem lettersT_nil (letters : Array Table) : lettersT letters [] = idT 3510 := by
   unfold lettersT
@@ -79,7 +71,7 @@ theorem rep_lettersT_of {letters : Array Table}
 
 theorem rep_lettersT (w : List ℕ) (hw : ∀ z ∈ w, z < (chainLetters orb).size) :
     Rep 3510 (lettersT (chainLetters orb) w) (w.map (pairG gs)).prod :=
-  rep_lettersT_of rep_chainLetters w hw
+  rep_lettersT_of CFSG.Sporadic.Fi22.rep_pairG_all w hw
 
 noncomputable def xRep (k : ℕ) : J := tabElt gJ par (globRep[k]!)
 

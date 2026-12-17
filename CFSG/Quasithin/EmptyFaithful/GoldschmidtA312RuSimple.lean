@@ -13,7 +13,7 @@ theorem isSolvable_of_card_seven_mul {K : Type} [Group K] [Finite K] {m : ℕ}
   have hm0 : ¬ 7 ∣ m := by rcases hm with rfl | rfl <;> norm_num
   have hP : Nat.card P = 7 := by
     rw [Sylow.card_eq_multiplicity, hK, Nat.factorization_mul (by norm_num)
-      (by rcases hm with rfl | rfl <;> norm_num), Finsupp.add_apply,
+      (by rcases hm with rfl | rfl <;> norm_num), add_apply,
       Nat.Prime.factorization_self (by norm_num), Nat.factorization_eq_zero_of_not_dvd hm0]
     norm_num
   have hidx : (P : Subgroup K).index = m := by
@@ -33,15 +33,15 @@ theorem isSolvable_of_card_seven_mul {K : Type} [Group K] [Finite K] {m : ℕ}
   have hsub : Subsingleton (Sylow 7 K) := (Nat.card_eq_one_iff_unique.mp hn1).1
   have hnormal : (P : Subgroup K).Normal := Sylow.normal_of_subsingleton P
   have hPs : Group.IsSolvable (P : Subgroup K) :=
-    isSolvable_of_card_pq (p := 7) (q := 2) (a := 1) (b := 0) (by norm_num) Nat.prime_two
+    StandardType.ggIsSolvable_of_card_eq_pow_mul_pow (p := 7) (q := 2) (a := 1) (b := 0) (by norm_num) Nat.prime_two
       (by norm_num) (by rw [hP]; norm_num)
   have hQcard : Nat.card (K ⧸ (P : Subgroup K)) = m := by
     rw [← hidx]; rfl
   have hQs : Group.IsSolvable (K ⧸ (P : Subgroup K)) := by
     rcases hm with rfl | rfl
-    · exact isSolvable_of_card_pq Nat.prime_two Nat.prime_three (by norm_num) (a := 1) (b := 1)
+    · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_three (by norm_num) (a := 1) (b := 1)
         (by rw [hQcard]; norm_num)
-    · exact isSolvable_of_card_pq Nat.prime_two Nat.prime_three (by norm_num) (a := 2) (b := 1)
+    · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_three (by norm_num) (a := 2) (b := 1)
         (by rw [hQcard]; norm_num)
   exact Group.isSolvable_of_ker_le_range (P : Subgroup K).subtype
     (QuotientGroup.mk' (P : Subgroup K)) (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
@@ -61,20 +61,20 @@ theorem isSolvable_of_card_dvd_168 {K : Type} [Group K] [Finite K] (hd : Nat.car
   have p7 : Nat.Prime 7 := by norm_num
   rcases hmem with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl
-  · exact isSolvable_of_card_pq p2 p3 (by norm_num) (a := 0) (b := 0) (by rw [hn]; norm_num)
-  · exact isSolvable_of_card_pq p2 p3 (by norm_num) (a := 1) (b := 0) (by rw [hn]; norm_num)
-  · exact isSolvable_of_card_pq p2 p3 (by norm_num) (a := 0) (b := 1) (by rw [hn]; norm_num)
-  · exact isSolvable_of_card_pq p2 p3 (by norm_num) (a := 2) (b := 0) (by rw [hn]; norm_num)
-  · exact isSolvable_of_card_pq p2 p3 (by norm_num) (a := 1) (b := 1) (by rw [hn]; norm_num)
-  · exact isSolvable_of_card_pq p2 p7 (by norm_num) (a := 0) (b := 1) (by rw [hn]; norm_num)
-  · exact isSolvable_of_card_pq p2 p3 (by norm_num) (a := 3) (b := 0) (by rw [hn]; norm_num)
-  · exact isSolvable_of_card_pq p2 p3 (by norm_num) (a := 2) (b := 1) (by rw [hn]; norm_num)
-  · exact isSolvable_of_card_pq p2 p7 (by norm_num) (a := 1) (b := 1) (by rw [hn]; norm_num)
-  · exact isSolvable_of_card_pq p3 p7 (by norm_num) (a := 1) (b := 1) (by rw [hn]; norm_num)
-  · exact isSolvable_of_card_pq p2 p3 (by norm_num) (a := 3) (b := 1) (by rw [hn]; norm_num)
-  · exact isSolvable_of_card_pq p2 p7 (by norm_num) (a := 2) (b := 1) (by rw [hn]; norm_num)
+  · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow p2 p3 (by norm_num) (a := 0) (b := 0) (by rw [hn]; norm_num)
+  · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow p2 p3 (by norm_num) (a := 1) (b := 0) (by rw [hn]; norm_num)
+  · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow p2 p3 (by norm_num) (a := 0) (b := 1) (by rw [hn]; norm_num)
+  · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow p2 p3 (by norm_num) (a := 2) (b := 0) (by rw [hn]; norm_num)
+  · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow p2 p3 (by norm_num) (a := 1) (b := 1) (by rw [hn]; norm_num)
+  · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow p2 p7 (by norm_num) (a := 0) (b := 1) (by rw [hn]; norm_num)
+  · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow p2 p3 (by norm_num) (a := 3) (b := 0) (by rw [hn]; norm_num)
+  · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow p2 p3 (by norm_num) (a := 2) (b := 1) (by rw [hn]; norm_num)
+  · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow p2 p7 (by norm_num) (a := 1) (b := 1) (by rw [hn]; norm_num)
+  · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow p3 p7 (by norm_num) (a := 1) (b := 1) (by rw [hn]; norm_num)
+  · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow p2 p3 (by norm_num) (a := 3) (b := 1) (by rw [hn]; norm_num)
+  · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow p2 p7 (by norm_num) (a := 2) (b := 1) (by rw [hn]; norm_num)
   · exact isSolvable_of_card_seven_mul (m := 6) (Or.inl rfl) (by rw [hn])
-  · exact isSolvable_of_card_pq p2 p7 (by norm_num) (a := 3) (b := 1) (by rw [hn]; norm_num)
+  · exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow p2 p7 (by norm_num) (a := 3) (b := 1) (by rw [hn]; norm_num)
   · exact isSolvable_of_card_seven_mul (m := 12) (Or.inr rfl) (by rw [hn])
   · exact absurd hlt (lt_irrefl _)
 

@@ -57,7 +57,7 @@ theorem three_pow_modEq (m n : ℕ) :
     _ = 3 ^ (n % m) := by rw [one_pow, one_mul]
 
 theorem natCast_modEq_mod (n m : ℕ) : (n : ℤ) ≡ ((n % m : ℕ) : ℤ) [ZMOD m] := by
-  rw [Int.natCast_mod]; exact (Int.mod_modEq _ _).symm
+  rw [Int.natCast_emod]; exact (Int.mod_modEq _ _).symm
 
 theorem lemma3_arith {m t d k : ℕ} (hm : 1 ≤ m) (hd : 1 ≤ d) (hk : 1 ≤ k) (a : ℕ → ℤ)
     (ha0 : a 0 ≠ 0) (hab : ∀ i ≤ k, (a i).natAbs + 2 ≤ 3 ^ d)

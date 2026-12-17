@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearOrthogonalCommutant
 public import CFSG.LocalAnalysis.ComponentInitial.LinearTraceZero
 public import CFSG.LocalAnalysis.ComponentInitial.CommutingBlock
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalAssemblyAllDimensions
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -18,22 +20,7 @@ section Groups
 
 variable {G : Type*} [Group G]
 
-theorem le_commutator_of_isPerfect {B : Subgroup G} (hB : Group.IsPerfect B) :
-    B ≤ commutator G := by
-  rw [← Subgroup.isPerfect_iff.mp hB, _root_.commutator_def]
-  exact Subgroup.commutator_mono le_top le_top
-
 variable [Finite G]
-
-theorem eq_commutator_of_isComponent {B : Subgroup G} (hB : CFSG.IsComponent B)
-    (hq : CFSG.IsQuasisimple (commutator G)) : B = commutator G := by
-  have hc : CFSG.IsComponent (commutator G) := ⟨hq, Subgroup.Normal.isSubnormal inferInstance⟩
-  rcases CFSG.LocalCores.distinct_components_commute hB hc with h | h
-  · exact h
-  · refine absurd ?_ (not_le_centralizer_self_of_isQuasisimple
-      ((AssemblyBPredicates.isQuasisimple_iff_native B).2 hB.1))
-    exact (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h).trans
-      (Subgroup.centralizer_le (le_commutator_of_isPerfect hB.1.1))
 
 theorem eq_or_eq_of_isComponent_of_commutator_eq_sup {B L₁ L₂ : Subgroup G}
     (hB : CFSG.IsComponent B) (hsup : commutator G = L₁ ⊔ L₂) (hq₁ : CFSG.IsQuasisimple L₁)
@@ -63,45 +50,6 @@ section SpecialLinear
 
 variable {K : Type*} [Field K]
 
-theorem specialLinear_two_eq_one_or_neg_one (h2 : (2 : K) ≠ 0)
-    {A : Matrix.SpecialLinearGroup (Fin 2) K} (hA : A ^ 2 = 1) : A = 1 ∨ A = -1 := by
-  have hdet : (A : Matrix (Fin 2) (Fin 2) K).det = 1 := A.2
-  rw [Matrix.det_fin_two] at hdet
-  have hm : (A : Matrix (Fin 2) (Fin 2) K) * A = 1 := by
-    have h := congrArg (fun B : Matrix.SpecialLinearGroup (Fin 2) K =>
-      (B : Matrix (Fin 2) (Fin 2) K)) hA
-    simpa [_root_.sq] using h
-  have e00 := congrFun (congrFun hm 0) 0
-  have e01 := congrFun (congrFun hm 0) 1
-  have e10 := congrFun (congrFun hm 1) 0
-  have e11 := congrFun (congrFun hm 1) 1
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_eq] at e00 e11
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by
-    decide), Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide)] at e01 e10
-  have hs : A 0 0 + A 1 1 ≠ 0 := by
-    intro hs
-    apply h2
-    linear_combination -(e00 + hdet) + A 0 0 * hs
-  have hb : A 0 1 = 0 := by
-    have : A 0 1 * (A 0 0 + A 1 1) = 0 := by linear_combination e01
-    exact (mul_eq_zero.mp this).resolve_right hs
-  have hc : A 1 0 = 0 := by
-    have : A 1 0 * (A 0 0 + A 1 1) = 0 := by linear_combination e10
-    exact (mul_eq_zero.mp this).resolve_right hs
-  have ha : A 0 0 * A 0 0 = 1 := by rw [hb, zero_mul, add_zero] at e00; exact e00
-  have hd : A 1 1 = A 0 0 := by
-    have had : A 0 0 * A 1 1 = 1 := by rw [hb, zero_mul, sub_zero] at hdet; exact hdet
-    have h0 : A 0 0 ≠ 0 := left_ne_zero_of_mul_eq_one ha
-    exact mul_left_cancel₀ h0 (had.trans ha.symm)
-  have hsq : (A 0 0 - 1) * (A 0 0 + 1) = 0 := by linear_combination ha
-  rcases mul_eq_zero.mp hsq with h | h
-  · left
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [hb, hc, hd] <;> linear_combination h
-  · right
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [hb, hc, hd] <;> linear_combination h
-
 theorem card_le_two_of_le_range {M : Type*} [Group M] (h2 : (2 : K) ≠ 0)
     (φ : Matrix.SpecialLinearGroup (Fin 2) K →* M) (hφ : Function.Injective φ)
     {E : Subgroup M} (hE : E ≤ φ.range) (hsq : ∀ x ∈ E, x ^ 2 = 1) : Nat.card E ≤ 2 := by
@@ -116,24 +64,6 @@ theorem card_le_two_of_le_range {M : Type*} [Group M] (h2 : (2 : K) ≠ 0)
     _ ≤ ({1, φ (-1)} : Set M).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
     _ ≤ ({φ (-1)} : Set M).ncard + 1 := Set.ncard_insert_le _ _
     _ = 2 := by rw [Set.ncard_singleton]
-
-open CatalogueBOrthogonalFourSplit in
-theorem specialRho_inl_injective :
-    Function.Injective ((specialRho (K := K)).comp (MonoidHom.inl _ _)) := by
-  intro A A' h
-  have h1 := congrArg (fun y : DeterminantIsometries K => y.val 1) h
-  simp only [MonoidHom.comp_apply, MonoidHom.inl_apply, specialRho_apply, inv_one,
-    Matrix.SpecialLinearGroup.coe_one, mul_one] at h1
-  exact Subtype.ext h1
-
-open CatalogueBOrthogonalFourSplit in
-theorem specialRho_inr_injective :
-    Function.Injective ((specialRho (K := K)).comp (MonoidHom.inr _ _)) := by
-  intro A A' h
-  have h1 := congrArg (fun y : DeterminantIsometries K => y.val 1) h
-  simp only [MonoidHom.comp_apply, MonoidHom.inr_apply, specialRho_apply,
-    Matrix.SpecialLinearGroup.coe_one, one_mul] at h1
-  exact inv_injective (Subtype.ext h1)
 
 end SpecialLinear
 
@@ -221,7 +151,7 @@ theorem natural_commutant_of_traceZeroConj (hk : ringChar k ≠ 2) {B : Subgroup
       refine LinearMap.ext fun X => ?_
       have h := hbS (ψ.symm X)
       rw [LinearEquiv.apply_symm_apply] at h
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
       rw [← h, LinearEquiv.symm_apply_apply]
       exact hf b hb _
     rw [hfun, Set.mem_singleton_iff] at hφ
@@ -235,20 +165,6 @@ section Orthogonal
 
 variable {k : Type*} [Field k] [Finite k] {V : Type*} [AddCommGroup V] [Module k V]
   [FiniteDimensional k V]
-
-theorem orthogonal_three_field_three_solvable (hK : Nat.card k = 3) (Q : QuadraticForm k V)
-    (hQ : Q.polarBilin.Nondegenerate) (hd : finrank k V = 3) :
-    Group.IsSolvable (orthogonalGroup Q) := by
-  have hodd : Odd (Nat.card k) := by rw [hK]; decide
-  have h2 := CatalogueBOddQuadratic.two_ne_zero_of_odd_card hodd
-  obtain ⟨-, -, e, -, -, -⟩ :=
-    CatalogueBOrthogonalThreeSimilarity.exists_trace_zero_similarity_and_orthogonal_equiv hodd Q
-      hQ hd
-  have : Group.IsSolvable (Matrix.GeneralLinearGroup (Fin 2) k) :=
-    CatalogueBGeneralLinear.generalLinear_small_solvable 2 k (Or.inr ⟨rfl, Or.inr hK⟩)
-  have : Group.IsSolvable (orthogonalGroup (CatalogueBOrthogonal.traceZeroForm k)) :=
-    Group.isSolvable_of_surjective (CatalogueBOrthogonal.traceZeroFullAction_surjective h2)
-  exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
 
 theorem odd_orthogonal_component_with_four_group_natural_commutant (hk : ringChar k ≠ 2)
     (Q : QuadraticForm k V) (hQ : (polarBilin Q).Nondegenerate) {B₀ : Subgroup (V ≃ₗ[k] V)}
@@ -275,7 +191,7 @@ theorem odd_orthogonal_component_with_four_group_natural_commutant (hk : ringCha
   have hB₀eq : B.map O.subtype = B₀ := Subgroup.map_subgroupOf_eq_of_le hB₀.1
   have hns : ¬ Group.IsSolvable O := fun h => by
     have := h
-    exact not_isComponent_of_isSolvable B hB
+    exact GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable B hB
   have hcov := orthogonal_low_dimensional_fixed_derived_component_coverage Q hQ
   have h3 : 3 ≤ finrank k V := by
     by_contra h
@@ -287,7 +203,7 @@ theorem odd_orthogonal_component_with_four_group_natural_commutant (hk : ringCha
     have hBc : B = commutator O := by
       by_cases hT : ∃ T : Submodule k V, finrank k T = 3 ∧ ∀ x ∈ T, Q x = 0
       · obtain ⟨T, hTdim, hTQ⟩ := hT
-        exact eq_commutator_of_isComponent hB
+        exact SeitzReduction.LinearPilot.eq_commutator_of_isComponent_of_isQuasisimple hB
           (CatalogueBOrthogonal.derived_quasisimple Q h2 hQ hTdim.ge hTQ)
       have h6 := (finite_odd_quadratic_low_Witt_dimension_bound hodd Q hQ).2.2 hT
       rcases (show finrank k V = 4 ∨ finrank k V = 5 ∨ finrank k V = 6 by omega) with
@@ -321,13 +237,13 @@ theorem odd_orthogonal_component_with_four_group_natural_commutant (hk : ringCha
           · exact key _ specialRho_inr_injective h
         · obtain ⟨-, -, -, -, -, -, -, -, hq⟩ :=
             (hcov (Or.inl ⟨hodd, Or.inr (Or.inl hd)⟩)).2.2.2.2.1 hodd hd hS
-          exact eq_commutator_of_isComponent hB hq
+          exact SeitzReduction.LinearPilot.eq_commutator_of_isComponent_of_isQuasisimple hB hq
       · obtain ⟨-, -, -, -, -, -, hq⟩ :=
           (hcov (Or.inl ⟨hodd, Or.inr (Or.inr hd)⟩)).2.2.2.2.2.1 hodd hd
-        exact eq_commutator_of_isComponent hB hq
+        exact SeitzReduction.LinearPilot.eq_commutator_of_isComponent_of_isQuasisimple hB hq
       · obtain ⟨-, -, -, -, -, -, -, -, hq⟩ :=
           (hcov (Or.inr (Or.inl ⟨hodd, hd, hT⟩))).2.2.2.2.2.2 hodd hd hT
-        exact eq_commutator_of_isComponent hB hq
+        exact SeitzReduction.LinearPilot.eq_commutator_of_isComponent_of_isQuasisimple hB hq
     have hD : ⁅⁅O, O⁆, ⁅O, O⁆⁆ ≤ B₀ := by
       rw [← hB₀eq, hBc, Subgroup.map_subtype_commutator]
       exact Subgroup.commutator_le_self _
@@ -335,9 +251,9 @@ theorem odd_orthogonal_component_with_four_group_natural_commutant (hk : ringCha
       (odd_orthogonal_second_derived_natural_commutant hk (by omega) Q hQ)
   ·
     have hd : finrank k V = 3 := h3.symm
-    have hK3 : Nat.card k ≠ 3 := fun hK => hns (orthogonal_three_field_three_solvable hK Q hQ hd)
+    have hK3 : Nat.card k ≠ 3 := fun hK => hns (CatalogueBOrthogonal.orthogonal_three_solvable hK Q hQ hd)
     obtain ⟨-, ψ, e, -, he, hc, hq⟩ := (hcov (Or.inl ⟨hodd, Or.inl hd⟩)).2.2.1 hodd hd hK3
-    have hBc : B = commutator O := eq_commutator_of_isComponent hB hq
+    have hBc : B = commutator O := SeitzReduction.LinearPilot.eq_commutator_of_isComponent_of_isQuasisimple hB hq
     refine natural_commutant_of_traceZeroConj hk ψ fun S => ?_
     let y := CatalogueBOrthogonal.traceZeroOrthogonalAction (Matrix.SpecialLinearGroup.toGL S)
     refine ⟨O.subtype (e.symm y), ?_, fun v => ?_⟩

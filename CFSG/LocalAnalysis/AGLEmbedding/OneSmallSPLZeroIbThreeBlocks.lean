@@ -3,6 +3,8 @@ module
 public import CFSG.Foundations.Basic
 import CFSG.LocalAnalysis.AGLEmbedding.SPLMSideOrbit
 import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,7 +44,7 @@ theorem mem_normalizer_of_mem_of_not_mem_centralizer {L : Subgroup Y} (hL : CFSG
     (hzC : zb ∉ Subgroup.centralizer (L : Set Y)) : t ∈ Subgroup.normalizer (L : Set Y) := by
   by_contra hn
   have hne : L.map (MulAut.conj t).toMonoidHom ≠ L := fun h =>
-    hn (SPLMSide.mem_normalizer_of_map_conj_eq h)
+    hn (mem_normalizer_of_map_conj_eq_self h)
   have hc := SPLMSide.commute_of_ne hL
     (CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj t) hL) hne
   have hzt : zb ∈ L.map (MulAut.conj t).toMonoidHom :=
@@ -61,33 +63,6 @@ theorem eq_bot_or_eq_of_card_nine {X K' : Subgroup Y} {t : Y} (hXcard : Nat.card
     exact Or.inl (Subgroup.card_eq_one.mp hKi)
   · exact absurd htK' (hline K' hK'X (by simpa using hKi))
   · exact Or.inr (Subgroup.eq_of_le_of_card_ge hK'X (by rw [hKi, hXcard]; norm_num))
-
-omit [Finite Y] in
-theorem mem_normalizer_centralizer_of_mem_normalizer_ib3 {L : Subgroup Y} {t : Y}
-    (htL : t ∈ Subgroup.normalizer (L : Set Y)) :
-    t ∈ Subgroup.normalizer (Subgroup.centralizer (L : Set Y) : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  constructor
-  · intro hc'
-    refine Subgroup.mem_centralizer_iff.mpr fun l hl => ?_
-    have hc : ∀ h ∈ L, h * c = c * h := Subgroup.mem_centralizer_iff.mp hc'
-    have hl' : t⁻¹ * l * t ∈ L := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ htL) l).mp hl
-      simpa using this
-    have := hc _ hl'
-    calc l * (t * c * t⁻¹) = t * ((t⁻¹ * l * t) * c) * t⁻¹ := by group
-      _ = t * (c * (t⁻¹ * l * t)) * t⁻¹ := by rw [this]
-      _ = t * c * t⁻¹ * l := by group
-  · intro hc'
-    refine Subgroup.mem_centralizer_iff.mpr fun l hl => ?_
-    have hc : ∀ h ∈ L, h * (t * c * t⁻¹) = (t * c * t⁻¹) * h :=
-      Subgroup.mem_centralizer_iff.mp hc'
-    have hl' : t * l * t⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp htL l).mp hl
-    have := hc _ hl'
-    calc l * c = t⁻¹ * ((t * l * t⁻¹) * (t * c * t⁻¹)) * t := by group
-      _ = t⁻¹ * ((t * c * t⁻¹) * (t * l * t⁻¹)) * t := by rw [this]
-      _ = c * l := by group
 
 theorem le_centralizer_blocks_of_torus {X : Subgroup Y}
     {zb t : Y} (hXcard : Nat.card X = 9)
@@ -109,7 +84,7 @@ theorem le_centralizer_blocks_of_torus {X : Subgroup Y}
   have htL := mem_normalizer_of_mem_of_not_mem_centralizer (hBc L hL) htz hzL (hBz L hL)
   have hKc := eq_bot_or_eq_of_card_nine hXcard hline inf_le_left
     (Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨htX, mem_normalizer_centralizer_of_mem_normalizer_ib3 htL⟩)
+      ⟨htX, mem_normalizer_centralizer_of_mem_normalizer htL⟩)
   rcases hKc with h | h
   · exact absurd h (hBa L hL htL)
   · exact inf_eq_left.mp h

@@ -88,7 +88,7 @@ theorem sign_config' (cx : TCtx p f tY nY Ω N x)
   have hbL : IsLayerMember cx b :=
     IsLayerMember.of_not_commutes cx hb hd hbd hnbd
   have hdL : IsLayerMember cx d := IsLayerMember.of_not_commutes cx hd hb hbd.symm
-    (fun h => hnbd (commutes_symm h))
+    (fun h => hnbd (Commutes.symm h))
   obtain ⟨Ra, hRa, haR⟩ := haL.exists_fund
   obtain ⟨Rb, hRb, hbR⟩ := hbL.exists_fund
   obtain ⟨Rd, hRd, hdR⟩ := hdL.exists_fund
@@ -96,7 +96,7 @@ theorem sign_config' (cx : TCtx p f tY nY Ω N x)
     modelAdj_of_adj cx ha hb hRa hRb haR hbR hwa hwb hab hnab hcab hna
   have hadjdb : ModelAdj (Subgroup.center (modelUniv tY nY p f Fact.out).K) Rd Rb :=
     modelAdj_of_adj cx hd hb hRd hRb hdR hbR hwd hwb hbd.symm
-      (fun h => hnbd (commutes_symm h)) hcdb hnd
+      (fun h => hnbd (Commutes.symm h)) hcdb hnd
   have hcom : Commutes Ra Rd := (cx.commutes_iff_fund ha hd hRa haR hdR).mp had
   obtain ⟨W', hW'⟩ := linearBlockStandardPair_locImg_of_members cx.hP1 ha hb hW
   rw [haR, hbR] at hW'

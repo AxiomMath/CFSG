@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item22Res3ProofStatements
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -69,12 +70,6 @@ theorem offdiag_eq_zero_of_mem_center {g : GL ι F} (h : g ∈ Subgroup.center (
 theorem offdiag_eq_zero_of_mk_eq_one {g : GL ι F} (h : ProjGenLinGroup.mk g = 1) {i j : ι}
     (hij : i ≠ j) : (g : Matrix ι ι F) i j = 0 :=
   offdiag_eq_zero_of_mem_center (ProjGenLinGroup.mk_eq_one.mp h) hij
-
-theorem offdiag_eq_zero_of_mem_statedScalars {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type}
-    [Field K] {g : GL ι K} (h : g ∈ StatedScalars ι K) {i j : ι} (hij : i ≠ j) :
-    (g : Matrix ι ι K) i j = 0 := by
-  rw [StatedScalars, ← Matrix.GeneralLinearGroup.center_eq_range_scalar] at h
-  exact offdiag_eq_zero_of_mem_center h hij
 
 theorem e16_of_injective {Y T W : Type*} [Group Y] [Group T] [AddCommGroup W] [Finite W]
     (h2 : ∀ w : W, w + w = 0) (hW : Nat.card W = 2 ^ 4) (e : Y ≃* T)
@@ -206,8 +201,6 @@ theorem omega16_pow : omega16 ^ 2 ^ 2 = omega16 := by
     simp only [Prod.fst_add, Prod.snd_add, map_add]
     ring
 
-theorem zmod_two_cases : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
-
 theorem zmod_two_pow : ∀ a : ZMod 2, a ^ 2 ^ 2 = a := by decide
 
 theorem sOf_pow (ab : ZMod 2 × ZMod 2) : (sOf ab) ^ 2 ^ 2 = sOf ab := by
@@ -225,7 +218,7 @@ theorem sOf_eq_zero {ab : ZMod 2 × ZMod 2} (h : sOf ab = 0) : ab = 0 := by
   have hom := omega16_sq
   obtain ⟨a, b⟩ := ab
   simp only [sOf, AddMonoidHom.coe_mk, ZeroHom.coe_mk] at h
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl
   · rfl
   · simp only [map_zero, map_one, zero_add, one_mul] at h
     rw [h] at hom
@@ -395,7 +388,7 @@ theorem nSL5_mul (w w' : (K × K) × (K × K)) : nSL5 w * nSL5 w' = 0 := by
 
 theorem two_eq_zero_of_card [Finite K] (hK : Nat.card K = 2 ^ 1) : (2 : K) = 0 := by
   have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.cast_card_eq_zero K
+  have h := Nat.cast_card_eq_zero K
   rw [Fintype.card_eq_nat_card, hK] at h
   exact_mod_cast h
 
@@ -412,10 +405,10 @@ theorem sl4Hom_injective : Function.Injective (sl4Hom h2) := by
   intro w hw
   have h : unipHom nSL4 nSL4_mul w ∈ StatedScalars (Fin 4) K :=
     Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp hw)
-  have e02 := offdiag_eq_zero_of_mem_statedScalars h (i := 0) (j := 2) (by decide)
-  have e03 := offdiag_eq_zero_of_mem_statedScalars h (i := 0) (j := 3) (by decide)
-  have e12 := offdiag_eq_zero_of_mem_statedScalars h (i := 1) (j := 2) (by decide)
-  have e13 := offdiag_eq_zero_of_mem_statedScalars h (i := 1) (j := 3) (by decide)
+  have e02 := EvenSmallLie.Child3.SelK3Classical.offDiag_eq_zero_of_mem_statedScalars h (i := 0) (j := 2) (by decide)
+  have e03 := EvenSmallLie.Child3.SelK3Classical.offDiag_eq_zero_of_mem_statedScalars h (i := 0) (j := 3) (by decide)
+  have e12 := EvenSmallLie.Child3.SelK3Classical.offDiag_eq_zero_of_mem_statedScalars h (i := 1) (j := 2) (by decide)
+  have e13 := EvenSmallLie.Child3.SelK3Classical.offDiag_eq_zero_of_mem_statedScalars h (i := 1) (j := 3) (by decide)
   change (1 + nSL4 w.toAdd) 0 2 = 0 at e02
   change (1 + nSL4 w.toAdd) 0 3 = 0 at e03
   change (1 + nSL4 w.toAdd) 1 2 = 0 at e12
@@ -435,10 +428,10 @@ theorem sl5Hom_injective : Function.Injective (sl5Hom h2) := by
   intro w hw
   have h : unipHom nSL5 nSL5_mul w ∈ StatedScalars (Fin 5) K :=
     Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp hw)
-  have e02 := offdiag_eq_zero_of_mem_statedScalars h (i := 0) (j := 2) (by decide)
-  have e03 := offdiag_eq_zero_of_mem_statedScalars h (i := 0) (j := 3) (by decide)
-  have e12 := offdiag_eq_zero_of_mem_statedScalars h (i := 1) (j := 2) (by decide)
-  have e13 := offdiag_eq_zero_of_mem_statedScalars h (i := 1) (j := 3) (by decide)
+  have e02 := EvenSmallLie.Child3.SelK3Classical.offDiag_eq_zero_of_mem_statedScalars h (i := 0) (j := 2) (by decide)
+  have e03 := EvenSmallLie.Child3.SelK3Classical.offDiag_eq_zero_of_mem_statedScalars h (i := 0) (j := 3) (by decide)
+  have e12 := EvenSmallLie.Child3.SelK3Classical.offDiag_eq_zero_of_mem_statedScalars h (i := 1) (j := 2) (by decide)
+  have e13 := EvenSmallLie.Child3.SelK3Classical.offDiag_eq_zero_of_mem_statedScalars h (i := 1) (j := 3) (by decide)
   change (1 + nSL5 w.toAdd) 0 2 = 0 at e02
   change (1 + nSL5 w.toAdd) 0 3 = 0 at e03
   change (1 + nSL5 w.toAdd) 1 2 = 0 at e12

@@ -40,6 +40,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -147,14 +148,6 @@ theorem inv_mul_mem_of_card_eq_two_mul {S : Type*} [Group S] [Finite S] {H N : S
     exact Subgroup.Normal.conj_mem (H := H') _ h3 c
   simpa [hH', Subgroup.mem_subgroupOf] using h5
 
-theorem exists_eq_one_or_eq_of_card_eq_two {S : Type*} [Group S] {H : Subgroup S}
-    (h : Nat.card H = 2) : ∃ z ∈ H, z ≠ 1 ∧ ∀ f ∈ H, f = 1 ∨ f = z := by
-  obtain ⟨z, hz1, hzu⟩ := (Nat.card_eq_two_iff' (1 : H)).mp h
-  refine ⟨z, z.2, fun h1 => hz1 (Subtype.ext h1), fun f hf => ?_⟩
-  by_cases h1 : f = 1
-  · exact Or.inl h1
-  · exact Or.inr (congrArg Subtype.val (hzu ⟨f, hf⟩ fun h2 => h1 (congrArg Subtype.val h2)))
-
 theorem exists_chain {S : Type*} [Group S] [Finite S] (hS : IsPGroup 2 S) (F : Subgroup S)
     (hF : F.Normal) (hcomm : ∀ a ∈ F, ∀ b ∈ F, a * b = b * a) (hsq : ∀ a ∈ F, a * a = 1)
     (h8 : 8 ≤ Nat.card F) : ∃ z x y : S, Chain z x y ∧ z ∈ F ∧ x ∈ F ∧ y ∈ F := by
@@ -173,15 +166,15 @@ theorem exists_chain {S : Type*} [Group S] [Finite S] (hS : IsPGroup 2 S) (F : S
   have hF2c' : Nat.card F2 = 2 := by simpa using hF2c
   have hF4c' : Nat.card F4 = 4 := by simpa using hF4c
   have hF8c' : Nat.card F8 = 8 := by simpa using hF8c
-  obtain ⟨z, hzF2, hz1, hz⟩ := exists_eq_one_or_eq_of_card_eq_two hF2c'
+  obtain ⟨z, hzF2, hz1, hz⟩ := exists_of_card_two hF2c'
   have hlt24 : F2 < F4 := lt_of_le_of_ne hF2le fun h => by
     rw [h, hF4c'] at hF2c'
     omega
   have hlt48 : F4 < F8 := lt_of_le_of_ne hF4le fun h => by
     rw [h, hF8c'] at hF4c'
     omega
-  obtain ⟨x, hxF4, hxF2⟩ := _root_.IsConcreteLE.exists_of_lt hlt24
-  obtain ⟨y, hyF8, hyF4⟩ := _root_.IsConcreteLE.exists_of_lt hlt48
+  obtain ⟨x, hxF4, hxF2⟩ := _root_.exists_mem_notMem_of_lt hlt24
+  obtain ⟨y, hyF8, hyF4⟩ := _root_.exists_mem_notMem_of_lt hlt48
   have hc24 : Nat.card F4 = 2 * Nat.card F2 := by rw [hF4c', hF2c']
   have hc48 : Nat.card F8 = 2 * Nat.card F4 := by rw [hF8c', hF4c']
   have hF2F : F2 ≤ F := hF2le.trans (hF4le.trans hF8le)

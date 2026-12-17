@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.O1217OTwo
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.Conclusion76Basic
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.Conclusion76
 import CFSG.ClassicalGroups.PCoreSection
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -59,7 +60,7 @@ private lemma pCoreOf_inf_centralizer_le_pCoreOf_normalizer_inf (M Y : Subgroup 
       CFSG.Open.pCoreOf 2 (Subgroup.normalizer (Y : Set G) ⊓ M) := by
   classical
   set N : Subgroup G := CFSG.Open.pCoreOf 2 M ⊓ Subgroup.centralizer (Y : Set G)
-  refine CFSG.ClassicalGroups.PCoreSection.le_pCoreOf ?_ ?_ ?_
+  refine ASVolI.ChH.le_pCoreOf_of_isPGroup_normal ?_ ?_ ?_
   · intro n hn
     rw [Subgroup.mem_inf] at hn ⊢
     exact ⟨Subgroup.centralizer_le_normalizer (Y : Set G) hn.2,

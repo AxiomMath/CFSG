@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Uniform.U4Quasi
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,7 +35,7 @@ theorem exists_twin_product {K : Subgroup F} {z : F} (hK : Mem3 K z)
       _ = (v * z) * v := by group
       _ = (z * v) * v := by rw [hvz]
       _ = z * (v * v) := by group
-  have hvK'' : conjSub v⁻¹ K ≠ K := conjSub_inv_ne hv
+  have hvK'' : conjSub v⁻¹ K ≠ K := A7Core.conjSub_inv_ne hv
   obtain ⟨hK'mem, -, -, -⟩ := hK.twin_facts_conj (inv_comm_of_comm hvz) hvK''.symm
   set K' : Subgroup F := conjSub v⁻¹ K with hK'
   have hKK' : K ≠ K' := hvK''.symm
@@ -55,8 +57,8 @@ theorem exists_twin_product {K : Subgroup F} {z : F} (hK : Mem3 K z)
   obtain ⟨a₀, ⟨ha₀R, ha₀K⟩, ha₀2, hta₀⟩ :=
     exists_fixed_of_inner hK hR2 hRK htR ht2 htK hkK hkact hnc
   have ha₀pg : IsPGroup 2 (Subgroup.zpowers a₀) := AscFusion.isPGroup_zpowers_of_sq_eq hz2 ha₀2
-  have ha₀ord : orderOf a₀ = 4 := AscFusion.orderOf_eq_four_of_sq_eq hz2 hKz.ne_one ha₀2
-  have hzv : v⁻¹ * z * v = z := conj_eq_of_comm hvz
+  have ha₀ord : orderOf a₀ = 4 := orderOf_eq_four_of_sq_eq hz2 hKz.ne_one ha₀2
+  have hzv : v⁻¹ * z * v = z := conj_eq_of_commute hvz
   set a₀' : F := v⁻¹ * a₀ * v with ha₀'
   obtain ⟨ha₀'R, ha₀'K'⟩ := hRinv a₀ ⟨ha₀R, ha₀K⟩
   have ha₀cm : a₀ * a₀' = a₀' * a₀ := hRcomm a₀ ⟨ha₀R, ha₀K⟩ a₀' ⟨ha₀'R, ha₀'K'⟩
@@ -127,7 +129,7 @@ theorem exists_twin_product {K : Subgroup F} {z : F} (hK : Mem3 K z)
         have hconj : conjSub t K' = K' := by
           rw [hK', ← conjSub_mul, show t * v⁻¹ = v⁻¹ * t from (inv_comm_of_comm hvt).symm,
             conjSub_mul, conjSub_eq_of_mem_normalizer htK]
-        exact AscHypOmega.mem_normalizer_of_conjSub_eq hconj
+        exact Asc77.ih8_mem_normalizer_of_conjSub_eq hconj
       have hvK'₂ : v ∉ Subgroup.normalizer (K' : Set F) := by
         intro h
         have h1 : conjSub v K' = K' := conjSub_eq_of_mem_normalizer h

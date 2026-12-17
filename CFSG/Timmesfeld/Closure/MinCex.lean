@@ -71,7 +71,7 @@ theorem opposite_of_not_reach (hD : IsRootInvolutionSet D) {x y : G} (hx : x ∈
   rcases hD.orderOf_mul hx hy with h2 | h4 | hodd
   · exfalso
     apply hnc
-    rw [commute_iff_mul_sq_eq_one hx2 hy2, ← h2]
+    rw [commute_iff_sq_eq_one hx2 hy2, ← h2]
     exact pow_orderOf_eq_one _
   · exfalso
     obtain ⟨hzD, hxz, hyz, -⟩ := sq_mem_of_orderOf_eq_four hD hx hy h4
@@ -261,7 +261,7 @@ theorem reach_of_commute_mk {a b : G} (ha : a ∈ D) (hb : b ∈ D)
   have hb2 : φ b * φ b = 1 := by rw [← map_mul, hS.root.mul_self_eq_one hb, map_one]
   have hsq : (φ (a * b)) ^ 2 = 1 := by
     rw [map_mul]
-    exact (commute_iff_mul_sq_eq_one ha2 hb2).1 hab
+    exact (commute_iff_sq_eq_one ha2 hb2).1 hab
   have h1 : orderOf (φ (a * b)) ∣ 2 := orderOf_dvd_of_pow_eq_one hsq
   have h2 : orderOf (φ (a * b)) ∣ orderOf (a * b) := orderOf_map_dvd φ (a * b)
   have h3 : orderOf (φ (a * b)) = 1 := by

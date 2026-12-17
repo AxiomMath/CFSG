@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ABGTheoremB.Basic
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.RelativePairGeometry
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.ConstrainedGlobalization
 import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionCentralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -63,7 +65,7 @@ theorem normalizer_le_of_isSylowOf_two_of_le (hD1 : TheoremD1 G) {p : ℕ}
         (MulAut.conj (x : G)).toMonoidHom.comp X.subtype := by
       ext y
       rfl
-    rw [← hx, sylow_conjugate_eq_map, ← hS₁, Subgroup.map_map, Subgroup.map_map, hcomm]
+    rw [← hx, sylow_smul_subgroup_eq, ← hS₁, Subgroup.map_map, Subgroup.map_map, hcomm]
   have hT₀ne : (S : Subgroup X).map X.subtype ≠ ⊥ := by
     rw [hT₀]
     intro h
@@ -85,17 +87,6 @@ theorem normalizer_le_of_isSylowOf_two (hS : Setting G) (hD1 : TheoremD1 G) {p :
     (hTne : T ≠ ⊥) : normalizer (T : Set G) ≤ M := by
   obtain ⟨hPM, hP3⟩ := sylow_le_of_isCoreMaxLocal hS hp hM
   exact normalizer_le_of_isSylowOf_two_of_le hD1 hp hM hPM P.isPGroup hP3.ge hXM hPX hX hT hTne
-
-omit [Finite G] in
-theorem le_normalizer_zpowers_of_le_centralizer {P : Subgroup G} {z : G}
-    (hz : z ∈ centralizer (P : Set G)) : P ≤ normalizer ((zpowers z : Subgroup G) : Set G) :=
-  (le_centralizer_iff.mp (zpowers_le.mpr hz)).trans (centralizer_le_normalizer _)
-
-omit [Finite G] in
-theorem centralizer_singleton_le_normalizer_zpowers (z : G) :
-    centralizer ({z} : Set G) ≤ normalizer ((zpowers z : Subgroup G) : Set G) := by
-  refine le_trans ?_ (centralizer_le_normalizer _)
-  rw [zpowers_eq_closure, centralizer_closure]
 
 @[expose] def TransitivityComponentCase (G : Type) [Group G] [Finite G] : Prop :=
   ∀ p ∈ rankThreeSigmaA G, ∀ (P : Sylow p G) (M D : Subgroup G), ExtremalObstruction p P M D →
@@ -144,14 +135,14 @@ theorem ExtremalObstruction.isMulCommutative_of_normalizer_le (hS : Setting G) {
   have hzc := hext.center_le_centralizer hprime hodd hD hzZ
   have hzp := (hext.pow_eq_one_and_commutator_mem hprime hodd).1 z hzD
   exact hext.centralizer_not_le_of_mem_center hS hp hD hzZ hz1'
-    ((centralizer_singleton_le_normalizer_zpowers z).trans (hN z hzD hz1' hzc hzp))
+    ((ggCentralizer_le_normalizer_zpowers z).trans (hN z hzD hz1' hzc hzp))
 
 omit [Finite G] in
 theorem le_normalizer_pPrimeCoreIn_sup {p : ℕ} {A M N : Subgroup G} (hAM : A ≤ M) (hAN : A ≤ N) :
     A ≤ normalizer ((CFSG.ABGTheoremB.pPrimeCoreIn p M ⊔ CFSG.ABGTheoremB.pPrimeCoreIn p N :
       Subgroup G) : Set G) :=
-  (le_inf (hAM.trans (CFSG.ABGTheoremB.le_normalizer_map_subtype M _))
-    (hAN.trans (CFSG.ABGTheoremB.le_normalizer_map_subtype _ _))).trans
+  (le_inf (hAM.trans (le_normalizer_map_subtype' M _))
+    (hAN.trans (le_normalizer_map_subtype' _ _))).trans
     (inf_normalizer_le_normalizer_sup _ _)
 
 theorem coprime_card_pPrimeCoreIn_sup {p : ℕ} [Fact p.Prime] {M N : Subgroup G} (hNM : N ≤ M) :

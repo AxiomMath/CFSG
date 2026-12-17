@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S143Q8Aux
 public import CFSG.Quasithin.EmptyFaithful.S1422Center
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -9,34 +11,26 @@ namespace CFSG.Quasithin.S143
 
 section Q8Facts
 
-theorem q8_unique_invol : ∀ p q : QuaternionGroup 2, p * p = 1 → q * q = 1 → p ≠ 1 → q ≠ 1 →
-    p = q := by decide +kernel
-
-theorem q8_sqone_central : ∀ p q : QuaternionGroup 2, p * p = 1 → p * q = q * p := by decide +kernel
-
-theorem q8_central_sqone : ∀ p : QuaternionGroup 2, (∀ q, p * q = q * p) → p * p = 1 := by
-  decide +kernel
-
 variable {X : Type*} [Group X] (e : X ≃* QuaternionGroup 2)
 
 include e in
 theorem mulEquiv_q8_unique_invol {p q : X} (hp : p * p = 1) (hq : q * q = 1) (hp1 : p ≠ 1)
     (hq1 : q ≠ 1) : p = q := by
   apply e.injective
-  refine q8_unique_invol _ _ (by rw [← map_mul, hp, map_one]) (by rw [← map_mul, hq, map_one])
+  refine quaternion_involution_unique _ _ (by rw [← map_mul, hp, map_one]) (by rw [← map_mul, hq, map_one])
     (fun h => hp1 (e.injective (by rw [h, map_one]))) (fun h => hq1 (e.injective (by rw [h, map_one])))
 
 include e in
 theorem mulEquiv_q8_sqone_central {p : X} (hp : p * p = 1) (q : X) : p * q = q * p := by
   apply e.injective
   rw [map_mul, map_mul]
-  exact q8_sqone_central _ _ (by rw [← map_mul, hp, map_one])
+  exact quaternion_central_of_mul_self _ _ (by rw [← map_mul, hp, map_one])
 
 include e in
 theorem mulEquiv_q8_central_sqone {p : X} (hp : ∀ q : X, p * q = q * p) : p * p = 1 := by
   apply e.injective
   rw [map_mul, map_one]
-  refine q8_central_sqone _ fun q => ?_
+  refine q8_center_sq _ fun q => ?_
   have := congrArg e (hp (e.symm q))
   simpa using this
 
@@ -46,10 +40,8 @@ section Config
 
 variable {P : Type*} [Group P]
 
-theorem q8_pow_four : ∀ p : QuaternionGroup 2, p ^ 4 = 1 := by decide +kernel
-
 theorem Q8SqData.pow_four_A (d : Q8SqData P) {u : P} (hu : u ∈ d.A) : u ^ 4 = 1 := by
-  have h := q8_pow_four (d.eA ⟨u, hu⟩)
+  have h := quaternion_pow_four (d.eA ⟨u, hu⟩)
   rw [← map_pow] at h
   have := d.eA.injective (h.trans (map_one d.eA).symm)
   exact congrArg Subtype.val this
@@ -226,7 +218,7 @@ theorem Q8SqData.map_B_le [Finite P] (α : P ≃* P) (hu₀fix : α u₀ = u₀)
   have hymem : α b ∈ Subgroup.zpowers u₀ ⊔ d.B := by
     rw [← d.centralizer_eq_sup hu₀A hu₀nc hsq, Subgroup.mem_centralizer_singleton_iff]
     exact hXcomm _ hyX
-  obtain ⟨e, he, b', hb', hyeq⟩ := mem_sup_of_commute hcomm hymem
+  obtain ⟨e, he, b', hb', hyeq⟩ := exists_mul_of_mem_sup_of_le_centralizer' hcomm hymem
   have hecomm : ∀ x : P, x * u₀ = u₀ * x → x * e = e * x := by
     intro x hx
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
@@ -321,7 +313,7 @@ theorem Q8SqData.fix_of_fix_B [Finite P] (α : P ≃* P) (hα3 : ∀ p, α (α (
   have hfixU₁ : ∀ x ∈ U₁, α x = x := by
     intro x hx
     rw [hU₁eq] at hx
-    obtain ⟨e, he, b, hb, rfl⟩ := mem_sup_of_commute hcomm hx
+    obtain ⟨e, he, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' hcomm hx
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
     rw [map_mul, hB b hb, map_zpow, hu₀fix]
   have hcent : Nat.card U₁ = 16 :=

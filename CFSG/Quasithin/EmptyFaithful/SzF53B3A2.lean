@@ -46,17 +46,6 @@ theorem exists_three_nbrs (hA : F53Amalgam H M S) {α : Geo H M} (hα : vtype α
   rw [Nat.card_coe_set_eq] at h
   exact Set.ncard_eq_three.mp h
 
-theorem eq_of_three_nbrs (hA : F53Amalgam H M S) {α β δ ε : Geo H M} (hα : vtype α = true)
-    (hβδ : β ≠ δ) (hβε : β ≠ ε) (hδε : δ ≠ ε) (hβ : β ∈ nbrs α) (hδ : δ ∈ nbrs α)
-    (hε : ε ∈ nbrs α) : nbrs α = {β, δ, ε} := by
-  have h := card_nbrs_true hA hα
-  rw [Nat.card_coe_set_eq] at h
-  symm
-  refine Set.eq_of_subset_of_ncard_le ?_ ?_ (Set.toFinite _)
-  · intro x hx
-    rcases hx with rfl | rfl | rfl <;> assumption
-  · rw [h, Set.ncard_eq_three.mpr ⟨β, δ, ε, hβδ, hβε, hδε, rfl⟩]
-
 theorem exists_third_nbr (hA : F53Amalgam H M S) {α β δ : Geo H M} (hα : vtype α = true)
     (hβδ : β ≠ δ) : ∃ ε ∈ nbrs α, ε ≠ β ∧ ε ≠ δ := by
   by_contra hcon
@@ -76,7 +65,7 @@ theorem exists_swap (hA : F53Amalgam H M S) {α β δ ε : Geo H M} (hα : vtype
     (hβδ : β ≠ δ) (hβε : β ≠ ε) (hδε : δ ≠ ε) (hβ : β ∈ nbrs α) (hδ : δ ∈ nbrs α)
     (hε : ε ∈ nbrs α) : ∃ t : ↥(H ⊔ M), (t : G) ∈ stab α ⊓ stab β ∧ t • δ = ε := by
   have hn := eq_of_three_nbrs hA hα hβδ hβε hδε hβ hδ hε
-  obtain ⟨x, hx, hxQ⟩ := IsConcreteLE.not_le_iff_exists.mp (not_inf_stab_le_Qv hA hα hβ)
+  obtain ⟨x, hx, hxQ⟩ := not_le_iff_exists_mem_notMem.mp (not_inf_stab_le_Qv hA hα hβ)
   rw [Qv_eq_iInf hA α] at hxQ
   simp only [Subgroup.mem_iInf, not_forall] at hxQ
   obtain ⟨ν, hν, hxν⟩ := hxQ

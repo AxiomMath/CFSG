@@ -66,14 +66,14 @@ theorem pCore_K3_le_R3K :
   intro p hp
   have hpC : p ∈ C3K := pCore_K3_le_C3K hp
   have hle : (CFSG.pCore 2 K3).comap C3K.subtype ≤ CFSG.pCore 2 C3K :=
-    le_pCore_of_normal (CFSG.pCore_normal.comap _) CFSG.pCore_isPGroup.comap_subtype
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (CFSG.pCore_normal.comap _) CFSG.pCore_isPGroup.comap_subtype
   have h1 : (⟨p, hpC⟩ : C3K) ∈ CFSG.pCore 2 C3K := hle hp
   rw [← ker_B3_eq_pCore] at h1
   exact ⟨⟨p, hpC⟩, h1, rfl⟩
 
 theorem pCore_K3_eq :
     CFSG.pCore 2 K3 = R3K :=
-  le_antisymm pCore_K3_le_R3K (le_pCore_of_normal R3K_normal (IsPGroup.of_card natCard_R3K))
+  le_antisymm pCore_K3_le_R3K (Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup R3K_normal (IsPGroup.of_card natCard_R3K))
 
 theorem R3_eq_pCore_K3 :
     R3 = (CFSG.pCore 2 K3).map K3.subtype := by

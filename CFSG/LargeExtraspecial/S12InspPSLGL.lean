@@ -2,6 +2,10 @@ module
 
 public import CFSG.LargeExtraspecial.S12InspPSLPair
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -120,10 +124,10 @@ theorem psl_apply_eq_of_compl {t : S.O} {W W' : Submodule (ZMod 2) S.Qt}
         simp only [sub_self] at this
         rw [← this]
         ring
-      rw [← sub_eq_zero, sub_eq_add']
+      rw [← sub_eq_zero, e_sub]
       exact e
   have hκ : polar S.q c w₀ = 1 := by
-    rcases zmod2_cases (polar S.q c w₀) with h0 | h1
+    rcases A2Mod.zmodTwo_eq_zero_or_one (polar S.q c w₀) with h0 | h1
     · exfalso
       have hmem : c' ∈ W := psl_mem_of_polar_eq_zero hsing hdim fun w hw => by
         rcases key w hw with ⟨-, h⟩ | ⟨-, h⟩

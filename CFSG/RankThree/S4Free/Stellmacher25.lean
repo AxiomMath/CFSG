@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.S4Free.StellmacherOffender
 public import CFSG.RankThree.S4Free.StellmacherL24
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -20,46 +21,9 @@ variable {V : Type*} [CommGroup V]
 
 theorem commMulHom_apply (g : MulAut V) (v : V) : commMulHom g v = g v * v⁻¹ := rfl
 
-theorem mem_fixV_zpowers_iff_apply {g : MulAut V} {v : V} :
-    v ∈ fixV (Subgroup.zpowers g) ↔ g v = v := by
-  refine ⟨fun h => h g (Subgroup.mem_zpowers g), fun h x hx => ?_⟩
-  have hg : g ∈ MulAction.stabilizer (MulAut V) v := MulAction.mem_stabilizer_iff.mpr h
-  exact MulAction.mem_stabilizer_iff.mp ((Subgroup.zpowers_le.mpr hg) hx)
-
 theorem ker_commMulHom (g : MulAut V) : (commMulHom g).ker = fixV (Subgroup.zpowers g) := by
   ext v
-  rw [MonoidHom.mem_ker, commMulHom_apply, mul_inv_eq_one, mem_fixV_zpowers_iff_apply]
-
-theorem fixV_sup_eq_inf (X Y : Subgroup (MulAut V)) : fixV (X ⊔ Y) = fixV X ⊓ fixV Y := by
-  ext v
-  constructor
-  · intro h
-    exact ⟨fun x hx => h x (Subgroup.mem_sup_left hx), fun y hy => h y (Subgroup.mem_sup_right hy)⟩
-  · rintro ⟨hX, hY⟩ z hz
-    have hle : X ⊔ Y ≤ MulAction.stabilizer (MulAut V) v :=
-      sup_le (fun x hx => MulAction.mem_stabilizer_iff.mpr (hX x hx))
-        (fun y hy => MulAction.mem_stabilizer_iff.mpr (hY y hy))
-    exact MulAction.mem_stabilizer_iff.mp (hle hz)
-
-theorem fixV_le_fixV_of_le {X Y : Subgroup (MulAut V)} (h : X ≤ Y) : fixV Y ≤ fixV X :=
-  fun _ hv x hx => hv x (h hx)
-
-theorem le_stabSub_of_forall_apply_mem {X : Subgroup (MulAut V)} {U : Subgroup V}
-    (h : ∀ x ∈ X, ∀ u ∈ U, x u ∈ U) : X ≤ stabSub U := by
-  intro x hx u
-  refine ⟨fun hu => ?_, h x hx u⟩
-  have := h x⁻¹ (X.inv_mem hx) (x u) hu
-  rwa [MulAut.inv_apply_self] at this
-
-theorem map_eq_self_of_mem_stabSub {g : MulAut V} {U : Subgroup V} (hg : g ∈ stabSub U) :
-    U.map g.toMonoidHom = U := by
-  ext v
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    exact (hg u).mpr hu
-  · intro hv
-    refine ⟨g⁻¹ v, (hg (g⁻¹ v)).mp (by rw [MulAut.apply_inv_self]; exact hv), ?_⟩
-    simp
+  rw [MonoidHom.mem_ker, commMulHom_apply, mul_inv_eq_one, Quasithin.mem_fixV_zpowers_iff_apply]
 
 theorem map_eq_self_of_le_fixV {X : Subgroup (MulAut V)} {C : Subgroup V} (hC : C ≤ fixV X)
     {g : MulAut V} (hg : g ∈ X) : C.map g.toMonoidHom = C := by
@@ -135,7 +99,7 @@ theorem mRel_add_rk_of_le [Finite V] {C W : Subgroup V} (h : C ≤ W) :
   simp only [Nat.padicValNat_def]
   have h1 := Subgroup.relIndex_mul_card C W
   rw [inf_eq_left.mpr h] at h1
-  rw [← Nat.multiplicity_mul (relIndex_ne_zero_of_finite C W) Nat.card_pos.ne', h1]
+  rw [← Nat.multiplicity_mul (relIndex_ne_zero_of_finite' C W) Nat.card_pos.ne', h1]
 
 structure Setting25 (A L : Subgroup (MulAut V)) (Z₀ W : Subgroup V) : Prop where
   le_L : A ≤ L
@@ -153,7 +117,7 @@ theorem mem_stabSub (h : Setting25 A L Z₀ W) {l : MulAut V} (hl : l ∈ L) : l
   h.le_stabSub hl
 
 theorem map_W (h : Setting25 A L Z₀ W) {l : MulAut V} (hl : l ∈ L) : W.map l.toMonoidHom = W :=
-  map_eq_self_of_mem_stabSub (h.mem_stabSub hl)
+  ASVolI.ChH.Transport.map_eq_self_of_mem_stabSub (h.mem_stabSub hl)
 
 theorem commSub_le (h : Setting25 A L Z₀ W) {X : Subgroup (MulAut V)} (hX : X ≤ L) :
     commSub W X ≤ W :=
@@ -166,7 +130,7 @@ theorem map_conj_le (h : Setting25 A L Z₀ W) {y : MulAut V} (hy : y ∈ L) :
 
 theorem quad_conj [Finite V] (h : Setting25 A L Z₀ W) {y : MulAut V} (hy : y ∈ L) :
     commSub W (A.map (MulAut.conj y).toMonoidHom) ≤ fixV (A.map (MulAut.conj y).toMonoidHom) := by
-  rw [fixV_map_conj, ← h.map_W hy, ← map_commSub]
+  rw [CGT.PushingUpLit.BHS.Glauberman.fixV_map_conj, ← h.map_W hy, ← map_commSub]
   exact Subgroup.map_mono h.quad
 
 theorem map_fix (_h : Setting25 A L Z₀ W) {y : MulAut V} (hy : y ∈ L) :
@@ -176,7 +140,7 @@ theorem map_fix (_h : Setting25 A L Z₀ W) {y : MulAut V} (hy : y ∈ L) :
 theorem map_inf_fixV [Finite V] (h : Setting25 A L Z₀ W) {y : MulAut V} (hy : y ∈ L)
     (X : Subgroup (MulAut V)) :
     (W ⊓ fixV X).map y.toMonoidHom = W ⊓ fixV (X.map (MulAut.conj y).toMonoidHom) := by
-  rw [Subgroup.map_inf_eq W (fixV X) y.toMonoidHom y.injective, h.map_W hy, fixV_map_conj]
+  rw [Subgroup.map_inf_eq W (fixV X) y.toMonoidHom y.injective, h.map_W hy, CGT.PushingUpLit.BHS.Glauberman.fixV_map_conj]
 
 theorem eq_sup (h : Setting25 A L Z₀ W) {a' : MulAut V}
     (hL : A ⊔ Subgroup.zpowers a' = L) :
@@ -190,9 +154,9 @@ theorem eq_sup (h : Setting25 A L Z₀ W) {a' : MulAut V}
     have h2 := U.mul_mem h1 hu
     rwa [inv_mul_cancel_right] at h2
   have hA : A ≤ stabSub U :=
-    le_stabSub_of_forall_apply_mem (hinv A (le_sup_right.trans le_sup_left))
+    Quasithin.le_stabSub_of_forall (hinv A (le_sup_right.trans le_sup_left))
   have hZ : Subgroup.zpowers a' ≤ stabSub U :=
-    le_stabSub_of_forall_apply_mem (hinv _ le_sup_right)
+    Quasithin.le_stabSub_of_forall (hinv _ le_sup_right)
   have hLU : L ≤ stabSub U := hL.ge.trans (sup_le hA hZ)
   refine le_antisymm hUW (h.gen U fun l hl => ?_)
   rintro _ ⟨z, hz, rfl⟩
@@ -220,16 +184,16 @@ theorem key [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (h : Setting25 A L Z₀ W) {a
   have hfixL' : fixV L = fixV A ⊓ fixV (Subgroup.zpowers a') := by
     rw [← hL, fixV_sup_eq_inf]
   have hCW : C ≤ W := inf_le_left
-  have hCA : C ≤ fixV A := inf_le_right.trans (fixV_le_fixV_of_le h.le_L)
+  have hCA : C ≤ fixV A := inf_le_right.trans (Quasithin.fixV_anti h.le_L)
   have hDA : D ≤ W ⊓ fixV A :=
     sup_le (sup_le (le_inf h.le_W h.le_fixV) (le_inf (h.commSub_le h.le_L) h.quad))
       (le_inf hCW hCA)
   set X := commSub W (Subgroup.zpowers a') with hXdef
   have hXfix : X ≤ fixV (Subgroup.zpowers a') :=
-    (commSub_mono le_rfl hza').trans ((h.quad_conj hyL).trans (fixV_le_fixV_of_le hza'))
+    (commSub_mono le_rfl hza').trans ((h.quad_conj hyL).trans (Quasithin.fixV_anti hza'))
   have hXC : X ⊔ C ≤ W ⊓ fixV (Subgroup.zpowers a') :=
     sup_le (le_inf (h.commSub_le (le_sup_right.trans hL.le)) hXfix)
-      (le_inf hCW (inf_le_right.trans (fixV_le_fixV_of_le (le_sup_right.trans hL.le))))
+      (le_inf hCW (inf_le_right.trans (Quasithin.fixV_anti (le_sup_right.trans hL.le))))
   have hsup1 : D ⊔ (X ⊔ C) = W := by
     refine le_antisymm (sup_le (hDA.trans inf_le_left) (hXC.trans inf_le_left)) ?_
     exact (h.eq_sup hL).ge.trans
@@ -278,7 +242,7 @@ theorem key [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (h : Setting25 A L Z₀ W) {a
   have hEA_eq : commSub W A ⊔ C = D :=
     le_antisymm hEA (hEa_eq.symm.le.trans hEa)
   have hfa : D ≤ W ⊓ fixV (Subgroup.zpowers a) :=
-    hDA.trans (inf_le_inf_left W (fixV_le_fixV_of_le hza))
+    hDA.trans (inf_le_inf_left W (Quasithin.fixV_anti hza))
   have hsa := rk_commSub_add_rk_inf_fixV (h.mem_stabSub haL)
   have hsupa := rk_sup_add_rk_inf (commSub W (Subgroup.zpowers a)) C
   rw [hEa_eq] at hsupa
@@ -287,7 +251,7 @@ theorem key [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (h : Setting25 A L Z₀ W) {a
     omega
   have hrF : rk ↥(W ⊓ fixV (Subgroup.zpowers a)) = rk D := by rw [← hfa_eq]
   have hDfixA : W ⊓ fixV A = D :=
-    le_antisymm ((inf_le_inf_left W (fixV_le_fixV_of_le hza)).trans hfa_eq.symm.le) hDA
+    le_antisymm ((inf_le_inf_left W (Quasithin.fixV_anti hza)).trans hfa_eq.symm.le) hDA
   have hbot : commSub W (Subgroup.zpowers a) ⊓ C = ⊥ := by
     rw [← rk_eq_zero_iff hV]
     omega
@@ -334,7 +298,7 @@ theorem mem_of_comm_mem [Finite V] (h : Setting25 A L Z₀ W) {a x : MulAut V} (
   have haL : a ∈ L := h.le_L haA
   have hfixL : fixV L = fixV A ⊓ fixV (A.map (MulAut.conj x).toMonoidHom) := by
     rw [← hx, fixV_sup_eq_inf]
-  have hCA : W ⊓ fixV L ≤ W ⊓ fixV A := inf_le_inf_left W (fixV_le_fixV_of_le h.le_L)
+  have hCA : W ⊓ fixV L ≤ W ⊓ fixV A := inf_le_inf_left W (Quasithin.fixV_anti h.le_L)
   have hcA : commSub W (Subgroup.zpowers a) ≤ W ⊓ fixV A :=
     le_inf (h.commSub_le (Subgroup.zpowers_le.mpr haL))
       ((commSub_mono le_rfl (Subgroup.zpowers_le.mpr haA)).trans h.quad)
@@ -381,9 +345,9 @@ theorem mem_of_comm_mem [Finite V] (h : Setting25 A L Z₀ W) {a x : MulAut V} (
       Subgroup.mem_inf.mpr ⟨hwa, hc₀a ▸ hc⟩
     rwa [hbot, Subgroup.mem_bot] at this
   have hw1 : w ∈ W ⊓ fixV A :=
-    hfix.le (Subgroup.mem_inf.mpr ⟨hw, mem_fixV_zpowers_iff_apply.mpr (mul_inv_eq_one.mp ha1)⟩)
+    hfix.le (Subgroup.mem_inf.mpr ⟨hw, Quasithin.mem_fixV_zpowers_iff_apply.mpr (mul_inv_eq_one.mp ha1)⟩)
   have hw2' : w ∈ W ⊓ fixV (A.map (MulAut.conj x).toMonoidHom) :=
-    hfix2.le (Subgroup.mem_inf.mpr ⟨hw, mem_fixV_zpowers_iff_apply.mpr hw2⟩)
+    hfix2.le (Subgroup.mem_inf.mpr ⟨hw, Quasithin.mem_fixV_zpowers_iff_apply.mpr hw2⟩)
   rw [hfixL]
   exact Subgroup.mem_inf.mpr ⟨hw, Subgroup.mem_inf.mpr
     ⟨(Subgroup.mem_inf.mp hw1).2, (Subgroup.mem_inf.mp hw2').2⟩⟩
@@ -403,7 +367,7 @@ theorem two_mul_rk_inf_fixV [Finite V] (_hV : ∀ v : V, v ^ 2 = 1) (h : Setting
   have hEx : (U ⊓ fixV (Subgroup.zpowers a)).map x.toMonoidHom =
       U ⊓ fixV (Subgroup.zpowers (x * a * x⁻¹)) := by
     rw [Subgroup.map_inf_eq _ _ x.toMonoidHom x.injective,
-      map_eq_self_of_mem_stabSub (hUL hxL), ← fixV_map_conj, hza]
+      ASVolI.ChH.Transport.map_eq_self_of_mem_stabSub (hUL hxL), ← CGT.PushingUpLit.BHS.Glauberman.fixV_map_conj, hza]
   have hE : U ⊓ fixV (Subgroup.zpowers a) ≤ W ⊓ fixV A :=
     hfix ▸ inf_le_inf_right _ hUW
   have hE2 : U ⊓ fixV (Subgroup.zpowers (x * a * x⁻¹)) ≤
@@ -430,10 +394,10 @@ theorem two_mul_rk_inf_fixV [Finite V] (_hV : ∀ v : V, v ^ 2 = 1) (h : Setting
     commSub_mono hUW le_rfl
   have hcfix : commSub W (Subgroup.zpowers a) ≤ fixV (Subgroup.zpowers a) :=
     ((commSub_mono le_rfl (Subgroup.zpowers_le.mpr haA)).trans h.quad).trans
-      (fixV_le_fixV_of_le (Subgroup.zpowers_le.mpr haA))
+      (Quasithin.fixV_anti (Subgroup.zpowers_le.mpr haA))
   have hsupE : commSub U (Subgroup.zpowers a) ⊔ (W ⊓ fixV L) ≤ U ⊓ fixV (Subgroup.zpowers a) :=
     sup_le (le_inf hcU (hcW.trans hcfix))
-      (le_inf hCU (inf_le_right.trans (fixV_le_fixV_of_le (Subgroup.zpowers_le.mpr haL))))
+      (le_inf hCU (inf_le_right.trans (Quasithin.fixV_anti (Subgroup.zpowers_le.mpr haL))))
   have hbotU : commSub U (Subgroup.zpowers a) ⊓ (W ⊓ fixV L) = ⊥ :=
     le_bot_iff.mp (hbot ▸ inf_le_inf_right _ hcW)
   have hr4 := rk_sup_add_rk_inf (commSub U (Subgroup.zpowers a)) (W ⊓ fixV L)
@@ -455,10 +419,10 @@ theorem eq_of_commSub_le [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (h : Setting25 A
     commSub_mono h1W le_rfl
   have hcfix : commSub W (Subgroup.zpowers a) ≤ fixV (Subgroup.zpowers a) :=
     ((commSub_mono le_rfl (Subgroup.zpowers_le.mpr haA)).trans h.quad).trans
-      (fixV_le_fixV_of_le (Subgroup.zpowers_le.mpr haA))
+      (Quasithin.fixV_anti (Subgroup.zpowers_le.mpr haA))
   have hsup : commSub U₁ (Subgroup.zpowers a) ⊔ (W ⊓ fixV L) ≤ U₂ ⊓ fixV (Subgroup.zpowers a) :=
     sup_le (le_inf hc (hcW.trans hcfix))
-      (le_inf hCU (inf_le_right.trans (fixV_le_fixV_of_le (Subgroup.zpowers_le.mpr haL))))
+      (le_inf hCU (inf_le_right.trans (Quasithin.fixV_anti (Subgroup.zpowers_le.mpr haL))))
   have hbotU : commSub U₁ (Subgroup.zpowers a) ⊓ (W ⊓ fixV L) = ⊥ :=
     le_bot_iff.mp (hbot ▸ inf_le_inf_right _ hcW)
   have hr4 := rk_sup_add_rk_inf (commSub U₁ (Subgroup.zpowers a)) (W ⊓ fixV L)

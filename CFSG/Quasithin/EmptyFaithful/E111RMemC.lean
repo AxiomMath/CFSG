@@ -119,7 +119,7 @@ theorem eTwo_diagK
     intro x
     have hx : (x : ↥K) ∈ Subgroup.centralizer ((E.subgroupOf K : Subgroup ↥K) : Set ↥K) :=
       hE' ▸ x.2
-    rw [mem_centralizer_subgroupOf_iff h.diagE_le_diagK] at hx
+    rw [C58.mem_centralizer_subgroupOf_iff' h.diagE_le_diagK] at hx
     obtain ⟨m, hm⟩ := h.isPGroup_inf_centralizer ⟨((x : ↥K) : G), (x : ↥K).2, hx⟩
     refine ⟨m, Subtype.ext (Subtype.ext ?_)⟩
     simpa using congrArg Subtype.val hm
@@ -134,7 +134,7 @@ theorem eTwo_diagK
     rw [Subgroup.mem_subgroupOf] at ht
     rw [E1.mem_tauOf]
     refine ⟨Subgroup.mem_subgroupOf.mpr ⟨ht.1, t.2⟩, ?_, fun a ha => ?_⟩
-    · have := pCoreOf_top_normal (G := ↥K)
+    · have := AGLEmbeddingD2.GN.normal_pCoreOf_top (X := ↥K)
       rw [Subgroup.normalizer_eq_top_iff.mpr this]
       exact Subgroup.mem_top t
     · have hc : (t : G) * a = a * t :=
@@ -168,7 +168,7 @@ theorem eTwo_diagK
         Nat.card ↥(E1.barRad ↥K (A.subgroupOf K)) = 2) := by
     rcases hcase with h1 | ⟨h1, h2⟩
     · left
-      rw [commutator_subgroupOf hdK h.A_le_diagK, ← h1]
+      rw [c23ne_subgroupOf_commutator hdK h.A_le_diagK, ← h1]
     · right
       refine ⟨fun hle => h1 fun a ha => ?_, h2⟩
       have h3 := hle (Subgroup.mem_subgroupOf.mpr ha : (⟨a, h.A_le_diagK ha⟩ : ↥K) ∈ A.subgroupOf K)
@@ -274,7 +274,7 @@ theorem solvableRadical_diagK :
     intro x
     have hx : (x : ↥K) ∈ Subgroup.centralizer
         (((diagE T A S C h.diagComm).subgroupOf K : Subgroup ↥K) : Set ↥K) := hE' ▸ x.2
-    rw [mem_centralizer_subgroupOf_iff h.diagE_le_diagK] at hx
+    rw [C58.mem_centralizer_subgroupOf_iff' h.diagE_le_diagK] at hx
     obtain ⟨m, hm⟩ := h.isPGroup_inf_centralizer ⟨((x : ↥K) : G), (x : ↥K).2, hx⟩
     refine ⟨m, Subtype.ext (Subtype.ext ?_)⟩
     simpa using congrArg Subtype.val hm
@@ -307,8 +307,8 @@ theorem card_barRad_le_diagK {n : ℕ} (hA : C ⊔ (A ⊓ Subgroup.normalizer (S
     have hx1 : x ∈ A.subgroupOf K := hx.1
     have hx2 : x ∈ Subgroup.centralizer
         (((diagSub S C h.diagComm).subgroupOf K : Subgroup ↥K) : Set ↥K) := hx.2
-    rw [mem_centralizer_subgroupOf_iff hdK] at hx2
-    rw [mem_centralizer_subgroupOf_iff h.diagE_le_diagK]
+    rw [C58.mem_centralizer_subgroupOf_iff' hdK] at hx2
+    rw [C58.mem_centralizer_subgroupOf_iff' h.diagE_le_diagK]
     exact h.inf_centralizer_le ⟨Subgroup.mem_subgroupOf.mp hx1, hx2⟩
   have e : ↥((diagSub S C h.diagComm).subgroupOf K) ≃* ↥S :=
     (Subgroup.subgroupOfEquivOfLe hdK).trans h.diagEquiv.symm
@@ -323,7 +323,7 @@ theorem card_barRad_diagK_eq (hV : A ⊓ Subgroup.normalizer (S : Set G) ≤
   have hc : Subgroup.centralizer (((diagE T A S C h.diagComm).subgroupOf K : Subgroup ↥K) :
       Set ↥K) = (Subgroup.centralizer (diagE T A S C h.diagComm : Set G)).subgroupOf K := by
     ext x
-    rw [mem_centralizer_subgroupOf_iff h.diagE_le_diagK, Subgroup.mem_subgroupOf]
+    rw [C58.mem_centralizer_subgroupOf_iff' h.diagE_le_diagK, Subgroup.mem_subgroupOf]
   unfold E1.barRad
   rw [← Subgroup.relIndex_ker, QuotientGroup.ker_mk', h.solvableRadical_diagK, hc,
     Subgroup.relIndex_subgroupOf h.A_le_diagK, ← Subgroup.inf_relIndex_right,

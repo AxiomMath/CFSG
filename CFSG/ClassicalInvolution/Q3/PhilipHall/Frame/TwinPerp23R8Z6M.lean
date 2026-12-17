@@ -55,9 +55,6 @@ theorem wsum_single (k : Fin 6) : wsum (ofVec (Pi.single k (1 : ZMod 2))) = 1 :=
   show ∑ i, (Pi.single k (1 : ZMod 2) : Fin 6 → ZMod 2) i = 1
   simp
 
-theorem ofVec_inv (v : Fin 6 → ZMod 2) : (ofVec v)⁻¹ = ofVec v :=
-  Wr.ext (funext fun _ => rfl) inv_one
-
 theorem perm_eq_swap_of_comm {β : Finset (Fin 6)} (hβ : β.card = 4) {w : Wr 6}
     (h1 : ∀ x ∈ memAt β hβ true, w * x = x * w) (h2 : ∀ x ∈ memAt β hβ false, w * x = x * w)
     (hodd : Equiv.Perm.sign w.perm = -1) {a b : Fin 6} (hab : a ≠ b) (ha : a ∉ β) (hb : b ∉ β)
@@ -97,7 +94,7 @@ theorem comm_single_not_mem_piSub {a b : Fin 6} (hab : a ≠ b) {w : Wr 6}
     intro j
     have e1 : ofVec (Pi.single a (1 : ZMod 2)) * w * (ofVec (Pi.single a (1 : ZMod 2)))⁻¹ * w⁻¹ =
         ofVec (Pi.single a (1 : ZMod 2)) * (w * ofVec (Pi.single a (1 : ZMod 2)) * w⁻¹) := by
-      rw [ofVec_inv]
+      rw [Sec13.AE8End.Chart.ae8b2_ofVec_inv]
       group
     rw [e1, TwinThinPf10.conj_ofVec, hw, Equiv.symm_swap]
     rfl
@@ -179,12 +176,6 @@ theorem piC_comm_of_comm {C L : Subgroup Y} {m : ↥C} (h : ∀ k ∈ L, (m : Y)
   rintro _ ⟨k, hk, rfl⟩
   rw [← map_mul, ← map_mul]
   exact congrArg (F7I.piC C) (Subtype.ext (h k (Subgroup.mem_subgroupOf.mp hk)))
-
-theorem coreAt_eq_self {e : Y} {J : Subgroup Y} (h2 : IsPGroup 2 J)
-    (hJe : J ≤ Subgroup.centralizer ({e} : Set Y)) : TwinADescent.coreAt e J = J := by
-  show tightCore (J ⊓ Subgroup.centralizer ({e} : Set Y)) = J
-  rw [inf_eq_left.mpr hJe]
-  exact tightCore_eq_of_isPGroup h2
 
 theorem I1Action.card_B
     {z e : Y} {E B : Subgroup Y}
@@ -472,16 +463,16 @@ private theorem p23E8Z_M_core (hT : Thm4RTwinBelow 3 n) (hTwo : P23Two n) (hα :
     Subgroup.mem_centralizer_singleton_iff.mpr (heK k hk).symm
   have hK'e : K' ≤ Subgroup.centralizer ({e} : Set Y) := fun k hk =>
     Subgroup.mem_centralizer_singleton_iff.mpr (heK' k hk).symm
-  have hcore := Z6M.coreAt_eq_self hK2 hKe
-  have hcore' := Z6M.coreAt_eq_self hK'2 hK'e
+  have hcore := TwinPerpV3.Sec.coreAt_eq_of_isPGroup hK2 hKe
+  have hcore' := TwinPerpV3.Sec.coreAt_eq_of_isPGroup hK'2 hK'e
   have hle : ∀ {J : Subgroup Y}, J ∈ tqMembers3 (Om R) e →
       TwinADescent.coreAt e J ≤ rLayer (Om R) e := by
     intro J hJ x hx
     rw [← ZTwo.hmap_of hc]
     exact ⟨⟨x, TwinADescent.coreAt_le_centralizer e J hx⟩,
       TwinDisc.le_coreHull hJ (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
-  have hKE : tightCore R ≤ rLayer (Om R) e := hcore ▸ hle (ZTwo.twins_tq hc).1
-  have hK'E : K' ≤ rLayer (Om R) e := hcore' ▸ hle (ZTwo.twins_tq hc).2
+  have hKE : tightCore R ≤ rLayer (Om R) e := hcore ▸ hle (p23_twin_tq hc).1
+  have hK'E : K' ≤ rLayer (Om R) e := hcore' ▸ hle (p23_twin_tq hc).2
   have hZcu := R56.p23_zstar_cu hT hc hZs
   have hMe : ∀ s : Y, (∀ k ∈ tightCore R, s * k = k * s) → (∀ k ∈ K', s * k = k * s) →
       s * e = e * s := by
@@ -599,7 +590,7 @@ private theorem p23E8Z_M_core (hT : Thm4RTwinBelow 3 n) (hTwo : P23Two n) (hα :
     rw [hZH x hx l hl, mul_inv_cancel_right, mul_inv_cancel]
     exact Subgroup.one_mem _
   obtain ⟨f, Θ, φ, DH, β, hβ, b₀, hlab, hlab'⟩ :=
-    Z6M.i1_action_lab_final hc.std.perp hAE hIH (ZTwo.twins_tq hc).1 (ZTwo.twins_tq hc).2
+    Z6M.i1_action_lab_final hc.std.perp hAE hIH (p23_twin_tq hc).1 (p23_twin_tq hc).2
       hc.std.hne hzt hz' hcommH
   rw [hcore] at hlab
   rw [hcore'] at hlab'

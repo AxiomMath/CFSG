@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdBalKey
 public import CFSG.LocalAnalysis.OddStandard.AltStdBalPartner
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -46,8 +48,8 @@ theorem inf_eq_bot_of_cyc {Q T : Subgroup G} {z a : G} (hQc : IsCyclic Q) (hQp :
   have hy2 : orderOf (y : G) = 2 := by rw [Subgroup.orderOf_coe]; exact hy
   have hyT : (y : G) ∈ T := (Subgroup.mem_inf.1 y.2).1
   have hyQ : (y : G) ∈ Q := (Subgroup.mem_inf.1 y.2).2
-  have h1 := eq_of_orderOf_eq_two_of_isCyclic hQc hyQ hz hy2 hz2
-  have h2' := eq_of_orderOf_eq_two_of_isCyclic hTc hyT haT hy2 ha2
+  have h1 := LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic hQc hyQ hz hy2 hz2
+  have h2' := LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic hTc hyT haT hy2 ha2
   exact hne (h1.symm.trans h2')
 
 omit [Finite G] in
@@ -91,7 +93,7 @@ theorem card_eq_two_of_centralizer_le_sup (h : Setting G L n) (d : Cyc L Q z)
     have hyC' : y ∈ centralizer ({g⁻¹ * z * g} : Set G) := mem_centralizer_singleton_iff.2 hya
     exact d'.comm_sup ht (pow_mem (hE' hyC') 2)
   have key := no_order_four_of_commute h d d'.cyclic d'.mem d'.order hTQ (hE haC) hsq
-  have hTcard : Nat.card (CFSG.conjugate Q g) = Nat.card Q := card_conjugate Q g
+  have hTcard : Nat.card (CFSG.conjugate Q g) = Nat.card Q := GH74.GLS.Stage1.Thm3.Sec8.conjugate_card Q g
   obtain ⟨t, htT, ht4⟩ := exists_orderOf_eq_two_pow (k := 2) d'.cyclic d'.pgroup
     (by rw [hTcard]; simpa using h4)
   exact key t htT (hE (mem_centralizer_singleton_iff.2 (hTC t htT))) (by simpa using ht4)

@@ -3,6 +3,10 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.CGT.PushingUpLit.BHS.OffenderInternal
 public import CFSG.CGT.PushingUpLit.Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -47,18 +51,6 @@ theorem commutator_mem_centralizer {W : Subgroup Γ} {y b : Γ}
       _ = y * b * y⁻¹ * (b⁻¹ * w) := by rw [hbw]
       _ = (y * b * y⁻¹ * b⁻¹) * w := by group
 
-theorem eq_one_or_eq_of_mem_zpowers {u p : Γ} (hu : u ^ 2 = 1) (hp : p ∈ Subgroup.zpowers u) :
-    p = 1 ∨ p = u := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hp
-  have hu' : u ^ (2 : ℤ) = 1 := by
-    rw [zpow_two, ← sq]
-    exact hu
-  rcases Int.even_or_odd' k with ⟨n, rfl | rfl⟩
-  · left
-    rw [zpow_mul, hu', one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, hu', one_zpow, one_mul]
-
 variable [Finite Γ]
 
 theorem false_of_offender {T A W₁ W₂ : Subgroup Γ} (hA : IsMaxElemAbelian T A)
@@ -85,8 +77,8 @@ theorem false_of_offender {T A W₁ W₂ : Subgroup Γ} (hA : IsMaxElemAbelian T
   set Z₂ : Subgroup Γ := Subgroup.zpowers u₂ with hZ₂
   have hZ₁W : Z₁ ≤ W₁ := (Subgroup.zpowers_le).mpr hu₁
   have hZ₂W : Z₂ ≤ W₂ := (Subgroup.zpowers_le).mpr hu₂
-  have hZ₁e : IsElemAbelian 2 Z₁ := isElemAbelian_mono' hW₁ hZ₁W
-  have hZ₂e : IsElemAbelian 2 Z₂ := isElemAbelian_mono' hW₂ hZ₂W
+  have hZ₁e : IsElemAbelian 2 Z₁ := LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono hW₁ hZ₁W
+  have hZ₂e : IsElemAbelian 2 Z₂ := LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono hW₂ hZ₂W
   have hZc : ∀ x ∈ Z₁, ∀ y ∈ Z₂, x * y = y * x := fun x hx y hy => h12 x (hZ₁W hx) y (hZ₂W hy)
   set U : Subgroup Γ := Z₁ ⊔ Z₂ with hU
   have hUe : IsElemAbelian 2 U := isElemAbelian_sup' hZ₁e hZ₂e hZc
@@ -103,7 +95,7 @@ theorem false_of_offender {T A W₁ W₂ : Subgroup Γ} (hA : IsMaxElemAbelian T
     exact hdisj x (hZ₁W hx.1) (hZ₂W hx.2)
   have hUcard : Nat.card U = 4 := by
     have h1 : Nat.card ↥(Z₁ ⊔ Z₂) * Nat.card ↥(Z₁ ⊓ Z₂) = Nat.card Z₁ * Nat.card Z₂ :=
-      card_sup_mul_card_inf' hZc
+      card_sup_mul_card_inf_of_forall_commute hZc
     rw [hZ₁₂, hZ₁card, hZ₂card, Subgroup.card_bot] at h1
     show Nat.card ↥(Z₁ ⊔ Z₂) = 4
     omega
@@ -113,11 +105,11 @@ theorem false_of_offender {T A W₁ W₂ : Subgroup Γ} (hA : IsMaxElemAbelian T
     rw [Subgroup.mem_bot]
     have hxA : x ∈ A := hA₀A hx.1
     have hxa : a * x * a⁻¹ = x := by
-      rw [isElemAbelian_comm' hAe ha hxA]
+      rw [LocalAnalysis.RankThreeTheoremC.parity_comm hAe ha hxA]
       group
-    obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup' hZc hx.2
-    have hp' := eq_one_or_eq_of_mem_zpowers hu₁2 hp
-    have hq' := eq_one_or_eq_of_mem_zpowers hu₂2 hq
+    obtain ⟨p, hp, q, hq, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hZc hx.2
+    have hp' := eq_one_or_eq_of_mem_zpowers_of_sq hu₁2 hp
+    have hq' := eq_one_or_eq_of_mem_zpowers_of_sq hu₂2 hq
     rcases hp' with rfl | rfl <;> rcases hq' with rfl | rfl
     · simp
     · exact absurd (by simpa using hxa) hu₂a
@@ -139,7 +131,7 @@ theorem false_of_offender {T A W₁ W₂ : Subgroup Γ} (hA : IsMaxElemAbelian T
       apply hu₁a
       calc a * p * a⁻¹ = p * (p⁻¹ * (a * p * a⁻¹)) := by group
         _ = p := by rw [h7, mul_one]
-  have hA₀e : IsElemAbelian 2 A₀ := isElemAbelian_mono' hAe hA₀A
+  have hA₀e : IsElemAbelian 2 A₀ := LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono hAe hA₀A
   have hA₀U : ∀ x ∈ A₀, ∀ y ∈ U, x * y = y * x := by
     intro x hx y hy
     have hxc1 : x ∈ Subgroup.centralizer (W₁ : Set Γ) := hx.1.2
@@ -160,7 +152,7 @@ theorem false_of_offender {T A W₁ W₂ : Subgroup Γ} (hA : IsMaxElemAbelian T
   have hXe : IsElemAbelian 2 (A₀ ⊔ U) := isElemAbelian_sup' hA₀e hUe hA₀U
   have hXT : A₀ ⊔ U ≤ T := sup_le (hA₀A.trans hAT) hUT
   have hXcard : Nat.card ↥(A₀ ⊔ U) * Nat.card ↥(A₀ ⊓ U) = Nat.card A₀ * Nat.card U :=
-    card_sup_mul_card_inf' hA₀U
+    card_sup_mul_card_inf_of_forall_commute hA₀U
   rw [hAU, Subgroup.card_bot, hUcard] at hXcard
   have hle := hA.2.2 (A₀ ⊔ U) hXT hXe
   have hAcard : Nat.card A ≤ 2 * Nat.card A₀ := by

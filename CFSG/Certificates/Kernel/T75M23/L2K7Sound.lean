@@ -189,7 +189,7 @@ theorem center_of (hL : LetterRd L) (h1 : n7InvCheck = true)
     (∀ i : Fin 3, z * n7 (dGen7 i) = n7 (dGen7 i) * z) → z = 1 := by
   unfold centerK at h
   rw [withL_eq] at h
-  simp only [sB_eq] at h
+  simp only [CFSG.KS.PK.strictB_eq] at h
   unfold centerE at h
   refine n7K_forall hL h1 h2 hok _ fun a ha k hk => ?_
   intro hB hD

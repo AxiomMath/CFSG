@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.SimsD1Embed
 public import CFSG.Quasithin.Background.SimsD1TransGrp
 public import CFSG.Quasithin.Background.SimsD1TransMod
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs_3
 
 public section
 
@@ -15,17 +18,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
   haveI : Finite V := haveI := hH; Finite.of_injective (Subgroup.inclusion hVH)
     (Subgroup.inclusion_injective hVH)
   @qOf ↥V (commGroupOfElemAbelian hE) this (autOn H V)
-
-theorem commutator_le_of_le {G : Type} [Group G] {H X Y : Subgroup G} (hX : X ≤ H)
-    (hY : Y ≤ H) : ⁅X, Y⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem (hX hx) (hY hy)) (H.inv_mem (hX hx))) (H.inv_mem (hY hy))
-
-theorem conjClosure_le_of_le {G : Type} [Group G] {H V K : Subgroup G} (hV : V ≤ H)
-    (hK : K ≤ H) : conjClosure V K ≤ H :=
-  conjClosure_le fun _ hg _ hv => H.mul_mem (H.mul_mem (hK hg) (hV hv)) (H.inv_mem (hK hg))
 
 section Img
 
@@ -129,9 +121,9 @@ theorem img_inf_centralizer (hι : Function.Injective ι) {K X : Subgroup G} (hK
       img ι K ⊓ Subgroup.centralizer ((img ι X : Subgroup F) : Set F) := by
   obtain ⟨K, rfl⟩ := exists_map_subtype hK
   obtain ⟨X, rfl⟩ := exists_map_subtype hX
-  rw [← TransGrp.map_inf_centralizer_eq _ H.subtype_injective]
+  rw [← OddStandard.SmallF3.Omega.map_inf_centralizer_eq _ H.subtype_injective]
   simp only [img_map_subtype]
-  exact TransGrp.map_inf_centralizer_eq _ hι K X
+  exact OddStandard.SmallF3.Omega.map_inf_centralizer_eq _ hι K X
 
 theorem le_normalizer_img_iff (hι : Function.Injective ι) {K X : Subgroup G} (hK : K ≤ H)
     (hX : X ≤ H) :
@@ -148,8 +140,8 @@ theorem le_centralizer_img_iff (hι : Function.Injective ι) {K X : Subgroup G} 
       K ≤ Subgroup.centralizer (X : Set G) := by
   obtain ⟨K, rfl⟩ := exists_map_subtype hK
   obtain ⟨X, rfl⟩ := exists_map_subtype hX
-  rw [img_map_subtype, img_map_subtype, TransGrp.le_centralizer_map_iff _ hι,
-    TransGrp.le_centralizer_map_iff _ H.subtype_injective]
+  rw [img_map_subtype, img_map_subtype, le_centralizer_map_iff _ hι,
+    le_centralizer_map_iff _ H.subtype_injective]
 
 theorem normal_img_iff (hι : Function.Injective ι) {X K : Subgroup G} (hXK : X ≤ K)
     (hK : K ≤ H) :
@@ -177,8 +169,8 @@ theorem isSylowTwoOf_img_iff (hι : Function.Injective ι) {S K : Subgroup G} (h
     (hK : K ≤ H) : IsSylowTwoOf (img ι S) (img ι K) ↔ IsSylowTwoOf S K := by
   obtain ⟨S, rfl⟩ := exists_map_subtype hS
   obtain ⟨K, rfl⟩ := exists_map_subtype hK
-  rw [img_map_subtype, img_map_subtype, TransGrp.isSylowTwoOf_map_iff _ hι,
-    TransGrp.isSylowTwoOf_map_iff _ H.subtype_injective]
+  rw [img_map_subtype, img_map_subtype, A38c5.isSylowTwoOf_map_iff _ hι,
+    A38c5.isSylowTwoOf_map_iff _ H.subtype_injective]
 
 theorem isUniqueMaxOver_img_iff (hι : Function.Injective ι) {K T M : Subgroup G} (hK : K ≤ H)
     (hT : T ≤ H) (hM : M ≤ H) :
@@ -282,8 +274,8 @@ theorem isSQTKCat_img_iff (hι : Function.Injective ι) {K : Subgroup G} (hK : K
 theorem isSolvable_img_iff (hι : Function.Injective ι) {K : Subgroup G} (hK : K ≤ H) :
     Group.IsSolvable ↥(img ι K) ↔ Group.IsSolvable ↥K := by
   obtain ⟨K, rfl⟩ := exists_map_subtype hK
-  rw [img_map_subtype, TransGrp.isSolvable_map_iff _ hι,
-    TransGrp.isSolvable_map_iff _ H.subtype_injective]
+  rw [img_map_subtype, CFSG.isSolvable_map_iff _ hι,
+    CFSG.isSolvable_map_iff _ H.subtype_injective]
 
 theorem charTwo_img_iff (hι : Function.Injective ι) {K : Subgroup G} (hK : K ≤ H) :
     CharTwo (img ι K) ↔ CharTwo K := by

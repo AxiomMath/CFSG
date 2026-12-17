@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Inputs510
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Tools510
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma55
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL34UniqU1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -32,7 +36,7 @@ theorem l34Lemma511UniqueStep_of_inputs
   obtain ⟨s, hs, hsK⟩ : ∃ s ∈ S, conjugate K₁ s ≠ K₁ := by
     by_contra h
     push Not at h
-    exact hN fun g hg => mem_normalizer_of_conjugate_eq (h g hg)
+    exact hN fun g hg => LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq (h g hg)
   have hset' := hset
   obtain ⟨hbase, ⟨⟨-, -, -, -, -, hto, -, -⟩, htypeL, -⟩, -, hSyl, htS, -, -⟩ := hset'
   have hS2 : IsPGroup 2 S := GrS5.IsSylowTwoIn.isPGroup hSyl
@@ -65,7 +69,7 @@ theorem l34Lemma511UniqueStep_of_inputs
     mul_mem (mul_mem (inv_mem hg) (mem_inf.mp he₁).1) hg
   have hconjK : ∀ g : G, g⁻¹ * e₁ * g ∈ conjugate K₁ g := by
     intro g
-    rw [mem_conjugate_iff, show g * (g⁻¹ * e₁ * g) * g⁻¹ = e₁ by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show g * (g⁻¹ * e₁ * g) * g⁻¹ = e₁ by group]
     exact (mem_inf.mp he₁).2
   have hinv : ∀ g : G, g⁻¹ * e₁ * g * (g⁻¹ * e₁ * g) = 1 := by
     intro g
@@ -84,7 +88,7 @@ theorem l34Lemma511UniqueStep_of_inputs
       have h1 : g⁻¹ * e₁ * g ∈ S ⊓ conjugate K₁ g' :=
         mem_inf.mpr ⟨hconjS g hg, hKK ▸ hconjK g⟩
       have h2 : g'⁻¹ * e₁ * g' ∈ S ⊓ conjugate K₁ g' := mem_inf.mpr ⟨hconjS g' hg', hconjK g'⟩
-      rw [eq_of_card_two hc h1 h2 (hne1 g) (hne1 g')]
+      rw [eq_of_card_two_subgroup hc h1 h2 (hne1 g) (hne1 g')]
     · exact commute_of_ne (hcomp g hg).1 (hcomp g' hg').1 (hcomp g hg).2.1 (hcomp g' hg').2.1
         hKK hS2 (hconjS g hg) (hconjK g) (hconjS g' hg') (hconjK g')
   have hout : ∀ g ∈ S, g⁻¹ * e₁ * g ∉ coreActionKernel (conjugate K₁ g) := by
@@ -98,7 +102,7 @@ theorem l34Lemma511UniqueStep_of_inputs
   have houter := AutL2.l2UnbalancingOuter G u t K₁ hT₁ (hall K₁ hK₁u hK₁p hK₁n)
   have hCN : S ≤ normalizer ((coreActionKernel L : Subgroup G) : Set G) := fun g hg =>
     normalizer_le_normalizer_coreActionKernel L (hSyl.1 hg)
-  have hQN : S ≤ normalizer (Q : Set G) := fun g hg => mem_normalizer_inf' (le_normalizer hg)
+  have hQN : S ≤ normalizer (Q : Set G) := fun g hg => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hg)
     (hCN hg)
   have hperfL : ⁅L, L⁆ = L := GSThmB.commutator_eq_self_of_isPComponent hLt hLpt
   have hexp : ∀ x ∈ S ⊓ zStarIn L, x * x = 1 := by
@@ -127,7 +131,7 @@ theorem l34Lemma511UniqueStep_of_inputs
       have h2 : n * e₁ * n⁻¹ ≠ 1 := fun h => he₁1 (by
         calc e₁ = n⁻¹ * (n * e₁ * n⁻¹) * n := by group
           _ = 1 := by rw [h]; group)
-      have h3' := eq_of_card_two hcard₁ h1 he₁ h2 he₁1
+      have h3' := eq_of_card_two_subgroup hcard₁ h1 he₁ h2 he₁1
       have h4 : n⁻¹ * e₁⁻¹ * n * e₁ = 1 := by
         calc n⁻¹ * e₁⁻¹ * n * e₁ = n⁻¹ * e₁⁻¹ * (n * e₁ * n⁻¹) * n := by group
           _ = 1 := by rw [h3']; group
@@ -162,7 +166,7 @@ theorem l34Lemma511UniqueStep_of_inputs
           (fun d hd => hinv' d (mem_inf.mp hd).1) hYodd
       have hX₁ : oddIn L ⊓ C ≤ K₁ := by
         have := hinX 1 (one_mem _) (by simpa using he₁C)
-        rwa [conjugate_one] at this
+        rwa [LiteratureLocal.conjugate_one'] at this
       have hX₂ : oddIn L ⊓ C ≤ conjugate K₁ s := hinX s hs (by
         have h1 := conj_mem_coreActionKernel (hSyl.1 (inv_mem hs)) he₁C
         rwa [inv_inv] at h1)
@@ -176,7 +180,7 @@ theorem l34Lemma511UniqueStep_of_inputs
   refine hCenter G L t S T hset u hu huc hmax hall K₁ hK₁u hK₁p hK₁n s hs s₃ hs₃ s₄ hs₄ hsK h3a
     h4a h3b h4b h4c e₁ he₁ (orderOf_eq_prime (by rw [pow_two]; exact he₁2) he₁1) ?_
   have hs1 : (1 : G) ∈ S := one_mem _
-  have hc1 : conjugate K₁ 1 = K₁ := conjugate_one K₁
+  have hc1 : conjugate K₁ 1 = K₁ := LiteratureLocal.conjugate_one' K₁
   have he1' : (1 : G)⁻¹ * e₁ * 1 = e₁ := by group
   obtain ⟨hE, hE16, hWK⟩ := card_four (C := C) hS2 hK₁u (hcomp s hs).1 (hcomp s₃ hs₃).1
     (hcomp s₄ hs₄).1 hK₁p (hcomp s hs).2.1 (hcomp s₃ hs₃).2.1 (hcomp s₄ hs₄).2.1 hsK.symm
@@ -191,7 +195,7 @@ theorem l34Lemma511UniqueStep_of_inputs
     intro htE
     have hc : ∀ y ∈ W, e₁ * y = y * e₁ := by
       intro y hy
-      exact hE.1 e₁ (mem_sup_left (mem_zpowers e₁)) y (mem_sup_right hy)
+      exact hE.1 e₁ (Subgroup.mem_sup_left (mem_zpowers e₁)) y (Subgroup.mem_sup_right hy)
     obtain ⟨i, w, hw, htw⟩ := mem_zpowers_sup hc htE
     apply houter (e₁ ^ i) (zpow_mem (mem_inf.mp he₁).2 i)
     rw [htw, ← mul_assoc, inv_mul_cancel, one_mul]
@@ -199,7 +203,7 @@ theorem l34Lemma511UniqueStep_of_inputs
   obtain ⟨z, hz, hzt, hΩ, -, -⟩ := h59 G L t S T hset
   have hz2 : z * z = 1 := by rw [← pow_two, ← hz, pow_orderOf_eq_one]
   have hzS : z ∈ S := by
-    have : z ∈ omegaOne Q := by rw [hΩ]; exact mem_sup_right (mem_zpowers z)
+    have : z ∈ omegaOne Q := by rw [hΩ]; exact Subgroup.mem_sup_right (mem_zpowers z)
     exact (mem_inf.mp (omegaOne_le _ this)).1
   have htz : t * z = z * t := (hZS z hzS).symm
   have hEQ : Nat.card ↥(E₄ ⊓ Q) ≤ 2 := by
@@ -259,7 +263,7 @@ theorem l34Lemma511UniqueStep_of_inputs
     have h1 := card_le_of_inf_le_two hE16 hEQ (fun g hg => hQN (hES (hE₄E hg)))
     exact h1.trans (Subgroup.card_le_of_le (sup_le_sup_right hE₄E Q))
   have hZle := (hSC G L S hperfL htypeL hSyl hexp).2 (E ⊔ Q) le_sup_right hEQS
-    (fun g hg => mem_normalizer_sup (hSE hg) (hQN hg)) (comm_sq_mem_of_le_sup hEel inf_le_right
+    (fun g hg => mem_normalizer_sup_of_mem (hSE hg) (hQN hg)) (comm_sq_mem_of_le_sup hEel inf_le_right
       (fun g hg => hCN (hES hg)) (fun g hg => hQN (hES hg))) hcard
   exact hZle
 

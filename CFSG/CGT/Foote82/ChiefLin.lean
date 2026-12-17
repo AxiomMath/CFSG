@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Background.G11Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -42,11 +43,6 @@ theorem IsChiefFactor.normal (hc : IsChiefFactor Γ W₀ W₁) (hW₁Γ : W₁ �
 section Quot
 
 variable [(W₀.subgroupOf W₁).Normal]
-
-omit [Finite G] in
-private theorem conj_mem_of_le_normalizer {W : Subgroup G} {γ : G}
-    (hγ : γ ∈ Subgroup.normalizer (W : Set G)) {w : G} (hw : w ∈ W) : γ * w * γ⁻¹ ∈ W :=
-  (Subgroup.mem_normalizer_iff.mp hγ w).mp hw
 
 private def preQ (S : Subgroup (↥W₁ ⧸ W₀.subgroupOf W₁)) : Subgroup G :=
   (S.comap (QuotientGroup.mk' (W₀.subgroupOf W₁))).map W₁.subtype
@@ -97,19 +93,19 @@ private noncomputable def conjQ (_h₀ : W₀ ≤ W₁) (γ : G)
     (hγ₀ : γ ∈ Subgroup.normalizer (W₀ : Set G)) (hγ₁ : γ ∈ Subgroup.normalizer (W₁ : Set G)) :
     ↥W₁ ⧸ W₀.subgroupOf W₁ →* ↥W₁ ⧸ W₀.subgroupOf W₁ :=
   QuotientGroup.map (W₀.subgroupOf W₁) (W₀.subgroupOf W₁)
-    { toFun := fun w => ⟨γ * w * γ⁻¹, conj_mem_of_le_normalizer hγ₁ w.2⟩
+    { toFun := fun w => ⟨γ * w * γ⁻¹, conj_mem_of_normalizer hγ₁ w.2⟩
       map_one' := by ext; simp
       map_mul' := fun a b => by ext; simp [mul_assoc] }
     (fun w hw => by
       rw [Subgroup.mem_comap, Subgroup.mem_subgroupOf]
-      exact conj_mem_of_le_normalizer hγ₀ (Subgroup.mem_subgroupOf.mp hw))
+      exact conj_mem_of_normalizer hγ₀ (Subgroup.mem_subgroupOf.mp hw))
 
 omit [Finite G] in
 private theorem conjQ_mk (h₀ : W₀ ≤ W₁) (γ : G)
     (hγ₀ : γ ∈ Subgroup.normalizer (W₀ : Set G)) (hγ₁ : γ ∈ Subgroup.normalizer (W₁ : Set G))
     (w : ↥W₁) :
     conjQ h₀ γ hγ₀ hγ₁ (QuotientGroup.mk w) =
-      QuotientGroup.mk ⟨γ * w * γ⁻¹, conj_mem_of_le_normalizer hγ₁ w.2⟩ :=
+      QuotientGroup.mk ⟨γ * w * γ⁻¹, conj_mem_of_normalizer hγ₁ w.2⟩ :=
   rfl
 
 omit [Finite G] in
@@ -119,7 +115,7 @@ private theorem conjQ_surjective (h₀ : W₀ ≤ W₁) (γ : G)
   intro s
   obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective s
   have hinv₁ : γ⁻¹ ∈ Subgroup.normalizer (W₁ : Set G) := inv_mem hγ₁
-  refine ⟨QuotientGroup.mk ⟨γ⁻¹ * w * γ⁻¹⁻¹, conj_mem_of_le_normalizer hinv₁ w.2⟩, ?_⟩
+  refine ⟨QuotientGroup.mk ⟨γ⁻¹ * w * γ⁻¹⁻¹, conj_mem_of_normalizer hinv₁ w.2⟩, ?_⟩
   rw [conjQ_mk]
   congr 1
   ext
@@ -135,7 +131,7 @@ private theorem le_normalizer_preQ (hc : IsChiefFactor Γ W₀ W₁)
   have key : ∀ γ ∈ Γ, ∀ g ∈ preQ S, γ * g * γ⁻¹ ∈ preQ S := by
     intro γ hγ g hg
     obtain ⟨hgW, hgS⟩ := (mem_preQ).mp hg
-    refine (mem_preQ).mpr ⟨conj_mem_of_le_normalizer (hc.norm₁ hγ) hgW, ?_⟩
+    refine (mem_preQ).mpr ⟨conj_mem_of_normalizer (hc.norm₁ hγ) hgW, ?_⟩
     have := hS γ hγ _ hgS
     rwa [conjQ_mk] at this
   rw [Subgroup.mem_normalizer_iff]
@@ -159,7 +155,7 @@ private theorem mul_comm_quot (hc : IsChiefFactor Γ W₀ W₁) (hW₁ : IsPGrou
   have hp : IsPGroup 2 (↥W₁ ⧸ W₀.subgroupOf W₁) := hW₁.to_quotient _
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Nontrivial (↥W₁ ⧸ W₀.subgroupOf W₁) := by
-    obtain ⟨w, hw₁, hw₀⟩ := _root_.IsConcreteLE.exists_of_lt hc.lt
+    obtain ⟨w, hw₁, hw₀⟩ := _root_.exists_mem_notMem_of_lt hc.lt
     refine ⟨⟨QuotientGroup.mk ⟨w, hw₁⟩, 1, fun h => hw₀ ?_⟩⟩
     exact Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp h)
   have hZ : Subgroup.center (↥W₁ ⧸ W₀.subgroupOf W₁) ≠ ⊥ := by
@@ -186,7 +182,7 @@ private theorem mul_self_quot (hc : IsChiefFactor Γ W₀ W₁) (hW₁ : IsPGrou
   have hp : IsPGroup 2 (↥W₁ ⧸ W₀.subgroupOf W₁) := hW₁.to_quotient _
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hne : E ≠ ⊥ := by
-    obtain ⟨w, hw₁, hw₀⟩ := _root_.IsConcreteLE.exists_of_lt hc.lt
+    obtain ⟨w, hw₁, hw₀⟩ := _root_.exists_mem_notMem_of_lt hc.lt
     have hne1 : (QuotientGroup.mk ⟨w, hw₁⟩ : ↥W₁ ⧸ W₀.subgroupOf W₁) ≠ 1 := fun h =>
       hw₀ (Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp h))
     obtain ⟨k, hk⟩ := hp (QuotientGroup.mk ⟨w, hw₁⟩)
@@ -238,9 +234,9 @@ theorem exists_chiefLin (hc : IsChiefFactor Γ W₀ W₁) (hW₁ : IsPGroup 2 W�
     exact congrArg Additive.ofMul (hsq (Additive.toMul x))
   let : Module (ZMod 2) (Additive (↥W₁ ⧸ N)) := AddCommGroup.zmodModule h2
   have hconj : ∀ (x : ↥Γ) (u : G), u ∈ W₁ → (x : G) * u * (x : G)⁻¹ ∈ W₁ :=
-    fun x u hu => conj_mem_of_le_normalizer (hc.norm₁ x.2) hu
+    fun x u hu => conj_mem_of_normalizer (hc.norm₁ x.2) hu
   have hconj₀ : ∀ (x : ↥Γ) (u : G), u ∈ W₀ → (x : G) * u * (x : G)⁻¹ ∈ W₀ :=
-    fun x u hu => conj_mem_of_le_normalizer (hc.norm₀ x.2) hu
+    fun x u hu => conj_mem_of_normalizer (hc.norm₀ x.2) hu
   let c : ↥Γ → (↥W₁ →* ↥W₁) := fun x =>
     { toFun := fun u => ⟨(x : G) * u * (x : G)⁻¹, hconj x u u.2⟩
       map_one' := by ext; simp
@@ -373,7 +369,7 @@ theorem ρ_eq_one_iff (x : ↥Γ) :
 include lin in
 omit [Finite G] in
 theorem nontrivial (hlt : W₀ < W₁) : Nontrivial V := by
-  obtain ⟨g, hg₁, hg₀⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨g, hg₁, hg₀⟩ := _root_.exists_mem_notMem_of_lt hlt
   exact ⟨⟨lin.vec ⟨g, hg₁⟩, 0, fun h => hg₀ ((lin.vec_eq_zero_iff ⟨g, hg₁⟩).mp h)⟩⟩
 
 @[expose] def preW (S : Submodule (ZMod 2) V) : Subgroup G :=

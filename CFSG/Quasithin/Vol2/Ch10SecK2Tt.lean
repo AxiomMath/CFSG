@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch10SecK2Ts
 public import CFSG.Quasithin.Vol2.Ch10SecK2Tq
 public import CFSG.Quasithin.Vol2.Ch10SecK2Tr
 public import CFSG.Quasithin.Vol2.Ch10SecKIK2h
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -105,15 +108,15 @@ theorem core_line {J L R W : Subgroup Γ} [IsMulCommutative ↥W] (hW2 : ∀ w :
       rw [h] at this
       exact Subgroup.mem_bot.mp this
     have h2 := congrArg (fun φ : MulAut ↥W => ((φ ⟨x, hX₀.le hx⟩ : ↥W) : Γ)) h1
-    simp only [Setup.coe_conjAct_apply, MulAut.one_apply] at h2
+    simp only [F95gens_conjAct_apply, MulAut.one_apply] at h2
     calc l * x = l * x * l⁻¹ * l := by group
       _ = x * l := by rw [h2]
   have hnot := not_isPGroup_of_perfect hperf hLne'
   obtain ⟨K, _, _, hK, ⟨eK⟩⟩ := levi_of_data hD hPst hS₀ hPS
   rw [hL'] at eK
   obtain ⟨eF⟩ := nonempty_levi_of_map (InternalSec.autOnHom_surjective hLW) h4 e hnot
-  have hKF : Nat.card K = Nat.card F := eq_of_card_sl2 Nat.card_pos Nat.card_pos (by
-    rw [← card_sl2, ← card_sl2, ← Nat.card_congr eK.toEquiv, Nat.card_congr eF.toEquiv])
+  have hKF : Nat.card K = Nat.card F := eq_of_mul_sq_sub_one_eq Nat.card_pos Nat.card_pos (by
+    rw [← LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, ← LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, ← Nat.card_congr eK.toEquiv, Nat.card_congr eF.toEquiv])
   have hmn : 2 ^ m = 2 ^ n := by rw [← hK, hKF, hF]
   rw [hmn] at hD
   have hvalid : ∀ X, ValidX J L R W (2 ^ n) X →

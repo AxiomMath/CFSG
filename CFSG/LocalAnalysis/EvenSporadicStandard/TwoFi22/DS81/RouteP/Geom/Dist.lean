@@ -70,7 +70,7 @@ theorem zpTreesOK_spec {gs : Array Table} {trees : Array CFSG.Perm.Native.Tree}
   unfold zpTreesOK at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   refine ⟨h.1, fun i hi => ?_⟩
-  have := allIn_zero_iff.1 h.2 i hi
+  have := CFSG.KS.TW.allIn_iff.1 h.2 i hi
   simpa only [Bool.and_eq_true, beq_iff_eq] using this
 
 theorem labOK_spec {gs : Array Table} {trees : Array CFSG.Perm.Native.Tree} {lab : Table}
@@ -81,11 +81,11 @@ theorem labOK_spec {gs : Array Table} {trees : Array CFSG.Perm.Native.Tree} {lab
   unfold labOK at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
-  refine ⟨fun i hi => beq_iff_eq.1 (allIn_zero_iff.1 h1 i hi), fun v hv => ?_, fun l hl v hv => ?_⟩
-  · have := allIn_zero_iff.1 h2 v hv
+  refine ⟨fun i hi => beq_iff_eq.1 (CFSG.KS.TW.allIn_iff.1 h1 i hi), fun v hv => ?_, fun l hl v hv => ?_⟩
+  · have := CFSG.KS.TW.allIn_iff.1 h2 v hv
     simpa only [Bool.and_eq_true, decide_eq_true_eq] using this
   · obtain ⟨j, hj, rfl⟩ := Array.mem_iff_getElem.1 hl
-    have := allIn_zero_iff.1 ((Array.all_eq_true.1 h3) j hj) v hv
+    have := CFSG.KS.TW.allIn_iff.1 ((Array.all_eq_true.1 h3) j hj) v hv
     simpa using this
 
 theorem memTree_spec {T : CFSG.Perm.Native.Tree} {p : ℕ} (h : memTree T p = true) :
@@ -104,9 +104,9 @@ theorem distOK_spec {lab : Table} {tabs : Array Table} {gamma : Table}
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨h1, -⟩, h3⟩, h4⟩ := h
   refine ⟨h1, fun i hi hz => ?_, fun i hi => ?_⟩
-  · have := allIn_zero_iff.1 h3 i hi
+  · have := CFSG.KS.TW.allIn_iff.1 h3 i hi
     simpa [hz] using this
-  · have := allIn_zero_iff.1 h4 i hi
+  · have := CFSG.KS.TW.allIn_iff.1 h4 i hi
     simp only [Bool.and_eq_true, beq_iff_eq, Bool.or_eq_true, decide_eq_true_eq,
       Array.any_eq_true, Array.all_eq_true] at this
     obtain ⟨⟨h5, h6⟩, h7⟩ := this

@@ -4,6 +4,7 @@ public import CFSG.Monster.Existence.TwoPoint.ThreeIII
 public import CFSG.Monster.Existence.TwoPoint.GammaExclOrbit
 public import CFSG.Monster.Existence.TwoPoint.B433CoverMain
 public import CFSG.Monster.Existence.TwoPoint.Y433MFinal
+import CFSG.Shared.Sporadic.Th.Certificate
 
 public section
 
@@ -76,7 +77,7 @@ theorem exists_conj_gammaZero_of_mem_gammaSet
   have hG := gmsF1Type_MGriess_uncond
   obtain ⟨y, hy, -, -, -, h3A, h3C⟩ :=
     oddShapes_MGriess I hex hcard (natCard_cent_tGriess_of hA) hTh
-      CFSG.Monster.Existence.Compat.card_nativeTh exists_hn_two_point'
+      natCard_Th_eq_monsterThOrder exists_hn_two_point'
   have hsep := oddTypesSeparated_MGriess I (hy 0).1 (hy 0).2 (hy 1).1 (hy 1).2 h3A h3C
   have hKeq := fiK_eq_cent2_MGriess I hex hcard hA hTh
   have hα2 := fiAlpha_mul_self

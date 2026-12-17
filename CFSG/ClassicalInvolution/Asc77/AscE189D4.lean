@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscE189D4Sign
 public import CFSG.ClassicalInvolution.Asc77.AscE189OrthMain
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -91,11 +92,11 @@ theorem e189_orth_projective (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nond
   have hM₂perf : ⁅conjSub y₁ F₁, conjSub y₁ F₁⁆ = conjSub y₁ F₁ := hperf _ hM₂mem
   have hM₁img : (conjSub y₀ F₁).map π = frP.La.range := by
     have h6 : (conjSub y₀ F₁).map π = (F₁.map π).map (MulAut.conj (π y₀)).toMonoidHom :=
-      map_conj_map π y₀ F₁
+      k330c_map_conj_map π y₀ F₁
     rw [h6, hL₁, ← La_range_eq_map_conj hy₀]
   have hM₂img : (conjSub y₁ F₁).map π = frM.La.range := by
     have h6 : (conjSub y₁ F₁).map π = (F₁.map π).map (MulAut.conj (π y₁)).toMonoidHom :=
-      map_conj_map π y₁ F₁
+      k330c_map_conj_map π y₁ F₁
     rw [h6, hL₁, ← La_range_eq_map_conj hy₁]
   set zP : spinGroup Q := y₀ * z₁ * y₀⁻¹ with hzP
   set zM : spinGroup Q := y₁ * z₁ * y₁⁻¹ with hzM
@@ -106,12 +107,12 @@ theorem e189_orth_projective (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nond
   have hπzM : π zM = frM.La (-1) := by
     rw [hzM, map_mul, map_mul, map_inv, hπz₁, ← hy₁ (-1)]
   have hPperf : Group.IsPerfect ↥(conjSub y₀ F₁ ⊔ conjSub y₁ F₁) := by
-    apply isPerfect_of_le_commutator
+    apply perfect_of_le_commutator
     exact sup_le (hM₁perf.ge.trans (Subgroup.commutator_mono le_sup_left le_sup_left))
       (hM₂perf.ge.trans (Subgroup.commutator_mono le_sup_right le_sup_right))
   have hcomm12 : Commutes (conjSub y₀ F₁) (conjSub y₁ F₁) := by
     refine RouteD.commutes_of_commutes_map π hker
-      (isPerfect_of_le_commutator hM₁perf.ge) ?_
+      (perfect_of_le_commutator hM₁perf.ge) ?_
     rw [hM₁img, hM₂img]
     rintro _ ⟨A, rfl⟩ _ ⟨B, rfl⟩
     exact Frame.La_comm_of_orth hD.orth A B

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Co3Std.CentT.FixLargeSylow
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.NativeClasses
 public import CFSG.RankThree.PartOne.F106.NoQD32NAU6Out
 public import CFSG.LieType.Multipliers.U62Bridge
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -15,18 +16,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 
 section Certified
 
-
-theorem center_T46_eq_bot_of_simple : center T46 = ⊥ := by
-  have := isSimpleGroup_T46
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center T46) with h | h
-  · exact h
-  · exfalso
-    have hc : ∀ a b : T46, a * b = b * a := fun a b =>
-      (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top a) b).symm
-    have : IsMulCommutative T46 := ⟨⟨hc⟩⟩
-    have hp := (Group.is_simple_iff_prime_card (α := T46)).1 isSimpleGroup_T46
-    rw [card_T46] at hp
-    exact absurd hp (by norm_num)
 
 theorem fixLarge_T46 : FixLarge T46 := by
   intro σ hσ
@@ -104,8 +93,8 @@ theorem two_pow_dvd_card_centralizer_T46 (q : T46) (hq2 : q * q = 1) (hq1 : q �
   set c : T46 := ⟨g, hg⟩ with hc
   have hq' : ((MulAut.conj c q : T46) : Equiv.Perm (Fin 693)) = g * (q : Equiv.Perm (Fin 693)) * g⁻¹ :=
     rfl
-  rw [← card_centralizer_mulEquiv (MulAut.conj c) q,
-    card_centralizer_subtype_eq_card_inf T46 (MulAut.conj c q), hq']
+  rw [← card_centralizer_equiv (MulAut.conj c) q,
+    card_centralizer_subgroup T46 (MulAut.conj c q), hq']
   rcases hcl with h | h | h
   · rw [h]; exact two_pow_dvd_card_inf_centralizer j1_mem (Or.inl rfl)
   · rw [h]; exact two_pow_dvd_card_inf_centralizer j2_mem (Or.inr (Or.inl rfl))
@@ -124,7 +113,7 @@ theorem excQuot_u62 {Q : Type} [Group Q] (hQ : LieModel Q .PSU 6 2 1) : ExcQuot 
     norm_num
   · intro q hq2 hq1
     left
-    rw [← card_centralizer_mulEquiv e q]
+    rw [← card_centralizer_equiv e q]
     exact two_pow_dvd_card_centralizer_T46 (e q) (by rw [← map_mul, hq2, map_one])
       (fun h => hq1 (e.injective (by rw [h, map_one])))
 

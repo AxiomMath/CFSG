@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152SProd
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,13 +16,6 @@ namespace S152S
 section Shape
 
 variable {G : Type} [Group G]
-
-theorem exists_mul_of_mem_sup {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have hA : A ≤ (mulHom A B hc).range := fun a ha => ⟨(⟨a, ha⟩, 1), by simp [mulHom_apply]⟩
-  have hB : B ≤ (mulHom A B hc).range := fun b hb => ⟨(1, ⟨b, hb⟩), by simp [mulHom_apply]⟩
-  obtain ⟨⟨a, b⟩, hab⟩ := (sup_le hA hB) hx
-  exact ⟨a, a.2, b, b.2, by rw [← hab, mulHom_apply]⟩
 
 
 theorem shape_of_orbits {S L L₀ : Subgroup G} (hL₀ : L₀ = conjClosure L S)
@@ -117,7 +111,7 @@ theorem false_of_borel_shape {I S Mi L L₀ : Subgroup G} {z : G} (hA3 : A3Orbit
       rw [eq_top_iff]
       intro x _
       have hx : (x : G) ∈ L ⊔ conjByElt t L := by rw [hsup]; exact x.2
-      obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup hc hx
+      obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_comm hc hx
       have hxe : x = (⟨a, hLL₀ ha⟩ : ↥L₀) * ⟨b, hL'L₀ hb⟩ := Subtype.ext hab
       rw [hxe]
       exact Subgroup.mul_mem_sup (Subgroup.mem_subgroupOf.2 ha) (Subgroup.mem_subgroupOf.2 hb)
@@ -143,7 +137,7 @@ theorem false_of_borel_shape {I S Mi L L₀ : Subgroup G} {z : G} (hA3 : A3Orbit
       have hl'mem : t * l * t⁻¹ ∈ conjByElt t L := ⟨l, hl, by simp [MulAut.conj_apply]⟩
       refine ⟨l * (t * l * t⁻¹), L₀.mul_mem (hLL₀ hl) (hL'L₀ hl'mem), fun x hx => ?_⟩
       have hx' : x ∈ L ⊔ conjByElt t L := by rw [hsup]; exact hx
-      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hc hx'
+      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hc hx'
       have hy : t⁻¹ * b * t ∈ L := mem_conjByElt.1 hb
       have e_a : z⁻¹ * a * z = l⁻¹ * a * l := hact a ha
       have e_b : z⁻¹ * b * z = (t * l * t⁻¹)⁻¹ * b * (t * l * t⁻¹) := by

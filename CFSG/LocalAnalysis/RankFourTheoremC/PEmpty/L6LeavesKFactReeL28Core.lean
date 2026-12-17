@@ -3,34 +3,13 @@ module
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.Data.Finite.Perm
 public import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
 namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.ReeL28
 
 open Subgroup
-
-theorem index_modEq_one {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] (P : Sylow p G) {H : Subgroup G}
-    (hH : normalizer ((P : Subgroup G) : Set G) ≤ H) : H.index ≡ 1 [MOD p] := by
-  have hPH : (P : Subgroup G) ≤ H := le_normalizer.trans hH
-  let P' : Sylow p H := P.subtype hPH
-  have hG : Nat.card (Sylow p G) = (normalizer ((P : Subgroup G) : Set G)).index :=
-    P.card_eq_index_normalizer
-  have hH' : Nat.card (Sylow p H) = (normalizer ((P' : Subgroup H) : Set H)).index :=
-    P'.card_eq_index_normalizer
-  have hN : normalizer ((P' : Subgroup H) : Set H) =
-      (normalizer ((P : Subgroup G) : Set G)).subgroupOf H :=
-    (Subgroup.subgroupOf_normalizer_eq hPH).symm
-  have hrel := Subgroup.relIndex_mul_index hH
-  have h1 : Nat.card (Sylow p G) = Nat.card (Sylow p H) * H.index := by
-    rw [hG, hH', hN]
-    exact hrel.symm
-  have hm1 : Nat.card (Sylow p G) ≡ 1 [MOD p] := card_sylow_modEq_one p G
-  have hm2 : Nat.card (Sylow p H) ≡ 1 [MOD p] := card_sylow_modEq_one p H
-  have h3 : Nat.card (Sylow p H) * H.index ≡ 1 * H.index [MOD p] := hm2.mul_right _
-  rw [one_mul, ← h1] at h3
-  exact h3.symm.trans hm1
 
 theorem eq_sup_of_card_504 {G : Type*} [Group G] [Finite G] {H T : Subgroup G} {z : G}
     (hH : Nat.card H = 504) (hTH : T ≤ H) (hT : Nat.card T = 8) (hz : z ∈ H)
@@ -57,7 +36,7 @@ theorem eq_sup_of_card_504 {G : Type*} [Group G] [Finite G] {H T : Subgroup G} {
     rw [hN]
     intro g hg
     exact (le_sup_left : normalizer (zpowers z : Set G) ⊓ H ≤ J) ⟨hg, g.2⟩
-  have hmod : (J.subgroupOf H).index ≡ 1 [MOD 7] := index_modEq_one P hNJ
+  have hmod : (J.subgroupOf H).index ≡ 1 [MOD 7] := index_modEq_one_of_normalizer_le P hNJ
   have h8 : 8 ∣ Nat.card J := hT ▸ Subgroup.card_dvd_of_le (le_sup_right : T ≤ J)
   have h7 : 7 ∣ Nat.card J := by
     have hzJ : z ∈ J := (le_sup_left : normalizer (zpowers z : Set G) ⊓ H ≤ J)

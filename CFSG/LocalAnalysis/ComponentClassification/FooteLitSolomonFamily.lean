@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitBridge
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Thm29
+import CFSG.Shared.Adapters.WholeGroupLayer
 
 public section
 
@@ -21,7 +22,7 @@ theorem exists_mul_ne_mul_of_footeCounterexample {t : G} {L : Subgroup G}
     (hce : FooteCounterexample G t L) : ∃ u ∈ L, ∃ v ∈ L, u * v ≠ v * u := by
   obtain ⟨⟨-, -, ⟨-, hLt, hLpc⟩, -, -, -⟩, -⟩ := hce
   obtain ⟨u, v, huv⟩ :=
-    exists_mul_ne_mul_of_isQuasisimple (isQuasisimple_quotient_of_isPComponent hLt hLpc)
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm (isQuasisimple_quotient_of_isPComponent hLt hLpc)
   obtain ⟨u', rfl⟩ := QuotientGroup.mk_surjective u
   obtain ⟨v', rfl⟩ := QuotientGroup.mk_surjective v
   refine ⟨u', u'.2, v', v'.2, fun h => huv ?_⟩

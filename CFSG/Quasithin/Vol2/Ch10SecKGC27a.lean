@@ -5,6 +5,7 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.Linarith.Frontend
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -14,14 +15,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecB.C10KG
   (∃ n : ℕ, 2 ≤ n ∧ N = 2 ^ n * (4 ^ n - 1)) ∨ N = 60 ∨ N = 360 ∨ N = 2520 ∨ N = 20160 ∨
     N = 1080 ∨ N = 979200 ∨ N = 6048 ∨
     (∃ n : ℕ, 1 ≤ n ∧ N = 2 ^ (3 * n) * ((4 ^ n - 1) * (8 ^ n - 1))) ∨ N = 9999360
-
-theorem not_sixteen_dvd {p : ℕ} (hp : p % 8 = 3 ∨ p % 8 = 5) : ¬ 16 ∣ p * (p ^ 2 - 1) := by
-  intro h
-  have h1 : 1 ≤ p ^ 2 := Nat.one_le_pow _ _ (by omega)
-  have hz := (ZMod.natCast_eq_zero_iff (p * (p ^ 2 - 1)) 16).mpr h
-  rw [Nat.cast_mul, Nat.cast_sub h1, Nat.cast_pow, Nat.cast_one, ← ZMod.natCast_mod p 16] at hz
-  have hr : p % 16 = 3 ∨ p % 16 = 5 ∨ p % 16 = 11 ∨ p % 16 = 13 := by omega
-  rcases hr with hr | hr | hr | hr <;> rw [hr] at hz <;> revert hz <;> decide
 
 theorem eight_dvd_of_c27Order {N : ℕ} (h : C27Order N) (h60 : N ≠ 60) : 8 ∣ N := by
   rcases h with ⟨n, hn, rfl⟩ | rfl | rfl | rfl | rfl | rfl | rfl | rfl | ⟨n, hn, rfl⟩ | rfl
@@ -52,14 +45,6 @@ theorem not_c27Order_psl_p {p N : ℕ} (hp : p.Prime) (h5 : p ^ 2 % 5 = 1)
     interval_cases p <;> revert h5 hN <;> decide
   · obtain ⟨m, hm⟩ := eight_dvd_of_c27Order h h60
     exact not_sixteen_dvd h8 ⟨m, by rw [← hN, hm]; ring⟩
-
-theorem sq_sub_one' (x : ℕ) : x ^ 2 - 1 = (x - 1) * (x + 1) := by
-  rcases Nat.eq_zero_or_pos x with rfl | hx
-  · simp
-  obtain ⟨y, rfl⟩ : ∃ y, x = y + 1 := ⟨x - 1, by omega⟩
-  rw [Nat.add_sub_cancel]
-  apply Nat.sub_eq_of_eq_add
-  ring
 
 theorem two_pow_dvd_sq_sub_one {p k : ℕ} (hp : Odd p) (h : 2 ^ (k + 1) ∣ p ^ 2 * (p ^ 4 - 1)) :
     2 ^ k ∣ p ^ 2 - 1 := by

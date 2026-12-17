@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.ExcOuterLeOne.Entry
 public import CFSG.LieType.SeitzGeneration.ExcOuterLeOne.HighestRoot
 public import CFSG.LieType.SeitzGeneration.ExcOuterLeOne.IrrationalRoot
+import CFSG.Shared.LieType.SeitzGeneration.ExcOuterLeOne.RootTransport
 
 open CFSG.RankThree.PartOne.CTP
 open CFSG.Blueprint.Chevalley
@@ -23,9 +24,9 @@ noncomputable def vanishSub (R : Subgroup ↥(adjointGroup τ K)) (a : Label τ)
   carrier := {z | ∀ r ∈ R, (endHom K r z) a = 0}
   zero_mem' := fun r _ => by simp
   add_mem' := fun {z w} hz hw r hr => by
-    rw [map_add, Finsupp.add_apply, hz r hr, hw r hr, add_zero]
+    rw [map_add, add_apply, hz r hr, hw r hr, add_zero]
   smul_mem' := fun c z hz r hr => by
-    rw [map_smul, Finsupp.smul_apply, hz r hr, smul_zero]
+    rw [map_smul, smul_apply, hz r hr, smul_zero]
 
 theorem mem_vanishSub {R : Subgroup ↥(adjointGroup τ K)} {a : Label τ} {z : RootModule τ K} :
     z ∈ vanishSub R a ↔ ∀ r ∈ R, (endHom K r z) a = 0 := Iff.rfl
@@ -66,7 +67,7 @@ theorem weyl_step_explicit (i : Fin τ.rank) {α : Fin τ.rank → ℤ} (hα : I
     rw [hwe, hend]
     induction z using Finsupp.induction_linear with
     | zero => simp
-    | add z₁ z₂ h1 h2 => simp only [map_add, Finsupp.add_apply, h1, h2, mul_add]
+    | add z₁ z₂ h1 h2 => simp only [map_add, add_apply, h1, h2, mul_add]
     | single b c =>
       rcases b with j | ⟨β, hβ⟩
       · have h := weylElt_hVec (R := K) i j 1
@@ -223,18 +224,12 @@ theorem exists_weyl_move (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 ∨ τ = .F4)
         | (exfalso; revert hjj'; decide)
   exact ((mj.trans hm (isRoot_single τ j)).trans mj'.symm (isRoot_single τ j')) hβ hγ
 
-private theorem rootNorm_E_two (hE : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {γ : Fin τ.rank → ℤ}
+public theorem rootNorm_E_two (hE : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {γ : Fin τ.rank → ℤ}
     (hγ : IsRoot τ γ) : rootNorm τ γ = 2 := by
   induction hγ with
   | basis j =>
     rcases hE with rfl | rfl | rfl <;> revert j <;> decide +kernel
   | reflect i hv ih => rw [rootNorm_reflect, ih]
-
-private theorem rootNorm_F4_mem_two {γ : Fin Tag.F4.rank → ℤ} (hγ : IsRoot Tag.F4 γ) :
-    rootNorm Tag.F4 γ = 2 ∨ rootNorm Tag.F4 γ = 4 := by
-  induction hγ with
-  | basis j => revert j; decide +kernel
-  | reflect i hv ih => rw [rootNorm_reflect]; exact ih
 
 private abbrev F4idxLong : Fin Tag.F4.rank := ⟨1, by decide⟩
 
@@ -294,7 +289,7 @@ private theorem F4_stringUp_eq :
   have hbd : ∀ k : ℕ,
       IsRoot Tag.F4 (Pi.single F4idxLong 1 + (k : ℤ) • Pi.single F4idxShort 1) → k ≤ 2 := by
     intro k hk
-    have h := rootNorm_F4_mem_two hk
+    have h := rootNorm_F4_eq hk
     rw [rootNorm_F4_formula] at h
     have hk2 : (k : ℤ) ≤ 2 := by
       by_contra hcon
@@ -315,7 +310,7 @@ private theorem F4_stringDown_eq :
   have hbd : ∀ k : ℕ,
       IsRoot Tag.F4 (Pi.single F4idxLong 1 - (k : ℤ) • Pi.single F4idxShort 1) → k = 0 := by
     intro k hk
-    have h := rootNorm_F4_mem_two hk
+    have h := rootNorm_F4_eq hk
     have e : (Pi.single F4idxLong 1 : Fin Tag.F4.rank → ℤ) -
         (k : ℤ) • (Pi.single F4idxShort 1 : Fin Tag.F4.rank → ℤ) =
         (Pi.single F4idxLong 1 : Fin Tag.F4.rank → ℤ) +
@@ -453,7 +448,7 @@ theorem rootVec_mem_span_orbit (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 ∨ τ 
       have h := rootNorm_F4_formula 1
       simp only [one_smul] at h
       linarith
-    rcases rootNorm_F4_mem_two hβ with h | h
+    rcases rootNorm_F4_eq hβ with h | h
     · exact transfer hβ₀root hβ (by rw [hβ₀norm, h]) hβ₀S
     · exact hsame β hβ (by rw [h, hθ4])
   · have hE : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 := by
@@ -509,7 +504,7 @@ theorem span_orbit_eq_top (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 ∨ τ = .F4
   rcases b with i | ⟨β, hβ⟩
   · exact hVec_mem_span_orbit hτ h3 hrat hθ i
   · have := rootVec_mem_span_orbit hτ h3 hrat hθ hβ
-    rwa [rootVec_of_isRoot' hβ] at this
+    rwa [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hβ] at this
 
 theorem endHom_xPar_simple_poly (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 ∨ τ = .F4) (i : Fin τ.rank) :
     (∃ X₁ X₂ : Module.End K (RootModule τ K), ∀ c : K,
@@ -710,7 +705,7 @@ theorem xPar_neg_coord_formula {θ : Fin τ.rank → ℤ} (hθ : IsRoot τ θ) :
           (rootVec τ K (-(reflect τ i v))) = (ε₂ : K) • endHom K w
             (endHom K (xPar (rootOperatorFamily τ) v ((ε : K) * c)) (rootVec τ K (-v))) := by
         rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hinv, map_smul, map_smul]
-      rw [← hx, hmain, Finsupp.smul_apply, hz₁, hform ((ε : K) * c), smul_eq_mul]
+      rw [← hx, hmain, smul_apply, hz₁, hform ((ε : K) * c), smul_eq_mul]
       push_cast
       linear_combination ((ε₂ : K) * ε₁ * u * c ^ 2) * hεε
 
@@ -766,7 +761,7 @@ theorem eq_one_of_sub_mem_vanishSub (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 �
     have h2 := vanishSub_rootCoord hτ h3 hrat hθ h1 hθ.1 rfl
     apply xPar_apply_neg_root_coord hθ.1 (K := K)
     have hv : (rootVec τ K (-θ)) (rootLabel hθ.1) = 0 := by
-      rw [rootVec_of_isRoot' (isRoot_neg_iff.2 hθ.1)]
+      rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_neg_iff.2 hθ.1)]
       have hne : (rootLabel hθ.1 : Label τ) ≠ negLabel hθ.1 := by
         intro hh
         have hh' : θ = -θ := by simpa using hh
@@ -825,11 +820,11 @@ theorem mem_subfieldGroup_of_entries (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 �
   set Z := vanishSub R (negLabel hθ.1) with hZ
   have hDmem : ∀ r' ∈ R, (endHom K g₂ - endHom K g) (endHom K r' (rootVec τ K θ)) ∈ Z := by
     intro r' hr' r hr
-    have hv : rootVec τ K θ = Finsupp.single (rootLabel hθ.1) 1 := rootVec_of_isRoot' hθ.1
+    have hv : rootVec τ K θ = Finsupp.single (rootLabel hθ.1) 1 := Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hθ.1
     have h1 := hent r hr r' hr'
     unfold entry at h1
     rw [hv]
-    simp only [LinearMap.sub_apply, map_sub, Finsupp.sub_apply] at h1 ⊢
+    simp only [LinearMap.sub_apply, map_sub, sub_apply] at h1 ⊢
     rw [sub_eq_zero]
     simp only [← mul_apply_eq_comp, ← map_mul, mul_assoc] at h1 ⊢
     exact h1

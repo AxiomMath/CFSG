@@ -3,20 +3,12 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87TwoA7Defs
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.GH74.GLS.Classes
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
-
-theorem twoA7_eq_of_natCard_two {A : Type*} [Group A] (h : Nat.card A = 2) {a b : A}
-    (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (1 : A)).1 h
-  exact (hy a ha).trans (hy b hb).symm
-
-theorem twoA7_pow_eq_self_of_sq_eq_one {M : Type*} [Monoid M] {g : M} (hg : g ^ 2 = 1) {n : ℕ}
-    (hn : Odd n) : g ^ n = g := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [pow_succ, pow_mul, hg, one_pow, one_mul]
 
 theorem twoA7_pow_natCard_ker_eq_one {G : Type*} [Group G] {I' : Subgroup G} {K₀ : Type*}
     [Group K₀] (φ : ↥I' →* K₀) {x : ↥I'} (hx : x ∈ φ.ker) : (x : G) ^ Nat.card φ.ker = 1 := by
@@ -43,12 +35,12 @@ theorem twoA7_phi_eq_one_of_central {G : Type*} [Group G] {K₀ : Type*} [Group 
   have hs1 : φ ⟨s', hs'I⟩ ≠ 1 := by
     intro h
     have hpow := twoA7_pow_natCard_ker_eq_one φ (x := ⟨s', hs'I⟩) h
-    rw [twoA7_pow_eq_self_of_sq_eq_one hs2' hφo] at hpow
+    rw [pow_odd_eq_self_of_sq_eq_one hs2' hφo] at hpow
     rw [hpow, orderOf_one] at hs2
     exact absurd hs2 (by norm_num)
   by_contra hu1
   have hφeq : φ ⟨s', hs'I⟩ = φ ⟨u, hu⟩ :=
-    congrArg Subtype.val (twoA7_eq_of_natCard_two hZ (a := ⟨φ ⟨s', hs'I⟩, hcen _ hsc⟩)
+    congrArg Subtype.val (eq_of_ne_one_of_card_two hZ (a := ⟨φ ⟨s', hs'I⟩, hcen _ hsc⟩)
       (b := ⟨φ ⟨u, hu⟩, hcen _ huc⟩) (fun h => hs1 (congrArg Subtype.val h))
       (fun h => hu1 (congrArg Subtype.val h)))
   have hw : (⟨u, hu⟩ : ↥I')⁻¹ * ⟨s', hs'I⟩ ∈ φ.ker := by
@@ -58,7 +50,7 @@ theorem twoA7_phi_eq_one_of_central {G : Type*} [Group G] {K₀ : Type*} [Group 
   have hpow' : (u⁻¹) ^ Nat.card φ.ker * s' = 1 := by
     have := hpow
     simp only [Subgroup.coe_mul, Subgroup.coe_inv] at this
-    rwa [hcomm'.mul_pow, twoA7_pow_eq_self_of_sq_eq_one hs2' hφo] at this
+    rwa [hcomm'.mul_pow, pow_odd_eq_self_of_sq_eq_one hs2' hφo] at this
   apply hns
   rw [eq_inv_of_mul_eq_one_right hpow']
   exact inv_mem (pow_mem (inv_mem huZ) _)

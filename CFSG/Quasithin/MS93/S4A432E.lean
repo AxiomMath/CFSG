@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S4A432D
 public import CFSG.Quasithin.MS93.S4A432N
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -78,7 +80,7 @@ theorem mem_nablaSet_of_dual {μ ν δ : Vtx (puAmalgam h.le)} (hμ : IsMVtx _ �
   have hUZδ : Usup (puAmalgam h.le) δ ν ≤ Uloc h.le L δ := by
     rw [usup_eq_commutator_uloc h hfull hδM hνδ.symm]
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp
-      ((qv_le_stab_of_adj _ hνδ).trans (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) δ))
+      ((qv_le_stab_of_adj _ hνδ).trans (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) δ))
   have hQδν : Qv (puAmalgam h.le) δ ≤ Qv _ ν := qv_le_qv _ h20 hδM hνδ.symm
   have hQδs : Qv (puAmalgam h.le) δ ≤ stab _ μ := hQδν.trans (qv_le_stab_of_adj _ hμν.symm)
   have hx1 : ∀ x ∈ ZM (puAmalgam h.le) μ, ∀ y ∈ Qv (puAmalgam h.le) δ, ⁅x, y⁆ = 1 := by
@@ -138,7 +140,7 @@ theorem mem_nablaSet_of_dual {μ ν δ : Vtx (puAmalgam h.le)} (hμ : IsMVtx _ �
       by_contra hNZ
       have hUN := uloc_le_of_normal h hfull hH.2.2 hδM
         ((hNU.trans hUZδ).trans (uloc_le_zm h hfull hδM)) hNn hNZ
-      have := finite_stab h hδM
+      have := S310.finite_stab_of_isMVtx h hδM
       have hfinU : Finite ↥(Uloc h.le L δ) := Finite.of_injective _
         (Subgroup.inclusion_injective ((uloc_le_zm h hfull hδM).trans
           ((zm_le_qv_self _ hδM hb0).trans (qv_le_stab _ δ))))
@@ -168,7 +170,7 @@ theorem mem_nablaSet_of_dual {μ ν δ : Vtx (puAmalgam h.le)} (hμ : IsMVtx _ �
     rw [commutatorElement_eq_one_iff_mul_comm] at this
     exact this
   have hfinμ : Finite ↥(Qv (puAmalgam h.le) μ) := by
-    have := finite_stab h hμ
+    have := S310.finite_stab_of_isMVtx h hμ
     exact Finite.of_injective _ (Subgroup.inclusion_injective (qv_le_stab _ μ))
   have hcardQ : Nat.card ↥(Qv (puAmalgam h.le) μ) ≤ Nat.card ↥(Qv (puAmalgam h.le) δ) := by
     obtain ⟨g, hg⟩ := exists_smul_eq_of_isMVtx _ hμ hδM
@@ -212,7 +214,7 @@ theorem hloc_eq_uloc_of_dual {μ : Vtx (puAmalgam h.le)} (hμ : IsMVtx _ μ) :
   have hVn := stab_le_normalizer_vv h μ
   have hUn : stab (puAmalgam h.le) μ ≤
       Subgroup.normalizer (Uloc h.le L μ : Set (puAmalgam h.le).Universal) :=
-    stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) μ
+    stab_le_normalizer_puTrans h.le (S36.Uq_normal h) μ
   have hZγs : ZM (puAmalgam h.le) γ ≤ stab _ μ := (zm_le_vv_of_mem_nablaSet h hμ hγ).2.trans hVs
   have hVcV : Vcirc h.le L μ ≤ Vv _ μ :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp ((ltil_le_stab h μ).trans hVn)
@@ -229,10 +231,10 @@ theorem hloc_eq_uloc_of_dual {μ : Vtx (puAmalgam h.le)} (hμ : IsMVtx _ μ) :
         (commutator_vv_qv_le_zm_of_star h hfull hH hC h42 h431A h431B hs hμ)
     have hVcn : stab (puAmalgam h.le) μ ≤
         Subgroup.normalizer (Vcirc h.le L μ : Set (puAmalgam h.le).Universal) :=
-      le_normalizer_commutator hVn (stab_le_normalizer_ltil h μ)
+      CFSG.le_normalizer_commutator_of hVn (stab_le_normalizer_ltil h μ)
     have hHn : stab (puAmalgam h.le) μ ≤
         Subgroup.normalizer (Hloc h.le L μ : Set (puAmalgam h.le).Universal) :=
-      le_normalizer_commutator hVcn (stab_le_normalizer_qv _ μ)
+      CFSG.le_normalizer_commutator_of hVcn (stab_le_normalizer_qv _ μ)
     refine uloc_le_of_normal h hfull hH.2.2 hμ hHZ hHn fun hle => hCH μ hμ ?_
     exact commutator_vv_le_dloc h hfull hb2 hμ (stab_le_normalizer_qv _ μ) le_rfl
       (hle.trans (zloc_le_dloc h μ))

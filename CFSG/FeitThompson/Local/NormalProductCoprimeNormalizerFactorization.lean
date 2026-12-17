@@ -4,6 +4,9 @@ public import Mathlib.GroupTheory.Solvable
 public import Mathlib.SetTheory.Cardinal.Finite
 import CFSG.FeitThompson.Foundations.SolvableHallConjugacy
 import CFSG.FeitThompson.Foundations.ProductSubgroupsCardinality
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_3
 
 public section
 
@@ -15,11 +18,6 @@ namespace CFSG.FeitThompson
 open Pointwise Subgroup
 
 variable {X : Type*} [Group X]
-
-private theorem mem_conj_smul_iff' {g x : X} {U : Subgroup X} :
-    x ∈ (MulAut.conj g • U : Subgroup X) ↔ g⁻¹ * x * g ∈ U := by
-  rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp [MulAut.smul_def, mul_assoc]
 
 theorem le_normalizer_inf_of_normal (D J : Subgroup X) [D.Normal] :
     J ≤ normalizer ((D ⊓ J : Subgroup X) : Set X) := by
@@ -48,25 +46,6 @@ theorem inf_sup_eq_of_normal_of_le (D : Subgroup X) [D.Normal] {J U : Subgroup X
     have h : d * u * u⁻¹ ∈ J := J.mul_mem hxJ (J.inv_mem (hUJ hu))
     simpa using h
   exact Subgroup.mul_mem_sup (Subgroup.mem_inf.2 ⟨hd, hdJ⟩) hu
-
-theorem mem_centralizer_of_mem_normalizer_of_mem_normal {D U : Subgroup X} [hD : D.Normal]
-    (hDU : D ⊓ U = ⊥) {x : X} (hxD : x ∈ D) (hxN : x ∈ normalizer (U : Set X)) :
-    x ∈ centralizer (U : Set X) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro u hu
-  have hu' : x⁻¹ * u * x ∈ U := (Subgroup.mem_normalizer_iff''.1 hxN u).1 hu
-  have hzU : u⁻¹ * (x⁻¹ * u * x) ∈ U := U.mul_mem (U.inv_mem hu) hu'
-  have hzD : u⁻¹ * (x⁻¹ * u * x) ∈ D := by
-    have h1 : u⁻¹ * x⁻¹ * u⁻¹⁻¹ ∈ D := hD.conj_mem x⁻¹ (D.inv_mem hxD) u⁻¹
-    have h2 : u⁻¹ * (x⁻¹ * u * x) = u⁻¹ * x⁻¹ * u⁻¹⁻¹ * x := by group
-    rw [h2]
-    exact D.mul_mem h1 hxD
-  have hone : u⁻¹ * (x⁻¹ * u * x) = 1 := by
-    have h := hDU ▸ Subgroup.mem_inf.2 ⟨hzD, hzU⟩
-    simpa using h
-  have h2 : x⁻¹ * u * x = u := (inv_mul_eq_one.1 hone).symm
-  calc u * x = x * (x⁻¹ * u * x) := by group
-    _ = x * u := by rw [h2]
 
 private theorem exists_mem_conj_smul_eq_of_coprime [Finite X] [Group.IsSolvable X]
     {V U W : Subgroup X} {m : ℕ} (hUV : U ≤ V) (hWV : W ≤ V)
@@ -103,7 +82,7 @@ private theorem exists_mem_conj_smul_eq_of_coprime [Finite X] [Group.IsSolvable 
   obtain ⟨g, hg⟩ := exists_forall_mem_iff_conj_mem_of_isHallSubgroup hW' hU'
   refine ⟨(g : X), g.2, ?_⟩
   ext x
-  rw [mem_conj_smul_iff']
+  rw [mem_conj_smul_iff]
   constructor
   · intro hx
     have hxV : x ∈ V := by
@@ -131,7 +110,7 @@ theorem exists_mem_mul_eq_of_mem_normalizer [D.Normal] (hDJ : D ⊔ J = ⊤) (hU
   have hcoeV : ((V : Subgroup X) : Set X) = (U : Set X) * (E : Set X) :=
     hV ▸ Subgroup.coe_mul_of_left_le_normalizer_right U E hUnormE
   have hcardV : Nat.card ↥V = Nat.card U * Nat.card E := by
-    have h := natCard_mul_mul_natCard_inf U E
+    have h := card_setMul_mul_card_inf U E
     rw [hEU] at h
     simp only [Subgroup.card_bot, mul_one] at h
     rw [← h, ← hcoeV]
@@ -141,7 +120,7 @@ theorem exists_mem_mul_eq_of_mem_normalizer [D.Normal] (hDJ : D ⊔ J = ⊤) (hU
   obtain ⟨d, hdD, j, hjJ, rfl⟩ := hnDJ
   set W : Subgroup X := MulAut.conj d⁻¹ • U with hW
   have hmemW : ∀ x : X, x ∈ W ↔ d * x * d⁻¹ ∈ U := fun x => by
-    rw [hW, mem_conj_smul_iff']; simp
+    rw [hW, mem_conj_smul_iff]; simp
   have hWJ : W ≤ J := by
     intro x hx
     have h1 : (d * j)⁻¹ * (d * x * d⁻¹) * (d * j) ∈ U :=
@@ -168,7 +147,7 @@ theorem exists_mem_mul_eq_of_mem_normalizer [D.Normal] (hDJ : D ⊔ J = ⊤) (hU
   have hdt : d * t⁻¹ ∈ normalizer (U : Set X) := by
     rw [Subgroup.mem_normalizer_iff]
     intro h
-    have s1 : h ∈ U ↔ t⁻¹ * h * t ∈ W := by rw [← hconj, mem_conj_smul_iff']
+    have s1 : h ∈ U ↔ t⁻¹ * h * t ∈ W := by rw [← hconj, mem_conj_smul_iff]
     have s2 : d * (t⁻¹ * h * t) * d⁻¹ = d * t⁻¹ * h * (d * t⁻¹)⁻¹ := by group
     rw [s1, hmemW _, s2]
   have hsEU : t⁻¹ ∈ (E : Set X) * (U : Set X) := by

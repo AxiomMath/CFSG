@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.KS21FusionCore
 public import CFSG.RankThree.PartTwo.KFacts.KS21FusionDFT
 public import CFSG.RankThree.PartTwo.KFacts.KS21Sp64
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
 
 public noncomputable section
 
@@ -26,14 +29,6 @@ theorem card_Sp_eq : Nat.card Sp = 3 ^ (3 + 1) * 50692096000 := by
 theorem exists_omega : ∃ ω : F4ˣ, orderOf ω = 3 := by
   have h := IsCyclic.exists_ofOrder_eq_natCard (α := F4ˣ)
   rwa [card_F4_units] at h
-
-theorem card_V3 : Nat.card (Fin 3 → ZMod 3) = 3 ^ 3 := by
-  rw [Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-
-theorem three_smul_V3 (x : Fin 3 → ZMod 3) : 3 • x = 0 := by
-  funext i
-  simp only [Pi.smul_apply, Pi.zero_apply, nsmul_eq_mul]
-  rw [show ((3 : ℕ) : ZMod 3) = 0 from rfl, zero_mul]
 
 theorem hasFusionTarget_Sp : HasFusionTarget Sp := by
   obtain ⟨ω, hω⟩ := exists_omega

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpQ8
 public import CFSG.CharacterTheory.Semidihedral.Local.QuaternionNormalForm
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -46,18 +48,6 @@ theorem card_center_eq_two_of_card_eight {M : Type*} [Group M] [Finite M]
     have : b ∈ Subgroup.center M := by rw [htop]; trivial
     exact Subgroup.mem_center_iff.mp this a
 
-theorem map_center_eq_inf_centralizer' {A : Type} [Group A] (V : Subgroup A) :
-    (Subgroup.center ↥V).map V.subtype = V ⊓ centralizer (V : Set A) := by
-  ext x
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    refine ⟨z.2, Subgroup.mem_centralizer_iff.2 fun h hh => ?_⟩
-    have := Subgroup.mem_center_iff.1 hz ⟨h, hh⟩
-    exact congrArg Subtype.val this
-  · rintro ⟨hx, hxc⟩
-    refine ⟨⟨x, hx⟩, Subgroup.mem_center_iff.2 fun g => Subtype.ext ?_, rfl⟩
-    exact (Subgroup.mem_centralizer_iff.1 hxc) g g.2
-
 section Q8Setting
 
 variable {A : Type} [Group A] [Finite A] {p : ℕ} {V X : Subgroup A} {z : A}
@@ -71,16 +61,9 @@ theorem card_Z_eq_two (hC : Core412 V X z) (hV8 : Nat.card ↥V = 8) :
     have := h ⟨a, ha⟩ ⟨b, hb⟩
     exact congrArg Subtype.val this
   have h2 := card_center_eq_two_of_card_eight hV8 hnc
-  rw [← map_center_eq_inf_centralizer', Subgroup.card_map_of_injective V.subtype_injective]
+  rw [← map_center, Subgroup.card_map_of_injective V.subtype_injective]
   exact h2
 
-
-omit [Finite A] in
-theorem conj_eq_of_mem_Z (hC : Core412 V X z) {x u : A} (hx : x ∈ X)
-    (hu : u ∈ V ⊓ centralizer (V : Set A)) : x * u * x⁻¹ = u := by
-  have h1 : u * x = x * u := mem_centralizer_iff.mp (hC.X_cent_Z hx) u hu
-  calc x * u * x⁻¹ = (u * x) * x⁻¹ := by rw [h1]
-    _ = u := by group
 
 theorem exists_quaternion_data (h : Setup412 p V X z) (hV : ⁅V, X⁆ = V) (hne : V ≠ ⊥)
     (hcz : Nat.card ↥(V ⊓ centralizer (V : Set A) ⊓ centralizer ({z} : Set A)) = 2) :
@@ -120,7 +103,7 @@ theorem exists_quaternion_data (h : Setup412 p V X z) (hV : ⁅V, X⁆ = V) (hne
     · exact hys he
   set v : A := x * y * x⁻¹ with hv
   have hvV : v ∈ V := (mem_normalizer_iff.mp (h.XW hxX) y).mp hyV
-  have hxs' : x * s * x⁻¹ = s := conj_eq_of_mem_Z hC hxX hsZ
+  have hxs' : x * s * x⁻¹ = s := q8_X_conj_Z hC hxX hsZ
   have hvv : v * v = s := by
     calc v * v = x * (y * y) * x⁻¹ := by rw [hv]; group
       _ = s := by rw [hyy, hxs']

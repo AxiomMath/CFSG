@@ -54,15 +54,10 @@ theorem coe_sup_zpowers_eq_S {ι : E → G} (hM : Model ι) {g g2 : E} (hg : val
   ext x
   rw [SetLike.mem_coe, mem_sup_zpowers_lt hcomm h5 h52, hM.S_ppE hg hg2, Set.mem_ofPred_eq]
 
-theorem cjL_zpowers (c x : G) : cjL c (zpowers x) = zpowers (c * x * c⁻¹) := by
-  unfold cjL
-  rw [MonoidHom.map_zpowers]
-  rfl
-
 theorem mem_normalizer_of_gens [Finite G] {K : Subgroup G} {c : G} {gens : Set G} (hK : K ≤ closure gens)
     (h : ∀ x ∈ gens, c * x * c⁻¹ ∈ K) : c ∈ normalizer (K : Set G) := by
   rw [← repCj_eq_iff]
-  apply repCj_eq_of_le
+  apply cjL_eq_of_conj_mem
   intro k hk
   have hle : closure gens ≤ K.comap (MulAut.conj c).toMonoidHom := by
     rw [Subgroup.closure_le]
@@ -111,22 +106,6 @@ theorem coe_filter_Cs {G : Type} [Group G] (st : FiveStdSetting G) {M : Subgroup
   ext g
   rw [Set.mem_ofPred_eq, SetLike.mem_coe, Subgroup.mem_inf, hC]
   exact and_comm
-
-theorem sup2_of_coe_eq {N P Q : Subgroup G} (h : (N : Set G) = (P : Set G) * (Q : Set G)) : N = P ⊔ Q := by
-  apply le_antisymm
-  · intro g hg
-    have : g ∈ (P : Set G) * (Q : Set G) := by rw [← h]; exact hg
-    obtain ⟨x, hx, y, hy, rfl⟩ := Set.mem_mul.1 this
-    exact Subgroup.mul_mem_sup hx hy
-  · refine sup_le ?_ ?_
-    · intro x hx
-      have : x * 1 ∈ (P : Set G) * (Q : Set G) := Set.mul_mem_mul hx Q.one_mem
-      rw [mul_one, ← h] at this
-      exact this
-    · intro y hy
-      have : 1 * y ∈ (P : Set G) * (Q : Set G) := Set.mul_mem_mul P.one_mem hy
-      rw [one_mul, ← h] at this
-      exact this
 
 theorem sup3_of_coe_eq {N P Q R : Subgroup G}
     (h : (N : Set G) = (P : Set G) * (Q : Set G) * (R : Set G)) : N = P ⊔ Q ⊔ R := by

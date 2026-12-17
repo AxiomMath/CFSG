@@ -1,22 +1,14 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.ElementaryAbelian
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
 open CFSG.Open
 
 namespace CFSG.RankThree.PartTwo.Sec4.E27
-
-theorem exists_mul_eq_of_mem_sup_of_comm {G : Type*} [Group G] {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {y : G} (hy : y ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, y = a * b := by
-  have hcomm : ∀ (a : A) (b : B), Commute (A.subtype a) (B.subtype b) := fun a b =>
-    hc a a.2 b b.2
-  rw [← Subgroup.range_subtype A, ← Subgroup.range_subtype B,
-    ← MonoidHom.noncommCoprod_range A.subtype B.subtype hcomm] at hy
-  obtain ⟨⟨a, b⟩, rfl⟩ := hy
-  exact ⟨a, a.2, b, b.2, rfl⟩
 
 theorem exists_eq_mul_zpow_of_card {G : Type*} [Group G] [Finite G] {E N : Subgroup G}
     (hE : IsElemAbelian 3 E) (hc : Nat.card E = 27) (hcardA : Nat.card (E ⊓ N : Subgroup G) = 9)
@@ -71,14 +63,10 @@ theorem exists_eq_mul_zpow_of_card {G : Type*} [Group G] [Finite G] {E N : Subgr
   have hes : e ∈ A ⊔ Subgroup.zpowers φ := by
     rw [hF'eq, hsup]
     exact he
-  obtain ⟨b, hb, c, hc', rfl⟩ := exists_mul_eq_of_mem_sup_of_comm (fun a ha b hb => by
+  obtain ⟨b, hb, c, hc', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun a ha b hb => by
     have := hE.1
     exact congrArg Subtype.val (mul_comm' (⟨a, hAE ha⟩ : E) ⟨b, hzE hb⟩)) hes
   obtain ⟨a, rfl⟩ := hc'
   exact ⟨b, hb, a, rfl⟩
-
-theorem zpow_apply_eq_of_fixes {X : Type} [Group X] {f : MulAut X} {l : X} (h : f l = l)
-    (a : ℤ) : (f ^ a) l = l :=
-  (MulAction.stabilizer (MulAut X) l).zpow_mem (show f ∈ MulAction.stabilizer (MulAut X) l from h) a
 
 end CFSG.RankThree.PartTwo.Sec4.E27

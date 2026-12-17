@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Tim81.Basic
 public import CFSG.RankThree.GF2n.Tim78RootType
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CoprimeDoubleCommutator
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -14,35 +15,9 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {M V : Subgroup G}
 
 omit [Finite G] in
-private theorem mem_conjSubgroup_subgroupOf {M U : Subgroup G} {g x : ↥M} :
-    x ∈ conjSubgroup g (U.subgroupOf M) ↔ (x : G) ∈ conjSubgroup (g : G) U := by
-  rw [mem_conjSubgroup, mem_conjSubgroup, Subgroup.mem_subgroupOf]
-  rfl
-
-omit [Finite G] in
-private theorem isTI_subgroupOf {M U : Subgroup G} (hTI : IsTI U) :
-    IsTI (U.subgroupOf M) := by
-  intro g
-  rcases hTI (g : G) with h | h
-  · left
-    rw [eq_bot_iff]
-    intro x hx
-    obtain ⟨hx1, hx2⟩ := Subgroup.mem_inf.mp hx
-    have hmem : (x : G) ∈ U ⊓ conjSubgroup (g : G) U :=
-      Subgroup.mem_inf.mpr ⟨hx1, mem_conjSubgroup_subgroupOf.mp hx2⟩
-    rw [h, Subgroup.mem_bot] at hmem
-    exact Subgroup.mem_bot.mpr (Subtype.ext hmem)
-  · right
-    refine le_antisymm inf_le_left fun x hx => Subgroup.mem_inf.mpr ⟨hx, ?_⟩
-    rw [mem_conjSubgroup_subgroupOf]
-    have hx' : (x : G) ∈ U := hx
-    rw [← h] at hx'
-    exact (Subgroup.mem_inf.mp hx').2
-
-omit [Finite G] in
 private theorem isRootTypeTI_subgroupOf {M U : Subgroup G} (hUM : U ≤ M)
     (hroot : Tim78.IsRootTypeTI U) : Tim78.IsRootTypeTI (U.subgroupOf M) := by
-  refine ⟨isTI_subgroupOf hroot.1, fun g hg a ha b hb => ?_⟩
+  refine ⟨CGT.PushingUpLit.SolKNA.isTI_subgroupOf' hroot.1, fun g hg a ha b hb => ?_⟩
   obtain ⟨⟨t, ht⟩, ht1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hg
   obtain ⟨htU, htN⟩ := Subgroup.mem_inf.mp ht
   have hUconjM : conjSubgroup (g : G) U ≤ M := by
@@ -56,23 +31,23 @@ private theorem isRootTypeTI_subgroupOf {M U : Subgroup G} (hUM : U ≤ M)
     constructor
     · intro hw
       have h1 := (Subgroup.mem_normalizer_iff.mp htN ⟨w, hUconjM hw⟩).mp
-        (mem_conjSubgroup_subgroupOf.mpr hw)
-      exact mem_conjSubgroup_subgroupOf.mp h1
+        (Tim78.mem_conjSubgroup_subgroupOf.mpr hw)
+      exact Tim78.mem_conjSubgroup_subgroupOf.mp h1
     · intro hw
       have hwM : (t : G) * w * (t : G)⁻¹ ∈ M := hUconjM hw
       have hwM' : w ∈ M := by
         have := M.mul_mem (M.mul_mem (M.inv_mem t.2) hwM) t.2
         rwa [show (t : G)⁻¹ * ((t : G) * w * (t : G)⁻¹) * (t : G) = w by group] at this
       have h1 := (Subgroup.mem_normalizer_iff.mp htN ⟨w, hwM'⟩).mpr
-        (mem_conjSubgroup_subgroupOf.mpr hw)
-      exact mem_conjSubgroup_subgroupOf.mp h1
+        (Tim78.mem_conjSubgroup_subgroupOf.mpr hw)
+      exact Tim78.mem_conjSubgroup_subgroupOf.mp h1
   have hne : U ⊓ Subgroup.normalizer (conjSubgroup (g : G) U : Set G) ≠ ⊥ := by
     intro hbot
     have hmem : (t : G) ∈ U ⊓ Subgroup.normalizer (conjSubgroup (g : G) U : Set G) :=
       ⟨htU, hnorm⟩
     rw [hbot, Subgroup.mem_bot] at hmem
     exact ht1 (Subtype.ext (Subtype.ext hmem))
-  exact Subtype.ext (hroot.2 (g : G) hne (a : G) ha (b : G) (mem_conjSubgroup_subgroupOf.mp hb))
+  exact Subtype.ext (hroot.2 (g : G) hne (a : G) ha (b : G) (Tim78.mem_conjSubgroup_subgroupOf.mp hb))
 
 private noncomputable def quotientAction {A H : Type*} [Group A] [Group H]
     (ρ : A →* MulAut H) (N : Subgroup H) [N.Normal]
@@ -350,7 +325,7 @@ private theorem eq_one_of_odd_of_commutator_le (h : Hyp M V) {X : Subgroup G} {y
   have hyV : y ∈ V := by
     rw [← h.centralizer_Pc]
     exact hyP
-  exact Tim78.eq_one_of_odd_of_isPGroup h.isPGroup_V hyV hyodd
+  exact Quasithin.F53Push.eq_one_of_odd_of_mem h.isPGroup_V hyV hyodd
 
 private theorem eq_one_of_odd_of_mem_normalClosure (h : Hyp M V) {X : Subgroup G}
     (hXV : X ≤ Subgroup.centralizer (V : Set G))

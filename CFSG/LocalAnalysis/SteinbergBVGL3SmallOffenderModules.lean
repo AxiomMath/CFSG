@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SteinbergBVGL3OffenderFactors
 public import CFSG.LocalAnalysis.SteinbergBVGL3NaturalSelfExtension
 public import CFSG.Quasithin.SteinbergBQPerfectOneFactorCentralQuotient
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -37,7 +38,7 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
   haveI : Module.Finite (ZMod 2) V := Module.finite_of_finrank_eq_succ hV
   MulEquiv.ofBijective (FixedCodim.toGL (Module.finBasisOfFinrankEq (ZMod 2) V hV))
     ((FixedCodim.toGL_injective _).bijective_of_nat_card_le
-      (by rw [FixedCodim.card_GL3, natCard_linearEquiv hV]))
+      (by rw [card_GL_three_two, natCard_linearEquiv hV]))
 
 theorem isPerfect_linearEquiv (hV : finrank (ZMod 2) V = 3) :
     Group.IsPerfect (V ≃ₗ[ZMod 2] V) := by
@@ -99,7 +100,7 @@ theorem self_extension_splitting {W : Type*} [AddCommGroup W] [Module (ZMod 2) W
   set eW : W ≃ₗ[ZMod 2] (Fin 3 → ZMod 2) := b.equivFun with heW
   have hbij : Function.Bijective (FixedCodim.toGL b) :=
     (FixedCodim.toGL_injective b).bijective_of_nat_card_le
-      (by rw [FixedCodim.card_GL3, natCard_linearEquiv hW])
+      (by rw [card_GL_three_two, natCard_linearEquiv hW])
   set γe := MulEquiv.ofBijective (FixedCodim.toGL b) hbij with hγe
   have hγ : ∀ (g : GL (Fin 3) (ZMod 2)) w,
       γe.symm g w = eW.symm ((g : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ eW w) := by
@@ -115,12 +116,12 @@ theorem self_extension_splitting {W : Type*} [AddCommGroup W] [Module (ZMod 2) W
   have hi' : ∀ (g : GL (Fin 3) (ZMod 2)) v,
       i' ((g : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ v) = ρ' g (i' v) := by
     intro g v
-    simp only [i', LinearMap.comp_apply, LinearEquiv.coe_coe, hρ']
+    simp only [i', LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hρ']
     rw [← hi, hγ, LinearEquiv.apply_symm_apply]
   have hπ' : ∀ (g : GL (Fin 3) (ZMod 2)) e,
       π' (ρ' g e) = (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ π' e := by
     intro g e
-    simp only [π', LinearMap.comp_apply, LinearEquiv.coe_coe, hρ']
+    simp only [π', LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hρ']
     rw [hπ, hγ, LinearEquiv.apply_symm_apply]
   have hinj' : Function.Injective i' := hinj.comp eW.symm.injective
   have hsurj' : Function.Surjective π' := eW.surjective.comp hsurj

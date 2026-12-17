@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T16
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -49,14 +51,10 @@ theorem exists_e8Basis [Finite G] {E : Subgroup G} (hsq : ∀ x ∈ E, x * x = 1
 
 variable {E : Subgroup G} {e : Fin 3 → G}
 
-theorem zmod_two_cases (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  revert x
-  decide
-
 theorem pow_val_add (he : E8Basis E e) (k : Fin 3) (a b : ZMod 2) :
     e k ^ (a + b).val = e k ^ a.val * e k ^ b.val := by
   have h2 := he.sq _ (he.mem k)
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl
   · simp
   · simp
   · simp
@@ -67,7 +65,7 @@ theorem e8Coord_mem (he : E8Basis E e) (v : Fin 3 → ZMod 2) : e8Coord e v ∈ 
 
 theorem e8Coord_add (he : E8Basis E e) (u v : Fin 3 → ZMod 2) :
     e8Coord e (u + v) = e8Coord e u * e8Coord e v := by
-  have hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy => comm_of_sq he.sq hx hy
+  have hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy => four_comm he.sq hx hy
   have m := fun k (a : ZMod 2) => E.pow_mem (he.mem k) a.val
   unfold e8Coord
   simp only [Pi.add_apply]

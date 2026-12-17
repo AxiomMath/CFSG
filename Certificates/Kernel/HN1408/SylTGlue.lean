@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.HN1408.SylTFacts
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -17,26 +19,13 @@ theorem distinct_spec {cnt len : ℕ} {I : ℕ → ℕ} (h : distinctK cnt I 0 l
   unfold distinctK at h
   rw [Nat.blt_eq, Orb.foldN_eq] at h
   obtain ⟨hd1, hd2, -⟩ := bmS_dist cnt (fun e => r32 I (0 + e)) _
-    (fun e M => by rw [Orb.strictN_eq, Orb.nIf_eq, Orb.hasBit_eq]; rfl) _ h
+    (fun e M => by rw [QMdlK.strictN_q, KC.SlpM.chk_nIf, PK.hasBit_eq]; rfl) _ h
   refine ⟨fun e he => ?_, fun a ha b hb hab => ?_⟩
   · have h1 := hd1 e (List.mem_range.2 he)
     rwa [Nat.zero_add] at h1
   · refine hd2 a (List.mem_range.2 ha) b (List.mem_range.2 hb) ?_
     rw [Nat.zero_add, Nat.zero_add]
     exact hab
-
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] {R : Subgroup G} [Finite R] {s : G}
-    (h : ∀ r ∈ R, s * r * s⁻¹ ∈ R) : s ∈ Subgroup.normalizer (R : Set G) := by
-  refine Subgroup.mem_normalizer_iff.2 fun r => ⟨h r, fun hr => ?_⟩
-  let f : R → R := fun x => ⟨s * x * s⁻¹, h x x.2⟩
-  have hf : Function.Injective f := fun a b e => by
-    have := congrArg Subtype.val e
-    simp only [f, mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  obtain ⟨r', hr'⟩ := Finite.injective_iff_surjective.1 hf ⟨s * r * s⁻¹, hr⟩
-  have e := congrArg Subtype.val hr'
-  simp only [f, mul_left_inj, mul_right_inj] at e
-  exact e ▸ r'.2
 
 theorem commutator_le_of_gens {G : Type*} [Group G] {S D : Subgroup G} {s : Set G}
     (hS : S = Subgroup.closure s) (hN : ∀ x ∈ S, ∀ d ∈ D, x * d * x⁻¹ ∈ D)
@@ -275,7 +264,7 @@ theorem derived_eq : ⁅wordSubgroup sWords, wordSubgroup sWords⁆ = wordSubgro
       Subgroup.normalizer (wordSubgroup tpWords : Set (Equiv.Perm (Fin 1408))) := by
     rw [R.S_eq, closure_le]
     rintro _ ⟨j, hj, rfl⟩
-    exact mem_normalizer_of_conj_mem fun d hd => R.norm_gen hj hd
+    exact StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun d hd => R.norm_gen hj hd
   refine le_antisymm (commutator_le_of_gens R.S_eq
     (fun s hs d hd => Subgroup.le_normalizer_iff.1 hle s hs d hd) ?_) ?_
   · rintro _ ⟨i, hi, rfl⟩ _ ⟨j, hj, rfl⟩

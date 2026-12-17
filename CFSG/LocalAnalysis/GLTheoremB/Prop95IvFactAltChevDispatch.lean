@@ -202,7 +202,7 @@ theorem char2_suzuki (m : ℕ) (hv : (TauCeti.LieTypeIndex.suzuki m).Valid) {G :
     (e : G ≃* (TauCeti.CFSGIndex.lie ⟨.suzuki m, hv⟩).Group) : Char2Order (Nat.card G) := by
   have hm1 : 1 ≤ m := (TauCeti.LieTypeIndex.inStandardRange_iff _).mp
     ((TauCeti.LieTypeIndex.valid_iff _).mp hv).1
-  have hS := CFSG.RankThree.PartTwo.Sec16.suzukiModel_of_mulEquiv e
+  have hS := EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e
     (CFSG.RankThree.PartTwo.Sec4.Census.suzukiModel_of_index m hv)
   obtain ⟨-, -, hc⟩ := CFSG.EvenSmallLie.CatalogOrders.card_eq_lieOrd_of_suzuki hS
   rw [hc]

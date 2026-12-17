@@ -86,8 +86,8 @@ theorem lemma14_7_73 :
   · rw [hSS]
     exact hL24.mem_of_comm hq fun k' hk' => hUCc (hq' k' hk')
   · refine ⟨le_inf (le_conjClosure _ _) (C.fsuU_le_conj hk), fun x hx x' hx' =>
-      ⟨v_le_fsuU (C.comm_mem C.u0_eq (Subgroup.mem_inf.mp hx).1 (Subgroup.mem_inf.mp hx').1),
-        v_le_fsuU (C.sq_mem C.u0_eq (Subgroup.mem_inf.mp hx).1)⟩⟩
+      ⟨L1447.V_le_U (C.comm_mem C.u0_eq (Subgroup.mem_inf.mp hx).1 (Subgroup.mem_inf.mp hx').1),
+        L1447.V_le_U (C.sq_mem C.u0_eq (Subgroup.mem_inf.mp hx).1)⟩⟩
   · rw [hSS]
     have h1 := Subgroup.relIndex_mul_card (fsuU T V)
       (pCoreOf 2 (kz T V) ⊓ Subgroup.centralizer (fsuU T V : Set G))

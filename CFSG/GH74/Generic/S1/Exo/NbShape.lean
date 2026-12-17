@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.Generic.S1.Exo.NbLoc
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvShape
 public import CFSG.GH74.Generic.S1.Exo.NbDefs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.GroupTheory.LocalCores.Layer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -59,7 +63,7 @@ theorem comp_le {K : Subgroup H} (hK : IsComponent K) (hKX : K ≤ centralizer (
 
 theorem sup_cent_J₄ {g : H} (hg : g ∈ J₂ ⊔ J₄) (hgc : ∀ c ∈ J₄, g * c = c * g) :
     ∃ a ∈ J₂, ∃ z ∈ Subgroup.zpowers y, g = a * z := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := nb_mem_sup_of_commute h.comm hg
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.comm hg
   have hbc : ∀ c ∈ J₄, b * c = c * b := by
     intro c hc
     have h1 := hgc c hc
@@ -106,9 +110,9 @@ theorem loc_comp {K₁ K₂ Λ : Subgroup H} (hK₁ : IsComponent K₁) (hlayer 
   rcases nb_dichotomy hΛX hΛc hK₁ with h1 | h1
   · exact Or.inl h1
   · right
-    refine nb_loc h12 hΛperf (fun l hl => nb_mem_sup_of_commute h12 (hlayer ▸ hΛl hl)) ?_
+    refine nb_loc h12 hΛperf (fun l hl => HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h12 (hlayer ▸ hΛl hl)) ?_
       (fun l hl => Subgroup.mem_centralizer_singleton_iff.1 (hΛX hl)) h1
-    exact nb_mem_sup_of_commute h12 (hlayer ▸ h.y_mem_layer)
+    exact HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h12 (hlayer ▸ h.y_mem_layer)
 
 theorem two_case {Ka Kb : Subgroup H} (hKa : IsComponent Ka) (hKb : IsComponent Kb) (hne : Ka ≠ Kb)
     (hall : ∀ K, IsComponent K → K = Ka ∨ K = Kb) (h2 : J₂ ≤ Ka) (h4 : J₄ ≤ Kb) :
@@ -175,7 +179,7 @@ theorem struct (hnc : NoCommonComponent J₂ J₄) :
         hlayer ▸ (le_trans le_sup_right h.le_layer)⟩
     · push Not at hnone
       apply h.growth
-      rw [nb_layer_eq_bot_of_no_component hnone]
+      rw [LocalCores.layer_eq_bot_of_forall hnone]
       exact bot_le
 
 end NbhdHyp

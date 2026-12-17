@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.U3S1348B
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -215,7 +216,7 @@ theorem inf_ne_bot (B : BlocksR (hV := hV) H R 𝓗 I) (hred : IsTwoReducedIn H 
     intro t ht
     obtain ⟨y, hy, rfl⟩ := (mem_autI hV).1 ht
     have hJy : B1.conjAut (convI hV y) J' = J' := by
-      rw [conjAut_eq_map, hJ', autI_cjSub hV y.2,
+      rw [B3.conjAut_eq_map_conj, hJ', autI_cjSub hV y.2,
         cjSub_eq_of_mem_normalizer (normalizer_le_normalizer_thompsonJ R (hTR hy))]
     rcases hI _ (B.conjAut_mem (hTX ((mem_autI hV).2 ⟨y, hy, rfl⟩)) hL') with h | h
     · exfalso
@@ -251,7 +252,7 @@ theorem inf_ne_bot (B : BlocksR (hV := hV) H R 𝓗 I) (hred : IsTwoReducedIn H 
     Set (MulAut (IntMod V hV))) with hN₁
   have hmemN : ∀ b ∈ X, b ∈ N₁ ↔ B1.conjAut b L' = L' := by
     intro b hb
-    rw [conjAut_eq_map]
+    rw [B3.conjAut_eq_map_conj]
     constructor
     · rintro ⟨-, h⟩
       exact mem_normalizer_iff_map_conj_eq.mp h
@@ -261,7 +262,7 @@ theorem inf_ne_bot (B : BlocksR (hV := hV) H R 𝓗 I) (hred : IsTwoReducedIn H 
     refine index_eq_two_iff.2 ⟨⟨g, hgX⟩, fun b => ?_⟩
     rw [mem_subgroupOf, mem_subgroupOf, coe_mul, hmemN _ (X.mul_mem b.2 hgX), hmemN _ b.2]
     have e : B1.conjAut ((b : MulAut (IntMod V hV)) * g) L' = B1.conjAut b L := by
-      rw [← hg, conjAut_eq_map, conjAut_eq_map, conjAut_eq_map, map_map]
+      rw [← hg, B3.conjAut_eq_map_conj, B3.conjAut_eq_map_conj, B3.conjAut_eq_map_conj, map_map]
       rfl
     rw [e]
     have hbL := hI _ (B.conjAut_mem b.2 hL)
@@ -324,7 +325,7 @@ theorem eq_one_of_normalizes (B : BlocksR (hV := hV) H R 𝓗 I) (hcard : I.card
       (by rw [hcard2, Nat.card_zpowers, hto])).symm
     refine ⟨t, ht, ht1', ht2, fun x hx => ?_⟩
     rw [hSeq] at hx
-    exact IsTransvectionBlocks.eq_one_or_eq_of_sq_eq_one ht2 hx
+    exact mem_zpowers_of_sq ht2 hx
   have hkey : ∀ L ∈ I, ∀ d' ∈ L, (∃ m, Odd m ∧ d' ^ m = 1) →
       (∀ x ∈ L, d * x * d⁻¹ = d' * x * d'⁻¹) → d' = 1 := by
     intro L hL d' hd'L hd'o hconj

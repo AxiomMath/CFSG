@@ -15,16 +15,9 @@ theorem pCore_le_of_index_odd (hE : IsPGroup 2 E) (hodd : ¬ 2 ∣ E.index) :
   have hp : IsPGroup 2 (Open.pCore 2 G) := CFSG.LieType.BorelTits.pCore_isPGroup 2
   exact hp.le_sylow_of_normal (hE.toSylow hodd)
 
-theorem normalCore_eq_pCore (hE : IsPGroup 2 E) (hodd : ¬ 2 ∣ E.index) :
-    E.normalCore = Open.pCore 2 G := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hn : (Open.pCore 2 G).Normal := CFSG.LieType.BorelTits.pCore_normal 2
-  refine le_antisymm ?_ (Subgroup.normal_le_normalCore.2 (pCore_le_of_index_odd hE hodd))
-  exact CFSG.LieType.BorelTits.le_pCore 2 E.normalCore_normal (hE.to_le E.normalCore_le)
-
 theorem mem_pCore_of_forall_conj_mem (hE : IsPGroup 2 E) (hodd : ¬ 2 ∣ E.index) {h : G}
     (hh : ∀ c : G, c⁻¹ * h * c ∈ E) : h ∈ Open.pCore 2 G := by
-  rw [← normalCore_eq_pCore hE hodd]
+  rw [← EmptyFaithfulMultiple.normalCore_eq_pCore hE hodd]
   intro c
   simpa using hh c⁻¹
 

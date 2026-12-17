@@ -21,7 +21,7 @@ theorem exists_hall_invariant {A K L : Subgroup G} {π : Set Nat.Primes}
   classical
   have : Subgroup.Normalizes A K := ⟨hAK⟩
   obtain ⟨R, hRHall, hRinv, hLR⟩ :=
-    proposition_1_5_b (G := K) (A := A) hsolv hcop π (L.subgroupOf K) (hL.subgroupOf hLK)
+    exists_isHallSubgroup_isInvariant_of_isPiSubgroup (G := K) (A := A) hsolv hcop π (L.subgroupOf K) (hL.subgroupOf hLK)
       (isInvariant_subgroupOf_of_le_normalizer hAK hAL hLK)
   let S : Subgroup G := R.map K.subtype
   have hSsub : S.subgroupOf K = R :=

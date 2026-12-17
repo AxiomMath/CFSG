@@ -17,26 +17,13 @@ section Component
 
 variable {G : Type} [Group G] {Ω : Set (Subgroup G)}
 
-theorem dComp_eq_of_mem {K M : Subgroup G} (hK : K ∈ Ω) (hM : M ∈ dComp Ω K) :
-    dComp Ω M = dComp Ω K := by
-  ext N
-  constructor
-  · intro hN
-    exact Relation.ReflTransGen.trans hM hN
-  · intro hN
-    exact Relation.ReflTransGen.trans (reflTransGen_dAdj_symm hK hM) hN
-
-theorem mem_dComp_of_mem_omegaNbr {K J : Subgroup G} (hJ : J ∈ omegaNbr Ω K) :
-    J ∈ dComp Ω K :=
-  Relation.ReflTransGen.single ⟨hJ.1, Or.inl hJ⟩
-
 theorem mem_sigmaNorm_iff (hΩ : ConjInvariant Ω) {K : Subgroup G} (hK : K ∈ Ω) {g : G} :
     g ∈ sigmaNorm Ω K ↔ conjSub g K ∈ dComp Ω K := by
   constructor
   · intro hg
     exact (hg K).mp Relation.ReflTransGen.refl
   · intro hgK M
-    have heq : dComp Ω (conjSub g K) = dComp Ω K := dComp_eq_of_mem hK hgK
+    have heq : dComp Ω (conjSub g K) = dComp Ω K := T7A.dComp_eq_of_mem hK hgK
     constructor
     · intro hM
       have := mem_dComp_conjSub hΩ hM g
@@ -51,7 +38,7 @@ theorem mem_sigmaNorm_of_mem_dComp (hΩ : ConjInvariant Ω) {K M : Subgroup G} (
   rw [mem_sigmaNorm_iff hΩ hK]
   have h1 : conjSub g K ∈ dComp Ω (conjSub g M) :=
     mem_dComp_conjSub hΩ (reflTransGen_dAdj_symm hK hM) g
-  rwa [dComp_eq_of_mem hK hg] at h1
+  rwa [T7A.dComp_eq_of_mem hK hg] at h1
 
 theorem normalizer_le_sigmaNorm (hΩ : ConjInvariant Ω) {K : Subgroup G} (hK : K ∈ Ω) :
     Subgroup.normalizer (K : Set G) ≤ sigmaNorm Ω K := fun g hg => by
@@ -90,23 +77,10 @@ section Sylow
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
-theorem eq_of_commutes_isSylow2In {K R R' : Subgroup G} (hR : IsSylow2In R K)
-    (hR' : IsSylow2In R' K) (hc : Commutes R R') : R' = R := by
-  exact eq_of_commutes_isSylow2InE hR hR' hc
-
 omit [Finite G] in
 theorem isSylow2In_of_sylow_le (S : Sylow 2 G) {H : Subgroup G} (hSH : (S : Subgroup G) ≤ H) :
     IsSylow2In (S : Subgroup G) H :=
   ⟨hSH, S.isPGroup, fun _ _ hV'2 hle => (S.maximal_isPGroup.eq_of_le hV'2 hle).symm⟩
-
-theorem exists_conj_into_sylow (S : Sylow 2 G) {H : Subgroup G} (hSH : (S : Subgroup G) ≤ H)
-    {x : G} (hxH : x ∈ H) (hx : IsPGroup 2 (Subgroup.zpowers x)) :
-    ∃ y ∈ H, y * x * y⁻¹ ∈ (S : Subgroup G) := by
-  obtain ⟨V, hV, hxV⟩ := IsSylow2In.exists_ge hx (Subgroup.zpowers_le.mpr hxH)
-  obtain ⟨y, hyH, hyV⟩ := exists_conj_of_isSylow2In hV (isSylow2In_of_sylow_le S hSH)
-  refine ⟨y, hyH, ?_⟩
-  rw [← hyV]
-  exact conj_mem_conjSub (hxV (Subgroup.mem_zpowers x))
 
 variable {p f : ℕ} [Fact p.Prime]
 
@@ -162,7 +136,7 @@ theorem centralizer_mul_le_H274_of_mem_dComp (hΩ : ConjInvariant Ω) {K L₀ L�
     (hz : IsUniqueInvolution K z) (hy₀ : IsUniqueInvolution L₀ y₀) (hL₁ : L₁ ∈ omegaNbr Ω L₀)
     (hy₁ : IsUniqueInvolution L₁ y₁) :
     Subgroup.centralizer ({y₀ * y₁} : Set G) ≤ H274 Ω K z := by
-  have hL₀Ω : L₀ ∈ Ω := mem_of_mem_dComp' hK hL₀
+  have hL₀Ω : L₀ ∈ Ω := T7A.mem_of_mem_dComp hK hL₀
   obtain ⟨c, hc⟩ := htrans L₀ hL₀Ω
   have hcN : c ∈ sigmaNorm Ω K := (mem_sigmaNorm_iff hΩ hK).mpr (hc ▸ hL₀)
   have hy₀' : y₀ = c * z * c⁻¹ := by

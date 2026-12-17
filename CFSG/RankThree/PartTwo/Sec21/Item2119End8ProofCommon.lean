@@ -5,6 +5,11 @@ import CFSG.RankThree.PartTwo.Sec21.Item2119End6ProofQ
 import CFSG.RankThree.PartTwo.Sec21.Item2119End7ProofFinal
 import CFSG.RankThree.PartOne.K1214.Basic
 public import CFSG.RankThree.PartTwo.Sec21.Item2119End3Proof2125Unique
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.GroupTheory.Gorenstein.MaxOrderThompson
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -222,7 +227,7 @@ theorem false_of_quadratic {A Q D : Subgroup G} {d b₁ b₂ : G}
       (B := (D ⊓ Q).subgroupOf Q) (fun x hx y hy => Subtype.ext
         (hDc _ (Subgroup.mem_subgroupOf.mp hx).1 _ (Subgroup.mem_subgroupOf.mp hy).1))
     rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv] at h
-  have hm := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hQD
+  have hm := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hQD
   rw [hD81, hQ243] at hm
   have hP729 : Nat.card (Q ⊔ D : Subgroup G) = 729 := by
     have h1 : 81 * 243 ≤ Nat.card (D ⊔ Q : Subgroup G) * 27 := by
@@ -331,7 +336,7 @@ theorem not_config2119Fix {A E U L U₀ X : Subgroup G} {c d a : G} {Lf F : G �
   have hLc : L ∈ thetaComponentsAt 3 c := lZeroStarAt_subset A c hpairs.2.2.1
   obtain ⟨eL⟩ := h.l34
   have hZ : Subgroup.center (lBar L) = ⊥ :=
-    Item2119End3Proof.center_eq_bot_of_mulEquiv' eL
+    GorensteinWalter.center_eq_bot_of_mulEquiv eL
       (Item21Early2Proof.center_projSL_three_eq_bot (by norm_num) (by decide))
   have hcL : c ∉ L := Item2119End3Proof.not_mem_of_mem_thetaComponentsAt hLc hZ
     (hAe.2 c hcA) hpairs.2.1
@@ -369,7 +374,7 @@ theorem not_config2119Fix {A E U L U₀ X : Subgroup G} {c d a : G} {Lf F : G �
     intro b hb hbd
     obtain ⟨Pb, hPb⟩ := CFSG.ABGLocalTools.exists_isSylowOf 3 (y2128Of (Lf b) (F b) Q)
     rw [← (h.c29 b hb hbd Pb hPb).1]
-    exact (thompsonSubgroup_le Pb).trans hPb.le
+    exact (AGLEmbedding.thompsonSubgroup_le_self Pb).trans hPb.le
   have hdF : d ∈ F a := Item2119End2Proof.mem_of_isQOf2127 hA27 (h.f a haA had).2.1
     (hFc a haA had) (hAFQ a haA had) (h.q.2.2.2.2 a haA had).1 h.q.2.1 hdA hdc
   have hdD : d ∈ D := hFL a haA had ⟨hdF, (h.lf a haA had).2.2.2.2.1⟩

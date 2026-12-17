@@ -45,7 +45,7 @@ theorem inf_member_eq (hd : Sec19DataT p f K z S W L t V) : (S : Subgroup G) ⊓
   · exfalso
     refine not_le_normalizer_of_mem_rSet hd.tight.edgeless hd.memL
       (CoreAssembly.mem_conjClass_self K) (member_ne hd) hV4 (hV''.1.trans inf_le_left) ?_
-    rw [normalizer_eq_centralizer_of_tight htb]
+    rw [S19R.TightStdDelta.normEq htb]
     exact hV''.1.trans inf_le_right
 
 variable {a : G}
@@ -141,7 +141,7 @@ theorem inf_inf_centralizer_eq_bot (hd : Sec19DataT p f K z S W L t V) {RL : Sub
     have h0 : orderOf x ≠ 0 := (isOfFinOrder_of_finite x).orderOf_pos.ne'
     have h1 : orderOf x ≠ 1 := fun h => hx1 (orderOf_eq_one_iff.mp h)
     omega
-  have hzx : z ∈ Subgroup.zpowers x := mem_of_le_member hI (Subgroup.zpowers_le.mpr hx.1.1)
+  have hzx : z ∈ Subgroup.zpowers x := AscL62.mem_of_uniqueInvolution_of_pGroup hI (Subgroup.zpowers_le.mpr hx.1.1)
     ((S.isPGroup.to_le hd.hWS).to_le (Subgroup.zpowers_le.mpr hx.1.2)) h2
   have hzC : z ∈ Subgroup.centralizer (RL : Set G) := (Subgroup.zpowers_le.mpr hx.2) hzx
   refine not_le_centralizer_of_mem_rSet hd.tight hd.memL (CoreAssembly.mem_conjClass_self K)

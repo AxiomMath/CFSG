@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.F4.Leaf.Action
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.CoordProd
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Defs
 
 public noncomputable section
 
@@ -14,12 +16,6 @@ open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4
 set_option linter.unusedSectionVars false
 
 namespace Aux5
-
-theorem mul_swap_aux {G : Type*} [Group G] {x y z w : G} (h : z * y = y * z) :
-    x * z * (y * w) = x * y * (z * w) := by
-  calc x * z * (y * w) = x * (z * y) * w := by simp only [mul_assoc]
-    _ = x * (y * z) * w := by rw [h]
-    _ = x * y * (z * w) := by simp only [mul_assoc]
 
 theorem commute_aux {G : Type*} [Group G] {q A B Z T T' : G}
     (hA : A * q = q * T * A) (hB : B * q = q * T' * B) (hZ : Z * q = q * Z)
@@ -53,18 +49,6 @@ namespace Aux5
 theorem alpha1_isRoot : IsRoot Tag.F4 alpha1 := mem_rootFinset.1 (by decide +kernel)
 
 theorem root1342_isRoot : IsRoot Tag.F4 root1342 := mem_rootFinset.1 (by decide +kernel)
-
-theorem commPairs_eq_single_of_unique {α β : Fin Tag.F4.rank → ℤ}
-    (h : ∀ p ∈ commCandidates, p.1 • α + p.2 • β ∈ rootFinset .F4 ↔ p = (1, 1)) :
-    commPairs .F4 α β = [(1, 1)] := by
-  classical
-  have hc : ∀ p ∈ commCandidates, decide (IsRoot Tag.F4 (p.1 • α + p.2 • β)) =
-      decide (p = (1, 1)) := fun p hp => by
-    rw [decide_eq_decide, ← mem_rootFinset (τ := Tag.F4)]
-    exact h p hp
-  unfold commPairs
-  rw [List.filter_congr hc]
-  decide
 
 theorem comm_of_commPairs_exact {γ μ : Fin Tag.F4.rank → ℤ} (hγ : IsRoot Tag.F4 γ)
     (hμ : IsRoot Tag.F4 μ) (hne : γ ≠ μ) (hne' : γ ≠ -μ) (hcp : commPairs .F4 γ μ = [(1, 1)])
@@ -122,34 +106,6 @@ section Conj
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem Xθ_mem (s : K) : pinnedX τ K (highRoot τ) s ∈ Qθ τ K :=
-  Uθ_le_Qθ (mem_rootSubgroup.2 ⟨s, rfl⟩)
-
-theorem Xθ_comm {q : ModGL τ K} (hq : q ∈ Qθ τ K) (s : K) :
-    pinnedX τ K (highRoot τ) s * q = q * pinnedX τ K (highRoot τ) s :=
-  CoordAux.Uθ_comm (mem_rootSubgroup.2 ⟨s, rfl⟩) (parabolicRadical_le_posUnipotent (Jθ τ) hq)
-
-theorem Qθ_ind {P : ModGL τ K → Prop}
-    (hone : P 1) (hmul : ∀ x y, x ∈ Qθ τ K → y ∈ Qθ τ K → P x → P y → P (x * y))
-    (hinv : ∀ x, x ∈ Qθ τ K → P x → P x⁻¹)
-    (h₁ : ∀ β ∈ Deg1 τ, ∀ t : K, P (pinnedX τ K β t))
-    (h₂ : ∀ t : K, P (pinnedX τ K (highRoot τ) t)) :
-    ∀ x ∈ Qθ τ K, P x := by
-  let H : Subgroup (ModGL τ K) :=
-    { carrier := {x | x ∈ Qθ τ K ∧ P x}
-      mul_mem' := fun {x y} hx hy => ⟨mul_mem hx.1 hy.1, hmul x y hx.1 hy.1 hx.2 hy.2⟩
-      one_mem' := ⟨one_mem _, hone⟩
-      inv_mem' := fun {x} hx => ⟨inv_mem hx.1, hinv x hx.1 hx.2⟩ }
-  have hle : Qθ τ K ≤ H := by
-    show rootSpan τ K (parabolicRadicalRoots τ (Jθ τ)) ≤ H
-    refine iSup₂_le fun α hα => ?_
-    intro g hg
-    obtain ⟨t, rfl⟩ := mem_rootSubgroup.1 hg
-    rcases (CoordAux.mem_radRoots_iff α).1 hα with h | rfl
-    · exact ⟨pinnedX_mem_Qθ_of_mem_Deg1 h t, h₁ α h t⟩
-    · exact ⟨Xθ_mem t, h₂ t⟩
-  exact fun x hx => (hle hx).2
-
 end Conj
 
 section Gen
@@ -163,7 +119,7 @@ theorem conj_good {γ μ₀ : Fin Tag.F4.rank → ℤ} (hγ : γ ∈ Deg1 Tag.F4
     ∀ q ∈ Qθ Tag.F4 L, pinnedX Tag.F4 L γ a * q * (pinnedX Tag.F4 L γ a)⁻¹ =
       q * pinnedX Tag.F4 L (highRoot Tag.F4) (N * a * heisCoord Tag.F4 L q μ₀) := by
   have hs := heisCoord_spec Tag.F4 L
-  have hAQ : pinnedX Tag.F4 L γ a ∈ Qθ Tag.F4 L := pinnedX_mem_Qθ_of_mem_Deg1 hγ a
+  have hAQ : pinnedX Tag.F4 L γ a ∈ Qθ Tag.F4 L := IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hγ a
   refine Qθ_ind (P := fun q => pinnedX Tag.F4 L γ a * q * (pinnedX Tag.F4 L γ a)⁻¹ =
     q * pinnedX Tag.F4 L (highRoot Tag.F4) (N * a * heisCoord Tag.F4 L q μ₀)) ?_ ?_ ?_ ?_ ?_
   · rw [mul_one, mul_inv_cancel, heisCoord_one, Pi.zero_apply, mul_zero, pinnedX_zero, one_mul]
@@ -175,7 +131,7 @@ theorem conj_good {γ μ₀ : Fin Tag.F4.rank → ℤ} (hγ : γ ∈ Deg1 Tag.F4
         N * a * heisCoord Tag.F4 L x μ₀ + N * a * heisCoord Tag.F4 L y μ₀ := by
       rw [hs.mul x hx y hy, Pi.add_apply, mul_add]
     rw [e, hPx, hPy, hcoord, pinnedX_add]
-    exact mul_swap_aux (Xθ_comm hy _)
+    exact mul_mul_comm_of_commute (Xθ_comm hy _)
   · intro x hx hPx
     have e : pinnedX Tag.F4 L γ a * x⁻¹ * (pinnedX Tag.F4 L γ a)⁻¹ =
         (pinnedX Tag.F4 L γ a * x * (pinnedX Tag.F4 L γ a)⁻¹)⁻¹ := by group
@@ -191,7 +147,7 @@ theorem conj_good {γ μ₀ : Fin Tag.F4.rank → ℤ} (hγ : γ ∈ Deg1 Tag.F4
       have h := hcomm a t
       rw [← pinnedX_neg Tag.F4 L γ a, ← pinnedX_neg Tag.F4 L μ₀ t] at h
       rw [hcoord, mul_inv_eq_iff_eq_mul.1 h]
-      exact Xθ_comm (pinnedX_mem_Qθ_of_mem_Deg1 hμ t) _
+      exact Xθ_comm (IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hμ t) _
     · have hc := (CoordAux.commute_pinnedX_of_not_isRoot_add hγ hμ (hdisj μ hμ hμe) a t).eq
       have hcoord : heisCoord Tag.F4 L (pinnedX Tag.F4 L μ t) μ₀ = 0 := by
         rw [hs.pinnedX_deg1 μ hμ t, Pi.single_eq_of_ne (Ne.symm hμe)]
@@ -234,7 +190,7 @@ theorem coord_zero_of_commutes {L : Type} [Field L] {q : ModGL Tag.F4 L} (hq : q
         0 := by
     intro a b c h
     have hAQ : pinnedX Tag.F4 L alpha1 a ∈ Qθ Tag.F4 L :=
-      pinnedX_mem_Qθ_of_mem_Deg1 alpha1_mem_Deg1 a
+      IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 alpha1_mem_Deg1 a
     have hA := mul_inv_eq_iff_eq_mul.1 (hB1 a q hq)
     have hB := mul_inv_eq_iff_eq_mul.1 (hB2 b q hq)
     have hT := commute_aux hA hB (Xθ_comm hq c) (Xθ_comm hAQ _) h

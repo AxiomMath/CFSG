@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QSplit
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QCov
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QLin
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QTrv
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -93,9 +94,9 @@ theorem split_ne_scalar (htwo : (2 : K) ≠ 0) (A : GL (Fin n) K) (b : Kˣ)
     Subtype.ext rfl
   rw [h1, matrixCentralizerSplitEquiv_scalar] at hxe
   rcases hx with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · have hu := eq_one_of_scalar_eq_one hr (h1 ▸ (congrArg Prod.fst hxe).symm)
+  · have hu := ivk95l_scalar_eq_one hr (h1 ▸ (congrArg Prod.fst hxe).symm)
     exact h2 (by rw [congrArg Prod.snd hxe, hu]; simp)
-  · have hu := eq_one_of_scalar_eq_one hs (h1 ▸ (congrArg Prod.snd hxe).symm)
+  · have hu := ivk95l_scalar_eq_one hs (h1 ▸ (congrArg Prod.snd hxe).symm)
     exact h2 (by rw [congrArg Prod.fst hxe, hu]; simp)
 
 theorem toGL_diagSL_neg_ne_one (htwo : (2 : K) ≠ 0) {m : ℕ} (hm : 2 ≤ m) :

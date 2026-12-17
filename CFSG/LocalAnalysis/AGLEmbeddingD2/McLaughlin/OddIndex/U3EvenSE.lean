@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3EvenGL
+import CFSG.Shared.Quasithin.Background.B2FactorizationBaumannVar
 
 public section
 
@@ -34,15 +35,6 @@ theorem le_sylow_of_isPGroup_normalizer {K : Type} [Group K] [Finite K] (Q : Syl
   have hsup : IsPGroup 2 (T ⊔ (Q : Subgroup K) : Subgroup K) :=
     hT2.to_sup_of_normal_right' Q.isPGroup hT
   exact le_sup_left.trans (Q.maximal_isPGroup.2 hsup le_sup_right)
-
-theorem mem_sylow_of_pow_eq_one_normalizer {K : Type} [Group K] [Finite K] (Q : Sylow 2 K)
-    {x : K} (hx : x ∈ Subgroup.normalizer ((Q : Subgroup K) : Set K)) {n : ℕ}
-    (hn : x ^ (2 ^ n) = 1) : x ∈ (Q : Subgroup K) := by
-  have h2 : IsPGroup 2 (Subgroup.zpowers x) := by
-    obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hn)
-    exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
-  exact le_sylow_of_isPGroup_normalizer Q (Subgroup.zpowers_le.2 hx) h2
-    (Subgroup.mem_zpowers x)
 
 theorem not_isLThreeTwo_of_stronglyEmbedded {K : Type} [Group K] [Finite K]
     (hSE : ∀ Q : Sylow 2 K, fusionStronglyEmbedded (Subgroup.normalizer ((Q : Subgroup K) : Set K)))
@@ -116,7 +108,7 @@ theorem not_isLThreeTwo_of_stronglyEmbedded {K : Type} [Group K] [Finite K]
   have hs'Q : (s' : K) ∈ (Q : Subgroup K) := by
     obtain ⟨n, hn⟩ := hcore (s' ^ 2) (hmem1 _ (by
       rw [map_pow, show mk s' = s from hs'e, hs2]))
-    refine mem_sylow_of_pow_eq_one_normalizer Q hs'N (n := n + 1) ?_
+    refine Quasithin.SimsE2.E214F.mem_sylow_of_mem_normalizer Q hs'N (n := n + 1) ?_
     rw [pow_succ', pow_mul]
     simpa [Subgroup.coe_pow] using hn
   set o : Y := s' * g' * s'⁻¹ * g' with ho
@@ -126,7 +118,7 @@ theorem not_isLThreeTwo_of_stronglyEmbedded {K : Type} [Group K] [Finite K]
       show mk g' = g from hg'e, hsg, inv_mul_cancel]
   have hoQ : (o : K) ∈ (Q : Subgroup K) := by
     obtain ⟨n, hn⟩ := hcore o ho1
-    refine mem_sylow_of_pow_eq_one_normalizer Q ?_ hn
+    refine Quasithin.SimsE2.E214F.mem_sylow_of_mem_normalizer Q ?_ hn
     rw [ho]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     exact mul_mem (mul_mem (mul_mem hs'N hg'N) (inv_mem hs'N)) hg'N

@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6G2
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Triality
 import CFSG.Timmesfeld.Orders.Exceptional
 import CFSG.LieType.AlgebraicGroups.ToralTwistSemilinearDatum
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -132,20 +133,15 @@ theorem exists_abelian_index_three {X : Type*} [Group X] [Finite X] {T : Subgrou
     have hpos : 0 < 3 ^ (Nat.card T).factorization 3 := by positivity
     exact (Nat.eq_of_mul_eq_mul_left hpos h)
 
-theorem two_pow_mod_three {n : ℕ} (he : Even n) : 2 ^ n % 3 = 1 := by
-  obtain ⟨k, rfl⟩ := he
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
-
 theorem factorization_mul_eq_succ {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0)
     (hb3 : b.factorization 3 = 1) : (a * b).factorization 3 = a.factorization 3 + 1 := by
-  rw [Nat.factorization_mul ha hb, Finsupp.add_apply, hb3]
+  rw [Nat.factorization_mul ha hb, add_apply, hb3]
 
 theorem factorization_g2_cofactor {n : ℕ} (he : Even n) :
     ((2 ^ n) ^ 6 * ((2 ^ n) ^ 2 + 2 ^ n + 1) * ((2 ^ n) ^ 3 + 1) * (2 ^ n + 1)).factorization 3
       = 1 := by
   set q := 2 ^ n with hq
-  have hq3 : q % 3 = 1 := two_pow_mod_three he
+  have hq3 : q % 3 = 1 := two_pow_mod_three_even he
   have hq1 : 1 ≤ q := Nat.one_le_two_pow
   have h3 : 3 ∣ q - 1 := by omega
   have hA : (q ^ 6).factorization 3 = 0 := Nat.factorization_eq_zero_of_not_dvd (by
@@ -164,13 +160,13 @@ theorem factorization_g2_cofactor {n : ℕ} (he : Even n) :
   have h0 : ∀ m, q ^ m ≠ 0 := fun m => by positivity
   rw [Nat.factorization_mul (by positivity) (by omega), Nat.factorization_mul (by positivity)
       (by positivity), Nat.factorization_mul (h0 6) (by positivity)]
-  simp only [Finsupp.add_apply, hA, hB, hC, hD]
+  simp only [add_apply, hA, hB, hC, hD]
 
 theorem factorization_d4_cofactor {n : ℕ} (he : Even n) :
     ((2 ^ n) ^ 12 * ((2 ^ n) ^ 8 + (2 ^ n) ^ 4 + 1) * ((2 ^ n) ^ 3 + 1) *
       (2 ^ n + 1)).factorization 3 = 1 := by
   set q := 2 ^ n with hq
-  have hq3 : q % 3 = 1 := two_pow_mod_three he
+  have hq3 : q % 3 = 1 := two_pow_mod_three_even he
   have hq1 : 1 ≤ q ^ 4 := Nat.one_le_pow _ _ Nat.one_le_two_pow
   have h3 : 3 ∣ q ^ 4 - 1 := by
     have : q ^ 4 % 3 = 1 := by rw [Nat.pow_mod, hq3]
@@ -191,7 +187,7 @@ theorem factorization_d4_cofactor {n : ℕ} (he : Even n) :
   have h0 : ∀ m, q ^ m ≠ 0 := fun m => by positivity
   rw [Nat.factorization_mul (by positivity) (by omega), Nat.factorization_mul (by positivity)
       (by positivity), Nat.factorization_mul (h0 12) (by positivity)]
-  simp only [Finsupp.add_apply, hA, hB, hC, hD]
+  simp only [add_apply, hA, hB, hC, hD]
 
 section Tori
 
@@ -214,7 +210,7 @@ theorem g2_abelian_index {X : Type} [Group X] [Finite X] {n : ℕ} (he : Even n)
     have hT : Nat.card (T₀.map e.symm.toMonoidHom) = (2 ^ n - 1) ^ 2 := by
       rw [card_map_of_injective e.symm.injective, hT₀,
         Nat.card_congr (subgroupOfEquivOfLe
-          CFSG.LieType.AlgebraicGroups.torusGroup_le_adjointGroup).toEquiv,
+          LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup).toEquiv,
         CFSG.Timmesfeld.ExceptionalOrders.card_torusGroup_G2, hK]
     have hX' : Nat.card X = CFSG.Open.ordG2 (2 ^ n) :=
       CFSG.Timmesfeld.card_chevalleyExceptionalModel_two hX

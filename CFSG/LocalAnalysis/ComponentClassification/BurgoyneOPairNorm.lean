@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOPairMat
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public noncomputable section
 
@@ -22,25 +23,6 @@ theorem nondeg_of_GL {d : ℕ} (R : GL (Fin d) K) :
       Matrix (Fin d) (Fin d) K) = v := by
     rw [vecMul_vecMul, ← Units.val_mul, mul_inv_cancel, Units.val_one, vecMul_one]
   rw [← h2, h1, zero_vecMul]
-
-theorem exists_sq_sub_mul_sq [Finite K] (hK : ringChar K ≠ 2) {c : K} (hc : c ≠ 0) (t : K) :
-    ∃ α β : K, α ^ 2 - c * β ^ 2 = t := by
-  have : Fintype K := Fintype.ofFinite K
-  have hodd : Fintype.card K % 2 = 1 := by
-    rw [← Nat.card_eq_fintype_card]
-    exact Nat.odd_iff.mp (CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK)
-  have hg : degree (-(C c) * X ^ 2 - C t : K[X]) = 2 := by
-    rw [sub_eq_add_neg, ← C_neg, ← C_neg]
-    rw [degree_add_eq_left_of_degree_lt]
-    · rw [degree_C_mul_X_pow 2 (neg_ne_zero.2 hc)]
-      rfl
-    · rw [degree_C_mul_X_pow 2 (neg_ne_zero.2 hc)]
-      exact lt_of_le_of_lt degree_C_le (by decide)
-  obtain ⟨α, β, h⟩ := FiniteField.exists_root_sum_quadratic (f := X ^ 2)
-    (g := -(C c) * X ^ 2 - C t) (degree_X_pow 2) hg hodd
-  refine ⟨α, β, ?_⟩
-  simp only [eval_pow, eval_X, eval_sub, eval_mul, eval_neg, eval_C] at h
-  linear_combination h
 
 section Planes
 

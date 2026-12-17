@@ -123,7 +123,7 @@ theorem StarLift.exists_partC (hu : StarLift B z u) (h : Setting J Q B) (hz : Fo
     exact ⟨fun hx => ⟨hx.1, hx.2.2⟩, fun hx => ⟨hx.1, Subgroup.mem_map_of_mem _ hx.1, hx.2⟩⟩
   rw [hinf, hinf] at hP'
   refine ⟨T, hTB, huT, ⟨_, hzT, rfl⟩, L, hL, hP', ?_⟩
-  rw [sylow_image_two_rank_eq]
+  rw [ComponentClassification.InvolutionGeneratedSubgroup.sylow_rank_eq]
   exact hu.rank
 
 structure MaximalStarLift (B : Subgroup J) (z u : J) : Prop extends StarLift B z u where

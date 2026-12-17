@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.E1Sec7Two
 public import CFSG.Quasithin.Background.B6Basic
 public import CFSG.Quasithin.Background.E1Param
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -49,7 +51,7 @@ theorem inEFor_of_quotient_of_minParabolic {T M Y : Subgroup Q} [Y.Normal]
     refine iSup₂_le fun B hB => iSup_le fun hBT => iSup₂_le fun K hK => ?_
     obtain ⟨A₀, hA₀, rfl⟩ := hB
     obtain ⟨n, hn, hnA⟩ := exists_mem_conj_le_of_map_le hT
-      (isPGroup_of_isElemAbelian (hΩ.isElemAbelian A₀ hA₀)) hBT
+      (IsElemAbelian.isPGroup (hΩ.isElemAbelian A₀ hA₀)) hBT
     have hAΩ : conjSub n A₀ ∈ Ω := hΩ.conj A₀ hA₀ n (Subgroup.mem_top n)
     have hAT : conjSub n A₀ ≤ T := by
       intro y hy
@@ -124,7 +126,7 @@ theorem inEFor_of_quotient_of_minParabolic {T M Y : Subgroup Q} [Y.Normal]
   have hfr := B6.frattini_two le_top (fun x _ => hPn x) hSyl
   have hTPn : ⊤ ⊓ Subgroup.normalizer ((T ⊓ P : Subgroup Q) : Set Q) = ⊤ := by
     refine h.eq_of_not_le (le_inf le_top fun t ht =>
-      mem_normalizer_inf (Subgroup.le_normalizer ht) (hPn t)) le_top ?_
+      mem_normalizer_inf_of_mem (Subgroup.le_normalizer ht) (hPn t)) le_top ?_
     intro hle
     have : (⊤ : Subgroup Q) ≤ M := hfr.trans (sup_le hPM hle)
     exact absurd (lt_of_le_of_lt this hMtop) (lt_irrefl _)
@@ -133,7 +135,7 @@ theorem inEFor_of_quotient_of_minParabolic {T M Y : Subgroup Q} [Y.Normal]
   have hΩP : ∀ A ∈ Ω, A ≤ T ⊓ P := by
     intro A hA
     obtain ⟨S, hS, hAS⟩ := exists_isSylowIn_ge 2 (le_top : A ≤ ⊤)
-      (isPGroup_of_isElemAbelian (hΩ.isElemAbelian A hA))
+      (IsElemAbelian.isPGroup (hΩ.isElemAbelian A hA))
     obtain ⟨g, -, hgS⟩ := B6.isSylowTwoOf_exists_conj hT hS
     have hA' : conjSub g⁻¹ A ∈ Ω := hΩ.conj A hA g⁻¹ (Subgroup.mem_top _)
     have hA'T : conjSub g⁻¹ A ≤ T := by

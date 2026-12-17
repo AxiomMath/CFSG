@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S143VQ8
 public import CFSG.Quasithin.EmptyFaithful.S143VAut
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -89,7 +93,7 @@ theorem isQ8Sq_of_plus (hd : Module.finrank (ZMod 2) D.V = 4)
     rw [hQ]
     exact S1417.isPlus_comp θ.symm (qtilde_isPlusType h hZU D hd hplus)
   have hcard : Nat.card (Multiplicative D.V) = 16 := by
-    rw [Nat.card_congr Multiplicative.toAdd, natCard_eq_two_pow_finrank, hd]
+    rw [Nat.card_congr Multiplicative.toAdd, ONan.natCard_space, hd]
     norm_num
   obtain ⟨U₁, U₂, hinf, hsup, φ₁, φ₂, hQd⟩ :=
     S153.exists_decomposition_of_plusType (mulV_self D) hcard hQf hQn hQp
@@ -126,10 +130,10 @@ theorem isQ8Sq_of_plus (hd : Module.finrank (ZMod 2) D.V = 4)
     rfl
   have hU₁ : Nat.card U₁ = 4 := by
     rw [Nat.card_congr φ₁.toEquiv]
-    exact S1417.card_F2sq
+    exact card_vec2
   have hU₂ : Nat.card U₂ = 4 := by
     rw [Nat.card_congr φ₂.toEquiv]
-    exact S1417.card_F2sq
+    exact card_vec2
   have hsq_ne : ∀ x : ↥(uOfL22 T M), piU D x ≠ 1 → (piU D x ∈ U₁ ∨ piU D x ∈ U₂) →
       x ^ 2 ≠ 1 := by
     intro x hne hmem hx2
@@ -156,7 +160,7 @@ theorem isQ8Sq_of_plus (hd : Module.finrank (ZMod 2) D.V = 4)
         rw [toAdd_mul]
         show qhat D (D.π (a : G) + D.π (b : G)) + _ + _ = _
         rw [qhat_add h hZU D]
-        exact zmod_two_aux _ _ _
+        exact zmod_key1 _ _ _
       rw [← e]
       exact hpol'
     have hc : (a : G) * b * (a : G)⁻¹ * (b : G)⁻¹ = 1 := (D.B_spec _ a.2 _ b.2).mp hB

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatDefs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10SpHigh
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516LeafSp4C
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -15,10 +16,6 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 namespace PSpFive
 
 open CFSG.ComponentClassification.CatLeafProof.X10Sp
-
-private theorem card_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
 
 private theorem false_of_five_model {X : Type} [Group X] {t : StatedLieTag} {m e : ℕ}
     (ht : t = .PSL ∨ t = .PSU ∨ t = .PSp) (hm : m ≠ 0) (h3 : 3 ≤ lieSylowExponent t m)
@@ -62,14 +59,14 @@ theorem false_of_a5_high {K : Type} [Field K] [Finite K] {n f : ℕ} (hK : Nat.c
     exact h
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hs : IsSimpleGroup (L ⧸ pPrimeCore 2 L) := eA.isSimpleGroup
-  have hZO : center L = pPrimeCore 2 L := GSThmB.X10Rec.center_eq_pPrimeCore hq hs
+  have hZO : center L = pPrimeCore 2 L := GSThmB.QPUCl.center_eq_pPrimeCore_of_simple hq hs
   have hZ : ∀ z ∈ L, (∀ y ∈ L, z * y = y * z) → z * z = 1 → z = 1 := by
     intro z hzL hzc hzz
     exact congrArg Subtype.val (eq_one_of_mem_center hZO (z := ⟨z, hzL⟩)
       (mem_center_iff.2 fun y => Subtype.ext (hzc y y.2).symm) (Subtype.ext hzz))
   have hcard : Nat.card (L ⧸ center L) = 60 :=
     (Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hZO).toEquiv).trans
-      ((Nat.card_congr eA.toEquiv).trans card_alt_five)
+      ((Nat.card_congr eA.toEquiv).trans card_alternatingGroup_fin_five)
   rcases fixed_component_models hp hp2 hK hadm hn hα2 hα1 ⟨hq, hsub⟩ hZ with
     ⟨hd, h⟩ | ⟨hd, h⟩ | ⟨he, hd, h⟩ | ⟨_, -, hd, h⟩
   · exact false_of_five_model (Or.inl rfl) (by omega) (three_le_psl hn) hd.2.1 hcard h
@@ -124,7 +121,7 @@ theorem psp4_f {K : Type} [Field K] [Finite K] {f : ℕ} (hf : 1 ≤ f) (hK : Na
   have hnt : Nontrivial (M ⧸ pPrimeCore 2 M) := (eA.isSimpleGroup).toNontrivial
   have hcardM : Nat.card M = 60 * Nat.card (pPrimeCore 2 M) := by
     rw [card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 M), Nat.card_congr eA.toEquiv,
-      card_alt_five]
+      card_alternatingGroup_fin_five]
   rcases GSThmB.Pump516.psp4_fixed_cases (p := 5) (by norm_num) (by norm_num) hf hK h5 hα2 hα1 hMX
       hM with ⟨hO, hc⟩ | ⟨hs, hc⟩ | ⟨hs, hc⟩ | ⟨hs, k, hk, hc⟩
   · exfalso

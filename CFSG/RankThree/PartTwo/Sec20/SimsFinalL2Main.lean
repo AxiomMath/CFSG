@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec20.SimsFinalL2Torus
 public import CFSG.RankThree.PartTwo.Sec20.SimsFinalL2KFact
 public import CFSG.RankThree.PartTwo.Sec20.SimsFinalL2Cons
 import CFSG.RankThree.PartTwo.Sec20.Item20Res6ProofTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -50,7 +52,7 @@ theorem step204FinalL2CYcThreePrime_of (h1812 : Sec18.Item181_2) (h1841 : Sec18.
   have hcK : c ∈ K := self_mem_normalClosureIn M c
   have hcY : c ∈ Y := hKY hcK
   have h𝒥W : 𝒥 ≤ W := inf_le_left.trans hYW
-  have hWO : W ≤ Subgroup.normalizer (O : Set G) := Res6.le_normalizer_inSubgroup_pPrimeCore 3 W
+  have hWO : W ≤ Subgroup.normalizer (O : Set G) := Late.le_normalizer_inSubgroup_pPrimeCore 3 W
   have hO3 : Nat.Coprime 3 (Nat.card O) := Res6.coprime_card_inSubgroup_pPrimeCore 3 W
   have hker : ∀ w : ↥W, π w = 1 ↔ (w : G) ∈ O := by
     intro w
@@ -64,10 +66,10 @@ theorem step204FinalL2CYcThreePrime_of (h1812 : Sec18.Item181_2) (h1841 : Sec18.
   have hTR : T ≤ Subgroup.normalizer (R : Set G) :=
     le_sup_right.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)
   have hTO : T ≤ Subgroup.normalizer (O : Set G) := fun t ht =>
-    Res6.normalizer_le_normalizer_inSubgroup_pPrimeCore 3 W
-      (Res6.mem_normalizer_sup (hTY ht) (hTR ht))
+    Sec18.Item189O3Proof.normalizer_le_normalizer_inSubgroup_pPrimeCore 3 W
+      (mem_normalizer_sup_of_mem (hTY ht) (hTR ht))
   have hTC𝒥 : ∀ t ∈ T ⊓ Cc, t ∈ Subgroup.normalizer (𝒥 : Set G) := fun t ht =>
-    mem_normalizer_inf_of_mem (hTY ht.1) (Subgroup.le_normalizer ht.2)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hTY ht.1) (Subgroup.le_normalizer ht.2)
   have hφmem : ∀ k : ↥K, π ⟨k, hKW k.2⟩ ∈ yAlpha M X T c := fun k =>
     ⟨⟨k, hKW k.2⟩, Subgroup.mem_subgroupOf.mpr (hKY k.2), rfl⟩
   let φ : ↥K →* ↥(yAlpha M X T c) :=
@@ -147,7 +149,7 @@ theorem step204FinalL2CYcThreePrime_of (h1812 : Sec18.Item181_2) (h1841 : Sec18.
     Subgroup.mem_subgroupOf.mpr (hOcJ₁ (Subgroup.mem_subgroupOf.mp hx))
   have hOmJm : Om ≤ Jm := Subgroup.map_mono hOcJ₁'
   have hJ₁Oc : ∀ s ∈ J₁, s ∈ Subgroup.normalizer (Oc : Set G) := fun s hs =>
-    mem_normalizer_inf_of_mem (Subgroup.le_normalizer (hJ₁𝒥 hs)) (hWO (h𝒥W (hJ₁𝒥 hs)))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hJ₁𝒥 hs)) (hWO (h𝒥W (hJ₁𝒥 hs)))
   have hJmN : Jm ≤ Subgroup.normalizer (Om : Set _) := by
     rintro _ ⟨s, hs, rfl⟩
     exact SimsFinalL2.rho_mem_normalizer_map (hJ₁Oc s (Subgroup.mem_subgroupOf.mp hs))
@@ -171,7 +173,7 @@ theorem step204FinalL2CYcThreePrime_of (h1812 : Sec18.Item181_2) (h1841 : Sec18.
     obtain ⟨t, ht, htN, hqt⟩ := hQρ q hq
     rw [hqt]
     exact SimsFinalL2.rho_mem_normalizer_map
-      (mem_normalizer_inf_of_mem (hTC𝒥 t (hTcN t ht)) (hTO (hTcN t ht).1))
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hTC𝒥 t (hTcN t ht)) (hTO (hTcN t ht).1))
   have hOm3 : Nat.Coprime (Nat.card Om) 3 := by
     have h1 : Nat.card Om ∣ Nat.card O := by
       refine (Subgroup.card_map_dvd (H := Oc.subgroupOf NL) ρ).trans ?_

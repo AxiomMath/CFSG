@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec11.Item1117ResProofSwap
 import CFSG.RankThree.PartTwo.Sec11.Item1119Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item1118StepsProofSylow
 public import CFSG.RankThree.PartTwo.Sec11.Item119Used
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -106,7 +108,7 @@ theorem isSylowOf_inf_of_swap (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h113 : I
     have hzc : z ∈ Subgroup.centralizer ({c} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.mpr
         ((Subgroup.mem_centralizer_iff.mp hz c h.mem_A).symm)
-    rw [GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers] at hzc
+    rw [centralizer_singleton_eq_centralizer_zpowers] at hzc
     exact Subgroup.centralizer_le_normalizer _ hzc
   have hNCA : Subgroup.normalizer (Subgroup.zpowers c : Set G) ⊓
       Subgroup.normalizer (A : Set G) ≤ Subgroup.normalizer (CA : Set G) := by
@@ -135,10 +137,10 @@ theorem isSylowOf_inf_of_swap (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h113 : I
   have hgxc : g * x ^ n ∉ T ⊓ CA := by
     intro hm
     have hxc : x * c = c * x := Subgroup.mem_centralizer_singleton_iff.mp
-      (Item1117Proof.R_le_centralizer_c h (Item1116Proof.mem_R h).2.1)
+      (Item1119Proof.R_le_centralizer_c h (Item1116Proof.mem_R h).2.1)
     have h1 := Subgroup.mem_centralizer_iff.mp hm.2 c h.mem_A
     apply h.g_not_mem
-    apply Sec10.mem_normalizer_zpowers_of_conj_mem
+    apply mem_normalizer_zpowers
     have e1 : g * c * g⁻¹ = (g * x ^ n) * c * (g * x ^ n)⁻¹ := by
       have := (Commute.pow_left hxc n).eq
       calc g * c * g⁻¹ = g * (x ^ n * c * (x ^ n)⁻¹) * g⁻¹ := by
@@ -153,7 +155,7 @@ theorem isSylowOf_inf_of_swap (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h113 : I
   have hgoal : Nat.card R' ≤ Nat.card T := by omega
   have hTN : T ≤ Subgroup.normalizer (Subgroup.zpowers e : Set G) := by
     refine inf_le_right.trans ?_
-    rw [GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers]
+    rw [centralizer_singleton_eq_centralizer_zpowers]
     exact Subgroup.centralizer_le_normalizer _
   exact Item1117StepsProof.isSylowOf_of_card_le hTN (h.isPGroup_sec11P.to_le inf_le_left)
     hstd.isSylowOf hgoal
@@ -294,7 +296,7 @@ theorem gap1117NotActXNormal_of_res6 (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8)
       rw [Subgroup.closure_le]
       rintro y (rfl | rfl)
       · exact Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_singleton_iff.mp
-          (Item1117Proof.R_le_centralizer_c h (Item1116Proof.mem_R h).2.1)).symm
+          (Item1119Proof.R_le_centralizer_c h (Item1116Proof.mem_R h).2.1)).symm
       · exact Subgroup.mem_centralizer_singleton_iff.mpr (Item1117Proof.commute_d_x h)
     exact (Subgroup.mem_centralizer_singleton_iff.mp (hle hv)).symm
   obtain ⟨Yv, hYv, hKYv⟩ := exists_mem_thetaComponentsAt_sec11K_le h45 h48 h.toSec11Std h.inf_eq
@@ -305,7 +307,7 @@ theorem gap1117NotActXNormal_of_res6 (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8)
         Item1117Proof.exists_sec11Std_swap h45 h48 h97 h118 h1016 h hvA hvcd hYv hKYv hf
       have hC := isSylowOf_inf_of_swap h45 h97 h113 h117 h119 h hsc hrs hvA hvcd hYv hKYv hstd
       refine isSylowOf_top_of_canonical h45 h117 h hsc hrs hgx3 hPP hvA hcan hxv ?_ hC
-      rw [GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers]
+      rw [centralizer_singleton_eq_centralizer_zpowers]
       exact Subgroup.centralizer_le_normalizer _
     · have hx9 : orderOf x = 9 := by
         by_contra hx9

@@ -4,6 +4,10 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtKFComp
 public import CFSG.RankThree.PartOne.S11d.OutCentral
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.Quasithin.Background.A1bPGroups
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -78,7 +82,7 @@ theorem exists_noncentral_order_three {C : Subgroup H} (hC : IsQuasisimple ↥C)
     intro c
     exact Subtype.ext (hcon c c.2).symm
   have ha'3 : a' ^ 3 = 1 := Subtype.ext (by simpa using ha3)
-  obtain ⟨P, hP⟩ := (isPGroup_zpowers_of_cube ha'3).exists_le_sylow
+  obtain ⟨P, hP⟩ := (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three ha'3).exists_le_sylow
   have hrank : CFSG.pRank 3 ↥C ≤ 1 := by
     rw [CFSG.SectionRank.pRank_eq_open_pRank_top, pRank_top_subtype (p := 3) C]
     exact h1.le
@@ -133,13 +137,6 @@ theorem exists_elemAbelian_twentySeven {S₁ S₂ S₃ : Subgroup H} {a₁ a₂ 
     CFSG.RankThree.PartTwo.Sec5.isElemAbelian_sup_zpowers hE₂ hnot₃ h₃ hyA₃
   exact ⟨_, hE₃, by rw [hE₃card, hE₂card, hE₁card]⟩
 
-omit [Finite H] in
-theorem conj_comm {x y : H} (b : H) (h : x * y = y * x) :
-    (b * x * b⁻¹) * (b * y * b⁻¹) = (b * y * b⁻¹) * (b * x * b⁻¹) := by
-  have h1 : (b * x * b⁻¹) * (b * y * b⁻¹) = b * (x * y) * b⁻¹ := by group
-  have h2 : (b * y * b⁻¹) * (b * x * b⁻¹) = b * (y * x) * b⁻¹ := by group
-  rw [h1, h2, h]
-
 theorem three_le_pRank_of_moved {C : Subgroup H} (hC : IsComponent C) {b : H} (hb3 : b ^ 3 = 1)
     (hbN : b ∉ Subgroup.normalizer (C : Set H)) {a : H} (haC : a ∈ C) (ha3 : a ^ 3 = 1)
     (hnc : ∃ c ∈ C, a * c ≠ c * a) : 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup H) := by
@@ -147,7 +144,7 @@ theorem three_le_pRank_of_moved {C : Subgroup H} (hC : IsComponent C) {b : H} (h
   have hb3' : b * b * b = 1 := by rw [← pow_three']; exact hb3
   have hbb : b * b * b⁻¹ * b⁻¹ * b = b := by group
   have h12 : ∀ x ∈ C, ∀ y ∈ C.map (MulAut.conj b).toMonoidHom, x * y = y * x := by
-    rcases distinct_components_commute hC (isComponent_conj hC b) with heq | hcomm
+    rcases distinct_components_commute hC (CGT.PushingUpLit.CGT6.isComponent_map_conj hC b) with heq | hcomm
     · exfalso
       apply hbN
       rw [Subgroup.mem_normalizer_iff]
@@ -178,7 +175,7 @@ theorem three_le_pRank_of_moved {C : Subgroup H} (hC : IsComponent C) {b : H} (h
   have h13 : ∀ x ∈ C, ∀ y ∈ S₃, x * y = y * x := by
     rintro x hx _ ⟨c', hc', rfl⟩
     have h := h12 c' hc' _ (mem₂ x hx)
-    have h' := conj_comm b⁻¹ h
+    have h' := commute_conj b⁻¹ h
     have e1 : b⁻¹ * c' * b⁻¹⁻¹ = b⁻¹ * c' * b := by simp
     have e2 : b⁻¹ * (b * x * b⁻¹) * b⁻¹⁻¹ = x := by group
     rw [e2, e1] at h'
@@ -188,7 +185,7 @@ theorem three_le_pRank_of_moved {C : Subgroup H} (hC : IsComponent C) {b : H} (h
   have h23 : ∀ x ∈ S₂, ∀ y ∈ S₃, x * y = y * x := by
     rintro _ ⟨c, hc, rfl⟩ _ ⟨c', hc', rfl⟩
     have h := h12 c hc _ (mem₂ c' hc')
-    have h' := conj_comm b h
+    have h' := commute_conj b h
     have e : b * (b * c' * b⁻¹) * b⁻¹ = b⁻¹ * c' * b := by
       have : b * (b * c' * b⁻¹) * b⁻¹ = (b * b) * c' * (b * b)⁻¹ := by group
       rw [this, hbb]
@@ -215,7 +212,7 @@ theorem three_le_pRank_of_moved {C : Subgroup H} (hC : IsComponent C) {b : H} (h
   obtain ⟨E, hE, hEcard⟩ := exists_elemAbelian_twentySeven (S₁ := C) (S₂ := S₂) (S₃ := S₃)
     (a₁ := a) (a₂ := b * a * b⁻¹) (a₃ := b⁻¹ * a * b) h12 h13 h23 haC (mem₂ a haC) (mem₃ a haC)
     ha3 (hcubeconj b) (by simpa using hcubeconj b⁻¹) hne1 hn₂ hn₃
-  exact CFSG.RankThree.PartTwo.Sec5.le_pRank_of_elemAbelian Nat.prime_three (le_top : E ≤ ⊤) hE
+  exact HardMathSupport.Solomon.Proving.le_pRank_of Nat.prime_three (le_top : E ≤ ⊤) hE
     (by rw [hEcard]; norm_num)
 
 end CFSG.Quasithin.SBd19F

@@ -2,8 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinE4tCheck
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4O8D
-public import Certificates.Certificate294002
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4Check
+import Certificates.Kernel.OmegaEight.Quat125Cert
+public import Certificates.Kernel.OmegaEight.E4O8MembersGlue
 
 public section
 
@@ -25,7 +26,7 @@ theorem twinT_fin
   rw [hkJ] at ht
   have htk : t = wsP.getD k 1 * sc * (wsP.getD k 1)⁻¹ := ((hsc.conj (wsP.getD k 1)).eq ht).symm
   have hchk : tCheckA 360 (L0A ()) (xA 0) (u0A ()) (v0A ()) (wsA ()) = true :=
-    Certificates.certificate294002
+    CertificateChecks.KernelO8.tcheck_k
   rw [tCheckA_eq forall₂_L0 u0_spec.1 v0_spec.1 (rep_main (by norm_num)) forall₂_ws,
     ← hsc2] at hchk
   have hrel : relevantT L0P sc u0 v0 (wsP.getD k 1 * sc * (wsP.getD k 1)⁻¹) = true := by
@@ -34,7 +35,7 @@ theorem twinT_fin
     refine ⟨hst.symm, ?_⟩
     rw [Bool.eq_false_iff]
     intro hn
-    exact hne (conjSub_eq_of_norms mem_K0_iff hn)
+    exact hne (conjSub_eq_of_norms CertificateChecks.KernelO8.Q125.q125c_K0_iff hn)
   obtain ⟨l, hl, hgood⟩ := exists_good_of_tCheck hchk hk hrel
   rw [← htk] at hgood
   exact ⟨wsP.getD l 1, ws_mem l, goodWit_spec hgood⟩

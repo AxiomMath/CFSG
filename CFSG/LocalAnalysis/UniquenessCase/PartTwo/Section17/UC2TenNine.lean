@@ -23,7 +23,7 @@ theorem v0_eq_bot_of_uc2_10_9_of_normal {D : Data G}
   by_contra hV₀
   have hLU : L ≤ centralizer (D.U : Set G) :=
     commutator_U_eq_bot_of_uniqueMax hV hV₀ hL hLN hUL
-  have hZU : D.Z ≤ D.U := UC22.uc22main1_Z_le_U D
+  have hZU : D.Z ≤ D.U := Data.Z_le_U D
   have hcent : B ≤ centralizer (D.Z : Set G) :=
     hBL.trans (hLU.trans (Subgroup.centralizer_le hZU))
   exact hV₀ (v0_eq_bot_of_uc2_10_9 h109 hV hs hp hdvd

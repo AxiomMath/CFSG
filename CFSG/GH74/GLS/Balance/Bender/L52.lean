@@ -11,12 +11,6 @@ namespace CFSG.GH74.GLS.Balance
 open Subgroup CFSG CFSG.GH74.GLS CFSG.GH74.GLS.Balance.BenderExt
 open scoped commutatorElement
 
-theorem commute_of_mem_conjugate {H : Type*} [Group H] {A : Subgroup H} (g : H)
-    (hA : ∀ s ∈ A, ∀ t ∈ A, s * t = t * s) :
-    ∀ x ∈ conjugate A g, ∀ y ∈ conjugate A g, x * y = y * x := by
-  rintro _ ⟨s, hs, rfl⟩ _ ⟨t, ht, rfl⟩
-  rw [← map_mul, ← map_mul, hA s hs t ht]
-
 theorem bender_l52iii (p : ℕ) [Fact p.Prime] : BenderL52iii p := by
   intro H _ _ K hK hK1 hmin
   have hp : p.Prime := Fact.out

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.T2NegCfgThreeMat
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -19,7 +20,7 @@ private theorem sdwK_aux_setup {X : Type} [Group X] {K : Subgroup X} {p n : ℕ}
   have hodd : Odd (Nat.card F) := by
     rw [hF]
     exact (hp.odd_of_ne_two hp2).pow
-  refine ⟨F, iF, iFin, hF, ?_, hodd, T2.two_ne_zero_of_odd_card hodd,
+  refine ⟨F, iF, iFin, hF, ?_, hodd, two_ne_zero_of_odd_card' hodd,
     ⟨e₀.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 F).symm⟩⟩
   have : Fintype F := Fintype.ofFinite F
   have h := Nat.cast_card_eq_zero F
@@ -41,32 +42,9 @@ private theorem sdwK_aux_transvection_pow {F : Type} [Field F] {p : ℕ} (h0 : (
       ring
   rw [hpow p, h0, zero_mul, Matrix.SpecialLinearGroup.transvection_coeff_zero]
 
-private theorem sdwK_aux_negOne_ne_one {F : Type} [Field F] (h2 : (2 : F) ≠ 0) :
-    T2.negOne F ≠ 1 := by
-  intro h
-  have h' := congrArg
-    (fun A : Matrix.SpecialLinearGroup (Fin 2) F => (A : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  simp at h'
-  apply h2
-  linear_combination -h'
-
-private theorem sdwK_aux_negOne_sq {F : Type} [Field F] : T2.negOne F * T2.negOne F = 1 := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, T2.coe_negOne]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-
-private theorem sdwK_aux_exists_unit {F : Type} [Field F] [Finite F] (h4 : 4 ≤ Nat.card F) :
-    ∃ a : F, a ≠ 0 ∧ a ^ 2 ≠ 1 := by
-  obtain ⟨x, hx⟩ : IsCyclic Fˣ := by infer_instance
-  refine ⟨x, Units.ne_zero x, fun h ↦ ?_⟩
-  grw [Nat.card_eq_card_units_add_one F, ← orderOf_eq_card_of_forall_mem_zpowers hx,
-    orderOf_le_of_pow_eq_one zero_lt_two (Units.ext <| by simpa using h)] at h4
-  omega
-
 private theorem sdwK_aux_perfect {F : Type} [Field F] [Finite F] (h4 : 4 ≤ Nat.card F) :
     Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) F) := by
-  obtain ⟨a, ha, hasq⟩ := sdwK_aux_exists_unit h4
+  obtain ⟨a, ha, hasq⟩ := exists_ne_zero_sq_ne_one h4
   exact ⟨Matrix.SL2.commutator_eq_top ha hasq⟩
 
 theorem sdwK_hom_two_group {X : Type} [Group X] {K : Subgroup X} {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -107,9 +85,9 @@ theorem sdwK_quaternion_pair {X : Type} [Group X] {K : Subgroup X} {p n : ℕ} (
     have h := orderOf_eq_prime_pow (p := 2) (n := 1) (x := W) ?_ ?_
     · simpa using h
     · rw [pow_one, hW2]
-      exact sdwK_aux_negOne_ne_one h2
+      exact T2.negOne_ne_one h2
     · rw [show 2 ^ (1 + 1) = 2 * 2 by norm_num, pow_mul, hW2, pow_two]
-      exact sdwK_aux_negOne_sq
+      exact T2.negOne_mul_self
   refine ⟨(e.symm W : ↥K), (e.symm V : ↥K), (e.symm W).2, (e.symm V).2, ?_, ?_, ?_⟩
   · rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq]
     exact hordW

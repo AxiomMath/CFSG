@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecAT1Fix
 public import CFSG.Quasithin.Vol2.Ch10SecAT1Trans
 public import CFSG.Quasithin.Vol2.Ch10SecC9S4e
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -32,8 +36,8 @@ theorem le_of_case_one (hyp : Hyp10 G T L I) {n : ℕ} (h1 : Case10_1_1One T L I
       have h1' : (⟨1, (fsuUL T L I).one_mem⟩ : ↥(fsuUL T L I)) = 1 := rfl
       rw [h1', map_one, ← ofAdd_toAdd (nc.β z), hz]
       rfl
-    obtain ⟨A, hA⟩ := SecA.exists_SL_mulVec_single_eq hβy
-    obtain ⟨B, hB⟩ := SecA.exists_SL_mulVec_single_eq hz
+    obtain ⟨A, hA⟩ := exists_SL_mulVec_single_eq hβy
+    obtain ⟨B, hB⟩ := exists_SL_mulVec_single_eq hz
     obtain ⟨g, hg, hgγ⟩ := Subgroup.mem_map.mp (nc.eρ (B * A⁻¹)).2
     have hgL : (g : G) ∈ L := Subgroup.mem_subgroupOf.mp hg
     have hy'V : (g : G) * y * (g : G)⁻¹ ∈ fsuUL T L I :=
@@ -43,7 +47,7 @@ theorem le_of_case_one (hyp : Hyp10 G T L I) {n : ℕ} (h1 : Case10_1_1One T L I
         ((nc.eρ (B * A⁻¹) : ↥(autOn L (fsuUL T L I))) : MulAut ↥(fsuUL T L I)) ⟨y, hyV⟩ := by
       apply Subtype.ext
       rw [← hgγ]
-      exact (coe_conjAct_apply _ g ⟨y, hyV⟩).symm
+      exact (M22F.conjAct_apply_m22f _ g ⟨y, hyV⟩).symm
     rw [he, nc.equivariant]
     apply Multiplicative.toAdd.injective
     rw [toAdd_ofAdd, ← hA, Matrix.SpecialLinearGroup.coe_mul, Matrix.mulVec_mulVec,
@@ -90,9 +94,9 @@ theorem fsuUL_le_VI (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
   have hTwVI : Tw ≤ Subgroup.normalizer (VI T L I J w : Set G) :=
     le_sup_right.trans (le_normalizer_VI T L I J w)
   have hLY : L ≤ Subgroup.normalizer ((VI T L I J w ⊓ fsuUL T L I : Subgroup G) : Set G) :=
-    fun l hl => mem_normalizer_inf' (hLVI hl) (le_normalizer_fsuUL T L I hl)
+    fun l hl => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLVI hl) (le_normalizer_fsuUL T L I hl)
   have hTwY : Tw ≤ Subgroup.normalizer ((VI T L I J w ⊓ fsuUL T L I : Subgroup G) : Set G) :=
-    fun s hs => mem_normalizer_inf' (hTwVI hs) (hTwV1 hs)
+    fun s hs => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hTwVI hs) (hTwV1 hs)
   have hfix : fsuUL T L I ⊓ Subgroup.centralizer (Tw : Set G) ≤
       VI T L I J w ⊓ fsuUL T L I := le_inf (le_conjClosure _ _) inf_le_left
   by_cases hC : cV1 T L I = ⊥

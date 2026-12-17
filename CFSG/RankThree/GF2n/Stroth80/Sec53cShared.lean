@@ -90,7 +90,7 @@ theorem sec52a_comm_of_decomp (hc : Ctx M Q Z B) {n : ℕ} {t r : G}
   have hQ₁N : QB B ⊓ W ≤ Subgroup.normalizer (V : Set G) :=
     ((inf_le_right : QB B ⊓ W ≤ W).trans (inf_le_left : W ≤ Q)).trans hQN
   have hZBV : (Z ⊔ B : Subgroup G) ≤ V :=
-    sup_le sec39_Z_le_Vt (hc.B_le_Vt ht)
+    sup_le aux_Z_le_Vt (hc.B_le_Vt ht)
   have heasyB : ⁅QB B ⊓ W, LB M Q B ⊓ N⁆ ≤ V := by
     refine Subgroup.commutator_le.mpr fun a ha l hl => ?_
     have hla : ⁅l, a⁆ ∈ (Z ⊔ B : Subgroup G) :=
@@ -105,7 +105,7 @@ theorem sec52a_comm_of_decomp (hc : Ctx M Q Z B) {n : ℕ} {t r : G}
       (le_sup_left : conjSubgroup r B ≤ conjSubgroup r B ⊔ Z).trans
         (hc.conj_Rt_le_Vt ht hr)
     have hZCV : (Z ⊔ conjSubgroup r B : Subgroup G) ≤ V :=
-      sup_le sec39_Z_le_Vt hCV
+      sup_le aux_Z_le_Vt hCV
     rw [← commutatorElement_inv]
     exact V.inv_mem (hZCV hla)
   exact sec5_commutator_le_of_decomp hdec hprod heasyB hboxB hboxC heasyC hQ₁N hAN

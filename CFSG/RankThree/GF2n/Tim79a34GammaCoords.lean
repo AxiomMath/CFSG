@@ -7,6 +7,10 @@ public import CFSG.RankThree.GF2n.Tim79a34CXW
 public import CFSG.RankThree.GF2n.Tim79a34GammaGroup
 public import CFSG.RankThree.GF2n.Tim79a34GammaSp
 public import CFSG.RankThree.GF2n.Tim79a34NatMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -91,9 +95,6 @@ theorem psi_injective {u v : Fin n ⊕ Fin n → GaloisField 2 1}
 omit [Finite G] in
 theorem psi_zero : ((Additive.toMul (ψ 0) : ↥(wOf V H)) : G) = 1 := by
   simp
-
-omit [Finite G] in
-theorem gf2_add_self (x : GaloisField 2 1) : x + x = 0 := CharTwo.add_self_eq_zero x
 
 omit [Finite G] in
 theorem gf2_vec_add_self (x : Fin n ⊕ Fin n → GaloisField 2 1) : x + x = 0 := by
@@ -186,7 +187,7 @@ theorem mul_self_eq_one_of_comm_psi_mem (h11a : Lemma11aStatement)
     rw [h1, psi_zero]
   obtain ⟨ν, hν⟩ : ∃ ν : GaloisField 2 1, u = ν • a := by
     rw [hcomm] at h
-    rcases l12_two_elt hVWcard haK haG1 _ h with h1 | h1
+    rcases OddStandard.Harada75.eq_one_or_eq_of_card_two hVWcard haK haG1 _ h with h1 | h1
     · rw [← psi_zero (ψ := ψ)] at h1
       have h0 := psi_injective h1
       refine ⟨μ, ?_⟩
@@ -280,12 +281,12 @@ theorem commute_aG_of_mem_M (h11b : Lemma11bStatement) (cfg : GCfg M V Q P H Φ 
       ((Additive.toMul (ψ a) : ↥(wOf V H)) : G) * m := by
   have hc : MinCex M V Q P H := cfg.hyp.setup.mc.toMinCex
   obtain ⟨hcomm', -, -⟩ := h11b G M V Q P H cfg.hyp cfg.centre cfg.iw
-  have hconjK := l12_conj_comm hc.M_le_normalizer_P
+  have hconjK := bigDirect_conj_mem_commutator hc.M_le_normalizer_P
   rw [hcomm'] at hconjK
   have hVWcard : Nat.card ↥(V ⊓ wOf V H) = 2 := cfg.hyp.module.trans cfg.hyp.q_two
   obtain ⟨haK, haG1⟩ := aG_mem_VW cfg
   have h1 := hconjK m hm _ haK
-  rcases l12_two_elt hVWcard haK haG1 _ h1 with h2 | h2
+  rcases OddStandard.Harada75.eq_one_or_eq_of_card_two hVWcard haK haG1 _ h1 with h2 | h2
   · exfalso
     apply haG1
     calc ((Additive.toMul (ψ a) : ↥(wOf V H)) : G)
@@ -297,7 +298,7 @@ theorem conj_eq_of_mem_VW (h11b : Lemma11bStatement) (cfg : GCfg M V Q P H Φ ψ
     {m : G} (hm : m ∈ M) {x : G} (hx : x ∈ V ⊓ wOf V H) : m * x * m⁻¹ = x := by
   have hVWcard : Nat.card ↥(V ⊓ wOf V H) = 2 := cfg.hyp.module.trans cfg.hyp.q_two
   obtain ⟨haK, haG1⟩ := aG_mem_VW cfg
-  rcases l12_two_elt hVWcard haK haG1 x hx with h | h
+  rcases OddStandard.Harada75.eq_one_or_eq_of_card_two hVWcard haK haG1 x hx with h | h
   · rw [h, mul_one, mul_inv_cancel]
   · rw [h, commute_aG_of_mem_M h11b cfg hm, mul_inv_cancel_right]
 
@@ -470,7 +471,7 @@ theorem conj_mem_W_of_commute (h11a : Lemma11aStatement) (h11c : Lemma11cStateme
   have hψv : ((Additive.toMul (ψ v) : ↥(wOf V H)) : G) = w := by
     rw [hv, AddEquiv.apply_symm_apply]
     rfl
-  rcases twl_gf2 (CaseM.spForm a v) with h0 | h1
+  rcases gf2_eq_zero_or_one (CaseM.spForm a v) with h0 | h1
   · exact hPW w (Subgroup.mem_inf.mpr ⟨hψv ▸ (hPiff v).mpr h0, hw⟩)
   ·
     have hsum : CaseM.spForm a (v + b) = 0 := by
@@ -524,7 +525,7 @@ theorem conjSubgroup_xOf_le (h11a : Lemma11aStatement) (cfg : GCfg M V Q P H Φ 
   have hgM : (x : G)⁻¹ * (c * h) ∈ M := hc.mem_M_of_commute haV haG1 hg
   have hgN : (x : G)⁻¹ * (c * h) ∈ Subgroup.normalizer (V : Set G) := by
     rw [hc.normalizer_eq]; exact hgM
-  have hVeq : conjSubgroup ((x : G)⁻¹ * (c * h)) V = V := conjSubgroup_eq_self_iff.mpr hgN
+  have hVeq : conjSubgroup ((x : G)⁻¹ * (c * h)) V = V := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hgN
   have hU : (conjSubgroup h V).map (MulAut.conj c).toMonoidHom = conjSubgroup (x : G) V := by
     have e1 : (conjSubgroup h V).map (MulAut.conj c).toMonoidHom =
         conjSubgroup c (conjSubgroup h V) := rfl
@@ -568,7 +569,7 @@ theorem conj_act_eq_trans (cfg : GCfg M V Q P H Φ ψ a T) (x : ↥(xOf V H)) {v
   obtain ⟨t, htT, htz⟩ := Subgroup.mem_map.mp hzV
   obtain ⟨c, hct⟩ := (cfg.trans.1 t).mp htT
   have hc1 : c = 1 := by
-    rcases twl_gf2 c with h0 | h1
+    rcases gf2_eq_zero_or_one c with h0 | h1
     · exfalso
       rw [h0, CFSG.Timmesfeld.Transvection.ModelRank.spTrans_zero] at hct
       have ht1 : t = 1 := SpExtras.mat_injective (by rw [hct, map_one])
@@ -632,7 +633,7 @@ theorem lmap_zero {q : G} (hq : ∀ w ∈ wOf V H, q * w * q⁻¹ ∈ wOf V H) :
 omit [Finite G] in
 theorem lmap_smul {q : G} (hq : ∀ w ∈ wOf V H, q * w * q⁻¹ ∈ wOf V H) (c : GaloisField 2 1)
     (v : Fin n ⊕ Fin n → GaloisField 2 1) : lmap ψ hq (c • v) = c • lmap ψ hq v := by
-  rcases twl_gf2 c with h | h
+  rcases gf2_eq_zero_or_one c with h | h
   · rw [h, zero_smul, zero_smul, lmap_zero]
   · rw [h, one_smul, one_smul]
 
@@ -860,7 +861,7 @@ theorem qRep_range_le_spRad (h11b : Lemma11bStatement) (cfg : GCfg M V Q P H Φ 
     intro n₁ hn₁ s hs
     rw [normalizer_eq_spLine cfg.ne cfg.trans] at hn₁
     obtain ⟨μ, hμ, hμa⟩ := hn₁
-    rw [tw_eq_one_of_card_two hF2 hμ, one_smul] at hμa
+    rw [eq_one_of_card_two hF2 hμ, one_smul] at hμa
     obtain ⟨x, hx⟩ := xToXbar_surjective hVH (Φ n₁)
     have hxn : Φ.symm (xToXbar hVH x) = n₁ := by rw [hx]; exact Φ.symm_apply_apply n₁
     have hxn' : Φ.symm (xToXbar hVH x⁻¹) = n₁⁻¹ := by rw [map_inv, map_inv, hxn]
@@ -990,23 +991,6 @@ theorem isMulCommutative_sup_of_commute {A B : Subgroup G}
     Subgroup.le_centralizer_iff.mpr (sup_le hAB hB)
   exact sup_le h1 h2
 
-omit [Finite G] in
-theorem conj_mem_commutator_of_normalizes {A B : Subgroup G} {m : G}
-    (hA : m ∈ Subgroup.normalizer (A : Set G)) (hB : m ∈ Subgroup.normalizer (B : Set G))
-    {z : G} (hz : z ∈ ⁅A, B⁆) : m * z * m⁻¹ ∈ ⁅A, B⁆ := by
-  have hle : ⁅A, B⁆ ≤ (⁅A, B⁆ : Subgroup G).comap (MulAut.conj m).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro x hx y hy
-    rw [Subgroup.mem_comap]
-    show m * ⁅x, y⁆ * m⁻¹ ∈ ⁅A, B⁆
-    have e : m * ⁅x, y⁆ * m⁻¹ = ⁅m * x * m⁻¹, m * y * m⁻¹⁆ := by
-      simp only [commutatorElement_def]
-      group
-    rw [e]
-    exact Subgroup.commutator_mem_commutator ((Subgroup.mem_normalizer_iff.mp hA x).mp hx)
-      ((Subgroup.mem_normalizer_iff.mp hB y).mp hy)
-  exact hle hz
-
 theorem mem_P_of_mem_W_Q (h11a : Lemma11aStatement) (h11b : Lemma11bStatement)
     (h11c : Lemma11cStatement) (cfg : GCfg M V Q P H Φ ψ a T) {c : G} (hcQ : c ∈ Q)
     (hcW : ∀ w ∈ wOf V H, c * w = w * c) (hcX : ∀ x ∈ xOf V H, ⁅x, c⁆ ∈ wOf V H)
@@ -1030,7 +1014,7 @@ theorem mem_P_of_mem_W_Q (h11a : Lemma11aStatement) (h11b : Lemma11bStatement)
     rw [hv, AddEquiv.apply_symm_apply]
     rfl
   have hv1 : CaseM.spForm a v = 1 := by
-    rcases twl_gf2 (CaseM.spForm a v) with h0 | h1
+    rcases gf2_eq_zero_or_one (CaseM.spForm a v) with h0 | h1
     · exact absurd (hψv ▸ (hPiff v).mpr h0) hwP
     · exact h1
   have hcov := (h11c G M V Q P H cfg.hyp cfg.centre cfg.iw Φ ψ cfg.nat a T cfg.ne cfg.trans
@@ -1089,7 +1073,7 @@ theorem mem_P_of_mem_W_Q (h11a : Lemma11aStatement) (h11b : Lemma11bStatement)
     have hmPW : ∀ y ∈ P ⊓ wOf V H, m * y * m⁻¹ ∈ P ⊓ wOf V H := by
       intro y hy
       rw [← hEq] at hy ⊢
-      exact conj_mem_commutator_of_normalizes (hPN m hm) (hQN m hm) hy
+      exact conj_mem_commutator_of_normalizer (hPN m hm) (hQN m hm) hy
     have hmap : (V ⊔ (P ⊓ wOf V H)).map (MulAut.conj m).toMonoidHom ≤ V ⊔ (P ⊓ wOf V H) := by
       rw [Subgroup.map_sup]
       refine sup_le_sup ?_ ?_
@@ -1130,7 +1114,7 @@ theorem mem_P_of_mem_W_Q (h11a : Lemma11aStatement) (h11b : Lemma11bStatement)
     Subgroup.mem_inf.mpr ⟨hUV ((le_sup_right : P ⊓ wOf V H ≤ U) hyP), (Additive.toMul (ψ y)).2⟩
   have hVWcard : Nat.card ↥(V ⊓ wOf V H) = 2 := cfg.hyp.module.trans cfg.hyp.q_two
   obtain ⟨haK, haG1⟩ := aG_mem_VW cfg
-  rcases l12_two_elt hVWcard haK haG1 _ hyV with h1 | h1
+  rcases OddStandard.Harada75.eq_one_or_eq_of_card_two hVWcard haK haG1 _ hyV with h1 | h1
   · apply hy0
     apply psi_injective (ψ := ψ)
     rw [h1, psi_zero]
@@ -1231,7 +1215,7 @@ theorem toVec_mem_VW (cfg : GCfg M V Q P H Φ ψ a T) {w : G} (hw : w ∈ V ⊓ 
     toVec ψ w = 0 ∨ toVec ψ w = a := by
   have hVWcard : Nat.card ↥(V ⊓ wOf V H) = 2 := cfg.hyp.module.trans cfg.hyp.q_two
   obtain ⟨haK, haG1⟩ := aG_mem_VW cfg
-  rcases l12_two_elt hVWcard haK haG1 w hw with h | h
+  rcases OddStandard.Harada75.eq_one_or_eq_of_card_two hVWcard haK haG1 w hw with h | h
   · left
     rw [h, ← psi_zero (ψ := ψ), toVec_psi]
   · right
@@ -1251,7 +1235,7 @@ theorem exists_V_mul_of_comm_psi_mem (h11a : Lemma11aStatement)
   obtain ⟨haK, haG1⟩ := aG_mem_VW cfg
   obtain ⟨ν, hν⟩ : ∃ ν : GaloisField 2 1, u = ν • a := by
     rw [hcomm] at h
-    rcases l12_two_elt hVWcard haK haG1 _ h with h1 | h1
+    rcases OddStandard.Harada75.eq_one_or_eq_of_card_two hVWcard haK haG1 _ h with h1 | h1
     · rw [← psi_zero (ψ := ψ)] at h1
       have h0 := psi_injective h1
       refine ⟨μ, ?_⟩

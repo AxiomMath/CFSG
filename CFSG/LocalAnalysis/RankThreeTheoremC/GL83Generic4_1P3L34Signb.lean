@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Perm.Sign
 public import Mathlib.GroupTheory.Index
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
 import Mathlib.GroupTheory.Perm.Cycle.Type
 import Mathlib.Algebra.GroupWithZero.Units.Fintype
 import Mathlib.Tactic.IntervalCases
@@ -16,7 +17,7 @@ open scoped commutatorElement
 variable {G : Type} [Group G]
 
 theorem l34Sign_sign_eq_neg_one {α : Type*} [Fintype α] [DecidableEq α] {σ : Equiv.Perm α}
-    (h2 : σ ^ 2 = 1) (h6 : σ.support.card = 6) : Equiv.Perm.sign σ = -1 := by
+    (h2 : σ ^ 2 = 1) (h6 : σ.supportFinset.card = 6) : Equiv.Perm.sign σ = -1 := by
   have h1 : σ ≠ 1 := by
     rintro rfl
     simp at h6
@@ -228,10 +229,10 @@ theorem l34Sign_exists_sign [Finite G] {A N M : Subgroup G} (hAN : A ≤ normali
           exact mem_top _
         rw [hFmem, hσ, hfix] at haF
         exact ha haF
-    have hsupp : σ.support.card = 6 := by
-      have h1 : σ.support = Finset.univ.filter (fun v => ¬ σ v = v) := by
+    have hsupp : σ.supportFinset.card = 6 := by
+      have h1 : σ.supportFinset = Finset.univ.filter (fun v => ¬ σ v = v) := by
         ext v
-        simp [Equiv.Perm.mem_support]
+        simp [Equiv.Perm.mem_supportFinset_iff]
       have h2 : (Finset.univ.filter (fun v => σ v = v)).card = 3 := by
         rw [← Fintype.card_subtype, ← Nat.card_eq_fintype_card, ← hF3]
         exact Nat.card_congr (Equiv.subtypeEquivRight fun v => (hFmem v).symm)

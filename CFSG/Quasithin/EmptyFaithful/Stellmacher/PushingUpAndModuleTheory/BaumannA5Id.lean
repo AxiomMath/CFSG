@@ -37,10 +37,6 @@ theorem natMatF4_spec : ∀ σ : Perm (Fin 5), Perm.sign σ = 1 →
   decide +kernel
 
 
-theorem card_specialLinear_F4 : Nat.card (Matrix.SpecialLinearGroup (Fin 2) F4) = 60 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
 theorem natAct_faithful_alt : ∀ σ : Perm (Fin 5), Perm.sign σ = 1 → (∀ c, CFSG.Quasithin.F53Mod.natAct σ c = c) →
     σ = 1 := by
   decide +kernel

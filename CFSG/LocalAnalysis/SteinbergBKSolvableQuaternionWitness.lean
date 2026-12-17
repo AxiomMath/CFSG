@@ -4,6 +4,12 @@ public import CFSG.RankThree.PGroups.SolvableFittingSelfCentralizing
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedAltSevenQuaternion
 public import CFSG.CharacterTheory.TwoRankLowerBound.NormalizerComplement
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.RankOneAutomorphisms
+import CFSG.Mathlib.Algebra.Group.Basic
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -58,21 +64,6 @@ theorem pow_val_sub_of_pow_four_eq_one {x : H} (hx : x ^ 4 = 1) (i j : ZMod (2 *
   rw [sub_add_cancel] at h
   rw [h, mul_inv_cancel_right]
 
-theorem pow_mul_eq_mul_inv_pow_of_conj {x y : H} (hyx : y * x * y⁻¹ = x⁻¹) (k : ℕ) :
-    x ^ k * y = y * (x ^ k)⁻¹ := by
-  have h1 : y⁻¹ * x * y = x⁻¹ := by
-    have h2 : y * x = x⁻¹ * y := by rw [← hyx, inv_mul_cancel_right]
-    calc y⁻¹ * x * y = y⁻¹ * (x * y) := mul_assoc _ _ _
-      _ = (y⁻¹ * x⁻¹ * y)⁻¹ := by group
-      _ = x⁻¹ := by
-        rw [mul_assoc, ← h2, ← mul_assoc, inv_mul_cancel, one_mul]
-  have h3 : y⁻¹ * x ^ k * y = (x ^ k)⁻¹ := by
-    have := conj_pow (a := y⁻¹) (b := x) (i := k)
-    rw [inv_inv] at this
-    rw [← this, h1, inv_pow]
-  calc x ^ k * y = y * (y⁻¹ * x ^ k * y) := by group
-    _ = y * (x ^ k)⁻¹ := by rw [h3]
-
 @[expose] def quaternionEightLift (x y : H) (hx : x ^ 4 = 1) (hy : y ^ 2 = x ^ 2)
     (hyx : y * x * y⁻¹ = x⁻¹) : QuaternionGroup 2 →* H where
   toFun g := match g with
@@ -94,7 +85,7 @@ theorem pow_mul_eq_mul_inv_pow_of_conj {x y : H} (hyx : y * x * y⁻¹ = x⁻¹)
       | xa j =>
         change y * x ^ (j - i).val = x ^ i.val * (y * x ^ j.val)
         rw [pow_val_sub_of_pow_four_eq_one hx i j, ← mul_assoc (x ^ i.val) y,
-          pow_mul_eq_mul_inv_pow_of_conj hyx, mul_assoc y, hc]
+          pow_mul_eq_mul_inv hyx, mul_assoc y, hc]
     | xa i =>
       cases h with
       | a j =>
@@ -107,7 +98,7 @@ theorem pow_mul_eq_mul_inv_pow_of_conj {x y : H} (hyx : y * x * y⁻¹ = x⁻¹)
           rw [pow_val_sub_of_pow_four_eq_one hx i, pow_val_add_of_pow_four_eq_one hx,
             ZMod.val_natCast]
         have e2 : y * x ^ i.val * (y * x ^ j.val) = x ^ 2 * ((x ^ i.val)⁻¹ * x ^ j.val) := by
-          rw [mul_assoc y, ← mul_assoc (x ^ i.val) y, pow_mul_eq_mul_inv_pow_of_conj hyx,
+          rw [mul_assoc y, ← mul_assoc (x ^ i.val) y, pow_mul_eq_mul_inv hyx,
             ← mul_assoc y, ← mul_assoc y, ← pow_two y, hy, mul_assoc]
         rw [e1, e2, hc, mul_assoc]
 
@@ -131,7 +122,7 @@ theorem isPGroup_mulAut_quaternionGroup {k : ℕ} (hk : 2 ≤ k) :
     IsPGroup 2 (MulAut (QuaternionGroup (2 ^ k))) := by
   have hne : NeZero (2 ^ k) := ⟨by positivity⟩
   have hT : IsPGroup 2 (QuaternionGroup (2 ^ k)) :=
-    CFSG.ProperTwoGeneratedCore.quaternion_power_two_isPGroup k
+    quaternion_power_two_isPGroup k
   set u : QuaternionGroup (2 ^ k) := a 1 with hu
   have hin : ∀ i : ZMod (2 * 2 ^ k), (a i : QuaternionGroup (2 ^ k)) ∈ zpowers u := by
     intro i
@@ -240,18 +231,6 @@ section Conjugation
 
 variable {R : Type*} [Group R]
 
-theorem map_conj_map_conj (A : Subgroup R) (g h : R) :
-    (A.map (MulAut.conj g).toMonoidHom).map (MulAut.conj h).toMonoidHom =
-      A.map (MulAut.conj (h * g)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem map_conj_one (A : Subgroup R) : A.map (MulAut.conj (1 : R)).toMonoidHom = A := by
-  ext x
-  simp
-
 @[expose] def conjPermOfInvariant (𝒜 : Set (Subgroup R))
     (h𝒜 : ∀ g : R, ∀ A ∈ 𝒜, A.map (MulAut.conj g).toMonoidHom ∈ 𝒜) : R →* Equiv.Perm 𝒜 where
   toFun g :=
@@ -259,15 +238,15 @@ theorem map_conj_one (A : Subgroup R) : A.map (MulAut.conj (1 : R)).toMonoidHom 
       invFun := fun A => ⟨A.1.map (MulAut.conj g⁻¹).toMonoidHom, h𝒜 g⁻¹ A.1 A.2⟩
       left_inv := fun A => Subtype.ext (by
         change (A.1.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = A.1
-        rw [map_conj_map_conj, inv_mul_cancel, map_conj_one])
+        rw [Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one'])
       right_inv := fun A => Subtype.ext (by
         change (A.1.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = A.1
-        rw [map_conj_map_conj, mul_inv_cancel, map_conj_one]) }
-  map_one' := Equiv.ext fun A => Subtype.ext (map_conj_one A.1)
+        rw [Subgroup.map_conj_map_conj, mul_inv_cancel, map_conj_one']) }
+  map_one' := Equiv.ext fun A => Subtype.ext (map_conj_one' A.1)
   map_mul' g h := Equiv.ext fun A => Subtype.ext (by
     change A.1.map (MulAut.conj (g * h)).toMonoidHom =
       (A.1.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom
-    rw [map_conj_map_conj])
+    rw [Subgroup.map_conj_map_conj])
 
 theorem conjPermOfInvariant_apply (𝒜 : Set (Subgroup R))
     (h𝒜 : ∀ g : R, ∀ A ∈ 𝒜, A.map (MulAut.conj g).toMonoidHom ∈ 𝒜) (g : R) (A : 𝒜) :
@@ -362,17 +341,6 @@ theorem isPGroup_of_centralizer_le_of_isPGroup_mulAut {R : Type*} [Group R] {N :
   rw [pow_add, pow_mul]
   exact congrArg Subtype.val hb
 
-theorem quaternionGroup_not_commute {m : ℕ} (hm : 2 ≤ m) :
-    (QuaternionGroup.a 1 : QuaternionGroup m) * QuaternionGroup.xa 0 ≠
-      QuaternionGroup.xa 0 * QuaternionGroup.a 1 := by
-  rw [QuaternionGroup.a_mul_xa, QuaternionGroup.xa_mul_a, ne_eq, QuaternionGroup.xa.injEq,
-    zero_sub, zero_add, neg_eq_iff_add_eq_zero, ← two_mul]
-  intro h
-  have h2 : ((2 : ℕ) : ZMod (2 * m)) = 0 := by exact_mod_cast (mul_one (2 : ZMod (2 * m))) ▸ h
-  rw [ZMod.natCast_eq_zero_iff] at h2
-  have := Nat.le_of_dvd (by norm_num) h2
-  omega
-
 theorem solvable_quaternion_two_core {R : Type*} [Group R] [Finite R] [Group.IsSolvable R]
     (hO : CFSG.pPrimeCore 2 R = ⊥) (S : Sylow 2 R) {r : ℕ} (hr : 3 ≤ r)
     (eS : (S : Subgroup R) ≃* QuaternionGroup (2 ^ (r - 2))) :
@@ -393,7 +361,7 @@ theorem solvable_quaternion_two_core {R : Type*} [Group R] [Finite R] [Group.IsS
   have hne : NeZero (2 ^ (r - 2)) := ⟨by positivity⟩
   have hSnc : ¬ ∀ u v : (S : Subgroup R), u * v = v * u := by
     intro h
-    apply quaternionGroup_not_commute hm
+    apply quat_mul_ne hm
     have := h (eS.symm (QuaternionGroup.a 1)) (eS.symm (QuaternionGroup.xa 0))
     simpa [← map_mul] using congrArg eS this
   have hPne : P ≠ ⊥ := by
@@ -530,7 +498,7 @@ theorem solvable_quaternion_centers {R : Type*} [Group R] {P : Subgroup R} {t : 
       exact mem_centralizer_iff.mpr fun h _ => (mem_center_iff.mp hg h)
     · exact zpowers_le.mpr (mem_center_iff.mpr fun g => htc g)
   · refine ⟨e.symm (QuaternionGroup.a 1), e.symm (QuaternionGroup.xa 0), fun h => ?_⟩
-    apply quaternionGroup_not_commute hm
+    apply quat_mul_ne hm
     have := congrArg e h
     simpa [map_mul] using this
 
@@ -538,23 +506,9 @@ section QuaternionEight
 
 open QuaternionGroup
 
-theorem quaternionEight_pow_four : ∀ g : QuaternionGroup 2, g ^ 4 = 1 := by decide
-
-theorem quaternionEight_conj_inv : ∀ g h : QuaternionGroup 2, g ^ 2 ≠ 1 → h ^ 2 ≠ 1 → h ≠ g →
-    h ≠ g⁻¹ → h * g * h⁻¹ = g⁻¹ := by
-  decide
-
 theorem quaternionEight_third_axis : ∀ g h k : QuaternionGroup 2, g ^ 2 ≠ 1 → h ^ 2 ≠ 1 →
     k ^ 2 ≠ 1 → h ≠ g → h ≠ g⁻¹ → k ≠ g → k ≠ g⁻¹ → k ≠ h → k ≠ h⁻¹ →
       k = g * h ∨ k = (g * h)⁻¹ := by
-  decide
-
-theorem quaternionEight_generators :
-    (a 1 : QuaternionGroup 2) ^ 2 ≠ 1 ∧ (xa 0 : QuaternionGroup 2) ^ 2 ≠ 1 ∧
-      (a 1 * xa 0 : QuaternionGroup 2) ^ 2 ≠ 1 ∧ (xa 0 : QuaternionGroup 2) ≠ a 1 ∧
-      (xa 0 : QuaternionGroup 2) ≠ (a 1)⁻¹ ∧ (a 1 * xa 0 : QuaternionGroup 2) ≠ a 1 ∧
-      (a 1 * xa 0 : QuaternionGroup 2) ≠ (a 1)⁻¹ ∧ (a 1 * xa 0 : QuaternionGroup 2) ≠ xa 0 ∧
-      (a 1 * xa 0 : QuaternionGroup 2) ≠ (xa 0)⁻¹ := by
   decide
 
 variable {R : Type*} [Group R] {P : Subgroup R}
@@ -565,7 +519,7 @@ theorem sq_ne_one_iff_of_mulEquiv {Q : Type*} [Group Q] (e : P ≃* Q) (g : P) :
 
 theorem pow_four_of_mulEquiv_quaternionEight (e : P ≃* QuaternionGroup 2) {g : R}
     (hg : g ∈ P) : g ^ 4 = 1 := by
-  have h := quaternionEight_pow_four (e ⟨g, hg⟩)
+  have h := quaternion_pow_four (e ⟨g, hg⟩)
   rw [← map_pow, MulEquiv.map_eq_one_iff] at h
   exact congrArg Subtype.val h
 
@@ -576,7 +530,7 @@ theorem conj_inv_of_mulEquiv_quaternionEight (e : P ≃* QuaternionGroup 2) {g h
   have hh2' : (⟨h, hh⟩ : P) ^ 2 ≠ 1 := fun hc => hh2 (by simpa using congrArg Subtype.val hc)
   have h1' : (⟨h, hh⟩ : P) ≠ ⟨g, hg⟩ := fun hc => h1 (congrArg Subtype.val hc)
   have h2' : (⟨h, hh⟩ : P) ≠ (⟨g, hg⟩ : P)⁻¹ := fun hc => h2 (congrArg Subtype.val hc)
-  have := quaternionEight_conj_inv (e ⟨g, hg⟩) (e ⟨h, hh⟩)
+  have := qEight_conj (e ⟨g, hg⟩) (e ⟨h, hh⟩)
     ((sq_ne_one_iff_of_mulEquiv e _).mpr hg2') ((sq_ne_one_iff_of_mulEquiv e _).mpr hh2')
     (e.injective.ne h1') (by rw [← map_inv]; exact e.injective.ne h2')
   rw [← map_inv, ← map_mul, ← map_mul, ← map_inv] at this
@@ -626,11 +580,6 @@ theorem map_conj_mem_cyclicOrderFourSubgroups {P : Subgroup R} [P.Normal] (g : R
   · rw [card_map_of_injective (MulAut.conj g).injective]
     exact hcard
 
-theorem orderOf_eq_four_of_sq_ne_one {g : R} (hg4 : g ^ 4 = 1) (hg2 : g ^ 2 ≠ 1) :
-    orderOf g = 4 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime_pow (p := 2) (n := 1) (by simpa using hg2) (by simpa using hg4)
-
 theorem eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_four [Finite R] {g h : R}
     (hg : orderOf g = 4) (hh : h ∈ zpowers g) (hh2 : h ^ 2 ≠ 1) : h = g ∨ h = g⁻¹ := by
   classical
@@ -662,7 +611,7 @@ theorem card_cyclicOrderFourSubgroups [Finite R] {P : Subgroup R}
     fun q q' => by rw [map_mul]; rfl
   set x : R := ((e.symm (QuaternionGroup.a 1) : P) : R) with hx
   set y : R := ((e.symm (QuaternionGroup.xa 0) : P) : R) with hy
-  obtain ⟨gx, gy, gxy, g1, g2, g3, g4, g5, g6⟩ := quaternionEight_generators
+  obtain ⟨gx, gy, gxy, g1, g2, g3, g4, g5, g6⟩ := qEight_generators
   have hxP : x ∈ P := (e.symm _).2
   have hyP : y ∈ P := (e.symm _).2
   have hxyP : x * y ∈ P := P.mul_mem hxP hyP
@@ -677,7 +626,7 @@ theorem card_cyclicOrderFourSubgroups [Finite R] {P : Subgroup R}
   have hxyy' : x * y ≠ y⁻¹ := by rw [hx, hy, hmul, hinv, ne_eq, hcoe]; exact g6
   have hP4 : ∀ g ∈ P, g ^ 4 = 1 := fun g hg => pow_four_of_mulEquiv_quaternionEight e hg
   have hord : ∀ g ∈ P, g ^ 2 ≠ 1 → orderOf g = 4 := fun g hg hg2 =>
-    orderOf_eq_four_of_sq_ne_one (hP4 g hg) hg2
+    OddStandard.SmallF3.HarrisU33.Outside.orderOf_eq_four (hP4 g hg) hg2
   have hmem : ∀ g ∈ P, g ^ 2 ≠ 1 → zpowers g ∈ cyclicOrderFourSubgroups P :=
     fun g hg hg2 => ⟨zpowers_le.mpr hg, inferInstance, by rw [Nat.card_zpowers, hord g hg hg2]⟩
   have hne : ∀ g h : R, orderOf g = 4 → h ^ 2 ≠ 1 → h ≠ g → h ≠ g⁻¹ → zpowers g ≠ zpowers h := by
@@ -767,7 +716,7 @@ theorem axisAction_ker [Finite R] {P : Subgroup R} [P.Normal] (hPc : P = CFSG.pC
     rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
   have hP4 : ∀ g ∈ P, g ^ 4 = 1 := fun g hg => pow_four_of_mulEquiv_quaternionEight e hg
   have hord : ∀ g ∈ P, g ^ 2 ≠ 1 → orderOf g = 4 := fun g hg hg2 =>
-    orderOf_eq_four_of_sq_ne_one (hP4 g hg) hg2
+    OddStandard.SmallF3.HarrisU33.Outside.orderOf_eq_four (hP4 g hg) hg2
   have hmem : ∀ g ∈ P, g ^ 2 ≠ 1 → zpowers g ∈ cyclicOrderFourSubgroups P :=
     fun g hg hg2 => ⟨zpowers_le.mpr hg, inferInstance, by rw [Nat.card_zpowers, hord g hg hg2]⟩
   have htc : ∀ g : R, g * t = t * g := by
@@ -1153,25 +1102,6 @@ open QuaternionGroup
 
 variable {R : Type*} [Group R]
 
-theorem quaternionEight_closure_eq_top :
-    closure ({a 1, xa 0} : Set (QuaternionGroup 2)) = ⊤ := by
-  rw [eq_top_iff]
-  rintro g -
-  have h1 : (a 1 : QuaternionGroup 2) ∈ closure ({a 1, xa 0} : Set (QuaternionGroup 2)) :=
-    subset_closure (by simp)
-  have h2 : (xa 0 : QuaternionGroup 2) ∈ closure ({a 1, xa 0} : Set (QuaternionGroup 2)) :=
-    subset_closure (by simp)
-  cases g with
-  | a i =>
-    have : (a i : QuaternionGroup 2) = a 1 ^ i.val := by rw [a_one_pow, ZMod.natCast_zmod_val]
-    rw [this]
-    exact pow_mem h1 _
-  | xa i =>
-    have : (xa i : QuaternionGroup 2) = xa 0 * a 1 ^ i.val := by
-      rw [a_one_pow, ZMod.natCast_zmod_val, xa_mul_a, zero_add]
-    rw [this]
-    exact mul_mem h2 (pow_mem h1 _)
-
 theorem exists_mulEquiv_slTwoThree [Finite R] {P J : Subgroup R} [P.Normal] (hPJ : P ≤ J)
     (hP8 : Nat.card P = 8) (hJ24 : Nat.card J = 24) {t a x y : R} (haJ : a ∈ J) (hxP : x ∈ P)
     (hyP : y ∈ P) (ha3 : orderOf a = 3) (hx2 : x ^ 2 = t) (hy2 : y ^ 2 = t)
@@ -1205,7 +1135,7 @@ theorem exists_mulEquiv_slTwoThree [Finite R] {P J : Subgroup R} [P.Normal] (hPJ
     cases g with
     | a i =>
       change xP ^ i.val = 1 at hg
-      have hord : orderOf xP = 4 := orderOf_eq_four_of_sq_ne_one hx4 hxP2
+      have hord : orderOf xP = 4 := OddStandard.SmallF3.HarrisU33.Outside.orderOf_eq_four hx4 hxP2
       have hdvd := orderOf_dvd_of_pow_eq_one hg
       rw [hord] at hdvd
       have hlt : i.val < 4 := ZMod.val_lt i
@@ -1250,7 +1180,7 @@ theorem exists_mulEquiv_slTwoThree [Finite R] {P J : Subgroup R} [P.Normal] (hPJ
   have hPext : ∀ f₁ f₂ : P →* SL(2, ZMod 3), f₁ xP = f₂ xP → f₁ yP = f₂ yP → f₁ = f₂ := by
     intro f₁ f₂ h1 h2
     have h3 : f₁.comp eP.toMonoidHom = f₂.comp eP.toMonoidHom :=
-      MonoidHom.eq_of_eqOn_dense quaternionEight_closure_eq_top (by
+      MonoidHom.eq_of_eqOn_dense quat_closure (by
         rintro g (rfl | rfl)
         · change f₁ (eP (QuaternionGroup.a 1)) = f₂ (eP (QuaternionGroup.a 1))
           rw [heP_a, h1]
@@ -1385,7 +1315,7 @@ theorem exists_mulEquiv_slTwoThree [Finite R] {P J : Subgroup R} [P.Normal] (hPJ
       rfl
     rw [MulEquiv.ofBijective_apply, this, hnf]
   · have hrange : q₀.range = Subgroup.closure {slTwoThreeX, slTwoThreeY} := by
-      rw [MonoidHom.range_eq_map, ← quaternionEight_closure_eq_top, MonoidHom.map_closure,
+      rw [MonoidHom.range_eq_map, ← quat_closure, MonoidHom.map_closure,
         Set.image_pair, hq₀a, hq₀xa]
     apply le_antisymm
     · rintro _ ⟨p, hp, rfl⟩

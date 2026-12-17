@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.C3.Layer1.Back112Glue
 public import CFSG.GH74.GLS.TwoThin.G.Shape
 public import CFSG.GH74.E2.K0Simple
 public import CFSG.GH74.E2.TermLeaves
+import CFSG.Mathlib.GroupTheory.Rank
 
 public section
 
@@ -14,17 +15,6 @@ open Subgroup CFSG.GH74.GLS CFSG.GH74.GLS.C3.Layer1.PumpCalc
 open scoped commutatorElement
 
 section Rank
-
-theorem rank_le_one_of_isCyclic {U : Type} [Group U] [Finite U] (h : IsCyclic U) :
-    Group.rank U ≤ 1 := by
-  obtain ⟨g, hg⟩ := h.exists_generator
-  have hcl : Subgroup.closure (↑({g} : Finset U) : Set U) = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    have hx : x ∈ Subgroup.zpowers g := hg x
-    rw [Subgroup.zpowers_eq_closure] at hx
-    simpa using hx
-  simpa using Group.rank_le hcl
 
 theorem rank_quaternion_le_two (n : ℕ) [NeZero n] : Group.rank (QuaternionGroup n) ≤ 2 := by
   have hcl : Subgroup.closure (↑({QuaternionGroup.a 1, QuaternionGroup.xa 0} :
@@ -91,19 +81,19 @@ theorem two_le_pRank_of_c2u2
     · rcases TwoThin.c2ShapeG_of_inC2 hG hF hC hgen with h | h | h
       · exact absurd h hz
       · obtain ⟨U, hU, hr⟩ := CFSG.GH74.E2.rank_ge4_of_shape2M12 h
-        exact (two_le_pRank_of_rank_three hU (by omega)).trans (C3.Layer1.Back.pRank_le_top U)
+        exact (two_le_pRank_of_rank_three hU (by omega)).trans (pRank_le_top' U)
       · obtain ⟨U, hU, hr⟩ := CFSG.GH74.E2.rank_ge3_of_shape2Sz8 h
-        exact (two_le_pRank_of_rank_three hU hr).trans (C3.Layer1.Back.pRank_le_top U)
+        exact (two_le_pRank_of_rank_three hU hr).trans (pRank_le_top' U)
     · obtain ⟨hq', hc⟩ := hU
       rcases hc with ⟨p, f, hp, hf, hodd, hL⟩ | hB | hl
       · have hs : IsSimpleGroup L := (CFSG.LieType.Catalog.lieModel_finite_simple _ _ _ _ _ hL).2.2
-        exact absurd (center_eq_bot_of_isSimple hs hq) hz
+        exact absurd (Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hs hq) hz
       · have hs : IsSimpleGroup L := by
           obtain ⟨e⟩ := hB
           have : IsSimpleGroup (alternatingGroup (Fin 7)) :=
             alternatingGroup.isSimpleGroup (by simp)
           exact e.isSimpleGroup
-        exact absurd (center_eq_bot_of_isSimple hs hq) hz
+        exact absurd (Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hs hq) hz
       · exact absurd hl hno
 
 end Component

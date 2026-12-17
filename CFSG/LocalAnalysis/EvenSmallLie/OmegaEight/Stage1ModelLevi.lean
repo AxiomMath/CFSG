@@ -1,10 +1,11 @@
 module
 
-public import Certificates.Certificate3374
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Bridge
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1ModelAut
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1ModelLink
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEightMinus.NativeMain
+import Certificates.Kernel.OmegaEight.LeviCert
+public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1LeviData
 
 public section
 
@@ -14,8 +15,6 @@ open Subgroup Matrix CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 open CFSG.EvenSmallLie.UnitarySix.YamadaPar
 
 namespace Model
-
-theorem leviCheck_true : leviCheck = true := Certificates.certificate3374
 
 theorem wordElt_cons {X : Type*} [Group X] (p : Fin 6 → X) {s : ℕ} (hs : s < 6) (w : List ℕ) :
     wordElt p (s :: w) = p ⟨s, hs⟩ * wordElt p w := by
@@ -53,7 +52,7 @@ theorem rep_leviArr {ε : Eps} (w : List ℕ) (hw : ∀ s ∈ w, s < 6) :
 @[expose] noncomputable def kM : Equiv.Perm (Fin (deg .minus)) := wordElt (pM .minus) leviWord
 
 theorem kM_pow : kM ^ 4 = 1 := by
-  have h := leviCheck_true
+  have h := CertificateChecks.KernelO8.cert3374
   simp only [leviCheck, Bool.and_eq_true, beq_iff_eq] at h
   have hr := rep_leviArr (ε := .minus) leviWord (by decide)
   have e := eq_of_eqA (rep_compA (rep_compA hr hr) (rep_compA hr hr)) rep_idA h.2
@@ -63,7 +62,7 @@ theorem kM_pow : kM ^ 4 = 1 := by
 
 theorem kM_act (v : V6) :
     kM * psiM .minus v * kM⁻¹ = psiM .minus (toMat 6 6 leviRows *ᵥ v) := by
-  have h := leviCheck_true
+  have h := CertificateChecks.KernelO8.cert3374
   simp only [leviCheck, Bool.and_eq_true, beq_iff_eq] at h
   rw [kM, pM_word_act leviWord (by decide), h.1]
 

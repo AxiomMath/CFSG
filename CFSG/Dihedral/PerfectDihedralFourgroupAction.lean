@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GWLemma21Trichotomy
 import all CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GWLemma21Trichotomy
 import all CFSG.Dihedral.BlueprintDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public noncomputable section
 
@@ -32,20 +33,6 @@ universe u
     refine ⟨IsKleinFour.mulEquiv e he, ?_⟩
     ext v
     exact Equiv.Perm.ofSubtype_apply_coe p v
-
-theorem kleinFourAut_card (V : Type u) [Group V] [IsKleinFour V] :
-    Nat.card (MulAut V) = 6 := by
-  classical
-  let : Finite V := Nat.finite_of_card_ne_zero (by
-    rw [IsKleinFour.card_four (G := V)]; decide)
-  let : Fintype V := Fintype.ofFinite V
-  have hthree : Fintype.card {v : V // v ≠ 1} = 3 := by
-    rw [Fintype.card_subtype_compl]
-    have hone : Fintype.card {v : V // v = 1} = 1 := by simp
-    rw [hone, IsKleinFour.card_four']
-  rw [Nat.card_congr (kleinFourAutPuncturedEquiv V).toEquiv,
-    Nat.card_eq_fintype_card, Fintype.card_perm, hthree]
-  decide
 
 def kleinFourAutSymmetricThreeEquiv (V : Type u) [Group V] [IsKleinFour V] :
     MulAut V ≃* Equiv.Perm (Fin 3) := by
@@ -142,7 +129,7 @@ theorem perfect_dihedral_fourgroup_normalizer_surjective
     intro h
     exact zAmbient_ne_one S (by omega) e (congrArg Subtype.val h)
   have hbfix : b z = z := Subtype.ext hyfix
-  have hb2 : b ^ 2 = 1 := mulAut_sq_eq_one_of_fixed_ne_one b hz1 hbfix
+  have hb2 : b ^ 2 = 1 := mulAut_sq_eq_one_of_kleinFour b hz1 hbfix
   have hb1 : b ≠ 1 := by
     intro h
     have hfix := congrArg Subtype.val (DFunLike.congr_fun h (⟨v, hvV⟩ : V))

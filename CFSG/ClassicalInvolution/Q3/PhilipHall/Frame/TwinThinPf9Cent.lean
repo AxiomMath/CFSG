@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf8Beta
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf9Model
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf8Y
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -195,7 +196,7 @@ theorem y_comm_cent {n : ℕ} (hn : 5 ≤ n) (hn8 : n ≠ 8) (hAut : TwinThinPf8
         _ = (c * (y : G) * c⁻¹) * (y : G)⁻¹ := by rw [hval]
         _ = _ := by group
     rw [e]
-    exact mul_mem hc (TwinThinPf.conj_mem_of_normalizer hyN (inv_mem hc))
+    exact mul_mem hc (conj_mem_of_normalizer hyN (inv_mem hc))
   have hcomm : ∀ w' ∈ piGen π, l₁ * l₂ * w' = w' * (l₁ * l₂) := by
     intro w' hw'
     have e1 := (Subgroup.mem_centralizer_iff.mp (hL₁c hl₁m)) w' hw'

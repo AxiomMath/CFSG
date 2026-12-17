@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KF.HeartMod
 public import CFSG.RankThree.PartOne.KF.WCtx
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -89,10 +90,10 @@ theorem heartCtx_of_symCtx {M P : Type} [Group M] [Group P] (π : M →* P)
     refine MulEquiv.ext fun x => ?_
     obtain ⟨y, rfl⟩ := tor.surjective x
     obtain ⟨d, rfl⟩ := heartMk_surjective y
-    rw [SymCtx.congr_apply_tor, heartAct_mk]
+    rw [congr_apply_mk, heartAct_mk]
     apply Subtype.ext
     have h1 := congrArg (fun y : T => ((y : T) : M)) (DFunLike.congr_fun hgσ (SM.tor d))
-    simp only [SymCtx.congr_apply_tor, symAut_apply] at h1
+    simp only [congr_apply_mk, symAut_apply] at h1
     show π g * ((tor (heartMk d) : ↥(T.map π)) : P) * (π g)⁻¹ = _
     rw [htor_mk]
     show π g * π ((SM.tor d : T) : M) * (π g)⁻¹ = π ((SM.tor (symAct 5 K σ d) : T) : M)
@@ -120,7 +121,7 @@ theorem symCtx_scalars [Finite K] {M : Type} [Group M] {T : Subgroup M}
     · rw [hij]
     · obtain ⟨g, hg, -, hgσ⟩ := SM.exists_elt (Equiv.swap i j)
       have h1 := congrArg (fun y : T => ((y : T) : M)) (DFunLike.congr_fun hgσ (SM.tor d))
-      simp only [SymCtx.congr_apply_tor, symAut_apply] at h1
+      simp only [congr_apply_mk, symAut_apply] at h1
       have h2 : g * ((SM.tor d : T) : M) * g⁻¹ = ((SM.tor d : T) : M) := by
         have := Subgroup.mem_center_iff.mp (hZc hd) g
         rw [this]

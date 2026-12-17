@@ -41,18 +41,11 @@ theorem lift_eq_one_of_relOKR
     (hφ : Function.Injective φ) {m : ℕ} {RB : ℕ → ℕ} {GR : ℕ} (x : Fin m → G)
     (hx : ∀ i, φ (x i) = pkMat (RB (regAt GR i.val))) {r : List (Fin m × Bool)}
     (h : relOKR RB c rm ONE GR r = true) : FreeGroup.lift x (FreeGroup.mk r) = 1 := by
-  obtain ⟨hpos, hone⟩ := CFSG.KC.Th.Spec.Dce.andB_iff.1 h
+  obtain ⟨hpos, hone⟩ := Spec.stAndB.1 h
   have hpos' : ∀ l ∈ r, l.2 = true := fun l hl => by
     simpa using (List.all_eq_true.1 hpos) l hl
   apply hφ
   rw [map_lift_of_pos hk φ x hx r hpos', Nat.eq_of_beq_eq_true hone, pkMat_one hk, map_one]
-
-theorem marked_iff (m r : ℕ) : marked m r = true ↔ m.testBit r = true := by
-  have e : marked m r = Nat.blt 0 (m &&& 2 ^ r) := by
-    change Nat.blt 0 (m &&& 1 <<< r) = _
-    rw [Nat.one_shiftLeft]
-  rw [e, Nat.and_two_pow]
-  cases m.testBit r <;> simp
 
 theorem marked_gmask3 {GR k : ℕ} (h : marked (gmask3 GR) k = true) :
     ∃ i : Fin 3, k = regAt GR i.val := by
@@ -96,9 +89,9 @@ theorem blockOK_of {RB PT : ℕ → ℕ} {rm PR n fr tb p tc sc BL b : ℕ} (hfr
     (hto : blkTo BL b = tb) (h : blockB RB PT rm PR n fr tb p tc sc = true) :
     BlockOK RB rm PR n p BL b := by
   subst hfr hto
-  obtain ⟨hlt, r1⟩ := CFSG.KC.Th.Spec.Dce.andB_iff.1 h
-  obtain ⟨hbase, r2⟩ := CFSG.KC.Th.Spec.Dce.andB_iff.1 r1
-  obtain ⟨htree, hsort⟩ := CFSG.KC.Th.Spec.Dce.andB_iff.1 r2
+  obtain ⟨hlt, r1⟩ := Spec.stAndB.1 h
+  obtain ⟨hbase, r2⟩ := Spec.stAndB.1 r1
+  obtain ⟨htree, hsort⟩ := Spec.stAndB.1 r2
   unfold BlockOK
   exact ⟨PT, [tc], [sc], _, Nat.le_of_ble_eq_true hlt, hbase, Nat.eq_of_beq_eq_true htree, rfl,
     Nat.eq_of_beq_eq_true hsort⟩

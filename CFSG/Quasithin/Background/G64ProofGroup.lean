@@ -37,51 +37,15 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
 namespace CFSG.Quasithin.G64
 
 variable {M : Type*} [Group M]
-
-theorem mem_sup_of_normalizer {A B : Subgroup M} (hAB : A ≤ Subgroup.normalizer (B : Set M))
-    {x : M} (hx : x ∈ A ⊔ B) : ∃ y ∈ A, ∃ z ∈ B, x = y * z := by
-  have hx' : x ∈ ((A ⊔ B : Subgroup M) : Set M) := hx
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right A B hAB] at hx'
-  obtain ⟨y, hy, z, hz, rfl⟩ := hx'
-  exact ⟨y, hy, z, hz, rfl⟩
-
-theorem mem_normalizer_of_conj_mem [Finite M] {H : Subgroup M} {y : M}
-    (h : ∀ x ∈ H, y * x * y⁻¹ ∈ H) : y ∈ Subgroup.normalizer (H : Set M) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  · rw [Subgroup.card_map_of_injective (MulAut.conj y).injective]
-
-theorem mem_normalizer_sup {A B : Subgroup M} {y : M}
-    (hA : y ∈ Subgroup.normalizer (A : Set M)) (hB : y ∈ Subgroup.normalizer (B : Set M)) :
-    y ∈ Subgroup.normalizer ((A ⊔ B : Subgroup M) : Set M) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-theorem le_normalizer_of_commute {A B : Subgroup M} (h : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) :
-    A ≤ Subgroup.normalizer (B : Set M) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [h x hx y hy, mul_inv_cancel_right]
-    exact hy
-  · intro hy
-    have h1 := h x hx _ hy
-    have : x * y * x⁻¹ = y := by
-      calc x * y * x⁻¹ = x⁻¹ * (x * (x * y * x⁻¹)) := by group
-        _ = x⁻¹ * ((x * y * x⁻¹) * x) := by rw [h1]
-        _ = y := by group
-    rw [← this]
-    exact hy
 
 theorem mem_closure_inter_of_mem {A B : Subgroup M} {D : Set M} (hAB : A ⊓ B = ⊥)
     (hcomm : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) (hD : ∀ d ∈ D, d ∈ A ∨ d ∈ B) {x : M}
@@ -97,7 +61,7 @@ theorem mem_closure_inter_of_mem {A B : Subgroup M} {D : Set M} (hAB : A ⊓ B =
     · exact Subgroup.mem_sup_left (Subgroup.subset_closure ⟨hd, h⟩)
     · exact Subgroup.mem_sup_right (Subgroup.subset_closure ⟨hd, h⟩)
   have hn : DA ≤ Subgroup.normalizer (DB : Set M) :=
-    le_normalizer_of_commute fun y hy z hz => hcomm y (hDAA hy) z (hDBB hz)
+    shift_le_normalizer_of_comm fun y hy z hz => hcomm y (hDAA hy) z (hDBB hz)
   obtain ⟨y, hy, z, hz, rfl⟩ := mem_sup_of_normalizer hn (hle hx)
   have hzA : z ∈ A := by
     have := A.mul_mem (A.inv_mem (hDAA hy)) hxA

@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalDefs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartOne.S11d.OrthDicksonOmega
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -26,7 +27,7 @@ theorem mem_statedOmega_of {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
   have hrange : commSpace (φ M) = LinearMap.range ((M : Matrix ι ι K) - 1).mulVecLin := by
     ext v
     simp [hφ]
-  have hΩ : φ M ∈ omegaGroup Q hQ := mem_omegaGroup.mpr ⟨hO, by rw [hrange]; exact hev⟩
+  have hΩ : φ M ∈ omegaGroup Q hQ := mem_omegaGroup.mpr ⟨hO, by rw [hrange]; rwa [Matrix.finrank_range_mulVecLin]⟩
   have hD := CFSG.RankThree.PartOne.FieldFix.omegaGroup_le_orthDerived hQ hT hΩ
   have hC : TauCeti.QuadraticMap.orthogonalGroup Q ≤
       (closure {A : GL ι K | ∀ v, Q ((A : Matrix ι ι K) *ᵥ v) = Q v}).map φ.toMonoidHom := by
@@ -40,29 +41,6 @@ theorem mem_statedOmega_of {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
   obtain ⟨M', hM', hMM'⟩ := hmap hD
   rw [MulEquiv.coe_toMonoidHom] at hMM'
   rwa [← φ.injective hMM']
-
-theorem exists_totallySingular_of {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (Q : QuadraticForm K (ι → K)) (f : Fin 3 → ι) (hf : Function.Injective f)
-    (h0 : ∀ v : ι → K, (∀ i, i ∉ Set.range f → v i = 0) → Q v = 0) :
-    ∃ T : Submodule K (ι → K), finrank K T = 3 ∧ ∀ x ∈ T, Q x = 0 := by
-  let g : Fin 3 → ι → K := fun k => Pi.single (f k) 1
-  have hg : LinearIndependent K g := by
-    convert (Pi.basisFun K ι).linearIndependent.comp f hf using 1
-    funext k
-    simp [g]
-  let S : Submodule K (ι → K) :=
-    { carrier := {v | ∀ i, i ∉ Set.range f → v i = 0}
-      add_mem' := fun ha hb i hi => by simp [ha i hi, hb i hi]
-      zero_mem' := fun i _ => rfl
-      smul_mem' := fun c v hv i hi => by simp [hv i hi] }
-  refine ⟨Submodule.span K (Set.range g), ?_, fun x hx => h0 x ?_⟩
-  · rw [finrank_span_eq_card hg, Fintype.card_fin]
-  · have hle : Submodule.span K (Set.range g) ≤ S := by
-      rw [Submodule.span_le]
-      rintro _ ⟨k, rfl⟩ i hi
-      have hne : i ≠ f k := fun h => hi ⟨k, h.symm⟩
-      simp [g, hne]
-    exact hle hx
 
 theorem exists_totallySingular_quadPlus {n : ℕ} (hn : 3 ≤ n) (K : Type) [Field K] :
     ∃ T : Submodule K (Fin n ⊕ Fin n → K),

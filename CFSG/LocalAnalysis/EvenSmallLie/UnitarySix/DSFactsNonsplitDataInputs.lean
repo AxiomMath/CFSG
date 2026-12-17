@@ -5,10 +5,8 @@ public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.NativeData
 public meta import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.CoverActionData
 public meta import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.NativeData
 public meta import CFSG.LieType.Multipliers.U62Bridge
-public meta import CFSG.LieType.Multipliers.U62Kernel
 public meta import Certificates.Data.CFSGNative.F4.T46Simple
 public meta import Certificates.Data.CFSGNative.Fi22.Local
-public import Certificates.Certificate3180
 
 public section
 

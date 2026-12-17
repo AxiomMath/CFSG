@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
 import CFSG.RankThree.PartTwo.Sec12.KS128NotHJPGL
 public import CFSG.RankThree.PartTwo.Sec14.Item142L3ResProofDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public section
 
@@ -30,10 +31,6 @@ theorem projOf_conjSL (hπ : π = false → UnitaryFieldData p f K) {g : GL (Fin
       Res8Hess.conjM' hπ hg (projOf (slPi π 3 (p ^ f) K) x) := by
   apply Subtype.ext
   rw [coe_projOf, Res8Hess.coe_conjM', coe_projOf, coe_conjSL, map_mul, map_mul, map_inv]
-
-theorem finite_pgl [Finite K] : Finite (ProjGenLinGroup (Fin 3) K) := by
-  unfold ProjGenLinGroup
-  infer_instance
 
 theorem projOf_eq_one_iff (x : slPi π 3 (p ^ f) K) :
     projOf (slPi π 3 (p ^ f) K) x = 1 ↔ (x : GL (Fin 3) K) ∈ StatedScalars (Fin 3) K := by
@@ -119,18 +116,12 @@ theorem mem_diagMuU {x : slPi false 3 (p ^ f) K} :
   · rintro ⟨a, b, ha, hb, hx⟩
     exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), hx.symm⟩
 
-theorem heisC_mul_diagonal (β a b c : K) :
-    heisC β * diagonal ![a, b, c] = diagonal ![c, a, b] * heisC β := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [heisC, Matrix.mul_apply, Matrix.diagonal_apply] ; ring
-
 theorem conj_torusHom_heisC {β : K} {cβ : GL (Fin 3) K}
     (hcβm : (cβ : Matrix (Fin 3) (Fin 3) K) = heisC β) (a b : Kˣ) :
     cβ * torusHom (a, b) * cβ⁻¹ = torusHom ((a * b)⁻¹, a) := by
   rw [mul_inv_eq_iff_eq_mul]
   apply Units.ext
-  rw [Units.val_mul, Units.val_mul, coe_torusHom, coe_torusHom, hcβm, heisC_mul_diagonal]
+  rw [Units.val_mul, Units.val_mul, coe_torusHom, coe_torusHom, hcβm, L3PGL.heisC_mul_diagonal]
   congr 2
   funext i
   fin_cases i <;> simp

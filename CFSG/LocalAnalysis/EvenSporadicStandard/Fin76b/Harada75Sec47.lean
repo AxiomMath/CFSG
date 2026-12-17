@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75Sec46
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75Sec47a
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75Sec47b
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75Sec47c
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -205,7 +208,7 @@ theorem sec47_final (hS : IsPGroup 2 S) {A E : Subgroup S} [hEn : E.Normal]
     have hāc : (a : S ⧸ E) ∉ Subgroup.zpowers c := by
       intro hmem
       obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hmem
-      rcases zpow_eq_one_or_self c (by rw [← pow_two]; exact hc2) n with h1 | h1
+      rcases zpow_parity c (by rw [← pow_two]; exact hc2) n with h1 | h1
       · rw [h1] at hn
         exact hā1 hn.symm
       · rw [h1] at hn

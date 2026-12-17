@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.LU.Local.SL2Aux
 public import CFSG.GH74.GLS.LU.Local.Gen
 public import CFSG.GH74.GLS.LU.Local.Core3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,15 +15,9 @@ namespace CFSG.GH74.GLS.LU.Local.SL2
 
 variable {F : Type} [Field F]
 
-theorem cayley2 (M : Matrix (Fin 2) (Fin 2) F) :
-    M * M = (M 0 0 + M 1 1) • M - M.det • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.det_fin_two] <;> ring
-
 theorem trace_zero_of_sq (M : Matrix (Fin 2) (Fin 2) F) (hd : M.det = 1)
     (hM : M * M = -1) : M 0 0 + M 1 1 = 0 := by
-  have h := cayley2 M
+  have h := sq_fin_two M
   rw [hM, hd] at h
   have h1 : (M 0 0 + M 1 1) • M = 0 := by
     calc (M 0 0 + M 1 1) • M = ((M 0 0 + M 1 1) • M - (1 : F) • (1 : Matrix (Fin 2) (Fin 2) F)) +
@@ -105,7 +102,7 @@ theorem exists_order_three (h2 : (2 : F) ≠ 0) (A B : Matrix (Fin 2) (Fin 2) F)
       linear_combination hh
     rwa [Matrix.trace_fin_two] at this
   have hdetG : G.det = 1 := by
-    have h1 := cayley2 G
+    have h1 := sq_fin_two G
     rw [hGG, htrG] at h1
     have h3 := congrFun (congrFun h1 0) 0
     simp [Matrix.sub_apply, Matrix.neg_apply, Matrix.smul_apply, Matrix.one_apply_eq] at h3
@@ -331,11 +328,6 @@ end Q8Norm
 
 section Q8Final
 
-omit [Field F] in
-theorem normalizerMonoidHom_coe' {M : Type} [Group M] (K : Subgroup M) (c : normalizer (K : Set M)) (x : ↥K) :
-    ((K.normalizerMonoidHom c x : ↥K) : M) = (c : M) * x * (c : M)⁻¹ := by
-  simp
-
 variable [Finite F]
 
 omit [Finite F] in
@@ -381,7 +373,7 @@ theorem ker_normalizerMonoidHom_card_le (hodd : Odd (Nat.card F))
             Set (SpecialLinearGroup (Fin 2) F)))) : SpecialLinearGroup (Fin 2) F) * y *
           ((k : ↥(normalizer ((P : Subgroup (SpecialLinearGroup (Fin 2) F)) :
             Set (SpecialLinearGroup (Fin 2) F)))) : SpecialLinearGroup (Fin 2) F)⁻¹ := by
-        exact normalizerMonoidHom_coe' _ _ _
+        exact actN_mk_coe _ _ _
       simp only [e, MulAut.one_apply] at h1
       rw [mul_inv_eq_iff_eq_mul] at h1
       exact h1
@@ -460,7 +452,7 @@ theorem aut_sylow_odd_q8 (hodd : Odd (Nat.card F)) (P : Sylow 2 (SpecialLinearGr
   refine ⟨n, hn, fun x hx => ?_⟩
   have h1 := congrArg (fun φ : MulAut ↥Q => ((φ ⟨x, hx⟩ : ↥Q) : SpecialLinearGroup (Fin 2) F)) hnρ
   simp only [hρ, resAut_apply] at h1
-  rw [normalizerMonoidHom_coe'] at h1
+  rw [actN_mk_coe] at h1
   exact h1.symm
 
 end Q8Final

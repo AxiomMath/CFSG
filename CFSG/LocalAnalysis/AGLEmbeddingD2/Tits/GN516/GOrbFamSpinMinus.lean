@@ -20,21 +20,11 @@ local instance finite_spinGroup_quadMinus_spinMinus {F : Type} [Field F] [Finite
   have : Finite (CliffordAlgebra (quadMinus n F b c)) := Module.finite_of_finite F
   infer_instance
 
-private theorem cartanB_ne_zero_iff {m : ℕ} {i j : Fin m} (hij : i ≠ j) :
-    cartanB m i j ≠ 0 ↔ i.val + 1 = j.val ∨ j.val + 1 = i.val := by
-  unfold cartanB
-  simp only [Matrix.of_apply, ite_eq_right hij]
-  by_cases h : i.val + 1 = j.val ∨ j.val + 1 = i.val
-  · rw [ite_eq_left h]
-    split_ifs <;> simp [h]
-  · rw [ite_eq_right h]
-    simp [h]
-
 private theorem minusDatum_cartan_path {n : ℕ} {F : Type} [Field F] {b c : F}
     (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) :
     ∀ i j : Fin (minusDatum n hirr).rank, i ≠ j →
       ((minusDatum n hirr).cartan i j ≠ 0 ↔ i.val + 1 = j.val ∨ j.val + 1 = i.val) :=
-  fun _ _ hij => cartanB_ne_zero_iff hij
+  fun _ _ hij => GroupTheory.cartanB_ne_zero_iff hij
 
 private theorem edgeCond_comm {K : Type} [Group K] [Finite K] {D : UniversalRootDatum K}
     {H : Fin D.rank → Subgroup K} {u v : Fin D.rank} (h : Core.EdgeCond D H u v) :

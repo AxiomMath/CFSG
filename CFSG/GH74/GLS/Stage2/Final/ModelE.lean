@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.ModelMinus
 public import CFSG.GH74.GLS.Stage2.Final.ModelCard
 public import CFSG.GH74.GLS.Stage2.Final.ModelLUSyl
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -28,10 +29,6 @@ theorem H2_sq_one [Finite F] {M : ModelData F} (hG : GoodModel M) {a : ↥M.H2} 
   apply hG.two_ne_zero
   linear_combination -h3
 
-theorem iota1_negOne' (M : ModelData F) : iota1 M ⟨-1, M.neg_one_mem_H2⟩ = yP M := iota1_negOne M
-
-theorem iota2_negOne' (M : ModelData F) : iota2 M ⟨-1, M.neg_one_mem_H2⟩ = yP M := iota2_negOne M
-
 theorem inv_E_classify [Finite F] {M : ModelData F} (hG : GoodModel M) {x : PG M}
     (hx : x ∈ K1 M ⊔ K2 M) (hx2 : x * x = 1) (hx1 : x ≠ 1) (hxy : x ≠ yP M) :
     ∃ a b : ↥M.H2, a * a = ⟨-1, M.neg_one_mem_H2⟩ ∧ b * b = ⟨-1, M.neg_one_mem_H2⟩ ∧
@@ -47,15 +44,15 @@ theorem inv_E_classify [Finite F] {M : ModelData F} (hG : GoodModel M) {x : PG M
     rw [this]; exact hx2
   have hmem : (a * a, b * b) ∈ (iotaE M).ker := hker
   rw [ker_iotaE hG] at hmem
-  rcases mem_zpowers_of_sq_one (negNeg_sq M) hmem with h | h
+  rcases mem_zpowers_involution (negNeg_sq M) hmem with h | h
   · exfalso
     have ha : a * a = 1 := congrArg Prod.fst h
     have hb : b * b = 1 := congrArg Prod.snd h
     rcases H2_sq_one hG ha with rfl | rfl <;> rcases H2_sq_one hG hb with rfl | rfl
     · apply hx1; simp
-    · apply hxy; rw [map_one, one_mul, iota2_negOne']
-    · apply hxy; rw [map_one, mul_one, iota1_negOne']
-    · apply hx1; rw [iota1_negOne', iota2_negOne', yP_sq]
+    · apply hxy; rw [map_one, one_mul, iota2_negOne]
+    · apply hxy; rw [map_one, mul_one, iota1_negOne]
+    · apply hx1; rw [iota1_negOne, iota2_negOne, yP_sq]
   · exact ⟨a, b, congrArg Prod.fst h, congrArg Prod.snd h, rfl⟩
 
 theorem K_one_class_E [Finite F] {M : ModelData F} (hG : GoodModel M) {q : ℕ} (hq : Odd q)
@@ -113,7 +110,7 @@ theorem xJ_ne_one [Finite F] {M : ModelData F} (hG : GoodModel M) (hJ : J0 F ∈
   intro h
   have hmem : ((⟨J0 F, hJ⟩ : ↥M.H2), (⟨J0 F, hJ⟩ : ↥M.H2)) ∈ (iotaE M).ker := h
   rw [ker_iotaE hG] at hmem
-  rcases mem_zpowers_of_sq_one (negNeg_sq M) hmem with h1 | h1
+  rcases mem_zpowers_involution (negNeg_sq M) hmem with h1 | h1
   · have := congrArg (fun p : ↥M.H2 × ↥M.H2 => (p.1 : GL (Fin 2) F)) h1
     exact J0_not_scalar (F := F) 1 (by simpa [sc2_one] using this)
   · have := congrArg (fun p : ↥M.H2 × ↥M.H2 => (p.1 : GL (Fin 2) F)) h1
@@ -124,13 +121,13 @@ theorem xJ_ne_y [Finite F] {M : ModelData F} (hG : GoodModel M) (hJ : J0 F ∈ M
     xJ M hJ ≠ yP M := by
   intro h
   have hy : yP M = iotaE M (⟨-1, M.neg_one_mem_H2⟩, 1) := by
-    rw [iotaE_apply, map_one, mul_one, iota1_negOne']
+    rw [iotaE_apply, map_one, mul_one, iota1_negOne]
   rw [hy, xJ_eq_iotaE] at h
   have hmem : (((⟨J0 F, hJ⟩ : ↥M.H2), (⟨J0 F, hJ⟩ : ↥M.H2))⁻¹ *
       (⟨-1, M.neg_one_mem_H2⟩, 1)) ∈ (iotaE M).ker := by
     rw [MonoidHom.mem_ker, map_mul, map_inv, h, inv_mul_cancel]
   rw [ker_iotaE hG] at hmem
-  rcases mem_zpowers_of_sq_one (negNeg_sq M) hmem with h1 | h1
+  rcases mem_zpowers_involution (negNeg_sq M) hmem with h1 | h1
   · have := congrArg (fun p : ↥M.H2 × ↥M.H2 => (p.2 : GL (Fin 2) F)) h1
     simp only [Prod.snd_mul, Prod.snd_inv, mul_one] at this
     have h' : (J0 F)⁻¹ = 1 := by simpa using this

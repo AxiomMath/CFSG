@@ -107,7 +107,7 @@ theorem yE_yE (hy2 : D.y * D.y = 1) (a : Fin 3 → ZMod p) : D.yE (D.yE a) = a :
 
 theorem yMat_mulVec (a : Fin 3 → ZMod p) : D.yMat *ᵥ a = D.yE a := by
   unfold yMat
-  rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+  rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
   rfl
 
 theorem matrix_ext {M N : Matrix (Fin 3) (Fin 3) (ZMod p)} (h : ∀ a, M *ᵥ a = N *ᵥ a) : M = N := by

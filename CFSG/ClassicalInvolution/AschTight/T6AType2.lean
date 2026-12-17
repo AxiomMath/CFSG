@@ -34,7 +34,7 @@ theorem omegaStarNbr_eq_empty_of_muIsoZ2 {Ω : Set (Subgroup G)} {W : Subgroup G
     ∀ J ∈ Ω, omegaStarNbr Ω J = ∅ := by
   intro J hJ
   by_contra hne
-  obtain ⟨e₃⟩ := MuTab.muIsoS3_of_shape hP hW he ⟨J, hJ, Set.nonempty_iff_ne_empty.mpr hne⟩
+  obtain ⟨e₃⟩ := MuTab.muIsoS3_of_shape hP hW he ⟨J, hJ, Set.ne_empty_iff_nonempty.mp hne⟩
   obtain ⟨e₂⟩ := hZ
   have h1 := Nat.card_congr (e₃.symm.trans e₂).toEquiv
   have h6 : Nat.card (Equiv.Perm (Fin 3)) = 6 := by

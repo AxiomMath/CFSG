@@ -2,19 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888GT1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5InputsB4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 open Subgroup
 
 namespace CFSG.OddStandard.SmallF3.Omega
-
-private theorem s888_card_comap_mulEquiv {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q')
-    (H : Subgroup Q') : Nat.card (H.comap e.toMonoidHom) = Nat.card H := by
-  have h := Subgroup.card_map_of_injective (K := H.comap e.toMonoidHom)
-    (f := e.toMonoidHom) e.injective
-  rw [Subgroup.map_comap_eq_self_of_surjective e.surjective H] at h
-  exact h.symm
 
 private theorem s888_map_oddCore_mulEquiv {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q') :
     (oddCore Q).map e.toMonoidHom = oddCore Q' := by
@@ -29,7 +23,7 @@ private theorem s888_map_oddCore_mulEquiv {Q Q' : Type} [Group Q] [Group Q'] (e 
   · intro hN'
     exact ⟨N'.comap e.toMonoidHom,
       ⟨hN'.1.comap e.toMonoidHom,
-        by rw [s888_card_comap_mulEquiv e N']; exact hN'.2⟩,
+        by rw [card_comap_equiv e N']; exact hN'.2⟩,
       Subgroup.map_comap_eq_self_of_surjective e.surjective N'⟩
 
 theorem pocket_to_G {G : Type} [Group G] (z : G) {P : Subgroup ↥(centralizer ({z} : Set G))}

@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22InE229CongD
 import CFSG.LocalAnalysis.UniquenessCase.UC6Syl
 import CFSG.Quasithin.EmptyFaithful.R3c18W
 import CFSG.Quasithin.Vol2.Ch1Rank
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 
@@ -77,7 +78,7 @@ theorem uc22s218p_false_of_rank {D : Data G} {Ch : Choice2011 G} (h211 : S21_1 D
   obtain ⟨x, hxQ, hx1, hxC⟩ := uc22p218s_exists_mem_centralizer hpp hr hQel hQc hEel hE1 hpow
   have hxle : zpowers x ≤ D.M ⊓ centralizer (E : Set G) := zpowers_le.2 ⟨hQM hxQ, hxC⟩
   have hpos : 1 ≤ CFSG.Open.pRank p (D.M ⊓ centralizer (E : Set G)) :=
-    UC6S846.le_pRank' hpp hxle (isElemAbelian_zpowers (hQel.2 x hxQ))
+    GLTheoremA.S11.y10xE_le_pRank hpp hxle (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hQel.2 x hxQ))
       (by rw [Nat.card_zpowers, orderOf_eq_prime (hQel.2 x hxQ) hx1, pow_one])
   have hXN : ∀ X : Subgroup G, X ≤ E → Nat.card X = r →
       1 < CFSG.Open.pRank p (D.M ⊓ normalizer (X : Set G)) := by
@@ -86,9 +87,9 @@ theorem uc22s218p_false_of_rank {D : Data G} {Ch : Choice2011 G} (h211 : S21_1 D
       obtain ⟨k, hk⟩ := hpow y hy
       rw [hk z (hXE hz)]
       exact pow_mem hz k
-    have h2 := UC6S846.le_pRank' hpp (le_inf hQM hQX) hQel hQc
+    have h2 := GLTheoremA.S11.y10xE_le_pRank hpp (le_inf hQM hQX) hQel hQc
     omega
-  obtain ⟨R, hR, hER⟩ := UC6.exists_isSylowOf_ge hEM hEel.isPGroup
+  obtain ⟨R, hR, hER⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge hEM hEel.isPGroup
   have hEC : E ≤ centralizer (R : Set G) :=
     uc22p218s_le_centralizer hX hr hr2 hrn hML hR hER hEL hEel.2
   have hΓ := h76 p hp hp2 hsp r hr E hEM hEel hEc hpos hXN
@@ -113,7 +114,7 @@ theorem s21_8P_of_conclusion76 (D : Data G) (Ch : Choice2011 G) (h211 : S21_1 D 
     intro h
     rcases (Nat.Prime.dvd_mul hpp).1 h with h | h
     · exact hpn (by rw [hk, Nat.add_sub_cancel]; exact h)
-    · exact hcong (uc22ine229_modEq_of_dvd (by rw [hk]; exact h))
+    · exact hcong (zmod_of_dvd_two_pow_add_one (by rw [hk]; exact h))
   have hrank : CFSG.Open.pRank p L + 2 ≤ CFSG.Open.pRank p D.M := by
     have h1 := uc22s218p_pRank_le_one_of_bar2 hX hpp hp2 hpd
     have h3 := hSg.three_le p hp

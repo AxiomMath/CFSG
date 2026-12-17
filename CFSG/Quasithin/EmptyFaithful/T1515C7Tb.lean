@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.T1515C7Cbar
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Grp
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -30,7 +33,7 @@ theorem card_modEq_one_of_fpf {V : Type*} [CommGroup V] [Finite V] {z : MulAut V
     rw [this]
     refine MulEquiv.ext fun w => Subtype.ext ?_
     show z (z (z (w : V))) = (w : V)
-    exact apply_cube_c4 hz3 _
+    exact apply_three hz3 _
   have h := card_modEq_fixOf hζ3
   have hfix : fixOf ζ = ⊥ := by
     rw [eq_bot_iff]
@@ -125,7 +128,7 @@ theorem Cbar_sup_T : sixCbar A (fixOf y) ⊔ Tb = A := by
   set Zs : Subgroup (MulAut V) := frattiniIn (oTwoUpper A) with hZs
   have hTbN : Tb ≤ Subgroup.normalizer (K₀ : Set (MulAut V)) := by
     have key : ∀ u ∈ Tb, ∀ w ∈ K₀, u * w * u⁻¹ ∈ K₀ := fun u hu w hw =>
-      ⟨SevenCtx.P_conj (h.Tb_le hu) hw.1, K.mul_mem (K.mul_mem (hTK hu) hw.2) (K.inv_mem (hTK hu))⟩
+      ⟨FourCtx.P_conj (h.Tb_le hu) hw.1, K.mul_mem (K.mul_mem (hTK hu) hw.2) (K.inv_mem (hTK hu))⟩
     intro u hu
     rw [Subgroup.mem_normalizer_iff]
     intro w
@@ -185,7 +188,7 @@ theorem inf_A₀ {p : MulAut V} (hp : p ∈ oTwoUpper A) (ht : t = p * τ) :
     rw [hset] at huA'
     obtain ⟨q, hq, w, hw, hqw'⟩ := huA'
     have hqw : q * w = u := hqw'
-    rcases zpowers_cases_two h.t_sq hw with hw1 | hw1
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.t_sq hw with hw1 | hw1
     · rw [hw1, mul_one] at hqw
       have hqT : q ∈ oTwoUpper A ⊓ Tb := ⟨hq, by rw [hqw]; exact huT⟩
       rw [h.P_inf_Tb, Subgroup.mem_bot] at hqT

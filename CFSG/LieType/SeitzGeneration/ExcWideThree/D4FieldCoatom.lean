@@ -52,7 +52,7 @@ theorem d4_fieldType_isCoatom_index
       subfieldGroup Tag.D4 T ≤ M → M = subfieldGroup Tag.D4 T ∨ M = ⊤ :=
     fun M hM => subfieldMaximal_D4_of_card_ne_two T Nat.prime_three (by norm_num) hordT h2 M hM
   obtain ⟨g, a, hα⟩ := hNF
-  rw [d4Graph_zero, mul_one] at hα
+  rw [HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at hα
   obtain ⟨ψ, -, hψ⟩ := exists_conj_fixedSubgroup_D4_field hK hK4 hd0 hdf T σ hT hT3 hσT
     (AlgebraicClosure K) g a e hα he3
   have hmaxψ : ∀ M : Subgroup ↥(adjointGroup Tag.D4 K),

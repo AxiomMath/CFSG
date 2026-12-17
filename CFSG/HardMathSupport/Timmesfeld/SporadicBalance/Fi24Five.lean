@@ -4,8 +4,13 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24FiveInputs
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23FiveSylow
 public import CFSG.Sporadic.FischerOddCore.Fi24Stab
 public import CFSG.Sporadic.Fi24.PtGraphBridge
-public import Certificates.Certificate16947
 public import CFSG.Sporadic.Fi24.OctadAction
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.Sporadic.Fi24F3d.Final
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -30,18 +35,6 @@ namespace Fi24Five
 section General
 
 variable {T M : Type*} [Group T] [Group M]
-
-theorem map_centralizer_singleton_eq {f : T →* M} (hf : Function.Injective f) (t : T) :
-    (Subgroup.centralizer ({t} : Set T)).map f = Subgroup.centralizer ({f t} : Set M) ⊓ f.range := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    MonoidHom.mem_range]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨hx.map f, x, rfl⟩
-  · rintro ⟨hy, x, rfl⟩
-    refine ⟨x, hf ?_, rfl⟩
-    rw [map_mul, map_mul, hy]
 
 end General
 
@@ -222,7 +215,7 @@ theorem fi24_local {s : R} (hs : orderOf s = 5) {x : R} (hx : x ∈ D24) (hxs : 
     (hnx : n * x = x * n) : n = 1 ∨ n = x := by
   obtain ⟨g, hg⟩ := CFSG.Sporadic.Fi24.exists_conj_eq_tR hx
   have hs' : orderOf (jR g * s * (jR g)⁻¹) = 5 := by
-    rw [CFSG.Sporadic.Fi24.orderOf_conj', hs]
+    rw [Monster.GMS.orderOf_conj_aux, hs]
   have hs't : jR g * s * (jR g)⁻¹ * tR = tR * (jR g * s * (jR g)⁻¹) := by
     rw [← hg]
     calc jR g * s * (jR g)⁻¹ * (jR g * x * (jR g)⁻¹) = jR g * (s * x) * (jR g)⁻¹ := by group
@@ -277,11 +270,11 @@ theorem exists_conj_sylow5 {G : Type*} [Group G] [Finite G] (H : Subgroup G) {e 
       rw [show 5 ^ 3 = 5 ^ 2 * 5 by norm_num] at h; exact h)))
   have hQfull : Nat.card (Subgroup.closure ({⟨e, he⟩, ⟨f, hf⟩} : Set H)) =
       5 ^ (Nat.card (⊤ : Subgroup H)).factorization 5 := by
-    rw [hQ, Subgroup.card_top, hH, CommutingPair.factorization_pow_mul Nat.prime_five 2 _ h5]
-  obtain ⟨g, -, hgQ⟩ := Co3T.exists_conj_mem_of_full le_top hQfull (Subgroup.mem_top s) hs
+    rw [hQ, Subgroup.card_top, hH, factorization_pow_mul' Nat.prime_five 2 _ h5]
+  obtain ⟨g, -, hgQ⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card le_top hQfull (Subgroup.mem_top s) hs
   obtain ⟨a, ha, b, hb, hw⟩ :=
     CommutingPair.exists_pow_mul_pow_of_mem (by norm_num) hc h5e' h5f' hgQ
-  have hwo : orderOf (g⁻¹ * s * g) = 5 := by rw [CommutingPair.orderOf_inv_mul_mul, hs]
+  have hwo : orderOf (g⁻¹ * s * g) = 5 := by rw [Semidihedral.Principal.FivePowerColumn.orderOf_conj, hs]
   refine ⟨g, a, ha, b, hb, fun h0 => ?_, by rw [hw]; simp⟩
   have ha0 : a = 0 := by omega
   have hb0 : b = 0 := by omega
@@ -300,7 +293,7 @@ theorem fi24Five_parts : ∃ e ∈ CFSG.Sporadic.Fi24.J, ∃ f ∈ CFSG.Sporadic
       (∀ x ∈ D24, x * jR w = jR w * x → ∃ y ∈ D24, y * jR w = jR w * y ∧ y ≠ x ∧ x * y = y * x) ∧
       (∀ x ∈ D24, x * jR w = jR w * x → ∀ y ∈ D24, y * jR w = jR w * y → x * y ≠ y * x →
         ∃ z ∈ D24, z * jR w = jR w * z ∧ z * x = x * z ∧ z * y = y * z) := by
-  obtain ⟨e, he, f, hf, h5e, he1, h5f, hc, hp, hg⟩ := Certificates.certificate16947
+  obtain ⟨e, he, f, hf, h5e, he1, h5f, hc, hp, hg⟩ := CertificateChecks.KernelFi24F3d.fi24_five_graph
   rw [CFSG.Sporadic.Fi24.mem_seedGrp_iff] at he hf
   refine ⟨e, he, f, hf, h5e, he1, h5f, hc, hp, fun a ha b hb hab w hw => ?_⟩
   apply CFSG.Sporadic.Fi24.graph_D24
@@ -312,7 +305,7 @@ theorem gLAPPrimeCoreOf_J_eq_bot_of_R {w : CFSG.Sporadic.Fi24.J}
     GLAPPrimeCoreOf 5 (Subgroup.centralizer ({w} : Set CFSG.Sporadic.Fi24.J)) = ⊥ := by
   have hmap := map_glaPPrimeCoreOf_of_injective 5 jR CFSG.Sporadic.Fi24.jR_injective
     (Subgroup.centralizer ({w} : Set CFSG.Sporadic.Fi24.J))
-  rw [map_centralizer_singleton_eq CFSG.Sporadic.Fi24.jR_injective w,
+  rw [map_centralizer_singleton_eq_inf_range CFSG.Sporadic.Fi24.jR_injective w,
     CFSG.Sporadic.Fi24.range_jR] at hmap
   have hle := CFSG.HardMathSupport.Solomon.Coordinator.gLAPPrimeCoreOf_inf_le_of_ambient
     Nat.prime_five (le_top : JR ≤ ⊤)
@@ -325,7 +318,7 @@ theorem oPrimeCoreTrivialAt_Fi24J_five : OPrimeCoreTrivialAt 5 CFSG.Sporadic.Fi2
   intro s hs
   obtain ⟨g, a, ha, b, hb, hab, hw⟩ := exists_conj_sylow5 CFSG.Sporadic.Fi24.J he hf h5e he1 h5f hcomm hpow
     (m := 50208228367626468851712) (by rw [CFSG.Sporadic.Fi24.card_J]; norm_num) (by norm_num) hs
-  have hwo : orderOf (g⁻¹ * s * g) = 5 := by rw [CommutingPair.orderOf_inv_mul_mul, hs]
+  have hwo : orderOf (g⁻¹ * s * g) = 5 := by rw [Semidihedral.Principal.FivePowerColumn.orderOf_conj, hs]
   obtain ⟨hT0, hT1, hT2⟩ := hgraph a ha b hb hab _ hw
   have hwoR : orderOf (jR (g⁻¹ * s * g)) = 5 := by
     rw [orderOf_injective jR CFSG.Sporadic.Fi24.jR_injective, hwo]
@@ -335,7 +328,7 @@ theorem oPrimeCoreTrivialAt_Fi24J_five : OPrimeCoreTrivialAt 5 CFSG.Sporadic.Fi2
   rw [Subgroup.mem_bot]
   have hx' := @conj_mem_gLAPPrimeCoreOf_centralizer CFSG.Sporadic.Fi24.J (inferInstance : Group CFSG.Sporadic.Fi24.J) 5 g⁻¹ s x hx
   rw [inv_inv, hbot, Subgroup.mem_bot] at hx'
-  exact CommutingPair.eq_one_of_inv_mul_mul_eq_one hx'
+  exact conj_eq_one hx'
 
 end Main
 

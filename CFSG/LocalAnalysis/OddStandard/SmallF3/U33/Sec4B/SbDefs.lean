@@ -78,3 +78,27 @@ variable {G : Type} [Group G]
 @[expose] def InvIn (A : Set G) : Set G := {u | u ∈ A ∧ u ^ 2 = 1 ∧ u ≠ 1}
 
 end CFSG.OddStandard.SmallF3.HarrisU33
+
+end
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem p0_O_le_M (t tau x₁ x₂ : G) : ctxO t tau x₁ x₂ ≤ ctxM t tau x₁ x₂ :=
+  CFSG.LieType.BorelTits.pCoreOf_le 2 (ctxM t tau x₁ x₂)
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4B
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.L34
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {x₁ : G} {x₂ : G} {tau : G}
+
+omit [Finite G] in
+public theorem O_normal_M (t tau x₁ x₂ : G) : NormalIn (ctxO t tau x₁ x₂) (ctxM t tau x₁ x₂) :=
+  ⟨CFSG.LieType.BorelTits.pCoreOf_le 2 (ctxM t tau x₁ x₂), fun _ hg _ hk =>
+    (Subgroup.mem_normalizer_iff.mp
+      (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (ctxM t tau x₁ x₂) hg) _).mp hk⟩
+
+end CFSG.OddStandard.SmallF3.HarrisU33.L34

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S6ThreeA
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -32,7 +33,7 @@ include H C ht ht1 hVQ hSp
 theorem card_Lbar_inf_Nbar_sp :
     Nat.card (S.Lbar g ⊓ Nbar S g t : Subgroup S.O) =
       2 ^ (S.width - finrank (ZMod 2) (Vt S g t)) := by
-  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linearEquiv_of_finite
+  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linEquiv
   have h1 := card_Lbar_eq_mul H.conj_mem ht (t := t)
   rw [C.card_Lbar, hSp.LmodN_eq, card_spPointRadical (beta_isAlt H C ht ht1 hVQ)
     (beta_nondegenerate H C ht ht1 hVQ) (aV_ne_zero H ht)] at h1

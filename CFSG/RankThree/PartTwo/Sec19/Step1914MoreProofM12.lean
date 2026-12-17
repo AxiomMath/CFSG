@@ -14,6 +14,8 @@ import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item414Local
 import CFSG.RankThree.PartTwo.Sec4.LThreePiCaseI
 import CFSG.RankThree.PartTwo.KFacts.KS18M12Proof
 import CFSG.RankThree.PartTwo.Sec13.Naturality
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -129,8 +131,8 @@ theorem exists_realize {E B L : Subgroup G} {c X₁ X₂ : G} (h : BasisData E B
     intro σ hσ
     obtain ⟨l, hlN, hlL, rfl⟩ := Sec4.mem_autIn_iff.mp hσ
     refine ⟨Subtype.ext ?_, fun x hx => ?_⟩
-    · rw [Sec13.normalizerMonoidHom_apply_val, hLc l hlL, mul_inv_cancel_right]
-    · rw [Sec13.normalizerMonoidHom_apply_val]
+    · rw [normalizerMonoidHom_apply_val, hLc l hlL, mul_inv_cancel_right]
+    · rw [normalizerMonoidHom_apply_val]
       exact (Subgroup.mem_normalizer_iff.mp (hLB l hlL hlN) x).mp hx
   have hmat : ∀ σ ∈ Sec4.autIn L E, ∀ i : Fin 3,
       ((φ σ : GL33) : Matrix (Fin 3) (Fin 3) (ZMod 3)) i 2 = (Pi.single 2 1 : Fin 3 → ZMod 3) i ∧
@@ -203,7 +205,7 @@ theorem exists_realize {E B L : Subgroup G} {c X₁ X₂ : G} (h : BasisData E B
       · exact (hmat _ hσ 0).2.1
     have e := congrArg (fun v => (f (Multiplicative.ofAdd v) : G)) hcol
     simp only [Sec12.coordVec, ofAdd_toAdd, MulEquiv.apply_symm_apply] at e
-    rw [Sec13.normalizerMonoidHom_apply_val, f_zero hf, coords_apply hf] at e
+    rw [normalizerMonoidHom_apply_val, f_zero hf, coords_apply hf] at e
     rw [e, ZMod.val_zero, pow_zero, mul_one]
   ·
     have hcol : Sec12.coordVec f (E.normalizerMonoidHom ⟨l, hlN⟩
@@ -218,7 +220,7 @@ theorem exists_realize {E B L : Subgroup G} {c X₁ X₂ : G} (h : BasisData E B
       · exact (hmat _ hσ 0).2.2
     have e := congrArg (fun v => (f (Multiplicative.ofAdd v) : G)) hcol
     simp only [Sec12.coordVec, ofAdd_toAdd, MulEquiv.apply_symm_apply] at e
-    rw [Sec13.normalizerMonoidHom_apply_val, f_one hf, coords_apply hf] at e
+    rw [normalizerMonoidHom_apply_val, f_one hf, coords_apply hf] at e
     rw [e, ZMod.val_zero, pow_zero, mul_one]
 
 theorem exists_coreData_of_m12
@@ -287,8 +289,8 @@ theorem exists_coreData_of_m12
   simp only [qOne, qTwo, tOne, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one, v0, v1, v2, pow_zero,
     pow_one, one_mul, mul_one] at R1 R2 R3 R4 R5 R6
-  have hinv₁ : X₁⁻¹ = X₁ ^ 2 := inv_eq_sq_of_pow_three hX₁3
-  have hinv₂ : X₂⁻¹ = X₂ ^ 2 := inv_eq_sq_of_pow_three hX₂3
+  have hinv₁ : X₁⁻¹ = X₁ ^ 2 := inv_eq_sq hX₁3
+  have hinv₂ : X₂⁻¹ = X₂ ^ 2 := inv_eq_sq hX₂3
   have hcore : CoreData E (E ⊓ L) c X₁ X₂ M₁ M₂ := by
     refine ⟨hbasis, hM₁B, hM₂B, hLc M₁ hM₁L, hLc M₂ hM₂L, ?_, R2, ?_, ?_⟩
     · rw [R1, hinv₂]
@@ -321,9 +323,9 @@ theorem exists_coreData_of_m12
         Subgroup.centralizer ({y ^ 3} : Set G) := by
       refine sup_le (Subgroup.zpowers_le.mpr ?_) (Subgroup.zpowers_le.mpr ?_)
       · exact Subgroup.mem_centralizer_singleton_iff.mpr
-          (Sec13.Item138Proof.commute_of_conj_eq (hy₁ 3)).symm
+          (commute_of_conj_eq (hy₁ 3)).symm
       · exact Subgroup.mem_centralizer_singleton_iff.mpr
-          (Sec13.Item138Proof.commute_of_conj_eq hy₂).symm
+          (commute_of_conj_eq hy₂).symm
     intro b hb
     have hyb := Subgroup.mem_centralizer_singleton_iff.mp (hle (hBX.le hb))
     rw [← hyb, mul_inv_cancel_right]

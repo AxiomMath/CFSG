@@ -22,7 +22,7 @@ theorem theta_le_center_of_isQuasisimple {S : Type} [Group S] [Finite S]
     (hS : CFSG.IsQuasisimple S) (hnt : Nontrivial (S ⧸ aschbacherSolvableCore 3 S)) :
     aschbacherSolvableCore 3 S ≤ Subgroup.center S := by
   have hn : (aschbacherSolvableCore 3 S).Normal := inferInstance
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hS
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hS
       hn.isSubnormal with htop | hcen
   · exfalso
     have hsub : Subsingleton (S ⧸ aschbacherSolvableCore 3 S) := ⟨fun a b => by

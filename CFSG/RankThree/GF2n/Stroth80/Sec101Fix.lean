@@ -17,9 +17,9 @@ private theorem IsRootB.exists_mem_not_mem_Z (hc : Ctx M Q Z B) {E : Subgroup G}
     (hE : IsRootB M B E) : ∃ x ∈ E, x ∉ Z := by
   have hcard : Nat.card E = Nat.card Z := by
     obtain ⟨m, hm, rfl⟩ := hE
-    rw [card_conjSubgroup]
+    rw [natCard_conjSubgroup]
     obtain ⟨g, hg⟩ := hc.conj
-    rw [hg, card_conjSubgroup]
+    rw [hg, natCard_conjSubgroup]
   have hne : E ≠ ⊥ := by
     intro hbot
     rw [hbot, Subgroup.card_bot] at hcard
@@ -79,7 +79,7 @@ theorem IsSaturated101.inf_eq (hc : Ctx M Q Z B) {X : Subgroup G} (hX : IsClique
       intro D hD hDXg
       exact hsat C hC hCX D hD
         (le_inf (hDXg.trans hXg.le_Q) (hDXg.trans hXgQB))
-    have hcard : Nat.card (conjSubgroup g X) = Nat.card X := card_conjSubgroup g X
+    have hcard : Nat.card (conjSubgroup g X) = Nat.card X := natCard_conjSubgroup g X
     exact Subgroup.eq_of_le_of_card_ge hle (by rw [hcard])
 
 private theorem IsSaturated101.conj_eq_of_LB_eq (hc : Ctx M Q Z B) {n : ℕ}
@@ -119,7 +119,7 @@ private theorem IsSaturated101.le_inf_QB_of_LB_ne (h34 : Stroth34Statement)
         _ = LB M Q (conjSubgroup c B) := hRt
     have hcard : Nat.card (LB M Q (conjSubgroup g (conjSubgroup c B))) =
         Nat.card (LB M Q (conjSubgroup c B)) := by
-      rw [hcC.LB_conj hg, card_conjSubgroup]
+      rw [hcC.LB_conj hg, natCard_conjSubgroup]
     exact Subgroup.eq_of_le_of_card_ge hle hcard.ge
   have hsl : SLlike hcC t := (H.alt t ht.1 htQ).resolve_left hRtne
   obtain ⟨m, hm2, hslm⟩ := hsl.exists_SLMNat
@@ -128,7 +128,7 @@ private theorem IsSaturated101.le_inf_QB_of_LB_ne (h34 : Stroth34Statement)
   have h35 : CQt Q Z (LB M Q (conjSubgroup c B)) =
       (((conjSubgroup c B) ⊔ Z : Subgroup G) : Set G) :=
     (stroth_3_5 h34 hcC H.width H.n_gt H.noA2 H.gen).2.1
-  exact (sec39_conjB_le_Vt hg ht.2).trans (hcC.Vt_le_inf_QB_of_SLNat hs h35 hslC)
+  exact (aux_le_Vt hg ht.2).trans (hcC.Vt_le_inf_QB_of_SLNat hs h35 hslC)
 
 private theorem IsSaturated101.conj_eq_of_LB_ne (hc : Ctx M Q Z B) {X : Subgroup G}
     (hX : IsClique101 M Q Z B X) (hsat : IsSaturated101 M Q Z B X) {C : Subgroup G}

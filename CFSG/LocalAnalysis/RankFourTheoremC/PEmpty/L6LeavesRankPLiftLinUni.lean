@@ -64,7 +64,7 @@ theorem gl83I66Two_of_linUni (h : GL83I66TwoLinUni) : GL83I66Two := by
       ext t
       obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective N t
       rw [MonoidHom.mem_ker, hφ₁, key y, ← hker, MonoidHom.mem_ker]
-    have hK1 := CFSG.KCore.KGroupNonab.quotient isoInvariant_isCatalogGroup' hK N
+    have hK1 := CFSG.KCore.KGroupNonab.quotient GLTheoremA.H248.isoInvariant_isCatalogGroup hK N
     have : IsSimpleGroup ((K ⧸ N) ⧸ center (K ⧸ N)) := hqN.2.1
     obtain ⟨φt, hφt⟩ : ∃ φt : (⊤ : Subgroup (K ⧸ N)) →* (K ⧸ N) ⧸ center (K ⧸ N),
         Function.Surjective φt :=
@@ -74,7 +74,7 @@ theorem gl83I66Two_of_linUni (h : GL83I66TwoLinUni) : GL83I66Two := by
           obtain ⟨x, hx⟩ := QuotientGroup.mk'_surjective (center (K ⧸ N)) q
           exact ⟨⟨x, Subgroup.mem_top x⟩, hx⟩⟩
     have hcat₁ : CFSG.Open.IsCatalogGroup ((K ⧸ N) ⧸ center (K ⧸ N)) :=
-      CFSG.KCore.KGroupNonab.catalogue_of_surjective isoInvariant_isCatalogGroup' hK1 ⊤ hqN.2.2
+      CFSG.KCore.KGroupNonab.catalogue_of_surjective GLTheoremA.H248.isoInvariant_isCatalogGroup hK1 ⊤ hqN.2.2
         φt hφt
     have hopen₁ : CFSG.Open.IsQuasisimple (K ⧸ N) := ⟨hqN.1.commutator_eq_top, hqN.2.1⟩
     have hLU : CFSG.LocalAnalysis.RankFourTheoremC.IsLinearOrUnitaryAt f

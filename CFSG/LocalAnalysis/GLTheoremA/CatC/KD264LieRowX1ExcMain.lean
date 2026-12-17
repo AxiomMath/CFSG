@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1ExcAut
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1ExcFinal
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1ExcBasic
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1ExcSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -37,14 +38,14 @@ variable {τ L}
   map_one' := by
     have : thetaTupleG τ ζ (Multiplicative.toAdd (1 : Multiplicative (Fin τ.rank → ZMod 3))) = 1 := by
       funext i
-      exact theta_zero' ζ
+      exact HardMathSupport.Lang.E6Descent.DiagTorus.theta_zero ζ
     rw [this]
     exact rootDiagUnit_one
   map_mul' u v := by
     rw [← rootDiagUnit_mul]
     congr 1
     funext i
-    exact theta_add' hζ _ _
+    exact HardMathSupport.Lang.E6Descent.DiagTorus.theta_add hζ _ _
 
 theorem psiG_apply {ζ : Lˣ} (hζ : ζ ^ 3 = 1) (u : Multiplicative (Fin τ.rank → ZMod 3)) :
     psiG (L := L) τ hζ u = rootDiagUnit τ (thetaTupleG τ ζ (Multiplicative.toAdd u)) := rfl
@@ -55,7 +56,7 @@ theorem psiG_injective {ζ : Lˣ} (hζ : ζ ^ 3 = 1) (hζ' : orderOf ζ = 3) :
   have h' := CFSG.LieType.Chevalley.rootDiagUnit_injective h
   have : Multiplicative.toAdd u = Multiplicative.toAdd v := by
     funext i
-    exact theta_injective' hζ' (congrFun h' i)
+    exact HardMathSupport.Lang.E6Descent.DiagTorus.theta_injective hζ' (congrFun h' i)
   exact this
 
 theorem psiG_mem_torus3 {ζ : Lˣ} (hζ : ζ ^ 3 = 1) (u : Multiplicative (Fin τ.rank → ZMod 3)) :

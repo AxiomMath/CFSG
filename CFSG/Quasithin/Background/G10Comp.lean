@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.G10Ten
 public import CFSG.Quasithin.Background.A1aFStar
 public import CFSG.LocalAnalysis.ComponentClassification.Components
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.ControlCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -17,21 +18,11 @@ namespace Comp
 
 variable {G : Type} [Group G]
 
-theorem mem_map_conj {t x : G} {K : Subgroup G} :
-    x ∈ K.map (MulAut.conj t).toMonoidHom ↔ t⁻¹ * x * t ∈ K := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h
-    refine ⟨t⁻¹ * x * t, h, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
 theorem map_conj_mul {s t : G} {K : Subgroup G} :
     K.map (MulAut.conj (s * t)).toMonoidHom =
       (K.map (MulAut.conj t).toMonoidHom).map (MulAut.conj s).toMonoidHom := by
   ext x
-  simp only [mem_map_conj]
+  simp only [burnsideJ27_mem_map_conj]
   constructor <;> intro h <;> simpa [mul_assoc] using h
 
 theorem map_conj_one {K : Subgroup G} : K.map (MulAut.conj (1 : G)).toMonoidHom = K := by
@@ -41,24 +32,6 @@ theorem map_conj_one {K : Subgroup G} : K.map (MulAut.conj (1 : G)).toMonoidHom 
 theorem map_conj_inv_map_conj {t : G} {K : Subgroup G} :
     (K.map (MulAut.conj t).toMonoidHom).map (MulAut.conj t⁻¹).toMonoidHom = K := by
   rw [← map_conj_mul, inv_mul_cancel, map_conj_one]
-
-theorem map_conj_eq_self_iff {t : G} {K : Subgroup G} :
-    K.map (MulAut.conj t).toMonoidHom = K ↔ t ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h y
-    have h1 := SetLike.ext_iff.1 h (t * y * t⁻¹)
-    rw [mem_map_conj] at h1
-    have e : t⁻¹ * (t * y * t⁻¹) * t = y := by group
-    rw [e] at h1
-    exact h1
-  · intro h
-    ext x
-    rw [mem_map_conj]
-    have := h (t⁻¹ * x * t)
-    have e : t * (t⁻¹ * x * t) * t⁻¹ = x := by group
-    rw [e] at this
-    exact this
 
 def nclos (L : Subgroup G) : Subgroup G :=
   Subgroup.closure {x | ∃ γ : G, ∃ l ∈ L, x = γ * l * γ⁻¹}
@@ -107,12 +80,9 @@ theorem gwQuasisimple_of_open {K : Subgroup G} (h : CFSG.Open.IsQuasisimple ↥K
   obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
   exact ⟨a, b, fun h' => hab (by rw [h'])⟩
 
-theorem isSubnormal_of_open {H : Subgroup G} (h : CFSG.Open.IsSubnormal H ⊤) : H.IsSubnormal :=
-  CFSG.Open.IsSubnormal.top_iff.1 h
-
 theorem quasisimple_map_conj {L : Subgroup G} (hL : CFSG.Open.IsQuasisimple ↥L) (γ : G) :
     CFSG.Open.IsQuasisimple ↥(L.map (MulAut.conj γ).toMonoidHom) :=
-  CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  Open.IsQuasisimple.of_mulEquiv
     (Subgroup.equivMapOfInjective L (MulAut.conj γ).toMonoidHom (MulAut.conj γ).injective).symm hL
 
 variable [Finite G]
@@ -128,7 +98,7 @@ theorem index_normalizer_le (L : Subgroup G) :
       L.map (MulAut.conj a).toMonoidHom = L.map (MulAut.conj b).toMonoidHom := by
     intro a b hab
     rw [QuotientGroup.leftRel_apply] at hab
-    have h1 := map_conj_eq_self_iff.2 hab
+    have h1 := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.2 hab
     have : b = a * (a⁻¹ * b) := by group
     rw [this, map_conj_mul, h1]
   let f : G ⧸ S0 → conjSet L := fun q =>
@@ -144,7 +114,7 @@ theorem index_normalizer_le (L : Subgroup G) :
         have h' : L.map (MulAut.conj a).toMonoidHom = L.map (MulAut.conj b).toMonoidHom :=
           congrArg Subtype.val h
         rw [QuotientGroup.eq]
-        rw [← map_conj_eq_self_iff]
+        rw [← LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff]
         have h2 : L.map (MulAut.conj (a⁻¹ * b)).toMonoidHom = L := by
           rw [map_conj_mul, ← h']
           exact map_conj_inv_map_conj
@@ -159,7 +129,7 @@ theorem exists_trans {L T : Subgroup G} (hcard : (conjSet L).ncard ≤ 2) (hT : 
   by_cases hS0 : Subgroup.normalizer (L : Set G) = ⊤
   · refine ⟨1, T.one_mem, ?_⟩
     rw [map_conj_one]
-    exact map_conj_eq_self_iff.2 (hS0 ▸ Subgroup.mem_top γ)
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.2 (hS0 ▸ Subgroup.mem_top γ)
   · have h1 : (Subgroup.normalizer (L : Set G)).index ≠ 1 := fun h =>
       hS0 (Subgroup.index_eq_one.1 h)
     have hle := (index_normalizer_le L).trans hcard
@@ -171,8 +141,8 @@ theorem exists_trans {L T : Subgroup G} (hcard : (conjSet L).ncard ≤ 2) (hT : 
       have := Subgroup.relIndex_mul_index hle'
       rw [h2] at this
       exact ⟨T.relIndex _, by rw [← this, mul_comm]⟩
-    obtain ⟨t, htT, htn⟩ := IsConcreteLE.not_le_iff_exists.1 hTnot
-    have hne : L.map (MulAut.conj t).toMonoidHom ≠ L := fun h => htn (map_conj_eq_self_iff.1 h)
+    obtain ⟨t, htT, htn⟩ := not_le_iff_exists_mem_notMem.1 hTnot
+    have hne : L.map (MulAut.conj t).toMonoidHom ≠ L := fun h => htn (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.1 h)
     have hsub : ({L, L.map (MulAut.conj t).toMonoidHom} : Set (Subgroup G)) ⊆ conjSet L := by
       intro M hM
       rcases hM with rfl | rfl
@@ -203,8 +173,8 @@ theorem core_top {L X T : Subgroup G} (hLsn : L.IsSubnormal) (hLq : CFSG.Open.Is
   have hTN : ∀ τ ∈ T, N.map (MulAut.conj τ).toMonoidHom = N := by
     intro τ hτ
     apply comm_map_conj
-    · exact map_conj_eq_self_iff.2 (by rw [Subgroup.normalizer_eq_top_iff.2 hHn]; trivial)
-    · exact map_conj_eq_self_iff.2 (hTn hτ)
+    · exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.2 (by rw [Subgroup.normalizer_eq_top_iff.2 hHn]; trivial)
+    · exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.2 (hTn hτ)
   have hcomp : ∀ γ : G, CFSG.GorensteinWalter.IsComponentOf
       (L.map (MulAut.conj γ).toMonoidHom) (⊤ : Subgroup G) := by
     intro γ
@@ -266,7 +236,7 @@ theorem g10_comp : G10ComponentStmt := by
   have hLΓ : L ≤ Γ := hL.1
   have hLcomp : CFSG.Open.IsComponentOf (L.subgroupOf Γ) (⊤ : Subgroup ↥Γ) :=
     (isComponentOf_iff_subgroupOf.1 hL).2
-  have hLsn' : (L.subgroupOf Γ).IsSubnormal := Comp.isSubnormal_of_open hLcomp.2.1
+  have hLsn' : (L.subgroupOf Γ).IsSubnormal := H13.L32A.isSubnormal_of_open_top hLcomp.2.1
   have hLq' : CFSG.Open.IsQuasisimple ↥(L.subgroupOf Γ) := hLcomp.2.2
   have hnc' : ⁅L.subgroupOf Γ, X.subgroupOf Γ⁆ ≠ ⊥ := by
     intro hbot
@@ -282,10 +252,10 @@ theorem g10_comp : G10ComponentStmt := by
     · rintro M' ⟨γ', rfl⟩
       refine ⟨γ', γ'.2, ?_⟩
       ext x
-      rw [Comp.mem_map_conj, Subgroup.mem_map]
+      rw [burnsideJ27_mem_map_conj, Subgroup.mem_map]
       constructor
       · rintro ⟨y, hy, rfl⟩
-        rw [Comp.mem_map_conj] at hy
+        rw [burnsideJ27_mem_map_conj] at hy
         exact hy
       · intro h
         have hxΓ : x ∈ Γ := by
@@ -293,7 +263,7 @@ theorem g10_comp : G10ComponentStmt := by
             Γ.mul_mem (Γ.mul_mem γ'.2 (hLΓ h)) (Γ.inv_mem γ'.2)
           simpa [mul_assoc] using h1
         refine ⟨⟨x, hxΓ⟩, ?_, rfl⟩
-        rw [Comp.mem_map_conj]
+        rw [burnsideJ27_mem_map_conj]
         exact h
     · intro M₁ _ M₂ _ h
       exact Subgroup.map_injective Γ.subtype_injective h

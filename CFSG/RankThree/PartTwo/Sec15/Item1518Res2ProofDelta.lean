@@ -21,31 +21,6 @@ namespace Proof1518R2
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem le_sup_zpowers_of_isHyperplane {A B : Subgroup G} (hB : IsHyperplane A B) {d : G}
-    (hdA : d ∈ A) (hdB : d ∉ B) : A ≤ B ⊔ Subgroup.zpowers d := by
-  set H := B ⊔ Subgroup.zpowers d with hH
-  have hHA : H ≤ A := sup_le hB.1 (Subgroup.zpowers_le.mpr hdA)
-  have hBH : B ≤ H := le_sup_left
-  have hdH : d ∈ H := Subgroup.mem_sup_right (Subgroup.mem_zpowers d)
-  obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le hBH
-  obtain ⟨j, hj⟩ := Subgroup.card_dvd_of_le hHA
-  have hBpos : 0 < Nat.card B := Nat.card_pos
-  have hkj : k * j = 3 := by
-    have h1 : Nat.card B * (k * j) = Nat.card B * 3 := by
-      rw [← mul_assoc, ← hk, ← hj, hB.2, mul_comm]
-    exact Nat.eq_of_mul_eq_mul_left hBpos h1
-  have hk1 : k ≠ 1 := by
-    rintro rfl
-    have hBeq : B = H := Subgroup.eq_of_le_of_card_ge hBH (by rw [hk, mul_one])
-    exact hdB (hBeq ▸ hdH)
-  have hj1 : j = 1 := by
-    have hk3 : k ∣ 3 := ⟨j, hkj.symm⟩
-    rcases (Nat.dvd_prime Nat.prime_three).mp hk3 with h1 | h3
-    · exact absurd h1 hk1
-    · subst h3
-      omega
-  exact (Subgroup.eq_of_le_of_card_ge hHA (by rw [hj, hj1, mul_one])).ge
-
 theorem mem_centralizer_of_isHyperplane {A B : Subgroup G} (hB : IsHyperplane A B) {d : G}
     (hdA : d ∈ A) (hdB : d ∉ B) {x : G} (hxB : x ∈ Subgroup.centralizer (B : Set G))
     (hxd : x ∈ Subgroup.centralizer ({d} : Set G)) {a : G} (ha : a ∈ A) :
@@ -56,17 +31,9 @@ theorem mem_centralizer_of_isHyperplane {A B : Subgroup G} (hB : IsHyperplane A 
       exact Subgroup.mem_centralizer_iff.mp hxB b hb
     · rw [Subgroup.mem_centralizer_singleton_iff]
       exact (Subgroup.mem_centralizer_singleton_iff.mp hxd).symm
-  have haC := hle (le_sup_zpowers_of_isHyperplane hB hdA hdB ha)
+  have haC := hle (Sylow155R1.res1_le_sup_zpowers hB hdA hdB ha)
   rw [Subgroup.mem_centralizer_singleton_iff] at haC ⊢
   exact haC.symm
-
-theorem lB_eq_bot_of_forall_not_le1523 {A B : Subgroup G} (hΩ : ∀ F ∈ omegaA A, ¬ F ≤ B) :
-    lB A B = ⊥ :=
-  lB_eq_bot fun b d L' hc => by
-    obtain ⟨hBbd, hb, -⟩ := hc
-    refine hΩ _ hb (Subgroup.zpowers_le.mpr ?_)
-    rw [hBbd]
-    exact Subgroup.subset_closure (Set.mem_insert b _)
 
 theorem inf_centralizer_mem_scriptQ1523 {A : Subgroup G} {c : G} {L : Subgroup G}
     (h : Sec15R G A c L) (h142 : Concl142 A (lB A)) {Y : Subgroup G}
@@ -90,7 +57,7 @@ theorem inf_centralizer_mem_scriptQ1523 {A : Subgroup G} {c : G} {L : Subgroup G
       Q ⊓ Subgroup.centralizer ({b} : Set G) ∈ scriptQ A (lB A) := fun b hb =>
     Sec17.Proof17Q0.inf_centralizer_mem_scriptQ_of_concl142 hA h142 hb hQ3 hAQ
   refine mem_scriptQ_iff.mpr ⟨isPiSubgroup_piCompl_of_le hQ3 inf_le_left,
-    Late.le_normalizer_inf hAQ (hAd.trans Subgroup.le_normalizer), fun B hBh => ?_⟩
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAQ (hAd.trans Subgroup.le_normalizer), fun B hBh => ?_⟩
   by_cases hΩB : ∃ F ∈ omegaA A, F ≤ B
   ·
     obtain ⟨F, hF, hFB⟩ := hΩB

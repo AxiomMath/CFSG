@@ -47,7 +47,7 @@ theorem forall_of_tree {S : Subgroup W} (Wit Mono : Subgroup W → Prop)
       have hlt : Nat.card (node i) < Nat.card (node j) := by
         have hle : node i ≤ node j := hjeq ▸ le_sup_left
         have hne : node i ≠ node j := fun h =>
-          hui (h ▸ (hjeq ▸ mem_sup_right (mem_zpowers u) : u ∈ node j))
+          hui (h ▸ (hjeq ▸ Subgroup.mem_sup_right (mem_zpowers u) : u ∈ node j))
         exact card_lt_of_lt (lt_of_le_of_ne hle hne)
       exact ih j hj hjE (by omega)
   obtain ⟨a, haE, ha1⟩ : ∃ a ∈ E, a ≠ 1 := by

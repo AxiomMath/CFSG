@@ -16,6 +16,10 @@ import CFSG.FeitThompson.Local.FittingOverlapPrimeCoreNoncyclic
 import CFSG.FeitThompson.Foundations.SolvableSubgroupSolvable
 public import CFSG.FeitThompson.Foundations.HallContainsNormalPrimeSupport
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 namespace CFSG.FeitThompson
 
@@ -30,11 +34,6 @@ section Aux
 
 variable {X : Type*} [Group X]
 
-theorem eq_bot_of_subgroupOf_eq_bot' {H K : Subgroup X} (hHK : H ≤ K) (h : H.subgroupOf K = ⊥) :
-    H = ⊥ := by
-  have h2 := congrArg (Subgroup.map K.subtype) h
-  rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hHK, Subgroup.map_bot] at h2
-
 variable [Finite X]
 
 theorem factorization_natCard_eq_of_isHallSubgroup {π : Set ℕ} {H : Subgroup X}
@@ -43,7 +42,7 @@ theorem factorization_natCard_eq_of_isHallSubgroup {π : Set ℕ} {H : Subgroup 
   have hidx : ¬ r ∣ H.index := CFSG.FeitThompson.Proofs.not_dvd_index_of_isHallSubgroup hH hr hrπ
   have h := H.index_mul_card
   have hi0 : H.index ≠ 0 := fun h0 => hidx (h0 ▸ dvd_zero r)
-  rw [← h, Nat.factorization_mul hi0 Nat.card_pos.ne', Finsupp.add_apply,
+  rw [← h, Nat.factorization_mul hi0 Nat.card_pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd hidx, zero_add]
 
 theorem elementaryAbelianPRank_subgroupOf {r : ℕ} (hr : 1 < r) {H K : Subgroup X} (h : H ≤ K) :
@@ -84,7 +83,7 @@ theorem inf_alphaCoreOf_centralizer_fixed_points [IsSimpleGroup G]
     have := Fact.mk hp
     exact IsPGroup.coprime_card_of_ne q p hset.q_ne Q P hset.isPGroup_Q hPp))
   have hKcard : Nat.card ↥K = Nat.card ↥Q * p := by
-    rw [hKdef, natCard_sup_eq_mul_of_le_normalizer hset.normalized hQP, hPcard]
+    rw [hKdef, inv_card_sup hset.normalized hQP, hPcard]
   have hAK : (Nat.card ↥A).Coprime (Nat.card ↥K) := by
     have hQcop : (Nat.card ↥A).Coprime (Nat.card ↥Q) := by
       have := Fact.mk hq
@@ -151,7 +150,7 @@ theorem inf_alphaCoreOf_centralizer_fixed_points [IsSimpleGroup G]
       (isHallSubgroup_alphaCore hna hodd hsolv hM) hr hrα
   have hRrank : 3 ≤ elementaryAbelianPRank r ↥R := by
     have h1 : Nat.card ↥(R.subgroupOf M) = r ^ (Nat.card ↥M).factorization r := by
-      rw [natCard_subgroupOf_of_le' hRM, hRcard, hAfac]
+      rw [natCard_subgroupOf hRM, hRcard, hAfac]
     have h2 := elementaryAbelianPRank_eq_of_natCard_eq_pow_factorization hr h1
     rw [elementaryAbelianPRank_subgroupOf hr.one_lt hRM] at h2
     rw [h2]
@@ -178,7 +177,7 @@ theorem inf_alphaCoreOf_centralizer_fixed_points [IsSimpleGroup G]
     disjoint_iff.1 (disjoint_of_coprime_natCard
       (Nat.Coprime.coprime_dvd_left (Subgroup.card_dvd_of_le hRA) hAK))
   have hRnormal : (R.subgroupOf W).Normal :=
-    normal_subgroupOf_of_le_normalizer hRW (sup_le le_normalizer hKR)
+    resX_normal hRW (sup_le le_normalizer hKR)
   have hWprod : ((R.subgroupOf W : Subgroup ↥W) : Set ↥W) *
       ((K.subgroupOf W : Subgroup ↥W) : Set ↥W) = Set.univ := by
     have h1 : (R.subgroupOf W ⊔ K.subgroupOf W : Subgroup ↥W) = ⊤ := by
@@ -219,17 +218,17 @@ theorem inf_alphaCoreOf_centralizer_fixed_points [IsSimpleGroup G]
       disjoint_R := by
         rw [hQPsub, inf_subgroupOf_eq_subgroupOf_inf, hRKdisj, Subgroup.bot_subgroupOf]
       normal_Q := by
-        refine normal_subgroupOf_of_le_normalizer (by rw [hQPsub]; exact comap_mono le_sup_left) ?_
+        refine resX_normal (by rw [hQPsub]; exact comap_mono le_sup_left) ?_
         rw [hQPsub, ← hQPsub]
-        exact sup_le le_normalizer (le_normalizer_subgroupOf hset.normalized)
+        exact sup_le le_normalizer (normalizer_subgroupOf_of_le hset.normalized)
       disjoint_Q := by
         rw [inf_subgroupOf_eq_subgroupOf_inf, hQP, Subgroup.bot_subgroupOf]
       isPGroup_R := isPGroup_subgroupOf hRW hRr
       isPGroup_Q := isPGroup_subgroupOf hQW hset.isPGroup_Q
       ne_bot_Q := fun hb => hset.Q_ne_bot (eq_bot_of_subgroupOf_eq_bot' hQW hb)
-      natCard_P := by rw [natCard_subgroupOf_of_le' hPW, hPcard]
+      natCard_P := by rw [natCard_subgroupOf hPW, hPcard]
       inf_centralizer_Q := by
-        rw [centralizer_subgroupOf_of_le hPW, inf_subgroupOf_eq_subgroupOf_inf,
+        rw [subgroupOf_centralizer_eq hPW, inf_subgroupOf_eq_subgroupOf_inf,
           hset.centralizer_eq, Subgroup.bot_subgroupOf]
       commutator_R_Q := by
         intro hb
@@ -239,12 +238,12 @@ theorem inf_alphaCoreOf_centralizer_fixed_points [IsSimpleGroup G]
           Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hRW, inf_eq_left.2 hQW,
           Subgroup.map_bot] at h2
       rank_centralizer_P := by
-        rw [centralizer_subgroupOf_of_le hPW, inf_subgroupOf_eq_subgroupOf_inf,
+        rw [subgroupOf_centralizer_eq hPW, inf_subgroupOf_eq_subgroupOf_inf,
           elementaryAbelianPRank_subgroupOf hr.one_lt
             (le_trans inf_le_left hRW : R ⊓ centralizer ((P : Subgroup G) : Set G) ≤ W)]
         exact hrankP
       rank_centralizer_Q := by
-        rw [centralizer_subgroupOf_of_le hQW, inf_subgroupOf_eq_subgroupOf_inf,
+        rw [subgroupOf_centralizer_eq hQW, inf_subgroupOf_eq_subgroupOf_inf,
           elementaryAbelianPRank_subgroupOf hr.one_lt
             (le_trans inf_le_left hRW : R ⊓ centralizer ((Q : Subgroup G) : Set G) ≤ W)]
         exact hrankQ }
@@ -252,12 +251,12 @@ theorem inf_alphaCoreOf_centralizer_fixed_points [IsSimpleGroup G]
   have hCRP : R ⊓ centralizer ((P : Subgroup G) : Set G) ≠ ⊥ := by
     intro hb
     refine hconc1 ?_
-    rw [centralizer_subgroupOf_of_le hPW, inf_subgroupOf_eq_subgroupOf_inf, hb,
+    rw [subgroupOf_centralizer_eq hPW, inf_subgroupOf_eq_subgroupOf_inf, hb,
       Subgroup.bot_subgroupOf]
   have hCRK : R ⊓ centralizer ((K : Subgroup G) : Set G) = ⊥ := by
     refine eq_bot_of_subgroupOf_eq_bot'
       (le_trans inf_le_left hRW : R ⊓ centralizer ((K : Subgroup G) : Set G) ≤ W) ?_
-    rw [← inf_subgroupOf_eq_subgroupOf_inf, ← centralizer_subgroupOf_of_le hKW, ← hQPsub]
+    rw [← inf_subgroupOf_eq_subgroupOf_inf, ← subgroupOf_centralizer_eq hKW, ← hQPsub]
     exact hconc2
   refine ⟨fun hb => hCRP (le_bot_iff.1 (hb ▸ inf_le_inf_right _ hRA)), ?_⟩
   by_contra hfix

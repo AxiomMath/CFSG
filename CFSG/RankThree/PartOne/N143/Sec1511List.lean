@@ -9,6 +9,7 @@ public import CFSG.RankThree.PartOne.S12.Sec1511Model
 public import CFSG.RankThree.PartOne.S12.Sec1511Tools
 public import CFSG.RankThree.PartOne.S12.Sec1511Y2WPlane
 public import CFSG.RankThree.PartOne.S12.Sec1511L225Psl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -213,7 +214,7 @@ theorem lemmaY2_list [Finite G] (hSPE : ExtSPEList) (hAutK : KF1511AutList) (hL 
   ·
     obtain ⟨n, hn, h0, h3, hmin⟩ := hout.three
     have hn' : (n : G) ∈ Subgroup.normalizer ((P ⊓ E : Subgroup G) : Set G) := by
-      have := mem_normalizer_map_subtype hn
+      have := Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hn
       rwa [Subgroup.map_subgroupOf_eq_of_le hBY] at this
     refine ⟨(n : G), n.2, hn', ?_, ?_⟩
     · rw [Subgroup.mem_centralizer_iff]
@@ -292,7 +293,7 @@ theorem node1511_of_inputsE_list
       exact Nat.le_of_mul_le_mul_left h1 hp.pos
     · rw [hBA', hAcard]
       exact Nat.pow_le_pow_right hp.pos (by norm_num)
-  have hBel : IsElementaryAbelian p ↥B := elemAbelian_of_le hEel hBE
+  have hBel : IsElementaryAbelian p ↥B := AlphaTheory.isElementaryAbelian_of_le_alpha hEel hBE
   have hBnc : ¬ IsCyclic ↥B := by
     intro hcyc
     obtain ⟨g, hg⟩ := hcyc.exists_generator

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionCentralizerTripleTransportAction
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionTripleSylowCounting
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionMaximalPrimePairs
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -68,7 +69,7 @@ theorem triple_sylow_normalizer_base_transporter
   obtain ⟨T, hT⟩ := p_subgroup_sylow_of_full_card p hp F V hVF hVcard
   obtain ⟨e, he⟩ := MulAction.exists_smul_eq F T R
   have hconj : rightConjugate V (e : G)⁻¹ = U := by
-    have hh := sylow_ambient_image_smul p F T e
+    have hh := sylow_subtype_smul_image p F T e
     rw [he, hR, hT] at hh
     simpa only [rightConjugate, Subgroup.conjBy, inv_inv] using hh.symm
   let n := c * (e : G)⁻¹

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.AS35QDefs
 public import CFSG.LargeExtraspecial.AS35LMain
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.LargeExtraspecial.AS35EFiveOne
 
 public section
 
@@ -16,14 +19,6 @@ namespace AS35YL
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem add_self_YL (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-theorem add_self_add_YL (v u : V) : v + (v + u) = u := by
-  rw [← add_assoc, add_self_YL, zero_add]
-
-theorem zmod2_cases_YL : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
-
 theorem apply_eq_of_fix_of_pow_three_YL [FiniteDimensional (ZMod 2) V] {g : V ≃ₗ[ZMod 2] V}
     (h3 : g ^ 3 = 1) {U : Submodule (ZMod 2) V} (hU2 : finrank (ZMod 2) U = 2)
     (hgU : ∀ v ∈ U, g v ∈ U) {u : V} (huU : u ∈ U) (hu0 : u ≠ 0) (hgu : g u = u) :
@@ -36,7 +31,7 @@ theorem apply_eq_of_fix_of_pow_three_YL [FiniteDimensional (ZMod 2) V] {g : V �
   have hli : LinearIndependent (ZMod 2) ![u, v] := by
     rw [LinearIndependent.pair_iff]
     intro s t hst
-    rcases zmod2_cases_YL s with rfl | rfl <;> rcases zmod2_cases_YL t with rfl | rfl
+    rcases zmod2_cases s with rfl | rfl <;> rcases zmod2_cases t with rfl | rfl
     · exact ⟨rfl, rfl⟩
     · simp at hst
       exact absurd hst hv0
@@ -45,7 +40,7 @@ theorem apply_eq_of_fix_of_pow_three_YL [FiniteDimensional (ZMod 2) V] {g : V �
     · simp only [one_smul] at hst
       have huv : u = v := by
         have h := congrArg (· + v) hst
-        simpa only [add_assoc, add_self_YL, add_zero, zero_add] using h
+        simpa only [add_assoc, f2_add_self, add_zero, zero_add] using h
       exact absurd huv.symm hvu
   have hspan : Submodule.span (ZMod 2) {u, v} = U := by
     refine Submodule.eq_of_le_of_finrank_eq ?_ ?_
@@ -67,7 +62,7 @@ theorem apply_eq_of_fix_of_pow_three_YL [FiniteDimensional (ZMod 2) V] {g : V �
   have hg3 : g (g (g v)) = v := by
     have h := LinearEquiv.congr_fun h3 v
     rwa [pow_three, mul_apply_eq_comp, mul_apply_eq_comp] at h
-  rcases zmod2_cases_YL a with rfl | rfl <;> rcases zmod2_cases_YL b with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl
   · simp only [zero_smul, add_zero] at hab
     exact absurd (g.injective (hab.symm.trans (map_zero g).symm)) hv0
   · simpa using hab.symm
@@ -75,23 +70,11 @@ theorem apply_eq_of_fix_of_pow_three_YL [FiniteDimensional (ZMod 2) V] {g : V �
     exact absurd (g.injective (hab.symm.trans hgu.symm)) hvu
   · simp only [one_smul] at hab
     have h2 : g (g v) = v := by
-      rw [← hab, map_add, hgu, ← hab, ← add_assoc, add_self_YL, zero_add]
+      rw [← hab, map_add, hgu, ← hab, ← add_assoc, f2_add_self, zero_add]
     rw [h2, ← hab] at hg3
     exact absurd (by simpa using congrArg (· - v) hg3) hu0
 
-theorem map_mem_commSpace_of_commute_YL {g α : V ≃ₗ[ZMod 2] V} (h : g * α = α * g) {x : V}
-    (hx : x ∈ commSpace α) : g x ∈ commSpace α := by
-  obtain ⟨w, rfl⟩ := mem_commSpace.mp hx
-  refine mem_commSpace.mpr ⟨g w, ?_⟩
-  have e := LinearEquiv.congr_fun h w
-  simp only [mul_apply_eq_comp] at e
-  rw [map_sub, e]
-
 variable {q : QuadraticForm (ZMod 2) V}
-
-theorem polar_map_YL {y : V ≃ₗ[ZMod 2] V} (hy : ∀ v, q (y v) = q v) (a b : V) :
-    polar q (y a) (y b) = polar q a b := by
-  simp only [polar, ← map_add, hy]
 
 theorem exists_fix_of_orderOf_eq_four_YL [FiniteDimensional (ZMod 2) V]
     (hq : q.polarBilin.Nondegenerate) {α β y : V ≃ₗ[ZMod 2] V} (hα : IsTypeA q α 2)
@@ -104,10 +87,10 @@ theorem exists_fix_of_orderOf_eq_four_YL [FiniteDimensional (ZMod 2) V]
   have hyA : ∀ x ∈ A, y x ∈ A := by
     intro x hx
     obtain ⟨hxα, hxβ⟩ := Submodule.mem_inf.mp hx
-    refine Submodule.mem_inf.mpr ⟨map_mem_commSpace_of_commute_YL hyα hxα, ?_⟩
+    refine Submodule.mem_inf.mpr ⟨DW.apply_mem_commSpace_of_commute hyα hxα, ?_⟩
     rw [OrthoF2.mem_orthogonal_iff_polar] at hxβ ⊢
     intro w hw
-    have hw' : y⁻¹ w ∈ commSpace β := map_mem_commSpace_of_commute_YL hyinv hw
+    have hw' : y⁻¹ w ∈ commSpace β := DW.apply_mem_commSpace_of_commute hyinv hw
     have e : y (y⁻¹ w) = w := y.apply_symm_apply w
     rw [← e, polar_map_YL hy]
     exact hxβ _ hw'
@@ -119,7 +102,7 @@ theorem exists_fix_of_orderOf_eq_four_YL [FiniteDimensional (ZMod 2) V]
   have hli : LinearIndependent (ZMod 2) ![a, y a] := by
     rw [LinearIndependent.pair_iff]
     intro s t hst
-    rcases zmod2_cases_YL s with rfl | rfl <;> rcases zmod2_cases_YL t with rfl | rfl
+    rcases zmod2_cases s with rfl | rfl <;> rcases zmod2_cases t with rfl | rfl
     · exact ⟨rfl, rfl⟩
     · simp at hst
       exact absurd hst ha0
@@ -128,7 +111,7 @@ theorem exists_fix_of_orderOf_eq_four_YL [FiniteDimensional (ZMod 2) V]
     · simp only [one_smul] at hst
       have h' : a = y a := by
         have h := congrArg (· + y a) hst
-        simpa only [add_assoc, add_self_YL, add_zero, zero_add] using h
+        simpa only [add_assoc, f2_add_self, add_zero, zero_add] using h
       exact absurd h'.symm hya
   have hle : Submodule.span (ZMod 2) {a, y a} ≤ A := by
     rw [Submodule.span_le]
@@ -324,11 +307,6 @@ variable {G : Type} [Group G] [Finite G] {S : Setting G}
 
 open AS35YL
 
-theorem isTypeA_of_mem_DbarAsc_YL (hS : S.SixHyp) {d : S.O} (hd : d ∈ S.DbarAsc) :
-    IsTypeA S.q (d : S.Qt ≃ₗ[ZMod 2] S.Qt) 2 := by
-  obtain ⟨t, ht, htM, rfl⟩ := hd
-  exact (S.fiveOne_two hS.sixFour hS.weak ht htM).1
-
 theorem DbarAsc_subset_Mbar_YL : S.DbarAsc ⊆ S.Mbar := by
   rintro _ ⟨t, -, htM, rfl⟩
   exact ⟨⟨t, htM⟩, rfl⟩
@@ -336,17 +314,13 @@ theorem DbarAsc_subset_Mbar_YL : S.DbarAsc ⊆ S.Mbar := by
 theorem LbarAsc_le_Mbar_YL : S.LbarAsc ≤ S.Mbar :=
   (closure_le _).mpr DbarAsc_subset_Mbar_YL
 
-theorem mul_self_of_mem_DbarAsc_YL {d : S.O} (hd : d ∈ S.DbarAsc) : d * d = 1 := by
-  obtain ⟨t, ht, htM, rfl⟩ := hd
-  exact S.ρ_mul_self_eq_one htM (S.mul_self_of_isConj (S.isConj_of_mem_ESet ht.1))
-
 theorem conj_mem_DbarAsc_YL {l d : S.O} (hl : l ∈ S.LbarAsc) (hd : d ∈ S.DbarAsc) :
     l * d * l⁻¹ ∈ S.DbarAsc :=
   S.conj_mem_DbarAsc_L (LbarAsc_le_Mbar_YL hl) hd
 
 theorem mem_Dbar12_of_mem_DbarAsc_YL (hS : S.SixHyp) {d : S.O} (hd : d ∈ S.DbarAsc) :
     d ∈ S.Dbar12 :=
-  ⟨DbarAsc_subset_Mbar_YL hd, isTypeA_of_mem_DbarAsc_YL hS hd⟩
+  ⟨DbarAsc_subset_Mbar_YL hd, AS35V.isTypeA_of_mem_DbarAsc hS hd⟩
 
 theorem orderOf_mul_le_four_YL (hS : S.SixHyp) {d e : S.O} (hd : d ∈ S.DbarAsc)
     (he : e ∈ S.DbarAsc) : orderOf (d * e) ≤ 4 :=
@@ -359,8 +333,8 @@ theorem sq_mem_DbarAsc_YL (hS : S.SixHyp) {d e : S.O} (hd : d ∈ S.DbarAsc)
   have heD := mem_Dbar12_of_mem_DbarAsc_YL hS he
   have hde : d * e ≠ e * d := by
     intro h
-    have hdd : d * d = 1 := mul_self_of_mem_DbarAsc_YL hd
-    have hee : e * e = 1 := mul_self_of_mem_DbarAsc_YL he
+    have hdd : d * d = 1 := asc_mul_self_of_mem hd
+    have hee : e * e = 1 := asc_mul_self_of_mem he
     have h2 : (d * e) ^ 2 = 1 := by
       calc (d * e) ^ 2 = d * (e * d) * e := by rw [pow_two]; group
         _ = d * (d * e) * e := by rw [h]
@@ -392,7 +366,7 @@ theorem DbarAsc_nonempty_YL [h : Nontrivial (S.LbarAsc ⧸ center S.LbarAsc)] :
 theorem isTransClass34_EhatAsc_YL (hS : S.SixHyp) (hst : S.Asc512Standing)
     [Nontrivial (S.LbarAsc ⧸ center S.LbarAsc)] : DW.IsTransClass34 S.EhatAsc :=
   isTransClass34_image_YL hst.conj (fun _ hl _ hd => conj_mem_DbarAsc_YL hl hd)
-    (fun _ hd => mul_self_of_mem_DbarAsc_YL hd)
+    (fun _ hd => asc_mul_self_of_mem hd)
     (fun _ hd _ he => orderOf_mul_le_four_YL hS hd he)
     (fun _ hd _ he h4 => sq_mem_DbarAsc_YL hS hd he h4)
 

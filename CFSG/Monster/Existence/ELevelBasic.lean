@@ -75,21 +75,16 @@ theorem tGriess_mul_uGriess : tGriess * uGriess = uGriess * tGriess :=
 theorem mem_FE {g : MGriess} :
     g ∈ FE ↔ g = 1 ∨ g = tGriess ∨ g = uGriess ∨ g = tGriess * uGriess := Iff.rfl
 
-theorem trace_rhoEquiv_short
-    {r : Q} (hr : IsShortCoord (coordOf r)) :
-    LinearMap.trace ℚ SpaceB (rhoEquiv r : SpaceB →ₗ[ℚ] SpaceB) = 4372 :=
-  trace_rho_short hr
-
 theorem trace_of_mem_FE {g : MGriess} (hg : g ∈ FE) (h1 : g ≠ 1) :
     LinearMap.trace ℚ SpaceB ((g : SpaceB ≃ₗ[ℚ] SpaceB) : SpaceB →ₗ[ℚ] SpaceB) = 4372 := by
   rcases mem_FE.1 hg with rfl | rfl | rfl | rfl
   · exact absurd rfl h1
-  · exact trace_rhoEquiv_short isShortCoord_rStar
-  · exact trace_rhoEquiv_short isShortCoord_rTwo
+  · exact CFSG.Monster.B.trace_rho_short isShortCoord_rStar
+  · exact CFSG.Monster.B.trace_rho_short isShortCoord_rTwo
   · change LinearMap.trace ℚ SpaceB ((tStar * uStar : SpaceB ≃ₗ[ℚ] SpaceB) :
       SpaceB →ₗ[ℚ] SpaceB) = 4372
     rw [tStar_mul_uStar]
-    exact trace_rhoEquiv_short isShortCoord_rOneTwo
+    exact CFSG.Monster.B.trace_rho_short isShortCoord_rOneTwo
 
 theorem trace_x_mul_of_mem_FE
     {g : MGriess} (hg : g ∈ FE) (h1 : g ≠ 1) :
@@ -99,7 +94,7 @@ theorem trace_x_mul_of_mem_FE
       LinearMap.trace ℚ SpaceB ((xmat * rhoEquiv r : SpaceB ≃ₗ[ℚ] SpaceB) :
         SpaceB →ₗ[ℚ] SpaceB) = 4372 := fun r hr => by
     rw [xmat, ← rhoEquiv_mul]
-    exact trace_rhoEquiv_short (isShortCoord_mul_zQ hr)
+    exact CFSG.Monster.B.trace_rho_short (isShortCoord_mul_zQ hr)
   rcases mem_FE.1 hg with rfl | rfl | rfl | rfl
   · exact absurd rfl h1
   · exact key rStar isShortCoord_rStar
@@ -174,5 +169,63 @@ theorem FE_comm : ∀ a ∈ FE, ∀ b ∈ FE, a * b = b * a := by
   calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right h3).symm
     _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
     _ = b * a := by rw [inv_eq_of_mul_eq_one_right h2, inv_eq_of_mul_eq_one_right h1]
+
+end CFSG.Monster.Existence
+
+end
+
+namespace CFSG.Monster.Existence
+
+public theorem fd_xGriess_mem_cent : xGriess ∈ cent tGriess := by
+  have h := Subgroup.mem_centralizer_iff.1 xGriess_mem_centralizer_FE tGriess
+    (mem_FE.2 (Or.inr (Or.inl rfl)))
+  exact Subgroup.mem_centralizer_singleton_iff.2 h.symm
+
+end CFSG.Monster.Existence
+
+namespace CFSG.Monster.Existence
+open scoped commutatorElement
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+open CFSG.Monster.SpinLattice
+open CFSG.Monster.Griess
+open CFSG.Monster.B.Short
+open CFSG.Monster.B
+
+public theorem phi0_coordOf_rOneTwo :
+    phi0 (coordOf rOneTwo) = phi0 (coordOf rStar) + phi0 (coordOf rTwo) := by
+  rw [← rStar_mul_rTwo, phi0_coordOf_mul]
+
+end CFSG.Monster.Existence
+
+namespace CFSG.Monster.Existence
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+open CFSG.Monster.Griess
+open CFSG.Monster.Visible
+open CFSG.Monster.B.Short
+open CFSG.Monster.B
+
+public theorem uGriess_ne_one : uGriess ≠ 1 := by
+  intro h
+  have h2 : rhoEquiv rTwo = rhoEquiv 1 :=
+    (congrArg Subtype.val h).trans Short.rhoEquiv_one.symm
+  exact ne_one_of_isShortCoord isShortCoord_rTwo (rhoEquiv_injective h2)
+
+end CFSG.Monster.Existence
+
+namespace CFSG.Monster.Existence
+
+public theorem shapeSix_uGriess_mem_cent : uGriess ∈ cent tGriess :=
+  Subgroup.mem_centralizer_singleton_iff.2 tGriess_mul_uGriess.symm
+
+end CFSG.Monster.Existence
+
+namespace CFSG.Monster.Existence
+
+public theorem orderOf_uGriess : orderOf uGriess = 2 :=
+  orderOf_eq_prime (by rw [sq]; exact uGriess_mul_self) uGriess_ne_one
 
 end CFSG.Monster.Existence

@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Bg.Local.Transfer1515
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Group
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.NormalFourExistence
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -110,10 +111,6 @@ theorem four_action_index [Finite G] {S V : Subgroup G} (hS : IsPGroup 2 ↥S) (
   have h46 : 4 ∣ 6 := this.trans hdvd
   omega
 
-theorem not_two_dvd_index_of_isSylow2In' {X : Type*} [Group X] {P : Subgroup X}
-    (hP : IsSylow2In P ⊤) : ¬ 2 ∣ P.index := by
-  simpa [Subgroup.relIndex_top_right] using hP.2.2
-
 theorem exists_normal_four_of_rank_three [Finite G] {S E : Subgroup G} (hS : IsPGroup 2 ↥S)
     (hES : E ≤ S) (hE : IsElemAb2 E) (hcard : Nat.card E = 8) :
     ∃ U : Subgroup G, IsFour U ∧ NormalIn U S := by
@@ -202,7 +199,7 @@ theorem exists_setup {G : Type} [Group G] [Finite G] (hsimple : IsSimpleGroup G)
     rw [hh]
     exact (mem_centralizer_iff.mp hxU u hu).symm
   ·
-    have hidx := not_two_dvd_index_of_isSylow2In' hS₀
+    have hidx := not_two_dvd_index_of_isSylow2In hS₀
     have hres := CFSG.GH74.GLS.Bg.Thompson.thompson_transfer_1515 (p := 2) (P := S₀)
       (Q := S₀ ⊓ centralizer (U₀ : Set G)) (u := x) hS₀.2.1 hidx
       (fun t ht q hq => ⟨S₀.mul_mem (S₀.mul_mem ht hq.1) (S₀.inv_mem ht), by

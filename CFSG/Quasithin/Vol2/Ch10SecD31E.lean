@@ -69,11 +69,6 @@ theorem card_V1_eq (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTK
     omega
   constructor <;> omega
 
-omit [Finite G] in
-theorem mem_fixV_zpowers_iff {W : Type*} [CommGroup W] {x : MulAut W} {w : W} :
-    w ∈ fixV (Subgroup.zpowers x) ↔ x w = w :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 theorem mem_centralizer_V1 (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
     (hI16 : ASInputs.AS_I_1_6) (h : Hyp10 G T L I) (h3 : Case10_1_1Three T L I)
     (hV1 : fsuUL T L I ⊓ Subgroup.centralizer (L : Set G) ≠ ⊥) {g : G}
@@ -109,7 +104,7 @@ theorem mem_centralizer_V1 (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A3
   have hfixx : fixV (Subgroup.zpowers x) =
       (Subgroup.centralizer ({g} : Set G)).subgroupOf (fsuUL T L I) := by
     ext v
-    rw [mem_fixV_zpowers_iff, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
+    rw [mem_fixV_zpowers_iff_apply, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
     constructor
     · intro hv
       have h1 : g * (v : G) * g⁻¹ = v := congrArg Subtype.val hv

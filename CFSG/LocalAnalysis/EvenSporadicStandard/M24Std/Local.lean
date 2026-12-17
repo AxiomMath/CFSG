@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.M24
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M24Tight
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatM24
 public import Certificates.Certificate24720
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -112,12 +113,6 @@ theorem not_nine_dvd_card_centralizer
 
 open CFSG.QuasithinUnique
 
-theorem le_pCore_two {H : Type*} [Group H] {N : Subgroup H} (hN : N.Normal) (hp : IsPGroup 2 N) :
-    N ≤ CFSG.Open.pCore 2 H := by
-  intro x hx
-  rw [CFSG.pCore_eq_iSup]
-  exact Subgroup.mem_iSup_of_mem N (Subgroup.mem_iSup_of_mem hN (Subgroup.mem_iSup_of_mem hp hx))
-
 theorem card_sylow_two [Finite Y] (hY : IsSporadic Y .M24)
     {U : Subgroup Y} (hUp : IsPGroup 2 U) (hUi : ¬ 2 ∣ U.index) : Nat.card U = 1024 := by
   obtain ⟨e⟩ := hY
@@ -187,7 +182,7 @@ theorem normalizer_eq_of_sylow [Finite Y]
         exact (Subgroup.mem_normalizer_iff.1 g.2 x).1 hx
       have h2 : IsPGroup 2 (U.subgroupOf (normalizer (U : Set Y))) :=
         hUp.of_equiv (Subgroup.subgroupOfEquivOfLe hle).symm
-      have h3 := le_pCore_two hnorm h2
+      have h3 := ASVolI.burnsideC4h_le_pCore_two hnorm h2
       intro x hx
       have hx' : (⟨x, hle hx⟩ : normalizer (U : Set Y)) ∈ U.subgroupOf (normalizer (U : Set Y)) :=
         hx
@@ -244,7 +239,7 @@ theorem nine_dvd_card_normalizer [Finite Y]
       9 ∣ Nat.card (normalizer (A : Set Y)) := by
     intro l x y hxy hl
     obtain ⟨hlen, hnd, hmul, hnorm⟩ := hxy
-    obtain ⟨R, hR⟩ := exists_subgroup_of_list (nineList x y) (by simp [nineList]) hmul
+    obtain ⟨R, hR⟩ := subgroupOfList_exists (nineList x y) (by simp [nineList]) hmul
     have hRc : Nat.card R = 9 := by
       rw [card_eq_length_of_list_subgroup hR hnd]
       exact hlen

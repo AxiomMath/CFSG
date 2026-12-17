@@ -3,6 +3,8 @@ module
 public import CFSG.SignalizerFunctorTheorem.Glauberman.External
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Steps678.PrimeCore
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Steps678.Hyperplane
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.SignalizerFunctorTheorem.Glauberman.Basic
 
 public section
 
@@ -113,7 +115,7 @@ theorem primeCoreIn_inf_centralizer_le {q : ℕ} (hq : q.Prime) {L P : Subgroup 
         L).subgroupOf (Subgroup.centralizer ((P.subgroupOf L : Subgroup L) : Set L)))) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX'C).toEquiv,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hXL).toEquiv]
-    exact coprime_primeCoreIn hq _
+    exact Quadratic.lift_primeCoreIn_cop hq _
   have hYle : ((primeCoreIn ({q}ᶜ : Set ℕ) (L ⊓ Subgroup.centralizer (P : Set G))).subgroupOf
       L).subgroupOf (Subgroup.centralizer ((P.subgroupOf L : Subgroup L) : Set L)) ≤
         CFSG.pPrimeCore q (Subgroup.centralizer ((P.subgroupOf L : Subgroup L) : Set L)) :=
@@ -139,7 +141,7 @@ theorem primeCoreIn_inf_normalizer_le {q : ℕ} (hq : q.Prime) {L P : Subgroup G
     le_normalizer_primeCoreIn _ Subgroup.le_normalizer
   have hXcop : Nat.Coprime q (Nat.card
       (primeCoreIn ({q}ᶜ : Set ℕ) (L ⊓ Subgroup.normalizer (P : Set G)))) :=
-    coprime_primeCoreIn hq _
+    Quadratic.lift_primeCoreIn_cop hq _
   have hXC : primeCoreIn ({q}ᶜ : Set ℕ) (L ⊓ Subgroup.normalizer (P : Set G)) ≤
       Subgroup.centralizer (P : Set G) := by
     intro x hx
@@ -190,12 +192,6 @@ theorem map_eq_one_of_mem_pGroup {q : ℕ} (hq : q.Prime) {K L : Type*} [Group K
   have h3 : q ^ n = 1 := (Nat.Coprime.pow_left n hk).eq_one_of_dvd h2
   rw [h3] at h1
   exact orderOf_eq_one_iff.mp h1
-
-omit [Finite G] in
-theorem orderOf_dvd_card_of_mem {W : Subgroup G} {g : G} (hg : g ∈ W) :
-    orderOf g ∣ Nat.card W := by
-  have h := orderOf_dvd_natCard (⟨g, hg⟩ : W)
-  rwa [Subgroup.orderOf_mk] at h
 
 theorem exists_lift_centralizer {q : ℕ} (hq : q.Prime) {K : Type*} [Group K] [Finite K]
     (N : Subgroup K) [N.Normal] (hN : Nat.Coprime q (Nat.card N)) {P : Subgroup K}
@@ -253,7 +249,7 @@ theorem le_primeCoreIn_of_commutators {p q : ℕ} (hp : p.Prime) (hq : q.Prime) 
   have hself : Subgroup.centralizer (O : Set (H ⧸ N)) ≤ O :=
     solvable_complement_core_quotient_characteristic_prime (GroupType := H) q hq
   obtain ⟨sylow, hAsyl⟩ := normalized_subgroup_invariant_sylow p q hp hq A H
-    (elementary_abelian_isPGroup p A hA) hAH hcop
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup p A hA) hAH hcop
   have hOle : O ≤ (sylow : Subgroup H).map π := by
     have h1 : O ≤ ((sylow.mapSurjective (QuotientGroup.mk'_surjective N) : Sylow q (H ⧸ N)) :
         Subgroup (H ⧸ N)) := hOq.le_sylow_of_normal _
@@ -426,7 +422,7 @@ theorem le_primeCoreIn_of_thompson {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {L P
       calc xb * π t = (xb * π t * xb⁻¹ * (π t)⁻¹) * (π t * xb) := by group
         _ = π t * xb := by rw [hπ1, one_mul]
     exact hcomm.symm
-  have hTh := thompson_semidirect_centralizer hq hq2 (P := P'.map π) (Q := T'.map π) (X := O)
+  have hTh := MinimalAction.thompson_main hq hq2 (P := P'.map π) (Q := T'.map π) (X := O)
     (hP'.map π) hTbcop hPbTb hOq Subgroup.le_normalizer_of_normal Subgroup.le_normalizer_of_normal
     hC
   have hTbO : T'.map π ≤ O := (Subgroup.le_centralizer_iff.mp hTh).trans hself

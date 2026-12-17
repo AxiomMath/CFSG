@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoOrthNsLabels
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestBstar
 public import CFSG.GroupTheory.CardMapInfKer
 public import CFSG.LieType.SeitzGeneration.ExcHigh.Generic
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -18,7 +19,7 @@ variable {G : Type} [Group G] [Finite G] {K : Type} [Field K] [Finite K]
 private theorem aux_center_RPlus_eq_bot (hK : Nat.card K = 2) :
     Subgroup.center (OrthRest.RPlus K 4) = ⊥ := by
   have : CharP K 2 :=
-    CFSG.TauCetiBridge.charP_two_of_card_eq_two_pow (f := 1) (by rw [hK]; rfl)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK]; rfl)
   obtain ⟨hbij, hZ⟩ := OrthRest.spinPlus_bij (K := K) (n := 4) (by norm_num)
   let e : ↥(spinGroup (CFSG.LieType.Universal.Spin.quadPlus 4 K)) ≃*
       OrthRest.RPlus K 4 := MulEquiv.ofBijective _ hbij
@@ -57,7 +58,7 @@ private theorem aux_exists_innerHom (hK : Nat.card K = 2) {Bs L : Subgroup G}
         θ (QuotientGroup.mk' (Subgroup.center L) (action b l)) := by
     intro b l
     rw [show β b = (MulAut.congr θ) (e6QTwoQuotCenterAutHom L (action b)) from rfl,
-      e6QTwoMulAutCongrApply, e6QTwoQuotCenterAutHom_mk]
+      CFSG.mulAut_congr_apply_apply, e6QTwoQuotCenterAutHom_mk]
   have hβ_inner : ∀ b : Bs,
       β b ∈ (MulAut.conj : OrthRest.RPlus K 4 →* MulAut _).range := by
     intro b
@@ -71,7 +72,7 @@ private theorem aux_exists_innerHom (hK : Nat.card K = 2) {Bs L : Subgroup G}
     exact hφ l (action b l) (by
       simpa using e6QTwoBstarConjAction_apply hBsN b l)
   let econj := MonoidHom.ofInjective
-    (OrthRest.conj_injective (aux_center_RPlus_eq_bot hK) :
+    (conj_inj_of_center_bot (aux_center_RPlus_eq_bot hK) :
       Function.Injective
         (MulAut.conj : OrthRest.RPlus K 4 →* MulAut (OrthRest.RPlus K 4)))
   let χ : Bs →* OrthRest.RPlus K 4 :=
@@ -107,7 +108,7 @@ private theorem aux_exists_innerHom (hK : Nat.card K = 2) {Bs L : Subgroup G}
     · intro hb
       rw [← hχconj b, hb, map_one]
     · intro hb
-      apply (OrthRest.conj_injective (aux_center_RPlus_eq_bot hK))
+      apply (conj_inj_of_center_bot (aux_center_RPlus_eq_bot hK))
       rw [hχconj b, hb, map_one]
   rw [h1, ← Subgroup.mem_subgroupOf, ← hβker, MonoidHom.mem_ker]
 
@@ -122,7 +123,7 @@ theorem E6QTwo.card_le_three_pow_five_of_omegaPlus (hK : Nat.card K = 2)
     Nat.card Bs ≤ 3 ^ 5 := by
   classical
   have : CharP K 2 :=
-    CFSG.TauCetiBridge.charP_two_of_card_eq_two_pow (f := 1) (by rw [hK]; rfl)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK]; rfl)
   obtain ⟨χ, hχker, -⟩ := aux_exists_innerHom hK θ hperf hBsN hI
   have hχea : IsElemAbelian 3 χ.range := by
     have htop : IsElemAbelian 3 (⊤ : Subgroup ↥Bs) := by
@@ -161,7 +162,7 @@ theorem E6QTwo.card_inf_eq_of_omegaPlus (hK : Nat.card K = 2)
     Nat.card ↥(Bs ⊓ L) = 3 ^ 4 := by
   classical
   have : CharP K 2 :=
-    CFSG.TauCetiBridge.charP_two_of_card_eq_two_pow (f := 1) (by rw [hK]; rfl)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK]; rfl)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨χ, hχker, hχconj⟩ := aux_exists_innerHom hK θ hperf hBsN hI
   have hxBL : x ∈ Bs ⊓ Subgroup.centralizer (L : Set G) := by
@@ -302,7 +303,7 @@ theorem E6QTwo.card_inf_eq_of_omegaPlus (hK : Nat.card K = 2)
       have hy2 : y ^ 2 ^ k = 1 := by
         have h' := congrArg (fun z : Subgroup.center ↥L => ((z : ↥L) : G)) hk
         simpa using h'
-      exact e6QTwoEqOneOfPowThreeOfPowTwo hy3 hy2
+      exact pow_three_pow_two_eq_one_cv hy3 hy2
     let f : ↥(Bs ⊓ L) × ↥(Subgroup.zpowers x) → ↥Bs := fun p =>
       ⟨p.1.1 * p.2.1, Bs.mul_mem p.1.2.1 (hzx_le p.2.2)⟩
     have hf_inj : Function.Injective f := by

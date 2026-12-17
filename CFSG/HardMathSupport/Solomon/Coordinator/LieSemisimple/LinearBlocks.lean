@@ -32,7 +32,7 @@ theorem squarefree_minpoly_glA {p : ℕ} (hpk : (p : k) ≠ 0) {A : GL (Fin n) k
     (Polynomial.separable_X_pow_sub_C (c : k) hpk c.ne_zero).squarefree ?_
   have h1 : ((glA A : LinearMap.GeneralLinearGroup k (Fin n → k)) : Module.End k (Fin n → k)) =
       Matrix.toLin' (A : Matrix (Fin n) (Fin n) k) := rfl
-  rw [map_sub, map_pow, aeval_X, aeval_C, h1, ← Matrix.toLin'_pow, ← Units.val_pow_eq_pow_val, hA]
+  rw [map_sub, map_pow, aeval_X, aeval_C, h1, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Units.val_pow_eq_pow_val, hA]
   ext v i
   by_cases hi : i = v <;> simp [hi]
 
@@ -44,12 +44,12 @@ theorem mem_fixSubgroup_slConjugation_iff {A : GL (Fin n) k} {g : SpecialLinearG
       Module.End k (Fin n → k)) * ((glA A : LinearMap.GeneralLinearGroup k (Fin n → k)) :
         Module.End k (Fin n → k)) =
       Matrix.toLin' ((g : Matrix (Fin n) (Fin n) k) * (A : Matrix (Fin n) (Fin n) k)) := by
-    rw [Matrix.toLin'_mul]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     rfl
   have e2 : ((glA A : LinearMap.GeneralLinearGroup k (Fin n → k)) : Module.End k (Fin n → k)) *
       ((slGL n k g : LinearMap.GeneralLinearGroup k (Fin n → k)) : Module.End k (Fin n → k)) =
       Matrix.toLin' ((A : Matrix (Fin n) (Fin n) k) * (g : Matrix (Fin n) (Fin n) k)) := by
-    rw [Matrix.toLin'_mul]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     rfl
   rw [e1, e2, EmbeddingLike.apply_eq_iff_eq]
   constructor
@@ -123,3 +123,58 @@ theorem isSolvable_blockGL_of_not_good {A : GL (Fin n) k} {h : k[X]}
   omega
 
 end CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.I1431
+open Matrix
+open CFSG
+open CFSG.HardMathSupport.Solomon.Coordinator
+open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
+open scoped commutatorElement
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem glA_scalar_apply {n : ℕ} (ν : Kˣ) (v : Fin n → K) :
+    ((glA (Matrix.GeneralLinearGroup.scalar (Fin n) ν) : LinearMap.GeneralLinearGroup K (Fin n → K)) :
+      Module.End K (Fin n → K)) v = (ν : K) • v := by
+  show (Matrix.toLin' ((Matrix.GeneralLinearGroup.scalar (Fin n) ν : GL (Fin n) K) :
+      Matrix (Fin n) (Fin n) K)) v = (ν : K) • v
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
+  funext i
+  rw [Matrix.mulVec_diagonal]
+  rfl
+
+end CFSG.HardMathSupport.Dickson.Sec6.I1431
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+variable {n : ℕ} {k : Type} [Field k]
+
+open Matrix in
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs141c.fixSubgroup_slFieldAut_eq_range' {k₀ : Subfield k} {σ : k ≃+* k}
+    (hk : ∀ x, x ∈ k₀ ↔ σ x = x) :
+    fixSubgroup (CFSG.ComponentClassification.CatalogueBHigherLinearField.slFieldAut
+        (Fin n) k σ) =
+      (SpecialLinearGroup.map k₀.subtype :
+        SpecialLinearGroup (Fin n) k₀ →* SpecialLinearGroup (Fin n) k).range := by
+  ext g
+  rw [mem_fixSubgroup]
+  constructor
+  · intro hg
+    have hent : ∀ a b, σ ((g : Matrix (Fin n) (Fin n) k) a b) =
+        (g : Matrix (Fin n) (Fin n) k) a b := fun a b =>
+      congrArg (fun x : SpecialLinearGroup (Fin n) k => (x : Matrix (Fin n) (Fin n) k) a b) hg
+    let g₀ : Matrix (Fin n) (Fin n) k₀ := Matrix.of fun a b => ⟨_, (hk _).2 (hent a b)⟩
+    have hg₀ : g₀.map k₀.subtype = g := Matrix.ext fun _ _ => rfl
+    have hdet : g₀.det = 1 := Subtype.val_injective (by
+      change k₀.subtype g₀.det = k₀.subtype 1
+      rw [RingHom.map_det, map_one]
+      change (g₀.map k₀.subtype).det = 1
+      rw [hg₀]
+      exact g.2)
+    exact ⟨⟨g₀, hdet⟩, Subtype.ext hg₀⟩
+  · rintro ⟨g₀, rfl⟩
+    refine Subtype.ext (Matrix.ext fun a b => ?_)
+    exact (hk _).1 ((g₀ : Matrix (Fin n) (Fin n) k₀) a b).2
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp

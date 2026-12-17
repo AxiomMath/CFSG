@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinSp4F
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7E6ClsA
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public noncomputable section
 
@@ -130,7 +131,7 @@ theorem exists_elemTwo_b0 [Finite K] (hodd : Odd (Nat.card K)) (h4 : 4 ≤ Nat.c
     (hd0 : d ≠ 0) :
     ∃ E : Subgroup (StatedProj (StatedSp 2 K)), E ≤ fixOf (conjAut 2 K (b0gsp hd0)) ∧
       ElemTwo E ∧ 8 ≤ Nat.card E := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   set ψ := (proj 2 K).comp (blkD hd0) with hψ
   have hker := ker_proj_comp_blkD hd0
   obtain ⟨E, hEr, hE, hE4⟩ := exists_E4_of_hom h2 hodd ψ hker
@@ -139,7 +140,7 @@ theorem exists_elemTwo_b0 [Finite K] (hodd : Odd (Nat.card K)) (h4 : 4 ≤ Nat.c
   have hRs : IsSimpleGroup ψ.range :=
     eR.isSimpleGroup_congr.mp (Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4)
   have hRnab : ∃ x y : ψ.range, x * y ≠ y * x := by
-    obtain ⟨x, hx, y, hy, hxy⟩ := exists_mul_ne_of_isQuasisimple
+    obtain ⟨x, hx, y, hy, hxy⟩ := GH74.GLS.Th2.HY.exists_not_commute_of_isQuasisimple
       (isQuasisimple_range_comp h4 (blkD hd0) hker)
     exact ⟨⟨x, hx⟩, ⟨y, hy⟩, fun h => hxy (congrArg Subtype.val h)⟩
   have hfix : ∀ g : StatedSp 2 K,

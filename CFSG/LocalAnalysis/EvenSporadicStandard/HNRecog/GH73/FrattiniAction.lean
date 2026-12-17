@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.S12.SectionalRank
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -90,7 +91,7 @@ theorem exists_rank_card_dvd {X : Type*} [Group X] [Finite X]
   obtain ⟨ψ, hψ⟩ := exists_injective_quotient_mulAut_frattini Q hQ hmax hcent
   have hdvd : Nat.card (X ⧸ Q) ∣ Nat.card (MulAut (↥Q ⧸ frattini ↥Q)) :=
     Subgroup.card_dvd_of_injective ψ hψ
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary
     (p := 2) hcomm hpow hcard
   have hMulAut : Nat.card (MulAut (↥Q ⧸ frattini ↥Q)) =
       ∏ i : Fin d, (2 ^ d - 2 ^ (i : ℕ)) :=

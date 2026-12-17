@@ -25,12 +25,12 @@ theorem exists_fixed
   have hσ : σ ^ 2 = 1 := by
     ext x
     exact hbb x
-  have heven := Equiv.Perm.two_dvd_card_support hσ
+  have heven := Equiv.Perm.two_dvd_card_supportFinset hσ
   by_contra hnone
-  have hsupp : σ.support = Finset.univ := by
+  have hsupp : σ.supportFinset = Finset.univ := by
     apply Finset.eq_univ_of_forall
     intro x
-    rw [Equiv.Perm.mem_support]
+    rw [Equiv.Perm.mem_supportFinset_iff]
     intro h
     exact hnone ⟨x, x.property, congrArg Subtype.val h⟩
   rw [hsupp, Finset.card_univ] at heven

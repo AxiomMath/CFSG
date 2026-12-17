@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.E6GraphLeviIntersections
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public noncomputable section
 
@@ -100,7 +101,7 @@ theorem mem_parabolicSubgroup_of_conj
       (h1.trans (pinnedX_zero _ _ _).symm))
   obtain ⟨e, he⟩ := mem_rootSubgroup.1 ((Subgroup.mem_normalizer_iff.1 (hB (inv_mem hb)) _).1
     (mem_rootSubgroup.2 ⟨c, rfl⟩))
-  have hn := canonicalRep_mul_pinnedX_mul_inv_of_two h2 w isRoot_e6HighestRoot d
+  have hn := StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w isRoot_e6HighestRoot d
   have hkey : pinnedX TwistTag.E6.tag E (w • e6HighestRoot) d =
       pinnedX TwistTag.E6.tag E e6HighestRoot e := by
     rw [← hn, he, hd, ← hc]
@@ -166,7 +167,7 @@ theorem eq_one_of_mem_thetaTorus_of_mem_centralizer
     rw [← h3, ← h1, mul_inv_cancel_right]
   have h5 := ι.injective (pinnedX_injective (τ := TwistTag.E6.tag) (R := E) e6HighestRoot h4)
   have hk2 : (2 : k) = 0 := ι.injective (by rw [map_ofNat, map_zero]; exact h2)
-  have ha : a = 1 := Units.ext (eq_one_of_mul_self_eq_one_of_two_eq_zero hk2
+  have ha : a = 1 := Units.ext (eq_one_of_mul_self_eq_one_char_two hk2
     (by rw [← sq]; simpa using h5))
   rw [ha, map_one]
 

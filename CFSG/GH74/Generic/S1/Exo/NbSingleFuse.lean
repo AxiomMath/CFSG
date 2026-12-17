@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.S1.Exo.NbShape
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

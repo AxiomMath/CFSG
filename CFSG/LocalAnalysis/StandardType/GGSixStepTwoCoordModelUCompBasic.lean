@@ -71,7 +71,7 @@ theorem eq_map_sb_of_le [Finite K] [Finite G] (hker : SURep.GGFrameKer φ) (hp :
     (a : primaryFactors (Xe x)) (ha : IsGoodBlock h (toUnitHom x) a)
     (hle : L₁ ≤ (sb h x a).map φ) : L₁ = (sb h x a).map φ := by
   rw [SUNS.range_inf_centralizer_eq_map h hker hp hpq hx] at hL
-  have hc' := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hL hle
+  have hc' := Assembly.IsComponentOf.of_le_of_le hL hle
     (Subgroup.map_mono sb_le_centralizer)
   have hrange : (sb h x a).map φ = (φ.comp (sb h x a).subtype).range := by
     rw [MonoidHom.range_comp, Subgroup.range_subtype]

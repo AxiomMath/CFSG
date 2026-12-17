@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2TenRFlip
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 

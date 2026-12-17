@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalGroups.Unitary.Finite
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalURigidM
 import CFSG.Quasithin.Vol2.Ch8Sec2L829NKLin
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -74,12 +75,6 @@ theorem suConf_two_le (he0 : e ≠ 0) (he : herm σ e e = 0) : 2 ≤ m := by
     · exact (map_eq_zero_iff σ σ.injective).mp h
     · exact h
 
-private lemma suConfTv_one_add_sq {F : Type} [Field F] [CharP F 2] {m : ℕ}
-    {N : Matrix (Fin m) (Fin m) F} (hN : N * N = 0) : (1 + N) * (1 + N) = 1 := by
-  have h1 : (1 + N) * (1 + N) = 1 + N + (N + N * N) := by
-    rw [Matrix.mul_add, Matrix.mul_one, Matrix.add_mul, Matrix.one_mul]
-  rw [h1, hN, add_zero, add_assoc, ← two_smul F N, CharTwo.two_eq_zero, zero_smul, add_zero]
-
 private lemma suConfTv_normalForm {F : Type} [Field F] [Finite F] [CharP F 2] {n : ℕ}
     (hF : Nat.card F = (2 ^ n) ^ 2) {m : ℕ} (M : GL (Fin m) F)
     (hM : M ∈ SUid (unitaryInvolution F 2 n) m)
@@ -115,7 +110,7 @@ private lemma suConfTv_normalForm {F : Type} [Field F] [Finite F] [CharP F 2] {n
     simp
   have hMMval : M.val * M.val = 1 := by
     have h1 : M.val = 1 + (M.val - 1) := by rw [add_comm, sub_add_cancel]
-    rw [h1, suConfTv_one_add_sq hN2]
+    rw [h1, RankThree.PartTwo.Census.one_add_mul_one_add hN2]
   have hMM : M * M = 1 := Units.ext (by rw [Units.val_mul, hMMval, Units.val_one])
   have hMne : M ≠ 1 := by
     intro h

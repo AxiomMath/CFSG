@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightGraphRows
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaPCAlign
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -51,7 +52,7 @@ section Param
 theorem spTwoOmegaCTDataEightInput_omegaPlus_of_paramCT (h : SpTwoOmegaPlusParamCTEightInput) :
     SpTwoOmegaCTDataEightInput .omegaPlus := by
   intro G _ _ L hset K _ _ _ hK e t ht hKt hroot
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   choose Φ hΦ using fun k => exists_isNsOmPlusParam hset hK (by norm_num) le_rfl e htC ht k
     (hroot k)
   exact h G L hset K hK e t ht hKt hroot Φ hΦ
@@ -59,7 +60,7 @@ theorem spTwoOmegaCTDataEightInput_omegaPlus_of_paramCT (h : SpTwoOmegaPlusParam
 theorem spTwoOmegaCTDataEightInput_omegaMinus_of_paramCT (h : SpTwoOmegaMinusParamCTEightInput) :
     SpTwoOmegaCTDataEightInput .omegaMinus := by
   intro G _ _ L hset K _ _ _ hK e t ht hKt hroot
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   choose Φ hΦ using fun k => exists_isNsOmMinusParam hset hK le_rfl e htC ht k (hroot k)
   exact h G L hset K hK e t ht hKt hroot Φ hΦ
 

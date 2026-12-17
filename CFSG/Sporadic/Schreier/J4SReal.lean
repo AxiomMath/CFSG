@@ -5,13 +5,6 @@ public import CFSG.Sporadic.Schreier.J4SRealGen
 public import CFSG.Sporadic.Schreier.J4SForm
 public import CFSG.Sporadic.Schreier.J4SNChar
 public import CFSG.LinearAlgebra.DistinctSubdegreesLinearization
-public import Certificates.Certificate2168
-public import Certificates.Certificate2171
-public import Certificates.Certificate2172
-public import Certificates.Certificate2174
-public import Certificates.Certificate2177
-public import Certificates.Certificate2181
-public import Certificates.Certificate2182
 public import Certificates.Certificate3084
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -20,6 +13,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
 public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+import CFSG.Mathlib.Algebra.Group.End
+import Certificates.Kernel.J4Count.HOrder
+import Certificates.Kernel.J4Q.Mat
 
 public noncomputable section
 
@@ -120,7 +116,7 @@ theorem rowLin_rootVec (g : J) : rowLin g rootVec = ofRow (g • v) := by
 
 theorem rowLin_rootVec_eq_iff
     (g : J) : rowLin g rootVec = rootVec ↔ g ∈ H := by
-  rw [rowLin_rootVec, rootVec_eq_ofRow, ofRow_inj, H_eq_Hj, ← stabilizer_v_eq_Hj,
+  rw [rowLin_rootVec, rootVec_eq_ofRow, ofRow_inj, CertificateChecks.KernelJ4Count.H_eq_Hj', ← CertificateChecks.KernelJ4Count.stabilizer_v_eq_Hj',
     mem_stabilizer_iff]
 
 abbrev XOrb : Type := orbit rowGroup rootVec
@@ -227,12 +223,12 @@ end Conj
 
 theorem normalizer_H :
     Subgroup.normalizer (H : Set J) = H := by
-  have := isSimpleGroup_J j4Facts
+  have := J4Facts.simple j4Facts
   rcases H_isCoatom.le_iff.1 (Subgroup.le_normalizer (H := H)) with h | h
   · exfalso
     have hN : H.Normal := Subgroup.normalizer_eq_top_iff.1 h
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal H with h1 | h1
-    · have h2 := card_H
+    · have h2 := CertificateChecks.KernelJ4Count.card_H'
       rw [h1, Subgroup.card_bot] at h2
       norm_num at h2
     · exact H_isCoatom.1 h1
@@ -281,9 +277,6 @@ theorem sigmaX_conj
     sigmaX (@MulAut.conj J (Subgroup.toGroup J) g) x = g • x :=
   @sigmaHom_conj J (Subgroup.toGroup J) XOrb _ _ xBase selfNormalizing_xBase exists_stabConj g x
 
-theorem perm_apply_inv_self {Y : Type*} (f : Equiv.Perm Y) (y : Y) : f (f⁻¹ y) = y :=
-  f.apply_symm_apply y
-
 theorem toPermHom_J_eq (g : J) :
     MulAction.toPermHom J XOrb g = MulAction.toPermHom rowGroup XOrb (rowLin.rangeRestrict g) :=
   Equiv.ext fun _ => rfl
@@ -321,7 +314,7 @@ theorem rowLin_spanWord (i : Fin 112) :
     simp only [Array.getElem?_ofFn, i.isLt, ↓reduceDIte, Option.getD_some]
   have hrep : rowsMatrix 112 (wordP An Bn spanWords[i.val]!).2 =
       φ (signedWord a b spanWords[i.val]!)⁻¹ :=
-    (rep_wordP (rep_a matFacts) (rep_b matFacts) spanWords[i.val]!).2.2.2
+    (rep_wordP (rep_a CertificateChecks.KernelJ4Q.matFacts) (rep_b CertificateChecks.KernelJ4Q.matFacts) spanWords[i.val]!).2.2.2
   rw [hi, SmallF2.toVecD_vecMulN, rowLin_apply, hrep, φ_apply, Subgroup.coe_inv]
   rfl
 
@@ -475,10 +468,10 @@ theorem matrix_ext_vecMul {A B : Matrix (Fin m) (Fin m) R} (h : ∀ w, w ᵥ* A 
   inv := rowMat L.toLinearMap
   val_inv := matrix_ext_vecMul fun w => by
     rw [← Matrix.vecMul_vecMul, vecMul_rowMat, vecMul_rowMat, Matrix.vecMul_one,
-      LinearEquiv.coe_coe, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+      LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
   inv_val := matrix_ext_vecMul fun w => by
     rw [← Matrix.vecMul_vecMul, vecMul_rowMat, vecMul_rowMat, Matrix.vecMul_one,
-      LinearEquiv.coe_coe, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+      LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
 
 theorem vecMul_toGL (L : (Fin m → R) ≃ₗ[R] (Fin m → R)) (w : Fin m → R) :
     w ᵥ* ((toGL L : GL (Fin m) R) : Matrix (Fin m) (Fin m) R) = L.symm w :=

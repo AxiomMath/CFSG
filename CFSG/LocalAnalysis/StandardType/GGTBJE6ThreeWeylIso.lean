@@ -37,10 +37,6 @@ private def e6c3w_α (i : Fin Tag.E6.rank) :
   map_add' _v _u := rfl
   map_smul' _c _v := rfl
 
-private theorem e6c3w_cartan_symm (i j : Fin Tag.E6.rank) :
-    Tag.cartan .E6 i j = Tag.cartan .E6 j i := by
-  fin_cases i <;> fin_cases j <;> decide
-
 private theorem e6c3w_hα (i : Fin Tag.E6.rank) : e6c3w_α i (e6c3w_h i) = 2 := by
   change ((Tag.cartan .E6 i i : ℤ) : ZMod 3) = 2
   rw [Tag.cartan_self]
@@ -49,22 +45,17 @@ private theorem e6c3w_hα (i : Fin Tag.E6.rank) : e6c3w_α i (e6c3w_h i) = 2 := 
 private theorem e6c3w_hP (i j : Fin Tag.E6.rank) :
     e6c3w_α i (e6c3w_h j) = (Tag.cartan .E6 i j : ZMod 3) := by
   change ((Tag.cartan .E6 j i : ℤ) : ZMod 3) = (Tag.cartan .E6 i j : ZMod 3)
-  rw [e6c3w_cartan_symm j i]
-
-private theorem e6c3w_intCartan_E6 :
-    GGIntCartan CoxeterMatrix.E₆ (Tag.cartan .E6) := by
-  rw [show Tag.cartan .E6 = Tag.cartanE 6 from rfl, cartanE_eq]
-  exact ggIntCartan_E₆
+  rw [LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm j i]
 
 private noncomputable def e6c3w_F :
     CoxeterMatrix.E₆.Group →* (↥e6c3w_hypMod ≃ₗ[ZMod 3] ↥e6c3w_hypMod) :=
   CoxeterMatrix.E₆.toCoxeterSystem.lift
     ⟨fun i => Module.reflection (e6c3w_hα i),
-      isLiftable_reflection_of_intCartan e6c3w_intCartan_E6 e6c3w_h e6c3w_α
+      isLiftable_reflection_of_intCartan pnx_ggIntCartan_E6 e6c3w_h e6c3w_α
         e6c3w_hα e6c3w_hP⟩
 
 private theorem e6c3w_F_injective : Function.Injective e6c3w_F :=
-  ggCoxeterFaithful_of_E6_three e6c3w_intCartan_E6 e6c3w_h e6c3w_α e6c3w_hα e6c3w_hP
+  ggCoxeterFaithful_of_E6_three pnx_ggIntCartan_E6 e6c3w_h e6c3w_α e6c3w_hα e6c3w_hP
 
 private theorem e6c3w_F_simple (i : Fin Tag.E6.rank) :
     e6c3w_F (CoxeterMatrix.E₆.simple i) = Module.reflection (e6c3w_hα i) := by
@@ -121,27 +112,6 @@ private theorem e6c3w_H_eq :
       CoxeterMatrix.E₆.simple i :=
     (MulEquiv.symm_apply_eq _).mpr (ggE6Row_coxeterGroupEquiv_simple i).symm
   rw [hs, e6c3w_F_simple, e6c3w_adActLin_simple]
-
-private theorem e6c3w_eq_one_of_adAct_eq_on_hypE6 {w : WeylGroup .E6}
-    (h : ∀ x ∈ NoOffRest.hypE6, adAct .E6 3 w x = x) : w = 1 := by
-  have hH : e6c3w_H w = 1 := by
-    apply LinearEquiv.ext
-    intro v
-    apply Subtype.ext
-    show adAct .E6 3 w v.1 = v.1
-    exact h v.1 v.2
-  have hF : e6c3w_F (ggE6Row_coxeterGroupEquiv.symm w) = 1 := by
-    have h2 : (e6c3w_F.comp
-        (ggE6Row_coxeterGroupEquiv.symm : WeylGroup .E6 →* CoxeterMatrix.E₆.Group)) w = 1 := by
-      rw [← e6c3w_H_eq]
-      exact hH
-    exact h2
-  have hv : ggE6Row_coxeterGroupEquiv.symm w = 1 :=
-    e6c3w_F_injective (by rw [hF, map_one])
-  have : w = 1 := by
-    have h3 := congrArg ggE6Row_coxeterGroupEquiv hv
-    simpa using h3
-  exact this
 
 theorem e6Three_exists_weylIso {G : Type} [Group G] [Finite G] {Bs X : Subgroup G}
     (cd : ↥Bs →* Multiplicative (Fin Tag.E6.rank → ZMod 3))
@@ -249,7 +219,7 @@ theorem e6Three_exists_weylIso {G : Type} [Group G] [Finite G] {Bs X : Subgroup 
     exact (hnk i b).symm
   have hker_Fa : ∀ u : WeylGroup .E6, Fa u = 1 → u = 1 := by
     intro u hu
-    apply e6c3w_eq_one_of_adAct_eq_on_hypE6
+    apply E6Three.eq_one_of_adAct_eq_on_hypE6
     intro x hx
     have hmem : Multiplicative.ofAdd x ∈ cd.range := by
       rcases hrange with htop | hiff

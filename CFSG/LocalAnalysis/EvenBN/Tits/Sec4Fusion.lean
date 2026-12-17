@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.Model.Short
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -106,7 +107,7 @@ theorem Hyp.eq_lift_or
       apply Subtype.ext
       rw [Subgroup.coe_mul, Subgroup.coe_inv, hd.ρ_lift hρ, mul_inv_cancel, OneMemClass.coe_one]
     exact (hd.ρ_eq_one_iff _).1 h1
-  rw [Model.kernel_eq_zpowers_of_hyp hd, Model.mem_zpowers_of_orderOf_two hd.t_two] at hk
+  rw [Model.kernel_eq_zpowers_of_hyp hd, Subgroup.mem_zpowers_iff_of_orderOf_eq_two hd.t_two] at hk
   rcases hk with h | h
   · left
     rw [mul_inv_eq_one] at h
@@ -149,7 +150,7 @@ theorem U₁₁_facts
   have c12 : d.u₁ * d.u₂ = d.u₂ * d.u₁ := d.lift_comm h1D h2D h12
   refine ⟨s1, s2, c12, fun e => hne1 (d.lift_inj h1D (one_mem _) (e.trans d.lift_one.symm)),
     fun e => hne2 (d.lift_inj h2D (one_mem _) (e.trans d.lift_one.symm)),
-    fun e => hne (d.lift_inj h1D h2D e), fun u => mem_closure_pair_iff s1 s2 c12⟩
+    fun e => hne (d.lift_inj h1D h2D e), fun u => mem_closure_pair_of_invol s1 s2 c12⟩
 
 omit [Finite G] in
 theorem long_of_mem_U₁₁
@@ -428,7 +429,7 @@ theorem Hyp.exists_conj_eq_t_mul_z_of_conj_eq_t_mul_v
       intro e
       have hker : w ∈ centralizer (d.L : Set G) ⊓ centralizer ({d.t} : Set G) :=
         ⟨(hd.ρ_eq_one_iff _).1 (Subtype.ext e), hwC⟩
-      rw [Model.kernel_eq_zpowers_of_hyp hd, Model.mem_zpowers_of_orderOf_two hd.t_two] at hker
+      rw [Model.kernel_eq_zpowers_of_hyp hd, Subgroup.mem_zpowers_iff_of_orderOf_eq_two hd.t_two] at hker
       rcases hker with e' | e'
       · exact hw1 e'
       · rw [e', pow_three', ht2, one_mul] at hw3

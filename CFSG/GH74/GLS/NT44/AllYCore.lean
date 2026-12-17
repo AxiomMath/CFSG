@@ -15,6 +15,7 @@ import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeNFactsConstraint
 import CFSG.GroupTheory.ABGLocalTools.PStabilityCoreQuaternion
 import CFSG.GH74.GLS.Bg.Pu5.ZStructBasic
 public import CFSG.GH74.GLS.Stage2.Local.Defs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 set_option autoImplicit false
 
@@ -52,7 +53,7 @@ theorem le_layerCore_normalizer_of_le_rigid_center_sylow
         hx2 hW2 (by simpa [P] using hWz) hYW)
   have hY2 : IsPGroup 2 Y := hW2.to_le hYW
   obtain ⟨y, hyY, hy2⟩ :=
-    CFSG.ABGLocalTools.exists_mem_orderOf_eq_two (X := Y) hY2 hYne
+    ABGTheoremB.exists_orderOf_eq_two (K := Y) hY2 hYne
   have hyW : y ∈ W := hYW hyY
   let R : Subgroup G := Kz fullQ y
   let Cy : Subgroup G := Subgroup.centralizer ({y} : Set G)

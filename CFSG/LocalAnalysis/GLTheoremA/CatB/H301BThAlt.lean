@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.A9LocalSylow
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.A9LocalMax
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -53,45 +56,8 @@ theorem nineExp_zero : nineExp 0 = 1 := by decide +kernel
 
 theorem nineExp_add_self : ∀ u, nineExp (u + u) = nineExp u * nineExp u := by decide +kernel
 
-private theorem map_symm_map {G H : Type*} [Group G] [Group H] (e : G ≃* H) (K : Subgroup G) :
-    (K.map e.toMonoidHom).map e.symm.toMonoidHom = K := by
-  ext x
-  simp
-
-private theorem map_conj_inv_map_conj {G : Type*} [Group G] (K : Subgroup G) (h : G) :
-    (K.map (MulAut.conj h).toMonoidHom).map (MulAut.conj h⁻¹).toMonoidHom = K := by
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-private theorem map_conj_of_mem_normalizer {G : Type*} [Group G] {K : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) : K.map (MulAut.conj g).toMonoidHom = K := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.1 hg y).1 hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, (Subgroup.mem_normalizer_iff.1 hg _).2 ?_, by group⟩
-    rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group]
-
-private theorem map_conj_mul {G : Type*} [Group G] (K : Subgroup G) (a b : G) :
-    K.map (MulAut.conj (a * b)).toMonoidHom =
-      (K.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-private theorem map_map_conj_eq {G H : Type*} [Group G] [Group H] (ψ : G ≃* H) (h : G)
-    (K : Subgroup G) : (K.map ψ.toMonoidHom).map (MulAut.conj (ψ h)).toMonoidHom =
-      (K.map (MulAut.conj h).toMonoidHom).map ψ.toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
-
 private theorem map_baseNine : baseNine.map ninePtEquiv.permCongrHom.toMonoidHom = baseGroup := by
-  have h := map_symm_map ninePtEquiv.permCongrHom.symm baseGroup
+  have h := map_symm_map_mulEquiv ninePtEquiv.permCongrHom.symm baseGroup
   rwa [MulEquiv.symm_symm] at h
 
 theorem exists_conj_eq_baseNine {E : Subgroup (Perm (Fin 9))} (hE : IsElemAbelian 3 E)
@@ -107,15 +73,12 @@ theorem exists_conj_eq_baseNine {E : Subgroup (Perm (Fin 9))} (hE : IsElemAbelia
     rcases Int.units_eq_one_or (Perm.sign g') with hs | hs
     · exact ⟨g', hs, hg'⟩
     · refine ⟨negAll * g', by rw [Perm.sign_mul, sign_negAll, hs]; decide, ?_⟩
-      rw [map_conj_mul, hg']
-      exact map_conj_of_mem_normalizer negAll_mem_nrm
+      rw [RankThreeEvenClassification.Helpers.subgroup_map_conj_mul, hg']
+      exact RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 negAll_mem_nrm
   refine ⟨φ.symm g⁻¹, ?_, ?_⟩
   · rw [Perm.mem_alternatingGroup, hφ, Equiv.permCongrHom_symm, Equiv.permCongrHom_coe,
       Perm.sign_permCongr, Perm.sign_inv, hgs]
-  · rw [baseNine, ← hφ, map_map_conj_eq, ← hg, map_conj_inv_map_conj, map_symm_map]
-
-private theorem zmod_three_cover : ∀ z w u : ZMod 3, z ≠ w → u = z ∨ u = w ∨ u = w + (w - z) := by
-  decide
+  · rw [baseNine, ← hφ, RankThree.PartOne.KFCL.map_conj_map, ← hg, conj_conj_inv, map_symm_map_mulEquiv]
 
 private theorem eq_bot_of_baseGroup_le_normalizer {X : Subgroup (Perm Pt)} (hX : IsPGroup 2 X)
     (hB : baseGroup ≤ Subgroup.normalizer (X : Set (Perm Pt))) : X = ⊥ := by
@@ -165,7 +128,7 @@ private theorem eq_bot_of_baseGroup_le_normalizer {X : Subgroup (Perm Pt)} (hX :
       have h3' : σ (x p) = (q.1, (x p).2 + ((x p).2 - p.2)) := by
         rw [hσ, shiftPerm_apply, h1]
         simp
-      rcases zmod_three_cover p.2 (x p).2 (q.2 + t) hne with h | h | h
+      rcases zmod_three_cases_sub p.2 (x p).2 (q.2 + t) hne with h | h | h
       · rw [h, ← h0]
         exact hpO
       · rw [h, ← h1]
@@ -200,7 +163,7 @@ theorem eq_bot_of_elemAbelian27_le_normalizer {E X : Subgroup (Perm (Fin 9))}
   have hinj : Function.Injective ψ :=
     ninePtEquiv.permCongrHom.injective.comp (MulAut.conj g⁻¹).injective
   have h1 : (baseNine.map (MulAut.conj g).toMonoidHom).map ψ = baseGroup := by
-    rw [hψ, ← Subgroup.map_map, map_conj_inv_map_conj, map_baseNine]
+    rw [hψ, ← Subgroup.map_map, conj_conj_inv, map_baseNine]
   have hN : baseGroup ≤ Subgroup.normalizer ((X.map ψ : Subgroup (Perm Pt)) : Set (Perm Pt)) := by
     rw [← h1]
     exact (Subgroup.map_mono hEX).trans (Subgroup.le_normalizer_map ψ)

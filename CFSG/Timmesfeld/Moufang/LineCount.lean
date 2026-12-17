@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.Moufang.P3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,19 +14,12 @@ open CFSG.Timmesfeld.Moufang.J2 (nativeGens nativeGens_relators)
 
 variable {G : Type*} [Group G] {D : Set G}
 
-private theorem commute_conj (g : G) {a b : G} (h : Commute a b) :
-    Commute (g * a * g⁻¹) (g * b * g⁻¹) := by
-  unfold Commute SemiconjBy at *
-  calc g * a * g⁻¹ * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by group
-    _ = g * (b * a) * g⁻¹ := by rw [h]
-    _ = g * b * g⁻¹ * (g * a * g⁻¹) := by group
-
 private theorem mul_mul_self_cancel {d : G} (hd2 : d * d = 1) (y : G) : d * (d * y) = y := by
   rw [← mul_assoc, hd2, one_mul]
 
 theorem not_commute_of_orderOf_eq_five (hD : IsRootInvolutionSet D) {d c : G} (hd : d ∈ D)
     (hc : c ∈ D) (h5 : orderOf (d * c) = 5) : ¬ Commute d c := fun hdc => by
-  have := orderOf_dvd_of_pow_eq_one ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hd)
+  have := orderOf_dvd_of_pow_eq_one ((commute_iff_sq_eq_one (hD.mul_self_eq_one hd)
     (hD.mul_self_eq_one hc)).1 hdc)
   rw [h5] at this
   exact absurd this (by norm_num)
@@ -88,8 +83,8 @@ theorem exists_two_lines (h : Hyp G D) {d : G} (hd : d ∈ D) :
     exact hx4
   rw [hsq] at hezD'
   obtain ⟨g, hg⟩ := isConj_iff.mp (h.isConj hz hd)
-  have hz1 := commute_conj g hdz.symm
-  have hz2 := commute_conj g hez.symm
+  have hz1 := LieType.SeitzGeneration.ExcWideThree.HeisA.commute_conj g hdz.symm
+  have hz2 := LieType.SeitzGeneration.ExcWideThree.HeisA.commute_conj g hez.symm
   rw [hg] at hz1 hz2
   refine ⟨g * d * g⁻¹, h.conj_mem g hd, g * e * g⁻¹, h.conj_mem g he, hz1, ?_, hz2, ?_, ?_, ?_⟩
   · have e1 : d * (g * d * g⁻¹) = g * ((d * e) ^ 2 * d) * g⁻¹ := by
@@ -113,7 +108,7 @@ theorem exists_two_lines (h : Hyp G D) {d : G} (hd : d ∈ D) :
     rw [e1] at he'
     have hed : e = (d * e) ^ 2 * d := by simpa using he'
     have hc : Commute d e := by rw [hed]; exact hdz.mul_right (Commute.refl d)
-    have := orderOf_dvd_of_pow_eq_one ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hd)
+    have := orderOf_dvd_of_pow_eq_one ((commute_iff_sq_eq_one (hD.mul_self_eq_one hd)
       (hD.mul_self_eq_one he)).1 hc)
     rw [h4] at this
     exact absurd this (by norm_num)
@@ -188,7 +183,7 @@ theorem eq_line_of_five (h : Hyp G D) (hsing : ∀ x ∈ D, rootSet D x = {x}) (
           rw [show (u * w' * u) * (u * c * u) = u * w' * (u * u) * c * u by group, hu, mul_one]
           group
       _ = w' * d * c := by rw [h2, hcu]
-  have e1 := orderOf_conj_eq u (w' * c)
+  have e1 := Monster.GMS.orderOf_conj_aux u (w' * c)
   rw [hconj', ← hdw'.eq, orderOf_mul_comm_eq, hw'5, orderOf_mul_comm_eq, hw'3] at e1
   exact absurd e1 (by norm_num)
 
@@ -281,7 +276,7 @@ theorem native_ne_zero (i : Fin 5) : nativeGens (i.addNat 2) ≠ nativeGens 0 :=
   intro e
   have hij : i + 1 ≠ i := (by decide : ∀ k : Fin 5, k + 1 ≠ k) i
   have hsq := hJ.sq_eq (i + 1) i hij
-  rw [e, (commute_iff_mul_sq_eq_one (hJ.x_sq _) hJ.d_sq).1 (hJ.d_comm (i + 1)).symm] at hsq
+  rw [e, (commute_iff_sq_eq_one (hJ.x_sq _) hJ.d_sq).1 (hJ.d_comm (i + 1)).symm] at hsq
   exact nativeGens_zero_ne_one hsq.symm
 
 noncomputable def threeLinesHom {d c : G} {x : Fin 3 → G} (hcfg : LineConfig d c x) :
@@ -359,7 +354,7 @@ theorem exists_five_lines (h : Hyp G D) (hsing : ∀ x ∈ D, rootSet D x = {x})
       exact native_ne_zero k this
     have hq : P3.toSeed ((p * PresentedGroup.of 0) * (p * PresentedGroup.of 0)) = 1 := by
       rw [map_mul, map_mul, hpk, ht0, ← pow_two]
-      exact (commute_iff_mul_sq_eq_one (hJ.x_sq k) hJ.d_sq).1 (hJ.d_comm k).symm
+      exact (commute_iff_sq_eq_one (hJ.x_sq k) hJ.d_sq).1 (hJ.d_comm k).symm
     have hz2 := P3.mul_self_eq_one_of_toSeed φ hq
     have hzc := P3.commute_of_toSeed φ hq
     rw [map_mul, map_mul, hφ0] at hz2 hzc
@@ -367,7 +362,7 @@ theorem exists_five_lines (h : Hyp G D) (hsing : ∀ x ∈ D, rootSet D x = {x})
       by_contra hnc
       have hnc' : ¬ Commute (φ p) d := fun e => hnc e.symm
       have h4 : orderOf (φ p * d) = 4 := by
-        rw [commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hpD) hd2] at hnc'
+        rw [commute_iff_sq_eq_one (hD.mul_self_eq_one hpD) hd2] at hnc'
         have : orderOf (φ p * d) = 2 ^ 2 := by
           refine orderOf_eq_prime_pow (p := 2) ?_ ?_
           · simpa using hnc'

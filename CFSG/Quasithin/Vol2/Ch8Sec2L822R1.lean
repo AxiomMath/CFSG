@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch7E61
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8210
 public import CFSG.Quasithin.Background.HModelType
 public import CFSG.Quasithin.Background.A3Structure312Iso
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -102,16 +103,6 @@ theorem res822_not_two_dvd_card_of_central [Finite X] {N : Subgroup X} (hN : N �
   rw [hz1, orderOf_one] at hzX
   norm_num at hzX
 
-theorem res822_center_bot_of_simple {Y : Type} [Group Y] [IsSimpleGroup Y] (hY : ¬ ∀ a b : Y, a * b = b * a) :
-    Subgroup.center Y = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with h | h
-  · exact h
-  · exfalso
-    apply hY
-    intro a b
-    have ha : a ∈ Subgroup.center Y := h ▸ Subgroup.mem_top a
-    exact (Subgroup.mem_center_iff.mp ha b).symm
-
 theorem res822_nonabelian_of_not_prime {Y : Type} [Group Y] [IsSimpleGroup Y] [Finite Y]
     (hnp : ¬ (Nat.card Y).Prime) : ¬ ∀ a b : Y, a * b = b * a := by
   intro hcomm
@@ -121,7 +112,7 @@ theorem res822_nonabelian_of_not_prime {Y : Type} [Group Y] [IsSimpleGroup Y] [F
 theorem res822_ker_eq_center_of_quasisimple {Y : Type} [Group Y] [IsSimpleGroup Y]
     (hX : CFSG.IsQuasisimple X) (hYnab : ¬ ∀ a b : Y, a * b = b * a) (ψ : X →* Y)
     (hψ : Function.Surjective ψ) : ψ.ker = Subgroup.center X := by
-  have hYc := res822_center_bot_of_simple hYnab
+  have hYc := center_eq_bot_of_simple_noncomm hYnab
   ext x
   constructor
   · intro hx
@@ -255,7 +246,7 @@ theorem res822ThreeCover_of
     Res822ThreeCover := by
   intro G _ _ T L I hyp h731 h821 hc hrow hrowM hnot hn
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := le_normalizer_of_case82 h711n hyp hrow
-  have hL0 : fsuL0 T L = L := fsuL0_eq_of_le_normalizer hTL
+  have hL0 : fsuL0 T L = L := Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer hTL
   have hLV : L ≤ Subgroup.normalizer (fsuV T I : Set G) := by
     obtain ⟨-, hN⟩ := stmtFSUModule_of_eight h3228 G T L I hyp.fsu
     rw [hL0] at hN

@@ -9,17 +9,17 @@ namespace CFSG.GH74.GLS.Th2.P43f
 open Equiv Equiv.Perm CFSG.LieType.SteinbergBR.SmallAlt
 
 theorem exists_even_conj_of_card_support_eq {α : Type*} [Fintype α] [DecidableEq α] {σ σ' : Perm α}
-    (hσ : σ * σ = 1) (hσ' : σ' * σ' = 1) (h : σ.support.card = σ'.support.card) :
+    (hσ : σ * σ = 1) (hσ' : σ' * σ' = 1) (h : σ.supportFinset.card = σ'.supportFinset.card) :
     ∃ g : Perm α, sign g = 1 ∧ g * σ * g⁻¹ = σ' := by
   by_cases h0 : σ = 1
-  · have h1 : σ'.support.card = 0 := by rw [← h, h0]; simp
-    have h2 : σ' = 1 := Perm.support_eq_empty_iff.1 (Finset.card_eq_zero.1 h1)
+  · have h1 : σ'.supportFinset.card = 0 := by rw [← h, h0]; simp
+    have h2 : σ' = 1 := Perm.supportFinset_eq_empty_iff.1 (Finset.card_eq_zero.1 h1)
     exact ⟨1, by simp, by rw [h0, h2]; simp⟩
   · have h2 : σ' ≠ 1 := by
       intro h2
       apply h0
-      have : σ.support.card = 0 := by rw [h, h2]; simp
-      exact Perm.support_eq_empty_iff.1 (Finset.card_eq_zero.1 this)
+      have : σ.supportFinset.card = 0 := by rw [h, h2]; simp
+      exact Perm.supportFinset_eq_empty_iff.1 (Finset.card_eq_zero.1 this)
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have ho : orderOf σ = 2 := orderOf_eq_prime (by rwa [sq]) h0
     have ho' : orderOf σ' = 2 := orderOf_eq_prime (by rwa [sq]) h2
@@ -27,8 +27,8 @@ theorem exists_even_conj_of_card_support_eq {α : Type*} [Fintype α] [Decidable
     obtain ⟨m', hm'⟩ := Perm.cycleType_prime_order (σ := σ') (by rw [ho']; exact Nat.prime_two)
     rw [ho] at hm
     rw [ho'] at hm'
-    have hs : σ.cycleType.sum = σ.support.card := Perm.sum_cycleType σ
-    have hs' : σ'.cycleType.sum = σ'.support.card := Perm.sum_cycleType σ'
+    have hs : σ.cycleType.sum = σ.supportFinset.card := Perm.sum_cycleType σ
+    have hs' : σ'.cycleType.sum = σ'.supportFinset.card := Perm.sum_cycleType σ'
     rw [hm, Multiset.sum_replicate] at hs
     rw [hm', Multiset.sum_replicate] at hs'
     have hmm : m = m' := by simp at hs hs'; omega
@@ -55,14 +55,14 @@ theorem exists_even_conj_of_card_support_eq {α : Type*} [Fintype α] [Decidable
           _ = σ' := hg
 
 theorem card_support_eq_four_of_even {σ : Perm (Fin 7)} (hσ : σ * σ = 1) (h1 : σ ≠ 1)
-    (hs : sign σ = 1) : σ.support.card = 4 := by
+    (hs : sign σ = 1) : σ.supportFinset.card = 4 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have ho : orderOf σ = 2 := orderOf_eq_prime (by rwa [sq]) h1
   obtain ⟨m, hm⟩ := Perm.cycleType_prime_order (σ := σ) (by rw [ho]; exact Nat.prime_two)
   rw [ho] at hm
-  have hsum : σ.cycleType.sum = σ.support.card := Perm.sum_cycleType σ
-  have hle : σ.support.card ≤ 7 := by
-    have := Finset.card_le_univ σ.support
+  have hsum : σ.cycleType.sum = σ.supportFinset.card := Perm.sum_cycleType σ
+  have hle : σ.supportFinset.card ≤ 7 := by
+    have := Finset.card_le_univ σ.supportFinset
     simpa using this
   rw [hm, Multiset.sum_replicate] at hsum
   have hsign := Perm.sign_of_cycleType σ
@@ -117,7 +117,7 @@ theorem a7P_pair : a7P 1 * a7P 2 = a7P 3 ∧ a7P 1 * a7P 3 = a7P 2 ∧ a7P 1 * a
 
 theorem a7P_dichotomy {i j : Fin 8} (hi : i = 2 ∨ i = 3) (hj : j = 6 ∨ j = 7) {τ : Perm (Fin 7)}
     (hτ : τ = swap 5 6 ∨ τ = a7P 1 * swap 5 6) :
-    (a7P i * τ).support.card = τ.support.card ∨ (a7P j * τ).support.card = τ.support.card := by
+    (a7P i * τ).supportFinset.card = τ.supportFinset.card ∨ (a7P j * τ).supportFinset.card = τ.supportFinset.card := by
   rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;> rcases hτ with rfl | rfl <;> decide
 
 theorem a7P_rho {i : Fin 8} (hi : i = 2 ∨ i = 3 ∨ i = 6 ∨ i = 7) :
@@ -128,7 +128,5 @@ theorem a7P_rho {i : Fin 8} (hi : i = 2 ∨ i = 3 ∨ i = 6 ∨ i = 7) :
   · exact ⟨swap 2 3 * swap 1 2, by decide, by decide, by decide⟩
   · exact ⟨(swap 2 5 * swap 1 2) * (swap 4 6 * swap 3 4), by decide, by decide, by decide⟩
   · exact ⟨(swap 1 2 * swap 2 5) * (swap 3 4 * swap 4 6), by decide, by decide, by decide⟩
-
-theorem sign_a7P (i : Fin 8) : sign (a7P i) = 1 := a7P_sign i
 
 end CFSG.GH74.GLS.Th2.P43f

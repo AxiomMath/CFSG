@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Main.BrG2Y
 public import CFSG.GH74.GLS.IVK.Lifted.IIAutC
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 

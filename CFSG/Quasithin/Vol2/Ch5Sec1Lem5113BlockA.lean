@@ -39,7 +39,7 @@ theorem exists_c126_dichotomy (h511 : Stmt5_1_1) (h432 : Stmt4_3_2) (hC126 : The
   have hT0 : T ≠ ⊥ := by
     intro hT
     apply hpcL
-    have hle := CFSG.Quasithin.pCoreOf_two_le_of_isSylowTwoOf hsylL
+    have hle := F53Push.pCoreOf_le_of_sylow hsylL
     exact le_bot_iff.mp (hle.trans hT.le)
   obtain ⟨h1ne, h1Z, -, h2ne, h2B, h2ch, -⟩ := hC.pair T hT2 hT0
   have h1Z' : C₁ T ≤ quasithinOmegaOneCenter T := h1Z
@@ -64,7 +64,7 @@ theorem exists_c126_dichotomy (h511 : Stmt5_1_1) (h432 : Stmt4_3_2) (hC126 : The
     obtain ⟨huniq, -⟩ := h432 G T M L h.simple h.nonabelian h.qtke h.sylow h.maxTwoLocal h.T_le
       h.maximal h.faithful h.L_le h.normal ⟨n, h.two_le, h.lie⟩
     have hloc : IsTwoLocal (Subgroup.normalizer (C₂ T : Set G)) := ⟨C₂ T, h2ne, h22, rfl⟩
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hM'eq : M' = M := huniq M' hM' ((le_sup_left.trans hL2).trans hle)
     exact m.hyp.hStar.2.1 (hM'eq ▸ hH2.trans hle)
   refine ⟨C₂ T, h2ne, h22, h2B, h2ch, ?_, ?_, ?_⟩

@@ -3,6 +3,14 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P4Base
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P4Perm
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P4Y
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -15,27 +23,11 @@ section K6
 
 variable {Γ : Type*} [Group Γ] {U : Subgroup Γ} {x v t : Γ}
 
-theorem eq_one_or_eq_of_mem_zpowers_invol (htt : t * t = 1) {y : Γ} (hy : y ∈ zpowers t) :
-    y = 1 ∨ y = t := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  have ht2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact htt
-  have key : t ^ n = t ^ (n % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv n 2]
-    rw [zpow_add, zpow_mul, ht2, one_zpow, mul_one]
-  rw [key]
-  rcases Int.emod_two_eq_zero_or_one n with h | h
-  · left; rw [h]; simp
-  · right; rw [h]; simp
-
-theorem mem_normalizer_of_comm {S : Subgroup Γ} {g : Γ} (hg : ∀ s ∈ S, g * s = s * g) :
-    g ∈ normalizer (S : Set Γ) :=
-  Subgroup.centralizer_le_normalizer (S : Set Γ) (mem_centralizer_iff.2 fun s hs => (hg s hs).symm)
-
 theorem mem_sup_zpowers_iff_of_comm_invol (htt : t * t = 1) (htU : ∀ u ∈ U, t * u = u * t) {y : Γ} :
     y ∈ U ⊔ zpowers t ↔ y ∈ U ∨ t * y ∈ U := by
   have hnorm : zpowers t ≤ normalizer (U : Set Γ) := by
     rw [Subgroup.zpowers_le]
-    exact mem_normalizer_of_comm htU
+    exact mem_normalizer_of_commutes htU
   have hset : (U : Set Γ) * (zpowers t : Set Γ) = ((U ⊔ zpowers t : Subgroup Γ) : Set Γ) :=
     (Subgroup.coe_mul_of_right_le_normalizer_left U (zpowers t) hnorm).symm
   constructor
@@ -43,7 +35,7 @@ theorem mem_sup_zpowers_iff_of_comm_invol (htt : t * t = 1) (htU : ∀ u ∈ U, 
     have hy' : y ∈ (U : Set Γ) * (zpowers t : Set Γ) := by rw [hset]; exact hy
     obtain ⟨u, hu, s, hs, hys⟩ := hy'
     have hys' : u * s = y := hys
-    rcases eq_one_or_eq_of_mem_zpowers_invol htt hs with h | h
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases htt hs with h | h
     · left
       rw [← hys', h, mul_one]
       exact hu
@@ -53,10 +45,10 @@ theorem mem_sup_zpowers_iff_of_comm_invol (htt : t * t = 1) (htU : ∀ u ∈ U, 
       rw [this]
       exact hu
   · rintro (hy | hy)
-    · exact mem_sup_left hy
+    · exact Subgroup.mem_sup_left hy
     · have e : y = t * (t * y) := by rw [← mul_assoc, htt, one_mul]
       rw [e]
-      exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left hy)
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left hy)
 
 theorem comm_of_mem_sup_zpowers (hF : IsF20 U x v) (htt : t * t = 1) (htU : ∀ u ∈ U, t * u = u * t)
     {a b : Γ} (ha : a ∈ U ⊔ zpowers t) (hb : b ∈ U ⊔ zpowers t) : a * b = b * a := by
@@ -102,15 +94,6 @@ theorem comm_of_mem_sup_zpowers (hF : IsF20 U x v) (htt : t * t = 1) (htU : ∀ 
         _ = u' * u := by rw [htt, one_mul]
     rw [e1, e2, hc]
 
-theorem inf_zpowers_invol_eq_bot (htt : t * t = 1) (htnU : t ∉ U) : U ⊓ zpowers t = ⊥ := by
-  rw [eq_bot_iff]
-  intro y hy
-  obtain ⟨hyU, hyt⟩ := Subgroup.mem_inf.1 hy
-  rcases eq_one_or_eq_of_mem_zpowers_invol htt hyt with h | h
-  · rw [Subgroup.mem_bot]
-    exact h
-  · exact absurd (h ▸ hyU) htnU
-
 theorem card_zpowers_invol (htt : t * t = 1) (htnU : t ∉ U) : Nat.card (zpowers t) = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have ht1 : t ≠ 1 := fun h => htnU (h ▸ U.one_mem)
@@ -121,8 +104,8 @@ theorem card_U0 (hF : IsF20 U x v) (htt : t * t = 1) (htU : ∀ u ∈ U, t * u =
     Nat.card ↥(U ⊔ zpowers t : Subgroup Γ) = 32 := by
   have hnorm : zpowers t ≤ normalizer (U : Set Γ) := by
     rw [Subgroup.zpowers_le]
-    exact mem_normalizer_of_comm htU
-  rw [card_sup_of_inf_eq_bot' hnorm (inf_zpowers_invol_eq_bot htt htnU), hF.card,
+    exact mem_normalizer_of_commutes htU
+  rw [inv_card_sup hnorm (SymplecticFourStandard.OneAxisSecondAxis.inf_zpowers_eq_bot htt htnU), hF.card,
     card_zpowers_invol htt htnU]
 
 theorem isPGroup_U0 (hF : IsF20 U x v) (htt : t * t = 1) (htU : ∀ u ∈ U, t * u = u * t) (htnU : t ∉ U) :
@@ -146,21 +129,9 @@ theorem card_deltaSet (hF : IsF20 U x v) (t : Γ) : Nat.card ↥(deltaSet U t) =
       (a : Γ) * ((b : Γ) * (δ : Γ) * (b : Γ)⁻¹) * (a : Γ)⁻¹
     simp [mul_assoc])
 
-theorem exists_zpow_mul_of_mem_sup {P : Subgroup Γ} (htP : ∀ p ∈ P, t * p = p * t) {k : Γ}
-    (hk : k ∈ zpowers t ⊔ P) : ∃ a : ℤ, ∃ p ∈ P, k = t ^ a * p := by
-  have hnorm : zpowers t ≤ normalizer (P : Set Γ) := by
-    rw [Subgroup.zpowers_le]
-    exact mem_normalizer_of_comm htP
-  have hset : (zpowers t : Set Γ) * (P : Set Γ) = ((zpowers t ⊔ P : Subgroup Γ) : Set Γ) :=
-    (Subgroup.coe_mul_of_left_le_normalizer_right (zpowers t) P hnorm).symm
-  have hk' : k ∈ (zpowers t : Set Γ) * (P : Set Γ) := by rw [hset]; exact hk
-  obtain ⟨a, ha, p, hp, hkp⟩ := hk'
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-  exact ⟨n, p, hp, hkp.symm⟩
-
 theorem comm_of_mem_sup_zpowers_left {P : Subgroup Γ} (htP : ∀ p ∈ P, t * p = p * t) {k : Γ}
     (hk : k ∈ zpowers t ⊔ P) : k * t = t * k := by
-  obtain ⟨a, p, hp, rfl⟩ := exists_zpow_mul_of_mem_sup htP hk
+  obtain ⟨a, p, hp, rfl⟩ := gfr1_mem_sup htP hk
   have h1 : t ^ a * t = t * t ^ a := (Commute.zpow_left (Commute.refl t) a).eq
   calc t ^ a * p * t = t ^ a * (p * t) := by group
     _ = t ^ a * (t * p) := by rw [htP p hp]
@@ -176,10 +147,10 @@ theorem Pgrp_conj_x_mem (hF : IsF20 U x v) {p : Γ} (hp : p ∈ Pgrp U x v) :
     refine sup_le ?_ (sup_le ?_ ?_)
     · exact (le_sup_right : U ≤ zpowers x ⊔ U).trans Subgroup.le_normalizer
     · rw [Subgroup.zpowers_le]
-      exact Subgroup.le_normalizer (mem_sup_left (mem_zpowers x))
+      exact Subgroup.le_normalizer (Subgroup.mem_sup_left (mem_zpowers x))
     · rw [Subgroup.zpowers_le]
       exact mem_normalizer_sup' hvx hF.v_norm
-  exact (mem_normalizer_iff.1 (hA hp) x).1 (mem_sup_left (mem_zpowers x))
+  exact (mem_normalizer_iff.1 (hA hp) x).1 (Subgroup.mem_sup_left (mem_zpowers x))
 
 theorem mem_sup_of_comm_mod (hF : IsF20 U x v) {U0 : Subgroup Γ} (hU0 : IsPGroup 2 U0) (hUU0 : U ≤ U0)
     {p : Γ} (hp : p ∈ Pgrp U x v) (hc : p * x * p⁻¹ * x⁻¹ ∈ U0) : p ∈ U ⊔ zpowers x := by
@@ -219,7 +190,7 @@ theorem mem_sup_of_comm_mod (hF : IsF20 U x v) {U0 : Subgroup Γ} (hU0 : IsPGrou
     rw [mul_inv_eq_iff_eq_mul] at this
     exact this
   have hfx' : f ∈ zpowers x := hw.mem_zpowers_of_comm hfF hfc
-  exact mul_mem (mem_sup_left hu) (mem_sup_right hfx')
+  exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right hfx')
 
 theorem mem_sup_subgroupOf_of_coe {K : Subgroup Γ} (hxK : x ∈ K) {A : Subgroup Γ} (hAK : A ≤ K)
     (hx : x ∈ normalizer (A : Set Γ)) {y : ↥K} (hy : (y : Γ) ∈ zpowers x ⊔ A) :
@@ -235,16 +206,16 @@ theorem mem_sup_subgroupOf_of_coe {K : Subgroup Γ} (hxK : x ∈ K) {A : Subgrou
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
   have hyeq : y = (⟨x, hxK⟩ : ↥K) ^ n * ⟨b, hAK hb⟩ := Subtype.ext (by rw [← hab']; simp)
   rw [hyeq]
-  exact mul_mem (mem_sup_left (Subgroup.zpow_mem_zpowers _ n))
-    (mem_sup_right (Subgroup.mem_subgroupOf.2 hb))
+  exact mul_mem (Subgroup.mem_sup_left (Subgroup.zpow_mem_zpowers _ n))
+    (Subgroup.mem_sup_right (Subgroup.mem_subgroupOf.2 hb))
 
 theorem card_zpowers_sup_Pgrp (hF : IsF20 U x v) (htt : t * t = 1) (htnU : t ∉ U)
     (htP : ∀ p ∈ Pgrp U x v, t * p = p * t) (htPbot : zpowers t ⊓ Pgrp U x v = ⊥) :
     Nat.card ↥(zpowers t ⊔ Pgrp U x v : Subgroup Γ) = 640 := by
   have hnormtP : zpowers t ≤ normalizer ((Pgrp U x v : Subgroup Γ) : Set Γ) := by
     rw [Subgroup.zpowers_le]
-    exact mem_normalizer_of_comm htP
-  rw [sup_comm, card_sup_of_inf_eq_bot' hnormtP (by rw [inf_comm]; exact htPbot), card_Pgrp hF,
+    exact mem_normalizer_of_commutes htP
+  rw [sup_comm, inv_card_sup hnormtP (by rw [inf_comm]; exact htPbot), card_Pgrp hF,
     card_zpowers_invol htt htnU]
 
 theorem exists_W0 [Finite Γ] (hF : IsF20 U x v) {K : Subgroup Γ}
@@ -264,9 +235,9 @@ theorem exists_W0 [Finite Γ] (hF : IsF20 U x v) {K : Subgroup Γ}
   have hU0K : U ⊔ zpowers t ≤ K := sup_le hUK (zpowers_le.2 htK)
   have hU0card : Nat.card ↥(U ⊔ zpowers t) = 32 := card_U0 hF htt htU htnU
   have hU02 : IsPGroup 2 ↥(U ⊔ zpowers t) := isPGroup_U0 hF htt htU htnU
-  have hxP : x ∈ Pgrp U x v := mem_sup_right (mem_sup_left (mem_zpowers x))
+  have hxP : x ∈ Pgrp U x v := Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers x))
   have hxK : x ∈ K := hPK hxP
-  have htU0 : t ∈ U ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have htU0 : t ∈ U ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   have hUU0 : U ≤ U ⊔ zpowers t := le_sup_left
   have hdel : ∀ k ∈ K, ∀ δ ∈ deltaSet U t, k * δ * k⁻¹ ∈ deltaSet U t := by
     rintro k hk _ ⟨u, hu, rfl⟩
@@ -292,7 +263,7 @@ theorem exists_W0 [Finite Γ] (hF : IsF20 U x v) {K : Subgroup Γ}
       _ = β := hb
   have hnormtP : zpowers t ≤ normalizer ((Pgrp U x v : Subgroup Γ) : Set Γ) := by
     rw [Subgroup.zpowers_le]
-    exact mem_normalizer_of_comm htP
+    exact mem_normalizer_of_commutes htP
   have hN : ∀ k : ↥K, k ∈ (U ⊔ zpowers t).subgroupOf K ↔ ∀ δ : ↥(deltaSet U t), k • δ = δ := by
     intro k
     rw [Subgroup.mem_subgroupOf]
@@ -324,7 +295,7 @@ theorem exists_W0 [Finite Γ] (hF : IsF20 U x v) {K : Subgroup Γ}
       have hkt : (k : Γ) * t = t * k := by
         rw [mul_inv_eq_iff_eq_mul] at h1
         exact h1
-      obtain ⟨a, p, hp, hkp⟩ := exists_zpow_mul_of_mem_sup htP (hC k k.2 hkt)
+      obtain ⟨a, p, hp, hkp⟩ := gfr1_mem_sup htP (hC k k.2 hkt)
       have hta : ∀ u ∈ U, t ^ a * u = u * t ^ a := fun u hu =>
         (Commute.zpow_left (show Commute t u from htU u hu) a).eq
       have hpc : ∀ u ∈ U, p * u = u * p := by
@@ -343,7 +314,7 @@ theorem exists_W0 [Finite Γ] (hF : IsF20 U x v) {K : Subgroup Γ}
         exact mul_left_cancel h3
       have hpU : p ∈ U := centralizer_Pgrp hF hp hpc
       rw [hkp]
-      exact mul_mem (mem_sup_right (Subgroup.zpow_mem_zpowers t a)) (mem_sup_left hpU)
+      exact mul_mem (Subgroup.mem_sup_right (Subgroup.zpow_mem_zpowers t a)) (Subgroup.mem_sup_left hpU)
   have hstab : MulAction.stabilizer ↥K ω = (zpowers t ⊔ Pgrp U x v).subgroupOf K := by
     ext k
     rw [MulAction.mem_stabilizer_iff, Subgroup.mem_subgroupOf]
@@ -374,7 +345,7 @@ theorem exists_W0 [Finite Γ] (hF : IsF20 U x v) {K : Subgroup Γ}
   have hdec : ∀ g ∈ zpowers t ⊔ Pgrp U x v, ∃ a : ℤ, ∃ p ∈ Pgrp U x v,
       g = t ^ a * p ∧ g * x * g⁻¹ = p * x * p⁻¹ := by
     intro g hg
-    obtain ⟨a, p, hp, hgp⟩ := exists_zpow_mul_of_mem_sup htP hg
+    obtain ⟨a, p, hp, hgp⟩ := gfr1_mem_sup htP hg
     refine ⟨a, p, hp, hgp, ?_⟩
     have hpxP : p * x * p⁻¹ ∈ Pgrp U x v := mul_mem (mul_mem hp hxP) (inv_mem hp)
     have hc : t ^ a * (p * x * p⁻¹) = (p * x * p⁻¹) * t ^ a :=
@@ -432,7 +403,7 @@ theorem exists_W0 [Finite Γ] (hF : IsF20 U x v) {K : Subgroup Γ}
     apply mem_sup_subgroupOf_of_coe hxK hU0K (hKU0 x hxK)
     show (g : Γ) ∈ zpowers x ⊔ (U ⊔ zpowers t)
     rw [hgp]
-    refine mul_mem (mem_sup_right (mem_sup_right (Subgroup.zpow_mem_zpowers t a))) ?_
+    refine mul_mem (Subgroup.mem_sup_right (Subgroup.mem_sup_right (Subgroup.zpow_mem_zpowers t a))) ?_
     have : U ⊔ zpowers x ≤ zpowers x ⊔ (U ⊔ zpowers t) :=
       sup_le (hUU0.trans le_sup_right) le_sup_left
     exact this hpUx

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7C79a
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7C79c
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisGL3
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -22,7 +23,7 @@ theorem y7c_gl3_fix_sylow (hE : IsGL3Ext E N) (hW : E ≤ normalizer (W : Set G)
   have := hNn
   obtain ⟨e⟩ := he
   have : IsSimpleGroup (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2)) :=
-    CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+    ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   let Q : Type := ↥E ⧸ N.subgroupOf E
   let π : ↥E →* Q := QuotientGroup.mk' (N.subgroupOf E)
   have : IsSimpleGroup Q := e.isSimpleGroup

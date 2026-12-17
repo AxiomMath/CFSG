@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Walter.ReeOrder.Ward.Columns4
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Quotient
 
 public section
 
@@ -113,14 +115,6 @@ section Quotient
 
 variable {G : Type} [Group G] [Fintype G]
 
-omit [Fintype G] in
-theorem smul_mk_eq_iff (H : Subgroup G) (g a : G) :
-    g • (a : G ⧸ H) = a ↔ a⁻¹ * g * a ∈ H := by
-  rw [MulAction.Quotient.smul_mk, QuotientGroup.eq]
-  constructor <;> intro h
-  · have := H.inv_mem h; simpa [mul_assoc] using this
-  · have := H.inv_mem h; simpa [mul_assoc] using this
-
 theorem sum_fixedPointCount_mul (H : Subgroup G) (f : G → ℂ)
     (hf : ∀ g x : G, f (g * x * g⁻¹) = f x) :
     ∑ g : G, fixedPointCount G (G ⧸ H) g * f g =
@@ -136,7 +130,7 @@ theorem sum_fixedPointCount_mul (H : Subgroup G) (f : G → ℂ)
       ∑ g ∈ Finset.univ.filter (· ∈ H), f g := by
     intro x
     obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective x
-    simp_rw [smul_mk_eq_iff]
+    simp_rw [EvenSporadicStandard.RuStd.smul_mk_eq_iff]
     rw [← Finset.sum_filter]
     refine Finset.sum_nbij' (fun g => a⁻¹ * g * a) (fun g => a * g * a⁻¹) ?_ ?_ ?_ ?_ ?_
     · intro g hg
@@ -170,14 +164,6 @@ end Quotient
 section Inverted
 
 variable {G : Type} [Group G] [Fintype G]
-
-omit [Fintype G] in
-theorem conj_pow_of_mul_self {t : G} (ht : t * t = 1) (x : G) (n : ℕ) :
-    t * x ^ n * t = (t * x * t) ^ n := by
-  have ht' : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  have := map_pow (MulAut.conj t) x n
-  simp only [MulAut.conj_apply, ht'] at this
-  exact this
 
 theorem card_inverted_mul (H : Subgroup G) {t : G} (ht : t * t = 1)
     (htH : ∀ h ∈ H, t * h * t ∈ H) (hodd : Odd (Nat.card H)) :
@@ -218,7 +204,7 @@ theorem card_inverted_mul (H : Subgroup G) {t : G} (ht : t * t = 1)
       rw [hy, ← pow_add, show s + 1 + (s + 1) = orderOf x + 1 by omega, pow_succ,
         pow_orderOf_eq_one, one_mul]
     have hyt : t * y * t = y⁻¹ := by
-      rw [hy, conj_pow_of_mul_self ht, hxt, inv_pow]
+      rw [hy, tconj_pow ht, hxt, inv_pow]
     have hφy : φ y = x := by
       simp only [hφ]
       have : t * y⁻¹ * t = y := by

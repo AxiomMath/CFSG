@@ -5,8 +5,10 @@ public import CFSG.Quasithin.Recognition.J2RecCzIso
 public import CFSG.Quasithin.Recognition.L34AmalgamIsoA5
 public import CFSG.Quasithin.Recognition.GoldschmidtF112RAutJ2
 public import CFSG.Quasithin.EmptyFaithful.S1421QA17Embed
-public import Certificates.Certificate733001
 public import CFSG.GroupTheory.PCore.CharacteristicPPerfect
+import Certificates.Kernel.Sporadic.OddCore.J2LocF
+import Certificates.Kernel.Sporadic.OddCore.J2VtxF
+public import CFSG.Quasithin.Recognition.St84.J2VtxInputs
 
 public section
 
@@ -64,9 +66,9 @@ theorem Km_eq_closure :
 theorem Km_le_C2 :
     Km ≤ genOf 315 j2C2Gens := by
   have hn : 315 < 2 ^ 32 := by norm_num
-  have hA1 : a1OK = true := (Certificates.certificate733001).1
+  have hA1 : a1OK = true := (CertificateChecks.KernelSpor.J2Vtx.j2vtx_all).1
   have hC2p : ∀ g ∈ j2C2Gens, permOK 315 g = true := by
-    have h := j2_QOK
+    have h := CertificateChecks.KernelSpor.J2Loc.qok
     simp only [j2QOK, Bool.and_eq_true, beq_iff_eq] at h
     obtain ⟨⟨⟨⟨⟨-, hC2enum⟩, hC2p⟩, -⟩, -⟩, -⟩ := h
     rwa [List.all_eq_true] at hC2p
@@ -78,8 +80,8 @@ theorem Km_le_C2 :
 
 theorem Km_card : Nat.card Km = 60 := by
   have hn : 315 < 2 ^ 32 := by norm_num
-  have hA1 : a1OK = true := (Certificates.certificate733001).1
-  have hA3 : a3OK = true := (Certificates.certificate733001).2.2.1
+  have hA1 : a1OK = true := (CertificateChecks.KernelSpor.J2Vtx.j2vtx_all).1
+  have hA3 : a3OK = true := (CertificateChecks.KernelSpor.J2Vtx.j2vtx_all).2.2.1
   have hgs : ∀ g ∈ [c2aT, c2bT], permOK 315 g = true := by
     intro g hg
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
@@ -92,8 +94,8 @@ theorem Km_card : Nat.card Km = 60 := by
 theorem Km_isSimple :
     IsSimpleGroup ↥Km := by
   have hn : 315 < 2 ^ 32 := by norm_num
-  have hA1 : a1OK = true := (Certificates.certificate733001).1
-  have hA2 : a2OK = true := (Certificates.certificate733001).2.1
+  have hA1 : a1OK = true := (CertificateChecks.KernelSpor.J2Vtx.j2vtx_all).1
+  have hA2 : a2OK = true := (CertificateChecks.KernelSpor.J2Vtx.j2vtx_all).2.1
   have hpa : permOK 315 (c2aT ()) = true := c2aT_permOK hA1
   have hpb : permOK 315 (c2bT ()) = true := c2bT_permOK hA1
   have hpb3 : pb ^ 3 = 1 := by
@@ -103,13 +105,13 @@ theorem Km_isSimple :
   have hbrep : Rep 315 (c2bT ()) (tp 315 (c2bT ())) := rep_tp hpb
   have ha : tp 315 (c2aT ()) * tp 315 (c2aT ()) = 1 := by
     have h := c2aT_sq hA2
-    exact (tblEq_iff_eq (Rep.compT harep harep) (Rep.idT hn)).mp h
+    exact (KS.Tbl.tblEq_iff_eq (Rep.compT harep harep) (Rep.idT hn)).mp h
   have hb : tp 315 (c2bT ()) ^ 3 = 1 := by
     have h := c2bT_cube hA2
-    exact (tblEq_iff_eq (Rep.powT hn hbrep 3) (Rep.idT hn)).mp h
+    exact (KS.Tbl.tblEq_iff_eq (Rep.powT hn hbrep 3) (Rep.idT hn)).mp h
   have hab : (tp 315 (c2aT ()) * tp 315 (c2bT ())) ^ 5 = 1 := by
     have h := c2abT_pow_five hA2
-    exact (tblEq_iff_eq (Rep.powT hn (Rep.compT harep hbrep) 5) (Rep.idT hn)).mp h
+    exact (KS.Tbl.tblEq_iff_eq (Rep.powT hn (Rep.compT harep hbrep) 5) (Rep.idT hn)).mp h
   have hclosure : Subgroup.closure
       ({tp 315 (c2aT ()), tp 315 (c2bT ())} : Set (Equiv.Perm (Fin 315))) = Km :=
     Km_eq_closure.symm

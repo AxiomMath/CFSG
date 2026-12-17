@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKGForkLinearDvdLat
 public import CFSG.LocalAnalysis.StandardType.GGKGForkLinearDvdModel
 public import CFSG.LocalAnalysis.StandardType.GGKGForkLinearRow
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeADvd
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -44,13 +45,13 @@ private theorem ggKGTg_recipeLinear_lattice_dvd {d N p : ℕ} (hp : p.Prime) (hp
     · rw [h0, pow_zero] at hK
       omega
     · exact h0
-  have hp2 : p ≠ 2 := prime_ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
   have hd5 : 5 ≤ d := le_trans hp5 (Nat.le_of_dvd (by omega) hpd)
   have hsec : SLHasSections d K := slHasSections_of_four_le hp hpK (by omega)
   have hI : ∀ φ ∈ LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSLGroup (Fin d) K)) Set.univ,
       MulAut.congr (recipeEquiv d K) φ ∈ Set.range (conjAut d K) := fun _ hφ =>
     congr_recipeEquiv_mem hφ
-  exact ⟨d - 2, ggTorusLift_of_mulEquiv (recipeEquiv d K)
+  exact ⟨d - 2, TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv d K)
       (ggTorusLift_sub_two hp hpK hd hsec),
     ggTorusLattice_of_mulEquiv (recipeEquiv d K) hI
       (ggTorusLattice_psl_sub_two hp hp2 hpK hpd hd5)⟩

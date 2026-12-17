@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434Kit
 import CFSG.RankThree.PartTwo.Sec4.Steps439
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Source.GammaTwoSubgroups
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -101,7 +102,7 @@ theorem two_le_pRank_of_fixed (hZ : Subgroup.center (layer G) = ⊥)
     calc ((ι.symm d : layer G) : G) * a = a * ((ι.symm d : layer G) : G) * a⁻¹ * a := by
           rw [h1]
       _ = a * ((ι.symm d : layer G) : G) := by group
-  exact le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three _)
+  exact le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three _)
     ⟨_, le_inf (liftSub_le e hZ E) hle, isElemAbelian_liftSub e hZ hE,
       by rw [card_liftSub, hE9]; norm_num⟩
 
@@ -131,7 +132,7 @@ theorem layer_le_of_closure_fixed (h : Ctx434Core G A M Q)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set C := A ⊓ Subgroup.centralizer (layer G : Set G) with hC
   have hC3 : Nat.card C = 3 := card_inf_centralizer_eq_three h h9
-  have hCe : CFSG.Assembly.IsElemAbelian 3 C := Source.isElemAbelian_of_le h.isE27.1 inf_le_left
+  have hCe : CFSG.Assembly.IsElemAbelian 3 C := Open.IsElemAbelian.mono h.isE27.1 inf_le_left
   have hAc : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (h.isE27.1.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hsub : {x : layer G | ∃ φ ∈ A.map (layerConj G), φ ≠ 1 ∧ φ x = x} ⊆
@@ -179,5 +180,29 @@ theorem center_layer_eq_bot_of_cover (h : Ctx434Core G A M Q)
   have h1 := hcov (layer G) (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
     (by rw [hker]) hodd
   rwa [hker] at h1
+
+end CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.LocalCores
+open scoped MatrixGroups
+open Item434Alt
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {M : Subgroup G} {Q : Subgroup G}
+
+public theorem quotConj_mem_range_conj (h : Ctx434Core G A M Q) {X : Type*} [Group X]
+    (e : layer G ⧸ Subgroup.center (layer G) ≃* X) {a : G} (ha : ¬ InducesOuter a (layer G)) :
+    quotConj e a ∈ (MulAut.conj : X →* MulAut X).range := by
+  have : (layer G).Characteristic := layer_characteristic
+  obtain ⟨l, hl, hc⟩ := exists_mem_centralizer_of_not_inducesOuter ha
+  have h1 : quotConj e (l⁻¹ * a) = 1 := (quotConj_eq_one_iff h.isQuasisimple e).mpr hc
+  have h2 : quotConj e a = quotConj e l * quotConj e (l⁻¹ * a) := by
+    rw [← map_mul, mul_inv_cancel_left]
+  rw [h2, h1, mul_one, quotConj_of_mem e hl]
+  exact ⟨_, rfl⟩
 
 end CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII

@@ -5,6 +5,7 @@ public import CFSG.StronglyEmbedded
 import CFSG.StronglyEmbedded.BenderUnitaryBorel
 import CFSG.Models.BenderSuzuki
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderSuzukiBorel
+import CFSG.Shared.Open.Catalog
 
 public section
 

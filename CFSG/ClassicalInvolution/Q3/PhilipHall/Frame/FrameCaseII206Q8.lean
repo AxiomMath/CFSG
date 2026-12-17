@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf28Aut
 import Mathlib.Tactic.Group
 import Mathlib.Data.Fintype.Perm
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -49,7 +50,7 @@ theorem q8_aut_inner_of_invol (α : MulAut Q8) (h2 : ∀ y, α (α y) = y) {w : 
     intro y
     calc α y = α (a 1 ^ q8i y * xa 0 ^ q8j y) := congrArg α (q8_normal_form y)
       _ = p ^ q8i y * q ^ q8j y := by rw [map_mul, map_pow, map_pow]
-  have h2ne : α (a 2) ≠ 1 := fun h0 => a2_ne_one (α.injective (h0.trans (map_one α).symm))
+  have h2ne : α (a 2) ≠ 1 := fun h0 => q8_ne (α.injective (h0.trans (map_one α).symm))
   have hp2 : p * p ≠ 1 := by
     rw [hp, ← map_mul, show (a 1 : Q8) * a 1 = a 2 by decide]
     exact h2ne

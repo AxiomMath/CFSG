@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321W
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -336,11 +337,11 @@ theorem not_hasNoncentralTwoChief_five {X R V Z : Subgroup G} (hZV : Z ≤ V)
   have hc : NCAtMost X (X ⊓ V) (X ⊓ R) 2 := ncAtMost_of_relIndex_lt (by norm_num; omega)
   have hd : NCAtMost X (X ⊓ R) X 0 := ncAtMost_of_relIndex_lt (by norm_num; omega)
   have hab := ha.add hb bot_le (fun x hx => ⟨hx.2, hZV hx.1⟩) inf_le_left
-    (fun x hx => ChiefCount.mem_normalizer_inf (hXZn hx) (Subgroup.le_normalizer hx))
+    (fun x hx => mem_normalizer_inf_of_mem (hXZn hx) (Subgroup.le_normalizer hx))
   have habc := hab.add hc bot_le (inf_le_inf_left X hVR) inf_le_left
-    (fun x hx => ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer hx) (hXV hx))
+    (fun x hx => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx) (hXV hx))
   have habcd := habc.add hd bot_le inf_le_left le_rfl
-    (fun x hx => ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer hx) (hXR hx))
+    (fun x hx => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx) (hXR hx))
   exact habcd hNC
 
 end CFSG.Quasithin.H13.L3321

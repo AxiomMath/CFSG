@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecABasic
 public import CFSG.Quasithin.Vol2.Ch11StatementsC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -13,18 +14,6 @@ variable {G : Type} [Group G]
 
 theorem inf_L_le_TL (T L : Subgroup G) : T ⊓ L ≤ TL T L :=
   inf_le_inf_left T le_sup_left
-
-theorem TL_inf_L (T L : Subgroup G) : TL T L ⊓ L = T ⊓ L :=
-  le_antisymm (le_inf (inf_le_left.trans inf_le_left) inf_le_right)
-    (le_inf (inf_L_le_TL T L) inf_le_right)
-
-theorem mem_normalizer_inf {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro y
-  simp only [Subgroup.mem_inf]
-  rw [hA y, hB y]
 
 variable [Finite G]
 
@@ -60,20 +49,16 @@ theorem exists_hall_of_normal_sylow {K P : Subgroup G} (hP : QuasithinUnique.IsS
 
 variable {T L I : Subgroup G} {n : ℕ}
 
-theorem isSylowTwoOf_inf_L (h : Hyp11 G T L I n) :
-    QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
-  A4.isSylowTwoOf_inf_normal (SecA.isSylowTwoOf_M h) Subgroup.le_normalizer le_rfl
-
 theorem exists_isCartanX (h : Hyp11 G T L I n) : ∃ X : Subgroup G, IsCartanX T L X := by
   have hTLN : T ⊓ L ≤ L ⊓ Subgroup.normalizer (TL T L : Set G) :=
     le_inf inf_le_right fun x hx => Subgroup.le_normalizer (inf_L_le_TL T L hx)
   have hsyl : QuasithinUnique.IsSylowTwoOf (T ⊓ L) (L ⊓ Subgroup.normalizer (TL T L : Set G)) :=
-    A4.isSylowTwoOf_mono (isSylowTwoOf_inf_L h) hTLN inf_le_left
+    A4.isSylowTwoOf_mono (SecA.isSylowTwoOf_inf_L h) hTLN inf_le_left
   have hnorm : L ⊓ Subgroup.normalizer (TL T L : Set G) ≤
       Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) := by
     intro x hx
-    rw [← TL_inf_L T L]
-    exact mem_normalizer_inf hx.2 (Subgroup.le_normalizer hx.1)
+    rw [← SecS.tL_inf T L]
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hx.2 (Subgroup.le_normalizer hx.1)
   exact exists_hall_of_normal_sylow hsyl hnorm
 
 end CFSG.Quasithin.Vol2.Ch11.SecD

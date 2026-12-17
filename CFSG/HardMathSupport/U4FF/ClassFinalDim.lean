@@ -10,10 +10,6 @@ namespace Lbl
 
 variable {n : ℕ}
 
-private lemma locM_eq_one_iff (x y z : Bool) :
-    locM x y z = 1 ↔ x = false ∧ y = false ∧ z = false := by
-  cases x <;> cases y <;> cases z <;> decide
-
 private lemma locM_eq_four_iff (x y z : Bool) :
     locM x y z = 4 ↔ y = false ∧ ((x = true ∧ z = false) ∨ (x = false ∧ z = true)) := by
   cases x <;> cases y <;> cases z <;> decide

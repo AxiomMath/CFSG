@@ -15,6 +15,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporHN3
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS10I1416Pass
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelSporFi24
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelSporHe7
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -54,7 +55,7 @@ theorem kd264SporAt_of_carrier
     rcases hpr.eq_one_or_self_of_dvd 2 h2 with h | h
     · omega
     · exact h2' h.symm
-  have hnc := CFSG.HardMathSupport.Dickson.Sec6.I1431.exists_not_comm_of_simple_not_prime hnp
+  have hnc := RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card hnp
   exact kd264SporAt_of_model hOut hp hp2 hnc b fun hk2 hk3 hsq => hrow hk2 hk3 (hcard ▸ hsq)
 
 theorem kd264SporAt_of_list

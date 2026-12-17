@@ -143,3 +143,36 @@ theorem relIndex_nbrStab_eq_two {v a : V} (hva : Γ.Adj v a) (h3 : Fan86.valence
 end FanTree
 
 end CFSG.Quasithin.Fan86
+
+end
+
+namespace CFSG.Quasithin.Fan86.P62
+open SimpleGraph
+variable {V : Type*} {G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V}
+
+public theorem _root_.CFSG.Quasithin.Fan86.FanTree.exists_local_involution (F : FanTree Γ G) {v a : V} (ha : Γ.Adj v a) :
+    ∃ t, t ∈ MulAction.stabilizer G v ⊓ MulAction.stabilizer G a ∧ t ∉ nbrStab Γ G v ∧
+      t * t ∈ nbrStab Γ G v := by
+  obtain ⟨g, hgS, hg4, hgen⟩ := F.exists_cyclic_gen ha
+    (MulAction.stabilizer G v ⊓ MulAction.stabilizer G a) le_rfl
+  have hgn : g ∉ nbrStab Γ G v := by
+    intro hgK
+    obtain ⟨g', hg', hg'a, c, hc, hg'c⟩ := F.frobenius_nonreg v a ha
+    have hg'S : g' ∈ MulAction.stabilizer G v ⊓ MulAction.stabilizer G a :=
+      ⟨hg', MulAction.mem_stabilizer_iff.2 hg'a⟩
+    obtain ⟨n, hn⟩ := hgen g' hg'S
+    have h1 : g ^ n ∈ nbrStab Γ G v := zpow_mem hgK n
+    have h2 : g'⁻¹ ∈ nbrStab Γ G v := by
+      have := (nbrStab Γ G v).mul_mem ((nbrStab Γ G v).inv_mem h1) hn
+      simpa using this
+    have h3 : g' ∈ nbrStab Γ G v := by simpa using (nbrStab Γ G v).inv_mem h2
+    exact hg'c (mem_nbrStab.1 h3 c hc)
+  by_cases hg2 : g * g ∈ nbrStab Γ G v
+  · exact ⟨g, hgS, hgn, hg2⟩
+  · refine ⟨g * g, (MulAction.stabilizer G v ⊓ MulAction.stabilizer G a).mul_mem hgS hgS, hg2, ?_⟩
+    have : g * g * (g * g) = g ^ 4 := by
+      rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, sq]
+    rw [this]
+    exact hg4
+
+end CFSG.Quasithin.Fan86.P62

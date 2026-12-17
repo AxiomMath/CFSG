@@ -38,7 +38,7 @@ theorem ggAutomizer_redMk_eq
   let Bb : Subgroup (RedGrp X) := (redMkB hN).range
   have hBmap : Br.map R.subtype = Bs := Subgroup.map_subgroupOf_eq_of_le hN
   have hHmap : Hr.map R.subtype = H := Subgroup.map_subgroupOf_eq_of_le hHN
-  have hBrp : IsPGroup 3 Br := (isPGroup_of_isElemAbelian hBs).comap_subtype
+  have hBrp : IsPGroup 3 Br := (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBs).comap_subtype
   have hBrH : Br ≤ Subgroup.normalizer (Hr : Set R) := by
     intro b hb
     rw [Subgroup.mem_normalizer_iff]

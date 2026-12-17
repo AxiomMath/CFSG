@@ -36,6 +36,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -54,35 +55,6 @@ theorem hom_card_kernel_mul_card_of_surjective
   rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr surjective, Subgroup.card_top] at card_formula
   exact card_formula
 
-theorem supplement_index_dvd_normal_card (normal supplement : Subgroup GroupType)
-    [normal.Normal] (whole : normal ⊔ supplement = ⊤) : supplement.index ∣ Nat.card normal := by
-  let projection := QuotientGroup.mk' normal
-  let restricted := projection.domRestrict supplement
-  have surjective : Function.Surjective restricted := by
-    intro imageElement
-    obtain ⟨element, rfl⟩ := QuotientGroup.mk'_surjective normal imageElement
-    have member : element ∈ normal ⊔ supplement := by rw [whole]; trivial
-    obtain ⟨normalElement, normal_member, supplementElement, supplement_member, rfl⟩ :=
-      Subgroup.mem_sup_of_normal_left.mp member
-    refine ⟨⟨supplementElement, supplement_member⟩, ?_⟩
-    change projection supplementElement = projection (normalElement * supplementElement)
-    have trivial : projection normalElement = 1 := (QuotientGroup.eq_one_iff _).mpr normal_member
-    rw [map_mul, trivial, one_mul]
-  have restricted_card := hom_card_kernel_mul_card_of_surjective restricted surjective
-  have normal_card := normal.card_mul_index
-  rw [Subgroup.index_eq_card] at normal_card
-  have supplement_card := supplement.card_mul_index
-  have equal_product : Nat.card restricted.ker * supplement.index * Nat.card (GroupType ⧸ normal) =
-      Nat.card normal * Nat.card (GroupType ⧸ normal) := by
-    calc
-      Nat.card restricted.ker * supplement.index * Nat.card (GroupType ⧸ normal) =
-          (Nat.card restricted.ker * Nat.card (GroupType ⧸ normal)) * supplement.index := by ring
-      _ = Nat.card supplement * supplement.index := by rw [restricted_card]
-      _ = Nat.card GroupType := supplement_card
-      _ = Nat.card normal * Nat.card (GroupType ⧸ normal) := normal_card.symm
-  have equal := Nat.mul_right_cancel (Nat.card_pos (α := GroupType ⧸ normal)) equal_product
-  exact ⟨Nat.card restricted.ker, by rw [mul_comm]; exact equal.symm⟩
-
 theorem normal_pgroup_le_of_coprime_index (prime : ℕ) (prime_prime : prime.Prime)
     (normal subgroup : Subgroup GroupType) [normal.Normal]
     (pgroup : IsPGroup prime normal) (coprime : Nat.Coprime prime subgroup.index) : normal ≤ subgroup := by
@@ -100,7 +72,7 @@ theorem normal_pgroup_le_of_coprime_index (prime : ℕ) (prime_prime : prime.Pri
     have card_formula := subgroup.card_mul_index
     conv_rhs => rw [← card_formula]
     rw [Nat.factorization_mul Nat.card_pos.ne' (by rw [Subgroup.index_eq_card]; exact Nat.card_pos.ne')]
-    simp only [Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd
+    simp only [add_apply, Nat.factorization_eq_zero_of_not_dvd
       (prime_prime.coprime_iff_not_dvd.mp coprime), add_zero]
   have embedded_card : Nat.card embedded = Nat.card (ambientSylow : Subgroup GroupType) := by
     rw [Subgroup.card_map_of_injective subgroup.subtype_injective, internalSylow.card_eq_multiplicity,

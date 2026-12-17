@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3NF314ptY2
 public import CFSG.Quasithin.Vol2.Ch3Sec3NF314ptSyl
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3314E
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -138,7 +141,7 @@ theorem TC_le_normalizer_L {t : G} (c : NFConfig G T M L D H K) (e : Sett T M L 
   intro s hs
   by_contra hsn
   have hTsyl : IsSylowTwoOf T (conjClosure K T ⊔ T) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo c.hyp.sylow le_sup_right
+    isSylowTwoOf_of_isSylowTwo c.hyp.sylow le_sup_right
   have hsT : s ∈ T := pCoreOf_le_of_isSylowTwoOf hTsyl hs
   have hsn' : s⁻¹ ∉ Subgroup.normalizer (L : Set G) := fun h => hsn (by simpa using Subgroup.inv_mem _ h)
   obtain ⟨hs1, hs2⟩ := e.swap_V hsT hsn
@@ -202,13 +205,6 @@ theorem TC_le_normalizer_L {t : G} (c : NFConfig G T M L D H K) (e : Sett T M L 
   intro v hv
   exact (hcomm v hv).symm
 
-omit [Finite G] in
-theorem cComp_of_le_of_le' {H X K : Subgroup G} (hK : K ∈ cComp H) (hKX : K ≤ X)
-    (hXH : X ≤ H) : K ∈ cComp X :=
-  ⟨hK.1, hK.2.1, A3.subnormal_of_le_of_le hK.2.2.1 hKX hXH, fun J hJK hJ1 hJp hJX =>
-    hK.2.2.2 J hJK hJ1 hJp (A3.subnormal_trans (A3.subnormal_of_le_of_le hJX hJK.le hKX)
-      hK.2.2.1)⟩
-
 theorem L2_isLocal {t : G} (e : Sett T M L t) (hT2 : IsPGroup 2 ↥T) {e₀ : G}
     (he₀TL : e₀ ∈ T ⊓ Subgroup.normalizer (L : Set G)) (he₀1 : e₀ ≠ 1)
     (he₀T : ∀ s ∈ T ⊓ Subgroup.normalizer (L : Set G), s * e₀ = e₀ * s)
@@ -227,7 +223,7 @@ theorem L2_isLocal {t : G} (e : Sett T M L t) (hT2 : IsPGroup 2 ↥T) {e₀ : G}
     le_inf inf_le_left (inf_le_right.trans (fun x hx => e.L2_le_normalizer_L hx))
   have hSyl2 : IsSylowTwoOf TL (L2 ⊔ TL) := isSylowTwoOf_sup_of_normalizer hTL2 hTLN hSyl hSTL
   refine ⟨hTL2, ?_, hSyl2.2.2, ?_⟩
-  · exact cComp_of_le_of_le' e.L2_mem_cComp le_sup_left
+  · exact L32A.C.mem_cComp_of_le_of_le e.L2_mem_cComp le_sup_left
       (sup_le e.L2_le (inf_le_left.trans le_sup_right))
   · intro hbot
     have hC : L2 ⊔ TL ≤ Subgroup.centralizer ({e₀} : Set G) := by
@@ -273,7 +269,7 @@ theorem obl3_3_13D12NF_314pt_of
   have hred := Hyp331.vPlus_reduced h.toSetup331
   have hV2 : ∀ x ∈ vPlus L T, x ^ 2 = 1 := hred.2.1.2
   have hTsylLT : IsSylowTwoOf T (L ⊔ T) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo h.sylow le_sup_right
+    isSylowTwoOf_of_isSylowTwo h.sylow le_sup_right
   have hTH : T ≤ H := hH.1
   have hVO : vPlus L T ≤ pCoreOf 2 (L ⊔ T) := hred.1.trans inf_le_left
   have hVT : vPlus L T ≤ T := hVO.trans (pCoreOf_le_of_isSylowTwoOf hTsylLT)
@@ -290,7 +286,7 @@ theorem obl3_3_13D12NF_314pt_of
   have hz1 : (a : G) ≠ 1 := fun h1 => ha (Subtype.ext h1)
   obtain ⟨e₀, he₀V1, he₀1, he₀2, he₀TL, he₀L2, he₀T⟩ := sett.exists_e hV2 hVs hI hzZ hz1
   have he₀V : e₀ ∈ vPlus L T :=
-    commutator_le_of_le_normalizer (le_sup_left.trans sett.hX) he₀V1
+    commutator_le_left_of_le_normalizer (le_sup_left.trans sett.hX) he₀V1
   have hVY : vPlus L T = ⁅vPlus L T, oTwoUpper H⁆ := lB G T M L D H K cfg
   have hYO2 : ⁅pCoreOf 2 (oTwoUpper H), oTwoUpper H⁆ ≤ pCoreOf 2 (conjClosure K T) :=
     lA G T M L D H K c hin
@@ -342,7 +338,7 @@ theorem obl3_3_13D12NF_314pt_of
   have hTCL : TC ≤ Subgroup.normalizer (L : Set G) :=
     TC_le_normalizer_L c sett hyY hyo hy2 hy1
   have hTCT : TC ≤ T := pCoreOf_le_of_isSylowTwoOf
-    (isSylowTwoOf_of_quasithinIsSylowTwo h.sylow le_sup_right)
+    (isSylowTwoOf_of_isSylowTwo h.sylow le_sup_right)
   have he₀TC : e₀ ∈ TC := hVTC he₀V
   have hcentTC : ∀ x ∈ TC, x * e₀ = e₀ * x := fun x hx => he₀TL x ⟨hTCT hx, hTCL hx⟩
   have hK0e : K0 ≤ Subgroup.centralizer ({e₀} : Set G) :=

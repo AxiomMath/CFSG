@@ -4,11 +4,12 @@ public import CFSG.CGT.Hall82.Points
 public import CFSG.CGT.Hall82.Block
 public import CFSG.CGT.Hall82.Cocycle
 public import CFSG.CGT.Hall82.ModelFacts
-public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HexaStabCert
 public import TauCeti.Algebra.Group.Subgroup.ModularLaw
 public import TauCeti.Algebra.Group.Subgroup.Pointwise
 public import TauCeti.GroupTheory.SemidirectProduct
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import Certificates.Kernel.LocalComp.HexaCheck
+import Certificates.Kernel.LocalComp.HexaStabCheck
 
 public section
 
@@ -40,7 +41,7 @@ theorem pointsHyp (S : Setting G M L) : ∃ z, PointsHyp (blockU L) L z := by
     by_contra h
     push Not at h
     have hsP : s ∈ blockQ L := S.mem_blockQ_of_forall_conj_eq hsL h
-    obtain ⟨n, hn⟩ := (CFSG.CGT.Hall82.Setting.blockQ_isPGroup (L := L)) ⟨s, hsP⟩
+    obtain ⟨n, hn⟩ := (SolSeven.Setting.Y_isPGroup (X := L)) ⟨s, hsP⟩
     have hpow : s ^ (2 ^ n) = 1 := by simpa using congrArg Subtype.val hn
     have hdvd : orderOf s ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hpow
     rw [hs5] at hdvd
@@ -52,7 +53,7 @@ theorem pointsHyp (S : Setting G M L) : ∃ z, PointsHyp (blockU L) L z := by
     · exact Or.inr h
   · exact ⟨216 * Nat.card (blockQ L), by rw [S.card_eq_1080_mul_card_blockQ]; ring⟩
   · intro h25
-    obtain ⟨n, hn⟩ := (CFSG.CGT.Hall82.Setting.blockQ_isPGroup (L := L)).exists_card_eq
+    obtain ⟨n, hn⟩ := (SolSeven.Setting.Y_isPGroup (X := L)).exists_card_eq
     rw [S.card_eq_1080_mul_card_blockQ, hn] at h25
     have hcop : Nat.Coprime 25 (2 ^ n) := (by norm_num : Nat.Coprime 25 2).pow_right n
     have hd : 25 ∣ 1080 := hcop.dvd_of_dvd_mul_right h25
@@ -68,7 +69,7 @@ theorem exists_hexaCoord (S : Setting G M L) :
     ∃ R rep, HexaCoord (blockU L) R (hallPts (blockU L) L) rep := by
   obtain ⟨z, hz⟩ := S.pointsHyp
   obtain ⟨R, -, rep, hc⟩ :=
-    PointsHyp.exists_hexaCoord hz hexaStab_check
+    PointsHyp.exists_hexaCoord hz CertificateChecks.KernelLC.HexaStabCheck.hexaStabCheck_true
   exact ⟨R, rep, hc⟩
 
 variable {R : Subgroup G} {rep : Fin 64 → G}
@@ -87,7 +88,7 @@ theorem rep_psiM (S : Setting G M L)
 theorem psiM_mem_hexaM (S : Setting G M L)
     (hc : HexaCoord (blockU L) R (hallPts (blockU L) L) rep) (m : ↥M) :
     S.psiM hc m ∈ hexaM := by
-  have hmem := HexaCoord.psi_mem_hexaM_of_maps hc hexa_check hexaStab_check
+  have hmem := HexaCoord.psi_mem_hexaM_of_maps hc CertificateChecks.KernelLC.HexaCheck.hexaCheck_true CertificateChecks.KernelLC.HexaStabCheck.hexaStabCheck_true
     (Subgroup.inclusion (le_of_eq S.normalizer_blockU_eq.symm) m) ?_
   · simpa [psiM] using hmem
   · intro P hP
@@ -374,7 +375,7 @@ theorem centralizer_blockU_eq (S : Setting G M L) :
 
 theorem blockU_le_pCoreOf (S : Setting G M L) :
     blockU L ≤ CFSG.Open.pCoreOf 2 M := by
-  have hV2 : IsPGroup 2 (blockU L) := (CFSG.CGT.Hall82.Setting.blockQ_isPGroup (L := L)).to_le S.blockU_le_blockQ
+  have hV2 : IsPGroup 2 (blockU L) := (SolSeven.Setting.Y_isPGroup (X := L)).to_le S.blockU_le_blockQ
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 ?_ ?_ hV2
   · exact fun v hv => S.le (CFSG.LieType.BorelTits.pCoreOf_le 2 L (S.blockU_le_blockQ hv))
   · exact le_of_eq S.normalizer_blockU_eq.symm
@@ -503,7 +504,7 @@ theorem le_pCoreOf_of_le_centralizer (S : Setting G M L)
     {X : Subgroup G} (hX : IsPGroup 2 X) (hXM : X ≤ M)
     (hXV : X ≤ Subgroup.centralizer (blockU L : Set G)) :
     X ≤ CFSG.Open.pCoreOf 2 M := by
-  have hV2 : IsPGroup 2 (blockU L) := (CFSG.CGT.Hall82.Setting.blockQ_isPGroup (L := L)).to_le S.blockU_le_blockQ
+  have hV2 : IsPGroup 2 (blockU L) := (SolSeven.Setting.Y_isPGroup (X := L)).to_le S.blockU_le_blockQ
   have hXVN : X ≤ Subgroup.normalizer (blockU L : Set G) := by
     rw [S.normalizer_blockU_eq]
     exact hXM

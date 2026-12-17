@@ -15,21 +15,16 @@ namespace CFSG.Fischer.Classification.Recognition
 open CFSG.Blueprint.Fischer CFSG.Assembly.LowTwoRank
 open scoped Matrix
 
-theorem card_K : Nat.card K = (2 ^ 1) ^ 2 := by
-  show Nat.card (GaloisField 2 2) = _
-  rw [GaloisField.card 2 2 (by norm_num)]
-  norm_num
-
 theorem SU_one_eq_statedSU : SU (1 : Matrix (Fin 6) (Fin 6) K) = StatedSU 6 (2 ^ 1) K := by
-  rw [← localSU_eq_SU_one, ← CFSG.LieType.Universal.Unitary.SUid_eq_statedSU card_K 6]
+  rw [← localSU_eq_SU_one, ← CFSG.LieType.Universal.Unitary.SUid_eq_statedSU CFSG.Fischer.Classification.Unitary.card_K 6]
   exact Unitary.SUm_eq 6
 
 theorem center_statedSU_six :
     Subgroup.center (StatedSU 6 (2 ^ 1) K) =
       (StatedScalars (Fin 6) K).subgroupOf (StatedSU 6 (2 ^ 1) K) :=
   (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU
-    (CFSG.ClassicalGroups.Unitary.isPerfect_statedSU card_K (by norm_num) (by decide))
-    (CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU K 2 1 card_K 6 (by norm_num)
+    (CFSG.ClassicalGroups.Unitary.isPerfect_statedSU CFSG.Fischer.Classification.Unitary.card_K (by norm_num) (by decide))
+    (CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU K 2 1 CFSG.Fischer.Classification.Unitary.card_K 6 (by norm_num)
       (by decide))).2
 
 noncomputable def psuOneEquivStatedProj :
@@ -43,7 +38,7 @@ theorem lieModel_of_mulEquiv_PSU {Q : Type} [Group Q] {H : Matrix (Fin 6) (Fin 6
     CFSG.Blueprint.LieModel Q .PSU 6 2 1 := by
   obtain ⟨iso, -⟩ := CFSG.Fischer.exists_psu_equiv hH
   refine Or.inl ⟨by decide, ⟨Nat.prime_two, le_rfl, by norm_num, by decide⟩, K, inferInstance,
-    inferInstance, card_K, ?_⟩
+    inferInstance, CFSG.Fischer.Classification.Unitary.card_K, ?_⟩
   exact ⟨(e.trans iso.symm).trans psuOneEquivStatedProj⟩
 
 theorem card_PSU_one : Nat.card (PSU (1 : Matrix (Fin 6) (Fin 6) K)) = 9196830720 := by
@@ -59,7 +54,7 @@ theorem card_statedProj_statedSU_six (F : Type) [Field F] [Finite F]
   have := Fintype.ofFinite F
   have : Fintype K := Fintype.ofFinite K
   have hc : Fintype.card F = Fintype.card K := by
-    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hF, card_K]
+    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hF, CFSG.Fischer.Classification.Unitary.card_K]
   rw [Nat.card_congr (statedProjSUEquiv (FiniteField.ringEquivOfCardEq hc) 6 (2 ^ 1)).toEquiv,
     ← Nat.card_congr psuOneEquivStatedProj.toEquiv, card_PSU_one]
 

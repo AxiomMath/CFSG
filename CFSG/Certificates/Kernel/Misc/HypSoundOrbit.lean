@@ -88,7 +88,7 @@ private theorem hypOrbitOK_of {UL : List Nat} {UP PP XP YP J : Nat} {xw yw : Lis
     refine ⟨h.1, fun i hi => ?_⟩
     show ap (compT 693 (powG UL.toArray 2 yw) (powG UL.toArray 2 yw)) i =
       fd 10 (compP 693 10 YP YP) i ∧ fd 10 (compP 693 10 YP YP) i < 693
-    rw [fd_compP _ _ hi]
+    rw [KD.Misc.T46.fdComp _ _ hi]
     exact h.2 i hi
   have hyp : OrbHyp (rootFlagsG UL.toArray c) #[powG UL.toArray 3 xw, powG UL.toArray 2 yw]
       #[powG UL.toArray 3 xw, compT 693 (powG UL.toArray 2 yw) (powG UL.toArray 2 yw)]
@@ -109,7 +109,7 @@ private theorem hypOrbitOK_of {UL : List Nat} {UP PP XP YP J : Nat} {xw yw : Lis
       · exact ⟨hG.xx x hx, hG.xx x hx⟩
       · show fd 10 (compP 693 10 YP YP) (fd 10 YP x) = x ∧
           fd 10 YP (fd 10 (compP 693 10 YP YP) x) = x
-        rw [fd_compP _ _ (hG.ylt x hx), fd_compP _ _ hx]
+        rw [KD.Misc.T46.fdComp _ _ (hG.ylt x hx), KD.Misc.T46.fdComp _ _ hx]
         exact ⟨hG.yyy x hx, hG.yyy x hx⟩
     · intro p hp
       rw [rootFlagsG_eq H c, fl_get _ hp]
@@ -150,7 +150,7 @@ private theorem hypOrbitOK_of {UL : List Nat} {UP PP XP YP J : Nat} {xw yw : Lis
         powG UL.toArray 3 xw by rfl,
       show (#[powG UL.toArray 3 xw, compT 693 (powG UL.toArray 2 yw) (powG UL.toArray 2 yw)] :
         Array Table)[0]! = powG UL.toArray 3 xw by rfl]
-    rw [invOK, allIn_iff']
+    rw [invOK, KS.PK.mth_allIn_iff]
     intro i _ hi
     rw [beq_iff_eq]
     have h1 : ap (powG UL.toArray 3 xw) i = fd 10 XP i := (hTX.2 i hi).1
@@ -164,14 +164,14 @@ private theorem hypOrbitOK_of {UL : List Nat} {UP PP XP YP J : Nat} {xw yw : Lis
         powG UL.toArray 2 yw by rfl,
       show (#[powG UL.toArray 3 xw, compT 693 (powG UL.toArray 2 yw) (powG UL.toArray 2 yw)] :
         Array Table)[1]! = compT 693 (powG UL.toArray 2 yw) (powG UL.toArray 2 yw) by rfl]
-    rw [invOK, allIn_iff']
+    rw [invOK, KS.PK.mth_allIn_iff]
     intro i _ hi
     rw [beq_iff_eq]
     have h1 : ap (powG UL.toArray 2 yw) i = fd 10 YP i := (hTY.2 i hi).1
     have h2 : fd 10 YP i < 693 := (hTY.2 i hi).2
     have h3 : ap (compT 693 (powG UL.toArray 2 yw) (powG UL.toArray 2 yw)) (fd 10 YP i) =
         fd 10 (compP 693 10 YP YP) (fd 10 YP i) := (hcY.2 _ h2).1
-    rw [h1, h3, fd_compP _ _ h2, hG.yyy i hi]
+    rw [h1, h3, KD.Misc.T46.fdComp _ _ h2, hG.yyy i hi]
   have hsz1408 : (Array.ofFn (n := 1408) fun j => fl (HS (1408 * o + j))).size = 1408 :=
     Array.size_ofFn
   have hH0 : ((Array.ofFn (n := 1408) fun j => fl (HS (1408 * o + j)))[0]! ==
@@ -180,7 +180,7 @@ private theorem hypOrbitOK_of {UL : List Nat} {UP PP XP YP J : Nat} {xw yw : Lis
   have hall126 : (allIn 0 1408 fun k =>
       (members (Array.ofFn (n := 1408) fun j => fl (HS (1408 * o + j)))[k]!).length == 126) =
       true := by
-    rw [allIn_iff']
+    rw [KS.PK.mth_allIn_iff]
     intro k _ hk
     rw [hget k hk, beq_iff_eq]
     exact listsP_length (hmemK (1408 * o + k) (by omega))
@@ -189,7 +189,7 @@ private theorem hypOrbitOK_of {UL : List Nat} {UP PP XP YP J : Nat} {xw yw : Lis
         imgFlags (#[powG UL.toArray 3 xw, compT 693 (powG UL.toArray 2 yw) (powG UL.toArray 2 yw)] :
           Array Table)[lab[k]!]!
           (Array.ofFn (n := 1408) fun j => fl (HS (1408 * o + j)))[par[k]!]!) = true := by
-    rw [allIn_iff']
+    rw [KS.PK.mth_allIn_iff]
     intro k hk1 hk2
     obtain ⟨hpk, hlk, hJo, -⟩ := htree k hk1 hk2
     rw [hget k hk2, hget (par[k]!) (by omega)]
@@ -212,9 +212,9 @@ private theorem hypOrbitOK_of {UL : List Nat} {UP PP XP YP J : Nat} {xw yw : Lis
             imgFlags (#[powG UL.toArray 3 xw,
               compT 693 (powG UL.toArray 2 yw) (powG UL.toArray 2 yw)] : Array Table)[l]!
               (Array.ofFn (n := 1408) fun j => fl (HS (1408 * o + j)))[k]!) = true := by
-    rw [allIn_iff']
+    rw [KS.PK.mth_allIn_iff]
     intro k _ hk
-    rw [allIn_iff']
+    rw [KS.PK.mth_allIn_iff]
     intro l _ hl
     have ht : 2 * k + l < 2816 := by omega
     have hJt : fd 11 J (2 * k + l) < 1408 := (hset (2 * k + l) ht).1
@@ -286,7 +286,7 @@ theorem orbit_sound {UL : List Nat} {UP PP XP YP J0 J1 J2 : Nat} {xw yw : List I
   have hfamOK : famOK (hypUnionG UL.toArray xw yw)
       (famIndex (hypUnionG UL.toArray xw yw)) = true := by
     unfold famOK
-    rw [Bool.and_eq_true, allIn_iff']
+    rw [Bool.and_eq_true, KS.PK.mth_allIn_iff]
     refine ⟨?_, fun k _ hk => ?_⟩
     · rw [hHu_sz]; rfl
     · rw [hHu_get k hk]

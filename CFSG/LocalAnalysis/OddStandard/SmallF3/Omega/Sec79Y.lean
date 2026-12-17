@@ -91,7 +91,7 @@ theorem sec79_sq_one_of_mem_A [Finite G] {t : G} {L S : Subgroup G} {z g : G} {B
     rw [← hc.ctx.involution]
     exact pow_orderOf_eq_one t
   have hzt : CFSG.Open.IsElemAbelian 2 (Subgroup.zpowers t) :=
-    CFSG.Open.isElemAbelian_zpowers (p := 2) ht2
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 2) ht2
   have hB : CFSG.Open.IsElemAbelian 2 B := hc.normalE16.2.1.1
   have hcomm : ∀ a ∈ Subgroup.zpowers t, ∀ b ∈ B, a * b = b * a := by
     intro a ha b hb

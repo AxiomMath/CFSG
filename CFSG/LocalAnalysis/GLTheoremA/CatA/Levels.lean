@@ -13,6 +13,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.SporOrders
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Basic
 public import CFSG.LocalAnalysis.StandardType.ChevTwoLieModel
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.Models
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -22,17 +24,9 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 
 open CFSG.Yardstones.Md0ec50421ce4
 
-private theorem hOrd : CFSG.ComponentClassification.CatLeaf.LieOrderFormulasInput :=
-  CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput
-
-private theorem card_alt_eq (m : ℕ) (hm : 2 ≤ m) :
-    Nat.card (alternatingGroup (Fin m)) = m.factorial / 2 := by
-  have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.2 hm
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-
 private theorem card_alt_mono (k m : ℕ) (hk : 2 ≤ k) (hkm : k ≤ m) :
     k.factorial / 2 ≤ Nat.card (alternatingGroup (Fin m)) := by
-  rw [card_alt_eq m (hk.trans hkm)]
+  rw [Quasithin.Vol2.Ch10.SecA.card_alt m (hk.trans hkm)]
   exact Nat.div_le_div_right (Nat.factorial_le hkm)
 
 private theorem fv5 : (5 : ℕ).factorial / 2 = 60 := by norm_num [Nat.factorial]
@@ -101,19 +95,19 @@ private theorem alt_not_iso_lie {m : ℕ} (hm : 9 ≤ m) (d : TauCeti.ValidLieTy
     (e : alternatingGroup (Fin m) ≃* (TauCeti.CFSGIndex.lie d).Group) : False := by
   obtain ⟨t, n, p, f, h⟩ := lie_hasLieModel d
   have h' := CFSG.Blueprint.LieModel.of_mulEquiv e.symm h
-  exact CFSG.OddStandard.AltStdSec.altNotLieType hOrd hm
+  exact CFSG.OddStandard.AltStdSec.altNotLieType ComponentClassification.CatLeafProof.lieOrderFormulasInput hm
     ⟨t, n, p, f, CFSG.Blueprint.LieModel.admissible h', h'⟩
 
 private theorem alt7_not_iso_lie (d : TauCeti.ValidLieTypeIndex)
     (e : alternatingGroup (Fin 7) ≃* (TauCeti.CFSGIndex.lie d).Group) : False := by
   obtain ⟨t, n, p, f, h⟩ := lie_hasLieModel d
-  exact CFSG.ComponentClassification.CatFC.not_lieModel_of_alt7 hOrd
+  exact CFSG.ComponentClassification.CatFC.not_lieModel_of_alt7 ComponentClassification.CatLeafProof.lieOrderFormulasInput
     (CFSG.Blueprint.LieModel.admissible h) h ⟨e.symm⟩
 
 private theorem held_not_iso_lie (d : TauCeti.ValidLieTypeIndex)
     (hc : Nat.card (TauCeti.CFSGIndex.lie d).Group = 4030387200) : False := by
   obtain ⟨t, n, p, f, h⟩ := lie_hasLieModel d
-  exact CFSG.ComponentClassification.CatLeaf.lieModel_card_ne_held hOrd
+  exact CFSG.ComponentClassification.CatLeaf.lieModel_card_ne_held ComponentClassification.CatLeafProof.lieOrderFormulasInput
     (CFSG.Blueprint.LieModel.admissible h) h hc
 
 private theorem k2Spor_mem {s : TauCeti.SporadicName} (hs : k2Spor 3 s) :
@@ -157,8 +151,8 @@ private theorem chev3_alt7 {S : Type} [Group S] (e : S ≃* alternatingGroup (Fi
     · have hn6 : n = 6 := by simpa [ambiguousChev] using hP
       subst hn6
       have h1 := Nat.card_congr (e.symm.trans e').toEquiv
-      have h2 := card_alt_eq 7 (by norm_num)
-      have h3 := card_alt_eq 6 (by norm_num)
+      have h2 := Quasithin.Vol2.Ch10.SecA.card_alt 7 (by norm_num)
+      have h3 := Quasithin.Vol2.Ch10.SecA.card_alt 6 (by norm_num)
       have := fv7
       have := fv6
       omega
@@ -182,7 +176,7 @@ private theorem chev3_alt_ge9 {m : ℕ} (hm : 9 ≤ m) {S : Type} [Group S]
       subst hn6
       have h1 := card_alt_mono 9 m (by norm_num) hm
       have h2 := Nat.card_congr (e.symm.trans e').toEquiv
-      have h3 := card_alt_eq 6 (by norm_num)
+      have h3 := Quasithin.Vol2.Ch10.SecA.card_alt 6 (by norm_num)
       have := fv9
       have := fv6
       omega
@@ -205,7 +199,7 @@ private theorem chev3_held {S : Type} [Group S] (hS : Nat.card S = 4030387200) :
     · have hn6 : n = 6 := by simpa [ambiguousChev] using hP
       subst hn6
       have h2 := Nat.card_congr e'.toEquiv
-      have h3 := card_alt_eq 6 (by norm_num)
+      have h3 := Quasithin.Vol2.Ch10.SecA.card_alt 6 (by norm_num)
       have := fv6
       omega
     · exact held_not_iso_lie d (by rw [← Nat.card_congr e'.toEquiv, hS])
@@ -219,8 +213,8 @@ private theorem k2_alt7 {S : Type} [Group S] (e : S ≃* alternatingGroup (Fin 7
     ⟨p, hp, hP, -⟩
   · have hn' : n = 5 ∨ n = 9 := by simpa [k2] using hP
     have h1 := Nat.card_congr (e.symm.trans e').toEquiv
-    have h2 := card_alt_eq 7 (by norm_num)
-    have h3 := card_alt_eq n (by omega)
+    have h2 := Quasithin.Vol2.Ch10.SecA.card_alt 7 (by norm_num)
+    have h3 := Quasithin.Vol2.Ch10.SecA.card_alt n (by omega)
     have := fv5
     have := fv7
     have := fv9
@@ -229,7 +223,7 @@ private theorem k2_alt7 {S : Type} [Group S] (e : S ≃* alternatingGroup (Fin 7
   · have hs : k2Spor 3 s := by simpa [k2] using hP
     have h1 := Nat.card_congr (e.symm.trans e').toEquiv
     rw [card_spor] at h1
-    exact k2Spor_ne_fact (m := 7) (by norm_num) hs (h1.symm.trans (card_alt_eq 7 (by norm_num)))
+    exact k2Spor_ne_fact (m := 7) (by norm_num) hs (h1.symm.trans (Quasithin.Vol2.Ch10.SecA.card_alt 7 (by norm_num)))
   · simp [k2] at hP
 
 private theorem k2_alt_ge10 {m : ℕ} (hm : 10 ≤ m) {S : Type} [Group S]
@@ -240,7 +234,7 @@ private theorem k2_alt_ge10 {m : ℕ} (hm : 10 ≤ m) {S : Type} [Group S]
   · have hn' : n = 5 ∨ n = 9 := by simpa [k2] using hP
     have h1 := Nat.card_congr (e.symm.trans e').toEquiv
     have h2 := card_alt_mono 10 m (by norm_num) hm
-    have h3 := card_alt_eq n (by omega)
+    have h3 := Quasithin.Vol2.Ch10.SecA.card_alt n (by omega)
     have := fv5
     have := fv9
     have := fv10
@@ -249,7 +243,7 @@ private theorem k2_alt_ge10 {m : ℕ} (hm : 10 ≤ m) {S : Type} [Group S]
   · have hs : k2Spor 3 s := by simpa [k2] using hP
     have h1 := Nat.card_congr (e.symm.trans e').toEquiv
     rw [card_spor] at h1
-    exact k2Spor_ne_fact (m := m) (by omega) hs (h1.symm.trans (card_alt_eq m (by omega)))
+    exact k2Spor_ne_fact (m := m) (by omega) hs (h1.symm.trans (Quasithin.Vol2.Ch10.SecA.card_alt m (by omega)))
   · simp [k2] at hP
 
 private theorem k3_alt_ge11 {m : ℕ} (hm : 11 ≤ m) {S : Type} [Group S]
@@ -260,7 +254,7 @@ private theorem k3_alt_ge11 {m : ℕ} (hm : 11 ≤ m) {S : Type} [Group S]
     ⟨p, hp, hP, -⟩
   · have hn' : n = 7 ∨ n = 10 := by simpa [k3] using hP
     have h1 := Nat.card_congr (e.symm.trans e').toEquiv
-    have h3 := card_alt_eq n (by omega)
+    have h3 := Quasithin.Vol2.Ch10.SecA.card_alt n (by omega)
     have := fv7
     have := fv10
     have := fv11
@@ -282,7 +276,7 @@ private theorem k2_held {S : Type} [Group S] (hS : Nat.card S = 4030387200) :
     ⟨p, hp, hP, -⟩
   · have hn' : n = 5 ∨ n = 9 := by simpa [k2] using hP
     have h1 := Nat.card_congr e'.toEquiv
-    have h3 := card_alt_eq n (by omega)
+    have h3 := Quasithin.Vol2.Ch10.SecA.card_alt n (by omega)
     have := fv5
     have := fv9
     rcases hn' with rfl | rfl <;> omega
@@ -302,7 +296,7 @@ private theorem k3_held {S : Type} [Group S] (hS : Nat.card S = 4030387200) :
     ⟨p, hp, hP, -⟩
   · have hn' : n = 7 ∨ n = 10 := by simpa [k3] using hP
     have h1 := Nat.card_congr e'.toEquiv
-    have h3 := card_alt_eq n (by omega)
+    have h3 := Quasithin.Vol2.Ch10.SecA.card_alt n (by omega)
     have := fv7
     have := fv10
     rcases hn' with rfl | rfl <;> omega
@@ -353,36 +347,6 @@ theorem kLevelAltAt_holds : KLevelAltAt := by
       exact kLevel_three_four_of _ (chev3_held hS) (k2_held hS) (k3_held hS)
 
 
-private theorem numer_PSL2 (q : ℕ) :
-    CFSG.ComponentClassification.CatLeaf.lieOrderNumerator CFSG.Open.StatedLieTag.PSL 2 q =
-      q * (q ^ 2 - 1) := by
-  have hI : Finset.Icc 2 2 = ({2} : Finset ℕ) := by decide
-  simp [CFSG.ComponentClassification.CatLeaf.lieOrderNumerator]
-
-private theorem numer_PSL3 (q : ℕ) :
-    CFSG.ComponentClassification.CatLeaf.lieOrderNumerator CFSG.Open.StatedLieTag.PSL 3 q =
-      q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) := by
-  have hI : Finset.Icc 2 3 = ({2, 3} : Finset ℕ) := by decide
-  simp [CFSG.ComponentClassification.CatLeaf.lieOrderNumerator, hI]
-
-private theorem numer_PSU3 (q : ℕ) :
-    CFSG.ComponentClassification.CatLeaf.lieOrderNumerator CFSG.Open.StatedLieTag.PSU 3 q =
-      q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) := by
-  have hI : Finset.Icc 2 3 = ({2, 3} : Finset ℕ) := by decide
-  simp [CFSG.ComponentClassification.CatLeaf.lieOrderNumerator, hI, Nat.even_iff]
-
-private theorem divisor_PSL2 (q : ℕ) :
-    CFSG.ComponentClassification.CatLeaf.lieOrderDivisor CFSG.Open.StatedLieTag.PSL 2 q =
-      Nat.gcd 2 (q - 1) := rfl
-
-private theorem divisor_PSL3 (q : ℕ) :
-    CFSG.ComponentClassification.CatLeaf.lieOrderDivisor CFSG.Open.StatedLieTag.PSL 3 q =
-      Nat.gcd 3 (q - 1) := rfl
-
-private theorem divisor_PSU3 (q : ℕ) :
-    CFSG.ComponentClassification.CatLeaf.lieOrderDivisor CFSG.Open.StatedLieTag.PSU 3 q =
-      Nat.gcd 3 (q + 1) := rfl
-
 private theorem L3_size_ge {q : ℕ} (hq : 7 ≤ q) :
     5630688 ≤ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) := by
   have h2 : 49 ≤ q ^ 2 := by nlinarith
@@ -410,19 +374,6 @@ private theorem U3_size_ge {q : ℕ} (hq : 5 ≤ q) :
   calc 378000 = 125 * (24 * 126) := by norm_num
     _ ≤ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) := Nat.mul_le_mul h3 (Nat.mul_le_mul h2' h3')
 
-private theorem alt8_order_six : ∃ x : alternatingGroup (Fin 8), orderOf x = 6 := by
-  refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2 * (Equiv.swap 3 4 * Equiv.swap 5 6), ?_⟩, ?_⟩
-  · rw [Equiv.Perm.mem_alternatingGroup]
-    decide
-  · rw [Subgroup.orderOf_mk, orderOf_eq_iff (by norm_num)]
-    refine ⟨by decide, ?_⟩
-    intro m hm hm0
-    interval_cases m <;> decide
-
-private theorem card_alt8 : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [card_alt_eq 8 (by norm_num)]
-  exact fv8
-
 private theorem alt8_not_A2 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.A 2 q).Valid)
     (hq : q.card % 9 = 4 ∨ q.card % 9 = 7)
     (e : ↥(alternatingGroup (Fin 8)) ≃*
@@ -433,8 +384,8 @@ private theorem alt8_not_A2 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex
   have hadm := CFSG.Blueprint.LieModel.admissible hX
   by_cases hp2 : q.p = 2
   · have hcq : q.card = 2 ^ q.exponent := by rw [TauCeti.PrimePower.card_def, hp2]
-    have hord := (hOrd _ _ 3 q.p q.exponent hadm hX).2.1
-    rw [card_alt8, ← TauCeti.PrimePower.card_def q, divisor_PSL3, numer_PSL3] at hord
+    have hord := (ComponentClassification.CatLeafProof.lieOrderFormulasInput _ _ 3 q.p q.exponent hadm hX).2.1
+    rw [card_alt8, ← TauCeti.PrimePower.card_def q, WeakClosure81.pglb_lieOrderDivisor_psl_three, StandardType.lieOrderNumerator_PSL_three] at hord
     have hfpos := q.exponent_pos
     rcases (show q.exponent = 1 ∨ q.exponent = 2 ∨ 3 ≤ q.exponent by omega) with hf | hf | hf
     · rw [hcq, hf] at hq
@@ -453,7 +404,7 @@ private theorem alt8_not_A2 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex
       have hg : Nat.gcd 3 (q.card - 1) ≤ 3 := Nat.gcd_le_left _ (by norm_num)
       have := Nat.mul_le_mul_left 20160 hg
       linarith
-  · exact CFSG.ComponentClassification.CatLeaf.lieModel_odd_card_ne_L34 hOrd hp2 hadm hX
+  · exact CFSG.ComponentClassification.CatLeaf.lieModel_odd_card_ne_L34 ComponentClassification.CatLeafProof.lieOrderFormulasInput hp2 hadm hX
       card_alt8
 
 private theorem lieModel_twistedA2 {X : Type} [Group X] (q : TauCeti.PrimePower)
@@ -519,8 +470,8 @@ private theorem alt8_not_tA2 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeInde
     ((TauCeti.LieTypeIndex.valid_iff _).mp hv).1
   have h3 : 3 ≤ q.card := hr.2 rfl
   have hq5 : 5 ≤ q.card := by omega
-  have hord := (hOrd _ _ 3 q.p q.exponent hadm hX).2.1
-  rw [card_alt8, ← TauCeti.PrimePower.card_def q, divisor_PSU3, numer_PSU3] at hord
+  have hord := (ComponentClassification.CatLeafProof.lieOrderFormulasInput _ _ 3 q.p q.exponent hadm hX).2.1
+  rw [card_alt8, ← TauCeti.PrimePower.card_def q, WeakClosure81.pglb_lieOrderDivisor_psu_three, RankFourTheoremC.PEmpty.KFAE.OLThreeAdic.lieOrderNumerator_PSU_three] at hord
   have hg : Nat.gcd 3 (q.card + 1) ≤ 3 := Nat.gcd_le_left _ (by norm_num)
   have hsz := U3_size_ge hq5
   have := Nat.mul_le_mul_left 20160 hg
@@ -535,8 +486,8 @@ private theorem alt8_not_A1 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex
     CFSG.Models.LieModel.toBlueprint (by decide) (CFSG.Models.lieModel_A 1 q hv e)
   have hadm := CFSG.Blueprint.LieModel.admissible hX
   have hcq : q.card = 2 ^ q.exponent := by rw [TauCeti.PrimePower.card_def, hp]
-  have hord := (hOrd _ _ 2 q.p q.exponent hadm hX).2.1
-  rw [card_alt8, ← TauCeti.PrimePower.card_def q, divisor_PSL2, numer_PSL2] at hord
+  have hord := (ComponentClassification.CatLeafProof.lieOrderFormulasInput _ _ 2 q.p q.exponent hadm hX).2.1
+  rw [card_alt8, ← TauCeti.PrimePower.card_def q, WeakClosure81.pglb_lieOrderDivisor_psl_two, I2020.lieOrderNumerator_PSL_two] at hord
   obtain ⟨j, hj⟩ := hodd
   have hodd' : Odd (q.card - 1) := by
     obtain ⟨k, hk⟩ : ∃ k, q.exponent = k + 1 := ⟨q.exponent - 1, by omega⟩
@@ -584,7 +535,7 @@ theorem altNotWeakExcAt_holds : AltNotWeakExcAt := by
   · have hn' : n = 6 ∨ n = 7 := by simpa [weakExcIndex, excIndex] using hP
     have h1 := Nat.card_congr e'.toEquiv
     have h2 := card_alt_mono 8 m (by norm_num) hm
-    have h3 := card_alt_eq n (by omega)
+    have h3 := Quasithin.Vol2.Ch10.SecA.card_alt n (by omega)
     have := fv6
     have := fv7
     have := fv8
@@ -601,10 +552,10 @@ theorem altNotWeakExcAt_holds : AltNotWeakExcAt := by
     have e22 : CFSG.HardMathSupport.Solomon.Coordinator.sporOrd .M22 = 443520 := rfl
     rw [e22] at h1
     rcases (show m = 8 ∨ m = 9 ∨ 10 ≤ m by omega) with rfl | rfl | h10
-    · have := card_alt_eq 8 (by norm_num)
+    · have := Quasithin.Vol2.Ch10.SecA.card_alt 8 (by norm_num)
       have := fv8
       omega
-    · have := card_alt_eq 9 (by norm_num)
+    · have := Quasithin.Vol2.Ch10.SecA.card_alt 9 (by norm_num)
       have := fv9
       omega
     · have := card_alt_mono 10 m (by norm_num) h10
@@ -622,8 +573,8 @@ private theorem card_ambig2_lie {X : Type} [Group X] (d : TauCeti.ValidLieTypeIn
     have hq : q.card = 7 := by simpa [ambiguousChev] using hP
     have hY : CFSG.Blueprint.LieModel X CFSG.Open.StatedLieTag.PSL 2 q.p q.exponent :=
       CFSG.Models.LieModel.toBlueprint (by decide) (CFSG.Models.lieModel_A 1 q hv e)
-    have hord := (hOrd _ _ 2 q.p q.exponent (CFSG.Blueprint.LieModel.admissible hY) hY).2.1
-    rw [← TauCeti.PrimePower.card_def q, divisor_PSL2, numer_PSL2, hq] at hord
+    have hord := (ComponentClassification.CatLeafProof.lieOrderFormulasInput _ _ 2 q.p q.exponent (CFSG.Blueprint.LieModel.admissible hY) hY).2.1
+    rw [← TauCeti.PrimePower.card_def q, WeakClosure81.pglb_lieOrderDivisor_psl_two, I2020.lieOrderNumerator_PSL_two, hq] at hord
     left
     norm_num at hord
     omega
@@ -632,8 +583,8 @@ private theorem card_ambig2_lie {X : Type} [Group X] (d : TauCeti.ValidLieTypeIn
     have hq : q.card = 3 := by simpa [ambiguousChev] using hP
     have hY : CFSG.Blueprint.LieModel X CFSG.Open.StatedLieTag.PSU 3 q.p q.exponent :=
       lieModel_twistedA2 q hv e
-    have hord := (hOrd _ _ 3 q.p q.exponent (CFSG.Blueprint.LieModel.admissible hY) hY).2.1
-    rw [← TauCeti.PrimePower.card_def q, divisor_PSU3, numer_PSU3, hq] at hord
+    have hord := (ComponentClassification.CatLeafProof.lieOrderFormulasInput _ _ 3 q.p q.exponent (CFSG.Blueprint.LieModel.admissible hY) hY).2.1
+    rw [← TauCeti.PrimePower.card_def q, WeakClosure81.pglb_lieOrderDivisor_psu_three, RankFourTheoremC.PEmpty.KFAE.OLThreeAdic.lieOrderNumerator_PSU_three, hq] at hord
     right
     norm_num at hord
     omega
@@ -645,7 +596,7 @@ private theorem card_ambig2_alt {X : Type} [Group X] {n : ℕ} (hn : 5 ≤ n)
     Nat.card X = 60 ∨ Nat.card X = 360 ∨ Nat.card X = 20160 := by
   have h := Nat.card_congr e.toEquiv
   have hn' : n = 5 ∨ n = 6 ∨ n = 8 := by simpa [ambiguousChev] using hP
-  rw [h, card_alt_eq n (by omega)]
+  rw [h, Quasithin.Vol2.Ch10.SecA.card_alt n (by omega)]
   rcases hn' with rfl | rfl | rfl
   · left; exact fv5
   · right; left; exact fv6
@@ -679,8 +630,8 @@ private theorem chev2_alt7 : ¬ IsChevSimple 2 (alternatingGroup (Fin 7)) := by
       ⟨p, hp, hP, -⟩
     · have hn' : n = 5 ∨ n = 6 ∨ n = 8 := by simpa [ambiguousChev] using hP
       have h1 := Nat.card_congr e'.toEquiv
-      have h2 := card_alt_eq 7 (by norm_num)
-      have h3 := card_alt_eq n (by omega)
+      have h2 := Quasithin.Vol2.Ch10.SecA.card_alt 7 (by norm_num)
+      have h3 := Quasithin.Vol2.Ch10.SecA.card_alt n (by omega)
       have := fv7
       have := fv5
       have := fv6
@@ -706,7 +657,7 @@ private theorem chev2_alt_ge9 {m : ℕ} (hm : 9 ≤ m) :
     · have hn' : n = 5 ∨ n = 6 ∨ n = 8 := by simpa [ambiguousChev] using hP
       have h1 := Nat.card_congr e'.toEquiv
       have h2 := card_alt_mono 9 m (by norm_num) hm
-      have h3 := card_alt_eq n (by omega)
+      have h3 := Quasithin.Vol2.Ch10.SecA.card_alt n (by omega)
       have := fv9
       have := fv5
       have := fv6
@@ -761,8 +712,8 @@ private theorem chev2_L3 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.A 
       (TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.A 2 q, hv⟩).Group :=
     ⟨CFSG.Open.StatedLieTag.PSL, 3, q.p, q.exponent, q.prime_p, hp2,
       CFSG.Blueprint.LieModel.admissible hY, hY⟩
-  have hordY := (hOrd _ _ 3 q.p q.exponent (CFSG.Blueprint.LieModel.admissible hY) hY).2.1
-  rw [← TauCeti.PrimePower.card_def q, divisor_PSL3, numer_PSL3] at hordY
+  have hordY := (ComponentClassification.CatLeafProof.lieOrderFormulasInput _ _ 3 q.p q.exponent (CFSG.Blueprint.LieModel.admissible hY) hY).2.1
+  rw [← TauCeti.PrimePower.card_def q, WeakClosure81.pglb_lieOrderDivisor_psl_three, StandardType.lieOrderNumerator_PSL_three] at hordY
   have hg : Nat.gcd 3 (q.card - 1) ≤ 3 := Nat.gcd_le_left _ (by norm_num)
   unfold IsChevSimple at hC
   rcases hC with h | h
@@ -774,12 +725,12 @@ private theorem chev2_L3 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.A 
       by_cases hex : (t = CFSG.Open.StatedLieTag.PSL ∧ n = 2 ∧ f = 2) ∨
           (t = CFSG.Open.StatedLieTag.PSL ∧ n = 3 ∧ f = 1) ∨
           (t = CFSG.Open.StatedLieTag.PSU ∧ n = 4 ∧ f = 1)
-      · have hord2 := (hOrd _ t n 2 f (CFSG.Blueprint.LieModel.admissible hL) hL).2.1
+      · have hord2 := (ComponentClassification.CatLeafProof.lieOrderFormulasInput _ t n 2 f (CFSG.Blueprint.LieModel.admissible hL) hL).2.1
         rcases hex with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-        · rw [divisor_PSL2, numer_PSL2] at hord2
+        · rw [WeakClosure81.pglb_lieOrderDivisor_psl_two, I2020.lieOrderNumerator_PSL_two] at hord2
           norm_num at hord2
           exact contra_L3 (by omega) hg hordY hq7
-        · rw [divisor_PSL3, numer_PSL3] at hord2
+        · rw [WeakClosure81.pglb_lieOrderDivisor_psl_three, StandardType.lieOrderNumerator_PSL_three] at hord2
           norm_num at hord2
           exact contra_L3 (by omega) hg hordY hq7
         · have e1 : CFSG.ComponentClassification.CatLeaf.lieOrderDivisor
@@ -788,7 +739,7 @@ private theorem chev2_L3 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.A 
               CFSG.Open.StatedLieTag.PSU 4 (2 ^ 1) = 25920 := by decide
           rw [e1, e2] at hord2
           exact contra_L3 (by omega) hg hordY hq7
-      · exact CFSG.SeitzReduction.CrossChar.not_oddLieType_of_lieModel_two hOrd hL
+      · exact CFSG.SeitzReduction.CrossChar.not_oddLieType_of_lieModel_two ComponentClassification.CatLeafProof.lieOrderFormulasInput hL
           (fun h' => hex (Or.inl h')) (fun h' => hex (Or.inr (Or.inl h')))
           (fun h' => hex (Or.inr (Or.inr h'))) hodd
     · simp [onLie] at hP
@@ -824,8 +775,8 @@ private theorem chev2_U3 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.tw
       (TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.twistedA 2 q, hv⟩).Group :=
     ⟨CFSG.Open.StatedLieTag.PSU, 3, q.p, q.exponent, q.prime_p, hp2,
       CFSG.Blueprint.LieModel.admissible hY, hY⟩
-  have hordY := (hOrd _ _ 3 q.p q.exponent (CFSG.Blueprint.LieModel.admissible hY) hY).2.1
-  rw [← TauCeti.PrimePower.card_def q, divisor_PSU3, numer_PSU3] at hordY
+  have hordY := (ComponentClassification.CatLeafProof.lieOrderFormulasInput _ _ 3 q.p q.exponent (CFSG.Blueprint.LieModel.admissible hY) hY).2.1
+  rw [← TauCeti.PrimePower.card_def q, WeakClosure81.pglb_lieOrderDivisor_psu_three, RankFourTheoremC.PEmpty.KFAE.OLThreeAdic.lieOrderNumerator_PSU_three] at hordY
   have hg : Nat.gcd 3 (q.card + 1) ≤ 3 := Nat.gcd_le_left _ (by norm_num)
   unfold IsChevSimple at hC
   rcases hC with h | h
@@ -837,12 +788,12 @@ private theorem chev2_U3 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.tw
       by_cases hex : (t = CFSG.Open.StatedLieTag.PSL ∧ n = 2 ∧ f = 2) ∨
           (t = CFSG.Open.StatedLieTag.PSL ∧ n = 3 ∧ f = 1) ∨
           (t = CFSG.Open.StatedLieTag.PSU ∧ n = 4 ∧ f = 1)
-      · have hord2 := (hOrd _ t n 2 f (CFSG.Blueprint.LieModel.admissible hL) hL).2.1
+      · have hord2 := (ComponentClassification.CatLeafProof.lieOrderFormulasInput _ t n 2 f (CFSG.Blueprint.LieModel.admissible hL) hL).2.1
         rcases hex with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-        · rw [divisor_PSL2, numer_PSL2] at hord2
+        · rw [WeakClosure81.pglb_lieOrderDivisor_psl_two, I2020.lieOrderNumerator_PSL_two] at hord2
           norm_num at hord2
           exact contra_U3 (by omega) hg hordY hq5
-        · rw [divisor_PSL3, numer_PSL3] at hord2
+        · rw [WeakClosure81.pglb_lieOrderDivisor_psl_three, StandardType.lieOrderNumerator_PSL_three] at hord2
           norm_num at hord2
           exact contra_U3 (by omega) hg hordY hq5
         · have e1 : CFSG.ComponentClassification.CatLeaf.lieOrderDivisor
@@ -851,7 +802,7 @@ private theorem chev2_U3 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.tw
               CFSG.Open.StatedLieTag.PSU 4 (2 ^ 1) = 25920 := by decide
           rw [e1, e2] at hord2
           exact contra_U3 (by omega) hg hordY hq5
-      · exact CFSG.SeitzReduction.CrossChar.not_oddLieType_of_lieModel_two hOrd hL
+      · exact CFSG.SeitzReduction.CrossChar.not_oddLieType_of_lieModel_two ComponentClassification.CatLeafProof.lieOrderFormulasInput hL
           (fun h' => hex (Or.inl h')) (fun h' => hex (Or.inr (Or.inl h')))
           (fun h' => hex (Or.inr (Or.inr h'))) hodd
     · simp [onLie] at hP
@@ -871,7 +822,7 @@ private theorem not_lie2_card_95040 {X : Type} [Group X] {t : CFSG.Open.StatedLi
   have hN : ¬ 2 ^ (6 + 1) ∣ Nat.card X := by
     rw [hc]
     norm_num
-  obtain ⟨hb, hord⟩ := CFSG.ComponentClassification.CatLeaf.lie_bounds hOrd hadm hX (v := 6) hN
+  obtain ⟨hb, hord⟩ := CFSG.ComponentClassification.CatLeaf.lie_bounds ComponentClassification.CatLeafProof.lieOrderFormulasInput hadm hX (v := 6) hN
   rw [hc] at hord
   have hf : 1 ≤ f := hadm.2.1
   rcases CFSG.ComponentClassification.CatLeaf.lie_casework hadm (by omega) with
@@ -895,7 +846,7 @@ private theorem not_lie2_card_443520 {X : Type} [Group X] {t : CFSG.Open.StatedL
   have hN : ¬ 2 ^ (7 + 1) ∣ Nat.card X := by
     rw [hc]
     norm_num
-  obtain ⟨hb, hord⟩ := CFSG.ComponentClassification.CatLeaf.lie_bounds hOrd hadm hX (v := 7) hN
+  obtain ⟨hb, hord⟩ := CFSG.ComponentClassification.CatLeaf.lie_bounds ComponentClassification.CatLeafProof.lieOrderFormulasInput hadm hX (v := 7) hN
   rw [hc] at hord
   have hf : 1 ≤ f := hadm.2.1
   rcases CFSG.ComponentClassification.CatLeaf.lie_casework hadm (by omega) with

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.KInputsSolvable
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K35Holds
 public import CFSG.LocalAnalysis.AGLEmbedding.CatalogSchreier
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.J4Eleven
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -15,7 +16,7 @@ theorem stronglyEmbeddedSolvable_holds :
     CFSG.LocalAnalysis.UniquenessCase.UCK.kFactSmallIdent_holds
     CFSG.LocalAnalysis.UniquenessCase.UCK.kFactOneLieTorus_holds
     CFSG.LocalAnalysis.UniquenessCase.UCK.stronglyEmbeddedCyclicOuter_holds
-    CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    AGLEmbedding.kFactCatalogSchreier
     CFSG.AGLEmbeddingD2.Wilson.Coordinator.d2HeisLocalAt_J4
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7

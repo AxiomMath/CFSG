@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6Cfg
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6D8
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.GrpA
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6Q8b
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -65,7 +66,7 @@ theorem y6_A_inf_C0 (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) : A ⊓ C0 = zp
       intro b hb
       have hbA : b ∈ A := by rwa [h.hA]
       exact (y6_C0_comm h b hbA x hxC).symm
-    rcases y6q8_cen h.rel h.z_ne (h.hA ▸ h.card_A) x hxmem hcomm with h1 | hz
+    rcases y6q8_cen_aux h.rel h.z_ne (h.hA ▸ h.card_A) x hxmem hcomm with h1 | hz
     · rw [h1]; exact Subgroup.one_mem _
     · rw [hz]; exact Subgroup.mem_zpowers z
   · exact Subgroup.zpowers_le.mpr ⟨y6_z_mem_A h, y6_V_le_C0 h (y6_z_mem_V h)⟩
@@ -79,11 +80,32 @@ theorem y6_A_inf_V (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) : A ⊓ V = zpow
 
 theorem y6_card_C1 (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) : Nat.card ↥(A ⊔ C0) = 128 := by
   have hprod :=
-    CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.card_sup_mul_card_inf_of_commute
+    card_sup_mul_card_inf_of_comm
       (A := A) (B := C0) (y6_C0_comm h)
   have hinf : Nat.card ↥(A ⊓ C0) = 2 := by
     rw [y6_A_inf_C0 h, Nat.card_zpowers, orderOf_eq_prime h.rel.z_sq h.z_ne]
   rw [hinf, h.card_A, y6_card_C0 h] at hprod
   omega
+
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+end
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public lemma y6_b1_not_mem_W {A C0 V : Subgroup G} {a₁ b₁ a₂ b₂ z t u : G}
+    (cfg : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u)
+    (hA32 : Nat.card ↥(closure {a₁, b₁, a₂, b₂} : Subgroup G) = 32) :
+    b₁ ∉ (closure {a₂, b₂} : Subgroup G) := by
+  intro hb1W
+  have hb1U : b₁ ∈ (closure {a₁, b₁} : Subgroup G) := Subgroup.subset_closure (by simp)
+  have hUW := y6q8_card_UW cfg.rel cfg.z_ne hA32
+  rcases (hUW.2.2 b₁).mp ⟨hb1U, hb1W⟩ with h1 | h1
+  · exact cfg.z_ne (by rw [← cfg.rel.b1_sq, h1]; simp)
+  · exact cfg.z_ne (by rw [← cfg.rel.b1_sq, h1, cfg.rel.z_sq])
 
 end CFSG.OddStandard.HigherRank.YamadaG23

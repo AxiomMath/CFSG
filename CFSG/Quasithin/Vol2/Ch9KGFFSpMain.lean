@@ -26,13 +26,13 @@ theorem commutator_le_map_modCommOf {U₀ U K : Subgroup G} [IsMulCommutative �
   have hkN := hKN hk
   set w : ↥U := ⟨u, hU₀ hu⟩ with hw
   set φ : MulAut ↥U := conjAct U ⟨k, hkN⟩ with hφ
-  have hφK : φ ∈ autOn K U := Setup.mem_autOn_iff.mpr ⟨⟨k, hkN⟩, hk, rfl⟩
+  have hφK : φ ∈ autOn K U := CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨k, hkN⟩, hk, rfl⟩
   have hwi : w⁻¹ ∈ U₀.subgroupOf U := by
     rw [Subgroup.mem_subgroupOf]
     exact U₀.inv_mem hu
   refine ⟨φ w⁻¹ * w⁻¹⁻¹, Subgroup.subset_closure ⟨φ, hφK, w⁻¹, hwi, rfl⟩, ?_⟩
   have h1 : ((φ w⁻¹ : ↥U) : G) = k * u⁻¹ * k⁻¹ := by
-    rw [hφ, Setup.coe_conjAct_apply]
+    rw [hφ, F95gens_conjAct_apply]
     rfl
   have hc : (φ w⁻¹ : ↥U) * w = w * φ w⁻¹ := mul_comm _ _
   have h2 : ((φ w⁻¹ : ↥U) : G) * u = u * ((φ w⁻¹ : ↥U) : G) := congrArg Subtype.val hc
@@ -73,7 +73,7 @@ theorem pCoreOf_autOn_le {K U : Subgroup G} (hKN : K ≤ Subgroup.normalizer (U 
     rw [hr]
     exact hψ₀
   have hrO : (r : G) ∈ pCoreOf 2 K := ⟨r, hRle hrR, rfl⟩
-  refine Setup.mem_autOn_iff.mpr ⟨⟨r, hKN r.2⟩, hrO, ?_⟩
+  refine CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨r, hKN r.2⟩, hrO, ?_⟩
   rw [← hr]
   rfl
 
@@ -173,7 +173,7 @@ theorem false_of_sp44
     rw [← hU3]
     exact pow_card_eq_one'
   set θ : ↥(StatedSp 2 F) ≃* ↥(autOn KY U) := MulEquiv.ofBijective πn
-    ⟨FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hR, hR.1⟩ with hθ
+    ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hR, hR.1⟩ with hθ
   obtain ⟨P, hP, hKP⟩ := exists_parab_of_sp44 h36 h312 h314 h56 hSQ hT hKY hKl hTK hA5 hKYc hlt
     hYKY hred hJ hnK hKU hSp
   obtain ⟨g, j, hgj⟩ := exists_conj_of_parab hSQ hKYc hlt hYKY hred hKU hSp hFk θ hP hKP
@@ -202,10 +202,10 @@ theorem false_of_sp44
   have hO2 := pCoreOf_autOn_le hKN (hC.to_le (inf_le_inf_right _ hlt.le))
   have hU₀Q : ∀ q ∈ Q, ∀ u ∈ U₀.subgroupOf U, q u = u := by
     intro q hq u hu
-    obtain ⟨k, hk, hkq⟩ := Setup.mem_autOn_iff.mp (hO2 (hQO hq))
+    obtain ⟨k, hk, hkq⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp (hO2 (hQO hq))
     rw [← hkq]
     apply Subtype.ext
-    rw [Setup.coe_conjAct_apply]
+    rw [F95gens_conjAct_apply]
     have hku := Subgroup.mem_centralizer_iff.mp (hO2K hk) u hu
     rw [← hku, mul_inv_cancel_right]
   have hV : ∀ x : ↥U, x ^ 2 = 1 := fun x =>
@@ -248,7 +248,7 @@ theorem false_of_sp44
   have hbot := inf_fixV_eq_bot_of_split hV hKL (hΦL _) h3 hhQ hKQ hhK hKP hU₀K' hU₀Q
   have hvU : v ∈ U := hU₀ hv
   have h2' : (⟨v, hvU⟩ : ↥U) ∈ fixV (autOn KY U) := by
-    rw [FFD.fixV_autOn_eq hKYN, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff]
+    rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hKYN, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff]
     intro k hk
     exact (Subgroup.mem_centralizer_iff.mp (hKYv hk) v rfl).symm
   have h2 : (⟨v, hvU⟩ : ↥U) ∈ U₀.subgroupOf U ⊓ fixV (autOn KY U) := ⟨hv, h2'⟩

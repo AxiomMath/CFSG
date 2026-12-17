@@ -10,6 +10,9 @@ import CFSG.FeitThompson.Representations.TypeISupportingGroupConfiguration
 import CFSG.FeitThompson.Local.SplitKernelRemovalExponentAbelianSylow
 import CFSG.FeitThompson.OddOrder.TypeISmallerPrimeFrobenius
 import CFSG.FeitThompson.OddOrder.FullExponentSubgroupCyclicSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -42,7 +45,7 @@ theorem dvd_natCard_hallCoreOf_of_two_le_elementaryAbelianPRank
   | _ p ih =>
     intro hp Y hY hYI hYrank
     by_contra hpK
-    obtain ⟨P, hPY, hPcard⟩ := exists_subgroup_le_natCard_eq_pow_factorization hp Y
+    obtain ⟨P, hPY, hPcard⟩ := CFSG.exists_le_natCard_eq_pow_factorization hp Y
     obtain ⟨hPcomm, hPrank, L, hL, x, hxP, hxord, hPsig, hCK, hnorm, hcent⟩ :=
       FPF_type_i_nonfrobenius_witness h₇ h₉ G hG Y hY hYI p hp hYrank hpK P ⟨hPY, hPcard⟩
     have hx1 : x ≠ 1 := by
@@ -81,7 +84,7 @@ theorem exists_free_complement_of_isTypeI {G : Type u} [Group G] [Finite G]
       2 ∈ elementaryAbelianRanks q ↥L → q ∣ Nat.card ↥(hallCore ↥L) := by
     intro q hq _ hplane
     have h := hrank q hq L hL hLI (le_elementaryAbelianPRank hq.one_lt hplane)
-    rwa [natCard_hallCoreOf_eq] at h
+    rwa [natCard_hallCoreOf] at h
   have hlt : ∀ q : ℕ, q.Prime → q ∣ Nat.card ↥E → q < Nat.card ↥E + 1 := fun q _ hqE =>
     Nat.lt_succ_of_le (Nat.le_of_dvd Nat.card_pos hqE)
   have _hZ : IsZGroup ↥E := isZGroup_of_forall_prime_lt hoddL hE.coprime_card hlt hsmall

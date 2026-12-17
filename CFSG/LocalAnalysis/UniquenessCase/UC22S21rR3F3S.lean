@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22S21rU4Exc
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtyFour
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsEightPrelim
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.QuotInfBar2
+import CFSG.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -25,7 +26,7 @@ theorem uc22r3g_false_of_five {D : Data G} {Ch : Choice2011 G}
     (hninn : ¬ ∃ y ∈ L, ∀ x ∈ L, b * x * b⁻¹ * (y * x * y⁻¹)⁻¹ ∈ CFSG.Open.pCoreOf 2 D.M) :
     False := by
   obtain ⟨K, hne, hset, -⟩ := uc22s21ru4e_exists_second_member hc2 hL
-  have hq7 := PartTwo.s13_seven_le_of_dvd hm hq hqm
+  have hq7 := seven_le_of_prime_dvd_two_pow_sub_one hm hq hqm
   have hq2 : q ≠ 2 := by omega
   obtain ⟨a, haL, hao, hba⟩ := uc22r3g_exists_commute (by norm_num : Nat.Prime 5) hq hbo hbL
     (uc22r3g_not_dvd_card (Or.inr hSz) hq hq2 hqn hm hqm) (uc22r3g_five_dvd_card hSz)

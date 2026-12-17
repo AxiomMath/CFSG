@@ -48,7 +48,7 @@ theorem exists_nontrivial_action (hn : 5 ≤ n) :
       exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one (V_sq _ _))
     rw [h, Subgroup.card_top] at hc1
     have hcard := card_eq_two_pow_of_isPGroup
-      (isPGroup_two_of_sq_eq_one (V_sq' (n := n) Mod.ut0))
+      (isPGroup_two_of_sq_eq_one (CFSG.Quasithin.B3.V_sq (n := n) Mod.ut0))
     rw [hcard, rk_Vut0 (by omega)] at hc1
     have h8 : 2 ^ 3 ≤ 2 ^ (n - 2) := Nat.pow_le_pow_right (by norm_num) (by omega)
     have h8' : 2 ^ 3 ≤ 2 ^ (n - 1) := Nat.pow_le_pow_right (by norm_num) (by omega)

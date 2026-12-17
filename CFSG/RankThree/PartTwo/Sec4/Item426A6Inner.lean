@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item426A6Setup
 import CFSG.RankThree.PartTwo.Sec4.Item426A6Linear
 import CFSG.RankThree.PartTwo.KFacts.K412TripleCover
 import CFSG.RankThree.CentralCover.FourGroupWitness
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -69,7 +70,7 @@ theorem twentySeven_dvd {S : Type*} [Group S] [Finite S] {H : Subgroup S} {u : S
           have h3 : u * (u * h * u⁻¹) = u * h := by rw [hk]; group
           exact mul_left_cancel h3
         rwa [h2] at hh
-    have hcard := CFSG.RankThree.CentralCover.card_sup_eq_mul_of_le_normalizer hnorm hdisj
+    have hcard := inv_card_sup hnorm hdisj
     rw [Nat.card_zpowers, hord] at hcard
     have h27 : 27 ∣ Nat.card (H ⊔ Subgroup.zpowers u : Subgroup S) := by
       rw [hcard, hH]

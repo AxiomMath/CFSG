@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GL83PartI.I_27_9.Perm
 public import CFSG.LocalAnalysis.AGLEmbedding.AltBetaRank
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -15,8 +18,8 @@ theorem card_le_orbit_bound {R : Subgroup (Perm Ω)} (hR : IsElemAbelian p R) (�
     (hs : Nat.card (orbit R ω) = p ^ s) :
     Nat.card R ≤ p ^ s * p ^ ((Fintype.card Ω - p ^ s) / p) := by
   classical
-  have hcomm : ∀ x ∈ R, ∀ y ∈ R, x * y = y * x := fun x hx y hy => elem_comm hR hx hy
-  have hRpg : IsPGroup p R := GL83.CompFam.isPGroup_of_elem hR
+  have hcomm : ∀ x ∈ R, ∀ y ∈ R, x * y = y * x := fun x hx y hy => IsElemAbelian.comm hR hx hy
+  have hRpg : IsPGroup p R := IsElemAbelian.isPGroup hR
   set O : Finset Ω := (Set.toFinite (orbit R ω)).toFinset with hO
   have hOcard : O.card = p ^ s := by
     rw [← hs, Nat.card_eq_card_finite_toFinset (Set.toFinite (orbit R ω))]
@@ -71,16 +74,6 @@ theorem rank_add_pow_le {R : Subgroup (Perm Ω)} (hR : IsElemAbelian p R) (ω : 
 
 section Arith
 
-theorem three_pow_ge (m : ℕ) (hm : 1 ≤ m) : m + 2 ≤ 3 ^ m := by
-  induction m with
-  | zero => omega
-  | succ m ih =>
-    rcases Nat.eq_zero_or_pos m with rfl | hm'
-    · norm_num
-    · have := ih hm'
-      rw [pow_succ]
-      omega
-
 theorem five_pow_ge (m : ℕ) (hm : 1 ≤ m) : m + 4 ≤ 5 ^ m := by
   induction m with
   | zero => omega
@@ -90,11 +83,6 @@ theorem five_pow_ge (m : ℕ) (hm : 1 ≤ m) : m + 4 ≤ 5 ^ m := by
     · have := ih hm'
       rw [pow_succ]
       omega
-
-theorem two_mul_add_one_le_three_pow (a : ℕ) : 2 * a + 1 ≤ 3 ^ a := by
-  induction a with
-  | zero => norm_num
-  | succ a ih => rw [pow_succ]; omega
 
 theorem four_mul_add_one_le_five_pow (a : ℕ) : 4 * a + 1 ≤ 5 ^ a := by
   induction a with
@@ -108,8 +96,8 @@ theorem no_big_orbit_arith {p k a r s : ℕ} (hp : p = 3 ∨ 5 ≤ p) (hk : 2 �
   simp only [Nat.add_sub_cancel] at hstar
   rcases hp with rfl | hp5
   · simp only [ite_true] at hstar
-    have h1 := three_pow_ge (s - 1) (by omega)
-    have h3 := two_mul_add_one_le_three_pow a
+    have h1 := CFSG.succ_add_two_le_three_pow (s - 1) (by omega)
+    have h3 := CFSG.three_pow_ge a
     rcases Nat.eq_zero_or_pos a with rfl | ha
     · simp at hstar
       omega

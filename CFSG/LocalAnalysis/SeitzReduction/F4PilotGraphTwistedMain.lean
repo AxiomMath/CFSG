@@ -95,7 +95,7 @@ theorem twistedE6GraphRowParamInput_of_dInput (hD : TwistedE6GraphRowDInput) :
     rcases hN with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact ⟨hE₁, hE₂⟩
     · exact ⟨hE₂, hE₁⟩
-  exact ⟨F, iF, iF2, h.barEquiv, unitaryFieldData_card_sq h, fun c => rfl, ΦX, ΦY,
+  exact ⟨F, iF, iF2, h.barEquiv, HardMathSupport.Curtis.UnitaryLevi.card_unitary h, fun c => rfl, ΦX, ΦY,
     isTwistedE6GraphRowParam_of_neighbourCore' hq htw hc hcY hcomm hN hr hrY hXY.1 hXY.2⟩
 
 theorem twistedE6RowCTQuotInput_of_dInput (hD : TwistedE6GraphRowDInput) :

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzCubeUnitaryRest
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -88,8 +89,9 @@ theorem mat_eq_of_eigen {p : ℕ} {B M M' : Matrix (Fin n) (Fin n) K} {lam ζ : 
   have hle : (⨆ j : Fin p, Module.End.eigenspace (Matrix.toLin' B) (lam * ζ ^ (j : ℕ))) ≤
       LinearMap.eqLocus (Matrix.toLin' M) (Matrix.toLin' M') := by
     refine iSup_le fun j v hv => ?_
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply] at hv
-    rw [LinearMap.mem_eqLocus, Matrix.toLin'_apply, Matrix.toLin'_apply]
+    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hv
+    rw [LinearMap.mem_eqLocus, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+      Matrix.mulVecLin_apply]
     exact h j v hv
   rw [hsup] at hle
   exact LinearMap.ext fun v => hle Submodule.mem_top
@@ -243,7 +245,7 @@ theorem exists_mem_eq_four_tv [NeZero p] (h : UnitaryFieldData ℓ f K) (hp : p.
     intro v
     rw [Fin.val_zero, pow_zero, mul_one]
   have hmemU : ∀ v, v ∈ Module.End.eigenspace (Matrix.toLin' Bm) lam ↔ Bm *ᵥ v = lam • v :=
-    fun v => by rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    fun v => by rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hxsU : ∀ i, Bm *ᵥ xs i = lam • xs i := fun i =>
     (hmemU _).1 (hspan ▸ Submodule.subset_span ⟨i, rfl⟩)
   have horthU : ∀ (j : Fin p) (v : Fin n → K), j ≠ 0 → Bm *ᵥ v = (lam * ζ ^ (j : ℕ)) • v →
@@ -569,8 +571,8 @@ theorem indep_three {r : SUid σ₀ n} (hp : p.Prime) (hp3 : 3 ≤ p) {α : K}
     rw [Algebra.algebraMap_eq_smul_one]
     exact h2
   have hv0 : r⁻¹ • w ≠ 0 := fun h1 => hw (by simpa using congrArg (fun u => r • u) h1)
-  have hT1 : T (r⁻¹ • w) = w := by rw [hT, Matrix.toLin'_apply, ← smul_def, smul_inv_smul]
-  have hT2 : T w = r • w := by rw [hT, Matrix.toLin'_apply, ← smul_def]
+  have hT1 : T (r⁻¹ • w) = w := by rw [hT, Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← smul_def, smul_inv_smul]
+  have hT2 : T w = r • w := by rw [hT, Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← smul_def]
   set c : Fin 3 → K := ![x, y, z] with hc
   have haev : Polynomial.aeval T (∑ i : Fin 3, Polynomial.C (c i) * Polynomial.X ^ (i : ℕ))
       (r⁻¹ • w) = x • (r⁻¹ • w) + y • w + z • (r • w) := by
@@ -634,7 +636,7 @@ theorem allCenters_eigen_pow [NeZero p] (h : UnitaryFieldData ℓ f K) (hp : p.P
     exact h2
   have hmemE : ∀ (M : Matrix (Fin n) (Fin n) K) (a : K) (v : Fin n → K),
       v ∈ Module.End.eigenspace (Matrix.toLin' M) a ↔ M *ᵥ v = a • v := fun M a v => by
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hμN := bar_mul_eq_one_of_SUid_pow h hp hp2 hpq hn hμ hBp
   set lam := μ * ζ ^ (l : ℕ) with hlam
   have hlamN : h.bar lam * lam = 1 := by
@@ -661,7 +663,7 @@ theorem allCenters_eigen_pow [NeZero p] (h : UnitaryFieldData ℓ f K) (hp : p.P
   have hstab : ∀ s ∈ U, Matrix.toLin' rm s ∈ U := by
     intro s hs
     rw [hU, hmemE] at hs ⊢
-    rw [Matrix.toLin'_apply, mulVec_mulVec, ← hrBm, ← mulVec_mulVec, hs, mulVec_smul]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, ← hrBm, ← mulVec_mulVec, hs, mulVec_smul]
   have hdim : p ≤ Module.finrank K U := NonPth.p_le_finrank_of_stable hp hrT hα hstab hU0
   have hsup : ⨆ j : Fin p, Module.End.eigenspace (Matrix.toLin' Bm) (lam * ζ ^ (j : ℕ)) = ⊤ :=
     NonPth.iSup_eigenspace_eq_top_p hp hpK hζ hlam0 (hpowT _ _ hBl)
@@ -1067,7 +1069,7 @@ theorem hyperGen_of_nonab_pow (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (hp2
     exact h2
   have hmemE : ∀ (M : Matrix (Fin n) (Fin n) K) (a : K) (v : Fin n → K),
       v ∈ Module.End.eigenspace (Matrix.toLin' M) a ↔ M *ᵥ v = a • v := fun M a v => by
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hα0 : α ≠ 0 := scalar_ne_zero_of_matPow hn hrp
   have hβ0 : β ≠ 0 := scalar_ne_zero_of_matPow hn hXp
   obtain ⟨a, b, hab, ξ, hξ⟩ :=
@@ -1170,7 +1172,7 @@ theorem hyperGen_of_nonab_pow (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (hp2
       omega
     refine NonPth.p_le_finrank_of_stable hp hrT hα (fun s hs => ?_) hW0
     rw [hW, hmemE] at hs ⊢
-    rw [Matrix.toLin'_apply, mulVec_mulVec, ← hrYc.eq, ← mulVec_mulVec, hs, mulVec_smul]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, ← hrYc.eq, ← mulVec_mulVec, hs, mulVec_smul]
   have hON : ∀ l, HasONBasis σ₀ (W l) := by
     intro l
     refine Nonsplit.hasONBasis_of_separatingLeft h (W l) (hWsep l) ?_

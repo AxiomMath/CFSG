@@ -25,7 +25,7 @@ theorem exists_triple_of_threeOrth3 {t : StatedLieTag} {k : ℕ} (hfund : Generi
     ∃ R₁ ∈ ModelFund 3 t k 1, ∃ R₂ ∈ ModelFund 3 t k 1, ∃ R₃ ∈ ModelFund 3 t k 1,
       R₁ ≠ R₂ ∧ R₁ ≠ R₃ ∧ R₂ ≠ R₃ ∧ Commutes R₁ R₂ ∧ Commutes R₁ R₃ ∧ Commutes R₂ R₃ := by
   obtain ⟨γ, δ, ε, hγ, hδ, hε, h12, h13, h23⟩ := h
-  obtain ⟨_, _, _, hext⟩ := ModelFacts.hasBruhatDatum t k 3 1 Fact.out (ih8_isFundTag_mf hfund) hadm
+  obtain ⟨_, _, _, hext⟩ := ModelFacts.hasBruhatDatum t k 3 1 Fact.out (Asc77.isFundTag_modelFacts hfund) hadm
   have hmem : ∀ {γ : Fin (modelUniv t k 3 1 Fact.out).D.rank → ℤ},
       ModelFacts.IsLongestRoot (modelUniv t k 3 1 Fact.out).D γ →
       ((modelUniv t k 3 1 Fact.out).D.rootGroup γ ⊔
@@ -83,13 +83,13 @@ theorem shapeTriple_of_datum3 {G : Type} [Group G] [Finite G] {Ω : Set (Subgrou
   · intro i j hij a ha b hb
     fin_cases i <;> fin_cases j
     · exact absurd rfl hij
-    · exact ih8_commutes_map M.ψ c12 a ha b hb
-    · exact ih8_commutes_map M.ψ c13 a ha b hb
-    · exact (ih8_commutes_map M.ψ c12).symm a ha b hb
+    · exact RouteD.commutes_map M.ψ c12 a ha b hb
+    · exact RouteD.commutes_map M.ψ c13 a ha b hb
+    · exact (RouteD.commutes_map M.ψ c12).symm a ha b hb
     · exact absurd rfl hij
-    · exact ih8_commutes_map M.ψ c23 a ha b hb
-    · exact (ih8_commutes_map M.ψ c13).symm a ha b hb
-    · exact (ih8_commutes_map M.ψ c23).symm a ha b hb
+    · exact RouteD.commutes_map M.ψ c23 a ha b hb
+    · exact (RouteD.commutes_map M.ψ c13).symm a ha b hb
+    · exact (RouteD.commutes_map M.ψ c23).symm a ha b hb
     · exact absurd rfl hij
 
 end Triple

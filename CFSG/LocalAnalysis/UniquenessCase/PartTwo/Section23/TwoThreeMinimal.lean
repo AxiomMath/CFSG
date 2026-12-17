@@ -13,7 +13,7 @@ open scoped Pointwise commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 theorem Hinf_mono {H K : Subgroup G} (h : H ≤ K) : Hinf H ≤ Hinf K :=
-  uc22p21c_le_Hinf (P := Hinf H) (K := K) ((uc22p21c_Hinf_le H).trans h)
+  uc22p21c_le_Hinf (P := Hinf H) (K := K) ((uc22s209_hinf_le H).trans h)
     (uc22p21c_Hinf_perfect H)
 
 theorem barImage_borel_solvable_of {D : Data G} {X : Subgroup G} (h207 : S20_7 D)
@@ -110,7 +110,7 @@ theorem hinf_eq_bot_of_lt (h2010 : S20_10 D) (h207 : S20_7 D) (hRB : KRankOneBor
     have hJbot : Hinf J = ⊥ := le_bot_iff.mp (Hinf_mono hJleB |>.trans (le_of_eq hBbot))
     have hQleP : Q ≤ P := hQP.le
     have hHQleJ : Hinf Q ≤ J :=
-      le_inf (uc22p21c_Hinf_le Q) (by rw [hL0]; exact Hinf_mono hQleP)
+      le_inf (uc22s209_hinf_le Q) (by rw [hL0]; exact Hinf_mono hQleP)
     have hle : Hinf Q ≤ Hinf J :=
       uc22p21c_le_Hinf hHQleJ (uc22p21c_Hinf_perfect Q)
     rw [hJbot] at hle

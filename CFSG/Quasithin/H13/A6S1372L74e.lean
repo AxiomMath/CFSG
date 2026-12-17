@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S1372L74b
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.H13.A6S1372Fourteen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,26 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.LieType.BorelTits
 namespace A6L74
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_pCoreOf_iff {H : Subgroup G} (x : ↥H) :
-    (x : G) ∈ pCoreOf 2 H ↔ x ∈ CFSG.pCore 2 ↥H := CFSG.mem_openPCoreOf_iff x
-
-omit [Finite G] in
-theorem le_normalizer_map_of_normal {H : Subgroup G} {N : Subgroup ↥H} (hN : N.Normal) :
-    H ≤ Subgroup.normalizer ((N.map H.subtype : Subgroup G) : Set G) := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨⟨h, hh⟩ * y * ⟨h, hh⟩⁻¹, hN.conj_mem y hy _, rfl⟩
-  · rintro ⟨y, hy, hyx⟩
-    refine ⟨⟨h, hh⟩⁻¹ * y * ⟨h, hh⟩⁻¹⁻¹, hN.conj_mem y hy _, ?_⟩
-    have hyx' : (y : G) = h * x * h⁻¹ := hyx
-    show h⁻¹ * (y : G) * h⁻¹⁻¹ = x
-    rw [hyx']
-    group
 
 theorem exists_comp_or_odd_of_le {H C : Subgroup G} (hQC : pCoreOf 2 H ≤ C) (hCH : C ≤ H)
     (hHC : H ≤ Subgroup.normalizer (C : Set G)) (hCQ : ¬ C ≤ pCoreOf 2 H) :
@@ -49,7 +30,7 @@ theorem exists_comp_or_odd_of_le {H C : Subgroup G} (hQC : pCoreOf 2 H ≤ C) (h
   set π : ↥H →* ↥H ⧸ P := QuotientGroup.mk' P with hπ
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective P
   have hker : ∀ x : ↥H, π x = 1 ↔ (x : G) ∈ pCoreOf 2 H := fun x => by
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCoreOf_iff]
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
   have hmodC : ∀ x : ↥H, ∀ y : ↥H, (y : G) ∈ C → π y = π x → (x : G) ∈ C := by
     intro x y hy hxy
     have h1 : π (y⁻¹ * x) = 1 := by rw [map_mul, map_inv, hxy, inv_mul_cancel]
@@ -88,14 +69,14 @@ theorem exists_comp_or_odd_of_le {H C : Subgroup G} (hQC : pCoreOf 2 H ≤ C) (h
   ·
     left
     have hKsub : IsSubnormal Kbar (⊤ : Subgroup (↥H ⧸ P)) :=
-      A3.subnormal_trans hK.2.1 (A3.subnormal_of_normal le_top
+      LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hK.2.1 (A3.subnormal_of_normal le_top
         ((Subgroup.normal_subgroupOf_iff_le_normalizer le_top).mpr hXC))
     have hKc : Kbar ∈ cComp (⊤ : Subgroup (↥H ⧸ P)) :=
       A6Fourteen.mem_cComp_of_isComponentOf ⟨le_top, hKsub, hK.2.2⟩
     have hKc' : Kbar ∈ cComp ((⊤ : Subgroup ↥H).map π) := by
       rwa [Subgroup.map_top_of_surjective π hπs]
     obtain ⟨K₀, hK₀, hK₀map⟩ := LocDbl.map_surjOn_cComp π hsolv ⊤ hKc'
-    have hK₀H := LocDbl.map_mem_cComp_of_ker H.subtype
+    have hK₀H := NQTerm.map_mem_cComp_of_isSolvable_ker H.subtype
       (LocDbl.isSolvable_ker_of_injective _ H.subtype_injective) hK₀
     rw [← MonoidHom.range_eq_map, Subgroup.range_subtype] at hK₀H
     refine ⟨K₀.map H.subtype, hK₀H, ?_, ?_⟩
@@ -123,7 +104,7 @@ theorem exists_comp_or_odd_of_le {H C : Subgroup G} (hQC : pCoreOf 2 H ≤ C) (h
       exact hmodC x y hy hyx
     · have hNn : Nbar.Normal :=
         ⟨fun n hn g => (Subgroup.mem_normalizer_iff.mp (hXN (Subgroup.mem_top g)) n).mp hn⟩
-      exact le_normalizer_map_of_normal (hNn.comap π)
+      exact le_normalizer_map_subtype_of_normal (hNn.comap π)
     · intro hle
       apply hN1
       rw [eq_bot_iff]

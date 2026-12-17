@@ -130,3 +130,20 @@ theorem closure_eq_top_of_mem {Γ : Set Gmat} {gens : Array (List Native.Gen)}
   exact Subgroup.closure_mono (by rintro _ ⟨i, rfl⟩; exact hΓ i)
 
 end CFSG.AGLEmbedding.Norton
+
+end
+
+namespace CFSG.AGLEmbedding.Norton.MON11_13
+open CFSG.Monster
+open CFSG.Monster.AxisCount
+open CFSG.Monster.Generated
+open CFSG.YGroups.Y443Native
+open CFSG.AGLEmbedding.Norton
+open CFSG.AGLEmbedding.Norton.MON5_7
+
+public theorem gw_eq_of_agreeC
+    {w₁ w₂ : List Native.Gen}
+    (h : agreeC (Native.mkCtx ()) (aV ()) (bV ()) (wV ()) w₁ w₂ = true) : gw w₁ = gw w₂ :=
+  agree_sound (by rwa [agreeC_eq] at h)
+
+end CFSG.AGLEmbedding.Norton.MON11_13

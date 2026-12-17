@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.A7Coordinates
 public import CFSG.Quasithin.H13.A7Hyperplane
 public import CFSG.Quasithin.H13.FiveMenu
 public import CFSG.Quasithin.Vol2.Ch12Sec2Setting
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -29,13 +31,13 @@ theorem card_supp7 (w : Fin 7 → ZMod 2) : (supp7 w).card = hammingNorm w := by
   congr 1
   ext i
   simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-  rcases zmodTwo_eq_zero_or_one (w i) with h | h <;> simp [h]
+  rcases zmod2_cases (w i) with h | h <;> simp [h]
 
 theorem eq_of_supp7_eq {w w' : Fin 7 → ZMod 2} (h : supp7 w = supp7 w') : w = w' := by
   funext i
   have hi : w i = 1 ↔ w' i = 1 := by rw [← mem_supp7, ← mem_supp7, h]
-  rcases zmodTwo_eq_zero_or_one (w i) with h1 | h1 <;>
-    rcases zmodTwo_eq_zero_or_one (w' i) with h2 | h2
+  rcases zmod2_cases (w i) with h1 | h1 <;>
+    rcases zmod2_cases (w' i) with h2 | h2
   · rw [h1, h2]
   · exact absurd (hi.2 h2) (by rw [h1]; decide)
   · exact absurd (hi.1 h1) (by rw [h2]; decide)
@@ -86,7 +88,7 @@ theorem add_permAct7_threeCycle {w : Fin 7 → ZMod 2} {a b e : Fin 7} (hab : a 
       Pi.single_eq_of_ne (Ne.symm hae), Pi.single_eq_same]
   · rw [swap_apply_of_ne_of_ne hia hib, swap_apply_of_ne_of_ne hib hie,
       Pi.single_eq_of_ne hia, Pi.single_eq_of_ne hie]
-    rcases zmodTwo_eq_zero_or_one (w i) with h | h
+    rcases zmod2_cases (w i) with h | h
     · rw [h]
     · rw [h]
       decide
@@ -132,7 +134,7 @@ theorem even_hammingNorm_of_mem_evenWeight {x : Fin 7 → ZMod 2} (hx : x ∈ ev
   have hpar : (((supp7 x).card : ℕ) : ZMod 2) = 0 := by
     rw [← hx']
     have h1 : ∀ i, x i = if x i = 1 then (1 : ZMod 2) else 0 := fun i => by
-      rcases zmodTwo_eq_zero_or_one (x i) with h | h <;> simp [h]
+      rcases zmod2_cases (x i) with h | h <;> simp [h]
     conv_rhs => rw [Finset.sum_congr rfl (fun i _ => h1 i)]
     rw [Finset.sum_boole]
     rfl
@@ -157,7 +159,7 @@ theorem evenWeight7_irreducible (W : Submodule (ZMod 2) (Fin 7 → ZMod 2))
     intro h0
     apply hw0
     funext i
-    rcases zmodTwo_eq_zero_or_one (w i) with h | h
+    rcases zmod2_cases (w i) with h | h
     · exact h
     · exfalso
       have : i ∈ S := mem_supp7.2 h
@@ -182,7 +184,7 @@ theorem evenWeight7_irreducible (W : Submodule (ZMod 2) (Fin 7 → ZMod 2))
   have hwa : w a = 1 := mem_supp7.1 ha
   have hwb : w b = 1 := mem_supp7.1 hb
   have hwe : w e = 0 := by
-    rcases zmodTwo_eq_zero_or_one (w e) with h | h
+    rcases zmod2_cases (w e) with h | h
     · exact h
     · exact absurd (mem_supp7.2 h) he
   have hbe : b ≠ e := fun h => he (h ▸ hb)
@@ -364,7 +366,7 @@ theorem eq_bot_of_isPGroup_of_normal_alternating {N : Subgroup (Perm (Fin 7))}
         h ▸ mem_top _
       exact this
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (hN2.to_le hle)
-    rw [coord_card_alternating_seven] at hk
+    rw [card_alt7] at hk
     have h3 : 3 ∣ 2 ^ k := hk ▸ (by decide : 3 ∣ 2520)
     have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
     omega
@@ -500,7 +502,7 @@ theorem A7NatConfig.hyp1223 [Finite G] (h : A7NatConfig T L V ψ) (hs : IsSimple
   nonabelian := hnab
   qtke := hQTKE
   sylow := hT
-  notAlt := fun h' => hex (qt13Excluded_of_alt12_2_2 h')
+  notAlt := fun h' => hex (Hyp14310One.qt13Excluded_of_alt h')
   maximal := hmax
   faithful := hf
   quasisimple := hq

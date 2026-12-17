@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019Triv
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267Trans
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019Facts
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,17 +15,12 @@ open scoped commutatorElement
 
 section RelIndex
 
-theorem relIndex_mul_card_of_le {Ω : Type*} [Group Ω] {C D : Subgroup Ω} (h : C ≤ D) :
-    C.relIndex D * Nat.card C = Nat.card D := by
-  have := Subgroup.relIndex_mul_card (H := C) (K := D)
-  rwa [inf_eq_left.2 h] at this
-
 theorem relIndex_eq_of_card {Ω Ω' : Type*} [Group Ω] [Group Ω'] [Finite Ω] [Finite Ω']
     {C D : Subgroup Ω} {C' D' : Subgroup Ω'} (h : C ≤ D) (h' : C' ≤ D')
     (hC : Nat.card C' = Nat.card C) (hD : Nat.card D' = Nat.card D) :
     C'.relIndex D' = C.relIndex D := by
-  have h1 := relIndex_mul_card_of_le h
-  have h2 := relIndex_mul_card_of_le h'
+  have h1 := relIndex_mul_natCard h
+  have h2 := relIndex_mul_natCard h'
   rw [hC, hD] at h2
   have hpos : 0 < Nat.card C := Nat.card_pos
   exact Nat.eq_of_mul_eq_mul_right hpos (h2.trans h1.symm)
@@ -76,7 +72,7 @@ theorem s2019OmegaLE_of_omega {p : ℕ} (hp : p.Prime) {S B D J : Subgroup Ω}
       ∀ T : Subgroup Ω, T ≤ S → IsPGroup 2 T → J ≤ Subgroup.normalizer (T : Set Ω) →
         ⁅T, J⁆ = ⊥ := by
   intro hC hDB hCD hrel hD hJ hBJ hcm T hTS hT2 hJT
-  have hDp : IsPGroup p D := (isPGroup_of_isElemAbelian hBel).to_le hDB
+  have hDp : IsPGroup p D := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBel).to_le hDB
   rcases relIndex_eq_one_or_eq_prime hp hDp hrel with h1 | h1
   · have hDC : D ≤ B ⊓ centModSubgroup p S := Subgroup.relIndex_eq_one.1 h1
     have hJS : J = S := eq_of_glaPComponent_of_le_centMod hSq hSp (hDC.trans inf_le_right) hJ

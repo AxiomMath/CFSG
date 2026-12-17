@@ -35,7 +35,7 @@ theorem exists_unique_e16_of_card_sixtyfour {P : Subgroup (Perm (Fin 8))}
       rw [nat_card_alternatingGroup]
       simp [Nat.factorial]
     have h : (20160 : ℕ) = 2 ^ 6 * 315 := by norm_num
-    rw [hK, h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [hK, h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   obtain ⟨g, -, hg⟩ := exists_mem_map_conj_le_of_card_eq (p := 2) hPA hEsA

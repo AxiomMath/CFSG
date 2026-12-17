@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingEvenAction
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingEvenFaithful
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingEvenField
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingEvenCenter
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -108,7 +111,7 @@ theorem forall_comm_mem_center_of_mul_left {U Y : Subgroup G} {y y' : G}
   have e : y * a * y⁻¹ * a⁻¹ =
       (y * (y' * a * y'⁻¹ * a⁻¹) * y⁻¹)⁻¹ * (y * y' * a * (y * y')⁻¹ * a⁻¹) := by group
   rw [e]
-  exact mul_mem (inv_mem (conj_mem_center_of_mem_normalizer hy (h' a ha))) (h a ha)
+  exact mul_mem (inv_mem (conj_mem_inf_centralizer_of_mem_normalizer hy (h' a ha))) (h a ha)
 
 theorem forall_comm_mem_center_of_mul_right {U Y : Subgroup G} {y y' : G}
     (hy : y ∈ normalizer (U : Set G))
@@ -119,7 +122,7 @@ theorem forall_comm_mem_center_of_mul_right {U Y : Subgroup G} {y y' : G}
   have e : y' * a * y'⁻¹ * a⁻¹ =
       y⁻¹ * ((y * y' * a * (y * y')⁻¹ * a⁻¹) * (y * a * y⁻¹ * a⁻¹)⁻¹) * y⁻¹⁻¹ := by group
   rw [e]
-  exact conj_mem_center_of_mem_normalizer (inv_mem hy) (mul_mem (h a ha) (inv_mem (h' a ha)))
+  exact conj_mem_inf_centralizer_of_mem_normalizer (inv_mem hy) (mul_mem (h a ha) (inv_mem (h' a ha)))
 
 theorem mem_centralizerModCenter_of_forall {U Y₁ Y₂ : Subgroup G} (hY : Y₁ ⊔ Y₂ = U)
     (hcomm : ∀ a ∈ Y₁, ∀ b ∈ Y₂, a * b = b * a) {y : G} (hyU : y ∈ normalizer (U : Set G))
@@ -127,8 +130,8 @@ theorem mem_centralizerModCenter_of_forall {U Y₁ Y₂ : Subgroup G} (hY : Y₁
     (h₂ : ∀ b ∈ Y₂, y * b * y⁻¹ * b⁻¹ ∈ U ⊓ centralizer (U : Set G)) :
     y ∈ centralizerModCenter U := by
   refine ⟨hyU, fun w hw => ?_⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_eq_of_mem_sup_of_commute hcomm (hY ▸ hw)
-  have haU : a ∈ U := hY ▸ mem_sup_left ha
+  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hcomm (hY ▸ hw)
+  have haU : a ∈ U := hY ▸ Subgroup.mem_sup_left ha
   have e : y * (a * b) * y⁻¹ * (a * b)⁻¹ =
       (y * a * y⁻¹ * a⁻¹) * (a * (y * b * y⁻¹ * b⁻¹) * a⁻¹) := by group
   have h3 : a * (y * b * y⁻¹ * b⁻¹) * a⁻¹ = y * b * y⁻¹ * b⁻¹ := by
@@ -143,9 +146,9 @@ theorem exists_mul_of_comm_mem_center {U Y₁ Y₂ : Subgroup G} (hY : Y₁ ⊔ 
     (hw : w ∈ U) (h : y * w * y⁻¹ * w⁻¹ ∈ U ⊓ centralizer (U : Set G)) :
     ∃ a ∈ Y₁, ∃ b ∈ Y₂, w = a * b ∧ y * a * y⁻¹ * a⁻¹ ∈ U ⊓ centralizer (U : Set G) ∧
       y * b * y⁻¹ * b⁻¹ ∈ U ⊓ centralizer (U : Set G) := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_eq_of_mem_sup_of_commute hcomm (hY ▸ hw)
-  have haU : a ∈ U := hY ▸ mem_sup_left ha
-  have hbU : b ∈ U := hY ▸ mem_sup_right hb
+  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hcomm (hY ▸ hw)
+  have haU : a ∈ U := hY ▸ Subgroup.mem_sup_left ha
+  have hbU : b ∈ U := hY ▸ Subgroup.mem_sup_right hb
   have haM : a ∈ U ⊓ centralizer (Y₂ : Set G) :=
     mem_inf.mpr ⟨haU, mem_centralizer_iff.mpr fun b' hb' => (hcomm a ha b' hb').symm⟩
   have hbM : b ∈ U ⊓ centralizer (Y₁ : Set G) :=
@@ -162,7 +165,7 @@ theorem exists_mul_of_comm_mem_center {U Y₁ Y₂ : Subgroup G} (hY : Y₁ ⊔ 
   rw [e] at h
   have hZM : ∀ z ∈ U ⊓ centralizer (U : Set G), z ∈ U ⊓ centralizer (Y₁ : Set G) := fun z hz =>
     mem_inf.mpr ⟨(mem_inf.mp hz).1, centralizer_le (show (Y₁ : Set G) ⊆ U from
-      fun x hx => hY ▸ mem_sup_left hx) (mem_inf.mp hz).2⟩
+      fun x hx => hY ▸ Subgroup.mem_sup_left hx) (mem_inf.mp hz).2⟩
   have h4 : y * a * y⁻¹ * a⁻¹ ∈ U ⊓ centralizer (Y₁ : Set G) := by
     have := mul_mem (hZM _ h) (inv_mem hm₂)
     rwa [mul_inv_cancel_right] at this
@@ -183,14 +186,14 @@ theorem mem_centralizer_of_comm_mem_center {U Y₁ Y₂ : Subgroup G} (hY : Y₁
     (hsw : (U ⊓ centralizer (Y₂ : Set G)).map (MulAut.conj y).toMonoidHom =
       U ⊓ centralizer (Y₁ : Set G)) {a : G} (ha : a ∈ Y₁)
     (h : y * a * y⁻¹ * a⁻¹ ∈ U ⊓ centralizer (U : Set G)) : a ∈ centralizer (Y₁ : Set G) := by
-  have haU : a ∈ U := hY ▸ mem_sup_left ha
+  have haU : a ∈ U := hY ▸ Subgroup.mem_sup_left ha
   have haM : a ∈ U ⊓ centralizer (Y₂ : Set G) :=
     mem_inf.mpr ⟨haU, mem_centralizer_iff.mpr fun b' hb' => (hcomm a ha b' hb').symm⟩
   have h1 : y * a * y⁻¹ ∈ U ⊓ centralizer (Y₁ : Set G) := by
     rw [← hsw]
     exact ⟨a, haM, by simp [MulAut.conj_apply]⟩
   refine mem_centralizer_iff.mpr fun c hc => ?_
-  have hcU : c ∈ U := hY ▸ mem_sup_left hc
+  have hcU : c ∈ U := hY ▸ Subgroup.mem_sup_left hc
   have h2 : c * (y * a * y⁻¹) = (y * a * y⁻¹) * c := mem_centralizer_iff.mp (mem_inf.mp h1).2 c hc
   have h3 : c * (y * a * y⁻¹ * a⁻¹) = (y * a * y⁻¹ * a⁻¹) * c :=
     mem_centralizer_iff.mp (mem_inf.mp h).2 c hcU
@@ -256,7 +259,7 @@ theorem forall_comm_mem_center_inv_mul_of_not {E : Type*} [Field E] [CharP E 2] 
             (y' * (y * a * y⁻¹ * a⁻¹) * y'⁻¹ * (y * a * y⁻¹ * a⁻¹)⁻¹) *
               (y * a * y⁻¹ * a'⁻¹) := by group
       rw [e]
-      exact mul_mem (mul_mem (inv_mem (conj_mem_center_of_mem_normalizer (hU'U hy') h1)) h2) h1
+      exact mul_mem (mul_mem (inv_mem (conj_mem_inf_centralizer_of_mem_normalizer (hU'U hy') h1)) h2) h1
     have h4 := (hφ' _ hcY _ hcY).mp h3
     rw [hcu] at h4
     exact h4.symm
@@ -268,7 +271,7 @@ theorem forall_comm_mem_center_inv_mul_of_not {E : Type*} [Field E] [CharP E 2] 
   have e : y⁻¹ * y' * a * (y⁻¹ * y')⁻¹ * a⁻¹ =
       y⁻¹ * ((y' * a * y'⁻¹ * a'⁻¹) * (y * a * y⁻¹ * a'⁻¹)⁻¹) * y⁻¹⁻¹ := by group
   rw [e]
-  exact conj_mem_center_of_mem_normalizer (inv_mem (hU'U hy)) (mul_mem h2 (inv_mem h1))
+  exact conj_mem_inf_centralizer_of_mem_normalizer (inv_mem (hU'U hy)) (mul_mem h2 (inv_mem h1))
 
 theorem card_inf_commCenterSubgroup_le_of_not {E : Type*} [Field E] [CharP E 2] [Finite E]
     {σ : E →+* E} {q : ℕ} (hσq : ∀ x, σ x = x ^ q) (hE : Nat.card E = q ^ 2)

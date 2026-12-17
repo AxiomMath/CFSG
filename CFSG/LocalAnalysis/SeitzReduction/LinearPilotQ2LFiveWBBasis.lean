@@ -5,6 +5,8 @@ public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.Algebra.Module.ZMod
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWOne
 import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -111,7 +113,7 @@ theorem exists_elemBasis (hV : Nat.card V = 2 ^ m) (h2 : ∀ v ∈ V, v * v = 1)
     Nonempty (ElemBasis V m) := by
   let _ : CommGroup V :=
     { (inferInstance : Group V) with
-      mul_comm := fun a b => Subtype.ext (mul_comm_of_forall_mul_self_eq_one h2 a.2 b.2) }
+      mul_comm := fun a b => Subtype.ext (comm_of_sq h2 a.2 b.2) }
   let _ : Module (ZMod 2) (Additive V) := AddCommGroup.zmodModule (n := 2) fun x => by
     rw [two_nsmul]
     exact congrArg Additive.ofMul (Subtype.ext (h2 _ x.toMul.2))
@@ -132,21 +134,6 @@ theorem exists_elemBasis (hV : Nat.card V = 2 ^ m) (h2 : ∀ v ∈ V, v * v = 1)
              rw [LinearEquiv.apply_symm_apply]
              rfl⟩ }⟩
 
-theorem exists_linearEquiv_apply_eq_of_ne_zero {K E : Type*} [Field K] [AddCommGroup E]
-    [Module K E] [FiniteDimensional K E] {x y : E} (hx : x ≠ 0) (hy : y ≠ 0) :
-    ∃ g : E ≃ₗ[K] E, g x = y := by
-  let f := (LinearEquiv.toSpanNonzeroSingleton K E x hx).symm.trans
-    (LinearEquiv.toSpanNonzeroSingleton K E y hy)
-  obtain ⟨g, hg⟩ := Submodule.exists_linearEquiv_restrict_eq f
-  refine ⟨g, ?_⟩
-  have h1 : (LinearEquiv.toSpanNonzeroSingleton K E x hx).symm
-      ⟨x, Submodule.mem_span_singleton_self x⟩ = 1 := by
-    rw [LinearEquiv.symm_apply_eq, LinearEquiv.toSpanNonzeroSingleton_apply]
-    simp
-  have h2 := hg ⟨x, Submodule.mem_span_singleton_self x⟩
-  rw [← h2]
-  simp only [f, LinearEquiv.trans_apply, h1, LinearEquiv.toSpanNonzeroSingleton_apply, one_smul]
-
 theorem exists_mulEquiv_apply_eq (hV : Nat.card V = 2 ^ m) (h2 : ∀ v ∈ V, v * v = 1) {v w : G}
     (hv : v ∈ V) (hw : w ∈ V) (hv1 : v ≠ 1) (hw1 : w ≠ 1) :
     ∃ f : V ≃* V, ((f ⟨v, hv⟩ : V) : G) = w := by
@@ -155,7 +142,7 @@ theorem exists_mulEquiv_apply_eq (hV : Nat.card V = 2 ^ m) (h2 : ∀ v ∈ V, v 
   obtain ⟨y, rfl⟩ := b.exists_eq hw
   have hx : x ≠ 0 := fun h => hv1 (b.eq_one_iff.2 h)
   have hy : y ≠ 0 := fun h => hw1 (b.eq_one_iff.2 h)
-  obtain ⟨g, hg⟩ := exists_linearEquiv_apply_eq_of_ne_zero (K := ZMod 2) hx hy
+  obtain ⟨g, hg⟩ := exists_linearEquiv_apply_eq_of_ne (F := ZMod 2) hx hy
   refine ⟨b.autOfAddEquiv g.toAddEquiv, ?_⟩
   rw [b.autOfAddEquiv_apply]
   exact congrArg b hg

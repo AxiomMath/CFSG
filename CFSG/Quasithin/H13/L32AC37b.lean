@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L32AC37a
 public import CFSG.Quasithin.H13.L32A702b
 public import CFSG.Quasithin.H13.L32AC50d
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -59,7 +61,7 @@ theorem inf_g1_le_l1_sup_T [IsMulCommutative ↥V] (S : Setting147 G T L V H)
     Subgroup.inf_normalizer_le_normalizer_inf ⟨S14.TL ht, Subgroup.le_normalizer (S14.T_V1 ht)⟩
   have hsyl : IsSylowTwoOf (T ⊓ (L ⊓ A6.g1 T V)) (L ⊓ A6.g1 T V) :=
     A4.isSylowTwoOf_inf_normal
-      (isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow
+      (isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow
         (le_sup_right : T ≤ (L ⊓ A6.g1 T V) ⊔ T))
       le_sup_left (sup_le Subgroup.le_normalizer hTX)
   exact (oTwoUpper_sup_of_sylow hsyl).ge.trans (sup_le_sup le_rfl inf_le_left)
@@ -83,7 +85,7 @@ theorem conjClosure_le_oTwoUpper (S : Setting147 G T L V H)
   have hsyl : IsSylowTwoOf (T ⊓ centralizerMod (fsuV1 T V) H V₂)
       (centralizerMod (fsuV1 T V) H V₂) :=
     A4.isSylowTwoOf_inf_normal
-      (isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow
+      (isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow
         (le_sup_right : T ≤ centralizerMod (fsuV1 T V) H V₂ ⊔ T))
       le_sup_left (sup_le Subgroup.le_normalizer hTC)
   have hN : T ⊓ centralizerMod (fsuV1 T V) H V₂ ≤
@@ -119,7 +121,7 @@ theorem conj_mem_of_L2 (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stm
       rw [e]
       exact mul_mem hl this
     · have h1 : l * x * l⁻¹ ∈ Subgroup.centralizer (V₂ : Set G) :=
-        (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer' hlN) x).mp hxC
+        (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer hlN) x).mp hxC
       exact mul_mem h1 (inv_mem hxC)
   have hTH : T ≤ H := le_sup_right.trans S.hz.1.1
   have hcx : l * x * l⁻¹ * x⁻¹ * x ∈ H := mul_mem (hTH hc) hxH
@@ -166,6 +168,6 @@ theorem lemma14_7_37_one_of (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A
     rw [Subgroup.card_bot, S14.card_V] at h1
     omega
   exact S.hz.2.2 (hHN.trans
-    (normalizer_le_normalizer_L S.hyp (stmt13_3_2_two_of h1332) hP1 hP2 hLN))
+    (normalizer_le_normalizer_L S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hP1 hP2 hLN))
 
 end CFSG.Quasithin.H13.L32A.C

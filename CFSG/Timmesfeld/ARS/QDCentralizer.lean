@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.ARS.QDCenter
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -123,7 +125,7 @@ theorem conjSub_mem_cmSet_of_special {A C : Subgroup G} (hA : A ∈ cmSet R D) (
       conjSub X g ∈ centralSet R D := fun g hg X hX => conjSub_mem_centralSet hR (hΔN hg) hX
   have hΔcomm : ∀ X ∈ centralSet R D, ∀ Y ∈ centralSet R D, Special R X Y →
       ⁅X, Y⁆ ∈ centralSet R D := fun X hX Y hY hXY =>
-    ⟨hXY.1, commuting_iff_le_centralizer.2 (commutator_le_of_le
+    ⟨hXY.1, commuting_iff_le_centralizer.2 (commutator_le_of_le1424
       (commuting_iff_le_centralizer.1 hX.2) (commuting_iff_le_centralizer.1 hY.2))⟩
   have hBo := exists_opposite_of_notMem_isolatedSet hBc
     (notMem_isolatedSet_of_mem_cmSet hR hiso hnd hΩ hD hB)

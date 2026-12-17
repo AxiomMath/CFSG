@@ -9,6 +9,7 @@ public import CFSG.LieType.SpecialLinear.TypeLabel.StagePeriod
 public import CFSG.LieType.SpecialLinear.TypeLabel.Rotation
 public import CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.EndFieldModel
 public import CFSG.ClassicalInvolution.ModelFacts.ChevAutTorusNum
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -101,7 +102,7 @@ theorem stage_pm6_false (hq : 4 ≤ Fintype.card F)
     by_cases h : ε r = ∅
     · exact Or.inl h
     · right
-      have hne : (ε r).Nonempty := Finset.nonempty_iff_ne_empty.mpr h
+      have hne : (ε r).Nonempty := Finset.ne_empty_iff_nonempty.mp h
       obtain ⟨j, hj⟩ := hne
       have hj3 : j = 3 := by
         simpa using hsub3 r hj
@@ -118,7 +119,8 @@ theorem stage_pm6_false (hq : 4 ≤ Fintype.card F)
   have hh1 : 1 ≤ h := by
     obtain ⟨r, hr⟩ := hsupp
     simp only [h]
-    exact Finset.card_pos.mpr ⟨r, by simp [hr]⟩
+    exact Finset.card_pos.mpr ⟨r, by
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]; exact hr⟩
   have hbdeg3 : ∀ p : Fin f × Fin 6, bdeg ε p = 3 ↔ p.2 = 3 ∧ p.2 ∈ ε p.1 := by
     intro p
     rw [bdeg]
@@ -224,7 +226,7 @@ theorem stage_pm6_false (hq : 4 ≤ Fintype.card F)
       ext v
       simp [ρm]
     rw [hsub]
-    rfl
+    exact Matrix.finrank_range_mulVecLin _
   have hgu : ∀ u : SpecialLinearGroup (Fin 6) F, u * u = 1 →
       (u : Matrix (Fin 6) (Fin 6) F) * (u : Matrix (Fin 6) (Fin 6) F) = 1 := by
     intro u hu

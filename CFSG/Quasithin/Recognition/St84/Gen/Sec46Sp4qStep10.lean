@@ -104,20 +104,10 @@ theorem CaseBGen.D_le_Q_adj (B : X.CaseBGen) (h8 : X.CaseBStep8) {i : ℤ} (hi :
       (by simpa using hgo)
     exact le_inf (by simpa using hj) ho
 
-private theorem s46sp4q_isElemAbelian_of_sq {D : Subgroup G} (hsq : ∀ x ∈ D, x ^ 2 = 1) :
-    IsElemAbelian 2 D := by
-  have hinv : ∀ x ∈ D, x⁻¹ = x := fun x hx =>
-    inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hsq x hx)
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, hsq⟩
-  show (a : G) * b = b * a
-  calc (a : G) * b = ((b : G) * a)⁻¹ := by
-        rw [mul_inv_rev, hinv a a.2, hinv b b.2]
-    _ = b * a := hinv _ (mul_mem b.2 a.2)
-
 theorem CaseBGen.D_elem (B : X.CaseBGen) (h8 : X.CaseBStep8) {i : ℤ} (hi : i = 0 ∨ i = 1) :
     IsElemAbelian 2 (X.Q i ⊓ Subgroup.centralizer (X.Ki i : Set G)) := by
   have hadj := B.D_le_Q_adj h8 hi
-  refine s46sp4q_isElemAbelian_of_sq fun x hx => ?_
+  refine H13.Lem3331.isElemAbelian_of_sq_eq_one fun x hx => ?_
   have hx2 : x ^ 2 ∈ X.Q i ⊓ Subgroup.centralizer (X.Ki i : Set G) := pow_mem hx 2
   have hQi : x ^ 2 ∈ X.Q i := (Subgroup.mem_inf.mp hx2).1
   have hadj2 := Subgroup.mem_inf.mp (hadj hx2)

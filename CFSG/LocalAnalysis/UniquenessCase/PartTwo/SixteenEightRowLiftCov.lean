@@ -12,7 +12,7 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem s16g_preBarSub_mono {M V₀ V : Subgroup G} {hV : IsElemAbelian 2 V}
+public theorem s16g_preBarSub_mono {M V₀ V : Subgroup G} {hV : IsElemAbelian 2 V}
     {Xbar Ybar : Subgroup (MulAut (Vtil V₀ V hV))} (h : Xbar ≤ Ybar) :
     preBarSub M V₀ V hV Xbar ≤ preBarSub M V₀ V hV Ybar := by
   unfold preBarSub

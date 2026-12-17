@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
 public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -22,53 +23,30 @@ private theorem ggSL9_exp_neg_mul_eq (e : ZMod 3) :
     2 ^ e.val * 2 ^ (-e).val = 1 ∨ 2 ^ e.val * 2 ^ (-e).val = 8 := by
   fin_cases e <;> decide
 
-private theorem ggSL9_pow_exp_mul (x : GaloisField 2 3) (e : ZMod 3) :
-    (x ^ 2 ^ e.val) ^ 2 ^ (-e).val = x := by
-  rw [← pow_mul]
-  rcases ggSL9_exp_neg_mul_eq e with h | h
-  · rw [h, pow_one]
-  · rw [h, ggSL9_pow_eight]
-
 private theorem ggSL9_exp_neg_mul_eq' (e : ZMod 3) :
     2 ^ (-e).val * 2 ^ e.val = 1 ∨ 2 ^ (-e).val * 2 ^ e.val = 8 := by
   fin_cases e <;> decide
 
-private theorem ggSL9_pow_exp_mul' (x : GaloisField 2 3) (e : ZMod 3) :
-    (x ^ 2 ^ (-e).val) ^ 2 ^ e.val = x := by
-  rw [← pow_mul]
-  rcases ggSL9_exp_neg_mul_eq' e with h | h
-  · rw [h, pow_one]
-  · rw [h, ggSL9_pow_eight]
-
 private theorem ggSL9_add_self_cancel (x y : GaloisField 2 3) : x + (y + x) = y := by
   rw [add_comm y x, ← add_assoc, CharTwo.add_self_eq_zero, zero_add]
-
-private theorem ggSL9_zmod_two_pow_val (e : ZMod 3) :
-    ((2 : ZMod 7) ^ e.val).val = 2 ^ e.val := by
-  fin_cases e <;> decide
 
 private theorem ggSL9_zmod_two_pow_val_neg (e : ZMod 3) :
     ((2 : ZMod 7) ^ (-e).val).val = 2 ^ (-e).val := by
   fin_cases e <;> decide
 
-private theorem ggSL9Zeta_pow_eq_mod (m : ℕ) :
-    ggSL9Zeta ^ m = ggSL9Zeta ^ (m % 7) := by
-  conv_lhs => rw [← pow_mod_orderOf]
-  rw [orderOf_ggSL9Zeta]
-
 private theorem ggSL9Zeta_pow_val_mul_neg (e : ZMod 3) (x : ZMod 7) :
     ggSL9Zeta ^ (((2 : ZMod 7) ^ (-e).val) * x).val =
       (ggSL9Zeta ^ x.val) ^ 2 ^ (-e).val := by
   rw [← pow_mul, ZMod.val_mul, ggSL9_zmod_two_pow_val_neg]
-  conv_rhs => rw [ggSL9Zeta_pow_eq_mod]
+  conv_rhs => rw [A8Coord.a8tn_zeta_pow_eq_mod]
   congr 1
   exact congrArg (fun n : ℕ => n % 7) (Nat.mul_comm _ _)
 
 private theorem ggSL9Zeta_pow_val_mul_pos (e : ZMod 3) (x : ZMod 7) :
     ggSL9Zeta ^ (((2 : ZMod 7) ^ e.val) * x).val =
       (ggSL9Zeta ^ x.val) ^ 2 ^ e.val := by
-  rw [← pow_mul, ZMod.val_mul, ggSL9_zmod_two_pow_val]
-  conv_rhs => rw [ggSL9Zeta_pow_eq_mod]
+  rw [← pow_mul, ZMod.val_mul, a8tn_zmod_two_pow_val]
+  conv_rhs => rw [A8Coord.a8tn_zeta_pow_eq_mod]
   congr 1
   exact congrArg (fun n : ℕ => n % 7) (Nat.mul_comm _ _)
 
@@ -87,12 +65,6 @@ private theorem ggSL9Zeta_field_pow_val_mul_pos (e : ZMod 3) (x : ZMod 7) :
   rw [← Units.val_pow_eq_pow_val]
   exact congrArg (fun u : (GaloisField 2 3)ˣ => (u : GaloisField 2 3))
     (ggSL9Zeta_pow_val_mul_pos e x)
-
-private theorem ggSL9TorusCoord_apply' (f : Multiplicative (Fin 3 → ZMod 7)) (v : GGSL9V)
-    (i : Fin 3) : ggSL9TorusCoord f v i = ((ggSL9Zeta ^ (toAdd f i).val :
-      (GaloisField 2 3)ˣ) : GaloisField 2 3) * v i := by
-  conv_lhs => rw [show f = ofAdd (toAdd f) from (ofAdd_toAdd f).symm]
-  rw [ggSL9TorusCoord_apply]
 
 private theorem ggSL9Fun_apply_j {i j : Fin 3} (_hij : i ≠ j) (n : ℕ) (μ : GaloisField 2 3)
     (v : GGSL9V) : ggSL9Fun i j n μ v j = v j + μ * v i ^ 2 ^ n := by
@@ -125,7 +97,7 @@ theorem ggSL9W_apply {i j : Fin 3} (hij : i ≠ j) (e : ZMod 3) (v : GGSL9V) (l 
       ggSL9Fun_apply_j hij.symm (-e).val 1 _,
       ggSL9Fun_apply_of_ne e.val 1 _ hij,
       ggSL9Fun_apply_j hij e.val 1 _,
-      ite_eq_left rfl, one_mul, add_pow_char_pow, one_mul, ggSL9_pow_exp_mul]
+      ite_eq_left rfl, one_mul, add_pow_char_pow, one_mul, A8Coord.a8tn_pow_two_cancel]
     exact ggSL9_add_self_cancel (v i) (v j ^ 2 ^ (-e).val)
   · rw [ite_eq_right hli]
     by_cases hlj : l = j
@@ -140,7 +112,7 @@ theorem ggSL9W_apply {i j : Fin 3} (hij : i ≠ j) (e : ZMod 3) (v : GGSL9V) (l 
         ggSL9Fun_apply_j hij e.val 1 _,
         ite_eq_left rfl]
       simp only [one_mul]
-      rw [houter, ggSL9_pow_exp_mul']
+      rw [houter, A8Coord.a8tn_pow_two_cancel']
       exact ggSL9_add_self_cancel (v j + v i ^ 2 ^ e.val) (v i ^ 2 ^ e.val)
     · rw [ggSL9Fun_apply_of_ne e.val 1 _ hlj,
         ggSL9Fun_apply_of_ne (-e).val 1 _ hli,
@@ -159,13 +131,13 @@ theorem ggSL9W_mul_self {i j : Fin 3} (hij : i ≠ j) (e : ZMod 3) :
     rw [ite_eq_right (Ne.symm hij)]
     rw [ite_eq_left trivial]
     rw [hli]
-    exact ggSL9_pow_exp_mul _ e
+    exact A8Coord.a8tn_pow_two_cancel _ e
   · rw [ite_eq_right hli]
     by_cases hlj : l = j
     · rw [ite_eq_left hlj]
       rw [ite_eq_left trivial]
       rw [hlj]
-      exact ggSL9_pow_exp_mul' _ e
+      exact A8Coord.a8tn_pow_two_cancel' _ e
     · rw [ite_eq_right hlj]
       rw [ite_eq_right hli, ite_eq_right hlj]
       rfl
@@ -256,7 +228,7 @@ theorem ggSL9W_conj_torusCoord {i j : Fin 3} (hij : i ≠ j) (e : ZMod 3)
     rw [toAdd_ofAdd]
     rw [hli]
     rw [ggSL9WCoordFun_apply_i]
-    rw [mul_pow, ggSL9_pow_exp_mul, ← ggSL9Zeta_field_pow_val_mul_neg]
+    rw [mul_pow, A8Coord.a8tn_pow_two_cancel, ← ggSL9Zeta_field_pow_val_mul_neg]
   · rw [ite_eq_right hli]
     by_cases hlj : l = j
     · rw [ite_eq_left hlj]
@@ -268,7 +240,7 @@ theorem ggSL9W_conj_torusCoord {i j : Fin 3} (hij : i ≠ j) (e : ZMod 3)
       rw [toAdd_ofAdd]
       rw [hlj]
       rw [ggSL9WCoordFun_apply_j hij e (toAdd f)]
-      rw [mul_pow, ggSL9_pow_exp_mul', ← ggSL9Zeta_field_pow_val_mul_pos]
+      rw [mul_pow, A8Coord.a8tn_pow_two_cancel', ← ggSL9Zeta_field_pow_val_mul_pos]
     · rw [ite_eq_right hlj]
       rw [ggSL9TorusCoord_apply']
       simp only [ggSL9W_apply]
@@ -371,7 +343,7 @@ theorem ggSL9WCoord_inj {i j i' j' : Fin 3} (hij : i < j) (hij' : i' < j') {e e'
   fun l => if l = i then M 0 0 * v i + M 0 1 * v j ^ 2 ^ (-e).val
     else if l = j then (M 1 0 * v i + M 1 1 * v j ^ 2 ^ (-e).val) ^ 2 ^ e.val else v l
 
-private theorem ggSL9BlockFun_apply_i {i j : Fin 3} (e : ZMod 3)
+public theorem ggSL9BlockFun_apply_i {i j : Fin 3} (e : ZMod 3)
     (M : Matrix (Fin 2) (Fin 2) (GaloisField 2 3)) (v : GGSL9V) :
     ggSL9BlockFun i j e M v i = M 0 0 * v i + M 0 1 * v j ^ 2 ^ (-e).val := by
   unfold ggSL9BlockFun
@@ -459,7 +431,7 @@ theorem ggSL9BlockFun_mul {i j : Fin 3} (hij : i ≠ j) (e : ZMod 3)
     rw [ggSL9BlockFun_apply_i e (M * N) v,
       ggSL9BlockFun_apply_i e M (ggSL9BlockFun i j e N v),
       ggSL9BlockFun_apply_i e N v, ggSL9BlockFun_apply_j hij e N v,
-      ggSL9_pow_exp_mul, Matrix.mul_apply, Matrix.mul_apply,
+      A8Coord.a8tn_pow_two_cancel, Matrix.mul_apply, Matrix.mul_apply,
       Fin.sum_univ_two, Fin.sum_univ_two]
     ring
   · by_cases hlj : l = j
@@ -467,7 +439,7 @@ theorem ggSL9BlockFun_mul {i j : Fin 3} (hij : i ≠ j) (e : ZMod 3)
       rw [ggSL9BlockFun_apply_j hij e (M * N) v,
         ggSL9BlockFun_apply_j hij e M (ggSL9BlockFun i j e N v),
         ggSL9BlockFun_apply_i e N v, ggSL9BlockFun_apply_j hij e N v,
-        ggSL9_pow_exp_mul, Matrix.mul_apply, Matrix.mul_apply,
+        A8Coord.a8tn_pow_two_cancel, Matrix.mul_apply, Matrix.mul_apply,
         Fin.sum_univ_two, Fin.sum_univ_two]
       congr 1
       ring
@@ -485,7 +457,7 @@ theorem ggSL9BlockFun_one (i j : Fin 3) (e : ZMod 3) (v : GGSL9V) :
     · have hij : i ≠ j := fun h => hli (hlj.trans h.symm)
       rw [hlj, ggSL9BlockFun_apply_j hij e 1 v]
       simp
-      exact ggSL9_pow_exp_mul' (v j) e
+      exact A8Coord.a8tn_pow_two_cancel' (v j) e
     · rw [ggSL9BlockFun_apply_of_ne e 1 v hli hlj]
 
 @[expose] noncomputable def ggSL9BlockEquiv (i j : Fin 3) (hij : i ≠ j) (e : ZMod 3)
@@ -550,7 +522,7 @@ private theorem ggSL9BlockGL_transvection_01 {i j : Fin 3} (hij : i ≠ j) (e : 
       h00, h01, one_mul]
   · by_cases hlj : l = j
     · rw [hlj, ggSL9BlockFun_apply_j hij e _ v, ggSL9Fun_apply_self hij.symm (-e).val c v,
-        h10, h11, zero_mul, one_mul, zero_add, ggSL9_pow_exp_mul']
+        h10, h11, zero_mul, one_mul, zero_add, A8Coord.a8tn_pow_two_cancel']
     · rw [ggSL9BlockFun_apply_of_ne e _ v hli hlj,
         ggSL9Fun_apply_of_ne (-e).val c v hli]
 
@@ -588,7 +560,7 @@ private theorem ggSL9BlockGL_transvection_10 {i j : Fin 3} (hij : i ≠ j) (e : 
       h00, h01, one_mul, zero_mul, add_zero]
   · by_cases hlj : l = j
     · rw [hlj, ggSL9BlockFun_apply_j hij e _ v, ggSL9Fun_apply_j hij e.val (c ^ 2 ^ e.val) v,
-        h10, h11, one_mul, add_pow_char_pow, mul_pow, ggSL9_pow_exp_mul']
+        h10, h11, one_mul, add_pow_char_pow, mul_pow, A8Coord.a8tn_pow_two_cancel']
       ring
     · rw [ggSL9BlockFun_apply_of_ne e _ v hli hlj,
         ggSL9Fun_apply_of_ne e.val (c ^ 2 ^ e.val) v hlj]
@@ -610,7 +582,7 @@ theorem ggSL9BlockGL_injective {i j : Fin 3} (hij : i ≠ j) (e : ZMod 3) :
     rw [ggSL9BlockFun_single_i_apply_j hij e (M : Matrix (Fin 2) (Fin 2) (GaloisField 2 3)),
       ggSL9BlockFun_single_i_apply_j hij e (N : Matrix (Fin 2) (Fin 2) (GaloisField 2 3))] at hj
     have hj' := congrArg (fun x : GaloisField 2 3 => x ^ 2 ^ (-e).val) hj
-    rwa [ggSL9_pow_exp_mul, ggSL9_pow_exp_mul] at hj'
+    rwa [A8Coord.a8tn_pow_two_cancel, A8Coord.a8tn_pow_two_cancel] at hj'
   have h2 := congrArg (fun g : GGSL9V ≃ₗ[ZMod 2] GGSL9V =>
     g (Pi.single j (1 : GaloisField 2 3))) h
   rw [ggSL9BlockGL_apply, ggSL9BlockGL_apply] at h2
@@ -625,7 +597,7 @@ theorem ggSL9BlockGL_injective {i j : Fin 3} (hij : i ≠ j) (e : ZMod 3) :
     rw [ggSL9BlockFun_single_j_apply_j hij e (M : Matrix (Fin 2) (Fin 2) (GaloisField 2 3)),
       ggSL9BlockFun_single_j_apply_j hij e (N : Matrix (Fin 2) (Fin 2) (GaloisField 2 3))] at hj
     have hj' := congrArg (fun x : GaloisField 2 3 => x ^ 2 ^ (-e).val) hj
-    rwa [ggSL9_pow_exp_mul, ggSL9_pow_exp_mul] at hj'
+    rwa [A8Coord.a8tn_pow_two_cancel, A8Coord.a8tn_pow_two_cancel] at hj'
   apply Units.ext
   apply Matrix.ext
   intro a b
@@ -669,7 +641,7 @@ theorem range_ggSL9BlockGL_comp_toGL {i j : Fin 3} (hij : i ≠ j) (e : ZMod 3) 
         change ggSL9BlockGL i j hij e (Matrix.SpecialLinearGroup.toGL
           (Matrix.SpecialLinearGroup.transvection (show (1 : Fin 2) ≠ 0 by decide)
             (μ ^ 2 ^ (-e).val))) = ggSL9Root i j hij e.val μ
-        rw [ggSL9BlockGL_transvection_10 hij e (μ ^ 2 ^ (-e).val), ggSL9_pow_exp_mul']
+        rw [ggSL9BlockGL_transvection_10 hij e (μ ^ 2 ^ (-e).val), A8Coord.a8tn_pow_two_cancel']
       · obtain ⟨h, μ, rfl⟩ := hx
         refine ⟨Matrix.TransvectionStruct.toSpecialLinearGroup
             ⟨0, 1, (by decide : (0 : Fin 2) ≠ 1), μ⟩, ⟨_, rfl⟩, ?_⟩

@@ -16,14 +16,6 @@ namespace AscTenThree
 variable {G : Type} [Group G] [Finite G] {X S L : Subgroup G}
 
 omit [Finite G] in
-theorem le_centralizer_omegaOneCenterOf_self (Y : Subgroup G) :
-    Y ≤ Subgroup.centralizer (omegaOneCenterOf Y : Set G) := by
-  intro y hy
-  rw [Subgroup.mem_centralizer_iff]
-  intro v hv
-  exact (Subgroup.mem_centralizer_iff.mp (C1GN.omegaOneCenterOf_le_centerOf _ hv).2 y hy).symm
-
-omit [Finite G] in
 theorem le_normalizer_omegaOneCenterOf_twoCore (X : Subgroup G) :
     X ≤ Subgroup.normalizer (omegaOneCenterOf (pCoreOf 2 X) : Set G) :=
   le_normalizer_omegaOneCenterOf_of_le_normalizer

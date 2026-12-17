@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocU3Good
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -183,25 +184,6 @@ theorem bMat_det : D.bMat.det = 1 := by
 end Gauss
 
 omit [Fact p.Prime] [Finite F] [CharP F p] in
-theorem blockMat3_zero (Y : Matrix (Fin 2) (Fin 2) F) :
-    blockMat 3 0 Y = !![Y 0 0, Y 0 1, 0; Y 1 0, Y 1 1, 0; 0, 0, 1] := by
-  ext a b
-  fin_cases a <;> fin_cases b <;> simp [blockMat_apply]
-
-omit [Fact p.Prime] [Finite F] [CharP F p] in
-theorem blockMat3_one (Y : Matrix (Fin 2) (Fin 2) F) :
-    blockMat 3 1 Y = !![1, 0, 0; 0, Y 0 0, Y 0 1; 0, Y 1 0, Y 1 1] := by
-  ext a b
-  fin_cases a <;> fin_cases b <;> simp [blockMat_apply]
-
-omit [Fact p.Prime] [Finite F] [CharP F p] in
-theorem mul_self_fin_two' (M : Matrix (Fin 2) (Fin 2) F) :
-    M * M = (M 0 0 + M 1 1) • M - M.det • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.det_fin_two] <;> ring
-
-omit [Fact p.Prime] [Finite F] [CharP F p] in
 theorem pow_succ_of_sq {M : Matrix (Fin 2) (Fin 2) F} (hM : M * M = (2 : F) • M - 1) (n : ℕ) :
     M ^ (n + 1) = ((n + 1 : ℕ) : F) • M - (n : F) • (1 : Matrix (Fin 2) (Fin 2) F) := by
   induction n with
@@ -248,7 +230,7 @@ theorem trace_bMat : D.bMat 0 0 + D.bMat 1 1 = 2 := by
 
 omit [Fact p.Prime] [Finite F] [CharP F p] in
 theorem bMat_sq : D.bMat * D.bMat = (2 : F) • D.bMat - 1 := by
-  rw [mul_self_fin_two', D.trace_bMat, D.bMat_det, one_smul]
+  rw [sq_fin_two, D.trace_bMat, D.bMat_det, one_smul]
 
 omit [Fact p.Prime] [Finite F] [CharP F p] in
 theorem bMat_pow_seven : D.bMat ^ 7 = 1 := by
@@ -271,13 +253,13 @@ theorem coe_iota0 (y : Su F p f 2) :
     (((blockEmb2 F p f 2 0 y : Su F p f 3) : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
       !![ym y 0 0, ym y 0 1, 0; ym y 1 0, ym y 1 1, 0; 0, 0, 1] := by
   rw [coe_coe_blockEmb2]
-  exact blockMat3_zero _
+  exact ModelFacts.Orth15.ChainL.blockMat_three _
 
 theorem coe_iota1 (y : Su F p f 2) :
     (((blockEmb2 F p f 2 1 y : Su F p f 3) : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
       !![1, 0, 0; 0, ym y 0 0, ym y 0 1; 0, ym y 1 0, ym y 1 1] := by
   rw [coe_coe_blockEmb2]
-  exact blockMat3_one _
+  exact Models.OrthogonalPairs.Triple.blockMat_three_one _
 
 namespace Gauss
 

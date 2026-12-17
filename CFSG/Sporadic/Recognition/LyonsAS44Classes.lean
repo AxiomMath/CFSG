@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.Recognition.LyonsAS44M11
 public import CFSG.Sporadic.Recognition.LyonsAS44Q8
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -26,17 +28,10 @@ variable (S : LyStd ρ x₁ x₂ x₃)
 include S
 
 omit [Finite G] in
-theorem x₁_ne_one : (x₁ : G) ≠ 1 := by
-  intro h
-  have h3 := orderOf_x₁ S
-  rw [h, orderOf_one] at h3
-  exact absurd h3 (by norm_num)
-
-omit [Finite G] in
 theorem ne_one_of_mem_SG {u : G} (hu : u ∈ preimQ (x₁ : G) A ∧ IsConj (x₁ : G) u) : u ≠ 1 := by
   intro h
   rw [h] at hu
-  exact x₁_ne_one S (isConj_one_left.1 hu.2)
+  exact Ly0.x₁_ne_one S (isConj_one_left.1 hu.2)
 
 omit [Finite G] in
 theorem ptOf_eq_iff {u v : G} (hu : u ∈ preimQ (x₁ : G) A ∧ IsConj (x₁ : G) u)
@@ -189,7 +184,7 @@ theorem exists_fourth :
       Nat.card ↥(ptsAG (x₁ : G) A) := by
     rw [D.nat_card_pts S F]
     exact lt_of_le_of_lt Finset.card_le_three (by norm_num)
-  obtain ⟨ω, hω⟩ := exists_notMem _ hlt
+  obtain ⟨ω, hω⟩ := exists_avoid _ hlt
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hω
   obtain ⟨B, hB⟩ := ω
   obtain ⟨w₄, hc, hw, rfl⟩ := mem_deltaIn_iff.1 hB
@@ -263,7 +258,7 @@ theorem exists_third {u v : G} (hu : u ∈ preimQ (x₁ : G) A ∧ IsConj (x₁ 
       Finset ↥(ptsAG (x₁ : G) A)).card < Nat.card ↥(ptsAG (x₁ : G) A) := by
     rw [D.nat_card_pts S F]
     exact lt_of_le_of_lt Finset.card_le_two (by norm_num)
-  obtain ⟨ω, hω⟩ := exists_notMem _ hlt
+  obtain ⟨ω, hω⟩ := exists_avoid _ hlt
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hω
   obtain ⟨B, hB⟩ := ω
   obtain ⟨w, hc, hw, rfl⟩ := mem_deltaIn_iff.1 hB

@@ -25,12 +25,6 @@ section Hom
 
 variable {G : Type} [Group G] [Finite G] {H Q : Subgroup G}
 
-theorem det_one_of_mul {A B : Matrix (Fin 3) (Fin 3) (ZMod 2)} (h : A * B = 1) : A.det = 1 := by
-  have h2 := congrArg Matrix.det h
-  rw [Matrix.det_mul, Matrix.det_one] at h2
-  have key : ∀ x y : ZMod 2, x * y = 1 → x = 1 := by decide
-  exact key _ _ h2
-
 end Hom
 
 end CFSG.KS.S1277Vl

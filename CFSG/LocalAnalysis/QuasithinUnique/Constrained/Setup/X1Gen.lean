@@ -188,3 +188,32 @@ theorem indepList_three {x y z : S} (h : IndepList [x, y, z]) :
 end Indep
 
 end CFSG.QuasithinUnique.Setup.X1
+
+end
+
+namespace CFSG.KC.LQT.Syl.Pf
+open CFSG.QuasithinUnique.Setup.X1
+open CFSG.KC.LQT.Syl
+variable {S : Type*} [Group S]
+
+public theorem commute_subprods {x : S} {l : List S} (h : ∀ y ∈ l, x * y = y * x) :
+    ∀ s ∈ subprods l, x * s = s * x := by
+  induction l with
+  | nil =>
+    intro s hs
+    simp only [subprods, List.mem_singleton] at hs
+    subst hs
+    simp
+  | cons z l ih =>
+    intro s hs
+    simp only [subprods, List.mem_append, List.mem_map] at hs
+    have hl : ∀ y ∈ l, x * y = y * x := fun y hy => h y (List.mem_cons_of_mem z hy)
+    rcases hs with hs | ⟨t, ht, rfl⟩
+    · exact ih hl s hs
+    · calc x * (z * t) = (x * z) * t := (mul_assoc _ _ _).symm
+        _ = (z * x) * t := by rw [h z List.mem_cons_self]
+        _ = z * (x * t) := mul_assoc _ _ _
+        _ = z * (t * x) := by rw [ih hl t ht]
+        _ = z * t * x := (mul_assoc _ _ _).symm
+
+end CFSG.KC.LQT.Syl.Pf

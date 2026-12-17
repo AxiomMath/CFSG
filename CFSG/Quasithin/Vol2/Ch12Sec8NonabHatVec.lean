@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabHatImg
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabTen
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -194,8 +195,8 @@ theorem π_mem_span_of_mem_sup (h : Hyp1281Two G T M L) (D : HatModel T M) {a : 
   have hzV : z ∈ VZ T M := omegaOneCenter_le_VZ T M hzZ
   have hπz : D.π z = 0 := (D.π_eq_zero_iff (VZ_le_uOfL22 T M hzV)).mpr
     (h.omegaOneCenter_le_centerOf_uOfL22 hzZ)
-  obtain ⟨c, hc, v, hv, rfl⟩ := exists_eq_mul_of_mem_sup_of_forall_commute
-    (A := centerOf (uOfL22 T M)) (B := VZ T M)
+  obtain ⟨c, hc, v, hv, rfl⟩ := exists_mul_of_mem_sup'
+    (H := centerOf (uOfL22 T M)) (K := VZ T M)
     (fun c hc v hv => (Subgroup.mem_centralizer_iff.mp hc.2 v (VZ_le_uOfL22 T M hv)).symm) hy
   rw [D.π_mul c hc.1 v (VZ_le_uOfL22 T M hv), (D.π_eq_zero_iff hc.1).mpr hc, zero_add]
   rcases hcases v hv with h1 | h1 | h1 | h1

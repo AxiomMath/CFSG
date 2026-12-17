@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21dStmt
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21a
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -9,23 +12,16 @@ namespace CFSG.LocalAnalysis.RankThreeUC.S15
 
 namespace K21dA6Proof
 
-theorem not_isSolvable_alt6 : ¬ Group.IsSolvable (alternatingGroup (Fin 6)) := by
-  intro h
-  refine Equiv.Perm.not_isSolvable (Fin 6) ?_ (Group.isSolvable_of_ker_le_range
-    (alternatingGroup (Fin 6)).subtype (Equiv.Perm.sign (α := Fin 6)) fun σ hσ => ⟨⟨σ, hσ⟩, rfl⟩)
-  rw [Cardinal.mk_fintype, ← Nat.card_eq_fintype_card]
-  norm_num
-
 end K21dA6Proof
 
 theorem k21dGeomA6_holds : K21dGeomA6 := by
   intro S _ _ ⟨e⟩ U D E hU hUD hDs hED hE hE9 _
   exfalso
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hS : Nat.card S = 360 := (Nat.card_congr e.toEquiv).trans K21aProof.card_alt6
+  have hS : Nat.card S = 360 := (Nat.card_congr e.toEquiv).trans CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hU8 : Nat.card U = 8 := by
     have h := hU.card_eq
-    rw [Subgroup.card_top, hS, K21aProof.factorization_360] at h
+    rw [Subgroup.card_top, hS, factorization_360] at h
     simpa using h
   have hD8 : 8 ∣ Nat.card D := hU8 ▸ Subgroup.card_dvd_of_le hUD
   have hD9 : 9 ∣ Nat.card D := hE9 ▸ Subgroup.card_dvd_of_le hED
@@ -44,7 +40,7 @@ theorem k21dGeomA6_holds : K21dGeomA6 := by
       subst hDtop
       exact Group.isSolvable_of_isSolvable_injective (f := (Subgroup.topEquiv (G := S)).symm.toMonoidHom)
         (Subgroup.topEquiv (G := S)).symm.injective
-    exact K21dA6Proof.not_isSolvable_alt6 (Group.isSolvable_of_isSolvable_injective
+    exact not_isSolvable_alt_six (Group.isSolvable_of_isSolvable_injective
       (f := e.symm.toMonoidHom) e.symm.injective)
 
 end CFSG.LocalAnalysis.RankThreeUC.S15

@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartOne.KF.R6Levi
 public import CFSG.RankThree.PartOne.KFOUT3.KtySUSmall
 public import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.LieType.Universal.Unitary.Clause0
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -272,12 +276,6 @@ section Perfect
 
 variable [Finite K] [CharP K 2] {f : ℕ}
 
-theorem three_pair_ne {f : ℕ} (hf : 2 ≤ f) : ((3 : ℕ), 2 ^ f) ≠ (3, 2) := by
-  intro h
-  have h2 : 2 ^ f = 2 ^ 1 := congrArg Prod.snd h
-  have := Nat.pow_right_injective (le_refl 2) h2
-  omega
-
 theorem isQuasisimple_SU_three (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 2 ≤ f) :
     IsQuasisimple ↥(SU (unitaryInvolution K 2 f) 3) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -303,21 +301,14 @@ theorem isQuasisimple_perfectResidual_centralizer_bA6 (hK : Nat.card K = (2 ^ f)
     IsQuasisimple ↥(inSubgroup perfectResidual (Subgroup.centralizer
       ({bA6 (unitaryInvolution K 2 f) ζ hζ} : Set ↥(SU (unitaryInvolution K 2 f) 5)))) := by
   rw [perfectResidual_centralizer_bA6 hK hf hζ h1 h2]
-  exact isQuasisimple_of_mulEquiv (MonoidHom.ofInjective (su3Emb_injective _))
+  exact LocalCores.isQuasisimple_of_mulEquiv (MonoidHom.ofInjective (su3Emb_injective _))
     (isQuasisimple_SU_three hK hf)
-
-theorem card_center_SU_three (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 2 ≤ f) :
-    Nat.card (Subgroup.center ↥(SU (unitaryInvolution K 2 f) 3)) = Nat.gcd 3 (2 ^ f + 1) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [card_center_mulEquiv (equivStatedSU hK 3),
-    (isQuasisimple_statedSU_of_card hK (n := 3) le_rfl (three_pair_ne hf)).2]
-  exact (CFSG.LinearGroups.unitary_scalar_kernel Nat.prime_two hK (n := 3) (by norm_num)).2.2
 
 theorem not_dvd_card_center_range_su3Emb (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 2 ≤ f) {p : ℕ}
     (hp3 : 3 < p) :
     ¬ p ∣ Nat.card (Subgroup.center ↥((su3Emb (unitaryInvolution K 2 f)).range)) := by
-  rw [← card_center_mulEquiv (MonoidHom.ofInjective (su3Emb_injective (unitaryInvolution K 2 f))),
-    card_center_SU_three hK hf]
+  rw [← card_center_congr (MonoidHom.ofInjective (su3Emb_injective (unitaryInvolution K 2 f))),
+    LieType.Universal.Unitary.card_center_SU_three_of_card hK hf]
   intro h
   have h3 : p ∣ 3 := h.trans (Nat.gcd_dvd_left 3 _)
   have := Nat.le_of_dvd (by norm_num) h3

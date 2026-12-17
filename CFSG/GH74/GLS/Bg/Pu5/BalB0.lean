@@ -103,7 +103,7 @@ theorem bl0s_of : BL0sS := by
       rw [e]
       exact hL
     have hvM : v ∈ L.map Cb.subtype := ⟨v', hRL hv', hv'v⟩
-    exact pPrimeCoreOf_le_of_isPCompIn hM ((mem_cSec_of_mem_zStar_rigidProduct hyz hM).2.2 v hvM)
+    exact Th2.Bal.pPrimeCoreOf_le_of_pCompIn hM ((mem_cSec_of_mem_zStar_rigidProduct hyz hM).2.2 v hvM)
 
 end Solv
 

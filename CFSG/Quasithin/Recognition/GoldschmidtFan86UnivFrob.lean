@@ -21,7 +21,7 @@ theorem exists_normal_five_of_card (hQ : Nat.card Q = 10 ∨ Nat.card Q = 20) :
     · exact ⟨4, Or.inr rfl, by norm_num, by rw [h]⟩
   have hm5 : ¬ 5 ∣ m := by omega
   have hPcard : Nat.card (P : Subgroup Q) = 5 := by
-    rw [P.card_eq_multiplicity, hcard, Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply,
+    rw [P.card_eq_multiplicity, hcard, Nat.factorization_mul (by norm_num) hm0, add_apply,
       Nat.Prime.factorization_self Nat.prime_five, Nat.factorization_eq_zero_of_not_dvd hm5]
     simp
   have hidx : (P : Subgroup Q).index = m := by

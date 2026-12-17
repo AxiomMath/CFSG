@@ -48,6 +48,10 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -74,18 +78,6 @@ theorem sc_pow (u : Kˣ) (n : ℕ) : (sc (u ^ n) : GL (Fin 3) K) = sc u ^ n := m
 
 theorem commute_sc (u : Kˣ) (g : GL (Fin 3) K) : Commute (sc u) g := (mul_sc_comm u g).symm
 
-theorem trace_conj (X W : GL (Fin 3) K) :
-    ((X * W * X⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).trace =
-      (W : Matrix (Fin 3) (Fin 3) K).trace := by
-  calc ((X * W * X⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).trace
-      = (((X * W : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
-          ((X⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)).trace := by rw [Units.val_mul]
-    _ = (((X⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
-          ((X * W : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)).trace := Matrix.trace_mul_comm _ _
-    _ = ((X⁻¹ * (X * W) : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).trace := by
-        simp only [Units.val_mul]
-    _ = (W : Matrix (Fin 3) (Fin 3) K).trace := by rw [inv_mul_cancel_left]
-
 theorem trace_sc_mul (u : Kˣ) (W : GL (Fin 3) K) :
     ((sc u * W : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).trace =
       (u : K) * (W : Matrix (Fin 3) (Fin 3) K).trace := by
@@ -94,7 +86,7 @@ theorem trace_sc_mul (u : Kˣ) (W : GL (Fin 3) K) :
 
 theorem trace_eq_zero_of_conj (X W : GL (Fin 3) K) (u : Kˣ) (hu : u ≠ 1)
     (h : X * W * X⁻¹ = sc u * W) : (W : Matrix (Fin 3) (Fin 3) K).trace = 0 := by
-  have h1 := trace_conj X W
+  have h1 := trace_conj_gl X W
   rw [h, trace_sc_mul] at h1
   have h2 : ((u : K) - 1) * (W : Matrix (Fin 3) (Fin 3) K).trace = 0 := by
     linear_combination h1
@@ -139,34 +131,6 @@ theorem trace_zpow_mul_zpow (hν3 : ν ^ 3 = 1) (hν1 : ν ≠ 1) (hAB : A * B *
     calc B * (A ^ m * B ^ n) * B⁻¹ = (B * A ^ m * B⁻¹) * B ^ n := by group
       _ = sc (ν⁻¹ ^ m) * (A ^ m * B ^ n) := by rw [e1, mul_assoc]
 
-theorem span_eq_top_of_trace_orth (h3 : (3 : K) ≠ 0) {ι : Type} [Fintype ι]
-    (hι : Fintype.card ι = 9) (e : ι → GL (Fin 3) K)
-    (htr : ∀ i j, i ≠ j →
-      ((e i : Matrix (Fin 3) (Fin 3) K) *
-        (((e j)⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)).trace = 0) :
-    Submodule.span K (Set.range fun i => (e i : Matrix (Fin 3) (Fin 3) K)) = ⊤ := by
-  have : Nonempty ι := Fintype.card_pos_iff.1 (by omega)
-  refine LinearIndependent.span_eq_top_of_card_eq_finrank ?_ ?_
-  · rw [Fintype.linearIndependent_iff]
-    intro g hg j
-    have h := congrArg (fun M => (M * (((e j)⁻¹ : GL (Fin 3) K) :
-      Matrix (Fin 3) (Fin 3) K)).trace) hg
-    simp only [Finset.sum_mul, Matrix.trace_sum, smul_mul_assoc, Matrix.trace_smul, zero_mul,
-      Matrix.trace_zero] at h
-    rw [Finset.sum_eq_single j] at h
-    · have h1 : ((e j : Matrix (Fin 3) (Fin 3) K) *
-          (((e j)⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) = 1 := by
-        rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-      rw [h1] at h
-      simp at h
-      exact h.resolve_right h3
-    · intro i _ hij
-      rw [htr i j hij, smul_zero]
-    · intro hj
-      exact absurd (Finset.mem_univ j) hj
-  · rw [hι, Module.finrank_matrix]
-    simp
-
 theorem mem_center_of_commute_span {ι : Type} (e : ι → GL (Fin 3) K)
     (hspan : Submodule.span K (Set.range fun i => (e i : Matrix (Fin 3) (Fin 3) K)) = ⊤)
     (d : GL (Fin 3) K) (hd : ∀ i, d * e i = e i * d) :
@@ -202,7 +166,7 @@ theorem mem_center_of_commute_heis (h3 : (3 : K) ≠ 0) (hν3 : ν ^ 3 = 1) (hν
           (A ^ ((k : ℕ) : ℤ))⁻¹ := by
       simp only [e]
       group
-    rw [hc, trace_conj]
+    rw [hc, trace_conj_gl]
     apply trace_zpow_mul_zpow hν3 hν1 hAB
     rintro ⟨h1, h2⟩
     apply hpq
@@ -234,45 +198,6 @@ theorem mem_center_of_eq_smul_one {g : GL (Fin 3) K} {a : K}
   rw [Matrix.GeneralLinearGroup.coe_scalar, Units.val_mk0, h, Matrix.smul_one_eq_diagonal]
   rfl
 
-theorem trace_eq_zero_of_cube {U : Matrix (Fin 3) (Fin 3) K}
-    (hU3 : U ^ 3 = 1) (hdet : U.det = 1)
-    (hns : ∀ a : K, U ≠ a • (1 : Matrix (Fin 3) (Fin 3) K)) : U.trace = 0 := by
-  have hcp := Matrix.aeval_self_charpoly U
-  have hmon := Matrix.charpoly_monic U
-  have hdeg : U.charpoly.natDegree = 3 := by
-    simp [Matrix.charpoly_natDegree_eq_dim U]
-  have hc3 : U.charpoly.coeff 3 = 1 := by
-    have := hmon.coeff_natDegree
-    rwa [hdeg] at this
-  have hc2 : U.charpoly.coeff 2 = - U.trace := by
-    have := Matrix.trace_eq_neg_charpoly_coeff U
-    simp at this
-    rw [this]; ring
-  have hc0 : U.charpoly.coeff 0 = -1 := by
-    have := Matrix.det_eq_sign_charpoly_coeff U
-    rw [hdet] at this
-    simp at this
-    linear_combination this
-  rw [Polynomial.aeval_eq_sum_range, hdeg] at hcp
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, hc3, hc2, hc0, pow_zero,
-    pow_one, hU3] at hcp
-  have h1 : U.charpoly.coeff 1 • U = U.trace • U ^ 2 := by
-    rw [← sub_eq_zero, ← hcp]
-    module
-  have h2 : U.charpoly.coeff 1 • U ^ 2 = U.trace • (1 : Matrix (Fin 3) (Fin 3) K) := by
-    have := congrArg (U * ·) h1
-    simp only [mul_smul_comm, ← pow_succ', hU3] at this
-    simpa [pow_two] using this
-  have h3 : U.charpoly.coeff 1 • (1 : Matrix (Fin 3) (Fin 3) K) = U.trace • U := by
-    have := congrArg (U * ·) h2
-    simp only [mul_smul_comm, ← pow_succ', hU3, mul_one] at this
-    simpa using this
-  by_contra ht
-  apply hns (U.charpoly.coeff 1 / U.trace)
-  calc U = U.trace⁻¹ • (U.trace • U) := by rw [smul_smul, inv_mul_cancel₀ ht, one_smul]
-    _ = U.trace⁻¹ • (U.charpoly.coeff 1 • (1 : Matrix (Fin 3) (Fin 3) K)) := by rw [h3]
-    _ = _ := by rw [smul_smul, div_eq_inv_mul]
-
 theorem trace_eq_zero_of_cube_of_not_center {g : GL (Fin 3) K} (hg3 : g ^ 3 = 1)
     (hdet : (g : Matrix (Fin 3) (Fin 3) K).det = 1)
     (hns : g ∉ Subgroup.center (GL (Fin 3) K)) : (g : Matrix (Fin 3) (Fin 3) K).trace = 0 := by
@@ -283,26 +208,9 @@ end Order3
 
 section Diag
 
-theorem three_ne_zero_of_cube_root {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) : (3 : K) ≠ 0 := by
-  intro h3
-  apply hτ1
-  have h : (τ - 1) ^ 3 = 0 := by linear_combination hτ - τ * (τ - 1) * h3
-  exact sub_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 h)
-
-theorem cube_root_ne_zero {τ : K} (hτ : τ ^ 3 = 1) : τ ≠ 0 := by
-  rintro rfl
-  simp at hτ
-
-theorem cube_root_sq_ne_one {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) : τ ^ 2 ≠ 1 := by
-  intro h
-  apply hτ1
-  have e : τ ^ 3 = τ * τ ^ 2 := by ring
-  rw [e, h] at hτ
-  simpa using hτ
-
 theorem cube_root_ne_sq {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) : τ ≠ τ ^ 2 := by
   intro h
-  have h0 := cube_root_ne_zero hτ
+  have h0 := ω_ne_zero hτ
   apply hτ1
   have : τ * τ = τ * 1 := by rw [← sq, ← h, mul_one]
   exact mul_left_cancel₀ h0 this
@@ -337,8 +245,8 @@ theorem exists_diagonalizing {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {g : 
     ∃ P : GL (Fin 3) K, ∀ h : GL (Fin 3) K, h * g = g * h →
       ((P⁻¹ * h * P : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
         Matrix.diagonal fun i => ((P⁻¹ * h * P : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) i i := by
-  have h3 := three_ne_zero_of_cube_root hτ hτ1
-  have hτ2 := cube_root_sq_ne_one hτ hτ1
+  have h3 := twThree_ne_zero hτ hτ1
+  have hτ2 := sq_ne_one_of hτ hτ1
   have hττ2 := cube_root_ne_sq hτ hτ1
   have hU3 : (g : Matrix (Fin 3) (Fin 3) K) ^ 3 = 1 := by
     rw [← Units.val_pow_eq_pow_val, hg3, Units.val_one]
@@ -373,7 +281,7 @@ theorem exists_diagonalizing {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {g : 
     refine Module.End.eigenvectors_linearIndependent' (Matrix.toLin' (g : Matrix (Fin 3) (Fin 3) K))
       (fun i : Fin 3 => τ ^ (i : ℕ)) hinj v fun i => ?_
     rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff]
-    exact ⟨by simpa [Matrix.toLin'_apply] using hv i, hv0 i⟩
+    exact ⟨by simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hv i, hv0 i⟩
   let P0 : Matrix (Fin 3) (Fin 3) K := Matrix.of fun r i => v i r
   have hP0 : IsUnit P0 := Matrix.linearIndependent_col_iff_isUnit.1 hli
   let P : GL (Fin 3) K := hP0.unit
@@ -591,7 +499,7 @@ theorem card_le_nine_of_noncomm (hρ : Function.Injective ρ)
     (hℓm : ∀ x, Matrix.ProjGenLinGroup.mk (ℓ x) = ρ x) {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
     (hcomm : ∀ x y : E, x * y = y * x) {a b : E} (hab : ℓ a * ℓ b ≠ ℓ b * ℓ a) :
     Nat.card E ≤ 9 := by
-  have h3 := three_ne_zero_of_cube_root hτ hτ1
+  have h3 := twThree_ne_zero hτ hτ1
   obtain ⟨ν, hν3, hν⟩ := exists_conj_eq_sc hℓd hℓm (hcomm a b)
   have hν1 : ν ≠ 1 := by
     rintro rfl

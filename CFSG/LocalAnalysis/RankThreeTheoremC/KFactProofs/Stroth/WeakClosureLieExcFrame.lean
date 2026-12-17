@@ -43,7 +43,7 @@ theorem exists_untw_frame {τ : Tag} (d : ℕ)
   have hD : D.Φ = Units.map (entrywiseHom Fr) := rfl
   have hd := langDescent_untw (K := K) (L := L) d hτ hFr D hD hp hp3 hperf
   have hK0 : ((Nat.card K : ℕ) : L) = 0 := by
-    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, FiniteField.cast_card_eq_zero K,
+    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, Nat.cast_card_eq_zero K,
       map_zero]
   exact ⟨L, inferInstance, inferInstance, inferInstance, D, Fr, hFr, hD, rfl, rfl, hK0, hd⟩
 

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFourParam
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueRowsSwap
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -84,7 +87,7 @@ theorem nonempty_swapNeighbourParam_levTorus_of_swapRow_of_split (hset : SeitzSe
     rw [sq]
     exact hdata.mul_self
   have hBsup : HasBLift (Kc ⊔ Kc.map (MulAut.conj τ).toMonoidHom) :=
-    hBl _ (F4Pilot.commutator_sup_eq_sup_of_perfect hKp hKτp) (mem_normalizer_sup_map_conj hτ2 Kc)
+    hBl _ (CFSG.commutator_sup_eq_of_perfect hKp hKτp) (mem_normalizer_sup_map_conj hτ2 Kc)
       (F4Pilot.sup_conj_le_commutator_zpowers hKp hcomm)
   have hBK : HasBLift Kc := F4Pilot.HasBLift.mono le_sup_left hBsup
   have hZDb : center Db = ⊥ := by
@@ -188,7 +191,7 @@ theorem nonempty_swapNeighbourParam_levTorus_of_swapRow_of_split (hset : SeitzSe
     have hg't : g' * t' = t' * g' := Subtype.ext (mem_centralizer_iff.1 htC _ (e.symm _).2)
     have hr : Odd (Nat.card Kˣ) := by
       rw [Nat.card_units]
-      exact odd_natCard_sub_one
+      exact odd_card_sub_one_of_charTwo
     have hgr : g' ^ Nat.card Kˣ = 1 := Subtype.ext (by
       change ((e.symm (LinearFlag.proj 4 K (torusDiagSL c)) : L) : G) ^ Nat.card Kˣ = 1
       rw [← Subgroup.coe_pow, ← map_pow, ← map_pow, ← map_pow,

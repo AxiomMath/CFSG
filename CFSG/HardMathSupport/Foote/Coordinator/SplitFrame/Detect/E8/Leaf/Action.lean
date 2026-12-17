@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.E8.LAData
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.CoordProd
+import CFSG.Shared.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.E8.RootData
+import CFSG.Shared.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.Defs
 
 public noncomputable section
 
@@ -29,10 +31,6 @@ theorem mem_Deg1_of_mem_deg1Roots {μ : Fin Tag.E8.rank → ℤ} (hμ : μ ∈ d
     μ ∈ Deg1 .E8 :=
   mem_deg1Roots.1 hμ
 
-theorem add_mem_Deg1 {γ μ : Fin Tag.E8.rank → ℤ} (hγ0 : γ 7 = 0) (hμ1 : μ 7 = 1)
-    (h : IsRoot .E8 (γ + μ)) : γ + μ ∈ Deg1 .E8 :=
-  ⟨h, show (γ + μ) 7 = 1 by simp [hγ0, hμ1]⟩
-
 section Act
 
 variable {K : Type} [Field K]
@@ -56,23 +54,6 @@ theorem actFun_neg (a : (Fin Tag.E8.rank → ℤ) → (Fin Tag.E8.rank → ℤ) 
   funext ν
   simp only [actFun, Pi.neg_apply]
   ring
-
-theorem actFun_single (a : (Fin Tag.E8.rank → ℤ) → (Fin Tag.E8.rank → ℤ) → ℤ)
-    (γ μ : Fin Tag.E8.rank → ℤ) (t c : K) :
-    actFun a γ t (Pi.single μ c : (Fin Tag.E8.rank → ℤ) → K) =
-      (Pi.single μ c : (Fin Tag.E8.rank → ℤ) → K) +
-        (Pi.single (μ + γ) (t * (a γ μ : K) * c) : (Fin Tag.E8.rank → ℤ) → K) := by
-  funext ν
-  simp only [actFun, Pi.add_apply]
-  congr 1
-  by_cases h : ν - γ = μ
-  · have h' : ν = μ + γ := sub_eq_iff_eq_add.1 h
-    subst h'
-    rw [h]
-    simp
-  · have h' : ν ≠ μ + γ := fun e => h (sub_eq_iff_eq_add.2 e)
-    rw [Pi.single_eq_of_ne h, Pi.single_eq_of_ne h']
-    simp
 
 end Act
 
@@ -114,13 +95,13 @@ theorem conj_gen_deg1 {γ μ : Fin Tag.E8.rank → ℤ} (hγ : γ ∈ rootFinset
   obtain ⟨hμr, hμ1⟩ := mem_deg1Roots.1 hμ
   have hγr : IsRoot .E8 γ := mem_rootFinset.1 hγ
   have hμD : μ ∈ Deg1 .E8 := mem_Deg1_of_mem_deg1Roots hμ
-  have hμQ : pinnedX .E8 K μ c ∈ Qθ .E8 K := pinnedX_mem_Qθ_of_mem_Deg1 hμD c
+  have hμQ : pinnedX .E8 K μ c ∈ Qθ .E8 K := TwistedFrame.IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hμD c
   have hμc : heisCoord .E8 K (pinnedX .E8 K μ c) = Pi.single μ c :=
     (heisCoord_spec .E8 K).pinnedX_deg1 μ hμD c
   by_cases h : IsRoot .E8 (γ + μ)
   · have hD : γ + μ ∈ Deg1 .E8 := add_mem_Deg1 hγ0 hμ1 h
     have hP : pinnedX .E8 K (γ + μ) ((commConst .E8 γ μ (1, 1) : K) * t * c) ∈ Qθ .E8 K :=
-      pinnedX_mem_Qθ_of_mem_Deg1 hD _
+      TwistedFrame.IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hD _
     have hconj := conj_of_root hγ0 hμ1 hγr hμr h t c
     have he : t * (aE8 γ μ : K) * c = (commConst .E8 γ μ (1, 1) : K) * t * c := by
       rw [aE8, ite_eq_left (mem_rootFinset.2 h)]
@@ -184,16 +165,6 @@ def actGood (γ : Fin Tag.E8.rank → ℤ) (t : K) : Subgroup (ModGL .E8 K) wher
       exact inv_mem hcq
     · rw [e, heisCoord_inv hcq, hqe, heisCoord_inv hq, actFun_neg]
 
-theorem commute_theta {γ : Fin Tag.E8.rank → ℤ} (hγ : γ ∈ rootFinset .E8) (hγ0 : γ 7 = 0)
-    (t c : K) : Commute (pinnedX .E8 K γ t) (pinnedX .E8 K (highRoot .E8) c) := by
-  obtain ⟨hne, hne'⟩ := theta_ne_of_deg γ hγ (Or.inl hγ0)
-  have hnil : commPairs .E8 theta γ = [] :=
-    List.eq_nil_iff_forall_not_mem.2 fun p hp =>
-      commCandidates_theta_data γ hγ (Or.inl hγ0) p (mem_commPairs.1 hp).1
-        (mem_rootFinset.2 (mem_commPairs.1 hp).2)
-  exact (commute_pinnedX_of_commPairs_nil .E8 K (mem_rootFinset.1 theta_mem)
-    (mem_rootFinset.1 hγ) hne hne' hnil c t).symm
-
 end Main
 
 end ActionAux
@@ -214,7 +185,7 @@ theorem exists_action_data (K : Type) [Field K] :
     · have hαD : α ∈ Deg1 Tag.E8 := h
       have hα1 : α ∈ deg1Roots := mem_deg1Roots.2 hαD
       obtain ⟨hmem, heq⟩ := ActionAux.conj_gen_deg1 hγ hγ0 hα1 t c
-      exact ⟨pinnedX_mem_Qθ_of_mem_Deg1 hαD c, hmem, heq⟩
+      exact ⟨TwistedFrame.IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hαD c, hmem, heq⟩
     · subst h
       have hc := ActionAux.commute_theta hγ hγ0 t c
       have hconj : pinnedX Tag.E8 K γ t * pinnedX Tag.E8 K (highRoot .E8) c *

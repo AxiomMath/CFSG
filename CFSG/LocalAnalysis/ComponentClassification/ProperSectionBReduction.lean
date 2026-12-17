@@ -53,7 +53,7 @@ theorem local_component_normalClosure_simple {C : CFSG.Assembly.GroupProp}
     rw [Subgroup.comap_map_eq_self_of_injective (centralizer ({z} : Set G)).subtype_injective]
     exact (CatalogueBAlternating.pComponent_two_iff L).1 hL
   have hKq : ¬ CFSG.Open.IsQuasisimple (L.map (centralizer ({z} : Set G)).subtype) := fun hq =>
-    hLq (CatalogueBAlternating.quasisimple_iff_native.2 (Components.quasisimple_of_equiv
+    hLq (CatalogueBAlternating.quasisimple_iff_native.2 (Open.IsQuasisimple.of_mulEquiv
       (L.equivMapOfInjective _ (centralizer ({z} : Set G)).subtype_injective) hq))
   have hcover := LocalBNormalGeneration.normalClosure_sup_two_eq_top hsub (zpowers z)
     (L.map (centralizer ({z} : Set G)).subtype) hneZ htwoZ hKle hKtwo hKq hLB
@@ -124,7 +124,7 @@ theorem proper_section_B_failure_simple_unbalanced_reduction_of_schreier
       ¬ CFSG.IsQuasisimple L ∧
       ¬ L.map (centralizer ({z} : Set G)).subtype ≤ TwoComponents.badSubgroup G := by
     have h := hzfail
-    rw [LocalBFailure.badSubgroup_eq_badTwoComponentSubgroup (centralizer ({z} : Set G))] at h
+    rw [BFailureOdd.badSubgroup_eq_badTwoComponentSubgroup (centralizer ({z} : Set G))] at h
     exact BFailureOdd.exists_pComponent_not_le_of_not_badTwo_le h
   refine ⟨hzne, hzfail, hexists, fun L hL hLq hLB D hD =>
     local_component_normalClosure_simple hC hS hK hsub hfree hz L hL hLq hLB hD, ?_⟩

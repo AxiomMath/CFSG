@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.CosetJ.Model
 public import Certificates.Data.HePresCheck
 public import CFSG.Certificates.Kernel.Misc.Coset.PG
 import CFSG.Certificates.Kernel.Spor.CBfsKSound
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -27,16 +28,6 @@ private theorem allN_specM {n : Nat} {p : Nat → Bool} (h : allN n p = true) :
     · exact ih h.2 i hi
     · exact h.1
 
-private theorem allLt_iffM {n : Nat} {p : Nat → Bool} :
-    allLt n p = true ↔ ∀ i < n, p i = true := by
-  unfold allLt
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h i hi
-    exact h ⟨i, hi⟩ (List.mem_finRange _)
-  · intro h i _
-    exact h i i.2
-
 private theorem getL_eqM : ∀ (L : List Nat) (i : Nat), getL L i = L.getD i 0
   | [], _ => rfl
   | h :: _, 0 => by
@@ -56,13 +47,6 @@ private theorem getLL_eqM : ∀ (L : List (List Nat)) (i : Nat), getLL L i = L.g
     change getLL L i = _
     rw [getLL_eqM L i]
     simp
-
-private theorem getD_toListM (a : Array Nat) (i : Nat) : a.toList.getD i 0 = a[i]! := by
-  by_cases h : i < a.size
-  · rw [getElem!_pos a i h, List.getD_eq_getElem _ _ (by simpa using h)]
-    simp
-  · rw [getElem!_neg a i h, List.getD_eq_default _ _ (by simpa using h)]
-    rfl
 
 private theorem getD_mapM (gens : Array (Array Nat)) (g : Nat) :
     (gens.toList.map Array.toList).getD g [] = (gens.getD g #[]).toList := by
@@ -109,7 +93,7 @@ theorem modelCheck_of_modelK {k n : ℕ} {gens : Array (Array ℕ)}
   obtain ⟨h1, h2⟩ := h
   have hG : ∀ g x, getL (getLL (gens.toList.map Array.toList) g) x = (gens.getD g #[])[x]! := by
     intro g x
-    rw [getLL_eqM, getD_mapM, getL_eqM, getD_toListM]
+    rw [getLL_eqM, getD_mapM, getL_eqM, getD_toList]
   have hP : ∀ g < k, ∀ i < n, (gens.getD g #[])[i]! < n ∧
       (I.getD g []).getD ((gens.getD g #[])[i]!) 0 = i := by
     intro g hg i hi

@@ -66,11 +66,11 @@ theorem mem_kernelWeylGroup_of_stabCert_one {S : StabCert3} (hS : S.check e6Cert
     {w : WeylGroup .E6} (hw : w ∈ charStabilizer (triChar (vec3 (τ := .E6) S.vec))) :
     w ∈ kernelWeylGroup (triChar (vec3 (τ := .E6) S.vec)) := by
   obtain ⟨u, hu, hwu⟩ := exists_mul_mem_kernelPosStabilizer hw
-  obtain ⟨t, ht, hrep⟩ := StabCert3.exists_passing_of_mem e6Certificate_check hS hwu
+  obtain ⟨t, ht, hrep⟩ := StabCert3.exists_passing_of_mem CertificateChecks.Batch113.e6Certificate_check hS hwu
   rw [hpass] at ht
   have htr : t = List.range Tag.E6.rank := by simpa using ht
   subst htr
-  have h1 : w * u = 1 := represents_unique hrep (represents_one e6Certificate_check)
+  have h1 : w * u = 1 := represents_unique hrep (represents_one CertificateChecks.Batch113.e6Certificate_check)
   rw [eq_inv_of_mul_eq_one_left h1]
   exact inv_mem hu
 

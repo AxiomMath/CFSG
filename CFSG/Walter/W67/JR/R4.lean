@@ -4,6 +4,10 @@ public import CFSG.Walter.W67.JR.R5
 public import CFSG.Walter.W67.JR.Basic
 public import CFSG.Walter.JRFacts
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -204,7 +208,7 @@ theorem r4_core
     have hd : s.T ⊓ Subgroup.zpowers t₁ = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
-      rcases eq_one_or_eq_of_mem_zpowers ht₁2 hx.2 with h1 | h1
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements ht₁2 hx.2 with h1 | h1
       · exact h1
       · exact absurd (h1 ▸ hx.1) ht₁T
     rw [hd, Subgroup.card_bot, mul_one, Nat.card_zpowers, ht₁2, s.four.card_four] at hcard
@@ -237,7 +241,7 @@ theorem r4_core
         rw [← hNQ, ← s.lemma_4_3 hp hS (Subgroup.zpowers_le.mpr ha) (by
           rw [Ne, Subgroup.zpowers_eq_bot]; exact ha1)]
         rcases hx with h1 | h1
-        · exact JT.mem_normalizer_zpowers_of_commute (by
+        · exact normalizer_zpowers_of_commute (by
             calc x * a = (x * a * x⁻¹) * x := by group
               _ = a * x := by rw [h1])
         · exact mem_normalizer_zpowers_of_conj_eq_inv h1
@@ -320,7 +324,7 @@ theorem r4_core
       have hxa : x * a = a * x := Subgroup.mem_centralizer_singleton_iff.mp hx
       have hxN : x ∈ Subgroup.normalizer (s.T : Set L) := by
         rw [← hNQ, ← hN]
-        exact JT.mem_normalizer_zpowers_of_commute hxa
+        exact normalizer_zpowers_of_commute hxa
       refine (hkey x hxN a ha ha1).1 ?_
       rw [hxa, mul_inv_cancel_right]
     · rw [← hCQ]
@@ -391,7 +395,7 @@ theorem r4
           exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (hX g.2) hnC)
             (Subgroup.inv_mem _ (hX g.2))
         · simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-          rw [orderOf_conj_mul]
+          rw [Monster.GMS.orderOf_conj_aux]
           exact hnodd
       have hcop : Nat.Coprime 2 (Nat.card (s.Q.subgroupOf X)) := by
         rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQX).toEquiv]

@@ -50,15 +50,13 @@ public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.SchreierLemmas.FrattiniProfile
-public import Certificates.Certificate3085Base
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 
@@ -100,14 +98,6 @@ theorem autOddCoreTrivial_of_allInner_oddCore {Y : Type} [Group Y]
   rw [hle, Subgroup.mem_bot] at hx'
   exact Subgroup.mem_bot.2 (congrArg Subtype.val hx')
 
-theorem center_eq_bot_of_isSimple_nonabelian {Y : Type} [Group Y] (hs : IsSimpleGroup Y)
-    (hnc : ∃ a b : Y, a * b ≠ b * a) : center Y = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center Y) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    exact hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a)
-
 theorem co1_involution_oddCore
     (b : CFSG.Blueprint.NativeSporadic.Co1) (hb : orderOf b = 2) :
     CFSG.oddCore (centralizer ({b} : Set CFSG.Blueprint.NativeSporadic.Co1)) = ⊥ := by
@@ -129,8 +119,8 @@ theorem perfectRowData_co1
   oddCore Y _ h := by
     obtain ⟨e⟩ := h
     exact autOddCoreTrivial_of_allInner_oddCore (allInner_of_isSporadic ⟨e⟩)
-      (center_eq_bot_of_isSimple_nonabelian (co1_isSimpleGroup_of_isSporadic ⟨e⟩)
+      (center_eq_bot_of_simple' (co1_isSimpleGroup_of_isSporadic ⟨e⟩)
         (co1_exists_not_commute ⟨e⟩))
-      (oddCore_free_of_mulEquiv' e fun b hb => co1_involution_oddCore b hb)
+      (Sporadic.Schreier.inner_of_equiv e fun b hb => co1_involution_oddCore b hb)
 
 end CFSG.EvenSporadicStandard.Induction

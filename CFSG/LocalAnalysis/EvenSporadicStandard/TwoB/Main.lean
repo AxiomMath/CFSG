@@ -15,20 +15,14 @@ public import CFSG.RankThree.PartOne.SPOR.OuterM
 public import CFSG.Monster.Tri.TriangleStabMaximal
 public import CFSG.Monster.Existence.DLevelRank
 public import CFSG.Monster.Existence.BabyTableIIIOf
-public import CFSG.Sporadic.B
 public import CFSG.Sporadic.Bridge.Y443Relabel
 import CFSG.Sporadic.Bridge.MonsterModelsGriess
 public import CFSG.ClassicalInvolution.ModelFacts.FundPerfectMain
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-public import CFSG.ClassicalInvolution.Models.SymplecticPairs
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
 public import CFSG.ClassicalInvolution.Q3.ModelCenter
 public import CFSG.ClassicalInvolution.RouteD.LocalLift
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.QuasiAssembly
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Pattern
 public import CFSG.Goldschmidt.StatementsG4
 public import CFSG.Goldschmidt.StatementsH
@@ -38,12 +32,10 @@ public import CFSG.LieType.Multipliers.U42Bridge
 public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma26
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XTheorem4
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
-public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalLSide
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitGlaubermanCore
 public import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquality
@@ -61,7 +53,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicRu
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionQuaternion
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitCover
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBFixedLayer
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCCases
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Basic
@@ -70,12 +61,9 @@ public import CFSG.Milestones.CL_LIT_Goldschmidt_strongly_closed_abelian_models
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
@@ -84,11 +72,8 @@ public import CFSG.Sporadic.Bridge.SuzSurj
 public import CFSG.Sporadic.Co1.Module.Co2Stab
 public import CFSG.Sporadic.He
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Recognition.McLMultiplierMatrix
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.Schreier.TitsOther
@@ -97,38 +82,25 @@ public import CFSG.Sporadic.SmallOddCore.CheckSpec
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.InvCentralizerBounds
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
-public import CFSG.Walter.J1Recog
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
 public import Certificates.Certificate10005
 public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
 public import Certificates.Certificate10022
 public import Certificates.Certificate10025
 public import Certificates.Certificate10028
 public import Certificates.Certificate10065
 public import Certificates.Certificate10066
-public import Certificates.Certificate10079
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16005
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
 public import Certificates.Certificate3044
-public import Certificates.Certificate3085Base
 public import Certificates.Certificate3122
 public import Certificates.Certificate3123
 public import Certificates.Certificate3130
@@ -136,7 +108,6 @@ public import Certificates.Certificate3133
 public import Certificates.Certificate3134
 public import Certificates.Certificate3136
 public import Certificates.Certificate3137
-public import Certificates.Certificate3139
 public import Certificates.Certificate3176
 public import Certificates.Certificate3179
 public import Certificates.Certificate7000
@@ -154,6 +125,20 @@ public import Certificates.Certificate7011
 public import Certificates.Certificate8171
 public import Certificates.Data.CFSGNative.Co1.CoTwoAutData
 public import Certificates.Data.CFSGNative.Co1.CoTwoAutOrbit
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Co2Rank3.CheckInputsT
+public import CFSG.ClassicalInvolution.ModelFacts.OddCover.Standard
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCRecognition
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.Sporadic.Presentation.LyInputs
+public import Certificates.Certificate10017
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -182,7 +167,7 @@ theorem gmsDoubleF2Centralizer_of_setting {G : Type} [Group G] [Finite G] {L : S
     (hd₀ : orderOf d₀ = 2) : GMSDoubleF2Centralizer d₀ t := by
   subst hCt
   have ht2 : orderOf t = 2 := orderOf_eq_two_of_center h.card_center h.center_eq
-  exact GMSDoubleF2Centralizer.of_isTwoACentralizer ht2 CFSG.Sporadic.B.fam_b_simplicity hd₀
+  exact GMSDoubleF2Centralizer.of_isTwoACentralizer ht2 CFSG.Monster.B.isSimpleGroup_B hd₀
     ⟨Group.isPerfect_def.2 h.std.standard.1.1, h.center_eq, h.quot_B⟩
 
 end CFSG.EvenSporadicStandard.TwoB

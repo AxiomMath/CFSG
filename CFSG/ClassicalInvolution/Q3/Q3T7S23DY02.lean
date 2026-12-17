@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7S23DY01
 public import CFSG.ClassicalInvolution.Asc77.AscCHN5
 public import CFSG.ClassicalInvolution.Asc77.AscCHN6
 public import CFSG.ClassicalInvolution.Q3.Q3T7S23Y05
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,8 +15,7 @@ namespace CFSG.ClassicalInvolution.Q3.Q3T7S23
 
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Asc77.CHN
-open CFSG.ClassicalInvolution.WeakCT (LinearBlockStandardPair diagConj2 range_comp_mulEquiv
-  ker_comp_mulEquiv_le_center coe_diagConj2)
+open CFSG.ClassicalInvolution.WeakCT (LinearBlockStandardPair diagConj2 coe_diagConj2)
 open CFSG.ClassicalInvolution.Phan (blockMat_apply)
 open CFSG.ClassicalInvolution.Models (negBlock_eq_diagonal)
 open CFSG.ClassicalInvolution.ModelFacts.Orth15 (OuterL4.twin_std)
@@ -38,14 +38,6 @@ theorem blk1_neg_one_conj_blk0 (s : SL(2, F)) :
       Fin.sum_univ_four]
 
 end Blocks
-
-theorem sl2_neg_one_ne_one {F : Type} [Field F] (h2 : (2 : F) ≠ 0) : (-1 : SL(2, F)) ≠ 1 := by
-  intro h
-  have := congrArg (fun A : SL(2, F) => (A : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  simp only [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one,
-    Matrix.neg_apply, Matrix.one_apply_eq] at this
-  apply h2
-  linear_combination -this
 
 
 
@@ -134,9 +126,9 @@ theorem ySideD4_3 [IsSimpleGroup G] (hs : Q3T8.Asc77.Hyp23Setting Ω K K' z)
   set F := GaloisField 3 1 with hF
   set ψ₀ : SL(4, F) →* G := P.ψ.comp (MulAut.conj g₀).toMonoidHom with hψ₀
   have hker : ψ₀.ker ≤ Subgroup.center SL(4, F) :=
-    ker_comp_mulEquiv_le_center P.ker_le (MulAut.conj g₀)
+    Phan.ker_comp_mulEquiv_le_center P.ker_le (MulAut.conj g₀)
   have hrange : ψ₀.range = Q3T8.Asc77.ExactLayer.exactLayer Ω u := by
-    have h1 : ψ₀.range = P.ψ.range := range_comp_mulEquiv P.ψ (MulAut.conj g₀)
+    have h1 : ψ₀.range = P.ψ.range := Phan.range_comp_mulEquiv P.ψ (MulAut.conj g₀)
     rw [h1, P.range_eq, Q3T8.Asc77.T7Z.exactLayer_eq_omegaGen]
   have hJ'0 : (blk F 0).range.map ψ₀ = conjSub g K' := by
     rw [hJ'R, hRg']
@@ -156,7 +148,7 @@ theorem ySideD4_3 [IsSimpleGroup G] (hs : Q3T8.Asc77.Hyp23Setting Ω K K' z)
     rcases ht.unique _ hmem hsq with h | h
     · exfalso
       have h1 := hker (MonoidHom.mem_ker.mpr h)
-      exact sl2_neg_one_ne_one h2 (eq_one_of_blk_mem_center i _ h1)
+      exact neg_one_ne_one_sl2 h2 (eq_one_of_blk_mem_center i _ h1)
     · exact h
   have hψ2 : ψ₀ (blk F 2 (-1)) = u * e := hinvol 2 _ _ htJ hJ0
   have hψ0' : ψ₀ (blk F 0 (-1)) = u * e := hinvol 0 _ _ htJ' hJ'0

@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.J4Hub.BlockSound
 import all CFSG.Certificates.Kernel.Spor.OrdSound
 public import CFSG.Certificates.Kernel.Fam.Lin
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -12,23 +14,9 @@ open CFSG.KC.Ord CFSG.KS.Ord Matrix
 
 variable {p d w S T L H CM RM ONE LV HV nb : Nat}
 
-private theorem brec_ite (b : Bool) (x y : Nat) :
-    Bool.rec (motive := fun _ => Nat) y x b = if b = true then x else y := by
-  cases b <;> rfl
-
-private theorem andB_eq' (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
 private theorem land255 (x : Nat) : x &&& 255 = x % 256 := by
   have := Nat.and_two_pow_sub_one_eq_mod x 8
   simpa using this
-
-private theorem land1 (x : Nat) : x &&& 1 = x % 2 := by
-  have := Nat.and_two_pow_sub_one_eq_mod x 1
-  simp
-
-private theorem sr_eq (x n : Nat) : Nat.shiftRight x n = x / 2 ^ n := Nat.shiftRight_eq_div_pow x n
-
-private theorem sl_eq (x n : Nat) : Nat.shiftLeft x n = x * 2 ^ n := Nat.shiftLeft_eq x n
 
 private theorem step_cases (V : Nat → Nat) (vm : Nat → Nat → Nat) (G0 G1 mx s ev : Nat)
     (h : 0 < CFSG.KC.Fam.bfsStep V vm G0 G1 mx s ev) :
@@ -37,7 +25,7 @@ private theorem step_cases (V : Nat → Nat) (vm : Nat → Nat → Nat) (G0 G1 m
           CFSG.KC.Fam.bfsStep V vm G0 G1 mx s ev = s % 256 + 1 + 256 * (s / 256 + 1)) ∨
         CFSG.KC.Fam.bfsStep V vm G0 G1 mx s ev = s % 256 + 256 * (s / 256 + 1)) := by
   unfold CFSG.KC.Fam.bfsStep at h ⊢
-  simp only [brec_ite, andB_eq', Nat.land_eq, land255, sr_eq, sl_eq, land1, Nat.reducePow,
+  simp only [nIf_eq, KC.Misc.E6Std.andB_eq', Nat.land_eq, land255, sh_div, k7_shl, Nat.and_one_is_mod, Nat.reducePow,
     Nat.succ_eq_add_one, Nat.add_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h ⊢
   split_ifs at h ⊢ with c1 c2 c3 c4 c5 c6 c7 c8
   all_goals first
@@ -96,14 +84,14 @@ private theorem bfsRun_cons (V : Nat → Nat) (vm : Nat → Nat → Nat) (G0 G1 
     CFSG.KC.Fam.bfsRun V vm G0 G1 mx (C :: Cs) s =
       CFSG.KC.Fam.bfsRun V vm G0 G1 mx Cs
         (bfsChunk V vm G0 G1 mx (Nat.land C (nat_lit 255)) (Nat.shiftRight C (nat_lit 8)) s) :=
-  strictN_eq' _ _
+  Ord.strictN_eqO _ _
 
 private theorem chunk_inv {V : Nat → Nat} {vm : Nat → Nat → Nat} {G0 G1 mx : Nat} (hmx : mx < 256) :
     ∀ n J s, BInv V vm G0 G1 mx s → BInv V vm G0 G1 mx (bfsChunk V vm G0 G1 mx n J s)
   | 0, _, _, h => h
   | n + 1, J, s, h => by
     have e : bfsChunk V vm G0 G1 mx (n + 1) J s = bfsChunk V vm G0 G1 mx n (Nat.shiftRight J 8)
-        (CFSG.KC.Fam.bfsStep V vm G0 G1 mx s (Nat.land J 255)) := strictN_eq' _ _
+        (CFSG.KC.Fam.bfsStep V vm G0 G1 mx s (Nat.land J 255)) := Ord.strictN_eqO _ _
     rw [e]
     exact chunk_inv hmx n _ _ (step_inv hmx _ h)
 

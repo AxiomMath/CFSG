@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SectionRank.Ccomm.RankTwo
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.NonabelianCube
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Extraspecial
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Supercritical
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -251,7 +253,7 @@ theorem pow_eq_one_of_classLeTwo (hp2 : p ≠ 2) (hcl : ClassLeTwo (⊤ : Subgro
     { carrier := {x | x ^ p = 1}
       mul_mem' := fun {x y} hx hy => by
         have hc : ⁅y, x⁆ ^ p = 1 := by
-          have := commutatorElement_pow_left (hcen y x y) p
+          have := commutator_pow_of_commute (hcen y x y) p
           rw [show y ^ p = 1 from hy, commutatorElement_one_left] at this
           exact this.symm
         change (x * y) ^ p = 1
@@ -554,7 +556,7 @@ theorem exists_hom_ker_eq_pCore_aut (hp2 : p ≠ 2) (hP : IsPGroup p P)
       exact (Nat.pow_le_pow_iff_right hp1).1 hcardW
     obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hWcomm hWpow hm
     have hker : IsPGroup p (frattiniAction X).ker := by
-      refine isPGroup_of_coprime_eq_one fun a ha => ?_
+      refine HardMathSupport.Solomon.Coordinator.YS08.LieQ.isPGroup_of_forall_coprime fun a ha => ?_
       have ha' : (orderOf (a : MulAut P)).Coprime p := by
         rwa [← Subgroup.orderOf_coe a] at ha
       exact Subtype.ext (hfaith a ha' ((mem_ker_frattiniAction_iff X a).1 a.2))
@@ -783,3 +785,433 @@ theorem range_conj_eq_ker_autQuotient_frattini {p : ℕ} [hp : Fact p.Prime] [Fi
 end A123
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.A36B
+
+public theorem IsElemAbelianOfRank.comm_pow {q n : ℕ} {P : Type*} [Group P]
+    (h : IsElemAbelianOfRank q n P) :
+    (∀ a b : P, a * b = b * a) ∧ ∀ a : P, a ^ q = 1 := by
+  obtain ⟨e⟩ := h
+  refine ⟨fun a b => e.injective ?_, fun a => e.injective ?_⟩
+  · rw [map_mul, map_mul, mul_comm]
+  · rw [map_pow, map_one]
+    ext i
+    simp
+
+end CFSG.Quasithin.A36B
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+
+public theorem s16e_comm_of_elem {X : Type*} [Group X] {p n : ℕ}
+    (h : IsElemAbelianOfRank p n X) : ∀ a b : X, a * b = b * a := by
+  obtain ⟨e⟩ := h
+  intro a b
+  exact e.injective (by rw [map_mul, map_mul, mul_comm])
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open scoped commutatorElement Pointwise IsMulCommutative
+
+public theorem s16h_dc_pow_eq_one_of_elem {X : Type*} [Group X] {p n : ℕ}
+    (h : IsElemAbelianOfRank p n X) (x : X) : x ^ p = 1 := by
+  obtain ⟨e⟩ := h
+  apply e.injective
+  rw [map_pow, map_one]
+  apply Multiplicative.toAdd.injective
+  rw [toAdd_pow, toAdd_one]
+  funext i
+  simp
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open scoped commutatorElement Pointwise IsMulCommutative
+
+public theorem s16e_core_isElemAbelian {X : Type*} [Group X] {p n : ℕ} {E : Subgroup X}
+    (hE : IsElemAbelianOfRank p n ↥E) : IsElemAbelian p E := by
+  obtain ⟨e⟩ := hE
+  refine ⟨IsMulCommutative.of_comm fun a b => ?_, fun a ha => ?_⟩
+  · have h1 : e a * e b = e b * e a := mul_comm _ _
+    rw [← map_mul, ← map_mul] at h1
+    exact e.injective h1
+  · have h1 : e (⟨a, ha⟩ ^ p) = 1 := by
+      rw [map_pow]
+      apply Multiplicative.toAdd.injective
+      rw [toAdd_pow, toAdd_one]
+      funext i
+      simp
+    have h2 := e.injective (h1.trans (map_one e).symm)
+    exact congrArg Subtype.val h2
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+public theorem sixteenC8SpinStabS_isElemAbelianOfRank_of_card {X : Type*} [Group X] [Finite X]
+    (hc : ∀ x y : X, x * y = y * x) (hsq : ∀ x : X, x * x = 1) {n : ℕ}
+    (hcard : Nat.card X = 2 ^ n) :
+    CFSG.Quasithin.IsElemAbelianOfRank 2 n X := by
+  let _ : CommGroup X := { ‹Group X› with mul_comm := hc }
+  have h2 : ∀ x : Additive X, (2 : ℕ) • x = 0 := by
+    intro x
+    have : (2 : ℕ) • Additive.ofMul (Additive.toMul x) = Additive.ofMul (Additive.toMul x ^ 2) := by
+      rw [ofMul_pow]
+    have hx : Additive.ofMul (Additive.toMul x) = x := rfl
+    rw [hx] at this
+    rw [this, pow_two, hsq]
+    rfl
+  let _ : Module (ZMod 2) (Additive X) := AddCommGroup.zmodModule h2
+  have : Finite (Additive X) := inferInstanceAs (Finite X)
+  have : Module.Finite (ZMod 2) (Additive X) := Module.Finite.of_finite
+  let bas := Module.finBasis (ZMod 2) (Additive X)
+  have hd : Module.finrank (ZMod 2) (Additive X) = n := by
+    have h := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := Additive X)
+    have hcard' : Nat.card (Additive X) = 2 ^ n := hcard
+    rw [hcard', Nat.card_zmod] at h
+    exact (Nat.pow_right_injective le_rfl h).symm
+  let e : Additive X ≃ₗ[ZMod 2] (Fin n → ZMod 2) :=
+    bas.equivFun.trans (LinearEquiv.funCongrLeft (ZMod 2) (ZMod 2) (finCongr hd.symm))
+  exact ⟨AddEquiv.toMultiplicativeRight e.toAddEquiv⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.Quasithin.He16
+
+public theorem card_isElemAbelianOfRank {V : Type*} [Group V] {p n : ℕ}
+    (h : IsElemAbelianOfRank p n V) : Nat.card V = p ^ n := by
+  obtain ⟨e⟩ := h
+  rw [Nat.card_congr e.toEquiv, Nat.card_congr (Multiplicative.toAdd : Multiplicative (Fin n →
+    ZMod p) ≃ (Fin n → ZMod p)), Nat.card_pi]
+  simp [Nat.card_zmod]
+
+end CFSG.Quasithin.He16
+
+namespace CFSG.Quasithin.QA25
+
+public theorem card_isElemAbelianOfRank_two {p : ℕ} (hp : p.Prime) {V : Type} [Group V]
+    (h : IsElemAbelianOfRank p 2 V) : Nat.card V = p ^ 2 := by
+  obtain ⟨e⟩ := h
+  have : NeZero p := ⟨hp.ne_zero⟩
+  rw [Nat.card_congr e.toEquiv]
+  change Nat.card (Fin 2 → ZMod p) = p ^ 2
+  rw [Nat.card_fun, Nat.card_zmod, Nat.card_fin]
+
+end CFSG.Quasithin.QA25
+
+namespace CFSG.Quasithin.SBc
+
+public theorem card_nine_of_isElemAbelianOfRank {X : Type} [Group X]
+    (h : IsElemAbelianOfRank 3 2 X) : Nat.card X = 9 := by
+  obtain ⟨e⟩ := h
+  rw [Nat.card_congr e.toEquiv]
+  simp [Nat.card_eq_fintype_card]
+
+end CFSG.Quasithin.SBc
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open scoped Pointwise
+
+public theorem s16t_a_card_elemAbelianOfRank {X : Type} [Group X] {p n : ℕ}
+    (h : IsElemAbelianOfRank p n X) : Nat.card X = p ^ n := by
+  obtain ⟨e⟩ := h
+  rw [Nat.card_congr e.toEquiv, Nat.card_congr Multiplicative.toAdd, Nat.card_fun,
+    Nat.card_zmod, Nat.card_eq_fintype_card, Fintype.card_fin]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open Subgroup
+
+public theorem s16k_not_isCyclic_of_elemAbelianOfRank {A : Type} [Group A] {p r : ℕ}
+    (hp : p.Prime) (hr : 2 ≤ r) (h : IsElemAbelianOfRank p r A) : ¬ IsCyclic A := by
+  have : Fact p.Prime := ⟨hp⟩
+  obtain ⟨e⟩ := h
+  intro hc
+  have hc' : IsCyclic (Multiplicative (Fin r → ZMod p)) := e.isCyclic.1 hc
+  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Multiplicative (Fin r → ZMod p))
+  have hord : orderOf g = p ^ r := by
+    rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_eq_fintype_card]
+    simp
+  have hg1 : g ^ p = 1 := by
+    have h0 : p • (Multiplicative.toAdd g) = 0 := by
+      funext i
+      simp [nsmul_eq_mul]
+    calc g ^ p = Multiplicative.ofAdd (p • Multiplicative.toAdd g) := rfl
+      _ = 1 := by rw [h0]; rfl
+  have hdvd : p ^ r ∣ p := hord ▸ orderOf_dvd_of_pow_eq_one hg1
+  have hle : p ^ r ≤ p := Nat.le_of_dvd hp.pos hdvd
+  have h2 : p ^ 2 ≤ p ^ r := Nat.pow_le_pow_right hp.pos hr
+  nlinarith [hp.two_le]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+
+public theorem s16k_card_of_elemAbelianOfRank {A : Type} [Group A] {p r : ℕ}
+    (hp : p.Prime) (h : IsElemAbelianOfRank p r A) : Nat.card A = p ^ r := by
+  have : Fact p.Prime := ⟨hp⟩
+  obtain ⟨e⟩ := h
+  rw [Nat.card_congr e.toEquiv]
+  simp [Nat.card_eq_fintype_card]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open scoped commutatorElement
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.s168e3_isElemAbelianOfRank_of_card {p n : ℕ} [hp : Fact p.Prime] {X : Type*} [Group X]
+    [Finite X] (hcomm : ∀ a b : X, a * b = b * a) (hpow : ∀ a : X, a ^ p = 1)
+    (hcard : Nat.card X = p ^ n) : IsElemAbelianOfRank p n X := by
+  let _ : CommGroup X := { (inferInstance : Group X) with mul_comm := hcomm }
+  let _ : Module (ZMod p) (Additive X) := AddCommGroup.zmodModule (n := p) fun x => by
+    rw [← ofMul_toMul x, ← ofMul_pow, hpow, ofMul_one]
+  have hF : Module.Finite (ZMod p) (Additive X) := Module.Finite.of_finite
+  have hFr : Module.Free (ZMod p) (Additive X) := Module.Free.of_divisionRing _ _
+  have h := @Module.natCard_eq_pow_finrank (ZMod p) (Additive X) _ _ _ hF
+  have hfin : Module.finrank (ZMod p) (Additive X) =
+      Module.finrank (ZMod p) (Fin n → ZMod p) := by
+    rw [Nat.card_zmod] at h
+    rw [Module.finrank_fin_fun]
+    exact Nat.pow_right_injective hp.out.two_le (h.symm.trans hcard)
+  exact ⟨AddEquiv.toMultiplicativeRight
+    (@LinearEquiv.ofFinrankEq (ZMod p) (Additive X) (Fin n → ZMod p) _ _ _ hFr _ _ _ _ hF _
+      hfin).toAddEquiv⟩
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open scoped Pointwise
+
+public theorem s16t_a_rank_comm_pow {p n : ℕ} {P : Type} [Group P]
+    (h : IsElemAbelianOfRank p n P) :
+    (∀ a b : P, a * b = b * a) ∧ ∀ a : P, a ^ p = 1 := by
+  obtain ⟨e⟩ := h
+  refine ⟨fun a b => e.injective ?_, fun a => e.injective ?_⟩
+  · rw [map_mul, map_mul, mul_comm]
+  · rw [map_pow, map_one]
+    ext i
+    simp
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open scoped Pointwise
+
+public theorem s16t_a_card {p n : ℕ} {P : Type} [Group P] (h : IsElemAbelianOfRank p n P) :
+    Nat.card P = p ^ n := by
+  obtain ⟨e⟩ := h
+  rw [Nat.card_congr e.toEquiv, Nat.card_congr Multiplicative.toAdd, Nat.card_fun,
+    Nat.card_zmod, Nat.card_eq_fintype_card, Fintype.card_fin]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open Subgroup
+variable {W : Type} [CommGroup W] [Finite W]
+
+omit [Finite W] in
+public lemma s16e_d5_card_L {L : Subgroup (MulAut W)}
+    (hL : IsElemAbelianOfRank 3 2 ↥L) : Nat.card ↥L = 9 := by
+  obtain ⟨e⟩ := hL
+  rw [Nat.card_congr e.toEquiv,
+    Nat.card_congr (Multiplicative.toAdd (α := Fin 2 → ZMod 3)), Nat.card_pi]
+  simp [ZMod.card]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open Subgroup
+variable {W : Type} [CommGroup W] [Finite W]
+
+omit [Finite W] in
+public lemma s16e_d5_mul_comm {L : Subgroup (MulAut W)}
+    (hL : IsElemAbelianOfRank 3 2 ↥L) (x y : ↥L) : x * y = y * x := by
+  obtain ⟨e⟩ := hL
+  exact e.injective (by rw [map_mul, map_mul, mul_comm])
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open Subgroup
+variable {W : Type} [CommGroup W]
+
+public lemma s16e_e9_pow_three {L : Subgroup (MulAut W)}
+    (hL : IsElemAbelianOfRank 3 2 ↥L) (x : ↥L) : x ^ 3 = 1 := by
+  obtain ⟨e⟩ := hL
+  refine e.injective ?_
+  rw [map_pow, map_one]
+  have h : ∀ y : Multiplicative (Fin 2 → ZMod 3), y ^ 3 = 1 := by
+    intro y
+    apply Multiplicative.toAdd.injective
+    rw [toAdd_pow, toAdd_one]
+    have h3 : (3 : ZMod 3) = 0 := by decide
+    funext i
+    simp [nsmul_eq_mul, h3]
+  exact h (e x)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open Subgroup
+variable {W : Type} [CommGroup W]
+
+public theorem s16h_e3_CycTwo_comm_of_rank {A : Subgroup (MulAut W)}
+    (hA : IsElemAbelianOfRank 3 2 ↥A) {g h : MulAut W} (hg : g ∈ A) (hh : h ∈ A) :
+    g * h = h * g := by
+  obtain ⟨e⟩ := hA
+  have h1 : (⟨g, hg⟩ * ⟨h, hh⟩ : ↥A) = ⟨h, hh⟩ * ⟨g, hg⟩ := by
+    apply e.injective
+    rw [map_mul, map_mul, mul_comm]
+  simpa using congrArg (fun a : ↥A => (a : MulAut W)) h1
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+
+public theorem s16c11_card_of_isElemAbelianOfRank {p n : ℕ} [Fact p.Prime] {X : Type*}
+    [Group X] (h : IsElemAbelianOfRank p n X) : Nat.card X = p ^ n := by
+  obtain ⟨e⟩ := h
+  rw [Nat.card_congr e.toEquiv]
+  have h1 : Nat.card (Multiplicative (Fin n → ZMod p)) = Nat.card (Fin n → ZMod p) :=
+    Nat.card_congr Multiplicative.toAdd
+  rw [h1, Nat.card_fun]
+  simp
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+
+public theorem s16c11_pow_of_isElemAbelianOfRank {p n : ℕ} {X : Type*} [Group X]
+    (h : IsElemAbelianOfRank p n X) (x : X) : x ^ p = 1 := by
+  obtain ⟨e⟩ := h
+  apply e.injective
+  rw [map_pow, map_one]
+  apply Multiplicative.toAdd.injective
+  rw [toAdd_pow, toAdd_one]
+  ext i
+  simp
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.Quasithin.A38c10
+
+public theorem card_eq_nine_of_elemAbelian {X : Type*} [Group X] (hE : IsElemAbelianOfRank 3 2 X) :
+    Nat.card X = 9 := by
+  obtain ⟨e⟩ := hE
+  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card]
+  simp [Fintype.card_pi]
+
+end CFSG.Quasithin.A38c10
+
+namespace CFSG.Quasithin
+
+public theorem pow_three_eq_one_of_rank_two {X : Type*} [Group X] (h : IsElemAbelianOfRank 3 2 X)
+    (x : X) : x ^ 3 = 1 := by
+  obtain ⟨e⟩ := h
+  apply e.injective
+  rw [map_pow, map_one]
+  have key : ∀ f : Multiplicative (Fin 2 → ZMod 3), f ^ 3 = 1 := by decide
+  exact key _
+
+end CFSG.Quasithin
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+
+public theorem s16h_isMulCommutative_of_isElemAbelianOfRank {X : Type} [Group X]
+    {p n : ℕ} (h : IsElemAbelianOfRank p n X) : IsMulCommutative X := by
+  obtain ⟨e⟩ := h
+  exact IsMulCommutative.of_comm fun a b =>
+    e.injective (by rw [map_mul, map_mul, mul_comm])
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+
+public theorem s1614e3_card_ieor {X : Type} [Group X] {p r : ℕ} [NeZero p]
+    (h : IsElemAbelianOfRank p r X) : Nat.card X = p ^ r := by
+  obtain ⟨e⟩ := h
+  rw [Nat.card_congr e.toEquiv, Nat.card_congr Multiplicative.toAdd, Nat.card_fun,
+    Nat.card_zmod, Nat.card_eq_fintype_card, Fintype.card_fin]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16h_e3_CycTwoMasterG_rank_card {p n : ℕ} {P : Type*} [Group P]
+    (h : IsElemAbelianOfRank p n P) : Nat.card P = p ^ n := by
+  obtain ⟨e⟩ := h
+  rw [Nat.card_congr e.toEquiv, Nat.card_congr Multiplicative.toAdd]
+  rw [Nat.card_fun, Nat.card_fin, Nat.card_zmod]
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+
+public theorem w16g_isElemAbelian_of_isElemAbelianOfRank {p n : ℕ} {G : Type*} [Group G]
+    {X : Subgroup G} (h : IsElemAbelianOfRank p n X) : CFSG.Open.IsElemAbelian p X := by
+  obtain ⟨hcomm, hpow⟩ := A36B.IsElemAbelianOfRank.comm_pow h
+  refine ⟨IsMulCommutative.of_comm hcomm, fun x hx => ?_⟩
+  have := congrArg Subtype.val (hpow ⟨x, hx⟩)
+  simpa using this
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+
+public theorem s16k_isPGroup_of_elemAbelianOfRank {A : Type} [Group A] {p r : ℕ}
+    (hp : p.Prime) (h : IsElemAbelianOfRank p r A) : IsPGroup p A := by
+  have : Fact p.Prime := ⟨hp⟩
+  exact IsPGroup.of_card (s16k_card_of_elemAbelianOfRank hp h)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+
+public theorem s16h_false_of_isPOnePlusTwo {X : Type} [Group X] [Finite X]
+    {p : ℕ} (hp : p.Prime) (hQ : CFSG.Open.IsQuasisimple X) (h : IsPOnePlusTwo p X) : False :=
+  s16c13bc_not_quasisimple_of_isPGroup hp hQ (IsPGroup.of_card (n := 3) h.2.1)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.WeakClosure81.W16GTwoCB
+open CFSG.Quasithin
+open scoped IsMulCommutative Pointwise
+
+public theorem w16g_isPOnePlusTwo_of_iso {p : ℕ} {X Y : Type} [Group X] [Group Y]
+    (f : X ≃* Y) (h : IsPOnePlusTwo p X) : IsPOnePlusTwo p Y := by
+  obtain ⟨hX, hc, hp⟩ := h
+  have : CFSG.IsExtraspecial p X := hX
+  refine ⟨ASVolI.a1b4_isExtraspecial_of_mulEquiv f hX, ?_, ?_⟩
+  · rw [← Nat.card_congr f.toEquiv]; exact hc
+  · intro y
+    obtain ⟨x, rfl⟩ := f.surjective y
+    rw [← map_pow, hp x, map_one]
+
+end CFSG.LocalAnalysis.WeakClosure81.W16GTwoCB

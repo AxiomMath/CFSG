@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.ChevTwo.Defs
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherSemilinearData
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,20 +13,6 @@ open CFSG.Open
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (glAut coe_glAut)
 
 namespace AutLarge
-
-theorem zmodTwo_ringEquiv_apply (σ : ZMod 2 ≃+* ZMod 2) (x : ZMod 2) : σ x = x := by
-  have h : ∀ y : ZMod 2, y = 0 ∨ y = 1 := by decide
-  rcases h x with rfl | rfl
-  · exact map_zero σ
-  · exact map_one σ
-
-theorem statedScalars_zmodTwo {ι : Type} [Fintype ι] [DecidableEq ι] :
-    StatedScalars ι (ZMod 2) = ⊥ := by
-  rw [eq_bot_iff]
-  rintro _ ⟨c, rfl⟩
-  have hc : c = 1 := by revert c; decide
-  rw [hc, map_one]
-  exact Subgroup.one_mem _
 
 theorem omegaTwoAutInduced_of_semilinear {ι : Type} [Fintype ι] [DecidableEq ι]
     (Q : (ι → ZMod 2) → ZMod 2)

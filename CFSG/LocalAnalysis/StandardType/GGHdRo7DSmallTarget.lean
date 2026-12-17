@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7DSmallDefs
 import CFSG.LocalAnalysis.StandardType.GGHdRo7DSmallBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,16 +11,6 @@ namespace CFSG.StandardType.HdRo7D.Small
 open CFSG.StandardType.HdRo7C CFSG.StandardType.HdRo7SU
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma hdRo7DSmTargetAux_rho_eq_one_or_two {ρ : ZMod 3} (hρ : ρ ≠ 0) :
-    ρ = 1 ∨ ρ = 2 := by
-  have h : ρ = 0 ∨ ρ = 1 ∨ ρ = 2 := by
-    have hall : ∀ x : ZMod 3, x = 0 ∨ x = 1 ∨ x = 2 := by decide
-    exact hall ρ
-  rcases h with h | h | h
-  · exact absurd h hρ
-  · exact Or.inl h
-  · exact Or.inr h
 
 theorem dSmTarget_of_leaves : DNormalizerLeaf → DReflFixLeaf → (DNormalizerLeaf → DReflFixLeaf → ∀
     (n : ℕ) (H A : Subgroup (DGL n)), DLinData 3 n (DV n) (dStd n) H A → (∃ r ∈ H, GGLinRefl r ∧ ¬
@@ -46,7 +37,7 @@ theorem dSmTarget_of_leaves : DNormalizerLeaf → DReflFixLeaf → (DNormalizerL
       exact hr'H
   have hCl := hClass hTrans
   rcases hn with rfl | rfl
-  · obtain rfl | rfl : ρ = 1 ∨ ρ = 2 := hdRo7DSmTargetAux_rho_eq_one_or_two hρ
+  · obtain rfl | rfl : ρ = 1 ∨ ρ = 2 := zmod_three_eq_one_or_two hρ
     · rw [hHG]
       rcases hCl.1 (dRoots 1 H) hRCl with hΦ | hΦ
       · rw [hΦ]
@@ -59,7 +50,7 @@ theorem dSmTarget_of_leaves : DNormalizerLeaf → DReflFixLeaf → (DNormalizerL
         exact (hE7 hGen hTrans).1
       · rw [hΦ]
         exact (hE7 hGen hTrans).2
-  · obtain rfl | rfl : ρ = 1 ∨ ρ = 2 := hdRo7DSmTargetAux_rho_eq_one_or_two hρ
+  · obtain rfl | rfl : ρ = 1 ∨ ρ = 2 := zmod_three_eq_one_or_two hρ
     · rw [hHG]
       rcases hCl.2.2.1 (dRoots 1 H) hRCl with hΦ | hΦ | hΦ | hΦ
       · rw [hΦ]

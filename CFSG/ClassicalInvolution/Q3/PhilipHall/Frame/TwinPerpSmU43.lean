@@ -33,8 +33,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinearSo
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSLAllInvolutions
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSUFieldOddCore
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveEigenspaceComponent
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.Quasithin.H13.J4Core
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -81,7 +81,7 @@ theorem Emb.conj {Y : Type} [Group Y] {ρ : Y →* MulAut P43} (h : Emb ρ) (d :
 theorem exists_emb {Y : Type} [Group Y] [Finite Y]
     (hC : Subgroup.centralizer ((genFittingFStar Y : Subgroup Y) : Set Y) = ⊥)
     (e : ↥(genFittingFStar Y) ≃* P43) : ∃ ρ : Y →* MulAut P43, Emb ρ := by
-  have hTn : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have hTn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   set ρ : Y →* MulAut P43 :=
     (MulAut.congr e).toMonoidHom.comp (MulAut.conjNormal : Y →* MulAut ↥(genFittingFStar Y))
     with hρ
@@ -149,19 +149,6 @@ theorem map_conjSub {Y : Type} [Group Y] (ρ : Y →* MulAut P43) (c : Y) (J : S
   congr 1
   ext x
   simp [MulAut.conj_apply]
-
-theorem oddCore_eq_bot_of_mulEquiv {H : Type*} [Group H] [Finite H] (e : H ≃* SL(2, ZMod 3)) :
-    classicalInvolutionOddCore H = ⊥ := by
-  have hSL : classicalInvolutionOddCore SL(2, ZMod 3) = ⊥ :=
-    CFSG.ClassicalInvolution.Asc77.CX.CX4.L4.oddCore_sl2_eq_bot_odd (by decide)
-  refine le_bot_iff.mp ?_
-  unfold classicalInvolutionOddCore
-  refine sSup_le fun N hN => ?_
-  have h1 : N.map e.toMonoidHom ≤ classicalInvolutionOddCore SL(2, ZMod 3) :=
-    le_sSup ⟨hN.1.map e.toMonoidHom e.surjective,
-      by rw [Subgroup.card_map_of_injective e.injective]; exact hN.2⟩
-  rw [hSL, le_bot_iff, Subgroup.map_eq_bot_iff_of_injective _ e.injective] at h1
-  rw [h1]
 
 
 variable {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
@@ -270,7 +257,7 @@ theorem false_of_viol (h : PerpHypS n Y R S t) (hK2 : IsPGroup 2 ↥(tightCore R
 theorem longFundSetE3_of_quat1 (h : PerpHypS n Y R S t) (hK2 : IsPGroup 2 ↥(tightCore R))
     {ρ : Y →* MulAut P43} (hρ : Emb ρ) (ht : ρ t = tz) (hK : (tightCore R).map ρ = quat1) :
     LongFundSetE3 R t := by
-  have hTn : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have hTn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   set K := tightCore R with hKdef
   have hKL : K ≤ genFittingFStar Y := by
     intro k hk
@@ -342,7 +329,7 @@ theorem longFundSetE3_of_quat1 (h : PerpHypS n Y R S t) (hK2 : IsPGroup 2 ↥(ti
       (MonoidHom.ofInjective psiHom_injective).symm
   have hsl : Nonempty (↥(Subgroup.centralizer (K' : Set Y)) ⧸
       classicalInvolutionOddCore ↥(Subgroup.centralizer (K' : Set Y)) ≃* SL(2, ZMod 3)) :=
-    ⟨(QuotientGroup.quotientMulEquivOfEq (oddCore_eq_bot_of_mulEquiv e)).trans
+    ⟨(QuotientGroup.quotientMulEquivOfEq (Q3T.oddCore_eq_bot_of_mulEquiv_sl2 e)).trans
       (QuotientGroup.quotientBot.trans e)⟩
   have hcomm : Commutes (Subgroup.centralizer (K' : Set Y))
       (Subgroup.centralizer ((K : Subgroup Y) : Set Y)) := by
@@ -378,10 +365,10 @@ theorem longFundSetE3_of_emb (h : PerpHypS n Y R S t) {ρ : Y →* MulAut P43} (
 theorem longFundSetE3_u43 (h : PerpHypS n Y R S t)
     (hF : CFSG.Blueprint.LieModel ↥(genFittingFStar Y) .PSU 4 3 1) : LongFundSetE3 R t := by
   have := h.core.simple
-  have hTn : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have hTn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hC : Subgroup.centralizer ((genFittingFStar Y : Subgroup Y) : Set Y) = ⊥ :=
-    Nobq.centralizer_genFittingFStar_eq_bot h.core.nonab
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := Q5L5U5.statedClassicalModel_of_lieModel_psu hF
+    centralizer_genFittingFStar_eq_bot h.core.nonab
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSU hF
   have hu : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 3 1 K :=
     ⟨Nat.prime_three, le_rfl, by rw [hK, ← pow_mul, mul_comm]⟩
   have htL : t ∈ genFittingFStar Y := M2.twin_mem_of_noQ8Outer h hC

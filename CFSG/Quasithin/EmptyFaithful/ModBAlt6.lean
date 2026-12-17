@@ -1,17 +1,13 @@
 module
 
 public import CFSG.LieType.SteinbergBRSmallAltSylow
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.Quasithin.ModB
 
 open CFSG.LieType.SteinbergBR.SmallAlt Equiv Equiv.Perm Subgroup
-
-theorem card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 2 ^ 3 * 45 := by
-  have := card_alternating (m := 6) (by norm_num)
-  rw [show Nat.factorial 6 = 720 by decide] at this
-  omega
 
 theorem alt6_sylow_not_comm (Q : Sylow 2 (alternatingGroup (Fin 6))) :
     ¬ ∀ a ∈ (Q : Subgroup (alternatingGroup (Fin 6))), ∀ b ∈ (Q : Subgroup (alternatingGroup (Fin 6))),

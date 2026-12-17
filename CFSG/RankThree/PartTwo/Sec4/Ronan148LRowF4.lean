@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLieD4
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalLargeReeMain
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.NoE27Exc
 public import CFSG.Models.PGLOrders
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders
 
 public section
 
@@ -72,7 +73,7 @@ theorem false_of_f4_cover (k : Type) [Field k] [Finite k] [CharP k ReeTag.F4.pri
     norm_num [CFSG.Open.ordTwistedF4] at h
   ·
     have : IsSimpleGroup (ReeTag.F4.reeGamma k b) :=
-      CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 hb hk
+      StandardType.gff_isSimpleGroup_reeGamma hb hk
     have hCs : IsSimpleGroup C := eC.isSimpleGroup
     rcases Subgroup.IsSubnormal.eq_bot_or_top_of_isSimpleGroup hCs hsub with h | h
     ·
@@ -154,7 +155,7 @@ theorem rowU3_F4 {S : Type} [Group S] [Finite S] {f : ℕ}
     obtain ⟨g, hg⟩ := CFSG.RankThree.PartOne.RF4.largeRee_fieldAut_coset_conj a hK Nat.prime_three
       p.right hβ α hα3 ⟨p.left, hαp⟩
     obtain ⟨b, -, hkcard, himg⟩ :=
-      CFSG.HardMathSupport.Lang.Coordinator.largeRee_fixed_data_of_odd hK Nat.prime_three
+      SignalizerFunctorTheorem.CatalogBridge.largeRee_fixed_data_odd hK Nat.prime_three
         (by norm_num) p.right hβ
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have : CharP (fixSubfield p.right) ReeTag.F4.prime := by

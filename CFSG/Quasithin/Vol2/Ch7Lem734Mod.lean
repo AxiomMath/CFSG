@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch7Lem734Loc
 public import CFSG.Quasithin.Vol2.Ch7Fano
 public import CFSG.Quasithin.Vol2.Ch7OrthFF
 public import CFSG.Quasithin.Background.InternalSecIso
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -16,107 +17,21 @@ section Group
 
 variable {G : Type} [Group G]
 
-private theorem conj_mem_commutator {A B : Subgroup G} {t : G}
-    (hA : t ∈ Subgroup.normalizer (A : Set G)) (hB : t ∈ Subgroup.normalizer (B : Set G))
-    {x : G} (hx : x ∈ ⁅A, B⁆) : t * x * t⁻¹ ∈ ⁅A, B⁆ := by
-  rw [Subgroup.commutator_def] at hx ⊢
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hy
-    apply Subgroup.subset_closure
-    refine ⟨t * a * t⁻¹, (Subgroup.mem_normalizer_iff.mp hA a).mp ha, t * b * t⁻¹,
-      (Subgroup.mem_normalizer_iff.mp hB b).mp hb, ?_⟩
-    simp only [commutatorElement_def]
-    group
-  | one => simp
-  | mul y z _ _ hy hz =>
-    have e : t * (y * z) * t⁻¹ = (t * y * t⁻¹) * (t * z * t⁻¹) := by group
-    rw [e]
-    exact Subgroup.mul_mem _ hy hz
-  | inv y _ hy =>
-    have e : t * y⁻¹ * t⁻¹ = (t * y * t⁻¹)⁻¹ := by group
-    rw [e]
-    exact Subgroup.inv_mem _ hy
-
-private theorem mem_normalizer_conjClosure {Z H : Subgroup G} {t : G}
-    (hZ : t ∈ Subgroup.normalizer (Z : Set G)) (hH : t ∈ Subgroup.normalizer (H : Set G)) :
-    t ∈ Subgroup.normalizer (conjClosure Z H : Set G) := by
-  have key : ∀ s : G, s ∈ Subgroup.normalizer (Z : Set G) →
-      s ∈ Subgroup.normalizer (H : Set G) →
-        ∀ x ∈ conjClosure Z H, s * x * s⁻¹ ∈ conjClosure Z H := by
-    intro s hsZ hsH x hx
-    induction hx using Subgroup.closure_induction with
-    | mem y hy =>
-      obtain ⟨h, hh, z, hz, rfl⟩ := hy
-      have e : s * (h * z * h⁻¹) * s⁻¹ = (s * h * s⁻¹) * (s * z * s⁻¹) * (s * h * s⁻¹)⁻¹ := by
-        group
-      rw [e]
-      exact mem_conjClosure ((Subgroup.mem_normalizer_iff.mp hsH h).mp hh)
-        ((Subgroup.mem_normalizer_iff.mp hsZ z).mp hz)
-    | one => simp
-    | mul y z _ _ hy hz =>
-      have e : s * (y * z) * s⁻¹ = (s * y * s⁻¹) * (s * z * s⁻¹) := by group
-      rw [e]
-      exact Subgroup.mul_mem _ hy hz
-    | inv y _ hy =>
-      have e : s * y⁻¹ * s⁻¹ = (s * y * s⁻¹)⁻¹ := by group
-      rw [e]
-      exact Subgroup.inv_mem _ hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key t hZ hH x, fun hx => ?_⟩
-  have := key t⁻¹ (Subgroup.inv_mem _ hZ) (Subgroup.inv_mem _ hH) _ hx
-  simpa [mul_assoc] using this
-
-private theorem card_conjugate (H : Subgroup G) (g : G) :
-    Nat.card (CFSG.conjugate H g) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
-private theorem mem_conjugate_iff_conj {K : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate K g ↔ g * x * g⁻¹ ∈ K := by
-  unfold CFSG.conjugate
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply, inv_inv]
-
 private theorem conjugate_mono {J K : Subgroup G} (h : J ≤ K) (g : G) :
     CFSG.conjugate J g ≤ CFSG.conjugate K g :=
   Subgroup.map_mono h
 
-private theorem conjugate_conjugate_inv' (K : Subgroup G) (g : G) :
-    CFSG.conjugate (CFSG.conjugate K g) g⁻¹ = K := by
-  ext x
-  rw [mem_conjugate_iff_conj, mem_conjugate_iff_conj]
-  constructor
-  · intro h
-    simpa [mul_assoc] using h
-  · intro h
-    simpa [mul_assoc] using h
-
-private theorem conjugate_eq_of_mem_normalizer {K : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) : CFSG.conjugate K g = K := by
-  ext x
-  rw [mem_conjugate_iff_conj]
-  exact (Subgroup.mem_normalizer_iff.mp hg x).symm
-
-private theorem le_normalizer_conjugate {X J : Subgroup G} {g : G}
+public theorem le_normalizer_conjugate {X J : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (X : Set G)) (hXJ : X ≤ Subgroup.normalizer (J : Set G)) :
     X ≤ Subgroup.normalizer (CFSG.conjugate J g : Set G) := by
   intro l hl
   rw [Subgroup.mem_normalizer_iff]
   intro x
-  rw [mem_conjugate_iff_conj, mem_conjugate_iff_conj]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   have hgl : g * l * g⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.mp hg l).mp hl
   have e : g * (l * x * l⁻¹) * g⁻¹ = (g * l * g⁻¹) * (g * x * g⁻¹) * (g * l * g⁻¹)⁻¹ := by group
   rw [e]
   exact Subgroup.mem_normalizer_iff.mp (hXJ hgl) _
-
-private theorem le_normalizer_inf {X A B : Subgroup G} (hA : X ≤ Subgroup.normalizer (A : Set G))
-    (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff.mp (hA hl) x,
-    Subgroup.mem_normalizer_iff.mp (hB hl) x]
 
 private theorem inf_subgroupOf_eq_bot_of {A B V : Subgroup G} (h : A ⊓ B = ⊥) :
     A.subgroupOf V ⊓ B.subgroupOf V = ⊥ := by
@@ -149,7 +64,7 @@ theorem commutator_fsuV_fsuL0 (hfsu : FSU G T L I)
         _ ≤ ⁅fsuV T I, fsuL0 T L⁆ := Subgroup.commutator_mono (le_fsuV I T) le_rfl
     apply conjClosure_le
     intro t ht i hi
-    exact conj_mem_commutator (hN (le_sup_right (b := T) ht)) (le_normalizer_conjClosure L T ht)
+    exact conj_mem_commutator_of_normalizer (hN (le_sup_right (b := T) ht)) (le_normalizer_conjClosure L T ht)
       (hI hi)
 
 theorem fsuV_inf_centralizer_eq_bot (hfsu : FSU G T L I) (hV : IsElemAbelian 2 (fsuV T I))
@@ -223,7 +138,7 @@ theorem fsuV_cases_of_normal (h325 : Stmt3_2_5) (hyp : Hyp7_0_2 G T L I)
     I = fsuV T I ∨ ∃ t ∈ T, fsuV T I = I ⊔ CFSG.conjugate I t ∧
       I ⊓ CFSG.conjugate I t = ⊥ ∧ ¬ IsXSectionIso₂ L I ⊥ (CFSG.conjugate I t) ⊥ ∧
       I ⊓ Subgroup.centralizer (L : Set G) = ⊥ := by
-  have hL : L = conjClosure L T := (fsuL0_eq_of_le_normalizer hTL).symm
+  have hL : L = conjClosure L T := (Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer hTL).symm
   obtain ⟨-, -, h3⟩ := h325 G T L I hyp.fsu hL
   rcases h3 with ⟨h, -⟩ | ⟨h, -⟩ | ⟨hC, -, ⟨t, ht, htN⟩, hall⟩
   · exact Or.inl h
@@ -244,7 +159,7 @@ theorem fsuV_eq_conjClosure_of_normal (h325 : Stmt3_2_5) (hyp : Hyp7_0_2 G T L I
     (hcen : centerOf (fsuL0 T L ⊔ T) = ⊥) :
     fsuV T I = conjClosure (fsuV T I ⊓ Subgroup.centralizer (T : Set G)) (fsuL0 T L) := by
   set W := conjClosure (fsuV T I ⊓ Subgroup.centralizer (T : Set G)) (fsuL0 T L) with hWdef
-  have hL0 : fsuL0 T L = L := fsuL0_eq_of_le_normalizer hTL
+  have hL0 : fsuL0 T L = L := Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer hTL
   have hLV : fsuL0 T L ≤ Subgroup.normalizer (fsuV T I : Set G) := le_sup_left.trans hN
   have hTV : T ≤ Subgroup.normalizer (fsuV T I : Set G) := le_sup_right.trans hN
   have hWV : W ≤ fsuV T I := conjClosure_le fun l hl x hx =>
@@ -252,7 +167,7 @@ theorem fsuV_eq_conjClosure_of_normal (h325 : Stmt3_2_5) (hyp : Hyp7_0_2 G T L I
   have hWL : fsuL0 T L ≤ Subgroup.normalizer (W : Set G) := le_normalizer_conjClosure _ _
   have hWT : T ≤ Subgroup.normalizer (W : Set G) := by
     intro t ht
-    refine mem_normalizer_conjClosure ?_ (le_normalizer_conjClosure L T ht)
+    refine mem_normalizer_conjClosure_ch62 ?_ (le_normalizer_conjClosure L T ht)
     rw [Subgroup.mem_normalizer_iff]
     intro x
     have hfwd : ∀ s ∈ T, ∀ y ∈ fsuV T I ⊓ Subgroup.centralizer (T : Set G),
@@ -305,9 +220,9 @@ theorem fsuV_eq_conjClosure_of_normal (h325 : Stmt3_2_5) (hyp : Hyp7_0_2 G T L I
       · right
         rw [hJJ, h]
     have hWt : ∀ g ∈ T, CFSG.conjugate W g = W := fun g hg =>
-      conjugate_eq_of_mem_normalizer (hWT hg)
-    rcases hirr (W ⊓ I) inf_le_right (le_normalizer_inf hWL hIN) with h1 | h1
-    · rcases hirr' (W ⊓ CFSG.conjugate I t) inf_le_right (le_normalizer_inf hWL hItN) with
+      CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (hWT hg)
+    rcases hirr (W ⊓ I) inf_le_right (le_normalizer_inf' hWL hIN) with h1 | h1
+    · rcases hirr' (W ⊓ CFSG.conjugate I t) inf_le_right (le_normalizer_inf' hWL hItN) with
         h2 | h2
       ·
         exfalso
@@ -403,13 +318,13 @@ theorem not_fano_of_normal (h325 : Stmt3_2_5) (hyp : Hyp7_0_2 G T L I)
     have hinf' := InternalSec.inf_subgroupOf_eq_bot (V := fsuV T I) hinf
     have hprod : Nat.card ↥(fsuV T I) = Nat.card ↥I * Nat.card ↥I := by
       rw [← Nat.card_congr (InternalSec.sumEquiv hsum' hinf').toEquiv, Nat.card_prod,
-        hcardI hIV, hcardI hItV, card_conjugate]
+        hcardI hIV, hcardI hItV, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card]
     have hI8 : Nat.card ↥I = 8 := by
       rw [hcard] at hprod
       exact le_antisymm (by nlinarith) (by nlinarith)
     have heq := Fano.FanoCoreModule.eq_of_card_eight h
       (InternalSec.autOn_inv_subgroupOf hIN) (InternalSec.autOn_inv_subgroupOf hItN)
-      (by rw [hcardI hIV, hI8]) (by rw [hcardI hItV, card_conjugate, hI8])
+      (by rw [hcardI hIV, hI8]) (by rw [hcardI hItV, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hI8])
     rw [Subgroup.subgroupOf_inj, inf_eq_left.mpr hIV, inf_eq_left.mpr hItV] at heq
     apply hyp.fsu.irrPlus.2.1
     rw [← hinf, ← heq, inf_idem]

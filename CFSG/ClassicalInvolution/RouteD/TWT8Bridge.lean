@@ -148,13 +148,13 @@ theorem exists_bridge_members_typed (hp2 : p ≠ 2) (hΩ : InClass p f Ω) (hex 
     have hφr : locMk Ω u ⟨n₂, hwx⟩ = e.φ r := hrφ.symm
     rw [hφr, hcomp, ← Subgroup.map_map, hT₁r]
   refine ⟨N₁, hN₁, N₂, hN₂, ?_, ?_, ?_, ?_, ?_, ?_, n₂, hn₂, locImg_injOn hΩ hP1 hmemc hN₁ key⟩
-  · exact commutes_symm ((e.commutes_iff hY hΩ hP1 hN₁ hK hT₁ hN₁T hKR).mpr c10)
-  · exact commutes_symm ((e.commutes_iff hY hΩ hP1 hN₁ hβ hT₁ hN₁T hβR).mpr c11)
-  · exact commutes_symm ((e.commutes_iff hY hΩ hP1 hN₂ hK hT₂ hN₂T hKR).mpr c20)
-  · exact commutes_symm ((e.commutes_iff hY hΩ hP1 hN₂ hβ hT₂ hN₂T hβR).mpr c21)
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hP1 hN₁ hK hT₁ hN₁T hKR).mpr c10)
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hP1 hN₁ hβ hT₁ hN₁T hβR).mpr c11)
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hP1 hN₂ hK hT₂ hN₂T hKR).mpr c20)
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hP1 hN₂ hβ hT₂ hN₂T hβR).mpr c21)
   · exact fun h => hnc ((e.commutes_iff hY hΩ hP1 hN₁ hN₂ hT₁ hN₁T hN₂T).mp h)
   · intro h
-    exact hne (CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect e.φ e.ker_le
+    exact hne (StandardType.TableCRes.tcPerfect_eq_of_map_eq e.φ e.ker_le
       (hperf T₁ hT₁) (hperf T₂ hT₂) (by rw [← hN₁T, ← hN₂T, h]))
 
 theorem twinYModel_minus_five_of_mod (h : p ^ f % 4 = 1) :

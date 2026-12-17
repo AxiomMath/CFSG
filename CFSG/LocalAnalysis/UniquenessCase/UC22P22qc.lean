@@ -35,6 +35,10 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -43,13 +47,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 section Helpers
 
 variable {G : Type*} [Group G]
-
-private theorem uc22p22qc_comm {V₀ : Subgroup G} (hexp : ∀ d ∈ V₀, d ^ 2 = 1) {d e : G} (hd : d ∈ V₀)
-    (he : e ∈ V₀) : d * e = e * d := by
-  have hinv : ∀ a ∈ V₀, a⁻¹ = a := fun a ha =>
-    inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hexp a ha)
-  calc d * e = (d * e)⁻¹ := (hinv _ (mul_mem hd he)).symm
-    _ = e * d := by rw [mul_inv_rev, hinv d hd, hinv e he]
 
 private theorem uc22p22qc_four_le_card {E : Subgroup G} [Finite E] {a b c d : G} (ha : a ∈ E)
     (hb : b ∈ E) (hc : c ∈ E) (hd : d ∈ E) (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
@@ -63,25 +60,12 @@ private theorem uc22p22qc_four_le_card {E : Subgroup G} [Finite E] {a b c d : G}
   have := Nat.card_le_card_of_injective f hf
   simpa using this
 
-private theorem uc22p22qc_conj_inj {x a b : G} (h : x * a * x⁻¹ = x * b * x⁻¹) : a = b :=
-  mul_left_cancel (mul_right_cancel h)
-
-private theorem uc22p22qc_conj_ne_one {x a : G} (ha : a ≠ 1) : x * a * x⁻¹ ≠ 1 := fun h =>
-  ha (uc22p22qc_conj_inj (x := x) (by rw [h]; simp))
-
 private theorem uc22p22qc_commute_of_coprime {x d : G} {m n : ℕ} (hmn : Nat.Coprime m n)
     (hx : x ^ n = 1) (hc : Commute (x ^ m) d) : Commute x d := by
   obtain ⟨k, hk⟩ := exists_pow_eq_self_of_coprime
     (Nat.Coprime.coprime_dvd_right (orderOf_dvd_of_pow_eq_one hx) hmn)
   have := hc.pow_left k
   rwa [hk] at this
-
-private theorem uc22p22qc_commute_sq {x d : G} (h : x * (x * d * x⁻¹) * x⁻¹ = d) :
-    Commute (x ^ 2) d := by
-  rw [sq]
-  have e : x * x * d * (x * x)⁻¹ = x * (x * d * x⁻¹) * x⁻¹ := by group
-  rw [h] at e
-  exact mul_inv_eq_iff_eq_mul.1 e
 
 private theorem uc22p22qc_commute_cube {x d : G} (h : x * (x * (x * d * x⁻¹) * x⁻¹) * x⁻¹ = d) :
     Commute (x ^ 3) d := by
@@ -125,18 +109,18 @@ theorem uc22p22q_klein_action {G : Type*} [Group G] [Finite G] {V₀ : Subgroup 
   have hd₂d₁ : d₂ ≠ d₁ := by
     intro h
     apply hd₀d₁
-    apply uc22p22qc_conj_inj (x := x)
+    apply qdd_conj_injective (g := x)
     rw [hd₁def, hd₂def, h]
   have hφ : d₂ = d₀ * d₁ → x * (d₀ * d₁) * x⁻¹ = d₀ := fun hB =>
     calc x * (d₀ * d₁) * x⁻¹ = (x * d₀ * x⁻¹) * (x * d₁ * x⁻¹) := by group
       _ = d₁ * (d₀ * d₁) := by rw [hd₁def, hd₂def, hB]
-      _ = d₀ := by rw [← mul_assoc, uc22p22qc_comm hexp hd₁ hd₀, mul_assoc, hsq d₁ hd₁, mul_one]
+      _ = d₀ := by rw [← mul_assoc, ComponentClassification.FooteLit.commute_of_sq_eq_one hexp hd₁ hd₀, mul_assoc, hsq d₁ hd₁, mul_one]
   rcases hexh d₂ hd₂ with h | h | h | h
   · exact absurd h hd₂1
   ·
     exfalso
     have hc2 : Commute (x ^ 2) d₀ :=
-      uc22p22qc_commute_sq (by rw [hd₁def, hd₂def, h])
+      commute_sq_of_conj (by rw [hd₁def, hd₂def, h])
     exact hmove (uc22p22qc_commute_of_coprime ((Nat.coprime_primes Nat.prime_two hp).2
       (Ne.symm hp2)) hxp hc2).mul_inv_cancel
   · exact absurd h hd₂d₁
@@ -222,7 +206,7 @@ theorem uc22p22q_coset_transitive {G : Type*} [Group G] [Finite G] {M C V₀ V :
   have k6 : e₁ ≠ e₂ := by
     intro h
     apply k4
-    apply uc22p22qc_conj_inj (x := x)
+    apply qdd_conj_injective (g := x)
     rw [he₁def, he₂def]
     exact h
   intro d hd

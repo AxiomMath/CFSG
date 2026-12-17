@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.Generic.S3.Lem23
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -259,31 +262,11 @@ section OddCentralizer
 
 variable {G : Type} [Group G]
 
-theorem isPGroup_zpowers_of_involution {a : G} (ha2 : a * a = 1) :
-    IsPGroup 2 ↥(Subgroup.zpowers a) := by
-  by_cases ha1 : a = 1
-  · subst ha1
-    exact IsPGroup.of_card (n := 0) (by simp)
-  · refine IsPGroup.of_card (n := 1) ?_
-    rw [Nat.card_zpowers, pow_one]
-    exact orderOf_eq_prime (by rw [sq]; exact ha2) ha1
-
-theorem isPGroup_closure_of_commuting {a b : G} (ha2 : a * a = 1) (hb2 : b * b = 1)
-    (hab : a * b = b * a) : IsPGroup 2 ↥(Subgroup.zpowers a ⊔ Subgroup.zpowers b) := by
-  refine IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_involution ha2)
-    (isPGroup_zpowers_of_involution hb2) ?_
-  rw [Subgroup.zpowers_le]
-  apply Subgroup.centralizer_le_normalizer _
-  rw [mem_centralizer_iff]
-  intro x hx
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  exact ((show Commute a b from hab).zpow_right k).symm.eq
-
 theorem noCommInv_of_sylow [Finite G] {D Q : Subgroup G} (hQ : IsSylowOf 2 Q D) (hrk : NoCommInv Q) :
     NoCommInv D := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro a ha b hb ha2 hb2 hab
-  have hA := isPGroup_closure_of_commuting ha2 hb2 hab
+  have hA := isPGroup_two_zpowers_sup ha2 hb2 hab
   have hAD : Subgroup.zpowers a ⊔ Subgroup.zpowers b ≤ D :=
     sup_le ((Subgroup.zpowers_le).2 ha) ((Subgroup.zpowers_le).2 hb)
   obtain ⟨S, hS, hAS⟩ := exists_isSylowOf_ge hAD hA
@@ -382,12 +365,12 @@ theorem odd_card_inf_centralizer [Finite G] {Iw Ivw : Subgroup G} {w v : G}
       _ = (v⁻¹ * i * v * (w * v)) * (w * v)⁻¹ := by rw [← h1]
       _ = v⁻¹ * i * v := by group
   have hN_w_Iw : w ∈ normalizer (Iw : Set G) :=
-    mem_normalizer_of_conj (fun i hi => by rw [hwIw i hi]; exact hi)
+    mem_normalizer_of_conj' (fun i hi => by rw [hwIw i hi]; exact hi)
       (fun i hi => by
         have e : w⁻¹ * i * w = w * i * w⁻¹ := by rw [hwinv]
         rw [e, hwIw i hi]; exact hi)
   have hN_w_Ivw : w ∈ normalizer (Ivw : Set G) :=
-    mem_normalizer_of_conj
+    mem_normalizer_of_conj'
       (fun i hi => by
         rw [hwIvw i hi]
         exact Ivw.mul_mem (Ivw.mul_mem (Ivw.inv_mem hvIvw) hi) hvIvw)
@@ -415,11 +398,11 @@ theorem odd_card_inf_centralizer [Finite G] {Iw Ivw : Subgroup G} {w v : G}
       rwa [e] at this
   set D : Subgroup G := centralizer (Iw : Set G) ⊓ centralizer (Ivw : Set G) with hD
   have hwD : ∀ d ∈ D, w * d * w⁻¹ ∈ D := fun d hd =>
-    ⟨conj_mem_centralizer_of_mem_normalizer hN_w_Iw hd.1,
-      conj_mem_centralizer_of_mem_normalizer hN_w_Ivw hd.2⟩
+    ⟨HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer hN_w_Iw hd.1,
+      HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer hN_w_Ivw hd.2⟩
   have hvD : ∀ d ∈ D, v * d * v⁻¹ ∈ D := fun d hd =>
-    ⟨conj_mem_centralizer_of_mem_normalizer hN_v_Iw hd.1,
-      conj_mem_centralizer_of_mem_normalizer hN_v_Ivw hd.2⟩
+    ⟨HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer hN_v_Iw hd.1,
+      HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer hN_v_Ivw hd.2⟩
   set D₁ : Subgroup G := D ⊓ centralizer ({w} : Set G) with hD₁
   have hvD₁ : ∀ d ∈ D₁, v * d * v⁻¹ ∈ D₁ := by
     intro d hd

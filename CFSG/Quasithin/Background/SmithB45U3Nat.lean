@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.SmithB45U3Rank
 public import CFSG.Quasithin.Background.SmithB45U3Main
 public import CFSG.Quasithin.Background.SmithB45SzNat
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -167,7 +170,7 @@ theorem u3_coords_of_three (hK : Nat.card K = (2 ^ s) ^ 2) (π : suJ K s →* (M
         (Q₀ * ((g : SL(3, K)) : Matrix (Fin 3) (Fin 3) K).map (· ^ 2 ^ c) * Q₀).mulVec (φ w) := by
   classical
   set ρ := B45Sz.repOfG π with hρ
-  have hs := one_le_s hK
+  have hs := StandardType.ClassicalPosition.fePSU_f_pos hK
   obtain ⟨d, hd1, hDcard, hdesc⟩ := u3_descent hK hnt
   have hfinD : Finite (EndRing ρ) := finite_endRing ρ
   have : Module.Finite (EndRing ρ) M := Module.Finite.of_finite
@@ -186,7 +189,7 @@ theorem u3_coords_of_three (hK : Nat.card K = (2 ^ s) ^ 2) (π : suJ K s →* (M
     rw [← hwt, show 2 ^ (2 * s) = (2 ^ s) ^ 2 by rw [← pow_mul, mul_comm]]
     exact hmod)
   have hK' : Nat.card K = 2 ^ (2 * s) := by rw [hK, ← pow_mul, mul_comm]
-  obtain ⟨ιK'⟩ := B42Sp4.exists_ringHom_of_dvd hK' hDcard h2sd
+  obtain ⟨ιK'⟩ := exists_ringHom_of_dvd hK' hDcard h2sd
   let _ : Algebra K (EndRing ρ) := ιK'.toAlgebra
   let b : Module.Basis (Fin 3) (EndRing ρ) M := Module.finBasisOfFinrankEq (EndRing ρ) M hdim
   obtain ⟨a', b'', -, ⟨Φ⟩, hdim'⟩ := u3_exists_label hK hnt b ιK' (RingHom.id (EndRing ρ))
@@ -199,7 +202,7 @@ theorem u3_coords_of_three (hK : Nat.card K = (2 ^ s) ^ 2) (π : suJ K s →* (M
     have := LinearMap.toMatrix_mulVec_repr b b (repD ρ g) w
     rw [CFSG.QuasithinUnique.Setup.SL2Modules.repD_apply] at this
     simpa [CFSG.QuasithinUnique.Setup.SL2Modules.matRep] using this.symm
-  obtain ⟨-, hirr⟩ := (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp Fact.out
+  obtain ⟨-, hirr⟩ := (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp Fact.out
   have hloc : ∀ (ℓ : Bool × Bool), (a' i₁, b'' i₁) = ℓ →
       ∃ θ : M ≃+ (Fin (locDim ℓ.1 ℓ.2) → EndRing ρ), ∀ g w,
         θ (π g w) = (locRep (F := K) (EndRing ρ) ℓ.1 ℓ.2 (i₁ : ℕ) (g : SL(3, K))).mulVec
@@ -402,7 +405,7 @@ theorem u3NaturalOfSmallDisplacement_holds :
     U3NaturalOfSmallDisplacement := by
   classical
   intro f hf K _ _ hK W _ _ hW L hperf hirr ⟨α⟩ ⟨t, htL, ht2, ht1, hidx⟩
-  have : CharP K 2 := CFSG.QuasithinUnique.Setup.X7b.charP_two_of_card_pow (f := 2 * f)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2 * f)
     (by rw [hK, ← pow_mul, mul_comm])
   have hntW : Nontrivial W := by
     by_contra h
@@ -436,7 +439,7 @@ theorem u3NaturalOfSmallDisplacement_holds :
     have h1 : θ w = 1 := Multiplicative.toAdd.injective (by simpa using h)
     simpa using congrArg θ.symm h1
   have : Fact (B45Sz.repOfG π).IsIrreducible :=
-    ⟨(CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff _).mpr ⟨hntM, hirrM⟩⟩
+    ⟨(QuasithinUnique.Setup.SL2Modules.isIrreducible_iff _).mpr ⟨hntM, hirrM⟩⟩
   have htt : (⟨t, htL⟩ : ↥L) * ⟨t, htL⟩ = 1 := Subtype.ext ht2
   obtain ⟨γ₀, hγ₀⟩ := hεs ⟨t, htL⟩
   have hker : γ₀ ^ 2 ∈ ε.ker := by rw [MonoidHom.mem_ker, map_pow, hγ₀, sq, htt]

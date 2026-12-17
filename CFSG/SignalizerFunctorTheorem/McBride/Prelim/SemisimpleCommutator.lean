@@ -1,6 +1,8 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.SemisimpleFactors
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -75,7 +77,7 @@ private theorem commutator_le_sSup_not_centralized [Finite G] {K M : Subgroup G}
     exact this hy
   refine Subgroup.commutator_le.mpr fun k hk m hm => ?_
   rw [← hsup] at hk
-  obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp hk
+  obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hcomm).mp hk
   have hk₂m : Commute k₂ m := (Subgroup.mem_centralizer_iff.mp (h2 hk₂) m hm).symm
   have hcomm_eq : ⁅k₁ * k₂, m⁆ = k₁ * (m * k₁⁻¹ * m⁻¹) := by
     rw [commutatorElement_mul_left_eq_conj_mul, hk₂m.commutator_eq]
@@ -91,7 +93,7 @@ private theorem le_commutator_of_not_le_centralizer [Finite G] {K M J : Subgroup
   obtain ⟨hJK, -, hJs, a, ha, b, hb, hab⟩ := hJc
   have hKN : K ≤ Subgroup.normalizer (⁅K, M⁆ : Subgroup G) :=
     Subgroup.normalizer_commutator_ge_left K M
-  obtain ⟨j, hjJ, hj⟩ := IsConcreteLE.not_le_iff_exists.mp hJM
+  obtain ⟨j, hjJ, hj⟩ := not_le_iff_exists_mem_notMem.mp hJM
   obtain ⟨m, hmM, hm⟩ : ∃ m ∈ M, m * j ≠ j * m := by
     rw [Subgroup.mem_centralizer_iff] at hj
     push Not at hj
@@ -105,7 +107,7 @@ private theorem le_commutator_of_not_le_centralizer [Finite G] {K M J : Subgroup
     rintro rfl
     exact hm (by simp)
   have hZ : Subgroup.center ↥J = ⊥ :=
-    CFSG.SignalizerFunctorTheorem.Diagonal.center_eq_bot
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative
       ⟨⟨a, ha⟩, ⟨b, hb⟩, fun h => hab (congrArg Subtype.val h)⟩
   have hne : J ⊓ ⁅K, M⁆ ≠ ⊥ := by
     obtain ⟨z, hz, hz1⟩ : ∃ z ∈ J ⊓ ⁅K, M⁆, z ≠ 1 := by

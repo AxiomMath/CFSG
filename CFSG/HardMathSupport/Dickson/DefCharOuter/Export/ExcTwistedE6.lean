@@ -7,6 +7,8 @@ public import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderTwistedE6Desc
 public import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderTwistedE6Diag
 public import CFSG.Adapters.TauCetiExceptional.B1Exceptional
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.FieldChevalleyTwistedE6
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -24,11 +26,6 @@ section Generic
 
 variable {S : Type} [Group S]
 
-theorem mul_conj_mul_inv_eq (φ : MulAut S) (z : S) :
-    φ * MulAut.conj z * φ⁻¹ = MulAut.conj (φ z) := by
-  ext x
-  simp [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv]
-
 theorem congr_mem_innerAut_iff {G H : Type} [Group G] [Group H] (θ : G ≃* H) (α : MulAut G) :
     MulAut.congr θ α ∈ innerAut H ↔ α ∈ innerAut G := by
   have key : ∀ x : G, MulAut.congr θ (MulAut.conj x) = MulAut.conj (θ x) := fun x => by
@@ -41,13 +38,6 @@ theorem congr_mem_innerAut_iff {G H : Type} [Group G] [Group H] (θ : G ≃* H) 
     rw [key, MulEquiv.apply_symm_apply, hy]
   · rintro ⟨x, rfl⟩
     exact ⟨θ x, (key x).symm⟩
-
-theorem fixSubgroup_le_pow (α : MulAut S) (n : ℕ) : fixSubgroup α ≤ fixSubgroup (α ^ n) := by
-  intro x hx
-  rw [mem_fixSubgroup] at hx ⊢
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, MulAut.mul_apply, hx]; exact ih
 
 theorem fixSubgroup_pow_eq {α : MulAut S} {r s : ℕ} (h : (α ^ r) ^ s = α) :
     fixSubgroup (α ^ r) = fixSubgroup α :=
@@ -72,7 +62,7 @@ theorem not_mem_innerAut_of_conj {α δ ψ : MulAut S} {r s : ℕ} (hrs : (α ^ 
     refine ⟨ψ⁻¹ x, ?_⟩
     have h2 : α ^ r = ψ⁻¹ * δ * ψ := by rw [← hψ]; group
     rw [h2, ← hx]
-    have := mul_conj_mul_inv_eq ψ⁻¹ x
+    have := mul_conj_mul_inv ψ⁻¹ x
     rw [inv_inv] at this
     exact this.symm
   rw [← hrs]
@@ -90,7 +80,7 @@ open CFSG.RankThree.Chevalley (subfieldRootGroupImage
 open CFSG.SignalizerFunctorTheorem.CatalogBridge (twistedE6_zpowers_of_fixes)
 open CFSG.HardMathSupport.Lang.Coordinator (mem_inner_of_mem_inn_sup_diag
   twisted_E6_field_descent_data_of_prime_order)
-open CFSG.HardMathSupport.Dickson.I271 (isChevSimple_of_mulEquiv isLTwoTwentySeven_of_mulEquiv)
+open CFSG.HardMathSupport.Dickson.I271 (isLTwoTwentySeven_of_mulEquiv)
 open CFSG.LocalAnalysis.ComponentInitial (finite_field_automorphism_fixed_field_cardinality)
 
 namespace ExcTwistedE6
@@ -166,7 +156,7 @@ theorem outerCentData_fieldActor {ℓ d : ℕ} (hℓ : ℓ.Prime) (hd : 1 ≤ d)
   refine OuterCentData.ofStabilizer hℓ hδord hout
     (exceptional_fixed_center_trivial TwistTag.E6 K σ) hJΓ hJnorm hJs hJn hsol
     (fun w _ hw => hfixpow w fun x hx => hw x (Subgroup.mem_subgroupOf.2 hx))
-    (isChevSimple_of_mulEquiv eM.symm hchevG) ?_ ?_
+    (I141F.isChevSimple_congr' eM.symm hchevG) ?_ ?_
   · rw [Nat.card_congr eM.toEquiv]
     exact hdvdG
   · intro h3 hL
@@ -198,13 +188,13 @@ theorem outerCentData_root {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) 
   obtain ⟨fr, hfr, -⟩ := finite_field_automorphism_fixed_field_cardinality hℓ
     (by omega : 1 ≤ 2 * f) hK2f
   obtain ⟨κ, hκ⟩ : ∃ κ : K ≃+* K, ∀ c, κ c = c ^ ℓ ^ (2 * d) :=
-    ⟨fr ^ (2 * d), fun c => ringAut_pow_apply_of_frobenius hfr (2 * d) c⟩
+    ⟨fr ^ (2 * d), fun c => pow_apply_eq_pow_of_frobenius hfr (2 * d) c⟩
   have hKdp : Nat.card K = ℓ ^ (2 * d * ℓ) := by rw [hK2f, mul_assoc, hdp]
   have hσdp : ∀ c, σ c = c ^ ℓ ^ (d * ℓ) := fun c => by rw [hσ, hdp]
   have hm3 : 3 ≤ ℓ := by have := hℓ.two_le; omega
   have hδ := outerCentData_fieldActor hℓ hd1 hm3 (hℓ.odd_of_ne_two hℓ2) K hKdp T κ σ ε hT hκ
     hσdp hε (not_mem_innerAut_of_conj hrs hψ hout)
-  exact OuterCentData.of_pow r (OuterCentData.of_conj_aut hℓ ψ (hψ ▸ hδ)) (fixSubgroup_pow_eq hrs)
+  exact ExcUntwisted.outerCentData_of_pow r (OuterCentData.of_conj_aut hℓ ψ (hψ ▸ hδ)) (fixSubgroup_pow_eq hrs)
 
 end ExcTwistedE6
 

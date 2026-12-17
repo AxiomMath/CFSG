@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenForty
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.WClosNormalizerGen
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenInputs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTen
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

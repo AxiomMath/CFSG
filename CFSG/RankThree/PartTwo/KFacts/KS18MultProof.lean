@@ -124,7 +124,7 @@ theorem card_ker_dvd_gcd_projSU {p e : ℕ} [hp : Fact p.Prime] (he : 1 ≤ e) {
     Nat.card η.ker ∣ Nat.gcd 3 (p ^ e + 1) := by
   set E : projSU 3 p e ≃* StatedProj (StatedSU 3 (p ^ e) (GaloisField p (2 * e))) :=
     ((Census.statedProjEquivProjImage _).trans
-      (MulEquiv.subgroupCongr (Census.projImage_statedSU 3 p e))).symm with hE
+      (MulEquiv.subgroupCongr (PGLModel.projImage_statedSU 3 p e))).symm with hE
   set η' := E.toMonoidHom.comp η with hη'
   have hker : η'.ker = η.ker := by
     ext x

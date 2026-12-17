@@ -8,6 +8,9 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalSelfDualBlock
 public import CFSG.LocalAnalysis.StandardType.GGK1DOm4
 public import CFSG.LocalAnalysis.StandardType.GGK1DTame
 public import CFSG.LocalAnalysis.StandardType.GGK1DFixed
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Shared.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -31,41 +34,7 @@ private lemma ggK1Db_lin_mul {ι K : Type*} [Fintype ι] [DecidableEq ι] [Field
   rw [mul_apply_eq_comp, ggK1Db_lin_apply, ggK1Db_lin_apply, ggK1Db_lin_apply,
     Units.val_mul, Matrix.mulVec_mulVec]
 
-private lemma ggK1Db_lin_pow {ι K : Type*} [Fintype ι] [DecidableEq ι] [Field K]
-    (x : GL ι K) (n : ℕ) : ggK1DLin (x ^ n) = (ggK1DLin x) ^ n := by
-  induction n with
-  | zero => ext v; rw [pow_zero, pow_zero, ggK1Db_lin_apply]; simp
-  | succ n ih => rw [pow_succ, pow_succ, ggK1Db_lin_mul, ih]
-
-private lemma ggK1Db_cast_ne_zero {p nf : ℕ} {K : Type} [Field K] [Finite K]
-    (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = 2 ^ nf) : (p : K) ≠ 0 := by
-  have : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
-  intro hp0
-  have h2dvd : 2 ∣ p := (CharP.cast_eq_zero_iff K 2 p).mp hp0
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp h2dvd).symm
-
-private theorem ggK1Db_card_sq_eq_one {p nf : ℕ} (hdvd : p ∣ 2 ^ nf - 1 ∨ p ∣ 2 ^ nf + 1) :
-    (((2 ^ nf : ℕ) : ZMod p)) ^ 2 = 1 := by
-  have hpos : 1 ≤ 2 ^ nf := Nat.one_le_two_pow
-  rcases hdvd with h1 | h1
-  · have h0 : (((2 ^ nf - 1 : ℕ) : ZMod p)) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr h1
-    rw [Nat.cast_sub hpos, sub_eq_zero] at h0
-    rw [h0]; simp
-  · have h0 : (((2 ^ nf + 1 : ℕ) : ZMod p)) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr h1
-    rw [Nat.cast_add, Nat.cast_one] at h0
-    have h2 : ((2 ^ nf : ℕ) : ZMod p) = -1 := eq_neg_of_add_eq_zero_left h0
-    rw [h2]; simp
-
-private theorem ggK1Db_natDegree_le_two {K : Type} [Field K] [Fintype K] {p nf : ℕ}
-    (hp : p.Prime) (hpchar : p ≠ ringChar K) (hK : Fintype.card K = 2 ^ nf)
-    (hdvd : p ∣ 2 ^ nf - 1 ∨ p ∣ 2 ^ nf + 1) {h : K[X]} (hirr : Irreducible h)
-    (hmon : h.Monic) (hdvdX : h ∣ X ^ p - 1) (hne : h ≠ X - 1) : h.natDegree ≤ 2 := by
-  rw [ggK1CBl_ff_degree hp hpchar hirr hmon hdvdX hne]
-  have hsq : ((Fintype.card K : ℕ) : ZMod p) ^ 2 = 1 := by
-    rw [hK]; exact ggK1Db_card_sq_eq_one hdvd
-  exact Nat.le_of_dvd two_pos (orderOf_dvd_of_pow_eq_one hsq)
-
-private lemma ggK1Db_selfDual_card {p nf : ℕ} {K V : Type} [Field K] [Finite K]
+public lemma ggK1Db_selfDual_card {p nf : ℕ} {K V : Type} [Field K] [Finite K]
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
     {x : V ≃ₗ[K] V} (hx : OddOrderIsometry Q p x) (hp : p.Prime) (hp2 : p ≠ 2)
     (hnf : 1 ≤ nf) (hK : Nat.card K = 2 ^ nf)
@@ -86,7 +55,7 @@ private lemma ggK1Db_selfDual_card {p nf : ℕ} {K V : Type} [Field K] [Finite K
   have hpchar : p ≠ ringChar K := by rw [hrc]; exact hp2
   have hcardK : Fintype.card K = 2 ^ nf := by rw [Fintype.card_eq_nat_card, hK]
   have hle2 : h.natDegree ≤ 2 :=
-    ggK1Db_natDegree_le_two hp hpchar hcardK hdvd hirr hmon hdvdX hne1
+    ggK1Dt_natDegree_le_two hp hpchar hcardK hdvd hirr hmon hdvdX hne1
   obtain ⟨d, _, hndeg, -⟩ :=
     CFSG.RankThree.PartOne.KCOrthogonal.OddOrderIsometry.exists_selfDual_hermitian
       hx hpodd hh hne1 hself
@@ -114,7 +83,7 @@ private lemma ggK1Db_modular {G : Type*} [Group G] {B N D : Subgroup G}
     · exact le_inf (le_trans inf_le_left le_sup_left) inf_le_right
     · exact le_inf le_sup_right h
 
-private lemma ggK1Db_polarBilin_nondegenerate {K V : Type*} [Field K] [AddCommGroup V]
+public lemma ggK1Db_polarBilin_nondegenerate {K V : Type*} [Field K] [AddCommGroup V]
     [Module K V] {Q : QuadraticForm K V} {p : ℕ} {x : V ≃ₗ[K] V}
     (hx : OddOrderIsometry Q p x) : Q.polarBilin.Nondegenerate :=
   ⟨fun v hv => hx.regular v fun w => hv w,
@@ -122,7 +91,7 @@ private lemma ggK1Db_polarBilin_nondegenerate {K V : Type*} [Field K] [AddCommGr
       rw [← QuadraticMap.polar_comm]
       exact hw v⟩
 
-private lemma ggK1Db_exists_totallySingular_three {K V : Type*} [Field K] [Finite K]
+public lemma ggK1Db_exists_totallySingular_three {K V : Type*} [Field K] [Finite K]
     [CharP K 2] [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
     (hQ : Q.polarBilin.Nondegenerate) (hdim : 8 ≤ Module.finrank K V) :
     ∃ T : Submodule K V, Module.finrank K T = 3 ∧ ∀ x ∈ T, Q x = 0 := by
@@ -134,7 +103,7 @@ private lemma ggK1Db_exists_totallySingular_three {K V : Type*} [Field K] [Finit
   obtain ⟨P₁, P₂, P₃, h12, h13, h23⟩ := h3pairs n hn' hn4
   exact CFSG.ClassicalGroups.Orthogonal.exists_totallySingular_of_hypPairs h12 h13 h23
 
-private lemma ggK1Db_supportedBlock_le_orthDerived {K V : Type*} [Field K] [Finite K] [CharP K 2]
+public lemma ggK1Db_supportedBlock_le_orthDerived {K V : Type*} [Field K] [Finite K] [CharP K 2]
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ}
     {x : V ≃ₗ[K] V} (hx : OddOrderIsometry Q p x) (hp2 : Odd p)
     (hQ : Q.polarBilin.Nondegenerate)
@@ -340,7 +309,7 @@ theorem ggK1D_orthBlocks_abstract {K : Type} [Field K] [Finite K] {V : Type} [Ad
   let A : ↥Rep → Subgroup (V ≃ₗ[K] V) := fun r =>
     if (r : K[X]) = X - 1 then supportedBlock Q x (X - 1) ⊓ orthD
     else supportedBlock Q x (r : K[X])
-  have : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have h2K : (2 : K) = 0 := CharP.cast_eq_zero K 2
   have hQ0 : Q.polarBilin.Nondegenerate := ggK1Db_polarBilin_nondegenerate hx
   have hT0 := ggK1Db_exists_totallySingular_three (K := K) (V := V) hQ0 hdim
@@ -368,8 +337,8 @@ theorem ggK1D_orthBlocks_abstract {K : Type} [Field K] [Finite K] {V : Type} [Ad
         rw [QuadraticMap.polar_comm]
         exact hv)⟩
     · rw [show W = ⊥ from CFSG.RankThree.Classical.primaryComponent_eq_bot_of_not_mem
-        CFSG.RankThree.PartOne.KCOrthogonal.irreducible_X_sub_one
-        CFSG.RankThree.PartOne.KCOrthogonal.monic_X_sub_one h1]
+        irreducible_X_sub_one
+        monic_X_sub_one h1]
       exact ⟨fun v _ => Subsingleton.elim v 0, fun w _ => Subsingleton.elim w 0⟩
   have hrank : ∃ s : ℕ, Module.finrank K W = 2 * s := by
     by_cases h1 : (X - 1 : K[X]) ∈ primaryFactors x.toLinearMap
@@ -381,8 +350,8 @@ theorem ggK1D_orthBlocks_abstract {K : Type} [Field K] [Finite K] {V : Type} [Ad
       exact ⟨s, by omega⟩
     · refine ⟨0, ?_⟩
       rw [show W = ⊥ from CFSG.RankThree.Classical.primaryComponent_eq_bot_of_not_mem
-        CFSG.RankThree.PartOne.KCOrthogonal.irreducible_X_sub_one
-        CFSG.RankThree.PartOne.KCOrthogonal.monic_X_sub_one h1, finrank_bot]
+        irreducible_X_sub_one
+        monic_X_sub_one h1, finrank_bot]
   have hlen : ∀ r : ↥Rep, (blk r).length =
       if (r : K[X]) = X - 1 ∧ (Module.finrank K W = 4 ∧
           CFSG.GroupTheory.WeirSylow.IsPlusType (Q.restrict W)) then 2 else 1 := by
@@ -859,48 +828,6 @@ theorem ggK1D_orthBlocks_abstract {K : Type} [Field K] [Finite K] {V : Type} [Ad
     · intro hm1
       rw [hA]
       exact ggK1D_fixed_abelian hx hQ0 hT0 hm1 hfin
-theorem ggK1D_omegaLift_plus {p nf r : ℕ} {K : Type} [Field K] [Finite K]
-    (hp : p.Prime) (hp2 : p ≠ 2) (_hnf : 1 ≤ nf) (hK : Nat.card K = 2 ^ nf)
-    {x : ↥(LargeEvenOmega (LargeEvenQPlus K r))} (hx : x ^ p = 1) :
-    OddOrderIsometry (CFSG.StandardType.TableBOrth.qPlusForm K r) p
-      (ggK1DLin (x : GL (Fin r ⊕ Fin r) K)) := by
-  have hxp : (x : GL (Fin r ⊕ Fin r) K) ^ p = 1 := by
-    simpa using congrArg (fun y : ↥(LargeEvenOmega (LargeEvenQPlus K r)) =>
-      (y : GL (Fin r ⊕ Fin r) K)) hx
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
-    intro v
-    rw [ggK1Db_lin_apply, TableBOrth.coe_qPlusForm]
-    exact TableBOrth.isometry_of_mem_orthGroup (TableBOrth.omega_le_orth _ x.2) v
-  · rw [← ggK1Db_lin_pow, hxp]
-    ext v; rw [ggK1Db_lin_apply]; simp
-  · exact ggK1Db_cast_ne_zero hp hp2 hK
-  · intro v hv
-    exact (TableBOrth.nondegenerate_qPlusForm (K := K) r).1 v (fun w => by
-      rw [QuadraticMap.polarBilin_apply_apply]
-      exact hv w)
-
-theorem ggK1D_omegaLift_minus {p nf r : ℕ} {K : Type} [Field K] [Finite K]
-    (hp : p.Prime) (hp2 : p ≠ 2) (_hnf : 1 ≤ nf) (hK : Nat.card K = 2 ^ nf) {b c : K}
-    (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
-    {x : ↥(LargeEvenOmega (LargeEvenQMinus (r - 1) b c))} (hx : x ^ p = 1) :
-    OddOrderIsometry (CFSG.StandardType.TableBOrth.qMinusForm K (r - 1) b c) p
-      (ggK1DLin (x : GL (LargeEvenMinusIdx (r - 1)) K)) := by
-  have hxp : (x : GL (LargeEvenMinusIdx (r - 1)) K) ^ p = 1 := by
-    simpa using congrArg (fun y : ↥(LargeEvenOmega (LargeEvenQMinus (r - 1) b c)) =>
-      (y : GL (LargeEvenMinusIdx (r - 1)) K)) hx
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
-    intro v
-    rw [ggK1Db_lin_apply, TableBOrth.coe_qMinusForm]
-    exact TableBOrth.isometry_of_mem_orthGroup (TableBOrth.omega_le_orth _ x.2) v
-  · rw [← ggK1Db_lin_pow, hxp]
-    ext v; rw [ggK1Db_lin_apply]; simp
-  · exact ggK1Db_cast_ne_zero hp hp2 hK
-  · intro v hv
-    exact (TableBOrth.nondegenerate_qMinusForm (K := K) (r - 1) hirr).1 v (fun w => by
-      rw [QuadraticMap.polarBilin_apply_apply]
-      exact hv w)
 
 end CFSG.StandardType
 

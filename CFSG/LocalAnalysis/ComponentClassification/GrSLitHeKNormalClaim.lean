@@ -96,12 +96,4 @@ theorem exists_eq_mul_of_involution {L K U : Subgroup X} {a v : X} (ha2 : orderO
       have := hsmall K hKL fun k hk => mem_centralizer_singleton_iff.mpr (hvK k hk).symm
       omega
 
-omit [Finite X] in
-theorem centralizer_le_normalizer {L : Subgroup X} (hstd : IsStandardSubgroup L) {c : X}
-    (hc : c ∈ centralizer (L : Set X)) (hc2 : orderOf c = 2) :
-    centralizer ({c} : Set X) ≤ normalizer (L : Set X) :=
-  fun _ hy => CFSG.Open.standardComponentIsStandard.mem_normalizer_of_commute
-    (CFSG.IsStandardSubgroup.standardComponentIsStandard hstd) hc hc2
-    (mem_centralizer_singleton_iff.1 hy)
-
 end CFSG.ComponentClassification.GrSLit.HeKN

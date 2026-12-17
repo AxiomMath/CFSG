@@ -12,14 +12,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeCentralizer
 public import CFSG.RankThree.PartOne.KC.UnitaryGoodAct
 public import CFSG.RankThree.PartOne.KC.UnitaryInnerPlaneLift
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Rank1
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Generic
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.Basic
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.D4Dichotomy
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.E6Isotropic
@@ -47,11 +43,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SporCaseThreeGen
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.G2Relaxed
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S152N11
@@ -72,6 +66,8 @@ public import CFSG.SignalizerFunctorTheorem.CatalogBridge.StabilizerLift
 public import Certificates.Certificate17002
 public import Certificates.Certificate17951
 public import Certificates.Kernel.SporSch.Th.Plane2320
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
 
 public section
 

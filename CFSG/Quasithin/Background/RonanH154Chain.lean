@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.RonanH154Gen
 public import CFSG.Quasithin.Background.RonanH163Chain
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -149,10 +150,6 @@ theorem chc_minimal_of_card {A : Type*} [Group A] [Finite A] (X Y : Subgroup A) 
   · right
     exact Subgroup.eq_of_le_of_card_ge h2 (le_of_eq (by rw [hci, hY]))
 
-theorem chc_card_W10 : Nat.card W10 = 2 ^ 10 := by
-  rw [Nat.card_eq_fintype_card]
-  exact card_Wn 10
-
 theorem chc_bot_lt_X1 : (⊥ : Subgroup W10) < X1 := by
   refine lt_of_le_of_ne bot_le (fun h => ?_)
   have h1 := card_X1
@@ -174,11 +171,11 @@ theorem chc_X2_lt_X6 : X2 < X6 := by
 theorem chc_X6_lt_top : X6 < ⊤ := by
   refine lt_top_iff_ne_top.2 (fun h => ?_)
   have h1 : Nat.card X6 = Nat.card W10 := by rw [h, Subgroup.card_top]
-  rw [card_X6, chc_card_W10] at h1
+  rw [card_X6, CFSG.Quasithin.RonanH163.ch_card_W10] at h1
   norm_num at h1
 
 theorem maskSub_w10_eq_top : maskSub 10 w10 = ⊤ :=
-  Subgroup.eq_top_of_card_eq _ (by rw [card_X10, chc_card_W10])
+  Subgroup.eq_top_of_card_eq _ (by rw [card_X10, CFSG.Quasithin.RonanH163.ch_card_W10])
 
 theorem X1_minimal :
     ∀ W' : Subgroup W10, ⊥ ≤ W' → W' ≤ X1 → W' = ⊥ ∨ W' = X1 := by
@@ -198,7 +195,7 @@ theorem X6_minimal :
   by_cases heq : W' = X2
   · exact Or.inl heq
   right
-  obtain ⟨v, hvW, hvX2⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne h2 (Ne.symm heq))
+  obtain ⟨v, hvW, hvX2⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne h2 (Ne.symm heq))
   obtain ⟨m, hm, rfl⟩ := toW_surj 10 v
   have hm6 : m ∈ combos w6 := (toW_mem_X6_iff hm).1 (h6 hvW)
   have hm2 : m ∉ combos w2 := fun h => hvX2 ((toW_mem_X2_iff hm).2 h)
@@ -206,7 +203,7 @@ theorem X6_minimal :
   have hrW : toW 10 r ∈ W' := by
     have hs : toW 10 (m ^^^ r) ∈ W' := h2 (toW_mem_maskSub (n := 10) hsr)
     have hid : toW 10 r = toW 10 m * toW 10 (m ^^^ r) := by
-      rw [← toW_xor, ch_xor_cancel]
+      rw [← toW_xor, Nat.xor_xor_cancel_left]
     rw [hid]
     exact W'.mul_mem hvW hs
   obtain ⟨p, _, _, hgen⟩ := chc_cert6 r hr
@@ -224,14 +221,14 @@ theorem top_minimal_X6 :
   by_cases heq : W' = X6
   · exact Or.inl heq
   right
-  obtain ⟨v, hvW, hvX6⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne h6 (Ne.symm heq))
+  obtain ⟨v, hvW, hvX6⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne h6 (Ne.symm heq))
   obtain ⟨m, hm, rfl⟩ := toW_surj 10 v
   have hm6 : m ∉ combos w6 := fun h => hvX6 ((toW_mem_X6_iff hm).2 h)
   obtain ⟨r, hr, hsr⟩ := chc_cert10comb m hm hm6
   have hrW : toW 10 r ∈ W' := by
     have hs : toW 10 (m ^^^ r) ∈ W' := h6 (toW_mem_maskSub (n := 10) hsr)
     have hid : toW 10 r = toW 10 m * toW 10 (m ^^^ r) := by
-      rw [← toW_xor, ch_xor_cancel]
+      rw [← toW_xor, Nat.xor_xor_cancel_left]
     rw [hid]
     exact W'.mul_mem hvW hs
   obtain ⟨p, _, _, hgen⟩ := chc_cert10 r hr

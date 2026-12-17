@@ -4,6 +4,7 @@ public import CFSG.RankThree.OddKernel.OddLift
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.Quasithin.Background.CharTwoLocal
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 

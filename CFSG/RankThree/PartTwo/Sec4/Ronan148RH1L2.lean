@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1Crit
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherL264Tools
 public import CFSG.RankThree.PartTwo.Sec4.Item462AltProofKChevTwoL2
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -33,18 +36,6 @@ theorem good427_of_comm [Finite S] {C : Subgroup S} (h : ∀ a ∈ C, ∀ b ∈ 
     exact h y (hKC hy) x (hKC hx)
   rw [Subgroup.commutator_eq_self] at hab
   exact (Subgroup.nontrivial_iff_ne_bot K).mp hnt hab
-
-theorem autFix_conj (x : S) : Sec4.autFix (MulAut.conj x) = Subgroup.centralizer ({x} : Set S) := by
-  ext y
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  show x * y * x⁻¹ = y ↔ y * x = x * y
-  constructor
-  · intro h
-    calc y * x = x * y * x⁻¹ * x := by rw [h]
-      _ = x * y := by group
-  · intro h
-    rw [← h]
-    group
 
 theorem autFix_eq_signalizerFixedSubgroup (α : MulAut S) :
     Sec4.autFix α = signalizerFixedSubgroup α := by
@@ -130,7 +121,7 @@ theorem good427_psl2_field (hn : 1 ≤ n) (h6 : n ≠ 6) (hF : Nat.card F = 2 ^ 
       (by omega) hcard
     have hcardC : Nat.card C = 2 ^ j * ((2 ^ j) ^ 2 - 1) := by
       rw [Nat.card_congr (e1.trans (CFSG.ClassicalModels.projectiveSpecialLinearFieldEquiv eF
-        (Fin 2))).toEquiv, CFSG.Walter.psl2_even_card hj0]
+        (Fin 2))).toEquiv, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hj0]
     have h60 : Nat.card C ≠ 60 := by
       rw [hcardC]
       intro h
@@ -148,12 +139,12 @@ theorem noCfgS427_psl2 (hn : 2 ≤ n) (h6 : n ≠ 6) (hF : Nat.card F = 2 ^ n) :
   have hord : orderOf σ = 3 := orderOf_eq_prime h3 h1
   by_cases hD : σ ∈ (pglAction F).range
   · obtain ⟨x, rfl⟩ := CFSG.RankThree.PartTwo.KFacts.isInnerAut_of_mem_inndiag_of_pow_three hD h3
-    have hinj := Item434SmallTwoOther.L264.conj_injective_psl2 F
+    have hinj := Sec8.Hering611.conj_injective_psl2 F
     have hx3 : x ^ 3 = 1 := hinj (by rw [map_pow, map_one]; exact h3)
     have hx1 : x ≠ 1 := by
       rintro rfl
       exact h1 (map_one _)
-    rw [autFix_conj]
+    rw [RonanK429H.autFix_conj]
     exact good427_psl2_inner hn hF hx3 hx1
   · obtain ⟨τ, hτ, g, hg⟩ :=
       CFSG.RankThree.PartTwo.KFacts.linear_two_prime_order_field_descent Nat.prime_three σ hord hD
@@ -237,7 +228,7 @@ theorem row427_of_noCfg_cent
     set Kb : Subgroup (L ⧸ Subgroup.center L) := K₁.map (QuotientGroup.mk' (Subgroup.center L))
       with hKb
     have hKbC : Kb ≤ Subgroup.centralizer ({y} : Set (L ⧸ Subgroup.center L)) := by
-      rw [← autFix_conj, ← hσ]
+      rw [← RonanK429H.autFix_conj, ← hσ]
       exact hle
     have hcomm : ∀ a ∈ Kb, ∀ b ∈ Kb, a * b = b * a := by
       intro a ha b hb
@@ -296,23 +287,6 @@ theorem false_of_simple_psl2_two {S : Type} [Group S] [Finite S] [hs : IsSimpleG
   · rw [ht, Subgroup.card_top, h6] at hP
     omega
 
-theorem statedScalars_subgroupOf_statedSL2_eq_bot {F : Type} [Field F] [CharP F 2] :
-    (CFSG.Open.StatedScalars (Fin 2) F).subgroupOf (CFSG.Open.StatedSL 2 F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_subgroupOf] at hx
-  obtain ⟨c, hc⟩ := hx
-  have hdet : Matrix.GeneralLinearGroup.det (x : GL (Fin 2) F) = 1 :=
-    MonoidHom.mem_ker.mp ((CFSG.Open.StatedAPI.statedSL_eq_ker_det 2 F).le x.2)
-  rw [← hc, Matrix.GeneralLinearGroup.det_scalar, Fintype.card_fin] at hdet
-  have hc2 : ((c : F)) ^ 2 = 1 := by
-    rw [← Units.val_pow_eq_pow_val, hdet, Units.val_one]
-  have hc1 : c = 1 := Units.ext (CharTwo.sq_injective (by simpa using hc2))
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hc, hc1, map_one]
-  rfl
-
 theorem center_eq_bot_of_psl2_even
     {F : Type} [Field F] [Finite F] [CharP F 2] {L : Type} [Group L]
     [Finite L] (hL : IsQuasisimple L) (hZ3 : IsPGroup 3 (Subgroup.center L))
@@ -324,7 +298,7 @@ theorem center_eq_bot_of_psl2_even
     exact Odd.pow (by decide)
   obtain ⟨φ, -, -, hD⟩ := CFSG.SectionRank.EvenCover.even_linear_perfect_odd_cover_map
     (K := F) (n := 2) le_rfl hodd (e.trans (CFSG.PGLModel.projSLEquivStatedProj 2 F))
-  rw [← hD, statedScalars_subgroupOf_statedSL2_eq_bot, Subgroup.map_bot]
+  rw [← hD, StatedAPI.statedScalars_subgroupOf_statedSL_two_eq_bot, Subgroup.map_bot]
 
 
 

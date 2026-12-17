@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.RonanH164Gen
 public import CFSG.Quasithin.Background.RonanH164Vocab
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -20,23 +22,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Monster.Code CFSG.Quasithin.RonanH143 CFSG.Qu
 
 @[expose] def gensH : List (ℕ → ℕ) := [actC10 x6Arr, actC10 tauArr]
 
-theorem ch4_getD_T (T : ℕ → Prop) (h0 : T 0) (items : List ℕ) (hi : ∀ a ∈ items, T a) (k : ℕ) :
-    T (items.getD k 0) := by
-  by_cases hk : k < items.length
-  · rw [List.getD_eq_getElem _ _ hk]
-    exact hi _ (List.getElem_mem hk)
-  · rw [List.getD_eq_default _ _ (show items.length ≤ k by omega)]
-    exact h0
-
-theorem ch4_getD_gen (gens : List (ℕ → ℕ)) (T : ℕ → Prop) (h0 : T 0)
-    (hg : ∀ f ∈ gens, ∀ a, T a → T (f a)) (k a : ℕ) (ha : T a) :
-    T ((gens.getD k (fun _ => 0)) a) := by
-  by_cases hk : k < gens.length
-  · rw [List.getD_eq_getElem _ _ hk]
-    exact hg _ (List.getElem_mem hk) a ha
-  · rw [List.getD_eq_default _ _ (show gens.length ≤ k by omega)]
-    exact h0
-
 theorem ch4_slpRun_sound (gens : List (ℕ → ℕ)) (T : ℕ → Prop) (h0 : T 0)
     (hx : ∀ a b, T a → T b → T (a ^^^ b)) (hg : ∀ f ∈ gens, ∀ a, T a → T (f a)) :
     ∀ (prog : List (ℕ × ℕ × ℕ)) (items : List ℕ), (∀ a ∈ items, T a) →
@@ -50,20 +35,8 @@ theorem ch4_slpRun_sound (gens : List (ℕ → ℕ)) (T : ℕ → Prop) (h0 : T 
     · rw [List.mem_singleton] at ha
       rw [ha]
       split
-      · exact hx _ _ (ch4_getD_T T h0 items hi i) (ch4_getD_T T h0 items hi j)
-      · exact ch4_getD_gen gens T h0 hg _ _ (ch4_getD_T T h0 items hi i)
-
-theorem ch4_xor_cancel (m r : ℕ) : m ^^^ (m ^^^ r) = r := by
-  rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
-
-theorem ch4_zero_mem (W' : Subgroup W10) : toW 10 0 ∈ W' := by
-  rw [toW_zero]
-  exact W'.one_mem
-
-theorem ch4_xor_closed (W' : Subgroup W10) (a b : ℕ) (ha : toW 10 a ∈ W') (hb : toW 10 b ∈ W') :
-    toW 10 (a ^^^ b) ∈ W' := by
-  rw [toW_xor]
-  exact W'.mul_mem ha hb
+      · exact hx _ _ (ch_getD_T T h0 items hi i) (ch_getD_T T h0 items hi j)
+      · exact ch_getD_gen gens T h0 hg _ _ (ch_getD_T T h0 items hi i)
 
 theorem ch4_R_x6_mem : R x6Elt ∈ rImg R (MY mog22plus Hstd) := by
   unfold rImg
@@ -98,14 +71,8 @@ theorem ch4_basis_of_slpH (W' : Subgroup W10)
     (items : List ℕ) (prog : List (ℕ × ℕ × ℕ)) (hi : ∀ a ∈ items, toW 10 a ∈ W')
     (l : List ℕ) (hl : ∀ b ∈ l, b ∈ slpRun4 gensH items prog) :
     ∀ b ∈ l, toW 10 b ∈ W' :=
-  fun b hb => ch4_slpRun_sound gensH (fun a => toW 10 a ∈ W') (ch4_zero_mem W')
-    (ch4_xor_closed W') (ch4_gens_closedH W' hinv) prog items hi b (hl b hb)
-
-theorem ch4_maskSub_le (W' : Subgroup W10) (l : List ℕ) (hl : ∀ b ∈ l, toW 10 b ∈ W') :
-    maskSub 10 l ≤ W' := by
-  intro u hu
-  obtain ⟨m, hm, rfl⟩ := mem_maskSub.1 hu
-  exact mem_of_combos (fun a => toW 10 a ∈ W') (ch4_zero_mem W') (ch4_xor_closed W') l hl m hm
+  fun b hb => ch4_slpRun_sound gensH (fun a => toW 10 a ∈ W') (ch_zero_mem W')
+    (ch_xor_closed W') (ch4_gens_closedH W' hinv) prog items hi b (hl b hb)
 
 theorem ch4_cert5comb : ∀ m ∈ combos c5, m ∉ combos c1 → ∃ r ∈ reps5, m ^^^ r ∈ combos c1 := by
   decide +kernel
@@ -130,15 +97,11 @@ theorem ch4_mask_lt_c10 : ∀ a ∈ c10, a < 2 ^ 10 := by decide +kernel
 theorem ch4_nodup_c10 : (combos c10).Nodup :=
   (nodup_of_nodupB (combos c10) 0 (by decide +kernel)).1
 
-theorem ch4_card_W10 : Nat.card W10 = 2 ^ 10 := by
-  rw [Nat.card_eq_fintype_card]
-  exact card_Wn 10
-
 theorem ch4_card_c10 : Nat.card ↥(maskSub 10 c10) = 2 ^ 10 :=
   card_maskSub ch4_mask_lt_c10 ch4_nodup_c10
 
 theorem ch4_c10_top : maskSub 10 c10 = (⊤ : Subgroup W10) :=
-  Subgroup.eq_top_of_card_eq _ (by rw [ch4_card_c10, ch4_card_W10])
+  Subgroup.eq_top_of_card_eq _ (by rw [ch4_card_c10, ch_card_W10])
 
 theorem ch4_mem_c10 {m : ℕ} (hm : m < 2 ^ 10) : m ∈ combos c10 := by
   have h : toW 10 m ∈ maskSub 10 c10 := by
@@ -154,14 +117,12 @@ theorem ch4_isActsInv_of_invH (U : Subgroup W10)
   rintro f ⟨g, hg, rfl⟩ u hu
   exact h g hg u hu
 
-theorem ch4_mulAut_map_one {V : Type*} [CommGroup V] (g : MulAut V) : g 1 = 1 := map_one g
-
 theorem ch4_isActsInv_bot {Y : Subgroup (MulAut W10)} :
     IsActsInv (actsOnModule Y) (⊥ : Subgroup W10) := by
   rintro f ⟨g, -, rfl⟩ u hu
   rw [Subgroup.mem_bot] at hu ⊢
   subst hu
-  exact ch4_mulAut_map_one g
+  exact ch_mulAut_map_one g
 
 theorem ch4_isActsInv_top {Y : Subgroup (MulAut W10)} :
     IsActsInv (actsOnModule Y) (⊤ : Subgroup W10) :=
@@ -195,7 +156,7 @@ theorem ch4_V5_lt_V6 : V5 < V6 := by
 theorem ch4_V6_lt_top : V6 < ⊤ := by
   refine lt_top_iff_ne_top.2 (fun h => ?_)
   have h1 : Nat.card V6 = Nat.card W10 := by rw [h, Subgroup.card_top]
-  rw [card_V6, ch4_card_W10] at h1
+  rw [card_V6, ch_card_W10] at h1
   norm_num at h1
 
 theorem V1_minimal : ∀ W' : Subgroup W10, W' ≤ V1 → W' = ⊥ ∨ W' = V1 := by
@@ -215,7 +176,7 @@ theorem V5_minimal :
   by_cases heq : W' = V1
   · exact Or.inl heq
   right
-  obtain ⟨v, hvW, hvV1⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne h1 (Ne.symm heq))
+  obtain ⟨v, hvW, hvV1⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne h1 (Ne.symm heq))
   obtain ⟨m, hm, rfl⟩ := toW_surj 10 v
   have hmV5 : m ∈ combos c5 := (toW_mem_V5_iff hm).1 (h5 hvW)
   have hmV1 : m ∉ combos c1 := fun h => hvV1 ((toW_mem_V1_iff hm).2 h)
@@ -223,7 +184,7 @@ theorem V5_minimal :
   have hrW : toW 10 r ∈ W' := by
     have hs : toW 10 (m ^^^ r) ∈ W' := h1 (toW_mem_maskSub (n := 10) hsr)
     have hid : toW 10 r = toW 10 m * toW 10 (m ^^^ r) := by
-      rw [← toW_xor, ch4_xor_cancel]
+      rw [← toW_xor, Nat.xor_xor_cancel_left]
     rw [hid]
     exact W'.mul_mem hvW hs
   obtain ⟨p, _, _, hgen⟩ := ch4_cert5 r hr
@@ -232,7 +193,7 @@ theorem V5_minimal :
     rcases List.mem_cons.1 ha with rfl | ha
     · exact hrW
     · exact h1 (toW_mem_maskSub (n := 10) (ch4_c1_mem a ha))
-  exact le_antisymm h5 (ch4_maskSub_le W' c5 (ch4_basis_of_slpH W' hinv (r :: c1) p.2 hi c5 hgen))
+  exact le_antisymm h5 (ch_maskSub_le W' c5 (ch4_basis_of_slpH W' hinv (r :: c1) p.2 hi c5 hgen))
 
 theorem V6_minimal : ∀ W' : Subgroup W10, V5 ≤ W' → W' ≤ V6 → W' = V5 ∨ W' = V6 := by
   intro W' h5 h6
@@ -255,7 +216,7 @@ theorem top6_minimal :
   by_cases heq : W' = V6
   · exact Or.inl heq
   right
-  obtain ⟨v, hvW, hvV6⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne h6 (Ne.symm heq))
+  obtain ⟨v, hvW, hvV6⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne h6 (Ne.symm heq))
   obtain ⟨m, hm, rfl⟩ := toW_surj 10 v
   have hmC10 : m ∈ combos c10 := ch4_mem_c10 hm
   have hmC6 : m ∉ combos c6 := fun h => hvV6 ((toW_mem_V6_iff hm).2 h)
@@ -263,7 +224,7 @@ theorem top6_minimal :
   have hrW : toW 10 r ∈ W' := by
     have hs : toW 10 (m ^^^ r) ∈ W' := h6 (toW_mem_maskSub (n := 10) hsr)
     have hid : toW 10 r = toW 10 m * toW 10 (m ^^^ r) := by
-      rw [← toW_xor, ch4_xor_cancel]
+      rw [← toW_xor, Nat.xor_xor_cancel_left]
     rw [hid]
     exact W'.mul_mem hvW hs
   obtain ⟨p, _, _, hgen⟩ := ch4_cert10 r hr
@@ -274,7 +235,7 @@ theorem top6_minimal :
     · exact h6 (toW_mem_maskSub (n := 10) (ch4_c6_mem a ha))
   have hT : (⊤ : Subgroup W10) ≤ W' := by
     rw [← ch4_c10_top]
-    exact ch4_maskSub_le W' c10 (ch4_basis_of_slpH W' hinv (r :: c6) p.2 hi c10 hgen)
+    exact ch_maskSub_le W' c10 (ch4_basis_of_slpH W' hinv (r :: c6) p.2 hi c10 hgen)
   exact le_antisymm le_top hT
 
 theorem chain164_std :

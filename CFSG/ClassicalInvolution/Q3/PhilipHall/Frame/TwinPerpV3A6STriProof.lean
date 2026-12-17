@@ -122,19 +122,13 @@ theorem conjSub_le_of_mem {c : AE6Om} {K H : Subgroup AE6Om} (hc : c ∈ H) (hK 
 theorem card_conjSub (c : AE6Om) (K : Subgroup AE6Om) : Nat.card (conjSub c K) = Nat.card K :=
   Subgroup.card_map_of_injective (MulAut.conj c).injective
 
-theorem ae6ModelM_le (k : Fin 3) : ae6ModelM ≤ ae6ModelV k := by
-  intro g hg
-  simp only [ae6ModelM, Subgroup.mem_inf] at hg
-  fin_cases k
-  exacts [hg.1.1, hg.1.2, hg.2]
-
 theorem mem_ae6ModelM {g : AE6Om} : g ∈ ae6ModelM ↔ ∀ l, g ∈ ae6ModelV l := by
-  refine ⟨fun hg l => ae6ModelM_le l hg, fun hg => ?_⟩
+  refine ⟨fun hg l => CertB.M_le_V l hg, fun hg => ?_⟩
   simp only [ae6ModelM, Subgroup.mem_inf]
   exact ⟨⟨hg 0, hg 1⟩, hg 2⟩
 
 theorem ae6ModelM_le_E (a b : Fin 3) : ae6ModelM ≤ ae6ModelV a ⊓ ae6ModelV b :=
-  le_inf (ae6ModelM_le a) (ae6ModelM_le b)
+  le_inf (CertB.M_le_V a) (CertB.M_le_V b)
 
 theorem ae6V_closure (k : Fin 3) :
     Subgroup.closure (Set.range fun i : ↥(ae6VertexLetters k) => A6.curtisGen (i : Fin 8)) = ae6ModelV k := by
@@ -144,10 +138,6 @@ theorem ae6V_closure (k : Fin 3) :
 theorem ae6Word_vertex {k : Fin 3} {w : List (Fin 8)} (hw : ∀ i ∈ w, i ∈ ae6VertexLetters k) :
     ae6Word w ∈ ae6ModelV k := by
   rw [ae6ModelV_eq]; exact ae6Word_mem fun i hi => Finset.mem_coe.2 (hw i hi)
-
-theorem ae6TriK_eq_words :
-    ae6ModelK = Subgroup.closure {ae6Word (ae6KWord 0), ae6Word (ae6KWord 1)} := by
-  simp only [ae6ModelK, ae6KWord, Matrix.cons_val_zero, Matrix.cons_val_one]
 
 theorem ae6Word_singleton (i : Fin 8) : ae6Word [i] = A6.curtisGen i := by
   simp [ae6Word]
@@ -193,10 +183,10 @@ theorem hA (e : Fin 3) :
   h.2.2.2.2.2.2.2 e
 
 theorem K_le_M : ae6ModelK ≤ ae6ModelM := by
-  rw [ae6TriK_eq_words, Subgroup.closure_le, h.hMl]
+  rw [ae6ModelK_eq, Subgroup.closure_le, h.hMl]
   rintro _ (rfl | rfl) <;> exact ae6Word_mem fun i hi => by revert i; decide
 
-theorem K_le_V (k : Fin 3) : ae6ModelK ≤ ae6ModelV k := h.K_le_M.trans (ae6ModelM_le k)
+theorem K_le_V (k : Fin 3) : ae6ModelK ≤ ae6ModelV k := h.K_le_M.trans (CertB.M_le_V k)
 
 end AE6TriFin
 
@@ -276,10 +266,10 @@ theorem ae6TriGood_one (k : Fin 3) : ae6TriGood k 1 := by
   rw [ae6Amb_one_aut, mem_conjSub_iff]; simp
 
 theorem ae6TriGood_conj (k : Fin 3) {m : AE6Om} (hm : m ∈ ae6ModelM) :
-    ae6TriGood k (MulAut.conj (⟨m, ae6ModelM_le k hm⟩ : ↥(ae6ModelV k))) := by
+    ae6TriGood k (MulAut.conj (⟨m, CertB.M_le_V k hm⟩ : ↥(ae6ModelV k))) := by
   refine ⟨fun l g hg => ?_, m, hm, fun g hg => ?_⟩
   · rw [ae6Amb_conj _ hg]
-    have hml := ae6ModelM_le l hm
+    have hml := CertB.M_le_V l hm
     constructor
     · intro h1; exact mul_mem (mul_mem hml h1) (inv_mem hml)
     · intro h1
@@ -293,7 +283,7 @@ theorem ae6TriGood.mul {k : Fin 3} {α β : MulAut ↥(ae6ModelV k)} (hα : ae6T
     ae6TriGood k (α * β) := by
   obtain ⟨cα, hcα, hKα⟩ := hα.2
   obtain ⟨cβ, hcβ, hKβ⟩ := hβ.2
-  have hcβV := ae6ModelM_le k hcβ
+  have hcβV := CertB.M_le_V k hcβ
   refine ⟨fun l g hg => ?_, ae6Amb α cβ * cα, mul_mem ((hα.M_iff hcβV).1 hcβ) hcα, fun g hg => ?_⟩
   · rw [ae6Amb_mul_aut _ _ hg]
     exact (hβ.1 l g hg).trans (hα.1 l _ (ae6Amb_mem β hg))
@@ -328,9 +318,9 @@ theorem D_good (k : Fin 3) : ae6TriGood k (ae6TriDl h k) := by
     rw [← h.hEl (Ne.symm hlk), ae6TriD] at key
     simp only [ae6ModelE, Subgroup.mem_inf] at key
     exact ⟨fun h1 => (key.1 ⟨hg, h1⟩).2, fun h1 => (key.2 ⟨ae6Amb_mem _ hg, h1⟩).2⟩
-  · have hcV := ae6ModelM_le k (h.memC_mem k)
+  · have hcV := CertB.M_le_V k (h.memC_mem k)
     refine ae6Amb_iff _ (h.K_le_V k) (conjSub_le_of_mem hcV (h.K_le_V k)) ?_ (card_conjSub _ _).le hg
-    rw [ae6TriK_eq_words]
+    rw [ae6ModelK_eq]
     refine ae6Amb_closure _ ?_ ?_
     · rintro _ (rfl | rfl) <;> exact ae6Word_vertex (ae6KWord_letters k _)
     · rintro _ (rfl | rfl)
@@ -668,8 +658,8 @@ theorem D_Q_into (k : Fin 3) (x : Fin 4) : ∀ y ∈ ae6TriQ x, ae6TriD h k y �
 
 theorem D_sig (k : Fin 3) : ae6TriSig (ae6TriD h k) (ae6DeltaQ k) := by
   intro g hg x
-  have hQV : ∀ y, ae6TriQ y ≤ ae6ModelV k := fun y => (h.Q_le_M y).trans (ae6ModelM_le k)
-  refine ae6Amb_iff _ (hQV x) (hQV _) (h.D_Q_into k x) ?_ (ae6ModelM_le k hg)
+  have hQV : ∀ y, ae6TriQ y ≤ ae6ModelV k := fun y => (h.Q_le_M y).trans (CertB.M_le_V k)
+  refine ae6Amb_iff _ (hQV x) (hQV _) (h.D_Q_into k x) ?_ (CertB.M_le_V k hg)
   have hinj : Function.Injective fun y : ↥(ae6TriQ (ae6DeltaQ k x)) =>
       (⟨ae6TriD h k y, by
         have := h.D_Q_into k (ae6DeltaQ k x) y y.2
@@ -679,7 +669,7 @@ theorem D_sig (k : Fin 3) : ae6TriSig (ae6TriD h k) (ae6DeltaQ k) := by
   exact Nat.card_le_card_of_injective _ hinj
 
 theorem D_maps_M (k : Fin 3) {g : AE6Om} (hg : g ∈ ae6ModelM) : ae6TriD h k g ∈ ae6ModelM :=
-  ((h.D_good k).M_iff (ae6ModelM_le k hg)).1 hg
+  ((h.D_good k).M_iff (CertB.M_le_V k hg)).1 hg
 
 theorem R_sig (e : Fin 3) (j : Fin 6) : ae6TriSig (ae6TriR h e j) (ae6TriRQ e j) := by
   have hK := h.D_sig (ae6EdgeK e)
@@ -816,7 +806,7 @@ theorem ae6ModelTri_of_fin (h : AE6TriFin) : AE6ModelTri := by
       (t01.2.2.2.1 g (ae6ModelM_le_E 0 1 hg)).1 hg))
   obtain ⟨η, ε, hR1⟩ := h.R01_split j1 hj1
   set γ1 : MulAut ↥(ae6ModelV 1) :=
-    MulAut.conj (⟨a, ae6ModelM_le 1 ha⟩ : ↥(ae6ModelV 1)) * ae6TriP h 1 η with hγ1def
+    MulAut.conj (⟨a, CertB.M_le_V 1 ha⟩ : ↥(ae6ModelV 1)) * ae6TriP h 1 η with hγ1def
   have gγ1 : ae6TriGood 1 γ1 := (ae6TriGood_conj 1 ha).mul (h.P_good 1 η)
   have gP0 := h.P_good 0 ε
   have hγ1 : ∀ x ∈ ae6ModelV 1, ae6Amb γ1 x = a * ae6Amb (ae6TriP h 1 η) x * a⁻¹ := fun x hx => by
@@ -831,10 +821,10 @@ theorem ae6ModelTri_of_fin (h : AE6TriFin) : AE6ModelTri := by
   have hMf : ∀ g ∈ ae6ModelM, ae6Amb θ₀₂ g = ae6Amb θ₁₂ (ae6Amb γ1 (ae6Amb (ae6TriP h 0 ε) g)) :=
     fun g hg => by rw [hM g hg, H1' g (ae6ModelM_le_E 0 1 hg)]
   have hj : j = 0 ∨ j = 2 := ae6Tri_F2 j2 j ε (h.sig_eq hMf s02surj (h.stepA_sig 1 hb H2)
-    ((h.P_sig 0 ε).comp (h.stepA_sig 2 hn H) fun g hg => (gP0.M_iff (ae6ModelM_le 0 hg)).1 hg))
+    ((h.P_sig 0 ε).comp (h.stepA_sig 2 hn H) fun g hg => (gP0.M_iff (CertB.M_le_V 0 hg)).1 hg))
   obtain ⟨ζ, hR2⟩ := h.R12_split j hj
   set γ2 : MulAut ↥(ae6ModelV 2) :=
-    MulAut.conj (⟨n, ae6ModelM_le 2 hn⟩ : ↥(ae6ModelV 2)) * ae6TriP h 2 ζ with hγ2def
+    MulAut.conj (⟨n, CertB.M_le_V 2 hn⟩ : ↥(ae6ModelV 2)) * ae6TriP h 2 ζ with hγ2def
   have gγ2 : ae6TriGood 2 γ2 := (ae6TriGood_conj 2 hn).mul (h.P_good 2 ζ)
   have hγ2 : ∀ x ∈ ae6ModelV 2, ae6Amb γ2 x = n * ae6Amb (ae6TriP h 2 ζ) x * n⁻¹ := fun x hx => by
     rw [hγ2def, ae6Amb_mul_aut _ _ hx, ae6Amb_conj _ (ae6Amb_mem _ hx)]
@@ -846,7 +836,7 @@ theorem ae6ModelTri_of_fin (h : AE6TriFin) : AE6ModelTri := by
   have hF : ∀ g ∈ ae6ModelE 0 2, ae6Amb γ2 (ae6Amb (ae6TriP h 0 ε) g) = n * ae6TriR h 1 j'' g * n⁻¹ :=
     fun g hg => by rw [hγ2 _ (hP02 g hg), hR3]
   have hMF : ∀ g ∈ ae6ModelM, ae6Amb θ₀₂ g = n * ae6TriR h 1 j'' g * n⁻¹ := fun g hg => by
-    have hPM : ae6Amb (ae6TriP h 0 ε) g ∈ ae6ModelM := (gP0.M_iff (ae6ModelM_le 0 hg)).1 hg
+    have hPM : ae6Amb (ae6TriP h 0 ε) g ∈ ae6ModelM := (gP0.M_iff (CertB.M_le_V 0 hg)).1 hg
     rw [hM g hg, H1' g (ae6ModelM_le_E 0 1 hg), H' _ (ae6ModelM_le_E 1 2 hPM), hF g (ae6ModelM_le_E 0 2 hg)]
   have hjj : j2 = j'' := ae6Tri_F3 j2 j'' (h.sig_eq hMF s02surj (h.stepA_sig 1 hb H2)
     (h.stepA_sig 1 (f := fun g => n * ae6TriR h 1 j'' g * n⁻¹) hn fun g _ => rfl))

@@ -12,6 +12,9 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.Vol2.Ch1EightFourInit
 public import CFSG.Quasithin.Vol2.Ch5Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -62,10 +65,6 @@ theorem exists_elemAbelian_of_quot {K : Subgroup G} {E₁ : Subgroup (O2Q K)}
   rw [Subgroup.card_map_of_injective K.subtype_injective, hc]
 
 omit [Finite G] in
-theorem mem_pCoreOf_iff_pCore {K : Subgroup G} (x : ↥K) :
-    (x : G) ∈ pCoreOf 2 K ↔ x ∈ CFSG.pCore 2 ↥K := CFSG.mem_openPCoreOf_iff x
-
-omit [Finite G] in
 theorem pow_comm_mem {K O : Subgroup G} {c : G} (hcO : c ∈ Subgroup.normalizer (O : Set G))
     (hcc : ∀ x ∈ K, c * x * c⁻¹ * x⁻¹ ∈ O) (m : ℕ) :
     ∀ x ∈ K, c ^ m * x * (c ^ m)⁻¹ * x⁻¹ ∈ O := by
@@ -88,7 +87,7 @@ theorem mem_pCoreOf_of_centralizes {K : Subgroup G} (hK : IsPSL 3 2 2 (O2Q K)) {
     (htK : t ∈ K) (htc : ∀ x ∈ K, t * x * t⁻¹ * x⁻¹ ∈ pCoreOf 2 K) : t ∈ pCoreOf 2 K := by
   have hS : IsSimpleGroup (O2Q K) := (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 2 2 hK).2
   have hnab : ∃ a b : O2Q K, a * b ≠ b * a :=
-    Vol2Native.A312L.Seven.nonabelian_of_card_not_prime (by
+    exists_noncomm_of_simple_not_prime (by
       rw [Ch1Four.card_of_isPSL_three_four hK]; norm_num)
   set τ := QuotientGroup.mk' (CFSG.pCore 2 ↥K) with hτ
   have hz : τ ⟨t, htK⟩ ∈ Subgroup.center (O2Q K) := by
@@ -96,7 +95,7 @@ theorem mem_pCoreOf_of_centralizes {K : Subgroup G} (hK : IsPSL 3 2 2 (O2Q K)) {
     intro y
     obtain ⟨⟨k, hk⟩, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥K) y
     have h1 : ((⟨t, htK⟩ : ↥K) * ⟨k, hk⟩ * (⟨t, htK⟩ : ↥K)⁻¹ * (⟨k, hk⟩ : ↥K)⁻¹ : ↥K) ∈
-        CFSG.pCore 2 ↥K := (mem_pCoreOf_iff_pCore _).mp (htc k hk)
+        CFSG.pCore 2 ↥K := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mp (htc k hk)
     have h2 : τ ((⟨t, htK⟩ : ↥K) * ⟨k, hk⟩ * (⟨t, htK⟩ : ↥K)⁻¹ * (⟨k, hk⟩ : ↥K)⁻¹) = 1 :=
       (QuotientGroup.eq_one_iff _).mpr h1
     rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h2
@@ -105,7 +104,7 @@ theorem mem_pCoreOf_of_centralizes {K : Subgroup G} (hK : IsPSL 3 2 2 (O2Q K)) {
       _ = τ ⟨t, htK⟩ * τ ⟨k, hk⟩ := by rw [h2, inv_one, one_mul]
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (O2Q K)) with h | h
   · rw [h, Subgroup.mem_bot] at hz
-    exact (mem_pCoreOf_iff_pCore ⟨t, htK⟩).mpr ((QuotientGroup.eq_one_iff _).mp hz)
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 ⟨t, htK⟩).mpr ((QuotientGroup.eq_one_iff _).mp hz)
   · exfalso
     obtain ⟨a, b, hab⟩ := hnab
     have ha : a ∈ Subgroup.center (O2Q K) := h ▸ Subgroup.mem_top a
@@ -282,7 +281,7 @@ theorem three_le_pRank_of_centralizes {K : Subgroup G} (hK : IsPSL 3 2 2 (O2Q K)
     have : cb ∈ Subgroup.zpowers x := heq ▸ Subgroup.mem_zpowers cb
     exact (Subgroup.zpowers_le.mpr hxE) this
   have hQc : Nat.card Q = 3 ^ (s + 1) := by
-    have h1 := CFSG.ShultStronglyClosedTI.LinearChain.card_sup_mul_card_inf_of_le_normalizer hcbN
+    have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hcbN
     rw [hinf, Subgroup.card_bot, mul_one, hEbc, Nat.card_zpowers, hcbo] at h1
     rw [hQ, h1, pow_succ]
   have hQe : IsElemAbelian 3 Q :=

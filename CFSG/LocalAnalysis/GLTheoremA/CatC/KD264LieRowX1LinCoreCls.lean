@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1LinCoreLA
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,12 +23,6 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem pow3_eq_one_of_mem {E : Subgroup (V ≃ₗ[ZMod 2] V)} (hE : IsElemAbelian 3 E)
     {g : V ≃ₗ[ZMod 2] V} (hg : g ∈ E) : g ^ 3 = 1 :=
   hE.2 g hg
-
-omit [FiniteDimensional (ZMod 2) V] in
-theorem cube_apply {ρ : V ≃ₗ[ZMod 2] V} (h : ρ ^ 3 = 1) (x : V) :
-    ρ (ρ (ρ x)) = x := by
-  have h3 : (ρ ^ 3) x = x := by rw [h]; rfl
-  simpa [pow_succ, mul_apply_eq_comp] using h3
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem pow_one_apply (ρ : V ≃ₗ[ZMod 2] V) (x : V) : (ρ ^ (1 : ℕ)) x = ρ x := by
@@ -50,7 +47,7 @@ theorem fixed_free {E : Subgroup (V ≃ₗ[ZMod 2] V)} (hE : IsElemAbelian 3 E)
   have hFx_mem : ∀ x, x ∈ Fx ↔ x ∈ X ∧ ρ x = x := by
     intro x
     simp only [Fx, Submodule.mem_inf, LinearMap.mem_ker, LinearMap.sub_apply,
-      LinearMap.id_apply, sub_eq_zero, LinearEquiv.coe_coe]
+      LinearMap.id_apply, sub_eq_zero, LinearEquiv.coe_toLinearMap]
   have hFinv : Inv2 E Fx := by
     intro g hg x hx
     rw [hFx_mem] at hx ⊢
@@ -99,7 +96,7 @@ theorem uniform_exponent {E : Subgroup (V ≃ₗ[ZMod 2] V)} (hE : IsElemAbelian
   have hKmem : ∀ (k : Fin 3) (x : V), x ∈ K k ↔ x ∈ X ∧ g x = (ρ ^ (k : ℕ)) x := by
     intro k x
     simp only [K, Submodule.mem_inf, LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero,
-      LinearEquiv.coe_coe]
+      LinearEquiv.coe_toLinearMap]
   have hKinv : ∀ k : Fin 3, Inv2 E (K k) := by
     intro k h hh x hx
     rw [hKmem] at hx ⊢
@@ -138,14 +135,14 @@ theorem uniform_exponent {E : Subgroup (V ≃ₗ[ZMod 2] V)} (hE : IsElemAbelian
   set w : V := g v - v with hw
   have hA : ∀ y, g (ρ y) = ρ (g y) := fun y => by
     rw [← mul_apply_eq_comp, comm_of_mem hE hg hρ, mul_apply_eq_comp]
-  have hg3 : ∀ y, g (g (g y)) = y := fun y => cube_apply (pow3_eq_one_of_mem hE hg) y
-  have hρ3x : ρ (ρ (ρ x)) = x := cube_apply (pow3_eq_one_of_mem hE hρ) x
+  have hg3 : ∀ y, g (g (g y)) = y := fun y => cube_apply' (pow3_eq_one_of_mem hE hg) y
+  have hρ3x : ρ (ρ (ρ x)) = x := cube_apply' (pow3_eq_one_of_mem hE hρ) x
   have hz : g x ∈ X := hXinv g hg x hxX
   have hz' : g (g x) ∈ X := hXinv g hg _ hz
   have hquadz : ρ (ρ (g x)) + ρ (g x) + g x = 0 :=
-    quad_of_fixed hXinv hρ hfix (fun y _ => cube_apply (pow3_eq_one_of_mem hE hρ) y) _ hz
+    quad_of_fixed hXinv hρ hfix (fun y _ => cube_apply' (pow3_eq_one_of_mem hE hρ) y) _ hz
   have hquadz' : ρ (ρ (g (g x))) + ρ (g (g x)) + g (g x) = 0 :=
-    quad_of_fixed hXinv hρ hfix (fun y _ => cube_apply (pow3_eq_one_of_mem hE hρ) y) _ hz'
+    quad_of_fixed hXinv hρ hfix (fun y _ => cube_apply' (pow3_eq_one_of_mem hE hρ) y) _ hz'
   have hwexpr : w = (ρ (ρ (g x)) + ρ (g x) + g x) - (ρ (ρ (g (g x))) + ρ (g (g x)) + g (g x)) := by
     simp only [hw, hv, hu, map_sub, hA, hg3, hρ3x]
     abel
@@ -173,10 +170,6 @@ theorem exists_ne_zero_of_ne_bot {X : Submodule (ZMod 2) V} (h : X ≠ ⊥) :
   exact (Submodule.mem_bot _).2 (hall y hy)
 
 omit [FiniteDimensional (ZMod 2) V] in
-theorem add_self_eq_zero' (y : V) : y + y = 0 := by
-  rw [← two_smul (ZMod 2) y, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-omit [FiniteDimensional (ZMod 2) V] in
 theorem irr_trichotomy {E : Subgroup (V ≃ₗ[ZMod 2] V)} (hE : IsElemAbelian 3 E)
     {X : Submodule (ZMod 2) V} (hXinv : Inv2 E X) (hirr : IsIrrE E X) :
     ((∀ g ∈ E, ∀ x ∈ X, g x = x) ∧ Module.finrank (ZMod 2) X = 1) ∨
@@ -202,7 +195,7 @@ theorem irr_trichotomy {E : Subgroup (V ≃ₗ[ZMod 2] V)} (hE : IsElemAbelian 3
     push Not at htriv
     obtain ⟨ρ, hρ, x₀, hx₀X, hx₀⟩ := htriv
     have hfix := fixed_free hE hXinv hirr hρ ⟨x₀, hx₀X, hx₀⟩
-    have hρ3 : ∀ x ∈ X, ρ (ρ (ρ x)) = x := fun x _ => cube_apply (pow3_eq_one_of_mem hE hρ) x
+    have hρ3 : ∀ x ∈ X, ρ (ρ (ρ x)) = x := fun x _ => cube_apply' (pow3_eq_one_of_mem hE hρ) x
     have hquad := quad_of_fixed hXinv hρ hfix hρ3
     have huni : ∀ g ∈ E, ∃ k : Fin 3, ∀ x ∈ X, g x = (ρ ^ (k : ℕ)) x :=
       fun g hg => uniform_exponent hE hXinv hirr hρ hfix hρ3 hquad hg
@@ -228,7 +221,7 @@ theorem irr_trichotomy {E : Subgroup (V ≃ₗ[ZMod 2] V)} (hE : IsElemAbelian 3
       intro y hy
       obtain ⟨a, b, rfl⟩ := (hmemS y).1 hy
       rw [map_add, map_smul, map_smul]
-      have hneg : ∀ y : V, -y = y := fun y => neg_eq_of_add_eq_zero_left (add_self_eq_zero' y)
+      have hneg : ∀ y : V, -y = y := fun y => neg_eq_of_add_eq_zero_left (add_self_V y)
       have h2 : ρ (ρ x₁) = ρ x₁ + x₁ := by
         calc ρ (ρ x₁) = -(ρ x₁) - x₁ := by
               calc ρ (ρ x₁) = (ρ (ρ x₁) + ρ x₁ + x₁) - ρ x₁ - x₁ := by abel
@@ -274,7 +267,7 @@ theorem irr_trichotomy {E : Subgroup (V ≃ₗ[ZMod 2] V)} (hE : IsElemAbelian 3
       · exfalso
         simp only [one_smul] at hst
         have hρx : ρ x₁ = x₁ := by
-          calc ρ x₁ = ρ x₁ + (x₁ + x₁) := by rw [add_self_eq_zero', add_zero]
+          calc ρ x₁ = ρ x₁ + (x₁ + x₁) := by rw [add_self_V, add_zero]
             _ = (x₁ + ρ x₁) + x₁ := by abel
             _ = x₁ := by rw [hst, zero_add]
         exact hx₁ (hfix x₁ hx₁X hρx)
@@ -290,7 +283,7 @@ theorem pow_fin3_unique {E : Subgroup (V ≃ₗ[ZMod 2] V)} (hE : IsElemAbelian 
     (hfix : ∀ x ∈ X, ρ x = x → x = 0) {k k' : Fin 3}
     (h : ∀ x ∈ X, (ρ ^ (k : ℕ)) x = (ρ ^ (k' : ℕ)) x) : k = k' := by
   obtain ⟨x, hxX, hx0⟩ := exists_ne_zero_of_ne_bot hirr.1
-  have hρ3 : ∀ y, ρ (ρ (ρ y)) = y := fun y => cube_apply (pow3_eq_one_of_mem hE hρ) y
+  have hρ3 : ∀ y, ρ (ρ (ρ y)) = y := fun y => cube_apply' (pow3_eq_one_of_mem hE hρ) y
   have hkey := h x hxX
   have hfixx : ρ x = x → False := fun h' => hx0 (hfix x hxX h')
   fin_cases k <;> fin_cases k'

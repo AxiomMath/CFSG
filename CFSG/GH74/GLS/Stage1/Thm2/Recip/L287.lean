@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.L286
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,8 +22,8 @@ theorem lemma_28_7 (hBal : IG_balance_fAut) (h44 : II4_44) (hAut : II4_Aut) (h32
     hyL ((lemma_28_3 hBal G x y L J cfg h).2.2.1 hxJ)
   have hfx : ¬ InducesFAut x J := fun h => hf (Or.inl h)
   have hfy : ¬ InducesFAut y L := fun h => hf (Or.inr h)
-  have hx1 := mul_self_eq_one_of_orderOf_eq_two cfg.hx
-  have hy1 := mul_self_eq_one_of_orderOf_eq_two cfg.hy
+  have hx1 := mul_self_of_orderOf_eq_two cfg.hx
+  have hy1 := mul_self_of_orderOf_eq_two cfg.hy
   obtain ⟨hIcomp, hrk, -, -⟩ := h327 G cfg.simple x y cfg.hx cfg.hy cfg.comm L cfg.hL hyL
   obtain ⟨u, -, hu, -, hu2, -, -, -⟩ := exists_two_involutions_of_two_le_pRank hrk
   obtain ⟨g, hg1, hg2⟩ := lemma_28_6 hBal h44 hAut h327 G x y L J cfg hxJ hyL hfx hfy u hu hu2

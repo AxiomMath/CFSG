@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.PreuniquenessRankFour.Helpers
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
 public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.Helpers
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -31,22 +34,9 @@ theorem uniqueFourConj_inv_conj {H : Subgroup G} {g : G} :
   simpa using (uniqueFourConj_conj_inv (H := H) (g := g⁻¹))
 
 omit [Finite G] in
-theorem uniqueFourConj_mono {H K : Subgroup G} (h : H ≤ K) (g : G) :
-    uniqueFourConj g H ≤ uniqueFourConj g K := Subgroup.map_mono h
-
-omit [Finite G] in
-theorem card_uniqueFourConj (H : Subgroup G) (g : G) :
-    Nat.card (uniqueFourConj g H) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
-omit [Finite G] in
 theorem uniqueFourConj_normalizer (H : Subgroup G) (g : G) :
     uniqueFourConj g (normalizer (H : Set G)) = normalizer (uniqueFourConj g H : Set G) :=
   Subgroup.map_equiv_normalizer_eq H (MulAut.conj g⁻¹)
-
-omit [Finite G] in
-theorem isPGroup_uniqueFourConj {p : ℕ} {H : Subgroup G} (h : IsPGroup p H) (g : G) :
-    IsPGroup p (uniqueFourConj g H) := h.map _
 
 omit [Finite G] in
 theorem uniqueFourConj_ne_bot {H : Subgroup G} (h : H ≠ ⊥) (g : G) : uniqueFourConj g H ≠ ⊥ :=
@@ -69,15 +59,11 @@ theorem isMaxTwoLocal_conj {M : Subgroup G} (h : IsMaxTwoLocalSubgroup M) (g : G
   have h2 := h.2 _ (isTwoLocal_conj hH g⁻¹) h1
   rw [← h2, uniqueFourConj_conj_inv]
 
-theorem le_pRank_of_elemAbelian {p : ℕ} (hp : p.Prime) {H E : Subgroup G} (hEH : E ≤ H)
-    (hel : IsElemAbelian p E) {k : ℕ} (hcard : Nat.card E = p ^ k) : k ≤ Open.pRank p H :=
-  le_csSup (CFSG.PreuniquenessRankFour.Helpers.pRank_bddAbove p hp H) ⟨E, hEH, hel, hcard⟩
-
 theorem pRank_uniqueFourConj_le (p : ℕ) (hp : p.Prime) (H : Subgroup G) (g : G) :
     Open.pRank p H ≤ Open.pRank p (uniqueFourConj g H) := by
   obtain ⟨E, hEH, hEel, hEcard⟩ :=
     CFSG.PreuniquenessRankFour.Helpers.pRank_attained p hp H
-  exact le_pRank_of_elemAbelian hp (uniqueFourConj_mono hEH g) (IsElemAbelian.map hEel (MulAut.conj g⁻¹).toMonoidHom)
+  exact GLTheoremA.S11.y10xE_le_pRank hp (uniqueFourConj_mono hEH g) (IsElemAbelian.map hEel (MulAut.conj g⁻¹).toMonoidHom)
     (by rw [card_uniqueFourConj, hEcard])
 
 theorem pRank_uniqueFourConj (p : ℕ) (hp : p.Prime) (H : Subgroup G) (g : G) :
@@ -112,7 +98,7 @@ theorem exists_le_uniqueFourConj_sylow {p : ℕ} [Fact p.Prime] {E : Subgroup G}
   refine ⟨g⁻¹, ?_⟩
   have hQ : (Q : Subgroup G) = (P : Subgroup G).map (MulAut.conj g).toMonoidHom := by
     rw [← hg]
-    exact CFSG.RankThreeCoreUniqueness.Helpers.sylow_conjugate_eq_map p P g
+    exact sylow_smul_subgroup_eq p P g
   unfold uniqueFourConj
   rw [inv_inv, ← hQ]
   exact hEQ
@@ -123,28 +109,14 @@ theorem pRank_sylow_eq_top {p : ℕ} [Fact p.Prime] (P : Sylow p G) :
   obtain ⟨E, -, hEel, hEcard⟩ :=
     CFSG.PreuniquenessRankFour.Helpers.pRank_attained p Fact.out (⊤ : Subgroup G)
   obtain ⟨g, hg⟩ := exists_le_uniqueFourConj_sylow (IsElemAbelian.isPGroup hEel) P
-  have h1 := le_pRank_of_elemAbelian Fact.out hg hEel hEcard
+  have h1 := GLTheoremA.S11.y10xE_le_pRank Fact.out hg hEel hEcard
   rwa [pRank_uniqueFourConj p Fact.out] at h1
-
-theorem exists_maxLocal_mem_sigma {p : ℕ} (hp : p ∈ uniqueFourBeta G) :
-    ∃ M : Subgroup G, uniqueFourIsMaxTwoLocal M ∧ p ∈ uniqueFourSigma M := by
-  obtain ⟨B, hB⟩ := CFSG.PreuniquenessRankFour.Helpers.betaFour_has_bmax (G := G) hp
-  obtain ⟨U, hU1, hU2, hBU⟩ := hB.2.2
-  obtain ⟨M, hNM, hM⟩ := CFSG.PreuniquenessRankFour.Helpers.exists_maximal_twoLocal (G := G)
-    (H := Subgroup.normalizer (U : Set G)) ⟨U, hU1, hU2, rfl⟩
-  exact ⟨M, hM, hp, B, hB, hBU.trans hNM⟩
 
 theorem sec61 (hU : uniqueFourUnique G) {N : Subgroup G} (hN : uniqueFourIsMaxTwoLocal N) {p : ℕ}
     (hp : p ∈ uniqueFourSigma N) {X : Subgroup G} (hXN : X ≤ N) (hX2 : 2 ≤ Open.pRank p X)
     {H : Subgroup G} (hH : IsTwoLocal H) (hXH : X ≤ H) : H ≤ N :=
   (hU N hN ⟨p, hp⟩).2 H hH ⟨p, hp, hX2.trans
     (CFSG.PreuniquenessRankFour.Helpers.pRank_mono p hp.1.1 (le_inf hXH hXN))⟩
-
-theorem exists_sylow_le_of_sigma (hU : uniqueFourUnique G) {N : Subgroup G}
-    (hN : uniqueFourIsMaxTwoLocal N) {p : ℕ} (hp : p ∈ uniqueFourSigma N) :
-    ∃ P : Sylow p G, (P : Subgroup G) ≤ N ∧ uniqueFourGamma p (P : Subgroup G) ≤ N := by
-  obtain ⟨_, _, _, P, hPN, hΓ, _⟩ := (hU N hN ⟨p, hp⟩).1 p hp
-  exact ⟨P, hPN, hΓ⟩
 
 theorem four_le_pRank_of_sigma {N : Subgroup G} {p : ℕ} (hp : p ∈ uniqueFourSigma N) :
     4 ≤ Open.pRank p N := by
@@ -189,7 +161,7 @@ theorem four_le_pRank_imp_mem_sigma (hU : uniqueFourUnique G) {M : Subgroup G}
     h4.trans (le_csSup (CFSG.PreuniquenessRankFour.Helpers.twoLocalRank_bddAbove r hr)
       ⟨M, hM.1, rfl⟩)
   have hβ : r ∈ uniqueFourBeta G := ⟨hr, hr2, hdvd, hrank⟩
-  obtain ⟨N, hN, hrN⟩ := exists_maxLocal_mem_sigma hβ
+  obtain ⟨N, hN, hrN⟩ := UniqueFourCatalog.exists_maxLocal_mem_sigma hβ
   obtain ⟨PN, hPN, -⟩ := exists_sylow_le_of_sigma hU hN hrN
   obtain ⟨E, hEM, hEel, hEcard⟩ :=
     CFSG.PreuniquenessRankFour.Helpers.pRank_attained r hr M
@@ -198,7 +170,7 @@ theorem four_le_pRank_imp_mem_sigma (hU : uniqueFourUnique G) {M : Subgroup G}
   have hN' : uniqueFourIsMaxTwoLocal (uniqueFourConj g N) := isMaxTwoLocal_conj hN g
   have hrN' : r ∈ uniqueFourSigma (uniqueFourConj g N) := mem_uniqueFourSigma_conj hrN g
   have hE2 : 2 ≤ Open.pRank r E := by
-    have := le_pRank_of_elemAbelian hr le_rfl hEel hEcard
+    have := GLTheoremA.S11.y10xE_le_pRank hr le_rfl hEel hEcard
     omega
   have hle : M ≤ uniqueFourConj g N := sec61 hU hN' hrN' hEN hE2 hM.1 hEM
   have heq : uniqueFourConj g N = M := hM.2 _ hN'.1 hle
@@ -211,22 +183,22 @@ theorem pRank_le_three_of_not_mem_sigma (hU : uniqueFourUnique G) {M : Subgroup 
   by_contra h
   exact hrσ (four_le_pRank_imp_mem_sigma hU hM hr hr2 (by omega))
 
-theorem groupPRank_eq_pRank (p : ℕ) (E : Subgroup G) :
-    CFSG.pRank p E = Open.pRank p E := by
-  rw [CFSG.SectionRank.pRank_eq_open_pRank_top, ← CFSG.SectionRank.pRank_eq_pRank_top_subgroup]
-
-theorem two_le_pRank_of_not_isCyclic {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Subgroup G}
-    (hX : IsPGroup p X) (hnc : ¬ IsCyclic X) : 2 ≤ Open.pRank p X := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : Fact (IsPGroup p X) := ⟨hX⟩
-  obtain ⟨S, -, hScard, hSel⟩ := CFSG.lemma_4_5_a hp2 hnc
-  have := hSel
-  have hSm : CFSG.IsElementaryAbelian p (S.map X.subtype) :=
-    CFSG.IsElementaryAbelian.map_subtype
-  have hcard : Nat.card (S.map X.subtype) = p ^ 2 := by
-    rw [← hScard]
-    exact (Nat.card_congr (S.equivMapOfInjective X.subtype X.subtype_injective).toEquiv).symm
-  exact le_pRank_of_elemAbelian hp (Subgroup.map_subtype_le S)
-    ((CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p _).mp hSm) hcard
-
 end CFSG.LocalAnalysis.UniquenessCase.UC6
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.FourteenEight
+open Subgroup
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+public theorem exists_noncyclic_le_of_two_le_pRank {Y : Subgroup G} {r : ℕ} (hr : r.Prime)
+    (h : 2 ≤ CFSG.Open.pRank r Y) : ∃ E : Subgroup G, E ≤ Y ∧ IsPGroup r E ∧ ¬ IsCyclic E := by
+  obtain ⟨E, hEY, hE, hcard⟩ :=
+    CFSG.PreuniquenessRankFour.Helpers.pRank_attained r hr Y
+  refine ⟨E, hEY, CFSG.Open.IsElemAbelian.isPGroup hE, ?_⟩
+  refine CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16c7_not_isCyclic_of_elemAbelian hr hE ?_
+  rw [hcard]
+  exact Nat.pow_le_pow_right hr.pos h
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.FourteenEight

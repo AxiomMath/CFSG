@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.Alperin
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -39,7 +40,7 @@ theorem commute_of_isConj_of_centralizer_le {f : G} (hf : orderOf f = 4)
     have hmem := hN _ hz'
     have h4 : orderOf ((g⁻¹ * z * g) * f * (g⁻¹ * z * g)⁻¹) = 4 :=
       orderOf_eq_four_of_isConj hf (isConj_iff.2 ⟨g⁻¹ * z * g, rfl⟩)
-    have hcases := eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_four hf hmem h4
+    have hcases := eq_or_eq_inv_of_orderOf_eq_four hf hmem h4
     have hconj : z * l * z⁻¹ = g * ((g⁻¹ * z * g) * f * (g⁻¹ * z * g)⁻¹) * g⁻¹ := by
       rw [hlg]; group
     rcases hcases with h | h
@@ -65,7 +66,7 @@ theorem commute_of_isConj_of_centralizer_le {f : G} (hf : orderOf f = 4)
     have h4 : orderOf ((h⁻¹ * g) * f * (h⁻¹ * g)⁻¹) = 4 :=
       orderOf_eq_four_of_isConj hf (isConj_iff.2 ⟨h⁻¹ * g, rfl⟩)
     have hl' : l = h * ((h⁻¹ * g) * f * (h⁻¹ * g)⁻¹) * h⁻¹ := by rw [← hg]; group
-    rcases eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_four hf hmem h4 with h' | h'
+    rcases eq_or_eq_inv_of_orderOf_eq_four hf hmem h4 with h' | h'
     · left; rw [hl', h', hh]
     · right; rw [hl', h', ← hh]; group
   have hΛ4' : ∀ l ∈ Λ, ∀ z ∈ T, z * (l * l) = (l * l) * z →

@@ -1,10 +1,13 @@
 
 module
 
-public import Certificates.Certificate1022Base
 
 public import CFSG.Certificates.Kernel.Th.SoundnessBase
 import Certificates.Kernel.Th.Seed
+public import CFSG.Blueprint.MatrixSeedIdentification
+public import CFSG.Certificates.SchreierStabilizerGenerators
+public import CFSG.Sporadic.Th.F2Spec
+public import Certificates.Data.CFSGNative.Th.Certificate
 
 public section
 

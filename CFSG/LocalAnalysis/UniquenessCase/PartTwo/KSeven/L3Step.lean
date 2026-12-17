@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.KSeven.Generate
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.KSeven.Transfer
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.KSeven.L3Fixed
 public import CFSG.LocalAnalysis.UniquenessCase.UC22L3U3Torus
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -57,7 +58,7 @@ theorem l3_stepConcl_zpowers {K : Type} [Field K] [Finite K]
   have hW : IsPGroup 7 W₀ := IsPGroup.of_card (by rw [hWcard, pow_one])
   have hperf_of (L : Type) [Field L] : Group.IsPerfect (projectiveSL 3 L) := by
     have hSL : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) L) :=
-      CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num : 3 ≤ 3)
+      ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num : 3 ≤ 3)
     have := hSL
     exact Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (scalars 3 L))
       (QuotientGroup.mk'_surjective (scalars 3 L))
@@ -172,7 +173,7 @@ theorem l3_stepConcl_zpowers {K : Type} [Field K] [Finite K]
     exact fixedBy_sup_conj_eq_top σ hσ hK h7 n (by simpa [hWdef] using hn)
   have hgen : normalizer (Z : Set (projectiveSL 3 K)) ⊔ F = ⊤ := by
     have hcenter : Subgroup.center (projectiveSL 3 K) = ⊥ :=
-      CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (by norm_num : 3 ≤ 3)
+      SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (by norm_num : 3 ≤ 3)
     have h7' : ¬ 7 ∣ Nat.card (projectiveSL 3 K) := h7
     have h := normalizer_sup_fixedBy_eq_top (J := projectiveSL 3 K) hcenter h7' W₀ hW hrig Z
       hcard hpair

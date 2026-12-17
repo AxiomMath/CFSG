@@ -5,10 +5,11 @@ public import Certificates.Certificate2085
 public import Certificates.Certificate2096
 public import Certificates.Certificate2097
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate16041
 public import Certificates.Certificate2107
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Certificates.Kernel.SporSch.HN.Pt2085
 
 public noncomputable section
 
@@ -26,7 +27,7 @@ theorem fiveNat_cycle : fiveNat.IsCycle := by
   rw [fiveNat_formPerm]
   exact List.isCycle_formPerm (by decide) (by decide)
 
-theorem fiveNat_support : fiveNat.support.card = 5 := by
+theorem fiveNat_support : fiveNat.supportFinset.card = 5 := by
   unfold fiveNat
   decide
 
@@ -156,15 +157,6 @@ theorem card_CF :
     Nat.card CF = 630000 := by
   rw [← CF_eq, card_sup_of_comm zpowers_comm_IJ zpowers_inf_IJ, card_zpowers_fJ, card_IJ]
 
-theorem sub_perfect_of_simple {G : Type*} [Group G] {S : Subgroup G} (hs : IsSimpleGroup S)
-    (h : ¬ (Nat.card S).Prime) : ⁅S, S⁆ = S := by
-  have := hs
-  have h1 := commutator_eq_top_of_simple (G := S) h
-  have e := congrArg (Subgroup.map S.subtype) h1
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at e
-  exact e
-
 theorem AJ_perfect :
     ⁅AJ, AJ⁆ = AJ :=
   sub_perfect_of_simple AJ_simple (by rw [card_AJ]; norm_num)
@@ -179,7 +171,7 @@ theorem commutator_central {G0 : Type*} [Group G0] {J : Subgroup G0} {z a i : J}
 theorem commJ_mem :
     commJ ∈ ⁅IJ, IJ⁆ := by
   have hg5 : g5J ∈ CF :=
-    (Subgroup.mem_centralizer_singleton_iff (g := fJ) (k := g5J)).2 fJ_comm_g5.symm
+    (Subgroup.mem_centralizer_singleton_iff (g := fJ) (k := g5J)).2 CertificateChecks.KernelSporSch.HNPt2085.fJ_comm_g5.symm
   rw [← CF_eq] at hg5
   obtain ⟨z, hz, i, hi, hzi⟩ := mem_sup_of_comm zpowers_comm_IJ hg5
   have ha : aGenJ 0 ∈ IJ := AJ_le_IJ (by rw [AJ_eq]; exact Subgroup.subset_closure ⟨0, rfl⟩)

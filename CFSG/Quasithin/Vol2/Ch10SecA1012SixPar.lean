@@ -20,14 +20,14 @@ theorem eq_of_le_of_le_sup (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A3
     · exact h
     · intro l hl
       have h1 : t⁻¹ * l * t ∈ CFSG.conjugate L t := by
-        rw [mem_conjugate_iff]
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
         simpa [mul_assoc] using hl
       have := X.mul_mem (X.mul_mem htX (h h1)) (X.inv_mem htX)
       simpa [mul_assoc] using this
   refine le_antisymm hX (sup_le ?_ hTX)
   rw [fsuL0_eq_sup h37 h38 hyp ht htn]
   refine sup_le hL' fun y hy => ?_
-  rw [mem_conjugate_iff] at hy
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hy
   have := X.mul_mem (X.mul_mem (X.inv_mem htX) (hL' hy)) htX
   simpa [mul_assoc] using this
 

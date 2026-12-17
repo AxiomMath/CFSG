@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk41R
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,7 +23,7 @@ theorem sl3_pow_p_eq_one {F : Type} [Field F] {p : ℕ} [hp : Fact p.Prime] [Cha
   have hN : (M - 1) ^ (p ^ k) = 0 := by
     rw [sub_pow_char_pow_of_commute p k (Commute.one_right M), hMk, one_pow, sub_self]
   have hnil : IsNilpotent (M - 1) := ⟨p ^ k, hN⟩
-  have hnil' : IsNilpotent (Matrix.toLin' (M - 1)) := (Matrix.isNilpotent_toLin'_iff _).2 hnil
+  have hnil' : IsNilpotent (Matrix.toLin' (M - 1)) := (Matrix.isNilpotent_mulVecLin_iff _).2 hnil
   have hch := IsNilpotent.charpoly_eq_X_pow_finrank hnil'
   have hca := LinearMap.aeval_self_charpoly (Matrix.toLin' (M - 1))
   rw [hch] at hca
@@ -76,7 +77,7 @@ theorem exp_p_of_isSLnEps_or_isLnEps {J : Type} [Group J] [Finite J] {p n : ℕ}
     have := hp.two_le
     omega
   rcases hJ with (⟨-, F, hF, hFin, hcard, ⟨e⟩⟩ | ⟨h1, -⟩) | (⟨-, F, hF, hFin, hcard, ⟨e⟩⟩ | ⟨h1, -⟩)
-  · have hchar : CharP F p := charP_of_natCard_eq_pow hp hcard
+  · have hchar : CharP F p := LocalAnalysis.UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow hp hcard
     let e' : J ≃* Matrix.SpecialLinearGroup (Fin 3) F :=
       e.trans (specialLinearGroupEquivStatedSL 3 F).symm
     have h1 : (e' r) ^ (p ^ k) = 1 := by rw [← map_pow, hr, map_one]
@@ -84,7 +85,7 @@ theorem exp_p_of_isSLnEps_or_isLnEps {J : Type} [Group J] [Finite J] {p n : ℕ}
     apply e'.injective
     rw [map_pow, h2, map_one]
   · exact absurd h1 (by norm_num)
-  · have hchar : CharP F p := charP_of_natCard_eq_pow hp hcard
+  · have hchar : CharP F p := LocalAnalysis.UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow hp hcard
     let e' : J ≃* projectiveSL 3 F := e.trans (Lemma41dL3.projEquiv F).symm
     have : Finite (projectiveSL 3 F) := Finite.of_equiv J e'.toEquiv
     have hπ : Function.Surjective (QuotientGroup.mk' (scalars 3 F)) := QuotientGroup.mk'_surjective _

@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Malle.E27Lie.Defining.ExcUntwisted
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RemG23
 public import CFSG.HardMathSupport.Foote.E27.SporCentKill
 public import CFSG.HardMathSupport.Malle.E27Lie.Cross.AssemblyIn
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import Certificates.Kernel.G2Three.SylFinal
 
 public section
 
@@ -79,15 +81,15 @@ theorem false_of_G2_three
   have : Finite ↥CFSG.RankThree.PartTwo.Census.Carrier.G2Three.R3 := Finite.of_equiv _ φ.toEquiv
   obtain ⟨z', -, -, -, hzc, hgood⟩ :=
     CFSG.RankThree.PartTwo.Sec4.Item434RemG23.exists_hgood
-      CFSG.RankThree.PartTwo.Sec4.Item434RemG23.sylCheck_true
-      CFSG.RankThree.PartTwo.Sec4.Item434RemG23.k2Check_true
+      KD.G2Three.okSyl
+      KD.G2Three.okK2
       CFSG.RankThree.PartTwo.Sec4.Item434RemG23.sylWord_lt
   refine E27Config.false_of_e81_cover h hz φ
     (CFSG.RankThree.PartTwo.Sec4.Item434RemG23.sylow_le_R3
       CFSG.RankThree.PartTwo.Sec4.Item434RemG23.sylWord_lt)
     CFSG.RankThree.PartTwo.Sec4.Item434RemG23.card_sylow_eq ?_ hzc hgood
   rw [CFSG.RankThree.PartTwo.Census.Carrier.G2Three.card_R3,
-    CFSG.RankThree.PartTwo.Sec4.Item434RemG23.factorization_three_card]
+    factorization_card_three]
   norm_num
 
 @[expose] def IdxChar3ExcUntwisted (i : LieTypeIndex) : Prop :=

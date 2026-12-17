@@ -45,7 +45,7 @@ private theorem shapeModelNormAt_adjointGroup {τ : CFSG.Blueprint.Chevalley.Tag
       · exact inner_le_innAutDerived _ ⟨x, rfl⟩
       · rw [← map_pow, hxp, map_one]
       · intro h
-        exact hx1 (CFSG.mulAutConj_injective_of_center_eq_bot
+        exact hx1 (conj_injective_of_center_bot
           CFSG.LieType.Chevalley.center_adjointGroup_eq_bot h)
   exact mem_normalizer_glaPComponent_of_compNormal hxy (hPL x hx1 hxp) hCN hJ
 

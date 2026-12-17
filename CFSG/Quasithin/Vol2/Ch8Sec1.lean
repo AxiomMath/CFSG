@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.Ch7Elim
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.Vol2.Ch8Inputs
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Quasithin.Vol2.Ch7Setup
 
 public section
 
@@ -81,14 +83,8 @@ theorem le_normalizer_of_cocodeRow (h711 : Stmt7_1_1_normal) {T L I : Subgroup G
 theorem isTISetUnder_of_cocodeRow (h711 : Stmt7_1_1_normal) (h325 : Stmt3_2_5)
     {T L I : Subgroup G} (hyp : Hyp7_0_2 G T L I) [IsMulCommutative ↥(fsuV T I)]
     (hrow : CocodeRow T L I) : IsTISetUnder (fsuV T I) (fsuM T L) :=
-  isTISetUnder_of_stmt3_2_5_of_le_normalizer h325 hyp.fsu
+  TI325.of_stmt3_2_5_of_le_normalizer h325 hyp.fsu
     (le_normalizer_of_cocodeRow h711 hyp hrow)
-
-omit [Finite G] in
-theorem isOver_autI {T L I : Subgroup G} (hV : IsElemAbelian 2 (fsuV T I))
-    (hNM : Subgroup.normalizer (fsuV T I : Set G) ≤ fsuM T L) :
-    Mathieu.IsOver (autI hV (fsuL0 T L)) (autI hV ⊤) :=
-  ⟨autI_fsuL0_le hV, autI_top_le_normalizer hV hNM⟩
 
 theorem le_rParam_of_bound (h711 : Stmt7_1_1_normal) (h325 : Stmt3_2_5) (h811 : Stmt8_1_1)
     (hin : Input8_1_2) {T L I : Subgroup G} (hyp : Hyp7_0_2 G T L I) (h731 : Hyp7_3_1 T L I)
@@ -168,20 +164,6 @@ theorem stmt8_1_2_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
 section Gamma
 
 variable {W : Type*} [CommGroup W] [Finite W]
-
-omit [Finite W] in
-theorem mQuot_add_rk {X : Type*} [Group X] [Finite X] {A B : Subgroup X} (hBA : B ≤ A) :
-    mQuot A B + rk ↥B = rk ↥A := by
-  unfold mQuot rk
-  simp only [Nat.padicValNat_def]
-  have h := Subgroup.relIndex_mul_card B A
-  rw [inf_eq_left.2 hBA] at h
-  rw [← Nat.multiplicity_mul (relIndex_ne_zero' A B) Nat.card_pos.ne', h]
-
-theorem card_eq_two_pow_rk {A : Subgroup (MulAut W)} (hA : IsElemAbelian2 A) :
-    Nat.card ↥A = 2 ^ rk ↥A := by
-  have : Finite (MulAut W) := MulEquiv.finite_left
-  exact card_eq_two_pow_of_isPGroup (isPGroup_of_isElemAbelian2 hA)
 
 theorem xiV_le_gammaCheck {A : Subgroup (MulAut W)} (hA : IsElemAbelian2 A) {k : ℕ}
     (hk : rk ↥A ≤ k + 1) : Mathieu.xiV A ≤ gammaCheck k A := by
@@ -269,7 +251,7 @@ theorem stmt8_1_3_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
         Subgroup.normalizer (fsuV T I : Set G))) := by
     intro g hg
     refine ⟨e3_28_two_left hV hT h24 hg, rk_autI_le_pRank hV, ?_⟩
-    exact isElemAbelian2_autI hV (B2F.isElemAbelian_mono inf_le_left
+    exact isElemAbelian2_autI hV (Fan86.Sigma3.elem_mono inf_le_left
       (isElemAbelian_conjSubgroup hV g)) inf_le_right
   obtain ⟨g, hg⟩ := exists_isWOffenderAt hV hT hwtop
   obtain ⟨hrA, hAm, hAel⟩ := key g hg
@@ -283,7 +265,7 @@ theorem stmt8_1_3_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
   have hrA' : r' ≤ w' + rk ↥Ab := by
     rw [← hw', ← hr'] at hrA
     exact_mod_cast hrA
-  have hcardAb := card_eq_two_pow_rk hAel
+  have hcardAb := B1.card_elemAbelian hAel
   have hmin : w' ≤ r' → min (wParam T (fsuV T I)) (rParam (fsuV T I)) = (w' : ℕ∞) := by
     intro h
     rw [← hw', ← hr']
@@ -364,7 +346,7 @@ theorem stmt8_1_3_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
       ·
         have hVg : rk ↥(conjSubgroup (fsuV T I) g') = 11 := by
           unfold rk
-          rw [card_conjSubgroup, show Nat.card ↥(fsuV T I) = Nat.card (IntMod (fsuV T I) hV)
+          rw [S153E.card_conjSubgroup153, show Nat.card ↥(fsuV T I) = Nat.card (IntMod (fsuV T I) hV)
             from rfl, hcardV, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
         have hm1 := mQuot_add_rk (inf_le_left : conjSubgroup (fsuV T I) g' ⊓
           Subgroup.normalizer (fsuV T I : Set G) ≤ conjSubgroup (fsuV T I) g')
@@ -380,7 +362,7 @@ theorem stmt8_1_3_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
       ·
         have hcard64 : Nat.card ↥(autI hV (conjSubgroup (fsuV T I) g' ⊓
             Subgroup.normalizer (fsuV T I : Set G))) = 64 := by
-          rw [card_eq_two_pow_rk hAel2, hrk6]; rfl
+          rw [B1.card_elemAbelian hAel2, hrk6]; rfl
         rcases hM24 _ _ _ hover hr _ (autI_mono hV le_top) hAel2 hcard64 with hxi | h3
         · exfalso
           have hk : ((5 : ℕ) : ℕ∞) + wParam T (fsuV T I) + 1 ≤ rParam (fsuV T I) := by

@@ -4,6 +4,9 @@ public import CFSG.GroupTheory.GLnTwoSplitting.Transvection
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
 public import Mathlib.FieldTheory.Finiteness
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -61,23 +64,18 @@ theorem burnsideB49x_gl_comm_le_fix_iff {E : Subgroup (W ≃ₗ[ZMod 2] W)} :
   · rintro h _ ⟨e, he, x, rfl⟩ e' he'
     exact h e he e' he' x
 
-theorem burnsideB49x_gl_apply_apply {e : W ≃ₗ[ZMod 2] W} (h : e * e = 1) (x : W) :
-    e (e x) = x := by
-  rw [← mul_apply_eq_comp, h]
-  rfl
-
 theorem burnsideB49x_gl_apply_comm {e e' : W ≃ₗ[ZMod 2] W} (h : e * e' = e' * e) (x : W) :
     e (e' x) = e' (e x) := by
   rw [← mul_apply_eq_comp, h, mul_apply_eq_comp]
 
 theorem burnsideB49x_gl_apply_sub {e : W ≃ₗ[ZMod 2] W} (h : e * e = 1) (x : W) :
     e (e x - x) = e x - x := by
-  rw [map_sub, burnsideB49x_gl_apply_apply h, two_sub, two_sub, add_comm]
+  rw [map_sub, mul_self_apply h, e_sub, e_sub, add_comm]
 
 theorem burnsideB49x_gl_finrank_lt [FiniteDimensional (ZMod 2) W] {S T : Submodule (ZMod 2) W}
     (hST : S ≤ T) {x : W} (hxT : x ∈ T) (hxS : x ∉ S) :
     finrank (ZMod 2) S < finrank (ZMod 2) T :=
-  Submodule.finrank_lt_finrank_of_lt (IsConcreteLE.lt_iff_le_and_exists.2 ⟨hST, x, hxT, hxS⟩)
+  Submodule.finrank_lt_finrank_of_lt (lt_iff_le_and_exists_mem_notMem.2 ⟨hST, x, hxT, hxS⟩)
 
 theorem burnsideB49x_gl_mem_or_add_mem [FiniteDimensional (ZMod 2) W]
     {D : Submodule (ZMod 2) W} {x : W} (hx : x ∉ D)
@@ -90,7 +88,7 @@ theorem burnsideB49x_gl_mem_or_add_mem [FiniteDimensional (ZMod 2) W]
     rw [htop]
     exact Submodule.mem_top
   obtain ⟨d, hd, z, hz, rfl⟩ := Submodule.mem_sup.1 hw
-  rcases mem_span_singleton_iff_two.1 hz with rfl | rfl
+  rcases mem_span_singleton_iff.1 hz with rfl | rfl
   · left
     rwa [add_zero]
   · right
@@ -129,7 +127,7 @@ theorem burnsideB49x_gl_quad_of_codim [FiniteDimensional (ZMod 2) W]
     · right
       have h := hDe _ hwD
       rw [map_add] at h
-      rw [hy_def, two_sub, two_sub]
+      rw [hy_def, e_sub, e_sub]
       calc e w + w = e w + w + (e x + x) + (e x + x) := by
             rw [add_assoc (e w + w), two_add_self, add_zero]
         _ = (e w + e x) + (w + x) + (e x + x) := by abel
@@ -174,7 +172,7 @@ theorem burnsideB49x_gl_quad_of_comm_le [FiniteDimensional (ZMod 2) W]
     apply hz0
     rw [hz_def, h, map_zero, sub_zero]
   have hzy : z ∉ (ZMod 2) ∙ y := by
-    rw [mem_span_singleton_iff_two]
+    rw [mem_span_singleton_iff]
     rintro (h | h)
     · exact hz0 h
     · apply hy0
@@ -288,7 +286,7 @@ theorem burnsideB49x_gl_Q_mul_comm {X : Submodule (ZMod 2) W} {g g' : W ≃ₗ[Z
 theorem burnsideB49x_gl_Q_mul_self {X : Submodule (ZMod 2) W} {g : W ≃ₗ[ZMod 2] W}
     (hg : g ∈ burnsideB49x_gl_Q X) : g * g = 1 := by
   ext x
-  rw [mul_apply_eq_comp, burnsideB49x_gl_Q_apply_apply hg hg, two_sub, ← add_assoc,
+  rw [mul_apply_eq_comp, burnsideB49x_gl_Q_apply_apply hg hg, e_sub, ← add_assoc,
     two_add_self, zero_add]
   rfl
 
@@ -535,7 +533,7 @@ theorem burnsideB49x_gl_comm_Q {X : Submodule (ZMod 2) W} (hXT : X ≠ ⊤) :
   · rw [burnsideB49x_gl_comm, Submodule.span_le]
     rintro _ ⟨g, hg, x, rfl⟩
     exact hg.1 x
-  · obtain ⟨w, -, hwX⟩ := _root_.IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.2 hXT)
+  · obtain ⟨w, -, hwX⟩ := _root_.exists_mem_notMem_of_lt (lt_top_iff_ne_top.2 hXT)
     obtain ⟨f, hf, hfw⟩ := exists_dual_eq_one_of_notMem hwX
     have h := burnsideB49x_gl_sub_mem_comm (burnsideB49x_gl_transvection_mem_Q hf hy) w
     rwa [transvection_apply, hfw, one_smul, add_sub_cancel_left] at h
@@ -545,7 +543,7 @@ theorem burnsideB49x_gl_Q_stab_of_finrank_eq [FiniteDimensional (ZMod 2) W]
     (h : ∀ q ∈ burnsideB49x_gl_Q X, ∀ y ∈ Y, q y ∈ Y) : X = Y := by
   by_cases hYX : Y ≤ X
   · exact (Submodule.eq_of_le_of_finrank_eq hYX hXY.symm).symm
-  obtain ⟨y, hyY, hyX⟩ := IsConcreteLE.not_le_iff_exists.1 hYX
+  obtain ⟨y, hyY, hyX⟩ := not_le_iff_exists_mem_notMem.1 hYX
   obtain ⟨f, hf, hfy⟩ := exists_dual_eq_one_of_notMem hyX
   refine Submodule.eq_of_le_of_finrank_eq (fun x hx => ?_) hXY
   have h' := h _ (burnsideB49x_gl_transvection_mem_Q hf hx) y hyY

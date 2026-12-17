@@ -149,10 +149,10 @@ theorem le_X_of_elem_centralizer [Finite X] (hσ : Setup42 h hS w z) {F : Subgro
   have hsup := hFp.to_sup_of_normal_left' hTp hTN
   have hle : F ⊔ (zpowers t ⊔ (S ⊓ L) ⊔ zpowers w) ≤ centralizer {t} :=
     sup_le hFt (hσ.T_le.trans hS.le)
-  obtain ⟨S', hS', hle'⟩ := exists_isSylowOf_ge hsup hle
+  obtain ⟨S', hS', hle'⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hsup hle
   have h1 := (hσ.sylow_transport hS' (le_sup_right.trans hle')).2.2.2
   exact h1 F (le_sup_left.trans hle')
-    (fun g hg x hx => hFT g (mem_sup_left (mem_sup_right hg)) x hx) hF2
+    (fun g hg x hx => hFT g (Subgroup.mem_sup_left (Subgroup.mem_sup_right hg)) x hx) hF2
 
 end Standing.Setup42
 

@@ -4,7 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CoreD2Normalizer
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SporadicCarrierFinite
 public import CFSG.Sporadic.Schreier.Co3Faithful
 public import CFSG.Sporadic.Co3
-public import Certificates.Certificate19757
+import Certificates.Kernel.CoreD2K.Co3.Glue
 
 public section
 
@@ -14,7 +14,7 @@ open CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four Certificates.Cor
   CFSG.Blueprint CFSG.Open CFSG.Sporadic.Schreier.Co3
 
 theorem co3_normalizer_gens : CoreD2.NormalizerGens ↥co3P 5 :=
-  Certificates.certificate19757
+  CertificateChecks.KernelCoreD2K.Co3.exists_normalizer_gens_co3P
 
 theorem coreGenerationVOf_Co3 :
     CoreD2.CoreGenerationVOf (NativeSporadic.Carrier .Co3) 5 :=

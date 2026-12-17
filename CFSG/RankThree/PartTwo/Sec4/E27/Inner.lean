@@ -18,12 +18,10 @@ public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.CentralResidueMaps
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.Fischer.Uniq.CompTau
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -73,7 +71,6 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotHR4
@@ -109,7 +106,6 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowA
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
 public import CFSG.Quasithin.Background.A1cTransfer
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -133,20 +129,13 @@ public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -160,14 +149,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate1021
 public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate3
-public import Certificates.Certificate3085Base
 public import Certificates.Certificate4
 public import Certificates.Certificate42
 public import Certificates.Certificate44
@@ -176,6 +162,13 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Sporadic.Presentation.LyInputs
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -243,7 +236,7 @@ theorem seitz27_projSL4_prime {p : ℕ} [Fact p.Prime] (hp3 : 3 < p) {X : Type} 
       ((CFSG.RankThree.PartTwo.Sec4.projSLEquivPSLn 4 F).trans
         (CFSG.ClassicalModels.linearCatalogCandidateEquivPSL 3 q hv).symm)
   have hZ : Subgroup.center (projectiveSL 4 F) = ⊥ :=
-    CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (by norm_num)
+    SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (by norm_num)
   have hinner : ∀ E : Subgroup (projectiveSL 4 F), IsElemAbelian 3 E → Nat.card E = 27 →
       HyperGen 3 (⊤ : Subgroup (projectiveSL 4 F)) E := by
     intro E hE hc
@@ -265,15 +258,6 @@ theorem seitz27_projSL4_prime {p : ℕ} [Fact p.Prime] (hp3 : 3 < p) {X : Type} 
 end Linear
 
 section Unitary
-
-theorem center_bot_of_simple_nonab {G : Type} [Group G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center G := by rw [h]; trivial
-    exact hab ((Subgroup.mem_center_iff.1 ha b).symm)
 
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.ClassicalGroups.UnitaryFlag
   CFSG.RankThree.Classical CFSG.RankThree.PartOne CFSG.RankThree.PartOne.KCUnitaryModel
@@ -351,7 +335,7 @@ theorem seitz27_projSU4_prime {p : ℕ} [Fact p.Prime] (hp3 : 3 < p) {X : Type} 
     push Not at hnc
     exact hnc
   have hS : Seitz27 (primeFormP hU (idGram (GaloisField p (2 * 1)) 4)) :=
-    seitz27_of_allInner (center_bot_of_simple_nonab hnab)
+    seitz27_of_allInner (center_eq_bot_of_nonabelian hnab)
       (primeFormP_prime_order_three_inner hU hp3) (hinner_unitary4 hU (by omega) (by simpa using by omega))
   let ψ : primeFormP hU (idGram (GaloisField p (2 * 1)) 4) ≃*
       StatedProj (StatedSU 4 (p ^ 1) (GaloisField p (2 * 1))) :=

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.P5.Shape
 import CFSG.LocalAnalysis.RankFourTheoremC.P5.Sylow
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointTriple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -81,7 +82,7 @@ theorem centralizer_le_of_not_mem_zpowers_p (hp5 : 5 ≤ p) (hK : P5KFacts) (hG 
     rw [hga]
     exact Subgroup.mul_mem _ (hB.f_mem _) (Subgroup.pow_mem _ hxP i)
   have hle : (zpowers a).map (MulAut.conj g).toMonoidHom ≤ (P : Subgroup G) := by
-    rw [map_conj_zpowers, zpowers_le]
+    rw [zpowers_map_conj, zpowers_le]
     exact hgaP
   have hweak := hSa.weak g hle
   have hmem : g * a * g⁻¹ ∈ zpowers a := by

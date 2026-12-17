@@ -2,18 +2,13 @@ module
 
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.Quasithin.H13.GM22
 
 open Equiv
-
-theorem commute_swap_of_disjoint {α : Type*} [DecidableEq α] {p q r s : α} (h1 : p ≠ r)
-    (h2 : p ≠ s) (h3 : q ≠ r) (h4 : q ≠ s) : Commute (swap p q) (swap r s) := by
-  ext z
-  simp only [Perm.mul_apply, swap_apply_def]
-  split_ifs <;> simp_all
 
 theorem not_commute_swap_adj {α : Type*} [DecidableEq α] {a b c : α} (hab : a ≠ b)
     (hbc : b ≠ c) (hac : a ≠ c) : ¬ Commute (swap a b) (swap b c) := by

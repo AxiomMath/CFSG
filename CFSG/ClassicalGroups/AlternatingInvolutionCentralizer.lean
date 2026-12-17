@@ -3,6 +3,8 @@ public import CFSG.ClassicalGroups.PCoreSection
 public import TauCeti.LinearAlgebra.BilinearForm.Isometry
 public import CFSG.RankThree.GF2n.Stroth80.Sec7IsometryFixed
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailMoveIsometry
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -70,10 +72,6 @@ section Symplectic
 
 variable {F M : Type} [Field F] [AddCommGroup M] [Module F M]
 
-include F in
-private theorem vec_neg [CharP F 2] (x : M) : -x = x := by
-  rw [← neg_one_smul F x, CharTwo.neg_eq, one_smul]
-
 private theorem isAlt_symm [CharP F 2] {B : LinearMap.BilinForm F M}
     (hB : B.IsAlt) (x y : M) : B x y = B y x := by
   rw [← hB.neg_eq, CharTwo.neg_eq]
@@ -86,33 +84,33 @@ private theorem sympTransvection_apply (B : LinearMap.BilinForm F M) (hB : B.IsA
   exact LinearEquiv.transvection.apply (f := B.flip a) (v := a) (hB.self_eq_zero a) x
 
 private theorem sympTransvection_mem (B : LinearMap.BilinForm F M) (hB : B.IsAlt) (a : M) :
-    sympTransvection B hB a ∈ LinearMap.BilinForm.isometryGroup B := by
-  rw [LinearMap.BilinForm.mem_isometryGroup_iff]
+    sympTransvection B hB a ∈ LinearMap.isometryGroup B := by
+  rw [LinearMap.mem_isometryGroup_iff]
   intro x y
   simp only [sympTransvection_apply, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
     smul_eq_mul, hB.self_eq_zero, mul_zero, add_zero, ← hB.neg_eq y a]
   ring
 
 @[expose] def isometryRep (B : LinearMap.BilinForm F M) :
-    LinearMap.BilinForm.isometryGroup B →* Module.End F M :=
+    LinearMap.isometryGroup B →* Module.End F M :=
   LinearEquiv.automorphismGroup.toLinearMapMonoidHom.comp
-    (LinearMap.BilinForm.isometryGroup B).subtype
+    (LinearMap.isometryGroup B).subtype
 
 variable [CharP F 2]
 
 theorem paired_transvection_action
     (B : LinearMap.BilinForm F M) (hB : B.IsAlt)
-    (r : LinearMap.BilinForm.isometryGroup B) (hr : r ^ 2 = 1)
+    (r : LinearMap.isometryGroup B) (hr : r ^ 2 = 1)
     (hAlt : ∀ a : M, B a (r.1 a - a) = 0) :
-    ∀ a : M, ∃ g ∈ Subgroup.centralizer ({r} : Set (LinearMap.BilinForm.isometryGroup B)),
+    ∀ a : M, ∃ g ∈ Subgroup.centralizer ({r} : Set (LinearMap.isometryGroup B)),
       ∀ x ∈ LinearMap.range (isometryRep B r - 1),
         isometryRep B g x = x + B x a • (isometryRep B r - 1) a := by
   have hRR (x : M) : r.1 (r.1 x) = x := by
-    have h := congrArg (fun g : LinearMap.BilinForm.isometryGroup B => g.1 x) hr
+    have h := congrArg (fun g : LinearMap.isometryGroup B => g.1 x) hr
     change r.1 (r.1 x) = x at h
     exact h
   have hPres (x y : M) : B (r.1 x) (r.1 y) = B x y :=
-    LinearMap.BilinForm.mem_isometryGroup_iff.mp r.2 x y
+    LinearMap.mem_isometryGroup_iff.mp r.2 x y
   have hAdj (x y : M) : B (r.1 x) y = B x (r.1 y) := by
     calc
       B (r.1 x) y = B (r.1 x) (r.1 (r.1 y)) := by rw [hRR]
@@ -121,7 +119,7 @@ theorem paired_transvection_action
     obtain ⟨b, rfl⟩ := LinearMap.mem_range.mp hx
     change r.1 (r.1 b - b) = r.1 b - b
     rw [map_sub, hRR]
-    simp only [sub_eq_add_neg, vec_neg (F := F)]
+    simp only [sub_eq_add_neg, neg_vec (F := F)]
     exact add_comm _ _
   intro a
   have hOrth : B a (r.1 a) = 0 := by
@@ -129,11 +127,11 @@ theorem paired_transvection_action
     rw [hB.self_eq_zero] at hmap
     exact (_root_.sub_zero (B a (r.1 a))).symm.trans (hmap.symm.trans (hAlt a))
   have hOrth' : B (r.1 a) a = 0 := (isAlt_symm hB _ _).trans hOrth
-  let ta : LinearMap.BilinForm.isometryGroup B :=
+  let ta : LinearMap.isometryGroup B :=
     ⟨sympTransvection B hB a, sympTransvection_mem B hB a⟩
-  let tr : LinearMap.BilinForm.isometryGroup B :=
+  let tr : LinearMap.isometryGroup B :=
     ⟨sympTransvection B hB (r.1 a), sympTransvection_mem B hB (r.1 a)⟩
-  let g : LinearMap.BilinForm.isometryGroup B := ta * tr
+  let g : LinearMap.isometryGroup B := ta * tr
   have hApply (x : M) : g.1 x = x + B x a • a + B x (r.1 a) • r.1 a := by
     change sympTransvection B hB a (sympTransvection B hB (r.1 a) x) = _
     simp only [sympTransvection_apply, map_add, map_smul, hOrth', add_zero, zero_smul]
@@ -151,7 +149,7 @@ theorem paired_transvection_action
     rw [← hAdj, hRangeFix hx]
   change g.1 x = x + B x a • (r.1 a - a)
   rw [hApply, hba]
-  simp only [sub_eq_add_neg, vec_neg (F := F), smul_add]
+  simp only [sub_eq_add_neg, neg_vec (F := F), smul_add]
   abel
 
 variable [Finite F]
@@ -159,16 +157,16 @@ variable [Finite F]
 theorem pCoreOf_centralizer_fixes_displacement [Finite M]
     (B : LinearMap.BilinForm F M) (hB : B.IsAlt)
     (hNondeg : ∀ w : M, w ≠ 0 → ∃ a : M, B w a ≠ 0)
-    (r : LinearMap.BilinForm.isometryGroup B) (hr : r ^ 2 = 1)
+    (r : LinearMap.isometryGroup B) (hr : r ^ 2 = 1)
     (hAlt : ∀ a : M, B a (r.1 a - a) = 0) :
-    ∀ g ∈ CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({r} : Set (LinearMap.BilinForm.isometryGroup B))),
+    ∀ g ∈ CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({r} : Set (LinearMap.isometryGroup B))),
       ∀ x ∈ LinearMap.range (isometryRep B r - 1), g.1 x = x := by
   apply pCoreOf_fixes_range_of_transvections (isometryRep B) (isometryRep B r - 1)
-    B hNondeg (Subgroup.centralizer ({r} : Set (LinearMap.BilinForm.isometryGroup B)))
+    B hNondeg (Subgroup.centralizer ({r} : Set (LinearMap.isometryGroup B)))
   · intro g hg x hx
     obtain ⟨a, rfl⟩ := LinearMap.mem_range.mp hx
     have hComm : r * g = g * r := (Subgroup.mem_centralizer_singleton_iff.mp hg).symm
-    have hVec := congrArg (fun k : LinearMap.BilinForm.isometryGroup B => k.1 a) hComm
+    have hVec := congrArg (fun k : LinearMap.isometryGroup B => k.1 a) hComm
     change r.1 (g.1 a) = g.1 (r.1 a) at hVec
     refine LinearMap.mem_range.mpr ⟨g.1 a, ?_⟩
     change r.1 (g.1 a) - g.1 a = g.1 (r.1 a - a)
@@ -178,12 +176,12 @@ theorem pCoreOf_centralizer_fixes_displacement [Finite M]
 theorem pCoreOf_centralizer_le_centralizer_of_fix_kernel [Finite M]
     (B : LinearMap.BilinForm F M) (hB : B.IsAlt)
     (hNondeg : ∀ w : M, w ≠ 0 → ∃ a : M, B w a ≠ 0)
-    (r : LinearMap.BilinForm.isometryGroup B) (hr : r ^ 2 = 1)
+    (r : LinearMap.isometryGroup B) (hr : r ^ 2 = 1)
     (hAlt : ∀ a : M, B a (r.1 a - a) = 0)
-    (V : Subgroup (LinearMap.BilinForm.isometryGroup B))
+    (V : Subgroup (LinearMap.isometryGroup B))
     (hFix : ∀ v ∈ V, ∀ x ∈ LinearMap.ker (isometryRep B r - 1), v.1 x = x) :
-    CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({r} : Set (LinearMap.BilinForm.isometryGroup B))) ≤
-      Subgroup.centralizer (V : Set (LinearMap.BilinForm.isometryGroup B)) := by
+    CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({r} : Set (LinearMap.isometryGroup B))) ≤
+      Subgroup.centralizer (V : Set (LinearMap.isometryGroup B)) := by
   have : FiniteDimensional F M := Module.Finite.of_finite
   have hn : B.Nondegenerate := by
     constructor
@@ -201,7 +199,7 @@ theorem pCoreOf_centralizer_le_centralizer_of_fix_kernel [Finite M]
   have hker : LinearMap.ker (isometryRep B r - 1) =
       B.orthogonal (LinearMap.range (isometryRep B r - 1)) :=
     CFSG.RankThree.GF2n.Stroth80.sec7_ker_sub_one_eq_perp_range B hn hrefl r.1
-      (LinearMap.BilinForm.mem_isometryGroup_iff.mp r.2)
+      (LinearMap.mem_isometryGroup_iff.mp r.2)
   intro g hg
   apply Subgroup.mem_centralizer_iff.mpr
   intro v hv
@@ -211,7 +209,7 @@ theorem pCoreOf_centralizer_le_centralizer_of_fix_kernel [Finite M]
     obtain ⟨x, rfl⟩ := LinearMap.mem_range.mp hz
     rw [CFSG.RankThree.GF2n.Stroth80.opm_apply]
     have h := CFSG.RankThree.GF2n.Stroth80.sub_mem_orthogonal_of_fixes B v.1
-      (LinearMap.BilinForm.mem_isometryGroup_iff.mp v.2)
+      (LinearMap.mem_isometryGroup_iff.mp v.2)
       (LinearMap.ker (isometryRep B r - 1)) (hFix v hv) x
     rwa [hker, B.orthogonal_orthogonal hn hrefl] at h
   have hk : B.orthogonal (LinearMap.range (isometryRep B r - 1)) ≤
@@ -220,7 +218,7 @@ theorem pCoreOf_centralizer_le_centralizer_of_fix_kernel [Finite M]
     rw [← hker] at hx
     rw [LinearMap.mem_ker, CFSG.RankThree.GF2n.Stroth80.opm_apply, hFix v hv x hx, sub_self]
   have h := CFSG.RankThree.GF2n.Stroth80.mul_comm_of_fixes B g.1 v.1
-    (LinearMap.BilinForm.mem_isometryGroup_iff.mp g.2)
+    (LinearMap.mem_isometryGroup_iff.mp g.2)
     (LinearMap.range (isometryRep B r - 1))
     (fun x hx => pCoreOf_centralizer_fixes_displacement B hB hNondeg r hr hAlt g hg x hx)
     hrange hk

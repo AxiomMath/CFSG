@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftNatData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,19 +13,6 @@ section Group
 
 variable {Γ : Type} [Group Γ]
 
-theorem pow_mul_eq_mem_mul_pow {L : Subgroup Γ} {l d : Γ} (hl : l ∈ L)
-    (hd : d ∈ Subgroup.normalizer (L : Set Γ)) (n : ℕ) :
-    ∃ l' ∈ L, (l * d) ^ n = l' * d ^ n := by
-  induction n with
-  | zero => exact ⟨1, L.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨l', hl', h⟩ := ih
-    have hdn : d ^ n ∈ Subgroup.normalizer (L : Set Γ) := Subgroup.pow_mem _ hd n
-    have h1 : d ^ n * l * (d ^ n)⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.1 hdn l).1 hl
-    refine ⟨l' * (d ^ n * l * (d ^ n)⁻¹), L.mul_mem hl' h1, ?_⟩
-    rw [pow_succ, h, pow_succ]
-    group
-
 theorem oddOrderSubgroup_sup_eq [Finite Γ] {L D : Subgroup Γ} (hperf : Group.IsPerfect ↥L)
     (hD : IsPGroup 2 D) (hDn : D ≤ Subgroup.normalizer (L : Set Γ)) :
     oddOrderSubgroup (L ⊔ D) = L := by
@@ -35,12 +23,12 @@ theorem oddOrderSubgroup_sup_eq [Finite Γ] {L D : Subgroup Γ} (hperf : Group.I
     obtain ⟨l, hl, d, hdD, rfl⟩ := hh'
     obtain ⟨k, hk⟩ := hD ⟨d, hdD⟩
     have hk' : d ^ (2 ^ k) = 1 := congrArg Subtype.val hk
-    obtain ⟨l', hl', h1⟩ := pow_mul_eq_mem_mul_pow hl (hDn hdD) (2 ^ k)
+    obtain ⟨l', hl', h1⟩ := exists_pow_eq_mul hl (hDn hdD) (2 ^ k)
     refine ⟨k, ?_⟩
     rw [h1, hk', mul_one]
     exact hl'
   · calc L = oddOrderSubgroup L := (oddOrderSubgroup_eq_of_perfect hperf).symm
-      _ ≤ oddOrderSubgroup (L ⊔ D) := oddOrderSubgroup_mono le_sup_left
+      _ ≤ oddOrderSubgroup (L ⊔ D) := Top.oddOrderSubgroup_mono le_sup_left
 
 end Group
 

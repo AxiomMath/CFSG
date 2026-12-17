@@ -2,6 +2,7 @@ module
 
 public import Certificates.Certificate7106
 public import CFSG.Quasithin.Background.HMathieuFacts22Base
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -144,7 +145,7 @@ theorem conj22_bijective :
   refine conj22_injective.bijective_of_nat_card_le ?_
   rw [card_mulAut_congr mog22EquivM22, card_mog22plus]
   have h := CFSG.Sporadic.Schreier.m22_mulAut_card
-  rw [CFSG.Sporadic.Schreier.m22_card] at h
+  rw [CFSG.Sporadic.Mathieu.card_M22] at h
   exact h
 
 theorem exists_orderOf_eleven

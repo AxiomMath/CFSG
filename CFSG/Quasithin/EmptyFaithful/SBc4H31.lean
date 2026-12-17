@@ -45,10 +45,6 @@ theorem perfect_of_ctx (c : Ctx15331 T Mc M V₁ V₂ Yp I L t) : ⁅L, L⁆ = L
     _ ≤ ⁅L, L⁆ := Subgroup.commutator_mono le_rfl hY
 
 omit [Finite G] in
-theorem blockU_ne_bot_of_short {L : Subgroup G} (h : IsShort2 L) : blockU L ≠ ⊥ :=
-  ne_bot_of_gt h.2.2.2.2.1
-
-omit [Finite G] in
 theorem simple_of_surjective_alt {L : Subgroup G} {m : ℕ} (hm : 5 ≤ m)
     (α : ↥L →* alternatingGroup (Fin m)) (hα : Function.Surjective α)
     (hker : α.ker = CFSG.pCore 2 ↥L) : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := by
@@ -68,13 +64,13 @@ theorem simple_of_isPSL_star (c : Ctx15331 T Mc M V₁ V₂ Yp I L t)
     constructor
     · intro hl
       have h1 : (l : G) ∈ pCoreOf 2 L := hker ▸ ⟨l.2, hl⟩
-      rw [pCoreOf_two_eq'] at h1
+      rw [S153M.pCoreTwo_pCoreOf_eq] at h1
       obtain ⟨x, hx, hxl⟩ := h1
       have : x = l := Subtype.ext hxl
       rwa [this] at hx
     · intro hl
       have h1 : (l : G) ∈ L ⊓ Subgroup.centralizer (UI153 T I : Set G) := by
-        rw [hker, pCoreOf_two_eq']
+        rw [hker, S153M.pCoreTwo_pCoreOf_eq]
         exact ⟨l, hl, rfl⟩
       exact h1.2
   have hs : IsSimpleGroup ↥(Star153 T I L) := (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 2 1 hP).2
@@ -123,10 +119,10 @@ theorem blockU_ne_bot_of_outcome31 (c : Ctx15331 T Mc M V₁ V₂ Yp I L t) (h :
     blockU L ≠ ⊥ := by
   obtain ⟨hcases, -⟩ := h
   rcases hcases with hA | hG | ⟨-, h1 | h2 | h3⟩
-  · exact blockU_ne_bot_of_short hA.1
-  · exact blockU_ne_bot_of_short hG.1
+  · exact C56.blockU_ne_bot hA.1
+  · exact C56.blockU_ne_bot hG.1
   · change IsC134Case1 I (Sgp153 T V₁) L at h1
-    exact blockU_ne_bot_of_short h1.1.1
+    exact C56.blockU_ne_bot h1.1.1
   · change IsC134Case2 I (Sgp153 T V₁) L at h2
     obtain ⟨⟨n, F, hF, hFin, α, hcard, hmod, hsum⟩, -⟩ := h2
     obtain ⟨-, -, β, hβs, -, -⟩ := hsum

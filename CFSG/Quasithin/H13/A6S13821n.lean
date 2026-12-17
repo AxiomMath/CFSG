@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.A6S13821m
 public import CFSG.Quasithin.H13.A6S13816m
 public import CFSG.Quasithin.H13.A6S13821f
 public import CFSG.Quasithin.H13.A6S13821l
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -53,9 +54,9 @@ theorem le_normalizer_L1_of_comm {H K : Subgroup G} (hH : H ∈ S.Hz)
             ((Subgroup.mem_normalizer_iff.mp (hl1N hg) l).mp hl)) (hQn g ?_)
           exact hH.1.1 hg
   have hL1 : S.L1 = oTwoUpper S.L1 := by
-    rw [Setting4.L1, L₁Of, oTwoRes_eq_oTwoUpper, oTwoUpper_oTwoUpper]
+    rw [Setting4.L1, L₁Of, oTwoRes_eq_oTwoUpper, S15221.oTwoUpper_idem_eq]
   have hO : oTwoUpper (S.L1 ⊔ pCoreOf 2 H) = S.L1 :=
-    le_antisymm (L32A.oTwoUpper_sup_le_two' (pCoreOf_isPGroup 2 H) hQL)
+    le_antisymm (L32A.oTwoUpper_sup_le_of_two (pCoreOf_isPGroup 2 H) hQL)
       (calc S.L1 = oTwoUpper S.L1 := hL1
         _ ≤ _ := oTwoUpper_mono le_sup_left)
   rw [← hO]
@@ -72,7 +73,7 @@ theorem false_of_inner (h13 : Lem13813) (hS : S.Hyp138)
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hTH : T ≤ H := le_sup_right.trans hH.1.1
   have hl1H : S.L1 ≤ H := le_sup_left.trans hH.1.1
-  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH
+  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH
   have hTl1 : T ≤ Subgroup.normalizer (S.L1 : Set G) := S.T_le_normalizer_L1
   obtain ⟨φ⟩ := isPSL_three_two_iff.mp hP
   set π₀ : ↥K →* SL3.S := φ.toMonoidHom.comp (QuotientGroup.mk' _) with hπ₀def
@@ -248,7 +249,7 @@ theorem L1_le_of_l32_of_not_hat (hA21 : AsA21SQTKSection)
   have hKc : K ∈ cComp H := hF.K_cComp
   have hTH : T ≤ H := hF.T_le_H
   have hl1H : S.L1 ≤ H := le_sup_left.trans hH.1.1
-  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH
+  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH
   have hTN : T ≤ Subgroup.normalizer (K : Set G) := hTH.trans hKn
   have hK₀ : conjClosure K T = K :=
     le_antisymm (conjClosure_le fun t ht k hk =>

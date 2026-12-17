@@ -138,13 +138,13 @@ theorem Ut_conj_of_normalizes {g : G} (hgQ : conjSubgroup g Q = Q)
     rw [← h]
     exact MonoidHom.map_zpowers _ _
   unfold Ut
-  rw [conjSubgroup_sup', conjSubgroup_commutator, hgQ, hgZ, hzp]
+  rw [Tim77.conjSubgroup_sup_t77, conjSubgroup_commutator, hgQ, hgZ, hzp]
 
 omit [Finite G] in
 theorem card_Ut_conj (hc : Ctx M Q Z B) {g : G} (hg : g ∈ M) (u : G) :
     Nat.card ↥(Ut Q Z (g * u * g⁻¹)) = Nat.card ↥(Ut Q Z u) := by
   rw [Ut_conj_of_normalizes (hc.conj_Q_eq hg) (hc.conj_Z_eq hg) u,
-    CFSG.CGT.Timmesfeld75.card_conjSubgroup]
+    natCard_conjSubgroup]
 
 omit [Finite G] in
 theorem stronglyClosedMod_of_card (hc : Ctx M Q Z B) {L N : Subgroup G} (c : ℕ)
@@ -212,5 +212,20 @@ omit [Finite G] in
 theorem Ctx.centre_le_M (hc : Ctx M Q Z B) (t : G) {Z0 : Subgroup G}
     (h : IsCentrePre Z0 (Rt M (LB M Q B) t) Q) : Z0 ≤ M :=
   h.le.trans (hc.Rt_le_M t)
+
+end CFSG.RankThree.GF2n.Stroth80
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80
+open CFSG
+open scoped commutatorElement Matrix
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G} {Z : Subgroup G} {B : Subgroup G}
+
+public theorem sec715_Z0_conj (hc : Ctx M Q Z B) {t : G} {Z0 : Subgroup G}
+    (hZ0 : IsCentrePre Z0 (Rt M (LB M Q B) t) Q) :
+    ∀ _g ∈ Rt M (LB M Q B) t, ∀ y ∈ Z0, _g * y * _g⁻¹ ∈ Z0 := fun _g hg y hy =>
+  (Subgroup.mem_normalizer_iff.mp (hZ0.mem_normalizer (fun _ρ hρ y hy =>
+    (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 (hc.Rt_le_M t hρ)) y).mp hy) hg) y).mp hy
 
 end CFSG.RankThree.GF2n.Stroth80

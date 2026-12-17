@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.CoverActionData
 public import CFSG.LieType.Multipliers.U62Cover
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryModelOuterTwoPart
+import Certificates.Kernel.Misc.Coset.C10017
+import Certificates.Kernel.Misc.Coset.C3143
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -61,7 +65,7 @@ theorem eq_on_commutator {F L Q : Type*} [Group F] [Group L] [Group Q] (q : L �
     rw [map_commutatorElement, map_commutatorElement]
     have ha : φ' a = φ a * ((φ a)⁻¹ * φ' a) := by group
     have hb : φ' b = φ b * ((φ b)⁻¹ * φ' b) := by group
-    rw [ha, hb, CFSG.SectionRank.commutatorElement_mul_mem_center _ _ (hc a) (hc b)]
+    rw [ha, hb, comm_mul_central _ _ (hc a) (hc b)]
   exact hle hx
 
 theorem lift_eq_lift_substWord_of_lift {L Q : Type*} [Group L] [Group Q] (q : L →* Q)
@@ -119,7 +123,7 @@ theorem deltaGen_rels
     : ∀ r ∈ wordSet rels, FreeGroup.lift deltaGen r = 1 := by
   intro r hr
   obtain ⟨v, hv, rfl⟩ := List.mem_map.1 hr
-  have h := deltaRel_check
+  have h := CertificateChecks.KernelMiscCoset.C3143.deltaRel
   unfold deltaRelCheck at h
   rw [show FreeGroup.lift deltaGen (FreeGroup.mk v) =
     FreeGroup.lift genE (FreeGroup.mk (substWord deltaWords v)) from
@@ -249,12 +253,6 @@ theorem lift_genE_substWord_delta
   rw [lift_mk_substWord, diagonalAut_apply, deltaHom_lift]
   rfl
 
-theorem kerTwo_mem_rels : kerTwo ∈ rels := by decide
-
-theorem kerSix_mem_rels : kerSix ∈ rels := by decide
-
-theorem kerThree_mem_rels : kerThree ∈ rels := by decide
-
 theorem lift_genE_rels_eq_one
     {r : List (Fin 5 × Bool)} (hr : r ∈ rels) :
     FreeGroup.lift genE (FreeGroup.mk r) = 1 :=
@@ -262,11 +260,11 @@ theorem lift_genE_rels_eq_one
 
 theorem lift_genE_obsWordA
     : FreeGroup.lift genE (FreeGroup.mk obsWordA) = 1 := by
-  rw [obsWordA, lift_genE_substWord_commGenWords, lift_genE_rels_eq_one kerTwo_mem_rels]
+  rw [obsWordA, lift_genE_substWord_commGenWords, lift_genE_rels_eq_one U62.kerTwo_mem]
 
 theorem lift_genE_obsWordB
     : FreeGroup.lift genE (FreeGroup.mk obsWordB) = 1 := by
-  rw [obsWordB, lift_genE_substWord_commGenWords, lift_genE_rels_eq_one kerSix_mem_rels]
+  rw [obsWordB, lift_genE_substWord_commGenWords, lift_genE_rels_eq_one U62.kerSix_mem]
 
 private def congrPres {ι : Type} {S T : Set (FreeGroup ι)} (h : S = T) :
     PresentedGroup S ≃* PresentedGroup T := by
@@ -427,16 +425,16 @@ theorem cover_kernel_facts :
       mkC kerTwo ∈ coverπ.ker ∧ mkC kerTwo' ∈ coverπ.ker ∧ mkC kerThree ∈ coverπ.ker ∧
       mkC kerThree ^ 3 = 1 ∧ mkC kerTwo ^ 2 = 1 ∧ mkC kerTwo' ^ 2 = 1 ∧ mkC kerTwo ≠ 1 ∧
       mkC kerTwo' ≠ 1 := by
-  obtain ⟨E, _, ψ, hfix, hmove⟩ := kernel_hom
+  obtain ⟨E, _, ψ, hfix, hmove⟩ := CertificateChecks.KernelMiscCoset.C10017.hom
   have hfin : Finite Cover := cover_card_le.1
   have hrel : ∀ r ∈ rels, mkC r ∈ coverπ.ker := fun r hr => by
     rw [MonoidHom.mem_ker, coverπ_mk]
     exact lift_genE_rels_eq_one hr
-  have hz₃ : mkC kerThree ∈ coverπ.ker := hrel _ kerThree_mem_rels
-  have hz₂ : mkC kerTwo ∈ coverπ.ker := hrel _ kerTwo_mem_rels
+  have hz₃ : mkC kerThree ∈ coverπ.ker := hrel _ U62.kerThree_mem
+  have hz₂ : mkC kerTwo ∈ coverπ.ker := hrel _ U62.kerTwo_mem
   have hz₂' : mkC kerTwo' ∈ coverπ.ker := by
     rw [kerTwo', mkC_append, mkC_append]
-    have h6 := hrel kerSix kerSix_mem_rels
+    have h6 := hrel kerSix U62.kerSix_mem
     exact mul_mem (mul_mem h6 h6) h6
   have fx : ∀ u ∈ fixWords, ψ (mkC u) = 1 := hfix
   have mv : ∀ u ∈ moveWords, ψ (mkC u) ≠ 1 := hmove
@@ -555,7 +553,7 @@ theorem cover_delta_facts
     :
     mkC muWord = 1 ∧ mkC deltaKerTwo = mkC kerTwo * mkC kerTwo' ∧
       mkC deltaKerSix = mkC kerThree ^ 2 * mkC kerTwo := by
-  obtain ⟨E, _, ψ, hmove⟩ := obs_check
+  obtain ⟨E, _, ψ, hmove⟩ := CertificateChecks.KernelMiscCoset.C3143.obs
   have mv : ∀ u ∈ obsMoveWords, ψ (mkC u) ≠ 1 := hmove
   have hμ : mkC muWord ∈ coverπ.ker := by
     rw [MonoidHom.mem_ker, coverπ_mk, muWord, ← FreeGroup.mul_mk, map_mul,
@@ -566,10 +564,10 @@ theorem cover_delta_facts
     group
   have hA : mkC deltaKerTwo ∈ coverπ.ker := by
     rw [MonoidHom.mem_ker, coverπ_mk, deltaKerTwo, lift_genE_substWord_delta,
-      lift_genE_rels_eq_one kerTwo_mem_rels, map_one]
+      lift_genE_rels_eq_one U62.kerTwo_mem, map_one]
   have hB : mkC deltaKerSix ∈ coverπ.ker := by
     rw [MonoidHom.mem_ker, coverπ_mk, deltaKerSix, lift_genE_substWord_delta,
-      lift_genE_rels_eq_one kerSix_mem_rels, map_one]
+      lift_genE_rels_eq_one U62.kerSix_mem, map_one]
   refine ⟨?_, ?_, ?_⟩
   · have := eq_zWord_of_exclWords ψ hμ (0, 0, 0) fun v hv =>
       mv v (List.mem_append_left _ (List.mem_append_left _ hv))
@@ -583,12 +581,7 @@ theorem cover_delta_facts
     rw [this, mkC_zWord]
     simp
 
-private theorem eq_of_ne_one_of_card_eq_two {H : Type*} [Group H] (h2 : Nat.card H = 2)
-    {a b : H} (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (1 : H)).1 h2
-  rw [hy a ha, hy b hb]
-
-private theorem hom_mkC_eq_lift {L : Type*} [Group L] (h : Cover →* L)
+public theorem hom_mkC_eq_lift {L : Type*} [Group L] (h : Cover →* L)
     (v : List (Fin 5 × Bool)) :
     h (mkC v) = FreeGroup.lift (fun i => h (PresentedGroup.of i)) (FreeGroup.mk v) := by
   rw [mkC, ← MonoidHom.comp_apply]
@@ -623,7 +616,7 @@ theorem not_lift_diagonal
     · rw [hz1, map_one]
     have hαz : α z ∈ q.ker := by
       rw [MonoidHom.mem_ker, hα, MonoidHom.mem_ker.1 hz, mul_one, mul_inv_cancel, map_one]
-    have e := eq_of_ne_one_of_card_eq_two h2' (a := ⟨α z, hαz⟩) (b := ⟨z, hz⟩)
+    have e := eq_of_ne_one_of_card_two h2' (a := ⟨α z, hαz⟩) (b := ⟨z, hz⟩)
       (fun h' => hz1 (α.injective ((congrArg Subtype.val h').trans (map_one α).symm)))
       (fun h' => hz1 (congrArg Subtype.val h'))
     exact congrArg Subtype.val e
@@ -652,7 +645,7 @@ theorem not_lift_diagonal
       _ = 1 := by rw [hcube, hsq _ hz₃, inv_one, mul_one]
   have hz₆ : mkC kerSix ∈ coverπ.ker := by
     rw [MonoidHom.mem_ker, coverπ_mk]
-    exact lift_genE_rels_eq_one kerSix_mem_rels
+    exact lift_genE_rels_eq_one U62.kerSix_mem
   have h2'6 : h (mkC kerTwo') = h (mkC kerSix) := by
     rw [kerTwo', mkC_append, mkC_append, map_mul, map_mul, ← sq, hsq _ hz₆, one_mul]
   have h2'1 : h (mkC kerTwo') = 1 := by
@@ -704,15 +697,6 @@ theorem orderOf_mk_diagonalAut
   · rw [← QuotientGroup.mk_pow, diagonalAut_pow_three, QuotientGroup.mk_one]
   · intro h
     exact diagonalAut_not_mem_inner ((QuotientGroup.eq_one_iff _).1 h)
-
-theorem card_outer_of_lieModel {Q : Type} [Group Q]
-    (hQ : CFSG.Blueprint.LieModel Q .PSU 6 2 1) : Nat.card (Outer Q) = 6 := by
-  rcases hQ with ⟨-, hM⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
-  · have := (CFSG.LocalAnalysis.ComponentInitial.unitary_model_outer_two_part_bound Q 6 2 1
-      hM).2.2.1
-    rw [this]
-    norm_num
-  all_goals exact absurd h0 (by norm_num)
 
 theorem card_le_two_of_not_mem {O : Type*} [Group O] (hO : Nat.card O = 6) (I : Subgroup O)
     {d : O} (hd3 : d ^ 3 = 1) (hd : d ∉ I) : Nat.card I ≤ 2 := by

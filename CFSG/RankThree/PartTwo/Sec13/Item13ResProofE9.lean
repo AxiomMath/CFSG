@@ -4,6 +4,8 @@ import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporGenM22
 import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.RankThree.PartTwo.Sec13.Item135SimpleReduce
 public import Certificates.Data.Item434SporGenMathieu
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -38,7 +40,7 @@ theorem exists_e9_alt7 :
     exact absurd h1 (by decide)
   have hyx : alt7B ∉ Subgroup.zpowers alt7A := by
     intro hmem
-    rcases Sec4.Item434SporGen.eq_of_mem_zpowers_of_pow_three hx hmem with h | h | h
+    rcases mem_zpowers_cube hx hmem with h | h | h
     · have h1 := congrArg Subtype.val h
       simp only [Subgroup.coe_one, alt7B] at h1
       exact absurd h1 (by decide)
@@ -49,7 +51,7 @@ theorem exists_e9_alt7 :
       simp only [Subgroup.coe_pow, alt7A, alt7B] at h1
       exact absurd h1 (by decide)
   refine ⟨Subgroup.zpowers alt7A ⊔ Subgroup.zpowers alt7B,
-    exponent_dvd_three_of_isElemAbelian (isElemAbelian_zpowers_sup hx hy hxy), ?_⟩
+    exponent_dvd_three_of_isElemAbelian (Sec12.Hering129C.isElemAbelian_zpowers_sup_three hx hy hxy), ?_⟩
   have h9 := CFSG.RankThree.Asc83Table.card_closure_pair_eq_nine hx hy hxy hx1 hyx
   rwa [Set.insert_eq, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure,
     ← Subgroup.zpowers_eq_closure] at h9
@@ -76,7 +78,7 @@ theorem exists_e9_m22 :
     rw [Subgroup.coe_mul, Subgroup.coe_mul]
     exact Sec4.Item434SporGen.mul_comm_of_commN h₁ h₂ hc)
   refine ⟨Subgroup.zpowers g₁ ⊔ Subgroup.zpowers g₂,
-    exponent_dvd_three_of_isElemAbelian (isElemAbelian_zpowers_sup hx hy hxy), ?_⟩
+    exponent_dvd_three_of_isElemAbelian (Sec12.Hering129C.isElemAbelian_zpowers_sup_three hx hy hxy), ?_⟩
   have h9 := Sec4.Item434SporGen.card_m22E
   rwa [Set.insert_eq, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure,
     ← Subgroup.zpowers_eq_closure] at h9

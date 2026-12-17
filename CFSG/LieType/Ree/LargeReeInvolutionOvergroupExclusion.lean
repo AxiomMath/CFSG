@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Ree.LargeReeInvolutionComponentFree
 public import CFSG.LieType.Ree.LargeReeModelSchreier
 public import CFSG.LocalAnalysis.ComponentInitial.EscapingNotAlternating
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 

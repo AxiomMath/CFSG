@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotHR8Field
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotFieldNormalizeBasic
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotFieldYModel
+import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma34Basic
 
 public section
 
@@ -49,7 +50,7 @@ theorem exists_fieldAlt_of_rowAt_tag {t : G} {m f : ℕ} {tag : StatedLieTag} {X
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))⁆ =
       (D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G)))) :=
-    SymplecticPilot.commutator_eq_self_of_isQuasisimple hDq
+    AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hDq
   intro hbot
   apply ne_bot_of_isQuasisimple hDq
   rw [← hperf, eq_bot_iff, ← hbot]

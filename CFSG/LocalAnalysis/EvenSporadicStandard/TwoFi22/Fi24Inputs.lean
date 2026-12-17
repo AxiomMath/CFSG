@@ -42,3 +42,18 @@ variable {G : Type} [Group G]
 end TwoFi22
 
 end CFSG.EvenSporadicStandard
+
+end
+
+namespace CFSG.EvenSporadicStandard.TwoB
+open Subgroup
+open CFSG.EvenSporadicStandard.TwoFi22
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G]
+
+public theorem O2In_le (H : Subgroup G) : O2In H ≤ H := by
+  rintro _ ⟨x, -, rfl⟩
+  exact x.2
+
+end CFSG.EvenSporadicStandard.TwoB

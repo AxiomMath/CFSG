@@ -24,7 +24,7 @@ theorem pgroup_fixed_quotient_escape
   let internalKernel := kernel.subgroupOf base
   let _normal : internalKernel.Normal := kernel_normal
   let _action := conjugationAction actor base normalized
-  have invariant := normalized_subgroup_invariant_subgroup actor base kernel normalized kernel_normalized
+  have invariant := normalized_subgroupOf_invariant actor base kernel normalized kernel_normalized
   let _quotientAction := invariantQuotientAction internalKernel invariant
   have kernel_proper : internalKernel ≠ ⊤ := by
     intro equality

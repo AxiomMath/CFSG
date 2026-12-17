@@ -27,7 +27,7 @@ theorem oddCodim_g2 [Finite G] [IsMulCommutative ↥V] [Finite K] [CharP K 2]
     (hdiag : p ∣ 2 ^ n - 1 → x ∈ L ⊔ Subgroup.centralizer (V : Set G)) :
     2 * (2 * n) ≤ rkIdx (fixV (Subgroup.zpowers (SecA.conjV V x hxV))) := by
   have hpodd : Odd p := hp.odd_of_ne_two hp2
-  obtain ⟨c₀, hc0, hc1⟩ := G2Q8.exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨c, γ, σ, hc, hact⟩ := G2Q8.exists_smul_frob_conjV
     (X := Subgroup.normalizer (L : Set G)) hf hc0 hc1 hK hn inf_le_left (e := x) ⟨hxL, hxV⟩
   let T' : (Ix3 → K) →+ (Ix3 → K) :=
@@ -45,7 +45,7 @@ theorem oddCodim_g2 [Finite G] [IsMulCommutative ↥V] [Finite K] [CharP K 2]
     intro a y
     show c • g2Act γ (G2Q8.frobQ (σ : K →+* K) (a • y)) =
       (σ : K →+* K) a • (c • g2Act γ (G2Q8.frobQ (σ : K →+* K) y))
-    rw [G2Q8.frobQ_smul, G2Q8.g2Act_smul, smul_comm]
+    rw [G2Q8.frobQ_smul, JonesParshall.g2Act_smul, smul_comm]
   have hTp := iterate_eq_of_pow hf hxV hT hxp
   obtain ⟨y₀, hy₀⟩ : ∃ y, T' y ≠ y := by
     by_contra h
@@ -71,7 +71,7 @@ theorem oddCodim_g2 [Finite G] [IsMulCommutative ↥V] [Finite K] [CharP K 2]
       | zero => intro y; simp
       | succ k ih =>
         intro y
-        rw [Function.iterate_succ_apply', ih, hT', G2Q8.g2Act_smul, smul_smul,
+        rw [Function.iterate_succ_apply', ih, hT', JonesParshall.g2Act_smul, smul_smul,
           ← G2Q8.g2Act_mul_apply, pow_succ', pow_succ']
     have hγp : ∀ y, g2Act (γ ^ p) y = (c ^ p)⁻¹ • y := by
       intro y
@@ -99,7 +99,7 @@ theorem oddCodim_g2 [Finite G] [IsMulCommutative ↥V] [Finite K] [CharP K 2]
       have hγa : ∀ y, g2Act γ y = c⁻¹ • g2Act a y := fun y => by
         rw [← hTa, hT', smul_smul, inv_mul_cancel₀ hc, one_smul]
       have hsc : ∀ y, g2Act (a⁻¹ * γ) y = c⁻¹ • y := fun y => by
-        rw [G2Q8.g2Act_mul_apply, hγa, G2Q8.g2Act_smul, G2Q8.g2Act_inv_apply]
+        rw [G2Q8.g2Act_mul_apply, hγa, JonesParshall.g2Act_smul, G2Q8.g2Act_inv_apply]
       have := G2Q8.scalar_eq_one hsc
       exact hne (inv_eq_one.mp this)
     have hγ1 : γ ≠ 1 := by
@@ -110,7 +110,7 @@ theorem oddCodim_g2 [Finite G] [IsMulCommutative ↥V] [Finite K] [CharP K 2]
     refine le_trans (le_of_eq (Nat.card_congr (Equiv.subtypeEquivRight fun z => ?_))) h1
     rw [G2Q8.mem_fixQ, hT', hc1', one_smul]
   have hC : ∀ w ∈ fixV (Subgroup.zpowers (SecA.conjV V x hxV)), T' (f w) = f w :=
-    fun w hw => by rw [← hT, mem_fixV_zpowers.mp hw]
+    fun w hw => by rw [← hT, mem_fixV_zpowers_iff_apply.mp hw]
   have h3 := le_rkIdx_add hV hf hC hM hbound
   omega
 

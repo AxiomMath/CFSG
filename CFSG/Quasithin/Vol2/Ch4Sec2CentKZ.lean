@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.Vol2.Ch4Sec2Lem4212C
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,12 +21,12 @@ theorem omegaOneCenterOf_Rp_le (hy : Hyp4_2_3 G T M L Mm I)
     omegaOneCenterOf (pCoreOf 2 (L ⊔ T)) ≤ omegaOneCenterOf (pCoreOf 2 I) := by
   have hRp : IsSylowTwoOf (T ⊓ centralizerSection M (conjClosure L T) (pCoreOf 2 (conjClosure L T)))
       (centralizerSection M (conjClosure L T) (pCoreOf 2 (conjClosure L T))) :=
-    isSylowTwoOf_inf_centralizerSection (isSylowTwoOf_of_le hy.sylow
+    isSylowTwoOf_inf_centralizerSection (isSylowTwoOf_of_isSylowTwo hy.sylow
       (le_inf hy.T_le (CFSG.Quasithin.le_normalizer_conjClosure L T)))
   have hV := lemma_4_1_5_one (hy.hyp4_1_1 h37 h38 h39) hy.sigma hRp le_rfl hy.gammaStar hy.R_le
   rw [hy.pCoreOf_sup_eq_inf]
   intro z hz
-  exact Subgroup.subset_closure ⟨hV hz, sq_eq_one_of_mem_omegaOneCenterOf hz⟩
+  exact Subgroup.subset_closure ⟨hV hz, A4.sq_eq_one_of_mem_omegaOneCenterOf hz⟩
 
 theorem omegaOneCenter_Rp_inf_centralizer_eq_bot (c : Conf4212 G T M L I H K)
     (hy : Hyp4_2_3 G T M L Mm I) (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
@@ -61,10 +62,10 @@ theorem omegaOneCenter_Rp_inf_centralizer_eq_bot (c : Conf4212 G T M L I H K)
     refine mem_normalizer_inf ?_ ?_
     · exact ((le_normalizer_pCoreOf 2 (L ⊔ T)).trans
         (normalizer_le_normalizer_omegaOneCenterOf _)) hx
-    · exact (CFSG.Quasithin.normalizer_le_normalizer_centralizer L) (hLTN hx)
+    · exact (normalizer_le_centralizer_normalizer L) (hLTN hx)
   have hPgrp : IsPGroup 2 ((omegaOneCenterOf (pCoreOf 2 (L ⊔ T)) ⊓
       Subgroup.centralizer (L : Set G) : Subgroup G)) :=
-    (pCoreOf_isPGroup 2 (L ⊔ T)).to_le (inf_le_left.trans (omegaOneCenterOf_le _))
+    (pCoreOf_isPGroup 2 (L ⊔ T)).to_le (inf_le_left.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _))
   have hU := (c.hyp421.isUniqueM_sup h37 h38 h39).1
   by_contra hne
   exact c.K_not_le (hKN.trans (isUniqueM_normalizer_le hU hne hPgrp hXN))

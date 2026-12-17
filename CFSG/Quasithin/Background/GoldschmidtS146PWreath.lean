@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtS146PPerf
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -113,7 +114,7 @@ theorem perfInLayer_wreath (hQ : Nat.card Q = 2) [Group.IsSolvable (W ⧸ N)]
     rcases hall a with rfl | rfl <;> rcases hall b with rfl | rfl <;> simp
   have : Group.IsSolvable Q := Group.isSolvable_of_comm hcomm
   have hR : ∀ x ∈ P, x.right = 1 := by
-    have h := CFSG.ComponentClassification.SolvableKernelContainment.hom_eq_one
+    have h := hom_eq_one
       ((RegularWreathProduct.rightHom : W ≀ᵣ Q →* Q).comp P.subtype)
     intro x hx
     exact DFunLike.congr_fun h ⟨x, hx⟩
@@ -124,7 +125,7 @@ theorem perfInLayer_wreath (hQ : Nat.card Q = 2) [Group.IsSolvable (W ⧸ N)]
         intro a b
         have ha := hR (a : W ≀ᵣ Q) a.2
         rw [Subgroup.coe_mul, left_mul_of_right_eq_one ha, map_mul])
-    have h := CFSG.ComponentClassification.SolvableKernelContainment.hom_eq_one φ
+    have h := hom_eq_one φ
     have := DFunLike.congr_fun h ⟨x, hx⟩
     exact (QuotientGroup.eq_one_iff _).mp this
   intro x hx

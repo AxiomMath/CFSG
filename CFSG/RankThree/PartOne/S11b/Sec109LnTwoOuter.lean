@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.ComponentInitial.LinearHigherOuterQuotients
 import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
 import CFSG.RankThree.SteinbergR3ELinearRegularUnipotent
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -71,7 +72,7 @@ theorem lnTwoOuter : LnTwoOuter := by
       intro y
       obtain ⟨w, rfl⟩ := e'.surjective y
       rw [← map_mul, ← map_mul, hz w]
-    rw [CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot hn3,
+    rw [SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' hn3,
       Subgroup.mem_bot] at hz'
     exact e'.injective (by rw [hz', map_one])
   · rw [Nat.card_congr (equivalence e').toEquiv]

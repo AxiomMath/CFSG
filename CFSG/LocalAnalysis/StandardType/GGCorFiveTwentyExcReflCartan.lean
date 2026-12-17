@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLWeyl
 import TauCeti.LinearAlgebra.RootSystem.FiniteType.Irreducible
 import TauCeti.LinearAlgebra.RootSystem.FiniteType.TripleEdge
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -51,7 +52,10 @@ theorem connected_diagramGraph_of_ggIsWeylMatrix {Γ : Type} {M : CoxeterMatrix 
     exact connected_of_ggIntCartan_reindex (ggIntCartan_B n) h (ggAtMostOneMultipleEdge_B n) e hC
   · have h := DynkinType.connected_diagramGraph_cartanMatrix (t := .D n) (DynkinType.valid_D.mpr hn)
     simp only [DynkinType.rank_D, DynkinType.cartanMatrix_D] at h
-    exact connected_of_ggIntCartan_reindex (ggIntCartan_D n) h (ggAtMostOneMultipleEdge_D n) e hC
+    have h' : (diagramGraph ((CartanMatrix.D n).submatrix Fin.rev Fin.rev)).Connected := by
+      rw [diagramGraph_submatrix Fin.rev_injective]
+      exact (SimpleGraph.Iso.comap Fin.revPerm (diagramGraph (CartanMatrix.D n))).connected_iff.mpr h
+    exact connected_of_ggIntCartan_reindex (ggIntCartan_D n) h' (ggAtMostOneMultipleEdge_D n) e hC
   · have h := DynkinType.connected_diagramGraph_cartanMatrix (t := .E6) DynkinType.valid_E6
     simp only [DynkinType.rank_E6, DynkinType.cartanMatrix_E6] at h
     exact connected_of_ggIntCartan_reindex ggIntCartan_E₆ h ggAtMostOneMultipleEdge_E₆ e hC
@@ -102,7 +106,7 @@ theorem ggCartan_closed_eq_univ {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {Λ : T
     · rw [h]
       simp
     · rw [h]
-      have := zmod_two_ne_zero hp2
+      have := two_ne_zero_of_ne_two hp2
       simpa using this
   have hadj : ∀ u ∈ S, ∀ v, (diagramGraph C).Adj u v → v ∈ S := by
     intro u hu v huv

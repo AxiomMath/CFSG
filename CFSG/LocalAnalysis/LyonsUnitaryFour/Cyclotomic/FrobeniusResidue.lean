@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.TwoRankLowerBound.AlgebraicIntegerResidue
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.NumberTheory.NumberField.Cyclotomic.Galois
 public import Mathlib.RingTheory.SimpleRing.Principal
+import CFSG.Mathlib.Data.Nat.ModEq
 
 -- `Mathlib.NumberTheory.NumberField.Cyclotomic.Galois` used to re-export these two modules publicly;
 -- on the current Mathlib it imports them privately, so the names used below
@@ -77,11 +78,6 @@ theorem exists_intPoly_eq_of_isIntegral {N : ℕ} [NeZero N] {ζ : ℂ} (hζ : I
   obtain ⟨f, hf⟩ := hy
   exact ⟨f, hf⟩
 
-theorem pow_eq_pow_of_modEq {R : Type*} [Monoid R] {w : R} {M k l : ℕ} (hw : w ^ M = 1)
-    (h : k ≡ l [MOD M]) : w ^ k = w ^ l := by
-  rw [← Nat.mod_add_div k M, ← Nat.mod_add_div l M, pow_add, pow_add, pow_mul, pow_mul, hw,
-    one_pow, one_pow, show k % M = l % M from h]
-
 theorem aeval_pow_sub_pow_mem (ideal : Ideal ComplexAlgebraicIntegers) [ideal.IsMaximal]
     {p : ℕ} [Fact p.Prime] [CharP (ComplexAlgebraicIntegers ⧸ ideal) p] {a M k : ℕ}
     (z : ComplexAlgebraicIntegers) (hz : z ^ (p ^ a * M) = 1) (hk : k ≡ p [MOD M]) (f : ℤ[X]) :
@@ -92,7 +88,7 @@ theorem aeval_pow_sub_pow_mem (ideal : Ideal ComplexAlgebraicIntegers) [ideal.Is
     have := prime_power_root_residue_one ideal p (z ^ M) a (by rw [← pow_mul, mul_comm, hz])
     rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, map_one, sub_eq_zero, map_pow] at this
     exact this
-  rw [map_aeval_int, map_aeval_int, map_pow, ← hwdef, pow_eq_pow_of_modEq hw hk]
+  rw [map_aeval_int, map_aeval_int, map_pow, ← hwdef, scalarCyc_pow_eq_of_modEq hw hk]
   have := map_aeval_int (frobenius (ComplexAlgebraicIntegers ⧸ ideal) p) w f
   simpa [frobenius_def] using this.symm
 
@@ -136,7 +132,7 @@ theorem cyclotomic_frobenius_fix_prime_power_root (hp : p.Prime) (hN : N = p ^ a
     exact (Nat.Coprime.pow_left i ((Nat.Prime.coprime_iff_not_dvd hp).mpr hpM)).dvd_of_dvd_mul_right
       h2
   have hξa : ξ ^ (p ^ a) = 1 := orderOf_dvd_iff_pow_eq_one.mp h3
-  simpa using pow_eq_pow_of_modEq hξa hk1
+  simpa using scalarCyc_pow_eq_of_modEq hξa hk1
 
 theorem cyclotomic_frobenius_apply_coprime_root (hp : p.Prime) (hN : N = p ^ a * M)
     (hM : 0 < M) (hζ : IsPrimitiveRoot ζ N) (hkp : k ≡ p [MOD M]) {σ : ℚ⟮ζ⟯ ≃ₐ[ℚ] ℚ⟮ζ⟯}
@@ -144,7 +140,7 @@ theorem cyclotomic_frobenius_apply_coprime_root (hp : p.Prime) (hN : N = p ^ a *
     σ ξ = ξ ^ p := by
   have : NeZero N := ⟨by rw [hN]; exact (Nat.mul_pos (pow_pos hp.pos a) hM).ne'⟩
   have hξN : ξ ^ N = 1 := by rw [hN, mul_comm, pow_mul, hξ, one_pow]
-  rw [galois_apply_of_pow_eq_one hζ hσ hξN, pow_eq_pow_of_modEq hξ hkp]
+  rw [galois_apply_of_pow_eq_one hζ hσ hξN, scalarCyc_pow_eq_of_modEq hξ hkp]
 
 theorem isIntegral_coe_adjoin_iff {x : ℚ⟮ζ⟯} : IsIntegral ℤ (x : ℂ) ↔ IsIntegral ℤ x :=
   isIntegral_algHom_iff ((ℚ⟮ζ⟯).val.toRingHom.toIntAlgHom) Subtype.val_injective

@@ -44,7 +44,7 @@ theorem rf_holds : LargeReeCentralizerActsInner := by
     have hD' : CFSG.RankThree.PartOne.IsComponentOf
         (Subgroup.centralizer ({x} : Set S)) (D.map e.symm.toMonoidHom) := by
       have h := CFSG.RankThree.PartOne.isComponentOf_map_mulEquiv e.symm hD
-      rwa [CFSG.Fischer.Classification.Recognition.map_centralizer_singleton e.symm (e x),
+      rwa [Walter.map_centralizer_singleton_mulEquiv e.symm (e x),
       e.symm_apply_apply] at h
     have h1 : D.map e.symm.toMonoidHom = N := huniq _ hD'
     have hsymm : (D.map e.symm.toMonoidHom).map e.toMonoidHom = D := by
@@ -62,7 +62,7 @@ theorem rf_holds : LargeReeCentralizerActsInner := by
       rintro rfl
       exact hne (by simp)
     have h := CFSG.RankThree.PartOne.isComponentOf_map_mulEquiv e (hNcomp hNne)
-    rwa [CFSG.Fischer.Classification.Recognition.map_centralizer_singleton e x] at h
+    rwa [Walter.map_centralizer_singleton_mulEquiv e x] at h
   obtain ⟨n', hn', hact⟩ :=
     inner_of_reeGamma hm1 hKcard hp hp3 (e x) hX (N.map e.toMonoidHom) hNle' huniq' hNcomp'
       (e c) hc'

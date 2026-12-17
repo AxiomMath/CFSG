@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.LocalDatumRank
 public import CFSG.ClassicalInvolution.SmallCases.SmallWeylFour
 public import CFSG.ClassicalInvolution.Balance.FrameIndex.Pairing
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,10 +15,6 @@ open CFSG.Open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Balance
 
 variable {F : Type*} [Field F] {G : Type*} [Group G] {Ω : Set (Subgroup G)} {A : Subgroup G}
   {S : Set (Subgroup G)}
-
-private theorem zmod_two_cases (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  revert x
-  decide
 
 namespace RankFrame
 
@@ -312,7 +309,7 @@ theorem exists_conj_datum (K L : ↥S) : ∃ w ∈ (K : Subgroup G), ∃ M : ↥
       simp only [this, ↓reduceIte, hq1, one_mul]
       rfl
     · have h0 : axisChar A (L : Subgroup G) (Fr.zOf K) = 0 := by
-        rcases zmod_two_cases (axisChar A (L : Subgroup G) (Fr.zOf K)) with h | h
+        rcases zmod2_cases (axisChar A (L : Subgroup G) (Fr.zOf K)) with h | h
         · exact h
         · exact absurd h hq1
       have : ¬ (Fr.datum L).pair (Fr.datum K) = 1 := by rw [hq, h0]; exact zero_ne_one

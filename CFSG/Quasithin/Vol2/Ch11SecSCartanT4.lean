@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecSCartanT3
 public import CFSG.Quasithin.Vol2.Ch11SecA12Iface
 public import CFSG.Quasithin.Vol2.Ch11SecA14Delta
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,14 +12,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecS
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 SecA
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem le_pCoreOf_of_centralizer {A V : Subgroup G} (hA : A ≤ Subgroup.normalizer (V : Set G))
-    (hC : IsPGroup 2 ↥(A ⊓ Subgroup.centralizer (V : Set G))) :
-    A ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 A :=
-  CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-    (fun _ ha => Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer ha, mem_normalizer_centralizer (hA ha)⟩) hC
 
 omit [Finite G] in
 theorem conjV_commutator (V : Subgroup G) {x a : G} (hx : x ∈ Subgroup.normalizer (V : Set G))
@@ -45,9 +38,9 @@ theorem autOn_xOne [Finite G] {L V U X : Subgroup G} (hL : L ≤ Subgroup.normal
     obtain ⟨x, hx, hxV, rfl⟩ := mem_autOn_iff.mp hg
     obtain ⟨hxX, hxN, hxO, hxc⟩ := hx
     refine ⟨conjV_mem_autOn hxX hxV, ?_, ?_, fun h hh => ?_⟩
-    · exact autOn_le_normalizer (S := A) le_rfl (conjV_mem_autOn hxN hxV)
+    · exact L1296.autOn_le_normalizer (X := A) le_rfl (conjV_mem_autOn hxN hxV)
     · rw [← hO]
-      exact autOn_le_normalizer (S := pCoreOf 2 A) le_rfl (conjV_mem_autOn hxO hxV)
+      exact L1296.autOn_le_normalizer (X := pCoreOf 2 A) le_rfl (conjV_mem_autOn hxO hxV)
     · obtain ⟨a, ha, haV, rfl⟩ := mem_autOn_iff.mp hh
       rw [conjV_commutator, ← hO]
       exact conjV_mem_autOn (hxc a ha) _

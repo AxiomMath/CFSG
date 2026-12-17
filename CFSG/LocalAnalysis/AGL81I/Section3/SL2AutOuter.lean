@@ -5,6 +5,7 @@ public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.ClassicalInvolution.Q3.Q3T6AutInn
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CDefs
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -23,7 +24,7 @@ theorem card_outer_SL2_dvd_two_of_ne_three {p : ℕ} (hp : p.Prime) (hp3 : p ≠
     have hcenter : Subgroup.center (SL(2, ZMod 2)) = ⊥ := by
       rw [eq_bot_iff]
       intro A hA
-      rcases (CFSG.PSL2Table.mem_center_SL_iff A).mp hA with h1 | hneg
+      rcases (mem_center_SL_iff A).mp hA with h1 | hneg
       · rw [h1]
         exact Subgroup.mem_bot.mpr rfl
       · rw [hneg]

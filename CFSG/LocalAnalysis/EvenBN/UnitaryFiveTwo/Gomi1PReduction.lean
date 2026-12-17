@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1PFusion
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1PLayer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -40,24 +46,10 @@ structure Gomi1PFacts (Y L : Subgroup X) : Prop where
 
 @[expose] def Gomi1PIdent (Y L : Subgroup X) : Prop := Gomi1PFacts Y L → L = Y
 
-theorem isPerfect_of_simple_nonabelian {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) : Group.IsPerfect G := by
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have hm : ⁅a, b⁆ ∈ commutator G := commutator_mem_commutator (mem_top a) (mem_top b)
-    rw [h, mem_bot] at hm
-    have : a * b * a⁻¹ * b⁻¹ = 1 := by simpa [commutatorElement_def] using hm
-    calc a * b = a * b * a⁻¹ * b⁻¹ * b * a := by group
-      _ = b * a := by rw [this]; group
-  · exact h
-
 omit [Finite X] in
 theorem le_commutator_of_simple_nonabelian {Y : Subgroup X} [IsSimpleGroup Y]
     (hnab : ∃ a ∈ Y, ∃ b ∈ Y, a * b ≠ b * a) : Y ≤ commutator X := by
-  have : Group.IsPerfect Y := isPerfect_of_simple_nonabelian (by
+  have : Group.IsPerfect Y := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup (by
     obtain ⟨a, ha, b, hb, hab⟩ := hnab
     exact ⟨⟨a, ha⟩, ⟨b, hb⟩, fun h => hab (congrArg Subtype.val h)⟩)
   calc Y = ⁅Y, Y⁆ := (Subgroup.commutator_eq_self).symm
@@ -105,7 +97,7 @@ theorem isPGroup_T_of_data (D : SylowData t Y U) (ht2 : t * t = 1) :
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hg
     rw [mem_normalizer_iff]
     intro h
-    rcases zpow_eq_one_or_self ht2 n with h1 | h1
+    rcases zpow_eq_one_or_eq ht2 n with h1 | h1
     · rw [h1]; simp
     · rw [h1]
       refine ⟨fun hh => D.norm h hh, fun hh => ?_⟩
@@ -116,7 +108,7 @@ theorem isPGroup_T_of_data (D : SylowData t Y U) (ht2 : t * t = 1) :
           _ = h := by rw [ht2]; group
       rw [e] at this
       exact this
-  exact hU.to_sup_of_normal_left' (isPGroup_zpowers_of_mul_self ht2) hnorm
+  exact hU.to_sup_of_normal_left' (isPGroup_two_zpowers_of_sq ht2) hnorm
 
 omit [Finite X] in
 theorem card_T_inf_centralizer_of_data (D : SylowData t Y U) (ht2 : t * t = 1) :
@@ -127,12 +119,12 @@ theorem card_T_inf_centralizer_of_data (D : SylowData t Y U) (ht2 : t * t = 1) :
     apply le_antisymm
     · rintro x ⟨hxT, hxC⟩
       obtain ⟨u, hu, rfl | rfl⟩ := (mem_sup_zpowers_iff_of_normalizes ht2 D.norm).mp hxT
-      · exact mem_sup_left ⟨hu, hxC⟩
+      · exact Subgroup.mem_sup_left ⟨hu, hxC⟩
       · have huC : u ∈ centralizer ({t} : Set X) := by
           have := (centralizer ({t} : Set X)).mul_mem hxC
             ((centralizer ({t} : Set X)).inv_mem htC)
           simpa using this
-        exact mul_mem (mem_sup_left ⟨hu, huC⟩) (mem_sup_right (mem_zpowers t))
+        exact mul_mem (Subgroup.mem_sup_left ⟨hu, huC⟩) (Subgroup.mem_sup_right (mem_zpowers t))
     · exact le_inf (sup_le_sup_right inf_le_left _)
         (sup_le inf_le_right (zpowers_le.mpr htC))
   rw [heq, card_sup_zpowers_of_normalizes ht2, D.card_cent]
@@ -155,7 +147,7 @@ theorem hfus_of_data (D : SylowData t Y U) (ht2 : t * t = 1) (ht1 : t ≠ 1)
       calc (g * t * g⁻¹) * (g * t * g⁻¹) = g * (t * t) * g⁻¹ := by group
         _ = 1 := by rw [ht2]; group
     obtain ⟨v, hv, hvt⟩ := D.cocycle u hu hsq
-    exact ⟨v, mem_sup_left hv, by rw [hcu, hvt]⟩
+    exact ⟨v, Subgroup.mem_sup_left hv, by rw [hcu, hvt]⟩
 
 theorem not_isPGroup_of_card_979200 {Y : Subgroup X} (h : Nat.card Y = 979200) :
     ¬ IsPGroup 2 Y := by
@@ -191,7 +183,7 @@ theorem gomi1P_facts_of_data [IsSimpleGroup Y]
       exact hk
     · exact fun h => htY h.1
   have hTp : IsPGroup 2 (U ⊔ zpowers t : Subgroup X) := isPGroup_T_of_data D ht2
-  have htT : t ∈ U ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have htT : t ∈ U ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   have hCT : ∃ m : ℕ, Odd m ∧ Nat.card (centralizer ({t} : Set X)) =
       Nat.card ((U ⊔ zpowers t) ⊓ centralizer ({t} : Set X) : Subgroup X) * m :=
     ⟨45, by decide, by rw [hC, card_T_inf_centralizer_of_data D ht2]; norm_num⟩
@@ -227,7 +219,7 @@ theorem gomi1P_facts_of_data [IsSimpleGroup Y]
     push Not at hcon
     have hL1 : ∀ x ∈ layer X, x = 1 := fun x hx =>
       eq_one_of_mem_layer_of_commute hF hx fun l hl => hcon l hl x hx
-    have hcb := centralizer_layer_eq_bot (X := X) hF
+    have hcb := OddStandard.AltStdSec.centralizer_layer_eq_bot (X := X) hF
     have hall : ∀ y : X, y = 1 := by
       intro y
       have hy : y ∈ centralizer (layer X : Set X) := by
@@ -241,7 +233,7 @@ theorem gomi1P_facts_of_data [IsSimpleGroup Y]
   have hYL : Y ≤ layer X := le_of_normal_of_not_mem ht2 hcent.le hKZ htL hLnab
   have hSylL : IsSylowOf 2 U (layer X) := hSyl.of_le (D.le.trans hYL) layer_le_commutator
   refine ⟨isSimpleGroup_layer_of_sylow hF hYL D.le hSylL, hLnab, hYL, inferInstance, ?_,
-    centralizer_layer_eq_bot hF, ⟨U, D.le, hSylL, D.card, D.class_two, D.nonabelian⟩, ?_⟩
+    OddStandard.AltStdSec.centralizer_layer_eq_bot hF, ⟨U, D.le, hSylL, D.card, D.class_two, D.nonabelian⟩, ?_⟩
   · have h1 := (isSylowOf_iff.mp hSylL).2.2
     rw [← Subgroup.relIndex_mul_relIndex U Y (layer X) D.le hYL] at h1
     exact fun h2 => h1 (h2.mul_left _)

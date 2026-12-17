@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinSocle
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L4EUType
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L4EType
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,9 +26,9 @@ theorem false_of_psl_ge_five (hnab : ∃ a b : Y, a * b ≠ b * a) {n ℓ e : �
     {τ : MulAut Y} (hτ : orderOf τ = 2)
     (hL : Blueprint.LieModel ↥(GSThmB.layerIn (fixedPoints τ)) .PSL 2 p m) : False := by
   classical
-  have := finite_mulAut (Y := Y)
+  have := ggIE_finite_mulAut (L := Y)
   obtain ⟨eW, hWn, -, -, hWC, hLW⟩ := autSocle hnab
-  have hZ : center Y = ⊥ := CatLeaf.center_eq_bot_of_simple hnab
+  have hZ : center Y = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   obtain ⟨⟨-, he, -⟩, k, _, _, hk, ⟨φ₀⟩⟩ := hY
   let φ : ↥(generalizedFitting (MulAut Y)) ≃* projectiveSL n k :=
     eW.symm.trans (φ₀.trans
@@ -72,11 +75,11 @@ theorem false_of_psu_ge_five (hnab : ∃ a b : Y, a * b ≠ b * a) {n ℓ e : �
     (hp2 : p ≠ 2) (hm : 1 ≤ m) (h16 : 16 ∣ p ^ (2 * m) - 1) {τ : MulAut Y}
     (hτ : orderOf τ = 2)
     (hL : Blueprint.LieModel ↥(GSThmB.layerIn (fixedPoints τ)) .PSL 2 p m) : False := by
-  have := finite_mulAut (Y := Y)
+  have := ggIE_finite_mulAut (L := Y)
   obtain ⟨eW, hWn, hWs, hWnab, hWC, hLW⟩ := autSocle hnab
-  have hZ : center Y = ⊥ := CatLeaf.center_eq_bot_of_simple hnab
+  have hZ : center Y = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hM : Blueprint.LieModel ↥(generalizedFitting (MulAut Y)) .PSU n ℓ e :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eW (Or.inl ⟨by simp [Blueprint.classicalTags], hY⟩)
+    Blueprint.LieModel.of_mulEquiv eW (Or.inl ⟨by simp [Blueprint.classicalTags], hY⟩)
   exact OddClassSelector.su_family_false hWs hWnab hWC hτ (hLW τ)
     (isComponentOf_map_conj_layer hZ hL) (smallSource_layerMap hZ hp hp2 hm h16 hL) hℓ hℓ2 he
     hn hM
@@ -87,9 +90,9 @@ theorem eq_of_psl4 (hnab : ∃ a b : Y, a * b ≠ b * a) {ℓ e : ℕ} (hℓ : �
     (hτ : orderOf τ = 2)
     (hL : Blueprint.LieModel ↥(GSThmB.layerIn (fixedPoints τ)) .PSL 2 p m) : p = ℓ := by
   classical
-  have := finite_mulAut (Y := Y)
+  have := ggIE_finite_mulAut (L := Y)
   obtain ⟨eW, hWn, -, -, hWC, hLW⟩ := autSocle hnab
-  have hZ : center Y = ⊥ := CatLeaf.center_eq_bot_of_simple hnab
+  have hZ : center Y = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   obtain ⟨⟨-, he, -⟩, k, _, _, hk, ⟨φ₀⟩⟩ := hY
   let φ : ↥(generalizedFitting (MulAut Y)) ≃* projectiveSL 4 k :=
     eW.symm.trans (φ₀.trans
@@ -115,9 +118,9 @@ theorem eq_of_psu4 (hnab : ∃ a b : Y, a * b ≠ b * a) {ℓ e : ℕ} (hℓ : �
     (hτ : orderOf τ = 2)
     (hL : Blueprint.LieModel ↥(GSThmB.layerIn (fixedPoints τ)) .PSL 2 p m) : p = ℓ := by
   classical
-  have := finite_mulAut (Y := Y)
+  have := ggIE_finite_mulAut (L := Y)
   obtain ⟨eW, hWn, -, -, hWC, hLW⟩ := autSocle hnab
-  have hZ : center Y = ⊥ := CatLeaf.center_eq_bot_of_simple hnab
+  have hZ : center Y = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   obtain ⟨⟨-, he, -⟩, K, _, _, hK, ⟨φ₀⟩⟩ := hY
   have hud : UnitaryFieldData ℓ e K := ⟨hℓ, he, by rw [hK, ← pow_mul, mul_comm]⟩
   let φ : ↥(generalizedFitting (MulAut Y)) ≃*
@@ -129,7 +132,7 @@ theorem eq_of_psu4 (hnab : ∃ a b : Y, a * b ≠ b * a) {ℓ e : ℕ} (hℓ : �
   have hZP : center (Assembly.LowTwoRank.StatedProj (Assembly.LowTwoRank.StatedSU 4 (ℓ ^ e) K)) =
       ⊥ := by
     obtain ⟨a, b, hab⟩ := hnab
-    exact CatLeaf.center_eq_bot_of_simple
+    exact GorensteinWalter.Helpers.center_eq_bot_of_noncommutative
       ⟨φ₀ a, φ₀ b, fun h => hab (φ₀.injective (by rw [map_mul, map_mul, h]))⟩
   obtain ⟨ρ, hinj, hρW, -, -⟩ := OutcomeLocal.socle_extension hWC φ hZP
   have h5 : 5 ≤ p ^ m := by

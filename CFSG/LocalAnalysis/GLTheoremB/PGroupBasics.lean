@@ -13,60 +13,12 @@ open CFSG.Open
 
 variable {G : Type*} [Group G]
 
-theorem elemAbelian_comm {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) {a b : G}
-    (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hE ha hb
-
-theorem isElemAbelian_mono {p : ℕ} {E F : Subgroup G} (hE : IsElemAbelian p E) (hFE : F ≤ E) :
-    IsElemAbelian p F := CFSG.Open.IsElemAbelian.mono hE hFE
-
-theorem exists_mul_of_mem_sup {A B : Subgroup G} (hAB : A ≤ Subgroup.centralizer (B : Set G))
-    {x : G} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a := fun a ha b hb =>
-    (Subgroup.mem_centralizer_iff.1 (hAB ha) b hb).symm
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction (p := fun x _ => ∃ a ∈ A, ∃ b ∈ B, x = a * b) ?_ ?_ ?_ ?_ hx
-  · rintro x (hx | hx)
-    · exact ⟨x, hx, 1, B.one_mem, (mul_one x).symm⟩
-    · exact ⟨1, A.one_mem, x, hx, (one_mul x).symm⟩
-  · exact ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-  · rintro x y - - ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-    refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-    calc a * b * (a' * b') = a * (b * a') * b' := by group
-      _ = a * (a' * b) * b' := by rw [← hc a' ha' b hb]
-      _ = a * a' * (b * b') := by group
-  · rintro x - ⟨a, ha, b, hb, rfl⟩
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-      _ = a⁻¹ * b⁻¹ := by
-        rw [← hc a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)]
-
-theorem isElemAbelian_sup_of_commute {p : ℕ} {A B : Subgroup G} (hA : IsElemAbelian p A)
-    (hB : IsElemAbelian p B) (hAB : A ≤ Subgroup.centralizer (B : Set G)) :
-    IsElemAbelian p (A ⊔ B) := by
-  have hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a := fun a ha b hb =>
-    (Subgroup.mem_centralizer_iff.1 (hAB ha) b hb).symm
-  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨a, ha, b, hb, hx⟩ := exists_mul_of_mem_sup hAB x.2
-    obtain ⟨a', ha', b', hb', hy⟩ := exists_mul_of_mem_sup hAB y.2
-    change (x : G) * y = y * x
-    rw [hx, hy]
-    calc a * b * (a' * b') = a * (b * a') * b' := by group
-      _ = a * (a' * b) * b' := by rw [← hc a' ha' b hb]
-      _ = (a * a') * (b * b') := by group
-      _ = (a' * a) * (b' * b) := by rw [elemAbelian_comm hA ha ha', elemAbelian_comm hB hb hb']
-      _ = a' * (a * b') * b := by group
-      _ = a' * (b' * a) * b := by rw [hc a ha b' hb']
-      _ = a' * b' * (a * b) := by group
-  · obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hAB hx
-    have hab : Commute a b := hc a ha b hb
-    rw [hab.mul_pow, hA.2 a ha, hB.2 b hb, one_mul]
-
 theorem exists_le_isElemAbelian_card {p : ℕ} [Fact p.Prime] [Finite G] {E : Subgroup G}
     (hE : IsElemAbelian p E) {n : ℕ} (hn : p ^ n ∣ Nat.card E) :
     ∃ K : Subgroup G, K ≤ E ∧ IsElemAbelian p K ∧ Nat.card K = p ^ n := by
   obtain ⟨K', hK'⟩ := Sylow.exists_subgroup_card_pow_prime p hn
   refine ⟨K'.map E.subtype, Subgroup.map_subtype_le K', ?_, ?_⟩
-  · exact isElemAbelian_mono hE (Subgroup.map_subtype_le K')
+  · exact RankFourTheoremC.crossRank_isElemAbelian_of_le hE (Subgroup.map_subtype_le K')
   · rw [Subgroup.card_map_of_injective E.subtype_injective, hK']
 
 theorem not_isCyclic_of_isElemAbelian {p : ℕ} [Fact p.Prime] [Finite G] {E : Subgroup G}
@@ -84,14 +36,6 @@ theorem not_isCyclic_of_isElemAbelian {p : ℕ} [Fact p.Prime] [Finite G] {E : S
 theorem exists_card_eq_pow {p : ℕ} [Fact p.Prime] [Finite G] {P : Subgroup G} (hP : IsPGroup p P) :
     ∃ k : ℕ, Nat.card P = p ^ k :=
   IsPGroup.iff_card.1 hP
-
-theorem mem_gLBConj {g y : G} {H : Subgroup G} : y ∈ GLBConj g H ↔ g * y * g⁻¹ ∈ H := by
-  unfold GLBConj
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hh
-  · intro h
-    exact ⟨g * y * g⁻¹, h, by simp [mul_assoc]⟩
 
 theorem gLBConj_gLBConj (x y : G) (H : Subgroup G) :
     GLBConj x (GLBConj y H) = GLBConj (y * x) H := by
@@ -158,6 +102,133 @@ theorem IsTwoConnectedIn.mono' {p : ℕ} {X Y E E' : Subgroup G} (hXY : X ≤ Y)
 theorem isTwoConnectedIn_of_le {p : ℕ} {X A E : Subgroup G} (hA : IsNoncyclicElemAbelianIn p X A)
     (hE : IsNoncyclicElemAbelianIn p X E) (hAE : A ≤ E) : IsTwoConnectedIn p X A E :=
   ⟨hA, hE, Relation.ReflTransGen.single ⟨hA, hE, fun _ ha => Subgroup.mem_centralizer_iff.2
-    fun _ he => elemAbelian_comm hE.2.1 he (hAE ha)⟩⟩
+    fun _ he => StandardType.a8nr_comm_of_mem hE.2.1 he (hAE ha)⟩⟩
 
 end CFSG.LocalAnalysis.GLTheoremB
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims135
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma136.l136_gLBConj_le {M K : Subgroup G} (hKM : K ≤ M) {g : G} (hg : g ∈ M) :
+    GLBConj g K ≤ M := by
+  have h := gLBConj_mono g hKM
+  rwa [gLBConj_eq_of_mem_normalizer (Subgroup.le_normalizer hg)] at h
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims135
+
+namespace CFSG.HardMathSupport.Timmesfeld.Balance
+open CFSG
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+variable {G : Type*} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem gLBConj_eq_of_mem {e : G} {H : Subgroup G} (he : e ∈ H) : GLBConj e H = H := by
+  ext y
+  rw [mem_gLBConj]
+  constructor
+  · intro h
+    have := H.mul_mem (H.mul_mem (H.inv_mem he) h) he
+    simpa [mul_assoc] using this
+  · intro h
+    exact H.mul_mem (H.mul_mem he h) (H.inv_mem he)
+
+end CFSG.HardMathSupport.Timmesfeld.Balance
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I155X
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem glbConj_eq_self_of_mem {X : Subgroup G} {a : G} (ha : a ∈ X) :
+    GLBConj a X = X := by
+  ext y
+  rw [mem_gLBConj]
+  constructor
+  · intro h
+    have := X.mul_mem (X.mul_mem (X.inv_mem ha) h) ha
+    simpa [mul_assoc] using this
+  · intro h
+    exact X.mul_mem (X.mul_mem ha h) (X.inv_mem ha)
+
+end CFSG.LocalAnalysis.GLTheoremA.I155X
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+variable {G : Type} [Group G] [Finite G]
+
+public theorem rank_ge_of_card {p : ℕ} [Fact p.Prime] {E : Subgroup G} (hE : IsElemAbelian p E)
+    {k : ℕ} (hk : p ^ k ≤ Nat.card E) : k ≤ CFSG.Open.pRank p E := by
+  obtain ⟨r, hr⟩ : ∃ r : ℕ, Nat.card E = p ^ r :=
+    exists_card_eq_pow (fun x => ⟨1, Subtype.ext (by simpa using hE.2 x x.2)⟩)
+  rw [hr] at hk
+  have hkr : k ≤ r := (Nat.pow_le_pow_iff_right (Fact.out : p.Prime).one_lt).1 hk
+  exact hkr.trans (CFSG.SectionRank.le_pRank (Fact.out : p.Prime).one_lt le_rfl hE hr)
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem kstar_eq_of_le_normalizer {A0 K : Subgroup G} (hN : A0 ≤ Subgroup.normalizer (K : Set G)) :
+    (⨆ x ∈ A0, GLBConj x K) = K :=
+  le_antisymm (iSup₂_le fun _ hx => (gLBConj_eq_of_mem_normalizer (hN hx)).le)
+    (le_iSup₂_of_le (1 : G) A0.one_mem (gLBConj_one K).ge)
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.AltFacts4
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma1112b.glbConj_one (K : Subgroup G) : GLBConj 1 K = K := by
+  ext y
+  rw [mem_gLBConj]
+  simp
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.AltFacts4
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Input183
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+
+public theorem normalizer_of_gLBConj_eq {Y : Type} [Group Y] {X : Subgroup Y} {g : Y}
+    (h : GLBConj g X = X) : g ∈ Subgroup.normalizer (X : Set Y) := by
+  rw [Subgroup.mem_normalizer_iff]
+  intro x
+  have hx := @mem_gLBConj Y _ g x X
+  rw [h] at hx
+  exact hx
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Input183
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG
+open CFSG.Open
+open scoped MatrixGroups
+
+public theorem twoLocalRank_le_of_elemAbelian_bound {G : Type} [Group G] [Finite G] {p k : ℕ}
+    (hp : p.Prime)
+    (h : ∀ R E : Subgroup G, R ≠ ⊥ → IsPGroup 2 R →
+      E ≤ Subgroup.normalizer (R : Set G) → IsElemAbelian p E → Nat.card E ≤ p ^ k) :
+    GLATwoLocalRank p G ≤ k := by
+  show sSup {k' | ∃ H : Subgroup G, IsTwoLocal H ∧ CFSG.Open.pRank p H = k'} ≤ k
+  refine csSup_le' ?_
+  rintro k' ⟨H, hH, rfl⟩
+  obtain ⟨R, hR, hR2, rfl⟩ := hH
+  exact CFSG.SectionRank.pRank_le hp.one_lt fun E hE hEel => h R E hR hR2 hE hEel
+
+end CFSG.LocalAnalysis.GLTheoremA

@@ -13,16 +13,6 @@ section Aux
 
 variable {V : Type} [CommGroup V] {m : ℕ} {X : Subgroup (MulAut V)}
 
-private theorem nrec_permAct_allOnes (σ : Equiv.Perm (Fin m)) :
-    G6.permAct m σ (G6.allOnes m) = G6.allOnes m := rfl
-
-private theorem nrec_permAct_single (σ : Equiv.Perm (Fin m)) (a : Fin m) :
-    G6.permAct m σ (Multiplicative.ofAdd (Pi.single a 1)) =
-      Multiplicative.ofAdd (Pi.single (σ a) 1) := by
-  refine Multiplicative.toAdd.injective (funext fun i => ?_)
-  rw [G6.permAct_apply]
-  simp [Pi.single_apply, Equiv.symm_apply_eq]
-
 private theorem nrec_ker_eq (hm : 4 ≤ m) (θ : X ≃* alternatingGroup (Fin m))
     (hV : ∀ v : V, v ^ 2 = 1)
     (hX : ∀ w : V, (∀ x : X, (x : MulAut V) w = w) → w = 1) (p : Fin m) {v : V} (hv : v ≠ 1)
@@ -40,7 +30,7 @@ private theorem nrec_ker_eq (hm : 4 ≤ m) (θ : X ≃* alternatingGroup (Fin m)
     rw [MonoidHom.mem_ker]
     apply hX
     intro x
-    rw [hequiv x, nrec_permAct_allOnes]
+    rw [hequiv x, LocalAnalysis.UniquenessCase.PartTwo.s1614_permAct_allOnes]
   apply le_antisymm
   · intro u hu
     by_contra hnot

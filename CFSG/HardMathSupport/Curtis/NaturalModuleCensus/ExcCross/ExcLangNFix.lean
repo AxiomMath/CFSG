@@ -43,9 +43,6 @@ theorem mem_twistedTorusOf_iff_negPhi {n : ModGL τ L} {Fr : L →+* L} {x : Mod
     x ∈ twistedTorusOf n (Units.map (entrywiseHom Fr)) ↔
       x ∈ torusGroup τ L ∧ negPhi Fr n x = x := Iff.rfl
 
-theorem entrywise_eq_baseChangeGL (Fr : L →+* L) (x : ModGL τ L) :
-    Units.map (entrywiseHom Fr) x = baseChangeGL Fr x := Units.ext rfl
-
 theorem torusGroup_mul_comm [IsAlgClosed L] {x y : ModGL τ L} (hx : x ∈ torusGroup τ L)
     (hy : y ∈ torusGroup τ L) : x * y = y * x := by
   obtain ⟨a, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hx
@@ -68,7 +65,7 @@ theorem weylTuple_eq_inv {w0 : WeylGroup τ} (hw0 : ∀ u : Fin τ.rank → ℤ,
   rw [weylTuple, h1]
   have h2 : -(Pi.single i 1 : Fin τ.rank → ℤ) = (-1 : ℤ) • (Pi.single i 1 : Fin τ.rank → ℤ) := by
     rw [neg_smul, one_smul]
-  rw [h2, rootChar_zsmul, zpow_neg_one]
+  rw [h2, Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_neg_one]
   congr 1
   simpa using rootChar_nsmul_single b i 1
 
@@ -114,11 +111,6 @@ section WeylCentral
 
 variable {τ : Tag}
 
-theorem weylGroup_mul_comm_of_neg {w0 : WeylGroup τ} (hw0 : ∀ u : Fin τ.rank → ℤ, w0 • u = -u)
-    (w : WeylGroup τ) : w0 * w = w * w0 :=
-  FaithfulSMul.eq_of_smul_eq_smul (α := Fin τ.rank → ℤ) fun u => by
-    rw [mul_smul, mul_smul, hw0, hw0, smul_neg]
-
 end WeylCentral
 
 section Weyl
@@ -131,16 +123,6 @@ theorem negPhi_mem_torus (Fr : L →+* L) (w0 : WeylGroup τ) {x : ModGL τ L}
   rw [negPhi_apply, entrywise_eq_baseChangeGL]
   exact (Subgroup.mem_normalizer_iff.1 (canonicalRep_mem_normalizer w0) _).1
     (baseChangeGL_mem_torusGroup Fr hx)
-
-theorem mem_torusGroup_of_mapsRootLines_one {g : ModGL τ L} (hg : g ∈ monomialSubgroup τ L)
-    (h : MapsRootLines g 1) : g ∈ torusGroup τ L := by
-  obtain ⟨w, k, hk, hgk⟩ := monomialSubgroup_le_torusWeylCosets hg
-  have hmaps : MapsRootLines g w := by
-    rw [hgk]
-    simpa using (mapsRootLines_of_mem_torusGroup hk).mul (mapsRootLines_canonicalRep w)
-  have hw : w = 1 := hmaps.unique h
-  rw [hgk, hw, canonicalRep_one, mul_one]
-  exact hk
 
 @[expose] def NFixToWeyl (n : ModGL τ L) (Fr : L →+* L) : NFix n Fr →* WeylGroup τ :=
   (weylQuotientHom τ L).comp (Subgroup.inclusion (NFix_le_monomialSubgroup n Fr))
@@ -178,7 +160,7 @@ theorem NFixToWeyl_ker (n : ModGL τ L) (Fr : L →+* L) :
       have := mapsRootLines_weylQuotientHom
         (⟨x, NFix_le_monomialSubgroup n Fr x.2⟩ : monomialSubgroup τ L)
       rwa [show weylQuotientHom τ L ⟨x, NFix_le_monomialSubgroup n Fr x.2⟩ = 1 from hx] at this
-    exact ⟨mem_torusGroup_of_mapsRootLines_one (NFix_le_monomialSubgroup n Fr x.2) hmaps, x.2.2⟩
+    exact ⟨LieType.Chevalley.mem_torusGroup_of_mapsRootLines_one (NFix_le_monomialSubgroup n Fr x.2) hmaps, x.2.2⟩
   · intro hx
     exact NFixToWeyl_eq (mapsRootLines_of_mem_torusGroup hx.1)
 
@@ -200,9 +182,9 @@ theorem NFixToWeyl_surjective [IsAlgClosed L] (Fr : L →+* L) {w0 : WeylGroup �
         (mapsRootLines_canonicalRep (R := L) w0).inv).mul
       (mapsRootLines_canonicalRep (R := L) w).inv
     have e : w0 * w * w0⁻¹ * w⁻¹ = 1 := by
-      rw [weylGroup_mul_comm_of_neg hw0 w, mul_inv_cancel_right, mul_inv_cancel]
+      rw [LocalAnalysis.GLTheoremA.KD264Lie.X1Exc.mul_comm_of_smul_neg hw0 w, mul_inv_cancel_right, mul_inv_cancel]
     rwa [e] at h
-  have hstor : s ∈ torusGroup τ L := mem_torusGroup_of_mapsRootLines_one hsm hs1
+  have hstor : s ∈ torusGroup τ L := LieType.Chevalley.mem_torusGroup_of_mapsRootLines_one hsm hs1
   obtain ⟨t, ht, hts⟩ := exists_mul_negPhi_inv_eq Fr hw0 hFr hstor
   have hnegt : negPhi Fr n t ∈ torusGroup τ L := negPhi_mem_torus Fr w0 ht
   have hts' : negPhi Fr n t * s = t := by

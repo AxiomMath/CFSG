@@ -52,7 +52,7 @@ theorem conjR_V₁_cases {g : G} (hg : g ∈ S) :
       conjR (conjR (blockU L) x) g = conjR (blockU2 L t) x := by
   have hxg : x * g * x⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.1 X.hx g).1 hg
   have e : conjR (conjR (blockU L) x) g = conjR (conjR (blockU L) (x * g * x⁻¹)) x := by
-    rw [WDbl.conjR_conjR, WDbl.conjR_conjR]
+    rw [DoubleA3.conjR_conjR_eq, DoubleA3.conjR_conjR_eq]
     congr 1
     group
   rw [e]
@@ -65,7 +65,7 @@ theorem conjR_V₂_cases {g : G} (hg : g ∈ S) :
       conjR (conjR (blockU2 L t) x) g = conjR (blockU2 L t) x := by
   have hxg : x * g * x⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.1 X.hx g).1 hg
   have e : conjR (conjR (blockU2 L t) x) g = conjR (conjR (blockU2 L t) (x * g * x⁻¹)) x := by
-    rw [WDbl.conjR_conjR, WDbl.conjR_conjR]
+    rw [DoubleA3.conjR_conjR_eq, DoubleA3.conjR_conjR_eq]
     congr 1
     group
   rw [e]

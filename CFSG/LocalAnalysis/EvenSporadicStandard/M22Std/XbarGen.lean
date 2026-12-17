@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.XbarDichotomy
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -46,7 +48,7 @@ theorem centralizer_quotient_oddCore_equiv_gen {A : Type} [Group A] [Finite A] [
       Set (X ⧸ fusionOddCore X)) ≃* Multiplicative (ZMod 2) × A) := by
   classical
   set O := fusionOddCore X with hO
-  have hOodd : Odd (Nat.card O) := natCard_fusionOddCore_odd X
+  have hOodd : Odd (Nat.card O) := CGT.Timmesfeld75.odd_card_fusionOddCore X
   have hCbot : fusionOddCore (centralizer ({z} : Set X)) = ⊥ :=
     fusionOddCore_eq_bot_of_equiv e
       (fusionOddCore_prod_eq_bot_of_simple hAe)
@@ -108,7 +110,7 @@ theorem xbar_dichotomy_of_solomon_gen {A : Type} [Group A] [Finite A] [IsSimpleG
   obtain ⟨e⟩ := centralizer_quotient_oddCore_equiv_gen hAe hz2 hz1 eX
   set O := fusionOddCore X with hO
   set zb : X ⧸ O := QuotientGroup.mk z with hzb
-  have hOodd : Odd (Nat.card O) := natCard_fusionOddCore_odd X
+  have hOodd : Odd (Nat.card O) := CGT.Timmesfeld75.odd_card_fusionOddCore X
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hz : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two]; exact hz2) hz1
   have hzO : z ∉ O := by
@@ -168,7 +170,7 @@ theorem xbar_dichotomy_of_solomon_gen {A : Type} [Group A] [Finite A] [IsSimpleG
       · exfalso
         have hz1' : (e ⟨zb, hzbR⟩).1 ≠ 1 := fun h => hrz1 (Prod.ext h hz2')
         have h4 : e ⟨g, hgR⟩ = e ⟨zb, hzbR⟩ :=
-          Prod.ext (eq_of_ne_one_zmod_two' _ _ hg1 hz1') (hg2.trans hz2'.symm)
+          Prod.ext (eq_of_ne_one _ _ hg1 hz1') (hg2.trans hz2'.symm)
         have h5 : g = zb := congrArg Subtype.val (e.injective h4)
         rw [h5] at hgc
         exact hcen hgc

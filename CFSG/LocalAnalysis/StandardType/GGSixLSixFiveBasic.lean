@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneSmallImage
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Open.LocalVocabulary_3
 
 public section
 
@@ -14,64 +20,11 @@ section General
 
 variable {G : Type} [Group G]
 
-theorem ggExists_mul_of_mem_sup_of_le_normalizer {H N : Subgroup G}
-    (hHN : H ≤ Subgroup.normalizer (N : Set G)) {g : G} (hg : g ∈ H ⊔ N) :
-    ∃ h ∈ H, ∃ n ∈ N, h * n = g := by
-  have hset := Subgroup.coe_mul_of_left_le_normalizer_right H N hHN
-  have hg' : g ∈ ((H ⊔ N : Subgroup G) : Set G) := hg
-  rw [hset] at hg'
-  obtain ⟨h, hh, n, hn, rfl⟩ := hg'
-  exact ⟨h, hh, n, hn, rfl⟩
-
-theorem ggEq_one_of_mem_odd_of_mem_two [Finite G] {O P : Subgroup G}
-    (hO : Odd (Nat.card O)) (hP : IsPGroup 2 P) {g : G} (hgO : g ∈ O) (hgP : g ∈ P) : g = 1 := by
-  obtain ⟨k, hk⟩ := hP.exists_card_eq
-  obtain ⟨m, hm⟩ := (hP.to_le (Subgroup.zpowers_le.mpr hgP)).exists_card_eq
-  have h1 : Nat.card (Subgroup.zpowers g) ∣ Nat.card O :=
-    Subgroup.card_dvd_of_le (Subgroup.zpowers_le.mpr hgO)
-  rw [hm] at h1
-  have hm0 : m = 0 := by
-    by_contra hm0
-    exact (Nat.not_even_iff_odd.mpr hO) (even_iff_two_dvd.mpr ((dvd_pow_self 2 hm0).trans h1))
-  rw [hm0, pow_zero, Nat.card_zpowers, orderOf_eq_one_iff] at hm
-  exact hm
-
-theorem ggIsTwoLocal_centralizer_of_orderOf_two {r : G} (hr : orderOf r = 2) :
-    IsTwoLocal (Subgroup.centralizer ({r} : Set G)) := by
-  have hr1 : r ≠ 1 := by
-    rintro rfl
-    rw [orderOf_one] at hr
-    exact absurd hr (by norm_num)
-  refine ⟨Subgroup.zpowers r, fun h => hr1 (Subgroup.zpowers_eq_bot.mp h), ?_, ?_⟩
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hr, pow_one])
-  · refine le_antisymm (fun g hg => ?_) (fun g hg => ?_)
-    · refine Subgroup.centralizer_le_normalizer _ ?_
-      rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-      exact hg
-    · rw [Subgroup.mem_centralizer_singleton_iff]
-      have hmem : g * r * g⁻¹ ∈ Subgroup.zpowers r :=
-        (Subgroup.mem_normalizer_iff.mp hg r).mp (Subgroup.mem_zpowers r)
-      have hsq : r ^ 2 = 1 := hr ▸ pow_orderOf_eq_one r
-      obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
-      have hk' : r ^ k = r ^ (k % 2) := by
-        rw [← zpow_mod_orderOf, hr]
-        norm_num
-      have hcases : k % 2 = 0 ∨ k % 2 = 1 := by omega
-      rcases hcases with h0 | h1
-      · exfalso
-        rw [hk', h0, zpow_zero] at hk
-        apply hr1
-        have := congrArg (fun y => g⁻¹ * y * g) hk
-        simpa [mul_assoc] using this.symm
-      · rw [hk', h1, zpow_one] at hk
-        calc g * r = g * r * g⁻¹ * g := by group
-          _ = r * g := by rw [← hk]
-
 theorem ggLe_pCoreOf_two_of_charTwo (hG : IsCharTwoType G) {r : G} (hr : orderOf r = 2)
     {R : Subgroup G} (hRr : R ≤ Subgroup.centralizer ({r} : Set G))
     (hRP : R ≤ Subgroup.centralizer (pCoreOf 2 (Subgroup.centralizer ({r} : Set G)) : Set G)) :
     R ≤ pCoreOf 2 (Subgroup.centralizer ({r} : Set G)) :=
-  (le_inf hRr hRP).trans (hG _ (ggIsTwoLocal_centralizer_of_orderOf_two hr))
+  (le_inf hRr hRP).trans (hG _ (LocalAnalysis.GLTheoremA.Timm.isTwoLocal_centralizer hr))
 
 theorem ggLe_centralizer_of_generation_le [Finite G] {q : ℕ} [Fact q.Prime] {R Q S : Subgroup G}
     (hR : IsElemAbelian q R) (hRc : q ^ 2 ≤ Nat.card R) (hQ : ¬ q ∣ Nat.card Q)
@@ -138,12 +91,12 @@ theorem ggEq_sup_pPrimeCoreOf_of_centralizes {p : ℕ} [Fact p.Prime]
     rw [this]
     exact hw
   have hJC : IsSubnormal J (A ⊓ Subgroup.centralizer {x}) :=
-    (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hJ
+    (IsComponentOf.of_le_of_le hJ
       (le_inf hJA (hJ.1.trans inf_le_right)) (inf_le_inf_right _ hAY)).2.1
   have hJCi := ggIsSubnormal_map_quotient p (Y := Y) hJC
   rw [hCA] at hJCi
   have hJtop : IsSubnormal ((J.subgroupOf Y).map π) ⊤ :=
-    CFSG.LocalAnalysis.ComponentInitial.assembly_isSubnormal_trans hJCi hĀ.2.1
+    IsSubnormal.trans hJCi hĀ.2.1
   have hJĀ : (J.subgroupOf Y).map π ≤ (A.subgroupOf Y).map π :=
     Subgroup.map_mono (Subgroup.subgroupOf_mono Y hJA)
   have hJJ : ⁅J, J⁆ = J := commutator_self_eq_of_isQuasisimple hJ.2.2
@@ -160,7 +113,7 @@ theorem ggEq_sup_pPrimeCoreOf_of_centralizes {p : ℕ} [Fact p.Prime]
       exact (Nat.Prime.coprime_iff_not_dvd Fact.out).mp
         ((ggPPrimeCoreOf_coprime Y).coprime_dvd_right (Subgroup.card_dvd_of_le hJW)) hpJ
   have hcore : A ⊓ LargeEvenPPrimeCoreOf p Y ≤ LargeEvenPPrimeCoreOf p A := by
-    refine ggLe_pPrimeCoreOf inf_le_left (fun g hg => ggMem_normalizer_inf_of
+    refine ggLe_pPrimeCoreOf inf_le_left (fun g hg => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
       (Subgroup.le_normalizer hg) ?_) ?_
     · exact ggNormalizer_le_normalizer_pPrimeCoreOf p Y (Subgroup.le_normalizer (hAY hg))
     · exact (ggPPrimeCoreOf_coprime Y).coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_right)
@@ -183,7 +136,7 @@ theorem ggEq_of_le_of_eq_sup_pPrimeCoreOf {p : ℕ} [Fact p.Prime] {Y A J K : Su
     (hJ : CFSG.Assembly.IsQuasisimple ↥J) (hpJ : p ∣ Nat.card J)
     (hK : CFSG.Assembly.IsQuasisimple ↥K) (hJK : J ≤ K) (hKY : K ≤ Y) : K = J := by
   have hAK : IsSubnormal (A ⊓ K) K := by
-    have h := ggIsSubnormal_inf hA K
+    have h := IsSubnormal.inf hA K
     rwa [inf_eq_right.mpr hKY] at h
   have hKc : IsComponentOf K K := ⟨le_rfl, IsSubnormal.refl K, hK⟩
   have hKA : K ≤ A := by
@@ -196,14 +149,14 @@ theorem ggEq_of_le_of_eq_sup_pPrimeCoreOf {p : ℕ} [Fact p.Prime] {Y A J K : Su
   have hNO : A ≤ Subgroup.normalizer (O : Set G) := fun a ha =>
     ggNormalizer_le_normalizer_pPrimeCoreOf p A (Subgroup.le_normalizer ha)
   have hKO : K ≤ Subgroup.normalizer ((K ⊓ O : Subgroup G) : Set G) := fun k hk =>
-    ggMem_normalizer_inf_of (Subgroup.le_normalizer hk) (hNO (hKA hk))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hk) (hNO (hKA hk))
   rcases ggLe_center_or_eq_of_normalized hK inf_le_left hKO with hc | heq
   ·
     have hKN : K ≤ Subgroup.normalizer (J : Set G) := by
       intro k hk
       have hk' : k ∈ J ⊔ O := hAeq ▸ hKA hk
       obtain ⟨j, hj, o, ho, rfl⟩ :=
-        ggExists_mul_of_mem_sup_of_le_normalizer (fun j hj => hNO (hJA hj)) hk'
+        mem_sup_prod (fun j hj => hNO (hJA hj)) hk'
       have hoK : o ∈ K := by
         have ho' : o = j⁻¹ * (j * o) := by group
         rw [ho']
@@ -229,10 +182,6 @@ section RootFour
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem ggIsPGroup_pCoreOf_two (H : Subgroup G) : IsPGroup 2 ↥(pCoreOf 2 H) :=
-  (Dichotomy.CentralizerContainment.pCore_isPGroup_assembly 2 _).map H.subtype
-
 theorem ggLe_pCoreOf_two_of_generation (hG : IsCharTwoType G) {p : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) {D R : Subgroup G} {r : G} (hr : orderOf r = 2) (hD : IsElemAbelian p D)
     (hDc : Nat.card D = p ^ 2) (hDr : D ≤ Subgroup.centralizer ({r} : Set G))
@@ -241,14 +190,14 @@ theorem ggLe_pCoreOf_two_of_generation (hG : IsCharTwoType G) {p : ℕ} [Fact p.
       ⁅R, pCoreOf 2 (Subgroup.centralizer ({r} : Set G)) ⊓ Subgroup.centralizer {e}⁆ ≤ O) :
     R ≤ pCoreOf 2 (Subgroup.centralizer ({r} : Set G)) := by
   set P := pCoreOf 2 (Subgroup.centralizer ({r} : Set G)) with hPdef
-  have hP2 : IsPGroup 2 ↥P := ggIsPGroup_pCoreOf_two _
+  have hP2 : IsPGroup 2 ↥P := Quasithin.H13.I1277.pcore_isPGroup _
   have hPp : ¬ p ∣ Nat.card P := by
     obtain ⟨k, hk⟩ := hP2.exists_card_eq
     rw [hk]
     intro h
     exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp
       ((Fact.out : p.Prime).dvd_of_dvd_pow h))
-  have hDP : D ≤ Subgroup.normalizer (P : Set G) := fun d hd => mem_normalizer_pCoreOf (hDr hd)
+  have hDP : D ≤ Subgroup.normalizer (P : Set G) := fun d hd => ggMem_normalizer_pCoreOf (hDr hd)
   have hS : ∀ e ∈ D, e ≠ 1 →
       R ≤ Subgroup.centralizer ((P ⊓ Subgroup.centralizer {e} : Subgroup G) : Set G) := by
     intro e he he1 s hs
@@ -257,7 +206,7 @@ theorem ggLe_pCoreOf_two_of_generation (hG : IsCharTwoType G) {p : ℕ} [Fact p.
     intro c hc
     have hcO : ⁅s, c⁆ ∈ O := hRO (Subgroup.commutator_mem_commutator hs hc)
     have hcP : ⁅s, c⁆ ∈ P :=
-      ggCommutatorElement_mem_right (Subgroup.mem_inf.mp hc).1 (mem_normalizer_pCoreOf (hRr hs))
+      ggCommutatorElement_mem_right (Subgroup.mem_inf.mp hc).1 (ggMem_normalizer_pCoreOf (hRr hs))
     have h1 := ggEq_one_of_mem_odd_of_mem_two hO hP2 hcO hcP
     rw [commutatorElement_eq_one_iff_mul_comm] at h1
     exact h1.symm
@@ -282,8 +231,8 @@ theorem ggLe_centralizer_of_le_pCoreOf_two {J R E : Subgroup G}
     obtain ⟨hfE, hfr⟩ := Subgroup.mem_inf.mp hf
     have hcE : ⁅s, f⁆ ∈ E := ggCommutatorElement_mem_right hfE (hJE (hRJ hs))
     have hcP : ⁅s, f⁆ ∈ pCoreOf 2 (Subgroup.centralizer ({r} : Set G)) :=
-      ggCommutatorElement_mem_left (hRP r hr hr1 hs) (mem_normalizer_pCoreOf hfr)
-    have h1 := ggEq_one_of_mem_odd_of_mem_two hE (ggIsPGroup_pCoreOf_two _) hcE hcP
+      comm_mem_of_normalizer (hRP r hr hr1 hs) (ggMem_normalizer_pCoreOf hfr)
+    have h1 := ggEq_one_of_mem_odd_of_mem_two hE (Quasithin.H13.I1277.pcore_isPGroup _) hcE hcP
     rw [commutatorElement_eq_one_iff_mul_comm] at h1
     exact h1.symm
   have hE2 : ¬ 2 ∣ Nat.card E := fun h => (Nat.not_even_iff_odd.mpr hE) (even_iff_two_dvd.mpr h)
@@ -292,8 +241,8 @@ theorem ggLe_centralizer_of_le_pCoreOf_two {J R E : Subgroup G}
     ggLe_centralizer_of_generation_le hR hR4' hE2 (hRJ.trans hJE) hRF
   have hJN : J ≤ Subgroup.normalizer
       ((J ⊓ Subgroup.centralizer (E : Set G) : Subgroup G) : Set G) := fun j hj =>
-    ggMem_normalizer_inf_of (Subgroup.le_normalizer hj)
-      (normalizer_le_normalizer_centralizer E (hJE hj))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hj)
+      (normalizer_le_normalizer_CE E (hJE hj))
   rcases ggLe_center_or_eq_of_normalized hJ inf_le_left hJN with h | h
   · exact absurd ((le_inf hRJ hRE).trans h) hRZ
   · rw [Subgroup.le_centralizer_iff]

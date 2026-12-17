@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1A11Gen
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1A8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -76,7 +79,7 @@ theorem mem_a11A0 {x : A11} (hx : x ∈ a11A0) :
 
 theorem a11F_e9 : CFSG.Assembly.IsElemAbelian 3 a11F ∧ Nat.card a11F = 9 := by
   obtain ⟨h1, h2, -, h12, -, -, h11, h21, h2a, h2ai, -⟩ := a11_facts
-  exact e9_of_commute h1 h11 h2 h12 (not_mem_zpowers_of_ne h1 h21 h2a h2ai)
+  exact e9_of_commute h1 h11 h2 h12 (Sporadic.Recognition.LyonsSims.notMem_zpowers h1 h21 h2a h2ai)
 
 theorem a11A0_e27 : CFSG.Assembly.IsElemAbelian 3 a11A0 ∧ Nat.card a11A0 = 27 := by
   obtain ⟨-, -, h3, -, h13, h23, -, -, -, -, -⟩ := a11_facts
@@ -95,7 +98,7 @@ theorem a11A0_e27 : CFSG.Assembly.IsElemAbelian 3 a11A0 ∧ Nat.card a11A0 = 27 
     revert hk'
     interval_cases i <;> interval_cases j <;> interval_cases k <;> decide
   refine ⟨CFSG.RankThree.PartTwo.Sec13.isElemAbelian_sup a11F_e9.1
-    (CFSG.RankThree.PartTwo.Sec13.isElemAbelian_zpowers h3) hc, ?_⟩
+    (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube h3) hc, ?_⟩
   rw [a11A0, card_sup_of_commute_of_inf hc hinf, a11F_e9.2, Nat.card_zpowers,
     orderOf_eq_prime h3 (by decide)]
 
@@ -141,7 +144,7 @@ theorem a11_move (s : A11) (hs : s ∈ a11A0) (hs1 : s ≠ 1) :
   have key : ∀ n : A11, ∀ t : A11, t ^ 3 = 1 →
       n * t * n⁻¹ ≠ 1 → n * t * n⁻¹ ≠ t → n * t * n⁻¹ ≠ t⁻¹ →
       n ∉ Subgroup.normalizer ((Subgroup.zpowers t : Subgroup A11) : Set A11) :=
-    fun n t ht h1 h2 h3 => not_mem_normalizer_of_conj (not_mem_zpowers_of_ne ht h1 h2 h3)
+    fun n t ht h1 h2 h3 => not_mem_normalizer_of_conj (Sporadic.Recognition.LyonsSims.notMem_zpowers ht h1 h2 h3)
   interval_cases i <;> interval_cases j <;> interval_cases k
   · exact absurd (by decide) hs1
   · exact ⟨a11s13, a11_movers_mem.2.1, key _ _ (by decide) (by decide) (by decide) (by decide)⟩

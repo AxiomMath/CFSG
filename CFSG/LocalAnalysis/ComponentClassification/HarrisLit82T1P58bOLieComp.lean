@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51eOrthSign
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -28,7 +29,7 @@ theorem false_of_mem_center_psl2 {R : Type*} [Group R] [Finite R] {F : Type*} [F
       mem_center_iff.1 hx y]
   rw [GorensteinWalter.psl2_center_eq_bot, mem_bot, map_eq_one_iff _ e.injective,
     QuotientGroup.eq_one_iff] at hc
-  exact not_mem_pPrimeCore_of_orderOf hx2 hc
+  exact FooteLit.not_mem_pPrimeCore_two_of_orderOf hx2 hc
 
 theorem false_of_sl2_of_psl2 {R : Type*} [Group R] [Finite R] {K F : Type*} [Field K] [Finite K]
     [Field F] [Finite F] (hK : ringChar K ≠ 2) (g : R ≃* SL(2, K))
@@ -125,7 +126,7 @@ theorem exists_sign_frame_rank (hK : ringChar K ≠ 2) {R : GL (Fin d) K}
       rank_signMat_add_one hK]
   have hrank := hrankJ _ hST
   refine ⟨_, hw, famJ hab, hJ, oTransport S 1 hS, ?_, ?_, ?_, hθt, hrank⟩
-  · rw [Finset.nonempty_iff_ne_empty]
+  · rw [← Finset.ne_empty_iff_nonempty]
     intro hJe
     apply hθ1
     rw [hθt]
@@ -137,7 +138,7 @@ theorem exists_sign_frame_rank (hK : ringChar K ≠ 2) {R : GL (Fin d) K}
       ext i j
       simp [signMat, Matrix.diagonal_apply, Matrix.one_apply]
     rw [e, map_one]
-  · rw [Finset.nonempty_iff_ne_empty]
+  · rw [← Finset.ne_empty_iff_nonempty]
     intro hJe
     apply hθ1
     rw [hθt]

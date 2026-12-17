@@ -206,7 +206,7 @@ theorem no_card_four (hV : ∀ v : V, v ^ 2 = 1) {X : Subgroup (MulAut V)} (c : 
         _ ≤ ({Y₁, Y₂} : Set (Subgroup (MulAut V))).ncard :=
           Set.ncard_le_ncard hsub (Set.toFinite _)
         _ = 2 := Set.ncard_pair hne12
-    have hpos := rk_fixV_pos_of_isPGroup_two hV hE2 (by omega : 0 < rk V)
+    have hpos := SmithD321.rk_fixV_pos hV hE2 (by omega : 0 < rk V)
     omega
   · have hTnorm := tinv_normalizes hV c hne hβ
     have hXnorm := tinv_normalizes_X c hTnorm
@@ -314,7 +314,7 @@ theorem card_Xk_ne_three (hV : ∀ v : V, v ^ 2 = 1) {X : Subgroup (MulAut V)} (
     exact mul_inv_eq_iff_eq_mul.mp h1
   have hbot : commV Q = ⊥ := by
     refine c.fixV_T hV fun t ht w hw => ?_
-    exact mem_fixV_zpowers_iff.mp (commV_le_fixV_of_commutes hV hk ht.2.2.1 hQ (hall t ht) hw)
+    exact mem_fixV_zpowers_iff_apply.mp (commV_le_fixV_of_commutes hV hk ht.2.2.1 hQ (hall t ht) hw)
   have h2 : rk (commV Q) = 2 * 1 := hQ.2.2
   rw [hbot, rk_bot] at h2
   omega
@@ -381,11 +381,11 @@ theorem mem_sup_of_odd (hV : ∀ v : V, v ^ 2 = 1) (c : CycCtx X) (hne : (Xk X 1
   have hc₁ := hcomm P₁ hP₁ hn₁
   have hc₂ := hcomm P₂ hP₂ hn₂
   obtain ⟨p₁, hp₁P, hp₁⟩ := exists_pow_eq_on_commV hV hP₁ hc₁
-    (fun v hv => commV_smul_mem (fun y hy => by
+    (fun v hv => commV_apply_mem_of_normalizes (fun y hy => by
       have := mem_conjBy_of_mem (g := g) hy
       rwa [hn₁] at this) hv)
   obtain ⟨p₂, hp₂P, hp₂⟩ := exists_pow_eq_on_commV hV hP₂ hc₂
-    (fun v hv => commV_smul_mem (fun y hy => by
+    (fun v hv => commV_apply_mem_of_normalizes (fun y hy => by
       have := mem_conjBy_of_mem (g := g) hy
       rwa [hn₂] at this) hv)
   have hcomm12 : ∀ a ∈ P₁, ∀ b ∈ P₂, a * b = b * a := Xk_commute hV hk P₁ hP₁ P₂ hP₂
@@ -398,7 +398,7 @@ theorem mem_sup_of_odd (hV : ∀ v : V, v ^ 2 = 1) (c : CycCtx X) (hne : (Xk X 1
     have hv : v ∈ commV P₁ ⊔ commV P₂ := by
       rw [sup_commV_eq_top hV c hne hall hP₁ hP₂]; exact Subgroup.mem_top v
     obtain ⟨v₁, hv₁, v₂, hv₂, rfl⟩ := Subgroup.mem_sup.mp hv
-    have hp₂v₂ : p₂ v₂ ∈ commV P₂ := commV_smul_mem (fun y hy =>
+    have hp₂v₂ : p₂ v₂ ∈ commV P₂ := commV_apply_mem_of_normalizes (fun y hy =>
       P₂.mul_mem (P₂.mul_mem hp₂P hy) (P₂.inv_mem hp₂P)) hv₂
     rw [map_mul, hp₁ v₁ hv₁, hp₂ v₂ hv₂]
     show p₁ v₁ * p₂ v₂ = p₁ (p₂ (v₁ * v₂))

@@ -91,7 +91,7 @@ theorem fan52_ray {v : ℕ → V} (hadj : ∀ j, Γ.Adj (v j) (v (j + 1)))
       rw [← hn]
       exact (show Commute (x₀ ^ 2) u from hsq).pow_left n
     exact hc.eq
-  have hUfin : (V1 ⊓ W1).relIndex K ≠ 0 := relIndex_ne_zero_of_finite _ _
+  have hUfin : (V1 ⊓ W1).relIndex K ≠ 0 := MS93.S512L.relIndex_ne_zero_of_finite _ _
   have hle₂ : (Subgroup.centralizer ({x₀} : Set G)).relIndex K ≤ (V1 ⊓ W1).relIndex K :=
     Subgroup.relIndex_le_of_le_left hUC hUfin
   have hle₃ : (V1 ⊓ W1).relIndex K ≤ V1.relIndex K * W1.relIndex K := Subgroup.relIndex_inf_le

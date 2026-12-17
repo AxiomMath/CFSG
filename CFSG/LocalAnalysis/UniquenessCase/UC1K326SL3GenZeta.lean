@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K326SL3GenArith
 public import CFSG.RankThree.PartTwo.KFacts.AutPSLOrderThree
 public import CFSG.GH74.KGroups.L3EpsTest
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -13,15 +14,6 @@ open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
 namespace SL3G
 
 section Zeta
-
-private theorem mod_three_eq_one_of_cube {r : ℕ} (h : r ^ 3 % 3 = 1) : r % 3 = 1 := by
-  rw [Nat.pow_mod] at h
-  set m := r % 3 with hm
-  have hlt : m < 3 := by rw [hm]; exact Nat.mod_lt _ (by norm_num)
-  interval_cases m
-  · norm_num at h
-  · rfl
-  · norm_num at h
 
 private theorem mod_three_eq_two_of_cube {r : ℕ} (h : r ^ 3 % 3 = 2) : r % 3 = 2 := by
   rw [Nat.pow_mod] at h
@@ -143,7 +135,7 @@ theorem exists_zeta_linear {K : Type} [Field K] [Finite K] (h3 : 3 ∣ Nat.card 
     rw [h1, one_pow] at hr3
     omega
   have hr : r % 3 = 1 := by
-    apply mod_three_eq_one_of_cube
+    apply mod_three_eq_one_of_pow_three
     rw [hr3]
     obtain ⟨t, ht⟩ := h3
     omega

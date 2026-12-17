@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28Code
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434G28Gen
 public import CFSG.RankThree.PartTwo.KFacts.AutG2
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 set_option linter.unusedSectionVars false
 
@@ -60,17 +61,10 @@ theorem tau_sig0 (c : K) : M.τ (sig0 c) = frobGF8 (M.τ c) := by
   rfl
 
 theorem toNat_sq (a : GF8) : (a ^ 2).toNat = GF8.mulNat a.toNat a.toNat := by
-  have h : GF8.mulNat a.val.val a.val.val < 8 := mulNat_lt' (toNat_lt' a) (toNat_lt' a)
+  have h : GF8.mulNat a.val.val a.val.val < 8 := Sp48.mulNat_lt (toNat_lt' a) (toNat_lt' a)
   rw [sq]
   show (GF8.ofNat' (GF8.mulNat a.toNat a.toNat)).val.val = _
   exact Nat.mod_eq_of_lt h
-
-theorem xPar_rootVec_eq' (r : ℕ) (c : K) :
-    xPar (rootOperatorFamily .G2) (rootVec r) c = M.letterElt (8 * r + (M.τ c).toNat) := by
-  have ht := toNat_lt' (M.τ c)
-  have e1 : (8 * r + (M.τ c).toNat) / 8 = r := by omega
-  have e2 : (8 * r + (M.τ c).toNat) % 8 = (M.τ c).toNat := by omega
-  simp only [G28Model.letterElt, e1, e2, ofNat'_toNat', RingEquiv.symm_apply_apply]
 
 theorem rho_phi_xPar (r : ℕ) (hr : r = 0 ∨ r = 5 ∨ r = 6 ∨ r = 11) (c : K) :
     M.rho (phi (xPar (rootOperatorFamily .G2) (rootVec r) c)) =
@@ -82,15 +76,15 @@ theorem rho_phi_xPar (r : ℕ) (hr : r = 0 ∨ r = 5 ∨ r = 6 ∨ r = 11) (c : 
   have hphi : phi (xPar (rootOperatorFamily .G2) (rootVec r) c) =
       xPar (rootOperatorFamily .G2) (rootVec r) (sig0 c) := by
     rcases hr with rfl | rfl | rfl | rfl
-    · rw [r0, ← single_one_eq_hexRoot]
+    · rw [r0, ← Timmesfeld.ARS.CaseH.Coords.single_one_eq]
       exact phi_xPar_single _ c
-    · rw [r5, ← single_zero_eq_hexRoot]
+    · rw [r5, ← Timmesfeld.ARS.CaseH.Coords.single_zero_eq]
       exact phi_xPar_single _ c
-    · rw [r6, ← single_one_eq_hexRoot]
+    · rw [r6, ← Timmesfeld.ARS.CaseH.Coords.single_one_eq]
       exact phi_xPar_neg_single _ c
-    · rw [r11, ← single_zero_eq_hexRoot]
+    · rw [r11, ← Timmesfeld.ARS.CaseH.Coords.single_zero_eq]
       exact phi_xPar_neg_single _ c
-  rw [hphi, xPar_rootVec_eq' M r (sig0 c), xPar_rootVec_eq' M r c, M.rho_letterElt,
+  rw [hphi, G28Model.xPar_rootVec_eq M r (sig0 c), G28Model.xPar_rootVec_eq M r c, M.rho_letterElt,
     M.rho_letterElt, ← decode_frobCode (valid_letterCode _), frobCode_letterCode]
   have ht := toNat_lt' (M.τ c)
   have e1 : (8 * r + (M.τ c).toNat) / 8 = r := by omega
@@ -131,14 +125,14 @@ theorem rho_phi (h : adjointGroup .G2 K) : M.rho (phi h) = frobM (M.rho h) := by
       · have e : (Pi.single (⟨0, by decide⟩ : Fin Tag.G2.rank) 1 : Fin Tag.G2.rank → ℤ) =
             rootVec 5 := by
           rw [r5]
-          exact single_zero_eq_hexRoot
+          exact Timmesfeld.ARS.CaseH.Coords.single_zero_eq
         show xPar (rootOperatorFamily .G2) (Pi.single (⟨0, by decide⟩ : Fin Tag.G2.rank) 1) c ∈ H
         rw [e]
         exact rho_phi_xPar M 5 (by norm_num) c
       · have e : (Pi.single (⟨1, by decide⟩ : Fin Tag.G2.rank) 1 : Fin Tag.G2.rank → ℤ) =
             rootVec 0 := by
           rw [r0]
-          exact single_one_eq_hexRoot
+          exact Timmesfeld.ARS.CaseH.Coords.single_one_eq
         show xPar (rootOperatorFamily .G2) (Pi.single (⟨1, by decide⟩ : Fin Tag.G2.rank) 1) c ∈ H
         rw [e]
         exact rho_phi_xPar M 0 (by norm_num) c
@@ -147,14 +141,14 @@ theorem rho_phi (h : adjointGroup .G2 K) : M.rho (phi h) = frobM (M.rho h) := by
       · have e : (-Pi.single (⟨0, by decide⟩ : Fin Tag.G2.rank) 1 : Fin Tag.G2.rank → ℤ) =
             rootVec 11 := by
           rw [r11]
-          exact congrArg Neg.neg single_zero_eq_hexRoot
+          exact congrArg Neg.neg Timmesfeld.ARS.CaseH.Coords.single_zero_eq
         show xPar (rootOperatorFamily .G2) (-Pi.single (⟨0, by decide⟩ : Fin Tag.G2.rank) 1) c ∈ H
         rw [e]
         exact rho_phi_xPar M 11 (by norm_num) c
       · have e : (-Pi.single (⟨1, by decide⟩ : Fin Tag.G2.rank) 1 : Fin Tag.G2.rank → ℤ) =
             rootVec 6 := by
           rw [r6]
-          exact congrArg Neg.neg single_one_eq_hexRoot
+          exact congrArg Neg.neg Timmesfeld.ARS.CaseH.Coords.single_one_eq
         show xPar (rootOperatorFamily .G2) (-Pi.single (⟨1, by decide⟩ : Fin Tag.G2.rank) 1) c ∈ H
         rw [e]
         exact rho_phi_xPar M 6 (by norm_num) c
@@ -204,21 +198,6 @@ theorem phi_pow_inner (hK : Nat.card K = 8) {i : ℕ}
   have h3 : orderOf (sig0 : K ≃+* K) = 3 :=
     orderOf_eq_prime (sig0_pow_three hK) (sig0_ne_one hK)
   exact h3 ▸ orderOf_dvd_of_pow_eq_one h2
-
-theorem conj_injective_of_center_bot {G : Type*} [Group G] (hZ : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  intro g h hgh
-  have hc : h⁻¹ * g ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have h1 : g * x * g⁻¹ = h * x * h⁻¹ := by
-      have := congrArg (fun α : MulAut G => α x) hgh
-      simpa [MulAut.conj_apply] using this
-    calc x * (h⁻¹ * g) = h⁻¹ * (h * x * h⁻¹) * g := by group
-      _ = h⁻¹ * (g * x * g⁻¹) * g := by rw [h1]
-      _ = h⁻¹ * g * x := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.mp hc).symm
 
 theorem conj_injective_X : Function.Injective
     (MulAut.conj : adjointGroup .G2 K →* MulAut (adjointGroup .G2 K)) :=
@@ -319,11 +298,6 @@ theorem card_aut (hK : Nat.card K = 8) :
       exact ⟨(g, ⟨i, hi⟩), rfl⟩
   rw [← Nat.card_eq_of_bijective _ hbij, Nat.card_prod, Nat.card_eq_fintype_card (α := Fin 3),
     Fintype.card_fin, mul_comm]
-
-theorem card_X' (hK : Nat.card K = 8) :
-    Nat.card (adjointGroup .G2 K) = 3 ^ 5 * 17816092672 := by
-  rw [CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_G2, hK]
-  norm_num [CFSG.Open.ordG2]
 
 theorem rho_phi_pow (M : G28Model K) (k : ℕ) (h : adjointGroup .G2 K) {A : Array ℕ}
     (hA : Valid A) (hh : M.rho h = decode A) :

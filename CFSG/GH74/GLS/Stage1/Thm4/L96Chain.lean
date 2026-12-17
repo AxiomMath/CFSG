@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -10,24 +11,18 @@ open Equiv Equiv.Perm
 
 namespace Chain
 
-theorem apply_apply_of_cycleType {n : ℕ} {ζ : Perm (Fin n)}
-    (hζ : ζ.cycleType = {2, 2, 2, 2}) (x : Fin n) : ζ (ζ x) = x := by
-  have h2 : orderOf ζ = 2 := by rw [← Perm.lcm_cycleType, hζ]; decide
-  have h : ζ ^ 2 = 1 := by rw [← h2]; exact pow_orderOf_eq_one ζ
-  simpa [pow_two, Perm.ext_iff] using Perm.ext_iff.mp h x
-
 theorem eq_of_fixed_of_cycleType {n : ℕ} (hn : n ≤ 9) {ζ : Perm (Fin n)}
     (hζ : ζ.cycleType = {2, 2, 2, 2}) {a b : Fin n} (ha : ζ a = a) (hb : ζ b = b) : a = b := by
   by_contra hab
-  have hsupp : ζ.support.card = 8 := by rw [← Perm.sum_cycleType, hζ]; decide
-  have hdisj : Disjoint ζ.support {a, b} := by
+  have hsupp : ζ.supportFinset.card = 8 := by rw [← Perm.sum_cycleType, hζ]; decide
+  have hdisj : Disjoint ζ.supportFinset {a, b} := by
     rw [Finset.disjoint_left]
     intro x hx hx'
     simp only [Finset.mem_insert, Finset.mem_singleton] at hx'
     rcases hx' with rfl | rfl
-    · exact (Perm.mem_support.mp hx) ha
-    · exact (Perm.mem_support.mp hx) hb
-  have hcard := Finset.card_le_univ (ζ.support ∪ {a, b})
+    · exact (Perm.mem_supportFinset_iff.mp hx) ha
+    · exact (Perm.mem_supportFinset_iff.mp hx) hb
+  have hcard := Finset.card_le_univ (ζ.supportFinset ∪ {a, b})
   rw [Finset.card_union_of_disjoint hdisj, Finset.card_pair hab, hsupp, Fintype.card_fin] at hcard
   omega
 
@@ -258,7 +253,7 @@ theorem exists_elemAbelian_of_normal_chain {n : ℕ} (hn : n = 8 ∨ n = 9) {ζ 
     ∃ E : Subgroup (Perm (Fin n)), E ≤ U ∧ (∀ a ∈ E, ∀ b ∈ E, a * b = b * a) ∧
       (∀ a ∈ E, a ^ 2 = 1) ∧ 8 ≤ Nat.card E := by
   have hn9 : n ≤ 9 := by omega
-  have hζζ : ∀ x, ζ (ζ x) = x := Chain.apply_apply_of_cycleType hζ
+  have hζζ : ∀ x, ζ (ζ x) = x := apply_apply_of_cycleType hζ
   have hwζ' : Commute w ζ := hQ w (hUQ hwU)
   have hwζ : ∀ x, w (ζ x) = ζ (w x) := fun x => by
     simpa [Perm.mul_apply] using Perm.ext_iff.mp hwζ' x

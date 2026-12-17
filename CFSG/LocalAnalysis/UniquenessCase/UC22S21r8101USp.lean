@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P22g
 import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -72,7 +73,7 @@ theorem u81_sp_of_two_le_pRank (u : U4X D L K n)
     rcases u.shape with hX | hX
     · exact uc22p22g_center_bot hX
     · have := CFSG.LocalAnalysis.EvenBN.GMSK.isSimpleGroup_of_lieModel_twistedB2 hX
-      exact uc22p21k_center_eq_bot u.hL.2.2
+      exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple u.hL.2.2
   have hna : a₂ ∉ zpowers a₁ := by
     intro h
     have h1 : a₂ = 1 := uc22p2213e_eq_one_of_mem_inf u.hL u.hK u.hne.symm hZL hr hr2
@@ -103,7 +104,7 @@ theorem u81_sp_of_two_le_pRank (u : U4X D L K n)
   have hAel : IsElemAbelian n (Q.map D.M.subtype) := hQel.map D.M.subtype
   have hAc : Nat.card (Q.map D.M.subtype) = n ^ 2 := by
     rw [Subgroup.card_map_of_injective D.M.subtype_injective,
-      ← UC6S846.card_map_of_disjoint_ker _ Q hQdisj, hQmap, hEbc]
+      ← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint _ Q hQdisj, hQmap, hEbc]
   have hLK : barImage D.M (L ⊔ K) = barImage D.M L ⊔ barImage D.M K :=
     u4x_barImage_sup u.hL.1.le u.hK.1.le
   have hcomm : ∀ e ∈ E, ∀ a ∈ Q.map D.M.subtype, e * a * e⁻¹ * a⁻¹ ∈ pCoreOf 2 D.M := by
@@ -121,7 +122,7 @@ theorem u81_sp_of_two_le_pRank (u : U4X D L K n)
       group
     exact ⟨m * q * m⁻¹ * q⁻¹, (QuotientGroup.eq_one_iff _).1 h1, rfl⟩
   have hMO : D.M ≤ normalizer (pCoreOf 2 D.M : Set G) :=
-    Subgroup.le_normalizer.trans (UC6S846.normalizer_le_normalizer_pCoreOf D.M)
+    Subgroup.le_normalizer.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf D.M)
   obtain ⟨A', hA'C, hA'le, ⟨eA⟩⟩ := UC6S846.exists_centralizing_copy hr hr2 hn hn2
     (pCoreOf 2 D.M) (Q.map D.M.subtype) E (UC6S846.isPGroup_pCoreOf D.M)
     ((map_subtype_le Q).trans hMO) (hEM.trans hMO) hAel.isPGroup hEel.isPGroup hcomm
@@ -129,8 +130,8 @@ theorem u81_sp_of_two_le_pRank (u : U4X D L K n)
   have hA'el : IsElemAbelian n A' := UC6S846.isElemAbelian_of_mulEquiv eA hAel
   have hA'c : Nat.card A' = n ^ 2 := by rw [Nat.card_congr eA.toEquiv, hAc]
   have hΓ := h76n (2 ^ n - 1) hr E hEM hEel hEc
-    (lt_of_lt_of_le (by norm_num) (UC6S846.le_pRank' hn (le_inf hA'M hA'C) hA'el hA'c))
-    (fun X hXE _ => lt_of_lt_of_le (by norm_num) (UC6S846.le_pRank' hn
+    (lt_of_lt_of_le (by norm_num) (GLTheoremA.S11.y10xE_le_pRank hn (le_inf hA'M hA'C) hA'el hA'c))
+    (fun X hXE _ => lt_of_lt_of_le (by norm_num) (GLTheoremA.S11.y10xE_le_pRank hn
       (le_inf hA'M (hA'C.trans ((Subgroup.centralizer_le hXE).trans
         (Subgroup.centralizer_le_normalizer _)))) hA'el hA'c))
   exact hnot (h614 (UC6S846.sig_subset_sig1 hSg hns) _ hr hr2 hrσ R hR E hEZ hEel hEc hΓ)

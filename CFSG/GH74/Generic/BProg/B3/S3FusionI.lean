@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B3.S3FusionCtx
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -101,7 +102,7 @@ theorem fusion_of_inner {x y u : G} {K : Subgroup G}
     rw [hk1, one_mul] at hukc
     rcases hcx with hc1 | hc1
     · rw [hc1] at hukc
-      have hTp : IsPGroup 2 ↥(Subgroup.zpowers u) := isPGroup_zpowers_of_involution hu2
+      have hTp : IsPGroup 2 ↥(Subgroup.zpowers u) := isPGroup_zpowers_of_mul_self hu2
       exact hu1 (eq_one_of_piC_eq_one hTp (Subgroup.zpowers_le.mpr huC) (Subgroup.mem_zpowers u)
         hukc)
     · rw [hc1, ← piC_x x] at hukc
@@ -116,7 +117,7 @@ theorem fusion_of_inner {x y u : G} {K : Subgroup G}
   have hybK : piC x y ∈ S3.imgBar x K := mem_imgBar.2 ⟨⟨y, hyC⟩, hyK, (piC_of_mem x hyC).symm⟩
   have hyb2 : piC x y * piC x y = 1 := by rw [← piC_mul x hyC hyC, hy2, piC_one]
   have hyb1 : piC x y ≠ 1 := fun h => by
-    have hTp : IsPGroup 2 ↥(Subgroup.zpowers y) := isPGroup_zpowers_of_involution hy2
+    have hTp : IsPGroup 2 ↥(Subgroup.zpowers y) := isPGroup_zpowers_of_mul_self hy2
     exact hy1 (eq_one_of_piC_eq_one hTp (Subgroup.zpowers_le.mpr hyC) (Subgroup.mem_zpowers y) h)
   obtain ⟨κ, hκK, hκ⟩ := hshape.exists_conj_invol hk hybK hk2 hk1 hyb2 hyb1
   obtain ⟨κ₀, hκ₀K, hκ₀⟩ := mem_imgBar.1 hκK

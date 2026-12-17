@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.Row21Key
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.Row21Sl2
 public import CFSG.Sporadic.He.Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -127,7 +128,7 @@ theorem contra_of_natural {K : Type} [Group K] [Finite K] {N Lb : Subgroup K} [N
     · exfalso
       have hαF : α zb ∈ CFSG.fittingSubgroup ↥N := (hkerψ _).mp h
       have h3 : α zb = 1 :=
-        Row21.eq_one_of_sq_eq_one hodd hαF (by rw [pow_two]; exact hα2)
+        secTwo_eq_one_of_sq hodd hαF (by rw [pow_two]; exact hα2)
       have hz1 : (zb : ↥N) = 1 :=
         (MulAut.conjNormal g : MulAut ↥N).injective (h3.trans (map_one (MulAut.conjNormal g : MulAut ↥N)).symm)
       rw [hz1, map_one] at hψz

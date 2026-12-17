@@ -2,6 +2,8 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L68.Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,7 +40,7 @@ theorem le_or_le_centralizer
       _ ≤ _ := iSup_le fun b => iSup_le fun hb => iSup_le fun hb1 => hall b hb hb1
   have hbA : b ∈ A := hBA hb
   have hset := h.kSetting_apply hbA hb1
-  have hKA := kDown_apply h hbA hb1
+  have hKA := Counterexample.kDown_apply h hbA hb1
   have hsol := sol_apply h hbA hb1
   obtain ⟨M, hM, hLM⟩ : ∃ M ∈ lcal (θ b),
       L = CFSG.inSubgroup CFSG.generalizedFitting (smear M B) := by
@@ -48,7 +50,7 @@ theorem le_or_le_centralizer
     exact hL
   have hLT : L ≤ orbitClosure M A := hLM ▸ fitting_smear_le_orbitClosure hBA
   have hAHJ : A ≤ Subgroup.normalizer ((θ b ⊓ Subgroup.centralizer (J : Set G) : Subgroup G) :
-      Set G) := fun a ha => mem_normalizer_inf (h.isFunctor.normalized b hbA hb1 ha)
+      Set G) := fun a ha => mem_normalizer_inf_of_mem (h.isFunctor.normalized b hbA hb1 ha)
     (Subgroup.le_normalizer (hAJ ha))
   have hCbW : W ⊓ Subgroup.centralizer {b} ≤ θ b ⊓ Subgroup.centralizer (J : Set G) :=
     le_inf (hW.mem.2.2.1 b hbA hb1) (inf_le_left.trans hW.le_centralizer)
@@ -62,8 +64,8 @@ theorem le_or_le_centralizer
     have hdD : d ∈ thetaOf θ A := by
       rw [← h.isFunctor.inf_centralizer_self hbA hb1]
       exact hd
-    exact mem_normalizer_inf (Subgroup.le_normalizer hd.1)
-      (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup J
+    exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hd.1)
+      (normalizer_le_centralizer_normalizer J
         (thetaOf_le_normalizer h hJ hdD))
   have hFHJ : CFSG.inSubgroup CFSG.generalizedFitting (smear M A) ≤
       θ b ⊓ Subgroup.centralizer (J : Set G) :=
@@ -89,12 +91,25 @@ theorem le_or_le_centralizer
     Subgroup.le_centralizer_iff.mp
       (hJle.trans (orbitClosure_le_centralizer hset.normalizes hsol hM hMJ hne))
   have hYT : orbitClosure L A ≤ orbitClosure M A :=
-    orbitClosure_le_of_le hLT fun a ha => mem_normalizer_orbitClosure ha
+    Near.Lemma27.orbitClosure_le_of_le_of_normalizes hLT fun a ha => mem_normalizer_orbitClosure ha
   have hYH : orbitClosure L A ≤ thetaOf θ B :=
-    orbitClosure_le_of_le (lcal_le hL) (h.isFunctor.normalizes_thetaOf hBA)
+    Near.Lemma27.orbitClosure_le_of_le_of_normalizes (lcal_le hL) (h.isFunctor.normalizes_thetaOf hBA)
   have hYmem : orbitClosure L A ∈ Msig p A θ :=
     mem_signalizers_of_le (h.thetaOf_mem_msig hBA hBne) hYH
       (fun a ha => mem_normalizer_orbitClosure ha) (fun hP => hypB_mono hYH hP)
   exact hLW ((le_orbitClosure L A).trans (hW.le_of_le _ hYmem (hYT.trans hTJ)))
+
+end CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.L68
+
+end
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.L68
+universe u
+variable {p : ℕ} {G : Type u} [Group G] [Finite G] {A : Subgroup G} {θ : G → Subgroup G}
+
+public theorem _root_.CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Counterexample.sol_thetaOf
+    (h : Counterexample p A θ) {B : Subgroup G} (hBA : B ≤ A) (hB : B ≠ ⊥) :
+    sol (thetaOf θ B) = ⊥ :=
+  sol_eq_bot_of_kDown_eq_bot (Counterexample.kDown_thetaOf h hBA hB)
 
 end CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.L68

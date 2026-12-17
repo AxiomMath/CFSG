@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltGenPStruct
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltGenLocal
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltGenRoot
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltGenNoComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -57,14 +61,14 @@ theorem flipB_mul_self (c : Fin 4 → Bool) : flipB c * flipB c = 1 := by
   exact ⟨rfl, funext fun k => by simp⟩
 
 theorem card_support_flipB : ∀ c : Fin 4 → Bool, evenB c = true → c ≠ (fun _ => false) →
-    c ≠ (fun _ => true) → (flipB c).support.card = 4 := by
+    c ≠ (fun _ => true) → (flipB c).supportFinset.card = 4 := by
   decide
 
 theorem cycleType_of_mem_Y8 {σ : Perm (Fin N)} (hσ : σ ∈ Y8 h8) (h1 : σ ≠ 1)
     (h2 : σ ≠ pi0 h8) : σ.cycleType = {2, 2} := by
   obtain ⟨c, hc, hrc⟩ := exists_rho8_of_mem_Y8 hσ
   rw [eq_lift_of_mem_Y8 hσ hc hrc, cycleType_viaEmbeddingHom',
-    cycleType_eq_replicate_of_mul_self (flipB_mul_self c),
+    cycleType_eq_replicate (flipB_mul_self c),
     card_support_flipB c hc (flipB_ne_one_of_ne hσ hc hrc h1) (flipB_ne_zPair_of_ne hσ hc hrc h2)]
   rfl
 
@@ -225,7 +229,7 @@ theorem centralizer_root_le
       _ = (Φ β)⁻¹ * ((Φ β * Φ (rootLast n) * (Φ β)⁻¹) * x) * Φ β := by rw [hx]
       _ = Φ (rootLast n) * ((Φ β)⁻¹ * x * Φ β) := by group
   have h2 := s.centralizer_rootLast_le_of hN hyc
-  have hβY : Φ β ∈ Φ.range ⊔ centralizer (Φ.range : Set G) := mem_sup_left ⟨β, rfl⟩
+  have hβY : Φ β ∈ Φ.range ⊔ centralizer (Φ.range : Set G) := Subgroup.mem_sup_left ⟨β, rfl⟩
   have h3 : x = Φ β * y * (Φ β)⁻¹ := by rw [hy]; group
   rw [h3]
   exact mul_mem (mul_mem hβY h2) (inv_mem hβY)
@@ -241,7 +245,7 @@ theorem exists_sylow_ye
   have hPD : P ≤ D := le_inf hP.le hPY
   have hYeD : yeOf Φ h8 ≤ D := le_inf ye_le_centralizer ye_le_sup
   have hYe2 : IsPGroup 2 (yeOf Φ h8) := IsPGroup.of_card (n := 3) (by rw [s.card_ye]; norm_num)
-  obtain ⟨S, hS, hYeS⟩ := AS76b.exists_isSylowOf_le hYeD hYe2
+  obtain ⟨S, hS, hYeS⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hYeD hYe2
   have hPD' : IsSylowOf 2 P D := hP.of_le hPD inf_le_left
   refine ⟨S, isSylowOf_of_card (hS.le.trans inf_le_left) ?_, hYeS, hS.le.trans inf_le_right⟩
   rw [hS.card_eq, ← hPD'.card_eq, hP.card_eq]
@@ -308,7 +312,7 @@ theorem ye_trans {x y : G} (hx : x ∈ yeOf Φ h8) (hy : y ∈ yeOf Φ h8)
   have hβeA : βA * pi0A h8 = pi0A h8 * βA := Subtype.ext hβe
   refine ⟨Φ βA, ?_, ?_, ?_⟩
   · rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hβeA]
-  · refine AS76b.mem_normalizer_of_map_conj_le ?_
+  · refine mem_normalizer_of_map_le ?_
     rintro _ ⟨_, ⟨τ, hτ, rfl⟩, rfl⟩
     refine ⟨βA * τ * βA⁻¹, conj_mem_Y8 (congrArg Subtype.val hβeA) hτ, ?_⟩
     rw [map_mul, map_mul, map_inv]

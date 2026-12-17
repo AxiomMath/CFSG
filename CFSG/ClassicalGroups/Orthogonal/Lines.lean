@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.Restrict
 public import Mathlib.LinearAlgebra.Projectivization.Action
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -200,14 +201,14 @@ theorem exists_fix_apply_eq_of_polar_eq_zero (hQ : (polarBilin Q).Nondegenerate)
 
 variable {B : Set (singularLines Q)}
 
-private theorem smul_mem_of_isBlock (hB : MulAction.IsBlock (elementaryGroup Q) B)
+public theorem smul_mem_of_isBlock (hB : MulAction.IsBlock (elementaryGroup Q) B)
     {p q : singularLines Q} (hp : p ∈ B) (hq : q ∈ B) {g : elementaryGroup Q} (hg : g • p = p) :
     g • q ∈ B := by
   have h := hB.smul_eq_of_mem hp (by rwa [hg])
   rw [← h]
   exact Set.smul_mem_smul_set hq
 
-private theorem inv_smul_mem_of_isBlock (hB : MulAction.IsBlock (elementaryGroup Q) B)
+public theorem inv_smul_mem_of_isBlock (hB : MulAction.IsBlock (elementaryGroup Q) B)
     {p q : singularLines Q} (hp : p ∈ B) (hq : q ∈ B) {g : elementaryGroup Q} (hg : g • p = p) :
     g⁻¹ • q ∈ B :=
   smul_mem_of_isBlock hB hp hq (by rw [inv_smul_eq_iff, hg])

@@ -29,14 +29,12 @@ theorem strong_permB : allN 11 (fun j => CFSG.KC.Misc.ArrEnum.permB 2300 12 (Co2
 
 theorem cWord_ok : lettersOK 11 glCWord = true := by decide +kernel
 
-theorem strong_size : co2StrongArrs.size = 11 := Co2A.binds.2.2.2.1
-
 theorem cArr_eq : glCArr = unpack 2300 12 CK := by
   have hp := strong_permB
   unfold glCArr CK
   refine CFSG.KC.Misc.ArrEnum.wordA_unpack sz_ok (j := 11) (fun h hh => Co2A.binds.2.2.2.2.1 h hh)
     (fun h hh => ?_) (fun h hh => ?_) (fun h hh => ?_) cWord_ok
-  · rw [Orb.rawInvs_get (by rw [strong_size]; exact hh), Co2A.binds.2.2.2.2.1 h hh]
+  · rw [Orb.rawInvs_get (by rw [CFSG.Sporadic.Co2Cert.co2StrongArrs_size]; exact hh), Co2A.binds.2.2.2.2.1 h hh]
     exact CFSG.KC.LQT.Cov.T.invCand_unpack (allN_spec Co2A.perm h hh)
   · have := allN_spec hp h hh
     simp only [Bool.and_eq_true] at this

@@ -146,7 +146,7 @@ theorem str83G4_q1_commutator_mem_z1
       (SmithC27.le_normalizer_omegaOneCenterOf_pCoreOf (P2 L1 L2 S))
   have hZ1Xw : Z1 L1 L2 S ≤ Xw := by
     intro z hz
-    rw [hXwdef, CFSG.mem_conjugate_iff]
+    rw [hXwdef, ComponentClassification.LiteratureLocal.mem_conjugate_iff']
     exact z2_le_str83X L1 L2 S ((Subgroup.mem_normalizer_iff.mp (hHZ2 d.hwH2) z).mp (hZ1Z2 hz))
   have hZ1I : Z1 L1 L2 S ≤ X ⊓ Xw := le_inf hZ1X hZ1Xw
   have : ((X ⊓ Xw).subgroupOf X).Normal :=
@@ -182,10 +182,10 @@ theorem str83G4_q1_commutator_mem_z1
       Subgroup.mem_inf.mpr ⟨hcX u (hQ1L huQ1), (Subgroup.mem_inf.mp h2).2⟩
     rw [hXI] at h3
     exact h3
-  obtain ⟨t, ht, htQ⟩ := IsConcreteLE.not_le_iff_exists.mp hB
+  obtain ⟨t, ht, htQ⟩ := not_le_iff_exists_mem_notMem.mp hB
   have hXwc : ∀ x ∈ Xw, ∀ y ∈ Xw, x * y = y * x := by
     intro x hx y hy
-    rw [hXwdef, CFSG.mem_conjugate_iff] at hx hy
+    rw [hXwdef, ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hx hy
     have h := hXc _ hx _ hy
     have e1 : d.w * x * d.w⁻¹ * (d.w * y * d.w⁻¹) = d.w * (x * y) * d.w⁻¹ := by group
     have e2 : d.w * y * d.w⁻¹ * (d.w * x * d.w⁻¹) = d.w * (y * x) * d.w⁻¹ := by group
@@ -301,7 +301,7 @@ theorem str83G4_eq_one_of_mem_y_inf_centralizer
     ((le_sup_right : S ≤ L1 ⊔ S).trans (sup_eq_of_S_eq hS1).le).trans hZI
   have hfZ1 : f ∈ Z1 L1 L2 S := by
     refine hA f hfY fun g hg => Subgroup.mem_centralizer_iff.mpr fun y hy => ?_
-    rw [SetLike.mem_coe, CFSG.mem_conjugate_iff] at hy
+    rw [SetLike.mem_coe, ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hy
     have h1 : Commute (g * y * g⁻¹) (g * f * g⁻¹ * f⁻¹) :=
       (Subgroup.mem_centralizer_iff.mp (hSZ1 (hXwS hy)) _ (hc g hg)).symm
     have h2 : Commute (g * y * g⁻¹) f := Subgroup.mem_centralizer_iff.mp hfC _ hy
@@ -354,7 +354,7 @@ theorem str83G4_y_inf_centralizer_eq
     simpa using hX.1.is_comm.comm (⟨x, hx⟩ : ↥X) (⟨y, hy⟩ : ↥X)
   have hXwc : ∀ x ∈ Xw, ∀ y ∈ Xw, x * y = y * x := by
     intro x hx y hy
-    rw [hXwdef, CFSG.mem_conjugate_iff] at hx hy
+    rw [hXwdef, ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hx hy
     have h := hXc _ hx _ hy
     have e1 : d.w * x * d.w⁻¹ * (d.w * y * d.w⁻¹) = d.w * (x * y) * d.w⁻¹ := by group
     have e2 : d.w * y * d.w⁻¹ * (d.w * x * d.w⁻¹) = d.w * (y * x) * d.w⁻¹ := by group

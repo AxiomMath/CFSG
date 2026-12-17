@@ -33,12 +33,12 @@ theorem isTransvOn_conj [Finite V] (hKinv : Invariant K J) {γ : GLV V} (hγ : �
     · rintro ⟨i, rfl⟩
       refine ⟨commMap s J hs1 (restrictEquiv γ⁻¹ J hγiJ i), ⟨_, rfl⟩, ?_⟩
       apply Subtype.ext
-      simp only [coe_commMap, LinearEquiv.coe_coe, coe_restrictEquiv]
+      simp only [coe_commMap, LinearEquiv.coe_toLinearMap, coe_restrictEquiv]
       simp [mul_assoc, map_sub]
     · rintro ⟨_, ⟨x, rfl⟩, rfl⟩
       refine ⟨restrictEquiv γ J hγJ x, ?_⟩
       apply Subtype.ext
-      simp only [coe_commMap, LinearEquiv.coe_coe, coe_restrictEquiv]
+      simp only [coe_commMap, LinearEquiv.coe_toLinearMap, coe_restrictEquiv]
       simp [mul_assoc, map_sub]
   rw [hrange, LinearEquiv.finrank_map_eq (restrictEquiv γ J hγJ)]
   exact hfr

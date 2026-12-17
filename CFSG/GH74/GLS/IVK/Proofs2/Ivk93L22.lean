@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Leaves2
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk95XSolv
 public import CFSG.RankThree.PartOne.AUTSL.Interface
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -16,7 +17,7 @@ theorem ivk93_l22 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f →
   intro p f hp hp2 hf
   refine ivk93_empty2_of_cfg fun J _ _ hJ x _ q₁ q₂ L₁ L₂ hc => ?_
   obtain ⟨k, _, _, hkcard, ⟨e⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hJ
+    LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hJ
   have hπ := ivk95x_isCentralQuot_of_equiv e
   obtain ⟨g, hg, hgc, -⟩ := hπ.lift_involution hc.ord
   rw [← hg] at hc

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.SuzOddCore.GraphPerms
+import Certificates.Kernel.Sporadic.OddCore.Suz2295
 
 public noncomputable section
 
@@ -29,7 +30,7 @@ theorem CTUC_Suz_automorphism_graph_data :
     (∀ c ∈ matDigits suzd2F3r64aM1Text, c = '0' ∨ c = '1' ∨ c = '2') ∧
     suzC = CFSG.Blueprint.NativeSporadic.decode 3 64 1 suzd2F3r64aM1Text ∧
     graphRecords.getD 0 [] = [0, 1, 2, 3, 4, 5] := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, h1, h2, h3⟩ := graphArrays_check
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, h1, h2, h3⟩ := CertificateChecks.KernelSpor.OddCore.facts2295
   refine ⟨rfl, rfl, rfl, rfl, rfl, suzGamma_adj, rfl, rfl, by decide, rfl, fun j hj => ?_, rfl,
     fun r hr => ⟨rep_centerFull hr, rep_centerCompact hr⟩, rfl, rfl, rfl, rep_suzOuter, rfl, h1, h2,
     h3, rfl, rfl⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AB1A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AGenRank
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,7 +22,7 @@ theorem fzc_sy2_twoCore_cases (h : Ctx0 t L S x₁ x₂ lam rho) (hK : Nat.card 
     ∀ k ∈ twoCore t, k = 1 ∨ k = t := by
   intro k hk
   rw [fzc_sy2_twoCore_eq h hK] at hk
-  exact S4A.pt_eq_one_or_of_mem_zpowers h.hyp.ord_t hk
+  exact eq_one_or_eq_of_mem_zpowers_two h.hyp.ord_t hk
 
 theorem fzc_sy2_t_sq (h : Ctx0 t L S x₁ x₂ lam rho) : t ^ 2 = 1 := by
   simpa [h.hyp.ord_t] using pow_orderOf_eq_one t
@@ -37,11 +38,6 @@ theorem fzc_sy2_t_notin_E (h : Ctx0 t L S x₁ x₂ lam rho) : t ∉ baseGrp x�
   rw [h.hyp.ord_t] at h1
   norm_num at h1
 
-theorem fzc_sy2_W_comm (h : Ctx0 t L S x₁ x₂ lam rho) :
-    ∀ a ∈ ctxW t x₁ x₂, ∀ b ∈ ctxW t x₁ x₂, a * b = b * a := by
-  intro a ha b hb
-  exact congrArg Subtype.val (isMulCommutative_iff.mp h.abelian_W ⟨a, ha⟩ ⟨b, hb⟩)
-
 theorem fzc_sy2_card_W (h : Ctx0 t L S x₁ x₂ lam rho) (hK : Nat.card (twoCore t) = 2) :
     Nat.card (ctxW t x₁ x₂) = 32 := by
   rw [S4A.pt_card_W h, hK]
@@ -49,7 +45,7 @@ theorem fzc_sy2_card_W (h : Ctx0 t L S x₁ x₂ lam rho) (hK : Nat.card (twoCor
 
 theorem fzc_sy2_W_split (h : Ctx0 t L S x₁ x₂ lam rho) (hK : Nat.card (twoCore t) = 2) :
     ∀ w ∈ ctxW t x₁ x₂, w ∈ baseGrp x₁ x₂ ∨ t * w ∈ baseGrp x₁ x₂ := by
-  have htt : t * t = 1 := S4A.t_mul_self h.hyp
+  have htt : t * t = 1 := S4B.p12a_hyp_t_sq h.hyp
   intro w hw
   obtain ⟨p, hp, b, hb, rfl⟩ := (mem_sup_iff_of_commute (S4A.pt_comm_base h)).mp hw
   rcases fzc_sy2_twoCore_cases h hK p hp with h1 | h1

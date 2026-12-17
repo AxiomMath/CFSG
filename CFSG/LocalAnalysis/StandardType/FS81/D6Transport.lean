@@ -89,9 +89,9 @@ theorem tr_commute (e : ↥K ≃* ↥Om12) {X Y : Subgroup (V12 ≃ₗ[ZMod 2] V
 theorem tr_pair (e : ↥K ≃* ↥Om12) {W X Y : Subgroup (V12 ≃ₗ[ZMod 2] V12)} (hX : X ≤ Om12)
     (hY : Y ≤ Om12) (h : LinearBlockStandardPair (ZMod 2) W X Y) :
     ∃ W' : Subgroup G, LinearBlockStandardPair (ZMod 2) W' (tr e X) (tr e Y) := by
-  have hW : W ≤ Om12 := (CFSG.StandardType.linearBlockStandardPair_eq_sup h) ▸ sup_le hX hY
+  have hW : W ≤ Om12 := (ClassicalInvolution.Asc77.T7Z.linearBlockStandardPair_range_eq_sup h) ▸ sup_le hX hY
   exact ⟨_, CFSG.ClassicalInvolution.Models.linearBlockStandardPair_map
-    (CFSG.StandardType.linearBlockStandardPair_subgroupOf Om12 hW h)
+    (ClassicalInvolution.Models.OrthogonalPairs.linearBlockStandardPair_subgroupOf Om12 hW h)
     (K.subtype.comp e.symm.toMonoidHom) (Subtype.val_injective.comp e.symm.injective)⟩
 
 @[expose] noncomputable def conjModel (e : ↥K ≃* ↥Om12) (w : G) :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4OddMu4D
 public import CFSG.ClassicalInvolution.Q3.TL4OddMu9L
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -17,16 +18,6 @@ theorem q8_facts : ∀ q : QuaternionGroup 2, q * q = QuaternionGroup.a 2 →
     (∃ p : QuaternionGroup 2, p * q * p⁻¹ = q⁻¹) ∧ ∃ p : QuaternionGroup 2, p * q ≠ q * p := by
   decide
 
-theorem q8_a_one_sq : (QuaternionGroup.a 1 : QuaternionGroup 2) * QuaternionGroup.a 1 =
-    QuaternionGroup.a 2 := by
-  decide
-
-theorem q8_a_two_sq : (QuaternionGroup.a 2 : QuaternionGroup 2) * QuaternionGroup.a 2 = 1 := by
-  decide
-
-theorem q8_a_two_ne : (QuaternionGroup.a 2 : QuaternionGroup 2) ≠ 1 := by
-  decide
-
 variable {Y : Type} [Group Y] {T : Subgroup Y} {z : Y}
 
 theorem q8_exists_sq (e : ↥T ≃* QuaternionGroup 2) (hz : IsUniqueInvolution T z) :
@@ -38,10 +29,10 @@ theorem q8_exists_sq (e : ↥T ≃* QuaternionGroup 2) (hz : IsUniqueInvolution 
   rw [h1]
   have h2 : ((e.symm (QuaternionGroup.a 2) : ↥T) : Y) * (e.symm (QuaternionGroup.a 2) : ↥T) =
       1 := by
-    rw [← Subgroup.coe_mul, ← map_mul, q8_a_two_sq, map_one, Subgroup.coe_one]
+    rw [← Subgroup.coe_mul, ← map_mul, q8_a2_sq, map_one, Subgroup.coe_one]
   rcases hz.unique _ (e.symm _).2 h2 with h3 | h3
   · exfalso
-    apply q8_a_two_ne
+    apply q8_ne
     have h4 : e.symm (QuaternionGroup.a 2) = 1 := Subtype.ext h3
     simpa using congrArg e h4
   · exact h3
@@ -53,10 +44,10 @@ theorem q8_exists_inv (e : ↥T ≃* QuaternionGroup 2) (hz : IsUniqueInvolution
   have hqq : q * q = QuaternionGroup.a 2 := by
     have hz2 : e ⟨z, hz.mem⟩ = QuaternionGroup.a 2 := by
       have h1 : e.symm (QuaternionGroup.a 2) * e.symm (QuaternionGroup.a 2) = 1 := by
-        rw [← map_mul, q8_a_two_sq, map_one]
+        rw [← map_mul, q8_a2_sq, map_one]
       rcases hz.unique _ (e.symm (QuaternionGroup.a 2)).2 (congrArg Subtype.val h1) with h3 | h3
       · exfalso
-        apply q8_a_two_ne
+        apply q8_ne
         have h4 : e.symm (QuaternionGroup.a 2) = 1 := Subtype.ext h3
         simpa using congrArg e h4
       · have h4 : e.symm (QuaternionGroup.a 2) = ⟨z, hz.mem⟩ := Subtype.ext h3

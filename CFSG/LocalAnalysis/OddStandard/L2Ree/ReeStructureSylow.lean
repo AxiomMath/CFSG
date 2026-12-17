@@ -3,6 +3,7 @@ module
 public import CFSG.Walter.Ree.Model.JTHyp
 public import CFSG.LieType.Ree.SmallReeModelSchreier
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -119,18 +120,6 @@ theorem IsReeSylow.exists_map_subtype {E₀ : Subgroup L} (h : IsReeSylow E₀) 
     rw [hN, Subgroup.card_map_of_injective L.subtype_injective, h.card_normalizer]
 
 end Embedding
-
-theorem exists_le_map_conj_of_sylow {W : Type*} [Group W] [Finite W] (S : Sylow 2 W)
-    {P : Subgroup W} (hP : IsPGroup 2 P) :
-    ∃ g : W, P ≤ (S : Subgroup W).map (MulAut.conj g).toMonoidHom := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := hP.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq W S Q
-  refine ⟨g, fun x hx => ?_⟩
-  have hxQ : x ∈ ((g • S : Sylow 2 W) : Subgroup W) := by rw [hg]; exact hQ hx
-  rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def] at hxQ
-  obtain ⟨s, hs, rfl⟩ := hxQ
-  exact ⟨s, hs, rfl⟩
 
 
 section Ree

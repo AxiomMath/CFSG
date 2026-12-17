@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.KGroups.NativeChecks
+import CFSG.Shared.Monster.B.Co2.PermArr_2
 
 public section
 

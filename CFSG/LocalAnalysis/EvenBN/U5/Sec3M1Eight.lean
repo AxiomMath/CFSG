@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.GMS.LocalSelection
 public import CFSG.LocalAnalysis.EvenBN.GMSK.LayerRankOne
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3M1Seven
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -64,18 +66,6 @@ end Components
 
 section Products
 
-theorem not_isSimpleGroup_prod {G₁ G₂ : Type*} [Group G₁] [Group G₂] [Nontrivial G₁]
-    [Nontrivial G₂] : ¬ IsSimpleGroup (G₁ × G₂) := by
-  intro hs
-  obtain ⟨g₁, hg₁⟩ := exists_ne (1 : G₁)
-  obtain ⟨g₂, hg₂⟩ := exists_ne (1 : G₂)
-  rcases (MonoidHom.normal_ker (MonoidHom.snd G₁ G₂)).eq_bot_or_eq_top with h1 | h1
-  · have : ((g₁, 1) : G₁ × G₂) ∈ (MonoidHom.snd G₁ G₂).ker := MonoidHom.mem_ker.2 rfl
-    rw [h1, mem_bot] at this
-    exact hg₁ (congrArg Prod.fst this)
-  · have : ((1, g₂) : G₁ × G₂) ∈ (MonoidHom.snd G₁ G₂).ker := by rw [h1]; exact mem_top _
-    exact hg₂ (MonoidHom.mem_ker.1 this)
-
 end Products
 
 namespace LocalSetting
@@ -134,7 +124,7 @@ theorem layer_selection_four
     exact (isEmpty_mulEquiv_sl2_prod (k := k) (by norm_num) hk₂').false (ψ₂.symm.trans ψ₁)
   have := h.isSimpleGroup
   have hAna : ∃ x y : A, x * y ≠ y * x := by
-    obtain ⟨x, y, hxy⟩ := GMSK.sl2_exists_mul_ne (K := k)
+    obtain ⟨x, y, hxy⟩ := exists_mul_ne_SL_two (k := k)
     exact ⟨φ.symm x, φ.symm y, fun e => hxy (by simpa using congrArg φ e)⟩
   have : Nontrivial A := by
     obtain ⟨x, y, hxy⟩ := hAna
@@ -228,7 +218,7 @@ theorem layer_selection_four
         have hset : {K : Subgroup H | IsComponentOf K ⊤ ∧ K ≤ normalClosure (V : Set H)} =
             {K : Subgroup H | IsComponentOf K ⊤} := by
           ext K
-          exact ⟨fun hK => hK.1, fun hK => ⟨hK, hNV ▸ le_layer_of_isComponentOf hK⟩⟩
+          exact ⟨fun hK => hK.1, fun hK => ⟨hK, hNV ▸ AGLEmbedding.le_layer_of_isComponentOf hK⟩⟩
         rw [hset, ← layer_eq_sSup, hNV]
       exact h.alternative_two S hVS hE' htype hmemV hKc rfl
     ·

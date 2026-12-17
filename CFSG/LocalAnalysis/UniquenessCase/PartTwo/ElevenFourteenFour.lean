@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qm
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ElevenFourteenCyclic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ElevenFourteenFrattini
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,7 +23,7 @@ theorem inCalV1_of_noncyclic_quotient (D : Data G) (h61 : UC6.R6_1 D) {p : ℕ} 
   have : Fact p.Prime := ⟨(D.sig_prime p hp).1⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hKM : D.M ⊓ centralizer (V : Set G) ≤ D.M := inf_le_left
-  have hMK := uc22p22nc_le_normalizer_inf_centralizer hV.2.2.1
+  have hMK := normalizer_inf_centralizer hV.2.2.1
   have hS : IsSylowOf 2 (D.T ⊓ centralizer (V : Set G)) (D.M ⊓ centralizer (V : Set G)) := by
     have h := D.sylowM.inf_of_le_normalizer hKM hMK
     rwa [← inf_assoc, inf_eq_left.2 D.sylowM.le] at h
@@ -52,7 +53,7 @@ theorem eleven_four_one_of_sig (D : Data G) (h61 : UC6.R6_1 D) {V₀ V : Subgrou
     obtain ⟨hV₀, -, -⟩ := hcase.resolve_left hbot
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have h8 : 8 ≤ Nat.card V₀ := by
-      obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (uc22p22e_isPGroup_of_elem hV₀.2.2.2)
+      obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hV₀.2.2.2)
       rw [hm] at h4 ⊢
       by_contra h8
       apply h4

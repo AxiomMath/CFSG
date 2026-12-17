@@ -11,6 +11,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2PerfectOfCard
 public import CFSG.ClassicalGroups.Orthogonal.FiveDimensionalSylow
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2InnerAction
 import all CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2InnerAction
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public noncomputable section
 

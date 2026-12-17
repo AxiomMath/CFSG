@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiC1NextStab
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -83,7 +85,7 @@ theorem normalizer_le_normalizer_nextU :
 theorem card_nextU : Nat.card (H.nextU E) = 2 * (2 ^ f) ^ (k + 1 + 3) := by
   have h1 : Nat.card (H.nextU E) = Nat.card (E.comap H.perm) :=
     Subgroup.card_map_of_injective (normalizer (U : Set G)).subtype_injective
-  have h2 := card_eq_card_map_mul_card_ker_of_ker_le H.perm (S := E.comap H.perm)
+  have h2 := card_eq_card_map_mul_card_ker_of_ker_le H.perm (H := E.comap H.perm)
     (fun n hn => by rw [mem_comap, (MonoidHom.mem_ker).mp hn]; exact one_mem E)
   rw [map_comap_eq_self hE.le] at h2
   have hker : Nat.card H.perm.ker = Nat.card U := by
@@ -168,7 +170,7 @@ theorem conj_t_not_mem_of_mem_nextU {x : G} (hx : x ∈ H.nextU E) (hxU : x ∉ 
     mem_normalizer_of_forall_inv_mul_mul_mem fun b hb => by
       rw [H.stage.t_inv, ← H.stage.t_comm (szA₁_le _ hb), mul_assoc, H.stage.t_mul_self, mul_one]
       exact hb
-  rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers H.stage.t_mul_self htN hA with
+  rcases diag_mem_sup_zpowers H.stage.t_mul_self htN hA with
     h1 | h1
   · exact H.stage.conj_not_mem_U₁ x (H.stage.V_le_U₁ (H.stage.le h1))
   · apply hxU

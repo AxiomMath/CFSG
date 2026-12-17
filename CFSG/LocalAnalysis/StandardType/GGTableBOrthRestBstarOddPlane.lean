@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestOddLayer
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -77,11 +78,6 @@ section Plane
 variable {K : Type} [Field K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
   {Q : QuadraticForm K V}
 
-omit [CharP K 2] in
-theorem polar_map {s : V ≃ₗ[K] V} (hsQ : ∀ v, Q (s v) = Q v) (u v : V) :
-    QuadraticMap.polar Q (s u) (s v) = QuadraticMap.polar Q u v := by
-  simp only [QuadraticMap.polar, ← map_add, hsQ]
-
 theorem polar_eq_of_sq {s : V ≃ₗ[K] V} (hsQ : ∀ v, Q (s v) = Q v) {τ : K} (hτ : τ ≠ 0) {z : V}
     (hz : s (s z) = τ • s z + z) : QuadraticMap.polar Q z (s z) = τ * Q z := by
   have h2K : (2 : K) = 0 := CharTwo.two_eq_zero
@@ -112,7 +108,7 @@ theorem plane_facts {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hK1 : ∀ c : K, c
     rw [h, finrank_bot] at hW
     exact absurd hW (by norm_num)
   obtain ⟨w, hwW, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hWne
-  have hself : ∀ u, QuadraticMap.polar Q u u = 0 := fun u => OrthRestOdd.polar_self_eq_zero Q u
+  have hself : ∀ u, QuadraticMap.polar Q u u = 0 := fun u => rckFlagOm_polar_self Q u
   have hB : ∀ v ∈ W, v ≠ 0 → QuadraticMap.polar Q v (s v) ≠ 0 := by
     intro v hvW hv0 h0
     have hspan := mem_span_of_finrank_two hW hvW (hsW v hvW) (indep_of_ne hsp hK1 (hfpf v hvW hv0))

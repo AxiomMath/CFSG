@@ -9,6 +9,10 @@ public import Certificates.Kernel.J4Q.D2A8
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4D4Native
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4D4Wit
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Certificates.Kernel.J4Q.VOrbBFS
 
 public section
 
@@ -99,20 +103,6 @@ theorem anyLK_eq (f : Nat → Bool) : ∀ l : List Nat, anyLK f l = l.any f
     change orB (f x) (anyLK f l) = _
     rw [orB_eq'', anyLK_eq f l, List.any_cons]
 
-theorem all_congr_mem {α : Type} {f g : α → Bool} : ∀ {l : List α}, (∀ x ∈ l, f x = g x) →
-    l.all f = l.all g
-  | [], _ => rfl
-  | x :: l, h => by
-    rw [List.all_cons, List.all_cons, h x List.mem_cons_self,
-      all_congr_mem fun y hy => h y (List.mem_cons_of_mem _ hy)]
-
-theorem any_congr_mem4 {α : Type} {f g : α → Bool} : ∀ {l : List α}, (∀ x ∈ l, f x = g x) →
-    l.any f = l.any g
-  | [], _ => rfl
-  | x :: l, h => by
-    rw [List.any_cons, List.any_cons, h x List.mem_cons_self,
-      any_congr_mem4 fun y hy => h y (List.mem_cons_of_mem _ hy)]
-
 theorem all_map_v2N {l : List V2} {g : Nat → Bool} : l.all (fun u => g (v2N u)) = (l.map v2N).all g := by
   rw [List.all_map]
   rfl
@@ -157,7 +147,7 @@ theorem d4pts_k : eqLK (List.eraseDups xPV) XPTS = true := by quickRfl
 
 theorem d4pts_map : d4Pts.map v2N = XPTS := by
   unfold d4Pts
-  rw [← eraseDups_map_inj (f := v2N) _ x0Pts (le_refl _) (fun a _ b _ h => v2N_inj h), pts_map]
+  rw [← eraseDups_map_inj (f := v2N) _ x0Pts (le_refl _) (fun a _ b _ h => CFSG.KC.J4Q.v2N_inj h), pts_map]
   exact eqLK_spec d4pts_k
 
 theorem d4pts_wf : ∀ p ∈ d4Pts, p.wf = true := fun p hp =>
@@ -205,7 +195,7 @@ theorem stab_eq {i : Nat} (hR : RepEnc i) (hr : (d4Reps[i]!).wf = true) {k : Nat
     (d4Us (d4Reps[i]!) (wR (invWord (d4El (d4Words.getD i []))))).all (d4Fix k) =
       allLK (fixK k) (d4UL i) := by
   obtain ⟨hw, hm⟩ := us_map hr hR.hPi
-  rw [all_congr_mem fun u hu => fix_eq (hw u hu) hk, all_map_v2N, hm, ← hR.hr, hR.hu, allLK_eq]
+  rw [CFSG.mkAll_congr fun u hu => fix_eq (hw u hu) hk, all_map_v2N, hm, ← hR.hr, hR.hu, allLK_eq]
 
 private theorem map_v2N_frApply {T : Array V2} {G : Nat}
     (hT : ∀ x : V2, x.wf = true → v2N (frApply T x) = vecJ rm (v2N x) G) (xs : List V2)
@@ -224,7 +214,7 @@ theorem pts_eq {i : Nat} (hR : RepEnc i) {k : Nat} (hk : k < 2048) :
   have hm : (d4Pts.map (frApply (frTable (wR (invWord (d4El (d4Words.getD i []))))))).map v2N = d4FL i := by
     rw [map_v2N_frApply (fun x hx => v2N_frApply hK hR.hPi.1 hx) d4Pts d4pts_wf, hR.hPi.2,
       d4pts_map, ← hR.hf, smapK_eq]
-  rw [any_congr_mem4 fun u hu => fix_eq (hw u hu) hk, any_map_v2N, hm, anyLK_eq]
+  rw [CFSG.any_congr_mem4 fun u hu => fix_eq (hw u hu) hk, any_map_v2N, hm, anyLK_eq]
 
 theorem sub_enc {T0 T1 T2 T3 : Array V2} {t0 t1 t2 t3 : Nat} (h0 : WfA T0 ∧ encR T0 = t0)
     (h1 : WfA T1 ∧ encR T1 = t1) (h2 : WfA T2 ∧ encR T2 = t2) (h3 : WfA T3 ∧ encR T3 = t3) (m : Nat) :
@@ -279,7 +269,7 @@ theorem conj_of {T0 T1 T2 T3 : Array V2} {t0 t1 t2 t3 : Nat} (h0 : WfA T0 ∧ en
   · refine List.all_eq_true.2 fun m hm => List.all_eq_true.2 fun g hg => ?_
     have hm' := List.mem_range.1 hm
     have hg' := List.mem_range.1 hg
-    have hx : Nat.xor m (Nat.pow 2 g) < 16 := xor_lt16 hm' (pow2_lt16 hg')
+    have hx : Nat.xor m (Nat.pow 2 g) < 16 := CFSG.xor_lt_sixteen hm' (pow2_lt16 hg')
     refine List.any_eq_true.2 ⟨_, hmem _ hx, ?_⟩
     have k := allR_spec (allR_spec c2 m hm') g hg'
     beta_reduce at k
@@ -291,7 +281,7 @@ theorem conj_of {T0 T1 T2 T3 : Array V2} {t0 t1 t2 t3 : Nat} (h0 : WfA T0 ∧ en
     have k := allR_spec c3 m hm'
     beta_reduce at k
     rw [andB_eq, Bool.and_eq_true] at k
-    have hx := lt_of_blt k.1
+    have hx := CFSG.lt_of_blt k.1
     refine List.any_eq_true.2 ⟨_, hmem _ hx, ?_⟩
     have k2 := k.2
     rw [sk_get t0 t1 t2 t3 hx] at k2
@@ -321,7 +311,7 @@ theorem rest_of (hR : ∀ i < 30, d4RepK i = true) {t i k : Nat} (hkey : getN 0 
     change getN 0 D4H t % 2048 = k
     omega
   have hi : i < 30 := by
-    have := lt_of_blt hb
+    have := CFSG.lt_of_blt hb
     omega
   rw [e1, e2] at hr
   have hE := repEnc_of (hR i hi)
@@ -339,8 +329,8 @@ theorem rest_of (hR : ∀ i < 30, d4RepK i = true) {t i k : Nat} (hkey : getN 0 
   obtain ⟨hw, hj, hn, hc⟩ := hr
   have hw' := of_decide_eq_true hw
   rw [hw']
-  have hj' := lt_of_blt hj
-  have hn' := lt_of_blt hn
+  have hj' := CFSG.lt_of_blt hj
+  have hn' := CFSG.lt_of_blt hn
   obtain ⟨-, hmap, hwf⟩ := x0Orb_ok
   simp only [Bool.and_eq_true, decide_eq_true_eq]
   exact ⟨⟨hj', hn'⟩, conj_of hT hT1 hT2 hT3 (es_enc hj') (mats_get hmap hwf hn') hc⟩
@@ -353,7 +343,7 @@ theorem rep_of (hR : ∀ i < 30, d4RepK i = true) (hL : ∀ i < 30, ∀ k < 2048
   dsimp only
   simp only [Bool.and_eq_true]
   refine ⟨⟨⟨⟨hwf i hi, wf_bool hE.hP.1⟩, wf_bool hE.hPi.1⟩, ?_⟩, ?_⟩
-  · rw [beq_v2N, v2N_frApply hK hE.hP.1 rootV_wf', hE.hP.2, hE.hroot, hE.hr]
+  · rw [beq_v2N, v2N_frApply hK hE.hP.1 rootV_wf, hE.hP.2, hE.hroot, hE.hr]
     exact Nat.beq_refl _
   · unfold d4Estab
     rw [List.all_filter]
@@ -385,8 +375,6 @@ theorem cells_of (h : ∀ t < 240, d4LK t = true) : ∀ i < 30, ∀ k < 2048, d4
   beta_reduce at h1
   rw [e1, e2] at h1
   exact h1
-
-theorem reps_wf : ∀ i < 30, (d4Reps[i]!).wf = true := by decide
 
 theorem d4_of (hR : ∀ i < 30, d4RepK i = true) (hL : ∀ i < 30, ∀ k < 2048, d4CellK i k = true)
     (hH : ∀ t < 112, d4HK t = true) (hwf : ∀ i < 30, (d4Reps[i]!).wf = true) :

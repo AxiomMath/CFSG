@@ -39,16 +39,6 @@ theorem ruInvK_sound {A0 A1 AI0 AI1 C0 C1 CI0 CI1 kS BP nx P : Nat}
   RuInvGen.inst (ruInvK_sound_gen ru4060Text) hA0 hA1 hpA0 hpA1 hslot hi0 hi1 hz hw1 hw2 hw3 hw4 hconj
     hreach hhash hkeys hb hp hl hc hcov
 
-theorem forall_of_blocks {f : Nat → Bool} {K Q : Nat}
-    (h : ∀ q < Q, allN K (fun d => f (Nat.add (Nat.mul K q) d)) = true) :
-    ∀ j < K * Q, f j = true := by
-  intro j hj
-  have hK : 0 < K := Nat.pos_of_ne_zero (by rintro rfl; simp at hj)
-  have hq : j / K < Q := (Nat.div_lt_iff_lt_mul hK).2 (by rwa [Nat.mul_comm] at hj)
-  have hd : j % K < K := Nat.mod_lt j hK
-  have := CFSG.KS.allN_spec (h (j / K) hq) (j % K) hd
-  rwa [show Nat.add (Nat.mul K (j / K)) (j % K) = j from Nat.div_add_mod j K] at this
-
 end CFSG.KC.Misc.RuInv
 
 end

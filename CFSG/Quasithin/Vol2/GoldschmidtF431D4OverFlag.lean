@@ -1,7 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4Lines
-public import Certificates.Certificate4238
+import Certificates.Kernel.S63K.L4234
+import Certificates.Kernel.S63K.O4238
+public import Certificates.Data.D4HexOverCheck
 
 public section
 
@@ -19,7 +21,7 @@ theorem lineIdx_parts :
     ∀ j < 8, ∀ l < 2457, lineIndex.getD (imgKey j l) 0 < 2457 ∧
       lineKey (lnPt (lineIndex.getD (imgKey j l) 0) 0) (lnPt (lineIndex.getD (imgKey j l) 0) 1)
         (lnPt (lineIndex.getD (imgKey j l) 0) 2) = imgKey j l := by
-  have h := lineCheck_true
+  have h := CertificateChecks.KernelS63.L4234.line_parts
   simp only [lineCheck, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨h0, h1⟩, h2⟩, h3⟩, h4⟩ := h
   refine ⟨fun l hl => ?_, fun j hj l hl => ?_⟩
@@ -252,7 +254,7 @@ end Words
 section Check
 
 theorem overCheck_parts : ovFlagCheck = true ∧ ovUCheck = true ∧ ovZetaCheck = true := by
-  have h := (Certificates.certificate4238 : overCheck = true)
+  have h := (CertificateChecks.KernelS63.O4238.c4238 : overCheck = true)
   simp only [overCheck, Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 

@@ -8,6 +8,9 @@ public import CFSG.RankThree.PartTwo.Sec11.KS11LieProofSylow
 public import CFSG.CGT.PushingUpLit.Glue.BlockInX
 public import CFSG.RankThree.PartTwo.KFacts.KP4
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+import CFSG.Mathlib.Algebra.Group.End.PermSixPowNine
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -32,26 +35,6 @@ theorem noType424At3_of_isSolvable_centralizer {S : Type} [Group S] [Finite S]
   intro s hs
   rw [Item424Res2.fixSub_conj_eq_centralizer_singleton]
   exact not_hasType424_of_isSolvable (h s hs)
-
-theorem aschbacherSolvableCore_eq_bot_of_simple {X : Type} [Group X] [IsSimpleGroup X]
-    (hns : ¬ Group.IsSolvable X) : aschbacherSolvableCore 3 X = ⊥ := by
-  have hR : CFSG.solvableRadical X = ⊥ := by
-    refine le_bot_iff.mp (sSup_le ?_)
-    rintro N ⟨hN, hsol⟩
-    have := hN
-    rcases Subgroup.Normal.eq_bot_or_eq_top N with h | h
-    · exact le_of_eq h
-    · exfalso
-      apply hns
-      rw [h] at hsol
-      exact Group.isSolvable_of_surjective (f := (⊤ : Subgroup X).subtype)
-        (fun x => ⟨⟨x, Subgroup.mem_top x⟩, rfl⟩)
-  unfold aschbacherSolvableCore inSubgroup
-  rw [hR]
-  rw [eq_bot_iff]
-  rintro _ ⟨y, -, rfl⟩
-  have : y = 1 := Subsingleton.elim _ _
-  simp [this]
 
 theorem not_isType424_quot_of_subsingleton {X : Type} [Group X] [Subsingleton X] :
     ¬ IsType424 (X ⧸ aschbacherSolvableCore 3 X) := fun h => by
@@ -91,11 +74,6 @@ theorem not_hasType424_of_normal_simple {C : Type} [Group C] [Finite C] (E : Sub
     exact hT (isType424_of_mulEquiv
       (((QuotientGroup.quotientMulEquivOfEq hcore).trans QuotientGroup.quotientBot).symm) hT')
 
-set_option maxRecDepth 100000 in
-theorem perm_six_pow_nine_imp_pow_three :
-    ∀ g : Equiv.Perm (Fin 6), g ^ 9 = 1 → g ^ 3 = 1 := by
-  decide
-
 theorem alt_six_orderOf_ne_nine (g : alternatingGroup (Fin 6)) : orderOf g ≠ 9 := by
   intro h
   have hg9 : g ^ 9 = 1 := by
@@ -105,17 +83,13 @@ theorem alt_six_orderOf_ne_nine (g : alternatingGroup (Fin 6)) : orderOf g ≠ 9
     rw [← Subgroup.coe_pow, hg9, Subgroup.coe_one]
   have hg3 : g ^ 3 = 1 := by
     apply Subtype.ext
-    rw [Subgroup.coe_pow, perm_six_pow_nine_imp_pow_three _ hperm9, Subgroup.coe_one]
+    rw [Subgroup.coe_pow, perm_six_pow_nine _ hperm9, Subgroup.coe_one]
   have hdvd : orderOf g ∣ 3 := orderOf_dvd_of_pow_eq_one hg3
   rw [h] at hdvd
   omega
 
-theorem nat_card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
 theorem alt_six_sylow_three_card (P : Sylow 3 (alternatingGroup (Fin 6))) : Nat.card P = 9 := by
-  rw [Sylow.card_eq_multiplicity, nat_card_alt_six]
+  rw [Sylow.card_eq_multiplicity, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hf : Nat.factorization 360 3 = 2 := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     rw [Nat.factorization_def _ Nat.prime_three,
@@ -157,14 +131,6 @@ theorem noType424At3_M22 :
     (p := 2) (q := 3) (a := 2) (b := 2) Nat.prime_two Nat.prime_three (by norm_num)
     (by rw [← Nat.card_eq_fintype_card, hcard]; norm_num)
 
-theorem two_le_sum_of_mem_two {m : Multiset ℕ} {a b : ℕ} (ha : a ∈ m) (hb : b ∈ m)
-    (hab : a ≠ b) : a + b ≤ m.sum := by
-  obtain ⟨s, rfl⟩ := Multiset.exists_cons_of_mem ha
-  have hb' : b ∈ s := (Multiset.mem_cons.1 hb).resolve_left (Ne.symm hab)
-  obtain ⟨t, rfl⟩ := Multiset.exists_cons_of_mem hb'
-  simp only [Multiset.sum_cons]
-  omega
-
 theorem perm_le_seven_orderOf_ne_three_mul {k : ℕ} (hk : k ≤ 7) (σ : Equiv.Perm (Fin k)) {p : ℕ}
     (hpr : p = 5 ∨ p = 7) (h : orderOf σ = 3 * p) : False := by
   have hl := Equiv.Perm.lcm_cycleType σ
@@ -200,7 +166,7 @@ theorem perm_le_seven_orderOf_ne_three_mul {k : ℕ} (hk : k ≤ 7) (σ : Equiv.
     have := Nat.le_of_dvd hp0 hdv
     omega
   have hne : 3 ≠ p := by rcases hpr with rfl | rfl <;> norm_num
-  have hsum := two_le_sum_of_mem_two h3_in hp_in hne
+  have hsum := add_le_sum_of_ne h3_in hp_in hne
   omega
 
 theorem alt_le_seven_orderOf_ne_three_mul {n : ℕ} (hn : n ≤ 7) (x : alternatingGroup (Fin n))

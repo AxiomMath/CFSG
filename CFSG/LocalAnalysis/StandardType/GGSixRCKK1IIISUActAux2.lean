@@ -47,7 +47,7 @@ theorem rckSUc_mem_herm {M : Matrix (Fin 2) (Fin 2) SUF} :
     · change SUσ (rckSUc_alpha (v 0)) = rckSUc_alpha (v 0)
       rw [rckSUc_sigma_alpha]
     · change SUσ (SUσ (rckSUc_beta v)) = rckSUc_beta v
-      rw [rckSUc_sigma_involutive]
+      rw [su_sigma_involutive]
     · change SUσ (rckSUc_beta v) = SUσ (rckSUc_beta v)
       rfl
     · change SUσ (rckSUc_alpha (v 3)) = rckSUc_alpha (v 3)
@@ -125,7 +125,7 @@ theorem rckSUc_A_equiv_apply (v : Fin 4 → ZMod 2) : rckSUc_A_equiv v = rckSUc_
 
 theorem rckSUc_tau_sigma_comm (τ : SUF ≃+* SUF) (x : SUF) :
     τ (SUσ x) = SUσ (τ x) := by
-  rw [rckSUc_sigma_apply, rckSUc_sigma_apply, map_pow]
+  rw [su_sigma_apply, su_sigma_apply, map_pow]
 
 theorem rckSUc_conjTr_map_tau (τ : SUF ≃+* SUF) {M : Matrix (Fin 2) (Fin 2) SUF}
     (hM : conjTr SUσ M = M) : conjTr SUσ (M.map τ) = M.map τ := by
@@ -157,7 +157,7 @@ theorem rckSUc_phi_herm (hk : 4 ≤ k) (B : Matrix (Fin k) (Fin k) SUF)
     rckSUc_phi hk B τ M ∈ rckSUc_herm := by
   rw [rckSUc_mem_herm] at hM ⊢
   rw [rckSUc_phi_apply, conjTr_mul, conjTr_mul, rckSUc_gstar,
-    conjTr_conjTr rckSUc_sigma_involutive, rckSUc_conjTr_map_tau τ hM]
+    LieType.SeitzGeneration.SUPair.conjTr_conjTr su_sigma_involutive, rckSUc_conjTr_map_tau τ hM]
   simp only [Matrix.mul_assoc]
 
 @[expose] noncomputable def rckSUc_conjLin (hk : 4 ≤ k) (B : Matrix (Fin k) (Fin k) SUF)

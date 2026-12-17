@@ -124,11 +124,11 @@ private theorem exists_conjAut_swap_permAut {G : Type} [Group G] {p n : ℕ}
     simp [inv_inv]
   have hσinv : (SpCoord.permAut (p := p) σ)⁻¹ = SpCoord.permAut σ⁻¹ := by
     have h1 : SpCoord.permAut (p := p) σ * SpCoord.permAut σ⁻¹ = 1 := by
-      rw [← SpCoord.permAut_mul', mul_inv_cancel, SpCoord.permAut_one']
+      rw [← ggWTEven_permAut_mul, mul_inv_cancel, SpCoord.permAut_one']
     exact eq_inv_of_mul_eq_one_right h1
   refine ⟨hg, ?_⟩
   rw [ggConjAut_mul hhk hki, ggConjAut_mul hh hk, map_mul, map_mul, hσ, hkτ,
-    hginv, map_inv, hσ, hσinv, ← SpCoord.permAut_mul', ← SpCoord.permAut_mul']
+    hginv, map_inv, hσ, hσinv, ← ggWTEven_permAut_mul, ← ggWTEven_permAut_mul]
   congr 1
   exact (Equiv.swap_apply_apply σ c d).symm
 
@@ -396,7 +396,7 @@ private theorem exists_mem_range_swap_conj {G : Type} [Group G] {p s : ℕ}
     refine Subgroup.mem_map.mpr ⟨k, hkK, ?_⟩
     simpa using MulAut.conj_apply (g := g₁ * g₁) k
   have hg₂τ : MulAut.congr eta (ggConjAut Bs hg₂N) = SpCoord.permAut (ρ * ρ) := by
-    rw [ggConjAut_mul hg₁N hg₁N, map_mul, hg₁τ, ← SpCoord.permAut_mul']
+    rw [ggConjAut_mul hg₁N hg₁N, map_mul, hg₁τ, ← ggWTEven_permAut_mul]
   obtain ⟨hg, hgτ⟩ := exists_conjAut_swap_permAut hg₂N hkN hg₂τ hkτ
   have hc' : (ρ * ρ) c₀ = c := by
     dsimp only [c₀]

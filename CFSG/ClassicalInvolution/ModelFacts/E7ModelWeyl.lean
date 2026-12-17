@@ -67,8 +67,8 @@ theorem rootTorusSL2_eq_thetaDiag {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoo
   congr 1
   funext i
   have h1 := rootChar_signTuple_eq (K := F) hβ (isRoot_single .E7 i) ha
-  rw [CFSG.ClassicalInvolution.Balance.rootChar_single_eq] at h1
-  rw [h1, iform_self_isRoot_E7 hβ]
+  rw [RankThree.PartOne.KE.CTTorus.rootChar_single] at h1
+  rw [h1, HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 hβ]
   simp only [thetaDiag]
   congr 1
   omega
@@ -179,7 +179,7 @@ section PairL
 theorem iform_reflect (i : Fin (Tag.rank .E7)) (u v : V7) :
     iform (reflect .E7 i u) (reflect .E7 i v) = iform u v := by
   rw [← CFSG.LieType.Chevalley.simple_smul, ← CFSG.LieType.Chevalley.simple_smul,
-    iform_smul_smul]
+    CFSG.LieType.Chevalley.iform_smul]
 
 theorem iform_wordAct (ω : List ℕ) (u v : V7) : iform (wordAct ω u) (wordAct ω v) = iform u v := by
   induction ω generalizing u v with
@@ -245,7 +245,7 @@ theorem linearPair_of_roots {α β : V7} (hα : IsRoot .E7 α) (hβ : IsRoot .E7
   have e2 : conjSub (k⁻¹ * m) (rankOne (e7Datum F).rootGroup (2 : Fin 7)) =
       stdRankOne (e7Datum F) β := by
     rw [conjSub_mul, hm2, ← hk2, conjSub_inv_conjSub]
-  have h3 := linearBlockStandardPair_map_conj hW (k⁻¹ * m)
+  have h3 := StandardType.ggLinearBlockPair_map_conj hW (k⁻¹ * m)
   change CFSG.ClassicalInvolution.WeakCT.LinearBlockStandardPair F _ (conjSub _ _) (conjSub _ _)
     at h3
   rw [e1, e2] at h3

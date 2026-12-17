@@ -40,6 +40,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -101,15 +103,6 @@ theorem mem_centralizer_of_kleinFour {E : Subgroup G} (hE : IsKleinFour E) {x : 
   have := key ⟨h, hh⟩
   calc h * x = x * h * x⁻¹ * x := by rw [this]
     _ = x * h := by group
-
-theorem kleinFour_mul_comm {P : Subgroup G} (hP : IsKleinFour P) {p q : G} (hp : p ∈ P)
-    (hq : q ∈ P) : p * q = q * p :=
-  congrArg Subtype.val (isMulCommutative_iff.mp (@IsKleinFour.isMulCommutative P _ hP) ⟨p, hp⟩
-    ⟨q, hq⟩)
-
-theorem kleinFour_sq {P : Subgroup G} (hP : IsKleinFour P) {p : G} (hp : p ∈ P) : p ^ 2 = 1 := by
-  rw [sq]
-  exact congrArg Subtype.val (@IsKleinFour.mul_self P _ hP ⟨p, hp⟩)
 
 theorem commute_of_le_centralizer {P Q : Subgroup G} (h : P ≤ Subgroup.centralizer (Q : Set G))
     {p q : G} (hp : p ∈ P) (hq : q ∈ Q) : Commute p q :=
@@ -211,7 +204,7 @@ theorem elemEight_of_involutions [Finite G] {z₁ z₂ z₃ : G} (h₁ : z₁ ^ 
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
     exact (h₁₂.zpow_left k).eq
   obtain ⟨hc₂, hsq₂, hcard₂⟩ :=
-    sup_zpowers_involution (isMulCommutative_zpowers z₁) hsq₁ hz₂ h₂ hcomm₂
+    sup_zpowers_involution (Subgroup.zpowers_isMulCommutative z₁) hsq₁ hz₂ h₂ hcomm₂
   have hcomm₃ : ∀ h ∈ Subgroup.zpowers z₁ ⊔ Subgroup.zpowers z₂, h * z₃ = z₃ * h := by
     intro h hh
     have hle : Subgroup.zpowers z₁ ⊔ Subgroup.zpowers z₂ ≤ Subgroup.centralizer {z₃} :=
@@ -377,7 +370,7 @@ theorem false_of_two_kleinFour [Finite G] {r : ℕ} [Fact r.Prime] (hr2 : r ≠ 
     have h4 := hP'.card_four
     rw [← heq, Nat.card_zpowers, orderOf_eq_prime hs2 hs1] at h4
     exact absurd h4 (by norm_num)
-  obtain ⟨s', hs'P', hs'⟩ := IsConcreteLE.exists_of_lt hzs
+  obtain ⟨s', hs'P', hs'⟩ := exists_mem_notMem_of_lt hzs
   have hsP : s ∉ P := fun hs => hs1 (hdisj s hs hsP')
   have hsPc : ∀ p ∈ P, p * s = s * p := fun p hp => (commute_of_le_centralizer hPP' hp hsP').eq
   obtain ⟨hFc, hF2, hF8⟩ := sup_zpowers_involution

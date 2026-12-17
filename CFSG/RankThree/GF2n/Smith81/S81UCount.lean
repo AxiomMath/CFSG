@@ -59,6 +59,6 @@ theorem smith216ECountE3U_of_inputs
     calc g * y * m * z * (g * y * m)⁻¹ = g * y * (m * z * m⁻¹) * y⁻¹ * g⁻¹ := by group
       _ = g * y * (y⁻¹ * a * y) * y⁻¹ * g⁻¹ := by rw [hm]
       _ = g * a * g⁻¹ := by group
-  · rwa [hy, card_conjSubgroup] at hScard
+  · rwa [hy, Stroth80.natCard_conjSubgroup] at hScard
 
 end CFSG.RankThree.GF2n.Smith81

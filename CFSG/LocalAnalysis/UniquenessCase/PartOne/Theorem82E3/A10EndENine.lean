@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10EndKeySet
 import CFSG.GroupTheory.CardMapInfKer
 import CFSG.GroupTheory.PGroup.CardCoprime
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma123a
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -64,7 +65,7 @@ theorem mem_eNine_iff {x : Perm (Fin 10)} :
   rfl
 
 theorem support_card_of_mem_eNine {x : Perm (Fin 10)} (hx : x ∈ eNine) (h1 : x ≠ 1) :
-    x.support.card = 9 := by
+    x.supportFinset.card = 9 := by
   obtain ⟨i, j, hx⟩ := mem_eNine_iff.mp hx
   subst hx
   fin_cases i <;> fin_cases j <;>
@@ -115,7 +116,7 @@ theorem eNine_le_alternatingGroup : eNine ≤ alternatingGroup (Fin 10) := by
   · exact Perm.mem_alternatingGroup.mpr sign_pw
 
 theorem cycleType_eq_replicate_three {x : Perm (Fin 10)} (h3 : x ^ 3 = 1) (h1 : x ≠ 1)
-    (hs : x.support.card = 9) : x.cycleType = Multiset.replicate 3 3 := by
+    (hs : x.supportFinset.card = 9) : x.cycleType = Multiset.replicate 3 3 := by
   have hord : orderOf x = 3 := orderOf_eq_prime h3 h1
   obtain ⟨n, hn⟩ := Equiv.Perm.cycleType_prime_order (hord ▸ Nat.prime_three)
   rw [hord] at hn
@@ -200,7 +201,7 @@ theorem Ynine_map : F.Ynine.map F.phiL = A10Perm.eNine :=
 
 theorem deg_zpowers_of_mem_Ynine {x : ↥c.L} (hx : x ∈ F.Ynine)
     (hx1 : F.phiL x ≠ 1) : F.deg (Subgroup.zpowers (x : G)) = 9 := by
-  have hsupp : (F.phiL x).support.card = 9 :=
+  have hsupp : (F.phiL x).supportFinset.card = 9 :=
     A10Perm.support_card_of_mem_eNine hx hx1
   rw [F.deg_zpowers_eq x.2, ← F.phiL_apply]
   exact hsupp
@@ -293,7 +294,7 @@ private theorem exists_sylow_le_Ynine_map :
       P.subtype_injective).trans hcardS, hSmap⟩
 
 theorem deg_zpowers_eq_phiL (x : ↥c.L) :
-    F.deg (Subgroup.zpowers (x : G)) = (F.phiL x).support.card := by
+    F.deg (Subgroup.zpowers (x : G)) = (F.phiL x).supportFinset.card := by
   rw [F.deg_zpowers_eq x.2, ← F.phiL_apply]
 
 private theorem isSylowOf_zpowers_of_mem_comap (F : A10Frame c) {g : Equiv.Perm (Fin 10)}
@@ -340,13 +341,13 @@ private theorem isSylowOf_zpowers_of_mem_comap (F : A10Frame c) {g : Equiv.Perm 
       IsPGroup.of_card (n := 1) (by rw [hcard]; norm_num), hnotdvd⟩
 
 private theorem support_phiL_of_deg_nine (F : A10Frame c) {x : ↥c.L}
-    (hxd : F.deg (Subgroup.zpowers (x : G)) = 9) : (F.phiL x).support.card = 9 := by
+    (hxd : F.deg (Subgroup.zpowers (x : G)) = 9) : (F.phiL x).supportFinset.card = 9 := by
   rw [← F.deg_zpowers_eq_phiL]; exact hxd
 
 private theorem ne_one_of_support_card_nine {x : Equiv.Perm (Fin 10)}
-    (hx : x.support.card = 9) : x ≠ 1 := by
+    (hx : x.supportFinset.card = 9) : x ≠ 1 := by
   intro h
-  rw [h, Equiv.Perm.support_one, Finset.card_empty] at hx
+  rw [h, Equiv.Perm.supportFinset_one, Finset.card_empty] at hx
   exact absurd hx (by norm_num)
 
 private theorem cycleType_phiL_of_deg_nine (F : A10Frame c) {x : ↥c.L} (hx3 : x ^ 3 = 1)
@@ -433,26 +434,6 @@ private theorem exists_mem_centralizer_ne_bot (_F : A10Frame c) {U : Subgroup G}
   obtain ⟨e', he', he'1, hue'⟩ := hex
   obtain ⟨e, heE, rfl⟩ := Subgroup.mem_map.mp he'
   exact ⟨e, heE, he'1, hue'⟩
-
-private theorem exists_zpowers_eq_of_card_three {B : Subgroup G} (hB3 : Nat.card B = 3) :
-    ∃ b : G, B = Subgroup.zpowers b ∧ b ^ 3 = 1 ∧ b ≠ 1 := by
-  classical
-  have hBne : B ≠ ⊥ := by
-    intro h
-    rw [h, Subgroup.card_bot] at hB3
-    exact absurd hB3 (by norm_num)
-  obtain ⟨bB, hbB1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hBne
-  have hb1 : (bB : G) ≠ 1 := fun h => hbB1 (Subtype.ext h)
-  have hb3 : (bB : G) ^ 3 = 1 := by
-    have h := pow_card_eq_one' (G := ↥B) (x := bB)
-    rw [hB3] at h
-    have := congrArg Subtype.val h
-    simpa using this
-  refine ⟨(bB : G), ?_, hb3, hb1⟩
-  symm
-  apply Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr bB.2)
-  rw [Nat.card_zpowers, orderOf_eq_prime hb3 hb1]
-  exact hB3.le
 
 private theorem exists_zpowers_conj_eq (F : A10Frame c) {b : G} (hb3 : b ^ 3 = 1) (hb1 : b ≠ 1)
     (hbL : b ∈ c.L) {e₀ : ↥c.L} (he₀3 : e₀ ^ 3 = 1) (he₀1 : e₀ ≠ 1)

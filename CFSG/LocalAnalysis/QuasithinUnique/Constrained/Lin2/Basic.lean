@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.Quasithin.Background.A1cTransfer
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -97,12 +100,12 @@ theorem conjR_eq_bot_iff {X : Subgroup G} {g : G} : conjR X g = ⊥ ↔ X = ⊥ 
 theorem conjR_normalizer (X : Subgroup G) (g : G) :
     Subgroup.normalizer ((conjR X g : Subgroup G) : Set G) =
       conjR (Subgroup.normalizer (X : Set G)) g :=
-  normalizer_map_equiv (MulAut.conj g⁻¹) X
+  HSType.normalizer_map_mulEquiv (MulAut.conj g⁻¹) X
 
 theorem conjR_centralizer (X : Subgroup G) (g : G) :
     Subgroup.centralizer ((conjR X g : Subgroup G) : Set G) =
       conjR (Subgroup.centralizer (X : Set G)) g :=
-  centralizer_map_equiv (MulAut.conj g⁻¹) X
+  H13.NQCore.L3Odd.centralizer_map_equiv (MulAut.conj g⁻¹) X
 
 theorem conjR_pCoreOf (p : ℕ) (X : Subgroup G) (g : G) :
     pCoreOf p (conjR X g) = conjR (pCoreOf p X) g :=
@@ -126,79 +129,20 @@ theorem le_normalizer_iff_conjR {X Y : Subgroup G} :
 
 end Conj
 
-theorem openPCore_eq_pCore (p : ℕ) (X : Type*) [Group X] :
-    CFSG.Open.pCore p X = CFSG.pCore p X :=
-  CFSG.RankThreeCoreUniqueness.Helpers.pCore_eq_sSup (G := X) p
-
 section Orders
 
 variable {G : Type*} [Group G]
-
-theorem le_normalizer_of_conj_mem {L W : Subgroup G} (h : ∀ g ∈ L, ∀ y ∈ W, g * y * g⁻¹ ∈ W) :
-    L ≤ Subgroup.normalizer (W : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h g hg y hy, fun hy => ?_⟩
-  have := h g⁻¹ (L.inv_mem hg) _ hy
-  have e : g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y := by group
-  rwa [e] at this
 
 theorem eq_of_le_of_card_le' [Finite G] {A B : Subgroup G} (hAB : A ≤ B)
     (hc : Nat.card B ≤ Nat.card A) : A = B :=
   (Subgroup.eq_of_le_of_card_ge hAB hc)
 
 
-theorem relIndex_sup_of_le_normalizer {B A : Subgroup G} (hA : A ≤ Subgroup.normalizer (B : Set G)) :
-    B.relIndex (A ⊔ B) = B.relIndex A := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hA
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hA
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient A B hA).toEquiv.symm
-
-theorem card_sup_mul_card_inf {A B : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (B : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  have h1 := relIndex_sup_of_le_normalizer hA
-  have hK : Nat.card (A ⊔ B : Subgroup G) = Nat.card B * B.relIndex (A ⊔ B) := by
-    have := Subgroup.card_mul_index (B.subgroupOf (A ⊔ B))
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_right : B ≤ A ⊔ B)).toEquiv] at this
-    exact this.symm
-  have hA' : Nat.card A = Nat.card (A ⊓ B : Subgroup G) * B.relIndex A := by
-    have := Subgroup.card_mul_index ((A ⊓ B).subgroupOf A)
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left : A ⊓ B ≤ A)).toEquiv] at this
-    have e : ((A ⊓ B).subgroupOf A).index = B.relIndex A := by
-      have := Subgroup.inf_relIndex_right B A
-      rw [inf_comm] at this
-      exact this
-    rw [e] at this
-    exact this.symm
-  rw [hK, h1]
-  conv_rhs => rw [hA']
-  ring
-
 end Orders
 
 section Cyclic
 
 variable {G : Type*} [Group G]
-
-theorem eq_of_sq_eq_one_of_isCyclic {Q : Type*} [Group Q] [Finite Q] [IsCyclic Q] {x y : Q}
-    (hx : x ^ 2 = 1) (hy : y ^ 2 = 1) (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  classical
-  by_contra hxy
-  have : Fintype Q := Fintype.ofFinite Q
-  have hcard := IsCyclic.card_pow_eq_one_le (α := Q) (n := 2) (by norm_num)
-  have hsub : ({1, x, y} : Finset Q) ⊆ Finset.univ.filter (fun a : Q => a ^ 2 = 1) := by
-    intro a ha
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases ha with rfl | rfl | rfl <;> simp [*]
-  have h3 : ({1, x, y} : Finset Q).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
-    · simpa using hxy
-    · simp [Ne.symm hx1, Ne.symm hy1]
-  have := Finset.card_le_card hsub
-  omega
 
 theorem sup_zpowers_subgroupOf_eq_top {T N : Subgroup G} (hNT : N ≤ T) {t₀ : G}
     (hT : T = N ⊔ Subgroup.zpowers t₀) :
@@ -276,30 +220,6 @@ theorem eq_sup_zpowers_of_relIndex_two {S T : Subgroup G} (hST : S ≤ T) (h2 : 
   have : (S ⊔ Subgroup.zpowers t).relIndex T = 1 := by omega
   exact le_antisymm (Subgroup.relIndex_eq_one.1 this) hK
 
-theorem inv_mul_mem_of_relIndex_two {S T : Subgroup G} (h2 : S.relIndex T = 2) {a b : G}
-    (ha : a ∈ T) (hb : b ∈ T) (haS : a ∉ S) (hbS : b ∉ S) : a⁻¹ * b ∈ S := by
-  have h2' : (S.subgroupOf T).index = 2 := h2
-  have := (Subgroup.mul_mem_iff_of_index_two h2' (a := (⟨a, ha⟩ : T)⁻¹) (b := ⟨b, hb⟩))
-  have h1 : ((⟨a, ha⟩ : T)⁻¹ * ⟨b, hb⟩ ∈ S.subgroupOf T) := by
-    rw [this]
-    simp only [inv_mem_iff]
-    exact iff_of_false (fun h => haS h) (fun h => hbS h)
-  have h3 := Subgroup.mem_subgroupOf.1 h1
-  simpa using h3
-
-theorem le_normalizer_of_relIndex_two {S T : Subgroup G} (hST : S ≤ T) (h2 : S.relIndex T = 2) :
-    T ≤ Subgroup.normalizer (S : Set G) := by
-  have : (S.subgroupOf T).Normal := Subgroup.normal_of_index_eq_two h2
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer hST).1 this
-
-theorem sq_mem_of_relIndex_two {S T : Subgroup G} (h2 : S.relIndex T = 2)
-    {t : G} (htT : t ∈ T) : t ^ 2 ∈ S := by
-  have hnorm : (S.subgroupOf T).Normal := Subgroup.normal_of_index_eq_two h2
-  have h2' : (S.subgroupOf T).index = 2 := h2
-  have := Subgroup.pow_index_mem (S.subgroupOf T) (⟨t, htT⟩ : T)
-  rw [h2', Subgroup.mem_subgroupOf] at this
-  simpa using this
-
 theorem exists_involution_of_isPGroup [Finite G] {F : Subgroup G} (hF : IsPGroup 2 F)
     (hbot : F ≠ ⊥) : ∃ f ∈ F, f ^ 2 = 1 ∧ f ≠ 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -321,27 +241,11 @@ theorem exists_involution_of_isPGroup [Finite G] {F : Subgroup G} (hF : IsPGroup
     rw [this, orderOf_one] at hx
     omega
 
-theorem thompsonJ_le_self (S : Subgroup G) : thompsonJ S ≤ S :=
-  iSup₂_le fun _ hA => hA.1
-
 end Cyclic
 
 section Transfer
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem commutator_eq_top_of_simple_nonabelian [IsSimpleGroup G]
-    (hnc : ∃ a b : G, a * b ≠ b * a) : commutator G = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have hmem : ⁅a, b⁆ ∈ commutator G := by
-      rw [commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-    exact hab hmem
-  · exact h
 
 theorem transfer_contradiction_cyclic [IsSimpleGroup G] (hnc : ∃ a b : G, a * b ≠ b * a)
     {T N : Subgroup G} (hT : IsSylowTwoOf T ⊤) (hNT : N ≤ T)
@@ -363,7 +267,7 @@ theorem transfer_contradiction_cyclic [IsSimpleGroup G] (hnc : ∃ a b : G, a * 
       rw [this, ht2]; simp
     have := inv_mul_mem_of_sq_eq_one hNT hN hcyc htT ha ht2 ha2 htN (hfus a)
     simpa using this)
-  exact key (commutator_eq_top_of_simple_nonabelian hnc ▸ Subgroup.mem_top t)
+  exact key (commutator_eq_top_of_simple hnc ▸ Subgroup.mem_top t)
 
 end Transfer
 

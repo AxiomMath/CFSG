@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.LIT.Foote.Transport
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L53C
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -71,10 +72,10 @@ theorem eq_one_of_centralizes {g t m : G} (hg : g ∉ M) (htg : t ∈ rightConju
     exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
   have hA1 : Subgroup.zpowers t ≠ ⊥ := fun h => h1 (Subgroup.zpowers_eq_bot.1 h)
   have hN : rightConjugate J m ≤ Subgroup.normalizer ((Subgroup.zpowers t : Subgroup G) : Set G) :=
-    fun y hy => mem_normalizer_zpowers (htm y hy).symm
+    fun y hy => LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (htm y hy).symm
   have hC : Subgroup.centralizer ({t} : Set G) ≤ M := fun k hk => by
     rw [Subgroup.mem_centralizer_singleton_iff] at hk
-    exact c.normalizer_le hA hA1 hm hN (mem_normalizer_zpowers hk)
+    exact c.normalizer_le hA hA1 hm hN (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hk)
   exact hg (c.mem_of_centralizer_le htg hC)
 
 theorem inf_eq_bot_of_le {g : G} (hg : g ∉ M) {T : Subgroup G} (hT : T ≤ rightConjugate J g)
@@ -136,7 +137,7 @@ theorem card_le_of_max {M J : Subgroup G} {g : G} {T : Subgroup G}
     Nat.card R ≤ Nat.card T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨Th, hTh⟩ := exists_isSylowOf 2 (eSub J h)
-  have h1 := card_le_of_isSylowOf hTh hR hR2
+  have h1 := ComponentClassification.Asc76.Sec5.card_le_of_isSylowOf hTh hR hR2
   rw [hT.card_eq]
   calc Nat.card R ≤ Nat.card Th := h1
     _ = 2 ^ (Nat.card ↥(eSub J h)).factorization 2 := hTh.card_eq

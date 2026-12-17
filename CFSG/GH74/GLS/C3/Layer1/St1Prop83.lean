@@ -18,18 +18,6 @@ section Prop83
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isElementaryAbelian_zpowers_of_orderOf_two {z : G} (hz : orderOf z = 2) :
-    CFSG.IsElementaryAbelian 2 ↥(zpowers z) := by
-  have hz2 : z ^ 2 = 1 := by rw [← hz]; exact pow_orderOf_eq_one z
-  exact
-    { toIsMulCommutative := inferInstance
-      exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun w => by
-        obtain ⟨w, k, rfl⟩ := w
-        apply Subtype.ext
-        show (z ^ k) ^ 2 = 1
-        rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hz2, one_zpow] }
-
 theorem prop83_of_leaves
     (h102 : B_ivk_10_2) (h14 : B_prop14) (hL34 : B_gen4_noL34_elem)
     (hadd : B_ivk_rank_add_L29) (hpe : B_st1_pumpup_eq) (hG : C3Hyp G) (hN : NoU2Triple G)
@@ -49,7 +37,7 @@ theorem prop83_of_leaves
       rw [hJK]
       intro q hq
       exact ⟨mem_centralizer_singleton_iff.mpr (hzcent q hq.1).symm, hq.2.2⟩
-    calc pRank 2 ↥(W ⊓ CxK u K) ≤ pRank 2 ↥(CxK z J) := Bg.pRank_subgroup_mono one_lt_two hQ
+    calc pRank 2 ↥(W ⊓ CxK u K) ≤ pRank 2 ↥(CxK z J) := RankThree.PartOne.Quotient36.pRank_mono_subgroup one_lt_two hQ
       _ = 1 := hh
   ·
     refine le_pRank_of_elem (H := W ⊓ CxK u K) (B := zpowers z)

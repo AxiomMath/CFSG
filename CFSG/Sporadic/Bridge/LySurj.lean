@@ -3,28 +3,24 @@ module
 public import CFSG.Sporadic.Ly
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.Bridge.LyData
-public import CFSG.Sporadic.Presentation.Ly
 public meta import CFSG.Sporadic.Bridge.LyData
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
-public import Certificates.Certificate9120
-public import Certificates.Certificate9213
 public import Certificates.Certificate3085
 public import CFSG.Sporadic.Bridge.HomSurj
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 public import CFSG.Certificates.CosetTableShort
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
 public import CFSG.Sporadic.Presentation.Common
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.Sporadic.Th.OrbitSpec
-public import Certificates.Certificate3085Base
-public import Certificates.Certificate9213Base
+import Certificates.Kernel.Ly.Bridge
+import Certificates.Kernel.Sporadic.LyBr.Rels
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 
@@ -32,11 +28,6 @@ namespace CFSG.Sporadic.Bridge.Ly
 
 open CFSG.Sporadic.Ly CFSG.Sporadic.Bridge.SurjD.Native TauCeti
 open Certificates.certificate3085 (lySeed)
-
-theorem bridge_hom :
-    ∃ φ : Sporadic.Lyons.presentation.Group →* GL (Fin 111) (ZMod 5),
-      ∀ g : GL (Fin 111) (ZMod 5), g.val = mA ∨ g.val = mB → g ∈ φ.range :=
-  Certificates.certificate9213
 
 private theorem presentation_eq :
     SporadicName.Ly.presentation = Sporadic.Lyons.presentation := rfl
@@ -61,7 +52,7 @@ theorem nonempty_mulEquiv_of_card_le
     Nonempty (Blueprint.NativeSporadic.Ly ≃* SporadicName.Ly.presentation.Group)
   rw [presentation_eq]
   intro hfin hcard
-  obtain ⟨φ, hφ⟩ := bridge_hom
+  obtain ⟨φ, hφ⟩ := CertificateChecks.KernelSpor.LyRels.le_range
   have hJ : J lySeed ≤ φ.range := by
     rw [Subgroup.closure_le]
     rintro x (rfl | rfl)
@@ -71,6 +62,6 @@ theorem nonempty_mulEquiv_of_card_le
 
 theorem nonempty_mulEquiv :
     Nonempty (Blueprint.NativeSporadic.Ly ≃* SporadicName.Ly.Group) :=
-  nonempty_mulEquiv_of_card_le Presentation.Ly.finite_card_le.1 Presentation.Ly.finite_card_le.2
+  nonempty_mulEquiv_of_card_le CertificateChecks.KernelBounds.ly.1 CertificateChecks.KernelBounds.ly.2
 
 end CFSG.Sporadic.Bridge.Ly

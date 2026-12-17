@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1015U6
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1015FourU6
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -150,8 +153,8 @@ theorem te6_assembly (hU : Group.IsPerfect U) (hQ : Group.IsPerfect Q)
   obtain ⟨Eb, s, hEbe, hEbc, hs2', hγs1, hEbs⟩ :=
     cover_assembly β₁ γ φ hφs hγφ rfl hE'card hED hE hs2 hsD hsc
   have hs1 : s ≠ 1 := fun h => hγs1 (by rw [h, map_one])
-  refine ⟨Eb, Subgroup.zpowers s, hEbe, by rw [hEbc, hγk], isPGroup_zpowers_of_pow_eq_one hs2',
-    by rwa [Ne, Subgroup.zpowers_eq_bot], fun x hx => mem_normalizer_zpowers_of_commute (hEbs x hx)⟩
+  refine ⟨Eb, Subgroup.zpowers s, hEbe, by rw [hEbc, hγk], isPGroup_zpowers_four hs2',
+    by rwa [Ne, Subgroup.zpowers_eq_bot], fun x hx => zElement_mem_normalizer_zpowers_of_commute (hEbs x hx)⟩
 
 end Assembly
 

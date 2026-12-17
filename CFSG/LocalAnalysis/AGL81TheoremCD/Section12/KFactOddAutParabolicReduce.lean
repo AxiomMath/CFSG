@@ -97,7 +97,7 @@ theorem _root_.CFSG.AGLEmbedding.IsParabolicTwo.map_center_quotient {L : Type} [
     IsParabolicTwo ⊤ (P.map (QuotientGroup.mk' (Subgroup.center L))) := by
   obtain ⟨-, T, hT, hNT⟩ := hP
   refine ⟨le_top, T.map (QuotientGroup.mk' (Subgroup.center L)),
-    isSylowTwoOf_map_top_of_surjective hT (QuotientGroup.mk'_surjective _), ?_⟩
+    Quasithin.H13.Ch4.L3M.isSylowTwoOf_map_top hT (QuotientGroup.mk'_surjective _), ?_⟩
   intro z hz
   obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center L) z
   exact Subgroup.mem_map_of_mem _ (hNT (Subgroup.mem_inf.mpr

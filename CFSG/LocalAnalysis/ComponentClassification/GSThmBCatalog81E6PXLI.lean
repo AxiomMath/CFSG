@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PXC
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofComponentLift
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorOrthLift
 public import CFSG.LocalAnalysis.ComponentInitial.BlockCentralQuotient
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -106,12 +107,12 @@ theorem compOrd_inner_psl {n : ℕ} {K : Type} [Field K] [Finite K] (hodd : Odd 
   have h2 := OddClassSelector.isComponentOf_of_normal_le h1 inf_le_left hnormal
   have h3 := (isComponentOf_iff_isComponent_subgroupOf h2.1).1 h2
   have hO := compOrd_glCentralizer hodd (by omega) hno hQ A hmk c hc _ h3
-  rw [card_centerQuotient_congr (L.equivMapOfInjective eF.toMonoidHom eF.injective),
-    Nat.card_congr eLM.toEquiv, card_centerQuotient_congr
+  rw [card_quotient_center_congr (L.equivMapOfInjective eF.toMonoidHom eF.injective),
+    Nat.card_congr eLM.toEquiv, card_quotient_center_congr
       ((M.equivMapOfInjective (fixedSubgroup ψ).subtype (subtype_injective _)).trans
         ((M.map (fixedSubgroup ψ).subtype).equivMapOfInjective SpecialLinearGroup.toGL
           SpecialLinearGroup.toGL_injective)),
-    ← card_centerQuotient_congr (Subgroup.subgroupOfEquivOfLe h2.1)]
+    ← card_quotient_center_congr (Subgroup.subgroupOfEquivOfLe h2.1)]
   exact hO
 
 end P211X

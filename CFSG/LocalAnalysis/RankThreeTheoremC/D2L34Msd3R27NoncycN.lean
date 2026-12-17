@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.ThompsonFactor
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.TwoOfThree
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3NoncycSquare
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3WNoncycA
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -19,72 +21,6 @@ variable {G : Type} [Group G] [Finite G]
 variable {d : TauCeti.ValidLieTypeIndex} {P : Sylow 3 G} {M A H R : Subgroup G}
   {Rbar : Sylow 3 (H ⧸ primeComplementCore (G := H) 3)}
   {K : Subgroup (H ⧸ primeComplementCore (G := H) 3)} {T : Subgroup G}
-
-omit [Finite G] in
-private theorem relIndex_sup_left_of_le_normalizer {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) : A.relIndex (A ⊔ B) = A.relIndex B := by
-  have hBS : B ≤ B ⊔ A := le_sup_left
-  have : (A.subgroupOf (B ⊔ A)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer hB
-  have hsup : B.subgroupOf (B ⊔ A) ⊔ A.subgroupOf (B ⊔ A) = ⊤ :=
-    codisjoint_iff.1 (Subgroup.codisjoint_subgroupOf_sup B A)
-  have h1 := Subgroup.relIndex_sup_right (B.subgroupOf (B ⊔ A)) (A.subgroupOf (B ⊔ A))
-  rw [hsup, Subgroup.relIndex_top_right, Subgroup.relIndex_subgroupOf hBS] at h1
-  rw [sup_comm]
-  exact h1
-
-private theorem relIndex_sup_right_of_le_normalizer {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) : B.relIndex (A ⊔ B) = B.relIndex A := by
-  have h0 := relIndex_sup_left_of_le_normalizer hB
-  have h1 := Subgroup.relIndex_mul_card B (A ⊔ B)
-  have h2 := Subgroup.relIndex_mul_card B A
-  have h3 := Subgroup.relIndex_mul_card A (A ⊔ B)
-  have h4 := Subgroup.relIndex_mul_card A B
-  rw [inf_eq_left.mpr le_sup_right] at h1
-  rw [inf_eq_left.mpr le_sup_left, h0] at h3
-  rw [inf_comm] at h2
-  have hpos : 0 < A.relIndex B * Nat.card ↥(A ⊓ B) := by
-    rw [h4]
-    exact Nat.card_pos
-  refine Nat.eq_of_mul_eq_mul_right hpos ?_
-  calc B.relIndex (A ⊔ B) * (A.relIndex B * Nat.card ↥(A ⊓ B))
-      = B.relIndex (A ⊔ B) * Nat.card B := by rw [h4]
-    _ = Nat.card ↥(A ⊔ B) := h1
-    _ = A.relIndex B * Nat.card A := h3.symm
-    _ = A.relIndex B * (B.relIndex A * Nat.card ↥(A ⊓ B)) := by rw [h2]
-    _ = B.relIndex A * (A.relIndex B * Nat.card ↥(A ⊓ B)) := by ring
-
-omit [Finite G] in
-private theorem exists_mul_pow_eq {K S : Subgroup G}
-    (hSK : S ≤ Subgroup.normalizer (K : Set G)) {k s : G} (hk : k ∈ K) (hs : s ∈ S) :
-    ∀ m : ℕ, ∃ k' ∈ K, (k * s) ^ m = k' * s ^ m
-  | 0 => ⟨1, K.one_mem, by simp⟩
-  | m + 1 => by
-    obtain ⟨k', hk', h⟩ := exists_mul_pow_eq hSK hk hs m
-    refine ⟨k' * (s ^ m * k * (s ^ m)⁻¹), K.mul_mem hk'
-      ((Subgroup.mem_normalizer_iff.mp (hSK (S.pow_mem hs m)) k).mp hk), ?_⟩
-    rw [pow_succ, h, pow_succ]
-    group
-
-omit [Finite G] in
-private theorem exists_pow_two_pow_mem {N₁ T : Subgroup G}
-    (hT : T ≤ Subgroup.normalizer (N₁ : Set G)) (hT2 : IsPGroup 2 T) {x : G}
-    (hx : x ∈ N₁ ⊔ T) : ∃ k : ℕ, x ^ 2 ^ k ∈ N₁ := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left N₁ T hT] at hx
-  obtain ⟨n, hn, t, ht, rfl⟩ := Set.mem_mul.mp hx
-  obtain ⟨k, hk⟩ := hT2 ⟨t, ht⟩
-  have hk' : t ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨n', hn', h⟩ := exists_mul_pow_eq hT hn ht (2 ^ k)
-  refine ⟨k, ?_⟩
-  rw [h, hk', mul_one]
-  exact hn'
-
-omit [Finite G] in
-private theorem isSubnormal_trans' {A B C : Subgroup G} (hAB : IsSubnormal A B)
-    (hBC : IsSubnormal B C) : IsSubnormal A C := by
-  revert hBC
-  induction hAB with
-  | refl => exact id
-  | step hHM hn _ ih => exact fun hBC => IsSubnormal.step hHM hn (ih hBC)
 
 omit [Finite G] in
 private theorem isSubnormal_inf_of_le {A B K : Subgroup G} (hAB : IsSubnormal A B)
@@ -122,11 +58,11 @@ theorem D2L34R27.exists_normal_le_of_good
     intro h
     apply twoLocal_pCoreOf_ne_bot hc.esc.maxTwoLocal_M.1
     rw [eq_bot_iff, ← h]
-    exact CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hT
+    exact Quasithin.pCoreOf_le_of_isSylowTwoOf hT
   have hZ1 : Z ≠ ⊥ := Setup.omegaOneCenterOf_ne_bot hT.2.1 hT1
   have hZ2 : IsPGroup 2 Z := hT.2.1.to_le (Setup.omegaOneCenterOf_le T)
   have hTZ :=
-    CFSG.AGLEmbeddingD2.Tits.MsidePrelim.normalizer_le_normalizer_quasithinOmegaOneCenter T
+    Quasithin.normalizer_le_normalizer_quasithinOmegaOneCenter T
   have hNZ : ¬ Subgroup.normalizer (Z : Set G) ≤ M := fun h => c.not_normalizer_le (hTZ.trans h)
   have hCZ : ffC M T ≤ Subgroup.normalizer (Z : Set G) := by
     refine inf_le_left.trans ?_
@@ -289,18 +225,18 @@ theorem D2L34R27.exists_subgroup_N
   have hi1 : ¬ 3 ∣ (W ⊓ Subgroup.centralizer (E : Set G)).relIndex C := by
     have heq : W ⊓ Subgroup.centralizer (E : Set G) = W ⊓ C := by
       rw [hCdef, ← inf_assoc, inf_eq_left.mpr hWM]
-    rw [heq, Subgroup.inf_relIndex_right, ← relIndex_sup_right_of_le_normalizer hWC]
+    rw [heq, Subgroup.inf_relIndex_right, ← Vol2.Ch10.SecE.relIndex_sup_eq_relIndex hWC]
     intro h
     exact hWidx (h.trans (Dvd.intro _ (Subgroup.relIndex_mul_relIndex W (C ⊔ W) M
       le_sup_right (sup_le inf_le_left hWM))))
   have hEC' : E ≤ C := fun x hx =>
     ⟨hEM hx, Subgroup.le_centralizer_iff_isMulCommutative.mpr hEel.1 hx⟩
   have hi2 : ¬ 3 ∣ C.relIndex N₁ := by
-    rw [hN₁def, relIndex_sup_right_of_le_normalizer (inf_le_left.trans hML)]
+    rw [hN₁def, Vol2.Ch10.SecE.relIndex_sup_eq_relIndex (inf_le_left.trans hML)]
     intro h
     exact hEidx (h.trans (Subgroup.relIndex_dvd_of_le_left L hEC'))
   have hi3 : ¬ 3 ∣ N₁.relIndex N := by
-    rw [hNdef, relIndex_sup_left_of_le_normalizer hTN₁]
+    rw [hNdef, zb_relIndex_sup hTN₁]
     intro h
     obtain ⟨k, hk⟩ := hT.2.1.exists_card_eq
     have hdvd : N₁.relIndex T ∣ 2 ^ k := by
@@ -318,8 +254,8 @@ theorem D2L34R27.exists_subgroup_N
       · exact hi3 h
   refine ⟨N, hNM, ⟨hTN, hT.2.1, fun h => hT.2.2 (h.trans
     (Dvd.intro _ (Subgroup.relIndex_mul_relIndex T N M hTN hNM)))⟩,
-    charTwo_of_le_of_pCoreOf_le hNM hF
-      ((CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hT).trans hTN),
+    H13.charTwo_of_le_ch615 hNM hF
+      ((Quasithin.pCoreOf_le_of_isSylowTwoOf hT).trans hTN),
     hQC.trans (hCN₁.trans hN₁N), hidx, ?_⟩
   intro Y hYN hYsn hYX
   have hYM : Y ≤ M := hYN.trans hNM
@@ -329,7 +265,7 @@ theorem D2L34R27.exists_subgroup_N
       exact hconjN₁ y (hYM y.2) x hx⟩
     have htop := hYX.1.1 (N₁.subgroupOf Y) (fun g => by
       obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective g
-      obtain ⟨k, hk⟩ := exists_pow_two_pow_mem hTN₁ hT.2.1 (hYN y.2)
+      obtain ⟨k, hk⟩ := pow_two_mem_of_sup hTN₁ hT.2.1 (hYN y.2)
       refine ⟨k, ?_⟩
       rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
       simpa using hk)
@@ -342,6 +278,6 @@ theorem D2L34R27.exists_subgroup_N
     have h := isSubnormal_inf_of_le hYsn hN₁N
     rwa [inf_eq_left.mpr hYN₁] at h
   exact noXBlockFor_of_setting hX c.ctx.setting M Y hc.esc.maxTwoLocal_M hYM
-    (isSubnormal_trans' hYsn₁ (IsSubnormal.step hN₁M hN₁n (IsSubnormal.refl M))) hYX
+    (RankThreeUC.S15.perfect_le_layer_sup_centralizer_aux1 hYsn₁ (IsSubnormal.step hN₁M hN₁n (IsSubnormal.refl M))) hYX
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

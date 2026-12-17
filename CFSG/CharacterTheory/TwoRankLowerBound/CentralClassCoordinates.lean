@@ -16,7 +16,7 @@ theorem conjugacyClassSum_coeff {ring group : Type*} [CommRing ring] [Group grou
     (conjugacyClass : ConjClasses group) (element : group) :
     (conjugacyClassSum (ring := ring) conjugacyClass).coeff element =
       if ConjClasses.mk element = conjugacyClass then 1 else 0 := by
-  simp only [conjugacyClassSum, MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply,
+  simp only [conjugacyClassSum, MonoidAlgebra.coeff_sum, sum_apply,
     apply_ite, MonoidAlgebra.coeff_single, MonoidAlgebra.coeff_zero]
   by_cases hmember : ConjClasses.mk element = conjugacyClass
   · rw [Finset.sum_eq_single element]
@@ -107,7 +107,7 @@ theorem central_groupAlgebra_class_expansion {group : Type*} [Group group] [Fint
           (centralConjugacyClassCoefficient ring value conjugacyClass).val *
         conjugacyClassSum conjugacyClass).coeff element
   simp only [Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul,
-    MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply, MonoidAlgebra.coeff_smul_apply,
+    MonoidAlgebra.coeff_sum, sum_apply, MonoidAlgebra.coeff_smul_apply,
     conjugacyClassSum_coeff, smul_eq_mul]
   simp only [mul_ite, mul_one, mul_zero]
   rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ _)]

@@ -21,6 +21,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.BlockOvergroupDichotomy
 public import CFSG.LocalAnalysis.ComponentInitial.GeneralizedFittingProduct
 public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -120,7 +121,7 @@ theorem exists_inner_plane_primeFormP (h : UnitaryFieldData ℓ f K) {C : GL (Fi
         IsElemAbelian p E ∧ Nat.card E = p ^ 2 := by
   have := h.finite
   have : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   refine exists_plane_of_hom_cyclic hp _ hD hcard
     ((primeFormFieldFactor h hC hn hq).comp D.subtype) fun x hx => ?_
   have hxD : (x : MulAut _) ∈ primeFormD h (C : Matrix (Fin n) (Fin n) K) := by

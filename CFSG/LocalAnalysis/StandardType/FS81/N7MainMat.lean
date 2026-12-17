@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.N7MainBasic
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 import CFSG.LocalAnalysis.StandardType.FS81.N7MainMatK
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -391,16 +393,6 @@ theorem mulVec_inv_mulVec (A : GL (Fin 8) (ZMod 3)) (z : Fin 8 → ZMod 3) :
       (((A⁻¹ : GL (Fin 8) (ZMod 3)) : Matrix (Fin 8) (Fin 8) (ZMod 3)) *ᵥ z) = z := by
   rw [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.one_mulVec]
 
-theorem wt_single (k : Fin 8) : wt (Pi.single k (1 : ZMod 3)) = 1 := by
-  unfold wt
-  rw [Finset.card_eq_one]
-  refine ⟨k, ?_⟩
-  ext i
-  by_cases hi : i = k
-  · subst hi
-    simp
-  · simp [hi]
-
 theorem sum_mul_single (w : Fin 8 → ZMod 3) (k : Fin 8) :
     ∑ j, w j * (Pi.single k (1 : ZMod 3) : Fin 8 → ZMod 3) j = w k := by
   rw [Finset.sum_eq_single k (fun j _ hj => by rw [Pi.single_eq_of_ne hj, mul_zero])
@@ -446,7 +438,7 @@ theorem wt_two_of_reflection (hO : ∀ v, OrbE0 Xg v ↔ (wt v = 1 ∨ wt v = 7)
     have hcm : ∑ j, u m * ((ρ : Matrix (Fin 8) (Fin 8) (ZMod 3)) - 1) m j * z j = c := by
       simp only [mul_assoc]
       rw [← Finset.mul_sum, ← e2, hc, Pi.smul_apply, smul_eq_mul, mul_comm c, ← mul_assoc,
-        mul_self_of_ne_zero hm, one_mul]
+        sign_sq hm, one_mul]
     rw [hcm, ← hc, add_sub_cancel]
   have hwu : ∑ j, w j * u j = 1 := by
     have em := congrFun (hw u) m
@@ -541,8 +533,8 @@ theorem wt_two_of_reflection (hO : ∀ v, OrbE0 Xg v ↔ (wt v = 1 ∨ wt v = 7)
       by_cases hj : j = 0
       · simp [hj]
       · by_cases h3 : (j : ℕ) ≤ 3
-        · simp only [hj, h3, ite_false, ite_true, neg_mul_neg, mul_self_of_ne_zero (hall j)]
-        · simp only [hj, h3, ite_false, neg_mul, mul_self_of_ne_zero (hall j)]
+        · simp only [hj, h3, ite_false, ite_true, neg_mul_neg, sign_sq (hall j)]
+        · simp only [hj, h3, ite_false, neg_mul, sign_sq (hall j)]
     rw [Finset.sum_congr rfl (fun j _ => hpt j)]
     decide
   rw [hs] at hρz
@@ -630,9 +622,6 @@ theorem false_of_orbit_one_seven (hO : ∀ v, OrbE0 Xg v ↔ (wt v = 1 ∨ wt v 
   omega
 
 end N7MatHyp
-
-theorem card_wt_1 : (Finset.univ.filter fun v : Fin 8 → ZMod 3 => wt v = 1).card = 16 :=
-  card_wt_one
 
 theorem card_wt_14 :
     (Finset.univ.filter fun v : Fin 8 → ZMod 3 => wt v = 1 ∨ wt v = 4).card = 1136 :=
@@ -742,7 +731,7 @@ theorem orbit_evenAll0_seven (Xg : Subgroup (GL (Fin 8) (ZMod 3))) (h : N7MatHyp
     rw [hX] at hdvd
     exact absurd hdvd (by decide)
   · exact (h.false_of_orbit_one_seven hw).elim
-  · rw [ncard_of_card card_wt_1] at hX
+  · rw [ncard_of_card CFSG.StandardType.FrameRoute.FS81.card_wt_one] at hX
     rw [hX] at hcard
     exact absurd hcard (by decide)
 

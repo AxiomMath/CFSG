@@ -5,6 +5,10 @@ public import CFSG.GH74.Generic.BProg.B3.S1IdentRank
 public import CFSG.GH74.Generic.BProg.B3.LocBalRee
 public import CFSG.GH74.GLS.Prop27.LocBalFinal
 public import CFSG.GH74.E2.CompCertsU34
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -29,10 +33,10 @@ theorem kg3_S_cases (hR : RankTwoStmt) {S : Type} [Group S] [Finite S] [IsSimple
   have h2 : twoRank S = 2 := twoRank_eq_two hle (CFSG.Walter.two_le_twoRank S hnonab heven)
   obtain ⟨E, hE2, hE4⟩ := exists_four_of_twoRank_eq_two h2
   have hzsq : ψ (QuaternionGroup.a 2) * ψ (QuaternionGroup.a 2) = 1 := by
-    rw [← map_mul, q8_z_sq, map_one]
+    rw [← map_mul, q8_a2_sq, map_one]
   have hz1 : ψ (QuaternionGroup.a 2) ≠ 1 := by
     intro h
-    exact q8_z_ne (hψ (h.trans (map_one ψ).symm))
+    exact q8_ne (hψ (h.trans (map_one ψ).symm))
   have hthree : ∀ p f : ℕ, p.Prime → 1 ≤ f → p ^ f = 3 → p = 3 ∧ f = 1 := by
     intro p f hp hf hq3
     have hp3 : p = 3 := by
@@ -89,12 +93,12 @@ theorem isLocBal32_of_locBal2 {K : Type} [Group K] [Finite K] (hc : center K = �
       rw [hInnDef]
       refine ⟨fun n hn g => ?_⟩
       obtain ⟨s, rfl⟩ := hn
-      exact ⟨g s, (GLS.Prop27.mul_conj_mul_inv g s).symm ▸ rfl⟩
+      exact ⟨g s, (Fischer.mul_conj_mul_inv g s).symm ▸ rfl⟩
     have hNn : (Inn.subgroupOf H).Normal := Subgroup.normal_subgroupOf
     have hiso : Nonempty (↥(Inn.subgroupOf H) ≃* K) := by
       refine ⟨(Subgroup.subgroupOfEquivOfLe hInnH).trans ?_⟩
       rw [hInnDef]
-      exact (MonoidHom.ofInjective (GLS.Prop27.conj_injective_of_center_bot hc)).symm
+      exact (MonoidHom.ofInjective (conj_injective_of_center_bot hc)).symm
     have hcent : centralizer ((Inn.subgroupOf H : Subgroup ↥H) : Set ↥H) = ⊥ := by
       rw [eq_bot_iff]
       intro φ hφ
@@ -109,8 +113,8 @@ theorem isLocBal32_of_locBal2 {K : Type} [Group K] [Finite K] (hc : center K = �
       have h2 : (MulAut.conj s) * (φ : MulAut K) = (φ : MulAut K) * MulAut.conj s :=
         congrArg Subtype.val h1
       have h3 : MulAut.conj ((φ : MulAut K) s) = MulAut.conj s := by
-        rw [← GLS.Prop27.mul_conj_mul_inv, ← h2, mul_assoc, mul_inv_cancel, mul_one]
-      have h4 := GLS.Prop27.conj_injective_of_center_bot hc h3
+        rw [← Fischer.mul_conj_mul_inv, ← h2, mul_assoc, mul_inv_cancel, mul_one]
+      have h4 := conj_injective_of_center_bot hc h3
       simpa using h4
     have hbot := hLB ↥H (Inn.subgroupOf H) hNn hiso hcent t ht
     exact (GLS.Prop27.involutionOddCore_eq_bot_iff' t).mpr hbot
@@ -141,7 +145,7 @@ theorem kg3_locBal {X : Type} [Group X] [Finite X] (hX : Gen4 X) {M : Subgroup X
     by_contra hg1
     have hgc : ψM g ∈ center ↥M := (QuotientGroup.eq_one_iff _).1 hg
     apply hyc
-    rcases q8_nonid_cases g hg1 with h1 | h1
+    rcases S1.Exo.q8_ne_one g hg1 with h1 | h1
     · have : ψM g = yM := Subtype.ext (by simp [ψM, yM, h1])
       rwa [this] at hgc
     · have : ψM g * ψM g = yM := Subtype.ext (by
@@ -176,20 +180,20 @@ theorem kg3_locBal {X : Type} [Group X] [Finite X] (hX : Gen4 X) {M : Subgroup X
     have hcert := (CFSG.GH74.E2.rankCertified_SU3_four (q := 2 ^ 2) (by norm_num) hK).of_mulEquiv e.symm
     exact S1IdentRank.false_of_rankCertified_quaternion_centralizer hX φ hφ hcent (r := 3) (by norm_num)
       hcert
-  have hc : center (↥M ⧸ center ↥M) = ⊥ := GLS.Prop27.center_quotient_eq_bot hM
+  have hc : center (↥M ⧸ center ↥M) = ⊥ := LieType.CurtisTits.center_quotient_center_eq_bot_of_isQuasisimple hM
   have hP27 := GLS.Prop27.prop27LocalBalance
   rcases kg3_S_cases rankTwoStmt_proved hnonab hle ψS hψinj hperfS hU with h | h | h
   · have hshape : CFSG.GH74.E2.ShapeL33 (↥M ⧸ center ↥M) :=
-      CFSG.GH74.lieModel_of_statedClassicalModel (by decide) h
+      Filter.lieModel_of_classical (by decide) h
     exact isLocBal32_of_locBal2 hc (fun Y _ _ N hN he hcN => hP27.L33 Y N hN
-      (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv he.some.symm hshape) hcN) B hB
+      (Blueprint.LieModel.of_mulEquiv he.some.symm hshape) hcN) B hB
   · have hshape : CFSG.GH74.E2.ShapeU33 (↥M ⧸ center ↥M) :=
-      CFSG.GH74.lieModel_of_statedClassicalModel (by decide) h
+      Filter.lieModel_of_classical (by decide) h
     exact isLocBal32_of_locBal2 hc (fun Y _ _ N hN he hcN => hP27.U33 Y N hN
-      (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv he.some.symm hshape) hcN) B hB
+      (Blueprint.LieModel.of_mulEquiv he.some.symm hshape) hcN) B hB
   · obtain ⟨e⟩ := h
     have hshape : CFSG.GH74.E2.ShapeM11 (↥M ⧸ center ↥M) :=
-      CFSG.GH74.isSporadic_M11_of_mulEquiv_statedM11 e
+      GF2Type.Aschbacher1976Full.LeafQ8.isSporadic_M11 e
     exact isLocBal32_of_locBal2 hc (fun Y _ _ N hN he hcN => hP27.M11 Y N hN
       ⟨he.some.trans hshape.some⟩ hcN) B hB
 

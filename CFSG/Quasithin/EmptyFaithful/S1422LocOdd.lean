@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1422LocBasic
 public import CFSG.Quasithin.EmptyFaithful.S1422LocQ8
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -56,19 +61,6 @@ theorem sq_commutes_of_relIndex_two {A B : Subgroup G} (hidx : A.relIndex B = 2)
     calc g * g * b = (g * (g * b * g⁻¹) * g⁻¹) * (g * g) := by group
       _ = b * (g * g) := by rw [h2]
 
-theorem commutes_of_sq_commutes_of_odd {g s : G} (hodd : Odd (orderOf g))
-    (h : g * g * s = s * (g * g)) : g * s = s * g := by
-  obtain ⟨k, hk⟩ := hodd
-  have hg1 : g ^ (2 * k + 1) = 1 := by rw [← hk]; exact pow_orderOf_eq_one g
-  have hg : g = (g * g) ^ (k + 1) := by
-    calc g = g ^ (2 * k + 1) * g := by rw [hg1, one_mul]
-      _ = g ^ (2 * k + 1 + 1) := (pow_succ g (2 * k + 1)).symm
-      _ = g ^ (2 * (k + 1)) := by rw [show 2 * (k + 1) = 2 * k + 1 + 1 by ring]
-      _ = (g * g) ^ (k + 1) := by rw [pow_mul, sq]
-  have hc : Commute (g * g) s := h
-  rw [hg]
-  exact ((hc.pow_left (k + 1)).eq)
-
 theorem eq_of_isPGroup_of_sylow_le [Finite G] (P : Sylow 2 G) {N : Subgroup G}
     (hPN : (P : Subgroup G) ≤ N) (hN : IsPGroup 2 N) : N = P := by
   obtain ⟨Q, hNQ⟩ := hN.exists_le_sylow
@@ -76,42 +68,6 @@ theorem eq_of_isPGroup_of_sylow_le [Finite G] (P : Sylow 2 G) {N : Subgroup G}
     rw [Sylow.card_eq_multiplicity, Sylow.card_eq_multiplicity]
   have hPQ : (P : Subgroup G) = Q := Subgroup.eq_of_le_of_card_ge (hPN.trans hNQ) hcard.le
   exact le_antisymm (hPQ ▸ hNQ) hPN
-
-theorem elemAbelian_comm {E : Subgroup G} (h : IsElemAbelian 2 E) :
-    ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
-  congrArg Subtype.val (h.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
-theorem elemAbelian_sq {E : Subgroup G} (h : IsElemAbelian 2 E) : ∀ e ∈ E, e * e = 1 := fun e he => by
-  simpa [sq] using h.2 e he
-
-theorem isPGroup_two_of_odd_eq_one [Finite G] {N : Subgroup G}
-    (h : ∀ g ∈ N, Odd (orderOf g) → g = 1) :
-    IsPGroup 2 N := by
-  intro x
-  obtain ⟨g, hg⟩ := x
-  obtain ⟨a, m, hm, hord⟩ := Nat.exists_eq_pow_mul_and_not_dvd (orderOf_pos g).ne' 2 (by norm_num)
-  have hdvd : 2 ^ a ∣ orderOf g := ⟨m, hord⟩
-  have hs : orderOf (g ^ 2 ^ a) = m := by
-    rw [orderOf_pow_of_dvd (pow_ne_zero _ (by norm_num)) hdvd, hord]
-    simp
-  have hodd : Odd (orderOf (g ^ 2 ^ a)) := by rw [hs]; exact Nat.odd_iff.mpr (by omega)
-  have h1 : g ^ 2 ^ a = 1 := h _ (N.pow_mem hg _) hodd
-  exact ⟨a, Subtype.ext (by simpa using h1)⟩
-
-theorem conjSubgroup_isElemAbelian {E : Subgroup G} (hE : IsElemAbelian 2 E) (g : G) :
-    IsElemAbelian 2 (conjSubgroup E g) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨e1, he1, h1⟩ := Subgroup.mem_map.mp a.2
-    obtain ⟨e2, he2, h2⟩ := Subgroup.mem_map.mp b.2
-    apply Subtype.ext
-    show (a : G) * b = b * a
-    rw [← h1, ← h2, ← map_mul, ← map_mul, elemAbelian_comm hE _ he1 _ he2]
-  · obtain ⟨e, he, rfl⟩ := Subgroup.mem_map.mp hx
-    rw [← map_pow, hE.2 e he, map_one]
-
-theorem card_conjSubgroup (E : Subgroup G) (g : G) : Nat.card (conjSubgroup E g) = Nat.card E :=
-  (Nat.card_congr (Subgroup.equivMapOfInjective E (MulAut.conj g⁻¹).toMonoidHom
-    (MulAut.conj g⁻¹).injective).toEquiv).symm
 
 theorem conjSubgroup_le {U E : Subgroup G} (hEU : E ≤ U) {g : G}
     (hg : g ∈ Subgroup.normalizer (U : Set G)) : conjSubgroup E g ≤ U := by
@@ -135,7 +91,7 @@ theorem index_le_ncard_of_normalizer_eq [Finite G] {K T U E : Subgroup G}
   let S : Set (Subgroup G) := {E' | E' ≤ U ∧ IsElemAbelian 2 E' ∧ Nat.card E' = 8}
   have hmem : ∀ g : G, g ∈ K → conjSubgroup E g ∈ S := fun g hg =>
     ⟨conjSubgroup_le hEU (hKU hg), conjSubgroup_isElemAbelian hEa g, by
-      rw [card_conjSubgroup]; exact hE8⟩
+      rw [S153E.card_conjSubgroup153]; exact hE8⟩
   let F : ↥K → S := fun g => ⟨conjSubgroup E (g : G)⁻¹, hmem _ (K.inv_mem g.2)⟩
   have hFeq : ∀ g g' : ↥K, F g = F g' ↔ (g : G)⁻¹ * g' ∈ T := by
     intro g g'
@@ -225,7 +181,7 @@ theorem normalizer_le_M (S : Setting1422 T M Y H) {E : Subgroup G} (hE2 : IsPGro
     (hE1 : E ≠ ⊥) (hYT : Y ⊔ T ≤ Subgroup.normalizer (E : Set G)) :
     Subgroup.normalizer (E : Set G) ≤ M := by
   have hloc : IsTwoLocal (Subgroup.normalizer (E : Set G)) := ⟨E, hE1, hE2, rfl⟩
-  obtain ⟨K, hK, hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨K, hK, hle⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hKM : K = M := S.data.unique.2 K ⟨hK, hYT.trans hle⟩
   exact hKM ▸ hle
 
@@ -258,7 +214,7 @@ theorem eq_one_of_odd_E (S : Setting1422 T M Y H) {U E : Subgroup G}
     rw [Nat.card_zpowers]; exact orderOf_eq_prime hz2 hz1
   have hzV' : Subgroup.zpowers z ≤ VZ T M := (Subgroup.zpowers_le).mpr hzV
   have hidxV : (Subgroup.zpowers z).relIndex (VZ T M) = 2 := by
-    have := card_eq_card_mul_relIndex hzV'
+    have := C5.card_eq_card_mul_relIndex hzV'
     rw [hV4, hzp] at this
     omega
   have hcz : ∀ a ∈ Subgroup.zpowers z, g * a = a * g := by
@@ -276,15 +232,15 @@ theorem eq_one_of_odd_E (S : Setting1422 T M Y H) {U E : Subgroup G}
     rw [h2, one_zpow]
   have hgV2 := sq_commutes_of_relIndex_two hidxV hgzp hgV hcz hsqz
   have hgVc : ∀ v ∈ VZ T M, g * v = v * g := fun v hv =>
-    commutes_of_sq_commutes_of_odd hodd (hgV2 v hv)
+    commute_of_odd_of_sq hodd (hgV2 v hv)
   have hVE' : VZ T M ≤ E := hVE
   have hidxE : (VZ T M).relIndex E = 2 := by
-    have := card_eq_card_mul_relIndex hVE'
+    have := C5.card_eq_card_mul_relIndex hVE'
     rw [hE8, hV4] at this
     omega
   have hgE2 := sq_commutes_of_relIndex_two hidxE hgV hgE hgVc (fun a ha => hE2 a (hVE ha))
   have hgEc : ∀ e ∈ E, g * e = e * g := fun e he =>
-    commutes_of_sq_commutes_of_odd hodd (hgE2 e he)
+    commute_of_odd_of_sq hodd (hgE2 e he)
   have hgU2 : ∀ u ∈ U, g * g * u = u * (g * g) := by
     intro u hu
     have hgu : g * u * g⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.mp hgU u).mp hu
@@ -324,7 +280,7 @@ theorem eq_one_of_odd_E (S : Setting1422 T M Y H) {U E : Subgroup G}
     calc g * g * u = (g * (g * u * g⁻¹) * g⁻¹) * (g * g) := by group
       _ = u * (g * g) := by rw [this]
   have hgUc : ∀ u ∈ U, g * u = u * g := fun u hu =>
-    commutes_of_sq_commutes_of_odd hodd (hgU2 u hu)
+    commute_of_odd_of_sq hodd (hgU2 u hu)
   exact hCU g hgMc hodd hgUc
 
 
@@ -341,7 +297,7 @@ theorem relIndex_T_Mc_le (S : Setting1422 T M Y H) {U E : Subgroup G}
     set N : Subgroup G := Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) ⊓
       Subgroup.normalizer (E : Set G) with hNdef
     have hTN : T ≤ N := le_inf S.T_le_Mc hTE
-    have hNp : IsPGroup 2 N := isPGroup_two_of_odd_eq_one fun g hg hodd =>
+    have hNp : IsPGroup 2 N := isPGroup_two_of_forall_odd fun g hg hodd =>
       S.eq_one_of_odd_E hU hEU hEa hE8 hYT hVE hCU hg.1 (hMcU hg.1) hg.2 hodd
     obtain ⟨P, hP⟩ := S.exists_sylow
     have hNP : N = P := eq_of_isPGroup_of_sylow_le P (hP ▸ hTN) hNp

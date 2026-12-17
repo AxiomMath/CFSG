@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldFullAutomorphism
 public import CFSG.Quasithin.Vol2.Ch10SecATorus
 public import CFSG.Quasithin.Vol2.Ch10SecABasic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,8 +13,8 @@ namespace CFSG.Quasithin.H13
 
 open scoped MatrixGroups
 open CFSG.Quasithin.Vol2.Ch10.SecA (unipSL coe_unipSL lower_left_eq_zero)
-open CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField (Gamma gammaToMulAut
-  gammaToMulAut_apply even_SL2_full_automorphism_semilinear_model char_two_of_card)
+open CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField (Gamma gammaToMulAut gammaToMulAut_apply
+  even_SL2_full_automorphism_semilinear_model)
 
 variable {F : Type} [Field F]
 
@@ -19,7 +22,7 @@ theorem exists_eq_pow_two_pow [Finite F] {n : ℕ} (hcard : Nat.card F = 2 ^ n) 
     ∃ j : ℕ, ∀ c : F, σ c = c ^ 2 ^ j := by
   have : CharP F 2 := char_two_of_card hcard
   let _ : Algebra (ZMod 2) F := ZMod.algebra F 2
-  let σ' : F ≃ₐ[ZMod 2] F := AlgEquiv.ofRingEquiv (f := σ) fun c =>
+  let σ' : F ≃ₐ[ZMod 2] F := AlgEquiv.ofCommutes (e := σ) fun c =>
     DFunLike.congr_fun (RingHom.ext_zmod (σ.toRingHom.comp (algebraMap (ZMod 2) F))
       (algebraMap (ZMod 2) F)) c
   obtain ⟨⟨j, hjlt⟩, hj⟩ :=
@@ -32,12 +35,6 @@ theorem exists_eq_pow_two_pow [Finite F] {n : ℕ} (hcard : Nat.card F = 2 ^ n) 
   have h2 : σ' c = σ c := rfl
   rw [h2] at h1
   simpa using h1.symm
-
-theorem iter_two_pow_eq_self {M : Type*} [Monoid M] {x : M} {j : ℕ} (hj : x ^ 2 ^ j = x)
-    (a : ℕ) : x ^ 2 ^ (j * a) = x := by
-  induction a with
-  | zero => simp
-  | succ a ih => rw [Nat.mul_succ, pow_add, pow_mul, ih, hj]
 
 theorem sq_eq_self_of_pow_two_pow {M : Type*} [Monoid M] {x : M} {j e : ℕ}
     (hje : Nat.Coprime j e) (hj : x ^ 2 ^ j = x) (he : x ^ 2 ^ e = x) : x ^ 2 = x := by
@@ -129,43 +126,10 @@ theorem exists_pow_add_one_eq [Finite F] {m : ℕ} (hcard : Nat.card F = 2 ^ (2 
   have := congrArg Units.val hu
   simpa [hN] using this
 
-theorem eq_unipSL_of_upper {x : SL(2, F)} (h10 : (x : Matrix (Fin 2) (Fin 2) F) 1 0 = 0)
-    (h00 : (x : Matrix (Fin 2) (Fin 2) F) 0 0 = 1) :
-    x = unipSL ((x : Matrix (Fin 2) (Fin 2) F) 0 1) := by
-  have hdet := Matrix.SpecialLinearGroup.det_coe x
-  rw [Matrix.det_fin_two, h10, h00, mul_zero, sub_zero, one_mul] at hdet
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_unipSL, h00, h10, hdet]
-
-theorem upper_mul {x y : SL(2, F)} (hx : (x : Matrix (Fin 2) (Fin 2) F) 1 0 = 0)
-    (hy : (y : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) :
-    ((x * y : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 ∧
-      ((x * y : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 0 0 =
-        (x : Matrix (Fin 2) (Fin 2) F) 0 0 * (y : Matrix (Fin 2) (Fin 2) F) 0 0 := by
-  simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two, hx, hy]
-  constructor <;> ring
-
 theorem upper_inv {x : SL(2, F)} (hx : (x : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) :
     ((x⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 ∧
       ((x⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 0 0 = (x : Matrix (Fin 2) (Fin 2) F) 1 1 := by
   simp [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two, hx]
-
-theorem upper_det {x : SL(2, F)} (hx : (x : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) :
-    (x : Matrix (Fin 2) (Fin 2) F) 0 0 * (x : Matrix (Fin 2) (Fin 2) F) 1 1 = 1 := by
-  have hdet := Matrix.SpecialLinearGroup.det_coe x
-  rw [Matrix.det_fin_two, hx, mul_zero, sub_zero] at hdet
-  exact hdet
-
-theorem upper_pow {x : SL(2, F)} (hx : (x : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) (k : ℕ) :
-    ((x ^ k : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 ∧
-      ((x ^ k : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 0 0 =
-        (x : Matrix (Fin 2) (Fin 2) F) 0 0 ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-      obtain ⟨h1, h2⟩ := upper_mul ih.1 hx
-      rw [pow_succ]
-      exact ⟨h1, by rw [h2, ih.2, pow_succ]⟩
 
 theorem upper_conj_map {h x : SL(2, F)} (σ : RingAut F)
     (hh : (h : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) (hx : (x : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) :
@@ -207,23 +171,5 @@ theorem exists_upper_ringAut [Finite F] {n : ℕ} (hn : 1 ≤ n) (hcard : Nat.ca
   have h2 := congrArg SemidirectProduct.rightHom h1
   rw [map_pow, map_one] at h2
   simpa only [SemidirectProduct.rightHom_eq_right] using h2
-
-theorem eq_one_of_mem_center [CharP F 2] {z : SL(2, F)}
-    (hz : z ∈ Subgroup.center SL(2, F)) : z = 1 := by
-  obtain ⟨r, hr, hrz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hz
-  rw [Fintype.card_fin] at hr
-  have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  have hr1 : r = 1 := by
-    have : (r - 1) * (r - 1) = 0 := by linear_combination hr - (r - 1) * h2
-    exact sub_eq_zero.mp (mul_self_eq_zero.mp this)
-  ext i j
-  rw [← hrz, hr1]
-  simp
-
-theorem eq_one_of_pow_two_pow_eq_one [CharP F 2] {c : F} {f : ℕ} (hc : c ^ 2 ^ f = 1) :
-    c = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : (c - 1) ^ 2 ^ f = 0 := by rw [sub_pow_char_pow, hc, one_pow, sub_self]
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by positivity) |>.mp h1)
 
 end CFSG.Quasithin.H13

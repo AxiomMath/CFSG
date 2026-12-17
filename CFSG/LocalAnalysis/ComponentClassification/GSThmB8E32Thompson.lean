@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB8E32Step12
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X11Tr
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Step12Input
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -30,8 +36,6 @@ theorem swaps_fix_K : (allV.all fun v => !(veq (act s01 v) v && veq (act s23 v) 
 
 theorem zmod2_add_swap : ∀ a b c d : ZMod 2, a + b = c + d → a + d = c + b := by decide
 
-theorem zmod2_add_eq_zero : ∀ a b : ZMod 2, a + b = 0 → b = a := by decide
-
 end S6M
 
 open S6M
@@ -48,7 +52,7 @@ theorem exists_conj_le_of_relIndex {G : Type*} [Group G] [Finite G] {K T A : Sub
   obtain ⟨P, hP⟩ := hA'.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq K P S'
   refine ⟨(g : G)⁻¹, inv_mem g.property, fun x hx => ?_⟩
-  rw [mem_conjugate_iff, inv_inv] at hx
+  rw [SolAltLit.mem_conjugate_iff_conj, inv_inv] at hx
   have hxK : x ∈ K := by
     have h1 := hAK hx
     have h2 := mul_mem (mul_mem g.property h1) (inv_mem g.property)
@@ -101,21 +105,21 @@ variable {X : Type} [Group X] [Finite X] (C : E32Conf X)
 
 theorem mem_E0_of_mem_conj_E0 {h x : X} (hx : x ∈ conjugate C.E0 h) (hxE : x ∈ C.E) :
     x ∈ C.E0 := by
-  rw [mem_conjugate_iff] at hx
+  rw [SolAltLit.mem_conjugate_iff_conj] at hx
   have h1 : h⁻¹ * (h * x * h⁻¹) * h = x := by group
   have := C.fus_sc _ hx h (by rw [h1]; exact hxE)
   rwa [h1] at this
 
 theorem mem_conj_E0_of_mem_E0 {h x : X} (hx : x ∈ conjugate C.E h) (hx0 : x ∈ C.E0) :
     x ∈ conjugate C.E0 h := by
-  rw [mem_conjugate_iff] at hx ⊢
+  rw [SolAltLit.mem_conjugate_iff_conj] at hx ⊢
   have h1 : h⁻¹⁻¹ * x * h⁻¹ = h * x * h⁻¹ := by group
   have := C.fus_sc x hx0 h⁻¹ (by rw [h1]; exact hx)
   rwa [h1] at this
 
 theorem mem_conj_E0_of_mem_conj_E0 {h y x : X} (hx : x ∈ conjugate C.E h)
     (hx0 : x ∈ conjugate C.E0 y) : x ∈ conjugate C.E0 h := by
-  rw [mem_conjugate_iff] at hx hx0 ⊢
+  rw [SolAltLit.mem_conjugate_iff_conj] at hx hx0 ⊢
   have h1 : (y * h⁻¹)⁻¹ * (y * x * y⁻¹) * (y * h⁻¹) = h * x * h⁻¹ := by group
   have := C.fus_sc _ hx0 (y * h⁻¹) (by rw [h1]; exact hx)
   rwa [h1] at this
@@ -128,7 +132,7 @@ theorem not_swap_of_mem_conj_E0 {h x : X} (hx : x ∈ conjugate C.E0 h) (hxW : x
     apply one_not_mem_swaps
     have : (⟨1, hxW.2⟩ : ↥C.N) = 1 := rfl
     rwa [this, map_one] at hs
-  · rw [mem_conjugate_iff] at hx
+  · rw [SolAltLit.mem_conjugate_iff_conj] at hx
     refine C.fus_z (h * x * h⁻¹) hx (fun h1 => hx1 ?_) h ⟨x, hxW.2⟩ (by group) hxW.1
       (isSwap_of_mem hs)
     calc x = h⁻¹ * (h * x * h⁻¹) * h := by group
@@ -161,7 +165,7 @@ theorem fix_of_sq {v : V5} {g : X} (hg : g ∈ conjugate C.E y)
     act (C.π ⟨g, (C.conj_le_W le_rfl hyN hg).2⟩) v = v := by
   rw [C.mul_coord hyN hg, C.conj_E_sq hg, mul_one, C.θ_eq_one_iff] at hsq
   funext i
-  exact zmod2_add_eq_zero _ _ (congrFun hsq i)
+  exact z2_eq_of_add_eq_zero _ _ (congrFun hsq i)
 
 omit hyU hyW in
 theorem π_coord {v : V5} {g : X} (hg : g ∈ conjugate C.E y) (hN : C.θ v * g ∈ C.N) :
@@ -175,12 +179,12 @@ theorem conj_E_eq_Ey_of_range {h : X} (hFQ : conjugate C.E h ≤ C.Q y)
     conjugate C.E h = conjugate C.E y := by
   have hFW : conjugate C.E h ≤ C.W := hFQ.trans (C.Q_le_W hyN)
   have hF2 : ∀ x ∈ conjugate C.E h, x * x = 1 := fun x hx => by
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     have := C.E_sq hx
     calc x * x = h⁻¹ * ((h * x * h⁻¹) * (h * x * h⁻¹)) * h := by group
       _ = 1 := by rw [this]; group
   have hFc : ∀ x ∈ conjugate C.E h, ∀ x' ∈ conjugate C.E h, x * x' = x' * x :=
-    fun x hx x' hx' => Eight.comm_of_mul_self hF2 hx hx'
+    fun x hx x' hx' => comm_of_sq hF2 hx hx'
   have hcoord : ∀ f ∈ conjugate C.E h, ∃ v : V5, ∃ g ∈ conjugate C.E y, f = C.θ v * g := by
     intro f hf
     obtain ⟨e, he, g, hg, rfl⟩ := C.exists_mul_of_mem_Q hyN (hFQ hf)
@@ -259,7 +263,7 @@ theorem conj_E_eq_Ey_of_range {h : X} (hFQ : conjugate C.E h ≤ C.Q y)
       (hπ₃ ▸ hfix v₃ g₃ hg₃ hf₃ hv₃)
     have hθ : C.θ v ∈ conjugate C.E y ⊓ C.E := (C.mem_inf_iff hyU hyN hyW).mpr ⟨v, hvK, rfl⟩
     exact mul_mem (Subgroup.mem_inf.mp hθ).1 hg
-  exact eq_of_le_of_card_ge hle (by rw [Eight.card_conjugate_eq, Eight.card_conjugate_eq])
+  exact eq_of_le_of_card_ge hle (by rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, LocalAnalysis.GorensteinLyons.card_conjugate_wc])
 
 
 theorem conj_E_eq_or {h : X} (hFQ : conjugate C.E h ≤ C.Q y) :
@@ -268,15 +272,15 @@ theorem conj_E_eq_or {h : X} (hFQ : conjugate C.E h ≤ C.Q y) :
   have hFW : conjugate C.E h ≤ C.W := hFQ.trans (C.Q_le_W hyN)
   have hF₀F : conjugate C.E0 h ≤ conjugate C.E h := C.conj_E0_le h
   have hF₀W : conjugate C.E0 h ≤ C.W := hF₀F.trans hFW
-  have hF32 : Nat.card (conjugate C.E h) = 32 := by rw [Eight.card_conjugate_eq, C.card_E]
-  have hF₀16 : Nat.card (conjugate C.E0 h) = 16 := by rw [Eight.card_conjugate_eq, C.card_E0]
+  have hF32 : Nat.card (conjugate C.E h) = 32 := by rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, C.card_E]
+  have hF₀16 : Nat.card (conjugate C.E0 h) = 16 := by rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, C.card_E0]
   have hF2 : ∀ x ∈ conjugate C.E h, x * x = 1 := fun x hx => by
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     have := C.E_sq hx
     calc x * x = h⁻¹ * ((h * x * h⁻¹) * (h * x * h⁻¹)) * h := by group
       _ = 1 := by rw [this]; group
   have hFc : ∀ x ∈ conjugate C.E h, ∀ x' ∈ conjugate C.E h, x * x' = x' * x :=
-    fun x hx x' hx' => Eight.comm_of_mul_self hF2 hx hx'
+    fun x hx x' hx' => comm_of_sq hF2 hx hx'
   have hc := C.card_eq_mul_of_le_W hFW
   have hc₀ := C.card_eq_mul_of_le_W hF₀W
   set S := (C.ψW hFW).range with hSdef
@@ -448,7 +452,7 @@ theorem conj_E_eq_or {h : X} (hFQ : conjugate C.E h ≤ C.Q y) :
 theorem χ_eq_neg_one_of_mem_E (m : ↥(C.M1 y)) (hmE : (m : X) ∈ C.E) (hm0 : (m : X) ∉ C.E0) :
     C.χ hyU hyN hyW m = -1 := by
   have hf : y * (m : X) * y⁻¹ ∈ conjugate C.E y := by
-    rw [← C.conj_inv_eq hyU hyN hyW C.W_le_normalizer_E, mem_conjugate_iff, inv_inv]
+    rw [← C.conj_inv_eq hyU hyN hyW C.W_le_normalizer_E, SolAltLit.mem_conjugate_iff_conj, inv_inv]
     rwa [show y⁻¹ * (y * (m : X) * y⁻¹) * y = m by group]
   have hπV : C.π ⟨y * m * y⁻¹, C.conj_y_mem_N hyU hyN hyW m.2⟩ ∈ Vsub := by
     rw [← C.range_ψ_eq hyU hyN hyW]
@@ -464,7 +468,7 @@ theorem χ_eq_neg_one_of_mem_E (m : ↥(C.M1 y)) (hmE : (m : X) ∈ C.E) (hm0 : 
     obtain ⟨v, hv, rfl⟩ := (C.mem_inf_iff hyU hyN hyW).mp heK
     have hf0 : y * (m : X) * y⁻¹ ∈ conjugate C.E0 y :=
       hfe ▸ mul_mem (C.K_le_E0y hyU hyN hyW hv) hg₀
-    rw [mem_conjugate_iff] at hf0
+    rw [SolAltLit.mem_conjugate_iff_conj] at hf0
     have h1 := C.conj_E0_mem ⟨(y * y)⁻¹, inv_mem (C.sq_mem_W hyU hyN hyW).2⟩ hf0
     rw [show (y * y)⁻¹ * (y * (y * (m : X) * y⁻¹) * y⁻¹) * (y * y)⁻¹⁻¹ = m by group] at h1
     exact hm0 h1
@@ -477,7 +481,7 @@ theorem χ_eq_neg_one_of_mem_E (m : ↥(C.M1 y)) (hmE : (m : X) ∈ C.E) (hm0 : 
 
 theorem χ_eq_neg_one_of_mem_Ey (m : ↥(C.M1 y)) (hmE : (m : X) ∈ conjugate C.E y)
     (hm0 : (m : X) ∉ conjugate C.E0 y) : C.χ hyU hyN hyW m = -1 := by
-  have hyE : y * (m : X) * y⁻¹ ∈ C.E := by rwa [mem_conjugate_iff] at hmE
+  have hyE : y * (m : X) * y⁻¹ ∈ C.E := by rwa [SolAltLit.mem_conjugate_iff_conj] at hmE
   have hmW : (m : X) ∈ C.W := C.conj_le_W le_rfl hyN hmE
   have hπV : C.π ⟨m, hmW.2⟩ ∈ Vsub := by
     rw [← C.range_ψ_eq hyU hyN hyW]
@@ -607,9 +611,9 @@ theorem false_of_simple [IsSimpleGroup X] (hnab : ∃ u v : X, u * v ≠ v * u) 
   have hU2 : IsPGroup 2 C.U := hT ▸ T.isPGroup
   have hUidx : ¬ 2 ∣ C.U.index := hT ▸ T.not_dvd_index
   obtain ⟨y, hyU, hyW, hyn⟩ :=
-    Eight.exists_mem_normalizer_not_mem hU2 (inf_le_left : C.W ≤ C.U) C.W_ne
+    b6s_exists_normalizing hU2 (inf_le_left : C.W ≤ C.U) C.W_ne
   have hyN : y ∈ normalizer (C.W : Set X) := by
-    have := Eight.mem_normalizer_of_conj_mem (C := C.W) (s := y⁻¹) fun c hc => by
+    have := StandardType.mem_normalizer_of_forall_conj_mem (W := C.W) (g := y⁻¹) fun c hc => by
       rw [inv_inv]
       exact hyn c hc
     simpa using inv_mem this
@@ -637,21 +641,21 @@ theorem false_of_simple [IsSimpleGroup X] (hnab : ∃ u v : X, u * v ≠ v * u) 
     intro g hg hex
     set v := g⁻¹ * C.c 4 * g with hvdef
     have hvF : v ∈ conjugate C.E g := by
-      rw [mem_conjugate_iff, hvdef, show g * (g⁻¹ * C.c 4 * g) * g⁻¹ = C.c 4 by group]
+      rw [SolAltLit.mem_conjugate_iff_conj, hvdef, show g * (g⁻¹ * C.c 4 * g) * g⁻¹ = C.c 4 by group]
       exact hc4E
     have hF2 : ∀ x ∈ conjugate C.E g, x * x = 1 := fun x hx => by
-      rw [mem_conjugate_iff] at hx
+      rw [SolAltLit.mem_conjugate_iff_conj] at hx
       have := C.E_sq hx
       calc x * x = g⁻¹ * ((g * x * g⁻¹) * (g * x * g⁻¹)) * g := by group
         _ = 1 := by rw [this]; group
     have hFC : conjugate C.E g ≤ centralizer ({v} : Set X) := fun x hx =>
-      mem_centralizer_singleton_iff.mpr (Eight.comm_of_mul_self hF2 hx hvF)
+      mem_centralizer_singleton_iff.mpr (comm_of_sq hF2 hx hvF)
     have hFp : IsPGroup 2 (conjugate C.E g) :=
-      IsPGroup.of_card (n := 5) (by rw [Eight.card_conjugate_eq, C.card_E]; norm_num)
+      IsPGroup.of_card (n := 5) (by rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, C.card_E]; norm_num)
     obtain ⟨hle, hp, hidx⟩ := hex
     obtain ⟨c, hc, hcF⟩ := exists_conj_le_of_relIndex hle hp hidx hFC hFp
     have hFU : conjugate C.E (g * c) ≤ C.NUW := by
-      rw [hNUW, ← conjugate_conjugate]
+      rw [hNUW, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
       exact hcF.trans inf_le_left
     have hFQ := C.conj_E_le_Q hyU hyN hyW hFU
     have hvc : (g * c)⁻¹ * C.c 4 * (g * c) = v := by
@@ -659,11 +663,11 @@ theorem false_of_simple [IsSimpleGroup X] (hnab : ∃ u v : X, u * v ≠ v * u) 
       calc (g * c)⁻¹ * C.c 4 * (g * c) = c⁻¹ * v * c := by rw [hvdef]; group
         _ = v := by rw [mul_assoc, hcv, ← mul_assoc, inv_mul_cancel, one_mul]
     have hvF' : v ∈ conjugate C.E (g * c) := by
-      rw [mem_conjugate_iff, ← hvc, show g * c * ((g * c)⁻¹ * C.c 4 * (g * c)) * (g * c)⁻¹ =
+      rw [SolAltLit.mem_conjugate_iff_conj, ← hvc, show g * c * ((g * c)⁻¹ * C.c 4 * (g * c)) * (g * c)⁻¹ =
         C.c 4 by group]
       exact hc4E
     have hvnot : v ∉ conjugate C.E0 (g * c) := by
-      rw [mem_conjugate_iff, ← hvc, show g * c * ((g * c)⁻¹ * C.c 4 * (g * c)) * (g * c)⁻¹ =
+      rw [SolAltLit.mem_conjugate_iff_conj, ← hvc, show g * c * ((g * c)⁻¹ * C.c 4 * (g * c)) * (g * c)⁻¹ =
         C.c 4 by group]
       exact C.c4_not_mem_E0
     have hvW : v ∈ C.W := C.Q_le_W hyN (hFQ hvF')

@@ -8,6 +8,11 @@ import CFSG.RankThree.PartTwo.Sec17.Item17ParaS
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.Sec13.Item13ResProofCentral
 import CFSG.Goldschmidt.Steps.G310Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.CharacterTheory.Wreathed.ReducedNoncentralInvolutionConjugation
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -31,20 +36,6 @@ open CFSG.RankThree.PartTwo.Sec4 (PiField ModThree slPi)
 open CFSG.Assembly.RankThreeEven (projImage)
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem map_centralizer_singleton {X : Type*} [Group X] (α : X ≃* X) (z : X) :
-    (Subgroup.centralizer ({z} : Set X)).map α.toMonoidHom =
-      Subgroup.centralizer ({α z} : Set X) := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have := congrArg α h
-    exact (commute_iff_eq _ _).mpr (by simpa using this)
-  · intro h
-    apply α.injective
-    simpa using (commute_iff_eq _ _).mp h
 
 theorem exists_two_subgroup_of_odd {U R : Subgroup G} (hR3 : IsPGroup 3 R)
     (hRU : R ≤ Subgroup.normalizer (U : Set G)) (hne : R ⊓ U ≠ ⊥) {π : Bool} {p f : ℕ}
@@ -82,7 +73,7 @@ theorem exists_two_subgroup_of_odd {U R : Subgroup G} (hR3 : IsPGroup 3 R)
     rw [hzb, hα]
     congr 1
     apply Subtype.ext
-    rw [Sec4.normalizerMonoidHom_apply_coe]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     rw [hzc r r.2, mul_inv_cancel_right]
   have h3ord : 3 ∣ Nat.card (Subgroup.zpowers zb) := by
     rw [Nat.card_zpowers]
@@ -112,7 +103,7 @@ theorem exists_two_subgroup_of_odd {U R : Subgroup G} (hR3 : IsPGroup 3 R)
   have hVb2 : IsPGroup 2 Vb := CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) _
   have hVbinv : ∀ r : R, Vb.map (α r).toMonoidHom = Vb := by
     intro r
-    rw [hVb, ← CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv, map_centralizer_singleton,
+    rw [hVb, ← CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv, Wreathed.ReducedInvolution.centralizer_map_mulEquiv,
       hz₁fix]
   set V'' : Subgroup ↥U := Vb.comap πU with hV''
   set V' : Subgroup G := V''.map U.subtype with hV'
@@ -129,7 +120,7 @@ theorem exists_two_subgroup_of_odd {U R : Subgroup G} (hR3 : IsPGroup 3 R)
       exact ⟨πU u, hu', rfl⟩
     rw [hα] at h1
     have h2 := (hmemV' _).mpr h1
-    rwa [Sec4.normalizerMonoidHom_apply_coe] at h2
+    rwa [StandardType.GGRootNorm.coe_normalizerMonoidHom] at h2
   have hV'3 : ¬ 3 ∣ Nat.card V' := by
     intro h3
     obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := V') 3 h3
@@ -208,7 +199,7 @@ theorem exists_mem_scriptQ_of_odd {A L : Subgroup G} {c : G} (h : Sec15R G A c L
   have hA3 : IsPGroup 3 A := Proof1513Steps.isPGroup_of_sec13Data hD
   set R := Subgroup.zpowers w ⊔ A with hR
   have hR3 : IsPGroup 3 R := IsPGroup.to_sup_of_normal_right'
-    (Proof1513Steps.isPGroup_zpowers_of_pow_three hw3) hA3 (Subgroup.zpowers_le.mpr hwA)
+    (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hw3) hA3 (Subgroup.zpowers_le.mpr hwA)
   have hRU : R ≤ Subgroup.normalizer (U : Set G) := sup_le (Subgroup.zpowers_le.mpr hwU) hAU
   obtain ⟨V, hV1, hV2, hVU, hRV⟩ := exists_two_subgroup_of_odd hR3 hRU hne hF hq hp2 ψ
   have hAV : A ≤ Subgroup.normalizer (V : Set G) := le_sup_right.trans hRV
@@ -264,7 +255,7 @@ theorem step1513EvenType_of (h131 : Item131) (h142 : Concl142S14)
     · subst hp2
       exact ⟨e, he, hiso⟩
     · exfalso
-      obtain ⟨π, F, _, hF, hqF, ⟨ψ⟩⟩ := Sec13.exists_projImage_model he hiso
+      obtain ⟨π, F, _, hF, hqF, ⟨ψ⟩⟩ := L3Proof.exists_model_of_isoLThreePi he hiso
       have hne : (Subgroup.zpowers w ⊔ A) ⊓ L ≠ ⊥ := by
         intro hbot
         have hle : A ⊓ L ≤ (Subgroup.zpowers w ⊔ A) ⊓ L := inf_le_inf_right L le_sup_right

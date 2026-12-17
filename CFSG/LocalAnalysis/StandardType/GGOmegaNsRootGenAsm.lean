@@ -32,10 +32,8 @@ import CFSG.LocalAnalysis.GLTheoremA.S11.InputsCE
 import CFSG.LocalAnalysis.GLTheoremA.S11.InputsElim
 import CFSG.LocalAnalysis.GLTheoremA.S3.Lemma35
 import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
-import CFSG.LocalAnalysis.SignalizerFunctor
 import CFSG.RankThree.PartOne.FOC.CompCommutator
 import CFSG.RankThree.PartOne.S11d.LieGoodConclusion
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 
 public section
 

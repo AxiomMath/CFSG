@@ -9,6 +9,12 @@ import CFSG.RankThree.PartTwo.Sec14.Notation
 import CFSG.RankThree.PartTwo.Source.GammaTwoSubgroups
 import CFSG.LocalAnalysis.SignalizerFunctor.HyperplaneGeneration
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.RankThree.PartTwo.KFacts.L34Sections
 
 public section
 
@@ -105,7 +111,7 @@ theorem conjClosure_le {W Y X : Subgroup G}
 theorem le_normalizer_conjClosure [Finite G] (W Y : Subgroup G) :
     W ≤ Subgroup.normalizer (conjClosure W Y : Set G) := by
   intro w₀ hw₀
-  apply mem_normalizer_of_map_conj_le
+  apply Sec21.Item2113Proof.mem_normalizer_of_map_le
   rw [conjClosure, Subgroup.map_iSup]
   refine iSup_le fun w => ?_
   rw [Subgroup.map_iSup]
@@ -119,18 +125,6 @@ theorem le_normalizer_conjClosure [Finite G] (W Y : Subgroup G) :
   exact le_iSup₂_of_le (f := fun (w : G) (_ : w ∈ W) => Y.map (MulAut.conj w).toMonoidHom)
     (w₀ * w) (W.mul_mem hw₀ hw) le_rfl
 
-theorem mem_map_conj_inv_iff {P : Subgroup G} {x y : G} :
-    y ∈ P.map (MulAut.conj x⁻¹).toMonoidHom ↔ x * y * x⁻¹ ∈ P := by
-  constructor
-  · rintro ⟨p, hp, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rw [show x * (x⁻¹ * p * x⁻¹⁻¹) * x⁻¹ = p by group]
-    exact hp
-  · intro h
-    refine ⟨x * y * x⁻¹, h, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
 theorem le_normalizer_map_conj_inv {A P : Subgroup G} {x : G}
     (h : A.map (MulAut.conj x).toMonoidHom ≤ Subgroup.normalizer (P : Set G)) :
     A ≤ Subgroup.normalizer ((P.map (MulAut.conj x⁻¹).toMonoidHom : Subgroup G) : Set G) := by
@@ -138,7 +132,7 @@ theorem le_normalizer_map_conj_inv {A P : Subgroup G} {x : G}
   have hxa : x * a * x⁻¹ ∈ Subgroup.normalizer (P : Set G) := h ⟨a, ha, rfl⟩
   rw [Subgroup.mem_normalizer_iff]
   intro y
-  rw [mem_map_conj_inv_iff, mem_map_conj_inv_iff, Subgroup.mem_normalizer_iff.mp hxa]
+  rw [mem_map_conj_inv, mem_map_conj_inv, Subgroup.mem_normalizer_iff.mp hxa]
   rw [show x * a * x⁻¹ * (x * y * x⁻¹) * (x * a * x⁻¹)⁻¹ = x * (a * y * a⁻¹) * x⁻¹ by group]
 
 theorem eq_one_of_mem_of_isPGroup_two [Finite G] {P : Subgroup G} (hP : IsPGroup 2 P) {c : G}
@@ -198,7 +192,7 @@ theorem not_mem_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
     intro q
     obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥L) q
     have h1 : c' * y * c'⁻¹ * y⁻¹ ∈ CFSG.pCore 2 ↥L :=
-      (mem_pCore_iff_mem_pCoreOf_two _).mpr (hsec.2 y y.2)
+      (Quasithin.szN4_mem_pCore_iff _).mpr (hsec.2 y y.2)
     have h2 : π (c' * y * c'⁻¹ * y⁻¹) = 1 := (QuotientGroup.eq_one_iff _).mpr h1
     rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h2
     calc π y * π c' = (π c' * π y * (π c')⁻¹ * (π y)⁻¹)⁻¹ * (π c' * π y) := by group
@@ -221,7 +215,7 @@ theorem not_mem_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
       have := Subgroup.mem_zpowers (π c')
       rwa [hbot, Subgroup.mem_bot] at this
     have h2 : c' ∈ CFSG.pCore 2 ↥L := (QuotientGroup.eq_one_iff _).mp h1
-    have h3 : c ∈ CFSG.Open.pCoreOf 2 L := (mem_pCore_iff_mem_pCoreOf_two _).mp h2
+    have h3 : c ∈ CFSG.Open.pCoreOf 2 L := (Quasithin.szN4_mem_pCore_iff _).mp h2
     exact hc1 (Res4.eq_one_of_mem_of_isPGroup_two
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L) h3 hc3)
   ·
@@ -260,7 +254,7 @@ theorem eq_zpowers_sup_inf_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
     congrArg Subtype.val (hAE.1.is_comm.comm (⟨a, ha⟩ : A) ⟨b, hb⟩)
   have hcomm : ∀ a ∈ Subgroup.zpowers c, ∀ b ∈ A ⊓ L, a * b = b * a := fun a ha b hb =>
     hAc a (Subgroup.zpowers_le.mpr hcA ha) b hb.1
-  have hcard := Sec3.card_sup_mul_card_inf_of_commute hcomm
+  have hcard := card_sup_mul_card_inf_of_forall_commute hcomm
   rw [hinf, Subgroup.card_bot, mul_one, hz, h9] at hcard
   exact (Subgroup.eq_of_le_of_card_ge (sup_le (Subgroup.zpowers_le.mpr hcA) inf_le_left)
     (by rw [hcard, hA27])).symm
@@ -353,7 +347,7 @@ theorem step207K0Sub_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
   obtain ⟨α, -, hαk⟩ := exists_hom_sl3_of_odd hn e
   have hq : Nat.card (GaloisField 2 n) % 3 = 2 := by
     rw [GaloisField.card 2 n hn.pos.ne']
-    exact two_pow_mod_three_of_odd hn
+    exact two_pow_mod_three_odd hn
   have hLI : L ≤ Subgroup.normalizer (I : Set G) :=
     le_normalizer_normalClosureIn_of_hom_core hT hN hAL hO2L hTN hq α hαk
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)
@@ -374,7 +368,7 @@ theorem step207K0Sub_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
       exact hKM (hIK (I.mul_mem hi h1))
   have hHL : H ≤ Subgroup.normalizer (L : Set G) := by
     rw [hL]
-    exact Sec18.le_normalizer_inSubgroup_perfectResidual H
+    exact Sec6.le_normalizer_residual H
   set K₁ := Res4.conjClosure (H ⊓ M) K₀ with hK₁def
   have hK₁C : K₁ ≤ Res4.commIn M L := Res4.conjClosure_le fun w hw => by
     rintro _ ⟨y, hy, rfl⟩
@@ -408,12 +402,12 @@ theorem step207K0Sub_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
       intro w hw
       exact Subgroup.inf_normalizer_le_normalizer_sup _ _
         ⟨Res4.le_normalizer_conjClosure (H ⊓ M) K₀ hw,
-          Res3.le_normalizer_commutator (Res4.le_normalizer_conjClosure (H ⊓ M) K₀)
+          LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator (Res4.le_normalizer_conjClosure (H ⊓ M) K₀)
             (inf_le_left.trans hHL) hw⟩
     have hLX : L ≤ Subgroup.normalizer ((K₁ ⊔ ⁅K₁, L⁆ : Subgroup G) : Set G) := by
       intro l hl
       refine Res4.mem_normalizer_sup_of (fun y hy => ?_)
-        (Res3.le_normalizer_commutator_right K₁ L hl)
+        (Subgroup.normalizer_commutator_ge_right K₁ L hl)
       have e1 : l * y * l⁻¹ = ⁅l, y⁆ * y := by
         rw [commutatorElement_def]
         group
@@ -434,7 +428,7 @@ theorem step207K0Sub_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
     exact Subgroup.inf_normalizer_le_normalizer_sup _ _
       ⟨Subgroup.le_normalizer hk, by
         rw [Subgroup.commutator_comm]
-        exact Res3.le_normalizer_commutator_right L K₁ hk⟩
+        exact Subgroup.normalizer_commutator_ge_right L K₁ hk⟩
 
 section Certificates
 

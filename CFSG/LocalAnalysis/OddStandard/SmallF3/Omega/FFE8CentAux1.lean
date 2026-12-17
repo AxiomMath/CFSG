@@ -13,29 +13,6 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMo
   {Q : QuadraticForm (ZMod 3) V}
 
 omit [FiniteDimensional (ZMod 3) V] in
-private theorem fk3_polar_eq {ι : Type} [Fintype ι] [DecidableEq ι] {c : ι → ZMod 3}
-    (fr : PFrame Q ι c) (x y : V) :
-    QuadraticMap.polar Q x y = ∑ i, 2 * c i * (fr.b.repr x i * fr.b.repr y i) := by
-  rw [QuadraticMap.polar, fr.map_eq (x + y), fr.map_eq x, fr.map_eq y, ← Finset.sum_sub_distrib,
-    ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [map_add, Finsupp.add_apply]
-  ring
-
-omit [FiniteDimensional (ZMod 3) V] in
-theorem ffOutFFE8Cent_polar_basis {ι : Type} [Fintype ι] [DecidableEq ι] {c : ι → ZMod 3}
-    (fr : PFrame Q ι c) (i : ι) (x : V) :
-    QuadraticMap.polar Q (fr.b i) x = 2 * c i * fr.b.repr x i := by
-  rw [fk3_polar_eq fr, Finset.sum_eq_single i]
-  · rw [Module.Basis.repr_self_apply, ite_eq_left rfl]
-    ring
-  · intro j _ hj
-    rw [Module.Basis.repr_self_apply, ite_eq_right (Ne.symm hj)]
-    ring
-  · intro h
-    exact absurd (Finset.mem_univ i) h
-
-omit [FiniteDimensional (ZMod 3) V] in
 theorem ffOutFFE8Cent_Q_single {ι : Type} [Fintype ι] [DecidableEq ι] {c : ι → ZMod 3}
     (fr : PFrame Q ι c) (v : V) (j : ι) (h : ∀ i, i ≠ j → fr.b.repr v i = 0) :
     Q v = c j * fr.b.repr v j ^ 2 := by
@@ -52,7 +29,7 @@ theorem ffOutFFE8Cent_eigen_sign {ι : Type} [Fintype ι] [DecidableEq ι] {c : 
     (h : ((fr.signChange J : OGroup Q) : V ≃ₗ[ZMod 3] V) v = s • v) {i : ι}
     (hi : fr.b.repr v i ≠ 0) : s = if i ∈ J then -1 else 1 := by
   have h' := congrArg (fun x => fr.b.repr x i) h
-  rw [map_smul, Finsupp.smul_apply, smul_eq_mul, fr.repr_signChange] at h'
+  rw [map_smul, smul_apply, smul_eq_mul, fr.repr_signChange] at h'
   by_cases hiJ : i ∈ J
   · rw [ite_eq_left hiJ] at h'
     rw [ite_eq_left hiJ]
@@ -116,7 +93,7 @@ private theorem fk3_supp_of_mem {ε : ZMod 3} (fr : PFrame Q FFE8Idx (ffE8Norm �
       fr.b.repr x i = -fr.b.repr x i := by
     intro x hx
     have h := congrArg (fun y => fr.b.repr y i) hx
-    rw [fr.repr_signChange, ite_eq_right hi, map_smul, Finsupp.smul_apply, smul_eq_mul, hsneg,
+    rw [fr.repr_signChange, ite_eq_right hi, map_smul, smul_apply, smul_eq_mul, hsneg,
       neg_one_mul] at h
     exact h
   have vanish : ∀ {x : V}, ((fr.signChange (ffE8Hat J) : OGroup Q) : V ≃ₗ[ZMod 3] V) x = s • x →
@@ -190,11 +167,11 @@ private theorem fk3_inW_pair {ε : ZMod 3} (fr : PFrame Q FFE8Idx (ffE8Norm ε))
   have hcoord : ∀ j : FFE8Idx,
       fr.b.repr (δ x) j = beta * fr.b.repr u j - alpha * fr.b.repr w j := by
     intro j
-    simp only [x, u, w, map_sub, map_smul, Finsupp.sub_apply, Finsupp.smul_apply, smul_eq_mul]
+    simp only [x, u, w, map_sub, map_smul, sub_apply, smul_apply, smul_eq_mul]
   have hdelx : δ x = 0 := by
     apply fr.b.repr.injective
     ext j
-    rw [hcoord j, map_zero, Finsupp.zero_apply]
+    rw [hcoord j, map_zero, zero_apply]
     by_cases hj : j = Sum.inr k
     · subst hj
       simp only [alpha, beta]
@@ -209,22 +186,22 @@ private theorem fk3_inW_pair {ε : ZMod 3} (fr : PFrame Q FFE8Idx (ffE8Norm ε))
       have hx' : fr.b.repr x (Sum.inl i) =
           beta * fr.b.repr (fr.b (Sum.inl i)) (Sum.inl i) -
             alpha * fr.b.repr (fr.b (Sum.inl i')) (Sum.inl i) := by
-        simp only [x, map_sub, Finsupp.sub_apply, map_smul, Finsupp.smul_apply, smul_eq_mul]
+        simp only [x, map_sub, sub_apply, map_smul, smul_apply, smul_eq_mul]
       rw [hx', Module.Basis.repr_self_apply, Module.Basis.repr_self_apply, ite_eq_left rfl,
         ite_eq_right (fun h => hii (Sum.inl.inj h).symm)]
       ring
-    have h2 : fr.b.repr x (Sum.inl i) = 0 := by rw [hx, map_zero, Finsupp.zero_apply]
+    have h2 : fr.b.repr x (Sum.inl i) = 0 := by rw [hx, map_zero, zero_apply]
     exact h1.symm.trans h2
   have halpha0 : alpha = 0 := by
     have h1 : fr.b.repr x (Sum.inl i') = -alpha := by
       have hx' : fr.b.repr x (Sum.inl i') =
           beta * fr.b.repr (fr.b (Sum.inl i)) (Sum.inl i') -
             alpha * fr.b.repr (fr.b (Sum.inl i')) (Sum.inl i') := by
-        simp only [x, map_sub, Finsupp.sub_apply, map_smul, Finsupp.smul_apply, smul_eq_mul]
+        simp only [x, map_sub, sub_apply, map_smul, smul_apply, smul_eq_mul]
       rw [hx', Module.Basis.repr_self_apply, Module.Basis.repr_self_apply,
         ite_eq_right (fun h => hii (Sum.inl.inj h)), ite_eq_left rfl]
       ring
-    have h2 : fr.b.repr x (Sum.inl i') = 0 := by rw [hx, map_zero, Finsupp.zero_apply]
+    have h2 : fr.b.repr x (Sum.inl i') = 0 := by rw [hx, map_zero, zero_apply]
     have h3 : -alpha = 0 := h1.symm.trans h2
     exact neg_eq_zero.mp h3
   exact hne halpha0

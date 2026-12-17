@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Prop121.MooreBasic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -108,7 +109,7 @@ theorem a_mem_L (h : MCtx n x K Q t u g L φ) {k : ℕ} (hk : k + 4 ≤ n) :
         (g * φ (cs n k) * g⁻¹) * (g * (g * t * g⁻¹) * g⁻¹) := by group
     have e2 : g * ((g * t * g⁻¹) * φ (cs n k)) * g⁻¹ =
         (g * (g * t * g⁻¹) * g⁻¹) * (g * φ (cs n k) * g⁻¹) := by group
-    rw [e1, e2, conj_conj_invol h.S.g_sq t] at this
+    rw [e1, e2, conj_self_apply_of_sq_one h.S.g_sq t] at this
     exact this
   have h2 : (g * φ (cs n k) * g⁻¹) * (g * φ (cs n k) * g⁻¹) = 1 := by
     calc (g * φ (cs n k) * g⁻¹) * (g * φ (cs n k) * g⁻¹) = g * (φ (cs n k) * φ (cs n k)) * g⁻¹ := by

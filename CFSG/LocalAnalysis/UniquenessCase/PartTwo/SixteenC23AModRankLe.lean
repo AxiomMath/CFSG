@@ -39,7 +39,7 @@ theorem c23a_modPair_rankLe [Finite V] {Mb L₁ L₂ : Subgroup (MulAut V)}
         exact hae
       have hE₁Z : E₁ ≤ Z₁ := le_trans (le_inf le_rfl hsub) h.inf₁
       have hcardle : Nat.card ↥E₁ ≤ Nat.card ↥Z₁ := Subgroup.card_le_of_le hE₁Z
-      have hcardE : Nat.card ↥E₁ = 2 ^ 3 * Nat.card ↥Z₁ := c23a_block_card_eq h.blk₁
+      have hcardE : Nat.card ↥E₁ = 2 ^ 3 * Nat.card ↥Z₁ := c23a_card_block h.blk₁
       have hZpos : 0 < Nat.card ↥Z₁ := Nat.card_pos
       have hlt : Nat.card ↥Z₁ < 2 ^ 3 * Nat.card ↥Z₁ := by
         simp

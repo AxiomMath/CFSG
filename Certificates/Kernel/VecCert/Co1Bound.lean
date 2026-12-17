@@ -17,6 +17,7 @@ import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Perm.ChainSpec
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -62,14 +63,14 @@ theorem card_J_le :
   obtain ⟨hfin, hcard⟩ := CertificateChecks.KernelCo1.co1
   have hfin' : Finite TauCeti.Sporadic.co1Presentation.Group := hfin
   have hcard' : Nat.card TauCeti.Sporadic.co1Presentation.Group ≤ 4157776806543360000 := hcard
-  have hab := (andB_iff _ _).1 hAB
-  have hab1 := (andB_iff _ _).1 hab.1
-  have hab2 := (andB_iff _ _).1 hab.2
-  have hA := (andB_iff _ _).1 hab1.1
-  have hB := (andB_iff _ _).1 hab1.2
+  have hab := (CFSG.KC.SlpM.andB_iff _ _).1 hAB
+  have hab1 := (CFSG.KC.SlpM.andB_iff _ _).1 hab.1
+  have hab2 := (CFSG.KC.SlpM.andB_iff _ _).1 hab.2
+  have hA := (CFSG.KC.SlpM.andB_iff _ _).1 hab1.1
+  have hB := (CFSG.KC.SlpM.andB_iff _ _).1 hab1.2
   have h := card_J_le_of_hom Dt TauCeti.Sporadic.co1Presentation (hnb := rfl) consts rels_eq gens_eq
-    hroots hinv relB hr regs (lt_of_blt hA.1) (lt_of_blt hA.2)
-    (lt_of_blt hB.1) (lt_of_blt hB.2) (Nat.eq_of_beq_eq_true hab2.1)
+    hroots hinv relB hr regs (CFSG.lt_of_blt hA.1) (CFSG.lt_of_blt hA.2)
+    (CFSG.lt_of_blt hB.1) (CFSG.lt_of_blt hB.2) (Nat.eq_of_beq_eq_true hab2.1)
     (Nat.eq_of_beq_eq_true hab2.2) mA_eq mB_eq hcard'
   exact h.trans (by decide)
 

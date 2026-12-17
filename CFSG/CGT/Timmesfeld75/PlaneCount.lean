@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Timmesfeld75.Sec62Orbit
 public import CFSG.CGT.Timmesfeld75.NormalClosure
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 

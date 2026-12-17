@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.GH74.J2CentH
 public import Certificates.Kernel.GH74.EvSound
 public import Certificates.Kernel.GH74.J2EvF
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -63,7 +64,7 @@ theorem eEnum_ok : j2EEnumOK = true := by
     rw [eGens_all]
     intro j hj
     obtain ⟨h1, h2⟩ := efacts.1 j hj
-    rw [involF (eg_canon hj), tA_tab, tblEq_unpack (eg_canon hj) tK_canon, h1, ← bIf_not' , h2]
+    rw [involF (eg_canon hj), tA_tab, tblEq_unpack (eg_canon hj) tK_canon, h1, ← CFSG.KC.TitsDSound.bNotD , h2]
     rfl
   unfold j2EEnumOK
   rw [e_enum, hinv, htA, hg]
@@ -91,7 +92,7 @@ theorem sf : ∀ i < 32, (bOr (Nat.beq (pc (J2E.T i) (J2E.T i)) idK) (Nat.beq (p
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
   refine ⟨h1, fun j hj => ?_⟩
   have := allN_spec h2 j hj
-  rwa [CFSG.KS.GH74.strictB_eq] at this
+  rwa [PackFld.strictB_eqP] at this
 
 theorem eAI_tab {i : Nat} (hi : i < 32) :
     invT 315 (tabT (unpack 315 9 (J2E.T i))) = tabT (unpack 315 9 (J2EAI i)) :=
@@ -140,18 +141,18 @@ theorem eStruct_ok : j2EStructOK = true := by
     intro i hi
     have hi' : i < 32 := by rw [e_cnt] at hi; exact hi
     obtain ⟨h1, h2⟩ := sf i hi'
-    rw [Bool.and_eq_true, compT_unpack (eT hi) (eT hi), hid, tA_tab,
-      tblEq_unpack (CFSG.KC.BfsPin.canonK_pcomp (eT hi) (eT hi)) hidc,
+    rw [Bool.and_eq_true, compT_unpack (eT hi) (eT hi), CertificateChecks.KernelSpor.J2Loc.hid, tA_tab,
+      tblEq_unpack (CFSG.KC.BfsPin.canonK_pcomp (eT hi) (eT hi)) CertificateChecks.KernelSpor.J2Loc.hidc,
       tblEq_unpack (CFSG.KC.BfsPin.canonK_pcomp (eT hi) (eT hi)) tK_canon, all_hRec_iff]
     refine ⟨by rw [← bOr_eq]; exact h1, fun j hj => ?_⟩
-    rw [hc i hi j hj, tblEq_unpack (hcc i hi j hj) hidc, tblEq_unpack (hcc i hi j hj) tK_canon,
+    rw [hc i hi j hj, tblEq_unpack (hcc i hi j hj) CertificateChecks.KernelSpor.J2Loc.hidc, tblEq_unpack (hcc i hi j hj) tK_canon,
       ← bOr_eq]
     exact h2 j (by rw [e_cnt] at hj; exact hj)
   · rw [all_hRec_iff]
     intro i hi
     have h := allN_spec cz i (by rw [e_cnt] at hi; exact hi)
-    rw [hall i hi, hid, tA_tab, tblEq_unpack (eT hi) hidc, tblEq_unpack (eT hi) tK_canon]
-    rw [bIf_true_right'] at h
+    rw [hall i hi, CertificateChecks.KernelSpor.J2Loc.hid, tA_tab, tblEq_unpack (eT hi) CertificateChecks.KernelSpor.J2Loc.hidc, tblEq_unpack (eT hi) tK_canon]
+    rw [CFSG.KC.B3M.tmBImp] at h
     simp only [bOr_eq] at h
     simp only [Bool.or_assoc]
     exact h
@@ -181,8 +182,8 @@ theorem eCent_ok : j2ECentOK = true := by
     refine forall₂_congr fun j hj => ?_
     rw [commF hT (eg_canon hj), pcommK_eq hT (eg_canon hj)]
     rfl
-  rw [hg, hid, tA_tab, tblEq_unpack hT hidc, tblEq_unpack hT tK_canon]
-  rw [bIf_true_right'] at h
+  rw [hg, CertificateChecks.KernelSpor.J2Loc.hid, tA_tab, tblEq_unpack hT CertificateChecks.KernelSpor.J2Loc.hidc, tblEq_unpack hT tK_canon]
+  rw [CFSG.KC.B3M.tmBImp] at h
   simp only [bOr_eq] at h
   simp only [Bool.or_assoc]
   exact h

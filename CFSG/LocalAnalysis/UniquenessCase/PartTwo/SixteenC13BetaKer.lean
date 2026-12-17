@@ -8,22 +8,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
-private theorem s16c13beta_ker_card_elemAbelianOfRank {X : Type} [Group X] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n X) : Nat.card X = p ^ n := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_congr Multiplicative.toAdd, Nat.card_fun,
-    Nat.card_zmod, Nat.card_eq_fintype_card, Fintype.card_fin]
-
-private theorem s16c13beta_ker_rank_comm_pow {p n : ℕ} {P : Type} [Group P]
-    (h : IsElemAbelianOfRank p n P) :
-    (∀ a b : P, a * b = b * a) ∧ ∀ a : P, a ^ p = 1 := by
-  obtain ⟨e⟩ := h
-  refine ⟨fun a b => e.injective ?_, fun a => e.injective ?_⟩
-  · rw [map_mul, map_mul, mul_comm]
-  · rw [map_pow, map_one]
-    ext i
-    simp
-
 private noncomputable def s16c13beta_ker_permFun {T : Type} [CommGroup T]
     {X : Subgroup (MulAut T)} {ι : Type} {Y : ι → Subgroup T}
     (hperm : ∀ g ∈ X, ∀ i, ∃ j, (Y i).map g.toMonoidHom = Y j) (g : ↥X) (i : ι) : ι :=
@@ -176,11 +160,11 @@ theorem s16c13beta_family_data {G : Type} [Group G] [Finite G] (D : Data G)
   obtain ⟨hQX, hQp, hQnorm, hQY⟩ :=
     s16c13beta_pcore_data (X := Mbar D.M V₀ V hV) hpp hp2 hinj hperm hsurj hI4
   have hLel : IsElemAbelian p (lBar V₀ V hV L) := by
-    have hcp := s16c13beta_ker_rank_comm_pow h4.1
+    have hcp := s16t_a_rank_comm_pow h4.1
     refine ⟨isMulCommutative_iff.2 hcp.1, fun x hx => ?_⟩
     simpa using congrArg Subtype.val (hcp.2 ⟨x, hx⟩)
   have hLcard : Nat.card ↥(lBar V₀ V hV L) = p ^ r :=
-    s16c13beta_ker_card_elemAbelianOfRank h4.1
+    s16t_a_card_elemAbelianOfRank h4.1
   have hFY : ∀ f ∈ lBar V₀ V hV L, ∀ i, (Y i).map f.toMonoidHom = Y i :=
     fun f hf i => hQY f (hAP hf) i
   refine ⟨ι, hι, Y, hind, hinj, hsup, hcard, hrk, hperm, hAP.trans hQX, hLel, hLcard.ge,

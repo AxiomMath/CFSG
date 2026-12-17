@@ -111,8 +111,8 @@ theorem e9Move_adjointG2_of_three_dvd_add_one {K : Type} [Field K] [Finite K]
       exact ⟨_, (rootDiagUnit_mem_torusTorsion_iff 3 _).1 ⟨st, hst, rfl⟩, rfl⟩
     · rintro ⟨b, hb3, rfl⟩
       exact (rootDiagUnit_mem_torusTorsion_iff 3 b).2 hb3
-  obtain ⟨c₀, hc₀Γ, -⟩ := M.exists_fixed_weyl hdeg hσ isRoot_vec10
-  obtain ⟨c₁, hc₁Γ, -⟩ := M.exists_fixed_weyl hdeg hσ isRoot_vec01
+  obtain ⟨c₀, hc₀Γ, -⟩ := M.exists_fixed_weyl hdeg hσ CFSG.Quasithin.G2U.isRoot_10
+  obtain ⟨c₁, hc₁Γ, -⟩ := M.exists_fixed_weyl hdeg hσ CFSG.Quasithin.G2U.isRoot_01
   obtain ⟨hnm, hnw⟩ := rootWeyl_pair_mem_monomial (L := K₂) c₀ c₁
   obtain ⟨hN, h2, h3'⟩ := torus3_move hT hζ hnm hnw
   have hnΓ : y⁻¹ * (rootWeylSL2 .G2 K₂ (vec 1 0) c₀ * rootWeylSL2 .G2 K₂ (vec 0 1) c₁) * y ∈

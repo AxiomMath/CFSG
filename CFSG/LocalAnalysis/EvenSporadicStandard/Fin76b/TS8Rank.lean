@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.ThmCOuter
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8EA16Def
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,7 +20,7 @@ theorem card_le_two_of_le_cent {G : Type} [Group G] [Finite G] {L : Subgroup G}
     (hP : P ≤ centralizer (L : Set G)) (hP2 : ∀ x ∈ P, x * x = 1) : Nat.card ↥P ≤ 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hP' : IsPGroup 2 (P.subgroupOf (centralizer (L : Set G))) :=
-    ea16_isPGroup_two (fun a ha => Subtype.ext (hP2 _ (mem_subgroupOf.1 ha)))
+    isPGroup_of_mul_self (fun a ha => Subtype.ext (hP2 _ (mem_subgroupOf.1 ha)))
   obtain ⟨Q, hQ⟩ := IsPGroup.exists_le_sylow hP'
   have hcard1 : Nat.card ↥(P.subgroupOf (centralizer (L : Set G))) = Nat.card ↥P :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hP).toEquiv

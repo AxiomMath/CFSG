@@ -5,6 +5,11 @@ public import CFSG.Certificates.Kernel.SmithL6KUSound
 public import CFSG.Certificates.Kernel.SmithL6KRSound
 public import CFSG.GF2Type.SmithTypeE.LMod.Tv
 public import CFSG.GF2Type.SmithTypeE.LMod.Points
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -78,7 +83,7 @@ theorem zipIdx_or_testBit (r i : Nat) : ∀ (l : List Nat) (k S : Nat),
 
 theorem toM_trM (A : List Nat) : toM (trM A) = (toM A)ᵀ := by
   ext i j
-  rw [transpose_apply, toM, toM, trM, getD_of_lt (by simp), List.getElem_map, List.getElem_range,
+  rw [transpose_apply, toM, toM, trM, KC.U6Three.getD_lt (by simp), List.getElem_map, List.getElem_range,
     dec6_eq_bit, dec6_eq_bit, zipIdx_or_testBit]
   simp
 
@@ -95,7 +100,7 @@ theorem length_tvM (p : Nat) : (tvM p).length = 6 := by simp [tvM]
 theorem toM_tvM (p : Nat) : toM (tvM p) = tvMat p := by
   ext i j
   simp only [toM, tvM, tvMat, Matrix.add_apply, Matrix.one_apply, vecMulVec_apply]
-  rw [getD_of_lt (by simp), List.getElem_map, List.getElem_range, dec6_eq_bit, dec6_eq_bit,
+  rw [KC.U6Three.getD_lt (by simp), List.getElem_map, List.getElem_range, dec6_eq_bit, dec6_eq_bit,
     dec6_eq_bit]
   have hne : i ≠ j → (j : Nat) ≠ i := fun hij e => hij (Fin.ext e.symm)
   split
@@ -131,13 +136,6 @@ theorem tvMat_tr_mulVec (p : Nat) (x : Fin 6 → ZMod 2) :
     Finset.sum_mul]
   exact Finset.sum_congr rfl fun k _ => by ring
 
-theorem add_self_mat (X : Matrix (Fin 6) (Fin 6) (ZMod 2)) : X + X = 0 := by
-  ext i j
-  simp only [Matrix.add_apply, Matrix.zero_apply]
-  generalize X i j = a
-  revert a
-  decide
-
 theorem tvMat_mul_self {p : Nat} (hp : form (p % 64) (p / 64) = false) :
     tvMat p * tvMat p = 1 := by
   have h0 : dec6 (p % 64) ⬝ᵥ dec6 (p / 64) = 0 := by rw [← bit_form, hp]; rfl
@@ -151,15 +149,11 @@ theorem tvMat_mul_self {p : Nat} (hp : form (p % 64) (p / 64) = false) :
       exact Finset.sum_congr rfl fun k _ => by ring
     rw [e, h0, mul_zero]
   rw [tvMat, add_mul, mul_add, mul_add, mul_one, one_mul, mul_one, hsq, add_zero, add_assoc,
-    add_self_mat, add_zero]
+    sp_matrix_add_self, add_zero]
 
 @[expose] def vP (c : Nat) : Fin 6 → ZMod 2 := dec6 (c / 64)
 
 @[expose] def fP (c : Nat) : Fin 6 → ZMod 2 := dec6 (c % 64)
-
-theorem dec6_ite (b : Bool) (x w : Nat) :
-    dec6 (if b = true then x ^^^ w else x) = dec6 x + bit b • dec6 w := by
-  cases b <;> simp [dec6_xor, bit]
 
 theorem lt64_ite (b : Bool) {x w : Nat} (hx : x < 64) (hw : w < 64) :
     (if b = true then x ^^^ w else x) < 64 := by
@@ -384,7 +378,7 @@ theorem liftC_code {j : Nat} (hj : j < 5) {x : Nat} (hx : x < 1953) :
   match j, hj with
   | 0, _ =>
     change codeOf (tvPair x) = codeOf (tvPair trIdT[x]!) ∧ trIdT[x]! < 1953
-    rw [trIdT, ofFn_get! _ hx]
+    rw [trIdT, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hx]
     exact ⟨rfl, hx⟩
   | 1, _ =>
     change conjF (T.getD 0 0) _ = codeOf (tvPair (tvTab[0]!)[x]!) ∧ (tvTab[0]!)[x]! < 1953
@@ -398,7 +392,7 @@ theorem liftC_code {j : Nat} (hj : j < 5) {x : Nat} (hx : x < 1953) :
     change conjF (T.getD 0 0) (conjF (T.getD 224 0) _) =
       codeOf (tvPair (trCompT (trTvT 0) (trTvT 224))[x]!) ∧ (trCompT (trTvT 0) (trTvT 224))[x]! < 1953
     have h1 := tvImg_lt (j := 224) (by decide) hx
-    rw [trCompT, ofFn_get! _ hx, h0, h224, conjF_code (by decide) hx, conjF_code (by decide) h1]
+    rw [trCompT, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hx, h0, h224, conjF_code (by decide) hx, conjF_code (by decide) h1]
     simp only [trTvT]
     rw [tvTab_get (by decide) hx, tvTab_get (by decide) h1]
     exact ⟨rfl, tvImg_lt (by decide) h1⟩
@@ -414,7 +408,7 @@ theorem candC_code {j : Nat} (hj : j < 5) (a : Nat) {x : Nat} (hx : x < 1953) :
     candC (ugC T) [T.getD 0 0, T.getD 224 0] j a (codeOf (tvPair x)) =
       codeOf (tvPair (trCandT (trLift j) a)[x]!) ∧ (trCandT (trLift j) a)[x]! < 1953 := by
   obtain ⟨e, hlt⟩ := liftC_code hT hj hx
-  rw [candC, e, trCandT, ofFn_get! _ hx]
+  rw [candC, e, trCandT, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hx]
   exact uaWC_code hT a hlt
 
 theorem ugC_tv : ∀ g ∈ ugC T, g < 4096 ∧ form (g % 64) (g / 64) = false := by

@@ -10,9 +10,6 @@ namespace CFSG.KC.OpsLayK
 
 open CFSG.KC.LQT CFSG.SectionRank.Native CFSG.RankThree.Asc83Table.Native CFSG.KC.OpsMT
 
-theorem strictB_eqT (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem getRD_node (d : Nat) (l r : RT) (x i : Nat) : getRD d (.node l x r) i =
     if i = 0 then x else if i % 2 = 1 then getRD d l ((i - 1) / 2) else getRD d r ((i - 1) / 2) :=
   brec2 (α := Nat) i x _ _
@@ -99,7 +96,7 @@ theorem runCT_eq (c : Lay) : ∀ (prog : List Op) (T : RT) (k : RT → Bool),
   | o :: prog, T, k => by
     change strictB (stepVG c (getRD c.ONE T) o)
       (fun v => setK T (Op.tgt o) v fun T' => runCT c prog T' k) = _
-    rw [strictB_eqT, setK_eq, runCT_eq c prog]
+    rw [CFSG.KC.LQT.SecS.strictB_eq, setK_eq, runCT_eq c prog]
     rfl
 
 def InvD (d : Nat) (T : RT) (L : List Nat) : Prop :=

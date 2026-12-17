@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSUNonsplitTwoBlockForm
+import CFSG.Shared.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -11,14 +12,6 @@ namespace SUTB
 open Module Polynomial CFSG.RankThree.PartOne.OddIso
 
 variable {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
-
-theorem aeval_mem_of_inv {U : Submodule K V} {X : Module.End K V} (hU : ∀ u ∈ U, X u ∈ U)
-    (P : K[X]) {u : V} (hu : u ∈ U) : aeval X P u ∈ U := by
-  induction P using Polynomial.induction_on' with
-  | add P Q hP hQ => rw [map_add, LinearMap.add_apply]; exact U.add_mem hP hQ
-  | monomial k c =>
-    rw [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply]
-    exact U.smul_mem c (invariant_pow hU k u hu)
 
 theorem eq_cyc_of_le {X : Module.End K V} {g : K[X]} (hg : Irreducible g) {w : V}
     (hw : aeval X g w = 0) {S : Submodule K V} (hS : S ≤ cyc X w) (hSX : ∀ s ∈ S, X s ∈ S)
@@ -35,7 +28,7 @@ theorem eq_cyc_of_le {X : Module.End K V} {g : K[X]} (hg : Irreducible g) {w : V
   rw [map_add, map_mul, map_mul, LinearMap.add_apply, mul_apply_eq_comp, mul_apply_eq_comp,
     hw, map_zero, add_zero] at h1
   rw [← h1]
-  exact aeval_mem_of_inv hSX a hsS
+  exact SpNS.aeval_mem_of_forall_mem hSX a hsS
 
 theorem span_pow_eq_cyc {X : Module.End K V} {p : ℕ} (hp : 0 < p) (hXp : X ^ p = 1) (w : V) :
     Submodule.span K (Set.range fun k : Fin p => (X ^ (k : ℕ)) w) = cyc X w := by

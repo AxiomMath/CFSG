@@ -34,7 +34,7 @@ theorem a23List_of_mulEquiv {S T : Type} [Group S] [Group T] (e : S ≃* T) (h :
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
         ⟨a, b, reeTitsModel_of_mulEquiv e hm⟩))))))
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-        ⟨a, b, suzukiModel_of_mulEquiv e hm⟩))))))
+        ⟨a, b, EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e hm⟩))))))
   · exact Or.inr (Or.inr (Or.inl (Or.inr (reeTitsModel_of_mulEquiv e hT))))
   · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨n, hn, statedClassicalModel_of_mulEquiv e h⟩)))
   · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨s, hs, ⟨e.trans e'⟩⟩)))

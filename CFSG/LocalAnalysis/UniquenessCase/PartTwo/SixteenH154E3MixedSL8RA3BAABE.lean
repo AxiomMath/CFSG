@@ -118,7 +118,7 @@ theorem s16h_sl28_seven_kbar_central_element
   let eB : ↥Lb ≃* ↥B :=
     (MulEquiv.subgroupMap (MulAut.conj u⁻¹) Lb).trans
       (MulEquiv.subgroupCongr hBformula.symm)
-  have hBsl : IsSLn ↥B 2 3 := IsSLn.of_mulEquiv eB hrow.1
+  have hBsl : IsSLn ↥B 2 3 := KAdjE.isSLn_of_mulEquiv_A01 eB hrow.1
   let cd : MulAut (MulAut Vt) := MulAut.conj d
   have hdB : B.map (cd : MulAut Vt →* MulAut Vt) = B := hdec
   let α : MulAut ↥B := (MulEquiv.subgroupMap cd B).trans (MulEquiv.subgroupCongr hdB)
@@ -179,7 +179,7 @@ theorem s16h_sl28_seven_kbar_central_element
         _ = β ^ 7 * y := by group
     have hβ7sub : β ^ 7 = 1 := by
       have hmem := hβ7mem
-      rw [s16h_sl28_center_eq_bot_of_isSLn_two (by norm_num) hBsl] at hmem
+      rw [S23_9_AdjData.center_eq_bot_of_isSLn_two (by norm_num) hBsl] at hmem
       exact Subgroup.mem_bot.mp hmem
     simpa using congrArg Subtype.val hβ7sub
   have hcommPair := h.hyp151.commute x hxM hxn

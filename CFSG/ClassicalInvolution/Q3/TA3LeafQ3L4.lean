@@ -13,7 +13,7 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial LinearFlag CFSG.ComponentClassif
 
 theorem noQ8Datum_l43 : ∀ (F : Type) [Group F], LieModel F .PSL 4 3 1 → NoQ8Datum F := by
   intro F _ hm G _ _ N _ ⟨eN⟩ hC _ R S t hD _
-  obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := Q5L5U5.statedClassicalModel_of_lieModel_psl hm
+  obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm
   let := Fintype.ofFinite K
   let e : ↥N ≃* projectiveSL 4 K := eN.trans (e₀.trans
     ((Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 4 K).symm.trans
@@ -34,7 +34,7 @@ theorem noQ8Datum_l43 : ∀ (F : Type) [Group F], LieModel F .PSL 4 3 1 → NoQ8
     have hu : e' ⟨t, htN⟩ = proj 4 K k₀ := by
       rw [show e' ⟨t, htN⟩ = MulAut.conj (proj 4 K h) (e ⟨t, htN⟩) from rfl, ← hg, hh]
     obtain ⟨-, hpf⟩ := Q5L4.J₀_eq_L h4K
-    exact TightDatum.false_of_model hD hC e' htN hu (J₀ K) Q5L4.J₀_le_centralizer
+    exact TightDatum.false_of_model hD hC e' htN hu (J₀ K) PSpL.J₀_le_centralizer
       (fun M hM hMp => le_J₀ hM hMp) (Q5L4.noOddNormal_J₀ h4K)
       (Q5L4.noQ8Fix_Nc h4K Nat.prime_three hK)
 

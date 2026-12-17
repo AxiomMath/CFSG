@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF146Case1A
+import CFSG.Shared.Quasithin.Background.B2FactorizationBridge
 
 public section
 
@@ -87,7 +88,7 @@ theorem inf_cjSub_le_pCoreOf {M₀ H K T : Subgroup G} (hmin : MinParabolic H T 
     (hne : cjSub t K ≠ K) (horb : ∀ s ∈ T, cjSub s K = K ∨ cjSub s K = cjSub t K) :
     K ⊓ cjSub t K ≤ pCoreOf 2 H := by
   have hTH : T ≤ H := hmin.isSylow.1
-  have hK' : cjSub t K ∈ cComp H := cjSub_mem_cComp_of_mem hK (hTH ht)
+  have hK' : cjSub t K ∈ cComp H := E2.cjSub_mem_cComp hK (hTH ht)
   set C := K ⊓ cjSub t K with hC
   have hKN' : K ≤ Subgroup.normalizer (cjSub t K : Set G) := le_normalizer_of_mem_cComp hK' hK
   have hCK : K ≤ Subgroup.normalizer (C : Set G) := fun x hx =>

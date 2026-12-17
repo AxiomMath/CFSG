@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Shapes
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzClass.A5CentBase
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.BaseEmb
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 @[expose] public section
 
@@ -25,25 +29,6 @@ theorem cSideShape_a5CentCard_three :
 theorem cSideShape_a5CentCard_five :
     ∀ x : alternatingGroup (Fin 5), x ^ 5 = 1 → x ≠ 1 → cSideShape_a5CentCard x = 5 := by
   decide +kernel
-
-theorem cSideShape_natCard_A5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  norm_num
-
-theorem cSideShape_natCard_A5WrTwo : Nat.card A5WrTwo = 7200 := by
-  have : Finite (Multiplicative (ZMod 2)) := inferInstance
-  rw [RegularWreathProduct.card]
-  have h2 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-    rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-  rw [cSideShape_natCard_A5, h2]
-  norm_num
-
-theorem cSideShape_card_centralizer_one_a5 :
-    Nat.card ↥(Subgroup.centralizer ({(1 : alternatingGroup (Fin 5))} : Set _)) = 60 := by
-  have htop : Subgroup.centralizer ({(1 : alternatingGroup (Fin 5))} : Set _) = ⊤ := by
-    rw [Subgroup.centralizer_eq_top_iff_subset, Set.singleton_subset_iff]
-    exact Subgroup.mem_center_iff.mpr (fun g => by simp)
-  rw [htop, Subgroup.card_top, cSideShape_natCard_A5]
 
 theorem cSideShape_card_centralizer_a5 {p : ℕ} (hp : p = 3 ∨ p = 5)
     {x : alternatingGroup (Fin 5)} (hx : orderOf x = p) :
@@ -99,66 +84,39 @@ noncomputable def cSideShape_conjCentralizerMulEquiv (b u : A5WrTwo) :
   right_inv k := Subtype.ext (by group)
   map_mul' k l := Subtype.ext (by simp only [Subgroup.coe_mul]; group)
 
-theorem cSideShape_coord_cases (q : Multiplicative (ZMod 2)) :
-    q = 1 ∨ q = Multiplicative.ofAdd 1 := by
-  rcases (show ∀ e : ZMod 2, e = 0 ∨ e = 1 by decide) (Multiplicative.toAdd q) with h | h
-  · left
-    rw [← ofAdd_toAdd q, h]
-    rfl
-  · right
-    rw [← ofAdd_toAdd q, h]
-
-theorem cSideShape_sigma_ne_one :
-    (Multiplicative.ofAdd 1 : Multiplicative (ZMod 2)) ≠ 1 := by decide
-
-theorem cSideShape_sigma_mul_self :
-    (Multiplicative.ofAdd 1 : Multiplicative (ZMod 2)) *
-      Multiplicative.ofAdd 1 = 1 := by decide
-
-theorem cSideShape_sigma_inv :
-    (Multiplicative.ofAdd 1 : Multiplicative (ZMod 2))⁻¹ = Multiplicative.ofAdd 1 :=
-  inv_eq_of_mul_eq_one_right cSideShape_sigma_mul_self
-
 abbrev cSideShape_swap : A5WrTwo := ⟨1, Multiplicative.ofAdd 1⟩
 
 theorem cSideShape_swap_mul_self : cSideShape_swap * cSideShape_swap = 1 := by
   apply RegularWreathProduct.ext
   · funext q
-    simp [cSideShape_swap, RegularWreathProduct.mul_def, cSideShape_sigma_mul_self]
-  · simp [cSideShape_swap, RegularWreathProduct.mul_def, cSideShape_sigma_mul_self]
+    simp [cSideShape_swap, RegularWreathProduct.mul_def, ofAdd_one_mul_self]
+  · simp [cSideShape_swap, RegularWreathProduct.mul_def, ofAdd_one_mul_self]
 
 noncomputable def cSideShape_t (r : Z 2) : A5WrTwo :=
   if r = 1 then 1 else cSideShape_swap
 
 theorem cSideShape_t_mul (r r' : Z 2) :
     cSideShape_t (r * r') = cSideShape_t r * cSideShape_t r' := by
-  rcases cSideShape_coord_cases r with rfl | rfl <;>
-    rcases cSideShape_coord_cases r' with rfl | rfl <;>
-    simp [cSideShape_t, cSideShape_swap, cSideShape_sigma_mul_self, cSideShape_swap_mul_self]
+  rcases zmodTwo_cases r with rfl | rfl <;>
+    rcases zmodTwo_cases r' with rfl | rfl <;>
+    simp [cSideShape_t, cSideShape_swap, ofAdd_one_mul_self, cSideShape_swap_mul_self]
 
 theorem cSideShape_t_right (r : Z 2) : (cSideShape_t r).right = r := by
-  rcases cSideShape_coord_cases r with rfl | rfl
+  rcases zmodTwo_cases r with rfl | rfl
   · simp [cSideShape_t]
-  · rw [cSideShape_t, ite_eq_right cSideShape_sigma_ne_one]
+  · rw [cSideShape_t, ite_eq_right CFSG.ofAdd_one_ne_one]
 
 theorem cSideShape_t_mul_baseEmb (r : Z 2) (a b : alternatingGroup (Fin 5)) :
     cSideShape_t r * A5WrTwo.baseEmb (a, b) =
       A5WrTwo.baseEmb (if r = 1 then (a, b) else (b, a)) * cSideShape_t r := by
-  rcases cSideShape_coord_cases r with rfl | rfl
+  rcases zmodTwo_cases r with rfl | rfl
   · simp [cSideShape_t]
-  · rw [cSideShape_t, ite_eq_right cSideShape_sigma_ne_one, ite_eq_right cSideShape_sigma_ne_one]
+  · rw [cSideShape_t, ite_eq_right CFSG.ofAdd_one_ne_one, ite_eq_right CFSG.ofAdd_one_ne_one]
     calc cSideShape_swap * A5WrTwo.baseEmb (a, b)
         = (cSideShape_swap * A5WrTwo.baseEmb (a, b) * cSideShape_swap⁻¹) * cSideShape_swap := by
           group
       _ = A5WrTwo.baseEmb (b, a) * cSideShape_swap := by
           rw [A5WrTwo.swap_mul_baseEmb_mul_inv]
-
-theorem cSideShape_baseEmb_right (a b : alternatingGroup (Fin 5)) :
-    (A5WrTwo.baseEmb (a, b)).right = 1 := by
-  have hmem : A5WrTwo.baseEmb (a, b) ∈ A5WrTwo.baseEmb.range :=
-    MonoidHom.mem_range.mpr ⟨(a, b), rfl⟩
-  rw [A5WrTwo.range_baseEmb, A5WrTwo.commutator_eq_ker] at hmem
-  exact hmem
 
 theorem cSideShape_t_baseEmb_diag (x : alternatingGroup (Fin 5)) (r : Z 2) :
     cSideShape_t r * A5WrTwo.baseEmb (x, x) =

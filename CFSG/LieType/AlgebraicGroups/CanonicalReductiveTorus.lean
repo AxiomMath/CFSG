@@ -95,25 +95,6 @@ theorem pointsHom_mem_connectedCenter_of_commute
   simpa only [TauCeti.Cocharacter.pointsHom_apply,
     BialgHom.mapDomain_comp, MonoidHom.comp_apply] using h
 
-theorem scalar_action_of_normalizer_fixed_on_simple
-    (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k)
-    (hM : TauCeti.reductiveCommHopfAlgProperty k M)
-    (I : TauCeti.HopfIdeal k M) (hI : TauCeti.HopfIdeal.IsMaximalTorus k M.obj I)
-    (μ : M →ₐc[k] LaurentPolynomial k)
-    (hμ : ∀ t : kˣ, TauCeti.Cocharacter.pointsHom k μ t ∈
-      TauCeti.CommHopfAlgCat.quotientPointsSubgroup M.obj I (CommAlgCat.of k k))
-    (hfixed : ∀ g ∈ Subgroup.normalizer
-        (TauCeti.CommHopfAlgCat.quotientPointsSubgroup M.obj I (CommAlgCat.of k k) :
-          Set (WithConv (M →ₐ[k] k))),
-      ∀ t : kˣ, g * TauCeti.Cocharacter.pointsHom k μ t * g⁻¹ =
-        TauCeti.Cocharacter.pointsHom k μ t)
-    (V : TauCeti.FGComoduleCat.{u,u,u} k M)
-    (hV : ∀ N : TauCeti.Subcomodule k M V, N = ⊥ ∨ N = ⊤) :
-    ∀ t : kˣ, ∃ c : k, ∀ v : V,
-      TauCeti.Comodule.basePointsRepresentation V (TauCeti.Cocharacter.pointsHom k μ t) v = c • v := by
-  intro t
-  exact NormalizerFixedScalar.exists_smul_of_reductive M hM I hI μ hμ hfixed V hV t
-
 theorem exists_faithful_scalar_filtration_of_normalizer_fixed
     (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k)
     (hM : TauCeti.reductiveCommHopfAlgProperty k M)
@@ -143,7 +124,7 @@ theorem exists_faithful_scalar_filtration_of_normalizer_fixed
     exact hb
   refine ⟨TauCeti.FGComoduleCat.of (R := k) (C := M) V, hV, ?_⟩
   exact ScalarFiltration.exists_scalar_filtration M μ
-    (fun W hW => scalar_action_of_normalizer_fixed_on_simple M hM I hI μ hμ hfixed W hW) V
+    (fun W hW => NormalizerFixedScalar.exists_smul_of_reductive M hM I hI μ hμ hfixed W hW) V
 
 theorem exists_normal_unipotent_commutators_of_normalizer_fixed
     (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k)
@@ -255,7 +236,7 @@ theorem quotientPointsSubgroup_le_connectedCenter_sup_derived
   intro s hs
   obtain ⟨σ, rfl⟩ := (hmemT s).mp hs
   refine RegularCocharacter.mapDomain_mem_of_pointsHom_mem π _ (fun i t => ?_) σ
-  let μ := RegularCocharacter.cocharacterOfAddHom (Finsupp.applyAddHom i) π
+  let μ := RegularCocharacter.cocharacterOfAddHom (FunLike.evalAddMonoidHom (ULift (Fin n) →₀ ℤ) i) π
   have hμT : ∀ t : kˣ, TauCeti.Cocharacter.pointsHom k μ t ∈ T := by
     intro t
     rw [hmemT, RegularCocharacter.pointsHom_cocharacterOfAddHom]

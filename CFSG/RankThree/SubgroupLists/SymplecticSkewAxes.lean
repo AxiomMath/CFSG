@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.SubgroupLists.PointLocalSL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -21,7 +23,7 @@ variable {K : Type} [Field K]
 
 theorem mem_unipAxis {x : GL V₄ K} {v : V₄ → K} :
     v ∈ unipAxis x ↔ (x : Matrix V₄ V₄ K) *ᵥ v = v := by
-  rw [unipAxis, LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
+  rw [unipAxis, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
     sub_eq_zero]
 
 theorem sq_eq_of_isSqZero {x : GL V₄ K} (hx : IsSqZero x) :
@@ -37,7 +39,7 @@ theorem sq_eq_of_isSqZero {x : GL V₄ K} (hx : IsSqZero x) :
 
 theorem sub_mem_unipAxis {x : GL V₄ K} (hx : IsSqZero x) (v : V₄ → K) :
     (x : Matrix V₄ V₄ K) *ᵥ v - v ∈ unipAxis x := by
-  rw [unipAxis, LinearMap.mem_ker, Matrix.toLin'_apply,
+  rw [unipAxis, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
     show (x : Matrix V₄ V₄ K) *ᵥ v - v = ((x : Matrix V₄ V₄ K) - 1) *ᵥ v by
       rw [Matrix.sub_mulVec, Matrix.one_mulVec],
     Matrix.mulVec_mulVec, hx, Matrix.zero_mulVec]
@@ -48,7 +50,7 @@ theorem spForm_eq_zero_of_mem_unipAxis {x : GL V₄ K} (hxS : x ∈ StatedSp 2 K
   set N := Matrix.toLin' ((x : Matrix V₄ V₄ K) - 1) with hN
   have hle : LinearMap.range N ≤ unipAxis x := by
     rintro _ ⟨w, rfl⟩
-    rw [hN, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec]
+    rw [hN, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec]
     exact sub_mem_unipAxis hx w
   have hrank := LinearMap.finrank_range_add_finrank_ker N
   rw [show finrank K (LinearMap.ker N) = 2 from h2, Module.finrank_fintype_fun_eq_card] at hrank
@@ -57,7 +59,7 @@ theorem spForm_eq_zero_of_mem_unipAxis {x : GL V₄ K} (hxS : x ∈ StatedSp 2 K
     Submodule.eq_of_le_of_finrank_eq hle (by rw [h2]; omega)
   rw [← heq] at hu
   obtain ⟨w, rfl⟩ := hu
-  rw [hN, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec, map_sub,
+  rw [hN, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, map_sub,
     LinearMap.sub_apply]
   have hxv := mem_unipAxis.mp hv
   have e : spForm 2 K ((x : Matrix V₄ V₄ K) *ᵥ w) v = spForm 2 K w v := by
@@ -91,11 +93,11 @@ theorem isSqZero_conj {x : GL V₄ K} (hx : IsSqZero x) (h : GL V₄ K) :
 
 theorem mem_unipAxis_conj {x h : GL V₄ K} {v : V₄ → K} :
     (h : Matrix V₄ V₄ K) *ᵥ v ∈ unipAxis (h * x * h⁻¹) ↔ v ∈ unipAxis x := by
-  rw [mem_unipAxis, mem_unipAxis, gl_mulVec_mul, gl_mulVec_mul, gl_inv_mulVec_mulVec]
+  rw [mem_unipAxis, mem_unipAxis, gl_mulVec_mul, gl_mulVec_mul, inv_mulVec_mulVec]
   constructor
   · intro h'
     have := congrArg (fun w => ((h⁻¹ : GL V₄ K) : Matrix V₄ V₄ K) *ᵥ w) h'
-    simpa only [gl_inv_mulVec_mulVec] using this
+    simpa only [inv_mulVec_mulVec] using this
   · intro h'
     rw [h']
 
@@ -116,19 +118,6 @@ theorem spBlock_sub_one_sq {x : GL V₄ K} (hxS : x ∈ StatedSp 2 K) (hx : IsSq
       = spBlock (x : Matrix V₄ V₄ K) * spBlock (x : Matrix V₄ V₄ K) -
           (2 • spBlock (x : Matrix V₄ V₄ K) - 1) := by noncomm_ring
     _ = 0 := by rw [← hmul, sub_self]
-
-theorem pow_eq_of_sub_one_sq {b : Matrix (Fin 2) (Fin 2) K} (hb : (b - 1) * (b - 1) = 0)
-    (n : ℕ) : b ^ n = 1 + (n : K) • (b - 1) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, ih]
-    have : (1 + (n : K) • (b - 1)) * b =
-        1 + ((n : K) + 1) • (b - 1) + (n : K) • ((b - 1) * (b - 1)) := by
-      simp only [Matrix.add_mul, Matrix.one_mul, Matrix.smul_mul, Matrix.mul_sub, Matrix.mul_one,
-        Matrix.sub_mul, add_smul, one_smul, smul_sub]
-      abel
-    rw [this, hb, smul_zero, add_zero, Nat.cast_succ]
 
 variable (h2 : (2 : K) ≠ 0)
 include h2
@@ -162,7 +151,7 @@ theorem mem_span_of_mulVec_eq_zero {N : Matrix (Fin 2) (Fin 2) K} (hN0 : N ≠ 0
   have hker : LinearMap.ker (Matrix.toLin' N) = K ∙ u := by
     symm
     apply Submodule.eq_of_le_of_finrank_le
-    · rw [Submodule.span_singleton_le_iff_mem, LinearMap.mem_ker, Matrix.toLin'_apply]
+    · rw [Submodule.span_singleton_le_iff_mem, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact hu
     · rw [finrank_span_singleton hu0]
       have h := LinearMap.finrank_range_add_finrank_ker (Matrix.toLin' N)
@@ -178,7 +167,7 @@ theorem mem_span_of_mulVec_eq_zero {N : Matrix (Fin 2) (Fin 2) K} (hN0 : N ≠ 0
         rw [map_zero, LinearMap.zero_apply]
         exact congrArg Subtype.val this
       omega
-  rw [← hker, LinearMap.mem_ker, Matrix.toLin'_apply]
+  rw [← hker, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   exact hw
 
 omit h2 in
@@ -389,7 +378,7 @@ theorem exists_spTrans_of_axes_meet_heis {G : Subgroup (GL V₄ K)} (hGS : G ≤
     have hyie : ((y⁻¹ : GL V₄ K) : Matrix V₄ V₄ K) *ᵥ spE = (1 : K) • spE := by
       rw [one_smul]
       conv_lhs => rw [← hye]
-      rw [gl_inv_mulVec_mulVec]
+      rw [inv_mulVec_mulVec]
     have hrel : ∀ v : V₄ → K, v (Sum.inr 0) = 0 →
         α' * v (Sum.inl 1) + β' * v (Sum.inr 1) =
           α * (((y⁻¹ : GL V₄ K) : Matrix V₄ V₄ K) *ᵥ v) (Sum.inl 1) +
@@ -410,13 +399,13 @@ theorem exists_spTrans_of_axes_meet_heis {G : Subgroup (GL V₄ K)} (hGS : G ≤
         apply hα0
         have := hrel ((y : Matrix V₄ V₄ K) *ᵥ Pi.single (Sum.inl 1) 1)
           (mulVec_inr_zero_of_lineStab hyS hye' (by simp))
-        rw [gl_inv_mulVec_mulVec, h1, h3] at this
+        rw [inv_mulVec_mulVec, h1, h3] at this
         simpa using this.symm
       · intro hβ0
         apply hβ0
         have := hrel ((y : Matrix V₄ V₄ K) *ᵥ Pi.single (Sum.inr 1) 1)
           (mulVec_inr_zero_of_lineStab hyS hye' (by simp))
-        rw [gl_inv_mulVec_mulVec, h1, h3] at this
+        rw [inv_mulVec_mulVec, h1, h3] at this
         simpa using this.symm
     have hnc : x * (y * x * y⁻¹) ≠ (y * x * y⁻¹) * x := by
       intro hc
@@ -426,7 +415,7 @@ theorem exists_spTrans_of_axes_meet_heis {G : Subgroup (GL V₄ K)} (hGS : G ≤
       set u := (y : Matrix V₄ V₄ K) *ᵥ wx with hu
       have hu0 : u (Sum.inr 0) = 0 := mulVec_inr_zero_of_lineStab hyS hye' (hax wx hwx)
       have hu' : α' * u (Sum.inl 1) + β' * u (Sum.inr 1) = 0 := by
-        rw [hrel u hu0, hu, gl_inv_mulVec_mulVec]
+        rw [hrel u hu0, hu, inv_mulVec_mulVec]
         simpa [projE] using hxeq
       have hueq : α * projE u 0 + β * projE u 1 = 0 := by
         simp only [projE, Matrix.cons_val_zero, Matrix.cons_val_one]
@@ -561,8 +550,8 @@ theorem exists_spTrans_of_axes_meet {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p)
   have hinj :
       Function.Injective (Matrix.toLin' ((h : GL V₄ (ZMod p)) : Matrix V₄ V₄ (ZMod p))) := by
     intro a b hab
-    simp only [Matrix.toLin'_apply] at hab
-    rw [← gl_inv_mulVec_mulVec h a, hab, gl_inv_mulVec_mulVec]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hab
+    rw [← inv_mulVec_mulVec h a, hab, inv_mulVec_mulVec]
   have hax' : ∀ w : GL V₄ (ZMod p), unipAxis (h * w * h⁻¹) = translate h (unipAxis w) := by
     intro w
     ext u
@@ -576,7 +565,7 @@ theorem exists_spTrans_of_axes_meet {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p)
       exact mem_unipAxis_conj.mpr hv
   have hint : unipAxis (h * x * h⁻¹) ⊓ unipAxis (h * y * h⁻¹) = (ZMod p) ∙ spE := by
     rw [hax', hax', translate, translate, ← Submodule.map_inf _ hinj, hxy,
-      Submodule.map_span, Set.image_singleton, Matrix.toLin'_apply, hhz]
+      Submodule.map_span, Set.image_singleton, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hhz]
   obtain ⟨a, c, ha, hc, hT⟩ := exists_spTrans_of_axes_meet_spE hp5 hG'S (hmem x hxG)
     (hmem y hyG) (isSqZero_conj hx h) (isSqZero_conj hy h)
     (by rw [hax', finrank_translate]; exact hx2) (by rw [hax', finrank_translate]; exact hy2)

@@ -13,70 +13,15 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 section Sylow
 
-theorem s16c7_isSylowOf_map {X Y : Type*} [Group X] [Finite X] [Group Y] {p : ℕ} [Fact p.Prime]
-    {P K : Subgroup X} (h : CFSG.ABGLocalTools.IsSylowOf p P K) (f : X →* Y) :
-    CFSG.ABGLocalTools.IsSylowOf p (P.map f) (K.map f) := by
-  obtain ⟨Q, rfl⟩ := h
-  refine ⟨Q.mapSurjective (f.subgroupMap_surjective K), ?_⟩
-  rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
-  rfl
-
-theorem s16c7_isSylowOf_conj {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
-    {P K : Subgroup X}
-    (h : CFSG.ABGLocalTools.IsSylowOf p P K) {k : X} (hk : k ∈ K) :
-    CFSG.ABGLocalTools.IsSylowOf p (P.map (MulAut.conj k).toMonoidHom) K := by
-  have h1 := s16c7_isSylowOf_map h (MulAut.conj k).toMonoidHom
-  have h2 : K.map (MulAut.conj k).toMonoidHom = K :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.1 (Subgroup.le_normalizer hk)
-  rwa [h2] at h1
-
 end Sylow
 
 section PCore
 
 variable {G : Type*} [Group G]
 
-theorem s16c7_le_pCoreOf {N M : Subgroup G} (hNM : N ≤ M)
-    (hn : ∀ m ∈ M, ∀ x ∈ N, m * x * m⁻¹ ∈ N) (hp : IsPGroup 2 N) : N ≤ pCoreOf 2 M := by
-  have hle : N.subgroupOf M ≤ CFSG.pCore 2 ↥M := by
-    apply le_sSup
-    refine ⟨⟨fun l hl y => ?_⟩, hp.comap_subtype⟩
-    rw [mem_subgroupOf] at hl ⊢
-    simpa using hn (y : G) y.2 l hl
-  calc N = (N.subgroupOf M).map M.subtype := (map_subgroupOf_eq_of_le hNM).symm
-    _ ≤ pCoreOf 2 M := map_mono hle
-
-theorem s16c7_pCoreOf_le_of_isSylowOf [Finite G] {T M : Subgroup G}
-    (hT : CFSG.ABGLocalTools.IsSylowOf 2 T M) : pCoreOf 2 M ≤ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, hS⟩ := hT.exists_sylow_eq_subgroupOf
-  have hle : CFSG.pCore 2 ↥M ≤ (S : Subgroup ↥M) :=
-    (CFSG.pCore_isPGroup (p := 2) (G := ↥M)).le_sylow_of_normal S
-  rintro _ ⟨y, hy, rfl⟩
-  have h1 := hle hy
-  rw [hS] at h1
-  exact Subgroup.mem_subgroupOf.mp h1
-
 end PCore
 
 section Product
-
-theorem s16c7_card_sup_mul_card_inf {X : Type*} [Group X] {A N : Subgroup X}
-    (hAN : A ≤ normalizer (N : Set X)) :
-    Nat.card (A ⊔ N : Subgroup X) * Nat.card (A ⊓ N : Subgroup X) =
-      Nat.card A * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hAN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hAN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient A N hAN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf A)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (A ⊔ N))
-  have h3 : Nat.card (N.subgroupOf A) = Nat.card (A ⊓ N : Subgroup X) := by
-    rw [← Subgroup.card_map_of_injective A.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (A ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
 
 end Product
 

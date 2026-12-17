@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.RudvalisFF81aRankFour
 public import CFSG.RankThree.PartTwo.Sec21.RudvalisFF81aB2Construct
 public import CFSG.RankThree.PartTwo.Sec21.RudvalisFF81aAtildeElem
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -243,7 +246,7 @@ theorem conj_mem_Ahat {g : G}
 theorem Ahat_le_N :
     Ahat (BO b₁ b₂ b₃) b ≤ Subgroup.normalizer ((BB b b₁ b₂ b₃ : Subgroup G) : Set G) := by
   intro x hx
-  refine CFSG.RankThree.PartTwo.Sec21.FF81.B2Elem.mem_normalizer_of_conj_mem fun z hz => ?_
+  refine mem_normalizer_of_forall fun z hz => ?_
   have h1 := D.comm_mem hx hz
   have : x * z * x⁻¹ = (x * z * x⁻¹ * z⁻¹) * z := by group
   rw [this]
@@ -443,14 +446,6 @@ end Sylow
 end Data
 
 omit [Finite G] in
-theorem pow_conj_fix {g x : G} (h : g * x * g⁻¹ = x) (n : ℕ) : g ^ n * x * (g ^ n)⁻¹ = x := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    calc g ^ (n + 1) * x * (g ^ (n + 1))⁻¹ = g * (g ^ n * x * (g ^ n)⁻¹) * g⁻¹ := by group
-      _ = x := by rw [ih, h]
-
-omit [Finite G] in
 theorem pow_conj_inv {g x : G} (h : g * x * g⁻¹ = x⁻¹) {n : ℕ} (hn : Odd n) :
     g ^ n * x * (g ^ n)⁻¹ = x⁻¹ := by
   have h2 : g ^ 2 * x * (g ^ 2)⁻¹ = x := by
@@ -463,16 +458,6 @@ theorem pow_conj_inv {g x : G} (h : g * x * g⁻¹ = x⁻¹) {n : ℕ} (hn : Odd
       = g * ((g ^ 2) ^ k * x * ((g ^ 2) ^ k)⁻¹) * g⁻¹ := by
         rw [← pow_mul, pow_succ']; group
     _ = x⁻¹ := by rw [pow_conj_fix h2 k, h]
-
-theorem exists_odd_pow_two (g : G) : ∃ m : ℕ, Odd m ∧ IsPGroup 2 (Subgroup.zpowers (g ^ m)) := by
-  obtain ⟨e, u, hu, hge⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos g).ne'
-  refine ⟨u, hu, fun x => ⟨e, ?_⟩⟩
-  obtain ⟨z, hz⟩ := Subgroup.mem_zpowers_iff.mp x.2
-  apply Subtype.ext
-  have h1 : (g ^ u) ^ (2 ^ e) = 1 := by
-    rw [← pow_mul, mul_comm, ← hge, pow_orderOf_eq_one]
-  rw [Subgroup.coe_pow, Subgroup.coe_one, ← hz, ← zpow_natCast, ← zpow_mul, mul_comm z, zpow_mul,
-    zpow_natCast, h1, one_zpow]
 
 omit [Finite G] in
 theorem conj_inv_of_closure {S : Set G}
@@ -739,10 +724,6 @@ structure Mono (b b₁ b₂ b₃ τ ι₁ ι₂ ι₃ σ₁₂ σ₂₃ γ : G) 
   cyc : γ * b₁ * γ⁻¹ = b₂ ∧ γ * b₂ * γ⁻¹ = b₃ ∧ γ * b₃ * γ⁻¹ = b₁
 
 omit [Finite G] in
-theorem inv_conj_of_conj {g x y : G} (h : g * x * g⁻¹ = y) : g⁻¹ * y * g = x := by
-  rw [← h]; group
-
-omit [Finite G] in
 theorem Mono.of_gens {b b₁ b₂ b₃ τ t₁ s c : G}
     (hN : ∀ g ∈ ({τ, t₁, s, c} : Set G),
       g ∈ Subgroup.normalizer ((BB b b₁ b₂ b₃ : Subgroup G) : Set G) ∧ g * b * g⁻¹ = b)
@@ -854,15 +835,6 @@ end Sylow4
 
 end Data
 
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow {p k : ℕ} {x : G} (h : x ^ (p ^ k) = 1) :
-    IsPGroup p (Subgroup.zpowers x) := by
-  intro g
-  refine ⟨k, Subtype.ext ?_⟩
-  obtain ⟨z, hz⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  rw [Subgroup.coe_pow, Subgroup.coe_one, ← hz, ← zpow_natCast, ← zpow_mul, mul_comm z, zpow_mul,
-    zpow_natCast, h, one_zpow]
-
 namespace Data0
 
 variable {b b₁ b₂ b₃ : G} (D : Data0 b b₁ b₂ b₃)
@@ -885,7 +857,7 @@ theorem exists_K : ∃ K : Subgroup G,
     have hk' : (x : G) ^ (3 ^ k) = 1 := by
       have := congrArg (fun y : ↥(P : Subgroup ↥H) => ((y : ↥H) : G)) hk
       simpa using this
-    exact D.CB x x.2 (isPGroup_zpowers_of_pow hk')
+    exact D.CB x x.2 (isPGroup_zpowers_of_pow_pow_eq_one hk')
   have hPc : Subgroup.normalizer ((P : Subgroup ↥H) : Set ↥H) ≤
       Subgroup.centralizer ((P : Subgroup ↥H) : Set ↥H) := by
     intro h _
@@ -1192,7 +1164,7 @@ theorem four_le_localRank_of_lift {b b₁ b₂ b₃ τ ι₁ ι₂ ι₃ σ₁�
   have hτinv : ∀ y ∈ B₁, τ * y * τ⁻¹ = y⁻¹ := conj_inv_of_closure D.B₁ab (by
     rintro s (rfl | rfl | rfl)
     exacts [M.inv.1, M.inv.2.1, M.inv.2.2])
-  obtain ⟨m, hm, hτ₂p⟩ := exists_odd_pow_two τ'
+  obtain ⟨m, hm, hτ₂p⟩ := exists_odd_pow_isPGroup_two τ'
   set τ₂ := τ' ^ m with hτ₂def
   have hτ₂N : τ₂ ∈ N := pow_mem hτ'N m
   have hτ₂A : ∀ x ∈ A0, τ₂ * x * τ₂⁻¹ ∈ A0 := pow_conj_mem hτ'A m
@@ -1252,11 +1224,11 @@ theorem four_le_localRank_of_lift {b b₁ b₂ b₃ τ ι₁ ι₂ ι₃ σ₁�
       ∀ x ∈ B₂, g * x * g⁻¹ ∈ B₂ := by
     intro g hg hgA hδ x hx
     have hgA' : ∀ x ∈ A0, g⁻¹ * x * g⁻¹⁻¹ ∈ A0 := by
-      have hgn := CFSG.RankThree.PartTwo.Sec21.FF81.B2Elem.mem_normalizer_of_conj_mem hgA
+      have hgn := mem_normalizer_of_forall hgA
       intro y hy
       exact (Subgroup.mem_normalizer_iff.mp (inv_mem hgn) y).mp hy
     have hτ₂A' : ∀ x ∈ A0, τ₂⁻¹ * x * τ₂⁻¹⁻¹ ∈ A0 := by
-      have hgn := CFSG.RankThree.PartTwo.Sec21.FF81.B2Elem.mem_normalizer_of_conj_mem hτ₂A
+      have hgn := mem_normalizer_of_forall hτ₂A
       intro y hy
       exact (Subgroup.mem_normalizer_iff.mp (inv_mem hgn) y).mp hy
     refine H.conj_mem (fun y hy => hgA y hy) (fun y hy => D.B₁N g hg y hy) (fun y hy => ?_) hx
@@ -1321,7 +1293,7 @@ theorem four_le_localRank_of_lift {b b₁ b₂ b₃ τ ι₁ ι₂ ι₃ σ₁�
   have hPp : IsPGroup 3 ↥(A0 ⊔ Subgroup.zpowers c : Subgroup G) :=
     IsPGroup.to_sup_of_normal_left' (CFSG.RankThree.PartTwo.Sec21.FF81.Lift.Data0.isPGroup_A0) hcp
       ((Subgroup.zpowers_le).2
-        (CFSG.RankThree.PartTwo.Sec21.FF81.B2Elem.mem_normalizer_of_conj_mem hcA))
+        (mem_normalizer_of_forall hcA))
   have hPcard : 3 ^ 8 ≤ Nat.card ↥(A0 ⊔ Subgroup.zpowers c : Subgroup G) := by
     obtain ⟨k, hk⟩ := hPp.exists_card_eq
     have hdvd : 3 ^ 7 ∣ 3 ^ k := by
@@ -1405,7 +1377,7 @@ theorem four_le_localRank_of_lift {b b₁ b₂ b₃ τ ι₁ ι₂ ι₃ σ₁�
       rw [hi0, pow_zero, orderOf_eq_one_iff] at hi
       exact hi
     have hKn : ∀ g ∈ N, g ∈ Subgroup.normalizer (K : Set G) := fun g hg =>
-      CFSG.RankThree.PartTwo.Sec21.FF81.B2Elem.mem_normalizer_of_conj_mem (C.KN g hg)
+      mem_normalizer_of_forall (C.KN g hg)
     have hB₂N : B₂ ≤ N := hB₂A.trans hA0N
     have hBK : ∀ z ∈ BB b b₁ b₂ b₃ ⊔ K, ∃ y ∈ BB b b₁ b₂ b₃, ∃ k ∈ K, y * k = z := by
       intro z hz
@@ -1542,7 +1514,7 @@ theorem four_le_localRank_of_lift {b b₁ b₂ b₃ τ ι₁ ι₂ ι₃ σ₁�
       exact key
     have hbM : b ∈ M := Subgroup.mem_subgroupOf.mp (hle hmem)
     have hcoe := Subgroup.coe_mul_of_right_le_normalizer_left M₀ NL
-      (fun l hl => CFSG.RankThree.PartTwo.Sec21.FF81.B2Elem.mem_normalizer_of_conj_mem
+      (fun l hl => mem_normalizer_of_forall
         (hNM₀ l (C.NLN hl)))
     have hbM' : b ∈ ((M₀ ⊔ NL : Subgroup G) : Set G) := hbM
     rw [hcoe] at hbM'
@@ -1630,7 +1602,7 @@ theorem four_le_localRank_of_lift {b b₁ b₂ b₃ τ ι₁ ι₂ ι₃ σ₁�
       (mul_mem (hsB₂ x hx) (inv_mem hx))
   have hB₂3 := CFSG.RankThree.PartTwo.Sec21.FF81.B2Elem.exp_three_of_irreducible' hSetup hT
     hirr' hB₂card hbN' hbG
-  obtain ⟨m₁, hm₁, ht₂p⟩ := exists_odd_pow_two ι₁'
+  obtain ⟨m₁, hm₁, ht₂p⟩ := exists_odd_pow_isPGroup_two ι₁'
   set t := ι₁' ^ m₁ with htdef
   have htN : t ∈ N := pow_mem hι₁'N m₁
   have htA : ∀ x ∈ A0, t * x * t⁻¹ ∈ A0 := pow_conj_mem hι₁'A m₁

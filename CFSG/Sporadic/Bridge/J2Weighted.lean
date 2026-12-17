@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.PresentationLetters
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Algebra.Order.Star.Int
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -78,18 +81,6 @@ theorem refW_eq (wt : ℕ → ℕ) (r : ℕ) :
     rcases Nat.mod_two_eq_zero_or_one (wt (r / 2)) with hv | hv <;>
     simp [hr, hv, Nat.add_mod]
 
-private theorem nat_div_eq (x y : ℕ) : Nat.div x y = x / y := rfl
-
-private theorem nat_mod_eq (x y : ℕ) : Nat.mod x y = x % y := rfl
-
-private theorem beq_true {a b : ℕ} (h : a = b) : Nat.beq a b = true := by
-  rw [h]; exact Nat.beq_refl b
-
-private theorem beq_false {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hh : Nat.beq a b with
-  | false => rfl
-  | true => exact absurd (Nat.eq_of_beq_eq_true hh) h
-
 theorem walkW_of_wsumOK {wt refs : ℕ → ℕ} {f t o tgt : ℕ} :
     ∀ (w : List ℕ) (q p n : ℕ), wsumOK wt refs f t o tgt q w p n = true →
       (p : ℤ) - n + walkW wt refs f t o q w = tgt := by
@@ -102,17 +93,17 @@ theorem walkW_of_wsumOK {wt refs : ℕ → ℕ} {f t o tgt : ℕ} :
     omega
   | cons c w ih =>
     intro q p n h
-    simp only [wsumOK, nat_div_eq, nat_mod_eq, Nat.add_eq] at h
+    simp only [wsumOK, CFSG.ndiv_eq, CFSG.nmod_eq, Nat.add_eq] at h
     simp only [walkW]
     rw [refW_eq]
     generalize posRef refs f t o q = r at h ⊢
     by_cases hpar : (wt (r / 2) + r) % 2 = 0
-    · rw [beq_true hpar, Bool.cond_true] at h
+    · rw [beq_t hpar, Bool.cond_true] at h
       have := ih (q + 1) _ n h
       rw [ite_eq_left hpar]
       simp only [Nat.cast_add] at this
       linarith
-    · rw [beq_false hpar, Bool.cond_false] at h
+    · rw [nbeqF hpar, Bool.cond_false] at h
       have := ih (q + 1) p _ h
       rw [ite_eq_right hpar]
       simp only [Nat.cast_add] at this
@@ -156,16 +147,10 @@ end WeightMap
 noncomputable def factV (gen : ℕ → G) (L' : ℕ) (pl fx fc fy : ℕ → ℕ) (f : ℕ) : G :=
   rep gen L' pl (fx f) * gen (fc f) * (rep gen L' pl (fy f))⁻¹
 
-private theorem walk_cons_eq' (gen : ℕ → G) (L' : ℕ) (pl : ℕ → ℕ) (cur c y s : ℕ) (w : List ℕ) :
-    rep gen L' pl cur * evalWord gen (c :: w) * (rep gen L' pl s)⁻¹ =
-      (rep gen L' pl cur * gen c * (rep gen L' pl y)⁻¹) *
-        (rep gen L' pl y * evalWord gen w * (rep gen L' pl s)⁻¹) := by
-  rw [evalWord_cons]; group
-
 private theorem posRef_of_ne {refs : ℕ → ℕ} {f t o q : ℕ} (h : q ≠ t) :
     posRef refs f t o q = refs (o + q) := by
   unfold posRef
-  rw [beq_false h, Bool.cond_false]
+  rw [nbeqF h, Bool.cond_false]
   rfl
 
 private theorem posRef_self {refs : ℕ → ℕ} {f t o : ℕ} : posRef refs f t o t = 2 * f := by
@@ -181,17 +166,17 @@ theorem ref_eq (hφ : WeightMap φ) {f r cur c : ℕ}
     rep gen L' pl cur * gen c * (rep gen L' pl (refNext fx fy r))⁻¹ = φ (sW W r) := by
   unfold refOK at h
   unfold refNext sW
-  simp only [nat_div_eq, nat_mod_eq] at h ⊢
+  simp only [CFSG.ndiv_eq, CFSG.nmod_eq] at h ⊢
   rw [Bool.and_eq_true, Nat.blt_eq] at h
   obtain ⟨hlt, h⟩ := h
   have hg := htrue _ hlt
   rcases Nat.mod_two_eq_zero_or_one r with hr | hr
-  · rw [beq_true hr, Bool.cond_true, Bool.and_eq_true] at h
-    rw [beq_true hr, Bool.cond_true, ite_eq_left hr]
+  · rw [beq_t hr, Bool.cond_true, Bool.and_eq_true] at h
+    rw [beq_t hr, Bool.cond_true, ite_eq_left hr]
     rw [factV, Nat.eq_of_beq_eq_true h.1, Nat.eq_of_beq_eq_true h.2] at hg
     exact hg
-  · rw [beq_false (show r % 2 ≠ 0 by omega), Bool.cond_false, Bool.and_eq_true] at h
-    rw [beq_false (show r % 2 ≠ 0 by omega), Bool.cond_false, ite_eq_right (by omega),
+  · rw [nbeqF (show r % 2 ≠ 0 by omega), Bool.cond_false, Bool.and_eq_true] at h
+    rw [nbeqF (show r % 2 ≠ 0 by omega), Bool.cond_false, ite_eq_right (by omega),
       hφ.map_neg]
     rw [factV, Nat.eq_of_beq_eq_true h.1, Nat.eq_of_beq_eq_true h.2, hc] at hg
     rw [← hg]
@@ -212,9 +197,9 @@ theorem walk_eq_of_lt (hφ : WeightMap φ) {f t o s : ℕ}
   | cons c w ih =>
     intro q cur hw h htq
     simp only [walkOK, Nat.add_eq] at h
-    rw [beq_false (show q ≠ t by omega), Bool.cond_false, Bool.and_eq_true] at h
+    rw [nbeqF (show q ≠ t by omega), Bool.cond_false, Bool.and_eq_true] at h
     obtain ⟨href, hrest⟩ := h
-    rw [walk_cons_eq' gen L' pl cur c (refNext fx fy (refs (o + q))) s w,
+    rw [Certificates.CosetEnumeration.walk_cons_eq gen L' pl cur c (refNext fx fy (refs (o + q))) s w,
       ref_eq hφ htrue (hw c (by simp)) href,
       ih (q + 1) _ (fun c' hc' => hw c' (by simp [hc'])) hrest (by omega), ← hφ.map_add]
     simp only [walkA, posRef_of_ne (show q ≠ t by omega)]
@@ -242,17 +227,17 @@ theorem walk_eq (hφ : WeightMap φ) {f t o s : ℕ}
       have hr := walk_eq_of_lt hφ (refs := refs) (o := o) (s := s) htrue w (q + 1) (fy f)
         hw' hrest (Nat.lt_succ_self q)
       refine ⟨0, walkA W refs f q o (q + 1) w, ?_, ?_⟩
-      · rw [walk_cons_eq' gen L' pl cur c (fy f) s w, hr, hφ.map_zero, one_mul]
+      · rw [Certificates.CosetEnumeration.walk_cons_eq gen L' pl cur c (fy f) s w, hr, hφ.map_zero, one_mul]
         congr 1
         rw [factV, hx', hc']
       · simp only [walkA, zero_add, posRef_self, sW]
         rw [ite_eq_left (by omega), show 2 * f / 2 = f by omega]
-    · rw [beq_false (show q ≠ t by omega), Bool.cond_false, Bool.and_eq_true] at h
+    · rw [nbeqF (show q ≠ t by omega), Bool.cond_false, Bool.and_eq_true] at h
       obtain ⟨href, hrest⟩ := h
       have hg := ref_eq hφ htrue (hw c (by simp)) href
       obtain ⟨P, Q, hPQ, hsum⟩ := ih (q + 1) _ hw' hrest hlt' (by simp at htl; omega)
       refine ⟨sW W (refs (o + q)) + P, Q, ?_, ?_⟩
-      · rw [walk_cons_eq' gen L' pl cur c (refNext fx fy (refs (o + q))) s w, hg, hPQ,
+      · rw [Certificates.CosetEnumeration.walk_cons_eq gen L' pl cur c (refNext fx fy (refs (o + q))) s w, hg, hPQ,
           hφ.map_add]
         group
       · simp only [walkA, ← hsum, posRef_of_ne (show q ≠ t by omega)]

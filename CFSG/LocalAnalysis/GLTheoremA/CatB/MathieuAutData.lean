@@ -2,6 +2,10 @@ module
 
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM22Outer
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM12Outer
+import Certificates.Kernel.SporSch.Mathieu.M12Facts
+import Certificates.Kernel.SporSch.Mathieu.M22Facts
+import Certificates.Kernel.SporSch.Mathieu.M22OFacts
+import Certificates.Kernel.Sporadic.M12Count
 
 public section
 
@@ -50,7 +54,7 @@ theorem m22_inner_card :
     ¬ 9 ∣ Nat.card (centralizerIn NativeSporadic.M22 u) := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m22Certificate := m22Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m22_oddcore_cover
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M22OC.cover
   obtain ⟨hr1, hro1, hK1, hKc1, -⟩ := m22_rep_data1
   have hA : m22gA ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
   have hB : m22gB ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
@@ -69,7 +73,7 @@ theorem m22_inner_card :
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
       subst hd
       refine ⟨hK1, ?_, by rw [hKc1]; norm_num⟩
-      rw [hsz, hKc1, m22Certificate_originalSubgroup, m22_card]) u (by simpa using hu) ho
+      rw [hsz, hKc1, m22Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M22]) u (by simpa using hu) ho
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
   subst hd
   rw [hcard]
@@ -80,7 +84,7 @@ theorem m22_outer_card :
     ¬ 9 ∣ Nat.card (centralizerIn NativeSporadic.M22 u) := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m22Certificate := m22Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m22_outer_cover
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M22OC.ocover
   obtain ⟨hr1, hro1, hK1, hKc1, -⟩ := m22_out_rep_data1
   obtain ⟨hr2, hro2, hK2, hKc2, -⟩ := m22_out_rep_data2
   have hA : m22gA ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
@@ -106,9 +110,9 @@ theorem m22_outer_card :
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
       rcases hd with rfl | rfl
       · refine ⟨hK1, ?_, by rw [hKc1]; norm_num⟩
-        rw [hsz.1, hKc1, m22Certificate_originalSubgroup, m22_card]
+        rw [hsz.1, hKc1, m22Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M22]
       · refine ⟨hK2, ?_, by rw [hKc2]; norm_num⟩
-        rw [hsz.2, hKc2, m22Certificate_originalSubgroup, m22_card]) u hu ho
+        rw [hsz.2, hKc2, m22Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M22]) u hu ho
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
   rcases hd with rfl | rfl <;> rw [hcard] <;> decide
 
@@ -116,8 +120,8 @@ theorem m12_inner_card :
     ∀ u ∈ NativeSporadic.M12, orderOf u = 2 →
     ¬ 9 ∣ Nat.card (centralizerIn NativeSporadic.M12 u) := by
   have hn : (12 : ℕ) < 2 ^ 32 := by norm_num
-  have hQ : ValidSchreier m12Certificate := m12Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m12_oddcore_cover
+  have hQ : ValidSchreier m12Certificate := CertificateChecks.KernelSpor.M12Count.check
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M12OC.cover
   obtain ⟨hr1, hro1, hK1, hKc1, -⟩ := m12_rep_data1
   obtain ⟨hr2, hro2, hK2, hKc2, -⟩ := m12_rep_data2
   have hA : m12gA ∈ m12Certificate.originalSubgroup := m12_gens_mem _ (by simp)
@@ -138,45 +142,10 @@ theorem m12_inner_card :
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
       rcases hd with rfl | rfl
       · refine ⟨hK1, ?_, by rw [hKc1]; norm_num⟩
-        rw [hsz.1, hKc1, m12Certificate_originalSubgroup, m12_card]
+        rw [hsz.1, hKc1, m12Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M12]
       · refine ⟨hK2, ?_, by rw [hKc2]; norm_num⟩
-        rw [hsz.2, hKc2, m12Certificate_originalSubgroup, m12_card]) u (by simpa using hu) ho
+        rw [hsz.2, hKc2, m12Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M12]) u (by simpa using hu) ho
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
   rcases hd with rfl | rfl <;> rw [hcard] <;> decide
-
-theorem m12D_outer_card : ∀ u,
-    m12Sigma⁻¹ * u ∈ m12D.originalSubgroup → orderOf u = 2 →
-    ¬ 9 ∣ Nat.card (centralizerIn m12D.originalSubgroup u) := by
-  have hn : (24 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨hok, hsz, hord⟩ := m12_sigma_cover
-  obtain ⟨hc, ho, hcomm, hw⟩ := m12_sigma_cent
-  have hA : m12A1 ∈ m12D.originalSubgroup := m12_gens_memD _ (by simp)
-  have hB : m12B1 ∈ m12D.originalSubgroup := m12_gens_memD _ (by simp)
-  simp only [repSizes, List.map_cons, List.map_nil, List.cons.injEq, and_true] at hsz
-  have hK : m12SigmaCentQ.originalSubgroup ≤ centralizerIn m12D.originalSubgroup m12Sigma := by
-    rw [m12SigmaCentQ, certificate_originalSubgroup]
-    exact closure_le_centralizerIn hn (fun g hg => by
-      obtain ⟨w, -, rfl⟩ := List.mem_map.1 hg
-      exact evalCodes_mem _ m12_gens_memD w) hcomm
-  have hKc : Nat.card m12SigmaCentQ.originalSubgroup = 120 := by
-    rw [← m12SigmaCentQ.orderCertificate_eq_card hc, ho]
-  intro u hu ho2
-  obtain ⟨d, hd, hcard⟩ := centralizer_card_of_reps hn m12D m12D_check.1
-    (pairTables_spec hn hA hB) m12Sigma (inv_conj_mem _ m12D_sigma_normalizes m12D_sigma_sq)
-    [(m12Sigma, m12SigmaCentQ.originalSubgroup, 15, 3)]
-    (fun d hd => by
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
-      subst hd
-      refine ⟨by simp, ?_⟩
-      exact (ordTest_iff perm_faithful (rep_toTable hn _) (by norm_num)).1 hord) 1000 hok
-    (fun d hd => by
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
-      subst hd
-      refine ⟨hK, ?_, by rw [hKc]; norm_num⟩
-      rw [hsz, hKc, ← m12D.orderCertificate_eq_card m12D_check.1, m12D_check.2]) u hu ho2
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
-  subst hd
-  rw [hcard]
-  decide
 
 end CFSG.LocalAnalysis.GLTheoremA.CatB

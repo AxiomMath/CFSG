@@ -22,19 +22,12 @@ open CFSG.KC.HN3 CFSG.KC.Ord CFSG.KC.HNF26720 CFSG.KC.HNF26729
     (fun c _ ih R => List.rec (motive := fun _ => Bool) false
       (fun r t _ => andB (Nat.beq c r) (ih t)) R) C R
 
-theorem andB_tt {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b
-  · exact absurd h Bool.false_ne_true
-  · exact absurd h Bool.false_ne_true
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, rfl⟩
-
 theorem eqC_eq : ∀ (C R : List Nat), eqC C R = true → R = C
   | [], [], _ => rfl
   | [], _ :: _, h => absurd h Bool.false_ne_true
   | _ :: _, [], h => absurd h Bool.false_ne_true
   | c :: C, r :: R, h => by
-    obtain ⟨h1, h2⟩ := andB_tt (a := Nat.beq c r) (b := eqC C R) h
+    obtain ⟨h1, h2⟩ := KS.Mat3.andB_true3 (a := Nat.beq c r) (b := eqC C R) h
     rw [Nat.eq_of_beq_eq_true h1, eqC_eq C R h2]
 
 @[expose] noncomputable def finK (regs : List Nat) (R : List Nat) : Bool :=

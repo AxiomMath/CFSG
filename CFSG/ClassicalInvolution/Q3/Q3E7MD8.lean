@@ -77,7 +77,7 @@ theorem centralQuot3_plus8 :
       pow3 := hpow
       inj := fun R hR r hr h1 => hcentral R hR r hr (hker h1)
       map_mem := fun R hR => map_mem_fundSet hm3 hsc hR
-      surj := fun L hL => exists_map_eq hm3 odd_gf3 hL }
+      surj := fun L hL => exists_map_eq hm3 Quasithin.Ch3E213M.OLB.odd_card_gf3 hL }
 
 end Model
 
@@ -88,7 +88,7 @@ theorem d8NoThreeAdj3 : TypeE8.D8NoThreeAdjPairs 3 .POmegaPlus 8 1 := by
   rw [RouteD.modelUniv_POmegaPlus_eq (p := 3) (f := 1) (by norm_num : 3 ≤ 8)]
   intro P hfund hadj hcomm
   choose ι hι using fun i j => centralQuot3_plus8.map_mem _ (hfund i j)
-  exact ModelFacts.E8D8.false_of_three_adjacent_pairs odd_gf3 (by omega) (by omega)
+  exact ModelFacts.E8D8.false_of_three_adjacent_pairs Quasithin.Ch3E213M.OLB.odd_card_gf3 (by omega) (by omega)
     (fun i j => (P i j).map (spinAction (quadPlus 8 (GaloisField 3 1)))) ι hι
     (fun i => centralQuot3_plus8.modelAdj (hfund i 0) (hfund i 1) (hadj i).1)
     (fun i i' h j j' => (centralQuot3_plus8.commutes_iff (hfund i j)).mpr (hcomm i i' h j j'))

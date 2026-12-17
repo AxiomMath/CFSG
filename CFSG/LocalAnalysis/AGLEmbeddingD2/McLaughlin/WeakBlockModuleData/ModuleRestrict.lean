@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.RowFixed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,32 +13,6 @@ open CFSG.AGLEmbedding
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem mem_sup_iff_of_commute {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    {x : G} : x ∈ A ⊔ B ↔ ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  constructor
-  · intro hx
-    let S : Subgroup G :=
-      { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-        one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-        mul_mem' := by
-          rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-          refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-          have := h a' ha' b hb
-          calc a * b * (a' * b') = a * (b * a') * b' := by group
-            _ = a * (a' * b) * b' := by rw [this.symm]
-            _ = a * a' * (b * b') := by group
-        inv_mem' := by
-          rintro _ ⟨a, ha, b, hb, rfl⟩
-          refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-          have := h a ha b hb
-          calc (a * b)⁻¹ = (b * a)⁻¹ := by rw [this]
-            _ = a⁻¹ * b⁻¹ := by group }
-    have hle : A ⊔ B ≤ S := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩)
-      (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-    exact hle hx
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact (A ⊔ B).mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
 
 theorem SocleLE.of_le [Finite G] {L V V' : Subgroup G} (hV' : V' ≤ V)
     (hLV : L ≤ Subgroup.normalizer (V : Set G)) (hLV' : L ≤ Subgroup.normalizer (V' : Set G))
@@ -88,9 +65,9 @@ theorem HasIrreducibleCommutatorQuotient.of_le {L V V' : Subgroup G} (hV' : V' �
   set W' : Subgroup G := W ⊔ (U ⊓ C) with hW'
   have hW'U : W' ≤ U := sup_le (hW2.trans hU'U) inf_le_left
   have hLW' : L ≤ Subgroup.normalizer (W' : Set G) := by
-    refine le_normalizer_of_forall_conj_mem fun ℓ hℓ y hy => ?_
+    refine le_normalizer_of_forall_conj fun ℓ hℓ y hy => ?_
     have hy' : y ∈ W ⊔ (U ⊓ C) := hy
-    obtain ⟨w, hw, c, hc, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp hy'
+    obtain ⟨w, hw, c, hc, rfl⟩ := (mem_sup_iff_mul_of_commute hcomm).mp hy'
     have e : ℓ * (w * c) * ℓ⁻¹ = (ℓ * w * ℓ⁻¹) * c := by
       have hcc : ℓ * c = c * ℓ := Subgroup.mem_centralizer_iff.mp hc.2 ℓ hℓ
       have hc' : c * ℓ⁻¹ = ℓ⁻¹ * c := by
@@ -116,7 +93,7 @@ theorem HasIrreducibleCommutatorQuotient.of_le {L V V' : Subgroup G} (hV' : V' �
       have h3 : u ∈ (⁅V, L⁆ : Subgroup G) := hU'U hu
       rw [← h2] at h3
       exact h3
-    obtain ⟨w, hw, c, hc, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp hu'
+    obtain ⟨w, hw, c, hc, rfl⟩ := (mem_sup_iff_mul_of_commute hcomm).mp hu'
     have hcU' : c ∈ U' := by
       have : c = w⁻¹ * (w * c) := by group
       rw [this]

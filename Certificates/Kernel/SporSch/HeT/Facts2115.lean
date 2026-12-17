@@ -12,6 +12,10 @@ public meta import Certificates.Data.CFSGNative.HeldB.Tests
 public meta import Certificates.Data.CFSGNative.PairSchreier.Core
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.SporSch.PairHe.Check2223
+import Certificates.Kernel.Sporadic.He.Order2112
+import CFSG.Shared.Certificates.Kernel.SporSch.HeT.CntGlue
 
 public section
 
@@ -33,7 +37,6 @@ theorem kT1C : Nat.beq (pcomp 8330 14 (mask 14) (HeC.S 1) (pcomp 8330 14 (mask 1
     T1C = true := by quickRfl
 theorem kFix : Nat.beq (CFSG.KC.HeFixK.fixK 8330 14 T1) 42 = true := by quickRfl
 theorem kT1C0 : Nat.beq (pm T1C 0) 0 = true := by quickRfl
-theorem kA0 : Nat.beq (pm (HeC.S 0) 0) 0 = true := by quickRfl
 theorem kXA : permOK 8330 14 (mask 14) (8330 * 14) XA XAI = true := by quickRfl
 theorem kXT : permOK 8330 14 (mask 14) (8330 * 14) XT XTI = true := by quickRfl
 theorem kXA01 : bAnd(Nat.beq (pmR HeCnRXA 0) 0, Nat.beq (pmR HeCnRXA 1) 2) = true := by quickRfl
@@ -58,42 +61,27 @@ theorem T1_eq : heT1Arr = unpack 8330 14 T1 ∧ lettersOK 2 heT1Word = true := b
     refine ⟨rfl, fun j hj => ?_⟩
     rw [heABArrs]
     interval_cases j
-    · rw [arr2_get0]
-      exact gen_eq 0 (by norm_num)
-    · rw [arr2_get1]
-      exact gen_eq 1 (by norm_num)
+    · rw [CFSG.getElem!_pair_zero]
+      exact PHeCheck.gen_eq 0 (by norm_num)
+    · rw [CFSG.getElem!_pair_one]
+      exact PHeCheck.gen_eq 1 (by norm_num)
   exact wordEqK_sound hS (allN_of_forall fun j hj => allN_spec He2112.perm j (by omega)) kT1
 
 theorem T1C_eq : heT1cArr = unpack 8330 14 T1C := by
-  rw [heT1cArr, gen_eq 1 (by norm_num), T1_eq.1,
+  rw [heT1cArr, PHeCheck.gen_eq 1 (by norm_num), T1_eq.1,
     (invEqK_sound (allN_spec He2112.perm 1 (by norm_num))).1, compA_unpack kT1c (canonSI 1 (by norm_num)),
     compA_unpack (canonS 1 (by norm_num)) (canonK_pcomp kT1c (canonSI 1 (by norm_num))),
     Nat.eq_of_beq_eq_true kT1C]
 
-theorem rep_heT1' : Rep 8330 heT1Arr heT1P := by
-  have hw : lettersOK [heGenPerm 0, heGenPerm 1].length heT1Word = true := T1_eq.2
-  rw [heT1Arr, heT1P]
-  exact rep_wordA_evalSignedWord (gs := [heGenPerm 0, heGenPerm 1]) (S := heABArrs)
-    (Sinv := heABArrs.map (invCand 8330)) (fun h hh => (rep_heAB h hh).1)
-    (fun h hh => (rep_heAB h hh).2) hw
-
-theorem rep_heT1c' : Rep 8330 heT1cArr heT1cP := by
-  rw [heT1cP, mul_assoc]
-  exact rep_compA (rep_heGen (by norm_num)) (rep_compA rep_heT1' (rep_heGen_inv (by norm_num)))
-
 theorem repA : RepF 8330 (pm (HeC.S 0)) (heGenPerm 0) := by
   have h := rep_heGen (k := 0) (by norm_num)
-  rw [gen_eq 0 (by norm_num)] at h
+  rw [PHeCheck.gen_eq 0 (by norm_num)] at h
   exact repF_of_rep h
 
 theorem repT : RepF 8330 (pm T1C) heT1cP := by
-  have h := rep_heT1c'
+  have h := CFSG.Sporadic.HeldB.rep_heT1c
   rw [T1C_eq] at h
   exact repF_of_rep h
-
-theorem gen0_fix0 : (heGen 0)[0]! = 0 := by
-  rw [gen_eq 0 (by norm_num), unpackGet (by norm_num)]
-  exact Nat.eq_of_beq_eq_true kA0
 
 theorem t1c_fix0 : heT1cArr[0]! = 0 := by
   rw [T1C_eq, unpackGet (by norm_num)]
@@ -107,7 +95,7 @@ theorem cardA : Nat.card {x : heP // heGenPerm 0 * (x : Equiv.Perm (Fin 8330)) =
   rw [cent_of_or hX hY kFA hc (Nat.eq_of_beq_eq_true ((bAnd_iff (Nat.beq (pmR HeCnRXA 0) 0) (Nat.beq (pmR HeCnRXA 1) 2)).1 kXA01).1)
     (Nat.eq_of_beq_eq_true ((bAnd_iff (Nat.beq (pmR HeCnRXA 0) 0) (Nat.beq (pmR HeCnRXA 1) 2)).1 kXA01).2)
     (hxy_of_mem hX hY kFA hc (heGenPerm_mem (by norm_num)))
-    (e := 598) (fun _ => Tab.srchAAt_zero_of_pc heChainArrays heChain_check.1 (by norm_num) HeTc.tc hX hY
+    (e := 598) (fun _ => Tab.srchAAt_zero_of_pc heChainArrays He2112.facts.1 (by norm_num) HeTc.tc hX hY
       (hxy_of_mem hX hY kFA hc (heGenPerm_mem (by norm_num)))
       (Nat.eq_of_beq_eq_true ((bAnd_iff (Nat.beq (pmR HeCnRXA 0) 0) (Nat.beq (pmR HeCnRXA 1) 2)).1 kXA01).1)
       (Nat.eq_of_beq_eq_true ((bAnd_iff (Nat.beq (pmR HeCnRXA 0) 0) (Nat.beq (pmR HeCnRXA 1) 2)).1 kXA01).2)
@@ -153,7 +141,7 @@ theorem blocks :
       (heBlock12_fix0' h1 h2).2).symm.trans cardA
   have hT := (card_heP_eq_count_filter (f := commB heT1cArr heBase) (g := commB heT1cArr heBase)
     (fun x => heT1cP * x = x * heT1cP) _ (sz := 11) (by norm_num)
-    (fun w x hw hx => commB_iff_heP rep_heT1c' heT1cP_mem hw hx)
+    (fun w x hw hx => commB_iff_heP CFSG.Sporadic.HeldB.rep_heT1c heT1cP_mem hw hx)
     fun t0 _ t1 h1 t2 h2 => commB_prune t1c_fix0 (heBlock12_fix0' h1 h2).1
       (heBlock12_fix0' h1 h2).2).symm.trans cardT
   have hS := (card_heP_eq_count_filter (f := twistInvB (idA 8330) heBase)

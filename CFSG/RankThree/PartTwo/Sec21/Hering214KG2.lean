@@ -5,6 +5,12 @@ public import CFSG.RankThree.PartTwo.Sec21.Hering214KSL2
 public import CFSG.RankThree.PartTwo.Sec21.Hering214KGen
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie7Proof
 public import CFSG.RankThree.GF2n.Stroth80.FieldAut
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -47,14 +53,14 @@ theorem eInvFour_G2_of_fixing (h3 : 3 ∣ Nat.card K - 1) {σ : K ≃+* K} (hσ 
     have h1 : 1 < Nat.card K := Finite.one_lt_card
     obtain ⟨c, hc⟩ := h3
     omega
-  have := CFSG.RankThree.GF2n.Stroth80.isCyclic_ringEquiv K
+  have := isCyclic_ringEquiv K
   have : Finite (K ≃+* K) := Finite.of_injective (fun τ : K ≃+* K => (τ : K → K))
     (fun a b h => RingEquiv.ext (fun x => congrFun h x))
   obtain ⟨hdec, hfaith⟩ := g2_automorphism_normal_form hK3 hK4
   have hZ : Subgroup.center ↥(adjointGroup .G2 K) = ⊥ := center_adjointGroup_eq_bot
   have hconjinj : Function.Injective
       (MulAut.conj : ↥(adjointGroup .G2 K) →* MulAut ↥(adjointGroup .G2 K)) :=
-    Item211LieProof.conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have hΦ1 : g2FieldHom K σ ≠ 1 := by
     intro h
     have := hfaith σ (by rw [h]; exact ⟨1, map_one _⟩)
@@ -67,7 +73,7 @@ theorem eInvFour_G2_of_fixing (h3 : 3 ∣ Nat.card K - 1) {σ : K ≃+* K} (hσ 
     exact congrArg Subtype.val this
   have hfix : g2FieldHom K σ g₀ = g₀ := by
     apply hconjinj
-    rw [← mul_mulAutConj_mul_inv (g2FieldHom K σ) g₀, hcomm]
+    rw [← Fischer.mul_conj_mul_inv (g2FieldHom K σ) g₀, hcomm]
     group
   have hg₀3 : g₀ ^ 3 = 1 := by
     apply hconjinj
@@ -154,7 +160,7 @@ theorem eInvFour_G2_outer (h3 : 3 ∣ Nat.card K - 1)
     have h1 : 1 < Nat.card K := Finite.one_lt_card
     obtain ⟨c, hc⟩ := h3
     omega
-  obtain ⟨a, haE, haI⟩ := IsConcreteLE.not_le_iff_exists.mp hout
+  obtain ⟨a, haE, haI⟩ := not_le_iff_exists_mem_notMem.mp hout
   have ha3 : a ^ 3 = 1 := hE3.2 a haE
   obtain ⟨σ, hσ3, k, hak⟩ := g2_order_three_field_descent hK3 hK4 ha3 haI
   refine eInvFour_of_map_conj (MulAut.conj k)⁻¹ ?_
@@ -181,7 +187,7 @@ theorem eInvNine_chevalleyG2 {X : Type} [Group X] {n : ℕ} (hn0 : 0 < n) (hn : 
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := hX.2
   have : CharP K 2 :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two hn0 hK
-  have h3 : 3 ∣ Nat.card K - 1 := by rw [hK]; exact three_dvd_two_pow_sub_one hn
+  have h3 : 3 ∣ Nat.card K - 1 := by rw [hK]; exact three_dvd_two_pow_sub_one_of_even hn
   exact EInvNine.of_mulEquiv (e.trans
     ((QuotientGroup.quotientMulEquivOfEq center_adjointGroup_eq_bot).trans
       QuotientGroup.quotientBot)) (eInvNine_adjointG2 h3)

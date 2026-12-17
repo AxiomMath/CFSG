@@ -1,14 +1,10 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan143QRoute1723N
-public import Certificates.Certificate724810
-public import Certificates.Certificate724101
 public import Certificates.Certificate428004
-public import Certificates.Certificate428003
 public import Certificates.Certificate428002
 public import Certificates.Certificate428001
 public import Certificates.Certificate320004
-public import Certificates.Certificate320002
 public import Certificates.Certificate320001
 public import Certificates.Certificate291442
 public import Certificates.Certificate291441
@@ -17,7 +13,6 @@ public import Certificates.Certificate291420
 public import Certificates.Certificate291403
 public import Certificates.Certificate291402
 public import Certificates.Certificate291401
-public import Certificates.Certificate291400
 public import Certificates.Certificate291390
 public import CFSG.RankThree.PartTwo.Sec13.Item134Unconditional
 public import Certificates.Certificate291381
@@ -42,10 +37,8 @@ public import CFSG.RankThree.PartTwo.Sec13.Item134Arg128FailAssembly
 public import CFSG.RankThree.PartTwo.Sec13.Item134SylowBarProof
 public import CFSG.RankThree.PartTwo.Sec13.Item134Sylow
 public import CFSG.RankThree.PartTwo.Sec13.Item134
-public import Certificates.Certificate10019
 public import Certificates.Certificate8168
 public import Certificates.Certificate8169
-public import Certificates.Certificate3139
 public import CFSG.RankThree.PartTwo.Sec14.Item14Res3ProofPGL
 public import CFSG.RankThree.PartTwo.Sec14.Item142ResProof
 public import CFSG.RankThree.PartTwo.Sec14.Concl142NHJRoute
@@ -368,7 +361,6 @@ public import CFSG.LieType.SeitzGeneration.ExcHighThree.Defs
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.G2
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanLieOutFieldG2
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanLieOutModels
-public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeCase
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanP1ThreeLieExc
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanTwoGenInnerTorusLin
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanTwoGenInnerTorusUni
@@ -421,9 +413,6 @@ public import CFSG.LocalAnalysis.SteinbergCEOddResidualE6Graph
 public import CFSG.Milestones.ASVolI.A3Spor.Core
 public import CFSG.Quasithin.Background.B3ThreeModel
 public import CFSG.Quasithin.Background.B3ThreeStruct
-public import CFSG.Quasithin.Background.C116Three.L3Local
-public import CFSG.Quasithin.Background.C116Two.FixMod
-public import CFSG.Quasithin.Background.C116Two.NatLin2Linear
 public import CFSG.Quasithin.Background.C126HoldsFinal
 public import CFSG.Quasithin.Background.D2Y13
 public import CFSG.Quasithin.EmptyFaithful.E22NE111
@@ -441,10 +430,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1565E
 public import CFSG.Quasithin.EmptyFaithful.S1565G
 public import CFSG.Quasithin.EmptyFaithful.S1565J
 public import CFSG.Quasithin.EmptyFaithful.S1565L17
-public import CFSG.Quasithin.EmptyFaithful.S1565L18
-public import CFSG.Quasithin.EmptyFaithful.S1565M1
 public import CFSG.Quasithin.EmptyFaithful.S1565M11
-public import CFSG.Quasithin.EmptyFaithful.S1565M12
 public import CFSG.Quasithin.EmptyFaithful.S1565M13
 public import CFSG.Quasithin.EmptyFaithful.S1565M3
 public import CFSG.Quasithin.H13.A5S1520a
@@ -460,7 +446,6 @@ public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsThree
 public import CFSG.Quasithin.Vol2.KGFactC31A7
 public import CFSG.Quasithin.Vol2.KGFactC31Concl
 public import CFSG.Quasithin.Vol2.KGFactC31HeR
-public import CFSG.Quasithin.Vol2.KGFactC31HeRefBase
 public import CFSG.Quasithin.Vol2.KGFactC31HeScan
 public import CFSG.Quasithin.Vol2.KGFactC31Ident
 public import CFSG.RankThree.PartOne.SEITZ2.G2F2Main
@@ -512,7 +497,6 @@ public import CFSG.RankThree.PartTwo.Sec8.Hering418FU
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Defs
 public import CFSG.Timmesfeld.CorollaryBOutcome
 public import CFSG.Walter.W67.W2Lemma26A
-public import Certificates.Certificate14950
 public import Certificates.Certificate152301
 public import Certificates.Certificate41501
 import CFSG.HardMathSupport.Dickson.Bal207.LocalBalClassical
@@ -575,6 +559,7 @@ import CFSG.RankThree.PartTwo.Sec4.T444.Item434O8pE9Local
 import CFSG.RankThree.PartTwo.Sec8.Item812Res12ProofTools
 import CFSG.RankThree.PartTwo.Sec8.Item8KFacts3ProofE27
 import Certificates.Data.U62Rank.Check
+public import CFSG.RankThree.PartTwo.Sec14.Wales1411WJ2Inputs
 
 public section
 

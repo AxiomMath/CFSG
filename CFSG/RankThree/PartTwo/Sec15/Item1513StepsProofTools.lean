@@ -14,6 +14,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.RankThree.PartTwo.Sec14.Item145Bot
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.RankThree.PartTwo.Sec6.Item612Core
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -98,7 +100,7 @@ theorem meetsY4_of_point (h131 : Item131) (h133 : Item133) (h134 : Item134) (h48
   have hcL : c ∉ L := h.hypS.2.2 c h.zpowers_mem_omegaA L h.mem_lA
   by_cases hcc : Subgroup.zpowers c' = Subgroup.zpowers c
   ·
-    have hL'c : L' ∈ lA A c := lA_eq_of_zpowers_eq hcc ▸ hL'
+    have hL'c : L' ∈ lA A c := Sec13.lA_congr hcc ▸ hL'
     obtain ⟨f, hfA, hfL, hfc⟩ := exists_mem_inf_not_mem_of_card_nine hD.card_zpowers h9
     have hL'L : L' = L := eq_of_mem_lA_of_mem hD.mem_thetaComponentsAt hL'c hfA hfL hfc
     rwa [hL'L] at hm
@@ -142,7 +144,7 @@ theorem false_of_mem_normalizer_of_omega {A L : Subgroup G} {c : G} (hD : Sec13D
   have hQK : Q₀ ≤ K := sup_le (Subgroup.zpowers_le.mpr ⟨hWH hwA, hwY⟩) (le_inf hAH hAY)
   have hA3 : IsPGroup 3 A := isPGroup_of_sec13Data hD
   have hQ3 : IsPGroup 3 Q₀ := IsPGroup.to_sup_of_normal_right'
-    (isPGroup_zpowers_of_pow_three hw3) hA3 (Subgroup.zpowers_le.mpr hwA)
+    (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hw3) hA3 (Subgroup.zpowers_le.mpr hwA)
   obtain ⟨P', hP'⟩ := (hQ3.comap_subtype (K := K)).exists_le_sylow
   set P := (P' : Subgroup ↥K).map K.subtype with hPdef
   have hPsyl : CFSG.ABGLocalTools.IsSylowOf 3 P K := ⟨P', rfl⟩

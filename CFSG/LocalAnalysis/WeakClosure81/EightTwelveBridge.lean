@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.EightTwelveFam
 public import CFSG.LocalAnalysis.WeakClosure81.EightTwo
 public import CFSG.LocalAnalysis.WeakClosure81.EightEightDefs
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -89,7 +90,7 @@ theorem exists_isE_not_le_of_inF2 {V H T M₀ : Subgroup G} {i j : ℕ} (hV : Is
     refine ⟨fun _ _ => le_top, ?_, ?_⟩
     · rintro B ⟨A, ⟨hAH, ⟨g, hAg, -⟩, -⟩, rfl⟩
       exact CFSG.Open.IsElemAbelian.map (CFSG.Open.IsElemAbelian.subgroupOf
-        (CFSG.Open.IsElemAbelian.mono (isElemAbelian_conjSubgroup' hV g) hAg) H) π
+        (CFSG.Open.IsElemAbelian.mono (Quasithin.conjSubgroup_isElemAbelian hV g) hAg) H) π
     · rintro B ⟨A, ⟨hAH, ⟨g, hAg, hm⟩, hAO⟩, rfl⟩ b -
       obtain ⟨h, rfl⟩ := hπs b
       refine ⟨conjSubgroup A (h : G)⁻¹, ⟨conjSubgroup_le_of_le hAH (H.inv_mem h.2),
@@ -139,7 +140,7 @@ theorem exists_isE_not_le_of_inF2 {V H T M₀ : Subgroup G} {i j : ℕ} (hV : Is
   have hAT : A ≤ T := fun a ha => hAT' (show (⟨a, hAH ha⟩ : ↥H) ∈ A.subgroupOf H from ha)
   have hAab : IsElemAbelian 2 (A.subgroupOf H) :=
     CFSG.Open.IsElemAbelian.subgroupOf
-      (CFSG.Open.IsElemAbelian.mono (isElemAbelian_conjSubgroup' hV g) hAg) H
+      (CFSG.Open.IsElemAbelian.mono (Quasithin.conjSubgroup_isElemAbelian hV g) hAg) H
   have hBab : IsElemAbelian 2 ((A.subgroupOf H).map π) := CFSG.Open.IsElemAbelian.map hAab π
   have hK'E : E1.IsE j ⊤ (T'.map π) ((A.subgroupOf H).map π) K' :=
     isE_of_isEP hTt hBT hBab hK'EP

@@ -18,7 +18,7 @@ theorem mem_centralizer_sup {Q B : Subgroup G} (hQab : ∀ a ∈ Q, ∀ b ∈ Q,
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
   rw [SetLike.mem_coe, sup_comm] at hy
-  obtain ⟨q, hq, b, hb, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hBN).mp hy
+  obtain ⟨q, hq, b, hb, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hBN).mp hy
   have h1 : b * x = x * b := Subgroup.mem_centralizer_iff.mp hxB b hb
   have h2 : q * x = x * q := hQab q hq x hxQ
   calc q * b * x = q * (b * x) := mul_assoc _ _ _
@@ -122,7 +122,7 @@ theorem exists_centralizer_eq (hQe : IsElemAbelian 2 Q)
   obtain ⟨y, hy, hyC⟩ := hM2 (B ⊔ Q) le_sup_right (sup_le hB.1 hQT) hne
     (weight_eq_of_isMaxElemAbelian hQe hQN hQT hM1 hB)
   rw [sup_comm] at hy
-  obtain ⟨q, hq, b, hb, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hBN).mp hy
+  obtain ⟨q, hq, b, hb, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hBN).mp hy
   refine ⟨b, hb, ?_⟩
   rw [← inf_centralizer_sup hQab hBN, hyC, inf_centralizer_mul hQab hq]
 

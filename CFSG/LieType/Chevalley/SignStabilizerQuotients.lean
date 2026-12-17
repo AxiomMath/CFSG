@@ -91,7 +91,7 @@ theorem sign_character_Weyl_stabilizer_quotients
     · exact charStabilizer_eq_of_card_le_one
         (card_charQuotient_le_of_orbitCheck e6SignOrbit_check card_kernelPosStabilizer_le_E6 χ)
     · exact charStabilizer_eq_of_card_le_one
-        (card_charQuotient_le_of_orbitCheck e8SignOrbit_check card_kernelPosStabilizer_le_E8 χ)
+        (card_charQuotient_le_of_orbitCheck CertificateChecks.Batch3952.e8SignOrbit_check_0 card_kernelPosStabilizer_le_E8 χ)
   · rintro rfl
     have h := card_charQuotient_le_of_orbitCheck e7SignOrbit_check card_kernelPosStabilizer_le_E7 χ
     have hpos : 0 < Nat.card (CharQuotient χ) := Nat.card_pos

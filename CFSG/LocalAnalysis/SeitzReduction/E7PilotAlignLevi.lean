@@ -48,8 +48,8 @@ theorem eq_of_dvd_iform_sub {m : ℕ} (hm : 3 ≤ m) {δ δ' : Fin (Tag.rank .E7
     · exfalso
       obtain ⟨i, hi⟩ := exists_odd_iform_single hδ
       have h3 := hu i
-      rw [h', iform_sub_left, iform_neg_left] at h3
-      have hab := abs_le.1 (abs_iform_le_two hδ (isRoot_single .E7 i))
+      rw [h', iform_sub_left, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst] at h3
+      have hab := abs_le.1 (ClassicalInvolution.ModelFacts.Levi.abs_iform_le_two_E7 hδ (isRoot_single .E7 i))
       have hx : iform δ (Pi.single i 1) = 1 ∨ iform δ (Pi.single i 1) = -1 := by omega
       have h4 : (m : ℤ) ∣ 2 := by
         rcases hx with hx | hx
@@ -85,7 +85,7 @@ theorem eq_of_dvd_iform_sub {m : ℕ} (hm : 3 ≤ m) {δ δ' : Fin (Tag.rank .E7
       rw [huv, iform_smul_left, iform_smul_right]
       ring
     have h8 : iform (δ' - δ) (δ' - δ) ≤ 8 := by
-      have h1 := abs_le.1 (abs_iform_le_two hδ' hδ)
+      have h1 := abs_le.1 (ClassicalInvolution.ModelFacts.Levi.abs_iform_le_two_E7 hδ' hδ)
       have hδδ := EPilot.iform_self_eq_two (Or.inr (Or.inl rfl)) hδ
       have hδ'δ' := EPilot.iform_self_eq_two (Or.inr (Or.inl rfl)) hδ'
       rw [iform_sub_left, iform_sub_right, iform_sub_right, iform_comm δ δ']
@@ -106,7 +106,7 @@ theorem coeff_eq_zero_of_mem_toralSetKernel_corootTupleSet {A : Subgroup Kˣ}
   rw [rootChar_corootTuple, ← orderOf_dvd_iff_zpow_eq_one, hc] at h1
   rw [iform_comm]
   refine Int.eq_zero_of_abs_lt_dvd h1 ?_
-  have := abs_le.1 (abs_iform_le_two hδ hγ.1)
+  have := abs_le.1 (ClassicalInvolution.ModelFacts.Levi.abs_iform_le_two_E7 hδ hγ.1)
   have h3 : (3 : ℤ) ≤ ((Nat.card A : ℕ) : ℤ) := by exact_mod_cast hA
   rw [abs_lt]
   constructor <;> omega
@@ -155,7 +155,7 @@ theorem rootSpan_amalgamRoots_le_inf_centralizer {J : Finset (Fin (Tag.rank .E7)
     {T : Subgroup (ModGL .E7 K)} (hT : T ≤ leviTorus K J) :
     rootSpan .E7 K (amalgamRoots J) ≤
       adjointGroup .E7 K ⊓ centralizer (T : Set (ModGL .E7 K)) :=
-  le_inf (EPilot.rootSpan_le_adjointGroup' _)
+  le_inf (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _)
     ((rootSpan_amalgamRoots_le_centralizer_leviTorus J).trans
       (centralizer_le (SetLike.coe_subset_coe.2 hT)))
 

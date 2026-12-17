@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporCo2
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co2FiveRank
+import CFSG.Certificates.Kernel.Co2Five.LitStructures
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -62,9 +65,9 @@ theorem exists_lineType_mem_of_card_co2 {M : Subgroup NativeSporadic.Co2}
     rintro _ ⟨σ, -, rfl⟩
     exact (co2PermHom' σ).2
   have hM₁c : Nat.card (M.map ψ) = 5 ^ 2 := by rw [card_map_of_injective hψ, hM]
-  obtain ⟨g, hgP, hg⟩ := CFSG.HardMathSupport.Solomon.Coordinator.Co2Spor.exists_conj_le_of_full
+  obtain ⟨g, hgP, hg⟩ := IsPGroup.exists_mem_conj_mem_of_card_eq
     co2FiveQ_le_P
-    (by rw [card_co2FiveQ, CFSG.RankThree.Native.factorization_card_co2P_five]; norm_num)
+    (by rw [card_co2FiveQ, Co2FiveLit.factorization_card_co2P_five]; norm_num)
     hM₁P (IsPGroup.of_card hM₁c)
   have hNQ : (M.map ψ).map (MulAut.conj g⁻¹).toMonoidHom ≤ co2FiveQ := by
     rintro _ ⟨m, hm, rfl⟩

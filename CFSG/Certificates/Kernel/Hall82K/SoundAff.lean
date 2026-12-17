@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.Hall82K.SoundBase
+import CFSG.Init.Core
 
 public section
 
@@ -249,7 +250,7 @@ theorem hallRMPerm_eq (e : Fin 8) : ⇑(hallRMPerm e) = fnL (rmK.getD e.val 0) :
   have hmem : rmK.getD e.val 0 ∈ rmK := by
     rw [List.getD_eq_getElem _ _ hl]
     exact List.getElem_mem hl
-  have hi := nbeq_iff.1 (allL_iff.1 hinv _ hmem)
+  have hi := beq_eq_true.1 (allL_iff.1 hinv _ hmem)
   funext v
   exact permOfArr_eq_fnL (forall₂_getD (zipArrK_spec hrm) e.val hl) (fnL_inj_of_inv hi) v
 
@@ -259,7 +260,7 @@ theorem hallRMPerm_mul_self (e : Fin 8) : hallRMPerm e * hallRMPerm e = 1 := by
   have hmem : rmK.getD e.val 0 ∈ rmK := by
     rw [List.getD_eq_getElem _ _ hl]
     exact List.getElem_mem hl
-  have hi := nbeq_iff.1 (allL_iff.1 hinv _ hmem)
+  have hi := beq_eq_true.1 (allL_iff.1 hinv _ hmem)
   apply Equiv.ext
   intro v
   rw [Equiv.Perm.mul_apply, hallRMPerm_eq hrm hinv]

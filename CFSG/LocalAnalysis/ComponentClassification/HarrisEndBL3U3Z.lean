@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndLift
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndSetting
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -9,30 +10,6 @@ namespace CFSG.ComponentClassification.HarrisLit
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer CFSG.ABGLocalTools HarrisEnd
 open Standing.Setup42
-
-theorem EndB.exists_mem_inf_center {G : Type*} [Group G] [Finite G] {P N : Subgroup G}
-    (hP : IsPGroup 2 P) (hNP : N ≤ P) (hNn : ∀ g ∈ P, ∀ n ∈ N, g * n * g⁻¹ ∈ N) (hN : N ≠ ⊥) :
-    ∃ y ∈ N, y ≠ 1 ∧ ∀ g ∈ P, g * y = y * g := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent P := hP.isNilpotent
-  set N' := N.subgroupOf P with hN'
-  have hN'n : N'.Normal := ⟨fun n hn g => by
-    rw [hN', mem_subgroupOf] at hn ⊢
-    exact hNn g g.2 n hn⟩
-  have hN'ne : N' ≠ ⊥ := by
-    intro h
-    apply hN
-    rw [eq_bot_iff]
-    intro x hx
-    have : (⟨x, hNP hx⟩ : P) ∈ N' := hx
-    rw [h, mem_bot] at this
-    exact mem_bot.mpr (congrArg Subtype.val this)
-  have := Group.IsNilpotent.inf_center_ne_bot_of_normal hN'ne
-  obtain ⟨⟨y, hy⟩, hy1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp this
-  obtain ⟨hyN, hyZ⟩ := mem_inf.mp hy
-  refine ⟨(y : G), hyN, fun h => hy1 (Subtype.ext (Subtype.ext h)), fun g hg => ?_⟩
-  have := mem_center_iff.mp hyZ ⟨g, hg⟩
-  exact congrArg Subtype.val this
 
 theorem EndB.card_inf_le_of_card_le {G : Type*} [Group G] [Finite G] {W U K : Subgroup G}
     (hWU : W ≤ U) {m : ℕ} (hm : Nat.card U ≤ m * Nat.card W) :
@@ -82,7 +59,7 @@ theorem z_mem_center_W (hKC : AutPSL2CentralizerInput) (hs : Setting46e t L p f 
   have hzM : z ∈ M := K_le_centralizer_beta i j hzK
   have hβz : β * z = z * β := (mem_centralizer_singleton_iff.mp hzM).symm
   have hTW : zpowers t ⊔ (S ⊓ L) ⊔ zpowers w ≤ W := hs.beta.lt.le.trans hUW
-  have hzW : z ∈ W := hTW (mem_sup_left (mem_sup_right hs.setup.z_mem))
+  have hzW : z ∈ W := hTW (Subgroup.mem_sup_left (Subgroup.mem_sup_right hs.setup.z_mem))
   have hz1 : z ≠ 1 := by
     intro h
     have := hs.setup.z_order
@@ -98,12 +75,12 @@ theorem z_mem_center_W (hKC : AutPSL2CentralizerInput) (hs : Setting46e t L p f 
     mem_centralizer_iff.mpr fun h _ => mem_center_iff.mp (betaBar_mem_center β) h
   have hzE : (QuotientGroup.mk ⟨z, hzM⟩ : MBar β) ∈ E := hs.KBar_le_layer ⟨⟨z, hzM⟩, hzK, rfl⟩
   set Wb := barOf M W with hWb
-  have hWb2 : IsPGroup 2 Wb := (isPGroup_subgroupOf hWM hW2).map _
+  have hWb2 : IsPGroup 2 Wb := (sec63PT_isPGroup_subgroupOf hWM hW2).map _
   have hzWb : (QuotientGroup.mk ⟨z, hzM⟩ : MBar β) ∈ Wb ⊓ E := ⟨mk_mem_barOf hzM hzW, hzE⟩
   have hzb1 : (QuotientGroup.mk ⟨z, hzM⟩ : MBar β) ≠ 1 := fun h =>
     hz1 (mk_injOn hWM hW2 hzW (one_mem W) h)
   have hNne : Wb ⊓ E ≠ ⊥ := fun h => hzb1 (by rw [h] at hzWb; exact mem_bot.mp hzWb)
-  obtain ⟨y, hyN, hy1, hyc⟩ := EndB.exists_mem_inf_center hWb2 inf_le_left
+  obtain ⟨y, hyN, hy1, hyc⟩ := exists_mem_inf_center hWb2 inf_le_left
     (fun g hg n hn => mem_inf.mpr ⟨mul_mem (mul_mem hg (mem_inf.mp hn).1) (inv_mem hg),
       hEn.conj_mem n (mem_inf.mp hn).2 g⟩) hNne
   obtain ⟨y', hy'W, rfl⟩ := mem_barOf.mp (mem_inf.mp hyN).1
@@ -156,7 +133,7 @@ theorem exists_U (hKC : AutPSL2CentralizerInput) (hs : Setting46e t L p f S w z 
   have hzZ := hs.z_mem_center_W hKC h412 hW hUW
   have hWz : W ≤ centralizer ({z} : Set X) := fun g hg =>
     mem_centralizer_singleton_iff.mpr ((mem_centralizer_iff.mp (mem_inf.mp hzZ).2) g hg)
-  obtain ⟨U, hU, hWU⟩ := exists_isSylowOf_ge hW.isPGroup hWz
+  obtain ⟨U, hU, hWU⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hW.isPGroup hWz
   refine ⟨U, hU, hWU, ?_, ?_⟩
   · exact (hW.eq_of_le (le_inf hWU hW.le) inf_le_right (hU.isPGroup.to_le inf_le_left))
   · calc Nat.card U ≤ twoPart (⊤ : Subgroup X) := card_le_twoPart hU.isPGroup le_top

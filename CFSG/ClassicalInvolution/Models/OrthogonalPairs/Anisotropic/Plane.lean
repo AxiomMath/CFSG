@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Anisotropic.Field
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Planes
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -41,7 +42,7 @@ theorem QuadExt.exists_normIso (E : QuadExt K K' σ) (h2 : (2 : K) ≠ 0) {U : S
   have hind : ∀ s t : K, s • u + t • w = 0 → s = 0 ∧ t = 0 := by
     intro s t h
     have h1 : polar Q u (s • u + t • w) = 0 := by rw [h, polar_zero_right]
-    rw [polar_add_right, polar_smul_right_eq, polar_smul_right_eq, huw, polar_self_eq_two_mul]
+    rw [polar_add_right, polar_smul_right_eq, polar_smul_right_eq, huw, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
       at h1
     have hs0 : s = 0 := by
       have : s * (2 * Q u) = 0 := by linear_combination h1

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFact2314Exc
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCharPGen
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKxDefs
 public import CFSG.Assembly.InCatalogConverse
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,34 +15,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
 open CFSG.Open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.Fact2314
 
 namespace Bridge2314
-
-theorem coe_mem_normalizer_map {A : Type} [Group A] {L : Subgroup A} {R : Subgroup L} {g : L}
-    (hg : g ∈ Subgroup.normalizer (R : Set L)) :
-    (g : A) ∈ Subgroup.normalizer ((R.map L.subtype : Subgroup A) : Set A) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  change ∀ y : L, y ∈ R ↔ g * y * g⁻¹ ∈ R at hg
-  have hinj : Function.Injective L.subtype := Subtype.val_injective
-  have hle : R.map L.subtype ≤ L := Subgroup.map_subtype_le R
-  intro h
-  by_cases hh : h ∈ L
-  · obtain ⟨y, rfl⟩ : ∃ y : L, (y : A) = h := ⟨⟨h, hh⟩, rfl⟩
-    have e1 : (y : A) ∈ R.map L.subtype ↔ y ∈ R := by
-      have := Subgroup.mem_map_iff_mem (f := L.subtype) hinj (K := R) (x := y)
-      simp
-    have e2 : (g : A) * (y : A) * (g : A)⁻¹ ∈ R.map L.subtype ↔ g * y * g⁻¹ ∈ R := by
-      have hc : (g : A) * (y : A) * (g : A)⁻¹ = ((g * y * g⁻¹ : L) : A) := by simp
-      rw [hc]
-      have := Subgroup.mem_map_iff_mem (f := L.subtype) hinj (K := R) (x := g * y * g⁻¹)
-      simpa using this
-    rw [e1, e2]
-    exact hg y
-  · have hh' : (g : A) * h * (g : A)⁻¹ ∉ L := by
-      intro hc
-      apply hh
-      have hid : h = (g : A)⁻¹ * ((g : A) * h * (g : A)⁻¹) * (g : A) := by group
-      rw [hid]
-      exact L.mul_mem (L.mul_mem (L.inv_mem g.2) hc) g.2
-    exact ⟨fun hx => absurd (hle hx) hh, fun hx => absurd (hle hx) hh'⟩
 
 theorem normalizer_le_subgroupOf {A : Type} [Group A] [Finite A] {L F J : Subgroup A} {f : ℕ}
     (hf : f.Prime) {Q : Subgroup L} (hQ : Q.map L.subtype = F)
@@ -54,7 +27,7 @@ theorem normalizer_le_subgroupOf {A : Type} [Group A] [Finite A] {L F J : Subgro
   have hS : R.map L.subtype ≤ F := (Subgroup.map_mono hRQ).trans hQ.le
   have hrank : 2 ≤ CFSG.Open.pRank f (R.map L.subtype) :=
     hR.trans (CFSG.SectionRank.pRank_le_map hf.one_lt L.subtype L.subtype_injective R)
-  exact hJ _ hS hrank ⟨coe_mem_normalizer_map hg, g.2⟩
+  exact hJ _ hS hrank ⟨Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hg, g.2⟩
 
 theorem le_of_glbCore_two_eq_top {A : Type} [Group A] [Finite A] {L F J : Subgroup A} {f : ℕ}
     (hf : f.Prime) {Q : Sylow f L} (hQ : (Q : Subgroup L).map L.subtype = F)

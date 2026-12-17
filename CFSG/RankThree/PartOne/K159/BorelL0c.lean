@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartOne.S10.AmbientTheta
 public import CFSG.RankThree.PartOne.S12.Sec12A
 public import CFSG.RankThree.PartOne.S15K.Defs
 public import CFSG.RankThree.PartOne.S15K.L0cCore
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 

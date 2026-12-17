@@ -43,12 +43,6 @@ private theorem s16b_mem_ptCent {X : Subgroup (MulAut W)} {h : MulAut W} {w : W}
   rw [Subgroup.mem_inf, MulAction.mem_stabilizer_iff]
   rfl
 
-private theorem s16b_mem_fixV_zpowers {s : MulAut W} {x : W} :
-    x ∈ fixV (Subgroup.zpowers s) ↔ s x = x := by
-  refine ⟨fun h => h s (Subgroup.mem_zpowers s), fun h y hy => ?_⟩
-  have hs : s ∈ MulAction.stabilizer (MulAut W) x := h
-  exact Subgroup.zpowers_le.2 hs hy
-
 private theorem s16b_card_ptCent_apply {X : Subgroup (MulAut W)} {g : MulAut W} (hg : g ∈ X)
     (x : W) : Nat.card ↥(ptCent X (g x)) = Nat.card ↥(ptCent X x) := by
   refine Nat.card_congr
@@ -90,7 +84,7 @@ private theorem s16b_transvection (hsq : ∀ x : W, x * x = 1) {s : MulAut W} (h
   obtain ⟨φ, hφ⟩ := s16b_exists_comm s
   have hker : φ.ker = fixV (Subgroup.zpowers s) := by
     ext x
-    rw [MonoidHom.mem_ker, hφ, mul_inv_eq_one, s16b_mem_fixV_zpowers]
+    rw [MonoidHom.mem_ker, hφ, mul_inv_eq_one, Quasithin.mem_fixV_zpowers_iff_apply]
   have hcard := Subgroup.card_ker_mul_card_range φ
   rw [hker] at hcard
   have hpos : 0 < Nat.card ↥(fixV (Subgroup.zpowers s)) := Nat.card_pos
@@ -312,7 +306,7 @@ theorem R16_28_m_of_R16_26 (D : Data G) (h26 : R16_26 D) : R16_28_m D := by
   obtain ⟨hE, hG⟩ := hall Q hQ hQinv
   have hXQ := s16b_quadInvariant hE fun w hw => (hG w hw).1
   have hsq : ∀ w : Vtil V₀ V hV, w * w = 1 := fun w => by
-    simpa [sq] using s15_Infra_vtil_sq_eq_one V₀ V hV w
+    simpa [sq] using s15_LP_vtil_sq_eq_one V₀ V hV w
   have hcen : ∀ u : Vtil V₀ V hV, Q u ≠ 0 → ∀ g ∈ ptCent (Mbar D.M V₀ V hV) u,
       (∀ h ∈ ptCent (Mbar D.M V₀ V hV) u, h * g = g * h) → g = 1 := by
     intro u hu g hg hcomm
@@ -326,7 +320,7 @@ theorem R16_28_m_of_R16_26 (D : Data G) (h26 : R16_26 D) : R16_28_m D := by
   have hV₀V : V₀ ≤ V := hH.pairFacts.le
   have hrk : rk ↥(⊤ : Subgroup (Vtil V₀ V hV)) + mSub V₀ = mSub V :=
     rk_top_vtil_add_mSub V₀ V hV hV₀V
-  have hV₁V : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le hH hV
+  have hV₁V : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le hH hV
   have hrk1 : rk ↥(⊤ : Subgroup (vStar D.M V₀ V hV L)) + mSub (v1Sub D.M V₀ V hV L) = mSub V :=
     rk_top_vtil_add_mSub (v1Sub D.M V₀ V hV L) V hV hV₁V
   have hmono : mSub V₀ ≤ mSub (v1Sub D.M V₀ V hV L) :=

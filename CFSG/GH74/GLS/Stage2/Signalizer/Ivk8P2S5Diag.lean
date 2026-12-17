@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S5Proj
 public import CFSG.GH74.AS16.Standard
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S5Gen
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Shared.GH74.GLS.Stage2.Signalizer.Ivk8YCfgAct
 
 public section
 
@@ -24,7 +26,7 @@ theorem diag_one {K L J : Subgroup G} (hKL : ∀ a ∈ K, ∀ b ∈ L, a * b = b
     g ∈ centralizer (K : Set G) := by
   have : Group.IsPerfect ↥K := hK.1
   obtain ⟨-, hsurj⟩ := proj_onto hKL hJ hJle hJL
-  refine mem_centralizer_of_comm_central hgK fun j hj k hk => ?_
+  refine P2S3.mem_centralizer_of_comm_central hgK fun j hj k hk => ?_
   obtain ⟨a', ha', b, hb, hab, hcen⟩ := hsurj hord j hj
   have hz : CenK K (a'⁻¹ * j) := by
     have := hcen.inv
@@ -97,23 +99,8 @@ theorem cj_fix_of_odd {Y K₁ K₂ : Subgroup G} (hall : ∀ K, IsCompIn Y K →
       refine mem_normalizer_of_cj_eq ?_
       rw [pow_two, ← cj_cj, h1, h2]
     exact hne (cj_eq_of_mem_normalizer
-      (mem_of_sq_mem (N := orderOf v) hodd (pow_orderOf_eq_one v) hsq))
+      (mem_of_sq_mem (m := orderOf v) hodd (pow_orderOf_eq_one v) hsq))
   exact mem_normalizer_of_cj_eq key
-
-theorem commute_of_isCompIn {Y K₁ K₂ : Subgroup G} (h1 : IsCompIn Y K₁) (h2 : IsCompIn Y K₂)
-    (hne : K₁ ≠ K₂) : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a := by
-  rcases CFSG.LocalCores.distinct_components_commute h1.2 h2.2 with h | h
-  · exfalso
-    apply hne
-    have := Subgroup.subgroupOf_inj.1 h
-    rwa [inf_eq_left.2 h1.1, inf_eq_left.2 h2.1] at this
-  · intro a ha b hb
-    have hx : (⟨a, h1.1 ha⟩ : ↥Y) ∈ K₁.subgroupOf Y := ha
-    have hy : (⟨b, h2.1 hb⟩ : ↥Y) ∈ K₂.subgroupOf Y := hb
-    have hc := Subgroup.commutator_mem_commutator hx hy
-    rw [h, Subgroup.mem_bot] at hc
-    have := commutatorElement_eq_one_iff_mul_comm.1 hc
-    exact congrArg Subtype.val this
 
 end Comp
 

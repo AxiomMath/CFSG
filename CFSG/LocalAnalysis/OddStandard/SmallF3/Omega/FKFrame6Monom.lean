@@ -33,7 +33,7 @@ theorem fk_fr_monomial {c : ZMod 3} (fr : NFrame Q (Fin 6) c) (g : OGroup Q)
   change (g : V ≃ₗ[ZMod 3] V) (fr.b i) =
     (((fr.permOrth σ * fr.signChange (Finset.univ.filter fun i => a i = -1) : OGroup Q) :
       V ≃ₗ[ZMod 3] V) (fr.b i))
-  rw [ffMono_basis, hga i]
+  rw [NFrame.permOrth_mul_signChange_basis, hga i]
   rcases ha' i with h | h
   · have hn : i ∉ Finset.univ.filter (fun i => a i = -1) := by simp [h, h13]
     rw [ite_eq_right hn, h, one_smul]

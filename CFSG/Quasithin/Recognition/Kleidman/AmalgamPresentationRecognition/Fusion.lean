@@ -1,7 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.Kleidman.AmalgamPresentationRecognition.RecognitionClosure
-public import Certificates.Certificate272038
+import Certificates.Kernel.J3Fusion.Fact
+public import CFSG.Quasithin.Recognition.Kleidman.AmalgamPresentationRecognition.FusionWords
 
 public section
 
@@ -14,7 +15,7 @@ noncomputable def fusS : Subgroup J3Model := Subgroup.closure (Set.range fun j :
 section Sylow
 
 
-theorem card_fusS : Nat.card fusS = 2 ^ 7 := Certificates.certificate272038.1
+theorem card_fusS : Nat.card fusS = 2 ^ 7 := CertificateChecks.KernelJ3Fusion.sylowFacts.1
 
 theorem factorization_card_J3Model : (Nat.card J3Model).factorization 2 = 7 := by
   rw [card_J3Model', Nat.factorization_def _ Nat.prime_two]
@@ -57,7 +58,7 @@ theorem one_class_involutions_J3Model : ∀ t : J3Model, t * t = 1 → t ≠ 1 �
     apply ht2
     rw [hty, h]
     group
-  obtain ⟨k, hk⟩ := Certificates.certificate272038.2 y hyS hyy hy1
+  obtain ⟨k, hk⟩ := CertificateChecks.KernelJ3Fusion.sylowFacts.2 y hyS hyy hy1
   refine ⟨m * k, ?_⟩
   rw [hty, ← hk]
   group

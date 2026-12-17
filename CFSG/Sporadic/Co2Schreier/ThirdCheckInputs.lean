@@ -1,14 +1,14 @@
 
 module
 
-public import CFSG.Sporadic.Co2Schreier.WitCheck
-public import CFSG.Sporadic.Co2Schreier.CoreCheckBase
-public import CFSG.Sporadic.Co2Cert.FaithfulCheck
-public import CFSG.Sporadic.Co2Schreier.SylowCheckBase
-public meta import CFSG.Sporadic.Co2Schreier.WitCheck
-public meta import CFSG.Sporadic.Co2Schreier.SylowCheckBase
-public meta import CFSG.Sporadic.Co2Schreier.CoreCheckBase
-public meta import CFSG.Sporadic.Co2Cert.FaithfulCheck
+public import CFSG.Sporadic.Co2Cert.FaithfulCheckInputs
+public meta import CFSG.Sporadic.Co2Cert.FaithfulCheckInputs
+public import CFSG.Sporadic.Co2Schreier.CoreCheckInputs
+public meta import CFSG.Sporadic.Co2Schreier.CoreCheckInputs
+public import Certificates.Certificate2063
+public meta import Certificates.Certificate2063
+public import CFSG.Sporadic.Co2Schreier.SylowCheckInputs
+public meta import CFSG.Sporadic.Co2Schreier.SylowCheckInputs
 
 public section
 

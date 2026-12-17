@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.H13.Sp62S6Over
+import CFSG.Mathlib.LinearAlgebra.LinearIndependent.Basic
 
 public section
 
@@ -67,7 +68,7 @@ theorem cs_injective (σ : Perm (Fin 6)) : Function.Injective (cs σ) := by
 
 theorem presSub_eq_top : presSub = ⊤ := by
   have h := Equiv.Perm.closure_cycle_adjacent_swap (isCycle_finRotate (n := 4))
-    support_finRotate (0 : Fin 6)
+    supportFinset_finRotate (0 : Fin 6)
   rw [eq_top_iff, ← h, Subgroup.closure_le]
   rintro σ (rfl | rfl)
   · intro i
@@ -118,9 +119,6 @@ theorem phiF_mul (σ τ : Perm (Fin 6)) (i : Fin 6) : phiF (σ * τ) i = phiF σ
 theorem phi_phi_gens : phi (phi (swap 0 1)) = cc * swap 0 1 * cc⁻¹ ∧
     phi (phi (finRotate 6)) = cc * finRotate 6 * cc⁻¹ := by
   decide +kernel
-
-theorem closure_gens : Subgroup.closure {finRotate 6, swap (0 : Fin 6) 1} = ⊤ :=
-  Equiv.Perm.closure_cycle_adjacent_swap (isCycle_finRotate (n := 4)) support_finRotate 0
 
 theorem phi_phi (σ : Perm (Fin 6)) : phi (phi σ) = cc * σ * cc⁻¹ := by
   have h : phi.comp phi = (MulAut.conj cc).toMonoidHom := by

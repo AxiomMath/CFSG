@@ -2,6 +2,9 @@ module
 
 public import CFSG.Sporadic.Fi24.ExtSpec
 public import CFSG.Sporadic.Fi24.Faithful
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -20,12 +23,8 @@ theorem mE_mul_mE : mE * mE = mE := by
   calc mE * mE = (mE * mRᵀ) * (mS * (mR * mF)) := by simp only [mE, Matrix.mul_assoc]
     _ = mE := by rw [mE_mul_mRT]
 
-private theorem zmod3_three (x : ZMod 3) : x + (x + x) = 0 := by revert x; decide
-
-private theorem zmod3_neg (x : ZMod 3) : -x = x + x := by revert x; decide
-
 private theorem matrix_three (X : Matrix (Fin 781) (Fin 781) (ZMod 3)) : X + (X + X) = 0 := by
-  ext i j; simp only [Matrix.add_apply, Matrix.zero_apply]; exact zmod3_three _
+  ext i j; simp only [Matrix.add_apply, Matrix.zero_apply]; exact StandardType.E6Dep.zmod_three_self _
 
 theorem mT_mul_mT : mT * mT = 1 := by
   show (1 + mE) * (1 + mE) = 1
@@ -83,14 +82,14 @@ theorem mem_pt_zero_iff
     rw [mT, Matrix.add_mulVec, Matrix.one_mulVec, mE_mulVec_of_mem hv]
     funext i
     simp only [Pi.add_apply, Pi.neg_apply]
-    rw [zmod3_neg]
+    rw [StandardType.E6Dep.zmod_neg_eq_add]
   · intro hv
     have h1 : mE *ᵥ v = v := by
       rw [mT, Matrix.add_mulVec, Matrix.one_mulVec] at hv
       funext i
       have := congrFun hv i
       simp only [Pi.add_apply, Pi.neg_apply] at this
-      rw [zmod3_neg] at this
+      rw [StandardType.E6Dep.zmod_neg_eq_add] at this
       have h := congrArg (· - v i) this
       simp only [add_sub_cancel_left] at h
       exact h

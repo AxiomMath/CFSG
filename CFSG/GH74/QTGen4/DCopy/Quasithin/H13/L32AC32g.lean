@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32AC32g
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC30b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC32e
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -58,7 +59,7 @@ theorem mk_l1_mem_normalizer_szS1_F4 (hA37 : A37ForSQTK) (h1222 : Stmt12_2_2_F4)
       Subgroup.normalizer (szS1 T H K : Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
   obtain ⟨k₁, hk₁K, -, -, -, -, -, hk₁, -⟩ := C.decomp hA37 hy hy3
   have hk := C.mem_normalizer_szS1_of_inner_F4 h1222 h1332 h1334 hy hy3 hk₁K hk₁
-  refine mem_normalizer_of_conj_mem_fin fun s hs => ?_
+  refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
   rw [hk₁ s hs.2]
   exact (Subgroup.mem_normalizer_iff.mp hk s).mp hs
 

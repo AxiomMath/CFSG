@@ -36,7 +36,7 @@ theorem alt6_fix {L : Subgroup (MulAut V)} {U Z : Subgroup V} (h : AlternatingNa
   have hcard : Nat.card ↥W * Nat.card ↥(FFModel.altDn 6).ker = Nat.card ↥(FFModel.altDn 6).sec := by
     show Nat.card ↥W * Nat.card ↥(Subgroup.zpowers (G6.allOnes 6) ⊓ G6.coreMod 6) =
       Nat.card ↥(G6.coreMod 6)
-    rw [card_dnZ (by norm_num), card_coreMod (by norm_num), hW]
+    rw [card_dnZ (by norm_num), CGT.PushingUpLit.CGT6.nrec_card_coreMod (by norm_num), hW]
     norm_num
   have : Finite ↥(FFModel.altDn 6).sec := inferInstanceAs (Finite ↥(G6.coreMod 6))
   have h1 := dim4_fix (FFC.altDn_faithful (by norm_num)) hπ hWU hWZ hcard hγW

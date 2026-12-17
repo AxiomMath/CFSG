@@ -44,14 +44,6 @@ open CFSG.KC.Ord in
     (fun w _ ih j => andB (orB (Nat.blt j lo) (orB (Nat.ble hi j) (allL w (secTest gs lo j))))
       (ih (Nat.succ j))) W
 
-open CFSG.KC.Ord in
-theorem secAndB {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [andB]
-
-open CFSG.KC.Ord in
-theorem secOrB {a b : Bool} (h : orB a b = true) : a = true ∨ b = true := by
-  cases a <;> cases b <;> simp_all [orB]
-
 theorem secAllLt {n : Nat} {f : Nat → Bool} (h : ∀ k < n, f k = true) : allLt n f = true := by
   induction n with
   | zero => rfl
@@ -71,7 +63,7 @@ theorem secAllLI {α : Type} {f : α → Bool} : ∀ {l : List α}, (∀ a ∈ l
 theorem secAllLE {α : Type} {f : α → Bool} : ∀ {l : List α}, allL l f = true → ∀ a ∈ l, f a = true
   | [], _, _, ha => absurd ha List.not_mem_nil
   | b :: l, h, a, ha => by
-    obtain ⟨h1, h2⟩ := secAndB h
+    obtain ⟨h1, h2⟩ := CFSG.KS.Mat3.andB_true3 h
     rcases List.mem_cons.1 ha with rfl | ha
     · exact h1
     · exact secAllLE h2 a ha
@@ -81,14 +73,14 @@ theorem secOne_spec (gs : List Nat) (lo hi : Nat) : ∀ (W : List (List Nat)) (j
       allL (nthW W k) (secTest gs lo (j + k)) = true
   | [], _, _, _, _, _ => rfl
   | w :: W, j, h, k, h1, h2 => by
-    obtain ⟨hg, hr⟩ := secAndB h
+    obtain ⟨hg, hr⟩ := CFSG.KS.Mat3.andB_true3 h
     cases k with
     | zero =>
       change allL w (secTest gs lo (j + 0)) = true
       rw [Nat.add_zero] at h1 h2 ⊢
-      rcases secOrB hg with e | e
+      rcases KC.Hall82K.orB_eq_true82 hg with e | e
       · rw [Nat.blt_eq] at e; omega
-      rcases secOrB e with e | e
+      rcases KC.Hall82K.orB_eq_true82 e with e | e
       · rw [Nat.ble_eq] at e; omega
       exact e
     | succ k =>
@@ -193,16 +185,8 @@ theorem layer_words (E : List (List Nat)) :
     (W7.map decW).toArray ++ (E.map decW).toArray = ((appL W7 E).map decW).toArray := by
   rw [appL_eq, List.map_append, List.append_toArray]
 
-theorem nthW_eq (W : List (List Nat)) (j : Nat) : nthW W j = W.getD j [] := by
-  induction W generalizing j with
-  | nil => rfl
-  | cons w W ih =>
-    cases j with
-    | zero => rfl
-    | succ j => change nthW W j = _; rw [ih]; rfl
-
 theorem decW_get (W : List (List Nat)) (i : Nat) : (W.map decW).toArray[i]! = decW (nthW W i) := by
-  rw [nthW_eq]
+  rw [CFSG.KC.SlpM.chk_nthW]
   by_cases h : i < W.length
   · rw [getElem!_pos _ i (by simpa using h), List.getElem_toArray, List.getElem_map,
       List.getD_eq_getElem _ _ h]
@@ -237,7 +221,7 @@ theorem secOK_of_secC {W : List (List Nat)} {gs : List Nat} {lo hi : Nat}
   rcases (orB_iff _ _).1 a2 with e | e
   · exact Or.inl (List.contains_iff_mem.2 (memN_spec e))
   · obtain ⟨b1, b2⟩ := (andB_iff _ _).1 e
-    exact Or.inr ⟨Nat.le_of_ble_eq_true b1, blt_true b2⟩
+    exact Or.inr ⟨Nat.le_of_ble_eq_true b1, CFSG.KS.Co2LE.blt_lt' b2⟩
 
 set_option maxHeartbeats 0 in
 theorem header_ok : headerOK (EK.map decW).toArray = true := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.Emb5TenA
 public import CFSG.CGT.PushingUpLit.CGT6.Emb5NineB
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -10,15 +12,6 @@ namespace CFSG.CGT.PushingUpLit.CGT6
 open CFSG CFSG.RankThree.PartOne CFSG.Quasithin CFSG.CGT.PushingUpLit
 open Equiv.Perm (viaEmbeddingHom)
 open scoped commutatorElement
-
-theorem card_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup]; simp [Nat.card_eq_fintype_card, Nat.factorial]
-
-theorem card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup]; simp [Nat.card_eq_fintype_card, Nat.factorial]
-
-theorem card_alt_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup]; simp [Nat.card_eq_fintype_card, Nat.factorial]
 
 set_option maxRecDepth 100000 in
 theorem five_noncomm :
@@ -55,7 +48,7 @@ theorem false_of_subnormal_alt {B Y : Subgroup (MulAut V)} (e : ↥B ≃* altern
   rcases hmap.eq_bot_or_top_of_isSimpleGroup hsimple with hbot | htop
   · rw [hbot, Subgroup.card_bot] at hcard
     omega
-  · rw [htop, Subgroup.card_top, card_alt_five] at hcard
+  · rw [htop, Subgroup.card_top, card_alternatingGroup_fin_five] at hcard
     omega
 
 end Sub
@@ -149,21 +142,21 @@ theorem TenCfg.adjacent_block (hc : TenCfg G T Y t L) {N : ℕ} (hN6 : 6 ≤ N) 
     · exact ⟨lpi L (x * y0 * x⁻¹), mem_tilde.mpr ⟨_, (x * y0 * x⁻¹).2,
         hXB (CGT6E.conj_mem_conjSub hy0Y), rfl⟩, hxd⟩
   have hA5card : Nat.card ↥A5 = 60 := by
-    rw [hA5, Subgroup.card_map_of_injective hEinj, card_alt_five]
+    rw [hA5, Subgroup.card_map_of_injective hEinj, card_alternatingGroup_fin_five]
   rcases (by omega : m = 2 ∨ m = 3) with rfl | rfl
   swap
   ·
     exfalso
     have hcardB : Nat.card ↥B = 2520 :=
-      (Nat.card_congr (D.mulEquiv hR).toEquiv).trans card_alt_seven
+      (Nat.card_congr (D.mulEquiv hR).toEquiv).trans card_alt7
     have hTB2 : Nat.card ↥TB = 2520 := hcardTB.trans hcardB
     have hS : Nat.card (LQ L) = Nat.card (alternatingGroup (Fin N)) := Nat.card_congr A.e.toEquiv
     have hle : Nat.card ↥TB ≤ Nat.card (LQ L) := Subgroup.card_le_card_group TB
     rcases (by omega : N = 6 ∨ N = 7) with rfl | rfl
-    · rw [hS, card_alt_six] at hle
+    · rw [hS, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hle
       omega
     · have hTBtop : TB = ⊤ :=
-        Subgroup.eq_top_of_card_eq TB (by rw [hTB2, hS, card_alt_seven])
+        Subgroup.eq_top_of_card_eq TB (by rw [hTB2, hS, card_alt7])
       have hLB : L ≤ B := le_of_tilde_eq_top hc.layer.quasi.1 hTBtop
       have hNK : conjClosure Y G ≤ H :=
         (hc.layer.conjClosure_eq hc.hYL).le.trans (hLB.trans hBH)
@@ -171,7 +164,7 @@ theorem TenCfg.adjacent_block (hc : TenCfg G T Y t L) {N : ℕ} (hN6 : 6 ≤ N) 
         (Subgroup.mem_sup_right (Subgroup.mem_zpowers t)))
   ·
     have hcardB : Nat.card ↥B = 60 :=
-      (Nat.card_congr (D.mulEquiv hR).toEquiv).trans card_alt_five
+      (Nat.card_congr (D.mulEquiv hR).toEquiv).trans card_alternatingGroup_fin_five
     have hTB2 : Nat.card ↥TB = 60 := hcardTB.trans hcardB
     have hmapcard : Nat.card ↥(TB.map A.eps) = 60 :=
       (Subgroup.card_map_of_injective A.eps_injective).trans hTB2

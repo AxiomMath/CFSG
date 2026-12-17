@@ -11,8 +11,8 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3
 
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty (S622IsSimpleSection KFact2401Spor KFactSporLocal
-  le_pCoreOf_of_normal commutator_zpowers_le_of_le_normalizer exists_not_commute_of_ne_bot
-  exists_isSylowOf_ge normalizer_le_of_stronglyEmbedded_sub)
+  commutator_zpowers_le_of_le_normalizer exists_not_commute_of_ne_bot
+  normalizer_le_of_stronglyEmbedded_sub)
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x z : G}
@@ -26,7 +26,7 @@ theorem pCoreOf_inf_facts (c : P622KxCfg p P M x z T S L) :
   have hOM : pCoreOf 2 M ≤ M := pCoreOf_le 2 M
   have hO2 : IsPGroup 2 (pCoreOf 2 M) := pCoreOf_isPGroup 2 M
   have hMO : M ≤ normalizer (pCoreOf 2 M : Set G) := localGroup_le_normalizer_pCoreOf 2 M
-  have hzM : z ∈ M := c.B_le_M (mem_sup_right (mem_zpowers z))
+  have hzM : z ∈ M := c.B_le_M (Subgroup.mem_sup_right (mem_zpowers z))
   set Q₀ : Subgroup G := pCoreOf 2 M ⊓ centralizer ({x} : Set G)
   have hne : ⁅zpowers z, Q₀⁆ ≠ ⊥ :=
     sr629_commutator_pCoreOf_inf_centralizer_ne_bot c.setting c.conf.failure.situation
@@ -51,7 +51,7 @@ theorem pCoreOf_inf_facts (c : P622KxCfg p P M x z T S L) :
   have hKV : L ⊓ M ≤ normalizer ((pCoreOf 2 M ⊓ L : Subgroup G) : Set G) := fun k hk =>
     inf_normalizer_le_normalizer_inf ⟨hMO hk.2, Subgroup.le_normalizer hk.1⟩
   have hV : pCoreOf 2 M ⊓ L ≤ pCoreOf 2 (L ⊓ M) :=
-    le_pCoreOf_of_normal hVK hKV (hO2.to_le inf_le_left)
+    StandardType.ggLe_pCoreOf_two hVK hKV (hO2.to_le inf_le_left)
   have hUY : U ≤ pCoreOf 2 (L ⊓ M) := fun u hu => hV ⟨hUO hu, hUL hu⟩
   exact ⟨fun h => hne (le_bot_iff.mp (h ▸ hUY)), y, hUY hy, hzy⟩
 
@@ -61,7 +61,7 @@ theorem normalizer_pCoreOf_inf_eq (c : P622KxCfg p P M x z T S L) :
   have hYK : pCoreOf 2 (L ⊓ M) ≤ L ⊓ M := pCoreOf_le 2 (L ⊓ M)
   have hKN : L ⊓ M ≤ normalizer ((pCoreOf 2 (L ⊓ M) : Subgroup G) : Set G) :=
     localGroup_le_normalizer_pCoreOf 2 (L ⊓ M)
-  have hzK : z ∈ L ⊓ M := ⟨c.z_mem, c.B_le_M (mem_sup_right (mem_zpowers z))⟩
+  have hzK : z ∈ L ⊓ M := ⟨c.z_mem, c.B_le_M (Subgroup.mem_sup_right (mem_zpowers z))⟩
   have hYne : pCoreOf 2 (L ⊓ M) ⊓ M ≠ ⊥ := by
     rw [inf_eq_left.mpr (hYK.trans inf_le_right)]
     exact c.pCoreOf_inf_facts.1
@@ -89,7 +89,7 @@ theorem le_of_section_three_spor (hL613 : P622L613) (hp3 : p ≠ 3) (h2401 : KFa
   have ht3 : IsPGroup 3 (zpowers (t : G)) := by
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, Subgroup.orderOf_coe, ht, pow_one]
-  obtain ⟨E₃, hE₃syl, hXE₃⟩ := exists_isSylowOf_ge (f := 3) (zpowers_le.mpr (hHL t.2)) ht3
+  obtain ⟨E₃, hE₃syl, hXE₃⟩ := UniquenessCase.PartTwo.sylowOf_ge (p := 3) (zpowers_le.mpr (hHL t.2)) ht3
   have ht1 : (t : G) ≠ 1 := by
     intro h1
     have : t = 1 := Subtype.ext h1
@@ -121,7 +121,7 @@ theorem false_of_sporadic_rank3 (hL613 : P622L613) (hp3 : p ≠ 3) (h2401 : KFac
       norm_num at hp
     have hne2 : p ≠ 2 := c.ne_two
     omega
-  have hzK : z ∈ L ⊓ M := ⟨c.z_mem, c.B_le_M (mem_sup_right (mem_zpowers z))⟩
+  have hzK : z ∈ L ⊓ M := ⟨c.z_mem, c.B_le_M (Subgroup.mem_sup_right (mem_zpowers z))⟩
   have hclos : ∀ U : Subgroup G, U ≤ L → U ≠ ⊥ → IsPGroup 2 U →
       CFSG.Open.pRank 3 (normalizer (U : Set G) ⊓ L) ≤ 3 :=
     fun U _ hU1 hU2 => c.localRank_three_le hU1 hU2

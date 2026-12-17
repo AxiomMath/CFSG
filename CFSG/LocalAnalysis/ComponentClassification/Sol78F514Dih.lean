@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78F514Basic
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Dihedral
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -10,21 +11,6 @@ namespace CFSG.ComponentClassification.Sol78.F514
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.UnbalancedCorr CFSG.ComponentClassification.FooteLit
   CFSG.GH74.GLS.Stage1.Thm6.Sec12b
-
-theorem conj_inv_zpow {G : Type} [Group G] (g x : G) (i : ℤ) :
-    (g⁻¹ * x * g) ^ i = g⁻¹ * x ^ i * g := by
-  have := conj_zpow (a := g⁻¹) (b := x) (i := i)
-  simpa using this
-
-theorem conj_conj_eq_of_mul_self {G : Type} [Group G] {y : G} (hy2 : y * y = 1) (x : G) :
-    y * (y * x * y⁻¹) * y⁻¹ = x := by
-  calc y * (y * x * y⁻¹) * y⁻¹ = (y * y) * x * (y * y)⁻¹ := by group
-    _ = x := by rw [hy2]; group
-
-theorem commute_of_conj_eq {G : Type} [Group G] {x y : G} (hx : y * x * y⁻¹ = x) :
-    x * y = y * x := by
-  calc x * y = (y * x * y⁻¹) * y := by rw [hx]
-    _ = y * x := by group
 
 section Dih
 
@@ -104,7 +90,7 @@ theorem conj_ρ_eq_inv : y * ρ * y⁻¹ = ρ⁻¹ := by
     rw [hρu, hcz] at h1
     exact h1
   have hq : ρ ^ (1 + u) * y = y * ρ ^ (1 + u) := by
-    apply commute_of_conj_eq
+    apply ClassicalInvolution.Q3.Sec13.L94.comm_of_conj_eq
     rw [hcz, show u * (1 + u) = u + u * u by ring, zpow_add, huu, ← zpow_add_one, add_comm]
   rcases hfix _ (zpow_mem h.ρ_mem _) hq with h1 | h1
   · rw [hρu]
@@ -119,7 +105,7 @@ theorem conj_ρ_eq_inv : y * ρ * y⁻¹ = ρ⁻¹ := by
         calc ρ ^ u = ρ ^ (1 + u) * ρ⁻¹ := by rw [zpow_add, zpow_one]; group
           _ = ρ ^ (2 : ℤ) * ρ⁻¹ := by rw [h3]
           _ = ρ := by rw [zpow_two]; group
-      have h3 : ρ * y = y * ρ := commute_of_conj_eq (by rw [hρu, h2])
+      have h3 : ρ * y = y * ρ := ClassicalInvolution.Q3.Sec13.L94.comm_of_conj_eq (by rw [hρu, h2])
       rcases hfix ρ h.ρ_mem h3 with h4 | h4
       · exact h.ρ_sq_ne_one (by rw [h4, one_mul])
       · have h5 : ρ ^ (1 : ℤ) = ρ ^ DihData.zc 0 := by rw [zpow_one]; exact h4
@@ -163,7 +149,7 @@ theorem conj_ρ_eq_inv : y * ρ * y⁻¹ = ρ⁻¹ := by
         rw [hu, hi, pow_succ]
         ring
       have hc := hfix _ (mul_mem h.s_mem (zpow_mem h.ρ_mem i))
-        (commute_of_conj_eq hw)
+        (ClassicalInvolution.Q3.Sec13.L94.comm_of_conj_eq hw)
       rcases hc with hc | hc
       · exact refl_ne_zpow h i 0 (by rw [hc, zpow_zero])
       · exact refl_ne_zpow h i _ hc
@@ -208,7 +194,7 @@ theorem false_of_four {x : G} (hx : ∃ i : ℤ, x = b * ρ ^ i)
   subst hj
   have hzc : ρ ^ DihData.zc 0 = ρ ^ (2 : ℤ) := rfl
   rcases hyx with e | e
-  · rcases hfix _ (mul_mem h.s_mem (zpow_mem h.ρ_mem i)) (commute_of_conj_eq e)
+  · rcases hfix _ (mul_mem h.s_mem (zpow_mem h.ρ_mem i)) (ClassicalInvolution.Q3.Sec13.L94.comm_of_conj_eq e)
       with e' | e'
     · exact refl_ne_zpow h i 0 (by rw [e', zpow_zero])
     · exact refl_ne_zpow h i _ e'
@@ -218,7 +204,7 @@ theorem false_of_four {x : G} (hx : ∃ i : ℤ, x = b * ρ ^ i)
             rw [zpow_add_one]; group
         _ = b * ρ ^ i * ρ ^ (2 : ℤ) * ρ⁻¹ := by rw [e, hinv, hzc]
         _ = b * ρ ^ (i + 1) := by group
-    rcases hfix _ (mul_mem h.s_mem (zpow_mem h.ρ_mem _)) (commute_of_conj_eq h2)
+    rcases hfix _ (mul_mem h.s_mem (zpow_mem h.ρ_mem _)) (ClassicalInvolution.Q3.Sec13.L94.comm_of_conj_eq h2)
       with e' | e'
     · exact refl_ne_zpow h _ 0 (by rw [e', zpow_zero])
     · exact refl_ne_zpow h _ _ e'
@@ -307,7 +293,7 @@ theorem exists_conj_refl {x : G} (hx : ∃ i : ℤ, x = b * ρ ^ i) :
       calc y * (b * ρ ^ l) * y⁻¹ = (y * b * y⁻¹) * (y * ρ ^ l * y⁻¹) := by group
         _ = b * ρ ^ c * ρ ^ (-l) := by rw [hbc, hcz]
         _ = b * ρ ^ l := by rw [mul_assoc, ← zpow_add, hl]; congr 2; ring
-    rcases hfix _ (mul_mem h.s_mem (zpow_mem h.ρ_mem l)) (commute_of_conj_eq hw)
+    rcases hfix _ (mul_mem h.s_mem (zpow_mem h.ρ_mem l)) (ClassicalInvolution.Q3.Sec13.L94.comm_of_conj_eq hw)
       with e | e
     · exact refl_ne_zpow h l 0 (by rw [e, zpow_zero])
     · exact refl_ne_zpow h l _ e
@@ -337,7 +323,7 @@ theorem dihData_conjugate {G : Type} [Group G] {D : Subgroup G} {ρ b : G} {j : 
       h.s_conj]; group
   elem := by
     intro d hd
-    obtain ⟨i, e | e⟩ := h.elem _ (mem_conjugate_iff.mp hd)
+    obtain ⟨i, e | e⟩ := h.elem _ (SolAltLit.mem_conjugate_iff_conj.mp hd)
     · refine ⟨i, Or.inl ?_⟩
       rw [conj_inv_zpow, ← e]; group
     · refine ⟨i, Or.inr ?_⟩

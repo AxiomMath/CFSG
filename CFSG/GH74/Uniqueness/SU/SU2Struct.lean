@@ -56,8 +56,8 @@ theorem le_or_le_of_subset_union {G : Type*} [Group G] {T A B : Subgroup G}
     (h : (T : Set G) ⊆ (A : Set G) ∪ B) : T ≤ A ∨ T ≤ B := by
   by_contra hcon
   obtain ⟨hTA, hTB⟩ := not_or.1 hcon
-  obtain ⟨a, haT, haA⟩ := IsConcreteLE.not_le_iff_exists.1 hTA
-  obtain ⟨b, hbT, hbB⟩ := IsConcreteLE.not_le_iff_exists.1 hTB
+  obtain ⟨a, haT, haA⟩ := not_le_iff_exists_mem_notMem.1 hTA
+  obtain ⟨b, hbT, hbB⟩ := not_le_iff_exists_mem_notMem.1 hTB
   have haB : a ∈ B := (h haT).resolve_left haA
   have hbA : b ∈ A := (h hbT).resolve_right hbB
   rcases h (T.mul_mem haT hbT) with hab | hab

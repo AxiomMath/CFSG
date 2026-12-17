@@ -77,8 +77,8 @@ theorem sigma_not_FB (hM : OuterMFacts E S z t) {α : G} (hα : AlphaSpec S z t 
       _ = (z * e'⁻¹) * f := by rw [he'z]
       _ = z * (e'⁻¹ * f) := by group
   apply hσ.not_mem
-  have hzL : z ∈ L ⊔ zpowers z := mem_sup_right (mem_zpowers z)
-  have htL : t ∈ L ⊔ zpowers z := mem_sup_left (h.oe.cfg.t_mem_A)
+  have hzL : z ∈ L ⊔ zpowers z := Subgroup.mem_sup_right (mem_zpowers z)
+  have htL : t ∈ L ⊔ zpowers z := Subgroup.mem_sup_left (h.oe.cfg.t_mem_A)
   have hcmem : e'⁻¹ * f ∈ L ⊔ zpowers z := by
     rcases hM.centZ _ hcE hcz with h1 | h1 | h1 | h1
     · rw [h1]; exact one_mem _
@@ -87,7 +87,7 @@ theorem sigma_not_FB (hM : OuterMFacts E S z t) {α : G} (hα : AlphaSpec S z t 
     · rw [h1]; exact mul_mem htL hzL
   have hσeq : σ = e' * (e'⁻¹ * f) * b := by rw [hσfb]; group
   rw [hσeq]
-  exact mul_mem (mul_mem (mem_sup_left (h.oe.E_le_L he')) hcmem) (mem_sup_left (h.ob.B_le hb))
+  exact mul_mem (mul_mem (Subgroup.mem_sup_left (h.oe.E_le_L he')) hcmem) (Subgroup.mem_sup_left (h.ob.B_le hb))
 
 
 omit h in
@@ -107,12 +107,12 @@ theorem sigma_mem_M {α σ : G} (hσ : OuterSigma L z T E S α σ) :
   constructor
   · intro hu
     have hle : S ⊔ E ≤ (S ⊔ E).comap (MulAut.conj σ).toMonoidHom :=
-      sup_le (fun s hs => mem_sup_left (hnS s hs)) (fun e he => mem_sup_right (hnE e he))
+      sup_le (fun s hs => Subgroup.mem_sup_left (hnS s hs)) (fun e he => Subgroup.mem_sup_right (hnE e he))
     exact hle hu
   · intro hu
     have hle : S ⊔ E ≤ (S ⊔ E).comap (MulAut.conj σ⁻¹).toMonoidHom :=
-      sup_le (fun s hs => mem_sup_left (by simpa using hnS' s hs))
-        (fun e he => mem_sup_right (by simpa using hnE' e he))
+      sup_le (fun s hs => Subgroup.mem_sup_left (by simpa using hnS' s hs))
+        (fun e he => Subgroup.mem_sup_right (by simpa using hnE' e he))
     have := hle hu
     simpa [mul_assoc] using this
 

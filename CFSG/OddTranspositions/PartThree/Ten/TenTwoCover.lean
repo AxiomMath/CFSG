@@ -5,6 +5,8 @@ import CFSG.OddTranspositions.PartThree.Ten.SetupPerfect
 import CFSG.OddTranspositions.PartThree.Ten.SwapBlocks
 import CFSG.OddTranspositions.PartThree.Ten.WreathClass
 import CFSG.Timmesfeld.Bridge.Asc72WreathConn
+import CFSG.Mathlib.Logic.Equiv.Basic
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -212,7 +214,7 @@ theorem exists_outside {β : Set Hs}
       hk'a.symm hl'a.symm hk'b.symm hl'b.symm)
     refine ⟨hall, ?_⟩
     rcases eq_or_disjoint_of_commute (hall v hv) hab hij hyr hvr with h | h
-    · exact swap_eq_swap_cases hab hij h
+    · exact swap_eq_swap hab hij h
     · exfalso
       obtain ⟨h1, h2, h3, h4⟩ := (swapDisjoint_iff hab hij).1 h
       rcases hmeet with h' | h' | h' | h'
@@ -233,7 +235,7 @@ theorem exists_outside {β : Set Hs}
     · exact hmj hmj'
     · exact hij hij'
   rcases eq_or_disjoint_of_commute (hallY x₂ hx₂β) hab hmi.symm hyr hx₂r with h | h
-  · rcases swap_eq_swap_cases hab hmi.symm h with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
+  · rcases swap_eq_swap hab hmi.symm h with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
       rcases hsupp with ⟨h3, h4⟩ | ⟨h3, h4⟩
     exacts [hmj (h2.symm.trans h4), hij (h1.symm.trans h3), hmi (h1.symm.trans h3),
       hmj (h1.symm.trans h3)]

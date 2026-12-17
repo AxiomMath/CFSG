@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection10.lemma_10_12_a
 import Mathlib.GroupTheory.Schreier
 import Mathlib.LinearAlgebra.Projectivization.Cardinality
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG
 end CFSG
@@ -67,7 +68,7 @@ private theorem CFSG.section10_maximal_le_normalizer_sigma_sylow_of_msigma_nilpo
   have hnormSg_le_normPG :
       Subgroup.normalizer (section10Msigma M : Set G) ≤ Subgroup.normalizer (PG : Set G) := by
     have hnorm :=
-      section10_normalizer_le_normalizer_map_subtype_of_characteristic_pre
+      CFSG.normalizer_le_normalizer_map_characteristic
         (G := G) (section10Msigma M) (Pσ : Subgroup (section10Msigma M))
     simpa [hPσmap] using hnorm
   simpa [PG] using (section10_le_normalizer_msigma (G := G) (M := M)).trans hnormSg_le_normPG

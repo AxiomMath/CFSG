@@ -7,6 +7,10 @@ import CFSG.FeitThompson.Local.CentralizerTransitiveOnMaximalsSigmaCoreQ
 import CFSG.FeitThompson.Local.SigmaOvergroupConjugacy
 import CFSG.FeitThompson.OddOrder.NontrivialPSubgroupProper
 import CFSG.FeitThompson.OddOrder.MaximalOvergroupExistence
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.FeitThompson.Statements.SignalizerTypeStatements_5
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -33,7 +37,7 @@ theorem centralizer_le_centralizer_of_le_zpowers {x : G} {Q : Subgroup G} (hQ : 
 
 theorem conjSub_eq_self {N : Subgroup G} {g : G} (hg : g ∈ N) : conjSub g N = N := by
   rw [conjSub_def]
-  exact map_conj_eq_self (inv_mem hg)
+  exact map_conj_eq_self_of_mem_k (inv_mem hg)
 
 theorem eq_of_conjSub_eq_of_mem {M N : Subgroup G} {c : G} (hc : c ∈ N)
     (h : conjSub c M = N) : M = N := by

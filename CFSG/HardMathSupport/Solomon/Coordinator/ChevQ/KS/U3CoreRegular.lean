@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.U3CoreDsub
 public import CFSG.RankThree.PartOne.Q1327C.BU5Diag
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -145,22 +146,6 @@ theorem injective_of_not_quadratic {Ym Q Qi : Matrix (Fin 3) (Fin 3) F} {d : Fin
   rw [h2, hD2, Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_smul,
     Matrix.smul_mul, Matrix.mul_one, hQ, ← hYm]
 
-theorem eq_diagonal_of_commute_of_injective {d : Fin 3 → F} (hd : Function.Injective d)
-    {M : Matrix (Fin 3) (Fin 3) F} (hM : M * Matrix.diagonal d = Matrix.diagonal d * M) :
-    M = Matrix.diagonal (fun i => M i i) := by
-  ext i j
-  by_cases hij : i = j
-  · subst hij
-    simp
-  · have h1 := congrFun (congrFun hM i) j
-    rw [Matrix.mul_diagonal, Matrix.diagonal_mul] at h1
-    have h2 : M i j * (d j - d i) = 0 := by
-      calc M i j * (d j - d i) = M i j * d j - d i * M i j := by ring
-        _ = 0 := by rw [h1, sub_self]
-    have h3 : d j - d i ≠ 0 := sub_ne_zero.2 (fun h => hij (hd h.symm))
-    rw [Matrix.diagonal_apply_ne _ hij]
-    exact (mul_eq_zero.1 h2).resolve_right h3
-
 theorem diagonal_pow_nine_of_isometry (h : UnitaryFieldData 2 3 F) {w : Fin 3 → F}
     (hw : ((Matrix.diagonal w).map h.bar)ᵀ * Matrix.diagonal w = 1) :
     Matrix.diagonal w ^ 9 = 1 := by
@@ -244,7 +229,7 @@ theorem exists_pow_three_pow_eq_one_of_normalizes_regular {F : Type} [Field F]
     rw [e1, e2, hcomm]
   obtain ⟨w, hw⟩ : ∃ w : Fin 3 → F,
       ((W' : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = Matrix.diagonal w :=
-    ⟨_, eq_diagonal_of_commute_of_injective hdinj hcommD⟩
+    ⟨_, eq_diagonal_of_commute_diagonal hdinj hcommD⟩
   have hW'unit := mem_unitaryIsom3.1 W'.2
   rw [hw] at hW'unit
   have h9 : ((W' : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) ^ 9 = 1 := by

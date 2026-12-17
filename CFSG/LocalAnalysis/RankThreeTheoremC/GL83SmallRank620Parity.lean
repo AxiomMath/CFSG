@@ -2,6 +2,7 @@ module
 
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -46,13 +47,6 @@ private theorem parity_card_modEq {G : Type*} [Group G] [Finite G] {p : ℕ} [Fa
   rw [h2]
   exact h
 
-private theorem parity_comm {G : Type*} [Group G] {W : Subgroup G} (hW : IsElemAbelian 2 W)
-    {x y : G} (hx : x ∈ W) (hy : y ∈ W) : x * y = y * x := CFSG.Open.IsElemAbelian.comm hW hx hy
-
-private theorem parity_conj_mem {G : Type*} [Group G] {W : Subgroup G} {c : G}
-    (hcW : c ∈ normalizer (W : Set G)) {w : G} (hw : w ∈ W) : c * w * c⁻¹ ∈ W :=
-  (mem_set_normalizer_iff.1 hcW w).1 hw
-
 private theorem parity_ident {A : Type*} [Group A] (hcomm : ∀ x y : A, x * y = y * x)
     (hsq : ∀ x : A, x * x = 1) (x₀ x₁ x₂ x₃ x₄ x₅ x₆ : A) :
     (x₃ * x₅ * x₀ * (x₂ * x₄ * x₆)⁻¹) * ((x₂ * x₄ * x₆) * (x₁ * x₃ * x₅)⁻¹)⁻¹ = x₁ * x₀⁻¹ := by
@@ -76,7 +70,7 @@ private theorem parity_key {G : Type*} [Group G] {W : Subgroup G} {c : G}
     intro k
     induction k with
     | zero => rw [ht0]; exact hw
-    | succ k ih => rw [← htS]; exact parity_conj_mem hcW ih
+    | succ k ih => rw [← htS]; exact conj_mem_of_norm hcW ih
   refine ⟨t 1 * t 3 * t 5, mul_mem (mul_mem (htW 1) (htW 3)) (htW 5), ?_⟩
   have hv : c * (t 1 * t 3 * t 5) * c⁻¹ = t 2 * t 4 * t 6 := by
     rw [show c * (t 1 * t 3 * t 5) * c⁻¹ =
@@ -113,7 +107,7 @@ private theorem parity_exists_psi {G : Type*} [Group G] {W B : Subgroup G} {c : 
   have hu : (u : G) ∈ W := hBW u.2
   have hv : (v : G) ∈ W := hBW v.2
   have h1 : (u : G)⁻¹ * (c * v * c⁻¹) = (c * v * c⁻¹) * (u : G)⁻¹ :=
-    parity_comm hW (inv_mem hu) (parity_conj_mem hcW hv)
+    parity_comm hW (inv_mem hu) (conj_mem_of_norm hcW hv)
   have h2 : (v : G)⁻¹ * (u : G)⁻¹ = (u : G)⁻¹ * (v : G)⁻¹ :=
     parity_comm hW (inv_mem hv) (inv_mem hu)
   show c * ((u : G) * v) * c⁻¹ * ((u : G) * v)⁻¹ =
@@ -211,7 +205,7 @@ theorem parity_false_of_series {G : Type*} [Group G] [Finite G] {W A₀ B₀ : S
   have hEW : ψ.range ≤ W := by
     rintro x ⟨u, rfl⟩
     rw [hψ]
-    exact mul_mem (parity_conj_mem hcW (hBW u.2)) (inv_mem (hBW u.2))
+    exact mul_mem (conj_mem_of_norm hcW (hBW u.2)) (inv_mem (hBW u.2))
   have hmem : ∀ w ∈ W, c * w * c⁻¹ * w⁻¹ ∈ ψ.range := by
     intro w hw
     obtain ⟨v, hv, hvw⟩ := parity_key hW hcW hc7 hw

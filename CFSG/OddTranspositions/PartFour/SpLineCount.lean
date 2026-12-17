@@ -14,18 +14,6 @@ open CFSG.LocalAnalysis.WeakClosure81 CFSG.LocalAnalysis.WeakClosure81.SevenK
 
 variable {k : ℕ} {F : Type} [Field F]
 
-theorem spForm_single_inl_left (i : Fin k) (v : Fin k ⊕ Fin k → F) :
-    spForm k F (Pi.single (Sum.inl i) (1 : F)) v = v (Sum.inr i) := by
-  rw [spForm_apply]
-  simp [dotProduct, Pi.single_apply,
-    CFSG.ClassicalInvolution.Models.SymplecticPairs.gram, Matrix.fromBlocks_mulVec]
-
-theorem spForm_single_inl_right (i : Fin k) (v : Fin k ⊕ Fin k → F) :
-    spForm k F v (Pi.single (Sum.inl i) (1 : F)) = - v (Sum.inr i) := by
-  have h := spForm_isAlt.neg_eq (Pi.single (Sum.inl i) (1 : F)) v
-  rw [spForm_single_inl_left] at h
-  exact h.symm
-
 theorem spForm_single_inr_right (i : Fin k) (v : Fin k ⊕ Fin k → F) :
     spForm k F v (Pi.single (Sum.inr i) (1 : F)) = v (Sum.inl i) := by
   rw [spForm_apply]
@@ -44,25 +32,6 @@ theorem spForm_single_inr_right (i : Fin k) (v : Fin k ⊕ Fin k → F) :
     · simp
   rw [hmv, dotProduct_single]
   simp
-
-theorem spForm_single_inr_left (i : Fin k) (v : Fin k ⊕ Fin k → F) :
-    spForm k F (Pi.single (Sum.inr i) (1 : F)) v = - v (Sum.inl i) := by
-  have h := spForm_isAlt.neg_eq v (Pi.single (Sum.inr i) (1 : F))
-  rw [spForm_single_inr_right] at h
-  exact h.symm
-
-theorem spForm_single_inl_inl (i j : Fin k) :
-    spForm k F (Pi.single (Sum.inl i) (1 : F)) (Pi.single (Sum.inl j) (1 : F)) = 0 := by
-  rw [spForm_single_inl_left]
-  simp
-
-theorem spForm_single_inr_inl (i j : Fin k) :
-    spForm k F (Pi.single (Sum.inr i) (1 : F)) (Pi.single (Sum.inl j) (1 : F)) =
-      if i = j then -1 else 0 := by
-  rw [spForm_single_inr_left]
-  by_cases hij : i = j
-  · simp [hij]
-  · simp [hij]
 
 private theorem spLineCount_spTransvection_noncomm {a b : Fin k ⊕ Fin k → F}
     (hB : spForm k F a b ≠ 0) :
@@ -118,11 +87,11 @@ theorem setOf_isConj_spTransvection {a : Fin k ⊕ Fin k → F} (ha : a ≠ 0) (
       rw [spEnd_mul, mul_apply_eq_comp, h0, map_zero] at h1
       exact ha h1.symm
     refine ⟨spEnd g a, hne, ?_⟩
-    rw [← hg, spTransvection_conj]
+    rw [← hg, RankThree.PartOne.CTP.spTransvection_conj]
   · rintro ⟨b, hb, rfl⟩
-    obtain ⟨g, hg⟩ := exists_spEnd_eq ha hb
+    obtain ⟨g, hg⟩ := LieType.SeitzGeneration.RootPair.exists_spEnd_eq' ha hb
     refine isConj_iff.mpr ⟨g, ?_⟩
-    rw [spTransvection_conj, hg]
+    rw [RankThree.PartOne.CTP.spTransvection_conj, hg]
 
 theorem commute_spTransvection_smul_iff (y : ↥(StatedSp k F)) (a : Fin k ⊕ Fin k → F)
     {μ c : F} (hμ : μ ≠ 0) (hc : c ≠ 0) :
@@ -150,15 +119,15 @@ private theorem spLineCount_inr_coord_eq_zero_of_mem_lineMem {i j : Fin k}
   have hyv : y ∈ perpMem S v := by
     refine mem_perpMem.mpr ⟨hyS, ?_⟩
     exact (commute_spTransvection_iff hc hc).mpr (by
-      simpa [ei, v] using spForm_single_inl_inl m i)
+      simpa [ei, v] using LieType.SeitzGeneration.RootPair.spForm_ll m i)
   have hyw : y ∈ perpMem S w := by
     refine mem_perpMem.mpr ⟨hyS, ?_⟩
     exact (commute_spTransvection_iff hc hc).mpr (by
-      simpa [ej, w] using spForm_single_inl_inl m j)
+      simpa [ej, w] using LieType.SeitzGeneration.RootPair.spForm_ll m j)
   have hyx : y ∈ perpMem S (spTransvection z c) := hx2 ⟨hyv, hyw⟩
   have hform : spForm k F (Pi.single (Sum.inl m) (1 : F)) z = 0 :=
     (commute_spTransvection_iff hc hc).mp (mem_perpMem.mp hyx).2
-  rwa [spForm_single_inl_left] at hform
+  rwa [SignalizerFunctorTheorem.NonLocal.spForm_single_inl] at hform
 
 private theorem spLineCount_inl_coord_eq_zero_of_mem_lineMem {i j : Fin k}
     {c : F} (hc : c ≠ 0) {x : ↥(StatedSp k F)}
@@ -178,10 +147,10 @@ private theorem spLineCount_inl_coord_eq_zero_of_mem_lineMem {i j : Fin k}
   let y : ↥(StatedSp k F) := spTransvection (Pi.single (Sum.inr m) (1 : F)) c
   have hyS : y ∈ S := ⟨_, Pi.single_ne_zero_iff.2 one_ne_zero, rfl⟩
   have hv0 : spForm k F (Pi.single (Sum.inr m) (1 : F)) ei = 0 := by
-    have h := spForm_single_inr_inl (F := F) m i
+    have h := LieType.SeitzGeneration.RootPair.spForm_rl (K := F) m i
     simpa [ei, hmi] using h
   have hw0 : spForm k F (Pi.single (Sum.inr m) (1 : F)) ej = 0 := by
-    have h := spForm_single_inr_inl (F := F) m j
+    have h := LieType.SeitzGeneration.RootPair.spForm_rl (K := F) m j
     simpa [ej, hmj] using h
   have hyv : y ∈ perpMem S v := by
     refine mem_perpMem.mpr ⟨hyS, ?_⟩
@@ -192,7 +161,7 @@ private theorem spLineCount_inl_coord_eq_zero_of_mem_lineMem {i j : Fin k}
   have hyx : y ∈ perpMem S (spTransvection z c) := hx2 ⟨hyv, hyw⟩
   have hform : spForm k F (Pi.single (Sum.inr m) (1 : F)) z = 0 :=
     (commute_spTransvection_iff hc hc).mp (mem_perpMem.mp hyx).2
-  rw [spForm_single_inr_left] at hform
+  rw [SignalizerFunctorTheorem.NonLocal.spForm_single_inr] at hform
   exact neg_eq_zero.mp hform
 
 private theorem spLineCount_eq_smul_single_add {i j : Fin k} (hij : i ≠ j)
@@ -359,7 +328,7 @@ private theorem spLineCount_perpMem_ne {i j : Fin k} (hij : i ≠ j) {c : F} (hc
     refine mem_perpMem.mpr ⟨hyS, ?_⟩
     refine (commute_spTransvection_iff hc hc).mpr ?_
     have hzero : spForm k F (Pi.single (Sum.inr j) (1 : F)) ei = 0 := by
-      have h := spForm_single_inr_inl (F := F) j i
+      have h := LieType.SeitzGeneration.RootPair.spForm_rl (K := F) j i
       simpa [ei, Ne.symm hij] using h
     exact hzero
   have hyw : y ∉ perpMem S w := by
@@ -368,7 +337,7 @@ private theorem spLineCount_perpMem_ne {i j : Fin k} (hij : i ≠ j) {c : F} (hc
     have hform : spForm k F (Pi.single (Sum.inr j) (1 : F)) ej = 0 :=
       (commute_spTransvection_iff hc hc).mp hcommw
     have hneg : spForm k F (Pi.single (Sum.inr j) (1 : F)) ej = -1 := by
-      have h := spForm_single_inr_inl (F := F) j j
+      have h := LieType.SeitzGeneration.RootPair.spForm_rl (K := F) j j
       simpa [ej] using h
     rw [hneg] at hform
     exact (neg_ne_zero.mpr one_ne_zero) hform
@@ -398,7 +367,7 @@ theorem exists_lineMem_ncard_le_of_isSymplecticTransvectionIn [Finite F] (hk : 2
   have hw : w ∈ S := ⟨ej, Pi.single_ne_zero_iff.2 one_ne_zero, rfl⟩
   have hcomm : Commute v w := by
     refine (commute_spTransvection_iff hc hc).mpr ?_
-    simpa [ei, ej] using spForm_single_inl_inl i j
+    simpa [ei, ej] using LieType.SeitzGeneration.RootPair.spForm_ll i j
   have hne : perpMem S v ≠ perpMem S w := by
     simpa [S, v, w, ei, ej] using spLineCount_perpMem_ne (k := k) hij hc
   refine ⟨v, hv, w, hw, hcomm, hne, ?_⟩

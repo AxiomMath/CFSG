@@ -159,27 +159,6 @@ section Conj
 
 variable {G : Type} [Group G]
 
-theorem conjSub_centralizer (m : G) (S : Subgroup G) :
-    Quasithin.conjSub m (Subgroup.centralizer (S : Set G)) =
-      Subgroup.centralizer (Quasithin.conjSub m S : Set G) := by
-  ext x
-  rw [Quasithin.mem_conjSub, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h s hs
-    have hs' : m⁻¹ * s * m ∈ S := Quasithin.mem_conjSub.mp hs
-    have h1 := h _ hs'
-    calc s * x = m * ((m⁻¹ * s * m) * (m⁻¹ * x * m)) * m⁻¹ := by group
-      _ = m * ((m⁻¹ * x * m) * (m⁻¹ * s * m)) * m⁻¹ := by rw [h1]
-      _ = x * s := by group
-  · intro h s hs
-    have hs' : m * s * m⁻¹ ∈ Quasithin.conjSub m S := by
-      rw [Quasithin.mem_conjSub]
-      simpa [mul_assoc] using hs
-    have h1 := h _ hs'
-    calc s * (m⁻¹ * x * m) = m⁻¹ * ((m * s * m⁻¹) * x) * m := by group
-      _ = m⁻¹ * (x * (m * s * m⁻¹)) * m := by rw [h1]
-      _ = m⁻¹ * x * m * s := by group
-
 end Conj
 
 namespace Ctx7153
@@ -220,7 +199,7 @@ theorem u_le_p : fsuU T V ≤ pCoreOf 2 (oTwoUpper (hz T V)) := by
     have h1 : u * l * u⁻¹ ∈ l1 T L V := (Subgroup.mem_normalizer_iff.mp huL l).mp hl
     rw [commutatorElement_def]
     exact mul_mem h1 (inv_mem hl)
-  rw [pCoreOf_eq_inf_pCoreOf (oTwoUpper_le _) (le_normalizer_oTwoUpper _)]
+  rw [S152Y.pCoreOf_eq_inf_of_normalizer (oTwoUpper_le _) (le_normalizer_oTwoUpper _)]
   refine le_inf (hUL.trans hL1K) ?_
   rw [E.fsuU_eq]
   exact hF.toHypF91.conjClosure_Vp_le_pCoreOf
@@ -293,7 +272,7 @@ theorem ealpha_eq_conj : ∃ m ∈ L, Quasithin.conjSub (k : G) (F8.Uγ V (hz T 
   rw [mul_one] at h1
   rw [Quasithin.conjSub_one, Quasithin.conjSub_mul, ← hl₀U] at h2
   refine ⟨m, hm, ?_⟩
-  rw [← E.centralizer_ualpha_eq hF N, Quasithin.conjSub_inf, conjSub_centralizer, h1, h2, hl₀U]
+  rw [← E.centralizer_ualpha_eq hF N, Quasithin.conjSub_inf, conjSub_centralizer', h1, h2, hl₀U]
 
 theorem ealpha_le_r : Quasithin.conjSub (k : G) (F8.Uγ V (hz T V) (g : G)) ⊓
     Subgroup.centralizer (fsuU T V : Set G) ≤ conjClosure ⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ L := by

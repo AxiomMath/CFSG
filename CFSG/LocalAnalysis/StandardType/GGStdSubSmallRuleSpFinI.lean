@@ -14,8 +14,8 @@ public import CFSG.RankThree.PartOne.S11d.OutUnitary
 public import CFSG.RankThree.PartOne.S11d.PSLDescent
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs_2
 
 public section
 
@@ -86,7 +86,7 @@ theorem commute_of_fix_fixedFactor {x b d : StatedSp m K} (hx3 : x ^ 3 = 1)
   have hxd : spEnd x * spEnd d = spEnd d * spEnd x := (spEnd_comm_iff.mp hdx).symm
   have hxb : spEnd x * spEnd b = spEnd b * spEnd x := (spEnd_comm_iff.mp hbx).symm
   have hx3' : spEnd x ^ 3 = 1 := spEnd_pow hx3
-  apply spEnd_injective
+  apply LocalAnalysis.GLTheoremA.T171Sh.spEnd_injective
   rw [spEnd_mul, spEnd_mul]
   apply LinearMap.ext
   intro v
@@ -103,10 +103,6 @@ theorem commute_of_fix_fixedFactor {x b d : StatedSp m K} (hx3 : x ^ 3 = 1)
     fixedFactor_fix_range blocks hd _ hbw
   simp only [mul_apply_eq_comp, map_add]
   rw [hdw, hb _ hdv₁, hb _ hv₁, hdbw]
-
-omit [Finite K] [CharP K 2] in
-theorem finrank_spSpace (m : ℕ) : finrank K (Fin m ⊕ Fin m → K) = 2 * m := by
-  rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin, ← two_mul]
 
 omit [Finite K] [CharP K 2] in
 theorem isQuasisimple_fixedFactor_of_six_le (hK : Nat.card K = 2) {x : StatedSp m K}
@@ -138,7 +134,7 @@ theorem coreI (hK : Nat.card K = 2) (hm : 5 ≤ m) {Ã : Subgroup (StatedSp m K)
         3 ^ 3 ≤ Nat.card (Ã ⊓ Q : Subgroup (StatedSp m K))) := by
   classical
   have := finite_statedSp_group (K := K) (m := m)
-  have := finite_units_end (K := K) (V := Fin m ⊕ Fin m → K)
+  have := finite_endUnits (k := K) (S := Fin m ⊕ Fin m → K)
   have hx3 : x ^ 3 = 1 := hÃ.2 x hx
   set Xg : Subgroup (Module.End K (Fin m ⊕ Fin m → K))ˣ := Ã.map (spLin m K) with hXg
   have hXiso := isoSetup_map hÃ
@@ -151,12 +147,12 @@ theorem coreI (hK : Nat.card K = 2) (hm : 5 ≤ m) {Ã : Subgroup (StatedSp m K)
     rintro _ ⟨a, ha, rfl⟩ t ht
     exact hTÃ a ha t ht
   have hlem := lemI hK spForm_nondegenerate spForm_isAlt.isRefl hXiso hx₀ hx₁ (n := m)
-    (by omega) (finrank_spSpace m) hcardX hT0 hTiso hTX
+    (by omega) (GroupTheory.WeirSylow.finrank_quadPlus_space m) hcardX hT0 hTiso hTX
   have hx3' : (spLin m K x) ^ 3 = 1 := by rw [← map_pow, hx3, map_one]
   have hsum : finrank K (LinearMap.ker (spEnd x - 1)) + finrank K (LinearMap.range (spEnd x - 1)) =
       2 * m := by
     have h := Submodule.finrank_add_eq_of_isCompl (isCompl_fix_rng hx3')
-    rw [finrank_spSpace m] at h
+    rw [GroupTheory.WeirSylow.finrank_quadPlus_space m] at h
     exact h
   have hfix : finrank K (LinearMap.ker (spEnd x - 1)) = spFixedDim x := by
     rw [← blocks.fixed_eq]

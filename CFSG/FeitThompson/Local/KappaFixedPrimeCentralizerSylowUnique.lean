@@ -63,7 +63,7 @@ theorem factorization_eq_of_isInternalSemidirectProduct [Finite G] {A B : Subgro
     (h : FreeCore.IsInternalSemidirectProduct M A B) (hA : ¬ p ∣ Nat.card ↥A) :
     (Nat.card ↥M).factorization p = (Nat.card ↥B).factorization p := by
   rw [h.natCard_eq_mul, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hA]
+    add_apply, Nat.factorization_eq_zero_of_not_dvd hA]
   simp
 
 end

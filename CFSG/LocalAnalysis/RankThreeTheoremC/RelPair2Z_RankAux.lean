@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.PGroup
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.Linarith.Frontend
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -284,31 +286,6 @@ theorem zjr_card_le_centralizer_mul {B : Type*} [Group B] [Finite B] {Z : Subgro
   exact Nat.mul_le_mul_left _ h3
 
 
-theorem zjr_comm_sup {B : Type*} [Group B] {H K : Subgroup B}
-    (hH : ∀ a ∈ H, ∀ b ∈ H, a * b = b * a) (hK : ∀ a ∈ K, ∀ b ∈ K, a * b = b * a)
-    (hHK : ∀ a ∈ H, ∀ b ∈ K, a * b = b * a) : ∀ a ∈ H ⊔ K, ∀ b ∈ H ⊔ K, a * b = b * a := by
-  have hsup : H ⊔ K = closure ((H : Set B) ∪ (K : Set B)) := by
-    rw [Subgroup.closure_union, Subgroup.closure_eq, Subgroup.closure_eq]
-  have : IsMulCommutative ↥(closure ((H : Set B) ∪ (K : Set B))) := by
-    refine isMulCommutative_closure ?_
-    intro a ha b hb _
-    rcases ha with ha | ha <;> rcases hb with hb | hb
-    · exact hH a ha b hb
-    · exact hHK a ha b hb
-    · exact (hHK b hb a ha).symm
-    · exact hK a ha b hb
-  intro a ha b hb
-  rw [hsup] at ha hb
-  exact congrArg Subtype.val (IsMulCommutative.is_comm.comm
-    (⟨a, ha⟩ : ↥(closure ((H : Set B) ∪ (K : Set B)))) ⟨b, hb⟩)
-
-theorem zjr_comm_zpowers {B : Type*} [Group B] (x : B) :
-    ∀ a ∈ zpowers x, ∀ b ∈ zpowers x, a * b = b * a := by
-  intro a ha b hb
-  obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 ha
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hb
-  exact (Commute.zpow_zpow_self x m n).eq
-
 theorem zjr_exists_abelian {B : Type*} [Group B] [Finite B] {Z : Subgroup B}
     (hexp : ∀ b : B, b ^ 3 = 1) (hZc : ∀ z ∈ Z, ∀ b : B, z * b = b * z)
     (hcomm : ∀ b b' : B, ⁅b, b'⁆ ∈ Z) (hZ3 : 3 ≤ Nat.card Z)
@@ -326,10 +303,10 @@ theorem zjr_exists_abelian {B : Type*} [Group B] [Finite B] {Z : Subgroup B}
     omega
   have hxZ' : ∀ z ∈ Z, z * x = x * z := fun z hz => hZc z hz x
   have hM₀comm : ∀ a ∈ Z ⊔ zpowers x, ∀ b ∈ Z ⊔ zpowers x, a * b = b * a :=
-    zjr_comm_sup (fun a ha b _ => hZc a ha b) (zjr_comm_zpowers x)
+    comm_sup_of_comm (fun a ha b _ => hZc a ha b) (zjr_comm_zpowers x)
       (fun a ha b _ => hZc a ha b)
   have hZM₀ : Z < Z ⊔ zpowers x :=
-    lt_of_le_of_ne le_sup_left fun h => hxZ (h ▸ mem_sup_right (mem_zpowers x))
+    lt_of_le_of_ne le_sup_left fun h => hxZ (h ▸ Subgroup.mem_sup_right (mem_zpowers x))
   have hM₀card : 3 * Nat.card Z ≤ Nat.card (Z ⊔ zpowers x : Subgroup B) :=
     zjr_three_mul_card_le (hP.to_subgroup _) hZM₀
   by_cases h9 : 9 ≤ Nat.card Z
@@ -375,13 +352,13 @@ theorem zjr_exists_abelian {B : Type*} [Group B] [Finite B] {Z : Subgroup B}
         exact hyx.symm
     have hMcomm : ∀ a ∈ (Z ⊔ zpowers x) ⊔ zpowers y, ∀ b ∈ (Z ⊔ zpowers x) ⊔ zpowers y,
         a * b = b * a := by
-      refine zjr_comm_sup hM₀comm (zjr_comm_zpowers y) ?_
+      refine comm_sup_of_comm hM₀comm (zjr_comm_zpowers y) ?_
       intro a ha b hb
       obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hb
       have hay : y * a = a * y := mem_centralizer_iff.1 (hM₀y ha) y rfl
       exact ((Commute.zpow_right (show Commute a y from hay.symm) n)).eq
     have hM₀M : (Z ⊔ zpowers x) < (Z ⊔ zpowers x) ⊔ zpowers y :=
-      lt_of_le_of_ne le_sup_left fun h => hyM₀ (h ▸ mem_sup_right (mem_zpowers y))
+      lt_of_le_of_ne le_sup_left fun h => hyM₀ (h ▸ Subgroup.mem_sup_right (mem_zpowers y))
     have hMcard := zjr_three_mul_card_le (hP.to_subgroup _) hM₀M
     exact ⟨(Z ⊔ zpowers x) ⊔ zpowers y, le_sup_left.trans le_sup_left, hMcomm, by omega⟩
 

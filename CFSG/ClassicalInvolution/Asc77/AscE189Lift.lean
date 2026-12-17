@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscE189CaseA
 public import CFSG.ClassicalInvolution.Asc77.AscE189Sect
 public import CFSG.ClassicalInvolution.Asc77.AscE184OddQuot
 public import CFSG.ClassicalInvolution.Asc77.AscE186QuotOdd
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -24,31 +26,6 @@ theorem eq_of_map_eq_of_involution (hΛ : HypOmegaMod p f Λ) (hp : p ≠ 2) (hq
     (himg : L.map (QuotientGroup.mk' N) = L'.map (QuotientGroup.mk' N)) : L = L' := by
   by_contra hne
   exact map_ne_of_twin hp hq hΛ hN hL' ⟨hL, w, hw', hw⟩ hne himg
-
-omit [Fact p.Prime] [Finite Y] in
-theorem mem_normalizer_of_forall_commute {H : Subgroup Y} {g : Y} (hc : ∀ h ∈ H, h * g = g * h) :
-    g ∈ Subgroup.normalizer (H : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have : g * h * g⁻¹ = h := by
-      rw [← hc h hh]
-      group
-    rw [this]
-    exact hh
-  · intro hh
-    have e : g * h = g * (g * h * g⁻¹) := by
-      calc g * h = (g * h * g⁻¹) * g := by group
-        _ = g * (g * h * g⁻¹) := hc _ hh
-    have e' : h = g * h * g⁻¹ := mul_left_cancel e
-    rw [e']
-    exact hh
-
-omit [Fact p.Prime] [Finite Y] in
-theorem conjSub_eq_of_forall_commute {L : Subgroup Y} {g : Y} (hc : ∀ h ∈ L, h * g = g * h) :
-    conjSub g L = L :=
-  mem_normalizer_iff_conjSub_eq.mp (mem_normalizer_of_forall_commute hc)
 
 theorem commutes_of_normalizes_sylow (hN : Odd (Nat.card N)) {R : Subgroup Y} (hR : IsPGroup 2 R)
     {a : Y} (haR : conjSub a R = R)
@@ -199,7 +176,7 @@ theorem e189_lift_a (hΛ : HypOmegaMod p f Λ) (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
   have hw2 : (x₀ * u * x₀⁻¹) * (x₀ * u * x₀⁻¹) = 1 := by
     calc (x₀ * u * x₀⁻¹) * (x₀ * u * x₀⁻¹) = x₀ * (u * u) * x₀⁻¹ := by group
       _ = 1 := by rw [hu2']; group
-  have hzt2 : (z * t) * (z * t) = 1 := mul_involution_of_commute hz.sq ht2 hzt
+  have hzt2 : (z * t) * (z * t) = 1 := mul_self_of_commute hz.sq ht2 hzt
   have hmkw : mk (z * t) = mk (x₀ * u * x₀⁻¹) := by
     rw [map_mul, map_mul, map_mul, map_inv, hmku, hx₀, ← hux]
   obtain ⟨m', hm', hmw⟩ := exists_conj_eq_of_map_eq hN hzt2 hw2 hmkw
@@ -221,7 +198,7 @@ theorem e189_lift_b (hΛ : HypOmegaMod p f Λ) (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
         ∀ w ∈ R₁ ⊔ R₂, w * (z * t) = (z * t) * w := by
   set mk := QuotientGroup.mk' N with hmk
   set a := z * t with ha
-  have ha2 : a * a = 1 := mul_involution_of_commute hz.sq ht2 hzt
+  have ha2 : a * a = 1 := mul_self_of_commute hz.sq ht2 hzt
   have hmka : mk a = mk z * mk t := map_mul _ _ _
   obtain ⟨x₀, hx₀⟩ := QuotientGroup.mk'_surjective N xb
   set K₁ := conjSub x₀ K with hK₁
@@ -239,7 +216,7 @@ theorem e189_lift_b (hΛ : HypOmegaMod p f Λ) (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
       Subgroup.normalizer ((K₁.map mk : Subgroup (Y ⧸ N)) : Set (Y ⧸ N)) := by
     intro u hu
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-    refine mem_normalizer_of_forall_commute fun w hw => ?_
+    refine sixH_mem_normalizer_of_comm fun w hw => ?_
     rw [map_zpow]
     exact ((show Commute w (mk a) from hcomm1 w hw).zpow_right k).eq
   obtain ⟨n, hn, hUn⟩ := exists_conj_normalizer hp hq hΛ hN hK₁Λ hU2 hUN

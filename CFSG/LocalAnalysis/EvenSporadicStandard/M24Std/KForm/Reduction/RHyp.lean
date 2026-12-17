@@ -68,8 +68,4 @@ theorem rhyp_perm6 : RHyp (Equiv.Perm (Fin 6)) (alternatingGroup (Fin 6)) where
       ((Subgroup.nontrivial_iff_ne_bot N).mpr hNne)
   center := fun x h => CFSG.perm_eq_one_of_forall_commute (by simp) fun y => (h y).symm
 
-theorem even_natCard_alt6 : Even (Nat.card ↥(alternatingGroup (Fin 6))) := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
 end CFSG.EvenSporadicStandard.M24Std.KForm.Reduction

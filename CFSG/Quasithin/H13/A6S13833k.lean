@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.A6S13833j
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -43,8 +45,6 @@ theorem cvr_sum : ∀ y : Fin 6 → ZMod 2, ∑ i, y i = 0 →
     y = y 1 • cvrE 0 1 + y 2 • cvrE 0 2 + y 3 • cvrE 0 3 + y 4 • cvrE 0 4 + y 5 • cvrE 0 5 := by
   decide +kernel
 
-theorem cvr_zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
 theorem cvr_closure {P : (Fin 6 → ZMod 2) → Prop} (h0 : P 0)
     (hadd : ∀ a b, P a → P b → P (a + b))
     (hperm : ∀ σ : Perm (Fin 6), Perm.sign σ = 1 → ∀ a, P a → P (vp σ a))
@@ -65,7 +65,7 @@ theorem cvr_closure {P : (Fin 6 → ZMod 2) → Prop} (h0 : P 0)
     exact hκe ▸ hperm κ hκs _ h01
   have hsm : ∀ (c : ZMod 2) a, P a → P (c • a) := by
     intro c a ha
-    rcases cvr_zmod2_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul]
       exact h0
     · rw [one_smul]
@@ -106,7 +106,7 @@ theorem centralizer_QH_le_U1c (h13314 : Stmt13_3_14) {ρ : ↥S.G1 →* Perm (Fi
       (Subgroup.mem_normalizer_iff.mp (le_normalizer_conjClosure S.V3 S.G1 k.2) w).mp w.2
     refine ⟨⟨_, hkw⟩, ?_, ?_⟩
     · exact (Subgroup.mem_normalizer_iff.mp
-        (mem_normalizer_centralizer (le_normalizer_pCoreOf 2 S.G1 k.2)) w).mp hw
+        (mem_normalizer_centralizer_of_mem_normalizer (le_normalizer_pCoreOf 2 S.G1 k.2)) w).mp hw
     · rw [hβe k w ⟨_, hkw⟩ rfl, hk]
       rfl
   rintro u ⟨huU, huC⟩

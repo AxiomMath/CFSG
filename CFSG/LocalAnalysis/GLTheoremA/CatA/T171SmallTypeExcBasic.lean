@@ -20,7 +20,7 @@ theorem noSmall_of_mulEquiv (e : S₀ ≃* S₁) (h : HStdExcl.NoSmall S₁) :
     intro h1
     exact hα1 ((MulAut.congr e).injective (h1.trans (map_one (MulAut.congr e)).symm))
   have hI' : CFSG.Open.IsComponentOf (I.map e.toMonoidHom) (fixSubgroup (MulAut.congr e α)) := by
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr]
+    rw [GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k]
     exact CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hI
   exact h _ hβ3 hβ1 _ hI' (smallOrd_map e hsmall)
 

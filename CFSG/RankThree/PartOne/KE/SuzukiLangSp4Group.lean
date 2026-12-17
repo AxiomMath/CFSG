@@ -53,15 +53,6 @@ open Matrix WithConv CFSG.LieType.AlgebraicGroups
 
 open scoped CFSG.ConvolutionPoints
 
-theorem isPointConstructible_of_isPointClosed {k : Type} [Field k] {A : Type} [CommRing A]
-    [Algebra k A] [Algebra.FiniteType k A] {S : Set (A →ₐ[k] k)} (h : IsPointClosed k S) :
-    IsPointConstructible k S := by
-  obtain ⟨Z, hZ, rfl⟩ := h
-  have : IsNoetherianRing A := Algebra.FiniteType.isNoetherianRing k A
-  refine ⟨Z, ?_, rfl⟩
-  rw [← Topology.isConstructible_compl]
-  exact (TopologicalSpace.NoetherianSpace.isCompact Zᶜ).isConstructible hZ.isOpen_compl
-
 section Closed
 
 variable (k : Type) [Field k]
@@ -98,7 +89,7 @@ theorem mem_pointsZero_symplecticIdeal (y : GLCoord k (Fin 4) →ₐ[k] k) :
     ext i j
     exact h _ (Ideal.subset_span ⟨(i, j), rfl⟩)
   · intro h a ha
-    have hle : symplecticIdeal k ≤ RingHom.ker y := by
+    have hle : symplecticIdeal k ≤ RingHom.ker y.toRingHom := by
       rw [symplecticIdeal, Ideal.span_le]
       rintro _ ⟨p, rfl⟩
       exact congrFun (congrFun h p.1) p.2
@@ -187,7 +178,7 @@ theorem antiSp_algebraic_group_connected_smooth (k : Type) [Field k] [IsAlgClose
         ((e φ : antiSp k) : GL (Fin 4) k) =
           glPointEquiv.symm (toConv (φ.ofConv.comp (Ideal.Quotient.mkₐ k _))) := by
   obtain ⟨hcl, hG, he⟩ := (exceptional_Lang_constructible_subgroup_closed k).2.1 (Fin 4)
-    (antiSp k) (isPointConstructible_of_isPointClosed (isPointClosed_glPoints_antiSp k))
+    (antiSp k) (LieType.AlgebraicGroups.isPointConstructible_of_isPointClosed (isPointClosed_glPoints_antiSp k))
     (isPointIrreducible_glPoints_antiSp k)
   have := hG.isReduced
   have := hG.finiteType

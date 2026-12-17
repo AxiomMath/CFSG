@@ -4,6 +4,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A4Block
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -54,7 +56,7 @@ theorem exists_two_ne_one_of_card_four {V : Subgroup H} (hV2 : ∀ v ∈ V, v * 
   by_contra hcon
   have ht2 : t ^ 2 = 1 := by rw [sq]; exact hV2 t htV
   have hle : V ≤ zpowers t := fun u hu => by
-    rw [mem_zpowers_iff_of_sq_eq_one ht2]
+    rw [Subgroup.mem_zpowers_iff_of_sq_eq_one ht2]
     by_contra h'
     push Not at h'
     exact hcon ⟨u, hu, h'.1, h'.2⟩
@@ -65,14 +67,6 @@ theorem exists_two_ne_one_of_card_four {V : Subgroup H} (hV2 : ∀ v ∈ V, v * 
   have h2 : Nat.card ↥(zpowers t) = 2 := by rw [Nat.card_zpowers, orderOf_eq_prime ht2 ht1]
   rw [hV4, h2] at h1
   omega
-
-theorem comm_of_sq_eq_one {V : Subgroup H} (hV2 : ∀ v ∈ V, v * v = 1) {a b : H} (ha : a ∈ V)
-    (hb : b ∈ V) : a * b = b * a := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hV2 a ha)
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right (hV2 b hb)
-  have hab : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right (hV2 (a * b) (V.mul_mem ha hb))
-  rw [mul_inv_rev, ha', hb'] at hab
-  exact hab.symm
 
 end Elements
 
@@ -170,7 +164,7 @@ theorem tabBigA4_of_kleinSC {K L U P : Subgroup G} (hK : KleinSC ↥K) (hLK : L 
       hC g (hBK hg.1) (fun u hu => (Subgroup.mem_centralizer_iff.mp hg.2 u hu).symm)
     have h1 := Subgroup.card_le_of_le hle
     rw [hA4.card_U] at h1
-    have hcardB := card_eq_card_mul_relIndex_of_le
+    have hcardB := C5.card_eq_card_mul_relIndex
       (inf_le_left : (P ⊔ U) ⊓ centralizer (U : Set G) ≤ P ⊔ U)
     rw [hrel] at hcardB
     omega

@@ -16,21 +16,6 @@ open scoped commutatorElement
 
 section RootGeneration
 
-theorem d4SmulMemRoots {ε : ℤ} (hε : ε = 1 ∨ ε = -1) {α : Fin 4 → ℤ} (hα : α ∈ roots 4) :
-    ε • α ∈ roots 4 := by
-  rcases hε with rfl | rfl
-  · rwa [one_smul]
-  · rw [neg_one_smul]
-    exact neg_mem_roots hα
-
-theorem d4SubEpsMemRoots {i j : Fin 4} (h : i < j) :
-    OrthogonalSplit.eps 4 i - OrthogonalSplit.eps 4 j ∈ roots 4 :=
-  ⟨i, j, h, Or.inl rfl⟩
-
-theorem d4AddEpsMemRoots {i j : Fin 4} (h : i < j) :
-    OrthogonalSplit.eps 4 i + OrthogonalSplit.eps 4 j ∈ roots 4 :=
-  ⟨i, j, h, Or.inr (Or.inr (Or.inl rfl))⟩
-
 variable {K : Type} [Field K]
 
 theorem d4RootSubgroup_add_le {H : Subgroup ((Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K))}
@@ -54,8 +39,8 @@ theorem d4RootSubgroup_smul_posRoots_le
       rootSubgroup 4 K (ε • a) ≤ H → rootSubgroup 4 K (ε • b) ≤ H →
         rootSubgroup 4 K (ε • c) ≤ H := by
     intro a b c ha hb hc e h1 h2
-    have := d4RootSubgroup_add_le (d4SmulMemRoots hε ha) (d4SmulMemRoots hε hb)
-      (by rw [← smul_add, e]; exact d4SmulMemRoots hε hc) h1 h2
+    have := d4RootSubgroup_add_le (C2E6Std.smul_mem_roots hε ha) (C2E6Std.smul_mem_roots hε hb)
+      (by rw [← smul_add, e]; exact C2E6Std.smul_mem_roots hε hc) h1 h2
     rwa [← smul_add, e] at this
   have s0 := hX 0
   have s1 := hX 1
@@ -65,29 +50,29 @@ theorem d4RootSubgroup_smul_posRoots_le
   rw [simpleRoot_one] at s1
   rw [simpleRoot_two] at s2
   rw [simpleRoot_three] at s3
-  have m02 := step (d4SubEpsMemRoots (i := 0) (j := 1) (by decide))
-    (d4SubEpsMemRoots (i := 1) (j := 2) (by decide)) (d4SubEpsMemRoots (i := 0) (j := 2)
+  have m02 := step (C2E6Std.sub_eps_mem_roots (i := 0) (j := 1) (by decide))
+    (C2E6Std.sub_eps_mem_roots (i := 1) (j := 2) (by decide)) (C2E6Std.sub_eps_mem_roots (i := 0) (j := 2)
       (by decide)) (by abel) s0 s1
-  have m13 := step (d4SubEpsMemRoots (i := 1) (j := 2) (by decide))
-    (d4SubEpsMemRoots (i := 2) (j := 3) (by decide)) (d4SubEpsMemRoots (i := 1) (j := 3)
+  have m13 := step (C2E6Std.sub_eps_mem_roots (i := 1) (j := 2) (by decide))
+    (C2E6Std.sub_eps_mem_roots (i := 2) (j := 3) (by decide)) (C2E6Std.sub_eps_mem_roots (i := 1) (j := 3)
       (by decide)) (by abel) s1 s2
-  have m03 := step (d4SubEpsMemRoots (i := 0) (j := 2) (by decide))
-    (d4SubEpsMemRoots (i := 2) (j := 3) (by decide)) (d4SubEpsMemRoots (i := 0) (j := 3)
+  have m03 := step (C2E6Std.sub_eps_mem_roots (i := 0) (j := 2) (by decide))
+    (C2E6Std.sub_eps_mem_roots (i := 2) (j := 3) (by decide)) (C2E6Std.sub_eps_mem_roots (i := 0) (j := 3)
       (by decide)) (by abel) m02 s2
-  have p13 := step (d4SubEpsMemRoots (i := 1) (j := 2) (by decide))
-    (d4AddEpsMemRoots (i := 2) (j := 3) (by decide)) (d4AddEpsMemRoots (i := 1) (j := 3)
+  have p13 := step (C2E6Std.sub_eps_mem_roots (i := 1) (j := 2) (by decide))
+    (C2E6Std.add_eps_mem_roots (i := 2) (j := 3) (by decide)) (C2E6Std.add_eps_mem_roots (i := 1) (j := 3)
       (by decide)) (by abel) s1 s3
-  have p03 := step (d4SubEpsMemRoots (i := 0) (j := 2) (by decide))
-    (d4AddEpsMemRoots (i := 2) (j := 3) (by decide)) (d4AddEpsMemRoots (i := 0) (j := 3)
+  have p03 := step (C2E6Std.sub_eps_mem_roots (i := 0) (j := 2) (by decide))
+    (C2E6Std.add_eps_mem_roots (i := 2) (j := 3) (by decide)) (C2E6Std.add_eps_mem_roots (i := 0) (j := 3)
       (by decide)) (by abel) m02 s3
-  have p12 := step (d4SubEpsMemRoots (i := 1) (j := 3) (by decide))
-    (d4AddEpsMemRoots (i := 2) (j := 3) (by decide)) (d4AddEpsMemRoots (i := 1) (j := 2)
+  have p12 := step (C2E6Std.sub_eps_mem_roots (i := 1) (j := 3) (by decide))
+    (C2E6Std.add_eps_mem_roots (i := 2) (j := 3) (by decide)) (C2E6Std.add_eps_mem_roots (i := 1) (j := 2)
       (by decide)) (by abel) m13 s3
-  have p02 := step (d4SubEpsMemRoots (i := 0) (j := 3) (by decide))
-    (d4AddEpsMemRoots (i := 2) (j := 3) (by decide)) (d4AddEpsMemRoots (i := 0) (j := 2)
+  have p02 := step (C2E6Std.sub_eps_mem_roots (i := 0) (j := 3) (by decide))
+    (C2E6Std.add_eps_mem_roots (i := 2) (j := 3) (by decide)) (C2E6Std.add_eps_mem_roots (i := 0) (j := 2)
       (by decide)) (by abel) m03 s3
-  have p01 := step (d4SubEpsMemRoots (i := 0) (j := 2) (by decide))
-    (d4AddEpsMemRoots (i := 1) (j := 2) (by decide)) (d4AddEpsMemRoots (i := 0) (j := 1)
+  have p01 := step (C2E6Std.sub_eps_mem_roots (i := 0) (j := 2) (by decide))
+    (C2E6Std.add_eps_mem_roots (i := 1) (j := 2) (by decide)) (C2E6Std.add_eps_mem_roots (i := 0) (j := 1)
       (by decide)) (by abel) m02 p12
   obtain ⟨i, j, hij, rfl | rfl⟩ := hβ
   · fin_cases i <;> fin_cases j <;> first | exact absurd hij (by decide) | assumption
@@ -171,16 +156,11 @@ theorem d4Psi_eq_one_iff (g : d4Levi K) :
     rw [this, LinearEquiv.apply_symm_apply]
     rfl
 
-theorem d4_jD_mem_setD (k : Fin 4) : jD k ∈ setD := by
-  fin_cases k
-  exacts [Or.inl rfl, Or.inr (Or.inr (Or.inl rfl)), Or.inr (Or.inl rfl),
-    Or.inr (Or.inr (Or.inr rfl))]
-
 theorem xUnit_mem_d4Levi (k : Fin 4) (c : K) : xUnit Tag.E6 K (jD k) c ∈ d4Levi K :=
-  Subgroup.subset_closure ⟨jD k, d4_jD_mem_setD k, c, Or.inl rfl⟩
+  Subgroup.subset_closure ⟨jD k, C2E6Std.jD_mem_setD k, c, Or.inl rfl⟩
 
 theorem yUnit_mem_d4Levi (k : Fin 4) (c : K) : yUnit Tag.E6 K (jD k) c ∈ d4Levi K :=
-  Subgroup.subset_closure ⟨jD k, d4_jD_mem_setD k, c, Or.inr rfl⟩
+  Subgroup.subset_closure ⟨jD k, C2E6Std.jD_mem_setD k, c, Or.inr rfl⟩
 
 theorem d4Psi_xUnit [CharP K 2] (k : Fin 4) (c : K) :
     d4Psi K ⟨xUnit Tag.E6 K (jD k) c, xUnit_mem_d4Levi k c⟩ =

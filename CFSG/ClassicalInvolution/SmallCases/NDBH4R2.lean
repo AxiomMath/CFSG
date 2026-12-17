@@ -2,7 +2,10 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.NDBH4R1
 public import CFSG.ClassicalInvolution.SmallCases.NDBH3T1
-public import CFSG.ClassicalInvolution.Asc77.WP3TWXExotic
+public import CFSG.ClassicalInvolution.Asc77.AscBSE8
+public import CFSG.ClassicalInvolution.RouteD.G2D4A2Classical
+public import CFSG.ClassicalInvolution.RouteD.TWRExoticArith
+public import CFSG.ClassicalInvolution.RouteD.TWRExoticTriple
 
 public section
 

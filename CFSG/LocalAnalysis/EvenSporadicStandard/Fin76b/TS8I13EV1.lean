@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8I13R
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8I13Pi
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.I13Ker2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -22,13 +24,13 @@ theorem mem_klein_zpowers {G : Type} [Group G] {a b : G} (ha : a * a = 1) (hb : 
     g = 1 ∨ g = a ∨ g = b ∨ g = a * b := by
   have hN : ∀ n ∈ zpowers a, b * n * b⁻¹ ∈ zpowers a := by
     intro n hn
-    rcases mem_zpowers_sq_eq_one ha hn with h | h
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases ha hn with h | h
     · rw [h]; simp
     · rw [h]
       have : b * a * b⁻¹ = a := by rw [← hab]; group
       rw [this]; exact mem_zpowers a
   obtain ⟨k, hk, h⟩ := mem_sup_zpowers_of_conj hb hN hg
-  rcases mem_zpowers_sq_eq_one ha hk with h1 | h1
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases ha hk with h1 | h1
   · rcases h with h | h
     · exact Or.inl (h.trans h1)
     · exact Or.inr (Or.inr (Or.inl (by rw [h, h1, one_mul])))
@@ -122,16 +124,16 @@ theorem mem_QB1 (hb₁ : b₁ ∈ B) (hb₂ : b₂ ∈ B) (h11 : b₁ * b₁ = 1
     have hle : c.Qs ⊔ zpowers b₁ ≤
         (c.Qs ⊔ zpowers b₁).comap (MulAut.conj b₂).toMonoidHom := by
       refine sup_le (fun q hq => ?_) (fun u hu => ?_)
-      · refine Subgroup.mem_comap.2 (mem_sup_left ?_)
+      · refine Subgroup.mem_comap.2 (Subgroup.mem_sup_left ?_)
         simpa [MulAut.conj_apply] using c.B_conj_Qs hb₂ hq
       · apply Subgroup.mem_comap.2
-        rcases mem_zpowers_sq_eq_one h11 hu with h | h
+        rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h11 hu with h | h
         · rw [h]; simp
         · rw [h]
           have : b₂ * b₁ * b₂⁻¹ = b₁ := by rw [← h12]; group
           simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
           rw [this]
-          exact mem_sup_right (mem_zpowers b₁)
+          exact Subgroup.mem_sup_right (mem_zpowers b₁)
     have := hle hn
     simpa [MulAut.conj_apply] using this
   obtain ⟨k, hk, h⟩ := mem_sup_zpowers_of_conj h22 hN2 hy

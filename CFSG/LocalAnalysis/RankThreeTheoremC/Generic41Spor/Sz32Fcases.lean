@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sz32Defs
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -23,17 +24,6 @@ theorem szk_finite_Q (hQ : Sz32QFacts Q a c y x) : Finite Q :=
 theorem szk_finite_of_le (hQ : Sz32QFacts Q a c y x) {H : Subgroup X} (h : H ≤ Q) : Finite H := by
   have := szk_finite_Q hQ
   exact Finite.of_injective (Subgroup.inclusion h) (Subgroup.inclusion_injective h)
-
-theorem szk_card_zpowers_x (hQ : Sz32QFacts Q a c y x) : Nat.card (Subgroup.zpowers x) = 5 := by
-  rw [hQ.x_eq, Nat.card_zpowers,
-    orderOf_pow_of_dvd (by norm_num) (by rw [hQ.ord_c]; norm_num), hQ.ord_c]
-
-theorem szk_x_mem_Z (hQ : Sz32QFacts Q a c y x) : x ∈ sz32Z a c := by
-  have h : x ∈ Subgroup.zpowers (c ^ 5) := hQ.x_eq ▸ Subgroup.mem_zpowers x
-  exact (le_sup_right : Subgroup.zpowers (c ^ 5) ≤ sz32Z a c) h
-
-theorem szk_Z_le_Q (hQ : Sz32QFacts Q a c y x) : sz32Z a c ≤ Q :=
-  (le_sup_left : sz32Z a c ≤ sz32Om a c y).trans hQ.Om_le
 
 theorem szk_omega_eq (hQ : Sz32QFacts Q a c y x) {U F : Subgroup X}
     (hU : Sz32PlaneAbs (sz32Z a c) (sz32Om a c y) x U) (hUF : U ≤ F) (hFQ : F ≤ Q)
@@ -63,7 +53,7 @@ theorem szk_inf_Z_eq (hQ : Sz32QFacts Q a c y x) {U F : Subgroup X}
     have h : z ∈ U ⊓ sz32Z a c := ⟨hzU, hz.2⟩
     rwa [hU.inf_Z] at h
   · exact le_inf ((Subgroup.zpowers_le.2 hU.mem).trans hUF)
-      (Subgroup.zpowers_le.2 (szk_x_mem_Z hQ))
+      (Subgroup.zpowers_le.2 (szd_x_mem_Z hQ))
 
 theorem szk_not_zpowers_a5 (hQ : Sz32QFacts Q a c y x) {U F : Subgroup X}
     (hU : Sz32PlaneAbs (sz32Z a c) (sz32Om a c y) x U) (hUF : U ≤ F)
@@ -82,58 +72,12 @@ theorem szk_not_zpowers_a5 (hQ : Sz32QFacts Q a c y x) {U F : Subgroup X}
     orderOf_pow_of_dvd (by norm_num) (by rw [hQ.ord_c]; norm_num), hQ.ord_c] at hdvd
   omega
 
-theorem szk_pow_comm_aux {G : Type*} [Group G] {f g t : G} (htg : Commute t g)
-    (h : g * f = t * (f * g)) (n : ℕ) : g ^ n * f = t ^ n * (f * g ^ n) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    calc g ^ (n + 1) * f = g * (g ^ n * f) := by rw [pow_succ', mul_assoc]
-      _ = g * (t ^ n * (f * g ^ n)) := by rw [ih]
-      _ = (g * t ^ n) * (f * g ^ n) := by rw [mul_assoc]
-      _ = (t ^ n * g) * (f * g ^ n) := by rw [(htg.symm.pow_right n).eq]
-      _ = t ^ n * ((g * f) * g ^ n) := by simp only [mul_assoc]
-      _ = t ^ n * ((t * (f * g)) * g ^ n) := by rw [h]
-      _ = t ^ (n + 1) * (f * g ^ (n + 1)) := by
-          rw [pow_succ t n, pow_succ' g n]
-          simp only [mul_assoc]
-
-theorem szk_mul_pow_aux {G : Type*} [Group G] {f g t : G} (htf : Commute t f) (htg : Commute t g)
-    (h : g * f = t * (f * g)) (n : ℕ) : (f * g) ^ n = t ^ (n.choose 2) * (f ^ n * g ^ n) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have h2 := szk_pow_comm_aux htg h n
-    have hfn : f ^ n * t ^ n = t ^ n * f ^ n := ((htf.pow_pow n n).eq).symm
-    have hc : (n + 1).choose 2 = n.choose 2 + n := by
-      rw [show (2:ℕ) = 1 + 1 from rfl, Nat.choose_succ_succ, Nat.choose_one_right, add_comm]
-    calc (f * g) ^ (n + 1) = (f * g) ^ n * (f * g) := pow_succ _ _
-      _ = (t ^ n.choose 2 * (f ^ n * g ^ n)) * (f * g) := by rw [ih]
-      _ = t ^ n.choose 2 * (f ^ n * (g ^ n * f) * g) := by simp only [mul_assoc]
-      _ = t ^ n.choose 2 * (f ^ n * (t ^ n * (f * g ^ n)) * g) := by rw [h2]
-      _ = t ^ n.choose 2 * (t ^ n * (f ^ n * (f * g ^ n)) * g) := by
-          rw [← mul_assoc (f ^ n) (t ^ n), hfn, mul_assoc (t ^ n)]
-      _ = t ^ (n + 1).choose 2 * (f ^ (n + 1) * g ^ (n + 1)) := by
-          rw [hc, pow_add, pow_succ f n, pow_succ g n]
-          simp only [mul_assoc]
-
-theorem szk_pow5_mul (hQ : Sz32QFacts Q a c y x) {f g : X} (hf : f ∈ Q) (hg : g ∈ Q) :
-    (f * g) ^ 5 = f ^ 5 * g ^ 5 := by
-  have htmem : ⁅g, f⁆ ∈ sz32Z a c := hQ.comm_eq ▸ Subgroup.commutator_mem_commutator hg hf
-  have htQ : ⁅g, f⁆ ∈ Q := szk_Z_le_Q hQ htmem
-  have hcen : ∀ q ∈ Q, q * ⁅g, f⁆ = ⁅g, f⁆ * q := fun q hq => (hQ.center _ htQ).2 htmem q hq
-  have htf : Commute ⁅g, f⁆ f := (hcen f hf).symm
-  have htg : Commute ⁅g, f⁆ g := (hcen g hg).symm
-  have h : g * f = ⁅g, f⁆ * (f * g) := by simp [commutatorElement_def, mul_assoc]
-  have ht5 : ⁅g, f⁆ ^ 5 = 1 := hQ.Z_elem.2 _ htmem
-  rw [szk_mul_pow_aux htf htg h 5, show Nat.choose 5 2 = 5 * 2 from by decide, pow_mul, ht5]
-  simp
-
 theorem szk_card_F (hQ : Sz32QFacts Q a c y x) {U F : Subgroup X}
     (hU : Sz32PlaneAbs (sz32Z a c) (sz32Om a c y) x U) (hUF : U ≤ F) (hFQ : F ≤ Q)
     (hΩ : ∀ f ∈ F, f ^ 5 = 1 → f ∈ U) : F = U ∨ Nat.card F = 5 ^ 3 := by
   have : Finite F := szk_finite_of_le hQ hFQ
   let ψ : F →* X := MonoidHom.mk' (fun f : F => (f : X) ^ 5)
-    (fun f g => szk_pow5_mul hQ (hFQ f.2) (hFQ g.2))
+    (fun f g => szj_pow5_mul hQ (hFQ f.2) (hFQ g.2))
   have hker : ψ.ker = U.subgroupOf F := by
     ext f
     simp only [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
@@ -152,7 +96,7 @@ theorem szk_card_F (hQ : Sz32QFacts Q a c y x) {U F : Subgroup X}
     rw [hker, ← hU.card]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUF).toEquiv
   have hmul := Subgroup.card_ker_mul_card_range ψ
-  have hdvd : Nat.card ψ.range ∣ 5 := (szk_card_zpowers_x hQ) ▸ Subgroup.card_dvd_of_le hrange
+  have hdvd : Nat.card ψ.range ∣ 5 := (szd_card_zpowers_x hQ) ▸ Subgroup.card_dvd_of_le hrange
   rcases (Nat.dvd_prime (by norm_num : Nat.Prime 5)).1 hdvd with h1 | h5
   · left
     rw [hcardker, h1] at hmul
@@ -172,7 +116,7 @@ theorem szk_abelian_eq (hQ : Sz32QFacts Q a c y x) {U F : Subgroup X}
     have h1 : U ⊓ sz32Z a c = U := inf_eq_left.2 h
     rw [hU.inf_Z] at h1
     have h2 := hU.card
-    rw [← h1, szk_card_zpowers_x hQ] at h2
+    rw [← h1, szd_card_zpowers_x hQ] at h2
     norm_num at h2
   obtain ⟨u, huU, huZ⟩ : ∃ u ∈ U, u ∉ sz32Z a c := by
     by_contra hcon
@@ -191,7 +135,7 @@ theorem szk_center (hQ : Sz32QFacts Q a c y x) {U F : Subgroup X}
     (hcard : Nat.card F = 5 ^ 3) (hnc : ¬ IsMulCommutative F) :
     ∀ z ∈ F, (∀ f ∈ F, f * z = z * f) ↔ z ∈ Subgroup.zpowers x := by
   have hxF : x ∈ F := hUF hU.mem
-  have hxZ : x ∈ sz32Z a c := szk_x_mem_Z hQ
+  have hxZ : x ∈ sz32Z a c := szd_x_mem_Z hQ
   have hxc : ∀ f ∈ F, f * x = x * f := fun f hf => (hQ.center x (hFQ hxF)).2 hxZ f (hFQ hf)
   intro z hz
   constructor
@@ -202,7 +146,7 @@ theorem szk_center (hQ : Sz32QFacts Q a c y x) {U F : Subgroup X}
     have hx'C : x' ∈ Subgroup.center F := Subgroup.mem_center_iff.2 (fun g => Subtype.ext (hxc g g.2))
     have hzxC : Subgroup.zpowers x' ≤ Subgroup.center F := Subgroup.zpowers_le.2 hx'C
     have hx'card : Nat.card (Subgroup.zpowers x') = 5 := by
-      rw [Nat.card_zpowers, hx', Subgroup.orderOf_mk, ← Nat.card_zpowers, szk_card_zpowers_x hQ]
+      rw [Nat.card_zpowers, hx', Subgroup.orderOf_mk, ← Nat.card_zpowers, szd_card_zpowers_x hQ]
     have hdvd5 : 5 ∣ Nat.card (Subgroup.center F) := hx'card ▸ Subgroup.card_dvd_of_le hzxC
     obtain ⟨k, hk⟩ := hdvd5
     have hmul := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center F)

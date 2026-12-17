@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanTwoGenInnerSylowTr
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagData
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherSylowNormalizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,18 +13,6 @@ namespace CFSG.AGLEmbedding.TwoGenInner
 
 open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel projectiveSpecialLinearGroupEquivStatedProj)
-
-theorem exists_unit_orderOf_eq_lin {K : Type} [Field K] [Finite K] {f p : ℕ}
-    (hK : Nat.card K = 2 ^ f) (hp : p.Prime) (hpq : p ∣ 2 ^ f - 1) : ∃ ω : Kˣ, orderOf ω = p := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hunits : Nat.card Kˣ = Nat.card K - 1 := by
-    classical
-    have := Fintype.ofFinite K
-    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_units]
-  have hdvd : p ∣ Nat.card Kˣ := by
-    rw [hunits, hK]
-    exact hpq
-  exact exists_prime_orderOf_dvd_card' p hdvd
 
 section Torus
 

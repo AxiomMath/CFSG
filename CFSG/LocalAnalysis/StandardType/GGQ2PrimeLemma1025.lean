@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2PrimeLemma1025Count
 public import CFSG.LocalAnalysis.StandardType.GGQ2PrimeO1ppModels
 import CFSG.LocalAnalysis.StandardType.GGQ2PrimeU52Torus
 import CFSG.LocalAnalysis.StandardType.GGQ2PrimeU52TorusU42
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,11 +21,11 @@ private theorem lem1025_exists_t {G : Type} [Group G] {Bs X : Subgroup G} {zk : 
     (hzk : zk ∈ Bs) (hcard : Nat.card (Bs ⊓ X : Subgroup G) = 3 ^ 4) :
     ∃ t ∈ Bs ⊓ X, ∀ y ∈ X, zk * y * zk⁻¹ = t * y * t⁻¹ := by
   obtain ⟨t, htX, ht⟩ := inner_of_U52 hX (hBX hzk) (hBab.2 zk hzk)
-  refine ⟨t, centralizer_torus_le_of_U52 hX (lem1025_elemAbelian_of_le hBab inf_le_left)
+  refine ⟨t, centralizer_torus_le_of_U52 hX (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hBab inf_le_left)
     inf_le_right hcard (mem_inf.2 ⟨htX, mem_centralizer_iff.2 ?_⟩), ht⟩
   intro s hs
   have e : t * s * t⁻¹ = s := by
-    rw [← ht s hs.2, elemAbelian_comm' hBab hzk hs.1]
+    rw [← ht s hs.2, LocalAnalysis.GLTheoremB.Prop95Iv.g7_comm_of_mem hBab hzk hs.1]
     group
   rw [mul_inv_eq_iff_eq_mul] at e
   exact e.symm
@@ -43,14 +45,14 @@ theorem lemma1025Input_of_lemma101cInput (hc : Lemma101cInput) : Lemma1025Input 
   obtain ⟨hHH, -⟩ := lem1025_eq_comm_of_split hX hX'm hXle (hX'le.trans inf_le_left) hX'split
   have hBX : Bs ≤ normalizer (X : Set G) := fun b hb => by
     rw [← hHH]
-    exact lem1025_mem_normalizer_comm
-      (lem1025_mem_normalizer_cent (hS.Bs_norm hb) (elemAbelian_comm' hBab hb hznB))
+    exact elemMod_normalizer_comm
+      (fiveCyc_mem_normalizer_inf (hS.Bs_norm hb) (LocalAnalysis.GLTheoremB.Prop95Iv.g7_comm_of_mem hBab hb hznB))
   have hXU : X ≤ normalizer (O2Z L : Set G) :=
     (hXL'.trans (L_le_cent_O2Z L)).trans (centralizer_le_normalizer _)
   obtain ⟨hTcard, hdec⟩ := lem1025_torus_data hX hBab hBX (O2Z_ne_bot hctx.even) (O2Z_two L)
     (hS.Bs_norm.trans (norm_le_norm_O2Z L)) hXU (cor_9_5 hS hctx.even).2.le hS.Bs_card
     (by rw [hXB]; exact lem1025_card_closure_pair hW hnm hBab hznB hcn)
-  have hTab : IsElemAbelian 3 (Bs ⊓ X : Subgroup G) := lem1025_elemAbelian_of_le hBab inf_le_left
+  have hTab : IsElemAbelian 3 (Bs ⊓ X : Subgroup G) := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hBab inf_le_left
   obtain ⟨t, htT, ht⟩ := lem1025_exists_t hX hBab hBX hzkB hTcard
   have hxcl : x ∈ closure ({x, x * (g * x * g⁻¹)⁻¹} : Set G) := subset_closure (Or.inl rfl)
   have hbcl : x * (g * x * g⁻¹)⁻¹ ∈ closure ({x, x * (g * x * g⁻¹)⁻¹} : Set G) :=

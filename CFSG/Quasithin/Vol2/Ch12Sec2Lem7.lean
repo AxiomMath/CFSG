@@ -86,49 +86,22 @@ public import Certificates.Certificate116
 public import Certificates.Certificate117
 public import Certificates.Certificate120
 public import Certificates.Certificate123
-public import Certificates.Certificate3017
-public import Certificates.Certificate3029
 public import Certificates.Certificate3084
-public import Certificates.Certificate3086
-public import Certificates.Certificate3119
 public import Certificates.Certificate3120
-public import Certificates.Certificate3139
-public import Certificates.Certificate3167
-public import Certificates.Certificate3168
-public import Certificates.Certificate3172
-public import Certificates.Certificate8010
-public import Certificates.Certificate8011
-public import Certificates.Certificate8012
-public import Certificates.Certificate8013
-public import Certificates.Certificate8014
-public import Certificates.Certificate8015
-public import Certificates.Certificate8016
-public import Certificates.Certificate8017
 public import Certificates.Certificate8018
 public import Certificates.Certificate8019
 public import Certificates.Certificate8020
-public import Certificates.Certificate8021
-public import Certificates.Certificate8022
 public import Certificates.Certificate8024
-public import Certificates.Certificate8025
-public import Certificates.Certificate8026
-public import Certificates.Certificate8027
-public import Certificates.Certificate8028
 public import Certificates.Certificate8029
-public import Certificates.Certificate8030
-public import Certificates.Certificate8031
 public import Certificates.Certificate8032
 public import Certificates.Certificate8033
-public import Certificates.Certificate4103
 import CFSG.Adapters.LieModelSmallOrders
 public import CFSG.Quasithin.Background.A1bGroups
 public import CFSG.Quasithin.Background.A3Structure318Defs
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.B4Statement
 public import CFSG.Quasithin.Background.B5Statement
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.E2Hyp
@@ -143,6 +116,9 @@ public import CFSG.Sporadic.Schreier.M22
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CPrime
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralAut
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -154,17 +130,6 @@ open scoped IsMulCommutative
 variable {G : Type} [Group G] [Finite G]
 
 namespace Lem7
-
-theorem exists_maximalLocal_ge {T X : Subgroup G} (hX : quasithinIsLocal T X) :
-    ∃ Y : Subgroup G, X ≤ Y ∧ quasithinIsMaximalLocal T Y := by
-  classical
-  have : Finite (Subgroup G) :=
-    Finite.of_injective (fun H : Subgroup G => (H : Set G)) SetLike.coe_injective
-  obtain ⟨Y, ⟨hY, hXY⟩, hmax⟩ := Set.exists_max_image
-    {Y : Subgroup G | quasithinIsLocal T Y ∧ X ≤ Y} (fun Y : Subgroup G => Nat.card Y)
-    (Set.toFinite _) ⟨X, hX, le_rfl⟩
-  exact ⟨Y, hXY, hY, fun K hK hYK =>
-    (Subgroup.eq_of_le_of_card_ge hYK (hmax K ⟨hK, hXY.trans hYK⟩)).symm⟩
 
 omit [Finite G] in
 theorem isLocal_of_mem_cComp {T X H : Subgroup G} (hT : quasithinIsSylowTwo T) (hHT : InH T H)
@@ -180,10 +145,6 @@ theorem oTwoUpper_eq {T X H : Subgroup G} (hT : IsPGroup 2 T) (hX : X ∈ cComp 
     (fun h hh => exists_pow_two_pow_mem_of_le_normalizer hTX hT (hHX ▸ hh))
     (eq_oTwoUpper_of_perfect (perfect_of_mem_cComp hX))).symm
 
-theorem card_of_lieModel_psu_three_three {Q : Type} [Group Q] (h : LieModel Q .PSU 3 3 1) :
-    Nat.card Q = 6048 :=
-  CFSG.Blueprint.LieModel.card_psu_three_three h
-
 theorem card_sl_three_four_five {n : ℕ} (hn : n = 3 ∨ n = 4 ∨ n = 5) :
     Nat.card (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) = 168 ∨
       Nat.card (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) = 20160 ∨
@@ -196,7 +157,7 @@ theorem card_sl_three_four_five {n : ℕ} (hn : n = 3 ∨ n = 4 ∨ n = 5) :
     rw [card_sl_zmod_two]
     decide
   · right; right
-    exact Lem8.card_sl_five_zmod_two
+    exact card_sl_five_zmod_two
 
 theorem card_of_altSeven (hA7 : AltNaturalCoverSeven) (h1222 : Stmt12_2_2)
     {T Y VY : Subgroup G} (hHy : Hyp1223 G T Y VY)
@@ -209,7 +170,7 @@ theorem card_of_altSeven (hA7 : AltNaturalCoverSeven) (h1222 : Stmt12_2_2)
   have hq := hHy.quasisimple
   obtain ⟨-, -, ⟨z, hz⟩⟩ := SteinbergBM.five_core_quotient_center_odd hq
   have h7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-    rw [Lem8.card_alternatingGroup_fin (by norm_num)]
+    rw [card_altGroup (by norm_num)]
     decide
   have hQ : Nat.card (↥Y ⧸ CFSG.pCore 2 ↥Y) = 2520 * (2 * z + 1) := by
     rw [(Subgroup.center (↥Y ⧸ CFSG.pCore 2 ↥Y)).card_eq_card_quotient_mul_card_subgroup,
@@ -223,8 +184,8 @@ theorem card_of_altSeven (hA7 : AltNaturalCoverSeven) (h1222 : Stmt12_2_2)
     have h2 := CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := VY.subgroupOf (Y ⊔ T))
       (⟨v, hVLT v.2⟩ : ↥(Y ⊔ T)) (Subgroup.mem_subgroupOf.mpr v.2)
     exact Subtype.ext (by simpa using congrArg Subtype.val h2)
-  have hcomm' := commV_autOn_eq_top hKV hc
-  have hfix := fixV_autOn_eq hKV
+  have hcomm' := Vol2.Ch11.SecB.BK4.commV_autOn_top hKV hc
+  have hfix := Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hKV
   rcases hmod with ⟨n, hn, ⟨e⟩, -⟩ | ⟨⟨e⟩, -, -⟩ | ⟨⟨e⟩, -, -⟩ |
       ⟨n, hn5, hn8, ⟨φ, hφ, -⟩, halt⟩ | ⟨hcard, -⟩ | ⟨hU, -⟩ | ⟨-, -, ⟨e6⟩, -⟩
   · exfalso
@@ -234,7 +195,7 @@ theorem card_of_altSeven (hA7 : AltNaturalCoverSeven) (h1222 : Stmt12_2_2)
     rw [Nat.card_congr e.toEquiv] at hQ
     rcases card_sl_three_four_five (Or.inl rfl) with h | h | h <;> rw [h] at hQ <;> omega
   · exfalso
-    rw [Nat.card_congr e.toEquiv, Lem8.card_sl_five_zmod_two] at hQ
+    rw [Nat.card_congr e.toEquiv, card_sl_five_zmod_two] at hQ
     omega
   · have hle := pCore_le_ker_of_surjective_alternating hn5 φ hφ
     have : IsSimpleGroup (alternatingGroup (Fin n)) :=
@@ -244,7 +205,7 @@ theorem card_of_altSeven (hA7 : AltNaturalCoverSeven) (h1222 : Stmt12_2_2)
       (QuotientGroup.lift_surjective_of_surjective _ φ hφ hle)
     have hn7 : n = 7 := by
       have h1 := Nat.card_congr (en.symm.trans e7).toEquiv
-      rw [h7, Lem8.card_alternatingGroup_fin (by omega)] at h1
+      rw [h7, card_altGroup (by omega)] at h1
       interval_cases n <;> first | rfl | exact absurd h1 (by decide)
     subst hn7
     have hZ := hA7 ↥VY hsq (autOn Y VY) _ hfix.symm.le hcomm' halt
@@ -259,11 +220,11 @@ theorem card_of_altSeven (hA7 : AltNaturalCoverSeven) (h1222 : Stmt12_2_2)
     · exact hcard.trans hsec
   · exact Or.inl hcard
   · exfalso
-    rw [card_of_lieModel_psu_three_three hU] at hQ
+    rw [LieModel.card_psu_three_three hU] at hQ
     omega
   · exfalso
     have h1 := Nat.card_congr (e6.symm.trans e7).toEquiv
-    rw [h7, Lem8.card_alternatingGroup_fin (by norm_num)] at h1
+    rw [h7, card_altGroup (by norm_num)] at h1
     exact absurd h1 (by decide)
 
 end Lem7
@@ -311,7 +272,7 @@ theorem stmt12_2_7_nonsolvable (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     have h2 : ∃ W : Subgroup G, IsTwoReducedIn H W ∧ ⁅W, X⁆ ≠ ⊥ := ⟨_, hU, hXV⟩
     ((lemma_1_2_10_of_a36 hH.qtke hH.simple hH.nonabelian h36 S hHs.1
       hXc).out 1 2).mpr h2
-  obtain ⟨Y, hXY, hYmax⟩ := exists_maximalLocal_ge hXf.1
+  obtain ⟨Y, hXY, hYmax⟩ := NQCore.exists_isMaximalLocal_ge hXf.1
   have hYf := (lemma_1_2_9_one hH.qtke hH.simple hH.nonabelian h37 h128 hH.sylow hXf hYmax.1
     hXY).2
   have hYq := hNQ G S L V H X Y hH hCZ hHs hns hXc hHX hXq hXY hYmax hYf

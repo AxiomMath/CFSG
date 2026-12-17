@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Background.C24PfD
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InComplement
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Quot
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.General
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -34,9 +36,9 @@ theorem exists_mem_normalizer_of_conj_le {A N : Subgroup G} {g : G} (hAo : Odd (
       have := orderOf_dvd_natCard (⟨x, hx.2⟩ : A)
       rw [Subgroup.orderOf_mk] at this
       exact Odd.of_dvd_nat hAo this
-    exact (Subgroup.mem_bot).2 (eq_one_of_odd_of_mem hN2 hx.1 h1)
+    exact (Subgroup.mem_bot).2 (F53Push.eq_one_of_odd_of_mem hN2 hx.1 h1)
   have hA : Lin2.IsComplementIn N F A :=
-    ⟨hAF, hNA, fun f hf => (Lin2.mem_sup_iff_of_le_normalizer hAN).1 hf⟩
+    ⟨hAF, hNA, fun f hf => (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hAN).1 hf⟩
   have hgF : g ∈ Subgroup.normalizer (F : Set G) := by
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     have hle : F.map (MulAut.conj g).toMonoidHom ≤ F := by
@@ -87,14 +89,6 @@ theorem card_ne_three_of_isQuasisimple {X : Type} [Group X] [Finite X]
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
   rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
     (IsCyclic.isMulCommutative (α := X)).is_comm.comm x y]
-
-omit [Finite G] in
-theorem card_quot_of_isAltType_three {K : Subgroup G} (h : IsAltType K 3) :
-    Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = 3 := by
-  obtain ⟨α, hαs, hαk, -⟩ := h
-  rw [← hαk, Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective α hαs).toEquiv,
-    Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
 
 namespace Setup
 
@@ -336,7 +330,7 @@ theorem false_of_block (h443 : Stmt4_4_3Orbit') (hF : CharTwo H) {K P : Subgroup
         (Subgroup.mem_centralizer_iff.mp (hZK hz) v ((pCoreOf_le 2 K) (hvmK hv))).symm)
     have hsup : S.vm e ⊔ blockZ K = blockU K := by
       refine Subgroup.eq_of_le_of_card_ge (sup_le hvmU inf_le_left) ?_
-      have h1 := Lin2.card_sup_mul_card_inf hvmN
+      have h1 := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hvmN
       rw [hvmZ, Subgroup.card_bot, mul_one, card_vm] at h1
       rw [hcard, h1]
     apply hQK

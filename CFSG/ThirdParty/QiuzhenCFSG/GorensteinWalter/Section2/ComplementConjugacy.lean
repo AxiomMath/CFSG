@@ -484,18 +484,6 @@ private lemma ucopy_sup_acopy_eq_AU {G A : Type*} [Group G] [Group A] [MulDistri
       ((le_sup_right : Acopy ≤ Ucopy ⊔ Acopy) h2)
 
 -- the image of `H.subgroupOf K` under the inclusion of K is H (when H ≤ K)
-private lemma map_subtype_subgroupOf {G : Type*} [Group G] (H K : Subgroup G) (hHK : H ≤ K) :
-    (H.subgroupOf K).map K.subtype = H := by
-  apply le_antisymm
-  · intro x hx
-    rcases (Subgroup.mem_map.mp hx) with ⟨y, hy, hyx⟩
-    rw [← hyx]
-    exact Subgroup.mem_subgroupOf.mp hy
-  · intro x hx
-    rw [Subgroup.mem_map]
-    exact ⟨⟨x, hHK hx⟩, by
-      rw [Subgroup.mem_subgroupOf]
-      exact hx, rfl⟩
 
 -- sub-goal 5: the index of the U-copy in AU is |A|, via the right projection
 private lemma ucopy_index_eq_card_A {G A : Type*} [Group G] [Finite G] [Group A] [Finite A]
@@ -758,7 +746,7 @@ theorem invariant_right_coset_has_fixed_representative
         Acopy.map (MulAut.conj (SemidirectProduct.inl (φ := φ) g)).toMonoidHom := by
       have hlhs : A₁.map AU.subtype =
           Acopy.map (MulAut.conj (SemidirectProduct.inl (φ := φ) g)).toMonoidHom := by
-        exact map_subtype_subgroupOf
+        exact SignalizerFunctor.Helpers.subgroup_actor_map
           (Acopy.map (MulAut.conj (SemidirectProduct.inl (φ := φ) g)).toMonoidHom) AU (by
             intro x hx
             rw [← hAU]
@@ -768,7 +756,7 @@ theorem invariant_right_coset_has_fixed_representative
         rw [Subgroup.map_map]
         rw [hcompAU]
         rw [← Subgroup.map_map]
-        rw [map_subtype_subgroupOf Acopy AU (acopy_le_AU U hU)]
+        rw [SignalizerFunctor.Helpers.subgroup_actor_map Acopy AU (acopy_le_AU U hU)]
       rw [← hlhs, ← hrhs]
       exact congrArg (Subgroup.map AU.subtype) hn.symm
     have hconj_vg : Acopy.map (MulAut.conj (SemidirectProduct.inl (φ := φ) (v⁻¹ * g))).toMonoidHom =
@@ -822,58 +810,6 @@ public theorem coprime_action_decomposition
       (G := B) (A := A) hsolv hcop,
     commutatorAction₂_eq_commutatorAction_of_solvable_coprime
       (G := B) (A := A) hsolv hcop⟩
-
-/-- KS 8.1.4(b), in the ambient-subgroup form used by the Thompson lemma:
-if two `p`-subgroups normalize as indicated and `B` is nontrivial, then
-commutation with `P` cannot generate all of `B`. -/
-public theorem commutator_lt_of_pGroups
-    {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (B P : Subgroup G) (hBp : IsPGroup p B) (hPp : IsPGroup p P)
-    (hPB : P ≤ Subgroup.normalizer (B : Set G)) (hBne : B ≠ ⊥) :
-    ⁅B, P⁆ < B := by
-  have hle : ⁅B, P⁆ ≤ B :=
-    (Subgroup.le_normalizer_iff_commutator_le_left).mp hPB
-  refine lt_of_le_of_ne hle ?_
-  intro heq
-  let S : Subgroup G := B ⊔ P
-  have hBnormS : (B.subgroupOf S).Normal := by
-    apply (Subgroup.normal_subgroupOf_iff_le_normalizer (H := B) (K := S) le_sup_left).2
-    exact sup_le Subgroup.le_normalizer hPB
-  let : (B.subgroupOf S).Normal := hBnormS
-  have hBPp : IsPGroup p S :=
-    IsPGroup.to_sup_of_normal_left' hBp hPp hPB
-  have hnil : Group.IsNilpotent ↑S :=
-    IsPGroup.isNilpotent (p := p) hBPp
-  obtain ⟨n, hn⟩ :=
-    (Subgroup.nilpotent_iff_lowerCentralSeries (G := ↑S)).mp hnil
-  have hB_le_lcs :
-      ∀ n : ℕ, B.subgroupOf S ≤
-        (⊤ : Subgroup ↑S).lowerCentralSeries n := by
-    intro n
-    induction n with
-    | zero => simp [Subgroup.lowerCentralSeries_zero]
-    | succ n ih =>
-        rw [Subgroup.lowerCentralSeries_succ]
-        have hcomm_sub :
-            ⁅B.subgroupOf S, P.subgroupOf S⁆ = B.subgroupOf S := by
-          apply (Subgroup.map_subtype_inj (H := S)).mp
-          calc
-            (⁅B.subgroupOf S, P.subgroupOf S⁆).map S.subtype = B := by
-              rw [Subgroup.map_commutator,
-                Subgroup.map_subgroupOf_eq_of_le le_sup_left,
-                Subgroup.map_subgroupOf_eq_of_le le_sup_right, heq]
-            _ = (B.subgroupOf S).map S.subtype :=
-              (Subgroup.map_subgroupOf_eq_of_le le_sup_left).symm
-        rw [← hcomm_sub]
-        exact Subgroup.commutator_mono ih le_top
-  have hBsub_bot : B.subgroupOf S = ⊥ := by
-    apply bot_unique
-    exact (hB_le_lcs n).trans_eq hn
-  apply hBne
-  calc
-    B = (B.subgroupOf S).map S.subtype :=
-      (Subgroup.map_subgroupOf_eq_of_le le_sup_left).symm
-    _ = ⊥ := by rw [hBsub_bot]; simp
 
 end SchurZassenhaus
 

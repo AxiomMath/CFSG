@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.InvariantConjugacy
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerProducts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -21,23 +23,10 @@ universe u
   ∃ conjugator ∈ signalizerCommonFixed actor signalizer,
     first.map (MulAut.conj conjugator).toMonoidHom = second
 
-theorem subgroup_map_conj_one {G : Type u} [Group G] (subgroup : Subgroup G) :
-    subgroup.map (MulAut.conj (1 : G)).toMonoidHom = subgroup := by
-  have hone : (MulAut.conj (1 : G)).toMonoidHom = MonoidHom.id G := by
-    ext element
-    simp
-  rw [hone, Subgroup.map_id]
-
-theorem subgroup_map_conj_inv_cancel {G : Type u} [Group G]
-    (subgroup : Subgroup G) (conjugator : G) :
-    (subgroup.map (MulAut.conj conjugator).toMonoidHom).map
-      (MulAut.conj conjugator⁻¹).toMonoidHom = subgroup := by
-  rw [← subgroup_map_conj_mul, inv_mul_cancel, subgroup_map_conj_one]
-
 theorem CommonFixedConjugate.refl {G : Type u} [Group G]
     (actor : Subgroup G) (signalizer : G → Subgroup G) (subgroup : Subgroup G) :
     CommonFixedConjugate actor signalizer subgroup subgroup :=
-  ⟨1, (signalizerCommonFixed actor signalizer).one_mem, subgroup_map_conj_one subgroup⟩
+  ⟨1, (signalizerCommonFixed actor signalizer).one_mem, map_conj_one' subgroup⟩
 
 theorem CommonFixedConjugate.symm {G : Type u} [Group G]
     (actor : Subgroup G) (signalizer : G → Subgroup G) (first second : Subgroup G)
@@ -45,7 +34,7 @@ theorem CommonFixedConjugate.symm {G : Type u} [Group G]
     CommonFixedConjugate actor signalizer second first := by
   obtain ⟨conjugator, hmem, heq⟩ := hconjugate
   refine ⟨conjugator⁻¹, (signalizerCommonFixed actor signalizer).inv_mem hmem, ?_⟩
-  rw [← heq, subgroup_map_conj_inv_cancel]
+  rw [← heq, conj_conj_inv]
 
 theorem CommonFixedConjugate.trans {G : Type u} [Group G]
     (actor : Subgroup G) (signalizer : G → Subgroup G) (first second third : Subgroup G)
@@ -123,10 +112,10 @@ theorem maximal_signalizer_prime_compatible_conjugate
     actor signalizer hsignalizer larger hlarger conjugator⁻¹
       ((signalizerCommonFixed actor signalizer).inv_mem hconjugator)
   have hinverseLe := Subgroup.map_mono (f := (MulAut.conj conjugator⁻¹).toMonoidHom) hle
-  rw [subgroup_map_conj_inv_cancel] at hinverseLe
+  rw [conj_conj_inv] at hinverseLe
   have hreverse := hmaximal.2 hinverseCompatible hinverseLe
   have hmapped := Subgroup.map_mono (f := (MulAut.conj conjugator).toMonoidHom) hreverse
-  rw [← subgroup_map_conj_mul, mul_inv_cancel, subgroup_map_conj_one] at hmapped
+  rw [← subgroup_map_conj_mul, mul_inv_cancel, map_conj_one'] at hmapped
   exact hmapped
 
 theorem subgroup_card_lt_of_lt {G : Type u} [Group G] [Finite G]

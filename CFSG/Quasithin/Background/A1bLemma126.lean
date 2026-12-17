@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.A1bTransvection
 public import CFSG.GroupTheory.Fitting.CoprimeAutomorphisms
 public import CFSG.Open.FusionDefs
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -34,7 +35,7 @@ theorem isElemAbelian_of_frattiniIn_eq_bot [Finite G] {p : ℕ} [Fact p.Prime] {
 theorem le_normalizer_of_commutator_eq_finite [Finite G] {V X : Subgroup G} (h : ⁅V, X⁆ = V) :
     X ≤ Subgroup.normalizer (V : Set G) := by
   intro x hx
-  refine mem_normalizer_of_conj_mem fun v hv => ?_
+  refine mem_normalizer_of_forall fun v hv => ?_
   have h1 : ⁅v⁻¹, x⁆ ∈ ⁅V, X⁆ := Subgroup.commutator_mem_commutator (V.inv_mem hv) hx
   rw [h] at h1
   have h2 := V.mul_mem hv h1
@@ -52,7 +53,7 @@ theorem centralizes_pCoreOf [Finite G] {p : ℕ} [hp : Fact p.Prime] (hp2 : p �
     (by rw [pRank_top_subtype]; exact hr)
   let θ : H →* GL (Fin 2) (ZMod p) := φ.comp ρ
   by_contra hV
-  obtain ⟨v, hv, hvC⟩ := IsConcreteLE.not_le_iff_exists.1 hV
+  obtain ⟨v, hv, hvC⟩ := not_le_iff_exists_mem_notMem.1 hV
   have hvH : v ∈ H := hVH hv
   have hρne : ρ ⟨v, hvH⟩ ≠ 1 := by
     intro h1
@@ -190,7 +191,7 @@ theorem centralizes_of_normal_odd [Finite G] {H V N : Subgroup G} (hVH : V ≤ H
           (CFSG.pCore_isPGroup).map N.subtype
         refine le_pCoreOf_of_le_normalizer q.1.1 ((Subgroup.map_subtype_le _).trans hNH) ?_ hQp
         intro h hh
-        refine mem_normalizer_of_conj_mem fun k hk => ?_
+        refine mem_normalizer_of_forall fun k hk => ?_
         obtain ⟨y, hy, rfl⟩ := hk
         have h1 : ψ ⟨h, hh⟩ y ∈ CFSG.pCore q.1.1 N := by
           have := CFSG.pCore_map_iso q.1.1 (ψ ⟨h, hh⟩)

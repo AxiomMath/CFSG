@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL3C11R
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.QuatAlg
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -26,7 +28,7 @@ theorem quaternion_qrel8 (m : ℕ) (hm : 2 ≤ m) :
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [← pow_mul, hk8]; exact a_one_pow_n
   · rw [← pow_mul, hk4, a_one_pow]
-    exact QSub.Alg.a_n_ne_one
+    exact TL4.LinkDisc.B2b.quat_a_n_ne_one
   · have h1 : (xa 0 : QuaternionGroup (2 ^ (j + 2))) * a 1 * (xa 0)⁻¹ = (a 1)⁻¹ := by
       rw [mul_inv_eq_iff_eq_mul]
       show xa (0 + 1) = a (-1) * xa 0

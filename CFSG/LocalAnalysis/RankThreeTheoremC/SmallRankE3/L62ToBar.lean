@@ -10,9 +10,8 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3
 
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K2 (Bar barMk)
-open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K2
-  (qs_injOn qs_ker qs_inf_ker qs_not_dvd_core qs_pRank centralizer_map_quotient
-    pRank_map_eq_of_coprime_ker)
+open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K2 (qs_injOn qs_inf_ker qs_pRank
+  centralizer_map_quotient pRank_map_eq_of_coprime_ker)
 open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K3 (k3_no_index_three)
 
 theorem l62Data_toBar {X : Type} [Group X] [Finite X] {S : Sylow 3 X} {x z : X}
@@ -20,7 +19,7 @@ theorem l62Data_toBar {X : Type} [Group X] [Finite X] {S : Sylow 3 X} {x z : X}
     ∃ (S' : Sylow 3 (Bar X)) (x' z' : Bar X), L62Bar (Bar X) S' x' z' := by
   have hsurj : Function.Surjective (barMk X) :=
     QuotientGroup.mk'_surjective (primeComplementCore (G := X) 3)
-  have hO : ¬ 3 ∣ Nat.card (primeComplementCore (G := X) 3) := qs_not_dvd_core
+  have hO : ¬ 3 ∣ Nat.card (primeComplementCore (G := X) 3) := GL83P3L28Red.not_dvd_core
   have hS'map : ((S.mapSurjective hsurj : Sylow 3 (Bar X)) : Subgroup (Bar X)) =
       (S : Subgroup X).map (barMk X) := Sylow.coe_mapSurjective _ _
   have hrank' : CFSG.Open.pRank 3
@@ -60,7 +59,7 @@ theorem l62Data_toBar {X : Type} [Group X] [Finite X] {S : Sylow 3 X} {x z : X}
           Nat.card ↥((barMk X).ker) :=
         Subgroup.card_dvd_of_le inf_le_right
       have h2 : Nat.card ↥((barMk X).ker) = Nat.card (primeComplementCore (G := X) 3) := by
-        rw [qs_ker]
+        rw [KFactProofs.K2.pa_ker]
       rw [h2] at h1
       exact hO (hdvd.trans h1)
     have hc : centralizer ({barMk X x} : Set (Bar X)) =

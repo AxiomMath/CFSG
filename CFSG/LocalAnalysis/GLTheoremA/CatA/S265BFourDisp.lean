@@ -62,6 +62,7 @@ public import CFSG.RankThree.PartOne.KEXC.Basic
 public import CFSG.RankThree.PartOne.TCX.Ree.Perm
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIVDefs
 public import Certificates.Certificate41501
+import CFSG.Shared.LocalAnalysis.GLTheoremA.CatB.Bridges
 
 public section
 
@@ -79,11 +80,6 @@ theorem qsFamB_of_high (hH : QSFamBHigh) : QSFamB := by
   · subst hp
     exact Or.inr ⟨rfl, Or.inl ⟨i, h4, e⟩⟩
   · exact hH p Ω S B T x D K hN hp ⟨i, hh, e⟩
-
-private theorem quFour_n_one {lab : CFSG.Assembly.LargeEvenLabel} (hc : markChar lab = 2)
-    (hd : markDeg lab = 1) : lab.n = 1 := by
-  obtain ⟨t, r, n⟩ := lab
-  cases t <;> simp only [markChar, markDeg] at hc hd ⊢ <;> (try split_ifs at hd) <;> omega
 
 private theorem quFour_not_td4 {R : Type} [Group R] [Finite R] (hs : IsSimpleGroup R)
     (hnab : ∃ a c : R, a * c ≠ c * a) {α : MulAut R} (hP : I1431C2.U42Pumpup R α)

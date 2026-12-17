@@ -10,6 +10,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Native
 public import CFSG.Quasithin.Vol2.Ch1Nine
 public import CFSG.GroupTheory.SubnormalJoin
 public import CFSG.Quasithin.Background.C2Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Milestones.CL_LIT_SQTK_simple_listBase
 
 public section
 
@@ -19,60 +25,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem le_of_perfect_of_le_sup {K T X : Subgroup G} (hT : IsPGroup 2 T)
-    (hTN : T ≤ Subgroup.normalizer (K : Set G)) (hX : X ≤ K ⊔ T) (hXp : ⁅X, X⁆ = X) :
-    X ≤ K := by
-  set Y := K ⊔ T with hY
-  have hKY : K ≤ Y := le_sup_left
-  have hnorm : (K.subgroupOf Y).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hKY).mpr
-      (sup_le Subgroup.le_normalizer hTN)
-  let π : ↥Y →* ↥Y ⧸ K.subgroupOf Y := QuotientGroup.mk' _
-  have hmul : ((Y : Set G)) = (K : Set G) * (T : Set G) :=
-    Subgroup.coe_mul_of_right_le_normalizer_left K T hTN
-  have hQ2 : IsPGroup 2 (↥Y ⧸ K.subgroupOf Y) := by
-    intro q
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective _ q
-    have hy : (y : G) ∈ (K : Set G) * (T : Set G) := by
-      rw [← hmul]; exact y.2
-    obtain ⟨k, hk, t, ht, hkt⟩ := hy
-    obtain ⟨n, hn⟩ := hT ⟨t, ht⟩
-    refine ⟨n, ?_⟩
-    have hyk : y = ⟨k, hKY hk⟩ * ⟨t, Subgroup.mem_sup_right ht⟩ := Subtype.ext hkt.symm
-    have h1 : π ⟨k, hKY hk⟩ = 1 := (QuotientGroup.eq_one_iff _).mpr hk
-    have h2 : (⟨t, Subgroup.mem_sup_right ht⟩ : ↥Y) ^ 2 ^ n = 1 := by
-      apply Subtype.ext
-      have := congrArg Subtype.val hn
-      simpa using this
-    show π y ^ 2 ^ n = 1
-    rw [hyk, map_mul, h1, one_mul, ← map_pow, h2, map_one]
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hsolv : Group.IsSolvable (↥Y ⧸ K.subgroupOf Y) := by
-    have : Group.IsNilpotent (↥Y ⧸ K.subgroupOf Y) := hQ2.isNilpotent
-    infer_instance
-  set X' := X.subgroupOf Y with hX'
-  have hX'p : ⁅X', X'⁆ = X' := by
-    apply Subgroup.map_injective Y.subtype_injective
-    rw [Subgroup.map_commutator, hX', Subgroup.map_subgroupOf_eq_of_le hX, hXp]
-  set H := X'.map π with hH
-  have hHp : ⁅H, H⁆ = H := by
-    rw [hH, ← Subgroup.map_commutator, hX'p]
-  have hHperf : Group.IsPerfect ↥H := (Subgroup.isPerfect_iff (H := H)).2 hHp
-  have hHs : Group.IsSolvable ↥H := inferInstance
-  have hHbot : H = ⊥ := by
-    by_contra hne
-    have : Nontrivial ↥H := (Subgroup.nontrivial_iff_ne_bot H).2 hne
-    exact Group.IsPerfect.not_isSolvable ↥H hHs
-  have hker : X' ≤ K.subgroupOf Y := by
-    intro x hx
-    have : π x ∈ H := Subgroup.mem_map_of_mem π hx
-    rw [hHbot, Subgroup.mem_bot] at this
-    exact (QuotientGroup.eq_one_iff _).mp this
-  intro x hx
-  have hxY : x ∈ Y := hX hx
-  have h1 : (⟨x, hxY⟩ : ↥Y) ∈ X' := Subgroup.mem_subgroupOf.mpr hx
-  exact Subgroup.mem_subgroupOf.mp (hker h1)
 
 
 @[expose] def ExclA5BlockFor (P : ∀ (S : Type) [Group S], Prop) : Prop :=
@@ -145,7 +97,7 @@ theorem blockU_eq_of_alt5 (hKs : IsShort2 K) (hKa : IsAltType K 5) (hKV : pCoreO
     (hV16 : Nat.card ↥V = 16) : blockU K = V := by
   obtain ⟨P⟩ := AppC.nonempty_a5pi hKs hKa
   have hU : Nat.card ↥(blockU K) = 16 := P.card_blockU
-  have hle : blockU K ≤ V := hKV ▸ (C1.blockU_le_blockQ hKs)
+  have hle : blockU K ≤ V := hKV ▸ (Ch4.G2Ru.blockU_le_blockQ hKs)
   exact Subgroup.eq_of_le_of_card_ge hle (by rw [hU, hV16])
 
 
@@ -177,65 +129,21 @@ theorem relIndex_le_of_card_le {A B C : Subgroup G} (hAB : A ≤ B) (hAC : A ≤
   exact Nat.le_of_mul_le_mul_left this hpos
 
 omit [Finite G] in
-theorem map_conj_eq_of_mem_normalizer {C : Subgroup G} {x : G}
-    (hC : x ∈ Subgroup.normalizer (C : Set G)) : C.map (MulAut.conj x).toMonoidHom = C := by
-  ext z
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hC w).mp hw
-  · intro hz
-    refine ⟨x⁻¹ * z * x, ?_, ?_⟩
-    · exact (Subgroup.mem_normalizer_iff.mp hC (x⁻¹ * z * x)).mpr (by simpa [mul_assoc] using hz)
-    · simp [mul_assoc]
-
-omit [Finite G] in
-theorem mem_normalizer_sup {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have hmap : (A ⊔ B).map (MulAut.conj x).toMonoidHom = A ⊔ B := by
-    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer hA, map_conj_eq_of_mem_normalizer hB]
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [← hmap]
-    exact ⟨y, hy, rfl⟩
-  · intro hy
-    rw [← hmap] at hy
-    obtain ⟨w, hw, hwy⟩ := hy
-    have : w = y := (MulAut.conj x).injective hwy
-    rwa [this] at hw
-
-omit [Finite G] in
-theorem map_conj_mul (K : Subgroup G) (a b : G) :
-    K.map (MulAut.conj (a * b)).toMonoidHom =
-      (K.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext z
-  simp [mul_assoc]
-
-omit [Finite G] in
-theorem map_conj_one (K : Subgroup G) : K.map (MulAut.conj (1 : G)).toMonoidHom = K := by
-  ext z
-  simp
-
-omit [Finite G] in
 theorem conj_eq_of_ncard_two {H K : Subgroup G} (hcard : (conjSubgroupsBy H K).ncard = 2)
     {y : G} (hy : y ∈ H) (hy3 : y ^ 3 = 1) :
     K.map (MulAut.conj y).toMonoidHom = K := by
   set f : Subgroup G → Subgroup G := fun L => L.map (MulAut.conj y).toMonoidHom with hf
-  have hK : K ∈ conjSubgroupsBy H K := ⟨1, H.one_mem, (map_conj_one K).symm⟩
+  have hK : K ∈ conjSubgroupsBy H K := ⟨1, H.one_mem, (conj_map_one K).symm⟩
   have hmem : ∀ L ∈ conjSubgroupsBy H K, f L ∈ conjSubgroupsBy H K := by
     rintro L ⟨t, ht, rfl⟩
-    exact ⟨y * t, H.mul_mem hy ht, (map_conj_mul K y t).symm⟩
+    exact ⟨y * t, H.mul_mem hy ht, (conj_map_mul K y t).symm⟩
   have hinj : Function.Injective f := Subgroup.map_injective (MulAut.conj y).injective
   obtain ⟨a, b, hab, hS⟩ := Set.ncard_eq_two.mp hcard
   have h3 : f (f (f K)) = K := by
     show ((K.map (MulAut.conj y).toMonoidHom).map (MulAut.conj y).toMonoidHom).map
       (MulAut.conj y).toMonoidHom = K
-    rw [← map_conj_mul, ← map_conj_mul, ← pow_two, ← pow_succ y 2]
-    rw [show y ^ (2 + 1) = 1 from hy3, map_conj_one]
+    rw [← conj_map_mul, ← conj_map_mul, ← pow_two, ← pow_succ y 2]
+    rw [show y ^ (2 + 1) = 1 from hy3, conj_map_one]
   show f K = K
   by_contra hne
   have hK1S : f K ∈ conjSubgroupsBy H K := hmem K hK
@@ -318,7 +226,7 @@ theorem ctk_false_of_excl
     · rintro ⟨hxT, hxK⟩
       exact ⟨hTKT0 ⟨hxT, hxK⟩, hxK⟩
   have hsylT0 : IsSylowTwoOf T₀ (K ⊔ T₀) :=
-    CFSG.Quasithin.isSylowTwoOf_sup_of_inf hT0p hT0K (hT0inf ▸ hTK)
+    A5.S2.isSylow_sup_of_inf hT0p hT0K (hT0inf ▸ hTK)
   have hnormK : (K.subgroupOf (K ⊔ T₀)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
       (sup_le Subgroup.le_normalizer hT0K)
@@ -376,7 +284,7 @@ theorem ctk_false_of_excl
     · rintro ⟨hx0, hxK⟩
       exact ⟨⟨hx0, hKY hxK⟩, hxK⟩
   have hsylT1 : IsSylowTwoOf T₁ (K ⊔ T₁) :=
-    CFSG.Quasithin.isSylowTwoOf_sup_of_inf hT1p hT1N (hT1inf ▸ hTK)
+    A5.S2.isSylow_sup_of_inf hT1p hT1N (hT1inf ▸ hTK)
   have hO2T1 : pCoreOf 2 (K ⊔ T₁) = V ⊔ D := by
     have h := (CFSG.Quasithin.H13.VolI.stmtC113c G K T₁ hsylT1 hT1N hKs hKa).1
     rw [hU] at h
@@ -391,7 +299,7 @@ theorem ctk_false_of_excl
     rw [hC]
   have hKN : K ≤ Subgroup.normalizer ((V ⊔ D : Subgroup G) : Set G) := by
     intro x hx
-    refine mem_normalizer_sup ?_ ?_
+    refine mem_normalizer_sup_of_mem ?_ ?_
     · rw [← hKV]
       exact CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K hx
     · exact Subgroup.centralizer_le_normalizer (D : Set G) (hKGD hx)
@@ -483,7 +391,7 @@ theorem ctk_false_of_excl
         have := hRY hx
         rwa [hRQ] at this
       have hKDK : KD ≤ K :=
-        le_of_perfect_of_le_sup hT1p hT1N (le_sup_left.trans hYle) hKDperf
+        le_of_le_sup hT1p hT1N (le_sup_left.trans hYle) hKDperf
       have hKDeq : KD = K := le_antisymm hKDK hKKD
       apply hyV
       rw [hKDeq] at hyKD
@@ -522,13 +430,13 @@ theorem ctk_false_of_excl
     have : IsSimpleGroup (↥(KD.subgroupOf GD) ⧸ Subgroup.center ↥(KD.subgroupOf GD)) := hqH.2.1
     have hlist' := hlist ↥GD hSQTK (KD.subgroupOf GD) (Subgroup.center ↥(KD.subgroupOf GD))
       hqH.2.2
-    exact CFSG.QuasithinUnique.Ch1.sqtkSimpleList_of_mulEquiv
+    exact F6.sqtkSimpleList_of_mulEquiv
       (QuotientGroup.congr _ _ e
         (CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv e)) hlist'
   set T₂ := TD ⊓ Y with hT2
   have hsubY : (Y.subgroupOf GD).IsSubnormal := by
     have h1 : (KD.subgroupOf GD).IsSubnormal :=
-      (CFSG.Quasithin.isSubnormal_iff_subgroupOf hKDGD).mp (subnormal_of_mem_cComp hKDc)
+      (IsSubnormal.iff_subgroupOf hKDGD).mp (subnormal_of_mem_cComp hKDc)
     have hDn : (D.subgroupOf GD).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hDGD).mpr
         (fun x hx => Subgroup.centralizer_le_normalizer (D : Set G) hx)

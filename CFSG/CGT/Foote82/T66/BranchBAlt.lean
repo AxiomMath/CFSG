@@ -5,6 +5,10 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.NaturalBridgeHeart
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk714AltAut
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.InputLPerm
 public import CFSG.CGT.PushingUpLit.BHS.TwoSixteen
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -38,12 +42,6 @@ theorem commute_of_conjPerm_eq_one {y : Y} (hy : conjPerm E hN e y = 1) (x : ↥
   simpa only [MulAut.conjNormal_apply, MulAut.one_apply] using h1
 
 end ConjPerm
-
-theorem isComponentOf_of_le {Γ : Type*} [Group Γ] {A K H : Subgroup Γ}
-    (hc : IsComponentOf A K) (hAH : A ≤ H) (hHK : H ≤ K) : IsComponentOf A H := by
-  refine ⟨hAH, ?_, hc.2.2⟩
-  have := hc.2.1.inf H
-  rwa [inf_eq_left.2 hAH, inf_eq_right.2 hHK] at this
 
 theorem isComponentOf_subgroupOf {Γ : Type*} [Group Γ] {A K H : Subgroup Γ}
     (hc : IsComponentOf A K) (hKH : K ≤ H) :
@@ -88,21 +86,13 @@ theorem two_mul_card_altOn {N : ℕ} (π : Equiv.Perm (Fin N))
   exact CFSG.OddStandard.AltStdSec.SwapPartner.two_mul_card_altFixingMoved h2
 
 theorem card_fix_add_card_support {N : ℕ} (π : Equiv.Perm (Fin N)) :
-    Fintype.card {i : Fin N // π i = i} + π.support.card = N := by
+    Fintype.card {i : Fin N // π i = i} + π.supportFinset.card = N := by
   rw [Fintype.card_subtype]
   have := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin N)))
     (fun i => π i = i)
   rw [Finset.card_univ, Fintype.card_fin] at this
   convert this using 2
   rfl
-
-theorem conj_swap {N : ℕ} (π : Equiv.Perm (Fin N)) (a b : Fin N) :
-    π * Equiv.swap a b * π⁻¹ = Equiv.swap (π a) (π b) := by
-  refine Equiv.ext fun x => ?_
-  obtain ⟨y, rfl⟩ := π.surjective x
-  show π (Equiv.swap a b (π.symm (π y))) = Equiv.swap (π a) (π b) (π y)
-  rw [Equiv.symm_apply_apply]
-  exact (π.injective.swap_apply a b y).symm
 
 theorem exists_four_group {N : ℕ} {A : Finset (Fin N)} (hA : A.card = 4) :
     ∃ E : Subgroup (Equiv.Perm (Fin N)), Nat.card E = 4 ∧ E ≤ alternatingGroup (Fin N) ∧
@@ -141,30 +131,6 @@ theorem exists_four_group {N : ℕ} {A : Finset (Fin N)} (hA : A.card = 4) :
     have := (IsKleinFour.isMulCommutative (G := alternatingGroup.kleinFour (Fin 4))).is_comm.comm
       ⟨k, hk⟩ ⟨k', hk'⟩
     exact congrArg Subtype.val this
-
-theorem map_conj_alternatingGroup {N : ℕ} (π : Equiv.Perm (Fin N)) :
-    (alternatingGroup (Fin N)).map (MulAut.conj π).toMonoidHom = alternatingGroup (Fin N) := by
-  apply le_antisymm
-  · rintro _ ⟨g, hg, rfl⟩
-    exact (alternatingGroup.normal (α := Fin N)).conj_mem g hg π
-  · intro g hg
-    refine ⟨π⁻¹ * g * π, ?_, ?_⟩
-    · have := (alternatingGroup.normal (α := Fin N)).conj_mem g hg π⁻¹
-      rwa [inv_inv] at this
-    · simp [MulAut.conj_apply, mul_assoc]
-
-theorem eq_top_of_alternatingGroup_le {N : ℕ} {K : Subgroup (Equiv.Perm (Fin N))}
-    (hK : alternatingGroup (Fin N) ≤ K) {t : Equiv.Perm (Fin N)} (ht : t ∈ K)
-    (hts : Equiv.Perm.sign t = -1) : K = ⊤ := by
-  rw [eq_top_iff]
-  intro g _
-  rcases Int.units_eq_one_or (Equiv.Perm.sign g) with hg | hg
-  · exact hK (Equiv.Perm.mem_alternatingGroup.2 hg)
-  · have h1 : g * t ∈ K := hK (Equiv.Perm.mem_alternatingGroup.2 (by
-      rw [map_mul, hg, hts]
-      decide))
-    have := K.mul_mem h1 (K.inv_mem ht)
-    rwa [mul_inv_cancel_right] at this
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 
@@ -399,10 +365,10 @@ theorem map_L_eq_altOn {N : ℕ} (f : ↥(bbH₁ G L z v) →* Equiv.Perm (Fin N
   have hR : IsPGroup 2 (Subgroup.zpowers (f z₁)) := fun r =>
     ⟨1, Subtype.ext (by
       rw [pow_one, sq, Subgroup.coe_mul, Subgroup.coe_one]
-      exact mul_self_of_mem_zpowers hσσ r.2)⟩
+      exact Semidihedral.AllPrime.qdloc_sq_of_mem_zpowers hσσ r.2)⟩
   have hc₀ : IsComponentOf L
       (bbH₁ G L z v ⊓ Subgroup.centralizer (Subgroup.zpowers z : Set (GLV V))) :=
-    isComponentOf_of_le h.setup6₀.component
+    isComponentOf_of_le_of_le h.setup6₀.component
       (le_inf CFSG.CGT.Foote82.BranchB.Hyp.L_le_H₁ (h.setup6₀.component.1.trans inf_le_right))
       (inf_le_inf_right _ h.H₁_le_H₀)
   have hc₁ := isComponentOf_map (isComponentOf_subgroupOf hc₀ inf_le_left) f hf
@@ -489,7 +455,7 @@ theorem k_eq_one {n k : ℕ} (hn : 6 ≤ n) (hk : 1 ≤ k)
   rw [hcard] at hsupp
   by_contra hk1
   obtain ⟨A, hAs, hA4⟩ := Finset.exists_subset_card_eq
-    (show 4 ≤ (χ ⟨z, CFSG.CGT.Foote82.BranchB.Hyp.z_mem_H₁⟩).support.card by omega)
+    (show 4 ≤ (χ ⟨z, CFSG.CGT.Foote82.BranchB.Hyp.z_mem_H₁⟩).supportFinset.card by omega)
   obtain ⟨E, hE4, hEA, hEfix, hEsq, hEcomm⟩ := exists_four_group hA4
   have hEL : ∀ e ∈ E, ∀ l ∈ L.subgroupOf (bbH₁ G L z v), e * χ l = χ l * e := by
     intro e he l hl
@@ -497,7 +463,7 @@ theorem k_eq_one {n k : ℕ} (hn : 6 ≤ n) (hk : 1 ≤ k)
     refine (Equiv.Perm.Disjoint.commute fun i => ?_).eq
     by_cases hi : i ∈ A
     · right
-      have hmov : χ ⟨z, CFSG.CGT.Foote82.BranchB.Hyp.z_mem_H₁⟩ i ≠ i := Equiv.Perm.mem_support.1 (hAs hi)
+      have hmov : χ ⟨z, CFSG.CGT.Foote82.BranchB.Hyp.z_mem_H₁⟩ i ≠ i := Equiv.Perm.mem_supportFinset_iff.1 (hAs hi)
       exact (mem_fixingSubgroup_iff _).1 hl'.2 i hmov
     · left
       exact hEfix e he i hi
@@ -553,8 +519,8 @@ theorem caseIData {n : ℕ} (hn : 6 ≤ n)
   have hcard := h.card_fix_eq hn χ hinj hA eL
   have hsupp := card_fix_add_card_support (χ ⟨z, CFSG.CGT.Foote82.BranchB.Hyp.z_mem_H₁⟩)
   rw [hcard] at hsupp
-  obtain ⟨a, b, hab, hσ⟩ := Equiv.Perm.card_support_eq_two.1 (show
-    (χ ⟨z, CFSG.CGT.Foote82.BranchB.Hyp.z_mem_H₁⟩).support.card = 2 by omega)
+  obtain ⟨a, b, hab, hσ⟩ := Equiv.Perm.card_supportFinset_eq_two.1 (show
+    (χ ⟨z, CFSG.CGT.Foote82.BranchB.Hyp.z_mem_H₁⟩).supportFinset.card = 2 by omega)
   have hb' : Equiv.swap 0 a b ≠ 0 := by
     intro hb0
     apply hab
@@ -571,14 +537,14 @@ theorem caseIData {n : ℕ} (hn : 6 ≤ n)
   let ψ₀ : ↥(bbH₁ G L z v) →* Equiv.Perm (Fin (n + 2)) := (MulAut.conj π).toMonoidHom.comp χ
   have hψ₀ : ∀ g, ψ₀ g = π * χ g * π⁻¹ := fun g => rfl
   have hψ₀z : ψ₀ z₁ = Equiv.swap 0 1 := by
-    rw [hψ₀, hz₁, hσ, conj_swap, hπa, hπb]
+    rw [hψ₀, hz₁, hσ, swap_conj_eq, hπa, hπb]
   have hψ₀inj : Function.Injective ψ₀ := (MulAut.conj π).injective.comp hinj
   have hψ₀A : ((bbL₀ G L v).subgroupOf (bbH₁ G L z v)).map ψ₀ =
       alternatingGroup (Fin (n + 2)) := by
     rw [← Subgroup.map_map, hA, map_conj_alternatingGroup]
   have hψ₀surj : Function.Surjective ψ₀ := by
     rw [← MonoidHom.range_eq_top]
-    refine eq_top_of_alternatingGroup_le (hψ₀A ▸ Subgroup.map_le_range ψ₀ _)
+    refine eq_top_of_alt_le_of_odd (hψ₀A ▸ Subgroup.map_le_range ψ₀ _)
       ⟨z₁, hψ₀z⟩ ?_
     rw [Equiv.Perm.sign_swap h01]
   let ψ : ↥(bbH₁ G L z v) ≃* Equiv.Perm (Fin (n + 2)) :=
@@ -603,7 +569,7 @@ theorem caseIData {n : ℕ} (hn : 6 ≤ n)
       (((Subgroup.subgroupOfEquivOfLe CFSG.CGT.Foote82.BranchB.Hyp.L₀_le_H₁).symm.trans
         (((bbL₀ G L v).subgroupOf (bbH₁ G L z v)).equivMapOfInjective χ hinj)).trans
         (MulEquiv.subgroupCongr hA))
-      (CFSG.CGT.PushingUpLit.BHS.isQuasisimple_alternatingGroup (by omega))
+      (LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.isQuasisimple_alternatingGroup (by omega))
   refine
     { le := h.H₁_le_H₀
       six_le := hn

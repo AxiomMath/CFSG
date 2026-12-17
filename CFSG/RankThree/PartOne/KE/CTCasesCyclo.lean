@@ -37,6 +37,8 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+import CFSG.Shared.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 
 public section
 
@@ -46,90 +48,31 @@ open Polynomial
 
 @[expose] def cycloIdx : List ℕ := [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 15, 20, 24, 30]
 
-theorem cyc_of_mul {n : ℕ} (hn : 0 < n) {P : ℤ[X]}
-    (hP : P * ∏ d ∈ n.properDivisors, cyclotomic d ℤ = X ^ n - 1) :
-    cyclotomic n ℤ = P := by
-  have h := prod_cyclotomic_eq_X_pow_sub_one hn ℤ
-  have hrest0 : ∏ d ∈ n.properDivisors, cyclotomic d ℤ ≠ 0 :=
-    Finset.prod_ne_zero_iff.2 fun d _ => cyclotomic_ne_zero d ℤ
-  rw [← Nat.cons_self_properDivisors hn.ne', Finset.prod_cons] at h
-  exact mul_right_cancel₀ hrest0 (h.trans hP.symm)
-
 theorem cyclotomic_int_1 : cyclotomic 1 ℤ = X - 1 := cyclotomic_one ℤ
 
 theorem cyclotomic_int_2 : cyclotomic 2 ℤ = X + 1 := cyclotomic_two ℤ
-
-theorem cyclotomic_int_3 : cyclotomic 3 ℤ = X ^ 2 + X + 1 := cyclotomic_three ℤ
-
-theorem cyclotomic_int_4 : cyclotomic 4 ℤ = X ^ 2 + 1 := by
-  refine cyc_of_mul (by norm_num) ?_
-  rw [show Nat.properDivisors 4 = {1, 2} from by decide, Finset.prod_insert (by decide),
-    Finset.prod_singleton, cyclotomic_int_1, cyclotomic_int_2]
-  ring
-
-theorem cyclotomic_int_5 : cyclotomic 5 ℤ = X ^ 4 + X ^ 3 + X ^ 2 + X + 1 := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  rw [cyclotomic_prime]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, pow_zero, pow_one]
-  ring
-
-theorem cyclotomic_int_6 : cyclotomic 6 ℤ = X ^ 2 - X + 1 := by
-  refine cyc_of_mul (by norm_num) ?_
-  rw [show Nat.properDivisors 6 = {1, 2, 3} from by decide, Finset.prod_insert (by decide),
-    Finset.prod_insert (by decide), Finset.prod_singleton, cyclotomic_int_1, cyclotomic_int_2,
-    cyclotomic_int_3]
-  ring
-
-theorem cyclotomic_int_7 : cyclotomic 7 ℤ = X ^ 6 + X ^ 5 + X ^ 4 + X ^ 3 + X ^ 2 + X + 1 := by
-  have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  rw [cyclotomic_prime]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, pow_zero, pow_one]
-  ring
 
 theorem cyclotomic_int_8 : cyclotomic 8 ℤ = X ^ 4 + 1 := by
   refine cyc_of_mul (by norm_num) ?_
   rw [show Nat.properDivisors 8 = {1, 2, 4} from by decide, Finset.prod_insert (by decide),
     Finset.prod_insert (by decide), Finset.prod_singleton, cyclotomic_int_1, cyclotomic_int_2,
-    cyclotomic_int_4]
-  ring
-
-theorem cyclotomic_int_10 : cyclotomic 10 ℤ = X ^ 4 - X ^ 3 + X ^ 2 - X + 1 := by
-  refine cyc_of_mul (by norm_num) ?_
-  rw [show Nat.properDivisors 10 = {1, 2, 5} from by decide, Finset.prod_insert (by decide),
-    Finset.prod_insert (by decide), Finset.prod_singleton, cyclotomic_int_1, cyclotomic_int_2,
-    cyclotomic_int_5]
+    LieType.SeitzGeneration.cyclotomic_four_eq]
   ring
 
 theorem cyclotomic_int_12 : cyclotomic 12 ℤ = X ^ 4 - X ^ 2 + 1 := by
   refine cyc_of_mul (by norm_num) ?_
   rw [show Nat.properDivisors 12 = {1, 2, 3, 4, 6} from by decide, Finset.prod_insert (by decide),
     Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_insert (by decide),
-    Finset.prod_singleton, cyclotomic_int_1, cyclotomic_int_2, cyclotomic_int_3, cyclotomic_int_4,
-    cyclotomic_int_6]
-  ring
-
-theorem cyclotomic_int_14 :
-    cyclotomic 14 ℤ = X ^ 6 - X ^ 5 + X ^ 4 - X ^ 3 + X ^ 2 - X + 1 := by
-  refine cyc_of_mul (by norm_num) ?_
-  rw [show Nat.properDivisors 14 = {1, 2, 7} from by decide, Finset.prod_insert (by decide),
-    Finset.prod_insert (by decide), Finset.prod_singleton, cyclotomic_int_1, cyclotomic_int_2,
-    cyclotomic_int_7]
-  ring
-
-theorem cyclotomic_int_15 :
-    cyclotomic 15 ℤ = X ^ 8 - X ^ 7 + X ^ 5 - X ^ 4 + X ^ 3 - X + 1 := by
-  refine cyc_of_mul (by norm_num) ?_
-  rw [show Nat.properDivisors 15 = {1, 3, 5} from by decide, Finset.prod_insert (by decide),
-    Finset.prod_insert (by decide), Finset.prod_singleton, cyclotomic_int_1, cyclotomic_int_3,
-    cyclotomic_int_5]
+    Finset.prod_singleton, cyclotomic_int_1, cyclotomic_int_2, cyclotomic_three_eq, LieType.SeitzGeneration.cyclotomic_four_eq,
+    LieType.SeitzGeneration.cyclotomic_six_eq]
   ring
 
 theorem cyclotomic_int_20 : cyclotomic 20 ℤ = X ^ 8 - X ^ 6 + X ^ 4 - X ^ 2 + 1 := by
   refine cyc_of_mul (by norm_num) ?_
   rw [show Nat.properDivisors 20 = {1, 2, 4, 5, 10} from by decide, Finset.prod_insert (by decide),
     Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_insert (by decide),
-    Finset.prod_singleton, cyclotomic_int_1, cyclotomic_int_2, cyclotomic_int_4, cyclotomic_int_5,
-    cyclotomic_int_10]
+    Finset.prod_singleton, cyclotomic_int_1, cyclotomic_int_2, LieType.SeitzGeneration.cyclotomic_four_eq, cyclotomic_five_eq,
+    LieType.SeitzGeneration.cyclotomic_ten_eq]
   ring
 
 theorem cyclotomic_int_24 : cyclotomic 24 ℤ = X ^ 8 - X ^ 4 + 1 := by
@@ -137,8 +80,8 @@ theorem cyclotomic_int_24 : cyclotomic 24 ℤ = X ^ 8 - X ^ 4 + 1 := by
   rw [show Nat.properDivisors 24 = {1, 2, 3, 4, 6, 8, 12} from by decide,
     Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_insert (by decide),
     Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_insert (by decide),
-    Finset.prod_singleton, cyclotomic_int_1, cyclotomic_int_2, cyclotomic_int_3, cyclotomic_int_4,
-    cyclotomic_int_6, cyclotomic_int_8, cyclotomic_int_12]
+    Finset.prod_singleton, cyclotomic_int_1, cyclotomic_int_2, cyclotomic_three_eq, LieType.SeitzGeneration.cyclotomic_four_eq,
+    LieType.SeitzGeneration.cyclotomic_six_eq, cyclotomic_int_8, cyclotomic_int_12]
   ring
 
 theorem cyclotomic_int_30 :
@@ -147,8 +90,8 @@ theorem cyclotomic_int_30 :
   rw [show Nat.properDivisors 30 = {1, 2, 3, 5, 6, 10, 15} from by decide,
     Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_insert (by decide),
     Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_insert (by decide),
-    Finset.prod_singleton, cyclotomic_int_1, cyclotomic_int_2, cyclotomic_int_3, cyclotomic_int_5,
-    cyclotomic_int_6, cyclotomic_int_10, cyclotomic_int_15]
+    Finset.prod_singleton, cyclotomic_int_1, cyclotomic_int_2, cyclotomic_three_eq, cyclotomic_five_eq,
+    LieType.SeitzGeneration.cyclotomic_six_eq, LieType.SeitzGeneration.cyclotomic_ten_eq, LieType.SeitzGeneration.cyclotomic_fifteen_eq]
   ring
 
 theorem orderOf_eq_of_dvd_cyclotomic {p e q : ℕ} (hp : p.Prime) (hpe : ¬ p ∣ e)

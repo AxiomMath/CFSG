@@ -48,11 +48,6 @@ section Weyl
 
 variable {K : Type} [Field K] [CharP K 2]
 
-theorem reflection_eq_reflect (τ : Tag) (i : Fin τ.rank) (β : Fin τ.rank → ℤ) :
-    CFSG.LieType.RootSystem.reflection τ.cartan i β = reflect τ i β := by
-  rw [CFSG.LieType.RootSystem.reflection_apply]
-  rfl
-
 theorem weylElement_conj_xPar_charTwo {τ : Tag} (i : Fin τ.rank) {β : Fin τ.rank → ℤ}
     (hβ : IsRoot τ β) (c : K) :
     CFSG.LieType.Chevalley.weylElement τ K i * xPar (rootOperatorFamily τ) β c *
@@ -61,7 +56,7 @@ theorem weylElement_conj_xPar_charTwo {τ : Tag} (i : Fin τ.rank) {β : Fin τ.
   obtain ⟨ε, hε, h⟩ := weylElement_xPar_conj (F := rootOperatorFamily τ) (K := K) i hβ
   have h1 := h 1 c
   rw [weylElement_xPar, torusElement_one_eq, one_mul] at h1
-  rw [h1, reflection_eq_reflect]
+  rw [h1, LieType.Chevalley.reflection_cartan]
   congr 1
   have hε1 : (ε : K) = 1 := by
     rcases hε with rfl | rfl

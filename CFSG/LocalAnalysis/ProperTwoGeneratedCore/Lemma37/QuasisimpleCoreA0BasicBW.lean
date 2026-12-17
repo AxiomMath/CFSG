@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreS14Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,12 +21,6 @@ theorem exists_mul_of_index_eq_relIndex {G : Type*} [Group G] [Finite G] {Y C : 
   rw [Subgroup.quotientSubgroupOfEmbeddingOfLE_apply_mk, QuotientGroup.eq] at hq
   refine ⟨c, c.2, (c : G)⁻¹ * g, ?_, by group⟩
   simpa [Subgroup.mem_subgroupOf] using hq
-
-theorem odd_orderOf_of_mem {G : Type*} [Group G] {O : Subgroup G} (hO : Odd (Nat.card O))
-    {o : G} (ho : o ∈ O) : Odd (orderOf o) := by
-  have hdvd : orderOf (⟨o, ho⟩ : O) ∣ Nat.card O := orderOf_dvd_natCard _
-  rw [Subgroup.orderOf_mk] at hdvd
-  exact Odd.of_dvd_nat hO hdvd
 
 variable {J : Type} [Group J] [Finite J] {Q : Sylow 2 J} {B : Subgroup J}
 
@@ -106,7 +102,7 @@ theorem exists_mul_eq_of_centralizer_le (h : Setting J Q B) {O : Subgroup J}
         _ = π g * π n := by group
     rw [hY, Subgroup.mem_subgroupOf, ← hny]
     exact Subgroup.mem_map_of_mem π (hgC n hn
-      (h.mul_comm_of_odd (odd_orderOf_of_mem hodd hn) ((commute_mk_iff n g).mp h2)))
+      (h.mul_comm_of_odd (ABGTheoremB.odd_orderOf_of_mem hodd hn) ((commute_mk_iff n g).mp h2)))
   let _ : Fintype A := Fintype.ofFinite A
   set x₀ : A := ⟨π a * π b, (hAmem _).mpr (Or.inl rfl)⟩ with hx₀
   have hx₀1 : x₀ ≠ 1 := fun h1 => hab1 (by
@@ -145,7 +141,7 @@ theorem exists_mul_eq_of_centralizer_le (h : Setting J Q B) {O : Subgroup J}
             rw [show (x₀ : J ⧸ Subgroup.center J) = π a * π b from rfl] at h1
             rw [h1]
         _ = π a * π b * π c := by group
-    exact h.mul_comm_of_odd (odd_orderOf_of_mem hodd hcO) ((commute_mk_iff c (a * b)).mp h2)
+    exact h.mul_comm_of_odd (ABGTheoremB.odd_orderOf_of_mem hodd hcO) ((commute_mk_iff c (a * b)).mp h2)
   have hyB : y ∈ B := by
     have h1 := hyb
     rw [hY, Subgroup.mem_subgroupOf, ← hy] at h1
@@ -160,7 +156,7 @@ theorem exists_mul_eq_of_centralizer_le (h : Setting J Q B) {O : Subgroup J}
     rcases h.mem_center_iff.mp hζ with h1 | h1
     · exact h1
     · exfalso
-      have h2 := odd_orderOf_of_mem hodd hζO
+      have h2 := ABGTheoremB.odd_orderOf_of_mem hodd hζO
       rw [h1, h.orderOf_centralElt] at h2
       exact absurd h2 (by decide)
   have hoinv : o⁻¹ = c * y := by
@@ -235,7 +231,7 @@ theorem eq_of_commute_of_odd (h : Setting J Q B) {c : J} (hcB : c ∈ B)
     h.exists_mem_not_mem_commute hodd hOB haB hbB haa hbb ha hb hab hne (hXO haX) (hXO hbX)
   have hanti :=
     h.mul_eq_central_mul_of_odd hodd hOB haB hbB haa hbb ha hb hab hne (hXO haX) (hXO hbX)
-  have hoc : o * c = c * o := h.mul_comm_of_odd (odd_orderOf_of_mem hodd hoO)
+  have hoc : o * c = c * o := h.mul_comm_of_odd (ABGTheoremB.odd_orderOf_of_mem hodd hoO)
     ((h.mem_normalizer_zpowers_iff hcc).mp (hOX hoO))
   have hww : a * b * (a * b) = centralElt J := by
     calc a * b * (a * b) = a * b * a * b := by group

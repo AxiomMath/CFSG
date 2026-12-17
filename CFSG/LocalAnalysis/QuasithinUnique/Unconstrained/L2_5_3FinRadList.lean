@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3FinRad
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3FinRadListCheck
 public import CFSG.Sporadic.Schreier.Enumeration
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -62,7 +63,7 @@ theorem radData_of_listModel (M : ListModel X ι) (hsimple : IsSimpleGroup X) {m
     have hxpow : lpow M.mul M.one (M.enc x) m = M.one := by
       rw [← M.enc_pow, hxm, M.enc_one]
     obtain ⟨h1, -⟩ := hodd (M.enc x) (M.enc_mem x) (hone_ne x hx1) hxpow
-    have hu4' : u ^ 4 = 1 := by rw [pow_four_eq']; exact hu4
+    have hu4' : u ^ 4 = 1 := by rw [pow_four_eq_mul]; exact hu4
     have hu2' : u ^ 2 ≠ 1 := by rw [pow_two]; exact hu2
     have hmemu : M.enc u ∈ ord4 := (hord4 _).2 ⟨M.enc_mem u, by
       rw [← M.enc_pow, hu4', M.enc_one], by

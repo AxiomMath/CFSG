@@ -35,7 +35,7 @@ omit [Finite G] in
 theorem conj_mem_stab_of_fix {H M : Subgroup G} (y : ↥(H ⊔ M)) {x : Geo H M} {t : G}
     (hyx : y • x = x) (ht : t ∈ stab x) : (y : G) * t * (y : G)⁻¹ ∈ stab x := by
   have h1 : (y : G) * t * (y : G)⁻¹ ∈ stab (y • x) := by
-    rw [stab_smul]; exact mem_conjSub_of_mem' ht
+    rw [stab_smul]; exact Stellmacher.S29.S29Step7.mul_mul_inv_mem_conjSub ht
   rwa [hyx] at h1
 
 theorem t2_dist_ne_five (F : Frame L1 L2 S D X)
@@ -97,7 +97,7 @@ theorem t2_dist_ne_five (F : Frame L1 L2 S D X)
     (hA.Qv_le_stab_of_mem_nbrs hμ).trans (le_normalizer_pCoreOf 2 (stab μ))
   have hQs : ∀ δ : Geo (P1 L1 L2 S) (P2 L1 L2 S), Qv δ ≤ stab δ := fun δ => pCoreOf_le 2 (stab δ)
   have hNy : (Qv v2 ⊓ Qv v3) ≤ Subgroup.normalizer ((Qv v2 ⊓ Qv v1 : Subgroup G) : Set G) := by
-    refine le_normalizer_inf (inf_le_left.trans ?_) (inf_le_left.trans ?_)
+    refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (inf_le_left.trans ?_) (inf_le_left.trans ?_)
     · exact (hQs v2).trans (le_normalizer_pCoreOf 2 (stab v2))
     · exact hQN (show v1 ∈ nbrs v2 from h1)
   obtain ⟨a, ha, b, hb, hab⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hNy).mp (hsup hqQ)
@@ -117,7 +117,7 @@ theorem t2_dist_ne_five (F : Frame L1 L2 S D X)
   have ht'α : (a : G) * t * (a : G)⁻¹ ∈ stab α := conj_mem_stab_of_fix ya hyaα htα
   have ht'w : (a : G) * t * (a : G)⁻¹ ∈ stab v4 := by
     have h1' : (a : G) * t * (a : G)⁻¹ ∈ stab (ya • w) := by
-      rw [stab_smul]; exact mem_conjSub_of_mem' hwt
+      rw [stab_smul]; exact Stellmacher.S29.S29Step7.mul_mul_inv_mem_conjSub hwt
     rwa [hyaw] at h1'
   have ht'3 : ((a : G) * t * (a : G)⁻¹) ^ 3 = 1 := by rw [conj_pow, ht3]; group
   have ht'1 : (a : G) * t * (a : G)⁻¹ ≠ 1 := by

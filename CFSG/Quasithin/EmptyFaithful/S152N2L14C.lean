@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S152FinSmall
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -20,7 +21,7 @@ theorem card_of_isSmallGroup152 {X : Type*} [Group X] (hX : IsSmallGroup152 X) :
     rw [Nat.card_congr e.toEquiv, DihedralGroup.nat_card]
   · right; right
     rw [Nat.card_congr e.toEquiv]
-    exact card_sz_zero_eq_twenty
+    exact CFSG.Quasithin.card_sz_zero
 
 theorem isSolvable_of_card_six_or_ten {X : Type*} [Group X] [Finite X]
     (h : Nat.card X = 6 ∨ Nat.card X = 10) : Group.IsSolvable X := by
@@ -152,9 +153,6 @@ theorem pCore_two_eq_bot_of_equiv {X D : Type*} [Group X] [Finite X] [Group D] (
     apply hg1
     rw [← key, h', map_one]
 
-theorem S3_invol : ∀ x : Equiv.Perm (Fin 3), x * x = 1 → x ≠ 1 →
-    ∃ g : Equiv.Perm (Fin 3), (x * (g * x * g⁻¹)) ^ 3 = 1 ∧ x * (g * x * g⁻¹) ≠ 1 := by decide +kernel
-
 theorem D5_invol : ∀ x : DihedralGroup 5, x * x = 1 → x ≠ 1 →
     ∃ g : DihedralGroup 5, (x * (g * x * g⁻¹)) ^ 5 = 1 ∧ x * (g * x * g⁻¹) ≠ 1 := by decide +kernel
 
@@ -178,7 +176,7 @@ theorem pCore_eq_bot_of_sz {X : Type*} [Group X] (e : X ≃* ↥(CFSG.Open.Sz 0)
 theorem pCore_eq_bot_of_isSmallGroup152 {X : Type*} [Group X] [Finite X] (hX : IsSmallGroup152 X) :
     CFSG.Open.pCore 2 X = ⊥ := by
   rcases hX with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
-  · exact pCore_two_eq_bot_of_equiv e Nat.prime_three (by norm_num) S3_invol
+  · exact pCore_two_eq_bot_of_equiv e Nat.prime_three (by norm_num) perm_three_exists_conj_mul
   · exact pCore_two_eq_bot_of_equiv e Nat.prime_five (by norm_num) D5_invol
   · exact pCore_eq_bot_of_sz e
 
@@ -189,16 +187,6 @@ theorem pCore_eq_bot_of_equiv_D33 {X : Type*} [Group X] [Finite X]
 theorem card_of_equiv_D33 {X : Type*} [Group X] (e : X ≃* DihedralGroup 3 × DihedralGroup 3) :
     Nat.card X = 36 := by
   rw [Nat.card_congr e.toEquiv, Nat.card_prod, DihedralGroup.nat_card]
-
-theorem eq_or_eq_of_relIndex_prime {Γ : Type*} [Group Γ] {A B C : Subgroup Γ} (hAB : A ≤ B)
-    (hBC : B ≤ C) (hp : (A.relIndex C).Prime) : B = A ∨ B = C := by
-  have h := Subgroup.relIndex_mul_relIndex A B C hAB hBC
-  rw [← h] at hp
-  rcases Nat.prime_mul_iff.mp hp with ⟨-, h1⟩ | ⟨-, h1⟩
-  · right
-    exact le_antisymm hBC (Subgroup.relIndex_eq_one.mp h1)
-  · left
-    exact le_antisymm (Subgroup.relIndex_eq_one.mp h1) hAB
 
 end S152N2
 

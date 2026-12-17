@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockDefs
 public import CFSG.HardMathSupport.Cooperstein.Transport
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 

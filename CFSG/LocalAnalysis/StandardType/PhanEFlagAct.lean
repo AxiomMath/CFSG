@@ -17,14 +17,14 @@ theorem glLin_apply (g : GL (Fin n) K) (v : Fin n → K) :
     glLin g v = (g : Matrix (Fin n) (Fin n) K).mulVec v := by
   simp [glLin]
 
-private theorem q2cFAc_glLin_mul (g h : GL (Fin n) K) :
+public theorem q2cFAc_glLin_mul (g h : GL (Fin n) K) :
     glLin (g * h) = (glLin h).trans (glLin g) := by
   ext v
   rw [glLin_apply, LinearEquiv.trans_apply, glLin_apply, glLin_apply,
     Matrix.GeneralLinearGroup.coe_mul]
   rw [Matrix.mulVec_mulVec]
 
-private theorem q2cFAc_glLin_one :
+public theorem q2cFAc_glLin_one :
     glLin (1 : GL (Fin n) K) = LinearEquiv.refl K (Fin n → K) := by
   ext v
   rw [glLin_apply]
@@ -171,3 +171,22 @@ theorem flagMap_image_refSet (e : (Fin n → K) ≃ₗ[K] (Fin n → K))
     rwa [LinearEquiv.symm_symm] at h
 
 end CFSG.ClassicalInvolution.Phan.PhanE.Flag
+
+end
+
+namespace CFSG.ClassicalInvolution.Phan.PhanE.Res
+open Matrix
+open CFSG.ClassicalInvolution.Phan.PhanE
+open CFSG.ClassicalInvolution.Phan.PhanE.Flag
+open scoped commutatorElement
+
+public theorem hmbSM_glLin_inv {F : Type} [Field F] {n : ℕ} (g : GL (Fin n) F) :
+    glLin g⁻¹ = (glLin g).symm := by
+  apply LinearEquiv.ext
+  intro v
+  apply (glLin g).injective
+  rw [LinearEquiv.apply_symm_apply, glLin_apply, glLin_apply, Matrix.mulVec_mulVec,
+    ← Matrix.GeneralLinearGroup.coe_mul, mul_inv_cancel,
+    Matrix.GeneralLinearGroup.coe_one, Matrix.one_mulVec]
+
+end CFSG.ClassicalInvolution.Phan.PhanE.Res

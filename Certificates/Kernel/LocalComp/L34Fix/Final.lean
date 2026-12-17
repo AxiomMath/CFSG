@@ -6,6 +6,8 @@ public import CFSG.Certificates.Kernel.L34DWordSound
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 import CFSG.Certificates.Kernel.L34KSnd.Tab
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -19,21 +21,6 @@ open CFSG.ComponentClassification.PSL3Four CertificateChecks.KernelLC.L34Cert
 open CFSG.AGLEmbedding.KFactProofs.CoverThree.SL3FourGen
 open CFSG.KLie.CT (andB orB notB)
 
-theorem lt_of_blt {a b : Nat} (h : Nat.blt a b = true) : a < b := Nat.le_of_ble_eq_true h
-
-theorem exists_of_notB_allN {n : Nat} {f : Nat → Bool} (h : notB (allN n f) = true) :
-    ∃ k < n, f k = false := by
-  rw [notB_iff] at h
-  by_contra hc
-  push Not at hc
-  have : allN n f = true := CFSG.KS.Raw.Orb.allN_iff.2 fun k hk => by
-    have := hc k hk
-    cases e : f k
-    · exact absurd e this
-    · rfl
-  rw [this] at h
-  exact absurd h (by decide)
-
 theorem encR : Enumerates R (pts 42 6 241920 L34R.T).toList := by
   have h := enumerates_R
   rwa [enumR, hR.1] at h
@@ -46,7 +33,7 @@ theorem elt_of {H : Subgroup (Equiv.Perm (Fin 42))} {N : Nat} {T : Nat → Nat}
     (hE : Enumerates H (pts 42 6 N T).toList) {i : Nat} (hi : i < N) :
     ∃ g ∈ H, TabRep (unpack 42 6 (T i)) g := by
   obtain ⟨g, hg, hr⟩ := hE.sound _ (getElem!_mem (by rw [size_pts]; exact hi))
-  rw [pts_get' hi] at hr
+  rw [CFSG.KC.L34Inv.pts_get' hi] at hr
   exact ⟨g, hg, hr⟩
 
 theorem pos_of {H : Subgroup (Equiv.Perm (Fin 42))} {N : Nat} {T : Nat → Nat}
@@ -55,14 +42,14 @@ theorem pos_of {H : Subgroup (Equiv.Perm (Fin 42))} {N : Nat} {T : Nat → Nat}
   obtain ⟨t, ht, hr⟩ := hE.complete g hg
   obtain ⟨i, hi, rfl⟩ := exists_getElem!_of_mem ht
   rw [size_pts] at hi
-  rw [pts_get' hi] at hr
+  rw [CFSG.KC.L34Inv.pts_get' hi] at hr
   exact ⟨i, hi, hr⟩
 
 theorem gen_of {H : Subgroup (Equiv.Perm (Fin 42))} {N : Nat} {T : Nat → Nat}
     (hE : Enumerates H (pts 42 6 N T).toList) {i X : Nat} (hi : Nat.blt i N = true)
     (h : Nat.beq (T i) X = true) : ∃ g ∈ H, TabRep (unpack 42 6 X) g := by
   rw [← Nat.eq_of_beq_eq_true h]
-  exact elt_of hE (lt_of_blt hi)
+  exact elt_of hE (CFSG.lt_of_blt hi)
 
 theorem hpH : ∀ i < 27, penumPtK 42 6 (mask 6) (42 * 6) false L34FH.G L34FH.GI 2 27 L34FH.T
     L34FH.PL L34FH.POS L34FH.SRT L34FH.SRI i = true := fun i hi =>
@@ -107,8 +94,8 @@ theorem kR' : (∀ n < 10, Nat.blt (L34FW.RI.getD n 0) 241920 = true) ∧
     ∀ k < 4, ∀ j < 2,
       Nat.beq (L34R.T (L34FW.RI.getD (Nat.add (Nat.add (Nat.mul 2 k) j) 2) 0)) (L34FM.G k j) =
         true := by
-  obtain ⟨h1, h⟩ := andB_iff.1 kR
-  obtain ⟨h2, h3⟩ := andB_iff.1 h
+  obtain ⟨h1, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 kR
+  obtain ⟨h2, h3⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   exact ⟨CFSG.KS.Raw.Orb.allN_iff.1 h1, CFSG.KS.Raw.Orb.allN_iff.1 h2,
     fun k hk => CFSG.KS.Raw.Orb.allN_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 h3 k hk)⟩
 
@@ -141,31 +128,31 @@ theorem fix_gen {kk : Nat} (hkk : kk < 3) :
     Subgroup.closure {s | s ∈ S ∧ ∃ r ∈ Subgroup.closure (Ms (Nat.succ kk)), r ≠ 1 ∧
       r * s * r⁻¹ = s} = S := by
   set F := {s | s ∈ S ∧ ∃ r ∈ Subgroup.closure (Ms (Nat.succ kk)), r ≠ 1 ∧ r * s * r⁻¹ = s}
-  obtain ⟨h1, h2⟩ := andB_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 kFix kk hkk)
+  obtain ⟨h1, h2⟩ := CFSG.KC.SortTree.andB_true_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 kFix kk hkk)
   have hM := encMs (k := Nat.succ kk) (by omega)
   have hA : ∀ j < 2, canonK 42 6 (mask 6) (42 * 6) (L34FW.A (Nat.succ kk) j) = true ∧
       ∃ a ∈ Subgroup.closure F, TabRep (unpack 42 6 (L34FW.A (Nat.succ kk) j)) a := by
     intro j hj
-    obtain ⟨b1, h⟩ := andB_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 h1 j hj)
-    obtain ⟨b2, h⟩ := andB_iff.1 h
-    obtain ⟨hne, hc⟩ := andB_iff.1 h
+    obtain ⟨b1, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 h1 j hj)
+    obtain ⟨b2, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+    obtain ⟨hne, hc⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
     have eA : L34FW.A (Nat.succ kk) j =
         L34S.T (L34FW.FI.getD (Nat.add (Nat.mul 2 kk) j) 0) := rfl
     have cs : canonK 42 6 (mask 6) (42 * 6) (L34FW.A (Nat.succ kk) j) = true := by
       rw [eA]
-      exact pinS.canon _ (lt_of_blt b1)
-    obtain ⟨s, hsS, hs⟩ := elt_of encS (lt_of_blt b1)
+      exact pinS.canon _ (CFSG.lt_of_blt b1)
+    obtain ⟨s, hsS, hs⟩ := elt_of encS (CFSG.lt_of_blt b1)
     rw [← eA] at hs
-    have hq := lt_of_blt b2
+    have hq := CFSG.lt_of_blt b2
     obtain ⟨r, hrM, hr⟩ := elt_of hM hq
     have cr := (mrec (Nat.succ kk) (by omega)).2.2 _ hq
     refine ⟨cs, s, Subgroup.subset_closure ⟨hsS, r, hrM, fun hr1 => ?_, ?_⟩, hs⟩
     · rw [hr1] at hr
       have e : unpack 42 6 (L34FM.T (Nat.succ kk) (L34FW.FQ.getD (Nat.add (Nat.mul 2 kk) j) 0)) =
           unpack 42 6 (pidn 42 6) := by
-        rw [← idTab_unpack' hsz42]
+        rw [← PEnum.idTab_unpack hsz42]
         exact hr.tab_eq TabRep.idTab
-      rw [unpack_inj' cr (canon_pidn hsz42) e, notB_iff, Nat.beq_refl] at hne
+      rw [unpack_inj' cr (canon_pidn hsz42) e, CFSG.KC.U45.notB45, Nat.beq_refl] at hne
       exact absurd hne (by decide)
     · have hsr : s * r = r * s := ((hs.comp hr).eq_iff (hr.comp hs)).1 ((commPt_iff cs cr).1 hc)
       calc r * s * r⁻¹ = s * r * r⁻¹ := by rw [hsr]
@@ -204,7 +191,7 @@ theorem facts9695 : ∃ (H₀ : Subgroup (Equiv.Perm (Fin 42))) (M : Fin 4 → S
       (commPt_iff (penumPt_canon ci) (penumPt_canon cj)).2 (((hui.comp hvj).eq_iff
         (hvj.comp hui)).2 huv)
     have h := CFSG.KS.Raw.Orb.allN_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 kPair i hi) j hj
-    rw [orB_iff, notB_iff, hc] at h
+    rw [CFSG.Sporadic.Co1.Module.Odd.orB73, CFSG.KC.U45.notB45, hc] at h
     rcases h with h | h
     · exact absurd h (by decide)
     obtain ⟨k, hk, hk'⟩ := exists_of_notB_allN h
@@ -213,7 +200,7 @@ theorem facts9695 : ∃ (H₀ : Subgroup (Equiv.Perm (Fin 42))) (M : Fin 4 → S
       · rw [e] at hk'
         exact absurd hk' (by decide)
       · rfl
-    obtain ⟨m1, m2⟩ := andB_iff.1 hk2
+    obtain ⟨m1, m2⟩ := CFSG.KC.SortTree.andB_true_iff.1 hk2
     have mem : ∀ {x : Nat} {g : Equiv.Perm (Fin 42)}, TabRep (unpack 42 6 x) g →
         memM k x = true → g ∈ Subgroup.closure (Ms k) := by
       intro x g hg hm
@@ -232,7 +219,7 @@ theorem facts9695 : ∃ (H₀ : Subgroup (Equiv.Perm (Fin 42))) (M : Fin 4 → S
     change j < (mGens[0]!).size at hj
     change TabRep (mGens[0]!)[j]! x at hx
     have hj2 : j < 2 := by rw [(mrec 0 (by decide)).1.1] at hj; exact hj
-    obtain ⟨b, h⟩ := andB_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 kS j hj2)
+    obtain ⟨b, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 kS j hj2)
     obtain ⟨g, hgS, hgr⟩ := gen_of encS b h
     rw [← ((mrec 0 (by decide)).1.2 j hj2).1] at hgr
     rw [hx.perm_eq hgr]

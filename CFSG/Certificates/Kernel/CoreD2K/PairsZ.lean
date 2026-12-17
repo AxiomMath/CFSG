@@ -3,6 +3,8 @@ module
 
 public import Certificates.Data.Kernel.CoreD2K.PairsZ
 public import CFSG.Certificates.Kernel.CoreD2K.Pairs
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -12,12 +14,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.PEnum CFSG.KS.MaxD2 C
 open CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four CFSG.AGLEmbedding.FusD2
   CFSG.AGLEmbedding.CoreD2 CFSG.Open Certificates.CoreD2Perm
 open scoped Pointwise
-
-theorem card_sup_le_of_le_normalizer {X : Type*} [Group X] {H K : Subgroup X}
-    (h : H ≤ Subgroup.normalizer (K : Set X)) : Nat.card ↥(H ⊔ K) ≤ Nat.card H * Nat.card K := by
-  have e := Subgroup.coe_mul_of_left_le_normalizer_right H K h
-  calc Nat.card ↥(H ⊔ K) = Nat.card ((H : Set X) * (K : Set X)) := by rw [← e]; rfl
-    _ ≤ _ := Set.natCard_mul_le
 
 theorem card_zpowers_le {X : Type*} [Group X] {p : ℕ} (hp : 0 < p) {x : X} (hx : x ^ p = 1) :
     Nat.card (Subgroup.zpowers x) ≤ p := by
@@ -38,7 +34,7 @@ theorem card_closure_three_le {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : 0
     · exact Subgroup.mem_sup_right (Subgroup.mem_zpowers y)
   have hz02 : Subgroup.zpowers e₀ ≤
       Subgroup.normalizer ((Subgroup.zpowers e₂ : Subgroup X) : Set X) :=
-    Subgroup.zpowers_le.2 (mem_normalizer_zpowers_of_mul_eq (α := 1) (by rw [pow_one]; exact h02))
+    Subgroup.zpowers_le.2 (mem_normalizer_zpowers_of_mul_eq (e := 1) (by rw [pow_one]; exact h02))
   have hNc : Nat.card N ≤ p * p :=
     (Subgroup.card_le_of_le hN02).trans ((card_sup_le_of_le_normalizer hz02).trans
       (Nat.mul_le_mul (card_zpowers_le hp h0) (card_zpowers_le hp h2)))

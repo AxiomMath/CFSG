@@ -5,6 +5,7 @@ import CFSG.ClassicalGroups.Orthogonal.NormClass.ThreeReflections
 import CFSG.ClassicalGroups.Orthogonal.Represents
 import CFSG.LieType.Universal.SpinOmega.Reflections
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -23,9 +24,9 @@ theorem polarNondegOn_span_pair_of_sq_ne {a b : V}
   have hb : b ∈ Submodule.span K ({a, b} : Set V) := Submodule.subset_span (by simp)
   have hxa := hxorth a ha
   have hxb := hxorth b hb
-  rw [polar_add_left, polar_smul_left_eq, polar_smul_left_eq, polar_self_eq_two_mul,
+  rw [polar_add_left, polar_smul_left_eq, polar_smul_left_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq,
     polar_comm] at hxa
-  rw [polar_add_left, polar_smul_left_eq, polar_smul_left_eq, polar_self_eq_two_mul] at hxb
+  rw [polar_add_left, polar_smul_left_eq, polar_smul_left_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq] at hxb
   have hs : s = 0 := by
     have h : s * (4 * Q a * Q b - polar Q a b ^ 2) = 0 := by
       linear_combination (2 * Q b) * hxa - polar Q a b * hxb
@@ -53,7 +54,7 @@ theorem finrank_span_pair_of_sq_ne {a b : V}
     intro c hc
     apply hab
     rw [show b = c • a from hc.symm, map_smul_eq_sq, polar_smul_right_eq,
-      polar_self_eq_two_mul]
+      HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
     ring
   have hlin : LinearIndependent K ![a, b] := (LinearIndependent.pair_iff' ha0).mpr hbspan
   have hrange : Set.range (![a, b] : Fin 2 → V) = ({a, b} : Set V) := by
@@ -84,7 +85,7 @@ private theorem reflect_mul_reflect_eq_sq_of_map_sub_ne_zero {a b : V} (hab : Q 
     rw [sub_eq_add_neg, QuadraticMap.map_add Q, QuadraticMap.map_neg, polar_neg_right]
     ring
   have hpola : polar Q (a - b) a = Q (a - b) := by
-    rw [polar_sub_left, polar_self_eq_two_mul, polar_comm, hqsub, hab]
+    rw [polar_sub_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, polar_comm, hqsub, hab]
     ring
   have hconjw : reflect Q (a - b) * reflect Q a * reflect Q (a - b) = reflect Q b := by
     have h := reflect_conj (reflect_mem_orthogonalGroup Q (a - b)) a

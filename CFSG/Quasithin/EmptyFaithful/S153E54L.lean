@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E54K
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -94,11 +95,6 @@ omit [Finite G] in
 theorem Four54.swap {g : G} {s₁ s₂ : ℕ} (h : Four54 T Mc M V₁ N₁ N₂ g s₁ s₂) :
     Four54 T Mc M V₁ N₂ N₁ g s₂ s₁ :=
   ⟨by rw [sup_comm]; exact h.sup, by rw [inf_comm]; exact h.inf, h.cent₂, h.cent₁, h.nat₂, h.nat₁⟩
-
-omit [Finite G] in
-theorem comm_inv_eq' (x u : G) : x * u * x⁻¹ * u⁻¹ = (⁅u, x⁆)⁻¹ := by
-  simp only [commutatorElement_def]
-  group
 
 theorem Sa_eq_centralizerMod (cx : Ctx15350 T Mc M V₁ V₂ t) {M₁ M₂ Sa Sb : Subgroup G}
     {s₁ s₂ : ℕ} (o : G26Out54 T Mc M V₁ M₁ M₂ Sa Sb s₁ s₂) :

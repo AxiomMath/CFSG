@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAlternatingExcl
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorQuaternion
 public import CFSG.LieType.Chevalley.RankOneGaussian
 public import CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_6
 
 public noncomputable section
 
@@ -22,14 +28,6 @@ open CFSG Subgroup CFSG.Blueprint CFSG.Assembly.LowTwoRank
 theorem smallSource_iff {A : Type} [Group A] (L : Subgroup A) : SmallSource L ↔ SmallType L :=
   Iff.rfl
 
-theorem statedClassicalModel_of_lieModel_psl {X : Type} [Group X] {n p f : ℕ}
-    (h : LieModel X .PSL n p f) : StatedClassicalModel X .PSL n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-
-theorem lieModel_psl_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {n p f : ℕ}
-    (h : LieModel X .PSL n p f) : LieModel Y .PSL n p f :=
-  CFSG.Blueprint.LieModel.of_mulEquiv e h
-
 @[expose] def centralQuotientCongr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) :
     X ⧸ center X ≃* Y ⧸ center Y :=
   QuotientGroup.congr (center X) (center Y) e (Subgroup.map_center_eq e)
@@ -39,10 +37,10 @@ theorem smallType_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (h : 
   have hZ : Nat.card (center X) = Nat.card (center Y) :=
     Nat.card_congr (Subgroup.centerCongr e).toEquiv
   rcases h with ⟨p, f, hp, hp2, hf, h5, hm, hodd⟩ | ⟨⟨e7⟩, hodd⟩ | h34
-  · exact Or.inl ⟨p, f, hp, hp2, hf, h5, lieModel_psl_of_equiv (centralQuotientCongr e) hm,
+  · exact Or.inl ⟨p, f, hp, hp2, hf, h5, OddStandard.ONanRec.lieModel_PSL_of_mulEquiv (centralQuotientCongr e) hm,
       hZ ▸ hodd⟩
   · exact Or.inr (Or.inl ⟨⟨(centralQuotientCongr e).symm.trans e7⟩, hZ ▸ hodd⟩)
-  · exact Or.inr (Or.inr (lieModel_psl_of_equiv (centralQuotientCongr e) h34))
+  · exact Or.inr (Or.inr (OddStandard.ONanRec.lieModel_PSL_of_mulEquiv (centralQuotientCongr e) h34))
 
 theorem smallType_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) :
     SmallType X ↔ SmallType Y :=
@@ -86,43 +84,9 @@ section SL2
 
 variable {F : Type} [Field F]
 
-theorem exists_sq_add_sq_eq_neg_one [Finite F] : ∃ a b : F, a ^ 2 + b ^ 2 = -1 := by
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨p, hchar⟩ := CharP.exists F
-  obtain ⟨-, hp, -⟩ := FiniteField.card F p
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨a, b, hab⟩ := ZMod.sq_add_sq p (-1)
-  refine ⟨ZMod.castHom (dvd_refl p) F a, ZMod.castHom (dvd_refl p) F b, ?_⟩
-  rw [← map_pow, ← map_pow, ← map_add, hab]
-  exact ((ZMod.castHom (dvd_refl p) F).map_neg 1).trans (by rw [RingHom.map_one])
-
-theorem uSL_one_mul_vSL_one_ne : uSL (1 : F) * vSL 1 ≠ vSL 1 * uSL 1 := by
-  intro h
-  have h00 := congrFun (congrFun (congrArg (fun g : SL2 F => (g : Matrix (Fin 2) (Fin 2) F)) h)
-    0) 0
-  simp [coe_uSL, coe_vSL, Matrix.mul_apply, Fin.sum_univ_two] at h00
-
-theorem uSL_pow (c : F) (n : ℕ) : uSL c ^ n = uSL ((n : F) * c) := by
-  induction n with
-  | zero =>
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [coe_uSL]
-  | succ n ih =>
-    rw [pow_succ, ih]
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [coe_uSL, Matrix.mul_apply, Fin.sum_univ_two]
-    ring
-
 theorem neg_one_mul_comm (g : SL2 F) : (-1 : SL2 F) * g = g * -1 := by
   ext i j
   simp
-
-theorem neg_one_ne_one_sl2 (hF : ringChar F ≠ 2) : (-1 : SL2 F) ≠ 1 := by
-  intro h
-  have := congrFun (congrFun (congrArg (fun g : SL2 F => (g : Matrix (Fin 2) (Fin 2) F)) h) 0) 0
-  simp only [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one,
-    Matrix.neg_apply, Matrix.one_apply_eq] at this
-  exact Ring.neg_one_ne_one_of_char_ne_two hF this
 
 variable {X : Type} [Group X]
 
@@ -140,7 +104,7 @@ theorem not_smallType_of_sl2 [Finite F] (hF : ringChar F ≠ 2) (φ : SL2 F →*
     rw [hπ, QuotientGroup.mk'_apply, Ne, QuotientGroup.eq_one_iff]
     exact hz
   have hQ : Function.Injective Q := by
-    refine OddSelector.injective_of_quaternion Q ?_
+    refine CatLeafProof.injective_of_quaternion_a_two Q ?_
     simp only [Q, MonoidHom.comp_apply, hQa]
     exact hzc
   set p := ringChar F with hp_def
@@ -154,7 +118,7 @@ theorem not_smallType_of_sl2 [Finite F] (hF : ringChar F ≠ 2) (φ : SL2 F →*
   have hxc : π (φ (uSL 1)) ≠ 1 := by
     rw [hπ, QuotientGroup.mk'_apply, Ne, QuotientGroup.eq_one_iff, mem_center_iff]
     intro hmem
-    apply uSL_one_mul_vSL_one_ne (F := F)
+    apply HardMathSupport.Timmesfeld.Tables.Census.u_mul_v_ne (K := F)
     apply hφ
     rw [map_mul, map_mul]
     exact (hmem (φ (vSL 1))).symm
@@ -170,11 +134,11 @@ theorem not_smallType_of_sl2 [Finite F] (hF : ringChar F ≠ 2) (φ : SL2 F →*
     rw [← map_mul, ← map_mul, ← map_mul, ← map_mul, ← neg_one_mul_comm]
   rintro (⟨p', f, -, hp2, -, -, hm, -⟩ | ⟨⟨e7⟩, -⟩ | h34)
   · exact OddSelector.not_psl_two_odd_of_quaternion Q hQ hp2
-      (statedClassicalModel_of_lieModel_psl hm)
+      (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm)
   · exact not_injective_quaternion_alternating_seven (e7.toMonoidHom.comp Q)
       (e7.injective.comp hQ)
   · obtain ⟨-, hcent, -⟩ := PSL3Four.excludes_alternating_models_stated.{0} _
-      (statedClassicalModel_of_lieModel_psl h34)
+      (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL h34)
     have h64 := hcent _ hz2
     have hmem : π (φ (uSL 1)) ∈ centralizer ({π (φ (-1))} : Set (X ⧸ center X)) :=
       mem_centralizer_singleton_iff.mpr hcomm
@@ -183,15 +147,6 @@ theorem not_smallType_of_sl2 [Finite F] (hF : ringChar F ≠ 2) (φ : SL2 F →*
       exact orderOf_dvd_natCard _
     have h2 : p ∣ 2 := hpprime.dvd_of_dvd_pow (show p ∣ 2 ^ 6 by norm_num; exact hdvd)
     exact hF ((Nat.prime_dvd_prime_iff_eq hpprime Nat.prime_two).1 h2)
-
-theorem mul_sq_sub_one_ne_40320 (q : ℕ) : q * (q ^ 2 - 1) ≠ 40320 := by
-  rcases Nat.lt_or_ge q 35 with h | h
-  · interval_cases q <;> norm_num
-  · have h1 : 1224 ≤ q ^ 2 - 1 := by
-      have : 35 ^ 2 ≤ q ^ 2 := Nat.pow_le_pow_left h 2
-      omega
-    have h2 : 35 * 1224 ≤ q * (q ^ 2 - 1) := Nat.mul_le_mul h h1
-    omega
 
 theorem two_mul_card_centralQuotient_of_equiv_sl2 [Finite F] (hF : ringChar F ≠ 2)
     (e : X ≃* SL2 F) :
@@ -229,10 +184,10 @@ theorem not_smallType_of_equiv_sl2 [Finite F] (hF : ringChar F ≠ 2) (e : X ≃
   · exact heven hodd
   · exact heven hodd
   · obtain ⟨hcard, -, -⟩ := PSL3Four.excludes_alternating_models_stated.{0} _
-      (statedClassicalModel_of_lieModel_psl h34)
+      (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL h34)
     have h := two_mul_card_centralQuotient_of_equiv_sl2 hF e
     rw [hcard] at h
-    exact mul_sq_sub_one_ne_40320 _ h.symm
+    exact ne_40320 _ h.symm
 
 end SL2
 
@@ -312,17 +267,12 @@ theorem pow_le_two_adic_bound {N : ℕ} (hN : 2 ≤ N) :
 
 variable {X : Type} [Group X]
 
-theorem card_centralQuotient_of_center_eq_bot (hZ : center X = ⊥) :
-    Nat.card (X ⧸ center X) = Nat.card X := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (center X), hZ, Subgroup.card_bot,
-    mul_one]
-
 theorem not_smallType_of_card (hZ : center X = ⊥)
     (hn : ∀ r : ℕ, Odd r → 2 * Nat.card X ≠ r * (r ^ 2 - 1)) (h7 : Nat.card X ≠ 2520)
     (h34 : Nat.card X ≠ 20160) : ¬ SmallType X := by
-  have hc := card_centralQuotient_of_center_eq_bot hZ
+  have hc := card_quotient_center_of_eq_bot hZ
   rintro (⟨p, f, hp, hp2, hf, -, hm, -⟩ | ⟨⟨e7⟩, -⟩ | h34')
-  · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := statedClassicalModel_of_lieModel_psl hm
+  · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm
     have hodd : Odd (Nat.card K) := hK ▸ (hp.odd_of_ne_two hp2).pow
     have hg : Nat.gcd 2 (Nat.card K - 1) = 2 := by
       obtain ⟨k, hk⟩ := hodd
@@ -333,17 +283,17 @@ theorem not_smallType_of_card (hZ : center X = ⊥)
     exact hn _ hodd h
   · apply h7
     rw [← hc, Nat.card_congr e7.toEquiv]
-    exact UnbalancingLocal.card_alternating_seven
+    exact card_alt7
   · obtain ⟨hcard, -, -⟩ := PSL3Four.excludes_alternating_models_stated.{0} _
-      (statedClassicalModel_of_lieModel_psl h34')
+      (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL h34')
     exact h34 (hc ▸ hcard)
 
 theorem not_smallType_of_elementary (hZ : center X = ⊥) (E : Subgroup X)
     [IsElementaryAbelian 2 E] (hE : 8 ≤ Nat.card E) (h7 : Nat.card X ≠ 2520)
     (h34 : Nat.card X ≠ 20160) : ¬ SmallType X := by
-  have hc := card_centralQuotient_of_center_eq_bot hZ
+  have hc := card_quotient_center_of_eq_bot hZ
   rintro (⟨p, f, hp, hp2, hf, -, hm, -⟩ | ⟨⟨e7⟩, -⟩ | h34')
-  · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := statedClassicalModel_of_lieModel_psl hm
+  · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm
     have hodd : Odd (Nat.card K) := hK ▸ (hp.odd_of_ne_two hp2).pow
     let eZ : X ≃* X ⧸ center X := (QuotientGroup.quotientBot.symm).trans
       (QuotientGroup.quotientMulEquivOfEq hZ.symm)
@@ -351,9 +301,9 @@ theorem not_smallType_of_elementary (hZ : center X = ⊥) (E : Subgroup X)
       (eZ.trans e)
   · apply h7
     rw [← hc, Nat.card_congr e7.toEquiv]
-    exact UnbalancingLocal.card_alternating_seven
+    exact card_alt7
   · obtain ⟨hcard, -, -⟩ := PSL3Four.excludes_alternating_models_stated.{0} _
-      (statedClassicalModel_of_lieModel_psl h34')
+      (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL h34')
     exact h34 (hc ▸ hcard)
 
 end Orders

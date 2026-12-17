@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch1Faithful
 public import CFSG.Quasithin.Vol2.Ch10SecA1012SixE23
 public import CFSG.Quasithin.Vol2.Ch10SecB6Odd
 public import CFSG.Quasithin.Vol2.Ch10SecB6Two
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -19,7 +20,7 @@ theorem map_conj_mem_cComp' {X L : Subgroup G} (hL : L ∈ cComp X) {g : G}
     (hg : g ∈ Subgroup.normalizer (X : Set G)) :
     L.map (MulAut.conj g).toMonoidHom ∈ cComp X := by
   have h := cComp_map_mulEquiv (MulAut.conj g) hL
-  rwa [A38.map_conj_eq_iff.mpr hg] at h
+  rwa [LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hg] at h
 
 omit [Finite G] in
 theorem modO2Image_map_conj_eq {X Y : Subgroup G} {r : G} (hrX : r ∈ X)
@@ -68,18 +69,6 @@ theorem pCoreOf_L0T_le_T1 (hyp : Hyp10 G T L I) : pCoreOf 2 (fsuL0 T L ⊔ T) �
     modO2Image_injOn _ hLr hLX (modO2Image_map_conj_eq hrX hr' (le_of_mem_cComp hLX))
   exact (Subgroup.mem_normalizer_iff_map_conj_eq).mpr heq
 
-theorem le_fsuM_of_L0T (h331 : Stmt3_3_1) (hyp : Hyp10 G T L I) {Y : Subgroup G}
-    (hY : fsuL0 T L ⊔ T ≤ Y) (hY2 : pCoreOf 2 Y ≠ ⊥) : Y ≤ fsuM T L := by
-  obtain ⟨M', hM'⟩ := exists_inM_of_pCoreOf_ne_bot hY2
-  have h := (isUniqueM_L0T h331 hyp).2 M' ⟨hM'.1, hY.trans hM'.2⟩
-  rw [← h]
-  exact hM'.2
-
-theorem normalizer_le_fsuM_of_L0T (h331 : Stmt3_3_1) (hyp : Hyp10 G T L I) {R : Subgroup G}
-    (hRp : IsPGroup 2 R) (hR1 : R ≠ ⊥) (hRN : fsuL0 T L ⊔ T ≤ Subgroup.normalizer (R : Set G)) :
-    Subgroup.normalizer (R : Set G) ≤ fsuM T L :=
-  le_fsuM_of_L0T h331 hyp hRN (pCoreOf_normalizer_ne_bot' hRp hR1)
-
 theorem hypC23Cat_of_inM (hK : LocalSQTK G) (h331 : Stmt3_3_1) (h37 : Vol2Native.A37ForSQTKCat)
     (h38 : Vol2Native.A38ForSQTKCat) (hyp : Hyp10 G T L I) {H : Subgroup G}
     (hH : InM (fsuL0 T L ⊔ T1 T L) H) (hS : IsSylowTwoOf (T1 T L) H) :
@@ -93,7 +82,7 @@ theorem hypC23Cat_of_inM (hK : LocalSQTK G) (h331 : Stmt3_3_1) (h37 : Vol2Native
   have hL0H : fsuL0 T L ≤ H := le_sup_left.trans hH.2
   have hL0TN : fsuL0 T L ⊔ T ≤ Subgroup.normalizer (R : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _
-  have hNR := normalizer_le_fsuM_of_L0T h331 hyp hRp hR1 hL0TN
+  have hNR := C11AmS.normalizer_le_fsuM h331 hyp hRp hR1 hL0TN
   refine ⟨hK H (inH_of_inM hH).2, ⟨hRT1.trans hT1H, hR1, ?_⟩, inf_le_right, ?_, ?_⟩
   ·
     refine le_antisymm (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
@@ -120,10 +109,10 @@ theorem hypC23Cat_of_inM (hK : LocalSQTK G) (h331 : Stmt3_3_1) (h37 : Vol2Native
   ·
     refine iSup₂_le fun C hCR => iSup₂_le fun hC1 hCc => ?_
     have hCN : Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-      have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-        (H := R) (C.subgroupOf R)
+      have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
+        (M := R) (C.subgroupOf R)
       rwa [Subgroup.map_subgroupOf_eq_of_le hCR] at h
-    exact le_inf (inf_le_right.trans (normalizer_le_fsuM_of_L0T h331 hyp (hRp.to_le hCR) hC1
+    exact le_inf (inf_le_right.trans (C11AmS.normalizer_le_fsuM h331 hyp (hRp.to_le hCR) hC1
       (hL0TN.trans hCN))) inf_le_left
   ·
     have hT : IsSylowTwoOf T (fsuM T L) :=
@@ -180,7 +169,7 @@ theorem not_le_fsuM (hyp : Hyp10 G T L I) {t : G} (ht : t ∈ T) {X H K : Subgro
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hXK.le]
     exact hKL0.trans ((Subgroup.normal_subgroupOf_iff_le_normalizer hXL0).mp hXn)
   have hsub : IsSubnormal X H :=
-    A4.subnormal_trans (A4.subnormal_of_normal hXK.le hXnK) (subnormal_of_mem_cComp hKc)
+    IsSubnormal.trans (A3.subnormal_of_normal hXK.le hXnK) (subnormal_of_mem_cComp hKc)
   exact not_subnormal_of_mem_cComp hKc hXK (ne_bot_of_mem_cComp hXc) (perfect_of_mem_cComp hXc)
     hsub
 

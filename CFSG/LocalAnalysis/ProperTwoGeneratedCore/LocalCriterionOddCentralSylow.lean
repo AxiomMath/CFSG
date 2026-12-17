@@ -19,7 +19,7 @@ theorem odd_sylow_times_odd_normal_subgroup
     rw [hn]
     exact hpodd.pow
   rw [sup_comm]
-  exact CFSG.ComponentClassification.OddCore.odd_card_sup J _ hJodd hPodd
+  exact GH74.GLS.SP.Local.zstar_odd_card_sup J _ hJodd hPodd
 
 theorem odd_central_quotient_invariant_odd_sylow_exists
     (p : ℕ) (hp : p.Prime) (hpodd : Odd p)

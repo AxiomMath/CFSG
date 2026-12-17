@@ -23,27 +23,6 @@ section Omega
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem isElemAbelian_omegaOneCenter (Q : Subgroup G) :
-    IsElemAbelian 2 (quasithinOmegaOneCenter Q) :=
-  CFSG.Quasithin.B2F.isElemAbelian_omegaOneCenterOf Q
-
-omit [Finite G] in
-theorem omegaOne_le (Q : Subgroup G) : quasithinOmegaOneCenter Q ≤ Q := by
-  unfold quasithinOmegaOneCenter
-  rw [Subgroup.closure_le]
-  intro z hz
-  exact (Subgroup.mem_inf.mp hz.1).1
-
-omit [Finite G] in
-theorem le_centralizer_omegaOne (Q : Subgroup G) :
-    Q ≤ Subgroup.centralizer (quasithinOmegaOneCenter Q : Set G) := by
-  rw [Subgroup.le_centralizer_iff]
-  unfold quasithinOmegaOneCenter
-  rw [Subgroup.closure_le]
-  intro z hz
-  exact (Subgroup.mem_inf.mp hz.1).2
-
-omit [Finite G] in
 theorem conj_mem_omegaOne {Q H : Subgroup G} (hQH : H ≤ Subgroup.normalizer (Q : Set G))
     {h : G} (hh : h ∈ H) {r : G} (hr : r ∈ quasithinOmegaOneCenter Q) :
     h * r * h⁻¹ ∈ quasithinOmegaOneCenter Q := by

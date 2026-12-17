@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.RankThree.SteinbergR3ECASymplecticPrimeSubfield
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -22,40 +24,34 @@ open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.RankThree.PartTwo.Sec4.RonanK429 (NoE27 AutNoE27)
 
-private theorem spU4_swap_mul_swap_mem_alt {a b c d : Fin 6} (hab : a ≠ b) (hcd : c ≠ d) :
-    Equiv.swap a b * Equiv.swap c d ∈ alternatingGroup (Fin 6) := by
-  rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hab,
-    Equiv.Perm.sign_swap hcd]
-  decide
-
 private theorem spU4_exists_alt_fix_zero_moves (y : Fin 6) (hy : y ≠ 0) :
     ∃ h ∈ alternatingGroup (Fin 6), h 0 = 0 ∧ h y ≠ y := by
   fin_cases y
   · exact absurd rfl hy
-  · exact ⟨Equiv.swap 1 2 * Equiv.swap 1 3, spU4_swap_mul_swap_mem_alt (by decide) (by decide),
+  · exact ⟨Equiv.swap 1 2 * Equiv.swap 1 3, Quasithin.H13.U3.swap_mul_swap_mem (by decide) (by decide),
       by decide, by decide⟩
-  · exact ⟨Equiv.swap 2 1 * Equiv.swap 2 3, spU4_swap_mul_swap_mem_alt (by decide) (by decide),
+  · exact ⟨Equiv.swap 2 1 * Equiv.swap 2 3, Quasithin.H13.U3.swap_mul_swap_mem (by decide) (by decide),
       by decide, by decide⟩
-  · exact ⟨Equiv.swap 3 1 * Equiv.swap 3 2, spU4_swap_mul_swap_mem_alt (by decide) (by decide),
+  · exact ⟨Equiv.swap 3 1 * Equiv.swap 3 2, Quasithin.H13.U3.swap_mul_swap_mem (by decide) (by decide),
       by decide, by decide⟩
-  · exact ⟨Equiv.swap 4 1 * Equiv.swap 4 2, spU4_swap_mul_swap_mem_alt (by decide) (by decide),
+  · exact ⟨Equiv.swap 4 1 * Equiv.swap 4 2, Quasithin.H13.U3.swap_mul_swap_mem (by decide) (by decide),
       by decide, by decide⟩
-  · exact ⟨Equiv.swap 5 1 * Equiv.swap 5 2, spU4_swap_mul_swap_mem_alt (by decide) (by decide),
+  · exact ⟨Equiv.swap 5 1 * Equiv.swap 5 2, Quasithin.H13.U3.swap_mul_swap_mem (by decide) (by decide),
       by decide, by decide⟩
 
 private theorem spU4_exists_alt_map_zero (x : Fin 6) :
     ∃ a ∈ alternatingGroup (Fin 6), a 0 = x := by
   fin_cases x
   · exact ⟨1, one_mem _, rfl⟩
-  · exact ⟨Equiv.swap 0 2 * Equiv.swap 0 1, spU4_swap_mul_swap_mem_alt (by decide) (by decide),
+  · exact ⟨Equiv.swap 0 2 * Equiv.swap 0 1, Quasithin.H13.U3.swap_mul_swap_mem (by decide) (by decide),
       by decide⟩
-  · exact ⟨Equiv.swap 0 1 * Equiv.swap 0 2, spU4_swap_mul_swap_mem_alt (by decide) (by decide),
+  · exact ⟨Equiv.swap 0 1 * Equiv.swap 0 2, Quasithin.H13.U3.swap_mul_swap_mem (by decide) (by decide),
       by decide⟩
-  · exact ⟨Equiv.swap 0 1 * Equiv.swap 0 3, spU4_swap_mul_swap_mem_alt (by decide) (by decide),
+  · exact ⟨Equiv.swap 0 1 * Equiv.swap 0 3, Quasithin.H13.U3.swap_mul_swap_mem (by decide) (by decide),
       by decide⟩
-  · exact ⟨Equiv.swap 0 1 * Equiv.swap 0 4, spU4_swap_mul_swap_mem_alt (by decide) (by decide),
+  · exact ⟨Equiv.swap 0 1 * Equiv.swap 0 4, Quasithin.H13.U3.swap_mul_swap_mem (by decide) (by decide),
       by decide⟩
-  · exact ⟨Equiv.swap 0 1 * Equiv.swap 0 5, spU4_swap_mul_swap_mem_alt (by decide) (by decide),
+  · exact ⟨Equiv.swap 0 1 * Equiv.swap 0 5, Quasithin.H13.U3.swap_mul_swap_mem (by decide) (by decide),
       by decide⟩
 
 private theorem spU4_eq_one_of_comm_alt_six (g : Equiv.Perm (Fin 6))
@@ -71,23 +67,6 @@ private theorem spU4_eq_one_of_comm_alt_six (g : Equiv.Perm (Fin 6))
   have key := congrArg (fun p : Equiv.Perm (Fin 6) => p 0) (hg a ha)
   simp only [Equiv.Perm.mul_apply, h0, ha0] at key
   simpa using key.symm
-
-private theorem spU4_center_eq_bot_of_equiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (h : Subgroup.center H = ⊥) : Subgroup.center G = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_center_iff] at hx
-  have hmem : e x ∈ Subgroup.center H := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨z, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, hx z]
-  rw [h, Subgroup.mem_bot] at hmem
-  rw [Subgroup.mem_bot]
-  exact e.injective (by rw [hmem, map_one])
-
-private theorem spU4_mem_fixedSubgroup {X : Type} [Group X] (σ : MulAut X) (x : X) :
-    x ∈ fixedSubgroup σ ↔ σ x = x := Iff.rfl
 
 private theorem spU4_fixedFacts_of_simple {S : Type} [Group S] (σ : MulAut S)
     (hs : IsSimpleGroup (fixedSubgroup σ)) (hz : Subgroup.center (fixedSubgroup σ) = ⊥) :
@@ -117,9 +96,9 @@ private theorem spU4_fixedFacts_of_perm_six {S : Type} [Group S] (σ : MulAut S)
         MonoidHom.subgroupComap_surjective _ _ e.surjective⟩).isSimpleGroup
   · intro hc
     have hx0 : Equiv.swap (0 : Fin 6) 1 * Equiv.swap 0 2 ∈ alternatingGroup (Fin 6) :=
-      spU4_swap_mul_swap_mem_alt (by decide) (by decide)
+      Quasithin.H13.U3.swap_mul_swap_mem (by decide) (by decide)
     have hy0 : Equiv.swap (0 : Fin 6) 1 * Equiv.swap 0 3 ∈ alternatingGroup (Fin 6) :=
-      spU4_swap_mul_swap_mem_alt (by decide) (by decide)
+      Quasithin.H13.U3.swap_mul_swap_mem (by decide) (by decide)
     have hcomm := hc
       ⟨e.symm (Equiv.swap 0 1 * Equiv.swap 0 2), by simp⟩
       ⟨e.symm (Equiv.swap 0 1 * Equiv.swap 0 3), by simp⟩
@@ -160,7 +139,7 @@ private theorem spU4_nonempty_fixedSubgroup {F : Type} [Field F] [CharP F 2] (σ
     c.injective.comp (KFacts.proj_spIncl_injective σ₀)
   have hrange : (c.toMonoidHom.comp Φ).range = fixedSubgroup (c * fieldAut 2 F σ₀ * c⁻¹) := by
     ext x
-    rw [MonoidHom.mem_range, spU4_mem_fixedSubgroup]
+    rw [MonoidHom.mem_range, mem_fixedSubgroup_iff]
     constructor
     · rintro ⟨y, rfl⟩
       have hy : fieldAut 2 F σ₀ (Φ y) = Φ y :=
@@ -204,10 +183,10 @@ private theorem spU4_fixedFacts_statedProj {F : Type} [Field F] [Finite F] [Char
       CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp (fixedField σ₀) 2
         (by norm_num) (Or.inl (Or.inr h4))
     have hZ : Subgroup.center (StatedProj (StatedSp 2 (fixedField σ₀))) = ⊥ :=
-      CFSG.RankThree.PartTwo.Sec4.RonanKChevTwo.SpFour.center_statedProj_eq_bot
+      Sec6.BThreeCensus.center_statedProj_sp4_eq_bot
     let eC := ψ.symm.trans (CFSG.RankThree.PartTwo.Sec4.RonanKChevTwo.SpFour.projEquiv
       (F := fixedField σ₀))
-    exact spU4_fixedFacts_of_simple _ eC.isSimpleGroup (spU4_center_eq_bot_of_equiv eC hZ)
+    exact spU4_fixedFacts_of_simple _ eC.isSimpleGroup (center_bot_of_mulEquiv eC hZ)
 
 private theorem spU4_noOmega_statedProj (F : Type) [Field F] [Finite F] [CharP F 2] :
     NoOmega (StatedProj (StatedSp 2 F)) :=
@@ -232,7 +211,7 @@ theorem not_isSimpleGroup_projSp_two_two_one :
   have hperm : IsSimpleGroup (Equiv.Perm (Fin 6)) := e.symm.isSimpleGroup
   rcases hperm.eq_bot_or_eq_top_of_normal (alternatingGroup (Fin 6)) with h | h
   · have hmem : Equiv.swap (0 : Fin 6) 1 * Equiv.swap 0 2 ∈ alternatingGroup (Fin 6) :=
-      spU4_swap_mul_swap_mem_alt (by decide) (by decide)
+      Quasithin.H13.U3.swap_mul_swap_mem (by decide) (by decide)
     rw [h, Subgroup.mem_bot] at hmem
     have := congrArg (fun p : Equiv.Perm (Fin 6) => p 2) hmem
     revert this

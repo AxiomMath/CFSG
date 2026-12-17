@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIaL34PUOdd
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UPrimeExcL34
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -13,15 +14,6 @@ open CFSG.RankThreeCoreUniqueness.Helpers
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M H R : Subgroup G}
   {Rbar : Sylow p (H ⧸ primeComplementCore (G := H) p)}
   {K : Subgroup (H ⧸ primeComplementCore (G := H) p)}
-
-omit [Finite G] in
-theorem L34Squeeze.eq_one_of_two_three {X : Type*} [Group X] {y : X} {a b : ℕ}
-    (h2 : y ^ 2 ^ a = 1) (h3 : y ^ 3 ^ b = 1) : y = 1 := by
-  have h1 : orderOf y ∣ 2 ^ a := orderOf_dvd_of_pow_eq_one h2
-  have h1' : orderOf y ∣ 3 ^ b := orderOf_dvd_of_pow_eq_one h3
-  have hcop : Nat.Coprime (2 ^ a) (3 ^ b) := Nat.Coprime.pow a b (by norm_num)
-  have : orderOf y ∣ 1 := by rw [← hcop.gcd_eq_one]; exact Nat.dvd_gcd h1 h1'
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp this)
 
 theorem D1OneSmallData.map_twoCore_inf_inf_eq_one (hUE : KFactUPrimeExc)
     (hd : D1OneSmallData p P M H R Rbar K) (hp3 : p = 3) (hL : IsLinThreeFour K)
@@ -85,7 +77,7 @@ theorem D1OneSmallData.map_twoCore_inf_inf_eq_one (hUE : KFactUPrimeExc)
     have hb' : (k * t * k⁻¹ * t⁻¹) ^ 3 ^ b = 1 := by
       have := congrArg Subtype.val hb
       simpa using this
-    have h1 := L34Squeeze.eq_one_of_two_three ha' hb'
+    have h1 := He9.WrH.eq_one_of_pow_two_three ha' hb'
     calc k * t = k * t * k⁻¹ * t⁻¹ * t * k := by group
       _ = t * k := by rw [h1, one_mul]
   obtain ⟨t₀, ht₀, ht₀1⟩ : ∃ t ∈ (T₁ : Subgroup K), t ≠ 1 := by
@@ -106,7 +98,7 @@ theorem D1OneSmallData.map_twoCore_inf_inf_eq_one (hUE : KFactUPrimeExc)
   have ha' : y ^ 2 ^ a = 1 := by
     have := congrArg Subtype.val ha
     simpa using this
-  exact L34Squeeze.eq_one_of_two_three ha' hb'
+  exact He9.WrH.eq_one_of_pow_two_three ha' hb'
 
 theorem D1OneSmallData.commutator_mem_twoCore_of_d1LiftX (hUE : KFactUPrimeExc)
     (hd : D1OneSmallData p P M H R Rbar K) (hp3 : p = 3) (hL : IsLinThreeFour K)

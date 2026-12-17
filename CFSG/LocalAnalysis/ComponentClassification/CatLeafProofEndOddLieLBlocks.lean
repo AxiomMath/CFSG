@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEndOddLieL3
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -55,9 +56,6 @@ end Ring
 
 variable {K : Type} [Field K] [Finite K]
 
-omit [Finite K] in
-theorem coe_neg_one_SL2' : ((-1 : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) = -1 := rfl
-
 theorem quatBlock_blockSLE (hK : ringChar K ≠ 2) {l : K} (hl : ¬ IsSquare l) {m : ℕ}
     (hm : 2 ≤ m) (hm3 : 3 ≤ m) :
     QuatBlock ((blockSLE hl hm).range.map (QuotientGroup.mk' (scalars (m * 2) K))) := by
@@ -87,7 +85,7 @@ theorem quatBlock_blockSLE (hK : ringChar K ≠ 2) {l : K} (hl : ¬ IsSquare l) 
     (finProdFinEquiv (Fin.natAdd 2 ⟨0, hn⟩, 0))
   rw [MonoidHom.comp_apply, MonoidHom.comp_apply,
     hent _ (algebraMap K (QuadExt l) (-1)) (by
-      rw [blkMatR_castAdd, RingHom.mapMatrix_apply, Matrix.map_apply, coe_neg_one_SL2',
+      rw [blkMatR_castAdd, RingHom.mapMatrix_apply, Matrix.map_apply, coe_neg_one_sl2,
         Matrix.neg_apply, Matrix.one_apply_eq]), quadRep_algebraMap, scalar_apply,
     diagonal_apply_eq] at e1
   rw [MonoidHom.comp_apply, MonoidHom.comp_apply,
@@ -99,12 +97,12 @@ variable {p f : ℕ}
 
 theorem quatBlock_prSLHom (hu : UnitaryFieldData p f K) (hp2 : p ≠ 2) {l : K} (hl : l ≠ 0)
     (hN : hu.norm l = -1) {m : ℕ} (hm : 3 ≤ m) :
-    QuatBlock ((prSLHom (m := m) hu (two_ne_zero_of_unitary hu hp2) hl hN).range.map
+    QuatBlock ((prSLHom (m := m) hu (GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two hu hp2) hl hN).range.map
       (QuotientGroup.mk' ((StatedScalars (Fin (m + m)) K).subgroupOf
         (StatedSU (m + m) (p ^ f) K)))) := by
   have : Fact p.Prime := ⟨hu.prime⟩
   have := hu.charP
-  have h2 := two_ne_zero_of_unitary hu hp2
+  have h2 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two hu hp2
   have hK : ringChar K ≠ 2 := by rw [ringChar.eq K p]; exact hp2
   obtain ⟨n, rfl⟩ : ∃ n, m = 2 + n := ⟨m - 2, by omega⟩
   have hn : 1 ≤ n := by omega

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.Bender.UnitaryAut
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1NcycBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -44,7 +45,7 @@ theorem pushUp_sq_mem_of_conj_szA₁ (h : U3Start G L f t T)
       simp only [coe_mul, coe_inv, inv_inv] at h2
       rwa [show d⁻¹ * (d * i * d⁻¹) * d = i by group] at h2
   have hσ' : σ ∈ D' ⊔ I := by rw [sup_comm, hsup]; exact hσC
-  obtain ⟨d', hd', i, hi, hdi⟩ := ncyc_exists_mul_of_mem_sup hD'N hσ'
+  obtain ⟨d', hd', i, hi, hdi⟩ := gmh_exists_mul_of_mem_sup hD'N hσ'
   have hpow : ∀ n : ℕ, ∃ j ∈ I, (d' * i) ^ n = d' ^ n * j := by
     intro n
     induction n with

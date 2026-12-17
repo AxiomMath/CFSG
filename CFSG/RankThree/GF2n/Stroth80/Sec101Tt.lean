@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec10Four
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -65,14 +66,14 @@ private theorem Good101.sup_inf_QB_inf_Vt (h34 : Stroth34Statement)
   have hVle : V ≤ Q ⊓ QB Y ⊔ Z := by
     have h := H.Vt_le (stroth_5_7 h34 hspread) ht
     rwa [inf_QB_zpowers_eq hs] at h
-  refine le_antisymm (sup_le sec39_Z_le_Vt inf_le_right) fun v hv => ?_
+  refine le_antisymm (sup_le aux_Z_le_Vt inf_le_right) fun v hv => ?_
   have hAN : Q ⊓ QB Y ≤ Subgroup.normalizer (Z : Set G) :=
     fun _ ha => hc.hyp.Z_normal.2 (hc.hyp.Q_normal.1 ha.1)
   obtain ⟨a, haA, z, hz, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hAN (hVle hv)
   have haV : a ∈ V := by
     have e : a = a * z * z⁻¹ := by group
     rw [e]
-    exact V.mul_mem hv (V.inv_mem (sec39_Z_le_Vt hz))
+    exact V.mul_mem hv (V.inv_mem (aux_Z_le_Vt hz))
   exact (Z ⊔ Q ⊓ QB Y ⊓ V).mul_mem (Subgroup.mem_sup_right ⟨haA, haV⟩)
     (Subgroup.mem_sup_left hz)
 
@@ -87,7 +88,7 @@ theorem Good101.card_inf_QB_inf_Vt (h34 : Stroth34Statement)
     intro a ha
     have h' : a ∈ Z ⊓ QB Y := ⟨ha.1, ha.2.1.2⟩
     rwa [Z_inf_QB_eq_bot hs (smith_1_12 hs)] at h'
-  have hcard := card_sup_mul_card_inf_of_normalizer hN
+  have hcard := GroupTheory.card_sup_mul_card_inf_of_normalizes hN
   rw [ht.sup_inf_QB_inf_Vt h34 hspread H hs, hinf, Subgroup.card_bot, mul_one, hm.card_Vt,
     pow_succ', mul_comm] at hcard
   exact Nat.eq_of_mul_eq_mul_left Nat.card_pos (hcard.symm.trans (mul_comm _ _))

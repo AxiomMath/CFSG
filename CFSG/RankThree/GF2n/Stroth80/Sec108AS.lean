@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec108CentT
 public import CFSG.RankThree.GF2n.Tim79aCitedAS
 public import CFSG.Alternating.Multipliers.OddKernel
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 

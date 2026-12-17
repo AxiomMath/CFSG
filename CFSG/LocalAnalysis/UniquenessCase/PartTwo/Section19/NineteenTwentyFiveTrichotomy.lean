@@ -26,6 +26,8 @@ public import CFSG.Quasithin.Vol2.Ch4Sec3L436
 public import CFSG.Quasithin.Vol2.Ch6Defs
 public import CFSG.Quasithin.Vol2.Ch6Vocab
 public import CFSG.Quasithin.Vol2.Ch7Sec77Inputs
+import CFSG.Mathlib.Data.Int.ModEq
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -353,7 +355,7 @@ theorem not_mem_IOf_of_sp4 {D : Data G} {p : ℕ} {L : Subgroup G}
   set I := IOf D p L with hIdef
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨-, hycent⟩ := mem_centOverO2_iff.mp hyC
+  obtain ⟨-, hycent⟩ := Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hyC
   intro hyI
   have hcenter : Subgroup.center (Bar2 I) = ⊥ := uc22p218d_center_eq_bot_sp4 hsp
   have hybar_center : QuotientGroup.mk' (pCore 2 ↥I) (⟨y, hyI⟩ : ↥I) ∈
@@ -363,7 +365,7 @@ theorem not_mem_IOf_of_sp4 {D : Data G} {p : ℕ} {L : Subgroup G}
     have hmemI : y * (l : G) * y⁻¹ * (l : G)⁻¹ ∈ I :=
       I.mul_mem (I.mul_mem (I.mul_mem hyI l.2) (I.inv_mem hyI)) (I.inv_mem l.2)
     have hmem : y * (l : G) * y⁻¹ * (l : G)⁻¹ ∈ pCoreOf 2 I := hycent (l : G) l.2
-    exact (CFSG.mem_openPCoreOf_iff (p := 2) (⟨_, hmemI⟩ : ↥I)).mp (by simpa using hmem)
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (⟨_, hmemI⟩ : ↥I)).mp (by simpa using hmem)
   have hybar1 : QuotientGroup.mk' (pCore 2 ↥I) (⟨y, hyI⟩ : ↥I) = 1 := by
     have h := hybar_center
     rw [hcenter] at h
@@ -392,7 +394,7 @@ theorem exists_fixed_centralizer_of_sp4 (D : Data G) {V₀ V : Subgroup G} {p : 
   have : Fact p.Prime := ⟨hp⟩
   have : Fact r.Prime := ⟨h.hr.1⟩
   have hA₁I : A₁ ≤ I := hA₁A.trans h.hA
-  obtain ⟨hyM, hycent⟩ := mem_centOverO2_iff.mp hyC
+  obtain ⟨hyM, hycent⟩ := Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hyC
   have hyN : y ∈ normalizer (I : Set G) := (le_normalizer_IOf D h.hyp.hL.1) hyM
   have hconjO : ∀ z ∈ pCoreOf 2 I, y * z * y⁻¹ ∈ pCoreOf 2 I := by
     intro z hz
@@ -404,7 +406,7 @@ theorem exists_fixed_centralizer_of_sp4 (D : Data G) {V₀ V : Subgroup G} {p : 
     intro z hz
     have hyinv : y⁻¹ ∈ F08.CentOverO2 D.M I := (F08.CentOverO2 D.M I).inv_mem hyC
     have hmem : y⁻¹ * z * y * z⁻¹ ∈ pCoreOf 2 I := by
-      simpa using (mem_centOverO2_iff.mp hyinv).2 z
+      simpa using (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hyinv).2 z
         (CFSG.LieType.BorelTits.pCoreOf_le 2 I hz)
     have heq : y⁻¹ * z * y = (y⁻¹ * z * y * z⁻¹) * z := by group
     exact heq ▸ (pCoreOf 2 I).mul_mem hmem hz
@@ -438,7 +440,7 @@ theorem exists_fixed_centralizer_of_sp4 (D : Data G) {V₀ V : Subgroup G} {p : 
     exact (Subgroup.mem_normalizer_iff.mp
       ((CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 I) haI) (x : G)).mp hxO
   have hNp : IsPGroup 2 ↥N := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 I).comap_subtype
-  have hNsolv : Group.IsSolvable ↥N := CFSG.Quasithin.E1.isSolvable_of_isPGroup_two hNp
+  have hNsolv : Group.IsSolvable ↥N := Quasithin.H13.S126T2.isSolvable_of_isPGroup hNp
   have hNcop : Nat.Coprime (Nat.card ↥A₁) (Nat.card ↥N) := by
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2) (G := ↥N)).mp hNp
     rw [hk]
@@ -455,7 +457,7 @@ theorem exists_fixed_centralizer_of_sp4 (D : Data G) {V₀ V : Subgroup G} {p : 
     have hbI : (b : G) ∈ I := hA₁I b.2
     have hmem : y⁻¹ * (b : G) * y * (b : G)⁻¹ ∈ pCoreOf 2 I := by
       have hyinv : y⁻¹ ∈ F08.CentOverO2 D.M I := (F08.CentOverO2 D.M I).inv_mem hyC
-      simpa using (mem_centOverO2_iff.mp hyinv).2 (b : G) hbI
+      simpa using (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hyinv).2 (b : G) hbI
     have heq : ((⟨y, hyH⟩ : ↥H)⁻¹ * (b • (⟨y, hyH⟩ : ↥H)) : ↥H) =
         (⟨y⁻¹ * (b : G) * y * (b : G)⁻¹, hNle hmem⟩ : ↥H) := by
       apply Subtype.ext
@@ -535,7 +537,7 @@ theorem dvd_card_of_isL2_add_one {X : Type} [Group X] [Finite X] {n p : ℕ}
     (h : IsL2 X n) (hpn : (2 : ℤ) ^ n ≡ -1 [ZMOD (p : ℤ)]) :
     p ∣ Nat.card X := by
   have hdvd : p ∣ 2 ^ n + 1 :=
-    CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22r_dvd_succ hpn
+    dvd_of_cong hpn
   rw [CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22r_L2_card h]
   have h2 : (2 ^ n) ^ 2 - 1 = (2 ^ n + 1) * (2 ^ n - 1) := by
     rw [← Nat.sq_sub_sq, one_pow]
@@ -568,7 +570,7 @@ theorem barImage_factor_data (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A :
   obtain ⟨-, -, hsubset⟩ := conjSetOf_subset_calC_conjClosure (M := D.M) hLcalM
   have hLcalI : L ∈ calC I := by
     rw [hIeqC]
-    exact hsubset L (self_mem_conjSetOf D.M L)
+    exact hsubset L (PartOne.Section8.mem_conjSetOf_self D.M L)
   have hKmem : K ∈ conjSetOf D.M L := ⟨x⁻¹, D.M.inv_mem hxM, rfl⟩
   have hKcalI : K ∈ calC I := by
     rw [hIeqC]
@@ -678,7 +680,7 @@ theorem normalizer_le_of_barImage_le (D : Data G) {V₀ V : Subgroup G} {p : ℕ
       intro h1
       have hmem : x ∈ Q := by
         have h2 : xI ∈ pCore 2 ↥I := (QuotientGroup.eq_one_iff _).mp h1
-        exact (CFSG.mem_openPCoreOf_iff xI).mpr h2
+        exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff xI).mpr h2
       obtain ⟨k, hk⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 I).exists_card_eq
       have hd : orderOf x ∣ Nat.card (Q : Subgroup G) := Subgroup.orderOf_dvd_natCard _ hmem
       rw [hk] at hd
@@ -708,7 +710,7 @@ theorem normalizer_le_of_barImage_le (D : Data G) {V₀ V : Subgroup G} {p : ℕ
       rw [hn, mul_inv_cancel] at h1
       have h2 : (⟨x ^ n * a⁻¹, I.mul_mem (Subgroup.zpow_mem I hxI n)
           (I.inv_mem (hA₁I ha))⟩ : ↥I) ∈ pCore 2 ↥I := (QuotientGroup.eq_one_iff _).mp h1
-      exact (CFSG.mem_openPCoreOf_iff _).mpr h2
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mpr h2
     have he : a = (x ^ n * a⁻¹)⁻¹ * x ^ n := by group
     rw [he]
     have hmem : (x ^ n * a⁻¹)⁻¹ * x ^ n ∈ Q ⊔ X :=
@@ -725,7 +727,7 @@ theorem normalizer_le_of_barImage_le (D : Data G) {V₀ V : Subgroup G} {p : ℕ
         rw [haπ, mul_inv_cancel]
       have h2 : (⟨x * aG⁻¹, I.mul_mem hxI (I.inv_mem (hA₁I haG))⟩ : ↥I) ∈ pCore 2 ↥I :=
         (QuotientGroup.eq_one_iff _).mp h1
-      exact (CFSG.mem_openPCoreOf_iff _).mpr h2
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mpr h2
     have hxSup : x ∈ A₁ ⊔ Q := by
       have hmem : (x * aG⁻¹) * aG ∈ Q ⊔ A₁ :=
         Subgroup.mul_mem_sup hxa haG
@@ -997,9 +999,9 @@ theorem sp4_trichotomy_branch (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A 
     obtain ⟨c, hcM, hcCent, hcO⟩ :=
       exists_fixed_centralizer_of_sp4 D h hA₁A hA₁card hyC
     have hyNotI : y ∉ I := not_mem_IOf_of_sp4 (D := D) hsp hyC hyord hp hp2
-    have hyM : y ∈ D.M := (mem_centOverO2_iff.mp hyC).1
+    have hyM : y ∈ D.M := (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hyC).1
     have hyNO : y ∈ Subgroup.normalizer (pCoreOf 2 I : Set G) :=
-      (CFSG.LocalAnalysis.UniquenessCase.UC6S846.normalizer_le_normalizer_pCoreOf I)
+      (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf I)
         ((le_normalizer_IOf D h.hyp.hL.1) hyM)
     have hcNotI : c ∉ I := by
       intro hcI
@@ -1008,11 +1010,11 @@ theorem sp4_trichotomy_branch (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A 
       rw [he]
       exact I.mul_mem hcI ((CFSG.LieType.BorelTits.pCoreOf_le 2 I) hcO)
     have hcNO : c ∈ Subgroup.normalizer (pCoreOf 2 I : Set G) :=
-      (CFSG.LocalAnalysis.UniquenessCase.UC6S846.normalizer_le_normalizer_pCoreOf I)
+      (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf I)
         ((le_normalizer_IOf D h.hyp.hL.1) hcM)
     have hcComm : ∀ l ∈ I, c * l * c⁻¹ * l⁻¹ ∈ pCoreOf 2 I :=
       CFSG.GroupTheory.commutator_mem_pCoreOf_of_mem_mul (L := I)
-        (fun l hl => (mem_centOverO2_iff.mp hyC).2 l hl) hyNO hcO
+        (fun l hl => (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hyC).2 l hl) hyNO hcO
     have hyp : y ^ p = 1 := by rw [← hyord]; exact pow_orderOf_eq_one y
     have hcpO : c ^ p ∈ pCoreOf 2 I :=
       CFSG.GroupTheory.pow_mem_pCoreOf_of_mem_mul (L := I) hyp hcO hcNO hyNO
@@ -1023,7 +1025,7 @@ theorem sp4_trichotomy_branch (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A 
       intro nn hnn g
       rw [Subgroup.mem_subgroupOf] at hnn ⊢
       have hgNO : (g : G) ∈ Subgroup.normalizer (pCoreOf 2 I : Set G) :=
-        (CFSG.LocalAnalysis.UniquenessCase.UC6S846.normalizer_le_normalizer_pCoreOf I)
+        (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf I)
           ((le_normalizer_IOf D h.hyp.hL.1) g.2.1)
       exact (Subgroup.mem_normalizer_iff.mp hgNO (nn : G)).mp hnn
     have hNp : IsPGroup 2 N :=
@@ -1101,7 +1103,7 @@ theorem sp4_trichotomy_branch (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A 
       have hck_bar : QuotientGroup.mk' (pCore 2 ↥I) ⟨c ^ k, hckI⟩ =
           QuotientGroup.mk' (pCore 2 ↥I) ⟨z, hzI⟩ := by
         change ((⟨c ^ k, hckI⟩ : ↥I) : Bar2 I) = ((⟨z, hzI⟩ : ↥I) : Bar2 I)
-        rw [QuotientGroup.eq, ← CFSG.mem_openPCoreOf_iff]
+        rw [QuotientGroup.eq, ← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff]
         simpa [zpow_neg] using hmemOg
       have hckCB : CentralizesBar (c ^ k) I :=
         uc22p21d_centralizesBar_of_mem_zpowers
@@ -1111,7 +1113,7 @@ theorem sp4_trichotomy_branch (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A 
           Subgroup.center (Bar2 I) := by
         refine barImage_mem_center_of_commutator_mem ⟨c ^ k, hckI⟩ ?_
         intro l
-        rw [← CFSG.mem_openPCoreOf_iff]
+        rw [← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff]
         exact hckCB.2 (l : G) l.2
       have hz_center : QuotientGroup.mk' (pCore 2 ↥I) ⟨z, hzI⟩ ∈
           Subgroup.center (Bar2 I) := by
@@ -1120,7 +1122,7 @@ theorem sp4_trichotomy_branch (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A 
       have hz_bar_ne : QuotientGroup.mk' (pCore 2 ↥I) ⟨z, hzI⟩ ≠ 1 := by
         intro h1
         have hzPI : (⟨z, hzI⟩ : ↥I) ∈ pCore 2 ↥I := (QuotientGroup.eq_one_iff _).mp h1
-        have hzO : z ∈ pCoreOf 2 I := (CFSG.mem_openPCoreOf_iff _).mpr hzPI
+        have hzO : z ∈ pCoreOf 2 I := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mpr hzPI
         obtain ⟨m, hm⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 I).exists_card_eq
         have hdvd : orderOf z ∣ Nat.card (pCoreOf 2 I) := Subgroup.orderOf_dvd_natCard _ hzO
         rw [hm] at hdvd
@@ -1135,7 +1137,7 @@ theorem sp4_trichotomy_branch (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A 
     have h2p : 2 ≤ CFSG.Open.pRank p (⊤ : Subgroup Q) :=
       CFSG.GroupTheory.two_le_pRank_of_commute (H := ⊤) (x := cN) (y := zN)
         (Subgroup.mem_top cN) (Subgroup.mem_top zN) hcNp hzNp hcommute hindep
-    have hquot := CFSG.SectionRank.pRank_quotient_two_group (G := ↥H) N hNp hp hp2
+    have hquot := Quasithin.H13.Ch4.CentK.pRank_quotient_two_top (Y := ↥H) N hNp hp hp2
     have htop := CFSG.SectionRank.pRank_eq_pRank_top_subgroup (p := p) H
     have hH : 2 ≤ CFSG.Open.pRank p H := by
       rw [htop, ← hquot]

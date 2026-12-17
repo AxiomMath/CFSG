@@ -9,6 +9,10 @@ import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67U3Toral
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67UnField
 public import CFSG.RankThree.Classical.SteinbergBTUnitarySubfield
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67U3HeisFrame
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -84,20 +88,16 @@ theorem coe_u3Com (s : Kˣ) : ((u3Com s : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3)
   funext i
   fin_cases i <;> simp
 
-theorem u3_norm_pow {s : Kˣ} (hs : h.bar (s : K) * s = 1) (k : ℕ) :
-    h.norm (((s ^ k : Kˣ) : K)) = 1 := by
-  rw [UnitaryFieldData.norm, Units.val_pow_eq_pow_val, map_pow, ← mul_pow, mul_comm, hs, one_pow]
-
 theorem u3Tor_mem {s : Kˣ} (hs : h.bar (s : K) * s = 1) :
     u3Tor s ∈ gramSU h ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) := by
   have hn : h.norm (s : K) = 1 := by rw [UnitaryFieldData.norm, mul_comm]; exact hs
   have hn' : h.norm ((s⁻¹ : Kˣ) : K) = 1 := by
-    have := u3_norm_pow h hs 1
+    have := uq_norm_pow h hs 1
     rw [UnitaryFieldData.norm, Units.val_inv_eq_inv_val, map_inv₀, ← mul_inv, mul_comm, hs,
       inv_one]
   refine unitaryDiagGL_mem_gramSU h (d := ![s ^ 2, s⁻¹, s⁻¹]) (fun i => ?_) ?_
   · fin_cases i
-    · exact u3_norm_pow h hs 2
+    · exact uq_norm_pow h hs 2
     · exact hn'
     · exact hn'
   · simp [Fin.prod_univ_three]
@@ -108,13 +108,13 @@ theorem u3Com_mem {s : Kˣ} (hs : h.bar (s : K) * s = 1) :
   have hn1 : h.norm (((1 : Kˣ)) : K) = 1 := by
     rw [UnitaryFieldData.norm, Units.val_one, map_one, mul_one]
   have hn' : h.norm (((s ^ 3)⁻¹ : Kˣ) : K) = 1 := by
-    have := u3_norm_pow h hs 3
+    have := uq_norm_pow h hs 3
     rw [UnitaryFieldData.norm, Units.val_inv_eq_inv_val, map_inv₀, ← mul_inv,
       ← UnitaryFieldData.norm,
       this, inv_one]
   refine unitaryDiagGL_mem_gramSU h (d := ![s ^ 3, (s ^ 3)⁻¹, 1]) (fun i => ?_) ?_
   · fin_cases i
-    · exact u3_norm_pow h hs 3
+    · exact uq_norm_pow h hs 3
     · exact hn'
     · exact hn1
   · simp [Fin.prod_univ_three]
@@ -299,11 +299,11 @@ theorem false_of_u3_heis (hp5 : 5 ≤ p) {V Z : Subgroup (MulAut (U3T h))}
   have hTs := isSimpleGroup_primeFormP_one h (le_refl 3) hq2
   have hTn := not_commute_primeFormP_one h (le_refl 3) hq2
   have hcen : Subgroup.center (U3T h) = ⊥ := by
-    refine un_center_eq_bot_of_simple hTs ?_
+    refine center_eq_bot_of_simple' hTs ?_
     by_contra hcon
     push Not at hcon
     exact hTn fun a b => hcon a b
-  have hinj := mulAut_conj_injective_of_center_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   have hnorm := h3 (c x) hx hcx1 (u3Psi h E Com') hcmem
   have hzc : (z : MulAut (U3T h)) (u3Psi h E Com') = u3Psi h E Com' := by
     set cc := u3Psi h E Com' with hcc
@@ -315,7 +315,7 @@ theorem false_of_u3_heis (hp5 : 5 ≤ p) {V Z : Subgroup (MulAut (U3T h))}
         (z : MulAut (U3T h))⁻¹ = MulAut.conj (cc * (z : MulAut (U3T h)) cc⁻¹) := by
       have : (z : MulAut (U3T h)) * (MulAut.conj cc)⁻¹ * (z : MulAut (U3T h))⁻¹ =
           MulAut.conj ((z : MulAut (U3T h)) cc⁻¹) := by
-        have := mulAut_conj_conj (z : MulAut (U3T h)) cc⁻¹
+        have := mul_conj_mul_inv (z : MulAut (U3T h)) cc⁻¹
         simpa [map_inv] using this
       calc MulAut.conj cc * (z : MulAut (U3T h)) * (MulAut.conj cc)⁻¹ *
             (z : MulAut (U3T h))⁻¹

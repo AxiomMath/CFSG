@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec18.Item187Min
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -73,19 +74,6 @@ theorem sup_eq_of_mul_eq {X U V : Subgroup G} (hUX : U ≤ X) (hVX : V ≤ X)
   have hv' : v ∈ V := hv
   exact Subgroup.mul_mem_sup hu' hv'
 
-omit [Finite G] in
-private theorem le_normalizer_inf_core {K U V : Subgroup G}
-    (hU : K ≤ Subgroup.normalizer (U : Set G))
-    (hV : K ≤ Subgroup.normalizer (V : Set G)) :
-    K ≤ Subgroup.normalizer ((U ⊓ V : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have h1 := Subgroup.mem_normalizer_iff.mp (hU hg) x
-  have h2 := Subgroup.mem_normalizer_iff.mp (hV hg) x
-  simp only [Subgroup.mem_inf]
-  exact and_congr h1 h2
-
 variable {A M H : Subgroup G} {c : G}
 
 theorem MinCex.le_normalizer_or_le_normalizer {X : Subgroup G} (hX : MinCex A M H c X)
@@ -106,10 +94,10 @@ theorem MinCex.le_normalizer_or_le_normalizer {X : Subgroup G} (hX : MinCex A M 
     le_inf (le_sup_right.trans hT') hX.pCoreOf_le
   have hAU : A ≤ Subgroup.normalizer
       ((Subgroup.normalizer (T : Set G) ⊓ X : Subgroup G) : Set G) :=
-    le_normalizer_inf_core (hAT.trans Subgroup.le_normalizer) hAX
+    le_normalizer_inf' (hAT.trans Subgroup.le_normalizer) hAX
   have hAV : A ≤ Subgroup.normalizer
       ((Subgroup.normalizer (T' : Set G) ⊓ X : Subgroup G) : Set G) :=
-    le_normalizer_inf_core (hAT'.trans Subgroup.le_normalizer) hAX
+    le_normalizer_inf' (hAT'.trans Subgroup.le_normalizer) hAX
   have hUV := sup_eq_of_mul_eq hUX hVX h
   rcases hX.eq_or_eq hUX hVX hSU hSV hAU hAV hUV with h1 | h1
   · exact Or.inl ((le_of_eq h1.symm).trans inf_le_left)

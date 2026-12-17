@@ -4,8 +4,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3CensusBase
 import all CFSG.LocalAnalysis.ComponentClassification.AS81Sec3CensusBase
 
-public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3CensusCert
 import all CFSG.Fischer.F4
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import Certificates.Kernel.LocalComp.Census.Check
 
 public section
 
@@ -19,7 +20,7 @@ section Facts
 theorem check_parts :
     matsOK = true ∧ lOK = true ∧ formsOK = true ∧ m1OK = true ∧ goodOK = true ∧
       badOK = true := by
-  have h := census_check
+  have h := CertificateChecks.KernelLC.CensusC.census_ok
   simp only [censusCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6⟩
@@ -36,7 +37,7 @@ theorem mats_parts :
       matMul (rootsM[j]!).1 (rootsM[j]!).2 = idMat := by
   have h := check_parts.1
   simp only [matsOK, Bool.and_eq_true, List.all_cons, List.all_nil, beq_iff_eq,
-    allBelow_eq_true, Bool.and_true] at h
+    KS.BfsReplay.allBelow_iff, Bool.and_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨hA, hB⟩, hC⟩, hD⟩, hE⟩, hF⟩, hG⟩, hH⟩ := h
   exact ⟨hA, hB, hC, hD, hE, hF, hG, fun j hj => ⟨(hH j hj).1.1, (hH j hj).1.2, (hH j hj).2⟩⟩
 
@@ -154,7 +155,7 @@ theorem forms_parts : orbits.size = 20 ∧
     (List.range 20).foldl (fun s j => s + (orbits[j]!).tabs.size) 0 = 48960 ∧
     ∀ j < 20, ∀ i < (orbits[j]!).tabs.size, formIndex.get? (orbits[j]!).tabs[i]! = some j := by
   have hf := check_parts.2.2.1
-  simp only [formsOK, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true, Array.all_eq_true] at hf
+  simp only [formsOK, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff, Array.all_eq_true] at hf
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := hf
   refine ⟨h1, h2, h3, fun j hj i hi => ?_⟩
   rw [getElem!_pos (orbits[j]!).tabs i hi]
@@ -202,7 +203,7 @@ theorem tabs_inj {j j' : ℕ} (hj : j < 20) (hj' : j' < 20) {i i' : ℕ}
 theorem card_Pos : Nat.card Pos = 48960 := by
   rw [Nat.card_sigma]
   simp only [Nat.card_eq_fintype_card, Fintype.card_fin]
-  rw [← forms_parts.2.2.1, foldl_range_sum, Finset.sum_range]
+  rw [← forms_parts.2.2.1, foldl_range_add, Finset.sum_range]
 
 @[expose] noncomputable def formAt (p : Pos) : MulAction.orbit OV N0 :=
   ⟨((rep_orbit p.1.isLt p.2.isLt).choose * Root p.1 p.1.isLt) • N0, ⟨_, rfl⟩⟩
@@ -450,7 +451,7 @@ theorem census (H : Subgroup OV) (hg1 : G1 ∈ H) (hg2 : G2 ∈ H)
   exfalso
   have hs : (Root j hj)⁻¹ * (l⁻¹ * h) ∈ MulAction.stabilizer OV N0 := by
     rw [MulAction.mem_stabilizer_iff, mul_smul, hkN, ← mul_smul, inv_mul_cancel, one_smul]
-  obtain ⟨e, he, E, hEH, hEact⟩ : ∃ e < 2, ∃ E ∈ H, ∀ v, ((E : OV) : V₀ ≃ₗ[F4] V₀) v =
+  obtain ⟨e, he, E, hEH, hEact⟩ : ∃ e < 2, ∃ E ∈ H, ∀ v, ((E : OV) : V₀ ≃ₗ[CFSG.Fischer.F4] V₀) v =
       toLin (if e = 0 then (rootsM[j]!).1 else matMul (rootsM[j]!).1 tauM) v := by
     rcases mem_or_of_stab hs with hsL | ⟨l', hl', hsl⟩
     · refine ⟨0, by norm_num, Root j hj, ?_, fun v => rfl⟩
@@ -470,13 +471,13 @@ theorem census (H : Subgroup OV) (hg1 : G1 ∈ H) (hg2 : G2 ∈ H)
   obtain ⟨w, hw, hinv, j', hj'g, ht⟩ := bad_parts hj hj0 hg he
   set hM := if e = 0 then (rootsM[j]!).1 else matMul (rootsM[j]!).1 tauM with hhM
   set hiM := if e = 0 then (rootsM[j]!).2 else matMul tauM (rootsM[j]!).2 with hhiM
-  have hEinv : ∀ v, ((E⁻¹ : OV) : V₀ ≃ₗ[F4] V₀) v = toLin hiM v := by
+  have hEinv : ∀ v, ((E⁻¹ : OV) : V₀ ≃ₗ[CFSG.Fischer.F4] V₀) v = toLin hiM v := by
     intro v
-    have h1 : ((E : OV) : V₀ ≃ₗ[F4] V₀) (toLin hiM v) = v := by
+    have h1 : ((E : OV) : V₀ ≃ₗ[CFSG.Fischer.F4] V₀) (toLin hiM v) = v := by
       rw [hEact, ← LinearMap.comp_apply, ← toLin_matMul, hinv, toLin_idMat, LinearMap.id_apply]
-    have h2 : ((E⁻¹ : OV) : V₀ ≃ₗ[F4] V₀) (((E : OV) : V₀ ≃ₗ[F4] V₀) (toLin hiM v)) =
+    have h2 : ((E⁻¹ : OV) : V₀ ≃ₗ[CFSG.Fischer.F4] V₀) (((E : OV) : V₀ ≃ₗ[CFSG.Fischer.F4] V₀) (toLin hiM v)) =
         toLin hiM v := by
-      change ((E⁻¹ * E : OV) : V₀ ≃ₗ[F4] V₀) (toLin hiM v) = toLin hiM v
+      change ((E⁻¹ * E : OV) : V₀ ≃ₗ[CFSG.Fischer.F4] V₀) (toLin hiM v) = toLin hiM v
       rw [inv_mul_cancel]
       rfl
     rw [h1] at h2
@@ -490,7 +491,7 @@ theorem census (H : Subgroup OV) (hg1 : G1 ∈ H) (hg2 : G2 ∈ H)
     · exact hg2
     · exact hEH
     · exact inv_mem hEH
-  have hact : ∀ x < 4, ∀ v, ((a x : OV) : V₀ ≃ₗ[F4] V₀) v =
+  have hact : ∀ x < 4, ∀ v, ((a x : OV) : V₀ ≃ₗ[CFSG.Fischer.F4] V₀) v =
       toLin (#[g1M, g2M, hM, hiM] : Array (Array ℕ))[x]! v := by
     intro x hx4 v
     interval_cases x
@@ -500,15 +501,15 @@ theorem census (H : Subgroup OV) (hg1 : G1 ∈ H) (hg2 : G2 ∈ H)
     · exact hEinv v
   set W := w.foldl (fun r x => r * a x) 1 with hWdef
   have hWH : W ∈ H := foldl_mul_mem a ha w hw 1 (one_mem _)
-  have hWact : ∀ v, ((W : OV) : V₀ ≃ₗ[F4] V₀) v = toLin (wordMat #[g1M, g2M, hM, hiM] w) v :=
+  have hWact : ∀ v, ((W : OV) : V₀ ≃ₗ[CFSG.Fischer.F4] V₀) v = toLin (wordMat #[g1M, g2M, hM, hiM] w) v :=
     foldl_mul_apply a _ hact w hw 1 idMat (fun v => by rw [toLin_idMat]; rfl)
   have hWinj : Function.Injective (toLin (wordMat #[g1M, g2M, hM, hiM] w)) := by
     intro u v huv
     rw [← hWact, ← hWact] at huv
-    exact (W : V₀ ≃ₗ[F4] V₀).injective huv
+    exact (W : V₀ ≃ₗ[CFSG.Fischer.F4] V₀).injective huv
   have hrepW : Rep (formStep (wordMat #[g1M, g2M, hM, hiM] w) n0Tab) (W • N0) := by
     have h1 := rep_formStep rep_n0 hWinj
-    rw [smul_N0_eq, show (fun v => ((W : OV) : V₀ ≃ₗ[F4] V₀) v) =
+    rw [smul_N0_eq, show (fun v => ((W : OV) : V₀ ≃ₗ[CFSG.Fischer.F4] V₀) v) =
       ⇑(toLin (wordMat #[g1M, g2M, hM, hiM] w)) from funext hWact]
     exact h1
   have hj'20 : j' < 20 := by
@@ -543,7 +544,7 @@ theorem eq_of_fixed_b {g : OV} (h3 : B3 • (g • N0) = g • N0) (h5 : B5 • 
     rw [show ofArr b5M isom_b5 = B5 from rfl, h5] at h
     exact h.tab_eq hp'
   have hm := check_parts.2.2.2.1
-  simp only [m1OK, allBelow_eq_true, Array.all_eq_true] at hm
+  simp only [m1OK, KS.BfsReplay.allBelow_iff, Array.all_eq_true] at hm
   have h := hm j hj i hi
   rw [← getElem!_pos (orbits[j]!).tabs i hi, h3', h5'] at h
   simp only [beq_self_eq_true, Bool.and_self, Bool.not_true, Bool.false_or, beq_iff_eq] at h

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E58C
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtE68SporCrit
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Adapters.ProjectiveSpecialLinear
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.Quasithin.Background.F6CatRecogOut
 
 public section
 
@@ -11,24 +15,6 @@ open scoped commutatorElement
 
 namespace S15223P4.Kc
 
-theorem eq_bot_of_perfect_of_solvable {Γ : Type*} [Group Γ] {R : Subgroup Γ} (hR : ⁅R, R⁆ = R)
-    [Group.IsSolvable R] : R = ⊥ := by
-  have htop : commutator R = ⊤ := by
-    apply Subgroup.map_injective R.subtype_injective
-    rw [Subgroup.map_subtype_commutator, hR, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hder : ∀ n, Subgroup.derivedSeries R n = ⊤ := by
-    intro n
-    induction n with
-    | zero => rfl
-    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, htop]
-  obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := R)
-  have h1 : (⊤ : Subgroup R) = ⊥ := by rw [← hder n]; exact hn
-  rw [eq_bot_iff]
-  intro x hx
-  have : (⟨x, hx⟩ : R) ∈ (⊥ : Subgroup R) := h1 ▸ Subgroup.mem_top _
-  have h2 : (⟨x, hx⟩ : R) = 1 := this
-  exact congrArg Subtype.val h2
-
 theorem eq_bot_of_perfect_stab {Q : Type} [Group Q]
     (ψ : Q ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2))) {M' : Subgroup Q}
     (h8 : 8 ∣ Nat.card M') (h3 : 3 ∣ Nat.card M') (hM : M' ≠ ⊤) {R : Subgroup (MulAut Q)}
@@ -36,17 +22,17 @@ theorem eq_bot_of_perfect_stab {Q : Type} [Group Q]
   have hfin : Finite Q := Finite.of_equiv _ ψ.symm.toEquiv
   have hQ : Nat.card Q = 168 := by
     rw [Nat.card_congr ψ.toEquiv]
-    exact S153E58.card_statedSL_three_two
+    exact Open.StatedAPI.card_statedSL_three_zmod_two
   have hΓ : Nat.card (MulAut Q) = 336 := by
     rw [Nat.card_congr (MulAut.congr ψ).toEquiv]
-    exact S153E58.card_mulAut_statedSL_three_two
+    exact S153E59.card_mulAut_statedSL_three_two
   have hsimple : IsSimpleGroup Q := by
     have := S153E58.isSimpleGroup_statedSL_three_two
     exact ψ.isSimpleGroup
   have hcent : ∀ z : Q, (∀ t, z * t = t * z) → z = 1 := fun z hz =>
     ψ.injective (by
       rw [map_one]
-      refine S153E58.statedSL_center fun t => ?_
+      refine S153E59.statedSL_center fun t => ?_
       obtain ⟨t', rfl⟩ := ψ.surjective t
       rw [← map_mul, ← map_mul, hz t'])
   have hinj : Function.Injective (MulAut.conj : Q →* MulAut Q) := by
@@ -105,7 +91,7 @@ theorem eq_bot_of_perfect_stab {Q : Type} [Group Q]
         simp at h3
       · exact hM h
   have hNsolv : Group.IsSolvable ↥Ñ :=
-    E6.Spor.isSolvable_of_card_two_pow_mul_three_pow (a := 3) (b := 1) (by rw [hN24]; norm_num)
+    QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three (a := 3) (b := 1) (by rw [hN24]; norm_num)
   have hS : Group.IsSolvable ↥(Ñ.map (MulAut.conj : Q →* MulAut Q)) :=
     Group.isSolvable_of_surjective (f := (MulAut.conj : Q →* MulAut Q).subgroupMap Ñ)
       (MonoidHom.subgroupMap_surjective _ _)
@@ -120,7 +106,7 @@ theorem eq_bot_of_perfect_stab {Q : Type} [Group Q]
   have : Group.IsSolvable ↥R :=
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hRS)
       (Subgroup.inclusion_injective hRS)
-  exact eq_bot_of_perfect_of_solvable hR
+  exact eq_bot_of_perfect_of_isSolvable hR
 
 end S15223P4.Kc
 

@@ -6,6 +6,7 @@ public import CFSG.RankThree.CentralLiftU.UnitaryTriRoots
 public import CFSG.RankThree.PartTwo.Census.Classical.Bridges
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.Walter.PSL2Facts.Even
+public import CFSG.Open.PGLModelStated
 
 public noncomputable section
 
@@ -381,7 +382,7 @@ theorem hypScalars_eq_bot : hypScalars hK 2 1 = ⊥ :=
   Subgroup.eq_bot_of_card_eq _ (by rw [card_hypScalars hK (by norm_num)]; norm_num)
 
 @[expose] def equivSU : projSU 5 2 3 ≃* SU5 :=
-  (MulEquiv.subgroupCongr (CFSG.RankThree.PartTwo.Census.projImage_statedSU 5 2 3)).symm.trans
+  (MulEquiv.subgroupCongr (PGLModel.projImage_statedSU 5 2 3)).symm.trans
     ((CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage _).symm.trans
       ((hypPSUEquivStatedProj hK (exists_isHypTransport (r := 2) (ε := 1) hK).choose_spec
         (by norm_num)).symm.trans

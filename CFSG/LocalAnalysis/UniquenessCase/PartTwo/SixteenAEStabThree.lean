@@ -1,44 +1,13 @@
 module
 
 public import CFSG.Quasithin.Background.E3Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup
-
-private lemma s16ae_stab3_stab_of_map_eq {T : Type} [CommGroup T] {W : Subgroup T}
-    {φ : MulAut T} (h : W.map φ.toMonoidHom = W) : φ ∈ stabSub W := by
-  intro u
-  constructor
-  · intro hu
-    have hu' : φ u ∈ W.map φ.toMonoidHom := by rw [h]; exact hu
-    obtain ⟨w, hw, hwu⟩ := Subgroup.mem_map.1 hu'
-    have : w = u := φ.injective hwu
-    rw [← this]
-    exact hw
-  · intro hu
-    have hu' : φ u ∈ W.map φ.toMonoidHom := Subgroup.mem_map.2 ⟨u, hu, rfl⟩
-    rw [h] at hu'
-    exact hu'
-
-private lemma s16ae_stab3_card_le_two_of_isPGroup_perm {H : Subgroup (Equiv.Perm (Fin 3))}
-    (hH : IsPGroup 2 H) : Nat.card H ≤ 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).mp hH
-  have hdvd : 2 ^ k ∣ 6 := by
-    have h1 := Subgroup.card_subgroup_dvd_card H
-    rw [Nat.card_eq_fintype_card (α := Equiv.Perm (Fin 3)), Fintype.card_perm,
-      Fintype.card_fin, hk] at h1
-    simpa [Nat.factorial] using h1
-  have hk1 : k ≤ 1 := by
-    by_contra h
-    have h2 : 2 ^ 2 ∣ 6 := (pow_dvd_pow 2 (by omega)).trans hdvd
-    omega
-  rw [hk]
-  calc 2 ^ k ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) hk1
-    _ = 2 := pow_one 2
 
 theorem s16ae_card_le_two_mul_cent_of_rank_two {T : Type} [CommGroup T] [Finite T]
     (hT : ∀ t : T, t ^ 2 = 1) {Y : Subgroup T} (hY : rk ↥Y = 2) {A : Subgroup (MulAut T)}
@@ -49,7 +18,7 @@ theorem s16ae_card_le_two_mul_cent_of_rank_two {T : Type} [CommGroup T] [Finite 
   have hcardY : Nat.card ↥Y = 4 := by
     rw [card_eq_two_pow hT Y, hY]
     norm_num
-  have hAY' : A ≤ stabSub Y := fun a ha => s16ae_stab3_stab_of_map_eq (hAY a ha)
+  have hAY' : A ≤ stabSub Y := fun a ha => s16e_twoO_mem_stabSub (hAY a ha)
   have hle : Nat.card (autSub A Y) ≤ 2 := by
     let S : Set ↥Y := {y | y ≠ 1}
     have hcardS : Fintype.card S = 3 := by
@@ -79,12 +48,12 @@ theorem s16ae_card_le_two_mul_cent_of_rank_two {T : Type} [CommGroup T] [Finite 
       show Nat.card ((autSub A Y).map (eρ.toMonoidHom.comp ρ)) = Nat.card (autSub A Y)
       exact Subgroup.card_map_of_injective (eρ.injective.comp hρinj)
     have hAstab : IsPGroup 2 ↥(A.subgroupOf (stabSub Y)) := by
-      obtain ⟨n, hn⟩ := (E3.isPGroup_of_isElemAbelian2 hA).exists_card_dvd_pow
+      obtain ⟨n, hn⟩ := (IsElemAbelian2.isPGroup hA).exists_card_dvd_pow
       refine IsPGroup.of_card_dvd_pow (n := n) ?_
       rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAY').toEquiv]
     have hHp : IsPGroup 2 H := (hAstab.map (resHom Y)).map (eρ.toMonoidHom.comp ρ)
     rw [← hHcard]
-    exact s16ae_stab3_card_le_two_of_isPGroup_perm hHp
+    exact card_le_two_of_isPGroup_perm_three hHp
   rw [← card_autSub_mul hAY']
   exact Nat.mul_le_mul_right _ hle
 

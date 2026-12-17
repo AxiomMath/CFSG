@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.K133C.SpModel
 public import CFSG.RankThree.PartOne.K133C.SpInner
 public import CFSG.RankThree.PartOne.N143X.Weights
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -63,7 +65,7 @@ theorem goodAction_sp_inner [Finite K] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
     have := Nat.one_lt_pow (n := 2) (by norm_num) hp.one_lt
     omega
   obtain ⟨S, hSJ, hS2, hSst, h, hh, s, hs, hne⟩ :=
-    exists_moving_isoGrp hpK (formJ r K) formJ_transpose_two formJ_alt formJ_nondeg hv0 P hPJ hpow
+    exists_moving_isoGrp hpK (formJ r K) formJ_transpose_two PartTwo.KFacts.dotProduct_formJ_mulVec_self formJ_nondeg hv0 P hPJ hpow
       hPv hP1
   have hPrange : P ≤ ι₁.range := by
     intro h hh

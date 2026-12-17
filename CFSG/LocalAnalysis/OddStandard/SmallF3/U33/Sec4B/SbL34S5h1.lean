@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbL34S5g0
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbL34S0g2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbL34S0i
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -80,7 +81,7 @@ theorem card_Z_inf_T_le (ha : Ctx4P t L S x₁ x₂ lam rho tau) (Z : Subgroup G
         have hcomm := P_comm_V p hp ((x₁ * x₂) ^ 2) hzV
         rw [show p * (x₁ * x₂) ^ 2 * p⁻¹ = (x₁ * x₂) ^ 2 by rw [hcomm]; group]
         exact Subgroup.subset_closure (by simp)
-    have hcl := conj_mem_closure (S := ({t, tau, x₁ ^ 2, (x₁ * x₂) ^ 2} : Set G)) (g := p) hgen
+    have hcl := fh7_closure_conj (S := ({t, tau, x₁ ^ 2, (x₁ * x₂) ^ 2} : Set G)) (m := p) hgen
     intro k hk
     simpa only [ctxX] using hcl k hk
   exact ha.X_not_normal_P ⟨hX_le_P, hconj⟩

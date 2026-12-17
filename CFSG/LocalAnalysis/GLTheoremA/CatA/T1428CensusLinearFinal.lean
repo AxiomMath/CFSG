@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T1428CensusParity
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LieType.SeitzGeneration.SubfieldPairSUPhan
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T1428Facts
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -53,7 +54,7 @@ theorem census_linear
   · have hpo : Odd q.exponent := Nat.not_even_iff_odd.mp hpe
     have hcop : Nat.Coprime 3 (Nat.card k - 1) := by
       rw [hk2]
-      exact coprime_three_two_pow_sub_one_of_odd hpo
+      exact coprime_three_two_pow_sub_one hpo
     exact (linear_not_three_components hcop hA3 hK₁ hK₂ hK₃ hK12 hK13 hK23).elim
 
 end CFSG.LocalAnalysis.GLTheoremA.T1428

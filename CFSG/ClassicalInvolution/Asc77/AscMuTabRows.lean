@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabKind
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabWyl
 public import CFSG.ClassicalInvolution.Asc77.AscIHSectG
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -23,10 +24,10 @@ theorem natCard_eq_of_muIso {Y Z : Type} [Group Y] [Group Z] (hY : MuIso Φ W Y)
 theorem muIso_iff_of_val {κ : MuKind} (h : MuVal Φ W κ) :
     (MuIsoZ2 Φ W ↔ κ = .z2) ∧ (MuIsoS3 Φ W ↔ κ = .s3) ∧ (MuIsoE4 Φ W ↔ κ = .e4) ∧
       (MuIsoS4 Φ W ↔ κ = .s4) := by
-  have c2 := card_z2
-  have c3 := card_perm3
+  have c2 := card_multiplicative_zmod_two
+  have c3 := card_perm_three
   have c4 := card_klein
-  have c24 := card_perm4
+  have c24 := card_perm_four
   cases κ with
   | z2 =>
     refine ⟨iff_of_true h rfl, ?_, ?_, ?_⟩

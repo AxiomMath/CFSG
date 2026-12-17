@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerE6ThreeLines
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -140,7 +141,7 @@ theorem e6ThreeLine_commute_range_two (hc : E6RootLineCommuteTwo) [IsAlgClosed L
       Commute g' (ρ (Matrix.SpecialLinearGroup.transvection hij 1)) := by
     intro i j hij
     have := hg' (Matrix.SpecialLinearGroup.transvection hij 1)
-    rwa [splitLine_map_transvection, map_one] at this
+    rwa [rcl_map_transvection, map_one] at this
   obtain ⟨μ, hμ⟩ := IsAlgClosed.exists_pow_nat_eq ((e01 : L) * ((e12 : L))⁻¹)
     (by norm_num : 0 < 3)
   have hμ0 : μ ≠ 0 := by
@@ -207,11 +208,11 @@ theorem e6ThreeLine_commute_range_two (hc : E6RootLineCommuteTwo) [IsAlgClosed L
   have hiform : iform (σ 0 1) (σ 1 2) = -1 := by
     have hr02 := hfr.isRoot 0 2 (by decide)
     rw [← hfr.add 0 1 2] at hr02
-    have e1 := CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two
+    have e1 := Dickson.Sec6.I1431.excOth_iform_self
       (Or.inr (Or.inl rfl)) hr02
-    have e2 := CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two
+    have e2 := Dickson.Sec6.I1431.excOth_iform_self
       (Or.inr (Or.inl rfl)) hr01
-    have e3 := CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two
+    have e3 := Dickson.Sec6.I1431.excOth_iform_self
       (Or.inr (Or.inl rfl)) hr12
     rw [iform_add_left, iform_add_right, iform_add_right, iform_comm (σ 1 2) (σ 0 1)] at e1
     omega
@@ -286,7 +287,7 @@ theorem e6LineCommuteAt_two (hc : E6RootLineCommuteTwo) {K : Type} [Field K] [Fi
   have : IsAlgClosed (AlgebraicClosure K) := IsAlgClosure.isAlgClosed K
   have h2K : (2 : K) = 0 := by
     let _ := Fintype.ofFinite K
-    have := FiniteField.cast_card_eq_zero K
+    have := Nat.cast_card_eq_zero K
     rwa [← Nat.card_eq_fintype_card, hK2, Nat.cast_ofNat] at this
   have h2L : (2 : AlgebraicClosure K) = 0 := by
     rw [← map_ofNat (algebraMap K (AlgebraicClosure K)) 2, h2K, map_zero]

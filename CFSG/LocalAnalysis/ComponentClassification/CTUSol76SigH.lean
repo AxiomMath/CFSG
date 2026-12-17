@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigW
 public import CFSG.Mathlib.GroupTheory.CoprimeCentralizerFactors
 public import CFSG.Mathlib.GroupTheory.CoprimeComponentNormalizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,23 +18,11 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G]
 
-theorem map_centralizer_singleton (φ : G ≃* G) (b : G) :
-    (centralizer ({b} : Set G)).map φ.toMonoidHom = centralizer ({φ b} : Set G) := by
-  ext x
-  simp only [mem_map, MulEquiv.coe_toMonoidHom, mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact hy.map φ
-  · intro hx
-    refine ⟨φ.symm x, ?_, by simp⟩
-    apply φ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hx]
-
 theorem map_theta (φ : G ≃* G) (U : Subgroup G) (b : G) :
     (theta U b).map φ.toMonoidHom = theta (U.map φ.toMonoidHom) (φ b) := by
   rw [theta, theta, Subgroup.map_sup, Subgroup.map_commutator,
     Subgroup.map_inf_eq _ _ φ.toMonoidHom φ.injective, map_oddCoreIn φ, map_oddCoreIn φ,
-    map_centralizer_singleton φ, map_centralizer φ]
+    burnsideJ3b_map_centralizer_singleton φ, map_centralizer_subgroup φ]
 
 theorem map_wGroup (φ : G ≃* G) (E U : Subgroup G) :
     (wGroup E U).map φ.toMonoidHom = wGroup (E.map φ.toMonoidHom) (U.map φ.toMonoidHom) := by
@@ -116,7 +108,7 @@ theorem le_normalizer_wGroup_of_odd_of_local_data
     refine le_normalizer_wGroup (E := E) (U := zpowers v) ?_ ?_
     · exact Subgroup.centralizer_le_normalizer (E : Set G) hg.1
     · exact Subgroup.centralizer_le_normalizer ((zpowers v : Subgroup G) : Set G)
-        (by rw [centralizer_zpowers_eq]; exact hg.2)
+        (by rw [centralizer_zpowers']; exact hg.2)
   have hCFb : ∀ b ∈ E, b ≠ 1 → ∀ v ∈ F, v ≠ 1 →
       centralizer (F : Set G) ⊓ centralizer ({b} : Set G) ≤ H := by
     intro b hb hb1 v hv hv1 g hg
@@ -124,7 +116,7 @@ theorem le_normalizer_wGroup_of_odd_of_local_data
     refine le_normalizer_wGroup (E := F) (U := zpowers b) ?_ ?_
     · exact Subgroup.centralizer_le_normalizer (F : Set G) hg.1
     · exact Subgroup.centralizer_le_normalizer ((zpowers b : Subgroup G) : Set G)
-        (by rw [centralizer_zpowers_eq]; exact hg.2)
+        (by rw [centralizer_zpowers']; exact hg.2)
   have hYleH : ∀ b ∈ E, b ≠ 1 → ∀ v ∈ F, v ≠ 1 →
       ((X ⊓ centralizer ({b} : Set G)) ⊓ centralizer ({v} : Set G)) ≤ H := by
     intro b hb hb1 v hv hv1
@@ -179,10 +171,10 @@ theorem le_normalizer_wGroup_of_odd_of_local_data
       change orderOf (QuotientGroup.mk' P ⟨v, hFC hv⟩) = 2
       exact CFSG.ComponentClassification.UnbalancedLayer.orderOf_mk_eq_two
         (Nat.coprime_two_left.mp (pPrimeCore_coprime_card (p := 2) (G := ↥C)))
-        (by rw [Subgroup.orderOf_mk]; exact orderOf_eq_two_of_isKleinFour hF hv hv1)
+        (by rw [Subgroup.orderOf_mk]; exact Walter.Bender44.orderOf_eq_two_of_isKleinFour hF hv hv1)
     have hScenter : center ↥S = ⊥ :=
-      @CFSG.ComponentClassification.Sol76.center_eq_bot_of_simple_nonab ↥S _ hSs
-        (CFSG.ComponentClassification.FooteLit.exists_mul_ne_mul_of_isQuasisimple hS.1)
+      @GorensteinWalter.Helpers.center_eq_bot_of_noncommutative ↥S _ hSs
+        (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hS.1)
     have huS : u ∈ S := hFS (Subgroup.mem_map_of_mem π
       (Subgroup.mem_subgroupOf.mpr hv))
     have huZ : u ∉ Subgroup.centralizer (S : Set (↥C ⧸ P)) := by
@@ -251,7 +243,7 @@ theorem le_normalizer_wGroup_of_odd_of_local_data
     have hCE : Y ⊓ Subgroup.centralizer (E : Set G) ≤ H :=
       (le_inf inf_le_right (inf_le_left.trans hYleCv)).trans (hCEv b hb hb1 v hv hv1)
     have hZleCb : ⁅Y, E⁆ ≤ C :=
-      (CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing Y E hEY).trans hYC
+      (commutator_le_of_normalized Y E hEY).trans hYC
     have hCF : ⁅Y, E⁆ ⊓ Subgroup.centralizer (F : Set G) ≤ H :=
       (le_inf inf_le_right (inf_le_left.trans hZleCb)).trans (hCFb b hb hb1 v hv hv1)
     exact CFSG.GroupTheory.le_of_coprime_centralizer_factors
@@ -339,7 +331,7 @@ theorem le_normalizer_wGroup_of_mem (h32 : Lemma32FullFor 𝒜) (hG : 𝒜 G)
     wGroup_eq_wGroup_zpowers h32 hG hN hK hK' hne hV hVK' hE (hEB.trans hBK) (hEB.trans hBV)
       hv hv1]
   refine le_normalizer_wGroup hgE ?_
-  rw [← centralizer_zpowers_eq] at hgv
+  rw [← centralizer_zpowers'] at hgv
   exact Subgroup.centralizer_le_normalizer ((zpowers v : Subgroup G) : Set G) hgv
 
 theorem le_normalizer_wGroup_of_odd (h32 : Lemma32FullFor 𝒜) (hG : 𝒜 G)
@@ -367,7 +359,7 @@ theorem le_normalizer_wGroup_of_odd (h32 : Lemma32FullFor 𝒜) (hG : 𝒜 G)
   have hYodd : Nat.Coprime 2 (Nat.card Y) :=
     Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left) hXodd
   have hgen2 := CFSG.SignalizerFunctor.Helpers.elementary_abelian_centralizer_generation 2 1
-    Nat.prime_two V Y (isElemAbelian_of_isKleinFour hV) (by rw [hV.card_four]; norm_num) hVY
+    Nat.prime_two V Y (GH74.GLS.Stage2.Signalizer.Odd87.isElemAbelian_of_isKleinFour hV) (by rw [hV.card_four]; norm_num) hVY
     hYodd
   refine hgen2.symm.le.trans (iSup₂_le fun T hT => ?_)
   obtain ⟨hTV, hTcard⟩ := hT

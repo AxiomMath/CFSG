@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTWLowOf
 public import CFSG.LocalAnalysis.StandardType.GGResTwoNodeIndepFrame
 public import CFSG.LocalAnalysis.StandardType.GGTWPat2Base
 public import CFSG.LocalAnalysis.StandardType.GGRowKFrameDim
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabel
 
 public section
 
@@ -83,7 +84,7 @@ theorem ggTWHKGuard_holds (_hFix : GGTBFixInput) (hFixK : GGTBFixNbrInput) : GGT
     have h3 : α (Sum.inl i) (α (Sum.inl i) xV • h (Sum.inl i)) = 0 := by rw [h2, map_zero]
     rw [map_smul, smul_eq_mul, hpairL i i, hCLcartan.1 i] at h3
     have h2ne : ((2 : ℤ) : ZMod p) ≠ 0 := by
-      simpa using (zmod_two_ne_zero (p := p) hp2)
+      simpa using (two_ne_zero_of_ne_two (p := p) hp2)
     exact (mul_eq_zero.mp h3).resolve_right h2ne
   have hfixy : ∀ ψ ∈ ggAutomizer K Bs, ψ ⟨y, hy⟩ = ⟨y, hy⟩ :=
     ggRC_automizer_fixes_y hy hKy
@@ -102,7 +103,7 @@ theorem ggTWHKGuard_holds (_hFix : GGTBFixInput) (hFixK : GGTBFixNbrInput) : GGT
         (α (o.map Subtype.val id) yV • h (o.map Subtype.val id)) = 0 := by rw [h2, map_zero]
     rw [map_smul, smul_eq_mul, hpairK o o, hCKcartan.1 o] at h3
     have h2ne : ((2 : ℤ) : ZMod p) ≠ 0 := by
-      simpa using (zmod_two_ne_zero (p := p) hp2)
+      simpa using (two_ne_zero_of_ne_two (p := p) hp2)
     exact (mul_eq_zero.mp h3).resolve_right h2ne
   have hyV0 : yV ≠ 0 := by
     intro hy0

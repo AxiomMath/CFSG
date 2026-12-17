@@ -23,28 +23,6 @@ theorem siftOK_parts {n w nb BP G : Nat} {LR TRI : Nat → Nat}
   · exact absurd (h : false = true) Bool.false_ne_true
   exact ⟨rfl, rfl, h⟩
 
-theorem allBlk_true {b : Nat} {f : Nat → Bool} : ∀ {len : Nat}, allBlk b f len = true →
-    ∀ l < len, f (b + l) = true
-  | 0, _, l, hl => absurd hl (Nat.not_lt_zero l)
-  | len + 1, h, l, hl => by
-    change Bool.rec (motive := fun _ => Bool) false (allBlk b f len) (f (Nat.add b len)) = true
-      at h
-    cases h1 : f (Nat.add b len) <;> rw [h1] at h
-    · exact absurd (h : false = true) Bool.false_ne_true
-    rcases Nat.lt_or_ge l len with h2 | h2
-    · exact allBlk_true h l h2
-    · have e : l = len := by omega
-      subst e
-      exact h1
-
-theorem forall_of_slices {L K : Nat} {f : Nat → Bool} (hL : 0 < L)
-    (h : ∀ s < K, allBlk (Nat.mul L s) f L = true) : ∀ i < L * K, f i = true := by
-  intro i hi
-  have hs : i / L < K := (Nat.div_lt_iff_lt_mul hL).2 (by rwa [Nat.mul_comm] at hi)
-  have := allBlk_true (h (i / L) hs) (i % L) (Nat.mod_lt _ hL)
-  have e : Nat.mul L (i / L) + i % L = i := Nat.div_add_mod i L
-  rwa [e] at this
-
 theorem allN_of_slices {L K : Nat} {f : Nat → Bool} (hL : 0 < L)
     (h : ∀ s < K, allBlk (Nat.mul L s) f L = true) : allN (L * K) f = true :=
   Orb.allN_iff.2 (forall_of_slices hL h)
@@ -127,7 +105,7 @@ theorem pw3_of_cubeIdK {n w p : Nat} (hw : szOK n w = true) (hp : permB n w p = 
   unfold CFSG.Monster.B.Co2.Native.eqA
   rw [CFSG.Monster.B.Co2.allLt_iff]
   intro x hx
-  rw [CFSG.KC.BfsPin.unpack_getElem!, CFSG.KC.BfsPin.unpack_getElem!]
+  rw [WordF.getElem!_unpack, WordF.getElem!_unpack]
   simp only [hx, ↓reduceIte]
   rw [e3, PF.pg_pcomp hn hx, PF.pg_pcomp hn hx, PF.pg_pcomp hn hx, PF.pg_pidn hn' hw' hx, beq_iff_eq]
   exact Nat.eq_of_beq_eq_true (hc x hx)
@@ -138,7 +116,7 @@ theorem beq_of_pg {n w P Q : Nat} (hP : CFSG.KC.BfsPin.PP n w P) (hQ : CFSG.KC.B
   unfold CFSG.Monster.B.Co2.Native.eqA
   rw [CFSG.Monster.B.Co2.allLt_iff]
   intro x hx
-  rw [CFSG.KC.BfsPin.unpack_getElem!, CFSG.KC.BfsPin.unpack_getElem!]
+  rw [WordF.getElem!_unpack, WordF.getElem!_unpack]
   simp only [hx, ↓reduceIte]
   rw [h x hx]
   exact beq_self_eq_true _
@@ -253,7 +231,7 @@ theorem transK_of_transE {n w r nc : Nat} {H X L : Nat → Nat} {rec : List Nat}
   unfold CFSG.Monster.B.Co2.Native.eqA
   rw [CFSG.Monster.B.Co2.allLt_iff]
   intro x hx
-  rw [CFSG.KC.BfsPin.unpack_getElem!, CFSG.KC.BfsPin.unpack_getElem!]
+  rw [WordF.getElem!_unpack, WordF.getElem!_unpack]
   simp only [hx, ↓reduceIte]
   obtain ⟨y, hy, rfl⟩ := hs x hx
   rw [PF.pg_pcomp hn hx, PF.pg_pcomp hn hx, CFSG.KS.PinvS.pg_pinvS hw2 hH.2 hy,

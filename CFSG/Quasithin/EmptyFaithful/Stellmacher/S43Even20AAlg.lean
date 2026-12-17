@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseE
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,25 +13,11 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem eq_or_eq_of_relIndex_two {N K L : Subgroup G} (hNK : N ≤ K) (hKL : K ≤ L)
-    (h : N.relIndex L = 2) : K = N ∨ K = L := by
-  have hm := Subgroup.relIndex_mul_relIndex N K L hNK hKL
-  rw [h] at hm
-  rcases (Nat.dvd_prime Nat.prime_two).mp ⟨K.relIndex L, hm.symm⟩ with h1 | h2
-  · exact Or.inl (le_antisymm (Subgroup.relIndex_eq_one.mp h1) hNK)
-  · rw [h2] at hm
-    exact Or.inr (le_antisymm hKL (Subgroup.relIndex_eq_one.mp (by omega)))
-
 theorem le_of_relIndex_two {N L U : Subgroup G} (h : N.relIndex L = 2) (hNL : N ≤ L)
     (hNU : N ≤ U) {x : G} (hxL : x ∈ L) (hxU : x ∈ U) (hxN : x ∉ N) : L ≤ U := by
   rcases eq_or_eq_of_relIndex_two (le_inf hNU hNL) inf_le_right h with h1 | h1
   · exact absurd (by rw [← h1]; exact ⟨hxU, hxL⟩) hxN
   · exact h1.symm.le.trans inf_le_left
-
-theorem mul_mem_of_relIndex_two {N K : Subgroup G} (h : N.relIndex K = 2) {a b : G}
-    (ha : a ∈ K) (hb : b ∈ K) (hna : a ∉ N) (hnb : b ∉ N) : a * b ∈ N := by
-  have hna' : a⁻¹ ∉ N := fun h' => hna (by simpa using N.inv_mem h')
-  simpa using inv_mul_mem_of_relIndex_two h (K.inv_mem ha) hb hna' hnb
 
 open Classical in
 @[expose] noncomputable def bit (Z : Subgroup G) (t : G) : ZMod 2 := if t ∈ Z then 0 else 1
@@ -58,7 +47,7 @@ theorem bit_mul {Z T : Subgroup G} (h2 : Z.relIndex T = 2) {t t' : G} (ht : t �
     rw [bit_of_not_mem h1, bit_of_mem h1', bit_of_not_mem this]
     rfl
   · rw [bit_of_not_mem h1, bit_of_not_mem h1',
-      bit_of_mem (mul_mem_of_relIndex_two h2 ht ht' h1 h1')]
+      bit_of_mem (index_two_mul_mem h2 ht ht' h1 h1')]
     decide
 
 theorem bit_conj {Z : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (Z : Set G)) (t : G) :
@@ -67,10 +56,6 @@ theorem bit_conj {Z : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (Z : S
   by_cases ht : t ∈ Z
   · rw [bit_of_mem ht, bit_of_mem (h.mpr ht)]
   · rw [bit_of_not_mem ht, bit_of_not_mem (fun h' => ht (h.mp h'))]
-
-theorem comm_mul_left (q q' v : G) : ⁅q * q', v⁆ = q * ⁅q', v⁆ * q⁻¹ * ⁅q, v⁆ := by
-  simp only [commutatorElement_def]
-  group
 
 theorem comm_mul_right {q v w : G} (h : Commute ⁅q, w⁆ v) : ⁅q, v * w⁆ = ⁅q, v⁆ * ⁅q, w⁆ := by
   have h' : ⁅q, w⁆ * v⁻¹ = v⁻¹ * ⁅q, w⁆ := h.inv_right.eq
@@ -81,10 +66,6 @@ theorem comm_mul_right {q v w : G} (h : Commute ⁅q, w⁆ v) : ⁅q, v * w⁆ =
     _ = ⁅q, v⁆ * ⁅q, w⁆ := by
         simp only [commutatorElement_def]
         group
-
-theorem comm_inv_left (q v : G) : ⁅q⁻¹, v⁆ = q⁻¹ * ⁅q, v⁆⁻¹ * q := by
-  simp only [commutatorElement_def]
-  group
 
 @[expose] noncomputable def bitHom {Z T P : Subgroup G} (h2 : Z.relIndex T = 2)
     (hPZ : P ≤ Subgroup.normalizer (Z : Set G)) (hPT : P ≤ Subgroup.normalizer (T : Set G))
@@ -99,7 +80,7 @@ theorem comm_inv_left (q v : G) : ⁅q⁻¹, v⁆ = q⁻¹ * ⁅q, v⁆⁻¹ * q
       (Subgroup.mem_normalizer_iff.mp (hPT q.2) _).mp (he q' q'.2)
     show Multiplicative.ofAdd (bit Z ⁅(q : G) * q', e⁆) =
       Multiplicative.ofAdd (bit Z ⁅(q : G), e⁆) * Multiplicative.ofAdd (bit Z ⁅(q' : G), e⁆)
-    rw [← ofAdd_add, comm_mul_left, bit_mul h2 hm (he q q.2), bit_conj (hPZ q.2), add_comm]
+    rw [← ofAdd_add, commutatorElement_mul_left', bit_mul h2 hm (he q q.2), bit_conj (hPZ q.2), add_comm]
 
 theorem bitHom_apply {Z T P : Subgroup G} (h2 : Z.relIndex T = 2)
     (hPZ : P ≤ Subgroup.normalizer (Z : Set G)) (hPT : P ≤ Subgroup.normalizer (T : Set G))
@@ -207,43 +188,15 @@ theorem pw_zero (e : G) : pw e 0 = 1 := by simp [pw]
 
 theorem pw_one (e : G) : pw e 1 = e := by simp [pw]
 
-theorem eq_zero_or_eq_one (z : ZMod 2) : z = 0 ∨ z = 1 := by
-  revert z
-  decide
-
 theorem pw_mem {K : Subgroup G} {e : G} (he : e ∈ K) (z : ZMod 2) : pw e z ∈ K := by
-  rcases eq_zero_or_eq_one z with rfl | rfl
+  rcases zmod2_cases z with rfl | rfl
   · rw [pw_zero]; exact K.one_mem
   · rw [pw_one]; exact he
 
 theorem bit_comm_pw (Z : Subgroup G) (q e : G) (z : ZMod 2) :
     bit Z ⁅q, pw e z⁆ = z * bit Z ⁅q, e⁆ := by
-  rcases eq_zero_or_eq_one z with rfl | rfl
+  rcases zmod2_cases z with rfl | rfl
   · rw [pw_zero, commutatorElement_one_right, bit_of_mem Z.one_mem, zero_mul]
   · rw [pw_one, one_mul]
-
-theorem conjSub_eq_of_mem_normalizer {g : G} {A : Subgroup G}
-    (h : g ∈ Subgroup.normalizer (A : Set G)) : conjSub g A = A := by
-  ext x
-  rw [mem_conjSub]
-  have h1 := Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ h) x
-  rw [inv_inv] at h1
-  exact h1.symm
-
-theorem le_normalizer_commutator {X A B : Subgroup G}
-    (hA : X ≤ Subgroup.normalizer (A : Set G)) (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ X, conjSub g ⁅A, B⁆ ≤ ⁅A, B⁆ := fun g hg => by
-    rw [← conjSub_commutator, conjSub_eq_of_mem_normalizer (hA hg),
-      conjSub_eq_of_mem_normalizer (hB hg)]
-  exact fun g hg => F7.mem_normalizer_of_conj_le (key g hg) (key g⁻¹ (X.inv_mem hg))
-
-theorem commutator_le_left_of_le_normalizer {A B : Subgroup G}
-    (h : B ≤ Subgroup.normalizer (A : Set G)) : ⁅A, B⁆ ≤ A := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  have h1 := (Subgroup.mem_normalizer_iff.mp (h hb) a⁻¹).mp (A.inv_mem ha)
-  rw [commutatorElement_def, mul_assoc, mul_assoc]
-  exact A.mul_mem ha (by simpa [mul_assoc] using h1)
 
 end CFSG.Quasithin.F53.Stellmacher.S43.Even.E20A

@@ -220,15 +220,6 @@ theorem exists_unit_sqrt_negOne [Finite F] (h : Nat.card F % 4 = 1) :
     simp at hi
   exact ⟨Units.mk0 i hi0, by simpa using hi⟩
 
-theorem two_ne_zero_of_odd_card [Finite F] (h : Odd (Nat.card F)) : (2 : F) ≠ 0 := by
-  have : Fintype F := Fintype.ofFinite F
-  have h' : Fintype.card F % 2 = 1 := by
-    rw [← Nat.card_eq_fintype_card]; exact Nat.odd_iff.1 h
-  have hne : ringChar F ≠ 2 := fun hc => by
-    have := (FiniteField.even_card_iff_char_two).1 hc
-    omega
-  exact Ring.two_ne_zero hne
-
 theorem minFac_card_eq_ringChar [Finite F] : (Nat.card F).minFac = ringChar F := by
   have : Fintype F := Fintype.ofFinite F
   obtain ⟨n, hp, hn⟩ := FiniteField.card F (ringChar F)

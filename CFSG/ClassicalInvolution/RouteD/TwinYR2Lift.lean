@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.RouteD.TwinYSetup
 public import CFSG.ClassicalInvolution.Balance.BootstrapFrameFactsRankFour
 public import CFSG.ClassicalInvolution.Asc77.AscE186CentA
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -145,7 +146,7 @@ theorem TwinElt.exists_conj_layer_of_comm_mod (hp : p ≠ 2) (hq : 5 ≤ p ^ f) 
     ∃ o ∈ oddCoreIn (locLayer Ω e.u), conjSub o M ∈ centralizingMembers Ω {z} ∧
       conjSub o M ∈ centralizingMembers Ω {e.u} ∧ conjSub o M ≠ K ∧ conjSub o M ≠ T ∧
       locImg Ω e.u (conjSub o M) = locImg Ω e.u M := by
-  have hodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField hp hq
+  have hodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField hp hq
   have hzu : z ∈ Subgroup.centralizer ({e.u} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr
       (e.u_comm_z (le_centralizer_of_isClassicalMember hKz)

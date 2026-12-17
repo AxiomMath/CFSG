@@ -6,6 +6,7 @@ import CFSG.FeitThompson.Representations.CyclicTIIsometryExistence
 import CFSG.FeitThompson.Representations.SignedPairInducedBlockSpans
 import CFSG.FeitThompson.Representations.FixedDegreeCharacterSumVanishing
 import CFSG.FeitThompson.Foundations.ComplementsDifferByCrossedHom
+import CFSG.Shared.Mathlib.Analysis.Complex.Polynomial.Basic
 
 public section
 
@@ -91,7 +92,7 @@ theorem inflateLeft_mem_Irr (h : IsPrimeCyclicTIHyp K W₁ W₂) (i : Irr ↥W�
 theorem inflateLeft_one (h : IsPrimeCyclicTIHyp K W₁ W₂) (i : Irr ↥W₁) :
     h.inflateLeft i 1 = 1 := by
   have := h.isCyclicTIPair.isMulCommutative_left
-  rw [inflateLeft, map_one, apply_one_eq_one_of_mem_Irr i.2]
+  rw [inflateLeft, map_one, Irr.apply_one_eq_one_of_isMulCommutative i.2]
 
 noncomputable def inflateLeftCF (h : IsPrimeCyclicTIHyp K W₁ W₂) (i : Irr ↥W₁) : classFun L :=
   ⟨h.inflateLeft i, Irr_subset_classFun (h.inflateLeft_mem_Irr i)⟩

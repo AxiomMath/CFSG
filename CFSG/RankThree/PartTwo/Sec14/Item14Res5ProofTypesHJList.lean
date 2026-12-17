@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.KFacts.KS14HJSignalizer
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearInnerFixed
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.End.PermSixNoOrderFifteen
 
 public section
 
@@ -21,9 +24,6 @@ open scoped Pointwise commutatorElement
       E ≤ Subgroup.normalizer (Y : Set X) → IsPGroup 2 Y
 
 namespace Res5TypesHJ
-
-theorem perm6_order15 : ∀ g : Equiv.Perm (Fin 6), g ^ 15 = 1 → g ^ 3 = 1 ∨ g ^ 5 = 1 := by
-  decide +kernel
 
 theorem perm3_facts : ∀ t : Equiv.Perm (Fin 3), t ^ 2 = 1 → t ≠ 1 →
     ∃ h : Equiv.Perm (Fin 3), (h * t * h⁻¹ * t) ^ 3 = 1 ∧ h * t * h⁻¹ * t ≠ 1 := by
@@ -89,71 +89,6 @@ theorem exists_sylow_normalized {K : Type*} [Group K] [Finite K] (r : ℕ) [Fact
     exact ⟨_, h2, rfl⟩
   refine ⟨P, fun g hg => Subgroup.mem_normalizer_fintype fun y hy => key g hg y hy⟩
 
-theorem card_le_four_of_normal
-    {K : Subgroup (Equiv.Perm (Fin 3) × ↥(alternatingGroup (Fin 4)))} (hK : K.Normal)
-    (h2 : IsPGroup 2 K) : Nat.card K ≤ 4 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set f := MonoidHom.fst (Equiv.Perm (Fin 3)) ↥(alternatingGroup (Fin 4)) with hf
-  have hfK : ∀ k ∈ K, (k : Equiv.Perm (Fin 3) × ↥(alternatingGroup (Fin 4))).1 = 1 := by
-    intro k hk
-    by_contra hne
-    obtain ⟨n, hn⟩ := h2 ⟨k, hk⟩
-    have hk2 : k.1 ^ 2 ^ n = 1 := by
-      have := congrArg (fun y : K => ((y : Equiv.Perm (Fin 3) × ↥(alternatingGroup (Fin 4))).1)) hn
-      simpa using this
-    have hinv : k.1 ^ 2 = 1 := by
-      have hdiv : orderOf k.1 ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hk2
-      have h6 : orderOf k.1 ∣ 6 := by
-        have hc : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-          rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-          rfl
-        exact hc ▸ orderOf_dvd_natCard k.1
-      have h2' : orderOf k.1 ∣ 2 := by
-        obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdiv
-        rw [hm] at h6 ⊢
-        rcases m with _ | _ | m
-        · simp
-        · simp
-        · exfalso
-          have : 2 ^ 2 ∣ 6 := (pow_dvd_pow 2 (by omega)).trans h6
-          omega
-      exact orderOf_dvd_iff_pow_eq_one.mp h2'
-    obtain ⟨h, h3, h1⟩ := perm3_facts k.1 hinv hne
-    set k' : Equiv.Perm (Fin 3) × ↥(alternatingGroup (Fin 4)) := (h, 1) * k * (h, 1)⁻¹ * k
-    have hk' : k' ∈ K := mul_mem (hK.conj_mem k hk (h, 1)) hk
-    obtain ⟨m, hm⟩ := h2 ⟨k', hk'⟩
-    have hm' : (h * k.1 * h⁻¹ * k.1) ^ 2 ^ m = 1 := by
-      have := congrArg (fun y : K => ((y : Equiv.Perm (Fin 3) × ↥(alternatingGroup (Fin 4))).1)) hm
-      simpa [k'] using this
-    have ho : orderOf (h * k.1 * h⁻¹ * k.1) = 3 := orderOf_eq_prime h3 h1
-    have hd : 3 ∣ 2 ^ m := ho ▸ orderOf_dvd_of_pow_eq_one hm'
-    have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
-      (Nat.prime_three.dvd_of_dvd_pow hd)
-    omega
-  set g := MonoidHom.snd (Equiv.Perm (Fin 3)) ↥(alternatingGroup (Fin 4)) with hg
-  have hinj : Function.Injective (g.comp K.subtype) := by
-    intro x y hxy
-    apply Subtype.ext
-    apply Prod.ext
-    · rw [hfK x x.2, hfK y y.2]
-    · exact hxy
-  have hcard : Nat.card K ∣ 12 := by
-    have h1 := Subgroup.card_subgroup_dvd_card (g.comp K.subtype).range
-    rw [Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm] at h1
-    have h12 : Nat.card ↥(alternatingGroup (Fin 4)) = 12 := by
-      rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-      decide
-    rwa [h12] at h1
-  obtain ⟨m, hm⟩ := h2.exists_card_eq
-  rw [hm] at hcard ⊢
-  rcases m with _ | _ | _ | m
-  · norm_num
-  · norm_num
-  · norm_num
-  · exfalso
-    have : 2 ^ 3 ∣ 12 := (pow_dvd_pow 2 (by omega)).trans hcard
-    omega
-
 theorem theta_eq_pCore_two {C : Type*} [Group C] [Finite C] (hC : Nat.card C ∣ 8 * 9) :
     aschbacherSolvableCore 3 C = CFSG.pCore 2 C := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -185,29 +120,11 @@ section Setup
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem inf_centralizer_eq (P : Subgroup X) :
-    P ⊓ Subgroup.centralizer (P : Set X) = (Subgroup.center ↥P).map P.subtype := by
-  ext x
-  constructor
-  · rintro ⟨hxP, hxC⟩
-    exact ⟨⟨x, hxP⟩, Subgroup.mem_center_iff.mpr fun y =>
-      Subtype.ext (Subgroup.mem_centralizer_iff.mp hxC y y.2), rfl⟩
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, Subgroup.mem_centralizer_iff.mpr fun z hz =>
-      congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨z, hz⟩)⟩
-
-omit [Finite X] in
-theorem card_inf_centralizer {P : Subgroup X} (hP : Sec4.IsHeisThree ↥P) :
-    Nat.card ↥(P ⊓ Subgroup.centralizer (P : Set X)) = 3 := by
-  rw [inf_centralizer_eq, Subgroup.card_map_of_injective P.subtype_injective]
-  exact hP.1.2.2.2
-
 theorem inf_centralizer_le {P E : Subgroup X} (hP : Sec4.IsHeisThree ↥P) (hEP : E ≤ P)
     (hE9 : Nat.card E = 9) : P ⊓ Subgroup.centralizer (P : Set X) ≤ E := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set Z := P ⊓ Subgroup.centralizer (P : Set X) with hZ
-  have hZ3 : Nat.card Z = 3 := card_inf_centralizer hP
+  have hZ3 : Nat.card Z = 3 := Item134Arg128Fail.card_inf_centralizer_of_heis hP
   by_contra hne
   have hinf : E ⊓ Z = ⊥ := by
     have h1 : Nat.card (E ⊓ Z : Subgroup X) ∣ 3 := hZ3 ▸ Subgroup.card_dvd_of_le inf_le_right
@@ -245,7 +162,7 @@ theorem conj_mem_of_mem {P E : Subgroup X} (hP : Sec4.IsHeisThree ↥P) (hEP : E
     rw [← hP.1.2.1, commutator_def]
     exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
   have hcZ : ⁅x, e⁆ ∈ P ⊓ Subgroup.centralizer (P : Set X) := by
-    rw [inf_centralizer_eq]
+    rw [r871shp_inf_centralizer_eq_center_map]
     exact ⟨_, hc, rfl⟩
   have h1 : x * e * x⁻¹ = ⁅x, e⁆ * e := by
     rw [commutatorElement_def]
@@ -264,15 +181,6 @@ theorem isElemAbelian_of_le {P E : Subgroup X} (hP : Sec4.IsHeisThree ↥P) (hEP
   exact congrArg Subtype.val h
 
 omit [Finite X] in
-theorem centralizer_le_normalizer_zpowers (e : X) :
-    Subgroup.centralizer ({e} : Set X) ≤
-      Subgroup.normalizer ((Subgroup.zpowers e : Subgroup X) : Set X) := by
-  rw [show Subgroup.centralizer ({e} : Set X) =
-      Subgroup.centralizer ((Subgroup.zpowers e : Subgroup X) : Set X) by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]]
-  exact Subgroup.centralizer_le_normalizer _
-
-omit [Finite X] in
 theorem card_centralizer_dvd {e : X}
     (hN : Nonempty (Subgroup.normalizer ((Subgroup.zpowers e : Subgroup X) : Set X) ≃*
       Equiv.Perm (Fin 3) × ↥(alternatingGroup (Fin 4)))) :
@@ -284,7 +192,7 @@ theorem card_centralizer_dvd {e : X}
       Nat.card_eq_fintype_card, Fintype.card_fin, Nat.card_eq_fintype_card, Fintype.card_fin]
     rfl
   rw [← h72]
-  exact Subgroup.card_dvd_of_le (centralizer_le_normalizer_zpowers e)
+  exact Subgroup.card_dvd_of_le (ggCentralizer_le_normalizer_zpowers e)
 
 theorem centralizer_eq_of_mem {Z : Subgroup X} (hZ3 : Nat.card Z = 3) {z : X} (hz : z ∈ Z)
     (hz1 : z ≠ 1) : Subgroup.centralizer ({z} : Set X) = Subgroup.centralizer (Z : Set X) := by
@@ -404,7 +312,7 @@ theorem false_of_isExtOf {C : Type*} [Group C] [Finite C]
   have hxr : x * r * x⁻¹ = r ^ k := by
     rw [hx, hr, ← map_inv, ← map_mul, ← map_mul, ← hk, map_pow]
   have hc : x * r = r * x := commute_of_conj_eq_pow hx3 hr5 hxr
-  have h15 := perm6_order15 ((x * r : ↥(alternatingGroup (Fin 6))) : Equiv.Perm (Fin 6)) (by
+  have h15 := perm_six_no_order_fifteen ((x * r : ↥(alternatingGroup (Fin 6))) : Equiv.Perm (Fin 6)) (by
     rw [← Subgroup.coe_pow, (Commute.mul_pow hc 15),
       show (15 : ℕ) = 3 * 5 by rfl, pow_mul, hx3, one_pow, one_mul, pow_mul', hr5, one_pow]
     rfl)
@@ -447,16 +355,6 @@ theorem eq_bot_of_isPGroup_of_dvd {G : Type*} [Group G] [Finite G] {q m : ℕ} [
   · exact Subgroup.eq_bot_of_card_eq _ (by rw [hk, pow_zero])
   · exact absurd ((dvd_pow_self q (Nat.succ_ne_zero k)).trans (hk ▸ hm)) hq
 
-theorem not_three_dvd_of_isPGroup_two {G : Type*} [Group G] [Finite G] {H : Subgroup G}
-    (hH : IsPGroup 2 H) : ¬ 3 ∣ Nat.card H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hH.exists_card_eq
-  rw [hk]
-  intro h
-  have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
-    (Nat.prime_three.dvd_of_dvd_pow h)
-  omega
-
 section Sig
 
 variable {X : Type} [Group X] [Finite X]
@@ -469,7 +367,7 @@ theorem ks142J2Sig_of (h415 : Sec4.Item4_15) : KS142J2Sig := by
   set Z := (P : Subgroup X) ⊓ Subgroup.centralizer ((P : Subgroup X) : Set X) with hZ
   obtain ⟨⟨hHeis, -⟩, -, ⟨-, hext, -⟩, h4, -⟩ := h415 X hX P Z rfl _ rfl
   have hEΔ : E ∈ {B : Subgroup X | B ≤ P ∧ Nat.card B = 9} := ⟨hEP, hE9⟩
-  have hZ3 : Nat.card Z = 3 := card_inf_centralizer hHeis
+  have hZ3 : Nat.card Z = 3 := Item134Arg128Fail.card_inf_centralizer_of_heis hHeis
   have hEab := isElemAbelian_of_le hHeis hEP hE9
   have hEC : E ≤ Subgroup.centralizer (Z : Set X) := fun e he =>
     Subgroup.mem_centralizer_iff.mpr fun z hz =>
@@ -509,7 +407,7 @@ theorem ks142J2Sig_of (h415 : Sec4.Item4_15) : KS142J2Sig := by
         · exfalso
           have hHC : H ≤ Subgroup.centralizer (Z : Set X) := inf_le_right
           have hEH : E ≤ Subgroup.normalizer (H : Set X) :=
-            Late.le_normalizer_inf hT (hEC.trans Subgroup.le_normalizer)
+            LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hT (hEC.trans Subgroup.le_normalizer)
           refine false_of_isExtOf hext (U := H.subgroupOf _) (F := E.subgroupOf _) ?_ ?_ ?_ ?_
           · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHC).toEquiv, hk, pow_one]
           · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEC).toEquiv, hE9]
@@ -578,7 +476,7 @@ theorem card_pCore_two_le {v : X}
   set N := Subgroup.normalizer ((Subgroup.zpowers v : Subgroup X) : Set X) with hNdef
   set O := inSubgroup (CFSG.pCore 2) (Subgroup.centralizer ({v} : Set X)) with hO
   have hOC : O ≤ Subgroup.centralizer ({v} : Set X) := Subgroup.map_subtype_le _
-  have hON : O ≤ N := hOC.trans (centralizer_le_normalizer_zpowers v)
+  have hON : O ≤ N := hOC.trans (ggCentralizer_le_normalizer_zpowers v)
   have hOp : IsPGroup 2 O := CFSG.pCore_isPGroup.map _
   have hNO : N ≤ Subgroup.normalizer (O : Set X) := by
     intro n hn
@@ -589,7 +487,7 @@ theorem card_pCore_two_le {v : X}
   have hKn : ((O.subgroupOf N).map ι.toMonoidHom).Normal := hn.map _ ι.surjective
   have hKp : IsPGroup 2 ((O.subgroupOf N).map ι.toMonoidHom) :=
     (hOp.of_equiv (Subgroup.subgroupOfEquivOfLe hON).symm).map _
-  have h4 := card_le_four_of_normal hKn hKp
+  have h4 := KFacts.KS14.card_le_four_of_normal_isPGroup_two hKn hKp
   rwa [Subgroup.card_map_of_injective ι.injective,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hON).toEquiv] at h4
 
@@ -604,7 +502,7 @@ theorem ks142J2List_of (h415 : Sec4.Item4_15) (hsig : KS142J2Sig) : KS142J2List 
   obtain ⟨⟨hHeis, -⟩, -, ⟨-, hext, -⟩, h4, h5⟩ := h415 X hX P Z rfl _ rfl
   have hEΔ : E ∈ {B : Subgroup X | B ≤ P ∧ Nat.card B = 9} := ⟨hEP, hE9⟩
   obtain ⟨S, -, hSset, -, ⟨T, ⟨eT⟩⟩, a, b, hab, hprod⟩ := h5 E hEΔ
-  have hZ3 : Nat.card Z = 3 := card_inf_centralizer hHeis
+  have hZ3 : Nat.card Z = 3 := Item134Arg128Fail.card_inf_centralizer_of_heis hHeis
   have hZE : Z ≤ E := inf_centralizer_le hHeis hEP hE9
   have hEab := isElemAbelian_of_le hHeis hEP hE9
   have hYmem : Y ∈ maxInvariantPiSubgroups ⊤ E (piOf 2) := by
@@ -643,7 +541,7 @@ theorem ks142J2List_of (h415 : Sec4.Item4_15) (hsig : KS142J2Sig) : KS142J2List 
       Set X) = (inSubgroup (CFSG.pCore 2) (Subgroup.centralizer ({f g} : Set X)) : Set X) := by
     intro g
     rw [← MulEquiv.coe_toMonoidHom, ← Subgroup.coe_map, KFacts.KS14.map_inSubgroup_pCore_two,
-      CFSG.RankThree.PartTwo.map_centralizer_singleton]
+      Wreathed.TwoCommutingComponentCover.centralizer_map_equiv]
     rfl
   have e3 : f '' (S : Set X) = (Y : Set X) := by
     rw [hYS, ← MulEquiv.coe_toMonoidHom, Subgroup.coe_map]

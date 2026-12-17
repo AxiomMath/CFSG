@@ -10,6 +10,9 @@ import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.LocalAnalysis.SectionRank.SQT
 import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
 import CFSG.Assembly.OrderReductions.FrattiniElementary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -19,21 +22,6 @@ open Subgroup CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec3
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem eq_of_card_two {H : Subgroup G} (h2 : Nat.card H = 2) {a b : G} (ha : a ∈ H)
-    (hb : b ∈ H) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  by_contra hab
-  have hsub : ({1, a, b} : Set G) ⊆ H := by
-    rintro y (rfl | rfl | rfl)
-    · exact one_mem H
-    · exact ha
-    · exact hb
-  have h3 : ({1, a, b} : Set G).ncard = 3 :=
-    Set.ncard_eq_three.mpr ⟨1, a, b, ha1.symm, hb1.symm, hab, rfl⟩
-  have h2' : (H : Set G).ncard = 2 := (Nat.card_coe_set_eq (H : Set G)).symm.trans h2
-  have hle := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [h3, h2'] at hle
-  omega
 
 theorem false_of_extraspecial_section {p q : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
     (hq : q.Prime) (hq3 : 3 < q) (hp3 : 3 < p) {P D U Z : Subgroup G} (hP : IsPGroup p P)
@@ -422,10 +410,10 @@ theorem false_of_c_action {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) {P U X : Subgro
     set D₀ := D ⊓ centralizer (Z₀ : Set G) with hD₀
     have hD₀P : D₀ ≤ P := inf_le_left.trans hDP
     have hU₀D₀ : U₀ ≤ normalizer (D₀ : Set G) := fun u hu =>
-      mem_normalizer_inf (hU₀D hu) (mem_normalizer_centralizer (mem_normalizer_of_forall_commute
+      LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 (hU₀D hu) (mem_normalizer_centralizer (mem_normalizer_of_forall_commute
         fun z hz => (hZc z (hZ₀Z hz) u hu).symm))
     have hxD₀ : x ∈ normalizer (D₀ : Set G) :=
-      mem_normalizer_inf hxD (mem_normalizer_centralizer (mem_normalizer_of_forall_commute
+      LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 hxD (mem_normalizer_centralizer (mem_normalizer_of_forall_commute
         fun z hz => by
           have := hxZ z (hZ₀Z hz)
           calc x * z = x * z * x⁻¹ * x := by group
@@ -438,7 +426,7 @@ theorem false_of_c_action {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) {P U X : Subgro
         have := conj_eq_of_mem_squares hq hq2 hX hU₀2 hXU₀ hU₀1 hmin hy (hZ₀Z hz)
         calc y * z = y * z * y⁻¹ * y := by group
           _ = z * y := by rw [this]
-      exact mem_normalizer_inf (hXU₀ hy) (mem_normalizer_centralizer (mem_normalizer_inf
+      exact LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 (hXU₀ hy) (mem_normalizer_centralizer (LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4
         (hND (hXP hy)) (mem_normalizer_centralizer (mem_normalizer_of_forall_commute hyZ₀))))
     have hKX := commutator_eq_bot_of_ne hq hq2 hX hU₀2 hmin inf_le_left hXK hKne
     have hKZ : K ≤ Z := fun k hk => hfpf k hk.1 (by
@@ -497,7 +485,7 @@ theorem false_of_c_action {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) {P U X : Subgro
           have e : z = c⁻¹ * (c * z * c⁻¹) * c := by group
           rw [e, h]
           group)
-        exact hz1' (cfix z hzZ (eq_of_card_two hZcard hczZ hzZ hcz1 hz1'))
+        exact hz1' (cfix z hzZ (eq_of_card_two_subgroup hZcard hczZ hzZ hcz1 hz1'))
       obtain ⟨z', hz'Z₀, hz'1⟩ : ∃ z' ∈ Z₀, z' ≠ 1 := by
         have hZ₀bot : Z₀ ≠ ⊥ := by
           intro hbot

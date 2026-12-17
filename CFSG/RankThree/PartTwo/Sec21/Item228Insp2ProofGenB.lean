@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item228Insp2ProofGen
 import CFSG.RankThree.SteinbergR3ECALinearSplitBlocks
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -136,7 +137,7 @@ theorem exists_rootSL_of_le_centralizer [Finite G] [Finite K] {ω : K} (hω : Is
     obtain ⟨i, j, hij, hne⟩ := hrep
     have hsc := eq_scalar_of_mem_tZero huT hne hij
     have hc3 := apply_self_pow_three_of_mem_tZero huT 0
-    rcases cube_root_cases' hω3 hω1 hc3 with h | h | h
+    rcases eq_of_cube_eq_one hω3 hω1 hc3 with h | h | h
     · left
       apply ι.injective
       apply ext_of_coe

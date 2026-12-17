@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGForkJrPumpDefs
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -236,7 +237,7 @@ theorem ggAutLattice_cartan {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {Bs X : Sub
     intro k hk
     have hh := hα k
     rw [hk, map_zero] at hh
-    exact zmod_two_ne_zero hp2 hh.symm
+    exact two_ne_zero_of_ne_two hp2 hh.symm
   have hαZ : ∀ k z, z ∈ ggZbar (p := p) ι X → α k z = 0 := by
     intro k z hz
     have hfix := ggLin_fix_ggZbar (p := p) ι (ht k) hz
@@ -260,7 +261,7 @@ theorem ggAutLattice_cartan {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {Bs X : Sub
   have hscale : ∀ k, ∃ μ : ZMod p, μ ≠ 0 ∧
       (∀ y, α k (P y) = μ * (ggLatCartan Q y (w k) : ZMod p)) ∧
       P (w k) - μ • h k ∈ ggZbar (p := p) ι X := fun k =>
-    ggCartan_scale (zmod_two_ne_zero hp2) (ggZbar (p := p) ι X) P
+    ggCartan_scale (two_ne_zero_of_ne_two hp2) (ggZbar (p := p) ι X) P
       (fun y => (ggLatCartan Q y (w k) : ZMod p)) (hw2 k) hsurjZ (hα k) (hαZ k) (hrelK k)
   choose μ hμ0 using hscale
   have hμ : ∀ k, μ k ≠ 0 := fun k => (hμ0 k).1

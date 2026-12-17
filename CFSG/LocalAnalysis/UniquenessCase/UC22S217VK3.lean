@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section21.ProofsNineteenL2
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.JankoOne
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P21a
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S217L2Main
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22uc
 
 public section
 
@@ -62,7 +63,7 @@ theorem uc22s217v_false_of_not_dvdK3 (D : Data G) (Ch : Choice2011 G) (h5 : S21_
     have := (kJ1_holds _ hJ1).2.1
     refine P2214R.two_le_pRank_of_conj hL hKC hKL ⟨g⁻¹, hconj⟩ hLX hKX hXM Nat.prime_three
       (by norm_num) ?_
-    rw [uc22p21k_center_eq_bot hL.2.2, Subgroup.index_bot, (kJ1_holds _ hJ1).1]
+    rw [GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2, Subgroup.index_bot, (kJ1_holds _ hJ1).1]
     norm_num
   have hcb : ∀ K ∈ conjSetOf D.M L, CentralizesBar b K := fun K hK =>
     uc22s217v_centralizesBar_of_isJ1 (uc22s217v_isJ1_of_mem hJ1 hK) hr hrJ
@@ -71,7 +72,7 @@ theorem uc22s217v_false_of_not_dvdK3 (D : Data G) (Ch : Choice2011 G) (h5 : S21_
     refine uc22p2214_centralizesBar_conjClosure (hMX hbM) fun K hK k hk => ?_
     have hKC := uc22p2214_calC_of_mem_conjSetOf hL hK
     have h1 : b * k * b⁻¹ * k⁻¹ ∈ pCoreOf 2 D.M :=
-      uc22p22r_pCoreOf_le_of_isSubnormal hKC.1 ((hcb K hK).2 k hk)
+      Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hKC.1 ((hcb K hK).2 k hk)
     have hkX : k ∈ conjClosure D.M L := uc22s217u3a_le_conjClosure hK hk
     have h2 : b * k * b⁻¹ * k⁻¹ ∈ conjClosure D.M L :=
       (conjClosure D.M L).mul_mem ((mem_normalizer_iff.1 (hMX hbM) k).1 hkX)

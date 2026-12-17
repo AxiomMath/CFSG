@@ -80,7 +80,7 @@ theorem LieSystemData3.component_dichotomy (hM : M11Facts) {ι : Type} {P : Type
     obtain ⟨i, hi⟩ := hTc
     have hsub : IsSubnormal (D.hom i).range ⊤ := by
       have := hnorm i
-      exact isSubnormal_of_normal_subgroupOf le_top inferInstance
+      exact Quasithin.A3.subnormal_of_normal le_top inferInstance
     rcases CompData.range_isQuasisimple_or_isSolvable hM (D.valid i) (D.hom i)
         (D.ker_le_center i) with hq | hs
     · have hHc : IsComponentOf (D.hom i).range ⊤ := ⟨le_top, hsub, hq⟩

@@ -19,7 +19,7 @@ variable {G : Type} [Group G] [Finite G] {S : Setting G}
 theorem rho_ne_of_orderOf_eq_three {a b : G} (ha : IsConj S.z a) (haM : a ∈ S.M)
     (hbM : b ∈ S.M) (h3 : orderOf (a * b) = 3) : S.ρ ⟨a, haM⟩ ≠ S.ρ ⟨b, hbM⟩ := by
   intro e
-  have haa : a * a = 1 := S14.SmithQ.mul_self_eq_one_of_isConj S ha
+  have haa : a * a = 1 := Setting.mul_self_of_isConj S ha
   have h1 : S.ρ ⟨a * b, S.M.mul_mem haM hbM⟩ = 1 := by
     have : (⟨a * b, S.M.mul_mem haM hbM⟩ : S.M) = ⟨a, haM⟩ * ⟨b, hbM⟩ := rfl
     rw [this, map_mul, ← e, ← map_mul]
@@ -62,7 +62,7 @@ theorem false_of_isTInv_at (h0 : SixAt S) {x w kv : G} (hxM : x ∈ S.M) (hwM : 
     have h2 : (⟨_, hvC⟩ : D.Cbar) = 1 := Subtype.ext h1
     rw [h2, map_one]
   have hvz := h0.e34a _ (isConj_iff.mpr ⟨kv, rfl⟩) hvM hvQ
-  have hfix := SMK.fixQt_eq_of_not_isConj S hvM hvz
+  have hfix := SmithTypeE.E7.fixQt_eq_of_not_isConj S hvM hvz
   have hΔle := SMK.clSub_Dl_le_commQt S hvM hvQ hvz
   obtain ⟨a₀, ha₀, ha₀P⟩ := D.exists_fix_not_comm h0.six_le hvU
   have hKC := D.lbar_mem_Cbar hvM hvC hfix hΔle ha₀ ha₀P
@@ -87,7 +87,7 @@ theorem false_of_isTInv_at (h0 : SixAt S) {x w kv : G} (hxM : x ∈ S.M) (hwM : 
     have hΔp : IsPGroup 2 (S.QG ⊓ S.Qa kv : Subgroup G) :=
       (Setting.isPGroup_QG S).to_le inf_le_left
     obtain ⟨h, hh, hfixh⟩ := exists_fixed_mem_coset hΔp h3
-      (fun d hd => SMK.conj_mem_Dl S hθM hθv hd) hmΔ
+      (fun d hd => SmithTypeE.E7.conj_mem_Dl S hθM hθv hd) hmΔ
     have hgh : (m : G) * h ∈ S.Qa kv := (S.Qa kv).mul_mem hmL.1 hh.2
     have hgh' : (x * w) * ((m : G) * h) = ((m : G) * h) * (x * w) := by
       calc (x * w) * ((m : G) * h) = (x * w) * ((m : G) * h) * (x * w)⁻¹ * (x * w) := by group

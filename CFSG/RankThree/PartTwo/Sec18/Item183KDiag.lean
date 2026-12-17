@@ -154,7 +154,7 @@ theorem inf_noncyclic_of_not_cyclic_aux
   refine not_subset_zpowers_of_le (D := Subgroup.zpowers z ⊔ Subgroup.zpowers x)
     (sup_le (Subgroup.zpowers_le.mpr ⟨hzA, hz.2⟩) (Subgroup.zpowers_le.mpr ⟨hxA, hxK⟩))
     (fun y hy => ?_) h9.ge
-  exact (Sec13.isElemAbelian_zpowers_sup (h.pow_three hzA) (h.pow_three hxA)
+  exact (Sec12.Hering129C.isElemAbelian_zpowers_sup_three (h.pow_three hzA) (h.pow_three hxA)
     (h.commute hzA hxA)).2 y hy
 
 section Cyclic

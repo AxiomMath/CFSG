@@ -365,13 +365,13 @@ theorem exists_eq_add_sq_spForm_of_fixed {S : Set ↥(StatedSp k F)} {y : Fin k 
             exact CharTwo.sq_injective h3
           calc spForm k F a (spEnd g⁻¹ u)
               = spForm k F (spEnd g a) (spEnd g (spEnd g⁻¹ u)) :=
-                (spForm_spEnd_spEnd g a (spEnd g⁻¹ u)).symm
-            _ = spForm k F (spEnd g a) u := by rw [spEnd_spEnd_inv_apply]
+                (RankThree.PartOne.CTP.spEnd_isometry g a (spEnd g⁻¹ u)).symm
+            _ = spForm k F (spEnd g a) u := by rw [RankThree.PartOne.CTP.spEnd_spEnd_inv]
             _ = spForm k F a u := h2
         rw [map_sub, h1, sub_self]
       exact sub_eq_zero.mp hzero
     calc spEnd g u = spEnd g (spEnd g⁻¹ u) := by rw [hinv]
-      _ = u := spEnd_spEnd_inv_apply g u
+      _ = u := RankThree.PartOne.CTP.spEnd_spEnd_inv g u
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hS u hfix)
   have hsymm : ∀ a, spForm k F a y = spForm k F y a := fun a =>
     CFSG.RankThree.PartOne.OddIso.alt_comm spForm_isAlt a y
@@ -551,7 +551,7 @@ private lemma lineForm_spEnd_eq (P : PencilData hC B k F) {x : G}
     refine ⟨?_, ?_⟩
     · intro u v
       rw [hQ'def, ← QuadraticMap.polarBilin_apply_apply, QuadraticMap.polarBilin_comp,
-        LinearMap.compl₁₂_apply, QuadraticMap.polarBilin_apply_apply, hQ.1, spForm_spEnd_spEnd]
+        LinearMap.compl₁₂_apply, QuadraticMap.polarBilin_apply_apply, hQ.1, RankThree.PartOne.CTP.spEnd_isometry]
     · intro z hz
       have hz' : (r : G) * z * (r : G)⁻¹ ∈ commSet D hC.d := (SpChart.vec_conj P.c r hz).1
       have hvec : P.c.vec ((r : G) * z * (r : G)⁻¹) = spEnd (P.c.ρ r) (P.c.vec z) :=
@@ -611,7 +611,7 @@ private lemma lineForm_comp_spEnd (P : PencilData hC B k F) {x x' : G}
     refine ⟨?_, ?_⟩
     · intro u v
       rw [hQ'', ← QuadraticMap.polarBilin_apply_apply, QuadraticMap.polarBilin_comp,
-        LinearMap.compl₁₂_apply, QuadraticMap.polarBilin_apply_apply, hQ.1, spForm_spEnd_spEnd]
+        LinearMap.compl₁₂_apply, QuadraticMap.polarBilin_apply_apply, hQ.1, RankThree.PartOne.CTP.spEnd_isometry]
     · intro z hz
       have hz' : (r : G) * z * (r : G)⁻¹ ∈ commSet D hC.d := (SpChart.vec_conj P.c r hz).1
       have hvec : P.c.vec ((r : G) * z * (r : G)⁻¹) = spEnd (P.c.ρ r) (P.c.vec z) :=
@@ -718,7 +718,7 @@ private lemma lineParam_conj (P : PencilData hC B k F) {x x' : G}
     calc spForm k F (P.c.vec (hC.conj P.g).d) (spEnd (P.c.ρ r) a)
         = spForm k F (spEnd (P.c.ρ r) (P.c.vec (hC.conj P.g).d)) (spEnd (P.c.ρ r) a) := by
           rw [spEnd_fixes_vec_conj P r hr]
-      _ = spForm k F (P.c.vec (hC.conj P.g).d) a := spForm_spEnd_spEnd _ _ _
+      _ = spForm k F (P.c.vec (hC.conj P.g).d) a := RankThree.PartOne.CTP.spEnd_isometry _ _ _
   have h1 := lineParam_spec P x' hx' hxd' (spEnd (P.c.ρ r) a)
   have h2 := lineParam_spec P x hx hxd a
   rw [hS a, hsp] at h1

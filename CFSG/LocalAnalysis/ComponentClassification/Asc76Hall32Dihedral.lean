@@ -66,7 +66,7 @@ theorem exists_normalizer_conj (h : Setup S T z) {x g : G} (hx : x ∈ S)
     have h1 := (isSylowOf_iff_card.mp (isSylowOf_of_le hSC le_top h.sylow)).2
     refine isSylowOf_iff_card.mpr ⟨le_top, ?_⟩
     rw [Nat.card_congr (subgroupOfEquivOfLe hSC).toEquiv, card_top, h1]
-  obtain ⟨P, hP⟩ := exists_sylow_eq_of_isSylowOf_top hSX
+  obtain ⟨P, hP⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hSX
   have hmemP : ∀ y : C, (y : G) ∈ S → y ∈ (P : Subgroup C) := fun y hy => by
     rw [hP]; exact hy
   have hTP : T.subgroupOf C ≤ (P : Subgroup C) := fun y hy => hmemP y (h.le hy)

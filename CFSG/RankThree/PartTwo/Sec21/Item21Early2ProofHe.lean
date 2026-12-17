@@ -4,6 +4,7 @@ public import CFSG.GH74.Filter.Sporadic.He
 import all CFSG.Blueprint.NativeSporadic
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.Elem3
 import all CFSG.LocalAnalysis.SectionRank.Sporadic.Elem3
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -11,40 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.Item21Early2Proof
 
 open CFSG CFSG.Blueprint CFSG.SectionRank CFSG.SectionRank.Native
 
-
-theorem elemAbelian_of_commuting_involutions {G : Type*} [Group G] {r : ℕ}
-    (u : Fin r → G) (hsq : ∀ i, u i * u i = 1) (hcomm : ∀ i j, u i * u j = u j * u i)
-    (hker : ∀ a : Fin r → Fin 2, a ≠ 0 → (List.ofFn fun i => u i ^ (a i : ℕ)).prod ≠ 1) :
-    ∃ E : Subgroup G, Open.IsElemAbelian 2 E ∧ Nat.card E = 2 ^ r := by
-  obtain ⟨f, hf⟩ := GH74.Filter.exists_injective_of_commuting_involutions u
-    (fun i => by rw [sq]; exact hsq i) (fun i j => hcomm i j) hker
-  refine exists_isElemAbelian_of_injective (p := 2) (A := Fin r → Multiplicative (ZMod 2))
-    (fun a b => mul_comm a b) (fun a => ?_) (GH74.Filter.card_pi_zmod_two r) f hf
-  funext i
-  rw [Pi.pow_apply, Pi.one_apply]
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one]
-  generalize Multiplicative.toAdd (a i) = z
-  revert z
-  decide
-
-theorem elemAbelian_units_two {R' : Type*} [Monoid R'] (S : Submonoid R') {r : ℕ}
-    (x : Fin r → R') (hxS : ∀ i, x i ∈ S) (hsq : ∀ i, x i * x i = 1)
-    (hcomm : ∀ i j, x i * x j = x j * x i)
-    (hker : ∀ a : Fin r → Fin 2, a ≠ 0 → (List.ofFn fun i => x i ^ (a i : ℕ)).prod ≠ 1) :
-    ∃ E : Subgroup Sˣ, Open.IsElemAbelian 2 E ∧ Nat.card E = 2 ^ r := by
-  have h2 : ∀ i, (⟨x i, hxS i⟩ : S) ^ 2 = 1 := fun i => Subtype.ext (by simpa [sq] using hsq i)
-  let u : Fin r → Sˣ := fun i => Units.ofPowEqOne _ 2 (h2 i) (by norm_num)
-  let f : Sˣ →* R' := S.subtype.comp (Units.coeHom S)
-  have hf : ∀ i (n : ℕ), f (u i ^ n) = x i ^ n := fun i n => by
-    rw [map_pow]
-    rfl
-  refine elemAbelian_of_commuting_involutions u (fun i => ?_)
-    (fun i j => Units.ext (Subtype.ext (hcomm i j))) (fun a ha h => hker a ha ?_)
-  · have := Units.pow_ofPowEqOne (h2 i) (by norm_num : 2 ≠ 0)
-    rwa [sq] at this
-  · have := congrArg f h
-    rwa [map_list_prod, List.map_ofFn, map_one, Function.comp_def, funext fun i => hf i _] at this
 
 @[expose] def secOpDst : Op → ℕ
   | .mul _ _ k => k
@@ -60,16 +27,13 @@ theorem secStep_getElem!_of_ne (O : Ops M V) (R : Array M) (op : Op) {k : ℕ} (
   | mul i j l =>
     have hne' : l ≠ k := hne
     simp only [Ops.step, Array.set!]
-    rw [OpsSpec.getElem!_setIfInBounds_of_lt hk]
+    rw [getElem!_setIfInBounds_of_lt' hk]
     simp [hne']
   | pow e i l =>
     have hne' : l ≠ k := hne
     simp only [Ops.step, Array.set!]
-    rw [OpsSpec.getElem!_setIfInBounds_of_lt hk]
+    rw [getElem!_setIfInBounds_of_lt' hk]
     simp [hne']
-
-theorem secStep_size (O : Ops M V) (R : Array M) (op : Op) : (O.step R op).size = R.size := by
-  cases op <;> simp [Ops.step, Array.set!]
 
 theorem secRun_getElem!_of_ne (O : Ops M V) (prog : List Op) : ∀ (R : Array M) {k : ℕ},
     k < R.size → (∀ op ∈ prog, secOpDst op ≠ k) → (O.run prog R)[k]! = R[k]! := by
@@ -77,7 +41,7 @@ theorem secRun_getElem!_of_ne (O : Ops M V) (prog : List Op) : ∀ (R : Array M)
   | nil => intro R k _ _; rfl
   | cons op prog ih =>
     intro R k hk hne
-    have h1 := ih (O.step R op) (by rw [secStep_size]; exact hk)
+    have h1 := ih (O.step R op) (by rw [GH74.Uniqueness.SU.K.R3.step_size]; exact hk)
       (fun op' hop' => hne op' (List.mem_cons_of_mem _ hop'))
     simp only [Ops.run, List.foldl_cons] at h1 ⊢
     rw [h1, secStep_getElem!_of_ne O R op hk (hne op List.mem_cons_self)]
@@ -169,7 +133,7 @@ end Regs
 theorem five_le_pRank_He :
     5 ≤ CFSG.Open.pRank 2 (⊤ : Subgroup NativeSporadic.He) := by
   obtain ⟨E, hE, hc⟩ := elemAbelian_of_secCheck_seed (specP 7 50) heSec
-    CFSG.GH74.Filter.he_secCheck (by decide) (by decide)
+    Certificates.certificate5032 (by decide) (by decide)
   exact CFSG.SectionRank.le_pRank (by norm_num) le_top hE (hc.trans (by decide))
 
 end CFSG.RankThree.PartTwo.Sec21.Item21Early2Proof

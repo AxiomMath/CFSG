@@ -15,42 +15,17 @@ variable {K : Type} [Field K] {n : ℕ} {d : List ℕ}
 @[expose] def StabV (n : ℕ) (d : List ℕ) (g : GL (Fin n) K) : Prop :=
   ∀ i, i < d.length → (Vsub n (d.getD i 0)).map (glLin g).toLinearMap = Vsub n (d.getD i 0)
 
-private theorem q2cFBM_glLin_mul (g h : GL (Fin n) K) :
-    glLin (g * h) = (glLin h).trans (glLin g) := by
-  ext v
-  rw [glLin_apply, LinearEquiv.trans_apply, glLin_apply, glLin_apply,
-    Matrix.GeneralLinearGroup.coe_mul, Matrix.mulVec_mulVec]
-
-private theorem q2cFBM_glLin_one :
-    glLin (1 : GL (Fin n) K) = LinearEquiv.refl K (Fin n → K) := by
-  ext v
-  rw [glLin_apply]
-  simp
-
-private theorem q2cFBM_glLin_inv (g : GL (Fin n) K) : glLin g⁻¹ = (glLin g).symm := by
-  have h : (glLin g).trans (glLin g⁻¹) = LinearEquiv.refl K (Fin n → K) := by
-    rw [← q2cFBM_glLin_mul, inv_mul_cancel, q2cFBM_glLin_one]
-  have hv : ∀ w, glLin g⁻¹ (glLin g w) = w := by
-    intro w
-    simpa [LinearEquiv.trans_apply] using
-      congrArg (fun e : (Fin n → K) ≃ₗ[K] (Fin n → K) => e w) h
-  apply LinearEquiv.ext
-  intro v
-  calc glLin g⁻¹ v = glLin g⁻¹ (glLin g ((glLin g).symm v)) := by
-        rw [(glLin g).apply_symm_apply]
-    _ = (glLin g).symm v := hv _
-
 theorem StabV.mul {g h : GL (Fin n) K} (hg : StabV n d g) (hh : StabV n d h) :
     StabV n d (g * h) := by
   intro i hi
-  rw [q2cFBM_glLin_mul]
+  rw [q2cFAc_glLin_mul]
   change (Vsub n (d.getD i 0)).map
       ((glLin g).toLinearMap.comp (glLin h).toLinearMap) = Vsub n (d.getD i 0)
   rw [Submodule.map_comp, hh i hi, hg i hi]
 
 theorem StabV.inv {g : GL (Fin n) K} (hg : StabV n d g) : StabV n d g⁻¹ := by
   intro i hi
-  rw [q2cFBM_glLin_inv]
+  rw [Res.hmbSM_glLin_inv]
   have h := congrArg (Submodule.map (glLin g).symm.toLinearMap) (hg i hi)
   rw [← Submodule.map_comp] at h
   have hcomp : ((glLin g).symm.toLinearMap.comp (glLin g).toLinearMap :
@@ -436,3 +411,23 @@ theorem exists_mem_refSet_E_eq (hd : IsCut n d) {b : ℕ} (hb : b + 1 < d.length
   rw [← hfin, hz b k₁ hb hk₁m, hsz]
 
 end CFSG.ClassicalInvolution.Phan.PhanE.Flag
+
+end
+
+namespace CFSG.ClassicalInvolution.Phan.PhanE.Res
+open Matrix
+open CFSG.ClassicalInvolution.Phan.PhanE
+open CFSG.ClassicalInvolution.Phan.PhanE.Flag
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] [CharP K 2] in
+public theorem pls2a_flagAct_mem_refSet_iff {n : ℕ} {d : List ℕ} {g : GL (Fin n) K}
+    (hg : StabV n d g) (x : FlagK K n) :
+    flagAct g x ∈ refSet K n d ↔ x ∈ refSet K n d := by
+  constructor
+  · intro hx
+    have h := StabV.flagAct_mem_refSet (StabV.inv hg) hx
+    rwa [flagAct_inv_flagAct] at h
+  · exact StabV.flagAct_mem_refSet hg
+
+end CFSG.ClassicalInvolution.Phan.PhanE.Res

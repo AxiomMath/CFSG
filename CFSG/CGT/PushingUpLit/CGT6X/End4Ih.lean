@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbAltY
 public import CFSG.CGT.PushingUpLit.CGT6.EmbMin
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -47,10 +48,6 @@ theorem ih4_sl2_order_sixty {n : ℕ} (hn : 2 ≤ n) (h : 2 ^ n * (2 ^ (2 * n) -
       _ ≤ 2 ^ (2 * n) := Nat.pow_le_pow_right (by norm_num) (by omega)
   have h4 : 8 * 63 ≤ 2 ^ n * (2 ^ (2 * n) - 1) := Nat.mul_le_mul h1 (by omega)
   omega
-
-theorem ih4_card_alt7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
 
 end Aux
 
@@ -98,7 +95,7 @@ theorem ih_natural_K (hV : ∀ v : V, v ^ 2 = 1) {G T Y : Subgroup (MulAut V)}
   have hzT : Subgroup.zpowers t ≤ T := Subgroup.zpowers_le.mpr htT
   have hG'G : K ⊔ Subgroup.zpowers t ≤ G := sup_le hKG (hzT.trans cfg.adm.hTG)
   obtain ⟨X, hX⟩ := cfg.ih V hV (K ⊔ Subgroup.zpowers t) (Or.inl hsmall)
-    (isKGroup_of_le cfg.kgroup hG'G) (Subgroup.zpowers t) Y
+    (CGT6.cbvIsKGroup cfg.kgroup hG'G) (Subgroup.zpowers t) Y
     (ih4_adm cfg htT ht1 ht2 hYK hKG)
   have hcc : CGT6.conjClosure Y X = X := hX.conjClosure_eq hV (cfg.adm.hcls.not_isPGroup hV)
   obtain ⟨hYX, hXG', hXsub, h4⟩ := hX
@@ -142,7 +139,7 @@ theorem ih_natural_K (hV : ∀ v : V, v ^ 2 = 1) {G T Y : Subgroup (MulAut V)}
       have h60 : 2 ^ n * (2 ^ (2 * n) - 1) = 60 := by
         rw [← ih4_card_sl2 hn0, ← Nat.card_congr eY.toEquiv, hY60]
       obtain rfl : n = 2 := ih4_sl2_order_sixty hn h60
-      have hK : Nat.card ↥K = 2520 := by rw [Nat.card_congr e.toEquiv, ih4_card_alt7]
+      have hK : Nat.card ↥K = 2520 := by rw [Nat.card_congr e.toEquiv, card_alt7]
       rcases hnat with ⟨-, θ, -⟩ | ⟨-, θ, -⟩
       · have h1 := Nat.card_congr θ.toEquiv
         rw [Nat.card_prod, ih4_card_sl2 (by norm_num), hK] at h1

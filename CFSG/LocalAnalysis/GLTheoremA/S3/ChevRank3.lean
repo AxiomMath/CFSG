@@ -146,7 +146,7 @@ private theorem exists_elemAbelian_lift {p : ℕ} (hp : p.Prime) {Y : Type} [Gro
         exact Subgroup.mem_map_of_mem _ hb
       have hcN : ⁅a, b⁆ ∈ N := by
         rw [← hmk, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-        exact isElemAbelian_commute hE hae hbe
+        exact RankThreeUC.S15.tiPair_comm hE hae hbe
       have hcW : ⁅a, b⁆ ∈ W := by
         rw [commutatorElement_def]
         exact W.mul_mem (W.mul_mem (W.mul_mem ha hb) (W.inv_mem ha)) (W.inv_mem hb)

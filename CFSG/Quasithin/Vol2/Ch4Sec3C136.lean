@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch4Sec3L4310Mod
 public import CFSG.Quasithin.Vol2.Ch4Sec3C136Grp
 public import CFSG.Quasithin.Vol2.Ch4Sec3C136Uni
 public import CFSG.Quasithin.Vol2.Ch4Sec3C136One
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -39,7 +43,7 @@ theorem exists_isMaxElemAbelian_ne {G₀ R₀ Q S : Subgroup G} (hMS : IsMSPair 
         rcases (Nat.Prime.dvd_mul Nat.prime_two).mp h3 with h | h
         · exact hP.2.2 h
         · exact hodd h
-      exact le_pCoreOf_of_le_normalizer 2 ((pCoreOf_two_le_of_isSylowTwoOf hPG).trans hP.1)
+      exact le_pCoreOf_of_le_normalizer 2 ((F53Push.pCoreOf_le_of_sylow hPG).trans hP.1)
         (hH'lt.le.trans (le_normalizer_pCoreOf 2 G₀)) (pCoreOf_isPGroup 2 G₀)
     · exact ⟨hRG, hOR⟩
   obtain ⟨hRG, hOR⟩ := hR
@@ -89,7 +93,7 @@ theorem exists_isMaxElemAbelian_ne {G₀ R₀ Q S : Subgroup G} (hMS : IsMSPair 
       rw [hB₀, Subgroup.map_map]
       ext x
       simp [mul_assoc]
-    rw [h1, hB₀Q, map_conj_eq_of_mem_normalizer (hGQ hhG)]
+    rw [h1, hB₀Q, map_conj_eq_self (hGQ hhG)]
   apply Subgroup.map_injective R₀.subtype_injective
   rw [← hBdef, hBQ, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hQR]
 
@@ -143,7 +147,7 @@ theorem eq_of_offenders_c136 (hα : IsModO2Surj L α) (hQO : pCoreOf 2 L = Q)
     exact h1.symm
   have hker' : ∀ a : ↥L, α' a = 1 ↔ (a : G) ∈ Q := by
     intro a
-    rw [← hQO, mem_pCoreOf_iff', ← hα.2, MonoidHom.mem_ker]
+    rw [← hQO, RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523, ← hα.2, MonoidHom.mem_ker]
     constructor
     · intro h
       have h1 := congrArg e₀ h
@@ -462,13 +466,13 @@ theorem lemmaC136_holds : LemmaC136 := by
     simpa using h3
   have hQO2 : Q ≤ pCoreOf 2 G₀ :=
     commutator_le_left_of_le_normalizer (hLG.trans (le_normalizer_pCoreOf 2 G₀))
-  have hQS : Q ≤ S := hQO2.trans (pCoreOf_two_le_of_isSylowTwoOf hS)
+  have hQS : Q ≤ S := hQO2.trans (F53Push.pCoreOf_le_of_sylow hS)
   have hQmax : IsMaxElemAbelian S Q :=
     ⟨hQS, hQel, fun B hBS hB => (hbound (hBS.trans hS.1) hB).1.trans hQcard.ge⟩
   have hQne : Q ≠ ⊥ := by
     intro h
     rw [h, Subgroup.card_bot] at hQcard
-    have h2 := two_le_card_field (F := F)
+    have h2 := two_le_card_field (K := F)
     have h3 : 2 ^ 6 ≤ Nat.card F ^ 6 := Nat.pow_le_pow_left h2 6
     omega
   obtain ⟨A, hAmax, hAQ⟩ := exists_isMaxElemAbelian_ne hMS hS hQO2 hGQ hQne hQel

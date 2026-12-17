@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKS9Fin
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKS9Grp
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKPre
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -27,7 +28,7 @@ theorem nk_step9_core (hL : NKLeaves) (hmod : StmtFSUModule) (hD4 : StmtD4L3M22)
   obtain ⟨hVT, hTV, hVc, hVsq⟩ := asf_V_basic hmod hyp
   obtain ⟨hV, hN⟩ := hmod G T L I hyp.fsu
   have hT : QuasithinUnique.IsSylowTwoOf T H :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow hH.1.1
+    isSylowTwoOf_of_isSylowTwo hyp.fsu.sylow hH.1.1
   have hTH : T ≤ H := hT.1
   have hKH : K ≤ H := le_of_mem_cComp hKc
   have hKperf : ⁅K, K⁆ = K := perfect_of_mem_cComp hKc

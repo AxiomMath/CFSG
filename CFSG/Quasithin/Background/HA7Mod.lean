@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.HSp4A
 public import Certificates.Certificate7022
 public import CFSG.GH74.SmallRanks.AltM11
 public import CFSG.Quasithin.Background.HPairBridge
+import CFSG.Certificates.Kernel.Misc.A7GL42
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -29,11 +31,6 @@ theorem c5_pow_five : c5 ^ 5 = 1 := by decide
 
 theorem c5_ne_one : c5 ≠ 1 := by decide
 
-omit α in
-theorem card_fin_four_fun : Nat.card (Fin 4 → ZMod 2) = 16 := by
-  rw [Nat.card_eq_fintype_card]
-  rfl
-
 theorem isNatIrr : IsNatIrr (Γ α) := by
   classical
   intro U hU
@@ -51,7 +48,7 @@ theorem isNatIrr : IsNatIrr (Γ α) := by
     apply rep_injective α
     rw [map_one, ← hg]
     exact Units.ext h
-  have hfix := fix_eq_zero_of_pow_five (g : Matrix (Fin 4) (Fin 4) (ZMod 2))
+  have hfix := KC.Misc.A7GL42.fix_eq_zero_of_pow_five (g : Matrix (Fin 4) (Fin 4) (ZMod 2))
     (by rw [← Units.val_pow_eq_pow_val, hg5, Units.val_one]) hg1
   set x : MulAut (StdMod (Fin 4) (ZMod 2)) := matAut g with hx
   have hx5 : x ^ 5 = 1 := by
@@ -154,7 +151,7 @@ theorem card_fix_inv8_ne_eight :
   intro h8
   set T := (Finset.univ.filter fun M : Matrix (Fin 4) (Fin 4) (ZMod 2) => M * M = 1 ∧
       (Finset.univ.filter fun v : Fin 4 → ZMod 2 => M *ᵥ v = v).card = 8) with hT
-  have hTc : T.card = 105 := card_transvections
+  have hTc : T.card = 105 := KC.Misc.A7GL42.card_transvections
   let f : alternatingGroup (Fin 8) → Matrix (Fin 4) (Fin 4) (ZMod 2) :=
     fun π => ((α (π * inv8 * π⁻¹) : GL (Fin 4) (ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2))
   have hinv8 : inv8 * inv8 = 1 := by decide
@@ -176,7 +173,7 @@ theorem card_fix_inv8_ne_eight :
   have hfib : ∀ b ∈ Finset.univ.image f, (Finset.univ.filter fun π => f π = b).card ≤ 96 := by
     intro b hb
     obtain ⟨π₀, -, rfl⟩ := Finset.mem_image.mp hb
-    rw [← card_centralizer_inv8]
+    rw [← KC.Misc.A7GL42.card_centralizer_inv8]
     refine Finset.card_le_card_of_injOn (fun π => π₀⁻¹ * π) ?_ ?_
     · intro π hπ
       simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hπ ⊢
@@ -204,7 +201,7 @@ theorem card_fix_le_four {γ : Γ α} (h2 : γ * γ = 1) (h1 : γ ≠ 1) :
   obtain ⟨σ, rfl⟩ := (ψ α).surjective γ
   have hσ2 : σ * σ = 1 := (ψ α).injective (by rw [map_mul, h2, map_one])
   have hσ1 : σ ≠ 1 := fun h => h1 (by rw [h, map_one])
-  obtain ⟨g, hg⟩ := exists_conj_inv7 σ hσ2 hσ1
+  obtain ⟨g, hg⟩ := KC.Misc.A7GL42.exists_conj_inv7 σ hσ2 hσ1
   have hσ : σ = g⁻¹ * inv7 * g := by rw [← hg]; group
   have hrep : ((ψ α σ : Γ α) : GL (Fin 4) (ZMod 2)) =
       (rep α g)⁻¹ * α inv8 * (rep α g)⁻¹⁻¹ := by

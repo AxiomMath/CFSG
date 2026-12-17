@@ -13,7 +13,6 @@ import CFSG.SignalizerFunctorTheorem.McBride.Functor.SrSubgroup
 public import CFSG.Fischer.Classification.Unitary.Coords
 public import CFSG.LargeExtraspecial.AS35QThModel
 import CFSG.Adapters.GeneralizedFitting
-import CFSG.GH74.GLS.Defs
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Containment
@@ -21,7 +20,7 @@ import CFSG.LocalAnalysis.ComponentClassification.FittingNilpotence
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma136
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -49,7 +48,7 @@ theorem eq_bot_of_le_centralizer_generalizedFitting {H : Type} [Group H] [Finite
     (hO : CFSG.pPrimeCore p H = ⊥)
     (hW : W ≤ Subgroup.centralizer (CFSG.generalizedFitting H : Set H)) : W = ⊥ := by
   have hle : W ≤ CFSG.pCore p H := by
-    refine hW.trans ((CFSG.Adapters.centralizer_generalizedFitting_le_fittingSubgroup H).trans ?_)
+    refine hW.trans ((Quasithin.G8.centralizer_generalizedFitting_le_fitting H).trans ?_)
     rw [CFSG.Fitting_eq_pcore H p hO]
   have hdisj : CFSG.pCore p H ⊓ W = ⊥ :=
     CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC327.inf_eq_bot_of_isPGroup_of_coprime

@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.AutOnPerfect
 public import CFSG.Quasithin.H13.A7Nat1233ModAbs
 public import CFSG.Quasithin.H13.A7Nat1233FourInputs
 public import CFSG.Quasithin.Vol2.Ch12Sec2Action
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -28,7 +31,7 @@ theorem facts1233Four (h1222 : Stmt12_2_2) {T L V : Subgroup G} (hyp : Hyp1223 G
   intro v hv
   have hv' : (⟨v, le_sup_right (b := T) (a := L) (hVT hv)⟩ : ↥(L ⊔ T)) ∈
       V.subgroupOf (L ⊔ T) := hv
-  have h1 := (BlueprintB2.isElementaryAbelian_iff.1 hEA).2 _ hv'
+  have h1 := (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.1 hEA).2 _ hv'
   exact congrArg Subtype.val h1
 
 omit [Finite G] in
@@ -43,7 +46,7 @@ theorem card_autOn_of_ker {L V : Subgroup G} (hLV : L ≤ normalizer (V : Set G)
     ext l
     rw [MonoidHom.mem_ker, A4.actionOn_eq_one_iff, mem_subgroupOf]
   rw [← hrange, ← Subgroup.index_ker, hker, Subgroup.index_ker, MonoidHom.range_eq_top.2 hφs,
-    card_top, CFSG.Quasithin.H.A7.card_A7]
+    card_top, card_alt7]
 
 omit [Finite G] in
 theorem autOn_inf_centralizer_eq {L V : Subgroup G} [IsMulCommutative ↥V]
@@ -74,20 +77,6 @@ theorem autOn_oTwoUpper_eq {X V : Subgroup G} (hX : X ≤ normalizer (V : Set G)
   unfold autOn
   rw [← h2, oTwoUpper_map]
 
-theorem autOn_perfectCore_eq {X V : Subgroup G} (hX : X ≤ normalizer (V : Set G)) :
-    autOn (perfectCore X) V = perfectCore (autOn X V) :=
-  CFSG.Quasithin.AutOn.autOn_perfectCore_eq hX
-
-theorem autOn_pCoreOf_le_four {X V : Subgroup G} (hX : X ≤ normalizer (V : Set G)) :
-    autOn (pCoreOf 2 X) V ≤ pCoreOf 2 (autOn X V) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hPX := CFSG.LieType.BorelTits.pCoreOf_le 2 X
-  refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (A4.autOn_mono hPX)
-    (autOn_le_normalizer_autOn (hPX.trans hX) hX
-      (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X)) ?_
-  exact ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X).comap_of_injective _
-    (normalizer (V : Set G)).subtype_injective).map (conjAct V)
-
 theorem pCoreOf_le_centralizer_of_autOn {K V : Subgroup G} (hKV : K ≤ normalizer (V : Set G))
     {S : Subgroup (MulAut ↥V)} (hKS : autOn K V = S) (hSp : pCoreOf 2 S = ⊥) :
     pCoreOf 2 K ≤ centralizer (V : Set G) := by
@@ -96,7 +85,7 @@ theorem pCoreOf_le_centralizer_of_autOn {K V : Subgroup G} (hKV : K ≤ normaliz
   intro x hx
   have h1 : A4.actionOn V (pCoreOf 2 K) hPV ⟨x, hx⟩ ∈ autOn (pCoreOf 2 K) V :=
     (A4.mem_autOn_iff hPV).2 ⟨⟨x, hx⟩, rfl⟩
-  have h2 := autOn_pCoreOf_le_four hKV h1
+  have h2 := Lem12.autOn_pCoreOf_le hKV h1
   rw [hKS, hSp, mem_bot] at h2
   exact (A4.actionOn_eq_one_iff hPV ⟨x, hx⟩).1 h2
 
@@ -138,7 +127,7 @@ theorem commutator_mem_pCoreOf_of_ker {L V : Subgroup G}
       have h2 : IsPGroup 2 ((CFSG.pCore 2 ↥L).map φ) := CFSG.pCore_isPGroup.map φ
       rw [h1] at h2
       obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 h2
-      rw [Subgroup.card_top, CFSG.Quasithin.H.A7.card_A7] at hk
+      rw [Subgroup.card_top, card_alt7] at hk
       have h3 : 3 ∣ 2 ^ k := by rw [← hk]; norm_num
       exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
   set φ' : (↥L ⧸ CFSG.pCore 2 ↥L) →* alternatingGroup (Fin 7) :=
@@ -155,7 +144,7 @@ theorem commutator_mem_pCoreOf_of_ker {L V : Subgroup G}
         exact (MonoidHom.mem_ker).1 (h1 ▸ mem_top q)
       have h3 : Nat.card (alternatingGroup (Fin 7)) = 1 :=
         Nat.card_eq_one_iff_unique.2 ⟨⟨fun a b => (h2 a).trans (h2 b).symm⟩, inferInstance⟩
-      rw [CFSG.Quasithin.H.A7.card_A7] at h3
+      rw [card_alt7] at h3
       norm_num at h3
     · exact h1
   have hxk : (QuotientGroup.mk ⟨x, hxL⟩ : ↥L ⧸ CFSG.pCore 2 ↥L) ∈ φ'.ker := by
@@ -273,13 +262,13 @@ theorem insp1233Mod_of
   have hSperf := commutator_fourStab hW2 hcard hΓ hz'
   have hKz : autOn (Kv hyp z) V = fourStab (autOn L V) ⟨z, hzV⟩ := by
     change autOn (perfectCore (hyp.Lv z)) V = _
-    rw [autOn_perfectCore_eq hLzV, hLz, perfectCore_eq_self_of_perfect hSperf]
+    rw [Vol2.Ch11.SecA.autOn_perfectCore hLzV, hLz, perfectCore_eq_self_of_perfect hSperf]
   have hTzV : hyp.Tv z ≤ normalizer (V : Set G) := inf_le_left.trans hTV
   have hTz : autOn (hyp.Tv z) V ≤ fourStab (autOn L V) ⟨z, hzV⟩ := by
     intro a ha
     obtain ⟨t, rfl⟩ := (A4.mem_autOn_iff hTzV).1 ha
     refine ⟨mem_of_mem_normalizer_four hW2 hcard hΓ
-      (autOn_le_normalizer_autOn hLV hTV hyp.normalizes
+      (autOn_le_normalizer hLV hTV hyp.normalizes
         ((A4.mem_autOn_iff hTV).2 ⟨⟨t, t.2.1⟩, rfl⟩)), MulAction.mem_stabilizer_iff.2 ?_⟩
     apply Subtype.ext
     change (t : G) * z * (t : G)⁻¹ = z
@@ -297,7 +286,7 @@ theorem insp1233Mod_of
   have hmemL : Kv hyp z ∈ lFamily T := by
     show Kv hyp z ∈ cComp (Kv hyp z ⊔ T)
     refine mem_cComp_of_quasisimple_quotient
-      (fun N _ hN => eq_top_of_perfect_of_isPGroup (Kv_perfect hyp z) N hN) hq
+      (fun N _ hN => noTwoQuotient_of_perfect (Kv_perfect hyp z) N hN) hq
       (A3.subnormal_of_normal le_sup_left ?_)
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2 (sup_le le_normalizer hTK)
   have hZC : quasithinOmegaOneCenter T ≤ centralizer (T : Set G) :=

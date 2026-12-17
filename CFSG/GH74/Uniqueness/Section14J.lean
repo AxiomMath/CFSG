@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.Bender.SuzukiSubgroup
 public import CFSG.GH74.Uniqueness.Section14Lem43
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -138,10 +140,10 @@ theorem big_U
   have hNB : normalizer (B' : Set ↥c.L) ≤ Bender.borel (Q' : Subgroup ↥c.L) :=
     Bender.IsStronglyEmbedded.normalizer_le hc'.strong (hQ'.trans (Bender.le_borel _)) hB'2 hB'1
   have hJ'B : J' ≤ Bender.borel (Q' : Subgroup ↥c.L) :=
-    (Bender.le_normalizer_of_forall_conj_mem hB'n).trans hNB
+    (le_normalizer_of_forall_conj hB'n).trans hNB
   have hU'Q' : U' ≤ (Q' : Subgroup ↥c.L) := by
     have hU'N : U' ≤ normalizer ((Q' : Subgroup ↥c.L) : Set ↥c.L) := hU'J'.trans hJ'B
-    have hU'2 : IsPGroup 2 U' := Bender.isPGroup_two_of_sq_eq_one hU'sq
+    have hU'2 : IsPGroup 2 U' := isPGroup_of_mul_self hU'sq
     have h1 : IsPGroup 2 ↥(U' ⊔ (Q' : Subgroup ↥c.L)) :=
       IsPGroup.to_sup_of_normal_right' hU'2 Q'.isPGroup hU'N
     have h2 := Q'.maximal_isPGroup.eq_of_ge h1 le_sup_right

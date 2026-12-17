@@ -51,9 +51,9 @@ theorem _root_.CFSG.CGT.Timmesfeld75.Sec4Hyp.conj_normalizer (h : Sec4Hyp T T₁
   · obtain ⟨x, hx⟩ := h.pair.conj
     exact ⟨w * x, by rw [hx, conjSubgroup_conjSubgroup]⟩
   · rw [hL]
-    exact fun hb => h.pair.nontriv (conjSubgroup_eq_bot_iff.1 hb)
+    exact fun hb => h.pair.nontriv (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.1 hb)
   · intro g hg
-    rw [hL, card_conjSubgroup]
+    rw [hL, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
     exact h.pair.maximal g hg
   ·
     obtain ⟨⟨k, t, ht, ht1, hak⟩, hanor⟩ := h.ha

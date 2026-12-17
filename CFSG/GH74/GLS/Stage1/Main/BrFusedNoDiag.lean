@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.ModelInvolE
 public import CFSG.GH74.GLS.Stage1.Main.BrFusedL4
 public import CFSG.GH74.GLS.Stage2.Local.Lemma23
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -25,8 +27,8 @@ theorem NoDiagInv.map {X Y : Type} [Group X] [Group Y] (Φ : X ≃* Y) {z : X} {
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
     exact hyC
   have hxN : Φ.symm y ∈ normalizer (E₁ : Set X) := by
-    have := ModelLUT.normalizer_map Φ.symm hyN
-    rwa [ModelLUT.map_symm_map] at this
+    have := s9g2_normalizer_map Φ.symm hyN
+    rwa [map_symm_map_mulEquiv] at this
   have hx2 : Φ.symm y * Φ.symm y = 1 := by
     rw [← map_mul, hy2, map_one]
   have h1 := h _ hxC hxN hx2
@@ -64,7 +66,7 @@ theorem fusedPkg_transferNI {Gs : Type} [Group Gs] [Finite Gs] [Finite F] {M : M
   have hΦz : Φ z' = yP M := equiv_center_eq Φ (orderOf_yP M h2) hΦ hz'c hS₀
   have hS : (S₀ : Subgroup (PG M)) = (S' : Subgroup Gs).map Φ.toMonoidHom := hΦ.symm
   have key := FusedPkg.map Φ.symm (S := S₀) (S' := S') (by
-    rw [hS, CFSG.GH74.GLS.Stage2.Final.ModelLUT.map_symm_map]) hdata
+    rw [hS, map_symm_map_mulEquiv]) hdata
   have hNI' := hNI.map Φ.symm
   have hz : Φ.symm (yP M) = z' := by rw [← hΦz]; simp
   rw [hz] at key hNI'
@@ -86,7 +88,7 @@ theorem fusedModelLeafNI :
   constructor
   · rintro ⟨h8, hL⟩
     obtain ⟨hf, F, iF, fF, hF, ⟨e⟩⟩ := lieModel_psl_unpack hL
-    have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hF
+    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF
     have h5 : 5 ≤ Nat.card F := by rw [hF]; exact hq
     have h8' : Nat.card F % 8 = 5 := by rw [hF]; exact h8
     obtain ⟨S₀, t, u, n, hd⟩ := fusedPkg_lin h2 h5 h8'
@@ -100,7 +102,7 @@ theorem fusedModelLeafNI :
     have : CharP F p := by
       have := Fintype.ofFinite F
       exact charP_of_card_eq_prime_pow (f := 2 * f) (by rw [← Nat.card_eq_fintype_card]; exact hF')
-    have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hF'
+    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF'
     obtain ⟨S₀, t, u, n, hd⟩ := fusedPkg_uni hF hp2 hq h8
     exact fusedPkg_transferNI (show Gs ≃* PG (ModelData.uni hF) from e)
       ((centerIs_iff _ _).1 hd.data.syl.z_cen) h2 S' z' hz' hd (noDiagInv_uni hF hp2 hq h8)

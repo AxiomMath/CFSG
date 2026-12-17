@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32NLem1444c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1444a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1444b
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -17,7 +18,7 @@ theorem lemma1444Seven_of_inputs_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3
     (h39 : A39ForSQTK) (hRest : Lemma14323Rest_F4) : Lemma1444Seven_F4 := by
   intro G _ _ T L V h hext h32 hG2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h13322 := stmt13_3_2_two_of_stmt13_3_2_F4 h1332
+  have h13322 := stmt13_3_2_two_of_F4 h1332
   have hV := stmtL32NModule_of_inputs_F4 h1332 h1334
   have hTS := h.isSylowTwoOf_l32nH_F4 hV
   have hHKT : l32nH T V = oTwoUpper (l32nH T V) ⊔ T :=
@@ -26,7 +27,7 @@ theorem lemma1444Seven_of_inputs_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3
   obtain ⟨_, S⟩ := L14332.exists_setting_F4 h1332 h1334 h1222 h hV₂
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := S.TL_F4
   refine ⟨hHKT, le_antisymm ?_ (sup_le Subgroup.le_normalizer hTL)⟩
-  have hQT : pCoreOf 2 (l32nH T V) ≤ T := pCoreOf_two_le_of_isSylowTwoOf hTS
+  have hQT : pCoreOf 2 (l32nH T V) ≤ T := F53Push.pCoreOf_le_of_sylow hTS
   have hKH : oTwoUpper (l32nH T V) ≤ l32nH T V := oTwoUpper_le _
 
   have hVO := lemma1444Four_of_inputs_F4 h1332 h1334 h1222 h12213 G T L V h hext h32 hG2
@@ -99,7 +100,7 @@ theorem lemma1444Seven_of_inputs_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3
       OTwoQuot (l32nH T V)) ≠ 1 := by
     intro h1
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    exact hy1 (eq_one_of_mem_pCoreOf ⟨_, h1, rfl⟩ hy3)
+    exact hy1 (A6.A6Id.eq_one_of_pow_three ⟨_, h1, rfl⟩ hy3)
   have hy3' : (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥(l32nH T V)) ⟨y, hyH⟩ :
       OTwoQuot (l32nH T V)) ^ 3 = 1 := by
     rw [← map_pow]

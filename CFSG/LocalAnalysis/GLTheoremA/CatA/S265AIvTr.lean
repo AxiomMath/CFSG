@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265Fam
 import CFSG.GroupTheory.PLayer.CenterQuotientAction
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S265AP2
 import CFSG.LocalAnalysis.GLTheoremA.CatB.U4InnSp8c
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.GLTheoremA.Lemma44
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -12,28 +15,9 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S265A
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA
 open CFSG.LocalAnalysis.GLTheoremA.S10 CFSG.LocalAnalysis.GLTheoremA.S265
-open CFSG.HardMathSupport.Solomon.Coordinator
-  (commutator_le_left_of_le_normalizer le_normalizer_commutator_right')
 open scoped commutatorElement
 
 variable {Ω : Type} [Group Ω] [Finite Ω]
-
-private theorem conj_injective {G : Type*} [Group G] (hZ : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  intro g g' h
-  have hc : g'⁻¹ * g ∈ Subgroup.center G := Subgroup.mem_center_iff.2 fun z => by
-    have hz := DFunLike.congr_fun h z
-    simp only [MulAut.conj_apply] at hz
-    calc z * (g'⁻¹ * g) = g'⁻¹ * (g' * z * g'⁻¹) * g := by group
-      _ = g'⁻¹ * g * z := by rw [← hz]; group
-  exact (inv_mul_eq_one.1 (Subgroup.mem_bot.1 (hZ ▸ hc))).symm
-
-private theorem normal_range_conj (G : Type*) [Group G] :
-    (MulAut.conj : G →* MulAut G).range.Normal :=
-  ⟨fun _ ⟨g, hg⟩ α => ⟨α g, by
-    rw [← hg]
-    ext s
-    simp [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply]⟩⟩
 
 omit [Finite Ω] in
 private theorem conj_eq_of_conj_eq {S : Subgroup Ω} [S.Normal] {e : ↥S} {g : Ω}
@@ -64,7 +48,7 @@ private theorem exists_gen {S B T : Subgroup Ω} {x : Ω} {D K : Subgroup Ω}
   obtain ⟨hDB, -, hDcard, hxD, -, -, -⟩ := h.std
   have hx3 : Nat.card (Subgroup.zpowers x) = 3 := by
     rw [Nat.card_zpowers, orderOf_eq_prime (h.elem.2 x h.xB) h.x1]
-  obtain ⟨y, hyD, hyx⟩ := IsConcreteLE.not_le_iff_exists.1 fun hle : D ≤ Subgroup.zpowers x => by
+  obtain ⟨y, hyD, hyx⟩ := not_le_iff_exists_mem_notMem.1 fun hle : D ≤ Subgroup.zpowers x => by
     have h1 := Subgroup.card_le_of_le hle
     rw [hDcard, hx3] at h1
     norm_num at h1
@@ -80,19 +64,10 @@ private theorem exists_gen {S B T : Subgroup Ω} {x : Ω} {D K : Subgroup Ω}
   rw [hDeq]
   exact inf_cs_dgrp fun s _ => Subgroup.mem_centralizer_singleton_iff.2 (h.xcen s)
 
-omit [Finite Ω] in
-private theorem three_dvd_card {K : Subgroup Ω} (hK : catalogIs (PSimple 3 K) S9.isSp6two) :
-    3 ∣ Nat.card ↥K := by
-  obtain ⟨e⟩ := CatB.bridge_sp6two hK
-  have h3 : 3 ∣ Nat.card (PSimple 3 K) := by
-    rw [(Nat.card_congr e.toEquiv).trans CatB.U4Sp8.card_sp_three]
-    norm_num
-  exact h3.trans ((Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_quotient_dvd_card _))
-
 private theorem conjNormal_eq_one_iff {S B T : Subgroup Ω} [S.Normal] {x : Ω}
     {D K : Subgroup Ω} (h : QSCfg 3 S B T x D K) {b : Ω} (hb : b ∈ B) :
     (MulAut.conjNormal b : MulAut ↥S) = 1 ↔ b ∈ Subgroup.zpowers x := by
-  refine ⟨fun h1 => (h.centB b hb).1 (centMod_of_mem_centralizer
+  refine ⟨fun h1 => (h.centB b hb).1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer
     (Subgroup.mem_centralizer_iff.2 fun s hs => ?_)), fun hbx => ?_⟩
   · have h2 := MulAut.conjNormal_apply b (⟨s, hs⟩ : ↥S)
     rw [h1, MulAut.one_apply] at h2
@@ -113,13 +88,13 @@ theorem caseIv_false_of_core {Q : TauCeti.CFSGIndex → Prop} (hcore : IvCoreAt 
   have := h.cfg.normal
   obtain ⟨hDB, -, hDcard, -, hKL, -, hDK⟩ := h.cfg.std
   obtain ⟨d0, hd0D, hd0x, hDeq, hSd0⟩ := exists_gen h.cfg
-  have hN := h.nlAct (three_dvd_card hK6)
+  have hN := h.nlAct (three_dvd_card_of_sp6 hK6)
   have hKS : K ≤ S := fun k hk => (hN.comp.1 hk).1
   have heng := eq_bot_of_normalized_two_subgroup_of_nlAct hN h.cfg.elem
     (fun g hg => (hDK.le hg).2) hZK (CatB.bridge_sp6two hK6) hr h.cfg.rank
   set ρ : Ω →* MulAut ↥S := MulAut.conjNormal with hρ
   set c : ↥S →* MulAut ↥S := MulAut.conj
-  have hc : Function.Injective c := conj_injective hZS
+  have hc : Function.Injective c := conj_injective_of_center_bot hZS
   have hker : ∀ b ∈ B, ρ b = 1 ↔ b ∈ Subgroup.zpowers x := fun b hb =>
     conjNormal_eq_one_iff h.cfg hb
   have hρB : B.map ρ ≤ c.range := by

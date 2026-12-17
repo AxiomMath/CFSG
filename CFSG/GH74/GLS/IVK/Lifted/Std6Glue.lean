@@ -324,7 +324,7 @@ theorem ivk_diag_unique_of_II4 (h44 : II4_44) (h2A7 : II4_2A7) :
     rw [hRz]
     have e : x = (x * k₀⁻¹) * k₀ := by group
     rw [e]
-    exact mul_mem (mem_sup_right hk) (mem_sup_left hk₀)
+    exact mul_mem (Subgroup.mem_sup_right hk) (Subgroup.mem_sup_left hk₀)
   have hin := dict_diag h2A7 hOK _ _ hφs2 hφy2 (notInner hs hsN hsR) (notInner hy hyN hyR)
     (fun hf => hsF ⟨hsN, hf⟩) (fun hf => hyF ⟨hyN, hf⟩)
   have hyiN : y⁻¹ ∈ normalizer (K : Set G) := inv_mem hyN
@@ -337,7 +337,7 @@ theorem ivk_diag_unique_of_II4 (h44 : II4_44) (h2A7 : II4_2A7) :
   rw [hRz]
   have e : s * y⁻¹ = (s * y⁻¹ * k₀⁻¹) * k₀ := by group
   rw [e]
-  exact mul_mem (mem_sup_right hk) (mem_sup_left hk₀)
+  exact mul_mem (Subgroup.mem_sup_right hk) (Subgroup.mem_sup_left hk₀)
 
 theorem ivk_1_19_lift_of_II4 (h44 : II4_44) (h2A7 : II4_2A7) :
     CFSG.GH74.GLS.Stage1.Thm3.Sec6.IVK_1_19_lift := by
@@ -383,3 +383,32 @@ theorem ivk_1_19_lift_of_II4 (h44 : II4_44) (h2A7 : II4_2A7) :
 end Std6Props
 
 end CFSG.GH74.GLS.IVK.Lifted
+
+end
+
+namespace CFSG.GH74.AS16
+open Subgroup
+open CFSG
+open CFSG.ABGLocalTools
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.GH74.GLS.Bg.Iii2.isSylowTwoOf_iff' [Finite G] {S H : Subgroup G} :
+    QuasithinUnique.IsSylowTwoOf S H ↔ IsSylowOf 2 S H := by
+  rw [isSylowOf_iff]
+  rfl
+
+end CFSG.GH74.AS16
+
+namespace CFSG.GH74.GLS.Bg.Pu5
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem rigidProduct_le_cent (a : G) : rigidProduct a ≤ centralizer ({a} : Set G) :=
+  sSup_le fun _ hK => (IVK.Lifted.rigid_isPCompIn hK).1
+
+end CFSG.GH74.GLS.Bg.Pu5

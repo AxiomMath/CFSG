@@ -2,6 +2,11 @@ module
 
 public import CFSG.CGT.M24S.NSOrbit4
 public import CFSG.CGT.M24S.NSSecond
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -41,7 +46,7 @@ theorem wset_mul (hF : Fixes c v₀) {e₁ e₂ : G} (h₁ : Wset c e₁) (h₂ 
   have hT : e₁ * e₂ * e₃ ∈ T := by
     apply mem_T_of_top_eq_zero c (c.E.mul_mem (c.E.mul_mem h₁.1 h₂.1) h₃.1)
     rw [top_mul_of_mem_E c (c.E.mul_mem h₁.1 h₂.1) h₃.1, top_mul_of_mem_E c h₁.1 h₂.1, hv₃,
-      vec_add_self]
+      inv_add_self_fin]
   have hf : tail (c.vec (e₁ * e₂ * e₃)) = 0 := by
     by_contra hne
     obtain ⟨u, hu⟩ := exists_dotProduct_eq_one _ hne
@@ -82,7 +87,7 @@ theorem wsub_inf_T (hF : Fixes c v₀) : wsub c hF ⊓ T = Subgroup.zpowers t :=
     · exact one_mem _
     · exact Subgroup.mem_zpowers t
   · intro hs
-    have h := eq_one_or_eq_of_mem_zpowers c.z_sq hs
+    have h := y57_zpow_eq_one_or c.z_sq hs
     refine ⟨wset_of_mem_T c h, ?_⟩
     rcases h with h | h <;> rw [h]
     · exact T.one_mem
@@ -109,7 +114,7 @@ theorem card_wsub (hF : Fixes c v₀) : Nat.card (wsub c hF) = 16 := by
     exact wset_t c
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hsurj).toEquiv,
-    NatCoord.card_vec, hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv,
+    card_vec, hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv,
     card_zpowers_z c] at h1
   rw [h1]
   norm_num

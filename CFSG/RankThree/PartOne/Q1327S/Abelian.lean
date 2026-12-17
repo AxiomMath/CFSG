@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.Q1327S.Square
 public import CFSG.RankThree.PartOne.MultRes.Suz
+import Certificates.Kernel.LocalQT.SR.HeLocal
 
 public section
 
@@ -25,7 +26,7 @@ theorem not_perm3_Suz
 theorem not_perm3_He
     (e : Q ≃* NativeSporadic.Carrier .He) {Ē : Subgroup Q} (hEcard : Nat.card Ē = 5 ^ 2) :
     ¬ Nonempty (torusImage Ē ⊤ ≃* Equiv.Perm (Fin 3)) := by
-  obtain ⟨x, y, h, hx, hy, hxy, hcard, hhx, hhy⟩ := CFSG.SectionRank.He_sylow5_square_witness
+  obtain ⟨x, y, h, hx, hy, hxy, hcard, hhx, hhy⟩ := CertificateChecks.KernelLocalQT.he_sylow5
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hQ : ¬ 5 ^ 3 ∣ Nat.card (NativeSporadic.Carrier .He) := by
     rw [show Nat.card (NativeSporadic.Carrier .He) = 4030387200 from

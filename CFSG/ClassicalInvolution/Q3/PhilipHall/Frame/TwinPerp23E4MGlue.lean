@@ -34,7 +34,7 @@ theorem secMuExcl_of_frame (hO8 : E4O8TwinModel)
   have h2 : ∀ J ∈ Φ, IsPGroup 2 ↥J := fun J hJ =>
     (ExitU.members hS htrans F.hA F.hzA (hodd A F.hA z F.hzA) J hJ).1
   have hcomm : ∀ a ∈ A, ∀ b ∈ A', a * b = b * a :=
-    TL4.commutes_of_mem_omegaNbr hS.hyp h2 F.hA hnbr
+    TwinSep.commutes_of_mem_omegaNbr hS.hyp h2 F.hA hnbr
   have hDof : (∃ M ∈ Φ, ∃ zb : X, IsUniqueInvolution M zb ∧ TightInO2 zb) → ThmDHyp 3 Φ := by
     rintro ⟨M, hM, zb, hzb, hO⟩
     have FF := ExitU.q8Fam_of_q8Section hS htrans hM hzb (hodd M hM zb hzb) hO

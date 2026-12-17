@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.RankThreeEvenDefs
 import CFSG.RankThree.PartTwo.KFacts.K71InnerSp4
 import CFSG.RankThree.PartTwo.Sec8.Item812Res2ProofGenTools
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -181,7 +182,7 @@ end Torus
 
 theorem factorization_card_sp48_three : (1056706560 : ℕ).factorization 3 = 4 := by
   rw [show (1056706560 : ℕ) = 3 ^ 4 * 13045760 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
@@ -206,7 +207,7 @@ theorem kFSp48SylowThree_holds :
   set T : Subgroup ↥(projSp 2 F) := (ψ.range).map ι.toMonoidHom with hT
   have eT : ↥T ≃* Multiplicative (ZMod 9 × ZMod 9) :=
     (ι.subgroupMap ψ.range).symm.trans (MonoidHom.ofInjective hψ).symm
-  have hcardG : Nat.card ↥(projSp 2 F) = 1056706560 := Item812Res2.card_projSp_two_three
+  have hcardG : Nat.card ↥(projSp 2 F) = 1056706560 := PGLModel.card_projSp_two_eight
   have hTcard : Nat.card T = 81 := by
     rw [Nat.card_congr eT.toEquiv, Nat.card_eq_fintype_card]
     rfl

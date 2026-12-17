@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOrbitContainmentTransfer
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -43,7 +45,7 @@ variable {X : Type*} [Group X]
 theorem mem_coreActionKernel_of_subgroupOf {H M : Subgroup X} (hMH : M ≤ H) {g : H}
     (hg : g ∈ UnbalancedLayer.coreActionKernel (M.subgroupOf H)) :
     (g : X) ∈ UnbalancedLayer.coreActionKernel M := by
-  refine ⟨UnbalancedLayer.mem_normalizer_of_subgroupOf hMH hg.1, fun j hj => ?_⟩
+  refine ⟨AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hMH hg.1, fun j hj => ?_⟩
   have h := hg.2 ⟨j, hMH hj⟩ hj
   have h' := mem_map_of_mem H.subtype h
   rw [pPrimeCore_map_subgroupOf 2 M H hMH] at h'
@@ -113,23 +115,5 @@ theorem conj_eq_of_perfect {A : Subgroup X} (hA : ⁅A, A⁆ = A) {g : X}
   intro u hu
   rw [← hA] at hu
   exact (hcomm hu).2
-
-theorem card_sup_mul_card_inf' [Finite X] {P S : Subgroup X}
-    (hPS : P ≤ normalizer (S : Set X)) :
-    Nat.card (P ⊔ S : Subgroup X) * Nat.card (P ⊓ S : Subgroup X) = Nat.card P * Nat.card S := by
-  let := Subgroup.normal_subgroupOf_of_le_normalizer hPS
-  let := Subgroup.normal_subgroupOf_sup_of_le_normalizer hPS
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient P S hPS
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (S.subgroupOf P)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (S.subgroupOf (P ⊔ S))
-  have h3 : Nat.card (S.subgroupOf P) = Nat.card (P ⊓ S : Subgroup X) := by
-    rw [← Subgroup.card_map_of_injective P.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (S.subgroupOf (P ⊔ S)) = Nat.card S :=
-    Nat.card_congr (subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h3] at h1
-  rw [h4] at h2
-  rw [h1, h2, Nat.card_congr e.toEquiv]
-  ring
 
 end CFSG.ComponentClassification.Sol78

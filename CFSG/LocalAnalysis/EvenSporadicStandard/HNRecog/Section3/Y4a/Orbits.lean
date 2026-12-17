@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Y4a.CentC
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Y4a.Exists
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Y4a.OrbitCount
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Y4a.OrbitB
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -35,7 +36,7 @@ theorem y4a_orbits (hI : TwoHSInterface) {G : Type} [Group G] [Finite G] {a z : 
   set B : Set G := {t | t ∈ M ∧ IsConj z t} with hBdef
   have hMY : M ≤ Y' := Subgroup.map_subtype_le _
   have hY'Y : Y' ≤ Gxy a₁ z := derivedOf_le _
-  have hNot : ¬ IsConj a z := not_isConj_of_isF5Type hI h
+  have hNot : ¬ IsConj a z := not_isConj_of_isF5Type' hI h
   have hcomm : a₁ * z = z * a₁ := (mem_Gx.mp ha₁).symm
   have hMQ : ∀ m ∈ M, m ∈ Qz z := by
     intro m hm

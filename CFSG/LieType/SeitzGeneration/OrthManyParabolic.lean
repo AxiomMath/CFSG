@@ -5,6 +5,7 @@ public import CFSG.LieType.SeitzGeneration.HyperAveraging
 public import CFSG.LieType.SeitzGeneration.OrthHyperFixed
 public import CFSG.LieType.SeitzGeneration.OrthHyperRoot
 public import CFSG.RankThree.PartOne.KE8F.HyperGen
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -193,3 +194,49 @@ theorem orthMasterParabolic : OrthMasterParabolic :=
     hstab => closure_eq_top_of_singular_stable hQ hT hp hp2 hpl E hcomm hexp hcard hW0 hW hstab
 
 end CFSG.LieType.SeitzGeneration
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311d
+open CFSG.Open
+open CFSG.Open
+
+public theorem orthU_le_closure_of_normalized {P : Type} [Group P] [Finite P] {p n : ℕ}
+    (hp : p.Prime) {E : Subgroup P} (hE : IsElemAbelian p E) (hcard : Nat.card E = p ^ 2)
+    {Q : Subgroup P} (hnorm : ∀ e ∈ E, ∀ v ∈ Q, e * v * e⁻¹ ∈ Q) (hQp : ¬ p ∣ Nat.card Q)
+    (hQn : ∀ v ∈ Q, v ^ n = 1) :
+    Q ≤ Subgroup.closure {k : P | ∃ x ∈ E, x ≠ 1 ∧ k * x = x * k ∧ k ^ n = 1} := by
+  classical
+  have hfp : Fact p.Prime := ⟨hp⟩
+  have hEel : CFSG.IsElementaryAbelian p E :=
+    { toIsMulCommutative := hE.1
+      exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x =>
+        Subtype.ext (by rw [Subgroup.coe_pow, hE.2 x x.2, Subgroup.coe_one]) }
+  have hnt : Nontrivial E :=
+    Finite.one_lt_card_iff_nontrivial.mp (by
+      rw [hcard]; exact Nat.one_lt_pow (by norm_num) hp.one_lt)
+  have hAV : E ≤ Subgroup.normalizer (Q : Set P) := by
+    intro e he
+    rw [Subgroup.mem_normalizer_iff]
+    intro v
+    refine ⟨fun hv => hnorm e he v hv, fun hv => ?_⟩
+    have := hnorm e⁻¹ (E.inv_mem he) _ hv
+    simpa [mul_assoc] using this
+  have hgen := CFSG.RankThree.PartOne.KE8F.le_iSup_hyperplane_centralizers (p := p) (A := E)
+    (V := Q) hAV hQp
+  refine hgen.trans (iSup₂_le fun B hB => ?_)
+  intro k hk
+  rw [Subgroup.mem_inf] at hk
+  have hBcard : Nat.card B = p := by
+    have h := B.card_mul_index
+    rw [hB, hcard] at h
+    have h2 : Nat.card B * p = p * p := by rw [h]; ring
+    exact Nat.eq_of_mul_eq_mul_right hp.pos h2
+  have hBnt : Nontrivial B :=
+    Finite.one_lt_card_iff_nontrivial.mp (by rw [hBcard]; exact hp.one_lt)
+  obtain ⟨b, hb⟩ := exists_ne (1 : B)
+  refine Subgroup.subset_closure ⟨((b : E) : P), (b : E).2,
+    fun h => hb (Subtype.ext (Subtype.ext h)), ?_, hQn k hk.1⟩
+  exact (Subgroup.mem_centralizer_iff.1 hk.2 _ (Subgroup.mem_map_of_mem E.subtype b.2)).symm
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311d

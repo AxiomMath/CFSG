@@ -85,8 +85,6 @@ theorem negV_eq (x : ℕ) :
     2 * dg x 3 % 3 * 3 ^ 3 + 2 * dg x 4 % 3 * 3 ^ 4 + 2 * dg x 5 % 3 * 3 ^ 5 from rfl]
   ring
 
-theorem two_eq_neg_one : (2 : ZMod 3) = -1 := by decide
-
 theorem decV_negV (x : ℕ) : decV (negV x) = -decV x := by
   funext j
   have h := dg_sum (Nat.mod_lt (2 * dg x 0) (by norm_num : 0 < 3))
@@ -95,7 +93,7 @@ theorem decV_negV (x : ℕ) : decV (negV x) = -decV x := by
     (Nat.mod_lt (2 * dg x 5) (by norm_num : 0 < 3)) j
   unfold decV
   rw [negV_eq, h]
-  fin_cases j <;> simp [ZMod.natCast_mod, two_eq_neg_one]
+  fin_cases j <;> simp [ZMod.natCast_mod, StandardType.l05nEE_two_cast]
 
 theorem negV_lt (x : ℕ) : negV x < 729 := by
   rw [negV_eq]

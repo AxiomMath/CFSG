@@ -16,7 +16,7 @@ theorem secIdE4Frame_proved :
   refine ⟨fun B hB v hv => secIdE4LinkCent_proved Y R S t hd hc hO2 hZ hM B hB v hv, ?_⟩
   have hO := secIdE4OddCent_proved Y R S t hd hc hO2 hZ hM
   have h2R := hd.isPGroup_of_oddCent hO
-  have hcore := tightCore_eq_self_of_isPGroup h2R
+  have hcore := TA3.tightCore_eq_of_pGroup h2R
   have hq : Nonempty (↥(tightCore R) ≃* QuaternionGroup 2) := by
     obtain ⟨eS⟩ := hc.1
     have hS : (S : Subgroup R) = ⊤ :=
@@ -28,7 +28,7 @@ theorem secIdE4Frame_proved :
     rw [hd.twinSet_eq] at hL
     exact hL
   obtain ⟨h1, h3, -⟩ := e4CoverNbrs_proved Y (Subgroup.center Y) (tightCore R) t
-    (Vtx.isPGroup_center_of_oddFree hc.2.2) le_rfl hd.hypOmegaGen hq hd.isUniqueInvolution_core
+    (Generic.isPGroup_center_of_corefree hc.2.2) le_rfl hd.hypOmegaGen hq hd.isUniqueInvolution_core
     (Vtx.not_mem_center_of_not_tightInO2 hd.order hO2) htw hM
   rcases hM with hPSp | hO8
   · exfalso

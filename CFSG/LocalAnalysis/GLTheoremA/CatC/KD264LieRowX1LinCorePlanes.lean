@@ -116,7 +116,7 @@ theorem range_sub_eq_plane (D : PieceData E X ρf) {p : Fin k}
   · intro x hx
     obtain ⟨y, hy, hyx⟩ := surj_of_plane hp (D.inv p (ρf p) (D.gen_mem p)) (D.plane_fixed hp) x hx
     refine ⟨y, ?_⟩
-    simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap]
     rw [hep y hy, hyx]
 
 abbrev DualData (E : Subgroup (V ≃ₗ[ZMod 2] V)) (X : Fin k → Submodule (ZMod 2) V)
@@ -132,7 +132,7 @@ theorem map_range_le_of_comm (g h : V ≃ₗ[ZMod 2] V) (hgh : g * h = h * g) :
   refine ⟨g v, ?_⟩
   have hc : ∀ w, g (h w) = h (g w) := fun w => by
     rw [← mul_apply_eq_comp, hgh, mul_apply_eq_comp]
-  simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe]
+  simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap]
   rw [← hc]
   simp
 
@@ -248,12 +248,12 @@ theorem range_pair (D : PieceData E X ρf) {p₁ p₂ : Fin k} (hp₁ : Module.f
     · intro x hx
       obtain ⟨y, hy, hyx⟩ := surj_of_plane hp₁ (D.inv p₁ (ρf p₁) (D.gen_mem p₁)) (D.plane_fixed hp₁) x hx
       refine ⟨y, ?_⟩
-      simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe]
+      simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap]
       rw [f1 y hy, hyx]
     · intro x hx
       obtain ⟨y, hy, hyx⟩ := surj_of_plane hp₂ (D.inv p₂ (ρf p₂) (D.gen_mem p₂)) (D.plane_fixed hp₂) x hx
       refine ⟨y, ?_⟩
-      simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe]
+      simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap]
       rw [f2 y hy, hyx]
 
 omit [FiniteDimensional (ZMod 2) V] in

@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMSevenTwoB
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMSevenNoComp
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -32,7 +35,7 @@ theorem card_cent_dvd_of_conj_sJ (k : cent xGriess) {c : J24} {m : ℕ} (hm1 : 1
     rw [← h1, hc, fixCount_pow_of_le_six orderOf_sJ hm1 hm6]
     exact fixCount_sJ_le
   have hcard : Nat.card (Subgroup.centralizer ({j} : Set J24)) = 17640 := by
-    rw [← card_centralizer_conj c j, hc, card_centralizer_pow_of_le_six orderOf_sJ hm1 hm6,
+    rw [← natCard_centralizer_conj c j, hc, card_centralizer_pow_of_le_six orderOf_sJ hm1 hm6,
       card_centralizer_sJ]
   have h := card_cent_xGriess_dvd_of_fixCount_le_one k hfix
   rw [← hj, hcard] at h
@@ -101,12 +104,12 @@ theorem card_dvd_or_conj_of_twoB (hE : MonsterExistenceStatement MGriess)
   have hk : orderOf k = 7 := by
     rw [← Subgroup.orderOf_coe]
     change orderOf (h⁻¹ * y * h) = 7
-    have := orderOf_conj_eq h⁻¹ y
+    have := GMS.orderOf_conj_aux h⁻¹ y
     rwa [inv_inv, hy] at this
   have hcard : Nat.card ↥(Subgroup.centralizer ({v} : Set MGriess) ⊓
       Subgroup.centralizer ({y} : Set MGriess)) =
         Nat.card (Subgroup.centralizer ({k} : Set (cent xGriess))) := by
-    rw [← hh, natCard_cent_inf_conj, card_centralizer_subtype]
+    rw [← hh, card_cen_cen_conj, card_centralizer_singleton]
   obtain ⟨h', hh'⟩ := isConj_iff.1 (isConj_xGriess_of_card hE hB hu huc)
   have hw0 : xGriess * (h'⁻¹ * d * h') = (h'⁻¹ * d * h') * xGriess := by
     rw [← hh'] at hud
@@ -117,12 +120,12 @@ theorem card_dvd_or_conj_of_twoB (hE : MonsterExistenceStatement MGriess)
   have hk' : orderOf k' = 7 := by
     rw [← Subgroup.orderOf_coe]
     change orderOf (h'⁻¹ * d * h') = 7
-    have := orderOf_conj_eq h'⁻¹ d
+    have := GMS.orderOf_conj_aux h'⁻¹ d
     rwa [inv_inv, hd] at this
   have hcard' : Nat.card ↥(Subgroup.centralizer ({u} : Set MGriess) ⊓
       Subgroup.centralizer ({d} : Set MGriess)) =
         Nat.card (Subgroup.centralizer ({k'} : Set (cent xGriess))) := by
-    rw [← hh', natCard_cent_inf_conj, card_centralizer_subtype]
+    rw [← hh', card_cen_cen_conj, card_centralizer_singleton]
   rcases card_dvd_or_conj_tJ k hk with h1 | ⟨c, m, -, -, hc⟩
   · exact Or.inl (hcard ▸ h1)
   · right

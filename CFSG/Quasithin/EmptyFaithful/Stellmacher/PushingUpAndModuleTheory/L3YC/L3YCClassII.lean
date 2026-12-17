@@ -115,7 +115,7 @@ theorem card_pCore_le_two_mul_map_c134Q
           card_map_pCore_le π hK e
       _ ≤ 2 * Nat.card (((c134Q G₀ L).subgroupOf L).map π) :=
           Nat.mul_le_mul_left 2 (Subgroup.card_le_of_le (Subgroup.map_mono hQle))
-  · exact (Subgroup.map_mono hQN).trans (map_le_pCore π hπ _ hpN)
+  · exact (Subgroup.map_mono hQN).trans (H13.map_normal_two_le_pCore_cov π hπ _ hpN)
 
 theorem classII_false
     {G₀ R L : Subgroup G} (hLG : L ≤ G₀)
@@ -151,7 +151,7 @@ theorem classII_false
     unfold pCoreOf at hx
     exact Subgroup.mem_map.mp hx
   have hpN : IsPGroup 2 ↥(CFSG.pCore 2 ↥L) := CFSG.pCore_isPGroup
-  have hπN : (CFSG.pCore 2 ↥L).map π ≤ Vb := map_le_pCore π hπ _ hpN
+  have hπN : (CFSG.pCore 2 ↥L).map π ≤ Vb := H13.map_normal_two_le_pCore_cov π hπ _ hpN
   let ρ : ↥Q →* B := π.comp (Subgroup.inclusion hQL)
   have hρV : ∀ y : ↥Q, ρ y ∈ Vb := by
     intro y

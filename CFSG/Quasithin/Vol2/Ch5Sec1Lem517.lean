@@ -13,16 +13,6 @@ section General
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem twoResidual_eq_oTwoUpper' (X : Subgroup G) : twoResidual X = oTwoUpper X := by
-  apply le_antisymm
-  · exact twoResidual_le_of_isTwoQuotient (oTwoUpper_le X) (le_normalizer_oTwoUpper X)
-      (fun y hy => exists_pow_mem_oTwoUpper X hy)
-  · refine (Subgroup.closure_le _).mpr fun x hx => ?_
-    obtain ⟨k, hk⟩ := twoResidual_isTwoQuotient X x hx.1
-    have hcop : Nat.Coprime (2 ^ k) (orderOf x) :=
-      Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hx.2)
-    exact (Subgroup.zpowers_le.mpr hk) (A4.mem_zpowers_pow_of_coprime hcop)
-
 end General
 
 namespace Hyp5_0_1
@@ -103,7 +93,7 @@ theorem stmt5_1_7_two_of (h331 : Stmt3_3_1) (hR : L2RankOneSylowFact) (hC58 : Th
       intro hle
       apply hUJ
       exact Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
-        (Subgroup.le_centralizer_iff.mp (hle.trans (MinParabolic.pCoreOf_le_centralizer hU)))
+        (Subgroup.le_centralizer_iff.mp (hle.trans (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hU)))
     have hii := hMPH.commutator_lt_iff_le_pCoreOf hJT hTJ
     rw [twoResidual_eq_oTwoUpper'] at hii
     have hle2 : ⁅oTwoUpper H, thompsonJ T⁆ ≤ oTwoUpper H :=

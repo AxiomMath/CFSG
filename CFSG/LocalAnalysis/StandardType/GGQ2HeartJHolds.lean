@@ -27,11 +27,6 @@ private theorem ggQ2HeartJHoldsAux_rootChar_eq_one_iff {K : Type} [Field K] {ζ 
   exact CFSG.RankThree.PartOne.KLR.rootChar_zetaPow_eq_one_iff_charVal
     (hζo ▸ IsPrimitiveRoot.orderOf ζ) t β
 
-private theorem ggQ2HeartJHoldsAux_zetaVec_pow {K : Type} [Field K] {ζ : Kˣ} (hζ : ζ ^ 3 = 1)
-    (t : Fin Tag.E6.rank → ZMod 3) (j : Fin Tag.E6.rank) :
-    TableBExc.E6Three.zetaVec (τ := Tag.E6) ζ hζ t j ^ 3 = 1 := by
-  rw [TableBExc.E6Three.zetaVec_apply, ← pow_mul, mul_comm, pow_mul, hζ, one_pow]
-
 private theorem ggQ2HeartJHoldsAux_mem_span_iff {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
     (M : GGQ2LDatum 3 Bs L x) (b : ↥Bs) :
     M.model (Additive.ofMul b) ∈ Submodule.span (ZMod 3) {M.xV} ↔
@@ -131,9 +126,9 @@ theorem ggQ2HeartJCentralizes_holds :
   have hΨ := isRootComponent_componentRoots (χ := χ) i
   have hT : rootDiagUnit Tag.E6 (TableBExc.E6Three.zetaVec (τ := Tag.E6) ζ hζ
       (Multiplicative.toAdd (κ yB))) ∈ S.D.torus :=
-    (htor _).2 (ggQ2HeartJHoldsAux_zetaVec_pow hζ _)
+    (htor _).2 (GGQ2Frame.ExcPlacement.twIn_zetaVec_pow_three hζ _)
   have h3 := QTwoHeartJ.three_le_compRank_of_quasisimple S (Or.inl rfl) hq (fun γ _ => hρ γ) hT
-    (ggQ2HeartJHoldsAux_zetaVec_pow hζ _) i hqi
+    (GGQ2Frame.ExcPlacement.twIn_zetaVec_pow_three hζ _) i hqi
   have h6 := QTwoHeartJ.six_lt_ncard_of_three_le_compRank hΨ h3
   obtain ⟨γ₀, hγ₀k, hγ₀i⟩ := Set.nonempty_of_ncard_ne_zero
     (by omega : (componentRoots χ i).ncard ≠ 0)
@@ -206,7 +201,7 @@ theorem ggQ2HeartJCentralizes_holds :
       obtain ⟨w, hw, hwγ⟩ := (heqv _ _ h1).1 ⟨w₀, hw₀c, rfl⟩
       exact ⟨⟨w, hw⟩, Subtype.ext hwγ⟩
   have : CharP (AlgebraicClosure K) 2 :=
-    LangRat.charP_two_of_langSetup_q_eq_two_pow S (f := 1) (by rw [hq]; norm_num)
+    LangRat.orbitTwo_charP_two S (f := 1) (by rw [hq]; norm_num)
   have hpL : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 := by
     rw [Ne, CharP.cast_eq_zero_iff (AlgebraicClosure K) 2]
     norm_num
@@ -219,8 +214,8 @@ theorem ggQ2HeartJCentralizes_holds :
   have hZ := LangRat.langRatCentralizerDetectsPTwo_holds Tag.E6 (AlgebraicClosure K) 5 3 S
     (Or.inr (Or.inl rfl)) Nat.prime_three (by decide) hpL hq 1 (fun _ _ => rfl) (-1)
     (Or.inr rfl) hρ' (by rw [hq]; norm_num) hAlg _ _ hT
-    ((htor _).2 (ggQ2HeartJHoldsAux_zetaVec_pow hζ _)) (ggQ2HeartJHoldsAux_zetaVec_pow hζ _)
-    (ggQ2HeartJHoldsAux_zetaVec_pow hζ _) i hqi (hcent b hb)
+    ((htor _).2 (GGQ2Frame.ExcPlacement.twIn_zetaVec_pow_three hζ _)) (GGQ2Frame.ExcPlacement.twIn_zetaVec_pow_three hζ _)
+    (GGQ2Frame.ExcPlacement.twIn_zetaVec_pow_three hζ _) i hqi (hcent b hb)
   have h1 := hZ (Φ w.1.1) ⟨0, Φ w.1.1, hsupp w.1 w.2, rfl⟩
   rw [ggQ2HeartJHoldsAux_rootChar_eq_one_iff hζo hζ] at h1
   rw [hΦform, hκL]

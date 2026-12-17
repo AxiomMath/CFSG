@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.L34Aut
 import CFSG.RankThree.PartTwo.KFacts.L34Centralizers
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -33,11 +34,11 @@ theorem outerRigid_beta_std {k : Type} [Field k] [Finite k] {σ : k ≃+* k} (hk
       Subgroup.mem_centralizer_singleton_iff.mp hcx
     have hτx : (fieldAut 3 k σ * dualAut 3 k) x = x := by
       apply CFSG.RankThree.PartTwo.KFacts.L34.conj_injective hk
-      rw [← CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv
+      rw [← Fischer.mul_conj_mul_inv
         (fieldAut 3 k σ * dualAut 3 k) x, ← h1, mul_inv_cancel_right]
     have hγx : γ x = x := hf x hτx
     have h2 : γ * MulAut.conj x = MulAut.conj x * γ := by
-      have h3 := CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv γ x
+      have h3 := Fischer.mul_conj_mul_inv γ x
       rw [hγx] at h3
       calc γ * MulAut.conj x = γ * MulAut.conj x * γ⁻¹ * γ := by group
         _ = MulAut.conj x * γ := by rw [h3]

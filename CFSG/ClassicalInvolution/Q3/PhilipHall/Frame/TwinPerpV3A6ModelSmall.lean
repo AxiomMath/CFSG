@@ -1,7 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6ModelQ8Lib
-public import Certificates.Certificate517503
+import CFSG.RankThree.PartTwo.Census.Criteria
+public import Certificates.Kernel.AE6Sm.Facts
 
 public section
 
@@ -25,21 +26,9 @@ local notation "kx" => (k0Gens ()).getD 0 1
 set_option quotPrecheck false in
 local notation "ky" => (k0Gens ()).getD 1 1
 
-theorem sQ_valid : ValidSchreier (sQ ()) := Certificates.certificate517503.1.1
+theorem sQ_valid : ValidSchreier (sQ ()) := CertificateChecks.KernelAE6Sm.facts517503.1.1
 
-theorem czQ_valid : ValidSchreier (czQ ()) := Certificates.certificate517503.1.2
-
-theorem sm_comm : (∀ g ∈ czGens (), g * z0 () = z0 () * g ∧ g * g = 1) ∧
-    (∀ g ∈ sGens (), g * z0 () = z0 () * g) ∧ cutPerm () * z0 () = z0 () * cutPerm () ∧
-    ∀ c ∈ conjPerms (), c * z0 () = z0 () * c :=
-  Certificates.certificate517503.2.2.2.1
-
-theorem sm_k0 : Q8Rel kx ky ∧ kx * kx = z0 () ∧ (twinPairs ()).length = 4 :=
-  Certificates.certificate517503.2.2.2.2.2.1
-
-theorem sm_twins : ∀ g ∈ czGens (), ∀ p ∈ twinPairs (), ∃ q ∈ twinPairs (),
-    g * p.1 * g⁻¹ ∈ Subgroup.closure {q.1, q.2} ∧ g * p.2 * g⁻¹ ∈ Subgroup.closure {q.1, q.2} :=
-  Certificates.certificate517503.2.2.2.2.2.2.1
+theorem czQ_valid : ValidSchreier (czQ ()) := CertificateChecks.KernelAE6Sm.facts517503.1.2
 
 theorem sm_pairs : ∀ x ∈ Subgroup.closure {g | g ∈ sGens ()},
     ∀ y ∈ Subgroup.closure {g | g ∈ sGens ()}, x * x = z0 () → y * y = z0 () →
@@ -48,7 +37,7 @@ theorem sm_pairs : ∀ x ∈ Subgroup.closure {g | g ∈ sGens ()},
       (∃ p ∈ twinPairs (), x ∈ Subgroup.closure {p.1, p.2} ∧ y ∈ Subgroup.closure {p.1, p.2}) ∨
         5 ≤ Set.ncard {J | ∃ c ∈ conjPerms (),
           J = (Subgroup.closure {x, y}).map (MulAut.conj c).toMonoidHom} :=
-  Certificates.certificate517503.2.2.2.2.2.2.2
+  CertificateChecks.KernelAE6Sm.facts517503.2.2.2.2.2.2.2
 
 theorem curtis_getD_mem (i : ℕ) : (curtisPerms ()).getD i 1 ∈ omegaT := by
   rw [List.getD_eq_getElem?_getD]
@@ -87,7 +76,7 @@ theorem sQ_le : (sQ ()).originalSubgroup ≤ omegaT := by
 theorem card_sylow : Nat.card ((sQ ()).originalSubgroup.subgroupOf omegaT) = 4096 := by
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe sQ_le).toEquiv, sQ,
     certificate_originalSubgroup]
-  exact Certificates.certificate517503.2.1
+  exact CertificateChecks.KernelAE6Sm.facts517503.2.1
 
 theorem isPGroup_sylow : IsPGroup 2 ((sQ ()).originalSubgroup.subgroupOf omegaT) :=
   IsPGroup.of_card (n := 12) (by rw [card_sylow]; norm_num)
@@ -105,7 +94,7 @@ theorem sylow_le_CZ : (sQ ()).originalSubgroup.subgroupOf omegaT ≤ CZ := by
     rw [sQ, certificate_originalSubgroup, Subgroup.closure_le]
     intro g hg
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    exact sm_comm.2.1 g hg
+    exact CertificateChecks.KernelAE6Sm.comm_fact.2.1 g hg
   intro x hx
   have hx' := hle (Subgroup.mem_subgroupOf.mp hx)
   rw [Subgroup.mem_centralizer_singleton_iff] at hx'
@@ -118,14 +107,11 @@ theorem czQ_le : (czQ ()).originalSubgroup ≤ centralizerIn omegaT (z0 ()) := b
   rw [czQ, certificate_originalSubgroup, Subgroup.closure_le]
   intro g hg
   rw [SetLike.mem_coe, mem_centralizerIn]
-  exact ⟨czGens_mem g hg, (sm_comm.1 g hg).1⟩
-
-theorem class_ge : 1575 ≤ (CFSG.Sporadic.Schreier.conjClass omegaT (z0 ())).ncard :=
-  Certificates.certificate517503.2.2.2.2.1
+  exact ⟨czGens_mem g hg, (CertificateChecks.KernelAE6Sm.comm_fact.1 g hg).1⟩
 
 theorem centralizerIn_z0 : centralizerIn omegaT (z0 ()) = (czQ ()).originalSubgroup := by
-  refine centralizerIn_eq_of_le omegaT (z0 ()) czQ_le class_ge ?_
-  rw [czQ, certificate_originalSubgroup, Certificates.certificate517503.2.2.1, card_omegaT]
+  refine centralizerIn_eq_of_le omegaT (z0 ()) czQ_le CertificateChecks.KernelAE6Sm.class_ge ?_
+  rw [czQ, certificate_originalSubgroup, CertificateChecks.KernelAE6Sm.facts517503.2.2.1, card_omegaT]
 
 theorem mem_czQ_of_mem_CZ {c : AE6Om} (hc : c ∈ CZ) :
     (c : Equiv.Perm (Fin 360)) ∈ (czQ ()).originalSubgroup := by
@@ -142,7 +128,7 @@ theorem mem_twinPairs {p : Equiv.Perm (Fin 360) × Equiv.Perm (Fin 360)} :
 theorem q8Rel_twinPair {p : Equiv.Perm (Fin 360) × Equiv.Perm (Fin 360)} (hp : p ∈ twinPairs ()) :
     Q8Rel p.1 p.2 := by
   obtain ⟨c, -, rfl⟩ := mem_twinPairs.mp hp
-  exact q8Rel_conj sm_k0.1 c
+  exact q8Rel_conj CertificateChecks.KernelAE6Sm.k0_fact.1 c
 
 theorem cPerms_mem_czQ : ∀ c ∈ cPerms (), c ∈ (czQ ()).originalSubgroup := by
   intro c hc
@@ -153,7 +139,7 @@ theorem twin_gen {g : Equiv.Perm (Fin 360)} (hg : g ∈ czGens ())
     {p : Equiv.Perm (Fin 360) × Equiv.Perm (Fin 360)} (hp : p ∈ twinPairs ()) :
     ∃ p' ∈ twinPairs (), conjSub g (Subgroup.closure ({p.1, p.2} : Set _)) =
       Subgroup.closure ({p'.1, p'.2} : Set _) := by
-  obtain ⟨p', hp', h1, h2⟩ := sm_twins g hg p hp
+  obtain ⟨p', hp', h1, h2⟩ := CertificateChecks.KernelAE6Sm.twins_fact g hg p hp
   refine ⟨p', hp', ?_⟩
   rw [CFSG.ClassicalInvolution.Asc77.conjSub_closure_pair]
   exact closure_pair_eq_of_mem (q8Rel_conj (q8Rel_twinPair hp) g) (q8Rel_twinPair hp') h1 h2
@@ -171,33 +157,23 @@ theorem twin_conj {c : Equiv.Perm (Fin 360)} (hc : c ∈ (czQ ()).originalSubgro
     obtain ⟨p'', hp'', h2⟩ := twin_gen hx hp'
     exact ⟨p'', hp'', by rw [conjSub_mul, h1, h2]⟩
   | inv_mul_cancel x hx y _ ih =>
-    have hxx : x⁻¹ = x := inv_eq_of_mul_eq_one_right (sm_comm.1 x hx).2
+    have hxx : x⁻¹ = x := inv_eq_of_mul_eq_one_right (CertificateChecks.KernelAE6Sm.comm_fact.1 x hx).2
     intro p hp
     obtain ⟨p', hp', h1⟩ := ih p hp
     obtain ⟨p'', hp'', h2⟩ := twin_gen hx hp'
     exact ⟨p'', hp'', by rw [hxx, conjSub_mul, h1, h2]⟩
 
-theorem coe_k1 : ((ae6Word [2, 4, 2, 0, 2, 6, 2, 4, 2, 0, 2, 6] : AE6Om) :
-    Equiv.Perm (Fin 360)) = kx := by
-  rw [coe_ae6Word]
-  rfl
-
-theorem coe_k2 : ((ae6Word [0, 2, 4, 0, 2, 0, 6, 2, 0, 2, 4, 2, 6] : AE6Om) :
-    Equiv.Perm (Fin 360)) = ky := by
-  rw [coe_ae6Word]
-  rfl
-
 theorem mem_conjSub_K0_iff {g x : AE6Om} : x ∈ conjSub g ae6ModelK ↔
     (x : Equiv.Perm (Fin 360)) ∈ Subgroup.closure
       ({(g : Equiv.Perm (Fin 360)) * kx * (g : Equiv.Perm (Fin 360))⁻¹,
         (g : Equiv.Perm (Fin 360)) * ky * (g : Equiv.Perm (Fin 360))⁻¹} : Set _) := by
-  rw [ae6ModelK, mem_conjSub_closure_pair_coe, coe_k1, coe_k2]
+  rw [ae6ModelK, mem_conjSub_closure_pair_coe, CertB.coe_kw1, CertB.coe_kw2]
 
 theorem twin_eq {g : AE6Om} (hg : g ∈ CZ) : ∃ p ∈ twinPairs (), ∀ x : AE6Om,
     x ∈ conjSub g ae6ModelK ↔
       (x : Equiv.Perm (Fin 360)) ∈ Subgroup.closure ({p.1, p.2} : Set _) := by
   obtain ⟨p₀, hp₀⟩ : ∃ p₀, p₀ ∈ twinPairs () :=
-    List.exists_mem_of_length_pos (by rw [sm_k0.2.2]; norm_num)
+    List.exists_mem_of_length_pos (by rw [CertificateChecks.KernelAE6Sm.k0_fact.2.2]; norm_num)
   obtain ⟨c₀, hc₀, rfl⟩ := mem_twinPairs.mp hp₀
   have hgc : (g : Equiv.Perm (Fin 360)) * c₀⁻¹ ∈ (czQ ()).originalSubgroup :=
     (czQ ()).originalSubgroup.mul_mem (mem_czQ_of_mem_CZ hg)
@@ -225,22 +201,22 @@ theorem ncard_twins_le :
         Set.ncard_le_ncard hsub (Finset.finite_toSet _)
     _ = ((twinPairs ()).map f).toFinset.card := Set.ncard_coe_finset _
     _ ≤ ((twinPairs ()).map f).length := List.toFinset_card_le _
-    _ = 4 := by rw [List.length_map, sm_k0.2.2]
+    _ = 4 := by rw [List.length_map, CertificateChecks.KernelAE6Sm.k0_fact.2.2]
 
 theorem K0_le_CZ : ae6ModelK ≤ CZ := by
-  have hz : kx * kx = z0 () := sm_k0.2.1
+  have hz : kx * kx = z0 () := CertificateChecks.KernelAE6Sm.k0_fact.2.1
   have hz' : ky * ky = z0 () := by
     rw [← hz, ← sq, ← sq]
-    exact sm_k0.1.2.2.1.symm
+    exact CertificateChecks.KernelAE6Sm.k0_fact.1.2.2.1.symm
   rw [ae6ModelK, Subgroup.closure_le]
   rintro x (rfl | rfl)
   · rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
     apply Subtype.ext
-    simp only [Subgroup.coe_mul, coe_ae6ModelZ, coe_k1]
+    simp only [Subgroup.coe_mul, coe_ae6ModelZ, CertB.coe_kw1]
     rw [← hz, mul_assoc]
   · rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
     apply Subtype.ext
-    simp only [Subgroup.coe_mul, coe_ae6ModelZ, coe_k2]
+    simp only [Subgroup.coe_mul, coe_ae6ModelZ, CertB.coe_kw2]
     rw [← hz', mul_assoc]
 
 theorem twin_le_CZ {g : AE6Om} (hg : g ∈ CZ) : conjSub g ae6ModelK ≤ CZ := by
@@ -319,12 +295,12 @@ theorem P0_le_pCore : ae6ModelP ≤ pCoreOf 2 CZ :=
 theorem smallQ8_K0 : AE6SmallQ8 ae6ModelZ ae6ModelK := by
   have hq : Q8Rel (ae6Word [2, 4, 2, 0, 2, 6, 2, 4, 2, 0, 2, 6] : AE6Om)
       (ae6Word [0, 2, 4, 0, 2, 0, 6, 2, 0, 2, 4, 2, 6]) :=
-    q8Rel_of_coe (by rw [coe_k1, coe_k2]; exact sm_k0.1)
+    q8Rel_of_coe (by rw [CertB.coe_kw1, CertB.coe_kw2]; exact CertificateChecks.KernelAE6Sm.k0_fact.1)
   have hzz : (ae6Word [2, 4, 2, 0, 2, 6, 2, 4, 2, 0, 2, 6] : AE6Om) *
       ae6Word [2, 4, 2, 0, 2, 6, 2, 4, 2, 0, 2, 6] = ae6ModelZ := by
     apply Subtype.ext
-    rw [Subgroup.coe_mul, coe_k1, coe_ae6ModelZ]
-    exact sm_k0.2.1
+    rw [Subgroup.coe_mul, CertB.coe_kw1, coe_ae6ModelZ]
+    exact CertificateChecks.KernelAE6Sm.k0_fact.2.1
   refine ⟨nonempty_closure_pair_mulEquiv hq, ?_, ?_, ncard_twins_le⟩
   · rw [← hzz]
     exact isUniqueInvolution_closure_pair hq
@@ -339,13 +315,13 @@ theorem smallQ8_twin (J : Subgroup AE6Om) (hJ : AE6SmallQ8 ae6ModelZ J) : J ∈ 
     rw [← hii, ← sq, ← sq]
     exact hij.2.2.1.symm
   set h' : AE6Om := ⟨cutPerm (), cutPerm_mem⟩ with hh'def
-  have hh' : h' ∈ CZ := mem_CZ cutPerm_mem sm_comm.2.2.1
+  have hh' : h' ∈ CZ := mem_CZ cutPerm_mem CertificateChecks.KernelAE6Sm.comm_fact.2.2.1
   have hS : ∀ t ∈ J, (t : Equiv.Perm (Fin 360)) ∈ (sQ ()).originalSubgroup ∧
       (cutPerm ())⁻¹ * t * cutPerm () ∈ (sQ ()).originalSubgroup := by
     intro t ht
     have ht' := hJ.2.2.1 ht
     refine ⟨Subgroup.mem_subgroupOf.mp (pCore_le_sylow ht'), ?_⟩
-    have h2 := conj_mem_pCoreOf (Subgroup.inv_mem _ hh') ht'
+    have h2 := Quasithin.H13.kzPCoreOfConj_kz3 (Subgroup.inv_mem _ hh') ht'
     rw [inv_inv] at h2
     have h3 := Subgroup.mem_subgroupOf.mp (pCore_le_sylow h2)
     simpa [hh'def] using h3
@@ -380,7 +356,7 @@ theorem smallQ8_twin (J : Subgroup AE6Om) (hJ : AE6SmallQ8 ae6ModelZ J) : J ∈ 
         f '' {J' | ∃ c ∈ CZ, conjSub c J = J'} := by
       rintro _ ⟨c, hc, rfl⟩
       have hcm := conjPerms_mem c hc
-      refine ⟨conjSub ⟨c, hcm⟩ J, ⟨_, mem_CZ hcm (sm_comm.2.2.2 c hc), rfl⟩, ?_⟩
+      refine ⟨conjSub ⟨c, hcm⟩ J, ⟨_, mem_CZ hcm (CertificateChecks.KernelAE6Sm.comm_fact.2.2.2 c hc), rfl⟩, ?_⟩
       rw [MonoidHom.map_closure, Set.image_pair]
       ext x
       constructor

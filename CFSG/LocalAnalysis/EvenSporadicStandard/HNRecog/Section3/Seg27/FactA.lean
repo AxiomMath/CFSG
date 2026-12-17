@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Seg27.Per
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Seg27.Tools
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 public import Mathlib.Tactic.NormNum.NatFactorial
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -45,7 +47,7 @@ theorem seg27_orbit_ncard_of_A6 {Y : Subgroup (Equiv.Perm (Fin 8))}
     apply h1
     rw [← hindex, htop, Subgroup.index_top]
   have hdvd_fact : 360 ∣ m.factorial := by
-    have h := seg27_card_dvd_factorial (MulAction.stabilizer ↥Y x) hSt
+    have h := simple_card_dvd_factorial_index (MulAction.stabilizer ↥Y x) hSt
     rw [hcardY, hindex] at h
     exact h
   interval_cases m
@@ -75,7 +77,7 @@ theorem seg27_orbit_ncard_of_A6 {Y : Subgroup (Equiv.Perm (Fin 8))}
         _ = orderOf (g : ↥Y) := MulEquiv.orderOf_eq e _
         _ = orderOf g := Subgroup.orderOf_coe _
         _ = 15 := hg
-    exact (seg27_orderOf_ne_fifteen _ h15).elim
+    exact (perm_fin_six_orderOf_ne_fifteen _ h15).elim
 
 theorem seg27_eq_altFix_of_A6 {Y : Subgroup (Equiv.Perm (Fin 8))}
     (hY : Y ≤ alternatingGroup (Fin 8)) (e : ↥Y ≃* alternatingGroup (Fin 6)) :

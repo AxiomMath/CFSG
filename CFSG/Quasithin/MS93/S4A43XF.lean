@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S4A43XE
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -14,18 +15,6 @@ open scoped commutatorElement Matrix
 section LinAlg
 
 variable {F : Type} [Field F]
-
-theorem finrank_inf_of_ne {P P' : Submodule F (Fin 3 → F)} (hP : Module.finrank F P = 2)
-    (hP' : Module.finrank F P' = 2) (hne : P ≠ P') : Module.finrank F ↥(P ⊓ P') = 1 := by
-  have hlt : P < P ⊔ P' := by
-    refine lt_of_le_of_ne le_sup_left fun h => hne ?_
-    have hle : P' ≤ P := h ▸ le_sup_right
-    exact (Submodule.eq_of_le_of_finrank_eq hle (by rw [hP, hP'])).symm
-  have h1 := Submodule.finrank_lt_finrank_of_lt hlt
-  have h2 := Submodule.finrank_le (P ⊔ P')
-  have h3 := Submodule.finrank_sup_add_finrank_inf_eq P P'
-  rw [Module.finrank_fin_fun] at h2
-  omega
 
 theorem sup_eq_of_finrank_eq_one {L₁ L₂ P : Submodule F (Fin 3 → F)}
     (h₁ : Module.finrank F L₁ = 1) (h₂ : Module.finrank F L₂ = 1) (hne : L₁ ≠ L₂)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbHyp
 public import CFSG.CGT.PushingUpLit.LIT.Foote.GroupAux
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -187,7 +188,7 @@ theorem eight_le_card_blockU (h : QBlock K) : 8 ≤ Nat.card ↥(blockU K) := by
         (Subgroup.inclusion (le_normalizer_blockU K)))
   have htriv : ∀ k ∈ K, ∀ u ∈ blockU K, k * u * k⁻¹ = u := by
     intro k hk u hu
-    have h1 := hom_eq_one_of_perfect_of_solvable ψ ⟨k, hk⟩
+    have h1 := eq_one_of_perfect_of_isSolvable ψ ⟨k, hk⟩
     have h2 := congrArg (fun σ : Equiv.Perm ↥(blockU K) => (σ ⟨u, hu⟩ : G)) h1
     have e : (ψ ⟨k, hk⟩ ⟨u, hu⟩ : G) = k * u * k⁻¹ :=
       Subgroup.normalizerMonoidHom_apply_apply_coe (blockU K) ⟨k, le_normalizer_blockU K hk⟩

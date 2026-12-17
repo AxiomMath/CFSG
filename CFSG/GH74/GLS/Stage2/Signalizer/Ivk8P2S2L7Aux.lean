@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S2Abs
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S2Comp
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SubSec31TwoAux
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -56,7 +57,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem pLayerOf_eq_Em_of_central {M : Subgroup G}
     (hq : ∀ J : Subgroup G, IsPCompIn 2 M J → pPrimeCoreOf 2 J ≤ centralizer (J : Set G)) :
     pLayerOf 2 M = Em M := by
-  rw [pLayerOf_eq_map, Em_eq]
+  rw [P34.pLayerOf_eq_map_P34, Em_eq]
   congr 1
   refine le_antisymm (sSup_le fun L hL => le_sSup ?_) layer_le_pLayer
   have hJ : IsPCompIn 2 M (L.map M.subtype) :=

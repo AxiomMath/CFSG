@@ -4,6 +4,8 @@ public import CFSG.GroupTheory.ThompsonAxB
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionNormalizer
 public import CFSG.GroupTheory.PCore.Defs
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentActionBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -20,22 +22,6 @@ variable {G : Type*} [Group G]
 theorem oddGenerated_le (Y : Subgroup G) : oddGenerated Y ≤ Y := by
   rw [oddGenerated, Subgroup.closure_le]
   exact fun _ hy => hy.1
-
-theorem normalizer_le_normalizer_map_characteristic (H : Subgroup G) (K : Subgroup H)
-    [hK : K.Characteristic] :
-    Subgroup.normalizer (H : Set G) ≤
-      Subgroup.normalizer ((K.map H.subtype : Subgroup G) : Set G) := by
-  intro g hg
-  let e := H.normalizerMonoidHom ⟨g, hg⟩
-  have hconj : (MulAut.conj g).toMonoidHom.comp H.subtype = H.subtype.comp e.toMonoidHom := by
-    ext h
-    exact (Subgroup.normalizerMonoidHom_apply_apply_coe H ⟨g, hg⟩ h).symm
-  apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
-  rw [Subgroup.map_map]
-  change K.map ((MulAut.conj g).toMonoidHom.comp H.subtype) = _
-  rw [hconj, ← Subgroup.map_map]
-  congr 1
-  exact Subgroup.characteristic_iff_map_eq.mp hK e
 
 theorem inf_eq_bot_of_isPGroup_of_coprime {p : ℕ} [Fact p.Prime] [Finite G] {P N : Subgroup G}
     (hP : IsPGroup p P) (hN : ¬ p ∣ Nat.card N) : P ⊓ N = ⊥ := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverHigherRoots
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverDihedral
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public noncomputable section
 

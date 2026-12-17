@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item233TablesSp64
 public import CFSG.RankThree.PartTwo.Sec21.Item233RootsL44
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -119,7 +120,7 @@ theorem permSp_mem_normalizer {π : Equiv.Perm (Fin 3 ⊕ Fin 3)} (hπ : π ∈ 
 
 theorem signedAut_apply {π : Equiv.Perm (Fin 3 ⊕ Fin 3)} (hπ : π ∈ signedPermGroup 3) (a : A0) :
     ((signedAut π hπ a : A0) : Sp) = reindexSp π (Jm_submatrix_of_mem hπ) (a : Sp) :=
-  (normalizerMonoidHom_coe_apply_G _ _).trans (permSp_conj hπ a)
+  (normalizerMonoidHom_val _ _).trans (permSp_conj hπ a)
 
 theorem signedAut_mem_starOf {π : Equiv.Perm (Fin 3 ⊕ Fin 3)} (hπ : π ∈ signedPermGroup 3) :
     signedAut π hπ ∈ starOf A0 (⊤ : Subgroup Sp) :=
@@ -214,7 +215,7 @@ theorem exists_signedAut_of_mem_starOf {φ : MulAut A0} (hφ : φ ∈ starOf A0 
   obtain ⟨v, rfl⟩ := exists_eq_δ a
   apply Subtype.ext
   rw [signedAut_δ hπ v]
-  exact (normalizerMonoidHom_coe_apply_G _ _).trans (hπv v)
+  exact (normalizerMonoidHom_val _ _).trans (hπv v)
 
 @[expose] def sgnW (σ : Equiv.Perm (Fin 3)) (s : Fin 3 → Bool) : Equiv.Perm (Fin 3 ⊕ Fin 3) :=
   permE σ * flipE s

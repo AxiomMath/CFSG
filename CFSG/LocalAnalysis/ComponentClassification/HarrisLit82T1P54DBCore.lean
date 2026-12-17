@@ -221,7 +221,7 @@ theorem conclZ_of_block [Finite K] (hQ : Q ≠ 0) [Finite (spinGroup Q)]
     have e₂ : rblock e Q₁ ⧸ center (rblock e Q₁) ≃*
         StatedOmega Q₁ ⧸ center (StatedOmega Q₁) :=
       QuotientGroup.congr _ _ (rblockEquiv e) (Subgroup.map_center_eq _)
-    exact ⟨τ', n', LieType.CurtisTits.lieModel_of_mulEquiv (e₁.trans e₂).symm h⟩
+    exact ⟨τ', n', Blueprint.LieModel.of_mulEquiv (e₁.trans e₂).symm h⟩
   exact conclZ_of_frame F hij hki hkj hp hp2 hK h5 hrangeE hZ hQ hJc hJu hJq
     ⟨_, hzx, hx2, DA.longSL2_neg_one_not_mem_center F hodd hZ hi'j' hii' hij' true s'⟩ hJl htuJ
 

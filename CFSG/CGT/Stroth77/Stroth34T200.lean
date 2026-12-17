@@ -356,7 +356,7 @@ theorem t200_case_cyclic (h : F.IsD D dD) (hS : Local.Setting (F.S : Subgroup G)
   have hz := hn4.scalar_dvd_of_mem hg4D
   have hz1 : ¬ (2 : ℤ) ^ (m + 2) ∣ y * y - 1 := fun hz1 => hg2D (hn2.mem_of_scalar hz1)
   have h8 : (8 : ℤ) ∣ y * y - 1 := by
-    have := Stroth34Arith.sq_odd_mod_eight (Int.odd_iff.mpr hodd)
+    have := Int.eight_dvd_sq_sub_one_of_odd (Int.odd_iff.mpr hodd)
     rwa [sq] at this
   have h8m : (8 : ℤ) ∣ 2 ^ (m + 2) := by
     obtain ⟨j, rfl⟩ : ∃ j, m = j + 1 := ⟨m - 1, by omega⟩

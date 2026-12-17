@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.RootA1R
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -213,7 +215,7 @@ theorem mem_normalizer_rootJoin_of_forall {I : Finset Idx} {g : ModGL F4.tag K}
     have hle : rootJoin K a I ≤ (rootJoin K a I).comap (MulAut.conj g).toMonoidHom :=
       iSup₂_le fun i hi y hy => rootV_le_rootJoin hi ((mem_normalizer_iff.1 (hg i hi) y).1 hy)
     exact hle hx
-  refine mem_normalizer_of_conj_mem (key hg) fun x hx => ?_
+  refine mem_normalizer_of_both (key hg) fun x hx => ?_
   have := key (g := g⁻¹) (fun i hi => inv_mem (hg i hi)) x hx
   rwa [inv_inv] at this
 
@@ -232,7 +234,7 @@ theorem weylS_mem_normalizer_rootJoin {I : Finset Idx} (h3 : Idx.i3 ∉ I)
       exact rootV_le_rootJoin (hI i hi) (rootElt_mem_rootV _ _)
     exact hle' hx
   have hinv : (weylS K)⁻¹ = weylS K := inv_eq_of_mul_eq_one_right weylS_mul_self
-  refine mem_normalizer_of_conj_mem hle fun x hx => ?_
+  refine mem_normalizer_of_both hle fun x hx => ?_
   have := hle x hx
   rw [hinv] at this ⊢
   exact this
@@ -419,9 +421,9 @@ theorem C_inf_centralizer_S₃_le : h.C ⊓ centralizer (h.S₃ : Set G) ≤ h.S
         | (have := mul_mem hxS (inv_mem htS); rwa [hxe, mul_inv_cancel_right] at this)
     have hl : r * m ∈ h.S₃ := h.L_inf_centralizer_S₃_le (mem_inf.2 ⟨hlL, hlS⟩)
   · rw [hxe]
-    exact mem_sup_left hl
+    exact Subgroup.mem_sup_left hl
   · rw [hxe]
-    exact mul_mem (mem_sup_left hl) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem S₃_comm {u v : G} (hu : u ∈ h.S₃) (hv : v ∈ h.S₃) : u * v = v * u := by
   obtain ⟨g, hg, hgΓ, rfl⟩ := (h.mem_pull_iff_elt).1 hu
@@ -475,7 +477,7 @@ theorem left_mem_normalizer (x : h.C) {M : Subgroup (ModGL F4.tag h.K)}
     have h1 := hx _ ((h.elt_mem_pull (hMΓ hg)).2 hg)
     rw [h.conj_elt_eq x (hMΓ hg), hgg'] at h1
     exact (h.elt_mem_pull (mul_mem (mul_mem hyΓ (hMΓ hg')) (inv_mem hyΓ))).1 h1
-  exact mem_normalizer_of_map_eq (Subgroup.eq_of_le_of_card_ge hle (by
+  exact mem_normalizer_of_map_conj_eq' (Subgroup.eq_of_le_of_card_ge hle (by
     rw [card_map_of_injective (MulAut.conj _).injective]))
 
 theorem conj_mem_pull_of_left (x : h.C) {M : Subgroup (ModGL F4.tag h.K)}
@@ -507,7 +509,7 @@ theorem Kp_le_normalizer_pull {M : Subgroup (ModGL F4.tag h.K)} (hMΓ : M ≤ F4
     exact h.conj_mem_pull_of_left ⟨k, hkC⟩ hMΓ hσ
       (hN (mem_inf.2 ⟨((h.actSemi ⟨k, hkC⟩).left).2, hyS⟩)) hv
   intro k hk
-  refine mem_normalizer_of_conj_mem (key k hk) fun v hv => ?_
+  refine mem_normalizer_of_both (key k hk) fun v hv => ?_
   have := key k⁻¹ (inv_mem hk) v hv
   rwa [inv_inv] at this
 
@@ -569,7 +571,7 @@ theorem comm_V_WA_eq_one {m j : Idx} (hm : m.isCenter = false) (hmR : h.V m ≤ 
         mul_inv_cancel])
   have hred : ∀ {g v z : G}, g ∈ h.V m → v ∈ h.V j → z ∈ d.WA j →
       ⁅g, v * z⁆ = ⁅g, z⁆ := fun {g v z} hg hv hz => by
-    rw [commutatorElement_mul_right_eq,
+    rw [commutatorElement_mul_right',
       commutatorElement_eq_one_iff_mul_comm.2 (hmj _ hg _ hv), one_mul,
       h.R₁_comm (h.V_le_R₁ hjj.mem hv) (hR hg hz), mul_inv_cancel_right]
   have hΓ : ∀ k c, rootElt h.K h.a k c ∈ F4.reeGamma h.K h.a := fun k c =>
@@ -592,7 +594,7 @@ theorem comm_V_WA_eq_one {m j : Idx} (hm : m.isCenter = false) (hmR : h.V m ≤ 
         rwa [mul_inv_rev, inv_inv] at this
       have e1 : lam (c + c') = (lam (c + c') * (lam c * lam c')⁻¹) * (lam c * lam c') := by
         group
-      rw [e1, hred hg hv hz, commutatorElement_mul_right_eq, ← mem_centralizer_iff.1
+      rw [e1, hred hg hv hz, commutatorElement_mul_right', ← mem_centralizer_iff.1
         (d.A1_le_centralizer_R₁ (hlam c).1) _ (hR hg (hlam c')), mul_inv_cancel_right,
         h.r1c_mul (hR hg (hlam c)) (hR hg (hlam c')) hl]
     · set b := h.elt (torusPair h.a t) with hbdef
@@ -616,7 +618,7 @@ theorem comm_V_WA_eq_one {m j : Idx} (hm : m.isCenter = false) (hmR : h.V m ≤ 
             (b * lam c * b⁻¹) := by group
       show h.r1c ⁅h.elt (rootElt h.K h.a m e), lam ((rootChar h.K h.a j t : h.K) * c)⁆ l =
         (rootChar h.K h.a l t : h.K) * h.r1c ⁅h.elt (rootElt h.K h.a m e), lam c⁆ l
-      rw [e1, hred hg hv hz, commutatorElement_conj_of_commute hgb, hbdef,
+      rw [e1, hred hg hv hz, conj_comm_central hgb, hbdef,
         h.r1c_torus (hR hg (hlam c)) t hl]
   have hkey : ∀ e, ⁅h.elt (rootElt h.K h.a m e), x⁆ = 1 := by
     intro e

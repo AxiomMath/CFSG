@@ -55,7 +55,7 @@ theorem gap17_13_component_of_case_one {D : Data G} (V₀ V L : Subgroup G) (r q
   set U : Subgroup G := L.map (MulAut.conj x).toMonoidHom with hU
   have hUcal : U ∈ calC D.M :=
     CFSG.LocalAnalysis.UniquenessCase.UC6S846.calC_map D.M (MulAut.conj x)
-      (CFSG.LocalAnalysis.UniquenessCase.UC6S846.mem_normalizer_iff_map_conj.mp
+      (sz32b_mem_normalizer_iff_map.mp
         (Subgroup.le_normalizer hxM)) hC.memL
   have hLM : L ≤ D.M := hC.memL.1.le
   have hUM : U ≤ D.M := by

@@ -23,10 +23,10 @@ public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalMod
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabHatTen
 public import CFSG.RankThree.PartOne.KC.OrthogonalHighWittFixedSpace
 public import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldFixed
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.S11d.OddOutPSL2
 public import CFSG.RankThree.PartOne.S11d.OutEsix
 public import CFSG.Walter.Ree.Model.JTHyp
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -138,7 +138,7 @@ theorem exists_cent_of_center_three {K : Type} [Group K] [Finite K]
         (CFSG.IsElementaryAbelian.sup_of_le_centralizer hle)
       have hYM : C ⊔ zpowers k ≤ center K ⊔ zpowers k := by
         intro y hy
-        have hyk : k ∈ C ⊔ zpowers k := mem_sup_right (mem_zpowers k)
+        have hyk : k ∈ C ⊔ zpowers k := Subgroup.mem_sup_right (mem_zpowers k)
         rw [sup_comm]
         exact hno y (hY.2 y hy) (congrArg Subtype.val (hY.1.is_comm.comm ⟨y, hy⟩ ⟨k, hyk⟩))
       have := Subgroup.card_le_of_le hYM
@@ -171,32 +171,18 @@ section Table
 open CFSG.Assembly.LowTwoRank CFSG.Models TauCeti
 open CFSG.HardMathSupport.Timmesfeld.Tables.T1b CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier
 
-theorem not_dvd_pow_sub_one {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) : ¬ p ∣ p ^ f - 1 := by
-  intro h
-  have h1 : p ∣ p ^ f := dvd_pow_self p (by omega)
-  have := Nat.dvd_sub h1 h
-  rw [Nat.sub_sub_self (Nat.one_le_pow _ _ hp.pos)] at this
-  exact hp.one_lt.ne' (Nat.eq_one_of_dvd_one this)
-
-theorem not_dvd_pow_add_one {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) : ¬ p ∣ p ^ f + 1 := by
-  intro h
-  have h1 : p ∣ p ^ f := dvd_pow_self p (by omega)
-  have := Nat.dvd_sub h h1
-  rw [Nat.add_sub_cancel_left] at this
-  exact hp.one_lt.ne' (Nat.eq_one_of_dvd_one this)
-
 theorem table_step (hGA : GriessAllModelsStatement) {K : Type} [Group K] [Finite K]
     (hq : CFSG.Open.IsQuasisimple K) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {t : StatedLieTag}
     {n f : ℕ} (hm : LieModel (K ⧸ Subgroup.center K) t n p f) (hpZ : p ∣ Nat.card (Subgroup.center K)) :
     p = 3 ∧ ((t = .PSL ∧ n = 2 ∧ f = 2) ∨ (t = .POmegaOdd ∧ n = 3 ∧ f = 1) ∨
       (t = .G2 ∧ n = 0 ∧ f = 1) ∨ (t = .PSU ∧ n = 4 ∧ f = 1)) := by
-  have hdvd := center_dvd_table hGA (isQuasisimple_of_open' hq) (MulEquiv.refl _) hm
+  have hdvd := center_dvd_table hGA (Quasithin.B1Red.isQuasisimple_of_open hq) (MulEquiv.refl _) hm
   have hf : 1 ≤ f := hm.1.2.1
   rcases case_of_dvd_table hp hp2 (hpZ.trans hdvd) with ⟨-, hd⟩ | ⟨-, hd⟩ |
     ⟨⟨-, hp3, hd⟩ | ⟨-, hp3, hd⟩⟩ | ⟨hp3, hcases⟩
-  · exact absurd (hd.trans (Nat.gcd_dvd_right _ _)) (not_dvd_pow_sub_one hp hf)
+  · exact absurd (hd.trans (Nat.gcd_dvd_right _ _)) (burnsideA315y_not_dvd_pow_sub_one hp hf)
   · exact absurd (hd.trans (Nat.gcd_dvd_right _ _)) (not_dvd_pow_add_one hp hf)
-  · subst hp3; exact absurd hd (not_dvd_pow_sub_one hp hf)
+  · subst hp3; exact absurd hd (burnsideA315y_not_dvd_pow_sub_one hp hf)
   · subst hp3; exact absurd hd (not_dvd_pow_add_one hp hf)
   · refine ⟨hp3, ?_⟩
     rcases hcases with ⟨ht, hn, -, hf2⟩ | ⟨ht, hn, -, hf2⟩ | ⟨ht, hn, -, hf2⟩ | ⟨ht, hn, -, hf2⟩
@@ -244,7 +230,7 @@ theorem center_shape (hGA : GriessAllModelsStatement) {K : Type} [Group K] [Fini
     have hqp : q.p = p := by simpa using hchar
     subst hqp
     have hc := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv e
-    obtain ⟨hp3, h⟩ := table_step hGA hq hp hp2 (lieModel_of_classical hc) hpZ
+    obtain ⟨hp3, h⟩ := table_step hGA hq hp hp2 (Quasithin.B69K.OddCovers.lieModel_of_stated hc) hpZ
     rcases h with ⟨ht, -⟩ | ⟨ht, -⟩ | ⟨ht, -⟩ | ⟨-, hn, hf⟩
     · exact absurd ht (by decide)
     · exact absurd ht (by decide)
@@ -259,11 +245,11 @@ theorem center_shape (hGA : GriessAllModelsStatement) {K : Type} [Group K] [Fini
     subst hqp
     have hr2 : 2 ≤ r := hrange.1
     rcases (show r = 2 ∨ 3 ≤ r by omega) with rfl | hr3
-    · exact (dead (lieModel_of_classical
+    · exact (dead (Quasithin.B69K.OddCovers.lieModel_of_stated
         (CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeB2 q hv e))
         (by decide) (by decide) (by decide) (by decide)).elim
     · have hc := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_odd r q hv hp2 hr3 e
-      obtain ⟨hp3, h⟩ := table_step hGA hq hp hp2 (lieModel_of_classical hc) hpZ
+      obtain ⟨hp3, h⟩ := table_step hGA hq hp hp2 (Quasithin.B69K.OddCovers.lieModel_of_stated hc) hpZ
       rcases h with ⟨ht, -⟩ | ⟨-, hn, hf⟩ | ⟨ht, -⟩ | ⟨ht, -⟩
       · exact absurd ht (by decide)
       · refine ⟨hp3, Or.inr (Or.inl ?_)⟩
@@ -275,46 +261,46 @@ theorem center_shape (hGA : GriessAllModelsStatement) {K : Type} [Group K] [Fini
   | C r q =>
     have hqp : q.p = p := by simpa using hchar
     subst hqp
-    exact (dead (lieModel_of_classical
+    exact (dead (Quasithin.B69K.OddCovers.lieModel_of_stated
       (CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeC r q hv e))
       (by decide) (by decide) (by decide) (by decide)).elim
   | D r q =>
     have hqp : q.p = p := by simpa using hchar
     subst hqp
-    exact (dead (lieModel_of_classical
+    exact (dead (Quasithin.B69K.OddCovers.lieModel_of_stated
       (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD r q hv e))
       (by decide) (by decide) (by decide) (by decide)).elim
   | twistedD r q =>
     have hqp : q.p = p := by simpa using hchar
     subst hqp
-    exact (dead (lieModel_of_classical
+    exact (dead (Quasithin.B69K.OddCovers.lieModel_of_stated
       (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD r q hv e))
       (by decide) (by decide) (by decide) (by decide)).elim
   | E6 q =>
     have hqp : q.p = p := by simpa using hchar
     subst hqp
-    exact (dead ((lieModel_lie (t := .E6) ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.E6 q, hv⟩
+    exact (dead ((RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .E6) ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.E6 q, hv⟩
       ⟨rfl, rfl⟩).of_mulEquiv e.symm) (by decide) (by decide) (by decide) (by decide)).elim
   | E7 q =>
     have hqp : q.p = p := by simpa using hchar
     subst hqp
-    exact (dead ((lieModel_lie (t := .E7) ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.E7 q, hv⟩
+    exact (dead ((RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .E7) ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.E7 q, hv⟩
       ⟨rfl, rfl⟩).of_mulEquiv e.symm) (by decide) (by decide) (by decide) (by decide)).elim
   | E8 q =>
     have hqp : q.p = p := by simpa using hchar
     subst hqp
-    exact (dead ((lieModel_lie (t := .E8) ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.E8 q, hv⟩
+    exact (dead ((RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .E8) ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.E8 q, hv⟩
       ⟨rfl, rfl⟩).of_mulEquiv e.symm) (by decide) (by decide) (by decide) (by decide)).elim
   | F4 q =>
     have hqp : q.p = p := by simpa using hchar
     subst hqp
-    exact (dead ((lieModel_lie (t := .F4) ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.F4 q, hv⟩
+    exact (dead ((RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .F4) ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.F4 q, hv⟩
       ⟨rfl, rfl⟩).of_mulEquiv e.symm) (by decide) (by decide) (by decide) (by decide)).elim
   | G2 q =>
     have hqp : q.p = p := by simpa using hchar
     subst hqp
     have h3q : 3 ≤ q.p ^ q.exponent := by simpa only [PrimePower.card_def] using hrange
-    have hm := (lieModel_lie (t := .G2) ⟨q.prime_p, q.exponent_pos, rfl, h3q⟩ ⟨.G2 q, hv⟩
+    have hm := (RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .G2) ⟨q.prime_p, q.exponent_pos, rfl, h3q⟩ ⟨.G2 q, hv⟩
       ⟨rfl, rfl⟩).of_mulEquiv e.symm
     obtain ⟨hp3, h⟩ := table_step hGA hq hp hp2 hm hpZ
     rcases h with ⟨ht, -⟩ | ⟨ht, -⟩ | ⟨-, -, hf⟩ | ⟨ht, -⟩
@@ -329,13 +315,13 @@ theorem center_shape (hGA : GriessAllModelsStatement) {K : Type} [Group K] [Fini
   | twistedE6 q =>
     have hqp : q.p = p := by simpa using hchar
     subst hqp
-    exact (dead ((lieModel_lie (t := .twistedE6) ⟨q.prime_p, q.exponent_pos, rfl⟩
+    exact (dead ((RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .twistedE6) ⟨q.prime_p, q.exponent_pos, rfl⟩
       ⟨.twistedE6 q, hv⟩ ⟨rfl, rfl⟩).of_mulEquiv e.symm)
       (by decide) (by decide) (by decide) (by decide)).elim
   | trialityD4 q =>
     have hqp : q.p = p := by simpa using hchar
     subst hqp
-    exact (dead ((lieModel_lie (t := .trialityD4) ⟨q.prime_p, q.exponent_pos, rfl⟩
+    exact (dead ((RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .trialityD4) ⟨q.prime_p, q.exponent_pos, rfl⟩
       ⟨.trialityD4 q, hv⟩ ⟨rfl, rfl⟩).of_mulEquiv e.symm)
       (by decide) (by decide) (by decide) (by decide)).elim
   | suzuki m => exact (hp2 (by simpa using hchar.symm)).elim
@@ -343,7 +329,7 @@ theorem center_shape (hGA : GriessAllModelsStatement) {K : Type} [Group K] [Fini
     have hp3 : p = 3 := by simpa using hchar.symm
     subst hp3
     have hm1 : 1 ≤ m := hrange
-    exact (dead ((lieModel_lie (t := .twistedG2) (p := 3) (f := 2 * m + 1)
+    exact (dead ((RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .twistedG2) (p := 3) (f := 2 * m + 1)
       ⟨Nat.prime_three, by omega, rfl, rfl, ⟨m, rfl⟩, by omega⟩ ⟨.reeG2 m, hv⟩
       ⟨rfl, rfl⟩).of_mulEquiv e.symm) (by decide) (by decide) (by decide) (by decide)).elim
   | reeF4 m => exact (hp2 (by simpa using hchar.symm)).elim
@@ -368,8 +354,8 @@ theorem u43_center (hGA : GriessAllModelsStatement) {K : Type} [Group K] [Finite
       (Nat.card (Subgroup.center K) = 9 ∧ (∀ z ∈ Subgroup.center K, z ^ 3 = 1) ∧
         Nonempty (K ⧸ Subgroup.center K ≃* CFSG.LieType.Multipliers.U43.X₀)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hdvd := center_dvd_table hGA (isQuasisimple_of_open' hq) (MulEquiv.refl _)
-    (lieModel_of_classical hc)
+  have hdvd := center_dvd_table hGA (Quasithin.B1Red.isQuasisimple_of_open hq) (MulEquiv.refl _)
+    (Quasithin.B69K.OddCovers.lieModel_of_stated hc)
   have h36 : (genericOrders .PSU 4 3 1).1 * (genericOrders .PSU 4 3 1).2 *
       ((exceptionalOrders .PSU 4 3 1).1 * (exceptionalOrders .PSU 4 3 1).2) = 36 := by
     norm_num [genericOrders, exceptionalOrders]
@@ -398,7 +384,7 @@ theorem u43_center (hGA : GriessAllModelsStatement) {K : Type} [Group K] [Finite
     have hZ9 : Nat.card (Subgroup.center K) = 9 := by rw [hj]; norm_num
     refine ⟨hZ9, fun z hz => ?_, ⟨e₀⟩⟩
     have h12 : (⟨z, hz⟩ : Subgroup.center K) ^ 12 = 1 := by
-      have := center_pow_lcm hGA hq (MulEquiv.refl _) (lieModel_of_classical hc) ⟨z, hz⟩
+      have := center_pow_lcm hGA hq (MulEquiv.refl _) (Quasithin.B69K.OddCovers.lieModel_of_stated hc) ⟨z, hz⟩
       have hl : Nat.lcm (genericOrders .PSU 4 3 1).1 12 = 12 := by
         norm_num [genericOrders]
       rwa [hl] at this
@@ -415,8 +401,8 @@ theorem o73_center (hGA : GriessAllModelsStatement) {K : Type} [Group K] [Finite
     (hZp : IsPGroup 3 (Subgroup.center K)) (hZ : Subgroup.center K ≠ ⊥) :
     Nat.card (Subgroup.center K) = 3 ∧ 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup K) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hdvd := center_dvd_table hGA (isQuasisimple_of_open' hq) (MulEquiv.refl _)
-    (lieModel_of_classical hc)
+  have hdvd := center_dvd_table hGA (Quasithin.B1Red.isQuasisimple_of_open hq) (MulEquiv.refl _)
+    (Quasithin.B69K.OddCovers.lieModel_of_stated hc)
   have h6 : (genericOrders .POmegaOdd 3 3 1).1 * (genericOrders .POmegaOdd 3 3 1).2 *
       ((exceptionalOrders .POmegaOdd 3 3 1).1 * (exceptionalOrders .POmegaOdd 3 3 1).2) = 6 := by
     norm_num [genericOrders, exceptionalOrders]
@@ -458,7 +444,7 @@ theorem g23_center (hGA : GriessAllModelsStatement) {K : Type} [Group K] [Finite
     (hZp : IsPGroup 3 (Subgroup.center K)) (hZ : Subgroup.center K ≠ ⊥) :
     Nat.card (Subgroup.center K) = 3 ∧ 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup K) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hdvd := center_dvd_table hGA (isQuasisimple_of_open' hq) (MulEquiv.refl _) hm
+  have hdvd := center_dvd_table hGA (Quasithin.B1Red.isQuasisimple_of_open hq) (MulEquiv.refl _) hm
   have h3' : (genericOrders .G2 0 3 1).1 * (genericOrders .G2 0 3 1).2 *
       ((exceptionalOrders .G2 0 3 1).1 * (exceptionalOrders .G2 0 3 1).2) = 3 := by
     norm_num [genericOrders, exceptionalOrders]

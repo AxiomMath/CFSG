@@ -13,6 +13,8 @@ import CFSG.Quasithin.Background.A318POutMore
 import CFSG.Adapters.RankThreeOutcomesReverse
 public import CFSG.LieType.Chevalley.EvenF4AutomorphismNormalForm
 import CFSG.LieType.Automorphisms.SteinbergBLCompleteIndexTwo
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -69,7 +71,7 @@ theorem l52_false (hOut : KFactOutP) (hL : Sec4.Census.List42 S)
     (by simp only [List.forall_mem_cons]; norm_num) (by decide)
     ((Nat.card_congr (φ.trans (Sec4.Item434SmallTwoOther.slEquivProjSL
       (by norm_num : 1 ≤ 5)).symm).toEquiv).trans
-      (Sec4.Item434SmallTwoOther.L52.card_SL5.trans (by decide)))
+      (card_SL_five_two.trans (by decide)))
     (by decide)
 
 theorem u52_false (hOut : KFactOutP) (hL : Sec4.Census.List42 S) (φ : S ≃* projSU 5 2 1) :
@@ -118,7 +120,7 @@ theorem sp62_false (hOut : KFactOutP) (hL : Sec4.Census.List42 S)
   false_of_factors h hOut hL [(2, 9), (3, 4), (5, 1), (7, 1)]
     (by simp only [List.forall_mem_cons]; norm_num) (by decide)
     ((Nat.card_congr φ.toEquiv).trans
-      (Sec4.RonanEps.card_projSp_three_two_gf2.trans (by decide)))
+      (PGLModel.card_projSp_three_two.trans (by decide)))
     (by decide)
 
 theorem sp82_false (hOut : KFactOutP) (hL : Sec4.Census.List42 S)
@@ -134,7 +136,7 @@ theorem o8p_false (hOut : KFactOutP) (hL : Sec4.Census.List42 S)
   false_of_factors h hOut hL [(2, 12), (3, 5), (5, 2), (7, 1)]
     (by simp only [List.forall_mem_cons]; norm_num) (by decide)
     ((Nat.card_congr φ.toEquiv).trans
-      (Sec4.RonanEps.card_projOmegaPlus_four_two_gf2.trans (by decide)))
+      (Sec4.RonanK429E.O8.card_projOmegaPlus.trans (by decide)))
     (by decide)
 
 theorem o8m_false (hOut : KFactOutP) (hL : Sec4.Census.List42 S) {b c : GaloisField 2 1}

@@ -9,6 +9,7 @@ import Mathlib.GroupTheory.Perm.Cycle.Type
 import Mathlib.GroupTheory.Coset.Card
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -23,9 +24,6 @@ open CertificateChecks.KernelSpor.SuzBtXG CertificateChecks.KernelSpor.SuzBtYF
 
 local notation "pg4" => pg 4 (mask 4)
 
-theorem nIf_ite (c : Bool) (t e : Nat) : nIf(c, t, e) = if c = true then t else e := by
-  cases c <;> rfl
-
 theorem bt_eq (m k : Nat) : bt m k = m.testBit k := by
   unfold bt
   have e : Nat.land (Nat.shiftRight m k) 1 = m / 2 ^ k % 2 := by
@@ -34,19 +32,14 @@ theorem bt_eq (m k : Nat) : bt m k = m.testBit k := by
   rw [e, Nat.testBit_eq_decide_div_mod_eq]
   rcases Nat.mod_two_eq_zero_or_one (m / 2 ^ k) with h | h <;> rw [h] <;> rfl
 
-theorem testBit_nIf (c : Bool) (v j : Nat) : (nIf(c, v, 0)).testBit j = (c && v.testBit j) := by
-  cases c
-  · exact Nat.zero_testBit j
-  · rfl
-
 theorem testBit_cmb (v0 v1 v2 v3 m j : Nat) : (cmb v0 v1 v2 v3 m).testBit j =
     ((m.testBit 0 && v0.testBit j) ^^ ((m.testBit 1 && v1.testBit j) ^^
       ((m.testBit 2 && v2.testBit j) ^^ (m.testBit 3 && v3.testBit j)))) := by
   unfold cmb
   change (nIf(bt m 0, v0, 0) ^^^ (nIf(bt m 1, v1, 0) ^^^
     (nIf(bt m 2, v2, 0) ^^^ nIf(bt m 3, v3, 0)))).testBit j = _
-  rw [Nat.testBit_xor, Nat.testBit_xor, Nat.testBit_xor, testBit_nIf, testBit_nIf, testBit_nIf,
-    testBit_nIf, bt_eq, bt_eq, bt_eq, bt_eq]
+  rw [Nat.testBit_xor, Nat.testBit_xor, Nat.testBit_xor, CFSG.testBit_nIf, CFSG.testBit_nIf, CFSG.testBit_nIf,
+    CFSG.testBit_nIf, bt_eq, bt_eq, bt_eq, bt_eq]
 
 theorem cmb_xor (v0 v1 v2 v3 m m' : Nat) :
     cmb v0 v1 v2 v3 (Nat.xor m m') = Nat.xor (cmb v0 v1 v2 v3 m) (cmb v0 v1 v2 v3 m') := by
@@ -141,15 +134,6 @@ theorem nIf_lt {c : Bool} {v : Nat} (hv : v < 16) : nIf(c, v, 0) < 16 := by
 theorem cmb_lt {v0 v1 v2 v3 : Nat} (m : Nat) (h0 : v0 < 16) (h1 : v1 < 16) (h2 : v2 < 16)
     (h3 : v3 < 16) : cmb v0 v1 v2 v3 m < 16 :=
   xor_lt16 (nIf_lt h0) (xor_lt16 (nIf_lt h1) (xor_lt16 (nIf_lt h2) (nIf_lt h3)))
-
-theorem xor_eq_of {x y : Nat} (h : Nat.xor x y = 0) : x = y := by
-  apply Nat.eq_of_testBit_eq
-  intro j
-  have e := congrArg (fun n => Nat.testBit n j) h
-  change (x ^^^ y).testBit j = (0 : Nat).testBit j at e
-  rw [Nat.testBit_xor, Nat.zero_testBit] at e
-  revert e
-  cases x.testBit j <;> cases y.testBit j <;> decide
 
 theorem xor_rot (p q r t u : Nat) :
     Nat.xor (Nat.xor (Nat.xor q r) (Nat.xor t u)) p =
@@ -366,10 +350,10 @@ include hadd ho
 theorem fix_zero {x : Fin 16} (hx : g x = x) : x = 0 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   set F := Finset.univ.filter (fun y : Fin 16 => g y = y) with hF
-  have hc : g.supportᶜ = F := by
+  have hc : g.supportFinsetᶜ = F := by
     ext y
-    simp [hF, Equiv.Perm.mem_support]
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := 5) (n := 1) (σ := g)
+    simp [hF, Equiv.Perm.mem_supportFinset_iff]
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := 5) (n := 1) (σ := g)
     (by rw [pow_one]; exact pow5 ho)
   rw [hc, Fintype.card_fin] at hmod
   have hd : F.card ∣ 16 := card_dvd16 F (by simp [hF, g_zero hadd]) (fun y hy z hz => by
@@ -440,7 +424,7 @@ theorem alg : ∃ a b c : Nat, 0 < a ∧ a < 16 ∧ 0 < b ∧ b < 16 ∧ 0 < c �
       have := congrArg Fin.val h0
       rw [pt_val (xor_lt16 hd16 hD)] at this
       exact this
-    exact (xor_eq_of h0').symm
+    exact (CFSG.xor_eq_of h0').symm
   let P : Nat → Nat := cmb 1 a b c
   let V : Nat → Nat := cmb a b c d
   have hP16 : ∀ m, P m < 16 := fun m => cmb_lt m (by norm_num) ha hb hc
@@ -484,12 +468,12 @@ theorem alg : ∃ a b c : Nat, 0 < a ∧ a < 16 ∧ 0 < b ∧ b < 16 ∧ 0 < c �
   have hσ : σ ^ 5 = 1 := by
     ext ⟨y, hy⟩
     simp [σ, Equiv.Perm.subtypePerm_pow, pow5 ho]
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := 5) (n := 1) (σ := σ)
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := 5) (n := 1) (σ := σ)
     (by rw [pow_one]; exact hσ)
-  have hsupp : σ.supportᶜ.card = 1 := by
+  have hsupp : σ.supportFinsetᶜ.card = 1 := by
     refine Finset.card_eq_one.2 ⟨⟨0, h0S⟩, ?_⟩
     ext ⟨y, hy⟩
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, ne_eq, not_not, Finset.mem_singleton,
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, ne_eq, not_not, Finset.mem_singleton,
       Subtype.ext_iff, σ, Equiv.Perm.subtypePerm_apply]
     exact ⟨fun h => fix_zero hadd ho h, fun h => by rw [h, g_zero hadd]⟩
   rw [hsupp, Fintype.card_coe] at hmod
@@ -648,7 +632,7 @@ theorem st_inv (κ : Nat → Nat) : ∀ k ≤ 80, ∃ c M : Nat,
         (k + 1) = addK (c + 256 * M) (κ k) := by
       change strictN (Nat.rec (motive := fun _ => Nat) 0
         (fun w ih => strictN ih (fun st => addK st (κ w))) k) (fun st => addK st (κ k)) = _
-      rw [CFSG.KS.Raw.Orb.strictN_eq, he]
+      rw [QMdlK.strictN_q, he]
     rw [e]
     have hbit : bt (c + 256 * M) (Nat.add (κ k) 8) = M.testBit (κ k) := by
       rw [bt_eq]
@@ -660,7 +644,7 @@ theorem st_inv (κ : Nat → Nat) : ∀ k ≤ 80, ∃ c M : Nat,
     have hsub : (Finset.range k).image κ ⊆ (Finset.range (k + 1)).image κ :=
       Finset.image_subset_image (Finset.range_subset_range.2 (by omega))
     unfold addK
-    rw [nIf_ite, hbit]
+    rw [CFSG.KC.SlpM.chk_nIf, hbit]
     by_cases hb : M.testBit (κ k) = true
     · rw [ite_eq_left hb]
       refine ⟨c, M, rfl, by omega, le_trans hcS (Finset.card_le_card hsub), fun w hw => ?_⟩

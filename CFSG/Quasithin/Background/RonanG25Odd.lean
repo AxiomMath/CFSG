@@ -10,25 +10,6 @@ section Odd
 
 variable {G : Type} [Group G] {F : Type} [Field F] {X : Subgroup G}
 
-theorem chainCounts_snoc {A M : Subgroup G} {a b : ℕ} (h : ChainCounts F X true A M a b) :
-    ∀ {B : Subgroup G}, ChiefStep X M B → ¬ FactorTwo M B → ChainCounts F X true A B a b := by
-  induction h with
-  | refl A hA =>
-    intro B hs h2
-    exact ChainCounts.other rfl hs h2 (ChainCounts.refl B hs.invB)
-  | natural hs hn rest ih =>
-    intro B hs2 h22
-    exact ChainCounts.natural hs hn (ih hs2 h22)
-  | additional hs habel hc hcard rest ih =>
-    intro B hs2 h22
-    exact ChainCounts.additional hs habel hc hcard (ih hs2 h22)
-  | central hs hc hp hcard rest ih =>
-    intro B hs2 h22
-    exact ChainCounts.central hs hc hp hcard (ih hs2 h22)
-  | other hord hs h2 rest ih =>
-    intro B hs2 h22
-    exact ChainCounts.other hord hs h2 (ih hs2 h22)
-
 theorem exists_chain_odd [Finite G] {A B : Subgroup G} (hAB : A ≤ B) (hA : Inv X A)
     (hB : Inv X B) (hnorm : ∀ y ∈ B, ∀ z ∈ A, y * z * y⁻¹ ∈ A) (hodd : Odd (A.relIndex B)) :
     ChainCounts F X true A B 0 0 := by

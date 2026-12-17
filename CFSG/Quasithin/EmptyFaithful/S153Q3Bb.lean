@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153Q3Ba
 public import CFSG.Quasithin.EmptyFaithful.S153QDef
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -65,14 +66,6 @@ theorem eq_of_mem_of_ne_one {z : MulAut W} (hz3 : z ^ 3 = 1) (hfpf : ∀ w : W, 
     exact (Set.eq_of_subset_of_ncard_le (hsub o ho hwo) (le_of_eq (hc.trans hc'.symm))
       (Set.toFinite _)).symm
   exact SetLike.coe_injective ((heq o₁ h₁ hw₁).trans (heq o₂ h₂ hw₂).symm)
-
-theorem card_sup_le (A B : Subgroup W) : Nat.card ↥(A ⊔ B) ≤ Nat.card ↥A * Nat.card ↥B := by
-  have hsurj : Function.Surjective (fun p : ↥A × ↥B =>
-      (⟨(p.1 : W) * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩ : ↥(A ⊔ B))) := by
-    rintro ⟨x, hx⟩
-    obtain ⟨y, hy, y', hy', rfl⟩ := Subgroup.mem_sup.mp hx
-    exact ⟨(⟨y, hy⟩, ⟨y', hy'⟩), rfl⟩
-  simpa [Nat.card_prod] using Nat.card_le_card_of_surjective _ hsurj
 
 theorem six_not_in_subgroup (L : Fin 6 → Subgroup W) (ℓ : Subgroup W) (hle : ∀ k, L k ≤ ℓ)
     (hcard : ∀ k, Nat.card ↥(L k) = 4) (hℓ : Nat.card ↥ℓ ≤ 16)
@@ -153,7 +146,7 @@ theorem OvalData0.arc' {W : Type} [CommGroup W] [Finite W] (hW2 : ∀ w : W, w *
     rwa [ha, hb, hc] at this
   refine Q3B.six_not_in_subgroup lab (lab 0 ⊔ lab 1) hline (fun k => Q3B.pt_card (hO.pt k)) ?_ ?_
   · calc Nat.card ↥(lab 0 ⊔ lab 1) ≤ Nat.card ↥(lab 0) * Nat.card ↥(lab 1) :=
-          Q3B.card_sup_le _ _
+          card_sup_le_mul627 _ _
       _ = 16 := by rw [Q3B.pt_card (hO.pt 0), Q3B.pt_card (hO.pt 1)]
   · intro i j hij w hwi hwj
     by_contra hw

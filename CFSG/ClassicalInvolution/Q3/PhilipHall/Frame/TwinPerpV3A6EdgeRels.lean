@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6SEdge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -8,9 +9,6 @@ namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S
 
 open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6
 open scoped commutatorElement
-
-theorem comm_eq_one_symm {G : Type*} [Group G] {x y : G} (h : ⁅x, y⁆ = 1) : ⁅y, x⁆ = 1 :=
-  commutatorElement_eq_one_iff_commute.2 (commutatorElement_eq_one_iff_commute.1 h).symm
 
 theorem curtisRelations_comp {G : Type*} [Group G] {a b : ℕ → G} (h : CurtisRelations a b)
     (σ : ℕ → ℕ) (hr : ∀ i < 4, σ i < 4)

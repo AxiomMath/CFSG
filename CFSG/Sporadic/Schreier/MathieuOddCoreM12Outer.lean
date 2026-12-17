@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelCheck
 public import CFSG.Sporadic.Schreier.MathieuOddCoreTransport
+import Certificates.Kernel.SporSch.Mathieu.M12MFacts
 
 public section
 
@@ -51,7 +52,7 @@ theorem m12Proj_bijective :
       exact g.2
     obtain ⟨d, hd, hdg⟩ := hg
     exact ⟨⟨d, hd⟩, Subtype.ext hdg⟩
-  exact hsurj.bijective_of_nat_card_le (by rw [m12Pairs_card, m12_card])
+  exact hsurj.bijective_of_nat_card_le (by rw [m12Pairs_card, CFSG.Sporadic.Mathieu.card_M12])
 
 @[expose] noncomputable def m12EquivD :
     NativeSporadic.M12 ≃* m12D.originalSubgroup :=
@@ -61,7 +62,7 @@ theorem m12Proj_bijective :
 
 theorem m12D_sigma_normalizes :
     ∀ h ∈ m12D.originalSubgroup, m12Sigma * h * m12Sigma⁻¹ ∈ m12D.originalSubgroup := by
-  obtain ⟨-, hsa, hsb, -⟩ := m12_sigma_check
+  obtain ⟨-, hsa, hsb, -⟩ := CertificateChecks.KernelSporSch.M12MOC.sigma
   have hsift := (m12D.schreier_chain_order m12D_check.1).2.2.2.1
   refine conj_mem_of_closure m12D_eq_closure ?_
   intro s hs
@@ -71,7 +72,7 @@ theorem m12D_sigma_normalizes :
 
 theorem m12D_sigma_sq :
     m12Sigma * m12Sigma ∈ m12D.originalSubgroup := by
-  rw [m12_sigma_check.1]
+  rw [CertificateChecks.KernelSporSch.M12MOC.sigma.1]
   exact one_mem _
 
 theorem m12D_center :
@@ -85,7 +86,7 @@ theorem m12D_mulAut_card :
 theorem m12D_sigma_outer : ∀ g ∈ m12D.originalSubgroup,
     ¬∀ h ∈ m12D.originalSubgroup, m12Sigma * g * h = h * (m12Sigma * g) :=
   not_centralizes_of_count (by norm_num) m12D m12D_check.1 (m12_gens_memD _ (by simp))
-    (m12_gens_memD _ (by simp)) m12_sigma_check.2.2.2
+    (m12_gens_memD _ (by simp)) CertificateChecks.KernelSporSch.M12MOC.sigma.2.2.2
 
 theorem m12D_outer_witness :
     ∀ u, m12Sigma⁻¹ * u ∈ m12D.originalSubgroup → orderOf u = 2 →

@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.KGroups.L3EpsBlockLin
 public import CFSG.GH74.KGroups.L3EpsOuterLin
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -101,13 +104,6 @@ open CFSG.ComponentClassification
 theorem coe_bGL (B : SL(2, F)) : ((bGL B : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
     bM (B : Matrix (Fin 2) (Fin 2) F) := rfl
 
-theorem slConj_toGL (A : GL (Fin 3) F) (g : SL(3, F)) :
-    Matrix.SpecialLinearGroup.toGL (CatalogueBHigherLinearAction.slConjugation 3 F A g) =
-      A * Matrix.SpecialLinearGroup.toGL g * A⁻¹ := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul]
-  exact coe_slConjugation A g
-
 theorem scalars_toGL_mem_center {z : SL(3, F)} (hz : z ∈ scalars 3 F) :
     Matrix.SpecialLinearGroup.toGL z ∈ Subgroup.center (GL (Fin 3) F) := by
   obtain ⟨c, -, hc⟩ := mem_scalars.1 hz
@@ -155,20 +151,9 @@ theorem commute_blocks_of_fixes [Finite F] (h4 : 4 ≤ Nat.card F) (A : GL (Fin 
   exact congrArg (fun u : GL (Fin 3) F => (u : Matrix (Fin 3) (Fin 3) F)) key
 
 
-theorem slConj_toGL_eq (g h : SL(3, F)) :
-    CatalogueBHigherLinearAction.slConjugation 3 F (Matrix.SpecialLinearGroup.toGL g) h = g * h * g⁻¹ := by
-  apply Matrix.SpecialLinearGroup.toGL_injective
-  rw [slConj_toGL, map_mul, map_mul, map_inv]
-
-theorem conjAut_toGL (g : SL(3, F)) :
-    conjAut 3 F (Matrix.SpecialLinearGroup.toGL g) = MulAut.conj (proj 3 F g) := by
-  ext x
-  obtain ⟨y, rfl⟩ := proj_surjective 3 F x
-  rw [conjAut_proj, slConj_toGL_eq, MulAut.conj_apply, map_mul, map_mul, map_inv]
-
 theorem slConj_bGL (C B : SL(2, F)) :
     CatalogueBHigherLinearAction.slConjugation 3 F (bGL C) (bSL B) = bSL (C * B * C⁻¹) := by
-  rw [bGL, MonoidHom.comp_apply, slConj_toGL_eq, map_mul, map_mul, map_inv]
+  rw [bGL, MonoidHom.comp_apply, LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_2.GraphLiftAux.slConjugation_toGL_apply_three, map_mul, map_mul, map_inv]
 
 theorem conjAut_bGL_blockEmb (C B : SL(2, F)) :
     conjAut 3 F (bGL C) (blockEmb B) = blockEmb (C * B * C⁻¹) := by
@@ -204,15 +189,6 @@ end Conj
 
 section Fixing
 
-theorem coe_scalar_GL (u : Fˣ) :
-    ((GeneralLinearGroup.scalar (Fin 3) u : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
-      (u : F) • (1 : Matrix (Fin 3) (Fin 3) F) := by
-  rw [smul_one_eq_diagonal]
-  rfl
-
-theorem det_ne_zero_GL (A : GL (Fin 3) F) : (A : Matrix (Fin 3) (Fin 3) F).det ≠ 0 :=
-  ((Matrix.isUnit_iff_isUnit_det _).1 (Units.isUnit A)).ne_zero
-
 open CFSG.LocalAnalysis.ComponentInitial.OddHigherLinear in
 theorem aut_fixing_blockSub [Finite F] {p f : ℕ} (hp : p.Prime) (hFc : Nat.card F = p ^ f) (hf : Odd f)
     (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.card F) {σ : MulAut (projectiveSL 3 F)} (hσ2 : σ * σ = 1)
@@ -237,7 +213,7 @@ theorem aut_fixing_blockSub [Finite F] {p f : ℕ} (hp : p.Prime) (hFc : Nat.car
     · left
       have hA : A = GeneralLinearGroup.scalar (Fin 3) (Units.mk0 _ ha0) := by
         apply Units.ext
-        rw [coe_scalar_GL]
+        rw [coe_scalar_eq_smul]
         ext i j
         fin_cases i <;> fin_cases j <;>
           simp [h01, h10, h02, h12, h20, h21, h00]
@@ -247,12 +223,12 @@ theorem aut_fixing_blockSub [Finite F] {p f : ℕ} (hp : p.Prime) (hFc : Nat.car
       have hA : A = GeneralLinearGroup.scalar (Fin 3) (Units.mk0 (-(A : Matrix (Fin 3) (Fin 3) F) 0 0) (neg_ne_zero.2 ha0)) *
           Matrix.SpecialLinearGroup.toGL dNeg := by
         apply Units.ext
-        rw [Units.val_mul, coe_scalar_GL]
+        rw [Units.val_mul, coe_scalar_eq_smul]
         ext i j
         fin_cases i <;> fin_cases j <;>
           simp [h01, h10, h02, h12, h20, h21, h00, coe_dNeg]
         first | linear_combination hm + h00 | linear_combination hm - h00
-      rw [hA, map_mul, conjAut_scalar, one_mul, conjAut_toGL]
+      rw [hA, map_mul, conjAut_scalar, one_mul, LocalAnalysis.UniquenessCase.UC22.L3Lin.conjAut_toGL_eq]
       rfl
   · exfalso
     set A₁ : GL (Fin 3) F := A * bGL jSL with hA₁
@@ -452,18 +428,6 @@ theorem isSolvable_of_twisted {K : Matrix (Fin 2) (Fin 2) F} (hK : ∀ c : F, K 
 end Solvable
 
 section B3
-
-theorem mem_zpowers_involution {G : Type*} [Group G] {t x : G} (ht : t * t = 1)
-    (hx : x ∈ Subgroup.zpowers t) : x = 1 ∨ x = t := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hx
-  have ht2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ht
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    obtain ⟨m, hm⟩ : ∃ m, k = 2 * m := ⟨k / 2, by omega⟩
-    rw [← hk, hm, _root_.zpow_mul, ht2, _root_.one_zpow]
-  · right
-    obtain ⟨m, hm⟩ : ∃ m, k = 2 * m + 1 := ⟨k / 2, by omega⟩
-    rw [← hk, hm, _root_.zpow_add, _root_.zpow_mul, ht2, _root_.one_zpow, one_mul, zpow_one]
 
 theorem dNeg_inv_transpose : ((dNeg : SL(3, F))⁻¹).transpose = dNeg := by
   rw [inv_eq_of_mul_eq_one_right (dNeg_mul_self (F := F))]

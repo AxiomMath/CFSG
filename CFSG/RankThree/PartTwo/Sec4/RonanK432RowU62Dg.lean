@@ -77,9 +77,6 @@ noncomputable abbrev mk6 : S6 →* P6 := QuotientGroup.mk' (normOneScalars uData
 theorem mem_diagSU {d : Fin 6 → F4ˣ} : d ∈ diagSU ↔ ∏ i, d i = 1 :=
   Iff.rfl
 
-theorem u62_units_pow_three (c : F4ˣ) : c ^ 3 = 1 :=
-  Units.ext (by rw [Units.val_pow_eq_pow_val, pow_three_F4 c.ne_zero, Units.val_one])
-
 theorem dgl_mem_gramSU {d : Fin 6 → F4ˣ} (hd : d ∈ diagSU) : dgl d ∈ gramSU uData M6 := by
   refine ⟨?_, ?_⟩
   · rw [coe_dgl, Matrix.diagonal_map (map_zero _), diagonal_transpose, M6_eq_one, Matrix.mul_one,
@@ -151,7 +148,7 @@ theorem mk_eq_mk_iff6 (g h : S6) :
     rw [h1, map_inv, (commute_scalar c (g : GL (Fin 6) F4)).eq, inv_mul_cancel_left]
   · rintro ⟨c, hc⟩
     refine ⟨c⁻¹, norm_eq_one _, ?_, ?_⟩
-    · rw [inv_pow, show (6 : ℕ) = 3 * 2 from rfl, pow_mul, u62_units_pow_three c, one_pow, inv_one]
+    · rw [inv_pow, show (6 : ℕ) = 3 * 2 from rfl, pow_mul, AGLEmbedding.U62ThreeCent.units_pow_three c, one_pow, inv_one]
     · have : ((g⁻¹ * h : S6) : GL (Fin 6) F4) = (g : GL (Fin 6) F4)⁻¹ * h := rfl
       have hcomm : (GeneralLinearGroup.scalar (Fin 6) c)⁻¹ * (h : GL (Fin 6) F4) =
           (h : GL (Fin 6) F4) * (GeneralLinearGroup.scalar (Fin 6) c)⁻¹ := by
@@ -217,7 +214,7 @@ theorem testD_mem (ω : F4ˣ) (i k : Fin 6) : testD ω i k ∈ diagSU := by
   unfold testD
   rw [Finset.prod_mul_distrib, Finset.prod_ite_eq', Finset.prod_ite_eq', ite_eq_left (Finset.mem_univ _),
     ite_eq_left (Finset.mem_univ _), ← pow_succ']
-  exact u62_units_pow_three ω
+  exact AGLEmbedding.U62ThreeCent.units_pow_three ω
 
 theorem trace_testD {ω : F4ˣ} (hω : ω ≠ 1) {i k : Fin 6} (hik : i ≠ k) :
     ∑ l, ((testD ω i k l : F4ˣ) : F4) = 1 := by

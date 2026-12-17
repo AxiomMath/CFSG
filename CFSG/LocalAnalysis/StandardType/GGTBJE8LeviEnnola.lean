@@ -333,7 +333,7 @@ theorem ggE8Levi_input_of_frame
       exact ⟨e.symm y, hmem, by simp⟩
   have hY : IsComponentOf Y
       (Subgroup.centralizer ({ιT (Multiplicative.ofAdd s_g)} : Set (adjointGroup .E8 Fq))) := by
-    have h' := isComponentOf_map_of_injective (e : ↥X →* adjointGroup .E8 Fq) e.injective hcompX
+    have h' := E6ThreeModel.isComponentOf_map_of_injective (e : ↥X →* adjointGroup .E8 Fq) e.injective hcompX
     rw [hmapC] at h'
     rwa [← hsg] at h'
   obtain ⟨i, hCENT, hLow, hA8c⟩ := hcl s_g htg1 Y hY
@@ -537,7 +537,7 @@ theorem ggE8Levi_input_of_frame
       QuotientGroup.congr (Subgroup.center ↥J) (Subgroup.center ↥Y) eJY
         (Subgroup.map_center_eq eJY)
     have hA8labJ : GGHasLabel lab8 (↥J ⧸ Subgroup.center ↥J) :=
-      CFSG.LocalAnalysis.GLTheoremA.Y10GTri.triGGHasLabel_congr hA8labY hq.symm
+      LocalAnalysis.GLTheoremA.Y10GField.ggHasLabel_congr hA8labY hq.symm
     have hiso : GGLabelIso labJ lab8 :=
       hRig labJ lab8 (↥J ⧸ Subgroup.center ↥J) hΛJ hΛ8 hJlab hA8labJ
     rw [labelIso_rank8 hiso htag8 hrank8]
@@ -656,7 +656,7 @@ theorem ggE8Levi_input_of_frame
         intro heq
         exact hcΨ (by rwa [heq] at hc_mem)
       have hform : CFSG.LieType.Steinberg.Adjoint.iform γ c = 0 :=
-        CFSG.LieType.Chevalley.iform_eq_zero_of_mem_componentRoots hne.symm hγ hc_mem
+        LieType.Chevalley.iform_eq_zero_of_ne_class hne.symm hγ hc_mem
       have hbf : NoOffRest.bform .E8 p (TableBExc.redMod .E8 p γ)
           (TableBExc.redMod .E8 p c) =
           ∑ j, (γ j : ZMod p) * ExcFrames.frameCoord .E8 p

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AC16F
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -16,14 +17,11 @@ variable {G : Type} [Group G]
 
 variable {K Y Q : Subgroup G} {t rho z u fz fu : G}
 
-private lemma c16_conj_eq_of_comm {q k : G} (h : q * k = k * q) : q * k * q⁻¹ = k := by
-  rw [h, mul_assoc, mul_inv_cancel, mul_one]
-
 theorem c16_comm_mul (H : C16Ab K Y Q t rho z u fz fu) {q q' f : G} (hq : q ∈ Q) (hq' : q' ∈ Q)
     (hf : f ∈ Y) : ⁅q * q', f⁆ = ⁅q', f⁆ * ⁅q, f⁆ := by
   have hk : ⁅q', f⁆ ∈ K := H.Q_comm_Y q' hq' f hf
   have hcomm : q * ⁅q', f⁆ = ⁅q', f⁆ * q := H.Q_cent_K q hq ⁅q', f⁆ hk
-  rw [commutatorElement_mul_left_eq_conj_mul, c16_conj_eq_of_comm hcomm]
+  rw [commutatorElement_mul_left_eq_conj_mul, conj_of_comm hcomm]
 
 theorem c16_comm_mul_right (H : C16Ab K Y Q t rho z u fz fu) {q f f' : G} (hq : q ∈ Q)
     (hf : f ∈ Y) (hf' : f' ∈ Y) : ⁅q, f * f'⁆ = ⁅q, f⁆ * ⁅q, f'⁆ := by

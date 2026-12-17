@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec15.Item153ClaimsKS
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowHComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,50 +13,6 @@ open CFSG.RankThree.PartTwo.Sec4.RonanK429
 
 @[expose] def Rank3LeOne (H : Type*) [Group H] : Prop :=
   ∀ E : Subgroup H, CFSG.Assembly.IsElemAbelian 3 E → Nat.card E ≤ 3
-
-theorem isElemAbelian_of_injective {A B : Type*} [Group A] [Group B] (f : A →* B)
-    {E : Subgroup A} (hf : Function.Injective (f.comp E.subtype))
-    (hE : CFSG.Assembly.IsElemAbelian 3 (E.map f)) : CFSG.Assembly.IsElemAbelian 3 E := by
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
-  · apply hf
-    have hc := hE.1.is_comm.comm (⟨f x, x, x.2, rfl⟩ : E.map f) ⟨f y, y, y.2, rfl⟩
-    have h' := congrArg Subtype.val hc
-    simp only [MonoidHom.coe_comp, Function.comp_apply, Subgroup.coe_subtype, Subgroup.coe_mul,
-      map_mul] at h' ⊢
-    exact h'
-  · have h3 := hE.2 (f x) ⟨x, hx, rfl⟩
-    have : (f.comp E.subtype) (⟨x, hx⟩ ^ 3) = (f.comp E.subtype) 1 := by
-      simp only [MonoidHom.coe_comp, Function.comp_apply, Subgroup.coe_subtype,
-        map_pow, map_one]
-      exact h3
-    have := congrArg Subtype.val (hf this)
-    simpa using this
-
-theorem isElemAbelian_of_le {B : Type*} [Group B] {E F : Subgroup B} (hFE : F ≤ E)
-    (hE : CFSG.Assembly.IsElemAbelian 3 E) : CFSG.Assembly.IsElemAbelian 3 F := by
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => hE.2 x (hFE hx)⟩
-  have hc := congrArg Subtype.val (hE.1.is_comm.comm (⟨x, hFE x.2⟩ : E) ⟨y, hFE y.2⟩)
-  exact Subtype.ext hc
-
-theorem isElemAbelian_map {A B : Type*} [Group A] [Group B] (f : A →* B) {E : Subgroup A}
-    (hE : CFSG.Assembly.IsElemAbelian 3 E) : CFSG.Assembly.IsElemAbelian 3 (E.map f) := by
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, ?_⟩
-  · obtain ⟨x, a, ha, rfl⟩ := x
-    obtain ⟨y, b, hb, rfl⟩ := y
-    have hc := hE.1.is_comm.comm (⟨a, ha⟩ : E) ⟨b, hb⟩
-    apply Subtype.ext
-    simp only [Subgroup.coe_mul]
-    rw [← map_mul, ← map_mul]
-    exact congrArg (fun z : E => f z.1) hc
-  · rintro _ ⟨a, ha, rfl⟩
-    rw [← map_pow, hE.2 a ha, map_one]
-
-theorem natCard_map_of_injective_comp {A B : Type*} [Group A] [Group B] (f : A →* B)
-    {E : Subgroup A} (hf : Function.Injective (f.comp E.subtype)) :
-    Nat.card (E.map f) = Nat.card E := by
-  have h := Subgroup.card_map_of_injective (K := (⊤ : Subgroup E)) hf
-  rwa [← MonoidHom.range_eq_map, MonoidHom.range_comp, Subgroup.range_subtype,
-    Subgroup.card_top] at h
 
 theorem eq_one_of_mem_isPGroup_two {A : Type*} [Group A] {T : Subgroup A} (hT : IsPGroup 2 T)
     {z : A} (hz : z ∈ T) (h9 : orderOf z ∣ 9) : z = 1 := by
@@ -103,7 +60,7 @@ theorem exists_e9_of_surjective {A B : Type*} [Group A] [Group B] [Finite A] (f 
   have hle : (P.map M.subtype).map f ≤ E := by
     rintro _ ⟨_, ⟨p, _, rfl⟩, rfl⟩
     exact p.2
-  exact ⟨P.map M.subtype, isElemAbelian_of_injective f hinj (isElemAbelian_of_le hle hE),
+  exact ⟨P.map M.subtype, Sec8.Hering418.isElemAbelian_of_injective_map f hinj (LocalAnalysis.RankThreeTheoremC.wreath65_isElemAbelian_of_le hle hE),
     hcardE'⟩
 
 theorem exists_e9_of_isType429 {X : Type} [Group X] [Finite X]
@@ -164,8 +121,8 @@ theorem false_of_ker_le_pCore_two {K H : Type} [Group K] [Finite K]
     (by rw [QuotientGroup.ker_mk']; exact CFSG.pCore_isPGroup) hE h9
   have hinj : Function.Injective (f.comp E'.subtype) :=
     injective_comp_subtype_of_ker_le f h9' CFSG.pCore_isPGroup hk
-  have h3 := hH _ (isElemAbelian_map f hE')
-  rw [natCard_map_of_injective_comp f hinj, h9'] at h3
+  have h3 := hH _ (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map f hE')
+  rw [card_map_of_injective_comp f hinj, h9'] at h3
   omega
 
 theorem not_isType429_of_two_homs

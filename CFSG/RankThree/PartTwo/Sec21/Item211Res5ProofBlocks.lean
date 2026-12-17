@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res4ProofMinusCore
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -58,19 +61,8 @@ theorem eq_one_or_eq_of_commute_of_cube (h3 : (3 : F) ≠ 0) {X B : SL(2, F)} (h
   rw [h1, h2, h3'] at htr
   linear_combination -htr
 
-theorem neg_one_ne_one_sl2 (h2 : (2 : F) ≠ 0) : (-1 : SL(2, F)) ≠ 1 := by
-  intro h
-  have e := congrArg (fun A : SL(2, F) => (A : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  have e' : (-1 : F) = 1 := by simpa using e
-  apply h2
-  linear_combination -e'
-
 theorem neg_one_mul_pow_three (B : SL(2, F)) : (-1 * B) ^ 3 = -1 * B ^ 3 := by
-  rw [(show Commute (-1 : SL(2, F)) B from neg_one_mul_comm B).mul_pow, neg_one_pow_three]
-
-theorem neg_one_mul_neg_one_sl2 : (-1 : SL(2, F)) * -1 = 1 := by
-  apply Subtype.ext
-  simp
+  rw [(show Commute (-1 : SL(2, F)) B from neg_one_comm B).mul_pow, neg_one_pow_three]
 
 end SL2
 
@@ -109,7 +101,7 @@ theorem BlockPair.z_mul_z (hB : BlockPair κ₁ κ₂ z) : z * z = 1 := by
 
 theorem BlockPair.eq_one_or_neg_of_eq (hB : BlockPair κ₁ κ₂ z) {a b : SL(2, F)}
     (h : κ₁ a = κ₂ b) : a = 1 ∨ a = -1 := by
-  apply Item211Lie2Proof.eq_one_or_eq_neg_one_of_mem_center
+  apply GH74.GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center
   rw [Subgroup.mem_center_iff]
   intro c
   apply hB.inj₁
@@ -165,7 +157,7 @@ theorem BlockPair.commute_parts (hB : BlockPair κ₁ κ₂ z) (h2 : (2 : F) ≠
       have e1 : a₁ = -1 * a := by
         calc a₁ = a * (a⁻¹ * a₁) := by group
           _ = a * -1 := by rw [h1]
-          _ = -1 * a := (neg_one_mul_comm a).symm
+          _ = -1 * a := (neg_one_comm a).symm
       rw [e1, neg_one_mul_pow_three, ha3, mul_one] at ha₁3
       exact neg_one_ne_one_sl2 h2 ha₁3
   have hbb : κ₂ b₁ = κ₂ b := by
@@ -291,7 +283,7 @@ theorem commute_of_parts (hB : BlockPair κ₁ κ₂ z) {Q : Subgroup G} (hQ2 : 
   have h3 : (q * x * q⁻¹ * x⁻¹) ^ 3 = 1 := by
     rw [hc, (show Commute (κ₁ (a₁ * a⁻¹)) (κ₂ (b₁ * b⁻¹)) from
       hB.comm (a₁ * a⁻¹) (b₁ * b⁻¹)).mul_pow, hu3, hv3, one_mul]
-  have h1 := eq_one_of_mem_two_of_cube hQ2 hcQ h3
+  have h1 := eq_one_of_pow_three hQ2 hcQ h3
   calc q * x = q * x * q⁻¹ * x⁻¹ * (x * q) := by group
     _ = x * q := by rw [h1, one_mul]
 

@@ -13,15 +13,15 @@ theorem isPreprimitive
     {X : Type*} [Fintype X] [DecidableEq X]
     (P : Subgroup (Equiv.Perm X)) [IsPretransitive P X]
     {g : Equiv.Perm X} (hg : g ∈ P) (hc : g.IsCycle)
-    (hp : g.support.card.Prime) (hlarge : Nat.card X < 2 * g.support.card) :
+    (hp : g.supportFinset.card.Prime) (hlarge : Nat.card X < 2 * g.supportFinset.card) :
     IsPreprimitive P X := by
   classical
-  let s : Set X := (g.support : Set X)ᶜ
+  let s : Set X := (g.supportFinset : Set X)ᶜ
   let H := fixingSubgroup P s
   let Y := SubMulAction.ofFixingSubgroup P s
   let : IsPretransitive H Y := Equiv.Perm.isPretransitive_of_isCycle_mem hc hg
-  have hY : Nat.card Y = g.support.card := by
-    change Nat.card (SubMulAction.ofFixingSubgroup P ((g.support : Set X)ᶜ)) = _
+  have hY : Nat.card Y = g.supportFinset.card := by
+    change Nat.card (SubMulAction.ofFixingSubgroup P ((g.supportFinset : Set X)ᶜ)) = _
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
     congr 1
     ext x

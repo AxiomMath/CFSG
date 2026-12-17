@@ -102,7 +102,7 @@ theorem w4Lem11_9b_of_w4Lem11_9 (h : W4Lem11_9) :
   have hLs : IsSimpleGroup ↥L := by
     obtain ⟨e⟩ := hHS
     exact e.isSimpleGroup_congr.mpr CFSG.Sporadic.HS.isSimpleGroup_HS
-  have hZL : Subgroup.center ↥L = ⊥ := uc22p21k_center_eq_bot hcomp.2.2
+  have hZL : Subgroup.center ↥L = ⊥ := GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hcomp.2.2
   have hLQ : L ⊓ pCoreOf 2 Y = ⊥ :=
     inf_pCoreOf_eq_bot_of_odd_center hcomp (by rw [hZL, Subgroup.card_bot]; exact odd_one)
   have hLnc : ¬ L ≤ centSub U := by
@@ -129,7 +129,7 @@ theorem w4Lem11_9b_of_w4Lem11_9 (h : W4Lem11_9) :
   have hsupb : Lb ⊔ Tb = Yb := by
     show autSub L U ⊔ autSub T U = autSub Y U
     rw [← hLT]
-    exact (CFSG.CGT.PushingUpLit.BHS.autSub_sup (hLY.trans hst) (hTY.trans hst)).symm
+    exact (SmithD37.autSub_sup_b (hLY.trans hst) (hTY.trans hst)).symm
   have hbne : bParam L Y ≤ bParam Lb Yb :=
     bParam_le_autSub hLY hst fun k A hA hne =>
       commutator_autSub_ne_bot_of_centralizer hLY hA.1 hst hker
@@ -153,7 +153,7 @@ theorem w4Lem11_9b_of_w4Lem11_9 (h : W4Lem11_9) :
   have hYN : Y ≤ Subgroup.normalizer (L : Set (MulAut W)) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hLY).mp hLN
   have hYbN : Yb ≤ Subgroup.normalizer (Lb : Set (MulAut ↥U)) :=
-    CFSG.CGT.PushingUpLit.BHS.autSub_le_normalizer hYN
+    s15_T7_autSub_le_normalizer hYN
   have hLbN : (Lb.subgroupOf Yb).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hYbN
   have hLbq : CFSG.Open.IsQuasisimple ↥Lb := hcompb.2.2
   have hLbqC : CFSG.IsQuasisimple ↥Lb := CFSG.Quasithin.A3.isQuasisimple_iff_open.mpr hLbq

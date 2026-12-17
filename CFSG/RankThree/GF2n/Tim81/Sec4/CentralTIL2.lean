@@ -6,6 +6,8 @@ public import CFSG.Timmesfeld.Bridge.OddLocalRootCore
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Gaschutz
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.RankThree.GF2n.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -22,7 +24,7 @@ private theorem not_isMulCommutative_sl2 {F : Type} [Field F] [CharP F 2] :
   intro h
   have := h
   have htop : Subgroup.center (SL(2, F)) = ⊤ := Subgroup.center_eq_top
-  rw [center_sl2_eq_bot] at htop
+  rw [PartTwo.Sec14.Item148Res8.center_slTwo_eq_bot] at htop
   have : Subsingleton (SL(2, F)) := by
     refine ⟨fun a b => ?_⟩
     have ha : a = 1 := Subgroup.mem_bot.mp (htop.symm ▸ Subgroup.mem_top a)
@@ -60,7 +62,7 @@ private theorem sl2_T'_data (hTZ : T ⊓ Z = ⊥) (hTp : IsPGroup 2 T) (hTne : T
   obtain ⟨x, hx⟩ := exists_conj_eq_utri hT'p hT'ne hT'wc
   obtain ⟨D, hDle, hDcard, -, hDfpf⟩ := exists_frobeniusComplement hT'p hT'ne hT'wc
   have hcardT' : Nat.card T' = Nat.card F := by
-    rw [hx, card_conjSubgroup, card_utri]
+    rw [hx, Stroth80.natCard_conjSubgroup, card_utri]
   exact ⟨T', x, hT'p, hT'ne, hT'wc, hT', hx, hcardT'⟩
 
 private theorem sl2_lift_torus (hTZ : T ⊓ Z = ⊥)
@@ -78,7 +80,7 @@ private theorem sl2_lift_torus (hTZ : T ⊓ Z = ⊥)
 
   obtain ⟨D, hDle, hDcard, -, hDfpf⟩ := exists_frobeniusComplement hT'p hT'ne hT'wc
   have hcardT' : Nat.card T' = Nat.card F := by
-    rw [hx, card_conjSubgroup, card_utri]
+    rw [hx, Stroth80.natCard_conjSubgroup, card_utri]
   have hFcard : 4 ≤ Nat.card F := by rw [Nat.card_eq_fintype_card]; exact hF
   have hcardD : Nat.card D = Nat.card F - 1 := by rw [hDcard, hcardT']
   have hDne : D ≠ ⊥ := by
@@ -131,7 +133,7 @@ private theorem sl2_center_eq_center (hZ : Z ≤ Subgroup.center Y) {F : Type} [
       intro g
       obtain ⟨w, rfl⟩ := e.surjective g
       rw [← map_mul, ← map_mul, hy w]
-    rw [center_sl2_eq_bot, Subgroup.mem_bot] at hy'
+    rw [PartTwo.Sec14.Item148Res8.center_slTwo_eq_bot, Subgroup.mem_bot] at hy'
     rw [Subgroup.mem_bot]
     exact e.injective (by rw [hy', map_one])
   have hZc : Z = Subgroup.center Y := center_eq_of_center_quotient_eq_bot hZ hcenterq
@@ -362,7 +364,7 @@ private theorem centralTI_sl2_aux
       rw [← map_mul, ← map_mul, mul_comm' x y])
   have hTZ : T ⊓ Z = ⊥ := inf_eq_bot_of_not_isMulCommutative hT hgen hTI hZ hq
   have hTp : IsPGroup 2 T :=
-    Timmesfeld.Bridge.OddLocal.isPGroup_two_of_mul_self fun x hx => by
+    isPGroup_of_mul_self fun x hx => by
       simpa [pow_two] using hT.2 x hx
   have hQnt : Nontrivial (Y ⧸ Z) :=
     ⟨⟨e.symm (utriElt (1 : F)), 1, fun h =>

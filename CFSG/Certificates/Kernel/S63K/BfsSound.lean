@@ -3,6 +3,12 @@ module
 public import CFSG.Certificates.Kernel.S63K.Pack
 public import Certificates.Data.Kernel.SporSch.Co1Bfs
 public import CFSG.Certificates.Kernel.SporSch.Co1MatLemmas
+import CFSG.Init.Data.List.Control
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -38,14 +44,6 @@ abbrev OState := Std.HashMap (Array ℕ) Unit × Array (Array ℕ) × Array ℕ 
   if (!s.1.contains (mulR gs[k]! y)) = true then
     (s.1.insert (mulR gs[k]! y) (), s.2.1.push (mulR gs[k]! y), s.2.2.1.push i, s.2.2.2.push k)
   else s
-
-theorem forIn_yield {β : Type} (g : β → ℕ → β) (f : ℕ → β → Id (ForInStep β))
-    (hf : ∀ a b, f a b = ForInStep.yield (g b a)) :
-    ∀ (l : List ℕ) (init : β), forIn (m := Id) l init f = l.foldl g init
-  | [], _ => rfl
-  | a :: l, init => by
-    rw [List.forIn_cons, hf]
-    exact forIn_yield g f hf l (g init a)
 
 theorem inner_eq (gs : Array (Array ℕ)) (y : Array ℕ) (i : ℕ) (s : IState) :
     Id.run (forIn [:gs.size] s (innerE gs y i)) = (List.range' 0 gs.size).foldl (stepE gs y i) s := by
@@ -105,14 +103,6 @@ structure EMatch (P PAR LAB : ℕ → ℕ) (N c : ℕ) (s : IState) : Prop where
 @[expose] def ETree (G P PAR LAB : ℕ → ℕ) (ng c : ℕ) : Prop :=
   ∀ i, 0 < i → i < c → PAR i < i ∧ LAB i < ng ∧ P i = stepK G (P (PAR i)) (LAB i)
 
-theorem push_lt {β : Type} [Inhabited β] (a : Array β) (x : β) {j : ℕ} (h : j < a.size) :
-    (a.push x)[j]! = a[j]! := by
-  rw [getElem!_pos (a.push x) j (by rw [Array.size_push]; omega), getElem!_pos a j h,
-    Array.getElem_push_lt h]
-
-theorem push_size {β : Type} [Inhabited β] (a : Array β) (x : β) : (a.push x)[a.size]! = x := by
-  rw [getElem!_pos (a.push x) a.size (by rw [Array.size_push]; omega), Array.getElem_push_eq]
-
 theorem unpack_ne (hP : ∀ i < N, P i < 2 ^ 576) (hinj : ∀ a < N, ∀ b < N, P a = P b → a = b)
     {a b : ℕ} (ha : a < N) (hb : b < N) :
     (unpackR 24 (P a) == unpackR 24 (P b)) = decide (a = b) := by
@@ -145,17 +135,17 @@ theorem match_push {c : ℕ} {s : IState} (hP : ∀ i < N, P i < 2 ^ 576)
   refine ⟨by simp [hsz], fun i hi => ?_, by simp [hpsz], fun i hi => ?_, by simp [hlsz],
     fun i hi => ?_, seen_ins hP hinj hseen hc⟩
   · rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-    · rw [push_lt _ _ (by omega)]
+    · rw [get!_push_lt _ _ (by omega)]
       exact hpts i hi
-    · rw [← hsz, push_size, hsz]
+    · rw [← hsz, get!_push_eq, hsz]
   · rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-    · rw [push_lt _ _ (by omega)]
+    · rw [get!_push_lt _ _ (by omega)]
       exact hpar i hi
-    · rw [← hpsz, push_size, hpsz]
+    · rw [← hpsz, get!_push_eq, hpsz]
   · rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-    · rw [push_lt _ _ (by omega)]
+    · rw [get!_push_lt _ _ (by omega)]
       exact hlab i hi
-    · rw [← hlsz, push_size, hlsz]
+    · rw [← hlsz, get!_push_eq, hlsz]
 
 theorem bfsRowK_zero (h l c : ℕ) : bfsRowK (stepK G) P PAR LAB W ng h 0 l c = c := rfl
 
@@ -173,8 +163,8 @@ theorem bfsRowK_succ (h k l c : ℕ) :
         nat_lit 0),
         nIf(bAnd(Nat.beq w c, bAnd(Nat.beq (P c) y, bAnd(Nat.beq (PAR c) h, Nat.beq (LAB c) l))),
           bfsRowK (stepK G) P PAR LAB W ng h k (Nat.succ l) (Nat.succ c), nat_lit 0))) = _
-  simp only [MatL.strictN_eq, MatL.nIf_eq,
-    MatL.bAnd_eq, Nat.blt_eq, Nat.beq_eq, Bool.and_eq_true]
+  simp only [QMdlK.strictN_q, nIf_eq,
+    C690.gcBA, Nat.blt_eq, Nat.beq_eq, Bool.and_eq_true]
   rfl
 
 theorem bfsRowK_mono (h : ℕ) :
@@ -207,8 +197,8 @@ theorem bfsRunK_succ (cap fuel h c : ℕ) :
       strictN (bfsRowK (stepK G) P PAR LAB W ng h ng (nat_lit 0) c) fun c' =>
         nIf(Nat.beq c' (nat_lit 0), nat_lit 0,
           bfsRunK (stepK G) P PAR LAB W ng cap fuel (Nat.succ h) c'), c) = _
-  simp only [MatL.strictN_eq, MatL.nIf_eq,
-    MatL.bAnd_eq, Nat.blt_eq, Nat.beq_eq, Bool.and_eq_true]
+  simp only [QMdlK.strictN_q, nIf_eq,
+    C690.gcBA, Nat.blt_eq, Nat.beq_eq, Bool.and_eq_true]
 
 theorem bfsRunK_mono (cap : ℕ) :
     ∀ fuel h c, bfsRunK (stepK G) P PAR LAB W ng cap fuel h c ≠ 0 →
@@ -317,19 +307,12 @@ theorem run_replay {gs : Array (Array ℕ)} (hng : gs.size = ng)
       subst hr
       exact ⟨hs, ht⟩
 
-theorem eq_ofFn {β : Type} [Inhabited β] (a : Array β) (f : ℕ → β) (N : ℕ)
-    (hs : a.size = N) (h : ∀ i < N, a[i]! = f i) : a = Array.ofFn (n := N) fun i => f i.val := by
-  apply Array.ext
-  · rw [hs, Array.size_ofFn]
-  · intro i h1 h2
-    rw [Array.getElem_ofFn, ← h i (by omega), getElem!_pos a i h1]
-
 theorem bfsK_sound {S : ℕ → ℕ} {cap R : ℕ}
     (h : bfsK (stepK G) P PAR LAB W S ng cap N R = true) :
     0 < N ∧ P 0 = R ∧ PAR 0 = 0 ∧ LAB 0 = 0 ∧ bfsDistK P S N = true ∧
       bfsRunK (stepK G) P PAR LAB W ng cap (N + 1) 0 1 = N := by
   unfold bfsK at h
-  simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
+  simp only [C690.gcBA, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
   exact h
 
 theorem strict_of {S : ℕ → ℕ} (h : ∀ k, k + 1 < N → P (S k) < P (S (k + 1))) :
@@ -349,7 +332,7 @@ theorem bfsDistK_sound {S : ℕ → ℕ} (h : bfsDistK P S N = true) :
   have h' : ∀ k < N, S k < N ∧ P k < 2 ^ 576 ∧ (k + 1 = N ∨ P (S k) < P (S (k + 1))) := by
     intro k hk
     have := h k hk
-    simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at this
+    simp only [C690.gcBA, Bool.and_eq_true, Nat.blt_eq] at this
     refine ⟨this.1, ?_, ?_⟩
     · have e : Nat.shiftLeft 1 576 = 2 ^ 576 := Nat.one_shiftLeft 576
       rw [← e]; exact this.2.1
@@ -409,9 +392,9 @@ theorem final_eq (R : OState) (hm : EMatch P PAR LAB N N (toI R)) :
     (fun r : OState => (r.2.1, r.2.2.1, r.2.2.2.1)) R =
       (Array.ofFn (n := N) (fun i => unpackR 24 (P i.val)),
         Array.ofFn (n := N) (fun i => PAR i.val), Array.ofFn (n := N) (fun i => LAB i.val)) := by
-  have h1 := eq_ofFn (toI R).2.1 (fun i => unpackR 24 (P i)) N hm.size hm.pts
-  have h2 := eq_ofFn (toI R).2.2.1 PAR N hm.psize hm.par
-  have h3 := eq_ofFn (toI R).2.2.2 LAB N hm.lsize hm.lab
+  have h1 := ctr_eq_ofFn (toI R).2.1 (fun i => unpackR 24 (P i)) N hm.size hm.pts
+  have h2 := ctr_eq_ofFn (toI R).2.2.1 PAR N hm.psize hm.par
+  have h3 := ctr_eq_ofFn (toI R).2.2.2 LAB N hm.lsize hm.lab
   change (R.2.1, R.2.2.1, R.2.2.2.1) = _
   change R.2.1 = _ at h1
   change R.2.2.1 = _ at h2

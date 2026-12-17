@@ -1,6 +1,9 @@
 module
 
 public import Mathlib.GroupTheory.SchurZassenhaus
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -106,11 +109,6 @@ section Conj
 
 variable {C : Type*} [Group C] (N : Subgroup C) [N.Normal]
 
-theorem mem_smul_sylow' {X : Type*} [Group X] {p : ℕ} (P : Sylow p X) (g y : X) :
-    y ∈ ((g • P : Sylow p X) : Subgroup X) ↔ g⁻¹ * y * g ∈ (P : Subgroup X) := by
-  rw [Sylow.smul_def, Sylow.pointwise_smul_def, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp [MulAut.smul_def]
-
 omit [N.Normal] in
 theorem eq_one_of_mem_of_sq_eq_one [Finite C] (hN : ¬ 2 ∣ Nat.card N) {a : C} (ha : a ∈ N)
     (ha2 : a * a = 1) : a = 1 := by
@@ -122,17 +120,6 @@ theorem eq_one_of_mem_of_sq_eq_one [Finite C] (hN : ¬ 2 ∣ Nat.card N) {a : C}
   rcases h3 with h | h
   · exact orderOf_eq_one_iff.mp h
   · exact absurd (h ▸ h1) hN
-
-theorem eq_or_eq_one_of_mem_zpowers_sq {a w : C} (ha : a * a = 1) (hw : w ∈ Subgroup.zpowers a) :
-    w = 1 ∨ w = a := by
-  obtain ⟨k, hk⟩ := hw
-  have hk' : a ^ k = w := hk
-  have ha2 : a ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ha
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [← hk', zpow_mul, ha2, one_zpow]
-  · right
-    rw [← hk', zpow_add, zpow_mul, ha2, one_zpow, one_mul, zpow_one]
 
 theorem exists_conj_of_conj_mk [Finite C] (hN : ¬ 2 ∣ Nat.card N) {a z : C} (ha : a * a = 1)
     (hz : z * z = 1) (hconj : IsConj (QuotientGroup.mk a : C ⧸ N) (QuotientGroup.mk z)) :
@@ -194,9 +181,9 @@ theorem exists_conj_of_conj_mk [Finite C] (hN : ¬ 2 ∣ Nat.card N) {a z : C} (
     let SA : Sylow 2 ↥M := Sylow.ofCard _ hPa
     obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (↥M) SA SZ
     have hz' : (⟨z, hzM⟩ : ↥M) ∈ (SZ : Subgroup ↥M) := Subgroup.mem_zpowers z
-    rw [← hg, mem_smul_sylow'] at hz'
+    rw [← hg, mem_sylow_smul_iff] at hz'
     have hw : (g : C)⁻¹ * z * (g : C) ∈ Subgroup.zpowers a' := hz'
-    rcases eq_or_eq_one_of_mem_zpowers_sq hsq' hw with h1 | h1
+    rcases mem_zpowers_involution hsq' hw with h1 | h1
     · exfalso
       apply hz1
       have : z = (g : C) * ((g : C)⁻¹ * z * (g : C)) * (g : C)⁻¹ := by group
@@ -285,7 +272,7 @@ theorem exists_normalizing_lift [Finite C] (hN : ¬ 2 ∣ Nat.card N) {E : Subgr
   have hgE : ∀ y : C, y ∈ E ↔ (g : C)⁻¹ * y * (g : C) ∈ E' := by
     intro y
     by_cases hy : y ∈ L
-    · have := mem_smul_sylow' SE' g ⟨y, hy⟩
+    · have := mem_sylow_smul_iff SE' g ⟨y, hy⟩
       rw [hg] at this
       exact this
     · constructor

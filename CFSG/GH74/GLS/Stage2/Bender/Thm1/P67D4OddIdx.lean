@@ -1,18 +1,13 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.GH74.GLS.Stage2.Bender.Thm1
 
 open Subgroup
-
-theorem conj_twist_eq {Y : Type} [Group Y] (α : MulAut Y) (y g : Y) :
-    MulAut.conj y * (MulAut.conj g * α) * (MulAut.conj y)⁻¹ =
-      MulAut.conj (y * g * (α y)⁻¹) * α := by
-  ext x
-  simp [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, mul_assoc]
 
 theorem exists_twisted_mem_of_index_not_dvd {Y : Type} [Group Y] [Finite Y] (α : MulAut Y)
     (hα : ∀ y, α (α (α y)) = y) (N : Subgroup Y) (hN : ∀ n ∈ N, α n ∈ N)
@@ -69,7 +64,7 @@ theorem exists_conj_mem_of_index_not_dvd {Y : Type} [Group Y] [Finite Y] (α : M
       MulAut.conj y * (MulAut.conj g * α) * (MulAut.conj y)⁻¹ = MulAut.conj n * α := by
   obtain ⟨z, hz⟩ := exists_twisted_mem_of_index_not_dvd α hα N hN hidx g hg
   refine ⟨z⁻¹, z⁻¹ * g * α z, hz, ?_⟩
-  rw [conj_twist_eq]
+  rw [conj_twist]
   simp
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm1

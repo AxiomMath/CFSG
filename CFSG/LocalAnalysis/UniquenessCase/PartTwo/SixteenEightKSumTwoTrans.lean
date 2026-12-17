@@ -164,7 +164,7 @@ theorem s16k_sum_two_transport_of_le {G : Type} [Group G] [Finite G]
       rw [hsplit]
       exact mul_mem hZu₁ hZu₂'
     have hyx : ((π₁ γ₁ : ↥(lBar V₀ V hV L)) : MulAut (Vtil V₀ V hV)) x = x :=
-      s16g_apply_eq_of_odd (s15_Infra_vtil_sq_eq_one V₀ V hV) hodd hpow hZfix hmain
+      s16g_apply_eq_of_odd (s15_LP_vtil_sq_eq_one V₀ V hV) hodd hpow hZfix hmain
     rw [hγ₁val] at hyx
     exact hyx
 

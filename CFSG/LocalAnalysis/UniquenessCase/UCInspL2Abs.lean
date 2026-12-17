@@ -167,7 +167,7 @@ theorem inspL2Core_of_mulEquiv (e : G ≃* H)
   intro D hD
   obtain ⟨S', hS'a, hS'c, hS'n, hS'c'⟩ := hH (D.map e.toMonoidHom) (by
     rw [Subgroup.card_map_of_injective e.injective, hD])
-  refine ⟨S'.map e.symm.toMonoidHom, isElemAbelian_map e.symm.toMonoidHom hS'a, ?_, ?_, ?_⟩
+  refine ⟨S'.map e.symm.toMonoidHom, StandardType.ExcFrames.isElemAbelian_map_frame e.symm.toMonoidHom hS'a, ?_, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective e.symm.injective, hS'c]
   · intro x hx
     rw [mem_normalizer_iff]

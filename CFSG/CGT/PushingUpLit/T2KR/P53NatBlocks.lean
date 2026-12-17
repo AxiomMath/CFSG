@@ -13,7 +13,7 @@ namespace CFSG.CGT.PushingUpLit.T2KR.P53
 open CFSG CFSG.RankThree.PartOne CFSG.CGT.PushingUp CFSG.CGT.PushingUpLit
 open CFSG.CGT.PushingUpLit.EightOneFinal CFSG.CGT.PushingUpLit.ThreeFromEight
 open CFSG.CGT.PushingUpLit.CGT6 CFSG.CGT.PushingUpLit.EightOneRel
-open CFSG.GroupTheory (conjugate_conjugate isSubnormal_subgroupOf_conjugate)
+open CFSG.GroupTheory (isSubnormal_subgroupOf_conjugate)
 open CFSG.Assembly (KProper InCatalog)
 open scoped commutatorElement
 
@@ -128,23 +128,23 @@ theorem factorizationThree_of_eightOneKNat {G : Type} [Group G] [Finite G]
       (X.subgroupOf M).IsSubnormal := by
   have hXcl : InClassX ↥X := hX.1.1
   refine exists_unique_maximalTwoLocal (fun H hH => isCharacteristicP_of_isPLocal hchar hH)
-    {Z | ∃ g : G, Z = conjugate X g} ?_ ?_ ?_ (X := X) ⟨1, (conjugate_one X).symm⟩
+    {Z | ∃ g : G, Z = conjugate X g} ?_ ?_ ?_ (X := X) ⟨1, (OddStandard.SmallF3.Omega.sec5b517_conjugate_one X).symm⟩
   · rintro Z ⟨a, rfl⟩ g
-    exact ⟨a * g, conjugate_conjugate X a g⟩
+    exact ⟨a * g, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul X a g⟩
   · rintro Z ⟨a, rfl⟩
     exact InClassX.of_mulEquiv ((MulAut.conj a⁻¹).subgroupMap X) hXcl
   · rintro Z ⟨a, rfl⟩ N ⟨hNmax, hZN⟩
     have hN'max : IsMaximalTwoLocal (conjugate N a⁻¹) := by
       have h1 := isMaximalTwoLocal_map_conj hNmax a
-      rwa [← conjugate_inv_eq_map] at h1
+      rwa [← OddStandard.SmallF3.Omega.conjugate_inv_eq_map_conj] at h1
     have hXN' : (X : Set G) ⊆ conjugate N a⁻¹ := by
       intro x hx
       have h1 : a⁻¹ * x * a⁻¹⁻¹ ∈ conjugate X a := by
-        rw [mem_conjugate_iff]
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
         simpa [mul_assoc] using hx
-      exact mem_conjugate_iff.2 (hZN h1)
+      exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.2 (hZN h1)
     have hsub := h G hK hchar hKG X hX (conjugate N a⁻¹) ⟨hN'max, hXN'⟩
     have h2 := isSubnormal_subgroupOf_conjugate a hsub
-    rwa [conjugate_conjugate, inv_mul_cancel, conjugate_one] at h2
+    rwa [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, OddStandard.SmallF3.Omega.sec5b517_conjugate_one] at h2
 
 end CFSG.CGT.PushingUpLit.T2KR.P53

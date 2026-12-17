@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -27,9 +29,6 @@ theorem sl23_decomp : ∀ g : SL(2, ZMod 3), ∃ q : SL(2, ZMod 3), q ^ 4 = 1 �
 
 theorem sl23_cent : ∀ c : SL(2, ZMod 3), (∀ q : SL(2, ZMod 3), q ^ 4 = 1 → c * q = q * c) →
     c = 1 ∨ c = sl23m := by decide +kernel
-
-theorem sl23_card4 : (Finset.univ.filter fun g : SL(2, ZMod 3) => g ^ 4 = 1).card = 8 := by
-  decide +kernel
 
 theorem sl23_mu_comm : sl23m * sl23u = sl23u * sl23m := by decide +kernel
 
@@ -107,7 +106,7 @@ theorem mem_of_pow_four_eq_one {X : Type} [Group X] {A Q : Subgroup X} (e : A �
   have hfin : Finite Q := Nat.finite_of_card_ne_zero (by rw [hQc]; norm_num)
   intro a ha ha4
   set T : Finset (SL(2, ZMod 3)) := Finset.univ.filter fun g => g ^ 4 = 1 with hT
-  have hTc : T.card = 8 := sl23_card4
+  have hTc : T.card = 8 := Q3T6.q8_card_aux
   let f : Q → SL(2, ZMod 3) := fun q => e ⟨q, hQA q.2⟩
   have hfinj : Function.Injective f := by
     intro q₁ q₂ h

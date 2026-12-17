@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1CharCert
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HSCheck
 import all CFSG.Blueprint.NativeSporadic
+import Certificates.Kernel.LocalQT.Base.C4133
 
 public section
 
@@ -27,10 +28,10 @@ theorem hs_charPair :
   have hcard : Nat.card (J hsData) = 2 ^ 9 * 86625 := by
     rw [hcard0]; norm_num
   exact charPair_of_checks (n := hsData.n) (a hsData) (b hsData) (closure_ab hsData)
-    (by rw [ha, Array.toArray_toList]) (by rw [hb, Array.toArray_toList]) hs_progValid hsNT2 rfl
+    (by rw [ha, Array.toArray_toList]) (by rw [hb, Array.toArray_toList]) KD.LQT.C4133.valid hsNT2 rfl
     hs_qpOK hsEnum2.1 hsEnum2.2.1 hsEnum2.2.2 hs_enumOK hcard (by decide) hs_enum_size hsRl rfl
     hsGens2 rfl hsZ1 hsQc rfl rfl hs_bounds.1 hs_bounds.2.1 hs_bounds.2.2.1 hs_bounds.2.2.2.1
-    hs_gg hs_hh hs_normZ1 hs_normQc hs_notNormQc hs_notNormZ1 hs_wprogValid hsWNT rfl
+    hs_gg hs_hh hs_normZ1 hs_normQc hs_notNormQc hs_notNormZ1 KD.LQT.C4133.wvalid hsWNT rfl
     hs_bounds.2.2.2.2.1 hs_bounds.2.2.2.2.2 hs_wa hs_wb
 
 theorem twoExtensionFor_HS :

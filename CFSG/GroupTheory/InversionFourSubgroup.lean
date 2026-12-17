@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 import Mathlib.Algebra.Group.Subgroup.Even
 import Mathlib.Data.Fintype.Parity
+import CFSG.Mathlib.Algebra.Quandle
 
 set_option autoImplicit false
 
@@ -13,10 +14,6 @@ open Subgroup
 namespace CFSG
 
 universe u
-
-private theorem model_exponent :
-    ∀ x : (Multiplicative (ZMod 4) × Multiplicative (ZMod 4)), x ^ 4 = 1 := by
-  decide +kernel
 
 private theorem model_square_card :
     Nat.card ↥(Subgroup.square (Multiplicative (ZMod 4) × Multiplicative (ZMod 4))) = 4 := by
@@ -36,7 +33,7 @@ private theorem exponent_four_of_c4_prod_c4 {A : Type u} [Group A]
     ∀ a : A, a ^ 4 = 1 := by
   intro a
   apply e.injective
-  rw [map_pow, model_exponent (e a), map_one]
+  rw [map_pow, psi_four (e a), map_one]
 
 private theorem square_map_of_c4_prod_c4 {A : Type u} [CommGroup A]
     (e : A ≃* (Multiplicative (ZMod 4) × Multiplicative (ZMod 4))) :

@@ -8,19 +8,13 @@ namespace CFSG.RankThree.PartTwo.Sec6.BThreeCensus
 
 open Matrix
 
-theorem map_eq_one_of_isPerfect {Y A : Type*} [Group Y] [Group A] [IsMulCommutative A]
-    (hY : Group.IsPerfect Y) (f : Y →* A) (y : Y) : f y = 1 := by
-  have h := Group.Abelianization.commutator_le_ker f
-  rw [hY.commutator_eq_top] at h
-  exact h (Subgroup.mem_top y)
-
 variable {K : Type} [Field K] [Finite K]
 
 theorem eq_bot_of_isPerfect_of_glTwo
     (H : Subgroup (GL (Fin 2) K)) (hp : Group.IsPerfect H) (h3 : ¬ 3 ∣ Nat.card H) : H = ⊥ := by
   have hdet : ∀ h : H, ((h : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).det = 1 := by
     intro h
-    have h1 := map_eq_one_of_isPerfect hp (Matrix.GeneralLinearGroup.det.comp H.subtype) h
+    have h1 := LocalAnalysis.UniquenessCase.PartOne.Section8.K328.k328dpso_monoidHom_eq_one_of_isPerfect hp (Matrix.GeneralLinearGroup.det.comp H.subtype) h
     have h2 := congrArg Units.val h1
     simpa using h2
   let φ : H →* SpecialLinearGroup (Fin 2) K :=
@@ -53,7 +47,7 @@ theorem eq_bot_of_isPerfect_of_glTwo
   have : Group.IsSolvable H :=
     Group.isSolvable_of_ker_le_range ψ.ker.subtype ψ.rangeRestrict
       (by rw [MonoidHom.ker_rangeRestrict, Subgroup.range_subtype])
-  exact eq_bot_of_isPerfect_of_isSolvable hp this
+  exact Sec11.KS11Lie4Proof.eq_bot_of_isPerfect_of_isSolvable hp this
 
 theorem eq_one_of_finrank_le_two {E : Type*}
     [AddCommGroup E] [Module K E] [FiniteDimensional K E] (hE : Module.finrank K E ≤ 2)
@@ -68,7 +62,7 @@ theorem eq_one_of_finrank_le_two {E : Type*}
   · let b := Module.finBasisOfFinrankEq K E h
     let e : (Module.End K E)ˣ ≃* GL (Fin 1) K :=
       Units.mapEquiv (LinearMap.toMatrixAlgEquiv b).toMulEquiv
-    have h1 := map_eq_one_of_isPerfect hYp
+    have h1 := LocalAnalysis.UniquenessCase.PartOne.Section8.K328.k328dpso_monoidHom_eq_one_of_isPerfect hYp
       (Matrix.GeneralLinearGroup.det.comp (e.toMonoidHom.comp ρ)) y
     apply e.injective
     rw [map_one]
@@ -135,7 +129,7 @@ theorem mulVec_eq_of_mem_range_eigenProj {g : Matrix n n K} (hg : g ^ 3 = 1) {c 
     (hc : c ^ 3 = 1) {u : n → K} (hu : u ∈ LinearMap.range (Matrix.toLin' (eigenProj g c))) :
     g *ᵥ u = c ^ 2 • u := by
   obtain ⟨w, rfl⟩ := hu
-  rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, mul_eigenProj hg hc, Matrix.smul_mulVec]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, mul_eigenProj hg hc, Matrix.smul_mulVec]
 
 omit [Finite K] in
 theorem finrank_range_eigenProj_le_two_of_ne_smul_one {g : Matrix (Fin 3) (Fin 3) K}
@@ -151,13 +145,13 @@ theorem finrank_range_eigenProj_le_two_of_ne_smul_one {g : Matrix (Fin 3) (Fin 3
     omega
   have htop := Submodule.eq_top_of_finrank_eq h3
   apply hns (c ^ 2)
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro v
   have hv : v ∈ LinearMap.range (Matrix.toLin' (eigenProj g c)) := by
     rw [htop]
     exact Submodule.mem_top
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
   exact mulVec_eq_of_mem_range_eigenProj hg hc hv
 
 theorem eq_bot_of_commute_of_finrank_le_two (h3 : (3 : K) ≠ 0)
@@ -174,7 +168,7 @@ theorem eq_bot_of_commute_of_finrank_le_two (h3 : (3 : K) ≠ 0)
     have hinv : ∀ y ∈ Y, ∀ v ∈ E, Matrix.toLin' (y : Matrix n n K) v ∈ E := by
       rintro y hy _ ⟨w, rfl⟩
       refine ⟨(y : Matrix n n K) *ᵥ w, ?_⟩
-      simp only [Matrix.toLin'_apply, Matrix.mulVec_mulVec, commute_eigenProj (hYg y hy)]
+      simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, commute_eigenProj (hYg y hy)]
     let base : Y →* Module.End K E :=
       { toFun := fun y => (Matrix.toLin' ((y : GL n K) : Matrix n n K)).restrict (hinv y y.2)
         map_one' := by
@@ -187,12 +181,13 @@ theorem eq_bot_of_commute_of_finrank_le_two (h3 : (3 : K) ≠ 0)
     have h1 := eq_one_of_finrank_le_two (hdim c hc) hYp hY3 base.toHomUnits ⟨y, hy⟩
     have h2 := congrArg (fun u : (Module.End K E)ˣ =>
       ((u : Module.End K E) ⟨eigenProj g c *ᵥ v, v, rfl⟩ : n → K)) h1
+    simp only [MonoidHom.coe_toHomUnits] at h2
     simpa [base] using h2
   rw [eq_bot_iff]
   intro y hy
   rw [Subgroup.mem_bot]
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro v
   have hv : v = (3 : K)⁻¹ • (eigenProj g 1 *ᵥ v + eigenProj g ω *ᵥ v +
@@ -200,7 +195,8 @@ theorem eq_bot_of_commute_of_finrank_le_two (h3 : (3 : K) ≠ 0)
     rw [← Matrix.add_mulVec, ← Matrix.add_mulVec, eigenProj_add_add hω, Matrix.smul_mulVec,
       Matrix.one_mulVec, smul_smul, inv_mul_cancel₀ h3, one_smul]
   have hω6 : (ω ^ 2) ^ 3 = 1 := by rw [← pow_mul, mul_comm, pow_mul, hω3, one_pow]
-  rw [Matrix.toLin'_apply, Units.val_one, Matrix.toLin'_one, LinearMap.id_apply, hv,
+  rw [Matrix.mulVecLin_apply, Units.val_one, Matrix.mulVecLin_one, LinearMap.id_apply, hv,
+
     Matrix.mulVec_smul, Matrix.mulVec_add, Matrix.mulVec_add, hfix 1 (one_pow 3) y hy,
     hfix ω hω3 y hy, hfix (ω ^ 2) hω6 y hy]
 
@@ -261,13 +257,6 @@ theorem three_ne_zero_map {F : Type} [Field F] (φ : F →+* K) (h3 : (3 : F) �
   apply φ.injective
   rw [map_zero, map_ofNat]
   exact h
-
-omit [Finite K] in
-theorem three_ne_zero_of_charTwo [CharP K 2] : (3 : K) ≠ 0 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h31 : (3 : K) = 1 := by linear_combination h2
-  rw [h31]
-  exact one_ne_zero
 
 omit [Finite K] in
 theorem eq_smul_one_of_map_eq_smul_one {F : Type} [Field F] (φ : F →+* K)

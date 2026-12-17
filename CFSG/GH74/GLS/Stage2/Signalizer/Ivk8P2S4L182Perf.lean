@@ -130,7 +130,7 @@ theorem centralizes_of_trivial_on_centralizer {G : Type*} [Group G] {p : ℕ} [F
     by_contra hne
     have hlt : K.subgroupOf P < ⊤ := lt_top_iff_ne_top.2 hne
     have := hnc _ hlt
-    obtain ⟨y', hy'N, hy'K⟩ := IsConcreteLE.exists_of_lt this
+    obtain ⟨y', hy'N, hy'K⟩ := exists_mem_notMem_of_lt this
     apply hy'K
     refine hN y'.1 y'.2 fun k hk => ?_
     have hk' : (⟨k, hKP k hk⟩ : ↥P) ∈ K.subgroupOf P := hk

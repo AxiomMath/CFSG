@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZAction
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZAction629.LinearAlgebra
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZAction629.TwoGroups
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62xDefs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,25 +29,9 @@ theorem ccInv_conj_fix_zpowers {g u : K} (hgu : Commute g u) :
     _ = u ^ k := mul_inv_cancel_right _ _
 
 omit [Finite K] in
-theorem ccInv_mem_normalizer_zpowers {g u : K} (hgu : Commute g u) :
-    g ∈ normalizer ((zpowers u : Subgroup K) : Set K) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [ccInv_conj_fix_zpowers hgu x hx]
-    exact hx
-  · intro hx
-    have h1 := ccInv_conj_fix_zpowers hgu.inv_left _ hx
-    have h2 : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-    rw [h2] at h1
-    rw [h1]
-    exact hx
-
-omit [Finite K] in
 theorem ccInv_zpowers_le_normalizer {g u : K} (hgu : Commute g u) :
     zpowers g ≤ normalizer ((zpowers u : Subgroup K) : Set K) :=
-  Subgroup.zpowers_le.mpr (ccInv_mem_normalizer_zpowers hgu)
+  Subgroup.zpowers_le.mpr (keyRR_mem_normalizer_zpowers hgu)
 
 omit [Finite K] in
 theorem ccInv_centralizer_singleton_le {u : K} :
@@ -129,28 +117,11 @@ open scoped commutatorElement
 variable {K : Type} [Group K] [Finite K] {p d f : ℕ} {S F : Subgroup K} {z t : K}
 
 omit [Finite K] in
-theorem centerEq_mem_zpowers_cases {u y : K} (hu2 : u ^ 2 = 1) (hu1 : u ≠ 1) (hy : y ∈ zpowers u) :
-    y = 1 ∨ y = u := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hord : orderOf u = 2 := orderOf_eq_prime hu2 hu1
-  have hk : u ^ k = u ^ (k % (orderOf u : ℤ)) := (zpow_mod_orderOf u k).symm
-  rw [hk, hord]
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    simp [h0]
-  · right
-    simp [h1]
-
-omit [Finite K] in
 theorem centerEq_zpowers_comm {R : Subgroup K} {u y : K} (hu : ∀ r ∈ R, r * u = u * r)
     (hy : y ∈ zpowers u) : ∀ r ∈ R, r * y = y * r := by
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
   intro r hr
   exact (Commute.zpow_right (show Commute r u from hu r hr) k).eq
-
-omit [Finite K] in
-theorem centerEq_orderOf_two {u : K} (hu2 : u ^ 2 = 1) (hu1 : u ≠ 1) : orderOf u = 2 :=
-  orderOf_eq_prime hu2 hu1
 
 omit [Finite K] in
 theorem Setup.center_eq (h : Setup p d S z t) : smallRankCenter (RR S z) = zpowers t := by
@@ -179,7 +150,7 @@ theorem Setup.center_inv (h : Setup p d S z t) (hF : FData f F)
   have hyt : y ∈ zpowers t := by
     rw [← h.center_eq]
     exact hy
-  rcases centerEq_mem_zpowers_cases h.shape.t_sq h.shape.t_ne hyt with hy0 | hy0
+  rcases mem_zpowers_of_sq_one h.shape.t_sq h.shape.t_ne hyt with hy0 | hy0
   · exact absurd hy0 hy1
   · rw [hy0]
     exact inv_t h hF hNF hb a ha
@@ -216,39 +187,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {K : Type} [Group K] [Finite K] {p d f : ℕ} {S F : Subgroup K} {z t : K}
-
-omit [Finite K] in
-theorem fiveCard_comm_conj {i s a : K} (his : i * s = s * i) :
-    i * a * i⁻¹ * s = s * (i * a * i⁻¹) ↔ a * s = s * a := by
-  have hc : i⁻¹ * s * i = s := by
-    calc i⁻¹ * s * i = i⁻¹ * (s * i) := by group
-      _ = i⁻¹ * (i * s) := by rw [his]
-      _ = s := by group
-  constructor
-  · intro h
-    calc a * s = a * (i⁻¹ * s * i) := by rw [hc]
-      _ = i⁻¹ * (i * a * i⁻¹ * s) * i := by group
-      _ = i⁻¹ * (s * (i * a * i⁻¹)) * i := by rw [h]
-      _ = (i⁻¹ * s * i) * a := by group
-      _ = s * a := by rw [hc]
-  · intro h
-    calc i * a * i⁻¹ * s = i * a * (i⁻¹ * s * i) * i⁻¹ := by group
-      _ = i * (a * s) * i⁻¹ := by rw [hc]; group
-      _ = i * (s * a) * i⁻¹ := by rw [h]
-      _ = (i * s) * a * i⁻¹ := by group
-      _ = (s * i) * a * i⁻¹ := by rw [his]
-      _ = s * (i * a * i⁻¹) := by group
-
-omit [Finite K] in
-theorem fiveCard_normalizer_inf {i s : K} (hiN : i ∈ normalizer (F : Set K)) (his : i * s = s * i) :
-    i ∈ normalizer ((F ⊓ centralizer ({s} : Set K) : Subgroup K) : Set K) := by
-  rw [Subgroup.mem_set_normalizer_iff] at hiN ⊢
-  intro a
-  have hA := hiN a
-  have hC := fiveCard_comm_conj (a := a) his
-  simp only [SetLike.mem_coe, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff] at hA ⊢
-  rw [hA]
-  exact and_congr_right fun _ => hC.symm
 
 theorem fiveCard_fData_inf (hF : FData f F) {s : K}
     (h1 : 1 < Nat.card ↥(F ⊓ centralizer ({s} : Set K))) :
@@ -365,16 +303,6 @@ theorem fiveCyc_conj_iff {g a s : K} (hgs : g * s = s * g) :
   · intro h
     exact mul_left_cancel (mul_right_cancel h)
 
-omit [Finite K] in
-theorem fiveCyc_mem_normalizer_inf {s g : K} (hg : g ∈ normalizer (F : Set K))
-    (hgs : g * s = s * g) :
-    g ∈ normalizer ((F ⊓ centralizer ({s} : Set K) : Subgroup K) : Set K) := by
-  refine mem_normalizer_iff.mpr fun a => ?_
-  have hF' : a ∈ F ↔ g * a * g⁻¹ ∈ F := mem_normalizer_iff.mp hg a
-  have hC' : a * s = s * a ↔ g * a * g⁻¹ * s = s * (g * a * g⁻¹) := fiveCyc_conj_iff hgs
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
-  exact and_congr hF' hC'
-
 theorem fiveCyc_FData_inf {s : K} (hF : FData f F)
     (hcard : Nat.card ↥(F ⊓ centralizer ({s} : Set K)) = f ^ 2) :
     FData f (F ⊓ centralizer ({s} : Set K)) := by
@@ -385,13 +313,6 @@ theorem fiveCyc_FData_inf {s : K} (hF : FData f F)
     rw [hcard]
     have := hF.prime.two_le
     nlinarith
-
-omit [Finite K] in
-theorem fiveCyc_comm_conj {c i a : K} (hci : c * i = i * c) :
-    c * (i * a * i⁻¹) * c⁻¹ = i * (c * a * c⁻¹) * i⁻¹ := by
-  calc c * (i * a * i⁻¹) * c⁻¹ = (c * i) * a * (c * i)⁻¹ := by group
-    _ = (i * c) * a * (i * c)⁻¹ := by rw [hci]
-    _ = i * (c * a * c⁻¹) * i⁻¹ := by group
 
 omit [Finite K] in
 theorem fiveCyc_act {F₁ : Subgroup K} {r c : K} {n : ℕ} (hF : FData f F)

@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.D2Offenders
 public import CFSG.Quasithin.Background.A1bGroups
 public import CFSG.Quasithin.Background.A1cRank
 public import CFSG.GroupTheory.HyperplaneGeneration
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -15,10 +16,6 @@ open CFSG.Open CFSG.LieType.BorelTits
 open scoped commutatorElement
 
 variable {V : Type*} [CommGroup V]
-
-theorem fixV_sup (A B : Subgroup (MulAut V)) :
-    fixV (A ⊔ B) = fixV A ⊓ fixV B :=
-  CFSG.Quasithin.fixV_sup_eq_inf_fixV A B
 
 theorem le_fittingOf_of_normal [Finite V] {p : ℕ} [Fact p.Prime] {X P : Subgroup (MulAut V)}
     (hPX : P ≤ X) (hP : IsPGroup p P) (hn : ∀ x ∈ X, ∀ g ∈ P, x * g * x⁻¹ ∈ P) :
@@ -66,18 +63,6 @@ theorem false_of_inverted_commute {G : Type*} [Group G] {p : ℕ} [Fact p.Prime]
     exact mul_eq_one_iff_eq_inv.mpr hinv
   have h3 : p ∣ 2 := hord ▸ orderOf_dvd_of_pow_eq_one h2
   exact hp ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).mp h3)
-
-theorem zpow_involution {G : Type*} [Group G] {t : G} (ht2 : t ^ 2 = 1) (k : ℤ) :
-    t ^ k = 1 ∨ t ^ k = t := by
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    have : k = 2 * (k / 2) := by omega
-    rw [this, zpow_mul]
-    simp [ht2]
-  · right
-    have : k = 2 * (k / 2) + 1 := by omega
-    rw [this, zpow_add, zpow_mul]
-    simp [ht2]
 
 section Core
 
@@ -185,7 +170,7 @@ theorem core_involution (hV : ∀ v : V, v ^ 2 = 1) {X : Subgroup (MulAut V)} {t
       rw [hzz] at h3
       have hfix : fixV Y ≤ fixV (Subgroup.zpowers t) := commSub_eq_bot_iff.mp h3.2.1
       have hfixY : fixV (Y ⊔ Subgroup.zpowers t) = fixV Y := by
-        rw [fixV_sup]
+        rw [RankThree.S4Free.Stell.fixV_sup_eq_inf]
         exact inf_eq_left.mpr hfix
       rw [hfixY]
       exact Xk_decomp hV hY
@@ -324,7 +309,7 @@ theorem D2_13_cyclic (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)} {r 
     intro y hy a ha
     rw [← hAt] at ha
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-    rcases zpow_involution ht2 k with h | h
+    rcases zpow_sq_eq ht2 k with h | h
     · rw [h]
       simp only [commutatorElement_def, mul_one, mul_inv_cancel, inv_one]
       exact Y.one_mem
@@ -350,20 +335,6 @@ theorem D2_13_cyclic (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)} {r 
 end Cyclic
 
 section Restrict
-
-theorem mem_stabSub_fixV_of_commute {B : Subgroup (MulAut V)} {g : MulAut V}
-    (h : ∀ b ∈ B, b * g = g * b) : g ∈ stabSub (fixV B) := by
-  intro u
-  have key : ∀ b ∈ B, b (g u) = g (b u) := fun b hb => by
-    have := congrArg (fun φ : MulAut V => φ u) (h b hb)
-    simpa using this
-  constructor
-  · intro hu b hb
-    have h1 : b (g u) = g u := hu b hb
-    rw [key b hb] at h1
-    exact g.injective h1
-  · intro hu b hb
-    rw [key b hb, hu b hb]
 
 theorem isPGroup_autSub {p : ℕ} {Q : Subgroup (MulAut V)} {U : Subgroup V} (hQ : IsPGroup p Q) :
     IsPGroup p (autSub Q U) := by
@@ -637,7 +608,7 @@ theorem D2_13_hyperplane (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)}
         hA'eq ▸ mem_autSub.mpr ⟨⟨a, has⟩, ha, rfl⟩
       obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp haA'
       have hdP : resHom U ⟨⁅z, a⁆, hcs⟩ ∈ P' := mem_autSub.mpr ⟨⟨⁅z, a⁆, hcs⟩, hcQ, rfl⟩
-      rcases zpow_involution ht'2 k with h | h
+      rcases zpow_sq_eq ht'2 k with h | h
       · rw [hres, ← hk, h, commutatorElement_one_right]
         exact Y.one_mem
       · apply hYall _ hdP
@@ -679,8 +650,8 @@ theorem D2_13_hyperplane (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)}
   have hmapcomm : (commV Y).map U.subtype = commSub U D := by
     rw [← hD'Yeq, commV_eq_commSub, map_commSub_autSub hDs ⊤, hU']
   have hmapfix : (fixV (Y ⊔ Subgroup.zpowers t')).map U.subtype = fixV (D ⊔ A) := by
-    rw [← hD'Yeq, ← hA'eq, fixV_sup, Subgroup.map_inf _ _ U.subtype U.subtype_injective,
-      map_subtype_fixV_autSub hDs, map_subtype_fixV_autSub hAs, fixV_sup]
+    rw [← hD'Yeq, ← hA'eq, RankThree.S4Free.Stell.fixV_sup_eq_inf, Subgroup.map_inf _ _ U.subtype U.subtype_injective,
+      map_subtype_fixV_autSub hDs, map_subtype_fixV_autSub hAs, RankThree.S4Free.Stell.fixV_sup_eq_inf]
     ext x
     simp only [Subgroup.mem_inf]
     constructor

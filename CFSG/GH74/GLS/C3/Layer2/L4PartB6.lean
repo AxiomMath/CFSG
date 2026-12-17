@@ -58,12 +58,6 @@ theorem exists_perm (b : Fin 4 → C) (hbinj : Function.Injective b)
 
 end Perm
 
-theorem exists_sylow_eq_of_isSylowOf_top {H : Type*} [Group H] [Finite H] {P : Subgroup H}
-    (h : CFSG.ABGLocalTools.IsSylowOf 2 P ⊤) : ∃ Q : Sylow 2 H, (Q : Subgroup H) = P := by
-  rw [CFSG.ABGLocalTools.isSylowOf_iff, Subgroup.relIndex_top_right] at h
-  obtain ⟨-, hpg, hidx⟩ := h
-  exact ⟨hpg.toSylow hidx, IsPGroup.toSylow_coe hpg hidx⟩
-
 variable {C : Type*} [Group C] [Finite C]
 
 theorem card_of_classes (v x : C) (E : Subgroup C)

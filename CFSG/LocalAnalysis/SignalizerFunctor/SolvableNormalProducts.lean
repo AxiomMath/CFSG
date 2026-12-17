@@ -3,6 +3,7 @@ module
 public import CFSG.Mathlib.GroupTheory.Basic
 public import CFSG.LocalAnalysis.SignalizerFunctor.NormalProduct
 public import CFSG.LocalAnalysis.SignalizerFunctor.HallTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 

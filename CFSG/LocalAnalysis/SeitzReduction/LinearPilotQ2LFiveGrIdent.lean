@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotGlobalNormalModel
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourNormalIso
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveCKind
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotSiegelParamCore
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -65,9 +67,9 @@ theorem facts_of_lieModel_four_four_of_fieldAut {K : Type} [Field K] (hK : Nat.c
       have h1 : x⁻¹ * (x * s) = s := by group
       rw [← h1]
       exact mul_mem (inv_mem hxK) (hLK h)
-  obtain ⟨F, _, _, hF, ⟨ψ₀⟩⟩ := exists_projectiveSL_equiv_of_lieModel_PSL hKm
+  obtain ⟨F, _, _, hF, ⟨ψ₀⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hKm
   have hF4 : Nat.card F = 4 := by rw [hF]; norm_num
-  have : CharP F 2 := SeitzQ2.charTwo_of_natCard_eq_two_pow hF
+  have : CharP F 2 := charTwo_of_natCard_eq_two_pow hF
   have hK1 : Nat.card K = 2 ^ 1 := by rw [pow_one]; exact hK
   obtain ⟨ι, σ, hσ1, hσσ, hfix⟩ := exists_subfield_involution (le_refl 1) hK1 hF
   have hσι : ∀ a, σ (ι a) = ι a := fun a => (hfix _).2 ⟨a, rfl⟩
@@ -87,7 +89,7 @@ theorem facts_of_lieModel_four_four_of_fieldAut {K : Type} [Field K] (hK : Nat.c
     refine le_antisymm (fun x hx => hfixL x (mem_inf.1 hx).1 (mem_inf.1 hx).2) ?_
     exact fun x hx => mem_inf.2 ⟨hLK hx, hLs hx⟩
   have hfixq : CFSG.Open.IsQuasisimple (fixedSubgroup θ) :=
-    F4Pilot.isQuasisimple_open_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       ((MulEquiv.subgroupCongr hfixeq).symm.trans
         (equivMapOfInjective _ Ks.subtype Ks.subtype_injective).symm) hLq
   have htop : ε.range.subgroupOf (fixedSubgroup θ) = ⊤ := by
@@ -99,7 +101,7 @@ theorem facts_of_lieModel_four_four_of_fieldAut {K : Type} [Field K] (hK : Nat.c
   have hcomp : IsComponent (ε.range.subgroupOf (fixedSubgroup θ)) := by
     rw [htop, CFSG.isComponent_iff_open]
     exact ⟨le_rfl, CFSG.Open.IsSubnormal.refl _,
-      F4Pilot.isQuasisimple_open_of_mulEquiv Subgroup.topEquiv.symm hfixq⟩
+      RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv Subgroup.topEquiv.symm hfixq⟩
   obtain ⟨ψ, hψε, hψθ⟩ := exists_mulEquiv_projMap_eq_of_isComponent (n := 4) (by norm_num)
     (f := 1) le_rfl hK1 ι hσ1 hσσ hfix ψ₀ hθ ε hεinj hεθ hcomp
   refine ⟨?_, ?_⟩

@@ -8,22 +8,21 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Monster.Code.Weights
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.JonesParshallNatural
 public import CFSG.Quasithin.Background.Module
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -34,15 +33,6 @@ namespace CFSG.Quasithin.B45L5
 open Matrix CFSG.Quasithin.JonesParshall CFSG.Quasithin.JonesParshall.Curtis
 
 local notation "𝕄" => Matrix (Fin 5) (Fin 5) (ZMod 2)
-
-theorem det_of_isLoU {M : 𝕄} (h : IsLoU M) : M.det = 1 := by
-  rw [Matrix.det_of_isLowerTriangular M fun i j hij =>
-    (h i j).1 (OrderDual.toDual_lt_toDual.mp hij)]
-  exact Finset.prod_eq_one fun i _ => (h i i).2 rfl
-
-theorem det_of_isUpU {M : 𝕄} (h : IsUpU M) : M.det = 1 := by
-  rw [Matrix.det_of_isUpperTriangular (M := M) fun i j hij => (h i j).1 hij]
-  exact Finset.prod_eq_one fun i _ => (h i i).2 rfl
 
 @[expose] def cellVal (J : Fin 4 → Bool) (k : Fin 120) : ZMod 2 :=
   if (canW k).all J then 1 else 0
@@ -56,8 +46,8 @@ theorem form_val
     (hJ : ∀ s, Th ρ s y = 0 ↔ J s = true) {g : G5} {gb : BM} (hg : (g : 𝕄) = toMat gb)
     {d : BM × Fin 120 × BM} (hd1 : IsLoU (toMat d.1)) (hd2 : IsUpU (toMat d.2.2))
     (hd : gb = bmul d.1 (bmul (bword (canW d.2.1)) d.2.2)) : f (ρ g y) = cellVal J d.2.1 := by
-  let q : G5 := ⟨toMat d.1, det_of_isLoU hd1⟩
-  let u : G5 := ⟨toMat d.2.2, det_of_isUpU hd2⟩
+  let q : G5 := ⟨toMat d.1, CFSG.Quasithin.JonesParshall.Curtis.det_of_loU hd1⟩
+  let u : G5 := ⟨toMat d.2.2, CFSG.Quasithin.JonesParshall.Curtis.det_of_upU hd2⟩
   have hq : q ∈ Lgrp := hd1
   have hu : u ∈ Ugrp := hd2
   have e : g = q * wE d.2.1 * u := by

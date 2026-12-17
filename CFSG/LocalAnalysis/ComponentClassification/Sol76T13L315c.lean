@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76T13L315a
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,16 +12,6 @@ open CFSG Subgroup CFSG.ComponentClassification.FooteLit CFSG.ComponentClassific
   CFSG.ComponentClassification.UnbalancedLayer
 
 variable {G : Type} [Group G] [Finite G] {𝒜 : Thm13Ambient}
-
-omit [Finite G] in
-theorem conjClosure_le_self {T L : Subgroup G} (hTL : T ≤ L) : conjClosure T L ≤ L := by
-  rw [conjClosure_eq_iSup]
-  refine iSup₂_le fun l hl => ?_
-  have h1 : L.map (MulAut.conj l⁻¹).toMonoidHom = L :=
-    mem_normalizer_iff_map_conj_eq.mp (le_normalizer (inv_mem hl))
-  calc conjugate T l = T.map (MulAut.conj l⁻¹).toMonoidHom := rfl
-    _ ≤ L.map (MulAut.conj l⁻¹).toMonoidHom := map_mono hTL
-    _ = L := h1
 
 omit [Finite G] in
 theorem isSubnormal_subgroupOf_of_le_normalizer {A B C : Subgroup G} (hAB : A ≤ B)
@@ -43,7 +35,7 @@ theorem le_of_le_normalizer_of_commutator_ne_bot {X Y : Subgroup G} (hYq : IsQua
     · simpa using (mem_normalizer_iff.mp (hYX y.2) i).mp hiX
     · exact mul_mem (mul_mem y.2 hiY) (inv_mem y.2)⟩
   have hcomm : ⁅X, Y⁆ ≤ I := commutator_le_inf_of_le_normalizer hXY hYX
-  rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hYq
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hYq
       hIn.isSubnormal with htop | hcen
   · intro y hy
     have : (⟨y, hy⟩ : ↥Y) ∈ I.subgroupOf Y := by rw [htop]; trivial
@@ -122,7 +114,7 @@ theorem oddCoreIn_le_centralizer_of_mem_centralizer (hm : Lemma32FullFor 𝒜)
         (isTwoComponentIn_of_le hL.1 hLD (solomonKStarOf_le N))).trans hOD).trans
           (centralizer_le hLD)
   have hperf : ∀ {L : Subgroup G}, L ∈ kStarComponents N → Group.IsPerfect ↥L := fun {L} hL =>
-    Subgroup.isPerfect_iff.mpr (UnbalancedCorr.commutator_eq_of_isPComponent hL.1.1 hL.1.2)
+    Subgroup.isPerfect_iff.mpr (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hL.1.1 hL.1.2)
   have hres : ∀ {L : Subgroup G}, L ∈ kStarComponents N → oddResidualIn L = L := fun {L} hL => by
     have hLq := isQuasisimple_quotient_of_isPComponent hL.1.1 hL.1.2
     obtain ⟨-, h, -, -⟩ := cover_facts hLq le_rfl (sup_eq_left.mpr (map_subtype_le _))
@@ -159,7 +151,7 @@ theorem oddCoreIn_le_centralizer_of_mem_centralizer (hm : Lemma32FullFor 𝒜)
       rw [h, orderOf_one] at hu2
       norm_num at hu2
     have h := hb G hG N hN L hL L' hL' hLL' E hEL hE hE4 (zpowers u) hV
-      (isElemAbelian_zpowers hu2') hV1 e heE he1
+      (Quasithin.isElemAbelian_zpowers151b hu2') hV1 e heE he1
     have hCu : centralizer ((zpowers u : Subgroup G) : Set G) = centralizer ({u} : Set G) := by
       rw [zpowers_eq_closure, centralizer_closure]
     exact ⟨h.1, hCu ▸ h.2⟩
@@ -175,7 +167,7 @@ theorem oddCoreIn_le_centralizer_of_mem_centralizer (hm : Lemma32FullFor 𝒜)
     have hL'q := isQuasisimple_quotient_of_isPComponent hL'.1.1 hL'.1.2
     refine le_of_forall_involution le_rfl (sup_eq_left.mpr (map_subtype_le _)) (hres hL') hL'q
       (exists_noncentral_involution_coreQuot hq hKP hL'.1 hL'.2)
-      (le_normalizer_centralizer (hL'C.trans (le_normalizer_oddCoreIn _))) fun u huL' hu2 => ?_
+      (le_normalizer_centralizer_of_le (hL'C.trans (le_normalizer_oddCoreIn _))) fun u huL' hu2 => ?_
     have h := (hb315 hL hL' hLL' hEL hE hE4 hcomm heE he1 u huL' hu2).1
     have h1 := commutator_eq_bot_iff_le_centralizer.mp h
     rw [← le_centralizer_iff] at h1
@@ -217,7 +209,7 @@ theorem oddCoreIn_le_centralizer_of_mem_centralizer (hm : Lemma32FullFor 𝒜)
   ·
     rw [hMK] at hJM
     have hKq := isQuasisimple_of_mem_kStarComponents_of_le hOD hK
-    have hKperf : ⁅K, K⁆ = K := UnbalancedCorr.commutator_eq_of_isPComponent hK.1.1 hK.1.2
+    have hKperf : ⁅K, K⁆ = K := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK.1.1 hK.1.2
     have hequiv := solomonEquiv_of_not_le_coreActionKernel hv2 hJ hJs.1 hJCv hJLv hK2 hJM
     obtain ⟨e⟩ := nonempty_fusionZStar_equiv_of_reflTransGen hequiv.2
     have hZK : Open.fusionZStar ↥K = center ↥K := by
@@ -236,7 +228,7 @@ theorem oddCoreIn_le_centralizer_of_mem_centralizer (hm : Lemma32FullFor 𝒜)
     have hJq' : IsQuasisimple (↥J ⧸ pPrimeCore 2 ↥J) :=
       isQuasisimple_quotient_of_isPComponent hJ.1 hJ.2
     have hJperf : Group.IsPerfect ↥J :=
-      Subgroup.isPerfect_iff.mpr (UnbalancedCorr.commutator_eq_of_isPComponent hJ.1 hJ.2)
+      Subgroup.isPerfect_iff.mpr (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJ.1 hJ.2)
     have hKb : K ≤ Cb :=
       le_centralizer_of_le_sup_centralizer hKperf hbK hJKC hJ.1 hJperf hJq' hJm hcard
     have hKL : K ≤ twoLayerIn Cb := by
@@ -312,7 +304,7 @@ theorem lemma315cInputFor_of_315b (hm : Lemma32FullFor 𝒜) (hq : QuasisimpleTw
   have hOJ := oddCoreIn_le_centralizer_of_mem_centralizer hm hq (h𝒜 G hG) hb hG hN hOD hK hbK hb2
     hJ.1 hJ.2
   have hperf : Group.IsPerfect ↥J :=
-    Subgroup.isPerfect_iff.mpr (UnbalancedCorr.commutator_eq_of_isPComponent hJ.1.1 hJ.1.2)
+    Subgroup.isPerfect_iff.mpr (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJ.1.1 hJ.1.2)
   have hDJ : D ≤ normalizer (J : Set G) :=
     (solomonKStarOf_le_twoLayerIn Cb).trans (FooteLit.twoLayerIn_le_normalizer hJ.1.1 hJ.1.2)
   have hJO : J ≤ normalizer (oddCoreIn D : Set G) := hJD.trans (le_normalizer_oddCoreIn D)

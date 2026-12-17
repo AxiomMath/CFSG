@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.F918C11
 public import CFSG.GroupTheory.PRankCoprimeQuotient
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

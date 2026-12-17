@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A5W1620Tb
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5W1622r
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -142,7 +143,7 @@ theorem Lv_le_of_rankTwo_F4
     have hU := SBd8.trioIsPSU33 h2
     have hZ := SBc11.center_eq_bot_of_list (Or.inr (Or.inr hU))
     exact S.Lv_le_of_exclusion_F4 h1222 h517 hF318 h36 h37 h38 hF hK hYz hT hq (hKF.u33 _ hU)
-      (quotCenterEquivOfEqBot hZ) (Or.inr (Or.inr (SBc11.card_of_isPSU_three_three hU)))
+      (quotCenterEquivOfEqBot hZ) (Or.inr (Or.inr (Vol2.Ch11.SecA.card_of_isPSU_three hU)))
   ·
     obtain ⟨-, -, ⟨e6⟩⟩ := hh
     exact S.Lv_le_of_exclusion_F4 h1222 h517 hF318 h36 h37 h38 hF hK hYz hT hq hKF.alt6 e6

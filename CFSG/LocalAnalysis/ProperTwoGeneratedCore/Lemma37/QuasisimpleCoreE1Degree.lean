@@ -63,7 +63,7 @@ theorem card_modEq_one_of_dvd_card_orbit {G α : Type*} [Group G] [MulAction G �
     rw [horbit, Nat.card_unique]
   have h2 : k ∣ ∑ ω ∈ Finset.univ.erase a', Nat.card ω.orbit := by
     refine Finset.dvd_sum fun ω hω => ?_
-    induction ω using Quotient.inductionOn' with
+    induction ω using Quotient.inductionOn with
     | h b =>
       rw [MulAction.orbitRel.Quotient.orbit_mk]
       exact hk b fun hb => (Finset.mem_erase.mp hω).1 (by rw [hb])

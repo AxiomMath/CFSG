@@ -12,69 +12,12 @@ open scoped commutatorElement Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem s15_Infra_vtil_sq_eq_one (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V)
-    (w : Vtil V₀ V hV) : w ^ 2 = 1 := by
-  induction w using QuotientGroup.induction_on with
-  | H x =>
-    rw [← QuotientGroup.mk_pow, IntMod.sq_eq_one, QuotientGroup.mk_one]
-
-theorem s15_Infra_v1Sub_le {D : Data G} {V₀ V L : Subgroup G} (h : Hyp125 D V₀ V)
-    (hV : IsElemAbelian 2 V) : v1Sub D.M V₀ V hV L ≤ V := by
-  by_cases h0 : V₀ = ⊥
-  · rw [v1Sub_of_eq_bot D.M V₀ V hV L h0]
-    refine iSup_le fun m => ?_
-    intro x hx
-    rw [mem_conjSubgroup_iff] at hx
-    have hxW : (m : G) * x * (m : G)⁻¹ ∈ wSub V₀ V hV L := hx.1
-    have hxV : (m : G) * x * (m : G)⁻¹ ∈ V := preTil_le V₀ V hV _ hxW
-    have hm : (m : G) ∈ normalizer (V : Set G) := h.pairFacts.le_normalizer m.2
-    exact (Subgroup.mem_normalizer_iff.1 hm x).2 hxV
-  · rw [v1Sub_of_ne_bot D.M V₀ V hV L h0]
-    exact h.pairFacts.le
-
-omit [Finite G] in
 theorem s15_Infra_le_v1Sub (M V₀ V : Subgroup G) (hV : IsElemAbelian 2 V) (L : Subgroup G) :
     V₀ ≤ v1Sub M V₀ V hV L := by
   by_cases h0 : V₀ = ⊥
   · rw [h0]
     exact bot_le
   · rw [v1Sub_of_ne_bot M V₀ V hV L h0]
-
-theorem s15_Infra_le_normalizer_v1Sub {D : Data G} {V₀ V L : Subgroup G} (h : Hyp125 D V₀ V)
-    (hV : IsElemAbelian 2 V) : D.M ≤ normalizer (v1Sub D.M V₀ V hV L : Set G) := by
-  by_cases h0 : V₀ = ⊥
-  · set X : Subgroup G := wSub V₀ V hV L ⊓ centralizer (L : Set G) with hX
-    have hV₁ : v1Sub D.M V₀ V hV L = ⨆ m : ↥D.M, conjSubgroup X (m : G) :=
-      v1Sub_of_eq_bot D.M V₀ V hV L h0
-    have hmain : ∀ x ∈ D.M, conjSubgroup (v1Sub D.M V₀ V hV L) x ≤ v1Sub D.M V₀ V hV L := by
-      intro x hx
-      rw [hV₁]
-      have hmap : conjSubgroup (⨆ m : ↥D.M, conjSubgroup X (m : G)) x =
-          ⨆ m : ↥D.M, conjSubgroup (conjSubgroup X (m : G)) x := by
-        simpa only [conjSubgroup] using
-          (Subgroup.map_iSup (G := G) (N := G)
-            (f := (MulAut.conj x⁻¹ : MulAut G).toMonoidHom)
-            (s := fun m : ↥D.M => conjSubgroup X (m : G)))
-      rw [hmap]
-      refine iSup_le fun m => ?_
-      rw [conjSubgroup_conjSubgroup]
-      exact le_iSup (fun m' : ↥D.M => conjSubgroup X (m' : G)) ⟨(m : G) * x, D.M.mul_mem m.2 hx⟩
-    intro x hx
-    rw [Subgroup.mem_normalizer_iff]
-    have h1 : conjSubgroup (v1Sub D.M V₀ V hV L) x ≤ v1Sub D.M V₀ V hV L := hmain x hx
-    have h2 : conjSubgroup (v1Sub D.M V₀ V hV L) x⁻¹ ≤ v1Sub D.M V₀ V hV L :=
-      hmain x⁻¹ (D.M.inv_mem hx)
-    have h3 : conjSubgroup (conjSubgroup (v1Sub D.M V₀ V hV L) x⁻¹) x ≤
-        conjSubgroup (v1Sub D.M V₀ V hV L) x := Subgroup.map_mono h2
-    have h4 : v1Sub D.M V₀ V hV L ≤ conjSubgroup (v1Sub D.M V₀ V hV L) x := by
-      rw [conjSubgroup_conjSubgroup, inv_mul_cancel, conjSubgroup_one] at h3
-      exact h3
-    have hEq : conjSubgroup (v1Sub D.M V₀ V hV L) x = v1Sub D.M V₀ V hV L :=
-      le_antisymm h1 h4
-    intro h
-    rw [← mem_conjSubgroup_iff, hEq]
-  · rw [v1Sub_of_ne_bot D.M V₀ V hV L h0]
-    exact h.pairFacts.le_normalizer₀
 
 theorem s15_Infra_mSub_eq_rk_imgTil_add (V₀ V U : Subgroup G) (hV : IsElemAbelian 2 V)
     (hU : U ≤ V) : mSub U = rk ↥(imgTil V₀ V hV U) + mSub (U ⊓ V₀) := by
@@ -108,29 +51,6 @@ theorem s15_Infra_imgTil_top (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V) :
     rw [mem_intSub]
     exact ⟨fun _ => trivial, fun _ => x.val_mem⟩
   rw [imgTil, h, Subgroup.map_top_of_surjective (mkTil V₀ V hV) (mkTil_surjective V₀ V hV)]
-
-omit [Finite G] in
-theorem s15_Infra_imgTil_sup_left {V₀ V U : Subgroup G} (hV : IsElemAbelian 2 V) (hU : U ≤ V)
-    (hV₀ : V₀ ≤ V) : imgTil V₀ V hV (U ⊔ V₀) = imgTil V₀ V hV U := by
-  have hsup : intSub V hV (U ⊔ V₀) = intSub V hV U ⊔ modNull V₀ V hV := by
-    unfold intSub modNull
-    exact Subgroup.subgroupOf_sup hU hV₀
-  refine le_antisymm ?_ ?_
-  · intro q hq
-    rw [mem_imgTil] at hq ⊢
-    obtain ⟨x, hx, rfl⟩ := hq
-    have hx' : x ∈ intSub V hV (U ⊔ V₀) := (mem_intSub V hV (U ⊔ V₀) x).2 hx
-    rw [hsup] at hx'
-    obtain ⟨y, hy, z, hz, hyz⟩ := Subgroup.mem_sup.1 hx'
-    refine ⟨y, (mem_intSub V hV U y).1 hy, ?_⟩
-    have hz1 : mkTil V₀ V hV z = 1 := by
-      rw [← map_one (mkTil V₀ V hV), mkTil_eq_iff]
-      simpa using (mem_modNull V₀ V hV z).1 hz
-    rw [← hyz, map_mul, hz1, mul_one]
-  · intro q hq
-    rw [mem_imgTil] at hq ⊢
-    obtain ⟨x, hx, rfl⟩ := hq
-    exact ⟨x, (le_sup_left : U ≤ U ⊔ V₀) hx, rfl⟩
 
 omit [Finite G] in
 theorem s15_Infra_barSub_conjSubgroup (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V) {m : G}
@@ -177,26 +97,6 @@ theorem s15_Infra_barSub_conjSubgroup (V₀ V : Subgroup G) (hV : IsElemAbelian 
       have hg' : (⟨m⁻¹ * (g : G) * m, hgs⟩ : stabTil V₀ V) =
           ⟨m, hm⟩⁻¹ * g * ⟨m, hm⟩ := rfl
       rw [hg']
-
-theorem s15_Infra_commSub_top_map_conj {W : Type*} [CommGroup W]
-    (X : Subgroup (MulAut W)) (α : MulAut W) :
-    commSub ⊤ (X.map (MulAut.conj α).toMonoidHom) = (commSub ⊤ X).map α.toMonoidHom := by
-  unfold commSub
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext c
-  constructor
-  · rintro ⟨x, hx, w, -, rfl⟩
-    obtain ⟨x₀, hx₀, rfl⟩ := hx
-    refine ⟨x₀ (α⁻¹ w) * (α⁻¹ w)⁻¹, ⟨x₀, hx₀, α⁻¹ w, trivial, rfl⟩, ?_⟩
-    change α (x₀ (α⁻¹ w) * (α⁻¹ w)⁻¹) = (MulAut.conj α x₀) w * w⁻¹
-    simp only [MulAut.conj_apply, MulAut.mul_apply, MulAut.apply_inv_self, map_mul, map_inv]
-  · rintro ⟨s, hs, rfl⟩
-    obtain ⟨x₀, hx₀, v, -, rfl⟩ := hs
-    refine ⟨MulAut.conj α x₀, ⟨x₀, hx₀, rfl⟩, α v, trivial, ?_⟩
-    change (MulAut.conj α x₀) (α v) * (α v)⁻¹ = α (x₀ v * v⁻¹)
-    simp only [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply_self,
-      map_mul, map_inv]
 
 omit [Finite G] in
 theorem s15_Infra_wTil_conjSubgroup (V₀ V L : Subgroup G) (hV : IsElemAbelian 2 V) {m : G}
@@ -284,7 +184,7 @@ theorem s15_Infra_imgTil_conjSubgroup (V₀ V U : Subgroup G) (hV : IsElemAbelia
 theorem s15_Infra_conjSubgroup_v1Sub {D : Data G} {V₀ V L : Subgroup G} (h : Hyp125 D V₀ V)
     (hV : IsElemAbelian 2 V) {m : G} (hm : m ∈ D.M) :
     conjSubgroup (v1Sub D.M V₀ V hV L) m = v1Sub D.M V₀ V hV L :=
-  conjSubgroup_eq_iff_mem_normalizer.mpr (s15_Infra_le_normalizer_v1Sub h hV hm)
+  conjSubgroup_eq_iff_mem_normalizer.mpr (s15_LP_le_normalizer_v1Sub h hV hm)
 
 theorem s15_Infra_v1Sub_eq_iSup {D : Data G} {V₀ V L : Subgroup G} (h : Hyp125 D V₀ V)
     (hV : IsElemAbelian 2 V) (h0 : V₀ = ⊥) :
@@ -460,11 +360,11 @@ theorem mSub_wSub_sup_v1Sub (D : Data G) {V₀ V L : Subgroup G} (h : Hyp125 D V
     mSub (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) =
       gamma15 D.M V₀ V hV L + mSub (v1Sub D.M V₀ V hV L) := by
   have hle : wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L ≤ V :=
-    sup_le (preTil_le V₀ V hV _) (s15_Infra_v1Sub_le h hV)
+    sup_le (preTil_le V₀ V hV _) (s15_LP_v1Sub_le h hV)
   rw [s15_Infra_mSub_eq_rk_imgTil_add (v1Sub D.M V₀ V hV L) V _ hV hle,
     inf_eq_right.mpr le_sup_right,
-    s15_Infra_imgTil_sup_left (V₀ := v1Sub D.M V₀ V hV L) (U := wSub V₀ V hV L) hV
-      (preTil_le V₀ V hV _) (s15_Infra_v1Sub_le h hV)]
+    WeakClosure81.imgTil_sup_V₀ (V₀ := v1Sub D.M V₀ V hV L) (N := wSub V₀ V hV L) hV
+      (preTil_le V₀ V hV _) (s15_LP_v1Sub_le h hV)]
   rfl
 
 theorem mSub_wSub (D : Data G) {V₀ V L : Subgroup G} (_h : Hyp125 D V₀ V)
@@ -473,5 +373,42 @@ theorem mSub_wSub (D : Data G) {V₀ V L : Subgroup G} (_h : Hyp125 D V₀ V)
   rw [s15_Infra_mSub_eq_rk_imgTil_add (v1Sub D.M V₀ V hV L) V (wSub V₀ V hV L) hV
     (preTil_le V₀ V hV _), inf_comm]
   rfl
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {D : Data G} {V₀ : Subgroup G} {V : Subgroup G} {L : Subgroup G}
+
+public theorem s15_Three_M_le_stabTil_star (h : Hyp151 D V₀ V L) :
+    D.M ≤ stabTil (v1Sub D.M V₀ V h.isElemAbelian L) V :=
+  le_stabTil h.hyp125.pairFacts.le_normalizer
+    (s15_LP_le_normalizer_v1Sub h.hyp125 h.isElemAbelian)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+variable {G : Type} [Group G] [Finite G]
+
+public theorem s16n9b_exists_conj_eq {D : Data G} {V₀ V L : Subgroup G} (_h : Hyp151 D V₀ V L)
+    (hV : IsElemAbelian 2 V) {φ : MulAut (Vtil V₀ V hV)} (hφ : φ ∈ Mbar D.M V₀ V hV) :
+    ∃ m : G, m ∈ D.M ∧ barSub V₀ V hV (conjSubgroup L m) =
+      (barSub V₀ V hV L).map (MulAut.conj φ).toMonoidHom := by
+  obtain ⟨g, hgM, hgφ⟩ := (mem_barSub V₀ V hV D.M φ).1 hφ
+  have hgm : (g : G)⁻¹ ∈ stabTil V₀ V := (stabTil _ _).inv_mem g.2
+  have hgt : actTil V₀ V hV ⟨(g : G)⁻¹, hgm⟩ = (actTil V₀ V hV g)⁻¹ := by
+    rw [show (⟨(g : G)⁻¹, hgm⟩ : stabTil V₀ V) = ⟨g, g.2⟩⁻¹ from rfl, map_inv]
+  refine ⟨(g : G)⁻¹, D.M.inv_mem hgM, ?_⟩
+  rw [← hgφ, s15_Infra_barSub_conjSubgroup V₀ V hV hgm L]
+  congr 1
+  rw [hgt, inv_inv]
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

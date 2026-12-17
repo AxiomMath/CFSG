@@ -43,16 +43,10 @@ theorem mem_rightStabilizer (a : Ω) (g : G) :
 theorem mem_rightFixedSet (A : Subgroup G) (a : Ω) :
     a ∈ rightFixedSet A ↔ A ≤ rightStabilizer a := Iff.rfl
 
-theorem mem_rightConjugate (A : Subgroup G) (g x : G) :
-    x ∈ rightConjugate A g ↔ g * x * g⁻¹ ∈ A := by
-  change x ∈ A.map (MulAut.conj g⁻¹).toMonoidHom ↔ _
-  rw [Subgroup.mem_map_equiv]
-  simp only [MulAut.conj_symm_apply, inv_inv]
-
 theorem rightStabilizer_rightConjugate (a : Ω) (g : G) :
     rightConjugate (rightStabilizer a) g = rightStabilizer (rightAct a g) := by
   ext x
-  rw [mem_rightConjugate, mem_rightStabilizer, mem_rightStabilizer]
+  rw [LocalCriterionTripleSylow.mem_right_conjugate_iff, mem_rightStabilizer, mem_rightStabilizer]
   constructor
   · intro hx
     calc
@@ -69,7 +63,7 @@ theorem rightFixedSet_rightConjugate_mem (A : Subgroup G) (g : G)
     {a : Ω} (ha : a ∈ rightFixedSet A) :
     rightAct a g ∈ rightFixedSet (rightConjugate A g) := by
   intro x hx
-  have hh := (mem_rightConjugate A g x).mp hx
+  have hh := (LocalCriterionTripleSylow.mem_right_conjugate_iff A g x).mp hx
   calc
     rightAct (rightAct a g) x = rightAct a (g * x) := rightAct_mul _ _ _
     _ = rightAct (rightAct a (g * x * g⁻¹)) g := by

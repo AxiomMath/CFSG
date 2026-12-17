@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBClSp
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBFinal
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBInputs
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBTypeInputs
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public noncomputable section
 
@@ -189,7 +190,7 @@ theorem noL2At_nonsplitSelf [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 :
       _ = (Ginv * G) * frameA d * F := by
           rw [h1, ← Matrix.mul_assoc, Matrix.mul_assoc Ginv, hA₄G]; simp only [Matrix.mul_assoc]
       _ = frameA d * F := by rw [hGG, Matrix.one_mul]
-  obtain ⟨a, b, hab⟩ := LocalAnalysis.ComponentInitial.finite_odd_field_two_squares hK (-1)
+  obtain ⟨a, b, hab⟩ := finite_odd_field_two_squares hK (-1)
   set x₄ : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K := fromBlocks (J₂ K) 0 0 (J₂ K) with hx₄
   set y₄ : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K :=
     fromBlocks (symM a b) 0 0 (symM a b) with hy₄
@@ -225,7 +226,7 @@ theorem noL2At_nonsplitSelf [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 :
     exists_sp_quat_pair h2 hr hFE h1 h2' hAE hFA hx hy hyx hxG hyG (hAcomm _) (hAcomm _)
   refine noL2At_of_fix (scalars_subgroupOf_le_center (H := StatedSp r K)) (conjAut_sp_lift A) ?_
   rw [fixOf_conjSp]
-  exact quatBlock_map_of_pair hq (commutator_le_self' _ hxm) (commutator_le_self' _ hym) hz2 hxz
+  exact quatBlock_map_of_pair hq (Subgroup.commutator_le_self _ hxm) (Subgroup.commutator_le_self _ hym) hz2 hxz
     hyz hxy hzZ
 
 theorem noL2At_skewNs [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 1 ≤ f)
@@ -251,7 +252,7 @@ theorem noL2At_skewNs [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ �
       (((linA Ag : LinearMap.GeneralLinearGroup K (Fin r ⊕ Fin r → K)) :
         Module.End K (Fin r ⊕ Fin r → K)) w) = (-d) * pairedSympForm K r v w := by
     intro v w
-    rw [linA_apply, linA_apply, form_similitude hJ]
+    rw [linA_apply, linA_apply, SymplecticHigher.pairedSympForm_mulVec_of_formJ hJ]
   rcases C.unitary_layer_abstract hℓ hℓ2 hf hKc (by omega) finrank_standard pairedSympForm_isAlt
       SymplecticFlag.pairedSympForm_nondegenerate
       (CatalogueBSymplecticB.matrixLinIso_ne_smul_one _ hAns) hd (linA_mul_self hAA) hAμ with
@@ -337,7 +338,7 @@ theorem noL2At_skewNs [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ �
           rw [h1, ← Matrix.mul_assoc, Matrix.mul_assoc Ginv, hA₄G]
           simp only [Matrix.mul_neg, Matrix.neg_mul, neg_neg, Matrix.mul_assoc]
       _ = frameA d * F := by rw [hGG, Matrix.one_mul]
-  obtain ⟨s, t, hst⟩ := LocalAnalysis.ComponentInitial.finite_odd_field_two_squares hK (-d⁻¹)
+  obtain ⟨s, t, hst⟩ := finite_odd_field_two_squares hK (-d⁻¹)
   set x₄ : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K := fromBlocks (J₂ K) 0 0 (J₂ K) with hx₄
   set y₄ : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K :=
     fromBlocks 0 (d • symM s t) (symM s t) 0 with hy₄

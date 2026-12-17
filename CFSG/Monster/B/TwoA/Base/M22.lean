@@ -109,7 +109,7 @@ theorem orbit_zero_one :
     rw [← hp.1, ← hp.2]
     exact (p : Equiv.Perm (Fin 24)).injective.ne (by decide)
   · intro huv
-    obtain ⟨p, hp, h0, h1⟩ := autPerm_maps_two u v huv
+    obtain ⟨p, hp, h0, h1⟩ := Schur.autPerm_maps_two' u v huv
     refine ⟨⟨p, hp⟩, ?_⟩
     change (⟨p, hp⟩ : AutPerm) • ((0 : Fin 24), (1 : Fin 24)) = (u, v)
     rw [Prod.smul_mk, Prod.mk.injEq]

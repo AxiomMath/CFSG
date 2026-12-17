@@ -127,7 +127,7 @@ theorem actU_surjective : Function.Surjective (actU L) := by
 theorem A7Blk.ker_le_ker (h : A7Blk L α β) : α.ker ≤ (actU L).ker := by
   intro l hl
   rw [h.ker] at hl
-  have hlQ : (l : G) ∈ blockQ L := (L246.mem_blockQ_iff l).2 hl
+  have hlQ : (l : G) ∈ blockQ L := (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff l).2 hl
   rw [MonoidHom.mem_ker]
   apply Subtype.ext
   apply MulEquiv.ext
@@ -256,7 +256,7 @@ theorem A7Blk.alternatingNatural [IsMulCommutative ↥(blockU L)] (h : A7Blk L �
 theorem A7Blk.blockZ_eq_bot (h : A7Blk L α β) : blockZ L = ⊥ := by
   have : IsMulCommutative ↥(blockU L) :=
     ⟨⟨fun a b => Subtype.ext (C1.blockU_comm h.short a a.2 b
-      (C1.blockU_le_blockQ h.short b.2))⟩⟩
+      (G2Ru.blockU_le_blockQ h.short b.2))⟩⟩
   exact H13.A7.asI16AltSevenCover_holds G L (blockU L) (C1.blockU_sq h.short)
     (C1.le_normalizer_blockU L) (C1.commutator_blockU h.short) h.alternatingNatural
 

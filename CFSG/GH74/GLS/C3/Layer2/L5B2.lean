@@ -39,31 +39,19 @@ theorem SPair.one
   rw [mul_one] at h1
   exact mul_left_cancel (a := α 1) (by rw [mul_one]; exact h1.symm)
 
-theorem Wl_cover_chk :
-    allT5.all (fun t => Wl.any fun w => decide (evalW gT w = t)) = true :=
-  Certificates.certificate5049.1
-
 theorem Wl_cover
     {t : Amb 5} (ht : t ∈ T5) : ∃ w ∈ Wl, evalW gT w = t := by
-  have h := Wl_cover_chk
+  have h := CertificateChecks.Batch5049.Wl_cover_chk_0
   simp only [List.all_eq_true, List.any_eq_true, decide_eq_true_eq] at h
   exact h t (mem_allT5.2 ht)
 
-theorem Rels_chk :
-    Rels.all (fun r => decide (evalW gT r = 1)) = true :=
-  Certificates.certificate5049.2.1
-
 theorem Rels_eval : ∀ r ∈ Rels, evalW gT r = 1 := by
-  have h := Rels_chk
+  have h := CertificateChecks.Batch5049.Rels_chk_1
   simp only [List.all_eq_true, decide_eq_true_eq] at h
   exact h
 
-theorem gT_mem_chk :
-    T5b (gT 0) = true ∧ T5b (gT 1) = true ∧ T5b (gT 2) = true :=
-  Certificates.certificate5049.2.2.1
-
 theorem gT_mem (i : Fin 3) : gT i ∈ T5 := by
-  obtain ⟨h0, h1, h2⟩ := gT_mem_chk
+  obtain ⟨h0, h1, h2⟩ := CertificateChecks.Batch5049.gT_mem_chk_2
   fin_cases i
   · exact mem_T5_of_b h0
   · exact mem_T5_of_b h1
@@ -93,9 +81,6 @@ theorem evalW_hom
     α (evalW gT w) = evalW (fun i => α (gT i)) w := by
   unfold evalW
   rw [foldl_hom hα w 1 (one_mem _), h1]
-
-theorem main27_true : main27 = true :=
-  Certificates.certificate5049.2.2.2.1
 
 theorem xChk_of_SPair
     {α : Amb 5 → Amb 5} {u : Amb 5} (h : SPair α u) :
@@ -149,7 +134,7 @@ theorem classify_27_id
   have hg : (fun i => α (gT i)) = ![α f2, α (swap 2 3, swap 2 3), α e2] := by
     funext i
     fin_cases i <;> rfl
-  have hm := main27_true
+  have hm := CertificateChecks.Batch5049.main27_true_3
   simp only [main27, List.all_eq_true] at hm
   have hc : candChk (fun i => α (gT i)) = true := by
     rw [hg]
@@ -180,14 +165,9 @@ theorem classify_27_id
   · intro i
     exact hr.2 i (List.mem_finRange i)
 
-theorem nm_id_chk :
-    allT5.all (fun t => imp (decide (t * t = 1)) (imp (decide (t ≠ 1))
-    (decide (nmE t = 8 ↔ (t ∈ Rml ∧ t ∉ Pml ∧ t ∉ Qml))))) = true :=
-  Certificates.certificate5049.2.2.2.2.1
-
 theorem nm_id :
     ∀ t ∈ T5, t * t = 1 → t ≠ 1 → (nmE t = 8 ↔ (t ∈ Rm ∧ t ∉ Pm ∧ t ∉ Qm)) := by
-  have h := nm_id_chk
+  have h := CertificateChecks.Batch5049.nm_id_chk_4
   simp only [List.all_eq_true, imp_eq_true, decide_eq_true_eq] at h
   exact fun t ht h1 h2 => h t (mem_allT5.2 ht) h1 h2
 
@@ -205,18 +185,10 @@ theorem classify_27
   obtain ⟨t₀, ht₀, h1, h2⟩ := classify_27_id h hu
   exact ⟨id, t₀, isAutOn_id, ht₀, h1, h2, nm_id⟩
 
-theorem a0_conj_PQ_chk : Pml.all (fun p => Qml.any fun q =>
-    decide (a0perm 5 * emb 5 p * (a0perm 5)⁻¹ = emb 5 q)) = true :=
-  Certificates.certificate5049.2.2.2.2.2.1
-
-theorem a0_conj_QP_chk : Qml.all (fun q => Pml.any fun p =>
-    decide (a0perm 5 * emb 5 q * (a0perm 5)⁻¹ = emb 5 p)) = true :=
-  Certificates.certificate5049.2.2.2.2.2.2
-
 theorem spair_model :
     ∃ α : Amb 5 → Amb 5, SPair α 1 := by
   classical
-  have hn := a0_norm_T5
+  have hn := CertificateChecks.Batch5092.a0_norm_T5_2
   let α : Amb 5 → Amb 5 := fun t => if h : t ∈ allT5 then (hn t h).choose else 1
   have hα : ∀ t ∈ T5, α t ∈ T5 ∧ emb 5 (α t) = a0perm 5 * emb 5 t * (a0perm 5)⁻¹ := by
     intro t ht
@@ -240,7 +212,7 @@ theorem spair_model :
     rw [h2.2, h1.2]
     calc a0perm 5 * (a0perm 5 * emb 5 t * (a0perm 5)⁻¹) * (a0perm 5)⁻¹
         = (a0perm 5 * a0perm 5) * emb 5 t * ((a0perm 5)⁻¹ * (a0perm 5)⁻¹) := by group
-      _ = emb 5 t := by rw [a0_sq, ← mul_inv_rev, a0_sq]; simp
+      _ = emb 5 t := by rw [CertificateChecks.Batch5092.a0_sq_0, ← mul_inv_rev, CertificateChecks.Batch5092.a0_sq_0]; simp
   have hone : α 1 = 1 := by
     have h1 := hα 1 (one_mem _)
     apply emb_injective 5
@@ -253,7 +225,7 @@ theorem spair_model :
     surj := fun t ht => ⟨α t, (hα t ht).1, hsq t ht⟩
     P_Q := by
       intro p hp
-      have h := a0_conj_PQ_chk
+      have h := CertificateChecks.Batch5049.a0_conj_PQ_chk_5
       simp only [List.all_eq_true, List.any_eq_true, decide_eq_true_eq] at h
       obtain ⟨q, hq, hqe⟩ := h p hp
       have : α p = q := by
@@ -263,7 +235,7 @@ theorem spair_model :
       exact mem_Qm.2 hq
     Q_P := by
       intro q hq
-      have h := a0_conj_QP_chk
+      have h := CertificateChecks.Batch5049.a0_conj_QP_chk_6
       simp only [List.all_eq_true, List.any_eq_true, decide_eq_true_eq] at h
       obtain ⟨p, hp, hpe⟩ := h q hq
       have : α q = p := by
@@ -278,8 +250,8 @@ theorem spair_model :
       have h1 := hα f1 f1_mem_T5
       have : α f1 = e1 := by
         apply emb_injective 5
-        rw [h1.2, a0_f1]
+        rw [h1.2, CertificateChecks.Batch5092.a0_f1_4]
       rw [this]
-      exact elt_ne'.2.2.2.1 }
+      exact CertificateChecks.Batch5091.elt_ne'_5.2.2.2.1 }
 
 end CFSG.GH74.GLS.C3.Layer2.L5

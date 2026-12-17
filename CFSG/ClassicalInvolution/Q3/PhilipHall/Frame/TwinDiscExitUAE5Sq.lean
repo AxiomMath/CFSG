@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscExitUAE5Model
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscExitO2Phi
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscExitUAE5Ext
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinE4PerfPf2Main
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -29,7 +30,7 @@ variable {G : Type} [Group G] [Finite G] {P : Set (Subgroup G)} {n : ℕ}
     intro x hx
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, ← MonoidHom.mem_ker, I.ker_toModel]
     rw [I.ker_toModel] at hx
-    exact I.center_le_ker hn (psi_center ψ (I.ker_le hx)))).comp
+    exact I.center_le_ker hn (aut_mem_center ψ (I.ker_le hx)))).comp
     (QuotientGroup.quotientKerEquivOfSurjective I.toModel I.toModel_surjective).symm.toMonoidHom
 
 theorem inducedHomN_apply (hn : 5 ≤ n) (I : AEIdent P n) (ψ : MulAut ↥(pSpan P)) (x : ↥(pSpan P)) :
@@ -49,7 +50,7 @@ theorem inducedHomN_injective (hn : 5 ≤ n) (I : AEIdent P n) (ψ : MulAut ↥(
   obtain ⟨x, rfl⟩ := I.toModel_surjective m
   rw [inducedHomN_apply] at hm
   have hk : ψ x ∈ I.φ.ker := by rw [← I.ker_toModel]; exact hm
-  have hc := psi_center ψ.symm (I.ker_le hk)
+  have hc := aut_mem_center ψ.symm (I.ker_le hk)
   rw [MulEquiv.symm_apply_apply] at hc
   have hx := I.center_le_ker hn hc
   rw [← I.ker_toModel] at hx

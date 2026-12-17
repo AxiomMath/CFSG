@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsIIOut
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalAltDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.AltOuterOdd
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -42,15 +43,6 @@ theorem card_outer_dvd_card_outer_centerQuotient (L : Type*) [Group L] [Group.Is
   Subgroup.card_dvd_of_injective _
     (CFSG.ComponentClassification.OuterAutomorphisms.centerQuotient_outer_injective L)
 
-theorem five_le_of_isPerfect_mulEquiv_alternatingGroup {X : Type*} [Group X]
-    [Group.IsPerfect X] [Nontrivial X] {m : ℕ} (e : X ≃* alternatingGroup (Fin m)) : 5 ≤ m := by
-  by_contra h5
-  have hsolv : Group.IsSolvable (alternatingGroup (Fin m)) :=
-    alternatingGroup.isSolvable (by rw [Nat.card_fin]; omega)
-  have : Group.IsSolvable X :=
-    Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-  exact Group.IsPerfect.not_isSolvable X this
-
 theorem kFactBlockOutPrime_of_orthTwo : KFactBlockOutPrime := by
   have h := kFactOutOrthTwoPrime_holds
   intro Y _ _ L hL p hp hp5 hOA x hx hxp
@@ -70,16 +62,13 @@ theorem kFactBlockOutPrime_of_orthTwo : KFactBlockOutPrime := by
     · obtain ⟨e⟩ := hm
       rw [Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv]
       exact not_dvd_card_outer_alternatingGroup m
-        (five_le_of_isPerfect_mulEquiv_alternatingGroup e) p hp hp2
+        (five_le_of_perfect_mulEquiv_alternatingGroup e) p hp hp2
     · obtain ⟨e⟩ := hm
       intro hdvd
       refine not_dvd_card_outer_alternatingGroup m
-        (five_le_of_isPerfect_mulEquiv_alternatingGroup e) p hp hp2 ?_
+        (five_le_of_perfect_mulEquiv_alternatingGroup e) p hp hp2 ?_
       rw [← Nat.card_congr
         (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv]
       exact hdvd.trans (card_outer_dvd_card_outer_centerQuotient L)
-
-theorem kFactBlockOutPrime_holds : KFactBlockOutPrime :=
-  kFactBlockOutPrime_of_orthTwo
 
 end CFSG.AGLEmbedding

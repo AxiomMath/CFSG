@@ -21,7 +21,7 @@ theorem Chart4.false_of_fuse_z (hα : α ≤ 1) (c : Chart4 d α)
   have hqcomm : ∀ x ∈ d.X, x * d.q = d.q * x := fun x hx =>
     mem_centralizer_singleton_iff.1 (hqc hx)
   have hqS : d.q ∈ d.S := d.q_mem_S h
-  have hqQS : d.q ∈ d.QS := mem_sup_left (d.q_mem_Q h)
+  have hqQS : d.q ∈ d.QS := Subgroup.mem_sup_left (d.q_mem_Q h)
   have hqq : d.q * d.q = 1 := by
     rw [← pow_two]; exact orderOf_dvd_iff_pow_eq_one.1 (by simp [d.q_ord])
   have hπS : c.pi ∈ d.S := c.mem.1
@@ -72,7 +72,7 @@ theorem Chart4.false_of_fuse_z (hα : α ≤ 1) (c : Chart4 d α)
         calc z = g⁻¹ * d.q * g := hg.symm
           _ = g⁻¹ * (g * v * g⁻¹) * g := by rw [h3]
           _ = v := by group
-      exact hzQS (by rw [hzv]; exact mem_sup_right hvS)
+      exact hzQS (by rw [hzv]; exact Subgroup.mem_sup_right hvS)
     have hwq : w ≠ d.q := fun h1 => hv1 (by
       have h3 : g * v * g⁻¹ = 1 := mul_left_cancel ((hw ▸ h1).trans (mul_one _).symm)
       have h4 : g * v * g⁻¹ = g * 1 * g⁻¹ := by rw [h3]; group

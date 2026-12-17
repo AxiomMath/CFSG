@@ -21,56 +21,18 @@ private theorem la_fixed_height_two_three :
       (height v = 2 ∨ height v = 3) → permLattice TwistTag.D4.perm v ≠ v := by
   decide +kernel
 
-private theorem la_rootB_fixed : permLattice TwistTag.D4.perm rootB = rootB := by
-  decide +kernel
-
-private theorem la_rootB_height : height rootB = 1 := by
-  decide +kernel
-
 private theorem la_rootB_mem : rootB ∈ CFSG.Blueprint.Chevalley.rootFinset TwistTag.D4.tag := by
   decide +kernel
 
 private theorem la_rootC_mem : rootC ∈ CFSG.Blueprint.Chevalley.rootFinset TwistTag.D4.tag := by
   decide +kernel
 
-private theorem la_rootC_height : height rootC = 4 := by
-  decide +kernel
-
-private theorem la_diagramOrbit_of_fixed {α : Fin TwistTag.D4.tag.rank → ℤ}
-    (h : permLattice TwistTag.D4.perm α = α) :
-    TwistTag.diagramOrbit TwistTag.D4 α = {α} := by
-  have hk : ∀ k : ℕ, permLattice (TwistTag.D4.perm ^ k) α = α := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih => rw [permLattice_pow_succ TwistTag.D4 TwistTag.D4.perm k α, ih, h]
-  ext β
-  unfold TwistTag.diagramOrbit
-  simp only [Finset.mem_image, Finset.mem_range, Finset.mem_singleton]
-  constructor
-  · rintro ⟨k, -, rfl⟩
-    exact hk k
-  · rintro rfl
-    exact ⟨0, by decide, hk 0⟩
-
-private theorem la_fixed_of_card_eq_one {α : Fin TwistTag.D4.tag.rank → ℤ}
-    (h : (TwistTag.diagramOrbit TwistTag.D4 α).card = 1) :
-    permLattice TwistTag.D4.perm α = α := by
-  obtain ⟨a, ha⟩ := Finset.card_eq_one.1 h
-  have h1 : permLattice TwistTag.D4.perm α ∈ TwistTag.diagramOrbit TwistTag.D4 α := by
-    unfold TwistTag.diagramOrbit
-    exact Finset.mem_image.2 ⟨1, Finset.mem_range.2 (by decide), by simp⟩
-  have h2 : α ∈ TwistTag.diagramOrbit TwistTag.D4 α :=
-    TwistTag.self_mem_diagramOrbit TwistTag.D4 α
-  rw [ha, Finset.mem_singleton] at h1 h2
-  exact h1.trans h2.symm
-
 private theorem la_orbit_one_eq {O : Finset (Fin TwistTag.D4.tag.rank → ℤ)}
     (hO : O ∈ orbitsAt TwistTag.D4 ((0 + 1 : ℕ) : ℤ)) (hc : O.card = 1) :
     O = TwistTag.diagramOrbit TwistTag.D4 rootB := by
   obtain ⟨α, hα, hαh, rfl⟩ := (mem_orbitsAt TwistTag.D4).1 hO
   have h1 : height α = 1 := by rw [hαh]; norm_num
-  rw [la_fixed_height_one α (mem_rootFinset.2 hα) h1 (la_fixed_of_card_eq_one hc)]
+  rw [la_fixed_height_one α (mem_rootFinset.2 hα) h1 (permLattice_eq_of_card_eq_one hc)]
 
 private theorem la_card_ne_one {h : ℤ} (hh : h = 2 ∨ h = 3)
     {O : Finset (Fin TwistTag.D4.tag.rank → ℤ)} (hO : O ∈ orbitsAt TwistTag.D4 h) :
@@ -78,32 +40,16 @@ private theorem la_card_ne_one {h : ℤ} (hh : h = 2 ∨ h = 3)
   obtain ⟨α, hα, hαh, rfl⟩ := (mem_orbitsAt TwistTag.D4).1 hO
   intro hc
   have hαh' : height α = 2 ∨ height α = 3 := by rw [hαh]; exact hh
-  exact la_fixed_height_two_three α (mem_rootFinset.2 hα) hαh' (la_fixed_of_card_eq_one hc)
+  exact la_fixed_height_two_three α (mem_rootFinset.2 hα) hαh' (permLattice_eq_of_card_eq_one hc)
 
 private theorem la_three_le_toNat_maxHeight : 3 ≤ (maxHeight TwistTag.D4.tag).toNat := by
   have h1 : height rootC ≤ maxHeight TwistTag.D4.tag :=
-    height_le_maxHeight (mem_rootFinset.1 la_rootC_mem) (by rw [la_rootC_height]; norm_num)
-  rw [la_rootC_height] at h1
+    height_le_maxHeight (mem_rootFinset.1 la_rootC_mem) (by rw [height_rootC]; norm_num)
+  rw [height_rootC] at h1
   have h2 := Int.self_le_toNat (maxHeight TwistTag.D4.tag)
   omega
 
-private theorem la_mem_layerN_zero_iff {K : Type} [Field K] [Finite K] (σ : K ≃+* K)
-    (x : graphFixedRootGroup TwistTag.D4 K σ.toRingHom) :
-    x ∈ layerN σ 0 ↔ (x : ModGL TwistTag.D4.tag K) ∈ posUnipotent TwistTag.D4.tag K := by
-  rw [mem_layerN]
-  show (x : ModGL TwistTag.D4.tag K) ∈ heightSeries TwistTag.D4.tag K 1 ↔ _
-  rw [heightSeries_one]
-
-private theorem la_toAdd_layerPhi {K : Type} [Field K] [Finite K] (σ : K ≃+* K) {k : ℕ}
-    (x : layerN σ k) (O : ↥(orbitsAt TwistTag.D4 ((k + 1 : ℕ) : ℤ)))
-    {α : Fin TwistTag.D4.tag.rank → ℤ} (hα : IsRoot TwistTag.D4.tag α ∧ 0 < height α)
-    (hαO : α = repOf TwistTag.D4 ((k + 1 : ℕ) : ℤ) O) :
-    Multiplicative.toAdd (layerPhi σ k x) O =
-      rootCoord hα ((x : graphFixedRootGroup TwistTag.D4 K σ.toRingHom) : ModGL TwistTag.D4.tag K) := by
-  subst hαO
-  rfl
-
-private theorem la_fieldActor_pow_three {f : ℕ} {K : Type} [Field K] [Finite K]
+public theorem la_fieldActor_pow_three {f : ℕ} {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = (3 ^ f) ^ 3) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (3 ^ f)) :
     fieldActor (t := TwistTag.D4) σ σ ^ 3 = 1 := by
   have hσ3 : σ ^ 3 = 1 := by
@@ -116,13 +62,6 @@ private theorem la_fieldActor_pow_three {f : ℕ} {K : Type} [Field K] [Finite K
 variable {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K] [CharP K 3]
   (hK : Nat.card K = (3 ^ f) ^ 3) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (3 ^ f))
 include hf hK hσ
-
-omit hf [Finite K] [CharP K 3] hK hσ in
-private theorem la_coe_longElt {γ : Fin TwistTag.D4.tag.rank → ℤ}
-    (hγ : γ = rootB ∨ γ = rootC ∨ γ = rootD) (c : K) (hc : σ c = c) :
-    ((longElt σ hγ c hc : graphFixedRootGroup TwistTag.D4 K σ.toRingHom) :
-      ModGL TwistTag.D4.tag K) = pinnedX TwistTag.D4.tag K γ c :=
-  coe_longElt σ hγ c hc
 
 omit hf [CharP K 3] hK hσ in
 private theorem la_toAdd_layerPhi_zero_longElt (s : K) (_hs : σ s = s)
@@ -138,7 +77,7 @@ private theorem la_toAdd_layerPhi_zero_longElt (s : K) (_hs : σ s = s)
       0 < height (repOf TwistTag.D4 ((0 + 1 : ℕ) : ℤ) O) :=
     ⟨hrep.1, by rw [hh1]; norm_num⟩
   have hβ : IsRoot TwistTag.D4.tag rootB ∧ 0 < height rootB :=
-    ⟨mem_rootFinset.1 la_rootB_mem, by rw [la_rootB_height]; norm_num⟩
+    ⟨mem_rootFinset.1 la_rootB_mem, by rw [height_rootB]; norm_num⟩
   rw [la_toAdd_layerPhi σ _ O hα rfl]
   change rootCoord hα ((m : graphFixedRootGroup TwistTag.D4 K σ.toRingHom) :
     ModGL TwistTag.D4.tag K) = _
@@ -158,7 +97,7 @@ private theorem la_toAdd_layerPhi_zero_longElt (s : K) (_hs : σ s = s)
       intro heq
       apply h
       rw [← hrep.2.2, ← heq]
-    exact rootCoord_pinnedX_of_ne hα hβ (le_of_eq (by rw [hh1, la_rootB_height])) hne s
+    exact rootCoord_pinnedX_of_ne hα hβ (le_of_eq (by rw [hh1, height_rootB])) hne s
 
 omit [CharP K 3] in
 private theorem la_kill_step {k : ℕ} (hk : k < (maxHeight TwistTag.D4.tag).toNat)
@@ -185,7 +124,7 @@ theorem exists_kill_layers_one_two {m y : graphFixedRootGroup TwistTag.D4 K σ.t
     (hmc : cocycleProd (fieldActor (t := TwistTag.D4) σ σ) m = 1)
     (hyc : cocycleProd (fieldActor (t := TwistTag.D4) σ σ) y = 1) (hy : m⁻¹ * y ∈ layerN σ 1) :
     ∃ w ∈ layerN σ 1, m⁻¹ * (w⁻¹ * y * fieldActor (t := TwistTag.D4) σ σ w) ∈ layerN σ 3 := by
-  have hm0 : m ∈ layerN σ 0 := (la_mem_layerN_zero_iff σ m).2 (Subgroup.mem_inf.1 hm).1
+  have hm0 : m ∈ layerN σ 0 := (cov_mem_layerN_zero σ m).2 (Subgroup.mem_inf.1 hm).1
   have h3 := la_three_le_toNat_maxHeight
   have hk1 : 1 < (maxHeight TwistTag.D4.tag).toNat := by omega
   have hk2 : 2 < (maxHeight TwistTag.D4.tag).toNat := by omega
@@ -215,12 +154,12 @@ theorem exists_twistedConj_longForm {u : graphFixedRootGroup TwistTag.D4 K σ.to
           longElt σ (Or.inr (Or.inr rfl)) r' hr' := by
   have hyc : cocycleProd (fieldActor (t := TwistTag.D4) σ σ) u = 1 :=
     cocycleProd_eq_one_of_pow_three hK σ hσ u hu3
-  have hu0 : u ∈ layerN σ 0 := (la_mem_layerN_zero_iff σ u).2 (Subgroup.mem_inf.1 hu).1
+  have hu0 : u ∈ layerN σ 0 := (cov_mem_layerN_zero σ u).2 (Subgroup.mem_inf.1 hu).1
   have h3 := la_three_le_toNat_maxHeight
   have hk0 : 0 < (maxHeight TwistTag.D4.tag).toNat := by omega
   have hO2 : TwistTag.diagramOrbit TwistTag.D4 rootB ∈
       orbitsAt TwistTag.D4 ((0 + 1 : ℕ) : ℤ) :=
-    (mem_orbitsAt TwistTag.D4).2 ⟨rootB, mem_rootFinset.1 la_rootB_mem, la_rootB_height, rfl⟩
+    (mem_orbitsAt TwistTag.D4).2 ⟨rootB, mem_rootFinset.1 la_rootB_mem, height_rootB, rfl⟩
   have hcard2 : (TwistTag.diagramOrbit TwistTag.D4 rootB).card = 1 := by
     rw [la_diagramOrbit_of_fixed la_rootB_fixed, Finset.card_singleton]
   obtain ⟨s, hsdef⟩ : ∃ s : K, s = Multiplicative.toAdd (layerPhi σ 0 ⟨u, hu0⟩)
@@ -233,12 +172,12 @@ theorem exists_twistedConj_longForm {u : graphFixedRootGroup TwistTag.D4 K σ.to
   have hmcoe : ((m : graphFixedRootGroup TwistTag.D4 K σ.toRingHom) : ModGL TwistTag.D4.tag K) =
       pinnedX TwistTag.D4.tag K rootB s := by
     rw [hmdef]
-    exact la_coe_longElt σ (Or.inl rfl) s hs
+    exact coe_longElt σ (Or.inl rfl) s hs
   have hmU : ((m : graphFixedRootGroup TwistTag.D4 K σ.toRingHom) : ModGL TwistTag.D4.tag K) ∈
       graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom := by
     rw [hmcoe]
     exact pinnedX_mem_graphFixedPosUnipotent σ (Or.inl rfl) hs
-  have hm0 : m ∈ layerN σ 0 := (la_mem_layerN_zero_iff σ m).2 (Subgroup.mem_inf.1 hmU).1
+  have hm0 : m ∈ layerN σ 0 := (cov_mem_layerN_zero σ m).2 (Subgroup.mem_inf.1 hmU).1
   have hδm : fieldActor (t := TwistTag.D4) σ σ m = m := by
     apply Subtype.ext
     rw [coe_fieldActor, hmcoe]
@@ -289,8 +228,8 @@ theorem exists_twistedConj_longForm {u : graphFixedRootGroup TwistTag.D4 K σ.to
         m⁻¹ * (w₂⁻¹ * (w₁⁻¹ * u * fieldActor (t := TwistTag.D4) σ σ w₁) *
           fieldActor (t := TwistTag.D4) σ σ w₂) := by
     apply Subtype.ext
-    rw [Subgroup.coe_mul, la_coe_longElt σ (Or.inr (Or.inl rfl)) r hr,
-      la_coe_longElt σ (Or.inr (Or.inr rfl)) r' hr']
+    rw [Subgroup.coe_mul, coe_longElt σ (Or.inr (Or.inl rfl)) r hr,
+      coe_longElt σ (Or.inr (Or.inr rfl)) r' hr']
     exact hxeq.symm
   rw [hW, mul_assoc (longElt σ (Or.inl rfl) s hs)
       (longElt σ (Or.inr (Or.inl rfl)) r hr)

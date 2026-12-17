@@ -39,7 +39,7 @@ theorem centralizer_le_of_mem_E_add_two (h33 : Sol78.BalanceLemmaInput)
   have he₀J : e₀ ∈ J := S.le he₀E
   have he₀H : e₀ ∈ H := hJH he₀J
   have he₀2 : e₀ * e₀ = 1 := by rw [← sq]; exact (card_sq_of_klein S.klein).2 e₀ he₀E
-  have he₀4 : (ρ ⟨e₀, hHN he₀H⟩).support.card = 4 :=
+  have he₀4 : (ρ ⟨e₀, hHN he₀H⟩).supportFinset.card = 4 :=
     S.card_support_of_mem_E htM hJM (by omega) (by omega) hρ he₀E he₀1
   have hte₀ : t ∈ centralizer ({e₀} : Set X) :=
     mem_centralizer_singleton_iff.mpr (mem_centralizer_singleton_iff.mp
@@ -131,7 +131,7 @@ theorem claimA_add_two (h33 : Sol78.BalanceLemmaInput) (h35 : SignalizerLemma35)
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin m)} (hρ : IsPermAction θ ρ)
     (htM : t ∈ normalizer (M : Set X)) :
     ∀ (x : X) (hx : x ∈ normalizer (Sol78.signalizerCompletion E E : Set X)), x * x = 1 →
-      (ρ ⟨x, hHN hx⟩).support.card = 4 →
+      (ρ ⟨x, hHN hx⟩).supportFinset.card = 4 →
         centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X) := by
   obtain ⟨a₁, -, -, h₁, -, -, h₁₁, -⟩ := exists_three_of_klein S.klein
   have hJH : J ≤ normalizer (Sol78.signalizerCompletion E E : Set X) :=

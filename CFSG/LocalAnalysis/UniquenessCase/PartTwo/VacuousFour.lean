@@ -85,7 +85,7 @@ theorem r14_8_of_three_lt (D : Data G) (hx : DataExt D) (he : 3 < CFSG.Open.even
   exfalso
   obtain ⟨p, hp⟩ := hx.sig_nonempty
   have h4 := hx.four_le he p hp
-  have h5 := S17.pRank_le_eM_of_odd_prime (M := D.M) (D.sig_prime p hp).1 (D.sig_prime p hp).2
+  have h5 := Inputs1719.UC410.pRank_le_eM (M := D.M) (D.sig_prime p hp).1 (D.sig_prime p hp).2
   omega
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

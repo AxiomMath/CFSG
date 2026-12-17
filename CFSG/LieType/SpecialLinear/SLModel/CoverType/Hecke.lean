@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SpecialLinear.SLModel.Basic
 public import CFSG.LieType.SpecialLinear.BorelTwist.CoverType
+import CFSG.Mathlib.RingTheory.OreLocalization.Ring
 
 public section
 
@@ -577,31 +578,6 @@ theorem bY_val_eq (ε : Fin f → Finset (Fin (m + 1))) (s : Fin m) (c : F) :
         1 + Matrix.single s.succ s.castSucc c from rfl,
       Matrix.map_add _ (map_add _), Matrix.map_one _ (map_zero _) (map_one _), Matrix.map_single]
   rw [hfam]
-
-theorem sum_pow_card_sub_one (K : Type*) [Field K] [Fintype K] [DecidableEq K] :
-    ∑ x : K, x ^ (Fintype.card K - 1) = -1 := by
-  have hn : 0 < Fintype.card K - 1 := by
-    have := Fintype.one_lt_card (α := K)
-    omega
-  let φ : Kˣ ↪ K := ⟨fun x => x, Units.val_injective⟩
-  have hmap : Finset.univ.map φ = Finset.univ \ {0} := by
-    ext x
-    simp only [Finset.mem_map, Finset.mem_univ, Function.Embedding.coeFn_mk, true_and,
-      Finset.mem_sdiff, Finset.mem_singleton, φ]
-    constructor
-    · rintro ⟨a, rfl⟩ hx
-      exact a.ne_zero hx
-    · intro hx
-      exact ⟨Units.mk0 x hx, rfl⟩
-  calc ∑ x : K, x ^ (Fintype.card K - 1)
-      = ∑ x ∈ Finset.univ \ {(0 : K)}, x ^ (Fintype.card K - 1) := by
-        rw [← Finset.sum_sdiff ({0} : Finset K).subset_univ, Finset.sum_singleton,
-          zero_pow hn.ne', add_zero]
-    _ = ∑ x : Kˣ, ((x : K) ^ (Fintype.card K - 1)) := by
-        simp [φ, ← hmap, Finset.univ.sum_map φ]
-    _ = -1 := by
-        rw [FiniteField.sum_pow_units K (Fintype.card K - 1)]
-        simp
 
 omit [CharP F 2] in
 theorem sum_algebraMap_pow (hF : Fintype.card F = 2 ^ f) {e : ℕ} (he : e < 2 ^ f) :

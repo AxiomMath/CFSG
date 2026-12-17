@@ -21,7 +21,7 @@ theorem s16_One_wStarConj_exists (D : Data G) {V₀ V L : Subgroup G} (h : Hyp12
       X = (wStar D.M V₀ V hV L).map e.toMonoidHom := by
   obtain ⟨m, hm, rfl⟩ := hX
   have hM₁ : D.M ≤ normalizer (v1Sub D.M V₀ V hV L : Set G) :=
-    s15_Infra_le_normalizer_v1Sub h hV
+    s15_LP_le_normalizer_v1Sub h hV
   have hms : m ∈ stabTil (v1Sub D.M V₀ V hV L) V :=
     le_stabTil h.pairFacts.le_normalizer hM₁ hm
   refine ⟨(actTil (v1Sub D.M V₀ V hV L) V hV ⟨m, hms⟩)⁻¹, ?_, ?_⟩
@@ -36,7 +36,7 @@ theorem s16_One_exists_star_transvection (D : Data G) (h1217 : R1217 D) {V₀ V 
       InducesTransvection φ (⊤ : Subgroup (vStar D.M V₀ V hV L)) := by
   have hM : D.M ≤ normalizer (V : Set G) := h.hyp125.pairFacts.le_normalizer
   have hM₁ : D.M ≤ normalizer (v1Sub D.M V₀ V hV L : Set G) :=
-    s15_Infra_le_normalizer_v1Sub h.hyp125 hV
+    s15_LP_le_normalizer_v1Sub h.hyp125 hV
   have hMs₁ : D.M ≤ stabTil (v1Sub D.M V₀ V hV L) V := le_stabTil hM hM₁
   have hA : Mbar D.M V₀ V hV ≠ ⊥ := by
     intro hbot
@@ -44,7 +44,7 @@ theorem s16_One_exists_star_transvection (D : Data G) (h1217 : R1217 D) {V₀ V 
     exact le_bot_iff.mp ((barSub_mono V₀ V hV h.le).trans (le_of_eq hbot))
   obtain ⟨t, ht, htorder, htcomm⟩ :=
     s16_Mod_exists_involution_transvection (W := Vtil V₀ V hV)
-      (s15_Infra_vtil_sq_eq_one V₀ V hV) hA hm
+      (s15_LP_vtil_sq_eq_one V₀ V hV) hA hm
   have ht1 : t ≠ 1 := by
     intro h1
     rw [h1, orderOf_one] at htorder
@@ -107,7 +107,7 @@ theorem s16_One_exists_star_transvection (D : Data G) (h1217 : R1217 D) {V₀ V 
         (Subgroup.zpowers (actTil (v1Sub D.M V₀ V hV L) V hV g₁))) ≠ 0 := by
       intro h0
       exact hne ((rk_eq_zero_iff
-        (s15_Infra_vtil_sq_eq_one (v1Sub D.M V₀ V hV L) V hV)).1 h0)
+        (s15_LP_vtil_sq_eq_one (v1Sub D.M V₀ V hV L) V hV)).1 h0)
     have h1 : rk ↥(commSub ⊤
         (Subgroup.zpowers (actTil (v1Sub D.M V₀ V hV L) V hV g₁))) ≤ 1 := by
       rw [htcomm] at hle
@@ -126,7 +126,7 @@ theorem sixteen_one (D : Data G) (h1217 : R1217 D) (h153 : R15_3Small D) {V₀ V
   have hrk : ∀ X ∈ wStarConj D.M V₀ V hV L, 2 ≤ rk ↥X := by
     intro X hX
     obtain ⟨e, -, rfl⟩ := s16_One_wStarConj_exists D h.hyp125 hV hX
-    rw [s15_Lin_rk_map]
+    rw [Quasithin.rk_map_aut_eq]
     exact two_le_gamma15 D h hV hL
   have hperm : ∀ X ∈ wStarConj D.M V₀ V hV L,
       X.map φ.toMonoidHom ∈ wStarConj D.M V₀ V hV L := by
@@ -138,7 +138,7 @@ theorem sixteen_one (D : Data G) (h1217 : R1217 D) (h153 : R15_3Small D) {V₀ V
     exact s15_Infra_map_wStar_mem_wStarConj h.hyp125 hV (Subgroup.mul_mem _ hφmem he)
   obtain ⟨X, hXS, hXind⟩ :=
     s16_Mod_transvection_summand (W := vStar D.M V₀ V hV L)
-      (s15_Infra_vtil_sq_eq_one (v1Sub D.M V₀ V hV L) V hV) hind hspan hrk hperm ht
+      (s15_LP_vtil_sq_eq_one (v1Sub D.M V₀ V hV L) V hV) hind hspan hrk hperm ht
   obtain ⟨e, he, rfl⟩ := s16_One_wStarConj_exists D h.hyp125 hV hXS
   have hconj : InducesTransvection (e⁻¹ * φ * e) (wStar D.M V₀ V hV L) :=
     (s16_Mod_inducesTransvection_conj e φ (wStar D.M V₀ V hV L)).1 hXind

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.Q1327Z.Transport
 public import CFSG.RankThree.PartOne.Q1327Z.Row10Base
 public import CFSG.RankThree.PartOne.S13K.Sp6Comm
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Logic.Equiv.Defs
 
 public section
 
@@ -36,10 +38,6 @@ theorem noncomm_via_block {m c : Γ} {B₀ S : Subgroup Γ}
       group
     rw [e1, e2] at h2
     exact h2
-
-theorem eq_one_of_conj_eq_one {m c : Γ} (h : m⁻¹ * c * m = 1) : c = 1 :=
-  calc c = m * (m⁻¹ * c * m) * m⁻¹ := by group
-    _ = 1 := by rw [h]; group
 
 end Abstract
 
@@ -146,7 +144,7 @@ theorem r10_fam1 (hpq : p ∣ Nat.card K + 1)
     exact (Subtype.ext (sBlk_comm_tor hb (by simpa [hσ0] using hai))).symm
   · rw [conj_tor10_perm hpq _ hxc]
     exact hsM _ _ (hxc1 _ hσ1) (hxc1 _ hσ2)
-  · exact fun h => hc1 (eq_one_of_conj_eq_one h)
+  · exact fun h => hc1 (conj_eq_one h)
 
 theorem r10_fam2 (hpq : p ∣ Nat.card K + 1)
     (hdN : ∀ l ∈ dBlk K, l ≠ 1 → ∃ y ∈ dBlk K, ¬ Commute l (y * l * y⁻¹))
@@ -171,7 +169,7 @@ theorem r10_fam2 (hpq : p ∣ Nat.card K + 1)
     refine hdM _ _ (hxc1 _ hσ2a hσ2b) ?_
     simp only [hσ0, hσ1, hxcab]
     exact mul_inv_cancel _
-  · exact fun h => hc1 (eq_one_of_conj_eq_one h)
+  · exact fun h => hc1 (conj_eq_one h)
 
 theorem r10_fam3 (hpq : p ∣ Nat.card K + 1)
     (hdN : ∀ l ∈ dBlk K, l ≠ 1 → ∃ y ∈ dBlk K, ¬ Commute l (y * l * y⁻¹))
@@ -227,7 +225,7 @@ theorem r10_fam3 (hpq : p ∣ Nat.card K + 1)
       exact hxc1 _ hσ2a hσ2b
     · simp only [tw, hσ0, hσ1]
       simp [hab, hxcab]
-  · exact fun h => hc1 (eq_one_of_conj_eq_one h)
+  · exact fun h => hc1 (conj_eq_one h)
 
 theorem noncommOK_T10_of_base (hp : p.Prime) (hp5 : 5 ≤ p) (hpq : p ∣ Nat.card K + 1)
     (hsN : ∀ l ∈ sBlk K, l ≠ 1 → ∃ y ∈ sBlk K, ¬ Commute l (y * l * y⁻¹))

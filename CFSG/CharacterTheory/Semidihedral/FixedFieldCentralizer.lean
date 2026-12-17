@@ -3,6 +3,11 @@ module
 public import CFSG.CharacterTheory.Semidihedral.OddFieldLift
 public import CFSG.ThirdParty.BrauerInduction.Background.Group.InternalDirectProduct
 public import CFSG.CharacterTheory.Semidihedral.FixedFieldCentralizerGamma
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -22,47 +27,11 @@ open scoped MatrixGroups Pointwise
 
 universe u v w
 
-theorem pgl_map_injective {K : Type u} {F : Type v} [Field K] [Field F]
-    (i : K →+* F) : Function.Injective (Matrix.ProjGenLinGroup.map (n := Fin 2) i) := by
-  apply (MonoidHom.ker_eq_bot_iff _).mp
-  rw [Subgroup.eq_bot_iff_forall]
-  intro g hg
-  induction g using Matrix.ProjGenLinGroup.induction_on with
-  | mk U =>
-    rw [MonoidHom.mem_ker, Matrix.ProjGenLinGroup.map_mk,
-      Matrix.ProjGenLinGroup.mk_eq_one,
-      Matrix.GeneralLinearGroup.mem_center_iff_val_mem_range_scalar] at hg
-    obtain ⟨c, hc⟩ := hg
-    apply Matrix.ProjGenLinGroup.mk_eq_one.mpr
-    apply Matrix.GeneralLinearGroup.mem_center_iff_val_mem_range_scalar.mpr
-    refine ⟨U.val 0 0, Matrix.ext fun a b => i.injective ?_⟩
-    have h00 : c = i (U.val 0 0) := by
-      have hh := congrArg (fun M : Matrix (Fin 2) (Fin 2) F => M 0 0) hc
-      simpa only [Matrix.scalar_apply, Matrix.diagonal_apply, ite_true,
-        Matrix.GeneralLinearGroup.map_apply] using hh
-    have hab : (if a = b then c else 0) = i (U.val a b) := by
-      have hh := congrArg (fun M : Matrix (Fin 2) (Fin 2) F => M a b) hc
-      simpa only [Matrix.scalar_apply, Matrix.diagonal_apply,
-        Matrix.GeneralLinearGroup.map_apply] using hh
-    by_cases h : a = b
-    · simpa only [Matrix.scalar_apply, Matrix.diagonal_apply, ite_eq_left h] using
-        h00.symm.trans (by simpa only [ite_eq_left h] using hab)
-    · simpa only [Matrix.scalar_apply, Matrix.diagonal_apply, ite_eq_right h, map_zero] using
-        (by simpa only [ite_eq_right h] using hab : 0 = i (U.val a b))
-
 theorem gl_mul_scalar_entry {F : Type u} [Field F]
     (U : Matrix.GeneralLinearGroup (Fin 2) F) (c : Fˣ) (i j : Fin 2) :
     (U * Matrix.GeneralLinearGroup.scalar (Fin 2) c).val i j = U.val i j * c := by
   simp [Matrix.GeneralLinearGroup.coe_scalar,
     Matrix.scalar_apply, Matrix.mul_diagonal]
-
-theorem gl_exists_nonzero_entry {F : Type u} [Field F]
-    (U : Matrix.GeneralLinearGroup (Fin 2) F) : ∃ i j, U.val i j ≠ 0 := by
-  by_contra h
-  push Not at h
-  have hzero : U.val = 0 := Matrix.ext h
-  have hdet : Matrix.det U.val ≠ 0 := U.det.ne_zero
-  exact hdet (by rw [hzero]; simp)
 
 theorem pgl_normalized_representative {F : Type u} [Field F] (g : PGL2 F) :
     ∃ (V : Matrix.GeneralLinearGroup (Fin 2) F) (i j : Fin 2),
@@ -139,15 +108,6 @@ theorem pgl_fixed_iff (F : Type u) [Field F] (A : Subgroup (F ≃+* F)) (g : PGL
       apply Matrix.GeneralLinearGroup.ext
       intro i j
       exact (U.val i j).property sigma
-
-theorem coordinatePGLAction_field (F : Type u) [Field F] [Finite F]
-    (sigma : F ≃+* F) (g : PGL2 F) :
-    coordinatePGLAction F (pgl2FieldAut F sigma g) =
-      fieldExtension F sigma * coordinatePGLAction F g * (fieldExtension F sigma)⁻¹ := by
-  have h := congrArg (coordinateSemilinearAction F)
-    (SemidirectProduct.inl_aut (φ := pgl2FieldAut F) sigma g)
-  simpa only [map_mul, map_inv, coordinateSemilinearAction_inl,
-    coordinateSemilinearAction_inr] using h
 
 theorem coordinatePGLAction_commute_iff (F : Type u) [Field F] [Finite F]
     (sigma : F ≃+* F) (g : PGL2 F) :
@@ -302,22 +262,6 @@ theorem kernel_exponent_two {H : Type u} {Q : Type v} [Group H] [Group Q]
   have hh := congrArg (fun x : pi.ker => (x : H))
     (pow_card_eq_one' (x := (⟨k, hk⟩ : pi.ker)))
   simpa only [Subgroup.coe_pow, Subgroup.coe_one, hcard] using hh
-
-theorem exists_sylow_le_of_odd_index {H : Type u} [Group H] [Finite H]
-    (N : Subgroup H) (hindex : Odd N.index) : ∃ S : Sylow 2 H, (S : Subgroup H) ≤ N := by
-  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let P : Sylow 2 N := Classical.choice inferInstance
-  let U : Subgroup H := (P : Subgroup N).map N.subtype
-  have hUp : IsPGroup 2 U := P.isPGroup.map N.subtype
-  have hUindex : Odd U.index := by
-    rw [Subgroup.index_map_subtype]
-    have hPodd : Odd (P : Subgroup N).index :=
-      Nat.not_even_iff_odd.mp (fun h => P.not_dvd_index h.two_dvd)
-    exact hPodd.mul hindex
-  refine ⟨hUp.toSylow hUindex.not_two_dvd_nat, ?_⟩
-  change U ≤ N
-  rintro _ ⟨x, hx, rfl⟩
-  exact x.property
 
 theorem projective_card_odd_ratio {q0 d : ℕ} (hq0 : 3 ≤ q0)
     (hqodd : Odd q0) (hd : Odd d) :
@@ -675,25 +619,10 @@ theorem exists_sylow_in_M0 {H : Type v} [Group H] [Finite H]
     (hker : pi.ker = Subgroup.zpowers z) :
     ∃ S : Sylow 2 H, (S : Subgroup H) ≤ M0 F A pi ∧
       ⁅(S : Subgroup H), E F A pi z hzc hker⁆ = ⊥ := by
-  obtain ⟨S,hS⟩ := exists_sylow_le_of_odd_index (M0 F A pi)
+  obtain ⟨S,hS⟩ := exists_sylow_two_le_of_odd_index (M0 F A pi)
     (M0_index_odd p f hp hpodd hf F hcard A hd pi hpi)
   exact ⟨S,hS,Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
     (hS.trans (M0_le_centralizer F A pi hpi z hz hzc hker hd))⟩
-
-theorem preimage_card {H : Type v} {Q : Type w} [Group H] [Group Q]
-    (pi : H →* Q) (hpi : Function.Surjective pi) (N : Subgroup Q) :
-    Nat.card (N.comap pi) = Nat.card pi.ker * Nat.card N := by
-  let f := preimageProjection pi N
-  have hker : f.ker = pi.ker.subgroupOf (N.comap pi) := by
-    ext x
-    exact ⟨fun h => congrArg Subtype.val (show f x = 1 from h),
-      fun h => Subtype.ext h⟩
-  have hc : Nat.card f.ker = Nat.card pi.ker := by
-    rw [hker]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (pi.ker_le_comap N)).toEquiv
-  have h := Subgroup.card_ker_mul_card_of_surjective (preimageProjection_surjective pi hpi N)
-  rw [hc] at h
-  exact h.symm
 
 theorem M0_card {H : Type v} [Group H]
     (F : Type u) [Field F] [Finite F] (A : Subgroup (F ≃+* F))

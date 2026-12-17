@@ -17,7 +17,7 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
 
 theorem qf_smul_one (c : ShortIdx) (t : ℚ) :
     qf c (t • (1 : Matrix (Fin 24) (Fin 24) ℚ)) = 32 * t := by
-  rw [qf_smul, qf, Matrix.one_mulVec, uQ_dotProduct_uQ_self]
+  rw [qf_smul, qf, Matrix.one_mulVec, Griess.uQ_dotProduct_self]
   ring
 
 theorem gmul_unitB (v : SpaceB) : gmul unitB v = v := by

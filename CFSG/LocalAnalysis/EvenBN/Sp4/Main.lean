@@ -11,9 +11,7 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergEvenBNRankTwoFrontier
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
@@ -36,27 +34,15 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
 public import Certificates.Certificate116
 public import Certificates.Certificate119
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -68,6 +54,17 @@ public import Certificates.Certificate3083
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
 public import Certificates.Certificate9130
+import CFSG.Mathlib.GroupTheory.IsPerfect
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -151,12 +148,12 @@ theorem standard_simple_setting {G : Type} [Group G] [Finite G] [IsSimpleGroup G
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal L with hbot | htop
     · have h1 : ((φ.symm (uElt 1 0 0 0) : L) : G) = 1 :=
         (eq_bot_iff_forall L).mp hbot _ (φ.symm (uElt 1 0 0 0)).2
-      rw [OneAxisFusion.coe_symm_eq_one_iff, ← uElt_zero_eq_one] at h1
+      rw [OneAxisFusion.coe_symm_eq_one_iff, ← UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one] at h1
       exact one_ne_zero (uElt_inj h1).1
     · exact hS.t_not_mem_L ((eq_top_iff' L).mp htop _)
-  refine ⟨ComponentInitial.EvenResidual.standardComponentOddCore_eq_bot_of_simple
+  refine ⟨EvenSporadicStandard.M22Std.standardComponentOddCore_eq_bot_of_simple
     (even_iff_two_dvd.2 (hS.order_t ▸ orderOf_dvd_natCard (t : G))), hLn,
-    ComponentInitial.EvenResidual.isPerfect_of_simple ?_⟩
+    isPerfect_of_simple ?_⟩
   by_contra hab
   exact hLn ⟨fun l hl g => by
     rw [show g * l = l * g from by_contra fun h => hab ⟨g, l, h⟩, mul_inv_cancel_right]
@@ -224,10 +221,10 @@ theorem bnFamily_PSp2_of_sectors (hSC : SingleCommutatorExclusion)
     · exact (hodd (by rw [hk]; exact Nat.even_pow.2 ⟨even_two, by omega⟩)).elim
   let e : L ≃* L ⧸ center L :=
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
-  have hmL : LieModel L .PSp 2 2 f := CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hm
+  have hmL : LieModel L .PSp 2 2 f := LieModel.of_mulEquiv e.symm hm
   obtain ⟨K, _, _, hK, ⟨ψ⟩⟩ :=
     ComponentInitial.SymplecticCoverFour.exists_mulEquiv_statedSp_of_lieModel hmL
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := charTwo_of_natCard_eq_two_pow hK
   exact false_of_sectors hSC hBT hKp hcore hL hf hK S hS (ψ.trans (antiSpEquiv K).symm)
 
 end CFSG.LocalAnalysis.EvenBN.Sp4

@@ -3,6 +3,7 @@ module
 import CFSG.CharacterTheory.Burnside
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.MaxD2PermSound
 public import Certificates.Data.MaxD2Heis
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -181,7 +182,7 @@ theorem N_le_normalizer_H (hR : checkHR D = true) (hNorm : checkHNormal D = true
   intro a ha
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem ha
   have hj' : j < D.nW.length := by simpa using hj
-  refine mem_normalizer_of_conj_gens (A := {g | g ∈ (rWs D).map (wordVal S)}) ?_
+  refine mem_normalizer_closure (A := {g | g ∈ (rWs D).map (wordVal S)}) ?_
   intro s hs
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hs
   have hi' : i < (rWs D).length := by simpa using hi
@@ -199,7 +200,7 @@ theorem not_le_normalizer_H (hlen : S.length = D.gT.size) (hR : checkHR D = true
     simp only [checkHR, Bool.and_eq_true] at hR
     exact hR.1
   have hR' := enum_RH hgs hgi hR
-  simp only [checkHMoves, anyBelow_eq_true, Bool.not_eq_true'] at hMoves
+  simp only [checkHMoves, KS.MaxD2.anyBelow_iff, Bool.not_eq_true'] at hMoves
   obtain ⟨j, hj, hnot⟩ := hMoves
   have hjS : j < S.length := by omega
   have hsG : S[j] ∈ Gsub S := Gsub_mem_of_mem (List.getElem_mem hjS)
@@ -213,7 +214,7 @@ theorem not_le_normalizer_H (hlen : S.length = D.gT.size) (hR : checkHR D = true
   have hall : (allBelow (rGens D).size fun i =>
       found (indexOf (hrEnum D).tabs) (hrEnum D).tabs
         (conjTab D.n D.gT[j]! (giT D)[j]! (rGens D)[i]!)) = true := by
-    rw [allBelow_eq_true]
+    rw [KS.BfsReplay.allBelow_iff]
     intro i hi
     have hi' : i < (rWs D).length := by simpa [rGens] using hi
     have hr : TabRep (rGens D)[i]! (((rWs D).map (wordVal S))[i]'(by simpa using hi')) :=
@@ -254,7 +255,7 @@ theorem centralizer_le_H (hlen : S.length = D.gT.size) (hcard : Nat.card (Gsub S
     rw [hgc r hr, mul_inv_cancel_right]
     exact hr
   obtain ⟨k, hk, hgk⟩ := hN'.exists_pos hgN
-  simp only [checkHCent, allBelow_eq_true, Bool.or_eq_true, Bool.not_eq_true'] at hCent
+  simp only [checkHCent, KS.BfsReplay.allBelow_iff, Bool.or_eq_true, Bool.not_eq_true'] at hCent
   rcases hCent k hk with h | h
   · exfalso
     have hc := (commutesUV_iff (rep_u hgs hgi) (rep_v hgs hgi) hgk).2
@@ -291,7 +292,7 @@ theorem exp_R (hR : checkHR D = true) (hexp : checkHExp D = true) :
     ∀ r ∈ Rsub D S, r ^ D.p = 1 := by
   intro r hr
   obtain ⟨k, hk, hkr⟩ := (enum_RH hgs hgi hR).exists_pos hr
-  simp only [checkHExp, allBelow_eq_true, beq_iff_eq] at hexp
+  simp only [checkHExp, KS.BfsReplay.allBelow_iff, beq_iff_eq] at hexp
   exact ((powT_rep hkr D.p).eq_iff TabRep.idTab).1 (hexp k hk)
 
 theorem commutator_eq (hp : D.p.Prime) (hR : checkHR D = true) (hZ : checkHZ D = true)
@@ -303,7 +304,7 @@ theorem commutator_eq (hp : D.p.Prime) (hR : checkHR D = true) (hZ : checkHZ D =
   have hZc := card_Z hgs hgi hR hZ
   have hu := rep_u hgs hgi
   have hv := rep_v hgs hgi
-  simp only [checkHComm, Bool.and_eq_true, bne_iff_ne, ne_eq, allBelow_eq_true, anyBelow_eq_true,
+  simp only [checkHComm, Bool.and_eq_true, bne_iff_ne, ne_eq, KS.BfsReplay.allBelow_iff, KS.MaxD2.anyBelow_iff,
     beq_iff_eq] at hComm
   obtain ⟨hne, hall⟩ := hComm
   have hle : ∀ x ∈ Rsub D S, ∀ y ∈ Rsub D S, ⁅x, y⁆ ∈
@@ -350,7 +351,7 @@ theorem torus_data_H (hp : D.p.Prime) (hR : checkHR D = true) (hN : checkN D = t
   have hNok : enumOK D.n (nGens D) (nEnum D) = true := by
     simp only [checkN, Bool.and_eq_true] at hN
     exact hN.1
-  simp only [checkHTorus, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true, anyBelow_eq_true,
+  simp only [checkHTorus, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff, KS.MaxD2.anyBelow_iff,
     Bool.or_eq_true, Bool.not_eq_true', beq_eq_false_iff_ne, ne_eq] at hT
   obtain ⟨⟨⟨⟨⟨hsz, hinv⟩, hfound⟩, hm⟩, he⟩, hk⟩ := hT
   have hti := htrep.inv hsz hinv
@@ -387,7 +388,7 @@ theorem torus_data_H (hp : D.p.Prime) (hR : checkHR D = true) (hN : checkN D = t
       exact Nat.eq_of_mul_eq_mul_left hp.pos (by rw [h]; ring)
     obtain ⟨x, hxF, hxZ⟩ : ∃ x ∈ F, x ∉ Rsub D S ⊓
         Subgroup.centralizer (Rsub D S : Set (Equiv.Perm (Fin D.n))) := by
-      refine IsConcreteLE.not_le_iff_exists.1 fun hle => ?_
+      refine not_le_iff_exists_mem_notMem.1 fun hle => ?_
       have := Subgroup.card_le_of_le hle
       rw [hF, hZc] at this
       have h2 := hp.two_le

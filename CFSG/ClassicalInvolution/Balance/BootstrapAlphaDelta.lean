@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.BootstrapAlphaConst
 public import CFSG.ClassicalInvolution.Balance.Prop311
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -38,7 +39,7 @@ theorem alphaCore_le_alphaCore (h : RankThreeBalance A) {F F' : Subgroup G} (hFA
       omega
     have hy2 : y * y = 1 := h.mul_self hyA
     have hcardF' : Nat.card A = 2 * Nat.card F' := by rw [h.card, hF'4]
-    have hcyc : IsPGroup 2 (Subgroup.zpowers y) := isPGroup_zpowers_of_mul_self_eq_one hy2
+    have hcyc : IsPGroup 2 (Subgroup.zpowers y) := RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hy2
     have hnormD : Subgroup.zpowers y ≤ Subgroup.normalizer (deltaCore F' : Set G) :=
       (Subgroup.zpowers_le.mpr hyA).trans (normalizer_deltaCore h.elem.1 hF'A)
     have hfac := CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_factorization 2
@@ -57,7 +58,7 @@ theorem alphaCore_le_alphaCore (h : RankThreeBalance A) {F F' : Subgroup G} (hFA
       have hfA : f ∈ A := hFA hf
       by_cases hfF' : f ∈ F'
       · exact deltaCore_le_involutionOddCore hfF' hf1 hxD
-      · rcases mem_or_inv_mul_mem hF'A hcardF' hyA hyF' hfA with h1 | h1
+      · rcases mem_or_of_card_eq_two_mul hF'A hcardF' hyA hyF' hfA with h1 | h1
         · exact absurd h1 hfF'
         · have hxg : (y⁻¹ * f) * x = x * (y⁻¹ * f) := hxF' _ h1
           have hxf : x ∈ Subgroup.centralizer ({f} : Set G) := by

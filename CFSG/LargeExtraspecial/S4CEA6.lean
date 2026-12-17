@@ -2,6 +2,12 @@ module
 
 public import CFSG.LargeExtraspecial.S4CEA6Basic
 public import CFSG.LargeExtraspecial.S4CESmallThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -22,7 +28,7 @@ theorem ker_eq_bot_or_card_eq_three_of_a6Pair {K : Type*} [Group K] [Finite K]
   have hperf := le_commutator_of_a6Pair ha hA h
   obtain ⟨h4, β, hβ, hnd, hX, hE₀U, hcard, hτ, hno⟩ := hA
   have : Finite V := Module.finite_of_finite (ZMod 2)
-  have : Finite (V ≃ₗ[ZMod 2] V) := finite_linearEquiv_of_finite
+  have : Finite (V ≃ₗ[ZMod 2] V) := finite_linEquiv
   have hXcard : Nat.card X = 360 := by
     rw [hX]
     exact card_commutator_isometryGroup_four hβ hnd h4
@@ -31,12 +37,12 @@ theorem ker_eq_bot_or_card_eq_three_of_a6Pair {K : Type*} [Group K] [Finite K]
     rw [h4] at h8
     omega
   obtain ⟨b, c, d, hab, hcd, hac, had, hbc, hbd⟩ := exists_symplectic_four hβ hnd h4 ha
-  have hca : β c a = 0 := by rw [isAlt_symm hβ, hac]
-  have hda : β d a = 0 := by rw [isAlt_symm hβ, had]
-  have hdc : β d c = 1 := by rw [isAlt_symm hβ, hcd]
-  have hba : β b a = 1 := by rw [isAlt_symm hβ, hab]
-  have hdb : β d b = 0 := by rw [isAlt_symm hβ, hbd]
-  have hcb : β c b = 0 := by rw [isAlt_symm hβ, hbc]
+  have hca : β c a = 0 := by rw [alt_comm hβ, hac]
+  have hda : β d a = 0 := by rw [alt_comm hβ, had]
+  have hdc : β d c = 1 := by rw [alt_comm hβ, hcd]
+  have hba : β b a = 1 := by rw [alt_comm hβ, hab]
+  have hdb : β d b = 0 := by rw [alt_comm hβ, hbd]
+  have hcb : β c b = 0 := by rw [alt_comm hβ, hbc]
   have haa := hβ.self_eq_zero a
   have hbb := hβ.self_eq_zero b
   have hcc := hβ.self_eq_zero c
@@ -59,20 +65,20 @@ theorem ker_eq_bot_or_card_eq_three_of_a6Pair {K : Type*} [Group K] [Finite K]
   have hu0 : u ≠ 0 := fun h0 => by rw [h0, map_zero] at hau; exact zero_ne_one hau
   have hw0 : w ≠ 0 := fun h0 => by rw [h0, map_zero] at haw; exact zero_ne_one haw
   set g := spTransvection β hβ u * spTransvection β hβ w with hg
-  have hgSp : g ∈ LinearMap.BilinForm.isometryGroup β :=
+  have hgSp : g ∈ LinearMap.isometryGroup β :=
     mul_mem (spTransvection_mem_isometryGroup hβ u) (spTransvection_mem_isometryGroup hβ w)
   have hgX : g ∈ X := by
     rw [hX, commutator_isometryGroup_eq hβ hnd]
     exact spTransvection_mul_mem_spDer hβ hu0 hw0
   have hga : g a = c := by
     have e1 : spTransvection β hβ w a = b + d := by
-      rw [spTransvection_apply, haw, one_smul, hw, ← add_assoc, ← add_assoc, vec_add_self,
+      rw [spTransvection_apply, haw, one_smul, hw, ← add_assoc, ← add_assoc, f2_add_self,
         zero_add]
     have e2 : β (b + d) u = 1 := by
       simp only [hu, map_add, LinearMap.add_apply, hbb, hbc, hbd, hdb, hdc, hdd]
       decide
     rw [hg, mul_apply_eq_comp, e1, spTransvection_apply, e2, one_smul, hu]
-    rw [show b + d + (b + c + d) = c + (b + b) + (d + d) by abel, vec_add_self, vec_add_self,
+    rw [show b + d + (b + c + d) = c + (b + b) + (d + d) by abel, f2_add_self, f2_add_self,
       add_zero, add_zero]
   obtain ⟨k, hk⟩ : g ∈ π.range := h.range_eq ▸ hgX
   have hka : π k a = c := by rw [hk, hga]
@@ -80,9 +86,9 @@ theorem ker_eq_bot_or_card_eq_three_of_a6Pair {K : Type*} [Group K] [Finite K]
   set t := spRho hβ hca 1 with ht
   have htE : t ∈ (Ept π E a c).map π := by
     rw [h.map_Ept hka, hk]
-    have hgi : g⁻¹ ∈ LinearMap.BilinForm.isometryGroup β := inv_mem hgSp
-    have hiso := LinearMap.BilinForm.mem_isometryGroup_iff.mp hgi
-    have hgc : g⁻¹ c = a := by rw [← hga]; exact inv_apply_self' g a
+    have hgi : g⁻¹ ∈ LinearMap.isometryGroup β := inv_mem hgSp
+    have hiso := LinearMap.mem_isometryGroup_iff.mp hgi
+    have hgc : g⁻¹ c = a := by rw [← hga]; exact inv_mul_apply g a
     have hca' : β (g⁻¹ c) (g⁻¹ a) = 0 := by rw [hiso, hca]
     have ha' : β a (g⁻¹ a) = 0 := by
       have e := hca'
@@ -95,11 +101,11 @@ theorem ker_eq_bot_or_card_eq_three_of_a6Pair {K : Type*} [Group K] [Finite K]
     refine spRho_one_mem_of_a6Pair hβ hE₀U hcard hτ hno ha' fun hmem => ?_
     rcases mem_span_singleton_iff.mp hmem with h0 | h1
     · apply ha
-      rw [← apply_inv_self' g a, h0, map_zero]
+      rw [← mul_inv_apply g a, h0, map_zero]
     · apply hcna
       have hgaa : g a = a := by
         conv_lhs => rw [← h1]
-        exact apply_inv_self' g a
+        exact mul_inv_apply g a
       rw [← hga, hgaa]
       exact Submodule.mem_span_singleton_self a
   obtain ⟨htlE, htl⟩ := liftPt_spec htE
@@ -122,12 +128,12 @@ theorem ker_eq_bot_or_card_eq_three_of_a6Pair {K : Type*} [Group K] [Finite K]
     rwa [add_sub_cancel_left] at this
   set U := E ⊔ zpowers tl with hU
   have hUle : Nat.card U ≤ 8 := by
-    refine (card_sup_le_of_le_normalizer (zpowers_le.mpr htlN)).trans ?_
+    refine (card_sup_le_mul (zpowers_le.mpr htlN)).trans ?_
     rw [h.card_E_eq, hE₀4, Nat.card_zpowers]
     have : orderOf tl ≤ 2 := orderOf_le_of_pow_eq_one (by norm_num) (by rw [pow_two, htltl])
     omega
   have hE₀πU : E₀ ≤ U.map π := h.map_eq ▸ map_mono le_sup_left
-  have htπU : t ∈ U.map π := ⟨tl, mem_sup_right (mem_zpowers tl), htl⟩
+  have htπU : t ∈ U.map π := ⟨tl, Subgroup.mem_sup_right (mem_zpowers tl), htl⟩
   have hπU8 : Nat.card (U.map π) = 8 := by
     have h1 : Nat.card (U.map π) ≤ 8 :=
       (Nat.le_of_dvd Nat.card_pos (U.card_map_dvd π)).trans hUle

@@ -2,6 +2,7 @@ module
 
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,14 +26,9 @@ theorem conj_mem_of_mem_normalizer (hN : a ∈ Subgroup.normalizer (T : Set G)) 
     (ht : t ∈ T) : a * t * a⁻¹ ∈ T :=
   (Subgroup.mem_normalizer_iff.1 hN t).1 ht
 
-theorem comm_mem_of_mem_normalizer (hN : a ∈ Subgroup.normalizer (T : Set G)) {t : G}
-    (ht : t ∈ T) : ⁅a, t⁆ ∈ T := by
-  rw [commutatorElement_def]
-  exact T.mul_mem (conj_mem_of_mem_normalizer hN ht) (T.inv_mem ht)
-
 theorem comm_mul_comm (hT : IsElemAbelian 2 T) (hN : a ∈ Subgroup.normalizer (T : Set G))
     {t s : G} (ht : t ∈ T) (hs : s ∈ T) : ⁅a, t * s⁆ = ⁅a, t⁆ * ⁅a, s⁆ := by
-  have hu : ⁅a, s⁆ ∈ T := comm_mem_of_mem_normalizer hN hs
+  have hu : ⁅a, s⁆ ∈ T := commutator_mem_of_normalizes hN hs
   have hcomm : t⁻¹ * ⁅a, s⁆ = ⁅a, s⁆ * t⁻¹ := elemAbelian_mul_comm hT (T.inv_mem ht) hu
   have h1 : ⁅a, t * s⁆ = (a * t * a⁻¹) * (⁅a, s⁆ * t⁻¹) := by
     simp only [commutatorElement_def]; group
@@ -41,7 +37,7 @@ theorem comm_mul_comm (hT : IsElemAbelian 2 T) (hN : a ∈ Subgroup.normalizer (
 
 theorem comm_sq_eq_one (hT : IsElemAbelian 2 T) (hN : a ∈ Subgroup.normalizer (T : Set G))
     {t : G} (ht : t ∈ T) : ⁅a, t⁆ ^ 2 = 1 := by
-  have h := hT.2 _ (comm_mem_of_mem_normalizer hN ht)
+  have h := hT.2 _ (commutator_mem_of_normalizes hN ht)
   exact h
 
 @[expose] def commHom (hT : IsElemAbelian 2 T) (hN : a ∈ Subgroup.normalizer (T : Set G)) :
@@ -77,7 +73,7 @@ theorem commSub_le (hT : IsElemAbelian 2 T) (ha : a ^ 2 = 1)
     commSub a T ≤ T ⊓ Subgroup.centralizer ({a} : Set G) := by
   intro c hc
   obtain ⟨t, ht, rfl⟩ := (mem_commSub_iff hT ha hN).1 hc
-  refine ⟨comm_mem_of_mem_normalizer hN ht, Subgroup.mem_centralizer_iff.2 ?_⟩
+  refine ⟨commutator_mem_of_normalizes hN ht, Subgroup.mem_centralizer_iff.2 ?_⟩
   intro x hx
   rw [Set.mem_singleton_iff] at hx
   subst hx

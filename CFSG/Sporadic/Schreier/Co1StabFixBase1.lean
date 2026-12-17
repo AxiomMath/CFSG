@@ -3,7 +3,6 @@ module
 
 public import CFSG.Sporadic.Schreier.Co1StabFixBase
 
-public import CFSG.Sporadic.Schreier.Co1StabCheck
 public import CFSG.Sporadic.Schreier.Co1FullOrbitsBase
 public import CFSG.Sporadic.Schreier.Co1Propagate
 public import CFSG.Sporadic.Schreier.Co1SplitMono
@@ -12,7 +11,6 @@ public import CFSG.Sporadic.Schreier.Co1OrbEnum
 public import CFSG.Sporadic.Schreier.Co1ThreeLocal
 public import CFSG.Sporadic.Schreier.Co1XSet
 public import CFSG.Sporadic.Schreier.Co1SplitCheckInputs
-public meta import CFSG.Sporadic.Schreier.Co1ElemThreeCheck
 public meta import CFSG.Sporadic.Schreier.Co1ElemData
 public meta import CFSG.Sporadic.Schreier.Co1ElemThreeData
 public meta import CFSG.Sporadic.Schreier.Co1ThreeLocal
@@ -21,11 +19,13 @@ public meta import Certificates.Data.CFSGNative.Co1.Data
 public import CFSG.Sporadic.Schreier.Co1StabCheckInputs
 public meta import CFSG.Sporadic.Schreier.Co1OrbEnumCheck
 public meta import CFSG.Sporadic.Schreier.Co1StabData
-public meta import CFSG.Sporadic.Schreier.Co1FullOrbCheckBase
 public meta import Certificates.Data.CFSGNative.HS.SmallF2
 public meta import Certificates.Data.CFSGNative.Th.Tables
 public meta import Certificates.Data.CFSGNative.Th.Orbit
 public import Certificates.Data.CFSGNative.Co1.Data
+import Certificates.Kernel.SporSch.Co1.Stab2148
+import Certificates.Kernel.SporSch.Co1.Stab2148Proved
+public import Certificates.Certificate2148
 
 @[expose] public section
 
@@ -40,7 +40,7 @@ theorem stab_facts :
     Native.wf Native.hRows0 = true ∧ Native.wf Native.hRows1 = true ∧
     ∀ k < 4, Native.enumOK (transposeRows 24 Native.hRows0) (transposeRows 24 Native.hRows1)
       (Native.stabVec k) (Native.stabSize k) (Native.stabOrb k) = true := by
-  have h := stab_orb_check
+  have h := CertificateChecks.KernelSporSch.Co1Stab2148.orb_proved
   simp only [Native.stabOrbCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true,
     List.mem_range, and_assoc] at h
   exact h
@@ -110,7 +110,7 @@ theorem witRows_rep
 theorem wit_facts {m : ℕ} (hm : m < 3) : ∀ s ∈ Native.witRows m,
     Native.act s (Native.stabVec 0) = Native.stabVec 0 ∧
       Native.act s (Native.stabVec (m + 1)) = Native.stabVec (m + 1) := by
-  have h := wit_check
+  have h := CertificateChecks.KernelSporSch.Co1Stab2148.wit
   simp only [Native.witCheck, List.all_eq_true, List.mem_range, Bool.and_eq_true,
     beq_iff_eq] at h
   intro s hs
@@ -144,7 +144,7 @@ theorem fix_facts {m : ℕ} (hm : m < 3) :
       Native.fixComb (Native.witRows m) (Native.fixStepsOf m u) u = true ∧
       ∀ v < 24, v ≠ u → Native.nonFree m v = true →
         Native.fixComb (Native.witRows m) (Native.fixStepsOf m u) v = false := by
-  have h := fix_check
+  have h := CertificateChecks.KernelSporSch.Co1Stab2148.fix
   simp only [Native.fixCheck, Native.fixCheckOf, List.all_eq_true, List.mem_range,
     Bool.and_eq_true, decide_eq_true_eq, bne_iff_ne, ne_eq, Bool.or_eq_true, Bool.not_eq_true',
     beq_iff_eq, and_assoc] at h
@@ -287,7 +287,7 @@ theorem mem_facts {m : ℕ} (hm : m < 3) :
     Native.inEnum (Native.stabOrb (m + 1)) (Native.stabSize (m + 1)) (Native.stabVec 0) = false ∧
     (Native.inEnum (Native.stabOrb (m + 1)) (Native.stabSize (m + 1))
       (Native.stabVec 0 ^^^ Native.stabVec (m + 1)) = true ↔ m = 2) := by
-  have h := mem_check
+  have h := CertificateChecks.KernelSporSch.Co1Stab2148.mem_proved
   simp only [Native.memCheck, Native.memCheckOf, List.all_eq_true, List.mem_range,
     Bool.and_eq_true, Bool.not_eq_true', beq_iff_eq] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h m hm

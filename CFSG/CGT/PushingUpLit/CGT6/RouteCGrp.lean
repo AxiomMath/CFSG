@@ -4,6 +4,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 public import Mathlib.GroupTheory.IsSubnormal
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.LinearAlgebra.Matrix.ToLin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_2
 
 public section
 
@@ -14,44 +19,6 @@ open Subgroup
 section SubnormalPCore
 
 variable {H : Type*} [Group H]
-
-theorem routeC_conj_mem_map_of_characteristic {X : Subgroup H} {D : Subgroup X}
-    [hD : D.Characteristic] {g : H} (hg : g ∈ Subgroup.normalizer (X : Set H)) {x : H}
-    (hx : x ∈ D.map X.subtype) : g * x * g⁻¹ ∈ D.map X.subtype := by
-  obtain ⟨y, hy, rfl⟩ := hx
-  let φ := Subgroup.normalizerMonoidHom X ⟨g, hg⟩
-  have hfix : D.map φ.toMonoidHom = D := (Subgroup.characteristic_iff_map_eq.mp hD) φ
-  refine ⟨φ y, ?_, ?_⟩
-  · rw [← hfix]
-    exact Subgroup.mem_map_of_mem _ hy
-  · rw [Subgroup.coe_subtype, Subgroup.normalizerMonoidHom_apply_apply_coe]
-
-theorem routeC_pCore_map_le_of_isSubnormal [Finite H] {p : ℕ} {X : Subgroup H}
-    (hX : X.IsSubnormal) : (CFSG.pCore p X).map X.subtype ≤ CFSG.pCore p H := by
-  have key : ∀ {X Y : Subgroup H}, X ≤ Y → Y ≤ Subgroup.normalizer (X : Set H) →
-      (CFSG.pCore p X).map X.subtype ≤ (CFSG.pCore p Y).map Y.subtype := by
-    intro X Y hXY hYN
-    have hLY : (CFSG.pCore p X).map X.subtype ≤ Y := (Subgroup.map_subtype_le _).trans hXY
-    have hle : ((CFSG.pCore p X).map X.subtype).subgroupOf Y ≤ CFSG.pCore p Y := by
-      apply le_sSup
-      refine ⟨⟨fun l hl y => ?_⟩, ?_⟩
-      · rw [Subgroup.mem_subgroupOf] at hl ⊢
-        simpa using routeC_conj_mem_map_of_characteristic (hYN y.2) hl
-      · exact ((CFSG.pCore_isPGroup).map X.subtype).of_equiv
-          (Subgroup.subgroupOfEquivOfLe hLY).symm
-    calc (CFSG.pCore p X).map X.subtype
-        = (((CFSG.pCore p X).map X.subtype).subgroupOf Y).map Y.subtype :=
-          (Subgroup.map_subgroupOf_eq_of_le hLY).symm
-      _ ≤ (CFSG.pCore p Y).map Y.subtype := Subgroup.map_mono hle
-  induction hX with
-  | top =>
-    apply le_sSup
-    refine ⟨⟨fun l hl g => routeC_conj_mem_map_of_characteristic ?_ hl⟩,
-      (CFSG.pCore_isPGroup).map _⟩
-    rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]
-    exact Subgroup.mem_top g
-  | step X Y hXY hY hN ih =>
-    exact (key hXY ((Subgroup.normal_subgroupOf_iff_le_normalizer hXY).mp hN)).trans ih
 
 theorem routeC_le_pCore_of_isSubnormal [Finite H] {p : ℕ} {Z : Subgroup H}
     (hZ : Z.IsSubnormal) (hp : IsPGroup p ↥Z) : Z ≤ CFSG.pCore p H := by
@@ -68,23 +35,6 @@ section Kernel
 variable {n : ℕ}
 
 local notation "GLn" => (Matrix (Fin n) (Fin n) (ZMod 2))ˣ
-
-private theorem vec_add_self' (v : Fin n → ZMod 2) : v + v = 0 := by
-  funext i
-  simp only [Pi.add_apply, Pi.zero_apply]
-  generalize v i = a
-  revert a
-  decide
-
-private theorem vec_eq_of_add_eq_zero' {u v : Fin n → ZMod 2} (h : u + v = 0) : u = v := by
-  funext i
-  have := congrFun h i
-  simp only [Pi.add_apply, Pi.zero_apply] at this
-  revert this
-  generalize u i = a
-  generalize v i = b
-  revert a b
-  decide
 
 private theorem vec_add_cancel (x y z : Fin n → ZMod 2) : x + z = (x + y) + (y + z) := by
   funext i
@@ -105,10 +55,6 @@ private theorem vec_eq_of_add_comm {x y z : Fin n → ZMod 2} (h : x + y = y + z
   generalize z i = c
   revert a b c
   decide
-
-private theorem mat_ext_of_mulVec' {A B : Matrix (Fin n) (Fin n) (ZMod 2)}
-    (h : ∀ x, A.mulVec x = B.mulVec x) : A = B :=
-  Matrix.toLin'.injective (LinearMap.ext h)
 
 private theorem unit_inv_eq_of_pow_three {g : GLn} (h : g ^ 3 = 1) : g⁻¹ = g * g := by
   have : g * (g * g) = 1 := by rw [← pow_three]; exact h
@@ -142,7 +88,7 @@ private def unipW (W : Submodule (ZMod 2) (Fin n → ZMod 2)) : Subgroup GLn whe
     · rw [Units.val_mul, ← Matrix.mulVec_mulVec, hb2 w hw, ha2 w hw]
   one_mem' := by
     refine ⟨fun v => ?_, fun w hw => by simp⟩
-    simp only [Units.val_one, Matrix.one_mulVec, vec_add_self']
+    simp only [Units.val_one, Matrix.one_mulVec, inv_add_self_fin]
     exact W.zero_mem
   inv_mem' := by
     rintro a ⟨ha1, ha2⟩
@@ -159,7 +105,7 @@ private theorem sq_eq_one_of_mem_unipW {W : Submodule (ZMod 2) (Fin n → ZMod 2
   obtain ⟨h1, h2⟩ := hg
   apply Units.ext
   rw [Units.val_mul, Units.val_one]
-  apply mat_ext_of_mulVec'
+  apply mat_ext_mulVec
   intro v
   rw [← Matrix.mulVec_mulVec, Matrix.one_mulVec]
   have h3 := h2 _ (h1 v)

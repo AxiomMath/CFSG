@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.S171Basic
 import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeInner
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T173AMGhat
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -16,24 +18,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.Assembly CFSG.LocalAnalysis.GL
 open CFSG.LocalAnalysis.GLTheoremA.T173
 open scoped commutatorElement MatrixGroups
 
-private theorem charP_two_of_card_sq {F : Type} [Field F] [Finite F] {n : ℕ} (_hn : 1 ≤ n)
-    (hF : Nat.card F = (2 ^ n) ^ 2) : CharP F 2 := by
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨p', hp'⟩ := CharP.exists F
-  have hp'prime : p'.Prime := CharP.char_is_prime F p'
-  obtain ⟨m, -, hcard⟩ := FiniteField.card F p'
-  have hF' : Nat.card F = 2 ^ (2 * n) := by
-    rw [hF, ← pow_mul, Nat.mul_comm]
-  have hdvd : p' ∣ 2 ^ (2 * n) := by
-    have h : 2 ^ (2 * n) = p' ^ (m : ℕ) := by
-      rw [← hF', Nat.card_eq_fintype_card, hcard]
-    rw [h]
-    exact dvd_pow_self p' m.pos.ne'
-  have h2 : p' ∣ 2 := hp'prime.dvd_of_dvd_pow hdvd
-  have : p' = 2 := (Nat.prime_dvd_prime_iff_eq hp'prime Nat.prime_two).mp h2
-  subst this
-  exact hp'
-
 private def permGL' {d : ℕ} {F : Type} [Field F] (σ : Equiv.Perm (Fin d)) : GL (Fin d) F :=
   ⟨σ.permMatrix F, (σ⁻¹).permMatrix F,
     by rw [← Matrix.permMatrix_mul, inv_mul_cancel, Matrix.permMatrix_one],
@@ -41,20 +25,6 @@ private def permGL' {d : ℕ} {F : Type} [Field F] (σ : Equiv.Perm (Fin d)) : G
 
 @[simp] private theorem coe_permGL' {d : ℕ} {F : Type} [Field F] (σ : Equiv.Perm (Fin d)) :
     ((permGL' σ : GL (Fin d) F) : Matrix (Fin d) (Fin d) F) = σ.permMatrix F := rfl
-
-private theorem permMatrix_apply' {d : ℕ} {F : Type} [Field F] (σ : Equiv.Perm (Fin d))
-    (i j : Fin d) : σ.permMatrix F i j = if σ i = j then 1 else 0 := by
-  rw [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
-  simp only [Equiv.toPEquiv_apply, Option.mem_def, Option.some.injEq]
-
-private theorem permMatrix_map_pow {n d : ℕ} {F : Type} [Field F] (σ : Equiv.Perm (Fin d))
-    (hq0 : 2 ^ n ≠ 0) : (σ.permMatrix F).map (· ^ (2 ^ n)) = σ.permMatrix F := by
-  ext i j
-  rw [Matrix.map_apply, permMatrix_apply']
-  by_cases h : σ i = j
-  · simp [h]
-  · rw [ite_eq_right h]
-    exact zero_pow hq0
 
 private theorem swap_permGL'_mem_UniSU {n d : ℕ} {F : Type} [Field F] [CharP F 2]
     (hq0 : 2 ^ n ≠ 0) {b b' : Fin d} (hbb' : b ≠ b') :
@@ -64,36 +34,8 @@ private theorem swap_permGL'_mem_UniSU {n d : ℕ} {F : Type} [Field F] [CharP F
     have : ((-1 : ℤˣ) : F) = (-1 : F) := by simp
     rw [this]
     exact CharTwo.neg_eq 1
-  · rw [coe_permGL', permMatrix_map_pow (Equiv.swap b b') hq0,
+  · rw [coe_permGL', uniPermMatrix_map_pow (Equiv.swap b b') hq0,
       Matrix.transpose_permMatrix, ← Matrix.permMatrix_mul, mul_inv_cancel, Matrix.permMatrix_one]
-
-private theorem block_mul {d : ℕ} {F : Type} [Field F] {I : Finset (Fin d)} {g h : GL (Fin d) F}
-    (hg : ∀ i j, (i ∉ I ∨ j ∉ I) →
-      (g : Matrix (Fin d) (Fin d) F) i j = if i = j then 1 else 0)
-    (hh : ∀ i j, (i ∉ I ∨ j ∉ I) →
-      (h : Matrix (Fin d) (Fin d) F) i j = if i = j then 1 else 0) :
-    ∀ i j, (i ∉ I ∨ j ∉ I) →
-      ((g * h : GL (Fin d) F) : Matrix (Fin d) (Fin d) F) i j = if i = j then 1 else 0 := by
-  intro i j hij
-  rw [Units.val_mul, Matrix.mul_apply]
-  by_cases hi : i ∈ I
-  · have hj : j ∉ I := by rcases hij with h | h; exact absurd hi h; exact h
-    rw [Finset.sum_eq_single j]
-    · rw [hh j j (Or.inr hj), ite_eq_left rfl, mul_one]
-      exact hg i j (Or.inr hj)
-    · intro b _ hbj
-      rw [hh b j (Or.inr hj)]
-      simp [hbj]
-    · intro hnot
-      exact absurd (Finset.mem_univ j) hnot
-  · rw [Finset.sum_eq_single i]
-    · rw [hg i i (Or.inl hi), ite_eq_left rfl, one_mul]
-      exact hh i j (Or.inl hi)
-    · intro b _ hbi
-      rw [hg i b (Or.inl hi)]
-      simp [show i ≠ b from fun h => hbi h.symm]
-    · intro hnot
-      exact absurd (Finset.mem_univ i) hnot
 
 private theorem block_pow {d : ℕ} {F : Type} [Field F] {I : Finset (Fin d)}
     {g : GL (Fin d) F}
@@ -118,7 +60,7 @@ private theorem swap_permMatrix_block {d : ℕ} {F : Type} [Field F] {b b' : Fin
       · subst hxb'; rwa [Equiv.swap_apply_right]
       · rwa [Equiv.swap_apply_of_ne_of_ne hxb hxb']
   intro i j hij
-  rw [coe_permGL', permMatrix_apply']
+  rw [coe_permGL', uniPermMatrix_apply']
   by_cases h : i = j
   · subst h
     have hi : i ∉ I := hij.elim id id
@@ -142,24 +84,6 @@ private theorem swap_permMatrix_block {d : ℕ} {F : Type} [Field F] {b b' : Fin
           rw [Equiv.swap_apply_of_ne_of_ne hib hib'] at hsw
           exact h hsw
     rw [ite_eq_right hsw_ne]
-
-private theorem diagonal_comm_permMatrix_swap {d : ℕ} {F : Type} [Field F] {b b' : Fin d}
-    {h : Fin d → F} (hh : h b = h b') :
-    Matrix.diagonal h * (Equiv.swap b b').permMatrix F =
-      (Equiv.swap b b').permMatrix F * Matrix.diagonal h := by
-  have hswap : ∀ i, h (Equiv.swap b b' i) = h i := by
-    intro i
-    by_cases hib : i = b
-    · subst hib; rw [Equiv.swap_apply_left, hh]
-    · by_cases hib' : i = b'
-      · subst hib'; rw [Equiv.swap_apply_right, hh]
-      · rw [Equiv.swap_apply_of_ne_of_ne hib hib']
-  ext i j
-  rw [Matrix.diagonal_mul, Matrix.mul_diagonal, permMatrix_apply']
-  by_cases hij : Equiv.swap b b' i = j
-  · rw [ite_eq_left hij, mul_one, one_mul]
-    rw [← hij, hswap i]
-  · rw [ite_eq_right hij, mul_zero, zero_mul]
 
 private theorem conj_pow_eq {d : ℕ} {F : Type} [Field F] (P g : GL (Fin d) F) (k : ℕ) :
     (P⁻¹ * g * P) ^ k = P⁻¹ * g ^ k * P := by
@@ -246,7 +170,7 @@ private theorem exists_pair_element {p n d : ℕ} {F : Type} [Field F] [Finite F
       MWt P X' a = (ω : F) ∧ MWt P X' a' = ((ω⁻¹ : Fˣ) : F) ∧
       X' ∉ LargeEvenScalars (Fin d) F := by
   classical
-  have hchar : CharP F 2 := charP_two_of_card_sq hn hF
+  have hchar : CharP F 2 := RankThreeUC.torusN_charP_two_of_card hn hF
   have hUFD : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 n F :=
     { prime := Nat.prime_two, one_le := hn,
       card := by rw [hF, ← pow_mul, Nat.mul_comm n 2] }
@@ -656,7 +580,7 @@ private theorem pair_element_not_mem {p n d : ℕ} {Ω : Type} [Group Ω] [Finit
     (hDXa : DX a = (ω : F)) (hDXa' : DX a' = ((ω⁻¹ : Fˣ) : F)) (hωne : ω ≠ ω⁻¹) :
     (ψ ⟨X', hX'SU⟩ : Ω) ∉ B := by
   classical
-  have hchar : CharP F 2 := charP_two_of_card_sq hn hF
+  have hchar : CharP F 2 := RankThreeUC.torusN_charP_two_of_card hn hF
   have hUFD : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 n F :=
     { prime := Nat.prime_two, one_le := hn,
       card := by rw [hF, ← pow_mul, Nat.mul_comm n 2] }
@@ -764,7 +688,7 @@ private theorem pair_element_sup {p n d : ℕ} {Ω : Type} [Group Ω] [Finite Ω
   let c : Ω := (ψ ⟨X', hX'SU⟩ : Ω)
   let B' : Subgroup Ω := B ⊔ Subgroup.zpowers c
   have hB'elem : IsElemAbelian p B' := by
-    refine IsElemAbelian.sup_of_commute hcfg.elem (isElemAbelian_zpowers hcp) ?_
+    refine IsElemAbelian.sup_of_commute hcfg.elem (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hcp) ?_
     intro a ha b' hb'
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb'
     have hcommac : Commute a c := hcomm a ha
@@ -1047,7 +971,7 @@ theorem gen_lift_mem_B {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K :
   have hxp : x ^ p = 1 := hcfg.elem.2 x hcfg.mem
   let E : Subgroup Ω := Subgroup.zpowers x ⊔ Subgroup.zpowers c
   have hEelem : IsElemAbelian p E := by
-    refine IsElemAbelian.sup_of_commute (isElemAbelian_zpowers hxp) (isElemAbelian_zpowers hcp) ?_
+    refine IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hcp) ?_
     intro a ha b' hb'
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb'
@@ -1057,7 +981,7 @@ theorem gen_lift_mem_B {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K :
   have hcyc' : ∀ T : Subgroup Ω, T ≤ Subgroup.centralizer (S : Set Ω) →
       IsPGroup p T → IsCyclic T :=
     fun T hT hTp => hcfg.cyc T
-      (fun g hg => centMod_of_mem_centralizer (Subgroup.mem_centralizer_iff.mp (hT hg))) hTp
+      (fun g hg => Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer (Subgroup.mem_centralizer_iff.mp (hT hg))) hTp
   have hcx_zp : c ∈ Subgroup.zpowers x :=
     (S171.cent_of_cyc hcfg.prime hEelem (Subgroup.mem_sup_left (Subgroup.mem_zpowers x))
       hcfg.ne_one hxcent hcyc' c (Subgroup.mem_sup_right (Subgroup.mem_zpowers c))).mp hcS
@@ -1077,7 +1001,7 @@ theorem uni_transvection {n d : ℕ} {F : Type} [Field F] [Finite F]
         (∀ i j : Fin d, i ≠ j → ((P * A * P⁻¹ : GL (Fin d) F) : Matrix (Fin d) (Fin d) F) i j = 0) →
         A ∈ Subgroup.normalizer (U₀ : Set (GL (Fin d) F)) := by
   classical
-  have hchar : CharP F 2 := charP_two_of_card_sq hn hF
+  have hchar : CharP F 2 := RankThreeUC.torusN_charP_two_of_card hn hF
   let σ : Equiv.Perm (Fin d) := Equiv.swap s t
   let τ : GL (Fin d) F := permGL' σ
   have hτSU : τ ∈ UniSU n d F := by
@@ -1095,7 +1019,7 @@ theorem uni_transvection {n d : ℕ} {F : Type} [Field F] [Finite F]
       ((g : Matrix (Fin d) (Fin d) F) s t)) h
     have hτst : ((τ : GL (Fin d) F) : Matrix (Fin d) (Fin d) F) s t = 1 := by
       rw [hτmat]
-      rw [permMatrix_apply', Equiv.swap_apply_left, ite_eq_left rfl]
+      rw [uniPermMatrix_apply', Equiv.swap_apply_left, ite_eq_left rfl]
     have h1st : ((1 : GL (Fin d) F) : Matrix (Fin d) (Fin d) F) s t = 0 := by
       rw [Units.val_one, Matrix.one_apply_ne hst]
     rw [hτst, h1st] at hmat
@@ -1242,7 +1166,7 @@ private theorem exists_uni_U {p n d : ℕ} {Ω : Type} [Group Ω] [Finite Ω]
           Matrix (Fin d) (Fin d) F) i j = 0) →
         GActs ψ b A → b ∈ Subgroup.normalizer (U : Set Ω)) := by
   classical
-  have hchar : CharP F 2 := charP_two_of_card_sq hn hF
+  have hchar : CharP F 2 := RankThreeUC.torusN_charP_two_of_card hn hF
   have hUFD : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 n F :=
     { prime := Nat.prime_two, one_le := hn,
       card := by rw [hF, ← pow_mul, Nat.mul_comm n 2] }

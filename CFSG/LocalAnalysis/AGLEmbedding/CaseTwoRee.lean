@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoReeLift
 public import CFSG.LocalAnalysis.AGLEmbedding.ReeFacts
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallConfig
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -56,7 +57,7 @@ theorem D1CaseTwoData.false_of_ree (hd : D1CaseTwoData 3 P M H R Rbar)
   have hB := hRC.not_map_le_of_isCoatom T hT hU3 (hKR4 KC d hRee he T) hCB
   have hUN : ∀ y ∈ (Pbar : Subgroup (D1CzQuot 3 (z : G))),
       y ∈ Subgroup.normalizer (U : Set (D1CzQuot 3 (z : G))) := fun y hy =>
-    mem_normalizer_inf_of_mem_normalizer (Subgroup.le_normalizer hy)
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hy)
       ((Subgroup.normalizer_eq_top KC).symm ▸ Subgroup.mem_top y)
   have hJ'N : J' ∈ Subgroup.normalizer (U : Set (D1CzQuot 3 (z : G))) := by
     rw [← hT]

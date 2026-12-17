@@ -162,7 +162,7 @@ theorem BlkCtx.isSylowTwoOf_block (h : BlkCtx X T M 𝓗) {H : Subgroup (MulAut 
     by_cases hne : H' = H
     · subst hne
       exact Subgroup.le_normalizer hx
-    · refine B6.mem_normalizer_of_forall_mem (fun y hy => ?_) (fun y hy => ?_)
+    · refine r5e_mem_normalizer_of_conj (fun y hy => ?_) (fun y hy => ?_)
       · have := h.comm_of_ne hH' hH hne hx hy
         rw [this, mul_inv_cancel_right]
         exact hy
@@ -180,7 +180,7 @@ theorem BlkCtx.symBlk_of_fixed (h : BlkCtx X T M 𝓗) {v : V} (hv : v ≠ 1)
   · exact hs
   · exfalso
     obtain ⟨d, hdH, hdN, hdodd, hdv⟩ := exists_torus_of_natBlock he
-      (fun h' hh u hu => apply_mem_commV_of_mem hh hu) hN (h.isSylowTwoOf_block hH)
+      (fun h' hh u hu => CGT.PushingUpLit.BHS5.map_mem_commV_of_mem hh hu) hN (h.isSylowTwoOf_block hH)
     have hdM : d ∈ M := by
       have : d ∈ H ⊓ Subgroup.normalizer ((T ⊓ H : Subgroup (MulAut V)) : Set (MulAut V)) :=
         ⟨hdH, hdN⟩

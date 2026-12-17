@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.RouteD.GapsEnd4Model
 public import CFSG.ClassicalInvolution.RouteD.GapsD4A
 public import CFSG.ClassicalInvolution.RouteD.TypeAChain
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -31,7 +32,7 @@ theorem unique_involution_of_isClassicalMember (h2 : (2 : GaloisField p f) ≠ 0
       rwa [hy.orderOf_eq_two] at this
     have h1 : (⟨y, hy.mem⟩ : ↥L) * ⟨y, hy.mem⟩ = 1 := Subtype.ext hyy
     have h3 : e ⟨y, hy.mem⟩ * e ⟨y, hy.mem⟩ = 1 := by rw [← map_mul, h1, map_one]
-    rcases sl2_sq_eq_one h2 h3 with h | h
+    rcases sl2_eq_one_or_neg_one_of_mul_self h2 h3 with h | h
     · exfalso
       have : (⟨y, hy.mem⟩ : ↥L) = 1 := e.injective (by rw [h, map_one])
       have h4 : y = 1 := congrArg Subtype.val this
@@ -56,7 +57,7 @@ theorem eq_block_neg_one {F : Type} [Field F] (h2 : (2 : F) ≠ 0) {X : Type} [G
     apply hinj
     simp only [MonoidHom.comp_apply, map_mul, map_one]
     exact haa
-  rcases sl2_sq_eq_one h2 hAA with h | h
+  rcases sl2_eq_one_or_neg_one_of_mul_self h2 hAA with h | h
   · exfalso
     subst h
     rw [map_one, map_one, orderOf_one] at ha2

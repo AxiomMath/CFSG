@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.RonanG72Basic
 public import CFSG.Quasithin.Background.Harris.CaseClassificationAndDescent.CoverOdd
 public import CFSG.Quasithin.Background.Harris.G2.U33Module
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -52,11 +53,11 @@ theorem psl2_bound {L : Subgroup (GLV V)} {p e : ℕ} (hp : p.Prime) (hp2 : p �
       interval_cases p <;> norm_num at hp
       · left
         have h := orderOf_two_le_finrank_of_dvd_card L (p := 11) (by norm_num) hdvd
-        rw [ord_two_eleven] at h
+        rw [CFSG.QuasithinUnique.Setup.X1.orderOf_two_zmod_11] at h
         exact h
       · left
         have h := orderOf_two_le_finrank_of_dvd_card L (p := 13) (by norm_num) hdvd
-        rw [ord_two_thirteen] at h
+        rw [orderOf_two_zmod_thirteen] at h
         omega
       · right
         rfl
@@ -78,7 +79,7 @@ theorem psl3_nine_le (L : Subgroup (GLV V)) {X : Type} [Group X] {p : ℕ} (hp :
     rw [← hXc] at h13
     have : Fact (Nat.Prime 13) := ⟨by norm_num⟩
     have h1 := orderOf_two_le_finrank_of_dvd_card L (p := 13) (by norm_num) (h13.trans hdvd)
-    rw [ord_two_thirteen] at h1
+    rw [orderOf_two_zmod_thirteen] at h1
     omega
   · have hp5 : 5 ≤ p := by
       have := hp.two_le
@@ -97,32 +98,6 @@ theorem psu3_nine_le (L : Subgroup (GLV V)) {X : Type} [Group X] {p : ℕ} (hp :
   have hcube := p_cube_dvd_card_psu_three hp hK
   rw [← Nat.card_congr e.toEquiv] at hcube
   exact nine_le_finrank_of_cube_dvd L hp hp5 (hcube.trans hdvd)
-
-theorem statedClassicalModel_of_mulEquiv {X Y : Type} [Group X] [Group Y] (f : X ≃* Y)
-    {t : StatedLieTag} {n p e : ℕ} (h : StatedClassicalModel Y t n p e) :
-    StatedClassicalModel X t n p e := by
-  obtain ⟨hadm, hm⟩ := h
-  refine ⟨hadm, ?_⟩
-  cases t with
-  | PSL =>
-    obtain ⟨K, i1, i2, hK, ⟨g⟩⟩ := hm
-    exact ⟨K, i1, i2, hK, ⟨f.trans g⟩⟩
-  | PSU =>
-    obtain ⟨K, i1, i2, hK, ⟨g⟩⟩ := hm
-    exact ⟨K, i1, i2, hK, ⟨f.trans g⟩⟩
-  | PSp =>
-    obtain ⟨K, i1, i2, hK, ⟨g⟩⟩ := hm
-    exact ⟨K, i1, i2, hK, ⟨f.trans g⟩⟩
-  | POmegaOdd =>
-    obtain ⟨K, i1, i2, hK, ⟨g⟩⟩ := hm
-    exact ⟨K, i1, i2, hK, ⟨f.trans g⟩⟩
-  | POmegaPlus =>
-    obtain ⟨K, i1, i2, hK, ⟨g⟩⟩ := hm
-    exact ⟨K, i1, i2, hK, ⟨f.trans g⟩⟩
-  | POmegaMinus =>
-    obtain ⟨K, i1, i2, hK, b, c, hbc, ⟨g⟩⟩ := hm
-    exact ⟨K, i1, i2, hK, b, c, hbc, ⟨f.trans g⟩⟩
-  | _ => exact hm
 
 noncomputable def equivQuotientCenter {X : Type} [Group X] (h : Subgroup.center X = ⊥) :
     X ≃* (X ⧸ Subgroup.center X) :=
@@ -179,7 +154,7 @@ theorem sl3_eps_bound {L : Subgroup (GLV V)} (hirr : IsIrr L ⊤) (ε : Bool) {p
           rw [← h1']
           exact Nat.eq_one_of_dvd_coprimes (a := 3) (b := 4) (by norm_num) h3 h4
         exact u33_six hirr hd
-          (statedClassicalModel_of_mulEquiv (equivQuotientCenter (Subgroup.card_eq_one.1 h1)) hm)
+          (SectionRank.statedClassicalModel_of_mulEquiv (equivQuotientCenter (Subgroup.card_eq_one.1 h1)) hm)
       · have := psu3_nine_le L hp hp5 hm (Subgroup.card_quotient_dvd_card _)
         omega
 

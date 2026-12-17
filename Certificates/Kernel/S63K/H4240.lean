@@ -7,6 +7,9 @@ public import Certificates.Kernel.S63K.A21112
 public import CFSG.Certificates.Kernel.S63K.SortSound
 import CFSG.Monster.B.Co2.PermArr
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -30,7 +33,7 @@ theorem word_get : ∀ w : List ℕ, (∀ k ∈ w, k < 8) → ∀ x < 819,
     have hk := hw k List.mem_cons_self
     have e : locWordArr (k :: w) = compA 819 permArrs[k]! (locWordArr w) := rfl
     have e2 : ptW (k :: w) x = im k (ptW w x) := rfl
-    rw [e, compA_get' hx, h1, perm_get hk h2, e2]
+    rw [e, KernelSpor.OddCore.compA_get hx, h1, perm_get hk h2, e2]
     exact ⟨rfl, (pa_get hk h2).2⟩
 
 theorem lnPt_eq {l t : ℕ} (hl : l < 2457) (ht : t < 3) : lnPt l t = lp l t ∧ lp l t < 819 :=
@@ -48,20 +51,14 @@ theorem stab_eq {w : List ℕ} (hw : ∀ k ∈ w, k < 8) {l : ℕ} (hl : l < 245
   obtain ⟨e2, b2⟩ := lnPt_eq hl (t := 2) (by omega)
   unfold stabsLine onLine stabK onK
   rw [e0, e1, e2, (word_get w hw _ b0).1, (word_get w hw _ b1).1, (word_get w hw _ b2).1,
-    beq_nat, beq_nat, beq_nat, beq_nat, beq_nat, beq_nat, beq_nat, beq_nat, beq_nat]
-
-theorem any_congr {p q : ℕ → Bool} : ∀ {l : List ℕ}, (∀ x ∈ l, p x = q x) → l.any p = l.any q
-  | [], _ => rfl
-  | a :: l, h => by
-    rw [List.any_cons, List.any_cons, h a List.mem_cons_self,
-      any_congr fun x hx => h x (List.mem_cons_of_mem a hx)]
+    CFSG.KC.NatBuckets.beqN, CFSG.KC.NatBuckets.beqN, CFSG.KC.NatBuckets.beqN, CFSG.KC.NatBuckets.beqN, CFSG.KC.NatBuckets.beqN, CFSG.KC.NatBuckets.beqN, CFSG.KC.NatBuckets.beqN, CFSG.KC.NatBuckets.beqN, CFSG.KC.NatBuckets.beqN]
 
 theorem line_ok : lineMoved = true := by
   unfold lineMoved
   refine allLt_iff.2 fun l hl => ?_
   have h := MatL.allN_iff.1 lineK l hl
-  rw [cw_parts.1, beq_nat]
-  rw [any_congr (q := fun k => !stabK (cWords.getD k []) l)]
+  rw [cw_parts.1, CFSG.KC.NatBuckets.beqN]
+  rw [CertificateChecks.KernelS63.A21112.any_congr (q := fun k => !stabK (cWords.getD k []) l)]
   · exact h
   · intro k hk
     have hk' := List.mem_range.1 hk
@@ -73,8 +70,6 @@ theorem line_ok : lineMoved = true := by
 theorem ug_chk : ((List.range 4).all fun l => uGens[l]! == unpackR 24 (UG l)) = true := by
   decide +kernel
 
-theorem ug_size : uGens.size = 4 := by decide +kernel
-
 theorem ug_eq : ∀ l < 4, uGens[l]! = unpackR 24 (UG l) := fun l hl => by
   have h := List.all_eq_true.1 ug_chk l (List.mem_range.2 hl)
   simpa using h
@@ -85,7 +80,7 @@ noncomputable abbrev DT : EnumData := DkG TP TPar TLab 4096
 
 theorem et_eq : locET = DT := by
   unfold locET
-  exact mkEnum_of_K ug_size ug_eq repT
+  exact mkEnum_of_K CFSG.LargeExtraspecial.S63.uGens_size ug_eq repT
 
 theorem eq_eq : locEQ = A21112.DQ := by
   unfold locEQ
@@ -132,7 +127,7 @@ theorem autQ_ok : autQCheck locET locEQ = true := by
   simp only [Bool.and_eq_true]
   refine ⟨⟨by decide, ?_⟩, ?_⟩
   · have e : autQWord = [3] := rfl
-    rw [e, (word_get [3] (by decide) 0 (by norm_num)).1, beq_nat]
+    rw [e, (word_get [3] (by decide) 0 (by norm_num)).1, CFSG.KC.NatBuckets.beqN]
     exact fix0
   · have hsz : DT.El.size = 4096 := by simp [DkG, ElG]
     rw [hsz]
@@ -145,7 +140,7 @@ theorem autQ_ok : autQCheck locET locEQ = true := by
     rw [cj_eq hi]
     change (!memR (ElG TP 4096) (lookup (mkIdx (ElG TP 4096))) (unpackR 24 (cj i)) ||
       memR A21112.DQ.El A21112.DQ.idx (ElG TP 4096)[i]!) = true
-    rw [memR_eq ug_size ug_eq repT, elG_get hi, A21112.memQ_eq]
+    rw [memR_eq CFSG.LargeExtraspecial.S63.uGens_size ug_eq repT, elG_get hi, A21112.memQ_eq]
     rcases hk with h0 | ⟨_, h1⟩
     · have hn := memS_zero hd h0
       have : ((List.range 4096).any fun w => eqM (TP w) (cj i)) = false := by

@@ -54,8 +54,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate100
 public import Certificates.Certificate101
 public import Certificates.Certificate102
@@ -68,7 +66,6 @@ public import Certificates.Certificate108
 public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate44
@@ -79,6 +76,7 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -227,7 +225,7 @@ theorem exists_fixed_of_quadratic
   set M₀ : Subgroup Γ := O.comap φ.rangeRestrict with hM₀def
   refine ⟨M₀.map Γ.subtype, fun v hv => ⟨⟨v, hVN hv⟩, hVO v hv, rfl⟩,
     Subgroup.map_subtype_le _, fun g hg => ?_, ?_⟩
-  · apply Sec53.mem_normalizer_of_conj_le
+  · apply mem_normalizer_of_forall_conj_mem
     rintro _ ⟨m, hm, rfl⟩
     refine ⟨⟨g, hg⟩ * m * ⟨g, hg⟩⁻¹, ?_, rfl⟩
     change φ.rangeRestrict (⟨g, hg⟩ * m * ⟨g, hg⟩⁻¹) ∈ O

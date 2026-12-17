@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyQSplit
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrKappaBase
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRest
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 

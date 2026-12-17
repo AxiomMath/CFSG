@@ -57,11 +57,6 @@ theorem not_sq_dvd_card_of_isSLType_two_five {Y : Type} [Group Y] (h : IsSLType 
   rw [hcard]
   norm_num
 
-theorem natCard_alternatingGroup_fin (n : ℕ) (hn : 2 ≤ n) :
-    Nat.card (alternatingGroup (Fin n)) = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-
 theorem not_dvd_card_of_isQ8D8Type {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {B : Type} [Group B]
     [Finite B] (h : IsQ8D8Type B) : ¬ p ∣ Nat.card B := by
   obtain ⟨Q, E, ⟨eQ⟩, ⟨eE⟩, hcomm, hsup, -⟩ := h

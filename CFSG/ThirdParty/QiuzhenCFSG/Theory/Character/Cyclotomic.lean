@@ -9,6 +9,8 @@ public import Mathlib.RingTheory.Ideal.Basic
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Eval
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
 public import Mathlib.RingTheory.RootsOfUnity.Lemmas
+import CFSG.Mathlib.Analysis.Complex.IsIntegral
+import CFSG.Mathlib.Data.Int.Init
 
 namespace CFSG
 end CFSG
@@ -232,19 +234,6 @@ public lemma pow_mul_congruent_right_mod_one_sub
 /-! ## Isaacs-style rational-integer descent -/
 
 /--
-Isaacs Lemma 3.2 core form: if a complex number is both rational and integral
-over `ℤ`, then it is an integer.
--/
-public theorem isaacs_lemma_3_2_core {z : ℂ}
-    (hzint : IsIntegral ℤ z) (hzrat : ∃ q : ℚ, z = (q : ℂ)) :
-    ∃ n : ℤ, z = (n : ℂ) := by
-  have hrat : z ∈ Set.range (Rat.cast : ℚ → ℂ) := by
-    obtain ⟨q, hq⟩ := hzrat
-    exact ⟨q, hq.symm⟩
-  obtain ⟨n, hn⟩ := (IsIntegral.mem_range_ratCast_iff hzint).mp hrat
-  exact ⟨n, hn.symm⟩
-
-/--
 If a rational quotient of integers is integral over `ℤ`, then the quotient is
 an integer.  This is the divisibility-descent form used below.
 -/
@@ -263,15 +252,6 @@ public theorem integer_division_of_integral_quotient
       _ = (b * k : ℤ) := by norm_num [mul_comm]
   exact ⟨k, by exact_mod_cast hcast⟩
 
-/--
-Isaacs Corollary 3.5 core form: divisibility of rational integers detected by
-an integral quotient in `ℂ` descends to ordinary divisibility in `ℤ`.
--/
-public theorem isaacs_corollary_3_5_core
-    {a b : ℤ} (hb : b ≠ 0) (h : IsIntegral ℤ ((a : ℂ) / (b : ℂ))) :
-    b ∣ a :=
-  integer_division_of_integral_quotient hb h
-
 /-! ## Proposition (1.10)(b) core -/
 
 private lemma int_dvd_of_nat_dvd_abs {p : ℕ} {n : ℤ} (h : p ∣ n.natAbs) :
@@ -282,13 +262,6 @@ private lemma int_dvd_of_nat_dvd_abs {p : ℕ} {n : ℤ} (h : p ∣ n.natAbs) :
     exact ⟨k, by exact_mod_cast hk⟩
   · rw [Int.natAbs_neg, Int.natAbs_natCast] at hk
     exact ⟨-(k : ℤ), by simp [hk]⟩
-
-private lemma nat_dvd_abs_of_int_dvd {p : ℕ} {n : ℤ} (h : (p : ℤ) ∣ n) :
-    p ∣ n.natAbs := by
-  obtain ⟨k, hk⟩ := h
-  refine ⟨k.natAbs, ?_⟩
-  have := congrArg Int.natAbs hk
-  simpa [Int.natAbs_mul, mul_comm] using this
 
 /--
 The part of Proposition (1.10)(b) that only uses the cyclotomic product
@@ -301,7 +274,7 @@ public theorem prime_dvd_int_of_integral_power_quotient
     (p : ℤ) ∣ n := by
   have hpz_ne : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne_zero
   have hpdvd_pow_int : (p : ℤ) ∣ (n ^ (p - 1) : ℤ) :=
-    isaacs_corollary_3_5_core hpz_ne hquot
+    CFSG.Theory.Character.integer_division_of_integral_quotient hpz_ne hquot
   have hpdvd_pow_nat : p ∣ n.natAbs ^ (p - 1) := by
     have hnat := nat_dvd_abs_of_int_dvd hpdvd_pow_int
     simpa [Int.natAbs_pow] using hnat

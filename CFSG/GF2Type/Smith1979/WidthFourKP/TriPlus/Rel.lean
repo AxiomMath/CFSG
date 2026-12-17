@@ -3,6 +3,8 @@ module
 public import CFSG.GF2Type.Smith1979.WidthFourKP.TriPlus.AtT
 public import CFSG.GF2Type.Smith1979.WidthFourKP.TriPlus.Perm3
 public import CFSG.GF2Type.Smith1980Orth.S2Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -54,7 +56,7 @@ theorem s2Rel_orbit (H : Hyp4 S g) (i0 : Fin 3) :
     exact T.basis.l_mem i
   let z : S.O := y⁻¹ * x
   have hnorm : z ∈ normalizer (S.Lbar g : Set S.O) := by
-    refine S4.mem_normalizer_of_conj_le (X := S.O) (P := S.Lbar g) (y := z) ?_
+    refine mem_normalizer_of_forall (X := S.O) (A := S.Lbar g) (k := z) ?_
     intro l hl
     rw [hL] at hl ⊢
     induction hl using Subgroup.closure_induction with
@@ -210,7 +212,7 @@ theorem s2Rel_stab_le (H : Hyp4 S g) (i0 : Fin 3) :
     calc κ (κ a) = (κ (κ a) + κ a) + κ a := by
           rw [add_assoc, hchar (κ a), add_zero]
       _ = a + κ a := by rw [h2]
-  have htN : t ∈ Nbar S g t := S6.self_mem_Nbar H (T.l_mem i0)
+  have htN : t ∈ Nbar S g t := S5.mem_Nbar_self H (T.l_mem i0)
   have hτa : τ a = a := by
     simpa [τ, ht] using (mem_Nbar.mp htN).2 a ha
   have hτκinv : τ * κ * τ⁻¹ = κ⁻¹ := by
@@ -312,7 +314,7 @@ theorem s2Rel_stab_le (H : Hyp4 S g) (i0 : Fin 3) :
     have h1 : κ' a = κ' 0 := by simpa using h0
     exact hane (κ'.injective h1)
   have hk'a_eq : κ' a = a := by
-    rcases S4.mem_span_cl_iff.mp hk'a_span with h0 | h1
+    rcases mem_span_singleton_iff.mp hk'a_span with h0 | h1
     · exact absurd h0 hk'a_ne
     · exact h1
   exact hane (hκ'fpf a hk'a_eq)

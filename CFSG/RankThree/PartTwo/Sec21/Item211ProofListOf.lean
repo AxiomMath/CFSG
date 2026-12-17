@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec21.Item231Of
 import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowAmbient
 import CFSG.RankThree.PartTwo.Sec4.LThreePiKind
 import CFSG.Models.PGL
+import CFSG.RankThree.PartTwo.Sec6.Item612Core
 
 public section
 
@@ -45,16 +46,6 @@ theorem nonempty_mulEquiv_SL3_of_isSLThreePiAt {X : Type} [Group X] {n : ℕ} (h
     exact ⟨f.trans ((Sec4.statedSLEquiv 3 K).trans
       (slEquivOfRingEquiv 3 (FiniteField.ringEquivOfCardEq hcard)))⟩
   · omega
-
-theorem statedClassicalModel_PSL_of_mulEquiv {X : Type} [Group X] {n p f : ℕ} [Fact p.Prime]
-    (hadm : CFSG.Assembly.LowTwoRank.StatedLieAdmissible .PSL n p f)
-    (e : X ≃* projSL n (GaloisField p f)) : StatedClassicalModel X .PSL n p f :=
-  CFSG.PGLModel.statedClassicalModel_of_mulEquiv_projSL hadm e
-
-theorem statedClassicalModel_PSp_of_mulEquiv {X : Type} [Group X] {n p f : ℕ} [Fact p.Prime]
-    (hadm : CFSG.Assembly.LowTwoRank.StatedLieAdmissible .PSp n p f)
-    (e : X ≃* projSp n (GaloisField p f)) : StatedClassicalModel X .PSp n p f :=
-  CFSG.PGLModel.statedClassicalModel_of_mulEquiv_projSp hadm e
 
 theorem exists_eOne (hA : IsPGroup 3 A) (hAL : A ≤ Subgroup.normalizer (L : Set G))
     {E₀ : Subgroup G} (hE₀ : Late.IsE27 E₀) (hE₀A : E₀ ≤ A) {U : Subgroup G}
@@ -179,25 +170,13 @@ theorem quad_le_four (h611 : Sec6.Item6_11_1) (hst : PartTwoStanding G) :
   have hBp : IsPGroup 3 B := fun x => ⟨1, Subtype.ext (by simpa using hBmax.prop.2 x x.2)⟩
   obtain ⟨j, hj⟩ := hBp.exists_card_eq
   have hjle : j ≤ CFSG.Open.pRank 3 B :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three B)
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three B)
       ⟨B, le_rfl, ⟨hBmax.prop.1, hBmax.prop.2⟩, hj⟩
   have hmS : 3 ^ m ≤ 3 ^ j := by
     rw [← hj, ← hcard, ← hScard, ← Subgroup.card_map_of_injective (L ⊔ A).subtype_injective]
     exact Subgroup.card_le_of_le hSB
   have := (Nat.pow_le_pow_iff_right (by norm_num)).mp hmS
   omega
-
-theorem centralizer_ne_top (hG : TheoremFourHyp G) {c : G} (hc : c ≠ 1) :
-    Subgroup.centralizer ({c} : Set G) ≠ ⊤ := by
-  intro hCt
-  have hcZ : c ∈ Subgroup.center G := Subgroup.mem_center_iff.mpr fun g => by
-    have hg : g ∈ Subgroup.centralizer ({c} : Set G) := hCt ▸ Subgroup.mem_top g
-    exact Subgroup.mem_centralizer_singleton_iff.mp hg
-  rcases hG.isSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · rw [h, Subgroup.mem_bot] at hcZ
-    exact hc hcZ
-  · obtain ⟨a, b, hab⟩ := hG.nonabelian
-    exact hab (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a)
 
 omit [Finite G] in
 theorem aOne_sup_lOne : aOne L A ⊔ lOne L A = ⊤ := by
@@ -224,7 +203,7 @@ theorem list211_of_alt417 (hAL : A ≤ Subgroup.normalizer (L : Set G))
     (eX : QuotX L A ≃* ↥(Sec13.lBarA c L A)) {m : ℕ} (hm : Nat.card A = 3 ^ m)
     (h : Sec4.Alt417 (lOne L A) (aOne L A) m) : List211 A c L := by
   have htc : ∀ {Y : Type} [Group Y], Sec4.IsTripleCover ↥(lOne L A) Y →
-      Sec4.IsTripleCover (lBar L) Y := fun h => Sec13.isTripleCover_of_mulEquiv Φ₀.symm h
+      Sec4.IsTripleCover (lBar L) Y := fun h => KFacts.KS14.isTripleCover_congr Φ₀.symm h
   have hch : ∀ {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {p f : ℕ},
       ChevalleyExceptionalModel ↥(lOne L A) t p f → ChevalleyExceptionalModel (lBar L) t p f :=
     fun h => CFSG.SectionRank.chevalleyExceptionalModel_of_mulEquiv Φ₀ h
@@ -249,8 +228,8 @@ theorem list211_of_alt417 (hAL : A ≤ Subgroup.normalizer (L : Set G))
     · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨hp2, (h.map Φ₀.trans)⟩)))
     · refine Or.inr (Or.inr (Or.inr (Or.inr ⟨e, he, ?_⟩)))
       rcases h with h | h
-      · exact Or.inl (isSLThreePiAt_of_mulEquiv Φ₀.symm h)
-      · exact Or.inr (isoLThreePi_of_mulEquiv Φ₀.symm h)
+      · exact Or.inl (Sec12.isSLThreePiAt_congr Φ₀.symm h)
+      · exact Or.inr (Sec15.isoLThreePi_of_mulEquiv' Φ₀.symm h)
   ·
     exact Or.inr (Or.inr (Or.inr (Or.inl ⟨hm, (h7.map Φ₀.trans), (hZ4.map eAut.symm.trans)⟩)))
   ·
@@ -299,10 +278,10 @@ theorem list211_of_alt417 (hAL : A ≤ Subgroup.normalizer (L : Set G))
     · exact Or.inl ⟨n, hn, hne, h.imp (Nonempty.map Φ₀.trans) (Nonempty.map Φ₀.trans)⟩
     · exact Or.inr (Or.inl ((h.map Φ₀.trans)))
     · obtain ⟨e4⟩ := h4
-      exact Or.inr (Or.inr (Or.inl (statedClassicalModel_PSL_of_mulEquiv
+      exact Or.inr (Or.inr (Or.inl (PGLModel.statedClassicalModel_of_mulEquiv_projSL
         ⟨Nat.prime_two, le_rfl, by norm_num, by simp, by simp⟩ (Φ₀.trans e4))))
     · obtain ⟨e5⟩ := h5
-      exact Or.inr (Or.inr (Or.inr (statedClassicalModel_PSL_of_mulEquiv
+      exact Or.inr (Or.inr (Or.inr (PGLModel.statedClassicalModel_of_mulEquiv_projSL
         ⟨Nat.prime_two, le_rfl, by norm_num, by simp, by simp⟩ (Φ₀.trans e5))))
   ·
     exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
@@ -310,7 +289,7 @@ theorem list211_of_alt417 (hAL : A ≤ Subgroup.normalizer (L : Set G))
   ·
     obtain ⟨e13⟩ := h13
     exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      (Or.inr (Or.inr ⟨hm, statedClassicalModel_PSp_of_mulEquiv
+      (Or.inr (Or.inr ⟨hm, PGLModel.statedClassicalModel_of_mulEquiv_projSp
         ⟨Nat.prime_two, le_rfl, by norm_num, by simp⟩ (Φ₀.trans e13),
         hZS.map eAut.symm.trans⟩)))))))))))
 
@@ -341,7 +320,7 @@ theorem item211List_of (h417 : Sec4.Item4_17) (h611 : Sec6.Item6_11_1) (h45 : Se
     rw [Sec13.sectionCentralizer_eq_inf hAL] at hsc
     exact SetLike.coe_injective hsc
   have hΛ : SectionFourHyp ↥(L ⊔ A) := hpair.standing.toTheoremFourHyp.sectionFourHyp
-    (fun htop => centralizer_ne_top hpair.standing.toTheoremFourHyp hc1
+    (fun htop => Sec17.Proof1711.centralizer_ne_top hpair.standing.toTheoremFourHyp hc1
       (eq_top_iff.mpr (htop ▸ sup_le hLC hAC)))
   obtain ⟨Φ₀, hΦ₀⟩ := exists_lEquiv hAL
   have hX : SectionFourHyp (QuotX L A) := sectionFourHyp_quotX h41 hΛ hA hAL Φ₀ hq

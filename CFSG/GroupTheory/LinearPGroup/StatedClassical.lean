@@ -39,7 +39,7 @@ theorem sectionalTwoRankLE_of_statedClassicalModel
     rw [CFSG.Open.StatedLieAdmissible] at hadm
     obtain ⟨hpprime, -, -⟩ := hadm
     have h2 : (2 : K) ≠ 0 :=
-      @CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow K hfield hfin p f
+      @two_ne_zero_of_card_eq K hfield hfin p f
         hpprime hp hcard
     have hbound :=
       @sectionalTwoRankLE_of_statedProj hGL (Fin n) _ _ K hfield hfin h2
@@ -52,7 +52,7 @@ theorem sectionalTwoRankLE_of_statedClassicalModel
     obtain ⟨hpprime, -, -⟩ := hadm
     have hcard' : Nat.card K = p ^ (f * 2) := by rw [hcard, pow_mul]
     have h2 : (2 : K) ≠ 0 :=
-      @CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow K hfield hfin p (f * 2)
+      @two_ne_zero_of_card_eq K hfield hfin p (f * 2)
         hpprime hp hcard'
     have hbound :=
       @sectionalTwoRankLE_of_statedProj hGL (Fin n) _ _ K hfield hfin h2
@@ -64,7 +64,7 @@ theorem sectionalTwoRankLE_of_statedClassicalModel
     rw [CFSG.Open.StatedLieAdmissible] at hadm
     obtain ⟨hpprime, -, -⟩ := hadm
     have h2 : (2 : K) ≠ 0 :=
-      @CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow K hfield hfin p f
+      @two_ne_zero_of_card_eq K hfield hfin p f
         hpprime hp hcard
     have hbound :=
       @sectionalTwoRankLE_of_statedProj hGL (Fin n ⊕ Fin n) _ _ K hfield hfin h2

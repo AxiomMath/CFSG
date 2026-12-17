@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res4ProofSLThree
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.LinearPlane
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -102,18 +106,13 @@ section Coords
 
 variable {B : Type*} [Group B]
 
-theorem pow_val_add {x : B} (hx3 : x ^ 3 = 1) (a b : ZMod 3) :
-    x ^ (a + b).val = x ^ a.val * x ^ b.val := by
-  rw [← pow_add, ZMod.val_add]
-  conv_rhs => rw [← Nat.mod_add_div (a.val + b.val) 3, pow_add, pow_mul, hx3, one_pow, mul_one]
-
 @[expose] def coordHomOfPair {x y : B} (hx3 : x ^ 3 = 1) (hy3 : y ^ 3 = 1)
     (hxy : x * y = y * x) : Multiplicative (Fin 2 → ZMod 3) →* B where
   toFun v := x ^ (Multiplicative.toAdd v 0).val * y ^ (Multiplicative.toAdd v 1).val
   map_one' := by simp
   map_mul' u v := by
     simp only [toAdd_mul, Pi.add_apply]
-    rw [pow_val_add hx3, pow_val_add hy3]
+    rw [pow_val_add_of_pow_three hx3, pow_val_add_of_pow_three hy3]
     have hc : y ^ (Multiplicative.toAdd u 1).val * x ^ (Multiplicative.toAdd v 0).val =
         x ^ (Multiplicative.toAdd v 0).val * y ^ (Multiplicative.toAdd u 1).val :=
       ((Commute.pow_pow (show Commute x y from hxy) _ _)).eq.symm
@@ -528,7 +527,7 @@ theorem nonempty_autIn_inf_equiv {L A : Subgroup H} {c : H}
       change (g : H) * y * (g : H)⁻¹ = y
       have := Subgroup.mem_centralizer_singleton_iff.mp (hle y.2)
       rw [← this, mul_inv_cancel_right]
-  obtain ⟨φ⟩ := Item424Proof.nonempty_range_mulEquiv_of_ker_eq Φ₁ Φ₂ hk
+  obtain ⟨φ⟩ := OddStandard.Seitz77.rangeEquiv_of_ker_eq Φ₁ Φ₂ hk
   exact ⟨(MulEquiv.subgroupCongr hr₁.symm).trans (φ.trans (MulEquiv.subgroupCongr hr₂))⟩
 
 omit [Finite H] in

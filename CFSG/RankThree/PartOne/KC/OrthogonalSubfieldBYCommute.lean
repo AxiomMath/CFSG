@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldD4
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,26 +14,6 @@ open CFSG.ComponentClassification.CatalogueBHigherLinearField (glFieldAut)
 namespace CFSG.RankThree.PartOne.KCOrthogonalSubfield
 
 section Commutation
-
-theorem comm_mul_central_left {G : Type*} [Group G] {s : G} (hs : s ∈ Subgroup.center G)
-    (g h : G) : ⁅g * s, h⁆ = ⁅g, h⁆ := by
-  have hs' : ∀ x, s * x = x * s := fun x => (Subgroup.mem_center_iff.mp hs x).symm
-  simp only [commutatorElement_def, _root_.mul_inv_rev]
-  calc g * s * h * (s⁻¹ * g⁻¹) * h⁻¹ = g * (s * h) * s⁻¹ * g⁻¹ * h⁻¹ := by group
-    _ = g * (h * s) * s⁻¹ * g⁻¹ * h⁻¹ := by rw [hs' h]
-    _ = g * h * g⁻¹ * h⁻¹ := by group
-
-theorem comm_mul_central_right {G : Type*} [Group G] {t : G} (ht : t ∈ Subgroup.center G)
-    (g h : G) : ⁅g, h * t⁆ = ⁅g, h⁆ := by
-  have ht' : ∀ x, t * x = x * t := fun x => (Subgroup.mem_center_iff.mp ht x).symm
-  simp only [commutatorElement_def, _root_.mul_inv_rev]
-  calc g * (h * t) * g⁻¹ * (t⁻¹ * h⁻¹) = g * h * (t * g⁻¹) * t⁻¹ * h⁻¹ := by group
-    _ = g * h * (g⁻¹ * t) * t⁻¹ * h⁻¹ := by rw [ht' g⁻¹]
-    _ = g * h * g⁻¹ * h⁻¹ := by group
-
-theorem comm_mul_central {G : Type*} [Group G] {s t : G} (hs : s ∈ Subgroup.center G)
-    (ht : t ∈ Subgroup.center G) (g h : G) : ⁅g * s, h * t⁆ = ⁅g, h⁆ := by
-  rw [comm_mul_central_right ht, comm_mul_central_left hs]
 
 end Commutation
 
@@ -88,7 +70,7 @@ theorem exact_commutation (hext : IsExtension k Q₀ Q) (hnd₀ : (polarBilin Q�
         Subgroup.center (GL (Fin d) K) := fun c => by
       rw [GeneralLinearGroup.center_eq_range_scalar]
       exact ⟨c, rfl⟩
-    rw [hca', hcb', comm_mul_central (hcz ca) (hcz cb) _ _]
+    rw [hca', hcb', commutator_mul_central_gc (hcz ca) (hcz cb) _ _]
   exact hS hx
 
 end Exact
@@ -138,12 +120,12 @@ theorem matrixLinearEquiv_glIncl_eichler (hext : IsExtension k Q₀ Q) {u w : Fi
     (hu : Q₀ u = 0) (huw : polar Q₀ u w = 0) {x : GL (Fin d) k}
     (hx : matrixLinearIso x = eichler Q₀ u w) :
     matrixLinearEquiv (glIncl k x) = eichler Q (vecIncl k u) (vecIncl k w) := by
-  apply linearEquiv_ext_vecIncl k
+  apply SignalizerFunctorTheorem.NonLocal.Orth.linearEquiv_ext_vecIncl' k
   intro v
   rw [matrixLinearEquiv_apply, mulVec_vecIncl, eichler_vecIncl hext hu huw]
   congr 1
   have := congrArg (fun F => F v) hx
-  simpa [KCOrthogonalAut.matrixLinearIso_apply] using this
+  simpa [CFSG.RankThree.PartOne.AUTSL.matrixLinearIso_apply] using this
 
 theorem commute_eichler (hext : IsExtension k Q₀ Q) (hnd₀ : (polarBilin Q₀).Nondegenerate)
     (hT₀ : ∃ U : Submodule k (Fin d → k), Module.finrank k U = 3 ∧ ∀ u ∈ U, Q₀ u = 0)

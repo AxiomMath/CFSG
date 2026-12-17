@@ -26,7 +26,7 @@ theorem Ctx29w.obs_data {G : Type} [Group G] [Finite G] {x y b : G} {K A B Q D J
     refine ⟨h.y_ord, hobs32.comp, ?_⟩
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
-    exact S3Sec29B.comm_of_isElementaryAbelian hBel z hz b hbB
+    exact C3.Layer1.Thm1.comm_of_isElementaryAbelian' hBel z hz b hbB
 
 theorem layer296w {G : Type} [Group G] [Finite G] {x y b e u : G} {K A B Q D J : Subgroup G}
     (h : Ctx29w G x K A B Q y b D J) (heAK : e ∈ A ⊓ K) (he1 : e ≠ 1) (hu : u ∈ B ⊓ cSec K)

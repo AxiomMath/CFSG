@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.C3.Layer1.P34Proj
 public import CFSG.Walter.AStar.Subnormal
 public import CFSG.GH74.GLS.C3.Layer1.U1a
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,14 +16,6 @@ open Subgroup CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.C3.Layer1.U1a
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem mem_pPrimeCoreOf_iff {K : Subgroup G} {g : G} :
-    g ∈ pPrimeCoreOf 2 K ↔ ∃ h : g ∈ K, (⟨g, h⟩ : ↥K) ∈ pPrimeCore 2 ↥K := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, hy⟩
-  · rintro ⟨h, hg⟩
-    exact ⟨⟨g, h⟩, hg, rfl⟩
 
 theorem le_pPrimeCoreOf_of_normalized [Finite G] {C W : Subgroup G} (hWC : W ≤ C)
     (hnorm : ∀ c ∈ C, ∀ w ∈ W, c * w * c⁻¹ ∈ W) (hodd : Odd (Nat.card ↥W)) :
@@ -32,17 +27,9 @@ theorem le_pPrimeCoreOf_of_normalized [Finite G] {C W : Subgroup G} (hWC : W ≤
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWC).toEquiv]
     exact Nat.coprime_two_left.2 hodd
   have hle : W.subgroupOf C ≤ pPrimeCore 2 ↥C :=
-    CFSG.GroupTheory.le_pPrimeCore_of_normal hN hcop
+    LocalAnalysis.ComponentInitial.le_pPrimeCore hN hcop
   rw [← Subgroup.map_subgroupOf_eq_of_le hWC]
   exact Subgroup.map_mono hle
-
-theorem mem_normalizer_pPrimeCoreOf_self {M : Subgroup G} {m : G} (hm : m ∈ M) :
-    m ∈ normalizer (pPrimeCoreOf 2 M : Set G) :=
-  mem_normalizer_pPrimeCoreOf (M := M) (L := M)
-    (fun _ hm _ hl => M.mul_mem (M.mul_mem hm hl) (M.inv_mem hm)) hm
-
-theorem factorization_two_of_odd {n : ℕ} (h : Odd n) : n.factorization 2 = 0 :=
-  Nat.factorization_eq_zero_of_not_dvd fun hd => (Nat.not_even_iff_odd.2 h) (even_iff_two_dvd.2 hd)
 
 theorem factorization_two_card_sup [Finite G] {A B : Subgroup G}
     (hB : B ≤ normalizer (A : Set G)) (hodd : Odd (Nat.card ↥(A ⊓ B))) :
@@ -53,7 +40,7 @@ theorem factorization_two_card_sup [Finite G] {A B : Subgroup G}
   have h' : Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card ↥A * Nat.card ↥B := h
   have hne : ∀ H : Subgroup G, Nat.card ↥H ≠ 0 := fun H => Nat.card_pos.ne'
   have h2 := congrArg (fun n => n.factorization 2) h'
-  simp only [Nat.factorization_mul (hne _) (hne _), Finsupp.add_apply] at h2
+  simp only [Nat.factorization_mul (hne _) (hne _), add_apply] at h2
   have h3 := factorization_two_of_odd hodd
   omega
 
@@ -65,7 +52,7 @@ theorem inf_pPrimeCoreOf_eq_bot [Finite G] {T : Subgroup G} (L : Subgroup G) (hT
   obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.1 hT) ⟨g, hgT⟩
   have h1 : orderOf g = 2 ^ k := by rwa [Subgroup.orderOf_mk] at hk
   have h2 : Odd (orderOf g) :=
-    Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd L) (Subgroup.orderOf_dvd_natCard _ hgO)
+    Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O L) (Subgroup.orderOf_dvd_natCard _ hgO)
   have hk0 : k = 0 := by
     by_contra hk0
     exact (Nat.not_even_iff_odd.2 h2) (h1 ▸ Nat.even_pow.2 ⟨even_two, hk0⟩)
@@ -81,7 +68,7 @@ theorem inf_CMK_le {M L : Subgroup G} (hs : IsSimpleGroup (kBar L))
     rw [Subgroup.mem_center_iff]
     intro y
     induction y using QuotientGroup.induction_on with | H l => ?_
-    obtain ⟨_, hc⟩ := mem_pPrimeCoreOf_iff.1 (hcomm l l.2)
+    obtain ⟨_, hc⟩ := Bg.Iii2.mem_pPrimeCoreOf_iff.1 (hcomm l l.2)
     have h2 : (⁅l, ⟨g, hgL⟩⁆ : ↥L) ∈ pPrimeCore 2 ↥L := hc
     have h4 : ⁅(QuotientGroup.mk' (pPrimeCore 2 ↥L)) l,
         (QuotientGroup.mk' (pPrimeCore 2 ↥L)) ⟨g, hgL⟩⁆ = 1 := by
@@ -96,7 +83,7 @@ theorem inf_CMK_le {M L : Subgroup G} (hs : IsSimpleGroup (kBar L))
       apply hab
       exact Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a
   rw [hbot, Subgroup.mem_bot] at hcentral
-  exact mem_pPrimeCoreOf_iff.2 ⟨hgL, (QuotientGroup.eq_one_iff _).1 hcentral⟩
+  exact Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hgL, (QuotientGroup.eq_one_iff _).1 hcentral⟩
 
 section Hyp
 
@@ -104,26 +91,26 @@ variable {x : G} {K L M T Q : Subgroup G}
 
 theorem pPrimeCoreOf_L_le [Finite G] (hh : Hyp9A x K L M T Q) :
     pPrimeCoreOf 2 L ≤ pPrimeCoreOf 2 M :=
-  le_pPrimeCoreOf_of_normalized ((TwoThin.pPrimeCoreOf_le L).trans hh.L_normal.1)
-    (fun _ hm _ hw => pPrimeCoreOf_norm hh.L_normal.2 hm hw) (TwoThin.card_pPrimeCoreOf_odd L)
+  le_pPrimeCoreOf_of_normalized ((Stage2.Bender.Thm2.L128.pPrimeCoreOf_le L).trans hh.L_normal.1)
+    (fun _ hm _ hw => pPrimeCoreOf_norm hh.L_normal.2 hm hw) (Stage2.Signalizer.L52Two.odd_card_O L)
 
 theorem inf_pPrimeCoreOf_M_le [Finite G] (hh : Hyp9A x K L M T Q) :
     L ⊓ pPrimeCoreOf 2 M ≤ pPrimeCoreOf 2 L := by
   refine le_pPrimeCoreOf_of_normalized inf_le_left (fun c hc w hw => ?_) ?_
   · exact ⟨L.mul_mem (L.mul_mem hc hw.1) (L.inv_mem hc),
       TwoThin.pPrimeCoreOf_normalized M (hh.L_normal.1 hc) hw.2⟩
-  · exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd M) (Subgroup.card_dvd_of_le inf_le_right)
+  · exact Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O M) (Subgroup.card_dvd_of_le inf_le_right)
 
 theorem L_inf_pPrimeCoreOf_M [Finite G] (hh : Hyp9A x K L M T Q) :
     L ⊓ pPrimeCoreOf 2 M = pPrimeCoreOf 2 L :=
   le_antisymm (inf_pPrimeCoreOf_M_le hh)
-    (le_inf (TwoThin.pPrimeCoreOf_le L) (pPrimeCoreOf_L_le hh))
+    (le_inf (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le L) (pPrimeCoreOf_L_le hh))
 
 theorem exists_mul_of_mem_L [Finite G] (hh : Hyp9A x K L M T Q) {l : G} (hl : l ∈ L) :
     ∃ o ∈ pPrimeCoreOf 2 L, ∃ k ∈ K, o * k = l := by
   have hKM : K ≤ M := hh.K_le_L.trans hh.L_normal.1
   have hOM : K ≤ normalizer (pPrimeCoreOf 2 M : Set G) := fun k hk =>
-    mem_normalizer_pPrimeCoreOf_self (hKM hk)
+    Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hKM hk)
   have hl' : l ∈ pPrimeCoreOf 2 M ⊔ K := by
     have : l ∈ K ⊔ pPrimeCoreOf 2 M := hh.bar_eq ▸ (le_sup_left : L ≤ L ⊔ pPrimeCoreOf 2 M) hl
     rwa [sup_comm] at this
@@ -144,7 +131,7 @@ theorem toLBar_surjective [Finite G] (hh : Hyp9A x K L M T Q) :
   intro y
   induction y using QuotientGroup.induction_on with | H l => ?_
   obtain ⟨o, ho, k, hk, hok⟩ := exists_mul_of_mem_L hh l.2
-  obtain ⟨hoL, ho'⟩ := mem_pPrimeCoreOf_iff.1 ho
+  obtain ⟨hoL, ho'⟩ := Bg.Iii2.mem_pPrimeCoreOf_iff.1 ho
   have hlk : l = ⟨o, hoL⟩ * Subgroup.inclusion hh.K_le_L ⟨k, hk⟩ := Subtype.ext hok.symm
   refine ⟨⟨k, hk⟩, ?_⟩
   show QuotientGroup.mk' (pPrimeCore 2 ↥L) (Subgroup.inclusion hh.K_le_L ⟨k, hk⟩) =
@@ -160,17 +147,17 @@ theorem ker_toLBar [Finite G] (hh : Hyp9A x K L M T Q) :
         rintro _ ⟨k, hk, rfl⟩
         have hk' : toLBar hh.K_le_L k = 1 := MonoidHom.mem_ker.1 hk
         have := (QuotientGroup.eq_one_iff _).1 hk'
-        exact mem_pPrimeCoreOf_iff.2 ⟨hh.K_le_L k.2, this⟩
+        exact Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hh.K_le_L k.2, this⟩
       have := Subgroup.card_dvd_of_le himg
       rw [Subgroup.card_map_of_injective K.subtype_injective] at this
-      exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd L) this
-    exact CFSG.GroupTheory.le_pPrimeCore_of_normal inferInstance (Nat.coprime_two_left.2 hodd)
+      exact Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O L) this
+    exact LocalAnalysis.ComponentInitial.le_pPrimeCore inferInstance (Nat.coprime_two_left.2 hodd)
   · intro k hk
     have hN : ((pPrimeCore 2 ↥K).map (toLBar hh.K_le_L)).Normal :=
       Subgroup.Normal.map inferInstance _ (toLBar_surjective hh)
     have hcop : Nat.Coprime 2 (Nat.card ↥((pPrimeCore 2 ↥K).map (toLBar hh.K_le_L))) :=
       Nat.Coprime.coprime_dvd_right (Subgroup.card_map_dvd _ _) CFSG.pPrimeCore_coprime_card
-    have hle := CFSG.GroupTheory.le_pPrimeCore_of_normal hN hcop
+    have hle := LocalAnalysis.ComponentInitial.le_pPrimeCore hN hcop
     rw [CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot 2] at hle
     have : toLBar hh.K_le_L k ∈ (⊥ : Subgroup (↥L ⧸ pPrimeCore 2 ↥L)) :=
       hle (Subgroup.mem_map_of_mem _ hk)
@@ -219,16 +206,16 @@ theorem inf_isSylowOf [Finite G] (hh : Hyp9A x K L M T Q) : IsSylowOf 2 (T ⊓ K
 theorem factorization_K [Finite G] (hh : Hyp9A x K L M T Q) :
     (Nat.card ↥K).factorization 2 = (Nat.card ↥L).factorization 2 := by
   have hsup : pPrimeCoreOf 2 L ⊔ K = L := by
-    refine le_antisymm (sup_le (TwoThin.pPrimeCoreOf_le L) hh.K_le_L) fun l hl => ?_
+    refine le_antisymm (sup_le (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le L) hh.K_le_L) fun l hl => ?_
     obtain ⟨o, ho, k, hk, rfl⟩ := exists_mul_of_mem_L hh hl
     exact Subgroup.mul_mem_sup ho hk
   have hKM : K ≤ M := hh.K_le_L.trans hh.L_normal.1
   have hKN : K ≤ normalizer (pPrimeCoreOf 2 L : Set G) := fun k hk =>
     mem_normalizer_pPrimeCoreOf hh.L_normal.2 (hKM hk)
   have hodd : Odd (Nat.card ↥(pPrimeCoreOf 2 L ⊓ K)) :=
-    Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd L) (Subgroup.card_dvd_of_le inf_le_left)
+    Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O L) (Subgroup.card_dvd_of_le inf_le_left)
   have h := factorization_two_card_sup hKN hodd
-  rw [hsup, factorization_two_of_odd (TwoThin.card_pPrimeCoreOf_odd L), zero_add] at h
+  rw [hsup, factorization_two_of_odd (Stage2.Signalizer.L52Two.odd_card_O L), zero_add] at h
   exact h.symm
 
 theorem factorization_D [Finite G] (hs : IsSimpleGroup (kBar L))
@@ -236,7 +223,7 @@ theorem factorization_D [Finite G] (hs : IsSimpleGroup (kBar L))
     (Nat.card ↥(L ⊔ CMK M L)).factorization 2 =
       (Nat.card ↥L).factorization 2 + (Nat.card ↥(CMK M L)).factorization 2 :=
   factorization_two_card_sup (fun _ hc => (mem_CMK_iff.1 hc).2.1)
-    (Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd L)
+    (Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O L)
       (Subgroup.card_dvd_of_le (inf_CMK_le hs hn)))
 
 theorem inf_inf_Q [Finite G] (hh : Hyp9A x K L M T Q)
@@ -251,7 +238,7 @@ theorem card_sup_Q [Finite G] (hh : Hyp9A x K L M T Q)
     (hs : IsSimpleGroup (kBar L)) (hn : ∃ a b : kBar L, a * b ≠ b * a) :
     Nat.card ↥((T ⊓ K) ⊔ Q) = Nat.card ↥(T ⊓ K) * Nat.card ↥Q := by
   have hnorm : Q ≤ normalizer ((T ⊓ K : Subgroup G) : Set G) :=
-    CFSG.GH74.GLS.C3.Layer1.P34.W_le_normalizer_of fun w hw q hq => by
+    W_le_normalizer_of fun w hw q hq => by
       have h := comm_inf_Q hh hq hw
       have e : w * q * w⁻¹ = q := by
         calc w * q * w⁻¹ = q * w * w⁻¹ := by rw [h]
@@ -293,3 +280,29 @@ theorem _root_.CFSG.GH74.GLS.Hyp9A.R_eq {G : Type} [Group G] [Finite G] {x : G}
     hh.sylowT.isPGroup.to_inf_left
 
 end CFSG.GH74.GLS.C3.Layer1.Back
+
+end
+
+namespace CFSG.GH74.GLS.C3.Layer1.Back.Aux113E
+open Subgroup
+open CFSG.GH74.GLS
+variable {G : Type} [Group G]
+
+public theorem factorization_two_card_of_equiv_A5 [Finite G] {K : Subgroup G}
+    (e : kBar K ≃* alternatingGroup (Fin 5)) :
+    (Nat.card ↥K).factorization 2 = 2 := by
+  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥K)
+  have h2 : Nat.card (kBar K) = 60 := by
+    rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup]
+    simp [Nat.factorial]
+  have hodd : Odd (Nat.card (pPrimeCore 2 ↥K)) :=
+    Nat.coprime_two_left.1 CFSG.pPrimeCore_coprime_card
+  have hne : Nat.card (pPrimeCore 2 ↥K) ≠ 0 := Nat.card_pos.ne'
+  have h3 : Nat.card ↥K = 60 * Nat.card (pPrimeCore 2 ↥K) := by
+    rw [h1]
+    show Nat.card (kBar K) * _ = _
+    rw [h2]
+  rw [h3, Nat.factorization_mul (by norm_num) hne, add_apply, factorization_sixty,
+    factorization_two_of_odd hodd]
+
+end CFSG.GH74.GLS.C3.Layer1.Back.Aux113E

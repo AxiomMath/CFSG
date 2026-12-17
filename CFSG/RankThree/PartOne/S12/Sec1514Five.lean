@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S12.Sec1514Defs
 public import CFSG.RankThree.PartOne.S12.Sec1514FiveLift
 public import CFSG.RankThree.PartOne.U5K.Main
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -33,26 +34,8 @@ omit [Group H'] in
 theorem omegaOne_le {q : ℕ} {K T : Subgroup H} (h : K ≤ T) : omegaOne q K ≤ T :=
   (Subgroup.closure_le _).2 fun _ hx => h hx.1
 
-theorem map_omegaOne (f : H →* H') {K : Subgroup H} (hf : Set.InjOn f K) (q : ℕ) :
-    (omegaOne q K).map f = omegaOne q (K.map f) := by
-  unfold omegaOne
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext y
-  simp only [Set.mem_image, Set.mem_ofPred_eq, Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, ⟨hxK, hxq⟩, rfl⟩
-    exact ⟨⟨x, hxK, rfl⟩, by rw [← map_pow, hxq, map_one]⟩
-  · rintro ⟨⟨x, hxK, rfl⟩, hy⟩
-    refine ⟨x, ⟨hxK, ?_⟩, rfl⟩
-    have h1 : f (x ^ q) = f 1 := by rw [map_pow, hy, map_one]
-    exact hf (K.pow_mem hxK q) K.one_mem h1
-
 theorem omegaOneCenterIn_le_zOf (T : Subgroup H) : omegaOneCenterIn T ≤ U5K.zOf T :=
   omegaOne_le le_rfl
-
-theorem omegaOneCenterIn_le (T : Subgroup H) : omegaOneCenterIn T ≤ T :=
-  (omegaOneCenterIn_le_zOf T).trans (U5K.zOf_le T)
 
 theorem map_omegaOneCenterIn (f : H →* H') {T : Subgroup H}
     (hf : Function.Injective (f.comp T.subtype)) :
@@ -63,7 +46,7 @@ theorem map_omegaOneCenterIn (f : H →* H') {T : Subgroup H}
     have hyT : y ∈ T := U5K.zOf_le T hy
     exact congrArg Subtype.val (@hf ⟨x, hxT⟩ ⟨y, hyT⟩ hxy)
   show (omegaOne 2 (U5K.zOf T)).map f = omegaOne 2 (U5K.zOf (T.map f))
-  rw [map_omegaOne f hz 2, U5K.map_zOf f hf]
+  rw [LocalAnalysis.UniquenessCase.PartOne.Section8.map_omegaOne f hz 2, U5K.map_zOf f hf]
 
 theorem injective_conj_comp (k : H) (T : Subgroup H) :
     Function.Injective ((MulAut.conj k).toMonoidHom.comp T.subtype) := by
@@ -116,10 +99,6 @@ end Rm
 section Main
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isElementaryAbelian_of_le_aux {p : ℕ} {A K : Subgroup G} (hA : IsElementaryAbelian p ↥A)
-    (hKA : K ≤ A) : IsElementaryAbelian p ↥K := CFSG.IsElementaryAbelian.of_le hA hKA
 
 theorem isSylowOf_conjSub {N T : Subgroup G} {k : G} (hT : IsSylowOf 2 T N) (hk : k ∈ N) :
     IsSylowOf 2 (StrongP.conjSub k T) N := by
@@ -223,7 +202,7 @@ theorem node1514Five_of_inputs (h1511 : Node1511) (hEin : U5K.U5EInndiag) (hKF :
     have hinjB : ∀ x ∈ B, ∀ hx : x ∈ N, ρ ⟨x, hx⟩ = 1 → x = 1 := fun x hxB hxN hρ =>
       hinjA x (hBA hxB) hxN hρ
     rw [← U5K.card_rm hBN (U5K.injective_comp_subtype hinjB), hrmB, hBbcard]
-  have hBel : IsElementaryAbelian p ↥B := isElementaryAbelian_of_le_aux hAel hBA
+  have hBel : IsElementaryAbelian p ↥B := AlphaTheory.isElementaryAbelian_of_le_alpha hAel hBA
   let K : Subgroup G := ρ.ker.map N.subtype
   have hKN : K ≤ N := Subgroup.map_subtype_le _
   have hmemK : ∀ x (hx : x ∈ N), x ∈ K ↔ ρ ⟨x, hx⟩ = 1 := by
@@ -237,7 +216,7 @@ theorem node1514Five_of_inputs (h1511 : Node1511) (hEin : U5K.U5EInndiag) (hKF :
       exact ⟨⟨x, hx⟩, h1, rfl⟩
   have hNK : N ≤ Subgroup.normalizer (K : Set G) := by
     intro n hn
-    apply Sec1514Five.mem_normalizer_of_forall
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     have hxN : x ∈ N := hKN hx
     have hnxn : n * x * n⁻¹ ∈ N := N.mul_mem (N.mul_mem hn hxN) (N.inv_mem hn)
@@ -247,15 +226,15 @@ theorem node1514Five_of_inputs (h1511 : Node1511) (hEin : U5K.U5EInndiag) (hKF :
   have hKcard : Nat.card K = Nat.card ρ.ker := Subgroup.card_map_of_injective N.subtype_injective
   have hKodd : ¬ 2 ∣ Nat.card K := by rw [hKcard]; exact hker.1
   have hKp : ¬ p ∣ Nat.card K := by rw [hKcard]; exact hker.2
-  have hZ : IsPGroup 2 (omegaOneCenterIn T) := hT2.to_le (omegaOneCenterIn_le T)
-  have hS : IsPGroup 2 (pushingUpS T) := hT2.to_le (U5K.pushingUpS_le T)
+  have hZ : IsPGroup 2 (omegaOneCenterIn T) := hT2.to_le (Sec15Final.omegaOneCenterIn_le T)
+  have hS : IsPGroup 2 (pushingUpS T) := hT2.to_le (CGT.PushingUp.pushingUpS_le T)
   have hA : IsPGroup p A := IsPGroup.of_card hcardA
-  have hZN : omegaOneCenterIn T ≤ N := (omegaOneCenterIn_le T).trans hTN
-  have hSN : pushingUpS T ≤ N := (U5K.pushingUpS_le T).trans hTN
+  have hZN : omegaOneCenterIn T ≤ N := (Sec15Final.omegaOneCenterIn_le T).trans hTN
+  have hSN : pushingUpS T ≤ N := (CGT.PushingUp.pushingUpS_le T).trans hTN
   have hZS : ∀ z ∈ omegaOneCenterIn T, ∀ s ∈ pushingUpS T, z * s = s * z := by
     intro z hz s hs
     have hzZ := U5K.mem_zOf_iff.1 (omegaOneCenterIn_le_zOf T hz)
-    exact (hzZ.2 s (U5K.pushingUpS_le T hs)).symm
+    exact (hzZ.2 s (CGT.PushingUp.pushingUpS_le T hs)).symm
   have hAZ : ∀ a ∈ A, ∀ z ∈ omegaOneCenterIn T, a * z * a⁻¹ * z⁻¹ ∈ K := by
     intro a ha z hz
     have haN : a ∈ N := hAN ha

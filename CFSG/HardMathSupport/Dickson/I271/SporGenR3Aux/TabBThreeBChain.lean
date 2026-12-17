@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabBThreeBConfig
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabBThreeBLayer
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3FamPC
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenLocal
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -80,7 +82,7 @@ theorem b3b_noComp_of_leaf
     (fun g hg => Subgroup.mem_centralizer_singleton_iff.1 hg) hz3 hPC hPcard hPZ hOz hJz
   have h9 : 9 ∣ (Subgroup.center ↥J').index := nine_dvd_index_center hJ'.2.2.1 h3
   have h7C : ¬ 7 ∣ Nat.card (Subgroup.centralizer ({z} : Set NativeSporadic.B)) := by
-    rw [CFSG.Monster.Existence.natCard_centralizer_eq_of_isConj hzc]
+    rw [natCard_centralizer_eq_of_isConj hzc]
     exact bThreeB_seven_free
   exact hL J' hJ'.2.2 h3 (fun h => h7C (h.trans (Subgroup.card_dvd_of_le hJ'.1)))
     (haut J' hJ' h9)

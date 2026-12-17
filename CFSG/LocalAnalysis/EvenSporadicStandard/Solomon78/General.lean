@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Hyp
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Centralizer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Fusion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -21,30 +24,6 @@ variable {G : Type} [Group G] [Finite G] {L K : Subgroup G} {t u : G}
 @[expose] def Sol78UMoves (L : Subgroup G) (u : G) : Prop :=
   ∀ s ∈ normalizer (L : Set G), s * s = 1 → s ∉ centralizer (L : Set G) →
     ∃ h ∈ L, (h * u * h⁻¹) * s = s * (h * u * h⁻¹)
-
-omit [Finite G] in
-theorem mul_self_eq_one_of_orderOf_eq_two {x : G} (hx : orderOf x = 2) : x * x = 1 := by
-  rw [← pow_two, ← hx]
-  exact pow_orderOf_eq_one x
-
-omit [Finite G] in
-theorem ne_one_of_orderOf_eq_two {x : G} (hx : orderOf x = 2) : x ≠ 1 := by
-  rintro rfl
-  rw [orderOf_one] at hx
-  exact absurd hx (by decide)
-
-omit [Finite G] in
-theorem zpow_eq_one_or_self_of_orderOf_eq_two {x : G} (hx : orderOf x = 2) (k : ℤ) :
-    x ^ k = 1 ∨ x ^ k = x := by
-  rw [← zpow_mod_orderOf, hx]
-  have : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by omega
-  rcases this with h0 | h1
-  · left
-    rw [h0]
-    simp
-  · right
-    rw [h1]
-    simp
 
 theorem eq_of_mem_fusedSet (h : SolomonHyp G L K t u) (hf : Sol78Fusion u t) {t' : G}
     (ht' : t' ∈ fusedSet u t) : t' = t := by
@@ -81,7 +60,7 @@ theorem eq_of_mem_fusedSet (h : SolomonHyp G L K t u) (hf : Sol78Fusion u t) {t'
           _ = t * (w * t) := mul_assoc t w t
     rcases hf _ hmem with h3 | h3
     · have h4 : w = 1 := mul_eq_right.1 h3
-      apply ne_one_of_orderOf_eq_two h.u_order
+      apply OddStandard.Solomon75.sca_ne_one h.u_order
       have h5 : u = y⁻¹ * (y * u * y⁻¹) * y := by group
       rw [h5, hw, h4]
       group
@@ -100,7 +79,7 @@ theorem solomon_closing_3_12_3 (hStd : StdHyp G L)
       _ = 1 := by rw [htt]; group
   have ht₁ne : t₁ ≠ 1 := by
     intro e
-    apply ne_one_of_orderOf_eq_two ht2
+    apply OddStandard.Solomon75.sca_ne_one ht2
     have : g * t * g⁻¹ = 1 := e
     simpa using this
   have ht₁C : t₁ ∈ centralizer ({t} : Set G) := mem_centralizer_singleton_iff.2 hcomm

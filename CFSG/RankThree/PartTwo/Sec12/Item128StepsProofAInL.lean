@@ -6,10 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec12.KS128NotHJSLFree
 public import CFSG.RankThree.PartTwo.Sec12.Item125DiagSU
 public import CFSG.RankThree.PartTwo.Sec12.ONanKS128
 public import Certificates.Certificate9950
-public import Certificates.Certificate3086
 public import Certificates.Certificate8174
-public import Certificates.Certificate3139
-public import Certificates.Certificate3029
 import CFSG.RankThree.PartTwo.Sec12.KS128NotHJM12
 import CFSG.RankThree.PartTwo.Sec12.KS128NotHJPGL
 import CFSG.RankThree.PartTwo.Sec12.Item128BarProofBar
@@ -40,6 +37,10 @@ public import CFSG.RankThree.PartTwo.Sec4.StatementsSporadic
 public import Certificates.Certificate13951
 import CFSG.RankThree.PartTwo.Sec11.Data
 import CFSG.RankThree.PartTwo.Sec6.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -72,7 +73,7 @@ open CFSG.RankThree.PartTwo.Sec13 (omegaA lBarA)
 namespace Item128StepsProof
 
 open KS128NotHJSL
-open KS128NotHJTC (le_normalizer_of_card_nine mul_comm_of_conj_mem_zpowers)
+open KS128NotHJTC (le_normalizer_of_card_nine)
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -135,7 +136,7 @@ theorem false_of_m12_of_not_mem
   obtain ⟨-, ⟨hMp, hMZ⟩, -⟩ := Sec13.sporadicModels131
   obtain ⟨ψ⟩ := Proof128.nonempty_thetaQuot_equiv hAe hK.1 hK.2.1 hAH hMp φ
   have hZ : Subgroup.center (K ⧸ aschbacherSolvableCore 3 K) = ⊥ :=
-    Sec13.center_eq_bot_of_mulEquiv ψ hMZ
+    GorensteinWalter.center_eq_bot_of_mulEquiv ψ hMZ
   have haK : a ∉ K := Proof128.not_mem_of_center_eq_bot hK.1 hZ ha3 ha1
   have h9 : Nat.card (A ⊓ K : Subgroup G) = 9 :=
     Proof128.card_inf_eq_nine hAe h27 hK.1 hK.2.1 hAH hMp φ
@@ -148,7 +149,7 @@ theorem false_of_m12_of_not_mem
   have hBab : CFSG.Assembly.IsElemAbelian 3 B :=
     Sec13.isElemAbelian_of_injOn K.subtype K.subtype_injective.injOn
       (by rw [Subgroup.map_subgroupOf_eq_of_le inf_le_right]
-          exact Sec13.isElemAbelian_inf_right hAe K)
+          exact Sec18.Item185Proof.irr_isElemAbelian_inf hAe K)
   obtain ⟨S, hBS⟩ := hBp.exists_le_sylow
   set Sb : Sylow 3 (K ⧸ aschbacherSolvableCore 3 K) :=
     S.mapSurjective (QuotientGroup.mk'_surjective _) with hSbdef
@@ -210,7 +211,7 @@ theorem false_of_m12_of_not_mem
       have hsup : E ⊔ Subgroup.zpowers (π c') = (Sb : Subgroup _) :=
         Subgroup.eq_of_le_of_card_ge (sup_le hESb (Subgroup.zpowers_le.mpr hcbS))
           (by rw [hSb27, hcard])
-      have hab := Sec13.isElemAbelian_sup hEab (Sec13.isElemAbelian_zpowers hcb3) hcomm
+      have hab := Sec13.isElemAbelian_sup hEab (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hcb3) hcomm
       rw [hsup] at hab
       have htop : Subgroup.center (Sb : Subgroup (K ⧸ aschbacherSolvableCore 3 K)) = ⊤ := by
         have := hab.1
@@ -242,7 +243,7 @@ theorem false_of_m12_of_not_mem
       Sec6.le_centralizer_of_mem_thetaComponentsAt hK.1
     have hna : (n : G) * a = a * n := Subgroup.mem_centralizer_singleton_iff.mp (hKa n.2)
     have hnAK : (n : G) ∈ Subgroup.normalizer ((A ⊓ K : Subgroup G) : Set G) := by
-      have h1 := Sec13.mem_normalizer_map_subtype hn
+      have h1 := Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hn
       rwa [hBdef, Subgroup.map_subgroupOf_eq_of_le inf_le_right] at h1
     have hAsup : Subgroup.zpowers a ⊔ (A ⊓ K) = A :=
       eq_of_card_nine_lt h27 (sup_le (Subgroup.zpowers_le.mpr haA) inf_le_left) le_sup_right h9

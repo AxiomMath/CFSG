@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallUnitDvdBlock
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -61,7 +62,7 @@ theorem card_le_of_restrict {G : Type*} [Group G] [Finite G] (hp : p.Prime)
       exact congrArg Subtype.val this
   have hrange : Nat.card ρ.range ≤ p ^ (S.card - T.card) := by
     have h2 := Nat.card_le_card_of_injective f hf
-    rwa [Nat.card_fun, TypeA.card_rootsOfUnity_of_dvd hp hpK, Nat.card_eq_finsetCard,
+    rwa [Nat.card_fun, card_rootsOfUnity_prime hp hpK, Nat.card_eq_finsetCard,
       Finset.card_sdiff_of_subset hT] at h2
   rw [← h1]
   exact Nat.mul_le_mul hker hrange
@@ -130,9 +131,9 @@ theorem exists_torus (hM : Model φ) (hK : Nat.card K = (2 ^ n) ^ 2) (hp : p.Pri
     exact Finset.prod_eq_one fun k _ => hext_pow x k
   have hrange : Nat.card ϖ.range ≤ p := by
     have := Subgroup.card_le_of_le hϖ
-    rwa [TypeA.card_rootsOfUnity_of_dvd hp hpK] at this
+    rwa [card_rootsOfUnity_prime hp hpK] at this
   have hcardH : Nat.card (↥C → rootsOfUnity p K) = p ^ C.card := by
-    rw [Nat.card_fun, TypeA.card_rootsOfUnity_of_dvd hp hpK, Nat.card_eq_finsetCard]
+    rw [Nat.card_fun, card_rootsOfUnity_prime hp hpK, Nat.card_eq_finsetCard]
   have hker : p ^ (C.card - 1) ≤ Nat.card ϖ.ker := by
     have h1 := Subgroup.card_ker_mul_card_range ϖ
     rw [hcardH] at h1

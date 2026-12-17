@@ -4,6 +4,8 @@ public import CFSG.Permutation.FinPackAll6
 public import CFSG.Permutation.FinPackComm
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 import CFSG.Mathlib.Decide.Nodup
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Shared.Permutation.FinPackEven6
 
 public section
 
@@ -52,18 +54,6 @@ theorem orders_of_sign (σ : Perm (Fin 6)) (hs : Perm.sign σ = 1) :
   rw [e2, e3, e4, e5]
   exact h'
 
-theorem a6_orders_pack : ∀ σ : alternatingGroup (Fin 6),
-    σ ^ 2 = 1 ∨ σ ^ 3 = 1 ∨ σ ^ 4 = 1 ∨ σ ^ 5 = 1 := by
-  intro σ
-  have h := orders_of_sign (σ : Perm (Fin 6)) (Perm.mem_alternatingGroup.1 σ.2)
-  have key : ∀ k : ℕ, (σ : Perm (Fin 6)) ^ k = 1 → σ ^ k = 1 := fun k hk =>
-    Subtype.ext (by rw [Subgroup.coe_pow, hk]; rfl)
-  rcases h with h | h | h | h
-  · exact Or.inl (key 2 h)
-  · exact Or.inr (Or.inl (key 3 h))
-  · exact Or.inr (Or.inr (Or.inl (key 4 h)))
-  · exact Or.inr (Or.inr (Or.inr (key 5 h)))
-
 @[expose] def xP : Perm (Fin 6) := swap 0 1 * swap 1 2
 
 @[expose] def yP : Perm (Fin 6) := swap 1 2 * swap 2 3 * swap 3 4 * swap 4 5
@@ -82,21 +72,6 @@ theorem sign_yP : Perm.sign yP = 1 := by decide +kernel
 
 theorem check_cent : allK (fun p => centB (lo6 p)) allCodes6 = true := by decide +kernel
 
-theorem s6_centralizer_a6_pack : ∀ σ : Perm (Fin 6),
-    (∀ τ : alternatingGroup (Fin 6), σ * (τ : Perm (Fin 6)) = τ * σ) → σ = 1 := by
-  intro σ hσ
-  have hx := (commute_iff σ xP).1 (hσ ⟨xP, Perm.mem_alternatingGroup.2 sign_xP⟩)
-  have hy := (commute_iff σ yP).1 (hσ ⟨yP, Perm.mem_alternatingGroup.2 sign_yP⟩)
-  rw [enc_xP] at hx
-  rw [enc_yP] at hy
-  have h := allK_iff.1 check_cent _ (memK_iff.1 (pc6_mem_all σ))
-  rw [lo6_pc6] at h
-  have h' : (!(Nat.beq (mulK 6 (enc σ) 5517345) (mulK 6 5517345 (enc σ)) &&
-      Nat.beq (mulK 6 (enc σ) 1393440) (mulK 6 1393440 (enc σ))) || Nat.beq (enc σ) ID6) =
-      true := h
-  rw [hx, hy, Bool.and_true, Bool.not_true, Bool.false_or] at h'
-  exact (eq_one_iff σ).2 h'
-
 @[expose] noncomputable def cntK (f : ℕ → Bool) (L : List ℕ) : ℕ :=
   List.rec (motive := fun _ => ℕ) 0 (fun a _ r => Bool.rec (motive := fun _ => ℕ) r (Nat.succ r) (f a)) L
 
@@ -113,25 +88,12 @@ theorem evenCodes6_nodup : evenCodes6.Nodup :=
 
 theorem evenCodes6_length : evenCodes6.length = 360 := by decide +kernel
 
-theorem card_even : (univ.filter fun g : Perm (Fin 6) => Perm.sign g = 1).card = 360 := by
-  have h1 := two_mul_card_alternatingGroup (α := Fin 6)
-  rw [Fintype.card_perm, Fintype.card_fin] at h1
-  have h2 : Fintype.card (alternatingGroup (Fin 6)) =
-      (univ.filter fun g : Perm (Fin 6) => Perm.sign g = 1).card := by
-    rw [← Fintype.card_subtype]
-    exact Fintype.card_congr (Equiv.subtypeEquivRight fun g => Perm.mem_alternatingGroup)
-  have h3 : Nat.factorial 6 = 720 := rfl
-  omega
-
-theorem pc6_injective : Function.Injective (pc6 : Perm (Fin 6) → ℕ) := fun σ τ h =>
-  enc_inj (by norm_num) (by rw [← lo6_pc6, h, lo6_pc6])
-
 theorem image_even :
     (univ.filter fun g : Perm (Fin 6) => Perm.sign g = 1).image pc6 = evenCodes6.toFinset := by
   refine Finset.eq_of_subset_of_card_le (fun c hc => ?_) ?_
   · obtain ⟨g, hg, rfl⟩ := Finset.mem_image.1 hc
     exact List.mem_toFinset.2 (memK_iff.1 (pc6_mem_even g (Finset.mem_filter.1 hg).2))
-  · rw [Finset.card_image_of_injective _ pc6_injective, card_even,
+  · rw [Finset.card_image_of_injective _ Permutation.FinPack.pc6_inj, card_alt,
       List.toFinset_card_of_nodup evenCodes6_nodup, evenCodes6_length]
 
 theorem card_even_filter (f : ℕ → Bool) :
@@ -141,7 +103,7 @@ theorem card_even_filter (f : ℕ → Bool) :
       (evenCodes6.toFinset.filter (fun c => f (lo6 c) = true)).card := by
     rw [← List.toFinset_card_of_nodup (evenCodes6_nodup.filter _), List.toFinset_filter]
   rw [cntK_eq, hL, ← image_even, Finset.filter_image,
-    Finset.card_image_of_injective _ pc6_injective, Finset.filter_filter]
+    Finset.card_image_of_injective _ Permutation.FinPack.pc6_inj, Finset.filter_filter]
   simp only [lo6_pc6]
 
 @[expose] noncomputable def invB (c : ℕ) : Bool :=

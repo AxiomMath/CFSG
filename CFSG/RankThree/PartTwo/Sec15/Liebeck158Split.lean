@@ -91,7 +91,7 @@ theorem exists_split_of_pgl (h134 : Item134) (h48 : Sec4.Item4_8) (h148 : Item14
     have hkN : k ∈ Subgroup.normalizer (L : Set G) :=
       Sec16.normalizer_zpowers_le_normalizer_L hR h3L hkK.1
     exact (Subgroup.mem_normalizer_iff.mp hkN b).mp (hXLY (hBX hb)).1
-  have hDe : CFSG.Assembly.IsElemAbelian 3 D := isElemAbelian_map hB _
+  have hDe : CFSG.Assembly.IsElemAbelian 3 D := Quasithin.H.ZTrans.isElemAbelian_map_hom hB _
   have hD9 : Nat.card D = 9 := by
     rw [hDdef, Subgroup.card_map_of_injective (MulAut.conj k).injective, hB9]
   have hDP : D ≤ P := hBk
@@ -100,7 +100,7 @@ theorem exists_split_of_pgl (h134 : Item134) (h48 : Sec4.Item4_8) (h148 : Item14
     rw [← hDc t ht, mul_inv_cancel_right]
     exact ht
   set F := D ⊔ Subgroup.zpowers c with hFdef
-  have hF : CFSG.Assembly.IsElemAbelian 3 F := isElemAbelian_sup_zpowers hDe hc3 hDc
+  have hF : CFSG.Assembly.IsElemAbelian 3 F := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hDe hc3 hDc
   have hFP : F ≤ P := sup_le hDP (Subgroup.zpowers_le.mpr (hAP hcA))
   have hF27 : Nat.card F = 27 := by
     have hcN : Subgroup.zpowers c ≤ Subgroup.normalizer (D : Set G) := by
@@ -108,7 +108,7 @@ theorem exists_split_of_pgl (h134 : Item134) (h48 : Sec4.Item4_8) (h148 : Item14
       refine Subgroup.centralizer_le_normalizer _ ?_
       rw [Subgroup.mem_centralizer_iff]
       exact hDc
-    have h1 := Sec6.card_sup_mul_card_inf hcN
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hcN
     have hinf : Subgroup.zpowers c ⊓ D = ⊥ := by
       rw [eq_bot_iff]
       intro g hg

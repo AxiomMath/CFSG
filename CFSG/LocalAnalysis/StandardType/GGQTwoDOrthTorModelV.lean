@@ -52,7 +52,7 @@ private lemma plh_torStdM_sub_apply (ζ : normOne (unitaryInvolution K 2 1)) (m 
         (LinearMap.id : (Fin (m + 1) → K) →ₗ[F] (Fin (m + 1) → K))) z) i =
       ((if i.val < a then (1 : K) else
         (((ζ : normOne (unitaryInvolution K 2 1)) : Kˣ) : K)) - 1) * z i := by
-  rw [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, Pi.sub_apply,
+  rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, Pi.sub_apply,
     plh_torStdM_apply]
   ring
 

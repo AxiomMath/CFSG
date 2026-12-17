@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupExt
 public import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusModel
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

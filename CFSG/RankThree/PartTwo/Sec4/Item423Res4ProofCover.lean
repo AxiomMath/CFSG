@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res4ProofSLThree
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofTools
 public import CFSG.RankThree.PartTwo.Sec21.Item223PrintProofOne
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.LocalRank.ThetaPlaneAlpha
 
 public section
 
@@ -62,7 +65,7 @@ theorem range_conj_le_map_autThetaQuot_top (Φ₀ : Sec21.lBar L ≃* lOne L A) 
   rintro _ ⟨l, rfl⟩
   refine ⟨MulAut.conj (Φ₀.symm l), Config423.range_conj_le_autThetaQuot_top L ⟨_, rfl⟩, ?_⟩
   change MulAut.congr Φ₀ (MulAut.conj (Φ₀.symm l)) = MulAut.conj l
-  rw [Res423Two.mulAut_congr_conj, MulEquiv.apply_symm_apply]
+  rw [ggCongr_conj_eq, MulEquiv.apply_symm_apply]
 
 end Res423Four
 
@@ -103,11 +106,11 @@ theorem k423Cover_of (h45 : Item4_5) (h46 : Item4_6) (hF : K423CoverFrame) : K42
   have hZ₁ : Subgroup.center (lOne L A) ≠ ⊥ := by
     intro hbot
     apply hZ
-    rw [← Sec13.map_center_mulEquiv Φ₀.symm, hbot, Subgroup.map_bot]
+    rw [← center_map_mulEquiv Φ₀.symm, hbot, Subgroup.map_bot]
   have hSL₁ : ¬ IsSLThreePiAny (lOne L A) := by
     rintro (hS | ⟨p, e, hp, he, hiso⟩)
-    · exact hany (Or.inl (Sec13.isSLThreePi_of_mulEquiv Φ₀.symm hS))
-    · exact hany (Or.inr ⟨p, e, hp, he, Sec21.Item211Proof.isoLThreePi_of_mulEquiv Φ₀.symm hiso⟩)
+    · exact hany (Or.inl (Sec19.SimsC198.iso_isSLThreePi Φ₀.symm hS))
+    · exact hany (Or.inr ⟨p, e, hp, he, Sec15.isoLThreePi_of_mulEquiv' Φ₀.symm hiso⟩)
   have hB := map_autThetaQuot_eq hAL hΦ₀
   have hinn₁ : autIn (aOne L A) (lOne L A) ≤
       (MulAut.conj : lOne L A →* MulAut (lOne L A)).range := by
@@ -121,7 +124,7 @@ theorem k423Cover_of (h45 : Item4_5) (h46 : Item4_6) (hF : K423CoverFrame) : K42
     obtain ⟨w, hw⟩ := hin
     refine ⟨Φ₀ w, ?_⟩
     change MulAut.conj (Φ₀ w) = MulAut.congr Φ₀ _
-    rw [← Res423Two.mulAut_congr_conj, hw]
+    rw [← ggCongr_conj_eq, hw]
     rfl
   have hα₁ : thetaAlpha 3 ((autIn (aOne L A) (lOne L A)).subgroupOf
       ((autThetaQuot ⊤ L).map (MulAut.congr Φ₀).toMonoidHom)) ≠ ⊥ := by
@@ -133,8 +136,8 @@ theorem k423Cover_of (h45 : Item4_5) (h46 : Item4_6) (hF : K423CoverFrame) : K42
     Sec21.Item211Proof.isElemAbelian_of_mulEquiv eAut hab,
     by rw [← Nat.card_congr eAut.toEquiv, hcard9]⟩))
   rcases hTC with h7 | h22
-  · exact Or.inl (Sec13.isTripleCover_of_mulEquiv Φ₀.symm h7)
-  · exact Or.inr (Or.inl (Sec13.isTripleCover_of_mulEquiv Φ₀.symm h22))
+  · exact Or.inl (KFacts.KS14.isTripleCover_congr Φ₀.symm h7)
+  · exact Or.inr (Or.inl (KFacts.KS14.isTripleCover_congr Φ₀.symm h22))
 
 end Main
 

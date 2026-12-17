@@ -101,10 +101,59 @@ theorem specialLinearRange_quasisimple (n : ℕ) (K : Type u) [Field K] [Finite 
     (h23 : n ≠ 2 ∨ Nat.card K ≠ 3) :
     CFSG.IsQuasisimple (specialLinearRange n K) :=
   CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv (rangeEquivSpecialLinear n K)
+    (Open.IsQuasisimple.of_mulEquiv (rangeEquivSpecialLinear n K)
       (CatalogueBAlternating.quasisimple_iff_native.mp
         (specialLinear_quasisimple n K hn h22 h23)))
 
 end
 
 end CFSG.ComponentClassification.CatalogueBGeneralLinear
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3
+open Subgroup
+open scoped MatrixGroups
+
+public theorem weightThree_isQuasisimple_sl2 {F : Type} [Field F] [Finite F]
+    (h4 : 4 ≤ Nat.card F) : CFSG.IsQuasisimple SL(2, F) := by
+  obtain ⟨a, ha, hasq⟩ := CFSG.ClassicalModels.exists_ne_zero_sq_ne_one_of_four_le_card F h4
+  have hperf : Group.IsPerfect SL(2, F) := ⟨Matrix.SL2.commutator_eq_top ha hasq⟩
+  have hsimple : IsSimpleGroup (SL(2, F) ⧸ center SL(2, F)) :=
+    Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4
+  refine ⟨hperf, hsimple, ?_⟩
+  by_contra hc
+  have hcomm : IsMulCommutative (SL(2, F) ⧸ center SL(2, F)) :=
+    ⟨⟨fun x y => by_contra fun hxy => hc ⟨x, y, hxy⟩⟩⟩
+  exact Group.IsPerfect.not_isMulCommutative _ hcomm
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3
+
+namespace CFSG.ComponentClassification.TBLit
+open CFSG
+open Subgroup
+open scoped commutatorElement Pointwise MatrixGroups
+
+public theorem isQuasisimple_sl_two {F : Type*} [Field F] [Finite F] (h4 : 4 ≤ Nat.card F) :
+    IsQuasisimple (Matrix.SpecialLinearGroup (Fin 2) F) := by
+  have hperf := CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card F h4
+  have hsimple := Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4
+  refine ⟨hperf, hsimple, ?_⟩
+  by_contra hab
+  push Not at hab
+  have hle : commutator (Matrix.SpecialLinearGroup (Fin 2) F) ≤
+      center (Matrix.SpecialLinearGroup (Fin 2) F) := by
+    rw [commutator_def, Subgroup.commutator_le]
+    intro x _ y _
+    rw [← QuotientGroup.eq_one_iff]
+    change (QuotientGroup.mk' (center _)) ⁅x, y⁆ = 1
+    rw [map_commutatorElement, commutatorElement_def,
+      hab ((QuotientGroup.mk' (center _)) x), mul_inv_cancel_right, mul_inv_cancel]
+  rw [hperf.commutator_eq_top] at hle
+  obtain ⟨a, b, hne⟩ := exists_pair_ne (Matrix.SpecialLinearGroup (Fin 2) F ⧸
+    center (Matrix.SpecialLinearGroup (Fin 2) F))
+  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
+  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
+  exact hne (QuotientGroup.eq.mpr (hle (mem_top _)))
+
+end CFSG.ComponentClassification.TBLit

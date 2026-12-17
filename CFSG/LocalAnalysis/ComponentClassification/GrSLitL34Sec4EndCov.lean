@@ -32,7 +32,7 @@ theorem l34EndSylowStep_of_covers
     (hSq : L34BFixOuterSquareFact) (hCos : L34OuterCentralizerCosetFact)
     (hFix : L34OuterFixedInvolutionFact) (hComm : L34OuterCommutatorFact) :
     L34EndSylowStep :=
-  have hGraph : L34EndGraphStep := FinalG.l34EndGraphStep_of_covers l34GraphInvertCoverFact hSol
+  have hGraph : L34EndGraphStep := FinalG.l34EndGraphStep_of_covers CFSG.ComponentClassification.GrSLit.L34Facts.l34GraphInvertCoverFact hSol
     l34OutSquareFact l34NoFrobeniusFact l34EightTransvectionFact
   have hRest : L34EndStructureRestStep := l34EndStructureRestStep_of_facts
     (l34CyclicInvolutionClassFact_of_facts l34CyclicCentralEightFact l34EightTransvectionFact) l34CyclicCentralEightFact l34EightTransvectionFact

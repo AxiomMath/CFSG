@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431SporAux.Reduce
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3ThreeKit
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Reduction
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -10,17 +12,6 @@ namespace CFSG.HardMathSupport.Dickson.Sec6.I1431
 
 open scoped Pointwise
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance
-
-theorem centralizer_singleton_eq_of_zpowers_eq' {G : Type*} [Group G] {x w : G}
-    (h : Subgroup.zpowers x = Subgroup.zpowers w) :
-    Subgroup.centralizer ({x} : Set G) = Subgroup.centralizer ({w} : Set G) := by
-  have hx : Subgroup.centralizer ({x} : Set G) =
-      Subgroup.centralizer (Subgroup.zpowers x : Set G) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  have hw : Subgroup.centralizer ({w} : Set G) =
-      Subgroup.centralizer (Subgroup.zpowers w : Set G) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  rw [hx, hw, h]
 
 theorem no_order_mul_of_sylow {G : Type*} [Group G] [Finite G] {p m : ℕ} [Fact p.Prime]
     {y0 : G} (hy0 : orderOf y0 = p) (hfac : (Nat.card G).factorization p = 1)
@@ -93,7 +84,7 @@ theorem no_order_mul_of_lines {G : Type*} [Group G] [Finite G] {p r : ℕ} [Fact
   have hcomm : Commute c y := Commute.pow_pow_self g p r
   have hyP : y ∈ P := P.pow_mem hgP r
   have hcP : c ∈ P := P.pow_mem hgP p
-  obtain ⟨a, haP, haQ⟩ := Co3T.exists_conj_mem_of_full hQP hQ hyP hy
+  obtain ⟨a, haP, haQ⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card hQP hQ hyP hy
   set t := a⁻¹ * y * a with htdef
   have hto : orderOf t = p := by
     have := (MulAut.conj a⁻¹ : G ≃* G).orderOf_eq y
@@ -101,7 +92,7 @@ theorem no_order_mul_of_lines {G : Type*} [Group G] [Finite G] {p r : ℕ} [Fact
   obtain ⟨j, hj⟩ := hlines (Subgroup.zpowers t) ((Subgroup.zpowers_le).2 haQ)
     (by rw [Nat.card_zpowers, hto])
   have hcent : Subgroup.centralizer ({t} : Set G) = Subgroup.centralizer ({line j} : Set G) :=
-    centralizer_singleton_eq_of_zpowers_eq' hj
+    centralizer_eq_of_zpowers_eq hj
   set c' := a⁻¹ * c * a with hc'def
   have hc'P : c' ∈ P := P.mul_mem (P.mul_mem (P.inv_mem haP) hcP) haP
   have hc'o : orderOf c' = r := by

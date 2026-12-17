@@ -3,10 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGExcCompSLRankFour
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.ComponentsExc
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPD4Layers
-public import CFSG.ClassicalInvolution.Models.TwistedPairs
 public import CFSG.ClassicalInvolution.WeakCT.SU4SpinMinusBridge
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltMain
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriD4
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TwE6
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.Transfer

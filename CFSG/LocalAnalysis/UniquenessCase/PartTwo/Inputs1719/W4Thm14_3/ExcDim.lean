@@ -35,7 +35,7 @@ private theorem finrank_zmod2_eq_mul_card {F : Type} [Field F] [Fintype F] [Char
     Module.finrank (ZMod 2) W = d * Module.finrank (EndRing ρ) W := by
   have hDfin : Nat.card (EndRing ρ) =
       2 ^ Module.finrank (ZMod 2) (EndRing ρ) := by
-    simpa using (Module.natCard_eq_pow_finrank (K := ZMod 2) (V := EndRing ρ))
+    rw [Module.natCard_eq_pow_finrank (K := ZMod 2) (V := EndRing ρ), Nat.card_zmod]
   have hd : Module.finrank (ZMod 2) (EndRing ρ) = d :=
     Nat.pow_right_injective (by norm_num) (hDfin.symm.trans hD)
   have hmul := Module.finrank_mul_finrank (ZMod 2) (EndRing ρ) W

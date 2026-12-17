@@ -3,15 +3,15 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.Data11Mask
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.Local
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ4Quot
-public import Certificates.Certificate25130
+import Certificates.Kernel.J4Count.StarsBase
+import Certificates.Kernel.J4F2.J4Std
 
 public section
 
 namespace CFSG.EvenSporadicStandard.J4Std.Data11
 
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.QT CFSG.Sporadic.J4.Native
-open CFSG.QuasithinUnique.Vol2Native.L239.J4Pairs (duadMasks starMasks star_facts starOK_closure
-  mem_star_lt)
+open CFSG.QuasithinUnique.Vol2Native.L239.J4Pairs (duadMasks starMasks star_facts mem_star_lt)
 
 @[expose] noncomputable def pJ : J := wordProd xJ pWord
 
@@ -47,7 +47,7 @@ variable (hM : MatFacts)
 include hM
 
 theorem pJ_pow : pJ ^ 11 = 1 := by
-  have h := Certificates.certificate25130
+  have h := CertificateChecks.KernelJ4F2.c25130
   unfold chkPQ at h
   simp only [Bool.and_eq_true] at h
   apply Mx_injective
@@ -57,7 +57,7 @@ theorem pJ_pow : pJ ^ 11 = 1 := by
   exact e
 
 theorem qJ_mul_pJ : qJ * pJ = pJ ^ 2 * qJ := by
-  have h := Certificates.certificate25130
+  have h := CertificateChecks.KernelJ4F2.c25130
   unfold chkPQ at h
   simp only [Bool.and_eq_true] at h
   have e := congrArg rowsMatrix (eqRows_iff.1 h.2)
@@ -121,7 +121,7 @@ theorem hj_duad {j : J} (hj : j ∈ Hj) :
   intro d hd _
   obtain ⟨-, hlen, hst, -, -, hcov, -⟩ := star_facts
   obtain ⟨i, hi, -, -, -, hdi, -⟩ := hcov d hd
-  obtain ⟨i', hi', hOK⟩ := starOK_closure j hj i hi
+  obtain ⟨i', hi', hOK⟩ := CertificateChecks.KernelJ4Count.Stars.starOK_closure j hj i hi
   obtain ⟨c', hc', e⟩ := hOK d hdi
   have hmem : starMasks.getD i' [] ∈ starMasks := by
     rw [List.getD_eq_getElem _ _ (by omega)]

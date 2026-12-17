@@ -38,9 +38,6 @@ theorem E0_central : ∀ w ∈ E0, ∀ s ∈ S0, w * s = s * w := fun _ hw s hs 
 theorem ys_mem : ∀ j, ys j ∈ E0 :=
   Certificates.certificate5129.2.2.1
 
-theorem ys0_ne : ys 0 ≠ 1 :=
-  Certificates.certificate5129.2.2.2.1
-
 theorem fix_unique :
     ∀ i : Fin 65, (∀ s ∈ elemsT QS, s i = i) → i = cpt := fun i h =>
   Certificates.certificate5129.2.1 i fun s hs => h s ((mem_elemsT QS QS_ok s).2 hs)

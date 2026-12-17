@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Inner
 public import CFSG.LocalAnalysis.SectionRank.SectionAssembly
+import CFSG.Shared.Sporadic.J4
 
 public section
 
@@ -194,7 +195,7 @@ theorem weight_lt_of_outer_odd_cover (hW : ∀ w : W, w * w = 1) {L E : Subgroup
     (by rw [← map_mul, hl2, map_one])
   rw [hσ] at hrank
   have hle : fixV E ≤ fixV (Subgroup.zpowers (l : MulAut W)) := by
-    apply fixV_anti
+    apply LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti
     rw [Subgroup.zpowers_le]
     exact hbE
   have h18 : 2 ^ ρ ≤ (fixV E).index := hrank.trans (Subgroup.index_antitone hle)
@@ -222,7 +223,7 @@ theorem j4_cover
     (E : Type) [Group E] [Finite E] [Group.IsPerfect E]
     (π : E →* NativeSporadic.Carrier .J4) (hπ : Function.Surjective π)
     (hC : π.ker ≤ Subgroup.center E) (hodd : Odd (Nat.card π.ker)) : π.ker = ⊥ :=
-  CFSG.SectionRank.J4_perfect_odd_cover_trivial CFSG.SectionRank.j4OrderHyp π hπ hC hodd
+  CFSG.SectionRank.J4_perfect_odd_cover_trivial RankThree.OddKernel.j4OrderHyp π hπ hC hodd
 
 theorem j4ExclusionProp_of
     (ha : J4OuterOddProp) (hb : J4TwoRankProp) (hc : J4MovedRankProp) :

@@ -24,11 +24,6 @@ theorem sigmaEqLambda_of_mem (hR : IsRootClass R) {A : Subgroup G} (hA : A ∈ R
 
 namespace CaseH
 
-theorem commuting_sup_self (hR : IsRootClass R) {A D : Subgroup G} (hA : A ∈ R)
-    (hD : D ∈ lambdaSet R A) : Commuting (A ⊔ D) (A ⊔ D) :=
-  Commuting.sup_left (Commuting.sup_right (hR.commuting_self hA) hD.1.2.2)
-    (Commuting.sup_right hD.1.2.2.symm (hR.commuting_self hD.1.1))
-
 section Local
 
 variable (h : Hyp G R)
@@ -200,7 +195,7 @@ theorem isWeakTI_line (hH : SigmaEqLambda R) {A D : Subgroup G} (hA : A ∈ R)
     by_cases hne : {B | B ∈ R ∧ B ≤ A ⊔ D} ∩ conjSet {B | B ∈ R ∧ B ≤ A ⊔ D} d = ∅
     · exact Or.inl hne
     right
-    obtain ⟨X, hX, hXd⟩ := Set.nonempty_iff_ne_empty.2 hne
+    obtain ⟨X, hX, hXd⟩ := Set.ne_empty_iff_nonempty.1 hne
     rw [mem_conjSet] at hXd
     have hdd : d * d = 1 := hR.mul_self E hE d hd
     have hdinv : d⁻¹ = d := inv_eq_of_mul_eq_one_right hdd

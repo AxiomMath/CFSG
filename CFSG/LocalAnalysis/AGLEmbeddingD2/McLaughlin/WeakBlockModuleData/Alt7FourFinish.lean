@@ -20,8 +20,8 @@ theorem orderOf_perm7_ne_nine (σ : Equiv.Perm (Fin 7)) : orderOf σ ≠ 9 := by
     have h1 : n ∣ orderOf σ := Equiv.Perm.dvd_of_mem_cycleType hn
     have h2 : n ≤ σ.cycleType.sum := Multiset.le_sum_of_mem hn
     rw [Equiv.Perm.sum_cycleType] at h2
-    have h2' : σ.support.card ≤ 7 := by
-      have := Finset.card_le_univ σ.support
+    have h2' : σ.supportFinset.card ≤ 7 := by
+      have := Finset.card_le_univ σ.supportFinset
       simpa using this
     have h3 : 2 ≤ n := Equiv.Perm.two_le_of_mem_cycleType hn
     rw [h] at h1
@@ -70,7 +70,7 @@ theorem one_lt_pRank_three_gnA_of_nine {C₂ : Subgroup X} (h2 : C₂ ≤ baum T
     exact orderOf_alt7_ne_nine _
   have hEA := isElemAbelian_three_of_card_nine hE9 hno
   have hEA' : E ≤ gnA T C₂ L :=
-    le_inf (hEN.trans (Subgroup.map_mono (normalizer_le_normalizer_of_characteristic_subgroupOf h2 h2c)))
+    le_inf (hEN.trans (Subgroup.map_mono (CFSG.Quasithin.normalizer_le_normalizer_of_characteristic_subgroupOf h2 h2c)))
       hEL
   have := CFSG.SectionRank.le_pRank (p := 3) (by norm_num) hEA' hEA (k := 2) (by rw [hE9]; norm_num)
   omega

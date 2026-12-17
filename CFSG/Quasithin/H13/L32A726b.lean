@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A726a
 public import CFSG.Quasithin.EmptyFaithful.S153Baum
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -204,7 +205,7 @@ theorem charTwo_h_726 (hc : Ctx726 G T L V H D) : CharTwo H :=
 
 theorem charTwo_hd_726 (hc : Ctx726 G T L V H D) {d : G} (hdD : d ∈ D) (hdV : d ∉ fsuV1 T V) :
     CharTwo (H ⊓ Subgroup.centralizer ({d} : Set G)) :=
-  CT.CharTwo.of_normal (charTwo_h_726 hc) inf_le_left
+  CharTwo.of_normal (charTwo_h_726 hc) inf_le_left
     ((Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr (hd_normal_726 hc hdD hdV))
 
 omit [Finite G] in
@@ -241,32 +242,6 @@ theorem commute_of_odd_726 {a k : G} (hk : Odd (orderOf k))
   have h2 : a * k * a⁻¹ * k⁻¹ = 1 := h1
   calc a * k = a * k * a⁻¹ * k⁻¹ * (k * a) := by group
     _ = k * a := by rw [h2, one_mul]
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_center_726 (X : Subgroup G) :
-    Subgroup.normalizer (X : Set G) ≤
-      Subgroup.normalizer ((X ⊓ Subgroup.centralizer (X : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (X : Set G),
-      ∀ x ∈ X ⊓ Subgroup.centralizer (X : Set G),
-      g * x * g⁻¹ ∈ X ⊓ Subgroup.centralizer (X : Set G) := by
-    intro g hg x hx
-    obtain ⟨hxX, hxc⟩ := Subgroup.mem_inf.mp hx
-    refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp hg x).mp hxX, ?_⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    have hy' : g⁻¹ * y * g ∈ X := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) y).mp hy
-      simpa using this
-    have h1 := (Subgroup.mem_centralizer_iff.mp hxc) _ hy'
-    calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [h1]
-      _ = g * x * g⁻¹ * y := by group
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun hx => ?_⟩
-  have := key g⁻¹ (Subgroup.inv_mem _ hg) _ hx
-  simpa [mul_assoc] using this
 
 theorem k_le_centralizer_center_726 (hc : Ctx726 G T L V H D) {d : G} (hdD : d ∈ D) :
     oTwoUpper H ≤ Subgroup.centralizer
@@ -362,7 +337,7 @@ theorem le_normalizer_center_td_726 (hc : Ctx726 G T L V H D) {d : G} (hdD : d �
   have hTTd : T ≤ Subgroup.normalizer (Td : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mp hnormal
   rw [hc.eq_kt]
-  exact sup_le hKZ (hTTd.trans (normalizer_le_normalizer_center_726 Td))
+  exact sup_le hKZ (hTTd.trans (normalizer_le_normalizer_inf_centralizer Td))
 
 theorem normalizer_td_le_726 (hc : Ctx726 G T L V H D) {d : G} (hdD : d ∈ D)
     (hdV : d ∉ fsuV1 T V) {t : G} (htT : t ∈ T) (htd : t * d ≠ d * t) :
@@ -388,12 +363,12 @@ theorem normalizer_td_le_726 (hc : Ctx726 G T L V H D) {d : G} (hdD : d ∈ D)
   have hloc : IsTwoLocal (Subgroup.normalizer (Z : Set G)) := ⟨Z, hZ1, hZ2, rfl⟩
   have hHZ := le_normalizer_center_td_726 hc hdD hdV htT htd
   rw [← hc.max_two_local.2 _ hloc hHZ]
-  exact normalizer_le_normalizer_center_726 Td
+  exact normalizer_le_normalizer_inf_centralizer Td
 
 theorem isSylowTwoOf_td_726 (hc : Ctx726 G T L V H D) {d : G} (hdD : d ∈ D)
     (hdV : d ∉ fsuV1 T V) {t : G} (htT : t ∈ T) (htd : t * d ≠ d * t) :
     IsSylowTwoOf (T ⊓ Subgroup.centralizer ({d} : Set G)) (Subgroup.centralizer ({d} : Set G)) := by
-  refine isSylowTwoOf_of_normalizer_le inf_le_right (normalizer_td_le_726 hc hdD hdV htT htd) ?_
+  refine Sec1215.isSylowTwoOf_of_normalizer_le inf_le_right (normalizer_td_le_726 hc hdD hdV htT htd) ?_
   rw [inf_comm (Subgroup.centralizer ({d} : Set G)) H]
   exact isSylowTwoOf_td_hd_726 hc hdD hdV
 

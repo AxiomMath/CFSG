@@ -84,7 +84,7 @@ theorem Sec4Hyp.inf_sec4N_eq (h : Sec4Hyp T T₁ a T₂) :
     exact ⟨normIn_le _ _ hx, normIn_le_sec4N_left hx⟩
 
 theorem Sec4Hyp.isPGroup_sec4N (h : Sec4Hyp T T₁ a T₂) : IsPGroup 2 (sec4N T T₁ T₂) :=
-  isPGroup_two_of_isElemAbelian h.isElemAbelian_sec4N
+  Quasithin.G92.isPGroup_two_of_elem h.isElemAbelian_sec4N
 
 omit [Finite G] in
 theorem Sec4Hyp.exists_mem_sec4Y_conj₁ (h : Sec4Hyp T T₁ a T₂) :
@@ -133,7 +133,7 @@ theorem Sec4Hyp.normIn_conj_of_normalizer (h : Sec4Hyp T T₁ a T₂) {g : G}
       exact h.sec3.cfg.ne)
   have hcard' := hcfg.card_normIn_eq ⟨g, rfl⟩
   refine (Subgroup.eq_of_le_of_card_ge hLg ?_).symm
-  rw [card_conjSubgroup, ← hcard', hL]
+  rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup, ← hcard', hL]
 
 theorem Sec4Hyp.sec3_conj_of_normalizer (h : Sec4Hyp T T₁ a T₂) {g : G}
     (hg : g ∈ Subgroup.normalizer (sec4N T T₁ T₂ : Set G)) (hne : conjSubgroup g T ≠ T) :
@@ -163,8 +163,8 @@ theorem not_commutator_mem_of_odd {T T' N : Subgroup G} (hT : IsWC T) (hT' : IsW
     (hN : IsElemAbelian 2 N) (hS : Sec3 T T') (hM : cfgM T T' ≤ N) (hne : T' ≠ T) {t c : G}
     (ht : t ∈ T) (htN : t ∉ N) (hc : c ∈ T') (hcN : c ∉ N) : (c * t)⁻¹ * (t * c) ∉ N := by
   intro hmem
-  have hcc : c * c = 1 := elemAbelian_mul_self hT'.1 hc
-  have htt : t * t = 1 := elemAbelian_mul_self hT.1 ht
+  have hcc : c * c = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT'.1 hc
+  have htt : t * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT.1 ht
   have hci : c⁻¹ = c := inv_eq_of_mul_eq_one_right hcc
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
   have hc1 : c ≠ 1 := fun h1 => hcN (h1 ▸ N.one_mem)

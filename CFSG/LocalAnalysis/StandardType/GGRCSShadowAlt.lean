@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGKGroupFusionFlatFamilies
 public import CFSG.LocalAnalysis.StandardType.GGKGroupFusionAltFamily
 public import CFSG.LocalAnalysis.StandardType.GGKGroupFusionBridge
 public import CFSG.LocalAnalysis.ComponentInitial.KnownFourGroupDiagonalPump
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -44,7 +46,7 @@ private theorem ggShA_pullback_component
   have hD : CFSG.Assembly.IsComponentOf
       ((C'.subgroupOf (ggAltImage e H)).map φ.symm.toMonoidHom) ⊤ := by
     have h := ggIsComponentOf_map φ.symm.toMonoidHom hC''
-      (ggNotLe_ker_of_injective φ.symm.injective (ggComponent_ne_bot hC''))
+      (ggNotLe_ker_of_injective φ.symm.injective (ne_bot_of_isComponentOf' hC''))
     rw [Subgroup.map_top_of_surjective φ.symm.toMonoidHom φ.symm.surjective] at h
     exact h
   set CW : Subgroup W := ((C'.subgroupOf (ggAltImage e H)).map φ.symm.toMonoidHom).map
@@ -193,7 +195,7 @@ theorem ggShadow_alt_two_components {W : Type} [Group W] [Finite W] {p : ℕ}
       obtain ⟨a, b, hab⟩ := hnabAm
       exact ⟨eLm.symm a, eLm.symm b, fun h => hab (by simpa using congrArg eLm h)⟩
     have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.mpr (by omega)
-    have hZ : Subgroup.center ↥L = ⊥ := ggCenter_eq_bot_of_simple hnabL
+    have hZ : Subgroup.center ↥L = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnabL
     have hcardL : Nat.card (↥L ⧸ Subgroup.center ↥L) = Nat.card ↥L :=
       Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hZ).trans
         QuotientGroup.quotientBot).toEquiv

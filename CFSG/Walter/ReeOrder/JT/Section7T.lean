@@ -19,12 +19,12 @@ theorem exists_fixed_of_sq_eq_one {α : Type*} [Finite α] (σ : Equiv.Perm α) 
     (hα : Odd (Nat.card α)) : ∃ a, σ a = a := by
   classical
   have : Fintype α := Fintype.ofFinite α
-  have h2 := Equiv.Perm.two_dvd_card_support hσ
+  have h2 := Equiv.Perm.two_dvd_card_supportFinset hσ
   by_contra hfix
   simp only [not_exists] at hfix
-  have hsupp : σ.support = Finset.univ := by
+  have hsupp : σ.supportFinset = Finset.univ := by
     ext a
-    simp [Equiv.Perm.mem_support, hfix a]
+    simp [Equiv.Perm.mem_supportFinset_iff, hfix a]
   rw [hsupp, Finset.card_univ, ← Nat.card_eq_fintype_card] at h2
   exact (Nat.not_even_iff_odd.mpr hα) (even_iff_two_dvd.mpr h2)
 
@@ -139,7 +139,7 @@ theorem le_of_le_centralizer_t {R : Subgroup G} (hRF : R ≤ h.F) (hRq : Nat.car
   have hSR : S ≤ Subgroup.normalizer (R : Set G) := by
     intro s hs
     rw [← hHF]
-    exact Walter.Transitivity.le_normalizer_inf (A := S) hSH
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (S := S) hSH
       (fun x hx => Subgroup.le_normalizer (hSF hx)) hs
   have hSRp : IsPGroup 3 (S ⊔ R : Subgroup G) :=
     hS.to_sup_of_normal_right' (hH.to_le hRH) hSR

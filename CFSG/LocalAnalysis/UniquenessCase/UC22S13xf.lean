@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.SeitzReduction.RankOneU3StarLocal
 import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2Small
 import CFSG.LieType.ChevTwo.OppositeFixedExcTits
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4Mul
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -71,7 +72,7 @@ theorem uc22s13xf_le_borel_of_odd {K : Type} [Group K] [Finite K]
   have hA₀ : Odd (Nat.card ↥(A ⊓ borel P)) := hA.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
   obtain ⟨t, ht, htM, hA₀D⟩ := uc22s13xf_exists_cartan_of_le_borel hK Q inf_le_right hA₀
   have h := h₀.of_involution ht htM
-  have hti : t⁻¹ = t := inv_eq_of_mul_self ht
+  have hti : t⁻¹ = t := inv_eq_of_sq ht
   have hDA : ∀ d ∈ cartan P t, d ∈ A := by
     intro d hd
     obtain ⟨a, ha, u, hu, rfl⟩ := hfac d

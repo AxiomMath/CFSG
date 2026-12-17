@@ -6,6 +6,7 @@ public import CFSG.Adapters.TauCetiExceptional.B1Exceptional
 public import CFSG.LocalAnalysis.SectionRank.SmallRee
 public import CFSG.RankThree.PartOne.CTP.SeitzExcModels
 public import CFSG.LieType.SeitzGeneration.ExcVacuousSuzuki
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -84,13 +85,6 @@ theorem pRank_three_ne_one_g2 {S : Type} [Group S] [Finite S] (q : PrimePower)
   rw [← CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) φ] at this
   omega
 
-theorem involutive_of_card_sq {k : Type} [Field k] [Finite k] {θ : k →+* k} {q : ℕ}
-    (hk : Nat.card k = q ^ 2) (hθq : ∀ c, θ c = c ^ q) : ∀ c, θ (θ c) = c := by
-  intro c
-  have := Fintype.ofFinite k
-  rw [hθq, hθq, ← pow_mul, ← sq, ← hk, Nat.card_eq_fintype_card]
-  exact FiniteField.pow_card c
-
 theorem pRank_three_ne_one_twistedE6 {S : Type} [Group S] [Finite S] (q : PrimePower)
     (hv : (LieTypeIndex.twistedE6 q).Valid)
     (e : S ≃* ValidLieTypeIndex.Group ⟨.twistedE6 q, hv⟩) :
@@ -110,7 +104,7 @@ theorem pRank_three_ne_one_twistedE6 {S : Type} [Group S] [Finite S] (q : PrimeP
     rw [hk]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ q.card ^ 2 := Nat.pow_le_pow_left hq2 2
-  have := two_le_pRank_three_twistedE6 (involutive_of_card_sq hk hθq) hK4 (e.trans φ.symm)
+  have := two_le_pRank_three_twistedE6 (Exceptional.involutive_of_card hk hθq) hK4 (e.trans φ.symm)
   omega
 
 theorem pRank_three_ne_one_reeG2 {S : Type} [Group S] [Finite S] (m : ℕ)
@@ -129,3 +123,38 @@ theorem pRank_three_ne_one_suzuki {S : Type} [Group S] [Finite S] (m : ℕ)
   omega
 
 end CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.ThreeRank
+
+end
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
+open CFSG.Open
+open TauCeti
+open CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.ThreeRank
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.TauCetiBridge
+open CFSG.TauCetiBridge.Even
+set_option linter.unusedSectionVars false
+
+public theorem two_le_pRank_three_of_twistedE6 {S : Type} [Group S] [Finite S] (q : PrimePower)
+    (hv : (LieTypeIndex.twistedE6 q).Valid)
+    (e : S ≃* ValidLieTypeIndex.Group ⟨.twistedE6 q, hv⟩) :
+    2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup S) := by
+  have hm : 0 < TwistTag.E6.order := by decide
+  have hF := card_fieldOf q hm
+  obtain ⟨φ⟩ := chevalleyBridgesAll.twistedE6 q hv (fieldOf q TwistTag.E6.order) hF
+    (frobOf q TwistTag.E6.order) (frobOf_apply q TwistTag.E6.order)
+  have hk : Nat.card (fieldOf q TwistTag.E6.order) = q.card ^ 2 := hF
+  have hθq : ∀ c, (frobOf q TwistTag.E6.order) c = c ^ q.card := frobOf_apply q _
+  have hq2 : 2 ≤ q.card := by
+    rw [PrimePower.card_def]
+    calc 2 ≤ q.p := q.prime_p.two_le
+      _ = q.p ^ 1 := (pow_one _).symm
+      _ ≤ q.p ^ q.exponent := Nat.pow_le_pow_right q.prime_p.pos q.exponent_pos
+  have hK4 : 4 ≤ Nat.card (fieldOf q TwistTag.E6.order) := by
+    rw [hk]
+    calc 4 = 2 ^ 2 := by norm_num
+      _ ≤ q.card ^ 2 := Nat.pow_le_pow_left hq2 2
+  exact two_le_pRank_three_twistedE6 (AGLEmbeddingD2.Tits.MsideParabolicEscape.Exceptional.involutive_of_card hk hθq) hK4 (e.trans φ.symm)
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty

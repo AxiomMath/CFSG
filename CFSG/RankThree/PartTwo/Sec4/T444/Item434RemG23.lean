@@ -4,10 +4,6 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434G23Local
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434CharThree
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporE81Kit
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporKit
-public import Certificates.Certificate9570
-public import Certificates.Certificate9571
-public import Certificates.Certificate9572
-public import Certificates.Certificate9573
 import CFSG.RankThree.PartTwo.KFacts.OutFixCentralThreeProof
 import CFSG.RankThree.PartTwo.Sec4.Census.BridgeG2
 import CFSG.Adapters.TauCetiExceptional.BridgeG2
@@ -15,17 +11,26 @@ import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.LocalAnalysis.ComponentClassification.PSL3FourGroupSpec
 import CFSG.RankThree.PartTwo.KFacts.OutFixCentralThree46
 import CFSG.Sporadic.ONOddCore.LiftHomCheckInputs
-import Certificates.Certificate2022
-import Certificates.Certificate2022Base
-import Certificates.Certificate2121
-import Certificates.Certificate2122
-import Certificates.Certificate2123
-import Certificates.Certificate2202
-import Certificates.Certificate2214
 import Certificates.Certificate2215
 import Certificates.Certificate2217
-import Certificates.Certificate2283
-import Certificates.Certificate2288
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.G2Three.SylFinal
+import CFSG.Sporadic.ONOddCore.LiftCountInputs
+import CFSG.Sporadic.ONOddCore.LiftGraphInputs
+import CFSG.Sporadic.ONOddCore.LocalAutDataCheckInputs
+import CFSG.Sporadic.Schreier.M22
+meta import CFSG.Sporadic.Schreier.M22
+import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+import CFSG.Sporadic.Schreier.ONCheckR3EInputs
+import CFSG.Sporadic.Schreier.PairMcLPairs
+import CFSG.Sporadic.SmallOddCore.CountSplit
+import CFSG.Sporadic.SmallOddCore.J3WordBoundInputs
+import CFSG.Sporadic.SmallOddCore.McL
+import CFSG.Sporadic.SmallOddCore.McLWords
+meta import CFSG.Sporadic.SmallOddCore.McLWords
+import Certificates.Data.CFSGNative.PSL3Four.Certificate
 
 public section
 
@@ -38,23 +43,11 @@ open CFSG.RankThree.PartTwo.Sec4.Item434Cover
 
 namespace Item434RemG23
 
-theorem sylCheck_true : sylCheck = true :=
-  Certificates.certificate9570
-
-theorem k2Check_true : k2Check = true :=
-  Certificates.certificate9571
-
-theorem coverCheck_true : coverCheck = true :=
-  Certificates.certificate9572
-
-theorem liftCheck_true : liftCheck = true :=
-  Certificates.certificate9573
-
 theorem exists_E27 {Y : Type*} [Group Y] [Finite Y] {W : Subgroup Y}
     (hW : CFSG.Assembly.IsElemAbelian 3 W) (h27 : 27 ≤ Nat.card W) :
     ∃ D : Subgroup Y, D ≤ W ∧ CFSG.Assembly.IsElemAbelian 3 D ∧ Nat.card D = 27 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := (Sec5.isPGroup_of_isElemAbelian hW).exists_card_eq
+  obtain ⟨k, hk⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hW).exists_card_eq
   have hk3 : 3 ≤ k := by
     by_contra hlt
     have : 3 ^ k ≤ 3 ^ 2 := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -66,16 +59,10 @@ theorem exists_E27 {Y : Type*} [Group Y] [Finite Y] {W : Subgroup Y}
   rw [Subgroup.card_map_of_injective W.subtype_injective, hK]
   norm_num
 
-theorem factorization_three_card : (4245696 : ℕ).factorization 3 = 6 := by
-  have h : (4245696 : ℕ) = 3 ^ 6 * 5824 := by norm_num
-  rw [h, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three]
-  simp [Nat.factorization_eq_zero_of_not_dvd (show ¬ 3 ∣ 5824 by norm_num)]
-
 theorem liftData_R3 :
     ∃ d : LiftData R3, ∀ i, ((d.x i : R3) : GL (Fin 14) (ZMod 3)) ∈ sylow :=
-  exists_liftData sylCheck_true liftCheck_true
-    (wordsOK_of_coverCheck coverCheck_true) sylWord_lt
+  exists_liftData KD.G2Three.okSyl KD.G2Three.okLift
+    (wordsOK_of_coverCheck KD.G2Three.okCover) sylWord_lt
 
 theorem exists_E27_R3 :
     ∃ D : Subgroup R3, CFSG.Assembly.IsElemAbelian 3 D ∧ Nat.card D = 27 := by
@@ -104,7 +91,7 @@ theorem center_R3 : Subgroup.center R3 = ⊥ := by
 
 theorem card_sylow_eq :
     Nat.card sylow = 3 ^ (Nat.card R3).factorization 3 := by
-  rw [card_sylow sylCheck_true sylWord_lt, card_R3, factorization_three_card]
+  rw [card_sylow KD.G2Three.okSyl sylWord_lt, card_R3, factorization_card_three]
   norm_num
 
 theorem hE_R3 :
@@ -112,7 +99,7 @@ theorem hE_R3 :
       ∃ B E : Subgroup R3, B ≤ P ∧ 9 ≤ Nat.card B ∧ CFSG.Assembly.IsElemAbelian 3 E ∧
         81 ≤ Nat.card E ∧ ∀ b ∈ B, ∀ d ∈ E, b * d = d * b := by
   intro P hP hP27
-  obtain ⟨z, hzS, hz3, hz1, hzc, hgood⟩ := exists_hgood sylCheck_true k2Check_true sylWord_lt
+  obtain ⟨z, hzS, hz3, hz1, hzc, hgood⟩ := exists_hgood KD.G2Three.okSyl KD.G2Three.okK2 sylWord_lt
   exact Item434SporE81.exists_e81_of_e27_ambient (J := R3) (Q := sylow) (R := sylow) (z := z)
     (sylow_le_R3 sylWord_lt) card_sylow_eq hz3 hz1 hzS hzc le_rfl
     (Nat.le_mul_of_pos_right _ (by norm_num)) hgood hP hP27
@@ -122,7 +109,7 @@ theorem hX_R3 :
       ∃ u ∈ U, u ≠ 1 ∧ ∃ d : LiftData R3, ∀ i, d.x i ∈ Subgroup.centralizer ({u} : Set R3) := by
   obtain ⟨d₀, hd₀⟩ := liftData_R3
   refine exists_lift_of_cover (sylow.subgroupOf R3) ?_ ?_ d₀ (fun i => ?_)
-  · rw [Item434SporE81.card_subgroupOf_of_le (sylow_le_R3 sylWord_lt)]
+  · rw [natCard_subgroupOf (sylow_le_R3 sylWord_lt)]
     exact card_sylow_eq
   · intro a ha b hb ha1 ha3 hb3 hab hbz
     have ha' : (a : GL (Fin 14) (ZMod 3)) ∈ sylow := Subgroup.mem_subgroupOf.mp ha
@@ -140,8 +127,8 @@ theorem hX_R3 :
       refine Subgroup.mem_zpowers_iff.mpr ⟨k, Subtype.ext ?_⟩
       rw [Subgroup.coe_zpow]
       exact hk
-    obtain ⟨t, ht, h, hh, z', hz'S, hz'c, htz⟩ := exists_isT sylCheck_true
-      (zOK_of_k2Check k2Check_true) coverCheck_true sylWord_lt _ ha' _ hb'
+    obtain ⟨t, ht, h, hh, z', hz'S, hz'c, htz⟩ := exists_isT KD.G2Three.okSyl
+      (zOK_of_k2Check KD.G2Three.okK2) KD.G2Three.okCover sylWord_lt _ ha' _ hb'
       (fun h1 => ha1 (Subtype.ext h1)) ha3' hb3' hab' hbz'
     have hz'' : (⟨z', sylow_le_R3 sylWord_lt hz'S⟩ : R3) ∈ sylow.subgroupOf R3 :=
       Subgroup.mem_subgroupOf.mpr hz'S

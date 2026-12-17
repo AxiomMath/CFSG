@@ -159,7 +159,7 @@ theorem e215_two_OI :
   rw [hAeq] at hcount h2
   have hAN : A ≤ Subgroup.normalizer (V : Set Γ) := hAO.trans hp.pCoreOf_le_normalizer
   rw [E2.rAV_autI hAN]
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (B6.isPGroup_of_isElemAbelian h.elem)
+  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (G92.isPGroup_two_of_elem h.elem)
   obtain ⟨l, hl⟩ := IsPGroup.iff_card.1
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 I).to_le hAO)
   exact E2.ratio_lt_two (hn ▸ E2.relIndex_dvd_card _ _ inf_le_left)

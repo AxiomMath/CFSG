@@ -17,6 +17,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.LabeledBlockPermutation
 public import CFSG.LocalAnalysis.ComponentInitial.BlockOvergroupDichotomy
 public import CFSG.LocalAnalysis.ComponentInitial.GeneralizedFittingProduct
 public import CFSG.LocalAnalysis.ComponentInitial.PerfectOuterInjection
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public section
 
@@ -52,11 +60,6 @@ section General
 
 variable {X : Type*} [Group X]
 
-theorem normal_of_le_center {J : Subgroup X} (hJ : J ≤ center X) : J.Normal :=
-  ⟨fun x hx g => by
-    rw [show g * x * g⁻¹ = x by rw [mem_center_iff.mp (hJ hx) g, mul_inv_cancel_right]]
-    exact hx⟩
-
 theorem card_map_of_injOn {Y : Type*} [Group Y] (f : X →* Y) {Q : Subgroup X}
     (h : Set.InjOn f (Q : Set X)) : Nat.card (Q.map f) = Nat.card Q := by
   change Nat.card ((Q.map f : Subgroup Y) : Set Y) = Nat.card (Q : Set X)
@@ -85,7 +88,7 @@ local notation "𝐎" => CFSG.Open.standardComponentOddCore F
 
 omit [Finite F] in
 theorem le_oddCore {J : Subgroup F} (hJ : J ≤ center F) (hJodd : Odd (Nat.card J)) : J ≤ 𝐎 :=
-  le_sSup ⟨normal_of_le_center hJ, hJodd⟩
+  le_sSup ⟨Subgroup.normal_of_le_center hJ, hJodd⟩
 
 theorem eq_one_of_mem_oddCore {S : Subgroup F} [IsSimpleGroup S] (h2 : 2 ∣ Nat.card S) {x : F}
     (hxS : x ∈ S) (hxO : x ∈ 𝐎) : x = 1 := by
@@ -139,7 +142,7 @@ theorem t_not_mem_S [Finite K] [CharP K 2] (h : LayerHyp n e J V t u w) : t ∉ 
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center S) with h1 | h1
     · exact h1
     · exfalso
-      obtain ⟨x, y, hxy⟩ := sl2_exists_mul_ne (K := K)
+      obtain ⟨x, y, hxy⟩ := exists_mul_ne_SL_two (k := K)
       apply hxy
       apply e.injective
       rw [map_mul, map_mul]
@@ -173,10 +176,10 @@ theorem oddCore_inf_centralizer [Finite K] [CharP K 2] (h : LayerHyp n e J V t u
     have hrJt : r ∈ J ⊔ zpowers t := by
       rw [← h.cent_eq]
       exact mem_inf.mpr ⟨hrS, hrt⟩
-    obtain ⟨j, hj, τ, hτ, rfl⟩ := (GomiFusion.mem_sup_of_commute fun x hx y _ =>
+    obtain ⟨j, hj, τ, hτ, rfl⟩ := (mem_sup_iff_of_comm fun x hx y _ =>
       (mem_center_iff.mp (h.J_le hx) y).symm).mp hrJt
     obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hτ
-    rcases RootAxisTwoCore.zpow_eq_one_or_eq (t_mul_t h) m with h1 | h1
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq (t_mul_t h) m with h1 | h1
     · rw [h1, mul_one]
       exact hj
     · exfalso
@@ -277,13 +280,13 @@ theorem exists_sylow_cent (h : LayerHyp n e J V t u w) :
     intro x hx
     obtain ⟨hxJ, hxt⟩ := mem_inf.mp hx
     obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hxt
-    rcases RootAxisTwoCore.zpow_eq_one_or_eq (t_mul_t h) m with h1 | h1
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq (t_mul_t h) m with h1 | h1
     · rw [h1]
       exact one_mem _
     · exfalso
       rw [h1] at hxJ
       exact not_mem_oddCore h.order_t (le_oddCore h.J_le h.J_odd hxJ)
-  have hcard := GomiFusion.card_sup_of_commute hc hJt
+  have hcard := Quasithin.H13.S126L26.card_sup_of_comm hc hJt
   have ht2 : Nat.card (zpowers t) = 2 := by rw [Nat.card_zpowers, h.order_t]
   refine ⟨le_sup_right, IsPGroup.of_card (n := 1) (by rw [ht2, pow_one]), ?_⟩
   have h1 := card_mul_index ((zpowers t).subgroupOf (J ⊔ zpowers t))
@@ -307,7 +310,7 @@ theorem quotient_facts (h : LayerHyp n e J V t u w) :
           (centralizer ((S.map θ : Subgroup (F ⧸ 𝐎)) : Set (F ⧸ 𝐎))).subtype = zpowers (θ t) := by
   have : IsSimpleGroup S := isSimpleGroup_S h
   have hnab : ∃ x y : S, x * y ≠ y * x := by
-    obtain ⟨x, y, hxy⟩ := sl2_exists_mul_ne (K := K)
+    obtain ⟨x, y, hxy⟩ := exists_mul_ne_SL_two (k := K)
     exact ⟨e x, e y, fun h1 => hxy (e.injective (by rw [map_mul, map_mul, h1]))⟩
   obtain ⟨hinj, hinj2, hθt, hsimp, hnab', hle, hn, hCt, hCC, hstd, hsyl, -⟩ :=
     CFSG.LocalAnalysis.SteinbergBK.simple_involution_centralizer_odd_normal_quotient_standardness
@@ -380,7 +383,7 @@ theorem layer_conclusion (h : LayerHyp n e J V t u w) :
     obtain ⟨E, hES, hEab, hE4⟩ := h.four
     have hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
       congrArg Subtype.val (hEab.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-    refine ⟨E.map θ, map_mono hES, FullCenter.isElementaryAbelian_of ?_ ?_,
+    refine ⟨E.map θ, map_mono hES, IsElementaryAbelian.two_of_forall_mul_self ?_ ?_,
       by rw [card_map_of_injOn θ (hinj.mono hES), hE4]⟩
     · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
       rw [← map_mul, ← map_mul, hcomm x hx y hy]
@@ -410,7 +413,7 @@ theorem center_normalClosure (h : LayerHyp n e J V t u w) :
       normalClosure (S : Set F) ⊓ 𝐎 := by
   have hCL := centralizer_normalClosure h
   ext x
-  rw [GomiFusion.mem_center_map_iff, mem_inf, ← hCL, mem_centralizer_iff]
+  rw [Quasithin.SteinbergBQ.mem_map_center_subtype, mem_inf, ← hCL, mem_centralizer_iff]
   exact Iff.rfl
 
 theorem oddCore_normalClosure :
@@ -420,7 +423,7 @@ theorem oddCore_normalClosure :
   apply le_antisymm
   · refine le_inf (map_subtype_le _) ?_
     have : (CFSG.Open.standardComponentOddCore (normalClosure (S : Set F))).Characteristic :=
-      oddCore_characteristic _
+      OddStandard.HigherRank.YamadaG23.lit_oddCore_characteristic _
     refine le_sSup ⟨ConjAct.normal_of_characteristic_of_normal, ?_⟩
     rw [card_subtype]
     exact odd_card_standardComponentOddCore _
@@ -471,7 +474,7 @@ theorem isSimpleGroup_layer (h : LayerHyp n e J V t u w) (hV : (2 ^ n) ^ 2 < Nat
       refine ⟨Classical.arbitrary _, ?_⟩
       rw [Sylow.card_eq_multiplicity, hcD, Nat.factorization_pow, ← hP,
         P.card_eq_multiplicity]
-      simp only [Finsupp.smul_apply, smul_eq_mul]
+      simp only [smul_apply, smul_eq_mul]
       rw [← pow_mul, mul_comm]
     have h1 := card_le_of_sylow hSylD (h.V_pgroup.map θ) hVD
     rw [card_map_of_injOn θ (hinj2 V h.V_pgroup)] at h1

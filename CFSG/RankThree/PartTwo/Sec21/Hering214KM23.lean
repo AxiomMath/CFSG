@@ -59,7 +59,7 @@ theorem eInvNine_m23 : EInvNine NativeSporadic.M23 := by
   have hconj : ∀ g t : ↥NativeSporadic.M23, g * t = (g * t * g⁻¹) * g := fun g t => by group
   have hcard : Nat.card (MulAut NativeSporadic.M23) ≤ 2 * Nat.card NativeSporadic.M23 :=
     m23_mulAut_card.trans (Nat.le_mul_of_pos_left _ (by norm_num))
-  refine eInvNine_of_card_bound (N := 10200960) (m23_center_eq_bot') hcard
+  refine eInvNine_of_card_bound (N := 10200960) (ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot) hcard
     (m23_card) (by decide +kernel) ha3 hb3 hab KM23.rel_dist hu₁ hu₂ hu hu₁1 hu₂1 hu₁₂ hva₁ hva₂
     hvb₁ hvb₂ (hconj _ _) (hconj _ _) (hconj _ _) (hconj _ _) KM23.rel_move
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3PocketLemmas
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Lemma32
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -34,10 +35,10 @@ theorem asc82Lemma36_of_35 (h35 : Asc82Lemma35) (hP : Asc82PocketExists) : Asc82
     rw [hw]
     exact (hcomm a ha y hyX).symm
   have hIpair : I ≤ centralizer ({x, y} : Set G) := by
-    rw [centralizer_pair_eq_inf]
+    rw [l5_centralizer_pair]
     exact le_inf hI.le hIcy
   have hIxy : IsComponentIn I (centralizer ({x, y} : Set G)) :=
-    hI.mono hIpair (by rw [centralizer_pair_eq_inf]; exact inf_le_left)
+    hI.mono hIpair (by rw [l5_centralizer_pair]; exact inf_le_left)
   exact h35 G t L hS x X y K x hPD hx hxy I ⟨hIxy, hIF⟩
 
 end CFSG.OddStandard.SmallF3.Omega

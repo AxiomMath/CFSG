@@ -276,7 +276,7 @@ theorem unitaryEichler_isNilpotent (hK : Nat.card K = (p ^ f) ^ 2) {n : ℕ} {x 
     rw [hNv (N *ᵥ w), hβx, zero_smul, zero_sub, hNv w, F.β_sub_right, F.smul_right,
       F.smul_right, F.add_right, F.smul_right, hyx, ← neg_smul]
     ring_nf
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.zero_mulVec, pow_succ, pow_succ, pow_one,
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.zero_mulVec, pow_succ, pow_succ, pow_one,
     ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, h2, Matrix.mulVec_smul, hNx, smul_zero]
 
 
@@ -348,3 +348,98 @@ theorem exists_add_unitaryInvolution_eq (hK : Nat.card K = (p ^ f) ^ 2) {a : K}
 
 
 end CFSG.LieType.BorelTits
+
+end
+
+namespace CFSG.RankThree.PartOne.CTP
+open CFSG.LieType.BorelTits (unitaryInvolution unitaryInvolution_apply unitaryInvolution_involutive)
+open scoped MatrixGroups
+
+public theorem unitaryInvolution_eq_self_of_pow_eq_one {K : Type} [Field K] [Finite K] [CharP K 2]
+    {f p : ℕ}
+    (hpq : p ∣ 2 ^ f - 1) {l : K} (hl : l ^ p = 1) : unitaryInvolution K 2 f l = l := by
+  rw [unitaryInvolution_apply]
+  obtain ⟨m, hm⟩ := hpq
+  have h1 : l ^ (2 ^ f - 1) = 1 := by rw [hm, pow_mul, hl, one_pow]
+  have hpos : 1 ≤ 2 ^ f := Nat.one_le_two_pow
+  calc l ^ 2 ^ f = l ^ (2 ^ f - 1 + 1) := by rw [Nat.sub_add_cancel hpos]
+    _ = l := by rw [pow_succ, h1, one_mul]
+
+end CFSG.RankThree.PartOne.CTP
+
+namespace CFSG.ClassicalGroups.Orthogonal.UnitaryOmega
+open CFSG.LieType.BorelTits
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+public theorem unitaryInvolution_two_one_apply (ω : K) : unitaryInvolution K 2 1 ω = ω ^ 2 := by
+  rw [unitaryInvolution_apply, pow_one]
+
+end CFSG.ClassicalGroups.Orthogonal.UnitaryOmega
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator
+open CFSG.LieType.BorelTits
+variable {F : Type} [Field F] [Finite F] {p : ℕ} {f : ℕ} [Fact p.Prime] [CharP F p]
+
+public theorem sigma_comm_bar (σ : F ≃+* F) (x : F) :
+    σ (unitaryInvolution F p f x) = unitaryInvolution F p f (σ x) := by
+  rw [unitaryInvolution_apply, unitaryInvolution_apply, map_pow]
+
+end CFSG.HardMathSupport.Solomon.Coordinator
+
+namespace CFSG.RankThree.PartTwo.Sec21.Hering214
+open CFSG
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+public theorem sigma_eq_self {ω : Kˣ} (h3 : ω ^ 3 = 1) :
+    CFSG.LieType.BorelTits.unitaryInvolution K 2 2 (ω : K) = ω := by
+  rw [CFSG.LieType.BorelTits.unitaryInvolution_apply]
+  have h : (ω : K) ^ 3 = 1 := by
+    have := congrArg Units.val h3
+    simpa using this
+  have h4 : (ω : K) ^ 2 ^ 2 = (ω : K) ^ 3 * (ω : K) := by
+    rw [show 2 ^ 2 = 3 + 1 by norm_num, pow_succ]
+  rw [h4, h, one_mul]
+
+end CFSG.RankThree.PartTwo.Sec21.Hering214
+
+namespace CFSG.StandardType.LieKnownR2.Short
+open CFSG.StandardType
+open CFSG.LieType.BorelTits
+open scoped Matrix
+
+public lemma su_exists_fixed_ne_zero_ne_one {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
+    (hc : Nat.card F = (2 ^ f) ^ 2) (hf : 2 ≤ f) :
+    ∃ t : F, unitaryInvolution F 2 f t = t ∧ t ≠ 0 ∧ t ≠ 1 := by
+  classical
+  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Fˣ)
+  have hord : orderOf g = Nat.card Fˣ := orderOf_eq_card_of_forall_mem_zpowers hg
+  have hcard : Nat.card Fˣ = (2 ^ f) ^ 2 - 1 := by
+    have : Fintype F := Fintype.ofFinite F
+    rw [Nat.card_eq_fintype_card, Fintype.card_units, ← Nat.card_eq_fintype_card, hc]
+  set q := 2 ^ f with hq
+  have hq4 : 4 ≤ q := by
+    calc 4 = 2 ^ 2 := by norm_num
+      _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
+  have hqord : q ^ 2 - 1 = orderOf g := by
+    rw [hord, hcard, hq]
+  have hpow : g ^ (q ^ 2 - 1) = 1 := by
+    rw [hqord]
+    exact pow_orderOf_eq_one g
+  have hexp : (q + 1) * q = (q ^ 2 - 1) + (q + 1) := by
+    have ha : 1 ≤ q ^ 2 := one_le_pow₀ (show 1 ≤ q by omega)
+    have h1 : (q + 1) * q = q ^ 2 + q := by ring
+    have h2 : (q ^ 2 - 1) + (q + 1) = q ^ 2 + q := by omega
+    rw [h1, h2]
+  have hu : (g ^ (q + 1) : Fˣ) ^ q = g ^ (q + 1) := by
+    rw [← pow_mul, hexp, pow_add, hpow, one_mul]
+  refine ⟨((g ^ (q + 1) : Fˣ) : F), ?_, ?_, ?_⟩
+  · rw [unitaryInvolution_apply, ← hq, ← Units.val_pow_eq_pow_val]
+    exact congrArg (fun u : Fˣ => (u : F)) hu
+  · exact Units.ne_zero _
+  · intro h1
+    have hlt : q + 1 < orderOf g := by
+      rw [← hqord, Nat.lt_sub_iff_add_lt]
+      nlinarith [hq4]
+    exact (pow_ne_one_of_lt_orderOf (by omega : q + 1 ≠ 0) hlt) (Units.ext h1)
+
+end CFSG.StandardType.LieKnownR2.Short

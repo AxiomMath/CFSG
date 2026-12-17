@@ -120,7 +120,7 @@ theorem twoTwistedE6SpanConjugateInput_of_notDvd (h : TwoTwistedE6CoreNotDvdInpu
         hw.mem_centralizer htM' hη' hx hφ).elim
   rcases mem_normalizer_or_dvd_of_eta_conjugate_two hK e X₀ hM hw.orderOf_eq hZ e₆ η htN
       ⟨hC₀, φ₀, hφ₀⟩ h₁ htM' ⟨hML, hφM⟩ with hN | hdvd
-  · rw [conjugate_inv_eq_map]
+  · rw [OddStandard.SmallF3.Omega.conjugate_inv_eq_map_conj]
     exact mem_normalizer_iff_map_conj_eq.1 hN
   · exact (h G L K e t hw X₀ hXJ hcyc hX₀ hκ hκ' hdvd).elim
 

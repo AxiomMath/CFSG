@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecA1011E
 public import CFSG.Quasithin.Vol2.Ch10SecBSetup
 public import CFSG.Quasithin.Vol2.Ch3Sec1Aux
 public import CFSG.Quasithin.Background.InternalSecISec
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -38,7 +39,7 @@ theorem inf_centralizer_eq_sup_inf (h37 : Vol2Native.A37ForSQTKCat)
     T ⊓ Subgroup.centralizer (fsuVM T L I : Set G) =
       (fsuL0 T L ⊔ T) ⊓ Subgroup.centralizer (fsuVM T L I : Set G) :=
   le_antisymm (inf_le_inf_right _ le_sup_right) (le_inf
-    ((inf_centralizer_le_pCoreOf_sup h37 h38 hyp).trans (pCoreOf_le_of_sylow hyp.fsu.sylow
+    ((inf_centralizer_le_pCoreOf_sup h37 h38 hyp).trans (A6.pCoreOf_le_of_sylow hyp.fsu.sylow
       le_sup_right)) inf_le_right)
 
 theorem le_normalizer_inf_centralizer (h37 : Vol2Native.A37ForSQTKCat)
@@ -72,16 +73,6 @@ theorem isUniqueM_of_le {X Y M : Subgroup G} (hU : IsUniqueM Y M) (hYX : Y ≤ X
   subst hM
   exact ⟨hM', fun M'' hM'' => hU.2 M'' ⟨hM''.1, hYX.trans hM''.2⟩⟩
 
-omit [Finite G] in
-theorem pCoreOf_normalizer_ne_bot {C : Subgroup G} (hC : IsPGroup 2 ↥C) (hC1 : C ≠ ⊥) :
-    pCoreOf 2 (Subgroup.normalizer (C : Set G)) ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro h
-  apply hC1
-  have := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 Subgroup.le_normalizer le_rfl hC
-  rw [h] at this
-  exact le_bot_iff.mp this
-
 theorem isPGroup_inf_centralizer (hyp : Ch10.Hyp10 G T L I) :
     IsPGroup 2 ↥(T ⊓ Subgroup.centralizer (fsuVM T L I : Set G)) ∧
       T ⊓ Subgroup.centralizer (fsuVM T L I : Set G) ≠ ⊥ := by
@@ -102,9 +93,9 @@ theorem isUniqueM_normalizer_inf_centralizer (h331 : Stmt3_3_1)
   have hU := SecB.isUniqueM_L0T h331 hyp
   have hN := le_normalizer_inf_centralizer h37 h38 hyp
   obtain ⟨hC2, hC1⟩ := isPGroup_inf_centralizer hyp
-  refine ⟨isUniqueM_of_le hU hN (pCoreOf_normalizer_ne_bot hC2 hC1), ?_⟩
+  refine ⟨isUniqueM_of_le hU hN (SecB.pCoreOf_normalizer_ne_bot' hC2 hC1), ?_⟩
   refine isUniqueM_of_le hU (hN.trans (normalizer_le_normalizer_thompsonJ _))
-    (pCoreOf_normalizer_ne_bot (hC2.to_le (thompsonJ_le_self _))
+    (SecB.pCoreOf_normalizer_ne_bot' (hC2.to_le (thompsonJ_le_self _))
       (thompsonJ_ne_bot_of_isPGroup hC2 hC1))
 
 end CFSG.Quasithin.Vol2.Ch10.SecA

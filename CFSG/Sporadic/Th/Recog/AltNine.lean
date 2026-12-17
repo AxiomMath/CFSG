@@ -264,7 +264,7 @@ theorem isCycle_of_orderOf_eq_five {σ : Perm (Fin 9)} (h : orderOf σ = 5) : σ
 theorem support_subset_or_compl_of_orderOf_eq_five {T : Finset (Fin 9)}
     {σ : alternatingGroup (Fin 9)} (hσ5 : orderOf σ = 5)
     (hσT : ∀ x, (σ : Perm (Fin 9)) x ∈ T ↔ x ∈ T) :
-    (σ : Perm (Fin 9)).support ⊆ T ∨ (σ : Perm (Fin 9)).support ⊆ Tᶜ := by
+    (σ : Perm (Fin 9)).supportFinset ⊆ T ∨ (σ : Perm (Fin 9)).supportFinset ⊆ Tᶜ := by
   have hσ' : orderOf (σ : Perm (Fin 9)) = 5 := by rwa [Subgroup.orderOf_coe]
   have hcyc : (σ : Perm (Fin 9)).IsCycle := isCycle_of_orderOf_eq_five hσ'
   obtain ⟨x, hxne, hxsame⟩ := hcyc
@@ -279,7 +279,7 @@ theorem support_subset_or_compl_of_orderOf_eq_five {T : Finset (Fin 9)}
   by_cases hxT : x ∈ T
   · left
     intro y hy
-    have hyne : (σ : Perm (Fin 9)) y ≠ y := Equiv.Perm.mem_support.mp hy
+    have hyne : (σ : Perm (Fin 9)) y ≠ y := Equiv.Perm.mem_supportFinset_iff.mp hy
     obtain ⟨i, hi⟩ := Equiv.Perm.IsCycle.exists_pow_eq ⟨x, hxne, hxsame⟩ hxne hyne
     rw [← hi]
     exact (hinv i x).mpr hxT
@@ -287,7 +287,7 @@ theorem support_subset_or_compl_of_orderOf_eq_five {T : Finset (Fin 9)}
     intro y hy
     rw [Finset.mem_compl]
     intro hyT
-    have hyne : (σ : Perm (Fin 9)) y ≠ y := Equiv.Perm.mem_support.mp hy
+    have hyne : (σ : Perm (Fin 9)) y ≠ y := Equiv.Perm.mem_supportFinset_iff.mp hy
     obtain ⟨i, hi⟩ := Equiv.Perm.IsCycle.exists_pow_eq ⟨x, hxne, hxsame⟩ hxne hyne
     have : y ∈ T ↔ x ∈ T := by
       rw [← hi]
@@ -296,16 +296,16 @@ theorem support_subset_or_compl_of_orderOf_eq_five {T : Finset (Fin 9)}
 
 theorem card_support_le_six_of_orderOf_eq_two_of_cycleType_three {c τ : Perm (Fin 9)}
     (hc : c.cycleType = {3}) (hτ : orderOf τ = 2) (hcomm : Commute τ c) :
-    τ.support.card ≤ 6 := by
-  have hc3 : c.support.card = 3 := by
+    τ.supportFinset.card ≤ 6 := by
+  have hc3 : c.supportFinset.card = 3 := by
     rw [← Equiv.Perm.sum_cycleType, hc]
     decide
   have hccycle : c.IsCycle := by
     rw [← Equiv.Perm.card_cycleType_eq_one, hc]
     decide
   obtain ⟨hpres, hmem⟩ := (Equiv.Perm.IsCycle.commute_iff' hccycle).mp hcomm
-  let f : Perm ↥c.support := τ.subtypePerm hpres
-  have hf_mem : f ∈ Subgroup.zpowers c.subtypePermOfSupport := hmem
+  let f : Perm ↥c.supportFinset := τ.subtypePerm hpres
+  have hf_mem : f ∈ Subgroup.zpowers c.subtypePermOfSupportFinset := hmem
   have hτ2 : τ ^ 2 = 1 := by
     have h := pow_orderOf_eq_one τ
     rwa [hτ] at h
@@ -320,14 +320,14 @@ theorem card_support_le_six_of_orderOf_eq_two_of_cycleType_three {c τ : Perm (F
   have hford : orderOf f ∣ 2 := by
     rw [orderOf_dvd_iff_pow_eq_one, pow_two]
     exact hf2
-  have hcsub_order : orderOf c.subtypePermOfSupport = 3 := by
-    have hof : Equiv.Perm.ofSubtype c.subtypePermOfSupport = c := by
-      unfold Equiv.Perm.subtypePermOfSupport
+  have hcsub_order : orderOf c.subtypePermOfSupportFinset = 3 := by
+    have hof : Equiv.Perm.ofSubtype c.subtypePermOfSupportFinset = c := by
+      unfold Equiv.Perm.subtypePermOfSupportFinset
       exact Equiv.Perm.ofSubtype_subtypePerm
-        (fun x => Equiv.Perm.mem_support_iff_of_commute (Commute.refl c) x)
-        (fun x hx => Equiv.Perm.mem_support.mpr hx)
-    have h := orderOf_injective (Equiv.Perm.ofSubtype (p := fun x => x ∈ c.support))
-      Equiv.Perm.ofSubtype_injective c.subtypePermOfSupport
+        (fun x => Equiv.Perm.mem_supportFinset_iff_of_commute (Commute.refl c) x)
+        (fun x hx => Equiv.Perm.mem_supportFinset_iff.mpr hx)
+    have h := orderOf_injective (Equiv.Perm.ofSubtype (p := fun x => x ∈ c.supportFinset))
+      Equiv.Perm.ofSubtype_injective c.subtypePermOfSupportFinset
     rw [hof, Equiv.Perm.IsCycle.orderOf hccycle, hc3] at h
     exact h.symm
   have hford3 : orderOf f ∣ 3 := by
@@ -338,17 +338,17 @@ theorem card_support_le_six_of_orderOf_eq_two_of_cycleType_three {c τ : Perm (F
       have h := Nat.dvd_gcd hford hford3
       simpa using h
     exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h1)
-  have hsupp : τ.support ⊆ c.supportᶜ := by
+  have hsupp : τ.supportFinset ⊆ c.supportFinsetᶜ := by
     intro x hx
     rw [Finset.mem_compl]
     intro hxc
     have hfix : τ x = x := by
-      have happ := congrArg (fun g : Perm ↥c.support => g ⟨x, hxc⟩) hf1
+      have happ := congrArg (fun g : Perm ↥c.supportFinset => g ⟨x, hxc⟩) hf1
       have := congrArg Subtype.val happ
       simpa [f] using this
-    exact (Equiv.Perm.mem_support.mp hx) hfix
-  calc τ.support.card ≤ (c.supportᶜ : Finset (Fin 9)).card := Finset.card_le_card hsupp
-    _ = 9 - c.support.card := by rw [Finset.card_compl, Fintype.card_fin]
+    exact (Equiv.Perm.mem_supportFinset_iff.mp hx) hfix
+  calc τ.supportFinset.card ≤ (c.supportFinsetᶜ : Finset (Fin 9)).card := Finset.card_le_card hsupp
+    _ = 9 - c.supportFinset.card := by rw [Finset.card_compl, Fintype.card_fin]
     _ = 6 := by omega
 
 @[expose] def omegaOf (T : Finset (Fin 9)) : Finset (Fin 9) := if 5 ≤ T.card then T else Tᶜ
@@ -376,20 +376,20 @@ theorem card_omegaOf {T : Finset (Fin 9)} (hT : Even T.card) (hne : T.Nonempty) 
 theorem support_subset_omegaOf {T : Finset (Fin 9)} {σ : alternatingGroup (Fin 9)}
     (hσ5 : orderOf σ = 5)
     (hσT : ∀ x, (σ : Perm (Fin 9)) x ∈ T ↔ x ∈ T) :
-    (σ : Perm (Fin 9)).support ⊆ omegaOf T := by
+    (σ : Perm (Fin 9)).supportFinset ⊆ omegaOf T := by
   have hσ' : orderOf (σ : Perm (Fin 9)) = 5 := by rwa [Subgroup.orderOf_coe]
   have hcyc : (σ : Perm (Fin 9)).IsCycle := isCycle_of_orderOf_eq_five hσ'
-  have hsuppcard : (σ : Perm (Fin 9)).support.card = 5 := by
+  have hsuppcard : (σ : Perm (Fin 9)).supportFinset.card = 5 := by
     rw [← Equiv.Perm.IsCycle.orderOf hcyc, hσ']
   rcases support_subset_or_compl_of_orderOf_eq_five hσ5 hσT with hsub | hsub
   · have h5 : 5 ≤ T.card := by
-      calc 5 = (σ : Perm (Fin 9)).support.card := hsuppcard.symm
+      calc 5 = (σ : Perm (Fin 9)).supportFinset.card := hsuppcard.symm
         _ ≤ T.card := Finset.card_le_card hsub
     rwa [omegaOf_of_le h5]
   · have h5 : ¬ 5 ≤ T.card := by
       intro h
       have hle : 5 ≤ Tᶜ.card := by
-        calc 5 = (σ : Perm (Fin 9)).support.card := hsuppcard.symm
+        calc 5 = (σ : Perm (Fin 9)).supportFinset.card := hsuppcard.symm
           _ ≤ Tᶜ.card := Finset.card_le_card hsub
       rw [Finset.card_compl, Fintype.card_fin] at hle
       omega
@@ -566,7 +566,7 @@ theorem closure_fiveCycles_stabilizer_eq_fixingSubgroup {T : Finset (Fin 9)}
         rw [mem_fixingSubgroup]
         intro x hx
         by_contra hne'
-        exact hx (hsupp (Equiv.Perm.mem_support.mpr hne'))
+        exact hx (hsupp (Equiv.Perm.mem_supportFinset_iff.mpr hne'))
       rw [fixingSubgroup_eq_map] at hfix
       obtain ⟨f, -, hfσ⟩ := Subgroup.mem_map.mp hfix
       refine ⟨f, ?_, hfσ⟩

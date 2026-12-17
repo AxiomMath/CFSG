@@ -68,17 +68,6 @@ theorem mem_of_odd_orderOf {I : Subgroup G} [hIn : I.Normal] (hI : Group.IsPerfe
   have hz := mem_zpowers_pow_iff.mpr hcop
   exact (zpowers_le.mpr hmem) hz
 
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers_two {z x : G} (hz : orderOf z = 2) (hx : x ∈ zpowers z) :
-    x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf, hz]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [Nat.cast_ofNat, h, zpow_zero]
-  · right
-    rw [Nat.cast_ofNat, h, zpow_one]
-
 theorem card_center_le_two {Y : Type} [Group Y] (hY : IsSLTwoOver 3 Y) :
     Nat.card ↥(center Y) ≤ 2 := by
   obtain ⟨F, _, _, -, ⟨e⟩⟩ := hY
@@ -127,26 +116,17 @@ theorem oddPart_centralizer_eq (hF : L4U4ThreeInvolutionFacts) {I : Subgroup G} 
   refine ⟨fun ⟨hg, hodd⟩ => ⟨⟨mem_of_odd_orderOf hI.1 hP hC hodd, hg⟩, hodd⟩,
     fun ⟨hg, hodd⟩ => ⟨hg.2, hodd⟩⟩
 
-omit [Finite G] in
-theorem exists_mul_of_mem_sup {X₁ X₂ : Subgroup G} (hc : X₁ ≤ centralizer (X₂ : Set G))
-    {y : G} (hy : y ∈ X₁ ⊔ X₂) : ∃ x₁ ∈ X₁, ∃ x₂ ∈ X₂, x₁ * x₂ = y := by
-  have hN : X₁ ≤ normalizer (X₂ : Set G) := hc.trans (centralizer_le_normalizer _)
-  have h1 : y ∈ ((X₁ ⊔ X₂ : Subgroup G) : Set G) := hy
-  rw [coe_mul_of_left_le_normalizer_right X₁ X₂ hN] at h1
-  obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := h1
-  exact ⟨x₁, hx₁, x₂, hx₂, rfl⟩
-
 theorem mem_zpowers_of_mem_center_sup {X₁ X₂ : Subgroup G} (hc : X₁ ≤ centralizer (X₂ : Set G))
     {z : G} (hi : X₁ ⊓ X₂ = zpowers z) (hz2 : orderOf z = 2) (hX₁ : IsSLTwoOver 3 ↥X₁)
     (hX₂ : IsSLTwoOver 3 ↥X₂) {y : G} (hy : y ∈ X₁ ⊔ X₂)
     (hyc : ∀ x ∈ X₁ ⊔ X₂, y * x = x * y) : y ∈ zpowers z := by
-  obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := exists_mul_of_mem_sup hc hy
+  obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := Quasithin.H13.Ch4.G443J4.Lay.exists_mul_of_mem_sup hc hy
   have hz : z ∈ X₁ ⊓ X₂ := by rw [hi]; exact mem_zpowers z
   have hcomm₁ : ∀ a ∈ X₁, ∀ b ∈ X₂, a * b = b * a := fun a ha b hb =>
     (mem_centralizer_iff.mp (hc ha) b hb).symm
   have h1 : ∀ a ∈ X₁, x₁ * a = a * x₁ := by
     intro a ha
-    have h := hyc a (mem_sup_left ha)
+    have h := hyc a (Subgroup.mem_sup_left ha)
     have hx₂a : x₂ * a = a * x₂ := (hcomm₁ a ha x₂ hx₂).symm
     have h' : x₁ * a * x₂ = a * x₁ * x₂ := by
       calc x₁ * a * x₂ = x₁ * (x₂ * a) := by rw [hx₂a, mul_assoc]
@@ -156,7 +136,7 @@ theorem mem_zpowers_of_mem_center_sup {X₁ X₂ : Subgroup G} (hc : X₁ ≤ ce
     exact mul_right_cancel h'
   have h2 : ∀ b ∈ X₂, x₂ * b = b * x₂ := by
     intro b hb
-    have h := hyc b (mem_sup_right hb)
+    have h := hyc b (Subgroup.mem_sup_right hb)
     have hx₁b : x₁ * b = b * x₁ := hcomm₁ x₁ hx₁ b hb
     have : x₁ * (x₂ * b) = x₁ * (b * x₂) := by
       rw [← mul_assoc, h, ← mul_assoc, ← mul_assoc, ← hx₁b]

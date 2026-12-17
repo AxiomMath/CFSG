@@ -3,6 +3,11 @@ module
 public import CFSG.LargeExtraspecial.S3Qa
 public import CFSG.GF2Type.Widths1112.Core
 public import CFSG.GF2Type.Widths1112.Eichler
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic_2
 
 public section
 
@@ -263,7 +268,7 @@ theorem isGood_O2 (S : Setting G) {v : S.Qt} (hv : IsGood S v)
       QuadraticMap.polar S.q v (s u) = QuadraticMap.polar S.q v u := by
     intro s hs u
     have hsv : s v = v := ((isGood_O2_mem_stabL S).mp hs).2
-    have h := polar_map_isometry (stabL_isometry S hs) v u
+    have h := polar_map_YL (stabL_isometry S hs) v u
     rw [hsv] at h
     exact h
   have hinvY : ∀ s ∈ stabL S v, ∀ y ∈ Y, s y ∈ Y := by
@@ -346,7 +351,7 @@ theorem isGood_basic (S : Setting G) {x : G} (hxQ : x ∈ S.QG) (hgood : IsGood 
   have hxx : x * x = 1 := by rw [← pow_two]; exact hx2
   refine ⟨orderOf_eq_prime hx2 hx1, S.z_comm_QG hxQ, ?_⟩
   intro hz
-  rcases (CFSG.LargeExtraspecial.Setting.mem_zpowers_iff_of_mul_self hxx).mp hz with h | h
+  rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq hxx).mp hz with h | h
   · exact S.z_ne_one h
   · exact hne (by rw [← h]; exact S.cl_z)
 
@@ -491,7 +496,7 @@ private theorem s5c_gt_step (S : Setting G) {x : G} (hxQ : x ∈ S.QG) (hxx : x 
       Submodule.span (ZMod 2) {S.cl x} := by
   have hqC : q ∈ S.QG ⊓ centralizer ({x} : Set G) :=
     Subgroup.mem_inf.mpr ⟨hq, mem_centralizer_singleton_iff.mpr hqx⟩
-  have hn1 := (Setting.mem_zpowers_iff_of_mul_self hxx).mp (hc q hqC)
+  have hn1 := (SectionRank.mem_zpowers_iff_eq_or_of_sq hxx).mp (hc q hqC)
   have hnQG : q⁻¹ * c⁻¹ * q * c ∈ S.QG := by
     rcases hn1 with h | h
     · rw [h]
@@ -536,7 +541,7 @@ theorem hb_of_isGood (S : Setting G) {x : G} (hxQ : x ∈ S.QG) (hgood : IsGood 
     have hn1 : q⁻¹ * c⁻¹ * q * c = 1 := by
       rcases hcomm1 with h2 | h2
       · exact h2
-      · rcases (Setting.mem_zpowers_iff_of_mul_self hxx).mp (hc q hqC) with h3 | h3
+      · rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq hxx).mp (hc q hqC) with h3 | h3
         · exact h3
         · have hzx' : S.z = x := h2.symm.trans h3
           have hzmem : S.z ∈ zpowers x := by
@@ -587,7 +592,7 @@ theorem hb_of_isGood (S : Setting G) {x : G} (hxQ : x ∈ S.QG) (hgood : IsGood 
       rcases (S.cl_eq_cl_iff hxQ hcQG).mp ha with h | h
       · exact Or.inr (Or.inl h)
       · exact Or.inr (Or.inr (Or.inr h))
-  exact (mem_closure_pair_iff hxx S.z_mul_z hxz).mpr hcases
+  exact (mem_closure_pair_of_invol hxx S.z_mul_z hxz).mpr hcases
 
 private theorem he_isGood_stab_le (S : Setting G) {x : G} (hxQ : x ∈ S.QG)
     (P : Subgroup G)
@@ -701,15 +706,15 @@ theorem hc_of_isGood (S : Setting G) {x : G} (hxQ : x ∈ S.QG) (hgood : IsGood 
       exact Submodule.mem_sup_right (S.cl_mem_clSub hp hpQ)
     rw [hYL] at hcl
     obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hcl
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases a with rfl | rfl
+    rcases zmod2_cases a with rfl | rfl
     · rw [zero_smul] at ha
       rcases (S.cl_eq_zero_iff hpQ).mp ha.symm with h | h
-      · exact (mem_closure_pair_iff hxx hzz hxz).mpr (Or.inl h)
-      · exact (mem_closure_pair_iff hxx hzz hxz).mpr (Or.inr (Or.inr (Or.inl h)))
+      · exact (mem_closure_pair_of_invol hxx hzz hxz).mpr (Or.inl h)
+      · exact (mem_closure_pair_of_invol hxx hzz hxz).mpr (Or.inr (Or.inr (Or.inl h)))
     · rw [one_smul] at ha
       rcases (S.cl_eq_cl_iff hxQ hpQ).mp ha with h | h
-      · exact (mem_closure_pair_iff hxx hzz hxz).mpr (Or.inr (Or.inl h))
-      · exact (mem_closure_pair_iff hxx hzz hxz).mpr (Or.inr (Or.inr (Or.inr h)))
+      · exact (mem_closure_pair_of_invol hxx hzz hxz).mpr (Or.inr (Or.inl h))
+      · exact (mem_closure_pair_of_invol hxx hzz hxz).mpr (Or.inr (Or.inr (Or.inr h)))
   · right
     apply le_antisymm
     · have hxQx : x ∈ S.QG ⊓ centralizer ({x} : Set G) :=
@@ -728,7 +733,7 @@ theorem hc_of_isGood (S : Setting G) {x : G} (hxQ : x ∈ S.QG) (hgood : IsGood 
       obtain ⟨a', ha', b, hb, hab⟩ := Submodule.mem_sup.mp hmemK
       obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp ha'
       obtain ⟨p, hpP, hpQ, rfl⟩ := S.mem_clSub_iff.mp hb
-      rcases CFSG.RankThree.Literature.FSmith.zmod2_cases a with rfl | rfl
+      rcases zmod2_cases a with rfl | rfl
       · rw [zero_smul, zero_add] at hab
         rcases (S.cl_eq_cl_iff hpQ hqQ).mp hab with h | h
         · rw [h]
@@ -758,55 +763,6 @@ theorem pCoreOf_facts (K : Subgroup G) :
     exact ⟨⟨k, hk⟩ * o' * ⟨k, hk⟩⁻¹, CFSG.pCore_normal.conj_mem o' ho' _, rfl⟩
 
 omit [Finite G] in
-private theorem zpow_eq_one_or_self_S5f {x : G} (hx2 : orderOf x = 2) (k : ℤ) :
-    x ^ k = 1 ∨ x ^ k = x := by
-  have h2 : ((orderOf x : ℕ) : ℤ) = 2 := by exact_mod_cast hx2
-  have h := zpow_mod_orderOf x k
-  rw [h2] at h
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [← h, h0, zpow_zero]
-  · right
-    rw [← h, h1, zpow_one]
-
-omit [Finite G] in
-private theorem normalizer_zpowers_eq_centralizer_S5f {x : G} (hx2 : orderOf x = 2) :
-    Subgroup.normalizer (Subgroup.zpowers x : Set G) = Subgroup.centralizer ({x} : Set G) := by
-  have hx1 : x ≠ 1 := by
-    intro h
-    rw [h, orderOf_one] at hx2
-    omega
-  ext g
-  constructor
-  · intro h
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have h1 : g * x * g⁻¹ ∈ Subgroup.zpowers x :=
-      (Subgroup.mem_normalizer_iff.mp h x).mp (Subgroup.mem_zpowers x)
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h1
-    rcases zpow_eq_one_or_self_S5f hx2 k with h2 | h2
-    · exfalso
-      have hk' : g * x * g⁻¹ = 1 := by
-        rw [h2] at hk
-        exact hk.symm
-      apply hx1
-      calc x = g⁻¹ * (g * x * g⁻¹) * g := by group
-        _ = g⁻¹ * 1 * g := by rw [hk']
-        _ = 1 := by group
-    · have hk' : g * x * g⁻¹ = x := by
-        rw [h2] at hk
-        exact hk.symm
-      calc g * x = (g * x * g⁻¹) * g := by group
-        _ = x * g := by rw [hk']
-  · intro h
-    have hg : g ∈ Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G) := by
-      rw [Subgroup.mem_centralizer_iff]
-      intro y hy
-      obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-      have hcomm : Commute x g := (Subgroup.mem_centralizer_singleton_iff.mp h).symm
-      exact (hcomm.zpow_left k).eq
-    exact (Subgroup.centralizer_le_normalizer _) hg
-
-omit [Finite G] in
 theorem hCR_of_charTwo (hchar : CFSG.Open.IsCharTwoType G) {x : G} (hx2 : orderOf x = 2) :
     ∀ y ∈ centralizer ({x} : Set G),
       (∀ r ∈ CFSG.Open.pCoreOf 2 (centralizer ({x} : Set G)), y * r = r * y) →
@@ -820,7 +776,7 @@ theorem hCR_of_charTwo (hchar : CFSG.Open.IsCharTwoType G) {x : G} (hx2 : orderO
       rw [hbot, orderOf_one] at hx2
       omega
     · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx2, pow_one])
-    · exact (normalizer_zpowers_eq_centralizer_S5f hx2).symm
+    · exact (normalizer_zpowers_eq hx2).symm
   have hcent : y ∈ Subgroup.centralizer
       ((CFSG.Open.pCoreOf 2 (centralizer ({x} : Set G)) : Subgroup G) : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -869,7 +825,7 @@ theorem exists_escape (S : Setting G) {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
   have htz : g * S.z * g⁻¹ * S.z = S.z * (g * S.z * g⁻¹) := S.z_comm_QG haQ
   have he : x ∉ closure ({g * S.z * g⁻¹, S.z} : Set G) := by
     intro hxc
-    rcases (CFSG.GF2Type.Widths1112.mem_closure_pair_iff htt S.z_mul_z htz).mp hxc with
+    rcases (mem_closure_pair_of_invol htt S.z_mul_z htz).mp hxc with
       h | h | h | h
     · exact hxa.1 (by rw [h, S.cl_one])
     · exact hxa.2 (by rw [h])

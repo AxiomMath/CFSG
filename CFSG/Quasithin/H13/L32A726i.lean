@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.L32A726h
 public import CFSG.Quasithin.H13.L32A726Q
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,45 +15,13 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.ABGLocalTools
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem center_eq_bot_726 {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hnab : ∃ a b : Q, a * b ≠ b * a) : Subgroup.center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center Q := h ▸ Subgroup.mem_top a
-    exact absurd (Subgroup.mem_center_iff.mp ha b).symm hab
-
-theorem isQuasisimple_of_isSimpleGroup_726 {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hnab : ∃ a b : Q, a * b ≠ b * a) : CFSG.IsQuasisimple Q := by
-  have hZ := center_eq_bot_726 hnab
-  have hperf : commutator Q = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
-    · obtain ⟨a, b, hab⟩ := hnab
-      have hab' := Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [← commutator_def, h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hab'
-      exact absurd hab' hab
-    · exact h
-  let e : Q ⧸ Subgroup.center Q ≃* Q :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨⟨hperf⟩, (MulEquiv.isSimpleGroup_congr e).mpr inferInstance, ?_⟩
-  obtain ⟨a, b, hab⟩ := hnab
-  exact ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by rw [map_mul, map_mul, h]))⟩
-
-omit [Finite G] in
-theorem pCoreOf_subgroupOf_726 (X : Subgroup G) :
-    (pCoreOf 2 X).subgroupOf X = CFSG.pCore 2 ↥X := CFSG.openPCoreOf_subgroupOf 2 X
-
-omit [Finite G] in
-theorem mem_pCoreOf_of_mem_726 {X : Subgroup G} {g : ↥X} (h : g ∈ CFSG.pCore 2 ↥X) :
-    (g : G) ∈ pCoreOf 2 X := (CFSG.mem_openPCoreOf_iff g).mpr h
-
 theorem isSimpleGroup_quot_726 {G0 L0 : Subgroup G} (hodd : OddCoreModTwoTrivial G0)
     (hL0 : L0 ∈ cComp G0) :
     IsSimpleGroup (↥L0 ⧸ CFSG.pCore 2 ↥L0) ∧
       ∃ a b : ↥L0 ⧸ CFSG.pCore 2 ↥L0, a * b ≠ b * a := by
   obtain ⟨-, ⟨hs, a, b, hab⟩, -⟩ := cComp_structure hL0
   have h : (solvRad L0).subgroupOf L0 = CFSG.pCore 2 ↥L0 := by
-    rw [solvRad_eq_pCoreOf_of_mem_cComp hodd hL0, pCoreOf_subgroupOf_726]
+    rw [solvRad_eq_pCoreOf_of_mem_cComp hodd hL0, subgroupOf_pCoreOf_eq]
   let e := QuotientGroup.quotientMulEquivOfEq h
   refine ⟨(MulEquiv.isSimpleGroup_congr e).mp hs, e a, e b, fun h' => hab (e.injective ?_)⟩
   rw [map_mul, map_mul, h']
@@ -113,7 +83,7 @@ theorem actQuot_ne_one_726 {G0 L0 : Subgroup G} (hn : G0 ≤ Subgroup.normalizer
     calc q * q₀ = q₀ * q * q₀⁻¹ * q₀ := by rw [h2]
       _ = q₀ * q := by group
   rw [hZ, Subgroup.mem_bot, hq₀, QuotientGroup.eq_one_iff] at hc
-  exact hg2 (mem_pCoreOf_of_mem_726 hc)
+  exact hg2 (Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 hc)
 
 omit [Finite G] in
 theorem not_two_dvd_index_range_726 {G0 Hd S : Subgroup G} (hS : IsSylowTwoOf S G0)
@@ -167,8 +137,8 @@ theorem false_of_charTwo_726 (hC129 : ASC129Statement G) (h121 : Id2519.Prop121T
   set ψ : ↥(H ⊓ Subgroup.centralizer ({d} : Set G)) →* MulAut (↥L₀ ⧸ CFSG.pCore 2 ↥L₀) :=
     φ.comp (Subgroup.inclusion hHdG0) with hψ
   have hψx : ∀ hx : x ∈ H ⊓ Subgroup.centralizer ({d} : Set G), ψ ⟨x, hx⟩ ≠ 1 := fun hx' =>
-    actQuot_ne_one_726 hn (center_eq_bot_726 hnab) (g := ⟨x, hHdG0 hx'⟩) hxL₀
-      (not_mem_pCoreOf_726 hX.x_order)
+    actQuot_ne_one_726 hn (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab) (g := ⟨x, hHdG0 hx'⟩) hxL₀
+      (SBc.orderOf_three_not_mem_pCore hX.x_order)
   have hInn : (MulAut.conj : (↥L₀ ⧸ CFSG.pCore 2 ↥L₀) →*
       MulAut (↥L₀ ⧸ CFSG.pCore 2 ↥L₀)).range ≤ φ.range := by
     rintro _ ⟨q, rfl⟩
@@ -188,7 +158,7 @@ theorem false_of_charTwo_726 (hC129 : ASC129Statement G) (h121 : Id2519.Prop121T
       MulAut.conj (QuotientGroup.mk k : ↥L₀ ⧸ CFSG.pCore 2 ↥L₀) ∈ ψ.range := fun k hk =>
     ⟨⟨k, hk⟩, actQuot_of_mem_726 hn (g := ⟨k, hHdG0 hk⟩) k.2⟩
   exact hC27 G G0 (pCoreOf 2 H) (H ⊓ Subgroup.centralizer ({d} : Set G)) L₀
-    (hypC23_726 hc hdD hdV hd2 hHdG0 hG0 hQ) hL₀ (isQuasisimple_of_isSimpleGroup_726 hnab)
+    (hypC23_726 hc hdD hdV hd2 hHdG0 hG0 hQ) hL₀ (LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hnab)
     (CharTwo.of_normal hchar hL₀G0
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hL₀G0).mpr hn))
     (fun h => not_le_h_of_mem_cComp_726 hc hL₀ (h.trans inf_le_left))

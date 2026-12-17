@@ -8,13 +8,14 @@ public import Certificates.Certificate1952
 public import Certificates.Certificate8080
 public import Certificates.Certificate8081
 public import Certificates.Certificate8117
-public import Certificates.Certificate10050
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate18000
 public import Certificates.Certificate19953
 import CFSG.LocalAnalysis.StandardType.GGTCJDatum
 import CFSG.LocalAnalysis.StandardType.GGTCJCoverGen
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -50,7 +51,7 @@ theorem ggOrthEnnola_component_label_field
   let : Finite R := hdatum.1
   let : IsSimpleGroup R := hs
   have hcen : Subgroup.center R = ⊥ :=
-    center_eq_bot_of_isSimpleGroup_of_nonabelian hna
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hxN : x ∈ Subgroup.normalizer (X : Set G) := hN hx
   let α : MulAut ↥X := X.normalizerMonoidHom ⟨x, hxN⟩
   have hα : α ^ p = 1 := by
@@ -83,7 +84,7 @@ theorem ggOrthEnnola_component_label_field
         (canonLabel labJ).n = lab.n ∧ GGHasLabel labJ Y)
       (fun _ _ _ _ e h => by
         obtain ⟨labJ, hlabJ, hn, hh⟩ := h
-        exact ⟨labJ, hlabJ, hn, ggHasLabel_of_mulEquiv e hh⟩)
+        exact ⟨labJ, hlabJ, hn, ggTP_hasLabel_of_mulEquiv e hh⟩)
       (fun hφp K hK => by
         obtain ⟨labJ, hlabJ, hhas⟩ := TCJ.tcj_component_hasLabel p hp hp2 lab φ K
           hlab hcen hφKind hφp hK
@@ -94,7 +95,7 @@ theorem ggOrthEnnola_component_label_field
       (J.subgroupOf X) hJα
   have hJX : J ≤ X := hJ.1.trans inf_le_left
   refine ⟨lab, labJ, hlab, hS, hhasX, hlabJ, hfield, ?_⟩
-  exact ggHasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJX)
+  exact ggTP_hasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJX)
     (Subgroup.map_center_eq _)) hhasJ
 
 theorem GGConfig.not_unitary_higher_of_D4two_component

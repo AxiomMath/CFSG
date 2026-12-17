@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7A3SmallDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -90,15 +91,6 @@ private def hdRo7A9NormAux_cntF (hh : Fin 9 → ZMod 3) : ZMod 3 → Fin 10 :=
         (Finset.filter_subset (fun i : Fin 9 => hh i = a) Finset.univ)
       simpa [hdRo7A9NormAux_cnt] using h)⟩
 
-private theorem hdRo7A9NormAux_sum_zmod3 {M : Type*} [AddCommMonoid M] (F : ZMod 3 → M) :
-    ∑ a : ZMod 3, F a = F 0 + F 1 + F 2 := by
-  have hmem : ∀ x : ZMod 3, x ∈ ({0, 1, 2} : Finset (ZMod 3)) := by decide
-  have huniv : (Finset.univ : Finset (ZMod 3)) = {0, 1, 2} :=
-    (Finset.eq_univ_of_forall hmem).symm
-  rw [huniv, Finset.sum_insert (by decide), Finset.sum_insert (by decide)]
-  simp only [Finset.sum_singleton]
-  abel
-
 private theorem hdRo7A9NormAux_fiber (hh : Fin 9 → ZMod 3) (G : ZMod 3 → ZMod 3) :
     ∑ i, G (hh i) =
       ∑ a : ZMod 3, ((hdRo7A9NormAux_cnt hh a : ℕ) : ZMod 3) * G a := by
@@ -114,7 +106,7 @@ private theorem hdRo7A9NormAux_card_fiber (hh : Fin 9 → ZMod 3) :
     (s := (Finset.univ : Finset (Fin 9))) (f := hh)
     (t := (Finset.univ : Finset (ZMod 3))) (fun i _ => Finset.mem_univ _)
   rw [Finset.card_univ, Fintype.card_fin] at h
-  rw [hdRo7A9NormAux_sum_zmod3 (fun a => (Finset.univ.filter fun i => hh i = a).card)] at h
+  rw [sum_zmod_three (fun a => (Finset.univ.filter fun i => hh i = a).card)] at h
   simpa [hdRo7A9NormAux_cnt] using h.symm
 
 private theorem hdRo7A9NormAux_exists_g {hh f : Fin 9 → ZMod 3}
@@ -148,7 +140,7 @@ theorem a9_norm_holds : A9NormLeaf := by
   obtain ⟨g, hg⟩ := hdRo7A9NormAux_exists_g hiff
   have hsumh : ∑ i, hh i = 0 := hhU
   have h9 : ∑ a : ZMod 3, (hdRo7A9NormAux_cntF hh a : ℕ) = 9 := by
-    rw [hdRo7A9NormAux_sum_zmod3 (fun a => (hdRo7A9NormAux_cntF hh a : ℕ))]
+    rw [sum_zmod_three (fun a => (hdRo7A9NormAux_cntF hh a : ℕ))]
     simpa [hdRo7A9NormAux_cntF] using hdRo7A9NormAux_card_fiber hh
   have hsum : ∑ a : ZMod 3,
       ((hdRo7A9NormAux_cnt hh a : ℕ) : ZMod 3) * a = 0 := by

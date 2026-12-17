@@ -25,7 +25,7 @@ theorem trace_apply_of_normalForm
       σ (LinearMap.trace K (RootModule Tag.F4 K)
         ((x : ModGL Tag.F4 K) : Module.End K (RootModule Tag.F4 K))) := by
   rw [h x, Units.val_mul, Units.val_mul, LinearMap.trace_conj,
-    units_map_entrywiseHom_eq_baseChangeGL, trace_baseChangeGL]
+    HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, trace_baseChangeGL]
   rfl
 
 theorem ringEquiv_eq_one_of_fixes_A2_traces

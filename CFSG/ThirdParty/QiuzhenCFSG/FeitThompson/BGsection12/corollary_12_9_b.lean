@@ -457,7 +457,7 @@ public theorem CFSG.corollary_12_9_b
     have hqM : q.val ∣ Nat.card M := by
       have h_card_dvd : Nat.card Q ∣ Nat.card M := by
         have h_card_eq : Nat.card (Q.subgroupOf M) = Nat.card Q :=
-          natCard_subgroupOf_eq Q M hQM
+          CFSG.rankThree_card_subgroupOf_eq Q M hQM
         have h_dvd : Nat.card (Q.subgroupOf M) ∣ Nat.card M :=
           Subgroup.card_subgroup_dvd_card (Q.subgroupOf M)
         rwa [h_card_eq] at h_dvd

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaInputsSU
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaInputsFlag
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaInputsSylow
+import CFSG.Shared.LocalAnalysis.ComponentInitial.BasicFacts
 
 public section
 
@@ -94,7 +95,7 @@ theorem eq_map_unitriangular [Finite G] (hF : Nat.card F = 4) (hn : 1 ≤ n) (φ
     {P₀ : Subgroup G} (hP₀ : IsSylowOf 2 P₀ K) (huP : (φ u : G) ∈ P₀) :
     P₀ = (unitriangular n F).map (K.subtype.comp φ) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP F 2 := charP_two_of_card_four hF
+  have : CharP F 2 := MatrixExtension.four_charP hF
   set f := K.subtype.comp φ with hf
   obtain ⟨PU, hPU⟩ := exists_sylow_unitriangular (K := F) 2 hn
   have hU2 : IsPGroup 2 (unitriangular n F) := hPU ▸ PU.isPGroup

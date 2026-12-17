@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.E111L2C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -25,7 +27,7 @@ theorem isPGroup_iSup {ι : Type*} [DecidableEq ι] {r : ℕ} (F : ι → Subgro
     rcases hF a i with h | h
     · rw [← h]
       exact Subgroup.le_normalizer
-    · exact le_normalizer_of_comm h
+    · exact CFSG.q_normalizes_of_comm h
 
 variable {X T A S C : Subgroup G} (h : DiagSetting X T A S C) [Fintype ↥C]
 include h
@@ -72,35 +74,11 @@ theorem mem_centralizer_of_centralizer_diag {v : G}
       _ = diagHom S C h.diagComm x := by group
   simpa using this
 
-theorem inf_diag_eq [Finite G] :
-    T ⊓ diagSub S C h.diagComm = ((T ⊓ S).subgroupOf S).map (diagHom S C h.diagComm) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hinj := diagHom_injective h.diagComm h.center_trivial
-  have hTS := isSylowIn_inf h.red h.comp
-  set P := ((T ⊓ S).subgroupOf S).map (diagHom S C h.diagComm) with hP
-  have hPD : P ≤ diagSub S C h.diagComm := Subgroup.map_le_range _ _
-  have hPT : P ≤ T := by
-    rintro _ ⟨x, hx, rfl⟩
-    refine diagHom_mem_of h.diagComm x fun c hc => ?_
-    have hxT : (x : G) ∈ T := (Subgroup.mem_subgroupOf.mp hx).1
-    exact T.mul_mem (T.mul_mem (h.AT (h.CA hc)) hxT) (T.inv_mem (h.AT (h.CA hc)))
-  have hcardP : Nat.card P = Nat.card ↥(T ⊓ S) := by
-    rw [hP, Subgroup.card_map_of_injective hinj]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
-  have hcardD : Nat.card ↥(diagSub S C h.diagComm) = Nat.card S :=
-    (Nat.card_congr h.diagEquiv.toEquiv).symm
-  have hPsyl : IsSylowIn 2 P (diagSub S C h.diagComm) := by
-    refine isSylowIn_of_card_eq hPD ?_
-    rw [hcardP, hcardD]
-    exact hTS.card_eq
-  exact (eq_of_le_of_isPGroup hPsyl (le_inf hPT hPD) inf_le_right
-    (h.isPGroup_T.to_le inf_le_left)).symm
-
 theorem diag_central [Finite G] {z : G} (hz : z ∈ T ⊓ S) (hzc : ∀ x ∈ T ⊓ S, z * x = x * z) :
     diagHom S C h.diagComm ⟨z, hz.2⟩ ∈ T ⊓ diagSub S C h.diagComm ∧
       ∀ y ∈ T ⊓ diagSub S C h.diagComm,
         diagHom S C h.diagComm ⟨z, hz.2⟩ * y = y * diagHom S C h.diagComm ⟨z, hz.2⟩ := by
-  rw [inf_diag_eq h]
+  rw [KMI.inf_diag_eq h]
   refine ⟨⟨⟨z, hz.2⟩, Subgroup.mem_subgroupOf.mpr hz, rfl⟩, ?_⟩
   rintro _ ⟨x, hx, rfl⟩
   rw [← map_mul, ← map_mul]

@@ -18,13 +18,11 @@ import CFSG.Combinatorics.AperiodicOppositeComponents
 import CFSG.Combinatorics.AperiodicSixteenGraphDistances
 import CFSG.Combinatorics.OuterLayerPredecessors
 import CFSG.GH74.GLS.Bg.Statements
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.Statements
 import CFSG.GH74.Uniqueness.SU.SU5J2Emb3
 import CFSG.GH74.Uniqueness.SU.SU5J2Emb4
 import CFSG.Holt.Bender
 import CFSG.Holt.PSL2Natural.Basic
-import CFSG.Holt.PSL2Natural.Lemma16
 import CFSG.Holt.PSL2Natural.Normalizer
 import CFSG.Holt.PermFacts
 import CFSG.Holt.StarCase.Defs
@@ -36,23 +34,24 @@ import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCentralSylowMaxi
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSAContainedSource
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreUnbalancingTriple
 import CFSG.LocalAnalysis.OddStandard.Solomon75Consistency
-import CFSG.Permutation.AlternatingAutomorphism
-import CFSG.Permutation.UnitaryThreeRecognition.Model
 import CFSG.RankThree.Holt.Basic
 import CFSG.RankThree.PartTwo.Sec21.HoltCatalog
 import CFSG.Sporadic.Bridge.LyData
 import CFSG.Sporadic.Bridge.TableSurj
 import CFSG.Sporadic.HN.LevelChainSpec
 import CFSG.Sporadic.Ly.ActionBase
-import CFSG.Sporadic.Ly.CertificateBase
 import CFSG.Sporadic.Ly.FaithSpec
 import CFSG.Sporadic.Ly.Simple
-import CFSG.Sporadic.LyBase
 import CFSG.Sporadic.Presentation.Common
-import CFSG.Sporadic.Presentation.Ly
 import CFSG.Sporadic.Schreier.LyFixedSet
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
-import Certificates.Certificate3085Base
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -62,32 +61,6 @@ open CFSG.Timmesfeld CFSG.Timmesfeld.Bridge CFSG.Timmesfeld.Bridge.Asc72 CFSG.Be
 open CFSG.ProperTwoGeneratedCore.LocalCriterionCosetNormalizerIndex (cosetNormalizerPerm
   cosetNormalizerPerm_apply cosetNormalizerPerm_ker_eq_entire_centralizer)
 open scoped MatrixGroups
-
-private theorem card_sup_eq_mul_of_le {X : Type*} [Group X] {A B : Subgroup X}
-    (hAB : A ≤ Subgroup.normalizer (B : Set X)) (hinf : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  have hbij : Function.Bijective (fun p : A × B => (⟨p.1 * p.2, Subgroup.mul_mem _
-      (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩ : ↥(A ⊔ B))) := by
-    constructor
-    · rintro ⟨a, b⟩ ⟨a', b'⟩ hab
-      have h : (a : X) * b = a' * b' := congrArg Subtype.val hab
-      have h1 : (a' : X)⁻¹ * a = b' * (b : X)⁻¹ := by
-        calc (a' : X)⁻¹ * a = (a' : X)⁻¹ * (a * b) * (b : X)⁻¹ := by group
-          _ = (a' : X)⁻¹ * (a' * b') * (b : X)⁻¹ := by rw [h]
-          _ = b' * (b : X)⁻¹ := by group
-      have hmem : (a' : X)⁻¹ * a ∈ A ⊓ B :=
-        ⟨A.mul_mem (A.inv_mem a'.2) a.2, by rw [h1]; exact B.mul_mem b'.2 (B.inv_mem b.2)⟩
-      rw [hinf, Subgroup.mem_bot] at hmem
-      have haa : (a : X) = a' := (inv_mul_eq_one.mp hmem).symm
-      have hbb : (b : X) = b' := by
-        rw [haa] at h
-        exact mul_left_cancel h
-      exact Prod.ext (Subtype.ext haa) (Subtype.ext hbb)
-    · rintro ⟨x, hx⟩
-      rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hAB] at hx
-      obtain ⟨a, ha, b, hb, rfl⟩ := hx
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  rw [← Nat.card_eq_of_bijective _ hbij, Nat.card_prod]
 
 variable {G : Type} [Group G] [Finite G] {D : Set G}
 
@@ -130,7 +103,7 @@ theorem d_not_mem_commutator_of_dihedral (h : NineSixSetting hC T S U) {D₀ : S
     have hx' : x ∈ TG ⊓ D₀ := ⟨hU.le_sylow_map hx.2, hx.1⟩
     rwa [hinf] at hx'
   have hSstcard : Nat.card ↥(D₀ ⊔ TG) = 128 := by
-    rw [card_sup_eq_mul_of_le hD₀T (by rw [inf_comm]; exact hinf), hcard, h.card_sylow_map]
+    rw [card_sup_eq_mul hD₀T (by rw [inf_comm]; exact hinf), hcard, h.card_sylow_map]
   have hSstSyl : Nat.card ↥(D₀ ⊔ TG) = 2 ^ (Nat.card G).factorization 2 := by
     rw [hSstcard, ← h.card_sylow, S.card_eq_multiplicity]
   set Q : Sylow 2 G := Sylow.ofCard (D₀ ⊔ TG) hSstSyl with hQdef
@@ -138,7 +111,7 @@ theorem d_not_mem_commutator_of_dihedral (h : NineSixSetting hC T S U) {D₀ : S
   have hTQ : TG ≤ (Q : Subgroup G) := hQ ▸ le_sup_right
   have hQD : ((Q : Subgroup G) : Set G) ∩ D ⊆ TG := sylow_inter_subset_sylow_map hC h.three T Q hTQ
   have hP₀card : Nat.card ↥(D₀ ⊔ U) = 64 := by
-    rw [card_sup_eq_mul_of_le hD₀U hUD, hcard, h.card]
+    rw [card_sup_eq_mul hD₀U hUD, hcard, h.card]
   have hP₀le : D₀ ⊔ U ≤ (Q : Subgroup G) :=
     hQ ▸ sup_le le_sup_left (hU.le_sylow_map.trans le_sup_right)
   have hP₀T : ∀ x ∈ D₀ ⊔ U, x ∈ TG → x ∈ U := by
@@ -213,7 +186,7 @@ theorem exists_isA8Type_of_dihedral (h : NineSixSetting hC T S U) {D₀ : Subgro
     (fun d hd σ hσ ι => h.sign_conj_eq_one (hN hd) σ hσ ι)
   have hle : U ⊔ D₀ ≤ K := sup_le h.le_commutator hK
   have hcardP : Nat.card ↥(U ⊔ D₀) = 64 := by
-    rw [sup_comm, card_sup_eq_mul_of_le hD₀U (by rw [inf_comm]; exact hUD), hcard, h.card]
+    rw [sup_comm, card_sup_eq_mul hD₀U (by rw [inf_comm]; exact hUD), hcard, h.card]
   obtain ⟨P, hP⟩ := CFSG.DisconnectedInvolutionGraph.Helpers.normal_subgroup_sylow_intersection
     2 K S
   have hPcard : Nat.card (P : Subgroup K) = 64 := by
@@ -253,7 +226,7 @@ theorem not_isMulCommutative_wcl (h : NineSixSetting hC T S U) {z : G} (hzU : z 
   have hLK := pResidualOf_le_commutator h.hyp h.three h.delta h.five.1
   obtain ⟨eL⟩ := nonempty_pResidualOf_mulEquiv h.three h.delta h.five.1
   have hLB : IsBenderGroup (CFSG.Quasithin.pResidualOf 2 (Halpha D hC.alpha)) :=
-    isBenderGroup_of_mulEquiv eL h.hyp.bender
+    CGT.Timmesfeld75.isBenderGroup_of_mulEquiv eL h.hyp.bender
   have hnonab : ∃ a b : K, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := IsBenderGroup.exists_not_commute hLB
     refine ⟨⟨a, hLK a.2⟩, ⟨b, hLK b.2⟩, fun hab' => hab ?_⟩

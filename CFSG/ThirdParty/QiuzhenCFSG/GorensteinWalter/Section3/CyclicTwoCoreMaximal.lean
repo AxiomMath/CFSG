@@ -26,70 +26,6 @@ namespace CFSG.GorensteinWalter
 
 universe u
 
-private lemma S_eq_closure_t1_t2
-    {G : Type u} [Group G] [Finite G] (c : BenderGlauberman.Hyp11 G) :
-    (c.S : Subgroup G) = Subgroup.closure ({c.t1, c.t2} : Set G) := by
-  classical
-  let : Fintype G := Fintype.ofFinite G
-  apply le_antisymm
-  · intro s hs
-    let K : Subgroup G := Subgroup.closure ({c.t1, c.t2} : Set G)
-    have hKleS : K ≤ (c.S : Subgroup G) := by
-      exact (Subgroup.closure_le (c.S : Subgroup G)).2 (by
-        intro x hx
-        simp at hx
-        rcases hx with rfl | rfl
-        · exact c.t1_mem_S
-        · exact c.t2_mem_S)
-    have hS0leK : (c.S0 : Subgroup G) ≤ K := by
-      rw [c.S0_eq_zpowers]
-      exact (Subgroup.zpowers_le).2 (K.mul_mem (Subgroup.subset_closure (by simp))
-        (Subgroup.subset_closure (by simp)))
-    have hKneS0 : K ≠ (c.S0 : Subgroup G) := by
-      intro hEq
-      exact c.t1_not_mem_S0 (by
-        have ht1K : c.t1 ∈ K := Subgroup.subset_closure (by simp)
-        simpa [hEq] using ht1K)
-    let S0S : Subgroup ↥(c.S : Subgroup G) :=
-      (c.S0 : Subgroup G).subgroupOf (c.S : Subgroup G)
-    let KS : Subgroup ↥(c.S : Subgroup G) := K.subgroupOf (c.S : Subgroup G)
-    have hS0S_le_KS : S0S ≤ KS := by
-      intro x hx
-      exact Subgroup.mem_subgroupOf.mpr (hS0leK (Subgroup.mem_subgroupOf.mp hx))
-    have hrel := Subgroup.relIndex_mul_index hS0S_le_KS
-    have hrelS0 : S0S.relIndex KS = (c.S0 : Subgroup G).relIndex K :=
-      Subgroup.relIndex_subgroupOf hKleS
-    have hmul : (c.S0 : Subgroup G).relIndex K * KS.index = 2 := by
-      rw [hrelS0] at hrel
-      rw [BenderGlauberman.S0_index c] at hrel
-      exact hrel
-    have hrelne : (c.S0 : Subgroup G).relIndex K ≠ 1 := by
-      intro hEq1
-      have hKleS0 : K ≤ (c.S0 : Subgroup G) := (Subgroup.relIndex_eq_one).mp hEq1
-      exact hKneS0 (le_antisymm hKleS0 hS0leK)
-    have hapos : 0 < (c.S0 : Subgroup G).relIndex K :=
-      Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite
-        (H := (c.S0 : Subgroup G).subgroupOf K))
-    have hbpos : 0 < KS.index :=
-      Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite (H := KS))
-    have hb1 : KS.index = 1 := by
-      have hb_le2 : (c.S0 : Subgroup G).relIndex K ≤ 2 := by
-        exact Nat.le_of_dvd (by norm_num : 0 < 2) ⟨KS.index, hmul.symm⟩
-      have hb2 : (c.S0 : Subgroup G).relIndex K = 2 := by omega
-      have : 2 * KS.index = 2 := by rwa [hb2] at hmul
-      omega
-    have hKstop : KS = ⊤ := (Subgroup.index_eq_one).mp hb1
-    have hsK : (⟨s, hs⟩ : ↥(c.S : Subgroup G)) ∈ KS := by
-      rw [hKstop]
-      trivial
-    simpa using (Subgroup.mem_subgroupOf.mp hsK)
-  · exact (Subgroup.closure_le (c.S : Subgroup G)).2 (by
-      intro x hx
-      simp at hx
-      rcases hx with rfl | rfl
-      · exact c.t1_mem_S
-      · exact c.t2_mem_S)
-
 private lemma t1_conj_mem_B
     {G : Type u} [Group G] [Finite G] (c : BenderGlauberman.Hyp11 G) {b : G}
     (hb : b ∈ c.B) : c.t1 * b * c.t1⁻¹ ∈ c.B := by
@@ -161,7 +97,7 @@ private lemma t2_normalizes_B
 private lemma S_le_normalizer_B
     {G : Type u} [Group G] [Finite G] (c : BenderGlauberman.Hyp11 G) :
     (c.S : Subgroup G) ≤ Subgroup.normalizer ((c.B : Subgroup G) : Set G) := by
-  rw [S_eq_closure_t1_t2 c]
+  rw [BenderGlauberman.Hyp11.S_eq_closure_t1_t2 c]
   refine (Subgroup.closure_le _).2 ?_
   intro x hx
   simp at hx
@@ -182,7 +118,7 @@ public theorem S_centralizes_B
   intro b hb
   have hfix := (BenderGlauberman.mem_fixedSubgroup_iff
     (bg.S : Subgroup G) bg.U
-    (⟨b, BenderGlauberman.mem_U_of_mem_B_s4 bg hb⟩ : ↥bg.U)).mp
+    (⟨b, BenderGlauberman.mem_U_of_mem_B bg hb⟩ : ↥bg.U)).mp
       (BenderGlauberman.b_mem_fixedSubgroup_s4 bg hb)
   have hfixs := hfix (⟨s, hs⟩ : ↥(bg.S : Subgroup G))
   have h' := congrArg Subtype.val hfixs
@@ -190,7 +126,7 @@ public theorem S_centralizes_B
     (Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe
       (bg.S : Subgroup G) bg.U
       (⟨s, hs⟩ : ↥(bg.S : Subgroup G))
-      (⟨b, BenderGlauberman.mem_U_of_mem_B_s4 bg hb⟩ : ↥bg.U)).symm.trans h'
+      (⟨b, BenderGlauberman.mem_U_of_mem_B bg hb⟩ : ↥bg.U)).symm.trans h'
   have hsbb : s * b = b * s := by
     calc
       s * b = (s * b * s⁻¹) * s := by group
@@ -332,13 +268,13 @@ public theorem firstCase_P0_ne_bot
   have hPleU : P ≤ od.d.bg.U := qCoreOf_le od.d.bg.U od.p
   have hBleU : od.d.bg.B ≤ od.d.bg.U := by
     intro b hb
-    exact BenderGlauberman.mem_U_of_mem_B_s4 od.d.bg hb
+    exact BenderGlauberman.mem_U_of_mem_B od.d.bg hb
   have hP2leB : P2G ≤ od.d.bg.B := by
     simpa [P2G, firstCase_P2_carrier c od hU Q] using
       (Subgroup.map_subtype_le (H := od.d.bg.B) (Q : Subgroup ↥od.d.bg.B))
   have hP2leU : P2G ≤ od.d.bg.U := hP2leB.trans hBleU
   have hP2normP : P2G ≤ Subgroup.normalizer (P : Set G) :=
-    hP2leU.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in od.d.bg.U od.p))
+    hP2leU.trans (le_normalizer_of_isNormalIn_local (qCoreOf_normal_in od.d.bg.U od.p))
   have hP1p : IsPGroup od.p P1G := by
     simpa [P1G] using
       (IsPGroup.to_sup_of_normal_left' (p := od.p) (H := P) (K := P2G)
@@ -450,7 +386,7 @@ public theorem firstCase_normalizer_P2_proper
           (Subgroup.map_subtype_le (H := od.d.bg.B) (Q : Subgroup ↥od.d.bg.B))
       have hBleU : od.d.bg.B ≤ od.d.bg.U := by
         intro b hb
-        exact BenderGlauberman.mem_U_of_mem_B_s4 od.d.bg hb
+        exact BenderGlauberman.mem_U_of_mem_B od.d.bg hb
       exact hP2leB.trans hBleU
     have htU_bg : c.t ∈ od.d.bg.U := by
       have htP2 : c.t ∈ P2 := by simp [hP2top]
@@ -458,7 +394,7 @@ public theorem firstCase_normalizer_P2_proper
     have hUeq : c.U = od.d.bg.U := firstCase_U_eq_bg_U c od.d
     have htU : c.t ∈ c.U := by simpa [hUeq] using htU_bg
     have hUodd_bg : Nat.Coprime 2 (Nat.card od.d.bg.U) :=
-      BenderGlauberman.U_coprime_two od.d.bg
+      BenderGlauberman.U_card_coprime_two od.d.bg
     have hUodd : Nat.Coprime 2 (Nat.card c.U) := by
       simpa [hUeq] using hUodd_bg
     have hord2 : orderOf (⟨c.t, htU⟩ : ↥c.U) = 2 := by

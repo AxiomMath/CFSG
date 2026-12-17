@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16UNorm
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16RankE
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16RankF
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16NatU
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -334,14 +335,6 @@ theorem U4NatData.generation [Finite G] (hn : 1 ≤ n) (hLM : L ≤ M)
   calc (a : G) * v = ((a : G) * v * (a : G)⁻¹) * (a : G) := by group
     _ = v * (a : G) := by rw [h3]
 
-theorem commutator_le_of_le_normalizer' {A V : Subgroup G} (hAV : A ≤ normalizer (V : Set G)) :
-    ⁅A, V⁆ ≤ V := by
-  rw [Subgroup.commutator_le]
-  intro a ha v hv
-  have h1 : a * v * a⁻¹ ∈ V := (mem_normalizer_iff.mp (hAV ha) v).mp hv
-  have h2 : a * v * a⁻¹ * v⁻¹ ∈ V := V.mul_mem h1 (V.inv_mem hv)
-  simpa [commutatorElement_def] using h2
-
 include d in
 theorem U4NatData.ts_plane [Finite G] (hn : 1 ≤ n) (hLM : L ≤ M)
     (hMV : M ≤ normalizer (V : Set G)) :
@@ -352,7 +345,7 @@ theorem U4NatData.ts_plane [Finite G] (hn : 1 ≤ n) (hLM : L ≤ M)
   intro A hAM hA hAL hrel hts
   obtain ⟨σ, hσ, h2, hS, hnorm⟩ := statedSU_data_norm d d.card_F
   have hAV := le_normalizer_of_le_LC hLM hMV hAL
-  have hcV := commutator_le_of_le_normalizer' hAV
+  have hcV := commutator_le_right_of_le_normalizer hAV
   have hsing : ∀ y ∈ commSp (d.phiA hS hLM hMV hAL).range, herm σ y y = 0 := by
     intro y hy
     obtain ⟨w, rfl⟩ := d.eqv.surjective y

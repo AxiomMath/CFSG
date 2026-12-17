@@ -15,16 +15,6 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-omit [Group G] in
-theorem commutator_le_of_le_normalizer' {G : Type*} [Group G] {Y U : Subgroup G}
-    (hU : U ≤ Subgroup.normalizer (Y : Set G)) : ⁅Y, U⁆ ≤ Y := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  have h1 : b * a⁻¹ * b⁻¹ ∈ Y := (Subgroup.mem_normalizer_iff.mp (hU hb) a⁻¹).mp (Y.inv_mem ha)
-  have e : ⁅a, b⁆ = a * (b * a⁻¹ * b⁻¹) := by simp [commutatorElement_def, mul_assoc]
-  rw [e]
-  exact Y.mul_mem ha h1
-
 theorem commutator_conj_mem {Y U : Subgroup G} {y' : G} (hy' : y' ∈ Y) {n : G}
     (hn : n ∈ ⁅Y, U⁆) : y' * n * y'⁻¹ ∈ ⁅Y, U⁆ := by
   have hle : ⁅Y, U⁆ ≤ (⁅Y, U⁆).comap (MulAut.conj y').toMonoidHom := by
@@ -95,9 +85,9 @@ theorem three (cx : Ctx15350 T Mc M V₁ V₂ t) (h1 : ¬ VZ T M ≤ pCoreOf 2 M
   have hYM : Y153 Mc M ≤ M := Y153_le Mc M
   have hUY : UH153 T M V₁ Mc ≤ Subgroup.normalizer (Y153 Mc M : Set G) :=
     ((U_le_T cx).trans (T_le_M cx)).trans (le_normalizer_Y153 Mc M)
-  have hNY : ⁅Y153 Mc M, UH153 T M V₁ Mc⁆ ≤ Y153 Mc M := commutator_le_of_le_normalizer' hUY
+  have hNY : ⁅Y153 Mc M, UH153 T M V₁ Mc⁆ ≤ Y153 Mc M := F112W.commutator_le_self_of_le_normalizer hUY
   refine le_antisymm ?_ hNY
-  have hYO : oTwoUpper (Y153 Mc M) = Y153 Mc M := A4.oTwoUpper_oTwoUpper _
+  have hYO : oTwoUpper (Y153 Mc M) = Y153 Mc M := Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _
   have key : oTwoUpper (Y153 Mc M) ≤ ⁅Y153 Mc M, UH153 T M V₁ Mc⁆ := by
     refine (Subgroup.closure_le _).mpr ?_
     rintro y ⟨hyY, hodd⟩

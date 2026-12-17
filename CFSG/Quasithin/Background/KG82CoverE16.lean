@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.KG82CoverParab
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 

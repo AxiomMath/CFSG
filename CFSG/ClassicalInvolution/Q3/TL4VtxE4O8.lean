@@ -2,7 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4Arr
 public import CFSG.ClassicalInvolution.Q3.Q3TLTO8
-public import Certificates.Certificate125
+import Certificates.Kernel.OmegaEight.Quat125Cert
+public import CFSG.ClassicalInvolution.Q3.TL4VtxE4O8Defs
+public import CFSG.ClassicalInvolution.Q3.TL4VtxE4Q8B
 
 public section
 
@@ -42,7 +44,7 @@ theorem rep_main {i : ℕ} (hi : i < 3) :
 
 theorem data_spec {a : Array ℕ} (ha : a ∈ [u0A (), v0A (), threeA ()] ++ wsA ()) :
     Rep 360 a (permOfArr 360 a) ∧ permOfArr 360 a ∈ omegaT := by
-  obtain ⟨g, hg, hr⟩ := Certificates.certificate125.1 a ha
+  obtain ⟨g, hg, hr⟩ := CertificateChecks.KernelO8.Q125.q125_cert.1 a ha
   rw [permOfArr_eq_of_rep hr]
   exact ⟨hr, hg⟩
 
@@ -55,14 +57,9 @@ theorem three_spec : Rep 360 (threeA ()) three ∧ three ∈ omegaT := data_spec
 theorem forall₂_L0 : List.Forall₂ (Rep 360) (L0A ()) L0P :=
   forall₂_q8A (rep_main (by norm_num)) u0_spec.1 v0_spec.1
 
-theorem u0_sq : u0 * u0 = mainPerm 0 := Certificates.certificate125.2.1.1
+theorem x0_sq : mainPerm 0 * mainPerm 0 = 1 := CertificateChecks.KernelO8.Q125.q125_cert.2.1.2.1
 
-theorem x0_sq : mainPerm 0 * mainPerm 0 = 1 := Certificates.certificate125.2.1.2.1
-
-theorem x0_ne_one : mainPerm 0 ≠ 1 := Certificates.certificate125.2.1.2.2.1
-
-theorem mem_K0_iff (x : Equiv.Perm (Fin 360)) : x ∈ K0 ↔ x ∈ L0P :=
-  Certificates.certificate125.2.1.2.2.2 x
+theorem x0_ne_one : mainPerm 0 ≠ 1 := CertificateChecks.KernelO8.Q125.q125_cert.2.1.2.2.1
 
 theorem K0_le : K0 ≤ omegaT := by
   rw [K0, Subgroup.closure_le]

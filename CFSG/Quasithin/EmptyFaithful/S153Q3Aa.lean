@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153QDef
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,10 +13,6 @@ namespace Q3A
 
 variable {W : Type} [CommGroup W] {z : MulAut W}
 
-theorem z3_apply (hz3 : z ^ 3 = 1) (w : W) : z (z (z w)) = w := by
-  have h := congrArg (fun g : MulAut W => g w) hz3
-  simpa [pow_succ, MulAut.mul_apply] using h
-
 theorem four_distinct (hz3 : z ^ 3 = 1) (hfpf : ∀ w : W, z w = w → w = 1) {w : W} (hw1 : w ≠ 1) :
     z w ≠ 1 ∧ z (z w) ≠ 1 ∧ z w ≠ w ∧ z (z w) ≠ w ∧ z (z w) ≠ z w := by
   have hz1 : ∀ u : W, z u = 1 → u = 1 := fun u hu => z.injective (hu.trans (map_one z).symm)
@@ -25,7 +22,7 @@ theorem four_distinct (hz3 : z ^ 3 = 1) (hfpf : ∀ w : W, z w = w → w = 1) {w
   have h4 : z (z w) ≠ w := fun h => by
     apply h3
     have := congrArg z h
-    rw [z3_apply hz3] at this
+    rw [z_cube_apply hz3] at this
     exact this.symm
   have h5 : z (z w) ≠ z w := fun h => h1 (hfpf _ h)
   exact ⟨h1, h2, h3, h4, h5⟩

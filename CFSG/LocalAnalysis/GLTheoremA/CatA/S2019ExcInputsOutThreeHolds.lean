@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019ExcInputsOutThree
 import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
 import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Models
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyOddClassical
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -78,7 +80,7 @@ theorem s2019ChevOutThree_holds : S2019ChevOutThree := by
     have hcl : StatedClassicalModel Y .PSL (r + 1) 3 1 := by
       rcases hT.2 with h | ⟨h0, -⟩
       · rw [hchar, hQe] at h
-        exact CFSG.QuasithinUnique.Setup.Family.statedClassicalModel_of_mulEquiv e.symm h
+        exact StatedAPI.statedClassicalModel_of_mulEquiv e.symm h
       · omega
     by_cases hr5 : 5 ≤ r
     · exact (false_of_classical_three (by decide) hcl h3 (by

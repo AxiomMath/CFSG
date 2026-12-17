@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -32,22 +33,13 @@ private theorem s15_Three_core_map (C : Subgroup (Bar2 Y)) (hC : ⁅C, C⁆ = C)
     _ = perfectCore C := by rw [hmap]
     _ = C := (perfectCore_eq_self_iff C).mpr hC
 
-private theorem s15_Three_pCoreOf_eq_inf {K : Subgroup G} (hK : IsSubnormal K Y) :
-    pCoreOf 2 K = K ⊓ pCoreOf 2 Y := by
-  refine le_antisymm (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 K)
-    (A4.pCoreOf_le_of_subnormal 2 hK)) ?_
-  refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
-    ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y).to_le inf_le_right)
-  refine (le_inf Subgroup.le_normalizer ?_).trans Subgroup.inf_normalizer_le_normalizer_inf
-  exact hK.le.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y)
-
 private theorem s15_Three_ker_eq {K : Subgroup G} (hKY : K ≤ Y) (hK : IsSubnormal K Y) :
     ((QuotientGroup.mk' (CFSG.pCore 2 ↥Y)).comp (Subgroup.inclusion hKY)).ker =
       CFSG.pCore 2 ↥K := by
   have hY : (pCoreOf 2 Y).subgroupOf Y = CFSG.pCore 2 ↥Y :=
-    A4.subgroupOf_map_subtype' Y (CFSG.pCore 2 ↥Y)
+    subgroupOf_subtype_map Y (CFSG.pCore 2 ↥Y)
   have hK' : (pCoreOf 2 K).subgroupOf K = CFSG.pCore 2 ↥K :=
-    A4.subgroupOf_map_subtype' K (CFSG.pCore 2 ↥K)
+    subgroupOf_subtype_map K (CFSG.pCore 2 ↥K)
   have hmemY : ∀ y : ↥Y, y ∈ CFSG.pCore 2 ↥Y ↔ (y : G) ∈ pCoreOf 2 Y := by
     intro y
     rw [← hY, Subgroup.mem_subgroupOf]
@@ -73,7 +65,7 @@ theorem s15_Three_core_of_component {Y : Subgroup G} {C : Subgroup (Bar2 Y)}
   let K : Subgroup G := Kt.map Y.subtype
   have hCC : ⁅C, C⁆ = C := Subgroup.isPerfect_iff.mp ⟨hC.2.2.1⟩
   have hKtmap : Kt.map π = C := s15_Three_core_map C hCC
-  have hKsubgroup : K.subgroupOf Y = Kt := A4.subgroupOf_map_subtype' Y Kt
+  have hKsubgroup : K.subgroupOf Y = Kt := subgroupOf_subtype_map Y Kt
   have hKY : K ≤ Y := Subgroup.map_subtype_le Kt
   have hmapY : (⊤ : Subgroup ↥Y).map Y.subtype = Y := by
     rw [Subgroup.map_top, Subgroup.range_subtype]

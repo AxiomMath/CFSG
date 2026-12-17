@@ -3,24 +3,17 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecAKind
 public import CFSG.Quasithin.Vol2.KGNatG2Order
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch11.O10
 
 open CFSG.Open CFSG.Quasithin Matrix
-
-theorem card_alt7 : Nat.card ↥(alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
-theorem card_alt6 : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
-theorem card_alt5 : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
 
 abbrev IsA7Order (Y : Type) [Group Y] : Prop := Nat.card Y = 2520 ∨ Nat.card Y = 7560
 
@@ -68,20 +61,12 @@ theorem five_dvd_of_isA7Order {Y : Type} [Group Y] (hY : IsA7Order Y) : 5 ∣ Na
 theorem seven_dvd_of_isA7Order {Y : Type} [Group Y] (hY : IsA7Order Y) : 7 ∣ Nat.card Y := by
   rcases hY with h | h <;> rw [h] <;> norm_num
 
-theorem one_le_of_card_field {K : Type} [Field K] [Finite K] {a : ℕ} (hK : Nat.card K = 2 ^ a) :
-    1 ≤ a := by
-  rcases Nat.eq_zero_or_pos a with rfl | h
-  · have := Finite.one_lt_card (α := K)
-    rw [hK, pow_zero] at this
-    omega
-  · exact h
-
 theorem not_sl2 {Y : Type} [Group Y] (hY : IsA7Order Y) {K : Type} [Field K] [Finite K] {a : ℕ}
     (hK : Nat.card K = 2 ^ a) (e : Y ≃* SpecialLinearGroup (Fin 2) K) : False := by
   have h := Nat.card_congr e.toEquiv
   rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hK, ← pow_mul] at h
   have ha := one_le_of_card_field hK
-  have h3 := eq_three_of_isA7Order hY (SecA.odd_two_pow_sub_one (by omega)) h
+  have h3 := eq_three_of_isA7Order hY (odd_two_pow_sub_one' (by omega)) h
   subst h3
   rcases hY with h' | h' <;> rw [h'] at h <;> norm_num at h
 
@@ -95,7 +80,7 @@ theorem not_sl3 {Y : Type} [Group Y] (hY : IsA7Order Y) {K : Type} [Field K] [Fi
   have ha1 : a = 1 := by omega
   subst ha1
   have h' := Nat.card_congr e.toEquiv
-  rw [CFSG.BrauerLinearThree.card_SL_three, hK] at h'
+  rw [card_SL_three_field, hK] at h'
   rcases hY with h'' | h'' <;> rw [h''] at h' <;> norm_num at h'
 
 theorem not_sp4 {Y : Type} [Group Y] (hY : IsA7Order Y) {K : Type} [Field K] [Finite K] {a : ℕ}
@@ -131,7 +116,7 @@ theorem not_threeA6 {Y : Type} [Group Y] [Finite Y] (hY : IsA7Order Y)
     (e : Y ⧸ Subgroup.center Y ≃* ↥(alternatingGroup (Fin 6))) : False := by
   have h : Nat.card Y = 1080 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center Y),
-      Nat.card_congr e.toEquiv, card_alt6, hz]
+      Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hz]
   have h7 := seven_dvd_of_isA7Order hY
   rw [h] at h7
   norm_num at h7
@@ -142,26 +127,15 @@ theorem not_alt_five_six {Y : Type} [Group Y] (hY : IsA7Order Y) {m : ℕ} (hm :
   have h7 := seven_dvd_of_isA7Order hY
   rw [h] at h7
   rcases hm with rfl | rfl
-  · rw [card_alt5] at h7
+  · rw [card_alternatingGroup_fin_five] at h7
     norm_num at h7
-  · rw [card_alt6] at h7
+  · rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h7
     norm_num at h7
-
-theorem card_sl_zmod_two {m : ℕ} (hm : m = 4 ∨ m = 5) :
-    Nat.card (SpecialLinearGroup (Fin m) (ZMod 2)) = 20160 ∨
-      Nat.card (SpecialLinearGroup (Fin m) (ZMod 2)) = 9999360 := by
-  rcases hm with rfl | rfl
-  · left
-    rw [Matrix.card_SL_field]
-    simp [Fin.prod_univ_four, ZMod.card]
-  · right
-    rw [Matrix.card_SL_field]
-    simp [Fin.prod_univ_five, ZMod.card]
 
 theorem not_sl_zmod_two {Y : Type} [Group Y] (hY : IsA7Order Y) {m : ℕ} (hm : m = 4 ∨ m = 5)
     (e : Y ≃* SpecialLinearGroup (Fin m) (ZMod 2)) : False := by
   have h := Nat.card_congr e.toEquiv
-  rcases card_sl_zmod_two hm with h' | h' <;> rw [h'] at h <;>
+  rcases card_sl45_two hm with h' | h' <;> rw [h'] at h <;>
     rcases hY with h'' | h'' <;> omega
 
 end CFSG.Quasithin.Vol2.Ch11.O10

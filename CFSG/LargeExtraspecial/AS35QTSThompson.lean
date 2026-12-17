@@ -42,6 +42,8 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
 
 public section
 
@@ -53,45 +55,6 @@ variable {G : Type*} [Group G]
 
 @[expose] noncomputable def thompsonCount (z w y : G) : ℕ :=
   {p : G × G | IsConj z p.1 ∧ IsConj w p.2 ∧ y ∈ zpowers (p.1 * p.2)}.ncard
-
-theorem ncard_conj_mul_card_centralizer [Finite G] (z : G) :
-    {y | IsConj z y}.ncard * Nat.card (centralizer ({z} : Set G)) = Nat.card G := by
-  have h := Nat.card_congr (MulAction.orbitProdStabilizerEquivGroup (ConjAct G) z)
-  rw [Nat.card_prod] at h
-  have horb : MulAction.orbit (ConjAct G) z = {y | IsConj z y} := by
-    ext y
-    rw [ConjAct.mem_orbit_conjAct]
-    exact ⟨fun h => h.symm, fun h => h.symm⟩
-  rw [horb, Nat.card_coe_set_eq, ← Subgroup.nat_card_centralizer_nat_card_stabilizer,
-    Nat.card_congr ConjAct.ofConjAct.toEquiv] at h
-  exact h
-
-theorem isConj_of_odd {x v : G} (hx : x * x = 1) (hv : v * v = 1) (hodd : Odd (orderOf (x * v))) :
-    IsConj x v := by
-  obtain ⟨k, hk⟩ := hodd
-  set r := x * v with hrdef
-  have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have hvinv : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv
-  have hxr : x * r * x⁻¹ = r⁻¹ := by
-    rw [hrdef, mul_inv_rev, hxinv, hvinv, ← mul_assoc x x v, hx, one_mul]
-  have hxr' : x * r⁻¹ * x⁻¹ = r := by
-    have := congrArg (·⁻¹) hxr
-    simpa [mul_assoc] using this
-  have h1 : ∀ j : ℕ, r ^ j * x * (r ^ j)⁻¹ = r ^ (2 * j) * x := by
-    intro j
-    have h2 : x * (r ^ j)⁻¹ * x⁻¹ = r ^ j := by rw [← inv_pow, ← conj_pow, hxr']
-    calc r ^ j * x * (r ^ j)⁻¹ = r ^ j * (x * (r ^ j)⁻¹ * x⁻¹) * x := by group
-      _ = r ^ j * r ^ j * x := by rw [h2]
-      _ = r ^ (2 * j) * x := by rw [← pow_add, two_mul]
-  have hr : r ^ (2 * k + 1) = 1 := by rw [← hk]; exact pow_orderOf_eq_one r
-  have hv' : v = r⁻¹ * x := by
-    calc v = x⁻¹ * r := by rw [hrdef]; group
-      _ = (x * r * x⁻¹) * x := by rw [mul_assoc (x * r) x⁻¹ x, inv_mul_cancel, mul_one, hxinv]
-      _ = r⁻¹ * x := by rw [hxr]
-  refine isConj_iff.mpr ⟨r ^ k, ?_⟩
-  rw [h1, hv']
-  calc r ^ (2 * k) * x = r ^ (2 * k + 1) * r⁻¹ * x := by rw [pow_succ]; group
-    _ = r⁻¹ * x := by rw [hr, one_mul]
 
 theorem eq_pow_half [Finite G] {c y : G} (hy : y ∈ zpowers c) (hyy : y * y = 1) (hy1 : y ≠ 1) :
     Even (orderOf c) ∧ y = c ^ (orderOf c / 2) := by
@@ -158,7 +121,7 @@ theorem card_eq_thompson [Finite G] {z w : G} (hzz : z * z = 1) (hz1 : z ≠ 1) 
     have heven : Even (orderOf (p.1 * p.2)) := by
       by_contra hodd
       rw [Nat.not_even_iff_odd] at hodd
-      exact hzw (hp.1.trans ((isConj_of_odd (hinvz _ hp.1).1 (hinvw _ hp.2).1 hodd).trans
+      exact hzw (hp.1.trans ((isConj_of_odd_orderOf_mul (hinvz _ hp.1).1 (hinvw _ hp.2).1 hodd).trans
         hp.2.symm))
     obtain ⟨j, hj⟩ := heven
     have hpos : 0 < orderOf (p.1 * p.2) := (isOfFinOrder_of_finite _).orderOf_pos
@@ -257,8 +220,8 @@ theorem card_eq_thompson [Finite G] {z w : G} (hzz : z * z = 1) (hz1 : z ≠ 1) 
     congr 1
     ext p
     simp [Nf, Pf, Df, Wf, and_assoc]
-  have hcz := ncard_conj_mul_card_centralizer z
-  have hcw := ncard_conj_mul_card_centralizer w
+  have hcz := ncard_isConj_mul_card_centralizer z
+  have hcw := ncard_isConj_mul_card_centralizer w
   rw [hD] at hcz
   rw [hW] at hcw
   rw [hN, hN]

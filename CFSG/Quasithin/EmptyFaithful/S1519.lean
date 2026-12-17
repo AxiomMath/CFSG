@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1515
 public import CFSG.Quasithin.EmptyFaithful.S1511
 public import CFSG.Quasithin.EmptyFaithful.S1414Defs
 public import CFSG.Quasithin.EmptyFaithful.S141Statements
+import CFSG.Shared.Quasithin.Background.B6Basic
 
 public section
 
@@ -19,7 +20,7 @@ theorem thompsonJ_le_centralizer_VZ (h17 : StageLemma1417) {T Mc M : Subgroup G}
   by_contra hnot
   have hnot' : ¬ thompsonJ T ≤ M ⊓ Subgroup.centralizer (VZ T M : Set G) := fun hle =>
     hnot (hle.trans inf_le_right)
-  rcases h17 G T Mc h M (VZ T M) hM.1.1 (isTwoReducedIn_VZ h hM.1.1).1 hnot'
+  rcases h17 G T Mc h M (VZ T M) hM.1.1 (s14118_isTwoReducedIn h hM.1.1).1 hnot'
     (Or.inl hM.2.1) with h1 | h2
   · exact hCE.1 h1.1
   · exact hCE.2 h2.1
@@ -33,17 +34,12 @@ theorem normalizer_le_cgs {S : Subgroup G} (hS : S ≠ ⊥) :
   unfold CGS
   exact le_iSup_of_le S (le_iSup_of_le le_rfl (le_iSup_of_le hS (le_iSup_of_le hchar le_rfl)))
 
-omit [Finite G] in
-theorem omegaOneCenterOf_le_self (X : Subgroup G) : omegaOneCenterOf X ≤ X := by
-  refine (Subgroup.closure_le X).mpr fun x hx => ?_
-  exact hx.1.1
-
 theorem baum_ne_bot {T Mc : Subgroup G} (h : quasithinQTFE14Cat G T Mc) : baum T ≠ ⊥ := by
   have hZ : quasithinOmegaOneCenter T ≤ baum T := by
     intro z hz
-    have hz' := quasithinOmegaOneCenter_le_center T hz
+    have hz' := SzF53B2.B2Base.zb_le_S T hz
     refine ⟨hz'.1, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
-    have hyT : y ∈ T := (thompsonJ_le_self151 T) (omegaOneCenterOf_le_self _ hy)
+    have hyT : y ∈ T := (S152Fin.thompsonJ_le_left T) (LocalAnalysis.RankThreeUC.S15.omegaOneCenterOf_le_subgroup _ hy)
     exact (Subgroup.mem_centralizer_iff.mp hz'.2 y hyT)
   intro hb
   exact h.omegaOneCenter_ne_bot (le_bot_iff.mp (hZ.trans hb.le))
@@ -59,7 +55,7 @@ theorem lemma_15_1_9 (h14 : StageLemma1414) (h17 : StageLemma1417) (h317 : Theor
   have hMT : InM (S : Subgroup G) M := hM.1.1
   have hTM : (S : Subgroup G) ≤ M := hMT.2
   have hEven := h.qtke.2.1
-  have hJT : thompsonJ (S : Subgroup G) ≤ S := thompsonJ_le_self151 _
+  have hJT : thompsonJ (S : Subgroup G) ≤ S := S152Fin.thompsonJ_le_left _
   have hJM : thompsonJ (S : Subgroup G) ≤
       M ⊓ Subgroup.centralizer (VZ (S : Subgroup G) M : Set G) :=
     le_inf (hJT.trans hTM) hJW
@@ -131,7 +127,7 @@ theorem lemma_15_1_9 (h14 : StageLemma1414) (h17 : StageLemma1417) (h317 : Theor
       seven_minParabolic := fun H hH =>
         IsHStar.mem_uFamHat S hH hTM (hH.not_le_normalizer hNS) }
   · exact (oTwoUpper_mono (le_inf inf_le_right (inf_le_left.trans (h3 H hH)))).trans h16
-  · exact le_inf hTM (le_normalizer_inf_centralizer' Subgroup.le_normalizer
+  · exact le_inf hTM (le_normalizer_inf_centralizer_of_le Subgroup.le_normalizer
       (hTM.trans hred.2.1))
 
 theorem stageLemma1519_of (h14 : StageLemma1414) (h17 : StageLemma1417)

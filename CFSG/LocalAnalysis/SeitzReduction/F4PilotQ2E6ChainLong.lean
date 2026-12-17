@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2E6ChainModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -65,15 +66,6 @@ theorem subgroupToG_chainFrame_eq_map (e : L ≃* adjointGroup .F4 K) (w : adjoi
     refine ⟨_, ⟨y, hy, rfl⟩, ?_⟩
     rw [MulEquiv.coe_toMonoidHom, MulEquiv.coe_toMonoidHom, MulEquiv.coe_toMonoidHom,
       MulAut.conj_apply, inv_inv, Subgroup.coe_subtype, coe_chainFrame_symm]
-
-theorem map_conj_inv_eq_of_map_conj_eq_chain {M : Type*} [Group M] {H J : Subgroup M} {w : M}
-    (h : H.map (MulAut.conj w).toMonoidHom = J) :
-    J.map (MulAut.conj w⁻¹).toMonoidHom = H := by
-  rw [← h, Subgroup.map_map]
-  conv_rhs => rw [← Subgroup.map_id H]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
 
 end Frame
 
@@ -151,12 +143,12 @@ theorem commute_rootSL2_rootR_centralizerPerfectCore_chain (hK : Nat.card K = 2)
   have hZle : Z ≤ rootSL2 K β := zpowers_chainZ_le hβ
   have hX' : X₀.map (MulAut.conj w⁻¹).toMonoidHom = Z := by
     refine eq_of_le_rootSL2 hK hβ ?_ hZle ?_ hZ3
-    · rw [← map_conj_inv_eq_of_map_conj_eq_chain hβθ]
+    · rw [← map_conj_inv_eq hβθ]
       exact Subgroup.map_mono hXr
     · rw [Subgroup.card_map_of_injective (MulAut.conj w⁻¹).injective, hX₀]
   have hZ' : Z.map (MulAut.conj w⁻¹).toMonoidHom = X₀ := by
     refine eq_of_le_rootSL2 hK isRoot_rootR ?_ hXr ?_ hX₀
-    · rw [← map_conj_inv_eq_of_map_conj_eq_chain hθβ]
+    · rw [← map_conj_inv_eq hθβ]
       exact Subgroup.map_mono hZle
     · rw [Subgroup.card_map_of_injective (MulAut.conj w⁻¹).injective, hZ3]
   have H := commute_rootSL2_centralizerPerfectCore_chain hab hK (range_conjParam w hr)

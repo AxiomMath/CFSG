@@ -79,19 +79,6 @@ theorem exists_weylTuple {τ : Tag}
       (fun _ ⟨a, ha⟩ => by obtain ⟨t', ht'⟩ := hnT a; exact ⟨t', by rw [← ha, ht']⟩)
   exact ⟨w, fun t => by rw [hw _ ⟨t, rfl⟩, canonicalRep_conj_rootDiagUnit]⟩
 
-theorem diagramMap_conj_rootDiagUnit
-
-
-
-
-    {L : Type} [Field L] (t : TwistTag) (b : Fin t.tag.rank → Lˣ) :
-    diagramMap t L * rootDiagUnit t.tag b * (diagramMap t L)⁻¹ =
-      rootDiagUnit t.tag (fun i => b (t.perm.symm i)) := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul]
-  change (diagramMap t L : Module.End L (RootModule t.tag L)) * rootDiag b * _ = rootDiag _
-  rw [diagramMap_mul_rootDiag, mul_assoc, Units.mul_inv, mul_one]
-
 theorem diagramMap_zpow_conj_rootDiagUnit
 
 
@@ -107,12 +94,12 @@ theorem diagramMap_zpow_conj_rootDiagUnit
         = diagramMap t L ^ (k : ℤ) * (diagramMap t L * rootDiagUnit t.tag b * (diagramMap t L)⁻¹) *
             (diagramMap t L ^ (k : ℤ))⁻¹ := by rw [zpow_add_one]; group
       _ = _ := by
-        rw [diagramMap_conj_rootDiagUnit, ih, zpow_add_one]
+        rw [StandardType.LieCore.ggLieLang_conj_diagramMap_rootDiagUnit, ih, zpow_add_one]
         rfl
   | pred k ih =>
     have hP : (diagramMap t L)⁻¹ * rootDiagUnit t.tag b * diagramMap t L =
         rootDiagUnit t.tag (fun i => b (t.perm i)) := by
-      have := diagramMap_conj_rootDiagUnit (L := L) t (fun i => b (t.perm i))
+      have := StandardType.LieCore.ggLieLang_conj_diagramMap_rootDiagUnit (L := L) t (fun i => b (t.perm i))
       simp only [Equiv.apply_symm_apply] at this
       rw [← this]
       group

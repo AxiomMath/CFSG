@@ -4,6 +4,9 @@ public import CFSG.Certificates.Kernel.SporSch.PairJ3InvSound
 public import Certificates.Data.CFSGNative.PairSchreier.Core
 import CFSG.Monster.B.Co2.PermArr
 import CFSG.Certificates.Kernel.Spor.HexText
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -18,13 +21,6 @@ open CFSG.Monster.B.Co2.Native CFSG.KLie.CT CFSG.KC.M1F2 CFSG.KC.Loop
 private noncomputable def numK (L : List Char) (o : Nat) : Nat → Nat
   | 0 => 0
   | c + 1 => numK L o c * 16 + hexVK (L[o + c]!).toNat
-
-private theorem strictB_hx (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem bAnd_hx {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all
 
 private theorem hexRun_zero {F : Nat → Nat} {e : Nat} : ∀ (L : List Char) (i j acc : Nat), 0 < j →
     hexRun 0 F e L i j acc = false
@@ -42,7 +38,7 @@ private theorem hexRun_zero {F : Nat → Nat} {e : Nat} : ∀ (L : List Char) (i
           Bool.rec (motive := fun _ => Bool) (hexRun 0 F e L i j1 a)
             (Bool.rec (motive := fun _ => Bool) false (hexRun 0 F e L (Nat.succ i) 0 0)
               (Nat.beq a (F i))) (Nat.beq j1 0)) (Nat.blt c 128)) = false
-    simp only [strictB_hx]
+    simp only [KC.SurjK.Pf.strictB_m]
     cases Nat.blt (Char.toNat ch) 128
     · rfl
     · exact hexRun_zero L i (j + 1) _ (by omega)
@@ -56,7 +52,7 @@ private theorem hexRun_specK {d lo cnt : Nat} {F : Nat → Nat} {L : List Char} 
     rw [List.drop_eq_nil_of_le (by omega)] at h
     change Bool.rec (motive := fun _ => Bool) false (Nat.beq t 0) (Nat.beq (lo + e) (lo + cnt))
       = true at h
-    obtain ⟨h1, h2⟩ := bAnd_hx h
+    obtain ⟨h1, h2⟩ := Pf.band_t h
     have he : e = cnt := by have := Nat.eq_of_beq_eq_true h1; omega
     have ht : t = 0 := Nat.eq_of_beq_eq_true h2
     subst he ht
@@ -74,13 +70,13 @@ private theorem hexRun_specK {d lo cnt : Nat} {F : Nat → Nat} {L : List Char} 
             (Bool.rec (motive := fun _ => Bool) false
               (hexRun d F (lo + cnt) (L.drop (d * e + t + 1)) (Nat.succ i) 0 0)
               (Nat.beq a (F i))) (Nat.beq j1 d)) (Nat.blt c 128)) = true at h
-    simp only [strictB_hx] at h
+    simp only [KC.SurjK.Pf.strictB_m] at h
     have hv : Nat.add (Nat.mul (numK L (d * e) t) 16) (hexVK (Char.toNat L[d * e + t])) =
         numK L (d * e) (t + 1) := by
       rw [numK, hget]
       rfl
     rw [hv] at h
-    obtain ⟨hasc, h⟩ := bAnd_hx h
+    obtain ⟨hasc, h⟩ := Pf.band_t h
     have hasc : (L[d * e + t]!).toNat < 128 := by rw [hget]; exact Nat.blt_eq.mp hasc
     have hascK : ∀ k, d * e + t ≤ k → k < d * e + t + 1 → (L[k]!).toNat < 128 := by
       intro k h1 h2
@@ -102,7 +98,7 @@ private theorem hexRun_specK {d lo cnt : Nat} {F : Nat → Nat} {L : List Char} 
       · exact hascK k hk1 hk
       · exact b k (by omega) hk2
     · have ht1 : t + 1 = d := Nat.eq_of_beq_eq_true h3
-      obtain ⟨h4, h⟩ := bAnd_hx h
+      obtain ⟨h4, h⟩ := Pf.band_t h
       have e1 : d * e + t + 1 = d * (e + 1) + 0 := by rw [Nat.mul_succ]; omega
       have e2 : Nat.succ (lo + e) = lo + (e + 1) := by omega
       rw [e1, e2] at h
@@ -163,7 +159,7 @@ theorem hexRowsK_sound {d : Nat} {F : Nat → Nat} {lo cnt : Nat} {cs : List Cha
     | nil =>
       change Bool.rec (motive := fun _ => Bool) false (Nat.beq 0 0) (Nat.beq lo (lo + cnt)) = true
         at h
-      obtain ⟨h1, -⟩ := bAnd_hx h
+      obtain ⟨h1, -⟩ := Pf.band_t h
       have : cnt = 0 := by have := Nat.eq_of_beq_eq_true h1; omega
       subst this
       exact ⟨by simp, fun k hk => by omega⟩
@@ -174,7 +170,7 @@ theorem hexRowsK_sound {d : Nat} {F : Nat → Nat} {lo cnt : Nat} {cs : List Cha
             Bool.rec (motive := fun _ => Bool) (hexRun 0 F (lo + cnt) L i j1 a)
               (Bool.rec (motive := fun _ => Bool) false (hexRun 0 F (lo + cnt) L (Nat.succ i) 0 0)
                 (Nat.beq a (F i))) (Nat.beq j1 0)) (Nat.blt c 128)) = true at h
-      simp only [strictB_hx] at h
+      simp only [KC.SurjK.Pf.strictB_m] at h
       cases e : Nat.blt (Char.toNat ch) 128 <;> rw [e] at h
       · exact absurd h Bool.false_ne_true
       · change hexRun 0 F (lo + cnt) L lo 1 _ = true at h
@@ -195,9 +191,6 @@ theorem hexRowsK_sound {d : Nat} {F : Nat → Nat} {lo cnt : Nat} {cs : List Cha
 theorem pw2_eq (w : Nat) : pw2 w = 2 ^ w := by
   change 1 <<< w = 2 ^ w
   rw [Nat.shiftLeft_eq, Nat.one_mul]
-
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
 
 theorem testBit_orN_fields (w : Nat) (f : Nat → Nat) : ∀ n, (∀ i < n, f i < 2 ^ w) →
     ∀ j t, t < w → (orN n fun i => Nat.shiftLeft (f i) (Nat.mul w i)).testBit (j * w + t) =
@@ -281,7 +274,7 @@ theorem vecMulN_eq (d M v : Nat) : vecMulN d (unpackP d M) v = vmF d M v := by
       rw [List.range_succ, List.foldl_append, ih (by omega), List.foldl_cons, List.foldl_nil,
         unpackP_get d M n (by omega)]
       change _ = Bool.rec (motive := fun _ => Nat) _ (Nat.xor (rowF d M n) _) (bit v n)
-      rw [bit_eq]
+      rw [KC.F2Mat.bit_eq_testBit]
       cases v.testBit n
       · rfl
       · exact Nat.xor_comm _ _
@@ -289,7 +282,7 @@ theorem vecMulN_eq (d M v : Nat) : vecMulN d (unpackP d M) v = vmF d M v := by
 
 theorem mulF_row (d A B i : Nat) (hi : i < d) : rowF d (mulF d A B) i = vmF d B (rowF d A i) := by
   unfold mulF
-  rw [strictN_eq', strictN_eq']
+  rw [Ord.strictN_eqO, Ord.strictN_eqO]
   exact fget_orN d d (fun i => vmF d B (rowF d A i)) (fun _ _ => vmF_lt _ _ _) i hi
 
 theorem mulRows_unpack (d A B : Nat) :
@@ -409,7 +402,7 @@ theorem ofBits_eq (d A j : Nat) :
       rw [List.range_succ, List.foldl_append, ih (by omega), List.foldl_cons, List.foldl_nil,
         unpackP_get d A n (by omega)]
       change _ = (Bool.rec (motive := fun _ => Nat) 0 1 (bit (rowF d A n) j)) <<< n ||| _
-      rw [bit_eq]
+      rw [KC.F2Mat.bit_eq_testBit]
       cases h : (rowF d A n).testBit j
       · simp only [Bool.false_eq_true, ite_false]
         rw [Nat.zero_shiftLeft, Nat.zero_or]
@@ -425,35 +418,13 @@ theorem trB_row (d A j : Nat) (hj : j < d) : rowF d (trB d A) j = colB d A j := 
 
 theorem polarK_sound {d z M : Nat} (h : Nat.beq (polarP d z) M = true) :
     polarRowsZ d z = unpackP d M := by
-  rw [← Nat.eq_of_beq_eq_true h, polarP, strictN_eq', polarRowsZ, triRows_eq]
+  rw [← Nat.eq_of_beq_eq_true h, polarP, Ord.strictN_eqO, polarRowsZ, triRows_eq]
   apply Array.ext (by simp [addRows, unpackP, transposeRows])
   intro j h1 h2
   have hj : j < d := by simpa [unpackP] using h2
   simp only [addRows, Array.getElem_zipWith, transposeRows, Array.getElem_ofFn, unpackP]
   rw [rowF_xor, trB_row d _ j hj, ← ofBits_eq]
   simp only [unpackP]
-
-theorem get!_data (x : ByteArray) (i : Nat) : x.get! i = x.data[i]! := by
-  cases x
-  rfl
-
-theorem get!_append_left (x y : ByteArray) (i : Nat) (h : i < x.size) :
-    (x ++ y).get! i = x.get! i := by
-  rw [get!_data, get!_data, ByteArray.data_append]
-  have ha : i < x.data.size := by simpa using h
-  rw [getElem!_pos (x.data ++ y.data) i (by simp; omega), getElem!_pos x.data i ha,
-    Array.getElem_append_left]
-
-theorem get!_append_right (x y : ByteArray) (i : Nat) : (x ++ y).get! (x.size + i) = y.get! i := by
-  rw [get!_data, get!_data, ByteArray.data_append, ← ByteArray.size_data]
-  generalize x.data = a
-  generalize y.data = b
-  by_cases hb : i < b.size
-  · rw [getElem!_pos (a ++ b) _ (by simp; omega), getElem!_pos b i hb, Array.getElem_append_right]
-    · congr 1
-      omega
-    · omega
-  · rw [getElem!_neg (a ++ b) _ (by simp; omega), getElem!_neg b i hb]
 
 theorem hexAt_append_left (x y : ByteArray) (o : Nat) :
     ∀ w, o + w ≤ x.size → hexAt (x ++ y) o w = hexAt x o w := by
@@ -463,7 +434,7 @@ theorem hexAt_append_left (x y : ByteArray) (o : Nat) :
   | succ w ih =>
     intro h
     simp only [hexAt]
-    rw [ih (by omega), get!_append_left _ _ _ (by omega)]
+    rw [ih (by omega), CFSG.KS.HexText.get!_append_left _ _ _ (by omega)]
 
 theorem hexAt_append_right (x y : ByteArray) (o : Nat) :
     ∀ w, hexAt (x ++ y) (x.size + o) w = hexAt y o w := by
@@ -472,7 +443,7 @@ theorem hexAt_append_right (x y : ByteArray) (o : Nat) :
   | zero => rfl
   | succ w ih =>
     simp only [hexAt]
-    rw [ih, Nat.add_assoc, get!_append_right]
+    rw [ih, Nat.add_assoc, CFSG.KS.HexText.get!_append_right]
 
 theorem toUTF8_append (s t : String) : (s ++ t).toUTF8 = s.toUTF8 ++ t.toUTF8 := by
   simp only [String.toUTF8_eq_toByteArray, String.toByteArray_append]
@@ -525,19 +496,6 @@ theorem rowsEqK_sound {d M : Nat} {L : List Nat} (h : rowsEqK d M L = true) :
     apply List.ext_getElem (by simp [unpackP]; omega)
     intro j h1 h2
     simp [unpackP]
-
-theorem parLt_of_forall {n chunks : Nat} {p : Nat → Bool} (h : ∀ i < n, p i = true) :
-    parLt n chunks p = true := by
-  unfold parLt
-  simp only [List.all_map, List.all_eq_true, Function.comp_apply]
-  intro c _
-  change allLt (n / chunks + 1) (fun k => !decide (c * (n / chunks + 1) + k < n) ||
-    p (c * (n / chunks + 1) + k)) = true
-  rw [CFSG.Monster.B.Co2.allLt_iff]
-  intro k _
-  by_cases hk : c * (n / chunks + 1) + k < n
-  · simp [h _ hk]
-  · simp [hk]
 
 theorem strictInc_of (l : List Nat) (h : ∀ i (hi : i + 1 < l.length), l[i] < l[i + 1]) :
     strictInc l = true := by
@@ -724,7 +682,7 @@ private theorem colB_bit (d A j t : Nat) :
   rw [orN_bit]
   constructor
   · rintro ⟨i, hi, h⟩
-    rw [bit_eq] at h
+    rw [KC.F2Mat.bit_eq_testBit] at h
     cases hb : (rowF d A i).testBit j <;> rw [hb] at h
     · change (0 <<< i).testBit t = true at h
       simp at h
@@ -741,7 +699,7 @@ private theorem colB_bit (d A j t : Nat) :
       exact ⟨hi, hb⟩
   · rintro ⟨ht, h⟩
     refine ⟨t, ht, ?_⟩
-    rw [bit_eq, h]
+    rw [KC.F2Mat.bit_eq_testBit, h]
     change (1 <<< t).testBit t = true
     rw [Nat.testBit_shiftLeft]
     simp
@@ -880,7 +838,7 @@ private theorem trP_row {d : Nat} (hd : 2 ≤ d) (A j : Nat) (hj : j < d) :
       ∃ i < d, ∃ k < d, p = d * k + i ∧ (rowF d A i).testBit k = true := by
     intro p
     unfold trP
-    rw [strictN_eq', strictN_eq', strictN_eq', strictN_eq', orN_bit]
+    rw [Ord.strictN_eqO, Ord.strictN_eqO, Ord.strictN_eqO, Ord.strictN_eqO, orN_bit]
     constructor
     · rintro ⟨i, hi, h⟩
       change (Nat.shiftLeft _ i).testBit p = true at h
@@ -915,8 +873,6 @@ private theorem trP_unpack {d : Nat} (hd : 2 ≤ d) (A : Nat) :
   simp only [transposeRows, Array.getElem_ofFn, unpackP]
   rw [trP_row hd A j hj, ← ofBits_eq]
   simp only [unpackP]
-
-private theorem xor_eqK (a b : Nat) : Nat.xor a b = a ^^^ b := rfl
 
 private theorem mterm_bit {d : Nat} (hd : 0 < d) (A B k p : Nat) :
     (Nat.land (Nat.mul (Nat.land (Nat.shiftRight A k) (repU d d)) (Nat.sub (pw2 d) 1))
@@ -969,8 +925,8 @@ private theorem mulP_row {d : Nat} (hd : 0 < d) (A B q : Nat) (hq : q < d) :
         rw [Nat.add_comm, Nat.add_mul_div_right _ _ hd, Nat.div_eq_of_lt ht, Nat.zero_add]
       have hmod : (q * d + t) % d = t := by
         rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt ht]
-      rw [xor_eqK, Nat.testBit_xor, ih (by omega) t ht]
-      rw [mterm_bit hd, hdiv, hmod, bit_eq, rowF_bit]
+      rw [raw_xor, Nat.testBit_xor, ih (by omega) t ht]
+      rw [mterm_bit hd, hdiv, hmod, KC.F2Mat.bit_eq_testBit, rowF_bit]
       have hK' : K < d := by omega
       simp only [hK', hq, decide_true, Bool.true_and]
       have e1 : d * q + K = q * d + K := by ring
@@ -978,7 +934,7 @@ private theorem mulP_row {d : Nat} (hd : 0 < d) (A B q : Nat) (hq : q < d) :
       cases A.testBit (q * d + K)
       · simp
       · change _ = (Nat.xor (rowF d B K) _).testBit t
-        rw [xor_eqK, Nat.testBit_xor, rowF_bit]
+        rw [raw_xor, Nat.testBit_xor, rowF_bit]
         simp only [ht, decide_true, Bool.true_and]
         have e2 : d * K + t = K * d + t := by ring
         rw [e2, Bool.xor_comm]
@@ -988,7 +944,7 @@ private theorem mulP_row {d : Nat} (hd : 0 < d) (A B q : Nat) (hq : q < d) :
   by_cases ht : t < d
   · simp only [ht, decide_true, Bool.true_and]
     unfold mulP
-    rw [strictN_eq', strictN_eq']
+    rw [Ord.strictN_eqO, Ord.strictN_eqO]
     exact key d le_rfl t ht
   · simp only [ht, decide_false, Bool.false_and]
     exact (Nat.testBit_lt_two_pow (lt_of_lt_of_le (vmF_lt d B _)
@@ -1002,11 +958,6 @@ private theorem mulP_unpack {d : Nat} (hd : 0 < d) (A B : Nat) :
   have hi : i < d := by simpa [unpackP] using h2
   simp only [unpackP, Array.getElem_ofFn]
   rw [mulF_row d A B i hi, mulP_row hd A B i hi]
-
-private theorem one_bit (k : Nat) : (1 : Nat).testBit k = decide (k = 0) := by
-  cases k with
-  | zero => simp
-  | succ j => simp [Nat.testBit_succ]
 
 private theorem diag_bit {d i j : Nat} (hi : i < d) (hj : j < d) :
     (repU (d + 1) d).testBit (i * d + j) = decide (j = i) := by
@@ -1052,15 +1003,6 @@ private theorem su_eq (d : Nat) :
     have : i < d := Finset.mem_range.1 hi
     exact Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by norm_num) (by omega))
 
-private theorem pow_sub_bit {d a t : Nat} (ha : a ≤ d) :
-    (2 ^ d - 2 ^ a).testBit t = (decide (a ≤ t) && decide (t < d)) := by
-  have e : 2 ^ d - 2 ^ a = (2 ^ (d - a) - 1) <<< a := by
-    rw [Nat.shiftLeft_eq, Nat.sub_mul, one_mul, ← Nat.pow_add, Nat.sub_add_cancel ha]
-  rw [e, Nat.testBit_shiftLeft, Nat.testBit_two_pow_sub_one]
-  apply Bool.eq_iff_iff.2
-  simp only [Bool.and_eq_true, decide_eq_true_eq, ge_iff_le]
-  omega
-
 private theorem canonP_row {d : Nat} (hd : 2 ≤ d) (C i : Nat) (hi : i < d) :
     rowF d (canonP d C) i =
       (((rowF d C i ^^^ colB d C i) >>> (i + 1)) <<< (i + 1)) ||| (rowF d C i &&& (1 <<< i)) := by
@@ -1069,11 +1011,11 @@ private theorem canonP_row {d : Nat} (hd : 2 ≤ d) (C i : Nat) (hi : i < d) :
   intro j
   rw [rowF_bit]
   unfold canonP diagP
-  rw [strictN_eq', strictN_eq', su_eq]
+  rw [Ord.strictN_eqO, Ord.strictN_eqO, su_eq]
   change (decide (j < d) && ((((C ^^^ trP d C) &&& pk d (fun i => 2 ^ d - 2 ^ (i + 1)) d) |||
     (C &&& repU (d + 1) d)).testBit (i * d + j))) = _
   simp only [Nat.testBit_or, Nat.testBit_and, Nat.testBit_xor, Nat.testBit_shiftLeft,
-    Nat.testBit_shiftRight, one_bit]
+    Nat.testBit_shiftRight, testBit_one']
   by_cases hj : j < d
   · have hdiv : (i * d + j) / d = i := by
       rw [Nat.add_comm, Nat.add_mul_div_right _ _ hd0, Nat.div_eq_of_lt hj, Nat.zero_add]
@@ -1156,7 +1098,7 @@ private theorem tsK_spec {d : Nat} : ∀ (Ts TTs : List Nat), tsK d Ts TTs = tru
   | _ :: _, [], h, _, _ => absurd h Bool.false_ne_true
   | t :: ts, u :: us, h, i, hi => by
     change Bool.rec (motive := fun _ => Bool) false (tsK d ts us) (Nat.beq (trP d t) u) = true at h
-    obtain ⟨h1, h2⟩ := bAnd_hx h
+    obtain ⟨h1, h2⟩ := Pf.band_t h
     cases i with
     | zero => exact (Nat.eq_of_beq_eq_true h1).symm
     | succ i => exact tsK_spec ts us h2 i (by simpa using hi)
@@ -1200,7 +1142,7 @@ private theorem prodK_run {d : Nat} (Ts : List Nat) : ∀ (ws : List Nat) (acc :
   | [], _ => rfl
   | x :: ws, acc => by
     change unpackP d (strictN (mulF d acc (getNK Ts x)) _) = _
-    rw [strictN_eq', prodK_run Ts ws, List.foldl_cons, mats_mul, mulRows_unpack]
+    rw [Ord.strictN_eqO, prodK_run Ts ws, List.foldl_cons, mats_mul, mulRows_unpack]
 
 private theorem addRows_unpack (d X Y : Nat) :
     addRows (unpackP d X) (unpackP d Y) = unpackP d (Nat.xor X Y) := by
@@ -1255,7 +1197,7 @@ private theorem projK_unpack {d v k : Nat} (hk : k < d) : projRows d v k = unpac
   intro i h1 h2
   have hi : i < d := by simpa [unpackP] using h2
   simp only [projRows, unpackP, Array.getElem_ofFn]
-  rw [rowF, projK, fget_orN d d _ hf i hi, bit_eq]
+  rw [rowF, projK, fget_orN d d _ hf i hi, KC.F2Mat.bit_eq_testBit]
   cases v.testBit i <;> rfl
 
 private theorem mulVecRows_unpack {d : Nat} (hd : 2 ≤ d) (M v : Nat) :
@@ -1274,9 +1216,9 @@ private theorem spinK_spec {d nm : Nat} {TTs : List Nat} {PS : Nat} :
       (Bool.rec (motive := fun _ => Bool) false (spinK d nm TTs PS tr (Nat.succ i))
         (Nat.beq (rowF d PS (Nat.succ i)) (mvK d (getNK TTs r) (rowF d PS p))))
       (Nat.blt r nm)) (Nat.ble p i) = true at h
-    obtain ⟨h1, h⟩ := bAnd_hx h
-    obtain ⟨h2, h⟩ := bAnd_hx h
-    obtain ⟨h3, h4⟩ := bAnd_hx h
+    obtain ⟨h1, h⟩ := Pf.band_t h
+    obtain ⟨h2, h⟩ := Pf.band_t h
+    obtain ⟨h3, h4⟩ := Pf.band_t h
     obtain ⟨a, b⟩ := spinK_spec tr (i + 1) h4
     refine ⟨by simp; omega, fun t ht => ?_⟩
     cases t with
@@ -1313,7 +1255,7 @@ private theorem spin_foldl {d nm : Nat} (hd : 2 ≤ d) {Ts TTs : List Nat} {PS :
         (Bool.rec (motive := fun _ => Bool) false (spinK d nm TTs PS tr (Nat.succ i))
           (Nat.beq (rowF d PS (Nat.succ i)) (mvK d (getNK TTs r) (rowF d PS p))))
         (Nat.blt r nm)) (Nat.ble p i) = true at h
-      exact (bAnd_hx (bAnd_hx (bAnd_hx h).2).2).2
+      exact (Pf.band_t (Pf.band_t (Pf.band_t h).2).2).2
     rw [List.foldl_cons]
     refine spin_foldl hd hlen hts tr (i + 1) _ h' (by simp [hS]) (fun j hj' => ?_)
     have hpush : (mulVecRows d (Ts.toArray.map (unpackP d))[r]! S[p]!) = rowF d PS (i + 1) := by
@@ -1334,16 +1276,16 @@ theorem sepK_sound {d nm : Nat} {Ts TTs : List Nat} {terms : List (List Nat)}
       CFSG.Sporadic.Schreier.PairF2.spinVecs d (Ts.toArray.map (unpackP d)) v tree =
         unpackP d PS := by
   unfold sepK at h
-  obtain ⟨hlen, h⟩ := bAnd_hx h
-  obtain ⟨hts, h⟩ := bAnd_hx h
-  obtain ⟨hk, h⟩ := bAnd_hx h
-  obtain ⟨hvk, h⟩ := bAnd_hx h
-  obtain ⟨hK, h⟩ := bAnd_hx h
-  obtain ⟨hKT, h⟩ := bAnd_hx h
-  obtain ⟨hmv, h⟩ := bAnd_hx h
-  obtain ⟨hP, h⟩ := bAnd_hx h
-  obtain ⟨hS0, h⟩ := bAnd_hx h
-  obtain ⟨hsp, hX⟩ := bAnd_hx h
+  obtain ⟨hlen, h⟩ := Pf.band_t h
+  obtain ⟨hts, h⟩ := Pf.band_t h
+  obtain ⟨hk, h⟩ := Pf.band_t h
+  obtain ⟨hvk, h⟩ := Pf.band_t h
+  obtain ⟨hK, h⟩ := Pf.band_t h
+  obtain ⟨hKT, h⟩ := Pf.band_t h
+  obtain ⟨hmv, h⟩ := Pf.band_t h
+  obtain ⟨hP, h⟩ := Pf.band_t h
+  obtain ⟨hS0, h⟩ := Pf.band_t h
+  obtain ⟨hsp, hX⟩ := Pf.band_t h
   have hlen : Ts.length = nm := by rw [← lenNK_eq]; exact Nat.eq_of_beq_eq_true hlen
   have hts := tsK_spec Ts TTs hts
   have hk : k < d := Nat.blt_eq.mp hk
@@ -1363,7 +1305,7 @@ theorem sepK_sound {d nm : Nat} {Ts TTs : List Nat} {terms : List (List Nat)}
   unfold sepF2OK
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq]
   refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hk, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
-  · rw [← bit_eq]
+  · rw [← KC.F2Mat.bit_eq_testBit]
     exact hvk
   · rw [Array.all_eq_true]
     intro i hi
@@ -1401,12 +1343,6 @@ theorem sepK_one_counterexample :
       combK 1 [1] [[0]] = 1 ∧ mulVecRows 1 (unpackP 1 1) 1 = 1 := by
   decide +kernel
 
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem bAnd_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
 theorem formB_sound {d w m A1 A1T A2 A2T P0 P1 : Nat} {F : Nat → Nat} {r : Nat} (hd : 2 ≤ d)
     (hT1 : Nat.beq (trP d A1) A1T = true) (hT2 : Nat.beq (trP d A2) A2T = true)
     (h : formB d w m A1 A1T A2 A2T P0 P1 F r = true) :
@@ -1414,7 +1350,7 @@ theorem formB_sound {d w m A1 A1T A2 A2T P0 P1 : Nat} {F : Nat → Nat} {r : Nat
       pullOKZ d (unpackP d A1) (F r) (F (CFSG.KC.Enum.pg w m P0 r)) = true ∧
       pullOKZ d (unpackP d A2) (F r) (F (CFSG.KC.Enum.pg w m P1 r)) = true := by
   unfold formB at h
-  rw [strictB_eq, bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [KC.SurjK.Pf.strictB_m, KC.C690.gcBA, KC.C690.gcBA, Bool.and_eq_true, Bool.and_eq_true] at h
   exact ⟨packK_sound h.1, pullK_sound hd hT1 h.2.1, pullK_sound hd hT2 h.2.2⟩
 
 end CFSG.KS.SporSch.PF2

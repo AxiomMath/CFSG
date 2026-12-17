@@ -64,7 +64,7 @@ theorem Ws_eq_W1s (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h09
           w * ((star d d.x₅ ^ n) * w⁻¹ * (star d d.x₅ ^ n)⁻¹) := by group
       rw [e]
       exact mul_mem hw (hWst _ hyK w⁻¹ (inv_mem hw))
-    · have hz0 : z0V hz ∈ Zzs d z₀ := mem_sup_right (mem_zpowers z₀)
+    · have hz0 : z0V hz ∈ Zzs d z₀ := Subgroup.mem_sup_right (mem_zpowers z₀)
       have h1 : (star d d.x₅ ^ n)⁻¹ (z0V hz) = z0V hz := by
         rw [← zpow_neg]
         exact star_x5_zpow_fixes_Zzs h49 hd hz h10 (-n) hz0

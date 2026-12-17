@@ -2,6 +2,13 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25Inn
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem22
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -25,13 +32,13 @@ theorem mem_pCoreOf_of_relIndex_two_pow {Y Z O : Subgroup G} (hZY : Z ≤ Y)
     refine ⟨m, Subtype.ext ?_⟩
     simp only [SubmonoidClass.mk_pow, OneMemClass.coe_one]
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hm, one_zpow]
-  obtain ⟨P, hP, hyP⟩ := A4.exists_isSylowTwoOf_ge (Subgroup.zpowers_le.mpr hy₀) hz
+  obtain ⟨P, hP, hyP⟩ := Loc442Q.exists_sylowTwo_ge (Subgroup.zpowers_le.mpr hy₀) hz
   have hOn : (O.subgroupOf Y).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hOY).mpr hYO
   have hOP : O ≤ P := A4.le_of_normal_of_isSylowTwoOf hP hOY hOn hO
   have hZP : Z ≤ Subgroup.normalizer (P : Set G) := by
     intro z hz'
-    refine mem_normalizer_of_forall_conj_mem_of_le fun p hp => ?_
+    refine od_mem_normalizer_of_conj_subset fun p hp => ?_
     have h1 : p * z * p⁻¹ * z⁻¹ ∈ O := hc z hz' p (hP.1 hp)
     have e : z * p * z⁻¹ = (p * z * p⁻¹ * z⁻¹)⁻¹ * p := by group
     rw [e]
@@ -59,7 +66,7 @@ theorem mem_pCoreOf_of_relIndex_two_pow {Y Z O : Subgroup G} (hZY : Z ≤ Y)
 theorem le_normalizer_of_sq_mem {I N : Subgroup G} (hNI : N ≤ I)
     (hsq : ∀ x ∈ I, x * x ∈ N) : I ≤ Subgroup.normalizer (N : Set G) := by
   intro g hg
-  refine mem_normalizer_of_forall_conj_mem_of_le fun x hx => ?_
+  refine od_mem_normalizer_of_conj_subset fun x hx => ?_
   have e : g * x * g⁻¹ = (g * x) * (g * x) * x⁻¹ * (g⁻¹ * g⁻¹) := by group
   rw [e]
   exact N.mul_mem (N.mul_mem (hsq _ (I.mul_mem hg (hNI hx))) (N.inv_mem hx))
@@ -72,7 +79,7 @@ theorem map_conj_sq_eq_of_ncard_two {X : Set (Subgroup G)} (hX : X.ncard = 2)
   set f : Subgroup G → Subgroup G := fun Y => Y.map (MulAut.conj g).toMonoidHom with hf
   have hinj : Function.Injective f := fun A B hAB =>
     Subgroup.map_injective (MulAut.conj g).injective hAB
-  rw [map_conj_mul_ch625]
+  rw [conj_map_mul]
   change f (f K) = K
   by_cases hne : f K = K
   · rw [hne, hne]
@@ -110,11 +117,11 @@ theorem pCoreOf_I_ne_bot :
   apply d.hyp.toHyp611Nat.ZS_ne_bot
   rw [eq_bot_iff, ← h0]
   have hZel : IsElemAbelian 2 (ch6ZS T L V) :=
-    B2F.isElemAbelian_mono inf_le_left d.hyp.toHyp611.isElemAbelian
+    Fan86.Sigma3.elem_mono inf_le_left d.hyp.toHyp611.isElemAbelian
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 ?_
-    (Subgroup.centralizer_le_normalizer _) (B2F.isPGroup_of_isElemAbelian hZel)
+    (Subgroup.centralizer_le_normalizer _) (G92.isPGroup_two_of_elem hZel)
   intro z hz
-  exact Subgroup.mem_centralizer_iff.mpr fun x hx => B2F.isElemAbelian_comm hZel hx hz
+  exact Subgroup.mem_centralizer_iff.mpr fun x hx => LocalAnalysis.RankThreeTheoremC.parity_comm hZel hx hz
 
 include hI in
 theorem I_le_normalizer_NIK :
@@ -133,9 +140,9 @@ theorem I_le_normalizer_NIK :
     have hperm : ∀ Y ∈ conjSubgroupsBy I K, Y.map (MulAut.conj x).toMonoidHom ∈
         conjSubgroupsBy I K := by
       rintro Y ⟨t, ht, rfl⟩
-      exact ⟨x * t, I.mul_mem hx ht, (map_conj_mul_ch625 K x t).symm⟩
+      exact ⟨x * t, I.mul_mem hx ht, (conj_map_mul K x t).symm⟩
     have hKX : K ∈ conjSubgroupsBy I K := ⟨1, I.one_mem, by ext y; simp⟩
-    exact mem_normalizer_of_map_conj_eq_ch625 (map_conj_sq_eq_of_ncard_two h2 hKX hperm)
+    exact mem_normalizer_of_map_conj_eq_self (map_conj_sq_eq_of_ncard_two h2 hKX hperm)
 
 include hI in
 theorem isSylowTwoOf_S1 :
@@ -203,8 +210,8 @@ theorem borel_le_M (kf1 : OutTwoNilpotentFact) (h23 : A23SQTKListFact) :
   have hidx : ∃ a : ℕ, (Y ⊓ K).relIndex Y = 2 ^ a := by
     have hYNK : Y ≤ Subgroup.normalizer (K : Set G) := hYX₀.trans hX₀NK
     have e1 : (Y ⊓ K).relIndex Y = K.relIndex (Y ⊔ K) := by
-      rw [Subgroup.inf_relIndex_left, A4.relIndex_sup_eq_of_le_normalizer' hYNK]
-    have e2 : K.relIndex (W ⊔ K) = K.relIndex W := A4.relIndex_sup_eq_of_le_normalizer' hWNK
+      rw [Subgroup.inf_relIndex_left, relIndex_sup_of_le_normalizer_ctl hYNK]
+    have e2 : K.relIndex (W ⊔ K) = K.relIndex W := relIndex_sup_of_le_normalizer_ctl hWNK
     have hle : Y ⊔ K ≤ W ⊔ K := sup_le (hYX₀.trans (sup_le (fun x hx =>
       Subgroup.mem_sup_right hx.1) le_sup_left)) le_sup_right
     have hd1 : K.relIndex (Y ⊔ K) ∣ K.relIndex (W ⊔ K) :=
@@ -223,7 +230,7 @@ theorem borel_le_M (kf1 : OutTwoNilpotentFact) (h23 : A23SQTKListFact) :
   have hC2 : IsPGroup 2 C := hSK2.to_sup_of_normal_right' hOY2 hSKO
   have hBC : B ≤ Subgroup.normalizer (C : Set G) := by
     intro x hx
-    refine mem_normalizer_sup_ch6 hx.2 ?_
+    refine mem_normalizer_sup_of_mem hx.2 ?_
     exact CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Y
       (hX₀Y (Subgroup.mem_sup_left hx))
   have hRC : R ≤ C := by
@@ -270,7 +277,7 @@ theorem borel_le_M (kf1 : OutTwoNilpotentFact) (h23 : A23SQTKListFact) :
     have hxI : x ∈ I := hx.1.2
     have hxNK : x ∈ Subgroup.normalizer (K : Set G) := hx.2
     have hxSK : x ∈ Subgroup.normalizer (SK : Set G) := hSKN x hx.1 hxNK
-    refine mem_normalizer_sup_ch6 ?_ (mem_normalizer_sup_ch6 ?_ ?_)
+    refine mem_normalizer_sup_of_mem ?_ (mem_normalizer_sup_of_mem ?_ ?_)
     · exact Subgroup.inf_normalizer_le_normalizer_inf
         ⟨hxNK, F1.mem_normalizer_normalizer hxSK⟩
     · exact (d.hyp.MV_le_normalizer_R hI.h432 hI.h6111 hI.h6119 d.l_mem d.l_not).1

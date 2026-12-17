@@ -13,23 +13,6 @@ open CFSG.Assembly Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.Co
 open CFSG.RankThree.PartOne.KCUnitaryModel (idGram)
 open CFSG.SectionRank.OddCover (diagHom coe_diagHom diagHom_injective det_diagHom)
 
-theorem UCoord.pow_le_card_sumZero (m p : ℕ) [NeZero p] :
-    p ^ m ≤ Nat.card ↥(sumZero (m + 1) p) := by
-  let G : (Fin m → ZMod p) → ↥(sumZero (m + 1) p) := fun v =>
-    ⟨fun k => Multiplicative.ofAdd ((Fin.cons (-∑ i, v i) v : Fin (m + 1) → ZMod p) k), by
-      show ∑ k, (Fin.cons (-∑ i, v i) v : Fin (m + 1) → ZMod p) k = 0
-      rw [Fin.sum_univ_succ, Fin.cons_zero]
-      simp only [Fin.cons_succ]
-      exact neg_add_cancel _⟩
-  have hG : Function.Injective G := by
-    intro v w hvw
-    funext i
-    have h1 := congrFun (congrArg Subtype.val hvw) i.succ
-    simp only [G, Fin.cons_succ] at h1
-    exact Multiplicative.ofAdd.injective h1
-  calc p ^ m = Nat.card (Fin m → ZMod p) := by rw [Nat.card_fun, Nat.card_fin, Nat.card_zmod]
-    _ ≤ Nat.card ↥(sumZero (m + 1) p) := Nat.card_le_card_of_injective G hG
-
 theorem pow_le_card_of_selfCent_unitarySC {K : Type} [Field K] [Finite K] {n d p : ℕ}
     (hK : Nat.card K = (2 ^ n) ^ 2) (hn : 1 ≤ n) (hp : p.Prime) (hpq : p ∣ 2 ^ n + 1)
     (hpd : ¬ p ∣ d) {E : Subgroup (LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)))}
@@ -111,7 +94,7 @@ theorem pow_le_card_of_selfCent_unitarySC {K : Type} [Field K] [Finite K] {n d p
     apply UModel.uvec_injective hu hord
     rw [h3, map_one]
   calc p ^ (m + 1 - 1) = p ^ m := by rw [Nat.add_sub_cancel]
-    _ ≤ Nat.card ↥(sumZero (m + 1) p) := UCoord.pow_le_card_sumZero m p
+    _ ≤ Nat.card ↥(sumZero (m + 1) p) := sumZero_pow_le_card m p
     _ ≤ Nat.card E := Nat.card_le_card_of_injective (fun f => (⟨τ f, hτE f⟩ : E))
         fun f g hfg => hτinj (congrArg Subtype.val hfg)
 
@@ -122,7 +105,7 @@ theorem ggTorusSCRank_unitary
     GGTorusSCRank p (d - 1) (LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ j)))
       (LargeEvenMatConjImage (LargeEvenProjMk _) (LargeEvenGUSet (Fin d) K (2 ^ j))) := by
   intro L' _ _ ψ hψ hker hperf A hA hAI hsc
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hj hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hj hpq
   have hdq : (d, 2 ^ j) ≠ (3, 2) := by
     intro h
     simp only [Prod.mk.injEq] at h
@@ -167,7 +150,7 @@ theorem largeEvenLabelAll_torusSCRank_unitary
     rw [ite_self]
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     rw [ite_eq_right (show ¬ (3 = 2) by decide), ite_eq_left rfl] at hQ ⊢
-    have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpn
+    have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpn
     refine recipeUnitary_torusSCRank hp hpn hn (by norm_num) (fun h4 => hp2 ?_) rfl hQ
     have h1 : p ∣ 2 ^ 2 := by norm_num; exact h4
     exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h1)

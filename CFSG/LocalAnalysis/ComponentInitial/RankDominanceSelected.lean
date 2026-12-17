@@ -9,6 +9,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.ThreeFactorConfiguration
 public import CFSG.LocalAnalysis.ComponentInitial.KProperSubgroup
 public import CFSG.LocalAnalysis.ComponentClassification.AssemblyBLocalB
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -40,7 +43,7 @@ theorem closure_pair_four {x y : X} (hx : orderOf x = 2) (hy : orderOf y = 2)
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hb
     exact ((Commute.zpow_zpow (show Commute x y from hxy) i j))
   have hle : Nat.card (closure ({x, y} : Set X)) ≤ 4 := by
-    have h := card_sup_mul_card_inf_of_commute hcomm
+    have h := card_sup_mul_card_inf_of_forall_commute hcomm
     rw [Nat.card_zpowers, Nat.card_zpowers, hx, hy] at h
     rw [hcl]
     have hpos : 0 < Nat.card ↥(zpowers x ⊓ zpowers y) := Nat.card_pos
@@ -111,7 +114,7 @@ theorem propagation (hC : ∀ {X Y : Type} [Group X] [Group Y], X ≃* Y → C Y
   have hJ' : CFSG.Assembly.IsComponentOf (J.subgroupOf H) (centralizer ({t'} : Set H)) := by
     rw [← isComponentOf_map_iff H.subtype_injective, map_centralizer_singleton_of_injective
       H.subtype_injective, Subgroup.range_subtype, Subgroup.map_subgroupOf_eq_of_le hJH]
-    exact isComponentOf_of_le hJt (le_inf hJH hJt.1) inf_le_right
+    exact Assembly.IsComponentOf.of_le_of_le hJt (le_inf hJH hJt.1) inf_le_right
   obtain ⟨-, M, hM, hcase⟩ := hpump H hKH hlocB t' ht' _ hJ'
   have hMG : CFSG.Assembly.IsComponentOf (M.map H.subtype) H := by
     have h := (isComponentOf_map_iff H.subtype_injective (Q := M) (K := ⊤)).2
@@ -198,7 +201,7 @@ theorem propagation (hC : ∀ {X Y : Type} [Group X] [Group Y], X ≃* Y → C Y
       have hTcard : Nat.card T = Nat.card S :=
         (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
       have hv : (Nat.card M).factorization 2 = (Nat.card (J.subgroupOf H)).factorization 2 := by
-        rw [hcardM, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+        rw [hcardM, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
           Nat.factorization_eq_zero_of_not_dvd
             (fun h => (Nat.not_even_iff_odd.2 hoddker) (even_iff_two_dvd.2 h)), add_zero]
       have hTsyl : Nat.card T = 2 ^ (Nat.card (J.subgroupOf H)).factorization 2 := by

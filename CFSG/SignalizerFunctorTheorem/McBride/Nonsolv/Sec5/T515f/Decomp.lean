@@ -3,6 +3,8 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515cd
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515f.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515f.Orbit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -29,11 +31,11 @@ theorem kOf_inf_centralizer_le_kOf
     exact Subgroup.mem_centralizer_iff.mpr fun b hb =>
       congrArg Subtype.val (mul_comm' (⟨b, hBA hb⟩ : A) ⟨a, ha⟩)
   have hAV : A ≤ Subgroup.normalizer ((G ⊓ Subgroup.centralizer (B : Set Γ) : Subgroup Γ) :
-      Set Γ) := fun a ha => mem_normalizer_inf (h.normalizes ha) (Subgroup.le_normalizer (hAC ha))
+      Set Γ) := fun a ha => mem_normalizer_inf_of_mem (h.normalizes ha) (Subgroup.le_normalizer (hAC ha))
   have hDV : G ⊓ Subgroup.centralizer (A : Set Γ) ≤ G ⊓ Subgroup.centralizer (B : Set Γ) :=
     inf_le_inf_left G (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hBA))
   have hX : IsDAInvariant A G (kOf (G ⊓ Subgroup.centralizer (B : Set Γ))) :=
-    ⟨(kOf_le _).trans inf_le_left, fun _ hd => le_normalizer_kOf _ (hDV hd),
+    ⟨(kOf_le _).trans inf_le_left, fun _ hd => Near.Thm41Aux.le_normalizer_kOf _ (hDV hd),
       le_normalizer_kOf_of_le_normalizer hAV⟩
   intro x hx
   obtain ⟨y, hy, z, hz, rfl⟩ := theorem_5_15_d h hX (kOf_kOf _) x hx
@@ -63,9 +65,9 @@ theorem lcal_inf_centralizer_eq
   · intro hY
     obtain ⟨-, -, hYs, hYnc⟩ := mem_lcal_iff.mp hY
     have hYU : Y ≤ kOf G ⊓ Subgroup.centralizer (B : Set Γ) :=
-      (L511.le_kOf_of_mem_lcal hY).trans hkV
+      (Near.Thm52Aux.le_kOf_of_mem_lcal hY).trans hkV
     have hYU' : Y ∈ lcal (kOf G ⊓ Subgroup.centralizer (B : Set Γ)) :=
-      L511.mem_lcal_of_le hY hYU hUV
+      T515ab.mem_lcal_mono hY hYU hUV
     obtain ⟨J, hJ, hYJ⟩ : ∃ J ∈ lcal G, ¬ Y ≤ outsideOrbit G B J := by
       by_contra hcon
       push Not at hcon
@@ -75,7 +77,7 @@ theorem lcal_inf_centralizer_eq
     rcases le_or_le_centralizer_of_mem_lcal hYU' hTU (normal_smear_subgroupOf hBG hsol hJ) with
       h1 | h2
     · refine ⟨J, hJ, ?_⟩
-      have := L511.mem_lcal_of_le hYU' h1 hTU
+      have := T515ab.mem_lcal_mono hYU' h1 hTU
       rw [lcal_smear_eq h hKA hBA hJ] at this
       exact this
     · exact absurd (le_outsideOrbit_of_le_centralizer_smear hBG hsol hJ hYU hYs hYnc h2) hYJ
@@ -85,8 +87,8 @@ theorem lcal_inf_centralizer_eq
     have hFT : CFSG.inSubgroup CFSG.generalizedFitting (smear J B) ≤ smear J B :=
       Subgroup.map_subtype_le _
     refine mem_lcal_iff.mpr ⟨hFT.trans (hTU.trans hUV), ?_, hs, hnc⟩
-    exact isSubnormal_subgroupOf_trans (hFT.trans hTU) hUV
-      (isSubnormal_subgroupOf_trans hFT hTU
+    exact fj_isSubnormal_subgroupOf_trans (hFT.trans hTU) hUV
+      (fj_isSubnormal_subgroupOf_trans hFT hTU
         (normal_inSubgroup_generalizedFitting (smear J B)).isSubnormal
         (normal_smear_subgroupOf hBG hsol hJ).isSubnormal)
       (normal_kOf_inf_centralizer_subgroupOf G B).isSubnormal

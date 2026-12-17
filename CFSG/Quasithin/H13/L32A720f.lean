@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.L32A720e
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -80,7 +83,7 @@ theorem u_le_l1 : fsuU T V ≤ l1 T L V := by
 omit hF in
 theorem n1_eq : pCoreOf 2 (l1 T L V) = l1 T L V ⊓ pCoreOf 2 (hz T V) := by
   obtain ⟨hL1K, -⟩ := lemma14_7_15_one E.h331 E.hThm E.h1222 E.h1332 E.h1334 E.S E.three
-  exact pCoreOf_eq_inf_pCoreOf ((hL1K.trans (oTwoUpper_le H)).trans E.le_hz)
+  exact S152Y.pCoreOf_eq_inf_of_normalizer ((hL1K.trans (oTwoUpper_le H)).trans E.le_hz)
     E.hz_le_normalizer_l1
 
 theorem inf_centralizer_n1 (h13314 : A6.Stmt13_3_14) :
@@ -142,7 +145,7 @@ theorem n1_le_p : pCoreOf 2 (l1 T L V) ≤ pCoreOf 2 (oTwoUpper (hz T V)) ∧
   subst hH
   obtain ⟨hL1K, -⟩ := lemma14_7_15_one E.h331 E.hThm E.h1222 E.h1332 E.h1334 E.S E.three
   refine ⟨?_, fun x hx => ?_⟩
-  · rw [hn1, pCoreOf_eq_inf_pCoreOf (oTwoUpper_le _) (le_normalizer_oTwoUpper _)]
+  · rw [hn1, S152Y.pCoreOf_eq_inf_of_normalizer (oTwoUpper_le _) (le_normalizer_oTwoUpper _)]
     exact inf_le_inf_right _ hL1K
   · rw [hn1]
     rw [Subgroup.mem_normalizer_iff]
@@ -168,7 +171,7 @@ theorem p_le_sup_n1 (h13314 : A6.Stmt13_3_14) :
     rw [E.n1_eq]
     exact inf_le_right
   intro x hx
-  have hxQ : x ∈ pCoreOf 2 (hz T V) := pCoreOf_oTwoUpper_le (hz T V) hx
+  have hxQ : x ∈ pCoreOf 2 (hz T V) := FixR.pCoreOf_oTwoUpper_le (hz T V) hx
   let f : ↥(conjClosure V (hz T V)) →* ↥(fsuV1 T V) :=
     { toFun := fun u => ⟨x * (u : G) * x⁻¹ * (u : G)⁻¹, hF.toHypF91.commutator_mem_V₁ hxQ u.2⟩
       map_one' := by ext; simp
@@ -222,7 +225,7 @@ theorem commutator_p_k_le (h13314 : A6.Stmt13_3_14) :
   obtain ⟨hL1K, -⟩ := lemma14_7_15_one E.h331 E.hThm E.h1222 E.h1332 E.h1334 E.S E.three
   have hPH : pCoreOf 2 (oTwoUpper (hz T V)) ≤ hz T V :=
     (pCoreOf_le 2 _).trans (oTwoUpper_le _)
-  have hPQ : pCoreOf 2 (oTwoUpper (hz T V)) ≤ pCoreOf 2 (hz T V) := pCoreOf_oTwoUpper_le _
+  have hPQ : pCoreOf 2 (oTwoUpper (hz T V)) ≤ pCoreOf 2 (hz T V) := FixR.pCoreOf_oTwoUpper_le _
   have hPn : hz T V ≤ Subgroup.normalizer (pCoreOf 2 (oTwoUpper (hz T V)) : Set G) :=
     (le_normalizer_oTwoUpper _).trans (normalizer_le_normalizer_pCoreOf 2 _)
   have hPeq : pCoreOf 2 (oTwoUpper (hz T V)) = pCoreOf 2 (l1 T L V) ⊔
@@ -248,7 +251,7 @@ theorem commutator_p_k_le (h13314 : A6.Stmt13_3_14) :
         intro y
         have h1 := Subgroup.mem_normalizer_iff.mp (hW₁n hxH) y
         have h2 := Subgroup.mem_normalizer_iff.mp
-          (mem_normalizer_sup_of (hW₂n hxH) (hN1n hxH)) y
+          (mem_normalizer_sup_of_mem (hW₂n hxH) (hN1n hxH)) y
         simp only [Subgroup.mem_inf]
         rw [h1, h2]
       rcases hirr _ (le_inf hW₂W₁ le_sup_left) inf_le_left hXn with hX | hX
@@ -292,7 +295,7 @@ theorem commutator_p_k_le (h13314 : A6.Stmt13_3_14) :
         exact inf_le_right
     have hA₀H : W₂ ⊔ pCoreOf 2 (l1 T L V) ≤ hz T V := sup_le (hW₂W₁.trans hW₁H) hN1H
     have hA₀n : hz T V ≤ Subgroup.normalizer ((W₂ ⊔ pCoreOf 2 (l1 T L V) : Subgroup G) : Set G) :=
-      fun x hx => mem_normalizer_sup_of (hW₂n hx) (hN1n hx)
+      fun x hx => mem_normalizer_sup_of_mem (hW₂n hx) (hN1n hx)
     have h1 : ⁅pCoreOf 2 (oTwoUpper (hz T V)), oTwoUpper (hz T V)⁆ ≤
         W₂ ⊔ pCoreOf 2 (l1 T L V) := by
       rw [hPeq]

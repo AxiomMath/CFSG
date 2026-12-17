@@ -157,52 +157,22 @@ theorem mem_suV_iff (hk : 4 ≤ k) {x : SUG k} :
     · rw [suHom_apply]
       rfl
 
-private theorem rckSUr_card : Nat.card SUF = 4 := by
-  rw [GaloisField.card 2 (2 * 1) (by norm_num)]
-  norm_num
-private theorem rckSUr_card_sq : Nat.card SUF = (2 ^ 1) ^ 2 := by
-  rw [rckSUr_card]; norm_num
-private theorem rckSUr_sigma_involutive : ∀ c : SUF, SUσ (SUσ c) = c :=
-  unitaryInvolution_involutive rckSUr_card_sq
-private theorem rckSUr_sigma_apply (c : SUF) : SUσ c = c ^ 2 := by
-  rw [SUσ, unitaryInvolution_apply]; norm_num
-private theorem rckSUr_neg_eq (x : SUF) : -x = x := by
-  have h2 : (2 : SUF) = 0 := CharP.cast_eq_zero SUF 2
-  have hxx : x + x = 0 := by rw [← two_mul, h2, zero_mul]
-  exact neg_eq_of_add_eq_zero_left hxx
-private theorem rckSUr_sI0_ne_sI1 (hk : 4 ≤ k) : sI0 hk ≠ sI1 hk := by
-  intro h; have hv := congrArg Fin.val h; simp [sI0, sI1] at hv
-private theorem rckSUr_sI0_ne_rev_sI0 (hk : 4 ≤ k) : sI0 hk ≠ Fin.rev (sI0 hk) := by
-  intro h; have hv := congrArg Fin.val h; simp [sI0, Fin.val_rev] at hv; omega
-private theorem rckSUr_sI1_ne_rev_sI1 (hk : 4 ≤ k) : sI1 hk ≠ Fin.rev (sI1 hk) := by
-  intro h; have hv := congrArg Fin.val h; simp [sI1, Fin.val_rev] at hv; omega
-private theorem rckSUr_sI0_ne_rev_sI1 (hk : 4 ≤ k) : sI0 hk ≠ Fin.rev (sI1 hk) := by
-  intro h; have hv := congrArg Fin.val h; simp [sI0, sI1, Fin.val_rev] at hv; omega
-private theorem rckSUr_sI1_ne_rev_sI0 (hk : 4 ≤ k) : sI1 hk ≠ Fin.rev (sI0 hk) := by
-  intro h; have hv := congrArg Fin.val h; simp [sI0, sI1, Fin.val_rev] at hv; omega
-private theorem rckSUr_rev_sI1_ne_sI1 (hk : 4 ≤ k) : Fin.rev (sI1 hk) ≠ sI1 hk :=
-  (rckSUr_sI1_ne_rev_sI1 hk).symm
-private theorem rckSUr_rev_sI1_ne_sI0 (hk : 4 ≤ k) : Fin.rev (sI1 hk) ≠ sI0 hk :=
-  fun h => rckSUr_sI0_ne_rev_sI1 hk h.symm
-private theorem rckSUr_rev_sI1_ne_rev_sI0 (hk : 4 ≤ k) :
-    Fin.rev (sI1 hk) ≠ Fin.rev (sI0 hk) :=
-  fun h => rckSUr_sI0_ne_sI1 hk (Fin.rev_injective h).symm
 private theorem rckSUr_rev_sI1_ne_rev_rev_sI1 (hk : 4 ≤ k) :
     Fin.rev (sI1 hk) ≠ Fin.rev (Fin.rev (sI1 hk)) := by
-  simpa only [Fin.rev_rev] using rckSUr_rev_sI1_ne_sI1 hk
-private theorem rckSUr_suOmega_ne_zero : suOmega ≠ 0 := by
+  simpa only [Fin.rev_rev] using su_rev_sI1_ne_sI1 hk
+public theorem rckSUr_suOmega_ne_zero : suOmega ≠ 0 := by
   intro h
   have hspec := suOmega_spec
   rw [h] at hspec
   norm_num at hspec
-private theorem rckSUr_suOmega_sq : suOmega ^ 2 = suOmega + 1 := by
+public theorem rckSUr_suOmega_sq : suOmega ^ 2 = suOmega + 1 := by
   have h := suOmega_spec
   have h2 : (2 : SUF) = 0 := CharP.cast_eq_zero SUF 2
   linear_combination h - (suOmega + 1) * h2
 private theorem rckSUr_pow_three (c : SUF) (hc : c ≠ 0) : c ^ 3 = 1 := by
   have : Fintype SUF := Fintype.ofFinite SUF
   have h := FiniteField.pow_card_sub_one_eq_one c hc
-  rwa [← Nat.card_eq_fintype_card, rckSUr_card] at h
+  rwa [← Nat.card_eq_fintype_card, su_card] at h
 private theorem rckSUr_inv_eq_sq (c : SUF) (hc : c ≠ 0) : c⁻¹ = c ^ 2 :=
   inv_eq_of_mul_eq_one_right (by
     rw [← pow_succ', show (2 : ℕ) + 1 = 3 by norm_num, rckSUr_pow_three c hc])
@@ -221,7 +191,7 @@ private noncomputable def rckSUr_corner (hk : 4 ≤ k) (x : SUF) :
 private theorem rckSUr_mat_neg_eq (M : Matrix (Fin k) (Fin k) SUF) : -M = M := by
   ext i j
   rw [Matrix.neg_apply]
-  exact rckSUr_neg_eq (M i j)
+  exact su_neg_eq (M i j)
 private theorem rckSUr_corner_eq_rootMatrix (hk : 4 ≤ k) (x : SUF) :
     rckSUr_corner hk x = rootMatrix SUσ (sI0 hk) (Fin.rev (sI1 hk)) x := by
   rw [rckSUr_corner, rootMatrix, Fin.rev_rev, sub_eq_add_neg, rckSUr_mat_neg_eq]
@@ -249,7 +219,7 @@ theorem exists_coe_eq_of_mem_suV (hk : 4 ≤ k) {w : SUG k} (hw : w ∈ suV hk) 
 private theorem rckSUr_suZ_eq_rootHom (hk : 4 ≤ k) (hσ : ∀ c : SUF, SUσ (SUσ c) = c)
     (x : SUF) (v : Fin 4 → ZMod 2) (hv0 : v 0 = 0) (hv3 : v 3 = 0)
     (hb : algebraMap (ZMod 2) SUF (v 1) + algebraMap (ZMod 2) SUF (v 2) * suOmega = x) :
-    suZ hk v = rootHom SUσ hσ (rckSUr_sI0_ne_rev_sI1 hk) (rckSUr_sI0_ne_rev_sI0 hk)
+    suZ hk v = rootHom SUσ hσ (su_sI0_ne_rev_sI1 hk) (su_sI0_ne_rev_sI0 hk)
       (rckSUr_rev_sI1_ne_rev_rev_sI1 hk) (Multiplicative.ofAdd x) := by
   apply Subtype.ext
   apply Units.ext
@@ -282,19 +252,19 @@ private theorem rckSUr_diag_conj (hk : 4 ≤ k) {c : SUF} (hc : c ≠ 0) :
   have hba : shortTorusFun SUσ (sI0 hk) (sI1 hk) c (sI0 hk) = c := shortTorusFun_left _ _ _
   have hbb : shortTorusFun SUσ (sI0 hk) (sI1 hk) c (Fin.rev (sI1 hk)) = SUσ c := by
     rw [shortTorusFun]
-    rw [ite_eq_right (rckSUr_rev_sI1_ne_sI0 hk), ite_eq_right (rckSUr_rev_sI1_ne_sI1 hk),
-      ite_eq_right (rckSUr_rev_sI1_ne_rev_sI0 hk), ite_eq_left rfl]
+    rw [ite_eq_right (su_rev_sI1_ne_sI0 hk), ite_eq_right (su_rev_sI1_ne_sI1 hk),
+      ite_eq_right (su_rev_sI1_ne_rev_sI0 hk), ite_eq_left rfl]
   have hcc : shortTorusFun SUσ (sI0 hk) (sI1 hk) c (Fin.rev (sI0 hk)) = (SUσ c)⁻¹ := by
     rw [shortTorusFun]
-    rw [ite_eq_right (rckSUr_sI0_ne_rev_sI0 hk).symm, ite_eq_right (rckSUr_sI1_ne_rev_sI0 hk).symm,
+    rw [ite_eq_right (su_sI0_ne_rev_sI0 hk).symm, ite_eq_right (su_sI1_ne_rev_sI0 hk).symm,
       ite_eq_left rfl]
   have hdd : shortTorusFun SUσ (sI0 hk) (sI1 hk) c (sI1 hk) = c⁻¹ :=
-    shortTorusFun_right (rckSUr_sI0_ne_sI1 hk) c
+    shortTorusFun_right (su_sI0_ne_sI1 hk) c
   have h1 : c * (1 : SUF) * (SUσ c)⁻¹ = c⁻¹ := by
-    simp only [rckSUr_sigma_apply]
+    simp only [su_sigma_apply]
     field_simp
   have h2 : c⁻¹ * (SUσ 1) * ((SUσ c)⁻¹)⁻¹ = SUσ c⁻¹ := by
-    simp only [rckSUr_sigma_apply, map_one, map_inv₀, inv_inv]
+    simp only [su_sigma_apply, map_one, map_inv₀, inv_inv]
     field_simp
     rw [rckSUr_pow_three c hc]
   rw [rckSUr_corner, rckSUr_corner]
@@ -302,14 +272,14 @@ private theorem rckSUr_diag_conj (hk : 4 ≤ k) {c : SUF} (hc : c ≠ 0) :
   rw [hdiag, rckSUr_diag_single_diag, rckSUr_diag_single_diag]
   rw [hba, hbb, hcc, hdd, h1, h2]
 private noncomputable def rckSUr_torus (hk : 4 ≤ k) (c : SUF) : SUG k :=
-  shortTorus SUσ rckSUr_sigma_involutive (rckSUr_sI0_ne_sI1 hk)
-    (rckSUr_sI0_ne_rev_sI0 hk) (rckSUr_sI1_ne_rev_sI1 hk) c
+  shortTorus SUσ su_sigma_involutive (su_sI0_ne_sI1 hk)
+    (su_sI0_ne_rev_sI0 hk) (su_sI1_ne_rev_sI1 hk) c
 private theorem rckSUr_torus_mat (hk : 4 ≤ k) {c : SUF} (hc : c ≠ 0) :
     mat SUσ k (rckSUr_torus hk c) =
       Matrix.diagonal (shortTorusFun SUσ (sI0 hk) (sI1 hk) c) := by
   rw [mat_apply, rckSUr_torus]
-  exact coe_shortTorus SUσ rckSUr_sigma_involutive (rckSUr_sI0_ne_sI1 hk)
-    (rckSUr_sI0_ne_rev_sI0 hk) (rckSUr_sI1_ne_rev_sI1 hk) (rckSUr_sI1_ne_rev_sI0 hk) hc
+  exact coe_shortTorus SUσ su_sigma_involutive (su_sI0_ne_sI1 hk)
+    (su_sI0_ne_rev_sI0 hk) (su_sI1_ne_rev_sI1 hk) (su_sI1_ne_rev_sI0 hk) hc
 private theorem rckSUr_torus_inv_mat (hk : 4 ≤ k) {c : SUF} (hc : c ≠ 0) :
     mat SUσ k (rckSUr_torus hk c)⁻¹ =
       Matrix.diagonal (fun s => (shortTorusFun SUσ (sI0 hk) (sI1 hk) c s)⁻¹) :=
@@ -420,9 +390,9 @@ private theorem rckSUr_toStd_beta (hk : 4 ≤ k) :
 private theorem rckSUr_beta_mem_roots (hk : 4 ≤ k) :
     rckSUr_beta hk ∈ roots (isFiniteType_cartan k) (divisible k) := by
   rw [roots_eq]
-  refine Or.inl ⟨sI0 hk, Fin.rev (sI1 hk), rckSUr_sI0_ne_rev_sI1 hk,
-    rckSUr_sI0_ne_rev_sI0 hk, rckSUr_rev_sI1_ne_rev_rev_sI1 hk,
-    rckSUr_rev_sI1_ne_rev_sI0 hk, ?_⟩
+  refine Or.inl ⟨sI0 hk, Fin.rev (sI1 hk), su_sI0_ne_rev_sI1 hk,
+    su_sI0_ne_rev_sI0 hk, rckSUr_rev_sI1_ne_rev_rev_sI1 hk,
+    su_rev_sI1_ne_rev_sI0 hk, ?_⟩
   exact rckSUr_toStd_beta hk
 theorem rckSU_shortRoot (hk : 4 ≤ k) (hF : Nat.card SUF = (2 ^ 1) ^ 2) :
     ∃ β : Fin (Unitary.rootDatum (F := SUF) (p := 2) (f := 1) hF k).rank → ℤ,
@@ -480,14 +450,32 @@ theorem rckSU_shortRoot (hk : 4 ≤ k) (hF : Nat.card SUF = (2 ^ 1) ^ 2) :
     · have hx1 := rckSUr_suZ_eq_rootHom hk (unitaryInvolution_involutive hF) 1
         ![0, 1, 0, 0] (by simp) (by simp) (by simp)
       rw [hx1]
-      exact rootHom_mem (unitaryInvolution_involutive hF) (rckSUr_sI0_ne_rev_sI1 hk)
-        (rckSUr_sI0_ne_rev_sI0 hk) (rckSUr_rev_sI1_ne_rev_rev_sI1 hk) (rckSUr_rev_sI1_ne_rev_sI0 hk)
+      exact rootHom_mem (unitaryInvolution_involutive hF) (su_sI0_ne_rev_sI1 hk)
+        (su_sI0_ne_rev_sI0 hk) (rckSUr_rev_sI1_ne_rev_rev_sI1 hk) (su_rev_sI1_ne_rev_sI0 hk)
         hβstd.symm (Multiplicative.ofAdd 1)
     · have hx1 := rckSUr_suZ_eq_rootHom hk (unitaryInvolution_involutive hF) suOmega
         ![0, 0, 1, 0] (by simp) (by simp) (by simp)
       rw [hx1]
-      exact rootHom_mem (unitaryInvolution_involutive hF) (rckSUr_sI0_ne_rev_sI1 hk)
-        (rckSUr_sI0_ne_rev_sI0 hk) (rckSUr_rev_sI1_ne_rev_rev_sI1 hk) (rckSUr_rev_sI1_ne_rev_sI0 hk)
+      exact rootHom_mem (unitaryInvolution_involutive hF) (su_sI0_ne_rev_sI1 hk)
+        (su_sI0_ne_rev_sI0 hk) (rckSUr_rev_sI1_ne_rev_rev_sI1 hk) (su_rev_sI1_ne_rev_sI0 hk)
         hβstd.symm (Multiplicative.ofAdd suOmega)
   exact ⟨β, hβmem, hβnl, h2β, hV⟩
 end CFSG.StandardType.RCKK1IIISU
+
+end
+
+namespace CFSG.StandardType.RCKC1
+open Matrix
+open CFSG.LieType.Universal.Unitary
+open CFSG.StandardType.RCKK1IIISU
+variable {k : ℕ}
+
+public theorem rckSU_suR_sq (hk : 4 ≤ k) : suR hk ^ 2 = 1 := by
+  rw [suR, sq, suZ_add]
+  change suZ hk (s5R + s5R) = 1
+  have hv : s5R + s5R = 0 := by
+    funext i
+    exact CharTwo.add_self_eq_zero (s5R i)
+  rw [hv, suZ_zero]
+
+end CFSG.StandardType.RCKC1

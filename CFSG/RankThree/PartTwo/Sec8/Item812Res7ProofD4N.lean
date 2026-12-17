@@ -8,6 +8,9 @@ import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 import CFSG.RankThree.PartTwo.Sec8.Item812Res7ProofJCent
 public import CFSG.RankThree.PartTwo.KFacts.K71TrialityFix
 public import CFSG.RankThree.PartTwo.Sec8.Item86ResProofOmega
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -20,20 +23,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 namespace Item812Res7
 
 section Tools
-
-theorem conj_injective_of_center_trivial {M : Type*} [Group M]
-    (hZ : Subgroup.center M = ⊥) : Function.Injective (MulAut.conj : M →* MulAut M) := by
-  rw [injective_iff_map_eq_one]
-  intro u hu
-  have hmem : u ∈ Subgroup.center M := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 : MulAut.conj u g = g := by rw [hu]; rfl
-    rw [MulAut.conj_apply] at h1
-    calc g * u = u * g * u⁻¹ * u := by rw [h1]
-      _ = u * g := by group
-  rw [hZ] at hmem
-  exact Subgroup.mem_bot.mp hmem
 
 theorem exists_odd_pow_two_power {M N : Type*} [Group M] [Group N] [Finite M] (f : M →* N)
     (x : M) (hx : orderOf (f x) = 2) :
@@ -61,7 +50,7 @@ theorem exists_shift_eq_conj {M : Type*} [Group M] {τ γ : MulAut M} {y w g : M
     ∃ ε : ℤ, (ε = 1 ∨ ε = -1) ∧
       τ * MulAut.conj w ^ ε = MulAut.conj g⁻¹ * γ * MulAut.conj g := by
   have hτg : τ * MulAut.conj g⁻¹ = MulAut.conj g⁻¹ * τ := by
-    have h1 := KFacts.mul_mulAutConj_mul_inv τ g⁻¹
+    have h1 := Fischer.mul_conj_mul_inv τ g⁻¹
     rw [map_inv τ g, hg] at h1
     calc τ * MulAut.conj g⁻¹ = τ * MulAut.conj g⁻¹ * τ⁻¹ * τ := by
           rw [inv_mul_cancel_right]
@@ -80,12 +69,6 @@ theorem exists_shift_eq_conj {M : Type*} [Group M] {τ γ : MulAut M} {y w g : M
     rw [zpow_one, hw]
     exact key
 
-theorem apply_eq_of_commute_conj {M : Type*} [Group M]
-    (hinj : Function.Injective (MulAut.conj : M →* MulAut M)) {τ : MulAut M} {w : M}
-    (h : τ * MulAut.conj w = MulAut.conj w * τ) : τ w = w := by
-  apply hinj
-  rw [← KFacts.mul_mulAutConj_mul_inv τ w, h, mul_inv_cancel_right]
-
 theorem exists_involution_of_two_element {M : Type*} [Group M] {τ : MulAut M} {w s : M} {e : ℕ}
     (hse : s ^ 2 ^ e = 1) (hs1 : s ≠ 1) (hτs : τ s = s) (hws : MulAut.conj w s = s) :
     ∃ v : M, v ≠ 1 ∧ v ^ 2 = 1 ∧ τ v = v ∧ v * w = w * v := by
@@ -101,23 +84,6 @@ theorem exists_involution_of_two_element {M : Type*} [Group M] {τ : MulAut M} {
     exact pow_orderOf_eq_one _
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem eq_sup_of_imageModTheta_eq_top {L K : Subgroup G} (hKL : K ≤ L)
-    (h : imageModTheta L K = ⊤) : L = K ⊔ inSubgroup (aschbacherSolvableCore 3) L := by
-  apply le_antisymm
-  · intro x hx
-    have hmem : QuotientGroup.mk' (aschbacherSolvableCore 3 L) (⟨x, hx⟩ : L) ∈
-        imageModTheta L K := by
-      rw [h]
-      exact Subgroup.mem_top _
-    obtain ⟨k, hk, hkx⟩ := hmem
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply] at hkx
-    have h1 : k⁻¹ * ⟨x, hx⟩ ∈ aschbacherSolvableCore 3 L := QuotientGroup.eq.mp hkx
-    have e : x = (k : G) * ((k⁻¹ * ⟨x, hx⟩ : L) : G) := by simp
-    rw [e]
-    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.mp hk))
-      (Subgroup.mem_sup_right ⟨_, h1, rfl⟩)
-  · exact sup_le hKL (Subgroup.map_subtype_le _)
 
 theorem inducedAutHom_apply_of_commute {L : Subgroup G} {M : Type*} [Group M]
     (e : L ⧸ aschbacherSolvableCore 3 L ≃* M) {z : G} (hz : z ∈ Subgroup.normalizer (L : Set G))
@@ -196,7 +162,7 @@ theorem ne_one_of_partner {A : Subgroup G} {c : G} {L : Subgroup G} {a d : G} {n
       hbar]
     exact inSubgroup_perfectResidual_of_isPerfect (Group.IsPerfect.top_iff.mpr hqX.1)
   set Kb := inSubgroup perfectResidual (X ⊓ Subgroup.centralizer ({c} : Set G)) with hKb
-  have hKbX : Kb ≤ X := (Item87Proof.residual_le _).trans inf_le_left
+  have hKbX : Kb ≤ X := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hQ : IsQuasisimple (imageModTheta X Kb) :=
     LocalCores.isQuasisimple_of_mulEquiv
       ((MulEquiv.subgroupCongr himg).trans Subgroup.topEquiv).symm hqX
@@ -206,7 +172,7 @@ theorem ne_one_of_partner {A : Subgroup G} {c : G} {L : Subgroup G} {a d : G} {n
   have hLc : L ≤ Subgroup.centralizer ({c} : Set G) :=
     (PartOne.mem_thetaComponentsAt_iff.mp h.mem_thetaComponentsAt).1
   have hKeL : inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) ≤ L :=
-    (Item87Proof.residual_le _).trans inf_le_left
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hKeKb : inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) ≤ Kb :=
     KFacts.le_inSubgroup_perfectResidual (Item87Proof.isPerfect_residual _)
       (le_inf hrel.2.2.2.1 (hKeL.trans hLc))
@@ -231,7 +197,7 @@ theorem exists_two_element_of_partner (hO : KF84OuterL2) (hR : KF84FieldReeStd)
   have hKdX : Kd ≤ X := by
     have h1 := hrel.2.2.2.1
     rwa [hLb] at h1
-  have hKdL : Kd ≤ L := (Item87Proof.residual_le _).trans inf_le_left
+  have hKdL : Kd ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hLc : L ≤ Subgroup.centralizer ({c} : Set G) :=
     (PartOne.mem_thetaComponentsAt_iff.mp h.mem_thetaComponentsAt).1
   have ha3 : a ^ 3 = 1 := h.mem_partTwoF.1.2 a h.a_mem
@@ -267,7 +233,7 @@ theorem exists_two_element_of_partner (hO : KF84OuterL2) (hR : KF84FieldReeStd)
         (((aschbacherSolvableCore 3 X).map X.subtype : Subgroup G) : Set G) := fun z hz =>
       normalizer_le_normalizer_theta X (Subgroup.le_normalizer (hKdX hz))
     obtain ⟨u, hu, hue⟩ := Sec15.inf_le_map_aschbacherSolvableCore hKdN (isSolvable_theta X)
-      (not_three_dvd_card_theta X) ⟨hθ, (t ^ k).2⟩
+      (Sec16.Proof1617.not_three_dvd_card_thetaG X) ⟨hθ, (t ^ k).2⟩
     have hut : u = t ^ k := Subtype.ext hue
     have h2' : QuotientGroup.mk' (aschbacherSolvableCore 3 Kd) (t ^ k) = 1 := by
       rw [← hut]
@@ -353,7 +319,7 @@ theorem pair86D4_general (h45 : Sec4.Item4_5) (h418 : Item418Theta) (hO : KF84Ou
   have hcN : c ∈ Subgroup.normalizer (X : Set G) := hAN h.mem_A
   have hc3 : c ^ 3 = 1 := h3 c h.mem_A
   obtain ⟨hm1, K, _, _, σ, hK, hσ, ⟨E⟩⟩ := Item812Res7.exists_trialityD4_model hXm
-  have hinj := Item812Res7.conj_injective_of_center_trivial
+  have hinj := conj_injective_of_center_bot
     (exceptional_fixed_center_trivial TwistTag.D4 K σ)
   have hτ3 : inducedAutHom X E ⟨a, haN⟩ ^ 3 = 1 := inducedAutHom_pow_eq_one X E haN (h3 a h.a_mem)
   have haout : InducesOuterTheta a X := by
@@ -415,7 +381,7 @@ theorem pair86D4_general (h45 : Sec4.Item4_5) (h418 : Item418Theta) (hO : KF84Ou
   generalize E (QuotientGroup.mk' (aschbacherSolvableCore 3 X) u) = s at hτs hws hse hs1
   obtain ⟨v, hv1, hv2, hτv, hvw⟩ := Item812Res7.exists_involution_of_two_element hse hs1 hτs hws
   rcases Item812Res7.isStdGraphFieldConj_or_shift hS hK hσ hτ3 hτin (orderOf_eq_prime hw3 hw1)
-    (Item812Res7.apply_eq_of_commute_conj hinj hττc) hv1 hv2 hτv hvw with hstd | ⟨ε, hε, hstd⟩
+    (apply_eq_of_commute hinj hττc) hv1 hv2 hτv hvw with hstd | ⟨ε, hε, hstd⟩
   · left
     refine hclass a haN ?_
     rw [hτdef]

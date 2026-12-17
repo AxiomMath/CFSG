@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.MS93.S45B12
 public import CFSG.Quasithin.MS93.S45Q4PD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -55,7 +58,7 @@ theorem burnsideC134w_inf_centralizer_ltil_le_zloc (c : Ctx M T L φ) (h14 : MS1
   have hxW : x ∈ whv h (p (k + 34)) (p (k + 34 + 2)) := by
     refine mem_of_forall_commutator_eq_one h₁t h₂t hinf3 ?_ hLs hLt (hF7 hxV) hxl
     refine sup_le ?_ hWhs
-    exact (Subgroup.le_normalizer_iff_commutator_le_left.mp (le_normalizer_sup
+    exact (Subgroup.le_normalizer_iff_commutator_le_left.mp (A1a.le_normalizer_sup
       (S4A.le_normalizer_conjCl _ _) (S4A.le_normalizer_conjCl _ _))).trans
       ((le_sup_left.trans hXQ).trans (qv_le_stab _ _))
   have hxVh : x ∈ Vcirc h.le L (p (k + 34)) ⊔ ZM _ (p (k + 34)) :=
@@ -93,7 +96,7 @@ theorem burnsideC134w_center_le_uloc_sup (c : Ctx M T L φ) (h14 : MS14AS) (hSQ 
     exact Subgroup.commutator_mono (hUZ.trans hZQ) le_rfl
   have hle : centerOf ⁅Qv (puAmalgam h.le) (p a), Ltil h.le L (p a)⁆ ≤
       ⁅Qv (puAmalgam h.le) (p a), Ltil h.le L (p a)⁆ ⊓ ZM _ (p a) := le_inf inf_le_left hZ
-  rw [zm_eq_uloc_sup_zloc h c.full hα, inf_comm, sup_inf_eq_of_le hUV hUn] at hle
+  rw [zm_eq_uloc_sup_zloc h c.full hα, inf_comm, sup_inf_eq_of_le' hUV hUn] at hle
   exact hle
 
 theorem burnsideC134w_case13W_vertex (c : Ctx M T L φ) (h14 : MS14AS) (hSQ : SQTKQuot)
@@ -159,7 +162,7 @@ theorem burnsideC134w_case13W_vertex (c : Ctx M T L φ) (h14 : MS14AS) (hSQ : SQ
   have hKL : stab (puAmalgam h.le) (p (k + 34)) ≤ Subgroup.normalizer (Lt : Set _) :=
     stab_le_normalizer_ltil h _
   have hKV : stab (puAmalgam h.le) (p (k + 34)) ≤ Subgroup.normalizer (V : Set _) :=
-    le_normalizer_commutator hKQ hKL
+    CFSG.le_normalizer_commutator_of hKQ hKL
   have hVQ : V ≤ Qα := Subgroup.le_normalizer_iff_commutator_le_left.mp (hLs.trans hKQ)
   have hKU : stab (puAmalgam h.le) (p (k + 34)) ≤ Subgroup.normalizer (U : Set _) := hψ.1
   have hKZ : stab (puAmalgam h.le) (p (k + 34)) ≤ Subgroup.normalizer (Z : Set _) :=
@@ -167,7 +170,7 @@ theorem burnsideC134w_case13W_vertex (c : Ctx M T L φ) (h14 : MS14AS) (hSQ : SQ
   have hKVc : stab (puAmalgam h.le) (p (k + 34)) ≤ Subgroup.normalizer (Vc : Set _) :=
     c.stab_le_normalizer_vcirc _
   have hKVh : stab (puAmalgam h.le) (p (k + 34)) ≤ Subgroup.normalizer (Vh : Set _) :=
-    le_normalizer_sup hKVc hKZ
+    A1a.le_normalizer_sup hKVc hKZ
   have hKWh : stab (puAmalgam h.le) (p (k + 34)) ≤ Subgroup.normalizer (Wh : Set _) :=
     S4A.le_normalizer_conjCl _ _
   have hZQ : Z ≤ Qα := zm_le_qv_of_dist_lt _ hα (by simp [c.b8])
@@ -226,18 +229,18 @@ theorem burnsideC134w_case13W_vertex (c : Ctx M T L φ) (h14 : MS14AS) (hSQ : SQ
   have hX₁s : X₁ ≤ stab (puAmalgam h.le) (p (k + 34)) := hX₁Q.trans hQs
   have hX₂s : X₂ ≤ stab (puAmalgam h.le) (p (k + 34)) := hX₂Q.trans hQs
   have hX₁'X₁ : X₁' ≤ X₁ := sup_le (Subgroup.le_normalizer_iff_commutator_le_left.mp
-    (le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKWh)) le_sup_right
+    (A1a.le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKWh)) le_sup_right
   have hX₂'X₂ : X₂' ≤ X₂ := sup_le (Subgroup.le_normalizer_iff_commutator_le_left.mp
-    (le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKWh)) le_sup_right
+    (A1a.le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKWh)) le_sup_right
   have hL3 : IsSumOfNaturalModulesVia (stab (puAmalgam h.le) (p (k + 34))) (X₁' ⊔ X₂') Wh ψ
       false 2 :=
-    S46.isSumOfNaturalModulesVia_two h₁t h₂t (le_normalizer_sup h₁t.1 h₂t.1)
+    S46.isSumOfNaturalModulesVia_two h₁t h₂t (A1a.le_normalizer_sup h₁t.1 h₂t.1)
       ((sup_le (hX₁'X₁.trans hX₁s) (hX₂'X₂.trans hX₂s)).trans h₁t.1)
       ((sup_le (hX₁'X₁.trans hX₁s) (hX₂'X₂.trans hX₂s)).trans h₂t.1) hinf3 rfl
   have hKX₁' : stab (puAmalgam h.le) (p (k + 34)) ≤ Subgroup.normalizer (X₁' : Set _) := h₁t.1
   have hKX₂' : stab (puAmalgam h.le) (p (k + 34)) ≤ Subgroup.normalizer (X₂' : Set _) := h₂t.1
   have hKXt : stab (puAmalgam h.le) (p (k + 34)) ≤ Subgroup.normalizer ((X₁' ⊔ X₂' :
-      Subgroup _) : Set _) := le_normalizer_sup hKX₁' hKX₂'
+      Subgroup _) : Set _) := A1a.le_normalizer_sup hKX₁' hKX₂'
   have hF9 : (V ⊓ Wh) ⊔ Vh = Wh := by
     refine le_antisymm (sup_le inf_le_right hVhWh) ?_
     refine (show Wh ≤ _ from hsup2.symm.le).trans (sup_le ?_ ?_)
@@ -282,7 +285,7 @@ theorem burnsideC134w_case13W_vertex (c : Ctx M T L φ) (h14 : MS14AS) (hSQ : SQ
       (sup_le (hX₁'X₁.trans le_sup_left) (hX₂'X₂.trans le_sup_right)) hDD hDL
       (fun l hl => hB5 (Subgroup.commutator_mem_commutator hq hl)) hl
   have hKVW : stab (puAmalgam h.le) (p (k + 34)) ≤ Subgroup.normalizer ((V ⊔ Wh : Subgroup _) :
-      Set _) := le_normalizer_sup hKV hKWh
+      Set _) := A1a.le_normalizer_sup hKV hKWh
   have hstab : stab (puAmalgam h.le) (p (k + 34)) = Lt ⊔ Qα := stab_eq_ltil_sup_qv h c.full hα
   have hC1₁ := c.commutator_top_qv_le hZV hQ4 hp ha h34 (by omega)
   have hC1₂ := c.commutator_top_qv_le hZV hQ4 hp' ha h34 (by omega)
@@ -322,14 +325,14 @@ theorem burnsideC134w_case13W_vertex (c : Ctx M T L φ) (h14 : MS14AS) (hSQ : SQ
       (inf_eq_right.mpr le_sup_right) inf_le_right
       (le_antisymm (sup_le inf_le_right le_sup_right)
         (sup_le ((le_inf hVcV le_sup_left).trans le_sup_left) le_sup_right))
-      (le_normalizer_inf hKV hKVh) hKZ hVhn
+      (le_normalizer_inf' hKV hKVh) hKZ hVhn
     have e : V ⊓ Vh ⊓ Z = centerOf V := by
       rw [inf_assoc, inf_eq_right.mpr (le_sup_right : Z ≤ Vh), hVZ]
     rwa [e] at h1
   ·
     rw [hF6]
     have h1 := S4A.isSumOfNaturalModulesVia_transfer hL2 (sup_eq_left.mpr hVhWh)
-      (inf_eq_right.mpr hVhWh) inf_le_right hF9 (le_normalizer_inf hKV hKWh) hKVh
+      (inf_eq_right.mpr hVhWh) inf_le_right hF9 (le_normalizer_inf' hKV hKWh) hKVh
       ((hWhQ.trans hQs).trans hKVh)
     have e : V ⊓ Wh ⊓ Vh = V ⊓ Vh := by
       rw [inf_assoc, inf_eq_right.mpr hVhWh]

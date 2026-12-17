@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Pump306Core
 public import CFSG.GH74.Generic.BProg.B3.S3Pump304
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -66,7 +67,7 @@ theorem layer_bar_isPCompIn (h : Setup30 G x K A y) (hT : IsZT x y T)
     (Subgroup.map_mono hΛC).trans (TwoThin.map_centralizer_barMk hs).le
   have h3 : IsPCompIn 2 (centralizer ({proj y ⟨x, hxy⟩} : Set (CentralizerBar y)))
       (barSub y (Ly K y)) := TwoThin.isPCompIn_two_iff.mpr ⟨hle, h2⟩
-  exact Lemma212Aux.isPCompIn_of_le h3 (le_inf hle (barSub_mono hLH)) inf_le_left
+  exact C3.Layer1.Iv251.isPCompIn_of_le h3 (le_inf hle (barSub_mono hLH)) inf_le_left
 
 theorem isPCompIn_of_inf_subnormal {Q : Type} [Group Q] [Finite Q] {X Hb J : Subgroup Q}
     (hsub : Hb.IsSubnormal) (hJ : IsPCompIn 2 (X ⊓ Hb) J) : IsPCompIn 2 X J := by

@@ -6,6 +6,7 @@ import CFSG.LieType.SpecialLinear.ExteriorModel.AdjointHeart
 import CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.GraphSwitch
 import CFSG.LieType.SpecialLinear.BinaryDescent.Basic
 public import CFSG.LieType.SpecialLinear.ExteriorModel.Fundamental
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 

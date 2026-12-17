@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.N7FixSylow
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,40 +19,10 @@ theorem exists_spMat_of_mem_H {x : X} (hx : x ∈ S.H) :
   obtain ⟨σ, s, hs, ⟨hσ, hs0, hprod⟩, hA⟩ := (S.mem_H_iff x).1 hx
   exact ⟨σ, s, hs, hσ, hs0, hprod, hA⟩
 
-private theorem p9uN7_isSign_ne_zero {k : ℕ} {s : Fin k → ZMod 3} (hs : IsSign s)
-    (i : Fin k) : s i ≠ 0 := by
-  rcases hs i with h | h <;> rw [h] <;> decide
-
 private theorem p9uN7_spMat_col {k : ℕ} (σ : Equiv.Perm (Fin k)) (s : Fin k → ZMod 3)
     (j : Fin k) : (fun i => spMat σ s i j) = Pi.single (σ j) (s j) := by
   funext i
   rw [spMat, Pi.single_apply]
-
-private theorem p9uN7_single_eq_single_of_ne_zero {k : ℕ} {i j : Fin k} {a b : ZMod 3}
-    (ha : a ≠ 0)
-    (h : Pi.single (M := fun _ => ZMod 3) i a = Pi.single (M := fun _ => ZMod 3) j b) :
-    i = j ∧ a = b := by
-  have hi := congrFun h i
-  rw [Pi.single_eq_same, Pi.single_apply] at hi
-  by_cases hij : i = j
-  · subst j
-    rw [ite_eq_left rfl] at hi
-    exact ⟨rfl, hi⟩
-  · rw [ite_eq_right hij] at hi
-    exact absurd hi ha
-
-private theorem p9uN7_spMat_inj {k : ℕ} {σ τ : Equiv.Perm (Fin k)} {s t : Fin k → ZMod 3}
-    (hs : IsSign s) (_ht : IsSign t) (h : spMat σ s = spMat τ t) : σ = τ ∧ s = t := by
-  have hcol : ∀ j, Pi.single (M := fun _ => ZMod 3) (σ j) (s j) =
-      Pi.single (M := fun _ => ZMod 3) (τ j) (t j) := by
-    intro j
-    rw [← p9uN7_spMat_col σ s j, ← p9uN7_spMat_col τ t j, h]
-  constructor
-  · apply Equiv.ext
-    intro j
-    exact (p9uN7_single_eq_single_of_ne_zero (p9uN7_isSign_ne_zero hs j) (hcol j)).1
-  · funext j
-    exact (p9uN7_single_eq_single_of_ne_zero (p9uN7_isSign_ne_zero hs j) (hcol j)).2
 
 private theorem p9uN7_isSign_mul' {k : ℕ} {s t : Fin k → ZMod 3} (hs : IsSign s)
     (ht : IsSign t) (τ : Equiv.Perm (Fin k)) : IsSign (fun j => s (τ j) * t j) := by
@@ -79,7 +50,7 @@ noncomputable def permHom : S.H →* Equiv.Perm (Fin 8) where
     have heq : spMat (Classical.choose (S.exists_spMat_of_mem_H (1 : S.H).2)) s =
         spMat (1 : Equiv.Perm (Fin 8)) (fun _ => 1) := by
       rw [← hA, h1, spMat_one]
-    exact (p9uN7_spMat_inj hs (fun _ => Or.inl rfl) heq).1
+    exact (nm_spMat_inj hs (fun _ => Or.inl rfl) heq).1
   map_mul' := by
     intro x y
     obtain ⟨sx, hsx, -, -, -, hAx⟩ := p9uN7_choose_spec S x
@@ -92,7 +63,7 @@ noncomputable def permHom : S.H →* Equiv.Perm (Fin 8) where
           Classical.choose (S.exists_spMat_of_mem_H y.2))
           (fun j => sx (Classical.choose (S.exists_spMat_of_mem_H y.2) j) * sy j) := by
       rw [← spMat_mul, ← hAxy, hxy, ← hAx, ← hAy]
-    exact (p9uN7_spMat_inj hsxy
+    exact (nm_spMat_inj hsxy
       (p9uN7_isSign_mul' hsx hsy (Classical.choose (S.exists_spMat_of_mem_H y.2))) heq).1
 
 theorem permHom_spec (x : S.H) :
@@ -115,7 +86,7 @@ theorem exists_permHom_eq {σ : Equiv.Perm (Fin 8)} (h0 : σ 0 = 0) :
   · obtain ⟨s', hs', -, -, hA'⟩ := S.permHom_spec ⟨x, hxH⟩
     have heq : spMat (S.permHom ⟨x, hxH⟩) s' = spMat σ (fun _ => 1) := by
       rw [← hA', hxρ]
-    exact (p9uN7_spMat_inj hs' (fun _ => Or.inl rfl) heq).1
+    exact (nm_spMat_inj hs' (fun _ => Or.inl rfl) heq).1
   · exact hxρ
 
 theorem permHom_eq_one_iff_mem_F1 (x : S.H) : S.permHom x = 1 ↔ (x : X) ∈ S.F1 := by
@@ -160,7 +131,7 @@ theorem permHom_eq_one_iff_mem_F1 (x : S.H) : S.permHom x = 1 ↔ (x : X) ∈ S.
     have heq : spMat (S.permHom x) s =
         spMat (1 : Equiv.Perm (Fin 8)) (fun i => if i ∈ A then (-1 : ZMod 3) else 1) := by
       rw [← hA, hρA, q2nN7_sgn_eq_spMat]
-    exact (p9uN7_spMat_inj hs hsign heq).1
+    exact (nm_spMat_inj hs hsign heq).1
 
 theorem permHom_apply_eq_self_of_mulVec_single (x : S.H) {i : Fin 8}
     (h : S.ρ x *ᵥ Pi.single i 1 = Pi.single i 1) : S.permHom x i = i := by
@@ -171,7 +142,7 @@ theorem permHom_apply_eq_self_of_mulVec_single (x : S.H) {i : Fin 8}
   by_cases hii : S.permHom x i = i
   · exact hii
   · rw [Pi.single_apply, ite_eq_right hii] at hσ
-    exact absurd hσ (p9uN7_isSign_ne_zero hs i)
+    exact absurd hσ (isSign_ne_zero hs i)
 
 theorem permHom_mem_iff_of_comm_sgn (x : S.H) {A : Finset (Fin 8)}
     (h : S.ρ x * sgn A = sgn A * S.ρ x) (l : Fin 8) : S.permHom x l ∈ A ↔ l ∈ A := by
@@ -183,7 +154,7 @@ theorem permHom_mem_iff_of_comm_sgn (x : S.H) {A : Finset (Fin 8)}
     have h2 : s l * (if l ∈ A then (-1 : ZMod 3) else 1) =
         s l * (if S.permHom x l ∈ A then -1 else 1) := by
       rw [hentry, mul_comm]
-    exact (mul_left_cancel₀ (p9uN7_isSign_ne_zero hs l) h2).symm
+    exact (mul_left_cancel₀ (isSign_ne_zero hs l) h2).symm
   by_cases hl : l ∈ A <;> by_cases hsl : S.permHom x l ∈ A
   · exact iff_of_true hsl hl
   · rw [ite_eq_left hl, ite_eq_right hsl] at hcancel

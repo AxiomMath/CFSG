@@ -205,7 +205,7 @@ theorem relIndex_Vv_u :
   have hle : Vv V (p (b - 1)) ≤ stab (γ₀ G₀ G₁ G₂) :=
     Vv_le_stab_of_dist_le_B hC hvu (by omega)
   exact ⟨hle, relIndex_pCoreOf_le_two hC vtype_γ₀ hle
-    (F7.isPGroup_of_isElemAbelian (isElemAbelian_Vv_of_vtype hC hvu hb))⟩
+    (G92.isPGroup_two_of_elem (isElemAbelian_Vv_of_vtype hC hvu hb))⟩
 
 theorem inf_Vv_u_eq_Zv :
     V ⊓ Vv V (p (critDist G₀ G₁ G₂ V - 1)) = Zv z (γ₁ G₀ G₁ G₂) := by

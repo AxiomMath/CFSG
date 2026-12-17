@@ -51,14 +51,14 @@ theorem beq_eq_ccBeq (a b : Bool) : (a == b) = ccBeq a b := by cases a <;> cases
 theorem cocyC : cocycleCheck = true := by
   rw [cocycleCheck_eq, mt_eq, lm_eq, fR_eq, hR_eq]
   unfold cocycleCheckG normCocOKG treeNormOKG
-  simp only [allLt_eq_allN, bitR_eq_ccTb, maskBit_eq_ccTb, not_eq_ccNot, xor_eq_ccXor,
+  simp only [KernelTitsW.allLt_allN, bitR_eq_ccTb, maskBit_eq_ccTb, not_eq_ccNot, xor_eq_ccXor,
     beq_eq_ccBeq]
   quickRfl
 
 theorem grpC : groupCheck = true := by
   rw [groupCheck_eq, mt_eq, bt_eq, fR_eq]
   unfold groupCheckG centerOK rootCounts sqCount fourthCount
-  simp only [allLt_eq_allN, countFold_eq]
+  simp only [KernelTitsW.allLt_allN, countFold_eq]
   quickRfl
 
 end CertificateChecks.KernelJ2Cover

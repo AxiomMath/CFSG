@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.ReeOrder.WardLocal.Block
 public import CFSG.Walter.ReeOrder.WardLocal.Tools
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -39,7 +40,7 @@ theorem three_part {k n : ℕ} (hq : q = 3 ^ (2 * k + 1)) (hG : n = q ^ 3 * (q ^
     omega
   have hnot : ¬ 3 ∣ (q ^ 3 + 1) * (q - 1) := fun h =>
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hc h
-  rw [hG, mul_assoc, Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+  rw [hG, mul_assoc, Nat.factorization_mul (by positivity) (by positivity), add_apply,
     Nat.factorization_eq_zero_of_not_dvd (n := (q ^ 3 + 1) * (q - 1)) hnot, add_zero, hq,
     ← pow_mul, Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same]
 
@@ -206,11 +207,11 @@ theorem r_part {r : ℕ} [hr : Fact r.Prime] (hrR : r ∣ Nat.card S.W.Ro) :
     exact hr2 ((Nat.prime_dvd_prime_iff_eq hr.out Nat.prime_two).mp this)
   have hfac : (Nat.card G).factorization r = (Nat.card S.W.Ro).factorization r := by
     rw [hG, Nat.factorization_mul (by positivity) (by omega), Nat.factorization_mul
-      (by positivity) (by positivity), Finsupp.add_apply, Finsupp.add_apply,
+      (by positivity) (by positivity), add_apply, add_apply,
       Nat.factorization_eq_zero_of_not_dvd (fun h => hrq (hr.out.dvd_of_dvd_pow h)),
       Nat.factorization_eq_zero_of_not_dvd hrq3, zero_add, zero_add, ← hRo,
       Nat.factorization_mul (by norm_num) (by have := Nat.card_pos (α := S.W.Ro); omega),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd (fun h => hr2
+      add_apply, Nat.factorization_eq_zero_of_not_dvd (fun h => hr2
         ((Nat.prime_dvd_prime_iff_eq hr.out Nat.prime_two).mp h)), zero_add]
   rw [hfac]
   exact Nat.ordProj_dvd _ _
@@ -251,7 +252,7 @@ theorem card_centralizer_dvd {x : G} (hx : Odd (orderOf x)) (h3 : 3 ∣ orderOf 
     rw [h1] at h2
     exact_mod_cast h2
   rw [hdeg, mul_one] at hdvd
-  have hcls := card_conjClass_mul_card_centralizer x
+  have hcls := card_conjClass_carrier_mul_card_centralizer x
   set c := Nat.card (Subgroup.centralizer ({x} : Set G)) with hc
   have hq1 : 1 ≤ q := by have := S.q_ge; omega
   have hdvd' : q ^ 3 + 1 ∣ Nat.card (ConjClasses.mk x).carrier := by exact_mod_cast hdvd

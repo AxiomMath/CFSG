@@ -5,6 +5,10 @@ public import CFSG.GH74.GLS.Stage4.T2RemProofShape
 public import CFSG.GH74.GLS.Stage4.T2RemProofExp
 public import CFSG.GH74.GLS.Stage4.T2CentS
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -23,7 +27,7 @@ variable {G : Type} [Group G] [Finite G] {Gs : Type} [Group Gs] {q₁ q₂ : ℕ
 theorem C1_le_normalizer (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂) :
     oPrimeResidualOf 2 (centralizer ({z} : Set G)) ≤ normalizer ((K₁ ⊔ K₂ : Subgroup G) : Set G) :=
   fun c hc => Subgroup.mem_normalizer_fintype (fun k hk =>
-    conj_mem_of_relIndex_two hSet.le_residual hSet.index_two c hc k hk)
+    sec5p510_E_normal hSet.le_residual hSet.index_two c hc k hk)
 
 theorem K_le_normalizer₁ (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂) :
     K₁ ⊔ K₂ ≤ normalizer (K₁ : Set G) :=
@@ -82,7 +86,7 @@ theorem central_inf_K (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂) {S 
   obtain ⟨hP₂, -, hs₂⟩ := (isSylowOf_iff).1 (sylow_inf_K₂_isSylowOf hSet hS)
   obtain ⟨-, hP₁', hs₁'⟩ := (isSylowOf_iff).1 (sylow_inf_K₁_isSylowOf hSet hS)
   obtain ⟨-, hP₂', hs₂'⟩ := (isSylowOf_iff).1 (sylow_inf_K₂_isSylowOf hSet hS)
-  obtain ⟨a, ha, b, hb, hxab⟩ := (mem_sup_iff_of_comm hSet.comm x).1 hxN.2
+  obtain ⟨a, ha, b, hb, hxab⟩ := (mem_sup_iff_of_comm' hSet.comm x).1 hxN.2
   have ha1 : a ∈ Subgroup.zpowers z := by
     refine t2C_cent_sylow_K hodd₁ e₁ hP₁' hs₁' hSet.z_mem₁ hze₁ a ha (fun p hp => ?_)
     have h1 := hxc p hp.1
@@ -120,14 +124,14 @@ theorem exp_of_two_elt (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂) {n
   have hodd₂ : Odd (Nat.card F₂) := by rw [hSet.card₂]; exact hSet.odd₂
   obtain ⟨e₁⟩ := hSet.iso₁
   obtain ⟨e₂⟩ := hSet.iso₂
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hSet.comm x).1 hxK
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm' hSet.comm x).1 hxK
   have hab : Commute a b := hSet.comm a ha b hb
   have h1 : a ^ (2 ^ m) * b ^ (2 ^ m) = 1 := by rw [← hab.mul_pow]; exact hxm
   have hzz := t2C_zz hSet
   have hsq : ∀ g ∈ K₁ ⊓ K₂, g * g = 1 := by
     intro g hg
     rw [hSet.inter_eq] at hg
-    rcases t2C_zpowers_cases hzz hg with h | h
+    rcases zpowers_cases hzz hg with h | h
     · rw [h, one_mul]
     · rw [h]; exact hzz
   have ha2 : a ^ (2 ^ (m + 1)) = 1 := by
@@ -202,8 +206,8 @@ theorem lemmaL (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂) {t : G} (h
       have := hcy ⟨w, hw.1⟩ ((hmemN _).2 hw.2)
       simpa using congrArg Subtype.val this
     have hzz := t2C_zz hSet
-    rcases t2C_zpowers_cases hzz (key x hx hcx) with h | h <;>
-      rcases t2C_zpowers_cases hzz (key x' hx' hcx') with h' | h'
+    rcases zpowers_cases hzz (key x hx hcx) with h | h <;>
+      rcases zpowers_cases hzz (key x' hx' hcx') with h' | h'
     · exact Or.inl (Subtype.ext h)
     · exact Or.inl (Subtype.ext h)
     · exact Or.inr (Or.inl (Subtype.ext h'))

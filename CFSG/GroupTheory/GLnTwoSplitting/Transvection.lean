@@ -2,6 +2,9 @@ module
 
 public import Mathlib.LinearAlgebra.Transvection.Generation
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,25 +14,12 @@ open Module Submodule
 
 variable {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
 
-theorem zmod_two_eq_zero_or_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
-theorem zmod_two_eq_one_of_ne_zero {a : ZMod 2} (h : a ≠ 0) : a = 1 :=
-  (zmod_two_eq_zero_or_one a).resolve_left h
-
 theorem zmod_two_add_self (a : ZMod 2) : a + a = 0 := by
   revert a
   decide
 
 theorem two_add_self (x : E) : x + x = 0 := by
   rw [← two_smul (ZMod 2) x, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-theorem two_neg (x : E) : -x = x :=
-  neg_eq_of_add_eq_zero_left (two_add_self x)
-
-theorem two_sub (x y : E) : x - y = x + y := by
-  rw [sub_eq_add_neg, two_neg]
 
 theorem two_add_eq_iff {x y z : E} : x + y = z ↔ x = z + y := by
   constructor
@@ -38,29 +28,9 @@ theorem two_add_eq_iff {x y z : E} : x + y = z ↔ x = z + y := by
   · rintro rfl
     rw [add_assoc, two_add_self, add_zero]
 
-theorem mem_span_singleton_iff_two {e x : E} : x ∈ (ZMod 2) ∙ e ↔ x = 0 ∨ x = e := by
-  rw [mem_span_singleton]
-  constructor
-  · rintro ⟨a, rfl⟩
-    rcases zmod_two_eq_zero_or_one a with rfl | rfl <;> simp
-  · rintro (rfl | rfl)
-    · exact ⟨0, zero_smul _ _⟩
-    · exact ⟨1, one_smul _ _⟩
-
 theorem transvection_apply {f : Dual (ZMod 2) E} {d : E} (h : f d = 0) (x : E) :
     LinearEquiv.transvection h x = x + f x • d :=
   rfl
-
-theorem transvection_mul_self {f : Dual (ZMod 2) E} {d : E} (h : f d = 0) :
-    LinearEquiv.transvection h * LinearEquiv.transvection h = 1 := by
-  ext x
-  rw [mul_apply_eq_comp, transvection_apply (x := x), transvection_apply, map_add, map_smul,
-    h, smul_zero, add_zero, add_assoc, two_add_self, add_zero]
-  rfl
-
-theorem transvection_inv {f : Dual (ZMod 2) E} {d : E} (h : f d = 0) :
-    (LinearEquiv.transvection h)⁻¹ = LinearEquiv.transvection h :=
-  inv_eq_of_mul_eq_one_left (transvection_mul_self h)
 
 theorem mul_transvection_mul_inv (g : E ≃ₗ[ZMod 2] E) {f : Dual (ZMod 2) E} {d : E}
     (h : f d = 0) (h' : (f ∘ₗ (g.symm : E →ₗ[ZMod 2] E)) (g d) = 0) :
@@ -117,7 +87,7 @@ theorem transvection_zero_form {d : E} (h : (0 : Dual (ZMod 2) E) d = 0) :
 theorem not_isExceptional [FiniteDimensional (ZMod 2) E] (e : E ≃ₗ[ZMod 2] E) :
     ¬ e.IsExceptional := by
   rintro ⟨hlt, hne, a, ha⟩
-  rcases zmod_two_eq_zero_or_one a with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
   · have hsub : Subsingleton (E ⧸ (e : E →ₗ[ZMod 2] E).fixedSubmodule) := by
       refine ⟨fun x y => e.fixedReduce.injective ?_⟩
       rw [ha, ha, zero_smul, zero_smul]
@@ -132,17 +102,17 @@ theorem mem_transvections_of_mem_dilatransvections {e : E ≃ₗ[ZMod 2] E}
   obtain ⟨f, v, hev⟩ := he
   have hfv : f v = 0 := by
     by_contra hne
-    have h1 : f v = 1 := zmod_two_eq_one_of_ne_zero hne
+    have h1 : f v = 1 := zmod_two_eq_one hne
     have hv : e v = 0 := by
       have := congrArg (fun φ : E →ₗ[ZMod 2] E => φ v) hev
-      simp only [LinearEquiv.coe_coe, LinearMap.transvection.apply, h1, one_smul] at this
+      simp only [LinearEquiv.coe_toLinearMap, LinearMap.transvection.apply, h1, one_smul] at this
       rw [this, two_add_self]
     have : v = 0 := e.injective (by rw [hv, map_zero])
     rw [this, map_zero] at h1
     exact zero_ne_one h1
   refine ⟨f, v, hfv, LinearEquiv.ext fun x => ?_⟩
   have := congrArg (fun φ : E →ₗ[ZMod 2] E => φ x) hev
-  simpa only [LinearEquiv.coe_coe, LinearEquiv.transvection.coe_apply] using this
+  simpa only [LinearEquiv.coe_toLinearMap, LinearEquiv.transvection.coe_apply] using this
 
 open scoped Pointwise in
 theorem mem_closure_of_mem_pow {s : Set (E ≃ₗ[ZMod 2] E)} :
@@ -168,7 +138,7 @@ theorem closure_transvections_eq_top [FiniteDimensional (ZMod 2) E] :
 theorem exists_dual_eq_one_of_notMem {S : Submodule (ZMod 2) E} {w : E} (hw : w ∉ S) :
     ∃ χ : Dual (ZMod 2) E, (∀ s ∈ S, χ s = 0) ∧ χ w = 1 := by
   obtain ⟨χ, hχ, hS⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hw inferInstance
-  refine ⟨χ, fun s hs => ?_, zmod_two_eq_one_of_ne_zero hχ⟩
+  refine ⟨χ, fun s hs => ?_, zmod_two_eq_one hχ⟩
   have : χ s ∈ S.map χ := mem_map_of_mem hs
   rwa [hS, mem_bot] at this
 
@@ -215,7 +185,7 @@ theorem mem_span_of_forall_smul_mem_span [FiniteDimensional (ZMod 2) E] {U : Sub
   have hwk : w ∉ span (ZMod 2) {e₀, k} := by
     intro hmem
     obtain ⟨a, b, hab⟩ := mem_span_pair.1 hmem
-    rcases zmod_two_eq_zero_or_one b with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl
     · exact hw (by rw [← hab, zero_smul, add_zero]; exact smul_mem _ _ (mem_span_singleton_self _))
     · refine hk (mem_span_pair.2 ⟨a, 1, ?_⟩)
       rw [one_smul, ← hab, one_smul, ← add_assoc, two_add_self, zero_add]
@@ -241,13 +211,13 @@ theorem exists_transvection_apply_eq {a b : E} (ha : a ≠ 0) (hb : b ≠ 0) :
   by_cases hab : a = b
   · exact ⟨0, 0, by simp, by rw [hab, transvection_apply, smul_zero, add_zero]⟩
   have hind : b ∉ (ZMod 2) ∙ a := by
-    rw [mem_span_singleton_iff_two]
+    rw [mem_span_singleton_iff]
     rintro (h | h)
     · exact hb h
     · exact hab h.symm
   obtain ⟨φ₁, hφ₁, hφ₁b⟩ := exists_dual_eq_one_of_notMem hind
   have ha' : a ∉ (ZMod 2) ∙ b := by
-    rw [mem_span_singleton_iff_two]
+    rw [mem_span_singleton_iff]
     rintro (h | h)
     · exact ha h
     · exact hab h
@@ -276,13 +246,13 @@ theorem exists_comp_eq_of_apply_eq_zero {e₀ : E} {φ ψ : Dual (ZMod 2) E} (h�
     have := h t
     rw [LinearMap.add_apply] at this
     exact (two_add_eq_iff.1 this).trans (zero_add _)
-  have hx1 := zmod_two_eq_one_of_ne_zero hx
-  have hy1 := zmod_two_eq_one_of_ne_zero hy
-  have hz1 := zmod_two_eq_one_of_ne_zero hz
+  have hx1 := zmod_two_eq_one hx
+  have hy1 := zmod_two_eq_one hy
+  have hz1 := zmod_two_eq_one hz
   rw [LinearMap.add_apply] at hz1
   obtain ⟨w, hw1, hw2⟩ : ∃ w, φ w = 1 ∧ ψ w = 1 := by
-    rcases zmod_two_eq_zero_or_one (ψ x) with hψx | hψx
-    · rcases zmod_two_eq_zero_or_one (φ y) with hφy | hφy
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (ψ x) with hψx | hψx
+    · rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (φ y) with hφy | hφy
       · refine ⟨x + y, ?_, ?_⟩ <;> simp [hx1, hy1, hψx, hφy]
       · exact ⟨y, hφy, hy1⟩
     · exact ⟨x, hx1, hψx⟩
@@ -294,3 +264,74 @@ theorem exists_comp_eq_of_apply_eq_zero {e₀ : E} {φ ψ : Dual (ZMod 2) E} (h�
       ← add_assoc, two_add_self, zero_add]
 
 end CFSG.GroupTheory.GLnTwoSplitting
+
+end
+
+namespace CFSG.ASVolI
+
+end CFSG.ASVolI
+
+namespace CFSG.Quasithin.FFC
+open Module
+open Submodule
+open CFSG.GroupTheory.GLnTwoSplitting
+variable {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
+
+public theorem notMem_span_pair {a b x : E} (h0 : x ≠ 0) (ha : x ≠ a) (hb : x ≠ b) (hab : x ≠ a + b) :
+    x ∉ span (ZMod 2) {a, b} := by
+  intro hx
+  obtain ⟨s, t, hst⟩ := mem_span_pair.1 hx
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s with rfl | rfl <;>
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one t with rfl | rfl
+  · exact h0 (by rw [← hst]; simp)
+  · exact hb (by rw [← hst]; simp)
+  · exact ha (by rw [← hst]; simp)
+  · exact hab (by rw [← hst]; simp)
+
+end CFSG.Quasithin.FFC
+
+namespace CFSG.Quasithin.FFC
+open Module
+open Submodule
+open CFSG.GroupTheory.GLnTwoSplitting
+variable {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
+
+public theorem exists_form_pair {a b x : E} (hx : x ∉ span (ZMod 2) {a, b}) :
+    ∃ α : Dual (ZMod 2) E, α x = 1 ∧ α a = 0 ∧ α b = 0 := by
+  obtain ⟨α, hα, hαx⟩ := exists_dual_eq_one_of_notMem hx
+  exact ⟨α, hαx, hα a (subset_span (by simp)), hα b (subset_span (by simp))⟩
+
+end CFSG.Quasithin.FFC
+
+namespace CFSG.Quasithin.FFC
+open Module
+open Submodule
+open CFSG.GroupTheory.GLnTwoSplitting
+variable {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
+
+public theorem exists_form_single {a x : E} (hx : x ∉ span (ZMod 2) {a}) :
+    ∃ α : Dual (ZMod 2) E, α x = 1 ∧ α a = 0 := by
+  obtain ⟨α, hα, hαx⟩ := exists_dual_eq_one_of_notMem hx
+  exact ⟨α, hαx, hα a (subset_span (by simp))⟩
+
+end CFSG.Quasithin.FFC
+
+namespace CFSG.Quasithin.G11.SzG11S.B49Aux
+open Module
+open CFSG.GroupTheory.GLnTwoSplitting
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
+
+public theorem span_pair_eq {z z' x : V} :
+    x ∈ Submodule.span (ZMod 2) {z, z'} ↔ x = 0 ∨ x = z ∨ x = z' ∨ x = z + z' := by
+  rw [Submodule.mem_span_pair]
+  constructor
+  · rintro ⟨a, b, rfl⟩
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl <;>
+      rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl <;> simp
+  · rintro (rfl | rfl | rfl | rfl)
+    · exact ⟨0, 0, by simp⟩
+    · exact ⟨1, 0, by simp⟩
+    · exact ⟨0, 1, by simp⟩
+    · exact ⟨1, 1, by simp⟩
+
+end CFSG.Quasithin.G11.SzG11S.B49Aux

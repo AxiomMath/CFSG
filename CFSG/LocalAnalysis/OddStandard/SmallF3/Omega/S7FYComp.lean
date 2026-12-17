@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7EndM
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec64Chain
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,7 +24,7 @@ theorem s7f_exists_Y [Finite G] (h36 : Asc82Lemma36) (hP : Asc82Tab6P) (h63 : As
   have hbN : b ∈ normalizer (L : Set G) := Subgroup.le_normalizer hbL
   have hX : IsL29 (layerCent L b) := hP.layer_i2 G L hctx.isOm6P b hb2 hbN hbt
   have hXc : IsComponentIn (layerCent L b) (centralizer ({t, b} : Set G)) := by
-    rw [centralizer_pair_eq_inf]
+    rw [l5_centralizer_pair]
     exact isComponentIn_pair_layerCent h36 hctx (Or.inr (Or.inl hX))
   have hXF : InFStar (layerCent L b) := Or.inr ⟨hXc.isQuasisimple, Or.inl hX⟩
   have hcomm : t * b = b * t :=

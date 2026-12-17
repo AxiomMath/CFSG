@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.YS09U42T2
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U42
 public import CFSG.LocalAnalysis.GLTheoremA.S10.InputsU
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,7 +15,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.CatB
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.LocalAnalysis.GLTheoremA.S10
 open scoped commutatorElement
-open CFSG.LocalAnalysis.RankThreeTheoremC.A6.PSp43 (card_subgroupOf_of_le card_PSp43_eq factorization_two_25920)
 
 section Rows
 
@@ -28,12 +31,12 @@ theorem i2811TAt_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) : I2811TAt
   have hrange : π.range = ⊤ := MonoidHom.range_eq_top_of_surjective π hπs
   have hKcard : Nat.card K = Nat.card π.ker * 25920 := by
     have h1 := π.ker.card_mul_index
-    rw [Subgroup.index_ker, hrange, Subgroup.card_top, card_PSp43_eq] at h1
+    rw [Subgroup.index_ker, hrange, Subgroup.card_top, LieType.Multipliers.U42.card_PSp43] at h1
     exact h1.symm
   have hKfac : (Nat.card K).factorization 2 = 6 := by
     have hpos : Nat.card π.ker ≠ 0 := Nat.card_pos.ne'
-    rw [hKcard, Nat.factorization_mul hpos (by norm_num), Finsupp.add_apply,
-      Nat.factorization_eq_zero_of_not_dvd hk2, factorization_two_25920, zero_add]
+    rw [hKcard, Nat.factorization_mul hpos (by norm_num), add_apply,
+      Nat.factorization_eq_zero_of_not_dvd hk2, factorization_25920, zero_add]
   obtain ⟨hzK, P', hP'K, hP'2, hzP', hP'c, hmax⟩ := hzc
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hW2 : IsPGroup 2 (P'.subgroupOf K) :=
@@ -51,7 +54,7 @@ theorem i2811TAt_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) : I2811TAt
   set W := P'.subgroupOf K with hWdef
   have hWinj : Function.Injective (π.comp W.subtype) := injective_comp_subtype Nat.prime_two π hk2 hW2
   have hWcard : Nat.card (W.map π) = 64 := by
-    rw [← card_eq_of_injective_comp_subtype π hWinj, hWdef, card_subgroupOf_of_le hP'K, hP'card]
+    rw [← card_eq_of_injective_comp_subtype π hWinj, hWdef, UniquenessCase.PartTwo.card_subgroupOf_of_le hP'K, hP'card]
   have hcomm_K : ∀ w ∈ W, (⟨z, hzK⟩ : K) * w = w * ⟨z, hzK⟩ := by
     intro w hw
     have hwP : (w : G) ∈ P' := Subgroup.mem_subgroupOf.1 hw
@@ -86,11 +89,11 @@ theorem i2811TAt_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) : I2811TAt
   have hEK : E ≤ K := fun x hx => (Subgroup.mem_inf.1 (hEc hx)).1
   set W3 := E.subgroupOf K with hW3def
   have hW3 : IsPGroup 3 W3 :=
-    (isPGroup_of_isElemAbelian hEel).of_equiv (Subgroup.subgroupOfEquivOfLe hEK).symm
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel).of_equiv (Subgroup.subgroupOfEquivOfLe hEK).symm
   have hW3inj : Function.Injective (π.comp W3.subtype) :=
     injective_comp_subtype Nat.prime_three π hk3 hW3
   have hEbcard : Nat.card (W3.map π) = 9 := by
-    rw [← card_eq_of_injective_comp_subtype π hW3inj, hW3def, card_subgroupOf_of_le hEK, hEcard]
+    rw [← card_eq_of_injective_comp_subtype π hW3inj, hW3def, UniquenessCase.PartTwo.card_subgroupOf_of_le hEK, hEcard]
     norm_num
   have hEbc : ∀ f ∈ W3.map π, π ⟨z, hzK⟩ * f = f * π ⟨z, hzK⟩ := by
     rintro _ ⟨a, ha, rfl⟩
@@ -111,7 +114,7 @@ theorem i2811TAt_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) : I2811TAt
     have hidx : M.index = Tb.index := by
       rw [hMdef]; exact Subgroup.index_comap_of_surjective Tb hπs
     rw [hidx, hKcard] at h1
-    rw [hTbcard, card_PSp43_eq] at h2
+    rw [hTbcard, LieType.Multipliers.U42.card_PSp43] at h2
     have hi : Tb.index ≠ 0 := Subgroup.index_ne_zero_of_finite
     apply Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hi)
     rw [h1]
@@ -144,7 +147,7 @@ theorem i2811TAt_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) : I2811TAt
       · show (a : K) * ((a : K)⁻¹ * x * (a : K)) * (a : K)⁻¹ = x
         group
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨sylow, hsyl⟩ := CFSG.OrderReductions.InvariantSylow.exists_invariant_sylow_of_coprime 3 2
+  obtain ⟨sylow, hsyl⟩ := exists_invariant 3 2
     hW3 hMcop (CFSG.OrderReductions.InvariantSylow.restrictedHomomorphism conjK M hinv)
   obtain ⟨S, hS⟩ : ∃ S : Subgroup M, (sylow : Subgroup M) = S := ⟨_, rfl⟩
   rw [hS] at hsyl
@@ -153,7 +156,7 @@ theorem i2811TAt_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) : I2811TAt
     have h1 := sylow.card_eq_multiplicity
     rw [hS] at h1
     have hfac : (Nat.card M).factorization 2 = 5 := by
-      rw [hMcard, Nat.factorization_mul Nat.card_pos.ne' (by norm_num), Finsupp.add_apply,
+      rw [hMcard, Nat.factorization_mul Nat.card_pos.ne' (by norm_num), add_apply,
         Nat.factorization_eq_zero_of_not_dvd hk2, zero_add,
         show (32 : ℕ) = 2 ^ 5 by norm_num, Nat.Prime.factorization_pow Nat.prime_two,
         Finsupp.single_eq_same]

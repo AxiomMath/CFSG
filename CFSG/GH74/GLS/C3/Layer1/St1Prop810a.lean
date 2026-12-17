@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.St1MProps
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -110,7 +112,7 @@ theorem exists_two_involutions {R : Type} [Group R] [Finite R] {H : Subgroup R}
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     rw [Nat.card_zpowers, orderOf_eq_prime (by rw [sq]; exact hsq _ haE) ha1] at h1
     omega
-  obtain ⟨b, hbE, hbz⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+  obtain ⟨b, hbE, hbz⟩ := not_le_iff_exists_mem_notMem.1 hnle
   have hb1 : b ≠ 1 := fun e => hbz (by rw [e]; exact Subgroup.one_mem _)
   have hab : (a' : R) ≠ b := fun e => hbz (by rw [← e]; exact Subgroup.mem_zpowers _)
   exact ⟨a', hEH haE, b, hEH hbE, ha1, hb1, hab, hsq _ haE, hsq _ hbE⟩
@@ -317,7 +319,7 @@ theorem exists_conj_le_of_isSylowOf {M S T : Subgroup G} (hS : IsSylowOf 2 S M) 
     (hT : IsPGroup 2 ↥T) : ∃ m ∈ M, T ≤ cmap m S := by
   obtain ⟨Q, hQ⟩ := hS.exists_sylow_eq_subgroupOf
   have hTp : IsPGroup 2 ↥(T.subgroupOf M) := hT.comap_subtype
-  obtain ⟨g, hg⟩ := exists_conj_mem_sylow_two hTp Q
+  obtain ⟨g, hg⟩ := r_exists_conj_le_sylow hTp Q
   refine ⟨(g : G), g.2, fun x hx => ?_⟩
   rw [mem_cmap]
   have h1 := hg ⟨x, hTM hx⟩ (Subgroup.mem_subgroupOf.mpr hx)
@@ -358,7 +360,7 @@ theorem prop810a
   have hrk' : pRank 2 ↥(cmap m S ⊓ centralizer ({t} : Set G)) = pRank 2 G := by
     refine le_antisymm (Bg.pRank_subgroup_le one_lt_two _) ?_
     have hle : T ≤ cmap m S ⊓ centralizer ({t} : Set G) := le_inf hTm (hT.le.trans inf_le_left)
-    have h1 := Bg.pRank_subgroup_mono one_lt_two hle
+    have h1 := RankThree.PartOne.Quotient36.pRank_mono_subgroup one_lt_two hle
     rw [pRank_eq_of_isSylowOf hT, hrk, hMr] at h1
     omega
   exact prop810a_core hG.kproper.1 hG.kproper.2.1 hS₁G hS₁M.le (gammaK_cmap_le hmM h6A1)

@@ -237,7 +237,7 @@ theorem fixF_data (hj : 1 ≤ j) (hK : Nat.card K = (2 ^ j) ^ 2) (σ : K ≃+* K
 omit [CharP K 2] in
 theorem charP_fixF (hj : 1 ≤ j) (hK : Nat.card K = (2 ^ j) ^ 2) (σ : K ≃+* K)
     (hσ : Odd (orderOf σ)) : CharP (fixF σ) 2 :=
-  CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 2 * (j / orderOf σ))
+  HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2 * (j / orderOf σ))
     (by rw [(fixF_data hj hK σ hσ).2.2, ← pow_mul, mul_comm])
 
 omit [CharP K 2] in
@@ -332,7 +332,7 @@ theorem range_subfieldHom (hd : 3 ≤ d) (hj : 1 ≤ j) (hK : Nat.card K = (2 ^ 
     rw [MonoidHom.range_comp, hInc]
   have hK' : Nat.card K = 2 ^ (2 * j) := by rw [hK, ← pow_mul, mul_comm]
   have hZc : (LargeEvenScalars (Fin d) K).subgroupOf H ≤ Subgroup.center H :=
-    scalars_subgroupOf_le_center H
+    Open.StatedAPI.statedScalars_subgroupOf_le_center H
   have hZodd : Odd (Nat.card ((LargeEvenScalars (Fin d) K).subgroupOf H)) :=
     scalars_subgroupOf_odd (m := 2 * j) (by omega) hK' H
   have hmem : ∀ x : H, f (QuotientGroup.mk x) = QuotientGroup.mk (ρ x) := hf

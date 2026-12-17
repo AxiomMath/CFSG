@@ -35,10 +35,6 @@ theorem ctuGramIdx_two_apply (i : Fin 4) :
     revert a x
     decide
 
-theorem unitaryInvolution_eq_bar {f : ℕ} {K' : Type} [Field K'] [Finite K'] [CharP K' 2]
-    (h : UnitaryFieldData 2 f K') (c : K') : unitaryInvolution K' 2 f c = h.bar c := by
-  rw [unitaryInvolution_apply, h.bar_apply]
-
 end Coords
 
 section Chi
@@ -69,7 +65,7 @@ theorem ctuGramEquiv_sbEmb (N : SL(2, K')) :
   change sbMat (unitaryInvolution K' 2 f) (N : Matrix (Fin 2) (Fin 2) K')
     (Equiv.swap (2 : Fin 4) 3 i) (Equiv.swap (2 : Fin 4) 3 j) = _
   fin_cases i <;> fin_cases j <;>
-    simp [sbMat, Equiv.swap_apply_def, unitaryInvolution_eq_bar h]
+    simp [sbMat, Equiv.swap_apply_def, RankThree.PartOne.SEITZ2.unitaryInvolution_eq_bar h]
 
 theorem map_range_sbEmb_ctuGramEquiv :
     (sbEmb (unitaryInvolution K' 2 f) (unitaryInvolution_involutive h.card_eq_sq)).range.map

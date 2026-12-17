@@ -72,10 +72,10 @@ theorem e7_connectedCheck_two : connectedCheck e7Certificate 2 = true := by deci
 theorem e7_connectedCheck_three : connectedCheck e7Certificate 3 = true := by decide +kernel
 
 theorem e7_subsingleton_two : Subsingleton (KernelComponent (signMaskChar Tag.E7 2)) :=
-  subsingleton_of_connectedCheck e7Certificate_check e7_symmetrizedCartan e7_connectedCheck_two
+  subsingleton_of_connectedCheck CertificateChecks.Batch113.e7Certificate_check e7_symmetrizedCartan e7_connectedCheck_two
 
 theorem e7_subsingleton_three : Subsingleton (KernelComponent (signMaskChar Tag.E7 3)) :=
-  subsingleton_of_connectedCheck e7Certificate_check e7_symmetrizedCartan e7_connectedCheck_three
+  subsingleton_of_connectedCheck CertificateChecks.Batch113.e7Certificate_check e7_symmetrizedCartan e7_connectedCheck_three
 
 theorem e7_word_sq {r : SignRep .E7} (hr : r ∈ e7SignDiagramReps)
     {l : List (Fin Tag.E7.rank)} (hl : l ∈ r.omegaWords) (hl0 : l ≠ []) :

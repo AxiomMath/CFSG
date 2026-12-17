@@ -37,6 +37,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec7OmegaSign
 public import CFSG.RankThree.GF2n.Stroth80.SpHomTrivial
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Gaschutz
 public import Certificates.Certificate9530
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -45,11 +46,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly
 open CFSG.Open (StatedSp StatedOmega)
 open CFSG.StandardType.ClassicalPosition CFSG.StandardType.ClassicalBlocks
-
-private lemma spBlockNegOne_eq_one {n : ℕ} {K : Type} [Field K] [CharP K 2] :
-    (-1 : Matrix (Fin n) (Fin n) K) = 1 := by
-  ext i j
-  by_cases h : i = j <;> simp [Matrix.one_apply, h, CharTwo.neg_eq]
 
 private lemma spBlockGram_eq_J {n : ℕ} {K : Type} [Field K] [CharP K 2] :
     (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) =
@@ -62,15 +58,6 @@ lemma spBlockGram_isUnit_det {n : ℕ} {K : Type} [Field K] [CharP K 2] :
       Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K).det := by
   rw [spBlockGram_eq_J]
   exact Matrix.isUnit_det_J (Fin n) K
-
-lemma spBlockGram_transpose {n : ℕ} {K : Type} [Field K] [CharP K 2] :
-    Matrix.transpose (Matrix.fromBlocks 0 1 (-1) 0 :
-      Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) =
-      Matrix.fromBlocks 0 1 (-1) 0 := by
-  rw [Matrix.fromBlocks_transpose, Matrix.transpose_zero, Matrix.transpose_one,
-    Matrix.transpose_neg (1 : Matrix (Fin n) (Fin n) K), Matrix.transpose_one,
-    Matrix.fromBlocks_inj]
-  exact ⟨rfl, spBlockNegOne_eq_one, spBlockNegOne_eq_one.symm, rfl⟩
 
 private lemma spBlockGram_isometry {n : ℕ} {K : Type} [Field K] [CharP K 2]
     {b : GL (Fin n ⊕ Fin n) K} (hb : b ∈ StatedSp n K) :
@@ -125,7 +112,7 @@ private lemma spBlockGroup_pair_eq_generalLinear {K : Type} [Field K] [Fintype K
     ∃ (m : ℕ) (E : Type) (_ : Field E) (_ : Finite E) (_ : CharP E 2),
       Nonempty (↥(glBlockCentralizer (StatedSp n K).subtype {b} ε) ≃* GL (Fin m) E) := by
   obtain ⟨d, m, E, hEfield, hEfin, -, hEcard, -, -, ⟨iso⟩⟩ :=
-    blockGroup_iso_Sp_linear b hb hodd hε he he' hne hεe
+    ClassicalBlocks.ggJS1_linear_strong b hb hodd hε he he' hne hεe
   exact
     letI : Field E := hEfield
     letI : Fintype E := hEfin
@@ -185,18 +172,6 @@ theorem blockGroup_iso_Sp_cases {K : Type} [Field K] [Fintype K] [CharP K 2] {n 
     · exact Or.inr (Or.inr (spBlockGroup_moved_eq_unitary b hb hodd hε heprim h1))
   · exact Or.inr (Or.inl (spBlockGroup_pair_eq_generalLinear b hb hodd hε he he' hne' hεe))
 
-private lemma omegaPolarGram_isometry {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (Φ : QuadraticForm K (ι → K)) {b : GL ι K} (hb : b ∈ StatedOmega ⇑Φ) :
-    Matrix.transpose ((b : Matrix ι ι K).map (RingHom.id K)) *
-      LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ) * (b : Matrix ι ι K) =
-      LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ) := by
-  have hg : ∀ v : ι → K, Φ (Matrix.mulVec (b : Matrix ι ι K) v) = Φ v :=
-    fun v => CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.isometry_of_mem_statedOmega
-      (f := ⇑Φ) hb v
-  have h := CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.gram_invariant (Q := Φ) hg
-  simpa [Matrix.map_id,
-    CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.polarGram_eq_toMatrix₂'] using h
-
 private lemma omegaBlockGroup_fixed_eq_statedOmega {ι K : Type} [Fintype ι] [DecidableEq ι]
     [Field K] [Fintype K] [CharP K 2] (Φ : QuadraticForm K (ι → K))
     (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate) (h8 : 8 ≤ Fintype.card ι)
@@ -216,7 +191,7 @@ private lemma omegaBlockGroup_fixed_eq_statedOmega {ι K : Type} [Fintype ι] [D
       by rw [hΦ₁eq]; exact ⟨iso⟩⟩
   · exact Or.inr hsol
 
-private lemma omegaBlockGroup_moved_eq_unitary {ι K : Type} [Fintype ι] [DecidableEq ι]
+public lemma omegaBlockGroup_moved_eq_unitary {ι K : Type} [Fintype ι] [DecidableEq ι]
     [Field K] [Fintype K] [CharP K 2] (Φ : QuadraticForm K (ι → K))
     (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate) (h8 : 8 ≤ Fintype.card ι)
     (b : GL ι K) (hb : b ∈ StatedOmega ⇑Φ) (hodd : Odd (orderOf b)) {ε : Matrix ι ι K}
@@ -245,7 +220,7 @@ private lemma omegaBlockGroup_moved_eq_unitary {ι K : Type} [Fintype ι] [Decid
       rw [Nat.card_eq_fintype_card]
       exact hEcard
 
-private lemma omegaBlockGroup_pair_eq_generalLinear {ι K : Type} [Fintype ι] [DecidableEq ι]
+public lemma omegaBlockGroup_pair_eq_generalLinear {ι K : Type} [Fintype ι] [DecidableEq ι]
     [Field K] [Fintype K] [CharP K 2] (Φ : QuadraticForm K (ι → K))
     (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate) (h8 : 8 ≤ Fintype.card ι)
     (b : GL ι K) (hb : b ∈ StatedOmega ⇑Φ) (hodd : Odd (orderOf b)) {ε : Matrix ι ι K}
@@ -287,8 +262,8 @@ theorem blockGroup_iso_Omega_cases {ι K : Type} [Fintype ι] [DecidableEq ι] [
       Nonempty (↥(glBlockCentralizer (StatedOmega ⇑Φ).subtype {b} ε) ≃* ↥(GUFull m Q E))) := by
   classical
   let G : Matrix ι ι K := LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)
-  have hG : IsUnit G.det := CFSG.StandardType.TableC.polarGram_isUnit_det Φ hΦ
-  have hGt : Matrix.transpose G = G := CFSG.StandardType.TableC.polarGram_transpose Φ
+  have hG : IsUnit G.det := polarGram_isUnit_det Φ hΦ
+  have hGt : Matrix.transpose G = G := nbrpom_polar_matrix_transpose_eq Φ
   have hS : ∀ s ∈ ({b} : Set (GL ι K)), ∀ s' ∈ ({b} : Set (GL ι K)), Commute s s' := by
     intro s hs s' hs'
     rw [Set.mem_singleton_iff] at hs hs'
@@ -478,7 +453,7 @@ theorem ggAutFixedSubgroup_inner_actor_statedOmega {ι K : Type} [Fintype ι] [D
   have hfix : ggAutFixedSubgroup u =
       Subgroup.centralizer ({s} : Set ↥(StatedOmega ⇑Φ)) := by
     rw [← hs]
-    exact ggAutFixedSubgroup_mulAut_conj s
+    exact D4Inner.four_ggAutFixed_conj s
   refine ggAutFixedSubgroup_inner_actor hconj hA hs hcomm ?_ hC
   intro C' hC'
   have hC'' : IsComponentOf C' (Subgroup.centralizer ({s} : Set ↥(StatedOmega ⇑Φ))) := by

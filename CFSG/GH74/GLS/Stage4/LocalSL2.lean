@@ -85,13 +85,6 @@ theorem card_diagSub [Finite F] : Nat.card (diagSub F) = Nat.card F - 1 :=
     (Nat.card_units F)
 
 
-theorem sl2_entries (g : SL2 F) :
-    (g : Matrix (Fin 2) (Fin 2) F) 0 0 * (g : Matrix (Fin 2) (Fin 2) F) 1 1 -
-      (g : Matrix (Fin 2) (Fin 2) F) 0 1 * (g : Matrix (Fin 2) (Fin 2) F) 1 0 = 1 := by
-  have := g.2
-  rw [Matrix.det_fin_two] at this
-  exact this
-
 theorem coe_inv_entries (g : SL2 F) :
     ((g⁻¹ : SL2 F) : Matrix (Fin 2) (Fin 2) F) =
       !![(g : Matrix (Fin 2) (Fin 2) F) 1 1, -(g : Matrix (Fin 2) (Fin 2) F) 0 1;
@@ -104,7 +97,7 @@ theorem conj_sl2U_entries (g : SL2 F) (t : F) :
         (g : Matrix (Fin 2) (Fin 2) F) 0 0 ^ 2 * t;
         -(g : Matrix (Fin 2) (Fin 2) F) 1 0 ^ 2 * t,
         1 + (g : Matrix (Fin 2) (Fin 2) F) 0 0 * (g : Matrix (Fin 2) (Fin 2) F) 1 0 * t] := by
-  have hdet := sl2_entries g
+  have hdet := Rest.T2.t2A_det g
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_inv_entries]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two] <;>
@@ -116,7 +109,7 @@ theorem conj_sl2L_entries (g : SL2 F) (t : F) :
         -(g : Matrix (Fin 2) (Fin 2) F) 0 1 ^ 2 * t;
         (g : Matrix (Fin 2) (Fin 2) F) 1 1 ^ 2 * t,
         1 - (g : Matrix (Fin 2) (Fin 2) F) 0 1 * (g : Matrix (Fin 2) (Fin 2) F) 1 1 * t] := by
-  have hdet := sl2_entries g
+  have hdet := Rest.T2.t2A_det g
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_inv_entries]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two] <;>
@@ -229,7 +222,7 @@ theorem mem_normalizer_lower_iff [Finite F] (g : SL2 F) :
 
 theorem mem_diagSub_of (g : SL2 F) (hb : (g : Matrix (Fin 2) (Fin 2) F) 0 1 = 0)
     (hc : (g : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) : g ∈ diagSub F := by
-  have hdet := sl2_entries g
+  have hdet := Rest.T2.t2A_det g
   rw [hb, hc] at hdet
   have ha : (g : Matrix (Fin 2) (Fin 2) F) 0 0 ≠ 0 := by
     intro h
@@ -261,7 +254,7 @@ theorem normalizer_upper_inf_lower [Finite F] :
 theorem antidiag_of_swap_sq (g : SL2 F) (hs : g * sl2U 1 * g⁻¹ ∈ lowerSub F)
     (hsq : g * g ∈ diagSub F) :
     (g : Matrix (Fin 2) (Fin 2) F) 0 0 = 0 ∧ (g : Matrix (Fin 2) (Fin 2) F) 1 1 = 0 := by
-  have hdet := sl2_entries g
+  have hdet := Rest.T2.t2A_det g
   obtain ⟨s, hs'⟩ := (mem_lowerSub_iff _).1 hs
   have h01 := congrArg (fun A : SL2 F => (A : Matrix (Fin 2) (Fin 2) F) 0 1) hs'
   simp only [conj_sl2U_entries] at h01
@@ -279,7 +272,7 @@ theorem antidiag_of_swap_sq (g : SL2 F) (hs : g * sl2U 1 * g⁻¹ ∈ lowerSub F
 
 theorem antidiag_eq (g : SL2 F) (h0 : (g : Matrix (Fin 2) (Fin 2) F) 0 0 = 0)
     (h1 : (g : Matrix (Fin 2) (Fin 2) F) 1 1 = 0) : ∃ t : Fˣ, g = sl2W F * sl2D t := by
-  have hdet := sl2_entries g
+  have hdet := Rest.T2.t2A_det g
   rw [h0, h1] at hdet
   have hz : (g : Matrix (Fin 2) (Fin 2) F) 1 0 ≠ 0 := by
     intro hz
@@ -357,9 +350,6 @@ theorem cj_wc_upper [Finite F] (c : F) (hc : c ≠ 0) : cj (wc c hc) (upperSub F
     rw [this]
     exact (mem_upperSub_iff _).2 ⟨_, rfl⟩
 
-
-theorem sl2U_inv (t : F) : (sl2U t)⁻¹ = sl2U (-t) := by
-  rw [inv_eq_iff_mul_eq_one, ← sl2U_add, add_neg_cancel, sl2U_zero]
 
 theorem coe_sl2U_c (t : F) : (sl2U t : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := by simp
 

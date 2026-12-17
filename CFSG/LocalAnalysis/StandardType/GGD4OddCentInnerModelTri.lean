@@ -46,12 +46,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiCaseLTorus
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.Background.F9FiveStruct
 public import CFSG.Quasithin.Background.F9G2
@@ -76,7 +73,6 @@ public import CFSG.RankThree.PartOne.FOC.PSLLie
 public import CFSG.RankThree.PartOne.FOCD.G2OddQPlus
 public import CFSG.RankThree.PartOne.FOCD.PRank
 public import CFSG.RankThree.PartOne.KC.UnitaryDefining
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.N143.LowTwoRankSplit
 public import CFSG.RankThree.PartOne.N143.SectionCenter
 public import CFSG.RankThree.PartOne.N143.SectionRankBound
@@ -99,26 +95,14 @@ public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzOther
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzRest
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RowsProofSeitzSz
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
 public import Certificates.Certificate3122
@@ -132,6 +116,20 @@ public import Certificates.Certificate3176
 public import Certificates.Certificate3179
 public import Certificates.Certificate8160
 public import Certificates.Certificate9124
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -344,16 +342,11 @@ theorem sZero_cd2f (y : Fin (2 * 4) → K) :
   rw [sZero, act_mul, sUp_cd2f, sLow_cd2f]
   grind
 
-omit [CharP K 2] in
-private theorem fin_four_cases (l : Fin 4) : l = 0 ∨ l = 1 ∨ l = 2 ∨ l = 3 := by
-  revert l
-  decide
-
 theorem sZero_pow_three : (sZero (K := K)) ^ 3 = 1 := by
   refine eq_one_of_act fun y => eq_of_polar_pvec fun l u => ?_
   rw [pow_succ, pow_succ, pow_one, act_mul, act_mul]
   change cd _ l u = cd y l u
-  obtain rfl | rfl | rfl | rfl := fin_four_cases l <;> cases u <;>
+  obtain rfl | rfl | rfl | rfl := fin4_cases l <;> cases u <;>
     simp only [sZero_cd0t, sZero_cd0f, sZero_cd1t, sZero_cd1f, sZero_cd2t, sZero_cd2f, sZero_cd3t,
       sZero_cd3f] <;> grind
 
@@ -371,7 +364,7 @@ noncomputable abbrev sZeroFixTwo : Fin (2 * 4) → K :=
 theorem act_sZero_fixOne : act (sZero (K := K)) sZeroFixOne = sZeroFixOne := by
   refine eq_of_polar_pvec fun l u => ?_
   change cd _ l u = cd _ l u
-  obtain rfl | rfl | rfl | rfl := fin_four_cases l <;> cases u <;>
+  obtain rfl | rfl | rfl | rfl := fin4_cases l <;> cases u <;>
     simp only [sZero_cd0t, sZero_cd0f, sZero_cd1t, sZero_cd1f, sZero_cd2t, sZero_cd2f, sZero_cd3t,
       sZero_cd3f] <;>
     simp only [cd, sZeroFixOne, polar_add_left, AutOm.polar_pvec] <;>
@@ -380,7 +373,7 @@ theorem act_sZero_fixOne : act (sZero (K := K)) sZeroFixOne = sZeroFixOne := by
 theorem act_sZero_fixTwo : act (sZero (K := K)) sZeroFixTwo = sZeroFixTwo := by
   refine eq_of_polar_pvec fun l u => ?_
   change cd _ l u = cd _ l u
-  obtain rfl | rfl | rfl | rfl := fin_four_cases l <;> cases u <;>
+  obtain rfl | rfl | rfl | rfl := fin4_cases l <;> cases u <;>
     simp only [sZero_cd0t, sZero_cd0f, sZero_cd1t, sZero_cd1f, sZero_cd2t, sZero_cd2f, sZero_cd3t,
       sZero_cd3f] <;>
     simp only [cd, sZeroFixTwo, polar_add_left, AutOm.polar_pvec] <;>
@@ -407,7 +400,7 @@ theorem eq_of_act_sZero {y : Fin (2 * 4) → K} (hy : act (sZero (K := K)) y = y
   rw [sZero_cd3f] at e3f
   refine eq_of_polar_pvec fun l u => ?_
   simp only [cd] at e0t e0f e1t e1f e2t e2f e3t e3f
-  obtain rfl | rfl | rfl | rfl := fin_four_cases l <;> cases u <;>
+  obtain rfl | rfl | rfl | rfl := fin4_cases l <;> cases u <;>
     simp only [cd, sZeroFixOne, sZeroFixTwo, polar_add_left, polar_smul_left, AutOm.polar_pvec] <;>
     simp <;> grind
 

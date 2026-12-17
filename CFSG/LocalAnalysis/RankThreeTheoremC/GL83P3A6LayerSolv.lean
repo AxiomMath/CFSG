@@ -17,39 +17,6 @@ open CFSG.Open Subgroup CFSG.ABGLocalTools CFSG.LocalAnalysis.RankThreeTheoremC.
 
 section PSolv
 
-theorem isPSolvable_of_isPGroup_three {X : Type} [Group X] [Finite X] (h : IsPGroup 3 X) :
-    CFSG.HallHigman.IsPSolvable 3 X := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  intro H _ T _ hs
-  left
-  have hQ : IsPGroup 3 (↥H ⧸ T) := ((h.to_subgroup H).to_quotient T)
-  have := hs
-  have hnt : Nontrivial (↥H ⧸ T) := IsSimpleGroup.toNontrivial
-  have hcen : center (↥H ⧸ T) = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center (↥H ⧸ T)) with hb | ht
-    · exact absurd hb ((Subgroup.nontrivial_iff_ne_bot _).mp hQ.center_nontrivial)
-    · exact ht
-  have hcomm : ∀ a b : ↥H ⧸ T, a * b = b * a := fun a b =>
-    (mem_center_iff.mp (hcen ▸ mem_top b) a)
-  have : IsMulCommutative (↥H ⧸ T) := ⟨⟨hcomm⟩⟩
-  have hprime : (Nat.card (↥H ⧸ T)).Prime := Group.is_simple_iff_prime_card.mp hs
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hQ
-  rw [Subgroup.index_eq_card, hk]
-  rw [hk] at hprime
-  rcases Nat.eq_zero_or_pos k with hk0 | hkpos
-  · rw [hk0, pow_zero] at hprime
-    exact absurd hprime Nat.not_prime_one
-  · rcases hprime.eq_one_or_self_of_dvd 3 (dvd_pow_self 3 hkpos.ne') with h1 | h1
-    · omega
-    · exact h1.symm
-
-theorem isPSolvable_of_coprime_three {X : Type} [Group X] [Finite X]
-    (h : Nat.Coprime 3 (Nat.card X)) : CFSG.HallHigman.IsPSolvable 3 X := by
-  intro H _ T _ _
-  right
-  refine Nat.Coprime.coprime_dvd_right ?_ h
-  exact (T.index_dvd_card).trans (Subgroup.card_subgroup_dvd_card H)
-
 theorem isPSolvable_of_hom {X Y : Type} [Group X] [Group Y] [Finite X] (f : X →* Y)
     (hker : CFSG.HallHigman.IsPSolvable 3 ↥f.ker)
     (him : CFSG.HallHigman.IsPSolvable 3 ↥f.range) : CFSG.HallHigman.IsPSolvable 3 X := by
@@ -107,7 +74,7 @@ theorem isPSolvable_inf_centralizer (hS : Setting G) (hU0 : FullCoreLocal G)
     · refine isPSolvable_of_coprime_three ?_
       rw [hψ, QuotientGroup.ker_mk']
       exact primeComplementCore_coprime 3
-    · refine isPSolvable_of_isPGroup_three ?_
+    · refine RankThree.PartTwo.Sec21.FF84.S4.pSolv3_of_pGroup ?_
       refine hDp.to_le ?_
       rintro _ ⟨c, hc, rfl⟩
       have h1 : QuotientGroup.mk' D.normalCore (ψ c) = 1 := by rw [← hφψ]; exact hc
@@ -144,7 +111,7 @@ theorem isPSolvable_inf_centralizer (hS : Setting G) (hU0 : FullCoreLocal G)
     have hTn : (T.subgroupOf N).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hTN).mpr le_rfl
     refine isPSolvable_of_normal (T.subgroupOf N) ?_ ?_
-    · refine isPSolvable_of_isPGroup_three ?_
+    · refine RankThree.PartTwo.Sec21.FF84.S4.pSolv3_of_pGroup ?_
       have : IsPGroup 3 T := hST ▸ S.isPGroup
       exact this.comap_subtype
     · refine isPSolvable_of_coprime_three ?_

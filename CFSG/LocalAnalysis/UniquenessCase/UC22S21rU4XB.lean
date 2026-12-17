@@ -56,7 +56,7 @@ theorem u4x_card_barImage_dvd {M X : Subgroup G} (hXM : X ≤ M)
   have hle : barImage M X ≤ ψ.range := by
     rintro _ ⟨a, ha, rfl⟩
     exact ⟨⟨a, Subgroup.mem_subgroupOf.1 ha⟩, rfl⟩
-  have hO : pCoreOf 2 X ≤ pCoreOf 2 M := uc22p22r_pCoreOf_le_of_isSubnormal
+  have hO : pCoreOf 2 X ≤ pCoreOf 2 M := Quasithin.H13.A5.pCoreOf_two_le_of_subnormal
     (CFSG.Quasithin.A3.subnormal_of_normal hXM
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hXM).2 hMX))
   have hker : CFSG.pCore 2 ↥X ≤ ψ.ker := by
@@ -109,7 +109,7 @@ theorem u4x_two_le_pRank {M L : Subgroup G} (hL : L ∈ calC M)
     · exact CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h
     · exact CFSG.LocalAnalysis.EvenBN.GMSK.isSimpleGroup_of_lieModel_twistedB2 h
   refine P2214R.two_le_pRank_pair hL hc2 hn.1 hn.2 ?_
-  rw [uc22p21k_center_eq_bot hL.2.2, Subgroup.index_bot]
+  rw [GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2, Subgroup.index_bot]
   rcases hLS with ⟨rfl, h⟩ | ⟨rfl, h⟩
   · rw [uc22p22r_L2_card h]
     norm_num

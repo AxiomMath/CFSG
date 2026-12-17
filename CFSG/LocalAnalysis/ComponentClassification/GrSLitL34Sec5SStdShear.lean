@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Steps
 public import CFSG.LieType.BorelTits.HeringCharTwoGeneral
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -223,7 +224,7 @@ theorem exists_shear_of_lt {t z : G} (ht : orderOf t = 2) {S P : Subgroup G}
     have heq := CFSG.ABGLocalTools.IsSylowOf.eq_of_le hSyl le_sup_left hsup_le hsup2
     exact heq ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers t)
   obtain ⟨x, hxP, hxS, hxN⟩ :=
-    CFSG.LieType.BorelTits.exists_mem_normalizer_of_lt_pGroup' (p := 2) hP hSP
+    exists_mem_normalizer_of_lt_pGroup' (p := 2) hP hSP
   have hx_nc : x ∉ centralizer ({t} : Set G) := by
     intro hxC
     have hx2g : IsPGroup 2 ↥(Subgroup.zpowers x) := by

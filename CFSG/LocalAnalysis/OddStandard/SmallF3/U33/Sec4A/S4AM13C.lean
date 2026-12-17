@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AM13B
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ADefs
 
 public section
 
@@ -15,57 +18,6 @@ section Orbit
 
 variable {G : Type} [Group G]
 
-private theorem card_range_eq_index {H X : Type*} [Group H] (f : H → X) (K : Subgroup H)
-    (hK : ∀ a b, f a = f b ↔ a⁻¹ * b ∈ K) : Nat.card (Set.range f) = K.index := by
-  rw [Subgroup.index]
-  refine Nat.card_congr (Equiv.ofBijective (fun q : H ⧸ K => (⟨Quotient.liftOn' q f
-    (fun a b hab => (hK a b).mpr (QuotientGroup.leftRel_apply.mp hab)), by
-      induction q using QuotientGroup.induction_on with | H a => exact ⟨a, rfl⟩⟩ :
-      Set.range f)) ⟨fun q q' hqq => ?_, fun y => ?_⟩).symm
-  · induction q using QuotientGroup.induction_on with | H a => ?_
-    induction q' using QuotientGroup.induction_on with | H b => ?_
-    have e : f a = f b := congrArg Subtype.val hqq
-    exact QuotientGroup.eq.mpr ((hK a b).mp e)
-  · obtain ⟨_, a, rfl⟩ := y
-    exact ⟨QuotientGroup.mk a, rfl⟩
-
-private theorem card_conj_orbit {H P : Type*} [Group H] [Group P] (σ : H →* P) (F : P) :
-    Nat.card (Set.range fun c : H => σ c * F * (σ c)⁻¹) =
-      ((centralizer ({F} : Set P)).comap σ).index := by
-  refine card_range_eq_index _ _ fun a b => ?_
-  rw [mem_comap, mem_centralizer_singleton_iff, map_mul, map_inv]
-  constructor
-  · intro h
-    calc (σ a)⁻¹ * σ b * F = (σ a)⁻¹ * (σ b * F * (σ b)⁻¹) * σ b := by group
-      _ = (σ a)⁻¹ * (σ a * F * (σ a)⁻¹) * σ b := by rw [h]
-      _ = F * ((σ a)⁻¹ * σ b) := by group
-  · intro h
-    calc σ a * F * (σ a)⁻¹ = σ a * (F * ((σ a)⁻¹ * σ b)) * (σ b)⁻¹ := by group
-      _ = σ a * ((σ a)⁻¹ * σ b * F) * (σ b)⁻¹ := by rw [h]
-      _ = σ b * F * (σ b)⁻¹ := by group
-
-theorem m13_card_conjIn_mul (K : Subgroup G) (x : G) :
-    Nat.card K = (conjIn K x).ncard * Nat.card ↥(K ⊓ centralizer ({x} : Set G)) := by
-  have hrange : conjIn K x = Set.range (fun c : K => (c : G) * x * (c : G)⁻¹) := by
-    ext u
-    constructor
-    · rintro ⟨k, hk, rfl⟩
-      exact ⟨⟨k, hk⟩, rfl⟩
-    · rintro ⟨k, rfl⟩
-      exact ⟨k, k.2, rfl⟩
-  have h1 : Nat.card ↥(Set.range fun c : K => (c : G) * x * (c : G)⁻¹) =
-      ((centralizer ({x} : Set G)).comap K.subtype).index := card_conj_orbit K.subtype x
-  have h2 := Subgroup.card_mul_index ((centralizer ({x} : Set G)).comap K.subtype)
-  have h3 : Nat.card ↥((centralizer ({x} : Set G)).comap K.subtype) =
-      Nat.card ↥(K ⊓ centralizer ({x} : Set G)) := by
-    have e := Subgroup.inf_subgroupOf_left (centralizer ({x} : Set G)) K
-    rw [← Nat.card_congr (Subgroup.subgroupOfEquivOfLe
-      (inf_le_left : K ⊓ centralizer ({x} : Set G) ≤ K)).toEquiv, e]
-    rfl
-  rw [hrange, ← _root_.Nat.card_coe_set_eq (Set.range fun c : K => (c : G) * x * (c : G)⁻¹),
-    h1, ← h2, ← h3]
-  exact mul_comm _ _
-
 end Orbit
 
 section M13C
@@ -77,12 +29,12 @@ theorem m13_F_eq (h : L41GPh8 t L S x₁ x₂ lam rho) : l41F t x₁ x₂ rho = 
 
 theorem m13_N_le_M (h : L41GPh8 t L S x₁ x₂ lam rho) : l41N t x₁ x₂ ≤ l41M t x₁ x₂ rho := by
   intro g hg
-  refine mem_normalizer_of_conj_mem fun f hf => ?_
+  refine HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem fun f hf => ?_
   rw [m13_F_eq h] at hf ⊢
-  exact pCoreOf_two_conj_mem hg hf
+  exact Quasithin.H13.Ch4.NSB.conj_mem_pCoreOf_nsb324a hg hf
 
 theorem m13_W_le_invCent (h : L41GPh5 t L S x₁ x₂ lam rho) : ctxW t x₁ x₂ ≤ invCent t := by
-  refine sup_le (pCoreOf_two_le (invCent t)) ?_
+  refine sup_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le (invCent t)) ?_
   exact (pt_base_le_L h.toCtx0).trans (L_le_invCent h.hyp)
 
 theorem m13_W_le_F (h : L41GPh8 t L S x₁ x₂ lam rho) :
@@ -117,9 +69,9 @@ theorem m13_cent_M_t (h : L41GPh10 t L S x₁ x₂ lam rho) :
   · intro g hg
     obtain ⟨hgt, hgM⟩ := Subgroup.mem_inf.mp hg
     have hgt' : g * t = t * g := mem_invCent_iff.mp hgt
-    have hgt2 : g * t * g⁻¹ = t := n4_conj_eq_of_comm hgt'.symm
+    have hgt2 : g * t * g⁻¹ = t := comm_of_conj_eq_inv hgt'.symm
     have hgW : g ∈ normalizer ((ctxW t x₁ x₂ : Subgroup G) : Set G) := by
-      refine mem_normalizer_of_conj_mem fun w hw => ?_
+      refine HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem fun w hw => ?_
       rw [← m13_F_inf_cent_t h] at hw ⊢
       obtain ⟨hwF, hwt⟩ := Subgroup.mem_inf.mp hw
       refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp hgM w).mp hwF, ?_⟩
@@ -165,7 +117,7 @@ theorem m13_conj_mem_X (h : L41GPh10 t L S x₁ x₂ lam rho) {m : G} (hm : m �
       rw [e] at h3
       exact h.rfacts.t_not_mem h3
     · exact n4_mem_smul_iff.mpr ⟨k, hk, hk'⟩
-  · have ht2 := t_mul_self h.hyp
+  · have ht2 := S4B.p12a_hyp_t_sq h.hyp
     calc m * t * m⁻¹ * (m * t * m⁻¹) = m * (t * t) * m⁻¹ := by group
       _ = 1 := by rw [ht2]; group
 
@@ -250,8 +202,8 @@ theorem m13_card_M_cases (h : L41GPh10 t L S x₁ x₂ lam rho) :
       obtain ⟨hgM, hgc⟩ := Subgroup.mem_inf.mp hg
       exact Subgroup.mem_inf.mpr ⟨h1 (Subgroup.mem_inf.mpr ⟨hgc, hgM⟩), hgc⟩
     · exact inf_le_inf_right _ hNM
-  have h1 := m13_card_conjIn_mul (l41M t x₁ x₂ rho) t
-  have h2 := m13_card_conjIn_mul (l41N t x₁ x₂) t
+  have h1 := L34Z.card_eq_ncard_conjIn_mul (l41M t x₁ x₂ rho) t
+  have h2 := L34Z.card_eq_ncard_conjIn_mul (l41N t x₁ x₂) t
   rw [h.normalizerFacts.orbit_t] at h2
   have h4 : (t • (fourGrp x₁ x₂ : Set G)).ncard = 4 := by
     rw [Set.ncard_smul_set, ← Nat.card_coe_set_eq]

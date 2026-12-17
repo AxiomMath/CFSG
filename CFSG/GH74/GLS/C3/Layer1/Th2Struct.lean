@@ -9,6 +9,9 @@ import CFSG.GH74.GLS.C3.Layer1.BkA7Facts
 public import CFSG.GH74.GLS.C3.Layer1.BkS4Prelim
 public import CFSG.GH74.GLS.C3.Layer1.Thm1AutA7
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Comp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -123,12 +126,12 @@ theorem mem_pPrimeCoreOf_of_commutators {K : Subgroup G} (hcen : CenterlessBar K
       b * QuotientGroup.mk (⟨p, hpK⟩ : ↥K) := by
     intro b
     induction b using QuotientGroup.induction_on with | H k => ?_
-    obtain ⟨hmem, hO⟩ := C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff.1 (hp k k.2)
+    obtain ⟨hmem, hO⟩ := Bg.Iii2.mem_pPrimeCoreOf_iff.1 (hp k k.2)
     have : (⁅k, (⟨p, hpK⟩ : ↥K)⁆ : ↥K) ∈ pPrimeCore 2 ↥K := hO
     exact (mk_comm_of_commutator_mem this).symm
   have h1 := hcen _ hcomm
   have : (⟨p, hpK⟩ : ↥K) ∈ pPrimeCore 2 ↥K := (QuotientGroup.eq_one_iff _).1 h1
-  exact C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨hpK, this⟩
+  exact Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hpK, this⟩
 
 theorem Th2Std.commDisj [Finite G] (h : Th2Std x y K T S) (hcen : CenterlessBar K) :
     CommDisj (T ⊓ K) (T ⊓ CxK x K) := by
@@ -148,13 +151,6 @@ theorem Th2Std.commDisj [Finite G] (h : Th2Std x y K T S) (hcen : CenterlessBar 
     have h3 : p ∈ T ⊓ pPrimeCoreOf 2 K := ⟨hp.1.1, hpO⟩
     rw [hbot] at h3
     exact h3
-
-theorem pRank_le_top' [Finite G] (A : Subgroup G) : pRank 2 ↥A ≤ pRank 2 G := by
-  have h1 := C3.Layer1.Back.pRank_mono' (le_top : A ≤ ⊤)
-  have h2 : pRank 2 ↥(⊤ : Subgroup G) = pRank 2 G :=
-    CFSG.RankThree.PartOne.Quotient36.pRank_congr_mulEquiv one_lt_two (Subgroup.topEquiv (G := G))
-  rw [h2] at h1
-  exact h1
 
 theorem Th2.exists_cj_le_of_isSylowOf [Finite G] {H Q W : Subgroup G} (hQ : IsSylowOf 2 Q H)
     (hWH : W ≤ H) (hW : IsPGroup 2 ↥W) : ∃ g ∈ H, cj g W ≤ Q := by
@@ -182,7 +178,7 @@ public theorem normal_of_card_sylow_cSec_lt {G : Type} [Group G] [Finite G]
   intro m hm k hk
   by_contra hmk
   have hMconj : M.map (MulAut.conj m).toMonoidHom = M :=
-    C3.Layer1.Thm1.map_conj_eq_self_of_mem hm
+    ggRCS_map_conj_eq_of_mem hm
   have hK' : IsPCompIn 2 M (K.map (MulAut.conj m).toMonoidHom) := by
     have := Stage1.Thm2.Recip.isPCompIn_map_conj hK m
     rwa [hMconj] at this
@@ -230,14 +226,6 @@ public theorem Th2Std.K_normal_of_A7_card_Q_four [Finite G]
   have hP8 : Nat.card ↥(T ⊓ K) = 8 := hD8.card_eq
   exact ⟨hP8, Th2Std.K_normal_of_card_Q_lt_card_P h (by omega)⟩
 
-theorem mem_zpowers_two {x z : G} (hx : orderOf x = 2) (hz : z ∈ zpowers x) : z = 1 ∨ z = x := by
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hz
-  have h1 : x ^ (n % (orderOf x : ℤ)) = x ^ n := zpow_mod_orderOf x n
-  rw [hx] at h1
-  rcases Int.emod_two_eq_zero_or_one n with h0 | h0
-  · left; simpa [h0] using h1.symm
-  · right; simpa [h0] using h1.symm
-
 theorem Th2Std.K_normal [Finite G] (hG4 : pRank 2 G ≤ 4) (h : Th2Std x y K T S)
     (hcen : CenterlessBar K) (hP : 2 ≤ pRank 2 ↥(T ⊓ K)) :
     ∀ c ∈ centralizer ({x} : Set G), ∀ k ∈ K, c * k * c⁻¹ ∈ K := by
@@ -246,7 +234,7 @@ theorem Th2Std.K_normal [Finite G] (hG4 : pRank 2 G ≤ 4) (h : Th2Std x y K T S
   have hK := h.comp
   have hK' : IsPCompIn 2 (centralizer ({x} : Set G)) (cj c K) := by
     have := Stage1.Thm2.Recip.isPCompIn_map_conj hK c
-    rwa [C3.Layer1.Thm1.map_conj_eq_self_of_mem hc] at this
+    rwa [ggRCS_map_conj_eq_of_mem hc] at this
   have hne : cj c K ≠ K := by
     intro h0
     apply hkc
@@ -289,7 +277,7 @@ theorem Th2Std.K_normal [Finite G] (hG4 : pRank 2 G ≤ 4) (h : Th2Std x y K T S
       have : e ∈ centralizer ({x} : Set G) := hK'.1 (hE'K he)
       exact (Commute.zpow_right (mem_centralizer_singleton_iff.1 this) m).symm.eq.symm
     · refine eq_bot_iff.2 fun z hz => ?_
-      rcases mem_zpowers_two h.orderOf_x hz.2 with h0 | h0
+      rcases eq_one_or_eq_of_mem_zpowers_two h.orderOf_x hz.2 with h0 | h0
       · simp [h0]
       · exact absurd (h0 ▸ hz.1) hxE'
   have hFel := hcd.isElementaryAbelian_sup' hE'el hxel le_rfl le_rfl
@@ -360,3 +348,34 @@ theorem Th2Std.card_T_le_of_A5 [Finite G] (h : Th2Std x y K T S)
 end Std
 
 end CFSG.GH74.GLS
+
+end
+
+namespace CFSG.GH74.GLS.Th2.L627
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.C3.Layer1
+open CFSG.GH74.GLS.C3.Layer1.Back
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem commDisj_inf {t : G} {J T : Subgroup G} (hT2 : IsPGroup 2 ↥T) (hcen : CenterlessBar J) :
+    Th2.CommDisj (T ⊓ J) (T ⊓ CxK t J) := by
+  have hbot := C3.Layer1.Back.Setup91.inf_pPrimeCoreOf_eq_bot J hT2
+  refine ⟨fun p hp q hq => ?_, ?_⟩
+  · have h1 : ⁅p, q⁆ ∈ pPrimeCoreOf 2 J := hq.2.2.2.2 p hp.2
+    have h2 : ⁅p, q⁆ ∈ T := by
+      rw [commutatorElement_def]
+      exact T.mul_mem (T.mul_mem (T.mul_mem hp.1 hq.1) (T.inv_mem hp.1)) (T.inv_mem hq.1)
+    have h3 : ⁅p, q⁆ ∈ T ⊓ pPrimeCoreOf 2 J := ⟨h2, h1⟩
+    rw [hbot, Subgroup.mem_bot] at h3
+    exact commutatorElement_eq_one_iff_mul_comm.1 h3
+  · refine eq_bot_iff.2 fun p hp => ?_
+    have hpO : p ∈ pPrimeCoreOf 2 J :=
+      mem_pPrimeCoreOf_of_commutators hcen hp.1.2 (fun k hk => hp.2.2.2.2.2 k hk)
+    have h3 : p ∈ T ⊓ pPrimeCoreOf 2 J := ⟨hp.1.1, hpO⟩
+    rw [hbot] at h3
+    exact h3
+
+end CFSG.GH74.GLS.Th2.L627

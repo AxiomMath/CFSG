@@ -2,19 +2,12 @@ module
 
 public import CFSG.RankThree.PartTwo.Census.Spin.CarrierD
 public import CFSG.RankThree.PartTwo.Census.Spin.WitnessTwisted
+import CFSG.Mathlib.Algebra.Ring.MinimalAxioms
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Census.Spin
-
-theorem mul_mul_eq_zero_of_anticomm {A : Type*} [Ring A] {g x : A} (hgx : g * x = -(x * g))
-    (hg : g * g = 0) : g * x * g = 0 := by
-  rw [hgx, neg_mul, mul_assoc, hg, mul_zero, neg_zero]
-
-theorem mul_mul_mul_eq_zero_of_anticomm {A : Type*} [Ring A] {g x y : A}
-    (hgx : g * x = -(x * g)) (hgy : g * y = -(y * g)) (hg : g * g = 0) : g * x * y * g = 0 := by
-  rw [hgx, neg_mul, neg_mul, mul_assoc x g y, mul_assoc x, mul_mul_eq_zero_of_anticomm hgy hg,
-    mul_zero, neg_zero]
 
 namespace Fork
 
@@ -28,10 +21,6 @@ theorem ι_W_sq (x : P.W) : ι Q (x : V) * ι Q (x : V) = 0 := by
 
 theorem ι_W'_sq (y : P.W') : ι Q (y : V) * ι Q (y : V) = 0 := by
   rw [ι_sq_scalar, P.isotropic_W', map_zero]
-
-theorem isOrtho_of_polar {x y : V} (h : QuadraticMap.polar Q x y = 0) : Q.IsOrtho x y := by
-  rw [← QuadraticMap.isOrtho_polarBilin, QuadraticMap.polarBilin_apply_apply]
-  exact h
 
 theorem anticomm_W (x y : P.W) : ι Q (x : V) * ι Q (y : V) = -(ι Q (y : V) * ι Q (x : V)) :=
   ι_mul_ι_comm_of_isOrtho (isOrtho_of_polar (P.polar_W_eq_zero x y))
@@ -56,13 +45,13 @@ include hij
 
 theorem EE : ι Q (b i : V) * ι Q (P.dualVector b j : V) * (ι Q (b i : V) * ι Q (b j : V)) =
     0 := by
-  rw [← mul_assoc, mul_mul_eq_zero_of_anticomm (anticomm_basis_dual P b hij) (ι_W_sq P _),
+  rw [← mul_assoc, sandwich_eq_zero (anticomm_basis_dual P b hij) (ι_W_sq P _),
     zero_mul]
 
 omit hij in
 theorem EE' : ι Q (b i : V) * ι Q (b j : V) * (ι Q (b i : V) * ι Q (P.dualVector b j : V)) =
     0 := by
-  rw [← mul_assoc, mul_mul_eq_zero_of_anticomm (anticomm_W P _ _) (ι_W_sq P _), zero_mul]
+  rw [← mul_assoc, sandwich_eq_zero (anticomm_W P _ _) (ι_W_sq P _), zero_mul]
 
 omit hij in
 theorem EF : ι Q (b i : V) * ι Q (P.dualVector b j : V) *
@@ -90,12 +79,12 @@ omit hij in
 theorem FF : ι Q (b j : V) * ι Q (P.dualVector b i : V) *
     (ι Q (P.dualVector b j : V) * ι Q (P.dualVector b i : V)) = 0 := by
   rw [mul_assoc, ← mul_assoc (ι Q (P.dualVector b i : V)),
-    mul_mul_eq_zero_of_anticomm (anticomm_W' P _ _) (ι_W'_sq P _), mul_zero]
+    sandwich_eq_zero (anticomm_W' P _ _) (ι_W'_sq P _), mul_zero]
 
 theorem FF' : ι Q (P.dualVector b j : V) * ι Q (P.dualVector b i : V) *
     (ι Q (b j : V) * ι Q (P.dualVector b i : V)) = 0 := by
   rw [mul_assoc, ← mul_assoc (ι Q (P.dualVector b i : V)),
-    mul_mul_eq_zero_of_anticomm (anticomm_dual_basis P b hij.symm) (ι_W'_sq P _), mul_zero]
+    sandwich_eq_zero (anticomm_dual_basis P b hij.symm) (ι_W'_sq P _), mul_zero]
 
 end Products
 
@@ -112,41 +101,41 @@ theorem na_ne_nb : na hn ≠ nb hn := fun h => by
   simp only at this
   omega
 
-theorem Ea_eq : P.typeDSimpleRootBivector b hn (na hn) =
+theorem Ea_eq : P.typeDBourbakiRootBivector b hn (na hn) =
     ι Q (b (na hn) : V) * ι Q (P.dualVector b (nb hn) : V) := by
-  rw [SpinPolarizationData.typeDSimpleRootBivector_def, dite_eq_left (by simp; omega)]
+  rw [SpinPolarizationData.typeDBourbakiRootBivector_def, dite_eq_left (by simp; omega)]
   have h1 : (⟨(na hn : ℕ) + 1, by simp; omega⟩ : Fin n) = nb hn := Fin.ext (by simp; omega)
   rw [h1]
 
-theorem Eb_eq : P.typeDSimpleRootBivector b hn (nb hn) =
+theorem Eb_eq : P.typeDBourbakiRootBivector b hn (nb hn) =
     ι Q (b (na hn) : V) * ι Q (b (nb hn) : V) := by
-  rw [SpinPolarizationData.typeDSimpleRootBivector_def, dite_eq_right (by simp; omega)]
+  rw [SpinPolarizationData.typeDBourbakiRootBivector_def, dite_eq_right (by simp; omega)]
 
-theorem Fa_eq : P.typeDSimpleNegativeRootBivector b hn (na hn) =
+theorem Fa_eq : P.typeDBourbakiNegativeRootBivector b hn (na hn) =
     ι Q (b (nb hn) : V) * ι Q (P.dualVector b (na hn) : V) := by
-  rw [SpinPolarizationData.typeDSimpleNegativeRootBivector_def, dite_eq_left (by simp; omega)]
+  rw [SpinPolarizationData.typeDBourbakiNegativeRootBivector_def, dite_eq_left (by simp; omega)]
   have h1 : (⟨(na hn : ℕ) + 1, by simp; omega⟩ : Fin n) = nb hn := Fin.ext (by simp; omega)
   rw [h1]
 
-theorem Fb_eq : P.typeDSimpleNegativeRootBivector b hn (nb hn) =
+theorem Fb_eq : P.typeDBourbakiNegativeRootBivector b hn (nb hn) =
     ι Q (P.dualVector b (nb hn) : V) * ι Q (P.dualVector b (na hn) : V) := by
-  rw [SpinPolarizationData.typeDSimpleNegativeRootBivector_def, dite_eq_right (by simp; omega)]
+  rw [SpinPolarizationData.typeDBourbakiNegativeRootBivector_def, dite_eq_right (by simp; omega)]
 
 theorem fork_products :
-    P.typeDSimpleRootBivector b hn (na hn) * P.typeDSimpleRootBivector b hn (nb hn) = 0 ∧
-    P.typeDSimpleRootBivector b hn (nb hn) * P.typeDSimpleRootBivector b hn (na hn) = 0 ∧
-    P.typeDSimpleRootBivector b hn (na hn) *
-      P.typeDSimpleNegativeRootBivector b hn (nb hn) = 0 ∧
-    P.typeDSimpleNegativeRootBivector b hn (nb hn) *
-      P.typeDSimpleRootBivector b hn (na hn) = 0 ∧
-    P.typeDSimpleRootBivector b hn (nb hn) *
-      P.typeDSimpleNegativeRootBivector b hn (na hn) = 0 ∧
-    P.typeDSimpleNegativeRootBivector b hn (na hn) *
-      P.typeDSimpleRootBivector b hn (nb hn) = 0 ∧
-    P.typeDSimpleNegativeRootBivector b hn (na hn) *
-      P.typeDSimpleNegativeRootBivector b hn (nb hn) = 0 ∧
-    P.typeDSimpleNegativeRootBivector b hn (nb hn) *
-      P.typeDSimpleNegativeRootBivector b hn (na hn) = 0 := by
+    P.typeDBourbakiRootBivector b hn (na hn) * P.typeDBourbakiRootBivector b hn (nb hn) = 0 ∧
+    P.typeDBourbakiRootBivector b hn (nb hn) * P.typeDBourbakiRootBivector b hn (na hn) = 0 ∧
+    P.typeDBourbakiRootBivector b hn (na hn) *
+      P.typeDBourbakiNegativeRootBivector b hn (nb hn) = 0 ∧
+    P.typeDBourbakiNegativeRootBivector b hn (nb hn) *
+      P.typeDBourbakiRootBivector b hn (na hn) = 0 ∧
+    P.typeDBourbakiRootBivector b hn (nb hn) *
+      P.typeDBourbakiNegativeRootBivector b hn (na hn) = 0 ∧
+    P.typeDBourbakiNegativeRootBivector b hn (na hn) *
+      P.typeDBourbakiRootBivector b hn (nb hn) = 0 ∧
+    P.typeDBourbakiNegativeRootBivector b hn (na hn) *
+      P.typeDBourbakiNegativeRootBivector b hn (nb hn) = 0 ∧
+    P.typeDBourbakiNegativeRootBivector b hn (nb hn) *
+      P.typeDBourbakiNegativeRootBivector b hn (na hn) = 0 := by
   have h := na_ne_nb hn
   simp only [Ea_eq, Eb_eq, Fa_eq, Fb_eq]
   exact ⟨EE P b h, EE' P b, EF P b, FE P b h, EF' P b, FE' P b h, FF P b, FF' P b h⟩
@@ -197,15 +186,17 @@ theorem isDisjointPair_fork (K : Type) [Field K] :
       HasIntMatrix (latticeBasis n) T X → HasIntMatrix (latticeBasis n) T' X' → T * T' = 0 →
         intMap K X * intMap K X' = 0 := fun h h' h0 => by
     rw [← intMap_mul, intMatrix_mul_eq_zero n h h' h0, intMap_zero]
-  have hEa := hasIntMatrix_E n hn (forkA n hn)
-  have hEb := hasIntMatrix_E n hn (forkB n hn)
-  have hFa := hasIntMatrix_F n hn (forkA n hn)
-  have hFb := hasIntMatrix_F n hn (forkB n hn)
+  have hEa := hasIntMatrix_E n hn (forkA n hn).rev
+  have hEb := hasIntMatrix_E n hn (forkB n hn).rev
+  have hFa := hasIntMatrix_F n hn (forkA n hn).rev
+  have hFb := hasIntMatrix_F n hn (forkB n hn).rev
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ :=
     Fork.fork_products (polarization n) (polarizationBasis n) (by omega : 2 ≤ n)
   refine ⟨key hEa hEb ?_, key hEb hEa ?_, key hEa hFb ?_, key hFb hEa ?_, key hEb hFa ?_,
     key hFa hEb ?_, key hFa hFb ?_, key hFb hFa ?_⟩
-  all_goals simp only [E_eq_spinAction, F_eq_spinAction, ← map_mul]
+  all_goals simp only [E_eq_spinAction, F_eq_spinAction, ← map_mul,
+    SpinPolarizationData.typeDSimpleRootBivector_rev,
+    SpinPolarizationData.typeDSimpleNegativeRootBivector_rev]
   · rw [h1, map_zero]
   · rw [h2, map_zero]
   · rw [h3, map_zero]

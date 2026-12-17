@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtE217R4Cent
 public import CFSG.Quasithin.Vol2.GoldschmidtE217R4Pair
 public import CFSG.Quasithin.Vol2.GoldschmidtE217R4Swap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -50,7 +53,7 @@ theorem exists_pair_of_swap {S K₁ K₂ : Subgroup Γ} {t v : Γ} (hS : IsSylow
     have e : t⁻¹ * (t * y * t⁻¹) * t = y := by group
     show t⁻¹ * (t * y * t⁻¹) * t ∈ K₁
     rwa [e]
-  obtain ⟨k1, hk1, k2, hk2, hk12⟩ := exists_mul_of_mem_sup hc hvN
+  obtain ⟨k1, hk1, k2, hk2, hk12⟩ := mem_sup_of_comm hc hvN
   have hsq : k1 * k1 = 1 ∧ k2 * k2 = 1 := by
     have h12 : (k1 * k1) * (k2 * k2) = 1 := by
       calc (k1 * k1) * (k2 * k2) = (k1 * k2) * (k1 * k2) := by
@@ -77,7 +80,7 @@ theorem exists_pair_of_swap {S K₁ K₂ : Subgroup Γ} {t v : Γ} (hS : IsSylow
           hc _ (m2 k2 hk2) _ (m1 k1 hk1)
       _ = t * (k1 * k2) * t⁻¹ := by group
       _ = k1 * k2 := by rw [hk12, htv]
-  obtain ⟨hk21, hk12'⟩ := eq_of_mul_eq_of_inf_eq_bot hd (m2 k2 hk2) hk1 (m1 k1 hk1) hk2 hab
+  obtain ⟨hk21, hk12'⟩ := eq_of_mul_eq_mul hd (m2 k2 hk2) hk1 (m1 k1 hk1) hk2 hab
   have hk1one : k1 ≠ 1 := fun h => hv1 (by
     have : k2 = 1 := by rw [← hk12', h]; group
     rw [← hk12, h, this, one_mul])

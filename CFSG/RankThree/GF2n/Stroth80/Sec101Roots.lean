@@ -19,12 +19,12 @@ theorem IsRootB.LB_eq_iff {hc : Ctx M Q Z B} {n : ℕ} (H : Sec10Hyp hc n) {D E 
     have hcE := hE.ctx hc
     rw [hcE.LB_conj hgM] at h
     have hgN : g ∈ Subgroup.normalizer (LB M Q E : Set G) :=
-      conjSubgroup_eq_self_iff.mp h
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h
     have hgV : g ∈ Subgroup.normalizer ((E ⊔ Z : Subgroup G) : Set G) :=
       (hcE.mem_normalizer_LB_iff' (hE.sec10 H).width (hE.sec10 H).n_gt
         (hE.sec10 H).noA2 hgM).mp hgN
-    have hconj := conjSubgroup_eq_self_iff.mpr hgV
-    rwa [conjSubgroup_sup', hc.conj_Z_eq hgM] at hconj
+    have hconj := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hgV
+    rwa [Tim77.conjSubgroup_sup_t77, hc.conj_Z_eq hgM] at hconj
   · intro h
     have hEctx : Ctx M Q Z E := hE.ctx hc
     have hEsec : Sec10Hyp hEctx n := hE.sec10 H
@@ -38,12 +38,12 @@ theorem IsRootB.LB_eq_iff {hc : Ctx M Q Z B} {n : ℕ} (H : Sec10Hyp hc n) {D E 
       dsimp only [m]
       group
     have hV : conjSubgroup m (conjSubgroup e B ⊔ Z) = conjSubgroup e B ⊔ Z := by
-      rw [conjSubgroup_sup', hc.conj_Z_eq hmM, ← hDm]
+      rw [Tim77.conjSubgroup_sup_t77, hc.conj_Z_eq hmM, ← hDm]
       exact h
     have hmN : m ∈ Subgroup.normalizer (LB M Q (conjSubgroup e B) : Set G) :=
       (hEctx.mem_normalizer_LB_iff' hEsec.width hEsec.n_gt hEsec.noA2 hmM).mpr
-        (conjSubgroup_eq_self_iff.mp hV)
-    rw [hDm, hEctx.LB_conj hmM, conjSubgroup_eq_self_iff.mpr hmN]
+        (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hV)
+    rw [hDm, hEctx.LB_conj hmM, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hmN]
 
 theorem IsRootB.Rt_ne {hc : Ctx M Q Z B} {n : ℕ} (H : Sec10Hyp hc n) {D E : Subgroup G}
     (hD : IsRootB M B D) (hE : IsRootB M B E) {t : G}
@@ -57,7 +57,7 @@ theorem IsRootB.Rt_ne {hc : Ctx M Q Z B} {n : ℕ} (H : Sec10Hyp hc n) {D E : Su
     have := hcD.LB_conj_le_Rt hgM ht
     rwa [hRt] at this
   have hcard : Nat.card (LB M Q (conjSubgroup g D)) = Nat.card (LB M Q D) := by
-    rw [hcD.LB_conj hgM, card_conjSubgroup]
+    rw [hcD.LB_conj hgM, natCard_conjSubgroup]
   have heq : LB M Q (conjSubgroup g D) = LB M Q D :=
     Subgroup.eq_of_le_of_card_ge hle hcard.ge
   exact hne ((IsRootB.LB_eq_iff H hD (IsRootB.conj hD hgM)).mp heq.symm)

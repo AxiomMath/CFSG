@@ -6,6 +6,7 @@ public import CFSG.GH74.Generic.BProg.B2.L2Cover
 import CFSG.OddTranspositions.PartThree.Eleven.GroupLemmas
 import CFSG.Milestones.ASVolI.I2Covers
 import CFSG.LocalAnalysis.QuasithinUnique.CatalogBridgeLinear
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -21,17 +22,6 @@ variable {G : Type} [Group G] [Finite G] {D : Set G}
 namespace ElevenOneHyp
 
 variable {hC : HypothesisC D}
-
-private lemma s11d_perfect_of_isSimple {X : Type*} [Group X] [IsSimpleGroup X]
-    (hcard : Nat.card X = 60) : Group.IsPerfect X := by
-  rcases Subgroup.Normal.eq_bot_or_eq_top (commutator X) with h | h
-  · exfalso
-    have hcomm : IsMulCommutative X := (commutator_eq_bot_iff X).mp h
-    have := hcomm
-    have hp : Nat.Prime (Nat.card X) := (Group.is_simple_iff_prime_card).mp inferInstance
-    rw [hcard] at hp
-    exact absurd hp (by norm_num)
-  · exact Group.IsPerfect.mk h
 
 private theorem s11d_H_facts (h : ElevenOneHyp hC)
     {A B : Subgroup (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha))}
@@ -111,10 +101,10 @@ private theorem s11d_H_facts (h : ElevenOneHyp hC)
   let H2 : Subgroup H := ⁅H1, H1⁆
   have hAperf : Group.IsPerfect A := by
     have := hAB.simpleA
-    exact s11d_perfect_of_isSimple hAB.cardA
+    exact isPerfect_of_simple_card_sixty hAB.cardA
   have hBperf : Group.IsPerfect B := by
     have := hAB.simpleB
-    exact s11d_perfect_of_isSimple hAB.cardB
+    exact isPerfect_of_simple_card_sixty hAB.cardB
   let π₁ : Lam1 →* (H ⧸ K) := π.comp Lam1.subtype
   have hker₁ : π₁.ker = K.subgroupOf Lam1 := by
     ext x

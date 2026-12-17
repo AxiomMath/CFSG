@@ -2,6 +2,8 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -69,24 +71,8 @@ theorem IsA7CommutingPair.conj {σ u w : Perm (Fin 7)} (h : IsA7CommutingPair σ
       _ = τ * (σ * w) * τ⁻¹ := by rw [hwσ]
       _ = τ * σ * τ⁻¹ * (τ * w * τ⁻¹) := by group
 
-theorem cycleType_swap_fin_seven {a b : Fin 7} (h : a ≠ b) : (swap a b).cycleType = {2} := by
-  rw [(Perm.isCycle_swap h).cycleType, Perm.card_support_swap h]
-
 theorem cycleType_swap_one : (swap (0 : Fin 7) 1).cycleType = Multiset.replicate 1 2 := by
-  rw [cycleType_swap_fin_seven (by decide), Multiset.replicate_one]
-
-theorem cycleType_swap_two :
-    (swap (0 : Fin 7) 1 * swap 2 3).cycleType = Multiset.replicate 2 2 := by
-  rw [Perm.Disjoint.cycleType_mul (by unfold Perm.Disjoint; decide),
-    cycleType_swap_fin_seven (by decide),
-    cycleType_swap_fin_seven (by decide)]
-  rfl
-
-theorem cycleType_swap_three :
-    (swap (0 : Fin 7) 1 * swap 2 3 * swap 4 5).cycleType = Multiset.replicate 3 2 := by
-  rw [Perm.Disjoint.cycleType_mul (by unfold Perm.Disjoint; decide), cycleType_swap_two,
-    cycleType_swap_fin_seven (by decide)]
-  rfl
+  rw [ct_swap (by decide), Multiset.replicate_one]
 
 theorem perm_seven_commuting_pair (σ : Perm (Fin 7)) (hσ : σ ^ 2 = 1) :
     ∃ u w : Perm (Fin 7), IsA7CommutingPair σ u w := by
@@ -110,7 +96,7 @@ theorem perm_seven_commuting_pair (σ : Perm (Fin 7)) (hσ : σ ^ 2 = 1) :
   rcases hn2 with rfl | rfl | rfl
   · obtain ⟨τ, hτ⟩ := hconj (swap 0 1) cycleType_swap_one
     exact ⟨_, _, hτ ▸ isA7CommutingPair_one_swap.conj τ⟩
-  · obtain ⟨τ, hτ⟩ := hconj (swap 0 1 * swap 2 3) cycleType_swap_two
+  · obtain ⟨τ, hτ⟩ := hconj (swap 0 1 * swap 2 3) LocalAnalysis.WeakClosure81.GF2Reps86.cycleType_two
     exact ⟨_, _, hτ ▸ isA7CommutingPair_two_swaps.conj τ⟩
   · obtain ⟨τ, hτ⟩ := hconj (swap 0 1 * swap 2 3 * swap 4 5) cycleType_swap_three
     exact ⟨_, _, hτ ▸ isA7CommutingPair_three_swaps.conj τ⟩

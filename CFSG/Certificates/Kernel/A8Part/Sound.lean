@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.A8Part.Defs
 public import CFSG.Certificates.Kernel.CosetLat.Sound
 public import CFSG.Certificates.Kernel.Misc.PermClosWSound
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 public section
 
@@ -32,13 +33,13 @@ theorem psAt_sound {S : ℕ} (g : Equiv.Perm (Fin 8))
   rcases hor _ _ h' with ha | ha
   · left
     intro i
-    have e := Nat.eq_of_beq_eq_true ((allN_iff _ _).1 ha i i.isLt)
+    have e := Nat.eq_of_beq_eq_true ((CFSG.KC.Misc.Clos.allN_iff _ _).1 ha i i.isLt)
     rw [CFSG.KC.Misc.ClosW.pg_wcode hw g i, bitN_eq, bitN_eq] at e
     by_cases h1 : S.testBit (g i) <;> by_cases h2 : S.testBit i <;> simp_all
   · right
     intro i
     have e := Nat.ne_of_beq_eq_false
-      (CFSG.KC.CosetLat.notB_eq_true ((allN_iff _ _).1 ha i i.isLt))
+      (SlpM.chk_notB ((CFSG.KC.Misc.Clos.allN_iff _ _).1 ha i i.isLt))
     rw [CFSG.KC.Misc.ClosW.pg_wcode hw g i, bitN_eq, bitN_eq] at e
     by_cases h1 : S.testBit (g i) <;> by_cases h2 : S.testBit i <;> simp_all
 
@@ -53,10 +54,10 @@ theorem trans3_sound (henc : ClosEnc enc M one) {S H : Subgroup Γ} {r : ℕ →
   intro i hi u hu
   have h' := h i hi
   unfold trans3At at h'
-  rw [letB_eq, letB_eq, letB_eq, letB_eq] at h'
-  obtain ⟨hs, h'⟩ := andB_eq_true h'
-  obtain ⟨hj, h'⟩ := andB_eq_true h'
-  obtain ⟨hy, h'⟩ := andB_eq_true h'
+  rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at h'
+  obtain ⟨hs, h'⟩ := KS.Mat3.andB_true3 h'
+  obtain ⟨hj, h'⟩ := KS.Mat3.andB_true3 h'
+  obtain ⟨hy, h'⟩ := KS.Mat3.andB_true3 h'
   obtain ⟨s, hsS, hse⟩ := hS _ (Nat.blt_eq.mp hs)
   obtain ⟨y, hyH, hye⟩ := hH _ (Nat.blt_eq.mp hy)
   refine ⟨s, hsS, _, Nat.blt_eq.mp hj, y, hyH, henc.inj ?_⟩
@@ -71,8 +72,8 @@ theorem cos_sound (henc : ClosEnc enc M one) {S T : Subgroup Γ} {x : Γ} {nS nP
   obtain ⟨k, hk, hke⟩ := hSx g hg
   have h' := h k hk
   unfold cosAt at h'
-  rw [letB_eq, letB_eq] at h'
-  obtain ⟨hm, h'⟩ := andB_eq_true h'
+  rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at h'
+  obtain ⟨hm, h'⟩ := KS.Mat3.andB_true3 h'
   obtain ⟨t, htT, hte⟩ := hP _ (Nat.blt_eq.mp hm)
   have key : ∀ (c : Bool) (a b n : ℕ), n = Bool.rec (motive := fun _ => ℕ) a b c →
       n = a ∨ n = b := by

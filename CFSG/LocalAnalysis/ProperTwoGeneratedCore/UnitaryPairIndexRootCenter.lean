@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureUnitaryExcludedModel
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureUnitaryHullsModelAction
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -12,11 +14,6 @@ open CFSG.ShultStronglyClosedTI.TwoCoreGrowth CFSG.ShultStronglyClosedTI.Unitary
 open CFSG.ShultStronglyClosedTI.UnitaryHulls CFSG.ShultStronglyClosedTI.UnitaryExcluded
 open CFSG.ShultStronglyClosedTI.UnitaryRootAutomorphism
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.ShultStronglyClosedTI
-
-theorem mulAut_mul_conj_mul_inv {G : Type*} [Group G] (e : MulAut G) (r : G) :
-    e * MulAut.conj r * e⁻¹ = MulAut.conj (e r) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
 
 theorem exists_pow_three_eq_of_pow_eq_one {M : Type*} [Group M] [Finite M] [IsCyclic M]
     {x : M} (hx : x ^ (Nat.card M / Nat.gcd 3 (Nat.card M)) = 1) : ∃ y : M, y ^ 3 = x := by
@@ -302,7 +299,7 @@ theorem exists_eq_conj_of_pow_eq_one {f : ℕ} (hf : 2 ≤ f)
       obtain ⟨w', hw'⟩ := sublineAutHom_heisL_mem hf hcard hfixed hJ hC (y ^ k) z
       have hswap : Ψ (y ^ k) * MulAut.conj (heisL J C hJ z) =
           MulAut.conj (heisL J C hJ w') * Ψ (y ^ k) := by
-        rw [hw', ← mulAut_mul_conj_mul_inv, inv_mul_cancel_right]
+        rw [hw', ← Fischer.mul_conj_mul_inv, inv_mul_cancel_right]
       refine ⟨w * w', ?_⟩
       rw [pow_succ, hw, pow_succ, map_mul, map_mul, map_mul, mul_assoc, ← mul_assoc (Ψ (y ^ k)),
         hswap]

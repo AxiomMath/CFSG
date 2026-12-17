@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.Dyadic.Contain
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -170,7 +171,7 @@ theorem wRow_spec (sh : ℕ) (hsh : sh ≤ 24) (rows : Array ByteArray)
     obtain ⟨hX, hw⟩ := wRow_arith sh hsh _ _ hz h8
     refine ⟨hX, ?_⟩
     unfold bz
-    rw [getBytes_ofFn _ hu]
+    rw [get!_mk_ofFn _ hu]
     simp only
     rw [UInt8.toNat_ofNat', show (2 : ℕ) ^ 8 = 256 by norm_num, Nat.mod_mod]
     exact hw
@@ -350,7 +351,7 @@ theorem rowBit_packed (F : Fin 552 → ℕ → Bool) (t : ℕ) (ht : t < 4416) :
     Binary.Native.rowBit (ByteArray.mk (Array.ofFn fun b => packByte (F b))) t =
       F ⟨t / 8, by omega⟩ (t % 8) := by
   unfold Binary.Native.rowBit
-  rw [getBytes_ofFn _ (show t / 8 < 552 by omega), packByte_toNat, packBits_bit,
+  rw [get!_mk_ofFn _ (show t / 8 < 552 by omega), packByte_toNat, packBits_bit,
     List.getD_eq_getElem?_getD, List.getElem?_map,
     List.getElem?_range (Nat.mod_lt _ (by norm_num))]
   simp only [Option.map_some, Option.getD_some]

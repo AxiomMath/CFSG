@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.GriessSL34Section
 public import CFSG.RankThree.GF2n.Stroth80.GriessSL34
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -50,7 +53,7 @@ theorem ker_eq_bot_of_section (hperf : commutator E = ⊤) (ρ : E →* H)
 theorem card_le_card_map_of_inf_ker [Finite H] {ρ : E →* H} {A : Subgroup E}
     (hA : A ⊓ ρ.ker = ⊥) : Nat.card A ≤ Nat.card (A.map ρ) :=
   Nat.card_le_card_of_injective (fun a => ⟨ρ a, Subgroup.mem_map_of_mem ρ a.2⟩) fun a b hab =>
-    Subtype.ext (eq_of_map_eq_of_inf_ker hA a.2 b.2 (congrArg Subtype.val hab))
+    Subtype.ext (eq_of_inf_ker hA a.2 b.2 (congrArg Subtype.val hab))
 
 theorem conj_mem_normalizer_of_iff {L L' : Subgroup E} {g n : E}
     (hL : ∀ y, y ∈ L' ↔ g * y * g⁻¹ ∈ L) (hn : n ∈ Subgroup.normalizer (L : Set E)) :
@@ -58,20 +61,6 @@ theorem conj_mem_normalizer_of_iff {L L' : Subgroup E} {g n : E}
   refine Subgroup.mem_normalizer_iff.2 fun y => ?_
   rw [hL, hL, Subgroup.mem_normalizer_iff.1 hn (g * y * g⁻¹)]
   constructor <;> intro h <;> convert h using 1 <;> group
-
-theorem mem_map_conj_iff {A : Subgroup E} {g x : E} :
-    x ∈ A.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ A := by
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    have e : g⁻¹ * (MulAut.conj g).toMonoidHom a * g = a := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-    rw [e]
-    exact ha
-  · intro hx
-    refine ⟨g⁻¹ * x * g, hx, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
 
 end Group
 
@@ -87,16 +76,6 @@ theorem charP_two_of_card_four [Fintype K] (hK : Nat.card K = 4) : CharP K 2 := 
     exact dvd_pow_self p (PNat.ne_zero n)
   have hp2 : p = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h4)
   exact hp2 ▸ hchar
-
-theorem exists_eq_span_singleton_of_finrank_eq_one {S : Submodule K (Fin 3 → K)}
-    (hS : finrank K S = 1) : ∃ v : Fin 3 → K, v ≠ 0 ∧ S = K ∙ v := by
-  obtain ⟨v, hv, hall⟩ := finrank_eq_one_iff'.1 hS
-  refine ⟨v, fun h => hv (Subtype.ext h), le_antisymm (fun x hx => ?_) ?_⟩
-  · obtain ⟨c, hc⟩ := hall ⟨x, hx⟩
-    rw [Submodule.mem_span_singleton]
-    exact ⟨c, congrArg Subtype.val hc⟩
-  · rw [Submodule.span_le, Set.singleton_subset_iff]
-    exact v.2
 
 theorem dualHom_dualHom (g : SL(3, K)) : dualHom (dualHom g) = g := by
   apply Subtype.ext
@@ -153,7 +132,7 @@ theorem ker_eq_bot_of_line_lift {E : Type} [Group E] (hperf : commutator E = ⊤
   have hinj : ∀ r, A.map (MulAut.conj (ĝ r)).toMonoidHom ⊓ ρ.ker = ⊥ := fun r => by
     refine eq_bot_iff.2 fun x hx => ?_
     obtain ⟨hxA, hxk⟩ := Subgroup.mem_inf.1 hx
-    have ha := mem_map_conj_iff.1 hxA
+    have ha := mem_map_conj_iff'.1 hxA
     have hak : (ĝ r)⁻¹ * x * ĝ r ∈ ρ.ker := by
       rw [MonoidHom.mem_ker] at hxk ⊢
       rw [map_mul, map_mul, hxk, mul_one, map_inv, inv_mul_cancel]
@@ -172,7 +151,7 @@ theorem ker_eq_bot_of_line_lift {E : Type} [Group E] (hperf : commutator E = ⊤
     rw [← hAS] at hy
     obtain ⟨a, ha, hay⟩ := hy
     have e : (ĝ r)⁻¹ * (ĝ r * a * (ĝ r)⁻¹) * ĝ r = a := by group
-    refine ⟨ĝ r * a * (ĝ r)⁻¹, mem_map_conj_iff.2 (by rw [e]; exact ha), ?_⟩
+    refine ⟨ĝ r * a * (ĝ r)⁻¹, mem_map_conj_iff'.2 (by rw [e]; exact ha), ?_⟩
     rw [map_mul, map_mul, map_inv, hĝ, hay]
     group
   have hnorm : ∀ r (e : E), ρ e ∈ Subgroup.normalizer
@@ -186,7 +165,7 @@ theorem ker_eq_bot_of_line_lift {E : Type} [Group E] (hperf : commutator E = ⊤
       rwa [map_mul, map_mul, map_inv, hĝ]
     have := conj_mem_normalizer_of_iff (L := A)
       (L' := A.map (MulAut.conj (ĝ r)).toMonoidHom) (g := (ĝ r)⁻¹)
-      (fun y => by rw [mem_map_conj_iff, inv_inv]) he'
+      (fun y => by rw [mem_map_conj_iff', inv_inv]) he'
     convert this using 1
     group
   obtain ⟨φ, hφ⟩ := exists_section_of_rowLifts ρ
@@ -215,7 +194,7 @@ theorem ker_eq_bot_of_rootLift [Fintype K] [CharP K 2] (hK : Nat.card K = 4) {E 
     exact le_trans (by norm_num) (h16.trans (card_le_card_map_of_inf_ker hAY))
   obtain ⟨S, hS, hBS⟩ := eq_transvectionGroup_of_card hB2 hBc hcardB
   rcases hS with hS1 | hS2
-  · obtain ⟨v, hv, rfl⟩ := exists_eq_span_singleton_of_finrank_eq_one hS1
+  · obtain ⟨v, hv, rfl⟩ := exists_span_eq_of_finrank_eq_one hS1
     exact ker_eq_bot_of_line_lift hperf ρ hρ hcent A hAY hv hBS hAn
   · have hker : (dualHom.comp ρ).ker = ρ.ker := by
       ext e
@@ -236,7 +215,7 @@ theorem ker_eq_bot_of_rootLift [Fintype K] [CharP K 2] (hK : Nat.card K = 4) {E 
       refine Subgroup.eq_of_le_of_card_ge hle ?_
       rw [← Subgroup.map_map, Subgroup.card_map_of_injective dualHom_injective, hcardB]
       exact card_transvectionGroup_le (Or.inl hS1)
-    obtain ⟨v, hv, hv'⟩ := exists_eq_span_singleton_of_finrank_eq_one hS1
+    obtain ⟨v, hv, hv'⟩ := exists_span_eq_of_finrank_eq_one hS1
     rw [← hker]
     rw [← hker] at hcent hAY hAn
     exact ker_eq_bot_of_line_lift hperf _ hsurj hcent A hAY hv (hv' ▸ hBS') hAn

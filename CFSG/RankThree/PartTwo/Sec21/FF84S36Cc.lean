@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec21.FF84S3M1
 public import CFSG.RankThree.PartTwo.Sec21.FF84S3BCoprime
 public import CFSG.RankThree.PartTwo.Sec21.FF84LemmaHHolds
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_6
 
 public section
 
@@ -80,7 +83,7 @@ theorem S36_op2_sup_zpowers {t c' : G} {M K : Subgroup G}
       have e : ((g * n * g⁻¹ : K) : G) = (g : G) * (n : G) * (g : G)⁻¹ := by simp
       rw [e]
       exact Subgroup.mem_inf.2
-        ⟨S36_op2_conj hgH hn1, K.mul_mem (K.mul_mem g.2 hn2) (K.inv_mem g.2)⟩
+        ⟨FF79.op2_conj hgH hn1, K.mul_mem (K.mul_mem g.2 hn2) (K.inv_mem g.2)⟩
     have := hN'
     intro y hy
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
@@ -113,7 +116,7 @@ theorem S36_op2_sup_zpowers {t c' : G} {M K : Subgroup G}
       intro k hk
       have hkH : k ∈ Subgroup.zpowers t ⊔ M := hMH (hKM' hk)
       have hw : k * x⁻¹ * k⁻¹ ∈ Op 2 (Subgroup.zpowers t ⊔ M) :=
-        S36_op2_conj hkH (Subgroup.inv_mem _ hx)
+        FF79.op2_conj hkH (Subgroup.inv_mem _ hx)
       have hxw : x * (k * x⁻¹ * k⁻¹) ∈ Op 2 (Subgroup.zpowers t ⊔ M) := mul_mem hx hw
       have hK' : x * (k * x⁻¹ * k⁻¹) ∈ K := by
         have e : x * (k * x⁻¹ * k⁻¹) = (x * k * x⁻¹) * k⁻¹ := by group
@@ -159,7 +162,7 @@ theorem S36_op2_sup_zpowers {t c' : G} {M K : Subgroup G}
     have hw : (c' ^ i) ^ 2 ^ n = ((t ^ j) ^ 2 ^ n)⁻¹ := eq_inv_of_mul_eq_one_right hxn
     have hw2 : ((c' ^ i) ^ 2 ^ n) ^ 2 = 1 := by
       rw [hw]
-      exact S36_sq_zpowers ht (Subgroup.inv_mem _ hzt)
+      exact OddStandard.SmallF3.Omega.zpowers_sq_eq_one ht (Subgroup.inv_mem _ hzt)
     have h3' : c' ^ ((3 : ℕ) : ℤ) = 1 := by
       rw [zpow_natCast]
       have h := pow_orderOf_eq_one c'
@@ -234,7 +237,7 @@ theorem S36_CT_of {t c : G} (ht : orderOf t = 2) (htc : t ∈ Cen c)
   have htCen : t ∈ Cen t := S36_mem_cen_of rfl
   apply le_antisymm
   · have hsub : Op 2 (Cen t) ⊓ Cen c ≤ Op 2 (Cen t ⊓ Cen c) := by
-      refine S36_op2_of_normal (fun x hx => Subgroup.mem_inf.2
+      refine S4.op2_of_normal (fun x hx => Subgroup.mem_inf.2
         ⟨S36_op2_le _ (Subgroup.mem_inf.1 hx).1, (Subgroup.mem_inf.1 hx).2⟩) ?_
         (S36_isPGroup_mono (S36_op2_isPGroup _) inf_le_left)
       refine ⟨fun n hn g => ?_⟩
@@ -244,7 +247,7 @@ theorem S36_CT_of {t c : G} (ht : orderOf t = 2) (htc : t ∈ Cen c)
         simp
       rw [e]
       have hg := Subgroup.mem_inf.1 g.2
-      exact Subgroup.mem_inf.2 ⟨S36_op2_conj hg.1 hn1, S36_conj_mem_cen hg.2 hn2⟩
+      exact Subgroup.mem_inf.2 ⟨FF79.op2_conj hg.1 hn1, S36_conj_mem_cen hg.2 hn2⟩
     rw [hH] at hsub
     exact hsub
   · refine le_inf ?_ (Subgroup.zpowers_le.2 htc)
@@ -273,7 +276,7 @@ theorem S36_c_case {b t b₁ b₂ : G} {L B : Subgroup G} (sec : FF84Sec3 b L B 
   have htL' : ∀ l ∈ L, t * l = l * t := fun l hl =>
     (Subgroup.mem_centralizer_iff.1 htL l hl).symm
   have hC : Cen (b₁ * b₂) ≤ Nor (Subgroup.zpowers b) := fun x hx =>
-    (h33 G b L B b₁ b₂ sec).2.1 (S36_cen_le_nor _ hx)
+    (h33 G b L B b₁ b₂ sec).2.1 (FF81.fs79_cen_le_nor_zpowers _ hx)
   have hKn : ∀ m ∈ L ⊓ Cen (b₁ * b₂), conjBy m K = K := fun m hm =>
     hKc m (Subgroup.mem_inf.2 ⟨sec.hyp.hLC (Subgroup.mem_inf.1 hm).1, (Subgroup.mem_inf.1 hm).2⟩)
   exact S36_part hb3 ht htb hbL htL' hN hcL hC hc3 hK60 hKs hM hKn
@@ -286,7 +289,7 @@ theorem F6_Cc {b t b₁ b₂ : G} {L B : Subgroup G} (d : F6Data b L B b₁ b₂
   obtain ⟨h1, h3⟩ := S36_c_case d.sec h31 h33 d.ht d.htL d.htb d.hN
   refine ⟨h1, ?_, h3⟩
   have hb2B : b₂ ∈ B := (Subgroup.mem_inf.1 d.sec.hb₂).1
-  have hsq : b₂ ^ 2 = b₂⁻¹ := S36_sq_eq_inv (pow3_of_mem_B d.sec hb2B)
+  have hsq : b₂ ^ 2 = b₂⁻¹ := sq_eq_inv (pow3_of_mem_B d.sec hb2B)
   rw [hsq]
   exact (S36_c_case (P_inv₂ d.sec) h31 h33 d.ht d.htL d.htb d.hN).1
 
@@ -303,30 +306,14 @@ theorem F6_CT_c {b t b₁ b₂ : G} {L B : Subgroup G} (d : F6Data b L B b₁ b�
     mul_mem (Subgroup.mem_inf.1 d.sec.hb₁).2 (pow_mem (Subgroup.mem_inf.1 d.sec.hb₂).2 2)
   exact ⟨S36_CT_of d.ht (htC _ hcL) h1, S36_CT_of d.ht (htC _ hdL) h2⟩
 
-theorem S36_not_three_dvd {X : Subgroup G} (hX : IsPGroup 2 X) : ¬ 3 ∣ Nat.card X := by
-  classical
-  intro h
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  let : Fintype X := Fintype.ofFinite X
-  obtain ⟨y, hy⟩ : ∃ y : X, orderOf y = 3 :=
-    exists_prime_orderOf_dvd_card 3 (by rwa [← Nat.card_eq_fintype_card])
-  obtain ⟨k, hk⟩ := hX y
-  have h2 : (y : G) ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  have hd : orderOf (y : G) ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h2
-  rw [Subgroup.orderOf_coe, hy] at hd
-  have h3 : (3 : ℕ) ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three hd
-  omega
-
 omit [Finite G] in
 theorem S36_nor_op2 {H : Subgroup G} {g : G} (hg : g ∈ H) : g ∈ Nor (Op 2 H) := by
   rw [Subgroup.mem_normalizer_iff]
   intro n
   constructor
-  · exact fun hn => S36_op2_conj hg hn
+  · exact fun hn => FF79.op2_conj hg hn
   · intro hn
-    have h := S36_op2_conj (Subgroup.inv_mem H hg) hn
+    have h := FF79.op2_conj (Subgroup.inv_mem H hg) hn
     have e : g⁻¹ * (g * n * g⁻¹) * g⁻¹⁻¹ = n := by group
     rwa [e] at h
 
@@ -371,7 +358,7 @@ theorem F6_r_pos {b t b₁ b₂ : G} {L B : Subgroup G} (hchar : CFSG.Assembly.I
     (d : F6Data b L B b₁ b₂ t) : Op 2 (Cen t) ≠ Subgroup.zpowers t := by
   intro hT
   have hNor : Nor (Subgroup.zpowers t) = Cen t :=
-    le_antisymm (S36_nor_zpowers_le d.ht) (S36_cen_le_nor t)
+    le_antisymm (S36_nor_zpowers_le d.ht) (FF81.fs79_cen_le_nor_zpowers t)
   have hTQ : Op 2 (Nor (Subgroup.zpowers t)) = Subgroup.zpowers t := by
     rw [hNor]; exact hT
   have hQne : Subgroup.zpowers t ≠ ⊥ := by
@@ -380,7 +367,7 @@ theorem F6_r_pos {b t b₁ b₂ : G} {L B : Subgroup G} (hchar : CFSG.Assembly.I
     have h' := d.ht
     rw [ht1, orderOf_one] at h'
     norm_num at h'
-  have hB := B_charTwo hchar (Subgroup.zpowers t) hQne (S36_isPGroup_zpowers d.ht)
+  have hB := B_charTwo hchar (Subgroup.zpowers t) hQne (isPGroup_zpowers_of_two d.ht)
   rw [hTQ] at hB
   have htc' : ∀ x ∈ L, t * x = x * t := fun x hx =>
     (Subgroup.mem_centralizer_iff.1 d.htL x hx).symm
@@ -397,7 +384,7 @@ theorem F6_r_pos {b t b₁ b₂ : G} {L B : Subgroup G} (hchar : CFSG.Assembly.I
   have hcL : b₁ * b₂ ∈ L :=
     mul_mem (Subgroup.mem_inf.1 d.sec.hb₁).2 (Subgroup.mem_inf.1 d.sec.hb₂).2
   have hc_zt : b₁ * b₂ ∈ Subgroup.zpowers t := hcenle (S36_mem_cen_of (htc' _ hcL))
-  have h2 : orderOf (b₁ * b₂) ∣ 2 := orderOf_dvd_of_pow_eq_one (S36_sq_zpowers d.ht hc_zt)
+  have h2 : orderOf (b₁ * b₂) ∣ 2 := orderOf_dvd_of_pow_eq_one (OddStandard.SmallF3.Omega.zpowers_sq_eq_one d.ht hc_zt)
   rw [S36_c_order d.sec] at h2
   norm_num at h2
 
@@ -420,7 +407,7 @@ theorem F6_H {b t b₁ b₂ : G} {L B : Subgroup G} (d : F6Data b L B b₁ b₂ 
     S36_mem_cen_of (htc' k (Subgroup.mem_inf.1 (hKle hk)).1)
   have hdCt : b₁ * b₂ ^ 2 ∈ Cen t := hKC hdK
   have hKT : K ≤ Nor (Op 2 (Cen t)) := fun k hk => S36_nor_op2 (hKC hk)
-  have hKN : K ≤ Nor (Subgroup.zpowers t) := fun k hk => S36_cen_le_nor t (hKC hk)
+  have hKN : K ≤ Nor (Subgroup.zpowers t) := fun k hk => FF81.fs79_cen_le_nor_zpowers t (hKC hk)
   have hNT : Subgroup.zpowers t ≤ Op 2 (Cen t) :=
     S36_zpowers_op2 d.ht htCen (fun g hg => (S36_comm_of_cen hg).symm)
   have hNnorm : ((Subgroup.zpowers t).subgroupOf (Op 2 (Cen t))).Normal := by
@@ -434,8 +421,8 @@ theorem F6_H {b t b₁ b₂ : G} {L B : Subgroup G} (d : F6Data b L B b₁ b₂ 
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     rw [← hk, hc, mul_inv_cancel_right]
     exact Subgroup.mem_zpowers_iff.2 ⟨k, rfl⟩
-  have hT3 : ¬ 3 ∣ Nat.card (Op 2 (Cen t)) := S36_not_three_dvd (S36_op2_isPGroup _)
-  have hsq : b₂ ^ 2 = b₂⁻¹ := S36_sq_eq_inv (pow3_of_mem_B d.sec hb2B)
+  have hT3 : ¬ 3 ∣ Nat.card (Op 2 (Cen t)) := S4.not_three_dvd_of_isPGroup_two (S36_op2_isPGroup _)
+  have hsq : b₂ ^ 2 = b₂⁻¹ := sq_eq_inv (pow3_of_mem_B d.sec hb2B)
   have hd3 : orderOf (b₁ * b₂ ^ 2) = 3 := by
     apply orderOf_eq_prime
     · have hcm : Commute b₁ (b₂ ^ 2) := (comm_of_mem_B d.sec hb1B hb2B).pow_right 2
@@ -449,7 +436,7 @@ theorem F6_H {b t b₁ b₂ : G} {L B : Subgroup G} (d : F6Data b L B b₁ b₂ 
     rintro u hu ⟨n, hn, hconj⟩
     obtain ⟨q, hq, n', hn', hqu⟩ := B_coprime_quot 2 (Op 2 (Cen t)) (Subgroup.zpowers t)
       (b₁ * b₂ ^ 2) (S36_op2_isPGroup _) hNT hNnorm (S36_nor_op2 hdCt)
-      (S36_cen_le_nor t hdCt) (by rw [hd3]; norm_num) u hu ⟨n, hn, hconj⟩
+      (FF81.fs79_cen_le_nor_zpowers t hdCt) (by rw [hd3]; norm_num) u hu ⟨n, hn, hconj⟩
     have hq' : q ∈ Subgroup.zpowers t := by
       rw [← hCT]; exact hq
     rw [hqu]

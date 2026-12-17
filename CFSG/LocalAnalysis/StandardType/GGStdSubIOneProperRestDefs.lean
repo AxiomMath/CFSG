@@ -46,18 +46,6 @@ section Config
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem mul_card_le_card_of_lt {p : ℕ} (hp : p.Prime) {B Bs : Subgroup G}
-    (hBs : IsElemAbelian p Bs) (hlt : B < Bs) : p * Nat.card B ≤ Nat.card Bs := by
-  have := Fact.mk hp
-  have hP : IsPGroup p Bs := isPGroup_of_isElemAbelian hBs
-  obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp hP
-  obtain ⟨b, hb⟩ := IsPGroup.iff_card.mp (hP.to_le hlt.le)
-  have h1 := Subgroup.card_lt_of_lt hlt
-  rw [ha, hb] at h1 ⊢
-  have h2 : b < a := (Nat.pow_lt_pow_iff_right hp.one_lt).mp h1
-  calc p * p ^ b = p ^ (b + 1) := by rw [pow_succ, mul_comm]
-    _ ≤ p ^ a := Nat.pow_le_pow_right hp.pos h2
-
 theorem bstar_le_normalizer_of_sstar {p : ℕ} {B Bs : Subgroup G} {x : G} {L : Subgroup G}
     (hS : LargeEvenSStar p B x L) (hBs : GGBstar p B Bs)
     (hnc : ∃ S : Subgroup G, S ≤ L ∧ IsPGroup p S ∧ ¬ IsCyclic S) :
@@ -83,7 +71,7 @@ theorem bstar_eq_of_bound_rank {p r₁ r₂ : ℕ} {B Bs : Subgroup G} {x : G} {
   have hB4 := pow_four_le_card_of_bmax hp hS.1 hβ.2.2.2
   by_contra hne
   by_cases hsub : ((ggBeta L θ hBsN).range : Set (MulAut R)) ⊆ I
-  · have hpB := mul_card_le_card_of_lt hp hBs.2.1 (lt_of_le_of_ne hBs.1 hne)
+  · have hpB := LocalAnalysis.GLTheoremA.i314_prime_mul_card_le hp hBs.2.1 (lt_of_le_of_ne hBs.1 hne)
     have hEh : Nat.card B ≤ Nat.card (ggBeta L θ hBsN).range := by
       refine Nat.le_of_mul_le_mul_left ?_ hp.pos
       rw [mul_comm p (Nat.card (ggBeta L θ hBsN).range), hcE]
@@ -136,7 +124,7 @@ theorem bstar_eq_of_inner_rank {p r : ℕ} {B Bs : Subgroup G} {x : G} {L : Subg
   have hsub : ((ggBeta L θ hBsN).range : Set (MulAut R)) ⊆ I := by
     rintro _ ⟨b, rfl⟩
     exact ggBeta_mem L θ hBsN h3 b
-  have hpB := mul_card_le_card_of_lt hp hBs.2.1 (lt_of_le_of_ne hBs.1 hne)
+  have hpB := LocalAnalysis.GLTheoremA.i314_prime_mul_card_le hp hBs.2.1 (lt_of_le_of_ne hBs.1 hne)
   have hEh : Nat.card B ≤ Nat.card (ggBeta L θ hBsN).range := by
     refine Nat.le_of_mul_le_mul_left ?_ hp.pos
     rw [mul_comm p (Nat.card (ggBeta L θ hBsN).range), hcE]

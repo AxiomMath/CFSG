@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecBHBOne
 public import CFSG.LieType.SteinbergBRMulEquivCores
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -38,17 +39,9 @@ theorem star_cjSub {X H Y : Subgroup G} {g : G} (hg : g ∈ H) :
       rw [map_mul, map_mul, map_inv, show starMk X H y = _ from hye]
       group
 
-theorem star_sup {X H A B : Subgroup G} (hA : A ≤ H) (hB : B ≤ H) :
-    E2.star X H (A ⊔ B) = E2.star X H A ⊔ E2.star X H B := by
-  rw [E2.star, Subgroup.subgroupOf_sup hA hB, Subgroup.map_sup]
-  rfl
-
 theorem star_self (X H : Subgroup G) : E2.star X H H = ⊤ := by
   rw [E2.star, Subgroup.subgroupOf_self, Subgroup.map_top_of_surjective _
     (QuotientGroup.mk'_surjective _)]
-
-theorem star_mono {X H A B : Subgroup G} (h : A ≤ B) : E2.star X H A ≤ E2.star X H B :=
-  Subgroup.map_mono fun _ hx => Subgroup.mem_subgroupOf.mpr (h (Subgroup.mem_subgroupOf.mp hx))
 
 theorem star_inf_le {X H T K : Subgroup G} (hJT : kerIn X H ≤ T) :
     E2.star X H T ⊓ E2.star X H K ≤ E2.star X H (T ⊓ K) := by
@@ -92,12 +85,6 @@ theorem mem_cComp_star {H X L : Subgroup G}
     E2.star X H L ∈ cComp (⊤ : Subgroup (E2.StarQuot X H)) :=
   map_mem_cComp_top _ (QuotientGroup.mk'_surjective _) (by rw [QuotientGroup.ker_mk']; exact hker)
     (subgroupOf_mem_cComp hL)
-
-omit [Finite G] in
-theorem cjSub_mem_cComp' {H L : Subgroup G} (hL : L ∈ cComp H) {g : G} (hg : g ∈ H) :
-    cjSub g L ∈ cComp H := by
-  have := cComp_map_mulEquiv (MulAut.conj g) hL
-  rwa [Ch11.SecB.map_conj_eq_self_of_mem_normalizer (Subgroup.le_normalizer hg)] at this
 
 theorem star_ne {H X L L' : Subgroup G}
     (hker : Group.IsSolvable ↥((kerIn X H).subgroupOf H)) (hL : L ∈ cComp H)

@@ -51,7 +51,7 @@ theorem input14_3_L3_of_inputs (h61 : Input6_1) (h : C143Alt) : Lemma25Ns.Input1
       exact fun y hy => (amb_centre gap510_Centre_holds hL hty' hbN hb3 hfld hJ).2
         ⟨oPrimePOf_le_self J hy, hy⟩
   · exfalso
-    exact h (barOf 3 Js) hq hZp (isAltType_of_mulEquiv e.symm hAlt) _ (barAut_pow_three hbN hb3)
+    exact h (barOf 3 Js) hq hZp (isAltType_of_mulEquiv e.symm hAlt) _ (LocalAnalysis.GLTheoremA.K148F.k148f_barAut_pow_three hbN hb3)
       Jh hJh (by
         rcases hexc with h1 | h1
         · exact Or.inl (isSLThreeExc_of_mulEquiv eJ h1)

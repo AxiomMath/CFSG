@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Basic
 import CFSG.GroupTheory.PermutingProducts
 import CFSG.GroupTheory.SubgroupTransport
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214h
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -29,7 +30,7 @@ theorem normal_of_card_eq_prime_mul {G : Type*} [Group G] [Finite G] {A : Subgro
     have := Nat.le_of_dvd (Nat.pos_of_ne_zero hm0) hd
     omega
   have hfac : (p * m).factorization p = 1 := by
-    rw [Nat.factorization_mul hp.ne_zero hm0, Finsupp.add_apply,
+    rw [Nat.factorization_mul hp.ne_zero hm0, add_apply,
       Nat.Prime.factorization_self hp, Nat.factorization_eq_zero_of_not_dvd hpdvd]
   let P : Sylow p G := Sylow.ofCard A (by rw [hA, hG, hfac, pow_one])
   have hP : (P : Subgroup G) = A := Sylow.coe_ofCard A _

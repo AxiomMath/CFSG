@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3CLBasic
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen610
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -217,7 +218,7 @@ theorem centralizes_inf_W_of_mem_omegaNbr (h62 : Sec6Gen.L6_2Gen) (hΩ : HypOmeg
   have hWab := commutes_of_mem_WSet hΩ hW
   have hzW : z ∈ K ⊓ W := uniqueInvolution_mem_W hΩ hW hK hR hRK hz
   obtain ⟨-, -, R₁, hR₁, hR₁J, hR₁N⟩ := hnbr
-  have hR₁s : IsSylow2In R₁ J := T3.isSylow2In_of_mem_RSet_of_le hΩ hJ hR₁ hR₁J
+  have hR₁s : IsSylow2In R₁ J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJ hR₁ hR₁J
   have hR₁c : R₁ ≤ Subgroup.centralizer ({z} : Set G) := T3.le_centralizer_of_le_normalizer' hz hR₁N
   have hR₁' : IsSylow2In R₁ (J ⊓ Subgroup.centralizer ({z} : Set G)) :=
     ⟨le_inf hR₁J hR₁c, hR₁s.2.1, fun V' hV'P hV'2 hle =>
@@ -240,16 +241,6 @@ theorem centralizes_inf_W_of_mem_omegaNbr (h62 : Sec6Gen.L6_2Gen) (hΩ : HypOmeg
     eq_one_of_isPGroup_of_mem_odd (oddCoreOf_odd_natCard K) h1
       (hRK.2.1.to_le (Subgroup.zpowers_le.mpr h2))
   exact (commutatorElement_eq_one_iff_mul_comm.mp h3).symm
-
-theorem inf_centralizer_le_normalizer' (hΩ : HypOmegaGen Ω)
-    {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ Ω) (hKJ : K ≠ J) {j : G}
-    (hj : IsUniqueInvolution J j) {U V : Subgroup G}
-    (hU : IsSylow2In U (K ⊓ Subgroup.centralizer ({j} : Set G))) (hUc : IsCyclic ↥U)
-    (hU4 : 4 ≤ Nat.card U) (hVJ : V ≤ J) (hV2 : IsPGroup 2 ↥V) (hV4 : 4 ≤ Nat.card V)
-    (hVK : V ≤ Subgroup.normalizer (K : Set G)) (hVj : V ≤ Subgroup.centralizer ({j} : Set G)) :
-    K ⊓ Subgroup.centralizer ({j} : Set G) ≤ Subgroup.normalizer (J : Set G) :=
-  CFSG.ClassicalInvolution.Disconnected.AschTight.Sec6Gen.inf_centralizer_le_normalizer hΩ hK hJ
-    hKJ hj hU hUc hU4 hVJ hV2 hV4 hVK hVj
 
 theorem isSylow2In_inf_W_centralizer (h62 : Sec6Gen.L6_2Gen) (hΩ : HypOmegaGen Ω) (hW : W ∈ WSet Ω)
     {K J R T : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ Ω)
@@ -300,7 +291,7 @@ theorem inf_centralizer_le_normalizer_of_D (h62 : Sec6Gen.L6_2Gen) (hΩ : HypOme
   have hSyl := isSylow2In_inf_W_centralizer h62 hΩ hW hK hJ hKJ hR hT hRK hTJ hnot hj
   obtain ⟨hRWeq, -, hcyc, h4, -⟩ := inf_W_of_mem_D hΩ hW hR hK hRK
   obtain ⟨hTWeq, -, -, hV4, -⟩ := inf_W_of_mem_D hΩ hW hT hJ hTJ
-  refine inf_centralizer_le_normalizer' hΩ hK hJ hKJ hj hSyl ?_ ?_ inf_le_left
+  refine Sec6Gen.inf_centralizer_le_normalizer hΩ hK hJ hKJ hj hSyl ?_ ?_ inf_le_left
     (isPGroup_of_mem_WSet hW).to_inf_right ?_
     (inf_W_le_normalizer_of_ne hΩ hW hK hJ hKJ hR hT hRK hTJ).2 ?_
   · rw [← hRWeq]
@@ -319,7 +310,7 @@ theorem mem_DSet_of_le_sylow (hΩ : HypOmegaGen Ω)
   have hηS : ∀ V ∈ η, V ≤ (S : Subgroup G) := fun V hV =>
     (hWη ▸ le_iSup₂ (f := fun U (_ : U ∈ η) => U) V hV : V ≤ W).trans hWS
   refine ⟨hR, ?_⟩
-  have := le_normalizer_biSup_of_acts ((Sec6Gen.l6_10Gen G Ω hΩ S η hηG hηS).1 R hR hRS)
+  have := RouteD.TWT4.le_normalizer_iSup_of_forall ((Sec6Gen.l6_10Gen G Ω hΩ S η hηG hηS).1 R hR hRS)
   rwa [← hWη] at this
 
 theorem exists_sylow_mem_DSet (hΩ : HypOmegaGen Ω)

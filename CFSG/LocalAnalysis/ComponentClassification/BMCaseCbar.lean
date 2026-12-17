@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BMCaseJbar
 public import CFSG.LocalAnalysis.ComponentClassification.BMCaseTwoCentralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -124,8 +127,8 @@ theorem isSimpleGroup_jbarQuot : IsSimpleGroup (Jbar ⧸ Ebar.subgroupOf Jbar) :
 
 theorem center_jbarQuot : Subgroup.center (Jbar ⧸ Ebar.subgroupOf Jbar) = ⊥ := by
   have := isSimpleGroup_jbarQuot
-  exact center_eq_bot_of_isSimpleGroup
-    (exists_mul_ne_mul_of_not_prime (by rw [natCard_jbarQuot]; norm_num))
+  exact GorensteinWalter.Helpers.center_eq_bot_of_noncommutative
+    (exists_noncomm_of_simple_of_not_prime (by rw [natCard_jbarQuot]; norm_num))
 
 theorem native_B_visible_centralizer_Schreier :
     Group.IsSolvable (Outer Jbar) ∧

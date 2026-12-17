@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch1Unique4
 public import CFSG.Quasithin.Vol2.Ch11StatementsA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -15,30 +16,6 @@ theorem conjClosure_eq_of_le_normalizer {L T : Subgroup G}
     (h : T ≤ Subgroup.normalizer (L : Set G)) : conjClosure L T = L :=
   le_antisymm (conjClosure_le fun _ ht _ hz => (Subgroup.mem_normalizer_iff.mp (h ht) _).mp hz)
     (le_conjClosure L T)
-
-theorem le_normalizer_conjClosure_of_le {Z H K : Subgroup G}
-    (hZ : K ≤ Subgroup.normalizer (Z : Set G)) (hH : K ≤ Subgroup.normalizer (H : Set G)) :
-    K ≤ Subgroup.normalizer (conjClosure Z H : Set G) := by
-  have key : ∀ k ∈ K, ∀ x ∈ conjClosure Z H, k * x * k⁻¹ ∈ conjClosure Z H := by
-    intro k hk x hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      obtain ⟨h, hh, z, hz, rfl⟩ := hx
-      have hh' : k * h * k⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.mp (hH hk) h).mp hh
-      have hz' : k * z * k⁻¹ ∈ Z := (Subgroup.mem_normalizer_iff.mp (hZ hk) z).mp hz
-      have := mem_conjClosure hh' hz'
-      simpa [mul_assoc] using this
-    | one => simp
-    | mul x y _ _ ihx ihy =>
-      simpa [mul_assoc] using (conjClosure Z H).mul_mem ihx ihy
-    | inv x _ ihx =>
-      simpa [mul_assoc] using (conjClosure Z H).inv_mem ihx
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key k hk x, fun hx => ?_⟩
-  have := key k⁻¹ (K.inv_mem hk) _ hx
-  simpa [mul_assoc] using this
 
 variable [Finite G] {T L I : Subgroup G} {n : ℕ}
 
@@ -100,20 +77,20 @@ theorem isUniqueM_L_sylow (h331 : Stmt3_3_1) (h : Hyp11 G T L I n) {Tp : Subgrou
   have hM'' : InM (L ⊔ T) (M'.map (MulAut.conj m⁻¹).toMonoidHom) := by
     refine ⟨CFSG.Quasithin.quasithinIsMaxTwoLocal_map_conj hM'.1 m⁻¹, sup_le ?_ ?_⟩
     · intro x hx
-      rw [A38.mem_map_conj, inv_inv]
+      rw [burnsideJ27_mem_map_conj, inv_inv]
       apply hM'.2 (Subgroup.mem_sup_left _)
       have hmx := (Subgroup.mem_normalizer_iff.mp hm x).mp hx
       simpa [mul_assoc] using hmx
     · intro x hx
-      rw [A38.mem_map_conj, inv_inv]
+      rw [burnsideJ27_mem_map_conj, inv_inv]
       apply hM'.2 (Subgroup.mem_sup_right _)
       rw [hmT]
       simpa [mul_assoc] using hx
   have heq := hU.2 _ hM''
-  have h2 := CFSG.Quasithin.map_conj_map_conj_inv M' m⁻¹
+  have h2 := StandardType.ggQ2s08t1c_map_conj_map_conj_inv M' m⁻¹
   rw [inv_inv, heq] at h2
   rw [← h2]
-  exact A38.map_conj_eq_iff.mpr (Subgroup.le_normalizer hm)
+  exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (Subgroup.le_normalizer hm)
 
 theorem exists_isHStar (h331 : Stmt3_3_1) (h : Hyp11 G T L I n) :
     ∃ H : Subgroup G, IsHStar T (Subgroup.normalizer (L : Set G)) H :=
@@ -142,8 +119,19 @@ theorem minParabolic_of_isHStar (h331 : Stmt3_3_1) (h : Hyp11 G T L I n) {H : Su
 theorem normalizer_le_of_isPGroup (h331 : Stmt3_3_1) (h : Hyp11 G T L I n) {P : Subgroup G}
     (hP : IsPGroup 2 P) (hP1 : P ≠ ⊥) (hLT : L ⊔ T ≤ Subgroup.normalizer (P : Set G)) :
     Subgroup.normalizer (P : Set G) ≤ Subgroup.normalizer (L : Set G) := by
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge (⟨P, hP1, hP, rfl⟩ : IsTwoLocal _)
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (⟨P, hP1, hP, rfl⟩ : IsTwoLocal _)
   rw [← (isUniqueM_LT h331 h).2 M' ⟨hM', hLT.trans hle⟩]
   exact hle
 
 end CFSG.Quasithin.Vol2.Ch11.SecA
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecD
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {L : Subgroup G} {I : Subgroup G} {n : ℕ}
+
+public theorem _root_.CFSG.Quasithin.Vol2.Ch11.SecA.isSylowTwoOf_inf_L (h : Hyp11 G T L I n) :
+    QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
+  A4.isSylowTwoOf_inf_normal (SecA.isSylowTwoOf_M h) Subgroup.le_normalizer le_rfl
+
+end CFSG.Quasithin.Vol2.Ch11.SecD

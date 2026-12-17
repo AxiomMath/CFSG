@@ -7,6 +7,9 @@ import CFSG.GH74.Generic.S3.L3FRankDvd
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatAlt
 import CFSG.LocalAnalysis.StandardType.ChevTwoLieModel
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDOdd
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -29,8 +32,8 @@ theorem eleven_dvd_ordTwistedA {r q : ℕ} (hr : 5 ≤ r) (hq : q = 2 ∨ q = 8)
     refine Dvd.dvd.mul_left ?_ _
     refine (Nat.gcd_dvd_right _ _).trans ?_
     have h2 : q + 1 ∣ (q ^ 2 - (-1 : ℤ) ^ 2).toNat := by
-      rw [CFSG.GH74.Generic.S3.L3Ord.toNat_sq]
-      exact CFSG.GH74.Generic.S3.L3Ord.add_one_dvd_sq_sub_one q
+      rw [toNat_sq]
+      exact RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd q
     exact h2.trans (Finset.dvd_prod_of_mem (fun i => ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat)
       (Finset.mem_Icc.2 ⟨le_rfl, by omega⟩))
   have hmul : ordTwistedA r q * Nat.gcd (r + 1) (q + 1) =

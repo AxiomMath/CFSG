@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.CentralLiftCommutator
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.FixedSpace
 public import Mathlib.RepresentationTheory.Invariants
+import Mathlib.GroupTheory.Sylow
 
 public section
 

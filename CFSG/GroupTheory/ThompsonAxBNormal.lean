@@ -59,7 +59,7 @@ private theorem normalizer_inf_centralizer_tab {V P N : Subgroup Ω}
   have hNC : N ≤ Subgroup.normalizer
       ((Subgroup.centralizer
         ((V ⊓ Subgroup.centralizer (P : Set Ω) : Subgroup Ω) : Set Ω)) : Set Ω) :=
-    fun n hn => mem_normalizer_centralizer (hNW hn)
+    fun n hn => RankThree.GF2n.mem_normalizer_centralizer (hNW hn)
   intro n hn
   rw [Subgroup.mem_normalizer_iff]
   intro d

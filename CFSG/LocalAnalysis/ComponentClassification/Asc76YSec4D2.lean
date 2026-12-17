@@ -14,7 +14,7 @@ variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 theorem card_sec4W_eq (hΩ : Assumption41 Ω) {S S' : Subgroup G} (hS : IsSylowOf 2 S ⊤)
     (hS' : IsSylowOf 2 S' ⊤) : Nat.card (sec4W Ω S') = Nat.card (sec4W Ω S) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨g, -, hg⟩ := CFSG.ComponentClassification.Asc76.L26.IsSylowOf.exists_conj_mem hS hS'
+  obtain ⟨g, -, hg⟩ := ABGTheoremB.V56.exists_mem_conj_of_isSylowOf hS hS'
   have hS'eq : S' = AschbacherTightEmbedding.rightConjugate S g⁻¹ := by
     ext x
     rw [hg, mem_rightConjugate_iff, inv_inv]
@@ -33,7 +33,7 @@ theorem rightConjugate_sec4W_eq_of_le (hΩ : Assumption41 Ω) {S S' : Subgroup G
     AschbacherTightEmbedding.rightConjugate (sec4W Ω S) h = sec4W Ω S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hSh : IsSylowOf 2 (AschbacherTightEmbedding.rightConjugate S h) ⊤ := by
-    have := isSylowOf_rightConjugate hS h
+    have := FourEight.isSylowOf_rightConjugate' hS h
     rwa [show AschbacherTightEmbedding.rightConjugate (⊤ : Subgroup G) h = ⊤ from
       (rightConjugate_eq_self_iff _ h).mpr (le_normalizer (mem_top h))] at this
   rw [rightConjugate_sec4W hΩ.conj_mem] at hh ⊢
@@ -62,7 +62,7 @@ theorem exists_isSylowOf_le_normalizer_of_isRot (hΩ : Assumption41 Ω) {S : Sub
       hR.eq_of_le (le_inf le_sup_right hR.le) inf_le_right (hWR2.to_le inf_le_left)
     intro u hu
     rw [← h1]
-    exact ⟨mem_sup_left (hUW hu), hR₀.le (hU.le hu)⟩
+    exact ⟨Subgroup.mem_sup_left (hUW hu), hR₀.le (hU.le hu)⟩
   have hURot : IsDihedralRot U R := by
     obtain ⟨U', hU'⟩ := Assumption41.exists_rot hΩ hK hR
     have hidx : U.relIndex R = 2 := by
@@ -72,7 +72,7 @@ theorem exists_isSylowOf_le_normalizer_of_isRot (hΩ : Assumption41 Ω) {S : Sub
       have h2 : U.relIndex R * Nat.card U = 2 * Nat.card U := h1
       exact Nat.eq_of_mul_eq_mul_right hpos h2
     exact (hU'.eq_of_isCyclic hUR hU.isCyclic hidx) ▸ hU'
-  obtain ⟨S', hS', hWRS'⟩ := exists_isSylowOf_le hWR2 (le_top : W ⊔ R ≤ ⊤)
+  obtain ⟨S', hS', hWRS'⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hWR2 (le_top : W ⊔ R ≤ ⊤)
   have hWS' : W ≤ S' := le_sup_left.trans hWRS'
   have heq := sec4W_eq_of_le hΩ hS hS' hWS'
   refine ⟨R, hR, hURot, ?_⟩

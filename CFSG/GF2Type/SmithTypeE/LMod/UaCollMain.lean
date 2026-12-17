@@ -2,6 +2,8 @@ module
 
 public import CFSG.GF2Type.SmithTypeE.LMod.UaColl
 public import CFSG.GF2Type.SmithTypeE.LMod.AutNorm
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -192,12 +194,6 @@ theorem ZeroHyp.restrW_eq_of_colsOf_eq (H : ZeroHyp E) {π ρ : E}
 
 end Matrices
 
-theorem card_le_of_forall_mem_finset {G : Type*} [Group G] [Finite G] (F : Subgroup G)
-    (S : Finset G) (h : ∀ x ∈ F, x ∈ S) : Nat.card F ≤ S.card := by
-  have e : Nat.card F = (F : Set G).ncard := Nat.card_coe_set_eq _
-  rw [e, ← Set.ncard_coe_finset S]
-  exact Set.ncard_le_ncard (fun x hx => Finset.mem_coe.2 (h x hx)) (Finset.finite_toSet _)
-
 theorem card_le_of_injOn_list {G β : Type*} [Group G] [Finite G] (F : Subgroup G) (g : G → β)
     (L : List β) (hg : ∀ x ∈ F, x ≠ 1 → g x ∈ L)
     (hinj : ∀ x ∈ F, ∀ y ∈ F, g x = g y → x = y) : Nat.card F ≤ L.length + 1 := by
@@ -313,7 +309,7 @@ theorem ZeroHyp.card_le_of_not_le_UA (H : ZeroHyp E) (hEU : ¬ E ≤ UA 0) : Nat
             Nat.mul_le_mul hR hK
         _ ≤ 384 := by norm_num
     · have hR : Nat.card (restrW H.fixW).range ≤ 4 := by
-        refine (card_le_of_forall_mem_finset _ {1, restrW H.fixW π₁, restrW H.fixW π₂,
+        refine (card_subgroup_le_finset _ {1, restrW H.fixW π₁, restrW H.fixW π₂,
           restrW H.fixW π₁ * restrW H.fixW π₂} ?_).trans Finset.card_le_four
         intro x hx
         obtain ⟨π, rfl⟩ := MonoidHom.mem_range.1 hx
@@ -324,7 +320,7 @@ theorem ZeroHyp.card_le_of_not_le_UA (H : ZeroHyp E) (hEU : ¬ E ≤ UA 0) : Nat
             Nat.mul_le_mul hR hK64
         _ ≤ 384 := by norm_num
   · have hR : Nat.card (restrW H.fixW).range ≤ 2 := by
-      refine (card_le_of_forall_mem_finset _ {1, restrW H.fixW π₁} ?_).trans Finset.card_le_two
+      refine (card_subgroup_le_finset _ {1, restrW H.fixW π₁} ?_).trans Finset.card_le_two
       intro x hx
       obtain ⟨π, rfl⟩ := MonoidHom.mem_range.1 hx
       by_contra hnot

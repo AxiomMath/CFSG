@@ -197,7 +197,7 @@ theorem z3Data_std (hℓ : ℓ ≠ 2) (hK : Nat.card K = (ℓ ^ f) ^ 2) {σ : K 
       hK hq5 hp3 (by norm_num) hζ hζn h12 hd01
   have hJ : GLAPLayer 3 (fixSubgroup (MulAut.conj t)) = blockU h blk := by
     rw [fixSubgroup_conj_eq]
-    refine CFSG.LocalAnalysis.GLTheoremA.H81.layer_eq_of_unique hcomp fun L hL => ?_
+    refine HardMathSupport.Solomon.UniquenessMaximal.ia_layer_eq hcomp fun L hL => ?_
     rw [htd] at hL
     exact eq_of_glaPComponent_cent_diagU hK hq5 h12 hd01 hL
   obtain ⟨a, han, haσ⟩ := exists_norm_one_not_fixed h (le_refl 3) hK0 hq
@@ -211,7 +211,7 @@ theorem z3Data_std (hℓ : ℓ ≠ 2) (hK : Nat.card K = (ℓ ^ f) ^ 2) {σ : K 
     have e11 := congrArg (fun x : SG h => ((x : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) 1 1) e
     simp only [fieldUHom_apply_entry, hj₁, coe_diagU, diagonal_apply_eq] at e11
     simpa using e11
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_char h hℓ
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hℓ
   have huD : ((uU h : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).IsDiag := isDiag_diagU _ _ _
   refine ⟨MulAut.conj t, hβE, ?_, ?_, ?_, ⟨fieldUHom h σ, hσE, ?_, ?_⟩,
     ⟨Subgroup.zpowers (uU h), ?_, ?_, ?_⟩, uU h, uU_ne_one h2, uU_sq, ?_, ?_⟩

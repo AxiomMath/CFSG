@@ -2,6 +2,10 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.Cyclotomic
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.Induction
+import CFSG.Mathlib.Analysis.InnerProductSpace.Rayleigh
+import CFSG.Mathlib.Analysis.InnerProductSpace.Semisimple
+import CFSG.Mathlib.LinearAlgebra.Semisimple
+import CFSG.Shared.Mathlib.LinearAlgebra.Semisimple
 
 namespace CFSG
 end CFSG
@@ -459,3 +463,229 @@ public theorem virtualCharacter_congruent_at_mul
   simpa [zterm, wterm] using hmul
 
 end CFSG.Theory.Character
+
+end
+
+namespace CFSG.BenderGlauberman
+universe v
+
+/-- A finite-order linear endomorphism whose trace equals the dimension is the
+identity. -/
+public theorem finite_order_eq_one_of_trace_eq_finrank
+    {V : Type v} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
+    (f : Module.End ℂ V) {n : ℕ} (hn : n ≠ 0) (hpow : f ^ n = 1)
+    (htrace : LinearMap.trace ℂ V f = (Module.finrank ℂ V : ℂ)) :
+    f = 1 := by
+  classical
+  let m : f.Eigenvalues → ℝ :=
+    fun μ => (Module.finrank ℂ (f.eigenspace (μ : ℂ)) : ℝ)
+  have htrace_one :
+      LinearMap.trace ℂ V f =
+        ∑ μ : f.Eigenvalues, (μ : ℂ) * (m μ : ℂ) := by
+    simpa [m] using
+      (Theory.Representation.trace_pow_eq_sum_eigenvalues (f := f) (n := n) (k := 1) hn hpow)
+  have htrace_zero :
+      (Module.finrank ℂ V : ℂ) =
+        ∑ μ : f.Eigenvalues, (m μ : ℂ) := by
+    have h0 :=
+      Theory.Representation.trace_pow_eq_sum_eigenvalues (f := f) (n := n) (k := 0) hn hpow
+    simpa [m, LinearMap.trace_id] using h0
+  have hsum_complex :
+      ∑ μ : f.Eigenvalues, (μ : ℂ) * (m μ : ℂ) =
+        ∑ μ : f.Eigenvalues, (1 : ℂ) * (m μ : ℂ) := by
+    rw [← htrace_one, htrace, htrace_zero]
+    simp
+  have hsum_real :
+      ∑ μ : f.Eigenvalues, (μ : ℂ).re * m μ =
+        ∑ μ : f.Eigenvalues, (1 : ℝ) * m μ := by
+    have h := congrArg Complex.re hsum_complex
+    simpa [Complex.re_sum, Complex.re_mul_ofReal] using h
+  have hle :
+      ∀ μ ∈ (Finset.univ : Finset f.Eigenvalues),
+        (μ : ℂ).re * m μ ≤ (1 : ℝ) * m μ := by
+    intro μ hμ
+    have hμpow : (μ : ℂ) ^ n = 1 :=
+      eigenvalue_pow_eq_one_of_pow_eq_one hpow μ.property
+    have hnorm : ‖(μ : ℂ)‖ = 1 := by
+      have hpowAbs : ‖(μ : ℂ)‖ ^ n = (1 : ℝ) := by
+        simpa [hμpow] using (norm_pow (μ : ℂ) n).symm
+      have habs_pow : |(‖(μ : ℂ)‖ : ℝ) ^ n| = 1 := by
+        rw [hpowAbs, abs_one]
+      have habs : |(‖(μ : ℂ)‖ : ℝ)| = 1 :=
+        (abs_pow_eq_one (‖(μ : ℂ)‖ : ℝ) hn).mp habs_pow
+      simpa [abs_of_nonneg (norm_nonneg (μ : ℂ))] using habs
+    have hre_le : (μ : ℂ).re ≤ 1 := by
+      simpa [hnorm] using Complex.re_le_norm (μ : ℂ)
+    exact mul_le_mul_of_nonneg_right hre_le (by positivity : 0 ≤ m μ)
+  have heq_each :
+      ∀ μ : f.Eigenvalues, (μ : ℂ).re * m μ = (1 : ℝ) * m μ := by
+    intro μ
+    exact (Finset.sum_eq_sum_iff_of_le hle).mp (by simpa using hsum_real) μ
+      (Finset.mem_univ μ)
+  have heigen_eq_one : ∀ μ : f.Eigenvalues, (μ : ℂ) = 1 := by
+    intro μ
+    have hpos_nat : 0 < Module.finrank ℂ (f.eigenspace (μ : ℂ)) := by
+      have hμ : f.HasEigenvalue (μ : ℂ) :=
+        Module.End.hasEigenvalue_of_hasGenEigenvalue μ.property
+      rcases hμ.exists_hasEigenvector with ⟨v, hv⟩
+      rw [Module.finrank_pos_iff_exists_ne_zero]
+      refine ⟨⟨v, ?_⟩, ?_⟩
+      · rw [Module.End.mem_eigenspace_iff]
+        exact hv.apply_eq_smul
+      · intro hzero
+        have hvzero : v = 0 := by
+          simpa using congrArg Subtype.val hzero
+        exact hv.2 hvzero
+    have hpos : 0 < m μ := by
+      dsimp [m]
+      exact_mod_cast hpos_nat
+    have hre_eq : (μ : ℂ).re = 1 := by
+      have h := heq_each μ
+      nlinarith
+    have hμpow : (μ : ℂ) ^ n = 1 :=
+      eigenvalue_pow_eq_one_of_pow_eq_one hpow μ.property
+    have hnorm : ‖(μ : ℂ)‖ = 1 := by
+      have hpowAbs : ‖(μ : ℂ)‖ ^ n = (1 : ℝ) := by
+        simpa [hμpow] using (norm_pow (μ : ℂ) n).symm
+      have habs_pow : |(‖(μ : ℂ)‖ : ℝ) ^ n| = 1 := by
+        rw [hpowAbs, abs_one]
+      have habs : |(‖(μ : ℂ)‖ : ℝ)| = 1 :=
+        (abs_pow_eq_one (‖(μ : ℂ)‖ : ℝ) hn).mp habs_pow
+      simpa [abs_of_nonneg (norm_nonneg (μ : ℂ))] using habs
+    have hnormSq : (μ : ℂ).re * (μ : ℂ).re + (μ : ℂ).im * (μ : ℂ).im = 1 := by
+      have h := Complex.normSq_eq_norm_sq (μ : ℂ)
+      rw [Complex.normSq_apply, hnorm] at h
+      norm_num at h
+      exact h
+    have him_sq : (μ : ℂ).im * (μ : ℂ).im = 0 := by
+      nlinarith
+    have him : (μ : ℂ).im = 0 := mul_self_eq_zero.mp him_sq
+    exact Complex.ext (by simp [hre_eq]) (by simp [him])
+  have htop :
+      f.eigenspace (1 : ℂ) = ⊤ := by
+    have hsemi : f.IsSemisimple :=
+      end_isSemisimple_of_pow_eq_one f hn hpow
+    have hiSup :=
+      eigenspace_iSup_eq_top_over_eigenvalues (f := f) hsemi
+    apply top_unique
+    rw [← hiSup]
+    refine iSup_le ?_
+    intro μ
+    simp [heigen_eq_one μ]
+  ext v
+  have hv : v ∈ f.eigenspace (1 : ℂ) := by
+    rw [htop]
+    exact Submodule.mem_top
+  rw [Module.End.mem_eigenspace_iff] at hv
+  simpa using hv
+
+end CFSG.BenderGlauberman
+
+namespace CFSG.Section2
+universe u
+
+public theorem _root_.CFSG.Section3.isVirtualCharacter_zsmul_pf39
+    {G : Type u} [Group G] (n : ℤ) {χ : G → ℂ}
+    (hχ : Theory.Character.IsVirtualCharacter χ) :
+    Theory.Character.IsVirtualCharacter (n • χ) := by
+  classical
+  rcases hχ with ⟨r, m, k, ρ, rfl⟩
+  refine ⟨r, fun i => n * m i, k, ρ, ?_⟩
+  ext g
+  simp [Theory.Character.virtualCharacterOfRepresentations, Finset.mul_sum, mul_assoc]
+
+end CFSG.Section2
+
+namespace CFSG.Section13
+
+public theorem theorem_13_6_virtualCharacter_congruent_at_mul_of_order_dvd
+    {K : Type*} [Group K] [Finite K]
+    {p M : ℕ} {etaRoot eps : ℂ}
+    (heps : IsPrimitiveRoot eps p) (hp : p ≠ 0)
+    (hetaRoot : IsPrimitiveRoot etaRoot M) (hM : M ≠ 0)
+    (hepsMem : eps ∈ Theory.Character.cyclotomicOrder etaRoot)
+    {χ : K → ℂ} (hχ : Theory.Character.IsVirtualCharacter χ)
+    {x y : K}
+    (hx_order : orderOf x = p)
+    (hy_order_dvd : orderOf y ∣ M)
+    (hcomm : x * y = y * x) :
+    ∃ hxy : χ (x * y) ∈ Theory.Character.cyclotomicOrder etaRoot,
+      ∃ hy : χ y ∈ Theory.Character.cyclotomicOrder etaRoot,
+        Theory.Character.CongruentModOneSub etaRoot eps (χ (x * y)) (χ y)
+          hepsMem hxy hy := by
+  classical
+  rcases hχ with ⟨r, m, n, ρ, hχeq⟩
+  let A := Theory.Character.cyclotomicOrder etaRoot
+  have hrep : ∀ i : Fin r,
+      ∃ hxy : (ρ i).character (x * y) ∈ A,
+        ∃ hy : (ρ i).character y ∈ A,
+          Theory.Character.CongruentModOneSub etaRoot eps
+            ((ρ i).character (x * y)) ((ρ i).character y) hepsMem hxy hy := by
+    intro i
+    let N := orderOf y
+    have hN : N ≠ 0 := Nat.ne_of_gt (orderOf_pos y)
+    have hNM : N ∣ M := by
+      simpa [N] using hy_order_dvd
+    have hxpow : x ^ p = 1 := by
+      rw [← hx_order]
+      exact pow_orderOf_eq_one x
+    have hf : (ρ i x) ^ p = 1 := by
+      rw [← MonoidHom.map_pow, hxpow, MonoidHom.map_one]
+    have hTpow : (ρ i y) ^ N = 1 := by
+      subst N
+      rw [← MonoidHom.map_pow, pow_orderOf_eq_one, MonoidHom.map_one]
+    have hcommEnd : ρ i x * ρ i y = ρ i y * ρ i x := by
+      calc
+        ρ i x * ρ i y = ρ i (x * y) := (map_mul (ρ i) x y).symm
+        _ = ρ i (y * x) := by rw [hcomm]
+        _ = ρ i y * ρ i x := map_mul (ρ i) y x
+    rcases Theory.Character.finite_order_commuting_trace_mul_congruent
+        (η := etaRoot) (ξ := eps) (p := p) (N := N) (M := M)
+        heps hp hetaRoot hM hNM hepsMem (f := ρ i x) (T := ρ i y)
+        hN hf hTpow hcommEnd with
+      ⟨hmul, hy, hcong⟩
+    have hxy : (ρ i).character (x * y) ∈ A := by
+      simpa [Representation.character, map_mul] using hmul
+    refine ⟨hxy, hy, ?_⟩
+    simpa [Theory.Character.CongruentModOneSub, Representation.character, map_mul] using hcong
+  choose hxyi hyi hcongi using hrep
+  have hxy_mem : χ (x * y) ∈ A := by
+    rw [hχeq]
+    exact A.sum_mem fun i _ =>
+      A.mul_mem (Theory.Character.intCast_mem_cyclotomicOrder etaRoot (m i)) (hxyi i)
+  have hy_mem : χ y ∈ A := by
+    rw [hχeq]
+    exact A.sum_mem fun i _ =>
+      A.mul_mem (Theory.Character.intCast_mem_cyclotomicOrder etaRoot (m i)) (hyi i)
+  refine ⟨hxy_mem, hy_mem, ?_⟩
+  let oneSub : A := ⟨1 - eps, A.sub_mem A.one_mem hepsMem⟩
+  change Theory.Character.congruentModIn A oneSub
+    (⟨χ (x * y), hxy_mem⟩ : A)
+    (⟨χ y, hy_mem⟩ : A)
+  let zterm : Fin r → A := fun i =>
+    ⟨(m i : ℂ) * (ρ i).character (x * y),
+      A.mul_mem (Theory.Character.intCast_mem_cyclotomicOrder etaRoot (m i)) (hxyi i)⟩
+  let wterm : Fin r → A := fun i =>
+    ⟨(m i : ℂ) * (ρ i).character y,
+      A.mul_mem (Theory.Character.intCast_mem_cyclotomicOrder etaRoot (m i)) (hyi i)⟩
+  unfold Theory.Character.congruentModIn
+  have hdiff :
+      (⟨χ (x * y), hxy_mem⟩ : A) - ⟨χ y, hy_mem⟩ =
+        ∑ i : Fin r, (zterm i - wterm i) := by
+    ext
+    change χ (x * y) - χ y = ((∑ i : Fin r, (zterm i - wterm i) : A) : ℂ)
+    rw [hχeq]
+    simp [Theory.Character.virtualCharacterOfRepresentations, zterm, wterm,
+      Finset.sum_sub_distrib]
+  rw [hdiff]
+  refine Ideal.sum_mem _ fun i _ => ?_
+  have hci : Theory.Character.congruentModIn A oneSub
+      (⟨(ρ i).character (x * y), hxyi i⟩ : A)
+      (⟨(ρ i).character y, hyi i⟩ : A) := by
+    simpa [Theory.Character.CongruentModOneSub, oneSub] using hcongi i
+  change Theory.Character.congruentModIn A oneSub (zterm i) (wterm i)
+  have hmul := Theory.Character.congruentModIn_mul_left hci
+    (⟨(m i : ℂ), Theory.Character.intCast_mem_cyclotomicOrder etaRoot (m i)⟩ : A)
+  simpa [zterm, wterm] using hmul
+
+end CFSG.Section13

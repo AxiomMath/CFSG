@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Certificates.Kernel.MaxD2.DcCount
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -39,7 +42,7 @@ theorem zK_spec {n w rcnt nz U V : Nat} {RT ZP ZX : Nat → Nat}
       0 < ZX r ∧ ZX r ≤ nz ∧ ZP (ZX r - 1) = r := fun r hr hc => by
     have e := (PK.allN_iff.1 h1) r hr
     rw [PK.strictB_eq] at e
-    have e' := bif_t hc e
+    have e' := Raw.bIf_of_true hc e
     obtain ⟨a, e'⟩ := band_e e'
     obtain ⟨b, c⟩ := band_e e'
     exact ⟨Nat.blt_eq.mp a, Nat.ble_eq.mp b, Nat.eq_of_beq_eq_true c⟩
@@ -87,11 +90,11 @@ theorem cc_dcGenerate_of (H : HypsC D K) (hGl : D.genW.length = D.repW.length)
     dcGenerate D (repT D) (repI D) = true := by
   unfold dcGenerate
   simp only [Bool.and_eq_true, beq_iff_eq]
-  refine ⟨hGl, allBelow_iff'.2 fun i hi => ?_⟩
+  refine ⟨hGl, BfsReplay.allBelow_iff.2 fun i hi => ?_⟩
   have hi1 : i + 1 < K.nr := by rw [H.hRn]; omega
   obtain ⟨hl, hw⟩ := hGen i hi
   simp only [Bool.and_eq_true, beq_iff_eq]
-  refine ⟨by rw [hl, H.hGs], allBelow_iff'.2 fun j hj => ?_⟩
+  refine ⟨by rw [hl, H.hGs], BfsReplay.allBelow_iff.2 fun j hj => ?_⟩
   rw [H.hGs] at hj
   rw [c_gensI1 (by rw [c_rep_size H]; exact hi1)]
   have hperm : allN (K.kN + 1) (fun l => permOK K.n K.w (mask K.w) (K.n * K.w) (K.sg i l)
@@ -177,26 +180,26 @@ theorem h_rg_canon (H : HypsH D K ZP ZX CZ) {j : Nat} (hj : j < 2) : Cn K.n K.w 
 theorem h_foundR (H : HypsH D K ZP ZX CZ) {X : Nat} (hX : Cn K.n K.w X) :
     found (indexOf (penumRec K.n K.w K.rcnt K.RT K.RPL).tabs) (penumRec K.n K.w K.rcnt K.RT K.RPL).tabs
       (unpack K.n K.w X) = true ↔ ∃ i < K.rcnt, K.RT i = X := by
-  rw [found_iff]
+  rw [CFSG.KS.PEnum.found_indexOf_iff]
   constructor
   · rintro ⟨i, hi, e⟩
-    rw [rec_size] at hi
-    rw [rec_get hi] at e
+    rw [KD.LQT.TL.penumRec_size] at hi
+    rw [KD.LQT.TL.penumRec_get hi] at e
     exact ⟨i, hi, u_inj (h_rt_canon H hi) hX e⟩
   · rintro ⟨i, hi, rfl⟩
-    exact ⟨i, by rw [rec_size]; exact hi, rec_get hi⟩
+    exact ⟨i, by rw [KD.LQT.TL.penumRec_size]; exact hi, KD.LQT.TL.penumRec_get hi⟩
 
 theorem c_foundN (H : HypsC D K) {X : Nat} (hX : Cn K.n K.w X) :
     found (indexOf (penumRec K.n K.w K.cnt K.NT K.NPL).tabs) (penumRec K.n K.w K.cnt K.NT K.NPL).tabs
       (unpack K.n K.w X) = true ↔ ∃ i < K.cnt, K.NT i = X := by
-  rw [found_iff]
+  rw [CFSG.KS.PEnum.found_indexOf_iff]
   constructor
   · rintro ⟨i, hi, e⟩
-    rw [rec_size] at hi
-    rw [rec_get hi] at e
+    rw [KD.LQT.TL.penumRec_size] at hi
+    rw [KD.LQT.TL.penumRec_get hi] at e
     exact ⟨i, hi, u_inj (c_nt_canon H hi) hX e⟩
   · rintro ⟨i, hi, rfl⟩
-    exact ⟨i, by rw [rec_size]; exact hi, rec_get hi⟩
+    exact ⟨i, by rw [KD.LQT.TL.penumRec_size]; exact hi, KD.LQT.TL.penumRec_get hi⟩
 
 theorem h_zT_eq (H : HypsH D K ZP ZX CZ) :
     zTabs D = (penumRec K.n K.w K.rcnt K.RT K.RPL).tabs.filter
@@ -213,16 +216,16 @@ theorem h_mem_zT (H : HypsH D K ZP ZX CZ) {x : Tab} :
   constructor
   · rintro ⟨hx, hc⟩
     obtain ⟨r, hr, rfl⟩ := exists_getElem!_of_mem hx
-    rw [rec_size] at hr
-    rw [rec_get hr, comm_u hu hv (h_rt_canon H hr)] at hc
+    rw [KD.LQT.TL.penumRec_size] at hr
+    rw [KD.LQT.TL.penumRec_get hr, comm_u hu hv (h_rt_canon H hr)] at hc
     obtain ⟨a, b, c⟩ := z1 r hr hc
     refine ⟨ZX r - 1, by omega, ?_⟩
-    rw [rec_get hr, c]
+    rw [KD.LQT.TL.penumRec_get hr, c]
   · rintro ⟨j, hj, rfl⟩
     obtain ⟨a, -, c⟩ := z2 j hj
     have hm := getElem!_mem (T := (penumRec K.n K.w K.rcnt K.RT K.RPL).tabs)
-      (k := ZP j) (by rw [rec_size]; exact a)
-    rw [rec_get a] at hm
+      (k := ZP j) (by rw [KD.LQT.TL.penumRec_size]; exact a)
+    rw [KD.LQT.TL.penumRec_get a] at hm
     exact ⟨hm, by rw [comm_u hu hv (h_rt_canon H a)]; exact c⟩
 
 theorem h_zT_any (H : HypsH D K ZP ZX CZ) (f : Tab → Bool) :
@@ -240,7 +243,7 @@ theorem h_zT_any (H : HypsH D K ZP ZX CZ) (f : Tab → Bool) :
 theorem h_zT_all (H : HypsH D K ZP ZX CZ) (f : Tab → Bool) :
     allBelow (zTabs D).size (fun j => f (zTabs D)[j]!) = true ↔
       ∀ j < D.p, f (unpack K.n K.w (K.RT (ZP j))) = true := by
-  rw [allBelow_iff']
+  rw [BfsReplay.allBelow_iff]
   constructor
   · intro h j hj
     obtain ⟨k, hk, e'⟩ := exists_getElem!_of_mem ((h_mem_zT H).2 ⟨j, hj, rfl⟩)
@@ -255,9 +258,9 @@ theorem h_zT_size (H : HypsH D K ZP ZX CZ) : (zTabs D).size = D.p := by
   obtain ⟨z1, z2⟩ := zK_spec H.hZ
   have hu := h_rg_canon H (by decide : 0 < 2)
   have hv := h_rg_canon H (by decide : 1 < 2)
-  rw [h_zT_eq H, ← Array.length_toList, Array.toList_filter, ← countBelow_tabs, rec_size,
+  rw [h_zT_eq H, ← Array.length_toList, Array.toList_filter, ← countBelow_tabs, KD.LQT.TL.penumRec_size,
     countBelow_eq (g := fun r => commUVK K.n K.w (K.RG 0) (K.RG 1) (K.RT r)) fun r hr => by
-      rw [rec_get hr, comm_u hu hv (h_rt_canon H hr)],
+      rw [KD.LQT.TL.penumRec_get hr, comm_u hu hv (h_rt_canon H hr)],
     CFSG.ComponentClassification.PSL3Four.countBelow_eq]
   rw [← Finset.card_range D.p]
   refine Finset.card_nbij' (fun r => ZX r - 1) ZP (fun r hr => ?_) (fun j hj => ?_)
@@ -278,7 +281,7 @@ theorem h_zT_size (H : HypsH D K ZP ZX CZ) : (zTabs D).size = D.p := by
 theorem checkHR_of (H : HypsH D K ZP ZX CZ) : checkHR D = true := by
   obtain ⟨e, hok⟩ := h_rEnum_eq H
   unfold checkHR
-  rw [e, H.hDn, hok, rec_size, H.hRc]
+  rw [e, H.hDn, hok, KD.LQT.TL.penumRec_size, H.hRc]
   simp
 
 theorem h_conjIn_spec (H : HypsH D K ZP ZX CZ) {g gi x h : Nat} (hg : Cn K.n K.w g)
@@ -299,10 +302,10 @@ theorem checkHNormal_of (H : HypsH D K ZP ZX CZ) : checkHNormal D = true := by
   have hr : (rGens D).size = 2 := (h_rgens H).1
   simp only [Bool.and_eq_true]
   refine ⟨by rw [← H.hDn]; exact c_invsN H.toHypsC, ?_⟩
-  rw [allBelow_iff']
+  rw [BfsReplay.allBelow_iff]
   intro j hj
   rw [hs] at hj
-  rw [allBelow_iff']
+  rw [BfsReplay.allBelow_iff]
   intro i hi
   rw [hr] at hi
   rw [c_ng_get H.toHypsC hj, c_ngi_get H.toHypsC hj, h_rg_get H hi]
@@ -318,7 +321,7 @@ theorem checkHMoves_of (H : HypsH D K ZP ZX CZ) : checkHMoves D = true := by
   simp only []
   rw [e, anyBelow_iff]
   refine ⟨K.mj, by rw [H.hGs]; exact H.hMj, ?_⟩
-  rw [Bool.not_eq_true', Bool.eq_false_iff, ne_eq, allBelow_iff']
+  rw [Bool.not_eq_true', Bool.eq_false_iff, ne_eq, BfsReplay.allBelow_iff]
   intro hall
   have hr : (rGens D).size = 2 := (h_rgens H).1
   have h := hall K.mi (by rw [hr]; exact H.hMi)
@@ -341,11 +344,11 @@ theorem checkHExp_of (H : HypsH D K ZP ZX CZ) : checkHExp D = true := by
   obtain ⟨e, -⟩ := h_rEnum_eq H
   have hn := H.hn
   unfold checkHExp
-  simp only [e, H.hDn, rec_size]
-  rw [allBelow_iff']
+  simp only [e, H.hDn, KD.LQT.TL.penumRec_size]
+  rw [BfsReplay.allBelow_iff]
   intro k hk
   have hr := h_rt_canon H hk
-  rw [rec_get hk, powT_u hn hr, id_u hn, eq_u (pw_canon hn hr _) (pidn_canon hn)]
+  rw [KD.LQT.TL.penumRec_get hk, powT_u hn hr, PEnum.idTab_unpack hn, eq_u (pw_canon hn hr _) (pidn_canon hn)]
   exact (PK.allN_iff.1 H.hExp) k hk
 
 theorem checkHComm_of (H : HypsH D K ZP ZX CZ) : checkHComm D = true := by
@@ -363,14 +366,14 @@ theorem checkHComm_of (H : HypsH D K ZP ZX CZ) : checkHComm D = true := by
     · rfl
     · rw [c] at h
       exact absurd h (by decide)
-  · rw [allBelow_iff']
+  · rw [BfsReplay.allBelow_iff]
     intro k hk
-    rw [allBelow_iff']
+    rw [BfsReplay.allBelow_iff]
     intro l hl
-    rw [e, rec_size] at hk hl
+    rw [e, KD.LQT.TL.penumRec_size] at hk hl
     have hk' := h_rt_canon H hk
     have hl' := h_rt_canon H hl
-    rw [e, rec_get hk, rec_get hl, H.hDn, comp_u hk' hl', comp_u hl' hk']
+    rw [e, KD.LQT.TL.penumRec_get hk, KD.LQT.TL.penumRec_get hl, H.hDn, comp_u hk' hl', comp_u hl' hk']
     refine (h_zT_any H (fun z => unpack K.n K.w (pcomp K.n K.w (mask K.w) (K.RT k) (K.RT l)) ==
       comp K.n z (unpack K.n K.w (pcomp K.n K.w (mask K.w) (K.RT l) (K.RT k))))).2 ?_
     have key : ∃ a < D.p, pcomp K.n K.w (mask K.w) (K.RT k) (K.RT l) =
@@ -407,12 +410,12 @@ theorem checkHTorus_of (H : HypsH D K ZP ZX CZ) : checkHTorus D = true := by
     exact beq_self_eq_true _
   · rw [c_foundN H.toHypsC hT.1]
     exact ⟨K.th, H.hTh, H.hTn⟩
-  · rw [allBelow_iff']
+  · rw [BfsReplay.allBelow_iff]
     intro k hk
-    rw [eR, rec_size] at hk
+    rw [eR, KD.LQT.TL.penumRec_size] at hk
     have e := (PK.allN_iff.1 k1) k hk
     have hr := h_rt_canon H hk
-    rw [eR, rec_get hk, powT_u hn hT.1, powT_u hn hT.2, powT_u hn hr, comp_u (pa _) hr,
+    rw [eR, KD.LQT.TL.penumRec_get hk, powT_u hn hT.1, powT_u hn hT.2, powT_u hn hr, comp_u (pa _) hr,
       comp_u (cc (pa _) hr) (pb _)]
     refine (h_zT_any H (fun z => unpack K.n K.w (pcomp K.n K.w (mask K.w)
       (pcomp K.n K.w (mask K.w) (pw K.n K.w K.TP D.tm) (K.RT k)) (pw K.n K.w K.TPI D.tm)) ==
@@ -422,12 +425,12 @@ theorem checkHTorus_of (H : HypsH D K ZP ZX CZ) : checkHTorus D = true := by
     have hz := h_rt_canon H ((zK_spec H.hZ).2 j hj).1
     rw [comp_u (pw_canon hn hr _) hz, eq_u (cc (cc (pa _) hr) (pb _)) (cc (pw_canon hn hr _) hz)]
     exact ej
-  · rw [allBelow_iff']
+  · rw [BfsReplay.allBelow_iff]
     intro k hk
-    rw [eR, rec_size] at hk
+    rw [eR, KD.LQT.TL.penumRec_size] at hk
     have e := (PK.allN_iff.1 k2) k hk
     have hr := h_rt_canon H hk
-    rw [eR, rec_get hk, powT_u hn hT.1, powT_u hn hT.2, comp_u (pa _) hr,
+    rw [eR, KD.LQT.TL.penumRec_get hk, powT_u hn hT.1, powT_u hn hT.2, comp_u (pa _) hr,
       comp_u (cc (pa _) hr) (pb _), comp_u (cc (cc (pa _) hr) (pb _)) hr]
     refine (h_zT_any H (fun z => unpack K.n K.w (pcomp K.n K.w (mask K.w)
       (pcomp K.n K.w (mask K.w) (pcomp K.n K.w (mask K.w) (pw K.n K.w K.TP D.te) (K.RT k))
@@ -437,25 +440,25 @@ theorem checkHTorus_of (H : HypsH D K ZP ZX CZ) : checkHTorus D = true := by
     have hz := h_rt_canon H ((zK_spec H.hZ).2 j hj).1
     rw [eq_u (cc (cc (cc (pa _) hr) (pb _)) hr) hz]
     exact ej
-  · rw [allBelow_iff']
+  · rw [BfsReplay.allBelow_iff]
     intro k hk
-    rw [allBelow_iff']
+    rw [BfsReplay.allBelow_iff]
     intro i hi
-    rw [eR, rec_size] at hi
+    rw [eR, KD.LQT.TL.penumRec_size] at hi
     have e := (PK.allN_iff.1 ((PK.allN_iff.1 k3) k hk)) i hi
     have hr := h_rt_canon H hi
     rw [Bool.or_eq_true]
     by_cases hc : commUVK K.n K.w (K.RG 0) (K.RG 1) (K.RT i) = true
     · left
-      rw [Array.contains_iff_mem, ← Array.mem_toList_iff, h_mem_zT H, eR, rec_get hi]
+      rw [Array.contains_iff_mem, ← Array.mem_toList_iff, h_mem_zT H, eR, KD.LQT.TL.penumRec_get hi]
       obtain ⟨a, b, c⟩ := (zK_spec H.hZ).1 i hi hc
       exact ⟨ZX i - 1, by omega, by rw [c]⟩
     · right
       have e' := bif_f (Bool.eq_false_iff.2 hc) e
-      rw [allBelow_iff']
+      rw [BfsReplay.allBelow_iff]
       intro j hj
       have e2 := (PK.allN_iff.1 e') j hj
-      rw [eR, rec_get hi, powT_u hn hT.1, powT_u hn hT.2, powT_u hn hr, comp_u (pa _) hr,
+      rw [eR, KD.LQT.TL.penumRec_get hi, powT_u hn hT.1, powT_u hn hT.2, powT_u hn hr, comp_u (pa _) hr,
         comp_u (cc (pa _) hr) (pb _)]
       refine (h_zT_all H (fun z => !(unpack K.n K.w (pcomp K.n K.w (mask K.w)
         (pcomp K.n K.w (mask K.w) (pw K.n K.w K.TP (k + 1)) (K.RT i)) (pw K.n K.w K.TPI (k + 1))) ==
@@ -471,20 +474,20 @@ theorem checkHCent_of (H : HypsH D K ZP ZX CZ) : checkHCent D = true := by
   obtain ⟨eN, -⟩ := c_nEnum_eq H.toHypsC
   have hn := H.hn
   unfold checkHCent commutesUV
-  simp only [eR, eN, H.hDn, rec_size]
-  rw [allBelow_iff']
+  simp only [eR, eN, H.hDn, KD.LQT.TL.penumRec_size]
+  rw [BfsReplay.allBelow_iff]
   intro k hk
   have hc := H.hC k hk
   have ha := c_nt_canon H.toHypsC hk
   have hu := h_rg_canon H (by decide : 0 < 2)
   have hv := h_rg_canon H (by decide : 1 < 2)
-  rw [rec_get hk, h_rg_get H (by decide : 0 < 2), h_rg_get H (by decide : 1 < 2),
+  rw [KD.LQT.TL.penumRec_get hk, h_rg_get H (by decide : 0 < 2), h_rg_get H (by decide : 1 < 2),
     comp_u ha hu, comp_u hu ha, comp_u ha hv, comp_u hv ha, eq_u (cc ha hu) (cc hu ha),
     eq_u (cc ha hv) (cc hv ha), Bool.or_eq_true]
   unfold centK at hc
   rw [PK.strictB_eq] at hc
   by_cases h1 : Nat.beq (Nat.land (r32 K.CH k) 1) 1 = true
-  · have h := bif_t h1 hc
+  · have h := Raw.bIf_of_true h1 hc
     rw [PK.strictB_eq] at h
     obtain ⟨hr, he⟩ := band_e h
     right

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8Table
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma64
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -13,33 +15,13 @@ theorem eq_one_of_mem_fusionOddCore_of_sq {K : Type} [Group K] [Finite K] {x : K
     (hx : x ∈ fusionOddCore K) (hx2 : x * x = 1) : x = 1 := by
   have h2 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hx2)
   have hodd : Odd (orderOf x) :=
-    (odd_natCard_fusionOddCore K).of_dvd_nat ((fusionOddCore K).orderOf_dvd_natCard hx)
+    (CGT.Timmesfeld75.odd_card_fusionOddCore K).of_dvd_nat ((fusionOddCore K).orderOf_dvd_natCard hx)
   rcases (Nat.dvd_prime Nat.prime_two).1 h2 with h | h
   · exact orderOf_eq_one_iff.1 h
   · obtain ⟨m, hm⟩ := hodd
     rw [h] at hm
     exfalso
     omega
-
-theorem dihedral_conj_pow {G : Type*} [Group G] {t u : G} (ht : t * t = 1) (hu : u * u = 1)
-    {m : ℕ} (h : (t * u) ^ (2 * m + 1) = 1) : (t * u) ^ m * t * ((t * u) ^ m)⁻¹ = u := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  have hui : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu
-  have h1 : t * (t * u) * t⁻¹ = (t * u)⁻¹ := by
-    rw [mul_inv_rev, hti, hui, ← mul_assoc, ht, one_mul]
-  have h2 : t * (t * u) ^ m * t⁻¹ = ((t * u) ^ m)⁻¹ := by
-    rw [← conj_pow, h1, inv_pow]
-  have h3 : (t * u) ^ (2 * m) = (t * u)⁻¹ := by
-    rw [pow_succ] at h
-    exact eq_inv_of_mul_eq_one_left h
-  symm
-  calc u = (t * u)⁻¹ * t := by rw [mul_inv_rev, hti, hui, mul_assoc, ht, mul_one]
-    _ = (t * u) ^ m * (t * u) ^ m * t := by rw [← pow_add, ← two_mul, h3]
-    _ = (t * u) ^ m * t * (t * (t * u) ^ m * t⁻¹) := by
-        rw [hti]
-        simp only [mul_assoc]
-        rw [← mul_assoc t t, ht, one_mul]
-    _ = (t * u) ^ m * t * ((t * u) ^ m)⁻¹ := by rw [h2]
 
 theorem exists_conj_of_mk_conj {K : Type} [Group K] [Finite K] {z α : K} (hz : z * z = 1)
     (hα : α * α = 1) (_hα1 : α ≠ 1) (k : K)
@@ -53,7 +35,7 @@ theorem exists_conj_of_mk_conj {K : Type} [Group K] [Finite K] {z α : K} (hz : 
     have h1 := (fusionOddCore K).inv_mem (QuotientGroup.eq.1 h)
     rwa [mul_inv_rev, inv_inv, inv_eq_of_mul_eq_one_right hα] at h1
   obtain ⟨m, hm⟩ : Odd (orderOf (α * (k * z * k⁻¹))) :=
-    (odd_natCard_fusionOddCore K).of_dvd_nat ((fusionOddCore K).orderOf_dvd_natCard hαy)
+    (CGT.Timmesfeld75.odd_card_fusionOddCore K).of_dvd_nat ((fusionOddCore K).orderOf_dvd_natCard hαy)
   have hpow : (α * (k * z * k⁻¹)) ^ (2 * m + 1) = 1 := by
     rw [← hm, pow_orderOf_eq_one]
   have hxy := dihedral_conj_pow hα hy hpow

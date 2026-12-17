@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerNonsolv3
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerCP8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs_4
 
 public section
 
@@ -18,14 +20,6 @@ abbrev Comp (G : Type*) [Group G] : Type _ := {L : Subgroup G // CFSG.IsComponen
 section Tools
 
 variable {X : Type*} [Group X]
-
-theorem isSylowOf_top_of_isSylowTwoOf [Finite X] {T H : Subgroup X} (hT : IsSylowTwoOf T H) :
-    IsSylowOf 2 (T.subgroupOf H) (⊤ : Subgroup ↥H) := by
-  have := Fact.mk Nat.prime_two
-  rw [isSylowOf_iff]
-  refine ⟨le_top, hT.2.1.comap_subtype, ?_⟩
-  rw [Subgroup.relIndex_top_right]
-  exact hT.2.2
 
 theorem exists_conjSub_le_sylowTwo [Finite X] {P K E : Subgroup X} (hP : IsSylowTwoOf P K)
     (hEK : E ≤ K) (hE : IsPGroup 2 ↥E) : ∃ g ∈ K, conjSub g E ≤ P := by
@@ -45,33 +39,6 @@ theorem exists_conjSub_le_sylowTwo [Finite X] {P K E : Subgroup X} (hP : IsSylow
   refine (conjSub g).monotone ?_
   intro x hx
   exact ⟨⟨x, hEK hx⟩, hQ hx, rfl⟩
-
-theorem mem_normalizer_of_map_subtype {H : Subgroup X} {L : Subgroup ↥H} {x : ↥H}
-    (hx : (x : X) ∈ Subgroup.normalizer ((L.map H.subtype : Subgroup X) : Set X)) :
-    x ∈ Subgroup.normalizer (L : Set ↥H) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have h := Subgroup.mem_normalizer_iff.1 hx (y : X)
-  have e1 : y ∈ L ↔ (y : X) ∈ L.map H.subtype :=
-    (Subgroup.mem_map_iff_mem H.subtype_injective).symm
-  have e2 : x * y * x⁻¹ ∈ L ↔ ((x * y * x⁻¹ : ↥H) : X) ∈ L.map H.subtype :=
-    (Subgroup.mem_map_iff_mem H.subtype_injective).symm
-  rw [e1, e2]
-  simpa using h
-
-theorem map_subtype_mem_normalizer {H : Subgroup X} {L : Subgroup ↥H} {x : ↥H}
-    (hx : x ∈ Subgroup.normalizer (L : Set ↥H)) :
-    (x : X) ∈ Subgroup.normalizer ((L.map H.subtype : Subgroup X) : Set X) := by
-  have key : ∀ z : ↥H, z ∈ Subgroup.normalizer (L : Set ↥H) → ∀ y ∈ L.map H.subtype,
-      (z : X) * y * (z : X)⁻¹ ∈ L.map H.subtype := by
-    intro z hz y hy
-    obtain ⟨y', hy', rfl⟩ := hy
-    exact ⟨z * y' * z⁻¹, (Subgroup.mem_normalizer_iff.1 hz y').1 hy', by simp⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => key x hx y hy, fun hy => ?_⟩
-  have := key x⁻¹ ((Subgroup.normalizer (L : Set ↥H)).inv_mem hx) _ hy
-  simpa [mul_assoc] using this
 
 end Tools
 
@@ -101,7 +68,7 @@ theorem actual_component_minimal_parabolic (hQ : QuadBestOffendersNormalize k V)
   have : Finite (V ≃ₗ[k] V) := finite_linearEquiv
   have hlayer := nonsolvable_layer hQ hns hO2 hT hTn hTM hMH hmax hEH hEne hEel hEoff
   have hT' : IsSylowOf 2 (T.subgroupOf H) (⊤ : Subgroup ↥H) :=
-    isSylowOf_top_of_isSylowTwoOf hT
+    Vol2Native.L239.isSylowOf_top_of_sylowTwo hT
   have hTM' : T.subgroupOf H ≤ M.subgroupOf H := fun x hx => hTM hx
   have hMH' : M.subgroupOf H < ⊤ := by
     refine lt_top_iff_ne_top.2 fun h => ?_
@@ -117,7 +84,7 @@ theorem actual_component_minimal_parabolic (hQ : QuadBestOffendersNormalize k V)
       apply hY.ne
       have : Y.map H.subtype = (⊤ : Subgroup ↥H).map H.subtype := by
         rw [h]
-        exact (map_subtype_top H).symm
+        exact (LieType.Chevalley.RootWeightDatum.top_map_subtype_eq H).symm
       exact Subgroup.map_injective H.subtype_injective this
     have h3 := hmax _ h1 h2
     intro x hx
@@ -210,7 +177,7 @@ theorem actual_component_minimal_parabolic (hQ : QuadBestOffendersNormalize k V)
       refine ⟨⟨x, hxH⟩, hgE ?_, rfl⟩
       rw [mem_conjSub]
       exact hx'
-    · have hgn := map_subtype_mem_normalizer (L := c.1) hg
+    · have hgn := coe_mem_normalizer_map (T := c.1) hg
       rw [commutator_conjSub hgn, hcomm₀]
       exact conjSub_eq_self hgn
 

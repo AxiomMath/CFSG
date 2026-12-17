@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscThmE
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinGraph
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmA
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.InductionBridge.FStarNormal
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
 
 public section
 
@@ -115,7 +116,7 @@ theorem stdCent_normalizer_alpha (I : TwinDiscInputsPf2 n) (s : Setting n R S t�
         calc (g * c * g⁻¹) * (g * (z * z'') * g⁻¹) = g * (c * (z * z'')) * g⁻¹ := by group
           _ = g * ((z * z'') * c) * g⁻¹ := by rw [hc]
           _ = (g * (z * z'') * g⁻¹) * (g * c * g⁻¹) := by group
-      exact T7A.mem_of_conj_mem hgN (h13' hc')
+      exact EvenSmallLie.UnitarySix.IsDoubleCover.mem_of_conj_mem hgN (h13' hc')
   · intro L hL L' hL' hne R₁ R₂ hR₁ hR₂ hc x hx y hy hx4 hy4
     have hLΩ : L ∈ Ω := hL.1
     have hzL := isUniqueInvolution_of_mem_twinSet hf.hz hL
@@ -137,7 +138,7 @@ theorem stdCent_normalizer_alpha (I : TwinDiscInputsPf2 n) (s : Setting n R S t�
         _ = z := by group
     have h2 : conjSub g (Subgroup.closure ({z, t} : Set Y)) =
         Subgroup.closure ({z, g * t * g⁻¹} : Set Y) := by
-      rw [T7A.conjSub_closure_pair, hgz]
+      rw [Asc77.conjSub_closure_pair, hgz]
     have hαz := hs.alpha_zt hf
     have hgN : g ∈ Subgroup.normalizer (alphaOf (Subgroup.closure ({u, z} : Set Y)) : Set Y) :=
       sup_le (hs.twin_le hf hL) (hs.twin_le hf hL') hgQ
@@ -312,7 +313,7 @@ theorem c21_E (I : TwinDiscInputsPf2 n) (s : Setting n R S t₀ K K' z u J t W)
     rw [eq_top_iff, ← iSup_conjClass_eq_top s.core.gen]
     exact iSup₂_le fun M hM => hall M hM
   have hZ : Subgroup.center Y = ⊥ :=
-    InductionBridge.center_eq_bot_of_fstar_simple s.core.simple s.core.nonab
+    TL4.center_eq_bot_of_fstar_simple s.core.simple s.core.nonab
   have hzc : t * z ∈ Subgroup.center Y := by
     rw [Subgroup.mem_center_iff]
     intro g

@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecD32D
 public import CFSG.Quasithin.Vol2.Ch10SecD32C
 public import CFSG.Quasithin.Vol2.Ch10StatementsE
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -51,7 +55,7 @@ theorem sixty_four_le_card_V (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.
     fun p => ⟨p.1 * p.2, (fsuVM T L I).mul_mem (V1_le_V p.1.2) (hle2 p.2.2)⟩
   have hf : Function.Injective f := by
     rintro ⟨a, b⟩ ⟨a', b'⟩ hab
-    obtain ⟨h1, h2⟩ := eq_of_mul_eq_mul_of_inf_eq_bot (V1_inf_V2 h37 h38 h hc ht htn) a.2 a'.2
+    obtain ⟨h1, h2⟩ := CFSG.eq_of_mul_eq_of_inf_eq_bot (V1_inf_V2 h37 h38 h hc ht htn) a.2 a'.2
       b.2 b'.2 (congrArg Subtype.val hab)
     exact Prod.ext (Subtype.ext h1) (Subtype.ext h2)
   have := Nat.card_le_card_of_injective f hf
@@ -61,7 +65,7 @@ theorem card_le_four_of_inf_centralizer_eq_bot (h3 : Case10_1_1Three T L I)
     (hc : fsuCVM T L I = ⊥) (hV1 : IsElemAbelian 2 (fsuUL T L I)) {E : Subgroup G}
     (hE : IsElemAbelian 2 E) (hEN : E ≤ Subgroup.normalizer (fsuUL T L I : Set G))
     (hEC : E ⊓ Subgroup.centralizer (fsuUL T L I : Set G) = ⊥) : Nat.card E ≤ 4 := by
-  have hcard := card_autOn_eq_relIndex hEN
+  have hcard := AutOn.card_autOn_eq_relIndex hEN
   rw [hEC, Subgroup.relIndex_bot_left] at hcard
   have hel := isElemAbelian2_autOn hV1 hE hEN
   have : IsMulCommutative ↥(fsuUL T L I) := hV1.1
@@ -80,7 +84,7 @@ theorem false_of_offender (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38
   obtain ⟨t, ht, htn⟩ := Set.not_subset.mp h.not_normal
   have hV := SecA.isElemAbelian_fsuVM h
   have hV2g : IsPGroup 2 (conjSubgroup (fsuVM T L I) g) :=
-    E3.isPGroup_conjSubgroup (B2F.isPGroup_of_isElemAbelian hV) g
+    E3.isPGroup_conjSubgroup (G92.isPGroup_two_of_elem hV) g
   have hinj : Function.Injective (MulAut.conj g⁻¹).toMonoidHom := (MulAut.conj g⁻¹).injective
   have hcardVg : Nat.card (conjSubgroup (fsuVM T L I) g) = Nat.card (fsuVM T L I) :=
     Subgroup.card_map_of_injective hinj
@@ -107,7 +111,7 @@ theorem false_of_offender (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38
     Subgroup.normalizer (L : Set G) with hA0
   have hA0V : A0 ≤ Subgroup.normalizer (fsuVM T L I : Set G) := inf_le_left.trans inf_le_right
   have hA0V1 : A0 ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    SecA.le_normalizer_commutator hA0V inf_le_right
+    A5.le_normalizer_commutator hA0V inf_le_right
   have hA0Lt : A0 ≤ Subgroup.normalizer (CFSG.conjugate L t : Set G) := by
     intro a ha
     rw [← SecA.conjugate_eq_self_iff, SecA.conjugate_conjugate]
@@ -119,10 +123,10 @@ theorem false_of_offender (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38
     exact (Subgroup.normalizer _).mul_mem h1 ((Subgroup.normalizer _).inv_mem ha.2)
   have hA0V2 : A0 ≤
       Subgroup.normalizer ((⁅fsuVM T L I, CFSG.conjugate L t⁆ : Subgroup G) : Set G) :=
-    SecA.le_normalizer_commutator hA0V hA0Lt
+    A5.le_normalizer_commutator hA0V hA0Lt
   have hA0el : IsElemAbelian 2 A0 :=
-    B2F.isElemAbelian_mono (inf_le_left.trans inf_le_left) (E3.isElemAbelian_conjSubgroup hV g)
-  have hV1el : IsElemAbelian 2 (fsuUL T L I) := B2F.isElemAbelian_mono V1_le_V hV
+    Fan86.Sigma3.elem_mono (inf_le_left.trans inf_le_left) (E3.isElemAbelian_conjSubgroup hV g)
+  have hV1el : IsElemAbelian 2 (fsuUL T L I) := Fan86.Sigma3.elem_mono V1_le_V hV
   by_cases hK1 : A0 ⊓ Subgroup.centralizer (fsuUL T L I : Set G) = ⊥
   · have := card_le_four_of_inf_centralizer_eq_bot h3 hc hV1el hA0el hA0V1 hK1
     omega
@@ -179,7 +183,7 @@ theorem false_of_offender (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38
     apply hcomm
     rw [← heq]
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.mpr fun x hx =>
-      Subgroup.mem_centralizer_iff.mpr fun y hy => B2F.isElemAbelian_comm hV hy hx
+      Subgroup.mem_centralizer_iff.mpr fun y hy => LocalAnalysis.RankThreeTheoremC.parity_comm hV hy hx
   have hVVg := inf_conjSubgroup_eq_bot hTI hVne
   have hle2 : ⁅fsuVM T L I, CFSG.conjugate L t⁆ ≤ fsuVM T L I :=
     commutator_le_left_of_le_normalizer

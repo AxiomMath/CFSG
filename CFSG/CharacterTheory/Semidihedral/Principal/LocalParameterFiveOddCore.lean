@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Principal.LocalParameterFiveOddCoreSupport
 public import CFSG.CharacterTheory.Semidihedral.Principal.LocalParameterFiveDegreeEight
 public import CFSG.CharacterTheory.Semidihedral.Principal.QuaternionCosetSixteenBound
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -43,7 +45,7 @@ theorem simple_local_parameter_five_odd_core_has_order_one_or_three
                 (basis.representation χ).character ((q : G) * (u : G)) =
                   (basis.representation χ).character (q : G) := by
   intro T₀ Y
-  have : Group.IsPerfect G := isPerfect_of_isSimpleGroup hGnonab
+  have : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hGnonab
   have hG : ∀ U : Subgroup G, U.index ≠ 2 := RotationCongruence.index_ne_two_of_isPerfect
   obtain ⟨hn4, hCt, hDt, hGc, -, -, -⟩ := simple_local_parameter_five_is_regular_with_exact_order
     hGnonab n hn S fS t ht hnonab hcentral hnc hmodel

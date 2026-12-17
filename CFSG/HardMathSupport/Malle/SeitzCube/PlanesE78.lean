@@ -108,18 +108,6 @@ theorem ne_three_of_dvd_sq_sub_add_one {p q : ℕ} (hnd : ¬ p ∣ q ^ 2 - 1)
 section Planes
 
 
-theorem conj_injective_cat_E8 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.E8 q).Valid) :
-    Function.Injective (MulAut.conj : Cat ⟨TauCeti.LieTypeIndex.E8 q, hv⟩ →*
-      MulAut (Cat ⟨TauCeti.LieTypeIndex.E8 q, hv⟩)) := by
-  obtain ⟨K, _, _, -, -, ⟨e⟩⟩ := exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.e8 q hv
-  exact conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot center_adjointGroup_eq_bot)
-
-theorem conj_injective_cat_E7 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.E7 q).Valid) :
-    Function.Injective (MulAut.conj : Cat ⟨TauCeti.LieTypeIndex.E7 q, hv⟩ →*
-      MulAut (Cat ⟨TauCeti.LieTypeIndex.E7 q, hv⟩)) := by
-  obtain ⟨K, _, _, -, -, ⟨e⟩⟩ := exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.e7 q hv
-  exact conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot center_adjointGroup_eq_bot)
-
 theorem exists_cube_cat_E8_of_family {P : ℕ → ℕ → Prop} (hT : TwistedCubeE8 P)
     (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.E8 q).Valid) {p : ℕ} (hp : p.Prime)
     (hP : P q.card p) :
@@ -131,22 +119,22 @@ theorem exists_cube_cat_E8_of_family {P : ℕ → ℕ → Prop} (hT : TwistedCub
 
 theorem excPlaneE8E3_proved : ExcPlaneE8E3 := by
   rintro ⟨d, hv⟩ p hp hp2 hpd hex ⟨q, rfl, hnd, hdvd⟩ hr
-  exact plane_of_cube hp (conj_injective_cat_E8 q hv) (exists_cube_cat_E8_of_family
+  exact plane_of_cube hp (CFSG.LieType.SeitzGeneration.conj_injective_cat_E8 q hv) (exists_cube_cat_E8_of_family
     twistedCubeE8_three q hv hp ⟨ne_three_of_dvd_sq_add_add_one hnd hdvd, hdvd⟩)
 
 theorem excPlaneE8E4_proved : ExcPlaneE8E4 := by
   rintro ⟨d, hv⟩ p hp hp2 hpd hex ⟨q, rfl, hnd, hdvd⟩ hr
-  exact plane_of_cube hp (conj_injective_cat_E8 q hv)
+  exact plane_of_cube hp (CFSG.LieType.SeitzGeneration.conj_injective_cat_E8 q hv)
     (exists_cube_cat_E8_of_family twistedCubeE8_four q hv hp ⟨hp2, hdvd⟩)
 
 theorem excPlaneE8E6_proved : ExcPlaneE8E6 := by
   rintro ⟨d, hv⟩ p hp hp2 hpd hex ⟨q, rfl, hnd, hdvd⟩ hr
-  exact plane_of_cube hp (conj_injective_cat_E8 q hv) (exists_cube_cat_E8_of_family
+  exact plane_of_cube hp (CFSG.LieType.SeitzGeneration.conj_injective_cat_E8 q hv) (exists_cube_cat_E8_of_family
     twistedCubeE8_six q hv hp ⟨ne_three_of_dvd_sq_sub_add_one hnd hdvd, hdvd⟩)
 
 theorem excPlaneE7E3_proved : ExcPlaneE7E3 := by
   rintro ⟨d, hv⟩ p hp hp2 hpd hex ⟨q, rfl, hnd, hdvd⟩ hr
-  refine plane_of_cube hp (conj_injective_cat_E7 q hv)
+  refine plane_of_cube hp (CFSG.LieType.SeitzGeneration.conj_injective_cat_E7 q hv)
     (exists_cube_cat_E7_of_twisted q hv hp hp2 fun K _ _ hK hKc L _ _ _ Fr hFr => ?_)
   have hT := twistedCubeE7_three K L Fr (fun c => by rw [hFr, hK]) p hp hp2
     (by rw [hK]; exact orderOf_eq_three_of_dvd hp (ne_three_of_dvd_sq_add_add_one hnd hdvd) hdvd)

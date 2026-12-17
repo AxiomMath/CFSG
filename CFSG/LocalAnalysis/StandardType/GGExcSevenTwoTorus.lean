@@ -93,14 +93,11 @@ public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bPairs
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.F2Equiv
 public import CFSG.Quasithin.Background.G2Relaxed
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S152N11
@@ -118,7 +115,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.SLnShape
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.RankThree.PartOne.KGD.D4QA1
@@ -128,9 +124,7 @@ public import CFSG.RankThree.PartOne.S11d.OddOutPSL2
 public import CFSG.RankThree.PartOne.S11d.OutEsix
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec21.LangTwistedProofD4Tor
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.HeldB.Common
-public import CFSG.Sporadic.ON.SimpleBase
 public import CFSG.Sporadic.ONOddCore.LiftHomCheckInputs
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -144,20 +138,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.Walter.Ree.Model.JTHyp
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
-public import Certificates.Certificate2121
-public import Certificates.Certificate2122
-public import Certificates.Certificate2123
 public import Certificates.Certificate2173
-public import Certificates.Certificate2178
-public import Certificates.Certificate2183
-public import Certificates.Certificate2214
 public import Certificates.Certificate2215
 public import Certificates.Certificate2217
 public import Certificates.Certificate3
@@ -167,9 +152,18 @@ public import Certificates.Certificate44
 public import Certificates.Certificate5
 public import Certificates.Certificate6
 public import Certificates.Certificate7
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+public import CFSG.Sporadic.ONOddCore.LiftCountInputs
+public import CFSG.Sporadic.ONOddCore.LiftGraphInputs
+public import CFSG.Sporadic.ONOddCore.LocalAutDataCheckInputs
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+public import CFSG.Sporadic.Schreier.J4SThreeDataInputs
+public import CFSG.Sporadic.Schreier.ONCheckR3EInputs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -183,14 +177,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Ti
   CFSG.HardMathSupport.Timmesfeld.LangTorus
   CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.ExcCross.Untw
 open scoped Matrix
-
-private theorem langSeven_not_dvd_div_small {p e : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p) {D : List ℕ}
-    (h : ∀ d ∈ D, e ∣ d → d / e ∣ 120 ∧ d / e ≤ 10) : ∀ d ∈ D, e ∣ d → ¬ p ∣ d / e := by
-  intro d hd hed hpd
-  obtain ⟨h120, h10⟩ := h d hd hed
-  have hle : p ≤ 10 := (Nat.le_of_dvd (Nat.pos_of_dvd_of_pos h120 (by norm_num)) hpd).trans h10
-  have h' : p ∣ 120 := hpd.trans h120
-  interval_cases p <;> first | omega | (norm_num at hp)
 
 private theorem langSeven_torus_aux
     (hF : FrobeniusOnRoots) {τ : Tag} (d : ℕ)
@@ -262,13 +248,13 @@ private theorem langSeven_torus_aux
     rw [hcard]
     exact (Nat.pow_right_injective hp.two_le hordN).le
   have hK0 : ((Nat.card K : ℕ) : L) = 0 := by
-    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, FiniteField.cast_card_eq_zero K,
+    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, Nat.cast_card_eq_zero K,
       map_zero]
   have hqpow : IsPrimePow D.q ∧ ((D.q : ℕ) : L) = 0 :=
     ⟨by rw [show D.q = Fintype.card K from Nat.card_eq_fintype_card]
         exact FiniteField.isPrimePow_card K, hK0⟩
   obtain ⟨S, hSD, hsyl, hequiv⟩ := exists_langSetup_of_descent hF D hp
-    (Or.inl (five_le_of_three_lt hp hp3)) hqpow hpq ι hι hd hord
+    (Or.inl (five_le_of_prime hp hp3)) hqpow hpq ι hι hd hord
   exact ⟨L, inferInstance, inferInstance, S, by rw [hSD]; rfl,
     S.isAlgebraic_of_isAlgClosure K 1 (by rw [pow_one, hSD]; rfl), hsyl, hequiv, Fr,
     by rw [hSD]; exact hFr, by rw [hSD]; exact hT0⟩
@@ -356,7 +342,7 @@ theorem langSeven_torus_E8
   exact langSeven_blocks_aux frobeniusOnRoots_proved 1 (Or.inr (Or.inr ⟨rfl, rfl⟩)) K hp
     (by omega) hpK (IsWeylMatrix.of_word Tag.E8 e8ThreeWord) [3, 3, 3, 3] e8Three_charpoly
     e8Three_pow he (not_dvd_of_blocks_small hp5 (by decide))
-    (langSeven_not_dvd_div_small hp hp7 (by decide)) (by decide)
+    (not_dvd_div_small hp hp7 (by decide)) (by decide)
     (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_e8 K).1
 
 end CFSG.StandardType.LangSeven

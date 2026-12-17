@@ -347,12 +347,12 @@ theorem sylow_seven_card_ne_three_hundred_forty_three
     have htotal := Set.ncard_add_ncard_compl U
     rw [Nat.card_eq_fintype_card, hcard] at htotal
     omega
-  have hsuppSubset : (w.support : Set X) ⊆ Uᶜ := by
+  have hsuppSubset : (w.supportFinset : Set X) ⊆ Uᶜ := by
     intro z hz
     rw [Set.mem_compl_iff]
     intro hzU
-    exact Equiv.Perm.mem_support.mp hz (hfixU hzU)
-  have hsuppCard : w.support.card ≤ 7 := by
+    exact Equiv.Perm.mem_supportFinset_iff.mp hz (hfixU hzU)
+  have hsuppCard : w.supportFinset.card ≤ 7 := by
     rw [← Set.ncard_coe_finset]
     exact
       (Set.ncard_le_ncard hsuppSubset).trans hUcomplCard

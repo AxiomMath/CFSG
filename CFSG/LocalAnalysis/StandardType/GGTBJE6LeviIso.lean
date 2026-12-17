@@ -14,33 +14,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem e6iso_conj_injective {R : Type} [Group R] (hZ : Subgroup.center R = ⊥) :
-    Function.Injective (MulAut.conj : R →* MulAut R) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hc : g ∈ Subgroup.center R := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have hx := congrArg (fun f : MulAut R => f x) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at hx
-    calc x * g = (g * x * g⁻¹) * g := by rw [hx]
-      _ = g * x := by group
-  rw [hZ] at hc
-  exact hc
-
-private theorem e6iso_holds_of_eq_subgroup {m N : ℕ} {L' : Type} [Group L']
-    {C : Matrix (Fin N) (Fin N) ℤ} {M : CoxeterMatrix (Fin N)}
-    {A A' : Subgroup (MulAut L')} (h : A = A') (w : GGTorusTorWit m N L' A')
-    (hw : w.Holds C M) : (h.symm ▸ w).Holds C M := by
-  cases h
-  exact hw
-
-private theorem e6iso_n_of_eq_subgroup {m N : ℕ} {L' : Type} [Group L']
-    {A A' : Subgroup (MulAut L')} (h : A = A') (w : GGTorusTorWit m N L' A') (k : Fin N) :
-    (h.symm ▸ w).n k = w.n k := by
-  cases h
-  rfl
-
 theorem ggTBJE6Levi_of_isoFrame
     {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] [NeZero p]
     {Bs J X : Subgroup G} {g : G} (hp2 : p ≠ 2) (hp3 : p ≠ 3)
@@ -64,7 +37,7 @@ theorem ggTBJE6Levi_of_isoFrame
     have h1 : (Subgroup.center ↥X).map (e : ↥X →* R) = Subgroup.center R :=
       Subgroup.map_center_eq e
     rw [← h1, hZ, Subgroup.map_bot]
-  have hinjc : Function.Injective (MulAut.conj : R →* MulAut R) := e6iso_conj_injective hZR
+  have hinjc : Function.Injective (MulAut.conj : R →* MulAut R) := conj_inj_of_center_bot hZR
   let ψ : ↥X →* R := e.toMonoidHom
   let Λ : R →* MulAut ↥X := (MulAut.congr e.symm).toMonoidHom.comp MulAut.conj
   have hΛapp : ∀ h l, Λ h l = e.symm (h * e l * h⁻¹) := by
@@ -104,10 +77,10 @@ theorem ggTBJE6Levi_of_isoFrame
   have hw'' : w''.Holds (CartanMatrix.E 6) CoxeterMatrix.E₆ := wt.holds_transport e.symm hwt
   let w' : GGTorusTorWit m 6 ↥X ((ggGamma X hN).range) := hA' ▸ w''
   have hw' : w'.Holds (CartanMatrix.E 6) CoxeterMatrix.E₆ :=
-    e6iso_holds_of_eq_subgroup hA'.symm w'' hw''
+    holds_of_eq_subgroup hA'.symm w'' hw''
   have hwn' : ∀ k, w'.n k = e.symm (nk k) := by
     intro k
-    have h1 : w'.n k = w''.n k := e6iso_n_of_eq_subgroup hA'.symm w'' k
+    have h1 : w'.n k = w''.n k := n_of_eq_subgroup hA'.symm w'' k
     rw [h1, GGTorusTorWit.transport_n, hwn]
   have hψk : ψ.ker ≤ Subgroup.center ↥X := by
     intro x hx

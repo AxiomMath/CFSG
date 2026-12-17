@@ -28,7 +28,7 @@ theorem invAll7_ok : invAll7 invL = true := by
   have h := inv7F
   rw [isInvBF_fun] at h
   unfold invAll7
-  exact andT h inv7SRec
+  exact Bool.and_intro h inv7SRec
 
 theorem rel70S0 : eqNL ((List.range' 0 32768).filter (relB7F 0))
     (((relL.map (· % 65536)).drop 0).take 96) = true := by
@@ -46,7 +46,7 @@ theorem relAll70_ok : relAll7 0 relL = true := by
     eqNL_chunk (m := 32768) (k := 32768) (d := 0) (c := 96) rel70S0 rel70S1
   rw [List.drop_zero, relB7F_fun] at h
   unfold relAll7
-  exact andT h rel70SRec
+  exact Bool.and_intro h rel70SRec
 
 theorem rel71S0 : eqNL ((List.range' 0 32768).filter (relB7F 1))
     (((([] : List ℕ).map (· % 65536)).drop 0).take 0) = true := by
@@ -62,7 +62,7 @@ theorem relAll71_ok : relAll7 1 [] = true := by
     eqNL_chunk (m := 32768) (k := 32768) (d := 0) (c := 0) rel71S0 rel71S1
   rw [List.drop_zero, relB7F_fun] at h
   unfold relAll7
-  exact andT h rfl
+  exact Bool.and_intro h rfl
 
 
 end CFSG.KernelN7

@@ -3,6 +3,7 @@ module
 public import CFSG.Walter.ReeOrder.JT.Defs
 public import CFSG.StronglyEmbedded.Catalog
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -64,18 +65,6 @@ theorem commutator_inf_eq_bot (hO : Odd (Nat.card O)) (hcen : O ≤ Subgroup.cen
   rw [hidx] at h2
   exact R.not_dvd_index h2
 
-theorem card_psl24 : Nat.card PSL(2, GaloisField 2 2) = 60 := by
-  have hK : Nat.card (GaloisField 2 2) = 4 := by
-    rw [GaloisField.card 2 2 (by norm_num)]; norm_num
-  have : CharP (GaloisField 2 2) 2 := inferInstance
-  have hcenter := CFSG.BenderSuzuki.External.huppert614_card_center_of_neg_one_eq_one
-    (K := GaloisField 2 2) (CharTwo.neg_eq 1)
-  have hcard := CFSG.BenderSuzuki.External.huppert614_card_psl_mul_center
-    (K := GaloisField 2 2)
-  rw [hK, hcenter] at hcard
-  norm_num at hcard
-  exact hcard
-
 theorem nonempty_mulEquiv_psl24 {X : Type*} [Group X] [Finite X]
     [IsSimpleGroup X]
     (hX : Nat.card X = 60) : Nonempty (X ≃* PSL(2, GaloisField 2 2)) := by
@@ -83,7 +72,7 @@ theorem nonempty_mulEquiv_psl24 {X : Type*} [Group X] [Finite X]
     Matrix.ProjectiveSpecialLinearGroup.rank_two_simple (by
       rw [GaloisField.card 2 2 (by norm_num)]; norm_num)
   obtain ⟨e₁⟩ := CFSG.BenderSuzuki.nonempty_mulEquiv_alternatingGroup_five hX
-  obtain ⟨e₂⟩ := CFSG.BenderSuzuki.nonempty_mulEquiv_alternatingGroup_five card_psl24
+  obtain ⟨e₂⟩ := CFSG.BenderSuzuki.nonempty_mulEquiv_alternatingGroup_five QuasithinUnique.K1.Alt.card_psl_two_four
   exact ⟨e₁.trans e₂.symm⟩
 
 theorem commutator_eq_top_of_card_sixty {X : Type*} [Group X] [IsSimpleGroup X]

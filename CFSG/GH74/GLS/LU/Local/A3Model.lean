@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Final.ModelBlock
 public import CFSG.GH74.GLS.Stage2.Final.ModelOrd
 public import CFSG.ClassicalInvolution.Phan.Blocks
 public import CFSG.ClassicalInvolution.WeakCT.Defs
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -61,7 +62,7 @@ theorem exists_two_subgroup_of_model {F G : Type} [Field F] [Finite F] [Group G]
     have h := congrArg (fun n => n.factorization 2) hcard
     rw [Nat.factorization_mul ha0 hb0, Nat.factorization_mul (by norm_num) (by positivity),
       Nat.factorization_mul (mul_ne_zero hm0 hH0) hH0, Nat.factorization_mul hm0 hH0] at h
-    simp only [Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two] at h
+    simp only [add_apply, Nat.Prime.factorization_self Nat.prime_two] at h
     omega
   have hvR : 1 + 2 * (Nat.card ↥M.H2).factorization 2 ≤ (Nat.card ↥R).factorization 2 := by omega
   obtain ⟨P⟩ : Nonempty (Sylow 2 ↥R) := inferInstance
@@ -78,7 +79,7 @@ theorem hU_lin (K : Type) [Field K] [Finite K] :
   have hU : Nat.card ↥(ModelData.lin K).U2 = Nat.card (GL (Fin 2) K) :=
     Nat.card_congr Subgroup.topEquiv.toEquiv
   have hH : Nat.card ↥(ModelData.lin K).H2 = Nat.card ↥(StatedSL 2 K) := rfl
-  rw [hU, hH, ModelOrd.card_gl_two, ModelOrd.card_statedSL_two]
+  rw [hU, hH, ModelOrd.card_gl_two, Open.StatedAPI.card_statedSL_two]
   ring
 
 theorem hZ_lin (K : Type) [Field K] [Finite K] :
@@ -87,7 +88,7 @@ theorem hZ_lin (K : Type) [Field K] [Finite K] :
       Nat.card ↥(Subgroup.center SL(4, K)) :=
     by
       change Nat.card ↥(Subgroup.center ↥(StatedSL 4 K)) = _
-      rw [← CFSG.LieType.Universal.Unitary.map_center_mulEquiv (specialLinearGroupEquivStatedSL 4 K)]
+      rw [← ComponentClassification.OuterAutomorphisms.center_map_equiv (specialLinearGroupEquivStatedSL 4 K)]
       exact (Subgroup.card_map_of_injective (K := Subgroup.center SL(4, K))
         (f := (specialLinearGroupEquivStatedSL 4 K).toMonoidHom)
         (specialLinearGroupEquivStatedSL 4 K).injective)
@@ -99,28 +100,17 @@ theorem hZ_lin (K : Type) [Field K] [Finite K] :
   exact Subgroup.card_subgroup_dvd_card _
 
 
-theorem blk4_apply_aux {K : Type} [Field K] (X Y : Matrix (Fin 2) (Fin 2) K) (a b : Fin 4) :
-    blk4 X Y a b =
-      (fromBlocks X 0 0 Y : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) (e4.symm a) (e4.symm b) := by
-  rw [blk4_eq_reindex]
-  simp [Matrix.coe_reindexAlgEquiv, Matrix.reindex_apply, Matrix.submatrix_apply]
-
-theorem e4_symm_0 : e4.symm (0 : Fin 4) = Sum.inl (0 : Fin 2) := by decide
-theorem e4_symm_1 : e4.symm (1 : Fin 4) = Sum.inl (1 : Fin 2) := by decide
-theorem e4_symm_2 : e4.symm (2 : Fin 4) = Sum.inr (0 : Fin 2) := by decide
-theorem e4_symm_3 : e4.symm (3 : Fin 4) = Sum.inr (1 : Fin 2) := by decide
-
 theorem blockMat_zero_neg (K : Type) [Field K] :
     blockMat 4 0 (-1 : Matrix (Fin 2) (Fin 2) K) = blk4 (-1) 1 := by
   ext a b
-  rw [blockMat_apply, blk4_apply_aux]
-  fin_cases a <;> fin_cases b <;> simp [e4_symm_0, e4_symm_1, e4_symm_2, e4_symm_3]
+  rw [blockMat_apply, ModelBlock.blk4_entry]
+  fin_cases a <;> fin_cases b <;> simp [ModelBlock.e4s0, ModelBlock.e4s1, ModelBlock.e4s2, ModelBlock.e4s3]
 
 theorem blockMat_two_neg (K : Type) [Field K] :
     blockMat 4 2 (-1 : Matrix (Fin 2) (Fin 2) K) = blk4 1 (-1) := by
   ext a b
-  rw [blockMat_apply, blk4_apply_aux]
-  fin_cases a <;> fin_cases b <;> simp [e4_symm_0, e4_symm_1, e4_symm_2, e4_symm_3]
+  rw [blockMat_apply, ModelBlock.blk4_entry]
+  fin_cases a <;> fin_cases b <;> simp [ModelBlock.e4s0, ModelBlock.e4s1, ModelBlock.e4s2, ModelBlock.e4s3]
 
 @[expose] def negOneSL2 (K : Type) [Field K] : SL(2, K) := ⟨-1, by simp [Matrix.det_neg]⟩
 
@@ -264,7 +254,7 @@ theorem exists_two_subgroup_uni {K G : Type} [Field K] [Finite K] [Group G] [Fin
       IsPGroup 2 T ∧
         2 ^ (1 + 2 * (Nat.card ↥(StatedSU 2 (p ^ f) K)).factorization 2) ≤ Nat.card ↥T := by
   have hodd : Odd (p ^ f) := ((Fact.out : p.Prime).odd_of_ne_two hp2).pow
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card (by rw [hK]; exact hodd.pow)
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (by rw [hK]; exact hodd.pow)
   let e : Su K p f 4 ≃* ↥(StatedSU 4 (p ^ f) K) := MulEquiv.subgroupCongr (SUid_eq_statedSU hK 4)
   let ψ' : ↥(ModelData.uni hK).K4 →* G := ψ.comp e.symm.toMonoidHom
   have hker' : ψ'.ker ≤ Subgroup.center ↥(ModelData.uni hK).K4 := by

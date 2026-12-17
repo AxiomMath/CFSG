@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Ctx29Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -86,16 +89,16 @@ theorem obs52_quot {B : Subgroup G} {b : G} {D J : Subgroup G}
       rw [eq_bot_iff]
       intro z hz
       exact Subgroup.mem_bot.2 (hDC z (Subgroup.mem_inf.1 hz).1 (Subgroup.mem_inf.1 hz).2)
-    have hMcard := S3Theta52.card_sup_of_commute hcomm hi
+    have hMcard := card_sup_eq_mul hcomm hi
     have hMB : D ⊔ (B ⊓ cSec J) ≤ B := sup_le hDB inf_le_left
     have heM : e ∉ D ⊔ (B ⊓ cSec J) := by
       intro heM
-      obtain ⟨d', hd', c', hc', rfl⟩ := S3Theta52.exists_mul_of_mem_sup hcomm heM
+      obtain ⟨d', hd', c', hc', rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm heM
       exact hce (comm_mem_cSec_of_mem_sup hDB h.b_cent h.comp h.D_norm hDsq hd₀ hd₀1 hc hd'
         (Subgroup.mem_inf.1 hc').2)
     have hlt : D ⊔ (B ⊓ cSec J) < B :=
       lt_of_le_of_ne hMB (fun hEq => heM (by rw [hEq]; exact heB))
-    have h2 := Obs.two_mul_card_le_of_lt hlt
+    have h2 := card_ge_of_lt hlt
     have hD4 : Nat.card ↥D = 4 := by rw [hDcard, hD2]; norm_num
     rw [hMcard, hD4] at h2
     omega

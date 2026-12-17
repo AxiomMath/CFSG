@@ -28,9 +28,6 @@ theorem fix_pa_pb_eq (x : W5) (ha : pact pa x = x) (hb : pact pb x = x) :
   · exact ⟨1, map_one _, by rw [map_one, one_mul]⟩
   · exact ⟨_, W4_eq.1, W4_eq.2⟩
 
-theorem K4_facts : pa * pa = 1 ∧ pb * pb = 1 ∧ pb * pa * pb⁻¹ * pa⁻¹ = 1 := by
-  decide
-
 theorem InK4_cases : ∀ σ : Equiv.Perm (Fin 5), InK4 σ →
     σ = 1 ∨ σ = pa ∨ σ = pb ∨ σ = pa * pb := by
   decide +kernel
@@ -72,25 +69,6 @@ namespace Setting
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} (S : A5.Setting G T L V)
 include S
-
-theorem rho_V {v : G} (hv : v ∈ V) : S.frame.ρ ⟨v, Subgroup.le_normalizer hv⟩ = 1 := by
-  refine S.frame.rho_eq_one_of_mem _ ?_
-  rw [Subgroup.mem_centralizer_iff]
-  intro w hw
-  exact B2F.isElemAbelian_comm S.elemAbelian_V hw hv
-
-theorem eq_mul_conj_of_psi (g : ↥(Subgroup.normalizer (V : Set G))) {v : G} (hv : v ∈ V)
-    {u₀ : W5} (h : S.frame.ψ ⟨v, hv⟩ = u₀ * pact (S.frame.ρ g) u₀) :
-    v = (S.frame.ψ.symm u₀ : G) * ((g : G) * (S.frame.ψ.symm u₀ : G) * (g : G)⁻¹) := by
-  have hmem : (g : G) * (S.frame.ψ.symm u₀ : G) * (g : G)⁻¹ ∈ V :=
-    (Subgroup.mem_normalizer_iff.mp g.2 _).mp (S.frame.ψ.symm u₀).2
-  have h2 : S.frame.ψ ⟨(g : G) * (S.frame.ψ.symm u₀ : G) * (g : G)⁻¹, hmem⟩ =
-      pact (S.frame.ρ g) u₀ := by
-    rw [S.psi_conj, MulEquiv.apply_symm_apply]
-  have h3 : S.frame.ψ (S.frame.ψ.symm u₀ *
-      ⟨(g : G) * (S.frame.ψ.symm u₀ : G) * (g : G)⁻¹, hmem⟩) = S.frame.ψ ⟨v, hv⟩ := by
-    rw [map_mul, h2, MulEquiv.apply_symm_apply, h]
-  exact (congrArg Subtype.val (S.frame.ψ.injective h3)).symm
 
 end Setting
 

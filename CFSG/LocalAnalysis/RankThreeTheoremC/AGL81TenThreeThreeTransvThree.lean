@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeCasesProof
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenElevenParabolicOf
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAlt
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -39,16 +41,9 @@ theorem pRank_three_barM_le_of {M : Subgroup G} (hM : Open.pRank 3 M ≤ 3) (L :
   have h2 := stmtBarPRankLift Nat.prime_three (by norm_num) M M le_rfl
   omega
 
-theorem pRank_three_le (hS : Setting G) {M : Subgroup G} (hM : IsTwoLocal M) :
-    Open.pRank 3 M ≤ 3 := by
-  have h := CFSG.RankThreeCoreUniqueness.Helpers.local_pRank_le_evenRank 3 Nat.prime_three
-    (by norm_num) M hM
-  rw [hS.rank] at h
-  exact h
-
 theorem pRank_three_barM_le (hS : Setting G) {M : Subgroup G} (hM : IsTwoLocal M)
     (L : Subgroup G) : Open.pRank 3 (barM M L) ≤ 3 :=
-  pRank_three_barM_le_of (pRank_three_le hS hM) L
+  pRank_three_barM_le_of (Hyp111.pRank_le_three_of_twoLocal hS hM) L
 
 theorem tenThreeThreeAt_three3 (hKF : KFactTransvectionW3) :
     TenThreeThreeAt G (fun M S L => NineThreeThree M S L ∧ ¬ InClassXBlock L ∧
@@ -130,7 +125,7 @@ theorem tenThreeThreeAt_core_nx3 (h85 : Asc81bEightFive) (h93 : Asc81bNineThree)
   · exact tenThreeThreeAt_of_parabolic hKF M H L hK hA hNH hMS hL hLn h2 b hb hbo hbJ
   · exact hlv.three M H L hK hA hNH hMS hL hLn
       ⟨h3, (hT.nineThree_not_one hK h85 hNX hL).1, hT.not_isSylowTwoOf_inf hK h85 hNX hL,
-        pRank_three_le hS hT.maxTwoLocal_M.1⟩ b
+        Hyp111.pRank_le_three_of_twoLocal hS hT.maxTwoLocal_M.1⟩ b
       hb hbo hbJ
   · exact hlv.four M H L hK hA hNH hMS hL hLn h4 b hb hbo hbJ
   · exact (hA7.false h5.2.1.some).elim
@@ -157,7 +152,7 @@ theorem agl81TenThreeThreeCfg_holds_nx3 (h85 : Asc81bEightFive) (h93 : Asc81bNin
   exact TenThreeThree.tenThreeThreeAt_core_nx3 h85 h93 hNX hKP
     (TenThreeThree.tenThreeThreeLeavesNX3_of hKT hAlt) hS (hd.toTwoLocalPhaseThree' hS h98)
     (hd.nineEightFour' hS h98).2.1 hL hLn (hA7 hS p P M H Q K hd L hL) (hBHM hb)
-    (TenThreeThree.odd_orderOf_of_isPGroup hesc.prime hesc.ne_two hB hb)
+    (CFSG.odd_orderOf_of_isPGroup hesc.prime hesc.ne_two hB hb)
     (fun x hx => hBJ b hb x hx)
 
 theorem agl81TenThreeThreeCasesCfg_of_three (h85 : Asc81bEightFive) (h93 : Asc81bNineThree)
@@ -216,7 +211,7 @@ theorem agl81TenThreeThreeCasesCfg_of_three (h85 : Asc81bEightFive) (h93 : Asc81
           (hKT _ _ _ hPY hrk (Or.inr (Or.inr ⟨⟨e⟩, tr (hA5 ⟨e⟩)⟩)) _ hbbo hbLbar hbP hW))
       ·
         obtain ⟨e4⟩ := tr (hA6 ⟨e⟩)
-        have hcen := CFSG.ComponentClassification.GSThmB.center_eq_bot_of_mulEquiv_alternating
+        have hcen := center_eq_bot_of_mulEquiv_alt
           (by norm_num : 4 ≤ 6) e
         refine Or.inr ⟨TenThreeThree.isClassicalTwoOrG2_of_altSix
           (((QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot).trans e),

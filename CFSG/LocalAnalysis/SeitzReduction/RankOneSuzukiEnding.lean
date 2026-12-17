@@ -110,7 +110,7 @@ theorem conj_t_not_mem_U₁ (hS : SzR2 T₁ R₂ t d) (h : SzRCoords2 T₁ R₂ 
       (by rw [hTtcard, hPcard])
     obtain ⟨y, hy, y', hy', hne⟩ := hc.exists_not_commute ha hK
     have hmem : ∀ z ∈ T₁, k⁻¹ * z * k ∈ R₂ ⊔ zpowers x := fun z hz =>
-      (hk _).mpr (by simpa [mul_assoc] using mem_sup_left hz)
+      (hk _).mpr (by simpa [mul_assoc] using Subgroup.mem_sup_left hz)
     have h1 := mem_centralizer_iff.mp (hPab (hmem y hy)) _ (hmem y' hy')
     apply hne
     calc y * y' = k * ((k⁻¹ * y * k) * (k⁻¹ * y' * k)) * k⁻¹ := by group
@@ -160,7 +160,7 @@ theorem isSylowOf_top_U (hS : SzR2 T₁ R₂ t d) (h : SzRCoords2 T₁ R₂ t a 
   have hUp : IsPGroup 2 U :=
     IsPGroup.of_card (n := 1 + 4 * (2 * a + 1)) (by rw [hU.card, hK]; ring)
   by_contra hnot
-  obtain ⟨S, hUS, z, hzS, hzN, hzU⟩ := GMS28.exists_mem_normalizer_of_not_isSylowOf hUp hnot
+  obtain ⟨S, hUS, z, hzS, hzN, hzU⟩ := ComponentClassification.GMS78.exists_mem_normalizer_of_not_isSylowOf hUp hnot
   have htU : t ∈ U := hU.szR_le (mem_szR_right T₁ R₂ t)
   have htt : t * t = 1 := by rw [← _root_.sq]; exact hS.t_sq
   have hy : z * t * z⁻¹ ∈ U := (mem_normalizer_iff.mp hzN t).mp htU
@@ -197,7 +197,7 @@ theorem isSylowOf_top_U (hS : SzR2 T₁ R₂ t d) (h : SzRCoords2 T₁ R₂ t a 
   have h1 := card_le_of_isPGroup_of_le (S.isPGroup.to_le hQS) hQC
   rw [← hTc] at h1
   have hQeq := Subgroup.eq_of_le_of_card_ge (le_sup_left : T₁ ⊔ zpowers t ≤ _) h1
-  have heT : w⁻¹ * z ∈ T₁ ⊔ zpowers t := hQeq ▸ mem_sup_right (mem_zpowers _)
+  have heT : w⁻¹ * z ∈ T₁ ⊔ zpowers t := hQeq ▸ Subgroup.mem_sup_right (mem_zpowers _)
   apply hzU
   have e : z = w * (w⁻¹ * z) := by group
   rw [e]

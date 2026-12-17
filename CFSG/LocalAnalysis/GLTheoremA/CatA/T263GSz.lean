@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcSmall
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CaseTwoNoTwoSz32
 import CFSG.RankThree.PartOne.K159.AutSzIso
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I264bArith
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -61,7 +64,7 @@ theorem t263_sz_inner_elt {p : ℕ} (hp : p.Prime) (_hp2 : p ≠ 2) {Ω : Type} 
     have := congrArg (pSimpleEquiv hSp) h
     simpa using this
   have hZ : Subgroup.center (PSimple p S) = ⊥ :=
-    CFSG.StandardType.center_eq_bot_of_isSimpleGroup_of_nonabelian hnab
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hind1 : MI.indAut p S x hxN ^ p = 1 := by
     show chevAut p S ⟨x⁻¹, hxN'⟩ ^ p = 1
     rw [← map_pow]
@@ -112,7 +115,7 @@ theorem t263Desc_szAll : T263Desc t263GSzAll := by
     rw [h]
     exact Subgroup.commutator_bot_right B₀
   have hU2 : IsPGroup 2 ↥(T' ⊓ Subgroup.centralizer ({x} : Set Ω)) := hT'2.to_le inf_le_left
-  obtain ⟨w, hwU, hw2⟩ := exists_orderOf_two_of_isPGroup hU2 hne
+  obtain ⟨w, hwU, hw2⟩ := exists_orderOf_eq_two_of_isPGroup hU2 hne
   have hwT' : w ∈ T' := hwU.1
   have hwx : x * w = w * x := (Subgroup.mem_centralizer_singleton_iff.1 hwU.2).symm
   let wS : ↥S := ⟨w, hT'S hwT'⟩
@@ -153,7 +156,7 @@ theorem t263Desc_szAll : T263Desc t263GSzAll := by
     have := congrArg (pSimpleEquiv hSp) h
     simpa using this
   have hZ : Subgroup.center (PSimple p S) = ⊥ :=
-    CFSG.StandardType.center_eq_bot_of_isSimpleGroup_of_nonabelian hnab
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hind1 : MI.indAut p S x hxN ^ p = 1 := by
     show chevAut p S ⟨x⁻¹, hxN'⟩ ^ p = 1
     rw [← map_pow]
@@ -226,7 +229,7 @@ theorem t263Vac_sz32 : T263Vac t263GSz32 := by
         by_contra hlt
         push Not at hlt
         have hcardE : 5 ∣ Nat.card E := by
-          obtain ⟨a, ha⟩ := exists_card_eq_pow_of_isElemAbelian hp hE
+          obtain ⟨a, ha⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hE
           rcases Nat.eq_zero_or_pos a with h0 | h0
           · rw [h0, pow_zero] at ha
             omega
@@ -242,7 +245,7 @@ theorem t263Vac_sz32 : T263Vac t263GSz32 := by
           Subgroup.le_normalizer_map _ ⟨(t : ↥S ⧸ Subgroup.center ↥S), hET t.2, rfl⟩
         have hbot := AGLEmbedding.SzNoTwo.eq_bot_of_normalizes hSz hZ' hOut ht5 hU hN
         have hinj : Function.Injective (MulAut.conj : (↥S ⧸ Subgroup.center ↥S) →* MulAut (↥S ⧸ Subgroup.center ↥S)) :=
-          conj_injective_of_center_eq_bot hZ
+          LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ
         exact hT0 ((Subgroup.map_eq_bot_iff_of_injective T hinj).1 hbot)
     · refine t263_false_of_not_sq_dvd hp hvh hC (MulEquiv.refl _) fun hdvd => ?_
       rw [hAut] at hdvd

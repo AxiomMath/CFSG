@@ -87,7 +87,7 @@ theorem conj_t_mem_mul (hS : SzR2 T₁ R₂ t d) (hc : SzRootCoords T₁ a d u v
   have hnot : x * t * x⁻¹ ∉ T₁ ⊔ R₂ := fun h =>
     hU.t_not_mem ((mem_normalizer_iff.mp (hU.le_normalizer_U₁ hx) t).mpr (hle h))
   obtain ⟨y, hy, r, hr, h1 | h1⟩ := hS.exists_decomp ht'
-  · exact absurd (h1 ▸ mul_mem (mem_sup_left hy) (mem_sup_right hr)) hnot
+  · exact absurd (h1 ▸ mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right hr)) hnot
   · have hsq : (x * t * x⁻¹) ^ 2 = 1 := by
       rw [sq, show x * t * x⁻¹ * (x * t * x⁻¹) = x * (t * t) * x⁻¹ by group, ← sq, hS.t_sq,
         mul_one, mul_inv_cancel]
@@ -100,7 +100,7 @@ theorem conj_T₁ (hS : SzR2 T₁ R₂ t d) (hc : SzRootCoords T₁ a d u v κ) 
     (hx : x ∈ U) {y : G} (hy : y ∈ T₁) : y⁻¹ * (x * y * x⁻¹) ∈ szA₁ T₁ := by
   obtain ⟨σ, hσ, hxt⟩ := conj_t_mem_mul hS hc ha hK hTR hinv hU hx
   set r := y⁻¹ * (x * y * x⁻¹) with hrdef
-  have hr : r ∈ R₂ := hU.conj_sup x hx y (mem_sup_left hy)
+  have hr : r ∈ R₂ := hU.conj_sup x hx y (Subgroup.mem_sup_left hy)
   have hz : x * y * x⁻¹ = y * r := by rw [hrdef]; group
   have hcomm : (x * y * x⁻¹) * (x * t * x⁻¹) = (x * t * x⁻¹) * (x * y * x⁻¹) := by
     calc (x * y * x⁻¹) * (x * t * x⁻¹) = x * (y * t) * x⁻¹ := by group

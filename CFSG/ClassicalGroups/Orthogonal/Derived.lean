@@ -4,6 +4,7 @@ public import TauCeti.LinearAlgebra.QuadraticForm.CartanDieudonne.Basic
 import Mathlib.GroupTheory.IsPerfect
 public import CFSG.ClassicalGroups.Orthogonal.Perfect
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -199,3 +200,86 @@ theorem commutator_orthogonalGroup_eq_elementaryGroup_of_two_ne_zero [FiniteDime
       (Subgroup.closure_mono Set.subset_union_left))
 
 end CFSG.ClassicalGroups.Orthogonal
+
+end
+
+namespace CFSG.GH74.Filter
+open CFSG.ClassicalGroups.Orthogonal
+open QuadraticMap
+open scoped commutatorElement
+variable {K : Type*} {V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
+
+public theorem reflect_comm {v w : V} (h : polar Q v w = 0) :
+    reflect Q v * reflect Q w = reflect Q w * reflect Q v := by
+  have h1 := reflect_conj (reflect_mem_orthogonalGroup Q v) w
+  rw [reflect_apply_of_polar_eq_zero h] at h1
+  exact mul_inv_eq_iff_eq_mul.1 h1
+
+end CFSG.GH74.Filter
+
+namespace CFSG.OddTranspositions.PartThree
+open QuadraticMap
+open CFSG.ClassicalGroups.Orthogonal
+set_option backward.isDefEq.respectTransparency false
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1614_rt_commute_reflect_of_polar_eq_zero {K V : Type*} [Field K] [AddCommGroup V]
+    [Module K V] {Q : QuadraticForm K V} {u w : V} (h : polar Q u w = 0) :
+    Commute (reflect Q u) (reflect Q w) := by
+  show reflect Q u * reflect Q w = reflect Q w * reflect Q u
+  have h1 : reflect Q u * reflect Q w * (reflect Q u)⁻¹ = reflect Q w := by
+    rw [reflect_conj (reflect_mem_orthogonalGroup Q u) w, reflect_apply_of_polar_eq_zero h]
+  rw [reflect_inv] at h1
+  calc reflect Q u * reflect Q w
+      = (reflect Q u * reflect Q w) * (reflect Q u * reflect Q u) := by
+        rw [reflect_mul_self, mul_one]
+    _ = reflect Q w * reflect Q u := by rw [← mul_assoc, h1]
+
+end CFSG.OddTranspositions.PartThree
+
+namespace CFSG.ComponentClassification.OddClassSelector
+open Module
+open QuadraticMap
+open CFSG.ClassicalGroups.Orthogonal
+open scoped commutatorElement
+variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
+
+public theorem _root_.CFSG.ComponentClassification.GSThmB.Cent516.reflect_comm' {u v : V} (huv : polar Q u v = 0) :
+    reflect Q u * reflect Q v = reflect Q v * reflect Q u := by
+  have h := reflect_conj (reflect_mem_orthogonalGroup Q u) v
+  rw [reflect_apply_of_polar_eq_zero huv, reflect_inv] at h
+  calc reflect Q u * reflect Q v = reflect Q u * reflect Q v * reflect Q u * reflect Q u := by
+        rw [mul_assoc _ (reflect Q u), reflect_mul_self, mul_one]
+    _ = reflect Q v * reflect Q u := by rw [h]
+
+end CFSG.ComponentClassification.OddClassSelector
+
+namespace CFSG.GH74.Filter
+open CFSG.ClassicalGroups.Orthogonal
+open QuadraticMap
+open scoped commutatorElement
+variable {K : Type*} {V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
+
+public theorem _root_.CFSG.ComponentClassification.HarrisLit.Hin.reflect_self_eq {v : V} (hv : Q v ≠ 0) : reflect Q v v = -v := by
+  rw [reflect_apply hv, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, mul_div_assoc, div_self hv, mul_one]
+  module
+
+end CFSG.GH74.Filter
+
+namespace CFSG.LieType.Universal.Spin
+open QuadraticMap
+open CFSG.ClassicalGroups.Orthogonal
+variable {K : Type*} {V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
+
+public theorem reflect_smul_of_ne_zero {t : K} (ht : t ≠ 0) (v : V) :
+    reflect Q (t • v) = reflect Q v := by
+  by_cases hv : Q v = 0
+  · rw [reflect_of_map_eq_zero hv, reflect_of_map_eq_zero (by rw [map_smul_eq_sq, hv, mul_zero])]
+  · have htv : Q (t • v) ≠ 0 := by
+      rw [map_smul_eq_sq]
+      exact mul_ne_zero (pow_ne_zero 2 ht) hv
+    refine LinearEquiv.ext fun x => ?_
+    rw [reflect_apply htv, reflect_apply hv, map_smul_eq_sq, polar_smul_left_eq, smul_smul]
+    congr 2
+    field_simp
+
+end CFSG.LieType.Universal.Spin

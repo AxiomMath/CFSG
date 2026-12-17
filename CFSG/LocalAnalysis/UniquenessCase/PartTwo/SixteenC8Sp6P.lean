@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherMaximal
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixFusionOrbits
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -100,7 +102,7 @@ theorem c8_le_range_tauSym_of_normal {X : Subgroup (StatedSp 3 (ZMod 2))}
     (hXn : ∀ g ∈ stabilizer 3 (ZMod 2) (lagrangianZero 3), ∀ x ∈ X, g * x * g⁻¹ ∈ X)
     (h3 : ¬ 3 ∣ Nat.card X) : X ≤ (tauSym 3).range := by
   classical
-  have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := isSimpleGroup_GL_three_two
+  have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   let f : c8P →* GL (Fin 3) (ZMod 2) := lagrangianLevi 3
   let X' : Subgroup c8P := X.subgroupOf c8P
   have hX'n : X'.Normal := ⟨fun x hx g => by
@@ -121,7 +123,7 @@ theorem c8_le_range_tauSym_of_normal {X : Subgroup (StatedSp 3 (ZMod 2))}
     have hdvd : Nat.card (⊤ : Subgroup (GL (Fin 3) (ZMod 2))) ∣ Nat.card X := by
       rw [← hcard', ← htop]
       exact Subgroup.card_map_dvd (H := X') f
-    rw [Subgroup.card_top, card_GL_three_two] at hdvd
+    rw [Subgroup.card_top, card_gl32] at hdvd
     exact h3 (Nat.dvd_trans (by norm_num : 3 ∣ 168) hdvd)
 
 theorem c8_mem_range_tauSym_of_commutator_mem {s : StatedSp 3 (ZMod 2)}
@@ -129,7 +131,7 @@ theorem c8_mem_range_tauSym_of_commutator_mem {s : StatedSp 3 (ZMod 2)}
     (h : ∀ p ∈ stabilizer 3 (ZMod 2) (lagrangianZero 3), s * p * s⁻¹ * p⁻¹ ∈ (tauSym 3).range) :
     s ∈ (tauSym 3).range := by
   classical
-  have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := isSimpleGroup_GL_three_two
+  have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   have : Group.IsPerfect (GL (Fin 3) (ZMod 2)) := isPerfect_GL_three_zmod_two
   have hcenter : center (GL (Fin 3) (ZMod 2)) = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center (GL (Fin 3) (ZMod 2))) with hc | hc

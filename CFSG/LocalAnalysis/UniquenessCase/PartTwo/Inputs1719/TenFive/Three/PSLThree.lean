@@ -46,11 +46,11 @@ private lemma isGenGood_conjAut_of_diag {K : Type*} [Field K] [Finite K]
   have hDd : (D : Matrix (Fin 3) (Fin 3) K) = diagonal d := by
     rw [hD]
     ext a c
-    rw [LinearMap.toMatrix_apply, toLin'_apply, hb c, map_smul, Basis.repr_self,
-      Finsupp.smul_apply, Finsupp.single_apply, diagonal_apply]
+    rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hb c, map_smul, Basis.repr_self,
+      _root_.smul_apply, Finsupp.single_apply, diagonal_apply]
     by_cases hac : a = c
     · subst hac; simp [hd]
-    · simp [hac, Ne.symm hac]
+    · simp [hac]
   have hBPD : B = P * D * P⁻¹ := by rw [← hPD]; group
   have hk23 : finrank K (LinearMap.ker (toLin' (B : Matrix (Fin 3) (Fin 3) K) - 1)) = 2 ∨
       finrank K (LinearMap.ker (toLin' (B : Matrix (Fin 3) (Fin 3) K) - 1)) = 3 := by
@@ -131,7 +131,7 @@ private lemma isGenGood_conjAut_of_sq_one {K : Type*} [Field K] [Finite K]
         Matrix (Fin 3) (Fin 3) K) - 1) =
         LinearMap.ker (toLin' (A : Matrix (Fin 3) (Fin 3) K) + 1) := by
       ext v
-      simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, toLin'_apply,
+      simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
         one_apply_eq_self, Units.val_neg, neg_mulVec]
       rw [← neg_add', neg_eq_zero]
     have h2k' : 2 ≤ finrank K (LinearMap.ker (toLin' ((-A : GL (Fin 3) K) :

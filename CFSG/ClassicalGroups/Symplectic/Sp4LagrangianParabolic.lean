@@ -231,11 +231,11 @@ theorem mem_unipotent_of_mulVec_e1 {g : StatedSp 2 K} (hg : g ∈ lagrangianPara
 theorem torusHom_pair_eq_leviSp (β : Kˣ) :
     torusHom (r := 2) (k := K) (fun i : Fin 2 => if i = 0 then β else β⁻¹) =
       leviSp (r := 2) (k := K) (Matrix.SpecialLinearGroup.toGL (sl2Diag β)) := by
-  show leviSp (r := 2) (k := K) (TauCeti.diagGL (fun i : Fin 2 => if i = 0 then β else β⁻¹)) =
+  show leviSp (r := 2) (k := K) (Matrix.GeneralLinearGroup.diagonal (fun i : Fin 2 => if i = 0 then β else β⁻¹)) =
     leviSp (r := 2) (k := K) (Matrix.SpecialLinearGroup.toGL (sl2Diag β))
   congr 1
   apply Units.ext
-  rw [TauCeti.diagGL_coe, Matrix.SpecialLinearGroup.coe_GL_coe_matrix,
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.SpecialLinearGroup.coe_GL_coe_matrix,
     SymplecticTorusWeyl.coe_sl2Diag]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.diagonal, Matrix.of_apply]
@@ -285,7 +285,7 @@ theorem sl2W_conj_torusHom (β : Kˣ) :
         (lam (1 : Fin 2) (sl2W (k := K)))⁻¹ =
       (torusHom (r := 2) (k := K) (Pi.mulSingle (1 : Fin 2) β))⁻¹ := by
   simpa only [map_mul, map_inv, lam_sl2Diag] using
-    congrArg (lam (1 : Fin 2)) (CFSG.LinearAlgebra.sl2W_mul_sl2Diag_mul_sl2W_inv (K := K) β)
+    congrArg (lam (1 : Fin 2)) (SymplecticTorusWeyl.sl2W_conj_sl2Diag (k := K) β)
 
 omit [CharP K 2] in
 theorem orderOf_lagrangianTorus (β : Kˣ) : orderOf (lagrangianTorus β) = orderOf β := by
@@ -300,7 +300,7 @@ theorem lagrangianWeyl_conj_lagrangianTorus (β : Kˣ) :
   rw [lagrangianTorus, torusHom_pair_eq_leviSp, lagrangianWeyl]
   simpa only [map_mul, map_inv] using
     congrArg (fun A => leviSp (r := 2) (k := K) (SpecialLinearGroup.toGL A))
-      (CFSG.LinearAlgebra.sl2W_mul_sl2Diag_mul_sl2W_inv (K := K) β)
+      (SymplecticTorusWeyl.sl2W_conj_sl2Diag (k := K) β)
 
 omit [CharP K 2] in
 theorem lam_sl2W_conj_lagrangianTorus (β : Kˣ) :
@@ -326,7 +326,7 @@ theorem lam_sl2W_conj_lagrangianTorus (β : Kˣ) :
 theorem leviConjHom_commute_lagrangianTorus (β : Kˣ) (A : SpecialLinearGroup (Fin 2) K) :
     Commute (leviConjHom (K := K) A) (lagrangianTorus β) := by
   have h2 : lam (1 : Fin 2) (sl2W (k := K)) * lam 1 sl2W = 1 := by
-    rw [← map_mul, CFSG.LinearAlgebra.sl2W_mul_self, map_one]
+    rw [← map_mul, StandardType.SympMinus.smuElt_sl2W_mul_self, map_one]
   have hb : lagrangianTorus β =
       MulAut.conj (lam (1 : Fin 2) (sl2W (k := K))) (torusHom (fun _ : Fin 2 => β)) := by
     rw [MulAut.conj_apply, ← lam_sl2W_conj_lagrangianTorus, inv_eq_of_mul_eq_one_right h2]
@@ -335,9 +335,9 @@ theorem leviConjHom_commute_lagrangianTorus (β : Kˣ) (A : SpecialLinearGroup (
       _ = _ := by group
   have hL : Commute (leviSp (r := 2) (k := K) (SpecialLinearGroup.toGL A))
       (torusHom (r := 2) (k := K) (fun _ : Fin 2 => β)) := by
-    have hdiag : Commute (SpecialLinearGroup.toGL A) (TauCeti.diagGL (fun _ : Fin 2 => β)) := by
+    have hdiag : Commute (SpecialLinearGroup.toGL A) (Matrix.GeneralLinearGroup.diagonal (fun _ : Fin 2 => β)) := by
       apply Units.ext
-      rw [Units.val_mul, Units.val_mul, SpecialLinearGroup.coe_GL_coe_matrix, TauCeti.diagGL_coe]
+      rw [Units.val_mul, Units.val_mul, SpecialLinearGroup.coe_GL_coe_matrix, Matrix.GeneralLinearGroup.coe_diagonal_apply]
       ext i j
       simp [Matrix.mul_diagonal, Matrix.diagonal_mul, mul_comm]
     exact hdiag.map (leviSp (r := 2) (k := K))

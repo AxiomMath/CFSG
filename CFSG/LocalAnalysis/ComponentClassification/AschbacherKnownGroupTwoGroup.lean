@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.RankTwoShapes.FourShapes.SelfCentralizingFour
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_2
 
 public section
 
@@ -11,22 +16,6 @@ namespace TwoGroup
 open CFSG.Open Subgroup
 
 variable {P : Type*} [Group P] [Finite P]
-
-omit [Finite P] in
-theorem conjNormal_ker {H : Subgroup P} [H.Normal] :
-    (MulAut.conjNormal (H := H)).ker = centralizer (H : Set P) := by
-  ext q
-  rw [MonoidHom.mem_ker, mem_centralizer_iff]
-  constructor
-  · intro hq h hh
-    have heval := congrArg (fun a : MulAut H => (a ⟨h, hh⟩ : P)) hq
-    have hconj : q * h * q⁻¹ = h := heval
-    calc h * q = (q * h * q⁻¹) * q := by rw [hconj]
-      _ = q * h := by group
-  · intro hq
-    ext h
-    change q * (h : P) * q⁻¹ = h
-    rw [← hq h h.2, mul_inv_cancel_right]
 
 theorem selfCentralizing_rel (hP : IsPGroup 2 P) {S H : Subgroup P} [S.Normal] [H.Normal]
     (hHS : H ≤ S) (hHab : IsMulCommutative H)
@@ -128,7 +117,7 @@ theorem cyclic_normal_index_two_rel (hP : IsPGroup 2 P) (S : Subgroup P) [S.Norm
     ext s
     rw [MonoidHom.mem_ker, mem_subgroupOf]
     change ψ s = 1 ↔ _
-    rw [← MonoidHom.mem_ker, conjNormal_ker]
+    rw [← MonoidHom.mem_ker, BenderSuzuki.External.conjNormal_ker_eq_centralizer]
     constructor
     · intro hs
       exact hcent (mem_inf.2 ⟨s.2, hs⟩)
@@ -214,10 +203,10 @@ theorem cyclic_normal_index_two_rel (hP : IsPGroup 2 P) (S : Subgroup P) [S.Norm
     apply hcent
     refine mem_inf.2 ⟨?_, ?_⟩
     · exact S.mul_mem (‹S.Normal›.conj_mem _ g.2 p) (S.inv_mem g.2)
-    · rw [← conjNormal_ker, MonoidHom.mem_ker]
+    · rw [← BenderSuzuki.External.conjNormal_ker_eq_centralizer, MonoidHom.mem_ker]
       change ψ (p * (g : P) * p⁻¹ * (g : P)⁻¹) = 1
       rw [map_mul, map_mul, map_mul, map_inv, map_inv,
-        RankTwoShapes.mulAut_mul_comm_of_isCyclic (ψ p) (ψ g)]
+        mulAut_comm_of_isCyclic (ψ p) (ψ g)]
       group
   have hconjy : ∀ p : P, p * y * p⁻¹ = y ∨ p * y * p⁻¹ = z * y := by
     intro p
@@ -498,11 +487,6 @@ theorem centralizer_outside_rel {S H : Subgroup P} (hHcyc : IsCyclic H)
     _ = (x * h) * (t⁻¹ * x)⁻¹ := by group
     _ = (h * x) * (t⁻¹ * x)⁻¹ := by rw [hxh]
     _ = h * t := by group
-
-omit [Finite P] in
-theorem isCyclic_of_le_isCyclic {H Y : Subgroup P} (hH : IsCyclic H) (hYH : Y ≤ H) :
-    IsCyclic Y :=
-  (Subgroup.subgroupOfEquivOfLe hYH).isCyclic.1 inferInstance
 
 omit [Finite P] in
 theorem commuting_noncyclic_le {S H : Subgroup P} (hHcyc : IsCyclic H)

@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.EvenBN.BaseTwSound
 import CFSG.Certificates.Kernel.Spor.RawSiftK
 import CFSG.Certificates.Kernel.MonsterB.Co2MatSound
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -57,7 +58,7 @@ theorem eqA_conjL {A C V U Z : Array Nat}
       eqA 1755 (compA 1755 C V) (compA 1755 Z C) := by
   rw [Bool.eq_iff_iff, CFSG.KC.Co2Mem.eqA_iff, CFSG.KC.Co2Mem.eqA_iff]
   refine forall_congr' fun i => imp_congr_right fun hi => ?_
-  simp only [CFSG.KC.Co2Mem.compA_get hi, CFSG.KC.Co2Mem.compA_get (hV i hi)]
+  simp only [CertificateChecks.KernelSpor.OddCore.compA_get hi, CertificateChecks.KernelSpor.OddCore.compA_get (hV i hi)]
   rw [hUA _ (hC i hi)]
   exact ⟨hA _ (hC _ (hV i hi)) _ (hZ _ (hC i hi)), fun h => by rw [h]⟩
 

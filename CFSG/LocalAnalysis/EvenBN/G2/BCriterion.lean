@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.G2.LocalYFourFacts
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -16,8 +18,8 @@ theorem le_of_inf_centralizer_le_of_le_normalizer {G : Type*} [Group G] [Finite 
   intro a ha
   obtain ⟨c, hc, n, hn, rfl⟩ := Common.exists_mem_inf_centralizer_mul_of_coprime
     (M := A) (N := A ⊓ B) (S := J) inf_le_left
-    (fun y hy => Common.mem_normalizer_inf (Subgroup.le_normalizer hy) (hAB hy)) hJA
-    (fun j hj => Common.mem_normalizer_inf (hJA hj) (Subgroup.le_normalizer (hJB hj))) hsolv hcop ha
+    (fun y hy => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hy) (hAB hy)) hJA
+    (fun j hj => mem_normalizer_inf_of_mem (hJA hj) (Subgroup.le_normalizer (hJB hj))) hsolv hcop ha
     fun j hj => Subgroup.mem_inf.2 ⟨mul_mem (inv_mem ha) ((mem_normalizer_iff.1 (hJA hj) a).1 ha),
       by
         rw [show a⁻¹ * (j * a * j⁻¹) = (a⁻¹ * j * a⁻¹⁻¹) * j⁻¹ by group]
@@ -52,7 +54,7 @@ theorem le_yamadaB_of_four (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K
   have hcop : (Nat.card d.J₃).Coprime (Nat.card A) := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hA2
     rw [hk, d.card_J₃, hK]
-    exact (odd_two_pow_sub_one (by have := h.two_le; omega)).coprime_two_right.pow_right k
+    exact (odd_two_pow_sub_one' (by have := h.two_le; omega)).coprime_two_right.pow_right k
   exact le_of_inf_centralizer_le_of_le_normalizer (fun x hx => hBN (hAH hx))
     (hJ₃K.trans (inf_centralizer_J₁_le_yamadaB d)) hJ₃A hsolv hcop hfix
 

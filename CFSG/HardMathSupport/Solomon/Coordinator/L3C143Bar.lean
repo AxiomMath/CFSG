@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma25
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510
+import CFSG.Shared.Open.Defs_2
 
 public section
 
@@ -9,16 +10,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalBalance
   CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510Ns
-
-theorem isSLThreeExc_of_mulEquiv {Y Y' : Type*} [Group Y] [Group Y'] (e : Y ≃* Y')
-    (h : IsSLThreeExc Y) : IsSLThreeExc Y' := by
-  obtain ⟨K, hK, hf, hc, ⟨f⟩⟩ := h
-  exact ⟨K, hK, hf, hc, ⟨e.symm.trans f⟩⟩
-
-theorem isSUThreeExc_of_mulEquiv {Y Y' : Type*} [Group Y] [Group Y'] (e : Y ≃* Y')
-    (h : IsSUThreeExc Y) : IsSUThreeExc Y' := by
-  obtain ⟨K, hK, hf, q, hc, hq, ⟨f⟩⟩ := h
-  exact ⟨K, hK, hf, q, hc, hq, ⟨e.symm.trans f⟩⟩
 
 theorem isAltType_of_mulEquiv {Y Y' : Type*} [Group Y] [Group Y'] (e : Y ≃* Y')
     (h : Lemma25Ns.IsAltType Y) : Lemma25Ns.IsAltType Y' := by
@@ -32,7 +23,7 @@ theorem centre_quot_equiv {G : Type} [Group G] [Finite G] {X L : Subgroup G}
   have hp : (3 : ℕ).Prime := Nat.prime_three
   have hq : CFSG.Open.IsQuasisimple (barOf 3 L) := isQuasisimple_quotient_of_glaPComponent hL
   have hZeq : Subgroup.center (barOf 3 L) = CFSG.pCore 3 (barOf 3 L) := by
-    refine le_antisymm ?_ (pCore_le_center hp hq)
+    refine le_antisymm ?_ (GL83.I243.pCore_le_center hp hq)
     intro z hz
     refine mem_pCore_of_forall_comm_aux hp fun w => ?_
     exact (Subgroup.mem_center_iff.1 hz w)

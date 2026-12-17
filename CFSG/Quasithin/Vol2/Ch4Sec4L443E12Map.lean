@@ -55,7 +55,7 @@ theorem exists_component (hF : A38Facts) (hS : Vol2Native.SchreierFactCat) (h441
       rw [hC] at h1
       exact (mem_oddCoreIn_iff GB ⟨x, hx⟩).mpr h1
     · intro hx
-      have hxGB : x ∈ GB := oddCoreIn_le GB hx
+      have hxGB : x ∈ GB := E3.oddCoreIn_le GB hx
       have h1 := (mem_oddCoreIn_iff GB ⟨x, hxGB⟩).mp hx
       rw [← hC] at h1
       refine ⟨hxGB, coe_mem_centralizer (Subgroup.map_subtype_le K) (x := ⟨x, hxGB⟩) ?_⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.F106.ConvTwoAdic
 public import CFSG.RankThree.PartOne.Census3.Interface
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -57,7 +58,7 @@ theorem smallEvenParams_of_finiteListOrder {t : StatedLieTag} {n f : ℕ}
   by_cases hJ : charTwoOrder t n f = sporadicOrder .J4
   · have hodd : Odd 41377816699065 := by decide
     have hJ4 : sporadicOrder .J4 = 2 ^ 21 * 41377816699065 := by decide
-    have hN : 21 = N := eq_of_two_pow_mul_odd hodd hr (hJ4.symm.trans (hJ.symm.trans hc))
+    have hN : 21 = N := eq_of_pow_mul_odd hodd hr (hJ4.symm.trans (hJ.symm.trans hc))
     obtain ⟨rfl, rfl, rfl⟩ := h21 hN.symm
     revert hJ
     decide +kernel

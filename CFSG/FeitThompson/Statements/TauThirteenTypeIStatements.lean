@@ -981,3 +981,76 @@ def FPF_type_iii_iv_chief_layer_noncoherence : Prop :=
 end Statements
 
 end CFSG.FeitThompson
+
+end
+
+namespace CFSG.FeitThompson
+open Subgroup
+open CFSG.FeitThompson.Prep05
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {G : Type*} [Group G]
+
+public theorem natCard_hallCoreOf (M : Subgroup G) :
+    Nat.card ↥(hallCoreOf M) = Nat.card ↥(hallCore ↥M) := by
+  rw [hallCoreOf_eq, Subgroup.card_subtype]
+
+end CFSG.FeitThompson
+
+namespace CFSG.FeitThompson.Proofs
+open CFSG.FeitThompson
+open Subgroup
+open CFSG.FeitThompson
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+universe u
+variable {G : Type u} [Group G]
+
+public theorem indToTop_eq_indClassFun [Fintype G] (X : Subgroup G) (f : ↥X → ℂ) :
+    Prep05.indToTop X f = indClassFun X f := by
+  have h : (Fintype.ofFinite G) = (inferInstance : Fintype G) := Subsingleton.elim _ _
+  change @indClassFun G _ X (Fintype.ofFinite G) f = _
+  rw [h]
+
+end CFSG.FeitThompson.Proofs
+
+namespace CFSG.FeitThompson
+open Subgroup
+open _root_.CFSG.FeitThompson.Prep05
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {G : Type*} [Group G]
+
+public theorem extendZero_coe {X : Subgroup G} (f : ↥X → ℂ) (x : ↥X) : extendZero f ((x : G)) = f x :=
+  X.subtype_injective.extend_apply f 0 x
+
+end CFSG.FeitThompson
+
+namespace CFSG.FeitThompson
+open Subgroup
+open _root_.CFSG.FeitThompson
+open _root_.CFSG.FeitThompson.Prep05
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {G : Type*} [Group G]
+
+public theorem hallCoreOf_subgroupOf (M : Subgroup G) :
+    (hallCoreOf M).subgroupOf M = hallCore ↥M :=
+  Subgroup.comap_map_eq_self_of_injective M.subtype_injective _
+
+end CFSG.FeitThompson
+
+namespace CFSG.FeitThompson
+open Subgroup
+open CFSG.FeitThompson.Prep05
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {G : Type*} [Group G]
+
+public theorem hallCoreOf_ne_bot [Finite G] {M : Subgroup G} (hMI : IsTypeI M) : hallCoreOf M ≠ ⊥ := by
+  intro hbot
+  refine hMI.hallCore_ne_bot ?_
+  rw [← hallCoreOf_subgroupOf M, hbot]
+  simp
+
+end CFSG.FeitThompson

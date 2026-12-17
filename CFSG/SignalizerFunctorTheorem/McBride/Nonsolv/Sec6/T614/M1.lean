@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T614.Setup
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T613.Free
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -54,7 +55,7 @@ theorem kOf_apply_inf_centralizer_eq
     rw [h.inf_sup_eq_of_le S.mem.1 hB.1 hEB (Subgroup.zpowers_le.mpr he)] at hmem
     exact hef hmem
   have := h.kOf_inf_centralizer_eq_kOf_sup hEe hFf hfree
-  rw [h.isFunctor.thetaOf_zpowers (hB.1 he) he1, centralizer_zpowers_eq_singleton] at this
+  rw [h.isFunctor.thetaOf_zpowers (hB.1 he) he1, centralizer_zpowers_om] at this
   exact this
 
 theorem kOf_thetaOf_inf_centralizer_eq
@@ -69,7 +70,7 @@ theorem kOf_thetaOf_inf_centralizer_eq
     exact inf_eq_bot_of_not_le h.prime (hFb.2.trans (pow_one p)) fun hle =>
       hbE (hle (Subgroup.mem_zpowers b))
   have := h.kOf_inf_centralizer_eq_kOf_sup S.mem hFb hfree
-  rwa [centralizer_zpowers_eq_singleton] at this
+  rwa [centralizer_zpowers_om] at this
 
 theorem kOf_thetaOf_sup_le
     (h : Counterexample p A θ) {a : G} (ha : a ∈ A) (ha1 : a ≠ 1)

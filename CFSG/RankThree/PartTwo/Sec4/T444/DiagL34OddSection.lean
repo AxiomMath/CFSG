@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.DiagL34OddSL3
 public import CFSG.RankThree.PartTwo.Sec4.Notation
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,7 +31,7 @@ theorem not_hasSection_of_le_range_toPGL {K : Type*} [Field K] [Finite K]
     exact ⟨⟨g, show (Matrix.SpecialLinearGroup.toPGL :
       Matrix.SpecialLinearGroup (Fin 3) K →* Matrix.ProjGenLinGroup (Fin 3) K) g ∈ X by
         rw [hg]; exact hx⟩, Subtype.ext hg⟩
-  have h0 : TwoQuot 2 L E := TwoQuot.of_isPGroup E (isPGroup_two_of_sq_eq_one E hE2)
+  have h0 : TwoQuot 2 L E := TwoQuot.of_isPGroup E (LocalAnalysis.GLTheoremA.kd_isPGroup_two E hE2)
   have h1 : TwoQuot 2 (A ⧸ N) E := TwoQuot.of_surjective φ.toMonoidHom φ.surjective h0
   have h2 : TwoQuot 2 A E :=
     TwoQuot.of_surjective (QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N) h1

@@ -23,7 +23,7 @@ theorem mc_generation {X : Type} [Group X] [Finite X] {K E : Subgroup X}
   have hE3 : ∀ a ∈ E, a ^ 3 = 1 := hE.2
   have hE1 : (1 : X) ∈ E := E.one_mem
   obtain ⟨g₀, hg₀E, hg₀K⟩ : ∃ g₀ ∈ E, GLBConj g₀ K ≠ K := by
-    obtain ⟨g, hgE, hg⟩ := IsConcreteLE.not_le_iff_exists.1 hmove
+    obtain ⟨g, hgE, hg⟩ := not_le_iff_exists_mem_notMem.1 hmove
     refine ⟨g, hgE, fun hc => hg ?_⟩
     rw [Subgroup.mem_normalizer_iff]
     intro y
@@ -61,7 +61,7 @@ theorem mc_generation {X : Type} [Group X] [Finite X] {K E : Subgroup X}
     exact hwne (h2 w hw)
   have hB : ⁅(GLBConj (i₀ : X) K).subgroupOf (mcPi K E), (GLBConj (i₀ : X) K).subgroupOf (mcPi K E)⁆ =
       (GLBConj (i₀ : X) K).subgroupOf (mcPi K E) := by
-    have hperf := mc_commutator_eq_of_qs (mc_isComponentOf_gLBConj hK (i₀ : X)).2.2
+    have hperf := AGLEmbedding.commutator_eq_self_of_open_isQuasisimple (mc_isComponentOf_gLBConj hK (i₀ : X)).2.2
     apply Subgroup.map_injective (mcPi K E).subtype_injective
     rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype,
       inf_of_le_left (mc_le_pi i₀.2), hperf]

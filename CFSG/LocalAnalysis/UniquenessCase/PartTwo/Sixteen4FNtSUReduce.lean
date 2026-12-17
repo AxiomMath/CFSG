@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen4FNtSUTorus
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -17,7 +19,7 @@ theorem s16nt_su_supp_reduce {K : Type} [Field K] [Finite K] [CharP K 2] (hK : N
   obtain ⟨ω, hω0, hω1, hω_eq⟩ := s16nt_su_exists_omega hK
   have hω2_ne_zero : ω ^ 2 ≠ 0 := pow_ne_zero 2 hω0
   have hω_ne_zero : ω ≠ 0 := hω0
-  have hω3 : ω ^ 3 = 1 := s16nt_su_pow_three hK hω0
+  have hω3 : ω ^ 3 = 1 := StandardType.QTwoFrameTorus.frame_pow_three_eq_one hK hω0
   have hω_add : ω + ω ^ 2 = 1 := by
     rw [← CharTwo.add_eq_zero]
     rw [add_comm ω (ω ^ 2)]

@@ -21,12 +21,6 @@ section Outer
 variable {F : Type} [Field F] [Finite F]
 
 omit [Finite F] in
-theorem linearAutGroup_three_eq_range : linearAutGroup 3 F = (conjAut 3 F).range := by
-  unfold linearAutGroup
-  rw [← MonoidHom.coe_range]
-  exact Subgroup.closure_eq _
-
-omit [Finite F] in
 theorem conjAut_three_inner_of_det_pow3 (M : GL (Fin 3) F) (μ : Fˣ)
     (h : (M : Matrix (Fin 3) (Fin 3) F).det = (μ : F) ^ 3) :
     conjAut 3 F M ∈ innSub (projectiveSL 3 F) := by

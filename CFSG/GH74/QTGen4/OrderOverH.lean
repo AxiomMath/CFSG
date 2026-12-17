@@ -10,24 +10,12 @@ namespace CFSG.GH74.QTGen4
 
 open CFSG.Quasithin CFSG.Open
 
-theorem isCharacteristicP_of_charTwo {G : Type} [Group G] {H : Subgroup G}
-    (h : CFSG.QuasithinUnique.CharTwo H) : CFSG.IsCharacteristicP 2 ↥H := by
-  intro x hx
-  have hx' : (x : G) ∈ H ⊓ Subgroup.centralizer (pCoreOf 2 H : Set G) := by
-    refine ⟨x.2, Subgroup.mem_centralizer_iff.2 fun z hz => ?_⟩
-    obtain ⟨y, hy, rfl⟩ := hz
-    have := Subgroup.mem_centralizer_iff.1 hx y (by assumption)
-    exact congrArg Subtype.val this
-  obtain ⟨y, hy, hyx⟩ := h hx'
-  have : y = x := Subtype.ext hyx
-  exact this ▸ hy
-
 theorem modO2_dvd_of_inH {G : Type} [Group G] [Finite G] (hG : Gen4 G)
     (hEven : quasithinEvenCharacteristic G) (T : Sylow 2 G) {H K : Subgroup G}
     (hH : CFSG.Quasithin.InH (T : Subgroup G) H) (hKH : K ≤ H) :
     Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) ∣ 20160 := by
   have hchar := CFSG.Quasithin.charTwo_of_inH hEven T hH
-  have hOH := card_quotient_pCore_dvd_20160 (isCharacteristicP_of_charTwo hchar)
+  have hOH := card_quotient_pCore_dvd_20160 (U42.VertexGen4.isCharP_of_charTwo hchar)
     (Gen4.subgroup H hG)
   let f : ↥K →* ↥H ⧸ CFSG.pCore 2 ↥H := (QuotientGroup.mk' _).comp (Subgroup.inclusion hKH)
   have hker : f.ker ≤ CFSG.pCore 2 ↥K := by
@@ -54,17 +42,13 @@ theorem modO2_dvd_of_inH {G : Type} [Group G] [Finite G] (hG : Gen4 G)
     exact Subgroup.card_subgroup_dvd_card f.range
   exact hdiv1.trans (hdiv2.trans hOH)
 
-theorem le_of_isSubnormal {X : Type*} [Group X] {A B : Subgroup X} (h : IsSubnormal A B) :
-    A ≤ B :=
-  h.le
-
 theorem modO2_dvd_of_cComp_of_le {G : Type} [Group G] [Finite G]
     (hG : Gen4 G) (hEven : quasithinEvenCharacteristic G) (T : Sylow 2 G) {M₁ K₁ : Subgroup G}
     (hM₁ : IsTwoLocal M₁) (hTM : (T : Subgroup G) ≤ M₁)
     (hK₁ : K₁ ∈ CFSG.Quasithin.cComp M₁) :
     Nat.card (↥K₁ ⧸ CFSG.pCore 2 ↥K₁) ∣ 20160 :=
   modO2_dvd_of_inH hG hEven T ⟨hTM, CFSG.Quasithin.pCoreOf_ne_bot_of_isTwoLocal hM₁⟩
-    (le_of_isSubnormal hK₁.2.2.1)
+    (IsSubnormal.le hK₁.2.2.1)
 
 theorem modO2_dvd_of_cComp_maxTwoLocal {G : Type} [Group G] [Finite G]
     (hG : Gen4 G) (hEven : quasithinEvenCharacteristic G) (T : Sylow 2 G) {M₁ K₁ : Subgroup G}
@@ -73,6 +57,6 @@ theorem modO2_dvd_of_cComp_maxTwoLocal {G : Type} [Group G] [Finite G]
     (hK₁ : K₁ ∈ CFSG.Quasithin.cComp M₁) :
     Nat.card (↥K₁ ⧸ CFSG.pCore 2 ↥K₁) ∣ 20160 :=
   modO2_dvd_of_cComp_of_le hG hEven T hM₁.1
-    ((CFSG.Quasithin.le_centralizer_quasithinOmegaOneCenter _).trans hC) hK₁
+    ((H13.A5.T_le_centralizer_omegaOneCenter _).trans hC) hK₁
 
 end CFSG.GH74.QTGen4

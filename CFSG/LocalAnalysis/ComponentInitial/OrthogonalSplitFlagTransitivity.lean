@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitRootData
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalWittFlags
+import CFSG.Mathlib.Algebra.Module.Submodule.Invariant
 
 public section
 
@@ -72,9 +73,6 @@ section Standard
 
 variable {r : ℕ} {K : Type*} [Field K]
 
-theorem finrank_split : finrank K (Fin r ⊕ Fin r → K) = 2 * r := by
-  rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin, two_mul]
-
 theorem flag_eq_span_basisFun (i : ℕ) :
     flag r K i =
       span K (Pi.basisFun K (Fin r ⊕ Fin r) '' (Sum.inl '' {j : Fin r | (j : ℕ) < i})) := by
@@ -100,12 +98,6 @@ theorem quadPlus_eq_zero_of_mem_flag {i : ℕ} {x : Fin r ⊕ Fin r → K} (hx :
 theorem flag_mem_singularSubspaces {i : ℕ} (hi : i ≤ r) :
     flag r K i ∈ singularSubspaces (quadPlus r K) i :=
   ⟨finrank_flag hi, fun _ hx => quadPlus_eq_zero_of_mem_flag hx⟩
-
-theorem map_mul_linearEquiv {M : Type*} [AddCommGroup M] [Module K M] (g h : M ≃ₗ[K] M)
-    (W : Submodule K M) :
-    W.map ((g * h : M ≃ₗ[K] M) : M →ₗ[K] M) = (W.map (h : M →ₗ[K] M)).map (g : M →ₗ[K] M) := by
-  rw [← Submodule.map_comp]
-  rfl
 
 end Standard
 
@@ -152,7 +144,7 @@ theorem exists_isometry_map_flag_eq {k : ℕ} (hk : k ≤ r)
       ← Set.image_comp]
     congr 1
     refine Set.image_congr fun c _ => ?_
-    rw [Function.comp_apply, Pi.basisFun_apply, LinearEquiv.coe_coe, Basis.equivFun_symm_single]
+    rw [Function.comp_apply, Pi.basisFun_apply, LinearEquiv.coe_toLinearMap, Basis.equivFun_symm_single]
 
 theorem exists_isometry_map_eq {k : ℕ} (hk : k ≤ r) {X : Submodule K (Fin r ⊕ Fin r → K)}
     (hX : X ∈ singularSubspaces (quadPlus r K) k) :
@@ -193,9 +185,9 @@ theorem exists_elementary_map_flag_eq (hr : 1 ≤ r)
     refine Set.image_congr fun j hj => ?_
     have h := (hfix j.val (by simp only [Set.mem_ofPred_eq] at hj; omega)).1
     rw [plusFamily_of_lt hr0 j.isLt, plusPair_e] at h
-    rw [Function.comp_apply, LinearEquiv.coe_coe, h]
+    rw [Function.comp_apply, LinearEquiv.coe_toLinearMap, h]
   refine ⟨a⁻¹, inv_mem ha, fun m hm => ?_⟩
-  rw [show g = a⁻¹ * (a * g) by group, map_mul_linearEquiv, hag m hm]
+  rw [show g = a⁻¹ * (a * g) by group, map_coe_mul, hag m hm]
 
 end Elementary
 
@@ -226,10 +218,55 @@ theorem orthogonal_geometry_split_partial_flag_transitivity {K : Type*} [Field K
   · obtain ⟨a, ha, haW⟩ := hflag W hW
     obtain ⟨a', ha', haW'⟩ := hflag W' hW'
     refine ⟨a' * a⁻¹, mul_mem ha' (inv_mem ha), fun i => ?_⟩
-    rw [← haW i, ← haW' i, ← map_mul_linearEquiv, mul_assoc, inv_mul_cancel, mul_one]
+    rw [← haW i, ← haW' i, ← map_coe_mul, mul_assoc, inv_mul_cancel, mul_one]
   · obtain ⟨a, ha, haX⟩ := hsub X hX
     obtain ⟨a', ha', haX'⟩ := hsub X' hX'
     refine ⟨a' * a⁻¹, mul_mem ha' (inv_mem ha), ?_⟩
-    rw [← haX, ← haX', ← map_mul_linearEquiv, mul_assoc, inv_mul_cancel, mul_one]
+    rw [← haX, ← haX', ← map_coe_mul, mul_assoc, inv_mul_cancel, mul_one]
 
 end CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.KAdjE
+open CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit
+open scoped Matrix
+open scoped Pointwise
+
+public lemma flag_three_one_eq_span_singleton_E02 {K : Type} [Field K] :
+    flag 3 K 1 = Submodule.span K {Pi.single (Sum.inl (0 : Fin 3)) (1 : K)} := by
+  have hset : (fun j : Fin 3 =>
+        (Pi.single (Sum.inl j) (1 : K) : Fin 3 ⊕ Fin 3 → K)) '' {j | (j : ℕ) < 1}
+      = {Pi.single (Sum.inl (0 : Fin 3)) (1 : K)} := by
+    ext v
+    simp only [Set.mem_image, Set.mem_ofPred_eq, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨j, hj, rfl⟩
+      have hjval : (j : ℕ) = 0 := Nat.lt_one_iff.mp hj
+      have hj0 : j = 0 := Fin.ext (by simpa using hjval)
+      subst hj0
+      rfl
+    · intro hv
+      exact ⟨0, by simp, hv.symm⟩
+  rw [flag, hset]
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.KAdjE
+
+namespace CFSG.ComponentClassification.UnbalancedCatalog
+open QuadraticMap
+open CFSG.ClassicalGroups.Orthogonal
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit
+open Module
+open Submodule
+variable {K : Type*} {V : Type*} [Field K] [AddCommGroup V] [Module K V]
+
+public theorem map_mem_singularSubspaces {Q : QuadraticForm K V} {g : V ≃ₗ[K] V}
+    (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) {k : ℕ} {M : Submodule K V}
+    (hM : M ∈ singularSubspaces Q k) : M.map (g : V →ₗ[K] V) ∈ singularSubspaces Q k := by
+  refine ⟨by rw [LinearEquiv.finrank_map_eq]; exact hM.1, ?_⟩
+  rintro _ ⟨x, hx, rfl⟩
+  rw [LinearEquiv.coe_toLinearMap, map_of_mem hg]
+  exact hM.2 x hx
+
+end CFSG.ComponentClassification.UnbalancedCatalog

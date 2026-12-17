@@ -22,17 +22,6 @@ theorem lift_injective_of_disjoint {X Q : Type*} [Group X] [Group Q] (π : X →
   rintro ⟨t, ht⟩ h
   exact Subtype.ext (Subgroup.disjoint_def.mp hd ht h)
 
-theorem lift_card_map_of_disjoint {X Q : Type*} [Group X] [Group Q] (π : X →* Q)
-    (Y : Subgroup X) (hd : Disjoint Y π.ker) : Nat.card (Y.map π) = Nat.card Y := by
-  have hinj := lift_injective_of_disjoint π Y hd
-  let g : Y → Y.map π := fun t => ⟨π t, Subgroup.mem_map_of_mem π t.2⟩
-  have hg : Function.Bijective g := by
-    refine ⟨fun a b hab => hinj ?_, fun y => ?_⟩
-    · exact congrArg Subtype.val hab
-    · obtain ⟨t, ht, hty⟩ := Subgroup.mem_map.mp y.2
-      exact ⟨⟨t, ht⟩, Subtype.ext hty⟩
-  exact (Nat.card_congr (Equiv.ofBijective g hg)).symm
-
 theorem lift_fourCubeSeven_map {G S : Type*} [Group G] [Group S] (φ : G →* S)
     (hφ : Function.Injective φ) {A : Subgroup G} {x : G} (h : FourCubeSeven A x) :
     FourCubeSeven (A.map φ) (φ x) := by
@@ -144,20 +133,6 @@ theorem hasTwoSix_lift {K S : Type*} [Group K] [Finite K] [Group S] (π : K →*
     exact Subgroup.disjoint_def.mp hY'disj (Y'.mul_mem ht ht) h1
   · rw [← lift_card_map_of_disjoint π Y' hY'disj, hY'map, hcard]
 
-theorem lift_le_normalizer_self {S : Type*} [Group S] {A : Subgroup S} :
-    A ≤ Subgroup.normalizer (A : Set S) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  constructor
-  · intro hb
-    exact A.mul_mem (A.mul_mem ha hb) (A.inv_mem ha)
-  · intro hb
-    have h1 := A.mul_mem (A.mul_mem (A.inv_mem ha) hb) ha
-    have e : a⁻¹ * (a * b * a⁻¹) * a = b := by group
-    rw [e] at h1
-    exact h1
-
 theorem lift_orderOf_subtype {S : Type*} [Group S] {B : Subgroup S} {x₀ : B} {x : S}
     (hx₀ : (x₀ : S) = x) (hord : orderOf x = 7) : orderOf x₀ = 7 := by
   have h3 := orderOf_injective B.subtype B.subtype_injective x₀
@@ -219,7 +194,7 @@ theorem lift_card_sup_dvd {S : Type*} [Group S] {A : Subgroup S} {x : S}
     exact Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
   have hBn : B ≤ Subgroup.normalizer (A : Set S) := by
     rw [hBdef]
-    exact sup_le lift_le_normalizer_self (Subgroup.zpowers_le.mpr hnorm)
+    exact sup_le Subgroup.le_normalizer (Subgroup.zpowers_le.mpr hnorm)
   have hN : (A.subgroupOf B).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hAB]
     intro n g hn hg

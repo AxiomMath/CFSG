@@ -13,7 +13,6 @@ open TauCeti
 open CFSG.Open (StatedClassicalModel)
 open CFSG.Quasithin.H13.CTK (TwoGroupsClassTwo)
 open CFSG.LieType.SeitzGeneration (Cat)
-open CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankCls (statedClassical_of_lieModel)
 
 theorem k331Idx_l3Even_A {q : PrimePower} (hv : (LieTypeIndex.A 2 q).Valid) (hq2 : q.p = 2) :
     K331Idx (.lie ⟨.A 2 q, hv⟩) := by
@@ -21,7 +20,7 @@ theorem k331Idx_l3Even_A {q : PrimePower} (hv : (LieTypeIndex.A 2 q).Valid) (hq2
   exfalso
   have e' : L ≃* Cat ⟨.A 2 q, hv⟩ := e
   have hmodel : StatedClassicalModel L .PSL (2 + 1) q.p q.exponent :=
-    statedClassical_of_lieModel (by omega) (CFSG.Models.lieModel_A 2 q hv e')
+    RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by omega) (CFSG.Models.lieModel_A 2 q hv e')
   obtain ⟨-, F, _, _, hF, ⟨eF⟩⟩ := hmodel
   have : CharP F 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_two q.exponent_pos (by rw [hF, hq2])
@@ -38,7 +37,7 @@ theorem k331Idx_l3Even_twistedA {q : PrimePower} (hv : (LieTypeIndex.twistedA 2 
   have hf : ValidLieTypeIndex.fieldExponent ⟨.twistedA 2 q, hv⟩ = q.exponent :=
     LieTypeIndex.fieldExponent_twistedA 2 q
   have hmodel : StatedClassicalModel L .PSU (2 + 1) q.p q.exponent := by
-    have := statedClassical_of_lieModel (by omega) (CFSG.Models.lieModel_twistedA 2 q hv e')
+    have := RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by omega) (CFSG.Models.lieModel_twistedA 2 q hv e')
     rwa [hc, hf] at this
   obtain ⟨-, F, _, _, hF, ⟨eF⟩⟩ := hmodel
   have : CharP F 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic

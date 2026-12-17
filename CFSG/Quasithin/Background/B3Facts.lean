@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B3Chk
 public import CFSG.Quasithin.Background.B3Rank
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -21,11 +22,11 @@ theorem qRow_spec (hn : 5 ≤ n) (k : Mod) {snum sden : ℕ} {C : List Tab} (hC 
   obtain ⟨⟨⟨hlen, hcnt⟩, hpos⟩, hle⟩ := h
   exact ⟨(rank_data hn k hC hlen hcnt).2.2, hpos, hle⟩
 
-theorem suppCardT_tab (σ : Gp n) : suppCardT (tab σ) = σ.support.card := by
+theorem suppCardT_tab (σ : Gp n) : suppCardT (tab σ) = σ.supportFinset.card := by
   unfold suppCardT
   rw [length_tab, List.countP_eq_length_filter, length_filter_range]
-  have h1 : σ.support.card = ∑ i : Fin n, if σ i ≠ i then 1 else 0 := by
-    unfold Equiv.Perm.support
+  have h1 : σ.supportFinset.card = ∑ i : Fin n, if σ i ≠ i then 1 else 0 := by
+    unfold Equiv.Perm.supportFinset
     rw [Finset.card_filter]
   rw [h1, Fin.sum_univ_eq_sum_range (fun i => if ((tab σ).getD i 0 != i) = true then 1 else 0) n |>.symm]
   refine Finset.sum_congr rfl fun i _ => ?_

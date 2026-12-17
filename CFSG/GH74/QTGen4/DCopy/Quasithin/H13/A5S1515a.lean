@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A5S1515a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S135
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1514
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -58,7 +59,7 @@ theorem F956_data_F4 (h1323 : Input1323Two_F4) (h1326 : Input1326Two_F4) (h1336 
       (V ⊔ conjSub h⁻¹ V) ⊓ pCoreOf 2 H = S.V3 ⊔ conjSub h⁻¹ S.V3 := by
   have hF := S.hypF91_F4 h1323 hH
   have hV := S.not_V_le_QH_F4 h1323 hH hna
-  obtain ⟨v, hvV, hvQ⟩ := IsConcreteLE.not_le_iff_exists.1 hV
+  obtain ⟨v, hvV, hvQ⟩ := not_le_iff_exists_mem_notMem.1 hV
   obtain ⟨g, hgH, y, hy, hyQ⟩ :=
     exists_not_isPGroup_mod_of_not_mem (hF.V_le_H hvV) (S.elemAbelian_V.2 v hvV) hvQ
 
@@ -119,7 +120,7 @@ theorem I_data_F4 (h1323 : Input1323Two_F4) (hG248 : StmtG248) {H : Subgroup G} 
           have : ((((CFSG.Open.pCore 2 ↥I).map
               (QuotientGroup.mk' ((pCoreOf 2 H).subgroupOf I))).map e.toMonoidHom)).Normal :=
             Subgroup.Normal.map hnorm _ e.surjective
-          exact perm3_normal_pgroup_eq_bot _ (hpg.map _)
+          exact normal_isPGroup_perm_three_eq_bot _ (hpg.map _)
         rw [Subgroup.map_eq_bot_iff_of_injective _ e.injective] at h1
         exact h1
       rintro _ ⟨x, hx, rfl⟩

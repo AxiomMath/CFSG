@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC13c
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC17
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17Sq
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC13a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,18 +15,6 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
   {x₁ x₂ lam rho tau om : G}
-
-omit [Finite G] in
-private lemma mem_zpowers_eq_one_or_eq {z x : G} (hz : z * z = 1) (hx : x ∈ zpowers z) :
-    x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : z ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast, pow_two, hz]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [← Int.emod_add_mul_ediv k 2, h, zero_add, zpow_mul, h2, one_zpow]
-  · right
-    rw [← Int.emod_add_mul_ediv k 2, h, zpow_add, zpow_mul, h2, one_zpow, mul_one, zpow_one]
 
 private lemma c13_tau_ne_one (hc : Ctx13A t L S x₁ x₂ lam rho tau om) : tau ≠ 1 :=
   fun h => hc.tau_not_mem (by rw [h]; exact Subgroup.one_mem _)
@@ -61,7 +51,7 @@ theorem c13_sigma_data (hc : Ctx11 t L S x₁ x₂ lam rho tau) :
     lam * t ∈ ctxM t tau x₁ x₂ ∧ (lam * t) * (lam * t) = 1 ∧ (lam * t) * tau = tau * (lam * t) ∧
       (lam * t) * rho * (lam * t)⁻¹ = rho⁻¹ ∧ lam * t ∉ ctxO t tau x₁ x₂ := by
   obtain ⟨hlamM, hlam2, hlamt, hlamtau, hlamrho, hlamO⟩ := c13_lam_data hc
-  have ht2 : t * t = 1 := S4A.t_mul_self hc.hyp
+  have ht2 : t * t = 1 := p12a_hyp_t_sq hc.hyp
   have htO : t ∈ ctxO t tau x₁ x₂ :=
     hc.R_le_O (hc.X_le_R (Subgroup.subset_closure (by simp)))
   have htM : t ∈ ctxM t tau x₁ x₂ := p0_O_le_M t tau x₁ x₂ htO
@@ -122,7 +112,7 @@ theorem c13_lam_norm_CO (hc : Ctx11 t L S x₁ x₂ lam rho tau) :
   have hlamM : lam ∈ ctxM t tau x₁ x₂ := (l12_rho_lam_mem_M hc).2
   have hgO : g ∈ ctxO t tau x₁ x₂ := hg.1
   have hgcent : g * rho = rho * g := Subgroup.mem_centralizer_singleton_iff.mp hg.2
-  refine Subgroup.mem_inf.mpr ⟨(p0_normal_O t tau x₁ x₂).2 lam hlamM g hgO, ?_⟩
+  refine Subgroup.mem_inf.mpr ⟨(L34.O_normal_M t tau x₁ x₂).2 lam hlamM g hgO, ?_⟩
   rw [Subgroup.mem_centralizer_singleton_iff]
   have hconj : lam * (g * rho) * lam⁻¹ = lam * (rho * g) * lam⁻¹ := by rw [hgcent]
   have h2 : lam * (g * rho) * lam⁻¹ = (lam * g * lam⁻¹) * rho⁻¹ := by
@@ -215,7 +205,7 @@ theorem c13_lam_om_cases (hc : Ctx13A t L S x₁ x₂ lam rho tau om) :
     exact hwin
   rcases c13_CO_coset hc w hwCO with hwin | ⟨s, hsN, hws⟩
   · exact absurd hwin hwN
-  · have ht2 : t * t = 1 := S4A.t_mul_self hc.hyp
+  · have ht2 : t * t = 1 := p12a_hyp_t_sq hc.hyp
     have htau2 : tau * tau = 1 := by simpa [pow_two] using hc.l44.1
     have httau : t * tau = tau * t :=
       (S4A.mem_invCent_iff.mp (hc.le_invCent hc.tau_mem)).symm
@@ -294,7 +284,7 @@ theorem c13_A2 (hc : Ctx13C t L S x₁ x₂ lam rho tau om) :
     congr 1
   have hElem : CFSG.Open.IsElemAbelian 2 (closure ({tau, om} : Set G)) := by
     rw [← hE]
-    refine isElemAbelian_sup (isElemAbelian_zpowers htau2) (isElemAbelian_zpowers hom2) ?_
+    refine isElemAbelian_sup (QuasithinUnique.A5.zpowers_isElemAbelian htau2) (QuasithinUnique.A5.zpowers_isElemAbelian hom2) ?_
     intro a ha b hb
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
@@ -313,9 +303,9 @@ theorem c13_A2 (hc : Ctx13C t L S x₁ x₂ lam rho tau om) :
       intro x hx
       rw [Subgroup.mem_bot]
       obtain ⟨hxH, hxK⟩ := Subgroup.mem_inf.mp hx
-      rcases mem_zpowers_eq_one_or_eq htau2 hxH with h1 | h1
+      rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self htau2 hxH with h1 | h1
       · exact h1
-      · rcases mem_zpowers_eq_one_or_eq hom2 hxK with h2 | h2
+      · rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hom2 hxK with h2 | h2
         · exact absurd (h1.symm.trans h2) htau_ne
         · exact absurd (h1.symm.trans h2) htau_ne_om
     have hK : ∀ k ∈ zpowers om, ∀ h ∈ zpowers tau, k * h * k⁻¹ ∈ zpowers tau := by
@@ -353,7 +343,7 @@ theorem c13_A2 (hc : Ctx13C t L S x₁ x₂ lam rho tau om) :
 
 theorem c13_sigma_om (hc : Ctx13A t L S x₁ x₂ lam rho tau om)
     (h : lam * om * lam⁻¹ = om * tau) : (lam * t) * om = om * (lam * t) := by
-  have ht2 : t * t = 1 := S4A.t_mul_self hc.hyp
+  have ht2 : t * t = 1 := p12a_hyp_t_sq hc.hyp
   have htau2 : tau * tau = 1 := by simpa [pow_two] using hc.l44.1
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
   have ht_om_t : t * om * t⁻¹ = om * tau := by
@@ -409,7 +399,7 @@ theorem c13_E32 (hc : Ctx13C t L S x₁ x₂ lam rho tau om)
     · exact Subgroup.mem_centralizer_singleton_iff.mpr hsigmaom.symm
   have hsig_ne : lam * t ≠ 1 :=
     fun h1 => hsig.2.2.2.2 (by rw [h1]; exact Subgroup.one_mem _)
-  have hA3elem : CFSG.Open.IsElemAbelian 2 A₃ := isElemAbelian_zpowers hsig.2.1
+  have hA3elem : CFSG.Open.IsElemAbelian 2 A₃ := QuasithinUnique.A5.zpowers_isElemAbelian hsig.2.1
   have hA3card : Nat.card A₃ = 2 := by
     rw [show A₃ = zpowers (lam * t) from rfl, Nat.card_zpowers]
     exact orderOf_eq_prime (by rw [pow_two]; exact hsig.2.1) hsig_ne
@@ -458,7 +448,7 @@ theorem c13_E32 (hc : Ctx13C t L S x₁ x₂ lam rho tau om)
     rw [Subgroup.mem_bot]
     obtain ⟨hx12, hx3⟩ := Subgroup.mem_inf.mp hx
     have hxO : x ∈ ctxO t tau x₁ x₂ := hA12O hx12
-    rcases mem_zpowers_eq_one_or_eq hsig.2.1 hx3 with h1 | h1
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hsig.2.1 hx3 with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hxO) hsig.2.2.2.2
   have hcard123 : Nat.card ↥(A₁ ⊔ A₂ ⊔ A₃) = Nat.card ↥(A₁ ⊔ A₂) * Nat.card A₃ :=

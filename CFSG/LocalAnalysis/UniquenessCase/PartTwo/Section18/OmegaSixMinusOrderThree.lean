@@ -5,6 +5,7 @@ public import CFSG.LieType.Universal.Spin.Forms
 
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaMinusPiecesOrders
 import CFSG.ClassicalGroups.Orthogonal.StatedOmegaElementary
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -12,16 +13,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.S18
 
 open CFSG.ClassicalGroups.Orthogonal QuadraticMap
 open CFSG.LieType.Universal.Spin (quadMinus)
-
-private lemma two_pow_even_mod_three_T2J9c {n : ℕ} (hn : Even n) : 2 ^ n % 3 = 1 := by
-  obtain ⟨m, rfl⟩ := hn
-  have h4 : (2 : ℕ) ^ 2 ≡ 1 [MOD 3] := by norm_num [Nat.ModEq]
-  have h : (2 : ℕ) ^ (m + m) ≡ 1 [MOD 3] := by
-    rw [show m + m = 2 * m by omega, pow_mul]
-    simpa using Nat.ModEq.pow m h4
-  rw [Nat.ModEq] at h
-  norm_num at h
-  exact h
 
 private lemma modEq_one_of_mod_three_T2J9c {q : ℕ} (h3 : q % 3 = 1) : q ≡ 1 [MOD 3] := by
   show q % 3 = 1 % 3
@@ -55,7 +46,7 @@ private lemma factorization_three_q_pow_four_sub_one_T2J9c {q : ℕ} (hq : 2 ≤
     (h3 : q % 3 = 1) :
     (q ^ 4 - 1).factorization 3 = (q ^ 2 - 1).factorization 3 := by
   have hq2 : q ^ 2 - 1 ≠ 0 := by
-    have h := pow_le_pow_left' hq 2
+    have h := pow_le_pow_left hq 2
     norm_num at h
     omega
   have hq2mod : q ^ 2 + 1 ≡ 2 [MOD 3] := by
@@ -87,12 +78,12 @@ private lemma factorization_three_ordSU_four_T2J9c {q : ℕ} (hq : 2 ≤ q) (h3 
       2 * (q - 1).factorization 3 := by
   have hq0 : q ≠ 0 := by omega
   have hB : q ^ 2 - 1 ≠ 0 := by
-    have h := pow_le_pow_left' hq 2
+    have h := pow_le_pow_left hq 2
     norm_num at h
     omega
   have hC : q ^ 3 + 1 ≠ 0 := by omega
   have hD : q ^ 4 - 1 ≠ 0 := by
-    have h := pow_le_pow_left' hq 4
+    have h := pow_le_pow_left hq 4
     norm_num at h
     omega
   have hA : q ^ 6 ≠ 0 := pow_ne_zero _ hq0
@@ -107,7 +98,7 @@ private lemma factorization_three_ordSU_four_T2J9c {q : ℕ} (hq : 2 ≤ q) (h3 
     rw [Nat.factorization_mul hA (mul_ne_zero (mul_ne_zero hB hC) hD),
         Nat.factorization_mul (mul_ne_zero hB hC) hD,
         Nat.factorization_mul hB hC]
-    simp only [Finsupp.add_apply]
+    simp only [add_apply]
   rw [h1, hq6z, hq3z, hDz, hBz]
   omega
 
@@ -126,7 +117,7 @@ theorem factorization_three_natCard_gom_quadMinus_three {F : Type} [Field F] [Fi
   · have h := Finite.one_lt_card (α := F)
     omega
   · rw [hcard]
-    exact two_pow_even_mod_three_T2J9c hn
+    exact two_pow_mod_three_even hn
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S18
 

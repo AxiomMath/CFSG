@@ -2,30 +2,18 @@ module
 
 public import Certificates.Data.Kernel.HMathieu.Pred24F
 public import CFSG.Certificates.Kernel.HMathieu.PredQKSound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.BenesSound
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
 namespace CFSG.KC.HMathieu
 
 open CFSG.KC.Enum CFSG.Quasithin.H.Mathieu
-
-theorem bAnd_tt {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
-theorem bIf_tt {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true) :
-    (c = true ∧ t = true) ∨ (c = false ∧ e = true) := by
-  cases c
-  · exact Or.inr ⟨rfl, h⟩
-  · exact Or.inl ⟨rfl, h⟩
-
-theorem testBit_lor_shl (acc x z : Nat) :
-    (Nat.lor acc (Nat.shiftLeft 1 x)).testBit z = (acc.testBit z || decide (x = z)) := by
-  rw [shlQ]
-  change (acc ||| 2 ^ x).testBit z = _
-  rw [Nat.testBit_or, Nat.testBit_two_pow]
 
 theorem nodupMK_spec : ∀ (l : List Nat) (acc : Nat), nodupMK l acc = true →
     l.Nodup ∧ ∀ x ∈ l, acc.testBit x = false
@@ -34,25 +22,25 @@ theorem nodupMK_spec : ∀ (l : List Nat) (acc : Nat), nodupMK l acc = true →
     change Bool.rec (motive := fun _ => Bool)
       (strictB (Nat.lor acc (Nat.shiftLeft 1 x)) (nodupMK l)) false
       (Nat.beq (Nat.land (Nat.shiftRight acc x) 1) 1) = true at h
-    rcases bIf_tt h with ⟨-, h'⟩ | ⟨hb, h'⟩
+    rcases bIf_cases h with ⟨-, h'⟩ | ⟨hb, h'⟩
     · exact absurd h' Bool.false_ne_true
-    · rw [strictB_eqQ] at h'
+    · rw [KS.PackFld.strictB_eqP] at h'
       obtain ⟨hnd, hl⟩ := nodupMK_spec l _ h'
       have e1 : Nat.land (Nat.shiftRight acc x) 1 = acc / 2 ^ x % 2 := by
         rw [← Nat.shiftRight_eq_div_pow]
         exact Nat.and_one_is_mod _
       have hx : acc.testBit x = false := by
-        rw [beqQ, e1, decide_eq_false_iff_not] at hb
+        rw [cen_beq, e1, decide_eq_false_iff_not] at hb
         rw [Nat.testBit_eq_decide_div_mod_eq, decide_eq_false_iff_not]
         exact hb
       refine ⟨List.nodup_cons.2 ⟨fun hm => ?_, hnd⟩, fun z hz => ?_⟩
       · have := hl x hm
-        rw [testBit_lor_shl] at this
+        rw [PcReach.testBit_lor_shift] at this
         simp at this
       · rcases List.mem_cons.1 hz with rfl | hz
         · exact hx
         · have := hl z hz
-          rw [testBit_lor_shl, Bool.or_eq_false_iff] at this
+          rw [PcReach.testBit_lor_shift, Bool.or_eq_false_iff] at this
           exact this.1
 
 theorem fixMasks_one (M : List Nat) :
@@ -68,7 +56,7 @@ theorem xiCandsF_eq (Mc : List (List Nat)) (S : List Nat) :
     change Bool.rec (motive := fun _ => List Nat)
       (List.append (fixLstQ (Mc.getD s []) (List.range 2048)) (xiCandsF Mc S)) (xiCandsF Mc S)
       (Nat.beq s 191) = _
-    rw [ih, beqQ]
+    rw [ih, cen_beq]
     unfold xiCandsK
     rw [List.filter_cons]
     by_cases h : s = 191
@@ -105,8 +93,8 @@ theorem pickBasis_sub (vs : List Nat) : ∀ x ∈ pickBasis vs, x ∈ vs := by
 theorem xiF_imp (Mc : List (List Nat)) (S : List Nat) (h : xiF Mc S = true) :
     indepCheck 11 (xiCandsK Mc 191 S) (pickBasis (xiCandsK Mc 191 S)) = true := by
   simp only [xiF, xiCandsF_eq] at h
-  obtain ⟨h1, h2⟩ := bAnd_tt h
-  rw [lenK_eq, bleQ, decide_eq_true_iff] at h1
+  obtain ⟨h1, h2⟩ := Benes.andB_true h
+  rw [lenK_eq, ble_dec, decide_eq_true_iff] at h1
   obtain ⟨hnd, -⟩ := nodupMK_spec _ _ h2
   unfold indepCheck
   rw [decide_eq_true h1, decide_eq_true hnd, Bool.true_and, Bool.and_true, List.all_eq_true]
@@ -130,44 +118,44 @@ theorem log_eq_three {c : Nat} (h1 : 8 ≤ c) (h2 : c < 16) : Nat.log 2 c = 3 :=
 
 theorem pred24F_imp (Mc : List (List Nat)) (L S : List Nat) (st : List (List Nat) × List Nat)
     (h : pred24F Mc L S st = true) : pred24K Mc L S st = true := by
-  simp only [pred24F, strictB_eqQ, lenK_eq] at h
+  simp only [pred24F, KS.PackFld.strictB_eqP, lenK_eq] at h
   have es : Nat.sub 10 L.length = 10 - L.length := rfl
-  obtain ⟨h6, h⟩ := bAnd_tt h
-  obtain ⟨hA, h⟩ := bAnd_tt h
-  obtain ⟨hB, hC⟩ := bAnd_tt h
-  rw [bleQ, decide_eq_true_iff] at h6
+  obtain ⟨h6, h⟩ := Benes.andB_true h
+  obtain ⟨hA, h⟩ := Benes.andB_true h
+  obtain ⟨hB, hC⟩ := Benes.andB_true h
+  rw [ble_dec, decide_eq_true_iff] at h6
   unfold pred24K
   dsimp only
   refine Bool.and_eq_true_iff.2 ⟨Bool.and_eq_true_iff.2 ⟨Bool.and_eq_true_iff.2
     ⟨decide_eq_true h6, ?_⟩, ?_⟩, ?_⟩
-  · rcases bIf_tt hA with ⟨hk, -⟩ | ⟨-, hA⟩
-    · rw [beqQ, decide_eq_true_iff] at hk
+  · rcases bIf_cases hA with ⟨hk, -⟩ | ⟨-, hA⟩
+    · rw [cen_beq, decide_eq_true_iff] at hk
       simp [hk]
-    · rcases bIf_tt hA with ⟨hc, -⟩ | ⟨-, hav⟩
-      · rw [bltQ, shlQ, es, decide_eq_true_iff] at hc
+    · rcases bIf_cases hA with ⟨hc, -⟩ | ⟨-, hav⟩
+      · rw [blt_eq_decide, shl_one, es, decide_eq_true_iff] at hc
         have := log_lt_of_lt (by omega) hc
         rw [Bool.or_eq_true, Bool.or_eq_true]
         exact Or.inl (Or.inr (by simp only [Bool.not_eq_true', decide_eq_false_iff_not]; omega))
       · rw [Bool.or_eq_true]
         exact Or.inr hav
-  · rcases bIf_tt hB with ⟨-, hc⟩ | ⟨hk, -⟩
-    · rw [bltQ, decide_eq_true_iff] at hc
+  · rcases bIf_cases hB with ⟨-, hc⟩ | ⟨hk, -⟩
+    · rw [blt_eq_decide, decide_eq_true_iff] at hc
       have := log_lt_of_lt (j := 8) (by norm_num) (lt_of_lt_of_eq hc (by norm_num))
       rw [Bool.or_eq_true]
       exact Or.inr (decide_eq_true (by omega))
-    · rw [beqQ, decide_eq_false_iff_not] at hk
+    · rw [cen_beq, decide_eq_false_iff_not] at hk
       rw [Bool.or_eq_true]
       exact Or.inl (by simpa using hk)
-  · rcases bIf_tt hC with ⟨-, hC⟩ | ⟨hk, -⟩
-    · rcases bIf_tt hC with ⟨h3, -⟩ | ⟨-, hxi⟩
-      · obtain ⟨h8, h16⟩ := bAnd_tt h3
-        rw [bleQ, decide_eq_true_iff] at h8
-        rw [bltQ, decide_eq_true_iff] at h16
+  · rcases bIf_cases hC with ⟨-, hC⟩ | ⟨hk, -⟩
+    · rcases bIf_cases hC with ⟨h3, -⟩ | ⟨-, hxi⟩
+      · obtain ⟨h8, h16⟩ := Benes.andB_true h3
+        rw [ble_dec, decide_eq_true_iff] at h8
+        rw [blt_eq_decide, decide_eq_true_iff] at h16
         rw [Bool.or_eq_true]
         exact Or.inr (by rw [log_eq_three h8 h16]; rfl)
       · rw [Bool.or_eq_true, Bool.or_eq_true]
         exact Or.inl (Or.inr (xiF_imp Mc S hxi))
-    · rw [beqQ, decide_eq_false_iff_not] at hk
+    · rw [cen_beq, decide_eq_false_iff_not] at hk
       rw [Bool.or_eq_true, Bool.or_eq_true]
       exact Or.inl (Or.inl (by simpa using hk))
 

@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.Basic
 public import CFSG.Quasithin.Background.F918V5GComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -12,107 +18,15 @@ open scoped commutatorElement
 
 variable {H : Type*} [Group H]
 
-private theorem l94c_le_normalizer_of_comm {A S : Subgroup H}
-    (h : ∀ a ∈ A, ∀ y ∈ S, y * a = a * y) : S ≤ Subgroup.normalizer (A : Set H) := by
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    have e : y * g * y⁻¹ = g := by
-      have hyg := h g hg y hy
-      calc y * g * y⁻¹ = g * y * y⁻¹ := by rw [hyg]
-        _ = g := by group
-    rw [e]
-    exact hg
-  · intro hg
-    have hc := h (y * g * y⁻¹) hg y hy
-    have e : y * g * y⁻¹ = g := by
-      calc y * g * y⁻¹ = y⁻¹ * (y * (y * g * y⁻¹)) := by group
-        _ = y⁻¹ * (y * g * y⁻¹ * y) := by rw [hc]
-        _ = g := by group
-    rw [e] at hg
-    exact hg
-
-private theorem l94c_mem_sup_mul {B C : Subgroup H}
-    (hB : B ≤ Subgroup.normalizer (C : Set H)) {x : H} (hx : x ∈ B ⊔ C) :
-    ∃ b ∈ B, ∃ c ∈ C, x = b * c := by
-  let M : Subgroup H :=
-    { carrier := {x | ∃ b ∈ B, ∃ c ∈ C, x = b * c}
-      mul_mem' := by
-        rintro _ _ ⟨b₁, hb₁, c₁, hc₁, rfl⟩ ⟨b₂, hb₂, c₂, hc₂, rfl⟩
-        have hc : b₂⁻¹ * c₁ * b₂ ∈ C := by
-          refine (Subgroup.mem_normalizer_iff.1 (hB hb₂) (b₂⁻¹ * c₁ * b₂)).2 ?_
-          have e : b₂ * (b₂⁻¹ * c₁ * b₂) * b₂⁻¹ = c₁ := by group
-          rw [e]
-          exact hc₁
-        exact ⟨b₁ * b₂, mul_mem hb₁ hb₂, (b₂⁻¹ * c₁ * b₂) * c₂, mul_mem hc hc₂, by group⟩
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨b, hb, c, hc, rfl⟩
-        have hc' : b * c⁻¹ * b⁻¹ ∈ C :=
-          (Subgroup.mem_normalizer_iff.1 (hB hb) (c⁻¹)).1 (inv_mem hc)
-        exact ⟨b⁻¹, inv_mem hb, b * c⁻¹ * b⁻¹, hc', by group⟩ }
-  have hsup : B ⊔ C ≤ M :=
-    sup_le (fun b hb => ⟨b, hb, 1, one_mem _, (mul_one b).symm⟩)
-      (fun c hc => ⟨1, one_mem _, c, hc, (one_mul c).symm⟩)
-  exact hsup hx
-
-private theorem l94c_normalizer_sup {P A B : Subgroup H}
-    (hA : P ≤ Subgroup.normalizer (A : Set H)) (hB : P ≤ Subgroup.normalizer (B : Set H)) :
-    P ≤ Subgroup.normalizer ((A ⊔ B : Subgroup H) : Set H) := by
-  intro g hg
-  have h1 := Subgroup.mem_normalizer_iff_map_conj_eq.1 (hA hg)
-  have h2 := Subgroup.mem_normalizer_iff_map_conj_eq.1 (hB hg)
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup, h1, h2]
-
-private theorem l94c_normalizer_inf {P A B : Subgroup H}
-    (hA : P ≤ Subgroup.normalizer (A : Set H)) (hB : P ≤ Subgroup.normalizer (B : Set H)) :
-    P ≤ Subgroup.normalizer ((A ⊓ B : Subgroup H) : Set H) := by
-  intro g hg
-  have hA' := Subgroup.mem_normalizer_iff.1 (hA hg)
-  have hB' := Subgroup.mem_normalizer_iff.1 (hB hg)
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA' h, hB' h]
-
-private theorem l94c_conj_mem_centralizer {K : Subgroup H} {s : H}
-    (hs : s ∈ Subgroup.normalizer (K : Set H)) {c : H}
-    (hc : c ∈ Subgroup.centralizer (K : Set H)) :
-    s * c * s⁻¹ ∈ Subgroup.centralizer (K : Set H) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro h hh
-  have hh' : s⁻¹ * h * s ∈ K := by
-    refine (Subgroup.mem_normalizer_iff.1 hs (s⁻¹ * h * s)).2 ?_
-    have e : s * (s⁻¹ * h * s) * s⁻¹ = h := by group
-    rw [e]
-    exact hh
-  calc h * (s * c * s⁻¹) = s * ((s⁻¹ * h * s) * c) * s⁻¹ := by group
-    _ = s * (c * (s⁻¹ * h * s)) * s⁻¹ := by rw [hc _ hh']
-    _ = s * c * s⁻¹ * h := by group
-
-private theorem l94c_mem_normalizer_centralizer {K : Subgroup H} {t : H}
-    (ht : t ∈ Subgroup.normalizer (K : Set H)) :
-    t ∈ Subgroup.normalizer ((Subgroup.centralizer (K : Set H) : Subgroup H) : Set H) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  constructor
-  · intro hc
-    exact l94c_conj_mem_centralizer ht hc
-  · intro hc
-    have h := l94c_conj_mem_centralizer (inv_mem ht) hc
-    have e : t⁻¹ * (t * c * t⁻¹) * t⁻¹⁻¹ = c := by group
-    rwa [e] at h
-
 private theorem l94c_card_eq [Finite H] {K₁ K₂ B : Subgroup H}
     (hcomm : ∀ x ∈ K₁, ∀ y ∈ K₂, x * y = y * x) (hinf : K₁ ⊓ K₂ = ⊥)
     (hB : B ≤ K₁ ⊔ K₂) (hBn : B ≤ Subgroup.normalizer (K₂ : Set H)) :
     Nat.card B = Nat.card (K₁ ⊓ (B ⊔ K₂) : Subgroup H) * Nat.card (B ⊓ K₂ : Subgroup H) := by
   have hK₁N : K₁ ≤ Subgroup.normalizer (K₂ : Set H) :=
-    l94c_le_normalizer_of_comm (fun a ha y hy => (hcomm y hy a ha))
+    linodd_le_normalizer_of_comm (fun a ha y hy => (hcomm y hy a ha))
   have h1 : Nat.card (B ⊔ K₂ : Subgroup H) * Nat.card (B ⊓ K₂ : Subgroup H)
       = Nat.card B * Nat.card K₂ := by
-    have := card_sup_mul_card_inf_of_le_normalizer hBn
+    have := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBn
     rw [sup_comm, inf_comm] at this
     rw [this, mul_comm]
   set S : Subgroup H := B ⊔ K₂ with hS
@@ -122,7 +36,7 @@ private theorem l94c_card_eq [Finite H] {K₁ K₂ B : Subgroup H}
     · exact sup_le inf_le_right le_sup_right
     · refine sup_le ?_ le_sup_right
       intro b hb
-      obtain ⟨k, hk, c, hc, hbkc⟩ := l94c_mem_sup_mul hK₁N (hB hb)
+      obtain ⟨k, hk, c, hc, hbkc⟩ := mem_sup_of_normalizer hK₁N (hB hb)
       have hkS : k ∈ S := by
         have e : k = b * c⁻¹ := by rw [hbkc]; group
         rw [e]
@@ -130,7 +44,7 @@ private theorem l94c_card_eq [Finite H] {K₁ K₂ B : Subgroup H}
       rw [hbkc]
       exact mul_mem (Subgroup.mem_sup_left (show k ∈ A₁ from ⟨hk, hkS⟩)) (Subgroup.mem_sup_right hc)
   have hK₂N : K₂ ≤ Subgroup.normalizer (A₁ : Set H) :=
-    l94c_le_normalizer_of_comm (fun a ha y hy => (hcomm a ((show A₁ ≤ K₁ from inf_le_left) ha) y hy).symm)
+    linodd_le_normalizer_of_comm (fun a ha y hy => (hcomm a ((show A₁ ≤ K₁ from inf_le_left) ha) y hy).symm)
   have hinf2 : A₁ ⊓ K₂ = ⊥ := by
     rw [eq_bot_iff]
     intro z hz
@@ -138,7 +52,7 @@ private theorem l94c_card_eq [Finite H] {K₁ K₂ B : Subgroup H}
     rw [hinf] at hz1
     exact hz1
   have h2 : Nat.card (A₁ ⊔ K₂ : Subgroup H) * Nat.card (A₁ ⊓ K₂ : Subgroup H)
-      = Nat.card A₁ * Nat.card K₂ := card_sup_mul_card_inf_of_le_normalizer hK₂N
+      = Nat.card A₁ * Nat.card K₂ := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hK₂N
   rw [hinf2, Subgroup.card_bot, mul_one, hA₁S] at h2
   have hK₂pos : 0 < Nat.card K₂ := Nat.card_pos
   rw [h2] at h1
@@ -200,59 +114,13 @@ private theorem l94c_center_trivial {K : Subgroup H} (hKs : IsSimpleGroup K)
   rw [hZbot, Subgroup.mem_bot] at hmem
   exact congrArg Subtype.val hmem
 
-private theorem l94c_comm_of_elemAbelian {S : Subgroup H} (hS : IsElemAbelian 3 S) {a b : H}
-    (ha : a ∈ S) (hb : b ∈ S) : a * b = b * a := by
-  have h := hS.1.1.comm ⟨a, ha⟩ ⟨b, hb⟩
-  simpa using congrArg Subtype.val h
-
-private theorem l94c_isElemAbelian_sup {S T : Subgroup H} (hS : IsElemAbelian 3 S)
-    (hT : IsElemAbelian 3 T) (hST : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) :
-    IsElemAbelian 3 (S ⊔ T) := by
-  have hSN : S ≤ Subgroup.normalizer (T : Set H) :=
-    l94c_le_normalizer_of_comm (fun a ha y hy => hST y hy a ha)
-  have hcomm : ∀ x ∈ S ⊔ T, ∀ y ∈ S ⊔ T, x * y = y * x := by
-    intro x hx y hy
-    obtain ⟨s, hs, t, ht, rfl⟩ := l94c_mem_sup_mul hSN hx
-    obtain ⟨s', hs', t', ht', rfl⟩ := l94c_mem_sup_mul hSN hy
-    have e1 : t * s' = s' * t := (hST s' hs' t ht).symm
-    have e2 : t' * s = s * t' := (hST s hs t' ht').symm
-    have c1 : s * t * (s' * t') = (s * s') * (t * t') := by
-      calc s * t * (s' * t') = s * (t * s') * t' := by group
-        _ = s * (s' * t) * t' := by rw [e1]
-        _ = (s * s') * (t * t') := by group
-    have c2 : s' * t' * (s * t) = (s' * s) * (t' * t) := by
-      calc s' * t' * (s * t) = s' * (t' * s) * t := by group
-        _ = s' * (s * t') * t := by rw [e2]
-        _ = (s' * s) * (t' * t) := by group
-    rw [c1, c2, l94c_comm_of_elemAbelian hS hs hs', l94c_comm_of_elemAbelian hT ht ht']
-  refine ⟨⟨⟨fun a b => Subtype.ext (hcomm a a.2 b b.2)⟩⟩, ?_⟩
-  intro x hx
-  obtain ⟨s, hs, t, ht, rfl⟩ := l94c_mem_sup_mul hSN hx
-  have hc : Commute s t := hST s hs t ht
-  rw [hc.mul_pow, hS.2 s hs, hT.2 t ht, one_mul]
-
-private theorem l94c_isElemAbelian_zpowers {g : H} (hg : g ^ 3 = 1) :
-    IsElemAbelian 3 (Subgroup.zpowers g) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, ?_⟩
-  · simp only [Subgroup.coe_mul]
-    obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 a.2
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 b.2
-    rw [← hm, ← hn]
-    exact ((Commute.refl g).zpow_zpow m n).eq
-  · intro x hx
-    obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 hx
-    rw [← hm]
-    have h1 : (g ^ m) ^ (3:ℕ) = (g ^ (3:ℕ)) ^ m := by
-      rw [← zpow_natCast, ← zpow_natCast g, ← zpow_mul, ← zpow_mul, mul_comm]
-    rw [h1, hg, one_zpow]
-
 private theorem l94c_isElemAbelian_proj {K₁ K₂ B : Subgroup H}
     (hcomm : ∀ x ∈ K₁, ∀ y ∈ K₂, x * y = y * x) (hinf : K₁ ⊓ K₂ = ⊥)
     (hB : IsElemAbelian 3 B) (hBn : B ≤ Subgroup.normalizer (K₂ : Set H)) :
     IsElemAbelian 3 (K₁ ⊓ (B ⊔ K₂)) := by
   have hdec : ∀ a ∈ K₁ ⊓ (B ⊔ K₂), ∃ c ∈ K₂, a * c⁻¹ ∈ B := by
     intro a ha
-    obtain ⟨b, hb, c, hc, habc⟩ := l94c_mem_sup_mul hBn (Subgroup.mem_inf.1 ha).2
+    obtain ⟨b, hb, c, hc, habc⟩ := mem_sup_of_normalizer hBn (Subgroup.mem_inf.1 ha).2
     refine ⟨c, hc, ?_⟩
     have e : a * c⁻¹ = b := by
       rw [habc]
@@ -268,7 +136,7 @@ private theorem l94c_isElemAbelian_proj {K₁ K₂ B : Subgroup H}
     have hk₁ : c₁⁻¹ ∈ K₂ := inv_mem hc₁
     have hk₂ : c₂⁻¹ ∈ K₂ := inv_mem hc₂
     have hBc : (a₁ * c₁⁻¹) * (a₂ * c₂⁻¹) = (a₂ * c₂⁻¹) * (a₁ * c₁⁻¹) :=
-      l94c_comm_of_elemAbelian hB hb₁ hb₂
+      d3f_commute hB hb₁ hb₂
     have c1 : c₁⁻¹ * a₂ = a₂ * c₁⁻¹ := (hcomm a₂ ha₂' c₁⁻¹ hk₁).symm
     have c2 : c₂⁻¹ * a₁ = a₁ * c₂⁻¹ := (hcomm a₁ ha₁' c₂⁻¹ hk₂).symm
     have L : (a₁ * c₁⁻¹) * (a₂ * c₂⁻¹) = (a₁ * a₂) * (c₁⁻¹ * c₂⁻¹) := by
@@ -341,7 +209,7 @@ theorem l94_decomp_or_large {H : Type*} [Group H] [Finite H] {K Bb Tb : Subgroup
   have hKC' : ∀ x ∈ K, ∀ c ∈ C, x * c = c * x := hKC
   have hCK' : ∀ x ∈ C, ∀ c ∈ K, x * c = c * x := fun x hx c hc => (hKC c hc x hx).symm
   have hCN : K ≤ Subgroup.normalizer (C : Set H) :=
-    l94c_le_normalizer_of_comm (fun a ha u hu => hKC u hu a ha)
+    linodd_le_normalizer_of_comm (fun a ha u hu => hKC u hu a ha)
   have hKCN : K ⊔ C ≤ Subgroup.normalizer (C : Set H) :=
     sup_le hCN Subgroup.le_normalizer
   have hBN_C : Bb ≤ Subgroup.normalizer (C : Set H) := hinner.trans hKCN
@@ -353,7 +221,7 @@ theorem l94_decomp_or_large {H : Type*} [Group H] [Finite H] {K Bb Tb : Subgroup
   have hzpxb_comm : ∀ a : H, ∀ u ∈ Subgroup.zpowers xb, u * a = a * u :=
     fun a u hu => (Subgroup.mem_center_iff.1 (hzpxb_le hu) a).symm
   have hxb3 : xb ^ 3 = 1 := hB.2 xb hxB
-  have hzpxb_el : IsElemAbelian 3 (Subgroup.zpowers xb) := l94c_isElemAbelian_zpowers hxb3
+  have hzpxb_el : IsElemAbelian 3 (Subgroup.zpowers xb) := Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hxb3
   have hBcard : Nat.card Bb = Nat.card (K ⊓ (Bb ⊔ C) : Subgroup H) * Nat.card (Bb ⊓ C : Subgroup H) :=
     l94c_card_eq hKC' hKC_bot hinner hBN_C
   have hAK_el : IsElemAbelian 3 (K ⊓ (Bb ⊔ C) : Subgroup H) :=
@@ -367,9 +235,9 @@ theorem l94_decomp_or_large {H : Type*} [Group H] [Finite H] {K Bb Tb : Subgroup
         intro t ht b hb
         rw [commutatorElement_def]
         have htK : t ∈ Subgroup.normalizer (K : Set H) := hTN ht
-        have htC : t ∈ Subgroup.normalizer (C : Set H) := l94c_mem_normalizer_centralizer htK
+        have htC : t ∈ Subgroup.normalizer (C : Set H) := mem_normalizer_centralizer_of_mem htK
         have htD : t ∈ Subgroup.normalizer ((K ⊔ C : Subgroup H) : Set H) :=
-          l94c_normalizer_sup (P := Subgroup.zpowers t)
+          le_normalizer_sup' (A := Subgroup.zpowers t)
             (Subgroup.zpowers_le.2 htK) (Subgroup.zpowers_le.2 htC) (Subgroup.mem_zpowers t)
         have hbD : t * b * t⁻¹ ∈ K ⊔ C := (Subgroup.mem_normalizer_iff.1 htD b).1 (hinner hb)
         exact mul_mem hbD (inv_mem (hinner hb))
@@ -397,13 +265,13 @@ theorem l94_decomp_or_large {H : Type*} [Group H] [Finite H] {K Bb Tb : Subgroup
       l94c_card_eq hCK' hCK_bot hTD' hTN
     have hAR_el : IsElemAbelian 3 AR := l94c_isElemAbelian_proj hCK' hCK_bot hB hBK
     have hBN_TK : Bb ≤ Subgroup.normalizer (TK : Set H) :=
-      l94c_normalizer_inf hBK (l94c_normalizer_sup hBT hBN_C)
+      le_normalizer_inf_of_le hBK (le_normalizer_sup' hBT hBN_C)
     have hBN_TR : Bb ≤ Subgroup.normalizer (TR : Set H) :=
-      l94c_normalizer_inf hBN_C (l94c_normalizer_sup hBT hBK)
+      le_normalizer_inf_of_le hBN_C (le_normalizer_sup' hBT hBK)
     have hK_TR : K ≤ Subgroup.normalizer (TR : Set H) :=
-      l94c_le_normalizer_of_comm (fun a ha u hu => hKC u hu a (hTRC ha))
+      linodd_le_normalizer_of_comm (fun a ha u hu => hKC u hu a (hTRC ha))
     have hC_TK : C ≤ Subgroup.normalizer (TK : Set H) :=
-      l94c_le_normalizer_of_comm (fun a ha u hu => hCK' u hu a (hTKK ha))
+      linodd_le_normalizer_of_comm (fun a ha u hu => hCK' u hu a (hTKK ha))
     have hAK_TK : AK ≤ Subgroup.normalizer (TK : Set H) := hAKC.trans (sup_le hBN_TK hC_TK)
     have hAK_TR : AK ≤ Subgroup.normalizer (TR : Set H) := hAKK.trans hK_TR
     have hAR_TK : AR ≤ Subgroup.normalizer (TK : Set H) := hARC.trans hC_TK
@@ -411,7 +279,7 @@ theorem l94_decomp_or_large {H : Type*} [Group H] [Finite H] {K Bb Tb : Subgroup
     have hP_TK : AK ⊔ AR ≤ Subgroup.normalizer (TK : Set H) := sup_le hAK_TK hAR_TK
     have hP_TR : AK ⊔ AR ≤ Subgroup.normalizer (TR : Set H) := sup_le hAK_TR hAR_TR
     have hP_W : AK ⊔ AR ≤ Subgroup.normalizer ((TK ⊔ TR : Subgroup H) : Set H) :=
-      l94c_normalizer_sup hP_TK hP_TR
+      le_normalizer_sup' hP_TK hP_TR
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hT2
     have hTK2 : Nat.card TK ∣ 2 ^ k := by
@@ -429,7 +297,7 @@ theorem l94_decomp_or_large {H : Type*} [Group H] [Finite H] {K Bb Tb : Subgroup
       exact hz0
     have hTRN : TR ≤ Subgroup.normalizer (TK : Set H) := hTRC.trans hC_TK
     have hTKTR_card : Nat.card (TK ⊔ TR : Subgroup H) = Nat.card TK * Nat.card TR := by
-      have h := card_sup_mul_card_inf_of_le_normalizer hTRN
+      have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hTRN
       rw [hTKTR_bot, Subgroup.card_bot, mul_one] at h
       exact h
     have hTKTR2 : IsPGroup 2 (TK ⊔ TR : Subgroup H) := by
@@ -438,7 +306,7 @@ theorem l94_decomp_or_large {H : Type*} [Group H] [Finite H] {K Bb Tb : Subgroup
       exact mul_dvd_mul hTK2 hTR2
     have hTW : Tb ≤ TK ⊔ TR := by
       intro t ht
-      obtain ⟨k₀, hk₀, c, hc, htkc⟩ := l94c_mem_sup_mul hCN (hTD ht)
+      obtain ⟨k₀, hk₀, c, hc, htkc⟩ := mem_sup_of_normalizer hCN (hTD ht)
       have e1 : k₀ = t * c⁻¹ := by
         rw [htkc]
         group
@@ -467,7 +335,7 @@ theorem l94_decomp_or_large {H : Type*} [Group H] [Finite H] {K Bb Tb : Subgroup
     · left
       apply le_antisymm
       · intro b hb
-        obtain ⟨k₀, hk₀, c, hc, hbkc⟩ := l94c_mem_sup_mul hCN (hinner hb)
+        obtain ⟨k₀, hk₀, c, hc, hbkc⟩ := mem_sup_of_normalizer hCN (hinner hb)
         have hcAR : c ∈ AR := by
           have e : c = k₀⁻¹ * b := by
             rw [hbkc]
@@ -496,7 +364,7 @@ theorem l94_decomp_or_large {H : Type*} [Group H] [Finite H] {K Bb Tb : Subgroup
       have hcardAR : Nat.card (Subgroup.zpowers xb : Subgroup H) < Nat.card AR :=
         Subgroup.card_lt_of_lt hltAR
       have hAR_N : AR ≤ Subgroup.normalizer (AK : Set H) :=
-        l94c_le_normalizer_of_comm (fun a ha u hu => hCK' u (hARC hu) a (hAKK ha))
+        linodd_le_normalizer_of_comm (fun a ha u hu => hCK' u (hARC hu) a (hAKK ha))
       have hinterAA : AK ⊓ AR = ⊥ := by
         rw [eq_bot_iff]
         intro z hz
@@ -505,14 +373,14 @@ theorem l94_decomp_or_large {H : Type*} [Group H] [Finite H] {K Bb Tb : Subgroup
         rw [hKC_bot, Subgroup.mem_bot] at hz0
         exact hz0
       have hcardP : Nat.card (AK ⊔ AR : Subgroup H) = Nat.card AK * Nat.card AR := by
-        have h := card_sup_mul_card_inf_of_le_normalizer hAR_N
+        have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hAR_N
         rw [hinterAA, Subgroup.card_bot, mul_one] at h
         exact h
       have hAKpos : 0 < Nat.card AK := Nat.card_pos
       have hlt : Nat.card Bb < Nat.card (AK ⊔ AR : Subgroup H) := by
         rw [hcardP, hBcard, hBR]
         exact (Nat.mul_lt_mul_left hAKpos).2 hcardAR
-      exact ⟨AK ⊔ AR, TK ⊔ TR, l94c_isElemAbelian_sup hAK_el hAR_el
+      exact ⟨AK ⊔ AR, TK ⊔ TR, HardMathSupport.Solomon.Coordinator.fi_elemAbelian_sup hAK_el hAR_el
         (fun s hs r hr => hKC s (hAKK hs) r (hARC hr)), hTKTR2, hTKTRne, hP_W, hlt⟩
   ·
     obtain ⟨t, htT, htN⟩ : ∃ t ∈ Tb, t ∉ Subgroup.normalizer (K : Set H) := by
@@ -520,7 +388,7 @@ theorem l94_decomp_or_large {H : Type*} [Group H] [Finite H] {K Bb Tb : Subgroup
       push Not at hcon
       exact hTN (fun t ht => hcon t ht)
     set K' : Subgroup H := K.map (MulAut.conj t).toMonoidHom with hK'def
-    have hK' : IsComponentOf K' ⊤ := CFSG.Quasithin.F918V5G.isComponentOf_map_conj hK (Subgroup.mem_top t)
+    have hK' : IsComponentOf K' ⊤ := CGT.Foote82.BranchAAux.isComponentOf_conj hK (Subgroup.mem_top t)
     have hKK' : K ≠ K' := by
       intro h
       apply htN
@@ -570,17 +438,17 @@ theorem l94_decomp_or_large {H : Type*} [Group H] [Finite H] {K Bb Tb : Subgroup
       rw [e]
       exact Subgroup.mem_normalizer_iff.1 hyW (t⁻¹ * h * t)
     have hAK_N : K ⊓ (Bb ⊔ C) ≤ Subgroup.normalizer (W' : Set H) :=
-      l94c_le_normalizer_of_comm (fun a ha u hu => hcommK' u (hAKK hu) a (hW'K' ha))
+      linodd_le_normalizer_of_comm (fun a ha u hu => hcommK' u (hAKK hu) a (hW'K' ha))
     have hzpy'_N : Subgroup.zpowers y' ≤ Subgroup.normalizer (W' : Set H) :=
       Subgroup.zpowers_le.2 hy'N
     have hxb_N : Subgroup.zpowers xb ≤ Subgroup.normalizer (W' : Set H) :=
-      l94c_le_normalizer_of_comm (fun a _ u hu => hzpxb_comm a u hu)
+      linodd_le_normalizer_of_comm (fun a _ u hu => hzpxb_comm a u hu)
     have hAKy : IsElemAbelian 3 (K ⊓ (Bb ⊔ C) ⊔ Subgroup.zpowers y' : Subgroup H) :=
-      l94c_isElemAbelian_sup hAK_el (l94c_isElemAbelian_zpowers hy'cube)
+      HardMathSupport.Solomon.Coordinator.fi_elemAbelian_sup hAK_el (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hy'cube)
         (fun s hs u hu => hcommK' s (hAKK hs) u (hzpy'K' hu))
     have hP : IsElemAbelian 3
         ((K ⊓ (Bb ⊔ C) ⊔ Subgroup.zpowers y') ⊔ Subgroup.zpowers xb : Subgroup H) :=
-      l94c_isElemAbelian_sup hAKy hzpxb_el (fun s _ u hu => (hzpxb_comm s u hu).symm)
+      HardMathSupport.Solomon.Coordinator.fi_elemAbelian_sup hAKy hzpxb_el (fun s _ u hu => (hzpxb_comm s u hu).symm)
     have hinfA : (K ⊓ (Bb ⊔ C)) ⊓ Subgroup.zpowers y' = ⊥ := by
       rw [eq_bot_iff]
       intro z hz
@@ -596,8 +464,8 @@ theorem l94_decomp_or_large {H : Type*} [Group H] [Finite H] {K Bb Tb : Subgroup
       have hsub : K ⊓ (Bb ⊔ C) ⊔ Subgroup.zpowers y' ≤ K ⊔ K' :=
         sup_le ((inf_le_left : K ⊓ (Bb ⊔ C) ≤ K).trans le_sup_left) (hzpy'K'.trans le_sup_right)
       have hKN_K' : K ≤ Subgroup.normalizer (K' : Set H) :=
-        l94c_le_normalizer_of_comm (fun a ha u hu => hcommK' u hu a ha)
-      obtain ⟨k, hk, k', hk', hzkk'⟩ := l94c_mem_sup_mul hKN_K' (hsub hz1)
+        linodd_le_normalizer_of_comm (fun a ha u hu => hcommK' u hu a ha)
+      obtain ⟨k, hk, k', hk', hzkk'⟩ := mem_sup_of_normalizer hKN_K' (hsub hz1)
       have hk1 : k = 1 := by
         have hinv : k⁻¹ = 1 := by
           apply hKZ k⁻¹ (inv_mem hk)
@@ -633,16 +501,16 @@ theorem l94_decomp_or_large {H : Type*} [Group H] [Finite H] {K Bb Tb : Subgroup
       exact hz0
     have hcard1 : Nat.card (K ⊓ (Bb ⊔ C) ⊔ Subgroup.zpowers y' : Subgroup H)
         = Nat.card (K ⊓ (Bb ⊔ C) : Subgroup H) * 3 := by
-      have h := card_sup_mul_card_inf_of_le_normalizer (A := K ⊓ (Bb ⊔ C))
+      have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := K ⊓ (Bb ⊔ C))
         (B := Subgroup.zpowers y')
-        (l94c_le_normalizer_of_comm (fun a ha u hu => (hcommK' a (hAKK ha) u (hzpy'K' hu)).symm))
+        (linodd_le_normalizer_of_comm (fun a ha u hu => (hcommK' a (hAKK ha) u (hzpy'K' hu)).symm))
       rw [hinfA, Subgroup.card_bot, mul_one, Nat.card_zpowers, hy'ord] at h
       exact h
     have hcard2 : Nat.card ((K ⊓ (Bb ⊔ C) ⊔ Subgroup.zpowers y') ⊔ Subgroup.zpowers xb : Subgroup H)
         = Nat.card (K ⊓ (Bb ⊔ C) ⊔ Subgroup.zpowers y' : Subgroup H)
           * Nat.card (Subgroup.zpowers xb : Subgroup H) := by
-      have h := card_sup_mul_card_inf_of_le_normalizer (A := K ⊓ (Bb ⊔ C) ⊔ Subgroup.zpowers y')
-        (B := Subgroup.zpowers xb) (l94c_le_normalizer_of_comm (fun a _ u hu => hzpxb_comm a u hu))
+      have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := K ⊓ (Bb ⊔ C) ⊔ Subgroup.zpowers y')
+        (B := Subgroup.zpowers xb) (linodd_le_normalizer_of_comm (fun a _ u hu => hzpxb_comm a u hu))
       rw [hinfB, Subgroup.card_bot, mul_one] at h
       exact h
     have hBcard' : Nat.card Bb = Nat.card (K ⊓ (Bb ⊔ C) : Subgroup H) * Nat.card (Subgroup.zpowers xb : Subgroup H) := by

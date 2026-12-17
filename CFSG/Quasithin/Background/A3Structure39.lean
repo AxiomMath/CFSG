@@ -72,7 +72,7 @@ theorem map_normalizer_le {Q : Type} [Group Q] (f : G →* Q) (H : Subgroup G) :
 theorem isQuasisimple_quot_oddCore_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
     (h : CFSG.IsQuasisimple (A ⧸ CFSG.oddCore A)) : CFSG.IsQuasisimple (B ⧸ CFSG.oddCore B) := by
   have hmap : (CFSG.oddCore A).map e.toMonoidHom = CFSG.oddCore B := by
-    rw [oddCore_eq_pPrimeCore_two, oddCore_eq_pPrimeCore_two]
+    rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two, ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact CFSG.pPrimeCore_map_iso 2 e
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv (QuotientGroup.congr _ _ e hmap) h
 
@@ -89,7 +89,7 @@ theorem a39_part1 (hF : A39Facts) {G : Type} [Group G] (hG : SQTKHyp G)
     Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
   have hRs : Group.IsSolvable (CFSG.solvableRadical G) := A3.solvableRadical_isSolvable
   have hqK : CFSG.SectionRank.IsKGroupCat (G ⧸ CFSG.solvableRadical G) :=
-    kGroup_quotient hG.kgroup _
+    IsKGroupCat.quotient hG.kgroup _
   refine perfectCore_le_layer (A3.solvableRadical_quotient_eq_bot G) ?_ ?_
   · intro K hK
     have hKc : K ∈ cComp (⊤ : Subgroup (G ⧸ CFSG.solvableRadical G)) :=
@@ -101,7 +101,7 @@ theorem a39_part1 (hF : A39Facts) {G : Type} [Group G] (hG : SQTKHyp G)
     rw [map_perfectCore, Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h2
     exact h2.trans (map_normalizer_le _ _)
   · intro K hK
-    exact hF ↥K hK.1 (kGroup_subgroup hqK K)
+    exact hF ↥K hK.1 (IsKGroupCat.subgroup hqK K)
 
 theorem a39_part2 {G : Type} [Group G] (hG : SQTKHyp G) (h36 : A36Statement G) :
     CFSG.layer (↥(cCompSpan (⊤ : Subgroup G)) ⧸ CFSG.oddCore ↥(cCompSpan (⊤ : Subgroup G))) =

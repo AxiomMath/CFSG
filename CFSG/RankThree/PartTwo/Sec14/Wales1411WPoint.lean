@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Item14Res5ProofTypes
 import CFSG.RankThree.PartTwo.Sec14.Item1413Res5ProofPGL
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.Goldschmidt.Steps.G310Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -31,7 +33,7 @@ theorem mem_scriptQ_of_invariant {A L : Subgroup G} {c : G} (hAab : IsMulCommuta
 theorem le_k_of_delta_eq {A Y : Subgroup G} {c : G} (hYc : Y ≤ Subgroup.centralizer ({c} : Set G))
     (hYΔ : Y = delta A (lB A) Y) : Y ≤ k142 A (lB A) c := by
   rw [hYΔ]
-  exact delta_mono (hYc.trans (centralizer_singleton_le_normalizer_zpowers c))
+  exact delta_mono (hYc.trans (ggCentralizer_le_normalizer_zpowers c))
 
 section Sylow
 
@@ -49,14 +51,6 @@ noncomputable def sylowOfMaximalIn {p : ℕ} {K R : Subgroup X} (hRK : R ≤ K) 
     rw [Subgroup.mem_subgroupOf, ← h1]
     exact ⟨y, hy, rfl⟩
 
-omit [Finite X] in
-theorem conj_mem_of_smul_eq_sylow {p : ℕ} {K : Subgroup X} {T T' : Sylow p K} {k : K}
-    (hk : k • T' = T) {y : K} (hy : y ∈ (T' : Subgroup K)) : k * y * k⁻¹ ∈ (T : Subgroup K) := by
-  have h1 : MulAut.conj k • y ∈ ((k • T' : Sylow p K) : Subgroup K) := by
-    rw [Sylow.coe_subgroup_smul]
-    exact Subgroup.smul_mem_pointwise_smul _ _ _ hy
-  rwa [hk, MulAut.smul_def, MulAut.conj_apply] at h1
-
 theorem exists_mem_map_conj_eq_of_maximal_pGroup {p : ℕ} [Fact p.Prime] {K P P' : Subgroup X}
     (hPK : P ≤ K) (hP : IsPGroup p P)
     (hPmax : ∀ R : Subgroup X, P ≤ R → R ≤ K → IsPGroup p R → R = P)
@@ -69,9 +63,9 @@ theorem exists_mem_map_conj_eq_of_maximal_pGroup {p : ℕ} [Fact p.Prime] {K P P
   have hk' : k⁻¹ • T = T' := by rw [← hk, inv_smul_smul]
   refine ⟨k, k.2, le_antisymm ?_ fun x hx => ?_⟩
   · rintro _ ⟨y, hy, rfl⟩
-    have h1 := conj_mem_of_smul_eq_sylow hk (y := ⟨y, hP'K hy⟩) (Subgroup.mem_subgroupOf.mpr hy)
+    have h1 := conj_mem_of_smul_eq hk (y := ⟨y, hP'K hy⟩) (Subgroup.mem_subgroupOf.mpr hy)
     exact Subgroup.mem_subgroupOf.mp h1
-  · have h1 := conj_mem_of_smul_eq_sylow hk' (y := ⟨x, hPK hx⟩) (Subgroup.mem_subgroupOf.mpr hx)
+  · have h1 := conj_mem_of_smul_eq hk' (y := ⟨x, hPK hx⟩) (Subgroup.mem_subgroupOf.mpr hx)
     refine ⟨_, Subgroup.mem_subgroupOf.mp h1, ?_⟩
     simp [mul_assoc]
 
@@ -151,17 +145,6 @@ theorem img_map_conj {X : Subgroup G} (hX : X ≤ kA142 A (lB A) c) {n : G}
     refine ⟨⟨n, hn⟩ * k * ⟨n, hn⟩⁻¹, Subgroup.mem_subgroupOf.mpr
       ⟨(k : G), Subgroup.mem_subgroupOf.mp hk, by simp⟩, ?_⟩
     simp [map_mul, map_inv]
-
-theorem img_le_normalizer_img {U V : Subgroup G} (hUV : U ≤ Subgroup.normalizer (V : Set G)) :
-    img142 A (lB A) c U ≤ Subgroup.normalizer
-      (img142 A (lB A) c V : Set (↥(kA142 A (lB A) c) ⧸ ker142 A (lB A) c)) := by
-  have h1 : U.subgroupOf (kA142 A (lB A) c) ≤
-      Subgroup.normalizer (V.subgroupOf (kA142 A (lB A) c) : Set ↥(kA142 A (lB A) c)) := by
-    intro u hu
-    refine Subgroup.mem_normalizer_fintype fun v hv => ?_
-    rw [SetLike.mem_coe, Subgroup.mem_subgroupOf] at hv ⊢
-    simpa using (Subgroup.mem_normalizer_iff.mp (hUV (Subgroup.mem_subgroupOf.mp hu)) v).mp hv
-  exact (Subgroup.map_mono h1).trans (Subgroup.le_normalizer_map _)
 
 theorem isPGroup_img {p : ℕ} {X : Subgroup G} (hX : IsPGroup p X) :
     IsPGroup p (img142 A (lB A) c X) :=
@@ -436,7 +419,7 @@ theorem exists_lift {Y : Subgroup G} (hAY : A ≤ Subgroup.normalizer (Y : Set G
     rw [hyc, mul_inv_cancel_right]
   have himgAy : img142 A (lB A) c Ay = img142 A (lB A) c A := by
     rw [hAy, img_map_conj hAKA k.2]
-    exact Sec13.map_conj_eq_of_mem_normalizer hñA
+    exact map_conj_eq_of_mem_normalizer' hñA
   have hmaxAy : ∀ R : Subgroup G, Ay ≤ R → R ≤ P → IsPGroup 3 R → R = Ay := by
     intro R hAR hRP hR3
     refine le_antisymm (fun r hr => ?_) hAR
@@ -493,8 +476,8 @@ theorem isConjIn_of_img_conj
   have himg : img142 A (lB A) c Sn = img142 A (lB A) c T := by
     rw [hSn, img_map_conj (hSY.trans hYKA) hnK, hna, ← Late.map_conj_map_conj,
       ← Late.map_conj_map_conj,
-      Sec13.map_conj_eq_of_mem_normalizer (img_le_normalizer_img hAS ha₂), ← hñT,
-      Sec13.map_conj_eq_of_mem_normalizer (img_le_normalizer_img hAT ha₁)]
+      map_conj_eq_of_mem_normalizer' (img_le_normalizer_img hAS ha₂), ← hñT,
+      map_conj_eq_of_mem_normalizer' (img_le_normalizer_img hAT ha₁)]
   have hnY : n ∈ Y := (Subgroup.mem_inf.mp hn).2
   have hSnY : Sn ≤ Y := by
     rintro _ ⟨s, hs, rfl⟩
@@ -531,7 +514,7 @@ theorem isConjIn_of_etrans2 (hbot : ∃ B, IsHyperplane A B ∧ lB A B = ⊥)
     {S T : Subgroup G} (hS : S ∈ scriptQPiStar A (lB A) Y (piOf 2))
     (hT : T ∈ scriptQPiStar A (lB A) Y (piOf 2)) (hYST : Y = S ⊔ T) :
     Late.IsConjIn (Subgroup.normalizer (A : Set G) ⊓ Y) S T := by
-  have hCH := centralizer_singleton_le_normalizer_zpowers c
+  have hCH := ggCentralizer_le_normalizer_zpowers c
   have hSK : S ≤ k142 A (lB A) c := le_delta hS.prop.1.1 (hS.prop.1.2.trans (hYc.trans hCH))
   have hTK : T ≤ k142 A (lB A) c := le_delta hT.prop.1.1 (hT.prop.1.2.trans (hYc.trans hCH))
   have hYK : Y ≤ k142 A (lB A) c := hYST ▸ sup_le hSK hTK

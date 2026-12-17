@@ -11,6 +11,9 @@ import CFSG.RankThree.PartTwo.Sec14.Item148Res5ProofImgLe
 import CFSG.RankThree.PartTwo.Sec15.Item1523Res3ProofRead
 public import CFSG.RankThree.PartTwo.Sec14.Item148HJProofLB
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148QDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -120,7 +123,7 @@ theorem a5_structure148
     refine Subgroup.eq_of_le_of_card_ge (heq ▸ img148_mono hYBYd) ?_
     obtain ⟨ψ⟩ := hYB5
     have h1 := Ronan148J.card_theta_quot_le_card_img148 (A := A) (Y := Y) hYBM
-      (isPerfect_of_mem_thetaComponentsIn hYB) (Sec6.isQuasisimple_of_mem_thetaComponentsIn hYB)
+      (isPerfect_of_mem_thetaComponentsIn hYB) (Sec18.quasisimple_of_mem_thetaComponentsIn hYB)
       (three_dvd_card_of_ydType148 (d := b) (Or.inl ⟨ψ⟩))
     rw [Nat.card_congr ψ.toEquiv, KFacts.KS14.card_alternatingGroup_five_seven_ten.1] at h1
     rw [h60]
@@ -287,7 +290,7 @@ theorem step148NormalHJA5_of_two (h142 : Concl142S14) (h134 : Item134) (h48 : Se
         (img148 A Y (deltaZero A (lB A) Y) : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := by
       intro k hk
       rw [hXeq]
-      exact mem_centralizer_sup (hKJα hk) (hKZα hk)
+      exact FeitThompson.mem_centralizer_sup (hKJα hk) (hKZα hk)
     have hAK := le_normalizer_of_a5_component148 hS hJc hKc hKJ hAJα hAα3 φ φK
     obtain ⟨k₀, hk₀K, hk₀A, hk₀1, hk₀3, hAeqK⟩ :=
       exists_inner_a5_of_normalizer hAab hAα3 hF3 hAK φK
@@ -309,7 +312,7 @@ theorem step148NormalHJA5_of_two (h142 : Concl142S14) (h134 : Item134) (h48 : Se
         rintro rfl
         apply hj1
         rw [← hα]
-        exact Ronan148V.alpha148_one'
+        exact alpha148_one_eq
       have hdJ := HJRes2.le_centralizer_of_mem_sectionCentralizer hdA hdc
       have hj₀d : Subgroup.zpowers j₀ ≠ Subgroup.zpowers d := by
         intro he
@@ -372,7 +375,7 @@ theorem step148NormalHJA5_of_two (h142 : Concl142S14) (h134 : Item134) (h48 : Se
         · exact hJc
         · exact hZcomp.resolve_left hW1
       have hKc : IsComponent (W.map (MulAut.conj x).toMonoidHom) :=
-        Res2LBal.isComponent_conj hWc x
+        Sec4.dmr_conj_isComponent hWc x
       by_cases hKJ : W.map (MulAut.conj x).toMonoidHom = Jα
       · rw [hKJ]
         exact le_sup_left
@@ -404,7 +407,7 @@ theorem step148NormalHJA5_of_two (h142 : Concl142S14) (h134 : Item134) (h48 : Se
         · exact ⟨u, huZα, hu3', huZ'⟩
       refine hU6 Zα le_rfl hZ6 hZc K hKc hKJ hKZ (x * w * x⁻¹) ?_ ?_ ?_
       · rw [hKW]
-        exact Res2LBal.conj_mem_map hwW x
+        exact conj_mem_conjMap hwW x
       · rw [conj_pow, hw3, mul_one, mul_inv_cancel]
       · rw [hKW]
         exact conj_not_mem_centralizer_map hwZ x
@@ -424,7 +427,7 @@ theorem step148NormalHJA5_of_two (h142 : Concl142S14) (h134 : Item134) (h48 : Se
         · exact ⟨u, hUZ huU, hu3', huZ'⟩
       refine hU6 _ hUZ hU6' hZc K hKc hKJ hKZ (x * w * x⁻¹) ?_ ?_ ?_
       · rw [hKW]
-        exact Res2LBal.conj_mem_map hwW x
+        exact conj_mem_conjMap hwW x
       · rw [conj_pow, hw3, mul_one, mul_inv_cancel]
       · rw [hKW]
         exact conj_not_mem_centralizer_map hwZ x
@@ -440,7 +443,7 @@ theorem step148NormalHJA5_of_two (h142 : Concl142S14) (h134 : Item134) (h48 : Se
   have hxY : x ∈ img148 A Y Y := mem_img148_iff.mpr ⟨y, Subgroup.mem_sup_left hy, hy, rfl⟩
   refine le_antisymm (hkey x hxY) ?_
   have h2 := Subgroup.map_mono (f := (MulAut.conj x).toMonoidHom) (hkey x⁻¹ (inv_mem hxY))
-  rwa [Res2LBal.map_conj_map_conj, mul_inv_cancel, Res2LBal.map_conj_one] at h2
+  rwa [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, mul_inv_cancel, conj_map_one] at h2
 
 end Certificates
 

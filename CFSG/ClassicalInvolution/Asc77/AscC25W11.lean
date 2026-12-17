@@ -155,3 +155,35 @@ theorem psp4_model_sq [Finite F] (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.card F) {Y
     exact h1
 
 end CFSG.ClassicalInvolution.Asc77.C25W.Sp
+
+end
+
+namespace CFSG.ClassicalInvolution.Asc77.C5O.M
+open CFSG.Assembly.LowTwoRank
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Models.SymplecticPairs
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
+open CFSG.ClassicalInvolution.ModelFacts.Orth15.OuterSp4 (twin_std_sp)
+open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_apply mat_injective)
+open scoped Matrix
+variable {F : Type} [Field F]
+
+public theorem map_inv_eq (h2 : (2 : F) ≠ 0) {Y : Type} [Group Y] (ψ : StatedSp 2 F →* Y)
+    (hker : ψ.ker ≤ Subgroup.center (StatedSp 2 F)) {L : Subgroup (StatedSp 2 F)}
+    {j : StatedSp 2 F} (hL : IsLongRootSp2 L j) {z : Y} (hzL : IsUniqueInvolution (L.map ψ) z) :
+    ψ j = z := by
+  have hjL : j ∈ L := (hL.isClassicalSL2 h2).mem
+  have hj2 : j * j = 1 := hL.mul_self h2
+  rcases hzL.unique (ψ j) (Subgroup.mem_map_of_mem ψ hjL) (by rw [← map_mul, hj2, map_one]) with
+    h | h
+  · exfalso
+    have hjc := hker (show j ∈ ψ.ker from h)
+    rw [CFSG.LieType.Universal.Symplectic.center_eq] at hjc
+    obtain ⟨c, hc⟩ := C25W.Sp.scalar_of_mem_spScalars hjc
+    obtain ⟨k, g, -, hjg⟩ := hL
+    rw [hjg] at hc
+    exact C25W.Sp.longInv_conj_not_scalar h2 k g ⟨c, hc⟩
+  · exact h
+
+end CFSG.ClassicalInvolution.Asc77.C5O.M

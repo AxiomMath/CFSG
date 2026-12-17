@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -106,7 +107,7 @@ theorem exists_lift_isPGroup_three148 (hA3 : IsPGroup 3 A)
     intro g hg hgN
     obtain ⟨k, hk⟩ := hPp ⟨g, hg⟩
     have hk' : g ^ 3 ^ k = 1 := congrArg Subtype.val hk
-    exact eq_one_of_pow_three_pow_eq_one148 (coprime_card_pPrimeCoreOf 3 Y) hgN hk'
+    exact eq_one_of_pow_three_pow (coprime_card_pPrimeCoreOf 3 Y) hgN hk'
   have hPsub : P.subgroupOf (Y ⊔ A) = P₁ := by
     ext u
     rw [Subgroup.mem_subgroupOf, hPdef, Subgroup.mem_map]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148HCensusCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,7 +38,7 @@ theorem OLCfg.exists_innerCfg (hcfg : OLCfg P L Q) (hZL : Subgroup.center L = �
   have hCQ : Q ⊓ Subgroup.centralizer (L : Set X) = ⊥ := by
     have hPn : P ≤ Subgroup.normalizer ((Q ⊓ Subgroup.centralizer (L : Set X) : Subgroup X) : Set X) :=
       fun x hx => Subgroup.inf_normalizer_le_normalizer_inf ⟨hcfg.normQ hx,
-        mem_normalizer_centralizer (hcfg.normL hx)⟩
+        mem_normalizer_centralizer_of_mem_normalizer (hcfg.normL hx)⟩
     rcases eq_bot_or_eq_of_le_kleinFour hcfg.klein inf_le_left hPn hCP with h | h
     · exact h
     · exact absurd (h ▸ inf_le_right) hcfg.Qnc
@@ -87,7 +89,7 @@ theorem OLCfg.exists_innerCfg (hcfg : OLCfg P L Q) (hZL : Subgroup.center L = �
         by rw [← Monoid.exponent_eq_of_mulEquiv e', Monoid.exponent_eq_of_mulEquiv eQ];
            exact hcfg.klein.exponent_two⟩
     ·
-      refine le_normalizer_of_conj_mem' fun b hb v hv => ?_
+      refine le_normalizer_of_conj_mem fun b hb v hv => ?_
       obtain ⟨x, hx, rfl⟩ := hb
       obtain ⟨y, hy, rfl⟩ := hv
       refine ⟨x * y * x⁻¹, ?_, by rw [map_mul, map_mul, map_inv]⟩
@@ -134,7 +136,7 @@ theorem OLCfg.exists_innerCfg (hcfg : OLCfg P L Q) (hZL : Subgroup.center L = �
         rw [Subgroup.card_map_of_injective L.subtype_injective]
         exact not_dvd_of_isPiSubgroup hR.2.1
       have hPR : P ≤ Subgroup.normalizer (RX : Set X) := by
-        refine le_normalizer_of_conj_mem' fun x hx r hr => ?_
+        refine le_normalizer_of_conj_mem fun x hx r hr => ?_
         obtain ⟨r', hr', rfl⟩ := hr
         set x' : I := ⟨x, hPI hx⟩
         have h1 := innerHom_spec hZL x' r'

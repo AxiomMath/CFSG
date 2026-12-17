@@ -182,7 +182,7 @@ theorem transitive_equivariant_nontrivial {P Ω : Type*} [Group P] [Finite P]
     exact hy (hg.symm.trans hx)
   have hlt := Group.normalizerCondition_of_isNilpotent
     (MulAction.stabilizer P x) hproper
-  obtain ⟨a, ha, hnot⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨a, ha, hnot⟩ := exists_mem_notMem_of_lt hlt
   let b : (Subgroup.normalizer (MulAction.stabilizer P x : Set P)).op :=
     ⟨MulOpposite.op a, ha⟩
   apply nontrivial_of_ne (equivariantNormalizerHom P Ω x b) 1

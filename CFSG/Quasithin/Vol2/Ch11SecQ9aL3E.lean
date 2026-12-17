@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aL3D
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Setting
 
 public section
 
@@ -97,7 +98,7 @@ theorem exists_conj_S0P [CharP F 2] (hF : Nat.card F = 4) {S : Subgroup (PGL3 F)
     rw [show (S.subgroupOf ⊤).index = S.index from Subgroup.relIndex_top_right _]
     exact h2.trans (Subgroup.relIndex_dvd_index_of_le hle)
   obtain ⟨g, hg⟩ :=
-    CFSG.QuasithinUnique.Vol2Native.A312L.exists_conj_of_isSylowTwoOf isSylowTwoOf_projU hS'
+    H13.L32A.C.SkPf.exists_map_conj_eq isSylowTwoOf_projU hS'
   refine ⟨thetaP F g, ?_⟩
   rw [← hS'map, ← hg, Subgroup.map_map, Subgroup.map_map]
   congr 1

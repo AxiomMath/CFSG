@@ -74,13 +74,13 @@ theorem exists_invariant_of_plane_sl (hn : 1 ≤ n) (h3 : (3 : F) ≠ 0)
   let ρ : Matrix.SpecialLinearGroup (Fin n) F → Module.End F (Fin n → F) := fun x =>
     Matrix.toLin' (x : Matrix (Fin n) (Fin n) F)
   have hmul : ∀ g h, ρ (g * h) = ρ g * ρ h := fun g h => by
-    simp only [ρ, Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_mul]
+    simp only [ρ, Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     rfl
   have hone : ρ 1 = 1 := by
-    simp only [ρ, Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_one]
+    simp only [ρ, Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   have hρ : ∀ x v, ρ x v = (x : Matrix (Fin n) (Fin n) F).mulVec v := fun x v => by
-    simp [ρ, Matrix.toLin'_apply]
+    simp [ρ, Matrix.toLin'_apply']
   have : Nontrivial (Fin n → F) := by
     have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
     infer_instance
@@ -99,8 +99,8 @@ theorem exists_invariant_of_plane_sl (hn : 1 ≤ n) (h3 : (3 : F) ≠ 0)
   have hWt : W ≠ ⊤ := fun h => hz1 (by
     have h1 : ρ z = 1 := LinearMap.ext fun v => (hmemW v).1 (h ▸ Submodule.mem_top)
     have h2 : (z : Matrix (Fin n) (Fin n) F) = 1 := by
-      apply Matrix.toLin'.injective
-      rw [Matrix.toLin'_one]
+      apply Matrix.mulVecLin_injective
+      rw [Matrix.mulVecLin_one]
       exact h1
     exact Subtype.ext h2)
   obtain ⟨x, hx, w, hw, hnot⟩ := hno W hW0 hWt

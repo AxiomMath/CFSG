@@ -180,17 +180,17 @@ theorem false_of_two_copies {U : Set G} {c : E} (hc : ∀ u ∈ U, ρ u c = c)
     rw [← hp₂, hc u hu]
   obtain ⟨δ, hδ, hδc⟩ := htrans _ _ hθc0 hc₂0 hθfix hc₂fix
   have hψ := hzero (δ ∘ₗ θ.toLinearMap ∘ₗ p₁ - p₂) (fun g v => by
-    simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       Submodule.coe_sub, map_sub]
     have e1 : p₁ (ρ g v) = ⟨ρ g (p₁ v), hW₁ g _ (p₁ v).2⟩ := Subtype.ext (hp₁ g v)
     have e2 : θ ⟨ρ g (p₁ v), hW₁ g _ (p₁ v).2⟩ = ⟨ρ g (θ (p₁ v)), hW₂ g _ (θ (p₁ v)).2⟩ :=
       Subtype.ext (hθ g (p₁ v))
     rw [e1, e2, hδ, hp₂]) (by
-    simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [hδc, sub_self])
   obtain ⟨w, hw, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hW₂0
   have h1 := LinearMap.congr_fun hψ w
-  simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearMap.zero_apply] at h1
   rw [Submodule.projectionOnto_apply_of_mem_right hc₁ (Submodule.mem_sup_left hw), map_zero,
     map_zero, Submodule.projectionOnto_apply_of_mem_left hc₂ hw, zero_sub, neg_eq_zero] at h1

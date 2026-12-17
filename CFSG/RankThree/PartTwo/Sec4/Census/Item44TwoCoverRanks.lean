@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Foundations.Basic
 import CFSG.LieType.SteinbergBRTwoRankBound
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -13,65 +14,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Census
 
 open CFSG Matrix
 open CFSG.Assembly.RankThreeEven (projImage projSL projSU projSp sympForm)
-
-theorem sl2_coe_eq_one_or_eq_neg_one {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
-    {A : SpecialLinearGroup (Fin 2) F} (hA : A * A = 1) :
-    (A : Matrix (Fin 2) (Fin 2) F) = 1 ∨ (A : Matrix (Fin 2) (Fin 2) F) = -1 := by
-  have hdet : (A : Matrix (Fin 2) (Fin 2) F).det = 1 := A.prop
-  rw [det_fin_two] at hdet
-  have hAA : (A : Matrix (Fin 2) (Fin 2) F) * A = 1 := congrArg Subtype.val hA
-  have e00 := congrFun (congrFun hAA 0) 0
-  have e01 := congrFun (congrFun hAA 0) 1
-  have e10 := congrFun (congrFun hAA 1) 0
-  have e11 := congrFun (congrFun hAA 1) 1
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, one_apply_eq, one_apply_ne (by decide : (0 : Fin 2) ≠ 1),
-    one_apply_ne (by decide : (1 : Fin 2) ≠ 0)] at e00 e01 e10 e11
-  set a := (A : Matrix (Fin 2) (Fin 2) F) 0 0
-  set b := (A : Matrix (Fin 2) (Fin 2) F) 0 1
-  set c := (A : Matrix (Fin 2) (Fin 2) F) 1 0
-  set d := (A : Matrix (Fin 2) (Fin 2) F) 1 1
-  by_cases had : a + d = 0
-  · exfalso
-    apply h2
-    have hd : d = -a := by linear_combination had
-    rw [hd] at hdet
-    linear_combination -e00 - hdet
-  · have hb : b = 0 := by
-      have : b * (a + d) = 0 := by linear_combination e01
-      exact (mul_eq_zero.mp this).resolve_right had
-    have hc : c = 0 := by
-      have : c * (a + d) = 0 := by linear_combination e10
-      exact (mul_eq_zero.mp this).resolve_right had
-    rw [hb, hc] at hdet
-    rw [hb, hc] at e00 e11
-    have hda : (a - d) ^ 2 = 0 := by linear_combination e00 + e11 - 2 * hdet
-    have had' : d = a := by
-      have := pow_eq_zero_iff (n := 2) (by norm_num) |>.mp hda
-      linear_combination -this
-    have ha : (a - 1) * (a + 1) = 0 := by linear_combination e00
-    rcases mul_eq_zero.mp ha with h | h
-    · left
-      ext i j
-      fin_cases i <;> fin_cases j
-      · simp only [Fin.zero_eta, Fin.isValue, one_apply_eq]
-        change a = 1
-        linear_combination h
-      · simpa using hb
-      · simpa using hc
-      · simp only [Fin.mk_one, Fin.isValue, one_apply_eq]
-        change d = 1
-        linear_combination had' + h
-    · right
-      ext i j
-      fin_cases i <;> fin_cases j
-      · simp only [Fin.zero_eta, Fin.isValue, Matrix.neg_apply, one_apply_eq]
-        change a = -1
-        linear_combination h
-      · simpa using hb
-      · simpa using hc
-      · simp only [Fin.mk_one, Fin.isValue, Matrix.neg_apply, one_apply_eq]
-        change d = -1
-        linear_combination had' + h
 
 theorem pRank_two_SL2_le {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) :
     CFSG.pRank 2 (SpecialLinearGroup (Fin 2) F) ≤ 1 := by
@@ -92,8 +34,8 @@ theorem pRank_two_SL2_le {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) :
   have hf : Function.Injective f := by
     intro x y hxy
     apply hval
-    rcases sl2_coe_eq_one_or_eq_neg_one h2 (hsq x) with hx | hx <;>
-      rcases sl2_coe_eq_one_or_eq_neg_one h2 (hsq y) with hy | hy
+    rcases sl2_mul_self_eq_one h2 (hsq x) with hx | hx <;>
+      rcases sl2_mul_self_eq_one h2 (hsq y) with hy | hy
     · rw [hx, hy]
     · simp only [f, hx, hy, decide_true, hne, decide_false] at hxy
       exact absurd hxy (by decide)
@@ -163,7 +105,7 @@ theorem le_pRank_of_sqZero [Nonempty ι] [Finite K] [Finite V] {p : ℕ} [Fact p
         change Multiplicative.ofAdd (p • Multiplicative.toAdd a) = 1
         rw [hp, ofAdd_zero]
       rw [this, map_one]
-  exact CFSG.LieType.SteinbergBR.le_pRank_of_card (Fact.out : p.Prime).one_lt _ hEA hcard
+  exact PartOne.le_pRank_of_elementaryAbelian (Fact.out : p.Prime).one_lt _ hEA hcard
 
 end SqZero
 
@@ -498,7 +440,7 @@ theorem three_lt_pRank_unitary_six {K : Type} [Field K] [Fintype K] (hK : Fintyp
       have : a ^ 3 = 1 := funext fun i => Units.ext (by
         rw [Pi.pow_apply, Units.val_pow_eq_pow_val, hu3, Pi.one_apply, Units.val_one])
       rw [this, map_one]
-  have := CFSG.LieType.SteinbergBR.le_pRank_of_card (by norm_num : 1 < 3) _ hEA hcard
+  have := PartOne.le_pRank_of_elementaryAbelian (by norm_num : 1 < 3) _ hEA hcard
   omega
 
 theorem three_lt_pRank_projSU_six_two : 3 < CFSG.pRank 3 (projSU 6 2 1) := by

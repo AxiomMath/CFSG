@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.Context
 import all CFSG.LocalAnalysis.RankThreeUC.Section5.Context
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.Tstar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -52,50 +55,6 @@ theorem exists_two_element_inverting {B : Subgroup G} {g : G} (hg : ∀ b ∈ B,
     exact (pow_conj_of_inverts hg j b hb).2
 
 omit [Finite G] in
-theorem mem_normalizer_of_inverts {B : Subgroup G} {g : G} (hg : ∀ b ∈ B, g * b * g⁻¹ = b⁻¹) :
-    g ∈ Subgroup.normalizer (B : Set G) := by
-  have hinv : ∀ c ∈ B, g⁻¹ * c * g = c⁻¹ := by
-    intro c hc
-    have h := hg c⁻¹ (B.inv_mem hc)
-    rw [inv_inv] at h
-    calc g⁻¹ * c * g = g⁻¹ * (g * c⁻¹ * g⁻¹) * g := by rw [h]
-      _ = c⁻¹ := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  constructor
-  · intro hb
-    rw [hg b hb]
-    exact B.inv_mem hb
-  · intro hb
-    have h := hinv _ hb
-    have e : b = (g⁻¹ * (g * b * g⁻¹) * g) := by group
-    rw [e, h]
-    exact B.inv_mem hb
-
-omit [Finite G] in
-theorem mem_normalizer_commutator_of {A C : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hC : g ∈ Subgroup.normalizer (C : Set G)) : g ∈ Subgroup.normalizer ((⁅A, C⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hC ⊢
-  rw [Subgroup.map_commutator, hA, hC]
-
-theorem exists_sylow_coe {T : Subgroup G} (hT : CFSG.ABGLocalTools.IsSylowOf 2 T ⊤) :
-    ∃ S : Sylow 2 G, (S : Subgroup G) = T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, h2, hidx⟩ := CFSG.ABGLocalTools.isSylowOf_iff.1 hT
-  rw [Subgroup.relIndex_top_right] at hidx
-  exact ⟨h2.toSylow hidx, IsPGroup.toSylow_coe h2 hidx⟩
-
-omit [Finite G] in
-theorem mem_smul_sylow_iff {Q : Sylow 2 G} {x y : G} :
-    y ∈ ((x • Q : Sylow 2 G) : Subgroup G) ↔ x⁻¹ * y * x ∈ (Q : Subgroup G) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists]
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hh
-  · intro hy
-    exact ⟨x⁻¹ * y * x, hy, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-omit [Finite G] in
 theorem map_conj_eq_of_centralizes {P D : Subgroup G} (hDP : D ≤ P) {c : G}
     (hc : c ∈ Subgroup.centralizer (P : Set G)) : D.map (MulAut.conj c).toMonoidHom = D := by
   have hfix : ∀ y ∈ D, (MulAut.conj c).toMonoidHom y = y := by
@@ -126,7 +85,7 @@ theorem pRank_le_one_of_card_eq {p : ℕ} (hp : p.Prime) {P : Subgroup G} (hcard
       have := hp.two_le
       nlinarith
     omega
-  · rw [Set.not_nonempty_iff_eq_empty.1 hs, csSup_empty]
+  · rw [Set.not_nonempty_iff_eq_empty.1 hs, sSup_empty]
     exact bot_le
 
 omit [Finite G] in
@@ -199,7 +158,7 @@ theorem not_isPrimePow_two_pow_sub_one {p : ℕ} {P T B : Subgroup G} {e : ℕ}
     have hPn : g₂ ∈ Subgroup.normalizer (P : Set G) := by
       rw [Subgroup.normalizer_eq_top_iff.mpr hP]
       exact Subgroup.mem_top _
-    have hD : g₂ ∈ Subgroup.normalizer (D₀ : Set G) := mem_normalizer_commutator_of hB hPn
+    have hD : g₂ ∈ Subgroup.normalizer (D₀ : Set G) := mem_normalizer_commutator_of_mem hB hPn
     rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hD
     refine Subtype.ext ?_
     rw [hact, DeltaConjugationAction.apply_eq]
@@ -217,7 +176,7 @@ theorem not_isPrimePow_two_pow_sub_one {p : ℕ} {P T B : Subgroup G} {e : ℕ}
     intro E
     obtain ⟨s₀, hs₀, hE⟩ := h520.2.2.2.2.1 (act y⁻¹ d₀).1 (act y⁻¹ d₀).2 (act y⁻¹ E).1 (act y⁻¹ E).2
     refine ⟨y * s₀ * y⁻¹, ?_, ?_⟩
-    · rw [← hy, mem_smul_sylow_iff]
+    · rw [← hy, mem_smul_sylow]
       have : y⁻¹ * (y * s₀ * y⁻¹) * y = s₀ := by group
       rw [this]
       exact hT₁ hs₀
@@ -232,7 +191,7 @@ theorem not_isPrimePow_two_pow_sub_one {p : ℕ} {P T B : Subgroup G} {e : ℕ}
   have hQcomm : ∀ u ∈ (Q : Subgroup G), ∀ v ∈ (Q : Subgroup G),
       u * v * u⁻¹ * v⁻¹ ∈ Subgroup.centralizer (P : Set G) := by
     intro u hu v hv
-    rw [← hx, mem_smul_sylow_iff, hT₀] at hu hv
+    rw [← hx, mem_smul_sylow, hT₀] at hu hv
     have h := hTcomm _ hu _ hv
     have e : u * v * u⁻¹ * v⁻¹ =
         x * ((x⁻¹ * u * x) * (x⁻¹ * v * x) * (x⁻¹ * u * x)⁻¹ * (x⁻¹ * v * x)⁻¹) * x⁻¹ := by group

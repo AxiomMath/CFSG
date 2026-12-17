@@ -2,6 +2,11 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Vol2.Ch10SecQ34LE
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -34,7 +39,7 @@ theorem map_le_normalizer_map {Q : Type} [Group Q] [Finite Q] (f : ↥Kc →* Q)
     (B.subgroupOf Kc).map f ≤
       Subgroup.normalizer (((A.subgroupOf Kc).map f : Subgroup Q) : Set Q) := by
   rintro _ ⟨⟨b, hbK⟩, hb, rfl⟩
-  refine mem_normalizer_of_forall_conj_mem fun w hw => ?_
+  refine mem_normalizer_of_forall fun w hw => ?_
   obtain ⟨⟨a, haK⟩, ha, rfl⟩ := hw
   have hba : b * a * b⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp (hBA hb) a).mp ha
   refine ⟨⟨b * a * b⁻¹, hAK hba⟩, hba, ?_⟩
@@ -69,7 +74,7 @@ theorem not_nine_dvd {Q : Type} [Group Q] [Finite Q] {p : ℕ}
     · rw [h]
       norm_num
     · obtain ⟨eY⟩ := heY
-      rw [Nat.card_congr eY.toEquiv, card_alt4]
+      rw [Nat.card_congr eY.toEquiv, card_alternatingGroup_four]
       norm_num
 
 theorem le_of_three_dvd {Q : Type} [Group Q] [Finite Q] {Y N : Subgroup Q} (hNY : N ≤ Y)
@@ -89,7 +94,7 @@ theorem le_of_three_dvd {Q : Type} [Group Q] [Finite Q] {Y N : Subgroup Q} (hNY 
   rw [← hYO]
   refine (Subgroup.closure_le _).mpr fun w hw => ?_
   obtain ⟨hwY, hodd⟩ := hw
-  have hw3 : w ^ 3 = 1 := eq_one_of_odd_of_isPGroup
+  have hw3 : w ^ 3 = 1 := eq_one_of_odd_of_mem
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y) (hY3 w hwY) (hodd.of_dvd_nat (orderOf_pow_dvd 3))
   have hmem : (⟨w, hwY⟩ : ↥Y) ^ (N.subgroupOf Y).index ∈ N.subgroupOf Y :=
     Subgroup.pow_index_mem _ _
@@ -135,7 +140,7 @@ theorem exists_inl_mem [Finite G] {Q₁ Q₂ : Type} [Group Q₁]
   have hy1 : y ≠ 1 := by
     intro h
     have h2 := hker _ (Prod.ext h hx2)
-    exact hxne (eq_one_of_odd_of_isPGroup (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Kc) h2
+    exact hxne (eq_one_of_odd_of_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Kc) h2
       (Odd.of_dvd_nat (by decide) (orderOf_dvd_of_pow_eq_one hx3)))
   exact ⟨y, orderOf_eq_prime hy3 hy1, ⟨⟨x, hPK x.2⟩, hPX x.2, Prod.ext rfl hx2⟩⟩
 
@@ -161,7 +166,7 @@ theorem fst_le_comap_inl [Finite G] {Q₁ Q₂ : Type} [Group Q₁]
     exact orderOf_dvd_natCard _
   have hYN : Y₁ ≤ Subgroup.normalizer (N : Set Q₁) := by
     rintro _ ⟨x, hx, rfl⟩
-    refine mem_normalizer_of_forall_conj_mem fun n hn =>
+    refine mem_normalizer_of_forall fun n hn =>
       ⟨Y₁.mul_mem (Y₁.mul_mem ⟨x, hx, rfl⟩ hn.1) (Y₁.inv_mem ⟨x, hx, rfl⟩), ?_⟩
     have h1 : φ x * (n, 1) * (φ x)⁻¹ ∈ XX :=
       XX.mul_mem (XX.mul_mem ⟨x, hx, rfl⟩ hn.2) (XX.inv_mem ⟨x, hx, rfl⟩)

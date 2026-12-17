@@ -2,13 +2,12 @@ module
 
 public import CFSG.Sporadic.Schreier.ONSchreierData
 public import CFSG.Sporadic.Schreier.ONCompactSpec
-public import CFSG.Sporadic.Schreier.ONCheckChain
 public import CFSG.Certificates.SchreierPointSiftSoundness
-public import Certificates.Certificate2212
 public import Certificates.Certificate2217
-public import Certificates.Certificate3171
 public import CFSG.Sporadic.ON.Lines
 public import CFSG.Sporadic.Th.F2Spec
+import Certificates.Kernel.Sporadic.ON.LvAssemble
+import Certificates.Kernel.Sporadic.ON.Order2212
 
 public noncomputable section
 
@@ -44,12 +43,10 @@ theorem prep_a1 :
     PRep N (natTab vectorOrbit.beta) a1 := fun x => by
   rw [natTab_getElem! (by rw [vparts.2.2.1]; exact x.isLt), a1_apply, f1_eq x.isLt]
 
-theorem baseArr_size : Data.baseList.toArray.size = 29 := by simp [base_facts.1]
-
 theorem qon_arrays :
     CArrays QON 2 qonStrongArrs Data.baseList.toArray Data.strongWords := by
   refine ⟨rfl, by rw [strong_parts.1]; exact words_facts.1.symm, by
-    rw [baseArr_size]; exact baseFin_length.symm, fun j hj => ?_, fun i => ?_, fun _ _ => rfl,
+    rw [CertificateChecks.KernelSpor.ON.base_size]; exact baseFin_length.symm, fun j hj => ?_, fun i => ?_, fun _ _ => rfl,
     ofWords_initial, ofWords_words⟩
   · rw [show QON.strong.get j = sgen j from ofWords_strong_get j]
     interval_cases hv : j.val
@@ -67,7 +64,7 @@ theorem qon_arrays :
 theorem qon_point :
     ValidPointSchreier QON ∧ ∀ i : Fin QON.baseCount,
     QON.orbitSize i = (CArrays.lev nPts qonStrongArrs Data.baseList.toArray i).pts.size :=
-  validPointSchreier_of_pointChainOK qon_arrays (by norm_num) qon_chain_cert.1
+  validPointSchreier_of_pointChainOK qon_arrays (by norm_num) CertificateChecks.KernelSpor.ON.facts2212.1
 
 theorem qon_originalSubgroup :
     QON.originalSubgroup = Pv := by
@@ -106,13 +103,13 @@ theorem qon_baseCount :
 
 theorem levelsOf_qon_size :
     (levelsOf nPts qonStrongArrs Data.baseList.toArray).size = 29 := by
-  rw [CArrays.levelsOf_size, baseArr_size]
+  rw [CArrays.levelsOf_size, CertificateChecks.KernelSpor.ON.base_size]
 
 theorem qon_orbit_sizes :
 
     (List.finRange QON.baseCount).map (fun i => Nat.card (QON.orbitPoints i))
     = [245520, 52136, 36] ++ List.replicate 26 1 := by
-  rw [← qon_chain_cert.2, cOrbitSizes]
+  rw [← CertificateChecks.KernelSpor.ON.facts2212.2, cOrbitSizes]
   apply List.ext_getElem (by simp [qon_baseCount, levelsOf_qon_size])
   intro k h1 h2
   simp only [List.getElem_map, List.getElem_finRange, Array.getElem_toList]
@@ -173,5 +170,18 @@ theorem fam_on_vector_schreier_order :
   ⟨qon_point.1, qon_valid, qon_orbit_sizes, card_Pv, card_Pv_stab_zero,
     by rw [Nat.card_congr onEquivPv.toEquiv, card_Pv],
     by rw [Nat.card_congr jEquivPv.toEquiv, card_Pv]⟩
+
+end CFSG.ONSchreier
+
+end
+
+namespace CFSG.ONSchreier
+open CFSG.ONSchreier.Native
+open CFSG.Sporadic.ON.Native
+
+public theorem qonF :
+    CChainFacts nPts 2 qonStrongArrs Data.baseList.toArray Data.strongWords
+    Data.baseList.toArray (Array.ofFn (n := Data.baseList.toArray.size) fun i => i.val) false 4 :=
+  chainFacts CertificateChecks.KernelSpor.ON.facts2212.1
 
 end CFSG.ONSchreier

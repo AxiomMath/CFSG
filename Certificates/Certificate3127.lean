@@ -6,6 +6,7 @@ public import Certificates.Certificate3081
 public import Certificates.Kernel.MonsterB.Sw3127Data
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Fischer.F4
+import CFSG.Init.Core
 
 public section
 
@@ -37,8 +38,6 @@ theorem swQRows_sigma : Native.actD 22 swQRows 6144 = 6144 := by decide +kernel
 
 theorem kQ : andB (shapeL 22 (pw2 22) [swQRows]) (Nat.beq (packL 22 swQRows.toList) SQ) = true := by
   quickRfl
-
-theorem kNd : nodupM n6VecArr.toList 0 = true := by quickRfl
 
 @[expose] noncomputable def swK (Q V S : Nat) : Bool :=
   allN 891 fun j => andB (Nat.blt (fget S j 10) 891)
@@ -77,24 +76,24 @@ theorem swMat_dec : swMat = decM SWP := by
 theorem swMat_det : swMat.det = 1 := by
   have h := kSwMat
   unfold swMatK at h
-  rw [andB_eq, Bool.and_eq_true, beq_true_iff] at h
+  rw [KernelCo1B.andB_eq_and, Bool.and_eq_true, CFSG.beq_eq_true] at h
   rw [swMat_dec, det_sound, h.1]
   rfl
 
 theorem swMat_gram : swMat * hGram * (barM swMat)ᵀ = hGram := by
   have h := kSwMat
   unfold swMatK at h
-  rw [andB_eq, Bool.and_eq_true] at h
+  rw [KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
   rw [swMat_eq]
   exact gram_of_gramOK (M := fun r => fget SWP r 12) h.2
 
 theorem q_spec : swQRows.size = 22 ∧ ∀ x ∈ swQRows.toList, x < 2 ^ 22 := by
-  have h := andB_eq_true.1 kQ
+  have h := CFSG.KC.SortTree.andB_true_iff.1 kQ
   have := (shapeL_iff 22 (pw2 22) _).1 h.1 swQRows (List.mem_singleton_self _)
   exact ⟨this.1, fun x hx => (this.2 x hx).trans_eq (pw2_eq 22)⟩
 
 theorem actQ (v : ℕ) : Native.actD 22 swQRows v = actK SQ v := by
-  rw [actD_eq_actK q_spec.1 q_spec.2, Nat.eq_of_beq_eq_true (andB_eq_true.1 kQ).2]
+  rw [actD_eq_actK q_spec.1 q_spec.2, Nat.eq_of_beq_eq_true (CFSG.KC.SortTree.andB_true_iff.1 kQ).2]
 
 theorem sw_spec {j : ℕ} (hj : j < 891) : fget SI j 10 < 891 ∧
     actK SQ (fget V891 j 22) = fget V891 (fget SI j 10) 22 := by
@@ -102,7 +101,7 @@ theorem sw_spec {j : ℕ} (hj : j < 891) : fget SI j 10 < 891 ∧
   unfold swK at h
   rw [allN_iff] at h
   have h' := h j hj
-  rw [andB_eq_true, Nat.blt_eq, beq_true_iff] at h'
+  rw [CFSG.KC.SortTree.andB_true_iff, Nat.blt_eq, CFSG.beq_eq_true] at h'
   exact h'
 
 theorem swIdx_val (j : Fin 891) : (swIdx j : ℕ) = fget SI j 10 := by
@@ -115,7 +114,7 @@ theorem swIdx_val (j : Fin 891) : (swIdx j : ℕ) = fget SI j 10 := by
   have hget : n6VecArr.toList[fget SI j 10] = n6VecArr[fget SI j 10]! := by
     rw [Array.getElem_toList]
     exact (getElem!_pos n6VecArr _ (by rw [Batch3081.kSizes.1]; exact hlt)).symm
-  rw [← hget, List.Nodup.idxOf_getElem (nodupM_spec _ _ kNd).1 _ hsz, Nat.mod_eq_of_lt hlt]
+  rw [← hget, List.Nodup.idxOf_getElem (nodupM_spec _ _ CertificateChecks.Batch3041.kDist).1 _ hsz, Nat.mod_eq_of_lt hlt]
 
 theorem pl_spec' (j : ℕ) (hj : j < 891) (a : ℕ) (ha : a < 3) :
     (fun y => Nat.beq (expK (rowP PLP (fget ISO (fget SI j 10) 10)) y) y)
@@ -135,16 +134,16 @@ theorem swIdx_ok : ∀ j : Fin 891,
   obtain ⟨hlt, heq⟩ := sw_spec j.2
   refine ⟨?_, fun a => ?_⟩
   · rw [swIdx_val, actQ, Batch3081.vec_eq j.2, heq, Batch3081.vec_eq hlt]
-  · have h := beq_true_iff.1 (pl_spec' j j.2 a a.2)
+  · have h := CFSG.beq_eq_true.1 (pl_spec' j j.2 a a.2)
     have hrow : barV (planeRow (b6Iso j) a) ᵥ* swMat =
         vec6 (imK true (fun r => fget SWP r 12) (rowP PLP (fget ISO j 10) a)) := by
       rw [imK_eq]
-      have e : b6Iso j = ⟨fget ISO j 10, iso_lt j j.2⟩ := Fin.ext (Batch3175.b6Iso_val j)
+      have e : b6Iso j = ⟨fget ISO j 10, iso_lt j j.2⟩ := Fin.ext (CertificateChecks.Batch3124.iso_lt j)
       rw [e, planeRow_eq, swMat_eq]
       rfl
     have hp : b6Iso (swIdx j) = ⟨fget ISO (fget SI j 10) 10, iso_lt _ hlt⟩ := by
       apply Fin.ext
-      rw [Batch3175.b6Iso_val, swIdx_val]
+      rw [CertificateChecks.Batch3124.iso_lt, swIdx_val]
     rw [hrow, hp, expand_eq, ← expK_eq, h]
 
 end CertificateChecks.Batch3127

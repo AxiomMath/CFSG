@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshLink
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Layer0
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Fusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -131,7 +135,7 @@ theorem e₀_e (he2 : orderOf e = 2) :
     rw [this, orderOf_one] at he2
     omega
   have hp1' : p.1 = Multiplicative.ofAdd 1 := by
-    rcases zmod_two_cases p.1.toAdd with h0 | h1
+    rcases zmod2_cases p.1.toAdd with h0 | h1
     · exact absurd (Multiplicative.toAdd.injective (by simpa using h0)) hp1
     · exact Multiplicative.toAdd.injective (by simpa using h1)
   exact Prod.ext hp1' hp2
@@ -141,9 +145,6 @@ theorem e_eq_jH (he2 : orderOf e = 2) : e = jH e₀ (Multiplicative.ofAdd 1, 1) 
   calc e = ((e₀.symm (e₀ ⟨e, e_mem_centralizer⟩) : centralizer ({e} : Set G)) : G) := by
         rw [MulEquiv.symm_apply_apply]
     _ = jH e₀ (Multiplicative.ofAdd 1, 1) := by rw [h]; rfl
-
-theorem ofAdd_one_ne_one : (Multiplicative.ofAdd (1 : ZMod 2) : Multiplicative (ZMod 2)) ≠ 1 := by
-  decide
 
 theorem cG_sq : cG e₀ * cG e₀ = 1 := by
   rw [cG_def, ← map_mul, Jelt_mul_self, map_one]
@@ -164,7 +165,7 @@ theorem disjoint_LG (he2 : orderOf e = 2) : Disjoint (LG e₀) (zpowers e) := by
   intro x hxL hxe
   obtain ⟨m, rfl⟩ := hxL
   have hee : e * e = 1 := by rw [← pow_two, ← he2, pow_orderOf_eq_one]
-  rcases Fin76b.mem_zpowers_sq_eq_one hee hxe with h1 | h1
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hee hxe with h1 | h1
   · exact h1
   · exfalso
     have h3 : jH e₀ (1, m) = jH e₀ (Multiplicative.ofAdd 1, 1) := by
@@ -180,8 +181,8 @@ theorem cent_eq_LG (he2 : orderOf e = 2) :
     have hfac : jH e₀ (a, m) = jH e₀ (1, m) * jH e₀ (a, 1) := by
       rw [← map_mul]; simp
     rw [hfac]
-    refine mul_mem (mem_sup_left ⟨m, rfl⟩) (mem_sup_right ?_)
-    rcases zmod_two_cases a.toAdd with h0 | h1
+    refine mul_mem (Subgroup.mem_sup_left ⟨m, rfl⟩) (Subgroup.mem_sup_right ?_)
+    rcases zmod2_cases a.toAdd with h0 | h1
     · have : a = 1 := Multiplicative.toAdd.injective (by simpa using h0)
       have h11 : jH e₀ (1, 1) = 1 := map_one (jH e₀)
       rw [this, h11]; exact one_mem _

@@ -6,6 +6,7 @@ public import Mathlib.Algebra.Group.TypeTags.Finite
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Data.ZMod.Defs
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -30,10 +31,6 @@ theorem perm4_dt_comm : ∀ x y : Perm (Fin 4), IsDT x → IsDT y → x ≠ y �
   decide
 
 theorem perm4_dt_two : ∃ x y : Perm (Fin 4), IsDT x ∧ IsDT y ∧ x ≠ y := by
-  decide
-
-theorem perm4_swap_conj : ∀ i j k l : Fin 4, i ≠ j → k ≠ l →
-    ∃ g : Perm (Fin 4), g * swap i j * g⁻¹ = swap k l := by
   decide
 
 theorem perm4_frame : ∀ i j : Fin 4, i ≠ j → ∃ k l : Fin 4, k ≠ l ∧ k ≠ i ∧ k ≠ j ∧ l ≠ i ∧ l ≠ j ∧
@@ -74,7 +71,7 @@ theorem s4_frame {R : Type*} [Group R] (σ : R ≃* Perm (Fin 4)) (D : Set R)
   have hsw : ∀ a b : Fin 4, a ≠ b → σ.symm (swap a b) ∈ D := by
     intro a b hab
     refine hmem _ ?_
-    obtain ⟨g, hg⟩ := perm4_swap_conj i j a b hij hab
+    obtain ⟨g, hg⟩ := okCl_exists_conj_swap i j a b hij hab
     exact ⟨g, by rw [hσ]; exact hg⟩
   have hik : i ≠ k := fun h => hki h.symm
   have hjl : j ≠ l := fun h => hlj h.symm

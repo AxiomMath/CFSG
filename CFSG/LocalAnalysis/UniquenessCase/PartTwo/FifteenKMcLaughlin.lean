@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKMcLSp
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKMcLOrth
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKMcLSym
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalMcLaughlin
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -81,7 +82,7 @@ theorem s15k_mclaughlin_main [FiniteDimensional (ZMod 2) V]
       have hyx : y ∉ span (ZMod 2) {x} := by
         intro hmem
         obtain ⟨c, rfl⟩ := mem_span_singleton.mp hmem
-        rcases zmod2_eq_zero_or_one c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · exact P.ne_zero_of_mem hy' (zero_smul _ _)
         · exact hxy (one_smul _ _).symm
       have hz : z ∉ span (ZMod 2) {x} ⊔ span (ZMod 2) {y} := by
@@ -126,7 +127,7 @@ theorem rMcLaughlin_holds : RMcLaughlin := by
   obtain ⟨D⟩ := s15k_mcl_nonempty hW hirr.2.1 hfaith
   have : FiniteDimensional (ZMod 2) D.V := Module.Finite.of_finite
   have hn : 1 ≤ Module.finrank (ZMod 2) D.V := by
-    obtain ⟨r, hr, hr1⟩ := _root_.IsConcreteLE.exists_of_lt hirr.1
+    obtain ⟨r, hr, hr1⟩ := _root_.exists_mem_notMem_of_lt hirr.1
     have hne : D.e ⟨r, hr⟩ ≠ 1 := by
       intro h
       apply hr1

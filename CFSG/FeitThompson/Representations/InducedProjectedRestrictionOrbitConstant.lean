@@ -5,6 +5,7 @@ public import CFSG.FeitThompson.Representations.ClassFunctionInnerProductNorms
 public import CFSG.FeitThompson.Definitions.NormalInducedCharacterFamily
 import CFSG.FeitThompson.Representations.FrobeniusReciprocityClassFunctions
 import CFSG.FeitThompson.Representations.ConjugationTransportsDadeSignalizers
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_3
 
 public section
 

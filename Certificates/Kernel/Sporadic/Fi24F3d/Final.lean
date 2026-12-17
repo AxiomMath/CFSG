@@ -31,16 +31,6 @@ theorem xw_val {w : List ℕ} (hw : ∀ g ∈ w, g < 12) :
       Mt (CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL LG w CFSG.KD.BrFi24.ONE) := by
   rw [(wordMul_τ cn_one w hw).2, mt_one, Matrix.mul_one]
 
-theorem xw_eq_of_beq {u v : List ℕ} (hu : ∀ g ∈ u, g < 12) (hv : ∀ g ∈ v, g < 12)
-    (h : Nat.beq (CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL LG u CFSG.KD.BrFi24.ONE)
-      (CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL LG v CFSG.KD.BrFi24.ONE) = true) : xw u = xw v :=
-  Units.ext (by rw [xw_val hu, xw_val hv, Nat.eq_of_beq_eq_true h])
-
-theorem xw_eq_one_of_beq {u : List ℕ} (hu : ∀ g ∈ u, g < 12)
-    (h : Nat.beq (CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL LG u CFSG.KD.BrFi24.ONE)
-      CFSG.KD.BrFi24.ONE = true) : xw u = 1 :=
-  Units.ext (by rw [xw_val hu, Nat.eq_of_beq_eq_true h, mt_one]; rfl)
-
 noncomputable abbrev eE : GL (Fin 781) (ZMod 3) := xw WE
 
 noncomputable abbrev eF : GL (Fin 781) (ZMod 3) := xw WF
@@ -147,11 +137,6 @@ theorem eEFk_conj4 : (xw N4)⁻¹ * (eE * eF) * xw N4 = eE * eF ^ 4 := by
   rw [xw_append, xw_append, xw_reverse, xw_WEF, xw_append, xw_append, xw_append, xw_append] at h
   rw [h]
   simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-
-theorem act_xw_iff {w : List ℕ} (hw : ∀ g ∈ w, g < 12) {r : ℕ} (hr : r < N) :
-    act (xw w) (ψ r) = ψ r ↔ walk CFSG.KD.Fi24Fix.TG w r = r := by
-  rw [← act_inv_eq_iff, act_xw_inv hw hr]
-  exact ⟨ψ_inj (walk_lt hw hr) hr, fun h => by rw [h]⟩
 
 theorem eE_ne : eE ≠ 1 := by
   intro h

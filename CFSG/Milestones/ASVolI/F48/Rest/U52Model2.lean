@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.F48.Rest.U52Model
 public import Certificates.Certificate7772
 public import CFSG.Milestones.ASVolI.F48.Rest.G23ModelBase
 public import CFSG.Milestones.ASVolI.F48.Rest.U52Facts
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -333,7 +334,7 @@ variable {K : Type} [Field K]
 theorem burnsideF48t_u52_SU_equiv_X' (h : UnitaryFieldData 2 1 K) (hK : Nat.card K = 4)
     {ω : K} (h2 : (2 : K) = 0) (hω : ω ^ 2 = ω + 1) :
     Nonempty (↥(StatedSU 5 (2 ^ 1) K) ≃* ↥burnsideF48t_u52X) := by
-  have hbar := burnsideF48t_u52_bar h
+  have hbar := UnitaryFourCover.bar_apply_two h
   set ρ := burnsideF48t_u52ρ' hK h2 hω h.bar hbar with hρ
   have hRle : burnsideF48t_u52R ω h.bar ≤ StatedSU 5 (2 ^ 1) K := by
     rw [burnsideF48t_u52R, Subgroup.closure_le]

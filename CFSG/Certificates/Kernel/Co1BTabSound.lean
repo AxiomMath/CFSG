@@ -2,20 +2,13 @@
 module
 
 public import CFSG.Sporadic.Co1Block.TwoBExtraCheckInputs
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
 namespace CFSG.KC.Co1B
 
 open CFSG.Sporadic.Co1Block CFSG.Sporadic.Co1Block.Native
-
-theorem nat_all_of {n : Nat} {f : (i : Nat) → i < n → Bool} (h : ∀ i (hi : i < n), f i hi = true) :
-    Nat.all n f = true := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Nat.all_succ, Bool.and_eq_true]
-    exact ⟨ih fun i hi => h i (by omega), h n (by omega)⟩
 
 @[expose] def TabInv (T : List (Nat × Nat)) (tab : Array Nat) : Prop :=
   tab.size = 2 ^ 24 ∧ ∀ x (hx : x < tab.size),

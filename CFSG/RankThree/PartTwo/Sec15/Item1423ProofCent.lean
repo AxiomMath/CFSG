@@ -5,6 +5,10 @@ import CFSG.RankThree.PartTwo.Sec14.Item148StepPoint
 import CFSG.RankThree.PartTwo.Sec14.Concl142NHJInner
 import CFSG.RankThree.GroupTheory.SteinbergCEMutualSupplementResidual
 public import CFSG.RankThree.PartTwo.Sec14.Std
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.RankThree.PartTwo.Sec19.Step1914Tri
 
 public section
 
@@ -39,26 +43,6 @@ theorem commutator_le_of_index_two {N K : Subgroup G} (hidx : (N.subgroupOf K).i
   exact Subgroup.mem_subgroupOf.mp hmem
 
 omit [Finite G] in
-theorem commutator_sup_zpowers_le {N : Subgroup G} {c : G}
-    (hc : c ∈ Subgroup.normalizer (N : Set G)) :
-    ⁅N ⊔ Subgroup.zpowers c, N ⊔ Subgroup.zpowers c⁆ ≤ N := by
-  have hZ : Subgroup.zpowers c ≤ Subgroup.normalizer (N : Set G) := Subgroup.zpowers_le.mpr hc
-  have hZN : Subgroup.zpowers c ⊔ N ≤ Subgroup.normalizer (N : Set G) :=
-    sup_le hZ Subgroup.le_normalizer
-  have hcomm : ⁅Subgroup.zpowers c, Subgroup.zpowers c⁆ = ⊥ :=
-    Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
-      (Subgroup.le_centralizer_iff_isMulCommutative.mpr inferInstance)
-  rw [sup_comm]
-  calc ⁅Subgroup.zpowers c ⊔ N, Subgroup.zpowers c ⊔ N⁆
-      ≤ ⁅Subgroup.zpowers c, Subgroup.zpowers c ⊔ N⁆ ⊔ N :=
-        commutator_sup_le_of_le_normalizer hZ hZN
-    _ ≤ N := by
-        refine sup_le ?_ le_rfl
-        rw [Subgroup.commutator_comm]
-        refine (commutator_sup_le_of_le_normalizer hZ hZ).trans ?_
-        rw [hcomm, bot_sup_eq]
-
-omit [Finite G] in
 theorem eq_bot_of_isPerfect_of_le {P S : Subgroup G} (hP : Group.IsPerfect P) (hPS : P ≤ S)
     (hS : Group.IsSolvable S) : P = ⊥ := by
   by_contra hne
@@ -67,11 +51,6 @@ theorem eq_bot_of_isPerfect_of_le {P S : Subgroup G} (hP : Group.IsPerfect P) (h
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hPS)
       (Subgroup.inclusion_injective hPS)
   exact Group.IsPerfect.not_isSolvable P inferInstance
-
-theorem three_dvd_card_of_sec14Std {A L : Subgroup G} {c : G} (h : Sec14Std G A c L) :
-    3 ∣ Nat.card L :=
-  three_dvd_card_of_types148
-    (h.chosen136.2 c h.toSec13Data.zpowers_mem_omegaA L h.toSec13Data.mem_lA).1
 
 theorem commutator_le_theta_of_item142 {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
     {hAab : IsMulCommutative A} {hcA : c ∈ A} (h142 : Item142 A (lB A) c L hAab hcA)
@@ -82,7 +61,7 @@ theorem commutator_le_theta_of_item142 {A L : Subgroup G} {c : G} (h : Sec14Std 
   have hD := h.toSec13Data
   set H := Subgroup.normalizer (Subgroup.zpowers c : Set G) with hHdef
   have hCH : Subgroup.centralizer ({c} : Set G) ≤ H := by
-    rw [← centralizer_zpowers148]
+    rw [← centralizer_zpowers']
     exact Subgroup.centralizer_le_normalizer _
   have hDH : D ∈ invariantPiSubgroups H A (piCompl 3) :=
     ⟨hDc.trans hCH, (isPiSubgroup_piCompl_iff Nat.prime_three D).mpr hD3, hAD⟩
@@ -90,9 +69,9 @@ theorem commutator_le_theta_of_item142 {A L : Subgroup G} {c : G} (h : Sec14Std 
   obtain ⟨hQmem, halt⟩ := h142 Q hQ
   have hLmem : L ∈ thetaComponentsIn (Subgroup.centralizer ({c} : Set G)) :=
     hD.mem_thetaComponentsAt
-  have hLq := isQuasisimple_of_mem_thetaComponentsIn1423 hLmem
+  have hLq := Sec18.quasisimple_of_mem_thetaComponentsIn hLmem
   have hLp := isPerfect_of_mem_thetaComponentsIn hLmem
-  have hL3 := three_dvd_card_of_sec14Std h
+  have hL3 := Sec16.Proof1613.three_dvd_card_L h
   have hCL : Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (L : Set G) :=
     centralizer_le_normalizer_of_three_dvd h hL3
   have hLc : L ≤ Subgroup.centralizer ({c} : Set G) := hD.le_centralizer
@@ -138,8 +117,8 @@ theorem commutator_le_theta_of_item142 {A L : Subgroup G} {c : G} (h : Sec14Std 
       · rw [heq]
         have hamem : alpha142 A (lB A) c a ha ∈ img142 A (lB A) c A :=
           ⟨⟨a, Subgroup.mem_sup_right ha⟩, Subgroup.mem_subgroupOf.mpr ha, rfl⟩
-        refine CFSG.RankThree.GroupTheory.isSolvable_sup_of_le_normalizer ?_
-          (theta_solvable_and_not_dvd _).1 (theta_solvable_and_not_dvd _).1
+        refine Sec6.isSolvable_sup_of_le_normalizer ?_
+          (Item422Proof.inSubgroup_theta_solvable_coprime _).1 (Item422Proof.inSubgroup_theta_solvable_coprime _).1
         refine (theta_le _).trans ((inf_le_inf_left _ ?_).trans (le_normalizer_theta _))
         exact Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hamem)
       · exact Group.isSolvable_of_comm fun x y => hab.1.is_comm.comm x y

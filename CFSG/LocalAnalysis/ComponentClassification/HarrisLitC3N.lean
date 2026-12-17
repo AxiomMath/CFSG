@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InvClassLb
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4DiagUa
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -15,12 +16,6 @@ open CFSG.ComponentClassification.CatFactsL4U4.InvClassL
 open CFSG.ComponentClassification.CatFactsL4U4.TBlocks
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
-
-theorem det_two (a : SpecialLinearGroup (Fin 2) K) :
-    (a : Matrix (Fin 2) (Fin 2) K) 0 0 * (a : Matrix (Fin 2) (Fin 2) K) 1 1 -
-      (a : Matrix (Fin 2) (Fin 2) K) 0 1 * (a : Matrix (Fin 2) (Fin 2) K) 1 0 = 1 := by
-  have := a.2
-  rwa [Matrix.det_fin_two] at this
 
 @[expose] def starInvMat (a : Matrix (Fin 2) (Fin 2) K) : Matrix (Fin 2) (Fin 2) K :=
   !![h.bar (a 1 1), -h.bar (a 1 0); -h.bar (a 0 1), h.bar (a 0 0)]

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFact4413L3M
 public import CFSG.Quasithin.Vol2.KGFact4413L3X
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -217,7 +221,7 @@ theorem exists_lift_w0_mem_normalizer (hF : 2 < Nat.card F) (h3 : 3 ∣ Nat.card
     have hβzc := hker hβz
     have hγz : γ z = β z := by
       rw [hγapp]
-      have h := E2.TorusCover.conj_of_central hβzc x₀⁻¹
+      have h := conj_of_central hβzc x₀⁻¹
       simpa using h
     set w := (z ^ m)⁻¹ * β z with hw
     have hwk : w ∈ θ.ker := by
@@ -240,7 +244,7 @@ theorem exists_lift_w0_mem_normalizer (hF : 2 < Nat.card F) (h3 : 3 ∣ Nat.card
       have h1 := hγK _ (hzN z hz)
       have h2 : β (z ^ P.index) = (z ^ P.index) ^ m := by
         rw [← h1, hγapp]
-        have h := E2.TorusCover.conj_of_central (hker (θ.ker.pow_mem hβz P.index)) x₀⁻¹
+        have h := conj_of_central (hker (θ.ker.pow_mem hβz P.index)) x₀⁻¹
         rw [map_pow]
         simpa using h.symm
       have hcw : Commute ((z ^ m)⁻¹) (β z) :=
@@ -284,7 +288,7 @@ theorem ker_le_of_complement {φ : X →* Y} (hker : φ.ker ≤ Subgroup.center 
   have hyN : y ∈ Subgroup.normalizer (S : Set X) := by
     rw [Subgroup.mem_normalizer_iff]
     intro s
-    rw [E2.TorusCover.conj_central (hker hy)]
+    rw [central_conj_eq (hker hy)]
   have hy' : y ∈ ((D ⊔ S : Subgroup X) : Set X) := hND hyN
   rw [Subgroup.coe_mul_of_left_le_normalizer_right D S hDN] at hy'
   obtain ⟨d', hd', s, hs, rfl⟩ := hy'
@@ -322,21 +326,9 @@ theorem card_projUpperTriangular_three {F : Type} [Field F] [Finite F] [CharP F 
   have hB : projUpperTriangular 3 F = dL3 F ⊔ projUnitriangular 3 F :=
     le_antisymm projUpperTriangular_le (sup_le dL3_le_projUpperTriangular
       (Subgroup.map_mono (unitriangular_le_upperTriangular 3 F)))
-  have h := E2.BorelLift.card_sup_mul_card_inf (dL3_le_normalizer (F := F))
+  have h := nfCard_sup_mul_card_inf (dL3_le_normalizer (F := F))
   rw [dL3_inf, Subgroup.card_bot, mul_one] at h
   rw [hB, h]
-
-omit [Finite X] in
-theorem map_conj_eq_of_mem {P : Subgroup X} {g : X} (hg : g ∈ P) :
-    P.map (MulAut.conj g).toMonoidHom = P := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact P.mul_mem (P.mul_mem hg hy) (P.inv_mem hg)
-  · intro hx
-    refine ⟨g⁻¹ * x * g, P.mul_mem (P.mul_mem (P.inv_mem hg) hx) hg, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
 
 theorem conj_mem_semilinearAutGroup {F : Type} [Field F] (g : projectiveSL 3 F) :
     MulAut.conj g ∈ LinearFlag.semilinearAutGroup 3 F := by
@@ -435,7 +427,7 @@ theorem exists_mem_normalizer_of_cover_psl3_three {n : ℕ} (hY : IsPSL 3 2 n Y)
             (orderOf_dvd_of_pow_eq_one h1)
         rw [hcop, Nat.dvd_one] at h4
         exact orderOf_eq_one_iff.1 h4
-      rw [E2.TorusCover.conj_of_central (hker ha1) x₁]
+      rw [conj_of_central (hker ha1) x₁]
       exact ha
   have hF2 : 2 < Nat.card F := by
     rw [hF]
@@ -457,8 +449,8 @@ theorem exists_mem_normalizer_of_cover_psl3_three {n : ℕ} (hY : IsPSL 3 2 n Y)
     · exact sup_le hDYN Subgroup.le_normalizer
   have hcardDY : Nat.card DY = Nat.card (dL3 F) := by
     have hcardN : Nat.card (Subgroup.normalizer (S' : Set Y)) = Nat.card DY * Nat.card S' := by
-      have h := E2.BorelLift.card_sup_mul_card_inf hDYN
-      rw [E2.BorelLift.inf_eq_bot_of_odd hDYodd hS'syl.2.1, Subgroup.card_bot, mul_one] at h
+      have h := nfCard_sup_mul_card_inf hDYN
+      rw [LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd hDYodd hS'syl.2.1, Subgroup.card_bot, mul_one] at h
       rw [hNS', h]
     have h1 : Nat.card (Subgroup.normalizer (S' : Set Y)) =
         Nat.card (projUpperTriangular 3 F) := by
@@ -575,11 +567,11 @@ theorem exists_mem_normalizer_of_cover_psl3_three {n : ℕ} (hY : IsPSL 3 2 n Y)
     exact (projUnitriangular 3 F).mul_mem ((projUnitriangular 3 F).mul_mem hu h1)
       ((projUnitriangular 3 F).inv_mem hu)
   have hα₁U : (projUnitriangular 3 F).map α₁.toMonoidHom = projUnitriangular 3 F := by
-    rw [hα₁, CFSG.QuasithinUnique.Setup.Family.map_toMonoidHom_mul,
-      CFSG.QuasithinUnique.Setup.Family.map_toMonoidHom_mul,
-      CFSG.QuasithinUnique.Setup.Family.map_toMonoidHom_mul,
-      map_inv_eq_of_map_eq (map_conj_eq_of_mem hu), hα₀U, map_conj_eq_of_mem hu,
-      map_conj_eq_of_mem hθsU]
+    rw [hα₁, map_mulAut_mul,
+      map_mulAut_mul,
+      map_mulAut_mul,
+      map_inv_of_map_eq (ggRCS_map_conj_eq_of_mem hu), hα₀U, ggRCS_map_conj_eq_of_mem hu,
+      ggRCS_map_conj_eq_of_mem hθsU]
   have hα₁s : α₁ ∉ LinearFlag.semilinearAutGroup 3 F := by
     intro h
     apply hα₀s

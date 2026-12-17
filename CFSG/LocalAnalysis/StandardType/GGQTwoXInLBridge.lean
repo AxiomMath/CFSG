@@ -50,7 +50,7 @@ theorem ggNbr_of_isComponentOf_ggG0_inf (hLB : GGLBalanceInput) {G : Type} [Grou
   have hxB : x ∈ B := hI.2.2.2.2.2.2.1.2.1
   have hxBs : x ∈ Bs := hBs.1 hxB
   have hBsG0 : Bs ≤ Subgroup.normalizer (G0 : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hS.2.2.2.2
+    ggInnerDiagOn_le_normalizer hS.2.2.2.2
   have hxG0 : x ∈ Subgroup.normalizer (G0 : Set G) := hBsG0 hxBs
   have hxD : x ∈ D := by
     rw [hD]

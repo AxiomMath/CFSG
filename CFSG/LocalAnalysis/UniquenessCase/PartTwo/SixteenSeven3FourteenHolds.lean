@@ -43,7 +43,7 @@ theorem r16_14_corr_holds (D : Data G) (hSg : UC6S846.SigmaStd D)
       E3.mQuot V U = D.k + 2 ∧ Residual1614At D V L hV U := fun U hU =>
     s16c1614_residual_of_min D hSg h1219 hx h61 h127 hM h13b hgap hc hU
   by_cases hne : ∃ U : Subgroup G, U ≤ V ∧ ¬ centralizer (U : Set G) ≤ D.M
-  · obtain ⟨U₀, hU₀V, hU₀C, hU₀r⟩ := s16c1614_exists_mQuot_eq_rMV D hne
+  · obtain ⟨U₀, hU₀V, hU₀C, hU₀r⟩ := S17.exists_mQuot_eq_rMV D hne
     refine ⟨?_, ?_⟩
     · by_contra hlt
       push Not at hlt

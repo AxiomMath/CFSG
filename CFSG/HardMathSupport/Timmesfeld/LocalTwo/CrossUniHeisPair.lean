@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossUniPlane
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -70,7 +71,7 @@ theorem gl_comm_matrix {X Y : GL (Fin m) K} {κ : Kˣ}
       (κ : K) • (((Y : GL (Fin m) K) : Matrix (Fin m) (Fin m) K) *
         ((X : GL (Fin m) K) : Matrix (Fin m) (Fin m) K)) := by
   have := congrArg (fun g : GL (Fin m) K => (g : Matrix (Fin m) (Fin m) K)) hXY
-  simp only [Units.val_mul, scalar_coe_eq_smul_one] at this
+  simp only [Units.val_mul, val_scalar_gl] at this
   rw [this, Matrix.mul_smul, Matrix.mul_one]
 
 theorem swap_comm {X Y : GL (Fin m) K} {κ : Kˣ}

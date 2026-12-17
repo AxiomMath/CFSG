@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.FStarSubnorm
 import CFSG.Adapters.QiuzhenLegacy.FeitThompson.GroupAction.Quotient
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Background.A3StructureDefs
+import CFSG.Shared.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -12,36 +13,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecS.C11AmS.S12
 open CFSG.Open
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem eq_top_of_index_le_four {P : Type*} [Group P] [Finite P] (hP : commutator P = ⊤)
-    (K : Subgroup P) (hK : K.index ≤ 4) : K = ⊤ := by
-  set φ := MulAction.toPermHom P (P ⧸ K) with hφ
-  have hsolv : Group.IsSolvable (Equiv.Perm (P ⧸ K)) :=
-    Equiv.Perm.isSolvable (by rw [← Subgroup.index]; exact hK)
-  have hR : ⁅φ.range, φ.range⁆ = φ.range := by
-    have h1 := Subgroup.map_commutator (⊤ : Subgroup P) (⊤ : Subgroup P) φ
-    rw [← commutator_def, hP, ← MonoidHom.range_eq_map] at h1
-    exact h1.symm
-  have hbot : φ.range = ⊥ := by
-    by_contra hne
-    have : Nontrivial ↥φ.range := (Subgroup.nontrivial_iff_ne_bot _).mpr hne
-    have : Group.IsPerfect ↥φ.range := by
-      refine ⟨?_⟩
-      apply Subgroup.map_injective φ.range.subtype_injective
-      rw [Subgroup.map_subtype_commutator, hR, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    have : Group.IsSolvable ↥φ.range := subgroup_solvable_of_solvable _
-    exact Group.IsPerfect.not_isSolvable ↥φ.range inferInstance
-  rw [eq_top_iff]
-  intro x _
-  have h1 : φ x = 1 := by
-    have : φ x ∈ φ.range := ⟨_, rfl⟩
-    rw [hbot] at this
-    exact this
-  have h2 : x • (QuotientGroup.mk 1 : P ⧸ K) = QuotientGroup.mk 1 := by
-    have := congrArg (fun σ : Equiv.Perm (P ⧸ K) => σ (QuotientGroup.mk 1)) h1
-    simpa [hφ] using this
-  rw [MulAction.Quotient.smul_mk, smul_eq_mul, mul_one, QuotientGroup.eq, mul_one] at h2
-  simpa using K.inv_mem h2
 
 @[reducible] noncomputable def conjSubgroupAction (P : Subgroup G) : MulAction ↥P (Subgroup G) where
   smul p K := K.map (MulAut.conj (p : G)).toMonoidHom
@@ -66,7 +37,7 @@ theorem le_normalizer_of_ncard_le {A P J : Subgroup G} (hPA : P ≤ A) (hP : com
   have hidx : (MulAction.stabilizer ↥P J).index ≤ 4 := by
     rw [MulAction.index_stabilizer]
     exact (Set.ncard_le_ncard horb (Set.toFinite _)).trans hJ
-  have htop := eq_top_of_index_le_four hP _ hidx
+  have htop := AGLEmbedding.eq_top_of_perfect_of_index_le_four hP _ hidx
   intro p hp
   have hst : (⟨p, hp⟩ : ↥P) ∈ MulAction.stabilizer ↥P J := htop ▸ Subgroup.mem_top _
   have hmap : J.map (MulAut.conj p).toMonoidHom = J := hst

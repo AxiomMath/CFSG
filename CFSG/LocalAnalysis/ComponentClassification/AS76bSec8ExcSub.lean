@@ -267,31 +267,6 @@ theorem commute_of_simple {R : Subgroup X} [IsSimpleGroup R] {S : Set X}
   have h1 : (⟨r, hr⟩ : R) ∈ N.subgroupOf R := by rw [htop]; trivial
   exact (mem_centralizer_singleton_iff.1 (hNw (mem_subgroupOf.1 h1))).symm
 
-theorem commutator_subgroupOf_of_perfect {P : Subgroup X} (hPΓ : P ≤ Γ) (hP : ⁅P, P⁆ = P) :
-    ⁅P.subgroupOf Γ, P.subgroupOf Γ⁆ = P.subgroupOf Γ := by
-  apply map_injective Γ.subtype_injective
-  rw [map_commutator, subgroupOf_map_subtype, inf_eq_left.2 hPΓ, hP]
-
-theorem conj_mem_commutator_self {H : Subgroup X} {x y : X} (hx : x ∈ H) (hy : y ∈ ⁅H, H⁆) :
-    x * y * x⁻¹ ∈ ⁅H, H⁆ := by
-  rw [Subgroup.commutator_def] at hy ⊢
-  induction hy using closure_induction with
-  | mem z hz =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hz
-    refine subset_closure ⟨x * a * x⁻¹, mul_mem (mul_mem hx ha) (inv_mem hx), x * b * x⁻¹,
-      mul_mem (mul_mem hx hb) (inv_mem hx), ?_⟩
-    simp only [commutatorElement_def]
-    group
-  | one => simp
-  | mul a b _ _ ha hb =>
-    have e : x * (a * b) * x⁻¹ = (x * a * x⁻¹) * (x * b * x⁻¹) := by group
-    rw [e]
-    exact mul_mem ha hb
-  | inv a _ ha =>
-    have e : x * a⁻¹ * x⁻¹ = (x * a * x⁻¹)⁻¹ := by group
-    rw [e]
-    exact inv_mem ha
-
 theorem commutator_conj_of_scalar {K : Type*} [Field K] {ζ : K → X} {g g' : X} {l l' : K}
     (hl : l ≠ 0) (hl' : l' ≠ 0) (hg : ∀ c, g * ζ c * g⁻¹ = ζ (l * c))
     (hg' : ∀ c, g' * ζ c * g'⁻¹ = ζ (l' * c)) : ⁅g, g'⁆ * ζ 1 = ζ 1 * ⁅g, g'⁆ := by
@@ -312,28 +287,6 @@ theorem commutator_conj_of_scalar {K : Type*} [Field K] {ζ : K → X} {g g' : X
         field_simp
   calc ⁅g, g'⁆ * ζ 1 = ⁅g, g'⁆ * ζ 1 * ⁅g, g'⁆⁻¹ * ⁅g, g'⁆ := by group
     _ = ζ 1 * ⁅g, g'⁆ := by rw [e]
-
-theorem center_eq_bot_of_simple {R : Type*} [Group R] [IsSimpleGroup R]
-    (h : ∃ x y : R, x * y ≠ y * x) : center R = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center R) with h1 | h1
-  · exact h1
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := h
-    have hy : y ∈ center R := by rw [h1]; trivial
-    exact hxy (mem_center_iff.1 hy x)
-
-theorem commutator_eq_self_of_simple {R : Subgroup X} [IsSimpleGroup R]
-    (h : ∃ x y : R, x * y ≠ y * x) : ⁅R, R⁆ = R := by
-  have htop : commutator R = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator R) with h1 | h1
-    · exfalso
-      obtain ⟨x, y, hxy⟩ := h
-      apply hxy
-      have h2 : ⁅x, y⁆ ∈ commutator R := commutator_mem_commutator (mem_top x) (mem_top y)
-      rw [h1, mem_bot, commutatorElement_eq_one_iff_mul_comm] at h2
-      exact h2
-    · exact h1
-  rw [← map_subtype_commutator, htop, ← MonoidHom.range_eq_map, range_subtype]
 
 theorem le_normalizer_of_normal_subgroupOf {N H R : Subgroup X} (hN : (N.subgroupOf H).Normal)
     (hNH : N ≤ H) (hRH : R ≤ H) : R ≤ normalizer (N : Set X) := by

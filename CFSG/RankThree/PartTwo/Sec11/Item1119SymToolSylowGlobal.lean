@@ -84,13 +84,13 @@ theorem not_dvd_index_of_normalizer_maximal {G : Type*} [Group G] [Finite G]
     have hnc : NormalizerCondition (Q : Subgroup G) :=
       Group.normalizerCondition_of_isNilpotent
     have hHtop : P.subgroupOf (Q : Subgroup G) < ⊤ := by
-      obtain ⟨x, hxQ, hxP⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+      obtain ⟨x, hxQ, hxP⟩ := _root_.exists_mem_notMem_of_lt hlt
       refine lt_top_iff_ne_top.mpr fun hTop => hxP ?_
       have hmem : (⟨x, hxQ⟩ : (Q : Subgroup G)) ∈ P.subgroupOf (Q : Subgroup G) := by
         rw [hTop]
         exact Subgroup.mem_top _
       exact Subgroup.mem_subgroupOf.mp hmem
-    obtain ⟨q, hqN, hqH⟩ := _root_.IsConcreteLE.exists_of_lt (hnc _ hHtop)
+    obtain ⟨q, hqN, hqH⟩ := _root_.exists_mem_notMem_of_lt (hnc _ hHtop)
     have hqP : (q : G) ∈ Subgroup.normalizer (P : Set G) :=
       aux_SylowGlobal_mem_normalizer P (Q : Subgroup G) hPQ q hqN
     have hqQ : (q : G) ∈ (Q : Subgroup G) := q.2

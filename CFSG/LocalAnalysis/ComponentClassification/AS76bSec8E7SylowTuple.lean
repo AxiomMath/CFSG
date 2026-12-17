@@ -26,7 +26,7 @@ theorem prod_zpow_iform_frame_vec {F : List (Fin Tag.E7.rank → ℤ)} (hr : ∀
     rw [List.pairwise_cons] at ho
     have hr' : ∀ σ ∈ F, IsRoot .E7 σ := fun σ hσ => hr σ (List.mem_cons_of_mem _ hσ)
     have haa : iform a a = 2 :=
-      EvenOddRadical.iform_self_eq_two (Or.inr (Or.inr (Or.inl rfl))) (hr a List.mem_cons_self)
+      HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self (Or.inr (Or.inr (Or.inl rfl))) (hr a List.mem_cons_self)
     simp only [List.map_cons, List.prod_cons]
     rcases List.mem_cons.1 hα with h | hα'
     · rw [h]
@@ -152,7 +152,7 @@ theorem e7FrameElt_single_mem_of_tuple [Finite K] [CharP K 2] (h4 : 4 ≤ Nat.ca
   set n : adjointGroup .E7 K :=
     ⟨canonicalRep (coxeterSystem .E7) K w, canonicalRep_mem_adjointGroup _ K w⟩ with hn
   have hfoldr : ∀ σ, ω.foldr (reflect .E7) σ = w • σ := fun σ =>
-    (wordProd_smul_eq_foldr ω σ).symm
+    (HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul' ω σ).symm
   have hconj : ∀ a : (Fin Tag.E7.rank → ℤ) → K,
       (n : ModGL .E7 K) * (F.map fun σ => pinnedX .E7 K σ (a σ)).prod * (n : ModGL .E7 K)⁻¹ =
         (F.map fun σ => pinnedX .E7 K (ω.foldr (reflect .E7) σ) (a σ)).prod := by

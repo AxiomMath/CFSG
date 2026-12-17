@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.CentralSylowTransferDerived
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,16 +13,6 @@ open scoped commutatorElement Pointwise
 
 variable {E : Type*} [Group E]
 
-private theorem commutator_mul_central {p q a b : E} (ha : a ∈ Subgroup.center E)
-    (hb : b ∈ Subgroup.center E) : ⁅p * a, q * b⁆ = ⁅p, q⁆ := by
-  have ha' : ∀ g, g * a = a * g := Subgroup.mem_center_iff.1 ha
-  have hb' : ∀ g, g * b = b * g := Subgroup.mem_center_iff.1 hb
-  simp only [commutatorElement_def]
-  calc p * a * (q * b) * (p * a)⁻¹ * (q * b)⁻¹
-      = p * (a * (q * b) * a⁻¹) * p⁻¹ * (q * b)⁻¹ := by group
-    _ = p * q * (b * (p⁻¹ * b⁻¹)) * q⁻¹ := by rw [← ha', mul_inv_cancel_right]; group
-    _ = p * q * p⁻¹ * q⁻¹ := by rw [← hb']; group
-
 private theorem commutator_sup_central_le {A P : Subgroup E} (hAZ : A ≤ Subgroup.center E) :
     ⁅P ⊔ A, P ⊔ A⁆ ≤ P := by
   have hAN : A.Normal := Subgroup.normal_of_le_center hAZ
@@ -31,7 +22,7 @@ private theorem commutator_sup_central_le {A P : Subgroup E} (hAZ : A ≤ Subgro
   have hy' : y ∈ (P : Set E) * (A : Set E) := by rw [← Subgroup.mul_normal]; exact hy
   obtain ⟨p, hp, a, ha, rfl⟩ := hx'
   obtain ⟨q, hq, b, hb, rfl⟩ := hy'
-  rw [commutator_mul_central (hAZ ha) (hAZ hb), commutatorElement_def]
+  rw [commutatorElement_mul_center (hAZ ha) (hAZ hb), commutatorElement_def]
   exact P.mul_mem (P.mul_mem (P.mul_mem hp hq) (P.inv_mem hp)) (P.inv_mem hq)
 
 theorem eq_bot_of_central_two_complement [Finite E] [Group.IsPerfect E] {A P : Subgroup E}
@@ -45,7 +36,7 @@ theorem eq_bot_of_central_two_complement [Finite E] [Group.IsPerfect E] {A P : S
   have hQ : Nat.card Q = 8 * Nat.card A := by
     rw [Sylow.card_eq_multiplicity, hE, hk, show 168 * 2 ^ k = 2 ^ (k + 3) * 21 by
       rw [pow_add]; ring, Nat.factorization_mul (by positivity) (by norm_num),
-      Finsupp.add_apply, Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
+      add_apply, Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero, pow_add]
     ring
   have hcard : Nat.card P * Nat.card A ≤ Nat.card ↥(P ⊔ A) := by

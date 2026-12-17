@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81S9d
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81S9c
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -9,15 +10,6 @@ namespace CFSG.ComponentClassification.GSThmB
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.UnbalancedCorr Seven
-
-theorem Nine81.eq_three_of_pow {p f : ℕ} (hp : p.Prime) (hq : p ^ f = 3) : p = 3 ∧ f = 1 := by
-  have hf : f ≠ 0 := by
-    rintro rfl
-    norm_num at hq
-  have hp3 : p = 3 :=
-    (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp (hq ▸ dvd_pow_self p hf)
-  subst hp3
-  exact ⟨rfl, Nat.pow_right_injective (by norm_num) (hq.trans (pow_one 3).symm)⟩
 
 namespace Hyp59
 
@@ -28,11 +20,11 @@ namespace L81Hyp
 theorem lieModel_J_of_q3 (H₁ : h.L81Hyp) (hSp : CF81Sp4Three) {p f : ℕ} (hp : p.Prime)
     (hK : Blueprint.LieModel (h.K ⧸ pPrimeCore 2 h.K) .PSp 2 p f) (hq : p ^ f = 3) :
     Blueprint.LieModel (h.J ⧸ pPrimeCore 2 h.J) .PSL 2 3 2 := by
-  obtain ⟨rfl, rfl⟩ := Nine81.eq_three_of_pow hp hq
+  obtain ⟨rfl, rfl⟩ := eq_three_of_pow hp hq
   obtain ⟨-, p₀, f₀, hp₀, -, hf₀, hK₀, hJ₀⟩ := Hyp52.Sec8Case.exists_params h.toHyp52 H₁.case8
   have h0 : p₀ = 3 ∧ f₀ = 1 := by
     rcases hK₀ with hK₀ | ⟨h1, h2, -⟩
-    · exact Nine81.eq_three_of_pow hp₀ (hSp _ p₀ f₀ hp₀ hf₀ hK hK₀)
+    · exact eq_three_of_pow hp₀ (hSp _ p₀ f₀ hp₀ hf₀ hK hK₀)
     · exact ⟨h1, h2⟩
   obtain ⟨rfl, rfl⟩ := h0
   rcases hJ₀ with hL | ⟨-, -, hA⟩
@@ -129,7 +121,7 @@ theorem centralizer_eq_of_q3 (hNine : CF81L2NineCent) (hSp : CF81Sp4Three) {v : 
     have hy : (t : H)⁻¹ * x ∈ N := by simpa using mem_subgroupOf.mp h2
     have hyW : (t : H)⁻¹ * x ∈ W := mul_mem (inv_mem t.2) hx
     rw [show x = t * ((t : H)⁻¹ * x) by group]
-    exact mul_mem (mem_sup_right htS) (mem_sup_left (mem_inf.mpr ⟨hNO hy, (mem_inf.mp hyW).2⟩))
+    exact mul_mem (Subgroup.mem_sup_right htS) (Subgroup.mem_sup_left (mem_inf.mpr ⟨hNO hy, (mem_inf.mp hyW).2⟩))
   · refine sup_le ?_ d.S_le_W
     exact inf_le_inf_right _ (map_subtype_le _ : oddCoreIn (centralizer ({h.a} : Set H)) ≤ _)
 

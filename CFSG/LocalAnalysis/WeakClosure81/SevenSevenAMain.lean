@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKDefs
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 

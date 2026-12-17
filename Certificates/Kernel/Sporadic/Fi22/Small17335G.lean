@@ -69,7 +69,7 @@ theorem facts :
   have h7 := ok7
   have h11 := ok11
   have h13 := ok13
-  rw [Fv8124.strictB_eq] at h7 h11 h13
+  rw [CFSG.KS.PF.strictB_eqP] at h7 h11 h13
   exact ⟨u_facts h7, u_facts h11, u_facts h13⟩
 
 end CertificateChecks.KernelSpor.Small17335

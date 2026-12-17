@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S45QOmegaMinus
 public import CFSG.LargeExtraspecial.O62Normalizer
 public import CFSG.LargeExtraspecial.S12DWSetting
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -37,7 +38,7 @@ theorem eq_top_of_omega_invariant (hQ : Q.polarBilin.Nondegenerate)
     exact hD g hg x hx
   have hcard : Nat.card V = 4 ^ 4 := CFSG.LargeExtraspecial.S12DW.natCard_eq_four_pow (by omega)
   have hcount := CFSG.Fischer.Classification.LocalSymp.two_mul_ncard_quadratic Q
-    (CFSG.LargeExtraspecial.S12DW.polar_eq_zero_imp hQ) hcard
+    (polar_eq_zero_imp hQ) hcard
   have hN0 := CFSG.LargeExtraspecial.S12DW.ncard_eq_zero_eq Q
   rw [hcard] at hN0
   norm_num at hcount hN0

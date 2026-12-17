@@ -7,6 +7,7 @@ public import CFSG.CGT.Timmesfeld75.L2Real
 public import CFSG.LargeExtraspecial.S9TIXC
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.InvolutionCountingOrderFormula
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsSetting
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -99,7 +100,7 @@ theorem inCalO1_swap {n : ℕ} {M V₀ V : Subgroup G} {g : G} (h : InCalO1 n M 
   obtain ⟨⟨hF, hD⟩, hOF, hOD⟩ := h
   exact ⟨⟨(oFirst_swap n M V₀ V g).2 hD,
       by simpa only [ODual, OFirst, conjSubgroup_conjSubgroup_inv, ne_eq,
-        conjSubgroup_eq_bot_iff] using hF⟩,
+        Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff] using hF⟩,
     (oneFirst_swap M V₀ V g).2 hOD,
     by simpa only [OneDual, OneFirst, conjSubgroup_conjSubgroup_inv] using hOF⟩
 
@@ -114,7 +115,7 @@ theorem le_M (h : Hyp65 n M V₀ V g) : V ≤ M := by
 
 omit [Finite G] in
 theorem conjV_le_conjM (h : Hyp65 n M V₀ V g) : conjSubgroup V g ≤ conjSubgroup M g := by
-  exact conjSubgroup_mono h.le_M g
+  exact nineThree_conj_mono h.le_M g
 
 omit [Finite G] in
 theorem not_conjV_le_M (h : Hyp65 n M V₀ V g) : ¬ conjSubgroup V g ≤ M := by
@@ -131,13 +132,28 @@ theorem mQuot_le (h : Hyp65 n M V₀ V g) : E3.mQuot V (conjSubgroup M g) ≤ n 
 omit [Finite G] in
 theorem swap (h : Hyp65 n M V₀ V g) :
     Hyp65 n (conjSubgroup M g) (conjSubgroup V₀ g) (conjSubgroup V g) g⁻¹ := by
-  refine ⟨isElemAbelian_conjSubgroup' h.elemAbelian g, conjSubgroup_mono h.le g, ?_,
+  refine ⟨Quasithin.conjSubgroup_isElemAbelian h.elemAbelian g, nineThree_conj_mono h.le g, ?_,
     ?_, ?_, isTI_conj h.isTI g, inCalO1_swap h.inCalO1⟩
   · rintro h0
-    exact h.ne_bot (conjSubgroup_eq_bot_iff.1 h0)
+    exact h.ne_bot (Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff.1 h0)
   · rw [← conjSubgroup_normalizer V g, h.normalizer_eq]
   · rw [← conjSubgroup_normalizer V₀ g, h.normalizer₀]
 
 end Hyp65
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem KOf_le_LOf (M V : Subgroup G) (g : G) : KOf M V g ≤ LOf V g := by
+  unfold KOf LOf UOf BOf
+  exact sup_le_sup inf_le_left inf_le_left
 
 end CFSG.LocalAnalysis.WeakClosure81

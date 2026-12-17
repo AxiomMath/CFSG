@@ -147,3 +147,29 @@ theorem pglAction_projectiveLine
 end
 
 end CFSG.ComponentClassification.CatalogueSchreierLinearTwo
+
+end
+
+namespace CFSG.RankThree.PartTwo.KFacts
+open CFSG.GorensteinWalter
+open scoped MatrixGroups
+
+public theorem card_psl2_27 : Nat.card (PSL2 (GaloisField 3 3)) = 9828 := by
+  have hK : Nat.card (GaloisField 3 3) = 27 := by
+    rw [GaloisField.card 3 3 (by norm_num)]
+    norm_num
+  rw [psl2_card_formula _ ⟨3, 3, Nat.prime_three, by decide, by norm_num, by rw [hK]; norm_num⟩,
+    hK]
+  norm_num
+
+end CFSG.RankThree.PartTwo.KFacts
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple
+open CFSG.Open (IsElemAbelian)
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec13.F135Last.r5b_isElementaryAbelian_of_isElemAbelian {p : ℕ} {G : Type*} [Group G] {E : Subgroup G}
+    (h : IsElemAbelian p E) : CFSG.IsElementaryAbelian p ↥E :=
+  { toIsMulCommutative := h.1
+    exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x => Subtype.ext (h.2 x x.2) }
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeModel
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrDihedralWitness
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -44,7 +45,7 @@ theorem inf_sup_coreActionKernel_le' {S : Subgroup X} (hSN : S ≤ normalizer (K
   rw [heN_eq_one_iff (mul_mem (inv_mem htN) hsN)] at h1
   have : s = t * (t⁻¹ * s) := by group
   rw [this]
-  exact mul_mem (mem_sup_left ht) (mem_sup_right (mem_inf.mpr ⟨mul_mem (inv_mem htS) hsS, h1⟩))
+  exact mul_mem (Subgroup.mem_sup_left ht) (Subgroup.mem_sup_right (mem_inf.mpr ⟨mul_mem (inv_mem htS) hsS, h1⟩))
 
 include e in
 theorem eq_one_of_mem_coreActionKernel {S : Subgroup X} (hS2 : IsPGroup 2 S) {x : X}
@@ -55,7 +56,7 @@ theorem eq_one_of_mem_coreActionKernel {S : Subgroup X} (hS2 : IsPGroup 2 S) {x 
     exact (heN_eq_one_iff (le_normalizer hxK)).mpr hxk
   have hxO := (heL_eq_one_iff hxK).mp h1
   have hodd : Odd (orderOf x) :=
-    (UnbalancedCorr.odd_card_map_pPrimeCore K).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hxO)
+    (UnbalancedGS.odd_card_map_pPrimeCore_two K).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hxO)
   obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hS2) ⟨x, hxS⟩
   rw [Subgroup.orderOf_mk] at hk
   rcases k with _ | k
@@ -77,7 +78,7 @@ theorem commute_of_mem_coreActionKernel {X : Type} [Group X] [Finite X] {K S : S
   have h1 : r⁻¹ * p⁻¹ * r * p = 1 := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hodd : Odd (orderOf (r⁻¹ * p⁻¹ * r * p)) :=
-      (UnbalancedCorr.odd_card_map_pPrimeCore K).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hc)
+      (UnbalancedGS.odd_card_map_pPrimeCore_two K).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hc)
     obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hS2) ⟨_, hcS⟩
     rw [Subgroup.orderOf_mk] at hk
     rcases k with _ | k
@@ -151,12 +152,12 @@ theorem exists_eight_fixed
   have hR2 : IsPGroup 2 ↥(S ⊓ K) := hS2.to_le inf_le_left
   have hyN : y ∈ normalizer (K : Set X) := hSN hyS
   have hyR : y ∈ normalizer ((S ⊓ K : Subgroup X) : Set X) :=
-    mem_normalizer_inf (le_normalizer hyS) hyN
+    mem_normalizer_inf_of_mem (le_normalizer hyS) hyN
   by_cases hyLK : y ∈ K ⊔ coreActionKernel K
   ·
     have hyRP := inf_sup_coreActionKernel_le' e hSN hS2 h1024 (mem_inf.mpr ⟨hyS, hyLK⟩)
     have hPR : S ⊓ coreActionKernel K ≤ normalizer ((S ⊓ K : Subgroup X) : Set X) :=
-      fun p hp => mem_normalizer_inf (le_normalizer (mem_inf.mp hp).1)
+      fun p hp => mem_normalizer_inf_of_mem (le_normalizer (mem_inf.mp hp).1)
         (mem_coreActionKernel.mp (mem_inf.mp hp).2).1
     have hyset : y ∈ ((S ⊓ K : Subgroup X) : Set X) *
         ((S ⊓ coreActionKernel K : Subgroup X) : Set X) := by

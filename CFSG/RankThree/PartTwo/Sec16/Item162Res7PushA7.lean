@@ -73,7 +73,7 @@ private theorem inf_centralizingModPCore_le {K S : Subgroup G}
     obtain ⟨u, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥K) w
     rw [QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
       QuotientGroup.eq_iff_div_mem]
-    refine (CFSG.mem_openPCoreOf_iff (p := 2) (H := K)
+    refine (Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := K)
       (u * ⟨y, hyK⟩ / (⟨y, hyK⟩ * u))).mp ?_
     have hgoal : ((u * ⟨y, hyK⟩ / (⟨y, hyK⟩ * u) : ↥K) : G) =
         (u : G) * ((⟨y, hyK⟩ : ↥K) : G) * (u : G)⁻¹ * ((⟨y, hyK⟩ : ↥K) : G)⁻¹ := by
@@ -82,7 +82,7 @@ private theorem inf_centralizingModPCore_le {K S : Subgroup G}
     simpa [mul_assoc] using inv_mem (hcomm u u.2)
   rw [hZ, Subgroup.mem_bot] at hcent
   have hmem : (⟨y, hyK⟩ : ↥K) ∈ CFSG.pCore 2 ↥K := (QuotientGroup.eq_one_iff _).mp hcent
-  exact (CFSG.mem_openPCoreOf_iff (p := 2) (H := K) ⟨y, hyK⟩).mpr hmem
+  exact (Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := K) ⟨y, hyK⟩).mpr hmem
 
 private theorem isPGroup_centralizingModPCore {K S : Subgroup G} (hS : IsPGroup 2 S)
     (hSK : S ≤ Subgroup.normalizer (K : Set G))
@@ -325,7 +325,7 @@ theorem a7Rep_eq_one_iff_mem_pCoreOf {K : Subgroup G}
       obtain ⟨u, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥K) w
       rw [QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
         QuotientGroup.eq_iff_div_mem]
-      refine (CFSG.mem_openPCoreOf_iff (p := 2) (H := K)
+      refine (Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := K)
         (u * ⟨y, hy⟩ / (⟨y, hy⟩ * u))).mp ?_
       have hgoal : ((u * ⟨y, hy⟩ / (⟨y, hy⟩ * u) : ↥K) : G) = u * y * u⁻¹ * y⁻¹ := by
         simp [div_eq_mul_inv, mul_assoc]
@@ -333,7 +333,7 @@ theorem a7Rep_eq_one_iff_mem_pCoreOf {K : Subgroup G}
       simpa [mul_assoc] using inv_mem (hcomm u u.2)
     rw [hZ, Subgroup.mem_bot] at hcent
     have hmem : (⟨y, hy⟩ : ↥K) ∈ CFSG.pCore 2 ↥K := (QuotientGroup.eq_one_iff _).mp hcent
-    exact (CFSG.mem_openPCoreOf_iff (p := 2) (H := K) ⟨y, hy⟩).mpr hmem
+    exact (Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := K) ⟨y, hy⟩).mpr hmem
   · intro hyO
     rw [CFSG.RankThree.PartTwo.KFacts.KP2.a7Rep_eq_one_iff]
     intro z hz
@@ -925,17 +925,6 @@ private def quotientMap (K T : Subgroup G) :
   (QuotientGroup.mk' (CFSG.pCore 2 ↥(K ⊔ T))).comp
     (Subgroup.inclusion (le_sup_left : K ≤ K ⊔ T))
 
-private theorem inf_pCoreOf_eq_of_a7 {K T : Subgroup G}
-    (hTK : T ≤ Subgroup.normalizer (K : Set G)) :
-    K ⊓ CFSG.Open.pCoreOf 2 (K ⊔ T) = CFSG.Open.pCoreOf 2 K := by
-  refine le_antisymm (CFSG.GroupTheory.inf_pCoreOf_le_pCoreOf 2 le_sup_left) ?_
-  exact le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 K)
-    (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      ((CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans (le_sup_left : K ≤ K ⊔ T))
-      ((sup_le Subgroup.le_normalizer hTK).trans
-        (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K))
-      (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) K))
-
 omit [Finite G] in
 private theorem ker_quotientMap {K T : Subgroup G}
     (hKQ : K ⊓ CFSG.Open.pCoreOf 2 (K ⊔ T) = CFSG.Open.pCoreOf 2 K) :
@@ -945,20 +934,20 @@ private theorem ker_quotientMap {K T : Subgroup G}
   constructor
   · intro hx
     have hxQ : (x : G) ∈ CFSG.Open.pCoreOf 2 (K ⊔ T) :=
-      (CFSG.mem_openPCoreOf_iff (p := 2) (H := K ⊔ T)
+      (Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := K ⊔ T)
         (Subgroup.inclusion (le_sup_left : K ≤ K ⊔ T) x)).mpr
         ((QuotientGroup.eq_one_iff _).mp hx)
     have hxKQ : (x : G) ∈ K ⊓ CFSG.Open.pCoreOf 2 (K ⊔ T) := ⟨x.2, hxQ⟩
     rw [hKQ] at hxKQ
-    exact (CFSG.mem_openPCoreOf_iff (p := 2) (H := K) x).mp hxKQ
+    exact (Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := K) x).mp hxKQ
   · intro hx
     have hxQ : (x : G) ∈ CFSG.Open.pCoreOf 2 (K ⊔ T) := by
       have hxKQ : (x : G) ∈ K ⊓ CFSG.Open.pCoreOf 2 (K ⊔ T) := by
         rw [hKQ]
-        exact (CFSG.mem_openPCoreOf_iff (p := 2) (H := K) x).mpr hx
+        exact (Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := K) x).mpr hx
       exact (Subgroup.mem_inf.mp hxKQ).2
     refine (QuotientGroup.eq_one_iff _).mpr ?_
-    exact (CFSG.mem_openPCoreOf_iff (p := 2) (H := K ⊔ T)
+    exact (Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := K ⊔ T)
       (Subgroup.inclusion (le_sup_left : K ≤ K ⊔ T) x)).mp (by simpa using hxQ)
 
 omit [Finite G] in
@@ -999,7 +988,7 @@ theorem nonempty_quotient_equiv_of_a7 {A : Subgroup G} {k : G} {Lk K T : Subgrou
   have hKNQ : K ≤ Subgroup.normalizer (CFSG.Open.pCoreOf 2 (K ⊔ T) : Set G) :=
     le_sup_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (K ⊔ T))
   have hFker : (quotientMap K T).ker = CFSG.pCore 2 ↥K :=
-    ker_quotientMap (inf_pCoreOf_eq_of_a7 hTK)
+    ker_quotientMap (Sec20.Res6.inf_pCoreOf_sup_eq hTK)
   have hFsurj : Function.Surjective (quotientMap K T) :=
     surjective_quotientMap hTeq hKNQ
   have e : ↥K ⧸ (quotientMap K T).ker ≃* ↥(K ⊔ T) ⧸ CFSG.pCore 2 ↥(K ⊔ T) :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32AC50h
 public import CFSG.Quasithin.H13.L32NSet14Gen
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 

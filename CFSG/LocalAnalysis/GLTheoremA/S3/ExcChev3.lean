@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofA6Core
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCoverThreeRank
 public import CFSG.Adapters.TauCetiExceptional.ReeCatalog
 public import CFSG.HardMathSupport.Foote.Coordinator.CoverThree.Order
+import CFSG.Shared.Sporadic.Bridge.M22
 
 public section
 
@@ -330,15 +331,6 @@ private theorem ex3_card_alt7 (h : 5 ≤ 7) :
   rw [Nat.card_eq_fintype_card, card_alternatingGroup]
   simp [Nat.factorial]
 
-private theorem ex3_card_M22 :
-    Nat.card (TauCeti.CFSGIndex.sporadic TauCeti.SporadicName.M22).Group = 443520 := by
-  obtain ⟨e⟩ := CFSG.Sporadic.Bridge.M22.nonempty_mulEquiv
-  have h1 := CFSG.Sporadic.Bridge.M22.tauCeti_finite_card_le.2
-  have h2 := CFSG.Sporadic.Bridge.M22.le_card_native
-  rw [Nat.card_congr e.toEquiv] at h2
-  show Nat.card TauCeti.SporadicName.M22.Group = 443520
-  omega
-
 private theorem ex3_card_A2_mul (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.A 2 q).Valid)
     (hq : q.card % 9 = 4 ∨ q.card % 9 = 7) :
     Nat.card (TauCeti.CFSGIndex.lie ⟨.A 2 q, hv⟩).Group * 3 =
@@ -563,7 +555,7 @@ theorem kdExcChev3_holds : KDExcChev3 := by
     · omega
   · have hs : s = TauCeti.SporadicName.M22 := hi
     subst hs
-    have hS : Nat.card S = 443520 := (Nat.card_congr eI.toEquiv).trans ex3_card_M22
+    have hS : Nat.card S = 443520 := (Nat.card_congr eI.toEquiv).trans T1428.card_group_M22
     rcases ex3_chev3_facts S hch with hg | h | h | h
     · exact hg
     · omega

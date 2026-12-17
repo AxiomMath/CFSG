@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3331S
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3331E4
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 namespace CFSG.Quasithin.H13
@@ -39,7 +43,7 @@ theorem step3_3_31E4_aux_F4 [CFSG.GH74.QTGen4.Finite4 G]
   have hT2 : IsPGroup 2 ↥T := h.sylow.1
   have hQT : Q ≤ T := pCoreOf_le_of_isSylowTwoOf h.toSetup331.isSylowTwoOf
   have hCT : C ≤ T := inf_le_left
-  have hCe : IsElemAbelian 2 C := isElemAbelian_of_frattini_eq_bot (hT2.to_le hCT) hFTC
+  have hCe : IsElemAbelian 2 C := ComponentClassification.Asc76X.isElemAbelian_of_frattini_eq_bot (hT2.to_le hCT) hFTC
   have hCab : ∀ a ∈ C, ∀ b ∈ C, a * b = b * a := fun a ha b hb => by
     have := hCe.1
     exact setLike_mul_comm ha hb
@@ -57,8 +61,8 @@ theorem step3_3_31E4_aux_F4 [CFSG.GH74.QTGen4.Finite4 G]
   have huN : u ∈ Subgroup.normalizer (C : Set G) := hCN (hQT huQ)
   have hdT : d ∈ Subgroup.normalizer (T : Set G) := h.DN hdD
   have hUV : U ≤ V := h.blockU_le_vPlus h38 h39 hA6.1 hTL
-  have hZT : Z ≤ T := L246C127.omegaOneCenter_le_self T
-  have hZcT : Z ≤ Subgroup.centralizer (T : Set G) := L246C127.omegaOneCenter_le_centralizer T
+  have hZT : Z ≤ T := quasithinOmegaOneCenter_le_self T
+  have hZcT : Z ≤ Subgroup.centralizer (T : Set G) := N1246.Z_le_CT T
   have hZV : Z ≤ V := le_conjClosure _ _
   have hCVd : C ≤ Subgroup.centralizer (Vd : Set G) := fun c hc =>
     Subgroup.mem_centralizer_iff.mpr fun w hw =>
@@ -79,13 +83,13 @@ theorem step3_3_31E4_aux_F4 [CFSG.GH74.QTGen4.Finite4 G]
     by_cases hy1 : y = 1
     · exact Or.inl hy1
     · right
-      exact congrArg Subtype.val (Lem3328.eq_of_card_two hZ2 (x := ⟨y, hy⟩) (y := ⟨z, hzZL⟩)
+      exact congrArg Subtype.val (eq_of_ne_one_of_card_two hZ2 (a := ⟨y, hy⟩) (b := ⟨z, hzZL⟩)
         (fun h' => hy1 (congrArg Subtype.val h')) hz1')
   have hCu' : ∀ y ∈ C, y * u = u * y → y = 1 ∨ y = z := fun y hy hyu => hZLz y (hCu y hy hyu)
   obtain ⟨c, hcC, -, ρ₁, hρ₁Q, hρ₁Vd, hρ₁z, hcρ₁⟩ := exists_rho₁ huQ huVd huN hu2 hCQ hCVd
     hCab hCe.2 hzC (hzT u (hQT huQ)) hCu' hk4
   obtain ⟨ρ, β, hβs, hβk, hβe, hρT, -, -, -, hK, -⟩ := CZA6.exists_rho_cZ h38 h39 h hA6 hTL
-  have hVdV : ∀ w ∈ Vd, d * w * d⁻¹ ∈ V := fun w hw => Lem3331S.mem_conjugate_iff.mp hw
+  have hVdV : ∀ w ∈ Vd, d * w * d⁻¹ ∈ V := fun w hw => ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hw
   have hVdT : Vd ≤ T := fun x hx => by
     have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hdT) _).mp (hVT (hVdV x hx))
     simpa [mul_assoc] using this
@@ -107,7 +111,7 @@ theorem step3_3_31E4_aux_F4 [CFSG.GH74.QTGen4.Finite4 G]
   have hz'1 : (v * w₀) ^ 2 ≠ 1 := fun h1 => hzUZ (by rw [hzUe, h1]; exact Subgroup.one_mem _)
   have hz'z : (v * w₀) ^ 2 ∉ Subgroup.zpowers z := by
     intro hmem
-    rcases eq_one_or_of_mem_zpowers hzz hmem with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hzz hmem with h1 | h1
     · exact hz'1 h1
     · apply hzUZ
       have hzU : zU = z := hzUe.trans h1

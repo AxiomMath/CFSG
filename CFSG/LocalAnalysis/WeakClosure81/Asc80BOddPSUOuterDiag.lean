@@ -17,14 +17,9 @@ import CFSG.ClassicalInvolution.Balance.BootNoTripleStrong
 import CFSG.ClassicalInvolution.Balance.LayerGenerationInner
 import CFSG.ClassicalInvolution.Balance.StrongLocalBalanceGlue
 import CFSG.ClassicalInvolution.Generic.InductionMain
-import CFSG.ClassicalInvolution.ModelFacts.OddCover
-import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
-import CFSG.ClassicalInvolution.Models.Transfer
 import CFSG.ClassicalInvolution.Models.UnitaryFrames
-import CFSG.ClassicalInvolution.Models.UnitaryPairs
 import CFSG.ClassicalInvolution.RouteD.TypeAChain
-import CFSG.Foundations
 import CFSG.LargeExtraspecial.S9TIXC
 import CFSG.LieType.Ree.SmallReeModelSchreier
 import CFSG.LieType.SeitzGeneration.HyperLinear
@@ -51,7 +46,6 @@ import CFSG.LocalAnalysis.RankThreeUC.Asc1930
 import CFSG.LocalAnalysis.SectionRank.Sporadic.LocalWitness
 import CFSG.LocalAnalysis.SectionRank.Sporadic.TitsOrder
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.InvolutionCountingOrderFormula
-import CFSG.LocalAnalysis.SignalizerFunctor
 import CFSG.LocalAnalysis.WeakClosure81.FiveFive
 import CFSG.Quasithin.Background.A1bGroups
 import CFSG.RankThree.PartOne.CTP.SeitzUIndex
@@ -62,16 +56,28 @@ import CFSG.RankThree.PartOne.S12.InputsBase
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
 import Certificates.Certificate18000
 import Certificates.Certificate4058
-import Certificates.Certificate4058Base
 import Certificates.Certificate4071
 import Certificates.Certificate4082
 import Certificates.Certificate4083
-import Certificates.Certificate4083Base
 import Certificates.Certificate8032
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -109,7 +115,7 @@ private lemma herm_toLin {h : UnitaryFieldData p f K} {σ : K ≃+* K}
       1 := by
     simpa using mem_primeFormUnitary.mp hA
   rw [hA'] at h1
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← gramForm_one_eq_herm h hσ,
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← gramForm_one_eq_herm h hσ,
     ← gramForm_one_eq_herm h hσ]
   exact h1
 
@@ -138,11 +144,6 @@ private lemma bar_mul_self_of_sq_scalar (h : UnitaryFieldData p f K) (hn : 0 < n
     exact h4
   have h6 := congrFun (congrFun h5 ⟨0, hn⟩) ⟨0, hn⟩
   simpa [Matrix.smul_apply, Matrix.one_apply] using h6
-
-private lemma neg_one_ne_one_of_two_ne_zero (h2 : (2 : K) ≠ 0) : (-1 : K) ≠ 1 := by
-  intro h
-  have h' : (1 : K) + 1 = 0 := (neg_eq_iff_add_eq_zero).mp h
-  exact h2 (by rw [show (2 : K) = 1 + 1 by norm_num]; exact h')
 
 private lemma eigenspace_sup_of_sq {T : Module.End K (Fin n → K)} (h2 : (2 : K) ≠ 0) {γ : K}
     (hγ : γ ≠ 0) (hT : ∀ v, T (T v) = (γ * γ) • v) :
@@ -294,7 +295,7 @@ private lemma stable_of_anticomm {σ : K ≃+* K} (hσ : IsUnitaryInvolution σ)
   · obtain ⟨u, hu, hu0, huu⟩ := USeitz.exists_isotropic_of_two_le hσ hdim LinearMap.id
       (fun x y => herm_conj σ hσ.invol x y)
     exact key u hu hu0 huu (herm_eigenspace_orth hT
-      (by rw [mul_neg, hε]; exact neg_one_ne_one_of_two_ne_zero h2) hu (hTU u hu))
+      (by rw [mul_neg, hε]; exact neg_one_ne_one_of_two h2) hu (hTU u hu))
   · have hβ : σ β * β = 1 := by
       have hv : herm σ (Pi.single ⟨0, hn0⟩ (1 : K)) (Pi.single ⟨0, hn0⟩ 1) = 1 := by
         rw [herm_single_left, Pi.single_eq_same, map_one, one_mul]
@@ -316,7 +317,7 @@ private lemma stable_of_anticomm {σ : K ≃+* K} (hσ : IsUnitaryInvolution σ)
       rw [hρ']
       ring
     refine key u hu hu0 (herm_eigenspace_orth hT
-      (by rw [hε]; exact neg_one_ne_one_of_two_ne_zero h2) hu hu) ?_
+      (by rw [hε]; exact neg_one_ne_one_of_two h2) hu hu) ?_
     simpa [LinearMap.smul_apply, hρ0] using hub
 
 private lemma stable_of_comm_anti {σ : K ≃+* K} (h2 : (2 : K) ≠ 0) (hn : 1 ≤ n)
@@ -332,7 +333,7 @@ private lemma stable_of_comm_anti {σ : K ≃+* K} (h2 : (2 : K) ≠ 0) (hn : 1 
       ∃ W : Submodule K (Fin n → K), W ≠ ⊥ ∧ (∀ x ∈ W, ∀ y ∈ W, herm σ x y = 0) ∧
         (∀ w ∈ W, T w ∈ W) ∧ ∀ w ∈ W, U w ∈ W := fun μ hμ hne =>
     ⟨T.eigenspace μ, hne, fun x hx y hy =>
-      herm_eigenspace_orth hT (by rw [hμ]; exact neg_one_ne_one_of_two_ne_zero h2) hx hy,
+      herm_eigenspace_orth hT (by rw [hμ]; exact neg_one_ne_one_of_two h2) hx hy,
       fun w hw => by
         rw [Module.End.mem_eigenspace_iff.mp hw]; exact Submodule.smul_mem _ μ hw,
       fun w hw => by
@@ -478,8 +479,8 @@ private lemma stable_isotropic_of_sq_scalar (h : UnitaryFieldData p f K) {σ : K
     simp at hβ
   set T : Module.End K (Fin n → K) := Matrix.toLin' Ma with hT
   set U : Module.End K (Fin n → K) := Matrix.toLin' Mb with hU
-  have hTapp : ∀ v, T v = Ma *ᵥ v := fun v => by rw [hT]; exact Matrix.toLin'_apply Ma v
-  have hUapp : ∀ v, U v = Mb *ᵥ v := fun v => by rw [hU]; exact Matrix.toLin'_apply Mb v
+  have hTapp : ∀ v, T v = Ma *ᵥ v := fun v => by rw [hT]; exact Matrix.mulVecLin_apply Ma v
+  have hUapp : ∀ v, U v = Mb *ᵥ v := fun v => by rw [hU]; exact Matrix.mulVecLin_apply Mb v
   have hTiso : ∀ x y, herm σ (T x) (T y) = herm σ x y := fun x y => by
     rw [hTapp, hTapp]; exact hMa x y
   have hUiso : ∀ x y, herm σ (U x) (U y) = herm σ x y := fun x y => by
@@ -655,11 +656,12 @@ private lemma stable_isotropic_of_sq_scalar (h : UnitaryFieldData p f K) {σ : K
             rw [hcommE, hU2, map_smul, map_smul, hT2, smul_smul]
             congr 1
             ring
-          have hlin : Matrix.toLin' (Ma * Mb) = T.comp U := by
-            rw [Matrix.toLin'_mul, ← hT, ← hU]
+          have hlin : (Ma * Mb).mulVecLin = T.comp U := by
+            rw [Matrix.mulVecLin_mul, hT, hU, Matrix.toLin'_apply', Matrix.toLin'_apply']
           have hAB2 : (Ma * Mb) * (Ma * Mb) = ((s * t) * (s * t)) • 1 := by
             apply Matrix.toLin'.injective
-            rw [Matrix.toLin'_mul, hlin, Matrix.toLin'.map_smul, Matrix.toLin'_one]
+            rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, hlin, Matrix.toLin'.map_smul,
+              Matrix.toLin'_apply', Matrix.mulVecLin_one]
             apply LinearMap.ext
             intro v
             exact hE2c v
@@ -696,7 +698,7 @@ private lemma stable_isotropic_of_sq_scalar (h : UnitaryFieldData p f K) {σ : K
                 rw [hd2, hV3f, hV4f]
               have hdet := det_eq_pow_mul_pow (T := T) h2 hs0 hT2
               rw [hd1, hV1f, hV2f, hbal] at hdet
-              rw [← LinearMap.det_toLin', ← hT, hdet]
+              rw [← Matrix.det_mulVecLin, ← Matrix.toLin'_apply', ← hT, hdet]
               ring
             have hdB : Mb.det = t ^ 4 := by
               have hbal : Module.finrank K (U.eigenspace (-t)) = 2 := by
@@ -711,7 +713,7 @@ private lemma stable_isotropic_of_sq_scalar (h : UnitaryFieldData p f K) {σ : K
                 omega
               have hdet := det_eq_pow_mul_pow (T := U) h2 ht0 hU2
               rw [hbal2, hbal] at hdet
-              rw [← LinearMap.det_toLin', ← hU, hdet]
+              rw [← Matrix.det_mulVecLin, ← Matrix.toLin'_apply', ← hU, hdet]
               ring
             have hincl1 : V1 ⊔ V4 ≤ Module.End.eigenspace (T.comp U) (s * t) := by
               refine sup_le ?_ ?_
@@ -772,7 +774,7 @@ private lemma stable_isotropic_of_sq_scalar (h : UnitaryFieldData p f K) {σ : K
             have hdAB : (Ma * Mb).det = (s * t) ^ 4 := by
               have hdet := det_eq_pow_mul_pow (T := T.comp U) h2 hst0 hE2c
               rw [hbal2, hbal] at hdet
-              rw [← LinearMap.det_toLin', hlin, hdet]
+              rw [← Matrix.det_mulVecLin, hlin, hdet]
               ring
             exact absurd ⟨exists_det_smul_eq_one_of_det_pow hNs hs0 hdA,
               exists_det_smul_eq_one_of_det_pow hNt ht0 hdB,

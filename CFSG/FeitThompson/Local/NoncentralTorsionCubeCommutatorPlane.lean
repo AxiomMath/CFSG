@@ -6,6 +6,9 @@ public import CFSG.FeitThompson.Local.ClassTwoPrimeTorsionCharacteristic
 import CFSG.FeitThompson.Local.PrimeCubeTorsionCentralizerCyclic
 import CFSG.FeitThompson.Local.NormalPlaneElementCentralizerIndex
 import CFSG.FeitThompson.Local.PrimeCubeOddScalarObstruction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson
 
@@ -106,10 +109,6 @@ theorem centralizer_eq_centralizer_singleton {T Z : Subgroup R} (hZc : Z ≤ cen
 theorem map_subgroupOf_subtype {B : Subgroup R} (X : Subgroup R) :
     (X.subgroupOf B).map B.subtype = B ⊓ X := by
   rw [Subgroup.subgroupOf, Subgroup.map_comap_eq, Subgroup.subtype_range]
-
-theorem card_subgroupOf {B T : Subgroup R} (hTB : T ≤ B) :
-    Nat.card ↥(T.subgroupOf B) = Nat.card T :=
-  Nat.card_congr (subgroupOfEquivOfLe hTB).toEquiv
 
 theorem inf_center_omega1_le_map_center (p : ℕ) (R : Type*) [Group R] :
     center R ⊓ omega1 p R ≤ (center ↥(omega1 p R)).map (omega1 p R).subtype := by
@@ -236,8 +235,8 @@ theorem inf_centralizer_commutator_top_omega1 [Finite R] (hp : p.Prime) (hR : Is
   have hTB : T ≤ omega1 p R := Subgroup.commutator_le_right _ _
   have hTcard : Nat.card T = p ^ 2 := card_commutator_top_omega1 hp hR hB hnab hZ
   have h := centralizer_eq_self_of_card_eq_prime_sq (T := T.subgroupOf (omega1 p R)) hp hB hnab
-    (by rw [card_subgroupOf hTB, hTcard])
-  rw [centralizer_subgroupOf hTB] at h
+    (by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hTB, hTcard])
+  rw [CGT.Foote82.SetupLayerAux.centralizer_subgroupOf_eq hTB] at h
   have h2 := congrArg (fun X : Subgroup ↥(omega1 p R) => X.map (omega1 p R).subtype) h
   simpa only [map_subgroupOf_subtype, inf_left_idem, inf_eq_right.mpr hTB] using h2
 
@@ -258,7 +257,7 @@ theorem index_centralizer_commutator_top_omega1 [Finite R] (hp : p.Prime) (hR : 
   have hZc : Z ≤ center R := map_center_omega1_le_center hp hR hB hnab
   have hZT : Z ≤ T := map_center_le_commutator_top_omega1 hp hB hnab
   have hTcard : Nat.card T = p ^ 2 := card_commutator_top_omega1 hp hR hB hnab hZ
-  obtain ⟨t, htT, htZ⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hZT fun h => hZ (h ▸ le_rfl))
+  obtain ⟨t, htT, htZ⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hZT fun h => hZ (h ▸ le_rfl))
   have hTt : zpowers t ⊔ Z = T := zpowers_sup_eq_of_card_eq_prime_sq hp hTcard hZT hZcard htT htZ
   have hcomm : ∀ r : R, ⁅r, t⁆ ∈ Z := fun r =>
     commutator_top_commutator_top_omega1_le hp hR hB hnab hZ

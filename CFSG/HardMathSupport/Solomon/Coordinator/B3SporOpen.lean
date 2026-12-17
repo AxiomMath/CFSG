@@ -105,7 +105,6 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ThreeCentLieTwoBlocks
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltThreeRank
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HSFiveCaseTwo
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ScalarTorus
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ThreeStrong
 public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorEvenTriality
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOAut
@@ -154,9 +153,7 @@ public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B5Basic
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
@@ -167,14 +164,12 @@ public import CFSG.Quasithin.Background.F9G2
 public import CFSG.Quasithin.Background.F9Geometry
 public import CFSG.Quasithin.Background.InternalSecData
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S152N11
 public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5S136abP
 public import CFSG.Quasithin.H13.A5Top
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecBFacts
 public import CFSG.Quasithin.Vol2.Ch11SecCFacts
 public import CFSG.Quasithin.Vol2.Ch11SecCFacts2
@@ -203,24 +198,20 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRestNative
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.OrderCheckF
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.TableComplete
 public import CFSG.RankThree.PartTwo.Sec4.Census.WiringDoubleCover
-public import CFSG.Sporadic.Fi24
 public import CFSG.Sporadic.Ly.ThreeBSpec
 public import CFSG.Sporadic.Recognition.HNMultiplier
 public import CFSG.Sporadic.Recognition.LyonsAS44Quat
 public import CFSG.Sporadic.Recognition.LyonsAmalgamModelYAut
 public import CFSG.Sporadic.Recognition.LyonsFinalDist2
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
-public import CFSG.Sporadic.Suz
-public import Certificates.Certificate131101Base
-public import Certificates.Certificate13620Base
-public import Certificates.Certificate13622Base
 public import Certificates.Certificate8137
 public import Certificates.Certificate8138
 public import Certificates.Certificate8140
 public import Certificates.Certificate8141
-public import Certificates.Certificate8145
 public import Certificates.Certificate8146
 public import Certificates.Certificate8160
+public import Certificates.Certificate7014
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -238,7 +229,7 @@ theorem sporadicOnePairOPrime_of_open
     (hM7cl : MonsterSevenClasses CFSG.AGLEmbedding.Norton.MON5_7.dG
       CFSG.AGLEmbedding.Norton.MON5_7.zG) :
     ∀ name p, SporadicOnePair name p → SporadicOPrimeHolds name p := by
-  have hbr : SporadicBridges := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  have hbr : SporadicBridges := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hB3 : OPrimeCoreTrivialAt 3 CFSG.Blueprint.NativeSporadic.B :=
     BThreeFi23.oPrimeCoreTrivialAt_B_three_of_fi23 hBRc hBRd
   have hB5 : OPrimeCoreTrivialAt 5 CFSG.Blueprint.NativeSporadic.B :=
@@ -289,7 +280,7 @@ theorem b3SimpleSpor_of_open
     (hM7cl : MonsterSevenClasses CFSG.AGLEmbedding.Norton.MON5_7.dG
       CFSG.AGLEmbedding.Norton.MON5_7.zG)
     (hrest : ∀ name p, B3SporRestPair name p → B3SporPair name p) : B3SimpleSpor :=
-  b3SimpleSpor_of_parts CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  b3SimpleSpor_of_parts RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
     (sporadicOnePairOPrime_of_open hBRc hBRd hB5A hM3K hM5K hM7cl) sporadicP2Table_holds hrest
 
@@ -300,7 +291,7 @@ theorem input14_5Spor_of_open
     (hM7cl : MonsterSevenClasses CFSG.AGLEmbedding.Norton.MON5_7.dG
       CFSG.AGLEmbedding.Norton.MON5_7.zG)
     (hrest : ∀ name p, B3SporRestPair name p → B3SporPair name p) : Input14_5Spor :=
-  input14_5Spor_of_parts CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  input14_5Spor_of_parts RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
     (sporadicOnePairOPrime_of_open hBRc hBRd hB5A hM3K hM5K hM7cl) sporadicP2Table_holds hrest
 

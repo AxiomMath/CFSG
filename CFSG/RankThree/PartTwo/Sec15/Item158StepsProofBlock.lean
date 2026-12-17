@@ -10,6 +10,10 @@ public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.RankThree.PartTwo.NotationBlocks
 public import CFSG.RankThree.PartTwo.Sec13.Item13Models
 public import CFSG.RankThree.PartTwo.Sec14.Notation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -27,45 +31,15 @@ section Transport
 
 variable {G G' : Type*} [Group G] [Group G']
 
-theorem map_subgroupOf_of_coe_of_injective (f : G →* G') (hf : Function.Injective f)
-    {X : Subgroup G} {X' : Subgroup G'} (e : X ≃* X') (he : ∀ x : X, (e x : G') = f x)
-    (L : Subgroup G) : (L.subgroupOf X).map e.toMonoidHom = (L.map f).subgroupOf X' := by
-  ext y
-  rw [Subgroup.mem_map, Subgroup.mem_subgroupOf, Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨x, Subgroup.mem_subgroupOf.mp hx, (he x).symm⟩
-  · rintro ⟨g, hg, hgy⟩
-    refine ⟨e.symm y, Subgroup.mem_subgroupOf.mpr ?_, e.apply_symm_apply y⟩
-    have h1 : f (e.symm y : G) = (y : G') := by rw [← he, e.apply_symm_apply]
-    rw [hf (h1.trans hgy.symm)]
-    exact hg
-
-theorem blockQ_map_of_injective (f : G →* G') (hf : Function.Injective f) (L : Subgroup G) :
-    (blockQ L).map f = blockQ (L.map f) := by
-  have h := CFSG.pCore_map_iso 2 (L.equivMapOfInjective f hf)
-  simp only [blockQ, CFSG.Open.pCoreOf]
-  rw [← h, Subgroup.map_map, Subgroup.map_map]
-  rfl
-
 theorem blockU_map_of_injective (f : G →* G') (hf : Function.Injective f) (L : Subgroup G) :
     (blockU L).map f = blockU (L.map f) := by
-  rw [blockU, blockU, Subgroup.map_commutator, blockQ_map_of_injective f hf]
-
-theorem map_centralizer_le (f : G →* G') (K : Subgroup G) :
-    (Subgroup.centralizer (K : Set G)).map f ≤
-      Subgroup.centralizer ((K.map f : Subgroup G') : Set G') := by
-  rintro _ ⟨x, hx, rfl⟩
-  rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff] at hx
-  rw [Subgroup.mem_centralizer_iff]
-  rintro _ ⟨k, hk, rfl⟩
-  rw [← map_mul, ← map_mul, hx k hk]
+  rw [blockU, blockU, Subgroup.map_commutator, Quasithin.H13.Ch4.NoJ4.blockQ_map f hf]
 
 theorem blockZ_map_of_injective (f : G →* G') (hf : Function.Injective f) (L : Subgroup G) :
     (blockZ L).map f = blockZ (L.map f) := by
   apply le_antisymm
   · rw [blockZ, blockZ, ← blockU_map_of_injective f hf]
-    exact (Subgroup.map_inf_le _ _ f).trans (inf_le_inf_left _ (map_centralizer_le f L))
+    exact (Subgroup.map_inf_le _ _ f).trans (inf_le_inf_left _ (uPiece_map_centralizer_le f L))
   · intro y hy
     obtain ⟨hyU, hyC⟩ := Subgroup.mem_inf.mp hy
     rw [← blockU_map_of_injective f hf] at hyU
@@ -104,9 +78,9 @@ theorem isShort_map_of_injective [Finite G] [Finite G'] (f : G →* G') (hf : Fu
   · exact (isCharacteristicP_iff_generalizedFitting_eq_pCore _ 2).mp
       (isCharacteristicP_congr_mulEquiv e
         ((isCharacteristicP_iff_generalizedFitting_eq_pCore L 2).mpr h.generalizedFitting_eq))
-  · rw [← blockU_map_of_injective f hf, ← blockQ_map_of_injective f hf]
+  · rw [← blockU_map_of_injective f hf, ← Quasithin.H13.Ch4.NoJ4.blockQ_map f hf]
     exact (Subgroup.map_mono h.blockU_le_center).trans
-      ((Subgroup.map_inf_le _ _ f).trans (inf_le_inf_left _ (map_centralizer_le f _)))
+      ((Subgroup.map_inf_le _ _ f).trans (inf_le_inf_left _ (uPiece_map_centralizer_le f _)))
   · have e' := QuotientGroup.congr _ _ e (CFSG.pCore_map_iso 2 e)
     rcases h.quasisimple_or_prime with hq | hp
     · exact Or.inl (LocalCores.isQuasisimple_of_mulEquiv e' hq)
@@ -202,7 +176,7 @@ theorem isA6Z3Type_map_of_injective [Finite G] [Finite G'] (f : G →* G')
   · rw [ker_comp_symm, ← CFSG.pCore_map_iso 2 e,
       Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective,
       Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective, hcard]
-  · rw [← pRank_congr_mulEquiv Nat.prime_two.one_lt u, hr]
+  · rw [← ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv Nat.prime_two.one_lt u, hr]
 
 theorem isA7FourType_map_of_injective [Finite G] [Finite G'] (f : G →* G')
     (hf : Function.Injective f) {L : Subgroup G} (h : IsA7FourType L) :
@@ -212,7 +186,7 @@ theorem isA7FourType_map_of_injective [Finite G] [Finite G'] (f : G →* G')
   set e := L.equivMapOfInjective f hf
   refine ⟨⟨α.comp e.symm.toMonoidHom, hαs.comp e.symm.surjective, ?_⟩, ?_⟩
   · rw [ker_comp_symm, hαk, CFSG.pCore_map_iso]
-  · rw [← pRank_congr_mulEquiv Nat.prime_two.one_lt u, hr]
+  · rw [← ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv Nat.prime_two.one_lt u, hr]
 
 theorem isTypeScriptL_map_of_injective [Finite G] [Finite G'] (f : G →* G')
     (hf : Function.Injective f) {L : Subgroup G} (h : IsTypeScriptL L) :

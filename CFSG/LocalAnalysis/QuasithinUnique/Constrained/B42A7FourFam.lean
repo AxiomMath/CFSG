@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A57Dim
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A7FourTypes
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A7FourFamData
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -128,13 +130,6 @@ theorem fixV_conj_inf_eq_bot (C : Bridge.Alt57.Ctx G L m)
 set_option maxRecDepth 100000 in
 theorem swap01_conj_x5 : ∀ x ∈ x5, swap 0 1 * x * (swap 0 1)⁻¹ = x := by decide +kernel
 
-omit [Finite S] in
-theorem sign_eq_neg_one_of_not_mem {σ : Perm (Fin 7)} (h : σ ∉ alternatingGroup (Fin 7)) :
-    Perm.sign σ = -1 := by
-  rcases Int.units_eq_one_or (Perm.sign σ) with h' | h'
-  · exact absurd (Equiv.Perm.mem_alternatingGroup.2 h') h
-  · exact h'
-
 theorem typeB_false (C : Bridge.Alt57.Ctx G L 7) (hirr : XMod.IsIrrSec ↥L (⊥ : Subgroup S) ⊤)
     (hA : IsFFStarOffender G A) (ι : ↥L ≃* alternatingGroup (Fin 7)) (e : ↥G →* Perm (Fin 7))
     (hinj : Function.Injective e)
@@ -158,11 +153,11 @@ theorem typeB_false (C : Bridge.Alt57.Ctx G L 7) (hirr : XMod.IsIrrSec ↥L (⊥
     intro x hx
     simp only [x5, List.mem_cons, List.not_mem_nil, or_false] at hx
     rcases hx with rfl | rfl | rfl
-    · rw [conj_swap_mul_swap, s0, s1, s2, s3]
+    · rw [conj_mul_swap, s0, s1, s2, s3]
       exact h1
-    · rw [conj_swap_mul_swap, s0, s1, s4, s5]
+    · rw [conj_mul_swap, s0, s1, s4, s5]
       exact h2
-    · rw [conj_swap_mul_swap, s2, s3, s4, s5]
+    · rw [conj_mul_swap, s2, s3, s4, s5]
       exact h3
   have hswap01 := swap01_conj_x5
   obtain ⟨τ, hτ, hτX⟩ : ∃ τ ∈ alternatingGroup (Fin 7), ∀ x ∈ x5, τ * x * τ⁻¹ ∈ B := by

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Ring.Int.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -10,42 +14,11 @@ open Subgroup
 
 variable {G : Type*} [Group G]
 
-private theorem zpow_of_mul_self_eq_one {t : G} (ht : t * t = 1) (n : ℤ) :
-    (Even n → t ^ n = 1) ∧ (Odd n → t ^ n = t) := by
-  have ht2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ht
-  constructor
-  · rintro ⟨r, rfl⟩
-    rw [← two_mul, zpow_mul, ht2, one_zpow]
-  · rintro ⟨r, rfl⟩
-    rw [zpow_add_one, zpow_mul, ht2, one_zpow, one_mul]
-
-private theorem mem_zpowers_iff_eq_or_of_sq {t x : G} (ht : t * t = 1) :
-    x ∈ Subgroup.zpowers t ↔ x = 1 ∨ x = t := by
-  constructor
-  · intro hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    rcases Int.even_or_odd k with hk | hk
-    · exact Or.inl ((zpow_of_mul_self_eq_one ht k).1 hk)
-    · exact Or.inr ((zpow_of_mul_self_eq_one ht k).2 hk)
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers_iff.mpr ⟨1, by simp⟩
-
-private theorem commute_zpowers_right {x y z : G} (h : x * y = y * x)
-    (hz : z ∈ Subgroup.zpowers y) : x * z = z * x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-  exact (Commute.zpow_right (show Commute x y from h) k).eq
-
 private theorem mem_sup_of_le_normalizer {A B : Subgroup G}
     (h : B ≤ Subgroup.normalizer (A : Set G)) {x : G} :
     x ∈ A ⊔ B ↔ ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left A B h, Set.mem_mul]
   simp only [SetLike.mem_coe]
-
-private theorem le_normalizer_of_comm {A B : Subgroup G}
-    (h : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) : B ≤ Subgroup.normalizer (A : Set G) :=
-  le_trans (fun b hb => (Subgroup.mem_centralizer_iff).2 (fun a ha => h a ha b hb))
-    (Subgroup.centralizer_le_normalizer (A : Set G))
 
 private theorem mem_sup_zpowers_of_sq {s t w : G} (hs : s * s = 1) (ht : t * t = 1)
     (hab : s * t = t * s) :
@@ -57,7 +30,7 @@ private theorem mem_sup_zpowers_of_sq {s t w : G} (hs : s * s = 1) (ht : t * t =
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
     exact ((show Commute s t from hab).zpow_zpow i j).eq
   rw [mem_sup_of_le_normalizer (A := Subgroup.zpowers s) (B := Subgroup.zpowers t)
-    (le_normalizer_of_comm hcomm)]
+    (le_normalizer_of_elementwise_commute hcomm)]
   constructor
   · rintro ⟨y, hy, z, hz, rfl⟩
     rcases (mem_zpowers_iff_eq_or_of_sq hs).1 hy with rfl | rfl <;>
@@ -72,39 +45,11 @@ private theorem mem_sup_zpowers_of_sq {s t w : G} (hs : s * s = 1) (ht : t * t =
     · exact ⟨s, Subgroup.mem_zpowers_iff.mpr ⟨1, by simp⟩, t,
         Subgroup.mem_zpowers_iff.mpr ⟨1, by simp⟩, by rw [h]⟩
 
-private theorem commute_sup_of_comm {A B : Subgroup G}
-    (hA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
-    (hB : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x)
-    (hAB : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) :
-    ∀ x ∈ A ⊔ B, ∀ y ∈ A ⊔ B, x * y = y * x := by
-  have hnorm : B ≤ Subgroup.normalizer (A : Set G) := le_normalizer_of_comm hAB
-  intro x hx y hy
-  rw [mem_sup_of_le_normalizer hnorm] at hx hy
-  obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := hx
-  obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := hy
-  have h1 : b₁ * a₂ = a₂ * b₁ := (hAB a₂ ha₂ b₁ hb₁).symm
-  have h2 : a₁ * b₂ = b₂ * a₁ := hAB a₁ ha₁ b₂ hb₂
-  have h3 : a₁ * a₂ = a₂ * a₁ := hA a₁ ha₁ a₂ ha₂
-  have h4 : b₁ * b₂ = b₂ * b₁ := hB b₁ hb₁ b₂ hb₂
-  calc (a₁ * b₁) * (a₂ * b₂)
-      = a₁ * (b₁ * (a₂ * b₂)) := by group
-    _ = a₁ * ((b₁ * a₂) * b₂) := by group
-    _ = a₁ * ((a₂ * b₁) * b₂) := by rw [h1]
-    _ = a₁ * (a₂ * (b₁ * b₂)) := by group
-    _ = a₁ * (a₂ * (b₂ * b₁)) := by rw [h4]
-    _ = (a₁ * a₂) * (b₂ * b₁) := by group
-    _ = (a₂ * a₁) * (b₂ * b₁) := by rw [h3]
-    _ = a₂ * (a₁ * (b₂ * b₁)) := by group
-    _ = a₂ * ((a₁ * b₂) * b₁) := by group
-    _ = a₂ * ((b₂ * a₁) * b₁) := by rw [h2]
-    _ = a₂ * (b₂ * (a₁ * b₁)) := by group
-    _ = (a₂ * b₂) * (a₁ * b₁) := by group
-
 private theorem sq_sup_of_sq {A B : Subgroup G}
     (hA : ∀ x ∈ A, x * x = 1) (hB : ∀ x ∈ B, x * x = 1)
     (hAB : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) :
     ∀ x ∈ A ⊔ B, x * x = 1 := by
-  have hnorm : B ≤ Subgroup.normalizer (A : Set G) := le_normalizer_of_comm hAB
+  have hnorm : B ≤ Subgroup.normalizer (A : Set G) := le_normalizer_of_elementwise_commute hAB
   intro x hx
   rw [mem_sup_of_le_normalizer hnorm] at hx
   obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := hx
@@ -148,7 +93,7 @@ theorem exists_elemAbelian_eight [Finite G] {a v₁ v₂ : G} (ha : orderOf a = 
     exact ((show Commute v₁ v₂ from h12).zpow_zpow i j).eq
   have hVcomm : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := by
     intro x hx y hy
-    exact commute_sup_of_comm hV1comm hV2comm hV12comm x hx y hy
+    exact comm_sup_of_comm hV1comm hV2comm hV12comm x hx y hy
   have hV1sq : ∀ x ∈ Subgroup.zpowers v₁, x * x = 1 := by
     intro x hx
     rcases (mem_zpowers_iff_eq_or_of_sq hv1sq).1 hx with h1 | h1
@@ -164,12 +109,12 @@ theorem exists_elemAbelian_eight [Finite G] {a v₁ v₂ : G} (ha : orderOf a = 
     exact sq_sup_of_sq hV1sq hV2sq hV12comm x hx
   have hVa : ∀ v ∈ V, a * v = v * a := by
     intro v hv
-    rw [hVeq, mem_sup_of_le_normalizer (le_normalizer_of_comm hV12comm)] at hv
+    rw [hVeq, mem_sup_of_le_normalizer (le_normalizer_of_elementwise_commute hV12comm)] at hv
     obtain ⟨u, hu, w, hw, rfl⟩ := hv
     calc a * (u * w) = (a * u) * w := by rw [mul_assoc]
-      _ = (u * a) * w := by rw [commute_zpowers_right ha1 hu]
+      _ = (u * a) * w := by rw [RankThree.PartTwo.Sec11.Item1133Proof.commute_of_mem_zpowers ha1 hu]
       _ = u * (a * w) := by rw [mul_assoc]
-      _ = u * (w * a) := by rw [commute_zpowers_right ha2 hw]
+      _ = u * (w * a) := by rw [RankThree.PartTwo.Sec11.Item1133Proof.commute_of_mem_zpowers ha2 hw]
       _ = (u * w) * a := by rw [mul_assoc]
   have hVzpcomm : ∀ x ∈ V, ∀ y ∈ Subgroup.zpowers a, x * y = y * x := by
     intro x hx y hy
@@ -182,7 +127,7 @@ theorem exists_elemAbelian_eight [Finite G] {a v₁ v₂ : G} (ha : orderOf a = 
     exact ((Commute.refl a).zpow_zpow i j).eq
   have hPcomm : ∀ x ∈ P, ∀ y ∈ P, x * y = y * x := by
     intro x hx y hy
-    exact commute_sup_of_comm hVcomm hzpAcomm hVzpcomm x hx y hy
+    exact comm_sup_of_comm hVcomm hzpAcomm hVzpcomm x hx y hy
   have hzpAsq : ∀ x ∈ Subgroup.zpowers a, x * x = 1 := by
     intro x hx
     rcases (mem_zpowers_iff_eq_or_of_sq hasq).1 hx with h1 | h1
@@ -220,7 +165,7 @@ theorem exists_elemAbelian_eight [Finite G] {a v₁ v₂ : G} (ha : orderOf a = 
     rw [Subgroup.relIndex_eq_two_iff_exists_notMem_and']
     refine ⟨v₂, Subgroup.mem_sup_right (Subgroup.mem_zpowers_iff.mpr ⟨1, by simp⟩), hv₂V₁, ?_⟩
     intro b hb
-    rw [hVeq, mem_sup_of_le_normalizer (le_normalizer_of_comm hV12comm)] at hb
+    rw [hVeq, mem_sup_of_le_normalizer (le_normalizer_of_elementwise_commute hV12comm)] at hb
     obtain ⟨u, hu, w, hw, rfl⟩ := hb
     rcases (mem_zpowers_iff_eq_or_of_sq hv2sq).1 hw with hw1 | hw2
     · right
@@ -229,7 +174,7 @@ theorem exists_elemAbelian_eight [Finite G] {a v₁ v₂ : G} (ha : orderOf a = 
     · left
       rw [hw2]
       have hcalc : v₂ * (u * v₂) = u := by
-        rw [← mul_assoc, commute_zpowers_right h12.symm hu, mul_assoc, hv2sq, mul_one]
+        rw [← mul_assoc, RankThree.PartTwo.Sec11.Item1133Proof.commute_of_mem_zpowers h12.symm hu, mul_assoc, hv2sq, mul_one]
       simpa [hcalc] using hu
   have hVcard : Nat.card V = 4 := by
     have h := Subgroup.relIndex_mul_card (H := Subgroup.zpowers v₁) (K := V)
@@ -249,7 +194,7 @@ theorem exists_elemAbelian_eight [Finite G] {a v₁ v₂ : G} (ha : orderOf a = 
     by_cases hbV : b ∈ V
     · exact Or.inr hbV
     · left
-      rw [hPeq, mem_sup_of_le_normalizer (le_normalizer_of_comm hVzpcomm)] at hb
+      rw [hPeq, mem_sup_of_le_normalizer (le_normalizer_of_elementwise_commute hVzpcomm)] at hb
       obtain ⟨v, hv, w, hw, rfl⟩ := hb
       rcases (mem_zpowers_iff_eq_or_of_sq hasq).1 hw with hw1 | hw2
       · simp only [hw1, mul_one] at hbV

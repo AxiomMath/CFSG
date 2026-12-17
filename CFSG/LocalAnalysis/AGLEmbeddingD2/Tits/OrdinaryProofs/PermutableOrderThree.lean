@@ -1,23 +1,18 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
 namespace CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs
 
 variable {G : Type*} [Group G]
-
-theorem conj_mem_of_normal_subgroupOf {M D₀ : Subgroup G} (hD₀M : D₀ ≤ M)
-    (hD₀n : (D₀.subgroupOf M).Normal) {m x : G} (hm : m ∈ M) (hx : x ∈ D₀) :
-    m * x * m⁻¹ ∈ D₀ := by
-  have h := hD₀n.conj_mem (⟨x, hD₀M hx⟩ : M) (Subgroup.mem_subgroupOf.mpr hx) ⟨m, hm⟩
-  simpa [Subgroup.mem_subgroupOf] using h
-
-theorem pow_card_eq_one_of_mem [Finite G] {H : Subgroup G} {x : G} (hx : x ∈ H) :
-    x ^ Nat.card H = 1 := by
-  have h : (⟨x, hx⟩ : H) ^ Nat.card H = 1 := pow_card_eq_one'
-  simpa only [Subgroup.coe_pow, Subgroup.coe_one] using congrArg Subtype.val h
 
 theorem exists_mul_mem_of_mem_sup {M D₀ P₀ : Subgroup G} (hD₀M : D₀ ≤ M)
     (hD₀n : (D₀.subgroupOf M).Normal) (hP₀M : P₀ ≤ M) {n : G} (hn : n ∈ P₀ ⊔ D₀) :
@@ -26,14 +21,14 @@ theorem exists_mul_mem_of_mem_sup {M D₀ P₀ : Subgroup G} (hD₀M : D₀ ≤ 
     { carrier := {x | ∃ d ∈ D₀, ∃ p ∈ P₀, x = d * p}
       mul_mem' := by
         rintro _ _ ⟨d₁, hd₁, p₁, hp₁, rfl⟩ ⟨d₂, hd₂, p₂, hp₂, rfl⟩
-        refine ⟨d₁ * (p₁ * d₂ * p₁⁻¹), D₀.mul_mem hd₁ (conj_mem_of_normal_subgroupOf hD₀M hD₀n
+        refine ⟨d₁ * (p₁ * d₂ * p₁⁻¹), D₀.mul_mem hd₁ (RankThree.PartTwo.Sec15.Liebeck156.conj_mem_of_normal hD₀M hD₀n
           (hP₀M hp₁) hd₂), p₁ * p₂, P₀.mul_mem hp₁ hp₂, ?_⟩
         group
       one_mem' := ⟨1, D₀.one_mem, 1, P₀.one_mem, by group⟩
       inv_mem' := by
         rintro _ ⟨d, hd, p, hp, rfl⟩
         refine ⟨p⁻¹ * d⁻¹ * p * 1, ?_, p⁻¹, P₀.inv_mem hp, ?_⟩
-        · simpa using conj_mem_of_normal_subgroupOf hD₀M hD₀n (M.inv_mem (hP₀M hp))
+        · simpa using RankThree.PartTwo.Sec15.Liebeck156.conj_mem_of_normal hD₀M hD₀n (M.inv_mem (hP₀M hp))
             (D₀.inv_mem hd)
         · group }
   have hS : P₀ ⊔ D₀ ≤ S := by
@@ -55,7 +50,7 @@ theorem mem_of_pow_two_pow_eq_one_of_mem_sup {M D₀ P₀ : Subgroup G} [Finite 
   have : (D₀.subgroupOf (P₀ ⊔ D₀)).Normal := by
     refine ⟨fun x hx g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hx ⊢
-    simpa using conj_mem_of_normal_subgroupOf hD₀M hD₀n (hNM g.2) hx
+    simpa using RankThree.PartTwo.Sec15.Liebeck156.conj_mem_of_normal hD₀M hD₀n (hNM g.2) hx
   set x : ↥(P₀ ⊔ D₀) := ⟨d * p, hn⟩ with hxdef
   set y : ↥(P₀ ⊔ D₀) := ⟨p, (le_sup_left : P₀ ≤ P₀ ⊔ D₀) hp⟩ with hydef
   have hxk : x ^ 2 ^ k = 1 := Subtype.ext hk
@@ -67,7 +62,7 @@ theorem mem_of_pow_two_pow_eq_one_of_mem_sup {M D₀ P₀ : Subgroup G} [Finite 
     rw [hqdef, QuotientGroup.eq]
     have hmem : (x⁻¹ * y : ↥(P₀ ⊔ D₀)) ∈ D₀.subgroupOf (P₀ ⊔ D₀) := by
       rw [Subgroup.mem_subgroupOf]
-      have hc := conj_mem_of_normal_subgroupOf hD₀M hD₀n (M.inv_mem (hP₀M hp)) (D₀.inv_mem hd)
+      have hc := RankThree.PartTwo.Sec15.Liebeck156.conj_mem_of_normal hD₀M hD₀n (M.inv_mem (hP₀M hp)) (D₀.inv_mem hd)
       have heq : ((x⁻¹ * y : ↥(P₀ ⊔ D₀)) : G) = p⁻¹ * d⁻¹ * p⁻¹⁻¹ := by
         show (d * p)⁻¹ * p = p⁻¹ * d⁻¹ * p⁻¹⁻¹
         group
@@ -93,7 +88,7 @@ theorem normal_subgroupOf_sup {M D₀ P₀ : Subgroup G} (hD₀M : D₀ ≤ M)
   have hNM : P₀ ⊔ D₀ ≤ M := sup_le hP₀M hD₀M
   refine ⟨fun x hx g => ?_⟩
   rw [Subgroup.mem_subgroupOf] at hx ⊢
-  simpa using conj_mem_of_normal_subgroupOf hD₀M hD₀n (hNM g.2) hx
+  simpa using RankThree.PartTwo.Sec15.Liebeck156.conj_mem_of_normal hD₀M hD₀n (hNM g.2) hx
 
 theorem relIndex_sup_eq_three [Finite G] {M D₀ P₀ : Subgroup G} (hD₀M : D₀ ≤ M)
     (hD₀n : (D₀.subgroupOf M).Normal) (hP₀M : P₀ ≤ M) (hP₀ : Nat.card P₀ = 3)
@@ -110,8 +105,8 @@ theorem relIndex_sup_eq_three [Finite G] {M D₀ P₀ : Subgroup G} (hD₀M : D�
     have hxP : p⁻¹ * p' ∈ P₀ := P₀.mul_mem (P₀.inv_mem hp) hp'
     have h3 : (p⁻¹ * p') ^ 3 = 1 := by
       rw [← hP₀]
-      exact pow_card_eq_one_of_mem hxP
-    have hD : (p⁻¹ * p') ^ Nat.card D₀ = 1 := pow_card_eq_one_of_mem hx
+      exact GH74.GLS.Stage1.Thm3.Sec8.Basic.pow_card_of_mem hxP
+    have hD : (p⁻¹ * p') ^ Nat.card D₀ = 1 := GH74.GLS.Stage1.Thm3.Sec8.Basic.pow_card_of_mem hx
     have hone : orderOf (p⁻¹ * p') = 1 :=
       Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one h3)
         (orderOf_dvd_of_pow_eq_one hD)
@@ -127,7 +122,7 @@ theorem relIndex_sup_eq_three [Finite G] {M D₀ P₀ : Subgroup G} (hD₀M : D�
     rw [hap]
     have heq : p⁻¹ * (d * p) = p⁻¹ * d * p⁻¹⁻¹ := by group
     rw [heq]
-    exact conj_mem_of_normal_subgroupOf hD₀M hD₀n (M.inv_mem (hP₀M hp)) hd
+    exact RankThree.PartTwo.Sec15.Liebeck156.conj_mem_of_normal hD₀M hD₀n (M.inv_mem (hP₀M hp)) hd
 
 theorem card_sup_eq_three_mul [Finite G] {M D₀ P₀ : Subgroup G} (hD₀M : D₀ ≤ M)
     (hD₀n : (D₀.subgroupOf M).Normal) (hP₀M : P₀ ≤ M) (hP₀ : Nat.card P₀ = 3)
@@ -144,7 +139,7 @@ theorem inf_eq_bot_of_isPGroup_two_of_card_three [Finite G] {R P : Subgroup G}
   obtain ⟨k, hk⟩ := hR ⟨x, hxR⟩
   have hk' : x ^ 2 ^ k = 1 := congrArg Subtype.val hk
   have h3 : x ^ 3 = 1 := by
-    have h := pow_card_eq_one_of_mem (H := P) hxP
+    have h := GH74.GLS.Stage1.Thm3.Sec8.Basic.pow_card_of_mem (H := P) hxP
     rwa [hP] at h
   have hone : orderOf x = 1 :=
     Nat.eq_one_of_dvd_coprimes (Nat.Coprime.pow_left k (by norm_num))
@@ -191,7 +186,7 @@ theorem exists_normalizer_frattini [Finite G] {N D₀ D₂ : Subgroup G} (hD₀N
     simp
   have hKD : K ≤ D₀ := by
     intro z hz
-    have h := conj_mem_of_normal_subgroupOf hD₀N hD₀n hn (hD₂ ((hKmem z).mp hz))
+    have h := RankThree.PartTwo.Sec15.Liebeck156.conj_mem_of_normal hD₀N hD₀n hn (hD₂ ((hKmem z).mp hz))
     have e : n * (n⁻¹ * z * n) * n⁻¹ = z := by group
     rwa [e] at h
   have hKp : IsPGroup 2 K := hD₂p.map (MulAut.conj n).toMonoidHom
@@ -236,7 +231,7 @@ theorem exists_normalizer_frattini [Finite G] {N D₀ D₂ : Subgroup G} (hD₀N
   constructor
   · intro hh
     have hh0 : h ∈ D₀ := hD₂ hh
-    have hz0 : n * h * n⁻¹ ∈ D₀ := conj_mem_of_normal_subgroupOf hD₀N hD₀n hn hh0
+    have hz0 : n * h * n⁻¹ ∈ D₀ := RankThree.PartTwo.Sec15.Liebeck156.conj_mem_of_normal hD₀N hD₀n hn hh0
     have hzK : n * h * n⁻¹ ∈ K := (hKmem _).mpr (by
       have e : n⁻¹ * (n * h * n⁻¹) * n = h := by group
       rw [e]; exact hh)
@@ -244,11 +239,11 @@ theorem exists_normalizer_frattini [Finite G] {N D₀ D₂ : Subgroup G} (hD₀N
   · intro hu
     have hwN : n⁻¹ * (g : G) ∈ N := N.mul_mem (N.inv_mem hn) (hD₀N g.2)
     have hh0 : h ∈ D₀ := by
-      have h1 := conj_mem_of_normal_subgroupOf hD₀N hD₀n hwN (hD₂ hu)
+      have h1 := RankThree.PartTwo.Sec15.Liebeck156.conj_mem_of_normal hD₀N hD₀n hwN (hD₂ hu)
       have e : (n⁻¹ * (g : G)) * ((g : G)⁻¹ * (n * h * n⁻¹) * (g : G)) * (n⁻¹ * (g : G))⁻¹ = h := by
         group
       rwa [e] at h1
-    have hz0 : n * h * n⁻¹ ∈ D₀ := conj_mem_of_normal_subgroupOf hD₀N hD₀n hn hh0
+    have hz0 : n * h * n⁻¹ ∈ D₀ := RankThree.PartTwo.Sec15.Liebeck156.conj_mem_of_normal hD₀N hD₀n hn hh0
     have hzK := (hcore _ hz0).mp hu
     have h2 := (hKmem _).mp hzK
     have e : n⁻¹ * (n * h * n⁻¹) * n = h := by group
@@ -392,42 +387,16 @@ theorem not_three_dvd_card_inf_of_coprime [Finite G] {D₀ S : Subgroup G}
   have := Nat.Coprime.eq_one_of_dvd hcop h3
   omega
 
-theorem normal_subgroupOf_of_le_normalizer_set {Y D : Subgroup G}
-    (hY : Y ≤ Subgroup.normalizer (D : Set G)) : (D.subgroupOf Y).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  have hg : (g : G) ∈ Subgroup.normalizer (D : Set G) := hY g.2
-  rw [Subgroup.mem_set_normalizer_iff] at hg
-  rw [Subgroup.mem_subgroupOf] at hx ⊢
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-  exact (hg x).mp hx
-
-theorem le_normalizer_set_self (D : Subgroup G) : D ≤ Subgroup.normalizer (D : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro h
-  exact ⟨fun hh => D.mul_mem (D.mul_mem hx hh) (D.inv_mem hx),
-    fun hh => by simpa [mul_assoc] using D.mul_mem (D.mul_mem (D.inv_mem hx) hh) hx⟩
-
 theorem card_sup_eq_three_mul_of_normalizes [Finite G] {σ D₂ P : Subgroup G}
     (hσ : σ ≤ Subgroup.normalizer (D₂ : Set G)) (hP : P ≤ σ) (hP3 : Nat.card P = 3)
     (hD₂p : IsPGroup 2 D₂) :
     Nat.card (P ⊔ D₂ : Subgroup G) = 3 * Nat.card D₂ := by
   have hPN : P ⊔ D₂ ≤ Subgroup.normalizer (D₂ : Set G) :=
-    sup_le (hP.trans hσ) (le_normalizer_set_self D₂)
-  have h := card_sup_mul_card_inf (normal_subgroupOf_of_le_normalizer_set hPN)
+    sup_le (hP.trans hσ) (le_normalizer_self D₂)
+  have h := card_sup_mul_card_inf (Subgroup.normal_subgroupOf_of_le_normalizer hPN)
   rw [inf_comm, inf_eq_bot_of_isPGroup_two_of_card_three hD₂p hP3, Subgroup.card_bot, hP3]
     at h
   simpa using h
-
-theorem exists_le_card_three_of_three_dvd [Finite G] {S : Subgroup G} (h3 : 3 ∣ Nat.card S) :
-    ∃ P : Subgroup G, P ≤ S ∧ Nat.card P = 3 := by
-  obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := S) 3 (n := 1)
-    (by rw [pow_one]; exact h3)
-  refine ⟨K.map S.subtype, ?_, ?_⟩
-  · rintro x hx
-    obtain ⟨y, _, rfl⟩ := Subgroup.mem_map.mp hx
-    exact y.2
-  · rw [Subgroup.card_map_of_injective Subtype.val_injective, hK, pow_one]
 
 theorem exists_mem_omega [Finite G] {M D₀ P₀ D₂ : Subgroup G} (hD₀M : D₀ ≤ M)
     (hD₀n : (D₀.subgroupOf M).Normal) (hP₀M : P₀ ≤ M) (hP₀ : Nat.card P₀ = 3)
@@ -437,13 +406,13 @@ theorem exists_mem_omega [Finite G] {M D₀ P₀ D₂ : Subgroup G} (hD₀M : D�
       Nat.card Y = 3 * Nat.card D₂ := by
   have hσeq := card_sigmaOf_eq (M := M) hD₀M hD₀n hP₀M hP₀ hcop hD₂D₀ hD₂p hD₂i
   have h3 : 3 ∣ Nat.card (sigmaOf P₀ D₀ D₂) := ⟨_, hσeq⟩
-  obtain ⟨P, hPσ, hP3⟩ := exists_le_card_three_of_three_dvd h3
+  obtain ⟨P, hPσ, hP3⟩ := exists_card_three_of_dvd h3
   have hσN : sigmaOf P₀ D₀ D₂ ≤ Subgroup.normalizer (D₂ : Set G) := inf_le_left
   have hD₂σ : D₂ ≤ sigmaOf P₀ D₀ D₂ :=
-    le_inf (le_normalizer_set_self D₂) (hD₂D₀.trans le_sup_right)
+    le_inf (le_normalizer_self D₂) (hD₂D₀.trans le_sup_right)
   refine ⟨P ⊔ D₂, sup_le hPσ hD₂σ, le_sup_right, ?_, ?_⟩
-  · exact normal_subgroupOf_of_le_normalizer_set
-      (sup_le (hPσ.trans hσN) (le_normalizer_set_self D₂))
+  · exact Subgroup.normal_subgroupOf_of_le_normalizer
+      (sup_le (hPσ.trans hσN) (le_normalizer_self D₂))
   · exact card_sup_eq_three_mul_of_normalizes hσN hPσ hP3 hD₂p
 
 theorem inf_sup_eq_inf_of_isPGroup_two [Finite G] {M D₀ P₀ R : Subgroup G} (hD₀M : D₀ ≤ M)
@@ -552,11 +521,6 @@ theorem exists_conj_map_eq_of_card_three [Finite G] {σ P Q : Subgroup G} (hPσ 
     have := congrArg Subtype.val hzx
     simpa [MulAut.smul_def] using this
 
-theorem map_conj_eq_of_mem_normalizer {D : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (D : Set G)) :
-    Subgroup.map (MulAut.conj g).toMonoidHom D = D :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.mp hg
-
 theorem exists_conj_map_eq_of_mem_omega [Finite G] {M D₀ P₀ D₂ : Subgroup G} (hD₀M : D₀ ≤ M)
     (hD₀n : (D₀.subgroupOf M).Normal) (hP₀M : P₀ ≤ M) (hP₀ : Nat.card P₀ = 3)
     (hcop : Nat.Coprime 3 (Nat.card D₀)) (hD₂D₀ : D₂ ≤ D₀)
@@ -569,9 +533,9 @@ theorem exists_conj_map_eq_of_mem_omega [Finite G] {M D₀ P₀ D₂ : Subgroup 
     ∃ g ∈ sigmaOf P₀ D₀ D₂, Subgroup.map (MulAut.conj g).toMonoidHom Y' = Y := by
   have hσeq := card_sigmaOf_eq (M := M) hD₀M hD₀n hP₀M hP₀ hcop hD₂D₀ hD₂p hD₂i
   have hm := not_three_dvd_card_inf_of_coprime (S := sigmaOf P₀ D₀ D₂) hcop
-  obtain ⟨P, hPY, hP3⟩ := exists_le_card_three_of_three_dvd (S := Y) ⟨Nat.card ↥D₂, hYc⟩
+  obtain ⟨P, hPY, hP3⟩ := exists_card_three_of_dvd (X := Y) ⟨Nat.card ↥D₂, hYc⟩
   obtain ⟨P', hP'Y', hP'3⟩ :=
-    exists_le_card_three_of_three_dvd (S := Y') ⟨Nat.card ↥D₂, hY'c⟩
+    exists_card_three_of_dvd (X := Y') ⟨Nat.card ↥D₂, hY'c⟩
   have hYN : Y ≤ Subgroup.normalizer (D₂ : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hYD).mp hYn
   have hY'N : Y' ≤ Subgroup.normalizer (D₂ : Set G) :=
@@ -593,16 +557,8 @@ theorem exists_conj_map_eq_of_mem_omega [Finite G] {M D₀ P₀ D₂ : Subgroup 
   refine ⟨g, hgσ, ?_⟩
   have hgN : g ∈ Subgroup.normalizer (D₂ : Set G) :=
     (Subgroup.mem_inf.mp hgσ).1
-  have hDfix := map_conj_eq_of_mem_normalizer hgN
+  have hDfix := map_conj_eq_of_mem_normalizer' hgN
   rw [← hY'eq, ← hYeq, Subgroup.map_sup, hgP, hDfix]
-
-theorem mem_normalizer_set_inf {A B : Subgroup G} {r : G}
-    (hA : r ∈ Subgroup.normalizer (A : Set G)) (hB : r ∈ Subgroup.normalizer (B : Set G)) :
-    r ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_set_normalizer_iff] at hA hB ⊢
-  intro h
-  simp only [SetLike.mem_coe, Subgroup.mem_inf]
-  exact and_congr (hA h) (hB h)
 
 theorem map_conj_le_sigmaOf {P₀ D₀ D₂ Y : Subgroup G} {h : G}
     (hN : ∀ y ∈ P₀ ⊔ D₀, h * y * h⁻¹ ∈ P₀ ⊔ D₀)
@@ -620,7 +576,7 @@ theorem le_map_conj_of_mem_normalizer {D Y : Subgroup G} {h : G}
     D ≤ Subgroup.map (MulAut.conj h).toMonoidHom Y := by
   intro d hd
   have hmem : d ∈ Subgroup.map (MulAut.conj h).toMonoidHom D := by
-    rw [map_conj_eq_of_mem_normalizer hh]
+    rw [map_conj_eq_of_mem_normalizer' hh]
     exact hd
   obtain ⟨x, hx, hxd⟩ := Subgroup.mem_map.mp hmem
   exact Subgroup.mem_map.mpr ⟨x, hDY hx, hxd⟩
@@ -654,7 +610,7 @@ theorem not_two_dvd_index_D2_sigma [Finite G] {M D₀ P₀ D₂ : Subgroup G} (h
     ¬ 2 ∣ (D₂.subgroupOf (sigmaOf P₀ D₀ D₂)).index := by
   have hD₂σ : D₂ ≤ sigmaOf P₀ D₀ D₂ := by
     show D₂ ≤ Subgroup.normalizer (D₂ : Set G) ⊓ (P₀ ⊔ D₀)
-    exact le_inf (le_normalizer_set_self D₂) (hD₂D₀.trans le_sup_right)
+    exact le_inf (le_normalizer_self D₂) (hD₂D₀.trans le_sup_right)
   have hD₂S : D₂ ≤ sigmaOf P₀ D₀ D₂ ⊓ D₀ := le_inf hD₂σ hD₂D₀
   have hσc := card_sigmaOf_eq (M := M) hD₀M hD₀n hP₀M hP₀ hcop hD₂D₀ hD₂p hD₂i
   have hDpos : 0 < Nat.card ↥D₂ := Nat.card_pos
@@ -689,12 +645,6 @@ def omegaFam (P₀ D₀ D₂ : Subgroup G) : Set (Subgroup G) :=
   {Y | Y ≤ sigmaOf P₀ D₀ D₂ ∧ D₂ ≤ Y ∧ (D₂.subgroupOf Y).Normal ∧ Nat.card Y = 3 * Nat.card D₂}
 
 open scoped Pointwise in
-theorem conj_smul_eq_map (g : G) (Y : Subgroup G) :
-    (MulAut.conj g : MulAut G) • Y = Subgroup.map (MulAut.conj g).toMonoidHom Y := by
-  rw [Subgroup.pointwise_smul_def]
-  rfl
-
-open scoped Pointwise in
 theorem not_two_dvd_card_omegaFam [Finite G] {M D₀ P₀ D₂ : Subgroup G} (hD₀M : D₀ ≤ M)
     (hD₀n : (D₀.subgroupOf M).Normal) (hP₀M : P₀ ≤ M) (hP₀ : Nat.card P₀ = 3)
     (hcop : Nat.Coprime 3 (Nat.card D₀)) (hD₂D₀ : D₂ ≤ D₀)
@@ -714,7 +664,7 @@ theorem not_two_dvd_card_omegaFam [Finite G] {M D₀ P₀ D₂ : Subgroup G} (hD
     have hxD : (x : G) ∈ D₂ := Subgroup.mem_subgroupOf.mp hx
     show (MulAut.conj (x : G) : MulAut G) • Y₀ = Y₀
     rw [conj_smul_eq_map]
-    exact Subgroup.mem_normalizer_iff_map_conj_eq.mp (le_normalizer_set_self Y₀ (hD₂Y₀ hxD))
+    exact Subgroup.mem_normalizer_iff_map_conj_eq.mp (le_normalizer_self Y₀ (hD₂Y₀ hxD))
   have hsame : MulAction.orbit (sigmaOf P₀ D₀ D₂) Y₀ = omegaFam P₀ D₀ D₂ := by
     ext Y
     constructor
@@ -750,7 +700,7 @@ theorem le_normalizer_inf_of_normal {M D₀ R : Subgroup G} (hD₀M : D₀ ≤ M
   intro r hr
   have hM : M ≤ Subgroup.normalizer (D₀ : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hD₀M).mp hD₀n
-  exact mem_normalizer_set_inf (le_normalizer_set_self R hr) (hM (hRM hr))
+  exact mem_normalizer_inf_of_mem (le_normalizer_self R hr) (hM (hRM hr))
 
 theorem mem_omegaFam_map_conj {P₀ D₀ D₂ Y : Subgroup G} {h : G}
     (hN : ∀ y ∈ P₀ ⊔ D₀, h * y * h⁻¹ ∈ P₀ ⊔ D₀)
@@ -797,7 +747,7 @@ theorem exists_normalized_omega [Finite G] {M D₀ P₀ Rc : Subgroup G} (hD₀M
   have hfix := hRc.card_modEq_card_fixedPoints S
   have hmodd : ¬ 2 ∣ Nat.card S := hodd
   obtain ⟨Ys, hYs⟩ : (MulAction.fixedPoints Rc S).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro hE
     apply hmodd
     have h0 : Nat.card (MulAction.fixedPoints Rc S) = 0 := by rw [hE]; simp
@@ -825,7 +775,7 @@ theorem exists_permutable_order_three_of_normal [Finite G] {M D₀ P₀ Rc : Sub
   obtain ⟨Y, hYσ, hD₂Y, hYn, hYc, hRcN⟩ :=
     exists_normalized_omega hD₀M hD₀n hP₀M hP₀ hD₀cop hRcM hRc hNn hsyl
   have hYsub : Y ≤ P₀ ⊔ D₀ := hYσ.trans (show sigmaOf P₀ D₀ (Rc ⊓ D₀) ≤ P₀ ⊔ D₀ from inf_le_right)
-  obtain ⟨P₁, hP₁Y, hP₁3⟩ := exists_le_card_three_of_three_dvd (S := Y) ⟨_, hYc⟩
+  obtain ⟨P₁, hP₁Y, hP₁3⟩ := exists_card_three_of_dvd (X := Y) ⟨_, hYc⟩
   have hRY : Rc ⊓ Y = Rc ⊓ D₀ := by
     apply le_antisymm
     · calc Rc ⊓ Y ≤ Rc ⊓ (P₀ ⊔ D₀) := inf_le_inf le_rfl hYsub

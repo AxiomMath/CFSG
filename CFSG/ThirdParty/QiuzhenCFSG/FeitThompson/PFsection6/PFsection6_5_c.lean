@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection6.PFsection6_4
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection6.PFsection6_5_a
 import Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Frattini
 
 namespace CFSG
 end CFSG
@@ -77,7 +78,7 @@ theorem isMulCommutative_of_isPGroup_commutator_quotient_cyclic
     intro y _hy
     have hy' : y ∈ H ⊔ commutator Q := by simp [hHsup_comm]
     exact (sup_le_sup_left hcomm_le_Φ H) hy'
-  have hH_top : H = ⊤ := lemma_1_7_a (R := Q) (p := p) (H := H) hHsup_Φ
+  have hH_top : H = ⊤ := frattini_nongenerating_of_isPGroup (R := Q) (p := p) (H := H) hHsup_Φ
   have hQ_cyclic : IsCyclic Q := by
     exact (isCyclic_iff_exists_zpowers_eq_top).2 ⟨x, by simpa [H] using hH_top⟩
   let : IsCyclic Q := hQ_cyclic

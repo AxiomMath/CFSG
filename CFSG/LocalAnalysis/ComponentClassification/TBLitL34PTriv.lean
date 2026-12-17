@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitL34PFrame
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsOuter
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -105,7 +106,7 @@ theorem false_of_trivial {β γ : X} {K L : Subgroup X}
     have h1 := card_range_dvd_card_sl2 hLK e q (by rw [h20160]; norm_num)
     have h2 := card_sl2_dvd hLK (CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card F hodd)
       e q hqker
-    rw [h20160, card_sl2] at h1 h2
+    rw [h20160, card_SL_two_D4] at h1 h2
     exact false_of_dvd_of_dvd hodd h1 (by simpa using h2)
 
 end CFSG.ComponentClassification.TBLit.L34P

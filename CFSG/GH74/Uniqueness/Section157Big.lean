@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.Section157R0
 public import CFSG.GH74.Uniqueness.Section15Aux2
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -12,18 +13,6 @@ open Subgroup
 variable {X : Type} [Group X] [Finite X]
 
 namespace Sec157
-
-omit [Finite X] in
-theorem conj_mem_sup {A B : Subgroup X} {d : X} (hA : ∀ x ∈ A, d * x * d⁻¹ ∈ A)
-    (hB : ∀ x ∈ B, d * x * d⁻¹ ∈ B) {x : X} (hx : x ∈ A ⊔ B) : d * x * d⁻¹ ∈ A ⊔ B := by
-  have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj d).toMonoidHom := by
-    refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-    · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      exact mem_sup_left (hA a ha)
-    · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      exact mem_sup_right (hB b hb)
-  have := hle hx
-  rwa [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
 
 end Sec157
 
@@ -70,7 +59,7 @@ theorem false_of_ne (C : Conf156 M n L D K J Mo V R₁ u) {R₀ : Subgroup X}
   have hR₀V : R₀ ≤ V := hR.le_R₁.trans C.R₁_le
   have huV : u ∈ V := C.R₁_le C.u_mem_R₁
   have hindex : (R₁.subgroupOf V).index = 2 ^ n := by
-    have h := Sec157.card_mul_index_subgroupOf C.R₁_le
+    have h := tf_card_mul_index C.R₁_le
     rw [C.card_R₁, hcardV] at h
     have e : 2 ^ (3 * n + 1) = 2 ^ (2 * n + 1) * 2 ^ n := by
       rw [← pow_add]
@@ -139,7 +128,7 @@ theorem false_of_ne (C : Conf156 M n L D K J Mo V R₁ u) {R₀ : Subgroup X}
     rw [card_sup_of_normal (fun d hd x hx => F.D_conj_K (F.J_le_D hd) hx) hKJ, C.card_J, mul_comm]
   have hDcomm : ∀ a ∈ D, ∀ b ∈ D, a * b * a⁻¹ * b⁻¹ ∈ K :=
     comm_mem_of_cyclic_quotient (sup_le hKD F.J_le_D) le_sup_left
-      (fun d hd x hx => Sec157.conj_mem_sup (fun y hy => F.D_conj_K hd hy)
+      (fun d hd x hx => Quasithin.U31521.conj_mem_sup_aux (fun y hy => F.D_conj_K hd hy)
         (fun y hy => F.D_conj_J hd hy) hx)
       (fun d hd x hx => F.D_conj_K hd hx) hcardKJ F.out_cyclic
   have huK : u ∉ K := fun h => C.u_ne (F.eq_one_of_mem_K_J h C.u_mem_J)

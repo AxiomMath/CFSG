@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA4ULift
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA4
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAU4SplitThree
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -64,7 +65,7 @@ theorem KD264Y1KerU4_holds : KD264Y1KerU4 := by
   let e := CFSG.QuasithinUnique.SQTK.typeTwistedAGroupEquivStatedProj 3 q hd1
   apply kerConcl_of_equiv e E
   apply kerConcl_PSU4 hU hdiv hζ eSL hF
-  · exact isElemAbelian_map e hE
+  · exact isElemAbelian_three_map e hE
   · rw [Subgroup.card_map_of_injective e.injective, hc]
 
 end CFSG.LocalAnalysis.GLTheoremA.KD264Lie

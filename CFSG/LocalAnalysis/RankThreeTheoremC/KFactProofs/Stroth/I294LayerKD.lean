@@ -5,26 +5,13 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294Out
 public import CFSG.HardMathSupport.Dickson.KD.CharP
 public import CFSG.GH74.GLS.Stage2.Local.GHSchLie
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.Models
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3
 
 open CFSG CFSG.Open Subgroup
-
-private theorem glaPComponent_ne_bot_of {G : Type*} [Group G] {p : ℕ} {X K : Subgroup G}
-    (h : GLAPComponent p X K) : K ≠ ⊥ := by
-  intro hK
-  have h3 := h.2.2.1
-  subst hK
-  have hbot : ((⊥ : Subgroup G).subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) = ⊥ := by
-    rw [Subgroup.bot_subgroupOf, Subgroup.map_bot]
-  rw [hbot] at h3
-  obtain ⟨-, hsimple⟩ := h3.2.2
-  have := hsimple.toNontrivial
-  have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) := Quot.Subsingleton
-  exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
 
 private theorem coprime_ker_subtype_aux {G : Type*} [Group G] (p : ℕ) (L : Subgroup G)
     (A : Subgroup ↥L) : Nat.Coprime p (Nat.card ↥(A ⊓ L.subtype.ker)) := by
@@ -85,7 +72,7 @@ theorem glaPLayer_centralizer_eq_bot_of_charP {p : ℕ} (hp : p.Prime) (hp2 : p 
     have h2 : MulAut.conjNormal (H := L) (l : Y) = MulAut.conjNormal (H := L) y := by
       rw [MulAut.conjNormal_val]
       exact hl
-    have h3 : (l : Y) = y := i294_conjNormal_injective hC h2
+    have h3 : (l : Y) = y := EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective hC h2
     rw [← h3]
     exact l.2
   have hJL : ∀ J : Subgroup Y, GLAPComponent p (Subgroup.centralizer ({w} : Set Y)) J → J ≤ L := by
@@ -139,7 +126,7 @@ theorem glaPLayer_centralizer_eq_bot_of_charP {p : ℕ} (hp : p.Prime) (hp2 : p 
         GLAPLayer p (Subgroup.centralizer ({e w'} : Set (TauCeti.CFSGIndex.lie d).Group)) :=
       le_sSup hJ₂
     rw [hK, le_bot_iff] at hle
-    exact glaPComponent_ne_bot_of hJ₂ hle
+    exact GLTheoremA.cq_glaPComponent_ne_bot hJ₂ hle
   refine eq_bot_iff.2 (sSup_le fun J hJ => ?_)
   exact (hmain J hJ).elim
 

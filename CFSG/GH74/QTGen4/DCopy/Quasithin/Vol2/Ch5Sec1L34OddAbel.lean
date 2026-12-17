@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1L34OddAbel
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34Inputs517Odd
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34InputsOddAb
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34Lem516
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -62,7 +64,7 @@ theorem stmt5_1_17_abelian_of_F4 (hI : L2OddInnerFact) (hF : L2TorusFact)
     have hloc : IsTwoLocal
         (Subgroup.normalizer ((quasithinOmegaOneCenter T ⊓ V : Subgroup G) : Set G)) :=
       ⟨_, s.Z₁_ne_bot, hA.isPGroup_V₁, rfl⟩
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hHM' : H ≤ M' := ((le_sup_left.trans hH₁).trans hH₁N).trans hle
     rw [← (s.hyp.isUniqueM_F4 h5114).2 M' ⟨hM', hHM'⟩]
     exact hle
@@ -84,7 +86,7 @@ theorem stmt5_1_17_abelian_of_F4 (hI : L2OddInnerFact) (hF : L2TorusFact)
     have := hS2.isNilpotent
     infer_instance
 
-  have hfac := coprime_le_commutator_sup_inf_centralizer hDS hSsolv hcop
+  have hfac := S126Cop.le_comm_sup_inf hDS hSsolv hcop
   have hidem := coprime_commutator_commutator_eq hDS hcop
 
   have hCS : S ⊓ Subgroup.centralizer (D : Set G) ≤ S₂ := by
@@ -97,7 +99,7 @@ theorem stmt5_1_17_abelian_of_F4 (hI : L2OddInnerFact) (hF : L2TorusFact)
         omega
       · exact h0
     have hβ : β ⟨d, hDI hdD⟩ ≠ 1 := fun h1 =>
-      hd1' (eq_one_of_odd_orderOf_of_mem hS2 ((hβk ⟨d, hDI hdD⟩).mp h1) (hodd d hdD))
+      hd1' (eq_one_of_odd_of_mem hS2 ((hβk ⟨d, hDI hdD⟩).mp h1) (hodd d hdD))
     have hβodd : Odd (orderOf (β ⟨d, hDI hdD⟩)) := Odd.of_dvd_nat (hodd d hdD) (by
       have := orderOf_map_dvd β ⟨d, hDI hdD⟩
       rwa [Subgroup.orderOf_mk] at this)
@@ -119,7 +121,7 @@ theorem stmt5_1_17_abelian_of_F4 (hI : L2OddInnerFact) (hF : L2TorusFact)
         ofAdd_zero]
     exact (hφk ⟨c, hcS⟩).mp h1
 
-  have hST : S ≤ T := hSO.trans (pCoreOf_two_le_of_isSylowTwoOf hA.sylow_LT)
+  have hST : S ≤ T := hSO.trans (F53Push.pCoreOf_le_of_sylow hA.sylow_LT)
   have hDC : D ≤ centralizerModO2 (oTwoUpper H) := s.D_le_centralizer
   have hMC := normalizer_le_normalizer_centralizerModO2 (oTwoUpper H)
   have hSDS : ⁅S, D⁆ ≤ S := (Subgroup.le_normalizer_iff_commutator_le_left).mp hDS
@@ -159,7 +161,7 @@ theorem stmt5_1_17_abelian_of_F4 (hI : L2OddInnerFact) (hF : L2TorusFact)
     (le_pCoreOf_of_le_normalizer 2
       ((pCoreOf_le 2 _).trans (centralizerModO2_le_normalizer (oTwoUpper H))) hMP
       (pCoreOf_isPGroup 2 _)).trans
-      (pCoreOf_two_le_of_isSylowTwoOf (hh.isSylowTwoOf s.hyp.T_le_Mp))
+      (F53Push.pCoreOf_le_of_sylow (hh.isSylowTwoOf s.hyp.T_le_Mp))
   have hPQ : pCoreOf 2 (centralizerModO2 (oTwoUpper H)) ≤ pCoreOf 2 H₁ :=
     le_pCoreOf_of_le_normalizer 2 (hPT.trans hTH₁) (hH₁M.trans hMP) (pCoreOf_isPGroup 2 _)
   have hUQ : U ≤ pCoreOf 2 H₁ :=

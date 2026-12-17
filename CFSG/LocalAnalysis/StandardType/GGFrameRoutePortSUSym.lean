@@ -4,6 +4,8 @@ public import CFSG.Assembly.GL83LieDefs
 public import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortRankSym
 import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortSUSymTorus
 import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortSUSymGens
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -116,7 +118,7 @@ theorem rank3SymGens_largeEvenProjSU_six {K : Type} [Field K] [Finite K] (hK : N
     (hZ : Subgroup.center (LargeEvenProj (LargeEvenSUGroup (Fin 6) K 2)) = ⊥) :
     Rank3SymGens (LargeEvenProj (LargeEvenSUGroup (Fin 6) K 2)) 3 := by
   obtain ⟨ω, hω1⟩ := exists_unit_ne_one hK
-  have hω3 : ω ^ 3 = 1 := unit_cube hK ω
+  have hω3 : ω ^ 3 = 1 := unit_pow_three hK ω
   have hωord : orderOf ω = 3 := orderOf_eq_prime hω3 hω1
   refine ⟨e hK ω, e_pow hK hω3,
     e_commute hK ω, ?_, ?_, ?_, ?_, ?_⟩

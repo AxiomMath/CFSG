@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.BRowExtra
 public import CFSG.Monster.B.Cbar.LocalStructure
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.General
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,24 +11,10 @@ namespace CFSG.EvenSporadicStandard.Solomon78
 
 open Subgroup CFSG.Monster.B
 
-theorem xbar_mul_self : xbar * xbar = 1 := by
-  rw [← pow_two, ← orderOf_xbar]
-  exact pow_orderOf_eq_one xbar
-
 theorem commutator_mem_center_aux {E : Type*} [Group E] (h : commutator E = center E) (a b : E) :
     a * b * a⁻¹ * b⁻¹ ∈ center E := by
   rw [← h, _root_.commutator_def]
   exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-
-theorem ebar_comm_xbar {q : Cbar} (hq : q ∈ Ebar) : q * xbar = xbar * q := by
-  have hx : xbar ∈ (Subgroup.center Ebar).map Ebar.subtype := by
-    rw [map_center_Ebar]
-    exact Subgroup.mem_zpowers xbar
-  obtain ⟨z, hz, hzx⟩ := hx
-  have h := congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨q, hq⟩)
-  rw [← hzx]
-  change q * (z : Cbar) = (z : Cbar) * q
-  simpa using h
 
 theorem ebar_center {q : Cbar} (hq : q ∈ Ebar) (h : ∀ y ∈ Ebar, q * y = y * q) :
     q = 1 ∨ q = xbar := by
@@ -70,7 +57,7 @@ theorem eq_of_commute_ebar_centralizer {w g : Cbar}
   have hgJ : g ∈ Jbar := by
     rw [← centralizer_xbar]
     exact Subgroup.mem_centralizer_singleton_iff.2 hgx
-  refine eq_of_normalizes_centralizer_extraspecial Ebar xbar_mul_self ?_
+  refine eq_of_normalizes_centralizer_extraspecial Ebar CFSG.Monster.B.xbar_mul_self ?_
     (fun q hq => ebar_comm_xbar hq) (fun q hq h => ebar_center hq h)
     (fun a ha b hb => ebar_comm ha hb) hw hw2 (fun c hc => ebar_centralizer hc) ?_ hgx hgT
   · intro h

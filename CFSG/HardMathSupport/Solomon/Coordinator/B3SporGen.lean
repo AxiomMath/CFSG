@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporDefs
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Reduction
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeSporadicRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -21,7 +22,7 @@ theorem exists_conj_of_pow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hcen : Subg
     (hout : Nat.card (Outer S) ≤ 2) (β : MulAut S) (hβ : β ^ p = 1) :
     ∃ s : S, MulAut.conj s = β ∧ s ^ p = 1 := by
   have hψ : Function.Injective (MulAut.conj : S →* MulAut S) :=
-    conj_injective_of_center_eq_bot hcen
+    conj_injective_of_center_bot hcen
   let q : MulAut S →* Outer S := QuotientGroup.mk' (inner S)
   have hqker : ∀ y : MulAut S, q y = 1 ↔ y ∈ innerAut S := fun y =>
     QuotientGroup.eq_one_iff y
@@ -92,7 +93,7 @@ theorem b3SporPair_of_oPrimeCoreTrivial {name : TauCeti.SporadicName} {p : ℕ} 
   intro S _ _ hs hnc he β hβ
   have := hs
   have : Fact p.Prime := ⟨hp⟩
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hnc
+  have hcen : Subgroup.center S = ⊥ := b3Lie_center_eq_bot hnc
   have hout : Nat.card (Outer S) ≤ 2 := hOut S hs hnc name he
   obtain ⟨s, rfl, hsp⟩ := exists_conj_of_pow hp hp2 hcen hout β hβ
   by_cases hs1 : s = 1

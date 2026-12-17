@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankOneAlt
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankOneDecide
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankOneOuter
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -13,15 +14,6 @@ namespace CFSG.ProperTwoGeneratedCore.Lemma37
 open CFSG.Open CFSG.ProperTwoGeneratedCore.Assembly
 open CFSG.ComponentClassification CFSG.ComponentClassification.OuterAutomorphisms
 open Equiv
-
-theorem perm_eq_one_of_forall_conj {τ : Perm (Fin 5)}
-    (hτ : ∀ a : alternatingGroup (Fin 5), τ * (a : Perm (Fin 5)) * τ⁻¹ = a) : τ = 1 := by
-  apply (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 5 (by norm_num)
-    (by norm_num)).1
-  rw [map_one]
-  ext a
-  rw [MulAut.conjNormal_apply, hτ a]
-  rfl
 
 variable {G : Type} [Group G] [Finite G] {S : Sylow 2 G} {H : Subgroup G} {z : G}
   {J : Subgroup (EscapingQuotient z)}

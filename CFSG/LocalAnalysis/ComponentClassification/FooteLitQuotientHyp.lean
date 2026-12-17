@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitQuotientChain
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,20 +17,14 @@ section General
 variable {X : Type} [Group X] [Finite X] {N : Subgroup X} [N.Normal]
 
 omit [Finite X] in
-theorem not_two_dvd_card_ker_mk'_of_odd (hN : Odd (Nat.card N)) :
-    ¬ 2 ∣ Nat.card (QuotientGroup.mk' N).ker := by
-  rw [QuotientGroup.ker_mk']
-  exact fun h => (Nat.not_even_iff_odd.mpr hN) (even_iff_two_dvd.mpr h)
-
-omit [Finite X] in
 theorem map_centralizer_mk'_of_odd (hN : Odd (Nat.card N)) {x : X} (hx : orderOf x = 2) :
     (centralizer ({x} : Set X)).map (QuotientGroup.mk' N) =
       centralizer ({QuotientGroup.mk' N x} : Set (X ⧸ N)) := by
   have h := GSThmB.OddQuot.map_inf_centralizer (QuotientGroup.mk' N) (Y := ⊤)
-    (isPGroup_zpowers_of_orderOf hx) (by rw [normalizer_eq_top]; exact le_top)
+    (isPGroup_zpowers_of_orderOf_two hx) (by rw [normalizer_eq_top]; exact le_top)
     (GSThmB.OddQuot.not_two_dvd_card_ker_domRestrict _ (not_two_dvd_card_ker_mk'_of_odd hN) ⊤)
   rw [top_inf_eq, map_top_of_surjective _ (QuotientGroup.mk'_surjective N), top_inf_eq,
-    centralizer_zpowers_eq, MonoidHom.map_zpowers, centralizer_zpowers_eq] at h
+    centralizer_zpowers', MonoidHom.map_zpowers, centralizer_zpowers'] at h
   exact h
 
 theorem exists_involution_mem_zpowers_of_map (hN : Odd (Nat.card N)) {d : X} {cq : X ⧸ N}
@@ -107,7 +104,7 @@ theorem footeCoreAt_quotient (hN : Odd (Nat.card N)) (h : FooteCoreAt X) :
   · left
     obtain ⟨eZ⟩ := GSThmB.OddQuot.nonempty_quotient_fusionZStar_equiv φ hker Y
     rw [hYmap] at eZ
-    exact ⟨p, f, hp, hp2, hf, LieType.CurtisTits.lieModel_of_mulEquiv eZ hL⟩
+    exact ⟨p, f, hp, hp2, hf, Blueprint.LieModel.of_mulEquiv eZ hL⟩
   · right
     have haC : b ∈ centralizer ({a} : Set X) := mem_centralizer_singleton_iff.mpr hab.symm
     have hOa : (oddCoreOfCentralizer a).map φ = oddCoreOfCentralizer (φ a) := by
@@ -121,10 +118,10 @@ theorem footeCoreAt_quotient (hN : Odd (Nat.card N)) (h : FooteCoreAt X) :
     have hX0 : (oddCoreOfCentralizer a ⊓ centralizer ({b} : Set X)).map φ =
         oddCoreOfCentralizer (φ a) ⊓ centralizer ({φ b} : Set (X ⧸ N)) := by
       have h1 := GSThmB.OddQuot.map_inf_centralizer φ (Y := oddCoreOfCentralizer a)
-        (isPGroup_zpowers_of_orderOf hb)
+        (isPGroup_zpowers_of_orderOf_two hb)
         ((zpowers_le).mpr (mem_normalizer_oddCoreOfCentralizer haC))
         (GSThmB.OddQuot.not_two_dvd_card_ker_domRestrict φ hker _)
-      rw [centralizer_zpowers_eq, MonoidHom.map_zpowers, centralizer_zpowers_eq, hOa] at h1
+      rw [centralizer_zpowers', MonoidHom.map_zpowers, centralizer_zpowers', hOa] at h1
       exact h1
     have h1 := map_mono (f := φ) hcomm
     rw [map_commutator, map_commutator, hX0, hYmap, hOb] at h1

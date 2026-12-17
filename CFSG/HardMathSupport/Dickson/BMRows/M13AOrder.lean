@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Dickson.BMRows.RowsM
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431SporAux.ThirteenGmat
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431SporAux.ThirteenGraphMonster
 public import CFSG.Sporadic.Bridge.MonsterModelsGriess
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Monster.Tri.GmatF1Type
 
 public section
 
@@ -87,7 +89,7 @@ theorem card_centralizer_xE_le (φ : Gmat ≃* MGriess) :
       obtain ⟨-, -, -, -, -, h17⟩ := hBz _ h
       apply h17
       show 17 ∣ Nat.card (Subgroup.centralizer ({φ tGmat} : Set MGriess))
-      rw [CFSG.HardMathSupport.Timmesfeld.SporadicBalance.card_centralizer_mulEquiv_apply φ tGmat,
+      rw [card_centralizer_equiv φ tGmat,
         CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterFiveGmat.natCard_centralizer_tGmat]
       norm_num [monsterBabyOrder]
   have hx : orderOf (φ (gw thirteenX)) = 13 := by
@@ -108,12 +110,12 @@ theorem card_centralizer_xE_le (φ : Gmat ≃* MGriess) :
       simpa using this
     exact haconj.trans hc
   obtain ⟨c, D⟩ := thirteenGraphData_of_existence ha hA hgraph
-  obtain ⟨hj2, -, -, hj1x, -, -, -, -, hj1, -, -, -⟩ := thirteen_a_facts
+  obtain ⟨hj2, -, -, hj1x, -, -, -, -, hj1, -, -, -⟩ := Certificates.certificate16959
   have key := card_centralizer_le_of_graph D hx hA1 (u := φ (gw j1W))
     (by rw [← map_mul, hj2, map_one])
     (fun h1 => hj1 (φ.injective (by rw [h1, map_one])))
     (by rw [← map_mul, ← map_mul, hj1x])
-  rwa [CFSG.HardMathSupport.Timmesfeld.SporadicBalance.card_centralizer_mulEquiv_apply φ] at key
+  rwa [card_centralizer_equiv φ] at key
 
 theorem card_centralizer_conj_xE_le (φ : Gmat ≃* MGriess) {s m : Gmat} {k : ℕ} (hk : k % 13 ≠ 0)
     (h : m * s * m⁻¹ = gw thirteenX ^ k) :
@@ -125,7 +127,7 @@ theorem card_centralizer_conj_xE_le (φ : Gmat ≃* MGriess) {s m : Gmat} {k : �
     have := orderOf_dvd_of_pow_eq_one h1
     rw [orderOf_xE] at this
     exact hk (Nat.mod_eq_zero_of_dvd this)
-  rw [← CFSG.HardMathSupport.Timmesfeld.SporadicBalance.card_centralizer_conj_eq m, h,
+  rw [← natCard_centralizer_conj m, h,
     CFSG.HardMathSupport.Timmesfeld.SporadicBalance.centralizer_pow_eq_of_prime orderOf_xE hk1]
   exact card_centralizer_xE_le φ
 
@@ -155,7 +157,7 @@ theorem acompOK_M_thirteen :
   let e : CFSG.Monster.Existence.MGriess ≃* Carrier .M := e₀
   have φ := CFSG.YGroups.Y443.griessEquivGmat CFSG.YGroups.Y443.Gmat_eq_AutO_of_stroth
   let eG : Gmat ≃* Carrier .M := φ.symm.trans e
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have : Finite (Carrier .M) := Finite.of_equiv Gmat eG.toEquiv
   intro k hk
   have hs : orderOf (eG.symm k) = 13 := by

@@ -67,10 +67,6 @@ theorem mem_scalars_of_slConjugation_mem {P : GL (Fin 4) K} {s : SpecialLinearGr
   rw [h]
   exact hs
 
-theorem X1_eq_smul (l : K) : X1 l = l • X1 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [X1]
-
 end SL4
 
 theorem rowOHom_neg_one {k : Type} [Field k] {m : ℕ} {δ : kˣ}
@@ -213,7 +209,7 @@ theorem rowO_x_alternative (hK2 : ringChar K ≠ 2) {x : G} (hx : x ∈ normaliz
       exact mul_self_eq_one_iff.mp this
     have htP : (t' : Matrix (Fin 4) (Fin 4) K) * (P : Matrix (Fin 4) (Fin 4) K) =
         (P : Matrix (Fin 4) (Fin 4) K) * X1 l := by
-      rw [X1_eq_smul l, Matrix.mul_smul, ← hP, Matrix.smul_mul, smul_smul, mul_inv_cancel₀ hl0,
+      rw [GSThmB.Catalog7L4.X1_eq_smul l, Matrix.mul_smul, ← hP, Matrix.smul_mul, smul_smul, mul_inv_cancel₀ hl0,
         one_smul]
     set θ' := θ.comp (CatalogueBHigherLinearAction.slConjugation 4 K P).toMonoidHom with hθ'
     set t := CatalogueBHigherLinearAction.slConjugation 4 K P⁻¹ t' with htdef

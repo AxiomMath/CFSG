@@ -6,6 +6,7 @@ import CFSG.GroupTheory.OrderBelowSixtySolvable
 import CFSG.LocalAnalysis.GLTheoremA.Basic
 import CFSG.RankThree.PartTwo.Sec21.FF84A8
 import CFSG.Quasithin.SteinbergCBAlternatingAut
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -33,31 +34,13 @@ private theorem exph_fin_card_centA_le_centPerm {n : ℕ} (σ : Equiv.Perm (Fin 
         (z : Equiv.Perm (Fin n))) hxy
     exact Subtype.ext (Subtype.ext h1)
 
-private theorem exph_fin_card_cent_perm_eight_five (g : Equiv.Perm (Fin 8))
-    (hc : g.cycleType = {5}) :
-    Nat.card (Subgroup.centralizer ({g} : Set (Equiv.Perm (Fin 8)))) = 30 := by
-  rw [Equiv.Perm.nat_card_centralizer, hc]
-  decide
-
-private theorem exph_fin_card_cent_perm_eight_seven (g : Equiv.Perm (Fin 8))
-    (hc : g.cycleType = {7}) :
-    Nat.card (Subgroup.centralizer ({g} : Set (Equiv.Perm (Fin 8)))) = 7 := by
-  rw [Equiv.Perm.nat_card_centralizer, hc]
-  decide
-
-private theorem exph_fin_card_cent_perm_eight_three_three (g : Equiv.Perm (Fin 8))
-    (hc : g.cycleType = {3, 3}) :
-    Nat.card (Subgroup.centralizer ({g} : Set (Equiv.Perm (Fin 8)))) = 36 := by
-  rw [Equiv.Perm.nat_card_centralizer, hc]
-  decide
-
 private theorem exph_fin_card_cent_perm_eight_lt_sixty (g : Equiv.Perm (Fin 8))
     (hc : g.cycleType = {5} ∨ g.cycleType = {7} ∨ g.cycleType = {3, 3}) :
     Nat.card (Subgroup.centralizer ({g} : Set (Equiv.Perm (Fin 8)))) < 60 := by
   rcases hc with h | h | h
-  · rw [exph_fin_card_cent_perm_eight_five g h]; norm_num
-  · rw [exph_fin_card_cent_perm_eight_seven g h]; norm_num
-  · rw [exph_fin_card_cent_perm_eight_three_three g h]; norm_num
+  · rw [a8_cent5 g h]; norm_num
+  · rw [a8_cent7 g h]; norm_num
+  · rw [a8_cent33 g h]; norm_num
 
 private theorem exph_fin_cycleType_eq_five_of_orderOf_eq_five (σ : Equiv.Perm (Fin 8))
     (h : orderOf σ = 5) : σ.cycleType = {5} := by
@@ -84,15 +67,6 @@ private theorem exph_fin_cycleType_eq_seven_of_orderOf_eq_seven (σ : Equiv.Perm
   have hn0 : n = 0 := by omega
   rw [hn, hn0]
   simp
-
-private theorem exph_fin_card_mulAut_alt_five :
-    Nat.card (MulAut (alternatingGroup (Fin 5))) = 120 := by
-  have hbij : Function.Bijective (CFSG.Quasithin.SteinbergCB.conjPerm 5) :=
-    ⟨CFSG.Quasithin.SteinbergCB.conjPerm_injective (by norm_num),
-      CFSG.Quasithin.SteinbergCB.conjPerm_surjective (Or.inl rfl)⟩
-  rw [← Nat.card_congr (MulEquiv.ofBijective (CFSG.Quasithin.SteinbergCB.conjPerm 5) hbij).toEquiv,
-    Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  norm_num
 
 theorem exc_A8_centralizer_solvable (σ : Equiv.Perm (Fin 8)) (hσ : σ ∈ alternatingGroup (Fin 8))
     (h : orderOf σ = 5 ∨ orderOf σ = 7 ∨ (orderOf σ = 3 ∧ σ.cycleType = {3, 3})) :
@@ -180,7 +154,7 @@ theorem exc_A8_three_cycle_perfect (σ : Equiv.Perm (Fin 8)) (hσ : σ ∈ alter
     (hperf : ⁅J, J⁆ = J) : Nat.card J = 1 ∨ Nat.card J = 60 := by
   classical
   have hσ3 : σ.IsThreeCycle := by
-    rw [← card_support_eq_three_iff, ← Equiv.Perm.sum_cycleType, h3]
+    rw [← card_supportFinset_eq_three_iff, ← Equiv.Perm.sum_cycleType, h3]
     simp
   have ha8c : CFSG.LocalAnalysis.GLTheoremA.CatB.a8c.IsThreeCycle := by
     have h := Equiv.Perm.isThreeCycle_swap_mul_swap_same
@@ -220,7 +194,7 @@ theorem exc_A5_aut_elementaryAbelian_card_le (p : ℕ) (hp : p.Prime) (hp2 : p �
   have hE : CFSG.Open.IsElemAbelian p H :=
     ⟨⟨⟨fun (x y : ↥H) => Subtype.ext (hcomm (x : MulAut (alternatingGroup (Fin 5))) x.2
       (y : MulAut (alternatingGroup (Fin 5))) y.2)⟩⟩, hexp⟩
-  obtain ⟨k, hk⟩ := CFSG.LocalAnalysis.GLTheoremA.exists_card_eq_pow_of_isElemAbelian hp hE
+  obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hE
   rw [hk]
   have hdvd : p ^ k ∣ 120 := by
     have h := Subgroup.card_subgroup_dvd_card H

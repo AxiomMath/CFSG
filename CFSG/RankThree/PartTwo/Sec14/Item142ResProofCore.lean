@@ -13,6 +13,12 @@ import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartOne.S15K.AutLayer
 import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
 public import CFSG.RankThree.PartTwo.Sec14.Item142ResProofPGL
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_10
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,15 +29,6 @@ open CFSG.RankThree.PartTwo.Sec4
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem le_normalizer_sup_of {A H K : Subgroup G} (hH : A ≤ Subgroup.normalizer (H : Set G))
-    (hK : A ≤ Subgroup.normalizer (K : Set G)) :
-    A ≤ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  intro a ha
-  have e₁ := Subgroup.mem_normalizer_iff_map_conj_eq.mp (hH ha)
-  have e₂ := Subgroup.mem_normalizer_iff_map_conj_eq.mp (hK ha)
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup, e₁, e₂]
-
 theorem thetaQuotMulAut_eq_one_of_commute {L : Subgroup G} {g : G}
     (hgN : g ∈ Subgroup.normalizer (L : Set G)) (hg : ∀ l ∈ L, l * g = g * l) :
     thetaQuotMulAut L (L.normalizerMonoidHom ⟨g, hgN⟩) = 1 := by
@@ -41,46 +38,7 @@ theorem thetaQuotMulAut_eq_one_of_commute {L : Subgroup G} {g : G}
     rw [thetaQuotMulAut_mk, MulAut.one_apply]
     congr 1
     apply Subtype.ext
-    rw [normalizerMonoidHom_apply_coe, ← hg l l.2, mul_inv_cancel_right]
-
-theorem thetaQuotMulAut_of_mem {L : Subgroup G} {l : G} (hl : l ∈ L) :
-    thetaQuotMulAut L (L.normalizerMonoidHom ⟨l, Subgroup.le_normalizer hl⟩) =
-      MulAut.conj (QuotientGroup.mk' (aschbacherSolvableCore 3 L) ⟨l, hl⟩) := by
-  ext v
-  induction v using QuotientGroup.induction_on with
-  | H m =>
-    rw [thetaQuotMulAut_mk, MulAut.conj_apply, QuotientGroup.mk'_apply,
-      ← QuotientGroup.mk_mul, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul]
-    congr 1
-
-theorem mem_thetaQuotCentralizer_iff' {L : Subgroup G} {g : G} :
-    g ∈ thetaQuotCentralizer L ↔ ∃ hg : g ∈ Subgroup.normalizer (L : Set G),
-      thetaQuotMulAut L (L.normalizerMonoidHom ⟨g, hg⟩) = 1 := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, hy⟩
-  · rintro ⟨hg, h1⟩
-    exact ⟨⟨g, hg⟩, h1, rfl⟩
-
-theorem normalizer_le_normalizer_thetaQuotCentralizer (L : Subgroup G) :
-    Subgroup.normalizer (L : Set G) ≤
-      Subgroup.normalizer ((thetaQuotCentralizer L : Subgroup G) : Set G) := by
-  have key : ∀ g' (hg' : g' ∈ Subgroup.normalizer (L : Set G)) k,
-      k ∈ thetaQuotCentralizer L → g' * k * g'⁻¹ ∈ thetaQuotCentralizer L := by
-    intro g' hg' k hk
-    obtain ⟨hkN, hk1⟩ := mem_thetaQuotCentralizer_iff'.mp hk
-    have hm : g' * k * g'⁻¹ ∈ Subgroup.normalizer (L : Set G) :=
-      mul_mem (mul_mem hg' hkN) (inv_mem hg')
-    refine mem_thetaQuotCentralizer_iff'.mpr ⟨hm, ?_⟩
-    have e : (⟨g' * k * g'⁻¹, hm⟩ : Subgroup.normalizer (L : Set G)) =
-        ⟨g', hg'⟩ * ⟨k, hkN⟩ * (⟨g', hg'⟩ : Subgroup.normalizer (L : Set G))⁻¹ := rfl
-    rw [e, map_mul, map_mul, map_inv, map_mul, map_mul, map_inv, hk1, mul_one, mul_inv_cancel]
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  refine ⟨key g hg k, fun hk => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hk
-  simpa [mul_assoc] using this
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, ← hg l l.2, mul_inv_cancel_right]
 
 theorem not_mem_sup_of_inducesTypeOn_three {L : Subgroup G} {c d x : G}
     (hLθ : L ∈ thetaComponentsAt 3 c) (hLc : L ≤ Subgroup.centralizer ({c} : Set G))
@@ -222,7 +180,7 @@ theorem step142PGLCore_of (hInn : KS142InndiagNormal) (hKer : Step142PGLKer) :
   have hdb1 : db ≠ 1 := by
     intro h1
     have h2 := CFSG.RankThree.injOn_mk_of_isPGroup Nat.prime_three
-      (Sec16.Proof1613Inv.isPGroup_zpowers_three hd'3) (Subgroup.mem_zpowers _)
+      (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hd'3) (Subgroup.mem_zpowers _)
       (Subgroup.one_mem _) (by rw [map_one]; exact h1)
     exact hd1 (congrArg Subtype.val h2)
   obtain ⟨sd, hsd, hsde⟩ := Subgroup.mem_map.mp (ψ db).2
@@ -240,7 +198,7 @@ theorem step142PGLCore_of (hInn : KS142InndiagNormal) (hKer : Step142PGLKer) :
     rw [hdb, QuotientGroup.mk'_apply, thetaQuotMulAut_mk]
     congr 1
     apply Subtype.ext
-    rw [normalizerMonoidHom_apply_coe, hcomm x hxA d hdA, mul_inv_cancel_right]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hcomm x hxA d hdA, mul_inv_cancel_right]
   have hysd : y * sd * y⁻¹ * sd⁻¹ ∈ StatedScalars (Fin 3) K := by
     have h1 := hact db
     rw [hfix, ← hsde] at h1
@@ -287,7 +245,7 @@ theorem step142PGLCore_of (hInn : KS142InndiagNormal) (hKer : Step142PGLKer) :
   have hAY : A ≤ Subgroup.normalizer (Y : Set G) :=
     le_normalizer_inf_centralizer hAE.1.1 hQ.prop.2.2 hB.1
   set Z := ⁅Y, A⁆ with hZ
-  have hZY : Z ≤ Y := CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing Y A hAY
+  have hZY : Z ≤ Y := commutator_le_of_normalized Y A hAY
   have hZ3 : ¬ 3 ∣ Nat.card Z := fun h3 => hY3 (h3.trans (Subgroup.card_dvd_of_le hZY))
   have hAZ : A ≤ Subgroup.normalizer (Z : Set G) :=
     CFSG.SignalizerFunctor.Helpers.normalized_commutator_normalized A Y hAY
@@ -380,14 +338,14 @@ theorem step142PGLCore_of (hInn : KS142InndiagNormal) (hKer : Step142PGLKer) :
     fun g hg => (hCB g).mpr ⟨hLc hg.1, hg.2⟩
   have hCBN : Subgroup.centralizer (B : Set G) ≤
       Subgroup.normalizer ((L ⊓ Subgroup.centralizer ({d} : Set G) : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf (hCBc.trans hCcN) (hCBd.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hCBc.trans hCcN) (hCBd.trans Subgroup.le_normalizer)
   have hR₀O : R₀ ≤ pPrimeCoreOf 3 (Subgroup.centralizer (B : Set G)) :=
     le_pPrimeCoreOf_of_signalFix hdN hW'3 hW'N hBC hCBN hR₀le hR₀W
   set R := pPrimeCoreOf 3 (Subgroup.centralizer (B : Set G)) with hR
   set O := pPrimeCoreOf 3 (Subgroup.centralizer ({c} : Set G)) with hO
   have hOB : O ⊓ Subgroup.centralizer (B : Set G) ≤ R := by
     refine le_pPrimeCoreOf inf_le_right
-      (Late.le_normalizer_inf (hCBc.trans (le_normalizer_pPrimeCoreOf 3 _))
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hCBc.trans (le_normalizer_pPrimeCoreOf 3 _))
         Subgroup.le_normalizer) ?_
     exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
       (coprime_card_pPrimeCoreOf 3 _)
@@ -416,11 +374,11 @@ theorem step142PGLCore_of (hInn : KS142InndiagNormal) (hKer : Step142PGLKer) :
   have hAc : A ≤ Subgroup.centralizer ({c} : Set G) := hD.A_le_centralizer
   have hAO : A ≤ Subgroup.normalizer (O : Set G) := hAc.trans (le_normalizer_pPrimeCoreOf 3 _)
   have hAV : A ≤ Subgroup.normalizer (V : Set G) :=
-    Late.le_normalizer_inf
-      (le_normalizer_sup_of (le_normalizer_sup_of hAZ (hAB.trans (le_normalizer_pPrimeCoreOf 3 _)))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf
+      (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAZ (hAB.trans (le_normalizer_pPrimeCoreOf 3 _)))
         hAO)
-      (le_normalizer_sup_of (Late.le_normalizer_inf (hAc.trans Subgroup.le_normalizer)
-        (hAN.trans (normalizer_le_normalizer_thetaQuotCentralizer L))) hAO)
+      (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hAc.trans Subgroup.le_normalizer)
+        (hAN.trans (Sec13.RonanStep131b.s1gen_normalizer_le_quot L))) hAO)
   have hVO : V ≤ O := hKer G A c L h hPGL V inf_le_right hV3 hAV
   intro z hz
   obtain ⟨u, hzu⟩ := hinner z hz

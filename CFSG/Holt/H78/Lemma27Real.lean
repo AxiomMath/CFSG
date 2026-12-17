@@ -4,6 +4,7 @@ public import CFSG.Holt.H78.Data
 import CFSG.Holt.H78.Conjugacy
 import CFSG.Holt.H78.SEModelFive
 public import CFSG.Holt.H78.Dihedral
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -15,16 +16,6 @@ open scoped Pointwise
 section Dihedral
 
 variable {X : Type*} [Group X]
-
-theorem conj_eq_inv_of_mem_zpowers_mul {τ ξ z : X} (hτ : τ * τ = 1) (hξ : ξ * ξ = 1)
-    (hz : z ∈ Subgroup.zpowers (τ * ξ)) : τ * z * τ⁻¹ = z⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  have hτi : τ⁻¹ = τ := inv_eq_of_mul_eq_one_right hτ
-  have hξi : ξ⁻¹ = ξ := inv_eq_of_mul_eq_one_right hξ
-  have h1 : MulAut.conj τ (τ * ξ) = (τ * ξ)⁻¹ := by
-    rw [MulAut.conj_apply, mul_inv_rev, hτi, hξi, ← mul_assoc, hτ, one_mul]
-  calc τ * (τ * ξ) ^ k * τ⁻¹ = MulAut.conj τ ((τ * ξ) ^ k) := rfl
-    _ = ((τ * ξ) ^ k)⁻¹ := by rw [map_zpow, h1, inv_zpow]
 
 theorem mem_zpowers_or_mul_mem_zpowers_of_mem_closure {τ ξ g : X} (hτ : τ * τ = 1)
     (hξ : ξ * ξ = 1) (hg : g ∈ Subgroup.closure {τ, ξ}) :

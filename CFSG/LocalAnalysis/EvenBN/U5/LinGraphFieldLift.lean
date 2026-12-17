@@ -46,7 +46,7 @@ theorem radicals_map_of_injOn {M Λ : Type*} [Group M] [Group Λ] (π : M →* �
   have e₂ : (R₂.subgroupOf R).map (π.comp R.subtype) = R₂.map π := by
     rw [← Subgroup.map_map, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hR.le₂]
   have hR' : Radicals (⊤ : Subgroup R) (R₁.subgroupOf R) (R₂.subgroupOf R) q := by
-    apply LinCase.radicals_of_map R.subtype_injective
+    apply LinCase.linrq_of_map R.subtype_injective
     rw [hRtop, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
       inf_eq_left.2 hR.le₁, inf_eq_left.2 hR.le₂]
     exact hR

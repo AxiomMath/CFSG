@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.KLR.RootKernel
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -14,18 +16,13 @@ variable {L : Type} [Field L] [CharP L 2] {a : ℕ}
 
 section Perm
 
-theorem eq_one_of_mul_self_eq_one_charTwo {ε : L} (hε : ε * ε = 1) : ε = 1 := by
-  have h2 : (2 : L) = 0 := CharTwo.two_eq_zero
-  have hsq : (ε - 1) ^ 2 = 0 := by linear_combination hε + (1 - ε) * h2
-  exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 hsq)
-
 theorem canonicalRep_conj_pinnedX (v : WeylGroup ReeTag.F4.tag)
     {γ : Fin ReeTag.F4.tag.rank → ℤ} (hγ : IsRoot ReeTag.F4.tag γ) (c : L) :
     canonicalRep (coxeterSystem ReeTag.F4.tag) L v * pinnedX ReeTag.F4.tag L γ c *
         (canonicalRep (coxeterSystem ReeTag.F4.tag) L v)⁻¹ =
       pinnedX ReeTag.F4.tag L (v • γ) c := by
   obtain ⟨ε, hε, h⟩ := exists_canonicalRep_mul_pinnedX_mul_inv L v hγ
-  rw [h c, eq_one_of_mul_self_eq_one_charTwo hε, one_mul]
+  rw [h c, PartTwo.Census.eq_one_of_mul_self_eq_one hε, one_mul]
 
 @[expose] def PermAct (g : ModGL ReeTag.F4.tag L) (v : WeylGroup ReeTag.F4.tag) : Prop :=
   ∀ γ, IsRoot ReeTag.F4.tag γ → ∀ c : L,

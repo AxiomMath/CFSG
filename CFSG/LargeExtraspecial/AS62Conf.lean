@@ -4,6 +4,10 @@ public import CFSG.LargeExtraspecial.AS35EFiveOne
 public import CFSG.LargeExtraspecial.AS62O4
 public import CFSG.LargeExtraspecial.AS35DSixFour
 public import CFSG.LargeExtraspecial.AS35DSixThreeC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_9
 
 public section
 
@@ -25,16 +29,6 @@ structure ConfHyp (S : Setting G) (H : Subgroup G) : Prop where
   hH : S.IsHStar H
 
 omit [Finite G] in
-theorem commute_of_mem_closure {s : Set G} (hs : ∀ a ∈ s, ∀ b ∈ s, a * b = b * a) {x y : G}
-    (hx : x ∈ closure s) (hy : y ∈ closure s) : x * y = y * x := by
-  have h1 : closure s ≤ centralizer s :=
-    (closure_le _).mpr fun a ha => mem_centralizer_iff.mpr fun b hb => hs b hb a ha
-  have h2 : closure s ≤ centralizer ({x} : Set G) :=
-    (closure_le _).mpr fun b hb => mem_centralizer_singleton_iff.mpr
-      ((mem_centralizer_iff.mp (h1 hx)) b hb)
-  exact (mem_centralizer_singleton_iff.mp (h2 hy)).symm
-
-omit [Finite G] in
 theorem commute_of_forall_mem_closure {s : Set G} {h : G} (hs : ∀ a ∈ s, h * a = a * h) {x : G}
     (hx : x ∈ closure s) : h * x = x * h := by
   have h1 : closure s ≤ centralizer ({h} : Set G) :=
@@ -46,12 +40,6 @@ theorem rhoL_mul' (S : Setting G) {x y : G} (hx : x ∈ S.M) (hy : y ∈ S.M) :
   unfold Setting.rhoL
   rw [show (⟨x * y, mul_mem hx hy⟩ : S.M) = ⟨x, hx⟩ * ⟨y, hy⟩ from rfl, map_mul]
   rfl
-
-omit [Finite G] in
-theorem zConj_mul_self (S : Setting G) {H : Subgroup G} {p : G} (hp : p ∈ S.zConj H) :
-    p * p = 1 := by
-  obtain ⟨k, -, rfl⟩ := hp
-  exact S.mul_self_of_isConj (isConj_iff.mpr ⟨k, rfl⟩)
 
 theorem rhoL_eq_one_iff (S : Setting G) {x : G} (hx : x ∈ S.M) : S.rhoL hx = 1 ↔ x ∈ S.QG := by
   rw [← S.ρ_eq_one_iff ⟨x, hx⟩]
@@ -86,7 +74,7 @@ theorem commute_zConj (hc : ConfHyp S H) {a b : G} (ha : a ∈ S.zConj H)
 
 theorem commute_V (hc : ConfHyp S H) {x y : G} (hx : x ∈ closure (S.zConj H))
     (hy : y ∈ closure (S.zConj H)) : x * y = y * x :=
-  commute_of_mem_closure (fun _ ha _ hb => hc.commute_zConj ha hb) hx hy
+  commute_of_mem_closure_of_pairwise (fun _ ha _ hb => hc.commute_zConj ha hb) hx hy
 
 theorem card_V (hc : ConfHyp S H) : Nat.card (closure (S.zConj H)) = 16 := by
   obtain ⟨⟨_, _, -, -, hV, -⟩, hC⟩ := hc.isAFive
@@ -203,7 +191,7 @@ theorem exists_QG_conj (hc : ConfHyp S H) {p p' : G} (hp : p ∈ S.zConj H) (hpz
       _ = S.z := by rw [h'', mul_assoc, ← S.z_comm_QG hq]; group
   have hcard : O.ncard = 4 := by
     have h1 := Setting.card_eq_relIndex_mul S.QG (centralizer ({p} : Set G))
-    rw [Setting.relIndex_centralizer_eq_ncard, ← hO, hc.card_QG, hc.card_cqx hp hpz] at h1
+    rw [relIndex_centralizer_eq_ncard, ← hO, hc.card_QG, hc.card_cqx hp hpz] at h1
     omega
   have hΩz : (S.zConj H \ {S.z}).ncard = 4 := by
     rw [Set.ncard_sdiff (Set.singleton_subset_iff.mpr (self_mem_conjIn _ _)), hc.ncard_zConj,
@@ -322,10 +310,6 @@ theorem ker_σ (hc : ConfHyp S H) : L.σ.ker = (closure (S.zConj H)).subgroupOf 
 
 end Label
 
-theorem card_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  rfl
-
 namespace ConfHyp
 
 variable {S : Setting G} {H : Subgroup G}
@@ -359,13 +343,13 @@ theorem card_H (hc : ConfHyp S H) : Nat.card H = 960 := by
   obtain ⟨p, hp, hpz⟩ := Set.exists_ne_of_one_lt_ncard (by rw [hc.ncard_zConj]; norm_num) S.z
   obtain ⟨L, -⟩ := hc.exists_label hp hpz
   have h1 := Subgroup.card_ker_mul_card_range L.σ
-  rw [L.ker_σ hc, L.range_σ hc.isAFive, card_alternatingGroup_five,
+  rw [L.ker_σ hc, L.range_σ hc.isAFive, card_alternatingGroup_fin_five,
     Nat.card_congr (subgroupOfEquivOfLe hc.V_le).toEquiv, hc.card_V] at h1
   omega
 
 theorem card_inf_M (hc : ConfHyp S H) : Nat.card ↥(H ⊓ S.M) = 192 := by
   have h1 := Setting.card_eq_relIndex_mul H S.M
-  rw [Setting.relIndex_centralizer_eq_ncard] at h1
+  rw [relIndex_centralizer_eq_ncard] at h1
   change Nat.card H = (S.zConj H).ncard * _ at h1
   rw [hc.ncard_zConj, hc.card_H] at h1
   omega

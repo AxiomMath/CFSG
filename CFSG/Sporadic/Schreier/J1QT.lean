@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Schreier.J1Centralizer
 public import CFSG.Sporadic.Schreier.MathieuOddCoreTransport
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,7 +16,7 @@ open CFSG.Blueprint
     Subgroup.centralizer ({t} : Set NativeSporadic.J1) ≃*
       centralizerIn j1P (j1PermEquiv t : Equiv.Perm (Fin 3080)) :=
   ((MulEquiv.subgroupMap j1PermEquiv _).trans
-    (MulEquiv.subgroupCongr (map_centralizer_equiv j1PermEquiv t))).trans
+    (MulEquiv.subgroupCongr (map_centralizer_singleton_eq j1PermEquiv t))).trans
     ((Subgroup.equivMapOfInjective _ j1P.subtype j1P.subtype_injective).trans
       (MulEquiv.subgroupCongr (map_centralizer_subtype j1P (j1PermEquiv t))))
 

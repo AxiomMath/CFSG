@@ -20,18 +20,10 @@ open CertificateChecks.KernelSpor.J3BetaA5 (natArr_get hkey_inj_of idxTH_of memT
 
 local notation "⟪" x "⟫" => tabT (unpack 315 9 x)
 
-theorem treeImg_eq (pg : Array Table) (par lab : Array ℕ) (m : ℕ) :
-    treeImg pg par lab m = (List.range' 1 (m - 1)).foldl
-      (fun r j => r.push (compT 6 r[par[j]!]! pg[lab[j]!]!)) #[idT 6] := by
-  unfold treeImg
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size, Nat.div_one,
-    Nat.add_sub_cancel, List.forIn_pure_yield_eq_foldl, bind_pure]
-  rfl
-
 theorem permOK_of_pK {x : Table} (h : pK x = true) :
     CFSG.Sporadic.SmallOddCore.permOK 6 x = true := by
   unfold CFSG.Sporadic.SmallOddCore.permOK CFSG.Monster.B.Co2.Native.isInvA
-  rw [CFSG.KC.Misc.RuInv.P.invCand_eq_foldl, allLt_iff']
+  rw [CFSG.KC.YModel.Sem.invCand_eq_foldl, allLt_iff']
   intro i hi
   unfold pK invL6 at h
   rw [List.all_eq_true] at h
@@ -57,11 +49,6 @@ theorem base : szOK 315 9 = true ∧ S16J2.cK J2Cn.idK = true ∧
   simpa only [bAnd_iff] using base_ok
 
 theorem hcnt : B24601R.cnt = 1080 := Nat.eq_of_beq_eq_true base.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem hidc : canonK 315 9 (mask 9) (315 * 9) (pidn 315 9) = true := base.2.1
-
-theorem hid : idT 315 = ⟪pidn 315 9⟫ := by
-  rw [idT_tabT, idK_sound base.2.2.1]
 
 theorem hbc : canonK 315 9 (mask 9) (315 * 9) (J2BetaT.F 7) = true := base.2.2.2.1
 
@@ -227,7 +214,7 @@ theorem eq6_self (x : Table) : eq6 x x = true := by
 theorem ker_eq {k : ℕ} (hk : k < 1080) :
     (tblEq 315 LK[k]! (idT 315) || tblEq 315 LK[k]! (j2BetaTbl 7) ||
       tblEq 315 LK[k]! (compT 315 (j2BetaTbl 7) (j2BetaTbl 7))) = kerK (B24601R.T k) := by
-  rw [LK_get hk, hid, beta_tab (by norm_num), compT_unpack hbc hbc, tblEq_unpack (hT hk) hidc,
+  rw [LK_get hk, CertificateChecks.KernelSpor.J2Loc.hid, beta_tab (by norm_num), compT_unpack hbc hbc, tblEq_unpack (hT hk) CertificateChecks.KernelSpor.J2Loc.hidc,
     tblEq_unpack (hT hk) hbc, tblEq_unpack (hT hk) (canonK_pcomp hbc hbc)]
   rfl
 

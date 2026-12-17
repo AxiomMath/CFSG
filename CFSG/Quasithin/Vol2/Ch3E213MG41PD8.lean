@@ -1,49 +1,15 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MG41PD6
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
 namespace CFSG.Quasithin.Ch3E213M.G41.Big
 
 open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
-
-theorem mul_zpow_pair {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (j : ℤ) : a * (a * b) ^ j = (a * b) ^ (-j) * a := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have h1 : a * (a * b) * a⁻¹ = (a * b)⁻¹ := by
-    rw [ha', mul_inv_rev, ha', hb', ← mul_assoc, ha, one_mul]
-  have h2 : a * (a * b) ^ j * a⁻¹ = (a * b) ^ (-j) := by
-    have := map_zpow (MulAut.conj a) (a * b) j
-    simp only [MulAut.conj_apply] at this
-    rw [this, h1, zpow_neg, inv_zpow]
-  calc a * (a * b) ^ j = a * (a * b) ^ j * a⁻¹ * a := by group
-    _ = (a * b) ^ (-j) * a := by rw [h2]
-
-theorem mem_closure_pair {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    {g : G} (hg : g ∈ Subgroup.closure {a, b}) :
-    ∃ j : ℤ, g = (a * b) ^ j ∨ g = (a * b) ^ j * a := by
-  have key := mul_zpow_pair ha hb
-  induction hg using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | rfl
-    · exact ⟨0, Or.inr (by rw [zpow_zero, one_mul])⟩
-    · refine ⟨-1, Or.inr ?_⟩
-      rw [zpow_neg, zpow_one, mul_inv_rev, inv_mul_cancel_right, inv_eq_of_mul_eq_one_right hb]
-  | one => exact ⟨0, Or.inl (by rw [zpow_zero])⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨i, rfl | rfl⟩ := hx <;> obtain ⟨j, rfl | rfl⟩ := hy
-    · exact ⟨i + j, Or.inl (by rw [zpow_add])⟩
-    · exact ⟨i + j, Or.inr (by rw [zpow_add, mul_assoc])⟩
-    · exact ⟨i - j, Or.inr (by rw [mul_assoc, key, ← mul_assoc, ← zpow_add, sub_eq_add_neg])⟩
-    · refine ⟨i - j, Or.inl ?_⟩
-      rw [mul_assoc, ← mul_assoc a, key, mul_assoc, ha, mul_one, ← zpow_add, sub_eq_add_neg]
-  | inv x _ hx =>
-    obtain ⟨i, rfl | rfl⟩ := hx
-    · exact ⟨-i, Or.inl (by rw [zpow_neg])⟩
-    · refine ⟨i, Or.inr ?_⟩
-      rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha, ← zpow_neg, key, neg_neg]
 
 theorem zpow_mul_conj {G : Type*} [Group G] {a c : G} (ha : a * a = 1)
     (key : ∀ j : ℤ, a * c ^ j = c ^ (-j) * a) (j : ℤ) : c ^ j * a * c * (c ^ j * a) = c⁻¹ := by
@@ -82,7 +48,7 @@ theorem CaseA.conj_inv [Finite k] {G₀ : Subgroup (antiSp k)} (hA : CaseA G₀)
       exact hp
     have ha := trv_mul_self (proj z₁) 1
     have hb := trv_mul_self (proj z₂) 1
-    obtain ⟨j, hj | hj⟩ := mem_closure_pair ha hb hmem
+    obtain ⟨j, hj | hj⟩ := exists_zpow_of_mem_closure_pair ha hb hmem
     · exfalso
       have hcomm : trv (proj z₁) 1 * trv (proj z₂) 1 * trv (proj z) 1 *
           (trv (proj z₁) 1 * trv (proj z₂) 1)⁻¹ = trv (proj z) 1 := by
@@ -93,6 +59,6 @@ theorem CaseA.conj_inv [Finite k] {G₀ : Subgroup (antiSp k)} (hA : CaseA G₀)
       rw [eq_one_of_sq_eq_one hμ2, one_smul] at hμ
       exact act_ne_self (by simp [proj]) (by simp [proj]) (by simp [proj]) hc hpz hμ
     · rw [hj]
-      exact zpow_mul_conj ha (mul_zpow_pair ha hb) j
+      exact zpow_mul_conj ha (inv_mul_zpow ha hb) j
 
 end CFSG.Quasithin.Ch3E213M.G41.Big

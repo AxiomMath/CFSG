@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OrdU2
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4StabL
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Blocks
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -50,7 +54,7 @@ theorem eq_smul_one_of_comm (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) {B : Matrix (Fi
     ∃ c : K, B = c • 1 := by
   classical
   have : Finite K := h.finite
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨l, hl⟩ : ∃ l : K, l ^ 2 = -1 := by
     let : Fintype K := Fintype.ofFinite K
     have hcK : Fintype.card K % 4 = 1 := by
@@ -179,7 +183,7 @@ theorem false_of_inner_fixed (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) {A : GL (Fin 4
     {y : StatedProj (StatedSU 4 (p ^ f) K)} (hyM : y ∈ M) (hy : orderOf y = s) : False := by
   classical
   have : Finite K := h.finite
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have := Fact.mk hs
   obtain ⟨c, hc⟩ := eq_smul_one_of_comm h hp2 hq
     (B := (A : Matrix (Fin 4) (Fin 4) K) * (A : Matrix (Fin 4) (Fin 4) K)) hA2
@@ -215,11 +219,11 @@ theorem false_of_inner_fixed (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) {A : GL (Fin 4
       rw [QuotientGroup.eq_one_iff] at h1
       obtain ⟨d, -, hAd⟩ := h1
       have hAd' : (A : Matrix (Fin 4) (Fin 4) K) = d • 1 := by
-        apply Matrix.toLin'.injective
+        apply Matrix.mulVecLin_injective
         refine LinearMap.ext fun v => ?_
         have := congrArg (fun T : Module.End K (Fin 4 → K) => T v) hAd
         simp only [LinearMap.smul_apply, one_apply_eq_self] at this
-        rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
+        rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
         exact this
       apply hα1
       ext x
@@ -257,7 +261,7 @@ theorem false_of_inner_fixed (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) {A : GL (Fin 4
         rfl
       · right
         apply Subtype.ext
-        rw [← hc', scalar_neg_one_eq]
+        rw [← hc', GH74.L5U5.scalar_neg_one_eq]
         rfl
     rcases hsub _ hY₀s with h1 | h1
     · exact ⟨Y₀, hY₀, h1⟩
@@ -342,19 +346,19 @@ theorem false_of_inner_fixed (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) {A : GL (Fin 4
       rw [Nat.one_le_iff_ne_zero, Ne, Submodule.finrank_eq_zero]
       exact hMm
     have : Finite (LinearMap.GeneralLinearGroup K (eigenPlus l (unitaryOp A'))) :=
-      finite_generalLinearGroup'
+      finite_GL
     have : Finite (LinearMap.GeneralLinearGroup K (eigenMinus l (unitaryOp A'))) :=
-      finite_generalLinearGroup'
+      finite_GL
     set u := e₁ Y' with hu
     have hu1 : u ^ s = 1 := by rw [hu, ← map_pow, hY's, map_one]
     have hP1 : u.1 = 1 := by
-      apply eq_one_of_pow_eq_one_of_not_dvd hs
+      apply eq_one_of_pow_prime hs
         (not_dvd_card_sesqUnitaryGroup h ((stdHermForm_isSymm h 4).domRestrict _) hsepP rfl
           hdimP (by omega) hs hs2 hsq)
       rw [← Prod.pow_fst, hu1]
       rfl
     have hM1 : u.2 = 1 := by
-      apply eq_one_of_pow_eq_one_of_not_dvd hs
+      apply eq_one_of_pow_prime hs
         (not_dvd_card_sesqUnitaryGroup h ((stdHermForm_isSymm h 4).domRestrict _) hsepM rfl
           hdimM (by omega) hs hs2 hsq)
       rw [← Prod.pow_snd, hu1]
@@ -383,9 +387,9 @@ theorem false_of_inner_fixed (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) {A : GL (Fin 4
     have hdetA : (A : Matrix (Fin 4) (Fin 4) K).det = l ^ 4 := by
       have h1 : unitaryOp A' = Matrix.toLin' (A : Matrix (Fin 4) (Fin 4) K) := by
         refine LinearMap.ext fun v => ?_
-        rw [Matrix.toLin'_apply]
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
         exact hA'op v
-      rw [h1, LinearMap.det_toLin'] at hdet
+      rw [h1, Matrix.toLin'_apply', Matrix.det_mulVecLin] at hdet
       rw [hdet]
       ring
     have hcl : c = l ^ 2 := by

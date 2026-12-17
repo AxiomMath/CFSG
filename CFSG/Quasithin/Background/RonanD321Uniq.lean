@@ -36,7 +36,7 @@ theorem smul_tildeU_eq_of_normalizer (hB : D321Base M Mp T L V t) {g : ↥M}
   rw [smul_tildeQ hB.hD.hyp.Mp_normal]
   congr 1
   change (commV L).map (g : MulAut W).toMonoidHom = commV L
-  rw [map_commV_conjAutSub, mem_normalizer_iff_conjAutSub.1 hg]
+  rw [map_commV_conj, mem_normalizer_iff_conjAutSub.1 hg]
 
 theorem exists_fixed_of_nontrivial (hB : D321Base M Mp T L V t) (h3 : D321Three Mp L)
     (h2 : letI := qAct hB.hD.hyp.Mp_normal;

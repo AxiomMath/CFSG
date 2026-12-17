@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.Transvection.Frame
 public import CFSG.Timmesfeld.Transvection.LineSpan
 public import CFSG.Timmesfeld.Transvection.ModelRankBasic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -67,13 +68,13 @@ theorem exists_weylElt (hΔ : IsTransvectionClass Δ) {A E : Subgroup G} (hA : A
   have haa : partner E A e * partner E A e = 1 := hΔ.root.mul_self A hA _ ha
   have hee : e * e = 1 := hΔ.root.mul_self E hE e he
   have hw := conjSub_wElt hΔ hE hEA he he1
-  refine ⟨partner E A e * e * partner E A e, ?_, Aux.coxeter_w_sq haa hee, ?_, hw⟩
+  refine ⟨partner E A e * e * partner E A e, ?_, coxeter_w_sq haa hee, ?_, hw⟩
   · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mem_sup_right ha)
       (Subgroup.mem_sup_left he)) (Subgroup.mem_sup_right ha)
   · have h1 : conjSub A (partner E A e * e * partner E A e) =
         conjSub (conjSub E (partner E A e * e * partner E A e))
           (partner E A e * e * partner E A e) := by rw [hw]
-    rw [h1, ← conjSub_mul, Aux.coxeter_w_sq haa hee, conjSub_one]
+    rw [h1, ← conjSub_mul, coxeter_w_sq haa hee, conjSub_one]
 
 theorem IsFrame.comp_equiv {s : ℕ} (h : IsFrame Δ P Q) (e : Fin s ≃ Fin r) :
     IsFrame Δ (P ∘ e) (Q ∘ e) :=

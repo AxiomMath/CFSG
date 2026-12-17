@@ -77,7 +77,7 @@ theorem unitary_inner_plane_local_core_centralization {ℓ f n p : ℕ} {K : Typ
     rw [← hxp]
     exact pow_orderOf_eq_one x
   have L : PlaneData h n p x := ⟨hn, hne, hp, hpℓ, hZp, hxp'⟩
-  have hq2 := two_le_pow_of h
+  have hq2 := UnitaryHigher.two_le_q h
   have H := L.primaryData
   have hfin : Finite (primeFormP h (idGram K n)) := finite_primeFormP
   have hat : a = primeFormConjHom h (idGram K n) (liftUnitary x) := by

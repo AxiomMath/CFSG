@@ -4,36 +4,12 @@ public import CFSG.RankThree.PartOne.Q1327T.Item7Inv
 public import CFSG.RankThree.PartOne.SEITZX.F4Two
 public import CFSG.RankThree.PartOne.KF.ClsExcE
 public import Certificates.Certificate271000
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
 namespace CFSG.RankThree.PartOne.Q1327T.R8
-
-theorem closure_pair_comm {G : Type*} [Group G] {A B : G} (hAB : A * B = B * A) :
-    ∀ x ∈ Subgroup.closure ({A, B} : Set G), ∀ y ∈ Subgroup.closure ({A, B} : Set G),
-      x * y = y * x := by
-  have hcomm : ∀ x ∈ ({A, B} : Set G), ∀ y ∈ ({A, B} : Set G), x * y = y * x := by
-    intro x hx y hy
-    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
-    · rfl
-    · exact hAB
-    · exact hAB.symm
-    · rfl
-  have h1 : Subgroup.closure ({A, B} : Set G) ≤ Subgroup.centralizer ({A, B} : Set G) := by
-    rw [Subgroup.closure_le]
-    intro x hx
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro y hy
-    exact hcomm y hy x hx
-  have h2 : Subgroup.closure ({A, B} : Set G) ≤
-      Subgroup.centralizer (Subgroup.closure ({A, B} : Set G) : Set G) := by
-    rw [Subgroup.closure_le]
-    intro x hx
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro y hy
-    exact (Subgroup.mem_centralizer_iff.1 (h1 hy) x hx).symm
-  intro x hx y hy
-  exact Subgroup.mem_centralizer_iff.1 (h2 hy) x hx
 
 theorem inv_conj_closure_pair {G : Type*} [Group G] {A B g : G} (hAB : A * B = B * A)
     (hA : g * A * g⁻¹ = A⁻¹) (hB : g * B * g⁻¹ = B⁻¹) :
@@ -67,15 +43,6 @@ theorem exists_inv_of_conj_map {G : Type*} [Group G] {E₀ E₁ : Subgroup G} (c
     _ = c⁻¹ * (c * e * c⁻¹)⁻¹ * c := by rw [key]
     _ = e⁻¹ := by group
 
-theorem two_pow_mod_seven (g : ℕ) : 2 ^ g % 7 = 1 ∨ 2 ^ g % 7 = 2 ∨ 2 ^ g % 7 = 4 := by
-  induction g with
-  | zero => simp
-  | succ n ih => rw [pow_succ]; omega
-
-theorem seven_not_dvd_two_pow_add_one (g : ℕ) : ¬ 7 ∣ 2 ^ g + 1 := by
-  have := two_pow_mod_seven g
-  omega
-
 end CFSG.RankThree.PartOne.Q1327T.R8
 
 namespace CFSG.RankThree.PartOne.Q1327T
@@ -92,9 +59,9 @@ theorem exists_inv_of_plane_five {K : Type} [Field K] [Finite K] [CharP K 2]
     (h3 : ¬ 5 ^ 3 ∣ Nat.card (adjointGroup ReeTag.F4.tag K))
     {E : Subgroup (adjointGroup ReeTag.F4.tag K)} (hE : Nat.card E = 5 ^ 2) :
     ∃ g : adjointGroup ReeTag.F4.tag K, ∀ e ∈ E, g * e * g⁻¹ = e⁻¹ := by
-  have hc := (Certificates.certificate14997 : cert5.check = true ∧ cert7.check = true).1
+  have hc := (Certificates.f4_two_seitz_check : cert5.check = true ∧ cert7.check = true).1
   obtain ⟨hAp, hBp, hAB, hA1, hBA, -, -⟩ := PlaneCert.facts (K := K) cert5 hc
-  have hchk := (Certificates.certificate271000 : F4TwoInvCheck)
+  have hchk := (Certificates.f4_two_inv_check : F4TwoInvCheck)
   set A := evalG K (wordOfCodes cert5.wa) with hAdef
   set B := evalG K (wordOfCodes cert5.wb) with hBdef
   set g₀ := evalG K (wordOfCodes invWordG) with hg₀def
@@ -168,7 +135,7 @@ theorem row8U3At_leaf9_six
     decide
   rcases prime_eq_five_or_seven hp hp5 hp2N with rfl | rfl
   · exact exists_inv_of_plane_five h3 hEcard
-  · exact absurd h.p_dvd (R8.seven_not_dvd_two_pow_add_one g)
+  · exact absurd h.p_dvd (not_seven_dvd_two_pow_add_one g)
 
 end Leaf
 

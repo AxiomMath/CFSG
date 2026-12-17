@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionRecognizedThreePoint
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureTripleSylowMaximalityActions
 public import CFSG.CharacterTheory.TwoRankLowerBound.Helpers
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.Helpers
 
 public noncomputable section
 
@@ -19,15 +21,6 @@ open CFSG.ShultStronglyClosedTI.TripleSylowMaximality
 universe u v
 
 variable {G : Type u} [Group G] [Finite G]
-
-theorem two_le_twoRank_of_native (hrank : TwoRankAtLeastTwo G) : 2 ≤ twoRank G := by
-  obtain ⟨E, hcard, hsquare⟩ := hrank
-  have hE : IsElemAbelian 2 E := by
-    refine ⟨CFSG.BenderSuzuki.isMulCommutative_of_forall_sq_one hsquare, ?_⟩
-    intro e he
-    exact congrArg Subtype.val (hsquare ⟨e, he⟩)
-  exact CFSG.TwoRankLowerBound.Helpers.le_twoRank_of_elementary G E hE 2
-    (by simpa only [Nat.reducePow] using hcard)
 
 theorem recognized_action_three_point_normalizer
     {Ω : Type v} [MulAction G Ω] [Finite Ω]
@@ -51,7 +44,7 @@ theorem recognized_action_three_point_normalizer
     rw [hcard]
     exact hthree
   exact recognized_three_point_p_subgroup_involution_normalizer
-    (two_le_twoRank_of_native hrank) hR1 A hA z
+    (ComponentClassification.AschbacherTheorem5.FusionTwo.two_le_twoRank_of_four hrank) hR1 A hA z
     (MulAction.mem_stabilizer_iff.mpr hzalpha) hz p hp hpodd P hP hPalpha hcoset hintersection
 
 end CFSG.ShultStronglyClosedTI.CentralizerSylow

@@ -7,7 +7,6 @@ public import CFSG.GroupTheory.PCore.SolvableRadical
 import CFSG.OddTranspositions.PartThree.EightEight.StarSigma
 import CFSG.OddTranspositions.PartThree.EightFive.Transitive
 import CFSG.OddTranspositions.PartThree.LocalBenderCenter
-import CFSG.RankThree.PartTwo.Sec15.Sylow155R1OpenA7M22Lemma
 import CFSG.Timmesfeld.Bridge.Asc72ElemCompQuot
 import CFSG.Timmesfeld.Bridge.OddLocalRootCore
 import CFSG.CGT.Timmesfeld75.Statements
@@ -18,6 +17,8 @@ import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakClosure
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderInvUnitary
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderAutE4Unitary
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderONan
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -50,7 +51,7 @@ theorem commute_conj_and_mul_mem_pCore_of_not_commute {X : Type} [Group X] {E : 
   · exact h
   · exfalso
     have h1 : a * (q * a * q⁻¹) = 1 :=
-      CFSG.RankThree.PartTwo.Sec15.eq_one_of_mem_of_odd_orderOf'
+      eq_one_of_odd_of_mem
         (CFSG.pCore_isPGroup (p := 2) (G := X)) habO hodd
     exact hbne (hS.oddT.eq_of_mul_eq_one ha h1).symm
 
@@ -63,7 +64,7 @@ theorem exists_not_commute_and_subset_pCore {X : Type} [Group X] {E : Set X}
   have hqnc : ∃ a ∈ E, ¬ Commute q a := by
     by_contra h
     push Not at h
-    exact hqcent (CFSG.Timmesfeld.Bridge.OddLocal.mem_center_of_commute_gen hS.gen h)
+    exact hqcent (mem_center_of_commute_gen hS.gen h)
   obtain ⟨a, ha, hqa⟩ := hqnc
   obtain ⟨hcomm, hbE, hbne, habO⟩ :=
     commute_conj_and_mul_mem_pCore_of_not_commute hS hq ha hqa
@@ -96,13 +97,13 @@ theorem pCore_two_le_center_of_mul_mul_mem {X : Type} [Group X] [Finite X] {E : 
     by_contra h
     push Not at h
     exact hqa ((Subgroup.mem_center_iff.mp
-      (CFSG.Timmesfeld.Bridge.OddLocal.mem_center_of_commute_gen hS.gen h)) q)
+      (mem_center_of_commute_gen hS.gen h)) q)
   obtain ⟨d, hdE, had⟩ := hex
   have hadO : a * d ∈ CFSG.pCore 2 X :=
     (CFSG.pCore 2 X).mul_mem haO (hEsub hdE)
   have hodd : Odd (orderOf (a * d)) := hS.oddT.odd_of_not_commute ha hdE had
   have had1 : a * d = 1 :=
-    CFSG.RankThree.PartTwo.Sec15.eq_one_of_mem_of_odd_orderOf'
+    eq_one_of_odd_of_mem
       (CFSG.pCore_isPGroup (p := 2) (G := X)) hadO hodd
   have hda : a = d := hS.oddT.eq_of_mul_eq_one ha had1
   exact had (by rw [hda])
@@ -114,7 +115,7 @@ theorem oddCore_le_center_of_mul_mul_mem {X : Type} [Group X] [Finite X] {E : Se
     CFSG.oddCore X ≤ Subgroup.center X := by
   obtain ⟨u, hu, v, hv, huv, hc⟩ := hpair
   have huvzE : u * v * z ∈ E := hmul u hu v hv huv hc
-  have hOodd : Odd (Nat.card (CFSG.oddCore X)) := CFSG.ABGLocalTools.odd_card_oddCore
+  have hOodd : Odd (Nat.card (CFSG.oddCore X)) := GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hOle : CFSG.oddCore X ≤
       CFSG.oddCore X ⊓ Subgroup.centralizer ({u} : Set X) :=
     le_centralizer_of_mul_mul hS hOodd hu hv huvzE huv hc

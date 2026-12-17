@@ -17,19 +17,13 @@ public import Certificates.Kernel.SuzDc2.W2
 public import Certificates.Kernel.SuzDc2.W3
 public import Certificates.Kernel.SuzDc2.WH
 public import CFSG.Certificates.Kernel.SporLatDcSortSplit
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KD.SuzDc2
 
 open CFSG.KC.SLD2 CFSG.KC.SLDc CFSG.KC.Co3Bfs
-
-private theorem of_off {P f : Nat → Bool} {o c : Nat} (hf : ∀ i, f i = P (Nat.add o i))
-    (h : ∀ i < c, f i = true) {i : Nat} (h1 : o ≤ i) (h2 : i < o + c) : P i = true := by
-  have e : Nat.add o (i - o) = i := by simp only [Nat.add_eq]; omega
-  have := h (i - o) (by omega)
-  rw [hf, e] at this
-  exact this
 
 theorem borbs : (List.range D.bo.length).all (fun i => borbOK C D (D.bo.getD i default)) =
     true := by

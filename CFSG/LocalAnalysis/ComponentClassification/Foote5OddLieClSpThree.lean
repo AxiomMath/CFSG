@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClSpSplit
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpThree
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33OCSpHom
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -44,7 +50,7 @@ theorem exists_odd_pow_commutator_fix
     {g : StatedSp r K} (hg : proj r K g ∈ closure {s | i s = s ∧ Odd (orderOf s)}) :
     ∃ k, Odd k ∧
       (conjSp r K D g * g⁻¹) ^ k ∈ (StatedScalars (Fin r ⊕ Fin r) K).subgroupOf (StatedSp r K) := by
-  have hodd := odd_orderOf_of_mem hRodd (commutator_mem hRc hg hy)
+  have hodd := ABGTheoremB.odd_orderOf_of_mem hRodd (commutator_mem hRc hg hy)
   change Odd (orderOf (conjAut r K D * conjProjH (StatedSp r K) g * (conjAut r K D)⁻¹ *
     (conjProjH (StatedSp r K) g)⁻¹)) at hodd
   refine ⟨_, hodd, ?_⟩
@@ -75,7 +81,7 @@ theorem lrPair_scalar_three_fix (h3 : Nat.card K = 3) (hr : 2 ≤ r)
         (Sum.inl j) (Sum.inl j) =
       ((D : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K)
         (Sum.inr j) (Sum.inr j) := by
-  obtain ⟨j', hj'⟩ := exists_ne_index hr j
+  obtain ⟨j', hj'⟩ := exists_ne_of_two_le hr j
   have hx : (Sum.inl j' : Fin r ⊕ Fin r) ∉ lrPair j := by simp [hj']
   set M := ((D : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) with hM
   set Mi := (((D : GL (Fin r ⊕ Fin r) K)⁻¹ : GL (Fin r ⊕ Fin r) K) :
@@ -123,7 +129,7 @@ theorem eq_one_lrInv_three (h3 : Nat.card K = 3) (hr : 2 ≤ r)
       MulAut.conj s * y * (MulAut.conj s)⁻¹ ∈ R) {y} (hy : y ∈ R) : y = 1 := by
   have : Fintype K := Fintype.ofFinite K
   have hp3 : (Nat.card K).Prime := by rw [h3]; norm_num
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_three h3
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_three h3
   have hK : ringChar K ≠ 2 := fun h => h2 (by
     have := ringChar.spec K 2
     exact_mod_cast (this.2 (by rw [h])))
@@ -138,7 +144,7 @@ theorem eq_one_lrInv_three (h3 : Nat.card K = 3) (hr : 2 ≤ r)
   have hUJ : Uᵀ * formJ r K * U = ((1 : K) ^ 2) • formJ r K := by
     rw [one_pow, one_smul]
     exact mem_statedSp_iff.1 (lrInv K i₀).2
-  obtain ⟨j₀, hj₀⟩ := exists_ne_index hr i₀
+  obtain ⟨j₀, hj₀⟩ := exists_ne_of_two_le hr i₀
   have hAns : ∀ c : Kˣ, (lrInvGsp r K i₀ : GL (Fin r ⊕ Fin r) K) ≠
       GeneralLinearGroup.scalar (Fin r ⊕ Fin r) c := by
     intro c hc
@@ -165,7 +171,7 @@ theorem eq_one_lrInv_three (h3 : Nat.card K = 3) (hr : 2 ≤ r)
       exact congrArg Units.val (by
         rw [mul_inv_eq_iff_eq_mul]
         exact congrArg Subtype.val (hj e).symm)) X
-  have hoddy := odd_orderOf_of_mem hRodd hy
+  have hoddy := ABGTheoremB.odd_orderOf_of_mem hRodd hy
   have hyt := hRi y hy
   obtain ⟨D, τ, rfl⟩ := CatalogueBSymplecticRepresentation.automorphism_standard hK hr y
   have hτ : τ = 1 := ringEquiv_eq_one_of_prime_card hp3 τ
@@ -208,7 +214,7 @@ theorem eq_one_lrInv_three (h3 : Nat.card K = 3) (hr : 2 ≤ r)
       exact (mem_VPl_lrInv h2 i₀).1 hv x (by rw [hcompl] at hx; tauto)
     ·
       have : Fact (ringChar K).Prime := ⟨CharP.char_is_prime K _⟩
-      have hodd := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+      have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
       have hJA : Uᵀ * formJ r K = formJ r K * U :=
         transpose_mul_formJ (by norm_num) hUJ hUU
       have hAA' := linA_mul_self hUU
@@ -220,7 +226,7 @@ theorem eq_one_lrInv_three (h3 : Nat.card K = 3) (hr : 2 ≤ r)
             pairedSympForm K r v w := by
         intro v w
         simp only [invSMulOp, inv_one, one_smul, linA_apply]
-        rw [form_similitude hUJ, one_pow, one_mul]
+        rw [SymplecticHigher.pairedSympForm_mulVec_of_formJ hUJ, one_pow, one_mul]
       have hAns' : ∀ c : K, ((linA (lrInvGsp r K i₀) : LinearMap.GeneralLinearGroup K
           (Fin r ⊕ Fin r → K)) : Module.End K (Fin r ⊕ Fin r → K)) ≠ c • 1 :=
         CatalogueBSymplecticB.matrixLinIso_ne_smul_one _ hAns
@@ -235,7 +241,7 @@ theorem eq_one_lrInv_three (h3 : Nat.card K = 3) (hr : 2 ≤ r)
         change (e (spCentEquiv _ g)).2 = 1 ↔ _
         rw [← OneMemClass.coe_eq_one, glW_eq_one_iff (he (spCentEquiv _ g)).2]
         simp only [spCentEquiv_apply]
-      have hc := UnitaryHigher.isCompl_ker_sub_one_ker_add_one h2
+      have hc := isCompl_ker_sq_one h2
         (UnitaryHigher.invSMulOp_mul_self one_ne_zero hAA')
       have hsum : Module.finrank K (VPl (lrInvGsp r K i₀) 1) +
           Module.finrank K (VMl (lrInvGsp r K i₀) 1) = 2 * r := by

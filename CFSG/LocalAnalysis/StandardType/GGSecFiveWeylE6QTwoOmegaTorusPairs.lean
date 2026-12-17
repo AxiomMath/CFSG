@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoOmegaTorusStep
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.OmegaMinusCentRotation
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,8 +11,7 @@ namespace CFSG.StandardType.E6QTwo
 open Module QuadraticMap CFSG.Open CFSG.LocalAnalysis.GLTheoremB.MovingAround.ClassicalEA
 open CFSG.ClassicalGroups.Orthogonal (PolarNondegOn map_of_mem polar_map_of_mem
   polar_smul_left_eq polar_smul_right_eq)
-open CFSG.AGLEmbedding.OmegaMinusCent (AnisoPair add_self_eq_zero' polar_self_zero
-  zmod_two_cases finrank_inf_perp)
+open CFSG.AGLEmbedding.OmegaMinusCent (AnisoPair finrank_inf_perp)
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
   {Q : QuadraticForm (ZMod 2) V}
@@ -71,12 +71,12 @@ theorem exists_anisoPair_plane_eq_of_isBlock {b : V ≃ₗ[ZMod 2] V}
       have h4 : polar Q v (b w) = polar Q w (b v) := by
         have hneg : polar Q v (b w) = -(polar Q w (b v)) := eq_neg_of_add_eq_zero_left h1
         rw [hneg]
-        exact neg_eq_of_add_eq_zero_right (add_self_eq_zero' _)
+        exact neg_eq_of_add_eq_zero_right (f2_add_self _)
       have hb2 : (b ^ 2) v = v + b v := by
         have h := orbitSum_eq_zero hb3 hbW hfpf hv
         simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, pow_zero, pow_one,
           FunLike.coe_one_eq_id, id_eq] at h
-        rw [← neg_eq_of_add_eq_zero_right (add_self_eq_zero' (v + b v))]
+        rw [← neg_eq_of_add_eq_zero_right (f2_add_self (v + b v))]
         exact eq_neg_of_add_eq_zero_right h
       have h5 : polar Q w (b v) = polar Q (b w) (b (b v)) :=
         (polar_map_of_mem hbO w (b v)).symm
@@ -97,8 +97,8 @@ theorem exists_anisoPair_plane_eq_of_isBlock {b : V ≃ₗ[ZMod 2] V}
           _ = polar Q v (b w) + polar Q w v := by rw [h10]
       have h12 : polar Q w v = 0 := by
         have h := congrArg (fun x => polar Q v (b w) + x) h11.symm
-        rw [add_self_eq_zero'] at h
-        rw [← add_assoc, add_self_eq_zero', zero_add] at h
+        rw [f2_add_self] at h
+        rw [← add_assoc, f2_add_self, zero_add] at h
         exact h
       rw [polar_comm]
       exact h12
@@ -113,12 +113,12 @@ theorem exists_anisoPair_plane_eq_of_isBlock {b : V ≃ₗ[ZMod 2] V}
       exact (nondeg_iff.1 hWnd) w hw h1
     exact hW0 hWbot
   obtain ⟨a, haW, hpa⟩ := hex
-  have hpa1 : polar Q a (b a) = 1 := (zmod_two_cases _).resolve_left hpa
+  have hpa1 : polar Q a (b a) = 1 := (zmod2_cases _).resolve_left hpa
   have hb2 : (b ^ 2) a = a + b a := by
     have h := orbitSum_eq_zero hb3 hbW hfpf haW
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, pow_zero, pow_one,
       FunLike.coe_one_eq_id, id_eq] at h
-    rw [← neg_eq_of_add_eq_zero_right (add_self_eq_zero' (a + b a))]
+    rw [← neg_eq_of_add_eq_zero_right (f2_add_self (a + b a))]
     exact eq_neg_of_add_eq_zero_right h
   have hQba_eq : Q (b a) = Q a := map_of_mem hbO a
   have hQb2a_eq : Q ((b ^ 2) a) = Q a := map_of_mem (pow_mem hbO 2) a
@@ -131,7 +131,7 @@ theorem exists_anisoPair_plane_eq_of_isBlock {b : V ≃ₗ[ZMod 2] V}
         _ = Q a + Q (b a) + polar Q a (b a) := hQsum
         _ = Q a + Q (b a) + 1 := by rw [hpa1]
     rw [hQba_eq] at h1
-    rw [add_self_eq_zero', zero_add] at h1
+    rw [f2_add_self, zero_add] at h1
     exact h1
   have hQba : Q (b a) = 1 := hQba_eq.trans hQa
   let P : AnisoPair Q := {
@@ -196,7 +196,7 @@ private lemma no_anisoPair_of_maximal_bot (_hQ : (polarBilin Q).Nondegenerate)
     ∀ P : AnisoPair Q, P.a ∈ U → P.b ∈ U → False := by
   intro P ha hb
   have hYea : IsElemAbelian 3 (Subgroup.zpowers P.rot) :=
-    CFSG.Open.isElemAbelian_zpowers (p := 3) P.rot_pow_three
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 3) P.rot_pow_three
   have hYU : Subgroup.zpowers P.rot ≤ TauCeti.QuadraticMap.orthogonalGroup Q ⊓
       ptw (LinearMap.BilinForm.orthogonal (polarBilin Q) U) := by
     refine Subgroup.zpowers_le.2 (Subgroup.mem_inf.2 ⟨P.rot_mem, ?_⟩)

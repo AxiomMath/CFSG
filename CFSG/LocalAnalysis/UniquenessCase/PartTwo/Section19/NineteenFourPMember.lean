@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.WeakClosure81.W19KSeries
 public import CFSG.GroupTheory.PCore.QuotMulAut
 public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.ExcThreeD4Generic
 public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -58,7 +61,7 @@ theorem sup_tauOf_mem_calP19_4 {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {L K
   have hV0 : InCalV D.M V₀ := S17.hyp125_inCalV h.hyp.hyp125 hneV0
   have hV0ab : IsElemAbelian 2 V₀ := hV0.2.2.2
   have hAab : IsElemAbelian 2 A :=
-    B2F.isElemAbelian_mono hAg (E3.isElemAbelian_conjSubgroup hV0ab g)
+    Fan86.Sigma3.elem_mono hAg (E3.isElemAbelian_conjSubgroup hV0ab g)
   have hXp : IsPGroup q X := IsPGroup.of_card (n := 1) (by rw [hX, pow_one])
   have hXne : X ≠ ⊥ := by
     intro hbot
@@ -344,7 +347,7 @@ theorem sup_tauOf_mem_calP19_4 {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {L K
         _ = ρ 1 := by rw [ha2]
         _ = 1 := map_one ρ
     have hcard_range : Nat.card ρ.range ≤ 2 :=
-      CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.card_le_two_of_cyclic_sq
+      card_le_two_of_cyclic_sq
         ρ.range hrange_sq
     have hrange_gt : 1 < Nat.card ρ.range := by
       rw [Subgroup.one_lt_card_iff_ne_bot]
@@ -479,7 +482,7 @@ theorem sup_tauOf_mem_calP19_4 {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {L K
       have hOppF : Opp 3 Y ≤ F := by
         refine (Subgroup.closure_le F).mpr ?_
         rintro x ⟨hxY, k, hk⟩
-        refine (CFSG.Quasithin.H13.L14325.mem_of_normal_of_not_dvd_relIndex hNFnormal
+        refine (mem_of_normal_of_not_dvd_relIndex hNFnormal
           Nat.prime_three hnot3 hxY (k := k) ?_).2
         rw [← hk]
         exact pow_orderOf_eq_one x

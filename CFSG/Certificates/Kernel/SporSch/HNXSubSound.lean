@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.SporSch.HNXSub
 public import CFSG.Certificates.Kernel.SporSch.HNXPtLSound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public section
 
@@ -26,10 +28,6 @@ theorem fldW_fldW (x a w1 o w : Nat) (h : o + w ≤ w1) :
     congr 1
     omega
   · rw [decide_eq_false hi, Bool.false_and, Bool.false_and]
-
-theorem fldW_lt (x o w : Nat) : fldW x o w < 2 ^ w := by
-  rw [fldW_eq]
-  exact Nat.mod_lt _ (Nat.two_pow_pos w)
 
 theorem getRec76_leaf (U : Nat → Nat) (b r : Nat) (hr : r < 64) :
     getRec U 76 (64 * b + r) = fldW (U b) (Nat.mul 76 r) 76 := by
@@ -123,12 +121,6 @@ theorem orbLeaf_sound {U : Nat → Nat} {REPS b : Nat} (h : orbLeaf U REPS b = t
   rw [letB_eq'] at h
   exact recAnd_spec _ h
 
-theorem bIf_true {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true) :
-    (c = true → t = true) ∧ (c = false → e = true) := by
-  cases c
-  · exact ⟨fun h' => absurd h' (by decide), fun _ => h⟩
-  · exact ⟨fun _ => h, fun h' => absurd h' (by decide)⟩
-
 theorem orbRec_sound {U : Nat → Nat} {REPS i rec : Nat} (h : orbRec U REPS i rec = true) :
     fldW rec 0 21 < 1140000 ∧ fldW rec 21 21 < 1140000 ∧ fldW rec 42 4 < 12 ∧
     labOf U (fldW rec 0 21) = fldW rec 42 4 ∧ labOf U (fldW rec 21 21) = fldW rec 42 4 ∧
@@ -145,7 +137,7 @@ theorem orbRec_sound {U : Nat → Nat} {REPS i rec : Nat} (h : orbRec U REPS i r
   obtain ⟨h4, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨h5, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨h6, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
-  obtain ⟨hd0, hd1⟩ := bIf_true h
+  obtain ⟨hd0, hd1⟩ := KC.Co2R3.Snd.bif_true h
   refine ⟨Nat.blt_eq.mp h1, Nat.blt_eq.mp h2, Nat.blt_eq.mp h3, Nat.eq_of_beq_eq_true h4,
     Nat.eq_of_beq_eq_true h5, Nat.ble_eq.mp h6, fun hd => ?_, fun hd => ?_⟩
   · exact Nat.eq_of_beq_eq_true (hd0 (Nat.beq_eq.mpr hd))
@@ -173,7 +165,7 @@ theorem recPow_eq (g : Nat → Nat) : ∀ c, Nat.rec (motive := fun _ => Nat) 0
 theorem cntLeaf_eq (U : Nat → Nat) (b : Nat) :
     cntLeaf U b = ∑ r ∈ range (hnxC b), 2 ^ (21 * fldW (U b) (Nat.add (Nat.mul 76 r) 42) 4) := by
   unfold cntLeaf
-  rw [loopStrictN_eq]
+  rw [Ord.strictN_eqO]
   exact recPow_eq (fun r => fldW (U b) (Nat.add (Nat.mul 76 r) 42) 4) _
 
 theorem cntSum_eq (U : Nat → Nat) (lo : Nat) : ∀ c,
@@ -181,7 +173,7 @@ theorem cntSum_eq (U : Nat → Nat) (lo : Nat) : ∀ c,
   | 0 => rfl
   | c + 1 => by
     change CFSG.KC.Loop.strictN (cntSum U lo c) (fun a => Nat.add a (cntLeaf U (Nat.add lo c))) = _
-    rw [loopStrictN_eq, cntSum_eq U lo c, Finset.sum_range_succ]
+    rw [Ord.strictN_eqO, cntSum_eq U lo c, Finset.sum_range_succ]
     rfl
 
 theorem digit21 (c : Nat → Nat) : ∀ m, (∀ j < m, c j < 2 ^ 21) →

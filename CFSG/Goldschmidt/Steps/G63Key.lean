@@ -4,6 +4,12 @@ public import CFSG.Goldschmidt.Steps.G63Basic
 import CFSG.Goldschmidt.Steps.G53Tools
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.NormalizerEqOfNontrivialNormalInCoatom
 import CFSG.Walter.Bender1970.S3.CoreExchange
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Walter.Bender1970.S3.Basic
+import CFSG.Shared.Walter.Bender1970.S3.FStar
 
 public section
 
@@ -37,8 +43,8 @@ theorem key (h37 : S_G37) (h312 : S_G312) (h51 : S_G51) (h62 : S_G62)
   have hH₁co := isCoatom_of_mem_benderM hH₁
   have hCH := centralizer_le_of_mem_benderM hH
   have haH : a ∈ H := mem_of_mem_benderM hH
-  have haH₁ : a ∈ H₁ := le_of_mem_benderM hG ha₁ hH₁ ha
-  have ha₁H : a₁ ∈ H := le_of_mem_benderM hG ha hH ha₁
+  have haH₁ : a ∈ H₁ := G73.le_of_mem_benderM hG ha₁ hH₁ ha
+  have ha₁H : a₁ ∈ H := G73.le_of_mem_benderM hG ha hH ha₁
   have ha₁H₁ : a₁ ∈ H₁ := mem_of_mem_benderM hH₁
   obtain ⟨A₁', hS₁, hA₁'el, hAA₁'⟩ := exists_sstar hG hH₁co.1
   have haA₁' : a ∈ A₁' := hAA₁' ⟨ha, haH₁⟩
@@ -47,13 +53,13 @@ theorem key (h37 : S_G37) (h312 : S_G312) (h51 : S_G51) (h62 : S_G62)
   have hBp : IsPGroup p B := qCoreOf_isPGroup _ p
   have hBn : IsNormalIn B H := qCoreOf_fstarZero_isNormalIn H p
   have hQp : IsPGroup p Q := hBp.to_le inf_le_left
-  have hHB : H ≤ Subgroup.normalizer (B : Set G) := le_normalizer_of_isNormalIn hBn
+  have hHB : H ≤ Subgroup.normalizer (B : Set G) := GorensteinWalter.le_normalizer_of_isNormalIn_local hBn
   have hHP : H ≤ Subgroup.normalizer (P : Set G) :=
-    le_normalizer_of_isNormalIn (qCoreOf_normal_in H p)
+    GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p)
   have hH₁P₁ : H₁ ≤ Subgroup.normalizer (P₁ : Set G) :=
-    le_normalizer_of_isNormalIn (qCoreOf_normal_in H₁ p)
+    GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H₁ p)
   have hR₁n : IsNormalIn R₁ H₁ := pResidualOf_generalizedFitting_isNormalIn H₁ p
-  have hH₁R₁ : H₁ ≤ Subgroup.normalizer (R₁ : Set G) := le_normalizer_of_isNormalIn hR₁n
+  have hH₁R₁ : H₁ ≤ Subgroup.normalizer (R₁ : Set G) := GorensteinWalter.le_normalizer_of_isNormalIn_local hR₁n
   have hR₁P₁ : R₁ ≤ Subgroup.centralizer (P₁ : Set G) :=
     pResidualOf_generalizedFitting_le_centralizer H₁ hp
   have hP₁R₁ : P₁ ≤ Subgroup.centralizer (R₁ : Set G) := Subgroup.le_centralizer_iff.mp hR₁P₁
@@ -63,11 +69,11 @@ theorem key (h37 : S_G37) (h312 : S_G312) (h51 : S_G51) (h62 : S_G62)
       Subgroup.normalizer (Y : Set G) ≤ H := fun Y hY hY1 haY =>
     normalizer_le_of_uniqueness hsimple hHco hU hFH hp hY hY1 haY
   have hQN : H₁ ⊓ Subgroup.centralizer ({a} : Set G) ≤ Subgroup.normalizer (Q : Set G) :=
-    fun x hx => mem_normalizer_inf (hHB (hCH hx.2)) (Subgroup.le_normalizer hx.1)
+    fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hHB (hCH hx.2)) (Subgroup.le_normalizer hx.1)
   have haQ : a ∈ Subgroup.normalizer (Q : Set G) :=
     hQN ⟨haH₁, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩
   have ha₁Q : a₁ ∈ Subgroup.normalizer (Q : Set G) :=
-    mem_normalizer_inf (hHB ha₁H) (Subgroup.le_normalizer ha₁H₁)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hHB ha₁H) (Subgroup.le_normalizer ha₁H₁)
   have hQa : ⁅Q, Subgroup.zpowers a⁆ ≤ P₁ :=
     G53.commutator_le_qCoreOf_of_isPGroup h37 hS₁ hA₁'el haA₁' ha1 inf_le_right hQN hp hp2 hQp
   have hQK : Q ≤ normalClosureIn H₁ A₁' ⊔ oddCoreOf H₁ :=
@@ -92,11 +98,11 @@ theorem key (h37 : S_G37) (h312 : S_G312) (h51 : S_G51) (h62 : S_G62)
           exact hQa1 x hx
         have haC : a ∈ Subgroup.centralizer
             ((Subgroup.zpowers x : Subgroup G) : Set G) := by
-          rw [centralizer_zpowers_eq', Subgroup.mem_centralizer_singleton_iff]
+          rw [centralizer_zpowers_om, Subgroup.mem_centralizer_singleton_iff]
           exact hxa.symm
         have hCC : Subgroup.centralizer ({x} : Set G) ≤
             Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G) := by
-          rw [← centralizer_zpowers_eq']
+          rw [← centralizer_zpowers_om]
           exact Subgroup.centralizer_le_normalizer _
         exact hCC.trans (hNle _ hxB hx1' (Subgroup.centralizer_le_normalizer _ haC))
       obtain ⟨E, hEQ, hE, hEcard⟩ := exists_isElemAbelian_card_sq hp hp2 hQp hQnc
@@ -104,7 +110,7 @@ theorem key (h37 : S_G37) (h312 : S_G312) (h51 : S_G51) (h62 : S_G62)
         refine sSup_le ?_
         rintro _ ⟨q, hq, hqp, rfl⟩
         have hEN : E ≤ Subgroup.normalizer (qCoreOf H₁ q : Set G) :=
-          (hEQ.trans inf_le_right).trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in H₁ q))
+          (hEQ.trans inf_le_right).trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H₁ q))
         refine (le_iSup_inf_centralizer hp hE.1 hE.2 hEcard.ge hEN
           (not_dvd_card_qCoreOf hp hq hqp)).trans ?_
         exact iSup₂_le fun e he => iSup_le fun he1 => inf_le_right.trans (hCx e (hEQ he) he1)
@@ -117,7 +123,7 @@ theorem key (h37 : S_G37) (h312 : S_G312) (h51 : S_G51) (h62 : S_G62)
       exact (pResidualOf_generalizedFitting_le H₁ hp).trans (sup_le hcompl hE₁)
     · exact (hR₁P₁.trans (Subgroup.centralizer_le inf_le_right)).trans
         ((Subgroup.centralizer_le_normalizer _).trans (hNle (Q ⊓ P₁)
-          (inf_le_left.trans inf_le_left) hQ₀ (mem_normalizer_inf haQ (hH₁P₁ haH₁))))
+          (inf_le_left.trans inf_le_left) hQ₀ (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf haQ (hH₁P₁ haH₁))))
   have hR₁Q : ⁅R₁, Q⁆ = ⊥ :=
     commutator_pResidual_eq_bot H₁ hp hBp inf_le_left (hR₁H.trans hHB)
       (inf_le_right.trans hH₁R₁)
@@ -156,10 +162,10 @@ theorem key (h37 : S_G37) (h312 : S_G312) (h51 : S_G51) (h62 : S_G62)
         have hP₁V : P₁ ≤ Subgroup.centralizer (V : Set G) :=
           Subgroup.le_centralizer_iff.mp (inf_le_right.trans
             (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr le_sup_right)))
-        exact (Bender35.commutator_self_le P₁).trans hP₁V
+        exact (sd_commutator_self_le P₁).trans hP₁V
       have ha₁V : a₁ ∈ Subgroup.normalizer (V : Set G) :=
-        mem_normalizer_inf (hH₁P₁ ha₁H₁)
-          (Bender35.mem_normalizer_centralizer (mem_normalizer_sup ha₁Q (hH₁P₁ ha₁H₁)))
+        LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hH₁P₁ ha₁H₁)
+          (mem_normalizer_centralizer_of_mem_normalizer (mem_normalizer_sup' ha₁Q (hH₁P₁ ha₁H₁)))
       have hU₁ := uniquenessA_of h51 hG ha₁ ha₁1 hH₁ hp hp2 (Or.inr hm)
       have hFH₁ := not_isPGroup_fstar h62 hG ha₁ ha₁1 hH₁ hp hp2 hP₁1
       exact ⟨V, hV1, inf_le_left, hVH,
@@ -170,14 +176,14 @@ theorem key (h37 : S_G37) (h312 : S_G312) (h51 : S_G51) (h62 : S_G62)
         inf_centralizer_ne_bot_of_isPGroup hp hP₁p hP₁p Subgroup.le_normalizer hP₁1
       have hVH : V ≤ H := (inf_le_right.trans (Subgroup.centralizer_le inf_le_right)).trans
         ((Subgroup.centralizer_le_normalizer _).trans (hNle (Q ⊓ P₁)
-          (inf_le_left.trans inf_le_left) hQ₀ (mem_normalizer_inf haQ (hH₁P₁ haH₁))))
+          (inf_le_left.trans inf_le_left) hQ₀ (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf haQ (hH₁P₁ haH₁))))
       have hVn : IsNormalIn V H₁ := isNormalIn_of_le_normalizer
         (inf_le_left.trans (qCoreOf_normal_in H₁ p).1) fun h hh =>
-          mem_normalizer_inf (hH₁P₁ hh) (Bender35.mem_normalizer_centralizer (hH₁P₁ hh))
+          LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hH₁P₁ hh) (mem_normalizer_centralizer_of_mem_normalizer (hH₁P₁ hh))
       exact ⟨V, hV1, inf_le_left, hVH,
         (normalizer_eq_of_nontrivial_normal_in_coatom hsimple hH₁co hVn.1 hV1
           ((Subgroup.normal_subgroupOf_iff_le_normalizer hVn.1).mpr
-            (le_normalizer_of_isNormalIn hVn))).le⟩
+            (GorensteinWalter.le_normalizer_of_isNormalIn_local hVn))).le⟩
   have hVp : IsPGroup p V := hP₁p.to_le hVP₁
   have hVR₁ : ⁅V, R₁⁆ = ⊥ :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (hVP₁.trans hP₁R₁)

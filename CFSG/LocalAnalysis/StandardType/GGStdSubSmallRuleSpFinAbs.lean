@@ -13,7 +13,7 @@ theorem isComponentOf_of_normalized {G : Type*} [Group G] {C Q : Subgroup G} (hQ
     (hQn : ∀ c ∈ C, ∀ q ∈ Q, c * q * c⁻¹ ∈ Q) (hQq : CFSG.IsQuasisimple Q) :
     IsComponentOf Q C := by
   refine ⟨hQC, IsSubnormal.step hQC ?_ (IsSubnormal.refl C),
-    (TableBSymp.isQuasisimple_iff _).mpr hQq⟩
+    (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr hQq⟩
   rw [Subgroup.normal_subgroupOf_iff hQC]
   intro q c hq hc
   exact hQn c hc q hq
@@ -24,8 +24,8 @@ theorem layer_eq_of_isComponentOf {G : Type*} [Group G] [Finite G] {C Q : Subgro
   have hQE : Q ≤ LargeEvenLayer C := le_sSup hQ
   obtain ⟨hQC, hQs, hQqA⟩ := hQ
   obtain ⟨hEC, hEs, hEqA⟩ := hE
-  have hQq : CFSG.IsQuasisimple Q := (TableBSymp.isQuasisimple_iff _).mp hQqA
-  have hEq : CFSG.IsQuasisimple (LargeEvenLayer C) := (TableBSymp.isQuasisimple_iff _).mp hEqA
+  have hQq : CFSG.IsQuasisimple Q := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hQqA
+  have hEq : CFSG.IsQuasisimple (LargeEvenLayer C) := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hEqA
   have hQ'c : CFSG.IsComponent (Q.subgroupOf C) :=
     ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hQC).symm hQq,
       hQs.subgroupOf⟩

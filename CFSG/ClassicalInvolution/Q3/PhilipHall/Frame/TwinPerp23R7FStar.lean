@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23Defs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -25,7 +26,7 @@ theorem p23_t_mem_fstar {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sy
   have hK : tightCore R ∈ Om R := CoreAssembly.mem_conjClass_self _
   have hz : IsUniqueInvolution (tightCore R) t := Inner.isUniqueInvolution_core hC.datum
   set F : Subgroup Y := genFittingFStar Y with hF
-  have hFn : F.Normal := genFittingFStar_normal Y
+  have hFn : F.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   set S₀ : Subgroup Y := (S : Subgroup R).map R.subtype with hS₀
   have hsyl : IsSylow2In S₀ (tightCore R) := hC.datum.sylow_core
   by_contra htF

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.A3Structure38Facts
 public import CFSG.Quasithin.Background.KnownMultL2
 public import CFSG.LocalAnalysis.SectionRank.SuzukiCover
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -87,10 +88,23 @@ theorem mult2Fact_of_card_J1 (hJ1 : Nat.card (CFSG.Blueprint.NativeSporadic.Carr
     refine isPGroup_two_of_mulEquiv_stated_psl_two_odd (Subgroup.center X) le_rfl
       (by omega) hK ?_ eq
     intro h9
-    have := (CFSG.SectionRank.OddCover.eq_three_of_pow_eq_nine hp h9).1
+    have := (eq_of_pow_eq_nine hp h9).1
     omega
 
 theorem mult2Fact
     : Mult2Fact := mult2Fact_of_card_J1 CFSG.Sporadic.J1.card_J1
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13.NF314ptA312
+
+public theorem card_isSporadic_M23 {X : Type} [Group X]
+    (h : IsSporadic .M23 X) : Nat.card X = 10200960 := by
+  obtain ⟨e⟩ := h
+  have : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .M23) = 10200960 :=
+    CFSG.Sporadic.Schreier.m23_card
+  rw [Nat.card_congr e.toEquiv, this]
+
+end CFSG.Quasithin.H13.NF314ptA312

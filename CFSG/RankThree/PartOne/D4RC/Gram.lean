@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LongRootPairs
 public import CFSG.RankThree.PartOne.D4RC.Dichotomy
+import CFSG.Shared.LieType.Steinberg.TwistedD4.Defs
 
 public section
 
@@ -87,7 +88,7 @@ theorem rg_col {A : Module.End K (RootModule d4 K)} (hA : IsUpperTriangular d4 K
   · subst ha
     simp
   · have h0 : (Finsupp.single rgHi (1 : K)) a = 0 := by simp [Ne.symm ha]
-    rw [Finsupp.smul_apply, h0, smul_zero]
+    rw [smul_apply, h0, smul_zero]
     exact hA a rgHi (Or.inl (rg_weight_lt_hi ha))
 
 theorem rg_row {A : Module.End K (RootModule d4 K)} (hA : IsUpperTriangular d4 K A)
@@ -95,9 +96,9 @@ theorem rg_row {A : Module.End K (RootModule d4 K)} (hA : IsUpperTriangular d4 K
   classical
   induction v using Finsupp.induction_linear with
   | zero => simp
-  | add x y hx hy => rw [map_add, Finsupp.add_apply, hx, hy, Finsupp.add_apply, mul_add]
+  | add x y hx hy => rw [map_add, add_apply, hx, hy, add_apply, mul_add]
   | single c r =>
-    rw [← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, Finsupp.smul_apply,
+    rw [← Finsupp.smul_single_one, map_smul, smul_apply, smul_apply,
       smul_eq_mul, smul_eq_mul]
     by_cases hc : c = rgLo
     · subst hc
@@ -136,7 +137,7 @@ theorem rg_entry_borel_mul {b b' : ModGL d4 K} (hb : b ∈ borelGroup d4 K)
     have h3 := congrArg (· rgHi) h2
     simp at h3
   · simp only [rgEntry, Units.val_mul, mul_apply_eq_comp]
-    rw [hcol, map_smul, map_smul, Finsupp.smul_apply, smul_eq_mul, hrow]
+    rw [hcol, map_smul, map_smul, smul_apply, smul_eq_mul, hrow]
     ring
 
 theorem rg_list_prod_weylElt_rootVec (ω : List (Fin d4.rank)) {β : Fin d4.rank → ℤ}
@@ -168,7 +169,7 @@ theorem rg_entry_canonicalRep (w : WeylGroup d4) :
     (CFSG.LieType.Chevalley.rootVec_eq_single (isRoot_highRoot d4)).symm
   have hlo := CFSG.LieType.Ree.rootVec_apply_inr (K := K) ((coxeterSystem d4).wordProd ω •
     highRoot d4) ⟨-highRoot d4, rg_isRoot_neg⟩
-  rw [rgEntry, canonicalRep_wordProd hω, hv, h, Finsupp.smul_apply, smul_eq_mul, hlo]
+  rw [rgEntry, canonicalRep_wordProd hω, hv, h, smul_apply, smul_eq_mul, hlo]
   constructor
   · intro hne
     by_contra hw
@@ -204,15 +205,6 @@ theorem rg_isPGroup_of_entry_eq_zero [Finite K] [CharP K 2] {g : ModGL d4 K}
   rw [heq]
   exact h3.map _
 
-theorem rg_coe_xPar_mem {γ : Fin d4.rank → ℤ} (hγ : IsRoot d4 γ) (c : K) :
-    ((xPar (rootOperatorFamily d4) γ c : adjointGroup d4 K) : ModGL d4 K) ∈
-      rootSubgroup d4 K γ := by
-  have h := (rootOperatorFamily d4).pinnedX_eq_eltUnit K hγ
-    (((rootOperatorFamily d4).pinnedFamilySign γ : K) * c)
-  rw [← mul_assoc, (rootOperatorFamily d4).pinnedFamilySign_mul_self K γ, one_mul] at h
-  rw [xPar_of_isRoot hγ]
-  exact mem_rootSubgroup.2 ⟨_, h⟩
-
 theorem rg_d4Root_22 : d4Root 22 = highRoot d4 := by decide
 
 theorem rg_Xh_le [CharP K 2] {σ : K →+* K} (hσ : ∀ c, σ (σ (σ c)) = c) :
@@ -222,7 +214,7 @@ theorem rg_Xh_le [CharP K 2] {σ : K →+* K} (hσ : ∀ c, σ (σ (σ c)) = c) 
   obtain ⟨c, -, hc⟩ := (mem_Xh_iff hσ x).1 hx
   change (((x : adjointGroup d4 K)) : ModGL d4 K) ∈ _
   rw [hc, xH, ← rg_d4Root_22]
-  exact rg_coe_xPar_mem (isRoot_d4 (by norm_num)) c
+  exact rg_coe_xPar_mem (SEITZ8.isRoot_d4 (by norm_num)) c
 
 theorem rg_not_opposite_of_entry [Finite K] [CharP K 2] {σ : K →+* K}
     (hσ : ∀ c, σ (σ (σ c)) = c) [IsSimpleGroup (twistedGroup σ)] {g : twistedGroup σ}
@@ -256,7 +248,7 @@ theorem rg_opposite_entry_ne_zero [Finite K] [CharP K 2] {σ : K →+* K}
       Module.End K (RootModule d4 K)) ≠ 0 := by
   intro h0
   apply rg_not_opposite_of_entry hσ h0
-  have := rcg_opposite_conj hop g⁻¹
+  have := SEITZ3.opposite_conj hop g⁻¹
   rwa [conjSub_conjSub_inv', ← conjSub_mul] at this
 
 theorem rg_perm_highRoot : permLattice TwistTag.D4.perm (highRoot d4) = highRoot d4 ∧

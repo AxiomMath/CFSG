@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeBoundGenKernel
 import CFSG.LocalAnalysis.ComponentClassification.PerfectAutomorphisms
 import CFSG.GroupTheory.ABGLocalTools.PStabilityQSL2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeBoundGenField
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 

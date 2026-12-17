@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42Setup
 public import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -58,7 +60,7 @@ theorem le_normalizer_closure_oddPPow (K : Subgroup G) :
       have e : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
       rw [e]
       exact Subgroup.inv_mem _ hx
-  exact L246.le_normalizer_of_forall_conj key
+  exact le_normalizer_of_conj key
 
 theorem le_closure_oddPPow [Finite G] {K : Subgroup G}
     (hK : ∀ (N : Subgroup ↥K) [N.Normal], IsPGroup 2 (↥K ⧸ N) → N = ⊤) :

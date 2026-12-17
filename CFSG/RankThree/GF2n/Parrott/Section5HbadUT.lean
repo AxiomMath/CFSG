@@ -117,7 +117,7 @@ theorem exists_conj_mem_of_qH_eq_utA
               _ = z := one_mul z
           exact hxZ (h3 ▸ hzz)
       by_cases hzp : ζ₁ ∈ Subgroup.zpowers z
-      · rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two h.1 hzp with hζ1 | hζ1
+      · rcases eq_one_or_eq_of_mem_zpowers_two h.1 hzp with hζ1 | hζ1
         ·
           have hay1 : (a : G) * y * (a : G)⁻¹ = y := by rw [hay, hζ1, mul_one]
           have hayy : (a : G) * y = y * (a : G) := by

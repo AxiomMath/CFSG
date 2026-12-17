@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.St84.Gen.NatSecDefs
 import CFSG.RankThree.GF2n.Tim79Hom
+import CFSG.Mathlib.Algebra.Order.Ring.Units
+import CFSG.Mathlib.RingTheory.Ideal.Defs
 
 public section
 
@@ -11,35 +13,12 @@ open Matrix
 open Multiplicative
 open scoped commutatorElement MatrixGroups
 
-private theorem toAdd_eq_zero_iff_ker {G : Type} [Group G] {E N : Subgroup G}
-    {F : Type} [Field F] {β : ↥E →* Multiplicative (Fin 2 → F)}
-    (hker : β.ker = N.subgroupOf E) (e : ↥E) :
-    toAdd (β e) = 0 ↔ (e : G) ∈ N := by
-  rw [toAdd_eq_zero, ← MonoidHom.mem_ker, hker, Subgroup.mem_subgroupOf]
-
 private theorem toAdd_comm_eq_zero {G : Type} [Group G] {V Z : Subgroup G}
     {F : Type} [Field F] {β₂ : ↥V →* Multiplicative (Fin 2 → F)}
     (hβ₂ker : β₂.ker = Z.subgroupOf V) {a b : G}
     (hV : ⁅a, b⁆ ∈ V) (hZ : ⁅a, b⁆ ∈ Z) :
     toAdd (β₂ ⟨⁅a, b⁆, hV⟩) = 0 :=
   (toAdd_eq_zero_iff_ker hβ₂ker _).mpr hZ
-
-private theorem toAdd_conj_eq {G : Type} [Group G] {E V Z : Subgroup G}
-    {F : Type} [Field F] (hZV : Z ≤ V) (hcent : ⁅E, V⁆ ≤ Z)
-    {β₂ : ↥V →* Multiplicative (Fin 2 → F)} (hβ₂ker : β₂.ker = Z.subgroupOf V)
-    (a : ↥E) (z : ↥V) (hmem : (a : G) * (z : G) * (a : G)⁻¹ ∈ V) :
-    toAdd (β₂ ⟨(a : G) * (z : G) * (a : G)⁻¹, hmem⟩) = toAdd (β₂ z) := by
-  have hZ : ⁅(a : G), (z : G)⁆ ∈ Z :=
-    hcent (Subgroup.commutator_mem_commutator a.2 z.2)
-  have hker : (⟨⁅(a : G), (z : G)⁆, hZV hZ⟩ : ↥V) ∈ β₂.ker := by
-    rw [hβ₂ker, Subgroup.mem_subgroupOf]
-    exact hZ
-  have heq : (⟨(a : G) * (z : G) * (a : G)⁻¹, hmem⟩ : ↥V) =
-      (⟨⁅(a : G), (z : G)⁆, hZV hZ⟩ : ↥V) * z := by
-    apply Subtype.ext
-    simp only [Subgroup.coe_mul, commutatorElement_def]
-    group
-  rw [heq, map_mul, toAdd_mul, MonoidHom.mem_ker.mp hker, toAdd_one, zero_add]
 
 private theorem toAdd_comm_mul_left {G : Type} [Group G] {E V Z : Subgroup G}
     {F : Type} [Field F] (hZV : Z ≤ V) (hcent : ⁅E, V⁆ ≤ Z)

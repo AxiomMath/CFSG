@@ -16,16 +16,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem blockU_le_blockQ_gen (K : Subgroup G) : blockU K ≤ blockQ K := by
-  unfold blockU
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  have h := (Subgroup.mem_normalizer_iff.1 (le_normalizer_pCoreOf 2 K hb) a⁻¹).1
-    ((blockQ K).inv_mem ha)
-  have e : ⁅a, b⁆ = a * (b * a⁻¹ * b⁻¹) := by rw [commutatorElement_def]; group
-  rw [e]
-  exact (blockQ K).mul_mem ha h
-
 namespace Lift
 
 variable {H T M V Y : Subgroup G} {hV : IsElemAbelian 2 V} {s : Setting H T M V Y hV}
@@ -66,7 +56,7 @@ theorem clause3 : blockU (Khat s d x) ≤ blockQ (Khat s d x) ⊓
       Subgroup.centralizer (blockQ (Khat s d x) : Set G) ∧
     ∀ y ∈ blockU (Khat s d x), y ^ 2 = 1 := by
   have hU := hx.blockU_eq_Vc hY hA3
-  refine ⟨le_inf (blockU_le_blockQ_gen _) ?_, fun y hy => ?_⟩
+  refine ⟨le_inf (CGT.Foote82.blockU_le_blockQ_aux _) ?_, fun y hy => ?_⟩
   · intro u hu
     rw [Subgroup.mem_centralizer_iff]
     intro q hq

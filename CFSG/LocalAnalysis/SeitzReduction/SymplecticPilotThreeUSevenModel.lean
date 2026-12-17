@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUAlignLevi
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeCoverModel
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -204,7 +205,7 @@ theorem natCard_map_rankOne_zero (hF : Nat.card F = (2 ^ f) ^ 2) {E : Type*} [Gr
       rw [← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (mem_center_iff.1 hxc y)
-    rw [center_SL_two_eq_bot_of_charTwo, mem_bot] at hex
+    rw [center_SL2_eq_bot', mem_bot] at hex
     exact eR.injective (hex.trans (map_one eR).symm)
   have hr : (Φ.comp R.subtype).range = R.map Φ := by
     rw [MonoidHom.range_comp, range_subtype]

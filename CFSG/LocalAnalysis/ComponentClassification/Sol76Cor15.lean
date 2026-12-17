@@ -54,7 +54,7 @@ theorem sup_conjugate_le_solomonKStarOf_top
       rw [commutatorElement_def, inv_inv] at h1
       rw [show y = x⁻¹ * (x * y * x⁻¹) * x * (x * y * x⁻¹)⁻¹ * (x * y * x⁻¹) by group]
       exact mul_mem h1 hy
-  have hperf : ⁅K, K⁆ = K := UnbalancedCorr.commutator_eq_of_isPComponent hKC.1 hKC.2
+  have hperf : ⁅K, K⁆ = K := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKC.1 hKC.2
   have hKne : K ≠ ⊥ := fun h =>
     Sol78.ne_bot_of_isPComponent' hKC.2 (by rw [h]; exact bot_subgroupOf _)
   have hinv : ∃ b ∈ K, orderOf b = 2 := by
@@ -114,7 +114,7 @@ theorem sup_conjugate_le_solomonKStarOf_top
       refine ⟨ee.symm ⟨K, hKs'⟩, ?_⟩
       have hKi : Kf (ee.symm ⟨K, hKs'⟩) = K := by simp only [hKf, Equiv.apply_symm_apply]
       rw [hKi]
-      exact hr3'.trans (Sol78.pRank_le_of_le (le_inf
+      exact hr3'.trans (GH74.GLS.C3.Layer1.Back.pRank_mono' (le_inf
         ((le_twoLayerIn_of_isTwoComponentIn hK'N2).trans le_sup_right) hK'ker))
     ·
       by_cases h3s : 3 ≤ s.card

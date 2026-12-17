@@ -11,24 +11,6 @@ open CFSG.Assembly
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem ggNSPosPF3C_mem_normalizer_of_conj_mem {H : Subgroup G} {g : G}
-    (hg : ∀ b ∈ H, g * b * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  classical
-  let c : ↥H → ↥H := fun b => ⟨g * b * g⁻¹, hg b b.2⟩
-  have hinj : Function.Injective c := by
-    intro a b hab
-    have h1 : g * (a : G) * g⁻¹ = g * (b : G) * g⁻¹ := congrArg Subtype.val hab
-    exact Subtype.ext (mul_left_cancel (mul_right_cancel h1))
-  have hsurj : Function.Surjective c := Finite.surjective_of_injective hinj
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => hg h hh, fun hh => ?_⟩
-  obtain ⟨b, hb⟩ := hsurj ⟨g * h * g⁻¹, hh⟩
-  have h1 : g * (b : G) * g⁻¹ = g * h * g⁻¹ := congrArg Subtype.val hb
-  have h2 : (b : G) = h := mul_left_cancel (mul_right_cancel h1)
-  rw [← h2]
-  exact b.2
-
 omit [Finite G] in
 theorem ggNSPosPF3C_conj_trivial_of_noTransvection {Bs : Subgroup G} (hel : IsElemAbelian 3 Bs)
     (hNT : GGNoTransvection 3 Bs) {E : Subgroup G} (hE : Nat.card ↥E = 3) {g : G}

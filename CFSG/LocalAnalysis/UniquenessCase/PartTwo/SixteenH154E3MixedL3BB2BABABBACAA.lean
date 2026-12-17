@@ -66,7 +66,7 @@ theorem s16h_e3_l3_bb2bababba_parabolic_factors
       le_stabTil h.hyp151.hyp125.pairFacts.le_normalizer
         h.hyp151.hyp125.pairFacts.le_normalizer₀
     exact s16c7_isSylowOf_barSub (p := 2) ⊥ V hV D.sylowM hMs
-  have hVt : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hVt : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   obtain ⟨⟨ψ, hψ, hψne⟩, hψprop⟩ :=
     c23a_two_conj (Mb := Mbar D.M ⊥ V hV) (L := lBar ⊥ V hV L) hs2
   have hconj : ∀ a ∈ Mbar D.M ⊥ V hV,

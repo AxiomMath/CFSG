@@ -4,6 +4,9 @@ public import CFSG.Certificates.Kernel.BabyMonster.DyLaneSpr
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -149,7 +152,7 @@ theorem testBit_lnT {KK : List (List ℕ)} {U : ℕ → ℕ} :
           (lnD (16 * 2 ^ l) (2 * (16 * 2 ^ l))) (lnT KK U l (i + 2 ^ l)) <<< (16 * 2 ^ l))).testBit p =
         (U (i + p / 16 % 2 ^ (l + 1))).testBit (16 * (p / 16 / 2 ^ (l + 1)) + p % 16) := by
       intro p
-      rw [testBit_add_of_and (fun p hp => by
+      rw [testBit_add_disj (fun p hp => by
         have := hA p hp.1
         have := hB p hp.2
         omega), hsa, Nat.testBit_shiftLeft, hsb]
@@ -163,7 +166,7 @@ theorem testBit_lnT {KK : List (List ℕ)} {U : ℕ → ℕ} :
       rw [Nat.le_div_iff_mul_le (by positivity), Nat.le_div_iff_mul_le (by decide)]
       calc 8192 * 2 ^ (l + 1) * 16 = 8192 * (16 * 2 ^ (l + 1)) := by ring
         _ ≤ p := hp
-    exact testBit_x_ge (hU _ (Nat.mod_lt _ (by positivity))) (by omega)
+    exact bit_hi (hU _ (Nat.mod_lt _ (by positivity))) (by omega)
 
 theorem fld_lnT4 {KK : List (List ℕ)} {U : ℕ → ℕ} (hK : KKOK KK 4) {i : ℕ}
     (hU : ∀ t < 16, U (i + t) < 2 ^ (16 * 8192)) {t : ℕ} (ht : t < 16) (k : ℕ) :

@@ -164,7 +164,7 @@ private theorem RootHyp.exists_conj_inf_not_le_kOf
   obtain ⟨c₀, hc₀, hc₀L⟩ :=
     RootHyp.exists_conj_not_le_kOf h hPH hVH hH hnM hK hnab hL hLW hLV
   have hc₀V : conjSubgroup c₀ V = V :=
-    conjSubgroup_eq_self_iff.mpr (Subgroup.centralizer_le_normalizer _ hc₀)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.centralizer_le_normalizer _ hc₀)
   refine ⟨c₀, hc₀, ?_⟩
   intro hle
   apply hc₀L
@@ -188,7 +188,7 @@ private theorem RootHyp.exists_betaSubgroup_basic
   · refine (Subgroup.closure_le _).mpr ?_
     rintro x ⟨c, hc, hx⟩
     have hcP : conjSubgroup c (Pc M V) = Pc M V :=
-      conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc (hCVleM hc))
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc (hCVleM hc))
     have h1 : conjSubgroup c (Pc M V ⊓ W₀) ≤ conjSubgroup c (Pc M V) :=
       Subgroup.map_mono inf_le_left
     rw [hcP] at h1
@@ -214,10 +214,10 @@ private theorem RootHyp.betaSubgroup_conj_inv
     RootHyp.mem_M_and_mem_normalizer_inf_of_mem_normalizer_imgK h hPH hz
   have hzCV : conjSubgroup (z : G) (Subgroup.centralizer (V : Set G)) =
       Subgroup.centralizer (V : Set G) :=
-    conjSubgroup_eq_self_iff.mpr (h.le_normalizer_centralizer_V hzM)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.le_normalizer_centralizer_V hzM)
   have hzP : conjSubgroup (z : G) (Pc M V) = Pc M V :=
-    conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc hzM)
-  have hzW : conjSubgroup (z : G) W₀ = W₀ := conjSubgroup_eq_self_iff.mpr (hN z.2)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc hzM)
+  have hzW : conjSubgroup (z : G) W₀ = W₀ := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hN z.2)
   have hsub : (⇑(MulAut.conj (z : G)).toMonoidHom) '' gens ⊆ gens := by
     rintro x ⟨u, ⟨c, hc, hu⟩, rfl⟩
     obtain ⟨w, hw, rfl⟩ := Subgroup.mem_map.mp hu
@@ -237,7 +237,7 @@ private theorem RootHyp.betaSubgroup_conj_inv
   have hle : conjSubgroup (z : G) E ≤ E := by
     rw [hE, conjSubgroup, MonoidHom.map_closure]
     exact (Subgroup.closure_le _).mpr fun x hx => Subgroup.subset_closure (hsub hx)
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
+  exact Subgroup.eq_of_le_of_card_ge hle (by rw [Stroth80.natCard_conjSubgroup])
 
 omit [Finite G] in
 private theorem RootHyp.betaSubgroup_imgK_inv_and_ne
@@ -402,8 +402,8 @@ private theorem commutator_X_betaSubgroup_le
   have hPA : Pc M V ≤ Subgroup.normalizer ((V ⊓ W₀ : Subgroup G) : Set G) := by
     intro p hp
     rw [mem_normalizer_iff_conjSubgroup_eq, CFSG.RankThree.GF2n.conjSubgroup_inf,
-      conjSubgroup_eq_self_iff.mpr (Subgroup.centralizer_le_normalizer (V : Set G) (hPCV hp)),
-      conjSubgroup_eq_self_iff.mpr (hN (hPH hp))]
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.centralizer_le_normalizer (V : Set G) (hPCV hp)),
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hN (hPH hp))]
   have hXE : ⁅X, E⁆ ≤ V ⊓ W₀ := by
     have hcl := CFSG.Timmesfeld.Bridge.OddLocal.commutator_closure_le
       (S := {x : G | ∃ c ∈ Subgroup.centralizer (V : Set G),

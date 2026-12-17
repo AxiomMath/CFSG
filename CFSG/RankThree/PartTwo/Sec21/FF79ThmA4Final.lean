@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.FF79ThmA4Sec3Mk
 public import CFSG.RankThree.PartTwo.Sec21.FF79ThmA4Sec3L5Final
 public import CFSG.RankThree.PartTwo.Sec21.FF79ThmAKNoInv
 public import CFSG.RankThree.PartTwo.Sec21.FF79ThmAKL34Holds
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP
 
 public section
 
@@ -28,9 +29,9 @@ theorem ff79_3_final4 (hNo : FF79KNoInvA5) (hL34 : FF79KL34) {b : G} {J B A : Su
   have hodd2 : Odd (Nat.card (Opp 3 (CenS U₂))) :=
     ff79_opp3_cenS_odd helem ((le_sup_right : U₂ ≤ U₁ ⊔ U₂).trans hsup.le) h3.rank3
   have hmodel₁ : StatedClassicalModel (LayerQ (CenS U₁)) .PSL 3 2 2 :=
-    model_of_mulEquiv Subgroup.topEquiv.symm hm₁
+    QuasithinUnique.Unc25Small.statedClassicalModel_psl_of_mulEquiv Subgroup.topEquiv.symm hm₁
   have hmodel₂ : StatedClassicalModel (LayerQ (CenS U₂)) .PSL 3 2 2 :=
-    model_of_mulEquiv Subgroup.topEquiv.symm hm₂
+    QuasithinUnique.Unc25Small.statedClassicalModel_psl_of_mulEquiv Subgroup.topEquiv.symm hm₂
   obtain ⟨p, hpL, hpU₁, hp4, hp2, hpb⟩ :=
     exists_fixed_square hL34.1 hb3 hc1 hbU₁ hbU₂ hU₁L hmodel₂ hK₂ hodd2
   have hpU₂ : p ∈ CenS U₂ := OppE_le _ hpL
@@ -80,7 +81,7 @@ theorem ff79TheoremA_simpleK4_core
         FF79Hyp 4 b J → ConjInto b J := by
   intro G _ _ b J hs hna hK hyp
   by_contra hc
-  have hFtop := generalizedFitting_eq_top_of_simple' hs hna
+  have hFtop := Quasithin.RonanE43.generalizedFitting_eq_top_of_simple hs hna
   have hsF : IsSimpleGroup (generalizedFitting G) := by
     rw [hFtop]
     exact Subgroup.topEquiv.isSimpleGroup

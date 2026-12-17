@@ -3,19 +3,14 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog8Sp4
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Order
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7Inst
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Adapters.LieModelSimple
 
 public section
 
 namespace CFSG.ComponentClassification.GSThmB
 
 open CFSG Subgroup
-
-theorem exists_noncomm_of_not_prime {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
-    (hG : ¬ (Nat.card G).Prime) : ∃ u v : G, u * v ≠ v * u := by
-  by_contra hc
-  push Not at hc
-  let _ : CommGroup G := { (inferInstance : Group G) with mul_comm := hc }
-  exact hG IsSimpleGroup.prime_card
 
 theorem not_prime_of_sq_dvd {n p : ℕ} (hp : p.Prime) (h : p ^ 2 ∣ n) : ¬ n.Prime := by
   intro hn
@@ -27,7 +22,7 @@ theorem cfSec8Simple : CFSec8Simple := by
   intro K₀ _ _ p f hp hp2 hf hK
   rcases hK with hK | ⟨rfl, rfl, ⟨e⟩⟩
   · have := Seven.isSimpleGroup_of_lieModel_psp hK
-    refine ⟨this, exists_noncomm_of_not_prime (not_prime_of_sq_dvd hp ?_)⟩
+    refine ⟨this, RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (not_prime_of_sq_dvd hp ?_)⟩
     have h1 := CatFactsSp4.two_mul_card_of_lieModel_psp hp2 hK
     have h2 : p ^ 2 ∣ Nat.card K₀ * 2 := by
       rw [h1]
@@ -39,7 +34,7 @@ theorem cfSec8Simple : CFSec8Simple := by
   · have : IsSimpleGroup (alternatingGroup (Fin 8)) :=
       alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)
     have := e.isSimpleGroup
-    refine ⟨this, exists_noncomm_of_not_prime ?_⟩
+    refine ⟨this, RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ?_⟩
     rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
       Fintype.card_fin]
     norm_num [Nat.factorial]

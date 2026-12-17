@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.A8S.L2Sub
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 

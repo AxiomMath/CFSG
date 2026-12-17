@@ -28,14 +28,6 @@ theorem g8_center (x : G8) (h : ∀ y : G8, x * y = y * x) : x = 1 :=
 theorem card_mulAut_G8 : Nat.card (MulAut G8) = 3 * Nat.card G8 := by
   rw [card_mulAut, card_G8]
 
-theorem frob_outer (g : G8) : MulAut.conj g ≠ frob := by
-  intro h
-  refine (frob_not_inner g).1 ⟨?_, ?_⟩
-  · rw [← MulAut.conj_apply, h]
-    rfl
-  · rw [← MulAut.conj_apply, h]
-    rfl
-
 theorem eq_conj_of_fix (α : MulAut G8) (hα : α g9 = g9) :
     ∃ j : Fin 9, α = MulAut.conj (g9 ^ (j : ℕ)) := by
   by_cases hin : ∃ g : G8, MulAut.conj g = α
@@ -92,11 +84,6 @@ theorem conjHom_injective {X : Type} [Group X] {K : Subgroup X} [K.Normal]
   rw [hC] at hxC
   exact Subgroup.mem_bot.mp hxC
 
-theorem orderOf_g9 : orderOf g9 = 9 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨-, -, h93, h99⟩ := gen_facts_prod
-  exact orderOf_eq_prime_pow (n := 1) (p := 3) (by simpa using h93) (by simpa using h99)
-
 theorem false_of_comm_e9 {X : Type} [Group X] [Finite X] {K : Subgroup X} [K.Normal]
     (hC : Subgroup.centralizer (K : Set X) = ⊥) (θ : K ≃* G8) (R : Sylow 3 X)
     (hcomm : ∀ x ∈ (R : Subgroup X), ∀ y ∈ (R : Subgroup X), x * y = y * x)
@@ -106,7 +93,7 @@ theorem false_of_comm_e9 {X : Type} [Group X] [Finite X] {K : Subgroup X} [K.Nor
   have hinj := conjHom_injective hC θ
   have hq9 : orderOf ((θ.symm g9 : K) : X) = 9 := by
     rw [Subgroup.orderOf_coe, ← orderOf_injective θ.toMonoidHom θ.injective,
-      MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply, orderOf_g9]
+      MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply, KFactProofs.L28Local.orderOf_g9]
   have hp : IsPGroup 3 (Subgroup.zpowers ((θ.symm g9 : K) : X)) :=
     IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hq9]; norm_num)
   obtain ⟨Q, hQ⟩ := hp.exists_le_sylow

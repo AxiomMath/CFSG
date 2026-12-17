@@ -33,6 +33,10 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Complement
+import CFSG.Shared.FeitThompson.Statements.KappaCandidateStatements_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -72,10 +76,10 @@ theorem FTS_kappa_free_nonfitting_plane_action
   obtain ⟨hqτ₁, hSQ, hDne, -, hDnormM, hDQself, hDQbot, hDS, hτ₂mem⟩ :=
     FTS_kappa_free_nonfitting_displacement_support h₁ h₄ h₆ h₇ h₉ G hG q M E Q hc
   have hDE : (⁅E, Q⁆ : Subgroup G) ≤ E :=
-    commutator_le_left_of_le_normalizer (hQE.trans le_normalizer)
+    comm_le_of_le_normalizer (hQE.trans le_normalizer)
   have hDM : (⁅E, Q⁆ : Subgroup G) ≤ M := hDE.trans hEM
   have hMnormD : M ≤ normalizer ((⁅E, Q⁆ : Subgroup G) : Set G) :=
-    le_normalizer_of_normal_subgroupOf hDM hDnormM
+    le_normalizer_of_subgroupOf_normal hDM hDnormM
   have hEnormD : E ≤ normalizer ((⁅E, Q⁆ : Subgroup G) : Set G) := hEM.trans hMnormD
   have hDcard1 : Nat.card ↥(⁅E, Q⁆ : Subgroup G) ≠ 1 := fun h => hDne (Subgroup.card_eq_one.1 h)
   obtain ⟨p, hp, hpD⟩ := Nat.exists_prime_and_dvd hDcard1
@@ -158,7 +162,7 @@ theorem FTS_kappa_free_nonfitting_plane_action
     IsPGroup.of_card (n := 2) (by rw [Nat.card_congr (subgroupOfEquivOfLe hAE).toEquiv, hAcard])
   obtain ⟨S, hAS⟩ := hApgE.exists_le_sylow
   have hDnE : ((⁅E, Q⁆ : Subgroup G).subgroupOf E).Normal :=
-    normal_subgroupOf_of_le_normalizer hDE hEnormD
+    resX_normal hDE hEnormD
   have hDpE : IsPGroup p ↥((⁅E, Q⁆ : Subgroup G).subgroupOf E) :=
     IsPGroup.of_card (by rw [Nat.card_congr (subgroupOfEquivOfLe hDE).toEquiv, hDcardk])
   have hDS' : (⁅E, Q⁆ : Subgroup G).subgroupOf E ≤ (S : Subgroup ↥E) :=
@@ -208,7 +212,7 @@ theorem FTS_kappa_free_nonfitting_plane_action
     le_trans (le_trans (Subgroup.le_centralizer (H := A))
       (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 inf_le_left)))
       (Subgroup.centralizer_le_normalizer _)
-  have hcompl := isComplement'_subgroupOf' (E := A) inf_le_left (hAQeq ▸ hDA) hnormIn hsup hinf
+  have hcompl := isComplement'_subgroupOf (E := A) inf_le_left (hAQeq ▸ hDA) hnormIn hsup hinf
   have hcards := hcompl.card_mul_card
   rw [Nat.card_congr (subgroupOfEquivOfLe (inf_le_left :
       A ⊓ centralizer (Q : Set G) ≤ A)).toEquiv,

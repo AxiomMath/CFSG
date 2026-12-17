@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -9,18 +11,6 @@ namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-private lemma mul_comm_of_mem {A : Subgroup G} (hA : IsMulCommutative A) {x y : G}
-    (hx : x ∈ A) (hy : y ∈ A) : x * y = y * x := by
-  have h := hA.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩
-  simpa using congrArg Subtype.val h
-
-private lemma conj_conj_eq_self {t x : G} (ht2 : t * t = 1) :
-    t * (t * x * t⁻¹) * t⁻¹ = x := by
-  have htinv : t⁻¹ = t := (eq_inv_of_mul_eq_one_right ht2).symm
-  calc t * (t * x * t⁻¹) * t⁻¹ = (t * t) * x * (t⁻¹ * t⁻¹) := by group
-    _ = (t * t) * x * (t * t) := by rw [htinv]
-    _ = x := by rw [ht2]; group
 
 private def psi (A : Subgroup G) (t : G) (hA : IsMulCommutative A)
     (htA : ∀ a ∈ A, t * a * t⁻¹ ∈ A) : ↥A →* ↥A :=
@@ -33,7 +23,7 @@ private def psi (A : Subgroup G) (t : G) (hA : IsMulCommutative A)
       rw [show t * ((a : G) * (b : G)) * t⁻¹
             = (t * (a : G) * t⁻¹) * (t * (b : G) * t⁻¹) by group]
       have hcomm : (b : G) * (t * (a : G) * t⁻¹) = (t * (a : G) * t⁻¹) * (b : G) :=
-        mul_comm_of_mem hA b.2 (htA (a : G) a.2)
+        szb_comm_of_isMulComm hA b.2 (htA (a : G) a.2)
       calc ((a : G) * (b : G)) * ((t * (a : G) * t⁻¹) * (t * (b : G) * t⁻¹))
           = (a : G) * ((b : G) * (t * (a : G) * t⁻¹)) * (t * (b : G) * t⁻¹) := by group
         _ = (a : G) * ((t * (a : G) * t⁻¹) * (b : G)) * (t * (b : G) * t⁻¹) := by rw [hcomm]
@@ -42,11 +32,11 @@ private def psi (A : Subgroup G) (t : G) (hA : IsMulCommutative A)
 private lemma psi_comm_t {A : Subgroup G} {t x : G} (ht2 : t * t = 1)
     (hA : IsMulCommutative A) (hx : x ∈ A) (hu : t * x * t⁻¹ ∈ A) :
     (x * (t * x * t⁻¹)) * t = t * (x * (t * x * t⁻¹)) := by
-  have hcomm : (t * x * t⁻¹) * x = x * (t * x * t⁻¹) := mul_comm_of_mem hA hu hx
+  have hcomm : (t * x * t⁻¹) * x = x * (t * x * t⁻¹) := szb_comm_of_isMulComm hA hu hx
   have hfix : t * (x * (t * x * t⁻¹)) * t⁻¹ = x * (t * x * t⁻¹) := by
     calc t * (x * (t * x * t⁻¹)) * t⁻¹
         = (t * x * t⁻¹) * (t * (t * x * t⁻¹) * t⁻¹) := by group
-      _ = (t * x * t⁻¹) * x := by rw [conj_conj_eq_self ht2]
+      _ = (t * x * t⁻¹) * x := by rw [gconj_cancel ht2]
       _ = x * (t * x * t⁻¹) := hcomm
   have hgoal : t * (x * (t * x * t⁻¹)) = (x * (t * x * t⁻¹)) * t := by
     calc t * (x * (t * x * t⁻¹)) = t * (x * (t * x * t⁻¹)) * t⁻¹ * t := by group

@@ -20,14 +20,6 @@ theorem conj_mem {ψ : ↥L →* ↥M} (hψk : ψ.ker = X.subgroupOf L) (ℓ : �
     rw [map_mul, map_mul, map_inv, (psi_eq_one_iff hψk ⟨x, hxL⟩).mpr hx, mul_one, mul_inv_cancel]
   exact (psi_eq_one_iff hψk _).mp h
 
-theorem mem_normalizer_zpowers_of_conj {g w : G} (h : g * w * g⁻¹ = w ∨ g * w * g⁻¹ = w⁻¹) :
-    g ∈ normalizer (zpowers w : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers]
-  change zpowers (g * w * g⁻¹) = zpowers w
-  rcases h with h | h
-  · rw [h]
-  · rw [h, zpowers_inv]
-
 theorem exists_conj_eq_mul [Finite G] {ψ : ↥L →* ↥M} (hXL : X ≤ L)
     (hψk : ψ.ker = X.subgroupOf L) {v : G} (hvL : v ∈ L)
     (hv : ∀ x : ↥X, v * x = x * v → x = 1) {x : G} (hx : x ∈ X) :
@@ -193,9 +185,9 @@ theorem exists_mulEquiv_sup [Finite G] (ι : ↥X ≃* ↥T) (ψ : ↥L →* ↥
     (hζn : ∀ m ∈ M, m * ζ * m⁻¹ = ζ ∨ m * ζ * m⁻¹ = ζ⁻¹) (hTM : T ⊓ M = ⊥)
     (hMT : M ≤ normalizer (T : Set P)) {ω : ↥L} (hω3 : ω ^ 3 = 1) (hωζ : (ψ ω : P) = ζ) :
     ∃ f : ↥(T ⊔ M) ≃* ↥L,
-      (∀ (t : P) (ht : t ∈ T), ((f ⟨t, mem_sup_left ht⟩ : ↥L) : G) = ι.symm ⟨t, ht⟩) ∧
-      ∀ (m : P) (hm : m ∈ M), (ψ (f ⟨m, mem_sup_right hm⟩) : P) = m ∧
-        ((f ⟨m, mem_sup_right hm⟩ : ↥L) : G) ∈ normalizer (zpowers (ω : G) : Set G) := by
+      (∀ (t : P) (ht : t ∈ T), ((f ⟨t, Subgroup.mem_sup_left ht⟩ : ↥L) : G) = ι.symm ⟨t, ht⟩) ∧
+      ∀ (m : P) (hm : m ∈ M), (ψ (f ⟨m, Subgroup.mem_sup_right hm⟩) : P) = m ∧
+        ((f ⟨m, Subgroup.mem_sup_right hm⟩ : ↥L) : G) ∈ normalizer (zpowers (ω : G) : Set G) := by
   set K := L ⊓ normalizer (zpowers (ω : G) : Set G) with hK
   have hinf := inf_normalizer_eq_bot ι ψ hXL hψk hequiv hζ1 hfix hω3 hωζ
   let ψK : ↥(K.subgroupOf L) →* ↥M := ψ.comp (K.subgroupOf L).subtype
@@ -246,7 +238,7 @@ theorem exists_mulEquiv_sup [Finite G] (ι : ↥X ≃* ↥T) (ψ : ↥L →* ↥
   have hg : ∀ ℓ : ↥L, g ℓ = ((ι (xof ℓ) : ↥T) : P) * ((ψ ℓ : ↥M) : P) := fun _ => rfl
   have hgmem : ∀ ℓ : ↥L, g ℓ ∈ T ⊔ M := fun ℓ => by
     rw [hg]
-    exact mul_mem (mem_sup_left (ι (xof ℓ)).2) (mem_sup_right (ψ ℓ).2)
+    exact mul_mem (Subgroup.mem_sup_left (ι (xof ℓ)).2) (Subgroup.mem_sup_right (ψ ℓ).2)
   have hgX : ∀ x : ↥X, g (inclusion hXL x) = ((ι x : ↥T) : P) := by
     intro x
     have hψx : ψ (inclusion hXL x) = 1 := (psi_eq_one_iff hψk _).mpr x.2
@@ -295,7 +287,7 @@ theorem exists_mulEquiv_sup [Finite G] (ι : ↥X ≃* ↥T) (ψ : ↥L →* ↥
       obtain ⟨ℓ, hℓ⟩ := hgs n
       exact ⟨ℓ, Subtype.ext hℓ⟩⟩
   refine ⟨(MulEquiv.ofBijective g' hg'b).symm, fun t ht => ?_, fun m hm => ?_⟩
-  · have h1 : (MulEquiv.ofBijective g' hg'b).symm ⟨t, mem_sup_left ht⟩ =
+  · have h1 : (MulEquiv.ofBijective g' hg'b).symm ⟨t, Subgroup.mem_sup_left ht⟩ =
         inclusion hXL (ι.symm ⟨t, ht⟩) := by
       rw [MulEquiv.symm_apply_eq]
       apply Subtype.ext
@@ -303,7 +295,7 @@ theorem exists_mulEquiv_sup [Finite G] (ι : ↥X ≃* ↥T) (ψ : ↥L →* ↥
       rw [hgX, MulEquiv.apply_symm_apply]
     rw [h1]
     rfl
-  · have h1 : (MulEquiv.ofBijective g' hg'b).symm ⟨m, mem_sup_right hm⟩ = κ ⟨m, hm⟩ := by
+  · have h1 : (MulEquiv.ofBijective g' hg'b).symm ⟨m, Subgroup.mem_sup_right hm⟩ = κ ⟨m, hm⟩ := by
       rw [MulEquiv.symm_apply_eq]
       apply Subtype.ext
       change m = g (κ ⟨m, hm⟩)
@@ -317,18 +309,6 @@ namespace CFSG.ComponentClassification.AS81
 
 open Subgroup Hexa
 
-theorem map_centralizer_singleton_eq {A B : Type*} [Group A] [Group B] (e : A ≃* B) (a : A) :
-    (centralizer ({a} : Set A)).map e.toMonoidHom = centralizer ({e a} : Set B) := by
-  ext b
-  rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have := congrArg e h
-    simpa [commute_iff_eq] using this
-  · intro h
-    apply e.injective
-    simpa [commute_iff_eq] using h
-
 theorem exists_mulEquiv_hexa {G : Type*} [Group G] [Finite G] (hF : HexaFacts)
     {X L : Subgroup G} (hXL : X ≤ L) (hX2 : ∀ x ∈ X, x * x = 1) (ι : ↥X ≃* ↥hexaT)
     (ψ : ↥L →* ↥hexaM) (hψs : Function.Surjective ψ) (hψk : ψ.ker = X.subgroupOf L)
@@ -341,10 +321,10 @@ theorem exists_mulEquiv_hexa {G : Type*} [Group G] [Finite G] (hF : HexaFacts)
       X ⊓ (L ⊓ normalizer (zpowers (ω : G) : Set G)) = ⊥ ∧
       X ⊔ (L ⊓ normalizer (zpowers (ω : G) : Set G)) = L ∧
       (∀ (t : Equiv.Perm (Fin 64)) (ht : t ∈ hexaT),
-        ((f ⟨t, mem_sup_left ht⟩ : ↥L) : G) = ι.symm ⟨t, ht⟩) ∧
+        ((f ⟨t, Subgroup.mem_sup_left ht⟩ : ↥L) : G) = ι.symm ⟨t, ht⟩) ∧
       ∀ (m : Equiv.Perm (Fin 64)) (hm : m ∈ hexaM),
-        (ψ (f ⟨m, mem_sup_right hm⟩) : Equiv.Perm (Fin 64)) = m ∧
-        ((f ⟨m, mem_sup_right hm⟩ : ↥L) : G) ∈ normalizer (zpowers (ω : G) : Set G) := by
+        (ψ (f ⟨m, Subgroup.mem_sup_right hm⟩) : Equiv.Perm (Fin 64)) = m ∧
+        ((f ⟨m, Subgroup.mem_sup_right hm⟩ : ↥L) : G) ∈ normalizer (zpowers (ω : G) : Set G) := by
   obtain ⟨ω, hω3, hωζ⟩ := HeCompl.exists_omega ψ hψs hψk hX2 hζM hζ3
   obtain ⟨f, hfT, hfM⟩ := HeCompl.exists_mulEquiv_sup ι ψ hXL hψs hψk hequiv hζ1 hfix hζn hTM
     hF.normT hω3 hωζ

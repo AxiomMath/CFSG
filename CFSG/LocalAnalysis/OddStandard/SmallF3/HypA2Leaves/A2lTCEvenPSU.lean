@@ -20,7 +20,7 @@ theorem a2l_evenTCOuter_PSU (hO : LieOrderFormulasInput) : EvenTCOuter .PSU := b
   have : Finite J := Finite.of_equiv _ ψ.symm.toEquiv
   rcases even_unitary_outer_fixed_cases hadm hm α hα hαo with
     hch | ⟨k, _, _, hk, r, hr, hnr, ⟨Φ⟩⟩
-  · exact absurd hP (not_isPComponent_of_isCharacteristicP hch P)
+  · exact absurd hP (Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hch P)
   · have : Finite (GL (Fin r ⊕ Fin r) k) := Finite.of_injective Units.val Units.val_injective
     refine EvenTCConc.of_mulEquiv Φ (fun M hM hS => ?_) hP
     obtain ⟨hr2, hf1⟩ := a2l_statedSp_tc hO hadm.2.1 hk hr M hM hS

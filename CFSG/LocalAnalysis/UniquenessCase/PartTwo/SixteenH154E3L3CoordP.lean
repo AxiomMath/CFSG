@@ -58,7 +58,7 @@ private theorem s16h_e3_l3_coordP_data {W : Type} [CommGroup W] [Finite W]
   have hfbij : Function.Bijective f₀ := ⟨hfinj, hfs⟩
   let f : ↥I ≃* Multiplicative (Fin 3 → ZMod 2) := MulEquiv.ofBijective f₀ hfbij
   have hTop : StatedSL 3 (ZMod 2) = ⊤ :=
-    le_antisymm le_top (fun x _ => FFC.mem_statedSL_zmod x)
+    le_antisymm le_top (fun x _ => StatedAPI.mem_statedSL_zmod_two x)
   let ι : GL (Fin 3) (ZMod 2) ≃* ↥(StatedSL 3 (ZMod 2)) :=
     Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr hTop).symm
   have hι : ∀ δ : GL (Fin 3) (ZMod 2),

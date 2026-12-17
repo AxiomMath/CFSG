@@ -38,10 +38,10 @@ theorem exists_dual_data {x₀ x₁ u w : V} (hx₀ : Q x₀ = 0) (hx₁ : Q x�
   have hδ' : δ⁻¹ * δ = 1 := inv_mul_cancel₀ hδ
   obtain ⟨c₁, hc₁⟩ : ∃ c₁ : V, c₁ = (δ⁻¹ * n) • u + (δ⁻¹ * m) • w := ⟨_, rfl⟩
   obtain ⟨c₂, hc₂⟩ : ∃ c₂ : V, c₂ = (δ⁻¹ * b) • u + (δ⁻¹ * a) • w := ⟨_, rfl⟩
-  have hQ₁ : Q c₁ = 0 := by rw [hc₁]; exact map_comb_eq_zero hu hw huw _ _
-  have hQ₂ : Q c₂ = 0 := by rw [hc₂]; exact map_comb_eq_zero hu hw huw _ _
+  have hQ₁ : Q c₁ = 0 := by rw [hc₁]; exact LieType.SeitzGeneration.RootPairOrth.Q_plane hu hw huw _ _
+  have hQ₂ : Q c₂ = 0 := by rw [hc₂]; exact LieType.SeitzGeneration.RootPairOrth.Q_plane hu hw huw _ _
   have hc₁c₂ : polar Q c₁ c₂ = 0 := by
-    rw [hc₁, hc₂]; exact polar_comb_eq_zero hu hw huw _ _ _ _
+    rw [hc₁, hc₂]; exact LieType.SeitzGeneration.RootPairOrth.polar_plane hu hw huw _ _ _ _
   have e₁c₁ : polar Q x₀ c₁ = 1 := by
     rw [hc₁, polar_add_right, polar_smul_right_eq, polar_smul_right_eq, ha, hb]
     linear_combination hδ' + (0 : K) * h2 - (δ⁻¹) * hδdef

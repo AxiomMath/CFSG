@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PPointLemma44
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointLemma42
 import CFSG.LocalAnalysis.RankFourTheoremC.Equivalence
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.RelativePairGeometry
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -90,7 +91,7 @@ theorem IsPPoint.false_three_of_case2 {P : Sylow 3 G} {M : Subgroup G} {x : G}
     (by norm_num) hUp hUM hOle hOM hOcop hL43 hS₁ hS₁M hTloc hint hSO
   have hS2 : IsPGroup 2 (S₁ ⊓ T : Subgroup G) := hS₁.1.to_inf_left
   have hUS : U ≤ normalizer ((S₁ ⊓ T : Subgroup G) : Set G) :=
-    common_normalizer_le_normalizer_inf U S₁ T hS₁.2.1 hT.2.1
+    SignalizerFunctor.Helpers.normalizer_inf_of_le U S₁ T hS₁.2.1 hT.2.1
   have hesc : ¬ normalizer ((S₁ ⊓ T : Subgroup G) : Set G) ≤ M :=
     relative_pair_intersection_normalizer_escapes M S₁ T hS₁.1 hS₁M hTM hint
   have hend := endgame_exists_centralizer_ne_bot hS hD1 hFC hInn hWC hloc hPab hUel hUcard hUP

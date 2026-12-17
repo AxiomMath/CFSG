@@ -26,7 +26,7 @@ theorem sylow_of_normalizer_containment (prime : ℕ) (prime_prime : prime.Prime
     have internal_normalizer_le : Subgroup.normalizer (internal : Set (ambientSylow : Subgroup GroupType)) ≤ internal := by
       have mapped_le : (Subgroup.normalizer (internal : Set (ambientSylow : Subgroup GroupType))).map
           (ambientSylow : Subgroup GroupType).subtype ≤ target := by
-        have normalizer_formula := normalizer_subtype_map (ambientSylow : Subgroup GroupType) internal
+        have normalizer_formula := subgroup_normalizer_map (ambientSylow : Subgroup GroupType) internal
         rw [Subgroup.map_subgroupOf_eq_of_le target_le] at normalizer_formula
         have mapped_parent : (Subgroup.normalizer (internal : Set (ambientSylow : Subgroup GroupType))).map
             (ambientSylow : Subgroup GroupType).subtype ≤ parent := by
@@ -79,7 +79,7 @@ theorem pgroup_sylow_of_normalizer_pgroups (prime : ℕ) (prime_prime : prime.Pr
     have embedded_pgroup : IsPGroup prime embedded :=
       (sylow.isPGroup.to_subgroup normalizer).map (sylow : Subgroup GroupType).subtype
     have normalized : embedded ≤ Subgroup.normalizer (target : Set GroupType) := by
-      have formula := normalizer_subtype_map (sylow : Subgroup GroupType) internal
+      have formula := subgroup_normalizer_map (sylow : Subgroup GroupType) internal
       rw [Subgroup.map_subgroupOf_eq_of_le target_le] at formula
       change normalizer.map (sylow : Subgroup GroupType).subtype ≤ _
       rw [formula]
@@ -106,7 +106,7 @@ theorem parent_sylow_normalizer_pgroup_le (prime : ℕ) (parent : Subgroup Group
   have internal_pgroup : IsPGroup prime internal :=
     target_pgroup.of_equiv (Subgroup.subgroupOfEquivOfLe target_le).symm
   have internal_normalized : internal ≤ Subgroup.normalizer (sylow : Set parent) := by
-    have mapped_formula := normalizer_subtype_map parent (sylow : Subgroup parent)
+    have mapped_formula := subgroup_normalizer_map parent (sylow : Subgroup parent)
     apply Subgroup.map_subtype_le_map_subtype.mp
     change internal.map parent.subtype ≤
       (Subgroup.normalizer ((sylow : Subgroup parent) : Set parent)).map parent.subtype

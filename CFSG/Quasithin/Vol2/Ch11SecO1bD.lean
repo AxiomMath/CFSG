@@ -12,17 +12,13 @@ open scoped IsMulCommutative commutatorElement
 
 variable {G : Type} [Group G] {V : Subgroup G}
 
-theorem commutator_coe_eq {x : G} (hx : x ∈ Subgroup.normalizer (V : Set G)) (v : ↥V) :
-    ⁅(v : G), x⁆ = (((SecA.conjV V x hx v * v⁻¹)⁻¹ : ↥V) : G) :=
-  SecB.K7.commutator_eq_inv hx v
-
 theorem comm_le_of {U X P : Subgroup G} (hU : U ≤ V)
     (hXV : X ≤ Subgroup.normalizer (V : Set G))
     (h : ∀ (u : ↥V), (u : G) ∈ U → ∀ x (hx : x ∈ X),
       ((SecA.conjV V x (hXV hx) u * u⁻¹ : ↥V) : G) ∈ P) : ⁅U, X⁆ ≤ P := by
   rw [Subgroup.commutator_le]
   intro u hu x hx
-  rw [commutator_coe_eq (hXV hx) ⟨u, hU hu⟩, Subgroup.coe_inv]
+  rw [SecB.K7.commutator_eq_inv (hXV hx) ⟨u, hU hu⟩, Subgroup.coe_inv]
   exact P.inv_mem (h ⟨u, hU hu⟩ hu x hx)
 
 variable {K M : Type} [Field K] [AddCommGroup M] [Module K M]
@@ -48,7 +44,7 @@ theorem kstable_comm (hmul : ∀ a b : ↥V, f (a * b) = f a + f b) {U X : Subgr
   | mem y hy =>
     obtain ⟨u, hu, x, hx, rfl⟩ := hy
     have e2 : ⁅u, x⁆ = (((SecA.conjV V x (hXV hx) ⟨u, hU hu⟩ * ⟨u, hU hu⟩⁻¹)⁻¹ : ↥V) : G) :=
-      commutator_coe_eq (hXV hx) ⟨u, hU hu⟩
+      SecB.K7.commutator_eq_inv (hXV hx) ⟨u, hU hu⟩
     have hmem : ⁅u, x⁆ ∈ V := by
       rw [e2]
       exact Subtype.coe_prop _
@@ -56,7 +52,7 @@ theorem kstable_comm (hmul : ∀ a b : ↥V, f (a * b) = f a + f b) {U X : Subgr
     obtain ⟨A, hA⟩ := hlin x hx
     obtain ⟨u', hu', e⟩ := hUs ⟨u, hU hu⟩ hu c
     refine ⟨(SecA.conjV V x (hXV hx) u' * u'⁻¹)⁻¹, ?_, ?_⟩
-    · rw [← commutator_coe_eq (hXV hx) u']
+    · rw [← SecB.K7.commutator_eq_inv (hXV hx) u']
       exact Subgroup.subset_closure ⟨u', hu', x, hx, rfl⟩
     · have e3 : (⟨⁅u, x⁆, hmem⟩ : ↥V) =
           (SecA.conjV V x (hXV hx) ⟨u, hU hu⟩ * ⟨u, hU hu⟩⁻¹)⁻¹ := Subtype.ext e2

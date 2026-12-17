@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.CaseBSylow
 public import CFSG.ClassicalInvolution.GenericLocal.SL2Automorphisms
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public section
 
@@ -11,28 +15,6 @@ open Subgroup CFSG.Open
 open CFSG.OddStandard.Seitz77 (Datum)
 open CFSG.LieType.Chevalley (SL2 uSL vSL)
 open scoped commutatorElement
-
-theorem eq_bot_of_commutator_eq_of_isSolvable {G : Type*} [Group G] {B : Subgroup G}
-    (hB : ⁅B, B⁆ = B) [Group.IsSolvable B] : B = ⊥ := by
-  have htop : commutator B = ⊤ := by
-    apply Subgroup.map_injective B.subtype_injective
-    rw [Subgroup.map_subtype_commutator, hB, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hder : ∀ n, Subgroup.derivedSeries B n = ⊤ := by
-    intro n
-    induction n with
-    | zero => exact Subgroup.derivedSeries_zero B
-    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, htop]
-  obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := B)
-  rw [hder] at hn
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : (⟨x, hx⟩ : B) ∈ (⊥ : Subgroup B) := hn ▸ Subgroup.mem_top _
-  rw [Subgroup.mem_bot] at hx' ⊢
-  exact congrArg Subtype.val hx'
-
-theorem commutatorElement_eq_mul_squares {G : Type*} [Group G] (a b : G) :
-    ⁅a, b⁆ = (a * b) * (a * b) * ((b⁻¹ * a⁻¹ * b) * (b⁻¹ * a⁻¹ * b)) * (b⁻¹ * b⁻¹) := by
-  rw [commutatorElement_def]; group
 
 theorem le_normalizer_of_forall_mul_self {G : Type*} [Group G] {X H : Subgroup G}
     (hX : ⁅X, X⁆ = X) (hsq : ∀ g ∈ X, g * g ∈ normalizer (H : Set G)) :
@@ -48,28 +30,13 @@ namespace CaseBNotation
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {d : Datum A} {Vi : Subgroup G} {q : ℕ}
   {K : Type} [Field K] [Finite K] [CharP K 2] {w : WData d Vi q} {D : LeviData A Vi K}
 
-theorem mem_normalizer_of_map_conj_eq {H' : Type*} [Group H'] {H : Subgroup H'} {g : H'}
-    (h : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ normalizer (H : Set H') := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by
-      simpa [MulAut.conj_apply] using hyx
-    rwa [← this]
-
 theorem le_normalizer_Pbar_Qbar (N : CaseBNotation w D) {f : ℕ} (hf : 2 ≤ f)
     (hKc : Nat.card K = 2 ^ f) {X : Subgroup w.Nbar} (hX : ⁅X, X⁆ = X) :
     X ≤ normalizer (N.Pbar : Set w.Nbar) ∧ X ≤ normalizer (N.Qbar : Set w.Nbar) :=
   ⟨le_normalizer_of_forall_mul_self hX fun g _ =>
-      mem_normalizer_of_map_conj_eq (N.map_conj_mul_self_Pbar hf hKc g).1,
+      mem_normalizer_of_map_conj_eq' (N.map_conj_mul_self_Pbar hf hKc g).1,
     le_normalizer_of_forall_mul_self hX fun g _ =>
-      mem_normalizer_of_map_conj_eq (N.map_conj_mul_self_Pbar hf hKc g).2⟩
+      mem_normalizer_of_map_conj_eq' (N.map_conj_mul_self_Pbar hf hKc g).2⟩
 
 omit [Finite G] [CharP K 2] in
 theorem exists_conj_eq_Pbar (N : CaseBNotation w D) (hK4 : 4 ≤ Nat.card K)
@@ -159,9 +126,9 @@ theorem perfect_le_Ebar (N : CaseBNotation w D) (hB : w.CaseB D.lev.range) {f : 
     have hyO : y ∈ O := mem_oddCore_of_centralizes hB hyE
     have hppE : c ∈ E := by
       rw [hE, N.Ebar_eq hK3, hc]
-      exact mul_mem (mem_sup_left hp) (mem_sup_right hp')
+      exact mul_mem (Subgroup.mem_sup_left hp) (Subgroup.mem_sup_right hp')
     rw [show x = c * y by rw [hy]; group]
-    exact mul_mem (mem_sup_left hppE) (mem_sup_right hyO)
+    exact mul_mem (Subgroup.mem_sup_left hppE) (Subgroup.mem_sup_right hyO)
   set π := QuotientGroup.mk' E with hπ
   have hXπ : X.map π ≤ O.map π := by
     intro z hz
@@ -176,7 +143,7 @@ theorem perfect_le_Ebar (N : CaseBNotation w D) (hB : w.CaseB D.lev.range) {f : 
     exact Odd.of_dvd_nat (GMSK.odd_card_standardComponentOddCore w.Nbar) (h1.trans h2)
   have : Group.IsSolvable (X.map π) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
   have hperf : ⁅X.map π, X.map π⁆ = X.map π := by rw [← map_commutator, hX]
-  have hbot := eq_bot_of_commutator_eq_of_isSolvable hperf
+  have hbot := eq_bot_of_perfect_of_isSolvable hperf
   intro x hx
   have h : π x ∈ X.map π := ⟨x, hx, rfl⟩
   rw [hbot, mem_bot] at h

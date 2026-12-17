@@ -240,40 +240,10 @@ theorem ggIsSimpleGroup_of_marking {G : Type*} [Group G] {G₀ : Subgroup G}
       (QuotientGroup.quotientMulEquivOfEq hcenter.symm)).trans θ
   exact e.isSimpleGroup
 
-theorem ggIsElemAbelian_closure_pair {G : Type*} [Group G] {p : ℕ} {b e : G} (hb : b ^ p = 1)
-    (he : e ^ p = 1) (hbe : Commute b e) :
-    IsElemAbelian p (Subgroup.closure ({b, e} : Set G)) := by
-  have hpair : ({b, e} : Set G).Pairwise Commute := by
-    intro x hx y hy _
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy
-    rcases hx with hx | hx <;> rcases hy with hy | hy <;> rw [hx, hy]
-    all_goals first | exact hbe | exact hbe.symm
-  have hcomm : IsMulCommutative ↥(Subgroup.closure ({b, e} : Set G)) :=
-    Subgroup.isMulCommutative_closure hpair
-  refine ⟨hcomm, ?_⟩
-  intro x hx
-  induction hx using Subgroup.closure_induction with
-  | mem a ha =>
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
-      rcases ha with ha | ha
-      · rw [ha]; exact hb
-      · rw [ha]; exact he
-  | one => simp
-  | mul a c ha hc iha ihc =>
-      have hac : a * c = c * a :=
-        congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : ↥(Subgroup.closure ({b, e} : Set G)))
-          (⟨c, hc⟩ : ↥(Subgroup.closure ({b, e} : Set G))))
-      rw [Commute.mul_pow hac, iha, ihc, one_mul]
-  | inv a ha iha => rw [inv_pow, iha, inv_one]
-
 theorem ggCentralizer_closure_pair_set {G : Type*} [Group G] (b e : G) :
     Subgroup.centralizer ((Subgroup.closure ({b, e} : Set G) : Subgroup G) : Set G) =
       Subgroup.centralizer ({b, e} : Set G) :=
   Subgroup.centralizer_closure _
-
-theorem ggCommutator_eq_top_of_perfect {G : Type*} [Group G] {S : Subgroup G} (h : ⁅S, S⁆ = S) :
-    commutator ↥S = ⊤ :=
-  Group.isPerfect_def.mp (Subgroup.isPerfect_iff.mpr h)
 
 end Facts
 

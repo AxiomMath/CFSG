@@ -280,3 +280,141 @@ structure R891Facts895 {G : Type} [Group G] [Finite G] (D : Data G) (L S : Subgr
           ∃ t ∈ P, α = MulAut.conj t
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+open Subgroup
+open scoped commutatorElement
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+
+public theorem k891hcompex_Z_le_X {G : Type} [Group G] [Finite G] (D : Data G)
+    (L S R A : Subgroup G) (n : ℕ) (_hn : 2 ≤ n) (hst : R891State D L S R A n) :
+    R891Z L S ≤ R891X L (R891Z L S) n :=
+  hst.ctx.xShape.zLe.trans hst.ctx.xShape.rLe
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open scoped commutatorElement
+
+public theorem k891normzcong_R891X_le {G : Type} [Group G] [Finite G] (L Z : Subgroup G)
+    (n : ℕ) : R891X L Z n ≤ L ⊓ centralizer (Z : Set G) := by
+  unfold R891X
+  split
+  · exact (Subgroup.closure_le _).mpr (fun y hy => hy.1)
+  · exact Subgroup.map_subtype_le _
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+open Subgroup
+open scoped commutatorElement
+
+public theorem k891ybarqs_Z_le_center_H {G : Type} [Group G] [Finite G] (L S : Subgroup G) :
+    (R891Z L S).subgroupOf (R891H L S) ≤ center ↥(R891H L S) := by
+  intro z hz
+  rw [Subgroup.mem_center_iff]
+  intro h
+  apply Subtype.ext
+  exact (Subgroup.mem_centralizer_iff.mp h.2 z.1 hz).symm
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.LocalAnalysis.UniquenessCase.UC22.F08
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.LocalAnalysis.UniquenessCase.UC22.F08
+
+public theorem k891xshzw_R891X_le_centralizer {G : Type} [Group G] [Finite G]
+    (L Z : Subgroup G) (n : ℕ) :
+    R891X L Z n ≤ Subgroup.centralizer (Z : Set G) := by
+  unfold R891X
+  by_cases hn : n = 1
+  · rw [ite_eq_left hn]
+    change CFSG.RankThree.PartOne.pElementSubgroup 2 (L ⊓ centralizer (Z : Set G)) ≤
+      centralizer (Z : Set G)
+    unfold CFSG.RankThree.PartOne.pElementSubgroup
+    rw [Subgroup.closure_le]
+    intro x hx
+    exact (Subgroup.mem_inf.mp hx.1).2
+  · rw [ite_eq_right hn]
+    exact (Subgroup.map_subtype_le (perfectResidual ↥(L ⊓ centralizer (Z : Set G)))).trans
+      inf_le_right
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.LocalAnalysis.UniquenessCase.UC22.F08
+open scoped commutatorElement
+
+public theorem k891ybarqs_Y_subnormal_H {G : Type} [Group G] [Finite G] (L S : Subgroup G)
+    (Ys : Subgroup (R891Star (R891H L S) (R891Z L S)))
+    (hcomp : CFSG.Open.IsSubnormal Ys ⊤) :
+    CFSG.Open.IsSubnormal (R891Y (R891H L S) (R891Z L S) Ys) (R891H L S) := by
+  let H := R891H L S
+  let Z := R891Z L S
+  let Ker : Subgroup ↥H := R891Ker H Z
+  let P : Subgroup ↥H := Ys.comap (QuotientGroup.mk' Ker)
+  let Y1 : Subgroup G := P.map H.subtype
+  let Y : Subgroup G := R891Y H Z Ys
+  have hYeq : Y = DerInf8 Y1 := rfl
+  have hPsub : CFSG.Open.IsSubnormal P ⊤ := by
+    have := CFSG.Open.IsSubnormal.comap (f := QuotientGroup.mk' Ker) hcomp
+    rwa [Subgroup.comap_top] at this
+  have hY1subH : CFSG.Open.IsSubnormal Y1 H := by
+    have h := CFSG.Open.IsSubnormal.map H.subtype hPsub
+    rw [Subgroup.map_top, Subgroup.range_subtype] at h
+    exact h
+  have hYY1 : Y ≤ Y1 := by rw [hYeq]; exact k891ybarqs_derInf8_le Y1
+  have hYnorm : (Y.subgroupOf Y1).Normal := by
+    have heq : Y.subgroupOf Y1 = CFSG.perfectResidual ↥Y1 := by
+      change Y.comap Y1.subtype = CFSG.perfectResidual ↥Y1
+      rw [show Y = (CFSG.perfectResidual ↥Y1).map Y1.subtype from rfl,
+        Subgroup.comap_map_eq_self_of_injective Y1.subtype_injective]
+    rw [heq]
+    infer_instance
+  exact CFSG.Open.IsSubnormal.step hYY1 hYnorm hY1subH
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+public theorem k891ybarqs_comm_Ker_le_OH {G : Type} [Group G] [Finite G] (L S : Subgroup G) :
+    ⁅R891Ker (R891H L S) (R891Z L S), ⊤⁆ ≤ CFSG.pPrimeCore 3 ↥(R891H L S) := by
+  let H := R891H L S
+  let Z := R891Z L S
+  let OH : Subgroup ↥H := CFSG.pPrimeCore 3 ↥H
+  let Zh : Subgroup ↥H := Z.subgroupOf H
+  have hOHn : OH.Normal := inferInstance
+  have hZhn : Zh.Normal := Subgroup.normal_of_le_center (k891ybarqs_Z_le_center_H L S)
+  have hsupn : (OH ⊔ Zh).Normal := Subgroup.sup_normal OH Zh
+  have hKer_le : R891Ker H Z ≤ OH ⊔ Zh := by
+    refine Subgroup.normalClosure_le_normal (N := OH ⊔ Zh) ?_
+    intro x hx
+    rcases hx with hx | hx
+    · exact Subgroup.mem_sup_left hx
+    · exact Subgroup.mem_sup_right hx
+  have hZh_comm : ⁅Zh, (⊤ : Subgroup ↥H)⁆ = ⊥ := by
+    rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
+    intro z hz
+    rw [Subgroup.mem_centralizer_iff]
+    intro w hw
+    exact Subgroup.mem_center_iff.mp (k891ybarqs_Z_le_center_H L S hz) w
+  calc ⁅R891Ker H Z, (⊤ : Subgroup ↥H)⁆ ≤ ⁅OH ⊔ Zh, (⊤ : Subgroup ↥H)⁆ :=
+        Subgroup.commutator_mono hKer_le le_rfl
+    _ = ⁅OH, (⊤ : Subgroup ↥H)⁆ ⊔ ⁅Zh, (⊤ : Subgroup ↥H)⁆ :=
+        Subgroup.commutator_sup_right OH Zh (⊤ : Subgroup ↥H)
+    _ ≤ OH ⊔ ⊥ := sup_le_sup (Subgroup.commutator_le_left OH (⊤ : Subgroup ↥H))
+        (le_of_eq hZh_comm)
+    _ = OH := sup_bot_eq OH
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

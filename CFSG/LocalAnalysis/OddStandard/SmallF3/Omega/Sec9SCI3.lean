@@ -1,6 +1,10 @@
 module
 
-public import Mathlib.GroupTheory.Perm.Support
+public import Mathlib.GroupTheory.Perm.Support.Basic
+public import Mathlib.GroupTheory.Perm.Support.Disjoint
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public import Mathlib.GroupTheory.Perm.Support.NoncommProd
 public import Mathlib.Tactic.NormNum.Ineq
 
 public section
@@ -292,16 +296,5 @@ theorem sec9ci_cycle_cube {α : Type*} [DecidableEq α] {u v w : α} (huv : u �
     · rcases eq_or_ne i w with rfl | hw
       · rw [hτw, hτu, hτv]
       · rw [hτx i hu hv hw, hτx i hu hv hw, hτx i hu hv hw]
-
-theorem sec9ci_dbl_sq {α : Type*} [DecidableEq α] {u v w z : α} (huv : u ≠ v) (huw : u ≠ w)
-    (huz : u ≠ z) (hvw : v ≠ w) (hvz : v ≠ z) (hwz : w ≠ z) :
-    (Equiv.swap u v * Equiv.swap w z) * (Equiv.swap u v * Equiv.swap w z) = 1 := by
-  have hd : Equiv.Perm.Disjoint (Equiv.swap u v) (Equiv.swap w z) :=
-    Equiv.Perm.disjoint_swap_swap (by
-      simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, not_false_eq_true,
-        List.nodup_nil, and_true, or_false, not_or]
-      exact ⟨⟨huv, huw, huz⟩, ⟨hvw, hvz⟩, hwz⟩)
-  rw [Commute.mul_mul_mul_comm hd.commute.symm (Equiv.swap u v) (Equiv.swap w z),
-    Equiv.swap_mul_self, Equiv.swap_mul_self, mul_one]
 
 end CFSG.OddStandard.SmallF3.Omega

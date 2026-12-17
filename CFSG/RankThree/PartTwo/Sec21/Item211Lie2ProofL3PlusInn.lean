@@ -5,6 +5,9 @@ import CFSG.RankThree.PartTwo.Sec21.Item211Lie2ProofL3Minus
 import CFSG.RankThree.PartTwo.Sec21.Item211Lie2ProofU42Char
 import CFSG.Quasithin.EmptyFaithful.E22SFrame
 import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -255,20 +258,6 @@ theorem blockEmb_neg_one : blockEmb (-1 : SL(2, K)) = sZero := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [blockMat, Matrix.SpecialLinearGroup.coe_neg]
 
-theorem eq_one_or_eq_neg_one_of_mem_center {A : SL(2, K)} (hA : A ∈ Subgroup.center SL(2, K)) :
-    A = 1 ∨ A = -1 := by
-  obtain ⟨r, hr2, hr⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr2
-  have hrr : r * r = 1 := by rw [← sq]; exact hr2
-  rcases mul_self_eq_one_iff.mp hrr with h | h
-  · left
-    apply Subtype.ext
-    rw [← hr, h, Matrix.SpecialLinearGroup.coe_one, map_one]
-  · right
-    apply Subtype.ext
-    rw [← hr, h, Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one, map_neg,
-      map_one]
-
 @[expose] def permZeroTwo : SL(3, K) :=
   ⟨!![0, 0, -1; 0, -1, 0; -1, 0, 0], by simp [Matrix.det_fin_three]⟩
 
@@ -473,7 +462,7 @@ theorem eq_bot_of_le_inn_projectiveSL [Finite K] {p : ℕ} [Fact p.Prime] [CharP
     Finite.of_injective (fun σ : MulAut (projectiveSL 3 K) => (σ : projectiveSL 3 K → _))
       (fun a b h => MulEquiv.ext (congrFun h))
   have hZ := center_projectiveSL_three_eq_bot' (K := K)
-  have hinj := conj_injective' hZ
+  have hinj := conj_injective_of_center_bot hZ
   obtain ⟨t, htT, ht1, ht2, htc⟩ := exists_central_involution hT2 hT1
   obtain ⟨x, rfl⟩ := hTi htT
   have hx2 : x ^ 2 = 1 := hinj (by rw [map_pow, ht2, map_one])
@@ -620,7 +609,7 @@ theorem eq_bot_of_le_inn_projectiveSL [Finite K] {p : ℕ} [Fact p.Prime] [CharP
       (fun A hA => hτ _ (Subgroup.mem_inf.mpr ⟨⟨ι A, rfl⟩, hιT A⟩)
         (by rw [← map_pow, hA, map_one]))
       (fun z hz => by
-        rcases eq_one_or_eq_neg_one_of_mem_center hz with rfl | rfl
+        rcases GH74.GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center hz with rfl | rfl
         · exact Subgroup.one_mem _
         · rw [Subgroup.mem_comap, MonoidHom.comp_apply, hιneg]
           exact hWx)
@@ -717,7 +706,7 @@ theorem eq_bot_of_le_inn_projectiveSL [Finite K] {p : ℕ} [Fact p.Prime] [CharP
           (Subgroup.mem_normalizer_iff.mp (hN A) _).mp (W.inv_mem hw)
         have h2 := W.mul_mem hw h1
         simpa only [mul_assoc] using h2
-      rcases eq_one_or_eq_neg_one_of_mem_center (h𝒲Z hA'W) with h | h
+      rcases GH74.GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center (h𝒲Z hA'W) with h | h
       · left
         rw [← hA', h, map_one]
       · right
@@ -912,3 +901,20 @@ theorem ks211L3PlusLinearCore_of_outer (h : KS211L3PlusLinearOuter) : KS211L3Plu
   fun K _ _ p _ _ hp3 hK => l3PlusCoreFor_projectiveSL_of_outer hp3 (h K p hp3 hK)
 
 end CFSG.RankThree.PartTwo.Sec21
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec21.Item211Lie3Proof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open scoped MatrixGroups Matrix
+open Item211Lie2Proof
+variable {K : Type} [Field K]
+
+public theorem blockMat_transpose (A : Matrix (Fin 2) (Fin 2) K) :
+    (blockMat A)ᵀ = blockMat Aᵀ := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [blockMat]
+
+end CFSG.RankThree.PartTwo.Sec21.Item211Lie3Proof

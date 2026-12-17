@@ -69,7 +69,7 @@ theorem false_of_solv2_normalizes_sl4 (hF : Nat.card F = 2)
   · obtain ⟨i, hi1, hi4, hAi⟩ := exists_le_stabilizer_of_ne_top (le_sup_right : U ≤ A) hAtop
     have hmem : g ∈ stabilizer (flagSpace 4 F i) := hAi (Subgroup.mem_sup_left hgX)
     refine false_of_stable_four hF (g := (g : Matrix (Fin 4) (Fin 4) F))
-      ?_ ?_ (W := flagSpace 4 F i) (fun w hw => mulVec_mem_of_mem_stabilizer hmem hw) ?_ ?_
+      ?_ ?_ (W := flagSpace 4 F i) (fun w hw => StandardType.GGLinRad.stabilizer_mulVec_mem hmem hw) ?_ ?_
     · rw [← Matrix.SpecialLinearGroup.coe_pow, hg5, Matrix.SpecialLinearGroup.coe_one]
     · exact fun h => hg1 (Subtype.ext h)
     · rw [finrank_flagSpace hi4.le]; exact hi1
@@ -186,7 +186,7 @@ theorem false_of_solv2_normalizes_sl5 (hF : Nat.card F = 2)
       by_contra hcon
       have h23 : 2 ≤ i ∧ i ≤ 3 := by omega
       refine false_of_stable_five hF (g := (g : Matrix (Fin 5) (Fin 5) F))
-        ?_ ?_ (W := flagSpace 5 F i) (fun w hw => mulVec_mem_of_mem_stabilizer hmem hw) ?_ ?_
+        ?_ ?_ (W := flagSpace 5 F i) (fun w hw => StandardType.GGLinRad.stabilizer_mulVec_mem hmem hw) ?_ ?_
       · rw [← Matrix.SpecialLinearGroup.coe_pow, hg5, Matrix.SpecialLinearGroup.coe_one]
       · exact fun h => hg1 (Subtype.ext h)
       · rw [finrank_flagSpace hi5.le]; exact h23.1

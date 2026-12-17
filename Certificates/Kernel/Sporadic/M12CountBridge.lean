@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Kernel.Sporadic.M12Count
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -8,16 +10,6 @@ namespace CertificateChecks.KernelSpor.M12Count
 
 open CFSG.Sporadic.Schreier CFSG.Certificates CFSG.Sporadic.Mathieu CFSG.Sporadic.Schreier.Native
 open CFSG.KC.Enum CFSG.KS CFSG.KS.PK CFSG.KS.PCnt CFSG.Sporadic.Th
-
-private theorem split4 {α : Type*} (l : List α) (hl : l.length ≤ 12) :
-    l = l.take 3 ++ ((l.drop 3).take 3 ++ ((l.drop 6).take 3 ++ (l.drop 9).take 3)) := by
-  apply List.ext_getElem
-  · simp only [List.length_append, List.length_take, List.length_drop]
-    omega
-  · intro i h₁ h₂
-    simp only [List.getElem_append, List.getElem_take, List.getElem_drop, List.length_take,
-      List.length_drop]
-    split_ifs <;> congr 1 <;> omega
 
 private theorem partners_eq (L : List (Equiv.Perm (Fin 12))) (x : Equiv.Perm (Fin 12)) :
     partners L 3 11 6 x = L.countP fun y =>
@@ -57,7 +49,7 @@ private theorem sum_cnt4 :
   have e3 := hcnt 3
   simp only [Nat.reduceMul, List.drop_zero] at e0 e1 e2 e3
   have hL : enumeration m12Certificate = products lv := rfl
-  rw [hL, hlv, split4 T0 hT0, products_append_head, products_append_head, products_append_head]
+  rw [hL, hlv, CFSG.split4₁₂ T0 hT0, products_append_head, products_append_head, products_append_head]
   simp only [List.map_append, List.sum_append]
   rw [← e0, ← e1, ← e2, ← e3]
   have v0 := Nat.eq_of_beq_eq_true s0
@@ -111,7 +103,7 @@ theorem counts : (m12Certificate.check = true)
     exact h
   have hdec := sum_cnt4
   rw [List.map_congr_left fun h _ => cnt4_pk hn ordA ordR h] at hdec
-  simp only [List.sum_map_add, List.sum_map_mul_left, sum_ite_eq_countP] at hdec
+  simp only [List.sum_map_add, List.sum_map_mul_left, CFSG.sum_ite_eq_countP] at hdec
   have hAle := (List.countP_le_length (p := fun h => decide (orderOf h = 2))
     (l := enumeration m12Certificate))
   have hBle := (List.countP_le_length (p := fun h => decide (orderOf h = 3))

@@ -419,7 +419,7 @@ private theorem nine3_priv_main (hc : Nine3Choice V T A K S X p g x) (hI : Nine3
       have hTempty : T.image (fun B : ↥(nineOmegaIn V K S) => B.1) = ∅ := by
         by_contra hne
         have hne' : (T.image (fun B : ↥(nineOmegaIn V K S) => B.1)).Nonempty :=
-          Finset.nonempty_iff_ne_empty.mpr hne
+          Finset.ne_empty_iff_nonempty.mp hne
         have hall : ∀ B ∈ T.image (fun B : ↥(nineOmegaIn V K S) => B.1),
             B ∈ nineDelta V S := by
           intro B hB

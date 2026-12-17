@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.S63CD4Inputs
 public import Certificates.Kernel.S63K.CChecks
 import CFSG.Monster.B.Co2.PermArr
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -14,8 +15,6 @@ namespace CertificateChecks.KernelS63.C21113
 
 open CFSG.LargeExtraspecial.S63 CFSG.KC.S63K CFSG.KC.Co1F2 CFSG.KS.SporSch.M24 CFSG.KC.Enum
   CFSG.KS CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CertificateChecks.KernelS63.CD
-
-theorem cg_size : cGens.size = 4 := by decide +kernel
 
 theorem cg_eq : ∀ l < 4, cGens[l]! = unpackR 24 (CG l) := by
   intro l hl
@@ -91,7 +90,7 @@ theorem invPow_unpackR (X : ℕ) : invPow (unpackR 24 X) = unpackR 24 (ipK X 64 
 theorem facts : enumBFS cGens = (El, Array.ofFn (n := 3072) (fun i => EPar i.val),
       Array.ofFn (n := 3072) (fun i => ELab i.val)) ∧ ETree CG EP EPar ELab 4 3072 ∧
     (∀ i < 3072, EP i < 2 ^ 576) ∧ ∀ a < 3072, ∀ b < 3072, EP a = EP b → a = b :=
-  enumBFS_of_K (W := EW) (S := ES) cg_size cg_eq CertificateChecks.KernelS63.CD.rep
+  enumBFS_of_K (W := EW) (S := ES) CFSG.LargeExtraspecial.S63.cGens_size cg_eq CertificateChecks.KernelS63.CD.rep
 
 theorem mkEnum_eq : mkEnum cGens = Dk := by
   unfold mkEnum
@@ -108,7 +107,7 @@ theorem idx_get {w : ℕ} (hw : w < 3072) : lookup (mkIdx El) (unpackR 24 (EP w)
 theorem invK_get {i : ℕ} (hi : i < 3072) : EInv i < 3072 ∧
     EP (EInv i) = ipK (EP i) 64 (EP i) idP % 2 ^ 576 ∧ eqP (mw (EP i) (EP (EInv i))) idP = true := by
   have h := MatL.allN_iff.1 CertificateChecks.KernelS63.CD.inv i hi
-  simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at h
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq] at h
   exact ⟨h.1, Nat.eq_of_beq_eq_true h.2.1, h.2.2⟩
 
 theorem inv_get {i : ℕ} (hi : i < 3072) : Dk.inv[i]! = EInv i := by
@@ -121,19 +120,13 @@ theorem inv_get {i : ℕ} (hi : i < 3072) : Dk.inv[i]! = EInv i := by
 theorem clos_get {h l : ℕ} (hh : h < 3072) (hl : l < 4) :
     EW (h * 4 + l) < 3072 ∧ EP (EW (h * 4 + l)) = stepK CG (EP h) l := by
   have h1 := MatL.allN_iff.1 (MatL.allN_iff.1 CertificateChecks.KernelS63.CD.clos h hh) l hl
-  simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at h1
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq] at h1
   exact ⟨h1.1, Nat.eq_of_beq_eq_true h1.2⟩
 
 theorem mul_get {l i : ℕ} (hl : l < 4) (hi : i < 3072) :
     mulR cGens[l]! El[i]! = unpackR 24 (stepK CG (EP i) l) := by
   rw [el_get hi]
   exact step_eq cg_eq _ hl
-
-theorem find_congr {p q : ℕ → Bool} : ∀ {l : List ℕ}, (∀ x ∈ l, p x = q x) → l.find? p = l.find? q
-  | [], _ => rfl
-  | a :: l, h => by
-    rw [List.find?_cons, List.find?_cons, h a List.mem_cons_self,
-      find_congr fun x hx => h x (List.mem_cons_of_mem a hx)]
 
 theorem all_congr {p q : ℕ → Bool} : ∀ {l : List ℕ}, (∀ x ∈ l, p x = q x) → l.all p = l.all q
   | [], _ => rfl
@@ -153,7 +146,7 @@ theorem c3_eq : findOrder3 Dk = C3 0 := by
   rw [hsz]
   have e : (List.range 3072).find? (fun i => !Dk.El[i]! == oneR &&
       mulR (mulR Dk.El[i]! Dk.El[i]!) Dk.El[i]! == oneR) = (List.range 3072).find? o3K := by
-    apply find_congr
+    apply CFSG.ivFind_congr
     intro i hi
     have hi' := List.mem_range.1 hi
     change (!El[i]! == oneR && mulR (mulR El[i]! El[i]!) El[i]! == oneR) = _
@@ -217,7 +210,7 @@ theorem ok_eq : Dk.ok cGens 3072 = true := by
       ((Dk.P[i]! < i ∧ Dk.K[i]! < cGens.size) ∧ El[i]! = mulR cGens[Dk.K[i]!]! El[Dk.P[i]!]!))) ∧
       allLt cGens.size (fun k => decide (lookup (mkIdx El) (mulR cGens[k]! El[i]!) < 3072) &&
         El[lookup (mkIdx El) (mulR cGens[k]! El[i]!)]! == mulR cGens[k]! El[i]!) = true
-    rw [el_get hi, validR_unpackR, idx_get hi, cg_size]
+    rw [el_get hi, validR_unpackR, idx_get hi, CFSG.LargeExtraspecial.S63.cGens_size]
     refine ⟨⟨⟨rfl, rfl⟩, ?_⟩, ?_⟩
     · by_cases h0 : i = 0
       · exact Or.inl h0
@@ -245,13 +238,13 @@ theorem invOK_eq : Dk.invOK 3072 = true := by
 
 theorem gens_ok : gensOK cGens = true := by
   unfold gensOK
-  rw [cg_size]
+  rw [CFSG.LargeExtraspecial.S63.cGens_size]
   refine allLt_iff.2 fun k hk => ?_
   rw [cg_eq k hk, mulR_unpackR, oneR_eq, beq_unpackR]
   interval_cases k <;> decide +kernel
 
 theorem comm_ok : (allLt cGens.size fun k => mulR cGens[k]! t0R == mulR t0R cGens[k]!) = true := by
-  rw [cg_size]
+  rw [CFSG.LargeExtraspecial.S63.cGens_size]
   refine allLt_iff.2 fun k hk => ?_
   rw [cg_eq k hk, t0_eq, mulR_unpackR, mulR_unpackR, beq_unpackR]
   interval_cases k <;> decide +kernel

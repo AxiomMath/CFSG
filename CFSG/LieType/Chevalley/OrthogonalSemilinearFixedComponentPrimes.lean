@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.OrthogonalSemilinearFixedTotalComponents
 public import CFSG.LieType.Chevalley.CLSOddToralOrdinaryComponentRootFactor
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public noncomputable section
 
@@ -18,7 +19,7 @@ theorem isComponent_subgroupOf_of_le {A B C : Subgroup G} [Finite C] (hAB : A �
     (hBC : B ≤ C) (h : CFSG.IsComponent (A.subgroupOf C)) :
     CFSG.IsComponent (A.subgroupOf B) := by
   have h1 := component_overgroup h (H := B.subgroupOf C) fun x hx => hAB hx
-  have h2 := isComponent_map_of_isComponent (Subgroup.subgroupOfEquivOfLe hBC) h1
+  have h2 := LocalCores.isComponent_map_mulEquiv (Subgroup.subgroupOfEquivOfLe hBC) h1
   convert h2 using 1
   ext x
   constructor
@@ -69,7 +70,7 @@ theorem exists_eq_orbitGroupC_of_isComponent
   have hU : Finite D.orbitFixedJoin := Finite.of_injective _ (Subgroup.inclusion_injective hUR)
   have hAq : CFSG.IsQuasisimple A :=
     (isQuasisimple_congr (Subgroup.subgroupOfEquivOfLe hAX)).1 hA.1
-  obtain ⟨x₀, hx₀, y₀, hy₀, hxy₀⟩ := OddToralOrdinary.exists_mul_ne_mul_of_isQuasisimple hAq
+  obtain ⟨x₀, hx₀, y₀, hy₀, hxy₀⟩ := GH74.GLS.Th2.HY.exists_not_commute_of_isQuasisimple hAq
   obtain ⟨hN₁, hS₁⟩ := normal_isSolvable_subgroupOf (A := D.kernelFixedGroup)
     (B := D.totalFixedGroup) (fun x hx a ha => D.conj_mem_kernelFixedGroup hx ha)
     (fun x hx y hy => D.commutatorElement_mem_kernelFixedGroup hx hy)
@@ -127,7 +128,7 @@ theorem exists_eq_orbitGroupC_of_isComponent
   have e := Subgroup.subgroupOfEquivOfLe D'.orbitGroup_le_adjointGroup
   rcases D'.isQuasisimple_or_isSolvable with hq | hs
   · have hq' : CFSG.IsQuasisimple D'.orbitGroupC := (isQuasisimple_congr e).2 hq
-    rcases quasisimple_subnormal_subgroups hq' hA₄.2 with h | h
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hq' hA₄.2 with h | h
     · exact Subgroup.subgroupOf_eq_top.1 h
     · exfalso
       apply hxy₀
@@ -138,7 +139,7 @@ theorem exists_eq_orbitGroupC_of_isComponent
     have : Group.IsSolvable D'.orbitGroupC :=
       Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective
     have hf := MonoidHom.range_eq_bot_iff.1
-      (OddToralOrdinary.range_eq_bot_of_commutator_eq_top hAq.1.commutator_eq_top
+      (range_eq_bot_of_perfect hAq.1.commutator_eq_top
         (Subgroup.inclusion hAC))
     have hx' := congrArg Subtype.val (DFunLike.congr_fun hf ⟨x₀, hx₀⟩)
     have hy' := congrArg Subtype.val (DFunLike.congr_fun hf ⟨y₀, hy₀⟩)

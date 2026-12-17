@@ -6,6 +6,12 @@ import CFSG.RankThree.PartTwo.Sec18.Item184a
 import CFSG.RankThree.PartTwo.Sec18.Item181b
 import CFSG.RankThree.PartTwo.KFacts.KS18OuterHeis
 import CFSG.RankThree.PartTwo.Sec20.Step208MSPairProof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -35,7 +41,7 @@ theorem le_normalizer_of_hyp201One {A M L N : Subgroup G} {c : G} (h : Hyp201One
   obtain ⟨H, hH18, -, hL, -⟩ := exists_sec18H_of_hyp201One h
   rw [hL]
   exact (Sec18.le_of_mem_scriptH₀ (mem_scriptH_iff_mem_scriptH₀.mp hH18.mem_scriptH).1).trans
-    (Sec18.le_normalizer_inSubgroup_perfectResidual H)
+    (Sec6.le_normalizer_residual H)
 
 theorem pCoreOf_le_of_hyp201One {A M L N : Subgroup G} {c : G} (h : Hyp201One G A M L N c) :
     CFSG.Open.pCoreOf 2 L ≤ M :=
@@ -50,13 +56,6 @@ theorem nonempty_quotient_of_hyp201One (h184 : Sec18.Item184_1) {A M L N : Subgr
   obtain ⟨H, hH18, -, hL, -⟩ := exists_sec18H_of_hyp201One h
   subst hL
   exact (h184 G A M hH18.toSec18Std H hH18.mem_scriptH).1
-
-omit [Finite G] in
-theorem card_eq_card_map_mul_inf_ker {Y X : Type*} [Group Y] [Group X] (f : Y →* X)
-    (K : Subgroup Y) : Nat.card K = Nat.card (K.map f) * Nat.card ↥(K ⊓ f.ker) := by
-  have h := Subgroup.relIndex_mul_card f.ker K
-  rw [Subgroup.relIndex_ker, inf_comm] at h
-  exact h.symm
 
 theorem card_inf_eq_one_of_isPGroup {Y : Type*} [Group Y] [Finite Y] {P Q : Subgroup Y}
     (hP : IsPGroup 3 P) (hQ : IsPGroup 2 Q) : Nat.card ↥(P ⊓ Q) = 1 := by
@@ -82,13 +81,13 @@ theorem factorization_three_of_nonempty_quotient {L : Subgroup G}
   obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥L)).exists_card_eq
   have h1 : (20160 * 2 ^ k).factorization 3 =
       (20160 : ℕ).factorization 3 + (2 ^ k).factorization 3 := by
-    rw [Nat.factorization_mul (by norm_num) (by positivity), Finsupp.add_apply]
+    rw [Nat.factorization_mul (by norm_num) (by positivity), add_apply]
   have h2 : (2 ^ k).factorization 3 = 0 :=
     Nat.factorization_eq_zero_of_not_dvd fun h =>
       absurd (Nat.prime_three.dvd_of_dvd_pow h) (by norm_num)
   have h3 : (20160 : ℕ).factorization 3 = 2 := by
     rw [show (20160 : ℕ) = 3 ^ 2 * 2240 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   rw [card_eq_of_nonempty_quotient e, hk, h1, h2, h3]
@@ -106,7 +105,7 @@ theorem isSylowOf_three_inf_of_mem_scriptH (h1812 : Sec18.Item181_2) (h184 : Sec
   have hA := isE27_of_mem_partTwoE hs.mem_partTwoE
   have hLH : inSubgroup perfectResidual H ≤ H := Subgroup.map_subtype_le _
   refine CFSG.ABGLocalTools.IsSylowOf.inf_of_le_normalizer ?_ hLH
-    (Sec18.le_normalizer_inSubgroup_perfectResidual H)
+    (Sec6.le_normalizer_residual H)
   obtain ⟨⟨eL⟩, -⟩ := h184 G A M hs H hH
   obtain ⟨s, ⟨hsS, -, -, hsH, X, hXn, hX, hXt, -⟩, -, -⟩ := h1812 G A M hs H hH
   have := hXn
@@ -172,14 +171,14 @@ theorem isSylowOf_three_inf_of_mem_scriptH (h1812 : Sec18.Item181_2) (h184 : Sec
       classical
       have := Fintype.ofFinite (GaloisField 2 2)
       have hq : Fintype.card (GaloisField 2 2) = 4 := by
-        rw [← Nat.card_eq_fintype_card, KFacts.L34.card_galoisField_two_two]
+        rw [← Nat.card_eq_fintype_card, card_galoisField_two_two]
       rw [Matrix.card_SL_field 3, hq]
       simp [Fin.prod_univ_three]
     have hLbc : Nat.card Lb = 60480 := by
       rw [hLbV, Subgroup.card_map_of_injective X.subtype_injective, Nat.card_congr eV.toEquiv,
         hSL]
     have hdvd : Nat.card Lb ∣ Nat.card (perfectResidual H) := by
-      rw [card_eq_card_map_mul_inf_ker π (perfectResidual H)]
+      rw [LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker π (perfectResidual H)]
       exact dvd_mul_right _ _
     have hcardL : Nat.card (perfectResidual H) =
         Nat.card (inSubgroup perfectResidual H) := by
@@ -215,7 +214,7 @@ theorem normalizer_inf_le_of_hyp201One {A M L N : Subgroup G} {c : G}
     (h : Hyp201One G A M L N c) (h9 : Nat.card (A ⊓ L : Subgroup G) = 9) :
     Subgroup.normalizer ((A ⊓ L : Subgroup G) : Set G) ≤ M := by
   have hA := isE27_of_mem_partTwoE h.1.mem_partTwoE
-  have hBE : CFSG.Assembly.IsElemAbelian 3 (A ⊓ L) := Late.isElemAbelian_of_le hA.1 inf_le_left
+  have hBE : CFSG.Assembly.IsElemAbelian 3 (A ⊓ L) := Sec5.isElemAbelian_of_le hA.1 inf_le_left
   exact (normalizer_le_gamma inf_le_left (two_le_pRank_of_elemAbelian hBE h9.ge)).trans
     h.1.mem_scriptM.2
 
@@ -234,27 +233,6 @@ theorem sup_inf_eq_of_hyp201One {A M L N : Subgroup G} {c : G} (h : Hyp201One G 
     rw [this]
     exact N.mul_mem (N.inv_mem (hLN hl)) hn
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right ⟨hmN, hNB hm⟩)
-
-omit [Finite G] in
-theorem mem_normalizer_of_mem_normalizer_subgroupOf {L B : Subgroup G} (hBL : B ≤ L) {m : L}
-    (hm : m ∈ Subgroup.normalizer ((B.subgroupOf L : Subgroup L) : Set L)) :
-    (m : G) ∈ Subgroup.normalizer (B : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hm ⊢
-  intro g
-  by_cases hg : g ∈ L
-  · have h := hm ⟨g, hg⟩
-    simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv] at h
-    exact h
-  · constructor
-    · intro hgB
-      exact absurd (hBL hgB) hg
-    · intro hgB
-      exfalso
-      apply hg
-      have h' := hBL hgB
-      have heq : g = (m : G)⁻¹ * ((m : G) * g * (m : G)⁻¹) * m := by group
-      rw [heq]
-      exact L.mul_mem (L.mul_mem (L.inv_mem m.2) h') m.2
 
 theorem exists_mul_of_mk_mem_normalizer {L B : Subgroup G} (hBL : B ≤ L) (hB : IsPGroup 3 B)
     {x : L} (hx : QuotientGroup.mk' (CFSG.pCore 2 ↥L) x ∈ Subgroup.normalizer
@@ -283,7 +261,7 @@ theorem exists_mul_of_mk_mem_normalizer {L B : Subgroup G} (hBL : B ≤ L) (hB :
     exact le_top
   have hsyl := isSylowOf_sup_of_coprime hB'3 hO3 hB'O
   obtain ⟨y, hy, m, hm, hxym⟩ := Sec18.exists_mul_of_isSylowOf hsyl le_rfl hxN
-  exact ⟨y, hy, m, mem_normalizer_of_mem_normalizer_subgroupOf hBL hm, hxym⟩
+  exact ⟨y, hy, m, OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hBL hm, hxym⟩
 
 section Index
 
@@ -293,7 +271,7 @@ theorem card_map_inf_of_hyp201One (h1812 : Sec18.Item181_2) (h184 : Sec18.Item18
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hB3 : IsPGroup 3 ((A ⊓ L).subgroupOf L) :=
     (isSylowOf_three_inf_of_hyp201One h1812 h184 h).isPGroup.comap_subtype
-  have h1 := card_eq_card_map_mul_inf_ker (QuotientGroup.mk' (CFSG.pCore 2 ↥L))
+  have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker (QuotientGroup.mk' (CFSG.pCore 2 ↥L))
     ((A ⊓ L).subgroupOf L)
   rw [QuotientGroup.ker_mk', card_inf_eq_one_of_isPGroup hB3 CFSG.pCore_isPGroup, mul_one,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : A ⊓ L ≤ L)).toEquiv,
@@ -321,7 +299,7 @@ theorem normalizer_map_le_of_hyp201One (h1812 : Sec18.Item181_2) (h184 : Sec18.I
       exact ⟨b.2, hAM hb.1⟩
     · intro b hb
       rw [Subgroup.mem_subgroupOf]
-      exact ⟨b.2, hO2 ((Sec18.mem_pCore_iff_mem_pCoreOf b).mp hb)⟩
+      exact ⟨b.2, hO2 ((Sec15.Push153.mem_pCore_iff_mem_pCoreOf b).mp hb)⟩
   refine ⟨y * m, ((L ⊓ M).subgroupOf L).mul_mem (hle hy) ?_, rfl⟩
   rw [Subgroup.mem_subgroupOf]
   exact ⟨m.2, hNB hm⟩
@@ -337,7 +315,7 @@ theorem relIndex_inf_eq_of_hyp201One (h1812 : Sec18.Item181_2) (h184 : Sec18.Ite
     rw [hφ, QuotientGroup.ker_mk']
     intro x hx
     rw [hY', Subgroup.mem_subgroupOf]
-    exact ⟨x.2, hO2 ((Sec18.mem_pCore_iff_mem_pCoreOf x).mp hx)⟩
+    exact ⟨x.2, hO2 ((Sec15.Push153.mem_pCore_iff_mem_pCoreOf x).mp hx)⟩
   have hYtop : Y'.map φ ≠ ⊤ := by
     intro htop
     apply not_le_of_hyp201One h
@@ -362,7 +340,7 @@ theorem card_eq_of_hyp201One (h1812 : Sec18.Item181_2) (h184 : Sec18.Item184_1)
   have hsyl := isSylowOf_three_inf_of_hyp201One h1812 h184 h
   have hNB := normalizer_inf_le_of_hyp201One h (card_inf_of_hyp201One h1812 h184 h)
   have hsup := sup_inf_eq_of_hyp201One h hsyl hNB
-  have h1 := relIndex_sup_eq_of_le_normalizer (H := N ⊓ M) (N := L)
+  have h1 := relIndex_sup_right_of_le_normalizer (A := N ⊓ M) (D := L)
     (inf_le_left.trans (le_of_eq hN))
   rw [sup_comm, hsup] at h1
   have h2 := Subgroup.relIndex_mul_card L N

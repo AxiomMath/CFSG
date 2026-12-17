@@ -1,6 +1,12 @@
 module
 
 public import CFSG.GH74.Uniqueness.Bender.FrameDefs
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -54,23 +60,11 @@ section Involution
 
 variable {F : Subgroup G} {t : G}
 
-theorem zpow_eq_one_or_eq_self (ht2 : t * t = 1) (n : ℤ) : t ^ n = 1 ∨ t ^ n = t := by
-  obtain ⟨k, rfl | rfl⟩ := Int.even_or_odd' n
-  · left
-    rw [_root_.zpow_mul, zpow_two, ht2, _root_.one_zpow]
-  · right
-    rw [_root_.zpow_add_one, _root_.zpow_mul, zpow_two, ht2, _root_.one_zpow, one_mul]
-
-theorem eq_one_or_eq_of_mem_zpowers (ht2 : t * t = 1) {y : G} (hy : y ∈ Subgroup.zpowers t) :
-    y = 1 ∨ y = t := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  exact zpow_eq_one_or_eq_self ht2 n
-
 theorem commutator_zpowers_le (ht2 : t * t = 1) (hnorm : ∀ x ∈ F, t * x * t⁻¹ ∈ F) :
     ⁅F, Subgroup.zpowers t⁆ ≤ F := by
   rw [Subgroup.commutator_le]
   intro x hx y hy
-  rcases eq_one_or_eq_of_mem_zpowers ht2 hy with h | h <;> rw [h]
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases ht2 hy with h | h <;> rw [h]
   · rw [commutatorElement_one_right]
     exact F.one_mem
   · rw [commutatorElement_def, mul_assoc, mul_assoc]
@@ -100,7 +94,7 @@ theorem conj_eq_inv_of_mem_commutator (ht2 : t * t = 1)
   have hle : ⁅F, Subgroup.zpowers t⁆ ≤ S := by
     rw [Subgroup.commutator_le]
     intro a ha y hy
-    rcases eq_one_or_eq_of_mem_zpowers ht2 hy with h | h <;> rw [h]
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases ht2 hy with h | h <;> rw [h]
     · rw [commutatorElement_one_right]
       exact S.one_mem
     · refine ⟨commutator_zpowers_le ht2 hnorm
@@ -155,7 +149,7 @@ theorem card_inf_centralizer_mul_card_commutator (ht2 : t * t = 1)
       exact Subgroup.commutator_mem_commutator x.2 (Subgroup.mem_zpowers t)
     · rw [Subgroup.commutator_le]
       intro x hx y hy
-      rcases eq_one_or_eq_of_mem_zpowers ht2 hy with h | h <;> rw [h]
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases ht2 hy with h | h <;> rw [h]
       · rw [commutatorElement_one_right]
         exact Subgroup.one_mem _
       · exact ⟨φ ⟨x, hx⟩, ⟨⟨x, hx⟩, rfl⟩, rfl⟩
@@ -197,15 +191,11 @@ theorem herm_smul_left (x y : Fin 3 → E) (c : E) :
   simp only [herm, Pi.smul_apply, smul_eq_mul, map_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => by ring
 
-theorem herm_eq_gramForm (x y : Fin 3 → E) :
-    herm hU x y = gramForm hU (1 : Matrix (Fin 3) (Fin 3) E) x y := by
-  simp [herm, gramForm_apply, dotProduct]
-
 theorem herm_mulVec_mulVec {g : GL (Fin 3) E} (hg : g ∈ gramSU hU (1 : Matrix (Fin 3) (Fin 3) E))
     (x y : Fin 3 → E) :
     herm hU ((g : Matrix (Fin 3) (Fin 3) E) *ᵥ x) ((g : Matrix (Fin 3) (Fin 3) E) *ᵥ y) =
       herm hU x y := by
-  rw [herm_eq_gramForm, herm_eq_gramForm, gramForm_mulVec, (mem_gramSU.mp hg).1]
+  rw [IsotropicLine.herm_eq_gramForm, IsotropicLine.herm_eq_gramForm, gramForm_mulVec, (mem_gramSU.mp hg).1]
 
 variable {hU v}
 
@@ -269,13 +259,6 @@ theorem inv_mulVec_eq {g : GL (Fin 3) E} {x y : Fin 3 → E} {a : E} (ha : a ≠
   simp only [mulVec_mulVec, mulVec_smul] at h2
   rw [Units.inv_mul, one_mulVec] at h2
   rw [h2, smul_smul, inv_mul_cancel₀ ha, one_smul]
-
-theorem mulVec_ne_zero (g : GL (Fin 3) E) {x : Fin 3 → E} (hx : x ≠ 0) :
-    (g : Matrix (Fin 3) (Fin 3) E) *ᵥ x ≠ 0 := by
-  intro h
-  apply hx
-  have h2 := congrArg (fun w => ((g⁻¹ : GL (Fin 3) E) : Matrix (Fin 3) (Fin 3) E) *ᵥ w) h
-  simpa only [mulVec_mulVec, Units.inv_mul, one_mulVec, mulVec_zero] using h2
 
 theorem eq_of_smul_frame_eq (hv : IsOrthonormalFrame hU v) {i j : Fin 3} {c d : E} (hc : c ≠ 0)
     (h : c • v i = d • v j) : i = j := by
@@ -543,12 +526,6 @@ theorem frameTorusSU_pow_eq_one (hv : IsOrthonormalFrame hU v)
   rw [frameTorusSU_pow_mulVec hv hg, ← hU.norm_eq_pow, norm_frameEig hv hg, one_smul]
   simp
 
-theorem scalar_mulVec (c : Eˣ) (x : Fin 3 → E) :
-    ((GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) E) : Matrix (Fin 3) (Fin 3) E) *ᵥ x =
-      (c : E) • x := by
-  ext a
-  simp [GeneralLinearGroup.coe_scalar, scalar_apply, mulVec_diagonal]
-
 variable (hU v) in
 theorem normOneScalars_le_frameTorusSU (m : ℕ) :
     normOneScalars hU (gramSU hU (1 : Matrix (Fin 3) (Fin 3) E)) m ≤ frameTorusSU hU v := by
@@ -675,15 +652,6 @@ theorem frameEigHom_conj (hv : IsOrthonormalFrame hU v)
 
 end LinePerm
 
-theorem fin3_cases : ∀ i : Fin 3, i = 0 ∨ i = 1 ∨ i = 2 := by
-  decide
-
-theorem fin3_third : ∀ i j : Fin 3, i ≠ j → ∃ k, k ≠ i ∧ k ≠ j ∧ ∀ l, l = i ∨ l = j ∨ l = k := by
-  decide
-
-theorem fin3_cover : ∀ i j k : Fin 3, i ≠ j → k ≠ i → k ≠ j → ∀ l, l = i ∨ l = j ∨ l = k := by
-  decide
-
 theorem prod_fin3_eq {M : Type*} [CommMonoid M] (c : Fin 3 → M) {i j k : Fin 3} (hij : i ≠ j)
     (hki : k ≠ i) (hkj : k ≠ j) : ∏ l, c l = c i * c j * c k := by
   have huniv : (Finset.univ : Finset (Fin 3)) = {i, j, k} := by
@@ -693,11 +661,6 @@ theorem prod_fin3_eq {M : Type*} [CommMonoid M] (c : Fin 3 → M) {i j k : Fin 3
   all_goals simp [hij, hki.symm, hkj.symm]
 
 section TorusStructure
-
-theorem card_rootsOfUnity_eq (hU : UnitaryFieldData p f E) :
-    Nat.card (rootsOfUnity (p ^ f + 1) E) = p ^ f + 1 := by
-  rw [← hU.ker_normUnits]
-  exact hU.card_ker_normUnits_and_surjective.1
 
 theorem norm_coe_rootsOfUnity (hU : UnitaryFieldData p f E) (x : rootsOfUnity (p ^ f + 1) E) :
     hU.norm ((x : Eˣ) : E) = 1 := by
@@ -845,12 +808,6 @@ theorem torusQuotHom_surjective (hv : IsOrthonormalFrame hU v) :
     rw [hg]
     simp only [c, Matrix.cons_val_one, Matrix.cons_val_zero, hc1, MulEquiv.apply_symm_apply]
     rw [zmodReduce_apply, toAdd_ofAdd, hb0, ofAdd_toAdd]
-
-theorem ker_subgroupMap_mk' {G : Type*} [Group G] (N H : Subgroup G) [N.Normal] :
-    ((QuotientGroup.mk' N).subgroupMap H).ker = N.subgroupOf H := by
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, ← QuotientGroup.eq_one_iff, Subtype.ext_iff]
-  rfl
 
 theorem frameTorus_mulEquiv (hv : IsOrthonormalFrame hU v) :
     Nonempty (frameTorus hU v ≃* Multiplicative (ZMod (2 ^ f + 1)) ×
@@ -1005,7 +962,7 @@ theorem frame_involution (hU : UnitaryFieldData 2 f E) (hf : 2 ≤ f)
   have hCR : ⁅frameTorus hU v, Subgroup.zpowers t⁆ ≤ R := by
     rw [Subgroup.commutator_le]
     intro x hx y hy
-    rcases eq_one_or_eq_of_mem_zpowers ht2 hy with hy1 | hy1 <;> rw [hy1]
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases ht2 hy with hy1 | hy1 <;> rw [hy1]
     · rw [commutatorElement_one_right]
       exact R.one_mem
     · obtain ⟨h, hh, rfl⟩ := hx

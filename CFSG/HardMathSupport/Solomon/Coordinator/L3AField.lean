@@ -51,24 +51,6 @@ theorem isEntrywise_of_congr_psuO {p f : ℕ} {F : Type} [Field F] (hF : Unitary
   show φ (QuotientGroup.mk B) = QuotientGroup.mk B'
   rw [h2, hB', psuO_proj]
 
-theorem isFieldAutPSL3_of_data {Y : Type*} [Group Y] {α : MulAut Y} {F : Type} [Field F] [Finite F]
-    (e : (Y ⧸ Subgroup.center Y) ≃* projectiveSL 3 F) (σ : F ≃+* F)
-    (γ : MulAut (projectiveSL 3 F))
-    (h : MulAut.congr e (centerDescend Y α) = γ * fieldAut 3 F σ * γ⁻¹) : IsFieldAutPSL3 α := by
-  refine ⟨F, inferInstance, inferInstance, e.trans (psiO F).symm, σ,
-    MulAut.congr (psiO F).symm (fieldAut 3 F σ), MulAut.congr (psiO F).symm γ,
-    isEntrywise_of_congr_psiO (by ext x; simp [MulAut.congr_apply]), fun y => ?_⟩
-  have h1 := descend_apply_mk e α y
-  rw [h] at h1
-  have key : (MulAut.congr (psiO F).symm γ * MulAut.congr (psiO F).symm (fieldAut 3 F σ) *
-      (MulAut.congr (psiO F).symm γ)⁻¹) =
-      MulAut.congr (psiO F).symm (γ * fieldAut 3 F σ * γ⁻¹) := by
-    simp only [map_mul, map_inv]
-  rw [key]
-  simp only [MulEquiv.trans_apply, MulAut.congr_apply, MulEquiv.symm_symm,
-    MulEquiv.apply_symm_apply]
-  rw [h1]
-
 theorem isFieldAutPSU3_of_data {Y : Type*} [Group Y] {α : MulAut Y} {p f : ℕ} {F : Type}
     [Field F] (hF : UnitaryFieldData p f F)
     (e : (Y ⧸ Subgroup.center Y) ≃* unitaryPSU hF 3) (σ : F ≃+* F) (hodd : Odd (orderOf σ))

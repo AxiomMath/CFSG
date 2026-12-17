@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseXL48RestZp
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseXL48Tail
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -46,7 +52,7 @@ theorem conj_mem_sup_of_mem_normalizer {p : ℕ} {B Bs : Subgroup G} {x : G}
     rw [← hj]
     exact ((Commute.refl x).zpow_left j).eq
   have hx'D : x' ∈ D₀ := ⟨⟨hx'c, hx'N⟩, Subgroup.mem_centralizer_iff.mpr fun b hb =>
-    mul_comm_of_isElemAbelian hBs hb.1 hx'Bs⟩
+    Open.IsElemAbelian.comm hBs hb.1 hx'Bs⟩
   obtain ⟨g, hgT, u, hu, hup, hgu⟩ := exists_conj_eq_mul_of_mem_normalizer hS h46 hRp hRmax hA
     hs2 hexp hu₀ hord hx'x hx' (N₀.inv_mem hn)
   rw [inv_inv] at hgu
@@ -60,7 +66,7 @@ theorem conj_mem_sup_of_mem_normalizer {p : ℕ} {B Bs : Subgroup G} {x : G}
   have hz'N : (g * n) * z * (g * n)⁻¹ ∈ N₀ :=
     N₀.mul_mem (N₀.mul_mem hmN hz.1.2) (N₀.inv_mem hmN)
   have hz'B : (g * n) * z * (g * n)⁻¹ ∈ Subgroup.centralizer (B₁ : Set G) :=
-    (Subgroup.mem_normalizer_iff.mp (ggNormalizer_le_normalizer_centralizer B₁ (hNB hmN)) z).mp
+    (Subgroup.mem_normalizer_iff.mp (normalizer_le_centralizer_normalizer B₁ (hNB hmN)) z).mp
       hz.2
   have huB : u ∈ B₁ := (hB₁iff u).mpr ⟨hu, hup⟩
   have hzx' : z * x' = x' * z := by
@@ -91,15 +97,6 @@ theorem conj_mem_sup_of_mem_normalizer {p : ℕ} {B Bs : Subgroup G} {x : G}
   rw [e]
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hgY)
     (Subgroup.mem_sup_left hz'D)) hgY
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow_pow_eq_one {p a : ℕ} {w : G} (hw : w ^ p ^ a = 1) :
-    IsPGroup p (Subgroup.zpowers w) := by
-  rintro ⟨v, hv⟩
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
-  refine ⟨a, Subtype.ext ?_⟩
-  change (w ^ n) ^ p ^ a = 1
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hw, one_zpow]
 
 theorem commutatorElement_mem_centralizer_of_mem {p : ℕ} {B Bs : Subgroup G} {x : G}
     {L D J X B₂ : Subgroup G} {d y : G} {K U U₁ : Subgroup G}
@@ -132,11 +129,11 @@ theorem commutatorElement_mem_centralizer_of_mem {p : ℕ} {B Bs : Subgroup G} {
   have hBs : IsElemAbelian p Bs := hS.1.1.2.1.2.1
   have hxBs : x ∈ Bs := hS.1.1.2.1.1 hS.1.1.1.2.2.2.2.2.2.1.2.1
   have hxB : x ∈ Subgroup.centralizer (B₁ : Set G) :=
-    Subgroup.mem_centralizer_iff.mpr fun b hb => mul_comm_of_isElemAbelian hBs hb.1 hxBs
+    Subgroup.mem_centralizer_iff.mpr fun b hb => Open.IsElemAbelian.comm hBs hb.1 hxBs
   have hDconj : ∀ a ∈ H₀, ∀ c ∈ D₀, a * c * a⁻¹ ∈ D₀ := fun a ha c hc =>
     ⟨H₀.mul_mem (H₀.mul_mem ha hc.1) (H₀.inv_mem ha),
       (Subgroup.mem_normalizer_iff.mp
-        (ggNormalizer_le_normalizer_centralizer B₁ (hNB (hHN ha))) c).mp hc.2⟩
+        (normalizer_le_centralizer_normalizer B₁ (hNB (hHN ha))) c).mp hc.2⟩
   have hkD : ⁅h, z⁆ ∈ D₀ := by
     rw [commutatorElement_def]
     exact D₀.mul_mem (hDconj h hh z hz) (D₀.inv_mem hz)
@@ -150,7 +147,7 @@ theorem commutatorElement_mem_centralizer_of_mem {p : ℕ} {B Bs : Subgroup G} {
     · obtain ⟨k, hk⟩ := hU₁p ⟨u, hu⟩
       exact ⟨k, by simpa using congrArg Subtype.val hk⟩
     · rw [← pow_mul, ← hkm, pow_orderOf_eq_one]
-  have hwC : ⁅h, z⁆ ^ m ∉ C₀ := fun hw => hkC (mem_of_pow_mem_of_coprime
+  have hwC : ⁅h, z⁆ ^ m ∉ C₀ := fun hw => hkC (mem_of_pow_mem_of_pow_mem
     (Nat.Coprime.pow_left a ((Nat.Prime.coprime_iff_not_dvd hp).mpr hm)).symm hw hkpa)
   set w := ⁅h, z⁆ ^ m with hw
   have hwD : w ∈ D₀ := D₀.pow_mem hkD m
@@ -168,7 +165,7 @@ theorem commutatorElement_mem_centralizer_of_mem {p : ℕ} {B Bs : Subgroup G} {
   set Q : Subgroup G := (Subgroup.zpowers w ⊔ Subgroup.zpowers x) ⊔ U₁ with hQ
   have hQp : IsPGroup p Q :=
     IsPGroup.to_sup_of_normal_right' (IsPGroup.to_sup_of_normal_right'
-      (isPGroup_zpowers_of_pow_pow_eq_one hwp) (GGL48.isPGroup_zpowers_of_pow_eq_one hxp) hwNx)
+      (AGLEmbedding.isPGroup_zpowers_of_pow_eq_one hwp) (isPGroup_zpowers_four hxp) hwNx)
       hU₁p (sup_le (Subgroup.zpowers_le.mpr hwD.1.2) (Subgroup.zpowers_le.mpr hxN))
   set T : Subgroup G := Subgroup.centralizer (B₁ : Set G) ⊓ N₀ with hT
   have hU₁B : U₁ ≤ Subgroup.centralizer (B₁ : Set G) := fun u hu =>
@@ -181,7 +178,7 @@ theorem commutatorElement_mem_centralizer_of_mem {p : ℕ} {B Bs : Subgroup G} {
   have hUT : U ≤ T := le_inf hU.1 hUN
   have hUmax : ∀ Q' : Subgroup G, Q' ≤ T → IsPGroup p Q' → U ≤ Q' → Q' = U :=
     fun Q' hQ'T hQ' hUQ' => hU.2.2.1 Q' (hQ'T.trans inf_le_left) hQ' hUQ'
-  obtain ⟨t, ht⟩ := GGL48.exists_conj_mem_of_isPGroup
+  obtain ⟨t, ht⟩ := exists_conj_mem_of_isPGroup
     (hQp.comap_of_injective T.subtype T.subtype_injective)
     (GGL48.sylowSubgroupOf hU.2.1 hUT hUmax)
   have hconjU : ∀ c ∈ Q, (t : G) * c * (t : G)⁻¹ ∈ U := by
@@ -249,7 +246,7 @@ theorem commutatorElement_mem_centralizer_of_frobenius {p : ℕ} {B Bs : Subgrou
   set C₀ : Subgroup G := Subgroup.centralizer (U₁ : Set G) with hC₀
   set N₀ : Subgroup G := Subgroup.normalizer (U₁ : Set G) with hN₀
   set D₀ : Subgroup G := H₀ ⊓ Subgroup.centralizer (B₁ : Set G) with hD₀
-  have hNC : N₀ ≤ Subgroup.normalizer (C₀ : Set G) := ggNormalizer_le_normalizer_centralizer U₁
+  have hNC : N₀ ≤ Subgroup.normalizer (C₀ : Set G) := normalizer_le_centralizer_normalizer U₁
   have hHN : H₀ ≤ N₀ := inf_le_right
   have hDN : D₀ ≤ N₀ := fun z hz => hHN hz.1
   have hCN : C₀ ≤ N₀ := Subgroup.centralizer_le_normalizer _
@@ -305,7 +302,7 @@ theorem mem_centralizer_of_mem_sup_of_not_dvd {p : ℕ} {B Bs : Subgroup G} {x :
   set C₀ : Subgroup G := Subgroup.centralizer (U₁ : Set G) with hC₀
   set N₀ : Subgroup G := Subgroup.normalizer (U₁ : Set G) with hN₀
   set D₀ : Subgroup G := H₀ ⊓ Subgroup.centralizer (B₁ : Set G) with hD₀
-  have hNC : N₀ ≤ Subgroup.normalizer (C₀ : Set G) := ggNormalizer_le_normalizer_centralizer U₁
+  have hNC : N₀ ≤ Subgroup.normalizer (C₀ : Set G) := normalizer_le_centralizer_normalizer U₁
   have hNB : N₀ ≤ Subgroup.normalizer (B₁ : Set G) := normalizer_le_normalizer_of_mem_iff hB₁iff
   have hHN : H₀ ≤ N₀ := inf_le_right
   have hC₀B : C₀ ≤ Subgroup.centralizer (B₁ : Set G) :=
@@ -346,7 +343,7 @@ theorem mem_centralizer_of_mem_sup_of_not_dvd {p : ℕ} {B Bs : Subgroup G} {x :
   have hD₀n : (D₀.subgroupOf H₀).Normal := ⟨fun f hf a => by
     rw [Subgroup.mem_subgroupOf] at hf ⊢
     have ha : (a : G) ∈ Subgroup.normalizer (Subgroup.centralizer (B₁ : Set G) : Set G) :=
-      ggNormalizer_le_normalizer_centralizer B₁ (hNB (hHN a.2))
+      normalizer_le_centralizer_normalizer B₁ (hNB (hHN a.2))
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     exact ⟨H₀.mul_mem (H₀.mul_mem a.2 hf.1) (H₀.inv_mem a.2),
       (Subgroup.mem_normalizer_iff.mp ha _).mp hf.2⟩⟩
@@ -357,7 +354,7 @@ theorem mem_centralizer_of_mem_sup_of_not_dvd {p : ℕ} {B Bs : Subgroup G} {x :
     exact ⟨H₀.pow_mem hh _, by simpa using hhk⟩
   have hcop' : Nat.Coprime (D₀.subgroupOf H₀).index (p ^ k) :=
     Nat.Coprime.pow_right k ((Nat.Prime.coprime_iff_not_dvd hp).mpr hcop).symm
-  have h3 := mem_of_pow_mem_of_coprime hcop' h1 h2
+  have h3 := mem_of_pow_mem_of_pow_mem hcop' h1 h2
   rw [Subgroup.mem_subgroupOf] at h3
   exact Subgroup.mul_mem _ h3.2 hcB
 
@@ -383,7 +380,7 @@ theorem not_mem_commutator_of_frobenius {p : ℕ} {B Bs : Subgroup G} {x : G}
   set C₀ : Subgroup G := Subgroup.centralizer (U₁ : Set G) with hC₀
   set N₀ : Subgroup G := Subgroup.normalizer (U₁ : Set G) with hN₀
   set D₀ : Subgroup G := H₀ ⊓ Subgroup.centralizer (B₁ : Set G) with hD₀
-  have hNC : N₀ ≤ Subgroup.normalizer (C₀ : Set G) := ggNormalizer_le_normalizer_centralizer U₁
+  have hNC : N₀ ≤ Subgroup.normalizer (C₀ : Set G) := normalizer_le_centralizer_normalizer U₁
   have hHN : H₀ ≤ N₀ := inf_le_right
   have hC₀B : C₀ ≤ Subgroup.centralizer (B₁ : Set G) :=
     Subgroup.centralizer_le fun b hb => ((hB₁iff b).mp hb).1

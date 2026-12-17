@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.F112Crit.HallIndex
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -35,7 +36,7 @@ theorem exists_mul_centralizer_of_comm_mem {W W₁ X : Subgroup G} (hW : IsPGrou
     have e : (MulAut.conj w).toMonoidHom x = (w * x * w⁻¹ * x⁻¹) * x := by
       simp [MulAut.conj_apply]
     rw [e]
-    exact mul_mem (mem_sup_right (hcomm x hx)) (mem_sup_left hx)
+    exact mul_mem (Subgroup.mem_sup_right (hcomm x hx)) (Subgroup.mem_sup_left hx)
   have hYc : Nat.card Y = Nat.card X :=
     Subgroup.card_map_of_injective (MulAut.conj w).injective
   obtain ⟨c, hcH, hc⟩ := exists_conj_hall_of_normal_two (le_sup_right : W₁ ≤ X ⊔ W₁) hHN

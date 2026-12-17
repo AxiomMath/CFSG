@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec6.Item68Tools
 public import CFSG.RankThree.PartTwo.Sec6.Item65One
 public import CFSG.RankThree.PartTwo.KFacts.KS6OuterIndex
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,14 +17,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo CFSG.Ra
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem card_le_three_of_isCyclic {B : Subgroup G} (hB : IsCyclic B)
-    (hB3 : ∀ x ∈ B, x ^ 3 = 1) : Nat.card B ≤ 3 := by
-  obtain ⟨g, hg⟩ := hB.exists_generator
-  rw [← orderOf_eq_card_of_forall_mem_zpowers hg]
-  have : g ^ 3 = 1 := Subtype.ext (by simpa using hB3 g g.2)
-  exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one this)
 
 theorem exists_mem_sup_not_mem_thetaQuotCentralizer (h45 : Sec4.Item4_5) (h66 : Item6_6)
     (hKf : KFacts.KS6OuterIndex) (hG : PartTwoStanding G) {A : Subgroup G}
@@ -39,7 +35,7 @@ theorem exists_mem_sup_not_mem_thetaQuotCentralizer (h45 : Sec4.Item4_5) (h66 : 
   have hAL := le_normalizer_of_mem_thetaComponentsAt h45 hG.toTheoremFourHyp hAab (hEA hcE) hc1
   have hEL : E ≤ Subgroup.normalizer (L : Set G) := hEA.trans (hAL L hLc)
   have hH4 : SectionFourHyp H :=
-    hG.toTheoremFourHyp.sectionFourHyp (centralizer_ne_top_of_ne_one hG.toTheoremFourHyp hc1)
+    hG.toTheoremFourHyp.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hG.toTheoremFourHyp hc1)
   have h3Z : 3 ∣ Nat.card (Subgroup.center H) := by
     set c' : H := ⟨c, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩
     have hc'3 : orderOf c' = 3 := by
@@ -58,7 +54,7 @@ theorem exists_mem_sup_not_mem_thetaQuotCentralizer (h45 : Sec4.Item4_5) (h66 : 
       exact hEL (Subgroup.mem_subgroupOf.mp hx))
   have hk := hKf H hH4 h3Z (L.subgroupOf H) hL' (E.subgroupOf H) (isElemAbelian_subgroupOf hEab)
     hFN
-  rw [card_subgroupOf_of_le hEH, hE27] at hk
+  rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hEH, hE27] at hk
   have hle : Nat.card ((E.subgroupOf H) ⊓ ((L.subgroupOf H) ⊔
       thetaQuotCentralizer (L.subgroupOf H)) : Subgroup H) ≤
       Nat.card (E ⊓ (L ⊔ thetaQuotCentralizer L) : Subgroup G) := by
@@ -71,7 +67,7 @@ theorem exists_mem_sup_not_mem_thetaQuotCentralizer (h45 : Sec4.Item4_5) (h66 : 
       rwa [Subgroup.map_subgroupOf_eq_of_le hLH] at h2
   have hcyc := h66 G hG A hA L hLs
   have hAC : Nat.card (A ⊓ thetaQuotCentralizer L : Subgroup G) ≤ 3 :=
-    card_le_three_of_isCyclic hcyc fun x hx => hAab.2 x hx.1
+    casegamma_card_le_three_of_cyclic hcyc fun x hx => hAab.2 x hx.1
   have hEC : Nat.card (E ⊓ thetaQuotCentralizer L : Subgroup G) ≤ 3 :=
     (Subgroup.card_le_of_le (inf_le_inf_right _ hEA)).trans hAC
   by_contra hcon
@@ -131,7 +127,7 @@ theorem mul_conj_mem_pPrimeCore_of_mem_partTwoS {A : Subgroup G} (hA : A ∈ par
       (congrArg Subtype.val (hAab.1.is_comm.comm ⟨x, hx⟩ ⟨c, hcA⟩))
   have hAΘ : A ≤ Subgroup.normalizer (Θ : Set G) := hAH.trans (le_normalizer_theta _)
   have hRΘ : R ≤ Θ := Subgroup.le_normalizer_iff_commutator_le_left.mp hAΘ
-  have hΘR : Θ ≤ Subgroup.normalizer (R : Set G) := le_normalizer_commutator_left Θ A
+  have hΘR : Θ ≤ Subgroup.normalizer (R : Set G) := Subgroup.normalizer_commutator_ge_left Θ A
   have hRn : (R.subgroupOf Θ).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hRΘ).mpr hΘR
   have hRcop : Nat.Coprime 2 (Nat.card (R.subgroupOf Θ)) := by
@@ -142,18 +138,6 @@ theorem mul_conj_mem_pPrimeCore_of_mem_partTwoS {A : Subgroup G} (hA : A ∈ par
     have h2 := R.inv_mem (Subgroup.commutator_mem_commutator hv hbA)
     rwa [commutatorElement_def, show (v * b * v⁻¹ * b⁻¹)⁻¹ = b * v * b⁻¹ * v⁻¹ by group] at h2
   exact ⟨⟨_, hRΘ hmem⟩, hRO (Subgroup.mem_subgroupOf.mpr hmem), rfl⟩
-
-theorem map_conj_mem_thetaComponentsAt {c x : G} (hx : x ∈ Subgroup.centralizer ({c} : Set G))
-    {L : Subgroup G} (hL : L ∈ thetaComponentsAt 3 c) :
-    L.map (MulAut.conj x).toMonoidHom ∈ thetaComponentsAt 3 c := by
-  set H := Subgroup.centralizer ({c} : Set G) with hH
-  obtain ⟨L', hL', rfl⟩ := hL
-  refine ⟨L'.map (MulAut.conj (⟨x, hx⟩ : H)).toMonoidHom,
-    map_mulEquiv_mem_thetaComponents Nat.prime_three (MulAut.conj (⟨x, hx⟩ : H)) hL', ?_⟩
-  show (L'.map (MulAut.conj (⟨x, hx⟩ : H)).toMonoidHom).map H.subtype =
-    (L'.map H.subtype).map (MulAut.conj x).toMonoidHom
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
 
 theorem commutator_le_theta_of_ne_mem_thetaComponentsAt {c : G} {L₁ L₂ : Subgroup G}
     (h₁ : L₁ ∈ thetaComponentsAt 3 c) (h₂ : L₂ ∈ thetaComponentsAt 3 c) (hne : L₁ ≠ L₂) :
@@ -171,7 +155,7 @@ theorem ne_map_conj_of_not_mem_normalizer {L : Subgroup G} {h : G}
   have h1 : L.map (MulAut.conj (1 : G)).toMonoidHom = L := by
     ext y
     simp
-  have := inv_mul_mem_normalizer_of_map_conj_eq (z := h) (c := 1) (P := L) (heq.symm.trans h1.symm)
+  have := Quasithin.H13.L1233.mem_normalizer_inv_mul_of_map_eq (a := h) (a' := 1) (H := L) (heq.symm.trans h1.symm)
   rw [inv_one, one_mul] at this
   exact hhL this
 
@@ -203,7 +187,7 @@ theorem commutator_conj_mem_theta {c : G} {L : Subgroup G} (hLc : L ∈ thetaCom
       (x * x)⁻¹ = x * (h * x * h⁻¹) * x⁻¹ * (h * x * h⁻¹)⁻¹ by group] at h4
     exact hθL h4
   · have hLh : L.map (MulAut.conj h).toMonoidHom ∈ thetaComponentsAt 3 c :=
-      map_conj_mem_thetaComponentsAt hhc hLc
+      Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hhc hLc
     have hcomm := commutator_le_theta_of_ne_mem_thetaComponentsAt hLc hLh
       (ne_map_conj_of_not_mem_normalizer hhL)
     have hmem : h * x * h⁻¹ ∈ L.map (MulAut.conj h).toMonoidHom := ⟨x, hxL, by simp⟩
@@ -219,7 +203,7 @@ theorem mem_thetaQuotCentralizer_of_commute {c : G} {L : Subgroup G}
   set Θ := inSubgroup (aschbacherSolvableCore 3) H with hΘ
   have hHΘ : H ≤ Subgroup.normalizer (Θ : Set G) := le_normalizer_theta H
   set K := L.map (MulAut.conj t).toMonoidHom with hK
-  have hKc : K ∈ thetaComponentsAt 3 c := map_conj_mem_thetaComponentsAt htc hLc
+  have hKc : K ∈ thetaComponentsAt 3 c := Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer htc hLc
   have hLK : ⁅L, K⁆ ≤ Θ := commutator_le_theta_of_ne_mem_thetaComponentsAt hLc hKc
     (ne_map_conj_of_not_mem_normalizer htL)
   have hLH : L ≤ H := le_centralizer_of_mem_thetaComponentsAt hLc
@@ -263,7 +247,7 @@ theorem le_normalizer_of_mem_fourGroupsPlus (h45 : Sec4.Item4_5) (h66 : Item6_6)
   have hEA := hE.2
   have hEab := hEmem.1
   have hAab := hA.1.1
-  have hE3 : IsPGroup 3 E := Sec5.isPGroup_of_isElemAbelian hEab
+  have hE3 : IsPGroup 3 E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hEab
   set H := Subgroup.centralizer ({c} : Set G) with hH
   have hEH : E ≤ H := fun x hx => Subgroup.mem_centralizer_singleton_iff.mpr
     (congrArg Subtype.val (hEab.1.is_comm.comm ⟨x, hx⟩ ⟨c, hcE⟩))
@@ -282,7 +266,7 @@ theorem le_normalizer_of_mem_fourGroupsPlus (h45 : Sec4.Item4_5) (h66 : Item6_6)
   have hAL := le_normalizer_of_mem_thetaComponentsAt h45 hG.toTheoremFourHyp hAab (hEA hcE) hc1
   have hEL : E ≤ Subgroup.normalizer (L : Set G) := hEA.trans (hAL L hLc)
   by_contra hTL
-  obtain ⟨t, htT, htL⟩ := IsConcreteLE.not_le_iff_exists.mp hTL
+  obtain ⟨t, htT, htL⟩ := not_le_iff_exists_mem_notMem.mp hTL
   obtain ⟨b, hbE, hbLC, hbC⟩ :=
     exists_mem_sup_not_mem_thetaQuotCentralizer h45 h66 hKf hG hA hE hcE hc1 hLc hLs
   have hb3 : b ^ 3 = 1 := hEab.2 b hbE
@@ -291,7 +275,7 @@ theorem le_normalizer_of_mem_fourGroupsPlus (h45 : Sec4.Item4_5) (h66 : Item6_6)
   set O := inSubgroup (CFSG.pPrimeCore 2) Θ with hO
   have hHΘ : H ≤ Subgroup.normalizer (Θ : Set G) := le_normalizer_theta H
   have hHO : H ≤ Subgroup.normalizer (O : Set G) :=
-    hHΘ.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    hHΘ.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   set C := centralizerMod H Θ O hHΘ hHO with hCdef
   have hHC : H ≤ Subgroup.normalizer (C : Set G) := le_normalizer_centralizerMod hHΘ hHO
   have hΘH : Θ ≤ H := theta_le H
@@ -336,12 +320,12 @@ theorem le_normalizer_of_mem_fourGroupsPlus (h45 : Sec4.Item4_5) (h66 : Item6_6)
   set P := Subgroup.closure Γ ⊔ Θ with hPdef
   have hPH : P ≤ H := sup_le ((Subgroup.closure_le _).mpr hΓH) hΘH
   have hPC : P ≤ C ⊔ Θ := sup_le_sup_right ((Subgroup.closure_le _).mpr hΓC) Θ
-  obtain ⟨hΘsol, hΘ3⟩ := theta_solvable_and_not_dvd H
+  obtain ⟨hΘsol, hΘ3⟩ := Item422Proof.inSubgroup_theta_solvable_coprime H
   have hOodd : Odd (Nat.card O) := by
     rw [hO, inSubgroup, Subgroup.card_map_of_injective Θ.subtype_injective]
     exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
   have hETP : ET ≤ Subgroup.normalizer (P : Set G) := by
-    refine le_normalizer_of_forall_conj_mem fun g hg y hy => ?_
+    refine le_normalizer_of_forall_conj fun g hg y hy => ?_
     have hle : P ≤ P.comap (MulAut.conj g).toMonoidHom := by
       refine sup_le ((Subgroup.closure_le _).mpr ?_) ?_
       · rintro _ ⟨g', hg', rfl⟩

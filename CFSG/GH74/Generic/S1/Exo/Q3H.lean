@@ -78,7 +78,7 @@ theorem s1LayerCmpQ3_of_q3H (hExact : S1LiftExactProp) (hq3 : Q3H) : S1LayerCmpQ
   have hmapP : P'.map φ.toMonoidHom = P := Subgroup.map_comap_eq_self_of_surjective φ.surjective P
   let eP : ↥P' ≃* ↥P := (P'.equivMapOfInjective φ.toMonoidHom φ.injective).trans
     (MulEquiv.subgroupCongr hmapP)
-  have hlay := layer_map_mulEquiv' φ
+  have hlay := OddStandard.SmallF3.Omega.ff_layer_map φ
   set u : CentralizerBar c := φ.symm (proj (g * c * g⁻¹) ⟨x, hxt⟩) with hu
   have hφu : φ u = proj (g * c * g⁻¹) ⟨x, hxt⟩ := MulEquiv.apply_symm_apply _ _
   have hx2 : x * x = 1 := by rw [← sq, ← hset.inv]; exact pow_orderOf_eq_one x

@@ -46,7 +46,7 @@ theorem factorization_card_sl2 {n : ℕ} (hn : 1 ≤ n) (hF : Nat.card F = 2 ^ n
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ (2 ^ n) ^ 2 := Nat.pow_le_pow_left (Nat.le_self_pow (by omega) 2) 2
     omega
-  rw [Nat.factorization_mul (by positivity) hne, Finsupp.add_apply,
+  rw [Nat.factorization_mul (by positivity) hne, add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd hodd]
   simp
 

@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3TLBlock
 public import CFSG.ClassicalInvolution.Q3.Q3TLLift
 public import CFSG.ClassicalInvolution.Q3.Q3TLPos
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -72,7 +74,7 @@ omit [Finite K] in
 theorem orthExtend_neg_apply {φ : W ≃ₗ[K] W} (hφ : ∀ x, φ x = -x)
     {G : (Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K)} (hGW : ∀ u ∈ W, G u = u)
     (hGW' : ∀ w ∈ W', G w = -w) (x : Fin 4 ⊕ Fin 4 → K) : orthExtend hc φ x = -G x := by
-  obtain ⟨u, hu, w, hw, rfl⟩ := exists_add_of_isCompl' hc x
+  obtain ⟨u, hu, w, hw, rfl⟩ := exists_decomp_of_isCompl hc x
   have h1 := orthExtend_apply hc φ ⟨u, hu⟩ ⟨w, hw⟩
   simp only at h1
   rw [h1, hφ, map_add, hGW u hu, hGW' w hw, Submodule.coe_neg, neg_add, neg_neg]
@@ -118,12 +120,12 @@ theorem block_le_stabilizer {w : Fin 4 ⊕ Fin 4 → K} (hw : w ∈ W') :
     change statedProjectiveSubspaceAction (StatedQuadPlus 4 K) (rhoL hc horth h hdim A) (K ∙ w) =
       K ∙ w
     rw [rhoL_apply, ePHom_smul, coe_blockHom, Submodule.map_span, Set.image_singleton,
-      LinearEquiv.coe_coe, orthExtend_apply_right hc _ hw]
+      LinearEquiv.coe_toLinearMap, orthExtend_apply_right hc _ hw]
   · rintro _ ⟨A, rfl⟩
     change statedProjectiveSubspaceAction (StatedQuadPlus 4 K) (rhoR hc horth h hdim A) (K ∙ w) =
       K ∙ w
     rw [rhoR_apply, ePHom_smul, coe_blockHom, Submodule.map_span, Set.image_singleton,
-      LinearEquiv.coe_coe, orthExtend_apply_right hc _ hw]
+      LinearEquiv.coe_toLinearMap, orthExtend_apply_right hc _ hw]
 
 end Block
 
@@ -156,7 +158,7 @@ theorem not_fixFam_solid_block :
     rw [← htS]
     exact ⟨v, hv, rfl⟩
   obtain ⟨ha, -⟩ := two_mul_finrank_inf_eq hQ h2 hGO hg2 hSG hS.2
-    (by rw [hS.1, finrank_plusEight])
+    (by rw [hS.1, TL4.finrank_d4])
   have hne : S ⊓ plusSp (toLinEquiv _ K g.val) ≠ ⊥ := by
     intro h0
     rw [h0, finrank_bot] at ha

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3CorrL3aLin
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3CorrL3aFix
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3CorrL3aAut
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CyclicOrderThreeAutomorphism
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -29,7 +30,7 @@ private lemma s16c167_exists_pair_ne_one_of_exp_two {G : Type*} [Group G] [Finit
     have hc : Nat.card (Subgroup.zpowers a) = Nat.card G := by rw [htop, Subgroup.card_top]
     rw [hza, hcard] at hc
     norm_num at hc
-  obtain ⟨b, -, hbnot⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨b, -, hbnot⟩ := _root_.exists_mem_notMem_of_lt hlt
   refine ⟨a, b, ha, ?_, ?_⟩
   · intro hb1
     exact hbnot (by rw [hb1]; exact Subgroup.one_mem _)
@@ -86,7 +87,7 @@ theorem s16c167_klein_pair {W : Type} [CommGroup W] [Finite W]
     exact MulAut.characteristic_apply_apply_coe (Subgroup.center ↥L) (κ t) x
   have hρ_dich : ∀ t : ↥E, ρ t = 1 ∨
       ∀ x : ↥(Subgroup.center ↥L), (ρ t) x = x⁻¹ :=
-    fun t => CFSG.GorensteinWalter.mulAut_eq_one_or_apply_eq_inv_of_card_eq_three hZcard (ρ t)
+    fun t => mulAut_eq_one_or_apply_eq_inv_of_card_eq_three hZcard (ρ t)
   have hρt1 : ∀ t : ↥E, (ρ t) ℓ₀ = ℓ₀ → κ t ℓ = ℓ := by
     intro t h
     have h2 := congrArg (fun x : ↥(Subgroup.center ↥L) => (x : ↥L)) h

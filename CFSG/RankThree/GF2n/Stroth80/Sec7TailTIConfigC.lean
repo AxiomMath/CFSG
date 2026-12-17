@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailTIFrattini
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -73,7 +74,7 @@ theorem sylow_of_maximal (h : TIConfigC H V N) {S : Subgroup X} (hSK : S ≤ Nor
   have hZV : TIConfig.cenIn S ≤ V := h.cenIn_le_V hSK hSp hS
   by_contra hne
   have hnTS : ¬ T ≤ S := fun hle => hne (le_antisymm hle hST)
-  obtain ⟨x, hxT, hxN, hxS⟩ := TIConfig.exists_mem_normalizer_not_mem hTp hST hnTS
+  obtain ⟨x, hxT, hxN, hxS⟩ := exists_mem_normalizer_of_not_le hTp hST hnTS
   have hxV : x ∈ normalizer (V : Set X) := h.normalizer_le_normalizer_V hSp hSne hZV hxN
   have hxK : x ∈ NormIn H V := mem_NormIn.mpr ⟨hTH hxT, hxV⟩
   have hpT : IsPGroup 2 (T ⊓ NormIn H V : Subgroup X) := hTp.to_inf_left

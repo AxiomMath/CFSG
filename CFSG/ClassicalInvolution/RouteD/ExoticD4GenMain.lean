@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.ExoticD4GenCA
 public import CFSG.ClassicalInvolution.RouteD.ExoticD4FourMain
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -24,7 +25,7 @@ theorem false_of_exoticD4Four {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
   have hΩ : InClass p f Ω := S.inClass
   have hex : ExactMembers Ω := S.exact
   have hKΩ : K ∈ Ω := mem_conjClass_self K
-  have hcen := center_eq_bot_of_simple hnab
+  have hcen := center_eq_bot_of_nonabelian hnab
   obtain ⟨M, hM⟩ := outerSet_nonempty_of_shape S hloc hKΩ
   obtain ⟨z₀, hz₀⟩ := hΩ.classical K hKΩ
   obtain ⟨Ta, Tb, ya, yb, P, x, hTaΩ, hTbΩ, hcTa, hcTb, hTaN, hTbN, hTab, hyaT, hybT, hya2,

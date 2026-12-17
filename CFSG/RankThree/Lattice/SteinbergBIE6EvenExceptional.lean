@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Lattice.SteinbergBIE6EvenCommutant
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -84,7 +85,7 @@ theorem exists_pow_sub_add_eq_zero [IsAlgClosed Ω] {q : ℕ} (hq : 2 ≤ q) (b 
     ∃ c : Ω, c ^ q - c + b = 0 := by
   have hdeg : (Polynomial.X ^ q - Polynomial.X + Polynomial.C b : Polynomial Ω).natDegree = q := by
     compute_degree!
-    · have h1 : (1 : ℕ) ≠ q := by omega
+    · have h1 : q ≠ 1 := by omega
       have h0 : q ≠ 0 := by omega
       simp [h1, h0]
     · omega
@@ -211,13 +212,6 @@ theorem e6Delta_γ₀ (hJ : J = e6QpSupport 12 ∨ J = e6QpSupport 13) :
   rw [hadd, e6Delta_e6ε hJ, e6Delta_e6ε' hJ, add_comm]
 
 variable {Ω : Type} [Field Ω] [CharP Ω 2] [IsAlgClosed Ω]
-
-omit [IsAlgClosed Ω] in
-theorem intCast_eq_one_of_charTwo {ε : ℤ} (h : ε = 1 ∨ ε = -1) : (ε : Ω) = 1 := by
-  rcases h with rfl | rfl
-  · exact Int.cast_one
-  · rw [Int.cast_neg, Int.cast_one]
-    exact CharTwo.neg_eq 1
 
 omit [IsAlgClosed Ω] in
 theorem pinnedX_e6ε'_mul_pinnedX_e6ε (s t : Ω) :

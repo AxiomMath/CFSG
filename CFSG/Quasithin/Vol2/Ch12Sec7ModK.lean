@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7ModJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -68,13 +69,13 @@ theorem sup_inf_normalizer (h : Hyp1271 G T L V) {W : Subgroup G}
 
 theorem pCoreOf_L_le_T (h : Hyp1271 G T L V) : pCoreOf 2 L ≤ T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact le_of_isPGroup_of_le_normalizer h.hyp.sylow
+  exact le_of_le_normalizer_82 h.hyp.sylow
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)
     (h.hyp.normalizes.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _))
 
 theorem Q_le_T (h : Hyp1271 G T L V) : pCoreOf 2 (L ⊔ T) ≤ T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact le_of_isPGroup_of_le_normalizer h.hyp.sylow
+  exact le_of_le_normalizer_82 h.hyp.sylow
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)
     (le_sup_right.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _))
 
@@ -128,7 +129,7 @@ theorem mem_autOn_Pof (h1222 : Stmt12_2_2) (h : Hyp1271 G T L V) {C : Coding ↥
   · rintro ⟨hgm, hpres⟩
     obtain ⟨y, hyN, hyL, rfl⟩ := mem_autOn'.1 ((hC.1 _).2 hgm)
     refine conjAct_mem_autOn (Subgroup.mem_inf.2 ⟨le_sup_left (a := L) hyL, ?_⟩) hyN
-    apply normalizer_of_maps
+    apply mem_normalizer_of_forall_conj_mem
     intro w hw
     obtain ⟨hwV, hwl⟩ := hw
     have hm := (Subgroup.mem_normalizer_iff.1 hyN w).1 hwV

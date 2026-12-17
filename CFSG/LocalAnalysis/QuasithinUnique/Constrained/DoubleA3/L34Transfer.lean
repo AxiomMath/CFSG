@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GroupTheory.ThompsonIndexTwo
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -23,7 +25,7 @@ theorem exists_extremal_conj_mem_of_index_two {G : Type} [Group G] [Finite G] [I
     refine ⟨u, huT, fun t ht => ?_⟩
     by_cases htS : t ∈ S
     · exact ⟨0, by simpa using htS⟩
-    · exact ⟨1, by simpa using CFSG.ThompsonIndexTwo.inv_mul_mem_of_not_mem hSidx huT ht huS htS⟩
+    · exact ⟨1, by simpa using inv_mul_mem_of_not_mem hSidx huT ht huS htS⟩
   have hsq : u ^ 2 = 1 := by rw [pow_two]; exact hu2
   have hb : ∀ (g : G) (k : ℕ), g⁻¹ * u ^ (2 * k) * g ∈ T → g⁻¹ * u ^ (2 * k) * g ∈ S := by
     intro g k _
@@ -35,7 +37,7 @@ theorem exists_extremal_conj_mem_of_index_two {G : Type} [Group G] [Finite G] [I
     intro g hgT _
     by_cases hgS : g⁻¹ * u * g ∈ S
     · exact Or.inl hgS
-    · exact Or.inr (CFSG.ThompsonIndexTwo.inv_mul_mem_of_not_mem hSidx huT hgT huS hgS)
+    · exact Or.inr (inv_mul_mem_of_not_mem hSidx huT hgT huS hgS)
   rcases thompson_transfer_1515 (p := 2) hT hTidx hQn hcyc huT huS hb hc with
     ⟨N, hN, hcycN, -, huN⟩ | ⟨g, hg, hext, -⟩
   · exfalso

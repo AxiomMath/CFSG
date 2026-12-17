@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecE9A
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -17,7 +18,7 @@ theorem card_eq_three_of_pCoreOf_eq_bot (hp5 : 5 ≤ p)
   rcases C10P34.card_eq_three_or_alt4 hp5 e hY1 hYO hY3 with h | hA
   · exact h
   · obtain ⟨eA⟩ := hA
-    have h12 : Nat.card Y = 12 := by rw [Nat.card_congr eA.toEquiv, C10P34.card_alt4]
+    have h12 : Nat.card Y = 12 := by rw [Nat.card_congr eA.toEquiv, card_alternatingGroup_four]
     have h4 := C10P34.card_pCoreOf_eq_four h12 hY3
     rw [hO, Subgroup.card_bot] at h4
     omega

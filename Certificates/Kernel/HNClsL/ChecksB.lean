@@ -162,8 +162,6 @@ theorem pmB_length : SB.PM.length = 9 := by decide +kernel
 @[expose, reducible] noncomputable def GWU : Nat → Nat :=
   gRng CFSG.KC.LL.HN.mm CFSG.KD.OrdHN.ONE lt poolB 3 8 SB.GL
 
-theorem gAl : alphOK CFSG.KC.LL.HN.mm CFSG.KD.OrdHN.ONE lt = true := by quickRfl
-
 theorem gOk : allL (allL okC) poolB = true := by quickRfl
 
 @[expose, reducible] noncomputable def FA : Nat → Nat := nthD CFSG.KD.OrdHN.ONE SB.PM

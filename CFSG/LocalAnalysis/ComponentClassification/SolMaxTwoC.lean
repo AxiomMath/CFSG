@@ -18,7 +18,7 @@ variable {M : Subgroup X} {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup
 
 theorem false_of_two_components_of_kerZ_two (hρ : IsPermAction θ ρ) [Finite X]
     {H : Subgroup X} (hHN : H ≤ normalizer (M : Set X)) {e₀ : X} (he₀H : e₀ ∈ H)
-    (he₀2 : e₀ * e₀ = 1) (he₀4 : (ρ ⟨e₀, hHN he₀H⟩).support.card = 2)
+    (he₀2 : e₀ * e₀ = 1) (he₀4 : (ρ ⟨e₀, hHN he₀H⟩).supportFinset.card = 2)
     (hOH : (pPrimeCore 2 ↥(centralizer ({e₀} : Set X))).map
       (centralizer ({e₀} : Set X)).subtype ≤ H)
     {N N' : Subgroup X} (hNC : N ≤ centralizer ({e₀} : Set X))
@@ -34,8 +34,8 @@ theorem false_of_two_components_of_kerZ_two (hρ : IsPermAction θ ρ) [Finite X
   have he₀N : e₀ ∈ normalizer (M : Set X) := hHN he₀H
   have hNN : N ≤ normalizer (M : Set X) := hNH.trans hHN
   have hN'N : N' ≤ normalizer (M : Set X) := hN'H.trans hHN
-  have hNperf : ⁅N, N⁆ = N := UnbalancedCorr.commutator_eq_of_isPComponent hNC hNpc
-  have hN'perf : ⁅N', N'⁆ = N' := UnbalancedCorr.commutator_eq_of_isPComponent hN'C hN'pc
+  have hNperf : ⁅N, N⁆ = N := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hNC hNpc
+  have hN'perf : ⁅N', N'⁆ = N' := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hN'C hN'pc
   have hρO : ∀ (o : X) (ho : o ∈ (pPrimeCore 2 ↥(centralizer ({e₀} : Set X))).map
       (centralizer ({e₀} : Set X)).subtype), ρ ⟨o, hHN (hOH ho)⟩ = 1 := fun o ho =>
     rho_eq_one_of_mem_oddCore_le hρ (by norm_num) he₀N he₀2 (by rw [he₀4]; norm_num)

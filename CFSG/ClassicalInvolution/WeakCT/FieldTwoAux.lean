@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.WeakCT.SimplyLaced
 public import CFSG.ClassicalInvolution.WeakCT.SpAut
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -15,19 +16,8 @@ section FieldTwoAux
 
 variable {K : Type} [Field K]
 
-theorem eq_zero_or_one_of_card_two (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
-  obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (0 : K)).mp hK
-  by_cases hc : c = 0
-  · exact Or.inl hc
-  · exact Or.inr ((huniq c hc).trans (huniq 1 one_ne_zero).symm)
-
-theorem one_add_one_eq_zero (hK : Nat.card K = 2) : (1 : K) + 1 = 0 := by
-  rcases eq_zero_or_one_of_card_two hK ((1 : K) + 1) with h | h
-  · exact h
-  · exact absurd (add_right_cancel (h.trans (zero_add 1).symm)) one_ne_zero
-
 private theorem neg_eq_self_of_card_two (hK : Nat.card K = 2) (x : K) : -x = x := by
-  have h2 := one_add_one_eq_zero hK
+  have h2 := LieType.SeitzGeneration.SpPlaneThreeF2.one_add_one_of_card_two hK
   have hx : x + x = 0 := by
     have h : x * (1 + 1) = 0 := by rw [h2, mul_zero]
     simpa [mul_add] using h
@@ -42,23 +32,14 @@ theorem tv_zero_eq_one {n : ℕ} (i j : Fin n) :
 theorem tv01_mul_self (hK : Nat.card K = 2) :
     (tv 0 1 (1 : K) : SL(2, K)) * tv 0 1 1 = 1 := by
   rw [tv_of_ne (by decide : (0 : Fin 2) ≠ 1),
-    ← Matrix.SpecialLinearGroup.transvection_add, one_add_one_eq_zero hK,
+    ← Matrix.SpecialLinearGroup.transvection_add, LieType.SeitzGeneration.SpPlaneThreeF2.one_add_one_of_card_two hK,
     Matrix.SpecialLinearGroup.transvection_coeff_zero]
 
 theorem tv10_mul_self (hK : Nat.card K = 2) :
     (tv 1 0 (1 : K) : SL(2, K)) * tv 1 0 1 = 1 := by
   rw [tv_of_ne (by decide : (1 : Fin 2) ≠ 0),
-    ← Matrix.SpecialLinearGroup.transvection_add, one_add_one_eq_zero hK,
+    ← Matrix.SpecialLinearGroup.transvection_add, LieType.SeitzGeneration.SpPlaneThreeF2.one_add_one_of_card_two hK,
     Matrix.SpecialLinearGroup.transvection_coeff_zero]
-
-theorem tv01_ne_one : (tv 0 1 (1 : K) : SL(2, K)) ≠ 1 := by
-  intro h
-  have h' : ((tv 0 1 (1 : K) : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) 0 1 = 0 := by
-    have h2 := congrFun (congrFun (congrArg (fun g : SL(2, K) =>
-      ((g : SL(2, K)) : Matrix (Fin 2) (Fin 2) K)) h) 0) 1
-    simpa using h2
-  rw [tv01_eq_sl2Upper, coe_sl2Upper] at h'
-  simp at h'
 
 theorem tv10_ne_one : (tv 1 0 (1 : K) : SL(2, K)) ≠ 1 := by
   intro h
@@ -66,7 +47,7 @@ theorem tv10_ne_one : (tv 1 0 (1 : K) : SL(2, K)) ≠ 1 := by
     have h2 := congrFun (congrFun (congrArg (fun g : SL(2, K) =>
       ((g : SL(2, K)) : Matrix (Fin 2) (Fin 2) K)) h) 1) 0
     simpa using h2
-  rw [tv10_eq_sl2Lower, coe_sl2Lower] at h'
+  rw [tv10_eq_sl2Lower, HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Lower'] at h'
   simp at h'
 
 theorem tv01_ne_tv10 : (tv 0 1 (1 : K) : SL(2, K)) ≠ tv 1 0 1 := by
@@ -75,7 +56,7 @@ theorem tv01_ne_tv10 : (tv 0 1 (1 : K) : SL(2, K)) ≠ tv 1 0 1 := by
       ((tv 1 0 (1 : K) : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) 1 0 :=
     congrFun (congrFun (congrArg (fun g : SL(2, K) =>
       ((g : SL(2, K)) : Matrix (Fin 2) (Fin 2) K)) h) 1) 0
-  rw [tv01_eq_sl2Upper, tv10_eq_sl2Lower, coe_sl2Upper, coe_sl2Lower] at h'
+  rw [tv01_eq_sl2Upper, tv10_eq_sl2Lower, HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Upper', HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Lower'] at h'
   exact zero_ne_one h'
 
 theorem hom_ext_sl2_two (hK : Nat.card K = 2) {X : Type*} [Group X]

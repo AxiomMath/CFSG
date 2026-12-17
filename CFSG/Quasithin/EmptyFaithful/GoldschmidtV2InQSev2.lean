@@ -59,12 +59,6 @@ section Transport
 
 variable {G : Type} [Group G]
 
-theorem card_subgroupOf_of_le {V X : Subgroup G} (hXV : X ≤ V) :
-    Nat.card (X.subgroupOf V) = Nat.card X := by
-  have h := Subgroup.card_map_of_injective (K := X.subgroupOf V) V.subtype_injective
-  rw [Subgroup.subgroupOf_map_subtype, inf_of_le_left hXV] at h
-  exact h.symm
-
 theorem conjAct_mem_oTwoUpper_of_oPrime {V M X : Subgroup G} (hXM : X ≤ M)
     (hMN : M ≤ Subgroup.normalizer (V : Set G)) {y : G} (hy : y ∈ oPrimeResidualOf 3 X) :
     ∃ hyN : y ∈ Subgroup.normalizer (V : Set G),
@@ -75,7 +69,7 @@ theorem conjAct_mem_oTwoUpper_of_oPrime {V M X : Subgroup G} (hXM : X ≤ M)
     have hxM : x ∈ M := hXM hxX
     have hxN : x ∈ Subgroup.normalizer (V : Set G) := hMN hxM
     refine mem_preOn.2 ⟨hxM, hxN, ?_⟩
-    have hmem : conjAct V ⟨x, hxN⟩ ∈ autOn M V := mem_autOn_iff_exists.2 ⟨x, hxN, hxM, rfl⟩
+    have hmem : conjAct V ⟨x, hxN⟩ ∈ autOn M V := FLc.mem_autOn_iff.2 ⟨x, hxN, hxM, rfl⟩
     refine mem_oTwoUpper_of_odd hmem ?_
     have hdvd : orderOf (conjAct V ⟨x, hxN⟩) ∣ 3 ^ k := by
       have h1 := orderOf_map_dvd (conjAct V) (⟨x, hxN⟩ : Subgroup.normalizer (V : Set G))
@@ -105,7 +99,7 @@ theorem normalizes_of_commute {V Z : Subgroup G} (hVe : IsElemAbelian 2 V) (hZV 
       rw [← this, hyu]
     have h2 : conjAct V ⟨x, hx⟩ u ∈ @fixOf ↥V (commGroupOfElemAbelian hVe) y := h1
     rw [hfix] at h2
-    have h3 := conj_coe_apply V ⟨x, hx⟩ u
+    have h3 := H13.M22F.conjAct_apply_m22f V ⟨x, hx⟩ u
     have h4 : ((conjAct V ⟨x, hx⟩ u : ↥V) : G) ∈ Z := h2
     rw [h3] at h4
     exact h4

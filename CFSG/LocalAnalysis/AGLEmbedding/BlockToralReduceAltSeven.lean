@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.BlockAltSevenPL
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockAltSevenPLAux
 import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -25,20 +28,6 @@ theorem mk_eq_one_iff {M : Subgroup G} {c : G} (hc : c ∈ M) :
   · rintro ⟨m, hm, hmc⟩
     rwa [show (⟨c, hc⟩ : ↥M) = m from Subtype.ext hmc.symm]
 
-theorem center_eq_bot_of_mulEquiv_alt {X : Type*} [Group X] (e : X ≃* alternatingGroup (Fin 7)) :
-    Subgroup.center X = ⊥ := by
-  have h := alternatingGroup.center_eq_bot (α := Fin 7) (by simp)
-  rw [eq_bot_iff]
-  intro z hz
-  have : e z ∈ Subgroup.center (alternatingGroup (Fin 7)) := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro g
-    obtain ⟨g, rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, hz g]
-  rw [h, Subgroup.mem_bot] at this
-  rw [Subgroup.mem_bot, ← map_eq_one_iff e e.injective]
-  exact this
-
 theorem inner_of_nineThreeFive {M S L : Subgroup G} (hA : Asc81bHyp M S)
     (hL : IsWeakSBlock M S L) (h5 : NineThreeFive M L)
     (hSL : S ≤ Subgroup.normalizer (L : Set G)) :
@@ -59,7 +48,7 @@ theorem inner_of_nineThreeFive {M S L : Subgroup G} (hA : Asc81bHyp M S)
     fun _ _ => rfl
   obtain ⟨hΓ, hΓs⟩ := card_mulAut_eq_and_isSimpleGroup (W := ↥(blockU L))
     (fun a b => Subtype.ext (QuasithinUnique.C1.blockU_comm hsh a a.2 b
-      (QuasithinUnique.C1.blockU_le_blockQ hsh b.2)))
+      (H13.Ch4.G2Ru.blockU_le_blockQ hsh b.2)))
     (fun a => Subtype.ext (QuasithinUnique.C1.blockU_sq hsh a a.2)) hU
   have : Finite (MulAut ↥(blockU L)) := Nat.finite_of_card_ne_zero (by rw [hΓ]; norm_num)
   have hρL : ∀ (l : G) (hl : l ∈ L), ρ ⟨l, hLN hl⟩ = 1 ↔ l ∈ pCoreOf 2 L := fun l hl =>
@@ -151,19 +140,10 @@ theorem inner_of_nineThreeFive {M S L : Subgroup G} (hA : Asc81bHyp M S)
       rw [Subgroup.mem_center_iff]
       intro g
       exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hlC g g.2)
-    rw [center_eq_bot_of_mulEquiv_alt e, Subgroup.mem_bot] at hlZ
+    rw [center_eq_bot_of_equiv_A7 e, Subgroup.mem_bot] at hlZ
     have hl1 : QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨l, hLc.le hl⟩ = 1 := congrArg Subtype.val hlZ
     rw [← hρl]
     exact (hρL l hl).mpr ((hπL l hl).mp hl1)
-
-theorem isSolvable_of_card_dvd_seventyTwo {X : Type*} [Group X] [Finite X]
-    (h : Nat.card X ∣ 72) : Group.IsSolvable X := by
-  obtain ⟨k₁, k₂, hk₁, hk₂, hk⟩ := Nat.dvd_mul.1 (show Nat.card X ∣ 2 ^ 3 * 3 ^ 2 from h)
-  obtain ⟨i, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hk₁
-  obtain ⟨j, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hk₂
-  have : Fintype X := Fintype.ofFinite X
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card, ← hk])
 
 theorem false_of_nineThreeFive (h86 : Asc81bEightSix) {M S L : Subgroup G}
     (hK : Open.IsKGroup ↥M) (hA : Asc81bHyp M S) (hL : IsWeakSBlock M S L)
@@ -185,7 +165,7 @@ theorem false_of_nineThreeFive (h86 : Asc81bEightSix) {M S L : Subgroup G}
       Subgroup.centralizer (Lb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := fun n => by
     rw [← MonoidHom.mem_ker, Subgroup.normalizerMonoidHom_ker, Subgroup.mem_subgroupOf]
   set cL : ↥Lb →* MulAut ↥Lb := c.comp (Subgroup.inclusion Subgroup.le_normalizer)
-  have hZ := center_eq_bot_of_mulEquiv_alt e
+  have hZ := center_eq_bot_of_equiv_A7 e
   have hcL : Function.Injective cL := by
     rw [injective_iff_map_eq_one]
     intro l hl

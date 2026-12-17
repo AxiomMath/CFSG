@@ -2,27 +2,13 @@ module
 
 public import Mathlib.GroupTheory.Nilpotent
 public import Mathlib.RingTheory.Coprime.Lemmas
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
 namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseB
 
 open Subgroup
-
-theorem mem_of_normal_sylow {Γ : Type*} [Group Γ] [Finite Γ] {p : ℕ} [Fact p.Prime]
-    (P : Sylow p Γ) [P.Normal] {g : Γ} (hg : ∃ k : ℕ, g ^ (p ^ k) = 1) : g ∈ P := by
-  obtain ⟨k, hk⟩ := hg
-  have hz : IsPGroup p (zpowers g) := by
-    rintro ⟨x, hx⟩
-    obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hx
-    refine ⟨k, Subtype.ext ?_⟩
-    change (g ^ m) ^ (p ^ k) = 1
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hk, one_zpow]
-  obtain ⟨Q, hQ⟩ := hz.exists_le_sylow
-  obtain ⟨h, rfl⟩ := MulAction.exists_smul_eq Γ P Q
-  have hPQ : h • P = P := Sylow.smul_eq_of_normal
-  rw [hPQ] at hQ
-  exact hQ (mem_zpowers g)
 
 theorem exists_two_odd_decomp {Γ : Type*} [Group Γ] [Finite Γ] (g : Γ) :
     ∃ a o : Γ, g = a * o ∧ (∃ k : ℕ, a ^ (2 ^ k) = 1) ∧ ∃ m : ℕ, Odd m ∧ o ^ m = 1 := by
@@ -65,7 +51,7 @@ theorem exists_twoPart {Γ : Type*} [Group Γ] [Finite Γ] {Δ : Type*} [Group �
   obtain ⟨P⟩ : Nonempty (Sylow 2 Γ) := inferInstance
   have hPn : (P : Subgroup Γ).Normal := inferInstance
   have hmem : ∀ g : Γ, (∃ k : ℕ, g ^ (2 ^ k) = 1) → g ∈ (P : Subgroup Γ) := fun g hg =>
-    mem_of_normal_sylow P hg
+    mem_sylow_of_normal P hg
   refine ⟨P, hPn, P.isPGroup, hmem, fun g => ?_⟩
   obtain ⟨a, o, hg, ha, m, hm, ho⟩ := exists_two_odd_decomp g
   refine ⟨a, hmem a ha, o, ?_, hg⟩

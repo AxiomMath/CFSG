@@ -24,7 +24,7 @@ theorem le_normalizer_of_le_normalizer_map_conj {H Y : Subgroup Γ} {g : Γ} (hg
   rw [Subgroup.mem_normalizer_iff]
   intro y
   have e1 : ∀ z : Γ, g * z * g⁻¹ ∈ Y.map (MulAut.conj g).toMonoidHom ↔ z ∈ Y := fun z => by
-    rw [mem_map_conj, show g⁻¹ * (g * z * g⁻¹) * g = z by group]
+    rw [mem_map_conj_iff', show g⁻¹ * (g * z * g⁻¹) * g = z by group]
   have key := (Subgroup.mem_normalizer_iff.mp
     (hn (H.mul_mem (H.mul_mem hg hl) (H.inv_mem hg)))) (g * y * g⁻¹)
   rwa [show g * l * g⁻¹ * (g * y * g⁻¹) * (g * l * g⁻¹)⁻¹ = g * (l * y * l⁻¹) * g⁻¹ by group,
@@ -44,7 +44,7 @@ local notation "𝔄" => SimpleGraph.Adj (GoldAmalgam.treeGraph (puAmalgam h.le)
 theorem inf_stab_le_normalizer (ρ α : Vtx 𝔛) :
     stab 𝔛 ρ ⊓ stab 𝔛 α ≤
       Subgroup.normalizer ((⁅ZM 𝔛 ρ, Qv 𝔛 α⁆ ⊔ ZM 𝔛 α : Subgroup 𝔘) : Set 𝔘) :=
-  le_normalizer_of_map_conj_le fun t ht => by
+  AGLEmbedding.le_normalizer_of_forall_map_conj_le fun t ht => by
     rw [Subgroup.map_sup, Subgroup.map_commutator, ← zm_smul, ← qv_smul, ← zm_smul,
       (mem_stab _).mp (Subgroup.mem_inf.mp ht).1, (mem_stab _).mp (Subgroup.mem_inf.mp ht).2]
 
@@ -106,7 +106,7 @@ theorem map_conj_uloc_inf_centralizer {μ σ : Vtx 𝔛} (hμ : IsMVtx 𝔛 μ) 
     (Uloc h.le L μ ⊓ Subgroup.centralizer (Qv 𝔛 σ : Set 𝔘)).map (MulAut.conj g).toMonoidHom =
       Uloc h.le L (g • μ) ⊓ Subgroup.centralizer (Qv 𝔛 (g • σ) : Set 𝔘) := by
   rw [← zh_inf_uloc h hfull hμ hμσ,
-    ← zh_inf_uloc h hfull ((isMVtx_smul _ g μ).mpr hμ) ((adj_smul _ g μ σ).mpr hμσ),
+    ← zh_inf_uloc h hfull ((PU.isMVtx_smul _ g μ).mpr hμ) ((adj_smul _ g μ σ).mpr hμσ),
     Subgroup.map_inf _ _ _ (MulAut.conj g).injective, zh_smul, uloc_smul h]
 
 theorem le_dloc_of_le_normalizer {α β : Vtx 𝔛} (hα : IsMVtx 𝔛 α) (hαβ : 𝔄 α β)
@@ -117,7 +117,7 @@ theorem le_dloc_of_le_normalizer {α β : Vtx 𝔛} (hα : IsMVtx 𝔛 α) (hα�
     rw [le_bot_iff, Subgroup.commutator_eq_bot_iff_le_centralizer]
     exact (hXZ.trans (zh_le_centralizer _ β)).trans (Subgroup.centralizer_le hK)
   have hbot : stab 𝔛 α ≤ Subgroup.normalizer ((⊥ : Subgroup 𝔘) : Set 𝔘) :=
-    le_normalizer_of_map_conj_le fun _ _ => by rw [Subgroup.map_bot]
+    AGLEmbedding.le_normalizer_of_forall_map_conj_le fun _ _ => by rw [Subgroup.map_bot]
   have hL := S46.commutator_ltil_le_of_commutator_le h hfull hα hαβ hn hbot hXK hK hKQ
   rw [le_bot_iff, Subgroup.commutator_eq_bot_iff_le_centralizer] at hL
   rw [Dloc, h.puTrans_Dq hα]
@@ -207,12 +207,12 @@ theorem false_of_not_le_dloc (hG5 : S441EndB5) (hH : Hyp40 h φ) (hb : 4 < critD
   obtain ⟨μ₀, hμ₀def⟩ : ∃ x : Vtx 𝔛, x = g₀ • μ := ⟨_, rfl⟩
   have hμ₀ : IsMVtx 𝔛 μ₀ := by
     rw [hμ₀def]
-    exact (isMVtx_smul _ g₀ μ).mpr hμ
+    exact (PU.isMVtx_smul _ g₀ μ).mpr hμ
   have hμ₀β : 𝔄 μ₀ β := by
     rw [hμ₀def, ← hg₀σ]
     exact (adj_smul _ g₀ μ _).mpr hμσ
   have hdαμ₀ : (puAmalgam h.le).treeGraph.dist α μ₀ = 2 := by
-    have := dist_smul _ g₀ α μ
+    have := PU.dist_smul _ g₀ α μ
     rwa [hg₀α, hdαμ, ← hμ₀def] at this
   have hX₁eq : (Uloc h.le L μ ⊓ Subgroup.centralizer (Qv 𝔛 (geo 𝔛 μ α 1) : Set 𝔘)).map
       (MulAut.conj g₀).toMonoidHom =
@@ -238,7 +238,7 @@ theorem false_of_not_le_dloc (hG5 : S441EndB5) (hH : Hyp40 h φ) (hb : 4 < critD
     have hle := le_dloc_of_le_normalizer h hfull hα hαβ hX₁Q hX₁Z hn hZlβ hcl.2.2
     intro x hx
     have hx' : g₀ * x * g₀⁻¹ ∈ Uloc h.le L μ₀ ⊓ Subgroup.centralizer (Qv 𝔛 β : Set 𝔘) := by
-      rw [← hX₁eq, mem_map_conj, show g₀⁻¹ * (g₀ * x * g₀⁻¹) * g₀ = x by group]
+      rw [← hX₁eq, mem_map_conj_iff', show g₀⁻¹ * (g₀ * x * g₀⁻¹) * g₀ = x by group]
       exact hx
     have := (Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_dloc h α (inv_mem hg₀))
       (g₀ * x * g₀⁻¹)).mp (hle hx')
@@ -257,7 +257,7 @@ theorem false_of_not_le_dloc (hG5 : S441EndB5) (hH : Hyp40 h φ) (hb : 4 < critD
       have := (adj_smul _ g β α).mpr hαβ.symm
       rwa [hgα] at this
     have hd2 : (puAmalgam h.le).treeGraph.dist (g • μ₀) α = 2 := by
-      rw [← hgα, dist_smul, tdist_comm, hdαμ₀]
+      rw [← hgα, PU.dist_smul, tdist_comm, hdαμ₀]
     have hgβ : g • β = geo 𝔛 (g • μ₀) α 1 :=
       eq_geo_one _ ((adj_smul _ g μ₀ β).mpr hμ₀β) (by
         have := dist_eq_one_of_adj _ hβα
@@ -287,9 +287,9 @@ theorem false_of_not_le_dloc (hG5 : S441EndB5) (hH : Hyp40 h φ) (hb : 4 < critD
     rw [← hδdef] at hn1 hn2
     have hδ : IsMVtx 𝔛 δ := by
       rw [hδdef]
-      exact (isMVtx_smul _ g μ₀).mpr hμ₀
+      exact (PU.isMVtx_smul _ g μ₀).mpr hμ₀
     have hdαδ : (puAmalgam h.le).treeGraph.dist α δ = 2 := by
-      rw [hδdef, ← hgα, dist_smul]
+      rw [hδdef, ← hgα, PU.dist_smul]
       exact hdαμ₀
     have hcδ := isCritical_of_not_le_normalizer_sup h hb hcl h3l' hδ hdαδ hn2
     rw [hgeol] at hcδ
@@ -324,9 +324,9 @@ theorem false_of_not_le_dloc (hG5 : S441EndB5) (hH : Hyp40 h φ) (hb : 4 < critD
     rw [← hδdef] at hn1 hn2
     have hδ : IsMVtx 𝔛 δ := by
       rw [hδdef]
-      exact (isMVtx_smul _ g μ₀).mpr hμ₀
+      exact (PU.isMVtx_smul _ g μ₀).mpr hμ₀
     have hdαδ : (puAmalgam h.le).treeGraph.dist α δ = 2 := by
-      rw [hδdef, ← hgα, dist_smul]
+      rw [hδdef, ← hgα, PU.dist_smul]
       exact hdαμ₀
     obtain ⟨hcδ, -, -, hle⟩ :=
       isCritical_relIndex_of_not_normalizer h hφ hb hcl hδ hdαδ hn2 h3l'

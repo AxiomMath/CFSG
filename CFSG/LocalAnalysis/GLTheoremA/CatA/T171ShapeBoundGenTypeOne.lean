@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeBoundGenKernel
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeBlockDefs
 public import CFSG.LocalAnalysis.StandardType.GGTableBOutdiagUnitary
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 
@@ -108,7 +109,7 @@ theorem scalar_mul_mem_guSet {N n : ℕ} {K : Type} [Field K] (h : UnitaryFieldD
   rw [TableB.coe_scalar_mul]
   have hstep : Matrix.transpose ((((c : K) • (M : Matrix (Fin N) (Fin N) K)).map h.bar)) =
       h.bar (c : K) • Matrix.transpose (((M : Matrix (Fin N) (Fin N) K)).map h.bar) :=
-    TableB.transpose_map_smul h.bar (c : K) (M : Matrix (Fin N) (Fin N) K)
+    adj_smul h.bar (c : K) (M : Matrix (Fin N) (Fin N) K)
   calc Matrix.transpose ((((c : K) • (M : Matrix (Fin N) (Fin N) K)).map (· ^ 2 ^ n))) *
         ((c : K) • (M : Matrix (Fin N) (Fin N) K))
       = Matrix.transpose ((((c : K) • (M : Matrix (Fin N) (Fin N) K)).map h.bar)) *

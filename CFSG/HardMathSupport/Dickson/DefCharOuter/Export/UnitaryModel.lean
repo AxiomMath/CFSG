@@ -19,7 +19,6 @@ open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Solomon.Coor
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
   CFSG.ClassicalGroups.UnitaryFlag CFSG.RankThree.Classical
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel StatedLieAdmissible StatedProj StatedSU)
-open CFSG.HardMathSupport.Dickson.I271 (isChevSimple_of_mulEquiv)
 
 section Unitary
 
@@ -134,7 +133,7 @@ theorem outerCentData_primeFormFieldHom {n : ℕ} (h : UnitaryFieldData p f K) (
     rw [hCeq, ← hrange]
     have hadm : StatedLieAdmissible CFSG.Assembly.LowTwoRank.StatedLieTag.PSU n p (f / p) :=
       ⟨hp, hf', hn, fun heq => hq₀ ⟨congrArg Prod.fst heq, congrArg Prod.snd heq⟩⟩
-    refine isChevSimple_of_mulEquiv (MonoidHom.ofInjective hinj)
+    refine LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' (MonoidHom.ofInjective hinj)
       (isChevSimple_of_statedPSU hadm (K' := CFSG.LieType.Chevalley.fixSubfield σ) hcardK0 ?_)
     exact (CFSG.LocalAnalysis.unitaryPSUEquivPrimeFormOne h₀ n).symm.trans
       (unitaryPSUEquiv h₀ (by omega))

@@ -156,9 +156,9 @@ theorem fourierTransform_integral_of_regular_basis {G : Type} [Group G] [Fintype
     simp only [fourierTransform]
     ring
   have hcommute := coefficientBlock_section_mask_commute localBasis ideal 2 localPrincipal
-    {c : C | Odd (orderOf c)} oddOrderElements_primeSectionUnion
+    {c : C | Odd (orderOf c)} Semidihedral.Principal.DefectFourOdd.odd_primeSectionUnion
   have hmem := coefficientBlock_section_mask_mem localBasis ideal 2 localPrincipal
-    {c : C | Odd (orderOf c)} oddOrderElements_primeSectionUnion
+    {c : C | Odd (orderOf c)} Semidihedral.Principal.DefectFourOdd.odd_primeSectionUnion
   have hspan := hdata.span
   obtain ⟨l, hl, hlΦ⟩ := hdata.irreducible
   have hpr := coefficientBlock_self_mem localBasis (localizedComplexIntegerRing ideal)
@@ -198,7 +198,7 @@ theorem fourierTransform_integral_of_regular_basis {G : Type} [Group G] [Fintype
   have hPN : ∀ c : C, characterSubsetProjection localBasis B₀ Δ c =
       ∑ θ ∈ B₀, (N θ : ℂ) * (localBasis.representation θ).character c := by
     intro c
-    rw [CFSG.RankTwoShapes.characterSubsetProjection_apply']
+    rw [Semidihedral.Principal.BrauerSecondMain.characterSubsetProjection_apply_sum]
     refine Finset.sum_congr rfl fun θ _ => ?_
     rw [hΔdef, characterPairing_distinct_expansion_coefficient localBasis.representation
       localBasis.irreducible localBasis.distinct (fun θ => (N θ : ℂ)) θ]

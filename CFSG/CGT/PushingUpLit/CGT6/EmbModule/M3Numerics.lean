@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk111cNShape
 public import CFSG.GH74.GLS.Stage4.T2SL2Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -124,11 +125,6 @@ theorem m3_shape_two {n r A : ℕ} (hA : A < 2 ^ n) (hn : n = r * 2)
   rw [h5]
   simp [Finset.sum_range_succ]
 
-theorem m3_lt_two_pow {t : ℕ} (ht : 3 ≤ t) : 2 * t < 2 ^ t := by
-  induction t, ht using Nat.le_induction with
-  | base => norm_num
-  | succ t ht ih => rw [pow_succ]; omega
-
 theorem m3_numerics {n A : ℕ} (hn : 0 < n) (hA : A < 2 ^ n) (hA0 : A ≠ 0)
     (hd : rotPeriod 2 n A * digitProd 2 n A ≤ 2 * n) :
     2 * n ≤ rotPeriod 2 n A * digitProd 2 n A ∧
@@ -148,7 +144,7 @@ theorem m3_numerics {n A : ℕ} (hn : 0 < n) (hA : A < 2 ^ n) (hA0 : A ≠ 0)
   have h2 : 2 ^ t ≤ 2 * t := (Nat.pow_le_pow_left hP t).trans h1
   have ht : t ≤ 2 := by
     by_contra h
-    exact absurd h2 (not_le.mpr (m3_lt_two_pow (by omega)))
+    exact absurd h2 (not_le.mpr (two_mul_lt_two_pow (by omega)))
   have hP2 : P = 2 := by
     interval_cases t
     · simp at h1; omega
@@ -173,7 +169,7 @@ theorem m3_two_mul_le {n A : ℕ} (hn : 0 < n) (hA : A < 2 ^ n) (hA0 : A ≠ 0) 
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   obtain ⟨r, t, P, hr, hnt, hr0, ht0, hP, hD, -⟩ := period_structure Nat.one_lt_two hA hA0
   rw [hr, hD, hnt]
-  have h1 : 2 * t ≤ P ^ t := (two_mul_le_two_pow ht0).trans (Nat.pow_le_pow_left hP t)
+  have h1 : 2 * t ≤ P ^ t := (CFSG.two_mul_le_two_pow ht0).trans (Nat.pow_le_pow_left hP t)
   calc 2 * (r * t) = r * (2 * t) := by ring
     _ ≤ r * P ^ t := Nat.mul_le_mul_left r h1
 

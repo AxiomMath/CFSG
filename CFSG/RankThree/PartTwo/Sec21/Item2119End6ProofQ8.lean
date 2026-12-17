@@ -3,6 +3,11 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item2119End5Proof2127C
 import CFSG.RankThree.PartTwo.KFacts.L34Automizer
 import CFSG.RankThree.PartTwo.KFacts.L34Sections
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -14,30 +19,6 @@ open CFSG.Assembly.RankThreeEven (projSL)
 open CFSG.RankThree.Asc83Table (Automizer automizerCongr)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_sup {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_sup, hH, hK]
-
-omit [Finite G] in
-theorem mem_normalizer_zpowers_of_commute {e g : G} (h : g * e = e * g) :
-    g ∈ Subgroup.normalizer ((Subgroup.zpowers e : Subgroup G) : Set G) := by
-  have hc : ∀ k : ℤ, g * e ^ k * g⁻¹ = e ^ k := fun k => by
-    rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply, h, mul_inv_cancel_right]
-  refine Subgroup.mem_normalizer_iff.mpr fun y => ?_
-  simp only [Subgroup.mem_zpowers_iff]
-  constructor
-  · rintro ⟨k, rfl⟩
-    exact ⟨k, (hc k).symm⟩
-  · rintro ⟨k, hk⟩
-    refine ⟨k, ?_⟩
-    calc e ^ k = g⁻¹ * (g * e ^ k * g⁻¹) * g := by group
-      _ = g⁻¹ * e ^ k * g := by rw [hc k]
-      _ = g⁻¹ * (g * y * g⁻¹) * g := by rw [hk]
-      _ = y := by group
 
 theorem eq_of_mk_eq {L : Subgroup G} {S : Subgroup L} (hS : IsPGroup 3 S) {s t : L}
     (hs : s ∈ S) (ht : t ∈ S)
@@ -71,7 +52,7 @@ theorem isElemAbelian_of_le_of_card_eq_nine {L S : Subgroup G}
     rw [hφ, ← Subgroup.map_map, Subgroup.card_map_of_injective e'.injective,
       card_map_mk hS'3, hS'9]
   have hEA := KFacts.L34.isElementaryAbelian_of_card_eq_nine
-    KFacts.L34.card_galoisField_two_two hE9
+    card_galoisField_two_two hE9
   have hmem : ∀ (x : G) (hx : x ∈ S), (⟨x, hSL hx⟩ : L) ∈ S' := fun x hx =>
     Subgroup.mem_subgroupOf.mpr hx
   refine ⟨⟨⟨fun u v => ?_⟩⟩, fun x hx => ?_⟩
@@ -107,7 +88,7 @@ theorem inf_eq_of_not_mem (hSL : S ≤ L) (heL : e ∉ L) (he3 : e ^ 3 = 1)
   have hx : x ∈ ((S ⊔ Subgroup.zpowers e : Subgroup G) : Set G) := hxF
   rw [hset] at hx
   obtain ⟨s, hs, z, hz, rfl⟩ := hx
-  obtain ⟨j, hj, rfl⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers he3 hz
+  obtain ⟨j, hj, rfl⟩ := exists_pow_lt_three_of_mem_zpowers he3 hz
   have hzL : e ^ j ∈ L := by
     have := L.mul_mem (L.inv_mem (hSL hs)) hxL
     simpa using this
@@ -137,7 +118,7 @@ theorem nonempty_autIn_equiv_automizer (hSL : S ≤ L)
     exact Subgroup.mem_subgroupOf.mp h1
   have hnF : ∀ n : Subgroup.normalizer (S' : Set L),
       ((n : L) : G) ∈ Subgroup.normalizer (F : Set G) := fun n =>
-    mem_normalizer_sup (hnS n) (mem_normalizer_zpowers_of_commute (hge _ (n : L).2))
+    mem_normalizer_sup_of_mem (hnS n) (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hge _ (n : L).2))
   let ι : Subgroup.normalizer (S' : Set L) →* Subgroup.normalizer (F : Set G) :=
     { toFun := fun n => ⟨((n : L) : G), hnF n⟩
       map_one' := rfl
@@ -190,24 +171,6 @@ end Automizers
 section Bar
 
 variable {K : Type} [Group K] [Finite K]
-
-omit [Group G] [Finite G] [Finite K] in
-theorem card_sup_mul_card_inf_of_le_normalizer' {A N : Subgroup K}
-    (hAN : A ≤ Subgroup.normalizer (N : Set K)) :
-    Nat.card (A ⊔ N : Subgroup K) * Nat.card (A ⊓ N : Subgroup K) =
-      Nat.card A * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hAN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hAN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient A N hAN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf A)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (A ⊔ N))
-  have h3 : Nat.card (N.subgroupOf A) = Nat.card (A ⊓ N : Subgroup K) := by
-    rw [← Subgroup.card_map_of_injective A.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (A ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
 
 omit [Group G] [Finite G] in
 theorem nonempty_automizer_equiv_bar {S : Subgroup K} (hS3 : IsPGroup 3 S)
@@ -273,7 +236,7 @@ theorem nonempty_automizer_equiv_bar {S : Subgroup K} (hS3 : IsPGroup 3 S)
       rw [hk]
       exact Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hθ3)
     have hcardM : Nat.card M = Nat.card S * Nat.card θ := by
-      have h1 := card_sup_mul_card_inf_of_le_normalizer' hθN
+      have h1 := nfCard_sup_mul_card_inf hθN
       rwa [hSθ, Subgroup.card_bot, mul_one] at h1
     obtain ⟨k, hk⟩ := hS3.exists_card_eq
     have hfac : (Nat.card M).factorization 3 = k := by
@@ -284,7 +247,7 @@ theorem nonempty_automizer_equiv_bar {S : Subgroup K} (hS3 : IsPGroup 3 S)
     have hTsyl : CFSG.ABGLocalTools.IsSylowOf 3 (S.map (MulAut.conj m₀).toMonoidHom) M :=
       CFSG.ABGLocalTools.isSylowOf_of_card hT₀M (by
         rw [Subgroup.card_map_of_injective (MulAut.conj m₀).injective, hfac, hk])
-    obtain ⟨x, hxM, hxS⟩ := Item2119End5Proof.exists_conj_of_isSylowOf hTsyl hSsyl
+    obtain ⟨x, hxM, hxS⟩ := ComponentClassification.GMS78.IsSylowOf.exists_map_conj hTsyl hSsyl
     have hcomp : ((S.map (MulAut.conj m₀).toMonoidHom).map (MulAut.conj x).toMonoidHom) =
         S.map (MulAut.conj (x * m₀)).toMonoidHom := by
       rw [Subgroup.map_map]
@@ -333,7 +296,7 @@ theorem nonempty_autIn_sup_zpowers {L S : Subgroup G} {e : G}
       e'.toMonoidHom) = 9 := by
     rw [Subgroup.card_map_of_injective e'.injective, card_map_mk hS'3, hS'9]
   obtain ⟨e₃⟩ := KFacts.L34.nonempty_automizer_of_card_eq_nine
-    KFacts.L34.card_galoisField_two_two h9
+    card_galoisField_two_two h9
   exact ⟨e₁.trans (e₂.trans ((automizerCongr e' _).trans e₃))⟩
 
 end CFSG.RankThree.PartTwo.Sec21.Item2119End6Proof

@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec21.Item228InspProofSp4Model
 public import CFSG.RankThree.PartTwo.Sec21.Item228InspProofSp4
 public import CFSG.RankThree.PartTwo.Sec21.Item228InspProofU4Transport
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res6ProofSp4
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -33,10 +36,10 @@ theorem sp4EvenTorus : Sp4EvenTorus := by
     rw [this, map_one]
   have hdvd : 3 ∣ Nat.card K - 1 := by
     rw [hK]
-    exact three_dvd_two_pow_sub_one hke
+    exact three_dvd_two_pow_sub_one_of_even hke
   obtain ⟨g, hg⟩ := exists_conj_into_d8Tor_sp Nat.prime_three (by norm_num) hdvd T₁ hT₁3
   set e' : X ≃* spRev K := e.trans (MulAut.conj g) with he'def
-  have hζ := exists_primitiveRoot_three_of_dvd hdvd
+  have hζ := exists_primitiveRoot_three hdvd
   have hT4 : ∀ v : D8Mod 3 K, (CFSG.RankThree.PartOne.KFU.diagU
       (CFSG.RankThree.PartOne.KFU.d8Vec 4 v) : GL (Fin 4) K) ∈ spRev K := fun v => by
     rw [d8Vec_four]

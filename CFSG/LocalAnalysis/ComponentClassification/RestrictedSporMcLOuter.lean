@@ -1,10 +1,13 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporMcLOuterCheck
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporAut
 public import CFSG.Sporadic.SmallOddCore.McLAut
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporLocal
 public import CFSG.Sporadic.SmallOddCore.McLLocal
+import Certificates.Kernel.LocalComp.McLY
+import Certificates.Kernel.LocalComp.McLYK
+import Certificates.Kernel.LocalComp.McLYSums
+public import Certificates.Certificate2025
 
 public noncomputable section
 
@@ -28,14 +31,14 @@ theorem mclU1_facts : mclU1 ∈ mclR ∧ mclU1 ∉ mclP ∧ orderOf mclU1 = 2 �
   exact ⟨h1, h3.1 rfl, h2, h4, h5⟩
 
 theorem rep_mclU1 : CFSG.Monster.B.Co2.Rep 275 mclU1Arr mclU1 :=
-  co2Rep_natArr_iff.2 (rep_tp mclY_basic.2.2.2.2.1)
+  co2Rep_natArr_iff.2 (rep_tp CertificateChecks.KernelLC.McLY.basic.2.2.2.2.1)
 
 theorem mem_mclFix1 (x : Fin 275) : (x : ℕ) ∈ mclFix1 ↔ mclU1 x = x := by
   rw [mclFix1, fixedList, List.mem_filter, List.mem_range, beq_iff_eq, rep_mclU1 x]
   exact ⟨fun h => Fin.ext h.2, fun h => ⟨x.2, by rw [h]⟩⟩
 
 theorem mclFix1_points : PointsList 275 11 mclFix1 where
-  len := mclY_basic.1
+  len := CertificateChecks.KernelLC.McLY.basic.1
   lt x hx := by
     rw [mclFix1, fixedList, List.mem_filter, List.mem_range] at hx
     exact hx.1
@@ -74,27 +77,27 @@ theorem tabRep_mclYGens : ∀ k < mclYGens.size, TabRep mclYGens[k]! (mclYPerm k
   rw [h1, mclYPerm]
   refine mclFix1_points.tabRep_restrHom _ _ _ ?_
   simp only [mclC1Gen, hk4, ↓reduceDIte]
-  exact co2Rep_natArr_iff.2 (rep_tp (mclY_basic.2.2.2.2.2 k hk4))
+  exact co2Rep_natArr_iff.2 (rep_tp (CertificateChecks.KernelLC.McLY.basic.2.2.2.2.2 k hk4))
 
 theorem mclY_cert :
     ClassCert 11 mclYGens mclYInvs mclYEnum 10 mclYWords mclYSizes mclYOrbits where
-  enum := mclY_enum.1
-  words_lt := mclY_orbits.2.2.1
-  rep0 := mclY_orbits.2.2.2
-  orbit := mclY_orbits.1
-  notIn := mclY_orbits.2.1
+  enum := CertificateChecks.KernelLC.McLY.enum.1
+  words_lt := CertificateChecks.KernelLC.McLY.orbits.2.2.1
+  rep0 := CertificateChecks.KernelLC.McLY.orbits.2.2.2
+  orbit := CertificateChecks.KernelLC.McLY.orbits.1
+  notIn := CertificateChecks.KernelLC.McLY.orbits.2.1
   cover := by
     intro k hk
-    obtain ⟨l, hl, hf⟩ := cover_of_coverAllOK mclY_cover k hk
-    exact ⟨l, by rw [mclY_basic.2.2.2.1] at hl; exact hl, hf⟩
+    obtain ⟨l, hl, hf⟩ := cover_of_coverAllOK CertificateChecks.KernelLC.McLY.cover k hk
+    exact ⟨l, by rw [CertificateChecks.KernelLC.McLY.basic.2.2.2.1] at hl; exact hl, hf⟩
 
 theorem mclY_simple : IsSimpleGroup (genGroup 11 mclYGens mclYPerm) ∧
     ∃ a b : genGroup 11 mclYGens mclYPerm, a * b ≠ b * a :=
   isSimpleGroup_of_classCert tabRep_mclYGens mclY_cert (by norm_num)
-    (by rw [mclY_enum.2]; norm_num) (by rw [mclY_enum.2]; exact mclY_sums) ⟨1, by decide⟩
+    (by rw [CertificateChecks.KernelLC.McLY.enum.2]; norm_num) (by rw [CertificateChecks.KernelLC.McLY.enum.2]; exact CertificateChecks.KernelLC.McLY.sums) ⟨1, by decide⟩
 
 theorem card_mclY : Nat.card (genGroup 11 mclYGens mclYPerm) = 7920 := by
-  rw [(genGroup_enumerates tabRep_mclYGens mclY_cert).card, Array.length_toList, mclY_enum.2]
+  rw [(genGroup_enumerates tabRep_mclYGens mclY_cert).card, Array.length_toList, CertificateChecks.KernelLC.McLY.enum.2]
 
 theorem mclY_le_range : genGroup 11 mclYGens mclYPerm ≤ mclRho1.range := by
   rw [genGroup, closure_le]

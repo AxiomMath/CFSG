@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.SP.Local.SPLM2a
 public import CFSG.GH74.GLS.SP.Local.SPLWt3
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -111,7 +112,7 @@ theorem R₂_nonab_of (hs : SPLSetup D.toSPLNot0) (hX : SPL3X D) (hR : SPL3R2 D)
     rw [hcen, Subgroup.map_top, Subgroup.range_subtype]
   rw [hR.R₂_center] at h1
   have h2 : Nat.card ↥D.X₂ = Nat.card ↥D.R₂ := by rw [h1]
-  rw [hR.R₂_card, SPLNot3.X₂, card_conjBy, hX.X₁_card] at h2
+  rw [hR.R₂_card, SPLNot3.X₂, Stage4.Rest.card_conjBy', hX.X₁_card] at h2
   have hq : 1 < D.q := by have := hs.q_ge; omega
   have : D.q ^ 1 < D.q ^ 3 := Nat.pow_lt_pow_right hq (by norm_num)
   rw [pow_one] at this
@@ -139,7 +140,7 @@ theorem K₁_inf_R₂_eq_bot [Finite G] (hs : SPLSetup D.toSPLNot0) (hX : SPL3X 
       show ((g * n * g⁻¹ : ↥D.K₁) : G) ∈ D.R₂
       simpa using hKN g g.2 n hn⟩
   have hz := z_not_mem_R₂ D hs hR
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hs.comps.quasi₁
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hs.comps.quasi₁
       (D.R₂.subgroupOf D.K₁) with hle | htop
   · rw [eq_bot_iff]
     rintro x ⟨hxK, hxR⟩
@@ -161,7 +162,7 @@ theorem P_facts [Finite G] (hs : SPLSetup D.toSPLNot0) (hX : SPL3X D) (hR : SPL3
     exact le_trans (inf_le_inf_right _ hX.X₁_le) (K₁_inf_R₂_eq_bot D hs hX hR).le
   have hn : D.X₁ ≤ normalizer (D.R₂ : Set G) := fun x hx =>
     hR.R₂_normal (K₁_le_M₂ D hs hX (hX.X₁_le hx))
-  have hc := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer hn
+  have hc := GroupTheory.card_sup_mul_card_inf_of_normalizes hn
   rw [hinf, Subgroup.card_bot, hR.R₂_card, hX.X₁_card, mul_one] at hc
   have hP : D.P = D.R₂ ⊔ D.X₁ := by rw [SPLNot3.P, sup_comm]
   have hcard : Nat.card ↥D.P = D.q ^ 4 := by

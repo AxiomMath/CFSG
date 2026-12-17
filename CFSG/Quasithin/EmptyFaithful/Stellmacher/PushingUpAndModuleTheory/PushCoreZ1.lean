@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.PushCoreNat
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -75,8 +76,8 @@ theorem centralizes_of_card_zOne (h : PushHyp X S Z) {A : Subgroup G}
   have hmul := Subgroup.relIndex_mul_relIndex (Z ⊓ Subgroup.centralizer (A : Set G)) (zOne X S Z) Z
     hle hZ1Z
   have h1 : (Z ⊓ Subgroup.centralizer (A : Set G)).relIndex (zOne X S Z) = 1 := by
-    have hpos := relIndex_pos (zOne X S Z) Z
-    have hpos' := relIndex_pos (Z ⊓ Subgroup.centralizer (A : Set G)) (zOne X S Z)
+    have hpos := relIndex_pos_of_finite (zOne X S Z) Z
+    have hpos' := relIndex_pos_of_finite (Z ⊓ Subgroup.centralizer (A : Set G)) (zOne X S Z)
     by_contra hne
     have : 2 ≤ (Z ⊓ Subgroup.centralizer (A : Set G)).relIndex (zOne X S Z) := by omega
     have : 2 * (zOne X S Z).relIndex Z ≤ (Z ⊓ Subgroup.centralizer (A : Set G)).relIndex Z := by
@@ -111,7 +112,7 @@ theorem natCounts_of_zOne (h : PushHyp X S Z) {m : ℕ}
     intro A hA hAQ s hs
     have hAn : A ≤ Subgroup.normalizer (pCoreOf 2 X : Set G) :=
       hA.1.trans (h.le_self.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X))
-    obtain ⟨q', hq', a, ha, hsa⟩ := mem_sup_of_le_normalizer hAn
+    obtain ⟨q', hq', a, ha, hsa⟩ := ABGTheoremB.exists_mul_of_mem_sup hAn
       (by rw [sup_comm]; exact residual_le A hA hAQ hs)
     have haX : a ∈ X := h.le_self (hA.1 ha)
     have hq : a⁻¹ * q' * a ∈ pCoreOf 2 X := by

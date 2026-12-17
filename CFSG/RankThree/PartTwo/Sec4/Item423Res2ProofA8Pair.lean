@@ -47,7 +47,7 @@ theorem centA_injective {s : Perm (Fin 8)} (hs : s = sw8 ∨ s = sw8') :
     rfl
 
 theorem isThreeCycle_c2_eight_sq : (c2 8 ^ 2).IsThreeCycle :=
-  card_support_eq_three_iff.mp (by decide +kernel)
+  card_supportFinset_eq_three_iff.mp (by decide +kernel)
 
 theorem disjoint_c1_c2_eight : (c1 8).Disjoint (c2 8) ∧ (c1 8).Disjoint (c2 8 ^ 2) := by
   refine ⟨fun x => ?_, fun x => ?_⟩ <;> revert x <;> decide

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Kron
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 public import CFSG.GH74.Generic.Context
 import CFSG.Adapters.StatedSmallProjOrders
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -13,14 +14,6 @@ open Matrix CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
 open SymplecticHigher SymplecticFlag Subgroup
 
 variable {K : Type} [Field K]
-
-private theorem two_ne_zero_of_odd [Finite K] (hodd : Odd (Nat.card K)) : (2 : K) ≠ 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  apply Ring.two_ne_zero
-  intro h
-  have := (FiniteField.even_card_iff_char_two (F := K)).mp h
-  rw [← Nat.card_eq_fintype_card] at this
-  exact (Nat.not_even_iff_odd.mpr hodd) (Nat.even_iff.mpr this)
 
 theorem neg_one_symplectic :
     (-1 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)ᵀ * formJ 2 K * (-1) = formJ 2 K := by
@@ -61,12 +54,7 @@ theorem two_mul_card_of_lieModel_psp {K₀ : Type} [Group K₀] {p f : ℕ} (hp2
   have hodd : Odd (Nat.card F) := by
     rw [hF]
     exact (hp.odd_of_ne_two hp2).pow
-  rw [Nat.card_congr e.toEquiv, two_mul_card_P (two_ne_zero_of_odd hodd), hF]
-
-theorem card_statedProj_statedSL_two_odd {F : Type} [Field F] [Finite F]
-    (hodd : Odd (Nat.card F)) :
-    Nat.card (StatedProj (StatedSL 2 F)) = Nat.card F * (Nat.card F ^ 2 - 1) / 2 :=
-  CFSG.Open.StatedAPI.card_statedProj_statedSL_two_of_odd hodd
+  rw [Nat.card_congr e.toEquiv, two_mul_card_P (two_ne_zero_of_odd_card' hodd), hF]
 
 theorem card_of_lieModel_psl_sq {Y₀ : Type} [Group Y₀] {p f : ℕ} (hp2 : p ≠ 2)
     (h : Blueprint.LieModel Y₀ .PSL 2 p (2 * f)) :
@@ -76,11 +64,7 @@ theorem card_of_lieModel_psl_sq {Y₀ : Type} [Group Y₀] {p f : ℕ} (hp2 : p 
   have hodd : Odd (Nat.card F) := by
     rw [hF']
     exact ((hp.odd_of_ne_two hp2).pow).pow
-  rw [Nat.card_congr e.toEquiv, card_statedProj_statedSL_two_odd hodd, hF']
-
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
+  rw [Nat.card_congr e.toEquiv, Open.StatedAPI.card_statedProj_statedSL_two_of_odd hodd, hF']
 
 theorem psl_sq_lt_psp {q : ℕ} (hq : 2 ≤ q) :
     q ^ 2 * ((q ^ 2) ^ 2 - 1) < q ^ 4 * ((q ^ 2 - 1) * (q ^ 4 - 1)) := by

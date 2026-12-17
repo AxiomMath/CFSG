@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153GExtra
 public import CFSG.Quasithin.EmptyFaithful.S153YCases
 public import CFSG.Quasithin.EmptyFaithful.S153Syl
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -60,12 +61,6 @@ end Basic
 section Main
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ Yp I : Subgroup G} {t : G}
-
-private theorem card_nine_of_isElemAbelianOfRank {X : Type} [Group X]
-    (h : IsElemAbelianOfRank 3 2 X) : Nat.card X = 9 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv]
-  simp [Nat.card_eq_fintype_card]
 
 private theorem not_caseOne (h113 : StageLemma14113) (h : Hyp15310 G T Mc M V₁ V₂ Yp t)
     (hrank : CFSG.Open.pRank 3 Yp = 2)
@@ -135,7 +130,7 @@ private theorem caseTwo_relIndex (h : Hyp153 G T Mc M)
   have hYN : Y ≤ Subgroup.normalizer (C : Set G) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_inf
       ⟨Subgroup.le_normalizer hg,
-        normalizer_le_normalizer_centralizer _ (((Y153_le Mc M).trans h.le_normalizer) hg)⟩
+        normalizer_le_centralizer_normalizer _ (((Y153_le Mc M).trans h.le_normalizer) hg)⟩
   have hPC : pCoreOf 2 Y ≤ C := by
     intro y hy
     rw [← hZ, mem_O2Z_iff]

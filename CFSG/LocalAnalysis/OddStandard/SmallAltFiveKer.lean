@@ -11,10 +11,6 @@ open scoped Pointwise
 
 variable {G : Type*} [Group G]
 
-theorem le_oddCore_of_normal_odd {X : Type*} [Group X] {N : Subgroup X} (hN : N.Normal)
-    (hodd : Odd (Nat.card N)) : N ≤ CFSG.oddCore X :=
-  le_sSup ⟨hN, hodd⟩
-
 section Rho
 
 variable {L : Subgroup G} {t : G}

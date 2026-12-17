@@ -17,6 +17,7 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveBCoordBSpSp
 import CFSG.LocalAnalysis.StandardType.GGQuadMinusSpinCover
 import CFSG.ClassicalGroups.Orthogonal.IsometryConj
 import CFSG.RankThree.PartOne.KC.OrthogonalSplitCompletion
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -66,12 +67,6 @@ private theorem exists_deleted_coordinate_and_conj_action
     exact hj h1.symm
   refine ⟨u, h0u, ?_⟩
   rw [hact0, ← Equiv.swap_apply_apply, hell0, hellu]
-
-private theorem two_lt_card_of_card_eq_two_pow {F : Type} {f : ℕ}
-    (hF : Nat.card F = 2 ^ f) (hf : 2 ≤ f) : 2 < Nat.card F := by
-  rw [hF]
-  calc (2 : ℕ) = 2 ^ 1 := rfl
-    _ < 2 ^ f := Nat.pow_lt_pow_right (by norm_num) (by omega)
 
 private theorem exists_two_further_coordinates {r : ℕ} {u : Fin (r + 1)}
     (h0u : (0 : Fin (r + 1)) ≠ u) (hr : 3 ≤ r) :

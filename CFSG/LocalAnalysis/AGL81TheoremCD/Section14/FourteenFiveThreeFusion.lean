@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.A11TwoSetThree
 import CFSG.Permutation.OrderThreeCentralizer
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.PSolvableNormalCyclic
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.QuasisimpleSolvableNormal
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -24,7 +25,7 @@ variable (c : Ctx G M H E Q)
 theorem card_support_ne_nine {a : G} (haK : a ∈ kSub 3 M H) (ha : orderOf a = 3)
     (hns : ¬ CFSG.HallHigman.IsPSolvable 3
       ↥(kSub 3 M H ⊓ Subgroup.centralizer ({a} : Set G))) :
-    ((c.φ ⟨a, haK⟩ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).support.card ≠ 9 := by
+    ((c.φ ⟨a, haK⟩ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).supportFinset.card ≠ 9 := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   intro hs
@@ -69,7 +70,7 @@ theorem card_support_ne_nine {a : G} (haK : a ∈ kSub 3 M H) (ha : orderOf a = 
     (Subgroup.subgroupOfEquivOfLe (inf_le_left : K ⊓ D ≤ K)) (hsub ▸ hpsD)
 
 theorem centralizer_not_le {a : G} (ha : a ∈ kSub 3 M H ⊓ M) (ha3 : orderOf a = 3)
-    (hs : ((c.φ ⟨a, ha.1⟩ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).support.card ≤ 6) :
+    (hs : ((c.φ ⟨a, ha.1⟩ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).supportFinset.card ≤ 6) :
     ¬ Subgroup.centralizer ({a} : Set G) ≤ M := by
   intro hCM
   have hφS : c.φ ⟨a, ha.1⟩ ∈ a11TwoSetStab 9 10 := (c.mem_M_iff ⟨a, ha.1⟩).1 ha.2
@@ -104,7 +105,7 @@ private lemma centralizer_φ_le_stab (c : Ctx G M H E Q) {d : G} (hdK : d ∈ kS
 private lemma card_support_eq_nine_of_centralizer_le_Ctx (c : Ctx G M H E Q) {d : G}
     (hdK : d ∈ kSub 3 M H) (hd : orderOf d = 3)
     (hC : Subgroup.centralizer ({d} : Set G) ≤ M) :
-    ((c.φ ⟨d, hdK⟩ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).support.card = 9 :=
+    ((c.φ ⟨d, hdK⟩ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).supportFinset.card = 9 :=
   CFSG.LocalAnalysis.AGL81TheoremCD.Section14.card_support_eq_nine_of_centralizer_le
     ((c.mem_M_iff ⟨d, hdK⟩).1 (hC (Subgroup.mem_centralizer_singleton_iff.mpr rfl)))
     (c.orderOf_φ hd) (centralizer_φ_le_stab c hdK hd hC)
@@ -244,7 +245,7 @@ private lemma exists_conj_eq_or_inv_of_mem_pPrimeCore (c : Ctx G M H E Q) {e y :
 
 private lemma exists_conj_eq_or_inv_card_support_eq_nine (c : Ctx G M H E Q) {x : G}
     (hx : x ∈ kSub 3 M H ⊓ M) (hx3 : orderOf x = 3)
-    (hs : ((c.φ ⟨x, hx.1⟩ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).support.card = 9) :
+    (hs : ((c.φ ⟨x, hx.1⟩ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).supportFinset.card = 9) :
     ∃ e m : G, e ∈ E ∧ m ∈ M ∧ Subgroup.centralizer ({e} : Set G) ≤ M ∧
       (m * x * m⁻¹ = e ∨ m * x * m⁻¹ = e⁻¹) := by
   classical
@@ -255,7 +256,7 @@ private lemma exists_conj_eq_or_inv_card_support_eq_nine (c : Ctx G M H E Q) {x 
     c.choice.hypCGen.centralizer_le_of_mem heE he1
   have hφeS : c.φ ⟨e, heK⟩ ∈ a11TwoSetStab 9 10 := (c.mem_M_iff ⟨e, heK⟩).1 heM
   have hφe9 : ((c.φ ⟨e, heK⟩ : alternatingGroup (Fin 11)) :
-      Equiv.Perm (Fin 11)).support.card = 9 :=
+      Equiv.Perm (Fin 11)).supportFinset.card = 9 :=
     card_support_eq_nine_of_centralizer_le_Ctx c heK he3 hCe
   have hφxS : c.φ ⟨x, hx.1⟩ ∈ a11TwoSetStab 9 10 := (c.mem_M_iff ⟨x, hx.1⟩).1 hx.2
   obtain ⟨g, hgS, hg⟩ := exists_conj_eq_of_card_support_eq hφxS hφeS (c.orderOf_φ hx3)
@@ -295,7 +296,7 @@ private lemma exists_conj_eq_or_inv_card_support_eq_nine (c : Ctx G M H E Q) {x 
 
 theorem centralizer_le_of_card_support_eq_nine {x : G} (hx : x ∈ kSub 3 M H ⊓ M)
     (hx3 : orderOf x = 3)
-    (hs : ((c.φ ⟨x, hx.1⟩ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).support.card = 9) :
+    (hs : ((c.φ ⟨x, hx.1⟩ : alternatingGroup (Fin 11)) : Equiv.Perm (Fin 11)).supportFinset.card = 9) :
     Subgroup.centralizer ({x} : Set G) ≤ M := by
   obtain ⟨e, m, -, hmM, hCe, hm⟩ := exists_conj_eq_or_inv_card_support_eq_nine c hx hx3 hs
   intro z hz

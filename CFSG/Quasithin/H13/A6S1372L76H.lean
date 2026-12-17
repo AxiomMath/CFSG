@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A6S1372L76G
 public import CFSG.Quasithin.H13.A6S1372L24b
 public import CFSG.Quasithin.H13.A6S1372L76E
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -36,7 +38,7 @@ theorem fixCls_conj {n : ℕ} {σ : Perm (Fin n)} {m : G6.PermMod n} (h : A6L76C
     exact mul_inv_cancel _
   · have h1 : G6.permAct n σ m = G6.allOnes n * m := mul_inv_eq_iff_eq_mul.1 h
     right
-    rw [e1, h1, map_mul, CFSG.Quasithin.permAct_allOnes]
+    rw [e1, h1, map_mul, LocalAnalysis.UniquenessCase.PartTwo.s1611e3_permAct_allOnes]
     exact mul_inv_cancel_right _ _
 
 instance (n : ℕ) : Finite (FFModel.altDn n).Gam :=
@@ -76,7 +78,7 @@ theorem v2_mul_self : S.v2 * S.v2 = 1 := by
   have h : (⟨S.v2, S.v2_mem_V⟩ : ↥V) * ⟨S.v2, S.v2_mem_V⟩ = 1 := by
     apply S.frame.ψ.injective
     rw [map_mul, S.psi_v2, map_one]
-    exact Subtype.ext (G6.permMod_mul_self _)
+    exact Subtype.ext (CGT.PushingUpLit.CGT6.fx_mul_self _)
   exact congrArg Subtype.val h
 
 theorem comm_v2_not_mem_V1 {g : ↥(Subgroup.normalizer (V : Set G))}
@@ -172,7 +174,7 @@ theorem false_ge_nine {n : ℕ} (hn : 9 ≤ n)
     (C : S.Ctx76 H K (FFModel.altDn n)) : False := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h1 : 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (FFModel.altDn n).Gam) :=
-    A6L76E.three_le_pRank_alt hn
+    CFSG.SectionRank.three_le_pRank_alternating hn
   have h2 : (⊤ : Subgroup ↥K).map C.α = ⊤ := Subgroup.map_top_of_surjective _ C.α_surj
   have h3 := A6L76B.pRank_map_le C.α C.not_three_dvd_ker ⊤
   rw [h2] at h3
@@ -292,7 +294,7 @@ theorem isKl_of_conj (C : S.Ctx76 H K (FFModel.altDn 5))
       A6L76C.permOf (C.α ⟨x, hOK x hx⟩) * A6L76C.permOf (C.α ⟨x, hOK x hx⟩) = 1 := by
     intro x hx
     obtain ⟨k, hk⟩ := hpow x hx
-    exact A6L19.sq_check _ (A6L19.pow_eight_of_pow hk) (A6L76C.permOf_sign _)
+    exact A6L19.sq_check _ (pow_eight_of_pow hk) (A6L76C.permOf_sign _)
   have ha1 := C.permOf_α_ne_one (hOK _ ho₁) ho₁Q
   have hb1 : A6L76C.permOf (C.α ⟨c * o₁ * c⁻¹, hOK _ ho₂⟩) ≠ 1 := by
     refine C.permOf_α_ne_one _ fun h => ho₁Q ?_
@@ -327,7 +329,7 @@ theorem isKl_of_conj (C : S.Ctx76 H K (FFModel.altDn 5))
       rw [← A6L76C.permOf_mul, ← map_mul]
       rfl
     rw [e] at hk
-    exact A6L19.pow_eight_of_pow hk
+    exact pow_eight_of_pow hk
   exact ⟨hsq _ ho₁, hsq _ ho₂, A6L76E.comm5 _ _ (A6L76C.permOf_sign _) (A6L76C.permOf_sign _)
     (hsq _ ho₁) (hsq _ ho₂) hab8, ha1, hb1, hab, A6L76C.permOf_sign _, A6L76C.permOf_sign _⟩
 
@@ -364,7 +366,7 @@ theorem false_five (C : S.Ctx76 H K (FFModel.altDn 5)) :
   have hy1 : G6.permAct 5 (A6L76C.permOf (C.α ⟨g, C.hL1K hgL⟩)) m ≠ 1 := fun h =>
     hm1 ((MulEquiv.map_eq_one_iff _).1 h)
   have hmy : m ≠ G6.permAct 5 (A6L76C.permOf (C.α ⟨g, C.hL1K hgL⟩)) m := fun h => by
-    rw [← h, G6.permMod_mul_self] at hmz
+    rw [← h, CGT.PushingUpLit.CGT6.fx_mul_self] at hmz
     exact hm1 ((MulEquiv.map_eq_one_iff _).1 hmz.symm)
   exact hmy (A6L76E.kl5_eq hKl (G6.mem_coreMod.1 hm) (G6.mem_coreMod.1 hym) hm1 hy1
     (C.fix_O2L1 hodd h₁ S.v2_mem_V3 (S.v2_mem_UH H) hm hxm)

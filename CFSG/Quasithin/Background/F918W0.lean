@@ -1384,3 +1384,17 @@ namespace CFSG.Quasithin.D35ValChk
 @[expose] def run : Bool := chkB && chkP && chkG && chkZ && chkO1 && chkO2 && chkC && chkR
 
 end CFSG.Quasithin.D35ValChk
+
+end
+
+namespace CFSG.Quasithin.D35ValChk
+
+public theorem genK_cases (i : Nat) : genK i = u0 ∨ genK i = a0 ∨ genK i = b0 := by
+  unfold genK
+  split
+  · exact Or.inl rfl
+  · split
+    · exact Or.inr (Or.inl rfl)
+    · exact Or.inr (Or.inr rfl)
+
+end CFSG.Quasithin.D35ValChk

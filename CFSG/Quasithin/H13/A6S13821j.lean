@@ -8,6 +8,7 @@ public import CFSG.Quasithin.EmptyFaithful.LRed3Bridge
 public import CFSG.Quasithin.EmptyFaithful.SzN15Vocab
 public import CFSG.Quasithin.H13.L32AC36e
 public import CFSG.Quasithin.H13.L32AC47k
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -63,11 +64,6 @@ theorem card_autIH_m22 {I : Subgroup G}
   rw [← Nat.card_congr e.toEquiv, ← Nat.card_congr (L32A.C.cStarEquiv K).toEquiv]
   exact L32A.C.card_of_m22 hM
 
-theorem mem_stabSub_of_eq_orbSup {W : Type} [CommGroup W] {T : Subgroup (MulAut W)}
-    {U : Subgroup W} (h : U = orbSup T U) {t : MulAut W} (ht : t ∈ T) :
-    t ∈ CFSG.Quasithin.stabSub U :=
-  CFSG.Quasithin.StabLat.mem_stabSub_of_eq_orbSup h ht
-
 theorem exists_I (h56 : AsB56) (hD310 : D310) (hD391 : D391)
     (hI4 : Insp4) (hSQ : SQTKGroup ↥H) (hF : HypF918 T V L V₁ Vp H K)
     (hK₀ : conjClosure K T = K) (hHeq : H = conjClosure K T ⊔ T)
@@ -92,7 +88,7 @@ theorem exists_I (h56 : AsB56) (hD310 : D310) (hD391 : D391)
     · exact h4
     · have hTI : T ≤ Subgroup.normalizer (I : Set G) := by
         intro t ht
-        have hst := mem_stabSub_of_eq_orbSup hVT (actH_mem_autIH_of_mem (I := I) hF hTH ht)
+        have hst := L32A.C.mem_stabSub_of_eq_orbSup hVT (actH_mem_autIH_of_mem (I := I) hF hTH ht)
         exact (actH_mem_stabSub_subM_iff hF.H_le_normalizer_V₁
           (hF.conjClosure_le_normalizer_V₁ hIU) (le_normalizer_conjClosure I H) hV₁I
           (le_conjClosure I H) ⟨t, hTH ht⟩).mp hst
@@ -168,8 +164,8 @@ theorem code_m22
   have hs := e.isSimpleGroup
   have hType : B45TypeSpor .M22 ↥(autSec (autSub L' V') ⊤
       ((V' ⊓ fixV (autIH V₁ I H (conjClosure K T))).subgroupOf V')) :=
-    ⟨L32A.C.center_eq_bot_of_isSimpleGroup hs
-      (L32A.C.exists_noncomm_of_isQuasisimple hB4.2.2.1), ⟨e⟩⟩
+    ⟨sd_center_eq_bot_of_simple hs
+      (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hB4.2.2.1), ⟨e⟩⟩
   have hexp : ∀ v : Sec (⊤ : Subgroup ↥V')
       ((V' ⊓ fixV (autIH V₁ I H (conjClosure K T))).subgroupOf V'), v ^ 2 = 1 := by
     intro v

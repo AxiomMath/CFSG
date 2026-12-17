@@ -13,10 +13,12 @@ public import CFSG.Sporadic.Schreier.RuLocalFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.RuThreeInputs
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Sporadic.J2
-public import CFSG.Sporadic.Schreier.RuCheckOrbitsBase
 public import CFSG.Sporadic.Schreier.RuRestrictBase
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public section
 
@@ -101,8 +103,6 @@ theorem valid1 : validA 4060 (ruArr4060 1) = true := by
   rw [hA1']
   exact validA_of (perm0 1 (by norm_num))
 
-theorem eqA_self' (t : Array Nat) : eqA 4060 t t = true := CFSG.KS.Raw.eqA_self t
-
 section Ru
 
 theorem chain : caseChainOK2P 4060 ruThreeArrs ruThreeBaseArr ruThreeWords (ruArr4060 0)
@@ -128,7 +128,7 @@ theorem chain : caseChainOK2P 4060 ruThreeArrs ruThreeBaseArr ruThreeWords (ruAr
     norm_num
   have hc := rawChainK_of_card_orb 1 binds S3R.head S3R.ho (by norm_num) hcard
   rw [← words] at hc
-  rw [caseChainOK2P, hc, arr0, arr1, eqA_self', eqA_self']
+  rw [caseChainOK2P, hc, arr0, arr1, KernelRuFive.eqA_self', KernelRuFive.eqA_self']
   rfl
 
 theorem rep_a0 : Rep 4060 (ruArr4060 0) ruA0 := rep_of_validA valid0
@@ -177,9 +177,6 @@ theorem hF : ∀ x ∈ ruP, ∀ y ∈ ruP, (x ∈ ruP ↔ y ∈ ruP) →
     exact Fin.ext (h z hz)
   exact (inv_mul_eq_one.1 h1).symm
 
-theorem hmul : ∀ a ∈ ruP, ∀ b ∈ ruP, (a * b ∈ ruP ↔ (a ∈ ruP ↔ b ∈ ruP)) :=
-  fun _ ha _ hb => iff_of_true (ruP.mul_mem ha hb) (iff_of_true ha hb)
-
 theorem word_k {k : Nat} (hk : k < 3) :
     wordEqK 4060 12 (mask 12) (pidn 4060 12) S3R.S S3R.SI 11 (cWords.getD k []) (CG k) = true ∧
       invEqK 4060 12 (mask 12) (4060 * 12) (CG k) (CGI k) = true :=
@@ -214,12 +211,12 @@ theorem cg_mem : ∀ k < 3, gpC k ∈ ruP := fun k hk =>
 
 theorem ctree : TreeOK 3 2160 C0.P C0.L := treeOK_of fun i hi h0 => by
   have h := Orb.allN_iff.1 kTree i hi
-  rwa [beq_zero_false h0] at h
+  rwa [CFSG.tree_ne h0] at h
 
 theorem cedges : ∀ i < 2160, ∀ k < 3, CE i k < 2160 ∧
     treeArr 4060 ruThreeC0Gens C0.P C0.L (CE i k) =
       compA 4060 ruThreeC0Gens[k]! (treeArr 4060 ruThreeC0Gens C0.P C0.L i) :=
-  edges_of_edgeAtK ctree cg cgs hmul cg_mem (fun k hk => iff_of_true (cg_mem k hk) rfl)
+  edges_of_edgeAtK ctree cg cgs KernelRuFive.hmul cg_mem (fun k hk => iff_of_true (cg_mem k hk) rfl)
     (fun _ _ => by decide) bs_lt hF fun i hi => Orb.allN_iff.1 kEdge i hi
 
 theorem ckeys_inj : ∀ a < 2160, ∀ b < 2160,
@@ -259,14 +256,12 @@ theorem c_rep {k : Nat} (hk : k < 2160) :
   exact rep_treeArr ctree cgs k hk
 
 theorem c_mem {k : Nat} (hk : k < 2160) : treePerm gpC C0.P C0.L k ∈ ruP :=
-  (trQ_spec ctree hmul cg_mem (fun k hk => iff_of_true (cg_mem k hk) rfl) (fun _ _ => by decide)
+  (trQ_spec ctree KernelRuFive.hmul cg_mem (fun k hk => iff_of_true (cg_mem k hk) rfl) (fun _ _ => by decide)
     2160 k hk.le hk).1
-
-theorem lit0 (a b c : Array Nat) : (#[a, b, c] : Array (Array Nat))[0]! = a := rfl
 
 theorem lines0 : ruThreeC0Gens[0]! = ruThreeLines[0]! := by
   unfold ruThreeC0Gens
-  exact lit0 _ _ _
+  exact CFSG.lit3_0 _ _ _
 
 theorem x0_rep : Rep 4060 ruThreeLines[0]! (gpC 0) := by
   rw [← lines0]
@@ -294,33 +289,11 @@ theorem key_faith {a b : Array Nat} {A B : Equiv.Perm (Fin 4060)} (ha : Rep 4060
     rwa [ha.apply (keys_lt p hp), hb.apply (keys_lt p hp)] at this
   exact hF A hA B hB (iff_of_true hA hB) hpt
 
-theorem sk_lt {SK SKI : Nat → Nat} {N : Nat}
-    (h : ∀ j < N, SKI j < N ∧ SK (SKI j) = j) : ∀ j < N, SK j < N := by
-  have hinj : Set.InjOn SKI (Finset.range N : Set Nat) := fun a ha b hb e => by
-    rw [← (h a (by simpa using ha)).2, ← (h b (by simpa using hb)).2, e]
-  have himg : (Finset.range N).image SKI = Finset.range N := Finset.eq_of_subset_of_card_le
-    (fun y hy => by
-      obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 hy
-      exact Finset.mem_range.2 (h a (by simpa using ha)).1)
-    (by rw [Finset.card_image_of_injOn hinj])
-  intro j hj
-  have : j ∈ (Finset.range N).image SKI := by rw [himg]; simpa using hj
-  obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 this
-  rw [(h a (by simpa using ha)).2]
-  simpa using ha
-
-theorem csk_lt : ∀ j < 2160, C0.SK j < 2160 := sk_lt fun j hj => by
+theorem csk_lt : ∀ j < 2160, C0.SK j < 2160 := CFSG.sk_lt fun j hj => by
   have h := Orb.allN_iff.1 kSort j hj
   unfold sortAtK at h
   rw [bAnd_iff, bAnd_iff, Nat.blt_eq] at h
   exact ⟨h.1, Nat.eq_of_beq_eq_true h.2.1⟩
-
-theorem any_mem {c : ArrCert} {t : Array Nat} {k : Nat}
-    (hk : k < c.pts.size) (h : eqA 4060 t c.pts[k]! = true) : c.pts.toList.any (eqA 4060 t) = true := by
-  rw [List.any_eq_true]
-  refine ⟨c.pts[k]!, ?_, h⟩
-  rw [getElem!_pos c.pts k hk]
-  exact Array.getElem_mem_toList _
 
 theorem base_lt : ∀ t < 7, ruThreeBaseArr[t]! < 4060 := by decide
 
@@ -395,7 +368,7 @@ theorem tail : ptailOK 4060 (rawLevels 4060 ruThreeArrs ruThreeBaseArr) ruThreeB
     unfold ckey cv at e
     rw [← keyA_treeArr ctree cg cgs keys_lt hm, ← c_get hm] at e
     have he := key_faith ha (c_rep hm) hR (c_mem hm) e
-    exact any_mem (by rw [c_size]; exact hm) ((eqA_iff ha (c_rep hm)).2 he)
+    exact KernelRuFive.any_mem (by rw [c_size]; exact hm) ((eqA_iff ha (c_rep hm)).2 he)
 
 theorem eqOnL_rep {t u : Array Nat} {x y : Equiv.Perm (Fin 4060)} {f f' : Nat → Nat}
     (ht : Rep 4060 t x) (hu : Rep 4060 u y) (hf : RepF 4060 f x) (hf' : RepF 4060 f' y)
@@ -455,7 +428,7 @@ theorem ok24946 :
         ruThreeKeys ruThreeC0Cert 2160 = true ∧
       eqA 4060 ruThreeC0Gens[0]! ruThreeLines[0]! = true ∧
       ruThreeInvOK = true :=
-  ⟨chain, orb, valid0, valid1, cent, by rw [lines0]; exact eqA_self' _, inv_ok⟩
+  ⟨chain, orb, valid0, valid1, cent, by rw [lines0]; exact KernelRuFive.eqA_self' _, inv_ok⟩
 
 end Ru
 

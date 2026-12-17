@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.EmbNatBase
 public import CFSG.CGT.PushingUpLit.CGT6.EmbCommV
 public import CFSG.CGT.PushingUpLit.BHS.SymNatDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -11,40 +12,6 @@ namespace CFSG.CGT.PushingUpLit.CGT6
 open CFSG CFSG.Quasithin
 
 variable {V : Type} [CommGroup V] {k : ℕ} {K : Subgroup (MulAut V)}
-
-private theorem nrec_card_coreMod (hk : 1 ≤ k) : Nat.card (G6.coreMod k) = 2 ^ (k - 1) := by
-  let s : G6.PermMod k →* Multiplicative (ZMod 2) :=
-    { toFun := fun x => Multiplicative.ofAdd (∑ i, Multiplicative.toAdd x i)
-      map_one' := by simp
-      map_mul' := fun x y => by simp [Finset.sum_add_distrib] }
-  have hker : s.ker = G6.coreMod k := by
-    ext x
-    rw [MonoidHom.mem_ker, G6.mem_coreMod]
-    exact ofAdd_eq_one
-  have hsurj : Function.Surjective s := by
-    intro z
-    refine ⟨Multiplicative.ofAdd (Pi.single ⟨0, hk⟩ (Multiplicative.toAdd z)), ?_⟩
-    show Multiplicative.ofAdd (∑ i, Pi.single (⟨0, hk⟩ : Fin k) (Multiplicative.toAdd z) i) = z
-    rw [Finset.sum_pi_single']
-    simp
-  have h1 : Nat.card s.ker * s.ker.index = Nat.card (G6.PermMod k) := Subgroup.card_mul_index _
-  rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hsurj, Subgroup.card_top, hker] at h1
-  have h2 : Nat.card (G6.PermMod k) = 2 ^ k := by
-    rw [Nat.card_congr (Multiplicative.toAdd : G6.PermMod k ≃ (Fin k → ZMod 2)), Nat.card_fun,
-      Nat.card_zmod, Nat.card_eq_fintype_card, Fintype.card_fin]
-  have h3 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-    rw [Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod 2) ≃ ZMod 2), Nat.card_zmod]
-  rw [h2, h3] at h1
-  obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
-  rw [pow_succ] at h1
-  simpa using Nat.eq_of_mul_eq_mul_right (by norm_num) h1
-
-private theorem nrec_exists_alt (hk3 : 3 ≤ k) (i j : Fin k) :
-    ∃ σ : alternatingGroup (Fin k), (σ : Equiv.Perm (Fin k)) i = j := by
-  have : MulAction.IsPretransitive (alternatingGroup (Fin k)) (Fin k) :=
-    alternatingGroup.isPretransitive_of_three_le_card (Fin k) (by simpa using hk3)
-  obtain ⟨σ, hσ⟩ := MulAction.exists_smul_eq (alternatingGroup (Fin k)) i j
-  exact ⟨σ, hσ⟩
 
 private theorem nrec_coboundary (hk : Odd k) (hk3 : 3 ≤ k)
     (c : alternatingGroup (Fin k) → G6.PermMod k)
@@ -73,7 +40,7 @@ private theorem nrec_coboundary (hk : Odd k) (hk3 : 3 ≤ k)
       intro x hx
       rw [Finset.mem_compl, Finset.mem_singleton]
       rintro rfl
-      exact (Equiv.Perm.mem_support.mp hx) ha
+      exact (Equiv.Perm.mem_supportFinset_iff.mp hx) ha
     obtain ⟨x, rfl⟩ := hmem
     have hfix : ∀ x : alternatingGroup ↥({p}ᶜ : Finset (Fin k)),
         (alternatingGroup.ofSubtype ({p}ᶜ : Finset (Fin k)) x : Equiv.Perm (Fin k)) p = p := by
@@ -105,7 +72,7 @@ private theorem nrec_coboundary (hk : Odd k) (hk3 : 3 ≤ k)
     exact ofAdd_eq_one.mp h
   obtain ⟨g, hg⟩ : ∃ g : Fin k → alternatingGroup (Fin k),
       ∀ r, (g r : Equiv.Perm (Fin k)) p = r := by
-    choose g hg using fun r => nrec_exists_alt hk3 p r
+    choose g hg using fun r => exists_alt_apply_eq hk3 p r
     exact ⟨g, hg⟩
   let f : Fin k → ZMod 2 := fun r => ev (g r)⁻¹
   have hf : ∀ (h : alternatingGroup (Fin k)) (r : Fin k), (h : Equiv.Perm (Fin k)) p = r →
@@ -188,7 +155,7 @@ theorem commV_inf_fixV_of_natural (hk : Odd k) (hk3 : 3 ≤ k) (θ : K ≃* alte
   have hconst : ∀ i j : Fin k, Multiplicative.toAdd (β ⟨v, hvc⟩ : G6.PermMod k) i =
       Multiplicative.toAdd (β ⟨v, hvc⟩ : G6.PermMod k) j := by
     intro i j
-    obtain ⟨σ, hσ⟩ := nrec_exists_alt hk3 j i
+    obtain ⟨σ, hσ⟩ := exists_alt_apply_eq hk3 j i
     have h1 := congrArg (fun x : G6.PermMod k => Multiplicative.toAdd x i) (hfix σ)
     have hj : (σ : Equiv.Perm (Fin k))⁻¹ i = j := by
       rw [Equiv.Perm.inv_eq_iff_eq]

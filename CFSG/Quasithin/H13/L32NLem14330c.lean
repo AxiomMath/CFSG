@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32NLem14330a
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -11,23 +12,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.QuasithinUnique
 namespace L14328
 
 variable {G : Type} [Group G]
-
-theorem exists_mul_of_mem_sup {X Y : Subgroup G} (h : Y ≤ Subgroup.normalizer (X : Set G))
-    {w : G} (hw : w ∈ X ⊔ Y) : ∃ x ∈ X, ∃ y ∈ Y, w = x * y := by
-  let S : Subgroup G :=
-    { carrier := {w | ∃ x ∈ X, ∃ y ∈ Y, w = x * y}
-      mul_mem' := by
-        rintro _ _ ⟨x₁, hx₁, y₁, hy₁, rfl⟩ ⟨x₂, hx₂, y₂, hy₂, rfl⟩
-        refine ⟨x₁ * (y₁ * x₂ * y₁⁻¹), X.mul_mem hx₁ ((Subgroup.mem_normalizer_iff.mp (h hy₁)
-          x₂).mp hx₂), y₁ * y₂, Y.mul_mem hy₁ hy₂, by group⟩
-      one_mem' := ⟨1, X.one_mem, 1, Y.one_mem, by group⟩
-      inv_mem' := by
-        rintro _ ⟨x, hx, y, hy, rfl⟩
-        refine ⟨y⁻¹ * x⁻¹ * y⁻¹⁻¹, (Subgroup.mem_normalizer_iff.mp (h (Y.inv_mem hy))
-          x⁻¹).mp (X.inv_mem hx), y⁻¹, Y.inv_mem hy, by group⟩ }
-  have hle : X ⊔ Y ≤ S := sup_le (fun x hx => ⟨x, hx, 1, Y.one_mem, by group⟩)
-    (fun y hy => ⟨1, X.one_mem, y, hy, by group⟩)
-  exact hle hw
 
 variable [Finite G] {T L V V₂ : Subgroup G} [IsMulCommutative ↥V]
 
@@ -55,7 +39,7 @@ theorem exists_m : ∃ m ∈ L, m * z * m⁻¹ = z ∧ m * (g⁻¹ * z * g) * m�
 
 theorem mem_normalizer_V1 {m : G} (hmz : m * z * m⁻¹ = z) :
     m ∈ Subgroup.normalizer (fsuV1 T V : Set G) := by
-  refine mem_normalizer_of_maps fun w hw => ?_
+  refine mem_normalizer_of_forall_conj_mem fun w hw => ?_
   rcases C.S.eq_of_mem_V1 C.z_mem C.z_ne hw with rfl | rfl
   · rw [mul_one, mul_inv_cancel]
     exact one_mem _
@@ -71,7 +55,7 @@ theorem exists_second (h1222 : Stmt12_2_2) : ∃ (T' V₂' : Subgroup G) (k : G)
   have hmN := C.mem_normalizer_V1 hmz
   have hmV := C.L_le hmL
   have hV1' : CFSG.conjugate (fsuV1 T V) m⁻¹ = fsuV1 T V :=
-    conjugate_eq_self ((Subgroup.normalizer _).inv_mem hmN)
+    CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer ((Subgroup.normalizer _).inv_mem hmN)
   have hs' := setting1282One_conj C.setting C.S.TV hmL
   rw [hV1'] at hs'
   have hzz := C.mul_self_V C.z_V

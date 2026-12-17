@@ -24,6 +24,8 @@ import CFSG.LocalAnalysis.GLTheoremA.S11.Inputs16
 import CFSG.LocalAnalysis.GLTheoremA.S11.InputsCE
 import CFSG.LocalAnalysis.GLTheoremA.S11.InputsElim
 import CFSG.RankThree.PartOne.FOC.CompCommutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -411,9 +413,9 @@ theorem ggCommonJRowOmMinusNonsplit_position {K : Type} [Field K] [Finite K] {p 
   have hE1ab : IsElemAbelian p E₁ := by
     change IsElemAbelian p (E₀.map e.toMonoidHom)
     exact hE0ab.map e.toMonoidHom
-  have hE1sc := CFSG.StandardType.selfCent_map_mulEquiv e hsc0
+  have hE1sc := selfCent_map_mulEquiv e hsc0
   have hcard1 : Nat.card E₁ = p ^ m :=
-    (CFSG.StandardType.natCard_map_mulEquiv e E₀).trans hcardE0
+    (LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv e E₀).trans hcardE0
   have hne1 : ∃ b ∈ E₁, b ≠ 1 := by
     refine ⟨e b₀, Subgroup.mem_map_of_mem e.toMonoidHom hb₀,
       fun h => hb₀1 (e.injective (by simpa using h))⟩
@@ -509,7 +511,7 @@ theorem ggCommonJRowOmMinusNonsplit_position {K : Type} [Field K] [Finite K] {p 
       (Subgroup.centralizer ({Δ.τΩ hAΩ g₀} : Set ↥(orthDerived Q))) := by
     have h := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_of_injective hJ
       e.toMonoidHom e.injective
-    rw [CFSG.LocalAnalysis.ComponentInitial.map_centralizer_singleton_mulEquiv e (τ g)] at h
+    rw [Walter.map_centralizer_singleton_mulEquiv e (τ g)] at h
     rwa [hτg] at h
   have hJ' : CFSG.Open.IsComponentOf J'
       (Subgroup.centralizer ({Δ.τΩ hAΩ g₀} : Set ↥(orthDerived Q))) :=

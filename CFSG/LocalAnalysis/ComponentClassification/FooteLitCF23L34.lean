@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCF23Model
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourAutomorphisms
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -8,10 +10,6 @@ namespace CFSG.ComponentClassification.GSThmB.CF23I
 
 open CFSG Subgroup Sporadic.SmallOddCore
 
-
-theorem psl34_autModel : AutModel PSL3Four.S PSL3Four.R := by
-  obtain ⟨φ, hφ, -⟩ := PSL3Four.full_automorphism_action
-  exact autModel_of_equiv PSL3Four.S_le_R φ hφ
 
 theorem psl34_coset {t : Equiv.Perm (Fin 42)} (ht : t ∈ PSL3Four.R) (ht2 : orderOf t = 2)
     {s : Equiv.Perm (Fin 42)} (hs : s ∈ PSL3Four.S) (hts : orderOf (t * s) = 2) :
@@ -27,8 +25,8 @@ theorem psl34_coset {t : Equiv.Perm (Fin 42)} (ht : t ∈ PSL3Four.R) (ht2 : ord
 theorem l34 : CF23InnerFusionFor fun Y _ => Blueprint.LieModel Y .PSL 3 2 2 := by
   intro G _ _ N hN hC hY α J hα hJN hJα _ _ _ hZ _
   have := hN
-  obtain ⟨θ⟩ := CatFactsSmall.nonempty_equiv_psl34_of_lieModel hY
-  have hM := psl34_autModel
+  obtain ⟨θ⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hY
+  have hM := GH74.GLS.IVK.l34_autModel
   obtain ⟨hmem, hord⟩ := embed_mem_orderOf hM hC θ hα
   exact concl_of_coset hα hJN hJα hZ
     (coset_of_autModel hM hC θ fun _ hs hts => psl34_coset hmem hord hs hts)

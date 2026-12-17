@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalPrimaryPairing
 public import CFSG.RankThree.PartOne.KC.OrthogonalKernelSectorRigidityDescent
+import CFSG.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -49,7 +50,7 @@ theorem inf_primaryComponent_reciprocal_ne_bot (hx : OddOrderIsometry Q p x) {r 
   intro hbot
   have hmem : primaryProjection x.toLinearMap (reciprocalPolynomial r) y ∈
       S ⊓ primaryComponent x.toLinearMap (reciprocalPolynomial r) :=
-    ⟨aeval_apply_mem_of_forall_mem (f := x.toLinearMap) hS _ hyS,
+    ⟨aeval_apply_mem (f := x.toLinearMap) hS _ hyS,
       primaryProjection_mem hx.squarefree_minpoly (hx.reciprocalPolynomial_mem hr) y⟩
   rw [hbot, Submodule.mem_bot] at hmem
   apply hy

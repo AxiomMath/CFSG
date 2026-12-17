@@ -564,7 +564,7 @@ theorem k_RankThreeCentTorus_omegaMinus8 :
     rw [← Nat.card_eq_fintype_card, hFcard])
   have hpq : p ∣ Nat.card F + 1 := by rw [hFcard]; exact hpdvd
   have hrq : r ∣ Nat.card F - 1 := by rw [hFcard]; exact hrdvd
-  have hq3 : Nat.card F % 3 = 2 := by rw [hFcard]; exact CFSG.two_pow_mod_three_of_odd hf
+  have hq3 : Nat.card F % 3 = 2 := by rw [hFcard]; exact GLTheoremA.T123C.two_pow_mod_three hf
   have hr2 : r ≠ 2 := by omega
   obtain ⟨S, D, E, hScomm, hSodd, hSinv, hDEle, hDr, hEp, hDcard, hEcard⟩ :=
     exists_torus_centralizer_omegaMinus8 (F := F) hirr hp hp2 hpq hq3 hr hr5 hrq

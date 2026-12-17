@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQ2SpStatements
 public import CFSG.LocalAnalysis.StandardType.GGTwE6SCFourCoverMark
 public import CFSG.LocalAnalysis.StandardType.GGD4OddCentVocab
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,17 +16,6 @@ open CFSG.StandardType.GGQ2Frame.SpBlocks CFSG.StandardType.GGQ2Frame.CoverCompo
 open scoped commutatorElement
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem commutatorElement_mul_center {X : Type*} [Group X] {z w : X}
-    (hz : z ∈ Subgroup.center X) (hw : w ∈ Subgroup.center X) (a b : X) :
-    ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hz' : ∀ g, g * z = z * g := Subgroup.mem_center_iff.mp hz
-  have hw' : ∀ g, g * w = w * g := Subgroup.mem_center_iff.mp hw
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹
-      = a * (b * w * z) * z⁻¹ * a⁻¹ * (b * w)⁻¹ := by rw [hz' (b * w)]; group
-    _ = a * (b * (a⁻¹ * w)) * w⁻¹ * b⁻¹ := by rw [hw' a⁻¹]; group
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem derived_comap_perfect {X R : Type*} [Group X] [Group R] (π : X →* R)
     (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center X) {Y : Subgroup R}
@@ -51,7 +41,7 @@ theorem derived_comap_perfect {X R : Type*} [Group X] [Group R] (π : X →* R)
     refine Subgroup.commutator_le.mpr fun g₁ hg₁ g₂ hg₂ => ?_
     obtain ⟨d₁, hd₁, hz₁⟩ := hlift g₁ hg₁
     obtain ⟨d₂, hd₂, hz₂⟩ := hlift g₂ hg₂
-    have hc := commutatorElement_mul_center hz₁ hz₂ d₁ d₂
+    have hc := commutator_mul_central_gc hz₁ hz₂ d₁ d₂
     rw [mul_inv_cancel_left, mul_inv_cancel_left] at hc
     rw [hc]
     exact Subgroup.commutator_mem_commutator hd₁ hd₂
@@ -101,7 +91,7 @@ theorem SpFrame.pi_eq_rho [CharP K 2] (fr : SpFrame H E hEN K m ζ) (e : ↥E) (
       _ = (fr.rho e)⁻¹ * (fr.π ⟨e, he⟩ * fr.π h * (fr.π ⟨e, he⟩)⁻¹) * fr.π ⟨e, he⟩ := by
           rw [h1]
       _ = (fr.rho e)⁻¹ * fr.π ⟨e, he⟩ * fr.π h := by group
-  rw [CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot (K := K) m,
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := K) m,
     Subgroup.mem_bot] at hcen
   exact (inv_mul_eq_one.mp hcen).symm
 

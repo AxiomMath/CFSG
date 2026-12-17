@@ -5,6 +5,9 @@ import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.Walter.Bender1970.S2.PSL2Overgroups
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -260,29 +263,13 @@ theorem mem_actingAs {L J : Subgroup Y} (hJL : J ≤ L) {y : Y} :
       ∃ j ∈ J, ∀ x ∈ L, y * x * y⁻¹ = j * x * j⁻¹ :=
   Iff.rfl
 
-theorem eq_of_conj_eq_of_center_eq_bot {L : Subgroup Y} (hZ : Subgroup.center L = ⊥)
-    {a b : Y} (ha : a ∈ L) (hb : b ∈ L) (h : ∀ x ∈ L, a * x * a⁻¹ = b * x * b⁻¹) : a = b := by
-  have hc : (⟨b⁻¹ * a, L.mul_mem (L.inv_mem hb) ha⟩ : L) ∈ Subgroup.center L := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    apply Subtype.ext
-    have h1 := h x x.2
-    show (x : Y) * (b⁻¹ * a) = b⁻¹ * a * x
-    calc (x : Y) * (b⁻¹ * a) = b⁻¹ * (b * x * b⁻¹) * a := by group
-      _ = b⁻¹ * (a * x * a⁻¹) * a := by rw [h1]
-      _ = b⁻¹ * a * x := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  have h2 : b⁻¹ * a = 1 := congrArg Subtype.val hc
-  rw [inv_mul_eq_one] at h2
-  exact h2.symm
-
 theorem generalizedFittingSubgroupOf_le_actingAs [Finite Y] {L : Subgroup Y}
     (hL : IsComponentOf L ⊤) :
     generalizedFittingSubgroupOf (⊤ : Subgroup Y) ≤ actingAs L L le_rfl := by
   have hLc : CFSG.IsComponent L := (isComponent_iff_isComponentOf_top L).mpr hL
   have hcentral : ∀ y ∈ Subgroup.centralizer (L : Set Y), y ∈ actingAs L L le_rfl := by
     intro y hy
-    refine ⟨mem_normalizer_of_mem_centralizer hy, 1, L.one_mem, fun x hx => ?_⟩
+    refine ⟨mem_normalizer_of_mem_centralizer' hy, 1, L.one_mem, fun x hx => ?_⟩
     rw [Subgroup.mem_centralizer_iff] at hy
     rw [← hy x hx]
     group
@@ -324,10 +311,6 @@ theorem eq_one_of_isPGroup_two_of_isPGroup {Y : Type*} [Group Y] {A B : Subgroup
     Nat.Coprime.pow a b ((Nat.coprime_primes Nat.prime_two hp).mpr (Ne.symm hp2))
   exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
 
-theorem normal_of_isNormalIn_top' {Y : Type*} [Group Y] {K : Subgroup Y} (h : IsNormalIn K ⊤) :
-    K.Normal :=
-  ⟨fun k hk g => h.2 g trivial k hk⟩
-
 theorem eq_bot_of_isPGroup_of_pPrimeCore_eq_bot
     {Y : Type} [Group Y] [Finite Y]
     (hO : pPrimeCore 2 Y = ⊥) (hab : HasAbelianSylowTwo Y)
@@ -348,7 +331,7 @@ theorem eq_bot_of_isPGroup_of_pPrimeCore_eq_bot
     CFSG.isPGroup_of_nilpotent_normal _ inferInstance inferInstance hO
   have hFt : F ≤ Subgroup.centralizer ({t} : Set Y) := fun f hf =>
     Subgroup.mem_centralizer_singleton_iff.mpr (setLike_mul_comm (hF2.le_sylow_of_normal S hf) htS)
-  have hFstn : Fst.Normal := normal_of_isNormalIn_top' (generalizedFittingSubgroupOf_isNormalIn ⊤)
+  have hFstn : Fst.Normal := normal_of_isNormalIn_top (generalizedFittingSubgroupOf_isNormalIn ⊤)
   have htF : t ∈ Fst := sylow_le_generalizedFittingSubgroupOf hO hab S htS
   have hQF : Q ≤ Fst := by
     refine hQ.trans ?_
@@ -479,41 +462,6 @@ theorem eq_bot_of_isPGroup_of_pPrimeCore_eq_bot
   exact Subgroup.mem_bot.mpr (eq_one_of_isPGroup_two_of_isPGroup hp hp2 hF2 hQp (hfit (hQFfit hq))
     hq)
 
-theorem centralizer_zpowers_eq' {G : Type*} [Group G] (x : G) :
-    Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G) =
-      Subgroup.centralizer ({x} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
-theorem commutator_zpowers_le_of_mem_normalizer {G : Type*} [Group G] {Q : Subgroup G} {t : G}
-    (htQ : t ∈ Subgroup.normalizer (Q : Set G)) : ⁅Q, Subgroup.zpowers t⁆ ≤ Q := by
-  rw [Subgroup.commutator_le]
-  intro q hq z hz
-  have hzQ : z ∈ Subgroup.normalizer (Q : Set G) := (Subgroup.zpowers_le.mpr htQ) hz
-  rw [commutatorElement_def]
-  have h1 : q * z * q⁻¹ * z⁻¹ = q * (z * q⁻¹ * z⁻¹) := by group
-  rw [h1]
-  exact Q.mul_mem hq ((Subgroup.mem_normalizer_iff.mp hzQ q⁻¹).mp (Q.inv_mem hq))
-
-theorem mem_normalizer_commutator {G : Type*} [Group G] {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  have key : ∀ g : G, g ∈ Subgroup.normalizer (A : Set G) →
-      g ∈ Subgroup.normalizer (B : Set G) → ∀ x ∈ ⁅A, B⁆, g * x * g⁻¹ ∈ ⁅A, B⁆ := by
-    intro g hA hB x hx
-    have h1 : ⁅A, B⁆.map (MulAut.conj g).toMonoidHom ≤ ⁅A, B⁆ := by
-      rw [Subgroup.map_commutator]
-      refine Subgroup.commutator_mono ?_ ?_
-      · rintro _ ⟨a, ha, rfl⟩
-        exact (Subgroup.mem_normalizer_iff.mp hA a).mp ha
-      · rintro _ ⟨b, hb, rfl⟩
-        exact (Subgroup.mem_normalizer_iff.mp hB b).mp hb
-    exact h1 ⟨x, hx, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key g hA hB x, fun hx => ?_⟩
-  have h := key g⁻¹ (Subgroup.inv_mem _ hA) (Subgroup.inv_mem _ hB) _ hx
-  simpa [mul_assoc] using h
-
 theorem le_pCore_of_isPGroup_of_le_commutator
     {X : Type} [Group X] [Finite X] (hX : IsAStar X)
     {t : X} (ht : orderOf t = 2) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Q : Subgroup X}
@@ -560,7 +508,7 @@ theorem le_pCore_of_isPGroup_of_le_commutator
       rw [MonoidHom.map_zpowers] at hC
       have hC1 : Subgroup.centralizer ({q t} : Set (X ⧸ O)) =
           (Subgroup.centralizer ({t} : Set X)).map q := by
-        rw [← centralizer_zpowers_eq', ← centralizer_zpowers_eq']
+        rw [← centralizer_zpowers_om, ← centralizer_zpowers_om]
         exact hC
       rw [hC1]
       exact (Subgroup.map_mono hCQ).trans (Subgroup.le_normalizer_map q)
@@ -641,7 +589,7 @@ theorem le_pCore_of_isPGroup_of_le_commutator
     · exact O.mul_mem (O.mul_mem g.2 hxO) (O.inv_mem g.2)
   have hle2 : (pCore p O).map O.subtype ≤ pCore p X := by
     apply le_sSup
-    refine ⟨⟨fun x hx g => conj_mem_map_of_characteristic ?_ hx⟩,
+    refine ⟨⟨fun x hx g => conj_mem_map_of_characteristic' ?_ hx⟩,
       (pCore_isPGroup (p := p) (G := O)).map O.subtype⟩
     rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]
     exact Subgroup.mem_top g
@@ -669,8 +617,8 @@ theorem bender1970_2_4_pGroup
   have hCQ : Subgroup.centralizer ({t} : Set X) ≤
       Subgroup.normalizer ((⁅P, Subgroup.zpowers t⁆ : Subgroup X) : Set X) := by
     intro c hc
-    refine mem_normalizer_commutator (hCP hc) (mem_normalizer_of_mem_centralizer ?_)
-    rw [centralizer_zpowers_eq']
+    refine mem_normalizer_commutator' (hCP hc) (mem_normalizer_of_mem_centralizer' ?_)
+    rw [centralizer_zpowers_om]
     exact hc
   exact le_pCore_of_isPGroup_of_le_commutator hX ht hp hp2 hQp hQ hCQ
 

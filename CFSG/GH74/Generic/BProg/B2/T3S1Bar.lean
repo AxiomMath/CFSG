@@ -6,6 +6,11 @@ public import CFSG.GH74.Generic.BProg.B1.Lift0
 public import CFSG.GH74.Generic.BProg.B2.T1Basic
 public import CFSG.GH74.Generic.BProg.B2.T3Sect13Aux
 public import CFSG.GH74.Generic.BProg.B2.T3Sect13Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GH74.Generic.BProg.Stage2Defs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -32,7 +37,7 @@ theorem cent_lift {u : ↥M} (hu2 : u * u = 1) (z : Mbar M)
   classical
   set ρ := QuotientGroup.mk' (pPrimeCore 2 ↥M) with hρ
   have hfact : Fact (IsPGroup 2 ↥(zpowers u)) :=
-    ⟨isPGroup_zpowers_of_pow_two_pow_eq_one (n := 1) (by simpa [pow_two] using hu2)⟩
+    ⟨Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by simpa [pow_two] using hu2)⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hOn : (pPrimeCore 2 ↥M).Normal := pPrimeCore_normal
   have hOcop : Nat.Coprime 2 (Nat.card (pPrimeCore 2 ↥M)) := pPrimeCore_coprime_card
@@ -87,7 +92,7 @@ theorem isE8_barA {K A M : Subgroup G} (hKM : K ≤ M) (hAK : A ≤ K)
   have hĀel : IsElementaryAbelian 2 ↥((A.subgroupOf M).map ρ) := IsElementaryAbelian.map ρ
   refine ⟨⟨IsElementaryAbelian.subgroupOf hĀK, ?_⟩, hĀK⟩
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hĀK).toEquiv,
-    B1.PilotS1.card_map_eq_of_inj ρ _ (Thm2Comp.eq_one_of_isPGroup hA₀2),
+    card_map_of_forall_eq_one ρ _ (Thm2Comp.eq_one_of_isPGroup hA₀2),
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAM).toEquiv, hA8]
 
 theorem x_mem_and_center (hF : S1Facts ↥(barIn M K)) (hs : Stage2Setup G x K A M P Q)
@@ -126,7 +131,7 @@ theorem x_mem_and_center (hF : S1Facts ↥(barIn M K)) (hs : Stage2Setup G x K A
       orderOf_eq_prime (elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := A) _ haA) ha1
     have hcomm : (a : G) * x = x * (a : G) :=
       Subgroup.mem_centralizer_singleton_iff.1 (hAx haA)
-    have := T3Sect13Sylow.two_le_pRank_of_commuting_involutions haC hxC ha2 hx2 hcomm hne
+    have := C3.Layer1.U1a.two_le_pRank_of_commute haC hxC ha2 hx2 hcomm hne
     omega
   have hxK : x ∈ K := hax ▸ hAK haA
   refine ⟨hxK, fun g => ?_⟩
@@ -174,7 +179,7 @@ theorem cent_invol (hs : Stage2Setup G x K A M P Q) (hKM : K ≤ M) {H : Subgrou
     have hmem : g₂ * g₂ ∈ pPrimeCore 2 ↥M := (QuotientGroup.eq_one_iff _).1 h1
     have hpow : (g₂ * g₂) ^ (2 ^ k) = 1 := by
       rw [← sq, ← pow_mul, mul_comm, pow_mul, hg₂, one_pow]
-    exact eq_one_of_isPGroup_of_mem_pPrimeCore (isPGroup_zpowers_of_pow_two_pow_eq_one hpow)
+    exact eq_one_of_isPGroup_of_mem_pPrimeCore (Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hpow)
       (mem_zpowers _) hmem
   by_cases hg1 : g₂ = 1
   · left
@@ -193,7 +198,7 @@ theorem cent_invol (hs : Stage2Setup G x K A M P Q) (hKM : K ≤ M) {H : Subgrou
     refine orderOf_eq_prime ?_ (fun h => hg1 (Subtype.ext h))
     rw [sq]
     exact congrArg Subtype.val hg₂sq
-  have := T3Sect13Sylow.two_le_pRank_of_commuting_involutions hgC hxC hg2 hx2
+  have := C3.Layer1.U1a.two_le_pRank_of_commute hgC hxC hg2 hx2
     (congrArg Subtype.val hg₂x) hgxe
   omega
 
@@ -214,7 +219,7 @@ theorem exists_conj_centralized_E8 {K A M : Subgroup G} (hF : S1Facts ↥(barIn 
   obtain ⟨k', hk'K, hk'⟩ := kb.2
   set y' : ↥M := ⟨y, hyM⟩ with hy'
   have hy'2 : orderOf y' = 2 := (Subgroup.orderOf_mk y hyM).trans hy2
-  have hy'p : IsPGroup 2 ↥(zpowers y') := B1.isPGroup_two_zpowers_of_orderOf hy'2
+  have hy'p : IsPGroup 2 ↥(zpowers y') := isPGroup_zpowers_of_orderOf_two hy'2
   set B : Subgroup ↥M := (A.subgroupOf M).map (MulAut.conj k').toMonoidHom with hB
   have hA2 : IsPGroup 2 ↥(A.subgroupOf M) := (IsElementaryAbelian.isPGroup 2 A).comap_subtype
   have hB2 : IsPGroup 2 ↥B := hA2.map _
@@ -243,31 +248,6 @@ theorem exists_conj_centralized_E8 {K A M : Subgroup G} (hF : S1Facts ↥(barIn 
   have e1 : n * (k' * ⟨a, haM⟩ * k'⁻¹) * n⁻¹ = (n * k') * ⟨a, haM⟩ * (n * k')⁻¹ := by group
   rw [e1] at h1
   exact congrArg Subtype.val h1
-
-theorem mem_normalizer_zpowers_of_conj_inv {X : Type*} [Group X] {a b : X}
-    (h : b * a * b⁻¹ = a⁻¹) : b ∈ normalizer ((zpowers a : Subgroup X) : Set X) := by
-  have h' : b⁻¹ * a * b = a⁻¹ := by
-    have e : a = b⁻¹ * (b * a * b⁻¹) * b := by group
-    rw [h] at e
-    calc b⁻¹ * a * b = (b⁻¹ * a⁻¹ * b)⁻¹ := by group
-      _ = a⁻¹ := by rw [← e]
-  have hc : ∀ c : X, c * a * c⁻¹ = a⁻¹ → ∀ k : ℤ, c * a ^ k * c⁻¹ = a ^ (-k) := by
-    intro c hc k
-    have e : c * a ^ k * c⁻¹ = (c * a * c⁻¹) ^ k := by
-      rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply]
-    rw [e, hc, zpow_neg, inv_zpow]
-  rw [mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-    exact Subgroup.mem_zpowers_iff.2 ⟨-k, (hc b h k).symm⟩
-  · intro hg
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hg
-    have hg' : g = b⁻¹ * a ^ k * b⁻¹⁻¹ := by
-      rw [hk]; group
-    rw [hg', hc b⁻¹ (by rw [inv_inv]; exact h') k]
-    exact Subgroup.zpow_mem _ (mem_zpowers a) _
 
 @[expose] noncomputable def conjToM {x : G} {M : Subgroup G} (hCx : centralizer ({x} : Set G) ≤ M) {h : G}
     (hyM : h * x * h⁻¹ ∈ M) :
@@ -350,8 +330,8 @@ theorem transfer_mem {x : G} {K M : Subgroup G} [hN : (barIn M K).Normal]
       _ = aM⁻¹ := hainv.symm
   set E : Subgroup (Mbar M) := zpowers bM ⊔ zpowers aM with hE
   have hE2 : IsPGroup 2 ↥E :=
-    IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_pow_two_pow_eq_one hb4)
-      (isPGroup_zpowers_of_pow_two_pow_eq_one ha4)
+    IsPGroup.to_sup_of_normal_right' (Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hb4)
+      (Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two ha4)
       ((Subgroup.zpowers_le).2 (mem_normalizer_zpowers_of_conj_inv hbab))
   set Cy : Subgroup ↥M := centralizer ({y'} : Set ↥M) with hCy
   set ρ' : ↥Cy →* Mbar M := ρ.comp Cy.subtype with hρ'
@@ -435,7 +415,7 @@ theorem transfer_mem {x : G} {K M : Subgroup G} [hN : (barIn M K).Normal]
   have hxb1 : xb ≠ 1 := by
     intro h1
     have hx'2 : orderOf (⟨x, hxM⟩ : ↥M) = 2 := (Subgroup.orderOf_mk x hxM).trans hx2
-    have h2 := Thm2Comp.eq_one_of_isPGroup (B1.isPGroup_two_zpowers_of_orderOf hx'2) _
+    have h2 := Thm2Comp.eq_one_of_isPGroup (isPGroup_zpowers_of_orderOf_two hx'2) _
       (mem_zpowers _) h1
     rw [h2, orderOf_one] at hx'2
     omega

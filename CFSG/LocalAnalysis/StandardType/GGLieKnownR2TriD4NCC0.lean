@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2TriD4BridgeIso
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2TriD4HighRootParabolic
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2LinkTriD4
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2FixedPointOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -47,13 +48,6 @@ private theorem tnc_pCoreOf_normalizer_le
   rw [← Subgroup.subgroupOf_normalizer_eq hHle]
   rw [← Subgroup.inf_subgroupOf_left, hN]
   exact tnc_pCoreOf_subgroupOf_map_le hPC hQ
-
-private theorem tnc_mem_normalizer_subgroupOf
-    {M : Type} [Group M] {C0 H : Subgroup M} (hHle : H ≤ C0) {h₀ : M} (hhC : h₀ ∈ C0)
-    (hh : h₀ ∈ Subgroup.normalizer (H : Set M)) :
-    (⟨h₀, hhC⟩ : C0) ∈ Subgroup.normalizer (H.subgroupOf C0) := by
-  rw [← Subgroup.subgroupOf_normalizer_eq hHle]
-  exact hh
 
 theorem triD4_C0_exists_odd_fpf
     {K : Type} [Field K] [Finite K] (σ : K →+* K) {f : ℕ} (hf : 1 ≤ f)

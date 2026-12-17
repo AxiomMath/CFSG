@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbEndQuot
 public import CFSG.CGT.PushingUpLit.CGT6.EmbEndStd
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -29,11 +30,6 @@ theorem zc_eq_map_center (Λ : Subgroup Γ) :
 
 theorem card_zc_eq (Λ : Subgroup Γ) : Nat.card (EndQuot.zc Λ) = Nat.card (Subgroup.center ↥Λ) := by
   rw [zc_eq_map_center, Subgroup.card_map_of_injective Λ.subtype_injective]
-
-theorem card_center_congr {A B : Type} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (Subgroup.center A) = Nat.card (Subgroup.center B) := by
-  have h : (Subgroup.center A).map e.toMonoidHom = Subgroup.center B := Subgroup.map_center_eq e
-  rw [← h, Subgroup.card_map_of_injective e.injective]
 
 end Basic
 
@@ -83,7 +79,7 @@ theorem EndCfg4.cfg (h : EndCfg4 G T Y) {f : ℕ} (hf : 2 ≤ f) (hY : YSL Y f) 
       (MulEquiv.subgroupCongr hΛ.symm)
   let hYe : ↥(Y.subgroupOf G) ≃* ↥Y := Subgroup.subgroupOfEquivOfLe hYG
   have hq : CFSG.IsQuasisimple ↥(conjClosure Y G) :=
-    (EndQuot.isQuasisimple_iff_open _).mpr h.quasi
+    (LocalAnalysis.GLTheoremA.S11.y10xA_fnd_iff_open _).mpr h.quasi
   refine
     { le := fun x hx => Subgroup.subset_normalClosure hx
       qs := LocalCores.isQuasisimple_of_mulEquiv eΛ hq
@@ -98,7 +94,7 @@ theorem EndCfg4.cfg (h : EndCfg4 G T Y) {f : ℕ} (hf : 2 ≤ f) (hY : YSL Y f) 
       T2 := h.adm.hT2.comap_subtype
       Tne := ?_
       Tmax := ?_ }
-  · rw [card_zc_eq, ← card_center_congr eΛ]
+  · rw [card_zc_eq, ← card_center_transfer eΛ]
     exact h.oddZ
   · apply Subgroup.map_injective G.subtype_injective
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hYG]

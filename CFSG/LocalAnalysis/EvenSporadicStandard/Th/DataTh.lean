@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Data
 public import CFSG.Sporadic.ThSchreier.NodeCentralCentralizer
 public import CFSG.Sporadic.ThSchreier.NodeFullAutomorphism
 public import CFSG.Sporadic.ThSchreier.NodeInnerInvolution
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -53,7 +54,7 @@ theorem ThData.of_facts {F : Type} [Group F] [Finite F] (hs : IsSimpleGroup F)
   refine ⟨hs, hn, hinner, fun u v hu hv => (hconj u hu).symm.trans (hconj v hv), ⟨a, ha2⟩,
     fun u hu => ?_, hsyl⟩
   obtain ⟨c, hc⟩ := isConj_iff.1 (hconj u hu)
-  have h1 := map_centralizer_singleton (MulAut.conj c : F ≃* F) a
+  have h1 := map_centralizer_singleton_eq (MulAut.conj c : F ≃* F) a
   have h2 : (MulAut.conj c : F ≃* F) a = u := (MulAut.conj_apply c a).trans hc
   rw [h2] at h1
   rw [← h1, map_commutator_self, hperf]

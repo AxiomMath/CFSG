@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Rest7
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma65Comm
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralAut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.SemidihedralAut
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -36,11 +37,6 @@ theorem isSolvable_mulAut_of_dihedral {S : Type*} [Group S] [Finite S] {k : ℕ}
   have h3 : IsPGroup 2 (MulAut S) := h2.of_equiv (MulAut.congr e).symm
   have := h3.isNilpotent
   infer_instance
-
-theorem isSolvable_mulAut_congr {S S' : Type*} [Group S] [Group S'] (e : S ≃* S')
-    (h : Group.IsSolvable (MulAut S')) : Group.IsSolvable (MulAut S) :=
-  Group.isSolvable_of_isSolvable_injective (f := (MulAut.congr e).toMonoidHom)
-    (MulAut.congr e).injective
 
 @[expose] def Fin76bNoOrderEight : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (L : Subgroup G) (z t : G) (T₀ E : Subgroup G)

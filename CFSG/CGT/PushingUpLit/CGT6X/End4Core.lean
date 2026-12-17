@@ -84,7 +84,7 @@ theorem end411_core (hV : ∀ v : V, v ^ 2 = 1) {Y : Subgroup (MulAut V)} (hSQ :
   have hDodd : Odd (Nat.card (Subgroup.zpowers d)) := by
     rw [Nat.card_zpowers]
     exact Odd.of_dvd_nat hn (orderOf_dvd_of_pow_eq_one hdn)
-  have hU : commV (Subgroup.zpowers a) ≤ commV Y := commV_mono (Subgroup.zpowers_le.2 haY)
+  have hU : commV (Subgroup.zpowers a) ≤ commV Y := GroupTheory.commV_mono_g7m (Subgroup.zpowers_le.2 haY)
   have hDtriv : ∀ u ∈ commV Y, d u = u :=
     ms_three hgen hdY (ms_odd hV hSQ htY ht2 hdY hn hdn htd)
   have hDU : ∀ e ∈ Subgroup.zpowers d, ∀ u ∈ commV Y, e u = u := by

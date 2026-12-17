@@ -4,6 +4,7 @@ public import CFSG.Goldschmidt.Steps.G37Basic
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderAutOmega
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderCount
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -58,7 +59,7 @@ theorem card_le_mul_card_comap_fixing {q k : ℕ} (hB : fusionBenderBorel Q q k)
       ∀ z ∈ Z, n * z * n⁻¹ = d * z * d⁻¹ := by
     intro n hn
     rw [← hND, sup_comm] at hn
-    obtain ⟨d, hd, r, hr, rfl⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hDN hn
+    obtain ⟨d, hd, r, hr, rfl⟩ := gmh_exists_mul_of_mem_sup hDN hn
     refine ⟨d, hd, fun z hz => ?_⟩
     have hrz : r * z * r⁻¹ = z := by
       rw [(mem_sylowCenter.mp hz).2 r hr, mul_inv_cancel_right]

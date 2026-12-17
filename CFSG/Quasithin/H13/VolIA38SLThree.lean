@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.VolIA38Orders
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -23,27 +24,6 @@ theorem card_SL_three {F : Type} [Field F] [Fintype F] {q : ℕ} (hq : Fintype.c
     zify [h1, h2, h3, h4, h5]
     ring
   rw [e, Nat.mul_div_cancel_left _ (by omega)]
-
-theorem not_three_dvd_ordSuzuki {f : ℕ} (hf : Odd f) : ¬ 3 ∣ ordSuzuki (2 ^ f) := by
-  obtain ⟨k, rfl⟩ := hf
-  have ht : 4 ^ k % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have hu : 4 ^ k * 4 ^ k % 3 = 1 := by
-    rw [Nat.mul_mod, ht]
-  have e1 : 2 ^ (2 * k + 1) = 2 * 4 ^ k := by
-    rw [pow_succ, pow_mul]
-    norm_num
-    ring
-  have e2 : (2 * 4 ^ k) ^ 2 = 4 * (4 ^ k * 4 ^ k) := by ring
-  unfold ordSuzuki
-  rw [e1, e2]
-  intro h
-  rcases (Nat.Prime.dvd_mul Nat.prime_three).1 h with h | h
-  · rcases (Nat.Prime.dvd_mul Nat.prime_three).1 h with h | h
-    · omega
-    · omega
-  · omega
 
 theorem a38TypesSLThree_holds
     : ∀ (X : Type) [Group X] (F : Type) [Field F] [Finite F] (m : ℕ),
@@ -88,7 +68,7 @@ theorem a38TypesSLThree_holds
     have hn3 : n = m * 3 := by
       by_contra hne
       exact ne_of_two_part (two_part_ordA_one (by omega)) h2part hne hcard.symm
-    rw [ordA_one_two_pow (by omega), hn3, ← hq3, hX] at hcard
+    rw [Vol2.Ch11.SecB.ordA_one_two_pow_eq (by omega), hn3, ← hq3, hX] at hcard
     have h6 : (q ^ 3 - 1) * (q ^ 2 - 1) = (q ^ 3) ^ 2 - 1 :=
       Nat.eq_of_mul_eq_mul_left (by omega) hcard
     have h7 : 1 ≤ (q ^ 3) ^ 2 := Nat.one_le_pow _ _ (by omega)
@@ -106,7 +86,7 @@ theorem a38TypesSLThree_holds
       rw [hX]
       exact Dvd.dvd.mul_left (Dvd.dvd.mul_left h3 _) _
     rw [hcard] at h3X
-    exact not_three_dvd_ordSuzuki hf h3X
+    exact LocalAnalysis.UniquenessCase.UC22.MinDegLow.three_not_dvd_ordSuzuki_two_pow hf h3X
   ·
     by_contra hne
     exact ne_of_two_part (N := 3) ⟨21945, ⟨10972, by norm_num⟩, by norm_num⟩ h2part (by omega)
@@ -120,7 +100,7 @@ theorem a38TypesSLThree_holds
     have hle : q ^ 3 ≤ p + 1 := by
       rw [hq3]
       exact two_pow_le_of_dvd_ordA_one hpodd (by omega) hdvd2
-    have h2ord := two_mul_ordA_one_of_odd hpodd
+    have h2ord := ComponentClassification.CatFactsL4U4.two_mul_ordA_one hpodd
     have hpX : p ∣ Nat.card X := by
       rw [hcard]
       have h1' : p ∣ 2 * ordA 1 p := by

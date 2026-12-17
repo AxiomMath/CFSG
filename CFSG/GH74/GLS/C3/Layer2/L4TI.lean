@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Layer2.FusionTools
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -38,41 +40,12 @@ namespace TIData
 
 variable {v : C} {Zs : Set C} {S E : Subgroup C} {x : C}
 
-theorem mem_normalizer_of_forall [Finite C] (E : Subgroup C) {g : C}
-    (hg : ∀ e ∈ E, g * e * g⁻¹ ∈ E) : g ∈ normalizer (E : Set C) := by
-  have hinj : Function.Injective (fun e : E => (⟨g * (e : C) * g⁻¹, hg e e.2⟩ : E)) := by
-    intro a b hab
-    have := congrArg Subtype.val hab
-    simp only at this
-    exact Subtype.ext (by simpa using this)
-  have hsurj : Function.Surjective (fun e : E => (⟨g * (e : C) * g⁻¹, hg e e.2⟩ : E)) :=
-    Finite.injective_iff_surjective.1 hinj
-  rw [mem_normalizer_iff]
-  intro y
-  refine ⟨hg y, fun hy => ?_⟩
-  obtain ⟨e, he⟩ := hsurj ⟨g * y * g⁻¹, hy⟩
-  have h1 : g * (e : C) * g⁻¹ = g * y * g⁻¹ := congrArg Subtype.val he
-  have h2 : (e : C) = y := mul_left_cancel (mul_right_cancel h1)
-  rw [← h2]
-  exact e.2
-
 theorem S_le_normalizer [Finite C] (h : TIData v Zs S E x) : S ≤ normalizer (E : Set C) :=
-  fun s hs => mem_normalizer_of_forall E (h.S_norm s hs)
+  fun s hs => ksm_mem_normalizer_of_map_le E (h.S_norm s hs)
 
 theorem sylow_normalizer [Finite C] (h : TIData v Zs S E x) :
     IsSylowOf 2 S (normalizer (E : Set C)) :=
   IsSylowOf.of_le h.sylow h.S_le_normalizer le_top
-
-omit [Group C] in
-theorem isPGroup_zpowers {C : Type} [Group C] {z : C} (hz : z * z = 1) :
-    IsPGroup 2 (zpowers z) := by
-  intro g
-  obtain ⟨g, hg⟩ := g
-  obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hg
-  refine ⟨1, Subtype.ext ?_⟩
-  show (z ^ m) ^ (2 ^ 1) = 1
-  have h2 : z ^ (2 : ℕ) = 1 := by rw [sq]; exact hz
-  rw [pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h2, one_zpow]
 
 theorem Z_conj' (h : TIData v Zs S E x) {z : C} (hz : z ∈ Zs) (g : C) : g⁻¹ * z * g ∈ Zs := by
   have := h.Z_conj z hz g⁻¹
@@ -99,13 +72,13 @@ theorem ti_x [Finite C] (h : TIData v Zs S E x) {g : C} (hg : g * x * g⁻¹ ∈
       calc (g⁻¹ * e * g) * x = g⁻¹ * (e * (g * x * g⁻¹)) * g := by group
         _ = g⁻¹ * ((g * x * g⁻¹) * e) * g := by rw [h.E_comm e he _ hg]
         _ = x * (g⁻¹ * e * g) := by group
-    exact mem_normalizer_of_forall E (h.cent _ hyx)
+    exact ksm_mem_normalizer_of_map_le E (h.cent _ hyx)
   have hE''p : IsPGroup 2 E'' := by
     have hc : Nat.card E'' = 2 ^ 3 := by
       rw [Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, h.E_card]
       norm_num
     exact IsPGroup.of_card hc
-  obtain ⟨m, hmN, hm⟩ := exists_mem_conj_le_of_isSylowOf h.sylow_normalizer hE''N hE''p
+  obtain ⟨m, hmN, hm⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 h.sylow_normalizer hE''N hE''p
   have hmain : ∀ e ∈ E, (g * m)⁻¹ * e * (g * m) ∈ E := by
     intro e he
     have hs : m⁻¹ * (g⁻¹ * e * g) * m ∈ S := hm _ ((hE''mem _).2 ⟨e, he, rfl⟩)
@@ -123,7 +96,7 @@ theorem ti_x [Finite C] (h : TIData v Zs S E x) {g : C} (hg : g * x * g⁻¹ ∈
     have hZ : (g * m)⁻¹ * e * (g * m) ∈ Zs := h.Z_conj' heZ (g * m)
     exact ((h.Z_inter _ hsS).1 hZ).1
   have hk : (g * m)⁻¹ ∈ N := by
-    apply mem_normalizer_of_forall E
+    apply ksm_mem_normalizer_of_map_le E
     intro e he
     have := hmain e he
     simpa [mul_assoc] using this
@@ -147,8 +120,8 @@ theorem ti_all [Finite C] (h : TIData v Zs S E x) {e g : C} (he : e ∈ E) (heZ 
 theorem exists_conj_mem_E [Finite C] (h : TIData v Zs S E x) {z : C} (hzZ : z ∈ Zs)
     (hzN : z ∈ normalizer (E : Set C)) :
     ∃ n ∈ normalizer (E : Set C), n⁻¹ * z * n ∈ E ∧ n⁻¹ * z * n ∈ Zs := by
-  obtain ⟨k, hkN, hk⟩ := exists_mem_conj_le_of_isSylowOf h.sylow_normalizer
-    (X := zpowers z) (zpowers_le.2 hzN) (isPGroup_zpowers (h.Z_sq z hzZ))
+  obtain ⟨k, hkN, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 h.sylow_normalizer
+    (X := zpowers z) (zpowers_le.2 hzN) (isPGroup_zpowers_of_mul_self (h.Z_sq z hzZ))
   have hs : k⁻¹ * z * k ∈ S := hk z (mem_zpowers z)
   have hZ : k⁻¹ * z * k ∈ Zs := h.Z_conj' hzZ k
   exact ⟨k, hkN, ((h.Z_inter _ hs).1 hZ).1, hZ⟩

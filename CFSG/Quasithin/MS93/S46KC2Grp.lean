@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S46X3Grp
 public import CFSG.Quasithin.MS93.S46KC2Lin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -154,7 +156,7 @@ theorem commutator_zm_smul_le' (d : X3Data c α β γ ψ) {g g' : (puAmalgam c.p
   calc ⁅ZM (puAmalgam c.pu.le) (g • γ), ZM _ (g' • γ)⁆
       ≤ ⁅ZM (puAmalgam c.pu.le) (g • γ), Qv _ (g • β)⁆ := Subgroup.commutator_mono le_rfl hQ
     _ = Usup _ (g • γ) (g • β) := by
-        rw [Usup, zv_of_isMVtx _ ((isMVtx_smul _ g γ).mpr d.mγ)]
+        rw [Usup, zv_of_isMVtx _ ((PU.isMVtx_smul _ g γ).mpr d.mγ)]
     _ = Usup _ α (g • β) := by rw [usup_smul, d.uγ, ← usup_smul, hgα]
 
 variable (c) in
@@ -163,7 +165,7 @@ theorem inv_mul_mul_mem_zm {z : (puAmalgam c.pu.le).Universal}
     (k : (puAmalgam c.pu.le).Universal)⁻¹ * z * k ∈
       ZM (puAmalgam c.pu.le) (((k⁻¹ : ↥(stab (puAmalgam c.pu.le) α)) :
         (puAmalgam c.pu.le).Universal) • γ) := by
-  rw [zm_smul, mem_map_conj]
+  rw [zm_smul, mem_map_conj_iff']
   simpa [mul_assoc] using hz
 
 theorem row_dotProduct_eq_zero (d : X3Data c α β γ ψ) {z : (puAmalgam c.pu.le).Universal}
@@ -205,7 +207,7 @@ theorem zm_smul_le_vStar (d : X3Data c α β γ ψ) {g : (puAmalgam c.pu.le).Uni
     intro hle
     apply d.zγ
     have h1 := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hle
-    rw [zm_smul, map_conj_inv_map_conj, ← hgα, bloc_smul c.pu, map_conj_inv_map_conj] at h1
+    rw [zm_smul, conj_conj_inv, ← hgα, bloc_smul c.pu, conj_conj_inv] at h1
     exact h1
   exact le_iSup₂_of_le (f := fun β (_ : β ∈ (puAmalgam c.pu.le).treeGraph.neighborSet α) =>
     vStarB c.pu.le L α β) (g • β) hαρ

@@ -1,11 +1,11 @@
 module
 
-public import CFSG.Sporadic.SuzOddCore.InvTCheck
 public import CFSG.Sporadic.SuzOddCore.RestrictDefs
 public import Certificates.Data.CFSGNative.PSL3Four.Basic
-public meta import CFSG.Sporadic.SuzOddCore.InvTCheck
 public meta import CFSG.Sporadic.SuzOddCore.RestrictDefs
 public meta import Certificates.Data.CFSGNative.PSL3Four.Basic
+public import CFSG.Sporadic.SuzOddCore.InvTCheckInputs
+public meta import CFSG.Sporadic.SuzOddCore.InvTCheckInputs
 
 public section
 
@@ -51,5 +51,13 @@ open CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CFSG.PSL3Four.Native
   let idx := indexOf Q
   allBelow T.size fun k =>
     !(allBelow gs.size fun i => comp m T[k]! gs[i]! == comp m gs[i]! T[k]!) || found idx Q T[k]!
+
+end CFSG.Sporadic.SuzOddCore
+
+end
+
+namespace CFSG.Sporadic.SuzOddCore
+
+public theorem dGens_size : dGens.size = 5 := by simp [dGens]
 
 end CFSG.Sporadic.SuzOddCore

@@ -260,7 +260,7 @@ theorem map_mem_comps [Finite N] (hN : (Nat.card N : k) ≠ 0) (g : G) {W : Subm
     →ₛₗ[(conjAlg k N g : MonoidAlgebra k N →+* MonoidAlgebra k N)] (resSubgroup ρ N).asModule),
     map_mem_isotypicComponents _ hc, ?_⟩
   ext v
-  simp only [mem_compAsSubspace, Submodule.mem_map, LinearEquiv.coe_coe]
+  simp only [mem_compAsSubspace, Submodule.mem_map, LinearEquiv.coe_toLinearMap]
   constructor
   · rintro ⟨y, hy, hyv⟩
     refine ⟨(resSubgroup ρ N).asModuleEquiv y, by simpa using hy, ?_⟩

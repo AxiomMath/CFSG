@@ -1,23 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OddKernelNormalizers
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.ComponentClassification.OddKernelInvolutions
-
-theorem cyclic_mem_cases {G : Type*} [Group G] (element : G) (horder : orderOf element = 2)
-    (member : G) (hmember : member ∈ Subgroup.zpowers element) : member = 1 ∨ member = element := by
-  obtain ⟨exponent, rfl⟩ := Subgroup.mem_zpowers_iff.mp hmember
-  have hmod := zpow_mod_orderOf element exponent
-  rw [horder] at hmod
-  change element ^ (exponent % 2) = element ^ exponent at hmod
-  have hcases : exponent % 2 = 0 ∨ exponent % 2 = 1 := by omega
-  rcases hcases with hzero | hone
-  · left
-    rw [← hmod, hzero, zpow_zero]
-  · right
-    rw [← hmod, hone, zpow_one]
 
 theorem normalizer_cyclic_eq_centralizer {G : Type*} [Group G]
     (element : G) (horder : orderOf element = 2) :
@@ -27,7 +15,7 @@ theorem normalizer_cyclic_eq_centralizer {G : Type*} [Group G]
   · intro member hmember
     have hconjugate := (Subgroup.mem_normalizer_iff.mp hmember element).mp
       (Subgroup.mem_zpowers element)
-    rcases cyclic_mem_cases element horder _ hconjugate with hone | heq
+    rcases cyclic_cases element horder _ hconjugate with hone | heq
     · have helement : element = 1 := by
         have hvalue := congrArg (fun value : G => member⁻¹ * value * member) hone
         simpa only [mul_assoc, inv_mul_cancel_left, mul_inv_cancel_right, mul_one,
@@ -44,7 +32,7 @@ theorem normalizer_cyclic_eq_centralizer {G : Type*} [Group G]
     have hcommutes := Subgroup.mem_centralizer_singleton_iff.mp hmember
     constructor
     · intro hcyclic
-      rcases cyclic_mem_cases element horder cyclicMember hcyclic with hone | helement
+      rcases cyclic_cases element horder cyclicMember hcyclic with hone | helement
       · rw [hone]
         simp
       · rw [helement]
@@ -52,7 +40,7 @@ theorem normalizer_cyclic_eq_centralizer {G : Type*} [Group G]
         rw [heq]
         exact Subgroup.mem_zpowers element
     · intro hconjugate
-      rcases cyclic_mem_cases element horder _ hconjugate with hone | heq
+      rcases cyclic_cases element horder _ hconjugate with hone | heq
       · have hcyclicOne : cyclicMember = 1 := by
           have hvalue := congrArg (fun value : G => member⁻¹ * value * member) hone
           simpa only [mul_assoc, inv_mul_cancel_left, mul_inv_cancel_right, mul_one,
@@ -209,7 +197,7 @@ theorem twoComponent_quasisimple_image {G H : Type*} [Group G] [Finite G] [Group
       obtain ⟨lift, hlift, heq⟩ := Subgroup.mem_map.mp hmember
       exact Subgroup.mem_map.mpr ⟨⟨lift, hcentralizes hlift⟩, hlift, Subtype.ext heq⟩
   rw [hmap] at htwoImage
-  exact ⟨le_top, htwoImage.1, Components.quasisimple_of_equiv
+  exact ⟨le_top, htwoImage.1, Open.IsQuasisimple.of_mulEquiv
     (Subgroup.subgroupOfEquivOfLe himageLe) hquasisimple⟩
 
 end CFSG.ComponentClassification.OddKernelInvolutions

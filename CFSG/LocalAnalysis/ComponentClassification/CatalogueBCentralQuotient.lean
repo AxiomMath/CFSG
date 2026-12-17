@@ -19,11 +19,11 @@ theorem pComponent_exists_le_of_component_image {X : Type*} [Group X] [Finite X]
         V.map (QuotientGroup.mk' (pPrimeCore p X))) ⟨hV, rfl⟩
   refine ⟨L, hLV, ?_, hminimal.prop.2⟩
   apply (CatalogueBAlternating.pComponent_iff_minimal_image p L).mpr
-  refine ⟨Components.chain_of_mathlib_subnormal hminimal.prop.1,
+  refine ⟨Open.IsSubnormal.of_mathlib hminimal.prop.1,
     hminimal.prop.2.symm ▸ himage, ?_⟩
   intro J hJL hJ hmap
   exact ((minimal_iff.mp hminimal).2
-    ⟨Components.mathlib_subnormal_of_chain hJ .top, hmap.trans hminimal.prop.2⟩ hJL).symm
+    ⟨Open.IsSubnormal.mathlib hJ .top, hmap.trans hminimal.prop.2⟩ hJL).symm
 
 theorem pComponent_derivedPreimage {X Y : Type*} [Group X] [Finite X] [Group Y] [Finite Y]
     (p : ℕ) [Fact p.Prime] (f : X →* Y) (hsurjective : Function.Surjective f)
@@ -50,18 +50,18 @@ theorem pComponent_derivedPreimage {X Y : Type*} [Group X] [Finite X] [Group Y] 
       (imageRestriction_surjective g (R.map qX))
       (imageRestriction_kernel_central g hg (R.map qX))
   apply (CatalogueBAlternating.pComponent_iff_minimal_image p R).mpr
-  refine ⟨Components.chain_of_mathlib_subnormal hRchain,
-    ⟨le_top, Components.chain_of_mathlib_subnormal
+  refine ⟨Open.IsSubnormal.of_mathlib hRchain,
+    ⟨le_top, Open.IsSubnormal.of_mathlib
       (hRchain.map (QuotientGroup.mk'_surjective _)), hCquasisimple⟩, ?_⟩
   intro J hJR hJ hJimage
   have himages : (J.map f).map qY = M.map qY := by
     rw [← coreQuotientMap_map_image p f hsurjective J, hJimage, hCmap]
   have hJmap : J.map f = M := hMminimal (J.map f)
     (by rw [← hRmap]; exact Subgroup.map_mono hJR)
-    (Components.chain_of_mathlib_subnormal
-      ((Components.mathlib_subnormal_of_chain hJ .top).map hsurjective)) himages
+    (Open.IsSubnormal.of_mathlib
+      ((Open.IsSubnormal.mathlib hJ .top).map hsurjective)) himages
   apply le_antisymm hJR
-  exact perfect_le_of_map_le f hcentral R J (by rw [hRmap, hJmap])
+  exact BadComponents.perfect_containment_of_central_kernel f hcentral R J (by rw [hRmap, hJmap])
 
 theorem pComponent_map {X Y : Type*} [Group X] [Finite X] [Group Y] [Finite Y]
     (p : ℕ) [Fact p.Prime] (f : X →* Y) (hsurjective : Function.Surjective f)
@@ -83,9 +83,9 @@ theorem pComponent_map {X Y : Type*} [Group X] [Finite X] [Group Y] [Finite Y]
       (imageRestriction g (L.map qX)) (imageRestriction_surjective g (L.map qX))
       (imageRestriction_kernel_central g hg (L.map qX))
   have hMchain : M.IsSubnormal :=
-    (Components.mathlib_subnormal_of_chain hLchain .top).map hsurjective
+    (Open.IsSubnormal.mathlib hLchain .top).map hsurjective
   have hD : Open.IsComponentOf (M.map qY) ⊤ :=
-    ⟨le_top, Components.chain_of_mathlib_subnormal
+    ⟨le_top, Open.IsSubnormal.of_mathlib
       (hMchain.map (QuotientGroup.mk'_surjective _)), hDquasisimple⟩
   obtain ⟨M₀, hM₀M, hM₀, hM₀image⟩ := pComponent_exists_le_of_component_image p M hMchain hD
   let R := derivedPreimage f M₀
@@ -93,12 +93,12 @@ theorem pComponent_map {X Y : Type*} [Group X] [Finite X] [Group Y] [Finite Y]
   let : Group.IsPerfect M₀ := CatalogueBAlternating.pComponent_perfect hM₀
   let : Group.IsPerfect R := CatalogueBAlternating.pComponent_perfect hR
   have hRmap : R.map f = M₀ := derivedPreimage_map f hsurjective M₀
-  have hRL : R ≤ L := perfect_le_of_map_le f hcentral R L (by rw [hRmap]; exact hM₀M)
+  have hRL : R ≤ L := BadComponents.perfect_containment_of_central_kernel f hcentral R L (by rw [hRmap]; exact hM₀M)
   have hRquotient : (R.map qX).map g = M.map qY := by
     rw [coreQuotientMap_map_image, hRmap]
     exact hM₀image
   have hCcontainment : L.map qX ≤ R.map qX :=
-    perfect_le_of_map_le g hg (L.map qX) (R.map qX) (by rw [hCmap, hRquotient])
+    BadComponents.perfect_containment_of_central_kernel g hg (L.map qX) (R.map qX) (by rw [hCmap, hRquotient])
   have hReq : R = L := hLminimal R hRL
     ((CatalogueBAlternating.pComponent_iff_minimal_image p R).mp hR).1
     (le_antisymm (Subgroup.map_mono hRL) hCcontainment)

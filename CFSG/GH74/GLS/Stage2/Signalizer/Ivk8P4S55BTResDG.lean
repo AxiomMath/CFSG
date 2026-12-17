@@ -58,9 +58,6 @@ theorem pair_facts (hd : Data5A2 z k S T Tstar p H P t q I Q₁) {w w' : G}
     rw [← hu.comm]
     exact hu.not_conj
 
-omit [Finite G] in
-theorem pLayerOf_le' (X : Subgroup G) : pLayerOf 2 X ≤ X := sSup_le fun _ hL => hL.1
-
 theorem ixz_conj (hd : Data5A2 z k S T Tstar p H P t q I Q₁) {w w' c : G}
     (hww : (w = z ∧ w' = t) ∨ (w = t ∧ w' = z)) (hcw : c * w * c⁻¹ = z) :
     Ixz z (c * w' * c⁻¹ * z) =
@@ -90,7 +87,7 @@ theorem diagAt_of_conj (h : Cfg55E G z k S T Tstar p H P g X Y)
     (hd.i.good.comm i hi u hu).symm
   have hL₀U : ∀ l ∈ pLayerOf 2 (centralizer ((L52Two.U4 z t : Subgroup G) : Set G)),
       ∀ u ∈ L52Two.U4 z t, l * u = u * l := fun l hl u hu =>
-    (Subgroup.mem_centralizer_iff.mp (pLayerOf_le' _ hl) u hu).symm
+    (Subgroup.mem_centralizer_iff.mp (Final.Thm6.L2011.pLayerOf_le_H _ hl) u hu).symm
   have hIxz := ixz_conj hd hww hcw
   refine ⟨h.ctx, h.two, hcS, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [← hcw]
@@ -111,9 +108,9 @@ theorem diagAt_of_conj (h : Cfg55E G z k S T Tstar p H P g X Y)
   · rintro _ ⟨o, ho, rfl⟩
     rw [← hcw]
     exact conj_mem_centralizer (Subgroup.mem_centralizer_singleton_iff.mpr
-      (hL₀U o (TwoThin.pPrimeCoreOf_le _ ho) w hwU)) c
+      (hL₀U o (Bender.Thm2.L128.pPrimeCoreOf_le _ ho) w hwU)) c
   · rw [Subgroup.card_map_of_injective (MulAut.conj c).injective]
-    exact TwoThin.card_pPrimeCoreOf_odd _
+    exact L52Two.odd_card_O _
   · intro l hl o ho
     rw [hIxz] at hl
     obtain ⟨l₀, hl₀, rfl⟩ := hl
@@ -129,7 +126,7 @@ theorem diagAt_of_conj (h : Cfg55E G z k S T Tstar p H P g X Y)
     rw [← hcw]
     exact conj_mem_centralizer ho.2 c
   · rw [Subgroup.card_map_of_injective (MulAut.conj c).injective]
-    exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd H) (Subgroup.card_dvd_of_le inf_le_left)
+    exact Odd.of_dvd_nat (L52Two.odd_card_O H) (Subgroup.card_dvd_of_le inf_le_left)
   · rintro _ ⟨i, hi, rfl⟩ _ ⟨o, ho, rfl⟩
     have hiw : i ∈ centralizer ({w} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.mpr (hIU i hi w hwU)

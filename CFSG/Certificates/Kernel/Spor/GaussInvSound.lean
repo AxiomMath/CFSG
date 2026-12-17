@@ -2,6 +2,10 @@ module
 
 public import Certificates.Data.CFSGNative.J1.Vec
 public import CFSG.Certificates.Kernel.SporSch.LyMatLemmas
+import CFSG.Init.Control.Id
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Mathlib.RingTheory.WittVector.IsPoly
 
 public section
 
@@ -32,7 +36,7 @@ theorem gaussInv_fold (p d : Nat) (X : List (List Nat)) : gaussInv p d X =
     (((List.range d).foldl (gStep p d) ((X.map fun (r : List Nat) => r.toArray).toArray,
       ((idL d).map fun (r : List Nat) => r.toArray).toArray)).2.map fun row => row.toList).toList := by
   unfold gaussInv
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', ite_pure_yieldL,
+  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', ite_pure_yield,
     List.forIn_pure_yield_eq_foldl, pure_bind]
   have h1 : ∀ a b : Nat, [a:b].size = b - a := fun a b => by simp [Std.Legacy.Range.size]
   simp only [h1, Nat.sub_zero, ← List.range_eq_range']
@@ -81,9 +85,6 @@ theorem pivF_congr {p d c : Nat} {A m : Array (Array Nat)}
   unfold pivS
   rw [h x (by omega)]
 
-theorem get_map' {α β : Type} [Inhabited α] [Inhabited β] {a : Array α} {f : α → β} {j : Nat}
-    (hj : j < a.size) : (a.map f)[j]! = f a[j]! := get_mapR a f hj
-
 theorem scale_sim {p d c : Nat} (hp : 0 < p) {m r A : Array (Array Nat)} (h : Sim p d m r A)
     (hc : c < d) :
     Sim p d (m.set! c (m[c]!.map fun x => x * invMod p ((m[c]!)[c]! % p) % p))
@@ -96,7 +97,7 @@ theorem scale_sim {p d c : Nat} (hp : 0 < p) {m r A : Array (Array Nat)} (h : Si
   have hiv : (A[c]!)[c]! ^ (p - 2) % p = invMod p ((m[c]!)[c]! % p) := by
     unfold invMod
     rw [hcc.1, Nat.mod_eq_of_lt hcc.2.2.1]
-  rw [get_map' (by omega), get_map' (by omega), get_map' (by omega), get_map' (by omega), hiv,
+  rw [YGroups.DCE.BigOmega.getElem!_map_lt (by omega), YGroups.DCE.BigOmega.getElem!_map_lt (by omega), YGroups.DCE.BigOmega.getElem!_map_lt (by omega), YGroups.DCE.BigOmega.getElem!_map_lt (by omega), hiv,
     e1, e2]
   exact ⟨rfl, rfl, Nat.mod_lt _ hp, Nat.mod_lt _ hp⟩
 
@@ -279,18 +280,18 @@ theorem init_sim {p d : Nat} (hp : 2 ≤ p) {X : List (List Nat)}
   refine ⟨?_, by rw [toArr_row_size _ _ (by omega), hrl i hi],
     by rw [toArr_row_size _ _ (by rw [idL_length]; exact hi), idL_row_length hi], fun j hj => ?_⟩
   · unfold initG
-    rw [ofFn_get! _ hi]
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi]
     simp
   · have g1 : ((initG p d ((X.map fun (r : List Nat) => r.toArray).toArray))[i]!)[j]! =
         (X.getD i []).getD j 0 := by
       unfold initG
-      rw [ofFn_get! _ hi, ofFn_get! _ (by omega)]
+      rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (by omega)]
       simp only [hj, ↓reduceIte]
       rw [toArr_get, Nat.mod_eq_of_lt (hlt i hi j hj)]
     have g2 : ((initG p d ((X.map fun (r : List Nat) => r.toArray).toArray))[i]!)[d + j]! =
         if i = j then 1 else 0 := by
       unfold initG
-      rw [ofFn_get! _ hi, ofFn_get! _ (by omega)]
+      rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (by omega)]
       simp only [Nat.not_lt.2 (Nat.le_add_right d j), ↓reduceIte, Nat.add_sub_cancel_left]
       by_cases e : i = j
       · simp [e]
@@ -400,7 +401,7 @@ theorem gaussInv_spec {p d : Nat} {X Y : List (List Nat)} (hp : p.Prime)
     intro i hi j hj
     have e := congrArg (fun B : Array (Array Nat) => (B[i]!)[j]!) hinv
     beta_reduce at e
-    rw [ofFn_get! _ hi, ofFn_get! _ hj, get_mapR _ _ (by omega)] at e
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj, getElem!_map_lt _ _ (by omega)] at e
     obtain ⟨a1, -, -, a4⟩ := hrow i hi
     rw [← (a4 j hj).2.1, ← e, getElem!_pos _ j (by simp [a1]; omega),
       getElem!_pos _ (d + j) (by omega), Array.getElem_extract]

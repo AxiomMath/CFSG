@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GU6Ug
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GU6Field
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -18,7 +20,7 @@ theorem ringEquiv_eq_id_of_iterate_five [Finite F] (hF : Nat.card F = 16) (σ : 
   have hcomm : σ.toRingHom.comp (algebraMap (ZMod 2) F) = algebraMap (ZMod 2) F :=
     RingHom.ext_zmod _ _
   let e : F ≃ₐ[ZMod 2] F :=
-    AlgEquiv.ofRingEquiv (f := σ) (fun r => by
+    AlgEquiv.ofCommutes (e := σ) (fun r => by
       have h := congrArg (fun g : ZMod 2 →+* F => g r) hcomm
       simpa using h)
   have hpow : ∀ (k : ℕ) (y : F), (e ^ k) y = (σ : F → F)^[k] y := by
@@ -56,24 +58,6 @@ theorem ringEquiv_eq_id_of_iterate_five [Finite F] (hF : Nat.card F = 16) (σ : 
   have := congrArg (fun f : F ≃ₐ[ZMod 2] F => f x) he
   exact this
 
-
-omit [DecidableEq F] [CharP F 2] in
-theorem exists_fifth_root_ne_one [Finite F] (hF : Nat.card F = 16) :
-    ∃ ζ : F, ζ ^ 5 = 1 ∧ ζ ≠ 1 := by
-  have : Fintype F := Fintype.ofFinite F
-  have : Fintype Fˣ := Fintype.ofFinite Fˣ
-  have hcard : Nat.card Fˣ = 15 := by
-    rw [Nat.card_units, hF]
-  have h5 : 5 ∣ Nat.card Fˣ := by rw [hcard]; norm_num
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' 5 h5
-  refine ⟨(u : F), ?_, ?_⟩
-  · have h1 : u ^ 5 = 1 := by rw [← hu]; exact pow_orderOf_eq_one u
-    rw [← Units.val_pow_eq_pow_val, h1, Units.val_one]
-  · intro h
-    have h' : u = 1 := Units.ext h
-    rw [h', orderOf_one] at hu
-    norm_num at hu
 
 omit [DecidableEq F] in
 theorem commutant_scalar [Finite F] (hF : Nat.card F = (2 ^ 2) ^ 2) (M : GL (Fin 6) F)
@@ -179,15 +163,6 @@ theorem commutant_scalar [Finite F] (hF : Nat.card F = (2 ^ 2) ^ 2) (M : GL (Fin
     simp [hmeq i 0]
   · rw [hoff i k hik, Matrix.smul_apply, Matrix.one_apply_ne hik, smul_zero]
 
-
-omit [DecidableEq F] [CharP F 2] in
-theorem ringAut_pow_apply (φ : F ≃+* F) (k : ℕ) (y : F) :
-    ((φ : RingAut F) ^ k) y = (⇑φ)^[k] y := by
-  induction k generalizing y with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, Function.iterate_succ_apply, ← ih]
-    rfl
 
 omit [DecidableEq F] [CharP F 2] in
 theorem iterate_five_eq_id [Finite F] (hF : Nat.card F = 16) (φ : F ≃+* F) {ζ : F}

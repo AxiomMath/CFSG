@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongOFRCExcRed
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongOFRCArith
 public import CFSG.RankThree.Chevalley.SteinbergBNExceptionalCyclotomicExhaustion
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -104,7 +105,7 @@ theorem untwCrossRankStep_of_row {τ : Tag} {D : List ℕ} {N : ℕ}
   intro ℓ f₀ p hℓ hf₀ hp hp5 hne K k _ _ _ _ hK hk hrkK
   have hpq : ¬ p ∣ Nat.card K := by
     rw [hK]
-    exact OFRC.not_dvd_pow_of_ne hp hℓ hne
+    exact not_dvd_pow hp hℓ hne
   have hdvd : p ∣ Nat.card (adjointGroup τ K) := by
     obtain ⟨E, -, -, hcardE⟩ := CFSG.SectionRank.exists_pRank hp.one_lt
       (⊤ : Subgroup (adjointGroup τ K))

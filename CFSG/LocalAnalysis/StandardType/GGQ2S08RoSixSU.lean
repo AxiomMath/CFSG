@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeBlock
 public import CFSG.LocalAnalysis.StandardType.GGSixLinearModelMono
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 public import CFSG.RankThree.PartOne.KF.UnitaryModel
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -21,43 +23,12 @@ open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
 variable {F : Type} [Field F] [Finite F]
 
 omit [Finite F] in
-private theorem ggQ2s08r6_pow_three_eq_one (hF : Nat.card F = 4) (c : Fˣ) : c ^ 3 = 1 := by
-  have hcard : Nat.card Fˣ = 3 := by rw [Nat.card_units, hF]
-  have h := pow_card_eq_one' (G := Fˣ) (x := c)
-  rwa [hcard] at h
-
-omit [Finite F] in
-private theorem ggQ2s08r6_det_diagHom_units {n : ℕ} (d : Fin n → Fˣ) :
-    Matrix.GeneralLinearGroup.det (diagHom n d) = ∏ i, d i := by
-  apply Units.ext
-  rw [Matrix.GeneralLinearGroup.val_det_apply, Units.coe_prod, det_diagHom]
-
-private theorem ggQ2s08r6_exists_omega (hF : Nat.card F = 4) :
-    ∃ ω : Fˣ, ω ≠ 1 ∧ ω ^ 3 = 1 ∧ ω ≠ ω⁻¹ := by
-  have hcard : Nat.card Fˣ = 3 := by rw [Nat.card_units, hF]
-  have : Nontrivial Fˣ :=
-    Finite.one_lt_card_iff_nontrivial.mp (by rw [hcard]; norm_num)
-  obtain ⟨ω, hω1⟩ := exists_ne (1 : Fˣ)
-  refine ⟨ω, hω1, ggQ2s08r6_pow_three_eq_one hF ω, ?_⟩
-  intro he
-  have h2 : ω ^ 2 = 1 := by
-    rw [pow_two]
-    calc ω * ω = ω⁻¹ * ω := congrArg (fun x : Fˣ => x * ω) he
-      _ = 1 := inv_mul_cancel ω
-  have h3 : ω ^ 3 = 1 := ggQ2s08r6_pow_three_eq_one hF ω
-  have h1 : ω = 1 := by
-    have h := (pow_gcd_eq_one (m := 3) (n := 2)).mpr ⟨h3, h2⟩
-    have hg : Nat.gcd 3 2 = 1 := by norm_num
-    rwa [hg, pow_one] at h
-  exact hω1 h1
-
-omit [Finite F] in
 private theorem ggQ2s08r6_prod_eq_one_of_conj {A : GL (Fin 6) F} {t t' : Fin 6 → Fˣ}
     (hconj : A * diagHom 6 t * A⁻¹ = diagHom 6 t') (ht : ∏ i, t i = 1) :
     ∏ i, t' i = 1 := by
   have hdet := congrArg Matrix.GeneralLinearGroup.det hconj
   rw [map_mul, map_mul, map_inv] at hdet
-  simp only [ggQ2s08r6_det_diagHom_units, ht] at hdet
+  simp only [ggQ2s08rN_det_diagHom_units, ht] at hdet
   simpa using hdet.symm
 
 omit [Finite F] in
@@ -67,15 +38,15 @@ theorem ggQ2s08r6_scalar_mem (hF : Nat.card F = 4) (c : Fˣ) :
   change Matrix.GeneralLinearGroup.scalar (Fin 6) c ∈ unitarySU 2 1 F 6
   refine (CFSG.LinearGroups.scalar_mem_statedSU_iff (K := F) (p := 2) (f := 1) Nat.prime_two
     hK (n := 6) (by norm_num) c).mpr ⟨?_, ?_⟩
-  · rw [show (6 : ℕ) = 3 * 2 by norm_num, pow_mul, ggQ2s08r6_pow_three_eq_one hF c, one_pow]
-  · rw [show 2 ^ 1 + 1 = 3 by norm_num, ggQ2s08r6_pow_three_eq_one hF c]
+  · rw [show (6 : ℕ) = 3 * 2 by norm_num, pow_mul, unit_pow_three hF c, one_pow]
+  · rw [show 2 ^ 1 + 1 = 3 by norm_num, unit_pow_three hF c]
 
 theorem ggQ2s08r6_exists_monomial (hF : Nat.card F = 4) {A : GL (Fin 6) F}
     (h : ∀ t : Fin 6 → Fˣ, ∏ i, t i = 1 →
       ∃ t' : Fin 6 → Fˣ, A * diagHom 6 t * A⁻¹ = diagHom 6 t') :
     ∃ (σ : Equiv.Perm (Fin 6)) (u : Fin 6 → Fˣ), A = permGL σ * diagHom 6 u := by
   classical
-  obtain ⟨ω, -, -, hωne⟩ := ggQ2s08r6_exists_omega (F := F) hF
+  obtain ⟨ω, -, -, hωne⟩ := ggQ2s08rN_exists_omega (F := F) hF
   let S := {t : Fin 6 → Fˣ // ∏ i, t i = 1}
   let φ : S → S := fun t =>
     ⟨Classical.choose (h t.1 t.2), ggQ2s08r6_prod_eq_one_of_conj

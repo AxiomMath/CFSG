@@ -65,7 +65,7 @@ theorem Ctilde_eq_centralizer {γ : Geo H M} (hγ : vtype γ = false) :
   have := (C.isSec_Vn γ).normal_subgroupOf
   apply le_antisymm
   · intro x hx
-    refine ⟨fixSecIn_le_sec _ _ _ hx, ?_⟩
+    refine ⟨S43.Even.EvenMod.fixSecIn_le _ _ _ hx, ?_⟩
     have hle : oTwoRes (stab γ) ≤ Subgroup.centralizer ({x} : Set G) := by
       rw [oTwoRes, Subgroup.closure_le]
       rintro l ⟨hl, m, hm, hlm⟩
@@ -95,10 +95,10 @@ theorem exists_smul_γ_δ_ε (P : CritPath α β α') {l : Geo H M} (hl : l ∈ 
     ∃ g : ↥(H ⊔ M), g • P.γ = P.γ ∧ g • P.δ = α' ∧ g • P.ε = l := by
   have hb := C.hb6
   obtain ⟨g0, hg0γ, hg0δ⟩ := C.exists_smul_γ_δ P
-  have hγ' : P.γ ∈ nbrs α' := mem_nbrs_comm (P.γ_adj (by omega))
+  have hγ' : P.γ ∈ nbrs α' := S42B1.nbrs_symm (P.γ_adj (by omega))
   have hl0 : g0 • P.ε ∈ nbrs α' := by
     have := (smul_mem_nbrs_iff g0 (l := P.δ) (δ := P.ε)).mpr
-      (mem_nbrs_comm (P.ε_adj (by omega)))
+      (S42B1.nbrs_symm (P.ε_adj (by omega)))
     rwa [hg0δ] at this
   have hl0γ : g0 • P.ε ≠ P.γ := by
     intro h
@@ -107,10 +107,10 @@ theorem exists_smul_γ_δ_ε (P : CritPath α β α') {l : Geo H M} (hl : l ∈ 
     exact (smul_left_cancel g0 this).symm
   by_cases hll : g0 • P.ε = l
   · exact ⟨g0, hg0γ, hg0δ, hll⟩
-  · obtain ⟨z, hzZ, hzQ⟩ := IsConcreteLE.not_le_iff_exists.mp C.hc.not_le
+  · obtain ⟨z, hzZ, hzQ⟩ := not_le_iff_exists_mem_notMem.mp C.hc.not_le
     have hzα' : z ∈ stab α' := (Zv_le_stab_pair C.hA C.hc C.hcomm).2 hzZ
     have hzγ : z ∈ stab P.γ :=
-      Zv_le_stab_of_dist_le_bMin C.hA (by rw [P.dist_start_γ (by omega)]; omega) hzZ
+      Zv_le_stab_of_dist_le' C.hA (by rw [P.dist_start_γ (by omega)]; omega) hzZ
     let zz : ↥(H ⊔ M) := ⟨z, stab_le _ hzα'⟩
     have hzzγ : zz • P.γ = P.γ := smul_eq_of_mem_stab hzγ
     have hzzα' : zz • α' = α' := smul_eq_of_mem_stab hzα'
@@ -123,7 +123,7 @@ theorem exists_smul_γ_δ_ε (P : CritPath α β α') {l : Geo H M} (hl : l ∈ 
       intro h
       exact hzQ (mem_Qv_of_fixes_two_nbrs C.hA C.vtype_alpha' hγ' hl0 hl0γ.symm hzα' hzγ
         (mem_stab_of_smul_eq h))
-    have hn := eq_of_three_mem_nbrs C.hA C.vtype_alpha' hl0γ.symm hlγ.symm hll hγ' hl0 hl
+    have hn := F53B3.eq_of_three_nbrs C.hA C.vtype_alpha' hl0γ.symm hlγ.symm hll hγ' hl0 hl
     have hz4 : zz • (g0 • P.ε) = l := by
       have hm : zz • (g0 • P.ε) ∈ ({P.γ, g0 • P.ε, l} : Set (Geo H M)) := hn ▸ hz1
       rcases hm with h | h | h
@@ -144,7 +144,7 @@ theorem Ctilde_le_Vn_inf (P : CritPath α β α') {l : Geo H M} (hl : l ∈ nbrs
   obtain ⟨g, hgγ, -, hgε⟩ := C.exists_smul_γ_δ_ε P hl hlγ
   rw [← hgε, C.Vn_inf_smul_ε P hgγ]
   have hN := C.Ctilde_normal P.γ (mem_stab_of_smul_eq hgγ)
-  calc Ctilde P.γ = conjSub (g : G) (Ctilde P.γ) := (conjSub_eq_of_mem_normalizer hN).symm
+  calc Ctilde P.γ = conjSub (g : G) (Ctilde P.γ) := (SzVB.OddAux.conjSub_eq_of_mem_normalizer' hN).symm
     _ ≤ conjSub (g : G) (Vn P.γ ⊓ Vn P.ε) := conjSub_mono _ (C.Ctilde_le_inter P (C.vhatData P))
 
 end Step3Ctx

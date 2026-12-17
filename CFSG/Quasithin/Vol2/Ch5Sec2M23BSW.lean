@@ -2,6 +2,8 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.BrauerSuzukiWallCardTwoOrder
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.EscapingCaseOneQuotient
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -73,42 +75,6 @@ theorem orderOf_eq_two_of_isInvolution {x : G} (h : GorensteinWalter.IsInvolutio
     orderOf x = 2 :=
   orderOf_eq_prime h.2 h.1
 
-theorem eq_one_or_eq_of_mem_zpowers_of_orderOf_two {t z : G} (ht : orderOf t = 2)
-    (hz : z ∈ Subgroup.zpowers t) : z = 1 ∨ z = t := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  rw [← zpow_mod_orderOf, ht]
-  have : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by omega
-  rcases this with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
-
-theorem card_centralizer_conj [Finite G] (g w : G) :
-    Nat.card (Subgroup.centralizer ({g * w * g⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({w} : Set G)) := by
-  refine Nat.card_congr
-    { toFun := fun c => ⟨g⁻¹ * c * g, ?_⟩
-      invFun := fun c => ⟨g * c * g⁻¹, ?_⟩
-      left_inv := fun c => Subtype.ext (by dsimp only; group)
-      right_inv := fun c => Subtype.ext (by dsimp only; group) }
-  · have h := Subgroup.mem_centralizer_singleton_iff.mp c.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc g⁻¹ * c * g * w = g⁻¹ * (c * (g * w * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * w * g⁻¹) * c) * g := by rw [h]
-      _ = w * (g⁻¹ * c * g) := by group
-  · have h := Subgroup.mem_centralizer_singleton_iff.mp c.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc g * c * g⁻¹ * (g * w * g⁻¹) = g * (c * w) * g⁻¹ := by group
-      _ = g * (w * c) * g⁻¹ := by rw [h]
-      _ = g * w * g⁻¹ * (g * c * g⁻¹) := by group
-
-theorem centralizer_inv_eq (y : G) :
-    Subgroup.centralizer ({y⁻¹} : Set G) = Subgroup.centralizer ({y} : Set G) := by
-  ext g
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  exact Commute.inv_right_iff
-
 theorem exists_conj_eq_or_eq_inv_of_commute [Finite G] {y u w j : G} (hy3 : orderOf y = 3)
     (hu2 : orderOf u = 2) (hyu : y * u = u * y)
     (hinv : ∀ i j : G, orderOf i = 2 → orderOf j = 2 → ∃ g : G, g * i * g⁻¹ = j)
@@ -136,7 +102,7 @@ theorem card_centralizer_eq_of_conj [Finite G] {y w g : G}
     (hg : g * w * g⁻¹ = y ∨ g * w * g⁻¹ = y⁻¹) :
     Nat.card (Subgroup.centralizer ({w} : Set G)) =
       Nat.card (Subgroup.centralizer ({y} : Set G)) := by
-  rw [← card_centralizer_conj g w]
+  rw [← LocalAnalysis.GLTheoremA.I1416Rows.card_centralizer_conj' g w]
   rcases hg with h | h
   · rw [h]
   · rw [h, centralizer_inv_eq]
@@ -185,7 +151,7 @@ theorem card_centralizer_eq_or_of_bsw [Finite G] {E : Subgroup G} {y u r : G}
   set u₀ : ↥C := ⟨u, huC⟩ with hu₀
   have hu₀2 : orderOf u₀ = 2 := by rw [← Subgroup.orderOf_coe]; exact hu2
   set t : ↥C ⧸ Y := mk u₀ with ht
-  have ht2 : orderOf t = 2 := orderOf_mk_eq_two hYodd hu₀2
+  have ht2 : orderOf t = 2 := ComponentClassification.UnbalancedLayer.orderOf_mk_eq_two hYodd hu₀2
   set E₀ : Subgroup ↥C := E.subgroupOf C with hE₀
   have hmemE₀ : ∀ c : ↥C, c ∈ E₀ ↔ (c : G) ∈ E := fun c => Subgroup.mem_subgroupOf
   set H : Subgroup (↥C ⧸ Y) := Subgroup.centralizer ({t} : Set (↥C ⧸ Y)) with hHdef
@@ -299,12 +265,12 @@ theorem card_centralizer_eq_or_of_bsw [Finite G] {E : Subgroup G} {y u r : G}
     intro g hg
     rw [Subgroup.disjoint_def]
     intro z hzK hzc
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_two ht2 hzK with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two ht2 hzK with h | h
     · exact h
     · exfalso
       obtain ⟨w, hw, hwz⟩ := hzc
       have hwz' : g * w * g⁻¹ = z := by simpa [MulAut.conj_apply] using hwz
-      rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_two ht2 hw with h' | h'
+      rcases eq_one_or_eq_of_mem_zpowers_two ht2 hw with h' | h'
       · rw [h', mul_one, mul_inv_cancel, h] at hwz'
         exact ht_inv.1 hwz'.symm
       · apply hg

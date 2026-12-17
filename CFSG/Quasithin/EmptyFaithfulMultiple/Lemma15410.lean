@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15410Section
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15410Internal
 import CFSG.Quasithin.Vol2.Ch3Basic
 public import CFSG.Quasithin.EmptyFaithfulMultiple.TheoremE
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,30 +16,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 section Steps
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem exists_ne_one_mem_centralizer_of_two_dvd {S V : Subgroup G} (hS : IsPGroup 2 S)
-    (hSV : S ≤ Subgroup.normalizer (V : Set G)) (hV : 2 ∣ Nat.card V) :
-    ∃ v ∈ V, v ≠ 1 ∧ v ∈ Subgroup.centralizer (S : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let _ : MulAction S V :=
-    { smul := fun s v => ⟨(s : G) * v * (s : G)⁻¹,
-        (Subgroup.mem_normalizer_iff.mp (hSV s.2) v).mp v.2⟩
-      one_smul := fun v => Subtype.ext (by
-        change ((1 : S) : G) * v * ((1 : S) : G)⁻¹ = v
-        simp)
-      mul_smul := fun a b v => Subtype.ext (by
-        change ((a * b : S) : G) * v * ((a * b : S) : G)⁻¹ =
-          (a : G) * ((b : G) * v * (b : G)⁻¹) * (a : G)⁻¹
-        simp only [Subgroup.coe_mul, mul_inv_rev, mul_assoc]) }
-  have h1 : (1 : V) ∈ MulAction.fixedPoints S V := fun s => Subtype.ext (by
-    change (s : G) * 1 * (s : G)⁻¹ = 1
-    simp)
-  obtain ⟨v, hv, hne⟩ := hS.exists_fixed_point_of_prime_dvd_card_of_fixed_point V hV h1
-  refine ⟨v, v.2, fun h => hne (Subtype.ext h.symm), ?_⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro s hs
-  have h : (s : G) * v * s⁻¹ = v := congrArg Subtype.val (hv ⟨s, hs⟩)
-  exact mul_inv_eq_iff_eq_mul.mp h
 
 theorem mem_normalizer_centralizer {W : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (W : Set G)) :
@@ -83,7 +60,7 @@ theorem not_le_pCoreOf_of_not_le_centralizer {T M X : Subgroup G} (hT2 : IsPGrou
     rw [hP, autOn, Subgroup.mem_map]
     rfl
   have hPodd : Odd (Nat.card P) := by
-    rw [hP, card_autOn_eq_relIndex hXN]
+    rw [hP, AutOn.card_autOn_eq_relIndex hXN]
     have hle : pCoreOf 2 X ≤ X ⊓ Subgroup.centralizer (V : Set G) := by
       refine le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 X) fun q hq => ?_
       rw [Subgroup.mem_centralizer_iff]
@@ -117,7 +94,7 @@ theorem not_le_pCoreOf_of_not_le_centralizer {T M X : Subgroup G} (hT2 : IsPGrou
       refine (hmemP _).mpr ⟨⟨t, hTN ht⟩ * g * ⟨t, hTN ht⟩⁻¹, ?_, by
         rw [map_mul, map_mul, map_inv]⟩
       exact (Subgroup.mem_normalizer_iff.mp (hTX ht) g).mp hg
-    refine ⟨conjAct V ⟨t, hTN ht⟩ c, apply_mem_commV hτ hc, ?_⟩
+    refine ⟨conjAct V ⟨t, hTN ht⟩ c, commV_apply_mem_of_normalizes hτ hc, ?_⟩
     rw [Subgroup.subtype_apply, hcV]
     rfl
   have hU2 : 2 ∣ Nat.card U := by

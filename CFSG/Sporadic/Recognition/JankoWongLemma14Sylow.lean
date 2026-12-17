@@ -23,7 +23,7 @@ theorem exists_mem_normalizer_of_lt {G : Type*} [Group G] [Finite G] {p : ℕ} [
     intro x hx
     have : (⟨x, hx⟩ : ↥B) ∈ H₀ := by rw [htop]; trivial
     exact Subgroup.mem_subgroupOf.mp this
-  obtain ⟨g₀, hg₀N, hg₀H⟩ := IsConcreteLE.exists_of_lt (hNC H₀ hlt)
+  obtain ⟨g₀, hg₀N, hg₀H⟩ := exists_mem_notMem_of_lt (hNC H₀ hlt)
   refine ⟨(g₀ : G), g₀.2, fun hmem => hg₀H (Subgroup.mem_subgroupOf.mpr hmem), ?_⟩
   rw [Subgroup.mem_normalizer_iff]
   intro h

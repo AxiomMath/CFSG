@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrLangRegKG
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeATorus
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeACover
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryTorus
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -167,7 +168,7 @@ theorem largeEvenLabelAll_torusLift_typeA {p : ℕ} {lab : LargeEvenLabel} (hp :
   have : CharP K 2 := charP_two_of_card hK
   have hpK : p ∣ Nat.card K - 1 := by rw [hK]; exact hpn
   exact ⟨K, inferInstance, inferInstance, hK, hQ',
-    TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
+    TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
       (TypeA.ggTorusLift_sub_two hp hpK (by omega) (TypeA.slHasSections_of_five_le (by omega)))⟩
 
 theorem largeEvenLabelAll_torusLift_splitTypeARank

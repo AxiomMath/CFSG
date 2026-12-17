@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDirect
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerPlaneAux
 public import CFSG.Quasithin.Background.B6Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -20,21 +22,6 @@ theorem inf_le_localNormalizer (T L : Subgroup H) : T ⊓ L ≤ localNormalizer 
   le_inf Subgroup.le_normalizer inf_le_right
 
 theorem localNormalizer_le (T L : Subgroup H) : localNormalizer T L ≤ L := inf_le_right
-
-theorem mem_normalizer_inf {A B : Subgroup H} {g : H} (hA : g ∈ Subgroup.normalizer (A : Set H))
-    (hB : g ∈ Subgroup.normalizer (B : Set H)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup H) : Set H) :=
-  Subgroup.mem_normalizer_iff.2 fun h =>
-    and_congr (Subgroup.mem_normalizer_iff.1 hA h) (Subgroup.mem_normalizer_iff.1 hB h)
-
-theorem mem_normalizer_iSup {ι : Sort*} (Y : ι → Subgroup H) {g : H}
-    (h : ∀ j, g ∈ Subgroup.normalizer (Y j : Set H)) :
-    g ∈ Subgroup.normalizer ((⨆ j, Y j : Subgroup H) : Set H) := by
-  refine mem_normalizer_of_conjSub_le ?_ ?_
-  · rw [show conjSub g (⨆ j, Y j) = ⨆ j, conjSub g (Y j) from OrderIso.map_iSup _ _]
-    exact iSup_mono fun j => le_of_eq (conjSub_eq_self (h j))
-  · rw [show conjSub g⁻¹ (⨆ j, Y j) = ⨆ j, conjSub g⁻¹ (Y j) from OrderIso.map_iSup _ _]
-    exact iSup_mono fun j => le_of_eq (conjSub_eq_self (Subgroup.inv_mem _ (h j)))
 
 theorem conj_normalizes_of_normal_sylow [Finite H] {p : ℕ} [Fact p.Prime] {B U : Subgroup H}
     (Q : Sylow p ↥B) (hQ : (Q : Subgroup ↥B) = U.subgroupOf B) (hUB : U ≤ B)
@@ -137,7 +124,7 @@ theorem transitive_direct_product_local_sylow_normalizers [Finite H]
     have hK_card : Nat.card ↥K = ∏ i, Nat.card ↥(L i) := by
       rw [hK]; exact natCard_iSup_eq_prod L hcommP hindL
     rw [natCard_iSup_eq_prod _ hcommU hindU, hD.card_eq, hK_card,
-      Nat.factorization_prod (fun i _ => Nat.card_pos.ne'), Finsupp.finsetSum_apply,
+      Nat.factorization_prod (fun i _ => Nat.card_pos.ne'), sum_apply,
       ← Finset.prod_pow_eq_pow_sum]
     exact le_of_eq (Finset.prod_congr rfl fun i _ => (hU i).card_eq.symm)
   have hBL : ∀ i, localNormalizer T (L i) ≤ L i := fun i => localNormalizer_le T (L i)
@@ -145,14 +132,14 @@ theorem transitive_direct_product_local_sylow_normalizers [Finite H]
       Subgroup.normalizer ((T ⊓ K : Subgroup H) : Set H) := by
     intro i b hb
     rw [hDeq]
-    refine mem_normalizer_iSup _ fun j => ?_
+    refine fam_normalizer_iSup _ fun j => ?_
     by_cases hji : j = i
     · subst hji; exact hb.1
     · have hbc : b ∈ Subgroup.centralizer ((T ⊓ L j : Subgroup H) : Set H) :=
         Subgroup.mem_centralizer_iff.2 fun x hx => (hcomm i j (Ne.symm hji) b (hBL i hb) x hx.2).symm
       exact Subgroup.centralizer_le_normalizer _ hbc
   have hTN : T ≤ Subgroup.normalizer ((T ⊓ K : Subgroup H) : Set H) := fun t ht =>
-    mem_normalizer_inf (Subgroup.le_normalizer ht) (hTK ht)
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer ht) (hTK ht)
   have hNtop : Subgroup.normalizer ((T ⊓ K : Subgroup H) : Set H) < ⊤ := by
     refine lt_top_iff_ne_top.2 fun hN => ?_
     obtain i : Fin r := ⟨0, hr⟩
@@ -160,7 +147,7 @@ theorem transitive_direct_product_local_sylow_normalizers [Finite H]
       intro x hx
       refine ⟨?_, hx⟩
       have h1 : x ∈ Subgroup.normalizer ((T ⊓ K : Subgroup H) : Set H) := by rw [hN]; trivial
-      have h2 := mem_normalizer_inf h1 (hKnorm i (hLK i hx))
+      have h2 := mem_normalizer_inf_of_mem h1 (hKnorm i (hLK i hx))
       rwa [hDL i] at h2
     exact absurd (lt_of_le_of_lt hle (hBmax i).1) (lt_irrefl _)
   have hNM : Subgroup.normalizer ((T ⊓ K : Subgroup H) : Set H) ≤ M := hmax _ hTN hNtop
@@ -191,7 +178,7 @@ theorem transitive_direct_product_local_sylow_normalizers [Finite H]
     refine Subgroup.noncommProd_mem _ _ fun i _ => ?_
     refine le_iSup (fun j => localNormalizer T (L j)) i ?_
     refine mem_localNormalizer_of_normalizes (hU i) (x i).2 ?_
-    refine mem_normalizer_of_forall_mem (fun z hz => ?_) (fun z hz => ?_)
+    refine r5e_mem_normalizer_of_conj (fun z hz => ?_) (fun z hz => ?_)
     · rw [← conj_noncommPiCoprod_eq L hcommP x i (hBL i hz)]
       exact (Subgroup.mem_normalizer_iff.1 (hk i) z).1 hz
     · have h := conj_noncommPiCoprod_eq L hcommP x⁻¹ i (hBL i hz)
@@ -205,12 +192,12 @@ theorem transitive_direct_product_local_sylow_normalizers [Finite H]
     · rintro k ⟨hkM, hkK⟩
       refine hcoord k hkK fun i => ?_
       have h1 : k ∈ Subgroup.normalizer ((M ⊓ L i : Subgroup H) : Set H) :=
-        mem_normalizer_inf (Subgroup.le_normalizer hkM) (hKnorm i hkK)
+        mem_normalizer_inf_of_mem (Subgroup.le_normalizer hkM) (hKnorm i hkK)
       rwa [hML i] at h1
     · exact le_inf (iSup_le hBM) (iSup_le fun i => (hBL i).trans (hLK i))
   have hMN : M = Subgroup.normalizer ((T ⊓ K : Subgroup H) : Set H) := by
     refine le_antisymm (fun m hm => ?_) hNM
-    obtain ⟨k, hk, t, ht, rfl⟩ := mem_sup_mul hTK (show m ∈ K ⊔ T by rw [hKT]; trivial)
+    obtain ⟨k, hk, t, ht, rfl⟩ := exists_mul_of_sup hTK (show m ∈ K ⊔ T by rw [hKT]; trivial)
     have hkM : k ∈ M := by
       have := M.mul_mem hm (M.inv_mem (hTM ht))
       simpa using this
@@ -220,7 +207,7 @@ theorem transitive_direct_product_local_sylow_normalizers [Finite H]
     exact Subgroup.mul_mem _ (iSup_le hBN hkB) (hTN ht)
   have hMT : M = (⨆ i, localNormalizer T (L i)) ⊔ T := by
     refine le_antisymm (fun m hm => ?_) (sup_le (iSup_le hBM) hTM)
-    obtain ⟨k, hk, t, ht, rfl⟩ := mem_sup_mul hTK (show m ∈ K ⊔ T by rw [hKT]; trivial)
+    obtain ⟨k, hk, t, ht, rfl⟩ := exists_mul_of_sup hTK (show m ∈ K ⊔ T by rw [hKT]; trivial)
     have hkM : k ∈ M := by
       have := M.mul_mem hm (M.inv_mem (hTM ht))
       simpa using this
@@ -231,7 +218,7 @@ theorem transitive_direct_product_local_sylow_normalizers [Finite H]
   have hNT : Subgroup.normalizer (T : Set H) ≤ M := by
     intro n hn
     rw [hMN]
-    exact mem_normalizer_inf hn ((by rw [Subgroup.normalizer_eq_top_iff.2 hKn]; trivial))
+    exact mem_normalizer_inf_of_mem hn ((by rw [Subgroup.normalizer_eq_top_iff.2 hKn]; trivial))
   refine ⟨hU, hDeq, hMN, hMT, hMK, hML, hNT, ?_⟩
   have hMsup : M ⊔ K = ⊤ := by
     rw [eq_top_iff, ← hKT]

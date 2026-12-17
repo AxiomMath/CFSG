@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4EndGThreeNine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,26 +16,6 @@ open CFSG.ComponentClassification.AschbacherTheorem5.SectionSix
 open CFSG.ComponentClassification.AschbacherKnownGroup (HasCyclicSylowTwo)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem exists_isSylowOf_le {K X : Subgroup G} (hX : IsPGroup 2 X) (hXK : X ≤ K) :
-    ∃ S : Subgroup G, IsSylowOf 2 S K ∧ X ≤ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hP⟩ := (hX.comap_subtype (K := K)).exists_le_sylow
-  refine ⟨(P : Subgroup K).map K.subtype, ⟨P, rfl⟩, fun x hx => ?_⟩
-  exact ⟨⟨x, hXK hx⟩, hP (show (⟨x, hXK hx⟩ : K) ∈ X.subgroupOf K from hx), rfl⟩
-
-theorem exists_sq_eq_one_ne_one {X : Subgroup G} (hX : IsPGroup 2 X) (hX1 : X ≠ ⊥) :
-    ∃ x ∈ X, x ^ 2 = 1 ∧ x ≠ 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : 2 ∣ Nat.card X := by
-    rcases hX.card_eq_or_dvd with h | h
-    · exact absurd ((eq_bot_iff_card X).mpr h) hX1
-    · exact h
-  obtain ⟨⟨x, hx⟩, hx2⟩ := exists_prime_orderOf_dvd_card' (G := X) 2 h2
-  rw [Subgroup.orderOf_mk] at hx2
-  exact ⟨x, hx, by rw [← hx2]; exact pow_orderOf_eq_one x,
-    fun h => by rw [h, orderOf_one] at hx2; norm_num at hx2⟩
 
 theorem exists_sq_eq_one_mem_inf_center {S N : Subgroup G} (hS : IsPGroup 2 S) (hNS : N ≤ S)
     (hSN : S ≤ normalizer (N : Set G)) (hN1 : N ≠ ⊥) :
@@ -58,28 +41,6 @@ theorem exists_sq_eq_one_mem_inf_center {S N : Subgroup G} (hS : IsPGroup 2 S) (
   have := mem_center_iff.mp hyZ ⟨s, hs⟩
   exact (congrArg Subtype.val this).symm
 
-theorem isSylowOf_top_of_normalizer_le {S H : Subgroup G} (hS : IsSylowOf 2 S H)
-    (hN : normalizer (S : Set G) ≤ H) : IsSylowOf 2 S ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨T, hT, hST⟩ := exists_isSylowOf_le hS.isPGroup (le_top : S ≤ ⊤)
-  by_cases hTS : T ≤ S
-  · rwa [le_antisymm hTS hST] at hT
-  exfalso
-  have : Group.IsNilpotent T := hT.isPGroup.isNilpotent
-  have hlt : S.subgroupOf T < ⊤ := by
-    refine lt_top_iff_ne_top.mpr fun h => hTS fun x hx => ?_
-    have : (⟨x, hx⟩ : T) ∈ S.subgroupOf T := h ▸ mem_top _
-    exact this
-  obtain ⟨y, hyN, hyS⟩ := IsConcreteLE.exists_of_lt
-    (Group.normalizerCondition_of_isNilpotent (S.subgroupOf T) hlt)
-  rw [← subgroupOf_normalizer_eq hST, mem_subgroupOf] at hyN
-  have hyH := hN hyN
-  have hle : S ⊔ zpowers (y : G) ≤ H := sup_le hS.le ((zpowers_le).mpr hyH)
-  have h2 : IsPGroup 2 ↥(S ⊔ zpowers (y : G)) :=
-    hT.isPGroup.to_le (sup_le hST ((zpowers_le).mpr y.2))
-  have heq := hS.eq_of_le le_sup_left hle h2
-  exact hyS (show (y : G) ∈ S from heq ▸ mem_sup_right (mem_zpowers _))
-
 namespace EndSetting
 
 variable {Q : Subgroup G} (hE : EndSetting Q)
@@ -101,7 +62,7 @@ theorem inf_ne_bot {S : Subgroup G} (hS : IsSylowOf 2 S (normalizer (Q : Set G))
   have := Nat.Prime.factorization_pos_of_dvd Nat.prime_two Nat.card_pos.ne' h2
   have h3 : (Nat.card Q).factorization 2 = 0 := by
     have := congrArg (fun m => m.factorization 2) hc
-    simp only [Nat.factorization_one, Finsupp.coe_zero, Pi.zero_apply,
+    simp only [Nat.factorization_one, FunLike.coe_zero, Pi.zero_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same] at this
     exact this.symm
   omega
@@ -110,7 +71,7 @@ theorem hasFourGroup_inf {S : Subgroup G} (hS : IsSylowOf 2 S (normalizer (Q : S
     HasFourGroup (S ⊓ Q) := by
   obtain ⟨E, hEK, hE2, hE4⟩ := hE.main.four
   obtain ⟨c, hcQ, hc⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf
-    (isSylowOf_inf hS) (isPGroup_of_sq_eq_one hE2) (hEK.trans (twoPrimeLayerIn_le Q))
+    (isSylowOf_inf hS) (AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hE2) (hEK.trans (twoPrimeLayerIn_le Q))
   exact (hasFourGroup_rightConjugate_iff.mpr ⟨E, le_rfl, hE2, hE4⟩).mono hc
 
 theorem isSylowOf_top {S : Subgroup G} (hS : IsSylowOf 2 S (normalizer (Q : Set G))) :
@@ -134,11 +95,11 @@ theorem isSylowOf_top {S : Subgroup G} (hS : IsSylowOf 2 S (normalizer (Q : Set 
 theorem exists_involution_commute {t : G} (htN : t ∈ normalizer (Q : Set G)) {k : ℕ}
     (ht : t ^ 2 ^ k = 1) : ∃ S : Subgroup G, IsSylowOf 2 S (normalizer (Q : Set G)) ∧ t ∈ S ∧
       ∃ z ∈ S ⊓ Q, z ^ 2 = 1 ∧ z ≠ 1 ∧ z * t = t * z := by
-  obtain ⟨S, hS, htS⟩ := exists_isSylowOf_le (isPGroup_zpowers_of_pow_eq_one ht)
+  obtain ⟨S, hS, htS⟩ := OddStandard.ONanRec.exists_isSylowOf_of_le' (HSFLit.Sec8.isPGroup_zpowers_of_pow ht)
     ((zpowers_le).mpr htN)
   have htS' : t ∈ S := htS (mem_zpowers t)
   have hSN : S ≤ normalizer ((S ⊓ Q : Subgroup G) : Set G) :=
-    (le_inf le_normalizer hS.le).trans (inf_normalizer_le_normalizer_inf _ _)
+    (le_inf le_normalizer hS.le).trans (normalizer_inf_le_normalizer_inf _ _)
   obtain ⟨z, hz, hz2, hz1, hzS⟩ := exists_sq_eq_one_mem_inf_center hS.isPGroup inf_le_left hSN
     (hE.inf_ne_bot hS)
   exact ⟨S, hS, htS', z, hz, hz2, hz1, hzS t htS'⟩
@@ -177,13 +138,13 @@ theorem odd_card_centralizer :
       (even_iff_two_dvd.mp hev)
     have h3 : (Nat.card C).factorization 2 = 0 := by
       have := congrArg (fun m => m.factorization 2) hc
-      simp only [Nat.factorization_one, Finsupp.coe_zero, Pi.zero_apply,
+      simp only [Nat.factorization_one, FunLike.coe_zero, Pi.zero_apply,
         Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same] at this
       exact this.symm
     omega
   have hSN : bar Q S ≤ normalizer ((bar Q S ⊓ C : Subgroup (Bar Q)) : Set (Bar Q)) :=
     (le_inf le_normalizer (by rw [normalizer_eq_top_iff.mpr hCn]; exact le_top)).trans
-      (inf_normalizer_le_normalizer_inf _ _)
+      (normalizer_inf_le_normalizer_inf _ _)
   obtain ⟨ab, hab, hab2, hab1, habZ⟩ := exists_sq_eq_one_mem_inf_center hSbar.isPGroup
     inf_le_left hSN hne
   obtain ⟨habS, habC⟩ := mem_inf.mp hab
@@ -249,7 +210,7 @@ theorem S_le : X.S ≤ normalizer (Q : Set G) := X.hS.le
 
 omit [Finite G] in
 theorem t_mem_normalizer_R : X.t ∈ normalizer (X.R : Set G) :=
-  inf_normalizer_le_normalizer_inf _ _ (mem_inf.mpr ⟨le_normalizer X.htS, X.ht.mem_normalizer⟩)
+  normalizer_inf_le_normalizer_inf _ _ (mem_inf.mpr ⟨le_normalizer X.htS, X.ht.mem_normalizer⟩)
 
 omit [Finite G] in
 theorem R_le_Q : X.R ≤ Q := inf_le_right
@@ -258,7 +219,7 @@ omit [Finite G] in
 theorem R_le_P : X.R ≤ X.P := le_sup_left
 
 omit [Finite G] in
-theorem t_mem_P : X.t ∈ X.P := mem_sup_right (mem_zpowers _)
+theorem t_mem_P : X.t ∈ X.P := Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem mem_P_iff {x : G} : x ∈ X.P ↔ x ∈ X.R ∨ x * X.t ∈ X.R := by
   have ht2 := X.ht.1

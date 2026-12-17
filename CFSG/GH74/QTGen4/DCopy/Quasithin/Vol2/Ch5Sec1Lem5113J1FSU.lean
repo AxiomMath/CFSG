@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL4S331
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL5C
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113J1FSU
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 namespace CFSG.Quasithin.H13
@@ -50,16 +53,16 @@ theorem false_of_j1_of_faithful_F4
       · exact card_SL3_ne_j1 hF ((Nat.card_congr e.toEquiv).symm.trans hcardV)
       · exact card_statedSp_ne_j1 hF ((Nat.card_congr e.toEquiv).symm.trans hcardV)
       · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcardV
-        rw [card_alt 6 (by norm_num)] at h1
+        rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at h1
         norm_num [Nat.factorial] at h1
       · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcardV
-        rw [card_SL4_two] at h1
+        rw [card_SL_four_two] at h1
         norm_num at h1
       · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcardV
-        rw [card_SL5_two] at h1
+        rw [card_sl_five_zmod_two] at h1
         norm_num at h1
       · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcardV
-        rw [card_alt 7 (by norm_num)] at h1
+        rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at h1
         norm_num [Nat.factorial] at h1
   have hcard := card_autOn_j1 hJ hTL hLV₀ hR hne₀
   have hTV₀ : T ≤ Subgroup.normalizer (V₀ : Set G) := by
@@ -85,34 +88,34 @@ theorem false_of_j1_of_faithful_F4
     · exact card_statedSp_ne_j1 hF ((Nat.card_congr e.toEquiv).symm.trans hcard)
     · exact card_G2_derived_ne_j1 hF ((Nat.card_congr e.toEquiv).symm.trans hcard)
     · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcard
-      rw [card_alt 5 (by norm_num)] at h1
+      rw [Vol2.Ch10.SecA.card_alt 5 (by norm_num)] at h1
       norm_num [Nat.factorial] at h1
     · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcard
-      rw [card_alt 7 (by norm_num)] at h1
+      rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at h1
       norm_num [Nat.factorial] at h1
     · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcard
-      rw [card_alt 6 (by norm_num)] at h1
+      rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at h1
       norm_num [Nat.factorial] at h1
     · have h1 := Nat.card_congr e.toEquiv
-      rw [hk, card_alt 7 (by norm_num), show Nat.factorial 7 / 2 = 2520 by decide] at h1
+      rw [hk, Vol2.Ch10.SecA.card_alt 7 (by norm_num), show Nat.factorial 7 / 2 = 2520 by decide] at h1
       exact hk1 h1
     · have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup
         (Subgroup.center ↥(autOn L V₀))
-      rw [hcard, hZ, Nat.card_congr e.toEquiv, card_alt 6 (by norm_num)] at h1
+      rw [hcard, hZ, Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at h1
       norm_num [Nat.factorial] at h1
     · rcases hm with rfl | rfl
       · have h1 := Nat.card_congr e.toEquiv
-        rw [hk, card_SL4_two] at h1
+        rw [hk, card_SL_four_two] at h1
         exact hk2 h1
       · have h1 := Nat.card_congr e.toEquiv
-        rw [hk, card_SL5_two] at h1
+        rw [hk, card_sl_five_zmod_two] at h1
         exact hk3 h1
     · obtain ⟨e⟩ := he
       have h1 := (Nat.card_congr e.toEquiv).symm.trans hcard
-      rw [card_SL4_two] at h1
+      rw [card_SL_four_two] at h1
       norm_num at h1
     · have h1 := Nat.card_congr e.toEquiv
-      rw [hk, card_SL5_two] at h1
+      rw [hk, card_sl_five_zmod_two] at h1
       exact hk3 h1
   ·
     obtain ⟨_, hcases⟩ := h329 G T L V₀ hfsu hLL hVeq ⟨hc, hFF⟩
@@ -136,7 +139,7 @@ theorem false_of_j1_of_faithful_F4
         inferInstance, hf, hF, ⟨e.symm⟩⟩
       obtain ⟨-, a', -, hf', hc'⟩ := CFSG.GH74.card_of_suzukiModel hSzM
       rw [hcard] at hc'
-      apply not_three_dvd_ordSuzuki (f := f) ⟨a', hf'⟩
+      apply LocalAnalysis.UniquenessCase.UC22.MinDegLow.three_not_dvd_ordSuzuki_two_pow (f := f) ⟨a', hf'⟩
       rw [← hc']
       norm_num
     · rcases hl with hl | he

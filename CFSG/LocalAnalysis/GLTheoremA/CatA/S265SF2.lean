@@ -37,16 +37,6 @@ theorem glaPLayer_ne_bot_of_luCore (hp : p.Prime) {α : MulAut R} {L : Subgroup 
   have h1 : ∀ y : ↥L, y = 1 := fun y => Subtype.ext (Subgroup.mem_bot.1 (hle y.2))
   exact hab (by rw [h1 a, h1 b])
 
-theorem glaPLayer_ne_bot_of_le_glaLayer (hp : p.Prime) {C P : Subgroup R}
-    (hP : P ≤ GLALayer C) (hpP : p ∣ Nat.card P) : GLAPLayer p C ≠ ⊥ := by
-  obtain ⟨J, hJ, hpJ⟩ := CFSG.exists_glaPComponent_dvd_card_of_dvd_card_glaLayer hp
-    (hpP.trans (Subgroup.card_dvd_of_le hP))
-  intro hbot
-  have hle : J ≤ GLAPLayer p C := le_sSup hJ
-  rw [hbot, le_bot_iff] at hle
-  rw [hle, Subgroup.card_bot] at hpJ
-  exact hp.one_lt.ne' (Nat.dvd_one.1 hpJ)
-
 end Layer
 
 variable {Ω : Type} [Group Ω] [Finite Ω]

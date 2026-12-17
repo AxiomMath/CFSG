@@ -38,11 +38,13 @@ public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.Quasithin.Vol2.Ch11StatementsB
 public import CFSG.Quasithin.Vol2.Ch11StatementsC
+public import Certificates.Certificate7014
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -560,21 +562,6 @@ theorem QuadWitness.of_isometryEquiv {V W : Type*} [AddCommGroup V] [Module F V]
     rw [hconj]
     exact Subgroup.mem_map_of_mem ψ (hEN x' hx' y' hy')
 
-private theorem isElemAbelian_prod {G H : Type*} [Group G] [Group H] {p : ℕ}
-    {E : Subgroup G} {B : Subgroup H} (hE : IsElemAbelian p E) (hB : IsElemAbelian p B) :
-    IsElemAbelian p (E.prod B) := by
-  have := hE.1
-  have := hB.1
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
-  · refine Subtype.ext (Prod.ext ?_ ?_)
-    · exact congrArg Subtype.val (mul_comm' (⟨x.1.1, (Subgroup.mem_prod.mp x.2).1⟩ : E)
-        (⟨y.1.1, (Subgroup.mem_prod.mp y.2).1⟩ : E))
-    · exact congrArg Subtype.val (mul_comm' (⟨x.1.2, (Subgroup.mem_prod.mp x.2).2⟩ : B)
-        (⟨y.1.2, (Subgroup.mem_prod.mp y.2).2⟩ : B))
-  · refine Prod.ext ?_ ?_
-    · exact hE.2 x.1 (Subgroup.mem_prod.mp hx).1
-    · exact hB.2 x.2 (Subgroup.mem_prod.mp hx).2
-
 private theorem isPGroup_prod_bot {G H : Type*} [Group G] [Group H] {p : ℕ} {U : Subgroup G}
     (h : IsPGroup p U) : IsPGroup p (U.prod (⊥ : Subgroup H)) := by
   intro x
@@ -630,11 +617,11 @@ private theorem exist_witness_quadPlus_two :
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     exact (Commute.zpow_zpow (show Commute g u from hcomm) m n).eq
   refine ⟨Subgroup.zpowers g, Subgroup.zpowers u, ?_, ?_, ?_, ?_, ?_⟩
-  · exact isElemAbelian_zpowers (p := 3) hg3
+  · exact Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 3) hg3
   · rw [Nat.card_zpowers, orderOf_eq_prime hg3 hg1, pow_one]
   · rw [Ne, Subgroup.zpowers_eq_bot]
     exact hu1
-  · exact (isElemAbelian_zpowers (p := 2) hu2).isPGroup
+  · exact (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 2) hu2).isPGroup
   · rw [Subgroup.le_normalizer_iff]
     intro x hx y hy
     have hxy : x * y * x⁻¹ = y := by rw [hcommem x hx y hy]; group
@@ -660,7 +647,7 @@ private theorem exist_blockNine_quadPlus_two :
     simp only [not_or]
     exact ⟨hh1, hhl, hhl2⟩
   refine ⟨Subgroup.zpowers g ⊔ Subgroup.zpowers h,
-    ?_, CFSG.HardMathSupport.Lang.E27Lie.card_zpowers_sup_zpowers_of_order_three hc hg3 hg1 hh3 hmem⟩
+    ?_, card_zpowers_sup_zpowers_of_order_three hc hg3 hg1 hh3 hmem⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : CFSG.IsElementaryAbelian 3 ↥(Subgroup.zpowers g) :=
     CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one (p := 3) hg3
@@ -699,31 +686,6 @@ theorem eichler_prod_snd {K : Type*} [Field K] {V W : Type*} [AddCommGroup V] [M
         zero_add]
     rw [eichler_of_not h', eichler_of_not h]
     exact LinearEquiv.ext fun x => by simp
-
-theorem orthElementaryGroup_map_prodHom_le
-    {F : Type} [Field F] {A : Type} [AddCommGroup A] [Module F A] {r : ℕ}
-    (qA : QuadraticForm F A) :
-    (orthElementaryGroup (quadPlus r F)).map (prodHom (K := F) (r := r) A) ≤
-      orthElementaryGroup (quadTail r qA) := by
-  rw [orthElementaryGroup, orthElementaryGroup, Subgroup.map_le_iff_le_comap]
-  refine elementaryGroup_le_of_eichler_mem ?_
-  intro u w hu hw
-  rw [Subgroup.mem_comap]
-  change prodHom A (eichler (quadPlus r F) u w) ∈ elementaryGroup (quadTail r qA)
-  rw [prodHom_apply, ← eichler_prod_fst]
-  exact eichler_mem_elementaryGroup _ _ _
-
-theorem prodHom_apply_injective
-    {F : Type} [Field F] {A : Type} [AddCommGroup A] [Module F A] {r : ℕ} :
-    Function.Injective (prodHom (K := F) (r := r) A) := by
-  intro g h hgh
-  apply LinearEquiv.ext
-  intro v
-  have h' := congrArg
-    (fun e : ((Fin r ⊕ Fin r → F) × A) ≃ₗ[F] ((Fin r ⊕ Fin r → F) × A) => e (v, 0)) hgh
-  rw [prodHom_apply, prodHom_apply, LinearEquiv.prodCongr_apply,
-    LinearEquiv.prodCongr_apply] at h'
-  exact (Prod.ext_iff.1 h').1
 
 @[expose] noncomputable def orthElementaryGroupProdHom
     {F : Type} [Field F] {A : Type} [AddCommGroup A] [Module F A] {r : ℕ}
@@ -870,7 +832,7 @@ private theorem quadWitness_add_two (m : ℕ) (hm : 1 ≤ m)
   obtain ⟨B, hB, hBcard⟩ := exist_blockNine_quadPlus_two (F := F)
   have hφ : Function.Injective (quadAddBlockHom (F := F) m) := quadAddBlockHom_injective m
   refine ⟨(E.prod B).map (quadAddBlockHom (F := F) m),
-    (U.prod ⊥).map (quadAddBlockHom (F := F) m), (isElemAbelian_prod hE hB).map _,
+    (U.prod ⊥).map (quadAddBlockHom (F := F) m), (ASVolI.burnsideTA12_isElemAbelian_prod hE hB).map _,
     ?_, ?_, (isPGroup_prod_bot hU2).map _, ?_⟩
   · rw [Subgroup.card_map_of_injective hφ,
       Nat.card_congr (Subgroup.prodEquiv E B).toEquiv, Nat.card_prod, hEcard, hBcard]
@@ -1066,11 +1028,6 @@ theorem le_evenRank_of_quadPlusWitness {K : Type} [Group K] [Finite K] {lab : GL
   obtain ⟨E, U, hE, hEcard, hU, hU2, hEN⟩ := quadPlusWitness (F := F) (m := lab.rank) (by omega)
   exact le_evenRank_of_center_quotient (e.trans (φ₁.trans φ₂)) Nat.prime_three (by norm_num) hZ
     hU hU2 hE hEcard hEN
-
-theorem rk2_low_d_one {K : Type} [Group K] [Finite K] {lab : GLALabel}
-    (hK : Rk2IsLabel K lab) (htag : lab.tag = .D) (hn : lab.n = 1) (hℓ : 4 ≤ lab.rank) :
-    lab.rank - 1 ≤ evenRank K :=
-  le_evenRank_of_quadPlusWitness hK htag hn hℓ
 
 end ClauseD
 

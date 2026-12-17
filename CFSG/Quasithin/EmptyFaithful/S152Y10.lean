@@ -40,7 +40,7 @@ theorem Ys_eq : Ys T Mc M = oTwoUpper (⁅Y0s T Mc M, Rcs Mc M⁆ ⊔ Rcs Mc M) 
     imageOTwoQuot_commutator (y0Of_le T Mc M) h.rc_le_M]
 
 theorem Rcs_isPGroup : IsPGroup 2 (Rcs Mc M) :=
-  imageOTwoQuot_isPGroup h.rc_le_M (rc_isPGroup Mc M)
+  isPGroup_image_of_le h.rc_le_M (rc_isPGroup Mc M)
 
 theorem Rcs_le_normalizer_Y0s : Rcs Mc M ≤ Subgroup.normalizer (Y0s T Mc M : Set (OTwoQuot M)) :=
   imageOTwoQuot_le_normalizer h.rc_le_normalizer_y0Of

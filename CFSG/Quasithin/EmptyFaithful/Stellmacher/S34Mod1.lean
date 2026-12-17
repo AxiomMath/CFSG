@@ -130,7 +130,7 @@ theorem shapeMod1_of_CEMod {M : Model 5} (h : CEMod M) : ShapeMod1 M := by
   set Q := M.quot U hU with hQdef
   have hQ1 : fixW Q ⊤ ≠ ⊤ := by
     intro h1
-    have h2 := fixW_antitone Q (le_top : alternatingGroup (Fin 5) ≤ ⊤)
+    have h2 := F53Push.fixW_anti Q (le_top : alternatingGroup (Fin 5) ≤ ⊤)
     rw [h1] at h2
     exact hQA (eq_top_iff.mpr h2)
   have hQt : 2 ≤ idx Q t0 := by

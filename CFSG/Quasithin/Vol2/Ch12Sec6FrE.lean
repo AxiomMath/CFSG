@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L1c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -40,7 +41,7 @@ theorem eOm_mul_self : eOm * eOm = 1 := by
   decide
 
 theorem coreAct_eOm (σ : Perm (Fin 8)) : coreAct 8 σ eOm = eOm :=
-  Subtype.ext (by rw [coreAct_coe]; exact S126.permAct_allOnes σ)
+  Subtype.ext (by rw [coreAct_coe]; exact Lem26A8.permAct_allOnes σ)
 
 theorem fix_A8_eq {m : ↥(coreMod 8)}
     (h : ∀ σ ∈ alternatingGroup (Fin 8), coreAct 8 σ m = m) : m = 1 ∨ m = eOm := by
@@ -151,11 +152,6 @@ structure Frame126E (F : Frame126 T L V) where
     ∀ σ : Perm (Fin 8), ActsAs F x σ → ∀ v w : ↥V, (w : G) = x * v * x⁻¹ →
       γ w = coreAct 8 σ (γ v)
 
-omit [IsMulCommutative ↥V] in
-theorem conj_mem_L {x l : G} (hx : x ∈ Subgroup.normalizer (L : Set G)) (hl : l ∈ L) :
-    x * l * x⁻¹ ∈ L :=
-  (Subgroup.mem_normalizer_iff.1 hx l).1 hl
-
 theorem eq_of_dAct (F : Frame126 T L V) {a b : ↥(autOn L V)}
     (h : ∀ v : ↥V, F.β ((a : MulAut ↥V) v) = F.β ((b : MulAut ↥V) v)) : a = b := by
   obtain ⟨σ, rfl⟩ := F.π_surj a
@@ -180,11 +176,11 @@ theorem conj_pi (F : Frame126 T L V) {x : G} (hxL : x ∈ Subgroup.normalizer (L
     conjAct V ⟨x, hxV⟩ (((F.π τ : ↥(autOn L V)) : MulAut ↥V) v) =
       ((F.π ⟨σ * τ * σ⁻¹, hστ⟩ : ↥(autOn L V)) : MulAut ↥V) (conjAct V ⟨x, hxV⟩ v) := by
   set a : MulAut ↥V := conjAct V ⟨x, hxV⟩ with ha
-  obtain ⟨l, hl, hlL, hla⟩ := mem_autOn_iff_exists.mp (F.π τ).2
+  obtain ⟨l, hl, hlL, hla⟩ := FLc.mem_autOn_iff.mp (F.π τ).2
   have hxl : x * l * x⁻¹ ∈ Subgroup.normalizer (V : Set G) :=
     Subgroup.mul_mem _ (Subgroup.mul_mem _ hxV hl) (Subgroup.inv_mem _ hxV)
   have hb : conjAct V ⟨x * l * x⁻¹, hxl⟩ ∈ autOn L V :=
-    mem_autOn_iff_exists.mpr ⟨_, hxl, conj_mem_L hxL hlL, rfl⟩
+    FLc.mem_autOn_iff.mpr ⟨_, hxl, conj_mem_of_mem_normalizer' hxL hlL, rfl⟩
   have hbe : ∀ u : ↥V, conjAct V ⟨x * l * x⁻¹, hxl⟩ u = a ((conjAct V ⟨l, hl⟩) (a⁻¹ u)) := by
     intro u
     apply Subtype.ext
@@ -280,7 +276,7 @@ theorem beta_eq_of_gamma (F : Frame126 T L V) (hLV : L ≤ Subgroup.normalizer (
       (v : G) ∈ Subgroup.centralizer (L : Set G) →
         ((F.π σ : ↥(autOn L V)) : MulAut ↥V) v = v := by
     intro σ v hv
-    obtain ⟨l, hl, hlL, hla⟩ := mem_autOn_iff_exists.mp (F.π σ).2
+    obtain ⟨l, hl, hlL, hla⟩ := FLc.mem_autOn_iff.mp (F.π σ).2
     rw [← hla]
     apply Subtype.ext
     change l * v * l⁻¹ = v
@@ -303,7 +299,7 @@ theorem beta_eq_of_gamma (F : Frame126 T L V) (hLV : L ≤ Subgroup.normalizer (
       · rw [h, map_one]
       · rw [h, coreAct_eOm]
     obtain ⟨σ, hσ⟩ := F.π_surj ⟨conjAct V ⟨l, hLV hl⟩,
-      mem_autOn_iff_exists.mpr ⟨l, hLV hl, hl, rfl⟩⟩
+      FLc.mem_autOn_iff.mpr ⟨l, hLV hl, hl, rfl⟩⟩
     have h1 := hfix σ
     rw [hσ] at h1
     have h2 : l * v * l⁻¹ = v := congrArg Subtype.val h1

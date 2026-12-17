@@ -56,8 +56,8 @@ theorem card_fixV_le_of_involution [CharP K 2] {n : ℕ} (hn : 1 ≤ n) (hK : Na
     have hinj : Function.Injective
         (fun x : ↥(fixV (Subgroup.zpowers t)) => ((x : PairMod K)).2) := by
       intro x y hxy
-      have hx := mem_fixV_zpowers_iff.mp x.2
-      have hy := mem_fixV_zpowers_iff.mp y.2
+      have hx := mem_fixV_zpowers_iff_apply.mp x.2
+      have hy := mem_fixV_zpowers_iff_apply.mp y.2
       set z : PairMod K := (x : PairMod K) * (y : PairMod K)⁻¹ with hzdef
       have hz : t z = z := by rw [hzdef, map_mul, map_inv, hx, hy]
       have hz1 : z ∈ V₁ K := by

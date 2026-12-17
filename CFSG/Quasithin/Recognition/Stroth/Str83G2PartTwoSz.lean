@@ -9,6 +9,7 @@ public import CFSG.Quasithin.H13.AS91Sec4Defs
 public import CFSG.Quasithin.Recognition.GoldschmidtF112RLeaves
 public import CFSG.Quasithin.Recognition.Stroth.BenderCaseIIFacts
 public import CFSG.RankThree.GF2n.Tim81.Sec2.SzThreeGen
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -37,7 +38,7 @@ theorem str83_partTwo_centralizer_sup_z1_eq_bot
   have hQ1S : Q1 L1 L2 S ≤ S := by
     conv_rhs => rw [hS1]
     exact le_sup_right
-  have hZ1Q1 : Z1 L1 L2 S ≤ Q1 L1 L2 S := omegaOneCenterOf_le _
+  have hZ1Q1 : Z1 L1 L2 S ≤ Q1 L1 L2 S := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _
   have hZ1S : Z1 L1 L2 S ≤ S := hZ1Q1.trans hQ1S
   have hZ1ea : IsElemAbelian 2 (Z1 L1 L2 S) :=
     SmithC27.isElemAbelian_omegaOneCenterOf (Q1 L1 L2 S)
@@ -171,7 +172,7 @@ theorem str83_partTwo_generator_data
   have hQ1S : Q1 L1 L2 S ≤ S := by
     conv_rhs => rw [hS1]
     exact le_sup_right
-  have hZ1S : Z1 L1 L2 S ≤ S := (omegaOneCenterOf_le _).trans hQ1S
+  have hZ1S : Z1 L1 L2 S ≤ S := (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _).trans hQ1S
   have hHZ1 : L1 ⊔ S ≤ Subgroup.normalizer (Z1 L1 L2 S : Set G) := by
     have hP1 : L1 ⊔ S ≤ P1 L1 L2 S :=
       sup_le le_sup_left ((le_sup_right : S ≤ bigB L1 L2 S).trans le_sup_right)

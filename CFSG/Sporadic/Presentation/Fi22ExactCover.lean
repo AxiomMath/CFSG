@@ -4,10 +4,11 @@ public import CFSG.Sporadic.Presentation.Fi22ExactWalks
 public import CFSG.Certificates.KernelOrder
 public import CFSG.Certificates.CosetTableAction
 public import Certificates.Certificate9108
-public import Certificates.Certificate9110
 public meta import CFSG.Sporadic.Presentation.Fi22ExactWalks
 public meta import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 public meta import TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import Certificates.Kernel.Fi22F.Agree
+import Certificates.Kernel.Fi22F.Three
 
 public section
 
@@ -47,7 +48,7 @@ theorem rel_b13 : bG ^ 13 = 1 := by
 theorem rel_ab11 : (aG * bG) ^ 11 = 1 := by
   have h : (List.replicate 11 [0, 2]).flatten ∈ codes W0 := Certificates.certificate9108.2.2.1
   have := evalWord_codes_eq_one h
-  rw [evalWord_flatten_replicate, evalWord_cons, evalWord_cons, evalWord_nil, mul_one, gen0_zero,
+  rw [YGroups.Y443.evalWord_replicate_flatten, evalWord_cons, evalWord_cons, evalWord_nil, mul_one, gen0_zero,
     gen0_two] at this
   exact this
 
@@ -55,7 +56,7 @@ theorem rel_ab2_21 : (aG * bG ^ 2) ^ 21 = 1 := by
   have h : (List.replicate 21 [0, 2, 2]).flatten ∈ codes W0 :=
     Certificates.certificate9108.2.2.2.1
   have := evalWord_codes_eq_one h
-  rw [evalWord_flatten_replicate, evalWord_cons, evalWord_cons, evalWord_cons, evalWord_nil,
+  rw [YGroups.Y443.evalWord_replicate_flatten, evalWord_cons, evalWord_cons, evalWord_cons, evalWord_nil,
     mul_one, gen0_zero, gen0_two] at this
   rw [pow_two]
   exact this
@@ -169,21 +170,11 @@ theorem thetaHom_of
   unfold thetaHom
   rw [PresentedGroup.toGroup.of]
 
-theorem toGroup_mk {α G : Type*} [Group G] {f : α → G} {rels : Set (FreeGroup α)}
-    (h : ∀ r ∈ rels, FreeGroup.lift f r = 1) (u : FreeGroup α) :
-    PresentedGroup.toGroup h (PresentedGroup.mk rels u) = FreeGroup.lift f u := by
-  have h' : (PresentedGroup.toGroup h).comp (PresentedGroup.mk rels) = FreeGroup.lift f := by
-    apply FreeGroup.ext_hom
-    intro a
-    rw [MonoidHom.comp_apply, FreeGroup.lift_apply_of]
-    exact PresentedGroup.toGroup.of h
-  exact DFunLike.congr_fun h' u
-
 theorem thetaHom_mk
     (u : FreeGroup (Fin 6)) :
     thetaHom (PresentedGroup.mk _ u) = FreeGroup.lift (fun j : Fin 6 => xG j.val) u := by
   unfold thetaHom
-  exact toGroup_mk _ u
+  exact PresentedGroup.toGroup_mk _ u
 
 noncomputable def Pn (n : ℕ) : GG := (aG * bG) ^ n * (bG ^ n)⁻¹
 
@@ -374,38 +365,13 @@ theorem thetaHom_g2 :
   rw [thetaHom_mk, g2w, mk_flatten_replicate, map_pow, lift_Qw, Qprod_eq]
   exact rel_ab2_21
 
-theorem lift_sign_mk {m : ℕ} (u : List (Fin m × Bool)) :
-    FreeGroup.lift (fun _ : Fin m => Multiplicative.ofAdd (1 : ZMod 2)) (FreeGroup.mk u) =
-      Multiplicative.ofAdd (u.length : ZMod 2) := by
-  induction u with
-  | nil => rfl
-  | cons x u ih =>
-    obtain ⟨i, b⟩ := x
-    have h : FreeGroup.mk ((i, b) :: u) = FreeGroup.mk [(i, b)] * FreeGroup.mk u := rfl
-    rw [h, map_mul, ih]
-    cases b
-    · have h1 : FreeGroup.mk [(i, false)] = (FreeGroup.of i)⁻¹ := rfl
-      rw [h1, map_inv, FreeGroup.lift_apply_of, List.length_cons, ← ofAdd_neg, ← ofAdd_add]
-      congr 1
-      push_cast
-      have : (-1 : ZMod 2) = 1 := by decide
-      rw [this, add_comm]
-    · have h1 : FreeGroup.mk [(i, true)] = FreeGroup.of i := rfl
-      rw [h1, FreeGroup.lift_apply_of, List.length_cons, ← ofAdd_add]
-      congr 1
-      push_cast
-      rw [add_comm]
-
-theorem evenRels : wsF.all (fun w => w.length % 2 == 0) = true := by
-  exact Certificates.certificate9108.2.2.2.2.1
-
 noncomputable def signHom : PG 6 wsF →* Multiplicative (ZMod 2) :=
   PresentedGroup.toGroup (f := fun _ : Fin 6 => Multiplicative.ofAdd (1 : ZMod 2)) (by
     intro r hr
     simp only [Set.mem_ofPred_eq, List.mem_map] at hr
     obtain ⟨w, hw, rfl⟩ := hr
-    rw [lift_sign_mk]
-    have h := (List.all_eq_true.mp evenRels) w hw
+    rw [CertificateChecks.KernelFi22F.lift_sign_mk]
+    have h := (List.all_eq_true.mp CertificateChecks.KernelFi22F.even_rels) w hw
     simp only [beq_iff_eq] at h
     have : (w.length : ZMod 2) = 0 := by
       rw [ZMod.natCast_eq_zero_iff]; omega
@@ -414,20 +380,15 @@ noncomputable def signHom : PG 6 wsF →* Multiplicative (ZMod 2) :=
 theorem signHom_mk (u : List (Fin 6 × Bool)) :
     signHom (PresentedGroup.mk _ (FreeGroup.mk u)) = Multiplicative.ofAdd (u.length : ZMod 2) := by
   unfold signHom
-  rw [toGroup_mk, lift_sign_mk]
-
-theorem len_g1w : g1w.length = 11011 := by
-  exact Certificates.certificate9108.2.2.2.2.2.1
-theorem len_g2w : g2w.length = 2520 := by
-  exact Certificates.certificate9108.2.2.2.2.2.2
+  rw [PresentedGroup.toGroup_mk, CertificateChecks.KernelFi22F.lift_sign_mk]
 
 theorem signHom_g1 :
     signHom (PresentedGroup.mk _ (FreeGroup.mk g1w)) ≠ 1 := by
-  rw [signHom_mk, len_g1w]; decide
+  rw [signHom_mk, CertificateChecks.KernelFi22F.len_g1]; decide
 
 theorem signHom_g2 :
     signHom (PresentedGroup.mk _ (FreeGroup.mk g2w)) = 1 := by
-  rw [signHom_mk, len_g2w]; decide
+  rw [signHom_mk, CertificateChecks.KernelFi22F.len_g2]; decide
 
 theorem twelve_mul_card_le
     (hF : Finite (PG 6 wsF))

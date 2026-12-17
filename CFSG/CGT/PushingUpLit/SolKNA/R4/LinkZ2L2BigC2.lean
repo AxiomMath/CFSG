@@ -25,8 +25,8 @@ theorem map_pCore_le_pCore {X : Subgroup G} (hX : X.Normal) :
     (pCore 2 ↥X).map X.subtype ≤ pCore 2 G := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : (pCore 2 ↥X).Characteristic := CFSG.LieType.BorelTits.pCore_characteristic 2
-  have hn := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-    (H := X) (pCore 2 ↥X)
+  have hn := Holt.General.NoRelevant.normalizer_le_normalizer_map
+    (M := X) (pCore 2 ↥X)
   have hN : ((pCore 2 ↥X).map X.subtype).Normal := by
     refine ⟨fun x hx g => ?_⟩
     have hg : g ∈ Subgroup.normalizer (X : Set G) := by
@@ -42,14 +42,6 @@ section Cit3
 
 variable {r n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
   {J : Subgroup Y} {u : Y} {R₀ T₀ : Subgroup Y} {P : Sylow 2 Y}
-
-private theorem exists_mem_USet_le_gen {Q : Type} [Group Q] [Finite Q] {Ω : Set (Subgroup Q)}
-    (hΩ : HypOmegaGen Ω) {J : Subgroup Q} (hJ : J ∈ Ω) :
-    ∃ U ∈ USet Ω, U ≤ J := by
-  obtain ⟨R, hR, hRJ, -⟩ := exists_mem_RSet_ge hJ
-    (IsPGroup.of_bot : IsPGroup 2 (⊥ : Subgroup Q)) bot_le
-  obtain ⟨U, hUR, hc, hcard⟩ := (Sec6Gen.isQuatSub_of_mem_RSet hΩ hR).exists_cyclic_index_two
-  exact ⟨U, mem_USet_of_natCard hJ hRJ hUR hc hcard, hUR.trans hRJ.1⟩
 
 theorem exists_core_le_pCore (hr : 4 ≤ r) (h4 : Thm4RBelow r n)
     (hs : Z2SetR r n R S t J u R₀ T₀ P)
@@ -79,7 +71,7 @@ theorem exists_core_le_pCore (hr : 4 ≤ r) (h4 : Thm4RBelow r n)
   have hKbX : Kb ≤ X := by
     rw [hKb, hX]; exact Vtx.le_orbGrp _
   have hKsubΦ : Kb.subgroupOf X ∈ Φ := ⟨Kb, hKbΦ, hKbX, rfl⟩
-  obtain ⟨U, hU, hUK⟩ := exists_mem_USet_le_gen hD.hyp hKsubΦ
+  obtain ⟨U, hU, hUK⟩ := PhilipHall.Frame.TwinThmE.exists_mem_USet_le_gen hD.hyp hKsubΦ
   obtain ⟨-, -, -, -, -, -, -, -, hU4⟩ := Sec6Gen.exists_data_of_mem_USet hD.hyp hU
   refine ⟨U.map X.subtype, ?_, ?_, ?_⟩
   · exact (Subgroup.map_mono hUK).trans (le_of_eq (Subgroup.map_subgroupOf_eq_of_le hKbX))

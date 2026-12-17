@@ -1,7 +1,10 @@
 module
 
 public import CFSG.Goldschmidt75.B3Prelim
-public import CFSG.Goldschmidt75.Transfer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -43,7 +46,7 @@ theorem commutator_inf_le_of_le_sup {S N T : Subgroup G} (hST : S ≤ T)
   intro z hz
   have hz' := mem_inf.mp hz
   have hS'C : ⁅S, S⁆ ≤ normalizer ((⁅C, C⁆ : Subgroup G) : Set G) :=
-    (commutator_le_self S).trans (le_normalizer_commutator hSC hSC)
+    (commutator_le_self S).trans (LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hSC hSC)
   have hz1 : z ∈ ((⁅S, S⁆ ⊔ ⁅C, C⁆ : Subgroup G) : Set G) := hcomm hz'.1
   rw [coe_mul_of_left_le_normalizer_right _ _ hS'C] at hz1
   obtain ⟨a, ha, b, hb, rfl⟩ := hz1
@@ -51,7 +54,7 @@ theorem commutator_inf_le_of_le_sup {S N T : Subgroup G} (hST : S ≤ T)
   have hbT : b ∈ T := by
     have := mul_mem (inv_mem (hST haS)) hz'.2
     simpa using this
-  exact mul_mem (mem_sup_right haS) (mem_sup_left (mem_inf.mpr ⟨hb, hbT⟩))
+  exact mul_mem (Subgroup.mem_sup_right haS) (Subgroup.mem_sup_left (mem_inf.mpr ⟨hb, hbT⟩))
 
 theorem eq_bot_of_le_center (T : Sylow 2 G) {S : Subgroup G} (hST : S ≤ T)
     (hS : fusionStronglyClosed (S : Set G) T)
@@ -126,7 +129,7 @@ theorem mem_center_of_mem_inf (T : Sylow 2 G) {S R : Subgroup G} (hST : S ≤ T)
     (le_centralizer_iff.mp le_rfl).trans (centralizer_le_normalizer _)
   have hcl : fusionStronglyClosed ((zpowers z : Subgroup G) : Set G) T := by
     intro x hx g hg
-    rcases eq_one_or_eq_of_mem_zpowers hz2 hx with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_two hz2 hx with rfl | rfl
     · simp
     · have hbS := hS x hzS g hg
       have hbR := hR x hzR g hg

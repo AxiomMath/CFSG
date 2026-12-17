@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicHNTests
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicHNOTests
 public import CFSG.Sporadic.HNOddCore.SylD
 public import CFSG.Sporadic.HNOddCore.SixA
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -252,7 +253,7 @@ theorem yWitness_of_local [Finite G] {X E : Subgroup ↥H} (hX : X.Normal) {r : 
     push Not at hcon
     have hle : E.comap ψ ≤ ρ.ker := fun x hx => hcon x hx
     have hdvd := card_dvd_of_le hle
-    obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp (isPGroup_of_isElemAbelian hE)
+    obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp (Quasithin.G92.isPGroup_two_of_elem hE)
     rw [hcard, hj] at hdvd
     have hj2 : 2 ≤ j := by
       by_contra h
@@ -310,9 +311,6 @@ noncomputable abbrev CA : Subgroup JH := centralizer {aJ}
 
 @[expose] noncomputable def g6O
     (s : ℕ) : ↥CA := if h : s < 12 then CFSG.Sporadic.HNOddCore.g6C ⟨s, h⟩ else 1
-
-theorem om0Gens_size : om0Gens.size = 12 := by
-  simp [om0Gens, row6_parts.2.2.2.2.1]
 
 theorem rep_g6O
     {s : ℕ} (hs : s < om0Gens.size) : Rep 1100 om0Gens[s]! (phi6 (g6O s)) := by

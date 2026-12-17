@@ -44,7 +44,7 @@ theorem exceptional_inner_diagonal_involution_fixed_p_components
   have hgG : baseChangeGL ι (g : ModGL τ K) ∈ adjointGroup τ L := hHG ⟨g, g.2, rfl⟩
   have hxG : x ∈ adjointGroup τ L :=
     mul_mem hgG (exceptional_Lang_adjoint_diagonal_lift τ L b).1
-  have hdb : baseChangeGL ι (rootDiagUnit τ a) = rootDiagUnit τ b := baseChangeGL_rootDiagUnit ι a
+  have hdb : baseChangeGL ι (rootDiagUnit τ a) = rootDiagUnit τ b := SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι a
   have hxconj : ∀ h : adjointGroup τ K,
       x * baseChangeGL ι (h : ModGL τ K) * x⁻¹ = baseChangeGL ι (α h : ModGL τ K) := by
     intro h

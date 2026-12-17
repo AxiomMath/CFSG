@@ -1,8 +1,6 @@
 
 module
 
-public import CFSG.Sporadic.Schreier.RuCheckOrbLABase
-public import CFSG.Sporadic.Schreier.RuCheckOrbLBBase
 public import CFSG.Sporadic.Schreier.RuCheckBasicInputs
 public import CFSG.Sporadic.Schreier.RuCheckChainsInputs
 public import CFSG.Sporadic.Schreier.RuCheckLInputs
@@ -19,6 +17,9 @@ public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Sporadic.Schreier.RuLOdd
 public import CFSG.Sporadic.Schreier.RuZClass
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.SporSch.Ru.CNFacts
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 @[expose] public noncomputable section
 
@@ -31,7 +32,7 @@ theorem ruC_card_of_count
     {p : Array ℕ → Bool} {P : Equiv.Perm (Fin 4060) → Prop}
     (hp : ∀ t g, Rep 4060 t g → (p t = true ↔ P g)) :
     Nat.card {g : ruC // P g} = count3 4060 ruLevC p := by
-  have h := ruChainC_check.1
+  have h := CertificateChecks.KernelSporSch.RuCNF.factsC.1
   have key : Nat.card {g : ruChainC.originalSubgroup // P g} = count3 4060 ruLevC p :=
     chain_card_of_count3 (ruChain_arrays h) (by norm_num : 0 < 4) h rfl hp
   rw [ruChainC_sub] at key
@@ -109,7 +110,7 @@ theorem orderOf_mul_of_mem_ruOrb
     calc ruA0 * (l * ruRepZ k * l⁻¹) = (ruA0 * l) * ruRepZ k * l⁻¹ := by group
       _ = (l * ruA0) * ruRepZ k * l⁻¹ := by rw [hc]
       _ = l * (ruA0 * ruRepZ k) * l⁻¹ := by group
-  rw [e, orderOf_conj']
+  rw [e, Monster.GMS.orderOf_conj_aux]
 
 abbrev ruSpecial : List ℕ := [3, 6, 11]
 

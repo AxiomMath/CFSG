@@ -37,22 +37,12 @@ theorem mem_toralCentralizer {a : Fin τ.rank → Kˣ} {g : ModGL τ K} :
       g ∈ adjointGroup τ K ∧ rootDiagUnit τ a * g * (rootDiagUnit τ a)⁻¹ = g := by
   rw [toralCentralizer, Subgroup.mem_inf, conj_eq_iff_mem_centralizer]
 
-theorem rootChar_inv_apply (a : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar a⁻¹ v = (rootChar a v)⁻¹ := by
-  simp only [rootChar, Pi.inv_apply, inv_zpow, Finset.prod_inv_distrib]
-
 theorem rootChar_sum {ι : Type*} (a : Fin τ.rank → Kˣ) (s : Finset ι)
     (f : ι → Fin τ.rank → ℤ) : rootChar a (∑ i ∈ s, f i) = ∏ i ∈ s, rootChar a (f i) := by
   classical
   induction s using Finset.induction_on with
   | empty => rw [Finset.sum_empty, Finset.prod_empty, rootChar_zero]
   | insert j s hj ih => rw [Finset.sum_insert hj, Finset.prod_insert hj, rootChar_add, ih]
-
-theorem rootChar_zsmul (a : Fin τ.rank → Kˣ) (n : ℤ) (v : Fin τ.rank → ℤ) :
-    rootChar a (n • v) = rootChar a v ^ n := by
-  simp only [rootChar, Pi.smul_apply, smul_eq_mul, ← Finset.prod_zpow]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [← zpow_mul, mul_comm]
 
 theorem rootChar_smul_eq_of_forall_isRoot
     {a : Fin τ.rank → Kˣ} {w : WeylGroup τ}
@@ -68,7 +58,7 @@ theorem rootChar_smul_eq_of_forall_isRoot
   rw [hw, rootChar_sum]
   conv_rhs => rw [hv, rootChar_sum]
   refine Finset.prod_congr rfl fun i _ => ?_
-  rw [rootChar_zsmul, rootChar_zsmul, h _ (.basis i)]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, h _ (.basis i)]
 
 theorem rootDiagUnit_mul_comm_of_mem_torusGroup
     (a : Fin τ.rank → Kˣ) {h : ModGL τ K}
@@ -129,18 +119,12 @@ theorem rootVec_ne_zero
   rw [rootVec_eq_single hβ]
   exact Finsupp.single_ne_zero.2 one_ne_zero
 
-theorem eq_of_smul_rootVec_eq_smul
-    {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) {c c' : K}
-    (h : c • rootVec τ K β = c' • rootVec τ K β) : c = c' := by
-  have h1 := congrArg (fun v : RootModule τ K => v (Sum.inr ⟨β, hβ⟩)) h
-  simpa [rootVec_eq_single hβ] using h1
-
 theorem rootDiagUnit_inv_rootVec
     (a : Fin τ.rank → Kˣ) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
     (((rootDiagUnit τ a)⁻¹ : ModGL τ K) : Module.End K (RootModule τ K)) (rootVec τ K α) =
       (((rootChar a α)⁻¹ : Kˣ) : K) • rootVec τ K α := by
   change rootDiag a⁻¹ (rootVec τ K α) = _
-  rw [rootDiag_rootVec _ hα, rootChar_inv_apply]
+  rw [rootDiag_rootVec _ hα, HardMathSupport.C14Torus.rootChar_inv_left]
 
 theorem conj_canonicalRep_rootVec
     (a : Fin τ.rank → Kˣ) (w : WeylGroup τ)
@@ -169,7 +153,7 @@ theorem conj_canonicalRep_eq_iff
     obtain ⟨c, hc⟩ := hmaps α hα
     have h1 := conj_canonicalRep_rootVec a w hα hc
     rw [h, hc, smul_smul] at h1
-    have h2 := eq_of_smul_rootVec_eq_smul (IsRoot.smul hα w) h1
+    have h2 := RankThree.PartTwo.Census.Carrier.D4Even.eq_of_smul_rootVec (IsRoot.smul hα w) h1
     have h3 : ((((rootChar a α)⁻¹ * rootChar a (w • α)) : Kˣ) : K) = 1 :=
       mul_right_cancel₀ c.ne_zero (by rw [← h2, one_mul])
     have h4 : (rootChar a α)⁻¹ * rootChar a (w • α) = 1 := Units.ext h3
@@ -178,7 +162,7 @@ theorem conj_canonicalRep_eq_iff
   · intro hw
     obtain ⟨t, ht, heq⟩ := exists_conj_canonicalRep a w
     suffices t = 1 by rw [heq, this, one_mul]
-    refine Units.ext (rootModule_end_ext (fun j => ?_) fun β hβ => ?_)
+    refine Units.ext (Blueprint.Chevalley.end_ext (fun j => ?_) fun β hβ => ?_)
     · rw [((triangular_borel_structure.{0, 0} τ K).2.1 t ht).1 j]
       rfl
     ·
@@ -412,3 +396,61 @@ theorem Chevalley_toral_centralizer_Bruhat_factors
       simpa using hprod w hw 1 (one_mem _) 1 (one_mem _) 1 (one_mem _)
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.RankThree.PartOne.KLR.rootChar_smul_eq_of_forall_single {τ : Tag} {a b : Fin τ.rank → Kˣ} {w : WeylGroup τ}
+    (h : ∀ i, rootChar a (w • (Pi.single i 1 : Fin τ.rank → ℤ)) = rootChar b (Pi.single i 1))
+    (v : Fin τ.rank → ℤ) : rootChar a (w • v) = rootChar b v := by
+  have hv : v = ∑ i, v i • (Pi.single i 1 : Fin τ.rank → ℤ) := by
+    ext j
+    simp [Finset.sum_apply, Pi.single_apply]
+  have hw : w • v = ∑ i, v i • (w • (Pi.single i 1 : Fin τ.rank → ℤ)) := by
+    conv_lhs => rw [hv]
+    rw [Finset.smul_sum]
+    exact Finset.sum_congr rfl fun i _ => smul_comm w (v i) _
+  rw [hw, rootChar_sum]
+  conv_rhs => rw [hv, rootChar_sum]
+  refine Finset.prod_congr rfl fun i _ => ?_
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, h i]
+
+end CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof
+
+namespace CFSG.ComponentClassification.Burgoyne.E2.TwE6In
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped commutatorElement Pointwise
+variable {p : ℕ} [Fact p.Prime] {k : Type} [Field k] [CharP k p] [IsAlgClosed k] {τ : Tag}
+
+omit [Fact p.Prime] [CharP k p] [IsAlgClosed k] in
+public theorem _root_.CFSG.RankThree.Chevalley.SteinbergBT.TrialityPlane.mul_comm_of_mem_torusGroup'
+    {h h' : ModGL τ k} (hh : h ∈ torusGroup τ k)
+    (hh' : h' ∈ torusGroup τ k) : h * h' = h' * h := by
+  obtain ⟨a, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hh
+  exact rootDiagUnit_mul_comm_of_mem_torusGroup a hh'
+
+end CFSG.ComponentClassification.Burgoyne.E2.TwE6In
+
+namespace CFSG.LieType.Chevalley.RootTorus
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem _root_.CFSG.RankThree.Chevalley.commute_of_mem_torusGroup
+    {h h' : ModGL τ K} (hh : h ∈ torusGroup τ K)
+    (hh' : h' ∈ torusGroup τ K) : h * h' = h' * h := by
+  obtain ⟨a, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hh
+  exact rootDiagUnit_mul_comm_of_mem_torusGroup a hh'
+
+end CFSG.LieType.Chevalley.RootTorus

@@ -38,66 +38,6 @@ theorem isPGroup_closure_of_comm {G : Type*} [Group G] {I : Set G} (hsq : ∀ u 
   intro g
   exact ⟨1, Subtype.ext (by simpa [sq] using h3 g g.2)⟩
 
-theorem isPGroup_closure_pair {G : Type*} [Group G] {a q : G} (ha : a * a = 1) (hq : q * q = 1)
-    (h4 : (a * q) ^ 4 = 1) : IsPGroup 2 (Subgroup.closure {a, q}) := by
-  set r := a * q with hr
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hqi : q⁻¹ = q := inv_eq_of_mul_eq_one_right hq
-  have hra : a * r * a⁻¹ = r⁻¹ := by
-    rw [hr, mul_inv_rev, hai, hqi, ← mul_assoc, ha, one_mul]
-  have hconj : ∀ k : ℤ, a * r ^ k = r ^ (-k) * a := by
-    intro k
-    have : a * r ^ k * a⁻¹ = r ^ (-k) := by
-      rw [← conj_zpow, hra, inv_zpow, zpow_neg]
-    calc a * r ^ k = (a * r ^ k * a⁻¹) * a := by group
-      _ = r ^ (-k) * a := by rw [this]
-  have hr4 : ∀ k : ℤ, (r ^ k) ^ 4 = 1 := by
-    intro k
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h4, one_zpow]
-  let D : Subgroup G :=
-    { carrier := {x | ∃ k : ℤ, x = r ^ k ∨ x = r ^ k * a}
-      one_mem' := ⟨0, Or.inl (zpow_zero r).symm⟩
-      mul_mem' := by
-        rintro x y ⟨i, rfl | rfl⟩ ⟨j, rfl | rfl⟩
-        · exact ⟨i + j, Or.inl (zpow_add r i j).symm⟩
-        · exact ⟨i + j, Or.inr (by rw [zpow_add, mul_assoc])⟩
-        · refine ⟨i - j, Or.inr ?_⟩
-          calc r ^ i * a * r ^ j = r ^ i * (a * r ^ j) := by rw [mul_assoc]
-            _ = r ^ i * (r ^ (-j) * a) := by rw [hconj]
-            _ = r ^ (i - j) * a := by rw [← mul_assoc, ← zpow_add, sub_eq_add_neg]
-        · refine ⟨i - j, Or.inl ?_⟩
-          calc r ^ i * a * (r ^ j * a) = r ^ i * (a * r ^ j) * a := by group
-            _ = r ^ i * (r ^ (-j) * a) * a := by rw [hconj]
-            _ = r ^ i * r ^ (-j) * (a * a) := by group
-            _ = r ^ (i - j) := by rw [ha, mul_one, ← zpow_add, sub_eq_add_neg]
-      inv_mem' := by
-        rintro x ⟨i, rfl | rfl⟩
-        · exact ⟨-i, Or.inl (zpow_neg r i).symm⟩
-        · refine ⟨i, Or.inr ?_⟩
-          rw [mul_inv_rev, hai, ← zpow_neg, hconj, neg_neg] }
-  have hsub : Subgroup.closure {a, q} ≤ D := by
-    rw [Subgroup.closure_le]
-    intro x hx
-    rcases hx with rfl | rfl
-    · exact ⟨0, Or.inr (by simp)⟩
-    · refine ⟨-1, Or.inr ?_⟩
-      rw [zpow_neg, zpow_one, hr, mul_inv_rev, hai, hqi, mul_assoc, ha, mul_one]
-  intro g
-  refine ⟨2, Subtype.ext ?_⟩
-  obtain ⟨k, hk | hk⟩ := hsub g.2
-  · have : (g : G) ^ 4 = 1 := by rw [hk]; exact hr4 k
-    simpa using this
-  · have h2 : (g : G) * g = 1 := by
-      rw [hk]
-      calc r ^ k * a * (r ^ k * a) = r ^ k * (a * r ^ k) * a := by group
-        _ = r ^ k * (r ^ (-k) * a) * a := by rw [hconj]
-        _ = r ^ k * r ^ (-k) * (a * a) := by group
-        _ = 1 := by rw [ha, mul_one, ← zpow_add, add_neg_cancel, zpow_zero]
-    have : (g : G) ^ 4 = 1 := by
-      calc (g : G) ^ 4 = (g * g) * (g * g) := by simp [pow_succ, mul_assoc]
-        _ = 1 := by rw [h2, mul_one]
-    simpa using this
-
 theorem exists_noncomm_swap {Q : Type*} [Group Q] (ι : Q →* Perm (Fin 6))
     (hι : Function.Injective ι)
     (hO2 : ∀ N : Subgroup Q, N.Normal → IsPGroup 2 N → N = ⊥) {t : Q} (ht : (ι t).IsSwap) :

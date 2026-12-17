@@ -92,11 +92,6 @@ section MulAut
 
 variable {G : Type*} [Group G]
 
-theorem map_toMonoidHom_mul_mulAut (f g : MulAut G) (H : Subgroup G) :
-    H.map (f * g).toMonoidHom = (H.map g.toMonoidHom).map f.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
 theorem map_inv_toMonoidHom_of_map_eq {f : MulAut G} {H H' : Subgroup G}
     (h : H.map f.toMonoidHom = H') : H'.map f⁻¹.toMonoidHom = H := by
   rw [← h, ← map_toMonoidHom_mul_mulAut, inv_mul_cancel]
@@ -452,3 +447,45 @@ theorem ordinary_E_exact_automorphism_normal_form
 end General
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec12.Hering129D4H
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+variable {Ω : Type} [Field Ω]
+
+public theorem _root_.CFSG.Quasithin.B42D4.units_map_entrywiseHom_weylElt_one' (Fr : Ω →+* Ω) (i : Fin TwistTag.D4.tag.rank) :
+    Units.map (entrywiseHom Fr) (weylElt TwistTag.D4.tag Ω i 1) =
+      weylElt TwistTag.D4.tag Ω i 1 := by
+  rw [CFSG.Blueprint.Chevalley.weylElt_eq_xUnit_mul, map_mul, map_mul,
+    units_map_entrywiseHom_xUnit,
+    units_map_entrywiseHom_yUnit]
+  simp
+
+end CFSG.RankThree.PartTwo.Sec12.Hering129D4H
+
+namespace CFSG.HardMathSupport.Lang.E6Descent
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K]
+
+public theorem exactQ_D4 (ε : ℕ) : exactQ Tag.D4 K ε = 1 := rfl
+
+end CFSG.HardMathSupport.Lang.E6Descent
+
+namespace CFSG.LieType.Chevalley.E6SignedGraph
+open CFSG.Blueprint.Chevalley
+open scoped Pointwise
+variable {K : Type} [Field K]
+
+public theorem conjP_eq_twistHom (g : ModGL TwistTag.E6.tag K) :
+    diagramMap TwistTag.E6 K * g * (diagramMap TwistTag.E6 K)⁻¹ =
+      twistHom TwistTag.E6 K (RingHom.id K) g :=
+  congrArg (fun φ : ModGL TwistTag.E6.tag K →* ModGL TwistTag.E6.tag K => φ g)
+    (conj_diagramMap_eq_twistHom TwistTag.E6 K)
+
+end CFSG.LieType.Chevalley.E6SignedGraph

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Background.C134L32Corr
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3323MS
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 namespace CFSG.Quasithin.H13
@@ -74,7 +76,7 @@ theorem exists_char_F4
     | n + 6, hi => exact hi.elim
   · push Not at hMS3
     obtain ⟨C, hCR, hC1, hchar, hLTC⟩ := hMS3
-    exact ⟨C, hC1, hCR, hLTC, Hyp331.normalizer_le_normalizer_of_characteristic hCR hchar⟩
+    exact ⟨C, hC1, hCR, hLTC, normalizer_le_normalizer_of_characteristic hCR hchar⟩
 
 end MS3323
 

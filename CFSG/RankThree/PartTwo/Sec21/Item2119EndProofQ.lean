@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item2119EndProof2124
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -237,22 +239,22 @@ theorem isExtra2127_of {A Q : Subgroup G} (hcomm : ∀ x ∈ A, ∀ y ∈ A, x *
     apply Subtype.ext
     simp only [MulEquiv.coe_toMonoidHom, MulAut.mul_apply]
     rcases hy with rfl | rfl | rfl
-    · rw [Sec4.normalizerMonoidHom_apply_coe, Sec4.normalizerMonoidHom_apply_coe,
-        Sec4.normalizerMonoidHom_apply_coe, Sec4.normalizerMonoidHom_apply_coe]
+    · rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, StandardType.GGRootNorm.coe_normalizerMonoidHom,
+        StandardType.GGRootNorm.coe_normalizerMonoidHom, StandardType.GGRootNorm.coe_normalizerMonoidHom]
       simp only
       rw [hx₂a, hx₁a, conj_mul_pow, hx₂a, hx₂d]
-    · rw [Sec4.normalizerMonoidHom_apply_coe, Sec4.normalizerMonoidHom_apply_coe,
-        Sec4.normalizerMonoidHom_apply_coe, Sec4.normalizerMonoidHom_apply_coe]
+    · rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, StandardType.GGRootNorm.coe_normalizerMonoidHom,
+        StandardType.GGRootNorm.coe_normalizerMonoidHom, StandardType.GGRootNorm.coe_normalizerMonoidHom]
       simp only
       rw [hx₂d, hx₁d, hx₂d]
-    · rw [Sec4.normalizerMonoidHom_apply_coe, Sec4.normalizerMonoidHom_apply_coe,
-        Sec4.normalizerMonoidHom_apply_coe, Sec4.normalizerMonoidHom_apply_coe]
+    · rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, StandardType.GGRootNorm.coe_normalizerMonoidHom,
+        StandardType.GGRootNorm.coe_normalizerMonoidHom, StandardType.GGRootNorm.coe_normalizerMonoidHom]
       simp only
       rw [hx₂c, hx₁c, conj_mul_pow, hx₁c, hx₁d, hx₂c]
   have hW : ∀ y ∈ A, x₁ * (x₂ * y * x₂⁻¹) * x₁⁻¹ = x₂ * (x₁ * y * x₁⁻¹) * x₂⁻¹ := by
     intro y hy
     have e1 := congrArg (fun φ : MulAut A => ((φ ⟨y, hy⟩ : A) : G)) hφ
-    simp only [MulAut.mul_apply, Sec4.normalizerMonoidHom_apply_coe] at e1
+    simp only [MulAut.mul_apply, StandardType.GGRootNorm.coe_normalizerMonoidHom] at e1
     exact e1
   set z := ⁅x₁, x₂⁆ with hzdef
   have hzQ : z ∈ Q := by
@@ -364,8 +366,8 @@ theorem isExtra2127_of {A Q : Subgroup G} (hcomm : ∀ x ∈ A, ∀ y ∈ A, x *
         refine ⟨(⟨m₁ % 3, Nat.mod_lt _ (by norm_num)⟩, ⟨m₂ % 3, Nat.mod_lt _ (by norm_num)⟩,
           ⟨a₀, ha₀⟩), Subtype.ext ?_⟩
         show x₂ ^ (m₂ % 3) * x₁ ^ (m₁ % 3) * a₀ = q
-        rw [hq, ← Item21LateProof.pow_eq_pow_mod_three (hQ3 x₂ hx₂Q),
-          ← Item21LateProof.pow_eq_pow_mod_three (hQ3 x₁ hx₁Q)]
+        rw [hq, ← pow_mod_three (hQ3 x₂ hx₂Q),
+          ← pow_mod_three (hQ3 x₁ hx₁Q)]
     rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_prod, Nat.card_prod, Nat.card_fin,
       h27]
     norm_num
@@ -479,8 +481,8 @@ theorem item2127QExtra_of
   have haB : a ∉ Subgroup.zpowers d ⊔ Subgroup.zpowers c := by
     rw [sup_comm]
     exact not_mem_sup_of_config2119End hE
-  have hB9 := Item21LateProof.card_zpowers_sup_zpowers (hcomm d hdA c hcA) hd3 (h3 c hcA) hd1 hcd
-  obtain ⟨k₁, hk₁, hk₁e⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers hd3 (hwA a haA)
+  have hB9 := HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm d hdA c hcA) hd3 (h3 c hcA) hd1 hcd
+  obtain ⟨k₁, hk₁, hk₁e⟩ := exists_pow_lt_three_of_mem_zpowers hd3 (hwA a haA)
   have hwa : w * a * w⁻¹ = a * d ^ k₁ := by
     rw [← hk₁e]
     group
@@ -489,7 +491,7 @@ theorem item2127QExtra_of
     rw [pow_zero, mul_one] at hwa
     obtain ⟨y, hyA, hy⟩ := hwmove
     exact hy (conj_eq_of_fix_basis hcomm h3 h27 hcA hdA haA hB9 haB hwa hwd hwc y hyA)
-  obtain ⟨k₂, hk₂, hk₂e⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers hd3 (hw'A c hcA)
+  obtain ⟨k₂, hk₂, hk₂e⟩ := exists_pow_lt_three_of_mem_zpowers hd3 (hw'A c hcA)
   have hw'c : w' * c * w'⁻¹ = c * d ^ k₂ := by
     rw [← hk₂e]
     group
@@ -525,7 +527,7 @@ theorem item2127QExtra_of
     intro v hvN hvd hvA
     rw [hstar]
     exact ⟨fun y => hvA y y.2, fun y hy => Subtype.ext (by
-      rw [Sec4.normalizerMonoidHom_apply_coe]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
       exact Item21LateProof.conj_eq_of_mem_zpowers hvd hy)⟩
   obtain ⟨⟨x₁, hx₁N⟩, hx₁Q, hx₁e⟩ := hT w hwN hwd hwA
   obtain ⟨⟨x₂, hx₂N⟩, hx₂Q, hx₂e⟩ := hT w' hw'N hw'd hw'A
@@ -556,7 +558,7 @@ theorem item2127QExtra_of
       rw [Subgroup.mem_centralizer_iff]
       intro y hy
       have e1 := congrArg (fun φ : MulAut A => ((φ ⟨y, hy⟩ : A) : G)) heq
-      simp only [MulAut.mul_apply, Sec4.normalizerMonoidHom_apply_coe] at e1
+      simp only [MulAut.mul_apply, StandardType.GGRootNorm.coe_normalizerMonoidHom] at e1
       calc y * ((x₂ ^ m₂ * x₁ ^ m₁)⁻¹ * q) =
           (x₂ ^ m₂ * x₁ ^ m₁)⁻¹ * (x₂ ^ m₂ * (x₁ ^ m₁ * y * (x₁ ^ m₁)⁻¹) * (x₂ ^ m₂)⁻¹) * q := by
             group

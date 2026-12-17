@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.A6S1372Fin
 public import CFSG.Quasithin.H13.A6S1372Aut
 public import CFSG.Quasithin.H13.LocDblCComp
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A3Native36
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -331,7 +333,7 @@ theorem le_normalizer_of_key
   have h37 := QuasithinUnique.Vol2Native.a37ForSQTKCat_proved _ hQs
   by_contra hn
   have hne : K.map (MulAut.conj h).toMonoidHom ≠ K := fun he =>
-    hn (A38.map_conj_eq_iff.mp he)
+    hn (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp he)
   have hK'c : K.map (MulAut.conj h).toMonoidHom ∈ cComp H :=
     LocDbl.map_conj_mem_cComp hKc (Subgroup.le_normalizer hh)
   have hcomm := commutator_le_pCoreOf_of_ne h37 hK'c hKc hne
@@ -340,7 +342,7 @@ theorem le_normalizer_of_key
     refine D.mem_pCoreOf_of_comm hH hF (le_of_mem_cComp hK'c hy) fun k hk => ?_
     exact hcomm (Subgroup.commutator_mem_commutator hy hk)
   apply not_isSolvable_of_mem_cComp hK'c
-  have : Group.IsSolvable ↥(pCoreOf 2 H) := isSolvable_pCoreOf_two H
+  have : Group.IsSolvable ↥(pCoreOf 2 H) := Vol2.Ch11.SecS.isSolvable_pCoreOf_two H
   exact Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)
     (Subgroup.inclusion_injective hle)
 
@@ -367,7 +369,7 @@ theorem sup_eq_of_key (hH : H ∈ S.Hz) (hF : HypF91 T V L (fsuV1 T V) S.V3 H)
   have h2 : (pCoreOf 2 H).relIndex K = 360 := by
     rw [Subgroup.relIndex, ← hkerα, Subgroup.index_ker,
       MonoidHom.range_eq_top.mpr D.αs, Subgroup.card_top]
-    exact CFSG.QuasithinUnique.DoubleA3.card_alt6'
+    exact CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hQn : ((pCoreOf 2 H).subgroupOf H).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hQH).mpr (le_normalizer_pCoreOf 2 H)
   have h3 : (pCoreOf 2 H).relIndex (K ⊔ pCoreOf 2 H) = 360 := by
@@ -548,7 +550,7 @@ theorem exists_comm_not_mem_of_key (hhat : ¬ IsHatA6 L)
     CFSG.QuasithinUnique.RankOneRecog.isSylowTwoOf_inf_of_subnormal hTs D.le hKn.isSubnormal
   have hodd : ¬ 2 ∣ Dα.index := fun h => hTK.2.2 (h.trans (Subgroup.index_map_dvd _ D.αs))
   have hcard : Nat.card Dα * Dα.index = 360 := by
-    rw [Subgroup.card_mul_index, CFSG.QuasithinUnique.DoubleA3.card_alt6']
+    rw [Subgroup.card_mul_index, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hcop : Nat.Coprime (2 ^ 3) Dα.index :=
     Nat.Coprime.pow_left 3
       (Nat.coprime_two_left.mpr (Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hodd)))

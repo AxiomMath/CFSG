@@ -183,7 +183,7 @@ theorem twin_at {u x x' : CosetGeom G₀ G₁ G₂} (hu : vtype u = true) (hx : 
   rw [hVx, hVx'] at heq
   have ht : (k : G)⁻¹ * k' ∈ G₂ := G₂.mul_mem (G₂.inv_mem hk) hk'
   have htV : (k : G)⁻¹ * k' ∈ Subgroup.normalizer (V : Set G) := by
-    apply mem_normalizer_of_conjSub_eq
+    apply SBc13.mem_normalizer_of_conjSub_eq_self
     have h1 := congrArg (conjSub ((g : G) * k)⁻¹) heq
     rw [conjSub_conjSub_inv, ← conjSub_mul] at h1
     rw [show (k : G)⁻¹ * k' = ((g : G) * k)⁻¹ * ((g : G) * k') by group]

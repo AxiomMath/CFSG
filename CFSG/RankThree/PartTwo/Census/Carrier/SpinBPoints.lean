@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinBFrame
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinBVanish
+public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.TorusGeneration
 
 public noncomputable section
 

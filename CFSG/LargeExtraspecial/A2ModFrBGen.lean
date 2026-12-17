@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.A2ModFrBRoots
 public import CFSG.LieType.Universal.Spin.Twisted.Generation
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -42,7 +44,7 @@ theorem extra_mul_xδ (h2 : (2 : K) = 0) (p : Fin 2 → K) :
     (iC_ne_iA hn) true true true
   rw [Bool.not_true, lr_swap h2 (iA_ne_iB hn).symm false true] at hcomm
   have e : g * ℓ * g⁻¹ = xδ hn * ℓ := by
-    rw [mul_mul_inv_eq_commutatorElement_mul, hcomm]
+    rw [conj_eq_commutator_mul, hcomm]
   calc tw * ℓ * tw⁻¹ * xδ hn = tw * ℓ * (tw⁻¹ * xδ hn) := by group
     _ = tw * ℓ * (xδ hn * tw⁻¹) := by rw [hδtw.inv_right.eq]
     _ = tw * (ℓ * xδ hn) * tw⁻¹ := by group
@@ -74,11 +76,6 @@ noncomputable abbrev genB : Subgroup (spinGroup (quadMinus n K b c)) :=
     Subgroup.zpowers (extra hn hirr planeTwo)
 
 include hK
-
-omit [Finite K] in
-theorem eq_zero_or_eq_one (x : K) : x = 0 ∨ x = 1 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  exact eq_zero_or_eq_one_of_card_two hK x
 
 theorem lr_true_false_mem {i j : Fin (n - 1)} (hij : i ≠ j) :
     lr n b c hij true false ∈ genB hn hirr hK := by
@@ -156,7 +153,7 @@ theorem lr_mem {i j : Fin (n - 1)} (hij : i ≠ j) (s t : Bool) :
 
 theorem longRoot_mem {i j : Fin (n - 1)} (hij : i ≠ j) (s t : Bool) (x : K) :
     (minusFrame n b c).longRoot hij s t (.ofAdd x) ∈ genB hn hirr hK := by
-  rcases eq_zero_or_eq_one hK x with rfl | rfl
+  rcases eq_zero_or_eq_one_of_card hK x with rfl | rfl
   · rw [ofAdd_zero, map_one]
     exact one_mem _
   · exact lr_mem hn hirr hK hij s t
@@ -191,7 +188,7 @@ theorem twShortRoot_iA_mem (p : Fin 2 → K) :
       twShortRoot n hirr (iA hn) true (.ofAdd q) ∈ genB hn hirr hK →
       twShortRoot n hirr (iA hn) true (.ofAdd (x • q)) ∈ genB hn hirr hK := by
     intro x q hq
-    rcases eq_zero_or_eq_one hK x with rfl | rfl
+    rcases eq_zero_or_eq_one_of_card hK x with rfl | rfl
     · rw [zero_smul, ofAdd_zero, map_one]
       exact one_mem _
     · rwa [one_smul]

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs123a
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1116
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporBMInvCore
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6GInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -40,14 +42,9 @@ theorem mem_centralizer_of_barAut_eq_one {K : Subgroup X} (hOK : GLAPPrimeCoreOf
     _ = (g : X) * x := by group
 
 omit [Finite X] in
-theorem isElemAbelian_zpowers_of_mem {p : ℕ} {B : Subgroup X} (hB : IsElemAbelian p B) {b : X}
-    (hb : b ∈ B) : IsElemAbelian p (Subgroup.zpowers b) :=
-  CFSG.Open.IsElemAbelian.mono hB (Subgroup.zpowers_le.2 hb)
-
-omit [Finite X] in
 theorem isElemAbelian_autBar {B : Subgroup X} (hB : IsElemAbelian 3 B) (K : Subgroup X) :
     IsElemAbelian 3 (autBar 3 B K) :=
-  CFSG.SectionRank.isElemAbelian_map (Inputs27.isElemAbelian_subgroupOf
+  CFSG.SectionRank.isElemAbelian_map (l119_isElemAbelian_subgroupOf
     (CFSG.Open.IsElemAbelian.mono hB inf_le_left) _) _
 
 theorem card_autBar_of_faithful (hO : GLAPPrimeCore 3 X = ⊥) {K B : Subgroup X}
@@ -82,7 +79,7 @@ theorem deltaImage_facts (hO : GLAPPrimeCore 3 X = ⊥) {K B : Subgroup X}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set D : Subgroup X := Subgroup.zpowers b with hDdef
   have hDB : D ≤ B := Subgroup.zpowers_le.2 hbB
-  have hDel : IsElemAbelian 3 D := isElemAbelian_zpowers_of_mem hB hbB
+  have hDel : IsElemAbelian 3 D := GLTheoremA.isElemAbelian_zpowers_of_mem hB hbB
   have hDN : D ≤ Subgroup.normalizer (K : Set X) := hDB.trans hN
   set W : Subgroup (MulAut (barOf 3 K)) := Lemma123.DeltaImage 3 ⊤ D K with hWdef
   have hb3 : b ^ 3 = 1 := hB.2 b hbB
@@ -97,7 +94,7 @@ theorem deltaImage_facts (hO : GLAPPrimeCore 3 X = ⊥) {K B : Subgroup X}
     · rw [card_autBar_of_faithful hO hK hDN (fun x hx => hC x (hDB hx)), hDc, pow_one]
   have hBΔ : B ≤ Subgroup.normalizer ((localDeltaTwoIn ⊤ D : Subgroup X) : Set X) := fun g hg =>
     Lemma123.mem_normalizer_localDeltaTwoIn (Subgroup.le_normalizer (Subgroup.mem_top g))
-      (fun d hd => Inputs27.elem_mul_comm hB hg (hDB hd))
+      (fun d hd => RankThreeUC.S15.tiPair_comm hB hg (hDB hd))
   have hnormW : autBar 3 B K ≤ Subgroup.normalizer ((W : Subgroup (MulAut (barOf 3 K))) :
       Set (MulAut (barOf 3 K))) := by
     rw [hWdef]
@@ -116,16 +113,16 @@ theorem deltaImage_facts (hO : GLAPPrimeCore 3 X = ⊥) {K B : Subgroup X}
     have hI : ∀ ε : MulAut (barOf 3 K), ε ∈ Subgroup.normalizer
         ((innerAut (barOf 3 K) : Subgroup (MulAut (barOf 3 K))) : Set (MulAut (barOf 3 K))) := by
       intro ε
-      rw [(Subgroup.normalizer_eq_top_iff).2 (Lemma123.innerAut_normal _)]
+      rw [(Subgroup.normalizer_eq_top_iff).2 (Inputs27.innerAut_normal_local _)]
       exact Subgroup.mem_top _
     rw [Subgroup.mem_normalizer_iff]
     intro t
     constructor
     · intro ht
-      exact CFSG.HardMathSupport.Solomon.Coordinator.conj_mem_sup_of_mem_normalizer (hI δ)
+      exact conj_mem_sup_of_mem_normalizer (hI δ)
         (hnormW hδ) ht
     · intro ht
-      have h1 := CFSG.HardMathSupport.Solomon.Coordinator.conj_mem_sup_of_mem_normalizer (hI δ⁻¹)
+      have h1 := conj_mem_sup_of_mem_normalizer (hI δ⁻¹)
         (hnormW (Subgroup.inv_mem _ hδ)) ht
       simpa [mul_assoc] using h1
   exact ⟨hE1, hnorm, Inputs123a.deltaImage_le Nat.prime_three (by norm_num) le_top hDel⟩
@@ -213,12 +210,6 @@ theorem glaPComponent_top_of_comp (hO : GLAPPrimeCore 3 X = ⊥) {K : Subgroup X
 noncomputable def barOfEquivSelf {K : Subgroup X} (hOK : GLAPPrimeCore 3 ↥K = ⊥) : barOf 3 K ≃* ↥K :=
   (QuotientGroup.quotientMulEquivOfEq hOK).trans QuotientGroup.quotientBot
 
-theorem pRank_eq_two_of_card_nine {B : Subgroup X} (hB : IsElemAbelian 3 B) (hB9 : Nat.card B = 9) :
-    CFSG.Open.pRank 3 B = 2 := by
-  have h := Inputs27.card_eq_pow_pRank Nat.prime_three hB
-  rw [hB9, show (9 : ℕ) = 3 ^ 2 by norm_num] at h
-  exact (Nat.pow_right_injective (by norm_num : 2 ≤ 3) h).symm
-
 theorem le_iSup_centralizer_of_chev3 (hI196 : Lemma123.Input19_6_4) (hI2317 : Lemma123.Input23_17)
     (hO : GLAPPrimeCore 3 X = ⊥)
     {K B : Subgroup X} (hK : CFSG.Open.IsComponentOf K ⊤) (hB : IsElemAbelian 3 B)
@@ -242,9 +233,9 @@ theorem le_iSup_centralizer_of_chev3 (hI196 : Lemma123.Input19_6_4) (hI2317 : Le
     obtain ⟨⟨g, hg, rfl⟩, -⟩ := hx
     exact hC _ hxB (mem_centralizer_of_barAut_eq_one hOK' g hg)
   have hgen := hI2317 X ⊤ K B (glaPComponent_top_of_comp hO hK) le_top hB hN
-    hcent (by rw [pRank_eq_two_of_card_nine hB hB9]) hL27 hout
+    hcent (by rw [Lemma124.pRank_eq_two_of_card_nine hB hB9]) hL27 hout
   refine (le_of_barX_top_le hO hgen).trans (iSup_mono fun b => iSup_mono fun _ => iSup_mono fun _ => ?_)
-  exact (sec11_glaPPrimeCoreOf_le _).trans inf_le_right
+  exact (HardMathSupport.Solomon.UniquenessMaximal.glaPPrimeCoreOf_le _).trans inf_le_right
 
 theorem le_iSup_centralizer_of_chevq (h2310 : Claims1116.Input23_10) (hO : GLAPPrimeCore 3 X = ⊥)
     {K B : Subgroup X} (hK : CFSG.Open.IsComponentOf K ⊤) (hB : IsElemAbelian 3 B)
@@ -302,7 +293,7 @@ theorem exists_centralizing_lift {K S : Subgroup X} {b : X} (hS : IsPGroup 2 ↥
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set A : Subgroup X := Subgroup.zpowers b with hA
-  have hAp : IsPGroup 3 ↥A := l119_isPGroup_zpowers hb3
+  have hAp : IsPGroup 3 ↥A := ggIsPGroup_zpowers hb3
   have hAS : A ≤ Subgroup.normalizer (S : Set X) := Subgroup.zpowers_le.2 hbS
   have hAK : A ≤ Subgroup.normalizer (K : Set X) := Subgroup.zpowers_le.2 hbK
   set φ₀ : ↥S →* MulAut (barOf 3 K) := (barAut 3 K).comp (Subgroup.inclusion hSN) with hφ₀
@@ -433,7 +424,7 @@ theorem not_isLocallyOTwoBalanced_two_of_weak (hO : GLAPPrimeCore 3 X = ⊥) {K 
   have hI : ∀ ε : MulAut (barOf 3 K), ε ∈ Subgroup.normalizer
       ((innerAut (barOf 3 K) : Subgroup (MulAut (barOf 3 K))) : Set (MulAut (barOf 3 K))) := by
     intro ε
-    rw [(Subgroup.normalizer_eq_top_iff).2 (Lemma123.innerAut_normal _)]
+    rw [(Subgroup.normalizer_eq_top_iff).2 (Inputs27.innerAut_normal_local _)]
     exact Subgroup.mem_top _
   have hBSt : autBar 3 B K ≤ Subgroup.normalizer ((autBar 3 S K : Subgroup (MulAut (barOf 3 K))) :
       Set (MulAut (barOf 3 K))) := by
@@ -457,10 +448,10 @@ theorem not_isLocallyOTwoBalanced_two_of_weak (hO : GLAPPrimeCore 3 X = ⊥) {K 
     intro t
     constructor
     · intro ht
-      exact CFSG.HardMathSupport.Solomon.Coordinator.conj_mem_sup_of_mem_normalizer (hI δ)
+      exact conj_mem_sup_of_mem_normalizer (hI δ)
         (hBSt hδ) ht
     · intro ht
-      have h1 := CFSG.HardMathSupport.Solomon.Coordinator.conj_mem_sup_of_mem_normalizer (hI δ⁻¹)
+      have h1 := conj_mem_sup_of_mem_normalizer (hI δ⁻¹)
         (hBSt (Subgroup.inv_mem _ hδ)) ht
       simpa [mul_assoc] using h1
   have hSΔ : autBar 3 S K ≤ localDeltaTwoIn H (autBar 3 B K) := by
@@ -504,7 +495,7 @@ theorem not_isLocallyOTwoBalanced_two_of_weak (hO : GLAPPrimeCore 3 X = ⊥) {K 
     have hx' : x ∈ (innerAut (barOf 3 K) ⊔ W) ⊓
         Subgroup.centralizer ({barAut 3 K g} : Set (MulAut (barOf 3 K))) :=
       ⟨hHW (Subgroup.mem_inf.1 hx).1, (Subgroup.mem_inf.1 hx).2⟩
-    exact Lemma123.mem_normalizer_inf' (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ hx')
+    exact mem_normalizer_inf_of_mem (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ hx')
       (Subgroup.le_normalizer hx)
   have hS1 : autBar 3 S K ≠ ⊥ := by
     intro h0
@@ -590,15 +581,15 @@ theorem concl_c_of_lThreeFour (hI7L : Input7_L34)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hZp : IsPGroup 3 ↥(Subgroup.center Y) := isPGroup_center_of_core_eq_bot hYO
   have hZc : CFSG.pCore 3 Y = Subgroup.center Y :=
-    le_antisymm (CFSG.HardMathSupport.Solomon.Proving.pCore_three_le_center_of_quasisimple hYq)
+    le_antisymm (HardMathSupport.Solomon.LocalBalance.Lemma210Ns.KQ1_pCore_le_center hYq)
       (le_sSup ⟨inferInstance, hZp⟩)
   have hL' : IsLThreeFour (Y ⧸ CFSG.pCore 3 Y) :=
-    CFSG.HardMathSupport.Solomon.UniquenessMaximal.IsLThreeFour.of_mulEquiv
+    HardMathSupport.Solomon.Coordinator.I28_8.isLThreeFour_of_equiv
       (QuotientGroup.quotientMulEquivOfEq hZc.symm) hL
   have hAut : CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut Y)) = 2 := by
     refine le_antisymm (CFSG.SectionRank.pRank_le Nat.prime_three.one_lt fun E _ hE => ?_) hA2
     have h1 := hI7L Y hYq hL hYO E hE
-    rw [Inputs27.card_eq_pow_pRank Nat.prime_three hE]
+    rw [Claims1116.card_eq_pow_pRank' Nat.prime_three hE]
     exact Nat.pow_le_pow_right (by norm_num) h1
   have hQc : Nat.card (Y ⧸ Subgroup.center Y) = 20160 :=
     CFSG.HardMathSupport.Solomon.Coordinator.card_of_isLThreeFour hL
@@ -611,7 +602,7 @@ theorem concl_c_of_lThreeFour (hI7L : Input7_L34)
     refine ⟨le_antisymm (CFSG.SectionRank.pRank_le Nat.prime_three.one_lt fun E _ hE => ?_) ?_, hAut,
       by rw [hYc']; norm_num, by rw [hYc']; norm_num⟩
     · have hd : Nat.card E ∣ 20160 := hYc' ▸ Subgroup.card_subgroup_dvd_card E
-      rw [Inputs27.card_eq_pow_pRank Nat.prime_three hE] at hd ⊢
+      rw [Claims1116.card_eq_pow_pRank' Nat.prime_three hE] at hd ⊢
       apply Nat.pow_le_pow_right (by norm_num)
       by_contra hlt
       push Not at hlt
@@ -637,7 +628,7 @@ theorem concl_c_of_lThreeFour (hI7L : Input7_L34)
       by rw [hYc']; norm_num, by rw [hYc']; norm_num⟩
     ·
       have hd : Nat.card E ∣ 60480 := hYc' ▸ Subgroup.card_subgroup_dvd_card E
-      rw [Inputs27.card_eq_pow_pRank Nat.prime_three hE] at hd ⊢
+      rw [Claims1116.card_eq_pow_pRank' Nat.prime_three hE] at hd ⊢
       apply Nat.pow_le_pow_right (by norm_num)
       by_contra hlt
       push Not at hlt
@@ -647,7 +638,7 @@ theorem concl_c_of_lThreeFour (hI7L : Input7_L34)
         push Not at h4
         have h3 : 3 ^ 4 ∣ 60480 := (Nat.pow_dvd_pow 3 h4).trans hd
         norm_num at h3
-      have hEc : Nat.card E = 27 := by rw [Inputs27.card_eq_pow_pRank Nat.prime_three hE, hr3]; norm_num
+      have hEc : Nat.card E = 27 := by rw [Claims1116.card_eq_pow_pRank' Nat.prime_three hE, hr3]; norm_num
       have hEp : IsPGroup 3 ↥E := CFSG.Open.IsElemAbelian.isPGroup hE
       have hEi : ¬ 3 ∣ E.index := by
         have h1 := Subgroup.card_mul_index E
@@ -659,14 +650,14 @@ theorem concl_c_of_lThreeFour (hI7L : Input7_L34)
         have := hZp.le_sylow_of_normal (hEp.toSylow hEi)
         simpa using this
       obtain ⟨⟨x, hx, y, hy, hxy⟩, -⟩ := hSL Y hYq hZp hZne hL E hEp hZE (by rw [hEc, hZ3])
-      exact hxy (Inputs27.elem_mul_comm hE hx hy)
+      exact hxy (RankThreeUC.S15.tiPair_comm hE hx hy)
     ·
       obtain ⟨P⟩ : Nonempty (Sylow 3 Y) := inferInstance
       have hPc : Nat.card (P : Subgroup Y) = 27 := by
         rw [Sylow.card_eq_multiplicity, hYc']
         have : (60480 : ℕ) = 3 ^ 3 * 2240 := by norm_num
         rw [this, Nat.factorization_mul (by norm_num) (by norm_num)]
-        simp only [Finsupp.add_apply]
+        simp only [add_apply]
         rw [Nat.Prime.factorization_pow Nat.prime_three]
         have : (2240 : ℕ).factorization 3 = 0 :=
           Nat.factorization_eq_zero_of_not_dvd (by norm_num)
@@ -691,7 +682,7 @@ theorem concl_c_of_lThreeFour (hI7L : Input7_L34)
       have hcomm : ∀ a ∈ Subgroup.center Y, ∀ b ∈ Subgroup.zpowers w, a * b = b * a :=
         fun a ha b _ => (Subgroup.mem_center_iff.1 ha b).symm
       have hel : IsElemAbelian 3 (Subgroup.center Y ⊔ Subgroup.zpowers w) :=
-        Inputs27.isElemAbelian_sup_of_commute hZel (Inputs27.isElemAbelian_zpowers' hw3) hcomm
+        RankThreeTheoremC.SmallRankE3.l62_isElemAbelian_sup hZel (GLTheoremA.idiag_elemAbelian_zpowers hw3) hcomm
       have hinf : Subgroup.center Y ⊓ Subgroup.zpowers w = ⊥ := by
         have hwc : Nat.card (Subgroup.zpowers w) = 3 := by
           rw [Nat.card_zpowers, orderOf_eq_prime hw3 hw1]
@@ -707,7 +698,7 @@ theorem concl_c_of_lThreeFour (hI7L : Input7_L34)
             exact Subgroup.mem_zpowers w
           exact hwZ (Subgroup.mem_inf.1 hw).1
       have hcard : Nat.card (Subgroup.center Y ⊔ Subgroup.zpowers w : Subgroup Y) = 3 ^ 2 := by
-        rw [GL83.CompFam.card_sup_of_commute_of_inf_eq_bot hcomm hinf, hZ3, Nat.card_zpowers,
+        rw [Quasithin.H13.S126L26.card_sup_of_comm hcomm hinf, hZ3, Nat.card_zpowers,
           orderOf_eq_prime hw3 hw1]
         norm_num
       exact CFSG.SectionRank.le_pRank Nat.prime_three.one_lt le_top hel hcard
@@ -757,7 +748,7 @@ theorem concl_of_chev2 (hI1916 : Lemma123.Input19_16_two) (hI1920 : Lemma123.Inp
   obtain ⟨-, hL, -⟩ := hI1916 3 Nat.prime_three (by norm_num) (barOf 3 K) hYq hYO hYch 2
     (autBar 3 B K) le_rfl (isElemAbelian_autBar hB K) hBc hnb2
   have hLK : IsLThreeFour (↥K ⧸ Subgroup.center ↥K) :=
-    CFSG.HardMathSupport.Solomon.UniquenessMaximal.IsLThreeFour.of_mulEquiv
+    HardMathSupport.Solomon.Coordinator.I28_8.isLThreeFour_of_equiv
       (Lemma1315b.centerQuotEquiv e) hL
   exact concl_c_of_lThreeFour hI7L hcov hSL hK.2.2 hOK0 hLK
     (two_le_pRank_aut hO hK hB hB9 hN hC)
@@ -767,12 +758,6 @@ end Chev2
 section AltCover
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem card_mulAut_alt7 : Nat.card (MulAut ↥(alternatingGroup (Fin 7))) = 5040 := by
-  rw [← Nat.card_congr (Equiv.ofBijective _
-    (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 7 (by norm_num) (by norm_num))),
-    Nat.card_perm, Nat.card_fin]
-  rfl
 
 theorem concl_of_alt (hSchur : Lemma123.InputSchurAlt')
     (h67 : CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.AltSixSevenCentre)
@@ -826,7 +811,7 @@ theorem concl_of_alt (hSchur : Lemma123.InputSchurAlt')
     rcases hn67 with rfl | rfl
     · rw [CFSG.HardMathSupport.Solomon.Proving.AutSixBalance.card_mulAut_alt6]
       norm_num
-    · rw [card_mulAut_alt7]
+    · rw [EvenSporadicStandard.HSStd.InvCent.Harada.card_mulAut_alt_seven]
       norm_num
   have h9 : 9 ∣ Nat.card ↥K := by rcases hcardK with h | h <;> rw [h] <;> norm_num
   have h81 : ¬ 81 ∣ Nat.card ↥K := by rcases hcardK with h | h <;> rw [h] <;> norm_num
@@ -837,7 +822,7 @@ theorem concl_of_alt (hSchur : Lemma123.InputSchurAlt')
       (two_le_pRank_aut hO hK hB hB9 hN hC), h9, h81⟩
   ·
     have hd : Nat.card E ∣ Nat.card ↥K := Subgroup.card_subgroup_dvd_card E
-    rw [Inputs27.card_eq_pow_pRank Nat.prime_three hE] at hd ⊢
+    rw [Claims1116.card_eq_pow_pRank' Nat.prime_three hE] at hd ⊢
     apply Nat.pow_le_pow_right (by norm_num)
     by_contra hlt
     push Not at hlt
@@ -848,7 +833,7 @@ theorem concl_of_alt (hSchur : Lemma123.InputSchurAlt')
       have h81' : 3 ^ 4 ∣ Nat.card ↥K := (Nat.pow_dvd_pow 3 h4).trans hd
       exact h81 (by simpa using h81')
     have hEc : Nat.card E = 27 := by
-      rw [Inputs27.card_eq_pow_pRank Nat.prime_three hE, hr3]
+      rw [Claims1116.card_eq_pow_pRank' Nat.prime_three hE, hr3]
       norm_num
     have hEp : IsPGroup 3 ↥E := CFSG.Open.IsElemAbelian.isPGroup hE
     have hEi : ¬ 3 ∣ E.index := by
@@ -875,7 +860,7 @@ theorem concl_of_alt (hSchur : Lemma123.InputSchurAlt')
         (E.map ((MulAut.congr e).toMonoidHom.comp (Lemma123.autQ ↥K)))
       rw [Subgroup.card_map_of_injective hφ] at h1
       exact h1.trans hAutd
-    rw [Inputs27.card_eq_pow_pRank Nat.prime_three hE] at hd ⊢
+    rw [Claims1116.card_eq_pow_pRank' Nat.prime_three hE] at hd ⊢
     apply Nat.pow_le_pow_right (by norm_num)
     by_contra hlt
     push Not at hlt
@@ -923,17 +908,13 @@ theorem le_iSup_centralizer_of_spor (hI1917 : Lemma123.Input19_17_2) (hI2324 : L
     obtain ⟨⟨g, hg, rfl⟩, -⟩ := hx
     exact hC _ hxB (mem_centralizer_of_barAut_eq_one hOK' g hg)
   have hgen := hI2324 X ⊤ K B s (glaPComponent_top_of_comp hO hK) le_top hB hN hcent
-    (by rw [pRank_eq_two_of_card_nine hB hB9]) hexc hYs hnb
+    (by rw [Lemma124.pRank_eq_two_of_card_nine hB hB9]) hexc hYs hnb
   refine (le_of_barX_top_le hO hgen).trans (iSup_mono fun b => iSup_mono fun _ => iSup_mono fun _ => ?_)
-  exact (sec11_glaPPrimeCoreOf_le _).trans inf_le_right
+  exact (HardMathSupport.Solomon.UniquenessMaximal.glaPPrimeCoreOf_le _).trans inf_le_right
 
 end Spor
 
 section Assembly
-
-theorem isChevSimple_of_lie {S : Type} [Group S] {idx : TauCeti.ValidLieTypeIndex}
-    (e : S ≃* (TauCeti.CFSGIndex.lie idx).Group) : IsChevSimple idx.1.characteristic S :=
-  Or.inl ⟨.lie idx, rfl, ⟨e⟩⟩
 
 theorem type_cases {X : Type} [Group X] [Finite X] (hXK : CFSG.Open.IsKGroup X) {K : Subgroup X}
     (hK : CFSG.Open.IsComponentOf K ⊤) :
@@ -943,11 +924,11 @@ theorem type_cases {X : Type} [Group X] [Finite X] (hXK : CFSG.Open.IsKGroup X) 
   have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hK.2.2.2
   have hnab := Prop1116Design.not_isCommutative_barQuot ↥K hK.2.2
   have hcat : CFSG.Open.IsCatalogGroup (↥K ⧸ Subgroup.center ↥K) :=
-    CFSG.KCore.KGroupNonab.catalogue_of_surjective isoInvariant_isCatalogGroup hXK K hnab
+    CFSG.KCore.KGroupNonab.catalogue_of_surjective GLTheoremA.H248.isoInvariant_isCatalogGroup hXK K hnab
       (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
   rcases Lemma1315b.catalog_cases hnab hcat with h | ⟨idx, ⟨e⟩⟩ | h
   · exact Or.inl h
-  · exact Or.inr (Or.inl ⟨_, isChevSimple_of_lie e⟩)
+  · exact Or.inr (Or.inl ⟨_, Lemma1315b.isChevSimple_of_lie e⟩)
   · exact Or.inr (Or.inr h)
 
 theorem input27_5Core_of_inputs (hI196 : Lemma123.Input19_6_4) (hI2317 : Lemma123.Input23_17)

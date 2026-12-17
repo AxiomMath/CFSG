@@ -39,7 +39,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieGUDet
 
 public section
 
@@ -49,14 +50,7 @@ open CFSG.Assembly
 open CFSG.Open (StatedSU StatedSL)
 open CFSG.StandardType.ClassicalBlocks (GUFull)
 
-private theorem mem_statedSU_of_mem_unitaryFull {m Q p f : ℕ} {E : Type} [Field E]
-    (h : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData p f E) (hQ : Q = p ^ f)
-    {A : GL (Fin m) E} (hA : A ∈ GUFull m Q E)
-    (hdet : (A : Matrix (Fin m) (Fin m) E).det = 1) : A ∈ StatedSU m Q E :=
-  CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.mem_statedSU_of_mem_statedGU
-    h hQ hA hdet
-
-private theorem statedSU_eq_unitaryFull_inf_ker_det {m Q p f : ℕ} {E : Type} [Field E]
+public theorem statedSU_eq_unitaryFull_inf_ker_det {m Q p f : ℕ} {E : Type} [Field E]
     (h : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData p f E) (hQ : Q = p ^ f) :
     StatedSU m Q E = GUFull m Q E ⊓
       (Matrix.GeneralLinearGroup.det : GL (Fin m) E →* Eˣ).ker := by
@@ -120,7 +114,7 @@ theorem eq_statedSU_of_isComponentOf_unitaryFull {m Q : ℕ} {E : Type} [Field E
     rw [Subgroup.map_top, Subgroup.range_subtype]
   rw [← hmap, htop, htopmap]
 
-private theorem guFull_eq_primeFormUnitary {m Q p f : ℕ} {E : Type} [Field E]
+public theorem guFull_eq_primeFormUnitary {m Q p f : ℕ} {E : Type} [Field E]
     (h : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData p f E) (hQ : Q = p ^ f) :
     GUFull m Q E = CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.primeFormUnitary h
       (1 : Matrix (Fin m) (Fin m) E) := by
@@ -384,7 +378,7 @@ private theorem largeEvenRawDatum_unitaryLabel_statedSU_oneMarking {m f : ℕ} {
   · simpa [θ0] using
       not_induced_unitary_statedSU_of_fieldAction h hE hm h32 hcenter f' hB hpoint hτ
 
-private theorem largeEvenRawDatum_unitaryLabel_statedSU {m Q p f : ℕ} {E : Type} [Field E]
+public theorem largeEvenRawDatum_unitaryLabel_statedSU {m Q p f : ℕ} {E : Type} [Field E]
     [Finite E] (h : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData p f E)
     (hQ : Q = p ^ f) (hE : Nat.card E = Q ^ 2) (h2f : 2 ^ f = Q) (hm : 3 ≤ m)
     (hqs : CFSG.IsQuasisimple ↥(LargeEvenSUGroup (Fin m) E Q))
@@ -493,7 +487,7 @@ theorem largeEvenMarking_oneMarking_statedSU_of_fieldAction {m Q : ℕ} {E : Typ
   subst Q
   exact largeEvenMarking_oneMarking_unitary_statedSU_of_fieldAction hUF2 hE2 hm h32' f' hB hpoint hτ
 
-private theorem largeEvenMarking_unitaryFull_statedSU {m Q p f : ℕ} {E : Type} [Field E]
+public theorem largeEvenMarking_unitaryFull_statedSU {m Q p f : ℕ} {E : Type} [Field E]
     [Finite E] [hchar2 : CharP E 2]
     (h : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData p f E)
     (hQ : Q = p ^ f) (hE : Nat.card E = Q ^ 2) (hm : 3 ≤ m)
@@ -533,40 +527,7 @@ private theorem not_largeEvenMarking_of_isSolvable {L : Type} [Group L]
   have : Group.IsPerfect L := ⟨hcomm⟩
   exact Group.IsPerfect.not_isSolvable (G := L) hs
 
-private theorem isSolvable_statedSU_of_le_one {m Q : ℕ} {E : Type} [Field E] (hm : m ≤ 1) :
-    Group.IsSolvable ↥(StatedSU m Q E) := by
-  have : Subsingleton ↥(StatedSU m Q E) := by
-    have := CFSG.LieType.SemisimpleCentralizers.Held.hct_subsingleton_statedSL_of_le_one
-      (K := E) (d := m) hm
-    refine ⟨fun x y => ?_⟩
-    have h := Subsingleton.elim (α := ↥(CFSG.Open.StatedSL m E))
-      ⟨x.1, CFSG.Open.StatedAPI.statedSU_le_statedSL m Q E x.2⟩
-      ⟨y.1, CFSG.Open.StatedAPI.statedSU_le_statedSL m Q E y.2⟩
-    exact Subtype.ext (congrArg (fun z : ↥(CFSG.Open.StatedSL m E) => (z : GL (Fin m) E)) h)
-  infer_instance
-
-theorem isSolvable_statedSU_two_two {E : Type} [Field E] [Finite E] [CharP E 2]
-    (hE : Nat.card E = 2 ^ 2) : Group.IsSolvable ↥(StatedSU 2 2 E) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcard : Nat.card (StatedSU 2 2 E) = 2 * (2 ^ 2 - 1) :=
-    CFSG.RankThree.SubgroupLists.card_statedSU_two (K := E) (r := 2) (f := 1) (by
-      rw [hE]; norm_num)
-  exact CFSG.LieType.SemisimpleCentralizers.Held.hct_isSolvable_of_natCard_eq
-    (p := 2) (q := 3) (a := 1) (b := 1) Nat.prime_two Nat.prime_three (by norm_num)
-    (by rw [hcard]; norm_num)
-
-theorem isSolvable_statedSU_three_two {E : Type} [Field E] [Finite E] [CharP E 2]
-    (hE : Nat.card E = 2 ^ 2) : Group.IsSolvable ↥(StatedSU 3 2 E) := by
-  have hcard' : Nat.card (StatedSU 3 (2 ^ 1) E) = 216 := by
-    rw [CFSG.RankThree.PartTwo.Sec8.Item87Proof.card_statedSU_three_two (F := E) (f := 1)
-      (by rw [hE]; norm_num)]
-    norm_num
-  have hcard : Nat.card (StatedSU 3 2 E) = 216 := by simpa using hcard'
-  exact CFSG.LieType.SemisimpleCentralizers.Held.hct_isSolvable_of_natCard_eq
-    (p := 2) (q := 3) (a := 3) (b := 3) Nat.prime_two Nat.prime_three (by norm_num)
-    (by rw [hcard]; norm_num)
-
-private theorem exists_statedClassicalModel_statedSU_two {Q f : ℕ} {E : Type} [Field E]
+public theorem exists_statedClassicalModel_statedSU_two {Q f : ℕ} {E : Type} [Field E]
     [Finite E] [CharP E 2] (hQ : Q = 2 ^ f) (hE : Nat.card E = Q ^ 2) (hf : 2 ≤ f) :
     CFSG.Open.StatedClassicalModel
       (↥(StatedSU 2 Q E) ⧸ Subgroup.center ↥(StatedSU 2 Q E)) .PSL 2 2 f := by
@@ -688,7 +649,7 @@ theorem exists_unitary_label_of_isComponentOf_iso_unitaryFull
   have hcomp : CFSG.IsComponent (C.subgroupOf F) :=
     (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hC.1).1 hC
   have hmapped : CFSG.IsComponent ((C.subgroupOf F).map e.toMonoidHom) :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent e hcomp
+    LocalCores.isComponent_map_mulEquiv e hcomp
   have htop : IsComponentOf ((C.subgroupOf F).map e.toMonoidHom) ⊤ :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isComponentOf_top_iff_native _).2 hmapped
   have hmap : IsComponentOf (((C.subgroupOf F).map e.toMonoidHom).map
@@ -791,7 +752,7 @@ private theorem scalar_mul_mem_statedSU_of_mem_heldGU {Q : ℕ} {E : Type} [Fiel
   have hval : ((B : GL (Fin 2) E) : Matrix (Fin 2) (Fin 2) E) =
       c • (A : Matrix (Fin 2) (Fin 2) E) := by
     rw [show B = s * A from rfl, Units.val_mul,
-      CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.val_scalar_gl', Matrix.smul_mul, Matrix.one_mul]
+      LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mul, Matrix.one_mul]
     rfl
   have hA'm : Matrix.transpose ((A : Matrix (Fin 2) (Fin 2) E).map τ) *
       (A : Matrix (Fin 2) (Fin 2) E) = 1 :=
@@ -822,7 +783,7 @@ private lemma conj_scalar_mul_eq_conj {E : Type} [Field E] {A : GL (Fin 2) E} {c
         (Matrix.GeneralLinearGroup.scalar (Fin 2) (Units.mk0 c hc0) * A) = A⁻¹ * l * A := by
   let s : GL (Fin 2) E := Matrix.GeneralLinearGroup.scalar (Fin 2) (Units.mk0 c hc0)
   have hs : ∀ x : GL (Fin 2) E, s * x = x * s := fun x =>
-    CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.scalar_comm_gl (Units.mk0 c hc0) x
+    scalar_comm_gl (Units.mk0 c hc0) x
   have h1 : s⁻¹ * l * s = l := by
     calc s⁻¹ * l * s = s⁻¹ * (l * s) := by group
       _ = s⁻¹ * (s * l) := by rw [← hs l]
@@ -930,13 +891,13 @@ theorem largeEvenMarking_of_isComponentOf_unitaryFull {m Q : ℕ} {E : Type} [Fi
   have hQ2 : Q = 2 ^ f := by rw [hQf, hp2]
   have hUF2 : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 f E := hp2 ▸ hUF
   by_cases hm1 : m ≤ 1
-  · exact (ResU3Three.not_isSolvable_of_isQuasisimple hC.2.2
+  · exact (Line63.H5.isQuasisimple_not_isSolvable hC.2.2
       (isSolvable_statedSU_of_le_one hm1)).elim
   by_cases hm2 : m = 2
   · subst m
     by_cases hQsmall : Q = 2
     · rw [hQsmall] at hC hE ⊢
-      exact (ResU3Three.not_isSolvable_of_isQuasisimple hC.2.2
+      exact (Line63.H5.isQuasisimple_not_isSolvable hC.2.2
         (isSolvable_statedSU_two_two hE)).elim
     · have hf : 2 ≤ f := by
         rcases Nat.lt_or_ge f 2 with hlt | hge
@@ -955,7 +916,7 @@ theorem largeEvenMarking_of_isComponentOf_unitaryFull {m Q : ℕ} {E : Type} [Fi
   · have hm3 : 3 ≤ m := by omega
     by_cases h32 : m = 3 ∧ Q = 2
     · obtain ⟨rfl, rfl⟩ := h32
-      exact (ResU3Three.not_isSolvable_of_isQuasisimple hC.2.2
+      exact (Line63.H5.isQuasisimple_not_isSolvable hC.2.2
         (isSolvable_statedSU_three_two hE)).elim
     · refine largeEvenMarking_mono (fun _ _ _ _ _ _ _ => trivial)
         (largeEvenMarking_unitaryFull_statedSU hUF2 hQ2 hE hm3 ?_)

@@ -9,32 +9,6 @@ namespace CFSG.KS.Co2Shape
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw
 
-theorem hasBit_eq (M l : Nat) : hasBit M l = M.testBit l := by
-  unfold hasBit
-  change decide (0 < M &&& 1 <<< l) = M.testBit l
-  rw [Nat.one_shiftLeft]
-  by_cases h : M.testBit l
-  · have hx : (M &&& 2 ^ l).testBit l = true := by
-      rw [Nat.testBit_and, h, Nat.testBit_two_pow_self]
-      rfl
-    have hpos : 0 < M &&& 2 ^ l := by
-      rcases Nat.eq_zero_or_pos (M &&& 2 ^ l) with h0 | h0
-      · rw [h0, Nat.zero_testBit] at hx
-        exact absurd hx (by decide)
-      · exact h0
-    rw [h]
-    exact decide_eq_true hpos
-  · have h0 : M &&& 2 ^ l = 0 := by
-      apply Nat.eq_of_testBit_eq
-      intro j
-      rw [Nat.testBit_and, Nat.testBit_two_pow, Nat.zero_testBit]
-      by_cases hj : l = j
-      · subst hj
-        simp [h]
-      · simp [hj]
-    rw [h0, Bool.not_eq_true _ |>.mp h]
-    rfl
-
 theorem distinctL_sound {n : Nat} : ∀ {l : List Nat} {M : Nat}, distinctL n l M = true →
     l.Nodup ∧ ∀ x ∈ l, x < n ∧ M.testBit x = false
   | [], _, _ => ⟨List.nodup_nil, fun _ h => absurd h List.not_mem_nil⟩
@@ -48,7 +22,7 @@ theorem distinctL_sound {n : Nat} : ∀ {l : List Nat} {M : Nat}, distinctL n l 
     obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h2
     rw [strictB_eq] at h4
     have hx : M.testBit x = false := by
-      rw [← hasBit_eq]
+      rw [← PK.hasBit_eq]
       cases hb : hasBit M x
       · rfl
       · rw [hb] at h3

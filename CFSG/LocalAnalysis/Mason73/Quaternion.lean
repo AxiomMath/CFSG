@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.Mason73.Elements
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 import Mathlib.Tactic.LinearCombination
 public import CFSG.LocalAnalysis.Mason73.Abelian
+import CFSG.Mathlib.Algebra.Group.Basic
+import Mathlib.Algebra.BigOperators.GroupWithZero.Action
 
 public section
 
@@ -25,13 +27,6 @@ theorem pow_val_add (hr : orderOf r = 2 * m) (i k : ZMod (2 * m)) :
 theorem pow_val_sub (hr : orderOf r = 2 * m) (i k : ZMod (2 * m)) :
     r ^ (k - i).val = (r ^ i.val)⁻¹ * r ^ k.val := by
   rw [eq_inv_mul_iff_mul_eq, ← pow_val_add hr, add_sub_cancel]
-
-theorem pow_mul_eq_mul_inv (hj : j * r * j⁻¹ = r⁻¹) (k : ℕ) : r ^ k * j = j * (r ^ k)⁻¹ := by
-  have h1 : j * r ^ k * j⁻¹ = (r ^ k)⁻¹ := by rw [← conj_pow, hj, inv_pow]
-  have h2 : j * (r ^ k)⁻¹ * j⁻¹ = r ^ k := by
-    rw [show j * (r ^ k)⁻¹ * j⁻¹ = (j * r ^ k * j⁻¹)⁻¹ by group, h1, inv_inv]
-  calc r ^ k * j = j * (r ^ k)⁻¹ * j⁻¹ * j := by rw [h2]
-    _ = j * (r ^ k)⁻¹ := by group
 
 @[expose] def quatHom (hr : orderOf r = 2 * m) (hjj : j * j = r ^ m)
     (hj : j * r * j⁻¹ = r⁻¹) : QuaternionGroup m →* G where

@@ -13,6 +13,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113OverCertA5I
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113OverCertU33Inputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Even6Inputs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -115,18 +117,13 @@ private theorem latCert_data {n : ℕ} {A : Subgroup (Perm (Fin n))} (c : LatCer
   · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTA).toEquiv,
       c.card_t (rawIsEnc n) hcl hszOK]
 
-private theorem not_two_dvd_index_of_isSylowTwoOf {S : Type} [Group S] {T : Subgroup S}
-    (h : IsSylowTwoOf T ⊤) : ¬ 2 ∣ T.index := by
-  have h2 := h.2.2
-  rwa [show (T.subgroupOf ⊤).index = T.index from Subgroup.relIndex_top_right T] at h2
-
 private theorem nineAvoid_alt_six :
     NineAvoid ↥(alternatingGroup (Fin 6)) := by
   obtain ⟨hmem, hcardA, -⟩ := latCert_data Even6.cert Even6.closure_mGens Even6.D_le
     Even6.cert_check
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hs := Even6.isSylow_D
-  refine NineAvoid.of_sylow (hs.2.1.toSylow (not_two_dvd_index_of_isSylowTwoOf hs))
+  refine NineAvoid.of_sylow (hs.2.1.toSylow (Quasithin.H13.NQCore.index_odd_of_isSylowTwoOf_top hs))
     (by rw [hcardA]; decide) fun J hJ hne => ?_
   have hJ' := hmem J hJ
   have h360 : Nat.card J ≠ Nat.card ↥(alternatingGroup (Fin 6)) := fun h =>
@@ -143,7 +140,7 @@ private theorem nineAvoid_u33 :
     CertU33.cert_check
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hs := CertU33.isSylow_D
-  refine NineAvoid.of_sylow (hs.2.1.toSylow (not_two_dvd_index_of_isSylowTwoOf hs))
+  refine NineAvoid.of_sylow (hs.2.1.toSylow (Quasithin.H13.NQCore.index_odd_of_isSylowTwoOf_top hs))
     (by rw [hcardA]; decide) fun J hJ hne => ?_
   have hJ' := hmem J hJ
   have h360 : Nat.card J ≠ Nat.card ↥CFSG.GH74.KGroups.U33.QP.originalSubgroup := fun h =>
@@ -160,7 +157,7 @@ private theorem normalizerMax_alt_five :
     CertA5.cert_check
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hs := CertA5.isSylow_D
-  refine NormalizerMax.of_sylow (hs.2.1.toSylow (not_two_dvd_index_of_isSylowTwoOf hs))
+  refine NormalizerMax.of_sylow (hs.2.1.toSylow (Quasithin.H13.NQCore.index_odd_of_isSylowTwoOf_top hs))
     fun J hNJ hne => ?_
   set T₀ : Subgroup ↥(alternatingGroup (Fin 5)) :=
     CertA5.D.subgroupOf (alternatingGroup (Fin 5)) with hT₀
@@ -252,15 +249,6 @@ private theorem normalizerMax_alt_five :
   have hNJc : Nat.card J = Nat.card N := by omega
   exact (Subgroup.eq_of_le_of_card_ge hNJ hNJc.le).ge
 
-private theorem exists_mul_of_mem_sup {Y : Type} [Group Y] {L : Subgroup Y} {u : Y}
-    (hu : u ∈ L ⊔ Subgroup.centralizer (L : Set Y)) :
-    ∃ l ∈ L, ∃ c ∈ Subgroup.centralizer (L : Set Y), u = l * c := by
-  have hCN : L ≤ Subgroup.normalizer (Subgroup.centralizer (L : Set Y) : Set Y) :=
-    CFSG.AGLEmbedding.ToralCensus.le_normalizer_centralizer L
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hCN] at hu
-  obtain ⟨l, hl, c, hc, rfl⟩ := hu
-  exact ⟨l, hl, c, hc, rfl⟩
-
 private theorem exists_sylow_of_compParab {Y : Type} [Group Y] [Finite Y] {L J : Subgroup Y}
     (hP : CompParab L J) :
     ∃ T : Subgroup Y, IsSylowTwoOf T L ∧ L ⊓ Subgroup.normalizer (T : Set Y) ≤ J := by
@@ -276,7 +264,7 @@ private theorem false_of_nineAvoid {Y : Type} [Group Y] [Finite Y] {L J : Subgro
     (hZ : Subgroup.center ↥L = ⊥) {S : Type} [Group S] [Finite S] (e : ↥L ≃* S)
     (hS : NineAvoid S) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨l, hl, c, hc, rfl⟩ := exists_mul_of_mem_sup hu
+  obtain ⟨l, hl, c, hc, rfl⟩ := CFSG.exists_mul_of_mem_sup_centralizer' hu
   have hlc : Commute l c := (Subgroup.mem_centralizer_iff.mp hc) l hl
   have hu3 := hH.pow
   have hl3 : l ^ 3 = 1 := by
@@ -368,7 +356,7 @@ private theorem not_three_dvd_card_outer_of_small {X : Type} [Group X] [Group.Is
   · obtain ⟨dd, hv⟩ := d
     simp only at hdq
     subst hdq
-    obtain ⟨hp, hf⟩ := ParabHub.primePower_eq_of_card_eq Nat.prime_three hq3
+    obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_three hq3
     have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
     rw [hp, hf] at h
     have hout := card_outer_eq_two_of_model_psu_three_three h
@@ -402,7 +390,7 @@ theorem fixPerfThreeSmall
     · obtain ⟨dd, hv⟩ := d
       simp only at hdq
       subst hdq
-      obtain ⟨hp, hf⟩ := ParabHub.primePower_eq_of_card_eq Nat.prime_three hq3
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_three hq3
       have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
       rw [hp, hf] at h
       obtain ⟨eU⟩ := CFSG.GH74.KGroups.U33.equiv_of_lieModel (Or.inl ⟨by decide, h⟩)

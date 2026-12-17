@@ -5,6 +5,9 @@ public import CFSG.Permutation.SymmetricCoxeter
 public import CFSG.LocalAnalysis.StandardType.GGTypeABstarFarProofGlueCtx
 public import CFSG.LocalAnalysis.StandardType.GGTypeABstarFarProofGlueInj
 public import CFSG.LocalAnalysis.StandardType.GGTypeABstarFarProofGlueSwap
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -31,21 +34,6 @@ theorem reflection_mul_reflection_mul_self_apply' (hf : f x = 2) (hg : g y = 2) 
     (reflection hg * reflection hf * reflection hg) z =
       z - ((f - (f y) • g) z) • (x - (g x) • y) :=
   reflection_mul_reflection_mul_self_apply hg hf z
-
-theorem reflection_cross_eq_zero_of_commute (hfx : f x = 2) (hgy : g y = 2)
-    (hxy : LinearIndependent K ![x, y]) (h2 : (2 : K) ≠ 0)
-    (hcomm : reflection hfx * reflection hgy = reflection hgy * reflection hfx) : f y = 0 := by
-  have hy := congrArg (fun T : M ≃ₗ[K] M => T y) hcomm
-  rw [reflection_mul_reflection_apply' hfx hgy,
-    reflection_mul_reflection_apply' hgy hfx, hgy] at hy
-  have key : (y - (2 : K) • y - (f y - f y * (2 : K)) • x) -
-      (y - f y • x - ((2 : K) - g x * f y) • y)
-      = (2 * f y) • x + (-(g x * f y)) • y := by module
-  have h0 : (2 * f y) • x + (-(g x * f y)) • y = 0 := by
-    rw [← key, sub_eq_zero]
-    exact hy
-  obtain ⟨h1, -⟩ := LinearIndependent.pair_iff.mp hxy (2 * f y) (-(g x * f y)) h0
-  exact (mul_eq_zero.mp h1).resolve_left h2
 
 theorem linearIndependent_of_commute [NeZero (2 : K)] (hfx : f x = 2) (hgy : g y = 2)
     (hne : reflection hfx ≠ reflection hgy)
@@ -154,8 +142,8 @@ theorem linearIndependent_of_braid_of_commute [NeZero (2 : K)]
   have h2 : (2 : K) ≠ 0 := NeZero.ne 2
   obtain ⟨hxz, -⟩ := linearIndependent_of_commute hfx hkz hne' hcomm
   have hkx : k x = 0 :=
-    reflection_cross_eq_zero_of_commute hkz hfx (linearIndependent_pair_swap hxz) h2 hcomm.symm
-  have hfz : f z = 0 := reflection_cross_eq_zero_of_commute hfx hkz hxz h2 hcomm
+    cross_eq_zero_of_commute hkz hfx (linearIndependent_pair_swap hxz) h2 hcomm.symm
+  have hfz : f z = 0 := cross_eq_zero_of_commute hfx hkz hxz h2 hcomm
   have hx0 : x ≠ 0 := by rintro rfl; rw [map_zero] at hfx; exact h2 hfx.symm
   have hz0 : z ≠ 0 := by rintro rfl; rw [map_zero] at hkz; exact h2 hkz.symm
   have hf0 : f ≠ 0 := by rintro rfl; rw [LinearMap.zero_apply] at hfx; exact h2 hfx.symm
@@ -215,10 +203,6 @@ private theorem val_last_fin : ((Fin.last n : Fin (n + 1))).val = n :=
 
 private theorem val_zero_fin : ((0 : Fin (n + 1))).val = 0 :=
   Fin.val_zero (n + 1)
-
-private theorem val_one_fin (h : 1 ≤ n) : ((1 : Fin (n + 1))).val = 1 := by
-  rw [Fin.val_one' (n + 1)]
-  exact Nat.mod_eq_of_lt (by omega)
 
 @[expose] def cartanA (i j : Fin (n + 1)) : ZMod p :=
   if i = j then 2 else if i.val + 1 = j.val ∨ j.val + 1 = i.val then -1 else 0
@@ -659,7 +643,7 @@ theorem scaledCoroot_eq_zero_of_fixed (hp2 : p ≠ 2) (hc : ∀ i, reflScale (p 
   rw [map_smul, smul_eq_mul] at h5
   have h6 : f i (scaledRoot f h i) ≠ 0 := by
     rw [scaledRoot, map_smul, smul_eq_mul, hf i]
-    exact mul_ne_zero (hc i) (zmod_two_ne_zero hp2)
+    exact mul_ne_zero (hc i) (two_ne_zero_of_ne_two hp2)
   exact (mul_eq_zero.mp h5).resolve_right h6
 
 theorem scaledCoroot_ne_zero_of_ne_fixed (hc : ∀ i, reflScale (p := p) f h i ≠ 0)
@@ -759,7 +743,7 @@ theorem exists_linearEquiv_of_typeA_refl {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2
       ⇑κ ∘ ⇑(s (Fin.last n)) = ⇑(kRefl p n) ∘ ⇑κ ∧
       κ x ∈ Submodule.span (ZMod p) {1} := by
   classical
-  have : NeZero (2 : ZMod p) := ⟨zmod_two_ne_zero hp2⟩
+  have : NeZero (2 : ZMod p) := ⟨two_ne_zero_of_ne_two hp2⟩
   choose h f hf hrepr using hrefl
   have hrepr' : ∀ i, s i = reflection (hf i) := fun i => LinearEquiv.ext fun v => by
     rw [hrepr i v, reflection_apply]
@@ -786,11 +770,11 @@ theorem exists_linearEquiv_of_typeA_refl {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2
     rcases hfar2 with hcell | hcell
     · have hc := hcomm2 i j hcell
       have hind := linearIndependent_of_commute (hf i) (hf j) (hne2 i j hij) hc
-      exact reflection_cross_eq_zero_of_commute (hf j) (hf i) (linearIndependent_pair_swap hind.1)
+      exact cross_eq_zero_of_commute (hf j) (hf i) (linearIndependent_pair_swap hind.1)
         (NeZero.ne 2) hc.symm
     · have hc := hcomm2 j i hcell
       have hind := linearIndependent_of_commute (hf j) (hf i) (hne2 j i hij.symm) hc
-      exact reflection_cross_eq_zero_of_commute (hf j) (hf i) hind.1 (NeZero.ne 2) hc
+      exact cross_eq_zero_of_commute (hf j) (hf i) hind.1 (NeZero.ne 2) hc
   have hcross : ∀ i : Fin n, f i.castSucc (h i.succ) * f i.succ (h i.castSucc) = 1 := by
     intro i
     have hbraid_rt := hbraid2 i.castSucc i.succ (by rw [val_castSucc_fin, val_succ_fin])
@@ -951,17 +935,6 @@ theorem isLinRefl_ggLin {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs : Subg
   obtain ⟨x, f, hfx, hrepr⟩ := exists_of_ggIsReflection (p := p) ι h
   rw [ggLin_eq_reflection ι hfx hrepr]
   exact ⟨x, f, hfx, fun v => reflection_apply v hfx⟩
-
-private theorem swap_commute_of_ne {α : Type*} [DecidableEq α] {a b c d : α}
-    (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) :
-    Equiv.swap a b * Equiv.swap c d = Equiv.swap c d * Equiv.swap a b :=
-  CFSG.Permutation.SymmetricCoxeter.swap_mul_swap_comm hac had hbc hbd
-
-private theorem swap_braid {α : Type*} [DecidableEq α] {a b c : α} (hab : a ≠ b) (hac : a ≠ c)
-    (hbc : b ≠ c) :
-    Equiv.swap a b * Equiv.swap b c * Equiv.swap a b =
-      Equiv.swap b c * Equiv.swap a b * Equiv.swap b c :=
-  CFSG.Permutation.SymmetricCoxeter.swap_braid hab hac hbc
 
 end Boundary
 
@@ -1243,7 +1216,7 @@ theorem GGFarCtx.exists_coordEquiv (hC : GGFarCtx p Bs φ₁ φ₂ x y) (hBs : I
                 omega
               have hswapc : Equiv.swap a'.castSucc a.castSucc * Equiv.swap j.castSucc j.succ =
                   Equiv.swap j.castSucc j.succ * Equiv.swap a'.castSucc a.castSucc :=
-                swap_commute_of_ne hne3 hne4 hne5 hne6
+                Permutation.SymmetricCoxeter.swap_mul_swap_comm hne3 hne4 hne5 hne6
               calc s a.castSucc * s (Fin.last n)
                   = ggLin (p := p) ι (hC.permAut₂ (Equiv.swap a'.castSucc a.castSucc)) *
                       ggLin (p := p) ι (hC.permAut₂ (Equiv.swap j.castSucc j.succ)) := by
@@ -1283,7 +1256,7 @@ theorem GGFarCtx.exists_coordEquiv (hC : GGFarCtx p Bs φ₁ φ₂ x y) (hBs : I
               omega
             have hswapc : Equiv.swap a.castSucc a.succ * Equiv.swap c.castSucc c.succ =
                 Equiv.swap c.castSucc c.succ * Equiv.swap a.castSucc a.succ :=
-              swap_commute_of_ne hne3 hne4 hne5 hne6
+              Permutation.SymmetricCoxeter.swap_mul_swap_comm hne3 hne4 hne5 hne6
             calc s a.castSucc * s c.castSucc
                 = ggLin (p := p) ι (hC.permAut₁ (Equiv.swap a.castSucc a.succ)) *
                     ggLin (p := p) ι (hC.permAut₁ (Equiv.swap c.castSucc c.succ)) := by
@@ -1342,7 +1315,7 @@ theorem GGFarCtx.exists_coordEquiv (hC : GGFarCtx p Bs φ₁ φ₂ x y) (hBs : I
                 Equiv.swap a'.castSucc a.castSucc =
                 Equiv.swap a.castSucc a.succ * Equiv.swap a'.castSucc a.castSucc *
                   Equiv.swap a.castSucc a.succ :=
-              swap_braid hne1 hne3 hne2
+              Permutation.SymmetricCoxeter.swap_braid hne1 hne3 hne2
             have hslast : slast = ggLin (p := p) ι
                 (hC.permAut₂ (Equiv.swap a.castSucc a.succ)) := by
               rw [show slast = ggLin (p := p) ι (hC.permAut₂ (Equiv.swap j.castSucc j.succ))
@@ -1372,7 +1345,7 @@ theorem GGFarCtx.exists_coordEquiv (hC : GGFarCtx p Bs φ₁ φ₂ x y) (hBs : I
                 Equiv.swap c.castSucc c.succ * Equiv.swap a.castSucc a.succ *
                   Equiv.swap c.castSucc c.succ := by
               rw [hcs]
-              exact swap_braid hne1 hne2 hne3
+              exact Permutation.SymmetricCoxeter.swap_braid hne1 hne2 hne3
             rw [hs_cast, hs_cast]
             simp only [← map_mul]
             rw [hswapc]

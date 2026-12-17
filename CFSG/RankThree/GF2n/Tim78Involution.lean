@@ -4,6 +4,9 @@ public import CFSG.RankThree.GF2n.Basic
 import CFSG.RankThree.GF2n.Tim78Abelian
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -16,9 +19,6 @@ variable {G : Type} [Group G]
 
 @[expose] def classIn (V A : Subgroup G) : Set (Subgroup G) :=
   {W | (∃ g : G, W = conjSubgroup g V) ∧ W ≤ A}
-
-theorem comm_of_isElemAbelian {E : Subgroup G} (hE : Assembly.IsElemAbelian 2 E) {a b : G}
-    (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hE ha hb
 
 variable [Finite G]
 
@@ -36,9 +36,9 @@ theorem sup_eq_of_inf_eq_bot {A V U : Subgroup G} {n : ℕ} (hA : Assembly.IsEle
     (hAcard : Nat.card A = 2 ^ (2 * n)) (hVA : V ≤ A) (hUA : U ≤ A)
     (hVcard : Nat.card V = 2 ^ n) (hUcard : Nat.card U = 2 ^ n) (hVU : V ⊓ U = ⊥) :
     V ⊔ U = A := by
-  have hUV : V ≤ Subgroup.normalizer (U : Set G) := le_normalizer_of_comm fun v hv u hu =>
-    comm_of_isElemAbelian hA (hVA hv) (hUA hu)
-  have h := PartTwo.Sec6.card_sup_mul_card_inf hUV
+  have hUV : V ≤ Subgroup.normalizer (U : Set G) := shift_le_normalizer_of_comm fun v hv u hu =>
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA (hVA hv) (hUA hu)
+  have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hUV
   rw [hVU, Subgroup.card_bot, mul_one, hVcard, hUcard, ← pow_add, ← two_mul] at h
   exact Subgroup.eq_of_le_of_card_ge (sup_le hVA hUA) (by rw [hAcard, h])
 
@@ -49,12 +49,12 @@ theorem tim78_2_17 {A V : Subgroup G} {n : ℕ} (hA : Assembly.IsElemAbelian 2 A
     (htV : V ≤ Subgroup.centralizer ({t} : Set G)) (ht : orderOf t = 2) :
     ⁅A, Subgroup.zpowers t⁆ = ⊥ ∨ ⁅A, Subgroup.zpowers t⁆ = V := by
   have ht2 : t ^ 2 = 1 := by rw [← ht]; exact pow_orderOf_eq_one t
-  have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb => comm_of_isElemAbelian hA ha hb
+  have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA ha hb
   have htA' : ∀ s ∈ A, t * s * t⁻¹ ∈ A := fun s hs => (Subgroup.mem_normalizer_iff.mp htA s).mp hs
   obtain ⟨U, W, ⟨⟨g₁, hU⟩, hUA⟩, ⟨⟨g₂, hW⟩, hWA⟩, hUV, hWV, hUW⟩ :=
     exists_two_of_three_le_ncard hcls
-  have hUcard : Nat.card U = 2 ^ n := by rw [hU, card_conjSubgroup, hVcard]
-  have hWcard : Nat.card W = 2 ^ n := by rw [hW, card_conjSubgroup, hVcard]
+  have hUcard : Nat.card U = 2 ^ n := by rw [hU, Stroth80.natCard_conjSubgroup, hVcard]
+  have hWcard : Nat.card W = 2 ^ n := by rw [hW, Stroth80.natCard_conjSubgroup, hVcard]
   have hUTI : IsTI U := hU ▸ isTI_conjSubgroup hVTI g₁
   have hWTI : IsTI W := hW ▸ isTI_conjSubgroup hVTI g₂
   have hVU : V ⊓ U = ⊥ := hU ▸ inf_conjSubgroup_eq_bot_of_isTI hVTI (hU ▸ hUV)
@@ -170,9 +170,9 @@ theorem tim78_2_17 {A V : Subgroup G} {n : ℕ} (hA : Assembly.IsElemAbelian 2 A
       exact (Nat.pow_lt_pow_iff_right (by norm_num)).mp this
     have hXC : ∀ X : Subgroup G, X ≤ A → Nat.card X = 2 ^ n → C ⊓ X ≠ ⊥ := by
       intro X hXA hXcard hbot
-      have hCX : C ≤ Subgroup.normalizer (X : Set G) := le_normalizer_of_comm fun c hc x hx =>
+      have hCX : C ≤ Subgroup.normalizer (X : Set G) := shift_le_normalizer_of_comm fun c hc x hx =>
         hAc c (hCA hc) x (hXA hx)
-      have h := PartTwo.Sec6.card_sup_mul_card_inf hCX
+      have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hCX
       rw [hbot, Subgroup.card_bot, mul_one, hk, hXcard] at h
       have hle : Nat.card (C ⊔ X : Subgroup G) ≤ Nat.card A :=
         Subgroup.card_le_of_le (sup_le hCA hXA)
@@ -209,9 +209,9 @@ theorem tim78_2_17 {A V : Subgroup G} {n : ℕ} (hA : Assembly.IsElemAbelian 2 A
       have hd : ∀ X : Subgroup G, V ⊔ X = A → (∀ x ∈ X, t * x * t⁻¹ ∈ X) → X ≤ A →
           dlt t a ∈ X := by
         intro X hVX htX hXA
-        have hXV : X ≤ Subgroup.normalizer (V : Set G) := le_normalizer_of_comm fun x hx v hv =>
+        have hXV : X ≤ Subgroup.normalizer (V : Set G) := shift_le_normalizer_of_comm fun x hx v hv =>
           hAc x (hXA hx) v (hVA hv)
-        obtain ⟨v, hv, x, hx, rfl⟩ := exists_mul_of_mem_sup hXV (hVX ▸ ha)
+        obtain ⟨v, hv, x, hx, rfl⟩ := exists_mul_of_sup hXV (hVX ▸ ha)
         have hvt : t * v * t⁻¹ = v := by
           have := Subgroup.mem_centralizer_singleton_iff.mp (htV hv)
           rw [← this]

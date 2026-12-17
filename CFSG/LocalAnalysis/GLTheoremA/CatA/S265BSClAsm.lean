@@ -49,14 +49,6 @@ private theorem conj_mem_commutator {Ω : Type} [Group Ω] {B T : Subgroup Ω}
       (B.mul_mem (B.mul_mem hb hc) (B.inv_mem hb))
   exact hle hz
 
-private theorem commutator_le_of_normalizes {Ω : Type} [Group Ω] {B T : Subgroup Ω}
-    (hbn : B ≤ Subgroup.normalizer (T : Set Ω)) : (⁅T, B⁆ : Subgroup Ω) ≤ T :=
-  Subgroup.commutator_le.2 fun t ht b hb => by
-    have h' := (Subgroup.mem_normalizer_iff.1 (hbn hb) t⁻¹).1 (T.inv_mem ht)
-    have : ⁅t, b⁆ = t * (b * t⁻¹ * b⁻¹) := by rw [commutatorElement_def]; group
-    rw [this]
-    exact T.mul_mem ht h'
-
 theorem qsConcl_of_section {Ω : Type} [Group Ω] [Finite Ω] {S B T : Subgroup Ω} {x : Ω}
     {D K : Subgroup Ω} (h : QSCfg 3 S B T x D K)
     (hK : catalogIs (PSimple 3 K) S9.isU5two ∨ catalogIs (PSimple 3 K) S9.isU6two)
@@ -150,7 +142,7 @@ theorem qsConcl_of_section {Ω : Type} [Group Ω] [Finite Ω] {S B T : Subgroup 
       inv_mul_cancel, mul_one] at this
   have hTp : IsPGroup 2 ρT.range := by
     have hT2 : IsPGroup 2 (⁅T, B⁆ : Subgroup Ω) :=
-      h.two.of_injective (Subgroup.inclusion (commutator_le_of_normalizes h.bnorm))
+      h.two.of_injective (Subgroup.inclusion (burnsideC121_commutator_le h.bnorm))
         (Subgroup.inclusion_injective _)
     exact hT2.of_surjective ρT.rangeRestrict ρT.rangeRestrict_surjective
   have hT1 : ρT.range ≠ ⊥ := fun hbot =>

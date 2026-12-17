@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.AutPSUInnDiag
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldSpUUnitary
 public import CFSG.RankThree.PartTwo.Sec14.Item148OneRepairProofUni
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -97,7 +98,7 @@ theorem not_mem_range_psuConj_of_not_mem_innDiagSubgroup {X : Type} [Group X] {n
   rintro ⟨A, hA⟩
   refine hinn ?_
   have h2 : θ = MulAut.congr e.symm (psuConj h A) := by
-    rw [hA, burnsideA26_congr_symm_congr]
+    rw [hA, congr_symm_congr]
   rw [h2]
   exact map_range_psuConj_le_innDiagSubgroup h e
     ⟨psuConj h A, ⟨A, rfl⟩, by rw [hA]; rfl⟩

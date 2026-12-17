@@ -4,6 +4,7 @@ public import CFSG.Timmesfeld.Orders.Bang
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryOrder
 public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
 public import CFSG.LieType.BorelTits.CompleteFlag
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -39,7 +40,7 @@ theorem lt_of_ppd {r k : ℕ} (hr : IsPrimitivePrimeDivisor r k) (hk : 0 < k) : 
   have : Fact r.Prime := ⟨hr.prime⟩
   have h : r ∣ 2 ^ (r - 1) - 1 :=
     (Bang.dvd_two_pow_sub_one_iff (r - 1)).mpr
-      (ZMod.pow_card_sub_one_eq_one (Bang.two_ne_zero_zmod hr2))
+      (ZMod.pow_card_sub_one_eq_one (two_ne_zero_of_ne_two hr2))
   have h1 := (hr.dvd_sub_one_iff hk (r - 1)).mp h
   have hr1 : 0 < r - 1 := by have := hr.prime.two_le; omega
   have := Nat.le_of_dvd hr1 h1

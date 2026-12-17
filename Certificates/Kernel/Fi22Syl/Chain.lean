@@ -9,6 +9,7 @@ import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.Loops
 import Mathlib.Tactic.IntervalCases
 public import Mathlib.GroupTheory.Perm.Basic
+import CFSG.Shared.Mathlib.Data.Fintype.EquivFin
 
 public section
 
@@ -89,7 +90,7 @@ theorem wJ_eq (w : List Int) (x : Nat) :
   | nil => rfl
   | cons z w ih =>
     change strictN (wJ (w.map Int.toNat) x) (LJk ljPacked slpPacked z.toNat) = _
-    rw [Raw.Orb.strictN_eq, ih]
+    rw [QMdlK.strictN_q, ih]
     rfl
 
 theorem even_TR {j : Nat} (hj : j < 11) :
@@ -98,7 +99,7 @@ theorem even_TR {j : Nat} (hj : j < 11) :
   have hT := wordT_TR (n := 3510) (by norm_num) (gens := jGen (chainLetters orbL))
     (G := fun z => LJk ljPacked slpPacked z.toNat) (sylWords ())[j]! fun z hz =>
       CertificateChecks.KernelFi22.Letters.letters.2.1 _ (hb z hz)
-  refine TR_congr hT fun x hx => ?_
+  refine CFSG.KC.Co2Eleven.Snd.tr_congr hT fun x hx => ?_
   have h0 := swAll j hj
   unfold swS swChk at h0
   have h := Raw.Orb.allN_iff.1 h0 x hx

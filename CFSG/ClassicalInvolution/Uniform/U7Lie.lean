@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Uniform.U7Star
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -54,17 +55,6 @@ theorem omegaGen_members_eq_range (hΩ : HypOmegaModU (.sl2 3 1) Ω) (C : G2Comp
     rintro _ ⟨k, rfl⟩
     exact hle (hN ▸ Subgroup.mem_top k)
 
-omit [Finite G] in
-theorem subgroupOf_range_map' {M : Type} [Group M] (ψ : M →* G) (R : Subgroup M) :
-    (R.map ψ).subgroupOf ψ.range = R.map ψ.rangeRestrict := by
-  ext x
-  rw [Subgroup.mem_subgroupOf]
-  constructor
-  · rintro ⟨r, hr, hrx⟩
-    exact ⟨r, hr, Subtype.ext hrx⟩
-  · rintro ⟨r, hr, rfl⟩
-    exact ⟨r, hr, rfl⟩
-
 @[expose] noncomputable def sectionLieDataU3 (C : G2Comp Ω)
     (hO : classicalInvolutionOddCore ↥C.ψ.range = ⊥)
     (hfund : ∀ L ∈ Ω, L ≤ C.ψ.range → ∃ R ∈ G2Fund, L = R.map C.ψ)
@@ -97,13 +87,13 @@ theorem subgroupOf_range_map' {M : Type} [Group M] (ψ : M →* G) (R : Subgroup
     obtain ⟨R, hR, rfl⟩ := hfund L₀ hL₀ hL₀Y
     refine ⟨0, R, hR, ?_⟩
     show ((R.map C.ψ).subgroupOf C.ψ.range).map _ = R.map _
-    rw [subgroupOf_range_map', Subgroup.map_map]
+    rw [subgroupOf_range_map, Subgroup.map_map]
   meets := by
     obtain ⟨R, hR, hRΩ⟩ := hmeet
     refine fun _ => ⟨R, hR, ⟨(R.map C.ψ).subgroupOf C.ψ.range,
       ⟨R.map C.ψ, hRΩ, Subgroup.map_le_range _ _, rfl⟩, ?_⟩⟩
     show ((R.map C.ψ).subgroupOf C.ψ.range).map _ = R.map _
-    rw [subgroupOf_range_map', Subgroup.map_map]
+    rw [subgroupOf_range_map, Subgroup.map_map]
   card_eq := by
     intro _ L hL
     obtain ⟨_, ⟨L₀, hL₀, hL₀Y, rfl⟩, rfl⟩ := hL
@@ -132,7 +122,7 @@ theorem sectionLieTypeU_of_violation (hgen : G2NonToralGenerate3)
   have hO : classicalInvolutionOddCore ↥C.ψ.range = ⊥ := by
     have hz := hQ.hz
     have := hsimple
-    exact ih8_oddCore_eq_bot_of_simple (G := ↥C.ψ.range)
+    exact Generic.oddCore_eq_bot_of_simple (G := ↥C.ψ.range)
       (z := ⟨z, Subgroup.map_le_range _ _ hz.mem⟩) (by
         rw [Subgroup.orderOf_mk]
         exact orderOf_eq_prime (by rw [pow_two]; exact hz.sq) hz.ne_one)

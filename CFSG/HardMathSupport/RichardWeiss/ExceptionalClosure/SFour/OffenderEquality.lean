@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.OffenderShape
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.OffenderIndexFixed
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,9 +17,6 @@ variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {E : Subgroup (Perm Ω)}
 
 theorem mem_orbit_of_mem {h : Perm Ω} (hh : h ∈ E) (i : Ω) : h i ∈ orbit E i :=
   ⟨⟨h, hh⟩, rfl⟩
-
-theorem zmod2_ne_add_one (a : ZMod 2) : a ≠ a + 1 := by
-  revert a; decide
 
 theorem eq_of_card_orbit_two {p a b c : Ω} (h2 : Nat.card (orbit E p) = 2)
     (ha : a ∈ orbit E p) (hb : b ∈ orbit E p) (hc : c ∈ orbit E p) (hba : b ≠ a) (hca : c ≠ a) :

@@ -4,6 +4,8 @@ public import CFSG.Blueprint.Catalog
 public import CFSG.RankThree.PerfectCover.HopfCover
 public import CFSG.LieType.Multipliers.O73Data
 import CFSG.ClassicalInvolution.Orders.Orthogonal
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal_2
 
 public section
 
@@ -18,16 +20,6 @@ abbrev TripleCover : Type := PresentedGroup eRelSet
 
 @[expose] noncomputable def eGen (c : ℕ) : TripleCover :=
   if h : c < 8 then PresentedGroup.of ⟨c, h⟩ else 1
-
-private theorem map_evalWord' {G H : Type*} [Group G] [Group H] (φ : G →* H) (g : ℕ → G)
-    (w : List ℕ) : φ (evalWord g w) = evalWord (fun c => φ (g c)) w := by
-  induction w with
-  | nil => simp
-  | cons c w ih => rw [evalWord_cons, map_mul, ih, evalWord_cons]
-
-private theorem evalWord_app {G : Type*} [Group G] (g : ℕ → G) (u v : List ℕ) :
-    evalWord g (u ++ v) = evalWord g u * evalWord g v := by
-  simp [evalWord, List.map_append, List.prod_append]
 
 private theorem evalWord_eGen (w : List ℕ) :
     evalWord eGen w = PresentedGroup.mk _ (wordFG 8 w) := by
@@ -49,7 +41,7 @@ private noncomputable def eHom {H : Type*} [Group H] (img : ℕ → H) (himg : �
     (h : ∀ w ∈ eWords, evalWord img w = 1) : TripleCover →* H :=
   PresentedGroup.toGroup (f := fun c : Fin 8 => img c) (by
     rintro x ⟨w, hw, rfl⟩
-    rw [lift_wordFG, evalWord_congr (g' := img)]
+    rw [lift_wordFG, KC.B433Alt.omS_evalWord_congr (gen' := img)]
     · exact h w hw
     · intro c _
       by_cases hc : c < 8
@@ -65,8 +57,8 @@ private theorem eHom_eGen {H : Type*} [Group H] {img : ℕ → H} {himg : ∀ c,
 private theorem eHom_evalWord {H : Type*} [Group H] {img : ℕ → H}
     {himg : ∀ c, 8 ≤ c → img c = 1} {h : ∀ w ∈ eWords, evalWord img w = 1} (w : List ℕ) :
     eHom img himg h (evalWord eGen w) = evalWord img w := by
-  rw [map_evalWord']
-  exact evalWord_congr fun c _ => eHom_eGen c
+  rw [KC.B433Alt.omS_map_evalWord]
+  exact KC.B433Alt.omS_evalWord_congr fun c _ => eHom_eGen c
 
 private theorem closure_eGen : Subgroup.closure (eGen '' Set.Iio 8) = ⊤ := by
   have : eGen '' Set.Iio 8 = Set.range (PresentedGroup.of (rels := eRelSet)) := by
@@ -94,14 +86,6 @@ private theorem eGen_mul_self (c : ℕ) : eGen c * eGen c = 1 := by
     simpa [evalWord] using evalWord_eGen_of_mem hm
   · simp [eGen, hc]
 
-private theorem evalWord_reverse {G : Type*} [Group G] {g : ℕ → G} (hg : ∀ c, g c * g c = 1)
-    (w : List ℕ) : evalWord g w.reverse = (evalWord g w)⁻¹ := by
-  induction w with
-  | nil => simp
-  | cons c w ih =>
-    rw [List.reverse_cons, evalWord_app, ih, evalWord_cons, evalWord_cons, evalWord_nil,
-      mul_one, _root_.mul_inv_rev, inv_eq_of_mul_eq_one_left (hg c)]
-
 private noncomputable def sp : TripleCover := evalWord eGen spW
 
 private theorem eGen_comm_sp (c : ℕ) : eGen c * sp = sp * eGen c := by
@@ -110,7 +94,7 @@ private theorem eGen_comm_sp (c : ℕ) : eGen c * sp = sp * eGen c := by
       unfold eWords
       exact List.mem_append_right _ (List.mem_map.2 ⟨c, List.mem_range.2 hc, rfl⟩)
     have h := evalWord_eGen_of_mem hm
-    rw [evalWord_app, evalWord_app, evalWord_app, evalWord_reverse eGen_mul_self] at h
+    rw [Certificates.CosetEnumeration.evalWord_append, Certificates.CosetEnumeration.evalWord_append, Certificates.CosetEnumeration.evalWord_append, Monster.GMS.R433Cover.evalWord_reverse_inv eGen_mul_self] at h
     simp only [evalWord_cons, evalWord_nil, mul_one] at h
     have h' := mul_inv_eq_one.1 h
     rw [← sp] at h'
@@ -137,7 +121,7 @@ private theorem sp_pow_three : sp ^ 3 = 1 := by
     exact List.mem_append_left _ (List.mem_append_right _
       (List.mem_cons_of_mem _ (List.mem_singleton_self _)))
   have h := evalWord_eGen_of_mem hm
-  rw [evalWord_app, evalWord_app] at h
+  rw [Certificates.CosetEnumeration.evalWord_append, Certificates.CosetEnumeration.evalWord_append] at h
   rw [pow_three, ← mul_assoc]
   exact h
 
@@ -172,16 +156,6 @@ private theorem coxWords_sub : ∀ w ∈ coxWords, w ∈ eWords := fun w hw => b
   unfold eWords
   exact List.mem_append_left _ (List.mem_append_left _ hw)
 
-private theorem f1_mem : y322WordF1 ∈ eWords := by
-  unfold eWords
-  exact List.mem_append_left _ (List.mem_append_right _ (List.mem_cons_self ..))
-
-private theorem evalWord_const {G : Type*} [Group G] (a : G) (w : List ℕ) :
-    evalWord (fun _ => a) w = a ^ w.length := by
-  induction w with
-  | nil => simp
-  | cons c w ih => rw [evalWord_cons, ih, List.length_cons, pow_succ']
-
 private theorem commutator_cover : commutator TripleCover = ⊤ := by
   set a : ℕ → Group.Abelianization TripleCover :=
     fun c => Group.Abelianization.of (eGen c) with ha
@@ -189,7 +163,7 @@ private theorem commutator_cover : commutator TripleCover = ⊤ := by
     simp only [ha, ← map_mul, eGen_mul_self, map_one]
   have hinv : ∀ c, (a c)⁻¹ = a c := fun c => inv_eq_of_mul_eq_one_left (hsq c)
   have hval : ∀ w ∈ eWords, evalWord a w = 1 := fun w hw => by
-    rw [ha, ← map_evalWord' Group.Abelianization.of eGen w, evalWord_eGen_of_mem hw, map_one]
+    rw [ha, ← KC.B433Alt.omS_map_evalWord Group.Abelianization.of eGen w, evalWord_eGen_of_mem hw, map_one]
   have hedge : ∀ e ∈ [(0, 1), (0, 4), (0, 6), (1, 2), (2, 3), (4, 5), (6, 7)],
       [e.1, e.2, e.1, e.2, e.1, e.2] ∈ eWords := by decide +kernel
   have hadj : ∀ e ∈ [(0, 1), (0, 4), (0, 6), (1, 2), (2, 3), (4, 5), (6, 7)],
@@ -215,10 +189,10 @@ private theorem commutator_cover : commutator TripleCover = ⊤ := by
     simp only at h01 h04 h06 h12 h23 h45 h67
     intro c hc
     interval_cases c <;> simp_all
-  have hf1 := hval _ f1_mem
-  rw [evalWord_congr (g' := fun _ => a 0) (fun c hc => hall c (by
+  have hf1 := hval _ HardMathSupport.Dickson.I271.TabFi23O7.f1_mem
+  rw [KC.B433Alt.omS_evalWord_congr (gen' := fun _ => a 0) (fun c hc => hall c (by
     have : ∀ c ∈ y322WordF1, c < 8 := by decide
-    exact this c hc)), evalWord_const] at hf1
+    exact this c hc)), HardMathSupport.Dickson.I271.TabFi23O7.evalWord_const] at hf1
   have hlen : y322WordF1.length = 63 := by decide
   have h0 : a 0 = 1 := by
     rw [hlen, show 63 = 2 * 31 + 1 by norm_num, pow_succ, pow_mul, pow_two, hsq, one_pow,
@@ -232,16 +206,8 @@ private theorem map_eq_one_of_comm {A : Type*} [CommGroup A] (f : TripleCover �
     (x : TripleCover) : f x = 1 :=
   Group.Abelianization.commutator_le_ker f (commutator_cover ▸ Subgroup.mem_top x)
 
-private theorem card_y322'
-    : Nat.card (YGroup 3 2 2) = 9170703360 := card_y322
-
 private instance : Finite (YGroup 3 2 2) :=
-  Nat.finite_of_card_ne_zero (by rw [card_y322']; norm_num)
-
-private theorem card_range_mul_card_ker {G H : Type*} [Group G] [Group H] (f : G →* H) :
-    Nat.card f.range * Nat.card f.ker = Nat.card G := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv]
+  Nat.finite_of_card_ne_zero (by rw [YGroups.card_y322]; norm_num)
 
 private instance zpowers_sp_normal : (Subgroup.zpowers sp).Normal :=
   Subgroup.normal_of_le_center (Subgroup.zpowers_le.2 sp_mem_center)
@@ -251,7 +217,7 @@ private theorem quotient_rels :
       evalWord (fun c => (QuotientGroup.mk (eGen c) : TripleCover ⧸ Subgroup.zpowers sp)) w =
         1 := by
   intro w hw
-  have hm := map_evalWord' (QuotientGroup.mk' (Subgroup.zpowers sp)) eGen w
+  have hm := KC.B433Alt.omS_map_evalWord (QuotientGroup.mk' (Subgroup.zpowers sp)) eGen w
   simp only [QuotientGroup.mk'_apply] at hm
   rw [← hm, QuotientGroup.eq_one_iff]
   rw [yRels_eq, List.mem_append, List.mem_singleton] at hw
@@ -275,21 +241,21 @@ private theorem card_cover
     exact Subgroup.closure_mono (Set.image_subset_iff.2 fun c hc => ⟨c, by simpa [ngen] using hc,
       rfl⟩)
   have hf1 : y322F1 ∈ σ.ker := by
-    rw [MonoidHom.mem_ker, y322F1, map_evalWord',
-      evalWord_congr
-        (g' := fun c => (QuotientGroup.mk (eGen c) : TripleCover ⧸ Subgroup.zpowers sp))
+    rw [MonoidHom.mem_ker, y322F1, KC.B433Alt.omS_map_evalWord,
+      KC.B433Alt.omS_evalWord_congr
+        (gen' := fun c => (QuotientGroup.mk (eGen c) : TripleCover ⧸ Subgroup.zpowers sp))
         (fun c hc => hσ c (by
           have : ∀ c ∈ y322WordF1, c < 8 := by decide
           exact this c hc))]
-    have hm := map_evalWord' (QuotientGroup.mk' (Subgroup.zpowers sp)) eGen y322WordF1
+    have hm := KC.B433Alt.omS_map_evalWord (QuotientGroup.mk' (Subgroup.zpowers sp)) eGen y322WordF1
     simp only [QuotientGroup.mk'_apply] at hm
-    rw [← hm, evalWord_eGen_of_mem f1_mem]
+    rw [← hm, evalWord_eGen_of_mem HardMathSupport.Dickson.I271.TabFi23O7.f1_mem]
     rfl
   have hker : 2 ≤ Nat.card σ.ker := by
     have hne : σ.ker ≠ ⊥ := fun h => y322F1_ne_one (by rw [← Subgroup.mem_bot, ← h]; exact hf1)
     exact (Subgroup.one_lt_card_iff_ne_bot _).2 hne
-  have hrange := card_range_mul_card_ker σ
-  rw [hsurj, Subgroup.card_top, card_y322'] at hrange
+  have hrange := HardMathSupport.Dickson.I271.card_range_mul_card_ker_aux σ
+  rw [hsurj, Subgroup.card_top, YGroups.card_y322] at hrange
   have hq : Nat.card (TripleCover ⧸ Subgroup.zpowers sp) ≤ 4585351680 := by
     by_contra hlt
     have := Nat.mul_le_mul (Nat.succ_le_of_lt (Nat.lt_of_not_le hlt)) hker
@@ -303,20 +269,12 @@ private theorem card_cover
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.zpowers sp), card_zpowers_sp]
   omega
 
-private theorem tMat_mul_self
-    (i : Fin 8) : tMat (vecs i) * tMat (vecs i) = 1 :=
-  (vecs_check.2.2.2.1 i).1
-
-private theorem rMat_mul_self
-    (i : Fin 8) : rMat (vecs i) * rMat (vecs i) = 1 :=
-  (vecs_check.2.2.2.1 i).2
-
 private noncomputable def tG (c : ℕ) : GL Idx (ZMod 3) :=
-  if h : c < 8 then ⟨tMat (vecs c), tMat (vecs c), tMat_mul_self ⟨c, h⟩, tMat_mul_self ⟨c, h⟩⟩
+  if h : c < 8 then ⟨tMat (vecs c), tMat (vecs c), HardMathSupport.Dickson.I271.TabFi23O7.tMat_mul_self ⟨c, h⟩, HardMathSupport.Dickson.I271.TabFi23O7.tMat_mul_self ⟨c, h⟩⟩
   else 1
 
 private noncomputable def rG (c : ℕ) : GL Idx (ZMod 3) :=
-  if h : c < 8 then ⟨rMat (vecs c), rMat (vecs c), rMat_mul_self ⟨c, h⟩, rMat_mul_self ⟨c, h⟩⟩
+  if h : c < 8 then ⟨rMat (vecs c), rMat (vecs c), HardMathSupport.Dickson.I271.TabFi23O7.rMat_mul_self ⟨c, h⟩, HardMathSupport.Dickson.I271.TabFi23O7.rMat_mul_self ⟨c, h⟩⟩
   else 1
 
 private def mOne : GL Idx (ZMod 3) := -1
@@ -334,39 +292,10 @@ private theorem mOne_comm (A : GL Idx (ZMod 3)) : mOne * A = A * mOne := by
 private theorem mOne_mul_self : mOne * mOne = 1 := by
   simp [mOne]
 
-private theorem code_lt (v : Idx → ZMod 3) : code v < 2187 := by
-  have h : ∀ i, (v i).val < 3 := fun i => ZMod.val_lt (v i)
-  have := h (.inl 0); have := h (.inl 1); have := h (.inl 2)
-  have := h (.inr (.inl 0)); have := h (.inr (.inl 1)); have := h (.inr (.inl 2))
-  have := h (.inr (.inr ()))
-  unfold code
-  omega
-
-private theorem dec_injective
-    : Function.Injective fun x : Fin 2187 => dec x := by
-  intro x y h
-  have hx := code_dec_check x
-  have hy := code_dec_check y
-  simp only at h
-  rw [h] at hx
-  exact Fin.ext (hx.symm.trans hy)
-
-private theorem dec_surjective
-    : Function.Surjective fun x : Fin 2187 => dec x := by
-  have hcard : Nat.card (Idx → ZMod 3) ≤ Nat.card (Fin 2187) := by
-    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_fun]
-    simp
-  exact (dec_injective.bijective_of_nat_card_le hcard).2
-
-private theorem dec_code (v : Idx → ZMod 3) : dec (code v) = v := by
-  obtain ⟨x, rfl⟩ := dec_surjective v
-  simp only
-  rw [code_dec_check x]
-
 private noncomputable def cE : (Idx → ZMod 3) ≃ Fin 2187 where
-  toFun v := ⟨code v, code_lt v⟩
+  toFun v := ⟨code v, HardMathSupport.Dickson.I271.TabFi23O7.code_lt v⟩
   invFun x := dec x
-  left_inv v := dec_code v
+  left_inv v := HardMathSupport.Dickson.I271.TabFi23O7.dec_code v
   right_inv x := Fin.ext (code_dec_check x)
 
 private noncomputable def ψ
@@ -386,12 +315,8 @@ private theorem ψ_injective : Function.Injective ψ := by
   have := congrArg (fun g : Equiv.Perm (Fin 2187) => ((g x : Fin 2187) : ℕ)) h
   simp only [ψ_apply] at this
   rw [ClassicalGroups.Orthogonal.toLinEquiv_apply, ClassicalGroups.Orthogonal.toLinEquiv_apply,
-    ← dec_code ((A : Matrix Idx Idx (ZMod 3)) *ᵥ dec x),
-    ← dec_code ((B : Matrix Idx Idx (ZMod 3)) *ᵥ dec x), this]
-
-private theorem getElem!_ofFn' {α : Type*} [Inhabited α] {m : ℕ} (f : Fin m → α) {i : ℕ}
-    (hi : i < m) : (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
+    ← HardMathSupport.Dickson.I271.TabFi23O7.dec_code ((A : Matrix Idx Idx (ZMod 3)) *ᵥ dec x),
+    ← HardMathSupport.Dickson.I271.TabFi23O7.dec_code ((B : Matrix Idx Idx (ZMod 3)) *ᵥ dec x), this]
 
 private theorem rep_tabOf
     {A : GL Idx (ZMod 3)} {M : Matrix Idx Idx (ZMod 3)}
@@ -401,7 +326,7 @@ private theorem rep_tabOf
 private theorem ψ_tG (c : ℕ) : ψ (tG c) = arrGen 2187 tTabs c := by
   by_cases hc : c < 8
   · have h1 : Rep 2187 tTabs[c]! (ψ (tG c)) := by
-      rw [tTabs, getElem!_ofFn' _ hc]
+      rw [tTabs, Sporadic.Schreier.Tits.getElem!_ofFn_of_lt _ hc]
       exact rep_tabOf (by simp [tG, hc])
     have h2 := rep_letterOf vecs_check.2.2.2.2.1 c
     rw [letterOf, ite_eq_left (by rw [vecs_check.2.1]; exact hc)] at h2
@@ -411,7 +336,7 @@ private theorem ψ_tG (c : ℕ) : ψ (tG c) = arrGen 2187 tTabs c := by
 private theorem ψ_rG (c : ℕ) : ψ (rG c) = arrGen 2187 rTabs c := by
   by_cases hc : c < 8
   · have h1 : Rep 2187 rTabs[c]! (ψ (rG c)) := by
-      rw [rTabs, getElem!_ofFn' _ hc]
+      rw [rTabs, Sporadic.Schreier.Tits.getElem!_ofFn_of_lt _ hc]
       exact rep_tabOf (by simp [rG, hc])
     have h2 := rep_letterOf vecs_check.2.2.2.2.2.1 c
     rw [letterOf, ite_eq_left (by rw [vecs_check.2.2.1]; exact hc)] at h2
@@ -422,7 +347,7 @@ private theorem evalWord_tG_eq_one
     {w : List ℕ} (hw : w ∈ yRels 3 2 2 ++ eWords) :
     evalWord tG w = 1 := by
   apply ψ_injective
-  rw [map_evalWord', map_one]
+  rw [KC.B433Alt.omS_map_evalWord, map_one]
   simp only [ψ_tG]
   exact evalWord_arrGen_eq_one vecs_check.2.2.2.2.1 relators_check.1 w hw
 
@@ -430,7 +355,7 @@ private theorem evalWord_rG_eq_one
     {w : List ℕ} (hw : w ∈ yRels 3 2 2) :
     evalWord rG w = 1 := by
   apply ψ_injective
-  rw [map_evalWord', map_one]
+  rw [KC.B433Alt.omS_map_evalWord, map_one]
   simp only [ψ_rG]
   exact evalWord_arrGen_eq_one vecs_check.2.2.2.2.2.1 relators_check.2.1 w hw
 
@@ -536,8 +461,8 @@ private theorem card_range_pGL :
   have hrange : pGL.range = τ.range := by
     rw [pGL, range_eHom, τ, range_yModelHom]
     rfl
-  have h := card_range_mul_card_ker τ
-  rw [card_y322'] at h
+  have h := HardMathSupport.Dickson.I271.card_range_mul_card_ker_aux τ
+  rw [YGroups.card_y322] at h
   rw [hrange]
   by_contra hlt
   have := Nat.mul_le_mul (Nat.le_sub_one_of_lt (Nat.lt_of_not_le hlt)) hker
@@ -552,14 +477,8 @@ section Field
 variable {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3)
 include hK
 
-private theorem charP_three : CharP K 3 := by
-  have h := ClassicalGroups.Orthogonal.ringChar_eq_of_card_eq Nat.prime_three le_rfl
-    (by rw [hK, pow_one] : Nat.card K = 3 ^ 1)
-  rw [← h]
-  exact ringChar.charP K
-
 private noncomputable def φK : ZMod 3 →+* K :=
-  have := charP_three hK
+  have := charP_three_of_card_three hK
   ZMod.castHom (dvd_refl 3) K
 
 private theorem φK_bijective : Function.Bijective (φK hK) := by
@@ -682,8 +601,8 @@ theorem exists_perfectCentralExtension_card_ker_three
     exact ClassicalInvolution.card_statedProj_statedOmega_quadOdd_eq_ordBC Nat.prime_three
       (by norm_num) hK le_rfl
   have hrq : q.range = ⊤ := by
-    have h1 := card_range_mul_card_ker q
-    have h2 := card_range_mul_card_ker pGL
+    have h1 := HardMathSupport.Dickson.I271.card_range_mul_card_ker_aux q
+    have h2 := HardMathSupport.Dickson.I271.card_range_mul_card_ker_aux pGL
     rw [hkerq] at h1
     have hpos : 0 < Nat.card pGL.ker := Nat.card_pos
     have hge : 4585351680 ≤ Nat.card q.range := by
@@ -701,7 +620,7 @@ theorem exists_perfectCentralExtension_card_ker_three
     ext x
     simp [p]
   have hcardp : Nat.card p.ker ≤ 3 := by
-    have h1 := card_range_mul_card_ker p
+    have h1 := HardMathSupport.Dickson.I271.card_range_mul_card_ker_aux p
     rw [MonoidHom.range_eq_top.2 hsurj, Subgroup.card_top, Nat.card_congr e.toEquiv,
       hcardX] at h1
     omega

@@ -3,10 +3,16 @@ module
 public import CFSG.Sporadic.Schreier.ONLocalOrders
 public import CFSG.Sporadic.Schreier.ONSmallChains
 public import CFSG.Sporadic.Schreier.ONRestrict
-public import CFSG.Sporadic.Schreier.ONCheckAux
-public import CFSG.Sporadic.Schreier.ONCheckSmallAux
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourEnumSpec
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ChiefFactors.Core
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.Sporadic.ON3.Final
+import Certificates.Kernel.Sporadic.ON3.Small
+import Certificates.Kernel.Sporadic.ON5.Final
+public import Certificates.Certificate2211
+public import Certificates.Certificate2216
+import CFSG.Shared.Certificates.Kernel.Sporadic.ON6.Final
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public noncomputable section
 
@@ -20,31 +26,29 @@ theorem prep_z :
 
 theorem onz_mem_T :
     onz ∈ onT := by
-  have h := tFacts.mem prep_z (evalS_mem _) z_cert.2.2.1
+  have h := tFacts.mem prep_z (evalS_mem _) CertificateChecks.KernelSpor.ON3.z_part.2.2.1
   rwa [onTChain_sub] at h
 
 theorem onz_sq :
-    onz * onz = 1 := eq_of_peq (prep_pcomp prep_z prep_z) prep_pid z_cert.1
+    onz * onz = 1 := eq_of_peq (prep_pcomp prep_z prep_z) prep_pid CertificateChecks.KernelSpor.ON3.z_part.1
 
 theorem onz_ne_one :
     onz ≠ 1 := by
   intro h
   have h1 : peq nPts zArr (pid nPts) = true := (peq_iff prep_z prep_pid).2 h
-  rw [z_cert.2.1] at h1
+  rw [CertificateChecks.KernelSpor.ON3.z_part.2.1] at h1
   exact absurd h1 (by decide)
 
 theorem orderOf_onz :
     orderOf onz = 2 :=
   orderOf_eq_prime (by rw [sq]; exact onz_sq) onz_ne_one
 
-theorem tpoints_size : Data.TPoints.size = 32 := by decide
-
 theorem onR_length : onR.length = 32 := by simp [onR, tpoints_size]
 
 theorem tpoints_lt
     {k : ℕ} (hk : k < Data.TPoints.size) : Data.TPoints[k]! < N := by
   have := allBelowN_spec (by
-    have h := r_cert.1
+    have h := CertificateChecks.KernelSpor.ON3.r_facts.1
     simp only [pointsOK, Bool.and_eq_true] at h
     exact h.2) hk
   simp only [Bool.and_eq_true, decide_eq_true_eq] at this
@@ -53,7 +57,7 @@ theorem tpoints_lt
 theorem tpoints_pos
     {k : ℕ} (hk : k < Data.TPoints.size) : rPos[Data.TPoints[k]!]! = k := by
   have := allBelowN_spec (by
-    have h := r_cert.1
+    have h := CertificateChecks.KernelSpor.ON3.r_facts.1
     simp only [pointsOK, Bool.and_eq_true] at h
     exact h.2) hk
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at this
@@ -101,7 +105,7 @@ theorem onTgens_preserve :
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hg
   obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hp
   have hj6 : j < 6 := by rw [onTgens_length] at hj; exact hj
-  obtain ⟨hk', he⟩ := restrict_get (prep_onTgens j hj) (allBelowN_spec r_cert.2.1 hj6) hk
+  obtain ⟨hk', he⟩ := restrict_get (prep_onTgens j hj) (allBelowN_spec CertificateChecks.KernelSpor.ON3.r_facts.2.1 hj6) hk
   rw [Equiv.Perm.smul_def, he]
   exact List.getElem_mem hk'
 
@@ -165,23 +169,21 @@ theorem prep_rhoT_gen :
   have hj6 : j < 6 := by simp only [Array.size_map, wordArrs_size] at hj; omega
   have hjl : j < onTgens.length := by rw [onTgens_length]; exact hj6
   have hjs : j < (wordArrs Data.TWords).size := by rw [wordArrs_size]; exact hjl
-  rw [getElem!_map' _ _ hjs]
-  apply prep_rhoT (G := tGen j) _ (allBelowN_spec r_cert.2.1 hj6)
+  rw [getElem!_map_of_lt _ _ hjs]
+  apply prep_rhoT (G := tGen j) _ (allBelowN_spec CertificateChecks.KernelSpor.ON3.r_facts.2.1 hj6)
   rw [tGen_val hjl]
   exact prep_onTgens j hjl
 
 theorem t32_gens_inv : ∀ j < Data.T32Chain.generators.size,
     pisInv 32 Data.T32Chain.generators[j]! (pinvCand 32 Data.T32Chain.generators[j]!) = true := by
   intro j hj
-  have h := small_chain_certs.1
+  have h := CertificateChecks.KernelSpor.ON6K.facts2215.1
   simp only [smallChainOK, Bool.and_eq_true] at h
   exact (Bool.and_eq_true _ _ ▸ allBelowN_spec h.1.2 hj).2
 
 theorem prep_t32_gens : ∀ j < Data.T32Chain.generators.size,
     PRep 32 Data.T32Chain.generators[j]! (permOfArr 32 Data.T32Chain.generators[j]!) :=
   fun j hj => (prep_permOfArr (t32_gens_inv j hj)).1
-
-theorem t32_gens_size : Data.T32Chain.generators.size = 6 := by decide
 
 theorem onT32_sub : onT32Chain.originalSubgroup = Subgroup.closure
     ((fun j => permOfArr 32 Data.T32Chain.generators[j]!) '' {j | j < 6}) := by
@@ -200,7 +202,7 @@ theorem rhoT_range :
   rw [MonoidHom.range_eq_map, onT_top, MonoidHom.map_closure, ← Set.image_comp, onT32_sub]
   have h6 : ((wordArrs Data.TWords).map rTab).size = 6 := by
     rw [Array.size_map, wordArrs_size]; exact onTgens_length
-  have := closure_eq_of_coversOK prep_rhoT_gen prep_t32_gens r_cert.2.2.2.1 r_cert.2.2.2.2
+  have := closure_eq_of_coversOK prep_rhoT_gen prep_t32_gens CertificateChecks.KernelSpor.ON3.r_facts.2.2.2.1 CertificateChecks.KernelSpor.ON3.r_facts.2.2.2.2
   rw [h6, t32_gens_size] at this
   exact this
 
@@ -221,11 +223,11 @@ theorem rhoT_injective :
     onT := ⟨onz, onz_mem_T⟩
 
 theorem prep_z32 :
-    PRep 32 Data.T32z onz32 := (prep_permOfArr t32_cert.2.1).1
+    PRep 32 Data.T32z onz32 := (prep_permOfArr CertificateChecks.KernelSpor.ON5K.t32_part.2.1).1
 
 theorem rhoT_z :
     rhoT zT = onz32 :=
-  (prep_rhoT (G := zT) prep_z r_cert.2.2.1).unique prep_z32
+  (prep_rhoT (G := zT) prep_z CertificateChecks.KernelSpor.ON3.r_facts.2.2.1).unique prep_z32
 
 theorem tabRep_of_prep {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (hs : t.size = n)
     (h : PRep n t g) : TabRep t g := ⟨hs, fun i => h i⟩
@@ -233,7 +235,7 @@ theorem tabRep_of_prep {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (hs : 
 theorem t32_gen_size
     {j : ℕ} (hj : j < Data.T32Chain.generators.size) :
     Data.T32Chain.generators[j]!.size = 32 := by
-  have := t32_cert.1
+  have := CertificateChecks.KernelSpor.ON5K.t32_part.1
   rw [Array.all_eq_true] at this
   have h := this j hj
   rw [beq_iff_eq] at h
@@ -242,7 +244,7 @@ theorem t32_gen_size
 theorem t32_enumerates :
     Enumerates onT32Chain.originalSubgroup t32Enum.tabs.toList := by
   rw [onT32_sub]
-  refine enumerates_closure ?_ ?_ t32_cert.2.2.2.1
+  refine enumerates_closure ?_ ?_ CertificateChecks.KernelSpor.ON5K.t32_part.2.2.2.1
   · rintro _ ⟨j, hj, rfl⟩
     have hj' : j < Data.T32Chain.generators.size := by rw [t32_gens_size]; exact hj
     exact ⟨j, hj', tabRep_of_prep (t32_gen_size hj') (prep_t32_gens j hj')⟩
@@ -265,11 +267,11 @@ theorem t32_center
     have hg := tabRep_of_prep (t32_gen_size hj) (prep_t32_gens j hj)
     rw [← getElem!_pos _ j hj, beq_iff_eq]
     exact (hr.comp hg).tab_eq (by rw [hc j hj6]; exact hg.comp hr)
-  rw [t32_cert.2.2.2.2.2] at hmem
+  rw [CertificateChecks.KernelSpor.ON5K.t32_part.2.2.2.2.2] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
   rcases hmem with rfl | rfl
   · exact Or.inl (hr.perm_eq CFSG.ComponentClassification.PSL3Four.TabRep.idTab)
-  · exact Or.inr (hr.perm_eq (tabRep_of_prep t32_cert.2.2.1 prep_z32))
+  · exact Or.inr (hr.perm_eq (tabRep_of_prep CertificateChecks.KernelSpor.ON5K.t32_part.2.2.1 prep_z32))
 
 theorem z32_comm
     {j : ℕ} (hj : j < 6) :
@@ -277,13 +279,13 @@ theorem z32_comm
       permOfArr 32 Data.T32Chain.generators[j]! * onz32 := by
   have hmem : Data.T32z ∈ (t32Enum.tabs.filter fun x => Data.T32Chain.generators.all fun g =>
       CFSG.PSL3Four.Native.comp 32 x g == CFSG.PSL3Four.Native.comp 32 g x).toList := by
-    rw [t32_cert.2.2.2.2.2]
+    rw [CertificateChecks.KernelSpor.ON5K.t32_part.2.2.2.2.2]
     exact List.mem_cons_of_mem _ List.mem_cons_self
   rw [Array.toList_filter, List.mem_filter, Array.all_eq_true] at hmem
   have hj' : j < Data.T32Chain.generators.size := by rw [t32_gens_size]; exact hj
   have h := hmem.2 j hj'
   rw [← getElem!_pos _ j hj', beq_iff_eq] at h
-  have hz := tabRep_of_prep t32_cert.2.2.1 prep_z32
+  have hz := tabRep_of_prep CertificateChecks.KernelSpor.ON5K.t32_part.2.2.1 prep_z32
   have hg := tabRep_of_prep (t32_gen_size hj') (prep_t32_gens j hj')
   have h2 : TabRep (CFSG.PSL3Four.Native.comp 32 Data.T32z Data.T32Chain.generators[j]!)
       (permOfArr 32 Data.T32Chain.generators[j]! * onz32) := by

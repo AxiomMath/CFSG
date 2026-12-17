@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage4.T2Cent
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.GH74.GLS.Stage4.T2SL2B
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -34,13 +37,6 @@ theorem t2C_center_sl2 (A : SL2 F) : A ∈ Subgroup.center (SL2 F) ↔ A = 1 ∨
       ext i j
       fin_cases i <;> fin_cases j <;> simp [Matrix.scalar_apply]
 
-theorem t2C_negOne_ne_one (h2 : (2 : F) ≠ 0) : negOne F ≠ 1 := by
-  intro h
-  have h00 := congrArg (fun A : SL2 F => (A : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  simp at h00
-  apply h2
-  linear_combination -h00
-
 theorem t2C_sl2U_ne (h2 : (2 : F) ≠ 0) : sl2U (1 : F) ≠ 1 ∧ sl2U (1 : F) ≠ negOne F := by
   constructor
   · intro h
@@ -52,32 +48,9 @@ theorem t2C_sl2U_ne (h2 : (2 : F) ≠ 0) : sl2U (1 : F) ≠ 1 ∧ sl2U (1 : F) �
     apply h2
     linear_combination h00
 
-theorem t2C_normal_le_center_or_top {Q : Type*} [Group Q] (hperf : Group.IsPerfect Q)
-    (hs : IsSimpleGroup (Q ⧸ Subgroup.center Q)) (N : Subgroup Q) [N.Normal] :
-    N ≤ Subgroup.center Q ∨ N = ⊤ := by
-  have := hperf
-  have := hs
-  let quotient := QuotientGroup.mk' (Subgroup.center Q)
-  have hnormal : (N.map quotient).Normal :=
-    Subgroup.Normal.map inferInstance quotient (QuotientGroup.mk'_surjective _)
-  rcases hnormal.eq_bot_or_eq_top with hbot | htop
-  · left
-    have hkernel : N ≤ quotient.ker := N.map_eq_bot_iff.mp hbot
-    change N ≤ (QuotientGroup.mk' (Subgroup.center Q)).ker at hkernel
-    simpa only [QuotientGroup.ker_mk'] using hkernel
-  · right
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have hcomap := Subgroup.comap_map_eq quotient N
-      rw [htop, Subgroup.comap_top, QuotientGroup.ker_mk'] at hcomap
-      exact hcomap.symm
-    have hderived : commutator Q ≤ N :=
-      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top (H := Subgroup.center Q) hsup
-    rw [Group.IsPerfect.commutator_eq_top] at hderived
-    exact top_unique hderived
-
 theorem t2C_normal_sl2 [Finite F] (h4 : 4 ≤ Nat.card F) (N : Subgroup (SL2 F)) [N.Normal] :
     N ≤ Subgroup.center (SL2 F) ∨ N = ⊤ :=
-  t2C_normal_le_center_or_top
+  normal_le_center_or_eq_top'
     (CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card F h4)
     (Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4) N
 
@@ -177,7 +150,7 @@ theorem t2C_nab_of_sl2 (h2 : (2 : F) ≠ 0) (hzz : z * z = 1) (e : ↥K ≃* SL2
   set x : ↥K := e.symm (sl2U (1 : F)) with hx
   have hxz := hle x.2
   have hxe : e x = sl2U (1 : F) := by simp [hx]
-  rcases t2C_zpowers_cases hzz hxz with h | h
+  rcases zpowers_cases hzz hxz with h | h
   · have : x = 1 := Subtype.ext (by simpa using h)
     exact (t2C_sl2U_ne h2).1 (by rw [← hxe, this, map_one])
   · have : x = ⟨z, hzK⟩ := Subtype.ext h

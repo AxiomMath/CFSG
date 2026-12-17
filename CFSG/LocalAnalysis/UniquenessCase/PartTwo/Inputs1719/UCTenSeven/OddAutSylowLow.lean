@@ -9,11 +9,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven
 
 open Subgroup
 
-private theorem eq_one_of_odd_order_of_isPGroup_two {G : Type*} [Group G] (hG : IsPGroup 2 G)
-    {x : G} (hx : Odd (orderOf x)) : x = 1 := by
-  have hcop : (orderOf x).Coprime (orderOf x) := hG.orderOf_coprime hx.coprime_two_left x
-  exact orderOf_eq_one_iff.mp ((Nat.coprime_self (orderOf x)).mp hcop)
-
 private theorem isPGroup_mulAut_of_semidihedral_or_wreathed {S : Type*} [Group S]
     (hshape : (∃ m : ℕ, 4 ≤ m ∧ Nonempty (S ≃* CFSG.Open.SemidihedralGroup m)) ∨
       (∃ m : ℕ, 2 ≤ m ∧ Nonempty (S ≃* CFSG.Open.WreathedTwoGroup m))) :
@@ -41,7 +36,7 @@ private theorem autSylowAt_of_sylow_sdw3 {G : Type} [Group G] [Finite G] {p : �
     rcases hshape Q with ⟨m, hm, ⟨e⟩⟩ | ⟨m, hm, ⟨e⟩⟩
     · exact Or.inl ⟨m, hm, ⟨(MulEquiv.subgroupCongr hQcoe.symm).trans e⟩⟩
     · exact Or.inr ⟨m, hm, ⟨(MulEquiv.subgroupCongr hQcoe.symm).trans e⟩⟩
-  exact eq_one_of_odd_order_of_isPGroup_two (isPGroup_mulAut_of_semidihedral_or_wreathed hshapeS)
+  exact eq_one_of_odd_orderOf_of_isPGroup (isPGroup_mulAut_of_semidihedral_or_wreathed hshapeS)
     (hp.of_dvd_nat (orderOf_dvd_of_pow_eq_one hσ))
 
 private theorem autSylowAt_of_isLnEps_projectiveSL_three {G : Type} [Group G] [Finite G]

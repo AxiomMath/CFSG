@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartTwo.Sec21.ThreeLocalSporProofMcL
 public import CFSG.RankThree.PartTwo.Sec21.ThreeLocalSporProofG2
 import CFSG.RankThree.PartTwo.Sec6.BThreeCensusOrders
 import CFSG.Models.PGLSimple
+import CFSG.Models.PGLOrders
+import Certificates.Kernel.McLAS.ThreeF
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Certificates.Kernel.McLAS.ThreeF
 
 public section
 
@@ -181,9 +185,9 @@ theorem isSimpleGroup_projSU_four_three : IsSimpleGroup (projSU 4 3 1) :=
 theorem exists_orderOf_eq_three_projSU : ∃ g : projSU 4 3 1, orderOf g = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite (projSU 4 3 1) :=
-    Nat.finite_of_card_ne_zero (by rw [BThreeCensus.card_projSU_four_three]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [PGLModel.card_projSU_four_three]; norm_num)
   refine exists_prime_orderOf_dvd_card' 3 ?_
-  rw [BThreeCensus.card_projSU_four_three]
+  rw [PGLModel.card_projSU_four_three]
   norm_num
 
 end ThreeLocalSporProof
@@ -197,7 +201,7 @@ theorem ks611CentChar3_of (hL : KCentCharThreeL43) (hU : KCentCharThreeU43) : KS
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨ht₁, -, ho₁, -, -, -, -, -, -, -⟩ :=
     CFSG.Sporadic.Recognition.McLAS.mclP_order_three_classes
-      CFSG.Sporadic.Recognition.McLAS.threeFacts_cert
+      CertificateChecks.KernelMcLAS.threeFacts
   rcases hX with ⟨K, hKn, hK3, hU4 | hMc⟩ | hG | hMc | hL4 | hU4
   ·
     obtain ⟨e⟩ := hU4
@@ -242,7 +246,7 @@ theorem exists_normal_pGroup_of_card_two_three {H : Type*} [Group H] [Finite H] 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow 3 H))
   have hfac : (2 ^ a * 3 ^ b).factorization 3 = b := by
-    rw [Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+    rw [Nat.factorization_mul (by positivity) (by positivity), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Nat.Prime.factorization_pow Nat.prime_two]
     simp
   have hS : Nat.card S = 3 ^ b := by
@@ -363,7 +367,7 @@ theorem kCentCharThreeL43_of (h : KL43ThreeClassData) : KCentCharThreeL43 := by
 
 theorem kCentCharThreeU43_of (h : KU43ThreeClassData) : KCentCharThreeU43 := by
   have : Finite (projSU 4 3 1) :=
-    Nat.finite_of_card_ne_zero (by rw [BThreeCensus.card_projSU_four_three]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [PGLModel.card_projSU_four_three]; norm_num)
   exact centCharThree_of_classData h.1 h.2
 
 end CFSG.RankThree.PartTwo.Sec6

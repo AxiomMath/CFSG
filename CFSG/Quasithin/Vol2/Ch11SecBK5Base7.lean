@@ -24,7 +24,7 @@ theorem nPrime_autOn_eq_map
     (hXN : X ⊓ Subgroup.normalizer (V : Set G) ≤ Subgroup.normalizer (L : Set G)) :
     E3.nPrime (autOn X V) =
       E3.nPrime (((autOn X V).subgroupOf (normZH (autOn L V) (cZ L V))).map (psiZ hf)) := by
-  have hinj := psiZ_injective hf hfaith autOn_fix_cent (commV_autOn_eq_top hLV hcomm)
+  have hinj := psiZ_injective hf hfaith autOn_fix_cent (BK4.commV_autOn_top hLV hcomm)
   rw [nPrime_map_of_injective hinj, ← nPrime_map_of_injective (Subgroup.subtype_injective _),
     Subgroup.map_subgroupOf_eq_of_le (autOn_le_normZH hXN)]
 

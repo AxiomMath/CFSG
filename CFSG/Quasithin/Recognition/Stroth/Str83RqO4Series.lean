@@ -7,6 +7,7 @@ import CFSG.GroupTheory.CoprimeActionSupport.CoprimeSeries
 import CFSG.GroupTheory.HuppertProduct.Quotient
 import CFSG.RankThree.PartTwo.Sec20.Item20Res3ProofComm
 import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -183,9 +184,9 @@ private lemma normalizer_facts {L Q₀ W A A' S S' : Subgroup G} (hQ₀L : Q₀ 
       L ≤ normalizer ((⁅Q₀, Q₀⁆ ⊔ W : Subgroup G) : Set G) ∧
       ⁅Q₀, Q₀⁆ ⊔ W ≤ normalizer (W : Set G) := by
   have hLcomm : L ≤ normalizer (⁅Q₀, Q₀⁆ : Subgroup G) :=
-    CFSG.RankThree.PartTwo.Sec20.Res3.le_normalizer_commutator hLQ₀ hLQ₀
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hLQ₀ hLQ₀
   have hQ₀comm : Q₀ ≤ normalizer (⁅Q₀, Q₀⁆ : Subgroup G) :=
-    CFSG.RankThree.PartTwo.Sec20.Res3.le_normalizer_commutator Subgroup.le_normalizer
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator Subgroup.le_normalizer
       Subgroup.le_normalizer
   have hLDD : L ≤ normalizer ((⁅Q₀, Q₀⁆ ⊔ W : Subgroup G) : Set G) :=
     CFSG.GroupTheory.HuppertProduct.le_normalizer_sup hLcomm hLW
@@ -198,11 +199,11 @@ private lemma normalizer_facts {L Q₀ W A A' S S' : Subgroup G} (hQ₀L : Q₀ 
     rwa [← hYA] at h
   have hSDD : S ≤ normalizer ((⁅Q₀, Q₀⁆ ⊔ W : Subgroup G) : Set G) :=
     CFSG.GroupTheory.HuppertProduct.le_normalizer_sup
-      (CFSG.RankThree.PartTwo.Sec20.Res3.le_normalizer_commutator (hSL.trans hLQ₀) (hSL.trans hLQ₀))
+      (LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator (hSL.trans hLQ₀) (hSL.trans hLQ₀))
       (hSL.trans hLW)
   have hS'DD : S' ≤ normalizer ((⁅Q₀, Q₀⁆ ⊔ W : Subgroup G) : Set G) :=
     CFSG.GroupTheory.HuppertProduct.le_normalizer_sup
-      (CFSG.RankThree.PartTwo.Sec20.Res3.le_normalizer_commutator
+      (LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator
         (hS'L.trans hLQ₀) (hS'L.trans hLQ₀))
       (hS'L.trans hLW)
   have hSY : S ≤ normalizer ((A ⊔ A' : Subgroup G) : Set G) := by

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBLift
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitPropALift
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public noncomputable section
 
@@ -11,29 +14,6 @@ open CFSG Subgroup CFSG.ComponentClassification.TBLit
 open scoped commutatorElement MatrixGroups
 
 variable {Q : Type} [Group Q]
-
-theorem mem_sup_of_commute {A C : Subgroup Q} (h : ∀ a ∈ A, ∀ b ∈ C, a * b = b * a) {x : Q} :
-    x ∈ A ⊔ C ↔ ∃ a ∈ A, ∃ b ∈ C, a * b = x := by
-  constructor
-  · intro hx
-    let M : Subgroup Q :=
-      { carrier := {x | ∃ a ∈ A, ∃ b ∈ C, a * b = x}
-        one_mem' := ⟨1, one_mem _, 1, one_mem _, mul_one 1⟩
-        mul_mem' := by
-          rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-          refine ⟨a * a', mul_mem ha ha', b * b', mul_mem hb hb', ?_⟩
-          calc a * a' * (b * b') = a * (a' * b) * b' := by group
-            _ = a * (b * a') * b' := by rw [h a' ha' b hb]
-            _ = a * b * (a' * b') := by group
-        inv_mem' := by
-          rintro _ ⟨a, ha, b, hb, rfl⟩
-          refine ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, ?_⟩
-          rw [mul_inv_rev, h a⁻¹ (inv_mem ha) b⁻¹ (inv_mem hb)] }
-    have hle : A ⊔ C ≤ M := sup_le (fun a ha => ⟨a, ha, 1, one_mem _, mul_one a⟩)
-      (fun b hb => ⟨1, one_mem _, b, hb, one_mul b⟩)
-    exact hle hx
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact mul_mem (mem_sup_left ha) (mem_sup_right hb)
 
 theorem commutator_eq_bot_of_le_center {A C : Subgroup Q} (hA : ⁅A, A⁆ = A)
     (hAC : ⁅A, C⁆ ≤ center Q) : ⁅A, C⁆ = ⊥ := by
@@ -154,7 +134,7 @@ theorem twin_of_lift (hker : σ.ker ≤ center Q) (hker2 : IsPGroup 2 σ.ker)
     orderOf_eq_prime (by rw [pow_two]; exact hu₁2) hu₁1
   have hfib : ∀ x ∈ T₁ ⊔ T₂, σ x = 1 → x = 1 ∨ x = u₁ * u₂ := by
     intro x hx hx1
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_commute hTc).mp hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_forall_commute hTc).mp hx
     rw [map_mul, mul_eq_one_iff_eq_inv] at hx1
     have hσa₁ : σ a ∈ S₁ := hmem₁ ⟨a, ha⟩
     have hσa₂ : σ a ∈ S₂ := by rw [hx1]; exact inv_mem (hmem₂ ⟨b, hb⟩)
@@ -211,8 +191,8 @@ theorem twin_of_lift (hker : σ.ker ≤ center Q) (hker2 : IsPGroup 2 σ.ker)
     intro x hx
     rw [mem_comap, mem_centralizer_singleton_iff, ← hu₁σ]
     exact (mem_centralizer_singleton_iff.mp hx).map σ
-  have hsub₁ := isSubnormal_subgroupOf_of_le hCC (isSubnormal_commutator_comap σ hs₁ hs₁s)
-  have hsub₂ := isSubnormal_subgroupOf_of_le hCC (isSubnormal_commutator_comap σ hs₂ hs₂s)
+  have hsub₁ := subgroupOf_isSubnormal_of_le hCC (isSubnormal_commutator_comap σ hs₁ hs₁s)
+  have hsub₂ := subgroupOf_isSubnormal_of_le hCC (isSubnormal_commutator_comap σ hs₂ hs₂s)
   refine ⟨u₁, hu₁o, hu₁σ, hT₁C, isPComponent_of_mulEquiv_sl hT₁C hsub₁ hp2 h5 (f₁.trans e₁),
     hT₂C, isPComponent_of_mulEquiv_sl hT₂C hsub₂ hp2 h5 (f₂.trans e₂), ⟨f₁.trans e₁⟩,
     ⟨f₂.trans e₂⟩, hTT, hinter, ?_⟩
@@ -220,11 +200,11 @@ theorem twin_of_lift (hker : σ.ker ≤ center Q) (hker2 : IsPGroup 2 σ.ker)
   apply le_antisymm
   · rintro _ ⟨⟨x, hx⟩, hxZ, rfl⟩
     change x ∈ zpowers u₁ ⊔ zpowers c
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_commute hTc).mp hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_forall_commute hTc).mp hx
     have hxc := mem_center_iff.mp hxZ
     have ha' : ∀ y ∈ T₁, a * y = y * a := by
       intro y hy
-      have h1 := hxc ⟨y, mem_sup_left hy⟩
+      have h1 := hxc ⟨y, Subgroup.mem_sup_left hy⟩
       have h2 : y * (a * b) = a * b * y := congrArg Subtype.val h1
       have h3 : b * y = y * b := (hTc y hy b hb).symm
       calc a * y = a * y * b * b⁻¹ := by group
@@ -235,7 +215,7 @@ theorem twin_of_lift (hker : σ.ker ≤ center Q) (hker2 : IsPGroup 2 σ.ker)
         _ = y * a := by group
     have hb' : ∀ y ∈ T₂, b * y = y * b := by
       intro y hy
-      have h1 := hxc ⟨y, mem_sup_right hy⟩
+      have h1 := hxc ⟨y, Subgroup.mem_sup_right hy⟩
       have h2 : y * (a * b) = a * b * y := congrArg Subtype.val h1
       have h3 : a * y = y * a := hTc a ha y hy
       calc b * y = a⁻¹ * (a * b * y) := by group
@@ -253,8 +233,8 @@ theorem twin_of_lift (hker : σ.ker ≤ center Q) (hker2 : IsPGroup 2 σ.ker)
       rw [← map_mul, ← map_mul, hb' y hy])
     have hu₂ : u₂ = u₁ * c := by
       rw [hcu, ← mul_assoc, hu₁2, one_mul]
-    have hmu₁ : u₁ ∈ zpowers u₁ ⊔ zpowers c := mem_sup_left (mem_zpowers u₁)
-    have hmc : c ∈ zpowers u₁ ⊔ zpowers c := mem_sup_right (mem_zpowers c)
+    have hmu₁ : u₁ ∈ zpowers u₁ ⊔ zpowers c := Subgroup.mem_sup_left (mem_zpowers u₁)
+    have hmc : c ∈ zpowers u₁ ⊔ zpowers c := Subgroup.mem_sup_right (mem_zpowers c)
     have hma : a ∈ zpowers u₁ ⊔ zpowers c := by
       rcases hσa with h | h
       · rw [hT₁inj a ha h]
@@ -270,11 +250,11 @@ theorem twin_of_lift (hker : σ.ker ≤ center Q) (hker2 : IsPGroup 2 σ.ker)
     exact mul_mem hma hmb
   · refine sup_le ?_ ?_
     · rw [zpowers_le]
-      refine ⟨⟨u₁, mem_sup_left hu₁T⟩, ?_, rfl⟩
+      refine ⟨⟨u₁, Subgroup.mem_sup_left hu₁T⟩, ?_, rfl⟩
       rw [SetLike.mem_coe, mem_center_iff]
       rintro ⟨y, hy⟩
       apply Subtype.ext
-      obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_commute hTc).mp hy
+      obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_forall_commute hTc).mp hy
       change a * b * u₁ = u₁ * (a * b)
       calc a * b * u₁ = a * (b * u₁) := by group
         _ = a * (u₁ * b) := by rw [hTc u₁ hu₁T b hb]

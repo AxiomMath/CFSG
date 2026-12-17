@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165Blocks2
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -15,12 +16,6 @@ open scoped DirectSum BigOperators
 variable {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
 variable (A : Subgroup (V ≃ₗ[F] V)) [Fintype A]
 variable {p : ℕ}
-
-private theorem zpow_eq_pow_toNat {G : Type*} [Group G] {x : G} {q : ℕ} (hq : 0 < q) (hx : x ^ q = 1)
-    (n : ℤ) : x ^ n = x ^ (n % (q : ℤ)).toNat := by
-  rw [zpow_eq_zpow_emod n (by rw [zpow_natCast]; exact hx), ← zpow_natCast]
-  congr 1
-  rw [Int.toNat_of_nonneg (Int.emod_nonneg n (by exact_mod_cast hq.ne'))]
 
 omit [Fintype A] in
 theorem pow_blockEnd_eq_one (_hp : p.Prime) (hA : IsElemAbelian p A) (t : Hyperplane A p → ↥A)
@@ -45,7 +40,7 @@ theorem exists_mul_pow_of_mem_sup_zpowers (hp : p.Prime) (_hpF : (p : F) ≠ 0)
   obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hu
   refine ⟨d, (n % (p : ℤ)).toNat, hd, ?_⟩
   rw [← hdu, show u = (t D) ^ n from hn.symm,
-    zpow_eq_pow_toNat (G := ↥A) (x := t D) hp.pos (pow_eq_one A hA (t D)) n]
+    zpow_eq_pow_natMod (G := ↥A) (g := t D) hp.pos (pow_eq_one A hA (t D)) n]
 
 theorem pow_blockEnd_apply_eq (_hp : p.Prime) (_hpF : (p : F) ≠ 0) (hA : IsElemAbelian p A)
     (t : Hyperplane A p → ↥A) (_ht : ∀ D, t D ∉ D.1) {D : Hyperplane A p} {d : ↥A}

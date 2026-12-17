@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294Card
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

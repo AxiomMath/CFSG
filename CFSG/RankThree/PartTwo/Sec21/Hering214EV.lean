@@ -66,7 +66,7 @@ theorem false_of_comm_eq_bot {A E U L : Subgroup G} {c : G}
       exact (Subgroup.mem_centralizer_iff.mp (hLC hx.1)) c rfl
   have hNO : ∀ x ∈ L ⊓ Subgroup.centralizer (U : Set G), ∀ o ∈ O, x * o * x⁻¹ ∈ O :=
     fun x hx o ho => (Subgroup.mem_normalizer_iff.mp
-      (CFSG.RankThree.GroupTheory.SteinbergBY.le_normalizer_inSubgroup_pCore 2 C' (hCLU hx))
+      (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 C' (hCLU hx))
         o).mp ho
   have hDY : D ≤ Subgroup.normalizer (Y : Set (MulAut (lBar L))) :=
     (derived_centralizer_le_barImage hθc hZ hPF.UN).trans

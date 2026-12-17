@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpElt
 import CFSG.LocalAnalysis.StandardType.GGSpJoinSignedPermGen
 import CFSG.LocalAnalysis.StandardType.GGRCSignedCoxeterB
 import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLWeyl
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Shared.LocalAnalysis.StandardType.GGCorFiveTwentySpCoord
 
 public section
 
@@ -68,44 +70,22 @@ theorem signedAut_eq_bSignedFull (m p : ℕ) : signedAut m p = bSignedFull m p :
   rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply]
   rfl
 
-private lemma tbB_toPerm_sgnAut {p k : ℕ} (i : Fin k) :
-    MulAut.toPerm (Fin k → Multiplicative (ZMod p)) (sgnAut i) = coordInv k p i := by
-  ext v; rfl
-
-private lemma tbB_toPerm_permAut {p k : ℕ} (σ : Equiv.Perm (Fin k)) :
-    MulAut.toPerm (Fin k → Multiplicative (ZMod p)) (permAut σ) = coordPerm k p σ := by
-  ext v; rfl
-
-private lemma tbB_toPerm_injective {p k : ℕ} :
-    Function.Injective (MulAut.toPerm (Fin k → Multiplicative (ZMod p))) := by
-  intro a b h
-  exact MulEquiv.ext fun v =>
-    congrArg (fun e : Equiv.Perm (Fin k → Multiplicative (ZMod p)) => e v) h
-
-private lemma tbB_fin_ne_succ {k : ℕ} {i : Fin k} (hi : i.val + 1 < k) :
-    i ≠ ⟨i.val + 1, hi⟩ := by
-  intro hh
-  have h2 : i.val = i.val + 1 := by
-    have := congrArg Fin.val hh
-    simp at this
-  omega
-
-private lemma tbB_liftAut_injective {W : Type} [Group W] (W₀ : Type) [Group W₀] :
+public lemma tbB_liftAut_injective {W : Type} [Group W] (W₀ : Type) [Group W₀] :
     Function.Injective (liftAut (W := W) W₀) := by
   intro σ τ h
   refine MulEquiv.ext fun w => ?_
   exact congrArg (fun e : MulAut (W × W₀) => (e (w, 1)).1) h
 
-private lemma tbB_liftBs_injective {G : Type} [Group G] {Bs : Subgroup G} {W W₀ : Type}
+public lemma tbB_liftBs_injective {G : Type} [Group G] {Bs : Subgroup G} {W W₀ : Type}
     [Group W] [Group W₀] (Θ : (W × W₀) ≃* ↥Bs) : Function.Injective (liftBs Θ) := by
   intro σ τ h
   exact tbB_liftAut_injective W₀ ((MulAut.congr Θ).injective h)
 
-private lemma tbB_liftAut_sq {W : Type} [Group W] {W₀ : Type} [Group W₀] {σ : MulAut W}
+public lemma tbB_liftAut_sq {W : Type} [Group W] {W₀ : Type} [Group W₀] {σ : MulAut W}
     (hσ : σ ^ 2 = 1) : (liftAut W₀ σ) ^ 2 = 1 := by
   rw [← map_pow, hσ, map_one]
 
-private lemma tbB_card_fix_lift {W : Type} [Group W] {W₀ : Type} [Group W₀] (σ : MulAut W) :
+public lemma tbB_card_fix_lift {W : Type} [Group W] {W₀ : Type} [Group W₀] (σ : MulAut W) :
     Nat.card {f : W × W₀ // liftAut W₀ σ f = f} = Nat.card {w : W // σ w = w} * Nat.card W₀ := by
   rw [← Nat.card_prod]
   refine Nat.card_congr ?_
@@ -159,7 +139,7 @@ private lemma tbB_toAdd_sgnAut {p k : ℕ} (i : Fin k) (v : Fin k → ZMod p) (j
     rw [Function.update_self, toAdd_inv, toAdd_ofAdd, ite_eq_left rfl]
   · rw [Function.update_of_ne hji, toAdd_ofAdd, ite_eq_right hji]
 
-private lemma tbB_toAdd_permAut {p k : ℕ} (σ : Equiv.Perm (Fin k)) (v : Fin k → ZMod p)
+public lemma tbB_toAdd_permAut {p k : ℕ} (σ : Equiv.Perm (Fin k)) (v : Fin k → ZMod p)
     (j : Fin k) :
     toAdd ((permAut σ (fun l => ofAdd (v l))) j) = v (σ⁻¹ j) := by
   rw [permAut_apply, Function.comp_apply]
@@ -197,12 +177,12 @@ private theorem tbB_ggLin_g (m p : ℕ) [Fact p.Prime] (i : Fin m) (v : Fin m �
     by_cases hji : j = i
     · subst hji
       rw [Equiv.swap_apply_left, Pi.single_eq_same,
-        Pi.single_eq_of_ne' (tbB_fin_ne_succ hi).symm]
+        Pi.single_eq_of_ne' (LieType.Universal.Symplectic.SpExtras.ne_succ' hi).symm]
       ring
     · by_cases hjs : j = ⟨i.val + 1, hi⟩
       · subst hjs
         rw [Equiv.swap_apply_right, Pi.single_eq_same,
-          Pi.single_eq_of_ne' (tbB_fin_ne_succ hi)]
+          Pi.single_eq_of_ne' (LieType.Universal.Symplectic.SpExtras.ne_succ' hi)]
         ring
       · rw [Equiv.swap_apply_of_ne_of_ne hji hjs, Pi.single_eq_of_ne' (Ne.symm hji),
           Pi.single_eq_of_ne' (Ne.symm hjs)]
@@ -251,7 +231,7 @@ private theorem tbB_signedAut_map_toPerm (m p : ℕ) :
     · rw [spReflPerm_of_lt m p i hi]
       refine Subgroup.subset_closure ⟨permAut (Equiv.swap i ⟨i.val + 1, hi⟩), ?_, ?_⟩
       · exact Or.inr ⟨i, Finset.mem_univ i, ⟨i.val + 1, hi⟩, Finset.mem_univ _,
-          tbB_fin_ne_succ hi, rfl⟩
+          LieType.Universal.Symplectic.SpExtras.ne_succ' hi, rfl⟩
       · rw [tbB_toPerm_permAut]
     · rw [spReflPerm_of_not_lt m p i hi]
       refine Subgroup.subset_closure ⟨sgnAut i, Or.inl ⟨i, Finset.mem_univ i, rfl⟩, ?_⟩
@@ -351,7 +331,7 @@ theorem exists_typeB_datum_of_signedAut {G : Type} [Group G] [Finite G] {p m : �
     refine Subgroup.subset_closure ?_
     by_cases hi : i.val + 1 < m
     · refine Or.inr ⟨i, Finset.mem_univ i, ⟨i.val + 1, hi⟩, Finset.mem_univ _,
-        tbB_fin_ne_succ hi, ?_⟩
+        LieType.Universal.Symplectic.SpExtras.ne_succ' hi, ?_⟩
       unfold tbB_g; rw [dite_eq_left hi]
     · refine Or.inl ⟨i, Finset.mem_univ i, ?_⟩
       unfold tbB_g; rw [dite_eq_right hi]
@@ -441,7 +421,7 @@ theorem exists_typeB_datum_of_signedAut {G : Type} [Group G] [Finite G] {p m : �
     · rw [show tbB_g m p i = permAut (Equiv.swap i ⟨i.val + 1, hi⟩) from by
           unfold tbB_g; rw [dite_eq_left hi]]
       exact ggIsReflection_liftBs hp hp2 Θ (permAut_swap_sq _ _)
-        (card_fix_permAut_swap hp hp2 (tbB_fin_ne_succ hi))
+        (card_fix_permAut_swap hp hp2 (LieType.Universal.Symplectic.SpExtras.ne_succ' hi))
     · rw [show tbB_g m p i = sgnAut i from by unfold tbB_g; rw [dite_eq_right hi]]
       exact ggIsReflection_liftBs hp hp2 Θ (sgnAut_sq i) (card_fix_sgnAut hp hp2 i)
   · intro i j
@@ -612,3 +592,27 @@ end TypeBDatum
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType.TypeBDatum
+
+public theorem tbSh_perm_le {p m : ℕ} (S : Finset (Fin m)) :
+    permSupportedAut m p S ≤ signedSupportedAut m p S := by
+  unfold permSupportedAut signedSupportedAut
+  exact Subgroup.closure_mono Set.subset_union_right
+
+end CFSG.StandardType.TypeBDatum
+
+namespace CFSG.StandardType.TypeDDatum
+open CFSG
+open SpCoord
+open CFSG.StandardType.TypeBDatum
+
+public lemma tbD_isRefl_lift {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {L' : Type} [Group L']
+    {A : Subgroup L'} {W W₀ : Type} [Group W] [Group W₀] (Θ : (W × W₀) ≃* ↥A) {σ : MulAut W}
+    (hσ : σ ^ 2 = 1) (hfix : Nat.card {w : W // σ w = w} * p = Nat.card W) :
+    GGIsReflection p (liftBs Θ σ) :=
+  ⟨by rw [← map_pow, hσ, map_one],
+    (ggIsPseudoReflection_congr Θ (pow_sub_one_eq_one_of_sq hp hp2 (TypeBDatum.tbB_liftAut_sq hσ))
+      (by rw [TypeBDatum.tbB_card_fix_lift, Nat.card_prod, mul_right_comm, hfix])).2⟩
+
+end CFSG.StandardType.TypeDDatum

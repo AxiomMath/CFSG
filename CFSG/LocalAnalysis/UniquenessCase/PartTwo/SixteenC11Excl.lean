@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10Four
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNineBCase7
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1677Defs
 public import CFSG.RankThree.PartOne.N143.GroupLemmas
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_2
 
 public section
 
@@ -83,9 +84,9 @@ theorem s16c11_excl_case10 (D : Data G) (hx : DataExt D) (h4 : 3 < CFSG.Open.eve
     rcases hp with rfl | rfl <;> decide
   rw [s16e_gamma15_eq_of_odd D hV hodd, hrk]
   rcases hp with rfl | rfl
-  · rw [s16c1610_dParam_three]
+  · rw [s16n9b_dParam_three]
     norm_num
-  · rw [s16c1610_dParam_seven]
+  · rw [s16n9b_dParam_seven]
     norm_num
 
 theorem s16c11_excl_case7 (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h127 : R127 D)
@@ -116,23 +117,6 @@ private theorem s16c11_excl_elemAbelian_card_of_rank {X : Type} [Group X] {E : S
     simpa using congrArg Subtype.val h2
   · rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card]
     decide
-
-private theorem s16c11_excl_inf_centralizer_fstar_le {Q : Type} [Group Q] [Finite Q]
-    (X : Subgroup Q) :
-    X ⊓ Subgroup.centralizer (Fstar X : Set Q) ≤ Fstar X := by
-  intro x hx
-  obtain ⟨hxX, hxc⟩ := hx
-  have hc : (⟨x, hxX⟩ : X) ∈
-      Subgroup.centralizer (genFittingFStar ↥X : Set ↥X) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    have hy' : (y : Q) ∈ Fstar X := ⟨y, hy, rfl⟩
-    have h := Subgroup.mem_centralizer_iff.mp hxc (y : Q) hy'
-    exact Subtype.ext h
-  have hx' : (⟨x, hxX⟩ : X) ∈ genFittingFStar ↥X :=
-    CFSG.Adapters.generalized_fitting_self_centralizing ↥X hc
-  change x ∈ (genFittingFStar ↥X).map X.subtype
-  exact ⟨⟨x, hxX⟩, hx', rfl⟩
 
 private theorem s16c11_excl_false_of_elemAbelian_card_nine {X : Type} [Group X] [Finite X]
     (E : Subgroup X) [E.Normal] [CFSG.IsElementaryAbelian 3 E] (hcard : Nat.card E = 9)
@@ -243,7 +227,7 @@ theorem s16c11_excl_case8 (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h127
       have h := Subgroup.mem_centralizer_iff.mp hx
         (⟨e, fstarBar_le_mbar D.M V₀ V hV he⟩ : ↥(Mbar D.M V₀ V hV)) he'
       exact congrArg Subtype.val h
-    exact s16c11_excl_inf_centralizer_fstar_le (Mbar D.M V₀ V hV) hx'
+    exact GF2Reps86.centralizer_fstar_le (Mbar D.M V₀ V hV) hx'
   have h3' : 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup ↥(Mbar D.M V₀ V hV)) := by
     rw [← CFSG.SectionRank.pRank_eq_pRank_top_subgroup (Mbar D.M V₀ V hV)]
     exact h3rank

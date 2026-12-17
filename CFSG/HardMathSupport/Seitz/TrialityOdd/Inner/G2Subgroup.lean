@@ -20,12 +20,6 @@ section
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem fixSubfieldRestrict_toRingHom_eq_id (σ : K ≃+* K) :
-    (fixSubfieldRestrict σ σ).toRingHom = RingHom.id (fixSubfield σ) :=
-  RingHom.ext fun c => Subtype.ext (by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, coe_fixSubfieldRestrict]
-    exact c.2)
-
 end
 
 section

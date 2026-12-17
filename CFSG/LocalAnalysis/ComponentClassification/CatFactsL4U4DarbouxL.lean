@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedGraphTools
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4StabL
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
 
 public section
 
@@ -145,7 +146,7 @@ theorem exists_transpose_mul_mul_eq_formA (h2 : (2 : F) ≠ 0) {R : Matrix (Fin 
   · rw [hP, LinearMap.det_toMatrix']
     exact LinearEquiv.isUnit_det' e.toLinearEquiv
   · apply Matrix.toBilin'.injective
-    rw [← Matrix.toBilin'_comp, hP, Matrix.toLin'_toMatrix']
+    rw [← Matrix.toBilin'_comp, hP, LinearMap.mulVecLin_toMatrix']
     refine LinearMap.BilinForm.ext fun x y => ?_
     rw [LinearMap.BilinForm.comp_apply]
     exact e.map_app y x

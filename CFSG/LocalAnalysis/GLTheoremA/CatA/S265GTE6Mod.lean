@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.K1419ExcLabel
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I107LFrob
 public import CFSG.LocalAnalysis.StandardType.GGTwE6FieldTransport
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.OutCycGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,11 +23,6 @@ private theorem twE6_of_markTag {lab : GLALabel} {f : ℕ}
   unfold CFSG.StandardType.markTag at hlt
   unfold CFSG.StandardType.markDeg at hdeg
   cases tg <;> simp only at hlt hdeg ⊢ <;> (try split_ifs at hlt hdeg) <;> simp_all
-
-private theorem congr_symm_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B) (φ : MulAut A) :
-    MulAut.congr e.symm (MulAut.congr e φ) = φ := by
-  ext a
-  simp [MulAut.congr_apply]
 
 private theorem congr_trans_congr {A B P : Type*} [Group A] [Group B] [Group P] (ψ : MulAut A)
     (ε : A ≃* B) (θ : P ≃* B) (y : MulAut A) :
@@ -84,7 +80,7 @@ theorem exists_model_fieldActor_of_fieldOn {Ω : Type} [Group Ω] [Finite Ω] {S
   subst htag hn
   dsimp only [CFSG.Assembly.LargeEvenRawDatum] at hraw
   obtain ⟨K, _, _, hK, -, -, θ, -, f, hf, u, hu, hord, hind⟩ := hraw
-  have : CharP K 2 := I107L.charP_two_of_card_sq hK
+  have : CharP K 2 := StandardType.TwE6FieldCore.charP_two_of_card_sq hK
   obtain ⟨σ, hσ⟩ : ∃ σ : K ≃+* K, ∀ c, σ c = c ^ 2 ^ 3 :=
     ⟨iterateFrobeniusEquiv K 2 3, fun c => by
       rw [iterateFrobeniusEquiv_apply, iterateFrobenius_def]⟩

@@ -6,6 +6,7 @@ public import CFSG.Sporadic.Schreier.M11
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverAut
 import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionQuaternion
 public import CFSG.ClassicalInvolution.Q3.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -52,7 +53,7 @@ theorem index_dvd_card_outer {G : Type*} [Group G] (F : Subgroup G) [F.Normal]
 theorem false_of_three_dvd_index {Y : Type} [Group Y] [Finite Y] (T : Subgroup Y) [T.Normal]
     (hC : Subgroup.centralizer (T : Set Y) = ⊥) (hout : Nat.card (Outer T) ≤ 2)
     (h3 : 3 ∣ T.index) : False := by
-  have : Finite (MulAut T) := Nobq.finite_mulAut_of_finite T
+  have : Finite (MulAut T) := finite_mulAut_of_finite T
   have hpos : 0 < Nat.card (Outer T) := Nat.card_pos
   have h3' : 3 ∣ Nat.card (Outer T) := h3.trans (index_dvd_card_outer T hC)
   have := Nat.le_of_dvd hpos h3'

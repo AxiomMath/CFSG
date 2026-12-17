@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.WreathCase
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.XbarDichotomy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -71,7 +73,7 @@ theorem not_two_dvd_relIndex_U0 : ¬ 2 ∣ L1.relIndex (U0 L1) := by
   have hsurj : Function.Surjective (QuotientGroup.mk' Cc) := QuotientGroup.mk'_surjective _
   have hcard1 : Nat.card (O.comap (QuotientGroup.mk' Cc)) =
       Nat.card (QuotientGroup.mk' Cc).ker * Nat.card O :=
-    natCard_comap_of_surjective _ hsurj O
+    natCard_comap_eq_card_ker_mul _ hsurj O
   rw [QuotientGroup.ker_mk'] at hcard1
   have hCcard : Nat.card Cc = Nat.card N * 256 := by
     rw [hCc, Nat.card_congr (Subgroup.subgroupOfEquivOfLe
@@ -85,7 +87,7 @@ theorem not_two_dvd_relIndex_U0 : ¬ 2 ∣ L1.relIndex (U0 L1) := by
   rw [inf_eq_left.2 (L1_le_U0 S), S.L1_card, hU0card] at hmul
   have hodd : Odd (Nat.card N * Nat.card O) :=
     (Nat.not_even_iff_odd.1 (fun h => S.N_odd (even_iff_two_dvd.1 h))).mul
-      (natCard_fusionOddCore_odd _)
+      (CGT.Timmesfeld75.odd_card_fusionOddCore _)
   have h2 : L1.relIndex (U0 L1) = Nat.card N * Nat.card O := by
     have : L1.relIndex (U0 L1) * 256 = Nat.card N * Nat.card O * 256 := by
       rw [hmul]; ring

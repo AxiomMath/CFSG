@@ -5,13 +5,11 @@ public import CFSG.Monster.GMS.S365CosetSpec
 public import CFSG.Monster.GMS.S365USpec
 public import Certificates.Data.CFSGNative.Co1.S365CentRoot
 public import CFSG.Monster.GMS.S365CentRootSpecInputs
-public import Certificates.Certificate10038
 public meta import CFSG.Monster.GMS.S365Root
 public meta import CFSG.Sporadic.Co1.Module.PairsCheck
 public meta import CFSG.Sporadic.Co1.Module.InvData
 public meta import Certificates.Data.CFSGNative.Co1.S365CentRoot
-public import CFSG.Monster.GMS.S365Coset
-public import Certificates.Certificate10042Base
+import Certificates.Kernel.Co1M.C10038
 
 public section
 
@@ -26,9 +24,6 @@ open CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Co1.Module
   CFSG.Sporadic.Co1.Module.Pairs CFSG.Sporadic.Co1.S365Native CFSG.Sporadic.Co1.InvNative
   CFSG.Sporadic.Co1.S365UNative CFSG.Sporadic.Co1.S365CentNative
 
-theorem rootCount120_ok : rootCount120 = true :=
-  Certificates.certificate10038.1
-
 theorem countBelow_eq_zero_iff (p : ℕ → Bool) (n : ℕ) :
     countBelow p n 0 = 0 ↔ ∀ x < n, p x = false := by
   rw [countBelow_eq, zero_add, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
@@ -39,9 +34,6 @@ theorem countBelow_eq_zero_iff (p : ℕ → Bool) (n : ℕ) :
   · intro h x hx
     have := h x (Finset.mem_range.1 hx)
     simp [this]
-
-theorem rootFixOK_ok : rootFixOK = true :=
-  Certificates.certificate10038.2
 
 @[expose] def VP (v : Fin 24 → ZMod 2) : Prop :=
   v ∈ co1Orbit 0 ∧ ∀ c ∈ rootFix, bil₀ v (toVecD 24 c) = 0
@@ -93,12 +85,12 @@ theorem bool_of_and_not {p b : Bool} (h : (p && !b) = false) (hp : p = true) : b
 theorem exists_preimage_of_VP
     {sA : Co1} (hs : matHom sA = rowsMatrix 24 rowsSA)
     {u : Fin 24 → ZMod 2} (hu : VP u) : ∃ v, u = v + co1Act sA v := by
-  have hcheck := rootCount120_ok
+  have hcheck := CertificateChecks.KernelCo1M.c10038_count
   unfold rootCount120 rootCountN rootCountNB at hcheck
   simp only [Bool.and_eq_true, beq_iff_eq] at hcheck
   obtain ⟨-, hbad⟩ := hcheck
   obtain ⟨x, hx, rfl⟩ : u ∈ toVecD 24 '' Set.Iio (2 ^ 24) := by
-    rw [toVecD_image_Iio]
+    rw [Odd.toVecD_image_Iio]
     trivial
   have hp : rootP qRows (orbitOf 2 98280).pts (posTable 24 (orbitOf 2 98280).pts) 98280 rootGs x =
       true := (rootP_iff hx).2 hu
@@ -115,7 +107,7 @@ theorem exists_preimage_of_VP
 theorem V_sA_eq
     {sA : Co1} (hs : matHom sA = rowsMatrix 24 rowsSA) :
     {u : Fin 24 → ZMod 2 | u ∈ co1Orbit 0 ∧ ∃ v, u = v + co1Act sA v} = {u | VP u} := by
-  have hfix := rootFixOK_ok
+  have hfix := CertificateChecks.KernelCo1M.c10038_fix
   unfold rootFixOK at hfix
   ext u
   simp only [Set.mem_ofPred_eq]
@@ -136,7 +128,7 @@ theorem card_V_sA
     {sA : Co1} (hs : matHom sA = rowsMatrix 24 rowsSA) :
     {u : Fin 24 → ZMod 2 | u ∈ co1Orbit 0 ∧ ∃ v, u = v + co1Act sA v}.ncard = 120 := by
   rw [V_sA_eq hs]
-  have hcheck := rootCount120_ok
+  have hcheck := CertificateChecks.KernelCo1M.c10038_count
   unfold rootCount120 rootCountN rootCountNB at hcheck
   simp only [Bool.and_eq_true, beq_iff_eq] at hcheck
   obtain ⟨hcnt, -⟩ := hcheck

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S1372Mod
 public import CFSG.Quasithin.Background.B15P4Layer2Final
 public import CFSG.Quasithin.H13.LocDblCComp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -198,29 +199,6 @@ theorem setting_of_nilpotent {V : Type} [CommGroup V] [Finite V] {X N : Subgroup
     exact (by decide : ¬ Odd 2) h
   · exact inferInstance
 
-theorem quasisimple_normal {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q)
-    {N : Subgroup Q} (hN : N.Normal) : N = ⊤ ∨ N ≤ Subgroup.center Q := by
-  obtain ⟨hp, hs⟩ := hQ
-  have := hN.map (QuotientGroup.mk' (Subgroup.center Q)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-      (N.map (QuotientGroup.mk' (Subgroup.center Q))) with h | h
-  · right
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · left
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hZ : ⁅Subgroup.center Q, Subgroup.center Q⁆ = ⊥ :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (Subgroup.center_le_centralizer _)
-    have hmap : (⊤ : Subgroup Q).map (QuotientGroup.mk' N) =
-        (Subgroup.center Q).map (QuotientGroup.mk' N) := by
-      rw [← hsup, Subgroup.map_sup, QuotientGroup.map_mk'_self, bot_sup_eq]
-    have hcomm : commutator Q ≤ N := by
-      rw [_root_.commutator_def, ← QuotientGroup.ker_mk' N, ← Subgroup.map_eq_bot_iff,
-        Subgroup.map_commutator, hmap, ← Subgroup.map_commutator, hZ, Subgroup.map_bot]
-    exact eq_top_iff.mpr (hp ▸ hcomm)
-
 theorem mem_cComp_of_isComponentOf [Finite M] {K X : Subgroup M}
     (hK : CFSG.Open.IsComponentOf K X) : K ∈ cComp X := by
   obtain ⟨hKX, hsub, hq⟩ := hK
@@ -240,7 +218,7 @@ theorem mem_cComp_of_isComponentOf [Finite M] {K X : Subgroup M}
   · intro K' hlt hK'1 hK'p hK'sub
     have h1 := A3.subnormal_of_le_of_le hK'sub hlt.le hKX
     obtain ⟨P, hPK, hPn, hK'P⟩ := A3.subnormal_exists_normal_of_lt h1 hlt
-    rcases quasisimple_normal hq hPn with h | h
+    rcases LocalAnalysis.GLTheoremB.MovingAround.Claims139.quasisimple_normal hq hPn with h | h
     · apply hPK.ne
       apply le_antisymm hPK.le
       intro x hx
@@ -277,13 +255,13 @@ theorem exists_component_not_le [Finite M] {X B : Subgroup M} (hBX : B ≤ X) (h
   have hBFle : B ≤ F := fun b hb => centralizer_quasithinGenFitting_le X ⟨hBX hb, hBF hb⟩
   set Z := F ⊓ Subgroup.centralizer (F : Set M) with hZ
   have hXZ : X ≤ Subgroup.normalizer (Z : Set M) := fun x hx =>
-    F7.mem_normalizer_inf (le_normalizer_quasithinGenFitting X hx)
-      (InternalSec.le_normalizer_centralizer (le_normalizer_quasithinGenFitting X) hx)
+    ABGLocalTools.mem_normalizer_inf (le_normalizer_quasithinGenFitting X hx)
+      (CFSG.le_normalizer_centralizer_of_le (le_normalizer_quasithinGenFitting X) hx)
   have hJZ : conjClosure B X ≤ Z := conjClosure_le fun x hx b hb =>
     (Subgroup.mem_normalizer_iff.mp (hXZ hx) b).mp ⟨hBFle hb, hBF hb⟩
   have hJX : conjClosure B X ≤ X := hJZ.trans (inf_le_left.trans (quasithinGenFitting_le X))
   have hJe : IsElemAbelian 2 (conjClosure B X) := by
-    refine F7.isElemAbelian_closure _ (fun x hx y hy => ?_) (fun x hx => ?_)
+    refine ComponentClassification.Sol76.Sig.GSYard02.elemAbelian_closure _ (fun x hx y hy => ?_) (fun x hx => ?_)
     · have hxZ : x ∈ Z := hJZ (Subgroup.subset_closure hx)
       have hyZ : y ∈ Z := hJZ (Subgroup.subset_closure hy)
       exact Subgroup.mem_centralizer_iff.mp hyZ.2 x hxZ.1
@@ -560,7 +538,7 @@ theorem le_centralizer_nilpotent
     exact ⟨x, hBA hx, v, hv⟩
   have hBW := hmono.trans (C.commV_A_plus_le hUH hAH fun u hu a ha =>
     C.comm_UH_A_mem hNS h13315 h1356two hH hab hhat hna h13314 hu ha)
-  have h := A6Fourteen.comm_eq_bot (Bridge.sec_sq_eq_one hV _ _) hS hB hBP
+  have h := A6Fourteen.comm_eq_bot (CGT.PushingUpLit.BHS.sec_sq_eq_one' hV _ _) hS hB hBP
     (isPGroup_Q_plus hhat hQH) hBW hcX hcP hcP' hc3 hcW hfix
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at h
   exact Subgroup.le_centralizer_iff.mp h
@@ -593,7 +571,7 @@ theorem exists_K (hNU : ¬ LieModel G .PSU 4 3 1)
   obtain ⟨K', hK', hnot⟩ := A6Fourteen.exists_component_not_le hB.1.1 hB.1.2.1 hB.1.2.2.1.2 hO2
     fun N hNX hN hnil => C.le_centralizer_nilpotent hNS h13315 h1356two hH hab hhat hNU hna
       h13314 hLem hB hBA hNX hN hnil
-  have hBN := B15P4.asB15Part4 _ (Bridge.sec_sq_eq_one hV _ _) _ B hB.1 K' hK'
+  have hBN := B15P4.asB15Part4 _ (CGT.PushingUpLit.BHS.sec_sq_eq_one' hV _ _) _ B hB.1 K' hK'
   have hK'c := A6Fourteen.mem_cComp_of_isComponentOf hK'
   rw [← S.range_secAct_plus] at hK'c
   have hsolv : Group.IsSolvable (A6Mod.secAct hHU hHC).ker := by
@@ -602,7 +580,7 @@ theorem exists_K (hNU : ¬ LieModel G .PSU 4 3 1)
     have := (CFSG.LieType.BorelTits.pCore_isPGroup 2 (G := ↥H)).isNilpotent
     infer_instance
   obtain ⟨K₀, hK₀, hK₀map⟩ := A6Fourteen.exists_cComp_of_range _ hsolv hK'c
-  have hK₀H := LocDbl.map_mem_cComp_of_ker H.subtype
+  have hK₀H := NQTerm.map_mem_cComp_of_isSolvable_ker H.subtype
     (LocDbl.isSolvable_ker_of_injective _ H.subtype_injective) hK₀
   rw [← MonoidHom.range_eq_map, Subgroup.range_subtype] at hK₀H
   have hKeq : autSec (autOn (K₀.map H.subtype) (conjClosure S.V3 H)) ⊤

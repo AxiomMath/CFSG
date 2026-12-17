@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7S4f
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7S4d
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -22,7 +23,7 @@ theorem sylow_eq_Dbar {g : X} (hg : g ∈ normalizer (s.h.S : Set X))
       rhoImg s.h.J (conjugate s.h.P g)) : (T : Subgroup (Jbar s.h)) = Dbar s.h := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨T₀, hT₀⟩ := s.exists_sylow_Dbar
-  have hinj := conj_injective_of_center_eq_bot s.hZJ
+  have hinj := conj_injective_of_center_bot s.hZJ
   have hS2 : IsPGroup 2 (rhoImg s.h.J s.h.S) :=
     (s.h.isPGroup_S.of_equiv (subgroupOfEquivOfLe s.h.S_le_normalizer).symm).map _
   have hDS : innOf (Dbar s.h) ≤ rhoImg s.h.J s.h.S := by
@@ -127,7 +128,7 @@ theorem exists_ctx4 (hConj : CFSp4Conj) (hComp : CFSp4Comp) (hOut : CFSp4Outer)
   have hB0u : conjugate (B0 s.h s.y) u ≤ normalizer (s.h.J : Set X) :=
     (map_mono (s.B0_le_B.trans s.h.B_le_P)).trans (s.conjugate_P_le_normalizer hSw.hu)
   have hbu : u⁻¹ * b * u ∈ conjugate (B0 s.h s.y) u := by
-    rw [mem_conjugate_iff, show u * (u⁻¹ * b * u) * u⁻¹ = b by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show u * (u⁻¹ * b * u) * u⁻¹ = b by group]
     exact hbB0
   have he : ∀ σ ∈ innOf (Dbar s.h),
       σ * rhoE s.h.J (u⁻¹ * b * u) = rhoE s.h.J (u⁻¹ * b * u) * σ := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7NFa
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,70 +11,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three.Sec1
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {t g g0 : G} {P U S F M U0 P0 : Subgroup G}
-
-omit [Finite G] in
-private lemma mem_zpowers_eq_one_or_self {a x : G} (ha : a ^ 2 = 1) (hx : x ∈ zpowers a) :
-    x = 1 ∨ x = a := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have ha2 : a ^ (2 : ℤ) = 1 := by simpa using ha
-  rcases Int.even_or_odd' k with ⟨m, hm | hm⟩
-  · left
-    rw [← hk, hm, zpow_mul, ha2, one_zpow]
-  · right
-    rw [← hk, hm, zpow_add, zpow_mul, ha2, one_zpow, one_mul, zpow_one]
-
-private lemma isElemAbelian_map_iff {Γ₁ Γ₂ : Type} [Group Γ₁] [Group Γ₂] {f : Γ₁ →* Γ₂}
-    (hf : Function.Injective f) (p : ℕ) (E : Subgroup Γ₁) :
-    IsElemAbelian p (E.map f) ↔ IsElemAbelian p E := by
-  constructor
-  · intro h
-    have : IsMulCommutative (E.map f) := h.1
-    refine ⟨IsMulCommutative.of_setLike_mul_comm ?_, ?_⟩
-    · intro a ha b hb
-      apply hf
-      rw [map_mul, map_mul]
-      exact setLike_mul_comm (s := E.map f) ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩
-    · intro x hx
-      apply hf
-      simpa using h.2 (f x) (show f x ∈ E.map f from ⟨x, hx, rfl⟩)
-  · intro h
-    have : IsMulCommutative E := h.1
-    refine ⟨inferInstance, ?_⟩
-    rintro y ⟨x, hx, rfl⟩
-    simpa using congrArg f (h.2 x hx)
-
-omit [Finite G] in
-private lemma transport_rank' {X Y : Subgroup G} (e : ↥X ≃* ↥Y) {E : Subgroup G} (hE : E ≤ X) :
-    ∃ E' : Subgroup G, E' ≤ Y ∧ Nat.card E' = Nat.card E ∧
-      (IsElemAbelian 2 E' ↔ IsElemAbelian 2 E) ∧
-      (∀ x (hx : x ∈ X), x ∈ E → ((e ⟨x, hx⟩ : ↥Y) : G) ∈ E') ∧
-      (∀ y ∈ E', ∃ (x : G) (hx : x ∈ X), x ∈ E ∧ ((e ⟨x, hx⟩ : ↥Y) : G) = y) := by
-  refine ⟨((E.subgroupOf X).map e.toMonoidHom).map Y.subtype, ?_, ?_, ?_, ?_, ?_⟩
-  · intro y hy
-    obtain ⟨z, -, hzy⟩ := Subgroup.mem_map.1 hy
-    rw [← hzy]
-    exact z.2
-  · rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective Y),
-      Subgroup.card_map_of_injective e.injective]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE).toEquiv
-  · calc IsElemAbelian 2 (((E.subgroupOf X).map e.toMonoidHom).map Y.subtype)
-        ↔ IsElemAbelian 2 ((E.subgroupOf X).map (Y.subtype.comp e.toMonoidHom)) := by
-          rw [Subgroup.map_map]
-      _ ↔ IsElemAbelian 2 (E.subgroupOf X) :=
-          isElemAbelian_map_iff
-            (fun a b h => e.injective (Subgroup.subtype_injective Y h)) 2 _
-      _ ↔ IsElemAbelian 2 E :=
-          (isElemAbelian_map_iff (Subgroup.subtype_injective X) 2 (E.subgroupOf X)).symm.trans
-            (by rw [Subgroup.map_subgroupOf_eq_of_le hE])
-  · intro x hx hxE
-    exact Subgroup.mem_map.2
-      ⟨e ⟨x, hx⟩, Subgroup.mem_map.2 ⟨⟨x, hx⟩, hxE, rfl⟩, rfl⟩
-  · intro y hy
-    obtain ⟨z, hz, hzy⟩ := Subgroup.mem_map.1 hy
-    obtain ⟨w, hw, hwz⟩ := Subgroup.mem_map.1 hz
-    refine ⟨(w : G), w.2, hw, ?_⟩
-    rw [← hzy, ← hwz]
-    rfl
 
 omit [Finite G] in
 theorem y7n_c1_wr (h : NtTwo t g P U S F M) (h1 : NtOne t g U S U0 P0 g0) : Wr7 t P0 U0 :=
@@ -132,7 +69,7 @@ theorem y7n_c1_J1 (h : NtTwo t g P U S F M) (h1 : NtOne t g U S U0 P0 g0) :
         _ = g0 * a * (t * g0 * t⁻¹) := by group
     exact mul_right_cancel key
   have hsup_el : IsElemAbelian 2 (centEl U g ⊔ zpowers g0) := by
-    refine hFU.elem.sup_of_commute (isElemAbelian_zpowers h1.g0_sq) ?_
+    refine hFU.elem.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h1.g0_sq) ?_
     intro a ha b hb
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     exact (Commute.zpow_right (show Commute a g0 from hcommg0 a ha) n).eq
@@ -146,7 +83,7 @@ theorem y7n_c1_J1 (h : NtTwo t g P U S F M) (h1 : NtOne t g U S U0 P0 g0) :
     apply le_antisymm _ bot_le
     intro x hx
     rw [Subgroup.mem_bot]
-    rcases mem_zpowers_eq_one_or_self h1.g0_sq hx.2 with hx1 | hxg0
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq h1.g0_sq hx.2 with hx1 | hxg0
     · exact hx1
     · exact absurd (show g0 ∈ U from hxg0 ▸ hFU_le_U hx.1) h1.g0_notin
   have hnorm : zpowers g0 ≤ Subgroup.normalizer (centEl U g : Set G) := by
@@ -162,7 +99,7 @@ theorem y7n_c1_U0_rank (h : NtTwo t g P U S F M) (h1 : NtOne t g U S U0 P0 g0)
     Nat.card E ≤ 16 ∧ (Nat.card E = 16 → E = centEl U g ⊔ zpowers g0) := by
   obtain ⟨e⟩ := h1.iso
   have hJ1 := y7n_c1_J1 h h1
-  obtain ⟨E', hE'_le, hE'_card, hE'_iff, hE'_fwd, _⟩ := transport_rank' e hE
+  obtain ⟨E', hE'_le, hE'_card, hE'_iff, hE'_fwd, _⟩ := transport_rank e hE
   have hE'_el : IsElemAbelian 2 E' := hE'_iff.mpr hel
   have hcard : Nat.card E ≤ 16 := by
     rw [← hE'_card]
@@ -171,7 +108,7 @@ theorem y7n_c1_U0_rank (h : NtTwo t g P U S F M) (h1 : NtOne t g U S U0 P0 g0)
   have hJ1le : centEl U g ⊔ zpowers g0 ≤ U0 := hJ1.1
   have hJ1el : IsElemAbelian 2 (centEl U g ⊔ zpowers g0) := hJ1.2.1
   have hJ1card : Nat.card ↥(centEl U g ⊔ zpowers g0) = 16 := hJ1.2.2
-  obtain ⟨J1', hJ1'_le, hJ1'_card, hJ1'_iff, _, hJ1'_bwd⟩ := transport_rank' e hJ1le
+  obtain ⟨J1', hJ1'_le, hJ1'_card, hJ1'_iff, _, hJ1'_bwd⟩ := transport_rank e hJ1le
   have hJ1'_el : IsElemAbelian 2 J1' := hJ1'_iff.mpr hJ1el
   have hE'_eq : E' = F ⊔ zpowers g :=
     h.more.uniq16 E' hE'_le hE'_el (by rw [hE'_card, h16])

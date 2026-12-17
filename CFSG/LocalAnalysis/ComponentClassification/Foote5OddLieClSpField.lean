@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClSp
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLiePSLRed
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpField
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -23,10 +26,6 @@ open scoped commutatorElement MatrixGroups
 variable {r : ℕ} {K : Type} [Field K] [Finite K]
   {R : Subgroup (MulAut (StatedProj (StatedSp r K)))}
 
-theorem odd_orderOf_of_mem {G : Type*} [Group G] {H : Subgroup G} (hH : Odd (Nat.card H))
-    {y : G} (hy : y ∈ H) : Odd (orderOf y) :=
-  hH.of_dvd_nat (Subgroup.orderOf_dvd_natCard H hy)
-
 theorem eq_one_field (hK : ringChar K ≠ 2) (hr : 2 ≤ r)
     (hinj : Function.Injective
       (MulAut.conj : StatedProj (StatedSp r K) →* MulAut (StatedProj (StatedSp r K))))
@@ -39,7 +38,7 @@ theorem eq_one_field (hK : ringChar K ≠ 2) (hr : 2 ≤ r)
   have : Fact p.Prime := ⟨CharP.char_is_prime K p⟩
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
   have i₀ : Fin r := ⟨0, by omega⟩
-  have hodd := odd_orderOf_of_mem hRodd hy
+  have hodd := ABGTheoremB.odd_orderOf_of_mem hRodd hy
   obtain ⟨D, τ, rfl⟩ := CatalogueBSymplecticRepresentation.automorphism_standard hK hr y
   have hq := isQuasisimple_spFixed hK hr σ (r := r)
   have hfix : ∀ g ∈ spFixed r σ,
@@ -48,7 +47,7 @@ theorem eq_one_field (hK : ringChar K ≠ 2) (hr : 2 ≤ r)
       (Q := spFixed r σ) (fun _ h => h)
       (fun f hf q hq => mul_mem (mul_mem (show f ∈ spFixed r σ from hf) hq)
         (inv_mem (show f ∈ spFixed r σ from hf))) hq hy hg
-  have hperf := commutator_eq_self_of_isQuasisimple hq
+  have hperf := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hq
   have hex := fun {g : StatedSp r K} (hg : g ∈ spFixed r σ) => semilinear_eq_of_fix hperf hfix hg
   set M : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K :=
     ((D : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) with hM
@@ -179,7 +178,7 @@ theorem commute_field {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
   refine commute_of_congr (conjAut r K H)⁻¹ (fun R' hR'odd hR'i hR'c => ?_) hRodd hRi hRc
   have hcg : MulAut.congr (conjAut r K H)⁻¹ (conjAut r K A * fieldAut r K σ) =
       fieldAut r K σ' := by
-    rw [congr_eq_conj, hht]
+    rw [congr_self_eq, hht]
     group
   rw [hcg] at hR'i hR'c
   intro r₁ h₁ r₂ h₂

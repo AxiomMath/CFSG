@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureLinear
 public import CFSG.Quasithin.Vol2.Ch9Sec3Cart
 public import CFSG.Quasithin.Vol2.Ch9Sec3Field
 public import CFSG.Quasithin.Vol2.Ch9Sec3LSide
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -17,11 +21,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Quasithin.H Matrix
 namespace Om4Pt
 
 variable {K : Type} [Field K]
-
-theorem eq_of_pow_two_pow_eq [CharP K 2] {x y : K} {k : ℕ} (h : x ^ 2 ^ k = y ^ 2 ^ k) :
-    x = y := by
-  have h1 : (x - y) ^ 2 ^ k = 0 := by rw [sub_pow_char_pow, h, sub_self]
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by positivity) |>.mp h1)
 
 theorem eq_one_of_commute_diag [CharP K 2] [Fintype K] (hK4 : Fintype.card K = 4)
     {A B : GL (Fin 2) K} {τ : K ≃+* K} (hA : Om4.IsUT A) (hB : Om4.IsUT B) {a : Kˣ}
@@ -160,15 +159,6 @@ end Om4Pt
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ}
 
-theorem L34.mem_normalizer_sup_of_mem {A B : Subgroup G} {b : G}
-    (hA : b ∈ Subgroup.normalizer (A : Set G)) (hB : b ∈ Subgroup.normalizer (B : Set G)) :
-    b ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  refine L34.mem_normalizer_of_forall fun v hv => ?_
-  have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj b).toMonoidHom := sup_le
-    (fun x hx => Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hA x).mp hx))
-    (fun x hx => Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hB x).mp hx))
-  exact hle hv
-
 namespace Setup
 
 namespace IsCoord
@@ -238,9 +228,9 @@ theorem inf_le_of_l34 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     have h1 : b ∈ Subgroup.normalizer ((T ⊓ fsuL0 T L : Subgroup G) : Set G) := (hD.1 hbD).2
     have h3 : b ∈ Subgroup.normalizer (Q : Set G) :=
       S.L0T_le_normalizer_Q (Subgroup.mem_sup_left (hDL hbD))
-    exact L34.mem_normalizer_sup_of_mem h1 h3
+    exact mem_normalizer_sup_of h1 h3
   have hBY : B ≤ Subgroup.normalizer (Y : Set G) := fun b hb =>
-    L34.mem_normalizer_sup_of_mem (hBTK hb) (hBR hb)
+    mem_normalizer_sup_of (hBTK hb) (hBR hb)
   have hYL : Y ≤ Subgroup.normalizer (L : Set G) := by
     refine sup_le hStab (sup_le ?_ ?_)
     · rintro x ⟨-, hxL0⟩
@@ -344,9 +334,9 @@ theorem normalizer_of_l34
       exact le_bot_iff.mp (h0 ▸ (S.fsuV_le_Q.trans le_sup_right))
     have hDTR : D ⊔ T ≤ Subgroup.normalizer (R : Set G) := by
       refine sup_le (fun d hd => ?_) (fun t ht => ?_)
-      · exact L34.mem_normalizer_sup_of_mem (hD.1 hd).2
+      · exact mem_normalizer_sup_of (hD.1 hd).2
           (S.L0T_le_normalizer_Q (Subgroup.mem_sup_left (hDL hd)))
-      · exact L34.mem_normalizer_sup_of_mem (Subgroup.inf_normalizer_le_normalizer_inf
+      · exact mem_normalizer_sup_of (Subgroup.inf_normalizer_le_normalizer_inf
           ⟨Subgroup.le_normalizer ht, Setup.T_le_normalizer_L0 ht⟩)
           (S.L0T_le_normalizer_Q (Subgroup.mem_sup_right ht))
     have hM₀ : InH T (D ⊔ T) := by
@@ -364,7 +354,7 @@ theorem normalizer_of_l34
       refine le_antisymm ?_ ?_
       · rw [hHK]
         exact S1567.oTwoUpper_sup_le hTK hT2
-      · exact perfect_le_oTwoUpper hKH (Subgroup.isPerfect_iff.mpr (perfect_of_mem_cComp hKc))
+      · exact B1Red.perfect_le_oTwoUpper' hKH (Subgroup.isPerfect_iff.mpr (perfect_of_mem_cComp hKc))
     have hTHs : IsSylowTwoOf T H :=
       CFSG.Quasithin.isSylowTwoOf_of_quasithinIsSylowTwo hfsu.sylow hTH
     have hHKn : H ≤ Subgroup.normalizer (K : Set G) := by
@@ -377,7 +367,7 @@ theorem normalizer_of_l34
       rw [hO2]
       refine ⟨le_sup_right, hR2, ?_⟩
       have hRK : R ≤ Subgroup.normalizer (K : Set G) := hRT.trans hTK
-      have hcard := CFSG.ShultStronglyClosedTI.LinearChain.card_sup_mul_card_inf_of_le_normalizer
+      have hcard := GroupTheory.card_sup_mul_card_inf_of_normalizes
         hRK
       rw [hKR] at hcard
       have h1 := Subgroup.relIndex_mul_card (H := R) (K := K ⊔ R)
@@ -401,7 +391,7 @@ theorem normalizer_of_l34
       hfsu.sylow hM₀ hH.1 hu hR1 hRT hRS hDTR
     have hloc : IsTwoLocal (Subgroup.normalizer (R₀ : Set G)) :=
       ⟨R₀, hR₀1, hR2.to_le hR₀R, rfl⟩
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hU := S.isUniqueM_normalizer_of_l34 hM hM23 h312 h37c h37 h38 h39 hE22 h331 hH hn1 hHK
       hKc hTK hJ hKL
     have hHM' : H ≤ M' := (le_sup_right.trans hR₀N).trans hle

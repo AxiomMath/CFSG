@@ -202,7 +202,7 @@ theorem statedClassicalModel_typeD (r : ℕ) (q : PrimePower) (hv : (LieTypeInde
   have hr : 4 ≤ r := (LieTypeIndex.inStandardRange_iff _).mp ((LieTypeIndex.valid_iff _).mp hv).1
   refine ⟨⟨q.prime_p, q.exponent_pos, hr⟩,
     ↥(ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩), inferInstance,
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _, ?_,
+    ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _, ?_,
     ⟨e.trans (Carrier.SpinD.typeDGroupEquivStatedProj_of_valid r q hv)⟩⟩
   rw [ValidLieTypeIndex.card_fixedField]
   simp [ValidLieTypeIndex.fieldOrder]

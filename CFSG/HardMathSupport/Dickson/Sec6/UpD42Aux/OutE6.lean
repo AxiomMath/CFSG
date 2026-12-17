@@ -6,6 +6,9 @@ public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.OutE6
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagMarkingE6
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.E6Aux.Field
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.LayerMore
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,21 +19,6 @@ open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley (rootDiagUnit root_d
 
 section Bridge
 
-
-theorem hom_ext_adjointGroup {τ : Tag} {K : Type} [Field K] {M : Type*} [Monoid M]
-    {f g : ↥(adjointGroup τ K) →* M}
-    (hx : ∀ i c, f (xElement i c) = g (xElement i c))
-    (hy : ∀ i c, f (yElement i c) = g (yElement i c)) : f = g := by
-  have hcl : Subgroup.closure (((↑) : adjointGroup τ K → ModGL τ K) ⁻¹'
-      {g | ∃ (i : Fin τ.rank) (c : K), (g : Module.End K (RootModule τ K)) = xOp τ K i c ∨
-        (g : Module.End K (RootModule τ K)) = yOp τ K i c}) = ⊤ :=
-    Subgroup.closure_closure_coe_preimage
-  refine MonoidHom.eq_of_eqOn_dense hcl ?_
-  rintro u ⟨i, c, h | h⟩
-  · rw [show u = xElement i c from Subtype.ext (Units.ext h)]
-    exact hx i c
-  · rw [show u = yElement i c from Subtype.ext (Units.ext h)]
-    exact hy i c
 
 theorem coe_rootDiagAut_transport {τ : Tag} {K : Type} [Field K]
     (T : ↥(adjointGroup τ K) ≃* ↥(LargeEvenChevGroup τ.cartan K))
@@ -49,7 +37,7 @@ theorem coe_rootDiagAut_transport {τ : Tag} {K : Type} [Field K]
     (MulAut.conj (TableB.diagHom τ.cartan K a)).toMonoidHom.comp
       ((LargeEvenChevGroup τ.cartan K).subtype.comp T.toMonoidHom)
   have hF : F₁ = F₂ := by
-    refine hom_ext_adjointGroup (fun i c => ?_) (fun i c => ?_)
+    refine LieType.Ree.adjointGroup_hom_ext (fun i c => ?_) (fun i c => ?_)
     · have h1 : rootDiagAut τ K a (xElement i c) = xElement i ((a i : K) * c) :=
         Subtype.ext ((root_diagonal_conjugation τ K a).1 i c)
       show ((T (rootDiagAut τ K a (xElement i c)) : LargeEvenChevGL τ.cartan K)) =
@@ -123,7 +111,7 @@ theorem rawMarking_of_mem_e6Inndiag {S : Type} [Group S] (hZS : Subgroup.center 
         LargeEvenInduces θ' (fun a b => b = α a) β := by
   obtain ⟨T, hTx, hTy⟩ := InnerDiagE6.exists_largeEvenChevEquiv Tag.E6 (K := K)
   have hZ : Subgroup.center ↥(LargeEvenChevGroup Tag.E6.cartan K) = ⊥ :=
-    InnerDiagE6.center_eq_bot_of_mulEquiv (θ.trans T) hZS
+    center_eq_bot_congr (θ.trans T) hZS
   let ε := T.trans (centerQuotEquivOfBot hZ).symm
   let θ' : S ⧸ Subgroup.center S ≃* LargeEvenCenterQuot (LargeEvenChevGroup Tag.E6.cartan K) :=
     ((QuotientGroup.quotientMulEquivOfEq hZS).trans QuotientGroup.quotientBot).trans (θ.trans ε)
@@ -172,11 +160,11 @@ theorem upD42Chev2Out_e6 : UpD42Chev2Out (fun d => match d with | .E6 _ => True 
       · exact hE.2
       · exact absurd ht' (by decide)
       · exact absurd ht' (by decide)
-    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := I923.exists_equiv_adjointGroup_of_untwisted hU
+    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
     rw [hq2] at hFcard
     have hβ3 : MulAut.congr θ α ^ 3 = 1 := by rw [← map_pow, hp.1, map_one]
     by_cases hdiag : MulAut.congr θ α ∈ CFSG.HardMathSupport.Timmesfeld.CrossChar.e6Inndiag F
-    · have hZS : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup_noncomm hnab
+    · have hZS : Subgroup.center S = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
       obtain ⟨K, hK, hD⟩ := exists_D41_component_of_upD42Pumpup hs hnab ⟨.E6 q, hv⟩ rfl
         (by simpa using (show (3 : ℕ) ≠ q.p by omega)) ⟨e⟩ hp
       obtain ⟨n, hn⟩ : ∃ n, q.exponent = n := ⟨_, rfl⟩
@@ -217,7 +205,7 @@ theorem upD42Chev2Out_e6 : UpD42Chev2Out (fun d => match d with | .E6 _ => True 
           simp [MulAut.congr_apply]
         rwa [h2] at h1
       exact hpump.false_of_entrywise σ (t := .E6) (by decide) (n := 0)
-        (Or.inr (Or.inl ⟨rfl, by decide, hM⟩)) hsimp (I923.exists_noncomm_of_center_bot hZ)
+        (Or.inr (Or.inl ⟨rfl, by decide, hM⟩)) hsimp (exists_ne_comm_of_center_eq_bot hZ)
   | _ => exact hF.elim
 
 end CFSG.HardMathSupport.Dickson.Sec6

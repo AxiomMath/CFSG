@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotUniqueLinear
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotGlobalClass
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSetup
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotParamMain
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -48,7 +49,7 @@ theorem false_of_omegaPlus_high_of_linear {m : ℕ} (hcat : OmegaCatalogueClause
     (e : L ≃* matrixProjectiveDerived (coordinateQuadPlus (m + 1) K)) {t : G}
     (ht : orderOf t = 2) (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t) :
     False := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hcat' : OmegaCatalogueClausesAt (m + 1 - 1) := hcat
   have hnn := not_normal_neighbour_pairTorus_of_residualInput hres hset hKc hq (by omega) e ht hKt
   have h8 : ∀ k : Fin (m + 1), OmegaHR8FieldAt t m f .POmegaPlus

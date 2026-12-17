@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4OutFrame
 import CFSG.GH74.Generic.BProg.B2.GenLocU4ExtFrame
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4OutNF
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -112,12 +114,10 @@ theorem exists_frame_diag2 [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.c
 
 
 
-theorem one_ne_neg_one (h2 : (2 : K) ≠ 0) : (1 : K) ≠ -1 := fun h => h2 (by linear_combination h)
-
 theorem tpair_inj (h2 : (2 : K) ≠ 0) (k k' : Fin 4)
     (h1 : (![1, 1, -1, -1] : Fin 4 → K) k = (![1, 1, -1, -1] : Fin 4 → K) k')
     (h3 : (![1, -1, 1, -1] : Fin 4 → K) k = (![1, -1, 1, -1] : Fin 4 → K) k') : k = k' := by
-  have hne : (1 : K) ≠ -1 := one_ne_neg_one h2
+  have hne : (1 : K) ≠ -1 := one_ne_neg_one_of_two h2
   have hne' : (-1 : K) ≠ 1 := fun h => hne h.symm
   fin_cases k <;> fin_cases k' <;> simp_all
 
@@ -322,18 +322,6 @@ theorem exists_B_diag (h : UnitaryFieldData p f K) {y z B P : Matrix (Fin 4) (Fi
   · subst hij; simp
   · rw [Matrix.diagonal_apply_ne _ hij]; exact hoff i j hij
 
-
-theorem diag_comm (d σ : Fin 4 → K) :
-    Matrix.diagonal σ * Matrix.diagonal d = Matrix.diagonal d * Matrix.diagonal σ := by
-  rw [Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
-  congr 1
-  funext i
-  exact mul_comm _ _
-
-theorem prod_sign {t : Fin 4 → K} (ht : ∀ i, t i = 1 ∨ t i = -1) :
-    t 0 * t 1 * t 2 * t 3 = 1 ∨ t 0 * t 1 * t 2 * t 3 = -1 := by
-  rcases ht 0 with h0 | h0 <;> rcases ht 1 with h1 | h1 <;> rcases ht 2 with h2 | h2 <;>
-    rcases ht 3 with h3 | h3 <;> simp [h0, h1, h2, h3]
 
 theorem beta_norm (h : UnitaryFieldData p f K) {B P : Matrix (Fin 4) (Fin 4) K} {β : Fin 4 → K}
     (hB : cT h B * B = 1) (hP : cT h P * P = 1) (hBP : B * P.map h.bar = P * Matrix.diagonal β)

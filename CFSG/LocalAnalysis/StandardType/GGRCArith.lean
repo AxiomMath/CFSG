@@ -18,6 +18,7 @@ public import Mathlib.Tactic.NormNum.Ordinal
 public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -38,13 +39,6 @@ private lemma l05nK3b_lin (m : ℕ) (hm : 9 ≤ m) : 2 * (m + 1) ≤ 3 ^ (m - 1)
   have h1 : m - 9 + 10 = m + 1 := by omega
   have h2 : m - 9 + 8 = m - 1 := by omega
   rwa [h1, h2] at h
-
-private lemma l05nK3b_tri (m : ℕ) : m + m * (m - 1) / 2 = (m + 1) * m / 2 := by
-  have h1 : m * (m - 1) / 2 = m.choose 2 := (Nat.choose_two_right m).symm
-  have h2 : (m + 1) * m / 2 = (m + 1).choose 2 := by
-    rw [Nat.choose_two_right (m + 1)]
-    simp
-  rw [h1, h2, Nat.choose_succ_succ m 1, Nat.choose_one_right m]
 
 private lemma l05nK3b_nine {p W : ℕ} (hp3 : 3 ≤ p) (hW : 8 * (6 * W) < 3 ^ 26) :
     8 * (p ^ 9 * ((p - 1) * 6 * W)) < p ^ 36 := by
@@ -96,7 +90,7 @@ private lemma l05nK3b_key {p n : ℕ} (hp3 : 3 ≤ p) (hn : 9 ≤ n) :
             Nat.mul_le_mul_right _ hbound
       _ < p ^ m * p ^ (m * (m - 1) / 2) := mul_lt_mul_of_pos_left ih (pow_pos hp0 m)
       _ = p ^ (m + m * (m - 1) / 2) := by rw [← pow_add]
-      _ = p ^ ((m + 1) * m / 2) := by rw [l05nK3b_tri m]
+      _ = p ^ ((m + 1) * m / 2) := by rw [ggQ2s08_tri m]
 
 theorem ggRC_arith {p n W : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : 9 ≤ n)
     (hW : W ≤ 2 ^ n * n.factorial ∨ (n = 9 ∧ W = 696729600)) :

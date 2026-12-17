@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.HSU3Beta
 public import CFSG.ClassicalGroups.UnitaryFlag.OrderSylow
 public import CFSG.Quasithin.Background.HTriSp4
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -19,8 +21,6 @@ section Witt
 
 variable {K : Type} [Field K] [CharP K 2]
 
-theorem two_eq_zero' : (2 : K) = 0 := CharTwo.two_eq_zero
-
 @[expose] def wittMat : Matrix (Fin 3) (Fin 3) K := !![1, 1, 1; 1, 1, 0; 0, 1, 1]
 
 @[expose] def wittInv : Matrix (Fin 3) (Fin 3) K := !![1, 0, 1; 1, 1, 1; 1, 1, 0]
@@ -28,7 +28,7 @@ theorem two_eq_zero' : (2 : K) = 0 := CharTwo.two_eq_zero
 @[expose] def antiJ : Matrix (Fin 3) (Fin 3) K := !![0, 0, 1; 0, 1, 0; 1, 0, 0]
 
 theorem wittMat_mul_wittInv : (wittMat : Matrix (Fin 3) (Fin 3) K) * wittInv = 1 := by
-  have h2 := (two_eq_zero' : (2 : K) = 0)
+  have h2 := (RankThree.GF2n.Smith81.seg_two : (2 : K) = 0)
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [wittMat, wittInv, Matrix.mul_apply, Fin.sum_univ_three] <;>
@@ -38,7 +38,7 @@ theorem wittInv_mul_wittMat : (wittInv : Matrix (Fin 3) (Fin 3) K) * wittMat = 1
   mul_eq_one_comm.mp wittMat_mul_wittInv
 
 theorem wittMat_gram : (wittMat : Matrix (Fin 3) (Fin 3) K)ᵀ * wittMat = antiJ := by
-  have h2 := (two_eq_zero' : (2 : K) = 0)
+  have h2 := (RankThree.GF2n.Smith81.seg_two : (2 : K) = 0)
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [wittMat, antiJ, Matrix.mul_apply, Fin.sum_univ_three] <;>
@@ -232,7 +232,7 @@ theorem coe_uJGL (a b : K) :
 
 theorem isUnitaryJ_uJMat (hK : Nat.card K = (2 ^ n) ^ 2) {a b : K}
     (hab : traceHom n b = a * bar n a) : IsUnitaryJ n (uJMat n a b) := by
-  have h2 := (two_eq_zero' : (2 : K) = 0)
+  have h2 := (RankThree.GF2n.Smith81.seg_two : (2 : K) = 0)
   have hbb := bar_bar (n := n) hK a
   rw [traceHom_apply] at hab
   unfold IsUnitaryJ

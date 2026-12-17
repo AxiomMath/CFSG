@@ -108,7 +108,7 @@ theorem IsFundSpin.conj {R : Subgroup (spinGroup (quadPlus 4 F))}
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr (map_spinAction _ g)
   have := IsFundamental.conj hθ h
   unfold IsFundSpin
-  rw [conjSub, CFSG.ClassicalInvolution.ModelFacts.map_conj_map]
+  rw [conjSub, k330c_map_conj_map]
   exact this
 
 theorem d4Node_mem (k : Fin 4) :
@@ -125,8 +125,8 @@ theorem HasLinearPartner.conj {R R' : Subgroup (spinGroup (quadPlus 4 F))}
     HasLinearPartner F (conjSub g R) (conjSub g R') := by
   obtain ⟨R'', hR'', ⟨W₁, h₁⟩, ⟨W₂, h₂⟩⟩ := h
   exact ⟨conjSub g R'', conjSub_mem_fundamentalSubgroups hR'' g,
-    ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj h₁ g⟩,
-    ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj h₂ g⟩⟩
+    ⟨_, StandardType.ggLinearBlockPair_map_conj h₁ g⟩,
+    ⟨_, StandardType.ggLinearBlockPair_map_conj h₂ g⟩⟩
 
 theorem eq_of_map_eq_fund
     (hperf : ∀ R ∈ fundamentalSubgroups .POmegaPlus (plusDatum 4 F (by norm_num)), ⁅R, R⁆ = R)

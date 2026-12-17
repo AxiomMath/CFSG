@@ -17,6 +17,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -32,21 +34,13 @@ theorem s0_le_q2 : s0 ≤ q2 := inf_le_right
 
 theorem s0_le_alt : s0 ≤ alternatingGroup (Fin 6) := s0_le_q1.trans q1_le_alt
 
-theorem exists_not_mem_q1 :
-    ∃ y : Perm (Fin 6), y ∈ alternatingGroup (Fin 6) ∧ y ∉ q1 :=
-  Certificates.certificate8065.1
-
-theorem exists_not_mem_q2 :
-    ∃ y : Perm (Fin 6), y ∈ alternatingGroup (Fin 6) ∧ y ∉ q2 :=
-  Certificates.certificate8065.2.1
-
 theorem exists_conj_s0
     {S : Subgroup (Perm (Fin 6))} (hS : S ≤ alternatingGroup (Fin 6))
     (hcard : Nat.card S = 8) :
     ∃ h ∈ alternatingGroup (Fin 6), S = s0.map (MulAut.conj h).toMonoidHom := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set A := alternatingGroup (Fin 6) with hA
-  have hcardA : Nat.card ↥A = 360 := card_alt_six'
+  have hcardA : Nat.card ↥A = 360 := ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hSyl : ∀ T : Subgroup (Perm (Fin 6)), T ≤ A → Nat.card T = 8 →
       ∃ P : Sylow 2 ↥A, (P : Subgroup ↥A) = T.subgroupOf A := by
     intro T hT hTc
@@ -62,7 +56,7 @@ theorem exists_conj_s0
       norm_num
     exact ⟨hp.toSylow hi, rfl⟩
   obtain ⟨P₁, hP₁⟩ := hSyl S hS hcard
-  obtain ⟨P₂, hP₂⟩ := hSyl s0 s0_le_alt card_s0
+  obtain ⟨P₂, hP₂⟩ := hSyl s0 s0_le_alt CertificateChecks.Batch8066.card_s0_2
   obtain ⟨h, hh⟩ := MulAction.exists_smul_eq ↥A P₂ P₁
   refine ⟨(h : Perm (Fin 6)), h.2, ?_⟩
   ext x
@@ -112,7 +106,7 @@ theorem exists_two_parabolics_alt6
   refine ⟨q1.map (MulAut.conj h).toMonoidHom, q2.map (MulAut.conj h).toMonoidHom, hle _ q1_le_alt,
     hle _ q2_le_alt, ?_, ?_, ?_, Subgroup.map_mono s0_le_q1, Subgroup.map_mono s0_le_q2, ?_⟩
   · intro hq
-    obtain ⟨y, hyA, hy⟩ := exists_not_mem_q1
+    obtain ⟨y, hyA, hy⟩ := CertificateChecks.Batch8065.exists_not_mem_q1_0
     have : h * y * h⁻¹ ∈ q1.map (MulAut.conj h).toMonoidHom := by
       rw [hq, ← hmapA]
       exact ⟨y, hyA, by simp [MulAut.conj_apply]⟩
@@ -123,7 +117,7 @@ theorem exists_two_parabolics_alt6
       simpa [MulAut.conj_apply, mul_assoc] using this
     rwa [← this]
   · intro hq
-    obtain ⟨y, hyA, hy⟩ := exists_not_mem_q2
+    obtain ⟨y, hyA, hy⟩ := CertificateChecks.Batch8065.exists_not_mem_q2_1
     have : h * y * h⁻¹ ∈ q2.map (MulAut.conj h).toMonoidHom := by
       rw [hq, ← hmapA]
       exact ⟨y, hyA, by simp [MulAut.conj_apply]⟩
@@ -146,7 +140,7 @@ theorem exists_two_parabolics_alt6
         simpa [MulAut.conj_apply, mul_assoc] using this
       rw [← this]
       exact (mem_s0 y).1 hy
-    obtain ⟨hf1, hf2⟩ := fix_of_normalizes_s0 (h⁻¹ * g * h) hg'
+    obtain ⟨hf1, hf2⟩ := CertificateChecks.Batch8066.fix_of_normalizes_s0_4 (h⁻¹ * g * h) hg'
     constructor
     · rintro _ ⟨y, hy, rfl⟩
       refine ⟨h⁻¹ * g * h * y * (h⁻¹ * g * h)⁻¹, (mem_q1 _).2 (hf1 y ((mem_q1 y).1 hy)), ?_⟩
@@ -163,7 +157,7 @@ theorem card_sylow_alt6
     (S : Sylow 2 ↥(alternatingGroup (Fin 6))) :
     Nat.card ((S : Subgroup ↥(alternatingGroup (Fin 6))).map (alternatingGroup (Fin 6)).subtype) = 8 := by
   rw [Subgroup.card_map_of_injective (alternatingGroup (Fin 6)).subtype_injective,
-    Sylow.card_eq_multiplicity, card_alt_six', Nat.factorization_def _ Nat.prime_two,
+    Sylow.card_eq_multiplicity, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, Nat.factorization_def _ Nat.prime_two,
     ← Nat.padicValNat_def]
   exact Certificates.certificate8065.2.2
 

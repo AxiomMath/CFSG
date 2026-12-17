@@ -4,6 +4,8 @@ module
 public import Certificates.Kernel.HN1408.M11Glue
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.M11Spec2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.TableISpec
+import CFSG.Init.Prelude
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.CheckSpec
 
 public section
 
@@ -25,26 +27,23 @@ theorem repC_pc {X Y : Nat} {g h : Equiv.Perm (Fin 1408)} (hX : RepC X g) (hY : 
   rw [e, ← compT_unpack hX.1 hY.1]
   exact Rep.compT hX.2 hY.2
 
-theorem repWM {w : List Nat} (hw : lettersOK w = true) : Rep 1408 (tabW w) (elemW w) :=
-  rep_elemW_of_gensOK gensOK_true (wordOK_of hw)
-
 theorem repC_word {w : List Nat} (hw : lettersOK w = true) : RepC (WK w) (elemW w) := by
   refine ⟨(tabW_eq hw).2, ?_⟩
   rw [← (tabW_eq hw).1]
-  exact repWM hw
+  exact repW hw
 
 theorem repC_pt {X x : Nat} {g : Equiv.Perm (Fin 1408)} (hX : RepC X g) (hx : x < 1408) :
     pt X x = (g ⟨x, hx⟩).val := by
   rw [← ap_eq hX.1 hx, hX.2 x hx, idx_of_lt g hx, Equiv.Perm.smul_def]
 
 theorem eq_of_repC {X : Nat} {g h : Equiv.Perm (Fin 1408)} (hg : RepC X g) (hh : RepC X h) :
-    g = h := CFSG.Sporadic.Schreier.rep_unique hg.2 hh.2
+    g = h := EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hg.2 hh.2
 
 theorem hry : RepC (WK y0Word) (elemW y0Word) := repC_word (by decide)
 
 theorem orderOf_y : orderOf (elemW y0Word) = 11 := by
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
-  exact orderOf_eq_of_primeOrderOK (repWM (by decide)) mkY
+  exact orderOf_eq_of_primeOrderOK (repW (by decide)) mkY
 
 theorem repC_yp {k : Nat} (hk : k ≤ 11) : RepC (MYP k) (elemW y0Word ^ k) := by
   have e : MYP k = ppK (WK y0Word) k := Nat.eq_of_beq_eq_true (allN_spec kYP k (by omega))
@@ -63,7 +62,7 @@ theorem lettersOK_gen {j : Nat} (hj : j < 7) : lettersOK [j + 1] = true := by
 
 theorem gen_inv {j : Nat} (hj : j < 7) : (elemW [j + 1])⁻¹ = elemW [j + 1] := by
   have hG := repC_word (lettersOK_gen hj)
-  have e : pc (WK [j + 1]) (WK [j + 1]) = idK := Nat.eq_of_beq_eq_true (allN_spec kG j hj)
+  have e : pc (WK [j + 1]) (WK [j + 1]) = idK := Nat.eq_of_beq_eq_true (allN_spec CFSG.KD.HN1408.gensInvo j hj)
   have h2 : RepC idK 1 := ⟨cId, by rw [← idT_eq]; exact Rep.idT (by norm_num)⟩
   have h1 := repC_pc hG hG
   rw [e] at h1
@@ -98,7 +97,7 @@ theorem y0_mem : elemW y0Word ∈ m11K := subset_closure ⟨y0Word, by simp, rfl
 theorem fixB_spec {X e : Nat} : ∀ {B : List Nat}, fixB X e B = true → ∀ b ∈ B, iterN (pt X) e b = b
   | [], _, _, hb => absurd hb List.not_mem_nil
   | b :: B, h, c, hc => by
-    obtain ⟨h1, h2⟩ := mkA (a := Nat.beq (iterN (pt X) e b) b) (b := fixB X e B) h
+    obtain ⟨h1, h2⟩ := SporSch.Pf.band_t (a := Nat.beq (iterN (pt X) e b) b) (b := fixB X e B) h
     rcases List.mem_cons.1 hc with rfl | hc
     · exact Nat.eq_of_beq_eq_true h1
     · exact fixB_spec h2 c hc
@@ -106,7 +105,7 @@ theorem fixB_spec {X e : Nat} : ∀ {B : List Nat}, fixB X e B = true → ∀ b 
 theorem movB_spec {X : Nat} : ∀ {B : List Nat}, movB X B = true → ∃ b ∈ B, pt X b ≠ b
   | [], h => absurd h Bool.false_ne_true
   | b :: B, h => by
-    rcases mkIf (c := Nat.beq (pt X b) b) (a := movB X B) (b := true) h with ⟨-, h⟩ | ⟨hb, -⟩
+    rcases bIf_cases (c := Nat.beq (pt X b) b) (t := movB X B) (e := true) h with ⟨-, h⟩ | ⟨hb, -⟩
     · obtain ⟨c, hc, hne⟩ := movB_spec h
       exact ⟨c, List.mem_cons_of_mem _ hc, hne⟩
     · exact ⟨b, List.mem_cons_self, Nat.ne_of_beq_eq_false hb⟩
@@ -124,8 +123,8 @@ theorem eq_one_of_base {h : Equiv.Perm (Fin 1408)} (hh : h ∈ m11K)
     (hfix : ∀ b ∈ m11B, ∀ hb : b < 1408, (h ⟨b, hb⟩).val = b) : h = 1 := by
   obtain ⟨k, hk, hX⟩ := repC_MR1 hh
   have hb := slAll (L := 7920) (K := 1) (by rw [cntA]) (fun s hs => bA_all s hs) k hk
-  simp only [strictB_app] at hb
-  rcases mkIf hb with ⟨he, -⟩ | ⟨-, hm⟩
+  simp only [CFSG.KS.Raw.strictB_eq] at hb
+  rcases bIf_cases hb with ⟨he, -⟩ | ⟨-, hm⟩
   · rw [Nat.eq_of_beq_eq_true he] at hX
     exact eq_of_repC hX ⟨cId, by rw [← idT_eq]; exact Rep.idT (by norm_num)⟩
   · obtain ⟨b, hbB, hne⟩ := movB_spec hm
@@ -135,9 +134,9 @@ theorem m11_ord : ∀ g ∈ m11K, TwoHSData.M11Order (orderOf g) := by
   intro g hg
   obtain ⟨k, hk, hX⟩ := repC_MR1 hg
   have ho := slAll (L := 990) (K := 8) (by rw [cntA]) (fun s hs => oA_all s hs) k hk
-  simp only [strictB_app] at ho
+  simp only [CFSG.KS.Raw.strictB_eq] at ho
   unfold ordB at ho
-  obtain ⟨he, hf⟩ := mkA ho
+  obtain ⟨he, hf⟩ := SporSch.Pf.band_t ho
   have hP : RepC (ppK (MR1.T k) (MO k)) (g ^ MO k) := by
     refine ⟨cn_ppK hX.1 _, ?_⟩
     rw [← powT_eq hX.1]
@@ -148,13 +147,13 @@ theorem m11_ord : ∀ g ∈ m11K, TwoHSData.M11Order (orderOf g) := by
   have hid : Rep 1408 (idT 1408) (1 : Equiv.Perm (Fin 1408)) := Rep.idT (by norm_num)
   have hI : Nat.beq (ppK (MR1.T k) (MO k)) idK = true := by
     rw [← tblEq_eq hP.1 cId, ← idT_eq]
-    exact (tblEq_iff_eq hP.2 hid).2 h1
+    exact (Tbl.tblEq_iff_eq hP.2 hid).2 h1
   have he' : MO k = 8 ∨ MO k = 6 ∨ MO k = 5 ∨ MO k = 11 := by
-    rcases mkIf he with ⟨h8, -⟩ | ⟨-, he⟩
+    rcases bIf_cases he with ⟨h8, -⟩ | ⟨-, he⟩
     · exact Or.inl (Nat.eq_of_beq_eq_true h8)
-    rcases mkIf he with ⟨h6, -⟩ | ⟨-, he⟩
+    rcases bIf_cases he with ⟨h6, -⟩ | ⟨-, he⟩
     · exact Or.inr (Or.inl (Nat.eq_of_beq_eq_true h6))
-    rcases mkIf he with ⟨h5, -⟩ | ⟨-, he⟩
+    rcases bIf_cases he with ⟨h5, -⟩ | ⟨-, he⟩
     · exact Or.inr (Or.inr (Or.inl (Nat.eq_of_beq_eq_true h5)))
     · exact Or.inr (Or.inr (Or.inr (Nat.eq_of_beq_eq_true he)))
   exact (ordInS_iff hid hX.2).1 (ordInS_of hX.1 he' hI)
@@ -189,7 +188,7 @@ theorem m11_group :
   · have h2 := mkYV
     rw [(commTT_iff hry' hrv).2 hcon] at h2
     exact absurd h2 (by decide)
-  · exact (tblEq_iff_eq (rep_relTab hry' hrv hiy' hiv' w) hid).1
+  · exact (Tbl.tblEq_iff_eq (rep_relTab hry' hrv hiy' hiv' w) hid).1
       (List.all_eq_true.1 mkRel w hw)
   · apply le_antisymm
     · rw [closure_le]
@@ -246,8 +245,8 @@ theorem m11Prop_conj {g : Equiv.Perm (Fin 1408)} (h : m11Prop g) (k : Nat) :
   have hcK : elemW y0Word ^ k ∈ m11K := pow_mem y0_mem k
   have hcy : Commute (elemW y0Word ^ k) (elemW y0Word) := (Commute.self_pow _ k).symm
   have hn : elemW n1Word * elemW y0Word * (elemW n1Word)⁻¹ = elemW y0Word ^ 7 :=
-    conjEqOK_spec (enumW_gens_words enumA).1 (repWM (by decide))
-      (Rep.powT (by norm_num) (repWM (w := y0Word) (by decide)) 7) mkN1
+    conjEqOK_spec (enumW_gens_words enumA).1 (repW (by decide))
+      (Rep.powT (by norm_num) (repW (w := y0Word) (by decide)) 7) mkN1
   have hnc : elemW n1Word * elemW y0Word ^ k * (elemW n1Word)⁻¹ = (elemW y0Word ^ 7) ^ k := by
     rw [← hn, conj_pow]
   have hnK : elemW n1Word * elemW y0Word ^ k * (elemW n1Word)⁻¹ ∈ m11K := by
@@ -278,9 +277,9 @@ theorem clsK_parts {w : List Nat} {R P S W : Nat → Nat} {n cnt : Nat}
     R 0 = WK w ∧ (∀ i < n, 0 < i → repK R P i = true) ∧ sortK R S n cnt = true ∧
       jAll n R W = true := by
   unfold clsK at h
-  obtain ⟨h1, h2⟩ := mkA h
-  obtain ⟨h3, h4⟩ := mkA h2
-  obtain ⟨h5, h6⟩ := mkA h4
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h2
+  obtain ⟨h5, h6⟩ := SporSch.Pf.band_t h4
   refine ⟨Nat.eq_of_beq_eq_true h1, fun i hi hi0 => ?_, h5, h6⟩
   have h7 := allN_spec h3 i hi
   have e : Nat.beq i 0 = false :=
@@ -292,10 +291,10 @@ theorem repK_parts {R P : Nat → Nat} {i : Nat} (h : repK R P i = true) :
     ∃ p k j, p < i ∧ k < 11 ∧ j < 7 ∧
       R i = pc (pc (WK [j + 1]) (pc (pc (MYP k) (R p)) (MYP (11 - k)))) (WK [j + 1]) := by
   unfold repK at h
-  simp only [strictB_app] at h
-  obtain ⟨a, h⟩ := mkA h
-  obtain ⟨b, h⟩ := mkA h
-  obtain ⟨c, d⟩ := mkA h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c, d⟩ := SporSch.Pf.band_t h
   exact ⟨_, _, _, Nat.blt_eq.mp a, Nat.blt_eq.mp b, Nat.blt_eq.mp c, Nat.eq_of_beq_eq_true d⟩
 
 theorem reps_mem {w : List Nat} (hw : lettersOK w = true) {R P S W : Nat → Nat} {n cnt : Nat}
@@ -361,9 +360,9 @@ theorem class_prop {w : List Nat} (hw : lettersOK w = true) {R P S W : Nat → N
   have hS : ∀ m < cnt, f16 (S m) 0 < n ∧ f16 (S m) 1 < 11 := by
     intro m hm
     have h1 := allN_spec hs m hm
-    simp only [strictB_app] at h1
-    obtain ⟨a, h1⟩ := mkA h1
-    obtain ⟨b, -⟩ := mkA h1
+    simp only [CFSG.KS.Raw.strictB_eq] at h1
+    obtain ⟨a, h1⟩ := SporSch.Pf.band_t h1
+    obtain ⟨b, -⟩ := SporSch.Pf.band_t h1
     exact ⟨Nat.blt_eq.mp a, Nat.blt_eq.mp b⟩
   obtain ⟨e, he⟩ : ∃ e : Nat → Equiv.Perm (Fin 1408), ∀ m, e m =
       elemW y0Word ^ f16 (S m) 1 * r (f16 (S m) 0) * (elemW y0Word ^ f16 (S m) 1)⁻¹ :=
@@ -375,9 +374,9 @@ theorem class_prop {w : List Nat} (hw : lettersOK w = true) {R P S W : Nat → N
   have hsucc : ∀ m, m + 1 < cnt → keyP (e m) < keyP (e (m + 1)) := by
     intro m hm
     have h1 := allN_spec hs m (by omega)
-    simp only [strictB_app] at h1
-    obtain ⟨-, h1⟩ := mkA h1
-    obtain ⟨-, h1⟩ := mkA h1
+    simp only [CFSG.KS.Raw.strictB_eq] at h1
+    obtain ⟨-, h1⟩ := SporSch.Pf.band_t h1
+    obtain ⟨-, h1⟩ := SporSch.Pf.band_t h1
     have e1 : Nat.blt (m + 1) cnt = true := Nat.blt_eq.mpr hm
     rw [e1] at h1
     rw [← hkey m (by omega), ← hkey (m + 1) hm]
@@ -425,7 +424,7 @@ theorem class_prop {w : List Nat} (hw : lettersOK w = true) {R P S W : Nat → N
   refine m11Prop_conj ?_ _
   have hj' := hj
   unfold jAll at hj'
-  simp only [strictB_app] at hj'
+  simp only [CFSG.KS.Raw.strictB_eq] at hj'
   have hi := (hS m hm1).1
   exact m11Prop_of_jK (hr _ hi).2 (allN_spec hj' _ hi)
 
@@ -453,8 +452,8 @@ theorem m11_facts :
   have hg := (enumW_gens_words enumA).1
   obtain ⟨-, hL0⟩ := enumW_spec enumA
   have hn : elemW n1Word * elemW y0Word * (elemW n1Word)⁻¹ = elemW y0Word ^ 7 :=
-    conjEqOK_spec hg (repWM (by decide))
-      (Rep.powT (by norm_num) (repWM (w := y0Word) (by decide)) 7) mkN1
+    conjEqOK_spec hg (repW (by decide))
+      (Rep.powT (by norm_num) (repW (w := y0Word) (by decide)) 7) mkN1
   have hz : elemW classz.rep = elemZ := by
     have e : classz.rep = wordZ := by decide
     rw [e]
@@ -469,3 +468,39 @@ theorem m11_facts :
 end CFSG.KD.HN1408
 
 end
+
+namespace CFSG.KD.HN1408.AK
+
+public theorem comm_of_commP {X Y : Nat} {g h : Equiv.Perm (Fin 1408)} (hX : RepC X g) (hY : RepC Y h)
+    (hc : commP X Y = true) : g * h = h * g := by
+  have h1 := repC_pc hX hY
+  rw [Nat.eq_of_beq_eq_true hc] at h1
+  exact eq_of_repC h1 (repC_pc hY hX)
+
+end CFSG.KD.HN1408.AK
+
+namespace CFSG.KD.HN1408.Cent3
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.MulH
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+set_option maxRecDepth 400000
+
+public theorem repC_of_pt {X : Nat} {g : Equiv.Perm (Fin 1408)} (hX : Cn X)
+    (h : ∀ x (hx : x < 1408), pt X x = (g ⟨x, hx⟩).val) : RepC X g :=
+  ⟨hX, fun x hx => by rw [ap_eq hX hx, h x hx, idx_of_lt g hx, Equiv.Perm.smul_def]⟩
+
+end CFSG.KD.HN1408.Cent3
+
+namespace CFSG.KD.HN1408.Cent3
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.MulH
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+set_option maxRecDepth 400000
+
+public theorem repC_idK : RepC idK 1 := ⟨cId, by rw [← idT_eq]; exact Rep.idT (by norm_num)⟩
+
+end CFSG.KD.HN1408.Cent3

@@ -20,3 +20,14 @@ open CFSG.Assembly
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public theorem pdw_char_add {K : Type} [Field K] {ζ : K} (hζ : IsPrimitiveRoot ζ 3)
+    (x y : ZMod 3) : ggPDChar ζ (x + y) = ggPDChar ζ x * ggPDChar ζ y := by
+  simp only [ggPDChar]
+  rw [ZMod.val_add]
+  rw [← pow_eq_pow_mod (x.val + y.val) hζ.pow_eq_one]
+  exact pow_add ζ x.val y.val
+
+end CFSG.StandardType

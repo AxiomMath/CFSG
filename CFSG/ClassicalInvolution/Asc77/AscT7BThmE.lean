@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7BConst
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,36 +14,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 namespace T7B
 
 variable {G : Type} [Group G]
-
-theorem mem_centralizer_closure_pair {a b c : G} (ha : a * c = c * a) (hb : b * c = c * b) :
-    c ∈ Subgroup.centralizer ((Subgroup.closure ({a, b} : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro e he
-  have hle : Subgroup.closure ({a, b} : Set G) ≤ Subgroup.centralizer ({c} : Set G) := by
-    rw [Subgroup.closure_le]
-    intro x hx
-    rcases hx with rfl | rfl
-    · exact Subgroup.mem_centralizer_singleton_iff.mpr ha
-    · exact Subgroup.mem_centralizer_singleton_iff.mpr hb
-  exact Subgroup.mem_centralizer_singleton_iff.mp (hle he)
-
-theorem eq_one_of_central [IsSimpleGroup G] {c : G} (hnc : ∃ x y : G, x * y ≠ y * x)
-    (hc : ∀ g : G, g * c = c * g) : c = 1 := by
-  by_contra hc1
-  have : (Subgroup.zpowers c).Normal := ⟨fun n hn g => by
-    obtain ⟨k, rfl⟩ := hn
-    have h1 : g * c ^ k = c ^ k * g := (Commute.zpow_right (show Commute g c from hc g) k).eq
-    show g * c ^ k * g⁻¹ ∈ Subgroup.zpowers c
-    rw [h1, mul_inv_cancel_right]
-    exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers c) k⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.zpowers c) with h | h
-  · exact hc1 (Subgroup.zpowers_eq_bot.mp h)
-  · obtain ⟨x, y, hxy⟩ := hnc
-    have hx : x ∈ Subgroup.zpowers c := h ▸ Subgroup.mem_top x
-    have hy : y ∈ Subgroup.zpowers c := h ▸ Subgroup.mem_top y
-    obtain ⟨m, rfl⟩ := hx
-    obtain ⟨n, rfl⟩ := hy
-    exact hxy (Commute.zpow_zpow_self c m n).eq
 
 theorem eq_bot_of_normalizer_eq_top [IsSimpleGroup G] {A : Subgroup G} (hodd : Odd (Nat.card A))
     (hN : Subgroup.normalizer (A : Set G) = ⊤) (hev : 2 ∣ Nat.card G) : A = ⊥ := by
@@ -168,7 +140,7 @@ theorem c22_4_of (hE : ThmEWithSylow p f) (h2 : C22_2 p f) (hsig : C22_4_sigma p
         have hb : c' * z = z * c' :=
           Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hc').2
         exact T7B.centralizer_le_normalizer_alphaOf _
-          (T7B.mem_centralizer_closure_pair ha.symm hb.symm)
+          (mem_centralizer_closure_pair ha.symm hb.symm)
       have h1 : c ∈ Subgroup.normalizer
           (alphaOf (Subgroup.closure ({x * y, z} : Set G)) : Set G) :=
         (sup_le Subgroup.le_normalizer hinf) (hc hcC)
@@ -207,7 +179,7 @@ theorem c22_4_of (hE : ThmEWithSylow p f) (h2 : C22_2 p f) (hsig : C22_4_sigma p
   obtain ⟨V, hV, -⟩ := IsSylow2In.exists_ge (isPGroup_two_bot (G := G)) (bot_le : ⊥ ≤ K)
   obtain ⟨x, -, y, -, hxy⟩ :=
     (hΩ.isQuatSub_of_mem_RSet hp (mem_RSet_of_isSylow2In hK hV)).exists_not_commute
-  have hz1 : z = 1 := T7B.eq_one_of_central ⟨x, y, hxy⟩ fun g => by
+  have hz1 : z = 1 := T7A.eq_one_of_central ⟨x, y, hxy⟩ fun g => by
     have : g ∈ Subgroup.centralizer ({z} : Set G) := by rw [htop2]; exact Subgroup.mem_top g
     exact Subgroup.mem_centralizer_singleton_iff.mp this
   exact h.std.hz.ne_one hz1

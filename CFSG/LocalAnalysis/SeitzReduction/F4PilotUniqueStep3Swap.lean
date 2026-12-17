@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueStep3Basic
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueRowsSwapUnique
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainRows
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueRowsSwapRee
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -15,11 +18,6 @@ open CFSG.Quasithin (perfectCore)
 section Diagonal
 
 variable {G : Type*} [Group G] {M₁ M₂ : Subgroup G} {t : G}
-
-theorem conj_mem_of_map_conj_eq_swapRow (hswap : M₁.map (MulAut.conj t).toMonoidHom = M₂) {x : G}
-    (hx : x ∈ M₁) : t * x * t⁻¹ ∈ M₂ := by
-  rw [← hswap]
-  exact ⟨x, hx, rfl⟩
 
 @[expose] def swapRowDiag (h₁₂ : M₂ ≤ centralizer (M₁ : Set G))
     (hswap : M₁.map (MulAut.conj t).toMonoidHom = M₂) : M₁ →* G where
@@ -58,7 +56,7 @@ theorem range_swapRowDiag_le (h₁₂ : M₂ ≤ centralizer (M₁ : Set G))
   rintro _ ⟨x, rfl⟩
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
   have hx₂ := conj_mem_of_map_conj_eq_swapRow hswap x.2
-  refine mem_inf.2 ⟨mul_mem (mem_sup_left x.2) (mem_sup_right hx₂), ?_⟩
+  refine mem_inf.2 ⟨mul_mem (Subgroup.mem_sup_left x.2) (Subgroup.mem_sup_right hx₂), ?_⟩
   have h := mem_centralizer_iff.1 (h₁₂ hx₂) x x.2
   rw [mem_centralizer_singleton_iff, swapRowDiag_apply]
   rw [htinv] at h ⊢
@@ -135,7 +133,7 @@ theorem le_iSup_perfectCore_of_swap (hq : 4 ≤ Nat.card K) (e : L ≃* adjointG
         (MulAut.conj t).toMonoidHom =
       perfectCore ((M₁ ⊔ M₂) ⊓ centralizer (modelToG e (leviTorus K J.1) : Set G)) := by
     intro J
-    refine mem_normalizer_iff_map_conj_toMonoidHom.1
+    refine mem_normalizer_iff_map.1
       (CFSG.Quasithin.normalizer_le_normalizer_perfectCore _
         (inf_normalizer_le_normalizer_inf ⟨htN, le_normalizer ?_⟩))
     exact centralizer_le (SetLike.coe_subset_coe.2 (modelToG_le e _)) htC
@@ -159,7 +157,7 @@ theorem unique_of_swap_F4 (hset : StandardSetting G L) {f : ℕ} (hf : 2 ≤ f)
     ∀ g : G, g⁻¹ * t * g ∈
         normalizer ((G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) →
       g ∈ normalizer ((G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) := by
-  have : Finite K₁ := finite_of_natCard_eq_two_pow hK₁
+  have : Finite K₁ := finite_of_card_eq_two_pow hK₁
   have hq : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num

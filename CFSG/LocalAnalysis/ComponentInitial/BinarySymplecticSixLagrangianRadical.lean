@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCoverModel
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -275,9 +276,6 @@ theorem conj_tauSym_of_mem_stabilizer {g : StatedSp n (ZMod 2)}
         rw [hcomm, mul_inv_cancel_right]
     _ = _ := leviSp_mul_tauSym_mul_inv A B
 
-theorem zmod_two_mul_self (x : ZMod 2) : x * x = x := by
-  fin_cases x <;> rfl
-
 theorem eq_one_of_forall_congr {A : Matrix (Fin n) (Fin n) (ZMod 2)}
     (hA : ∀ B ∈ binarySymMatrices n, A * B * Aᵀ = B) : A = 1 := by
   ext i k
@@ -289,7 +287,7 @@ theorem eq_one_of_forall_congr {A : Matrix (Fin n) (Fin n) (ZMod 2)}
       rw [mul_single_apply_of_ne (hbj := hjk), zero_mul]
     · intro h
       exact absurd (Finset.mem_univ k) h
-  rw [h1, zmod_two_mul_self, single_apply] at h
+  rw [h1, zmod2_mul_self, single_apply] at h
   rw [h, Matrix.one_apply]
   by_cases hik : i = k
   · subst hik

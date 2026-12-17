@@ -133,7 +133,7 @@ theorem rk2_twA_pRank_le {X : Type} [Group X] [Finite X] {ℓ n q : ℕ}
     have hg : c ^ Nat.gcd q (2 ^ n + 1) = 1 := pow_gcd_eq_one.mpr ⟨hc1, hc2⟩
     rwa [Nat.Coprime.gcd_eq_one ((Nat.Prime.coprime_iff_not_dvd hq).2 hqQ), pow_one] at hg
   have hbound := rk2_card_le_unitary hFD.bar hFD.bar_bar hq hrK hσ B'
-    (fun g hg k hk => isElemAbelian_commute hB'el hg hk) (fun g hg => hB'el.2 g hg) (fun g hg => by
+    (fun g hg k hk => RankThreeUC.S15.tiPair_comm hB'el hg hk) (fun g hg => hB'el.2 g hg) (fun g hg => by
       have := (CFSG.ClassicalGroups.UnitaryFlag.mem_unitarySU_iff hFD).1 (hB'H g hg)
       exact this.2)
   have hk : q ^ CFSG.Open.pRank q (⊤ : Subgroup X) ≤ q ^ ((ℓ + 1) / 2) := by

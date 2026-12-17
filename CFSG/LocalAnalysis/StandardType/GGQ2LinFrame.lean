@@ -125,7 +125,7 @@ theorem existsLinFrame_of_cardEEq (h : LinCardEEq) : ExistsLinFrame := by
       (by rw [ker_ggQuotHom]) hHp A hA hAI hrA
   let : Fact (Irreducible g) := hg
   have hp3K : (3 : K) ≠ 0 :=
-    TableBSymp.natCast_ne_zero_of_charTwo Nat.prime_three (by norm_num)
+    natCast_ne_zero_of_odd Nat.prime_three (by norm_num)
   have hpq3 : 3 ∣ Nat.card K + 1 := by
     rw [hK]
   have he0 : (CoordSL.rootPB g).dim = 2 :=

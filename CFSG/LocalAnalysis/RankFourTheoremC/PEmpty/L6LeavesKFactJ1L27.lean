@@ -1,7 +1,6 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKxDefs
-public import Certificates.Certificate3119
 public import Certificates.Certificate7124
 public import CFSG.Sporadic.J1.Setup
 public import CFSG.Quasithin.Background.A312SporJ1
@@ -29,34 +28,13 @@ public import CFSG.RankThree.PartOne.CTP.StrongPClassification
 public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
 namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
 
 open CFSG.Open Subgroup
-
-theorem index_modEq_one_of_normalizer_le {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] (P : Sylow p G) {H : Subgroup G}
-    (hH : normalizer ((P : Subgroup G) : Set G) ≤ H) : H.index ≡ 1 [MOD p] := by
-  have hPH : (P : Subgroup G) ≤ H := le_normalizer.trans hH
-  let P' : Sylow p H := P.subtype hPH
-  have hG : Nat.card (Sylow p G) = (normalizer ((P : Subgroup G) : Set G)).index :=
-    P.card_eq_index_normalizer
-  have hH' : Nat.card (Sylow p H) = (normalizer ((P' : Subgroup H) : Set H)).index :=
-    P'.card_eq_index_normalizer
-  have hN : normalizer ((P' : Subgroup H) : Set H) =
-      (normalizer ((P : Subgroup G) : Set G)).subgroupOf H :=
-    (Subgroup.subgroupOf_normalizer_eq hPH).symm
-  have hrel := Subgroup.relIndex_mul_index hH
-  have h1 : Nat.card (Sylow p G) = Nat.card (Sylow p H) * H.index := by
-    rw [hG, hH', hN]
-    exact hrel.symm
-  have hm1 : Nat.card (Sylow p G) ≡ 1 [MOD p] := card_sylow_modEq_one p G
-  have hm2 : Nat.card (Sylow p H) ≡ 1 [MOD p] := card_sylow_modEq_one p H
-  have h3 : Nat.card (Sylow p H) * H.index ≡ 1 * H.index [MOD p] := hm2.mul_right _
-  rw [one_mul, ← h1] at h3
-  exact h3.symm.trans hm1
 
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.Ch1.SporLat CFSG.Quasithin.E2P.SporB
   CFSG.Quasithin.A312S in

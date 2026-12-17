@@ -9,11 +9,6 @@ namespace CFSG.ClassicalInvolution.ModelFacts
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint
 
-theorem iform_self_F4 {γ : Fin Tag.F4.rank → ℤ} (hγ : IsRoot .F4 γ) :
-    iform γ γ = 2 ∨ iform γ γ = 4 := by
-  have h : ∀ γ ∈ rootFinset .F4, iform γ γ = 2 ∨ iform γ γ = 4 := by decide +kernel
-  exact h γ (mem_rootFinset.2 hγ)
-
 theorem maskChar_ofAdd_eq_one_iff {τ : Tag} (m : Fin τ.rank → Bool) (v : Fin τ.rank → ℤ) :
     maskChar m (Multiplicative.ofAdd v) = 1 ↔ Even (maskPairing m v) := by
   rw [maskChar_apply]

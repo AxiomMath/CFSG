@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.S1567W1
 public import CFSG.Quasithin.EmptyFaithful.T1531InspTop
 public import CFSG.Quasithin.Background.S1567Z1
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -74,7 +77,7 @@ theorem isElemAbelian_V0_NoTwo (c : Ctx153 G T Mc M V₁ V₂ t) (r46 : Res15346
       convert hz using 1
       group
     exact Subgroup.mem_centralizer_iff.mp (r46.conj_le_centralizer h⁻¹ hle hx) v hv
-  refine B2F.isElemAbelian_closure
+  refine Sporadic.Th.Max3.Rank.isElemAbelian_closure
     (S := {x | ∃ h ∈ G0_153 T Mc M E s, ∃ z ∈ VZ T M, h * z * h⁻¹ = x}) ?_ ?_
   · rintro _ ⟨h₁, hh₁, z₁, hz₁, rfl⟩ _ ⟨h₂, hh₂, z₂, hz₂, rfl⟩
     have h12 : h₂⁻¹ * h₁ ∈ G0_153 T Mc M E s :=
@@ -91,16 +94,6 @@ theorem isElemAbelian_V0_NoTwo (c : Ctx153 G T Mc M V₁ V₂ t) (r46 : Res15346
 end CaseB
 
 section Generic
-
-private theorem le_normalizer_map_subtype {G : Type*} [Group G] {H : Subgroup G} (K : Subgroup ↥H) [K.Normal] :
-    H ≤ Subgroup.normalizer ((K.map H.subtype : Subgroup G) : Set G) := by
-  have key : ∀ g' ∈ H, ∀ y ∈ K.map H.subtype, g' * y * g'⁻¹ ∈ K.map H.subtype := by
-    intro g' hg' y hy
-    obtain ⟨y', hy', rfl⟩ := hy
-    exact ⟨⟨g', hg'⟩ * y' * ⟨g', hg'⟩⁻¹, Subgroup.Normal.conj_mem y' hy' _, by simp⟩
-  intro g hg
-  exact B6.mem_normalizer_of_forall_mem (key g hg) (fun y hy => by
-    simpa using key g⁻¹ (H.inv_mem hg) y hy)
 
 theorem map_barQ_eq_autI {G : Type} [Group G] {I V : Subgroup G} (hV : IsElemAbelian 2 V)
     (hIN : I ≤ Subgroup.normalizer (V : Set G)) (Q : Subgroup ↥I) [Q.Normal]
@@ -223,7 +216,7 @@ theorem thompsonJ_G0_le_ker_alpha (c : Ctx153 G T Mc M V₁ V₂ t) (L : LineDat
     have hxC : x ∈ Subgroup.centralizer (E : Set G) :=
       Subgroup.centralizer_le L.le_V (thompsonJ_TE_le_R r67 hx).2
     exact ⟨⟨x, hxG⟩, S1567.alpha153_eq_one_of_mem_centralizer_E c r66 hxG hxC, rfl⟩
-  have h2 := le_normalizer_map_subtype (S1567.alpha153 T Mc M E s r68.le_normalizer).ker
+  have h2 := burnsideA315y_le_normalizer_map (S1567.alpha153 T Mc M E s r68.le_normalizer).ker
   exact B6.thompsonJ_le_of_sylow_of_le hT h1 h2
 
 theorem exists_faithful_rho (h113 : StageLemma14113) (k : Ctx67 G T Mc M V₁ V₂ E t)
@@ -379,7 +372,7 @@ theorem XE_eq_oTwoUpper_of_S3_NT (c : Ctx153 G T Mc M V₁ V₂ t) (L : LineData
   have hXEJ := XE_le_thompsonJ_NT c L r66 r67 gl r68
   have hXI : XE153 E ≤ G0_153 T Mc M E s :=
     (le_sup_left : XE153 E ≤ G2_153 T E).trans le_sup_right
-  have hXEidem : XE153 E = oTwoUpper (XE153 E) := (oTwoUpper_oTwoUpper _).symm
+  have hXEidem : XE153 E = oTwoUpper (XE153 E) := (S15221.oTwoUpper_idem_eq _).symm
   have hKT : IsPGroup 2 ↥(pCoreOf 2 (G0_153 T Mc M E s)) := pCoreOf_isPGroup 2 _
   have hKN : pCoreOf 2 (G0_153 T Mc M E s) ≤ Subgroup.normalizer (XE153 E : Set G) :=
     (pCoreOf_le_of_isSylowTwoOf hT).trans (inf_le_right.trans r67.XE_normal)
@@ -400,9 +393,9 @@ theorem XE_eq_oTwoUpper_of_S3_NT (c : Ctx153 G T Mc M V₁ V₂ t) (L : LineData
       u ∈ barQ (G0_153 T Mc M E s) (CFSG.pPrimeCore 3 ↥(G0_153 T Mc M E s)) (XE153 E) := by
     intro u hu huodd
     have hsu : Equiv.Perm.sign (e ⟨u, hu⟩) = 1 :=
-      perm_fin3_sign_eq_one_of_odd (by rwa [MulEquiv.orderOf_eq, Subgroup.orderOf_mk])
+      sign_eq_one_of_odd_orderOf (by rwa [MulEquiv.orderOf_eq, Subgroup.orderOf_mk])
     have hsw : Equiv.Perm.sign (e ⟨w, hwN⟩) = 1 :=
-      perm_fin3_sign_eq_one_of_odd (by rwa [MulEquiv.orderOf_eq, Subgroup.orderOf_mk])
+      sign_eq_one_of_odd_orderOf (by rwa [MulEquiv.orderOf_eq, Subgroup.orderOf_mk])
     have hw1' : e ⟨w, hwN⟩ ≠ 1 := fun h => hw1 (by
       have := e.injective (h.trans (map_one e).symm)
       simpa using congrArg Subtype.val this)
@@ -443,7 +436,7 @@ theorem XE_eq_oTwoUpper_of_S3_NT (c : Ctx153 G T Mc M V₁ V₂ t) (L : LineData
     have hysup : y ∈ XE153 E ⊔ pCoreOf 2 (G0_153 T Mc M E s) := by
       have := Subgroup.mul_mem_sup hxX h2
       simpa using this
-    exact mem_of_mem_sup_of_odd hKT hKN hysup hyodd
+    exact B1Red.mem_of_odd_orderOf_of_mem_sup hKT hKN hysup hyodd
   refine le_antisymm ?_ ?_
   · calc XE153 E = oTwoUpper (XE153 E) := hXEidem
       _ ≤ oTwoUpper (thompsonJ (G0_153 T Mc M E s)) := oTwoUpper_mono hXEJ

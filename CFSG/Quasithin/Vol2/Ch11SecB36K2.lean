@@ -12,23 +12,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 CFSG.Quasithin.Vol2.Ch11.SecA
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem pCoreOf_le_centralizer_of_isTwoReducedIn {H K V : Subgroup G}
-    (hR : IsTwoReducedIn H V) (hKH : K ≤ H) (hHK : H ≤ Subgroup.normalizer (K : Set G)) :
-    pCoreOf 2 K ≤ Subgroup.centralizer (V : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine hR.2.2.2 _ ((CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans hKH) (fun x hx => ?_)
-    fun d hd => ?_
-  · have hKx : conjSubgroup K x = K :=
-      conjSubgroup_eq_iff_mem_normalizer.mpr (hHK hx)
-    have := QuasithinUnique.C5.conjSubgroup_pCoreOf 2 K x
-    rw [hKx] at this
-    exact conjSubgroup_eq_iff_mem_normalizer.mp this
-  · obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K ⟨d, hd⟩
-    refine ⟨k, ?_⟩
-    have : d ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    rw [this]
-    exact Subgroup.one_mem _
-
 theorem inf_centralizer_eq_pCoreOf {H K V : Subgroup G} (hR : IsTwoReducedIn H V) (hKH : K ≤ H)
     (hHK : H ≤ Subgroup.normalizer (K : Set G)) {F : Type} [Field F] [Finite F] {k : ℕ}
     (hk : 2 ≤ k) (hF : Nat.card F = 2 ^ k)
@@ -45,8 +28,8 @@ theorem inf_centralizer_eq_pCoreOf {H K V : Subgroup G} (hR : IsTwoReducedIn H V
   have hCK : C ≤ K := inf_le_left
   have hCn : (C.subgroupOf K).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hCK).mpr
-      (B2F.le_normalizer_inf Subgroup.le_normalizer
-        (B2F.le_normalizer_centralizer (hKH.trans hR.2.1)))
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
+        (B6.le_normalizer_centralizer (hKH.trans hR.2.1)))
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥K) with hπ
   have hNn : ((C.subgroupOf K).map π).Normal := hCn.map π (QuotientGroup.mk'_surjective _)
   have hO' : ∀ x (hx : x ∈ K), (⟨x, hx⟩ : ↥K) ∈ CFSG.pCore 2 ↥K → x ∈ pCoreOf 2 K := by
@@ -82,18 +65,6 @@ theorem autI_equiv_SL2 {H K V : Subgroup G} (hV : IsElemAbelian 2 V) (hR : IsTwo
   obtain ⟨e₁⟩ := Ch10.SecD.nonempty_autI_equiv hV (hKH.trans hR.2.1)
     (inf_centralizer_eq_pCoreOf hR hKH hHK hk hF e hKC)
   exact ⟨e₁.trans e⟩
-
-omit [Finite G] in
-theorem autI_le_normalizer_autI {V A K : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hAK : A ≤ Subgroup.normalizer (K : Set G)) :
-    autI hV A ≤ Subgroup.normalizer (autI hV K : Set (MulAut (IntMod V hV))) := by
-  refine le_trans ?_ (Subgroup.le_normalizer_map (convI hV))
-  refine Subgroup.map_mono fun a ha => ?_
-  rw [Subgroup.mem_subgroupOf] at ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  simpa using Subgroup.mem_normalizer_iff.mp (hAK ha) k
 
 omit [Finite G] in
 theorem iSup_map_fixV_eq_top {V K B Z : Subgroup G} (hV : IsElemAbelian 2 V)

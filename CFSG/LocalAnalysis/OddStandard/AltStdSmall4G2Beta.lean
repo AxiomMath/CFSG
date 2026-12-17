@@ -14,28 +14,6 @@ section Growth
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_mem_normalizer_not_mem_of_lt {X S : Subgroup G} (hS : IsPGroup 2 S) (hXS : X ≤ S)
-    (hlt : Nat.card X < Nat.card S) : ∃ y ∈ S, y ∈ normalizer (X : Set G) ∧ y ∉ X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnil : Group.IsNilpotent S := hS.isNilpotent
-  have hlt' : X.subgroupOf S < ⊤ := by
-    refine lt_top_iff_ne_top.2 fun htop => ?_
-    have hSX : S ≤ X := fun s hs => by
-      have : (⟨s, hs⟩ : S) ∈ X.subgroupOf S := by
-        rw [htop]
-        trivial
-      exact this
-    have := Subgroup.card_le_of_le hSX
-    omega
-  obtain ⟨⟨y, hyS⟩, hyN, hyX⟩ := _root_.IsConcreteLE.exists_of_lt
-    (Group.normalizerCondition_of_isNilpotent (X.subgroupOf S) hlt')
-  refine ⟨y, hyS, mem_normalizer_iff.2 fun h => ⟨fun hh => ?_, fun hh => ?_⟩, fun h => hyX h⟩
-  · exact (mem_normalizer_iff.1 hyN ⟨h, hXS hh⟩).1 hh
-  · have hhS : h ∈ S := by
-      rw [show h = y⁻¹ * (y * h * y⁻¹) * y by group]
-      exact S.mul_mem (S.mul_mem (S.inv_mem hyS) (hXS hh)) hyS
-    exact (mem_normalizer_iff.1 hyN ⟨h, hhS⟩).2 hh
-
 theorem exists_pgroup_le {H X P : Subgroup G} (hX : X ≤ H) (hXp : IsPGroup 2 X) (hP : P ≤ H)
     (hPp : IsPGroup 2 P) :
     ∃ S : Subgroup G, S ≤ H ∧ IsPGroup 2 S ∧ X ≤ S ∧ Nat.card P ≤ Nat.card S := by
@@ -108,27 +86,21 @@ omit h in
 theorem RA_le_centralizer_E : RA θ c.hn8 z A ≤ centralizer (E θ c.hn8 : Set G) := fun _ hr =>
   (Subgroup.mem_inf.1 hr).2
 
-omit h in
-theorem z_mem_centralizer_E : z ∈ centralizer (E θ c.hn8 : Set G) := by
-  rw [mem_centralizer_iff]
-  intro e he
-  exact (N0.comm_z_of_mem_L c (ModIso.E_le_L c.hn8 he))
-
 theorem sup_le_RA : A ⊔ zpowers z ≤ RA θ c.hn8 z A := by
   refine le_inf Subgroup.le_normalizer (sup_le h.le_centralizer_E ?_)
   rw [zpowers_le]
-  exact z_mem_centralizer_E c
+  exact TermData.z_mem_centralizer_E c
 
 theorem conj_z_not_mem (r : G) : r * z * r⁻¹ ∉ A := by
   intro hr
   have h2 : (r * z * r⁻¹) ^ 2 = 1 := by
     rw [conj_pow, sq, z_mul_self c, mul_one, mul_inv_cancel]
   have hE := (h.mem_E_iff_sq_eq_one hr).2 h2
-  exact N0.conj_z_not_mem_L c r (ModIso.E_le_L c.hn8 hE)
+  exact N0.conj_z_not_mem_L c r (E_le_L c.hn8 hE)
 
 theorem beta_mem {r : G} (hr : r ∈ RA θ c.hn8 z A) : r * z * r⁻¹ * z⁻¹ ∈ A := by
   have h1 : r * z * r⁻¹ ∈ A ⊔ zpowers z :=
-    (mem_normalizer_iff.1 (Subgroup.mem_inf.1 hr).1 z).1 (mem_sup_right (mem_zpowers z))
+    (mem_normalizer_iff.1 (Subgroup.mem_inf.1 hr).1 z).1 (Subgroup.mem_sup_right (mem_zpowers z))
   rcases (h.mem_sup_iff (z_mul_self c)).1 h1 with h2 | h2
   · exact absurd h2 (conj_z_not_mem c h r)
   · rwa [z_inv c]
@@ -301,7 +273,7 @@ theorem mem_sup_of_betaHat_eq_one {S : Subgroup G} (hSR : S ≤ RA θ c.hn8 z A)
     simpa using this
   have h1 := mem_of_two_pow_RA c (hSR har) haz hj'
   rw [show r = a * (a⁻¹ * r) by group]
-  exact mul_mem (mem_sup_left ha) ((sup_le_sup_right h.E_le _) h1)
+  exact mul_mem (Subgroup.mem_sup_left ha) ((sup_le_sup_right h.E_le _) h1)
 
 theorem isPGroup_sup : IsPGroup 2 (A ⊔ zpowers z : Subgroup G) :=
   IsPGroup.of_card (n := 3 * k + 1) (by rw [h.card_sup (z_mul_self c), h.card]; ring)
@@ -327,7 +299,7 @@ theorem terminal_or_onto :
     have hlt' : Nat.card (A ⊔ zpowers z : Subgroup G) < Nat.card S := by
       rw [h.card_sup (z_mul_self c)]
       omega
-    obtain ⟨y, hyS, hyN, hyX⟩ := exists_mem_normalizer_not_mem_of_lt hSp hXS hlt'
+    obtain ⟨y, hyS, hyN, hyX⟩ := exists_mem_normalizer_not_mem hSp hXS hlt'
     have hyR : y ∈ RA θ c.hn8 z A := Subgroup.mem_inf.2 ⟨hyN, hSE hyS⟩
     obtain ⟨v, hv⟩ := (mem_E_iff_epsV θ c.hn8 _).1 (betaHat_mem_E c h hyR)
     have hv0 : v = 0 := h0 v ⟨y, hyR, hv.symm⟩

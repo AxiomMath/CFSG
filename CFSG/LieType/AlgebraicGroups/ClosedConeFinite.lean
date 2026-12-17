@@ -282,9 +282,9 @@ theorem finite_setOf_mem_zeroLocus_and_apply_eq_one [IsAlgClosed k]
           ext a
           by_cases ha : a = j
           · subst ha
-            simp only [Finsupp.add_apply, Finsupp.tsub_apply, Finsupp.single_eq_same]
+            simp only [add_apply, Finsupp.tsub_apply, Finsupp.single_eq_same]
             omega
-          · simp only [Finsupp.add_apply, Finsupp.tsub_apply, Finsupp.single_eq_of_ne ha,
+          · simp only [add_apply, Finsupp.tsub_apply, Finsupp.single_eq_of_ne ha,
               Nat.sub_zero, add_zero]
         have hm'deg : m'.degree = m.degree - (N j + 1) := by
           have hsum := map_add Finsupp.degree m' (Finsupp.single j (N j + 1))

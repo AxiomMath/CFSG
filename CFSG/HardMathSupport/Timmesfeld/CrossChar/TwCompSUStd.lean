@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.RankThree.Classical2.SLnRootPermutingFixedGroups
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -107,7 +108,7 @@ theorem mem_fixSubgroup_stdUnitaryEquiv_iff {ℓ f : ℕ} (σ : L ≃+* L)
       rw [hmap, slMap_invTransposeSL, ← MonoidHom.comp_apply invTransposeSL, ← stdUnitary, hstd]
     have h3 := congrArg (fun Y : SL(ν, L) => (Y : Matrix (Fin ν) (Fin ν) L) i j) h2
     simp only [Matrix.SpecialLinearGroup.map_apply_coe,
-      Matrix.map_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ] at h3
+      Matrix.map_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ] at h3
     rw [← pow_mul, ← sq] at h3
     exact h3
   · rintro ⟨-, -, hu'⟩
@@ -127,7 +128,7 @@ theorem commutator_transvection_rev {A B C : Fin ν} (hBA : B ≠ A) (hCB : C �
     ⁅Matrix.SpecialLinearGroup.transvection hBA u, Matrix.SpecialLinearGroup.transvection hCB w⁆ =
       Matrix.SpecialLinearGroup.transvection hCA (-(u * w)) := by
   rw [← commutatorElement_inv, Matrix.SpecialLinearGroup.commutatorElement_transvection hCB hBA hCA,
-    transvection_inv', mul_comm]
+    transvection_inv_eq, mul_comm]
 
 theorem exists_units_of_cocycle (hν : 3 ≤ ν) (β : Fin ν → Fin ν → Lˣ)
     (hβ : ∀ a b c, a ≠ b → b ≠ c → a ≠ c → β a c = -(β a b * β b c)) :
@@ -181,7 +182,7 @@ theorem mem_center_SL_of_commute (hν : 3 ≤ ν) {G : Type*} [Group G] (ψ : SL
     B ∈ Subgroup.center SL(ν, L) := by
   have hQ : CFSG.IsQuasisimple SL(ν, L) := isQuasisimple_specialLinearGroup hν
   have hker : ψ.ker ≤ Subgroup.center SL(ν, L) := by
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hQ ψ.ker with h | h
+    rcases Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hQ ψ.ker with h | h
     · exact h
     · exact absurd h hψ
   have hcm : ∀ X, ⁅B, X⁆ ∈ Subgroup.center SL(ν, L) := by
@@ -259,7 +260,7 @@ theorem stdUnitary_fixSubgroup {ℓ f : ℕ} (hℓ : ℓ.Prime) [CharP L ℓ] (h
   · obtain ⟨hQ, -⟩ := CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU
       (CFSG.ClassicalGroups.Unitary.isPerfect_statedSU hFcard hν hnq)
       (CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU F ℓ f hFcard ν hν hnq)
-    exact CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv e hQ
+    exact LocalCores.isQuasisimple_of_mulEquiv e hQ
   · have hν3 : ν = 3 := congrArg Prod.fst h32
     have hq : ℓ ^ f = 2 := congrArg Prod.snd h32
     subst hν3

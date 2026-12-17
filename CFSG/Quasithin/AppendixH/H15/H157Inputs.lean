@@ -1,9 +1,9 @@
 module
 
-public import CFSG.Quasithin.Background.HMathieuSyl24
 public import CFSG.Quasithin.Background.HF166Inputs
-public meta import CFSG.Quasithin.Background.HMathieuSyl24
 public meta import CFSG.Quasithin.Background.HF166Inputs
+public import CFSG.Quasithin.Background.HMathieuSyl24Base
+public meta import CFSG.Quasithin.Background.HMathieuSyl24Base
 
 public section
 

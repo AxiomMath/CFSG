@@ -4,6 +4,8 @@ public import CFSG.CGT.PushingUpLit.C2L.ClassTwoFacts
 public import CFSG.CGT.PushingUpLit.C2L.Gomi41
 import CFSG.CGT.PushingUpLit.T2K.SixD
 public import CFSG.CGT.PushingUpLit.C2L.Gomi42
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -133,10 +135,10 @@ theorem pCore_eq_bot : ∀ N : Subgroup G, N.Normal → IsPGroup 2 N → N = ⊥
     exact hc.not_isSolvable inferInstance
 
 theorem classLETwo_of_isPGroup {A : Subgroup G} (hA : IsPGroup 2 A) : ClassLETwo A := by
-  obtain ⟨S, hS, hAS⟩ := exists_isSylowOf_ge (le_top : A ≤ ⊤) hA
+  obtain ⟨S, hS, hAS⟩ := GH74.GLS.Stage2.Local.P27.exists_isSylowOf_ge_of_le' (le_top : A ≤ ⊤) hA
   obtain ⟨g, -, hg⟩ := exists_eq_map_conj_of_isSylowOf hc.sec4.sylowG hS
   rw [hg] at hAS
-  exact classLETwo_of_le (classLETwo_map_conj hc.class2 g) hAS
+  exact classLETwo_of_le (Gomi47.classLETwo_map_conj hc.class2 g) hAS
 
 theorem mul_self_of_mem_zc (hWVE : oTwoIn L ≤ blockU L ⊔ Ec L T) {S : Subgroup G}
     (hS : IsSylowOf 2 S ⊤) : ∀ z ∈ S ⊓ Subgroup.centralizer (S : Set G), z * z = 1 := by
@@ -198,7 +200,7 @@ theorem card_eq_of_sup_relIndex [Finite G] {D X X₁ : Subgroup G} (hD : D = X�
       have := hcomm x (hXD hx) z (hX₁D hz)
       rw [this]
       simpa using hz
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hn
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hn
   rw [← hD, inf_comm, hcard] at hprod
   have h1 : k * Nat.card ↥(X ⊓ X₁) = Nat.card X := by
     have := Subgroup.relIndex_mul_card (H := X ⊓ X₁) (K := X)

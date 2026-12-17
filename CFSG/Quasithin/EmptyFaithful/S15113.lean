@@ -18,7 +18,7 @@ theorem lemma_15_1_13_one {T Mc M : Subgroup G} (h : quasithinQTFE14Cat G T Mc) 
   obtain ⟨H, hH⟩ := exists_isHStar h.inM_mc hM.1.1 (Ne.symm hM.2.1)
   intro hC
   have hTM : T ≤ M := hM.1.1.2
-  have hsyl : IsSylowTwoOf T H := isSylowTwoOf_of_le151 h.sylow hH.1.1
+  have hsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo h.sylow hH.1.1
   have hle : oTwoUpper H ≤ M := (le_centralizer_of_commutator_eq_bot (h1512 H hH)).trans hC
   exact hH.2.1 ((eq_oTwoUpper_sup_of_isSylowTwoOf hsyl).le.trans (sup_le hle hTM))
 
@@ -42,11 +42,11 @@ theorem lemma_15_1_13_two {T Mc M : Subgroup G} (h : quasithinQTFE14Cat G T Mc) 
     rw [← heq] at h1
     exact normalizer_le_normalizer_omegaOneCenterOf _ h1
   have hE1p : IsPGroup 2 (omegaOneCenterOf (thompsonJi T 1)) :=
-    h.sylow.1.to_le ((omegaOneCenterOf_le_self _).trans hJ1T)
+    h.sylow.1.to_le ((LocalAnalysis.RankThreeUC.S15.omegaOneCenterOf_le_subgroup _).trans hJ1T)
   have hE1 : omegaOneCenterOf (thompsonJi T 1) ≠ ⊥ :=
     CFSG.QuasithinUnique.Setup.omegaOneCenterOf_ne_bot (h.sylow.1.to_le hJ1T)
       (thompsonJi_one_ne_bot hrank)
-  obtain ⟨K, hK, hNK⟩ := exists_maxTwoLocal_ge
+  obtain ⟨K, hK, hNK⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (L := Subgroup.normalizer (omegaOneCenterOf (thompsonJi T 1) : Set G)) ⟨_, hE1, hE1p, rfl⟩
   have hKM : K = M := h159.five.2 K ⟨hK, hN.trans hNK⟩
   exact hone ((Subgroup.centralizer_le_normalizer _).trans (hNK.trans hKM.le))

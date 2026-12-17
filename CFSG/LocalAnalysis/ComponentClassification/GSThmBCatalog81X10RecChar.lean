@@ -33,7 +33,7 @@ theorem fixed_pComponent_subgroupOf {G : Type} [Group G] [Finite G] {N : Subgrou
   have hmapF : (fixedSubgroup β).map N.subtype = N ⊓ centralizer ({g} : Set G) := by
     rw [hfix, subgroupOf_map_subtype, inf_comm]
   have h1 : IsPComponent 2 (L.subgroupOf (N ⊓ centralizer ({g} : Set G))) :=
-    UnbalancedCorr.isPComponent_subgroupOf_of_le (le_inf hLN hLC) inf_le_right hL
+    B5a.isPComponent_subgroupOf_of_le (le_inf hLN hLC) inf_le_right hL
   exact ⟨hLF, (CatFactsSp4.isPComponent_map_subgroupOf_iff 2 N.subtype N.subtype_injective
     hLF).mp (by rw [hmapL, hmapF]; exact h1)⟩
 
@@ -62,56 +62,12 @@ theorem conjNormal_involutive {G : Type} [Group G] {N : Subgroup G} [N.Normal]
   rw [hgC, orderOf_one] at hg
   exact absurd hg (by norm_num)
 
-theorem center_eq_pPrimeCore {L : Type*} [Group L] [Finite L] (hq : IsQuasisimple L)
-    (hs : IsSimpleGroup (L ⧸ pPrimeCore 2 L)) : center L = pPrimeCore 2 L := by
-  have hOZ : pPrimeCore 2 L ≤ center L := by
-    rcases LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq (pPrimeCore 2 L) with h | h
-    · exact h
-    · exfalso
-      have : Subsingleton (L ⧸ pPrimeCore 2 L) := by
-        rw [h]
-        exact QuotientGroup.subsingleton_quotient_top
-      exact (IsSimpleGroup.toNontrivial (G := L ⧸ pPrimeCore 2 L)).exists_pair_ne.elim
-        fun x hx => hx.elim fun y hxy => hxy (Subsingleton.elim x y)
-  refine le_antisymm (fun z hz => ?_) hOZ
-  set φ : L ⧸ pPrimeCore 2 L →* L ⧸ center L := QuotientGroup.map _ _ (MonoidHom.id L) hOZ
-  have hφs : Function.Surjective φ := by
-    intro y
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (center L) y
-    exact ⟨QuotientGroup.mk x, rfl⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal φ.ker with h | h
-  · have h1 : (QuotientGroup.mk z : L ⧸ pPrimeCore 2 L) ∈ φ.ker := by
-      rw [MonoidHom.mem_ker]
-      exact (QuotientGroup.eq_one_iff z).mpr hz
-    rw [h, mem_bot, QuotientGroup.eq_one_iff] at h1
-    exact h1
-  · exfalso
-    obtain ⟨-, hS, -⟩ := hq
-    obtain ⟨x, y, hxy⟩ := hS.toNontrivial.exists_pair_ne
-    apply hxy
-    obtain ⟨x', rfl⟩ := hφs x
-    obtain ⟨y', rfl⟩ := hφs y
-    have hx : x' ∈ φ.ker := h ▸ mem_top x'
-    have hy : y' ∈ φ.ker := h ▸ mem_top y'
-    rw [MonoidHom.mem_ker] at hx hy
-    rw [hx, hy]
-
 theorem isSimpleGroup_of_lieModel_psp {X : Type} [Group X] {p f : ℕ} (h5 : 5 ≤ p ^ f)
     (h : Blueprint.LieModel X .PSp 2 p f) : IsSimpleGroup X := by
   obtain ⟨-, -, F, _, _, hF, ⟨e⟩⟩ := GH74.Generic.lieModel_psp_data h
   have := CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp F 2 (by norm_num)
     (Or.inl (Or.inr (by omega)))
   exact e.isSimpleGroup
-
-theorem card_psl_two_eight (hO : CatLeaf.LieOrderFormulasInput) {X : Type} [Group X]
-    (h : Blueprint.LieModel X .PSL 2 2 3) : Nat.card X = 504 := by
-  have hadm : StatedLieAdmissible .PSL 2 2 3 := by
-    refine ⟨Nat.prime_two, by norm_num, le_rfl, ?_, ?_⟩ <;> decide
-  obtain ⟨-, hord, -⟩ := hO X .PSL 2 2 3 hadm h
-  have h1 : CatLeaf.lieOrderDivisor .PSL 2 (2 ^ 3) = 1 := by decide
-  have h2 : CatLeaf.lieOrderNumerator .PSL 2 (2 ^ 3) = 504 := by decide
-  rw [h1, h2, mul_one] at hord
-  exact hord
 
 theorem char_eq_of_fixed_psp
     (hGLS : CatLeaf.GLS3OddLieAutComponentsInput) (hO : CatLeaf.LieOrderFormulasInput)
@@ -126,7 +82,7 @@ theorem char_eq_of_fixed_psp
     ⟨τ, n, r, f', hr, hr2, hadm, hN⟩ α hα2 hα1 L hL
   obtain ⟨-, -, hsub, -, -⟩ := hL
   have hs := isSimpleGroup_of_lieModel_psp h5 hLm
-  have hZ := center_eq_pPrimeCore hq hs
+  have hZ := QPUCl.center_eq_pPrimeCore_of_simple hq hs
   have hcard2 := CatFactsSp4.two_mul_card_of_lieModel_psp hp2 hLm
   have hineq := two_mul_pow_eight_lt h5
   rcases hGLS N τ n r f' hr hr2 hadm hN α hα L ⟨hq, hsub⟩ with ⟨τ', n', f'', hadm', hm'⟩ |

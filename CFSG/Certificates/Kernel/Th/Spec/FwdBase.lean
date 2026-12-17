@@ -34,17 +34,8 @@ private theorem recAnd_of {P : ℕ → Bool} : ∀ n,
       exact andB_right h'
     · exact recAnd_of n (andB_left h') k (by omega)
 
-private theorem marked_iff (m r : ℕ) : marked m r = true ↔ m.testBit r = true := by
-  unfold marked
-  rw [Nat.blt_eq]
-  have e : Nat.land m (Nat.shiftLeft 1 r) = (m.testBit r).toNat * 2 ^ r := by
-    rw [show Nat.land m (Nat.shiftLeft 1 r) = m &&& (1 <<< r) from rfl, Nat.one_shiftLeft,
-      Nat.and_two_pow]
-  rw [e]
-  cases m.testBit r <;> simp
-
 private theorem marked_start {k : ℕ} (h : marked 34816 k = true) : k = 11 ∨ k = 15 := by
-  rw [marked_iff] at h
+  rw [ThU.marked_iff] at h
   have hk : k < 16 := by
     by_contra hk
     rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le (by norm_num : 34816 < 2 ^ 16)
@@ -56,8 +47,6 @@ private theorem marked_end {T x y L : ℕ} (hT : eqN T x = true) (hm : allMarked
     (hxy : x / 2048 = y) : ∀ g < 7, marked (T / 2048) (regAt L g) = true := by
   rw [CFSG.KC.Th.Max3S.eq_of_eqN hT, hxy]
   exact recAnd_of (P := fun g => marked y (regAt L g)) 7 hm
-
-private theorem hsw_sel : ∀ k < 39, Hsw.sel k = Hsw.list.getD k 0 := by decide +kernel
 
 end CFSG.KC.Th.Spec.Fwd
 

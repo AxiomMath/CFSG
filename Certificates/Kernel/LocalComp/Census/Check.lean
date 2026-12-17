@@ -8,6 +8,7 @@ public import CFSG.Certificates.Kernel.SpanPinSound
 public import CFSG.Certificates.Kernel.LocalCompPinSound
 public import CFSG.Certificates.Kernel.BfsPinSetSound
 public import CFSG.Certificates.Kernel.Spor.MulHSound
+import CFSG.Shared.Certificates.Kernel.LocalCompPinSound
 
 public section
 
@@ -175,7 +176,7 @@ theorem foldl_sum_congr {f g : Nat → Nat} : ∀ (l : List Nat) (a : Nat), (∀
 
 theorem forms_ok : formsOK = true := by
   unfold formsOK
-  simp only [Bool.and_eq_true, beq_iff_eq, CFSG.ComponentClassification.PSL3Four.allBelow_eq_true,
+  simp only [Bool.and_eq_true, beq_iff_eq, CFSG.KS.BfsReplay.allBelow_iff,
     Array.all_eq_true]
   refine ⟨⟨⟨by simp [orbits], fun j hj => (orbit_bfs hj).2⟩, ?_⟩, fun j hj i hi => ?_⟩
   · rw [foldl_sum_congr _ _ fun j hj => by
@@ -186,7 +187,7 @@ theorem forms_ok : formsOK = true := by
 
 theorem m1_ok : m1OK = true := by
   unfold m1OK
-  rw [CFSG.ComponentClassification.PSL3Four.allBelow_eq_true]
+  rw [CFSG.KS.BfsReplay.allBelow_iff]
   intro j hj
   rw [Array.all_eq_true_iff_forall_mem]
   intro t ht
@@ -285,11 +286,6 @@ theorem bad_ok : badOK = true := by
   rw [hstep]
   exact hmem
 
-theorem gens_eq : (#[f2perm g1M, f2perm g2M] : Array (Array Nat)).size = SHatL.ng ∧
-    ∀ k < SHatL.ng, (#[f2perm g1M, f2perm g2M] : Array (Array Nat))[k]! =
-      CFSG.KS.Raw.unpack 64 7 (SHatL.G k) :=
-  CFSG.KC.BfsPin.binds_of_listK rfl (by quickRfl)
-
 theorem lp_ok : (CFSG.KS.Raw.bindListK 64 7 (LP 0) (f2perm tauM).toList &&
     CFSG.KS.Raw.bindListK 64 7 (LP 1) (f2perm cM).toList &&
     CFSG.KS.Prim.canonK 64 7 (CFSG.KS.mask 7) (64 * 7) (LP 0) &&
@@ -308,11 +304,11 @@ theorem not_contains {P : Nat} {x : Array Nat} (hx : x = CFSG.KS.Raw.unpack 64 7
   rw [Array.contains_iff_mem, Array.mem_ofFn] at h
   obtain ⟨i, hi⟩ := h
   have hc := CFSG.KC.BfsPin.bfsK_canon SHatL.ok i.val i.isLt
-  have := CFSG.KS.MulH.unpack_injH hc hP (hi.trans hx)
+  have := CFSG.KC.L34KSnd.unpack_inj' hc hP (hi.trans hx)
   exact hne i.val i.isLt this
 
 theorem l_ok : lOK = true := by
-  obtain ⟨h1, h2⟩ := CFSG.KC.LocalComp.Pin.enumBFS_of_bfsK gens_eq.1 gens_eq.2 SHatL.ok
+  obtain ⟨h1, h2⟩ := CFSG.KC.LocalComp.Pin.enumBFS_of_bfsK SHatD.gens_eq.1 SHatD.gens_eq.2 SHatL.ok
     (Nat.le_refl _)
   have hl := lp_ok
   simp only [Bool.and_eq_true] at hl
@@ -348,7 +344,7 @@ theorem mats_ok : matsOK = true := by
     decide +kernel
   have hr : (allBelow 20 fun j => isomOK (rootsM[j]!).1 && isomOK (rootsM[j]!).2 &&
       matMul (rootsM[j]!).1 (rootsM[j]!).2 == idMat) = true := by
-    rw [CFSG.ComponentClassification.PSL3Four.allBelow_eq_true]
+    rw [CFSG.KS.BfsReplay.allBelow_iff]
     intro j hj
     rw [(b_root j hj).1, (b_root j hj).2, isom_IM (by omega), isom_IM (by omega), ←
       (b_root j hj).1, ← (b_root j hj).2, hprod j hj]

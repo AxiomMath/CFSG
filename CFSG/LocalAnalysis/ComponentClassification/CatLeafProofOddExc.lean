@@ -7,6 +7,8 @@ public import CFSG.LieType.Chevalley.CoordinateFieldFixedOddComponents
 public import CFSG.LieType.Chevalley.GraphFixedOddComponents
 public import CFSG.LieType.Chevalley.LangQuadraticFieldCosetConjugacy
 public import CFSG.LieType.Ree.G2ExceptionalCosetInvolutions
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -26,7 +28,7 @@ open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley (rootDiagUnit)
 theorem oddLieCentralQuotient_of_mulEquiv {p : ℕ} {L L' : Type} [Group L] [Group L']
     (e : L ≃* L') (h : OddLieCentralQuotient p L') : OddLieCentralQuotient p L := by
   obtain ⟨τ', n', f', hadm, hL⟩ := h
-  exact ⟨τ', n', f', hadm, LieType.CurtisTits.lieModel_of_mulEquiv
+  exact ⟨τ', n', f', hadm, LieModel.of_mulEquiv
     (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).symm hL⟩
 
 theorem oddLieCentralQuotient_of_component_equiv {X Y : Type} [Group X] [Group Y] (Φ : X ≃* Y)
@@ -64,7 +66,7 @@ theorem card_fixSubfield_of_sq_pow {K : Type} [Field K] {p e : ℕ} (hp : p.Prim
     LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality hp
       (by omega) hK'
   have hδφ : δ = φ ^ e := RingEquiv.ext fun c => by
-    rw [hδ, ringAut_pow_apply_of_frobenius hφ e c]
+    rw [hδ, pow_apply_eq_pow_of_frobenius hφ e c]
   have hδord : orderOf δ = 2 := by
     rw [hδφ, orderOf_pow_of_dvd (by omega) (by rw [hord]; exact Dvd.intro_left 2 rfl), hord,
       Nat.mul_div_cancel _ (by omega : 0 < e)]
@@ -96,16 +98,6 @@ theorem lieModel_centralQuotient_of_mulEquiv_adjointGroup {L : Type} [Group L]
       ⟨QuotientGroup.congr _ _ E (Subgroup.map_center_eq E)⟩⟩
   rcases htτ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   all_goals exact Or.inr (Or.inl ⟨rfl, by decide, hadm, hu⟩)
-
-theorem three_le_pow_of_odd_prime {p e : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (he : 1 ≤ e) :
-    3 ≤ p ^ e :=
-  le_trans (by have := hp.two_le; omega) (Nat.le_self_pow (by omega) p)
-
-theorem ringChar_eq_of_card {K : Type} [Field K] {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
-    (hK : Nat.card K = p ^ f) : ringChar K = p := by
-  have : CharP K p :=
-    LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp hf hK
-  exact ringChar.eq K p
 
 variable {K : Type} [Field K] [Finite K]
 
@@ -168,7 +160,7 @@ theorem odd_field_oddLieCentralQuotient
     (hL : IsComponent L) : OddLieCentralQuotient p L := by
   obtain ⟨E⟩ := odd_field_component_equiv hp hp2 he hKe δ hδ hαg hα Ψ hL
   have hk := card_fixSubfield_of_sq_pow hp he hKe δ hδ
-  have h3 := three_le_pow_of_odd_prime hp hp2 he
+  have h3 := three_le_prime_pow hp hp2 he
   have hadm : StatedLieAdmissible t 0 p e := by
     rcases htτ with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩
     · exact ⟨hp, he, rfl, h3⟩
@@ -329,7 +321,7 @@ theorem odd_G2_three_explicit
           LiteratureLocal.small_Ree_G2_fixed_points_and_Ree3_PGammaL2_8 0 K hK'
         obtain ⟨-, -, -, -, hstated, -⟩ := h0 rfl
         have hL0 : LieModel (commutator Γ) .PSL 2 2 3 := Or.inl ⟨by decide, hstated⟩
-        exact LieType.CurtisTits.lieModel_of_mulEquiv (E.trans eJ.symm).symm hL0
+        exact LieModel.of_mulEquiv (E.trans eJ.symm).symm hL0
     · left
       have eD : commutator Γ ≃* Γ := (MulEquiv.subgroupCongr (htop hb)).trans Subgroup.topEquiv
       exact oddLieCentralQuotient_of_mulEquiv ((E.trans eJ.symm).trans eD)
@@ -463,7 +455,7 @@ theorem gls3OddFamilyInput_of_explicit
     GLS3OddFamilyInput t := by
   intro J _ n p f hp hp2 hadm hm α hα Kc hKc
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup τ
-    (hmodel J p f (GH74.chevalleyExceptionalModel_of_lieModel ht hm))
+    (hmodel J p f (HarrisLit.T1.F3FG.lieModel_exceptional ht hm))
   have hβ : orderOf (MulAut.congr e α) = 2 :=
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α).trans hα
   exact Or.inl (hexp F p f hp hp2 hadm.2.1 hF _ hβ _ (fixedSubgroupCongrEquiv e α) Kc hKc)
@@ -498,7 +490,7 @@ theorem gls3OddFamilyInput_G2
   intro J _ n p f hp hp2 hadm hm α hα Kc hKc
   have hf : 1 ≤ f := hadm.2.1
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .G2
-    ((GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2 : UntwistedChevalleyModel J
+    ((HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2 : UntwistedChevalleyModel J
       .G2 (p ^ f))
   have hβ : orderOf (MulAut.congr e α) = 2 :=
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α).trans hα
@@ -512,7 +504,7 @@ theorem gls3OddFamilyInput_G2
     · refine Or.inr ⟨rfl, ?_, fun hin => hβo ?_, hPSL⟩
       · rw [show n = 0 from hadm.2.2.1] at hm
         exact hm
-      · exact (LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff e α).2 hin
+      · exact (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).2 hin
   · exact Or.inl (odd_F4_E8_G2_explicit (Or.inr (Or.inr rfl)) hinner hp hp2 (fun _ => hp3) hf hF
       _ hβ (fixedSubgroupCongrEquiv e α) hKc)
 

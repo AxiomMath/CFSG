@@ -5,27 +5,16 @@ public import CFSG.Certificates.Kernel.Spor.Fi24PcGroup
 public import CFSG.Certificates.Kernel.Spor.Fi24NetPtSound
 import CFSG.Certificates.Kernel.Spor.Fi24FixSound
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
 namespace CFSG.KS.Fi24Pc
 
 open CFSG.KC CFSG.KC.Loop CFSG.KC.Fi24Pc CFSG.KS.Fi24NetPt CFSG.KC.Fi24NetPt CFSG.KC.Fi24Net
-
-theorem bAnd_eq (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
-
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-theorem notB_eq (a : Bool) : notB a = !a := by cases a <;> rfl
-
-theorem bIf_eq (c a b : Bool) : bIf(c, a, b) = if c then a else b := by cases c <;> rfl
-
-theorem nIf_eq (c : Bool) (a b : Nat) : nIf(c, a, b) = if c then a else b := by cases c <;> rfl
-
-theorem beq_iff {a b : Nat} : Nat.beq a b = true ↔ a = b := ⟨Nat.eq_of_beq_eq_true, fun h => by
-  rw [h]; exact Nat.beq_refl b⟩
-
-theorem blt_iff {a b : Nat} : Nat.blt a b = true ↔ a < b := by rw [Nat.blt_eq]
 
 theorem two_pow_two_mul (k : Nat) : 2 ^ (k * 2 ^ 1) = 4 ^ k := by
   rw [pow_one, mul_comm, pow_mul]
@@ -66,10 +55,6 @@ theorem mod_four_pow_eq_zero : ∀ i u, u % 4 ^ i = 0 ↔ ∀ k < i, dg u k = 0
       have h1 := (mod_four_pow_eq_zero i (u / 4)).2 fun k hk => by rw [← hd]; exact h (k + 1) (by omega)
       rw [h0, h1]
 
-private theorem two_pow_two_mul' (k : Nat) : 2 ^ (2 * k) = 4 ^ k := by
-  rw [show (4 : Nat) = 2 ^ 2 by norm_num]
-  exact pow_mul 2 2 k
-
 private theorem testBit_1431655765 {k : Nat} (hk : k < 16) :
     (1431655765 : Nat).testBit (2 * k) = true := by
   have h : ∀ k < 16, (1431655765 : Nat).testBit (2 * k) = true := by decide
@@ -77,7 +62,7 @@ private theorem testBit_1431655765 {k : Nat} (hk : k < 16) :
 
 private theorem testBit_two_mul_of_dg_eq_three {u k : Nat} (h : dg u k = 3) :
     u.testBit (2 * k) = true := by
-  rw [Nat.testBit_eq_decide_div_mod_eq, two_pow_two_mul']
+  rw [Nat.testBit_eq_decide_div_mod_eq, CFSG.KS.Fi24Pc.two_pow_two_mul']
   have hq : u / 4 ^ k % 2 = 1 := by
     have h' := Nat.mod_mod_of_dvd (u / 4 ^ k) (by norm_num : 2 ∣ 4)
     unfold dg at h
@@ -88,7 +73,7 @@ private theorem testBit_two_mul_succ_of_dg_eq_three {u k : Nat} (h : dg u k = 3)
     u.testBit (2 * k + 1) = true := by
   rw [Nat.testBit_eq_decide_div_mod_eq]
   have hp : 2 ^ (2 * k + 1) = 4 ^ k * 2 := by
-    rw [pow_succ, two_pow_two_mul']
+    rw [pow_succ, CFSG.KS.Fi24Pc.two_pow_two_mul']
   rw [hp, ← Nat.div_div_eq_div_mul]
   have hq : u / 4 ^ k / 2 % 2 = 1 := by
     unfold dg at h
@@ -96,7 +81,7 @@ private theorem testBit_two_mul_succ_of_dg_eq_three {u k : Nat} (h : dg u k = 3)
   simp [hq]
 
 theorem nwOK_spec {u : Nat} (h : nwOK u = true) : u < 4 ^ 16 ∧ ∀ k, dg u k < 3 := by
-  rw [nwOK, andB_eq, Bool.and_eq_true, blt_iff, beq_iff] at h
+  rw [nwOK, Fi24G2eS.andB_eqE, Bool.and_eq_true, blt_eq_true, beq_eq_true] at h
   obtain ⟨h1, h2⟩ := h
   have h2' : (u &&& (u >>> 1)) &&& 1431655765 = 0 := by
     simpa only [Nat.land_eq, Nat.shiftRight_eq'] using h2
@@ -150,7 +135,7 @@ theorem land_lowM_eq_gw {c k : Nat} (h : Nat.land c (lowM (k + 1)) = gw k) :
 theorem apP_nil (f : Nat → Nat → Nat) (x : Nat) : apP f [] x = x := rfl
 
 theorem apP_cons (f : Nat → Nat → Nat) (l : Nat) (w : List Nat) (x : Nat) :
-    apP f (l :: w) x = f l (apP f w x) := strictN_eq _ _
+    apP f (l :: w) x = f l (apP f w x) := Ord.strictN_eqO _ _
 
 theorem apP_eq (f : Nat → Nat → Nat) (w : List Nat) (x : Nat) : apP f w x = w.foldr f x := by
   induction w with
@@ -163,8 +148,8 @@ theorem eqP_spec {f : Nat → Nat → Nat} {B u v : List Nat} (h : eqP f B u v =
   | nil => simp
   | cons b B ih =>
     have h' : (Nat.beq (apP f u b) (apP f v b) && eqP f B u v) = true := by
-      rw [← bAnd_eq]; exact h
-    rw [Bool.and_eq_true, beq_iff] at h'
+      rw [← C690.gcBA]; exact h
+    rw [Bool.and_eq_true, beq_eq_true] at h'
     intro c hc
     rcases List.mem_cons.1 hc with rfl | hc
     · rw [← apP_eq, ← apP_eq]; exact h'.1
@@ -175,24 +160,16 @@ theorem testBit_walkP {W : Nat → Nat → Nat} : ∀ (w : List Nat), (∀ l ∈
     ∀ v q, (walkP W w v).testBit q = v.testBit (w.foldr (LN W) q)
   | [], _, _, _ => rfl
   | l :: w, h, v, q => by
-    have e : walkP W (l :: w) v = walkP W w (planeL W l v) := strictN_eq _ _
+    have e : walkP W (l :: w) v = walkP W w (planeL W l v) := Ord.strictN_eqO _ _
     rw [e, testBit_walkP w (fun l' hl' => h l' (List.mem_cons_of_mem l hl')) (planeL W l v) q,
       testBit_planeL (h l List.mem_cons_self)]
     rfl
 
 open CFSG.KS.Fi24Net in
-theorem LN_lt19 {W : Nat → Nat → Nat} {l : Nat} (hl : NV (W (l / 2))) {q : Nat} (hq : q < 524288) :
-    LN W l q < 524288 := by
-  unfold LN
-  split_ifs
-  · exact pF_lt hl hq
-  · exact pR_lt hl hq
-
-open CFSG.KS.Fi24Net in
 theorem foldr_LN_lt {W : Nat → Nat → Nat} : ∀ (w : List Nat), (∀ l ∈ w, NV (W (l / 2))) →
     ∀ q < 524288, w.foldr (LN W) q < 524288
   | [], _, _, hq => hq
-  | l :: w, h, q, hq => LN_lt19 (h l List.mem_cons_self)
+  | l :: w, h, q, hq => Fi24Kit.LN_lt (h l List.mem_cons_self)
       (foldr_LN_lt w (fun l' hl' => h l' (List.mem_cons_of_mem l hl')) q hq)
 
 open CFSG.KS.Fi24Net in
@@ -206,7 +183,7 @@ theorem pcw_spec {NW XW : Nat → Nat → Nat} {words : List (List Nat)} {defs :
   unfold pcwOK at e
   rw [CFSG.KS.Fi24Net.letB_eq'] at e
   by_cases h4 : j < 4
-  · have hb : Nat.blt j 4 = true := blt_iff.2 h4
+  · have hb : Nat.blt j 4 = true := blt_eq_true.2 h4
     rw [hb] at e
     change Nat.beq (walkP NW (genW words defs j) (tpl k)) (netF (XW j) (tpl k)) = true at e
     have e2 : (walkP NW (genW words defs j) (tpl k)).testBit q = (netF (XW j) (tpl k)).testBit q := by
@@ -217,7 +194,7 @@ theorem pcw_spec {NW XW : Nat → Nat → Nat} {words : List (List Nat)} {defs :
   · have hb : Nat.blt j 4 = false := by
       cases e' : Nat.blt j 4
       · rfl
-      · exact absurd (blt_iff.1 e') h4
+      · exact absurd (blt_eq_true.1 e') h4
     rw [hb] at e
     change Nat.beq (walkP XW (genW words defs j) (tpl k)) (netF (XW j) (tpl k)) = true at e
     have e2 : (walkP XW (genW words defs j) (tpl k)).testBit q = (netF (XW j) (tpl k)).testBit q := by
@@ -339,7 +316,7 @@ theorem evO_spec {x : ℕ → G} {OP TB : Nat} (hT : TabF act x OP TB) {u : Nat}
       have e16 : 16 - (j + 1) = 15 - j := by omega
       rw [e16, nvFrom_succ hk, show 15 - j + 1 = 16 - j by omega, hmul, ← ih2]
       change strictN _ _ < 729 ∧ opt OP (strictN _ _) = _
-      rw [strictN_eq]
+      rw [Ord.strictN_eqO]
       dsimp only
       rw [show Nat.sub 15 j = 15 - j from rfl, ex_eq]
       generalize (Nat.rec (motive := fun _ => Nat) a
@@ -364,16 +341,12 @@ theorem evW_spec {x : ℕ → G} {OP TB : Nat} (hT : TabF act x OP TB) {ws : Lis
   | nil => exact ⟨ha, by rw [List.map_nil, List.prod_nil, hone]; rfl⟩
   | cons w ws ih =>
     obtain ⟨i1, i2⟩ := ih fun w' hw' => hw w' (List.mem_cons_of_mem _ hw')
-    have e : evW TB (w :: ws) a = evO TB w (evW TB ws a) := strictN_eq _ _
+    have e : evW TB (w :: ws) a = evO TB w (evW TB ws a) := Ord.strictN_eqO _ _
     obtain ⟨o1, o2⟩ := evO_spec act hmul hone hT (hw w List.mem_cons_self) i1
     rw [e, List.map_cons, List.prod_cons, hmul, ← i2]
     exact ⟨o1, o2⟩
 
 end Act
-
-theorem land3 (g : Nat) : Nat.land g 3 = g % 4 := by
-  change g &&& (2 ^ 2 - 1) = _
-  rw [Nat.and_two_pow_sub_one_eq_mod]
 
 theorem fldA (g : Nat) : fld(g, nat_lit 2, nat_lit 4294967295) = g / 4 % 2 ^ 32 := by
   change (g >>> 2) &&& (2 ^ 32 - 1) = _
@@ -384,16 +357,11 @@ theorem shr34 (g : Nat) : Nat.shiftRight g 34 = g / 2 ^ 34 := Nat.shiftRight_eq_
 theorem kidsL_cons (i y g : Nat) (L G : List Nat) :
     kidsL i (y :: L) (g :: G) = kids i y g (kidsL i L G) := rfl
 
-theorem beq_false' {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
 theorem kids_eq (i y g : Nat) (rest : List Nat) : kids i y g rest =
     if g % 4 = 0 then rest else if g % 4 = 1 then y :: rest else
       y :: (y + 4 ^ i) :: (y + 2 * 4 ^ i) :: rest := by
   unfold kids
-  rw [land3]
+  rw [land_three]
   dsimp only
   by_cases h0 : g % 4 = 0
   · rw [ite_eq_left h0, h0]
@@ -401,7 +369,7 @@ theorem kids_eq (i y g : Nat) (rest : List Nat) : kids i y g rest =
   · by_cases h1 : g % 4 = 1
     · rw [ite_eq_right h0, ite_eq_left h1, h1]
       rfl
-    · rw [ite_eq_right h0, ite_eq_right h1, beq_false' h0, beq_false' h1]
+    · rw [ite_eq_right h0, ite_eq_right h1, CFSG.KS.Fi24Net.beq_false h0, CFSG.KS.Fi24Net.beq_false h1]
       change y :: (Nat.add y (gw i)) :: (Nat.add y (Nat.shiftLeft (gw i) 1)) :: rest = _
       rw [gw_eq, Nat.shiftLeft_eq', Nat.shiftLeft_eq, pow_one, mul_comm]
       rfl
@@ -565,8 +533,8 @@ theorem eqO_spec {TB : Nat} {B l₁ l₂ : List Nat} (h : eqO TB B l₁ l₂ = t
   | nil => simp
   | cons b B ih =>
     have h' : (Nat.beq (evW TB l₁ b) (evW TB l₂ b) && eqO TB B l₁ l₂) = true := by
-      rw [← bAnd_eq]; exact h
-    rw [Bool.and_eq_true, beq_iff] at h'
+      rw [← C690.gcBA]; exact h
+    rw [Bool.and_eq_true, beq_eq_true] at h'
     intro c hc
     rcases List.mem_cons.1 hc with rfl | hc
     · exact h'.1
@@ -577,8 +545,8 @@ theorem eqL_spec : ∀ {l m : List Nat}, eqL l m = true → l = m
   | [], _ :: _, h => absurd h (by simp [eqL])
   | _ :: _, [], h => absurd h (by simp [eqL])
   | a :: l, b :: m, h => by
-    have h' : (Nat.beq a b && eqL l m) = true := by rw [← bAnd_eq]; exact h
-    rw [Bool.and_eq_true, beq_iff] at h'
+    have h' : (Nat.beq a b && eqL l m) = true := by rw [← C690.gcBA]; exact h
+    rw [Bool.and_eq_true, beq_eq_true] at h'
     rw [h'.1, eqL_spec h'.2]
 
 theorem lenL_eq (l : List Nat) : lenL l = l.length := by
@@ -593,13 +561,13 @@ theorem relOK_spec {f : Nat → Nat → Nat} {PW CJ j : Nat} (h : relOK f PW CJ 
       Nat.land (f32 CJ (16 * j + k)) (lowM (k + 1)) = gw k ∧
       eqP f cb [2 * j + 1, 2 * k, 2 * j] (nwL (f32 CJ (16 * j + k))) = true := by
   unfold relOK at h
-  rw [bAnd_eq, Bool.and_eq_true] at h
+  rw [C690.gcBA, Bool.and_eq_true] at h
   obtain ⟨hA, hrec⟩ := h
-  rw [andB_eq, Bool.and_eq_true] at hA
+  rw [Fi24G2eS.andB_eqE, Bool.and_eq_true] at hA
   obtain ⟨hXY, hZ⟩ := hA
-  rw [andB_eq, Bool.and_eq_true] at hXY
+  rw [Fi24G2eS.andB_eqE, Bool.and_eq_true] at hXY
   obtain ⟨hX, hY⟩ := hXY
-  rw [beq_iff] at hY
+  rw [beq_eq_true] at hY
   have hj1 : Nat.shiftLeft j 1 = 2 * j := by
     rw [Nat.shiftLeft_eq', Nat.shiftLeft_eq, pow_one, mul_comm]
   refine ⟨⟨hX, ?_, ?_⟩, ?_⟩
@@ -615,19 +583,19 @@ theorem relOK_spec {f : Nat → Nat → Nat} {PW CJ j : Nat} (h : relOK f PW CJ 
     have hlow1 : Nat.add (2 * j) 1 = 2 * j + 1 := rfl
     have hk1 : Nat.shiftLeft k 1 = 2 * k := by
       rw [Nat.shiftLeft_eq', Nat.shiftLeft_eq, pow_one, mul_comm]
-    have hf := CFSG.KC.Fi24FixS.recAnd (fun k => bIf(Nat.blt j k,
+    have hf := recAnd (fun k => bIf(Nat.blt j k,
       CFSG.KC.LceS.letB (f32 CJ (Nat.add (Nat.shiftLeft j 4) k)) (fun c =>
         andB (andB (nwOK c) (Nat.beq (Nat.land c (lowM (Nat.add k 1))) (gw k)))
           (eqP f cb [Nat.add (Nat.shiftLeft j 1) 1, Nat.shiftLeft k 1, Nat.shiftLeft j 1]
             (nwL c))), true)) 16 hrec k hk16
-    have hblt : Nat.blt j k = true := blt_iff.2 hjk
+    have hblt : Nat.blt j k = true := blt_eq_true.2 hjk
     rw [hblt] at hf
     simp only [CFSG.KS.Fi24Net.letB_eq'] at hf
-    rw [andB_eq, Bool.and_eq_true] at hf
+    rw [Fi24G2eS.andB_eqE, Bool.and_eq_true] at hf
     obtain ⟨hfk, hfz⟩ := hf
-    rw [andB_eq, Bool.and_eq_true] at hfk
+    rw [Fi24G2eS.andB_eqE, Bool.and_eq_true] at hfk
     obtain ⟨hfn, hfe⟩ := hfk
-    rw [beq_iff] at hfe
+    rw [beq_eq_true] at hfe
     exact ⟨by rw [harg] at hfn; exact hfn,
       by rw [harg] at hfe; rw [hlow] at hfe; exact hfe,
       by rw [harg] at hfz; rw [hj1, hlow1, hk1] at hfz; exact hfz⟩
@@ -646,11 +614,11 @@ private theorem oOK_lt_of_lt_of_le {f : ℕ → ℕ} {n : ℕ} (hf : ∀ a < n, 
 theorem oOK_spec {OP : Nat} (h : oOK OP = true) :
     (∀ a < 729, opt OP a < 306936) ∧ ∀ a < 729, ∀ b < 729, opt OP a = opt OP b → a = b := by
   unfold oOK at h
-  rw [andB_eq, Bool.and_eq_true] at h
+  rw [Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
   obtain ⟨h728, hall⟩ := h
-  have h728' : opt OP 728 < 306936 := blt_iff.1 h728
+  have h728' : opt OP 728 < 306936 := blt_eq_true.1 h728
   have hstep : ∀ a < 728, opt OP a < opt OP (a + 1) := fun a ha =>
-    blt_iff.1 (CFSG.KC.Fi24FixS.allBelow_spec hall (by norm_num) a ha)
+    blt_eq_true.1 (CFSG.KC.Fi24FixS.allBelow_spec hall (by norm_num) a ha)
   refine ⟨fun a ha => ?_, fun a ha b hb hab => ?_⟩
   · rcases Nat.lt_succ_iff_lt_or_eq.1 ha with hlt | rfl
     · exact lt_trans (oOK_lt_of_lt_of_le hstep 728 a hlt le_rfl) h728'
@@ -665,13 +633,13 @@ theorem tabOK_spec {XW : Nat → Nat → Nat} {OP TB k a : Nat} (h : tabOK XW OP
       tb TB k 2 a = tb TB k 1 (tb TB k 1 a) := by
   unfold tabOK at h
   simp only [CFSG.KS.Fi24Net.letB_eq'] at h
-  rw [bAnd_eq, Bool.and_eq_true] at h
+  rw [C690.gcBA, Bool.and_eq_true] at h
   obtain ⟨hb1, hb2⟩ := h
-  rw [bAnd_eq, Bool.and_eq_true] at hb2
+  rw [C690.gcBA, Bool.and_eq_true] at hb2
   obtain ⟨hbe, hbs⟩ := hb2
-  rw [blt_iff] at hb1
-  rw [beq_iff] at hbe
-  rw [beq_iff] at hbs
+  rw [blt_eq_true] at hb1
+  rw [beq_eq_true] at hbe
+  rw [beq_eq_true] at hbs
   have hk1 : Nat.shiftLeft k 1 = 2 * k := by
     rw [Nat.shiftLeft_eq', Nat.shiftLeft_eq, pow_one, mul_comm]
   exact ⟨hb1, by simpa only [hk1] using hbe, hbs⟩
@@ -680,9 +648,6 @@ inductive OReach (TB : Nat) (gs : List Nat) (b : Nat) : Nat → Prop
   | base : OReach TB gs b b
   | step {p : Nat} (g : Nat) : g ∈ gs → OReach TB gs b p → OReach TB gs b (evO TB g p)
 
-private theorem bAnd_true_iff {a b : Bool} : bAnd(a, b) = true ↔ a = true ∧ b = true := by
-  rw [bAnd_eq, Bool.and_eq_true]
-
 private theorem recAndL {f : Nat → Bool} : ∀ gs : List Nat,
     List.rec (motive := fun _ => Bool) true (fun g _ ih => bAnd(f g, ih)) gs = true →
       ∀ g ∈ gs, f g = true
@@ -690,7 +655,7 @@ private theorem recAndL {f : Nat → Bool} : ∀ gs : List Nat,
   | g₀ :: gs, h, g, hg => by
     have hh : bAnd(f g₀, List.rec (motive := fun _ => Bool) true
         (fun g _ ih => bAnd(f g, ih)) gs) = true := h
-    rw [bAnd_true_iff] at hh
+    rw [band_true] at hh
     rcases List.mem_cons.1 hg with rfl | hg
     · exact hh.1
     · exact recAndL gs hh.2 g hg
@@ -701,11 +666,11 @@ private theorem orbOK_gens {TB : Nat} {B gs R : List Nat} {l : Nat}
   have h1 : List.rec (motive := fun _ => Bool) true
       (fun g _ ih => bAnd(andB (nwOK g) (fixB TB g B l), ih)) gs = true := by
     unfold orbOK at h
-    rw [bAnd_eq, Bool.and_eq_true] at h
+    rw [C690.gcBA, Bool.and_eq_true] at h
     exact h.1
   intro g hg
   have h2 := recAndL (f := fun g => andB (nwOK g) (fixB TB g B l)) gs h1 g hg
-  rw [andB_eq, Bool.and_eq_true] at h2
+  rw [Fi24G2eS.andB_eqE, Bool.and_eq_true] at h2
   exact h2
 
 private theorem fixB_aux {TB g : Nat} : ∀ (k : Nat) (B : List Nat),
@@ -714,7 +679,7 @@ private theorem fixB_aux {TB g : Nat} : ∀ (k : Nat) (B : List Nat),
   | k + 1, [], _, m, _, hlen => absurd hlen (by simp)
   | k + 1, b :: B, h, m, hm, hlen => by
     have h' : bAnd(Nat.beq (evO TB g b) b, fixB TB g B k) = true := h
-    rw [bAnd_true_iff, beq_iff] at h'
+    rw [band_true, beq_eq_true] at h'
     rcases Nat.eq_zero_or_pos m with rfl | hpos
     · rw [List.getElem!_cons_zero]
       exact h'.1
@@ -722,20 +687,13 @@ private theorem fixB_aux {TB g : Nat} : ∀ (k : Nat) (B : List Nat),
       rw [List.getElem!_cons_succ]
       exact fixB_aux k B h'.2 m' (by omega) (by simpa using hlen)
 
-private theorem nth_mem {gs : List Nat} {h : Nat} (hh : h < gs.length) : nth gs h ∈ gs := by
+public theorem nth_mem {gs : List Nat} {h : Nat} (hh : h < gs.length) : nth gs h ∈ gs := by
   induction gs generalizing h with
   | nil => simp at hh
   | cons g gs ih =>
     cases h with
     | zero => exact List.mem_cons_self
     | succ h => exact List.mem_cons_of_mem _ (ih (by simpa using hh))
-
-private theorem land_20 (S : Nat) : Nat.land S 1048575 = S % 2 ^ 20 := by
-  change S &&& (2 ^ 20 - 1) = _
-  rw [Nat.and_two_pow_sub_one_eq_mod]
-
-private theorem shr_20 (S : Nat) : Nat.shiftRight S 20 = S / 2 ^ 20 :=
-  Nat.shiftRight_eq_div_pow S 20
 
 private theorem land_10 (r : Nat) : Nat.land r 1023 = r % 2 ^ 10 := by
   change r &&& (2 ^ 10 - 1) = _
@@ -765,32 +723,32 @@ private noncomputable def orbC2 (r S : Nat) : Bool :=
 private theorem orbC1_iff {TB : Nat} {gs : List Nat} {b0 r S : Nat} :
     orbC1 TB gs b0 r S = true ↔ OrbAcc TB gs b0 r S := by
   unfold orbC1 OrbAcc
-  rw [bIf_eq]
+  rw [ON.bIfE]
   by_cases hs : S % 2 ^ 20 = 0
-  · rw [ite_eq_left (beq_iff.2 hs)]
+  · rw [ite_eq_left (beq_eq_true.2 hs)]
     constructor
     · intro h
-      exact Or.inl ⟨hs, beq_iff.1 h⟩
+      exact Or.inl ⟨hs, beq_eq_true.1 h⟩
     · intro h
       rcases h with ⟨-, hb⟩ | ⟨hne, -⟩
-      · exact beq_iff.2 hb
+      · exact beq_eq_true.2 hb
       · exact absurd hs hne
-  · rw [ite_eq_right (by rw [beq_false' hs]; simp)]
+  · rw [ite_eq_right (by rw [CFSG.KS.Fi24Net.beq_false hs]; simp)]
     constructor
     · intro h
-      rw [bAnd_true_iff, bAnd_true_iff] at h
-      exact Or.inr ⟨hs, h.1, blt_iff.1 h.2.1, beq_iff.1 h.2.2⟩
+      rw [band_true, band_true] at h
+      exact Or.inr ⟨hs, h.1, blt_eq_true.1 h.2.1, beq_eq_true.1 h.2.2⟩
     · intro h
       rcases h with ⟨h0, -⟩ | ⟨-, hbit, hlt, hev⟩
       · exact absurd h0 hs
-      · rw [bAnd_true_iff, bAnd_true_iff]
-        exact ⟨hbit, blt_iff.2 hlt, beq_iff.2 hev⟩
+      · rw [band_true, band_true]
+        exact ⟨hbit, blt_eq_true.2 hlt, beq_eq_true.2 hev⟩
 
 private theorem orbC2_iff {r S : Nat} :
     orbC2 r S = true ↔ r % 2 ^ 10 < 729 ∧
       (S / 2 ^ 20).testBit (r % 2 ^ 10) = false := by
   unfold orbC2
-  rw [bAnd_true_iff, notB_eq, blt_iff]
+  rw [band_true, Fi24Oct.notB_eqO, blt_eq_true]
   constructor
   · rintro ⟨h1, h2⟩
     exact ⟨h1, by simpa using h2⟩
@@ -849,7 +807,7 @@ private theorem orbStep_fail_absorb {TB : Nat} {gs : List Nat} {b0 r : Nat} :
 
 private theorem orbRun_cons (TB : Nat) (gs : List Nat) (b0 r : Nat) (R : List Nat) (S : Nat) :
     orbRun TB gs b0 (r :: R) S = orbRun TB gs b0 R (orbStep TB gs b0 r S) :=
-  strictN_eq _ _
+  Ord.strictN_eqO _ _
 
 private theorem orbRun_fail {TB : Nat} {gs : List Nat} {b0 : Nat} : ∀ R : List Nat,
     orbRun TB gs b0 R 1048575 = 1048575
@@ -953,8 +911,8 @@ theorem orbOK_spec_ {TB : Nat} {B gs R : List Nat} {l : Nat} (hR : R.length ≤ 
   · exact fixB_aux l B (hgens g hg).2 m hm hlt
   · have h2 : Nat.land (orbRun TB gs (nth B l) R 0) 1048575 = lenL R := by
       unfold orbOK at h
-      rw [bAnd_eq, Bool.and_eq_true] at h
-      exact beq_iff.1 h.2
+      rw [C690.gcBA, Bool.and_eq_true] at h
+      exact beq_eq_true.1 h.2
     rw [land_20, lenL_eq] at h2
     rcases orbRun_inv R 0 0 0 ∅ (orbInv_zero TB gs (nth B l)) with hfail | ⟨M, Sf, hInv⟩
     · rw [hfail] at h2
@@ -969,7 +927,7 @@ private theorem kidsOK_all {i : Nat} {L : List Nat}
     ∀ y ∈ L, nwOK y = true ∧ y < 4 ^ i := by
   intro y hy
   have hy' := recAndL (f := fun y => andB (nwOK y) (Nat.blt y (gw i))) L h y hy
-  rw [andB_eq, Bool.and_eq_true, gw_eq, blt_iff] at hy'
+  rw [Fi24G2eS.andB_eqE, Bool.and_eq_true, gw_eq, blt_eq_true] at hy'
   exact hy'
 
 theorem kidsOK_spec {i : Nat} {L L' G : List Nat} (h : kidsOK i L L' G = true) :
@@ -977,7 +935,7 @@ theorem kidsOK_spec {i : Nat} {L L' G : List Nat} (h : kidsOK i L L' G = true) :
   unfold kidsOK at h
   obtain ⟨h1, h2⟩ := CFSG.KC.Fi24FixS.bAnd_true h
   obtain ⟨hbeq, heq⟩ := CFSG.KC.Fi24FixS.bAnd_true h2
-  exact ⟨kidsOK_all h1, by simpa [lenL_eq] using beq_iff.1 hbeq, (eqL_spec heq).symm⟩
+  exact ⟨kidsOK_all h1, by simpa [lenL_eq] using beq_eq_true.1 hbeq, (eqL_spec heq).symm⟩
 
 theorem repOK_spec {TB : Nat} {B : List Nat} {i y g : Nat} (h : repOK TB B i y g = true) :
     (g % 4 = 0 → nwOK (g / 4 % 2 ^ 32) = true ∧ Nat.land (g / 4 % 2 ^ 32) (lowM i) ≠ 0 ∧
@@ -988,31 +946,31 @@ theorem repOK_spec {TB : Nat} {B : List Nat} {i y g : Nat} (h : repOK TB B i y g
     g % 4 ≠ 3 := by
   unfold repOK at h
   dsimp only at h
-  rw [land3, fldA, shr34] at h
+  rw [land_three, fldA, shr34] at h
   refine ⟨?_, ?_, ?_⟩
   · intro h0
-    have hb0 : Nat.beq (g % 4) 0 = true := by rw [beq_iff]; exact h0
+    have hb0 : Nat.beq (g % 4) 0 = true := by rw [beq_eq_true]; exact h0
     rw [hb0] at h
     dsimp only at h
-    rw [bAnd_eq, Bool.and_eq_true, bAnd_eq, Bool.and_eq_true] at h
+    rw [C690.gcBA, Bool.and_eq_true, C690.gcBA, Bool.and_eq_true] at h
     obtain ⟨h1, h2, h3⟩ := h
     have hq : Nat.beq (Nat.land (g / 4 % 2 ^ 32) (lowM i)) 0 = false := by
-      rw [notB_eq, Bool.not_eq_true'] at h2
+      rw [Fi24Oct.notB_eqO, Bool.not_eq_true'] at h2
       exact h2
     exact ⟨h1, Nat.ne_of_beq_eq_false hq, h3⟩
   · intro h1
-    have hb0 : Nat.beq (g % 4) 0 = false := beq_false' (by omega)
-    have hb1 : Nat.beq (g % 4) 1 = true := by rw [beq_iff]; exact h1
+    have hb0 : Nat.beq (g % 4) 0 = false := CFSG.KS.Fi24Net.beq_false (by omega)
+    have hb1 : Nat.beq (g % 4) 1 = true := by rw [beq_eq_true]; exact h1
     rw [hb0, hb1] at h
     dsimp only at h
-    rw [bAnd_eq, Bool.and_eq_true, bAnd_eq, Bool.and_eq_true, bAnd_eq, Bool.and_eq_true,
-      beq_iff] at h
+    rw [C690.gcBA, Bool.and_eq_true, C690.gcBA, Bool.and_eq_true, C690.gcBA, Bool.and_eq_true,
+      beq_eq_true] at h
     obtain ⟨h1', h2', h3', h4'⟩ := h
     exact ⟨h1', h2', h3', h4'⟩
   · intro h3
-    have hb0 : Nat.beq (g % 4) 0 = false := beq_false' (by omega)
-    have hb1 : Nat.beq (g % 4) 1 = false := beq_false' (by omega)
-    have hb2 : Nat.beq (g % 4) 2 = false := beq_false' (by omega)
+    have hb0 : Nat.beq (g % 4) 0 = false := CFSG.KS.Fi24Net.beq_false (by omega)
+    have hb1 : Nat.beq (g % 4) 1 = false := CFSG.KS.Fi24Net.beq_false (by omega)
+    have hb2 : Nat.beq (g % 4) 2 = false := CFSG.KS.Fi24Net.beq_false (by omega)
     rw [hb0, hb1, hb2] at h
     exact Bool.false_ne_true h
 
@@ -1033,7 +991,7 @@ private theorem pairAll_spec {P : Nat → Nat → Bool} :
     | nil => simp at hjG
     | cons g G =>
       change bAnd(P y g, pairAll P L G) = true at h
-      rw [bAnd_eq, Bool.and_eq_true] at h
+      rw [C690.gcBA, Bool.and_eq_true] at h
       cases j with
       | zero => simpa using h.1
       | succ k => exact ih G h.2 k (by simpa using hjL) (by simpa using hjG)
@@ -1102,32 +1060,32 @@ theorem finOK_spec {TB RP : Nat} {B : List Nat} {y f : Nat} (h : finOK TB B RP y
       eqO TB B [f / 2 ^ 34, y] [f32 RP (f / 4 % 2 ^ 32), f / 2 ^ 34] = true) := by
   unfold finOK at h
   dsimp only at h
-  rw [land3, fldA, shr34] at h
+  rw [land_three, fldA, shr34] at h
   refine ⟨?_, ?_, ?_⟩
   · intro h0
-    have hb0 : Nat.beq (f % 4) 0 = true := by rw [beq_iff]; exact h0
+    have hb0 : Nat.beq (f % 4) 0 = true := by rw [beq_eq_true]; exact h0
     rw [hb0] at h
     dsimp only at h
-    rwa [beq_iff] at h
+    rwa [beq_eq_true] at h
   · intro h1
-    have hb0 : Nat.beq (f % 4) 0 = false := beq_false' (by omega)
-    have hb1 : Nat.beq (f % 4) 1 = true := by rw [beq_iff]; exact h1
+    have hb0 : Nat.beq (f % 4) 0 = false := CFSG.KS.Fi24Net.beq_false (by omega)
+    have hb1 : Nat.beq (f % 4) 1 = true := by rw [beq_eq_true]; exact h1
     rw [hb0, hb1] at h
     dsimp only at h
-    rw [bAnd_eq, Bool.and_eq_true, bAnd_eq, Bool.and_eq_true] at h
+    rw [C690.gcBA, Bool.and_eq_true, C690.gcBA, Bool.and_eq_true] at h
     obtain ⟨h1', h2', h3'⟩ := h
     have hq : Nat.beq (f / 4 % 2 ^ 32) 0 = false := by
-      rw [notB_eq, Bool.not_eq_true'] at h2'
+      rw [Fi24Oct.notB_eqO, Bool.not_eq_true'] at h2'
       exact h2'
     exact ⟨h1', Nat.ne_of_beq_eq_false hq, h3'⟩
   · intro h0 h1
-    have hb0 : Nat.beq (f % 4) 0 = false := beq_false' h0
-    have hb1 : Nat.beq (f % 4) 1 = false := beq_false' h1
+    have hb0 : Nat.beq (f % 4) 0 = false := CFSG.KS.Fi24Net.beq_false h0
+    have hb1 : Nat.beq (f % 4) 1 = false := CFSG.KS.Fi24Net.beq_false h1
     rw [hb0, hb1] at h
     dsimp only at h
-    rw [bAnd_eq, Bool.and_eq_true, beq_iff] at h
+    rw [C690.gcBA, Bool.and_eq_true, beq_eq_true] at h
     obtain ⟨h2, h3⟩ := h
-    rw [bAnd_eq, Bool.and_eq_true, bAnd_eq, Bool.and_eq_true, blt_iff] at h3
+    rw [C690.gcBA, Bool.and_eq_true, C690.gcBA, Bool.and_eq_true, blt_eq_true] at h3
     obtain ⟨hlt, hw, heq⟩ := h3
     exact ⟨h2, hlt, hw, heq⟩
 
@@ -1137,12 +1095,12 @@ theorem xchunk_spec {X : Nat → Bool} {g : Nat}
         X (Nat.add (Nat.mul (nat_lit 8) g) m), true), ih)) (nat_lit 8) = true) :
     ∀ m < 8, 8 * g + m < 824 → X (8 * g + m) = true := by
   intro m hm hlt
-  have h1 := CFSG.KC.Fi24FixS.recAnd (fun m =>
+  have h1 := recAnd (fun m =>
     bIf(Nat.blt (Nat.add (Nat.mul (nat_lit 8) g) m) (nat_lit 824),
       X (Nat.add (Nat.mul (nat_lit 8) g) m), true)) 8 h m hm
-  rw [bIf_eq] at h1
+  rw [ON.bIfE] at h1
   have hb : Nat.blt (Nat.add (Nat.mul (nat_lit 8) g) m) (nat_lit 824) = true := by
-    rw [blt_iff]
+    rw [blt_eq_true]
     simpa using hlt
   rw [hb] at h1
   simpa using h1
@@ -1156,7 +1114,7 @@ private theorem transOK_list {NW XW : Nat → Nat → Nat} {RP l : Nat} {w t B :
   intro b hb
   have hb' := recAndL (f := fun b => Nat.beq (apP (letN NW) w (apP (letN NW) t b))
     (apP (letN NW) t (apP (letN XW) (nwL (f32 RP l)) b))) B h b hb
-  rw [beq_iff] at hb'
+  rw [beq_eq_true] at hb'
   simpa only [apP_eq] using hb'
 
 theorem transOK_spec {NW XW : Nat → Nat → Nat} {RP l : Nat} {w t : List Nat}
@@ -1164,7 +1122,7 @@ theorem transOK_spec {NW XW : Nat → Nat → Nat} {RP l : Nat} {w t : List Nat}
     ∀ b ∈ cb, w.foldr (letN NW) (t.foldr (letN NW) b) =
       t.foldr (letN NW) ((nwL (f32 RP l)).foldr (letN XW) b) := by
   unfold transOK at h
-  rw [andB_eq, Bool.and_eq_true] at h
+  rw [Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
   exact ⟨h.1, transOK_list h.2⟩
 
 end CFSG.KS.Fi24Pc

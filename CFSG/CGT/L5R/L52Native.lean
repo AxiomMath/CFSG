@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.L5R.RelData
 public import CFSG.GroupTheory.GL52.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -72,9 +74,6 @@ private theorem evalW_mem_closure {H : Type*} [Group H] (e : Fin 11 → H) (w : 
   rw [← FreeGroup.range_lift_eq_closure]
   exact ⟨_, rfl⟩
 
-private theorem zmod_two_eq_one_of_ne_zero : ∀ x : ZMod 2, x ≠ 0 → x = 1 := by
-  decide
-
 theorem closure_range_l52Mat : Subgroup.closure (Set.range l52Mat) = ⊤ := by
   set S := Subgroup.closure (Set.range l52Mat)
   have key : ∀ M : M5, M.det ≠ 0 → ∃ g ∈ S, (g : M5) = M := by
@@ -82,7 +81,7 @@ theorem closure_range_l52Mat : Subgroup.closure (Set.range l52Mat) = ⊤ := by
     refine diagonal_transvection_induction_of_det_ne_zero (fun M => ∃ g ∈ S, (g : M5) = M) M hM
       ?_ ?_ ?_
     · intro D hD
-      have h1 : D = fun _ => 1 := funext fun i => zmod_two_eq_one_of_ne_zero _
+      have h1 : D = fun _ => 1 := funext fun i => zmod2_eq_one _
         (Finset.prod_ne_zero_iff.1 (by rwa [det_diagonal] at hD) i (Finset.mem_univ i))
       exact ⟨1, S.one_mem, by rw [Units.val_one, h1, diagonal_one]⟩
     · rintro ⟨i, j, hij, c⟩

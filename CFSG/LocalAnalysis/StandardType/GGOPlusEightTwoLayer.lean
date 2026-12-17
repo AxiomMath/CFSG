@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGIOneRestFiveOrthMinusHolds
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -113,7 +115,7 @@ theorem fixes_of_commSpace_two (hK1 : ∀ c : K, c ^ 3 = 1 → c = 1)
   obtain ⟨f, rfl⟩ := hw
   simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
   rw [QuadraticMap.polar_add_right, QuadraticMap.polar_smul_right, QuadraticMap.polar_smul_right,
-    polar_self_eq_zero Q z, hYp z hzY (x z) hxzY]
+    rckFlagOm_polar_self Q z, hYp z hzY (x z) hxzY]
   simp
 
 theorem exists_twoSubgroup_layer_eight (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)

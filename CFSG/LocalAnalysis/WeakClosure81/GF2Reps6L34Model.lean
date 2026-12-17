@@ -93,11 +93,6 @@ theorem exists_rep
         exact ⟨b, hbB, Or.inr (Or.inr ⟨hbconj, b * (b₂ : R), B.mul_mem hbB b₂.2,
           hprodS, hprod_ne⟩)⟩
 
-theorem card_centralizer_r₃_inf_R :
-    Nat.card ↥(centralizer ({r₃} : Set (Equiv.Perm (Fin 42))) ⊓ R) = 240 := by
-  have h := card_centralizer_mul_of_isConj (IsConj.refl r₃R) conjClass₃.2
-  exact Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 1008) (h.trans (by norm_num))
-
 theorem exists_mem_C₃_of_commute_r₃ {r : Equiv.Perm (Fin 42)}
     (hr : r ∈ R) (hc : r * r₃ = r₃ * r) :
     ∃ c ∈ C₃, r = c ∨ r = c * r₂ ∨ r = c * r₃ ∨ r = c * r₄ := by

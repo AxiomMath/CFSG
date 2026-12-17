@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.Mason73.Fusion38
 public import CFSG.LocalAnalysis.Mason73.Fusion41
 public import CFSG.LocalAnalysis.Mason73.Model42
 public import CFSG.LocalAnalysis.Mason73.Theta
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -41,13 +47,6 @@ theorem exists_normalized_embedding [IsSimpleGroup G] (hn : 3 ≤ n) {ι : L4Mod
       exact hu
 
 omit [Finite G] in
-theorem conj_mem_commutator_self {C : Subgroup G} {c k : G} (hc : c ∈ C) (hk : k ∈ ⁅C, C⁆) :
-    c * k * c⁻¹ ∈ ⁅C, C⁆ := by
-  rw [← map_subtype_commutator] at hk ⊢
-  obtain ⟨k', hk', rfl⟩ := hk
-  exact ⟨⟨c, hc⟩ * k' * ⟨c, hc⟩⁻¹, (inferInstance : (commutator C).Normal).conj_mem _ hk' _, rfl⟩
-
-omit [Finite G] in
 theorem map_mem_commutator {ι : L4Model n →* G} {C : Subgroup G} (hC : ι.range ≤ C)
     {k : L4Model n} (hk : k ∈ commutator (L4Model n)) : ι k ∈ ⁅C, C⁆ := by
   have h : (commutator (L4Model n)).map ι ≤ ⁅C, C⁆ := by
@@ -75,7 +74,7 @@ theorem uT_mem_commutator_centralizer [IsSimpleGroup G] (hn : 3 ≤ n) {ι : L4M
       ⁅centralizer {ι (zT (n := n) (by omega))}, centralizer {ι (zT (n := n) (by omega))}⁆ := by
   have hS' : IsSylowOf 2 ι.range ⊤ := by
     rw [hS]
-    exact GHarris.isSylowOf_top S
+    exact CGT.Higman76.isSylowOf_coe_sylow S
   obtain ⟨hzx, h36i, -⟩ := fusionPattern hn hι S hS
   have hC := range_le_centralizer_zT (by omega) ι
   have hx1 : ι (x1T (n := n) (by omega)) ∈
@@ -94,7 +93,7 @@ theorem uT_mem_commutator_centralizer [IsSimpleGroup G] (hn : 3 ≤ n) {ι : L4M
     obtain ⟨h, hh, hlx⟩ := lemma41 hn hι hS' hzx hlz hc hc4 hg
     have : ι l = h⁻¹ * ι (x1T (by omega)) * h⁻¹⁻¹ := by rw [← hlx]; group
     rw [this]
-    exact conj_mem_commutator_self (inv_mem hh) hx1
+    exact mul_mul_inv_mem_commutator_of_mem (inv_mem hh) hx1
   rcases h36i with ⟨hu, -⟩ | ⟨huw, -⟩
   · exact key _ rfl hu
   · have h1 := key _ rfl huw
@@ -147,7 +146,7 @@ theorem lemma42 [IsSimpleGroup G] (hn : 3 ≤ n) {ι : L4Model n →* G}
       ⁅centralizer {ι (zT (n := n) (by omega))}, centralizer {ι (zT (n := n) (by omega))}⁆ := by
   have hS' : IsSylowOf 2 ι.range ⊤ := by
     rw [hS]
-    exact GHarris.isSylowOf_top S
+    exact CGT.Higman76.isSylowOf_coe_sylow S
   set C := centralizer {ι (zT (n := n) (by omega))} with hCdef
   have hC : ι.range ≤ C := range_le_centralizer_zT (by omega) ι
   have hu := uT_mem_commutator_centralizer hn hι S hS
@@ -170,13 +169,13 @@ theorem lemma42 [IsSimpleGroup G] (hn : 3 ≤ n) {ι : L4Model n →* G}
     exact Subgroup.map_mono (Group.Abelianization.commutator_le_ker _)
   · rintro ⟨b, hb, hbx⟩
     rw [hι hbx, SetLike.mem_coe, MonoidHom.mem_ker, xParity_xT] at hb
-    exact ofAdd_one_ne_one_zmod2 hb
+    exact ofAdd_one_ne_one hb
   · intro m a ha hb
     obtain ⟨b, hbm⟩ := hb
     have hxm : (ι (xT n)) ^ m = ι (xT n ^ m) := (map_zpow ι _ m).symm
     rw [hxm] at hbm ⊢
     have hbpow : ι (b ^ 2 ^ (n - 1)) = a⁻¹ * ι (x1T (by omega) ^ m) * a := by
-      rw [map_pow, hbm, GHarris.conj_pow_inv, ← map_pow, ← zpow_natCast, ← zpow_mul,
+      rw [map_pow, hbm, conj_pow_inv, ← map_pow, ← zpow_natCast, ← zpow_mul,
         mul_comm, zpow_mul, zpow_natCast, ← x1T_eq_pow (by omega)]
     have hza : a⁻¹ * ι (zT (n := n) (by omega)) * a = ι (zT (by omega)) := by
       have := Subgroup.mem_centralizer_singleton_iff.1 ha

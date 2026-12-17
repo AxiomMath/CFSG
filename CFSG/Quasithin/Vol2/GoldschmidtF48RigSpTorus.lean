@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431F45SpGeomBase
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -70,13 +71,6 @@ theorem conj_tElt_uElt (s r : Fˣ) (a b c d : F) :
   rw [mul_inv_eq_iff_eq_mul]
   exact tElt_mul_uElt s r a b c d
 
-theorem unit_ne_one_sq {ω : Fˣ} (h : ω ≠ 1) : (ω : F) ^ 2 ≠ 1 := by
-  intro h2
-  apply h
-  have h3 : ((ω : F) - 1) ^ 2 = 0 := by
-    linear_combination h2 + (1 - (ω : F)) * (CharP.cast_eq_zero F 2)
-  exact Units.ext (sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h3))
-
 theorem cent_radA2 {t : Fˣ} (ht : t ≠ 1) {q : antiSp F} (hq : q ∈ radA2 F)
     (hc : tElt t 1 * q * (tElt t 1)⁻¹ = q) : q = 1 := by
   obtain ⟨a, b, c, rfl⟩ := hq
@@ -95,7 +89,7 @@ theorem cent_radA2 {t : Fˣ} (ht : t ≠ 1) {q : antiSp F} (hq : q ∈ radA2 F)
     have : ((t : F) ^ 2 - 1) * c = 0 := by linear_combination hc2
     exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr ht2)
   rw [ha0, hb0, hc0]
-  exact uElt_zero_eq_one
+  exact LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one
 
 theorem cent_radA1 {t : Fˣ} (ht : t ≠ 1) {q : antiSp F} (hq : q ∈ radA1 F)
     (hc : tElt t t * q * (tElt t t)⁻¹ = q) : q = 1 := by
@@ -113,7 +107,7 @@ theorem cent_radA1 {t : Fˣ} (ht : t ≠ 1) {q : antiSp F} (hq : q ∈ radA1 F)
     have : ((t : F) ^ 2 - 1) * d = 0 := by linear_combination hd
     exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr ht2)
   rw [hb0, hc0, hd0]
-  exact uElt_zero_eq_one
+  exact LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one
 omit [CharP F 2] in
 theorem tElt_smul_epts (s r : Fˣ) (i : Fin 4) : (tElt s r : antiSp F) • (epts i : Pt F) = epts i :=
   smul_pt_eq_of_mem (v := ev i) rfl (by

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21dA8Core
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21dA8Par
 public import CFSG.GH74.Exceptional.LinearFourTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -45,7 +46,7 @@ theorem k21dGeomAt_SL4 : K21dGeomAt SL4 := by
   obtain ⟨hU, hUD, hDs, hED, hE, hE9, hinv⟩ := hUDE
   obtain ⟨c, hc⟩ := exists_conj_upperSub hU
   have hU' : U.map (MulAut.conj c⁻¹).toMonoidHom = upperSub := by
-    rw [hc, map_conj_inv_conj]
+    rw [hc, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
   have hyp := K21dHyp.map (MulAut.conj c⁻¹) ⟨hU, hUD, hDs, hED, hE, hE9, hinv⟩
   rw [hU'] at hyp
   obtain ⟨-, hUD', hDs', hED', -, hE9', -⟩ := hyp

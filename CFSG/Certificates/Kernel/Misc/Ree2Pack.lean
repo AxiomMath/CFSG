@@ -1,6 +1,9 @@
 module
 
 public import Certificates.Data.Kernel.Misc.Ree2
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Core
 
 public section
 
@@ -11,36 +14,6 @@ open CFSG.KC.Loop
 theorem sN (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
 
 theorem sB (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem nIf_eq (c : Bool) (t e : ℕ) :
-    Bool.rec (motive := fun _ => ℕ) e t c = if c = true then t else e := by cases c <;> rfl
-
-theorem bIf_eq (c : Bool) (t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by cases c <;> rfl
-
-theorem bA {a b : Bool} : Bool.rec (motive := fun _ => Bool) false b a = true ↔
-    a = true ∧ b = true := by cases a <;> simp
-
-theorem bNot {a : Bool} : Bool.rec (motive := fun _ => Bool) true false a = true ↔ a = false := by
-  cases a <;> simp
-
-theorem nbeq (a b : ℕ) : Nat.beq a b = decide (a = b) := by
-  cases h : Nat.beq a b
-  · exact (decide_eq_false (Nat.ne_of_beq_eq_false h)).symm
-  · exact (decide_eq_true (Nat.eq_of_beq_eq_true h)).symm
-
-theorem nblt (a b : ℕ) : Nat.blt a b = decide (a < b) := by
-  cases h : Nat.blt a b
-  · refine (decide_eq_false fun h' => ?_).symm
-    have : Nat.blt a b = true := Nat.blt_eq.mpr h'
-    rw [h] at this
-    exact Bool.false_ne_true this
-  · exact (decide_eq_true (Nat.blt_eq.mp h)).symm
-
-theorem nble (a b : ℕ) : Nat.ble a b = decide (a ≤ b) := by
-  cases h : Nat.ble a b
-  · exact (decide_eq_false (Nat.not_le_of_not_ble_eq_true (by rw [h]; simp))).symm
-  · exact (decide_eq_true (Nat.le_of_ble_eq_true h)).symm
 
 theorem loopN_zero (b : ℕ) (f : ℕ → ℕ → ℕ) (s : ℕ) : loopN 0 b f s = s := rfl
 
@@ -67,7 +40,7 @@ theorem allFrom_iff {n b : ℕ} {f : ℕ → Bool} :
   induction n generalizing b with
   | zero => exact ⟨fun _ i h1 h2 => absurd h2 (by omega), fun _ => rfl⟩
   | succ n ih =>
-    rw [allFrom_succ, bA, ih]
+    rw [allFrom_succ, band_true, ih]
     constructor
     · rintro ⟨h1, h2⟩ i hi hi'
       rcases Nat.eq_or_lt_of_le hi with rfl | hi
@@ -95,14 +68,8 @@ theorem logsOK_iff {q1 : ℕ} : ∀ {l : List ℕ}, logsOK q1 l = true ↔ ∀ x
   | [] => by simp [logsOK]
   | x :: l => by
     change Bool.rec (motive := fun _ => Bool) false (logsOK q1 l) (Nat.ble x q1) = true ↔ _
-    rw [bA, logsOK_iff, nble]
+    rw [band_true, logsOK_iff, ble_dec]
     simp
-
-theorem testBit_fld (X o w t : ℕ) :
-    (Nat.land (Nat.shiftRight X o) (2 ^ w - 1)).testBit t =
-      (decide (t < w) && X.testBit (o + t)) := by
-  change ((X >>> o) &&& (2 ^ w - 1)).testBit t = _
-  rw [Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one, Bool.and_comm]
 
 theorem fld_eq_of_testBit {X o w v : ℕ} (hv : v < 2 ^ w)
     (h : ∀ t < w, X.testBit (o + t) = v.testBit t) :
@@ -116,22 +83,13 @@ theorem fld_eq_of_testBit {X o w v : ℕ} (hv : v < 2 ^ w)
       Nat.testBit_lt_two_pow (hv.trans_le (Nat.pow_le_pow_right (by norm_num) (by omega)))
     simp [ht, this]
 
-theorem fld_lt (X o w : ℕ) : Nat.land (Nat.shiftRight X o) (2 ^ w - 1) < 2 ^ w := by
-  change (X >>> o) &&& (2 ^ w - 1) < 2 ^ w
-  rw [Nat.and_two_pow_sub_one_eq_mod]
-  exact Nat.mod_lt _ (by positivity)
-
-theorem fld_eq_mod (X o w : ℕ) : Nat.land (Nat.shiftRight X o) (2 ^ w - 1) = X / 2 ^ o % 2 ^ w := by
-  change (X >>> o) &&& (2 ^ w - 1) = _
-  rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
-
 theorem n65535 : (65535 : ℕ) = 2 ^ 16 - 1 := by norm_num
 
 theorem getP_def (M p : ℕ) : getP M p = Nat.land (Nat.shiftRight M (16 * p)) (2 ^ 16 - 1) := rfl
 
 theorem getP_lt (M p : ℕ) : getP M p < 2 ^ 16 := by
   rw [getP_def]
-  exact fld_lt _ _ _
+  exact Pack.fld_lt _ _ _
 
 theorem getP_eq_of_testBit {M p v : ℕ} (hv : v < 2 ^ 16)
     (h : ∀ t < 16, M.testBit (16 * p + t) = v.testBit t) : getP M p = v := by

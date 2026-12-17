@@ -26,7 +26,7 @@ noncomputable def hjQuotEquiv :
 theorem nParam_Hj_le_one :
     E1.nParam Hj ≤ 1 := by
   have hM := j4Facts.mat
-  have : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J j4Facts]; norm_num)
+  have : Finite J := Nat.finite_of_card_ne_zero (by rw [J4Facts.cardJ j4Facts]; norm_num)
   have hE2 : IsPGroup 2 ↥((Eg uJ 11).subgroupOf Hj) :=
     (isPGroup_Eg (elem_uJ hM)).of_equiv (Subgroup.subgroupOfEquivOfLe Eg_le_Hj).symm
   have hEs : Group.IsSolvable ↥((Eg uJ 11).subgroupOf Hj) := by

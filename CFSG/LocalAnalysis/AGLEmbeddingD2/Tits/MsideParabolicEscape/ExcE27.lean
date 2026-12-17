@@ -247,7 +247,7 @@ theorem false_of_cover_triple {L S₀ A₁ A₂ : Subgroup W} (hL : IsComponentO
           D.cartan j k = 0 ∧ c i = c j ∧ c j = c k)) : False := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨π', hπ', hT⟩ := exists_borelQuotient_conj hS h
+  obtain ⟨π', hπ', hT⟩ := McLaughlin.TightPairAndPureRank.exists_conj_borelQuotient hS h
   have hnode := cover_of_borelQuotient hS hcov hπ' hT
   set q := QuotientGroup.mk' (Subgroup.center ↥L) with hq
   let c : Fin D.rank → Bool :=

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2P73
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GH74.GLS.C3.Layer1.Th2P61Strong
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -59,7 +60,7 @@ theorem Obstr52.false_of_image_le (hG4 : pRank 2 G ≤ 4) {B : Subgroup G} {b : 
   rw [← hFeq] at htA
   have ht1 : t ≠ 1 := (Equiv.Perm.IsSwap.isCycle ht).ne_one
   have hsupp := hS₄ t htA ht1
-  have h2 : t.support.card = 2 := Equiv.Perm.card_support_eq_two.2 ht
+  have h2 : t.supportFinset.card = 2 := Equiv.Perm.card_supportFinset_eq_two.2 ht
   rw [hsupp, hS₄card] at h2
   omega
 
@@ -83,7 +84,7 @@ theorem Obstr52.ne_K (hG : C3Hyp G) {x y : G} {K T S : Subgroup G} (hs : Th2Std 
   refine hobs.false_of_image_le hG4 hBel (A := U) (by rw [hU.2.2]) hUN ?_
   intro g hg
   have hg' : g ∈ U ⊔ E₁ := hBdef ▸ hg
-  obtain ⟨u, hu, q, hq, hgq⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨u, hu, q, hq, hgq⟩ := exists_mul_of_mem_sup_of_comm
     (fun u hu q hq => hPQ.comm u (hU.1 hu) q (hEqQ hq)) hg'
   have hqs : q ∈ centralizerSection J (pPrimeCoreOf 2 J) := (hEqQ hq).2.2
   have hqN : q ∈ normalizer (J : Set G) := hBN q (hBdef ▸ Subgroup.mem_sup_right hq)
@@ -126,7 +127,7 @@ theorem Obstr52.ne_x (hG : C3Hyp G) {x y : G} {K T S : Subgroup G} (hs : Th2Std 
   refine hobs.false_of_image_le hG4 hBel (A := E₁) hE₁card hE₁N ?_
   intro g hg
   have hg' : g ∈ U ⊔ E₁ := hBdef ▸ hg
-  obtain ⟨u, hu, q, hq, hgq⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨u, hu, q, hq, hgq⟩ := exists_mul_of_mem_sup_of_comm
     (fun u hu q hq => hPQ.comm u (hU.1 hu) q (hEqQ hq)) hg'
   have huK : u ∈ K := (hU.1 hu).2
   have hus : u ∈ centralizerSection J (pPrimeCoreOf 2 J) := hKJ huK

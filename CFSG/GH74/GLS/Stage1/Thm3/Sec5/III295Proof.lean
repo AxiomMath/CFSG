@@ -109,7 +109,7 @@ theorem iii2_9_5_r2_of_II4 (h44 : II4_44) (h2A7 : II4_2A7) : III2_9_5_r2 := by
       rw [hN1, one_pow]
     have hM2 : Oz z ≤ M := by
       intro o ho
-      have hoC : o ∈ Cz z := TwoThin.pPrimeCoreOf_le (Cz z) ho
+      have hoC : o ∈ Cz z := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le (Cz z) ho
       have h1 : (⟨o, ho⟩ : ↥(Oz z)) ^ m = 1 := pow_card_eq_one'
       have h2 : o ^ m = 1 := by simpa using congrArg Subtype.val h1
       have hoC₁ : o ∈ C₁ := by

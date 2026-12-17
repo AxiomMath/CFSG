@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Bg.TwoGroups.Models
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -48,8 +51,6 @@ variable {F : Type} [Field F] [CharP F 2]
 
 section Aux
 
-theorem ut_two_eq : (2 : F) = 0 := CharP.cast_eq_zero F 2
-
 omit [CharP F 2] in
 @[simp] theorem ut_mul_a (x y : UT3 F) : (x * y).a = x.a + y.a := rfl
 omit [CharP F 2] in
@@ -75,7 +76,7 @@ omit [CharP F 2] in
 theorem ut_mem_bT {x : UT3 F} : x ∈ bT F ↔ x.a = 0 := Iff.rfl
 
 theorem ut_sq (x : UT3 F) : x * x = ⟨0, 0, x.a * x.b⟩ := by
-  have h2 := ut_two_eq (F := F)
+  have h2 := RankThree.GF2n.Smith81.seg_two (K := F)
   ext
   · simp only [ut_mul_a]; linear_combination x.a * h2
   · simp only [ut_mul_b]; linear_combination x.b * h2
@@ -107,17 +108,7 @@ theorem ut_comm2 (x y : UT3 F) : x * y * x⁻¹ * y⁻¹ = ⟨0, 0, x.a * y.b + 
   · rfl
   · rfl
   · show x.a * y.b - y.a * x.b = x.a * y.b + y.a * x.b
-    linear_combination (-(y.a * x.b)) * (ut_two_eq (F := F))
-
-theorem zpowers_sq_cases {G : Type*} [Group G] (z : G) (hz : z * z = 1) (y : G)
-    (hy : y ∈ zpowers z) : y = 1 ∨ y = z := by
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hy
-  have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hz
-  obtain ⟨k, rfl | rfl⟩ := Int.even_or_odd' n
-  · left
-    rw [zpow_mul, h2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
+    linear_combination (-(y.a * x.b)) * (RankThree.GF2n.Smith81.seg_two (K := F))
 
 def utEquiv (F : Type) [Field F] : UT3 F ≃ F × F × F where
   toFun x := (x.a, x.b, x.c)
@@ -272,7 +263,7 @@ theorem normal_dich_T (N : Subgroup (UT3 F)) (hN : N.Normal) : N ≤ zT F ∨ zT
   by_cases h : N ≤ zT F
   · exact Or.inl h
   · right
-    obtain ⟨x, hxN, hxz⟩ := IsConcreteLE.not_le_iff_exists.mp h
+    obtain ⟨x, hxN, hxz⟩ := not_le_iff_exists_mem_notMem.mp h
     have key : ∀ s : UT3 F, x * s * x⁻¹ * s⁻¹ ∈ N := by
       intro s
       have h1 : s * x⁻¹ * s⁻¹ ∈ N := hN.conj_mem _ (N.inv_mem hxN) s
@@ -305,8 +296,8 @@ theorem elemAb_le_T (E : Subgroup (UT3 F)) (hsq : ∀ x ∈ E, x * x = 1)
     (hc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) : E ≤ aT F ∨ E ≤ bT F := by
   by_contra hcon
   rw [not_or] at hcon
-  obtain ⟨x, hxE, hxa⟩ := IsConcreteLE.not_le_iff_exists.mp hcon.1
-  obtain ⟨y, hyE, hyb⟩ := IsConcreteLE.not_le_iff_exists.mp hcon.2
+  obtain ⟨x, hxE, hxa⟩ := not_le_iff_exists_mem_notMem.mp hcon.1
+  obtain ⟨y, hyE, hyb⟩ := not_le_iff_exists_mem_notMem.mp hcon.2
   have hxb : x.b ≠ 0 := hxa
   have hya : y.a ≠ 0 := hyb
   have hx0 : x.a = 0 := by
@@ -376,7 +367,7 @@ theorem extremal_T [Finite F] (hF : Nat.card F = 4) (z : UT3 F) (hz : z ∈ zT F
     · have hβ : a.b ≠ 0 := fun h => ha ⟨hα, h⟩
       refine ⟨⟨μ * a.a, μ * a.b, 0⟩, ⟨z.c / a.b, 0, 0⟩, ?_, ?_, ?_⟩
       · dsimp only
-        linear_combination (μ * a.a * a.b) * (ut_two_eq (F := F))
+        linear_combination (μ * a.a * a.b) * (RankThree.GF2n.Smith81.seg_two (K := F))
       · dsimp only
         field_simp
         ring
@@ -385,7 +376,7 @@ theorem extremal_T [Finite F] (hF : Nat.card F = 4) (z : UT3 F) (hz : z ∈ zT F
         ring
     · refine ⟨⟨μ * a.a, μ * a.b, 0⟩, ⟨0, z.c / a.a, 0⟩, ?_, ?_, ?_⟩
       · dsimp only
-        linear_combination (μ * a.a * a.b) * (ut_two_eq (F := F))
+        linear_combination (μ * a.a * a.b) * (RankThree.GF2n.Smith81.seg_two (K := F))
       · dsimp only
         field_simp
         ring

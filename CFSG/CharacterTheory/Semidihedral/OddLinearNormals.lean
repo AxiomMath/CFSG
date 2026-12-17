@@ -370,3 +370,14 @@ theorem odd_linear_two_normal_subgroups_are_scalar
       R hRnormal hRodd
 
 end CFSG.Semidihedral.OddLinearNormals
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614K64
+
+public theorem _root_.CFSG.Quasithin.H13.card_sl_zmod_two (n : ℕ) [NeZero n] :
+    Nat.card (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) = ∏ i : Fin n, (2 ^ n - 2 ^ (i : ℕ)) := by
+  rw [Matrix.card_SL_field, ZMod.card]
+  simp
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614K64

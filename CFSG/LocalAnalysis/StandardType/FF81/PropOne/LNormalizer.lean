@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.Setup
 public import CFSG.LocalAnalysis.StandardType.FF81.LocalSetupCen
 public import Mathlib.GroupTheory.Solvable
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 @[expose] public section
 
@@ -116,10 +118,6 @@ private noncomputable def rhoHom {G : Type} [Group G] [Finite G] {n : ℕ} {b : 
     intro i
     simpa using monoIndex_mul_spec h m m' i
 
-private theorem unit_eq_one_or_neg_one (u : (ZMod 3)ˣ) : u = 1 ∨ u = -1 := by
-  revert u
-  decide
-
 private theorem unit_val_cases (u : (ZMod 3)ˣ) :
     (((u : (ZMod 3)ˣ) : ZMod 3)).val = 1 ∨ (((u : (ZMod 3)ˣ) : ZMod 3)).val = 2 := by
   revert u
@@ -144,8 +142,8 @@ private theorem zpow_units_mul_eq {H : Type} [Group H] {z : Fin 3 → H} (hm : G
     (i : Fin 3) (u v : (ZMod 3)ˣ) :
     z i ^ (((u : ZMod 3) * (v : ZMod 3)).val) =
       (z i ^ ((u : ZMod 3)).val) ^ ((v : ZMod 3)).val := by
-  rcases unit_eq_one_or_neg_one u with rfl | rfl <;>
-  rcases unit_eq_one_or_neg_one v with rfl | rfl
+  rcases units_three u with rfl | rfl <;>
+  rcases units_three v with rfl | rfl
   · rw [show (((1 : (ZMod 3)ˣ) : ZMod 3) * ((1 : (ZMod 3)ˣ) : ZMod 3)).val = 1 by decide,
         show (((1 : (ZMod 3)ˣ) : ZMod 3)).val = 1 by decide]
     simp
@@ -485,37 +483,11 @@ private noncomputable def dGrpHom {G : Type} [Group G] [Finite G] {n : ℕ} {b :
       exact ((Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.mp
         (h.hypA.le q.2.1)) j).symm).eq)
 
-private theorem exists_mul_of_mem_sup {G : Type} [Group G] {H K : Subgroup G}
-    (hcomm : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ y ∈ H, ∃ z ∈ K, y * z = x := by
-  have hx' : x ∈ Subgroup.closure ((H : Set G) ∪ (K : Set G)) := by
-    rw [Subgroup.sup_eq_closure] at hx
-    exact hx
-  clear hx
-  induction hx' using Subgroup.closure_induction with
-  | mem y hy =>
-      rcases hy with hy | hy
-      · exact ⟨y, hy, 1, K.one_mem, by simp⟩
-      · exact ⟨1, H.one_mem, y, hy, by simp⟩
-  | one => exact ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-  | mul a b _ _ iha ihb =>
-      obtain ⟨y₁, hy₁, z₁, hz₁, rfl⟩ := iha
-      obtain ⟨y₂, hy₂, z₂, hz₂, rfl⟩ := ihb
-      exact ⟨y₁ * y₂, H.mul_mem hy₁ hy₂, z₁ * z₂, K.mul_mem hz₁ hz₂, by
-        rw [show y₁ * y₂ * (z₁ * z₂) = y₁ * (y₂ * z₁) * z₂ by group,
-          hcomm y₂ hy₂ z₁ hz₁]
-        group⟩
-  | inv a _ iha =>
-      obtain ⟨y, hy, z, hz, rfl⟩ := iha
-      exact ⟨y⁻¹, H.inv_mem hy, z⁻¹, K.inv_mem hz, by
-        rw [mul_inv_rev]
-        exact hcomm y⁻¹ (H.inv_mem hy) z⁻¹ (K.inv_mem hz)⟩
-
 private theorem dGrpHom_surj {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subgroup G}
     {z : Fin 3 → ↥L} (h : Counterexample G n b L z) : Function.Surjective (dGrpHom h) := by
   intro d
   obtain ⟨y, hy, w, hw, hyw⟩ :=
-    exists_mul_of_mem_sup (H := Subgroup.zpowers b) (K := LN z) (fun y hy w hw => by
+    exists_mul_of_mem_sup' (H := Subgroup.zpowers b) (K := LN z) (fun y hy w hw => by
       obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp hy
       rw [← hj]
       exact ((Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.mp

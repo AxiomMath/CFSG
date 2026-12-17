@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen67PairA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,100 +17,6 @@ variable {G : Type} [Group G] [Finite G]
 namespace Cfg1667
 
 variable {M V W₁ W₂ : Subgroup G} {g : G}
-
-omit [Finite G] in
-private theorem exists_mul_of_mem_sup {W₁ W₂ : Subgroup G}
-    (hcomm : ∀ a ∈ W₁, ∀ b ∈ W₂, a * b = b * a) {v : G}
-    (hv : v ∈ W₁ ⊔ W₂) : ∃ w₁ ∈ W₁, ∃ w₂ ∈ W₂, w₁ * w₂ = v := by
-  rw [Subgroup.sup_eq_closure] at hv
-  refine Subgroup.closure_induction (p := fun v _ => ∃ w₁ ∈ W₁, ∃ w₂ ∈ W₂, w₁ * w₂ = v)
-    ?_ ?_ ?_ ?_ hv
-  · rintro x (hx | hx)
-    · exact ⟨x, hx, 1, W₂.one_mem, by simp⟩
-    · exact ⟨1, W₁.one_mem, x, hx, by simp⟩
-  · exact ⟨1, W₁.one_mem, 1, W₂.one_mem, by simp⟩
-  · rintro x y hx hy ⟨a₁, ha₁, a₂, ha₂, rfl⟩ ⟨b₁, hb₁, b₂, hb₂, rfl⟩
-    exact ⟨a₁ * b₁, W₁.mul_mem ha₁ hb₁, a₂ * b₂, W₂.mul_mem ha₂ hb₂, by
-      calc a₁ * b₁ * (a₂ * b₂) = a₁ * (b₁ * a₂) * b₂ := by group
-        _ = a₁ * (a₂ * b₁) * b₂ := by rw [hcomm b₁ hb₁ a₂ ha₂]
-        _ = a₁ * a₂ * (b₁ * b₂) := by group⟩
-  · rintro x hx ⟨a₁, ha₁, a₂, ha₂, rfl⟩
-    exact ⟨a₁⁻¹, W₁.inv_mem ha₁, a₂⁻¹, W₂.inv_mem ha₂,
-      by rw [← mul_inv_rev a₂ a₁, hcomm a₁ ha₁ a₂ ha₂]⟩
-
-omit [Finite G] in
-private theorem mul_eq_mul_iff {W₁ W₂ : Subgroup G} (hinf : W₁ ⊓ W₂ = ⊥)
-    {a₁ a₂ b₁ b₂ : G} (ha₁ : a₁ ∈ W₁) (ha₂ : a₂ ∈ W₂) (hb₁ : b₁ ∈ W₁) (hb₂ : b₂ ∈ W₂) :
-    a₁ * a₂ = b₁ * b₂ ↔ a₁ = b₁ ∧ a₂ = b₂ := by
-  constructor
-  · intro h
-    have hmem : b₁⁻¹ * a₁ = b₂ * a₂⁻¹ := by
-      calc b₁⁻¹ * a₁ = b₁⁻¹ * (a₁ * a₂) * a₂⁻¹ := by group
-        _ = b₁⁻¹ * (b₁ * b₂) * a₂⁻¹ := by rw [h]
-        _ = b₂ * a₂⁻¹ := by group
-    have h1 : b₁⁻¹ * a₁ ∈ W₁ := W₁.mul_mem (W₁.inv_mem hb₁) ha₁
-    have h2 : b₂ * a₂⁻¹ ∈ W₂ := W₂.mul_mem hb₂ (W₂.inv_mem ha₂)
-    have hbot : b₁⁻¹ * a₁ = 1 := by
-      have : b₁⁻¹ * a₁ ∈ W₁ ⊓ W₂ := ⟨h1, by rw [hmem]; exact h2⟩
-      rw [hinf] at this
-      exact Subgroup.mem_bot.mp this
-    have ha₁eq : a₁ = b₁ := by
-      have h' : b₁ * (b₁⁻¹ * a₁) = b₁ * 1 := congrArg (fun t => b₁ * t) hbot
-      calc a₁ = b₁ * (b₁⁻¹ * a₁) := by group
-        _ = b₁ * 1 := h'
-        _ = b₁ := by rw [mul_one]
-    have h2' : a₁ * a₂ = a₁ * b₂ := by rw [h, ha₁eq]
-    exact ⟨ha₁eq, mul_left_cancel h2'⟩
-  · rintro ⟨rfl, rfl⟩
-    rfl
-
-private theorem isKleinFour_of_card_four_of_sq {W : Subgroup G} (hcard : Nat.card W = 4)
-    (hsq : ∀ x ∈ W, x ^ 2 = 1) : IsKleinFour ↥W where
-  card_four := hcard
-  exponent_two := by
-    have : Fintype ↥W := Fintype.ofFinite ↥W
-    have : Nontrivial ↥W := by
-      rw [← Fintype.one_lt_card_iff_nontrivial, ← Nat.card_eq_fintype_card, hcard]
-      norm_num
-    rw [Monoid.exponent_eq_prime_iff (by norm_num : Nat.Prime 2)]
-    intro x hx
-    refine orderOf_eq_prime ?_ hx
-    apply Subtype.ext
-    simpa using hsq (x : G) x.2
-
-private theorem relIndex_centralizer_le_two_of_kleinFour {W R : Subgroup G}
-    (hW : IsKleinFour ↥W) (hRW : R ≤ Subgroup.normalizer (W : Set G)) (hR : IsPGroup 2 ↥R) :
-    (Subgroup.centralizer (W : Set G)).relIndex R ≤ 2 := by
-  have : IsKleinFour ↥W := hW
-  let ψ : ↥R →* MulAut ↥W :=
-    (Subgroup.normalizerMonoidHom (H := W)).comp (Subgroup.inclusion hRW)
-  have hker : ψ.ker = (Subgroup.centralizer (W : Set G)).subgroupOf R := by
-    ext x
-    rw [Subgroup.mem_subgroupOf, MonoidHom.mem_ker]
-    change Subgroup.normalizerMonoidHom (H := W) (Subgroup.inclusion hRW x) = 1 ↔
-      (x : G) ∈ Subgroup.centralizer (W : Set G)
-    rw [← MonoidHom.mem_ker (f := Subgroup.normalizerMonoidHom (H := W)),
-      Subgroup.normalizerMonoidHom_ker, Subgroup.mem_subgroupOf]
-    exact Iff.rfl
-  have hrange : Nat.card ψ.range ≤ 2 := by
-    have hr2 : IsPGroup 2 ↥ψ.range :=
-      hR.of_surjective ψ.rangeRestrict ψ.rangeRestrict_surjective
-    have hd6 : Nat.card ψ.range ∣ 6 := by
-      have := Subgroup.card_subgroup_dvd_card ψ.range
-      rwa [CFSG.kleinFour_automorphism_card ↥W] at this
-    obtain ⟨n, hn⟩ := hr2.exists_card_eq
-    rw [hn] at hd6 ⊢
-    have hn1 : n ≤ 1 := by
-      by_contra hcon
-      have h4 : 4 ∣ 2 ^ n := by
-        have : 2 ^ 2 ∣ 2 ^ n := pow_dvd_pow 2 (by omega)
-        simpa using this
-      have := h4.trans hd6
-      omega
-    calc 2 ^ n ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) hn1
-      _ = 2 := by norm_num
-  rw [Subgroup.relIndex, ← hker, Subgroup.index_ker]
-  exact hrange
 
 theorem not_le_normalizer_W (h : Cfg1667 M V W₁ W₂) (hg : InCalO 1 M ⊥ V g) :
     ¬ conjSubgroup V g ⊓ M ≤ normalizer (W₁ : Set G) := by
@@ -272,7 +181,7 @@ theorem card_centralizer_swap (h : Cfg1667 M V W₁ W₂) {s : G} (hs : s * s = 
     intro v
     obtain ⟨hvV, hvs⟩ := Subgroup.mem_inf.mp v.2
     have hvV' : (v : G) ∈ W₁ ⊔ W₂ := by rw [h.sup_eq]; exact hvV
-    obtain ⟨w₁, hw₁, w₂, hw₂, hw₁w₂⟩ := exists_mul_of_mem_sup hcomm hvV'
+    obtain ⟨w₁, hw₁, w₂, hw₂, hw₁w₂⟩ := exists_mul_of_mem_sup' hcomm hvV'
     have hvs' : (v : G) * s = s * (v : G) :=
       Subgroup.mem_centralizer_singleton_iff.mp hvs
     have hsv : s * (v : G) * s⁻¹ = (v : G) := by

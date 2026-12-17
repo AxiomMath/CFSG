@@ -10,6 +10,8 @@ public import CFSG.GF2Type.SmithTypeE.Final
 public import CFSG.LargeExtraspecial.S14Main
 public import CFSG.RankThree.GF2n.Tim78S4Unconditional
 public import CFSG.RankThree.GF2n.Smith81.Derivation
+import CFSG.Shared.CGT.Timmesfeld75.FinalNodeRest
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport_2
 
 public section
 
@@ -23,13 +25,10 @@ theorem gf2TypeStatementKP_of_inputs (h76 : Aschbacher1976Statement)
     (hT : CFSG.LargeExtraspecial.Bridge.MainStatement) : GF2TypeStatementKP := by
   intro G _ _ _ hnonab hK hchar t ht hsymp
   exact gf2TypeList_of_inputs_charTwoKP h76 h77 h79 h80a h80b hT hnonab
-    (CFSG.GH74.isCharTwoType_iff.mpr hchar)
+    (Assembly.isCharTwoType_iff_isCharacteristicPType.mpr hchar)
     (CFSG.ComponentClassification.CatalogueKProper.kProper_of_isKProper hK) ht hsymp
 
 section Node
-
-theorem nodeStatement_proved : NodeStatement :=
-  node_final_rest ⟨CFSG.CGT.A8S.a8SylowInput, CFSG.CGT.M24S.m24SylowInput⟩
 
 end Node
 
@@ -47,7 +46,7 @@ theorem gf2nType_of_four_KP
         CFSG.Milestones.cl_lit_gh74_sectional_two_rank_four_models)
       (CFSG.LargeExtraspecial.S14.mainStatement_of_widthTwo
         CFSG.LargeExtraspecial.S14.aschbacherWidthTwoResidual_holds))
-    nodeStatement_proved hTim81 hSS hTri
+    PartTwo.Sec19.SolSeven.nodeStatement_holds hTim81 hSS hTri
 
 theorem gf2nType_of_four_sec4
     (h79 : Smith1979StatementCharTwoKP) (hTim81 : Tim81UnitaryStatement)

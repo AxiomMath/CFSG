@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.TrialityExactFiniteOrder
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -19,21 +20,6 @@ private theorem k1566l7b_padicValNat_three_pow_three_sub_one {q : ℕ} (hq : q %
     (by norm_num : (3 : ℕ) ≠ 0)
   rw [one_pow, Nat.Prime.multiplicity_self] at h
   exact h
-
-private theorem k1566l7b_padicValNat_sq_add {q : ℕ} (hq : q % 3 = 1) :
-    padicValNat 3 (q ^ 2 + q + 1) = 1 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨t, rfl⟩ : ∃ t, q = 3 * t + 1 := ⟨q / 3, by omega⟩
-  have hne : 3 * t ^ 2 + 3 * t + 1 ≠ 0 := by positivity
-  have e : (3 * t + 1) ^ 2 + (3 * t + 1) + 1 = 3 * (3 * t ^ 2 + 3 * t + 1) := by ring
-  simp only [Nat.padicValNat_def]
-  rw [e, Nat.multiplicity_mul (by norm_num) hne, Nat.Prime.multiplicity_self]
-  have h3 : multiplicity 3 (3 * t ^ 2 + 3 * t + 1) = 0 := by
-    refine multiplicity_eq_zero_of_not_dvd ?_
-    intro h
-    have h1 : (3 : ℤ) ∣ 3 * (t : ℤ) ^ 2 + 3 * (t : ℤ) + 1 := by exact_mod_cast h
-    omega
-  rw [h3, add_zero]
 
 private theorem k1566l7b_mod_eq_one_l7o {q : ℕ} (hq : (q : ZMod 3) = ((1 : ℤ) : ZMod 3)) :
     q % 3 = 1 := by
@@ -77,7 +63,7 @@ private theorem k1566l7b_padicValNat_D4_order_l7o {q a : ℕ} (hq2 : 2 ≤ q)
     rw [h2] at h
     exact h
   have h8 : multiplicity 3 (q ^ 8 + q ^ 4 + 1) = 1 := by
-    have h := k1566l7b_padicValNat_sq_add (q := q ^ 4) hq4mod
+    have h := padicValNat_sq_add (q := q ^ 4) hq4mod
     rw [show (q ^ 4) ^ 2 + q ^ 4 + 1 = q ^ 8 + q ^ 4 + 1 by ring] at h
     simpa only [Nat.padicValNat_def] using h
   rw [Nat.multiplicity_mul (mul_ne_zero (mul_ne_zero hne0 hne1) hne2) hne3,

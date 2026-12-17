@@ -37,6 +37,9 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -44,16 +47,9 @@ namespace CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF
 
 variable {G : Type*} [Group G]
 
-theorem pow_mod_three {z : G} (hz : z ^ 3 = 1) (n : ℕ) : z ^ (n % 3) = z ^ n := by
-  conv_rhs => rw [← Nat.mod_add_div n 3, pow_add, pow_mul, hz, one_pow, mul_one]
-
-theorem pow_val_add {z : G} (hz : z ^ 3 = 1) (a b : ZMod 3) :
-    z ^ (a + b).val = z ^ a.val * z ^ b.val := by
-  rw [ZMod.val_add, pow_mod_three hz, pow_add]
-
 theorem pow_val_mul {z : G} (hz : z ^ 3 = 1) (a b : ZMod 3) :
     z ^ (a * b).val = z ^ (a.val * b.val) := by
-  rw [ZMod.val_mul, pow_mod_three hz]
+  rw [ZMod.val_mul, pow_mod3 hz]
 
 theorem pow_mul_comm_of_mul {g h z : G} (hzg : Commute z g) {c : ℕ}
     (hgh : g * h = h * g * z ^ c) : ∀ m : ℕ, g ^ m * h = h * g ^ m * z ^ (m * c)
@@ -90,11 +86,7 @@ theorem val_mul_mul (a b c : ZMod 3) : (a * b * c).val = a.val * b.val * c.val %
 theorem pow_val_mul_pow_val {g h z : G} (hz : z ^ 3 = 1) (hzg : Commute z g)
     (hzh : Commute z h) {c : ZMod 3} (hgh : g * h = h * g * z ^ c.val) (a b : ZMod 3) :
     g ^ a.val * h ^ b.val = h ^ b.val * g ^ a.val * z ^ (a * b * c).val := by
-  rw [pow_mul_pow_comm_of_mul hzg hzh hgh, val_mul_mul, pow_mod_three hz]
-
-theorem pow_val_mul_pow_val_self {g : G} (hg : g ^ 3 = 1) (a b : ZMod 3) :
-    g ^ a.val * g ^ b.val = g ^ (a + b).val :=
-  (pow_val_add hg a b).symm
+  rw [pow_mul_pow_comm_of_mul hzg hzh hgh, val_mul_mul, pow_mod3 hz]
 
 @[expose] def secN3 : (n : ℕ) → (Fin n → G) → (Fin n → ZMod 3) → G
   | 0, _, _ => 1
@@ -117,20 +109,13 @@ theorem commute_secN3 {z : G} : ∀ (n : ℕ) (s : Fin n → G) (v : Fin n → Z
   | 0, _, _, _ => Commute.one_right z
   | n + 1, _, _, h => ((h 0).pow_right _).mul_right (commute_secN3 n _ _ fun i => h i.succ)
 
-private theorem mul_mul_comm_aux {a x t u c : G} (hx : x * t = t * x * c) (ha : a * t = t * a * u)
-    (hu : Commute u x) : a * x * t = t * (a * x) * (u * c) := by
-  calc a * x * t = a * (t * x * c) := by rw [mul_assoc, hx]
-    _ = a * t * x * c := by simp only [mul_assoc]
-    _ = t * a * (u * x) * c := by rw [ha]; simp only [mul_assoc]
-    _ = t * (a * x) * (u * c) := by rw [hu.eq]; simp only [mul_assoc]
-
 theorem secN3_mul_comm {z : G} (hz : z ^ 3 = 1) (t : G) :
     ∀ (n : ℕ) (s : Fin n → G) (v C : Fin n → ZMod 3), (∀ i, Commute z (s i)) →
       (∀ i, s i ^ (v i).val * t = t * s i ^ (v i).val * z ^ (C i).val) →
       secN3 n s v * t = t * secN3 n s v * z ^ (∑ i, C i).val
   | 0, _, _, _, _, _ => by simp [secN3]
   | n + 1, s, v, C, hzs, h => by
-    rw [secN3, Fin.sum_univ_succ, pow_val_add hz]
+    rw [secN3, Fin.sum_univ_succ, pow_val_add_of_pow_three hz]
     exact mul_mul_comm_aux (secN3_mul_comm hz t n _ _ (fun i => C i.succ) (fun i => hzs i.succ)
       fun i => h i.succ) (h 0) ((commute_secN3 n _ _ fun i => hzs i.succ).pow_left _)
 
@@ -161,8 +146,8 @@ theorem secN3_mul_secN3 {z : G} (hz : z ^ 3 = 1) :
     have hu : Commute (z ^ (∑ i : Fin n, v i.succ * w 0 * B i.succ 0).val)
         (secN3 n (fun i => s i.succ) fun i => w i.succ) :=
       (commute_secN3 n _ _ fun i => hzs i.succ).pow_left _
-    have e := mul_mul_mul_aux hmove hu (pow_val_mul_pow_val_self (hcube 0) (v 0) (w 0)) hrec
-    rw [secN3, secN3, secN3, betaN3, e, assoc_aux, ← pow_val_add hz,
+    have e := mul_mul_mul_aux hmove hu (ComponentClassification.RankTwoAltFive.pow_val_add (hcube 0) (v 0) (w 0)) hrec
+    rw [secN3, secN3, secN3, betaN3, e, assoc_aux, ← pow_val_add_of_pow_three hz,
       add_comm (betaN3 n (fun i j => B i.succ j.succ) (fun i => v i.succ) (fun i => w i.succ))]
     rfl
 

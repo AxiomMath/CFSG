@@ -8,6 +8,8 @@ import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsNN
 import CFSG.HardMathSupport.Dickson.I271.SporGenAux.Fi23FiveGen
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs123b
 public import CFSG.Sporadic.FischerOddCore.Fi23Aut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -58,7 +60,7 @@ theorem isInGMinusOne_of_card_stab_le {p : ℕ} (hp : p.Prime) {B K : Subgroup Y
   rw [layer_conjSet_eq_bClosure] at h
   unfold IsInGMinusOne
   refine le_antisymm (h.trans (iSup₂_le fun E hEB => iSup_le fun hEk => ?_)) ?_
-  · have hEel : IsElemAbelian p E := elem_mono hB hEB
+  · have hEel : IsElemAbelian p E := IsElemAbelian.mono hB hEB
     obtain ⟨j, hj⟩ := GL83.CompFam.exists_card_eq_pow hEel
     have hj' : CFSG.Open.pRank p B - 1 ≤ j := (Nat.pow_le_pow_iff_right hp.one_lt).1 (hj ▸ hEk)
     exact i224_le_gammaPrimeIn hEB (hj'.trans (i224_pRank_eq hp hEel hj).ge)
@@ -74,7 +76,7 @@ theorem le_gammaPrimeIn_of_centGen {p : ℕ} (hp : p.Prime) {B K : Subgroup Y}
   have : Fact p.Prime := ⟨hp⟩
   set A : Subgroup Y := stab B K with hAdef
   have hAN : A ≤ Subgroup.normalizer (K : Set Y) := inf_le_right
-  have hAel : IsElemAbelian p A := elem_mono hB inf_le_left
+  have hAel : IsElemAbelian p A := IsElemAbelian.mono hB inf_le_left
   have hCA : cen B K ≤ A := cen_le_stab B K
   let ψ : ↥A →* MulAut ↥K := K.normalizerMonoidHom.comp (Subgroup.inclusion hAN)
   have hψ : ∀ (a : ↥A) (k : ↥K), ((ψ a k : ↥K) : Y) = (a : Y) * k * (a : Y)⁻¹ := by
@@ -114,7 +116,7 @@ theorem le_gammaPrimeIn_of_centGen {p : ℕ} (hp : p.Prime) {B K : Subgroup Y}
       show ψ a * ψ a' = ψ a' * ψ a
       rw [← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext (elem_comm hAel a.2 a'.2)
+      exact Subtype.ext (IsElemAbelian.comm hAel a.2 a'.2)
     · rintro _ ⟨a, rfl⟩
       rw [← map_pow]
       have : a ^ p = 1 := Subtype.ext (hAel.2 a a.2)
@@ -133,7 +135,7 @@ theorem le_gammaPrimeIn_of_centGen {p : ℕ} (hp : p.Prime) {B K : Subgroup Y}
     · have hx : MulAut.conj (x : ↥K) ∈ ψ.range := x.2
       have hy : MulAut.conj (y : ↥K) ∈ ψ.range := y.2
       simp only [Subgroup.coe_mul, map_mul]
-      exact elem_comm hrange hx hy
+      exact IsElemAbelian.comm hrange hx hy
     · rw [map_pow, hrange.2 _ hx, map_one]
   have hAcard : Nat.card A = Nat.card ψ.ker * Nat.card ψ.range :=
     (Subgroup.card_ker_mul_card_range ψ).symm
@@ -170,7 +172,7 @@ theorem le_gammaPrimeIn_of_centGen {p : ℕ} (hp : p.Prime) {B K : Subgroup Y}
     set E : Subgroup Y := cen B K ⊔ Subgroup.zpowers (a : Y) with hEdef
     have hEA : E ≤ A := sup_le hCA ((Subgroup.zpowers_le).2 a.2)
     have hEcard : Nat.card E = p * Nat.card (cen B K) := card_sup_zpowers hAel hCA a.2 haC
-    have hEel : IsElemAbelian p E := elem_mono hAel hEA
+    have hEel : IsElemAbelian p E := IsElemAbelian.mono hAel hEA
     have hrk : CFSG.Open.pRank p A - 1 ≤ CFSG.Open.pRank p E := by
       rw [i224_card_le_iff hp hAel hEel, hAcard, hEcard]
       have hr2 : Nat.card ψ.range = p ^ 2 := by rw [← hPcardr, hPcard]
@@ -206,7 +208,7 @@ theorem model_facts_of_equiv {Y' S : Type*} [Group Y'] [Group S] (e : Y' ≃* S)
     (h3S : ¬ p ^ 3 ∣ Nat.card S) (hCGS : CFSG.HardMathSupport.Dickson.I271.CentGen p S) :
     (∀ φ : MulAut Y', ∃ g : Y', φ = MulAut.conj g) ∧ Subgroup.center Y' = ⊥ ∧
       ¬ p ^ 3 ∣ Nat.card Y' ∧ CFSG.HardMathSupport.Dickson.I271.CentGen p Y' := by
-  refine ⟨CFSG.Sporadic.FischerOddCore.mulAut_eq_conj_of_mulEquiv e hinnS, ?_, ?_,
+  refine ⟨allInner_of_mulEquiv e hinnS, ?_, ?_,
     CFSG.HardMathSupport.Dickson.I271.CentGen.of_mulEquiv e.symm hCGS⟩
   · have h := Subgroup.map_center_eq e
     rw [hZS] at h
@@ -231,7 +233,7 @@ theorem isGMinusOne_of_facts {p : ℕ} (hp : p.Prime) (hcore : GLAPPrimeCore p Y
   have hL : GLAPComponent p ⊤ K :=
     CFSG.HardMathSupport.Timmesfeld.ComponentBalance.i112b_glaPComponent_of_isComponentOf hcore hK
   have hrank : 1 ≤ CFSG.Open.pRank p (stab B K) := by
-    have hAel : IsElemAbelian p (stab B K) := elem_mono hB inf_le_left
+    have hAel : IsElemAbelian p (stab B K) := IsElemAbelian.mono hB inf_le_left
     obtain ⟨a, ha⟩ := GL83.CompFam.exists_card_eq_pow hAel
     rw [i224_pRank_eq hp hAel ha]
     by_contra h0
@@ -297,11 +299,6 @@ theorem isAltType_barOf_of_isAltType {S : Type} [Group S] {Λ : Subgroup S} (h :
       norm_num at hcop
   exact ⟨((QuotientGroup.quotientMulEquivOfEq hcore).trans QuotientGroup.quotientBot).trans e⟩
 
-theorem glaPLayer_eq_of_unique {S : Type} [Group S] {p : ℕ} {X Λ : Subgroup S}
-    (hΛ : GLAPComponent p X Λ) (hu : ∀ H : Subgroup S, GLAPComponent p X H → H = Λ) :
-    GLAPLayer p X = Λ :=
-  le_antisymm (sSup_le fun H hH => (hu H hH).le) (le_sSup hΛ)
-
 theorem map_glaPLayer_centralizer {S : Type} [Group S] [Finite S] (p : ℕ) (n y : S) :
     (GLAPLayer p (Subgroup.centralizer ({y} : Set S))).map (MulAut.conj n).toMonoidHom =
       GLAPLayer p (Subgroup.centralizer ({n * y * n⁻¹} : Set S)) := by
@@ -318,7 +315,7 @@ theorem map_glaPLayer_centralizer {S : Type} [Group S] [Finite S] (p : ℕ) (n y
       calc n⁻¹ * x * n⁻¹⁻¹ * y = n⁻¹ * (x * (n * y * n⁻¹)) * n := by group
         _ = n⁻¹ * ((n * y * n⁻¹) * x) * n := by rw [h]
         _ = y * (n⁻¹ * x * n⁻¹⁻¹) := by group
-  have h1 := CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPLayer_gLBConj p n⁻¹
+  have h1 := HardMathSupport.Solomon.UniquenessMaximal.layer_gLBConj p n⁻¹
     (Subgroup.centralizer ({y} : Set S))
   rw [hc] at h1
   rw [h1]
@@ -356,12 +353,6 @@ theorem normalizer_le_normalizer_layers {S : Type} [Group S] [Finite S] (p : ℕ
   · show n * (n⁻¹ * x * n) * n⁻¹ = x
     group
 
-theorem factorization_eq_one_of {n p : ℕ} (hp : p.Prime) (hn : n ≠ 0) (h1 : p ∣ n)
-    (h2 : ¬ p ^ 2 ∣ n) : n.factorization p = 1 := by
-  have a := (hp.pow_dvd_iff_le_factorization hn).1 (by rw [pow_one]; exact h1)
-  have b : ¬ 2 ≤ n.factorization p := fun h => h2 ((hp.pow_dvd_iff_le_factorization hn).2 h)
-  omega
-
 theorem centralizer_le_normalizer_sup {S : Type} [Group S] [Finite S] (h3 : ¬ 5 ^ 3 ∣ Nat.card S)
     {P : Subgroup S} (hPel : IsElemAbelian 5 P) (hPcard : Nat.card P = 5 ^ 2) {y : S} (hyP : y ∈ P)
     (hy1 : y ≠ 1) {Λ : Subgroup S} (hΛC : Λ ≤ Subgroup.centralizer ({y} : Set S))
@@ -370,7 +361,7 @@ theorem centralizer_le_normalizer_sup {S : Type} [Group S] [Finite S] (h3 : ¬ 5
     Subgroup.centralizer ({y} : Set S) ≤ Subgroup.normalizer (P : Set S) ⊔ Λ := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   set C : Subgroup S := Subgroup.centralizer ({y} : Set S) with hCdef
-  have hPC : P ≤ C := fun q hq => Subgroup.mem_centralizer_singleton_iff.2 (elem_comm hPel hq hyP)
+  have hPC : P ≤ C := fun q hq => Subgroup.mem_centralizer_singleton_iff.2 (IsElemAbelian.comm hPel hq hyP)
   have hC0 : Nat.card C ≠ 0 := Nat.card_pos.ne'
   have hCfac : (Nat.card C).factorization 5 = 2 := by
     have hdvd : 5 ^ 2 ∣ Nat.card C := hPcard ▸ Subgroup.card_dvd_of_le hPC
@@ -423,7 +414,7 @@ theorem centralizer_le_normalizer_sup {S : Type} [Group S] [Finite S] (h3 : ¬ 5
     have hmem : wY ∈ Λ ⊓ Subgroup.zpowers y := ⟨hwΛ, hz⟩
     rw [GL83.CompFam.inf_zpowers_eq_bot hyord hyΛ, Subgroup.mem_bot] at hmem
     exact hwY1 hmem
-  have hyw : y * wY = wY * y := elem_comm hPel hyP hwP
+  have hyw : y * wY = wY * y := IsElemAbelian.comm hPel hyP hwP
   have hPeq : Subgroup.closure ({y, wY} : Set S) = P := by
     have hle : Subgroup.closure ({y, wY} : Set S) ≤ P :=
       (Subgroup.closure_le _).2 (Set.insert_subset_iff.2 ⟨hyP, Set.singleton_subset_iff.2 hwP⟩)
@@ -490,7 +481,7 @@ theorem top_le_layers {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S)
       Subgroup.centralizer ({y} : Set S) ≤ Subgroup.normalizer (P : Set S) ⊔ X := by
     intro y hy hy1
     obtain ⟨Λ, hΛc, hu, h7, hyΛ⟩ := hF y (hord y hy hy1)
-    have hlayer := glaPLayer_eq_of_unique hΛc hu
+    have hlayer := HardMathSupport.Solomon.UniquenessMaximal.ia_layer_eq hΛc hu
     have hΛn : Subgroup.centralizer ({y} : Set S) ≤ Subgroup.normalizer (Λ : Set S) := by
       rw [← hlayer]
       exact CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7.le_normalizer_glaPLayer 5 _
@@ -515,7 +506,7 @@ theorem top_le_layers {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S)
     have hy1' : y ≠ 1 := fun h => hy1 (Subtype.ext h)
     obtain ⟨Λ, hΛc, hu, h7, -⟩ := hF y (hord y hy hy1')
     have hle : Λ ≤ X := by
-      rw [← glaPLayer_eq_of_unique hΛc hu]
+      rw [← HardMathSupport.Solomon.UniquenessMaximal.ia_layer_eq hΛc hu]
       exact le_iSup₂_of_le y hy (le_iSup_of_le hy1' le_rfl)
     rw [h0, le_bot_iff] at hle
     have hc := card_of_isAltType_seven h7
@@ -563,7 +554,7 @@ theorem locQ_of_facts {Y' : Type} [Group Y'] [Finite Y']
     · have hx : MulAut.conj (x : Y') ∈ A := x.2
       have hy : MulAut.conj (y : Y') ∈ A := y.2
       simp only [Subgroup.coe_mul, map_mul]
-      exact elem_comm hAel hx hy
+      exact IsElemAbelian.comm hAel hx hy
     · rw [map_pow, hAel.2 _ hx, map_one]
   refine ⟨(top_le_layers hs h3 hCG hF hPel hPcard).trans
     (iSup₂_le fun y hy => iSup_le fun hy1 => ?_), ?_⟩
@@ -611,7 +602,7 @@ theorem input23_24Fi23Loc_of_Q (h : Input23_24Fi23LocQ) : Lemma1314c.Input23_24F
       refine eq_top_iff.2 (hgen.trans (iSup_le fun α => iSup_le fun hα => iSup_le fun hα1 => ?_))
       obtain ⟨b, hbB, hbN, hb1, rfl⟩ := Inputs123b.exists_of_mem_autBar hUN hα hα1
       exact (Inputs123b.layer_fixSub_le hp hbN (hUel.2 b hbB)).trans
-        (barX_mono (hlayer b hbB hb1))
+        (Lemma129.barX_mono129 (hlayer b hbB hb1))
     have hcov := (CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.barX_eq_top_iff 5 hWL).1 htop
     exact ((CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.barX_eq_iff_cov hp hL.2.1 hWL).2
       hcov).ge

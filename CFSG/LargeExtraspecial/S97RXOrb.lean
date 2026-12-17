@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S97RXAbs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,26 +14,20 @@ variable {Λ V : Type*} [Group Λ]
 
 @[expose] noncomputable def zm2pow (t : Λ) (e : ZMod 2) : Λ := if e = 0 then 1 else t
 
-omit [Group Λ] in
-theorem zmod2_eq_zero_or_eq_one (e : ZMod 2) : e = 0 ∨ e = 1 := by
-  fin_cases e
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-
 @[simp] theorem zm2pow_zero (t : Λ) : zm2pow t 0 = 1 := by simp [zm2pow]
 
 @[simp] theorem zm2pow_one (t : Λ) : zm2pow t 1 = t := by simp [zm2pow]
 
 theorem zm2pow_add {t : Λ} (ht : t * t = 1) (e e' : ZMod 2) :
     zm2pow t (e + e') = zm2pow t e * zm2pow t e' := by
-  rcases zmod2_eq_zero_or_eq_one e with rfl | rfl <;>
-    rcases zmod2_eq_zero_or_eq_one e' with rfl | rfl <;> simp [ht]
+  rcases zmod2_cases e with rfl | rfl <;>
+    rcases zmod2_cases e' with rfl | rfl <;> simp [ht]
   rfl
 
 theorem commute_zm2pow {t t' : Λ} (h : t * t' = t' * t) (e e' : ZMod 2) :
     Commute (zm2pow t e) (zm2pow t' e') := by
-  rcases zmod2_eq_zero_or_eq_one e with rfl | rfl <;>
-    rcases zmod2_eq_zero_or_eq_one e' with rfl | rfl <;> simp [Commute, SemiconjBy, h]
+  rcases zmod2_cases e with rfl | rfl <;>
+    rcases zmod2_cases e' with rfl | rfl <;> simp [Commute, SemiconjBy, h]
 
 @[expose] noncomputable def word3 (t₁ t₂ t₃ : Λ) (e : ZMod 2 × ZMod 2 × ZMod 2) : Λ :=
   zm2pow t₁ e.1 * zm2pow t₂ e.2.1 * zm2pow t₃ e.2.2
@@ -59,28 +55,25 @@ theorem word3_mem {T : Subgroup Λ} {t₁ t₂ t₃ : Λ} (h1 : t₁ ∈ T) (h2 
     · exact ht
   exact mul_mem (mul_mem (hz _ _ h1) (hz _ _ h2)) (hz _ _ h3)
 
-theorem eq_of_mul_eq_one_of_sq {x y : Λ} (hx : x * x = 1) (h : x * y = 1) : y = x := by
-  rw [eq_inv_of_mul_eq_one_right h, inv_eq_of_mul_eq_one_right hx]
-
 theorem word3_eq_one {t₁ t₂ t₃ : Λ} (h1 : t₁ * t₁ = 1) (h2 : t₂ * t₂ = 1)
     (h12 : t₁ * t₂ = t₂ * t₁) (n1 : t₁ ≠ 1) (n2 : t₂ ≠ 1) (n21 : t₂ ≠ t₁) (n3 : t₃ ≠ 1)
     (n31 : t₃ ≠ t₁) (n32 : t₃ ≠ t₂) (n312 : t₃ ≠ t₁ * t₂) {e : ZMod 2 × ZMod 2 × ZMod 2}
     (he : word3 t₁ t₂ t₃ e = 1) : e = 0 := by
   obtain ⟨a, b, c⟩ := e
-  rcases zmod2_eq_zero_or_eq_one a with rfl | rfl <;>
-    rcases zmod2_eq_zero_or_eq_one b with rfl | rfl <;>
-      rcases zmod2_eq_zero_or_eq_one c with rfl | rfl <;>
+  rcases zmod2_cases a with rfl | rfl <;>
+    rcases zmod2_cases b with rfl | rfl <;>
+      rcases zmod2_cases c with rfl | rfl <;>
         simp only [word3, zm2pow_zero, zm2pow_one, one_mul, mul_one] at he
   · rfl
   · exact absurd he n3
   · exact absurd he n2
-  · exact absurd (eq_of_mul_eq_one_of_sq h2 he) n32
+  · exact absurd (eb_eq_of_mul_eq_one h2 he) n32
   · exact absurd he n1
-  · exact absurd (eq_of_mul_eq_one_of_sq h1 he) n31
-  · exact absurd (eq_of_mul_eq_one_of_sq h1 he) n21
+  · exact absurd (eb_eq_of_mul_eq_one h1 he) n31
+  · exact absurd (eb_eq_of_mul_eq_one h1 he) n21
   · have h12' : t₁ * t₂ * (t₁ * t₂) = 1 := by
       rw [mul_assoc, ← mul_assoc t₂, ← h12, mul_assoc, h2, mul_one, h1]
-    exact absurd (eq_of_mul_eq_one_of_sq h12' he) n312
+    exact absurd (eb_eq_of_mul_eq_one h12' he) n312
 
 variable [AddCommGroup V] [Module (ZMod 2) V]
 

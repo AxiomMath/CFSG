@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45Setup
 public import CFSG.RankThree.S4Free.StellmacherHosts
 public import CFSG.LocalAnalysis.UniquenessCase.UCInspBasic
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -32,18 +34,6 @@ private def quotCenterAut (X : Type*) [Group X] :
     induction x using QuotientGroup.induction_on with
     | H x => rfl
 
-private theorem exists_odd_prime_dvd_card {X : Type*} [Group X] [Finite X] [IsSimpleGroup X]
-    (hna : ∃ a b : X, a * b ≠ b * a) : ∃ ℓ : ℕ, ℓ.Prime ∧ ℓ ≠ 2 ∧ ℓ ∣ Nat.card X := by
-  by_contra hcon
-  push Not at hcon
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hpow := Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne' fun {d} hd hdvd => by
-    by_contra hd2
-    exact hcon d hd hd2 hdvd
-  have : Group.IsNilpotent X := (IsPGroup.of_card hpow).isNilpotent
-  obtain ⟨a, b, hab⟩ := hna
-  exact hab ((IsSimpleGroup.comm_iff_isSolvable).2 inferInstance a b)
-
 private theorem isSylowOf_top_iff {X : Type*} [Group X] [Finite X] {ℓ : ℕ} [Fact ℓ.Prime]
     {P : Subgroup X} : IsSylowOf ℓ P ⊤ ↔ IsPGroup ℓ P ∧ ¬ ℓ ∣ P.index := by
   rw [isSylowOf_iff, Subgroup.relIndex_top_right]
@@ -56,25 +46,6 @@ private theorem isSylowOf_top_map_mk {Q : Type*} [Group Q] [Finite Q] {J T : Sub
   rw [isSylowOf_top_iff]
   exact ⟨(hTp.comap_subtype).map _, fun hdvd =>
     hTi (hdvd.trans (Subgroup.index_map_dvd _ (QuotientGroup.mk'_surjective N)))⟩
-
-private theorem mulAut_eq_one_of_central {X : Type*} [Group X] [hX : Group.IsPerfect X]
-    (τ : MulAut X) (h : ∀ x : X, x⁻¹ * τ x ∈ Subgroup.center X) : τ = 1 := by
-  let φ : X →* Subgroup.center X :=
-    { toFun := fun x => ⟨x⁻¹ * τ x, h x⟩
-      map_one' := by ext; simp
-      map_mul' := fun x y => by
-        ext
-        have hz := Subgroup.mem_center_iff.mp (h x) y⁻¹
-        simp only [Subgroup.coe_mul, mul_inv_rev, map_mul]
-        calc y⁻¹ * x⁻¹ * (τ x * τ y) = y⁻¹ * (x⁻¹ * τ x) * τ y := by group
-          _ = (x⁻¹ * τ x) * y⁻¹ * τ y := by rw [hz]
-          _ = x⁻¹ * τ x * (y⁻¹ * τ y) := by group }
-  have hker : φ.ker = ⊤ := by
-    rw [eq_top_iff, ← hX.commutator_eq_top]
-    exact Group.Abelianization.commutator_le_ker φ
-  ext x
-  have h1 : φ x = 1 := MonoidHom.mem_ker.mp (by rw [hker]; trivial)
-  exact (inv_mul_eq_one.mp (congrArg Subtype.val h1)).symm
 
 variable {Q : Type} [Group Q] [Finite Q]
 
@@ -90,7 +61,7 @@ private theorem map_component_eq {σ : MulAut Q}
     · exact absurd h.symm hne
     · exact h
   have : IsSimpleGroup (↥J ⧸ Subgroup.center ↥J) := hJ.1.2.1
-  obtain ⟨ℓ, hℓ, hℓ2, hℓd⟩ := exists_odd_prime_dvd_card (X := ↥J ⧸ Subgroup.center ↥J) hJ.1.2.2
+  obtain ⟨ℓ, hℓ, hℓ2, hℓd⟩ := exists_odd_prime_dvd_card (S := ↥J ⧸ Subgroup.center ↥J) hJ.1.2.2
   have : Fact ℓ.Prime := ⟨hℓ⟩
   obtain ⟨S, hS, hSfix⟩ := hfix ℓ hℓ hℓ2
   have hT : IsSylowOf ℓ (S ⊓ J) J :=

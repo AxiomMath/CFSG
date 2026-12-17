@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Local.P27.P3Transfer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -34,7 +35,7 @@ theorem not_mem_commutator_of_sep {X P M : Subgroup G}
     obtain ⟨y', hy', hyy⟩ := h2
     have : y' = ⟨s, hPX hsP⟩ := Subtype.ext hyy
     rwa [← this]
-  exact commutator_le_of_isCyclic_quotient hcyc h1
+  exact commutator_le_of_isCyclic hcyc h1
 
 end Ambient
 

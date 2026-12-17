@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3WAdjust
 public import CFSG.ClassicalInvolution.WeakCT.Sides
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -46,7 +47,7 @@ theorem coord_agree_gen (s t : Fin 2) {θ₁ θ₂ : SL(3, F3) →* X}
   have hflip : ∀ θ : SL(3, F3) →* X, θ.ker ≤ Subgroup.center SL(3, F3) →
       (θ.comp (MulAut.conj (swapSL : SL(3, F3))).toMonoidHom).ker ≤
         Subgroup.center SL(3, F3) :=
-    fun θ h => ker_comp_mulEquiv_le_center h _
+    fun θ h => Phan.ker_comp_mulEquiv_le_center h _
   fin_cases s <;> fin_cases t
   ·
     have := coord_agree_base (hflip θ₁ h₁) h₂
@@ -162,7 +163,7 @@ theorem exists_adjust_side3 (s : Fin 2) {θ₀ : SL(3, F3) →* X}
     rw [this]
     exact hg'
   obtain ⟨β, hβs, hβB, γ, hγ, hγC⟩ := exists_extend_side3 s α hαC
-  refine ⟨θ₀.comp β.toMonoidHom, ker_comp_mulEquiv_le_center hθ₀ β, ?_, ?_, ?_⟩
+  refine ⟨θ₀.comp β.toMonoidHom, Phan.ker_comp_mulEquiv_le_center hθ₀ β, ?_, ?_, ?_⟩
   · refine MonoidHom.ext fun A => ?_
     show θ₀ (β (blk F3 s A)) = ρ A
     rw [hβs, hα]

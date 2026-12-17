@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCoverExists
 public import CFSG.LieType.Steinberg.CentralExt.SpinPlusCenter
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCoverFork
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LieType.Universal.SpinOmega.Center
 
 public section
 
@@ -22,14 +25,6 @@ open scoped MatrixGroups
 section Abstract
 
 variable {G : Type} [Group G] {F : Type} [Field F] [Finite F]
-
-omit [Finite F] in
-theorem center_spinGroup_quadPlus_eq_bot' [CharP F 2] {n : ℕ} (hn : 3 ≤ n) :
-    center (spinGroup (Spin.quadPlus n F)) = ⊥ := by
-  obtain ⟨-, h1, h2⟩ := Spin.spinToStatedProj_quadPlus (n := n) (K := F) hn
-  rw [← h2, h1]
-  exact CFSG.LieType.Steinberg.CentralExt.SpinPlusClosed.comap_statedScalars_quadPlus_eq_bot hn
-    CharTwo.two_eq_zero
 
 theorem exists_weakCT_spinPlus_of_pieces_two_pow {n f : ℕ} (hn : 4 ≤ n) (hf : 1 ≤ f)
     (hF : Nat.card F = 2 ^ f) (hF4 : 4 ≤ Nat.card F) (U : Fin n → Subgroup G) {G₀ : Subgroup G}
@@ -72,10 +67,10 @@ theorem exists_weakCT_spinPlus_of_pieces_two_pow {n f : ℕ} (hn : 4 ≤ n) (hf 
     refine ⟨θ'.range, θ', 1, rfl, ?_, Or.inl ⟨?_, ?_⟩⟩
     · rw [MonoidHom.ker_codRestrict]
       exact hθker
-    · rw [map_conj_one_inv_eq']
+    · rw [conjg_one]
       apply Subgroup.map_injective G₀.subtype_injective
       rw [hθ', hθ12, hUmap]
-    · rw [map_conj_one_inv_eq']
+    · rw [conjg_one]
       apply Subgroup.map_injective G₀.subtype_injective
       rw [hθ', hθ23, hUmap]
   have hadm : CFSG.Assembly.LowTwoRank.StatedLieAdmissible .POmegaPlus n 2 f :=
@@ -191,7 +186,7 @@ theorem siegelNode_le_centralizer [Finite K] (hK : 4 ≤ Nat.card K) {n : ℕ} (
       rw [Finset.mem_inter, mem_plusNodeSet, mem_plusNodeFlip, Finset.mem_singleton, Fin.ext_iff]
       have := z.isLt
       omega
-    rw [siegelNode, hPa, flipGL_empty, map_conj_one_eq] at hx
+    rw [siegelNode, hPa, flipGL_empty, map_conj_one'] at hx
     rw [siegelNode, ← hset] at hy
     exact commute_siegelBlockGL_flip hK hcard hPB hx hy
   intro x hx
@@ -218,7 +213,7 @@ theorem iSup_siegelNode_eq_statedOmega [Finite K] [CharP K 2] {n f : ℕ} (hn : 
     (siegelNode K n) hX (fun i j hij h1 h2 => siegelNode_le_centralizer hK (by omega) hij h1 h2)
     (fun i j hij => exists_theta_siegelNode hij)
   have hcen' : center X = ⊥ := by
-    rw [hcen, center_spinGroup_quadPlus_eq_bot' (by omega), Subgroup.map_bot]
+    rw [hcen, SymplecticPilot.q2Omega_center_spinGroup_quadPlus_eq_bot (by omega), Subgroup.map_bot]
   obtain ⟨φ⟩ := nonempty_mulEquiv_statedOmegaPlus_of_lieModel (by omega) hmodel K hKf
   have h1 : Nat.card (X ⧸ center X) = Nat.card X :=
     Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hcen').trans
@@ -307,7 +302,7 @@ theorem commutator_rationalNode (hn : 2 ≤ n) (hK : 4 ≤ Nat.card K) (j : Fin 
     rw [siegelNode, ← Subgroup.map_commutator,
       commutator_siegelBlockGL hK (two_le_card_plusNodeSet hn j)]
   rw [rationalNode, ← Subgroup.map_commutator,
-    commutator_subgroupOf_eq_of_le_perfect (siegelNode_le_statedOmega hK hn j) hperf]
+    commutator_subgroupOf_self (siegelNode_le_statedOmega hK hn j) hperf]
 
 theorem le_iSup_plusNode (e : L ≃* matrixProjectiveDerived (coordinateQuadPlus n K)) {f : ℕ}
     (hn : 4 ≤ n) (hKf : Nat.card K = 2 ^ f) (hK : 4 ≤ Nat.card K) :

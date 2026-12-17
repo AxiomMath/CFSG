@@ -12,6 +12,7 @@ public import CFSG.Blueprint.ChevalleyPinnedLemmas
 public import CFSG.Blueprint.ChevalleyRoots
 public import CFSG.Quasithin.Background.SmithB42G2Id
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57G2Eq
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -129,7 +130,7 @@ theorem exists_le_conj {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
   obtain ⟨S, hS⟩ := hD.exists_le_sylow
   obtain ⟨h, hh⟩ := MulAction.exists_smul_eq G (hS₀.toSylow hidx) S
   refine ⟨h, hS.trans ?_⟩
-  rw [← hh, CFSG.LieType.Chevalley.coe_smul_sylow_eq_map]
+  rw [← hh, Glauberman.sylow_smul_subgroup_eq_map_conj]
   rfl
 
 section MainG2
@@ -161,7 +162,7 @@ theorem false_of_normalizes_adjointG2
     ext x
     simp [hφ, mul_assoc]
   have hUS : U.subgroupOf CG = (S : Subgroup ↥CG).map φ := by
-    rw [← hg, coe_smul_sylow_eq_map, Subgroup.map_map, hcomp, Subgroup.map_id, hP₀]
+    rw [← hg, Glauberman.sylow_smul_subgroup_eq_map_conj, Subgroup.map_map, hcomp, Subgroup.map_id, hP₀]
   have hNU : Subgroup.normalizer ((U.subgroupOf CG : Subgroup ↥CG) : Set ↥CG) ≤ P' := by
     rw [hUS, hφ, ← Subgroup.map_equiv_normalizer_eq]
     exact Subgroup.map_mono hSP
@@ -283,7 +284,7 @@ theorem false_of_normalizes_g2
     (hBiso : quasithinO2QuotientIso B ↥(alternatingGroup (Fin 6))) (hW : W ≠ ⊥)
     (hW2 : IsPGroup 2 ↥W) (hBW : B ≤ Subgroup.normalizer (W : Set ↥(quasithinG2 F))) :
     False := by
-  have : CharP F 2 := CFSG.Quasithin.B42G2Id.charP_two_of_card hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   obtain ⟨e⟩ := nonempty_adjointGroup_mulEquiv_quasithinG2 hF hf
   refine false_of_normalizes_adjointG2 (F := F) (B := B.map e.symm.toMonoidHom)
     (W := W.map e.symm.toMonoidHom) (quasithinO2QuotientIso_map _ e.symm.injective hBiso)

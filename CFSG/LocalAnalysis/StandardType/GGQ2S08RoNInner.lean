@@ -76,10 +76,10 @@ theorem ggQ2s08rN_permGLSU_conj_diag {K : Type} [Field K] {n : ℕ} (hK : Nat.ca
         ((e6QTwoNPermGLSU hK τ : GL (Fin (n + 1)) K))⁻¹ = diagHom (n + 1) (σ ∘ ⇑τ.symm) := by
   have hcoe : (e6QTwoNPermGLSU hK τ : GL (Fin (n + 1)) K) =
       TauCeti.permutationGL (k := K) τ := e6QTwoNCoePermGLSU hK τ
-  have hdiag : (diagHom (n + 1) σ : GL (Fin (n + 1)) K) = TauCeti.diagGL σ := Units.ext (by
-    rw [coe_diagHom, TauCeti.diagGL_coe])
+  have hdiag : (diagHom (n + 1) σ : GL (Fin (n + 1)) K) = Matrix.GeneralLinearGroup.diagonal σ := Units.ext (by
+    rw [coe_diagHom, Matrix.GeneralLinearGroup.coe_diagonal_apply])
   have hdiag' : (diagHom (n + 1) (σ ∘ ⇑τ.symm) : GL (Fin (n + 1)) K) =
-      TauCeti.diagGL (σ ∘ ⇑τ.symm) := Units.ext (by rw [coe_diagHom, TauCeti.diagGL_coe])
+      Matrix.GeneralLinearGroup.diagonal (σ ∘ ⇑τ.symm) := Units.ext (by rw [coe_diagHom, Matrix.GeneralLinearGroup.coe_diagonal_apply])
   rw [hcoe, hdiag, hdiag']
   rw [TauCeti.mul_diagGL_of_coe_eq_permMatrix (TauCeti.permutationGL (k := K) τ) τ.symm
     (TauCeti.permutationGL_coe τ) σ]

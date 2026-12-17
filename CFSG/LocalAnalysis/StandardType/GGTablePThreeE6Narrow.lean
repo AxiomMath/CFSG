@@ -14,37 +14,14 @@ namespace CFSG.StandardType.TablePThreeKG
 
 open CFSG CFSG.Assembly
 
-private theorem rawDatum_elim_const' {lab : LargeEvenLabel} {Q : Prop}
-    (h : LargeEvenRawDatum lab (fun _ _ _ _ => Q)) : Q := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t
-  all_goals dsimp only [LargeEvenRawDatum, LargeEvenRecipeLinear, LargeEvenRecipeUnitary,
-    LargeEvenRecipeSymplectic, LargeEvenRecipeOmegaPlus, LargeEvenRecipeOmegaMinus,
-    LargeEvenRecipeChevalley, LargeEvenRecipeTwisted, LargeEvenRecipeSuzuki,
-    LargeEvenRecipeG2Derived, LargeEvenRecipeTwF4Inherited] at h
-  all_goals try split_ifs at h
-  all_goals first
-    | (obtain ⟨K, i1, i2, hK, b, c, hbc, hq⟩ := h
-       exact hq)
-    | (obtain ⟨K, i1, i2, hK, hq⟩ := h
-       exact hq)
-
-private theorem datumOn_mono {F F' : LargeEvenLieTag → Prop}
-    (hFF : ∀ t, F t → F' t) {X : Type} [Group X]
-    {A : Subgroup (MulAut X)} {δ : MulAut X} {J : Subgroup X}
-    (h : DatumOn F X A δ J) : DatumOn F' X A δ J :=
-  ⟨h.1, h.2.1, h.2.2.1,
-    largeEvenMarking_mono
-      (fun lab _R _ _I _F'' _θ ⟨hF, hs3, hin⟩ => ⟨hFF lab.tag hF, hs3, hin⟩) h.2.2.2⟩
-
-private theorem twE6_marking_tag
+public theorem twE6_marking_tag
     {X : Type} [Group X] (hX : commutator X = ⊤)
     {A : Subgroup (MulAut X)} {δ : MulAut X} {J : Subgroup X}
     (hD : DatumOn (fun t => t = .twE6) X A δ J) :
     GGMarkingAll (K := X) (fun lab _ _ _ _ _ => LargeEvenSplit 3 lab → lab.tag = .twE6) := by
   obtain ⟨-, lab0, hlab0, hraw0⟩ := hD.2.2.2
   have htag0 : lab0.tag = .twE6 :=
-    rawDatum_elim_const'
+    GGDichotomy.rawDatum_elim_const
       (largeEvenRawDatum_mono (fun R _ I F h => h.2.2.elim fun _ hh => hh.1) hraw0)
   have hHas0 : GGHasLabel lab0 (X ⧸ Subgroup.center X) :=
     largeEvenRawDatum_mono (fun R _ I F h => ⟨h.2.2.choose⟩) hraw0
@@ -79,8 +56,8 @@ private theorem kg5e_twE6_concl
   have htagall : GGMarkingAll (K := X)
       (fun lab _ _ _ _ _ => LargeEvenSplit 3 lab → lab.tag = .twE6) :=
     twE6_marking_tag hX hD
-  refine ggMarkingAll_mono (fun lab R _ I F θ h hsplit => ?_)
-    (ggMarkingAll_and hsix htagall)
+  refine NbrLangTypeA.ggMarkingAll_mono (fun lab R _ I F θ h hsplit => ?_)
+    (ggL45_markingAll_and hsix htagall)
   obtain ⟨h6, htag6⟩ := h
   rcases h6 hsplit with hE6 | hTw
   · have htw := htag6 hsplit
@@ -147,7 +124,7 @@ theorem knownOverSix_E6Large
         datumOn_mono (fun t ht => Or.inl ht) hDatum
       have hq' : LargeEvenMarking X (fun lab _ _ _ _ _ => lab.tag = .E6 → 2 ≤ lab.n) :=
         largeEvenMarking_mono (fun _ _ _ _ _ _ h2 => fun _ => h2) hq
-      refine ggMarkingAll_mono (fun lab R _ I F θ h hsplit => ?_)
+      refine NbrLangTypeA.ggMarkingAll_mono (fun lab R _ I F θ h hsplit => ?_)
         (e6eps_marking_labels hX hD6 hq')
       rcases h hsplit with h1 | h1
       · exact Or.inl h1
@@ -185,7 +162,7 @@ theorem knownOverSix_E6Large
         datumOn_mono (fun t ht => Or.inr ht) hDatum
       have hq' : LargeEvenMarking X (fun lab _ _ _ _ _ => lab.tag = .E6 → 2 ≤ lab.n) :=
         largeEvenMarking_mono (fun _ _ _ _ _ _ h2 => fun _ => h2) hq
-      refine ggMarkingAll_mono (fun lab R _ I F θ h hsplit => ?_)
+      refine NbrLangTypeA.ggMarkingAll_mono (fun lab R _ I F θ h hsplit => ?_)
         (e6eps_marking_labels hX hD6 hq')
       rcases h hsplit with h1 | h1
       · exact Or.inl h1

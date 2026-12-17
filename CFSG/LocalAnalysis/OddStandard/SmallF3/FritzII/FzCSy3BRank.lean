@@ -110,9 +110,9 @@ theorem fzc_sy3_rank (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) : S4
   · exact fzc_sy3_rank_M₂ hs X hXM₂
   by_cases hXM₃ : X ≤ M₃
   · exact fzc_sy3_rank_M₃ hs X hXM₃
-  obtain ⟨g₁, hg₁X, hg₁P⟩ := IsConcreteLE.not_le_iff_exists.mp hXP
-  obtain ⟨g₂, hg₂X, hg₂M₂⟩ := IsConcreteLE.not_le_iff_exists.mp hXM₂
-  obtain ⟨g₃, hg₃X, hg₃M₃⟩ := IsConcreteLE.not_le_iff_exists.mp hXM₃
+  obtain ⟨g₁, hg₁X, hg₁P⟩ := not_le_iff_exists_mem_notMem.mp hXP
+  obtain ⟨g₂, hg₂X, hg₂M₂⟩ := not_le_iff_exists_mem_notMem.mp hXM₂
+  obtain ⟨g₃, hg₃X, hg₃M₃⟩ := not_le_iff_exists_mem_notMem.mp hXM₃
   have hg₁U : g₁ ∈ U := hX hg₁X
   have hg₂U : g₂ ∈ U := hX hg₂X
   have hg₃U : g₃ ∈ U := hX hg₃X

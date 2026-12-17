@@ -6,12 +6,8 @@ public import CFSG.CGT.PushingUpLit.BHS.SymNatDefs
 public import CFSG.CGT.Timmesfeld75.Statements
 public import CFSG.Holt.Centralizer
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
@@ -66,6 +62,7 @@ public import CFSG.RankThree.PartTwo.Sec19.Item194Used
 public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.RankThree.PartTwo.Sec4.T444.Statement
 public import CFSG.StronglyEmbedded.BenderNormalSeries
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -233,5 +230,68 @@ open KFactsPair
         ∀ u ∈ ⁅gnV T, Ls.comap (toStar T)⁆,
           x * u * x⁻¹ * u⁻¹ ∈ ⁅gnV T, Ls.comap (toStar T)⁆ ⊓
             Subgroup.centralizer ((Ls.comap (toStar T) : Subgroup X) : Set X)
+
+end CFSG.LocalAnalysis.RankThreeUC.S15
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15
+open CFSG.Open
+open Subgroup
+open KFactsPair
+
+public theorem isAltSixCoverThree_of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
+    (h : IsAltSixCoverThree S') : IsAltSixCoverThree S := by
+  obtain ⟨hq, hc, ⟨eq⟩⟩ := h
+  refine ⟨CFSG.Open.IsQuasisimple.of_mulEquiv e hq, ?_, ?_⟩
+  · rw [← hc]
+    exact Nat.card_congr (Subgroup.centerCongr e).toEquiv
+  · exact ⟨(QuotientGroup.congr (Subgroup.center S) (Subgroup.center S') e
+      (Subgroup.map_center_eq e)).trans eq⟩
+
+end CFSG.LocalAnalysis.RankThreeUC.S15
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15
+open Subgroup
+open KFactsPair
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem mem_normalizer_I_of_odd_order_aux_conj_mul (g h : X) (H : Subgroup X) :
+    conjSub g (conjSub h H) = conjSub (g * h) H := by
+  unfold conjSub
+  rw [Subgroup.map_map]
+  congr 1
+  ext y
+  simp [mul_assoc]
+
+end CFSG.LocalAnalysis.RankThreeUC.S15
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15
+open CFSG.Open
+open Subgroup
+open KFactsPair
+
+public theorem false_of_centralProd_aux_card {S : Type} [Group S] [Finite S] (h : IsAltSixCoverThree S) :
+    Nat.card S = 1080 := by
+  obtain ⟨-, hc, ⟨e⟩⟩ := h
+  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center S)
+  rw [Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hc] at h1
+  omega
+
+end CFSG.LocalAnalysis.RankThreeUC.S15
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15
+open Subgroup
+open KFactsPair
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem relIndex_normalizer_le_two_aux2 (H : Subgroup X) : conjSub 1 H = H := by
+  unfold conjSub
+  ext y
+  simp
 
 end CFSG.LocalAnalysis.RankThreeUC.S15

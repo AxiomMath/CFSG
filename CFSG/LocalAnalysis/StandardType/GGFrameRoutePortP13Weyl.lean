@@ -117,10 +117,6 @@ private theorem p13wAux_smul_of_le {V : Type*} [AddCommGroup V] [Module (ZMod 3)
     ∃ c : ZMod 3, c ≠ 0 ∧ ψ = c • v :=
   p13wAux_smul_of_ker_eq B hB hsymm hv (p13wAux_ker_eq_of_le B hB hψ hv hle)
 
-private theorem p13wAux_pm_one (c : ZMod 3) (hc : c ≠ 0) : c = 1 ∨ c = -1 := by
-  revert c
-  decide +kernel
-
 private theorem p13wAux_smul_single_eq_single {c : ZMod 3} {m n : Fin 6} (hc : c ≠ 0)
     (h : c • (Pi.single m (1 : ZMod 3) : Fin 6 → ZMod 3) =
       (Pi.single n (1 : ZMod 3) : Fin 6 → ZMod 3)) :
@@ -378,14 +374,14 @@ theorem p13a3_E7_pointwise_stabilizer
     obtain ⟨c, hc, hψcv⟩ :=
       p13wAux_smul_of_le p13wAux_e7B hB hsymm hψ hv hle
     have hβsign : redV β = ψ ∨ redV β = -ψ := by
-      rcases p13wAux_pm_one c hc with hc1 | hcneg
+      rcases LargeExtraspecial.AS35W.nonzero_three c hc with hc1 | hcneg
       · left
         rw [hβv, hψcv, hc1, one_smul]
       · right
         rw [hβv, hψcv, hcneg]
         simp
     have hbb : CFSG.LieType.Steinberg.Adjoint.iform β β = 2 :=
-      CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two
+      HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self
         (Or.inr (Or.inr (Or.inl rfl))) hβ
     have hscalar : ∀ y : Fin Tag.E7.rank → ℤ,
         ((corootPair β y : ℤ) : ZMod 3) =
@@ -396,9 +392,9 @@ theorem p13a3_E7_pointwise_stabilizer
         exact Int.mul_ediv_cancel_left _ (by norm_num : (2 : ℤ) ≠ 0)
       have hp1 : polarV (redV y) (redV β) =
           ((CFSG.LieType.Steinberg.Adjoint.iform y β : ℤ) : ZMod 3) := by
-        rw [← polar_qForm, CFSG.StandardType.e7LiftP11_polarV_redV]
+        rw [← polar_qForm, e7LiftP11_polarV_redV_aux]
       have hp2 : polarV (redV β) (redV β) = (2 : ZMod 3) := by
-        rw [← polar_qForm, CFSG.StandardType.e7LiftP11_polarV_redV, hbb]
+        rw [← polar_qForm, e7LiftP11_polarV_redV_aux, hbb]
         norm_num
       rw [hcor, hp1, hp2, CFSG.LieType.Steinberg.Adjoint.iform_comm β y]
       rw [mul_comm (2 : ZMod 3)
@@ -742,7 +738,7 @@ theorem p13a3_D6_pointwise_stabilizer (ψ : Fin 6 → ZMod 3) (hψ : ψ ≠ 0)
         rwa [p13wAux_dotB_symm]
       obtain ⟨c, hc, hψcv⟩ :=
         p13wAux_smul_of_le p13wAux_dotB hB hsymm hψ hv hle
-      have hcpm : c = 1 ∨ c = -1 := p13wAux_pm_one c hc
+      have hcpm : c = 1 ∨ c = -1 := LargeExtraspecial.AS35W.nonzero_three c hc
       refine ⟨p13wAux_lift v, hroot, ?_, ?_⟩
       · rcases hcpm with hc1 | hcneg
         · left

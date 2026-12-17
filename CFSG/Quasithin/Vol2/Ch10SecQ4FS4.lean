@@ -16,12 +16,6 @@ open CFSG.QuasithinUnique.A5.Delta5
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
 
 omit [Finite G] in
-theorem le_normalizer_blockU (K : Subgroup G) :
-    K ≤ Subgroup.normalizer (blockU K : Set G) := by
-  rw [blockU_eq_lit]
-  exact CGT.PushingUpLit.le_normalizer_blockU K
-
-omit [Finite G] in
 theorem conj_eq_of_mem_blockU {K S : Subgroup G} (hKs : IsShort2 K) (hKa : IsAltType K 5)
     (hP4 : ∀ α : ↥K →* alternatingGroup (Fin 5), Function.Surjective α →
       α.ker = CFSG.pCore 2 ↥K → Nat.card ↥((S.subgroupOf K).map α) = 4)
@@ -47,7 +41,7 @@ theorem conj_eq_of_mem_blockU {K S : Subgroup G} (hKs : IsShort2 K) (hKa : IsAlt
       exact (hβe x ⟨v, hv⟩ ⟨v, hv⟩ hxv i).symm
     exact mem_fixSet₂.mpr ⟨(Multiplicative.toAdd (β ⟨v, hv⟩)).2, hpf a haP, hpf b hbP⟩
   have hquU : q * u * q⁻¹ ∈ blockU K :=
-    (Subgroup.mem_normalizer_iff.mp (le_normalizer_blockU K hqK) u).mp hu
+    (Subgroup.mem_normalizer_iff.mp (C1GN.le_normalizer_blockU' K hqK) u).mp hu
   have hquS : ∀ s ∈ S, s * (q * u * q⁻¹) = (q * u * q⁻¹) * s := by
     intro s hs
     have h1 : q⁻¹ * s * q ∈ S := by
@@ -130,10 +124,10 @@ theorem mem_centralizer_of_block (h331 : Stmt3_3_1) (hyp : Hyp10 G T L I) {H : S
   have hKH := le_of_mem_cComp hKc
   have hT : IsSylowTwoOf T H := (SecB.minParabolic_of_isHStar h331 hyp hH).isSylow
   have hSK : IsSylowTwoOf (T ⊓ K) K :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hKc) hT
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hKc) hT
   have hP4 : ∀ α : ↥K →* alternatingGroup (Fin 5), Function.Surjective α →
       α.ker = CFSG.pCore 2 ↥K → Nat.card ↥(((T ⊓ K).subgroupOf K).map α) = 4 :=
-    fun α hαs _ => card_of_isSylowTwoOf (SecB.isSylowTwoOf_map_of_surjective hSK α hαs)
+    fun α hαs _ => card_of_isSylowTwoOf (L619.isSylowTwoOf_map_surj hSK α hαs)
   have hVK : V ≤ Subgroup.normalizer (K : Set G) :=
     hVO.trans (P134.pCoreOf_le_normalizer_of_mem_cComp hKc)
   have hcV : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := fun x hx y hy =>
@@ -144,7 +138,7 @@ theorem mem_centralizer_of_block (h331 : Stmt3_3_1) (hyp : Hyp10 G T L I) {H : S
   rw [Subgroup.mem_centralizer_iff]
   intro z hz
   have hzV : z ∈ V := le_conjClosure _ _ hz
-  have hzT := Subgroup.mem_centralizer_iff.mp (omegaOneCenter_le_centralizer T hz)
+  have hzT := Subgroup.mem_centralizer_iff.mp (N1246.Z_le_CT T hz)
   set v := q * z * q⁻¹ with hv
   have hvV : v ∈ V := hqV z hzV
   have hv2V : q * v * q⁻¹ ∈ V := hqV v hvV

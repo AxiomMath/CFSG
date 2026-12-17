@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3Main
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericQuasisimple3NoBM
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.RankThreeTheoremC.K1NoBMDefs
 
 public section
 
@@ -51,7 +53,7 @@ theorem exists_isPrimeThreeType_of_generic {G : Type} [Group G] [Finite G] (hS :
     map_perfectCore_comap π (QuotientGroup.mk'_surjective O) Lb hLbperf
   set JG : Subgroup G := J.map C.subtype with hJG
   have hJGC : JG ≤ C := Subgroup.map_subtype_le J
-  have hCJG : C ≤ normalizer (JG : Set G) := le_normalizer_map_subtype J
+  have hCJG : C ≤ normalizer (JG : Set G) := RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype J
   have hJGperf : ⁅JG, JG⁆ = JG := commutator_map_subtype J hJperf
   have hsimple : IsSimpleGroup ↥(J.map π) := by rw [hJmap]; exact hLsimple
   have hnot : ¬ JG ≤ M := by

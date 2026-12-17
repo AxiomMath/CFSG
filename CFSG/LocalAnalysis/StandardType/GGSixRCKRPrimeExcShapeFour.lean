@@ -24,22 +24,6 @@ theorem rck_setoid_transfer {τ : Tag} {M M' : Type*} [CommGroup M] [CommGroup M
   | symm x y _ ih => exact Relation.EqvGen.symm _ _ ih
   | trans x y z _ _ ih1 ih2 => exact Relation.EqvGen.trans _ _ _ ih1 ih2
 
-theorem rck_component_transfer {τ : Tag} {M M' : Type*} [CommGroup M] [CommGroup M']
-    {χ : Multiplicative (Fin τ.rank → ℤ) →* M} {χ' : Multiplicative (Fin τ.rank → ℤ) →* M'}
-    (h : kernelRoots χ = kernelRoots χ') (i : KernelComponent χ) :
-    ∃ j : KernelComponent χ', componentRoots χ i = componentRoots χ' j := by
-  induction i using Quotient.inductionOn with
-  | h α =>
-    refine ⟨⟦⟨α.1, h ▸ α.2⟩⟧, ?_⟩
-    ext β
-    constructor
-    · rintro ⟨hβ, hβi⟩
-      exact ⟨h ▸ hβ, Quotient.sound (rck_setoid_transfer h (Quotient.exact hβi))⟩
-    · rintro ⟨hβ, hβj⟩
-      refine ⟨h.symm ▸ hβ, Quotient.sound ?_⟩
-      have := rck_setoid_transfer h.symm (Quotient.exact hβj)
-      exact this
-
 theorem rck_coord_zpow
     {τ : Tag} {L : Type} [Field L] {y : ModGL τ L} (hy : y ∈ torusGroup τ L) (k : ℤ) :
     rckTorusCoord (y ^ k) = rckTorusCoord y ^ k := by
@@ -49,12 +33,6 @@ theorem rck_coord_zpow
   have h : rootDiagUnit τ (rckTorusCoord y ^ k) = rootDiagUnit τ (rckTorusCoord y) ^ k :=
     (rootDiagUnitHom τ L).map_zpow (rckTorusCoord y) k
   rw [h, rck_rootDiagUnit_coord hy]
-
-theorem rck_rootChar_zpow {τ : Tag} {L : Type} [Field L] (a : Fin τ.rank → Lˣ) (k : ℤ)
-    (v : Fin τ.rank → ℤ) : rootChar (a ^ k) v = rootChar a v ^ k := by
-  simp only [rootChar, Pi.pow_apply, ← Finset.prod_zpow]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [← zpow_mul, ← zpow_mul, mul_comm]
 
 theorem rck_cyclic_kernel
     {t : StatedLieTag} {Dl : LangDatum (langTag t) GGL} {p : ℕ} (hp : p.Prime)
@@ -128,7 +106,7 @@ theorem rckExcOrbitFour_of_shape
   exfalso
   have hSt₂ : ∀ x ∈ S₂, Dl.g0⁻¹ * x * Dl.g0 ∈ Dl.torus := fun x hx => htor x (hS hx)
   obtain ⟨a, hpa, ha1, hker⟩ := rck_cyclic_kernel hp hc₂ hSt₂
-  obtain ⟨j, hj⟩ := rck_component_transfer hker iK
+  obtain ⟨j, hj⟩ := TableCRes.exists_componentRoots_eq hker iK
   have hsq : ∀ γ, IsRoot Tag.E8 γ → ρ (ρ γ) = -γ := by
     intro γ hγ
     have h := hcl.2.2.1 ⟨rfl, Or.inr (Or.inl rfl)⟩ γ hγ

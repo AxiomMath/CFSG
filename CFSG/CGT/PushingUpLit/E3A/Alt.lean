@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S12.PushingUp
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -28,42 +29,10 @@ theorem five_dvd_card_block {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 2 �
   rw [h6]
   exact h1.mul_right _
 
-theorem cycleType_eq_of_orderOf_five {k : ℕ} (hk : k ≤ 9) {σ : Perm (Fin k)}
-    (h : orderOf σ = 5) : σ.cycleType = {5} := by
-  have hl := Perm.lcm_cycleType σ
-  have hmem : ∀ a ∈ σ.cycleType, a = 5 := by
-    intro a ha
-    have hd : a ∣ 5 := by
-      rw [← h, ← hl]
-      exact Multiset.dvd_lcm ha
-    have h2 := Perm.two_le_of_mem_cycleType ha
-    rcases (Nat.dvd_prime (by norm_num : Nat.Prime 5)).1 hd with h1 | h1
-    · omega
-    · exact h1
-  have hrep : σ.cycleType = Multiset.replicate (Multiset.card σ.cycleType) 5 :=
-    Multiset.eq_replicate_card.2 hmem
-  have hsum : σ.cycleType.sum ≤ k := by
-    have := Perm.sum_cycleType_le σ
-    simpa using this
-  have hne : σ.cycleType ≠ 0 := by
-    intro h0
-    have : σ = 1 := Perm.cycleType_eq_zero.1 h0
-    rw [this, orderOf_one] at h
-    omega
-  have hcard_pos : 0 < Multiset.card σ.cycleType := by
-    rcases Nat.eq_zero_or_pos (Multiset.card σ.cycleType) with h0 | h0
-    · exact absurd (Multiset.card_eq_zero.1 h0) hne
-    · exact h0
-  have hcard : Multiset.card σ.cycleType = 1 := by
-    rw [hrep, Multiset.sum_replicate, smul_eq_mul] at hsum
-    omega
-  rw [hrep, hcard]
-  rfl
-
 theorem card_centralizer_of_orderOf_five {k : ℕ} (hk : k ≤ 9) {σ : Perm (Fin k)}
     (h : orderOf σ = 5) : Nat.card (Subgroup.centralizer ({σ} : Set (Perm (Fin k)))) =
       (k - 5)! * 5 := by
-  rw [Perm.nat_card_centralizer, cycleType_eq_of_orderOf_five hk h]
+  rw [Perm.nat_card_centralizer, cycleType_eq_five hk h]
   simp
 
 theorem not_card_eq_eight {Q : Subgroup (Perm (Fin 9))} {σ : Perm (Fin 9)} (h : orderOf σ = 5)
@@ -74,10 +43,10 @@ theorem not_card_eq_eight {Q : Subgroup (Perm (Fin 9))} {σ : Perm (Fin 9)} (h :
   set C : Subgroup (Perm (Fin 9)) := Subgroup.centralizer ({σ} : Set (Perm (Fin 9))) with hC
   have hCcard : Nat.card C = 120 :=
     (card_centralizer_of_orderOf_five (by norm_num) h).trans (by norm_num [Nat.factorial])
-  have hsupp : σ.support.card = 5 := by
-    rw [← Perm.sum_cycleType, cycleType_eq_of_orderOf_five (by norm_num) h]
+  have hsupp : σ.supportFinset.card = 5 := by
+    rw [← Perm.sum_cycleType, cycleType_eq_five (by norm_num) h]
     rfl
-  have hcompl : 1 < (σ.supportᶜ).card := by
+  have hcompl : 1 < (σ.supportFinsetᶜ).card := by
     rw [Finset.card_compl, hsupp]
     simp
   obtain ⟨a, ha, b, hb, hab⟩ := Finset.one_lt_card.1 hcompl

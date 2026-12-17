@@ -51,17 +51,11 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1005
 public import Certificates.Certificate3009
-public import Certificates.Certificate3039
-public import Certificates.Certificate3147
-public import Certificates.Certificate3152
 public import Certificates.Certificate8124
 public import Certificates.Certificate9107
 public import Certificates.Certificate9108
 public import Certificates.Certificate9109
-public import Certificates.Certificate9110
 public import Certificates.Certificate9205
-public import Certificates.Certificate13506
-public import Certificates.Certificate13507
 public import Certificates.Certificate1023301
 import CFSG.Assembly.Subnormal
 import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
@@ -73,28 +67,29 @@ import CFSG.Timmesfeld.Final.Simple
 public import CFSG.Certificates.CosetTableOrders
 public import CFSG.Certificates.CosetTableShort
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Families
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasFive
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasSix
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitSylow
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeBridge
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
 public import CFSG.Monster.B.Fischer.Fi22Model
 public import CFSG.RankThree.Native.Fi22FiveCheckInputs
 public import CFSG.RankThree.Native.PrimeLines
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Presentation.Common
-public import CFSG.Sporadic.Presentation.Fi22Exact
 public import CFSG.Sporadic.Presentation.Fi22ExactCover
-public import CFSG.Sporadic.Presentation.Fi22ExactTop
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
 public import CFSG.Sporadic.Th.F2Spec
 import CFSG.Certificates.SuborbitCoatom
+public import CFSG.Sporadic.Presentation.Fi22ExactChain
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Certificates.Kernel.Fi22Omega.Index
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -108,86 +103,6 @@ open scoped Pointwise
 section Group
 
 variable {G : Type*} [Group G] [Finite G]
-
-private theorem ggSporKRestFi22_normal_of_index {D M : Subgroup G} (hDM : D ≤ M)
-    (hD : IsSimpleGroup ↥D) {k : ℕ} (hidx : (D.subgroupOf M).index = k)
-    (hcard : k.factorial < Nat.card M) : (D.subgroupOf M).Normal := by
-  set D' := D.subgroupOf M with hD'
-  have := hD
-  have : IsSimpleGroup ↥D' := (Subgroup.subgroupOfEquivOfLe hDM).isSimpleGroup
-  have hdvd := Subgroup.index_normalCore_dvd_factorial_index D'
-  rw [hidx] at hdvd
-  set N := D'.normalCore
-  have hNle : N ≤ D' := Subgroup.normalCore_le D'
-  have hN : N ≠ ⊥ := by
-    intro h
-    rw [h, Subgroup.index_bot] at hdvd
-    exact absurd (Nat.le_of_dvd (Nat.factorial_pos k) hdvd) (by omega)
-  have hNn : (N.subgroupOf D').Normal := (Subgroup.normalCore_normal D').subgroupOf D'
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.subgroupOf D') with h | h
-  · exfalso
-    apply hN
-    rw [Subgroup.subgroupOf_eq_bot] at h
-    exact h.eq_bot_of_le hNle
-  · rw [Subgroup.subgroupOf_eq_top] at h
-    have : N = D' := le_antisymm hNle h
-    rw [← this]
-    exact Subgroup.normalCore_normal D'
-
-private theorem ggSporKRestFi22_le_of_not_dvd_index {M : Type*} [Group M] [Finite M] {p : ℕ}
-    [Fact p.Prime] {D' P : Subgroup M} [D'.Normal] (hP : IsPGroup p P) (hcop : ¬ p ∣ D'.index) :
-    P ≤ D' := by
-  have h1 : IsPGroup p ↥(P.map (QuotientGroup.mk' D')) := hP.map _
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 h1
-  have h2 : Nat.card ↥(P.map (QuotientGroup.mk' D')) ∣ D'.index := by
-    rw [Subgroup.index_eq_card]
-    exact Subgroup.card_subgroup_dvd_card _
-  have hn0 : n = 0 := by
-    by_contra h
-    exact hcop (dvd_trans (dvd_pow_self p h) (hn ▸ h2))
-  rw [hn0, pow_zero] at hn
-  have hbot : P.map (QuotientGroup.mk' D') = ⊥ := Subgroup.eq_bot_of_card_eq _ hn
-  intro x hx
-  have hmem : QuotientGroup.mk' D' x ∈ P.map (QuotientGroup.mk' D') := ⟨x, hx, rfl⟩
-  rw [hbot, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hmem
-  exact hmem
-
-private theorem ggSporKRestFi22_le_sup_normalizer {p : ℕ} [Fact p.Prime] {D M : Subgroup G}
-    (S : Sylow p G) (hSD : (S : Subgroup G) ≤ D) (hDM : D ≤ M) (hDn : (D.subgroupOf M).Normal) :
-    M ≤ D ⊔ Subgroup.normalizer ((S : Subgroup G) : Set G) := by
-  intro m hm
-  have hSM : (S : Subgroup G) ≤ M := hSD.trans hDM
-  let P : Sylow p ↥M := S.subtype hSM
-  have hPD : (P : Subgroup ↥M) ≤ D.subgroupOf M := by
-    rw [Sylow.coe_subtype]
-    intro x hx
-    exact Subgroup.mem_subgroupOf.2 (hSD (Subgroup.mem_subgroupOf.1 hx))
-  have := hDn
-  have hF := Sylow.normalizer_sup_eq_top' P hPD
-  have hmem : (⟨m, hm⟩ : ↥M) ∈ Subgroup.normalizer ((P : Subgroup ↥M) : Set ↥M) ⊔
-      D.subgroupOf M := hF ▸ Subgroup.mem_top _
-  have hmap := Subgroup.mem_map_of_mem M.subtype hmem
-  rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hDM] at hmap
-  refine (sup_le ?_ le_sup_left : _ ≤ D ⊔ _) hmap
-  rintro _ ⟨n, hn, rfl⟩
-  refine le_sup_right (a := D) ?_
-  rw [SetLike.mem_coe, Subgroup.mem_normalizer_iff] at hn
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  constructor
-  · intro hs
-    have := (hn ⟨s, hSM hs⟩).1 (by rw [Sylow.coe_subtype]; exact Subgroup.mem_subgroupOf.2 hs)
-    rw [Sylow.coe_subtype, Subgroup.mem_subgroupOf] at this
-    simpa using this
-  · intro hs
-    have hsM : s ∈ M := by
-      have h := M.mul_mem (M.mul_mem (M.inv_mem n.2) (hSM hs)) n.2
-      simpa [mul_assoc] using h
-    have := (hn ⟨s, hsM⟩).2 (by
-      rw [Sylow.coe_subtype, Subgroup.mem_subgroupOf]
-      simpa using hs)
-    rw [Sylow.coe_subtype, Subgroup.mem_subgroupOf] at this
-    simpa using this
 
 omit [Finite G] in
 private theorem ggSporKRestFi22_component_eq {D M C : Subgroup G} (hDM : D ≤ M)
@@ -272,7 +187,7 @@ private theorem ggSporKRestFi22_map {K : Type} [Group K] (e : K ≃* K) {Q : Sub
     exact hg
   have hC : IsComponentOf (C'.comap e.toMonoidHom) (Y'.comap e.toMonoidHom) := by
     rw [hcomap, hcomap]
-    exact isComponentOf_map_mulEquiv' e.symm hC'
+    exact gk1_isComponentOf_map_mulEquiv e.symm hC'
   have hLie := h _ hY hS hctl _ hC
   let φ : ↥(C'.comap e.toMonoidHom) ≃* ↥C' :=
     (MulEquiv.subgroupMap e (C'.comap e.toMonoidHom)).trans
@@ -285,43 +200,18 @@ section Model
 private noncomputable def ggSporKRestFi22_x (i : Fin 6) : ↥fi22P :=
   ⟨fi22FiveLine i, fi22FiveLine_mem_P i⟩
 
-private theorem ggSporKRestFi22_D_le_M :
-    i242Y.subgroupOf fi22P ≤ MulAction.stabilizer (↥fi22P) (ptSet 3510 fi22OmegaU0) := by
-  intro d hd
-  rw [Subgroup.mem_subgroupOf] at hd
-  rw [MulAction.mem_stabilizer_iff, Subgroup.smul_def]
-  exact MulAction.mem_stabilizer_iff.1 (i242Y_le_stabilizer_U0 hd)
-
-private theorem ggSporKRestFi22_Q_le_M :
-    fi22FiveQ.subgroupOf fi22P ≤ MulAction.stabilizer (↥fi22P) (ptSet 3510 fi22OmegaU0) := by
-  intro q hq
-  rw [Subgroup.mem_subgroupOf] at hq
-  rw [MulAction.mem_stabilizer_iff, Subgroup.smul_def]
-  exact MulAction.mem_stabilizer_iff.1 (fi22FiveQ_le_stabilizer_U0 hq)
-
-private theorem ggSporKRestFi22_index :
-    ((i242Y.subgroupOf fi22P).subgroupOf
-      (MulAction.stabilizer (↥fi22P) (ptSet 3510 fi22OmegaU0))).index = 6 := by
-  have h := ((i242Y.subgroupOf fi22P).subgroupOf
-    (MulAction.stabilizer (↥fi22P) (ptSet 3510 fi22OmegaU0))).card_mul_index
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe ggSporKRestFi22_D_le_M).toEquiv,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe i242Y_le_fi22P).toEquiv, i242_card_Y,
-    fi22Omega_card_stabilizer,
-    show (1045094400 : ℕ) = 174182400 * 6 by norm_num] at h
-  exact Nat.eq_of_mul_eq_mul_left (by norm_num) h
-
 private noncomputable def ggSporKRestFi22_equiv : ↥(i242Y.subgroupOf fi22P) ≃* ↥omegaT :=
   (Subgroup.subgroupOfEquivOfLe i242Y_le_fi22P).trans (i242YEquiv.trans omegaRestrictEquiv.symm)
 
 private theorem ggSporKRestFi22_simple : IsSimpleGroup ↥(i242Y.subgroupOf fi22P) := by
-  have : IsSimpleGroup ↥omegaT := CFSG.Timmesfeld.isSimpleGroup_of_lieModel lieModel_omegaT
+  have : IsSimpleGroup ↥omegaT := Evidence.isSimpleGroup_of_lieModel lieModel_omegaT
   exact ggSporKRestFi22_equiv.isSimpleGroup
 
 private theorem ggSporKRestFi22_normal :
     ((i242Y.subgroupOf fi22P).subgroupOf
       (MulAction.stabilizer (↥fi22P) (ptSet 3510 fi22OmegaU0))).Normal :=
-  ggSporKRestFi22_normal_of_index ggSporKRestFi22_D_le_M ggSporKRestFi22_simple
-    ggSporKRestFi22_index (by rw [fi22Omega_card_stabilizer]; decide)
+  normal_subgroupOf_of_isSimpleGroup_of_factorial_lt LocalAnalysis.AGL81I.Section3.SporCent.fi22_D_le_M ggSporKRestFi22_simple
+    LocalAnalysis.AGL81I.Section3.SporCent.fi22_index_D_M (by rw [fi22Omega_card_stabilizer]; decide)
 
 private theorem ggSporKRestFi22_solvable :
     haveI := ggSporKRestFi22_normal
@@ -333,7 +223,7 @@ private theorem ggSporKRestFi22_solvable :
   have h : Nat.card (↥(MulAction.stabilizer (↥fi22P) (ptSet 3510 fi22OmegaU0)) ⧸
       (i242Y.subgroupOf fi22P).subgroupOf
         (MulAction.stabilizer (↥fi22P) (ptSet 3510 fi22OmegaU0))) = 6 :=
-    ggSporKRestFi22_index
+    LocalAnalysis.AGL81I.Section3.SporCent.fi22_index_D_M
   rw [h, show (6 : ℕ) = 2 * 3 by norm_num, Nat.primeFactors_mul (by norm_num) (by norm_num),
     Nat.prime_two.primeFactors, Nat.prime_three.primeFactors]
   exact (Finset.card_union_le _ _).trans (by simp)
@@ -402,24 +292,24 @@ private theorem ggSporKRestFi22_atQ :
     rw [mul_assoc, ← hc, inv_mul_cancel_left]
     exact hx i
   have hQM : (Q : Subgroup ↥fi22P) ≤ MulAction.stabilizer (↥fi22P) (ptSet 3510 fi22OmegaU0) :=
-    hQ ▸ ggSporKRestFi22_Q_le_M
+    hQ ▸ LocalAnalysis.AGL81I.Section3.SporCent.fi22_Q_le_M
   have hQD : (Q : Subgroup ↥fi22P) ≤ i242Y.subgroupOf fi22P := by
     have := ggSporKRestFi22_normal
     have h := ggSporKRestFi22_le_of_not_dvd_index (p := 5)
       (P := (Q : Subgroup ↥fi22P).subgroupOf
         (MulAction.stabilizer (↥fi22P) (ptSet 3510 fi22OmegaU0)))
       (Q.isPGroup.of_equiv (Subgroup.subgroupOfEquivOfLe hQM).symm)
-      (by rw [ggSporKRestFi22_index]; decide)
+      (by rw [LocalAnalysis.AGL81I.Section3.SporCent.fi22_index_D_M]; decide)
     intro q hq
     exact Subgroup.mem_subgroupOf.1 (h (Subgroup.mem_subgroupOf.2 (show q ∈ (Q : Subgroup _) from
       hq) : (⟨q, hQM hq⟩ : ↥(MulAction.stabilizer (↥fi22P) (ptSet 3510 fi22OmegaU0))) ∈ _))
   have hMY : MulAction.stabilizer (↥fi22P) (ptSet 3510 fi22OmegaU0) ≤ Y :=
-    (ggSporKRestFi22_le_sup_normalizer Q hQD ggSporKRestFi22_D_le_M ggSporKRestFi22_normal).trans
+    (le_sup_normalizer_of_sylow_le Q hQD LocalAnalysis.AGL81I.Section3.SporCent.fi22_D_le_M ggSporKRestFi22_normal).trans
       (sup_le hDY hNY)
   have hYM : Y = MulAction.stabilizer (↥fi22P) (ptSet 3510 fi22OmegaU0) :=
-    ((fi22Omega_isCoatom).le_iff.1 hMY).resolve_left hY
+    ((CertificateChecks.KernelFi22Omega.isCoatom_M0).le_iff.1 hMY).resolve_left hY
   rw [hYM] at hC
-  rw [ggSporKRestFi22_component_eq ggSporKRestFi22_D_le_M ggSporKRestFi22_simple
+  rw [ggSporKRestFi22_component_eq LocalAnalysis.AGL81I.Section3.SporCent.fi22_D_le_M ggSporKRestFi22_simple
     ggSporKRestFi22_normal ggSporKRestFi22_solvable hC]
   exact ggSporKRestFi22_lieModel
 

@@ -57,7 +57,7 @@ theorem co1PerfOK_K : co1PerfOK aR bR = true := by
   dsimp only
   rw [perfKAt_word (hall 0 (by decide)), Bool.true_and, Bool.and_eq_true, Bool.and_eq_true,
     List.all_eq_true]
-  refine ⟨⟨validRows_U _, ?_⟩, fun i hi => perfAt_K (hall i (List.mem_range.1 hi))⟩
+  refine ⟨⟨CFSG.KS.SporSch.M24.co1Bfs_validRows_unpack _, ?_⟩, fun i hi => perfAt_K (hall i (List.mem_range.1 hi))⟩
   rw [bne_iff_ne, ne_eq]
   intro e
   rw [eqU_one_of e] at h0

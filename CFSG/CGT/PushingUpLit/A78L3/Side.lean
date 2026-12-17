@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.A78L3.Semi
 public import CFSG.CGT.PushingUpLit.CGT6.EmbEightFive
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -15,35 +17,6 @@ section Helpers
 
 variable {G : Type} [Group G]
 
-theorem le_normalizer_of_conj {M K : Subgroup G} (h : ∀ g ∈ M, ∀ k ∈ K, g * k * g⁻¹ ∈ K) :
-    M ≤ Subgroup.normalizer (K : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  refine ⟨fun hk => h g hg k hk, fun hk => ?_⟩
-  have := h g⁻¹ (inv_mem hg) _ hk
-  simpa [mul_assoc] using this
-
-theorem exists_pow_mul_eq {L T : Subgroup G} (hTL : ∀ t ∈ T, ∀ l ∈ L, t * l * t⁻¹ ∈ L)
-    {l t : G} (hl : l ∈ L) (ht : t ∈ T) (n : ℕ) : ∃ l' ∈ L, (l * t) ^ n = l' * t ^ n := by
-  induction n with
-  | zero => exact ⟨1, L.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨l', hl', hpow⟩ := ih
-    refine ⟨l' * (t ^ n * l * (t ^ n)⁻¹), mul_mem hl' ?_, ?_⟩
-    · have hT : ∀ m : ℕ, ∀ x ∈ L, t ^ m * x * (t ^ m)⁻¹ ∈ L := by
-        intro m
-        induction m with
-        | zero => intro x hx; simpa using hx
-        | succ m ihm =>
-          intro x hx
-          have := ihm _ (hTL t ht x hx)
-          rw [pow_succ]
-          simpa [mul_assoc] using this
-      exact hT n l hl
-    · rw [pow_succ, hpow, pow_succ]
-      group
-
 end Helpers
 
 section CStar
@@ -56,13 +29,13 @@ theorem _root_.CFSG.CGT.PushingUpLit.A78.A78Side.inf_centralizer_le_V (h : A78Si
   set V := oTwoIn (L ⊔ T) with hV
   set K := (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) with hK
   have hTL : ∀ t ∈ T, ∀ l ∈ L, t * l * t⁻¹ ∈ L := fun t ht l hl =>
-    conj_mem_of_mem_normalizer (h.sylow.le ht) hl
+    conj_mem_of_mem_normalizer' (h.sylow.le ht) hl
   obtain ⟨n, hn⟩ := h.sylow.isPGroup.exists_card_eq
   have hK2 : IsPGroup 2 K := by
     rintro ⟨k, hk⟩
     obtain ⟨hkLT, hkC⟩ := Subgroup.mem_inf.1 hk
     obtain ⟨l, hl, t, ht, rfl⟩ := (mem_sup_iff_of_normalizes hTL).1 hkLT
-    obtain ⟨l', hl', hpow⟩ := exists_pow_mul_eq hTL hl ht (2 ^ n)
+    obtain ⟨l', hl', hpow⟩ := t6_pow_cf hTL hl ht (2 ^ n)
     have ht1 : t ^ 2 ^ n = 1 := by
       have := pow_card_eq_one' (G := T) (x := ⟨t, ht⟩)
       rw [hn] at this
@@ -84,13 +57,13 @@ theorem _root_.CFSG.CGT.PushingUpLit.A78.A78Side.inf_centralizer_le_V (h : A78Si
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
     have hv' : g⁻¹ * v * g⁻¹⁻¹ ∈ V :=
-      conj_mem_of_mem_normalizer (h.sup_le_normalizer_V (inv_mem hg)) hv
+      conj_mem_of_mem_normalizer' (h.sup_le_normalizer_V (inv_mem hg)) hv
     have h1 := Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hk).2 _ hv'
     rw [inv_inv] at h1 hv'
     calc v * (g * k * g⁻¹) = g * ((g⁻¹ * v * g) * k) * g⁻¹ := by group
       _ = g * (k * (g⁻¹ * v * g)) * g⁻¹ := by rw [h1]
       _ = g * k * g⁻¹ * v := by group
-  have hKle : K ≤ V := CGT6.le_oTwoIn_of_normal inf_le_left hKn hK2
+  have hKle : K ≤ V := C2L.le_oTwoIn_of_normal inf_le_left hKn hK2
   rintro x ⟨hxT, hxC⟩
   exact hKle ⟨Subgroup.mem_sup_right hxT, hxC⟩
 
@@ -117,7 +90,7 @@ theorem _root_.CFSG.CGT.PushingUpLit.A78.A78Cfg.l3Side₁ (h : A78Cfg G L₁ L�
     L3Side G L₁ (oTwoIn (L₁ ⊔ T)) (oTwoIn (L₂ ⊔ T)) T e := by
   obtain ⟨D⟩ := h.side₁.nonempty_natCoord hZ
   have hVL : oTwoIn (L₁ ⊔ T) ≤ L₁ := D.le fun v hv l hl =>
-    conj_mem_of_mem_normalizer (h.side₁.sylow.le (h.hyg.V₁_le hv)) hl
+    conj_mem_of_mem_normalizer' (h.side₁.sylow.le (h.hyg.V₁_le hv)) hl
   exact
     { jst := h.jStructure
       nat := ⟨D⟩

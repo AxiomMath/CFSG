@@ -10,9 +10,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem quasisimple_of_inFStar_w12 {Y : Subgroup G} (h : InFStar Y) : IsQuasisimple Y :=
-  h.elim (fun h => h.1) (fun h => h.1)
-
 theorem ctrQ_mem_of_inF [Finite G] {Y : Subgroup G} (h : InF Y) :
     ctrQ Y = 25920 ∨ ctrQ Y = 6065280 ∨ ctrQ Y = 3265920 ∨ ctrQ Y = 4585351680 ∨
       ctrQ Y = 4952179814400 ∨ ctrQ Y = 10151968619520 := by
@@ -41,7 +38,7 @@ theorem ctrQ_mem_of_pocketed [Finite G] {Y : Subgroup G} (hY : InFStar Y)
       ctrQ Y = 4952179814400 ∨ ctrQ Y = 10151968619520 ∨ ctrQ Y = 5616 ∨ ctrQ Y = 6048 := by
   rcases hpk with h | h
   · rcases ctrQ_mem_of_inF h with h | h | h | h | h | h <;> omega
-  · rcases ctrQ_mem_of_isL3Eps3 (quasisimple_of_inFStar_w12 hY) h with h | h <;> omega
+  · rcases ctrQ_mem_of_isL3Eps3 (inFStar_isQuasisimple hY) h with h | h <;> omega
 
 theorem ctrQ_mem_of_not_pocketed [Finite G] {Y : Subgroup G} (hY : InFStar Y) (hF : ¬ InF Y)
     (hL : ¬ IsL3Eps3 Y) : ctrQ Y = 360 ∨ ctrQ Y = 265680 := by

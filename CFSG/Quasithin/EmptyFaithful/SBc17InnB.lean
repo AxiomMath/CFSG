@@ -27,7 +27,7 @@ theorem cycleType_eq_five (hn : n ≤ 8) {c : Equiv.Perm (Fin n)} (hc5 : c ^ 5 =
     rcases (Nat.dvd_prime (by norm_num)).mp h1 with h | h <;> omega
   have hsum : c.cycleType.sum ≤ 8 := by
     rw [Equiv.Perm.sum_cycleType]
-    calc c.support.card ≤ Fintype.card (Fin n) := Finset.card_le_univ _
+    calc c.supportFinset.card ≤ Fintype.card (Fin n) := Finset.card_le_univ _
       _ = n := Fintype.card_fin n
       _ ≤ 8 := hn
   have hne : c.cycleType ≠ 0 := fun h => hc1 (Equiv.Perm.cycleType_eq_zero.mp h)
@@ -150,10 +150,10 @@ theorem alt_data_of_five {J R M V : Subgroup G} (hR : R ≤ Subgroup.normalizer 
         σ * ((α ⟨a, haM.2⟩ : alternatingGroup (Fin n)) : Equiv.Perm (Fin n)) := by
   have haJ : a ∈ J := haM.2
   have haV : a ∈ Subgroup.normalizer (V : Set G) := hJV haJ
-  have hmem : conjAct V ⟨a, haV⟩ ∈ autOn (M ⊓ J) V := mem_autOn_iff.mpr ⟨a, haV, haM, rfl⟩
+  have hmem : conjAct V ⟨a, haV⟩ ∈ autOn (M ⊓ J) V := FLc.mem_autOn_iff.mpr ⟨a, haV, haM, rfl⟩
   rw [hMK] at hmem
   have hcomm : conjAct V ⟨t, htV⟩ * conjAct V ⟨a, haV⟩ = conjAct V ⟨a, haV⟩ * conjAct V ⟨t, htV⟩ :=
-    Subgroup.mem_centralizer_iff.mp hmem.2 _ (mem_autOn_iff.mpr ⟨t, htV, htR, rfl⟩)
+    Subgroup.mem_centralizer_iff.mp hmem.2 _ (FLc.mem_autOn_iff.mpr ⟨t, htV, htR, rfl⟩)
   have hta : t * a⁻¹ * t⁻¹ ∈ J :=
     (Subgroup.mem_normalizer_iff.mp (hR htR) a⁻¹).mp (J.inv_mem haJ)
   have hw : a * (t * a⁻¹ * t⁻¹) ∈ J := J.mul_mem haJ hta
@@ -254,11 +254,11 @@ theorem exists_lift_mem_M {J R M V : Subgroup G} (hR : R ≤ Subgroup.normalizer
     exact (commutatorElement_eq_one_iff_mul_comm.mp h3).symm
   have hmemC : conjAct V ⟨m', hm'V⟩ ∈ autOn (M ⊓ J) V := by
     rw [hMK]
-    refine ⟨mem_autOn_iff.mpr ⟨m', hm'V, hm'J, rfl⟩, Subgroup.mem_centralizer_iff.mpr fun h hh => ?_⟩
+    refine ⟨FLc.mem_autOn_iff.mpr ⟨m', hm'V, hm'J, rfl⟩, Subgroup.mem_centralizer_iff.mpr fun h hh => ?_⟩
     rw [hRt] at hh
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
     exact (Commute.zpow_left hcomm k).eq
-  obtain ⟨m, hmV, hmM, hmx⟩ := mem_autOn_iff.mp hmemC
+  obtain ⟨m, hmV, hmM, hmx⟩ := FLc.mem_autOn_iff.mp hmemC
   have hmJ : m ∈ J := hmM.2
   refine ⟨m, hmM, ?_⟩
   have hker1 : actOn hJV (⟨m, hmJ⟩⁻¹ * m') = 1 := by
@@ -293,7 +293,7 @@ theorem not_seventeen_dvd_card_of_alt [Finite G] {J : Subgroup G} {n : ℕ} (h2 
   rcases hp.dvd_mul.mp h17 with h | h
   · rw [Nat.card_congr e.toEquiv] at h
     exact not_seventeen_dvd_card_alternating h2 hn h
-  · obtain ⟨k, hk⟩ := (isPGroup_pCore J).exists_card_eq
+  · obtain ⟨k, hk⟩ := (MS93.isPGroup_pCore_two J).exists_card_eq
     rw [hk] at h
     have : 17 ∣ 2 := hp.dvd_of_dvd_pow h
     omega

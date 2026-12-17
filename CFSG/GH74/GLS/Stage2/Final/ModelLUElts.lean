@@ -11,13 +11,9 @@ open CFSG.Assembly.LowTwoRank CFSG.GH74.L5U5 Matrix Subgroup
 
 variable {F : Type} [Field F]
 
-theorem diagGL_comm_yGL (a b : GL (Fin 2) F) : diagGL a b * yGL F = yGL F * diagGL a b := by
-  rw [yGL, diagGL_mul, diagGL_mul]
-  simp
-
 theorem mkP_diag_mem_C0 (M : ModelData F) {a b : GL (Fin 2) F} (h : diagGL a b ∈ M.K4) :
     mkP M ⟨diagGL a b, h⟩ ∈ C0 M :=
-  ⟨_, mem_Dsub.2 (Subtype.ext (diagGL_comm_yGL a b)), rfl⟩
+  ⟨_, mem_Dsub.2 (Subtype.ext (ModelSp.diagGL_comm_yGL a b)), rfl⟩
 
 theorem diag_inv_mem_K4 (M : ModelData F) {a : GL (Fin 2) F} (ha : a ∈ M.U2) :
     diagGL a a⁻¹ ∈ M.K4 :=
@@ -120,13 +116,35 @@ theorem normalizer_K1_of_C0 (M : ModelData F) (h2 : (2 : F) ≠ 0) {x : PG M} (h
     have := C0_conj_K1 M h2 ((C0 M).inv_mem hx) hh
     simpa [mul_assoc] using this
 
-theorem mem_zpowers_of_sq_one {G : Type*} [Group G] {c y : G} (hc : c * c = 1)
-    (hy : y ∈ Subgroup.zpowers c) : y = 1 ∨ y = c := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  have h2 : c ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hc
-  rw [zpow_eq_zpow_emod n h2]
-  rcases Int.emod_two_eq_zero_or_one n with h | h
-  · left; rw [h]; simp
-  · right; rw [h]; simp
-
 end CFSG.GH74.GLS.Stage2.Final.ModelBlock
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T263.DX
+
+public theorem card_proj_sl_two_four {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4) :
+    Nat.card (CFSG.Assembly.LargeEvenProj (CFSG.Assembly.LargeEvenSLGroup (Fin 2) K)) = 60 := by
+  have h := CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (K := K) (n := 2)
+    (by norm_num)
+  rw [hK] at h
+  have hEq : CFSG.Assembly.LargeEvenSLGroup (Fin 2) K = CFSG.Open.StatedSL 2 K :=
+    (CFSG.Open.StatedAPI.statedSL_eq_ker_det 2 K).symm
+  rw [hEq]
+  refine h.trans ?_
+  decide
+
+end CFSG.LocalAnalysis.GLTheoremA.T263.DX
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T263.DX
+
+public theorem card_centerQuot_of_label_twD {J : Type} [Group J]
+    {lab : CFSG.Assembly.LargeEvenLabel} (hlab : lab = ⟨.twD, 2, 1⟩)
+    (hraw : CFSG.Assembly.LargeEvenRawDatum lab fun R _ _ _ =>
+      IsSimpleGroup R ∧ (∃ a b : R, a * b ≠ b * a) ∧ ∃ _ : J ⧸ Subgroup.center J ≃* R, lab.n = 1) :
+    Nat.card (J ⧸ Subgroup.center J) = 60 := by
+  subst hlab
+  obtain ⟨K, _, _, hK, -, -, θ, -⟩ := (rawDatum_twD_two_one_iff _).1 hraw
+  rw [Nat.card_congr θ.toEquiv]
+  exact card_proj_sl_two_four hK
+
+end CFSG.LocalAnalysis.GLTheoremA.T263.DX

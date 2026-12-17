@@ -3,24 +3,11 @@ module
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.Defs
 public import Mathlib.FieldTheory.Finite.GaloisField
 import CFSG.LocalAnalysis.StandardType.ClassicalPosition.GeoAdj
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
 namespace CFSG.StandardType.ClassicalPosition
-
-private lemma bd1_gf2_eq_zero_or_one (a : GaloisField 2 1) : a = 0 ∨ a = 1 := by
-  have hcard : Nat.card (GaloisField 2 1) = 2 := by
-    simpa using GaloisField.card 2 1 one_ne_zero
-  by_contra h
-  push Not at h
-  classical
-  have : Fintype (GaloisField 2 1) := Fintype.ofFinite _
-  have h3 : ({0, 1, a} : Finset (GaloisField 2 1)).card = 3 :=
-    Finset.card_eq_three.2
-      ⟨0, 1, a, zero_ne_one, fun h0 => h.1 h0.symm, fun h1 => h.2 h1.symm, rfl⟩
-  have hle := Finset.card_le_univ ({0, 1, a} : Finset (GaloisField 2 1))
-  rw [h3, ← Nat.card_eq_fintype_card, hcard] at hle
-  omega
 
 theorem mul_eq_self_of_blockDegree_lt_two_gf2 {ι : Type} [Fintype ι] [DecidableEq ι]
     {s : GL ι (GaloisField 2 1)} {e : Matrix ι ι (GaloisField 2 1)}
@@ -62,7 +49,7 @@ theorem mul_eq_self_of_blockDegree_lt_two_gf2 {ι : Type} [Fintype ι] [Decidabl
             rw [Matrix.mul_assoc]
         _ = 0 := by rw [hSe0, Matrix.mul_zero]
     exact he.2.2.1 he0
-  have hc1 : c = 1 := (bd1_gf2_eq_zero_or_one c).resolve_left hcne
+  have hc1 : c = 1 := (gf2_eq_zero_or_one c).resolve_left hcne
   simpa [hc1] using hc.symm
 
 private lemma bd1_gf2_aeval_mul_of_mul_eq_self {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -180,7 +167,7 @@ theorem formAdj_eq_self_of_blockDegree_lt_two_gf2 {ι : Type} [Fintype ι] [Deci
       calc e = e * e := he.2.1.eq.symm
         _ = Polynomial.aeval S p * e := by rw [hp]
         _ = p.eval 1 • e := hscalar_e p
-    rcases bd1_gf2_eq_zero_or_one (p.eval 1) with h0 | h1
+    rcases gf2_eq_zero_or_one (p.eval 1) with h0 | h1
     · exfalso
       rw [h0, zero_smul] at h
       exact he.2.2.1 h
@@ -190,7 +177,7 @@ theorem formAdj_eq_self_of_blockDegree_lt_two_gf2 {ι : Type} [Fintype ι] [Deci
       calc eStar = eStar * eStar := heStaridem.eq.symm
         _ = Polynomial.aeval S q * eStar := by rw [hq]
         _ = q.eval 1 • eStar := hscalar_star q
-    rcases bd1_gf2_eq_zero_or_one (q.eval 1) with h0 | h1
+    rcases gf2_eq_zero_or_one (q.eval 1) with h0 | h1
     · exfalso
       rw [h0, zero_smul] at h
       exact heStarne h

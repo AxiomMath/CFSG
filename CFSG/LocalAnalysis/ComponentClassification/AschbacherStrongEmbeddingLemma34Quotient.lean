@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Star
 public import CFSG.LocalAnalysis.RankTwoShapes.FourShapes.SelfCentralizingFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -159,23 +162,6 @@ theorem mem_normalizer_two_of_mem_union (hc : ⁅A₁, A₂⁆ = ⊥) {b : G}
   have hc' : ⁅A₂, A₁⁆ = ⊥ := by rw [Subgroup.commutator_comm]; exact hc
   rw [Set.union_comm] at hb
   exact mem_normalizer_one_of_mem_union hc' hb
-
-omit [Finite G] in
-theorem mem_normalizer_of_mem_center {K : Subgroup G} {y : G} (hy : y ∈ Subgroup.center G) :
-    y ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [← Subgroup.mem_center_iff.mp hy x, mul_inv_cancel_right]
-
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers_of_mul_self {y n : G} (hyy : y * y = 1)
-    (hn : n ∈ Subgroup.zpowers y) : n = 1 ∨ n = y := by
-  by_cases hy1 : y = 1
-  · subst hy1
-    rw [Subgroup.zpowers_one_eq_bot, Subgroup.mem_bot] at hn
-    exact Or.inl hn
-  · exact CFSG.RankTwoShapes.eq_one_or_eq_of_mem_zpowers
-      (orderOf_eq_prime (by rw [sq]; exact hyy) hy1) hn
 
 theorem Hyp.overlapClosure_map_le (h : Hyp S A₁ A₂) {y : G} (hyc : y ∈ Subgroup.center G)
     (hyS : y ∈ (S : Subgroup G)) (hyy : y * y = 1) [(Subgroup.zpowers y).Normal] :

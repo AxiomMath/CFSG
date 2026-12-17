@@ -7,6 +7,7 @@ import CFSG.Timmesfeld.Bridge.StrongEmbedding
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.BorelLinear
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.BorelSuzuki
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.BorelUnitary
+import CFSG.Shared.Open.Catalog
 
 public section
 

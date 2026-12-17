@@ -297,11 +297,6 @@ theorem finrank_span_basis_finset_le {ι : Type*} [DecidableEq ι] {W : Type*} [
   have h := finrank_span_le_card (R := K) (M := W) (b '' (↑s : Set ι))
   rwa [Set.toFinset_card, hcard] at h
 
-theorem add_self_eq_zero_of_charP_two [CharP K 2] {W : Type*} [AddCommGroup W] [Module K W]
-    (x : W) : x + x = 0 := by
-  have h : (2 : K) • x = 0 := by rw [CharTwo.two_eq_zero, zero_smul]
-  rwa [two_smul] at h
-
 theorem fixSubGen_closure_singleton {G : Type*} [Group G] (ρ : Representation K G V) (g : G) :
     fixSubGen ρ (Subgroup.closure {g}) = LinearMap.ker (ρ g - 1) := by
   ext w

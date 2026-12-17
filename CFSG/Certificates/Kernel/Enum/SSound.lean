@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.Enum.ZCSound
+import CFSG.Init.Prelude
+import CFSG.Init.Core
 
 public section
 
@@ -54,16 +56,16 @@ theorem sChk_sound {T : Nat → Nat} {sh lm rb rm m nw pm iw im nS idn k : Nat} 
       cases hb : Nat.beq i (nat_lit 0)
       · rfl
       · exact absurd (Nat.eq_of_beq_eq_true hb) hi
-    have h1 := bIf_false hc hA
+    have h1 := bif_f hc hA
     rw [Nat.blt_eq] at h1
     exact h1
-  · have hc : Nat.beq (sDepth T sh lm rb rm nw iw i) (nat_lit 0) = true := (beq_iff _ _).2 hd
-    exact Nat.eq_of_beq_eq_true (bIf_true hc hB)
+  · have hc : Nat.beq (sDepth T sh lm rb rm nw iw i) (nat_lit 0) = true := (nat_beq_iff _ _).2 hd
+    exact Nat.eq_of_beq_eq_true (Raw.bIf_of_true hc hB)
   · have hc : Nat.beq (sDepth T sh lm rb rm nw iw i) (nat_lit 0) = false := by
       cases hb : Nat.beq (sDepth T sh lm rb rm nw iw i) (nat_lit 0)
       · rfl
       · exact absurd (Nat.eq_of_beq_eq_true hb) hd
-    have h0 := bIf_false hc hB
+    have h0 := bif_f hc hB
     simp only [Bool.and_eq_true, Nat.blt_eq] at h0
     obtain ⟨h1, h2, h3, h4⟩ := h0
     exact ⟨_, h1, _, h2, Nat.eq_of_beq_eq_true h3, h4⟩
@@ -76,7 +78,7 @@ theorem sChk_sound {T : Nat → Nat} {sh lm rb rm m nw pm iw im nS idn k : Nat} 
         true := by
       rw [hinv, hc]
       rfl
-    have h0 := bIf_true hc' (bIf_true hf hD)
+    have h0 := Raw.bIf_of_true hc' (Raw.bIf_of_true hf hD)
     simp only [Bool.and_eq_true, Nat.blt_eq] at h0
     exact ⟨_, h0.1, Nat.eq_of_beq_eq_true h0.2⟩
 
@@ -150,7 +152,7 @@ theorem sList_prep {T : Nat → Nat} {sh lm rb rm nw iw im nS idn k : Nat} {G : 
   refine ⟨Ev, fun i hi => hEv i hi, fun i hi j hj => ?_, fun i hi i' hi' e => ?_,
     fun hf U hU i hi hinv hne => ?_⟩
   · obtain ⟨R, hR, hRe⟩ := (sChk_sound (hS i hi)).2.2.2.1 j hj
-    exact ⟨R, hR, prep_unique (hEv R hR).1 (eq2_prep hRe (hEv i hi).1 (hG j hj))⟩
+    exact ⟨R, hR, Suz27216.suzPrep_eq (hEv R hR).1 (eq2_prep hRe (hEv i hi).1 (hG j hj))⟩
   · have hf : rperm T sh lm rb rm pm i = rperm T sh lm rb rm pm i' :=
       PF.eq_of_fields hw rperm_shr rperm_shr fun p hp => by
         rw [prep_at (hEv i hi).1 hp, prep_at (hEv i' hi').1 hp, e]
@@ -167,11 +169,11 @@ theorem sList_prep {T : Nat → Nat} {sh lm rb rm nw iw im nS idn k : Nat} {G : 
     have hne' : rperm T sh lm rb rm pm i ≠ idn := fun e => by
       have h1 := (hEv i hi).1
       rw [e] at h1
-      exact hne (prep_unique h1 hid)
+      exact hne (Suz27216.suzPrep_eq h1 hid)
     obtain ⟨ix, hix, he⟩ := (sChk_sound (hS i hi)).2.2.2.2 hf hinv' hne'
     have hp := hU ix hix
     rw [he] at hp
-    exact ⟨ix, hix, prep_unique hp (hEv i hi).1⟩
+    exact ⟨ix, hix, Suz27216.suzPrep_eq hp (hEv i hi).1⟩
 
 end CFSG.KC.EnumSound
 

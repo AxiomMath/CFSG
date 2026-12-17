@@ -78,16 +78,12 @@ private theorem conj_eq_or_of_mem_zN_two [Finite G] (hclass : ∃ d₀ : G, D = 
   obtain ⟨hfN, hfZ⟩ := mem_zN_iff.1 hfZ
   exact conj_eq_or_of_mem_Z2 hclass hD hsing hOD hd hf hfN hfZ hs hsQ
 
-private theorem commutator_eq_sq (hD : IsRootInvolutionSet D) {s t : G} (hs : s ∈ D)
-    (ht : t ∈ D) : s * t * s⁻¹ * t⁻¹ = (s * t) ^ 2 := by
-  rw [hD.inv_eq hs, hD.inv_eq ht, sq, ← mul_assoc]
-
 private theorem orderOf_mul_eq_four [Finite G] (hD : IsRootInvolutionSet D) {d s t : G}
     (hs : s ∈ D) (ht : t ∈ D) (hsQ : s ∈ Moufang.twoCore d) (htQ : t ∈ Moufang.twoCore d)
     (h : (s * t) ^ 2 ≠ 1) : orderOf (s * t) = 4 := by
   rcases commute_or_orderOf_mul_eq_four_or_odd hD hs ht with h' | h' | ⟨h', h''⟩
   · exact absurd
-      ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hs) (hD.mul_self_eq_one ht)).1 h') h
+      ((commute_iff_sq_eq_one (hD.mul_self_eq_one hs) (hD.mul_self_eq_one ht)).1 h') h
   · exact h'
   · exact absurd ⟨h'', h'⟩ (not_opposite_of_mem_twoCore hsQ htQ)
 
@@ -247,7 +243,7 @@ private theorem mem_zN_two_of_mem_zN_three [Finite G]
     have := (zN D d 2).mul_mem heα ((zN D d 2).inv_mem hαZ)
     rwa [mul_inv_cancel_right] at this
   have h4' := orderOf_mul_eq_four hD he hy heQ hyQ fun h =>
-    hey ((commute_iff_mul_sq_eq_one (hy2' e he) (hy2' y hy)).2 h)
+    hey ((commute_iff_sq_eq_one (hy2' e he) (hy2' y hy)).2 h)
   obtain ⟨hβD, -, hyβ, hyey⟩ := sq_mem_of_orderOf_eq_four hD he hy h4'
   have hβZ : (e * y) ^ 2 ∈ zN D d 2 := by
     have := commutator_mem_zN heZ (mem_nCore_of_mem_twoCore hy hyQ)

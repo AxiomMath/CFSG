@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddLieU3OLines
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddLieDef
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -10,26 +11,6 @@ namespace CFSG.Quasithin.H13.NQCore.U3O
 section Config
 
 variable {A : Type} [Group A] {p : ℕ} {L P T : Subgroup A}
-
-theorem map_conjNormal_subgroupOf {B : Subgroup A} [L.Normal] {t : A}
-    (ht : t ∈ Subgroup.normalizer (B : Set A)) :
-    (B.subgroupOf L).map (MulAut.conjNormal t).toMonoidHom = B.subgroupOf L := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  have h : (((MulAut.conjNormal t).symm x : L) : A) = t⁻¹ * x * t := by
-    have : (MulAut.conjNormal t).symm x = MulAut.conjNormal t⁻¹ x := by
-      rw [map_inv]
-      rfl
-    rw [this, MulAut.conjNormal_apply, inv_inv]
-  rw [h]
-  exact ((Subgroup.mem_normalizer_iff''.1 ht) x).symm
-
-theorem commutator_eq_bot_of_comm {B : Subgroup A} (h : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a) :
-    ⁅B, B⁆ = ⊥ := by
-  rw [eq_bot_iff, Subgroup.commutator_le]
-  intro a ha b hb
-  rw [Subgroup.mem_bot]
-  exact commutatorElement_eq_one_iff_mul_comm.2 (h a ha b hb)
 
 theorem false_of_torusProp [Fact p.Prime] (h : OddCfg p L P T)
     (hX : PTorusProp p ↥L) : False := by
@@ -54,7 +35,7 @@ theorem false_of_torusProp [Fact p.Prime] (h : OddCfg p L P T)
   have hN2 : IsPGroup 2 N := h.sylow.2.1.to_le inf_le_left
   let ρ : N →* MulAut L := (MulAut.conjNormal : A →* MulAut L).comp N.subtype
   obtain ⟨Q', hQ'P, hQ'p, hQ'⟩ := exists_fixed_line hN2 ρ
-    (fun n => map_conjNormal_subgroupOf n.2.2) (hodd hP')
+    (fun n => map_conjNormal_subgroupOf' n.2.2) (hodd hP')
   set Q := Q'.map L.subtype with hQdef
   have hQP : Q ≤ P := by
     rintro _ ⟨x, hx, rfl⟩
@@ -89,7 +70,7 @@ theorem false_of_torusProp [Fact p.Prime] (h : OddCfg p L P T)
         simpa using h1
       rw [← hxg]
       exact hx
-  have hcomm : ⁅P, P⁆ = ⊥ := commutator_eq_bot_of_comm hab'
+  have hcomm : ⁅P, P⁆ = ⊥ := CGT.PushingUpLit.BHS6.commutator_self_eq_bot hab'
   rcases h.irred Q (by rw [hcomm]; exact bot_le) hQP hnorm with h' | h'
   · rw [h', hcomm, Subgroup.card_bot] at hQp
     have := (Fact.out : p.Prime).one_lt

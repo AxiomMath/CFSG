@@ -25,6 +25,8 @@ public import CFSG.RankThree.PartOne.KC.UnitaryPlaneOrthogonal
 public import CFSG.RankThree.PartOne.KGD.D4QFrame
 public import CFSG.RankThree.PartOne.KGD.D4T36Frame
 public import CFSG.Sporadic.ThSchreier.AutCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -45,7 +47,7 @@ theorem d4_exists_aut_mono_plane {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hcen : Subgroup.center 𝒞[K, σ] = ⊥ := center_graphFixedRootGroup_eq_bot σ.surjective
   have hinj : Function.Injective (MulAut.conj : 𝒞[K, σ] →* MulAut 𝒞[K, σ]) :=
-    mulAut_conj_injective_of_center_bot hcen
+    conj_injective_of_center_bot hcen
   set V : Subgroup (MulAut 𝒞[K, σ]) := E.map (MulAut.conj : 𝒞[K, σ] →* MulAut 𝒞[K, σ]) with hV
   have hVp : IsPGroup 3 V := by
     refine IsPGroup.of_card (n := 2) ?_
@@ -146,7 +148,7 @@ theorem d4_torus_plane_not_aniso {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (K : 
     (Or.inl rfl) σ.toRingHom (by simpa using hσ)
   have hRcard : Nat.card ((graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom).subgroupOf
       (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) = (p ^ f) ^ 12 := by
-    rw [card_subgroupOf_of_le
+    rw [natCard_subgroupOf_eq_natCard_of_le
       (graphFixedPosUnipotent_le_graphFixedRootGroup TwistTag.D4 K σ.toRingHom), hU]
   have hq1 : 1 < p ^ f := Nat.one_lt_pow (by omega) hp.one_lt
   refine ⟨(graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom).subgroupOf

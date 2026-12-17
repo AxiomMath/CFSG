@@ -31,18 +31,12 @@ open scoped commutatorElement
 
 local notation "PR" => PRep 1782 11
 
-theorem prep_unique {P : Nat} {g h : Equiv.Perm (Fin 1782)} (hg : PR P g) (hh : PR P h) :
-    g = h :=
-  Equiv.ext fun x => Fin.ext ((hg x).symm.trans (hh x))
-
-theorem prep_one : PR (pidn 1782 11) 1 := prep_pidn (by norm_num) (by norm_num)
-
 theorem prep_at {P : Nat} {g : Equiv.Perm (Fin 1782)} (h : PR P g) (x : Nat) (hx : x < 1782) :
     pg 11 (mask 11) P x = (g ⟨x, hx⟩ : Nat) := h ⟨x, hx⟩
 
 theorem tabRep_of_prep {P : Nat} {g : Equiv.Perm (Fin 1782)} (h : PR P g) :
     TabRep (unpack 1782 11 P) g :=
-  ⟨by simp [unpack], fun i => by rw [CFSG.KS.Raw.Orb.unpack_get i.2, h i]⟩
+  ⟨by simp [unpack], fun i => by rw [SporSch.unpack_getT i.2, h i]⟩
 
 @[expose] def codeOf (l : ℤ) : Nat := if 0 < l then l.toNat - 1 else (-l).toNat + 4
 
@@ -187,9 +181,9 @@ theorem decomp {g : Equiv.Perm (Fin 1782)} (hg : g ∈ invD 1) : ∃ a b c : Nat
   rw [(lev_facts (by norm_num) hb).1] at hB
   rw [(lev_facts (by norm_num) hc).1] at hC
   refine ⟨a, b, c, ha, hb, hc, ?_⟩
-  rw [prep_unique (prep_of_rep hA) (lev_facts (by norm_num) ha).2.1,
-    prep_unique (prep_of_rep hB) (lev_facts (by norm_num) hb).2.1,
-    prep_unique (prep_of_rep hC) (lev_facts (by norm_num) hc).2.1]
+  rw [CFSG.KD.SuzThree13637.prep_eq13637 (prep_of_rep hA) (lev_facts (by norm_num) ha).2.1,
+    CFSG.KD.SuzThree13637.prep_eq13637 (prep_of_rep hB) (lev_facts (by norm_num) hb).2.1,
+    CFSG.KD.SuzThree13637.prep_eq13637 (prep_of_rep hC) (lev_facts (by norm_num) hc).2.1]
 
 theorem pid_at (x : Nat) (hx : x < 1782) : pg 11 (mask 11) (pidn 1782 11) x = x :=
   CFSG.KS.PF.pg_pidn (by norm_num) (by norm_num) hx
@@ -206,9 +200,9 @@ local notation "chainF" => chainK_parts hch
 include hT in
 theorem tt_one {i a : Nat} (hi : i < 3) (ha : a < rcnt (LR i)) (h0 : a = 0) : T i a = 1 := by
   subst h0
-  refine prep_unique (hT i hi 0 ha) ?_
+  refine CFSG.KD.SuzThree13637.prep_eq13637 (hT i hi 0 ha) ?_
   rw [chainF.1 i hi]
-  exact prep_one
+  exact CFSG.KD.SuzThree13637.prep_one13637
 
 theorem pos0 {a : Nat} (ha : a < rcnt (LR 0))
     (hf : pg 11 (mask 11) (trK 1782 (1782 * 11) LR TR 0 a) 0 = 0) : a = 0 := by
@@ -293,7 +287,7 @@ theorem facts : SuzN0Facts := by
       RE.T RE.PL RE.POS RE.SRT RE.SRI i = true := by
     intro i hi
     have h1 := allN_spec k_esl i (by omega)
-    rw [strictB_app'] at h1
+    rw [CFSG.KS.PF.strictB_eqP] at h1
     have e : Nat.add 0 i = i := Nat.zero_add i
     have hlt : Nat.blt i RE.cnt = true := Nat.blt_eq.mpr hi
     rw [e, hlt] at h1

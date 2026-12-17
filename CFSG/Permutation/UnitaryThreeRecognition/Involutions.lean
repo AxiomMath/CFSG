@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Permutation.UnitaryThreeRecognition.Torus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -65,7 +66,7 @@ theorem card_involutions_mul_le [Finite G] {a b : Ω} {s : G} (hsa : s • a = b
       rw [mul_smul, hsa, ht.1.2]
   have hTm : Tm ≤ pairStab G a b := fun t ht => ht.1
   have hTs : swapFix G a b s ≤ pairStab G a b := inf_le_left
-  have hle := card_mul_card_le_card_mul_card_inf hTm hTs
+  have hle := gzNo_card_mul_le hTm hTs
   have hinf : Nat.card (Tm ⊓ swapFix G a b s : Subgroup G) ≤ 2 := by
     refine le_trans ?_ hsq
     apply Nat.card_le_card_of_injective

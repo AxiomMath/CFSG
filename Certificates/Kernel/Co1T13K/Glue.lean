@@ -31,10 +31,6 @@ open Matrix
 local notation "U" => CFSG.KS.Raw.unpack 24 24
 local notation "M24" => Matrix (Fin 24) (Fin 24) (ZMod 2)
 
-theorem andB_eq3 (a b : Bool) : CFSG.KLie.CT.andB a b = (a && b) := by cases a <;> rfl
-
-theorem notB_eq3 (a : Bool) : CFSG.KLie.CT.notB a = !a := by cases a <;> rfl
-
 theorem mulVec_inj (g : GL24) {x y : Fin 24 → ZMod 2} (h : (g : M24) *ᵥ x = (g : M24) *ᵥ y) :
     x = y := by
   have e := congrArg (fun z => ((g⁻¹ : GL24) : M24) *ᵥ z) h
@@ -64,7 +60,7 @@ theorem nodupK_sound : ∀ l : List ℕ, nodupK l = true → l.Nodup
   | [], _ => List.nodup_nil
   | x :: l, h => by
     change CFSG.KLie.CT.andB (CFSG.KLie.CT.notB (inL x l)) (nodupK l) = true at h
-    rw [andB_eq3, Bool.and_eq_true, notB_eq3, Bool.not_eq_true'] at h
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, CFSG.KC.O8.PA.ctNotB_eq, Bool.not_eq_true'] at h
     refine List.nodup_cons.2 ⟨fun hm => ?_, nodupK_sound l h.2⟩
     rw [← inL_iff] at hm
     rw [hm] at h
@@ -180,15 +176,6 @@ theorem y13_ne_one : Certificates.y13Co1 ≠ 1 := by
 
 end Rep
 
-theorem toVecD_two_pow (i : Fin 24) : toVecD 24 (2 ^ (i : ℕ)) = Pi.single i 1 := by
-  funext j
-  rw [toVecD_apply, Nat.testBit_two_pow, Pi.single_apply]
-  by_cases h : j = i
-  · subst h
-    simp
-  · have h' : (i : ℕ) ≠ j := fun e => h (Fin.ext e.symm)
-    simp [h, h']
-
 section Main
 
 
@@ -237,7 +224,7 @@ include hgy hact in
 theorem inSK_colA {p q v : ℕ} (h : inSK XB CFSG.KD.Co1T13K.YT p q v = true) :
     inSK XB CFSG.KD.Co1T13K.YT p q (colA g v) = true := by
   unfold inSK at h ⊢
-  rw [andB_eq3, Bool.and_eq_true] at h ⊢
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h ⊢
   rw [pvK_colA hgy hact, pvK_colA hgy hact]
   exact ⟨memK_colA g h.1, memK_colA g h.2⟩
 
@@ -263,11 +250,11 @@ theorem exists_fixed {S : Finset ℕ} (f : ℕ → ℕ) (hf : ∀ v ∈ S, f v �
     rw [pow_one, hit]
     exact h5 x x.2
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have h := Equiv.Perm.card_compl_support_modEq (p := 5) (n := 1) (σ := σ) hσ
-  have hc0 : σ.supportᶜ = ∅ := by
+  have h := Equiv.Perm.card_compl_supportFinset_modEq (p := 5) (n := 1) (σ := σ) hσ
+  have hc0 : σ.supportFinsetᶜ = ∅ := by
     rw [Finset.compl_eq_empty_iff]
     ext x
-    simp only [Finset.mem_univ, iff_true, Equiv.Perm.mem_support]
+    simp only [Finset.mem_univ, iff_true, Equiv.Perm.mem_supportFinset_iff]
     intro hx
     exact hno x.1 x.2 (congrArg Subtype.val hx)
   rw [hc0, Finset.card_empty, Fintype.card_coe] at h
@@ -285,12 +272,12 @@ theorem set_eq {p q : ℕ} {R C : List ℕ} (hR : R.length = 12)
       v ∈ orbsK CFSG.KD.Co1T13K.YT R := by
   classical
   unfold setOK at hset
-  rw [andB_eq3, Bool.and_eq_true, List.all_eq_true] at hset
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, List.all_eq_true] at hset
   have hin : ∀ v ∈ orbsK CFSG.KD.Co1T13K.YT R,
       v ∈ certVecs.toList ∧ inSK XB CFSG.KD.Co1T13K.YT p q v = true := by
     intro v hv
     have := hset.1 v hv
-    rw [andB_eq3, Bool.and_eq_true] at this
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at this
     exact ⟨mem_of_memK this.1, this.2⟩
   have hnd := nodupK_sound _ hset.2
   have hcard : (orbsK CFSG.KD.Co1T13K.YT R).toFinset.card = 156 := by
@@ -412,7 +399,7 @@ theorem eq_one_of_fixed {A : M24} {i j : ℕ} (hi : i < 12) (hj : j < 12)
   have e := selK_map (a := rowF 24 (getL 0 CFSG.KD.Co1T13K.NT (Nat.add (Nat.mul 12 i) j)) m) A 24
     (wK_fixed hr hs)
   have h2 : Nat.shiftLeft 1 (m : ℕ) = 2 ^ (m : ℕ) := Nat.one_shiftLeft _
-  rw [hm, h2, toVecD_two_pow m] at e
+  rw [hm, h2, CFSG.Sporadic.Co1.Module.toVecD_two_pow m] at e
   rw [Matrix.one_mulVec]
   exact e.symm
 

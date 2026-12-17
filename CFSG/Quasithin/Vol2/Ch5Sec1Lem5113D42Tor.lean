@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.NQCatBND4
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6ResidualTriality
 public import CFSG.Quasithin.Vol2.F134LieD4Cells
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8D4LeviZ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -77,18 +80,6 @@ theorem coe_uSL_mul_vSL :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, h2]
 
-theorem uSL_mul_vSL_pow_three : (uSL (1 : L) * vSL 1) ^ 3 = 1 := by
-  have h2 : (1 : L) + 1 = 0 := CharTwo.add_self_eq_zero 1
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_pow, coe_uSL_mul_vSL, Matrix.SpecialLinearGroup.coe_one]
-  fin_cases i <;> fin_cases j <;> simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_two, h2]
-
-theorem uSL_mul_vSL_ne_one : uSL (1 : L) * vSL 1 ≠ 1 := by
-  intro h
-  have h1 := congrArg (fun A : SL2 L => (A : Matrix (Fin 2) (Fin 2) L) 0 0) h
-  simp only [coe_uSL_mul_vSL, Matrix.SpecialLinearGroup.coe_one] at h1
-  simp at h1
-
 theorem uSL_conj_uSL_mul_vSL :
     uSL (1 : L) * (uSL 1 * vSL 1) * (uSL 1)⁻¹ = (uSL 1 * vSL 1)⁻¹ := by
   have hu : (uSL (1 : L))⁻¹ = uSL 1 := inv_eq_of_mul_eq_one_right uSL_one_sq
@@ -114,14 +105,6 @@ section Conj
 
 variable {G : Type*} [Group G]
 
-theorem map_conj_mul (H : Subgroup G) (a b : G) :
-    H.map (MulAut.conj (a * b)).toMonoidHom =
-      (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
 theorem map_conj_eq_of_conj_mem {H : Subgroup G} [Finite H] {g : G}
     (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : H.map (MulAut.conj g).toMonoidHom = H := by
   have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
@@ -129,15 +112,6 @@ theorem map_conj_eq_of_conj_mem {H : Subgroup G} [Finite H] {g : G}
     exact h x hx
   exact Subgroup.eq_of_le_of_card_ge hle
     (Subgroup.card_map_of_injective (MulAut.conj g).injective).ge
-
-theorem mem_normalizer_of_conj_mem {H : Subgroup G} [Finite H] {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have hmap := map_conj_eq_of_conj_mem h
-  refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨h x, fun hx => ?_⟩
-  rw [← hmap] at hx
-  obtain ⟨y, hy, hyx⟩ := hx
-  have : y = x := by simpa [MulAut.conj_apply] using hyx
-  exact this ▸ hy
 
 theorem exists_conj_of_card_eq_three [Finite G] {H D D' : Subgroup G} (hD : D ≤ H)
     (hD' : D' ≤ H) (h3 : Nat.card D = 3) (h3' : Nat.card D' = 3) (h9 : ¬ 9 ∣ Nat.card H) :
@@ -257,7 +231,7 @@ theorem card_subgroupThree (hK : Nat.card K = 8) (hσ : ∀ c, σ c = c ^ 2) :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   rw [subgroupThree, Subgroup.card_map_of_injective (orbitRankOneHom_injective_D4 hσ3 _),
     Nat.card_zpowers]
-  exact orderOf_eq_prime uSL_mul_vSL_pow_three uSL_mul_vSL_ne_one
+  exact orderOf_eq_prime ComponentClassification.HarrisLit.L33.SR.E2.uSL_mul_vSL_pow_three ComponentClassification.HarrisLit.L33.SR.E2.uSL_mul_vSL_ne_one
 
 omit
   [Finite K] in
@@ -468,7 +442,7 @@ theorem orbitX_mem_normalizer_subgroupThree :
     (orbitX TwistTag.D4 K σ.toRingHom ⟨1, by decide⟩ 1 : ModGL TwistTag.D4.tag K) ∈
       Subgroup.normalizer (subgroupThree σ : Set (ModGL TwistTag.D4.tag K)) := by
   have := finite_modGL (τ := TwistTag.D4.tag) (K := K)
-  refine mem_normalizer_of_conj_mem fun f hf => ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun f hf => ?_
   rw [orbitX_conj_of_mem_subgroupThree σ hf]
   exact inv_mem hf
 
@@ -519,7 +493,7 @@ theorem exists_map_conj_eq (hK : Nat.card K = 8) (hσ : ∀ c, σ c = c ^ 2)
     obtain ⟨h, hh, u, hu, rfl⟩ := hc'
     have hhB := graphFixedRootTorus_le_graphFixedRootBorel hh
     refine ⟨h * u * h⁻¹, (Subgroup.mem_normalizer_iff.mp (borel_le_normalizer σ hhB) u).mp hu, ?_⟩
-    rw [map_conj_mul, map_conj_mul, map_conj_mul,
+    rw [map_conj_mul_eq, map_conj_mul_eq, map_conj_mul_eq,
       map_conj_eq_of_conj_mem (g := h⁻¹) fun f hf => by
         rw [torus_commute_d4Ma σ hK hσ (inv_mem hh) (subgroupThree_le_d4Ma σ hf),
           mul_inv_cancel_right]
@@ -529,7 +503,7 @@ theorem exists_map_conj_eq (hK : Nat.card K = 8) (hσ : ∀ c, σ c = c ^ 2)
   · exact hB g hg
   obtain ⟨u, hu, hcu⟩ := hB c hc
   refine ⟨u, hu, ?_⟩
-  rw [mul_assoc, map_conj_mul, map_conj_eq_of_conj_mem (H := subgroupThree σ)
+  rw [mul_assoc, map_conj_mul_eq, map_conj_eq_of_conj_mem (H := subgroupThree σ)
     (g := canonicalRep (coxeterSystem TwistTag.D4.tag) K
       (TwistTag.D4.orbitReflection ⟨1, by decide⟩) * v) (fun f hf => ?_), hcu]
   have hvN := inversionUnipotent_le_normalizer σ hσ hv
@@ -632,13 +606,13 @@ theorem solvable_overgroup_3d42 {Y : Type} [Group Y] [Finite Y]
     constructor
     · intro hy
       rw [← inf_normalizer_eq_borel σ]
-      refine ⟨hιC y, mem_normalizer_of_conj_mem fun v hv => ?_⟩
+      refine ⟨hιC y, StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun v hv => ?_⟩
       obtain ⟨u, hu, rfl⟩ := hU₀ι v hv
       rw [← map_inv, ← map_mul, ← map_mul, ← hmemU]
       exact (Subgroup.mem_normalizer_iff.mp hy u).mp hu
     · intro hy
       have hyN := borel_le_normalizer σ hy
-      refine mem_normalizer_of_conj_mem fun u hu => ?_
+      refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun u hu => ?_
       rw [hmemU, map_mul, map_mul, map_inv]
       exact (Subgroup.mem_normalizer_iff.mp hyN _).mp ((hmemU u).mp hu)
   have hUR₀ : graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom ≤ R.map ι := fun v hv => by

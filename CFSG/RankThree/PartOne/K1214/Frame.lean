@@ -16,57 +16,6 @@ open Subgroup
 
 variable {G : Type} [Group G]
 
-theorem comparable_of_outPChain {p : ℕ} (J : Subgroup G) [Group.IsPerfect J]
-    (h : OutPChain p (J ⧸ center J)) {P : Subgroup G} (hP : IsPGroup p P)
-    (hPN : P ≤ normalizer (J : Set G)) {u v : G} (hu : u ∈ P) (hv : v ∈ P) :
-    u ∈ zpowers v ⊔ (P ⊓ (J ⊔ centralizer (J : Set G))) ∨
-      v ∈ zpowers u ⊔ (P ⊓ (J ⊔ centralizer (J : Set G))) := by
-  obtain ⟨D, E, hID, hD2, hpE, hD4⟩ := h
-  set ρ := actionOnQuot J with hρ
-  have hρmem : ∀ {a : G} (ha : a ∈ normalizer (J : Set G)),
-      ρ ⟨a, ha⟩ ∈ Inn (J ⧸ center J) ↔ a ∈ J ⊔ centralizer (J : Set G) :=
-    fun ha => actionOnQuot_mem_inner_iff J ha
-  have hpow : ∀ {a : G} (ha : a ∈ P), ∃ k : ℕ, a ^ (p ^ k) = 1 := fun {a} ha => by
-    obtain ⟨k, hk⟩ := hP ⟨a, ha⟩
-    exact ⟨k, congrArg Subtype.val hk⟩
-  have hρpow : ∀ {a : G} (ha : a ∈ P) (k : ℕ), a ^ (p ^ k) = 1 →
-      (ρ ⟨a, hPN ha⟩) ^ (p ^ k) = 1 := fun {a} ha k hk => by
-    rw [← map_pow]
-    have : (⟨a, hPN ha⟩ : normalizer (J : Set G)) ^ (p ^ k) = 1 :=
-      Subtype.ext (by simpa using hk)
-    rw [this, map_one]
-  have hun := hPN hu
-  have hvn := hPN hv
-  obtain ⟨k, hk⟩ := hpow hu
-  obtain ⟨l, hl⟩ := hpow hv
-  have hαD : ∃ k : ℕ, (ρ ⟨u, hun⟩) ^ (p ^ k) ∈ D := ⟨k, by rw [hρpow hu k hk]; exact D.one_mem⟩
-  have hβD : ∃ k : ℕ, (ρ ⟨v, hvn⟩) ^ (p ^ k) ∈ D := ⟨l, by rw [hρpow hv l hl]; exact D.one_mem⟩
-  have hcrit : ∀ {a b : G} (ha : a ∈ P) (hb : b ∈ P) (m : ℤ),
-      ρ ⟨a, hPN ha⟩ * (ρ ⟨b, hPN hb⟩) ^ m ∈ D → a * b ^ m ∈ J ⊔ centralizer (J : Set G) := by
-    intro a b ha hb m hm
-    have hbm : b ^ m ∈ P := P.zpow_mem hb m
-    have hab : a * b ^ m ∈ P := P.mul_mem ha hbm
-    have himg : ρ ⟨a * b ^ m, hPN hab⟩ = ρ ⟨a, hPN ha⟩ * (ρ ⟨b, hPN hb⟩) ^ m := by
-      rw [← map_zpow, ← map_mul]
-      rfl
-    obtain ⟨j, hj⟩ := hpow hab
-    have hinner : ρ ⟨a * b ^ m, hPN hab⟩ ∈ Inn (J ⧸ center J) :=
-      hD2 _ (himg ▸ hm) j (hρpow hab j hj ▸ (Inn _).one_mem)
-    exact (hρmem _).mp hinner
-  have hP' : ∀ {a b : G}, a ∈ P → b ∈ P → ∀ m : ℤ, a * b ^ m ∈ J ⊔ centralizer (J : Set G) →
-      a ∈ zpowers b ⊔ (P ⊓ (J ⊔ centralizer (J : Set G))) := by
-    intro a b ha hb m h1
-    have hbm : b ^ m ∈ P := P.zpow_mem hb m
-    have hab : a * b ^ m ∈ P := P.mul_mem ha hbm
-    have : a = (a * b ^ m) * b ^ (-m) := by group
-    rw [this]
-    exact Subgroup.mul_mem _ (mem_sup_right ⟨hab, h1⟩) (mem_sup_left (zpow_mem (mem_zpowers b) _))
-  have hαE := hpE _ hαD
-  have hβE := hpE _ hβD
-  rcases hD4 _ hαE _ hβE hαD hβD with ⟨m, hm⟩ | ⟨m, hm⟩
-  · exact Or.inl (hP' hu hv m (hcrit hu hv m hm))
-  · exact Or.inr (hP' hv hu m (hcrit hv hu m hm))
-
 section Ctx
 
 variable [Finite G] {p : ℕ} {A : Subgroup G} {c : G} {L E : Subgroup G} {b : G}
@@ -127,7 +76,7 @@ theorem comparable (h112 : InSec11Two) (ctx : Fus12Ctx G p A c L E)
     S12K.outPNice_of_layerModel hp hp5 hF.model ⟨r, hr1, hr12, hrow⟩
   have hPQ := inf_sup_centralizer_eq_Q h112 ctx hL hC hF
   intro u hu v hv
-  have := comparable_of_outPChain I hOut.toChain (P_isPGroup hC) hC.P_norm hu hv
+  have := HardMathSupport.Curtis.NaturalModuleCensus.CentCyc.comparable_of_outPChain' I hOut.toChain (P_isPGroup hC) hC.P_norm hu hv
   rwa [hPQ] at this
 
 theorem exists_f (h112 : InSec11Two) (ctx : Fus12Ctx G p A c L E)

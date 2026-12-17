@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.K133B.Plane
 public import CFSG.RankThree.PartOne.K133B.Five
 public import CFSG.RankThree.PartOne.Q1327S.Arith
 public import CFSG.RankThree.PartOne.S12.Sec127
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -71,7 +72,7 @@ theorem inf_le_P (hp : p.Prime) (hE : IsElementaryAbelian p ↥E) (PD : PlaneDat
     have hkE : k ∈ E := by rw [PD.E_eq]; exact Subgroup.mem_sup_left hk
     have hlE : l ∈ E := PD.P_le_E hl
     exact congrArg (fun z : ↥E => (z : G)) (hE.is_comm.comm ⟨k, hkE⟩ ⟨l, hlE⟩)
-  obtain ⟨a, ha, z, hz, rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute hcomm hy'
+  obtain ⟨a, ha, z, hz, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hy'
   have haI : a ∈ I := by
     have := I.mul_mem hy.2 (I.inv_mem (PD.P_le_I hz))
     simpa using this

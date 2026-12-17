@@ -271,10 +271,6 @@ theorem perm16_idP : perm16 idP = 1 := by
 private theorem andB_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
   cases a <;> cases b <;> simp_all [andB]
 
-private theorem andB_intro {a b : Bool} (ha : a = true) (hb : b = true) : andB a b = true := by
-  subst ha hb
-  rfl
-
 theorem isP_of_isPerm {a : Nat} (h : isPerm a = true) : IsP a := by
   unfold isPerm at h
   obtain ⟨h1, h2⟩ := andB_true h
@@ -296,13 +292,10 @@ theorem isP_of_isPerm {a : Nat} (h : isPerm a = true) : IsP a := by
   rw [hb] at ht
   simp [Nat.lor_eq, Nat.shiftLeft_eq', Nat.one_shiftLeft, hne] at ht
 
-private theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem letB_eq (v : Nat) (k : Nat → Bool) : letB v k = k v := by
+public theorem letB_eq (v : Nat) (k : Nat → Bool) : letB v k = k v := by
   cases v <;> rfl
 
-private theorem rec_and {f : Nat → Bool} : ∀ m,
+public theorem rec_and {f : Nat → Bool} : ∀ m,
     Nat.rec (motive := fun _ => Bool) true (fun g ih => andB ih (f g)) m = true →
       ∀ g < m, f g = true
   | 0, _, g, hg => absurd hg (Nat.not_lt_zero g)
@@ -343,7 +336,7 @@ private theorem eStep_spec {ET : Nat → Nat} {G ng n off S t : Nat}
   unfold eStep at hne ⊢
   obtain ⟨-, hv⟩ := brec_ne hne
   rw [hv] at hne ⊢
-  rw [strictN_eq', e] at hne ⊢
+  rw [Ord.strictN_eqO, e] at hne ⊢
   obtain ⟨hcond, hval⟩ := brec_ne hne
   rw [hval, hc]
   refine ⟨rfl, ?_⟩
@@ -377,7 +370,7 @@ private theorem enumRun_iter (ET : Nat → Nat) (G ng n off : Nat) :
   | 0, _ => rfl
   | m + 1, S => by
     have e : enumRun ET G ng n off (m + 1) S = enumRun ET G ng n off m (eStep ET G ng n off S) :=
-      strictN_eq' _ _
+      Ord.strictN_eqO _ _
     rw [e, enumRun_iter ET G ng n off m, Function.iterate_succ_apply]
 
 noncomputable def stAt (ET : Nat → Nat) (off : Nat) : Nat → Nat

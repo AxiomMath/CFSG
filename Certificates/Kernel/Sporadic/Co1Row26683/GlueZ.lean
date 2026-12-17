@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.Sporadic.Co1Row26683.ChecksZ
 public import CFSG.Sporadic.Co1Block.TwoBTri
+import CFSG.Init.Core
 
 public noncomputable section
 
@@ -20,7 +21,7 @@ theorem triZK_sound {Z PT P : Nat} (h : CFSG.KS.Co1Row26683Z.triZK Z PT P = true
       CFSG.KC.Enum.invoOK 1365 11 (CFSG.KS.mask 11) 15015 P = true := by
   unfold CFSG.KS.Co1Row26683Z.triZK at h
   rw [CFSG.KC.Pack.strictB_eq] at h
-  obtain ⟨h1, h2⟩ := CFSG.KC.Pack.band_iff.1 h
+  obtain ⟨h1, h2⟩ := CFSG.band_true.1 h
   refine ⟨fun k hk => ?_, h2⟩
   have := CFSG.KC.Pack.allBlk_spec h1 k hk
   rwa [Nat.add_eq, Nat.zero_add] at this

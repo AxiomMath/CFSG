@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2Lie
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20v
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.CensusRank
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.BlockB.PLElem.SURank
+import CFSG.LieType.Steinberg.CentralExt.GriessNativeModels
 
 public section
 
@@ -129,27 +130,27 @@ theorem k_GF2_threeRank_of_native
   | G2 => exact absurd hadm.2.2.2 (by norm_num)
   | F4 =>
     exfalso
-    obtain ⟨-, ⟨⟨-, -, -⟩, hm⟩⟩ := UC22.uc22p20v_exc_model hM (by decide)
+    obtain ⟨-, ⟨⟨-, -, -⟩, hm⟩⟩ := LieType.Steinberg.CentralExt.GriessNative.chevalley_of_lieModel hM (by decide)
     have h1 := CFSG.SectionRank.four_le_pRank_three_of_untwistedModel_two (by simp) hm
     omega
   | E6 =>
     exfalso
-    obtain ⟨-, ⟨⟨-, -, -⟩, hm⟩⟩ := UC22.uc22p20v_exc_model hM (by decide)
+    obtain ⟨-, ⟨⟨-, -, -⟩, hm⟩⟩ := LieType.Steinberg.CentralExt.GriessNative.chevalley_of_lieModel hM (by decide)
     have h1 := CFSG.SectionRank.four_le_pRank_three_of_untwistedModel_two (by simp) hm
     omega
   | E7 =>
     exfalso
-    obtain ⟨-, ⟨⟨-, -, -⟩, hm⟩⟩ := UC22.uc22p20v_exc_model hM (by decide)
+    obtain ⟨-, ⟨⟨-, -, -⟩, hm⟩⟩ := LieType.Steinberg.CentralExt.GriessNative.chevalley_of_lieModel hM (by decide)
     have h1 := CFSG.SectionRank.four_le_pRank_three_of_untwistedModel_two (by simp) hm
     omega
   | E8 =>
     exfalso
-    obtain ⟨-, ⟨⟨-, -, -⟩, hm⟩⟩ := UC22.uc22p20v_exc_model hM (by decide)
+    obtain ⟨-, ⟨⟨-, -, -⟩, hm⟩⟩ := LieType.Steinberg.CentralExt.GriessNative.chevalley_of_lieModel hM (by decide)
     have h1 := CFSG.SectionRank.four_le_pRank_three_of_untwistedModel_two (by simp) hm
     omega
   | twistedE6 =>
     exfalso
-    obtain ⟨-, ⟨⟨-, hf, -⟩, hm⟩⟩ := UC22.uc22p20v_exc_model hM (by decide)
+    obtain ⟨-, ⟨⟨-, hf, -⟩, hm⟩⟩ := LieType.Steinberg.CentralExt.GriessNative.chevalley_of_lieModel hM (by decide)
     have h1 := CFSG.SectionRank.four_le_pRank_three_of_twistedE6Model_two hf hm
     omega
   | trialityD4 => exact Or.inr (Or.inl rfl)

@@ -22,22 +22,6 @@ theorem conjugated_wreathModelHom_apply {m : ℕ}
       g * wreathModelHom S e w * g⁻¹ := by
   rfl
 
-theorem centralizer_map_equiv {H : Type v} [Group H] (phi : G ≃* H) (x : G) :
-    (Subgroup.centralizer ({x} : Set G)).map phi.toMonoidHom =
-      Subgroup.centralizer ({phi x} : Set H) := by
-  ext h
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    apply Subgroup.mem_centralizer_singleton_iff.mpr
-    change phi a * phi x = phi x * phi a
-    simpa only [map_mul] using congrArg phi (Subgroup.mem_centralizer_singleton_iff.mp ha)
-  · intro hh
-    refine Subgroup.mem_map.mpr ⟨phi.symm h, ?_, phi.apply_symm_apply h⟩
-    apply Subgroup.mem_centralizer_singleton_iff.mpr
-    apply phi.injective
-    simpa only [map_mul, phi.apply_symm_apply] using
-      (Subgroup.mem_centralizer_singleton_iff.mp hh).eq
-
 @[expose] def centralizerEquiv {H : Type v} [Group H] (phi : G ≃* H) (x : G) :
     Subgroup.centralizer ({x} : Set G) ≃* Subgroup.centralizer ({phi x} : Set H) :=
   ((Subgroup.centralizer ({x} : Set G)).equivMapOfInjective

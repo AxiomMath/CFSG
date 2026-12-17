@@ -74,7 +74,7 @@ theorem faithful_on_fixV (hV : ∀ v : V, v ^ 2 = 1) {G L A : Subgroup (MulAut V
   have hH₀G : H₀ ≤ G := sup_le hLG hA.1
   have hH₀n : ∀ x ∈ H₀, ∀ l ∈ L, x * l * x⁻¹ ∈ L := by
     intro x hx l hl
-    obtain ⟨l', hl', a, ha, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hAnL).1 hx
+    obtain ⟨l', hl', a, ha, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hAnL).1 hx
     have e : l' * a * l * (l' * a)⁻¹ = l' * (a * l * a⁻¹) * l'⁻¹ := by group
     rw [e]
     exact L.mul_mem (L.mul_mem hl' (hAn a ha l hl)) (L.inv_mem hl')
@@ -96,7 +96,7 @@ theorem faithful_on_fixV (hV : ∀ v : V, v ^ 2 = 1) {G L A : Subgroup (MulAut V
     have hN2 : IsPGroup 2 ↥N := hQ2.to_le inf_le_right
     have hNL : N ≤ L := inf_le_left
     have hnorm : L ≤ Subgroup.normalizer (N : Set (MulAut V)) := by
-      refine le_normalizer_of_conj fun l hl n hn => ⟨L.mul_mem (L.mul_mem hl hn.1) (L.inv_mem hl),
+      refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun l hl n hn => ⟨L.mul_mem (L.mul_mem hl hn.1) (L.inv_mem hl),
         B1Red.conj_mem_pCoreOf (Subgroup.mem_sup_left hl) hn.2⟩
     have h1 : N ≤ pCoreOf 2 L := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hNL hnorm hN2
     have h2 : pCoreOf 2 L ≤ pCoreOf 2 G := A4.pCoreOf_le_of_subnormal 2 hL.2.1
@@ -117,7 +117,7 @@ theorem faithful_on_fixV (hV : ∀ v : V, v ^ 2 = 1) {G L A : Subgroup (MulAut V
       intro a ha
       have hcomm : ∀ x ∈ H₀, a * x = x * a := by
         intro x hx
-        obtain ⟨l', hl', a', ha', rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hAnL).1 hx
+        obtain ⟨l', hl', a', ha', rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hAnL).1 hx
         have h1 : a * l' = l' * a := (Subgroup.mem_centralizer_iff.1 ha.2 l' hl').symm
         have h2 : a * a' = a' * a := hAel.1 a ha.1 a' ha'
         calc a * (l' * a') = (a * l') * a' := by group
@@ -128,7 +128,7 @@ theorem faithful_on_fixV (hV : ∀ v : V, v ^ 2 = 1) {G L A : Subgroup (MulAut V
         hAel.isPGroup.to_le (Subgroup.zpowers_le.2 ha.1)
       have hzH : Subgroup.zpowers a ≤ H₀ := Subgroup.zpowers_le.2 (hH₀def ▸ Subgroup.mem_sup_right ha.1)
       have hzn : H₀ ≤ Subgroup.normalizer ((Subgroup.zpowers a : Subgroup (MulAut V)) : Set (MulAut V)) := by
-        refine le_normalizer_of_conj fun x hx y hy => ?_
+        refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun x hx y hy => ?_
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
         have hc : Commute x a := (hcomm x hx).symm
         rw [(Commute.zpow_right hc k).eq, mul_inv_cancel_right]

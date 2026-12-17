@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveCKind
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWA
 import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrders
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -34,7 +37,7 @@ theorem catalog_center_quotient_of_kProper_of_surjective_nOne {G : Type} [Group 
     change QuotientGroup.mk' (center Kc) (ψ _) = QuotientGroup.mk' (center Kc) k
     congr 1
     exact Subtype.ext hh
-  exact EvenSmallLie.CatalogOrders.catalog_of_kProper_of_surjective hKP M hMtop _ hKc.2.2 φ hφ
+  exact EvenSporadicStandard.Induction.Hyp.catalog_of_kProper_of_surjective hKP M hMtop _ hKc.2.2 φ hφ
 
 @[expose] def LFiveNormalizerPointRadicalInput : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (L : Subgroup G), SeitzSetting G L →
@@ -50,15 +53,6 @@ section Levi
 
 variable {G : Type} [Group G] {L : Subgroup G} {K : Type} [Field K]
   (e : L ≃* LinearFlag.projectiveSL 5 K)
-
-theorem card_specialLinearGroup_four_of_card_two (hK : Nat.card K = 2) :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 4) K) = 20160 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  have hq : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  classical
-  rw [Matrix.card_SL_field, hq]
-  decide
 
 theorem nonempty_modelToG_blockSL_compl_mulEquiv (c : Fin 5) :
     Nonempty (modelToG e (blockSL (K := K) ({c}ᶜ : Finset (Fin 5))) ≃*
@@ -81,14 +75,14 @@ theorem modelToG_blockSL_compl_facts (hK : Nat.card K = 2) (c : Fin 5) :
     rw [eq_bot_iff]
     intro z hz
     exact (mem_bot).2 (eq_one_of_mem_center_specialLinearGroup_of_card_two hK hz)
-  have hZ := F4Pilot.center_eq_bot_congr φ.symm hSL
+  have hZ := center_eq_bot_congr φ.symm hSL
   have hLm := lieModel_quotient_center_of_mulEquiv_specialLinear hK1 (by norm_num) φ
   have hL : LieModel (modelToG e (blockSL (K := K) ({c}ᶜ : Finset (Fin 5)))) .PSL 4 2 1 :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    LieModel.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hLm
-  have hsimp := isSimpleGroup_of_lieModel_PSL hL
+  have hsimp := OddStandard.ONanRec.isSimpleGroup_of_lieModel_PSL hL
   have hcard : Nat.card (modelToG e (blockSL (K := K) ({c}ᶜ : Finset (Fin 5)))) = 20160 := by
-    rw [Nat.card_congr φ.toEquiv, card_specialLinearGroup_four_of_card_two hK]
+    rw [Nat.card_congr φ.toEquiv, RankThree.PartTwo.Sec21.Hering214.card_specialLinearGroup_four hK]
   have : Finite K := Nat.finite_of_card_ne_zero (by omega)
   have hcardc : (({c}ᶜ : Finset (Fin 5))).card = 4 := by
     rw [Finset.card_compl, Finset.card_singleton, Fintype.card_fin]
@@ -114,7 +108,7 @@ theorem not_mem_wOne (hK : Nat.card K = 2) (hW₁c : Nat.card W₁ = 2 ^ 8)
     (hW₁t : W₁ ⊓ centralizer ({t} : Set G) = modelToG e (pointRadical c)) : t ∉ W₁ := by
   intro htW
   have hle : W₁ ≤ centralizer ({t} : Set G) := fun w hw =>
-    mem_centralizer_singleton_iff.2 (mul_comm_of_forall_mul_self_eq_one hW₁2 hw htW)
+    mem_centralizer_singleton_iff.2 (comm_of_sq hW₁2 hw htW)
   have h := card_wOne_inf_centralizer e hK hW₁t
   rw [inf_eq_left.2 hle, hW₁c] at h
   norm_num at h
@@ -199,7 +193,7 @@ theorem leviBar_facts (hK : Nat.card K = 2) (htC : t ∈ centralizer (L : Set G)
     (F4Pilot.mapMkEquivOfInfEqBot (W₁.subgroupOf (normalizer (W₁ : Set G)))
       (L₁.subgroupOf (normalizer (W₁ : Set G))) hinf') with hψ
   obtain ⟨-, hZ₁, hLm₁, hcard₁, hq₁⟩ := modelToG_blockSL_compl_facts e hK c
-  refine ⟨F4Pilot.isQuasisimple_open_of_mulEquiv ψ hq₁, F4Pilot.center_eq_bot_congr ψ hZ₁,
+  refine ⟨RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv ψ hq₁, center_eq_bot_congr ψ hZ₁,
     lieModel_quotient_center_congr ψ hLm₁, (Nat.card_congr ψ.toEquiv).symm.trans hcard₁, ?_⟩
   rintro _ ⟨l, hl, rfl⟩
   rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
@@ -241,9 +235,9 @@ theorem centralizer_bar_le_sup [Finite G] (hK : Nat.card K = 2) (ht : orderOf t 
   have hLT : L₁ ≤ T := by
     intro l hl
     exact ⟨⟨l, hLW hl⟩, Subgroup.mem_comap.2
-      (mem_sup_left ⟨⟨l, hLW hl⟩, mem_subgroupOf.2 hl, rfl⟩), rfl⟩
+      (Subgroup.mem_sup_left ⟨⟨l, hLW hl⟩, mem_subgroupOf.2 hl, rfl⟩), rfl⟩
   have htT : t ∈ T :=
-    ⟨⟨t, htW₁⟩, Subgroup.mem_comap.2 (mem_sup_right (mem_zpowers _)), rfl⟩
+    ⟨⟨t, htW₁⟩, Subgroup.mem_comap.2 (Subgroup.mem_sup_right (mem_zpowers _)), rfl⟩
   have hsupT : V₁ ⊔ L₁ ⊔ zpowers t ≤ T := sup_le (sup_le hVT hLT) ((zpowers_le).2 htT)
   intro x hx
   obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective _ x
@@ -271,7 +265,7 @@ theorem centralizer_bar_le_sup [Finite G] (hK : Nat.card K = 2) (ht : orderOf t 
   have huN : u ∈ normalizer (W₁ : Set G) := le_normalizer huW
   have hugN : u⁻¹ * (g : G) ∈ normalizer (W₁ : Set G) := mul_mem (inv_mem huN) g.2
   have hugV : u⁻¹ * (g : G) ∈ normalizer (V₁ : Set G) := by
-    have h1 := mem_normalizer_inf_centralizer hugN (mem_centralizer_singleton_iff.1 hugt)
+    have h1 := h1b_mem_normalizer_inf_centralizer hugN (mem_centralizer_singleton_iff.1 hugt)
     rw [hW₁t] at h1
     exact h1
   obtain ⟨y, hy, hyeq⟩ := hsupT (hNV (Subgroup.mem_inf.2 ⟨hugV, hugt⟩))
@@ -298,7 +292,7 @@ theorem normalizer_wOne_ne_top (hset : SeitzSetting G L) {W₁ : Subgroup G}
   · rw [h1, Subgroup.card_bot] at hW₁c
     norm_num at hW₁c
   · obtain ⟨a, b, hab⟩ := hset.2.1
-    exact hab (mul_comm_of_forall_mul_self_eq_one hW₁2 (h1 ▸ mem_top a) (h1 ▸ mem_top b))
+    exact hab (comm_of_sq hW₁2 (h1 ▸ mem_top a) (h1 ▸ mem_top b))
 
 theorem neighbourOvergroupSLmField_nOneBar (hset : SeitzSetting G L)
     (hcat : SLmCatalogueClausesAt 4) (hdet : SLmEvenTypeDetAt 4)

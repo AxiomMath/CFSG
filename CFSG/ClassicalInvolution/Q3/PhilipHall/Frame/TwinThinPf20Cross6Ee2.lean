@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf20Cross6Ee
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -144,7 +145,7 @@ theorem exists_vector_six (htw : S.TwinLab 6)
   obtain ⟨c', hc', hc'u, hφc'⟩ := S.exists_cprime hm5 hm8 J hpair.2.1 hu' hφu U hU4 haU hcU
   have hc'N : c' ∈ Subgroup.normalizer
       (pSpan (gCentMembers (CoreAssembly.conjClass K₀) u) : Set G) := by
-    apply mem_normalizer_of_conjSub_eq
+    apply Sec13.e4_mem_normalizer_of_conjSub_eq
     have h1 := CFSG.ClassicalInvolution.Generic.conjSub_centLayer hΩ.conjInvariant c' u
     have h2 : c' * u * c'⁻¹ = u := by rw [hc'u]; group
     rw [h2] at h1
@@ -233,11 +234,11 @@ theorem exists_vector_six (htw : S.TwinLab 6)
       exact hφ
   have hxP : x ∈ pSpan (fam K (conjSub g (piGen π))) := le_pSpan hLp hx
   have hx₁ : t * x * t⁻¹ ∈ pSpan (fam K (conjSub g (piGen π))) :=
-    TwinThinPf.conj_mem_of_normalizer htN hxP
+    conj_mem_of_normalizer htN hxP
   have hξX : t * x * t⁻¹ * x⁻¹ ∈ pSpan (fam K (conjSub g (piGen π))) :=
     mul_mem hx₁ (inv_mem hxP)
   have hξ2X : c' * (t * x * t⁻¹ * x⁻¹) * c'⁻¹ ∈ pSpan (fam K (conjSub g (piGen π))) :=
-    TwinThinPf.conj_mem_of_normalizer hc'N' hξX
+    conj_mem_of_normalizer hc'N' hξX
   have hja : a ∉ Set.range (AE.emb U hU4) := fun hh => haU ((hrange a).mp hh)
   obtain ⟨ξ₀, hξ₀⟩ : ∃ ξ₀ : Wr 4, ξ₀ = (b₀ * k * b₀⁻¹) * k⁻¹ := ⟨_, rfl⟩
   have hφξ : J.φ ⟨t * x * t⁻¹ * x⁻¹, hξX⟩ = AE.mkQ 6 (embed (AE.emb U hU4) ξ₀) := by

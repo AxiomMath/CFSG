@@ -35,8 +35,6 @@ theorem fstar_solvable_of_pcore {Γ : Type*} [Group Γ] [Finite Γ] {R : Subgrou
 
 variable {G : Type} [Group G] (z : G)
 
-theorem toBar_surj : Function.Surjective (toBar z) := QuotientGroup.mk'_surjective _
-
 variable [Finite G]
 
 omit [Finite G] in
@@ -277,3 +275,23 @@ theorem mem_WC_iff (g : ↥(Cen z)) : (g : G) ∈ WC z ↔ toBar z g ∈ WBar z 
 end Transport
 
 end CFSG.GH74.GLS.Stage1.Thm6.Prod
+
+end
+
+namespace CFSG.GH74.GLS.Stage1.Main
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage2.Local
+open CFSG.GH74.GLS.Stage1.Thm6.Prod
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {z : G}
+
+public theorem LC_conj_mem {c : G} (hc : c ∈ Cen z) {l : G} (hl : l ∈ LC z) : c * l * c⁻¹ ∈ LC z := by
+  have hlC : l ∈ Cen z := by
+    obtain ⟨l', -, rfl⟩ := hl
+    exact l'.2
+  exact (LC_normal (z := z)).conj_mem ⟨l, hlC⟩ hl ⟨c, hc⟩
+
+end CFSG.GH74.GLS.Stage1.Main

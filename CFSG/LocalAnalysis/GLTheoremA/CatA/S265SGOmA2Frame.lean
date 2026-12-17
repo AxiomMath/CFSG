@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Frame
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -9,16 +11,11 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S265
 open QuadraticMap (polar polarBilin polar_add_left polar_add_right polar_comm polar_smul_left
   polar_smul_right polar_sub_left polar_sub_right)
 open LinearMap (BilinForm)
-open CFSG.ClassicalGroups.Orthogonal (map_of_mem map_smul_eq_sq polar_map_of_mem
-  polar_self_eq_two_mul)
+open CFSG.ClassicalGroups.Orthogonal (map_of_mem map_smul_eq_sq polar_map_of_mem)
 open CFSG.ClassicalInvolution.Models.OrthogonalPairs (Frame)
 
 variable {F V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm F V}
   {U : Submodule F V} {t : V ≃ₗ[F] V}
-
-private theorem oma2_t3 (ht3 : t ^ 3 = 1) (v : V) : t (t (t v)) = v := by
-  have h : (t ^ 3) v = v := LinearEquiv.congr_fun ht3 v
-  rwa [pow_three, mul_apply_eq_comp, mul_apply_eq_comp] at h
 
 private theorem oma2_tt [CharP F 2] (ht3 : t ^ 3 = 1) (htU : ∀ u ∈ U, t u ∈ U)
     (htfix : ∀ u ∈ U, t u = u → u = 0) {u : V} (hu : u ∈ U) : t (t u) = u + t u := by
@@ -64,8 +61,8 @@ private theorem oma2_exists_singular [Finite F] [CharP F 2] [FiniteDimensional F
     exact hxy (by rw [QuadraticMap.polar, h0 _ (U.add_mem hxU hyU), h0 _ hxU, h0 _ hyU,
       sub_zero, sub_zero])
   have htuU := htU u huU
-  have huu : polar Q u u = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
-  have htt : polar Q (t u) (t u) = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
+  have huu : polar Q u u = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
+  have htt : polar Q (t u) (t u) = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
   have hut : polar Q u (t u) = Q u := oma2_polar_t ht ht3 htU htfix huU
   have hQu' : (Q u)⁻¹ * Q u = 1 := inv_mul_cancel₀ hQu
   obtain ⟨S, hSu, hSt, hUS⟩ : ∃ S : Submodule F V, u ∈ S ∧ t u ∈ S ∧ ¬ U ≤ S := by
@@ -75,7 +72,7 @@ private theorem oma2_exists_singular [Finite F] [CharP F 2] [FiniteDimensional F
     rw [Finset.coe_insert, Finset.coe_singleton] at h1
     have := (Submodule.finrank_mono hle).trans (h1.trans Finset.card_le_two)
     omega
-  obtain ⟨y₀, hy₀U, hy₀S⟩ := IsConcreteLE.not_le_iff_exists.1 hUS
+  obtain ⟨y₀, hy₀U, hy₀S⟩ := not_le_iff_exists_mem_notMem.1 hUS
   obtain ⟨pr, hpr⟩ : ∃ pr : V → V, ∀ y, pr y =
       y + (((Q u)⁻¹ * polar Q y (t u)) • u + ((Q u)⁻¹ * polar Q y u) • t u) :=
     ⟨_, fun _ => rfl⟩
@@ -158,7 +155,7 @@ theorem SG.exists_frame_incl_mul [Finite F] [CharP F 2] [FiniteDimensional F V]
     fun h0 => hpt 0 (by rw [h0, map_zero, zero_smul])
   have hQtp : Q (t p) = 0 := by rw [map_of_mem ht, hQp]
   have hptp : polar Q p (t p) = 0 := by rw [oma2_polar_t ht ht3 htU htfix hpU, hQp]
-  have htptp : polar Q (t p) (t p) = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
+  have htptp : polar Q (t p) (t p) = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
   have hqU : y + Q y • t p ∈ U := U.add_mem hyU (U.smul_mem _ htpU)
   have hpq : polar Q p (y + Q y • t p) = 0 := by
     rw [polar_add_right, polar_smul_right, hpy, hptp, smul_zero, add_zero]

@@ -38,7 +38,7 @@ theorem psu_pRank_fixed {K : Type} [Group K] [Finite K] {n ℓ f : ℕ}
   set β := MulAut.congr θ α with hβdef
   have hβp : β ^ p = 1 := by rw [hβdef, ← map_pow, hαp, map_one]
   have hβout : β ∉ inner (primeFormP h ((1 : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) :=
-    fun hin => hαin ((congr_mem_inner_iff θ α).mp hin)
+    fun hin => hαin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).mp hin)
   have hβ1 : β ≠ 1 := fun h1 =>
     hβout (h1 ▸ (CFSG.ComponentClassification.OuterAutomorphisms.inner _).one_mem)
   have hβord : orderOf β = p := orderOf_eq_prime hβp hβ1
@@ -52,7 +52,7 @@ theorem psu_pRank_fixed {K : Type} [Group K] [Finite K] {n ℓ f : ℕ}
     exact hβout (mem_inner_of_mem_primeFormD h hn hne' hp hdiv' hD hβp)
   have hσord : orderOf σ = p := orderOf_eq_prime hσp hσ1
   obtain ⟨-, -, -, -, -, M, hM⟩ :=
-    unitary_prime_semilinear_field_descent' h hn hne' hp hp2 β hβord σ hσdef.symm hσord
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn hne' hp hp2 β hβord σ hσdef.symm hσord
   set u := primeFormConjHom h ((1 : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) M with hu
   set fσ := primeFormFieldHom h (isPrimeFormGram_one (n := n)) σ with hfσ
   have hβu : β * u = u * fσ := by

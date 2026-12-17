@@ -49,20 +49,6 @@ theorem slConjugation_congr {n : ℕ} (A A' : GL (Fin n) F) {ν : F} (hν : ν �
   rw [LinearFlag.coe_slConjugation, LinearFlag.coe_slConjugation, h, hinv]
   simp only [smul_mul_assoc, mul_smul_comm, smul_smul, inv_mul_cancel₀ hν, one_smul]
 
-theorem index_le_two_of_cover {A : Type} [Group A] (H : Subgroup A) (b₀ : A)
-    (h : ∀ b : A, b ∈ H ∨ b * b₀ ∈ H) : H.index ≤ 2 := by
-  by_cases hb : b₀ ∈ H
-  · have : H = ⊤ := eq_top_iff.2 fun b _ => (h b).elim id fun hb' => by
-      simpa using H.mul_mem hb' (H.inv_mem hb)
-    rw [this, index_top]
-    omega
-  · have : H.index = 2 := by
-      refine index_eq_two_iff.2 ⟨b₀, fun b => ?_⟩
-      by_cases hbH : b ∈ H
-      · exact Or.inr ⟨hbH, fun hh => hb (by simpa using H.mul_mem (H.inv_mem hbH) hh)⟩
-      · exact Or.inl ⟨(h b).resolve_left hbH, hbH⟩
-    omega
-
 end GenLocL4Ext
 
 end CFSG.GH74.Generic.BProg.B2

@@ -41,7 +41,7 @@ theorem centerDescend_mem_innAutDerived {Y : Type*} [Group Y] {α : MulAut Y}
   have hle : innAutDerived Y ≤ (innAutDerived (Y ⧸ Subgroup.center Y)).comap (centerDescend Y) := by
     refine sup_le ?_ ?_
     · rintro _ ⟨g, rfl⟩
-      rw [Subgroup.mem_comap, CFSG.HardMathSupport.Solomon.Coordinator.centerDescend_conj]
+      rw [Subgroup.mem_comap, RankThree.PartTwo.KFacts.centerDescend_conj]
       exact innerAut_le_innAutDerived _ ⟨_, rfl⟩
     · rw [commutator_def, Subgroup.commutator_le]
       intro a _ b _

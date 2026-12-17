@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaSiegInputs
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaClosRad
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 

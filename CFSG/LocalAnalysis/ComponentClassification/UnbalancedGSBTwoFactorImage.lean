@@ -2,6 +2,10 @@ module
 
 public import CFSG.Assembly.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -25,48 +29,6 @@ theorem hom_eq_one_of_odd_range {R U : Type*} [Group R] [Group U] [Finite U]
   rw [hR] at hle
   ext r
   exact MonoidHom.mem_ker.mp (hle (mem_top r))
-
-theorem index_ne_two_of_perfect {G : Type*} [Group G] (hG : Group.IsPerfect G)
-    (H : Subgroup G) : H.index ≠ 2 := by
-  intro h2
-  have : H.Normal := normal_of_index_eq_two h2
-  have hcomm : ∀ a b : G ⧸ H, a * b = b * a := by
-    have hcard : Nat.card (G ⧸ H) = 2 := by rw [← index_eq_card, h2]
-    have : IsCyclic (G ⧸ H) := isCyclic_of_prime_card (p := 2) hcard
-    exact isMulCommutative_iff.mp inferInstance
-  have hle : commutator G ≤ H := by
-    rw [_root_.commutator_def, commutator_le]
-    intro a _ b _
-    rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_commutatorElement,
-      commutatorElement_eq_one_iff_mul_comm]
-    exact hcomm _ _
-  rw [Group.isPerfect_def.mp hG, top_le_iff] at hle
-  rw [hle, index_top] at h2
-  exact absurd h2 (by norm_num)
-
-theorem commutator_range_eq_of_perfect {G H : Type*} [Group G] [Group H] (hG : Group.IsPerfect G)
-    (f : G →* H) : ⁅f.range, f.range⁆ = f.range := by
-  rw [MonoidHom.range_eq_map, ← map_commutator, ← _root_.commutator_def,
-    Group.isPerfect_def.mp hG]
-
-theorem isPerfect_of_commutator_eq {G : Type*} [Group G] {K : Subgroup G} (hK : ⁅K, K⁆ = K) :
-    Group.IsPerfect K := by
-  rw [Group.isPerfect_def, _root_.commutator_def]
-  apply map_injective K.subtype_injective
-  rw [map_commutator, ← MonoidHom.range_eq_map, range_subtype, hK]
-
-theorem commutatorElement_mul_left_of_mem_center {G : Type*} [Group G] {x : G}
-    (hx : x ∈ center G) (y b : G) : ⁅x * y, b⁆ = ⁅y, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  have h := mem_center_iff.mp hx (y * b * y⁻¹)
-  calc x * y * b * (y⁻¹ * x⁻¹) * b⁻¹ = x * (y * b * y⁻¹) * x⁻¹ * b⁻¹ := by group
-    _ = (y * b * y⁻¹) * x * x⁻¹ * b⁻¹ := by rw [← h]
-    _ = y * b * y⁻¹ * b⁻¹ := by group
-
-theorem commutatorElement_mul_right_of_mem_center {G : Type*} [Group G] {x : G}
-    (hx : x ∈ center G) (a y : G) : ⁅a, x * y⁆ = ⁅a, y⁆ := by
-  rw [← commutatorElement_inv, commutatorElement_mul_left_of_mem_center hx,
-    commutatorElement_inv]
 
 theorem mem_zpowers_iff_eq_one_or_eq {G : Type*} [Group G] {g x : G} (hg : orderOf g = 2) :
     x ∈ zpowers g ↔ x = 1 ∨ x = g := by
@@ -172,9 +134,6 @@ theorem mem_center_iff_eq_one_or_eq (hZ : center A = zpowers z) (hz : orderOf z 
     · rw [h]
       exact ⟨1, zpow_one z⟩
 
-theorem inv_eq_self_of_orderOf_two (hz : orderOf z = 2) : z⁻¹ = z := by
-  rw [inv_eq_iff_mul_eq_one, ← pow_two, ← hz, pow_orderOf_eq_one]
-
 theorem centerDiagonal_eq_zpowers (hZ : center A = zpowers z) (hz : orderOf z = 2) :
     centerDiagonal A = zpowers (z, z) := by
   ext ⟨a, b⟩
@@ -197,7 +156,7 @@ theorem mk_one_z_eq (hZ : center A = zpowers z) (hz : orderOf z = 2) :
       (((z, 1) : A × A) : (A × A) ⧸ centerDiagonal A) := by
   rw [QuotientGroup.eq, mem_centerDiagonal]
   simp only [Prod.inv_mk, Prod.mk_mul_mk, inv_one, one_mul, mul_one]
-  exact ⟨hZ ▸ mem_zpowers z, (inv_eq_self_of_orderOf_two hz).symm⟩
+  exact ⟨hZ ▸ mem_zpowers z, (inv_eq_self_of_orderOf_eq_two hz).symm⟩
 
 theorem ker_twoFactorProjection (hZ : center A = zpowers z) (hz : orderOf z = 2) :
     (twoFactorProjection A).ker = zpowers (((z, 1) : A × A) : (A × A) ⧸ centerDiagonal A) := by
@@ -256,7 +215,7 @@ theorem comap_twoFactorProjection_left (hZ : center A = zpowers z) (hz : orderOf
     · refine ⟨(x * z, 1), mem_prod.mpr ⟨mem_top _, one_mem _⟩, ?_⟩
       rw [QuotientGroup.mk'_apply, QuotientGroup.eq, mem_centerDiagonal, h]
       simp only [Prod.inv_mk, Prod.mk_mul_mk, inv_one, one_mul, mul_inv_rev, inv_mul_cancel_right]
-      exact ⟨inv_mem (hZ ▸ mem_zpowers z), inv_eq_self_of_orderOf_two hz⟩
+      exact ⟨inv_mem (hZ ▸ mem_zpowers z), inv_eq_self_of_orderOf_eq_two hz⟩
   · rintro _ ⟨⟨x, y⟩, hxy, rfl⟩
     rw [SetLike.mem_coe, mem_prod] at hxy
     have hy : y = 1 := mem_bot.mp hxy.2
@@ -283,7 +242,7 @@ theorem comap_twoFactorProjection_right (hZ : center A = zpowers z) (hz : orderO
       refine ⟨hZ ▸ mem_zpowers z, ?_⟩
       rw [mul_assoc, show z⁻¹ * y = y * z⁻¹ from
           (mem_center_iff.mp (inv_mem (hZ ▸ mem_zpowers z : z ∈ center A)) y).symm,
-        inv_mul_cancel_left, inv_eq_self_of_orderOf_two hz]
+        inv_mul_cancel_left, inv_eq_self_of_orderOf_eq_two hz]
   · rintro _ ⟨⟨x, y⟩, hxy, rfl⟩
     rw [SetLike.mem_coe, mem_prod] at hxy
     have hx : x = 1 := mem_bot.mp hxy.1
@@ -292,21 +251,6 @@ theorem comap_twoFactorProjection_right (hZ : center A = zpowers z) (hz : orderO
     show (x : A ⧸ center A) ∈ ⊥
     rw [hx, QuotientGroup.mk_one]
     exact one_mem _
-
-theorem mulAut_apply_eq_self (hZ : center A = zpowers z) (hz : orderOf z = 2) (α : MulAut A) :
-    α z = z := by
-  have hzc : z ∈ center A := hZ ▸ mem_zpowers z
-  have hcen : α z ∈ center A := by
-    rw [mem_center_iff]
-    intro g
-    obtain ⟨h, rfl⟩ := α.surjective g
-    rw [← map_mul, ← map_mul, mem_center_iff.mp hzc h]
-  rcases (mem_center_iff_eq_one_or_eq hZ hz).mp hcen with h | h
-  · exfalso
-    rw [MulEquiv.map_eq_one_iff] at h
-    rw [h, orderOf_one] at hz
-    exact absurd hz (by norm_num)
-  · exact h
 
 @[expose] def diagonalHom (α : MulAut A) : A →* (A × A) ⧸ centerDiagonal A :=
   (QuotientGroup.mk' (centerDiagonal A)).comp ((MonoidHom.id A).prod α.toMonoidHom)
@@ -325,7 +269,7 @@ theorem ker_diagonalHom (hZ : center A = zpowers z) (hz : orderOf z = 2) (α : M
     refine ⟨hx, ?_⟩
     rcases (mem_center_iff_eq_one_or_eq hZ hz).mp hx with h | h
     · rw [h, map_one]
-    · rw [h, mulAut_apply_eq_self hZ hz α]
+    · rw [h, LocalAnalysis.GorensteinLyons.mulAut_apply_eq_of_center_eq hZ hz α]
 
 theorem diagonal_eq_range (α : MulAut A) :
     ((MonoidHom.prod (MonoidHom.id A) α.toMonoidHom).range).map
@@ -483,8 +427,8 @@ theorem comap_graph_structure (hZ : center A = zpowers z) (hz : orderOf z = 2) [
     have hp2 : p' = x' * y' := (congrArg Subtype.val hxy').symm
     obtain ⟨k, hk⟩ := mem_zpowers_iff.mp x.2
     obtain ⟨k', hk'⟩ := mem_zpowers_iff.mp x'.2
-    rw [hp1, hp2, ← hk, ← hk', commutatorElement_mul_left_of_mem_center (zpow_mem hcc k),
-      commutatorElement_mul_right_of_mem_center (zpow_mem hcc k')]
+    rw [hp1, hp2, ← hk, ← hk', commutatorElement_central_mul_left (zpow_mem hcc k),
+      comm_central_mul_right (zpow_mem hcc k')]
     have hmem := commutator_mem_commutator y.2 y'.2
     rwa [commutator_range_eq_of_perfect hperf (diagonalHom α)] at hmem
   · calc Δ = ⁅Δ, Δ⁆ := (commutator_range_eq_of_perfect hperf (diagonalHom α)).symm

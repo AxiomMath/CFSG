@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerCP6
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerCP4
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -45,7 +49,7 @@ theorem comap_actImg_maxL (T M L₀ : Subgroup H) :
     have hmN : maxL T M (L₀) ≤ Subgroup.normalizer (centL (L₀) : Set H) :=
       maxL_le_normL.trans (normL_le_normalizer_centL _)
     have h' : n ∈ centL (L₀) ⊔ maxL T M (L₀) := h
-    obtain ⟨c, hc, x, hx, rfl⟩ := exists_mul_of_mem_sup hmN h'
+    obtain ⟨c, hc, x, hx, rfl⟩ := exists_mul_of_sup hmN h'
     have hcN : c ∈ normL (L₀) := Subgroup.centralizer_le_normalizer _ hc
     have hxN : x ∈ normL (L₀) := maxL_le_normL hx
     rw [actOf_mul hcN hxN, (actOf_eq_one_iff hcN).2 hc, one_mul]
@@ -74,7 +78,7 @@ theorem CPSetting.actImg_maxL_inf_inn (hS : CPSetting p T M L) (i₀ : ι) :
   apply le_antisymm
   · rintro d ⟨hdP, hdD⟩
     obtain ⟨x, hx, hxN, rfl⟩ := mem_actImg.1 hdP
-    obtain ⟨m, hm, t, ht, rfl⟩ := exists_mul_of_mem_sup (hS.normT_le_normalizer_inf i₀) hx
+    obtain ⟨m, hm, t, ht, rfl⟩ := exists_mul_of_sup (hS.normT_le_normalizer_inf i₀) hx
     have hmN : m ∈ normL (L i₀) := Subgroup.le_normalizer hm.2
     have htN : t ∈ normL (L i₀) := ht.2
     rw [actOf_mul hmN htN] at hdD ⊢
@@ -116,7 +120,7 @@ theorem CPSetting.actImg_maxL_lt [Nonempty ι] (hS : CPSetting p T M L) (i₀ : 
         1 := by
       rw [map_mul, map_inv, hlm]
       exact mul_inv_cancel _
-    have hcen := (conj_eq_one_iff _).1 hone
+    have hcen := (HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center _).1 hone
     have hzc : l * m⁻¹ ∈ centL (L i₀) := by
       rw [Subgroup.mem_centralizer_iff]
       intro g hg
@@ -133,7 +137,7 @@ omit [Finite ι] in
 theorem CPSetting.ker_locL (hS : CPSetting p T M L) (i₀ : ι) {h : H}
     (hh : h ∈ locL T (L i₀)) (hker : actOf (L i₀) h = 1) :
     h ∈ (L i₀ ⊓ centL (L i₀)) ⊔ normT T (L i₀) := by
-  obtain ⟨l, hl, t, ht, rfl⟩ := exists_mul_of_mem_sup (inf_le_right : normT T (L i₀) ≤ _) hh
+  obtain ⟨l, hl, t, ht, rfl⟩ := exists_mul_of_sup (inf_le_right : normT T (L i₀) ≤ _) hh
   have hlN : l ∈ normL (L i₀) := Subgroup.le_normalizer hl
   have htN : t ∈ normL (L i₀) := ht.2
   rw [actOf_mul hlN htN] at hker
@@ -188,15 +192,15 @@ theorem CPSetting.maxL_unique [Nonempty ι] (hS : CPSetting p T M L) (i₀ : ι)
         have hb' : b ∈ (L i₀ ⊓ centL (L i₀)) ⊔ Y := by
           rw [← hY', hEq]
           exact (le_sup_left : L i₀ ≤ locL T (L i₀)) hb
-        obtain ⟨z₁, hz₁, y₁, hy₁, rfl⟩ := exists_mul_of_mem_sup hYn ha'
-        obtain ⟨z₂, hz₂, y₂, hy₂, rfl⟩ := exists_mul_of_mem_sup hYn hb'
+        obtain ⟨z₁, hz₁, y₁, hy₁, rfl⟩ := exists_mul_of_sup hYn ha'
+        obtain ⟨z₂, hz₂, y₂, hy₂, rfl⟩ := exists_mul_of_sup hYn hb'
         have hy₁L : y₁ ∈ L i₀ := by
           have := (L i₀).mul_mem ((L i₀).inv_mem (hZ0L hz₁)) ha
           simpa using this
         have hy₂L : y₂ ∈ L i₀ := by
           have := (L i₀).mul_mem ((L i₀).inv_mem (hZ0L hz₂)) hb
           simpa using this
-        rw [commutator_mul_mul_of_commute (hZ0c z₁ hz₁ y₁ hy₁L) (hZ0c z₁ hz₁ y₂ hy₂L)
+        rw [commutatorElement_mul_mul_of_commute (hZ0c z₁ hz₁ y₁ hy₁L) (hZ0c z₁ hz₁ y₂ hy₂L)
           (hZ0c z₂ hz₂ y₁ hy₁L) (hZ0c z₂ hz₂ y₂ hy₂L) (hZ0c z₁ hz₁ z₂ (hZ0L hz₂)),
           commutatorElement_def]
         exact Y.mul_mem (Y.mul_mem (Y.mul_mem hy₁ hy₂) (Y.inv_mem hy₁)) (Y.inv_mem hy₂)

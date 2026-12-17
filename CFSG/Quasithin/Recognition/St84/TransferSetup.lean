@@ -172,7 +172,7 @@ theorem f112sa_core_free_of_hyp111R {L1 L2 S : Subgroup H}
     sup_le (le_sup_left.trans le_sup_left) hBG0
   have hP1N : f112P1 L1 L2 S ≤ Subgroup.normalizer (C : Set H) := hP1G0.trans hG0N
   have hCharC : CharTwo C := A4.charTwo_of_normal hCP1 hP1N (f112_charTwo_P1_of_hyp111R hR)
-  have hSub : IsSubnormal C (L1 ⊔ L2 ⊔ S) := A4.subnormal_of_normal hCG0 hCN
+  have hSub : IsSubnormal C (L1 ⊔ L2 ⊔ S) := A3.subnormal_of_normal hCG0 hCN
   have hO2 : pCoreOf 2 C ≤ pCoreOf 2 (L1 ⊔ L2 ⊔ S) :=
     A4.pCoreOf_le_of_subnormal 2 hSub
   have hO2bot : pCoreOf 2 C = ⊥ := by

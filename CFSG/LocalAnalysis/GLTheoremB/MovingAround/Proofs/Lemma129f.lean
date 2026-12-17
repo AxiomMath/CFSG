@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma129e
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma129d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -26,8 +28,8 @@ theorem A0_inf_F_ne_bot (h : Cex127 G m p B M E A N D) (hs : Setup2 M A N p S F 
   have : Fact p.Prime := ⟨hp⟩
   have hFA := hs.F_le_A
   have hA0el : IsElemAbelian p (E ⊓ A) := (A_el h).mono inf_le_right
-  have hcard := Lemma129b.card_sup_of_commute_disjoint (H := E ⊓ A) (K := F)
-    (fun x hx y hy => elemAbelian_comm (A_el h) hx.2 (hFA hy)) hbot
+  have hcard := card_sup_eq_mul (A := E ⊓ A) (B := F)
+    (fun x hx y hy => StandardType.a8nr_comm_of_mem (A_el h) hx.2 (hFA hy)) hbot
   have hle : (E ⊓ A) ⊔ F ≤ A := sup_le inf_le_right hFA
   have h1 : Nat.card ↥((E ⊓ A) ⊔ F) ≤ Nat.card A := Subgroup.card_le_of_le hle
   have h2 : Nat.card A ≤ p * Nat.card F := by
@@ -39,7 +41,7 @@ theorem A0_inf_F_ne_bot (h : Cex127 G m p B M E A N D) (hs : Setup2 M A N p S F 
     rw [← hcard]; exact h1.trans h2
   have h4 : Nat.card (E ⊓ A : Subgroup G) ≤ p := Nat.le_of_mul_le_mul_right h3 Nat.card_pos
   have h5 : p ^ 2 ≤ Nat.card (E ⊓ A : Subgroup G) := by
-    rw [card_eq_pow_pRank hp hA0el]
+    rw [Claims1116.card_eq_pow_pRank' hp hA0el]
     exact Nat.pow_le_pow_right hp.pos (two_le_rank_inf h)
   have : p * p ≤ p := by nlinarith
   nlinarith [hp.two_le]

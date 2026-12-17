@@ -48,17 +48,6 @@ private theorem mem_of_pow_two_pow_of_mk'_mem {T : Subgroup K} (hT : IsPGroup 2 
   rw [orderOf_eq_one_iff.mp hone, mul_one]
   exact ht
 
-private theorem card_comap_mk' (S : Subgroup (K ⧸ Z)) :
-    Nat.card (S.comap (QuotientGroup.mk' Z)) = Nat.card Z * Nat.card S := by
-  have h1 := Subgroup.card_mul_index (S.comap (QuotientGroup.mk' Z))
-  rw [Subgroup.index_comap_of_surjective _ (QuotientGroup.mk'_surjective Z)] at h1
-  have h2 := Subgroup.card_mul_index S
-  have h3 := Subgroup.card_eq_card_quotient_mul_card_subgroup Z
-  have hpos : 0 < S.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  apply Nat.eq_of_mul_eq_mul_right hpos
-  rw [h1, h3, ← h2]
-  ring
-
 omit [Finite K] in
 theorem normalizer_eq_comap_of_central_odd (hZ : Z ≤ Subgroup.center K) (hZodd : ¬ 2 ∣ Nat.card Z)
     {T : Subgroup K} (hT : IsPGroup 2 T) :
@@ -132,7 +121,7 @@ theorem card_normalizer_of_central_odd (hZ : Z ≤ Subgroup.center K) (hZodd : �
       Nat.card ↥(Subgroup.normalizer ((T.map (QuotientGroup.mk' Z) : Subgroup (K ⧸ Z)) :
         Set (K ⧸ Z))) := by
   rw [normalizer_eq_comap_of_central_odd Z hZ hZodd hT]
-  exact card_comap_mk' Z _
+  exact sec46_card_comap Z _
 
 omit [Finite K] in
 theorem isSylowTwoOf_map_mk' {T : Subgroup K} (hT : IsSylowTwoOf T ⊤) :
@@ -207,7 +196,7 @@ theorem overgroup_of_central_quotient (hZ : Z ≤ Subgroup.center K) (hZ3 : Nat.
   apply h3
   have hcard : Nat.card (W ⊔ Z : Subgroup K) =
       Nat.card Z * Nat.card (W.map (QuotientGroup.mk' Z)) := by
-    have h := card_comap_mk' Z (W.map (QuotientGroup.mk' Z))
+    have h := sec46_card_comap Z (W.map (QuotientGroup.mk' Z))
     rwa [Subgroup.comap_map_eq, QuotientGroup.ker_mk'] at h
   have hWdvd : Nat.card W ∣ Nat.card (W ⊔ Z : Subgroup K) :=
     Subgroup.card_dvd_of_le le_sup_left

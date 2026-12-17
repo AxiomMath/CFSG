@@ -13,32 +13,6 @@ open scoped Matrix
 
 attribute [-instance] CFSG.Sporadic.Schreier.Tits.titsZMod2CharP
 
-private theorem sixteenC8SpinStabS_isElemAbelianOfRank_of_card {X : Type*} [Group X] [Finite X]
-    (hc : ∀ x y : X, x * y = y * x) (hsq : ∀ x : X, x * x = 1) {n : ℕ}
-    (hcard : Nat.card X = 2 ^ n) :
-    CFSG.Quasithin.IsElemAbelianOfRank 2 n X := by
-  let _ : CommGroup X := { ‹Group X› with mul_comm := hc }
-  have h2 : ∀ x : Additive X, (2 : ℕ) • x = 0 := by
-    intro x
-    have : (2 : ℕ) • Additive.ofMul (Additive.toMul x) = Additive.ofMul (Additive.toMul x ^ 2) := by
-      rw [ofMul_pow]
-    have hx : Additive.ofMul (Additive.toMul x) = x := rfl
-    rw [hx] at this
-    rw [this, pow_two, hsq]
-    rfl
-  let _ : Module (ZMod 2) (Additive X) := AddCommGroup.zmodModule h2
-  have : Finite (Additive X) := inferInstanceAs (Finite X)
-  have : Module.Finite (ZMod 2) (Additive X) := Module.Finite.of_finite
-  let bas := Module.finBasis (ZMod 2) (Additive X)
-  have hd : Module.finrank (ZMod 2) (Additive X) = n := by
-    have h := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := Additive X)
-    have hcard' : Nat.card (Additive X) = 2 ^ n := hcard
-    rw [hcard', Nat.card_zmod] at h
-    exact (Nat.pow_right_injective le_rfl h).symm
-  let e : Additive X ≃ₗ[ZMod 2] (Fin n → ZMod 2) :=
-    bas.equivFun.trans (LinearEquiv.funCongrLeft (ZMod 2) (ZMod 2) (finCongr hd.symm))
-  exact ⟨AddEquiv.toMultiplicativeRight e.toAddEquiv⟩
-
 private theorem sixteenC8SpinStabS_mem_P_iff (p : MulAut SpinW) :
     p ∈ ptCent spinH (Multiplicative.ofAdd (frameE (ZMod 2) 0)) ↔
       ∃ t : (Fin 3 → ZMod 2) × (Fin 3 → ZMod 2) ×

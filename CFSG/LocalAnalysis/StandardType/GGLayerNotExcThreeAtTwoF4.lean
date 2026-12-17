@@ -22,13 +22,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -43,12 +41,10 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwRigid
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialPoly
@@ -58,7 +54,6 @@ import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidNorm
 import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LangFrame
 import CFSG.RankThree.PartOne.KE.SLnShape
 import Certificates.Certificate10
-import Certificates.Certificate10050
 import Certificates.Certificate11
 import Certificates.Certificate12
 import Certificates.Certificate13660
@@ -73,6 +68,11 @@ import Certificates.Certificate7
 import Certificates.Certificate8
 import Certificates.Certificate8117
 import Certificates.Certificate9
+import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -108,28 +108,6 @@ theorem ggCQ_top_subgroup {G : Type*} [Group G] (S : Subgroup G) :
 
 section HalfRoots
 
-
-private theorem ncard_eq_two_mul_ncard_posRoots {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)}
-    (hΨ : IsRootComponent Ψ) (hfin : Ψ.Finite) : Ψ.ncard = 2 * (posRoots Ψ).ncard := by
-  classical
-  have hu : Ψ = posRoots Ψ ∪ negRoots Ψ := by
-    ext α
-    exact ⟨fun hα => (mem_posRoots_or_mem_negRoots hΨ hα).elim Or.inl Or.inr,
-      fun h => h.elim (fun h => h.1) fun h => ((mem_negRoots_iff hΨ).1 h).1⟩
-  have hdisj : Disjoint (posRoots Ψ) (negRoots Ψ) :=
-    Set.disjoint_left.2 fun α h1 h2 => not_mem_negRoots_of_mem_posRoots h1 h2
-  have himg : negRoots Ψ = (fun α : Fin τ.rank → ℤ => -α) '' posRoots Ψ := by
-    ext α
-    refine ⟨fun h => ⟨-α, h, by simp⟩, ?_⟩
-    rintro ⟨β, hβ, rfl⟩
-    change -(-β) ∈ posRoots Ψ
-    rw [neg_neg]
-    exact hβ
-  have hfp : (posRoots Ψ).Finite := hfin.subset fun α hα => hα.1
-  have hfn : (negRoots Ψ).Finite := by rw [himg]; exact hfp.image _
-  conv_lhs => rw [hu]
-  rw [Set.ncard_union_eq hdisj hfp hfn, himg, Set.ncard_image_of_injective _ neg_injective]
-  ring
 
 end HalfRoots
 
@@ -254,7 +232,7 @@ theorem bc3Class_ggCQ_F4_two {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
     have hΨ := isRootComponent_componentRoots (χ := rootCharHom a) i
     have hfinΨ : (componentRoots (rootCharHom a) i).Finite :=
       (finite_setOf_isRoot Tag.F4).subset fun β hβ => hΨ.isRoot β hβ
-    have := ncard_eq_two_mul_ncard_posRoots hΨ hfinΨ
+    have := LangRat.ncard_eq_two_mul_posRoots hΨ hfinΨ
     omega
   obtain ⟨u, hu, hCQ⟩ := exists_odd_ggCQ_componentRootSpan i (Nat.succ_le_of_lt hs0) hcardσ
   have hRf : f.range = rationalComponent S.ρ S.Γ (rootCharHom a) i :=

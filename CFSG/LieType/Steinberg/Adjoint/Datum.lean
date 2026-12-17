@@ -5,6 +5,7 @@ public import CFSG.LieType.Steinberg.PartBHalfSpace
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
+import CFSG.Shared.Blueprint.Chevalley_2
 
 public noncomputable section
 
@@ -42,27 +43,7 @@ theorem roots_eq_setOf_isRoot (hA : TauCeti.IsFiniteType τ.cartan) :
         rfl
       · exact absurd hj (Set.notMem_empty j)
 
-theorem weylAction_simple_eq_reflect (hA : TauCeti.IsFiniteType τ.cartan) (i : Fin τ.rank)
-    (γ : Fin τ.rank → ℤ) :
-    weylAction hA ((coxeterMatrix hA).toCoxeterSystem.simple i) γ = reflect τ i γ := by
-  rw [weylAction_simple, reflection_apply]
-  rfl
-
 end Roots
-
-theorem eq_single_or_neg_of_support {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) {i : Fin τ.rank}
-    (h : ∀ k, k ≠ i → γ k = 0) : γ = Pi.single i 1 ∨ γ = -Pi.single i 1 := by
-  have e : γ = γ i • Pi.single i 1 := by
-    ext k
-    by_cases hk : k = i
-    · subst hk
-      simp
-    · simp [h k hk, Pi.single_eq_of_ne hk]
-  rcases hγ.eq_one_or_neg_one_of_eq_smul e with h1 | h1
-  · left
-    rw [e, h1, one_smul]
-  · right
-    rw [e, h1, neg_one_smul]
 
 theorem eq_one_of_isRoot_nsmul {γ : Fin τ.rank → ℤ} {n : ℕ} (h : IsRoot τ (n • γ)) : n = 1 := by
   have e : (n • γ : Fin τ.rank → ℤ) = (n : ℤ) • γ := (Nat.cast_smul_eq_nsmul ℤ n γ).symm
@@ -152,7 +133,7 @@ theorem adjDatum_isCTGroupDatum :
   n_mem i := weylElement_mem_rankOne i
   conj_mem i γ hγ x hx := by
     change _ ∈ rootGroup F K _
-    rw [weylAction_simple_eq_reflect (isFiniteType_cartan τ)]
+    rw [Minuscule.weylAction_simple_apply (isFiniteType_cartan τ)]
     exact weylElement_conj_mem i (mem_adjDatum_roots.1 hγ) hx
   braid i j := weylElement_braid (isFiniteType_cartan τ) i j
   H_le i := torus_le_rankOne i
@@ -171,7 +152,7 @@ theorem adjDatum_isCTGroupDatum :
     rw [e]
     exact mul_mem (Subgroup.mem_sup_right ⟨t, rfl⟩) (Subgroup.mem_sup_left ⟨_, rfl⟩)
   le_rankOne i γ hγ hsupp := by
-    rcases eq_single_or_neg_of_support (mem_adjDatum_roots.1 hγ) hsupp with rfl | rfl
+    rcases Minuscule.eq_single_of_support (mem_adjDatum_roots.1 hγ) hsupp with rfl | rfl
     · exact le_sup_left
     · exact le_sup_right
   iSup_eq_top := by

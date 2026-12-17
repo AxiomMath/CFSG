@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.E2TwoProofDefs
 public import CFSG.Quasithin.EmptyFaithful.A38c8J4
 public import CFSG.Sporadic.J4.QT2LocZMain
 public import CFSG.Sporadic.J4.QT2LocCntMain
+import CFSG.Shared.Sporadic.J4_3
 
 public section
 
@@ -15,25 +16,12 @@ open CFSG.QuasithinUnique CFSG.Sporadic.J4 CFSG.Sporadic.J4.QT CFSG.Sporadic.J4.
 
 namespace J4Two
 
-theorem P0_le_centralizer :
-    P0 ≤ Subgroup.centralizer ({eta uJ 11 1131} : Set J) := by
-  have hZ := Zc_eq j4Facts.mat j4Facts 1 (by norm_num)
-  have hmem : eta uJ 11 1131 ∈ Zc 1 := by
-    rw [hZ]
-    have hm : ucsMasks.getD 1 [] = [0, 1131] := rfl
-    exact ⟨1131, by rw [hm]; simp, rfl⟩
-  intro x hx
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  have h := hmem.2 x hx
-  have h1 : eta uJ 11 1131 * x * (eta uJ 11 1131)⁻¹ * x⁻¹ = 1 := h
-  exact (mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp h1)).symm
-
 theorem exists_two_max_P0 :
     ∃ M₁ M₂ : Subgroup J, IsCoatom M₁ ∧ IsCoatom M₂ ∧ M₁ ≠ M₂ ∧ P0 ≤ M₁ ∧ P0 ≤ M₂ := by
   have hCne : Subgroup.centralizer ({eta uJ 11 1131} : Set J) ≠ ⊤ := by
     intro h
     have hc := card_centralizer_eta_1131
-    rw [h, Subgroup.card_top, card_J j4Facts] at hc
+    rw [h, Subgroup.card_top, J4Facts.cardJ j4Facts] at hc
     norm_num at hc
   obtain ⟨M₂, hM₂, hCM⟩ := (eq_top_or_exists_le_coatom _).resolve_left hCne
   obtain ⟨g, hg, hgH⟩ := centralizer_z0_not_le_Hj
@@ -41,7 +29,7 @@ theorem exists_two_max_P0 :
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact hg
   have hP0 : P0 ≤ M₂ := le_trans P0_le_centralizer hCM
-  refine ⟨Hj, M₂, isCoatom_Hj j4Facts, hM₂, ?_, P0_le_Hj, hP0⟩
+  refine ⟨Hj, M₂, J4Facts.coatom j4Facts, hM₂, ?_, P0_le_Hj, hP0⟩
   intro h
   exact hgH (h ▸ hCM hgC)
 
@@ -103,7 +91,7 @@ theorem P0_sylow :
   have hc := card_P0 j4Facts.mat j4Facts
   refine ⟨IsPGroup.of_card hc, ?_⟩
   have h := Subgroup.card_mul_index P0
-  rw [hc, card_J j4Facts] at h
+  rw [hc, J4Facts.cardJ j4Facts] at h
   intro h2
   obtain ⟨k, hk⟩ := h2
   rw [hk] at h

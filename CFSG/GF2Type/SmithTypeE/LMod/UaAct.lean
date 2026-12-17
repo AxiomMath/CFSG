@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GF2Type.SmithTypeE.LMod.UaRank
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -19,12 +21,6 @@ theorem applyCols_aux_succ (f : ℕ → ℕ → ℕ) (s n : ℕ) :
     (List.range (n + 1)).foldl f s = f ((List.range n).foldl f s) n := by
   rw [List.range_succ, List.foldl_append]
   rfl
-
-theorem applyCols_aux_cancel (x y w : ℕ) : (x ^^^ w) ^^^ (y ^^^ w) = x ^^^ y := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_xor]
-  cases x.testBit i <;> cases y.testBit i <;> cases w.testBit i <;> rfl
 
 theorem applyCols_aux_zero (cols : Array ℕ) (n : ℕ) :
     (List.range n).foldl (fun acc m => if (0 : ℕ).testBit m then acc ^^^ cols[m]! else acc) 0 = 0 := by
@@ -97,10 +93,6 @@ theorem applyCols_pow {cols : Array ℕ} {m : ℕ} (hm : m < cols.size) :
     applyCols cols (2 ^ m) = cols[m]! := by
   unfold applyCols
   rw [applyCols_aux_pow cols m cols.size, ite_eq_left hm]
-
-theorem applyCols_zero (cols : Array ℕ) : applyCols cols 0 = 0 := by
-  unfold applyCols
-  exact applyCols_aux_zero cols cols.size
 
 theorem applyCols_congr {cols cols' : Array ℕ} (hs : cols.size = 9) (hs' : cols'.size = 9)
     (h : ∀ m < 9, applyCols cols (2 ^ m) = applyCols cols' (2 ^ m)) (a : ℕ) :
@@ -176,9 +168,6 @@ theorem colsOf_lt {π : Equiv.Perm (Fin 1953)} (hπ : IsTvAut π) (hW : ⇑π ''
   obtain ⟨k, hk, he⟩ := colsOf_point hπ hW hj
   rw [← he]
   exact (uaFacts.uco_parts k hk).2
-
-theorem two_pow_lt_512 {m : ℕ} (hm : m < 9) : 2 ^ m < 512 := by
-  interval_cases m <;> norm_num
 
 theorem act_one (a : ℕ) (ha : a < 512) : applyCols (colsOf 1) a = a := by
   have hW1 : ⇑(1 : Equiv.Perm (Fin 1953)) '' wPlane 0 = wPlane 0 := by simp

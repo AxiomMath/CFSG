@@ -4,6 +4,8 @@ public import CFSG.Certificates.Kernel.S63K.EnumSound
 public import Certificates.Data.Kernel.D4QK.Defs
 public import CFSG.Quasithin.Background.Harris.R1.D4ModelCheck
 public import CFSG.Monster.B.Co2.PermArr
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import CFSG.Shared.Certificates.Kernel.S63K.Pack
 
 public section
 
@@ -16,21 +18,7 @@ open CFSG.Sporadic.SmallF2.Native CFSG.Monster.B.Co2.Native
 open CFSG.Quasithin.Background.Harris.R1.D4Vert
 open CFSG.KC.Co1B (mulWK)
 
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem notB_eq (b : Bool) : notB b = !b := by cases b <;> rfl
-
-theorem bAnd_eq' (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
-theorem bIf_eq' (c t e : Bool) : Bool.rec (motive := fun _ => Bool) e t c = (if c then t else e) := by
-  cases c <;> rfl
-
-theorem nIf_eq' (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = (if c then t else e) := by
-  cases c <;> rfl
 
 theorem anyK_iff {n : Nat} {f : Nat → Bool} : anyK n f = true ↔ ∃ j < n, f j = true := by
   induction n with
@@ -52,15 +40,8 @@ theorem anyK_iff {n : Nat} {f : Nat → Bool} : anyK n f = true ↔ ∃ j < n, f
           exact absurd h Bool.false_ne_true
     · exact ⟨fun _ => ⟨n, Nat.lt_succ_self n, hf⟩, fun _ => rfl⟩
 
-theorem allN_iff' {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ i < n, f i = true :=
-  CFSG.KS.SporSch.M24.MatL.allN_iff
-
 theorem mulWK_eq (A B : Nat) : mulR (unpackR 24 A) (unpackR 24 B) = unpackR 24 (mulWK A B) :=
   mulR_unpackR A B
-
-theorem beq_eqM (A B : Nat) : (unpackR 24 A == unpackR 24 B) = eqM A B := by
-  rw [beq_unpackR]
-  rfl
 
 theorem oneR_eqK (hone : oneK = idP) : oneR = unpackR 24 oneK := by
   rw [hone]
@@ -151,7 +132,7 @@ theorem relValR_eq (hone : oneK = idP) (F FI : Nat → Nat) (r : List (Fin 14 ×
     rw [List.foldr_cons, ih]
     change _ = unpackR 24 (strictN (relValK F FI r) fun x =>
       mulWK (Bool.rec (motive := fun _ => Nat) (FI a.val) (F a.val) b) x)
-    rw [strictN_eq']
+    rw [KS.QMdlK.strictN_q]
     cases b
     · simp only [Bool.false_eq_true, ite_false]
       rw [ofFn_get FI a.isLt, mulWK_eq]
@@ -167,7 +148,7 @@ theorem relsOK_eq (hone : oneK = idP) (F FI : Nat → Nat) (rels : List (List (F
     unfold relsOK at ih ⊢
     rw [List.all_cons, ih, relValR_eq hone, oneR_eqK hone, beq_eqM]
     change _ = Bool.rec (motive := fun _ => Bool) false (relsK F FI rs) (eqM (relValK F FI r) oneK)
-    rw [bAnd_eq']
+    rw [C690.gcBA]
 
 section Checks
 
@@ -179,7 +160,7 @@ theorem pr1_eq (hone : oneK = idP) (hz : zA = unpackR 24 ZE)
     pr1 (unpackR 24 X) = pr1K Z qR1 X := by
   unfold pr1 pr1K
   rw [invPow_eqK hone, oneR_eqK hone, phiArr_eq hone hz hZ h7, phiArr_eq hone hz hZ h7,
-    relsOK_eq hone, mulWK_eq, beq_eqM, strictB_eq', bAnd_eq', bIf_eq']
+    relsOK_eq hone, mulWK_eq, beq_eqM, C690.gcSB, C690.gcBA, KS.ON.bIfE]
   cases eqM (mulWK X X) oneK <;> rfl
 
 theorem pr2_eq (hone : oneK = idP) (hz : zA = unpackR 24 ZE)
@@ -188,7 +169,7 @@ theorem pr2_eq (hone : oneK = idP) (hz : zA = unpackR 24 ZE)
     pr2 (unpackR 24 Y) = pr2K Z qR2 Y := by
   unfold pr2 pr2K
   rw [invPow_eqK hone, oneR_eqK hone, phiArr_eq hone hz hZ h7, phiArr_eq hone hz hZ h7,
-    relsOK_eq hone, strictB_eq']
+    relsOK_eq hone, C690.gcSB]
 
 theorem any_elG (P : Nat → Nat) (N : Nat) (f : Array ℕ → Bool) :
     (ElG P N).any f = anyK N fun j => f (unpackR 24 (P j)) := by
@@ -207,7 +188,7 @@ theorem any_elG (P : Nat → Nat) (N : Nat) (f : Array ℕ → Bool) :
 
 theorem all_elG (P : Nat → Nat) (N : Nat) (f : Array ℕ → Bool) :
     (ElG P N).all f = allN N fun j => f (unpackR 24 (P j)) := by
-  rw [Bool.eq_iff_iff, Array.all_eq_true, allN_iff']
+  rw [Bool.eq_iff_iff, Array.all_eq_true, CFSG.KS.SporSch.M24.MatL.allN_iff]
   constructor
   · intro h i hi
     have hi' : i < (ElG P N).size := by simpa [ElG] using hi
@@ -227,7 +208,7 @@ theorem pairOK_eq (hone : oneK = idP) (hz : zA = unpackR 24 ZE)
       pairOKK Z qR12 PK nk Y1 Y2 X Y := by
   unfold CFSG.Quasithin.Background.Harris.R1.D4Vert.pairOK pairOKK
   rw [invPow_eqK hone, invPow_eqK hone, phiArr_eq hone hz hZ h7, phiArr_eq hone hz hZ h7,
-    relsOK_eq hone, strictB_eq', strictB_eq', any_elG, hy1, hy2, bIf_eq']
+    relsOK_eq hone, C690.gcSB, C690.gcSB, any_elG, hy1, hy2, KS.ON.bIfE]
   have e : (anyK nk fun j => (mulR (unpackR 24 X) (unpackR 24 (PK j)) ==
         mulR (unpackR 24 (PK j)) (unpackR 24 Y1) &&
       mulR (unpackR 24 Y) (unpackR 24 (PK j)) == mulR (unpackR 24 (PK j)) (unpackR 24 Y2))) =
@@ -235,7 +216,7 @@ theorem pairOK_eq (hone : oneK = idP) (hz : zA = unpackR 24 ZE)
         Bool.rec (motive := fun _ => Bool) false (eqM (mulWK Y K) (mulWK K Y2))
           (eqM (mulWK X K) (mulWK K Y1)) := by
     refine congrArg (anyK nk) (funext fun j => ?_)
-    rw [strictB_eq', bAnd_eq', mulWK_eq, mulWK_eq, mulWK_eq, mulWK_eq, beq_eqM, beq_eqM]
+    rw [C690.gcSB, C690.gcBA, mulWK_eq, mulWK_eq, mulWK_eq, mulWK_eq, beq_eqM, beq_eqM]
   rw [e]
   cases relsK (phK Z X Y) (phK Z (ipL X 64 X oneK) (ipL Y 64 Y oneK)) qR12 <;> rfl
 
@@ -247,7 +228,7 @@ theorem testBit_maskL (c : Nat → Bool) :
   | n + 1, s, j => by
     change (strictN (Bool.rec (motive := fun _ => Nat) s
       (Nat.lor s (Nat.shiftLeft 1 n)) (c n)) (maskL c n)).testBit j = _
-    rw [strictN_eq', testBit_maskL c n _ j]
+    rw [KS.QMdlK.strictN_q, testBit_maskL c n _ j]
     cases hc : c n
     · change (s.testBit j || (decide (j < n) && c j)) = _
       by_cases hj : j = n
@@ -280,21 +261,21 @@ theorem pairCheck_eq (hone : oneK = idP) (hz : zA = unpackR 24 ZE)
   have key : ∀ i < N, ∀ j < N, (maskK Z qR2 P N).testBit j = pr2K Z qR2 (P j) := by
     intro i _ j hj
     unfold maskK
-    rw [testBit_maskL, strictB_eq']
+    rw [testBit_maskL, C690.gcSB]
     simp [hj]
   unfold pairCheck pairCheckK
-  rw [strictB_eq', Bool.eq_iff_iff, Array.all_eq_true_iff_forall_mem, allN_iff']
+  rw [C690.gcSB, Bool.eq_iff_iff, Array.all_eq_true_iff_forall_mem, CFSG.KS.SporSch.M24.MatL.allN_iff]
   constructor
   · intro h i hi
-    rw [strictB_eq', bIf_eq']
+    rw [C690.gcSB, KS.ON.bIfE]
     split
     · rename_i h1
-      rw [allN_iff']
+      rw [CFSG.KS.SporSch.M24.MatL.allN_iff]
       intro j hj
-      rw [bIf_eq', bitK_eq, key i hi j hj]
+      rw [KS.ON.bIfE, bitK_eq, key i hi j hj]
       split
       · rename_i h2
-        rw [strictB_eq', ← pairOK_eq hone hz hZ h7 hy1 hy2]
+        rw [C690.gcSB, ← pairOK_eq hone hz hZ h7 hy1 hy2]
         have hm : unpackR 24 (P i) ∈ (ElG P N).filter pr1 := by
           rw [Array.mem_filter, pr1_eq hone hz hZ h7]
           exact ⟨Array.mem_ofFn.2 ⟨⟨i, hi⟩, rfl⟩, h1⟩
@@ -317,9 +298,9 @@ theorem pairCheck_eq (hone : oneK = idP) (hz : zA = unpackR 24 ZE)
     obtain ⟨⟨j, hj⟩, rfl⟩ := Array.mem_ofFn.1 hy
     rw [pr2_eq hone hz hZ h7] at h2
     have hi' := h i hi
-    rw [strictB_eq', bIf_eq', ite_eq_left h1, allN_iff'] at hi'
+    rw [C690.gcSB, KS.ON.bIfE, ite_eq_left h1, CFSG.KS.SporSch.M24.MatL.allN_iff] at hi'
     have hj' := hi' j hj
-    rw [bIf_eq', bitK_eq, key i hi j hj, ite_eq_left h2, strictB_eq'] at hj'
+    rw [KS.ON.bIfE, bitK_eq, key i hi j hj, ite_eq_left h2, C690.gcSB] at hj'
     change CFSG.Quasithin.Background.Harris.R1.D4Vert.pairOK (ElG PK nk) (unpackR 24 (P i))
       (unpackR 24 (P j)) = true
     rw [pairOK_eq hone hz hZ h7 hy1 hy2]
@@ -328,32 +309,32 @@ theorem pairCheck_eq (hone : oneK = idP) (hz : zA = unpackR 24 ZE)
 theorem invOKT_eq (hone : oneK = idP) (P : Nat → Nat) (N : Nat) :
     invOKT (ElG P N) = invTK P N := by
   unfold invOKT invTK
-  rw [Bool.eq_iff_iff, CFSG.Monster.B.Co2.allLt_iff, allN_iff']
+  rw [Bool.eq_iff_iff, CFSG.Monster.B.Co2.allLt_iff, CFSG.KS.SporSch.M24.MatL.allN_iff]
   have hs : (ElG P N).size = N := by simp [ElG]
   rw [hs]
   refine forall_congr' fun i => imp_congr_right fun hi => ?_
   rw [elG_get hi, invPow_eqK hone, validR_unpackR, Bool.true_and, mulWK_eq, oneR_eqK hone,
-    beq_eqM, strictB_eq']
+    beq_eqM, C690.gcSB]
 
 theorem commCheck_eq (hz : zA = unpackR 24 ZE) (P : Nat → Nat) (N : Nat) :
     commCheck (ElG P N) = commK ZE P N := by
   unfold commCheck commK
-  rw [Bool.eq_iff_iff, CFSG.Monster.B.Co2.allLt_iff, allN_iff']
+  rw [Bool.eq_iff_iff, CFSG.Monster.B.Co2.allLt_iff, CFSG.KS.SporSch.M24.MatL.allN_iff]
   have hs : (ElG P N).size = N := by simp [ElG]
   rw [hs]
   refine forall_congr' fun i => imp_congr_right fun hi => ?_
-  rw [elG_get hi, hz, mulWK_eq, mulWK_eq, beq_eqM, strictB_eq']
+  rw [elG_get hi, hz, mulWK_eq, mulWK_eq, beq_eqM, C690.gcSB]
 
 theorem cubeCheck_eq (hone : oneK = idP) {S SI : Nat} (hs0 : s0A = unpackR 24 S)
     (hs0i : s0iA = unpackR 24 SI) (P : Nat → Nat) (N : Nat) :
     cubeCheck (ElG P N) = cubeK S SI P N := by
   unfold cubeCheck cubeK
-  rw [Bool.eq_iff_iff, CFSG.Monster.B.Co2.allLt_iff, allN_iff']
+  rw [Bool.eq_iff_iff, CFSG.Monster.B.Co2.allLt_iff, CFSG.KS.SporSch.M24.MatL.allN_iff]
   have hs : (ElG P N).size = N := by simp [ElG]
   rw [hs]
   refine forall_congr' fun i => imp_congr_right fun hi => ?_
   rw [elG_get hi, hs0, hs0i, mulWK_eq, mulWK_eq, oneR_eqK hone, beq_eqM, beq_eqM, beq_eqM,
-    beq_eqM, strictB_eq', bIf_eq', bIf_eq', bIf_eq']
+    beq_eqM, C690.gcSB, KS.ON.bIfE, KS.ON.bIfE, KS.ON.bIfE]
   cases eqM (mulWK (mulWK (P i) (P i)) (P i)) oneK <;> cases eqM (P i) oneK <;>
     cases eqM (P i) S <;> cases eqM (P i) SI <;> rfl
 
@@ -367,19 +348,19 @@ theorem commAll_eq (G : Nat → Nat) (ng X : Nat) :
   rw [all_ofFn]
   unfold commAllK
   refine congrArg (allN ng) (funext fun l => ?_)
-  rw [mulWK_eq, mulWK_eq, beq_eqM, strictB_eq']
+  rw [mulWK_eq, mulWK_eq, beq_eqM, C690.gcSB]
 
 theorem centerCheck_eq (hone : oneK = idP) {G : Nat → Nat} {Z0 X0 : Nat}
     (hq : qGensA = Array.ofFn (n := 14) fun l => unpackR 24 (G l.val))
     (hz0 : z0R = unpackR 24 Z0) (hx0 : x0A = unpackR 24 X0) (P : Nat → Nat) (N : Nat) :
     centerCheck (ElG P N) = centerK G 14 Z0 X0 (mulWK Z0 X0) P N := by
   unfold centerCheck centerK
-  rw [Bool.eq_iff_iff, CFSG.Monster.B.Co2.allLt_iff, allN_iff']
+  rw [Bool.eq_iff_iff, CFSG.Monster.B.Co2.allLt_iff, CFSG.KS.SporSch.M24.MatL.allN_iff]
   have hs : (ElG P N).size = N := by simp [ElG]
   rw [hs]
   refine forall_congr' fun i => imp_congr_right fun hi => ?_
   rw [elG_get hi, hq, commAll_eq, hz0, hx0, mulWK_eq, oneR_eqK hone, beq_eqM, beq_eqM, beq_eqM,
-    beq_eqM, strictB_eq', bIf_eq', bIf_eq', bIf_eq', bIf_eq']
+    beq_eqM, C690.gcSB, KS.ON.bIfE, KS.ON.bIfE, KS.ON.bIfE, KS.ON.bIfE]
   cases commAllK G 14 (P i) <;> cases eqM (P i) oneK <;> cases eqM (P i) Z0 <;>
     cases eqM (P i) X0 <;> cases eqM (P i) (mulWK Z0 X0) <;> rfl
 
@@ -387,11 +368,11 @@ theorem kcCheck_eq (hone : oneK = idP) {G : Nat → Nat}
     (hq : qGensA = Array.ofFn (n := 14) fun l => unpackR 24 (G l.val)) (P : Nat → Nat) (N : Nat) :
     kcCheck (ElG P N) = kcK G 14 P N := by
   unfold kcCheck kcK
-  rw [Bool.eq_iff_iff, CFSG.Monster.B.Co2.allLt_iff, allN_iff']
+  rw [Bool.eq_iff_iff, CFSG.Monster.B.Co2.allLt_iff, CFSG.KS.SporSch.M24.MatL.allN_iff]
   have hs : (ElG P N).size = N := by simp [ElG]
   rw [hs]
   refine forall_congr' fun i => imp_congr_right fun hi => ?_
-  rw [elG_get hi, hq, commAll_eq, oneR_eqK hone, beq_eqM, strictB_eq', bIf_eq']
+  rw [elG_get hi, hq, commAll_eq, oneR_eqK hone, beq_eqM, C690.gcSB, KS.ON.bIfE]
   cases commAllK G 14 (P i) <;> cases eqM (P i) oneK <;> rfl
 
 end Checks

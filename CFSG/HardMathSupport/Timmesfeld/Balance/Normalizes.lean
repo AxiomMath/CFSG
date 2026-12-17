@@ -16,11 +16,6 @@ universe u
 
 variable {Y : Type u} [Group Y] [Finite Y] {p : ℕ}
 
-theorem mem_centralizer_layer_of_central_p {X : Type*} [Group X] [Finite X] {L : Subgroup X}
-    (hL : IsComponent L) {a : X} (ha : a ∈ L) (hcen : ∀ w ∈ L, w * a = a * w) :
-    a ∈ Subgroup.centralizer (layer X : Set X) :=
-  CFSG.WholeGroup.mem_centralizer_layer_of_mem_component hL ha hcen
-
 theorem isPGroup_zpowers_of_pow_eq_one (hp : p.Prime) {Z : Type*} [Group Z] {g : Z}
     (hg : g ^ p = 1) : IsPGroup p (Subgroup.zpowers g) := by
   have : Fact p.Prime := ⟨hp⟩
@@ -78,7 +73,7 @@ theorem conjSub_eq_of_mem_gLAPPrimeCoreOf (hH1 : H1Stmt.{u}) (hp : p.Prime) {L :
       calc w * a = a * (a⁻¹ * w) * a := by group
         _ = a * (w * a⁻¹) * a := by rw [h3]
         _ = a * w := by group
-    exact (QuotientGroup.eq_one_iff a).mpr (mem_centralizer_layer_of_central_p hL ha hc)
+    exact (QuotientGroup.eq_one_iff a).mpr (WholeGroup.mem_centralizer_layer_of_mem_component hL ha hc)
   set Lb : Subgroup (Y ⧸ CE) := L.map π with hLb
   have hpLb : p ∣ Nat.card Lb := by
     have hker : (π.subgroupMap L).ker = Subgroup.center L := by
@@ -94,7 +89,7 @@ theorem conjSub_eq_of_mem_gLAPPrimeCoreOf (hH1 : H1Stmt.{u}) (hp : p.Prime) {L :
       · intro h1
         apply Subtype.ext
         exact (QuotientGroup.eq_one_iff a).mpr
-          (mem_centralizer_layer_of_central_p hL ha fun w hw =>
+          (WholeGroup.mem_centralizer_layer_of_mem_component hL ha fun w hw =>
             congrArg Subtype.val (h1 ⟨w, hw⟩))
     have e1 := (QuotientGroup.quotientKerEquivOfSurjective (π.subgroupMap L)
       (π.subgroupMap_surjective L)).toEquiv

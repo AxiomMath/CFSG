@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7.SocFactsBasic
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7.TwoInputs
 public import CFSG.GH74.Generic.S45.LEvSporM12Spec
 public import Certificates.Certificate517103
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -116,12 +117,12 @@ theorem m12Q8Classes_proved :
     obtain ⟨l, hl, R, hR, h'⟩ := SocQ8.exists_conj_ref_of_embed θ hθ hθA hθP hconj hT
     have hR12 : R₁ ≠ R₂ := by
       rintro rfl
-      exact hne (SocQ8.mem_lOrbit_of_ref N θ hθ (hlen R₁ hR₁) (SocQ8.card_eq_eight h₁)
-        (SocQ8.card_eq_eight h₂) hl₁ hl₂ h₁' h₂')
-    rcases SocQ8.eq_or_eq_of_pair (hpair R₁ hR₁) (hpair R₂ hR₂) (hpair R hR) hR12 with h | h
-    · exact Or.inl (SocQ8.mem_lOrbit_of_ref N θ hθ (hlen R₁ hR₁) (SocQ8.card_eq_eight h₁)
-        (SocQ8.card_eq_eight hT) hl₁ hl h₁' (h ▸ h'))
-    · exact Or.inr (SocQ8.mem_lOrbit_of_ref N θ hθ (hlen R₂ hR₂) (SocQ8.card_eq_eight h₂)
-        (SocQ8.card_eq_eight hT) hl₂ hl h₂' (h ▸ h'))
+      exact hne (SocQ8.mem_lOrbit_of_ref N θ hθ (hlen R₁ hR₁) (card_of_quat h₁)
+        (card_of_quat h₂) hl₁ hl₂ h₁' h₂')
+    rcases eq_or_eq_of_pair (hpair R₁ hR₁) (hpair R₂ hR₂) (hpair R hR) hR12 with h | h
+    · exact Or.inl (SocQ8.mem_lOrbit_of_ref N θ hθ (hlen R₁ hR₁) (card_of_quat h₁)
+        (card_of_quat hT) hl₁ hl h₁' (h ▸ h'))
+    · exact Or.inr (SocQ8.mem_lOrbit_of_ref N θ hθ (hlen R₂ hR₂) (card_of_quat h₂)
+        (card_of_quat hT) hl₂ hl h₂' (h ▸ h'))
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7Ident

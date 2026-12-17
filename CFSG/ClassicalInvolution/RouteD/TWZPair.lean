@@ -57,6 +57,9 @@ public import Certificates.Certificate3952
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterL4Model
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterSp4Model
 public import CFSG.ClassicalInvolution.RouteD.TWZLayer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -73,11 +76,6 @@ set_option linter.unusedSectionVars false
 section Aux
 
 variable {X : Type} [Group X]
-
-theorem mulAut_mul_conj_mul_inv (α : MulAut X) (g : X) :
-    α * MulAut.conj g * α⁻¹ = MulAut.conj (α g) := by
-  ext y
-  simp [MulAut.conj_apply]
 
 theorem inv_mul_mem_center_of_conj_eq {a b : X} (h : MulAut.conj a = MulAut.conj b) :
     a⁻¹ * b ∈ Subgroup.center X := by
@@ -105,7 +103,7 @@ theorem mem_normalizer_range_conj {M : Type} [Group M] (ψ : M →* X)
   have key : ∀ g : X, α * MulAut.conj g * α⁻¹ ∈
       ((MulAut.conj : X →* MulAut X).comp ψ).range := by
     intro g
-    rw [mulAut_mul_conj_mul_inv]
+    rw [mul_conj_mul_inv]
     obtain ⟨m, hm⟩ := hψ (α g)
     exact ⟨m, by simp [hm]⟩
   constructor
@@ -115,7 +113,7 @@ theorem mem_normalizer_range_conj {M : Type} [Group M] (ψ : M →* X)
     obtain ⟨m, hm⟩ := hh
     have hm' : MulAut.conj (ψ m) = α * h * α⁻¹ := hm
     have e : h = α⁻¹ * MulAut.conj (ψ m) * α⁻¹⁻¹ := by rw [hm']; group
-    rw [e, mulAut_mul_conj_mul_inv]
+    rw [e, mul_conj_mul_inv]
     obtain ⟨m', hm''⟩ := hψ (α⁻¹ (ψ m))
     exact ⟨m', by simp [hm'']⟩
 
@@ -185,7 +183,7 @@ theorem exists_twinPairOn (hΩ : InClass p f Ω) (hex : ExactMembers Ω)
       calc w * D.hom i m = (D.hom i m * w * (D.hom i m)⁻¹) * D.hom i m := by rw [h1]
         _ = D.hom i m * w := by group
     have : Group.IsPerfect (modelUniv (D.tag i) (D.rank i) p (D.exp i) Fact.out).K := hperfK
-    refine mem_center_of_comm_mem_center fun s => ?_
+    refine CFSG.mem_center_of_forall_commutator_mem_center fun s => ?_
     apply D.ker_le_center i
     rw [MonoidHom.mem_ker, map_commutatorElement]
     exact commutatorElement_eq_one_iff_mul_comm.mpr

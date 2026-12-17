@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81LnTwoCentralizerLift
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1ConstrainedSolv3Rank
 import CFSG.GroupTheory.BaerSuzuki.Helpers
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveOddCore
+import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeDiag
 
 public section
 
@@ -49,7 +50,7 @@ theorem exists_commutator_not_mem_of_not_isSylow {Y P : Subgroup A} (hpar : IsPa
   have hNp : IsPGroup 2 ((T'.map φ).comap φ) :=
     (hT'p.map φ).comap_of_ker_isPGroup φ (by rw [QuotientGroup.ker_mk']; exact CFSG.pCore_isPGroup)
   have hNO : (T'.map φ).comap φ ≤ O :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup (Subgroup.Normal.comap hTn φ) hNp
+    SteinbergCC.le_pCore_of_normal_of_isPGroup (Subgroup.Normal.comap hTn φ) hNp
   have hTO : T ≤ pCoreOf 2 P := fun t ht =>
     CFSG.HardMathSupport.Cooperstein.Proving.mem_pCoreOf_iff.2
       ⟨⟨t, hTP ht⟩, hNO (Subgroup.le_comap_map φ T' (Subgroup.mem_subgroupOf.mpr ht)), rfl⟩
@@ -57,49 +58,9 @@ theorem exists_commutator_not_mem_of_not_isSylow {Y P : Subgroup A} (hpar : IsPa
   refine ⟨(Subgroup.map_subtype_le _).trans hPY, CFSG.pCore_isPGroup.map _, fun h2 => hT.2.2 ?_⟩
   exact h2.trans (Subgroup.index_dvd_of_le fun x hx => hTO hx)
 
-omit [Finite A] in
-theorem centralizes_of_wCent_self {Y : Subgroup A} (hqs : CFSG.Open.IsQuasisimple ↥Y)
-    (hO : pCoreOf 2 Y = ⊥) {β : A} (hW : TenThreeThree.ParabComm.WCent Y β) :
-    ∀ y ∈ Y, β * y = y * β := by
-  have hO' : CFSG.pCore 2 ↥Y = ⊥ := by
-    have h := hO
-    unfold pCoreOf at h
-    exact (Subgroup.map_eq_bot_iff_of_injective _ Y.subtype_injective).mp h
-  have e : ↥Y ⧸ CFSG.pCore 2 ↥Y ≃* ↥Y :=
-    (QuotientGroup.quotientMulEquivOfEq hO').trans QuotientGroup.quotientBot
-  have hQ : CFSG.Open.IsQuasisimple ↥(⊤ : Subgroup (↥Y ⧸ CFSG.pCore 2 ↥Y)) :=
-    CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.topEquiv.trans e) hqs
-  have htop : (⊤ : Subgroup (↥Y ⧸ CFSG.pCore 2 ↥Y)) ≤
-      TenThreeThree.wSup (↥Y ⧸ CFSG.pCore 2 ↥Y) := by
-    unfold TenThreeThree.wSup
-    exact le_iSup₂_of_le (f := fun T _ => T) (⊤ : Subgroup (↥Y ⧸ CFSG.pCore 2 ↥Y))
-      ⟨.refl _, Or.inl ⟨le_rfl, .refl _, hQ⟩⟩ le_rfl
-  intro y hy
-  have h := hW y hy (htop (Subgroup.mem_top _))
-  rw [hO, Subgroup.mem_bot] at h
-  calc β * y = (β * y * β⁻¹ * y⁻¹) * (y * β) := by group
-    _ = y * β := by rw [h, one_mul]
-
 end General
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem orderOf_mk'_eq_three {M : Subgroup G} {b : G} (hbM : b ∈ M) (hb : orderOf b = 3) :
-    orderOf (QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨b, hbM⟩) = 3 := by
-  have hd : orderOf (QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨b, hbM⟩) ∣ 3 :=
-    (orderOf_map_dvd _ _).trans (by rw [Subgroup.orderOf_mk, hb])
-  rcases (Nat.dvd_prime Nat.prime_three).mp hd with h1 | h3
-  · exfalso
-    rw [orderOf_eq_one_iff] at h1
-    obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥M))
-      ⟨_, (QuotientGroup.eq_one_iff _).mp h1⟩
-    have hk' : b ^ 2 ^ k = 1 := by
-      simpa using congrArg (fun x : ↥(CFSG.pCore 2 ↥M) => ((x : ↥M) : G)) hk
-    have h3 := orderOf_dvd_of_pow_eq_one hk'
-    rw [hb] at h3
-    exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
-  · exact h3
 
 omit [Finite G] in
 theorem centralizes_barM_of_commutator_mem {M L : Subgroup G} {b : G} (hbM : b ∈ M)
@@ -153,7 +114,7 @@ theorem agl81TwelveCaseLe_of_cartan (hC : AGL81TenThreeThreeCasesNCfg G)
     rw [pRank_barM_eq Nat.prime_three (by norm_num) M L hLM]
     omega
   by_cases hPY : barM M (H ⊓ L) = barM M L
-  · exact hcen (centralizes_of_wCent_self hqs hO (hPY ▸ hW))
+  · exact hcen (TenThreeThree.ParabComm.centralizes_of_wCent_self hqs hO (hPY ▸ hW))
   rcases hKC _ (barM M L) (barM M (H ⊓ L)) _ hqs hO hcl hpar hPY hsyl
       (exists_commutator_not_mem_of_not_isSylow hpar hsyl) (orderOf_mk'_eq_three hbM hob) hβY
       hβP hW hrk with h1 | ⟨D, hD, hD3⟩ | ⟨hshape, h9⟩
@@ -207,7 +168,7 @@ theorem agl81TwelveCaseLe_of_cartan (hC : AGL81TenThreeThreeCasesNCfg G)
     exact LnTwoLift.mem_normalizer_barM x.2 (hEHL (Subgroup.mem_subgroupOf.mp hx))
   have hrkE : Open.pRank 3 (barM M L ⊔ barM M E) ≤ 3 := by
     have hle : barM M L ⊔ barM M E ≤ barM M M := by
-      rw [LnTwoLift.barM_self_eq_top']
+      rw [AGLEmbeddingD2.McLaughlin.barM_self_eq_top]
       exact le_top
     have h := CFSG.SectionRank.pRank_mono (p := 3) (by norm_num) hle
     rw [pRank_barM_eq Nat.prime_three (by norm_num) M M le_rfl] at h

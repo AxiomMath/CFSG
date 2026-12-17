@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7C79a
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisGL3
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -29,7 +30,7 @@ theorem y7c_gl3_small_central (hE : IsGL3Ext E N) (hW : E ≤ normalizer (W : Se
   have := hNn
   obtain ⟨e⟩ := he
   have : IsSimpleGroup (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2)) :=
-    CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+    ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   have : IsSimpleGroup (↥E ⧸ N.subgroupOf E) := e.isSimpleGroup
   let ρ : ↥E →* MulAut ↥W := W.normalizerMonoidHom.comp (Subgroup.inclusion hW)
   have hρ_apply : ∀ y : ↥E, ρ y = W.normalizerMonoidHom (Subgroup.inclusion hW y) :=

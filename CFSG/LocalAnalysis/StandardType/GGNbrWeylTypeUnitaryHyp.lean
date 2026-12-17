@@ -44,7 +44,7 @@ private theorem ggWTB1_largeEvenLabelAll_weylTypeW_unitaryHyp
 theorem ggNbrTableBWeylTypeNonSplitOn_unitaryHyp :
     GGNbrTableBWeylTypeNonSplitOn GGNbrNonSplitUnitaryHypLabel :=
   fun _ hp _ _ hlab h _ =>
-    nbrC_labelAll_guard (ggWTB1_largeEvenLabelAll_weylTypeW_unitaryHyp hp hlab h)
+    tm_labelAll_guard (ggWTB1_largeEvenLabelAll_weylTypeW_unitaryHyp hp hlab h)
 
 end CFSG.StandardType
 

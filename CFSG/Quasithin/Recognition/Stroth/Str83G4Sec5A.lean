@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Recognition.F112Crit.CoprimeCentralizer
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4Delta
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4Reduction
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4Sec5T
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -19,37 +21,13 @@ open scoped Pointwise
 variable {G : Type} [Group G] [Finite G] {L1 L2 S : Subgroup G} {a : ℕ}
 
 omit [Finite G] in
-private theorem mem_normalizer_conjClosure_of {Z K : Subgroup G} {h : G}
-    (hZ : h ∈ Subgroup.normalizer (Z : Set G)) (hK : h ∈ Subgroup.normalizer (K : Set G)) :
-    h ∈ Subgroup.normalizer (conjClosure Z K : Set G) := by
-  have key : ∀ g : G, g ∈ Subgroup.normalizer (Z : Set G) →
-      g ∈ Subgroup.normalizer (K : Set G) → ∀ n ∈ conjClosure Z K,
-        g * n * g⁻¹ ∈ conjClosure Z K := by
-    intro g hgZ hgK n hn
-    have hle : conjClosure Z K ≤ (conjClosure Z K).comap (MulAut.conj g).toMonoidHom := by
-      refine conjClosure_le fun k hk z hz => ?_
-      rw [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      have e : g * (k * z * k⁻¹) * g⁻¹ =
-          (g * k * g⁻¹) * (g * z * g⁻¹) * (g * k * g⁻¹)⁻¹ := by
-        group
-      rw [e]
-      exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_conjClosure Z K
-        ((Subgroup.mem_normalizer_iff.mp hgK k).mp hk)) _).mp
-          (le_conjClosure Z K ((Subgroup.mem_normalizer_iff.mp hgZ z).mp hz))
-    have h1 := hle hn
-    rwa [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h1
-  refine Subgroup.mem_normalizer_iff.mpr fun n => ⟨key h hZ hK n, fun hn => ?_⟩
-  have h1 := key h⁻¹ (Subgroup.inv_mem _ hZ) (Subgroup.inv_mem _ hK) _ hn
-  rwa [show h⁻¹ * (h * n * h⁻¹) * h⁻¹⁻¹ = n by group] at h1
-
-omit [Finite G] in
 private theorem mem_centralizer_conjClosure_iff {Z K : Subgroup G} {f : G} :
     f ∈ Subgroup.centralizer (conjClosure Z K : Set G) ↔
       ∀ g ∈ K, f ∈ Subgroup.centralizer (CFSG.conjugate Z g : Set G) := by
   constructor
   · intro hf g hg
     refine Subgroup.mem_centralizer_iff.mpr fun y hy => ?_
-    rw [SetLike.mem_coe, CFSG.mem_conjugate_iff] at hy
+    rw [SetLike.mem_coe, ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hy
     have hy' : y ∈ conjClosure Z K := by
       have h := (Subgroup.mem_normalizer_iff.mp (le_normalizer_conjClosure Z K (K.inv_mem hg))
         (g * y * g⁻¹)).mp (le_conjClosure Z K hy)
@@ -59,7 +37,7 @@ private theorem mem_centralizer_conjClosure_iff {Z K : Subgroup G} {f : G} :
     have hle : conjClosure Z K ≤ Subgroup.centralizer ({f} : Set G) := by
       refine conjClosure_le fun k hk z hz => ?_
       have hmem : k * z * k⁻¹ ∈ CFSG.conjugate Z k⁻¹ := by
-        rw [CFSG.mem_conjugate_iff]
+        rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff']
         rwa [show k⁻¹ * (k * z * k⁻¹) * k⁻¹⁻¹ = z by group]
       exact Subgroup.mem_centralizer_singleton_iff.mpr
         (Subgroup.mem_centralizer_iff.mp (hf k⁻¹ (K.inv_mem hk)) _ hmem)
@@ -157,7 +135,7 @@ theorem str83G4_mem_z1_of_mem_x_centralizer
   · have hxM : x ∈ M := Subgroup.mem_inf.mpr ⟨hx, hxN⟩
     rwa [hMZ] at hxM
   exfalso
-  obtain ⟨t, ht, htQ⟩ := IsConcreteLE.not_le_iff_exists.mp hB
+  obtain ⟨t, ht, htQ⟩ := not_le_iff_exists_mem_notMem.mp hB
   have htN : t ∈ N₁ := le_conjClosure _ _ ht
   have hXC : X ≤ Subgroup.centralizer ((Subgroup.zpowers t : Subgroup G) : Set G) := by
     intro y hy
@@ -185,12 +163,12 @@ theorem str83G4_mem_centralizer_r
   set X := str83X L1 L2 S with hXdef
   set N₁ := conjClosure (CFSG.conjugate X d.w) (L1 ⊔ S) with hN₁def
   have hBL1 : bigB L1 L2 S ≤ Subgroup.normalizer ((L1 ⊔ S : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup (bigB_le_normalizer_of_hyp111 hF.1) hBS
+    A1a.le_normalizer_sup (bigB_le_normalizer_of_hyp111 hF.1) hBS
   have hBN : bigB L1 L2 S ≤ Subgroup.normalizer (N₁ : Set G) := by
     rw [d.hBsplit, sup_assoc]
     refine sup_le ((le_sup_right : S ≤ L1 ⊔ S).trans (le_normalizer_conjClosure _ _))
       fun h hh => ?_
-    exact mem_normalizer_conjClosure_of ((str83G4_d1_sup_d2_le_normalizer hfr' d).2.1 hh)
+    exact H13.mem_normalizer_conjClosure_ch62 ((str83G4_d1_sup_d2_le_normalizer hfr' d).2.1 hh)
       (hBL1 (str83G4Data_sup_le_bigB d hh))
   have hS2 : S = (S ⊓ L2) ⊔ Q2 L1 L2 S :=
     eq_sup_pCoreOf_of_bender_right hF.1 hBS (Or.inr (Or.inr ⟨2 * a + 1, by omega, hL2⟩))
@@ -231,7 +209,7 @@ theorem str83G4_mem_centralizer_r
       have hz2 : q⁻¹ * (b₂ * z * b₂⁻¹) * q⁻¹⁻¹ ∈ X :=
         (Subgroup.mem_normalizer_iff.mp (le_normalizer_str83X L1 L2 S hQ2P1) _).mp hz1
       have hyw : d.w⁻¹ * (q⁻¹ * (b₂ * z * b₂⁻¹) * q⁻¹⁻¹) * d.w ∈ CFSG.conjugate X d.w := by
-        rw [CFSG.mem_conjugate_iff]
+        rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff']
         rwa [show d.w * (d.w⁻¹ * (q⁻¹ * (b₂ * z * b₂⁻¹) * q⁻¹⁻¹) * d.w) * d.w⁻¹ =
           q⁻¹ * (b₂ * z * b₂⁻¹) * q⁻¹⁻¹ by group]
       have hyN : b₁ * (d.w⁻¹ * (q⁻¹ * (b₂ * z * b₂⁻¹) * q⁻¹⁻¹) * d.w) * b₁⁻¹ ∈ N₁ :=
@@ -274,7 +252,7 @@ theorem str83G4_commutator_mem_z2_of_mem_oTwoUpper
   have hXR : X ≤ str83R L1 L2 S := le_conjClosure _ _
   have hXwR : Xw ≤ str83R L1 L2 S := by
     intro x hx
-    rw [hXwdef, CFSG.mem_conjugate_iff] at hx
+    rw [hXwdef, ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hx
     have hwP : d.w⁻¹ ∈ P2 L1 L2 S := (P2 L1 L2 S).inv_mem (hL2P d.hwH2)
     have h := (Subgroup.mem_normalizer_iff.mp (le_normalizer_str83R L1 L2 S hwP) _).mp (hXR hx)
     rwa [show d.w⁻¹ * (d.w * x * d.w⁻¹) * d.w⁻¹⁻¹ = x by group] at h
@@ -388,7 +366,7 @@ theorem str83G4_commute_odd_right
   have hL0L : L0 ≤ L2 ⊔ S := oTwoUpper_le _
   have hQ2CZ2 : Q2 L1 L2 S ≤ Subgroup.centralizer (Z2 L1 L2 S : Set G) :=
     SmithC27.pCoreOf_le_centralizer_omegaOneCenterOf (P2 L1 L2 S)
-  have hZ2Q2 : Z2 L1 L2 S ≤ Q2 L1 L2 S := omegaOneCenterOf_le _
+  have hZ2Q2 : Z2 L1 L2 S ≤ Q2 L1 L2 S := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _
   have hZ2comm : ∀ x ∈ Z2 L1 L2 S, ∀ y ∈ Z2 L1 L2 S, x * y = y * x := fun x hx y hy =>
     Subgroup.mem_centralizer_iff.mp (hQ2CZ2 (hZ2Q2 hy)) x hx
   have hNZ2 : ∀ g ∈ P2 L1 L2 S, ∀ z ∈ Z2 L1 L2 S, g * z * g⁻¹ ∈ Z2 L1 L2 S := fun g hg z hz =>
@@ -442,7 +420,7 @@ theorem str83G4_commute_odd_right
       have h := Subgroup.mem_centralizer_iff.mp (hQ2CZ2 hs₀) _ (hκZ2 u hu)
       rw [← h]; group
     have hmem : κ u ∈ CFSG.conjugate (Z1 L1 L2 S) d.w := by
-      rw [CFSG.mem_conjugate_iff, hws,
+      rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff', hws,
         show l₀ * s₀ * κ u * (l₀ * s₀)⁻¹ = l₀ * (s₀ * κ u * s₀⁻¹) * l₀⁻¹ by group, hs]
       exact hz2
     have h := Subgroup.mem_inf.mpr ⟨hκZ1 u hu huQ, hmem⟩
@@ -465,7 +443,7 @@ theorem str83G4_commute_odd_right
     exact bigB_le_normalizer_of_hyp111 hF.1.symm
   have hkN : x * δ⁻¹ ∈ Subgroup.normalizer (L0 : Set G) :=
     CFSG.Quasithin.normalizer_le_normalizer_oTwoUpper (L2 ⊔ S)
-      (F1.le_normalizer_sup hBL2 hBS hkB)
+      (A1a.le_normalizer_sup hBL2 hBS hkB)
   have hch : c * (x * δ⁻¹) = (x * δ⁻¹) * c := hcH _ hkH
   intro g hg hodd
   have hgL0 : g ∈ L0 := mem_oTwoUpper_of_odd hg hodd
@@ -524,9 +502,9 @@ theorem str83G4_mem_z1_of_forall_centralizer
   have hHP : d.D1 ⊔ d.D2 ≤ P1 L1 L2 S :=
     (str83G4Data_sup_le_bigB d).trans (le_sup_right : bigB L1 L2 S ≤ P1 L1 L2 S)
   have hBL1 : bigB L1 L2 S ≤ Subgroup.normalizer ((L1 ⊔ S : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup (bigB_le_normalizer_of_hyp111 hF.1) hBS
+    A1a.le_normalizer_sup (bigB_le_normalizer_of_hyp111 hF.1) hBS
   have hHN₁ : d.D1 ⊔ d.D2 ≤ Subgroup.normalizer (N₁ : Set G) := fun h hh =>
-    mem_normalizer_conjClosure_of ((str83G4_d1_sup_d2_le_normalizer hfr' d).2.1 hh)
+    H13.mem_normalizer_conjClosure_ch62 ((str83G4_d1_sup_d2_le_normalizer hfr' d).2.1 hh)
       (hBL1 (str83G4Data_sup_le_bigB d hh))
   have hHYN : d.D1 ⊔ d.D2 ≤ Subgroup.normalizer (YN : Set G) := fun h hh =>
     A4.mem_normalizer_inf (A4.mem_normalizer_inf (le_normalizer_pCoreOf 2 (P1 L1 L2 S) (hHP hh))
@@ -543,7 +521,7 @@ theorem str83G4_mem_z1_of_forall_centralizer
     (L1 ⊔ S).mul_mem ((L1 ⊔ S).mul_mem hg (hXwL hz)) ((L1 ⊔ S).inv_mem hg)
   have hZ1YN : Z1 L1 L2 S ≤ YN := by
     intro z hz
-    refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_inf.mpr ⟨omegaOneCenterOf_le _ hz,
+    refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_inf.mpr ⟨RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ hz,
       Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩, Subgroup.mem_centralizer_iff.mpr
         fun n hn => (Subgroup.mem_centralizer_iff.mp (hLZ1 (hN₁L hn)) z hz).symm⟩
     exact (Subgroup.mem_centralizer_iff.mp (Q1_le_centralizer_Z1 L1 L2 S

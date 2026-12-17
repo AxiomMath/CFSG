@@ -12,25 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF84.S4
 open CFSG CFSG.RankThree.PartTwo.Sec21 CFSG.RankThree.PartTwo.Sec21.FF84
 open CFSG.HallHigman
 
-theorem pSolv3_of_coprime {X : Type} [Group X] [Finite X] (h : Nat.Coprime 3 (Nat.card X)) :
-    IsPSolvable 3 X := by
-  intro H _ T _ _
-  right
-  refine Nat.Coprime.coprime_dvd_right ?_ h
-  exact (T.index_dvd_card).trans (Subgroup.card_subgroup_dvd_card H)
-
-theorem pSolv3_of_pGroup {X : Type} [Group X] [Finite X] (h : IsPGroup 3 X) :
-    IsPSolvable 3 X := by
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 h
-  refine CFSG.GroupTheory.FT63ChII.isPSolvable_of_isPiSeparable ?_
-  intro H _ T _ _
-  left
-  intro q hq
-  have h1 : q.val ∣ 3 ^ n := hn ▸ hq.trans ((T.index_dvd_card).trans
-    (Subgroup.card_subgroup_dvd_card H))
-  have := (Nat.prime_dvd_prime_iff_eq q.2 Nat.prime_three).1 (q.2.dvd_of_dvd_pow h1)
-  exact this
-
 theorem pSolv3_quotient {X : Type} [Group X] [Finite X] (h : IsPSolvable 3 X) (N : Subgroup X)
     [N.Normal] : IsPSolvable 3 (X ⧸ N) :=
   CFSG.GroupTheory.FT63ChII.isPSolvable_of_isPiSeparable

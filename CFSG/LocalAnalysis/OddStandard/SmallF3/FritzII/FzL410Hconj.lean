@@ -18,11 +18,6 @@ private lemma fz410hc_L_le_H {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau :
   rw [invCent, Subgroup.mem_centralizer_singleton_iff]
   exact Subgroup.mem_centralizer_iff.mp h.hyp.mem_centralizer l hl
 
-private lemma fz410hc_P_le_H {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
-    (h : Ctx t L S x₁ x₂ lam rho tau) : twoCore t ≤ invCent t := by
-  rw [← h.hyp.centralizer_eq]
-  exact inf_le_right
-
 private lemma fz410hc_P_comm_L {t : G} {L : Subgroup G} (h : Hyp G t L)
     {p l : G} (hp : p ∈ twoCore t) (hl : l ∈ L) : p * l = l * p := by
   have hp' : p ∈ Subgroup.centralizer (L : Set G) := by
@@ -36,7 +31,7 @@ theorem fz410_comm_le_L {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
     (h : Ctx t L S x₁ x₂ lam rho tau) (hK : Nat.card (twoCore t) = 2) :
     ∀ a ∈ invCent t, ∀ b ∈ invCent t, a * b * a⁻¹ * b⁻¹ ∈ L := by
   have hLle : L ≤ invCent t := fz410hc_L_le_H h
-  have hPle : twoCore t ≤ invCent t := fz410hc_P_le_H h
+  have hPle : twoCore t ≤ invCent t := fzb_twoCore_le_invCent h
   have hFle : twoCore t ⊔ L ≤ invCent t := sup_le hPle hLle
   have hmul := Subgroup.relIndex_mul_relIndex (H := L) (K := twoCore t ⊔ L)
     (L := invCent t) le_sup_right hFle
@@ -90,7 +85,7 @@ include D
 theorem Hconj (e : G) (he : e ∈ E) :
     ∃ h ∈ invCent t, h * (t * s) * h⁻¹ = e * (t * s) := by
   have hLle : L ≤ invCent t := fz410hc_L_le_H D.ctx
-  have hPle : twoCore t ≤ invCent t := fz410hc_P_le_H D.ctx
+  have hPle : twoCore t ≤ invCent t := fzb_twoCore_le_invCent D.ctx
   have heL : e ∈ L := by
     have h1 : e ∈ baseGrp x₁ x₂ := by rw [← D.hE]; exact he
     exact fz410_E_le_L D.ctx h1

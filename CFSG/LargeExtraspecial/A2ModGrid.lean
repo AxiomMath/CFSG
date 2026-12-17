@@ -39,6 +39,9 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -50,25 +53,9 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
 namespace Grid
 
-theorem add_self (x : V) : x + x = 0 := by
-  rw [← two_smul (ZMod 2) x, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
 theorem eq_iff_add_eq_zero {x y : V} : x = y ↔ x + y = 0 := by
-  refine ⟨fun h => h ▸ add_self x, fun h => ?_⟩
+  refine ⟨fun h => h ▸ f2_add_self x, fun h => ?_⟩
   linear_combination (norm := (match_scalars <;> decide)) (1 : ZMod 2) • h
-
-theorem mem_span_pair {x y z : V} :
-    z ∈ span (ZMod 2) {x, y} ↔ z = 0 ∨ z = x ∨ z = y ∨ z = x + y := by
-  rw [Submodule.mem_span_pair]
-  constructor
-  · rintro ⟨a, b, rfl⟩
-    have hab : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-    rcases hab a with rfl | rfl <;> rcases hab b with rfl | rfl <;> simp
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact ⟨0, 0, by simp⟩
-    · exact ⟨1, 0, by simp⟩
-    · exact ⟨0, 1, by simp⟩
-    · exact ⟨1, 1, by simp⟩
 
 theorem linearIndependent_pair_iff {x y : V} :
     LinearIndependent (ZMod 2) ![x, y] ↔ x ≠ 0 ∧ y ≠ 0 ∧ x ≠ y := by
@@ -79,7 +66,7 @@ theorem linearIndependent_pair_iff {x y : V} :
     refine ⟨fun hx => ?_, fun hy => ?_, fun hxy => ?_⟩
     · exact one_ne_zero (h 1 0 (by simp [hx])).1
     · exact one_ne_zero (h 0 1 (by simp [hy])).2
-    · exact one_ne_zero (h 1 1 (by rw [one_smul, one_smul, hxy, add_self])).1
+    · exact one_ne_zero (h 1 1 (by rw [one_smul, one_smul, hxy, f2_add_self])).1
   · rintro ⟨hx, hy, hxy⟩ s t hst
     rcases hab s with rfl | rfl <;> rcases hab t with rfl | rfl
     · exact ⟨rfl, rfl⟩
@@ -92,7 +79,7 @@ theorem exists_of_inf_span_ne_bot {ℓ : Submodule (ZMod 2) V} {x y : V}
     ∃ z ∈ ℓ, z ≠ 0 ∧ (z = x ∨ z = y ∨ z = x + y) := by
   obtain ⟨z, hz, hz0⟩ := (Submodule.ne_bot_iff _).mp h
   rw [Submodule.mem_inf] at hz
-  rcases mem_span_pair.mp hz.2 with h0 | h1 | h2 | h3
+  rcases mem_span_pair_iff.mp hz.2 with h0 | h1 | h2 | h3
   · exact absurd h0 hz0
   · exact ⟨z, hz.1, hz0, Or.inl h1⟩
   · exact ⟨z, hz.1, hz0, Or.inr (Or.inl h2)⟩
@@ -114,13 +101,13 @@ theorem eq_of_mem_line {ℓ : Submodule (ZMod 2) V} (hℓ : finrank (ZMod 2) ℓ
     exact h'
   have heq : span (ZMod 2) {x, y} = ℓ := Submodule.eq_of_le_of_finrank_eq hle (by rw [h2, hℓ])
   rw [← heq] at hz
-  exact mem_span_pair.mp hz
+  exact mem_span_pair_iff.mp hz
 
 theorem eq_span_of_mem {ℓ : Submodule (ZMod 2) V} (hℓ : finrank (ZMod 2) ℓ = 2) {x y : V}
     (hx : x ∈ ℓ) (hy : y ∈ ℓ) (hx0 : x ≠ 0) (hy0 : y ≠ 0) (hxy : x ≠ y) :
     ℓ = span (ZMod 2) {x, y} := by
   refine le_antisymm (fun z hz => ?_) ?_
-  · rw [mem_span_pair]
+  · rw [mem_span_pair_iff]
     exact eq_of_mem_line hℓ hx hy hx0 hy0 hxy hz
   · rw [Submodule.span_le]
     rintro w (rfl | rfl)
@@ -187,7 +174,7 @@ theorem false_of_meet_three {U₁ U₂ ℓ : Submodule (ZMod 2) V} (hU : U₁ �
     have := eq_of_add_eq_add hU hp (U₁.add_mem hp' (U₁.smul_mem ε hp')) hδ (U₂.add_mem hs' hs) h'
     rcases h01 ε with rfl | rfl
     · exact hpp (by simpa using this)
-    · exact hp0 (by rw [this, one_smul, add_self])
+    · exact hp0 (by rw [this, one_smul, f2_add_self])
 
 end Grid
 
@@ -280,7 +267,7 @@ theorem Grid.map_ne_zero_of_injective {N : Type*} [AddCommGroup N] [Module (ZMod
 
 theorem Grid.map_add_add_map {N : Type*} [AddCommGroup N] [Module (ZMod 2) N]
     (P : N →ₗ[ZMod 2] V) (v w : N) : P (v + w) + P v = P w := by
-  rw [map_add, add_comm (P v), add_assoc, add_self, add_zero]
+  rw [map_add, add_comm (P v), add_assoc, f2_add_self, add_zero]
 
 theorem false_of_forall_meet_grid (h₁ : Function.Injective P₁) (h₂ : Function.Injective P₂)
     (h₁₂ : LinearMap.range P₁ ⊓ LinearMap.range P₂ = ⊥) (hℓ : finrank (ZMod 2) ℓ = 2)

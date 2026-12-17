@@ -5,7 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporE81Kit
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporE81Local
 public import CFSG.RankThree.PartOne.KS.Co3
 public import CFSG.RankThree.PartOne.KP.Co3Aut
-public import Certificates.Certificate9456
+import Certificates.Kernel.SporE81.Co3Glue
+public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporCo3E81Data
+import CFSG.Shared.Sporadic.Co3
 
 public section
 
@@ -58,13 +60,13 @@ theorem item434Spor_Co3_27 :
     · have : Nat.card hc.layerStar = 27 := h27
       omega
     · exact hZ
-  have hcen : Subgroup.center co3P = ⊥ := CFSG.RankThree.PartOne.co3P_center
+  have hcen : Subgroup.center co3P = ⊥ := ComponentClassification.RankTwoSporadic.Co3.co3P_center_eq_bot
   have hout : ¬ 3 ∣ Nat.card (Outer co3P) := by
-    rw [CFSG.RankThree.PartOne.card_outer_eq_one_of_allInner
+    rw [LargeExtraspecial.S12Insp4.card_outer_eq_one
       CFSG.RankThree.PartOne.co3P_allInner]
     norm_num
   exact (Item434SporE81.false_of_e27 hc e hcen hout
-    (fun P hP hP27 => exists_e81_of_e81Check co3E81 Certificates.certificate9456
+    (fun P hP hP27 => exists_e81_of_e81Check co3E81 CertificateChecks.KernelE81.Co3K.e81Check_true
       Item434SporCo3.pg_mem Item434SporCo3.qOrd_eq hP hP27) hZ h27).elim
 
 end Families

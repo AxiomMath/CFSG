@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148BPSL3Gen
 public import CFSG.RankThree.PartTwo.Sec4.Census.Lift46
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -137,7 +138,7 @@ theorem gen_or_bot_inner
   have hEe : CFSG.Assembly.IsElemAbelian 3 Ebar := by
     rw [hEbar, hEq]
     exact CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 π (A.subgroupOf L)
-      (CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_subgroupOf 3 A L hA.1)
+      (SignalizerFunctor.Helpers.elementary_abelian_subgroupOf 3 A L hA.1)
   have hpt : ∀ z ∈ Ebar, z ≠ 1 → ∃ y ∈ A ⊓ L, y ≠ 1 ∧ ∃ hyL : y ∈ L, π ⟨y, hyL⟩ = z := by
     rintro z ⟨y', hy', rfl⟩ hz1
     refine ⟨y', Subgroup.mem_subgroupOf.mp hy', fun hy1 => hz1 ?_, y'.2, rfl⟩
@@ -170,7 +171,7 @@ theorem gen_or_bot_inner
       have hσ : MulAut.conj z ∈ Sec4.autThetaQuot A L := by
         rw [hP]
         exact ⟨z, hz, rfl⟩
-      exact mem_normalizer_of_conj_mem' fun v hv => h _ hσ ⟨v, hv, rfl⟩
+      exact mem_normalizer_of_forall fun v hv => h _ hσ ⟨v, hv, rfl⟩
     · intro h σ hσ
       rw [hP] at hσ
       obtain ⟨z, hz, rfl⟩ := hσ

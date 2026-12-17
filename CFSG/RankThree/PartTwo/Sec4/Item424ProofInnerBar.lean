@@ -18,22 +18,6 @@ section ThetaLift
 
 variable {H : Type*} [Group H] [Finite H]
 
-theorem card_comap_mk (K : Subgroup (H ⧸ aschbacherSolvableCore 3 H)) :
-    Nat.card (K.comap (QuotientGroup.mk' (aschbacherSolvableCore 3 H))) =
-      Nat.card K * Nat.card (aschbacherSolvableCore 3 H) := by
-  set θ := aschbacherSolvableCore 3 H
-  have h1 := Subgroup.card_mul_index (K.comap (QuotientGroup.mk' θ))
-  have h2 : (K.comap (QuotientGroup.mk' θ)).index = K.index :=
-    Subgroup.index_comap_of_surjective K (QuotientGroup.mk'_surjective θ)
-  have h3 := Subgroup.card_mul_index K
-  have h4 := Subgroup.card_eq_card_quotient_mul_card_subgroup θ
-  have hpos : 0 < K.index := Nat.pos_of_ne_zero Subgroup.FiniteIndex.index_ne_zero
-  rw [h2] at h1
-  have h5 : Nat.card (K.comap (QuotientGroup.mk' θ)) * K.index =
-      (Nat.card K * Nat.card θ) * K.index := by
-    rw [h1, h4, ← h3]; ring
-  exact Nat.eq_of_mul_eq_mul_right hpos h5
-
 theorem card_map_mk_of_isPGroup {P : Subgroup H} (hP : IsPGroup 3 P) :
     Nat.card (P.map (QuotientGroup.mk' (aschbacherSolvableCore 3 H))) = Nat.card P := by
   have hinj := injOn_mk_of_isPGroup Nat.prime_three hP
@@ -72,7 +56,7 @@ theorem exists_pGroup_cover {P : Subgroup H} (hP : IsPGroup 3 P)
     (solvable_prime_complement_core_characterization Nat.prime_three).2.2.1
   have hfac : (Nat.card F₁).factorization 3 = j := by
     rw [hcardF₁, hj, Nat.factorization_mul (pow_ne_zero _ (by norm_num)) Nat.card_pos.ne',
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hθ3]
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hθ3]
     simp [Nat.prime_three.factorization_pow]
   have hSc : Nat.card S = 3 ^ j := by
     rw [Sylow.card_eq_multiplicity, hfac]
@@ -110,7 +94,7 @@ theorem exists_normalizer_lift {P : Subgroup H} (hP : IsPGroup 3 P) {n : H}
     rw [hPh, card_comap_mk, hĒ, card_map_mk_of_isPGroup hP, hk]
   have hfac : (Nat.card Ph).factorization 3 = k := by
     rw [hcardPh, Nat.factorization_mul (pow_ne_zero _ (by norm_num)) Nat.card_pos.ne',
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hθ3]
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hθ3]
     simp [Nat.prime_three.factorization_pow]
   have hcardS₂ : Nat.card S₂ = 3 ^ k := by
     rw [hS₂, Subgroup.card_map_of_injective (MulAut.conj n).injective, hk]
@@ -172,7 +156,7 @@ theorem isElemAbelian_inf_subgroupOf (h : Config424 G A L a c K) :
 
 theorem isElemAbelian_imageModTheta_inf (h : Config424 G A L a c K) :
     CFSG.Assembly.IsElemAbelian 3 (Sec8.imageModTheta L (A ⊓ L)) :=
-  isElemAbelian_map _ h.isElemAbelian_inf_subgroupOf
+  LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ h.isElemAbelian_inf_subgroupOf
 
 theorem card_imageModTheta_inf (h : Config424 G A L a c K) :
     Nat.card (Sec8.imageModTheta L (A ⊓ L)) = Nat.card (A ⊓ L : Subgroup G) := by
@@ -205,7 +189,7 @@ theorem maximal_imageModTheta_inf (h : Config424 G A L a c K) {c₀ d : G}
   refine ⟨h.isElemAbelian_imageModTheta_inf, fun B hB hDB => ?_⟩
   set π := QuotientGroup.mk' (aschbacherSolvableCore 3 L) with hπ
   obtain ⟨F₃, hDF, hF₃, hF₃B⟩ := exists_pGroup_cover h.isPGroup_inf_subgroupOf
-    (Sec5.isPGroup_of_isElemAbelian hB) hDB
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hB) hDB
   have hinj := injOn_mk_of_isPGroup Nat.prime_three hF₃
   have hBc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hB.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
@@ -325,13 +309,13 @@ theorem imageModTheta_K_facts (h : Config424 G A L a c K) {c₀ : G} {i : ℤ}
     rintro ⟨_, x, hx, rfl⟩
     exact ⟨⟨x, hx⟩, Subtype.ext rfl⟩
   have hRs : Group.IsSolvable (Rb.subgroupOf Kb) := by
-    have := (Sec6.theta_solvable_and_not_dvd K).1
+    have := (Item422Proof.inSubgroup_theta_solvable_coprime K).1
     have : Group.IsSolvable Rb := Group.isSolvable_of_surjective (f := ι) hι
     exact Group.isSolvable_of_surjective
       (f := (Subgroup.subgroupOfEquivOfLe hRK).symm.toMonoidHom) (MulEquiv.surjective _)
   have hR3 : ¬ 3 ∣ Nat.card (Rb.subgroupOf Kb) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRK).toEquiv]
-    exact fun h3 => (Sec6.theta_solvable_and_not_dvd K).2
+    exact fun h3 => (Item422Proof.inSubgroup_theta_solvable_coprime K).2
       (h3.trans (Subgroup.card_dvd_of_surjective (f := ι) hι))
   have hθQ : aschbacherSolvableCore 3 (K ⧸ aschbacherSolvableCore 3 K) = ⊥ :=
     Sec13.aschbacherSolvableCore_eq_bot_of_isQuasisimple h.isQuasisimple_K

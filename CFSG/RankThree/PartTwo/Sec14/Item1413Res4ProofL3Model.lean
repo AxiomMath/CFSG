@@ -4,6 +4,12 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
 import CFSG.RankThree.PartTwo.Sec4.LThreePiProjFieldTwo
 import CFSG.RankThree.PartTwo.Sec14.Item142ResProofSignal
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -26,7 +32,7 @@ theorem sgnAt_mul_self (i j : Fin 3) : (sgnAt i j : Kˣ) * sgnAt i j = 1 := by
   split_ifs <;> simp
 
 theorem tInv_mul_self (i : Fin 3) : (tInv i : GL (Fin 3) K) * tInv i = 1 := by
-  rw [tInv, diagUnits_mul, sgnAt_mul_self, sgnAt_mul_self, sgnAt_mul_self, diagUnits_one]
+  rw [tInv, diagUnits_mul, sgnAt_mul_self, sgnAt_mul_self, sgnAt_mul_self, Sec12.KS128Move.diagUnits_one]
 
 theorem cycThree_conj_tInv (i : Fin 3) :
     (cycThree : GL (Fin 3) K) * tInv i * cycThree⁻¹ = tInv (i + 1) := by
@@ -48,28 +54,11 @@ theorem cycThree_pow_conj_tInv (i k : Fin 3) :
       _ = tInv (i + 1 + 1) := h
       _ = tInv (i + 2) := by rw [add_assoc]; rfl
 
-theorem diagUnits_comm (a b c a' b' c' : Kˣ) :
-    diagUnits a b c * diagUnits a' b' c' = diagUnits a' b' c' * diagUnits a b c := by
-  rw [diagUnits_mul, diagUnits_mul, mul_comm a, mul_comm b, mul_comm c]
-
 theorem mk_commute_iff {x y : GL (Fin 3) K} :
     ProjGenLinGroup.mk x * ProjGenLinGroup.mk y = ProjGenLinGroup.mk y * ProjGenLinGroup.mk x ↔
       x * y * x⁻¹ * y⁻¹ ∈ StatedScalars (Fin 3) K := by
   rw [← commutatorElement_eq_one_iff_mul_comm, ← map_commutatorElement,
     mk_eq_one_iff_mem_statedScalars, commutatorElement_def]
-
-theorem scalar_comm (u : Kˣ) (A : GL (Fin 3) K) :
-    A * GeneralLinearGroup.scalar (Fin 3) u = GeneralLinearGroup.scalar (Fin 3) u * A :=
-  (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar u A).eq
-
-theorem det_diagTau {τ : K} (hτ : τ ^ 3 = 1) : GeneralLinearGroup.det (diagTau hτ) = 1 := by
-  apply Units.ext
-  rw [GeneralLinearGroup.val_det_apply, coe_diagTau_eq_diagonal, Matrix.det_diagonal,
-    Fin.prod_univ_three]
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
-    Matrix.tail_cons, mul_one, Units.val_one]
-  rw [← pow_succ']
-  exact hτ
 
 variable {p f : ℕ} {π : Bool}
 
@@ -90,7 +79,7 @@ theorem exists_decomp (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {τ : K
     group
   have hlam3 : lam ^ 3 = 1 := by
     have h := congrArg GeneralLinearGroup.det hmd
-    rw [map_mul, map_mul, map_inv, map_mul, Proof142Res.det_scalar_units, det_diagTau hτ,
+    rw [map_mul, map_mul, map_inv, map_mul, det_scalar_units, Sec13.Ronan138V.det_diagTau hτ,
       mul_one, mul_one, mul_inv_cancel] at h
     exact h.symm
   have hlam3' : (lam : K) ^ 3 = 1 := by
@@ -98,7 +87,7 @@ theorem exists_decomp (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {τ : K
   have hτu3 : τu ^ 3 = 1 := Units.ext (by rw [Units.val_pow_eq_pow_val, hτu, Units.val_mk0, hτ,
     Units.val_one])
   obtain ⟨k, hk⟩ : ∃ k : Fin 3, lam = τu ^ (2 * (k : ℕ)) := by
-    rcases eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 hlam3' with h | h | h
+    rcases Sec4.cube_root_cases hτ hτ1 hlam3' with h | h | h
     · exact ⟨0, Units.ext (by simp [h])⟩
     · refine ⟨2, Units.ext ?_⟩
       rw [Units.val_pow_eq_pow_val, hτu, Units.val_mk0, h]
@@ -133,13 +122,6 @@ theorem exists_decomp (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {τ : K
   calc m = cycThree ^ (k : ℕ) * n := by rw [hn]; group
     _ = _ := by rw [hab']
 
-theorem neg_one_ne_one_units (h2 : (2 : K) ≠ 0) : (-1 : Kˣ) ≠ 1 := by
-  intro h
-  apply h2
-  have h' := congrArg Units.val h
-  simp only [Units.val_neg, Units.val_one] at h'
-  linear_combination -h'
-
 theorem mk_tInv_ne (h2 : (2 : K) ≠ 0) {i j : Fin 3} (hij : i ≠ j) :
     ProjGenLinGroup.mk (tInv i : GL (Fin 3) K) ≠ ProjGenLinGroup.mk (tInv j) := by
   intro h
@@ -155,7 +137,7 @@ theorem tInv_eq_one (h2 : (2 : K) = 0) (i : Fin 3) : (tInv i : GL (Fin 3) K) = 1
   have hn : (-1 : Kˣ) = 1 := Units.ext (by
     simp only [Units.val_neg, Units.val_one]
     linear_combination -h2)
-  rw [tInv, ← diagUnits_one]
+  rw [tInv, ← Sec12.KS128Move.diagUnits_one]
   fin_cases i <;> simp [sgnAt, hn]
 
 theorem commute_of_mk_commute_tInv {m : GL (Fin 3) K} {i : Fin 3}
@@ -171,7 +153,7 @@ theorem commute_of_mk_commute_tInv {m : GL (Fin 3) K} {i : Fin 3}
       rw [pow_two, show m * tInv i * m⁻¹ * (m * tInv i * m⁻¹) = m * (tInv i * tInv i) * m⁻¹ by
         group, tInv_mul_self, mul_one, mul_inv_cancel]
     have hc : Commute (GeneralLinearGroup.scalar (Fin 3) lam) (tInv i : GL (Fin 3) K) :=
-      (scalar_comm lam (tInv i)).symm
+      (glScalar_comm lam (tInv i)).symm
     rw [hmt, hc.mul_pow, pow_two (tInv i : GL (Fin 3) K), tInv_mul_self, mul_one, ← map_pow]
       at e1
     exact scalar_injective_three (by rw [e1, map_one])
@@ -181,7 +163,7 @@ theorem commute_of_mk_commute_tInv {m : GL (Fin 3) K} {i : Fin 3}
     fin_cases i <;> simp [sgnAt]
   have hcube : lam ^ 3 = 1 := by
     have e := congrArg GeneralLinearGroup.det hmt
-    rw [map_mul, map_mul, map_inv, map_mul, Proof142Res.det_scalar_units, hdett, mul_one,
+    rw [map_mul, map_mul, map_inv, map_mul, det_scalar_units, hdett, mul_one,
       mul_one, mul_inv_cancel] at e
     exact e.symm
   have hlam1 : lam = 1 := by
@@ -301,7 +283,7 @@ theorem mk_eq_of_sq_eq_one (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {�
     rcases hy with hy | hy <;> rcases hz with hz | hz
     · left
       have h1 : ProjGenLinGroup.mk (diagUnits (1 : Kˣ) 1 1) = 1 := by
-        rw [diagUnits_one, map_one]
+        rw [Sec12.KS128Move.diagUnits_one, map_one]
       rw [← h1]
       exact mk_diagUnits_eq_of (a : K) (by simp) (by rw [hy]; simp) (by rw [hz]; simp)
     · right
@@ -326,7 +308,7 @@ theorem diagTau_pow_eq {τ : K} (hτ : τ ^ 3 = 1) (hτ0 : τ ≠ 0) (j : ℕ) :
     diagTau hτ ^ j = diagUnits (Units.mk0 τ hτ0 ^ j) (Units.mk0 τ hτ0 ^ (2 * j)) 1 := by
   rw [diagTau_eq_diagUnits hτ hτ0]
   induction j with
-  | zero => simp [diagUnits_one]
+  | zero => simp [Sec12.KS128Move.diagUnits_one]
   | succ j ih =>
     rw [pow_succ, ih, diagUnits_mul, mul_one, ← pow_succ, mul_add, mul_one,
       pow_add (_ : Kˣ) (2 * j)]
@@ -358,7 +340,7 @@ theorem mk_mem_zpowers_of_cube {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {a 
     exact hpow j
   have hexp : ∀ x : K, x ^ 3 = 1 → ∃ i : ℕ, i < 3 ∧ x = τ ^ i := by
     intro x hx
-    rcases eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 hx with h | h | h
+    rcases Sec4.cube_root_cases hτ hτ1 hx with h | h | h
     · exact ⟨0, by norm_num, by simp [h]⟩
     · exact ⟨1, by norm_num, by simp [h]⟩
     · exact ⟨2, by norm_num, h⟩
@@ -393,7 +375,7 @@ theorem mk_mul_ne_of_cube (h2 : (2 : K) ≠ 0) (hK : PiField π p f K) (hq : Mod
     simp only [Fin.isValue, Fin.val_zero, pow_zero, one_mul] at h3 hnot
     exact hnot (mk_mem_zpowers_of_cube hτ hτ1 h3)
   · have hD : diagUnits a b (a * b)⁻¹ * tInv i * (diagUnits a b (a * b)⁻¹)⁻¹ = tInv i := by
-      rw [tInv, diagUnits_comm, mul_inv_cancel_right]
+      rw [tInv, Sec12.KS128Move.diagUnits_comm, mul_inv_cancel_right]
     have hconj : cycThree ^ (k : ℕ) * diagUnits a b (a * b)⁻¹ * tInv i *
         (cycThree ^ (k : ℕ) * diagUnits a b (a * b)⁻¹)⁻¹ = tInv (i + k) := by
       calc cycThree ^ (k : ℕ) * diagUnits a b (a * b)⁻¹ * tInv i *
@@ -415,22 +397,9 @@ theorem mk_conj (k z : GL (Fin 3) K) :
       (ProjGenLinGroup.mk k)⁻¹ * ProjGenLinGroup.mk z * ProjGenLinGroup.mk k := by
   rw [map_mul, map_mul, map_inv]
 
-theorem conj_inv_pow {Γ : Type*} [Group Γ] (κ X : Γ) (n : ℕ) :
-    (κ⁻¹ * X * κ) ^ n = κ⁻¹ * X ^ n * κ := by
-  simpa using conj_pow (a := κ⁻¹) (b := X) (i := n)
-
-theorem conj_inv_zpow {Γ : Type*} [Group Γ] (κ X : Γ) (n : ℤ) :
-    (κ⁻¹ * X * κ) ^ n = κ⁻¹ * X ^ n * κ := by
-  simpa using conj_zpow (a := κ⁻¹) (b := X) (i := n)
-
-theorem conj_commute {Γ : Type*} [Group Γ] (κ : Γ) {X Y : Γ} (h : X * Y = Y * X) :
-    κ⁻¹ * X * κ * (κ⁻¹ * Y * κ) = κ⁻¹ * Y * κ * (κ⁻¹ * X * κ) := by
-  rw [show κ⁻¹ * X * κ * (κ⁻¹ * Y * κ) = κ⁻¹ * (X * Y) * κ by group, h]
-  group
-
 theorem commute_of_conj {Γ : Type*} [Group Γ] (κ : Γ) {X Y : Γ}
     (h : κ⁻¹ * X * κ * (κ⁻¹ * Y * κ) = κ⁻¹ * Y * κ * (κ⁻¹ * X * κ)) : X * Y = Y * X := by
-  have h' := conj_commute κ⁻¹ h
+  have h' := conj_comm_p42 κ⁻¹ h
   simp only [inv_inv] at h'
   rwa [show κ * (κ⁻¹ * X * κ) * κ⁻¹ = X by group,
     show κ * (κ⁻¹ * Y * κ) * κ⁻¹ = Y by group] at h'
@@ -462,9 +431,9 @@ theorem exists_tInv_of_involution (hK : PiField π p f K) (hq : ModThree π (p ^
   have hcomm : ProjGenLinGroup.mk (k⁻¹ * m * k) * ProjGenLinGroup.mk (diagTau hτ) =
       ProjGenLinGroup.mk (diagTau hτ) * ProjGenLinGroup.mk (k⁻¹ * m * k) := by
     rw [← hkg, mk_conj, mk_conj]
-    exact conj_commute _ hmg
+    exact conj_comm_p42 _ hmg
   have hsq : ProjGenLinGroup.mk (k⁻¹ * m * k) ^ 2 = 1 := by
-    rw [mk_conj, conj_inv_pow, hm2]
+    rw [mk_conj, Wreathed.BrauerWong.inv_conj_pow, hm2]
     group
   have hne : ProjGenLinGroup.mk (k⁻¹ * m * k) ≠ 1 := by
     rw [mk_conj]
@@ -506,11 +475,11 @@ theorem commute_of_two_involutions (hK : PiField π p f K) (hq : ModThree π (p 
   have hyi : ProjGenLinGroup.mk (k⁻¹ * y * k) * ProjGenLinGroup.mk (tInv i) =
       ProjGenLinGroup.mk (tInv i) * ProjGenLinGroup.mk (k⁻¹ * y * k) := by
     rw [← hi, mk_conj, mk_conj]
-    exact conj_commute _ hys
+    exact conj_comm_p42 _ hys
   have hyj : ProjGenLinGroup.mk (k⁻¹ * y * k) * ProjGenLinGroup.mk (tInv j) =
       ProjGenLinGroup.mk (tInv j) * ProjGenLinGroup.mk (k⁻¹ * y * k) := by
     rw [← hj, mk_conj, mk_conj]
-    exact conj_commute _ hyt
+    exact conj_comm_p42 _ hyt
   have hyd := mk_commute_of_tInv h2 hτ hij hyi hyj
   rw [← hkg, mk_conj, mk_conj] at hyd
   exact commute_of_conj _ hyd
@@ -533,9 +502,9 @@ theorem not_commute_of_point (hK : PiField π p f K) (hq : ModThree π (p ^ f)) 
   have hed : ProjGenLinGroup.mk (k⁻¹ * e * k) * ProjGenLinGroup.mk (diagTau hτ) =
       ProjGenLinGroup.mk (diagTau hτ) * ProjGenLinGroup.mk (k⁻¹ * e * k) := by
     rw [← hkg, mk_conj, mk_conj]
-    exact conj_commute _ heg
+    exact conj_comm_p42 _ heg
   have he3' : (k⁻¹ * e * k) ^ 3 = 1 := by
-    rw [show k⁻¹ * e * k = k⁻¹ * e * k from rfl, conj_inv_pow, he3]
+    rw [show k⁻¹ * e * k = k⁻¹ * e * k from rfl, Wreathed.BrauerWong.inv_conj_pow, he3]
     group
   have hez' : ProjGenLinGroup.mk (k⁻¹ * e * k) ∉
       Subgroup.zpowers (ProjGenLinGroup.mk (diagTau hτ)) := by
@@ -550,6 +519,6 @@ theorem not_commute_of_point (hK : PiField π p f K) (hq : ModThree π (p ^ f)) 
   intro hc
   apply mk_mul_ne_of_cube h2 hK hq hτ hτ1 he' hed he3' hez' i
   rw [← hi, mk_conj, mk_conj]
-  exact conj_commute _ hc
+  exact conj_comm_p42 _ hc
 
 end CFSG.RankThree.PartTwo.Sec14.Proof1413Res4

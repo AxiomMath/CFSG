@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote47NineGrp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -46,10 +47,10 @@ theorem eq_top_of_three_centralizers_of_arith [Finite G]
     rw [← hNJ']
     exact inf_le_right
   have hNU := key U u u' hU hUc hzU hu hcu hJu
-    (Foote47.le_centralizer_of_forall_comm hU'c hzU' hu')
+    (le_centralizer_of_forall_comm hU'c hzU' hu')
     (fun h => huu' (mem_centralizer_singleton_iff.mp h).symm)
   have hNU' := key U' u' u hU' hU'c hzU' hu' hcu' hJu'
-    (Foote47.le_centralizer_of_forall_comm hUc hzU hu)
+    (le_centralizer_of_forall_comm hUc hzU hu)
     (fun h => huu' (mem_centralizer_singleton_iff.mp h))
   have hJz' : J ≤ centralizer ({z} : Set G) := by
     intro g hg
@@ -87,7 +88,7 @@ theorem eq_top_of_three_centralizers_of_arith [Finite G]
       _ = z * g := by rw [hcap]
   have e : centralizer ({u} : Set G) = centralizer ({z} : Set G) :=
     eq_of_le_of_card_ge (hJu.trans hJz') (by rw [hcu, hcz])
-  have hu'z : u' ∈ centralizer ({z} : Set G) := Foote47.le_centralizer_of_forall_comm hU'c hzU' hu'
+  have hu'z : u' ∈ centralizer ({z} : Set G) := le_centralizer_of_forall_comm hU'c hzU' hu'
   rw [← e] at hu'z
   exact huu' (mem_centralizer_singleton_iff.mp hu'z).symm
 

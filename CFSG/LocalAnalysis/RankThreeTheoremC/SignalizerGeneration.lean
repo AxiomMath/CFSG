@@ -14,14 +14,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.RankThree.PartOne.Plane
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem comm_of_isElemAbelian {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) {a b : G}
-    (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hE ha hb
-
-omit [Finite G] in
-private theorem isElemAbelian_of_le {p : ℕ} {E F : Subgroup G} (hE : IsElemAbelian p E)
-    (hFE : F ≤ E) : IsElemAbelian p F := CFSG.Open.IsElemAbelian.mono hE hFE
-
 theorem ExtremalObstruction.inf_centralizer_le (hS : Setting G) {p : ℕ}
     (hp : p ∈ rankThreeSigmaA G) {P : Sylow p G} {M D : Subgroup G}
     (hext : ExtremalObstruction p P M D) (hD : ¬ IsMulCommutative D) {z : G}
@@ -58,7 +50,7 @@ theorem ExtremalObstruction.inf_centralizer_le (hS : Setting G) {p : ℕ}
         (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p _).1 hF, hcard⟩
     omega
   have hyp : y ^ p = 1 := hE.2 y hyE
-  have hzy : z * y = y * z := comm_of_isElemAbelian hE hzE hyE
+  have hzy : z * y = y * z := RankThreeUC.S15.tiPair_comm hE hzE hyE
   have hYE : zpowers z ⊔ zpowers y ≤ E := sup_le (zpowers_le.mpr hzE) (zpowers_le.mpr hyE)
   have hYc : Nat.card ↥(zpowers z ⊔ zpowers y) = p ^ 2 := by
     have hcommY : ∀ e ∈ zpowers z, e * y = y * e := fun e he =>
@@ -66,13 +58,13 @@ theorem ExtremalObstruction.inf_centralizer_le (hS : Setting G) {p : ℕ}
         (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr hzy) he)
     rw [card_sup_zpowers hprime (zpowers z) hyp hyz hcommY, Nat.card_zpowers,
       orderOf_eq_prime hzp hz1, pow_two]
-  have hYe : IsElemAbelian p (zpowers z ⊔ zpowers y) := isElemAbelian_of_le hE hYE
+  have hYe : IsElemAbelian p (zpowers z ⊔ zpowers y) := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hE hYE
   have hY2 : 2 ≤ CFSG.Open.pRank p (zpowers z ⊔ zpowers y) := by
     unfold CFSG.Open.pRank
     exact le_csSup (pRank_set_bddAbove p hprime.one_lt _) ⟨_, le_rfl, hYe, hYc⟩
   have hEY : E ≤ (P : Subgroup G) ⊓ centralizer ((zpowers z ⊔ zpowers y : Subgroup G) : Set G) :=
     le_inf hEP fun e he => mem_centralizer_iff.mpr fun a ha =>
-      comm_of_isElemAbelian hE (hYE ha) he
+      RankThreeUC.S15.tiPair_comm hE (hYE ha) he
   have h3 : 3 ≤ CFSG.Open.pRank p ((zpowers z ⊔ zpowers y) ⊔
       ((P : Subgroup G) ⊓ centralizer ((zpowers z ⊔ zpowers y : Subgroup G) : Set G))) := by
     unfold CFSG.Open.pRank

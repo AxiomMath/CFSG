@@ -99,3 +99,12 @@ open CFSG.Sporadic.J4.QT
   subs.all fun B => decide (B.length < 3) || trio.all fun W => !(subL B W) || W == V0L
 
 end CFSG.Quasithin.J4Loc
+
+end
+
+namespace CFSG.Quasithin.J4L4
+open CFSG.Quasithin.J4Loc
+
+public theorem V0L_lt : ∀ c ∈ V0L, c < 2048 := by decide
+
+end CFSG.Quasithin.J4L4

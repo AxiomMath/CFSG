@@ -158,7 +158,7 @@ private theorem zFacts (hC : HypothesisC D) (hH : Th91Hyp D hC) {z : G}
     have hzP' : z ∈ (CFSG.pCore 2 H).map H.subtype := by
       rw [hzP]
       exact Subgroup.mem_zpowers z
-    exact Subgroup.map_mono (CFSG.fitting_pCore_le_sylow T) hzP'
+    exact Subgroup.map_mono (BenderSuzuki.External.hkt_pCore_le_sylow T) hzP'
 
 namespace ZFacts
 

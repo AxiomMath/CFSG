@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR7
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotNonsplit
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -35,8 +37,8 @@ theorem neighbour_standard_nonsplit {G : Type*} [Group G] [Finite G] {L : Subgro
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := finite_of_natCard_eq_two_pow hKc
-  have := charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   have hf := one_le_of_natCard_eq_two_pow hKc
   obtain ⟨hcen, -, hXD⟩ := centralizer_nonsplit hXJ hcyc hX₀
   refine neighbour_standard_of_centralizer_eq_sup hL htC ht hK hKc e hcen hXD

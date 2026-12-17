@@ -4,8 +4,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallBadCore
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallBadCheck
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallTits
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.TitsFiveLocal
-public import Certificates.Certificate9750
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallBasic
+import Certificates.Kernel.MaxD2.TitsD.Glue
+import Certificates.Kernel.MaxD2.TitsD.TransGlue
 
 public section
 
@@ -28,8 +29,8 @@ theorem tits_five_noncomm_d :
       have h1 : [titsDGen 0, titsDGen 1].length = 2 := rfl
       have h2 : titsDData.gT.size = 2 := rfl
       rw [h1, h2])
-    (by rw [← titsD_eq_closure_list]; exact card_titsD) tits_five_local_check_d
-    Certificates.certificate9750
+    (by rw [← titsD_eq_closure_list]; exact card_titsD) CertificateChecks.KernelMaxD2.TitsD.titsD_check
+    CertificateChecks.KernelMaxD2.TitsD.titsD_nonComm
   rwa [← titsD_eq_closure_list] at h
 
 theorem not_normalizerQuotientComm_titsD : ¬ NormalizerQuotientComm 5 titsD := by

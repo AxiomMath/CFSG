@@ -21,7 +21,7 @@ theorem reflect_mem_Perp {β : Fin (Tag.rank .E7) → ℤ} (hβ : β ∈ Perp) (
     reflect .E7 (dnode j) β ∈ Perp := by
   have hβ' : IsRoot .E7 β ∧ MinData.toWeight β ⬝ᵥ theta = 0 := hβ
   refine ⟨hβ'.1.reflect _, ?_⟩
-  rw [MinData.toWeight_reflect, MinData.Valid.reflectWeight_dotProduct cartan_symm_E7,
+  rw [MinData.toWeight_reflect, MinData.Valid.reflectWeight_dotProduct StandardType.TableBExc.Three.cartan_symm_E7,
     reflect_theta j, hβ'.2]
 
 theorem pr_theta_sRefl (a : Fin e7Data.d) (j : Fin 6) :

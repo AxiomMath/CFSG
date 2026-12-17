@@ -5,6 +5,7 @@ public import CFSG.GH74.KGroups.L3EpsUni
 public import CFSG.GH74.KGroups.L3EpsCenter
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -93,19 +94,6 @@ end Transport
 section Models
 
 variable {X : Type} [Group X]
-
-theorem ringChar_ne_two_of_card {F : Type} [Field F] [Finite F] {p f : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) (hF : Nat.card F = p ^ f) : ringChar F ≠ 2 := by
-  intro h2
-  have : Fintype F := Fintype.ofFinite F
-  have hchar : CharP F 2 := h2 ▸ ringChar.charP F
-  have h2dvd : (2 : ℕ) ∣ Nat.card F := by
-    have := FiniteField.card F 2
-    obtain ⟨n, -, hn⟩ := this
-    rw [Nat.card_eq_fintype_card, hn]
-    exact dvd_pow_self 2 n.ne_zero
-  rw [hF] at h2dvd
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).1 (Nat.prime_two.dvd_of_dvd_pow h2dvd)).symm
 
 theorem exists_projectiveSL_equiv {p f : ℕ} (hX : StatedClassicalModel X .PSL 3 p f) :
     ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = p ^ f ∧

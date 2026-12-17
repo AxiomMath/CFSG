@@ -109,7 +109,7 @@ theorem vE22_mem_comm (hf : 2 ≤ f) (c : h.fixedField) : vE22 c ∈ ⁅Kt h, Kt
     rw [hY, slM_wSL, Yof_vE11, Yof_vE22]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  have := conj_mem_commutator_self (H := Kt h) (x := (levHom h (wSL h))⁻¹)
+  have := CFSG.LocalAnalysis.EvenBN.U4.conj_mem_commutator_self (H := Kt h) (x := (levHom h (wSL h))⁻¹)
     (inv_mem (levHom_mem_Kt (wSL h))) (vE11_mem_comm hf c)
   rwa [inv_inv, ← e] at this
 
@@ -117,7 +117,7 @@ theorem comm_upper_vE22 (s : h.fixedField) :
     ⁅levHom h (upperSL2 s), vE22 1⁆ = vE11 (s * s) * vJ s := by
   have hc := commutator_levHom_Vsub (upperSL2 s) (Vt_le_Vsub h (vE22_mem_Vt (1 : h.fixedField)))
   refine Yof_injOn h hc.1 (mul_mem (Vt_le_Vsub h (vE11_mem_Vt _)) (Vt_le_Vsub h (vJ_mem_Vt _))) ?_
-  rw [hc.2, Yof_mul_Vsub (Vt_le_Vsub h (vE11_mem_Vt _)) (Vt_le_Vsub h (vJ_mem_Vt _)),
+  rw [hc.2, LocalAnalysis.EvenBN.U5.Yof_mul (Vt_le_Vsub h (vE11_mem_Vt _)) (Vt_le_Vsub h (vJ_mem_Vt _)),
     slM_upperSL2, Yof_vE22, Yof_vE11, Yof_vJ]
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   ext i j

@@ -226,3 +226,48 @@ public noncomputable def conjugateSubrepresentationOrderIsoRepEquiv
 -- TODO : M^x ≅ M ⨂ x
 
 end CFSG.Theory.Representation
+
+section
+open CFSG
+open _root_.Representation
+open Theory.Representation
+open MonoidAlgebra
+open Module
+open Module.End
+open Polynomial
+open scoped DirectSum
+open scoped BigOperators
+open scoped TensorProduct
+open scoped MonoidAlgebra
+open scoped Function
+variable {F : Type*} [Field F] {G : Type*} [Group G] {H : Subgroup G} [H.Normal] {V : Type*} [AddCommGroup V] [Module F V]
+
+public theorem CFSG.p22b_conjugateRep_irreducible
+    (ρ : Representation F H V) (g : G) [Representation.IsIrreducible ρ] :
+    Representation.IsIrreducible (conjugateRep ρ g) := by
+  let e : H ≃* H := {
+    toFun := fun h => ⟨g⁻¹ * (h : G) * g, by
+      simpa using (inferInstance : H.Normal).conj_mem h h.prop g⁻¹⟩
+    invFun := fun h => ⟨g * (h : G) * g⁻¹, by
+      simpa using (inferInstance : H.Normal).conj_mem h h.prop g⟩
+    left_inv := by
+      intro a
+      apply Subtype.ext
+      simp [mul_assoc]
+    right_inv := by
+      intro a
+      apply Subtype.ext
+      simp [mul_assoc]
+    map_mul' := by
+      intro a b
+      apply Subtype.ext
+      simp [mul_assoc] }
+  exact
+    RepEquiv.irreducible_of_group_iso
+      (ρ := ρ) (σ := conjugateRep ρ g) e
+      (by
+        intro h v
+        simp [e, Theory.Representation.conjugateRep_apply, mul_assoc])
+      inferInstance
+
+end

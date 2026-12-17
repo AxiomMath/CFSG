@@ -29,7 +29,7 @@ theorem IsPairModel.fixV_eq_comap [Finite V] [Finite K₁] [Finite K₂]
       (fixNat (Al.map (MonoidHom.snd _ _)))).comap Θ := fun v hv =>
     hM.map_fixV_le Al ⟨v, hv, rfl⟩
   refine Subgroup.eq_of_le_of_card_ge hle ?_
-  rw [hfix, ← card_subgroup_prod]
+  rw [hfix, ← LocalAnalysis.UniquenessCase.UC22.uc22r3e5c_card_prod]
   exact card_le_of_map_le Θ hM.ker _ _ (Subgroup.map_comap_le _ _)
 
 theorem IsPairModel.sixteen_mul_card_stab_le [Finite V] [Finite K₁] [Finite K₂]
@@ -146,12 +146,12 @@ theorem sixteen_mul_card_stabilizer_le {Γ L₁ L₂ : Subgroup (MulAut V)} {τ 
     {A : Subgroup (MulAut V)} (hA : IsFFStarOffender Γ A) {s : V} (hs : s ∉ fixV A) :
     16 * Nat.card ↥(A ⊓ MulAction.stabilizer (MulAut V) s) ≤ Nat.card ↥A := by
   obtain ⟨K₁, K₂, _, _, _, _, Φ, Θ, hK₁, hK₂, hM⟩ := exists_pairModel h hcomm hL₁ hL₂
-  have hAJ : A ≤ L₁ ⊔ L₂ := hΓ ▸ B6.le_ffJ hA
+  have hAJ : A ≤ L₁ ⊔ L₂ := hΓ ▸ B19.le_ffJ hA
   obtain ⟨Al, hAmap, hcard, hsq'⟩ := hM.exists_lift hAJ
   have hsq : ∀ g ∈ Al, g ^ 2 = 1 := hsq' hA.2.2.1.2
   have hge : Nat.card V ≤ Nat.card ↥Al * Nat.card ↥(fixV (Al.map Φ)) := by
     rw [hAmap, hcard]
-    exact card_le_of_isFFStarOffender hA
+    exact ASVolI.burnsideB49x_offender_card hA
   have := hM.sixteen_mul_card_stab_le hK₁ hK₂ Al hsq hge (s := s) (by rw [hAmap]; exact hs)
   rwa [hAmap] at this
 

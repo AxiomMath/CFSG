@@ -1,20 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerOddAvg
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.GH73
-
-private lemma eq_of_mem_of_card_two {G : Type*} [Group G] {H : Subgroup G}
-    (hH : Nat.card H = 2) {a b : G} (ha : a ∈ H) (hb : b ∈ H) (ha1 : a ≠ 1) (hb1 : b ≠ 1) :
-    a = b := by
-  obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (1 : ↥H)).mp hH
-  have h1 : (⟨a, ha⟩ : ↥H) = y :=
-    huniq ⟨a, ha⟩ (fun h => ha1 (by simpa using congrArg Subtype.val h))
-  have h2 : (⟨b, hb⟩ : ↥H) = y :=
-    huniq ⟨b, hb⟩ (fun h => hb1 (by simpa using congrArg Subtype.val h))
-  exact congrArg Subtype.val (h1.trans h2.symm)
 
 theorem eq_of_central_odd_section {X : Type*} [Group X] [Finite X] (V M : Subgroup X)
     [V.Normal] [M.Normal] (hVM : V ≤ M) (hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a)
@@ -171,7 +163,7 @@ theorem eq_of_central_odd_section {X : Type*} [Group X] [Finite X] (V M : Subgro
       _ = 1 := by rw [hh]; group
   have hz'eq : z' = z := by
     have hcenter_eq : (⟨z', hz'S⟩ : ↥GS) = ⟨z, hzS⟩ :=
-      eq_of_mem_of_card_two (show Nat.card (Subgroup.center ↥GS) = 2 from hZ)
+      LieType.Multipliers.L34Upper.eq_of_card_two (show Nat.card (Subgroup.center ↥GS) = 2 from hZ)
         (Subgroup.mem_center_iff.mpr fun s => Subtype.ext (hz'C s.1 s.2))
         (Subgroup.mem_center_iff.mpr fun s => Subtype.ext (hzC s.1 s.2))
         (fun h => hz'ne (by simpa using congrArg Subtype.val h))

@@ -319,7 +319,7 @@ private theorem common_reflection_of_le3_left
       rw [hclosL]
       exact Subgroup.subset_closure ⟨j.1, rfl⟩, rfl⟩
   · intro hzero
-    exact ggIsReflection_ne_one (hrefl (Sum.inl j.1)) (ggLin_injective (p := 3) ι (by simpa only [map_one] using hzero))
+    exact cI_refl_ne_one (hrefl (Sum.inl j.1)) (ggLin_injective (p := 3) ι (by simpa only [map_one] using hzero))
 
 private theorem common_reflection_of_le3_right
     {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] (hp3 : p = 3)
@@ -389,7 +389,7 @@ private theorem common_reflection_of_le3_right
       rw [hclosK]
       exact Subgroup.subset_closure (Or.inl ⟨j, rfl⟩), rfl⟩
   · intro hzero
-    exact ggIsReflection_ne_one (hrefl (Sum.inl j.1)) (ggLin_injective (p := 3) ι (by simpa only [map_one] using hzero))
+    exact cI_refl_ne_one (hrefl (Sum.inl j.1)) (ggLin_injective (p := 3) ι (by simpa only [map_one] using hzero))
 
 theorem ggResLeviLE3_join_of_signedModel
     {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]

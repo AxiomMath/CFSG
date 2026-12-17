@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S206r
 public import CFSG.GroupTheory.StronglyEmbeddedTwoResidual
 import CFSG.LocalAnalysis.UniquenessCase.UC22OddPRank
 import CFSG.Quasithin.EmptyFaithful.S146zXGOrder
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -42,7 +43,7 @@ theorem three_dvd_card_of_isFundamentalOver {X : Type} [Group X] [Finite X]
     (hK : K_G176FunOrder) {q : ℕ} {Kb : Subgroup X}
     (h : CFSG.LocalAnalysis.UniquenessCase.IsFundamentalOver q Kb) :
     3 ∣ Nat.card ↥Kb :=
-  hK X q 3 Kb h Nat.prime_three (by norm_num) (CFSG.Quasithin.S146zX.three_dvd_mul_sq_sub_one q)
+  hK X q 3 Kb h Nat.prime_three (by norm_num) (three_dvd_mul_sq_sub_one q)
 
 theorem char_dvd_card_of_isFundamentalOver {X : Type} [Group X] [Finite X]
     (hK : K_G176FunOrder) {q r : ℕ} {Kb : Subgroup X}

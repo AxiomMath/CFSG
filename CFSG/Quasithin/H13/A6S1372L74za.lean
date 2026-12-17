@@ -92,7 +92,7 @@ theorem inner_of_natural_sl2_four {L : Subgroup (MulAut V)} {U Z : Subgroup V}
     (hsZ' : ∀ z ∈ Z, s⁻¹ z ∈ Z) (hsω : ω * s = s * ω) (hsL : ∀ l ∈ L, s * l * s⁻¹ ∈ L) :
     ∃ l ∈ L, ∀ x ∈ L, s * x * s⁻¹ = l * x * l⁻¹ := by
   classical
-  have hc2 : CharP F 2 := FFC.charP_two_of_card_pow (n := 2) (by rw [hF]; norm_num)
+  have hc2 : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2) (by rw [hF]; norm_num)
   obtain ⟨f, hfs, hfk, hfe⟩ := FFC.exists_natMap hπ
   obtain ⟨Ω, hΩ⟩ := LRed5.exists_equiv_of_section hfs hfk hωU hωU' hωZ hωZ'
   obtain ⟨Θ, hΘ⟩ := LRed5.exists_equiv_of_section hfs hfk hsU hsU' hsZ hsZ'

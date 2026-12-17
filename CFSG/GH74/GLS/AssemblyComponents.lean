@@ -2,33 +2,14 @@ module
 
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.GH74.GLS.Classes
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
 namespace CFSG.GH74.GLS
 
 open Subgroup Blueprint Assembly.LowTwoRank
-
-theorem pPrimeCore_quotient_eq_bot (X : Type*) [Group X] [Finite X] :
-    pPrimeCore 2 (X ⧸ pPrimeCore 2 X) = ⊥ := by
-  rw [pPrimeCore_eq_bot_iff]
-  intro H hH hcop
-  set N : Subgroup X := pPrimeCore 2 X with hN
-  let P : Subgroup X := H.comap (QuotientGroup.mk' N)
-  have hP : P.Normal := hH.comap _
-  have hcard : Nat.card P = Nat.card N * Nat.card H :=
-    QuotientGroup.card_preimage_mk N (H : Set (X ⧸ N))
-  have hPcop : Nat.Coprime 2 (Nat.card P) := by
-    rw [hcard]
-    exact Nat.Coprime.mul_right pPrimeCore_coprime_card hcop
-  have hPN : P ≤ N := le_sSup ⟨hP, hPcop⟩
-  have hH' : H = P.map (QuotientGroup.mk' N) := by
-    rw [Subgroup.map_comap_eq,
-      MonoidHom.range_eq_top_of_surjective _ (QuotientGroup.mk'_surjective N), top_inf_eq]
-  rw [hH', eq_bot_iff]
-  rintro _ ⟨x, hx, rfl⟩
-  have : x ∈ N := hPN hx
-  simp [QuotientGroup.eq_one_iff, this]
 
 theorem pPrimeCoreOf_le_of_normal {X : Type*} [Group X] [Finite X] (p : ℕ) [Fact p.Prime]
     {H K : Subgroup X} (hle : H ≤ K) (hN : (H.subgroupOf K).Normal) :
@@ -124,30 +105,13 @@ theorem isKGroupNative_of_surjective {X Y : Type} [Group X] [Group Y] (hX : IsKG
     ((SectionRank.IsKGroupCat.subgroup hX L).quotient φ.ker)
     (QuotientGroup.quotientKerEquivOfSurjective φ hφ).symm
 
-theorem centralizer_involution_ne_top {G : Type} [Group G] (hs : IsSimpleGroup G)
-    (hn : ∃ a b : G, a * b ≠ b * a) {x : G} (hx : orderOf x = 2) :
-    centralizer ({x} : Set G) ≠ ⊤ := by
-  intro h
-  have hxc : x ∈ center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have : g ∈ centralizer ({x} : Set G) := h ▸ Subgroup.mem_top g
-    rw [Subgroup.mem_centralizer_iff] at this
-    exact (this x rfl).symm
-  rcases (inferInstance : (center G).Normal).eq_bot_or_eq_top with hb | ht
-  · rw [hb, Subgroup.mem_bot] at hxc
-    rw [hxc, orderOf_one] at hx
-    omega
-  · obtain ⟨a, b, hab⟩ := hn
-    exact hab ((Subgroup.mem_center_iff.mp (ht ▸ Subgroup.mem_top b)) a)
-
 theorem inCalK2_of_isComponent {G : Type} [Group G] [Finite G] (hG : IsKProperSimple G)
     {x : G} (hx : orderOf x = 2) {K : Subgroup (CentralizerBar x)} (hK : IsComponent K) :
     InCalK2 ↥K := by
   obtain ⟨hs, hn, hKP⟩ := hG
   refine ⟨hK.1, ?_, ?_⟩
   · have hX : pPrimeCore 2 (CentralizerBar x) = ⊥ :=
-      pPrimeCore_quotient_eq_bot (↥(centralizer ({x} : Set G)))
+      Uniqueness.pPrimeCore_quotient_pPrimeCore (↥(centralizer ({x} : Set G)))
     apply le_antisymm
     · exact le_sSup ⟨inferInstance, isPGroup_two_center_of_subnormal hX hK.2⟩
     · have hN : (pCore 2 ↥K).Normal := inferInstance
@@ -166,7 +130,7 @@ theorem inCalK2_of_isComponent {G : Type} [Group G] [Finite G] (hG : IsKProperSi
         exact lt_irrefl _ h1
       · exact h
   · have hC : IsKGroupNative ↥(centralizer ({x} : Set G)) :=
-      isKGroupNative_of_kProper hKP (centralizer_involution_ne_top hs hn hx)
+      isKGroupNative_of_kProper hKP (barC_proper hs hn hx)
     let M := pPrimeCore 2 ↥(centralizer ({x} : Set G))
     let L : Subgroup ↥(centralizer ({x} : Set G)) := K.comap (QuotientGroup.mk' M)
     let φ : L →* ↥K := ((QuotientGroup.mk' M).comp L.subtype).codRestrict K fun y => y.2
@@ -281,20 +245,6 @@ theorem hasL2Model_odd_gt_three {K : Type} [Group K] {P : ℕ → Prop} (hP : �
   obtain ⟨k, hk⟩ := hodd
   exact ⟨p, f, hp, hf, ⟨⟨k, hk⟩, by omega⟩, hL⟩
 
-theorem isSubnormal_comap {A B : Type*} [Group A] [Group B] (f : A →* B) {H : Subgroup B}
-    (hH : H.IsSubnormal) : (H.comap f).IsSubnormal := by
-  induction hH with
-  | top => simp
-  | step H K hle hK hN ih =>
-    refine Subgroup.IsSubnormal.step _ (K.comap f) (Subgroup.comap_mono hle) ih ?_
-    rw [Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.comap_mono hle)]
-    have hN' := (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mp hN
-    intro g hg
-    rw [Subgroup.mem_normalizer_iff]
-    intro h
-    have := Subgroup.mem_normalizer_iff.mp (hN' hg) (f h)
-    simpa using this
-
 theorem ker_restrict_eq_pPrimeCore {C : Type*} [Group C] [Finite C] {L : Subgroup C}
     (hL : L.IsSubnormal) :
     ((QuotientGroup.mk' (pPrimeCore 2 C)).comp L.subtype).ker = pPrimeCore 2 ↥L := by
@@ -371,3 +321,95 @@ theorem exists_pComponent_of_component {G : Type} [Group G] [Finite G] {x : G}
     exact ⟨e₂.symm.trans (e₄.trans e₃)⟩
 
 end CFSG.GH74.GLS
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.K0
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.K0
+
+namespace CFSG.GH74.GLS
+open Subgroup
+open CFSG
+open scoped commutatorElement
+
+public theorem isPComponent_two_of_normal {X : Type*} [Group X] [Finite X] {L : Subgroup X}
+    (hLn : L.Normal) (hL : IsQuasisimple L) (hZ : center L = ⊥) (h2 : 2 ∣ Nat.card L) :
+    IsPComponent 2 L := by
+  have hcore : L ⊓ pPrimeCore 2 X = ⊥ := by
+    have hN : ((pPrimeCore 2 X).subgroupOf L).Normal := Subgroup.Normal.subgroupOf inferInstance L
+    rcases CFSG.LocalCores.quasisimple_normal_subgroups hL hN with htop | hcen
+    · exfalso
+      have hle : L ≤ pPrimeCore 2 X := fun l hl => by
+        have : (⟨l, hl⟩ : L) ∈ (pPrimeCore 2 X).subgroupOf L := htop ▸ Subgroup.mem_top _
+        exact this
+      have hcop : Nat.Coprime 2 (Nat.card (pPrimeCore 2 X)) := pPrimeCore_coprime_card
+      exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).1 hcop
+        (h2.trans (Subgroup.card_dvd_of_le hle))
+    · rw [hZ] at hcen
+      rw [eq_bot_iff]
+      rintro y ⟨hyL, hyO⟩
+      have hy : (⟨y, hyL⟩ : L) ∈ (pPrimeCore 2 X).subgroupOf L := hyO
+      have hy1 := hcen hy
+      rw [Subgroup.mem_bot] at hy1 ⊢
+      exact congrArg Subtype.val hy1
+  set π := QuotientGroup.mk' (pPrimeCore 2 X) with hπ
+  have hinj : ∀ a ∈ L, ∀ b ∈ L, π a = π b → a = b := by
+    intro a ha b hb hab
+    have h1 : a⁻¹ * b ∈ pPrimeCore 2 X := QuotientGroup.eq.mp hab
+    have h2 : a⁻¹ * b ∈ L ⊓ pPrimeCore 2 X := Subgroup.mem_inf.2 ⟨mul_mem (inv_mem ha) hb, h1⟩
+    rw [hcore, Subgroup.mem_bot, inv_mul_eq_one] at h2
+    exact h2
+  refine ⟨L.map π, ⟨?_, ?_⟩, hLn.isSubnormal, rfl, ?_⟩
+  · have hφ : Function.Injective (π.comp L.subtype) := fun a b hab =>
+      Subtype.ext (hinj a a.2 b b.2 hab)
+    have hr : (π.comp L.subtype).range = L.map π := by
+      rw [MonoidHom.range_comp, Subgroup.range_subtype]
+    exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
+      ((MonoidHom.ofInjective hφ).trans (MulEquiv.subgroupCongr hr)) hL
+  · exact (hLn.map π (QuotientGroup.mk'_surjective _)).isSubnormal
+  · intro J hJL _ hJmap
+    apply (lt_iff_le_not_ge.1 hJL).2
+    intro l hl
+    have hl' : π l ∈ J.map π := hJmap ▸ ⟨l, hl, rfl⟩
+    obtain ⟨j, hj, hjl⟩ := hl'
+    rw [← hinj j (hJL.le hj) l hl hjl]
+    exact hj
+
+end CFSG.GH74.GLS
+
+namespace CFSG.GH74.Generic.BProg.B3.SolvLiftQuasi
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open Subgroup
+open scoped MatrixGroups
+
+public theorem pPrimeCoreOf_le_of_subnormalIn {Q : Type} [Group Q] [Finite Q] {L M : Subgroup Q}
+    (hLM : L ≤ M) (h : (L.subgroupOf M).IsSubnormal) : pPrimeCoreOf 2 L ≤ pPrimeCoreOf 2 M := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have h1 := pPrimeCoreOf_le_of_subnormal (X := ↥M) 2 h
+  let e : ↥(L.subgroupOf M) ≃* ↥L := Subgroup.subgroupOfEquivOfLe hLM
+  have h2 : pPrimeCoreOf 2 L = (pPrimeCoreOf 2 (L.subgroupOf M)).map M.subtype := by
+    unfold pPrimeCoreOf
+    rw [Subgroup.map_map, ← pPrimeCore_map_iso 2 e, Subgroup.map_map]
+    rfl
+  rw [h2]
+  exact Subgroup.map_mono h1
+
+end CFSG.GH74.Generic.BProg.B3.SolvLiftQuasi
+
+namespace CFSG.GH74.GLS.IVK.Lifted32.Hyp
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open scoped commutatorElement
+
+end CFSG.GH74.GLS.IVK.Lifted32.Hyp

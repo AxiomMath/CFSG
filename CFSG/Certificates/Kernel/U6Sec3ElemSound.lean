@@ -123,9 +123,6 @@ theorem eq_unpack {p q : ℕ} (hp : canonK 693 10 (mask 10) (693 * 10) p = true)
 theorem unpack_get {p i : ℕ} (hi : i < 693) : (unpack 693 10 p)[i]! = pg 10 (mask 10) p i := by
   rw [unpack, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
 
-theorem strictN_val (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem canon_pidn : canonK 693 10 (mask 10) (693 * 10) (pidn 693 10) = true := by decide +kernel
 
 theorem idA_eq_pidn : idA 693 = unpack 693 10 (pidn 693 10) :=
@@ -152,7 +149,7 @@ theorem foldl_canon {L : List ℕ} (hL : ∀ t ∈ L, canonK 693 10 (mask 10) (6
   | nil => exact fun h => h
   | cons t L ih =>
     intro acc hacc
-    rw [List.foldl_cons, strictN_val]
+    rw [List.foldl_cons, QMdlK.strictN_q]
     exact ih (fun t' ht' => hL t' (List.mem_cons_of_mem t ht'))
       (canon_comp (hL t List.mem_cons_self) hacc)
 
@@ -170,7 +167,7 @@ theorem foldl_get {L : List ℕ} (hL : ∀ t ∈ L, canonK 693 10 (mask 10) (693
   | cons t L ih =>
     intro acc i hacc hi
     have ht := hL t List.mem_cons_self
-    rw [List.foldl_cons, strictN_val, ih (fun t' ht' => hL t' (List.mem_cons_of_mem t ht'))
+    rw [List.foldl_cons, QMdlK.strictN_q, ih (fun t' ht' => hL t' (List.mem_cons_of_mem t ht'))
       (canon_comp ht hacc) hi, comp_get ht hacc hi]
     rfl
 

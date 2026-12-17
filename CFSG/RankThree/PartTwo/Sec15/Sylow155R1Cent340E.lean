@@ -5,42 +5,13 @@ public import CFSG.RankThree.S4Free.StellmacherHosts
 import CFSG.Certificates.PerfectCoverBound
 import CFSG.GroupTheory.LocalCores.Components
 import CFSG.RankThree.PartTwo.KFacts.KS44OutSz
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec15.Sylow155R1
-
-private theorem res1340_ker_le {X : Type*} [Group X] [Group.IsPerfect X] {N : Subgroup X}
-    [N.Normal] (hN : Group.IsSolvable N) (hsimple : IsSimpleGroup (X ⧸ N)) {M : Type*} [Monoid M]
-    (ρ : X →* M) (hρ : ∃ x, ρ x ≠ 1) : ρ.ker ≤ N := by
-  by_contra hK
-  have hnorm : (ρ.ker.map (QuotientGroup.mk' N)).Normal :=
-    Subgroup.Normal.map ρ.normal_ker _ (QuotientGroup.mk'_surjective N)
-  have hsup : ρ.ker ⊔ N = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (ρ.ker.map (QuotientGroup.mk' N)) with h | h
-    · exact absurd (by rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h) hK
-    · rw [← QuotientGroup.ker_mk' N, ← Subgroup.comap_map_eq, h, Subgroup.comap_top]
-  have hg : Function.Surjective ((QuotientGroup.mk' ρ.ker).comp N.subtype) := by
-    intro q
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective ρ.ker q
-    obtain ⟨k, hk, n, hn, rfl⟩ :=
-      Subgroup.mem_sup_of_normal_left.1 (hsup ▸ Subgroup.mem_top x)
-    refine ⟨⟨n, hn⟩, ?_⟩
-    simp [(QuotientGroup.eq_one_iff k).2 hk]
-  have : Group.IsSolvable N := hN
-  have : Group.IsSolvable (X ⧸ ρ.ker) := Group.isSolvable_of_surjective hg
-  have : Nontrivial (X ⧸ ρ.ker) := by
-    obtain ⟨x, hx⟩ := hρ
-    refine ⟨⟨QuotientGroup.mk' ρ.ker x, 1, fun h => hx ?_⟩⟩
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, MonoidHom.mem_ker] at h
-    exact h
-  exact Group.IsPerfect.not_isSolvable (X ⧸ ρ.ker) inferInstance
-
-private theorem res1340_eq_one_of_mem {L : Type*} [Group L] {N : Subgroup L}
-    (hN3 : ¬ 3 ∣ Nat.card N) {g : L} (hgN : g ∈ N) (hg3 : g ^ 3 = 1) : g = 1 := by
-  rcases (Nat.dvd_prime Nat.prime_three).1 (orderOf_dvd_of_pow_eq_one hg3) with h | h
-  · exact orderOf_eq_one_iff.1 h
-  · exact absurd (h ▸ Subgroup.orderOf_dvd_natCard N hgN) hN3
 
 theorem res1340_hom_eq_one_of_not_three_dvd {L : Type*} [Group L] [Finite L]
     [Group.IsPerfect L] {N : Subgroup L} [N.Normal] (hN : Group.IsSolvable N)
@@ -49,7 +20,7 @@ theorem res1340_hom_eq_one_of_not_three_dvd {L : Type*} [Group L] [Finite L]
     {H : Type*} [Group H] [Finite H] (hH : ¬ 3 ∣ Nat.card H) (f : L →* H) : f = 1 := by
   by_contra hne
   have hker : f.ker ≤ N := by
-    refine res1340_ker_le hN hsimple f ?_
+    refine ker_le_of_perfect hN hsimple f ?_
     by_contra h
     push Not at h
     exact hne (MonoidHom.ext h)
@@ -57,7 +28,7 @@ theorem res1340_hom_eq_one_of_not_three_dvd {L : Type*} [Group L] [Finite L]
     rw [injective_iff_map_eq_one]
     intro x hx
     have hxker : (x : L) ∈ f.ker := hx
-    exact Subtype.ext (res1340_eq_one_of_mem hN3 (hker hxker) (hE.2 x x.2))
+    exact Subtype.ext (eq_one_of_pow_three_eq_one_of_mem hN3 (hker hxker) (hE.2 x x.2))
   have hdvd : Nat.card E ∣ Nat.card H := Subgroup.card_dvd_of_injective _ hinj
   rw [hE9] at hdvd
   exact hH (dvd_trans (by norm_num) hdvd)
@@ -92,8 +63,8 @@ private def res1340ComponentPerm (σ : MulAut S) :
     Equiv.Perm {J : Subgroup S // CFSG.IsComponent J} where
   toFun J := ⟨J.1.map σ.toMonoidHom, CFSG.LocalCores.isComponent_map_mulEquiv σ J.2⟩
   invFun J := ⟨J.1.map σ.symm.toMonoidHom, CFSG.LocalCores.isComponent_map_mulEquiv σ.symm J.2⟩
-  left_inv J := Subtype.ext (CFSG.LocalCores.map_map_symm σ J.1)
-  right_inv J := Subtype.ext (CFSG.LocalCores.map_map_symm σ.symm J.1)
+  left_inv J := Subtype.ext (LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv σ J.1)
+  right_inv J := Subtype.ext (LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv σ.symm J.1)
 
 private def res1340ComponentPermHom {L : Type*} [Group L] (φ : L →* MulAut S) :
     L →* Equiv.Perm {J : Subgroup S // CFSG.IsComponent J} where
@@ -108,18 +79,6 @@ private def res1340ComponentPermHom {L : Type*} [Group L] (φ : L →* MulAut S)
     change J.1.map (φ (l * m)).toMonoidHom = (J.1.map (φ m).toMonoidHom).map (φ l).toMonoidHom
     rw [map_mul, Subgroup.map_map]
     rfl
-
-private theorem res1340_conj_injective {J : Type*} [Group J] (hZ : Subgroup.center J = ⊥) :
-    Function.Injective (MulAut.conj : J →* MulAut J) := by
-  intro g g' h
-  have hc : g'⁻¹ * g ∈ Subgroup.center J := Subgroup.mem_center_iff.2 fun x => by
-    have hx := congrArg (fun φ : MulAut J => φ x) h
-    simp only [MulAut.conj_apply] at hx
-    calc x * (g'⁻¹ * g) = g'⁻¹ * (g' * x * g'⁻¹) * g := by group
-      _ = g'⁻¹ * (g * x * g⁻¹) * g := by rw [hx]
-      _ = g'⁻¹ * g * x := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.1 hc).symm
 
 private theorem res1340_map_component_eq {L : Type*} [Group L] [Group.IsPerfect L] [Finite S]
     (hthree : ∀ J₁ J₂ J₃ : Subgroup S, CFSG.IsComponent J₁ → CFSG.IsComponent J₂ →
@@ -138,7 +97,7 @@ private theorem res1340_map_component_eq {L : Type*} [Group L] [Group.IsPerfect 
     · exact hab (Subtype.ext h)
     · exact hac (Subtype.ext h)
     · exact hbc (Subtype.ext h)
-  have h := CFSG.Certificates.perfect_perm_trivial hcard (res1340ComponentPermHom φ) l
+  have h := perfect_hom_perm_eq_one hcard (res1340ComponentPermHom φ) l
   exact congrArg (fun p : Equiv.Perm {J : Subgroup S // CFSG.IsComponent J} =>
     (p ⟨J, hJ⟩ : {J : Subgroup S // CFSG.IsComponent J}).1) h
 
@@ -169,7 +128,7 @@ private theorem res1340_fixed_of_isComponent {L : Type*} [Group L]
       exact Subgroup.commutator_mono le_top le_top
     rwa [Group.isPerfect_def.mp ‹Group.IsPerfect L›, ← MonoidHom.range_eq_map] at h1
   have hinj : Function.Injective (MulAut.conj : ↥J →* MulAut ↥J) :=
-    res1340_conj_injective hZJ
+    conj_injective_of_center_bot hZJ
   have hex : ∀ l : L, ∃ j : ↥J, MulAut.conj j = ρ l := fun l => hrange ⟨l, rfl⟩
   choose γ hγ using hex
   let g : L →* ↥J :=

@@ -20,7 +20,7 @@ theorem false_of_isCompIn_conj_centralizer (hI : NoCaseI) {G : Type} [Group G] [
   have hmem : ∀ x ∈ K, g⁻¹ * x * g ∈ centralizer (K : Set G) := by
     intro x hx
     apply hg.1
-    rw [AS16.mem_conjugate_iff']
+    rw [OddStandard.SmallF3.Omega.mem_conjugate_iff]
     have : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
     rw [this]
     exact hx

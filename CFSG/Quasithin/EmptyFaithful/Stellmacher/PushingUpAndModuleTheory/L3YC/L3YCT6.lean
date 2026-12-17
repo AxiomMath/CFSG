@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCT6Lin
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCF12
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,32 +19,6 @@ namespace Stellmacher.PU.L3YC
 section Normalizer
 
 variable {G : Type} [Group G]
-
-theorem normalizer_le_normalizer_centralizer (L : Subgroup G) :
-    Subgroup.normalizer (L : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (L : Set G) : Set G) := by
-  intro g hg
-  have key : ∀ g ∈ Subgroup.normalizer (L : Set G), ∀ x ∈ Subgroup.centralizer (L : Set G),
-      g * x * g⁻¹ ∈ Subgroup.centralizer (L : Set G) := by
-    intro g hg x hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro l hl
-    have hl' : g⁻¹ * l * g ∈ L := (Subgroup.mem_normalizer_iff''.mp hg l).mp hl
-    have := hx _ hl'
-    calc l * (g * x * g⁻¹) = g * ((g⁻¹ * l * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * l * g)) * g⁻¹ := by rw [this]
-      _ = g * x * g⁻¹ * l := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun hx => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hx
-  simpa [mul_assoc] using this
-
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) : g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA x, hB x]
 
 end Normalizer
 
@@ -80,12 +57,12 @@ theorem pu_t6 (h113 : StageLemma14113) (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hNQ : Subgroup.normalizer (L : Set G) ≤
       Subgroup.normalizer (c134Q (L ⊔ Sgp153 T V₁) L : Set G) := by
     rw [hQeq]
-    exact MS93.le_normalizer_commutator_of
+    exact le_normalizer_commutator_of
       (normalizer_le_normalizer_pCoreOf 2 L) le_rfl
   have hNV : ∀ g ∈ Subgroup.normalizer (L : Set G), g ∈ Subgroup.normalizer (Vc : Set G) := by
     intro g hg
     rw [hVcCQ, c134CQ]
-    exact mem_normalizer_inf (hNQ hg) (normalizer_le_normalizer_centralizer L hg)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hNQ hg) (normalizer_le_normalizer_CE L hg)
   have hcVc : c₀ ∈ Vc := hVcCQ ▸ hc₀
   have hconj : ∀ A B : Subgroup G, B6.conjSub t' A = B → ∀ x ∈ A, t' * x * t'⁻¹ ∈ B := by
     intro A B h x hx

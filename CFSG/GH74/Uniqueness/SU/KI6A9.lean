@@ -5,6 +5,10 @@ public import CFSG.GH74.Uniqueness.SU.KI6BGroup
 public import CFSG.GH74.Uniqueness.SU.KI6A9Stab
 public import CFSG.GH74.Uniqueness.SU.SU13TB3Gen
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.Glue
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -18,12 +22,12 @@ variable {H : Type} [Group H] [Finite H] {T : Sylow 2 H} {H₀ : Subgroup H}
 theorem Cfg.mem_of_conj_mem (h : Cfg H T H₀) {t : H} (htc : t ∈ center H) (ht2 : orderOf t = 2)
     {m y : H} (hy : y ∈ H₀) (hy2 : orderOf y = 2) (hyt : y ≠ t) (hm : m⁻¹ * y * m ∈ H₀) :
     m ∈ H₀ := by
-  have hy2' : y * y = 1 := mul_self_eq_one_of_orderOf_two hy2
-  have ht2' : t * t = 1 := mul_self_eq_one_of_orderOf_two ht2
+  have hy2' : y * y = 1 := mul_self_eq_one_of_orderOf_eq_two hy2
+  have ht2' : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two ht2
   have hy1 : y ≠ 1 := by intro h1; rw [h1, orderOf_one] at hy2; omega
   have hnot : t ∉ zpowers y := by
     intro hmem
-    rcases LemmaYAux.eq_one_or_eq_of_mem_zpowers hy2' hmem with h1 | h1
+    rcases mem_zpowers_involution hy2' hmem with h1 | h1
     · rw [h1, orderOf_one] at ht2; omega
     · exact hyt h1.symm
   have hcomm : y * t = t * y := Subgroup.mem_center_iff.mp htc y
@@ -73,7 +77,7 @@ theorem Cfg.ki6TwoA9 (h : Cfg H T H₀) {L : Subgroup H} (hL : IsComponent L)
   have := hLn
   obtain ⟨t, htc, ht2⟩ := exists_central_involution h.odd h.cen
   have ht1 : t ≠ 1 := by intro h1; rw [h1, orderOf_one] at ht2; omega
-  have ht2' : t * t = 1 := mul_self_eq_one_of_orderOf_two ht2
+  have ht2' : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two ht2
   have hZp := h.isPGroup_center_component hL
   have hA' := hA
   obtain ⟨hq, hfin, hcard, ⟨e₀⟩⟩ := hA
@@ -106,7 +110,7 @@ theorem Cfg.ki6TwoA9 (h : Cfg H T H₀) {L : Subgroup H} (hL : IsComponent L)
     have hcommxk : (x : H) * k = k * x := Subgroup.mem_centralizer_iff.mp hkC (x : H) x.2
     have hknot : k ∉ zpowers t := by
       intro hmem
-      rcases LemmaYAux.eq_one_or_eq_of_mem_zpowers ht2' hmem with h1 | h1
+      rcases mem_zpowers_involution ht2' hmem with h1 | h1
       · exact hk1 h1
       · exact hkt h1
     have hk2 : ∃ n : ℕ, k ^ (2 ^ n) = 1 := by

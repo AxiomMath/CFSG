@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.K133.PerfectUnip
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -12,13 +13,6 @@ open Module
 open scoped commutatorElement
 
 variable {K V G : Type*} [Field K] [AddCommGroup V] [Module K V] [Group G]
-
-theorem pow_finrank_eq_zero_of_isNilpotent [FiniteDimensional K V] {n : Module.End K V}
-    (hnil : IsNilpotent n) : n ^ finrank K V = 0 := by
-  have h1 := IsNilpotent.charpoly_eq_X_pow_finrank hnil
-  have h2 := LinearMap.aeval_self_charpoly n
-  rw [h1] at h2
-  simpa using h2
 
 theorem perfect_unipotent_of_nilpotent_three_sub [FiniteDimensional K V] (R : Submodule K V)
     (hR : finrank K R = 3) (ρ : G →* Module.End K V) (hG : Group.IsPerfect G)
@@ -711,18 +705,6 @@ theorem rank_one_or_two [FiniteDimensional K V] (hV : finrank K V = 4) {N : Modu
     have : N y ∈ LinearMap.range N := LinearMap.mem_range_self N y
     rw [hbot, Submodule.mem_bot] at this
     simpa using this
-  omega
-
-theorem finrank_sup_eq_two_of_ne [FiniteDimensional K V] {A B : Submodule K V} (hA : finrank K A = 1)
-    (hB : finrank K B = 1) (hne : A ≠ B) : finrank K ↥(A ⊔ B) = 2 := by
-  have h := Submodule.finrank_sup_add_finrank_inf_eq A B
-  have hinf : finrank K ↥(A ⊓ B) = 0 := by
-    by_contra h0
-    have hle : finrank K ↥(A ⊓ B) ≤ 1 := hA ▸ Submodule.finrank_mono inf_le_left
-    have h1 : finrank K ↥(A ⊓ B) = 1 := by omega
-    have e1 : A ⊓ B = A := Submodule.eq_of_le_of_finrank_eq inf_le_left (by rw [h1, hA])
-    have e2 : A ⊓ B = B := Submodule.eq_of_le_of_finrank_eq inf_le_right (by rw [h1, hB])
-    exact hne (e1.symm.trans e2)
   omega
 
 theorem rank_add_ne_one [FiniteDimensional K V] (hV : finrank K V = 4) {N₁ N₂ : Module.End K V}

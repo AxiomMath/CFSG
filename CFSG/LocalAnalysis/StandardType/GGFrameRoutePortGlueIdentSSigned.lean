@@ -12,10 +12,6 @@ open CFSG.Assembly CFSG.StandardType CFSG.StandardType.ChoiceTwo
 
 variable {G : Type} [Group G] {Bs : Subgroup G}
 
-private lemma sgnZ_xor (a b : Bool) (x : ZMod 3) :
-    sgnZ a (sgnZ b x) = sgnZ (Bool.xor a b) x := by
-  cases a <;> cases b <;> simp [sgnZ, Bool.xor]
-
 private lemma sgnZ_one_injective (b c : Bool)
     (h : sgnZ b (1 : ZMod 3) = sgnZ c 1) : b = c := by
   cases b <;> cases c <;> simp only [sgnZ] at h ⊢

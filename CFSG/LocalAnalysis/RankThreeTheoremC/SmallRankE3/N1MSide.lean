@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.N1Defs
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P65Basic
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.Extremal
 public import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -11,7 +12,7 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.N1
 
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.AGLEmbedding Subgroup
 open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty (IsMaxFInvariantIn IsFInvariantIn
-  p65_fusionIsSylowIn_conj p65_mem_normalizer_of_map_eq)
+  p65_fusionIsSylowIn_conj)
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x z : G}
 
@@ -97,7 +98,7 @@ theorem p65_covering_of_le_core (hS : Sit G p P M) (hx : SmallRankPoint P M x)
     obtain ⟨c, hc, hFc⟩ := CFSG.Goldschmidt.G310.exists_conj_of_invariant_sylows
       hprime hf hbotp hD3 bot_le hFsyl hFm bot_le bot_le
     have hcD : c ∈ D := (mem_inf.mp hc).1
-    have hn := p65_mem_normalizer_of_map_eq hFc
+    have hn := AGLEmbedding.inv_mul_mem_normalizer_of_map_conj_eq hFc
     exact ⟨c, hcD, c⁻¹ * m, mem_inf.mpr ⟨M.mul_mem (M.inv_mem (hDM hcD)) hm, hn⟩,
       (mul_inv_cancel_left c m).symm⟩
 

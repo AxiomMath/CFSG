@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KF148Sig.Transport
 public import Certificates.Certificate12647
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -10,29 +11,23 @@ namespace CFSG.AGLEmbeddingD2.Wilson.Coordinator.KF148Sig.A7
 open Equiv Subgroup CFSG.GH74.GLS A7Sig148
 
 
-theorem stmt_holds : A7Sig148.stmt := of_decide_eq_true Certificates.certificate12647
-
 @[expose] def E0 : Subgroup (alternatingGroup (Fin 7)) where
   carrier := {x | (x : Perm (Fin 7)) ∈ E0l}
-  mul_mem' {_ _} ha hb := stmt_holds.1 _ ha _ hb
+  mul_mem' {_ _} ha hb := CertificateChecks.Batch12647.stmt_ok.1 _ ha _ hb
   one_mem' := List.mem_cons_self ..
-  inv_mem' {_} ha := stmt_holds.2.1 _ ha
+  inv_mem' {_} ha := CertificateChecks.Batch12647.stmt_ok.2.1 _ ha
 
 theorem mem_E0 {x : alternatingGroup (Fin 7)} : x ∈ E0 ↔ (x : Perm (Fin 7)) ∈ E0l := Iff.rfl
-
-theorem card_alt7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
 
 theorem card_E0 : Nat.card E0 = 9 := by
   have e : ↥E0 ≃ {σ : Perm (Fin 7) // σ ∈ E0l.toFinset} :=
     { toFun := fun x => ⟨(x : alternatingGroup (Fin 7)), List.mem_toFinset.mpr x.2⟩
       invFun := fun σ => ⟨⟨σ.1, Equiv.Perm.mem_alternatingGroup.mpr
-          (stmt_holds.2.2.2.1 _ (List.mem_toFinset.mp σ.2))⟩, List.mem_toFinset.mp σ.2⟩
+          (CertificateChecks.Batch12647.stmt_ok.2.2.2.1 _ (List.mem_toFinset.mp σ.2))⟩, List.mem_toFinset.mp σ.2⟩
       left_inv := fun x => rfl
       right_inv := fun σ => rfl }
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe,
-    List.toFinset_card_of_nodup stmt_holds.2.2.1]
+    List.toFinset_card_of_nodup CertificateChecks.Batch12647.stmt_ok.2.2.1]
   rfl
 
 @[expose] noncomputable def toSylow {E : Subgroup (alternatingGroup (Fin 7))}
@@ -93,7 +88,7 @@ theorem mem_V_of_mem_core {K : Subgroup (alternatingGroup (Fin 7))}
       x * ((c : alternatingGroup (Fin 7)) : Perm (Fin 7)) := by
     have := congrArg Subtype.val hcomm
     exact this
-  obtain ⟨h6, h2⟩ := stmt_holds.2.2.2.2.2.2.2.2.2.2.2.2.2.1 _ hx hx1' _ hsign hcomm'
+  obtain ⟨h6, h2⟩ := CertificateChecks.Batch12647.stmt_ok.2.2.2.2.2.2.2.2.2.2.2.2.2.1 _ hx hx1' _ hsign hcomm'
   apply h2
   have hd := dvd_two_of_dvd_six (orderOf_dvd_of_pow_eq_one h6) hord
   exact orderOf_dvd_iff_pow_eq_one.mp hd
@@ -106,7 +101,7 @@ theorem mem_of_orb {K : Subgroup (alternatingGroup (Fin 7))}
   rcases hl _ htl ht1 u hu with rfl | ⟨y, hy, rfl⟩
   · exact ⟨1, K.one_mem, rfl⟩
   · have hyA : y ∈ alternatingGroup (Fin 7) :=
-      Equiv.Perm.mem_alternatingGroup.mpr (stmt_holds.2.2.2.1 y hy)
+      Equiv.Perm.mem_alternatingGroup.mpr (CertificateChecks.Batch12647.stmt_ok.2.2.2.1 y hy)
     refine ⟨⟨y, hyA⟩ * t * ⟨y, hyA⟩⁻¹, (mem_normalizer_iff.1 (hN hy) t).1 htK, rfl⟩
 
 theorem eq_bot_of_isPerfect_of_comm {G : Type*} [Group G] {K : Subgroup G}
@@ -126,7 +121,7 @@ theorem eq_top_of_E0 {K : Subgroup (alternatingGroup (Fin 7))}
     (hgen : K ≤ ⨆ (x : alternatingGroup (Fin 7)) (_ : x ∈ E0) (_ : x ≠ 1),
       pPrimeCoreOf 3 (K ⊓ centralizer ({x} : Set (alternatingGroup (Fin 7))))) : K = ⊤ := by
   obtain ⟨hmE, hiE, hndE, hevE, -, hmV1, hiV1, hevV1, hcV1, hmV2, hiV2, hevV2, hcV2, -,
-    horb1, horb2, hwords⟩ := stmt_holds
+    horb1, horb2, hwords⟩ := CertificateChecks.Batch12647.stmt_ok
   set S : Set (alternatingGroup (Fin 7)) :=
     {k | k ∈ K ∧ ((k : Perm (Fin 7)) ∈ V1l ∨ (k : Perm (Fin 7)) ∈ V2l)} with hS
   have hKS : K ≤ closure S := by

@@ -47,7 +47,7 @@ theorem excLang_jhom_ker_le_center {p : ℕ} {X J : Subgroup Ω} (hX : CFSG.Open
       group
     exact (QuotientGroup.eq_one_iff _).1 hker
   have hZ : (⟨l.1, hJX l.2⟩ : ↥X) ∈ Subgroup.center ↥X :=
-    CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.mem_center_of_commutator_mem_center hX.1 hc
+    ggrk_mem_center_of_commutator_mem_center hX.1 hc
   refine Subgroup.mem_center_iff.2 fun j => Subtype.ext ?_
   exact congrArg (Subtype.val : ↥X → Ω) (Subgroup.mem_center_iff.1 hZ ⟨j.1, hJX j.2⟩)
 
@@ -69,7 +69,7 @@ theorem excLang_jbar_equiv {p : ℕ} (hp : p.Prime) {X J Y : Subgroup Ω} (hX : 
   have hΘker : Θ.ker ≤ Subgroup.center ↥J := by
     intro l hl
     have hc : ρ' l ∈ Subgroup.center ↥JI := (QuotientGroup.eq_one_iff (ρ' l)).1 hl
-    refine CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.mem_center_of_commutator_mem_center hperfJ fun j => ?_
+    refine ggrk_mem_center_of_commutator_mem_center hperfJ fun j => ?_
     apply excLang_jhom_ker_le_center hX hnt hJX θ
     have hcomm : K155X.l154JHom p hJX θ l * K155X.l154JHom p hJX θ j =
         K155X.l154JHom p hJX θ j * K155X.l154JHom p hJX θ l :=

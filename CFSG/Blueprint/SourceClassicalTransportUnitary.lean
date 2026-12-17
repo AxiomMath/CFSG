@@ -107,7 +107,7 @@ theorem stated_of_sourceClassicalModel_PSU {X : Type} [Group X] {n p f : ℕ}
       (fun x y y' => by rw [map_add, map_add])
       (fun c x y => by rw [map_smul, map_smul, RingHom.id_apply])
     have hbi : ∀ i, b.equivFun (b i) = Pi.single i 1 := fun i => by
-      rw [Basis.equivFun_apply, Basis.repr_self, Finsupp.single_eq_pi_single]
+      rw [Basis.equivFun_apply, Basis.repr_self, Finsupp.coe_single]
     have hext : B = B' := by
       refine LinearMap.ext_basis b b fun i j => ?_
       change hh (b i) (b j) = gramForm hU G (b.equivFun (b i)) (b.equivFun (b j))
@@ -150,10 +150,11 @@ theorem stated_of_sourceClassicalModel_PSU {X : Type} [Group X] {n p f : ℕ}
   let e₁ : (Fin n → K) ≃ₗ[K] (Fin n → K) := LinearEquiv.ofLinearMap
     (Matrix.toLin' ((P⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K))
     (Matrix.toLin' (P : Matrix (Fin n) (Fin n) K))
-    (by rw [← Matrix.toLin'_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Matrix.toLin'_one])
-    (by rw [← Matrix.toLin'_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Matrix.toLin'_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Units.val_mul,
+      inv_mul_cancel, Units.val_one, Matrix.mulVecLin_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Units.val_mul,
+      mul_inv_cancel, Units.val_one, Matrix.mulVecLin_one])
+
   let b' : Basis (Fin n) K V := Basis.ofEquivFun (b.equivFun.trans e₁)
   have hb' : ∀ x, b.equivFun x = (P : Matrix (Fin n) (Fin n) K) *ᵥ b'.equivFun x := by
     intro x

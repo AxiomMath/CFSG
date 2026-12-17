@@ -99,7 +99,7 @@ theorem form_sub_left (a b v : Fin (m + 1) ⊕ Fin (m + 1) → F) :
 
 theorem form_sub_right (v a b : Fin (m + 1) ⊕ Fin (m + 1) → F) :
     form v (a - b) = form v a - form v b := by
-  rw [sub_eq_add_neg, form_add_right, form_neg_right]; ring
+  rw [sub_eq_add_neg, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_neg_right]; ring
 
 theorem phi_inj (hτ : ∀ x, τ (τ x) = x) (c' : F) (hc' : c' ≠ 0) (hc : N * N.map τ = c' • 1)
     (y : Fin (m + 1) ⊕ Fin (m + 1) → F) (h : phi N τ y = 0) : y = 0 := by
@@ -118,7 +118,7 @@ theorem exists_form_phi_ne_of_ne (hτ : ∃ a, τ a ≠ a) (hinj : ∀ y, phi N 
   have hsym : ∀ x y, form x (phi N τ y) + form y (phi N τ x) = 0 := by
     intro x y
     have h := hcon (x + y)
-    rw [phi_add, form_add_left, form_add_right, form_add_right, hcon x, hcon y] at h
+    rw [phi_add, form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, hcon x, hcon y] at h
     linear_combination h
   obtain ⟨a, ha⟩ := hτ
   have hz : ∀ x y, form x (phi N τ y) = 0 := by
@@ -141,7 +141,7 @@ theorem exists_form_ne_of_sq_neg (h2 : (2 : F) ≠ 0)
   have hsym : ∀ x y, form x (N *ᵥ y) + form y (N *ᵥ x) = 0 := by
     intro x y
     have h := hcon (x + y)
-    rw [Matrix.mulVec_add, form_add_left, form_add_right, form_add_right, hcon x, hcon y] at h
+    rw [Matrix.mulVec_add, form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, hcon x, hcon y] at h
     linear_combination h
   have hsq : ∀ y, N *ᵥ (N *ᵥ y) = -y := by
     intro y; rw [Matrix.mulVec_mulVec, hN2, Matrix.neg_mulVec, Matrix.one_mulVec]
@@ -187,7 +187,7 @@ theorem exists_fixed_pair_lin (h2 : (2 : F) ≠ 0)
   have hform : form (N *ᵥ y + y) (N *ᵥ w' + w') = 2 * form (N *ᵥ y + y) w' := by
     have h := form_mulVec_of_isometry N hN (N *ᵥ y + y) (N *ᵥ w')
     rw [hu, hsq] at h
-    rw [form_add_right, ← h]; ring
+    rw [HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, ← h]; ring
   refine ⟨N *ᵥ y + y, (form (N *ᵥ y + y) (N *ᵥ w' + w'))⁻¹ • (N *ᵥ w' + w'), hu, ?_, ?_⟩
   · rw [Matrix.mulVec_smul, hw'']
   · rw [form_smul_right, inv_mul_cancel₀]

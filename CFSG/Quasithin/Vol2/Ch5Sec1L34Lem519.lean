@@ -5,6 +5,13 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1L34Inputs2
 public import CFSG.Quasithin.Vol2.Ch5ModulesNat
 public import CFSG.Quasithin.Vol2.Ch6NatFacts
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -40,7 +47,7 @@ theorem NatL2Data.two_eq_zero (D : NatL2Data L W n) : (2 : D.K) = 0 := by
     rintro rfl
     have : Nat.card D.K = 1 := by simpa using D.card
     exact (Finite.one_lt_card (α := D.K)).ne' this
-  have h := FiniteField.cast_card_eq_zero D.K
+  have h := Nat.cast_card_eq_zero D.K
   rw [← Nat.card_eq_fintype_card, D.card] at h
   push_cast at h
   exact (pow_eq_zero_iff hn).mp h
@@ -58,7 +65,7 @@ theorem IsNatModCh5.mem_centralizer_of_fix (h : IsNatModCh5 L W n) {d w : G} (hd
     have h2 : (⟨w, hw⟩ : ↥W) = 1 := (map_eq_one_iff D.E D.E.injective).mp h1
     exact congrArg Subtype.val h2
   have hgw : conjAct W g ⟨w, hw⟩ = ⟨w, hw⟩ :=
-    Subtype.ext (by rw [conjAct_apply_coe]; exact hdw)
+    Subtype.ext (by rw [Ch4.G2Ru.conjAct_apply_coe]; exact hdw)
   have hAv : (A : Matrix (Fin 2) (Fin 2) D.K).mulVec (Multiplicative.toAdd (D.E ⟨w, hw⟩)) =
       Multiplicative.toAdd (D.E ⟨w, hw⟩) := by
     rw [← hA, ← D.toAdd_E_conj, hgw]
@@ -111,49 +118,13 @@ theorem card_of_lieModel_L2 {X : Type} [Group X] {n : ℕ} (hn : 1 ≤ n)
     simp
   all_goals exact absurd h0 (by norm_num)
 
-theorem eq_one_of_mem_of_pow_three {P : Subgroup G} (hP : IsPGroup 2 P) {d : G} (hd : d ∈ P)
-    (hd3 : d ^ 3 = 1) : d = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨d, hd⟩
-  have h1 : d ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have h2 : orderOf d ∣ Nat.gcd (2 ^ k) 3 :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h1) (orderOf_dvd_of_pow_eq_one hd3)
-  have h3 : Nat.gcd (2 ^ k) 3 = 1 := Nat.Coprime.pow_left k (by norm_num)
-  rw [h3, Nat.dvd_one, orderOf_eq_one_iff] at h2
-  exact h2
-
-theorem comm_of_mem_of_isElemAbelian {V : Subgroup G} (hV : IsElemAbelian 2 V) {a b : G}
-    (ha : a ∈ V) (hb : b ∈ V) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hV ha hb
-
 variable [Finite G]
-
-theorem exists_mem_centralizer_of_isPGroup {T W : Subgroup G} (hT : IsPGroup 2 T) (hWT : W ≤ T)
-    (hTW : T ≤ Subgroup.normalizer (W : Set G)) (hW : W ≠ ⊥) :
-    ∃ w ∈ W, w ≠ 1 ∧ w ∈ Subgroup.centralizer (T : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent ↥T := hT.isNilpotent
-  have : (W.subgroupOf T).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hWT).mpr hTW
-  have hne : W.subgroupOf T ≠ ⊥ := by
-    intro hb
-    apply hW
-    rw [eq_bot_iff]
-    intro x hx
-    have : (⟨x, hWT hx⟩ : ↥T) ∈ W.subgroupOf T := hx
-    rw [hb, Subgroup.mem_bot] at this
-    exact Subgroup.mem_bot.mpr (congrArg Subtype.val this)
-  obtain ⟨⟨⟨x, hxT⟩, hxW, hxZ⟩, hx1⟩ :=
-    Subgroup.ne_bot_iff_exists_ne_one.mp (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  refine ⟨x, hxW, fun h1 => hx1 (Subtype.ext (Subtype.ext h1)), ?_⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro t ht
-  have := Subgroup.mem_center_iff.mp hxZ ⟨t, ht⟩
-  exact (congrArg Subtype.val this)
 
 theorem exists_mem_omegaOneCenter {T V W : Subgroup G} (hT : IsPGroup 2 T)
     (hV : IsElemAbelian 2 V) (hWV : W ≤ V) (hVT : V ≤ T)
     (hTW : T ≤ Subgroup.normalizer (W : Set G)) (hW : W ≠ ⊥) :
     ∃ z ∈ W, z ≠ 1 ∧ z ∈ quasithinOmegaOneCenter T := by
-  obtain ⟨z, hzW, hz1, hzC⟩ := exists_mem_centralizer_of_isPGroup hT (hWV.trans hVT) hTW hW
+  obtain ⟨z, hzW, hz1, hzC⟩ := exists_ne_one_mem_centralizer hT (hWV.trans hVT) hTW hW
   exact ⟨z, hzW, hz1,
     mem_quasithinOmegaOneCenter_iff.mpr ⟨hVT (hWV hzW), hzC, hV.2 z (hWV hzW)⟩⟩
 
@@ -175,8 +146,8 @@ theorem card_quot_dvd_card_autOn (h : Hyp5_0_1 G T M L n)
     Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) ∣ Nat.card ↥(autOn L V) := by
   have hC := h.inf_centralizer_le hLV hVL
   have he : (pCoreOf 2 L).subgroupOf L = CFSG.pCore 2 ↥L := by
-    exact map_subtype_subgroupOf' (CFSG.Open.pCore 2 ↥L)
-  rw [card_autOn_eq_relIndex hLV, ← Subgroup.index, ← he, Subgroup.relIndex]
+    exact map_subtype_subgroupOf_eq (CFSG.Open.pCore 2 ↥L)
+  rw [AutOn.card_autOn_eq_relIndex hLV, ← Subgroup.index, ← he, Subgroup.relIndex]
   exact Subgroup.index_dvd_of_le fun x hx => hC hx
 
 theorem n_eq_two_of_isBarS5 (h : Hyp5_0_1 G T M L n) (hV : IsCh5Module T L V)
@@ -216,7 +187,7 @@ theorem V_le_T (h : Hyp5_0_1 G T M L n) (hV : IsCh5Module T L V) : V ≤ T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hred := hV.isTwoReducedIn
   have hP : V ≤ pCoreOf 2 (L ⊔ T) :=
-    le_pCoreOf_of_le_normalizer 2 hred.1 hred.2.1 (isPGroup_of_isElemAbelian hred.2.2.1)
+    le_pCoreOf_of_le_normalizer 2 hred.1 hred.2.1 (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hred.2.2.1)
   exact hP.trans (CFSG.Quasithin.pCoreOf_le_of_isSylowTwoOf (h.isSylowTwoOf le_sup_right))
 
 theorem conj_ne_of_isNatModCh5 (h : Hyp5_0_1 G T M L n) {W : Subgroup G} {k : ℕ}
@@ -231,7 +202,7 @@ theorem conj_ne_of_isNatModCh5 (h : Hyp5_0_1 G T M L n) {W : Subgroup G} {k : �
     rw [hb, Subgroup.mem_bot] at hw
     exact hw1 hw
   have hle := h.inf_centralizer_le hW.1 hWne
-  exact hd1 (eq_one_of_mem_of_pow_three (pCoreOf_isPGroup 2 L) (hle ⟨hd, hc⟩) hd3)
+  exact hd1 (eq_one_of_pow_three (pCoreOf_isPGroup 2 L) (hle ⟨hd, hc⟩) hd3)
 
 end Hyp5_0_1
 
@@ -258,8 +229,8 @@ theorem stmt5_1_19_of_inputs (h513 : Stmt5_1_3) (h515 : Stmt5_1_15) (h516 : Stmt
     refine (Subgroup.eq_of_le_of_card_ge hD₃ ?_).symm
     rw [hDcard, h3, hn2]
     norm_num
-  obtain ⟨d, hdD₃, hd1⟩ := exists_ne_one_of_card_prime Nat.prime_three h3
-  have hd3 := pow_three_of_mem_of_card_three h3 hdD₃
+  obtain ⟨d, hdD₃, hd1⟩ := LocalAnalysis.UniquenessCase.PartOne.Section8.R8105.exists_ne_one_of_card_prime Nat.prime_three h3
+  have hd3 := LocalAnalysis.AGL81TheoremCD.Section8.P812Hyp.pow_three_of_mem_card_three h3 hdD₃
   have hdD : d ∈ D := hD₃ hdD₃
   have hdBorel : d ∈ borelL T L := hN.2.1.1 hdD
   have hdL : d ∈ L := hdBorel.1
@@ -288,11 +259,11 @@ theorem stmt5_1_19_of_inputs (h513 : Stmt5_1_3) (h515 : Stmt5_1_15) (h516 : Stmt
     obtain ⟨W₁, W₂, hLW₁, hLW₂, hinf, hsup, hN₁, hN₂⟩ := hc1
     have hW₂N : W₂ ≤ Subgroup.normalizer (W₁ : Set G) := by
       intro y hy
-      apply mem_normalizer_of_forall_conj_mem'
+      apply mem_normalizer_of_forall_conj_mem
       intro x hx
       have hxV : x ∈ V := hsup ▸ Subgroup.mem_sup_left hx
       have hyV : y ∈ V := hsup ▸ Subgroup.mem_sup_right hy
-      rw [comm_of_mem_of_isElemAbelian hred.2.2.1 hyV hxV, mul_assoc, mul_inv_cancel, mul_one]
+      rw [ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hred.2.2.1 hyV hxV, mul_assoc, mul_inv_cancel, mul_one]
       exact hx
     have hset : ((W₁ ⊔ W₂ : Subgroup G) : Set G) = (W₁ : Set G) * (W₂ : Set G) :=
       Subgroup.coe_mul_of_right_le_normalizer_left _ _ hW₂N
@@ -344,11 +315,11 @@ theorem stmt5_1_19_of_inputs (h513 : Stmt5_1_3) (h515 : Stmt5_1_15) (h516 : Stmt
       rw [e]
       exact V.mul_mem hv this
     have hTW : T ≤ Subgroup.normalizer (W : Set G) :=
-      le_normalizer_commutator_of hTV hh.T_le_normalizer
+      A5.le_normalizer_commutator hTV hh.T_le_normalizer
     have hTC : T ≤ Subgroup.normalizer
         ((W ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := by
       intro t ht
-      apply mem_normalizer_of_forall_conj_mem'
+      apply mem_normalizer_of_forall_conj_mem
       intro c hc
       obtain ⟨hcW, hcL⟩ := Subgroup.mem_inf.mp hc
       refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp (hTW ht) c).mp hcW, ?_⟩
@@ -388,7 +359,7 @@ theorem stmt5_1_19_of_inputs (h513 : Stmt5_1_3) (h515 : Stmt5_1_15) (h516 : Stmt
       have hord : orderOf d = 3 := orderOf_eq_prime hd3 hd1
       have hzC : z ∈ Subgroup.centralizer ((T ⊓ L : Subgroup G) : Set G) :=
         Subgroup.centralizer_le (s := ((T ⊓ L : Subgroup G) : Set G)) (t := (T : Set G))
-          (fun x hx => hx.1) (quasithinOmegaOneCenter_le_inf T hzZ).2
+          (fun x hx => hx.1) (SzF53B2.B2Base.zb_le_S T hzZ).2
       exact hz1 (hOrth G L V (T ⊓ L) m d z (hnm ▸ hc4) hme hS hCV hdBorel hord hzV hzC
         (hdfix z hzZ))
     have hmod : n % 4 = 2 := by

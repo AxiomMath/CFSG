@@ -4,6 +4,17 @@ public import CFSG.RankThree.PartTwo.Sec21.Item224KFactsProofTools
 public import CFSG.RankThree.PartTwo.Sec21.Item224KFactsProofSL3Aut
 public import CFSG.RankThree.PartTwo.Sec21.Item224KFactsProofSL3BT
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.FieldTheory.IsAlgClosed.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_11
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -72,7 +83,7 @@ theorem odd_card_centralizer [Finite K] [CharP K 2] {x : SpecialLinearGroup (Fin
     Subgroup.mem_centralizer_singleton_iff.mp c.2
   have hm := congrArg (fun g : SpecialLinearGroup (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K)) hcx
   simp only [Matrix.SpecialLinearGroup.coe_mul, hxd] at hm
-  have hcd := eq_diagonal_of_commute hd hm
+  have hcd := eq_diagonal_of_mul_diagonal_eq hd hm
   have hc2 : ((c : SpecialLinearGroup (Fin 3) K)) ^ 2 = 1 := by
     have := pow_orderOf_eq_one c
     rw [hc] at this
@@ -130,7 +141,7 @@ theorem props_of_diag {x : SpecialLinearGroup (Fin 3) K} {d : Fin 3 → K}
 
 theorem exists_fin_pow {ω r : K} (hω : ω ^ 2 + ω + 1 = 0) (hr : r ^ 3 = 1) :
     ∃ i : Fin 3, r = ω ^ (i : ℕ) := by
-  rcases cube_root_cases hω hr with h | h | h
+  rcases StandardType.KG87B.cube_root_cases hω hr with h | h | h
   · exact ⟨0, by rw [h]; simp⟩
   · exact ⟨1, by rw [h]; simp⟩
   · exact ⟨2, by rw [h]; simp⟩
@@ -195,7 +206,7 @@ theorem coe_E_eq_range {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (hω0 : ω ≠ 0)
             rw [Matrix.mul_assoc _ ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K),
               ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.mul_one]
         _ = diagonal d * A := by rw [h1]
-    have hAd := eq_diagonal_of_commute hd hAx
+    have hAd := eq_diagonal_of_mul_diagonal_eq hd hAx
     have h3 : slConjugation 3 K 1 = slConjugation 3 K (A ^ 3) := by
       rw [map_one, map_pow, hE3 _ hα]
     obtain ⟨c, hc⟩ := exists_scalar_of_slConjugation_eq h3
@@ -232,7 +243,7 @@ theorem fix_center_of_commute [Finite K] [CharP K 2] {ω : K} (hω : ω ^ 2 + ω
   intro z hz
   obtain ⟨r, hr, hzr⟩ := mem_center_iff_scalar.mp hz
   have hω3 := cube_eq_one_of_sq_add hω
-  rcases cube_root_cases hω hr with h | h | h
+  rcases StandardType.KG87B.cube_root_cases hω hr with h | h | h
   · have hz1 : z = 1 := by
       apply Subtype.ext
       rw [hzr, h, map_one, Matrix.SpecialLinearGroup.coe_one]
@@ -265,7 +276,7 @@ theorem fix_x_of_commute {x : SpecialLinearGroup (Fin 3) K}
     (hZ : ∀ z ∈ Subgroup.center (SpecialLinearGroup (Fin 3) K), t z = z) : t x = x := by
   have hcomm := Subgroup.mem_centralizer_iff.mp htE _ hxE
   have h1 : MulAut.conj (t x * x⁻¹) = 1 := by
-    rw [map_mul, map_inv, ← Item224KFactsProof.mul_conj_mul_inv, ← hcomm, mul_inv_cancel_right,
+    rw [map_mul, map_inv, ← Fischer.mul_conj_mul_inv, ← hcomm, mul_inv_cancel_right,
       mul_inv_cancel]
   obtain ⟨w, hw, htx⟩ : ∃ w ∈ Subgroup.center (SpecialLinearGroup (Fin 3) K), t x = w * x :=
     ⟨t x * x⁻¹, mem_center_of_conj_eq_one h1, by rw [inv_mul_cancel_right]⟩
@@ -279,7 +290,7 @@ theorem fix_x_of_commute {x : SpecialLinearGroup (Fin 3) K}
   have h2 := hpow (2 ^ m)
   rw [htm, MulAut.one_apply] at h2
   have hw2 : w ^ 2 ^ m = 1 := mul_eq_right.mp h2.symm
-  have hw1 := eq_one_of_pow_three_of_pow_two_pow (pow_three_of_mem_center hw) hw2
+  have hw1 := eq_one_of_pow_three_of_pow_two (sl3_center_pow_three hw) hw2
   rw [htx, hw1, one_mul]
 
 theorem cyc_conj_coe {x : SpecialLinearGroup (Fin 3) K} {d : Fin 3 → K}
@@ -355,7 +366,7 @@ theorem y_struct {x y : SpecialLinearGroup (Fin 3) K} {d : Fin 3 → K}
       _ = x * g := by rw [h1]
   have hm := congrArg (fun h : SpecialLinearGroup (Fin 3) K => (h : Matrix (Fin 3) (Fin 3) K)) hgx
   simp only [Matrix.SpecialLinearGroup.coe_mul, hxd] at hm
-  have hgd := eq_diagonal_of_commute hd hm
+  have hgd := eq_diagonal_of_mul_diagonal_eq hd hm
   have hdet : ((fun i => (g : Matrix (Fin 3) (Fin 3) K) i i) 0) *
       ((fun i => (g : Matrix (Fin 3) (Fin 3) K) i i) 1) *
       ((fun i => (g : Matrix (Fin 3) (Fin 3) K) i i) 2) = 1 := by
@@ -388,25 +399,9 @@ theorem pow_three_mem_centralizer {x y z : SpecialLinearGroup (Fin 3) K}
         (Subgroup.mem_center_iff.mp hz y), mul_inv_cancel_right, MulAut.conj_apply, hy,
         ← mul_assoc, ← pow_succ]
   have h3 := hk 3
-  rw [← map_pow, MulAut.conj_apply, pow_three_of_mem_center hz, one_mul] at h3
+  rw [← map_pow, MulAut.conj_apply, sl3_center_pow_three hz, one_mul] at h3
   calc y ^ 3 * x = y ^ 3 * x * (y ^ 3)⁻¹ * y ^ 3 := by group
     _ = x * y ^ 3 := by rw [h3]
-
-theorem comm_central_left {G : Type*} [Group G] {z : G} (hz : z ∈ Subgroup.center G) (a b : G) :
-    z * a * b * (z * a)⁻¹ * b⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have h : ∀ g, z * g = g * z := fun g => (Subgroup.mem_center_iff.mp hz g).symm
-  calc z * a * b * (z * a)⁻¹ * b⁻¹ = z * (a * b * a⁻¹) * z⁻¹ * b⁻¹ := by group
-    _ = (a * b * a⁻¹) * z * z⁻¹ * b⁻¹ := by rw [h]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem comm_central_right {G : Type*} [Group G] {z : G} (hz : z ∈ Subgroup.center G) (a b : G) :
-    a * (z * b) * a⁻¹ * (z * b)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have h : ∀ g, z * g = g * z := fun g => (Subgroup.mem_center_iff.mp hz g).symm
-  calc a * (z * b) * a⁻¹ * (z * b)⁻¹ = (a * z) * (b * a⁻¹ * b⁻¹) * z⁻¹ := by group
-    _ = (z * a) * (b * a⁻¹ * b⁻¹) * z⁻¹ := by rw [h a]
-    _ = z * (a * b * a⁻¹ * b⁻¹) * z⁻¹ := by group
-    _ = (a * b * a⁻¹ * b⁻¹) * z * z⁻¹ := by rw [h]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem slConjugation_dgl_cyc {c : Fin 3 → K} (hc : ∀ i, c i ≠ 0) (hcdet : c 0 * c 1 * c 2 = 1) :
     ((slConjugation 3 K (dgl 1 (Units.mk0 (c 0) (hc 0))
@@ -480,7 +475,7 @@ theorem autElliptic_of_diag [Finite K] [CharP K 2] {ω : K} (hω : ω ^ 2 + ω +
     have h1 : MulAut.conj w * p * (MulAut.conj w)⁻¹ * p⁻¹ ∈ P :=
       mul_mem ((Subgroup.mem_normalizer_iff.mp (hconjN w hw) p).mp hp) (inv_mem hp)
     have h2 : MulAut.conj w * p * (MulAut.conj w)⁻¹ * p⁻¹ = MulAut.conj (w * (p w)⁻¹) := by
-      rw [map_mul, map_inv, ← Item224KFactsProof.mul_conj_mul_inv p w]
+      rw [map_mul, map_inv, ← Fischer.mul_conj_mul_inv p w]
       group
     rw [h2] at h1
     have h4 := inv_mem (hInn _ h1)
@@ -515,7 +510,7 @@ theorem autElliptic_of_diag [Finite K] [CharP K 2] {ω : K} (hω : ω ^ 2 + ω +
       have h1 : ((d 2 * d 0 ^ 2) - 1) * ((d 2 * d 0 ^ 2) ^ 2 + (d 2 * d 0 ^ 2) + 1) = 0 := by
         linear_combination hζ3
       exact (mul_eq_zero.mp h1).resolve_left (sub_ne_zero.mpr hζ1)
-    rcases cube_root_cases hζsq hr with h | h | h
+    rcases StandardType.KG87B.cube_root_cases hζsq hr with h | h | h
     · have hz1 : z = 1 := by
         apply Subtype.ext
         rw [hzr, h, map_one, Matrix.SpecialLinearGroup.coe_one]
@@ -541,7 +536,7 @@ theorem autElliptic_of_diag [Finite K] [CharP K 2] {ω : K} (hω : ω ^ 2 + ω +
     have h1 := hk (2 ^ m)
     rw [hm, MulAut.one_apply] at h1
     have he2 : e ^ 2 ^ m = 1 := mul_eq_right.mp h1.symm
-    have he1 := eq_one_of_pow_three_of_pow_two_pow (pow_three_of_mem_center he) he2
+    have he1 := eq_one_of_pow_three_of_pow_two (sl3_center_pow_three he) he2
     rw [hpw, he1, one_mul]
   refine ⟨hPfix, ?_⟩
   have : Fintype K := Fintype.ofFinite K

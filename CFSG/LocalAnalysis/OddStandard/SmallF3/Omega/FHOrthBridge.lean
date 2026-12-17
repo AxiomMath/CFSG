@@ -1,7 +1,6 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFD4OG
-public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII205HU33Pf
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GFacts
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GC1Simp
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FHCent3Gen
@@ -9,6 +8,8 @@ public import CFSG.Blueprint.OddStandardExact
 public import CFSG.Blueprint.RecognitionDefs
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf42U3Model
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII205HU33
+public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFU3
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -16,25 +17,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG CFSG.Blueprint CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Q3
   CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Balance CFSG.Assembly.LowTwoRank
-
-private lemma fh_conj_comm {G : Type} [Group G] {a u z : G}
-    (hu : u * a = a * u) (hz : z * a = a * z) :
-    (u * z * u⁻¹) * a = a * (u * z * u⁻¹) := by
-  have hu' : u⁻¹ * a = a * u⁻¹ := by
-    calc u⁻¹ * a = (u⁻¹ * a * u) * u⁻¹ := by group
-      _ = a * u⁻¹ := by
-        have h : u⁻¹ * a * u = a := by
-          calc u⁻¹ * a * u = u⁻¹ * (a * u) := by group
-            _ = u⁻¹ * (u * a) := by rw [hu.symm]
-            _ = a := by group
-        rw [h]
-  calc (u * z * u⁻¹) * a = u * z * (u⁻¹ * a) := by group
-    _ = u * z * (a * u⁻¹) := by rw [hu']
-    _ = u * (z * a) * u⁻¹ := by group
-    _ = u * (a * z) * u⁻¹ := by rw [hz]
-    _ = u * a * z * u⁻¹ := by group
-    _ = a * u * z * u⁻¹ := by rw [hu]
-    _ = a * (u * z * u⁻¹) := by group
 
 theorem fh_f1_of_autOddFree {A : Type} [Group A] [Finite A] (H : Subgroup A) [H.Normal]
     (hC : centralizer (H : Set A) = ⊥) (hX : Q3NM.AutOddFree ↥H) {a : A} (ha : orderOf a = 2) :
@@ -100,13 +82,13 @@ theorem fh_f1_of_autOddFree {A : Type} [Group A] [Finite A] (H : Subgroup A) [H.
       · rintro ⟨y, hy, rfl⟩
         change x * y * x⁻¹ ∈ Subgroup.centralizer ({a} : Set A)
         exact Subgroup.mem_centralizer_singleton_iff.2
-          (fh_conj_comm hxa (Subgroup.mem_centralizer_singleton_iff.1 hy))
+          (conj_comm_a hxa (Subgroup.mem_centralizer_singleton_iff.1 hy))
       · intro hz
         refine ⟨x⁻¹ * z * x, ?_, ?_⟩
         · refine Subgroup.mem_centralizer_singleton_iff.2 ?_
           rw [commute_iff_eq]
           simpa only [inv_inv] using
-            fh_conj_comm hxinv (Subgroup.mem_centralizer_singleton_iff.1 hz)
+            conj_comm_a hxinv (Subgroup.mem_centralizer_singleton_iff.1 hz)
         · change x * (x⁻¹ * z * x) * x⁻¹ = z
           group
     have hKmap : K.map (MulAut.conj x).toMonoidHom = K := by
@@ -166,18 +148,18 @@ theorem fh_autOddFree_psu3 {Y : Type} [Group Y] [Finite Y] (h : LieModel Y .PSU 
   refine TL4.autOddFree_of_outer (t := .PSU) (n := 3) (by decide) (by decide) trivial
     (by decide) h ?_
   intro σ hσ hin
-  exact CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.frameOuterFixedOddFree_PSU3
+  exact CFSG.ClassicalInvolution.Q3.TL4.U3.outerFixedOddFree_psu3
     Y hsimple h σ hσ hin
 
 private theorem fh_odd3Inner_model {t : StatedLieTag} {n : ℕ}
     (hD4 : ¬ (t = .POmegaPlus ∧ n = 4)) (hT : t ≠ .trialityD4) (hFT : IsFundTag t)
     (hcl : t ∈ classicalTags) {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (hS : LieModel S t n 3 1) : FHOdd3Inner S := by
-  have hadm : StatedLieAdmissible t n 3 1 := (Upgrade.statedClassicalModel_of_lieModel hcl hS).1
+  have hadm : StatedLieAdmissible t n 3 1 := (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical hcl hS).1
   obtain ⟨ψ, hψ, hker⟩ :=
     Upgrade.lieModelCentralCover t n 3 1 Nat.prime_three (by norm_num) hFT hadm S hS
   obtain ⟨hSq, -, -, -, -⟩ := Q3NM.centralQuotientData Nat.prime_three hFT hadm S ψ hψ hker
-  have hZ := TL4.center_eq_bot_of_isQuasisimple hSq
+  have hZ := LocalAnalysis.GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hSq
   intro σ hσ
   have hodd : Odd (orderOf σ) := Odd.of_dvd_nat (by decide) (orderOf_dvd_of_pow_eq_one hσ)
   obtain ⟨s, hs⟩ := TL4.oddAut_inner_of_cover hD4 hT hFT hadm ψ hψ hker hZ σ hodd

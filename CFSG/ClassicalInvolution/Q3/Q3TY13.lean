@@ -44,7 +44,7 @@ theorem eq_of_fixed_of_pow3 (θ : Kc →* X) (hker : θ.ker ≤ Subgroup.center 
     rw [map_commutatorElement]
     have e1 : α x = x * (x⁻¹ * α x) := by group
     have e2 : α y = y * (y⁻¹ * α y) := by group
-    rw [e1, e2, CFSG.ClassicalInvolution.ModelFacts.commutatorElement_mul_central (hc x hx)
+    rw [e1, e2, commutatorElement_mul_center (hc x hx)
       (hc y hy)]
   intro r hr
   set k := r⁻¹ * α r with hkdef
@@ -94,7 +94,7 @@ theorem centralQuot3_minus {n : ℕ} (hadm : StatedLieAdmissible .POmegaMinus n 
 
 section RootSL2
 
-open CFSG.ClassicalInvolution.ModelFacts (map_conj_map map_longSL2_range La_range_eq_map_conj)
+open CFSG.ClassicalInvolution.ModelFacts (map_longSL2_range La_range_eq_map_conj)
 
 variable {V : Type} [AddCommGroup V] [Module (GaloisField 3 1) V]
   {Q : QuadraticForm (GaloisField 3 1) V}
@@ -113,7 +113,7 @@ theorem _root_.CFSG.ClassicalInvolution.Q3.Q3W.CentralQuot3.rootSL2_conj_mem
     Frame.map_La _ hg A
   have himg : ((rootSL2 F₀ a b ha hb hab s t).map (MulAut.conj x).toMonoidHom).map
       (spinAction Q) = ((F₀.toFrame hij s t).map hg).La.range := by
-    rw [La_range_eq_map_conj hLa, map_conj_map]
+    rw [La_range_eq_map_conj hLa, k330c_map_conj_map]
     congr 1
     exact map_longSL2_range F₀ hij s t
   have hL : ((rootSL2 F₀ a b ha hb hab s t).map (MulAut.conj x).toMonoidHom).map
@@ -165,7 +165,7 @@ theorem centralQuot3_plus {m : ℕ} (hm : 4 ≤ m) :
       pow3 := hpow
       inj := fun R hR r hr h1 => hcentral R hR r hr (hker h1)
       map_mem := fun R hR => map_mem_fundSet hm3 hsc hR
-      surj := fun L hL => exists_map_eq hm3 odd_gf3 hL }
+      surj := fun L hL => exists_map_eq hm3 Quasithin.Ch3E213M.OLB.odd_card_gf3 hL }
 
 
 theorem exists_spin_pair3_gen {m : ℕ} (hm : 5 ≤ m)
@@ -183,7 +183,7 @@ theorem exists_spin_pair3_gen {m : ℕ} (hm : 5 ≤ m)
         (by omega) true false).map (MulAut.conj x).toMonoidHom) := by
   classical
   have hm3 : 3 ≤ m := by omega
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have : Invertible (2 : GaloisField 3 1) := invertibleOfNonzero h2
   have hdim : 9 ≤ Module.finrank (GaloisField 3 1) (Fin m ⊕ Fin m → GaloisField 3 1) := by
@@ -315,3 +315,31 @@ theorem exists_chain_spin_plus3
 end Minus
 
 end CFSG.ClassicalInvolution.Q3.Q3TY
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3TD
+open CFSG.Open hiding StatedLieTag StatedLieAdmissible
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Q3.Q3W
+open CFSG.ClassicalInvolution.Q3.Q3TY
+open CFSG.LieType.Universal
+open CFSG.LieType
+open CFSG.LieType.Universal.Spin
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+variable {V : Type} [AddCommGroup V] [Module (GaloisField 3 1) V] {Q : QuadraticForm (GaloisField 3 1) V}
+
+public theorem commute_spin_of_fixed3 {X : Type} [Group X] (θ : spinGroup Q →* X)
+    (hker : θ.ker ≤ Subgroup.center (spinGroup Q)) (hcop : ∀ z ∈ θ.ker, ¬ 3 ∣ orderOf z)
+    (σ : X ≃* X) (α : spinGroup Q ≃* spinGroup Q) (hαθ : ∀ y, θ (α y) = σ (θ y))
+    {R : Subgroup (spinGroup Q)} (hR : Pow3 R) (hfix : ∀ r ∈ R, σ (θ r) = θ r)
+    {g₀ : V ≃ₗ[GaloisField 3 1] V}
+    (hconj : ∀ y v, spinAction Q (α y) (g₀ v) = g₀ (spinAction Q y v)) :
+    ∀ l ∈ R.map (spinAction Q), g₀ * l = l * g₀ := by
+  rintro _ ⟨r, hr, rfl⟩
+  have hαr : α r = r := eq_of_fixed_of_pow3 θ hker hcop α σ hαθ hR hfix r hr
+  refine LinearEquiv.ext fun v => ?_
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ← hconj r v, hαr]
+
+end CFSG.ClassicalInvolution.Q3.Q3TD

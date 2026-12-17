@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC4FrameM
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC4E9Point
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC4E9Form
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSpLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -32,30 +33,7 @@ theorem addSub_subOfAdd (A : AddSubgroup (Fin 4 → F.K)) : F.addSub (F.subOfAdd
   ext x
   simp [mem_addSub, mem_subOfAdd]
 
-omit [Finite G] in
-theorem card_addSub (S : Subgroup (Vtil V₀ V hV)) : Nat.card (F.addSub S) = Nat.card S := by
-  refine Nat.card_congr ?_
-  exact
-    { toFun := fun x => ⟨F.ofVec x, (F.vec_mem_addSub S (F.ofVec x)).1 (by simp)⟩
-      invFun := fun w => ⟨F.vec w, (F.vec_mem_addSub S w).2 w.2⟩
-      left_inv := fun x => Subtype.ext (F.vec_ofVec x)
-      right_inv := fun w => Subtype.ext (F.ofVec_vec w) }
-
 end UFrame
-
-omit [Finite G] in
-theorem s16_C4R50c_mkTil_injective {V : Subgroup G} (hV : IsElemAbelian 2 V) :
-    Function.Injective (mkTil ⊥ V hV) := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_bot]
-  constructor
-  · intro h
-    have hx : x ∈ modNull ⊥ V hV := (QuotientGroup.eq_one_iff (N := modNull ⊥ V hV) x).1 h
-    rw [mem_modNull] at hx
-    exact IntMod.val_injective (by simpa using hx)
-  · rintro rfl
-    exact map_one _
 
 omit [Finite G] in
 theorem s16_C4R50c_sing_of_mem_addSub {V L : Subgroup G} {hV : IsElemAbelian 2 V}
@@ -115,7 +93,7 @@ theorem s16c4_normalizer_le_of_bar (D : Data G) (h61 : UC6.R6_1 D) (h3 : 3 ∈ D
     rintro _ ⟨x, -, rfl⟩
     simpa using hCM x.2
   have hX'p : IsPGroup 3 X' := hXp.map C.subtype
-  have hX'c : ¬ IsCyclic X' := SpLift.not_isCyclic_map C.subtype (Subgroup.subtype_injective C) hXc
+  have hX'c : ¬ IsCyclic X' := not_isCyclic_map C.subtype (Subgroup.subtype_injective C) hXc
   have hstep : ∀ c ∈ X', ∀ q ∈ Q, c * q * c⁻¹ ∈ Q := by
     intro c hc q hq
     obtain ⟨x, -, rfl⟩ := hc
@@ -136,7 +114,7 @@ theorem s16c4_normalizer_le_of_bar (D : Data G) (h61 : UC6.R6_1 D) (h3 : 3 ∈ D
     rw [hkey] at hmem
     obtain ⟨x', hx'Q, hx'eq⟩ := (mem_imgTil ⊥ V hV Q _).1 hmem
     have hval : x'.val = y.val :=
-      congrArg IntMod.val (s16_C4R50c_mkTil_injective hV hx'eq)
+      congrArg IntMod.val (s16c167_mkTil_bot_injective hV hx'eq)
     have hmemQ : y.val ∈ Q := hval ▸ hx'Q
     have hyval : y.val = (x : G) * q * (x : G)⁻¹ := rfl
     rwa [hyval] at hmemQ
@@ -227,7 +205,7 @@ theorem s16c4_centralizer_le_of_ts_four (D : Data G) (h61 : UC6.R6_1 D) {V L : S
       have hxU : mkTil ⊥ V hV xq ∈ imgTil ⊥ V hV U :=
         (F.vec_mem_addSub (imgTil ⊥ V hV U) (mkTil ⊥ V hV xq)).1 hxS
       obtain ⟨x', hx'U, hx'eq⟩ := (mem_imgTil ⊥ V hV U _).1 hxU
-      have hxx' : x' = xq := s16_C4R50c_mkTil_injective hV hx'eq
+      have hxx' : x' = xq := s16c167_mkTil_bot_injective hV hx'eq
       rw [← hxqval, ← hxx']
       exact hx'U
     have hQ1 : preTil ⊥ V hV S_P ≠ ⊥ := by

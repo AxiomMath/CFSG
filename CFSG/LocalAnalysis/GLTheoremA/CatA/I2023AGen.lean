@@ -27,17 +27,10 @@ theorem rho_mk' (L : Subgroup G) {g : G} (hg : g ∈ Subgroup.normalizer (L : Se
   rfl
 
 omit [Finite G] in
-theorem mem_core_iff {p : ℕ} {L : Subgroup G} (x : ↥L) :
-    (x : G) ∈ GLAPPrimeCoreOf p L ↔ x ∈ GLAPPrimeCore p ↥L :=
-  ⟨fun ⟨c', hc', hv⟩ => by
-    have : c' = x := Subtype.ext hv
-    rwa [this] at hc', fun h => ⟨x, h, rfl⟩⟩
-
-omit [Finite G] in
 theorem mk_eq_iff (L : Subgroup G) (y z : ↥L) :
     (QuotientGroup.mk y : PQuot 3 L) = QuotientGroup.mk z ↔
       (y : G)⁻¹ * (z : G) ∈ GLAPPrimeCoreOf 3 L := by
-  rw [QuotientGroup.eq, ← mem_core_iff]
+  rw [QuotientGroup.eq, ← HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff]
   simp only [Subgroup.coe_mul, Subgroup.coe_inv]
 
 omit [Finite G] in
@@ -124,7 +117,7 @@ omit [Finite G] in
 theorem mk_eq_iff_X (X : Subgroup G) (y z : ↥X) :
     (QuotientGroup.mk' (GLAPPrimeCore 3 ↥X) y) = QuotientGroup.mk' (GLAPPrimeCore 3 ↥X) z ↔
       (y : G)⁻¹ * (z : G) ∈ GLAPPrimeCoreOf 3 X := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, ← mem_core_iff]
+  rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, ← HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff]
   simp only [Subgroup.coe_mul, Subgroup.coe_inv]
 
 theorem glaPPrimeCoreOf_le_centMod {X L : Subgroup G} (hL : GLAPComponent 3 X L) :
@@ -172,7 +165,7 @@ theorem sstar_layer_three {B : Subgroup G} {x : G} {L : Subgroup G} (h : IsSStar
   have hLc : GLAPComponent 3 (cx x) L := hS.2.2
   have hxp : x ^ 3 = 1 := hS.1.1.2 x hxB
   have hxL : x ∈ centModSubgroup 3 L := by
-    refine centMod_iff.1 (centMod_of_mem_centralizer ?_)
+    refine centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer ?_)
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
     exact Subgroup.mem_centralizer_singleton_iff.1 (hLc.1 hl)
@@ -182,7 +175,7 @@ theorem sstar_layer_three {B : Subgroup G} {x : G} {L : Subgroup G} (h : IsSStar
     · exact hJL ▸ le_rfl
     exfalso
     have hJCm : J ≤ centModSubgroup 3 L := le_centModSubgroup_of_ne hp hJ hLc hJL
-    obtain ⟨w, hwJ, hwp, k, hkJ, hkw⟩ := exists_pow_eq_one_noncomm_of_component hp hp2 hJ
+    obtain ⟨w, hwJ, hwp, k, hkJ, hkw⟩ := exists_pow_eq_one_noncomm hp hp2 hJ
     have hkx : Commute k x := Subgroup.mem_centralizer_singleton_iff.1 (hJ.1 hkJ)
     have hwx : w * x = x * w := Subgroup.mem_centralizer_singleton_iff.1 (hJ.1 hwJ)
     have hwnx : w ∉ Subgroup.zpowers x := by
@@ -194,7 +187,7 @@ theorem sstar_layer_three {B : Subgroup G} {x : G} {L : Subgroup G} (h : IsSStar
       sup_le (Subgroup.zpowers_le.2 (hJCm hwJ)) (Subgroup.zpowers_le.2 hxL)
     have hcycS : IsCyclic (Subgroup.zpowers w ⊔ Subgroup.zpowers x : Subgroup G) :=
       h.2 (Subgroup.zpowers w ⊔ Subgroup.zpowers x)
-        (fun g hg => centMod_iff.2 (hle hg)) (isPGroup_of_isElemAbelian hE)
+        (fun g hg => centMod_iff.2 (hle hg)) (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE)
     have hdiv : Nat.card (Subgroup.zpowers w ⊔ Subgroup.zpowers x : Subgroup G) ≤ 3 :=
       card_le_of_isCyclic_of_pow hp hcycS (fun d hd => hE.2 d hd)
     rw [hcard] at hdiv
@@ -204,7 +197,7 @@ theorem sstar_layer_three {B : Subgroup G} {x : G} {L : Subgroup G} (h : IsSStar
 theorem cx_le_normalizer {B : Subgroup G} {x : G} {L : Subgroup G} (h : IsSStarMax 3 B x L) :
     cx x ≤ Subgroup.normalizer (L : Set G) := fun g hg => by
   rw [← sstar_layer_three h]
-  exact mem_normalizer_glaPLayer (Subgroup.le_normalizer hg)
+  exact HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_glaPLayer (Subgroup.le_normalizer hg)
 
 end CFSG.LocalAnalysis.GLTheoremA.I2023
 

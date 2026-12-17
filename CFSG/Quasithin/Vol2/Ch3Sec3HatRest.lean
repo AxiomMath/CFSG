@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3G2Step28
 public import CFSG.RankThree.PartOne.K1214.Basic
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -25,10 +27,6 @@ variable {G : Type} [Group G]
 theorem card_A0 : Nat.card A0 = 4 := by
   rw [A0, card_codeSub chk_A0.2.2.1 fun c hc => word_of_Pl (chk_incl.1 c (chk_incl.2.2.2.1 c hc))]
   exact chk_A0.2.2.2
-
-theorem isElemAbelian_sup {H K : Subgroup G} (hH : IsElemAbelian 2 H) (hK : IsElemAbelian 2 K)
-    (hHK : ∀ a ∈ H, ∀ b ∈ K, a * b = b * a) : IsElemAbelian 2 (H ⊔ K) :=
-  CFSG.Open.IsElemAbelian.sup_of_commute hH hK hHK
 
 section Count
 
@@ -73,9 +71,9 @@ theorem le_card_mul_of_max [Finite G] (hL : IsShort2 L)
       Nat.card ↥(blockU L ⊓ Subgroup.centralizer (A : Set G)) := by
   set A₁ := A ⊓ Subgroup.centralizer (blockU L : Set G) with hA₁
   have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb =>
-    ThreeL32.comm_of_isElemAbelian hA.2.1 ha hb
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA.2.1 ha hb
   have hUe : IsElemAbelian 2 (blockU L) :=
-    ⟨⟨⟨fun a b => Subtype.ext (HatR.blockU_comm hL a.2 b.2)⟩⟩, hL.2.2.1.2⟩
+    ⟨⟨⟨fun a b => Subtype.ext (AppC.blockU_comm_blockU hL a.2 b.2)⟩⟩, hL.2.2.1.2⟩
   have hA₁e : IsElemAbelian 2 A₁ :=
     ⟨⟨⟨fun a b => Subtype.ext (hAc _ a.2.1 _ b.2.1)⟩⟩, fun x hx => hA.2.1.2 x hx.1⟩
   have hA₁U : ∀ a ∈ A₁, ∀ u ∈ blockU L, a * u = u * a := fun a ha u hu =>
@@ -85,11 +83,11 @@ theorem le_card_mul_of_max [Finite G] (hL : IsShort2 L)
       fun a _ h1 => hρC _ h1
     exact this
   have h2 : Nat.card ↥(A₁ ⊔ blockU L) ≤ Nat.card ↥A :=
-    hA.2.2 _ (sup_le (inf_le_left.trans hA.1) hUR) (isElemAbelian_sup hA₁e hUe hA₁U)
+    hA.2.2 _ (sup_le (inf_le_left.trans hA.1) hUR) (S151S8.isElemAbelian_sup_of_comm hA₁e hUe hA₁U)
   have hUN : blockU L ≤ Subgroup.normalizer (A₁ : Set G) := fun u hu =>
     Subgroup.centralizer_le_normalizer _
       (Subgroup.mem_centralizer_iff.mpr fun a ha => hA₁U a ha u hu)
-  have h3 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hUN
+  have h3 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hUN
   have h4 : Nat.card ↥(A₁ ⊓ blockU L) ≤ Nat.card ↥(blockU L ⊓ Subgroup.centralizer (A : Set G)) :=
     Subgroup.card_le_of_le fun x hx =>
       ⟨hx.2, Subgroup.mem_centralizer_iff.mpr fun a ha => hAc a ha x hx.1.1⟩
@@ -122,7 +120,7 @@ theorem le_qL_of_max [Finite G] {T : Subgroup G} (hH : CFSG.Quasithin.IsHatA6Blo
     exact h1
   exfalso
   have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb =>
-    ThreeL32.comm_of_isElemAbelian hA.2.1 ha hb
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA.2.1 ha hb
   have hRAR : RA ≤ R0 := by
     rintro _ ⟨a, rfl⟩
     exact hRr a.1 (hA.1 a.2)
@@ -149,7 +147,7 @@ theorem card_le_of_rho [Finite G] {T Q : Subgroup G}
   set RB := (ρ.comp (Subgroup.inclusion hBN)).range with hRBdef
   set Y := Q ⊓ Subgroup.centralizer (B : Set G) with hYdef
   have hBc : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb =>
-    ThreeL32.comm_of_isElemAbelian hBe ha hb
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hBe ha hb
   have hRBS : RB ≤ S0 := by
     rintro _ ⟨b, rfl⟩
     exact hρT b.1 (hBT b.2)
@@ -291,7 +289,7 @@ theorem insp3_3_25HatRest_of
       (fun x hx => ((mem_pre ρ hLTN).mp hx).2) (fun u hu => ?_) hA
     refine (mem_pre ρ hLTN).mpr ⟨Subgroup.mem_sup_left (hUL hu), ?_⟩
     rw [rho_eq_one_of_mem_centralizer ρ β hβe _ (Subgroup.mem_centralizer_iff.mpr
-      fun v hv => HatR.blockU_comm hH.1 hv hu)]
+      fun v hv => AppC.blockU_comm_blockU hH.1 hv hu)]
     exact R0.one_mem
   ·
     have hred := Hyp331.vPlus_reduced h.toSetup331

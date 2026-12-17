@@ -237,7 +237,7 @@ theorem natCard_SJ : Nat.card SJ = 2 ^ 11 * 244823040 := by
 theorem theta_index : theta.range.index = 173067389 := by
   have h1 := Subgroup.card_mul_index theta.range
   rw [Nat.card_congr (MonoidHom.ofInjective theta_injective).toEquiv.symm, natCard_SJ,
-    card_J j4Facts] at h1
+    J4Facts.cardJ j4Facts] at h1
   omega
 
 theorem odd_index_theta : Odd theta.range.index := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Generic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -35,7 +36,7 @@ theorem hypothesisOne_of_aut {Y : Type*} [Group Y] [Finite Y]
     (hFin : ∀ y : Y, orderOf y = 2 → FourClassesLarge (Subgroup.centralizer ({y} : Set Y)))
     (hFout : ∀ x : MulAut Y, orderOf x = 2 →
       FourClassesLarge (Subgroup.centralizer ({x} : Set (MulAut Y)))) : HypothesisOne Y := by
-  have hinj := conj_injective_of_center_eq_bot hc
+  have hinj := conj_injective_of_center_bot hc
   have hfinA : Finite (MulAut Y) :=
     Finite.of_injective (fun f : MulAut Y => (f : Y → Y)) DFunLike.coe_injective
   refine hypothesisOne_of_index_two hinj hidx

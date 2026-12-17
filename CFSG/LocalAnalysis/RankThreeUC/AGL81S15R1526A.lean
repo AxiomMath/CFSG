@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1526Defs
 import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.Bridge
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,52 +16,6 @@ open scoped commutatorElement
 section NatModAux
 
 variable {N : Type} [Group N] [Finite N]
-
-theorem IsNatSum.fixed_eq_one_aux_fix (hN : Nat.card N = 8) {σ : MulAut N}
-    (hσ : orderOf σ = 7) {n : N} (hn : σ n = n) : n = 1 := by
-  classical
-  have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  have hG : IsPGroup 7 (Subgroup.zpowers σ) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hσ]; norm_num)
-  have hmod := hG.card_modEq_card_fixedPoints N
-  have hfix : MulAction.fixedPoints (Subgroup.zpowers σ) N = {x | σ x = x} := by
-    ext x
-    simp only [MulAction.mem_fixedPoints, Set.mem_ofPred_eq]
-    constructor
-    · intro h
-      exact h ⟨σ, Subgroup.mem_zpowers σ⟩
-    · intro h m
-      have hm : m.1 ∈ MulAction.stabilizer (MulAut N) x := by
-        have : Subgroup.zpowers σ ≤ MulAction.stabilizer (MulAut N) x :=
-          (Subgroup.zpowers_le).2 (by rw [MulAction.mem_stabilizer_iff]; exact h)
-        exact this m.2
-      exact MulAction.mem_stabilizer_iff.1 hm
-  rw [hfix, hN] at hmod
-  by_contra hne
-  have h2 : 2 ≤ ({x | σ x = x} : Set N).ncard := by
-    have hsub : ({1, n} : Set N) ⊆ {x | σ x = x} := by
-      intro y hy
-      rcases hy with rfl | rfl
-      · exact map_one σ
-      · exact hn
-    calc 2 = ({1, n} : Set N).ncard := (Set.ncard_pair (Ne.symm hne)).symm
-      _ ≤ _ := Set.ncard_le_ncard hsub
-  have h8 : ({x | σ x = x} : Set N).ncard ≤ 8 := by
-    rw [← hN, ← Set.ncard_univ]
-    exact Set.ncard_le_ncard (Set.subset_univ _)
-  rw [Nat.card_coe_set_eq] at hmod
-  have hc : ({x | σ x = x} : Set N).ncard = 8 := by
-    unfold Nat.ModEq at hmod
-    omega
-  have hall : ({x | σ x = x} : Set N) = Set.univ := by
-    apply Set.eq_of_subset_of_ncard_le (Set.subset_univ _)
-    rw [Set.ncard_univ, hN, hc]
-  have hone : σ = 1 := by
-    ext x
-    have : x ∈ ({x | σ x = x} : Set N) := by rw [hall]; trivial
-    exact this
-  rw [hone, orderOf_one] at hσ
-  omega
 
 theorem IsNatSum.fixed_eq_one_aux_pow_ne (hN : Nat.card N = 8) {σ : MulAut N}
     (hσ : orderOf σ = 7) {n₀ : N} (h₀ : n₀ ≠ 1) {a b : ℕ} (hab : a < b) (hb : b < 7) :
@@ -74,7 +30,7 @@ theorem IsNatSum.fixed_eq_one_aux_pow_ne (hN : Nat.card N = 8) {σ : MulAut N}
     rw [hσ]
     exact (Nat.Prime.coprime_iff_not_dvd (by norm_num)).2 (by omega)
   have hord : orderOf (σ ^ (b - a)) = 7 := by rw [hcop.orderOf_pow, hσ]
-  exact h₀ (IsNatSum.fixed_eq_one_aux_fix hN hord h1)
+  exact h₀ (fix_eq_one hN hord h1)
 
 theorem IsNatSum.fixed_eq_one_aux_orbit (hN : Nat.card N = 8) {σ : MulAut N}
     (hσ : orderOf σ = 7) {n₀ n : N} (h₀ : n₀ ≠ 1) (hn : n ≠ 1) :
@@ -226,7 +182,7 @@ theorem IsNatSum.fixed_eq_one_aux_fixed_rho [Finite N₁] (ρ : Lg →* MulAut N
     n = 1 := by
   obtain ⟨σ, hσA, hσ⟩ := IsNatSum.fixed_eq_one_aux_exists hρ
   obtain ⟨l, rfl⟩ := hσA
-  exact IsNatSum.fixed_eq_one_aux_fix hN hσ (hn l)
+  exact fix_eq_one hN hσ (hn l)
 
 theorem IsNatSum.fixed_eq_one_aux_endo_rho [Finite N₁] (ρ : Lg →* MulAut N₁)
     (hN : Nat.card N₁ = 8) (hρ : Nat.card ρ.range = 168) {φ : N₁ →* N₁}
@@ -486,26 +442,6 @@ theorem IsNatSum.card_centralizer_dvd_six_aux_card {L N : Subgroup X}
   rw [hN.2.1]; norm_num
 
 omit [Finite X] in
-theorem IsNatSum.card_centralizer_dvd_six_aux_mem_sup {s t : Subgroup X}
-    (hc : ∀ a ∈ s, ∀ b ∈ t, a * b = b * a) {x : X} (hx : x ∈ s ⊔ t) :
-    ∃ y ∈ s, ∃ z ∈ t, y * z = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hx
-  · rintro y (h | h)
-    · exact ⟨y, h, 1, t.one_mem, by simp⟩
-    · exact ⟨1, s.one_mem, y, h, by simp⟩
-  · exact ⟨1, s.one_mem, 1, t.one_mem, by simp⟩
-  · rintro _ _ _ _ ⟨y₁, hy₁, z₁, hz₁, rfl⟩ ⟨y₂, hy₂, z₂, hz₂, rfl⟩
-    refine ⟨y₁ * y₂, s.mul_mem hy₁ hy₂, z₁ * z₂, t.mul_mem hz₁ hz₂, ?_⟩
-    calc y₁ * y₂ * (z₁ * z₂) = y₁ * (y₂ * z₁) * z₂ := by group
-      _ = y₁ * (z₁ * y₂) * z₂ := by rw [hc y₂ hy₂ z₁ hz₁]
-      _ = y₁ * z₁ * (y₂ * z₂) := by group
-  · rintro _ _ ⟨y, hy, z, hz, rfl⟩
-    refine ⟨y⁻¹, s.inv_mem hy, z⁻¹, t.inv_mem hz, ?_⟩
-    calc y⁻¹ * z⁻¹ = (z * y)⁻¹ := by group
-      _ = (y * z)⁻¹ := by rw [hc y hy z hz]
-
-omit [Finite X] in
 theorem IsNatSum.fixed_eq_one_aux_le_normalizer {L U : Subgroup X} (h : IsNatSum L U) :
     L ≤ Subgroup.normalizer (U : Set X) := by
   obtain ⟨N₁, N₂, hN₁, hsup, h2⟩ := h
@@ -547,7 +483,7 @@ theorem IsNatSum.card_centralizer_dvd_six_of_comm {L U : Subgroup X} (h : IsNatS
       (IsNatSum.card_centralizer_dvd_six_aux_range hN₁) f ?_
     · intro g
       have hg : (g : X) ∈ N₁ ⊔ N₂ := hsup ▸ g.2
-      obtain ⟨y, hy, z, hz, hyz⟩ := IsNatSum.card_centralizer_dvd_six_aux_mem_sup
+      obtain ⟨y, hy, z, hz, hyz⟩ := exists_mul_of_mem_sup'
         (fun a ha b hb => hab a (hN₁U ha) b (hN₂U hb)) hg
       exact ⟨⟨y, hy⟩, ⟨z, hz⟩, Subtype.ext hyz.symm⟩
     · intro a b hab'
@@ -592,7 +528,7 @@ theorem IsNatSum.fixed_eq_one_of_comm {L U : Subgroup X} (h : IsNatSum L U)
     · exact congrArg Subtype.val key
     · intro g
       have hg : (g : X) ∈ N₁ ⊔ N₂ := hsup ▸ g.2
-      obtain ⟨y, hy, z, hz, hyz⟩ := IsNatSum.card_centralizer_dvd_six_aux_mem_sup
+      obtain ⟨y, hy, z, hz, hyz⟩ := exists_mul_of_mem_sup'
         (fun a ha b hb => hab a (hN₁U ha) b (hN₂U hb)) hg
       exact ⟨⟨y, hy⟩, ⟨z, hz⟩, Subtype.ext hyz.symm⟩
     · intro a b hab'

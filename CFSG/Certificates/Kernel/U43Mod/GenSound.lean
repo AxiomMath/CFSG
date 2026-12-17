@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.Co2.PermArr
 public import CFSG.Quasithin.H13.GoldschmidtU43ModInputs
 public import Certificates.Data.U43ModelWords
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -14,28 +15,10 @@ section Closure
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem closure_subset_of_left {S Y : Set G} (h1 : (1 : G) ∈ Y)
-    (hY : ∀ s ∈ S, ∀ y ∈ Y, s * y ∈ Y) : (Subgroup.closure S : Set G) ⊆ Y := by
-  intro x hx
-  refine Subgroup.closure_induction_left (p := fun y _ => y ∈ Y) h1
-    (fun s hs y _ hy => hY s hs y hy) (fun s hs y _ hy => ?_) hx
-  have hpow : ∀ m : ℕ, s ^ m * y ∈ Y := by
-    intro m
-    induction m with
-    | zero => simpa using hy
-    | succ m ih =>
-      rw [pow_succ', mul_assoc]
-      exact hY s hs _ ih
-  have hinv : s⁻¹ = s ^ (orderOf s - 1) := by
-    apply inv_eq_of_mul_eq_one_right
-    rw [← pow_succ', Nat.sub_add_cancel (orderOf_pos _), pow_orderOf_eq_one]
-  rw [hinv]
-  exact hpow _
-
 theorem conj_subset_of_conj {S Y : Set G} {a : G} (ha : a ∈ Y)
     (hY : ∀ s ∈ S, ∀ y ∈ Y, s * y * s⁻¹ ∈ Y) {c : G} (hc : c ∈ Subgroup.closure S) :
     c * a * c⁻¹ ∈ Y := by
-  have h := closure_subset_of_left (S := S) (Y := {c | c * a * c⁻¹ ∈ Y}) (by simpa using ha)
+  have h := closure_subset_of_left (S := S) (T := {c | c * a * c⁻¹ ∈ Y}) (by simpa using ha)
     (fun s hs y hy => by
       have e : s * y * a * (s * y)⁻¹ = s * (y * a * y⁻¹) * s⁻¹ := by group
       change s * y * a * (s * y)⁻¹ ∈ Y
@@ -73,10 +56,6 @@ theorem evalG_congr {g g' : ℕ → K} :
     rw [hw l List.mem_cons_self]
 
 end Words
-
-theorem eqA_of_rep {n : ℕ} {t u : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : Rep n t g)
-    (hu : Rep n u g) : eqA n t u = true :=
-  (eqA_iff ht hu).2 rfl
 
 theorem any_of_get {α : Type} [Inhabited α] {L : Array α} {p : α → Bool} {i : ℕ}
     (hi : i < L.size) (h : p L[i]! = true) : L.any p = true := by

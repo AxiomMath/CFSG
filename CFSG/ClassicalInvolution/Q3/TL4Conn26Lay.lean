@@ -114,7 +114,7 @@ theorem exists_fixed_lift_sec (hcl : ConjInvariant Ω) {y : G}
   set N : Subgroup G := oddCoreOf (layerY Ω x) with hN
   have hx : ∀ b ∈ Subgroup.zpowers y, (w₀ : G)⁻¹ * (b * (w₀ : G) * b⁻¹) ∈ N := by
     intro b hb
-    rcases Balance.Bootstrap.mem_zpowers_involution hy2 hb with hb1 | hb1
+    rcases OddStandard.SmallF3.Omega.mem_zpowers_two hy2 hb with hb1 | hb1
     · rw [hb1]
       simp
     · rw [hb1]
@@ -199,3 +199,23 @@ theorem mk_mem_center_secQuot {w : G} (hw : w ∈ layerY Ω x) (hwx : w = x) :
   rw [← map_mul, ← map_mul, hc2]
 
 end CFSG.ClassicalInvolution.Q3.TL4
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.Z2W
+open CFSG
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+variable {G : Type} [Group G] {Ω : Set (Subgroup G)} {x : G}
+
+public theorem secAct_mk_of_commute (hcl : ConjInvariant Ω) {y : G}
+    (hy : y ∈ Subgroup.centralizer ({x} : Set G)) (w : ↥(layerY Ω x)) (hyw : y * (w : G) = w * y) :
+    secAct hcl hy (QuotientGroup.mk' (classicalInvolutionOddCore ↥(layerY Ω x)) w) =
+      QuotientGroup.mk' (classicalInvolutionOddCore ↥(layerY Ω x)) w :=
+  s26Act_mk (layerY Ω x) ⟨y, mem_normalizer_layerY hcl hy⟩ w w (by
+    show (w : G) = y * w * y⁻¹
+    rw [hyw, mul_inv_cancel_right])
+
+end CFSG.ClassicalInvolution.Q3.TL4.Z2W

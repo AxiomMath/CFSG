@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Co1Patterson.TwistModel
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -37,11 +39,6 @@ theorem card_fibreProd_fst {H E L : Type*} [Group H] [Group E] [Group L] (φ : H
         ext
         · rfl
         · simp }
-
-theorem card_subtype_mono {α : Type*} [Finite α] {P Q : α → Prop} (h : ∀ x, P x → Q x) :
-    Nat.card {x // P x} ≤ Nat.card {x // Q x} :=
-  Nat.card_le_card_of_injective (fun x => ⟨x.1, h x.1 x.2⟩) fun _ _ hab =>
-    Subtype.ext (Subtype.mk.inj hab)
 
 variable {n : ℕ} {L : Type} [Group L] {act : L →* ((Fin n → ZMod 2) ≃ₗ[ZMod 2] (Fin n → ZMod 2))}
   {qf : (Fin n → ZMod 2) → ZMod 2} {bil : (Fin n → ZMod 2) → (Fin n → ZMod 2) → ZMod 2}
@@ -99,7 +96,7 @@ theorem card_twist_sq_z_ge (hπ : Function.Surjective π)
         (QuotientGroup.mk f : Twist S₀ π ζ hζ) * twW S₀ hζ hw₀ = twW S₀ hζ hw₀ *
           QuotientGroup.mk f ∧ (QuotientGroup.mk f : Twist S₀ π ζ hζ) *
             QuotientGroup.mk f = twZ S₀ hζ} := by
-    refine card_subtype_mono fun f hf => ?_
+    refine OddStandard.SmallF3.Omega.sec12J_card_subtype_le fun f hf => ?_
     obtain ⟨hcomm, hsq, hlift⟩ := hf
     obtain ⟨⟨h, e⟩, he⟩ := f
     simp only at hcomm hsq hlift
@@ -144,7 +141,7 @@ theorem card_twist_sq_w_le (hπ : Function.Surjective π)
       Nat.card {f : fibreProd S₀.φ π // (f : H₀ × E).1 * w₀ = w₀ * (f : H₀ × E).1 ∧
         ((f : H₀ × E).1 * (f : H₀ × E).1 = w₀ ∨
           (f : H₀ × E).1 * (f : H₀ × E).1 = w₀ * S₀.z)} := by
-    refine card_subtype_mono fun f hf => ?_
+    refine OddStandard.SmallF3.Omega.sec12J_card_subtype_le fun f hf => ?_
     obtain ⟨hcomm, hsq⟩ := hf
     obtain ⟨⟨h, e⟩, he⟩ := f
     rw [twW, twMk, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,

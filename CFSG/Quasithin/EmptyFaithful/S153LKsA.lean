@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.S153LKsA2
 public import CFSG.Quasithin.EmptyFaithful.S153LKsDef
 import CFSG.Timmesfeld.Orders.Classical
 import CFSG.LieType.Ree.SuzukiOrder
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -12,15 +14,6 @@ namespace CFSG.Quasithin
 open CFSG.Open
 
 namespace S153L
-
-private theorem ksOrd_gcd_three_add {n : ℕ} (hodd : Odd n) : Nat.gcd 3 (2 ^ n + 1) = 3 :=
-  Nat.gcd_eq_left (ks_three_dvd_two_pow_add_one hodd)
-
-private theorem ksOrd_gcd_three_sub {n : ℕ} (hodd : Odd n) : Nat.gcd 3 (2 ^ n - 1) = 1 := by
-  have h3 := ks_three_dvd_two_pow_add_one hodd
-  have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  have hnd : ¬ 3 ∣ 2 ^ n - 1 := by omega
-  exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hnd
 
 theorem ksOrd_card_of_shape {Y : Type} [Group Y] {Ks : Subgroup Y}
     {n : ℕ} (hn : 3 ≤ n) (hodd : Odd n) (h : Shape15365 n Ks) : KsOrd (Nat.card ↥Ks) := by
@@ -31,7 +24,7 @@ theorem ksOrd_card_of_shape {Y : Type} [Group Y] {Ks : Subgroup Y}
     refine ⟨n, hn, hodd, Or.inl ?_⟩
     rw [hc]
     have hg : Nat.gcd (1 + 1) (2 ^ n - 1) = 1 :=
-      Nat.coprime_two_left.mpr (ks_odd_two_pow_sub_one hn0)
+      Nat.coprime_two_left.mpr (Timmesfeld.Orders.odd_two_pow_sub_one hn0)
     unfold ordA
     rw [show (2 : ℕ) - 1 = 1 from rfl, show Finset.Icc 2 (1 + 1) = {2} by decide,
       Finset.prod_singleton, hg, Nat.div_one, show 1 * (1 + 1) / 2 = 1 from rfl, pow_one,
@@ -69,7 +62,7 @@ theorem ksOrd_card_of_shape {Y : Type} [Group Y] {Ks : Subgroup Y}
     rw [hc]
     unfold ordA
     rw [show (3 - 1 : ℕ) = 2 from rfl, show Finset.Icc 2 (2 + 1) = {2, 3} by decide,
-      Finset.prod_pair (by norm_num), show 2 + 1 = 3 from rfl, ksOrd_gcd_three_sub hodd,
+      Finset.prod_pair (by norm_num), show 2 + 1 = 3 from rfl, gcd_three_two_pow_sub_one hodd,
       Nat.div_one, show 2 * (3 : ℕ) / 2 = 3 from rfl]
     ring_nf
   ·
@@ -79,7 +72,7 @@ theorem ksOrd_card_of_shape {Y : Type} [Group Y] {Ks : Subgroup Y}
     refine ⟨n, hn, hodd, Or.inr (Or.inr (Or.inr (Or.inr ?_)))⟩
     rw [hc]
     have hg : Nat.gcd 2 (2 ^ n - 1) = 1 :=
-      Nat.coprime_two_left.mpr (ks_odd_two_pow_sub_one hn0)
+      Nat.coprime_two_left.mpr (Timmesfeld.Orders.odd_two_pow_sub_one hn0)
     unfold ordBC
     rw [show Finset.Icc 1 2 = {1, 2} by decide, Finset.prod_pair (by norm_num), hg, Nat.div_one]
     ring_nf
@@ -122,3 +115,19 @@ theorem KsCover.card_data_eq {L : Type} [Group L] [Finite L]
 end S153L
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.S153L
+
+public theorem ksb_ord_of_cq {L S : Type} [Group L] [Finite L]
+    [Group S] (hK : KsCover L) (e : L ⧸ Subgroup.center L ≃* S) : KsOrd (Nat.card S) := by
+  obtain ⟨N, hN, hcard⟩ := hK.card_data_eq
+  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center L)
+  have hpos : 0 < Nat.card (Subgroup.center L) := Nat.card_pos
+  rw [Nat.card_congr e.toEquiv] at h1
+  have h2 : N * Nat.card (Subgroup.center L) = Nat.card S * Nat.card (Subgroup.center L) := by
+    rw [← hcard, h1]
+  rwa [Nat.eq_of_mul_eq_mul_right hpos h2] at hN
+
+end CFSG.Quasithin.S153L

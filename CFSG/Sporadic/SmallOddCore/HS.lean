@@ -4,6 +4,8 @@ public import CFSG.Sporadic.SmallOddCore.HSCheck
 public import CFSG.Sporadic.SmallOddCore.Normalizing
 public import CFSG.Sporadic.SmallOddCore.TableFacts
 public import CFSG.Sporadic.Schreier.PairHSOrder
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import Certificates.Kernel.SporSch.PairHS.HS2272Main
 
 public section
 
@@ -20,9 +22,9 @@ theorem hs_groupData :
     have hl2 : l < 2 := by simpa [hsPGTbls] using hl
     interval_cases l
     · rw [show hsPGTbls[0]! = hsStrongArrs[0]!.map UInt32.ofNat by simp [hsPGTbls]]
-      exact rep_arrayMap_ofNat (by norm_num) (rep_hsStrongPerm (by norm_num))
+      exact EvenSmallLie.Child3.SelK3.rep_ofNatArr (by norm_num) (rep_hsStrongPerm (by norm_num))
     · rw [show hsPGTbls[1]! = hsStrongArrs[1]!.map UInt32.ofNat by simp [hsPGTbls]]
-      exact rep_arrayMap_ofNat (by norm_num) (rep_hsStrongPerm (by norm_num))
+      exact EvenSmallLie.Child3.SelK3.rep_ofNatArr (by norm_num) (rep_hsStrongPerm (by norm_num))
   gen := by
     rw [hsP]
     congr 1
@@ -68,12 +70,8 @@ theorem hs_primes : ∀ r ∈ hsRows, ∀ q : ℕ, q.Prime → q ∣ r.centOrder
 
 theorem hs_sylowOrder : hsSylowOrder = 2 ^ (2 * 44352000).factorization 2 := by
   rw [show 2 * 44352000 = 2 ^ 10 * 86625 by norm_num,
-    factorization_two_pow_mul (by norm_num)]
+    factorization_two_pow_mul_of_not_dvd (by norm_num)]
   rfl
-
-theorem hs_stab :
-    ∀ x : Fin 3850, x ≠ 0 → ∃ s ∈ hsP, s 0 = 0 ∧ s x ≠ x :=
-  hs_stab_facts
 
 theorem hs_centralizer_eq_bot :
     centralizer (hsP : Set (Equiv.Perm (Fin 3850))) = ⊥ := by
@@ -86,7 +84,7 @@ theorem hs_centralizer_eq_bot :
   have htrans := transitive_of_orbitSize hsChain hsChain_valid.1 h0
     (by rw [hsChain_orbitSize]; rfl)
   rw [hb, ← hsP_eq_original] at htrans
-  exact centralizer_eq_bot_of_transitive 0 htrans hs_stab
+  exact centralizer_eq_bot_of_transitive 0 htrans CertificateChecks.KernelSporSch.HS72.hs_stab_facts
 
 theorem hs_normalizing_model :
     hsU ^ 2 = 1 ∧ hsU ≠ 1 ∧ hsU ∉ hsP ∧ hsP.map (MulAut.conj hsU).toMonoidHom = hsP ∧
@@ -125,8 +123,8 @@ theorem hs_involution_centralizers :
         CFSG.oddCore ↥(hsP ⊓ centralizer ({t} : Set (Equiv.Perm (Fin 3850)))) = ⊥) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hSR, hS⟩ := hs_sylow_facts
-  have hrows := hs_rows_facts
-  have hcover := hs_cover
+  have hrows := CertificateChecks.KernelSporSch.HS72.rows_all
+  have hcover := CertificateChecks.KernelSporSch.HS72.cover_all
   have hodd : ∀ t ∈ hsR, orderOf t = 2 →
       CFSG.oddCore ↥(hsP ⊓ centralizer ({t} : Set (Equiv.Perm (Fin 3850)))) = ⊥ := by
     intro t ht ht2
@@ -138,7 +136,7 @@ theorem hs_involution_centralizers :
   · refine ⟨Sylow.ofCard (hsS.subgroupOf hsR) ?_, Sylow.coe_ofCard _ _⟩
     rw [Nat.card_congr (subgroupOfEquivOfLe hSR').toEquiv, hS, hRcard',
       show (88704000 : ℕ) = 2 ^ 10 * 86625 by norm_num,
-      factorization_two_pow_mul (by norm_num)]
+      factorization_two_pow_mul_of_not_dvd (by norm_num)]
     norm_num
   · obtain ⟨-, h1, h2, h3, h4, h5, h6, -⟩ := hrows r hr
     exact ⟨h1, h2, h3, h4, h5, h6⟩

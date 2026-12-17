@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.AssemblyComponents
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec14.RnGamma
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,20 +16,6 @@ open Subgroup CFSG.GH74.GLS CFSG.GH74.GLS.Stage1.Thm6 CFSG.GH74.GLS.Stage1.Thm6.
 section Quot
 
 variable {C' : Type} [Group C']
-
-theorem mem_zpowers_sq {z y : C'} (hz2 : z * z = 1) :
-    y ∈ Subgroup.zpowers z ↔ y = 1 ∨ y = z := by
-  constructor
-  · rintro ⟨k, rfl⟩
-    have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two, hz2]
-    have hk : z ^ k = z ^ (k % 2) := zpow_eq_zpow_emod k h2
-    show z ^ k = 1 ∨ z ^ k = z
-    rcases Int.emod_two_eq_zero_or_one k with h | h
-    · left; rw [hk, h]; simp
-    · right; rw [hk, h]; simp
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact mem_zpowers _
 
 abbrev piZ (z : C') [(Subgroup.zpowers z).Normal] : C' →* C' ⧸ Subgroup.zpowers z :=
   QuotientGroup.mk' (Subgroup.zpowers z)

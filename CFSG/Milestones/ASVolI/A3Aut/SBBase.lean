@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Milestones.ASVolI.A3Aut.Model
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -29,7 +31,7 @@ theorem burnsideAut_solvBorel_of_isSylow {X M : Type} [Group X] [Group M] [Finit
       rw [Subgroup.map_map]
       rfl
     rw [this, ← hconj]
-    exact map_symm_map (MulAut.conj k) U₀
+    exact map_symm_map_mulEquiv (MulAut.conj k) U₀
   exact burnsideAut_solvBorel_of_mulEquiv φ (hφU ▸ h)
 
 theorem burnsideAut_not_isSolvable_of_perfect_hom {P G : Type*} [Group P] [Group G]

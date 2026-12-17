@@ -118,9 +118,9 @@ theorem exists_odd_normal_fpf_lt (h1222 : Stmt12_2_2)
       exact hmem
   obtain ⟨x, hxP, hx1, hxC, hxC'⟩ := exists_ne_one_centralizes_pair (star H K) hOut h3 tt
     (star H (Li L F.V1)) (star H P) (star H T) hAN htTs htN hdichS hTA hAT
-    (S126P31.star_mono hPL1) hP3 (star_not_isCyclic hPH hPel.2 hP9)
+    (L1233.star_mono hPL1) hP3 (star_not_isCyclic hPH hPel.2 hP9)
   set S : Subgroup (HStar H) := star H (Li L F.V1 ⊔ T) with hS
-  have hxS : x ∈ S := S126P31.star_mono (hPL1.trans le_sup_left) hxP
+  have hxS : x ∈ S := L1233.star_mono (hPL1.trans le_sup_left) hxP
   have hxK₀ : star H (conjClosure K T) ≤ Subgroup.centralizer ({x} : Set (HStar H)) := by
     rw [hK₀star]
     refine sup_le ?_ ?_

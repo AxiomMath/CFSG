@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLine63H5Class
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineUCoverTwo
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLine63Q2ProofOne
 public import CFSG.Quasithin.Background.A318PC7
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -207,7 +208,7 @@ theorem false_of_central_three_of_eq_one
   have hs₀1 : φ s₀ ≠ 1 := by
     rw [hs₀]
     intro h
-    exact hz1 (Line63.eq_one_of_cube (isPGroup_twoCenter K)
+    exact hz1 (eq_one_of_pow_three (isPGroup_twoCenter K)
       ((redMkL_eq_one_iff K ⟨z, hzK⟩).mp h) hz3)
   have hinj : Function.Injective φ := injective_of_scalar_ne_one hKd hpq φ hker hs₀p hs₀1
   have h2 : IsPGroup 2 (redMkL K).ker := fun g =>
@@ -220,7 +221,7 @@ theorem false_of_central_three_of_eq_one
   set ny : ↥(Subgroup.normalizer (K : Set G)) := ⟨y, hN hyBs⟩
   have hyB : redMk K ny ∈ (redMkB hN).range := ⟨⟨y, hyBs⟩, rfl⟩
   have hy1' : redMk K ny ≠ 1 := fun h =>
-    hy1 (Line63.eq_one_of_cube (isPGroup_twoCenter K) ((redMk_eq_one_iff K ny).mp h)
+    hy1 (eq_one_of_pow_three (isPGroup_twoCenter K) ((redMk_eq_one_iff K ny).mp h)
       (hBs.2 y hyBs))
   have hyC : ∀ s, redMk K ny * φ s = φ s * redMk K ny := by
     intro s

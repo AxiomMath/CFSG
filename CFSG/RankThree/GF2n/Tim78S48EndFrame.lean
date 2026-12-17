@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GF2n.Tim78S48EndPts
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -13,9 +16,6 @@ open scoped commutatorElement Matrix
 variable {G : Type} [Group G]
 
 namespace EndHelp
-
-theorem conj_sup (r : G) (A A' : Subgroup G) :
-    conjSubgroup r (A ⊔ A') = conjSubgroup r A ⊔ conjSubgroup r A' := Subgroup.map_sup _ _ _
 
 theorem inducesNaturalSL2_conj {n : ℕ} {H W : Subgroup G} (h : InducesNaturalSL2 n H W)
     (r : G) : InducesNaturalSL2 n (conjSubgroup r H) (conjSubgroup r W) := by
@@ -72,13 +72,6 @@ variable [Finite G] {M B Q P T : Subgroup G} {g : G}
   {C L : Subgroup G} (E : EndgameData M B Q P T g C L) (H : Hyp4 M B Q P T)
 include E H
 
-omit H in
-omit [Finite G] E in
-theorem conj_inv_mem_L {r l : G} (hr : r ∈ Subgroup.normalizer (L : Set G)) (hl : l ∈ L) :
-    r⁻¹ * l * r ∈ L := by
-  have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hr) l).mp hl
-  simpa using this
-
 omit [Finite G] in
 theorem conjT_comm_conjC {r x y : G} (hx : x ∈ conjSubgroup r T) (hy : y ∈ conjSubgroup r C) :
     x * y = y * x := by
@@ -92,7 +85,7 @@ omit H [Finite G] in
 theorem conjT_comm_L {r l x : G} (hr : r ∈ Subgroup.normalizer (L : Set G)) (hl : l ∈ L)
     (hx : x ∈ conjSubgroup r T) : ⁅l, x⁆ ∈ conjSubgroup r B := by
   rw [mem_conjSubgroup] at hx ⊢
-  have h1 := E.T_comm _ hx _ (EndgameData.conj_inv_mem_L hr hl)
+  have h1 := E.T_comm _ hx _ (conj_inv_mem_of_mem_normalizer hr hl)
   have e : r⁻¹ * ⁅l, x⁆ * r = ⁅r⁻¹ * l * r, r⁻¹ * x * r⁆ := by
     simp only [commutatorElement_def]; group
   rw [e]
@@ -123,13 +116,13 @@ theorem hyp48_of_mem {g' : G} (hg' : g' ∈ Subgroup.normalizer (L : Set G)) :
     Hyp48 M B T g' where
   leM := by
     rw [← H.normalizer_B]
-    exact le_normalizer_of_comm fun x hx y hy =>
+    exact shift_le_normalizer_of_comm fun x hx y hy =>
       E.comm_L (conj_le_of_mem_normalizer hg' E.B_le_L hx) (E.B_le_L hy)
   comm_T := fun a ha t ht => E.T_comm t ht a (conj_le_of_mem_normalizer hg' E.B_le_L ha)
   comm_Tg := by
     intro b hb t ht
     rw [mem_conjSubgroup] at ht ⊢
-    have h1 := E.T_comm _ ht _ (EndgameData.conj_inv_mem_L hg' (E.B_le_L hb))
+    have h1 := E.T_comm _ ht _ (conj_inv_mem_of_mem_normalizer hg' (E.B_le_L hb))
     have e : g'⁻¹ * ⁅b, t⁆ * g' = ⁅g'⁻¹ * b * g', g'⁻¹ * t * g'⁆ := by
       simp only [commutatorElement_def]; group
     rw [e]
@@ -153,11 +146,11 @@ theorem card_le_mul_inf {A : Subgroup G} (hA : A ≤ L) {r : G}
     Nat.card A ≤ Nat.card B * Nat.card (A ⊓ conjSubgroup r C : Subgroup G) := by
   have hK := E.conjC_le_L hr
   have hnorm : A ≤ Subgroup.normalizer (conjSubgroup r C : Set G) :=
-    le_normalizer_of_comm fun x hx y hy => E.comm_L (hA hx) (hK hy)
-  have h := PartTwo.Sec6.card_sup_mul_card_inf hnorm
+    shift_le_normalizer_of_comm fun x hx y hy => E.comm_L (hA hx) (hK hy)
+  have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hnorm
   have h1 : Nat.card (A ⊔ conjSubgroup r C : Subgroup G) ≤ Nat.card L :=
     Subgroup.card_le_of_le (sup_le hA hK)
-  rw [card_conjSubgroup] at h
+  rw [Stroth80.natCard_conjSubgroup] at h
   rw [E.card_L] at h1
   have hc : 0 < Nat.card C := Nat.card_pos
   refine Nat.le_of_mul_le_mul_right ?_ hc
@@ -174,8 +167,8 @@ theorem inf_pair_le (h45 : Meet45 B Q P) {r : G} (hr : r ∈ Subgroup.normalizer
     (D₁ ⊔ D₂) ⊓ conjSubgroup r C ≤ D₁ := by
   intro n hn
   have hnorm : D₂ ≤ Subgroup.normalizer (D₁ : Set G) :=
-    le_normalizer_of_comm fun x hx y hy => E.comm_L (hD₂.2 hx) (hD₁.2 hy)
-  obtain ⟨d₁, hd₁, d₂, hd₂, rfl⟩ := exists_mul_of_mem_sup hnorm hn.1
+    shift_le_normalizer_of_comm fun x hx y hy => E.comm_L (hD₂.2 hx) (hD₁.2 hy)
+  obtain ⟨d₁, hd₁, d₂, hd₂, rfl⟩ := exists_mul_of_sup hnorm hn.1
   have hd₂C : d₂ ∈ conjSubgroup r C := by
     have := (conjSubgroup r C).mul_mem ((conjSubgroup r C).inv_mem (h₁ hd₁)) hn.2
     simpa using this
@@ -225,13 +218,13 @@ theorem L₀_le_sup (h45 : Meet45 B Q P) (_hg : g ∈ Subgroup.normalizer (L : S
     have h1 : n ∈ conjSubgroup r₁ B := hi₁ ⟨hn.1, hn.2.1.2⟩
     have h2 : n ∈ conjSubgroup r₂ B := hi₂ ⟨hn.1, hn.2.2⟩
     have : n ∈ conjSubgroup r₁ B ⊓ conjSubgroup r₂ B := ⟨h1, h2⟩
-    rwa [inf_conj_eq_bot_of_ne H hne] at this
+    rwa [Hyp4.inf_eq_bot_of_conj_ne H hne] at this
   have hq : Nat.card (conjSubgroup r₁ B ⊔ conjSubgroup r₂ B : Subgroup G) = Nat.card B ^ 2 := by
     have hnorm : conjSubgroup r₁ B ≤ Subgroup.normalizer (conjSubgroup r₂ B : Set G) :=
-      le_normalizer_of_comm fun x hx y hy => E.comm_L (hD₁L hx) (hD₂L hy)
-    have h := PartTwo.Sec6.card_sup_mul_card_inf hnorm
-    rw [inf_conj_eq_bot_of_ne H hne, Subgroup.card_bot, mul_one, card_conjSubgroup,
-      card_conjSubgroup] at h
+      shift_le_normalizer_of_comm fun x hx y hy => E.comm_L (hD₁L hx) (hD₂L hy)
+    have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hnorm
+    rw [Hyp4.inf_eq_bot_of_conj_ne H hne, Subgroup.card_bot, mul_one, Stroth80.natCard_conjSubgroup,
+      Stroth80.natCard_conjSubgroup] at h
     rw [h, pow_two]
   have hc1 := E.card_le_mul_inf hL₀L hr₁
   have hc2 := E.card_le_mul_inf (A := C ⊓ conjSubgroup g C ⊓ conjSubgroup r₁ C)
@@ -240,9 +233,9 @@ theorem L₀_le_sup (h45 : Meet45 B Q P) (_hg : g ∈ Subgroup.normalizer (L : S
       C ⊓ conjSubgroup g C := inf_le_left.trans inf_le_left
   have hnormL₁ : conjSubgroup r₁ B ⊔ conjSubgroup r₂ B ≤ Subgroup.normalizer
       ((C ⊓ conjSubgroup g C ⊓ conjSubgroup r₁ C ⊓ conjSubgroup r₂ C : Subgroup G) : Set G) :=
-    le_normalizer_of_comm fun x hx y hy => E.comm_L
+    shift_le_normalizer_of_comm fun x hx y hy => E.comm_L
       ((sup_le hD₁L hD₂L) hx) (hL₀L (hL₁L₀ hy))
-  have hprod := PartTwo.Sec6.card_sup_mul_card_inf hnormL₁
+  have hprod := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hnormL₁
   rw [hND, Subgroup.card_bot, mul_one, hq] at hprod
   have hle : (conjSubgroup r₁ B ⊔ conjSubgroup r₂ B) ⊔
       (C ⊓ conjSubgroup g C ⊓ conjSubgroup r₁ C ⊓ conjSubgroup r₂ C) ≤ C ⊓ conjSubgroup g C :=

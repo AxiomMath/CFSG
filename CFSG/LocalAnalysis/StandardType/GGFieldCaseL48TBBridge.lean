@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGFieldCaseTableBTransport
 public import CFSG.LocalAnalysis.StandardType.GGTableBRank
 public import CFSG.LocalAnalysis.StandardType.GGTableBStdSub
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6TBIrred
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -15,19 +17,13 @@ open CFSG CFSG.Assembly TableB
 
 namespace TableBBridge
 
-theorem mem_normalizer_of_conj_mem
-    {M : Type} [Group M] [Finite M] {H : Subgroup M} {g : M} (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) :
-    g ∈ Subgroup.normalizer (H : Set M) := by
-  have := mem_normalizer_of_forall_conj_mem (W := H) (g := g⁻¹) (fun x hx => by simpa using h x hx)
-  simpa using Subgroup.inv_mem _ this
-
 theorem card_inf_centralizer_le
     {M : Type} [Group M] [Finite M] {L' : Subgroup M} {E : Subgroup M} {R : Type} [Group R] {I : Set (MulAut R)} {θ : L' ⧸ Subgroup.center L' ≃* R} {hE : E ≤ Subgroup.normalizer (L' : Set M)} {p : ℕ} (hP : GGTableBPosition p L' E I θ hE) (hp : p.Prime) :
     Nat.card (E ⊓ Subgroup.centralizer (L' : Set M) : Subgroup M) ≤ p := by
   obtain ⟨-, hEA, -, -, h5, -⟩ := hP
   have hDE : E ⊓ Subgroup.centralizer (L' : Set M) ≤ E := inf_le_left
   have hcyc : IsCyclic (E ⊓ Subgroup.centralizer (L' : Set M) : Subgroup M) :=
-    h5 _ (hDE.trans le_sup_left) inf_le_right (isPGroup_of_isElemAbelian (isElemAbelian_mono hEA hDE))
+    h5 _ (hDE.trans le_sup_left) inf_le_right (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian (RankThree.PartTwo.Sec5.isElemAbelian_of_le hEA hDE))
   obtain ⟨g, hg⟩ := hcyc.exists_generator
   have hg1 : g ^ p = 1 := Subtype.ext (by simpa using hEA.2 g (hDE g.2))
   rw [← orderOf_eq_card_of_forall_mem_zpowers hg]
@@ -77,17 +73,17 @@ theorem pow_le_card_range_of_torusLift
     rw [hE₀ker, Subgroup.mem_bot] at this
     simp [this]
   have hElem : IsElemAbelian p (E₀.map L'.subtype ⊔ E ⊓ Subgroup.centralizer (L' : Set M)) :=
-    isElemAbelian_sup (isElemAbelian_map hE₀A L'.subtype) (isElemAbelian_mono hEA hDE) hDcomm
+    HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm (isElemAbelian_map hE₀A L'.subtype) (RankThree.PartTwo.Sec5.isElemAbelian_of_le hEA hDE) hDcomm
   have hnorm : E₀.map L'.subtype ⊔ E ⊓ Subgroup.centralizer (L' : Set M) ≤
       Subgroup.normalizer ((U.map L'.subtype : Subgroup M) : Set M) := by
     refine sup_le ?_ ?_
     · rintro _ ⟨x, hx, rfl⟩
-      refine mem_normalizer_of_conj_mem fun g hg => ?_
+      refine CFSG.mem_normalizer_of_forall_conj_mem fun g hg => ?_
       obtain ⟨u, hu, rfl⟩ := hg
       have h1 := (Subgroup.mem_normalizer_iff.mp (hE₀U hx) u).mp hu
       exact ⟨_, h1, by simp⟩
     · intro d hd
-      refine mem_normalizer_of_conj_mem fun g hg => ?_
+      refine CFSG.mem_normalizer_of_forall_conj_mem fun g hg => ?_
       have h1 := Subgroup.mem_centralizer_iff.mp hd.2 g (hU'L hg)
       rw [← h1, mul_inv_cancel_right]
       exact hg
@@ -134,7 +130,7 @@ theorem mem_normalizer_of_witness
       ∀ a' ∈ (ggGamma L' hE).range, a' (n * (a n)⁻¹) = n * (a n)⁻¹) :
     (n : M) ∈ Subgroup.normalizer (E : Set M) := by
   obtain ⟨-, -, -, -, -, h6, -⟩ := hP
-  refine mem_normalizer_of_conj_mem fun e he => ?_
+  refine CFSG.mem_normalizer_of_forall_conj_mem fun e he => ?_
   obtain ⟨htp, htA⟩ := hn (ggGamma L' hE ⟨e, he⟩) ⟨⟨e, he⟩, rfl⟩
   have htG : ((n * (ggGamma L' hE ⟨e, he⟩ n)⁻¹ : L') : M) = n * e * (n : M)⁻¹ * e⁻¹ := by
     push_cast

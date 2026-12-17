@@ -16,25 +16,25 @@ section Small
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
 theorem four_le_card_support_of_mul_self_eq_one {σ : Perm α} (h1 : σ ≠ 1) (h2 : σ * σ = 1)
-    (hs : sign σ = 1) : 4 ≤ σ.support.card := by
+    (hs : sign σ = 1) : 4 ≤ σ.supportFinset.card := by
   by_contra h
   push Not at h
-  have h0 : σ.support.card ≠ 0 := fun h0 =>
-    h1 (support_eq_empty_iff.mp (Finset.card_eq_zero.mp h0))
-  have hne1 := card_support_ne_one σ
-  interval_cases hc : σ.support.card
+  have h0 : σ.supportFinset.card ≠ 0 := fun h0 =>
+    h1 (supportFinset_eq_empty_iff.mp (Finset.card_eq_zero.mp h0))
+  have hne1 := card_supportFinset_ne_one σ
+  interval_cases hc : σ.supportFinset.card
   · exact h0 rfl
   · exact hne1 rfl
-  · have := (card_support_eq_two.mp hc).sign_eq
+  · have := (card_supportFinset_eq_two.mp hc).sign_eq
     rw [hs] at this
     exact absurd this (by decide)
-  · have h3 := card_support_eq_three_iff.mp hc
+  · have h3 := card_supportFinset_eq_three_iff.mp hc
     have hdvd : orderOf σ ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq, h2])
     rw [h3.orderOf] at hdvd
     norm_num at hdvd
 
 theorem isThreeCycle_of_card_support_le_five {σ : Perm α} (h3 : σ ^ 3 = 1) (h1 : σ ≠ 1)
-    (h5 : σ.support.card ≤ 5) : σ.IsThreeCycle := by
+    (h5 : σ.supportFinset.card ≤ 5) : σ.IsThreeCycle := by
   have hord : orderOf σ = 3 := orderOf_eq_prime h3 h1
   have hall : ∀ x ∈ σ.cycleType, x = 3 := by
     intro x hx
@@ -52,14 +52,14 @@ theorem isThreeCycle_of_card_support_le_five {σ : Perm α} (h3 : σ ^ 3 = 1) (h
     intro h0
     rw [Multiset.card_eq_zero, cycleType_eq_zero] at h0
     exact h1 h0
-  rw [← card_support_eq_three_iff]
+  rw [← card_supportFinset_eq_three_iff]
   omega
 
 theorem card_support_permCongr {β : Type*} [Fintype β] [DecidableEq β] (e : α ≃ β)
-    (σ : Perm α) : (e.permCongr σ).support.card = σ.support.card := by
-  have h : (e.permCongr σ).support = σ.support.map e.toEmbedding := by
+    (σ : Perm α) : (e.permCongr σ).supportFinset.card = σ.supportFinset.card := by
+  have h : (e.permCongr σ).supportFinset = σ.supportFinset.map e.toEmbedding := by
     ext y
-    rw [mem_support, Finset.mem_map_equiv, mem_support, permCongr_apply]
+    rw [mem_supportFinset_iff, Finset.mem_map_equiv, mem_supportFinset_iff, permCongr_apply]
     constructor
     · intro hy hσ
       apply hy
@@ -143,11 +143,11 @@ theorem card_movedSet (hm : 5 ≤ Fintype.card α) (hN4 : N ≤ Fintype.card α 
   have h2 : (MulAction.orbit f.range ω₀).ncard ≤ (movedSet f).card := by
     rw [← Set.ncard_coe_finset]
     exact Set.ncard_le_ncard horb (Finset.finite_toSet _)
-  have h3 : r.support ⊆ Finset.univ \ movedSet f := by
+  have h3 : r.supportFinset ⊆ Finset.univ \ movedSet f := by
     intro y hy
     rw [Finset.mem_sdiff]
     refine ⟨Finset.mem_univ y, fun hyM => ?_⟩
-    exact (mem_support.mp hy) (fix_of_commute_movedSet hf hm hNm hrc hyM)
+    exact (mem_supportFinset_iff.mp hy) (fix_of_commute_movedSet hf hm hNm hrc hyM)
   have h4 := Finset.card_le_card h3
   rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ,
     Fintype.card_fin] at h4
@@ -213,7 +213,7 @@ theorem exists_equiv_of_mulEquiv_alternating_six {β : Type*} [Fintype β] [Deci
   let eα₀ : α ≃ Fin 6 := Fintype.equivFinOfCardEq hα
   let eβ : β ≃ Fin 6 := Fintype.equivFinOfCardEq hβ
   have hc₀ : (eα₀.permCongr (c : Perm α)).IsThreeCycle := by
-    rw [← card_support_eq_three_iff, card_support_permCongr, card_support_eq_three_iff]
+    rw [← card_supportFinset_eq_three_iff, card_support_permCongr, card_supportFinset_eq_three_iff]
     exact hc
   obtain ⟨π₁, hπ₁⟩ : ∃ π₁ : Perm (Fin 6),
       π₁ * eα₀.permCongr (c : Perm α) * π₁⁻¹ = (a6c012 : Perm (Fin 6)) :=
@@ -225,8 +225,8 @@ theorem exists_equiv_of_mulEquiv_alternating_six {β : Type*} [Fintype β] [Deci
   let κ : MulAut (alternatingGroup (Fin 6)) := ((altCongr eα).symm.trans θ).trans (altCongr eβ)
   have hκ : ∀ y, κ y = altCongr eβ (θ ((altCongr eα).symm y)) := fun _ => rfl
   have hκc : ((κ a6c012 : alternatingGroup (Fin 6)) : Perm (Fin 6)).IsThreeCycle := by
-    rw [hκ, ← hcα, MulEquiv.symm_apply_apply, altCongr_apply_coe, ← card_support_eq_three_iff,
-      card_support_permCongr, card_support_eq_three_iff]
+    rw [hκ, ← hcα, MulEquiv.symm_apply_apply, altCongr_apply_coe, ← card_supportFinset_eq_three_iff,
+      card_support_permCongr, card_supportFinset_eq_three_iff]
     exact hθc
   obtain ⟨σ, hσ⟩ := exists_perm_of_isThreeCycle κ hκc
   refine ⟨(eα.trans σ).trans eβ.symm, fun x => ?_⟩

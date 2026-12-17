@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitReach
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitInputs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -85,7 +86,7 @@ theorem conj_mem_coreActionKernel {J : Subgroup X} {h k : X} (hh : h ∈ normali
   refine mem_coreActionKernel.mpr ⟨mul_mem (mul_mem (inv_mem hh) hkN) hh, fun j hj => ?_⟩
   have hj' : h * j * h⁻¹ ∈ J := (mem_normalizer_iff.mp hh j).mp hj
   have hO := inv_mem
-    (UnbalancedGS.normalizer_le_normalizer_map_of_characteristic J (pPrimeCore 2 J) hh)
+    (normalizer_le_normalizer_map_characteristic J (pPrimeCore 2 J) hh)
   have h1 := (mem_normalizer_iff.mp hO _).mp (hkJ _ hj')
   rw [show h⁻¹ * ((h * j * h⁻¹)⁻¹ * k⁻¹ * (h * j * h⁻¹) * k) * h⁻¹⁻¹ =
     j⁻¹ * (h⁻¹ * k * h)⁻¹ * j * (h⁻¹ * k * h) by group] at h1
@@ -129,7 +130,7 @@ theorem conclusionB2a_of_sylow {a : X} {J S : Subgroup X}
   have hga : g ∈ centralizer ({a} : Set X) := (mem_inf.mp hg).1
   have hgJ : g ∈ normalizer (J : Set X) := (mem_inf.mp hg).2
   have hb'S : g⁻¹ * b * g ∈ S := hgS (by
-    rw [mem_conjugate_iff, show g * (g⁻¹ * b * g) * g⁻¹ = b by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show g * (g⁻¹ * b * g) * g⁻¹ = b by group]
     exact mem_zpowers b)
   have hb'C : g⁻¹ * b * g ∈ coreActionKernel J := conj_mem_coreActionKernel hgJ hbC
   have hb'2 : orderOf (g⁻¹ * b * g) = 2 := by

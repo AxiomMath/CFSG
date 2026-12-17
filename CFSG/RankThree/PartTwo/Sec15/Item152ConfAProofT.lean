@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec15.Item152GenProofX
 import CFSG.StronglyEmbedded.Catalog
 public import CFSG.RankThree.PartTwo.Sec15.Item152ConfAProofTools
 public import CFSG.RankThree.PartTwo.Sec15.Item152StepsConf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -70,7 +72,7 @@ theorem exists_two_subgroup_not_le_theta
   have hQX : Q ≤ X := hQ.2
   have hQ3 : ¬ 3 ∣ Nat.card Q := (isPiSubgroup_piCompl_iff Nat.prime_three Q).mp hQ.1.1.2.1
   have hAQ : A ≤ Subgroup.normalizer (Q : Set G) := hQ.1.1.2.2
-  obtain ⟨S, hS⟩ := CFSG.OrderReductions.InvariantSylow.exists_invariant_sylow_of_coprime 3 2
+  obtain ⟨S, hS⟩ := exists_invariant 3 2
     hA.isPGroup hQ3 (Q.normalizerMonoidHom.comp (Subgroup.inclusion hAQ))
   set T₀ := (S : Subgroup Q).map Q.subtype with hT₀
   have hT₀Q : T₀ ≤ Q := Subgroup.map_subtype_le _
@@ -216,8 +218,8 @@ theorem step152ConfT_of
     exact ⟨_, (QuotientGroup.eq_one_iff _).mp h1, rfl⟩
   have hAN : A ≤ Subgroup.normalizer ((T ⊓ Subgroup.normalizer (P : Set G) : Subgroup G) :
       Set G) :=
-    Late.le_normalizer_inf hT.prop.1.1.1.2.2
-      (hPd.norm_p.trans (Sec6.normalizer_le_normalizer_normalizer P))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hT.prop.1.1.1.2.2
+      (hPd.norm_p.trans (normalizer_le_normalizer_normalizer P))
   have hUle : ⁅T ⊓ Subgroup.normalizer (P : Set G), A⁆ ≤ T ⊓ Subgroup.normalizer (P : Set G) :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp hAN
   have hU2 : IsPGroup 2 ↥(⁅T ⊓ Subgroup.normalizer (P : Set G), A⁆ : Subgroup G) :=

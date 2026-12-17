@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.S1.KL3ClRep
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -19,7 +20,7 @@ theorem kl3clc_li (B : Matrix ι ι Ω) {n : ℕ} (lam : Fin n → Ω) (hlam : F
     LinearIndependent Ω v := by
   refine Module.End.eigenvectors_linearIndependent' (Matrix.toLin' B) lam hlam v fun i => ?_
   refine ⟨?_, hv i⟩
-  rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+  rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   exact hBv i
 
 omit [DecidableEq ι] in
@@ -28,11 +29,12 @@ theorem kl3clc_span (hι : Fintype.card ι = 4) (v : Fin 4 → ι → Ω) (hli :
   refine hli.span_eq_top_of_card_eq_finrank' ?_
   rw [Module.finrank_fintype_fun_eq_card, hι, Fintype.card_fin]
 
+omit [DecidableEq ι] in
 theorem kl3clc_mat_eq_of_span {n : ℕ} (v : Fin n → ι → Ω)
     (hspan : Submodule.span Ω (Set.range v) = ⊤) (M N : Matrix ι ι Ω)
     (h : ∀ i, M *ᵥ v i = N *ᵥ v i) : M = N := by
-  refine Matrix.toLin'.injective (LinearMap.ext_on_range hspan fun i => ?_)
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  refine Matrix.mulVecLin_injective (LinearMap.ext_on_range hspan fun i => ?_)
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   exact h i
 
 omit [DecidableEq ι] in
@@ -202,11 +204,6 @@ theorem kl3clc_fixed {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3) {ι :
   rw [hcard1, hcard] at hmod
   revert hmod
   decide
-
-theorem kl3clc_map_mulVec {K Ω : Type*} [Field K] [Field Ω] (f : K →+* Ω) {ι : Type*} [Fintype ι]
-    (M : Matrix ι ι K) (x : ι → K) :
-    M.map f *ᵥ (fun i => f (x i)) = fun i => f ((M *ᵥ x) i) :=
-  funext fun i => (RingHom.map_mulVec f M x i).symm
 
 theorem kl3clc_rat_sq {K Ω : Type*} [Field K] [Fintype K] [Field Ω] (hK : Fintype.card K = 3)
     (f : K →+* Ω) {ι : Type*} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι K)

@@ -13,7 +13,7 @@ open scoped MatrixGroups
 theorem two_dvd_of_ringEquiv {p f : ℕ} [Fact p.Prime] (hf : f ≠ 0)
     {σ : GaloisField p f ≃+* GaloisField p f} (hσ : σ ≠ 1) (hσ2 : σ * σ = 1) : 2 ∣ f := by
   let σ' : GaloisField p f ≃ₐ[ZMod p] GaloisField p f :=
-    AlgEquiv.ofRingEquiv (f := σ) fun x => by
+    AlgEquiv.ofCommutes (e := σ) fun x => by
       simp only [Algebra.algebraMap_eq_smul_one]
       rw [← ZMod.natCast_zmod_val x, Nat.cast_smul_eq_nsmul, map_nsmul, map_one]
   have h1 : σ' ≠ 1 := fun h => hσ (by ext x; exact congrArg (fun τ => τ x) h)

@@ -39,6 +39,8 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -51,26 +53,10 @@ open Module
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem zmod2_add_self {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (v : M) : v + v = 0 := by
-  have h : (1 + 1 : ZMod 2) = 0 := by decide
-  calc v + v = (1 + 1 : ZMod 2) • v := by rw [add_smul, one_smul]
-    _ = 0 := by rw [h, zero_smul]
-
-theorem zmod2_neg {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (v : M) : -v = v :=
-  neg_eq_of_add_eq_zero_left (zmod2_add_self v)
-
-theorem zmod2_scalar_add_self (c : ZMod 2) : c + c = 0 := by
-  revert c
-  decide
-
-theorem zmod2_eq_zero_or_one (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
 theorem exists_apply_eq_one {φ : Dual (ZMod 2) V} (hφ : φ ≠ 0) : ∃ v, φ v = 1 := by
   by_contra hall
   refine hφ (LinearMap.ext fun v => ?_)
-  rcases zmod2_eq_zero_or_one (φ v) with h | h
+  rcases zmod2_cases (φ v) with h | h
   · exact h
   · exact absurd ⟨v, h⟩ hall
 
@@ -89,19 +75,15 @@ theorem tv_apply (φ : Dual (ZMod 2) V) (a : V) (h : φ a = 0) (v : V) :
     (tv φ a h : V →ₗ[ZMod 2] V) v = v + φ v • a :=
   rfl
 
-theorem tv_ext {g h : LinearMap.GeneralLinearGroup (ZMod 2) V}
-    (hgh : ∀ v, (g : V →ₗ[ZMod 2] V) v = (h : V →ₗ[ZMod 2] V) v) : g = h :=
-  Units.ext (LinearMap.ext hgh)
-
 theorem tv_zero_left (a : V) (h : (0 : Dual (ZMod 2) V) a = 0) : tv 0 a h = 1 :=
-  tv_ext fun v => by simp [tv_apply]
+  i285_ext fun v => by simp [tv_apply]
 
 theorem tv_zero_right (φ : Dual (ZMod 2) V) (h : φ 0 = 0) : tv φ 0 h = 1 :=
-  tv_ext fun v => by simp [tv_apply]
+  i285_ext fun v => by simp [tv_apply]
 
 theorem tv_mul_tv_center (φ ψ : Dual (ZMod 2) V) (a : V) (h : φ a = 0) (h' : ψ a = 0)
     (h'' : (φ + ψ) a = 0) : tv φ a h * tv ψ a h' = tv (φ + ψ) a h'' :=
-  tv_ext fun v => by
+  i285_ext fun v => by
     change (tv φ a h : V →ₗ[ZMod 2] V) ((tv ψ a h' : V →ₗ[ZMod 2] V) v) = _
     rw [tv_apply, tv_apply, tv_apply, map_add, LinearMap.map_smul, h, smul_zero, add_zero,
       LinearMap.add_apply, add_smul]
@@ -109,17 +91,17 @@ theorem tv_mul_tv_center (φ ψ : Dual (ZMod 2) V) (a : V) (h : φ a = 0) (h' : 
 
 theorem tv_mul_tv_axis (φ : Dual (ZMod 2) V) (a b : V) (h : φ a = 0) (h' : φ b = 0)
     (h'' : φ (a + b) = 0) : tv φ a h * tv φ b h' = tv φ (a + b) h'' :=
-  tv_ext fun v => by
+  i285_ext fun v => by
     change (tv φ a h : V →ₗ[ZMod 2] V) ((tv φ b h' : V →ₗ[ZMod 2] V) v) = _
     rw [tv_apply, tv_apply, tv_apply, map_add, LinearMap.map_smul, h', smul_zero, add_zero,
       smul_add]
     abel
 
 theorem tv_mul_self (φ : Dual (ZMod 2) V) (a : V) (h : φ a = 0) : tv φ a h * tv φ a h = 1 :=
-  tv_ext fun v => by
+  i285_ext fun v => by
     change (tv φ a h : V →ₗ[ZMod 2] V) ((tv φ a h : V →ₗ[ZMod 2] V) v) = v
     rw [tv_apply, tv_apply, map_add, LinearMap.map_smul, h, smul_zero, add_zero, add_assoc,
-      zmod2_add_self, add_zero]
+      f2_add_self, add_zero]
 
 theorem tv_inv (φ : Dual (ZMod 2) V) (a : V) (h : φ a = 0) : (tv φ a h)⁻¹ = tv φ a h :=
   inv_eq_of_mul_eq_one_right (tv_mul_self φ a h)
@@ -129,7 +111,7 @@ theorem conj_tv (g : LinearMap.GeneralLinearGroup (ZMod 2) V) (φ : Dual (ZMod 2
       V →ₗ[ZMod 2] V)) ((g : V →ₗ[ZMod 2] V) a) = 0) :
     g * tv φ a h * g⁻¹ = tv (φ ∘ₗ ((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) :
       V →ₗ[ZMod 2] V)) ((g : V →ₗ[ZMod 2] V) a) h' :=
-  tv_ext fun v => by
+  i285_ext fun v => by
     change (g : V →ₗ[ZMod 2] V) ((tv φ a h : V →ₗ[ZMod 2] V)
       (((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) v)) = _
     rw [tv_apply, tv_apply, map_add, map_smul, LinearMap.comp_apply]
@@ -158,7 +140,7 @@ theorem commutatorSpace_tv {φ : Dual (ZMod 2) V} {a : V} (h : φ a = 0) (hφ : 
   obtain ⟨v, hv1⟩ := exists_apply_eq_one hφ
   have happ : ∀ w, ((LinearMap.id + (tv φ a h : V →ₗ[ZMod 2] V) : V →ₗ[ZMod 2] V)) w =
       φ w • a := fun w => by
-    rw [LinearMap.add_apply, LinearMap.id_apply, tv_apply, ← add_assoc, zmod2_add_self,
+    rw [LinearMap.add_apply, LinearMap.id_apply, tv_apply, ← add_assoc, f2_add_self,
       zero_add]
   apply le_antisymm
   · rintro _ ⟨w, rfl⟩
@@ -193,21 +175,21 @@ theorem isF2Transvection_iff (t : LinearMap.GeneralLinearGroup (ZMod 2) V) :
       have := hφ w
       rw [hT, LinearMap.add_apply, LinearMap.id_apply] at this
       calc (t : V →ₗ[ZMod 2] V) w = w + (w + (t : V →ₗ[ZMod 2] V) w) := by
-            rw [← add_assoc, zmod2_add_self, zero_add]
+            rw [← add_assoc, f2_add_self, zero_add]
         _ = w + φ w • a := by rw [this]
     have hφa : φ a = 0 := by
-      rcases zmod2_eq_zero_or_one (φ a) with h0 | h1
+      rcases zmod2_cases (φ a) with h0 | h1
       · exact h0
       · exfalso
-        have hta : (t : V →ₗ[ZMod 2] V) a = 0 := by rw [htw, h1, one_smul, zmod2_add_self]
+        have hta : (t : V →ₗ[ZMod 2] V) a = 0 := by rw [htw, h1, one_smul, f2_add_self]
         have hinj : Function.Injective (t : V →ₗ[ZMod 2] V) := by
           intro x y hxy
           have := congrArg (((t⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) :
             V →ₗ[ZMod 2] V)) hxy
           simpa [← mul_apply_eq_comp, ← Units.val_mul] using this
         exact ha0 (hinj (by rw [hta, map_zero]))
-    have htv : t = tv φ a hφa := tv_ext fun w => by rw [htw, tv_apply]
-    refine ⟨φ, a, hφa, fun hφ0 => ht1 (htv.trans (tv_ext fun w => ?_)), ha0, htv⟩
+    have htv : t = tv φ a hφa := i285_ext fun w => by rw [htw, tv_apply]
+    refine ⟨φ, a, hφa, fun hφ0 => ht1 (htv.trans (i285_ext fun w => ?_)), ha0, htv⟩
     rw [tv_apply, hφ0]
     simp
   · rintro ⟨φ, a, h, hφ, ha, rfl⟩
@@ -224,7 +206,7 @@ theorem tv_eq_tv_iff {φ ψ : Dual (ZMod 2) V} {a b : V} (h : φ a = 0) (h' : ψ
       simpa [tv_apply] using this
     obtain ⟨v, hv1⟩ := exists_apply_eq_one hφ
     have hψv : ψ v = 1 := by
-      rcases zmod2_eq_zero_or_one (ψ v) with h0 | h1
+      rcases zmod2_cases (ψ v) with h0 | h1
       · exfalso
         have := happ v
         rw [hv1, h0, one_smul, zero_smul] at this
@@ -236,8 +218,8 @@ theorem tv_eq_tv_iff {φ ψ : Dual (ZMod 2) V} {a b : V} (h : φ a = 0) (h' : ψ
     subst hab
     refine ⟨LinearMap.ext fun w => ?_, rfl⟩
     have := happ w
-    rcases zmod2_eq_zero_or_one (φ w) with h0 | h1 <;>
-      rcases zmod2_eq_zero_or_one (ψ w) with h0' | h1'
+    rcases zmod2_cases (φ w) with h0 | h1 <;>
+      rcases zmod2_cases (ψ w) with h0' | h1'
     · rw [h0, h0']
     · rw [h0, h1', zero_smul, one_smul] at this
       exact absurd this.symm ha
@@ -301,7 +283,7 @@ theorem InG.of_dihedral {φ ψ : Dual (ZMod 2) V} {a b : V} (hφa : InG G φ a) 
   have h2 := hφa.add_left h
   have hφφ : φ + φ = 0 := LinearMap.ext fun v => by
     rw [LinearMap.add_apply, LinearMap.zero_apply]
-    exact zmod2_scalar_add_self (φ v)
+    exact two_add_self (φ v)
   rwa [← add_assoc, hφφ, zero_add] at h2
 
 @[expose] def centerForms (G : Subgroup (LinearMap.GeneralLinearGroup (ZMod 2) V)) (a : V) :
@@ -310,7 +292,7 @@ theorem InG.of_dihedral {φ ψ : Dual (ZMod 2) V} {a b : V} (hφa : InG G φ a) 
   add_mem' := InG.add_left
   zero_mem' := inG_zero_left a
   smul_mem' c φ hφ := by
-    rcases zmod2_eq_zero_or_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul]
       exact inG_zero_left a
     · rwa [one_smul]
@@ -324,7 +306,7 @@ theorem mem_centerForms {a : V} {φ : Dual (ZMod 2) V} : φ ∈ centerForms G a 
   add_mem' := InG.add_right
   zero_mem' := inG_zero_right φ
   smul_mem' c a ha := by
-    rcases zmod2_eq_zero_or_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul]
       exact inG_zero_right φ
     · rwa [one_smul]
@@ -333,3 +315,53 @@ theorem mem_axisVectors {a : V} {φ : Dual (ZMod 2) V} : a ∈ axisVectors G φ 
   Iff.rfl
 
 end CFSG.ComponentClassification.OutcomeLocal
+
+end
+
+namespace CFSG.CGT.PushingUpLit.CGT6
+open CFSG.ComponentClassification.OutcomeLocal
+open Module
+variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
+
+public theorem tv_mul_tv_apply {φ ψ : Dual (ZMod 2) V} {a c : V} (h : φ a = 0) (h' : ψ c = 0) (v : V) :
+    ((tv φ a h * tv ψ c h' : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) v =
+      v + ψ v • c + (φ v + ψ v * φ c) • a := by
+  change (tv φ a h : V →ₗ[ZMod 2] V) ((tv ψ c h' : V →ₗ[ZMod 2] V) v) = _
+  rw [tv_apply, tv_apply, map_add, map_smul, smul_eq_mul, add_smul]
+
+end CFSG.CGT.PushingUpLit.CGT6
+
+namespace CFSG.CGT.PushingUpLit.CGT6
+open CFSG.ComponentClassification.OutcomeLocal
+open Module
+variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
+
+public theorem isF2Transvection_conj {t : LinearMap.GeneralLinearGroup (ZMod 2) V}
+    (ht : IsF2Transvection t) (g : LinearMap.GeneralLinearGroup (ZMod 2) V) :
+    IsF2Transvection (g * t * g⁻¹) := by
+  obtain ⟨φ, a, h, hφ, ha, rfl⟩ := (isF2Transvection_iff t).1 ht
+  have h' : (φ ∘ₗ ((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V))
+      ((g : V →ₗ[ZMod 2] V) a) = 0 := by
+    rw [LinearMap.comp_apply]
+    change φ (((g⁻¹ * g : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) a) = 0
+    rw [inv_mul_cancel]
+    exact h
+  rw [conj_tv g φ a h h']
+  refine (isF2Transvection_iff _).2 ⟨_, _, h', ?_, ?_, rfl⟩
+  · intro h0
+    apply hφ
+    refine LinearMap.ext fun v => ?_
+    have := LinearMap.congr_fun h0 ((g : V →ₗ[ZMod 2] V) v)
+    rw [LinearMap.comp_apply] at this
+    change φ (((g⁻¹ * g : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) v) = _ at this
+    rw [inv_mul_cancel] at this
+    exact this
+  · intro h0
+    apply ha
+    have h1 : ((g⁻¹ * g : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) a =
+        ((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V)
+          ((g : V →ₗ[ZMod 2] V) a) := rfl
+    rw [inv_mul_cancel, h0, map_zero] at h1
+    exact h1
+
+end CFSG.CGT.PushingUpLit.CGT6

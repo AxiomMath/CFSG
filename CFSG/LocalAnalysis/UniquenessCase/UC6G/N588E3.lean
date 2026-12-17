@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.N588E2
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588E1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -90,8 +92,8 @@ theorem r_dvd_card_component {K : Subgroup m.Hbar} (hK : IsComponentOf K ⊤) :
     m.r ∣ Nat.card K := by
   have : Fact m.r.Prime := ⟨m.hr⟩
   by_contra hnd
-  have hsn : K.IsSubnormal := CFSG.Walter.isSubnormal_of_isComponentOf hK
-  have h1 := N588.map_pPrimeCore_le_of_isSubnormal m.r hsn
+  have hsn : K.IsSubnormal := GorensteinWalter.isSubnormal_of_isComponentOf_top_local hK
+  have h1 := Quasithin.F6.map_pPrimeCore_le_of_isSubnormal m.r hsn
   have htop : CFSG.pPrimeCore m.r ↥K = ⊤ := by
     rw [eq_top_iff]
     refine le_sSup ⟨inferInstance, ?_⟩
@@ -157,7 +159,7 @@ theorem pre_le_M_of_centralizer (h69 : R6_9 Dat)
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime (m.pow_eq_one_of_mem_bar_A ha) ha1
   have hZa : m.bar m.Z ⊓ zpowers a = ⊥ := by
-    have h := inf_eq_bot_of_not_le_of_card_prime m.hr hacard
+    have h := inf_eq_bot_of_natCard_eq_prime m.hr hacard
       (fun h => haZ (h (mem_zpowers a)))
     rw [inf_comm] at h
     exact h
@@ -165,12 +167,12 @@ theorem pre_le_M_of_centralizer (h69 : R6_9 Dat)
   have hcommB : ∀ x ∈ m.bar m.Z, ∀ y ∈ zpowers a, x * y = y * x := fun x hx y _ =>
     m.bar_Z_comm hx y
   have hBcard : Nat.card B = m.r ^ 2 := by
-    rw [hB, card_sup_of_commute_of_disjoint hcommB hZa, m.card_bar_Z, hacard, pow_two]
+    rw [hB, card_sup_of_comm hcommB hZa, m.card_bar_Z, hacard, pow_two]
   have hBE : B ⊓ m.bar m.E ≠ ⊥ := by
     intro hbot
     have hcomm : ∀ x ∈ B, ∀ y ∈ m.bar m.E, x * y = y * x := fun x hx y hy =>
       m.bar_A_comm' h69 (hBA hx) (m.bar_mono m.E_le_A hy)
-    have hcard := card_sup_of_commute_of_disjoint hcomm hbot
+    have hcard := card_sup_of_comm hcomm hbot
     rw [hBcard, m.card_bar_E] at hcard
     have hle : Nat.card ↥(B ⊔ m.bar m.E) ≤ Nat.card ↥(m.bar m.A) :=
       Subgroup.card_le_of_le (sup_le hBA (m.bar_mono m.E_le_A))

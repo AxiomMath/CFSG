@@ -9,7 +9,6 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.ClassicalInvolution.WeakCT.SpPair
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwRigid
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialPoly
@@ -36,9 +35,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
-public import Certificates.Certificate10050
 public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate13659
@@ -54,6 +51,8 @@ public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate8117
 public import Certificates.Certificate9
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -147,7 +146,7 @@ theorem isEm_seven_of_frame {G : Type} [Group G] (U : Fin 7 → Subgroup G)
   refine ⟨isEm_seven_of_marking
     (CFSG.StandardType.Canonical.largeEvenMarking_of_lieModel_centerQuot
       (Group.isPerfect_def.1 hqs.1) hlie), ?_⟩
-  rw [inf_comm, CFSG.GroupTheory.inf_centralizer_eq_map_center, hZ, Subgroup.map_bot]
+  rw [inf_comm, inf_centralizer_self_eq, hZ, Subgroup.map_bot]
 
 theorem isEm_eight_of_frame {G : Type} [Group G] (U : Fin 8 → Subgroup G)
     (hcomm : ∀ i j : Fin 8, i ≠ j → ¬ edgeE 8 i j → ¬ edgeE 8 j i →
@@ -173,6 +172,6 @@ theorem isEm_eight_of_frame {G : Type} [Group G] (U : Fin 8 → Subgroup G)
   refine ⟨isEm_eight_of_marking
     (CFSG.StandardType.Canonical.largeEvenMarking_of_lieModel_centerQuot
       (Group.isPerfect_def.1 hqs.1) hlie), ?_⟩
-  rw [inf_comm, CFSG.GroupTheory.inf_centralizer_eq_map_center, hZ, Subgroup.map_bot]
+  rw [inf_comm, inf_centralizer_self_eq, hZ, Subgroup.map_bot]
 
 end CFSG.StandardType.FrameRoute.FS81

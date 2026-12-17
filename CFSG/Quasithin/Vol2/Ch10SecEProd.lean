@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -11,24 +15,11 @@ open scoped Pointwise
 
 variable {X : Type*} [Group X]
 
-theorem le_normalizer_of_commute {A B : Subgroup X} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    A ≤ Subgroup.normalizer (B : Set X) := fun a ha =>
-  Subgroup.centralizer_le_normalizer _
-    (Subgroup.mem_centralizer_iff.mpr fun b hb => (hc a ha b hb).symm)
-
-theorem exists_mul_of_mem_sup {A B : Subgroup X} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : X}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have hcoe : (↑(A ⊔ B) : Set X) = (A : Set X) * (B : Set X) :=
-    Subgroup.coe_mul_of_left_le_normalizer_right A B (le_normalizer_of_commute hc)
-  have hx' : x ∈ (A : Set X) * (B : Set X) := by rw [← hcoe]; exact hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp hx'
-  exact ⟨a, ha, b, hb, rfl⟩
-
 theorem oTwoUpper_sup_le {K₁ K₂ : Subgroup X} (hc : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a)
     (hi : K₁ ⊓ K₂ = ⊥) : oTwoUpper (K₁ ⊔ K₂) ≤ oTwoUpper K₁ ⊔ oTwoUpper K₂ := by
   refine (Subgroup.closure_le _).mpr ?_
   rintro x ⟨hx, ho⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hc hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hx
   have hab : Commute a b := hc a ha b hb
   have hn : (a * b) ^ orderOf (a * b) = 1 := pow_orderOf_eq_one _
   rw [hab.mul_pow] at hn
@@ -80,11 +71,6 @@ theorem commute_of_le_sup {C O₁ O₂ : Subgroup X} (hC : C ≤ O₁ ⊔ O₂)
       fun o ho => Subgroup.mem_centralizer_singleton_iff.mpr (h₂ c hc o ho).symm
   exact (Subgroup.mem_centralizer_singleton_iff.mp (hle (hC hc'))).symm
 
-theorem sup_le_normalizer_left {A B : Subgroup X} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    A ⊔ B ≤ Subgroup.normalizer (A : Set X) :=
-  sup_le Subgroup.le_normalizer
-    (le_normalizer_of_commute fun b hb a ha => (hc a ha b hb).symm)
-
 theorem eq_oTwoUpper_or_eq_oTwoUpper {K₁ K₂ A B : Subgroup X}
     (hc : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a) (hi : K₁ ⊓ K₂ = ⊥)
     (hO₁ : oTwoUpper K₁ ≠ ⊥) (hO₂ : oTwoUpper K₂ ≠ ⊥)
@@ -100,12 +86,12 @@ theorem eq_oTwoUpper_or_eq_oTwoUpper {K₁ K₂ A B : Subgroup X}
     hc a (oTwoUpper_le K₁ ha) b (oTwoUpper_le K₂ hb)
   have hiO : O₁ ⊓ O₂ = ⊥ :=
     le_bot_iff.mp (hi ▸ inf_le_inf (oTwoUpper_le K₁) (oTwoUpper_le K₂))
-  have hN₁ : O₁ ⊔ O₂ ≤ Subgroup.normalizer (O₁ : Set X) := sup_le_normalizer_left hcO
+  have hN₁ : O₁ ⊔ O₂ ≤ Subgroup.normalizer (O₁ : Set X) := sup_le_normalizer_of_commute hcO
   have hN₂ : O₁ ⊔ O₂ ≤ Subgroup.normalizer (O₂ : Set X) := by
-    rw [sup_comm]; exact sup_le_normalizer_left fun b hb a ha => (hcO a ha b hb).symm
-  have hNA : A ⊔ B ≤ Subgroup.normalizer (A : Set X) := sup_le_normalizer_left hAB
+    rw [sup_comm]; exact sup_le_normalizer_of_commute fun b hb a ha => (hcO a ha b hb).symm
+  have hNA : A ⊔ B ≤ Subgroup.normalizer (A : Set X) := sup_le_normalizer_of_commute hAB
   have hNB : A ⊔ B ≤ Subgroup.normalizer (B : Set X) := by
-    rw [sup_comm]; exact sup_le_normalizer_left fun b hb a ha => (hAB a ha b hb).symm
+    rw [sup_comm]; exact sup_le_normalizer_of_commute fun b hb a ha => (hAB a ha b hb).symm
   have hAle : A ≤ A ⊔ B := le_sup_left
   have hBle : B ≤ A ⊔ B := le_sup_right
   have key : ∀ C : Subgroup X, IsSimpleGroup ↥C → (∃ c ∈ C, ∃ c' ∈ C, c * c' ≠ c' * c) →
@@ -124,7 +110,7 @@ theorem eq_oTwoUpper_or_eq_oTwoUpper {K₁ K₂ A B : Subgroup X}
     · exact Or.inl e₁
   have fill : ∀ {P Q : Subgroup X}, P ⊓ Q = ⊥ → P ≤ A ⊔ B → A ≤ P → B ≤ Q → P ≤ A := by
     intro P Q hPQ hP hAP hBQ x hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hAB (hP hx)
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAB (hP hx)
     have hbP : b ∈ P := by
       have : b = a⁻¹ * (a * b) := by group
       rw [this]; exact P.mul_mem (P.inv_mem (hAP ha)) hx
@@ -133,7 +119,7 @@ theorem eq_oTwoUpper_or_eq_oTwoUpper {K₁ K₂ A B : Subgroup X}
     rw [hb1, mul_one]; exact ha
   have fill' : ∀ {P Q : Subgroup X}, P ⊓ Q = ⊥ → Q ≤ A ⊔ B → A ≤ P → B ≤ Q → Q ≤ B := by
     intro P Q hPQ hQ hAP hBQ x hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hAB (hQ hx)
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAB (hQ hx)
     have haQ : a ∈ Q := by
       have : a = (a * b) * b⁻¹ := by group
       rw [this]; exact Q.mul_mem hx (Q.inv_mem (hBQ hb))
@@ -151,7 +137,7 @@ theorem eq_oTwoUpper_or_eq_oTwoUpper {K₁ K₂ A B : Subgroup X}
 theorem false_of_isSimpleGroup {O A B : Subgroup X} (hO : IsSimpleGroup ↥O)
     (hAn : ∃ a ∈ A, ∃ a' ∈ A, a * a' ≠ a' * a) (hBn : ∃ b ∈ B, ∃ b' ∈ B, b * b' ≠ b' * b)
     (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hle : A ⊔ B ≤ O) (hge : O ≤ A ⊔ B) : False := by
-  have hOA : O ≤ Subgroup.normalizer (A : Set X) := hge.trans (sup_le_normalizer_left hAB)
+  have hOA : O ≤ Subgroup.normalizer (A : Set X) := hge.trans (sup_le_normalizer_of_commute hAB)
   rcases inf_eq_bot_or_le hO hOA with h | h
   · obtain ⟨a, ha, a', ha', hne⟩ := hAn
     have h1 : a ∈ O ⊓ A := ⟨hle (Subgroup.mem_sup_left ha), ha⟩

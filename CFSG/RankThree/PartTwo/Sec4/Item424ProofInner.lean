@@ -85,7 +85,7 @@ theorem exists_c₀_of_inner (h45 : Item4_5) (h : Config424 G A L a c K)
     rw [key ℓ ℓ.2, KFacts.thetaQuotMulAut_compAction_of_mem ℓ.2]
     exact hxb
   let α : A →* MulAut G := MulAut.conj.comp A.subtype
-  have hθ3 : ¬ 3 ∣ Nat.card θL := not_three_dvd_card_theta L
+  have hθ3 : ¬ 3 ∣ Nat.card θL := Sec11.not_three_dvd_card_inSubgroup_theta L
   have hcoset : ∀ x : G, (ℓ : G)⁻¹ * x ∈ θL → x ∈ L ∧ x⁻¹ * c ∈ T := by
     intro x hx
     have hxL : x ∈ L := by

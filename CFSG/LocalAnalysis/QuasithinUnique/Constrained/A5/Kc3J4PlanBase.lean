@@ -3,6 +3,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4ClassBase
 public import CFSG.Sporadic.J4.QTProof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 @[expose] public section
 
@@ -36,7 +37,7 @@ theorem hasCommonFixedPt_map_cm (m : ↥J) {V : Subgroup ↥J} (h : HasCommonFix
     HasCommonFixedPt (V.map (cm m)) := by
   obtain ⟨y, hy, hy5, hfpf, g, hVg, hyg⟩ := h
   refine ⟨cm m y, ?_, ?_, ?_, m * g, ?_, ?_⟩
-  · have e := normalizer_map_equiv_eq (MulAut.conj m) V
+  · have e := CFSG.normalizer_map_equiv (MulAut.conj m) V
     change cm m y ∈ Subgroup.normalizer ((V.map (MulAut.conj m).toMonoidHom : Subgroup ↥J) :
       Set ↥J)
     rw [e]

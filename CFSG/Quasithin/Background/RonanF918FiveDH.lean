@@ -14,24 +14,6 @@ section ModStab
 
 variable {W : Type} [CommGroup W] [Finite W]
 
-theorem mem_stabSub_of_forall_mem {U : Subgroup W} {g : MulAut W} (h : ∀ u ∈ U, g u ∈ U) :
-    g ∈ stabSub U := by
-  have hle : U.map g.toMonoidHom ≤ U := by
-    rintro _ ⟨u, hu, rfl⟩
-    exact h u hu
-  have hcard : Nat.card ↥(U.map g.toMonoidHom) = Nat.card ↥U :=
-    Subgroup.card_map_of_injective g.injective
-  have heq : U.map g.toMonoidHom = U :=
-    Subgroup.eq_of_le_of_card_ge hle (le_of_eq hcard.symm)
-  intro u
-  constructor
-  · intro hu
-    rw [← heq] at hu
-    obtain ⟨u', hu', hu'u⟩ := hu
-    have : u' = u := g.injective hu'u
-    rwa [← this]
-  · exact h u
-
 omit [Finite W] in
 theorem commSub_apply_mem {S : Subgroup W} {L : Subgroup (MulAut W)} {g : MulAut W}
     (hg : g ∈ Subgroup.normalizer (L : Set (MulAut W))) (hS : ∀ s ∈ S, g s ∈ S) {r : W}
@@ -76,7 +58,7 @@ theorem Sline_apply_mem (g : ↥(NLM L Mp))
     (hg : ∀ Y ∈ multLineModuleU F line, psi D g Y ∈ multLineModuleU F line) {s : W}
     (hs : s ∈ Sline D line) : (g : MulAut W) s ∈ Sline D line := by
   have hsC : s ∈ commV L := Sline_le_commV D line hs
-  have hgsC : (g : MulAut W) s ∈ commV L := apply_mem_commV g.2.1 hsC
+  have hgsC : (g : MulAut W) s ∈ commV L := LRed4.commV_invariant_of_normalizer g.2.1 hsC
   rw [mem_Sline_iff D line ⟨_, hgsC⟩]
   have h1 : D.bq ⟨(g : MulAut W) s, hgsC⟩ = psi D g (D.bq ⟨s, hsC⟩) := by
     rw [psi_apply, psi0_apply]
@@ -232,7 +214,7 @@ theorem mem_normalizer_Jline (g : ↥(NLM (autIH V₁ I H K) (autIH V₁ I H (co
   refine (actH_mem_stabSub_subM_iff h.H_le_normalizer_V₁ (h.conjClosure_le_normalizer_V₁ hIU)
     (le_normalizer_conjClosure I H) le_sup_left (Jline_le_conjClosure h hIU hV₁I D line) x).mp ?_
   rw [subM_Jline_eq h hIU hV₁I D line, ← hgx]
-  exact mem_stabSub_of_forall_mem fun r hr => commSub_apply_mem g.2.1
+  exact suz_field_stab fun r hr => commSub_apply_mem g.2.1
     (fun s hs => Sline_apply_mem D line g hS hs) hr
 
 theorem K_le_normalizer_Jline :
@@ -247,8 +229,8 @@ theorem K_le_normalizer_Jline :
       autIH V₁ I H K := by
     rw [autIH_eq_map h hKH]
     exact ⟨⟨k, hKH hk⟩, Subgroup.mem_subgroupOf.mpr hk, rfl⟩
-  exact mem_stabSub_of_forall_mem fun r hr =>
-    commSub_invariant (fun l hl s hs => Sline_invariant D line hl hs) hl hr
+  exact suz_field_stab fun r hr =>
+    B51Sum.apply_mem_commSub (fun l hl s hs => Sline_invariant D line hl hs) hl hr
 
 theorem tildeOf_commutator_Jline :
     tildeOf V₁ ⁅V₁ ⊔ ⁅Spre h hIU hV₁I D line, K⁆, K⁆ =

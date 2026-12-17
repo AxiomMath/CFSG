@@ -145,7 +145,7 @@ theorem gen4_of_swap (hH : HaradaInput) {z : X} (hz : z ∈ A.R) (hψz : A.ψ �
   have hcardE : Nat.card E = 8 := by rw [hEc, hV2c, hV1c, Subgroup.card_bot]
   have hES : E ≤ S := by
     rw [hS]
-    exact sup_le (hV2T.trans le_sup_left) (zpowers_le.mpr (mem_sup_right (mem_zpowers u)))
+    exact sup_le (hV2T.trans le_sup_left) (zpowers_le.mpr (Subgroup.mem_sup_right (mem_zpowers u)))
   have hζE : z * t ∈ E := le_sup_left (a := (⊥ ⊔ zpowers (z * t) ⊔ zpowers (a * a') :
     Subgroup X)) (le_sup_left (a := (⊥ ⊔ zpowers (z * t) : Subgroup X))
       (le_sup_right (a := (⊥ : Subgroup X)) (mem_zpowers (z * t))))
@@ -253,7 +253,7 @@ theorem gen4_of_dihedral (e : L ⧸ pPrimeCore 2 L ≃* alternatingGroup (Fin 7)
   push Not at hS
   obtain ⟨w, hwN, hwT, hwp⟩ := exists_mem_normalizer_not_mem A.isPGroup_T hS
   have hwt : w * t ≠ t * w := fun h =>
-    hwT (A.mem_T_of_commute hwp le_sup_left (mem_sup_right (mem_zpowers w)) h)
+    hwT (A.mem_T_of_commute hwp le_sup_left (Subgroup.mem_sup_right (mem_zpowers w)) h)
   obtain ⟨hwtz, hwzt⟩ := A.conj_t_eq_z hz.1 φ hφz hφt hwN hwt
   obtain ⟨eR⟩ := A.config.inf_L_mulEquiv_dihedral A.syl
   have hRB := A.inf_conj_eq_bot hz eR (A.eR_z hz hψz eR) hwN hwtz

@@ -27,7 +27,7 @@ theorem ncard_involutionMembers3_le (hMFZ : Gaps.FundNoncentral 3) {ι : Type} [
     (hO3 : LocalOddThreeFree3 Ω x) (D : LieSystemData3 ι (locQuot Ω x) (locFamily Ω x)) :
     (involutionMembers3 Ω x).Finite ∧ (involutionMembers3 Ω x).ncard ≤ Nat.card ι := by
   have hmem : ∀ N ∈ involutionMembers3 Ω x, N ∈ centralizingMembers Ω {x} := fun N hN =>
-    ⟨hN.1, isSubnormal_le hN.2.subnormal⟩
+    ⟨hN.1, Open.IsSubnormal.le hN.2.subnormal⟩
   let g : ↥(involutionMembers3 Ω x) → ι := fun N =>
     Classical.choose (locImg_eq_range_of_involution3 (D := D) hMFZ (hmem N.1 N.2) N.2.2)
   have hg : ∀ N : ↥(involutionMembers3 Ω x), locImg Ω x N.1 = (D.hom (g N)).range := fun N =>

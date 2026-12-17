@@ -57,7 +57,7 @@ theorem VHyp.autOn_eq_map {X : Subgroup Γ} (hX : X ≤ G) :
     exact hx
 
 theorem VHyp.mem_ker_rho {g : ↥G} : g ∈ hv.rho.ker ↔ (g : Γ) ∈ Subgroup.centralizer (V : Set Γ) :=
-  conjAct_eq_one_iff V (Subgroup.inclusion hv.normalized g)
+  Quasithin.conjAct_eq_one_iff''' V (Subgroup.inclusion hv.normalized g)
 
 theorem VHyp.ker_inf_le : hv.rho.ker ⊓ (⊤ : Subgroup ↥G) ≤ M.subgroupOf G := fun g hg =>
   Subgroup.mem_subgroupOf.2 (hv.cen_le_M ⟨g.2, hv.mem_ker_rho.1 hg.1⟩)
@@ -118,17 +118,17 @@ theorem VHyp.hyp51 :
       refine le_sup_left (a := G ⊓ Subgroup.centralizer (omegaOneCenterOf T : Set Γ))
         ⟨haG, Subgroup.mem_centralizer_iff.2 fun z hz => ?_⟩
       have hzV : z ∈ V := hv.omega_le hz
-      have hzC : z ∈ centerOf T := (A4.omegaOneCenterOf_le_centerOf T) hz
+      have hzC : z ∈ centerOf T := (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T) hz
       have hu : (⟨z, hzV⟩ : ↥V) ∈ fixV (autOn T V) := by
         intro y hy
         obtain ⟨t, htT, rfl⟩ := mem_autOn_iff.1 hy
         apply Subtype.ext
-        rw [conjAct_apply']
+        rw [AutOn.coe_conjAct_apply]
         have := Subgroup.mem_centralizer_iff.1 hzC.2 (t : Γ) htT
         calc (t : Γ) * z * (t : Γ)⁻¹ = z * (t : Γ) * (t : Γ)⁻¹ := by rw [this]
           _ = z := by group
       have h1 := congrArg (fun w : ↥V => (w : Γ)) (hxfix _ hu)
-      simp only [conjAct_apply'] at h1
+      simp only [AutOn.coe_conjAct_apply] at h1
       calc z * (a : Γ) = (a * z * (a : Γ)⁻¹) * a := by rw [h1]
         _ = a * z := by group
     exact hM ▸ (mem_autOn_iff.2 ⟨a, hMa, rfl⟩)

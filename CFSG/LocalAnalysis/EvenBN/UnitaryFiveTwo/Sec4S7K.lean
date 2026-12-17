@@ -78,7 +78,7 @@ theorem Data.Hyp.range_delta_eq_A₂_sup_K₂ :
     rw [A₂sub_inf_K₂sub] at hk1
     rw [Subgroup.mem_bot.1 hk1, map_one]
     exact one_mem _
-  have hcard := PGrp.card_sup_mul_card_inf (A := d.K₂) (B := d.A₂) hK₂A₂
+  have hcard := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf (A := d.K₂) (B := d.A₂) hK₂A₂
   rw [hinf, Subgroup.card_bot, mul_one] at hcard
   have hK₂card : Nat.card d.K₂ = 60 := by
     rw [← h.map_theta_Lam₁ hKU hf, Subgroup.card_map_of_injective (Data.theta_injective h hf),

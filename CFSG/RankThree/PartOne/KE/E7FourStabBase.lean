@@ -8,9 +8,8 @@ namespace CFSG.RankThree.PartOne.KE
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint
 open CFSG.RankThree.Lattice
-open CFSG.RankThree.E6 (charVal charVal_add charVal_neg charVal_smul charVal_smul_col
-  charVal_single charVal_dualMatrix dualMatrix weylMatrix weylMatrix_apply weylMatrix_mulVec
-  eq_of_smul_single_eq)
+open CFSG.RankThree.E6 (charVal charVal_add charVal_neg charVal_smul charVal_smul_col charVal_single
+  charVal_dualMatrix dualMatrix weylMatrix weylMatrix_apply weylMatrix_mulVec)
 
 section Transport
 
@@ -133,39 +132,24 @@ theorem lz5_eq_of_charVal {x : Fin Tag.E7.rank → ℤ} {c : ℤ} (hc0 : 0 ≤ c
   rw [e1, Int.emod_eq_of_lt hc0 hc5] at h''
   exact h''
 
-theorem symmetrizedCartan_E7 : Tag.E7.symmetrizedCartan = Tag.E7.cartan := by
-  rw [Tag.symmetrizedCartan, Tag.symmetrizer, one_mul]
-
-theorem cartan_E7_apply : ∀ i j : Fin 7, Tag.E7.cartan i j =
-    ![![2, 0, -1, 0, 0, 0, 0], ![0, 2, 0, -1, 0, 0, 0], ![-1, 0, 2, -1, 0, 0, 0],
-      ![0, -1, -1, 2, -1, 0, 0], ![0, 0, 0, -1, 2, -1, 0], ![0, 0, 0, 0, -1, 2, -1],
-      ![0, 0, 0, 0, 0, -1, 2]] i j := by
-  intro i j
-  fin_cases i <;> fin_cases j <;> rfl
-
 theorem lform7_ofFn7 (x y : Fin 7 → ℤ) :
     lform7 (List.ofFn x) (List.ofFn y) =
       ∑ i : Fin 7, ∑ j : Fin 7, x i * Tag.E7.cartan i j * y j := by
   have hx : List.ofFn x = [x 0, x 1, x 2, x 3, x 4, x 5, x 6] := rfl
   have hy : List.ofFn y = [y 0, y 1, y 2, y 3, y 4, y 5, y 6] := rfl
   rw [hx, hy, lform7]
-  simp only [Fin.sum_univ_seven, cartan_E7_apply]
+  simp only [Fin.sum_univ_seven, KC.E7T3.cartanE7_apply]
   simp
   ring
 
 theorem iform_eq_sum7 (x y : Fin Tag.E7.rank → ℤ) :
     iform x y = ∑ i : Fin 7, ∑ j : Fin 7, x i * Tag.E7.cartan i j * y j := by
-  rw [iform, symmetrizedCartan_E7]
+  rw [iform, ClassicalInvolution.ModelFacts.e7_symmetrizedCartan]
   rfl
 
 theorem lform7_ofFn (x y : Fin Tag.E7.rank → ℤ) :
     lform7 (List.ofFn x) (List.ofFn y) = iform x y :=
   (lform7_ofFn7 x y).trans (iform_eq_sum7 x y).symm
-
-theorem iform_single_single (i j : Fin Tag.E7.rank) :
-    iform (Pi.single i 1 : Fin Tag.E7.rank → ℤ) (Pi.single j 1) = Tag.E7.cartan i j := by
-  rw [iform_single_left]
-  simp [Tag.symmetrizer, Pi.single_apply]
 
 @[expose] def e7S5R1 : List (List ℤ) := Tag.E7.artifactRoots.filter fun l => lz5 l == 1
 
@@ -193,7 +177,7 @@ theorem e7S5Search_length : e7S5Search.length = 384 := by
 
 theorem e7S5T_injective : Function.Injective e7S5T := by
   intro g h hgh
-  refine eq_of_smul_single_eq fun j => ?_
+  refine LieType.Chevalley.ext_single fun j => ?_
   exact List.ofFn_injective (congrFun (List.ofFn_injective hgh) j)
 
 theorem mem_e7S5Search {a₀ a₁ a₂ a₃ a₄ a₅ a₆ : List ℤ}
@@ -237,7 +221,7 @@ theorem e7S5T_mem_search {g : WeylGroup Tag.E7} (hg : g ∈ dualWeylStabilizer e
   have hf : ∀ (i j : Fin Tag.E7.rank) (c : ℤ), Tag.E7.cartan i j = c →
       lform7 (List.ofFn (g • (Pi.single i 1 : Fin Tag.E7.rank → ℤ)))
         (List.ofFn (g • (Pi.single j 1 : Fin Tag.E7.rank → ℤ))) = c :=
-    fun i j c hc => by rw [lform7_ofFn, iform_smul, iform_single_single, hc]
+    fun i j c hc => by rw [lform7_ofFn, iform_smul, SeitzReduction.E7Pilot.iform_single_single_E7, hc]
   rw [e7S5T, ofFn_seven]
   refine mem_e7S5Search (hr 0) (hr 1) (hr 2) (hr 3) (hr 4) (hr 5) (hr 6) (hv 0) (hv 1) (hv 2)
     (hv 3) (hv 4) (hv 5) (hv 6) (hf _ _ _ (by decide)) ⟨hf _ _ _ (by decide), hf _ _ _ (by decide)⟩

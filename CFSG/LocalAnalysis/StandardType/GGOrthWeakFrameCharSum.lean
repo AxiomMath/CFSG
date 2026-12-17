@@ -40,20 +40,6 @@ theorem torus_rank_eq {p : ℕ} [Fact p.Prime] {H : Type} [Group H] {A : Subgrou
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V] [Module F V]
   [FiniteDimensional F V]
 
-private theorem charSum_top_congr {K : Type} [Field K] [CharP K 2] {V V' : Type}
-    [AddCommGroup V] [Module K V] [Fintype V] [AddCommGroup V'] [Module K V'] [Fintype V']
-    {Q : QuadraticForm K V} {Q' : QuadraticForm K V'} (e : Q.IsometryEquiv Q') :
-    OrdPNsOm.charSum Q ⊤ = OrdPNsOm.charSum Q' ⊤ := by
-  have hftV : Fintype ↥(⊤ : Submodule K V) := Fintype.ofFinite _
-  have hftV' : Fintype ↥(⊤ : Submodule K V') := Fintype.ofFinite _
-  let f : ↥(⊤ : Submodule K V) ≃ ↥(⊤ : Submodule K V') :=
-    { toFun := fun v => ⟨e v, Submodule.mem_top⟩
-      invFun := fun w => ⟨e.symm w, Submodule.mem_top⟩
-      left_inv := fun v => Subtype.ext (by simp)
-      right_inv := fun w => Subtype.ext (by simp) }
-  rw [OrdPNsOm.charSum_eq, OrdPNsOm.charSum_eq]
-  exact Fintype.sum_equiv f _ _ (fun v => congrArg OrdPNsOm.chi (e.map_app v).symm)
-
 private theorem charSum_quadPlus_top {K : Type} [Field K] [Finite K] [CharP K 2] {r : ℕ}
     (hr : 1 ≤ r) :
     OrdPNsOm.charSum (CFSG.LieType.Universal.Spin.quadPlus r K) ⊤ = (Nat.card K : ℤ) ^ r := by

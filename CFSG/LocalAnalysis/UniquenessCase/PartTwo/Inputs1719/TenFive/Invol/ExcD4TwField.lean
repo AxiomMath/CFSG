@@ -86,11 +86,11 @@ private lemma exists_pow_div_two_ne_self {F : Type*} [Field F] [Finite F] {p f :
   have hdeg : (Polynomial.X ^ r - Polynomial.X : Polynomial F).natDegree = r := by
     rw [hr]
     exact Polynomial.natDegree_X_pow_sub_X (R := F)
-      (one_lt_pow' hp.one_lt (by omega : f / 2 ≠ 0))
+      (one_lt_pow hp.one_lt (by omega : f / 2 ≠ 0))
   have hne : (Polynomial.X ^ r - Polynomial.X : Polynomial F) ≠ 0 := by
     rw [hr]
     exact Polynomial.X_pow_sub_X_ne_zero (R := F)
-      (one_lt_pow' hp.one_lt (by omega : f / 2 ≠ 0))
+      (one_lt_pow hp.one_lt (by omega : f / 2 ≠ 0))
   by_contra h
   push Not at h
   have hsub : (Finset.univ : Finset F).val ⊆
@@ -105,12 +105,6 @@ private lemma exists_pow_div_two_ne_self {F : Type*} [Field F] [Finite F] {p f :
     rw [Finset.card_univ, ← Nat.card_eq_fintype_card, hF]
   rw [huniv] at hcard
   omega
-
-private lemma d4_field_charP {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
-    {K : Type} [Field K] [Finite K] (hK : Nat.card K = (p ^ f) ^ 3) : CharP K p := by
-  have hq3 : Nat.card K = p ^ (3 * f) := by rw [hK, ← pow_mul, mul_comm]
-  exact CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp
-    (by omega) hq3
 
 private lemma d4_field_sigma_cube {p f : ℕ} {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = (p ^ f) ^ 3)
@@ -220,50 +214,6 @@ private lemma d4_field_exists_lambda {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
   exact ⟨lam, hσlam, hlam_ne, hδlam⟩
 
 
-private lemma diagramMap_conj_pinnedX_fixed {K : Type} [Field K]
-    {α : Fin TwistTag.D4.tag.rank → ℤ} (hα : IsRoot TwistTag.D4.tag α)
-    (hρα : permLattice TwistTag.D4.perm α = α) (c : K) :
-    diagramMap TwistTag.D4 K * pinnedX TwistTag.D4.tag K α c *
-      (diagramMap TwistTag.D4 K)⁻¹ = pinnedX TwistTag.D4.tag K α c := by
-  obtain ⟨ε, hε2, hεc⟩ := diagramMap_conj_pinnedX (K := K) TwistTag.D4 hα
-  have hfx : ∀ c, diagramMap TwistTag.D4 K * pinnedX TwistTag.D4.tag K α c *
-      (diagramMap TwistTag.D4 K)⁻¹ = pinnedX TwistTag.D4.tag K α (ε * c) := by
-    intro c
-    rw [hεc c, hρα]
-  have hP3 : diagramMap TwistTag.D4 K ^ 3 = 1 := diagramMap_pow_order TwistTag.D4 K
-  have hXeq : pinnedX TwistTag.D4.tag K α 1 = pinnedX TwistTag.D4.tag K α (ε ^ 3) := by
-    calc pinnedX TwistTag.D4.tag K α 1
-        = diagramMap TwistTag.D4 K ^ 3 * pinnedX TwistTag.D4.tag K α 1 *
-            (diagramMap TwistTag.D4 K ^ 3)⁻¹ := by rw [hP3, inv_one, one_mul, mul_one]
-      _ = diagramMap TwistTag.D4 K * (diagramMap TwistTag.D4 K *
-            (diagramMap TwistTag.D4 K * pinnedX TwistTag.D4.tag K α 1 *
-              (diagramMap TwistTag.D4 K)⁻¹) * (diagramMap TwistTag.D4 K)⁻¹) *
-            (diagramMap TwistTag.D4 K)⁻¹ := by
-                rw [pow_succ, pow_succ, pow_one]
-                group
-      _ = diagramMap TwistTag.D4 K * (diagramMap TwistTag.D4 K *
-            pinnedX TwistTag.D4.tag K α (ε * 1) * (diagramMap TwistTag.D4 K)⁻¹) *
-            (diagramMap TwistTag.D4 K)⁻¹ := by rw [hfx 1]
-      _ = diagramMap TwistTag.D4 K * pinnedX TwistTag.D4.tag K α (ε * (ε * 1)) *
-            (diagramMap TwistTag.D4 K)⁻¹ := by rw [hfx (ε * 1)]
-      _ = pinnedX TwistTag.D4.tag K α (ε * (ε * (ε * 1))) := hfx (ε * (ε * 1))
-      _ = pinnedX TwistTag.D4.tag K α (ε ^ 3) := by congr 1; ring
-  have hε3 : ε ^ 3 = 1 := (pinnedX_injective TwistTag.D4.tag K α hXeq).symm
-  have hε1 : ε = 1 := by
-    have hcube : ε ^ 3 = ε := by
-      calc ε ^ 3 = ε ^ 2 * ε := by ring
-        _ = ε := by rw [pow_two, hε2, one_mul]
-    rw [← hcube, hε3]
-  rw [hfx c, hε1, one_mul]
-
-private lemma pinnedX_commute {K : Type} [Field K] {γ δ : Fin TwistTag.D4.tag.rank → ℤ}
-    (hγ : IsRoot TwistTag.D4.tag γ) (hδ : IsRoot TwistTag.D4.tag δ)
-    (hne : γ ≠ δ) (hne' : γ ≠ -δ) (h : ¬ IsRoot TwistTag.D4.tag (γ + δ)) (c d : K) :
-    Commute (pinnedX TwistTag.D4.tag K γ c) (pinnedX TwistTag.D4.tag K δ d) :=
-  (simply_laced_root_commutator_unit TwistTag.D4.tag (Or.inl rfl) hγ hδ hne hne').2 h K
-    (pinnedX TwistTag.D4.tag K γ c) (Subgroup.subset_closure ⟨c, rfl⟩)
-    (pinnedX TwistTag.D4.tag K δ d) (Subgroup.subset_closure ⟨d, rfl⟩)
-
 private lemma mem_graphFixedRootGroup_pinnedX {K : Type} [Field K] [Finite K]
     (σ : K ≃+* K) (hσ3 : ∀ c, σ (σ (σ c)) = c)
     (hpar : ringChar K = 2 ∨ ∃ n, Odd n ∧ ∀ c, σ c = c ^ n)
@@ -275,7 +225,7 @@ private lemma mem_graphFixedRootGroup_pinnedX {K : Type} [Field K] [Finite K]
   refine ⟨pinnedX_mem_adjointGroup α c, ?_⟩
   apply Units.ext
   rw [coe_twistHom, entrywise_pinnedX, show σ.toRingHom c = c from hc]
-  exact congrArg Units.val (diagramMap_conj_pinnedX_fixed hα hρα c)
+  exact congrArg Units.val (HardMathSupport.Dickson.DefCharOuter.TrialityChar3.diagramMap_conj_pinnedX_fixed hα hρα c)
 
 theorem exists_inv_good_D4tw_field {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
     {K : Type} [Field K] [Finite K] (hK : Nat.card K = (p ^ f) ^ 3) (σ : K ≃+* K)
@@ -337,10 +287,10 @@ theorem exists_inv_good_D4tw_field {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h
     congr 1
     ring
   have hza : ∀ s t, Commute (z s) (xa t) := fun s t => Subtype.ext
-    (pinnedX_commute isRoot_d4Gamma isRoot_d4E2 d4Gamma_ne_d4E2 d4Gamma_ne_neg_d4E2
+    (HardMathSupport.Dickson.DefCharOuter.TrialityChar3.commute_pinnedX_of_not_isRoot_add isRoot_d4Gamma isRoot_d4E2 d4Gamma_ne_d4E2 d4Gamma_ne_neg_d4E2
       not_isRoot_d4Gamma_add_e2 _ _).eq
   have hzb : ∀ s t, Commute (z s) (xb t) := fun s t => Subtype.ext
-    (pinnedX_commute isRoot_d4Gamma isRoot_d4Beta d4Gamma_ne_d4Beta d4Gamma_ne_neg_d4Beta
+    (HardMathSupport.Dickson.DefCharOuter.TrialityChar3.commute_pinnedX_of_not_isRoot_add isRoot_d4Gamma isRoot_d4Beta d4Gamma_ne_d4Beta d4Gamma_ne_neg_d4Beta
       not_isRoot_d4Gamma_add_beta _ _).eq
   have hspec := isSpecialGood_of_comm (K := GaloisField p f) hp hp2 hF h3 hxa hxb hz hzi hab
     hza hzb 1
@@ -371,7 +321,7 @@ theorem exists_inv_good_D4tw_field {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h
     rw [Units.coe_map]
     change entrywise δ.toRingHom
       (pinnedX TwistTag.D4.tag K d4Beta lam : Module.End K (RootModule TwistTag.D4.tag K)) = _
-    rw [entrywise_pinnedX, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hδlam]
+    rw [entrywise_pinnedX, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hδlam]
   exact ⟨xb 1, orderOf_eq_prime hup hne, hact, hspec.2.1⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive

@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Pf5TtData
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Pf5Tt48Data
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Pf5Cov
+import CFSG.Mathlib.Data.List.Basic
+import Certificates.Kernel.Sp6Cover.Glue
 
 public section
 
@@ -91,7 +93,7 @@ section Cert
   if l < 3 then permOfArr 240 cA[l]! else if l < 6 then (permOfArr 240 cA[l - 3]!)⁻¹ else 1
 
 theorem cA_mem (k : ℕ) (hk : k < 3) : cA[k]! ∈ cA.toList := by
-  have : k < cA.size := by rw [cA_size]; exact hk
+  have : k < cA.size := by rw [CertificateChecks.KernelSp6Cover.cA_size']; exact hk
   rw [getElem!_pos cA k this]
   exact Array.getElem_mem_toList this
 

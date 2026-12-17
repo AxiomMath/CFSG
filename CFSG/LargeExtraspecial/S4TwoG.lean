@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S4TwoF
 public import CFSG.CGT.Timmesfeld75.Form2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -33,19 +34,6 @@ theorem exists_mem_center_conj {K : Subgroup X} [K.Normal] (x : X) {c : K} (hc :
   calc (k : X) * (x * (c : X) * x⁻¹) = x * ((x⁻¹ * (k : X) * x) * (c : X)) * x⁻¹ := by group
     _ = x * ((c : X) * (x⁻¹ * (k : X) * x)) * x⁻¹ := by rw [h1']
     _ = x * (c : X) * x⁻¹ * (k : X) := by group
-
-theorem center_eq_bot_of_mulEquiv {Q K : Type*} [Group Q] [Group K] (e : Q ≃* K)
-    (h : center K = ⊥) : center Q = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hmem : e z ∈ center K := by
-    rw [mem_center_iff]
-    intro k
-    have h2 := congrArg e (mem_center_iff.mp hz (e.symm k))
-    rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h2
-  rw [h, mem_bot] at hmem
-  rw [mem_bot]
-  exact e.injective (hmem.trans (map_one _).symm)
 
 theorem exists_mulEquiv_quotient_quotient {K : Type*} [Group K] {P : Subgroup K} [P.Normal]
     (hP : P = ⊥) {Z : Subgroup (K ⧸ P)} [Z.Normal] (hZ : Z = ⊥) (L : Subgroup K) :
@@ -102,7 +90,7 @@ theorem isReducible_of_center_M0_ne_bot (H : Hyp4 S g) (hz : center (M0 S g) ≠
 theorem isReducible_of_center_Form2Q_ne_bot (H : Hyp4 S g)
     (hz : center (Form2Q S.Mbar (LM S g)) ≠ ⊥) : S.IsReducible :=
   isReducible_of_center_M0_ne_bot H fun h0 =>
-    hz (center_eq_bot_of_mulEquiv (quotientEquivOfEqBot pCore_M0_eq_bot) h0)
+    hz (GorensteinWalter.center_eq_bot_of_mulEquiv (quotientEquivOfEqBot pCore_M0_eq_bot) h0)
 
 theorem exists_mulEquiv_Form2Q (hz : center (Form2Q S.Mbar (LM S g)) = ⊥) :
     ∃ ψ : M0 S g ≃* (Form2Q S.Mbar (LM S g) ⧸ center (Form2Q S.Mbar (LM S g))),

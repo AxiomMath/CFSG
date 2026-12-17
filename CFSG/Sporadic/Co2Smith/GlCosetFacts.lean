@@ -1,8 +1,12 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.GlDataChain
-public import CFSG.Sporadic.Co2Smith.GlCosetCheck
 public import CFSG.Sporadic.Co2Smith.CBound
+import Certificates.Kernel.Co2Smith.ChainCz
+import Certificates.Kernel.Co2Smith.ChainM2
+import Certificates.Kernel.Co2Smith.CosetElem
+import Certificates.Kernel.Co2Smith.Lab
+public import CFSG.Sporadic.Co2Smith.GlCosetInputs
 
 public section
 
@@ -25,7 +29,7 @@ theorem glCosetElem_parts :
     (∀ w ∈ Native.glM2Words, Native.glMaps (Native.glR w) 80 80 = true ∧
       Native.glMaps (Native.glR w) 582 582 = true) ∧
     Native.glMaps (Native.glR Native.glM2Words[0]!) 942 942 = true := by
-  have h := glCosetElem_check
+  have h := CertificateChecks.KernelCo2Smith.cosetElem_ok
   simp only [Native.glCosetElemOK, Bool.and_eq_true, List.all_eq_true,
     List.contains_iff_mem] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩ := h
@@ -119,7 +123,7 @@ theorem closure_psiK_M2 :
   have hbase : Native.glChainM2Base = ([3, 2, 8, 5] : List (Fin 2300)).map Fin.val := by
     decide
   have h : Native.glChainOK Native.glM2Words Native.glChainM2Base Native.glChainM2W 13063680 =
-      true := glChainM2_check
+      true := CertificateChecks.KernelCo2Smith.chainM2_ok
   rw [hbase] at h
   have hcard := closure_psiK_card (by decide) glM2Words_lt h
   refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [hcard, card_co2P01])
@@ -136,7 +140,7 @@ theorem closure_psiK_M2 :
 theorem glChainCz_parts :
     (∀ k ∈ Native.glCzLetters, Native.glMaps (Native.glR [k]) 80 80 = true) ∧
     Native.glChainOK Native.glCzWords Native.glChainCzBase Native.glChainCzW 743178240 = true := by
-  have h := glChainCz_check
+  have h := CertificateChecks.KernelCo2Smith.chainCz_ok
   simp only [Native.glChainCzOK, Bool.and_eq_true, List.all_eq_true] at h
   exact h
 
@@ -191,7 +195,7 @@ theorem glCosetLab_parts :
     stabRec.1[Native.glCArr[578]!]! = 36 ∧ stabRec.1[Native.glCArr[3]!]! = 4 ∧
     stabRec.1[Native.glCArr[487]!]! = 5 ∧ p01Rec.1[Native.glCArr[3]!]! = 4 ∧
     p0Rec.1[2]! = 1 ∧ p0Rec.1[8]! = 1 ∧ ∀ x ∈ [578, 3, 487, 1172], x ∈ Native.glWit0Pts 1 := by
-  have h := glCosetLab_check
+  have h := CertificateChecks.KernelCo2Smith.cosetLab_ok
   simp only [Native.glCosetLabOK, Bool.and_eq_true, beq_iff_eq, List.all_eq_true,
     List.contains_iff_mem] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h

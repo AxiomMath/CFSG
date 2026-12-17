@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6PSCent
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6PSTypes
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,11 +25,6 @@ private theorem ffOutFF6PStarN1_ffVecT (fr : PFrame Q (Option (Fin 5)) ffC)
     (v : Fin 5 → ZMod 2) :
     ffVecT fr v = fr.signChange (ffOpt (ffOutFF6PStarN1_supp v)) := rfl
 
-private lemma ffOutFF6PStarN1_zmod2_eq_one_of_ne_zero {x : ZMod 2} (hx : x ≠ 0) : x = 1 := by
-  fin_cases x
-  · exact absurd rfl hx
-  · rfl
-
 private theorem ffOutFF6PStarN1_isEvenVec_iff_even_supp (v : Fin 5 → ZMod 2) :
     IsEvenVec v ↔ Even (ffOutFF6PStarN1_supp v).card := by
   unfold IsEvenVec ffOutFF6PStarN1_supp
@@ -39,7 +36,7 @@ private theorem ffOutFF6PStarN1_isEvenVec_iff_even_supp (v : Fin 5 → ZMod 2) :
   have h2 : (∑ i ∈ Finset.univ.filter (fun i => v i ≠ 0), v i)
       = ∑ _i ∈ Finset.univ.filter (fun i => v i ≠ 0), (1 : ZMod 2) :=
     Finset.sum_congr rfl fun i hi =>
-      ffOutFF6PStarN1_zmod2_eq_one_of_ne_zero (Finset.mem_filter.mp hi).2
+      zmod_two_eq_one (Finset.mem_filter.mp hi).2
   rw [h2, Finset.sum_const, nsmul_eq_mul, mul_one, ZMod.natCast_eq_zero_iff_even]
 
 private theorem ffOutFF6PStarN1_ffVecT_mem_omega (hQ : Q.Nondegenerate)
@@ -70,11 +67,6 @@ private theorem ffOutFF6PStarN1_isEvenVec_permVec (σ : Equiv.Perm (Fin 5))
     (v : Fin 5 → ZMod 2) : IsEvenVec (permVec σ v) ↔ IsEvenVec v := by
   rw [ffOutFF6PStarN1_isEvenVec_iff_even_supp, ffOutFF6PStarN1_isEvenVec_iff_even_supp,
     ffOutFF6PStarN1_supp_permVec, ffAct_card]
-
-private theorem ffOutFF6PStarN1_isEvenVec_add {v w : Fin 5 → ZMod 2}
-    (hv : IsEvenVec v) (hw : IsEvenVec w) : IsEvenVec (v + w) := by
-  unfold IsEvenVec at hv hw ⊢
-  simp only [Pi.add_apply, Finset.sum_add_distrib, hv, hw, add_zero]
 
 private theorem ffOutFF6PStarN1_mem_omega_of_mem_ffN0p (hQ : Q.Nondegenerate)
     (fr : PFrame Q (Option (Fin 5)) ffC) {g : OGroup Q} (hg : g ∈ ffN0p hQ fr) :
@@ -252,7 +244,7 @@ theorem ff6p_star_permModule (hQ : Q.Nondegenerate)
   refine ⟨κ, ?_⟩
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro v w hv hw
-    rw [hκ (v+w) (ffOutFF6PStarN1_isEvenVec_add hv hw), hκ v hv, hκ w hw, ← map_mul]
+    rw [hκ (v+w) (kl_even_add hv hw), hκ v hv, hκ w hw, ← map_mul]
     exact congrArg (omegaToProj hQ) (Subtype.ext (hN0.1 v w hv hw))
   · intro v w hv hw hvw
     apply hN0.2.1 v w hv hw

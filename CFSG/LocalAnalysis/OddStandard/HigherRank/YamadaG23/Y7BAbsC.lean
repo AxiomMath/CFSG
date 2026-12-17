@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.Index
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -12,27 +14,10 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type*} [Group G]
 
-private theorem mem_normalizer_of_forall_conj_mem' {H : Subgroup G} [Finite H] {x : G}
-    (key : ∀ y ∈ H, x * y * x⁻¹ ∈ H) : x ∈ normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key y, fun hy => ?_⟩
-  let f : H → H := fun z => ⟨x * z * x⁻¹, key z z.2⟩
-  have hf : Function.Injective f := fun z z' hzz' => Subtype.ext (by
-    have := congrArg Subtype.val hzz'
-    simpa [f] using this)
-  obtain ⟨z, hz⟩ := (Finite.injective_iff_surjective.mp hf) ⟨x * y * x⁻¹, hy⟩
-  have hzy : (z : G) = y := by
-    have hval : x * (z : G) * x⁻¹ = x * y * x⁻¹ := by
-      have := congrArg Subtype.val hz
-      simpa [f] using this
-    exact mul_left_cancel (mul_right_cancel hval)
-  exact hzy ▸ z.2
-
 theorem comm_mem_of_relIndex_two [Finite G] {W M : Subgroup G} {x : G} (_hMW : M ≤ W)
     (h2 : M.relIndex W = 2) (hxW : ∀ w ∈ W, x * w * x⁻¹ ∈ W)
     (hxM : ∀ m ∈ M, x * m * x⁻¹ ∈ M) : ∀ w ∈ W, ⁅x, w⁆ ∈ M := by
-  have hxM' : x ∈ normalizer (M : Set G) := mem_normalizer_of_forall_conj_mem' hxM
+  have hxM' : x ∈ normalizer (M : Set G) := StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem hxM
   have hidx : (M.subgroupOf W).index = 2 := h2
   intro w hw
   have hxw : x * w * x⁻¹ ∈ W := hxW w hw

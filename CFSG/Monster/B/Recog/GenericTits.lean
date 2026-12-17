@@ -4,6 +4,7 @@ public import CFSG.Monster.B.Recog.GenericCovering
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -110,12 +111,6 @@ include hXv himv in
 theorem smul_eq_of_mem {a : Z} (ha : a ∈ Zv) : p a • v = v :=
   (hXv _).1 (himv ▸ Subgroup.mem_map_of_mem p ha)
 
-include hXv hinje hime hve in
-theorem mem_of_mem_of_smul_eq {z : Z} (hz : z ∈ Ze) (hzv : p z • v = v) : z ∈ Zv := by
-  obtain ⟨c, hc, hcz⟩ := hve ⟨(hXv _).2 hzv, hime ▸ Subgroup.mem_map_of_mem p hz⟩
-  rw [← hinje hc.2 hz hcz]
-  exact hc.1
-
 include hXv hXe hinjv himv hve in
 theorem mem_of_mem_of_smul_eq' {z : Z} (hz : z ∈ Zv) (hzw : p z • w = w) : z ∈ Ze := by
   have hzv : p z ∈ Xv := himv ▸ Subgroup.mem_map_of_mem p hz
@@ -137,7 +132,7 @@ theorem not_mem_of_smul_eq {s : Z} (hsv : p s • v = w) : s ∉ Zv := fun h =>
 include hXv hinje hime hve in
 theorem mul_self_mem {s : Z} (hsZe : s ∈ Ze) (hsv : p s • v = w) (hsw : p s • w = v) :
     s * s ∈ Zv :=
-  mem_of_mem_of_smul_eq hXv p hinje hime hve (Ze.mul_mem hsZe hsZe)
+  mem_v_of_mem_w hXv p hinje hime hve (Ze.mul_mem hsZe hsZe)
     (by rw [map_mul, mul_smul, hsv, hsw])
 
 include hadj hvw hXv hXe hinjv hinje himv hime hve in
@@ -163,7 +158,7 @@ theorem isCovering_cosetHom (hloc : ∀ y, G.Adj v y → ∃ g : X, g • v = v 
     have hcv : a'⁻¹ * a ∈ Zv := Zv.mul_mem (Zv.inv_mem ha') ha
     have hce : a'⁻¹ * a ∈ Ze := mem_of_mem_of_smul_eq' hXv hXe p hinjv himv hve hcv hc
     have hsc : s⁻¹ * (a'⁻¹ * a) * s ∈ Zv := by
-      refine mem_of_mem_of_smul_eq hXv p hinje hime hve
+      refine mem_v_of_mem_w hXv p hinje hime hve
         (Ze.mul_mem (Ze.mul_mem (Ze.inv_mem hsZe) hce) hsZe) ?_
       rw [map_mul, map_mul, mul_smul, mul_smul, hsv, hc, map_inv, inv_smul_eq_iff, hsv]
     rw [QuotientGroup.eq]
@@ -187,9 +182,9 @@ theorem reachable_cosetGraph {s : Z} (hs : s ∉ Zv) (hs₂ : s * s ∈ Zv) (hsZ
     rcases hx with hx | hx
     · rw [hone x hx]
     · rcases (hXe (p x)).1 (hime ▸ Subgroup.mem_map_of_mem p hx) with ⟨h, -⟩ | ⟨h, -⟩
-      · rw [hone x (mem_of_mem_of_smul_eq hXv p hinje hime hve hx h)]
+      · rw [hone x (mem_v_of_mem_w hXv p hinje hime hve hx h)]
       · refine SimpleGraph.Adj.reachable ?_
-        have hsx : s⁻¹ * x ∈ Zv := mem_of_mem_of_smul_eq hXv p hinje hime hve
+        have hsx : s⁻¹ * x ∈ Zv := mem_v_of_mem_w hXv p hinje hime hve
           (Ze.mul_mem (Ze.inv_mem hsZe) hx)
           (by rw [map_mul, mul_smul, h, map_inv, inv_smul_eq_iff, hsv])
         simpa using cosetGraph_adj_mk_mul hs hs₂ 1 hsx
@@ -221,7 +216,7 @@ theorem inv_mul_mem_of_tri {s : Z} (hsZe : s ∈ Ze) (hsv : p s • v = w) {j : 
   obtain ⟨c, hc, hct⟩ :=
     het j ⟨(hXe _).2 (Or.inr ⟨htv, htw⟩), himt j ▸ Subgroup.mem_map_of_mem p ht⟩
   have htZe : t ∈ Ze := hinjt j hc.2 ht hct ▸ hc.1
-  have h₁ : s⁻¹ * t ∈ Zv := mem_of_mem_of_smul_eq hXv p hinje hime hve
+  have h₁ : s⁻¹ * t ∈ Zv := mem_v_of_mem_w hXv p hinje hime hve
     (Ze.mul_mem (Ze.inv_mem hsZe) htZe)
     (by rw [map_mul, mul_smul, htv, map_inv, inv_smul_eq_iff, hsv])
   have h₂ : t⁻¹ * r ∈ Zv := mem_of_mem_tri_of_smul_eq hXv p hinjt himt hvt

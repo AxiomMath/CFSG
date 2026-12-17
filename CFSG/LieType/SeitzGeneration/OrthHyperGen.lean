@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.OrthHyperRoot
 public import CFSG.LieType.SeitzGeneration.OrthHyperFixed
 public import CFSG.LieType.SeitzGeneration.SpHyperGen
 public import CFSG.LieType.SeitzGeneration.UnitaryHyperGen
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

@@ -11,26 +11,10 @@ namespace CFSG.KS.PK
 
 open CFSG.KC.Enum CFSG.KS
 
-theorem surj_of_inj {n : Nat} {f : Nat → Nat} (hf : ∀ i < n, f i < n)
-    (hinj : ∀ i < n, ∀ j < n, f i = f j → i = j) : ∀ y < n, ∃ x < n, f x = y := by
-  let F : Fin n → Fin n := fun x => ⟨f x.val, hf x.val x.isLt⟩
-  have hF : Function.Injective F := fun a b e =>
-    Fin.ext (hinj a.val a.isLt b.val b.isLt (congrArg Fin.val e))
-  intro y hy
-  obtain ⟨x, hx⟩ := Finite.surjective_of_injective hF ⟨y, hy⟩
-  exact ⟨x.val, x.isLt, congrArg Fin.val hx⟩
-
-private theorem inv_fd_or (w a b j : Nat) : fd w (a ||| b) j = fd w a j ||| fd w b j := by
-  unfold fd
-  rw [Nat.or_div_two_pow, Nat.or_mod_two_pow]
-
-private theorem inv_fd_zero (w j : Nat) : fd w 0 j = 0 := by
-  simp [fd]
-
 private theorem inv_fd_mul_pow {w v i : Nat} (hv : v < 2 ^ w) (j : Nat) :
     fd w (v * 2 ^ (w * i)) j = if j = i then v else 0 := by
-  have h := fd_add_mul (w := w) (x := 0) (v := v) (i := i) (j := j) hv (inv_fd_zero w i)
-  rwa [Nat.zero_add, inv_fd_zero] at h
+  have h := fd_add_mul (w := w) (x := 0) (v := v) (i := i) (j := j) hv (SmithE.K.fd_zero w i)
+  rwa [Nat.zero_add, SmithE.K.fd_zero] at h
 
 private theorem inv_pinvS_fold {n w p : Nat} {g : Nat → Nat} (hw : n ≤ 2 ^ w)
     (hp : ∀ i < n, fd w p i < n) (hg : ∀ j < n, g j < n ∧ fd w p (g j) = j)
@@ -40,7 +24,7 @@ private theorem inv_pinvS_fold {n w p : Nat} {g : Nat → Nat} (hw : n ≤ 2 ^ w
         if g j ∈ L then g j else 0 := by
   induction L with
   | nil =>
-    exact ⟨by simpa using Nat.two_pow_pos (w * n), fun j _ => by simp [inv_fd_zero]⟩
+    exact ⟨by simpa using Nat.two_pow_pos (w * n), fun j _ => by simp [SmithE.K.fd_zero]⟩
   | cons a L ih =>
     have haL : a < n := hL a List.mem_cons_self
     obtain ⟨ih1, ih2⟩ := ih fun b hb => hL b (List.mem_cons_of_mem _ hb)

@@ -92,7 +92,7 @@ theorem exists_e8FourPointData (F : Type) [Field F] [Finite F] [CharP F 2] {n p 
     rw [iterateFrobenius_def, hcard]
   obtain ⟨g, hgM, hg₀⟩ := exists_fourLang F (AlgebraicClosure F) 2 n hn hcard
   have hgC : g ∈ adjointGroup .E8 (AlgebraicClosure F) :=
-    (sup_le torusGroup_le_adjointGroup
+    (sup_le RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
       (rootSpan_le_adjointGroup (AlgebraicClosure F) _)) hgM
   obtain ⟨ι, hιinj, hι⟩ := exists_langTorsionHom_of_weyl (K := F) (L := AlgebraicClosure F)
     hp2 hp3 d4d4W hFr hζo hζ hqlam hgC (by simpa using hg₀)

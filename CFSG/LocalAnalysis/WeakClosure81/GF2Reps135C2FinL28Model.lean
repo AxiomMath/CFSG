@@ -12,6 +12,8 @@ public import CFSG.GH74.KGroups.PSL2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Basic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsC
 public import CFSG.Quasithin.Recognition.CertF8
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
+import CFSG.Shared.Quasithin.Recognition.CertF8
 
 public section
 
@@ -40,7 +42,7 @@ theorem finL28_exists_sl2_equiv {W : Type} [CommGroup W] [Finite W] {L : Subgrou
     (hq : CFSG.IsQuasisimple ↥L) (hL : LieModel (↥L ⧸ Subgroup.center ↥L) .PSL 2 2 3) :
     ∃ (F : Type) (_ : Field F) (_ : Fintype F) (_ : CharP F 2), Fintype.card F = 2 ^ 3 ∧
       Nonempty (SL(2, F) ≃* ↥L) := by
-  have hL' : LieModel ↥L .PSL 2 2 3 := LieModel.of_quotient_center (finL28_center_eq_bot hq hL) hL
+  have hL' : LieModel ↥L .PSL 2 2 3 := GH74.E2.lieModel_of_center_bot (finL28_center_eq_bot hq hL) hL
   obtain ⟨F, _, _, _, hF, ⟨e⟩⟩ := uc22p22r_rank8_sl2 (X := ↥L) hL'
   exact ⟨F, inferInstance, inferInstance, inferInstance, hF, ⟨e.symm⟩⟩
 
@@ -88,7 +90,7 @@ theorem finL28_involution_mem {W : Type} [CommGroup W] [Finite W]
     Finite.of_injective (fun f : MulAut W => (f : W → W)) DFunLike.coe_injective
   have hq : CFSG.IsQuasisimple ↥L := hctx.2.2.2.2.1
   have hZ : Subgroup.center ↥L = ⊥ := finL28_center_eq_bot hq hL
-  have hL' : LieModel ↥L .PSL 2 2 3 := LieModel.of_quotient_center hZ hL
+  have hL' : LieModel ↥L .PSL 2 2 3 := GH74.E2.lieModel_of_center_bot hZ hL
   have hLY : L ≤ Y := hctx.2.2.1
   have hN : (L.subgroupOf Y).Normal := w135_normal_of_ctx hctx
   let x : ↥Y := ⟨g, hgY⟩
@@ -177,7 +179,7 @@ theorem finL28_exists_irreducible_rep {W : Type} [CommGroup W] [Finite W]
         ∀ (s : SL(2, F)) (w : W),
           θ ((e s : MulAut W) w) = Multiplicative.ofAdd (ρ s (Multiplicative.toAdd (θ w))) := by
   obtain ⟨V, _, _, _, ρ, θ, hsimp, hθ⟩ := cu_binModel hW hirr e
-  have hρ : ρ.IsIrreducible := (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).2 hsimp
+  have hρ : ρ.IsIrreducible := (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).2 hsimp
   have hVW : Nat.card W = Nat.card V :=
     (Nat.card_congr θ.toEquiv).trans (Nat.card_congr Multiplicative.toAdd)
   have hV : Nat.card V = 2 ^ 8 := by rw [← hVW]; exact hcard

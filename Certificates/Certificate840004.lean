@@ -1,8 +1,9 @@
 module
 
 public import CFSG.CGT.Hall82.DModelFacts
-import Certificates.Certificate15060
 import Certificates.Kernel.Hall82K.Facts
+import Certificates.Kernel.LocalComp.HexaCheck
+import Certificates.Kernel.LocalComp.HexaStabCheck
 
 public section
 
@@ -34,7 +35,7 @@ theorem certificate840004 :
       (∀ t ∈ hallS40, ∀ u ∈ hallS40, GoodHall (y ∘ t ∘ y ∘ u ∘ y)) →
       ∀ k, InHallW k → InHallW (y k)) :=
   ⟨lift_k, xcode_mul_k, xcode_eq_zero_k, xcode_surj_k, xcode_sq_k, xcode_orb_k,
-    xcode_conj_k certificate15052, xcode_conj_surj_k certificate15052
-      certificate15060, reducible_k⟩
+    xcode_conj_k CertificateChecks.KernelLC.HexaCheck.hexaCheck_true, xcode_conj_surj_k CertificateChecks.KernelLC.HexaCheck.hexaCheck_true
+      CertificateChecks.KernelLC.HexaStabCheck.hexaStabCheck_true, reducible_k⟩
 
 end Certificates

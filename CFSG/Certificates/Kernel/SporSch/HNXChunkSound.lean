@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.SporSch.HNXChunk
 public import CFSG.Certificates.Kernel.SporSch.HNXCnt.Base
 import CFSG.Certificates.Kernel.SporSch.HNXCnt.Lanes
 public import Mathlib.Data.Nat.Bitwise
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public section
 
@@ -33,14 +36,10 @@ theorem fld_packW {w : Nat} : ∀ {l : List Nat}, (∀ x ∈ l, x < 2 ^ w) → �
 theorem fld_sliceP (P m : Nat) {k : Nat} (hk : k < 64) :
     fldW (sliceP P m) (21 * k) 21 = fldW P (21 * (64 * m + k)) 21 := by
   change fldW (fldW P (1344 * m) 1344) (21 * k) 21 = _
-  rw [fldW_eq, fldW_eq, fldW_eq, lanes_dm _ _ _ _ (by omega), Nat.div_div_eq_div_mul,
+  rw [fldW_eq, fldW_eq, fldW_eq, HNLocal.GatPf.mod_div_mod _ _ _ _ (by omega), Nat.div_div_eq_div_mul,
     ← Nat.pow_add]
   congr 3
   ring
-
-theorem fldW_lt_two_pow (r o w : Nat) : fldW r o w < 2 ^ w := by
-  rw [fldW_eq]
-  exact Nat.mod_lt _ (Nat.two_pow_pos w)
 
 theorem fld_or_low {a v s o : Nat} (ho : o + 21 ≤ s) :
     fldW (a ||| (v <<< s)) o 21 = fldW a o 21 := by
@@ -87,12 +86,12 @@ theorem fld_imgP (P S m : Nat) : ∀ c, imgP P S m c < 2 ^ (21 * c) ∧ ∀ k < 
     rw [e]
     refine ⟨by
       rw [show 21 * (c + 1) = 21 * c + 21 by ring]
-      exact or_shift_lt hlt (fldW_lt_two_pow _ _ _),
+      exact or_shift_lt hlt (fldW_lt _ _ _),
       fun k hk => ?_⟩
     rcases Nat.lt_or_ge k c with h | h
     · rw [fld_or_low (by omega), hf k h]
     · obtain rfl : k = c := by omega
-      exact fld_or_top hlt (fldW_lt_two_pow _ _ _)
+      exact fld_or_top hlt (fldW_lt _ _ _)
 
 theorem chunk_pos {N nc p : Nat} (hN : N ≤ 64 * nc) (hp : p < N) :
     p / 64 < nc ∧ p % 64 < cntP N (p / 64) ∧ cntP N (p / 64) ≤ 64 ∧

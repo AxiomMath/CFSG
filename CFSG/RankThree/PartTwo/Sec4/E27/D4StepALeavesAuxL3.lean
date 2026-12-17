@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec11.Item1118Res2ProofSL3
 import CFSG.RankThree.PartTwo.Sec4.E27.D4StepALeavesAuxL3Heis
 import CFSG.RankThree.PartTwo.Sec4.E27.D4StepALeavesAuxL3Model
 import CFSG.RankThree.PartTwo.Sec11.Item1118Res3ProofD4
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
 
 public section
 
@@ -28,7 +29,7 @@ theorem layer_rep (P : D4Par n X σ) {x : C0 σ} (hx : IsClassX σ x) :
   unfold IsClassX at hx
   obtain ⟨hx3, hx1, g, hg⟩ := hx
   have hv3 : (g * x * g⁻¹) ^ 3 = 1 := TorusLayerAux.conj_pow_eq_one hx3
-  have hv1 : g * x * g⁻¹ ≠ 1 := TorusLayerAux.conj_ne_one hx1
+  have hv1 : g * x * g⁻¹ ≠ 1 := LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hx1
   have h3 : ¬ 3 ∣ 2 ^ n := fun h => by
     have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
     omega
@@ -56,7 +57,7 @@ theorem layer_centralizer_scalar (P : D4Par n X σ) (hn : 2 ≤ n) {x : C0 σ} (
   obtain ⟨-, hzx⟩ := classX_layer σ P hn hx
   have hux : u ∈ Subgroup.zpowers x := hzx u hu hu3 huc
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hux
-  have hDC : layerSub σ x ≤ cenX σ x := layerSub_le_self _
+  have hDC : layerSub σ x ≤ cenX σ x := Subgroup.commutator_le_self _
   have hx3 : x ^ 3 = 1 := hx.1
   set y' : cenX σ x := ⟨y, hDC hy⟩ with hy'
   set p' : cenX σ x := ⟨p, hDC hp⟩ with hp'
@@ -125,7 +126,7 @@ theorem layer_centralizer_abelian (P : D4Par n X σ) (hn : 2 ≤ n) {x : C0 σ} 
   obtain ⟨L, _, ρ, hρ, hscal⟩ := layer_centralizer_scalar P hn hx
   obtain ⟨-, hcube⟩ := layer_facts P hn hx
   intro a ha b hb
-  have hDC : layerSub σ x ≤ cenX σ x := layerSub_le_self _
+  have hDC : layerSub σ x ≤ cenX σ x := Subgroup.commutator_le_self _
   have haC : a ∈ cenX σ x := centralizer_layer_le_cenX P hn hx ha
   have hbC : b ∈ cenX σ x := centralizer_layer_le_cenX P hn hx hb
   set a' : cenX σ x := ⟨a, haC⟩ with ha'

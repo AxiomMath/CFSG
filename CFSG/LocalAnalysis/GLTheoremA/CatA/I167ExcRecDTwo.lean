@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxExc2
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -92,7 +93,7 @@ private theorem excRec_twoD_aux (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ
     have h := hCart (ε.symm j) (ε.symm k)
     rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h
     rw [← h]
-    exact (CompsPTwoDBase.corootPair_eq_iform (hbroot j)
+    exact (StandardType.LangRat.langRatCI_corootPair_eq_iform (hbroot j)
       (hsl _ (simpleRoots_subset (ε.symm j).2)) _).symm
   have hrange : Set.range (fun j : Fin m => (ε.symm j : Fin τ.rank → ℤ)) =
       ((simpleRoots (componentRoots (rootCharHom a) i) : Finset (Fin τ.rank → ℤ)) :
@@ -126,8 +127,8 @@ theorem excRec_twoD_of_root_data {L : Type} [Field L] [IsAlgClosed L] {p₀ : �
         (compRank (componentRoots (rootCharHom a) i)) (ringChar L) e := by
   classical
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap ha1
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
   have hkind : twistKind S.ρ (rootCharHom a) i = .twoD := by
     unfold twistKind
     rw [ite_eq_right hout, ite_eq_right, ite_eq_left ⟨by omega, hn⟩]
@@ -153,21 +154,6 @@ theorem excRec_twoD_of_root_data {L : Type} [Field L] [IsAlgClosed L] {p₀ : �
       e8_lt e8_card e8_dcount e8_dtrees (fun {F} _ x y h => e8_frames x y h) S hp hpL hT hTp i h5
       hn hkind
 
-
-theorem excRec_twoD {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ} (S : LangSetup τ L p₀) {p : ℕ}
-    (hp : p.Prime) {a : Fin τ.rank → Lˣ} (hT : rootDiagUnit τ a ∈ S.D.torus)
-    (hap : ∀ m, a m ^ p = 1) (ha1 : rootDiagUnit τ a ≠ 1) (i : KernelComponent (rootCharHom a))
-    (h5 : 5 ≤ compRank (componentRoots (rootCharHom a) i))
-    (hn : (componentRoots (rootCharHom a) i).ncard =
-      2 * compRank (componentRoots (rootCharHom a) i) *
-        (compRank (componentRoots (rootCharHom a) i) - 1))
-    (hout : ¬ twistInner (componentRoots (rootCharHom a) i)
-      ((S.ρ : (Fin τ.rank → ℤ) → _)^[componentOrbitLength S.ρ (componentRoots (rootCharHom a) i)])) :
-    ∃ e : ℕ, ringChar L ^ e = S.D.q ∧
-      CFSG.Blueprint.LieModel (↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) ⧸
-        Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i)) .POmegaMinus
-        (compRank (componentRoots (rootCharHom a) i)) (ringChar L) e :=
-  excRec_twoD_of_root_data S hp hT hap ha1 i h5 hn hout
 
 end TwoD
 

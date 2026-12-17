@@ -5,6 +5,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -51,12 +52,6 @@ theorem permAct_ofAdd_single (σ : Perm (Fin 6)) (i : Fin 6) :
 theorem permAct_pv (σ : Perm (Fin 6)) (i j : Fin 6) :
     G6.permAct 6 σ (pv i j) = pv (σ i) (σ j) := by
   rw [pv, ofAdd_add, map_mul, permAct_ofAdd_single, permAct_ofAdd_single, pv, ofAdd_add]
-
-theorem permAct_allOnes (σ : Perm (Fin 6)) : G6.permAct 6 σ (G6.allOnes 6) = G6.allOnes 6 := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  rw [G6.permAct_apply]
-  rfl
 
 @[expose] def Adj (x y : P6) : Prop :=
   wt x = 2 ∧ wt y = 2 ∧ x ≠ y ∧ wt (x * y) = 2
@@ -109,13 +104,6 @@ theorem fixed_three_cycles : ∀ x : P6,
     G6.permAct 6 (swap 2 3 * swap 3 4) x = x → G6.permAct 6 (swap 3 4 * swap 4 5) x = x →
     x = 1 ∨ x = G6.allOnes 6 := by
   decide +kernel
-
-theorem three_cycles_mem : swap (0 : Fin 6) 1 * swap 1 2 ∈ alternatingGroup (Fin 6) ∧
-    swap (1 : Fin 6) 2 * swap 2 3 ∈ alternatingGroup (Fin 6) ∧
-    swap (2 : Fin 6) 3 * swap 3 4 ∈ alternatingGroup (Fin 6) ∧
-    swap (3 : Fin 6) 4 * swap 4 5 ∈ alternatingGroup (Fin 6) := by
-  simp only [Equiv.Perm.mem_alternatingGroup]
-  decide
 
 theorem wt_core : ∀ x : P6, ∑ i, Multiplicative.toAdd x i = 0 → x ≠ 1 → x ≠ G6.allOnes 6 →
     wt x = 2 ∨ wt x = 4 := by
@@ -191,13 +179,13 @@ theorem exists_perm_of_normalizes_core (ρ : MulAut ↥(G6.coreMod 6))
     intro τ hτ
     obtain ⟨σ, -, hσ⟩ := h2 τ hτ
     have h := hσ e
-    have he : G6.coreAct 6 σ e = e := Subtype.ext (permAct_allOnes σ)
+    have he : G6.coreAct 6 σ e = e := Subtype.ext (U3.GC137.permAct_allOnes_eq σ)
     rw [he] at h
     have := congrArg Subtype.val h
     rw [G6.coreAct_coe] at this
     exact this.symm
   have hre : r e = G6.allOnes 6 := by
-    obtain ⟨c1, c2, c3, c4⟩ := three_cycles_mem
+    obtain ⟨c1, c2, c3, c4⟩ := gens_mem
     rcases fixed_three_cycles (r e) (hfix _ c1) (hfix _ c2) (hfix _ c3) (hfix _ c4) with h | h
     · exfalso
       exact allOnes_ne_one (congrArg Subtype.val (hr1 e h))
@@ -329,5 +317,13 @@ theorem exists_perm_of_normalizes_core (ρ : MulAut ↥(G6.coreMod 6))
   rw [hx]
   simp only [map_mul, map_pow]
   rw [hq 1 (by decide), hq 2 (by decide), hq 3 (by decide), hq 4 (by decide), hq 5 (by decide)]
+
+end CFSG.Quasithin.H13.A6
+
+end
+
+namespace CFSG.Quasithin.H13.A6
+
+public theorem sq_W4 : ∀ x : P6, x * x = 1 := by decide
 
 end CFSG.Quasithin.H13.A6

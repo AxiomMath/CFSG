@@ -210,7 +210,7 @@ theorem Setup.T_le_nodes
   obtain ⟨n, hnL, -, hn2, -⟩ := hB.monoL
   have hnC : n ∈ Cen t₀ := hD.h4.L_le_cen hnL
   have hmem : n * r * n⁻¹ ∈ Rp t₀ b₃ := by
-    refine ⟨op_two_conj hnC hr.1, ?_⟩
+    refine ⟨FF79.op2_conj_mem hnC hr.1, ?_⟩
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
     have hrb : r * b₂ = b₂ * r := Subgroup.mem_centralizer_singleton_iff.mp hr.2
     rw [← hn2]

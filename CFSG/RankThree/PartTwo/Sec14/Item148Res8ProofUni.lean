@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Item148Res8ProofUniFix
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BFieldPSU
 import CFSG.RankThree.PartTwo.Sec14.Item148Res5ProofCent
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -50,11 +51,6 @@ theorem cyc_unitary :
 
 end Mk
 
-theorem two_pow_mod_three_of_odd {n : ℕ} (hn : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem exists_omega (h : UnitaryFieldData 2 (3 * n) K) (hodd : Odd n) {σ : K ≃+* K}
     (hσ : orderOf σ = 3) : ∃ ω : K, ω ^ 2 + ω + 1 = 0 ∧ h.bar ω = ω ^ 2 ∧ σ ω = ω := by
   have := h.finite
@@ -85,7 +81,7 @@ theorem exists_omega (h : UnitaryFieldData 2 (3 * n) K) (hodd : Odd n) {σ : K �
     rw [← Nat.div_add_mod m 3, hm, pow_add, pow_mul, hω3, one_pow, one_mul]
   refine ⟨ω, hω, ?_, ?_⟩
   · rw [UnitaryFieldData.bar_apply]
-    exact hpow _ (two_pow_mod_three_of_odd (Nat.odd_mul.mpr ⟨by decide, hodd⟩))
+    exact hpow _ (two_pow_mod_three_odd (Nat.odd_mul.mpr ⟨by decide, hodd⟩))
   ·
     have hroot : σ ω ^ 2 + σ ω + 1 = 0 := by
       rw [← map_pow, ← map_add, ← map_one σ, ← map_add, hω, map_zero]
@@ -120,7 +116,7 @@ theorem card_unitarySU_eq_three_mul (h : UnitaryFieldData 2 (3 * n) K) (hodd : O
     Subgroup.card_eq_card_quotient_mul_card_subgroup (unitaryScalars h₀ 3),
     card_unitaryScalars h₀ (by norm_num : 1 ≤ 3)]
   have hg : Nat.gcd 3 (2 ^ n + 1) = 3 :=
-    Nat.gcd_eq_left (by have := two_pow_mod_three_of_odd hodd; omega)
+    Nat.gcd_eq_left (by have := two_pow_mod_three_odd hodd; omega)
   rw [hg, mul_comm]
 
 theorem overgroup_l3bUT (h : UnitaryFieldData 2 (3 * n) K)
@@ -272,7 +268,7 @@ theorem overgroup_l3bUT (h : UnitaryFieldData 2 (3 * n) K)
     intro ζ hζ
     rw [UnitaryFieldData.bar_apply, ← pow_succ]
     have hm : (2 ^ (3 * n) + 1) % 3 = 0 := by
-      have := two_pow_mod_three_of_odd (n := 3 * n) (Nat.odd_mul.mpr ⟨by decide, hodd⟩)
+      have := two_pow_mod_three_odd (f := 3 * n) (Nat.odd_mul.mpr ⟨by decide, hodd⟩)
       omega
     rw [← Nat.div_add_mod (2 ^ (3 * n) + 1) 3, hm, add_zero, pow_mul, hζ, one_pow]
   have hscal : ∀ g ∈ Ht, ∃ z ∈ unitaryScalars h 3, suField h σ g = g * z := by

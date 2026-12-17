@@ -55,7 +55,7 @@ theorem inf_centralizer_U_eq_ZS (cx : Ctx15350 T Mc M V₁ V₂ t) (h1 : ¬ VZ T
     refine le_inf (ZS_le_U cx) fun z hz => ?_
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
-    exact B2F.isElemAbelian_comm cx.c.hyp.elemAbelian hv (ZS_le_V cx hz)
+    exact LocalAnalysis.RankThreeTheoremC.parity_comm cx.c.hyp.elemAbelian hv (ZS_le_V cx hz)
   have hnotU : ¬ UH153 T M V₁ Mc ≤ Subgroup.centralizer (VZ T M : Set G) := by
     intro hle
     obtain ⟨n, hn, hn1⟩ := exists_ne_one_autI_U cx h1

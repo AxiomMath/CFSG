@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.PreuniquenessRankFour.Confinement
 public import CFSG.Quasithin.Background.A3Structure36BPrime
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.RankThree.Chevalley.SteinbergBTTwistedE6ModelCover
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -27,7 +29,7 @@ theorem card_fixSubfield_sq {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) {K :
   obtain ⟨fr, hfr, hord, -⟩ :=
     finite_field_automorphism_fixed_field_cardinality hℓ (by omega : 1 ≤ 2 * f) hK2
   have hσfr : σ = fr ^ f := RingEquiv.ext fun c => by
-    rw [hσ, ringAut_pow_apply_of_frobenius hfr f c]
+    rw [hσ, pow_apply_eq_pow_of_frobenius hfr f c]
   have hσo : orderOf σ = 2 := by
     rw [hσfr, orderOf_pow_of_dvd (by omega) (by rw [hord]; exact Dvd.intro_left 2 rfl), hord,
       Nat.mul_div_cancel _ (by omega)]
@@ -78,8 +80,8 @@ theorem exists_four_sl2_twistedE6 {K k : Type} [Field K] [Field k] (ι : k →+*
     intro i A B hAB
     have hsimple : Function.Injective (simpleRootSL2 TwistTag.E6.tag K (e6Idx 1)) := by
       have := rootSL2_injective_of_field (τ := TwistTag.E6.tag) (K := K) (Pi.single (e6Idx 1) 1)
-      rwa [rootSL2_single (τ := TwistTag.E6.tag) (K := K) (e6Idx 1)] at this
-    exact map_injective_SL2 ι (hsimple ((MulAut.conj _).injective hAB))
+      rwa [HardMathSupport.Timmesfeld.CrossChar.rootSL2_single (τ := TwistTag.E6.tag) (L := K) (e6Idx 1)] at this
+    exact sl2_map_injective ι (hsimple ((MulAut.conj _).injective hAB))
   let ψ' : Fin 4 → SL2 k →* ↥(graphFixedRootGroup TwistTag.E6 K σ) :=
     fun i => (ψ i).codRestrict _ (hψC i)
   have hψ' : ∀ i A, (ψ' i A).1 = ψ i A := fun i A => rfl

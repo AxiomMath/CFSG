@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3CoverBase
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -28,12 +29,12 @@ theorem d5S_of_block {G : Type} [Group G] [Finite G] {L : Subgroup G} (hL : IsSh
   obtain ⟨α, hα, hαk, β, hβ, hβk, hβe⟩ := h5
   have hinj : Function.Injective β := by
     rw [← MonoidHom.ker_eq_bot_iff, hβk, hZ, Subgroup.bot_subgroupOf]
-  refine ⟨blockU L, blockQ L, C1.blockU_le_blockQ hL, C1.blockQ_le L, C1.blockQ_isPGroup L,
+  refine ⟨blockU L, blockQ L, Quasithin.H13.Ch4.G2Ru.blockU_le_blockQ hL, Setup.Campbell.blockQ_le_self L, C1.blockQ_isPGroup L,
     C1.le_normalizer_blockQ L, C1.le_normalizer_blockU L, le_rfl, α, hα, ?_,
     MulEquiv.ofBijective β ⟨hinj, hβ⟩, ?_⟩
   · intro l
     rw [← MonoidHom.mem_ker, hαk]
-    exact AppC.mem_pCore_iff_mem_blockQ l
+    exact Quasithin.ModA5.mem_pCore_iff_mem_blockQ' l
   · intro l v w hw
     apply Subtype.ext
     funext i
@@ -43,22 +44,11 @@ namespace Kc3G2
 
 variable {G : Type} [Group G] (K : Subgroup G)
 
-theorem commutator_subgroupOf {A B N : Subgroup G} (hA : A ≤ N) (hB : B ≤ N) :
-    ⁅A.subgroupOf N, B.subgroupOf N⁆ = ⁅A, B⁆.subgroupOf N := by
-  have hAB : ⁅A, B⁆ ≤ N := by
-    refine Subgroup.commutator_le.2 fun a ha b hb => ?_
-    rw [commutatorElement_def]
-    exact N.mul_mem (N.mul_mem (N.mul_mem (hA ha) (hB hb)) (N.inv_mem (hA ha)))
-      (N.inv_mem (hB hb))
-  apply Subgroup.map_injective N.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-    Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hA, inf_eq_left.2 hB, inf_eq_left.2 hAB]
-
 theorem img_commutator_le {A B C : Subgroup G} (hA : A ≤ nK K) (hB : B ≤ nK K)
     (h : ⁅A, B⁆ ≤ C) : ⁅img K A, img K B⁆ ≤ img K C := by
   have h1 : ⁅img K A, img K B⁆ = img K ⁅A, B⁆ := by
     unfold img
-    rw [← Subgroup.map_commutator, commutator_subgroupOf hA hB]
+    rw [← Subgroup.map_commutator, subgroupOf_commutator_eq hA hB]
   rw [h1]
   exact img_mono K h
 
@@ -218,8 +208,8 @@ theorem kc3For_of_simple' {P : ∀ (X : Type) [Group X], Prop}
   · exact (le_pre_img K hSN).trans (pre_mono K hSSb)
   · intro hloc
     have hsub : IsSubnormal L (L ⊔ pre K Sb) := hloc.2.1.2.2.1
-    have h1 := Kc3Gen.isSubnormal_subgroupOf (nK K) hsub
-    have h2 := Kc3Gen.isSubnormal_map (psi K) h1
+    have h1 := Quasithin.B15P4.isSubnormal_subgroupOf (nK K) hsub
+    have h2 := IsSubnormal.map (psi K) h1
     have h3 : IsSubnormal (img K L) (img K (L ⊔ pre K Sb)) := h2
     rw [img_sup K hLN (pre_le_nK K Sb), img_pre] at h3
     exact hnsb h3

@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerPsi
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.HSTwoBAut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.AutA6Sylow3
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -67,25 +71,6 @@ section General
 
 variable {G : Type*} [Group G]
 
-theorem commutator_eq_self_of_equiv_alt6 (H : Subgroup G) (e : ↥H ≃* alternatingGroup (Fin 6)) :
-    ⁅H, H⁆ = H := by
-  have : Group.IsPerfect (alternatingGroup (Fin 6)) :=
-    ⟨commutator_alternatingGroup_eq_top (by simp)⟩
-  have : Group.IsPerfect ↥H :=
-    Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-  have h1 := Subgroup.map_commutator (⊤ : Subgroup ↥H) ⊤ H.subtype
-  have h2 : (⁅(⊤ : Subgroup ↥H), ⊤⁆ : Subgroup ↥H) = ⊤ := Group.IsPerfect.commutator_eq_top
-  rw [h2] at h1
-  have h3 : Subgroup.map H.subtype (⊤ : Subgroup ↥H) = H := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rw [h3] at h1
-  exact h1.symm
-
-theorem commutator_le_self' (J : Subgroup G) : ⁅J, J⁆ ≤ J :=
-  Subgroup.commutator_le.2 fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
 theorem mem_normalizer_centralizer {S : Subgroup G} {ζ : G}
     (h : ∀ g, g ∈ S ↔ ζ * g * ζ⁻¹ ∈ S) :
     ζ ∈ normalizer ((centralizer (S : Set G) : Subgroup G) : Set G) := by
@@ -113,24 +98,13 @@ theorem mem_normalizer_centralizer {S : Subgroup G} {ζ : G}
     _ = ζ⁻¹ * ((ζ * g * ζ⁻¹) * (ζ * s * ζ⁻¹)) * ζ := by rw [h2]
     _ = g * s := by group
 
-theorem mem_normalizer_commutator {J : Subgroup G} {ζ : G}
-    (h : ζ ∈ normalizer (J : Set G)) : ζ ∈ normalizer ((⁅J, J⁆ : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_eq] at h ⊢
-  rw [Subgroup.map_commutator, h]
-
-theorem zpowers_cases {x : G} (hx : orderOf x = 2) : ∀ y ∈ zpowers x, y = 1 ∨ y = x := by
-  intro y hy
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hy
-  rw [← zpow_mod_orderOf, hx]
-  rcases Int.emod_two_eq_zero_or_one n with h | h <;> simp [h]
-
 theorem two_le_pRank_of_commuting_involutions [Finite G] {K : Subgroup G} {a b : G}
     (ha : a ∈ K) (hb : b ∈ K) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b) (ha2 : a * a = 1)
     (hb2 : b * b = 1) (hc : a * b = b * a) : 2 ≤ CFSG.Open.pRank 2 K := by
   have hao : orderOf a = 2 := orderOf_eq_prime (by rwa [pow_two]) ha1
   have hbo : orderOf b = 2 := orderOf_eq_prime (by rwa [pow_two]) hb1
   have hz : ∀ (x : G), orderOf x = 2 → ∀ y ∈ zpowers x, y = 1 ∨ y = x :=
-    fun _ hx => zpowers_cases hx
+    fun _ hx => zpowers_eq_one_or_self_of_orderOf hx
   have hdisj : Disjoint (zpowers a) (zpowers b) := by
     rw [Subgroup.disjoint_def]
     intro y hya hyb
@@ -205,7 +179,7 @@ abbrev Js : Subgroup G := centralizer (c.Zs : Set G)
 
 theorem X3_le_Zs : c.X3 ≤ c.Zs := le_sup_left
 
-theorem u₁_mem_Zs : c.u₁ ∈ c.Zs := mem_sup_right (mem_zpowers _)
+theorem u₁_mem_Zs : c.u₁ ∈ c.Zs := Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem comm_X3_u₁ {a : G} (ha : a ∈ c.X3) : a * c.u₁ = c.u₁ * a := c.u₁_comm_L₁ ha.1
 
@@ -256,7 +230,7 @@ theorem u_not_mem_Zs
   have hwc : a * w = w * a := by
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hw
     exact ((Commute.zpow_right (show Commute a c.u₁ from c.comm_X3_u₁ ha) n)).eq
-  have hw' := zpowers_cases c.u₁_ord w hw
+  have hw' := zpowers_eq_one_or_self_of_orderOf c.u₁_ord w hw
   have hww : w * w = 1 := by rcases hw' with h | h <;> simp [h, c.u₁_sq]
   have haa : a * a = 1 := by
     have h1 := c.u_sq
@@ -276,7 +250,7 @@ theorem u_not_mem_Zs
 
 theorem rho_of_mem_conj_L₁ (k : ↥c.L₁) (hk : t * (k : G) * t⁻¹ ∈ c.P) :
     c.rho ⟨t * (k : G) * t⁻¹, hk⟩ = base 1 (MulAut.conj (c.eL₁ k)) := by
-  rw [rho_apply, c.pair.rho_of_mem_conj k k.2, mapEquiv_base, map_one, congr_conj]
+  rw [rho_apply, c.pair.rho_of_mem_conj k k.2, mapEquiv_base, map_one, congr_conj_eq]
 
 theorem conjSub_le_Js : conjSub t c.L₁ ≤ c.Js := by
   intro k hk
@@ -291,7 +265,7 @@ theorem conjSub_le_Js : conjSub t c.L₁ ≤ c.Js := by
 theorem conjSub_le_commutator : conjSub t c.L₁ ≤ ⁅c.Js, c.Js⁆ := by
   have h1 : ⁅conjSub t c.L₁, conjSub t c.L₁⁆ = conjSub t c.L₁ := by
     unfold conjSub
-    rw [← Subgroup.map_commutator, commutator_eq_self_of_equiv_alt6 c.L₁ c.eL₁]
+    rw [← Subgroup.map_commutator, perfect_of_equiv_alt6 c.L₁ c.eL₁]
   calc conjSub t c.L₁ = ⁅conjSub t c.L₁, conjSub t c.L₁⁆ := h1.symm
     _ ≤ ⁅c.Js, c.Js⁆ := Subgroup.commutator_mono c.conjSub_le_Js c.conjSub_le_Js
 
@@ -300,7 +274,7 @@ theorem mem_conjSub_of_odd
     (hMZ : ⁅c.Js, c.Js⁆ ⊓ c.Zs = ⊥)
     {g : G} (hgM : g ∈ ⁅c.Js, c.Js⁆) (hgP : g ∈ c.P) (hodd : Odd (orderOf g)) :
     g ∈ conjSub t c.L₁ := by
-  have hgJ : g ∈ c.Js := commutator_le_self' c.Js hgM
+  have hgJ : g ∈ c.Js := Subgroup.commutator_le_self c.Js hgM
   have hcomm : ∀ z ∈ c.Zs, z * g = g * z := fun z hz => mem_centralizer_iff.1 hgJ z hz
   obtain ⟨q, hqdef⟩ : ∃ q : ↥c.P, q = ⟨g, hgP⟩ := ⟨_, rfl⟩
   have hqg : (q : G) = g := by rw [hqdef]
@@ -411,7 +385,7 @@ theorem two_le_pRank_centralizer (c : InnerD8Config L t) (hρ : c.rho.range = �
     2 ≤ CFSG.Open.pRank 2 (centralizer ((⁅c.Js, c.Js⁆ : Subgroup G) : Set G)) := by
   obtain ⟨-, -, hcube⟩ := c.X3_facts (fun _ hx => ⟨card_centralizer_of_orderOf_eq_three hx,
     centralizer_commute_of_orderOf_eq_three hx, pow_three_of_mem_centralizer hx⟩)
-  have hMJ : ⁅c.Js, c.Js⁆ ≤ c.Js := commutator_le_self' _
+  have hMJ : ⁅c.Js, c.Js⁆ ≤ c.Js := Subgroup.commutator_le_self _
   have hZM : c.Zs ≤ centralizer ((⁅c.Js, c.Js⁆ : Subgroup G) : Set G) := fun z hz =>
     mem_centralizer_iff.2 fun h hh => (mem_centralizer_iff.1 (hMJ hh) z hz).symm
   obtain ⟨m, hmM, z, hzZ, hmz⟩ := exists_mul_of_mem_sup_of_le_centralizer hZM hu
@@ -505,7 +479,7 @@ theorem two_le_pRank_centralizer (c : InnerD8Config L t) (hρ : c.rho.range = �
         calc ζ * (a * w) * ζ⁻¹ = (ζ * a * ζ⁻¹) * (ζ * w * ζ⁻¹) := by group
           _ = (ζ * a * ζ⁻¹) * w := by rw [hζw w hw]; group
       rw [e]
-      exact mul_mem (c.X3_le_Zs ((hnormX a).1 ha)) (mem_sup_right hw)
+      exact mul_mem (c.X3_le_Zs ((hnormX a).1 ha)) (Subgroup.mem_sup_right hw)
     · intro hg
       obtain ⟨a, ha, w, hw, e⟩ :=
         exists_mul_of_mem_sup_of_le_centralizer c.zpowers_u₁_le_centralizer_X3 hg
@@ -524,10 +498,10 @@ theorem two_le_pRank_centralizer (c : InnerD8Config L t) (hρ : c.rho.range = �
         rw [e3]
         exact ha
       rw [e2]
-      exact mul_mem (c.X3_le_Zs ha') (mem_sup_right hw)
+      exact mul_mem (c.X3_le_Zs ha') (Subgroup.mem_sup_right hw)
   have hnormJ : ζ ∈ normalizer (c.Js : Set G) := mem_normalizer_centralizer hnormZ
   have hnormM : ζ ∈ normalizer ((⁅c.Js, c.Js⁆ : Subgroup G) : Set G) :=
-    mem_normalizer_commutator hnormJ
+    mem_normalizer_commutator_self hnormJ
   have hfix : ∀ x ∈ (⁅c.Js, c.Js⁆ : Subgroup G), x * m = m * x → Odd (orderOf x) →
       ζ * x = x * ζ := by
     intro g hgM hgm hodd

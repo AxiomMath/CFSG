@@ -155,7 +155,7 @@ theorem isComponentOf_range_Δsl [Finite F] (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat
   have hle : (Δsl (F := F)).range ≤ Subgroup.centralizer ({xSw} : Set (StatedSp 2 F)) := by
     rintro _ ⟨h, rfl⟩
     exact Subgroup.mem_centralizer_singleton_iff.mpr (Δsl_commute_xSw h)
-  exact ⟨hle, CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf hle
+  exact ⟨hle, Quasithin.A3.subnormal_of_normal hle
     (normal_subgroupOf_centralizer_range_Δsl h2), isQuasisimple_range_Δsl h4⟩
 
 end CFSG.ClassicalInvolution.Balance.StrongBalance.Sp

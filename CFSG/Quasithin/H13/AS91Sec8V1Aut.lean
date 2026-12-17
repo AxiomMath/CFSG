@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.AS91Sec8V1AutCheck
 public import CFSG.Quasithin.H13.AS91Sec8V1Gens
 public import CFSG.Quasithin.AppendixH.H14.H141S1
 public import CFSG.Sporadic.Schreier.MathieuOddCoreOuter
+import CFSG.Batteries.Data.List.Basic
+import Certificates.Kernel.AS91Sx.SxFacts
 
 public section
 
@@ -59,7 +61,7 @@ theorem center_sextStab_eq_bot :
     exact z.2
   have hzE : (z : S24) ∈ enumeration sxCert :=
     (mem_enumeration_iff sxCert (sx_schreier.1) _).2 hzO
-  obtain ⟨T, hT, hRep⟩ := exists_mem_of_forall₂_left
+  obtain ⟨T, hT, hRep⟩ := forall₂_mem_right
     (forall₂_allTables hn sxCert) _ (List.mem_reverse.2 hzE)
   have hcommA : (z : S24) * sxA = sxA * (z : S24) :=
     (congrArg Subtype.val
@@ -68,12 +70,12 @@ theorem center_sextStab_eq_bot :
     (congrArg Subtype.val
       (Subgroup.mem_center_iff.1 hz ⟨sxB, sxB_mem⟩)).symm
   have hcA : commT 24 T (toTable sxA) = true :=
-    (commT_iff hRep (rep_toTable hn sxA)).2 hcommA
+    (OddStandard.commT_iff hRep (rep_toTable hn sxA)).2 hcommA
   have hcB : commT 24 T (toTable sxB) = true :=
-    (commT_iff hRep (rep_toTable hn sxB)).2 hcommB
+    (OddStandard.commT_iff hRep (rep_toTable hn sxB)).2 hcommB
   have hall : (allTables sxCert).all (fun T =>
       !commT 24 T (toTable sxA) || !commT 24 T (toTable sxB) || tblEq 24 T (idT 24)) = true := by
-    simpa only [sxCenterOK, sxAT_eq, sxBT_eq] using sx_center
+    simpa only [sxCenterOK, sxAT_eq, sxBT_eq] using CertificateChecks.KernelAS91Sx.Sx664OC.centerOK
   have hT' := List.all_eq_true.1 hall T hT
   rw [hcA, hcB] at hT'
   simp only [Bool.not_true, Bool.false_or] at hT'

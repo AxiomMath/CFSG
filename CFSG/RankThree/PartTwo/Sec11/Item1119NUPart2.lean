@@ -31,7 +31,7 @@ theorem sym1119_r_le_9 (h45 : Sec4.Item4_5) (_h113 : Item113) (_h117 : Item117)
   by_contra hgt
   push Not at hgt
   have hrR : r ∈ R := sym1119_r_mem_R h
-  obtain ⟨k, hk⟩ := sym1119_pow_R h hrR
+  obtain ⟨k, hk⟩ := Item1116Proof.exists_pow_eq_one_of_mem h hrR
   obtain ⟨e, -, he⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one hk)
   have he3 : 3 ≤ e := by
     by_contra hlt

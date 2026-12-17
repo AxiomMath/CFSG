@@ -15,7 +15,7 @@ theorem psl35_graph_fixed_order_four {F : Type} [Field F] [Fintype F] (hF : Fint
       LinearFlag.conjAut 3 F A (LinearFlag.dualAut 3 F x) = x ∧ orderOf x = 4 := by
   classical
   have h5 : (5 : F) = 0 := by
-    have := FiniteField.cast_card_eq_zero F
+    have := Nat.cast_card_eq_zero F
     rwa [hF, Nat.cast_ofNat] at this
   have h23 : (2 : F) * 3 = 1 := by linear_combination h5
   have h3 : (3 : F) ≠ 0 := fun h => by rw [h] at h23; simp at h23
@@ -25,7 +25,7 @@ theorem psl35_graph_fixed_order_four {F : Type} [Field F] [Fintype F] (hF : Fint
     exact this.ne_zero
   have hsymm : M.toBilin'.IsSymm := Matrix.isSymm_toBilin'_iff_isSymm.mpr hA
   have hnd : M.toBilin'.Nondegenerate :=
-    Matrix.nondegenerate_toBilin'_iff.mpr (Matrix.nondegenerate_of_det_ne_zero hdetA)
+    Matrix.nondegenerate_toBilin'_iff.mpr (Matrix.Nondegenerate.of_det_ne_zero hdetA)
   obtain ⟨b, y, hiso, hy0, hy1, hy2⟩ :=
     exists_isometry_two_three (W := Fin 3 → F) hF (by simp) M.toBilin' hsymm hnd
   set L : (Fin 3 → F) →ₗ[F] (Fin 3 → F) := y.toLinearMap with hL
@@ -38,7 +38,7 @@ theorem psl35_graph_fixed_order_four {F : Type} [Field F] [Fintype F] (hF : Fint
     rw [← Matrix.toBilin'_comp] at h1
     rw [← h1, ← Matrix.toBilin'_single M i j]
     have := hiso (Pi.single i 1) (Pi.single j 1)
-    simpa [Matrix.toLin'_apply, hYv, hLy] using this
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hYv, hLy] using this
   have hL0 : L (b 0) = (2 : F) • b 0 := hy0
   have hL1 : L (b 1) = (3 : F) • b 1 := hy1
   have hL2 : L (b 2) = b 2 := hy2

@@ -7,6 +7,10 @@ public import CFSG.RankThree.PartOne.S11c.TorusWords
 public import CFSG.Timmesfeld.Orders.ExceptionalTorus
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ModelGenA
 public import CFSG.RankThree.Lattice.SteinbergBIListMatrix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -290,10 +294,10 @@ theorem exists_twoLocal_rootSpan {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ 
   have ht'2 : t' ^ 2 = 1 := Subtype.ext (by simp [t', ht2])
   have ht'1 : t' ≠ 1 := fun h => ht1 (congrArg Subtype.val h)
   refine ⟨Subgroup.zpowers t', E₀.subgroupOf (adjointGroup τ K),
-    CFSG.LocalAnalysis.GLTheoremA.S267.ModelGen.isPGroup_two_zpowers_of_sq ht'2,
-    CFSG.LocalAnalysis.GLTheoremA.S267.ModelGen.zpowers_ne_bot_of_ne_one ht'1, ?_, ?_, ?_⟩
+    GroupTheory.isPGroup_zpowers_of_sq_eq_one ht'2,
+    zpowers_ne_bot_of_ne_one ht'1, ?_, ?_, ?_⟩
   · intro e he
-    refine CFSG.LocalAnalysis.GLTheoremA.S267.ModelGen.mem_normalizer_of_forall_comm
+    refine modelB_mem_normalizer_of_comm
       fun u hu => ?_
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
     have hc : e * t' = t' * e := Subtype.ext (htc _ (Subgroup.mem_subgroupOf.1 he)).eq.symm
@@ -317,7 +321,7 @@ theorem le_twoLocalRank_of_witnesses {F : Type} [Group F] [Finite F] [IsSimpleGr
   obtain ⟨V, hVe, hVc⟩ := hV
   obtain ⟨U, E, hU, hUne, hEU, hE, r, hnr, hEc⟩ := hW
   have hF : n ≤ GLATwoLocalRank q F := hnr.trans
-    (CFSG.LocalAnalysis.GLTheoremA.S267.HqRank.le_twoLocalRank_of_witness hq hU hUne hEU hE hEc)
+    (HardMathSupport.Solomon.Coordinator.i1020_le_glaTwoLocalRank hq hU hUne hEU hE hEc)
   exact CFSG.LocalAnalysis.GLTheoremA.S267.HqRank.le_twoLocalRank_of_surj hnc hq hq2 hVe hVc
     (CFSG.LocalAnalysis.GLTheoremA.S267.HqRank.twoLocalRank_cover_of_multiplier hnc hq hM hF) φ hφ
 
@@ -341,19 +345,6 @@ theorem le_twoLocalRank_of_torus_witness {F : Type} [Group F] [Finite F] [IsSimp
     ⟨_, _, hU', hUne' hUne, hEU', hE', r, hnr, hEc'⟩ φ hφ
   rw [Subgroup.card_map_of_injective e.symm.injective, hVc]
 
-theorem exists_ne_comm_of_perfect {G : Type*} [Group G] [Nontrivial G]
-    (hperf : commutator G = ⊤) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have hbot : commutator G = ⊥ := by
-    rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro x _
-    rw [Subgroup.mem_centralizer_iff]
-    intro y _
-    exact hcon y x
-  rw [hperf] at hbot
-  exact top_ne_bot hbot
-
 section Cat
 
 open CFSG.Blueprint.Multiplier CFSG.LieType.SeitzGeneration CFSG.TauCetiBridge
@@ -375,7 +366,7 @@ theorem seven_le_twoLocalRank_cat_E8 (Q : TauCeti.PrimePower)
     simp only [generic, exceptional, hex, Nat.card_prod, Nat.card_congr Multiplicative.toAdd,
       Nat.card_zmod, genericOrders]
     exact Q.prime_p.not_dvd_one
-  have hnc := exists_ne_comm_of_perfect hperf
+  have hnc := exists_mul_ne_of_perfect hperf
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero (by rw [ringChar.eq K Q.p]; exact hQ2)
   have hKq : Nat.card K = Q.p ^ Q.exponent := hK.trans (TauCeti.PrimePower.card_def Q)
   obtain ⟨U, E, hU, hUne, hEU, hE, hEc⟩ := exists_twoLocal_rootSpan (Or.inr (Or.inr rfl))
@@ -407,7 +398,7 @@ theorem five_le_twoLocalRank_cat_E7 (Q : TauCeti.PrimePower)
     intro h
     have h2' : Q.p ∣ 2 := h.trans (Nat.gcd_dvd_left _ _)
     exact hQ2 ((Nat.prime_dvd_prime_iff_eq Q.prime_p Nat.prime_two).1 h2')
-  have hnc := exists_ne_comm_of_perfect hperf
+  have hnc := exists_mul_ne_of_perfect hperf
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero (by rw [ringChar.eq K Q.p]; exact hQ2)
   have hKq : Nat.card K = Q.p ^ Q.exponent := hK.trans (TauCeti.PrimePower.card_def Q)
   obtain ⟨U, E, hU, hUne, hEU, hE, hEc⟩ := exists_twoLocal_rootSpan (Or.inr (Or.inl rfl))
@@ -444,7 +435,7 @@ theorem five_le_twoLocalRank_cat_E6 (Q : TauCeti.PrimePower)
     have := Nat.dvd_sub h0 h1
     rw [Nat.sub_sub_self hpos] at this
     exact Q.prime_p.not_dvd_one this
-  have hnc := exists_ne_comm_of_perfect hperf
+  have hnc := exists_mul_ne_of_perfect hperf
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero (by rw [ringChar.eq K Q.p]; exact hQ2)
   have hKq : Nat.card K = Q.p ^ Q.exponent := hK.trans (TauCeti.PrimePower.card_def Q)
   obtain ⟨U, E, hU, hUne, hEU, hE, hEc⟩ := exists_twoLocal_rootSpan (Or.inl rfl)

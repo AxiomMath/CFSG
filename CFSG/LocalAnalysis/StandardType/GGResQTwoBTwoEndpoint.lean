@@ -19,7 +19,6 @@ public import CFSG.LocalAnalysis.StandardType.GGTypeANbrLabels
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourA8
 public import CFSG.GH74.GLS.Stage4.Q9.Rigidity
 public import CFSG.Quasithin.Vol2.Ch10SecB3CHall
-public import CFSG.Quasithin.Vol2.Ch10SecB3GL4
 public import CFSG.Quasithin.Vol2.Ch10SecB3SixZ
 public import CFSG.Quasithin.Vol2.Ch10SecE22OneB
 public import CFSG.Quasithin.Vol2.Ch10SecEBlockA5
@@ -320,7 +319,7 @@ theorem ggBTwoPumpEndpoint_contradiction
       rw [hAL]
       fin_cases i <;> exact Subgroup.subset_closure (by simp)
     have hfix : φ (Fin.castSucc i) (⟨x, hxBs⟩ : ↥Bs) = ⟨x, hxBs⟩ :=
-      ggResI_automizer_fix hxBs hS.2.2.2.1.1 _ hφi
+      ggResII_automizer_fix hxBs hS.2.2.2.1.1 _ hφi
     have hlin : ggLin (p := 3) ι (φ (Fin.castSucc i)) xV = xV :=
       (ggLin_fix_iff (p := 3) ι (φ (Fin.castSucc i)) (⟨x, hxBs⟩ : ↥Bs)).mp hfix
     have hv := hφ (Fin.castSucc i) xV
@@ -1187,7 +1186,7 @@ theorem ggResQTwoBTwoOmegaEndpoint
   have hJline : ggResLineJLabel .B2 (⟨.A, 3, 1⟩ : LargeEvenLabel) := by
     simp [ggResLineJLabel]
   have hpJ : 3 ∣ Nat.card J := by
-    obtain ⟨e⟩ := CFSG.CGT.PushingUpLit.CGT6.nonempty_mulEquiv_alt_eight_of_psl_four_two
+    obtain ⟨e⟩ := Quasithin.He4.nonempty_mulEquiv_alt8
       (statedClassicalModel_of_hasLabel_typeA (n := 3) (f := 1) hΛJ hJlabel)
     have hQ : 3 ∣ Nat.card (J ⧸ Subgroup.center J) := by
       rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup]

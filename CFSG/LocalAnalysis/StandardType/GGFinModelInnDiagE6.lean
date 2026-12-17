@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.StandardType.GGFinModelCore
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagMpStdE6Core
 public import CFSG.LocalAnalysis.StandardType.GGExcElemToralFrobeniusFixed
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.FiniteCentralizerRegular
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -21,39 +23,6 @@ section Helpers
 
 open CFSG.LieType.Steinberg.Minuscule
 
-private theorem g4bMulAut_conj_conj {G : Type*} [Group G] (φ : MulAut G) (y : G) :
-    φ * MulAut.conj y * φ⁻¹ = MulAut.conj (φ y) := by
-  ext z
-  simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply]
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
-private theorem g4bConj_range_normal (G : Type*) [Group G] :
-    (MulAut.conj : G →* MulAut G).range.Normal where
-  conj_mem := by
-    intro x hx g
-    obtain ⟨y, rfl⟩ := hx
-    refine ⟨g y, ?_⟩
-    rw [g4bMulAut_conj_conj]
-
-private theorem g4bMulAut_conj_injective_of_center_bot {G : Type*} [Group G]
-    (h : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  intro u v huv
-  have h1 : MulAut.conj (v⁻¹ * u) = 1 := by
-    rw [map_mul, map_inv, huv, inv_mul_cancel]
-  have h2 : v⁻¹ * u ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro w
-    have h3 := congrArg (fun f : MulAut G => f w) h1
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h3
-    have h4 : (v⁻¹ * u) * w = w * (v⁻¹ * u) := by
-      have h5 := congrArg (fun t => t * (v⁻¹ * u)) h3
-      simpa [mul_assoc] using h5
-    exact h4.symm
-  rw [h, Subgroup.mem_bot] at h2
-  have h6 : v = u := inv_mul_eq_one.mp h2
-  exact h6.symm
-
 private theorem g4bE6FrobFixBaseChange
     {f : ℕ} (hf : 1 ≤ f)
     (g : ModGL Tag.E6 (GaloisField 2 f)) :
@@ -65,7 +34,7 @@ private theorem g4bE6FrobFixBaseChange
     have hmem : ggRatEmb f c ∈ Set.range (ggRatEmb f) := ⟨c, rfl⟩
     rw [ggRatEmb_range hf] at hmem
     exact hmem
-  rw [CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
     CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
 
 private theorem g4bE6RootInv
@@ -165,8 +134,8 @@ private theorem g4bE6Decomp
         rootDiagUnit Tag.E6 b := by
       rw [← hb]
       exact hDfix
-    rw [CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
-      CFSG.LieType.Chevalley.baseChangeGL_rootDiagUnit] at h1
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
+      SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map] at h1
     exact CFSG.LieType.Chevalley.rootDiagUnit_injective h1
   have hrange : ∀ i, ∃ a : (GaloisField 2 f)ˣ, Units.map (ggRatEmb f).toMonoidHom a = b i := by
     intro i
@@ -197,7 +166,7 @@ private theorem g4bE6Decomp
             baseChangeGL (ggRatEmb f) j := by rw [hb']
       _ = baseChangeGL (ggRatEmb f) (rootDiagUnit Tag.E6 a) *
             baseChangeGL (ggRatEmb f) j := by
-            rw [← CFSG.LieType.Chevalley.baseChangeGL_rootDiagUnit]
+            rw [← SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
       _ = baseChangeGL (ggRatEmb f) (rootDiagUnit Tag.E6 a * j) := by rw [map_mul]
   exact ⟨a, ⟨j, hj⟩, hmain⟩
 
@@ -239,7 +208,7 @@ theorem ggFixGp_conj_innDiagU_E6
     exact Nat.not_even_iff_odd.mp fun he => h (even_iff_two_dvd.mp he)
   have hc : c ∈ Subgroup.normalizer ((ggPsiU .E6 n f).range : Set (GGAutU .E6 n f)) := by
     rw [ggPsiU_range_eq_conj .E6 n f]
-    rw [Subgroup.normalizer_eq_top_iff.mpr (g4bConj_range_normal (GGKb .E6 n f))]
+    rw [Subgroup.normalizer_eq_top_iff.mpr (normal_range_conj (GGKb .E6 n f))]
     exact Subgroup.mem_top c
   have hact : ∀ y y' : (ggU .E6 n f).K,
       ggPsiU .E6 n f y' = c⁻¹ * ggPsiU .E6 n f y * c →
@@ -259,14 +228,14 @@ theorem ggFixGp_conj_innDiagU_E6
         MulAut.conj (c⁻¹ (QuotientGroup.mk' (Subgroup.center (ggU .E6 n f).K) y)) := by
       have h' := h
       simp only [ggPsiU, MonoidHom.comp_apply] at h'
-      have hstep := g4bMulAut_conj_conj c⁻¹
+      have hstep := Fischer.mul_conj_mul_inv c⁻¹
         (QuotientGroup.mk' (Subgroup.center (ggU .E6 n f).K) y)
       rw [inv_inv] at hstep
       rw [h']
       exact hstep
     have hmky : QuotientGroup.mk' (Subgroup.center (ggU .E6 n f).K) y' =
         c⁻¹ (QuotientGroup.mk' (Subgroup.center (ggU .E6 n f).K) y) :=
-      g4bMulAut_conj_injective_of_center_bot hcenter hconj
+      conj_injective_of_center_bot hcenter hconj
     have hcmy : c (QuotientGroup.mk' (Subgroup.center (ggU .E6 n f).K) y') =
         QuotientGroup.mk' (Subgroup.center (ggU .E6 n f).K) y := by
       rw [hmky]
@@ -304,7 +273,7 @@ theorem ggFixGp_conj_innDiagU_E6
         x⁻¹ * (iso y : ModGL Tag.E6 (GaloisField 2 f)) * x
       exact CFSG.LieType.Chevalley.baseChangeGL_injective (ggRatEmb f) h5b
     rw [h6, ha₀val]
-    rw [← MpStdE6.rootDiagUnit_inv (t := Tag.E6) a]
+    rw [← LieType.Chevalley.rootDiagUnit_inv (τ := Tag.E6) a]
     rw [hx]
     group
   refine MpStdE6.ggPsiInnerDiag_of_conj_diag (Δ := (ggU .E6 n f).D)

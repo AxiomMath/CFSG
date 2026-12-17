@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.ConclAt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,10 +30,6 @@ theorem uc22pwr1_shape_map {Y Z : Type} [Group Y] [Group Z] (e : Y ≃* Z) (E : 
     ∀ ψ : MulAut X, (∀ x, x ∈ U ↔ ψ x ∈ U) →
       ∃ i : ℕ, ∀ t ∈ T, t ^ (2 ^ n - 1) = 1 → ∃ u ∈ U, ψ t = u * t ^ (2 ^ i)
 
-theorem uc22pwr1_pow_card {X : Type} [Group X] [Finite X] {H : Subgroup X} {x : X} (hx : x ∈ H) :
-    x ^ Nat.card H = 1 :=
-  congrArg Subtype.val (pow_card_eq_one' (x := (⟨x, hx⟩ : H)))
-
 theorem uc22pwr1_iter {X : Type} [Group X] {U E : Subgroup X} {φ : MulAut X} {i : ℕ}
     (hφU : ∀ x, x ∈ U ↔ φ x ∈ U) (hφE : ∀ x ∈ E, ∃ u ∈ U, φ x = u * x ^ 2 ^ i) (j : ℕ) :
     ∀ x ∈ E, ∃ u ∈ U, (φ ^ j) x = u * x ^ 2 ^ (i * j) := by
@@ -42,19 +41,6 @@ theorem uc22pwr1_iter {X : Type} [Group X] {U E : Subgroup X} {φ : MulAut X} {i
     obtain ⟨u', hu', h'⟩ := hφE (x ^ 2 ^ (i * j)) (Subgroup.pow_mem _ hx _)
     refine ⟨φ u * u', U.mul_mem ((hφU u).1 hu) hu', ?_⟩
     rw [pow_succ', MulAut.mul_apply, hj, map_mul, h', ← pow_mul, ← pow_add, Nat.mul_succ, mul_assoc]
-
-theorem uc22pwr1_eq_one_of_mem_inf {X : Type} [Group X] {U T : Subgroup X} (hU : IsPGroup 2 U)
-    (hT : Odd (Nat.card T)) {u : X} (huU : u ∈ U) (huT : u ∈ T) : u = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨a, ha⟩ := IsPGroup.iff_orderOf.1 hU ⟨u, huU⟩
-  have h1 : orderOf u = 2 ^ a := (Subgroup.orderOf_coe (⟨u, huU⟩ : U)).trans ha
-  have h2 : orderOf u ∣ Nat.card T := Subgroup.orderOf_dvd_natCard T huT
-  have h3 : 2 ^ a ∣ Nat.card T := h1 ▸ h2
-  have h4 : a = 0 := by
-    by_contra hne
-    exact (Nat.not_even_iff_odd.2 hT) (even_iff_two_dvd.2 ((dvd_pow_self 2 hne).trans h3))
-  rw [h4, pow_zero] at h1
-  exact orderOf_eq_one_iff.1 h1
 
 theorem uc22pwr1_of_datumG {X : Type} [Group X] [Finite X] {U : Subgroup X} (hU : IsPGroup 2 U) {n : ℕ}
     (D : UC22pwR1Datum X U n) {P : Type} [Group P] (hP : IsPGroup 2 P) (ψ : P →* MulAut X)
@@ -119,7 +105,7 @@ theorem uc22pwr1_of_datumG {X : Type} [Group X] [Finite X] {U : Subgroup X} (hU 
         have h1 : u = x * (x ^ 2 ^ (i * 2 ^ k))⁻¹ := by
           rw [eq_mul_inv_iff_mul_eq]
           exact (by simpa using hxu.symm)
-        refine uc22pwr1_eq_one_of_mem_inf hU hTodd hu ?_
+        refine eq_one_of_two_odd hU hTodd hu ?_
         rw [h1]
         exact T.mul_mem (hRT hxR) (T.inv_mem (Subgroup.pow_mem T (hRT hxR) _))
       rw [hu1, one_mul] at hxu

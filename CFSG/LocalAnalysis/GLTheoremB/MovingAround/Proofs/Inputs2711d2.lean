@@ -36,6 +36,14 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMFiveShape
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelSporFi24
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelSporHe7
 public import Certificates.Data.TabCo1ThreeE
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Blueprint.NativeSporadic_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -51,7 +59,7 @@ theorem false_of_nonabelian_sylow {Q : Type} [Group Q] [Finite Q] {p : ℕ} (hp 
     (hC5 : ¬ p ^ 5 ∣ Nat.card C) (hRC : R ≤ C) (hR : IsPGroup p R)
     (hRnc : ∃ a ∈ R, ∃ b ∈ R, a * b ≠ b * a) : False := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨k, hk⟩ := exists_card_eq_pow_of_isElemAbelian hp hA
+  obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hA
   have hk4 : 4 ≤ k := by
     rw [hk] at hA4
     exact (Nat.pow_le_pow_iff_right hp.one_lt).1 hA4
@@ -69,10 +77,10 @@ theorem false_of_nonabelian_sylow {Q : Type} [Group Q] [Finite Q] {p : ℕ} (hp 
     congr 1
     omega
   obtain ⟨g, -, hg⟩ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.Co2Spor.exists_conj_le_of_full hAC hfac hRC hR
+    IsPGroup.exists_mem_conj_mem_of_card_eq hAC hfac hRC hR
   obtain ⟨a, ha, b, hb, hab⟩ := hRnc
   apply hab
-  have h1 := isElemAbelian_commute hA (hg a ha) (hg b hb)
+  have h1 := RankThreeUC.S15.tiPair_comm hA (hg a ha) (hg b hb)
   have h2 : g⁻¹ * (a * b) * g = g⁻¹ * (b * a) * g := by
     calc g⁻¹ * (a * b) * g = (g⁻¹ * a * g) * (g⁻¹ * b * g) := by group
       _ = (g⁻¹ * b * g) * (g⁻¹ * a * g) := h1
@@ -93,10 +101,10 @@ theorem FullRankBound.of_equiv {p : ℕ} (hp : p.Prime) {Q Q' : Type} [Group Q] 
   set x := e.symm x' with hx
   have hmap : (Subgroup.centralizer ({x} : Set Q)).map e.toMonoidHom =
       Subgroup.centralizer ({x'} : Set Q') := by
-    rw [CFSG.HardMathSupport.Dickson.I271.map_centralizer_singleton e x, hx, e.apply_symm_apply]
+    rw [lmap_centralizer e x, hx, e.apply_symm_apply]
   have hmap' : (Subgroup.centralizer ({x'} : Set Q')).map e.symm.toMonoidHom =
       Subgroup.centralizer ({x} : Set Q) := by
-    rw [CFSG.HardMathSupport.Dickson.I271.map_centralizer_singleton e.symm x']
+    rw [lmap_centralizer e.symm x']
   have h1 : x ≠ 1 := fun h1 => hx1 (by rw [← e.apply_symm_apply x', ← hx, h1, map_one])
   have h2 : x ^ p = 1 := by rw [hx, ← map_pow, hxp, map_one]
   obtain ⟨I, hI⟩ := hI
@@ -125,7 +133,7 @@ theorem exists_mem_B0 (hp : p.Prime) {L B E : Subgroup X} (hB : IsElemAbelian p 
   obtain ⟨e, he, heC⟩ := Inputs2711b.exists_not_mem_centralizer hp hEB hE2 hC1
   set b : ↥B := ⟨e, hEB he⟩ with hb
   set t := barHom hin b with ht
-  have hmap := CFSG.HardMathSupport.Dickson.I271.map_centralizer_singleton σ t
+  have hmap := lmap_centralizer σ t
   have hx1 : σ t ≠ 1 := fun h =>
     heC ((barHom_eq_one_iff hin b).1 (σ.injective (h.trans (map_one σ).symm)))
   have hxp : σ t ^ p = 1 := by
@@ -148,7 +156,7 @@ theorem exists_mem_B0 (hp : p.Prime) {L B E : Subgroup X} (hB : IsElemAbelian p 
     rw [hB0, mul_one] at h1
     rw [hA, Subgroup.card_map_of_injective (f := σ.toMonoidHom) σ.injective, h1]
   have hA4 : p ^ 4 ≤ Nat.card A := by
-    rw [hcard, Inputs27.card_eq_pow_pRank hp hB]
+    rw [hcard, Claims1116.card_eq_pow_pRank' hp hB]
     exact Nat.pow_le_pow_right hp.pos hB4
   exact false_of_nonabelian_sylow hp hAC hAel hA4 h5 hRC hRp hRnc
 
@@ -200,11 +208,11 @@ theorem exists_jD_one (hp : p.Prime) (hp2 : p ≠ 2) (h183 : Input18_3_4)
         (Nat.card (PSimple p J) ∣ 720 ∨ Nat.card (PSimple p J) ∣ 20160 ∨
           Nat.card (PSimple p J) ∣ 25920 ∨ Nat.card (PSimple p J) ∣ 60)) := by
   have : Fact p.Prime := ⟨hp⟩
-  have hEel : IsElemAbelian p E := isElemAbelian_mono hB hEB
+  have hEel : IsElemAbelian p E := RankFourTheoremC.crossRank_isElemAbelian_of_le hB hEB
   have hzE : z ∈ E := hEC hz
   set D : Subgroup X := Subgroup.zpowers e ⊔ Subgroup.zpowers z with hD
   have hDE : D ≤ E := sup_le (Subgroup.zpowers_le.2 he) (Subgroup.zpowers_le.2 hzE)
-  have hDel : IsElemAbelian p D := isElemAbelian_mono hEel hDE
+  have hDel : IsElemAbelian p D := RankFourTheoremC.crossRank_isElemAbelian_of_le hEel hDE
   have he1 : e ≠ 1 := fun h => heC (h ▸ Subgroup.one_mem _)
   have hord : ∀ {w : X}, w ∈ E → w ≠ 1 → Nat.card (Subgroup.zpowers w) = p := fun hw hw1 => by
     rw [Nat.card_zpowers]
@@ -221,12 +229,12 @@ theorem exists_jD_one (hp : p.Prime) (hp2 : p ≠ 2) (h183 : Input18_3_4)
     have h3 : Subgroup.zpowers e ≤ Subgroup.zpowers z := h1 ▸ Subgroup.zpowers_le.2 hwz
     exact heC (Subgroup.zpowers_le.2 hz.2 (h3 (Subgroup.mem_zpowers e)))
   have hcomm : ∀ a ∈ Subgroup.zpowers e, ∀ b ∈ Subgroup.zpowers z, a * b = b * a := fun a ha b hb =>
-    isElemAbelian_commute hEel (Subgroup.zpowers_le.2 he ha) (Subgroup.zpowers_le.2 hzE hb)
+    RankThreeUC.S15.tiPair_comm hEel (Subgroup.zpowers_le.2 he ha) (Subgroup.zpowers_le.2 hzE hb)
   have hDc : Nat.card D = p ^ 2 := by
     have h := (CFSG.Walter.W67.card_sup_mul_card_inf_of_commute _ _ hcomm).1
     rw [hinf, Subgroup.card_bot, mul_one, hord he he1, hord hzE hz1] at h
     rw [hD, h, sq]
-  have hD2r : 2 ≤ CFSG.Open.pRank p D := (pRank_eq_two hp hDel hDc).ge
+  have hD2r : 2 ≤ CFSG.Open.pRank p D := (UniquenessCase.UC22.pRank_eq_two_of_isElemAbelian hp hDel hDc).ge
   have hDC : ¬ D ≤ Subgroup.centralizer (L : Set X) := fun h =>
     heC (h (Subgroup.mem_sup_left (Subgroup.mem_zpowers e)))
   obtain ⟨J, hJ, hJalt⟩ := exists_jD hp hp2 h183 hD2 hSpM hOrd hpS h12 hLK hLq hB hBN hname hJ0 hJt
@@ -237,25 +245,6 @@ theorem exists_jD_one (hp : p.Prime) (hp2 : p ≠ 2) (h183 : Input18_3_4)
 end FullRank
 
 section ConjHelpers
-
-theorem centralizer_conj_eq' {P : Type} [Group P] (g x : P) :
-    Subgroup.centralizer ({g * x * g⁻¹} : Set P) =
-      (Subgroup.centralizer ({x} : Set P)).map (MulAut.conj g).toMonoidHom :=
-  (CFSG.HardMathSupport.Dickson.I271.map_centralizer_singleton (MulAut.conj g) x).symm
-
-theorem conj_comm_iff {P : Type} [Group P] (g a b : P) :
-    (g * a * g⁻¹) * (g * b * g⁻¹) = (g * b * g⁻¹) * (g * a * g⁻¹) ↔ a * b = b * a := by
-  constructor
-  · intro h
-    have h1 := congrArg (fun x => g⁻¹ * x * g) h
-    have e1 : g⁻¹ * ((g * a * g⁻¹) * (g * b * g⁻¹)) * g = a * b := by group
-    have e2 : g⁻¹ * ((g * b * g⁻¹) * (g * a * g⁻¹)) * g = b * a := by group
-    rw [e1, e2] at h1
-    exact h1
-  · intro h
-    calc (g * a * g⁻¹) * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by group
-      _ = g * (b * a) * g⁻¹ := by rw [h]
-      _ = (g * b * g⁻¹) * (g * a * g⁻¹) := by group
 
 theorem exists_nonabelian_of_equiv {G H : Type} [Group G] [Group H] {E : Subgroup G}
     {P A : Subgroup H} (φ : ↥E ≃* ↥P) (hAP : A ≤ P) {p n : ℕ} [Fact p.Prime]
@@ -289,16 +278,7 @@ theorem nonabelian_conj {P : Type} [Group P] {p : ℕ} {C R : Subgroup P} (g : P
   intro h
   apply hab
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h
-  exact (conj_comm_iff g a b).1 h
-
-theorem map_symm_map {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q') (X : Subgroup Q) :
-    (X.map e.toMonoidHom).map e.symm.toMonoidHom = X := by
-  ext x
-  constructor
-  · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩
-    simpa using hy
-  · intro hx
-    exact ⟨e x, ⟨x, hx, rfl⟩, by simp⟩
+  exact (comm_conj_iff g a b).1 h
 
 end ConjHelpers
 
@@ -342,19 +322,19 @@ theorem fullRankBound_B_five
     obtain ⟨I, hI⟩ := hI
     have hC : Subgroup.centralizer ({y} : Set NativeSporadic.B) =
         (Subgroup.centralizer ({zFive} : Set NativeSporadic.B)).map (MulAut.conj g).toMonoidHom := by
-      rw [← hg, centralizer_conj_eq',
+      rw [← hg, centralizer_conj_eq,
         CFSG.HardMathSupport.Dickson.I271.TabMFive.centralizer_pow_eq_of_five
           CFSG.Monster.B.Pinned.orderOf_zFive hc]
     rw [hC] at hI
     have hI' := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv (by norm_num)
       (MulAut.conj g).symm hI
-    rw [map_symm_map] at hI'
+    rw [map_symm_map_equiv] at hI'
     exact hNC _ hI'
   · obtain ⟨E, hEC, ⟨eE⟩⟩ := hHS
     have hC : Subgroup.centralizer ({y} : Set NativeSporadic.B) =
         (Subgroup.centralizer ({sFiveA} : Set NativeSporadic.B)).map
           (MulAut.conj g).toMonoidHom := by
-      rw [← hg, centralizer_conj_eq',
+      rw [← hg, centralizer_conj_eq,
         CFSG.HardMathSupport.Dickson.I271.TabMFive.centralizer_pow_eq_of_five orderOf_sFiveA hc]
     have hcard : Nat.card (Subgroup.centralizer ({y} : Set NativeSporadic.B)) =
         Nat.card (Subgroup.centralizer ({sFiveA} : Set NativeSporadic.B)) := by
@@ -461,8 +441,8 @@ theorem sporPairCase_B_five (h183 : Input18_3_4)
     hEB hEC hEl he heC hz hz1
   obtain ⟨hLL, ⟨ePL⟩⟩ := selfComp hp hOrd hpS hLq hname
   have hLK' : CFSG.Open.IsKGroup ↥L := CFSG.KCore.KGroupAllSimple.kGroupNonab hLK
-  have hEel : IsElemAbelian 5 E := isElemAbelian_mono hB hEB
-  have hAel : IsElemAbelian 5 (Subgroup.zpowers e) := isElemAbelian_mono hEel (Subgroup.zpowers_le.2 he)
+  have hEel : IsElemAbelian 5 E := RankFourTheoremC.crossRank_isElemAbelian_of_le hB hEB
+  have hAel : IsElemAbelian 5 (Subgroup.zpowers e) := RankFourTheoremC.crossRank_isElemAbelian_of_le hEel (Subgroup.zpowers_le.2 he)
   have hAc : Nat.card (Subgroup.zpowers e) ≤ 5 ^ 1 := by
     rw [Nat.card_zpowers, pow_one]
     exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one (hEel.2 e he))
@@ -518,7 +498,7 @@ theorem exists_nonabelian_seven_heP
 
 theorem fullRankBound_Gmat
     : FullRankBound 7 Gmat := by
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   obtain ⟨hcls, h2A, h2B, hG5⟩ := gmat_seven_bounds
   obtain ⟨hHk, ⟨e⟩⟩ := tabMSeven_he_le_cent_dG
@@ -533,7 +513,7 @@ theorem fullRankBound_Gmat
       have h' := congrArg (fun x => g⁻¹ * x * g) h
       simpa [mul_assoc] using h'
     · have h1 : Nat.card ↥(Subgroup.centralizer ({zG} : Set Gmat)) = 7 * 4030387200 := by
-        rw [← card_centralizer_conj g zG, h, centralizer_pow_eq_of_prime orderOf_dG hm, hcard]
+        rw [← natCard_centralizer_conj g zG, h, centralizer_pow_eq_of_prime orderOf_dG hm, hcard]
       have h6 := seven_pow_dvd_card_cent_zG
       rw [h1] at h6
       norm_num at h6
@@ -543,13 +523,13 @@ theorem fullRankBound_Gmat
     rcases monsterSevenClasses z hz with h | h
     · exfalso
       obtain ⟨c, hc⟩ := isConj_iff.1 h
-      have huo : orderOf (c * tG * c⁻¹) = 2 := by rw [orderOf_conj_eq, orderOf_tG]
+      have huo : orderOf (c * tG * c⁻¹) = 2 := by rw [Monster.GMS.orderOf_conj_aux, orderOf_tG]
       have hud : c * tG * c⁻¹ * dG = dG * (c * tG * c⁻¹) := by
         rw [← hc]
         exact Commute.conj hzt.symm c
       have huc : Nat.card ↥(Subgroup.centralizer ({c * tG * c⁻¹} : Set Gmat)) =
           CFSG.Monster.Existence.twoBCentralizerOrder := by
-        rw [card_centralizer_conj]
+        rw [natCard_centralizer_conj]
         exact isTwoBCentralizer_tG.2.2.2.2.1
       have hf' : c * f * c⁻¹ ∈ Subgroup.centralizer ({c * tG * c⁻¹} : Set Gmat) ⊓
           Subgroup.centralizer ({dG} : Set Gmat) := by
@@ -558,7 +538,7 @@ theorem fullRankBound_Gmat
         rw [← hc]
         exact Commute.conj hzf.symm c
       have h5 := Subgroup.orderOf_dvd_natCard _ hf'
-      rw [h2Bd _ huo hud huc, orderOf_conj_eq, hf] at h5
+      rw [h2Bd _ huo hud huc, Monster.GMS.orderOf_conj_aux, hf] at h5
       norm_num at h5
     · obtain ⟨c, hc⟩ := isConj_iff.1 h
       refine ⟨S.map (MulAut.conj c).toMonoidHom, ?_,
@@ -578,7 +558,7 @@ theorem fullRankBound_Gmat
     have hC : Subgroup.centralizer ({y} : Set Gmat) =
         (Subgroup.centralizer ({dG} : Set Gmat)).map (MulAut.conj c⁻¹).toMonoidHom := by
       rw [hy]
-      exact centralizer_conj_eq' _ _
+      exact centralizer_conj_eq _ _
     refine ⟨?_, ?_⟩
     · rw [hC, Subgroup.card_map_of_injective (f := (MulAut.conj c⁻¹).toMonoidHom)
         (MulAut.conj c⁻¹).injective, hcard]
@@ -594,12 +574,12 @@ theorem fullRankBound_Gmat
     have hC : Subgroup.centralizer ({y} : Set Gmat) =
         (Subgroup.centralizer ({zG} : Set Gmat)).map (MulAut.conj c⁻¹).toMonoidHom := by
       rw [hy]
-      exact centralizer_conj_eq' _ _
+      exact centralizer_conj_eq _ _
     obtain ⟨I, hI⟩ := hI
     rw [hC] at hI
     have hI' := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv (by norm_num)
       (MulAut.conj c⁻¹).symm hI
-    rw [map_symm_map] at hI'
+    rw [map_symm_map_equiv] at hI'
     exact hzG _ hI'
 
 theorem fullRankBound_M_seven
@@ -608,7 +588,7 @@ theorem fullRankBound_M_seven
   let e : CFSG.Monster.Existence.MGriess ≃* NativeSporadic.Carrier .M := e₀
   have φ := CFSG.YGroups.Y443.griessEquivGmat CFSG.YGroups.Y443.Gmat_eq_AutO_of_stroth
   let eG : Gmat ≃* NativeSporadic.Carrier .M := φ.symm.trans e
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have : Finite (NativeSporadic.Carrier .M) := Finite.of_equiv Gmat eG.toEquiv
   exact FullRankBound.of_equiv (by norm_num) eG fullRankBound_Gmat
 
@@ -701,8 +681,8 @@ theorem sporPairCase_M_seven (h183 : Input18_3_4)
     hEB hEC hEl he heC hz hz1
   obtain ⟨hLL, ⟨ePL⟩⟩ := selfComp hp hOrd hpS hLq hname
   have hLK' : CFSG.Open.IsKGroup ↥L := CFSG.KCore.KGroupAllSimple.kGroupNonab hLK
-  have hEel : IsElemAbelian 7 E := isElemAbelian_mono hB hEB
-  have hAel : IsElemAbelian 7 (Subgroup.zpowers e) := isElemAbelian_mono hEel (Subgroup.zpowers_le.2 he)
+  have hEel : IsElemAbelian 7 E := RankFourTheoremC.crossRank_isElemAbelian_of_le hB hEB
+  have hAel : IsElemAbelian 7 (Subgroup.zpowers e) := RankFourTheoremC.crossRank_isElemAbelian_of_le hEel (Subgroup.zpowers_le.2 he)
   have hAc : Nat.card (Subgroup.zpowers e) ≤ 7 ^ 1 := by
     rw [Nat.card_zpowers, pow_one]
     exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one (hEel.2 e he))
@@ -781,7 +761,7 @@ theorem comps_of_quasisimple_centralizer {p : ℕ} (hp : p.Prime) {k : Q} {T : T
       GLAPComponent p (Subgroup.centralizer ({k} : Set Q)) I' → I = I') := by
   set C := Subgroup.centralizer ({k} : Set Q) with hC
   have hq' : CFSG.Open.IsQuasisimple ↥C :=
-    CFSG.HardMathSupport.Timmesfeld.Proving.isQuasisimple_of_mulEquiv' e.symm hq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm hq
   have ec : ↥(Subgroup.center ↥C) ≃* ↥(Subgroup.center T) :=
     ((Subgroup.center ↥C).equivMapOfInjective e.toMonoidHom e.injective).trans
       (MulEquiv.subgroupCongr (Subgroup.map_center_eq e))
@@ -826,7 +806,7 @@ theorem downClosed_PX₀
     (hKD : CFSG.LocalAnalysis.GLTheoremA.KDChevInner 3) : Inputs2711c.DownClosed 3 PX₀ := by
   intro T _ _ hs hnab hP α hα I hI
   obtain ⟨e⟩ := hP
-  have hC : IsChevSimple 3 T := isChevSimple_of_mulEquiv e.symm isChevSimple_three_X₀
+  have hC : IsChevSimple 3 T := I141F.isChevSimple_congr' e.symm isChevSimple_three_X₀
   obtain ⟨f⟩ := Inputs2711c.pSimple_equiv_of_terminal Nat.prime_three hKD hnab hC
     (Inputs2711c.mem_inner_of_X₀ hnab e) α hα I hI
   exact ⟨f.trans e⟩
@@ -836,23 +816,6 @@ theorem suz_five_le_pRank :
   refine CFSG.SectionRank.le_pRank (p := 3) (by norm_num) le_top (E := Tg) Tg_elemAbelian ?_
   rw [card_Tg]
   norm_num
-
-theorem suz_card_centralizer_y :
-    Nat.card (Subgroup.centralizer ({(⟨yPerm, yPerm_mem⟩ : ↥suzM)} : Set ↥suzM)) = 3240 := by
-  obtain ⟨hC, hCcard⟩ := Cy_eq
-  have h1 : Nat.card ↥(Subgroup.centralizer ({yPerm} : Set (Equiv.Perm (Fin 1782))) ⊓ suzM) = 3240 :=
-    hC ▸ hCcard
-  rw [← Subgroup.card_map_of_injective suzM.subtype_injective, map_centralizer_subtype']
-  exact h1
-
-theorem suz_constrained_XB :
-    CFSG.HardMathSupport.Timmesfeld.SporadicBalance.PConstrainedShape 3
-      (Subgroup.centralizer ({(⟨fuseXB, fuseXB_mem⟩ : ↥suzM)} : Set ↥suzM)) := by
-  refine pConstrainedShape_of_map_injective suzM.subtype suzM.subtype_injective ?_
-  rw [map_centralizer_subtype']
-  obtain ⟨hcard, -, hle, hnorm, hcent⟩ := TabSuzB.caseB_spec
-  exact pConstrainedShape_of_normal_pgroup hle (normal_subgroupOf_of_conj hnorm)
-    (IsPGroup.of_card (n := 6) (by rw [hcard]; norm_num)) hcent
 
 theorem suzM_census_five
     {x : ↥suzM} (hx1 : x ≠ 1)
@@ -907,7 +870,7 @@ theorem suzM_census_five
       norm_num
     obtain ⟨h1, h2⟩ := comps_of_quasisimple_centralizer Nat.prime_three (e2.trans e1) hq hZ3 h3
     exact ⟨fun I hI => let ⟨f⟩ := h1 I hI; ⟨f.trans eT⟩, h2⟩
-  · have hcon' := pConstrainedShape_map (MulAut.conj (⟨k, hk⟩ : ↥suzM)) suz_constrained_XB
+  · have hcon' := pConstrainedShape_map (MulAut.conj (⟨k, hk⟩ : ↥suzM)) CFSG.HardMathSupport.Dickson.I271.KDLevelSuz.pConstrained_xB
     rw [← key ⟨fuseXB, fuseXB_mem⟩ rfl (Subtype.ext (by simpa using fuseXB_pow))] at hcon'
     exact ⟨fun I hI => (no_glaPComponent_of_pConstrainedShape Nat.prime_three hcon' hI).elim,
       fun I _ hI _ => (no_glaPComponent_of_pConstrainedShape Nat.prime_three hcon' hI).elim⟩
@@ -947,10 +910,10 @@ theorem sporPairCase_Suz_three_of_not_dvd (h183 : Input18_3_4)
   obtain ⟨e, he, heC⟩ := Inputs2711b.exists_not_mem_centralizer hp hEB hE2 hC1
   obtain ⟨hcG, hcU⟩ := census_barHom hp hB hmax hin hZL σ (Good := PX₀) isoInv_PX₀
     (fun x hx1 hx3 hdvd => suzM_census_full hx1 hx3 hdvd) ⟨e, hEB he⟩ heC
-  have hEel : IsElemAbelian 3 E := isElemAbelian_mono hB hEB
+  have hEel : IsElemAbelian 3 E := RankFourTheoremC.crossRank_isElemAbelian_of_le hB hEB
   obtain ⟨D, hDE, heD, hDc⟩ := exists_card_sq hp hEel hE2 he
-  have hDel : IsElemAbelian 3 D := isElemAbelian_mono hEel hDE
-  have hD2r : 2 ≤ CFSG.Open.pRank 3 D := (pRank_eq_two hp hDel hDc).ge
+  have hDel : IsElemAbelian 3 D := RankFourTheoremC.crossRank_isElemAbelian_of_le hEel hDE
+  have hD2r : 2 ≤ CFSG.Open.pRank 3 D := (UniquenessCase.UC22.pRank_eq_two_of_isElemAbelian hp hDel hDc).ge
   have hDC : ¬ D ≤ Subgroup.centralizer (L : Set _X) := fun h => heC (h heD)
   have hpS : 3 ∣ sporOrd .Suz := by simp only [sporOrd]; norm_num
   have h12 : ¬ sporOrd .Suz ∣ Nat.factorial 12 := fun h =>
@@ -1051,9 +1014,9 @@ theorem sporPairCase_Fi24_three_of_ne_bot (h183 : Input18_3_4)
     hEB hEC hEl he heC hz hz1'
   obtain ⟨hLL, ⟨ePL⟩⟩ := selfComp hp hOrd hpS hLq hname
   have hLK' : CFSG.Open.IsKGroup ↥L := CFSG.KCore.KGroupAllSimple.kGroupNonab hLK
-  have hEel : IsElemAbelian 3 E := isElemAbelian_mono hB hEB
+  have hEel : IsElemAbelian 3 E := RankFourTheoremC.crossRank_isElemAbelian_of_le hB hEB
   have hAel : IsElemAbelian 3 (Subgroup.zpowers e) :=
-    isElemAbelian_mono hEel (Subgroup.zpowers_le.2 he)
+    RankFourTheoremC.crossRank_isElemAbelian_of_le hEel (Subgroup.zpowers_le.2 he)
   have hAc : Nat.card (Subgroup.zpowers e) ≤ 3 ^ 1 := by
     rw [Nat.card_zpowers, pow_one]
     exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one (hEel.2 e he))
@@ -1101,7 +1064,7 @@ theorem false_of_terminal_comp (hp : p.Prime) (hp2 : p ≠ 2) (h183 : Input18_3_
     (hTL : T ≤ (L₁.subgroupOf L).map (QuotientGroup.mk' (Subgroup.center ↥L)))
     (hT : IsElemAbelian p T) {r : ℕ} (hTc : Nat.card T = p ^ r) (hr : 3 ≤ r) : False := by
   have : Fact p.Prime := ⟨hp⟩
-  have hEel : IsElemAbelian p E := isElemAbelian_mono hB hEB
+  have hEel : IsElemAbelian p E := RankFourTheoremC.crossRank_isElemAbelian_of_le hB hEB
   have hEN : E ≤ Subgroup.normalizer (L : Set X) := hEB.trans hBN
   obtain ⟨J, hJ⟩ := Inputs2711.exists_glaPComponent_of_ne_bot hlE
   have hPJ : P (PSimple p J) :=
@@ -1115,7 +1078,7 @@ theorem false_of_terminal_comp (hp : p.Prime) (hp2 : p ≠ 2) (h183 : Input18_3_
   rw [hcz] at hJlay
   have hJL₁ : J ≤ L₁ := hJlay.trans (sSup_le fun C hC => (hU C hC).le)
   have hcJ : Nat.card L₁ ≤ Nat.card J :=
-    (hcardP _ hPJ).trans (Nat.le_of_dvd Nat.card_pos (Inputs2711c.card_pSimple_dvd p J))
+    (hcardP _ hPJ).trans (Nat.le_of_dvd Nat.card_pos (S265C.card_pSimple_dvd p J))
   have hJeq : J = L₁ := Subgroup.eq_of_le_of_card_ge hJL₁ hcJ
   have hL₁E : L₁ ≤ Subgroup.centralizer (E : Set X) := hJeq ▸ (hJ.1.trans inf_le_right)
   have hinE : ∀ b ∈ E, ∃ k ∈ L, k⁻¹ * b ∈ Subgroup.centralizer (L : Set X) :=
@@ -1143,7 +1106,7 @@ theorem false_of_terminal_comp (hp : p.Prime) (hp2 : p ≠ 2) (h183 : Input18_3_
   have hEbel : IsElemAbelian p Ebar := isElemAbelian_range_barHom hEel hinE
   obtain ⟨hAel, hAc⟩ := Inputs2711c.card_prodHom_range hEbel hT hcommT hdisj
   set a := CFSG.Open.pRank p Ebar with ha
-  have hEa : Nat.card Ebar = p ^ a := Inputs27.card_eq_pow_pRank hp hEbel
+  have hEa : Nat.card Ebar = p ^ a := Claims1116.card_eq_pow_pRank' hp hEbel
   have hEcard : Nat.card Ebar * Nat.card ↥(B ⊓ Subgroup.centralizer (L : Set X)) = Nat.card E := by
     have h := card_range_barHom_mul hinE
     have hEq : E ⊓ Subgroup.centralizer (L : Set X) = B ⊓ Subgroup.centralizer (L : Set X) :=
@@ -1189,11 +1152,11 @@ theorem downClosed_PU42
   obtain ⟨e⟩ := hP
   have hC : IsChevSimple 3 T := isChevSimple_three_of_equiv_QP45 e
   have hcard : Nat.card (MulAut T) = 2 * Nat.card T := by
-    rw [CFSG.Sporadic.Co2Smith.card_mulAut_of_equiv e, Nat.card_congr e.toEquiv, card_QP45_eq]
+    rw [CFSG.Sporadic.Co2Smith.card_mulAut_of_equiv e, Nat.card_congr e.toEquiv, OddStandard.SmallF3.Omega.card_QP45]
   have hin : ∀ β : MulAut T, β ^ 3 = 1 →
       β ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner T := fun β hβ =>
     Inputs2711c.mem_inner_of_card
-      (CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnab)
+      (HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab)
       Nat.prime_three hcard (by decide) β hβ
   obtain ⟨f⟩ := Inputs2711c.pSimple_equiv_of_terminal Nat.prime_three hKD hnab hC hin α hα I hI
   exact ⟨f.trans e⟩
@@ -1242,7 +1205,7 @@ theorem co2_comp_XB (hXB : co2XB ∈ co2P) :
     have h := hLn _ (hgC g hg) _ (show (l : Equiv.Perm (Fin 2300)) ∈ Lsub from hl)
     show ((g * l * g⁻¹ : ↥co2P) : Equiv.Perm (Fin 2300)) ∈ Lsub
     simpa using h
-  have hLq : CFSG.Open.IsQuasisimple ↥L' := isQuasisimple_of_simple_nonab hnab
+  have hLq : CFSG.Open.IsQuasisimple ↥L' := UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hnab
   have hcentP : IsPGroup 3 ↥(C' ⊓ Subgroup.centralizer (L' : Set ↥co2P)) := by
     intro c
     refine ⟨1, ?_⟩
@@ -1296,10 +1259,10 @@ theorem co2_comps {x : ↥co2P} (hx1 : x ≠ 1) (hx3 : x ^ 3 = 1)
   · refine ⟨⟨k, hk⟩, fun I hI => ?_⟩
     rw [key ⟨co2XB, hXBm⟩ rfl (Subtype.ext (by simpa using hXB3))] at hI
     have hI' := glaPComponent_map_equiv Nat.prime_three (MulAut.conj (⟨k, hk⟩ : ↥co2P)).symm hI
-    rw [map_symm_map] at hI'
+    rw [map_symm_map_equiv] at hI'
     have hI'' := (co2_comp_XB hXBm).1 _ hI'
     rw [← hI'']
-    exact (map_symm_map (MulAut.conj (⟨k, hk⟩ : ↥co2P)).symm I).symm
+    exact (map_symm_map_equiv (MulAut.conj (⟨k, hk⟩ : ↥co2P)).symm I).symm
 
 theorem co2_conj_data (hXB : co2XB ∈ co2P) (g : ↥co2P) :
     PU42 (PSimple 3 ((Lsub.comap co2P.subtype).map (MulAut.conj g).toMonoidHom)) ∧
@@ -1317,9 +1280,9 @@ theorem co2_conj_data (hXB : co2XB ∈ co2P) (g : ↥co2P) :
   have hnab : ∃ a b : ↥K, a * b ≠ b * a := nonabelian_of_equiv_QP45 eK
   have hp3 : 3 ∣ Nat.card ↥K := three_dvd_card_of_equiv_QP45 eK
   have hcore : GLAPPrimeCore 3 ↥K = ⊥ := Inputs2711c.glaPPrimeCore_eq_bot_of_simple Nat.prime_three hp3
-  have hZK : Subgroup.center ↥K = ⊥ := center_eq_bot_of_simple_nonab hnab
+  have hZK : Subgroup.center ↥K = ⊥ := center_eq_bot_of_nonabelian hnab
   refine ⟨⟨(pSimpleEquivSelf K hcore hZK).trans eK⟩, ?_, ?_, ?_⟩
-  · rw [Nat.card_congr eK.toEquiv, card_QP45_eq]
+  · rw [Nat.card_congr eK.toEquiv, OddStandard.SmallF3.Omega.card_QP45]
   · intro z hz hcomm
     have hzc : (⟨z, hz⟩ : ↥K) ∈ Subgroup.center ↥K := by
       rw [Subgroup.mem_center_iff]
@@ -1350,7 +1313,7 @@ theorem sporPairCase_Co2_three (h183 : Input18_3_4)
   have hname' := hname
   obtain ⟨eS⟩ := hname'
   have hZ1 : Nat.card (Subgroup.center ↥L) = 1 := by
-    have h := CFSG.HardMathSupport.Dickson.I271.card_center_dvd_multiplier hSpM hLq .Co2 eS
+    have h := HardMathSupport.Solomon.Coordinator.card_center_dvd_mult hSpM hLq .Co2 eS
     have h1 : CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.sporadicMultiplierOrder .Co2 = 1 := by
       decide
     rw [h1] at h
@@ -1406,7 +1369,7 @@ theorem sporPairCase_Co2_three (h183 : Input18_3_4)
     exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hL₁L).toEquiv).symm
   have hcardP : ∀ (T : Type) [Group T] [Finite T], PU42 T → Nat.card L₁ ≤ Nat.card T := by
     intro T _ _ ⟨f⟩
-    rw [hcL₁, Nat.card_congr f.toEquiv, card_QP45_eq]
+    rw [hcL₁, Nat.card_congr f.toEquiv, OddStandard.SmallF3.Omega.card_QP45]
   have hZ₁ : ∀ y ∈ L₁bar, (∀ w ∈ L₁bar, y * w = w * y) → y = 1 := by
     intro y hy hcomm
     have hσy : σ y ∈ (Lsub.comap co2P.subtype).map (MulAut.conj g).toMonoidHom := by
@@ -1421,7 +1384,7 @@ theorem sporPairCase_Co2_three (h183 : Input18_3_4)
     rw [← map_mul, ← map_mul, hcomm w' hw']
   have hTL : T'.map σ.symm.toMonoidHom ≤ L₁bar := by
     have h3 := Subgroup.map_mono (f := σ.symm.toMonoidHom) hT'K
-    rw [← hK, map_symm_map] at h3
+    rw [← hK, map_symm_map_equiv] at h3
     exact h3
   have hTel : IsElemAbelian 3 (T'.map σ.symm.toMonoidHom) :=
     CFSG.SectionRank.isElemAbelian_map hT'el _
@@ -1484,7 +1447,7 @@ theorem comps_of_normal_quasisimple {G : Type} [Group G] {p : ℕ} (hp : p.Prime
   set J' : Subgroup ↥P := J.comap P.subtype with hJ'
   have eJ : ↥J' ≃* ↥J := Subgroup.subgroupOfEquivOfLe hJP
   have hq' : CFSG.Open.IsQuasisimple ↥J' :=
-    CFSG.HardMathSupport.Timmesfeld.Proving.isQuasisimple_of_mulEquiv' eJ.symm hq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eJ.symm hq
   have hp' : p ∣ Nat.card ↥J' := by rw [Nat.card_congr eJ.toEquiv]; exact hpJ
   have hmapC : C'.map P.subtype = Subgroup.centralizer ({(x : G)} : Set G) ⊓ P :=
     map_centralizer_subtype' P x
@@ -1660,10 +1623,10 @@ theorem Co1Dich.of_equiv {Q Q' : Type} [Group Q] [Finite Q] [Group Q'] [Finite Q
     rw [← h1, hto']
   have hmap : (Subgroup.centralizer ({t} : Set Q)).map e.toMonoidHom =
       Subgroup.centralizer ({t'} : Set Q') := by
-    rw [CFSG.HardMathSupport.Dickson.I271.map_centralizer_singleton e t, het]
+    rw [lmap_centralizer e t, het]
   have hmap' : (Subgroup.centralizer ({t'} : Set Q')).map e.symm.toMonoidHom =
       Subgroup.centralizer ({t} : Set Q) := by
-    rw [← hmap, map_symm_map]
+    rw [← hmap, map_symm_map_equiv]
   have h6 : 3 ^ 6 ∣ Nat.card (Subgroup.centralizer ({t} : Set Q)) := by
     rw [← hmap, Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective] at h6'
     exact h6'
@@ -1694,7 +1657,7 @@ end Co1Dich
 
 section PairCo1
 
-open CFSG.Sporadic.Co1Schreier (GA GL24 MRep finite_GA)
+open CFSG.Sporadic.Co1Schreier (GA GL24 MRep)
 open CFSG.Sporadic.Co1Block (co1MatEquiv)
 open CFSG.LieType.Multipliers.U43 (X₀)
 open CFSG.HardMathSupport.Solomon.UniquenessMaximal (Input18_3_4)
@@ -1719,28 +1682,28 @@ theorem gaAct_zero (g : ↥GA) : gaAct g 0 = 0 := by
 
 theorem co1_six_le_pRank :
     6 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup ↥GA) := by
-  have : Finite ↥GA := finite_GA
+  have : Finite ↥GA := HardMathSupport.Foote.E27.Co1S0.finite_GA
   have hTc : Nat.card CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.eSplit.T = 3 ^ 6 := by
     rw [CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.SplitData.T, MonoidHom.range_eq_map,
       Subgroup.card_map_of_injective
         CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.eSplit.φ_injective,
-      Subgroup.card_top, CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3T.card_vec,
+      Subgroup.card_top, ggKGTr_card_multiplicative,
       CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.aGA_length]
   exact CFSG.SectionRank.le_pRank (p := 3) (by norm_num) le_top
     CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.eSplit.T_elemAbelian hTc
 
 
 theorem co1Dich_GA : Co1Dich ↥GA gaAct := by
-  have : Finite ↥GA := finite_GA
+  have : Finite ↥GA := HardMathSupport.Foote.E27.Co1S0.finite_GA
   intro t hto h6 hI
   obtain ⟨g, x', hy, hcases⟩ := CFSG.HardMathSupport.Dickson.I271.TabCo1.tabCo1_census_three t hto
   have hC : Subgroup.centralizer ({t} : Set ↥GA) =
       (Subgroup.centralizer ({x'} : Set ↥GA)).map (MulAut.conj g).toMonoidHom := by
     rw [hy]
-    exact centralizer_conj_eq' g x'
+    exact centralizer_conj_eq g x'
   have hC' : (Subgroup.centralizer ({t} : Set ↥GA)).map (MulAut.conj g).symm.toMonoidHom =
       Subgroup.centralizer ({x'} : Set ↥GA) := by
-    rw [hC, map_symm_map]
+    rw [hC, map_symm_map_equiv]
   have hcard : Nat.card (Subgroup.centralizer ({t} : Set ↥GA)) =
       Nat.card (Subgroup.centralizer ({x'} : Set ↥GA)) := by
     rw [hC, Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective]
@@ -1785,9 +1748,9 @@ theorem co1Dich_GA : Co1Dich ↥GA gaAct := by
       rintro _ ⟨j, ⟨hj1, hj7⟩, rfl⟩
       exact ⟨Subgroup.mem_centralizer_singleton_iff.2 (hxy j hj1 (by omega)).symm,
         CFSG.HardMathSupport.Dickson.I271.TabCo1.mooreM_mem j⟩
-    obtain ⟨-, -, hcardA⟩ := CFSG.HardMathSupport.Dickson.I271.alt9_subgroup_data e
+    obtain ⟨-, -, hcardA⟩ := Fi24FiveRows.alt9_data e
     have hle := CFSG.HardMathSupport.Dickson.I271.TabCo1ThreeDRoot.card_cent_threeD_root_le x' h
-    have heq := CFSG.HardMathSupport.Dickson.I271.TabCo1.card_centralizer_GA_eq_inf GA x'
+    have heq := card_centralizer_sub GA x'
     have hdvd : 181440 ∣ Nat.card (Subgroup.centralizer ({x'} : Set ↥GA)) := by
       rw [heq, ← hcardA]
       exact Subgroup.card_dvd_of_le hAC
@@ -1853,14 +1816,14 @@ theorem co1VAct_fpf_conj {g x : CFSG.Blueprint.NativeSporadic.Carrier .Co1}
 
 theorem co1Dich_carrier :
     Co1Dich (CFSG.Blueprint.NativeSporadic.Carrier .Co1) co1VAct := by
-  have : Finite ↥GA := finite_GA
+  have : Finite ↥GA := HardMathSupport.Foote.E27.Co1S0.finite_GA
   exact @Co1Dich.of_equiv ↥GA (CFSG.Blueprint.NativeSporadic.Carrier .Co1) (Subgroup.toGroup GA)
-    finite_GA _ _ co1GAEquiv gaAct co1VAct
+    HardMathSupport.Foote.E27.Co1S0.finite_GA _ _ co1GAEquiv gaAct co1VAct
     (fun g v => by unfold co1VAct; rw [MulEquiv.symm_apply_apply]) co1Dich_GA
 
 theorem co1_six_le_pRank_carrier :
     6 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (CFSG.Blueprint.NativeSporadic.Carrier .Co1)) := by
-  have : Finite ↥GA := finite_GA
+  have : Finite ↥GA := HardMathSupport.Foote.E27.Co1S0.finite_GA
   have h2 : CFSG.Open.pRank 3 (⊤ : Subgroup ↥GA) =
       CFSG.Open.pRank 3 (⊤ : Subgroup (CFSG.Blueprint.NativeSporadic.Carrier .Co1)) :=
     CFSG.SectionRank.pRank_top_eq_of_mulEquiv (p := 3) (by norm_num) co1GAEquiv
@@ -1877,7 +1840,7 @@ theorem sporPairCase_Co1_three (h183 : Input18_3_4)
     _ hle
   exfalso
   have : Finite (CFSG.Blueprint.NativeSporadic.Carrier .Co1) :=
-    CFSG.Sporadic.finite_carrier_of_ne_M .Co1 (by decide)
+    Sporadic.Catalog.finite_carrier_of_ne_M .Co1 (by decide)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hZL : ¬ 3 ∣ Nat.card (Subgroup.center ↥L) := not_dvd_card_center hSpM hLq hname (by decide)
   have hname' := hname
@@ -1902,7 +1865,7 @@ theorem sporPairCase_Co1_three (h183 : Input18_3_4)
       hfC ((barHom_eq_one_iff hin ⟨f, hEB hf⟩).1 (σ.injective (h.trans (map_one σ).symm)))
     have ht3 : σ t ^ 3 = 1 := by
       rw [← map_pow, (isElemAbelian_range_barHom hB hin).2 _ ⟨⟨f, hEB hf⟩, rfl⟩, map_one]
-    have hmapt := CFSG.HardMathSupport.Dickson.I271.map_centralizer_singleton σ t
+    have hmapt := lmap_centralizer σ t
     have h6 : 3 ^ 6 ∣ Nat.card (Subgroup.centralizer ({σ t} : Set (CFSG.Blueprint.NativeSporadic.Carrier .Co1))) := by
       rw [← hmapt, Subgroup.card_map_of_injective (f := σ.toMonoidHom) σ.injective]
       exact (Nat.pow_dvd_pow 3 hrk).trans
@@ -1928,10 +1891,10 @@ theorem sporPairCase_Co1_three (h183 : Input18_3_4)
   ·
     obtain ⟨e, he, heC, hcen⟩ := hA
     obtain ⟨hcG, hcU⟩ := census_barHom_at hp hin σ isoInv_PX₀ ⟨e, hEB he⟩ hcen
-    have hEel : IsElemAbelian 3 E := isElemAbelian_mono hB hEB
+    have hEel : IsElemAbelian 3 E := RankFourTheoremC.crossRank_isElemAbelian_of_le hB hEB
     obtain ⟨D, hDE, heD, hDc⟩ := exists_card_sq hp hEel hE2 he
-    have hDel : IsElemAbelian 3 D := isElemAbelian_mono hEel hDE
-    have hD2r : 2 ≤ CFSG.Open.pRank 3 D := (pRank_eq_two hp hDel hDc).ge
+    have hDel : IsElemAbelian 3 D := RankFourTheoremC.crossRank_isElemAbelian_of_le hEel hDE
+    have hD2r : 2 ≤ CFSG.Open.pRank 3 D := (UniquenessCase.UC22.pRank_eq_two_of_isElemAbelian hp hDel hDc).ge
     have hDC : ¬ D ≤ Subgroup.centralizer (L : Set X) := fun h => heC (h heD)
     have hpS : 3 ∣ sporOrd .Co1 := by simp only [sporOrd, CFSG.Open.orderCo1]; norm_num
     have h12 : ¬ sporOrd .Co1 ∣ Nat.factorial 12 := fun h =>
@@ -1957,7 +1920,7 @@ theorem sporPairCase_Co1_three (h183 : Input18_3_4)
       fun b hb => hin b (hEB hb)
     have hbar : ∀ f : ↥E, barHom hinE f = barHom hin ⟨f, hEB f.2⟩ := fun f =>
       mk_eq_of_inner (kOf_spec hinE f) (kOf_spec hin ⟨f, hEB f.2⟩)
-    have hEel : IsElemAbelian 3 E := isElemAbelian_mono hB hEB
+    have hEel : IsElemAbelian 3 E := RankFourTheoremC.crossRank_isElemAbelian_of_le hB hEB
     set R := (barHom hinE).range with hR
     have hRel : IsElemAbelian 3 R := isElemAbelian_range_barHom hEel hinE
     have hRc : 9 < Nat.card R := by
@@ -2079,7 +2042,7 @@ theorem comps_of_simple_pindex {Q : Type} [Group Q] [Finite Q] {p : ℕ} (hp : p
     have : Fact p.Prime := ⟨hp⟩
     exact IsPGroup.of_card (n := k) hidx
   have := hs
-  have hZL : Subgroup.center ↥L = ⊥ := center_eq_bot_of_simple_nonab hnab
+  have hZL : Subgroup.center ↥L = ⊥ := center_eq_bot_of_nonabelian hnab
   have hZ : Subgroup.center ↥(E.map C.subtype) = ⊥ := by
     rw [hEmap]
     exact hZL
@@ -2090,7 +2053,7 @@ theorem comps_of_simple_pindex {Q : Type} [Group Q] [Finite Q] {p : ℕ} (hp : p
     have hl' : (⟨l, hLC hl⟩ : ↥C) ∈ E := hl
     have h2 := hEn.conj_mem _ hl' ⟨g, hg⟩
     exact h2
-  have hLq : CFSG.Open.IsQuasisimple ↥L := isQuasisimple_of_simple_nonab hnab
+  have hLq : CFSG.Open.IsQuasisimple ↥L := UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hnab
   have hcore : GLAPPrimeCore p ↥C = ⊥ :=
     glaPPrimeCore_eq_bot_of_normal_quasisimple hp hLC hLn hLq hpL hcent
   exact ⟨glaPComponent_of_normal_quasisimple hLC hLn hLq hcore,
@@ -2116,7 +2079,7 @@ theorem exists_mem_B0_of_card_center (hp : p.Prime) {L B : Subgroup X} (hB : IsE
     exact hp.one_lt.ne' hord.symm
   have hzp : z ^ p = 1 := hord ▸ pow_orderOf_eq_one z
   have hzL : z ∈ L := (z₀ : ↥L).2
-  have hzC : z ∈ Subgroup.centralizer (L : Set X) := mem_centralizer_of_mem_center z₀.2
+  have hzC : z ∈ Subgroup.centralizer (L : Set X) := coe_mem_centralizer_of_mem_center z₀.2
   have hconj : ∀ b ∈ B, ∃ n : ℤ, b * z * b⁻¹ = z ^ n := by
     intro b hb
     have hwL : b * z * b⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.1 (hBN hb) z).1 hzL
@@ -2219,15 +2182,15 @@ theorem exists_comp_of_unique (hp : p.Prime) (h183 : Input18_3_4)
     ∃ C : Subgroup G, GLAPComponent p (L ⊓ Subgroup.centralizer ({e} : Set G)) C ∧ J ≤ C ∧
       E ≤ Subgroup.normalizer (C : Set G) ∧
       GLAPComponent p (C ⊓ Subgroup.centralizer (E : Set G)) J := by
-  have hEpg : IsPGroup p E := isPGroup_of_isElemAbelian hE
+  have hEpg : IsPGroup p E := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE
   set H : Subgroup G := L ⊔ E with hH
   have hHN : H ≤ Subgroup.normalizer (L : Set G) := sup_le Subgroup.le_normalizer hEN
-  have hHK : CFSG.Open.IsKGroup ↥H := chevTools_isKGroup_sup hp hLK hEN hEpg
+  have hHK : CFSG.Open.IsKGroup ↥H := GLTheoremA.chevTools_isKGroup_sup_of_prime hp hLK hEN hEpg
   set X₁ : Subgroup G := H ⊓ Subgroup.centralizer ({e} : Set G) with hX₁
   have hX₁K : CFSG.Open.IsKGroup ↥X₁ := CFSG.Open.IsKGroup.of_le hHK inf_le_left
   have heE : ({e} : Set G) ⊆ E := Set.singleton_subset_iff.2 he
   have hEX₁ : E ≤ X₁ := le_inf le_sup_right
-    (Inputs2711c.le_centralizer_of_elem hE (Subgroup.zpowers_le.2 he) |>.trans
+    (le_centralizer_of_comm' hE (Subgroup.zpowers_le.2 he) |>.trans
       (Subgroup.centralizer_le (by
         rw [Set.singleton_subset_iff]
         exact Subgroup.mem_zpowers e)))
@@ -2248,7 +2211,7 @@ theorem exists_comp_of_unique (hp : p.Prime) (h183 : Input18_3_4)
   obtain ⟨𝒞, hcomp, hsup, hinv', -⟩ := h183 G X₁ hX₁K p hp E hEX₁ hE J hJ'
   have hcompL : ∀ C ∈ 𝒞, GLAPComponent p (L ⊓ Subgroup.centralizer ({e} : Set G)) C := by
     intro C hC
-    have hCL : C ≤ L := chevTools_perfect_le_of_sup hp hEN hEpg ((hcomp C hC).1.trans inf_le_left)
+    have hCL : C ≤ L := GLTheoremA.chevTools_perfect_le_of_sup_of_prime hp hEN hEpg ((hcomp C hC).1.trans inf_le_left)
       (glaPComponent_perfect (hcomp C hC))
     exact glaPComponent_of_le hp (hcomp C hC) (le_inf hCL ((hcomp C hC).1.trans inf_le_right))
       (inf_le_inf_right _ le_sup_left)
@@ -2285,7 +2248,7 @@ theorem glaPLayer_inf_centralizer_eq_bot {Q : Type} [Group Q] [Finite Q]
     rw [hα, ← map_pow]
     have : (⟨κ, hκK⟩ : ↥K) ^ 3 = 1 := Subtype.ext (by simpa using hκ3)
     rw [this, map_one]
-  have hZ : Subgroup.center ↥K = ⊥ := center_eq_bot_of_simple_nonab hnab
+  have hZ : Subgroup.center ↥K = ⊥ := center_eq_bot_of_nonabelian hnab
   have hα1 : α ≠ 1 := by
     intro h
     apply hκ1
@@ -2328,20 +2291,20 @@ theorem FiAt.of_equiv {Q Q' : Type} [Group Q] [Finite Q] [Group Q'] [Finite Q'] 
   obtain ⟨K, hKC, hU, hs, hnab, hchev, hcard⟩ := h
   have hmap : (Subgroup.centralizer ({t} : Set Q)).map e.toMonoidHom =
       Subgroup.centralizer ({e t} : Set Q') :=
-    CFSG.HardMathSupport.Dickson.I271.map_centralizer_singleton e t
+    lmap_centralizer e t
   have hmap' : (Subgroup.centralizer ({e t} : Set Q')).map e.symm.toMonoidHom =
       Subgroup.centralizer ({t} : Set Q) := by
-    rw [← hmap, map_symm_map]
+    rw [← hmap, map_symm_map_equiv]
   let eK : ↥K ≃* ↥(K.map e.toMonoidHom) := e.subgroupMap K
   refine ⟨K.map e.toMonoidHom, ?_, ?_, eK.isSimpleGroup_congr.1 hs, ?_,
-    CFSG.HardMathSupport.Dickson.I271.isChevSimple_of_mulEquiv eK hchev, ?_⟩
+    I141F.isChevSimple_congr' eK hchev, ?_⟩
   · rw [← hmap]
     exact Subgroup.map_mono hKC
   · intro I hI
     have h1 := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv Nat.prime_three e.symm hI
     rw [hmap'] at h1
     rw [← hU _ h1]
-    exact (map_symm_map e.symm I).symm
+    exact (map_symm_map_equiv e.symm I).symm
   · obtain ⟨a, b, hab⟩ := hnab
     exact ⟨eK a, eK b, fun h => hab (eK.injective (by rw [map_mul, map_mul]; exact h))⟩
   · rw [← hmap, Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective,
@@ -2358,7 +2321,7 @@ theorem FiDich.of_equiv {Q Q' : Type} [Group Q] [Finite Q] [Group Q'] [Finite Q'
     rw [← h1, hto']
   have hmap' : (Subgroup.centralizer ({t'} : Set Q')).map e.symm.toMonoidHom =
       Subgroup.centralizer ({t} : Set Q) := by
-    rw [CFSG.HardMathSupport.Dickson.I271.map_centralizer_singleton e.symm t']
+    rw [lmap_centralizer e.symm t']
   have hI : ∃ I : Subgroup Q, GLAPComponent 3 (Subgroup.centralizer ({t} : Set Q)) I := by
     obtain ⟨I', hI'⟩ := hI'
     have h1 := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv Nat.prime_three e.symm hI'
@@ -2426,7 +2389,7 @@ theorem fiAt_xJ : FiAt ↥J xJ := by
 theorem fiDich_J : FiDich ↥J := by
   have : Finite ↥J := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Fi24.card_J]; norm_num)
   intro t hto hI
-  obtain ⟨i, hconj⟩ := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24Sylow.fi24ThreeClasses_holds t hto
+  obtain ⟨i, hconj⟩ := Certificates.certificate13693 t hto
   obtain ⟨c, hc⟩ := isConj_iff.1 hconj
   have ht : (MulAut.conj c⁻¹) (fi24Rep3 i) = t := by
     rw [← hc, MulAut.conj_apply]
@@ -2434,7 +2397,7 @@ theorem fiDich_J : FiDich ↥J := by
   have hconstr : CFSG.HardMathSupport.Timmesfeld.SporadicBalance.PConstrainedShape 3
       (Subgroup.centralizer ({fi24Rep3 i} : Set ↥J)) → False := fun h => by
     obtain ⟨I, hI⟩ := hI
-    have hmap := CFSG.HardMathSupport.Dickson.I271.map_centralizer_singleton (MulAut.conj c⁻¹)
+    have hmap := lmap_centralizer (MulAut.conj c⁻¹)
       (fi24Rep3 i)
     rw [ht] at hmap
     have hc' := CFSG.HardMathSupport.Dickson.I271.pConstrainedShape_map (MulAut.conj c⁻¹) h
@@ -2506,11 +2469,11 @@ theorem sporPairCase_Fi24_three_of_bot (h183 : Input18_3_4)
   intro X _ _ hp hp2 L B hB0 hLK hLq hB hBN hmax _ _ _ _ _ hname hin _ _ _ _ E hEB _ hEi _ _ hLE hle
   exfalso
   have : Finite (NativeSporadic.Carrier .Fi24Prime) :=
-    CFSG.Sporadic.finite_carrier_of_ne_M .Fi24Prime (by decide)
+    Sporadic.Catalog.finite_carrier_of_ne_M .Fi24Prime (by decide)
   obtain ⟨eS⟩ := hname
   obtain ⟨bF⟩ := hBr .Fi24Prime
   have hZdvd : Nat.card (Subgroup.center ↥L) ∣ 3 :=
-    card_center_dvd_multiplier hSpM hLq .Fi24Prime eS
+    HardMathSupport.Solomon.Coordinator.card_center_dvd_mult hSpM hLq .Fi24Prime eS
   have hZ1 : Nat.card (Subgroup.center ↥L) = 1 := by
     rcases (Nat.dvd_prime Nat.prime_three).1 hZdvd with h | h
     · exact h
@@ -2538,7 +2501,7 @@ theorem sporPairCase_Fi24_three_of_bot (h183 : Input18_3_4)
   have hCu : ∀ u : ↥E, (L ⊓ Subgroup.centralizer ({(u : X)} : Set X)).subgroupOf L =
       Subgroup.centralizer ({φ u} : Set ↥L) := fun u => by
     rw [Inputs2711b.inf_centralizer_eq_of_inner (hφc u), subgroupOf_inf_centralizer_eq (φ u).2,
-      Inputs1415.fixSubgroup_conj]
+      GLTheoremA.u42_fix_conj]
   set R : Subgroup ↥L := φ.range with hR
   have hCE : (L ⊓ Subgroup.centralizer (E : Set X)).subgroupOf L =
       Subgroup.centralizer (R : Set ↥L) := by
@@ -2564,7 +2527,7 @@ theorem sporPairCase_Fi24_three_of_bot (h183 : Input18_3_4)
         exact ((Subgroup.mem_centralizer_iff.1 hy) _ ⟨⟨u, hu⟩, rfl⟩).symm
       rw [← hCu ⟨u, hu⟩, Subgroup.mem_subgroupOf] at h1
       exact (Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 h1).2).symm
-  have hEel : IsElemAbelian 3 E := isElemAbelian_mono hB hEB
+  have hEel : IsElemAbelian 3 E := RankFourTheoremC.crossRank_isElemAbelian_of_le hB hEB
   have hRel : IsElemAbelian 3 R := by
     refine ⟨⟨⟨fun x y => ?_⟩⟩, fun t ht => ?_⟩
     · obtain ⟨a, ha⟩ := x.2
@@ -2573,7 +2536,7 @@ theorem sporPairCase_Fi24_three_of_bot (h183 : Input18_3_4)
       change (x : ↥L) * y = y * x
       rw [← ha, ← hb, ← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext (isElemAbelian_commute hEel a.2 b.2)
+      exact Subtype.ext (RankThreeUC.S15.tiPair_comm hEel a.2 b.2)
     · obtain ⟨a, rfl⟩ := ht
       rw [← map_pow]
       have : a ^ 3 = 1 := Subtype.ext (by simpa using hEel.2 a a.2)
@@ -2644,7 +2607,7 @@ theorem sporPairCase_Fi24_three_of_bot (h183 : Input18_3_4)
   have hRC0 : R ≤ Subgroup.centralizer ({φ u₀} : Set ↥L) := by
     intro r hr
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact isElemAbelian_commute hRel hr ⟨u₀, rfl⟩
+    exact RankThreeUC.S15.tiPair_comm hRel hr ⟨u₀, rfl⟩
   have hidx : K.relIndex (Subgroup.centralizer ({φ u₀} : Set ↥L)) = 9 := by
     have h1 := Subgroup.relIndex_mul_card K (Subgroup.centralizer ({φ u₀} : Set ↥L))
     rw [inf_eq_left.2 hKC, hcard] at h1
@@ -2725,8 +2688,8 @@ theorem pow_pRank_le_mul_card_range (hp : p.Prime) {L B : Subgroup X} (hB : IsEl
       apply Subtype.ext
       change (x : X) * y = y * x
       rw [← hu, ← hv, hf, Inputs2711c.prodHom_apply, Inputs2711c.prodHom_apply]
-      have h1 := Inputs27.elem_mul_comm hA u.1.2 v.1.2
-      have h2 := Inputs27.elem_mul_comm hB₀el u.2.2 v.2.2
+      have h1 := RankThreeUC.S15.tiPair_comm hA u.1.2 v.1.2
+      have h2 := RankThreeUC.S15.tiPair_comm hB₀el u.2.2 v.2.2
       have h3 := hAC _ u.1.2 _ v.2.2
       have h4 := hAC _ v.1.2 _ u.2.2
       calc (u.1 : X) * u.2 * (v.1 * v.2) = (u.1 * v.1) * (u.2 * v.2) := by
@@ -2747,11 +2710,11 @@ theorem pow_pRank_le_mul_card_range (hp : p.Prime) {L B : Subgroup X} (hB : IsEl
     have hIL : A ⊓ B₀ ≤ L := inf_le_left.trans hAL
     have hIZ : (A ⊓ B₀).subgroupOf L ≤ Subgroup.center ↥L := by
       intro y hy
-      exact mem_center_of_mem_centralizer (Subgroup.mem_inf.1 (Subgroup.mem_inf.1 hy).2).2
+      exact mem_center_of_mem_centralizer_twistedA (Subgroup.mem_inf.1 (Subgroup.mem_inf.1 hy).2).2
     have hdvd : Nat.card ↥(A ⊓ B₀) ∣ Nat.card (Subgroup.center ↥L) := by
       have h1 := Subgroup.card_dvd_of_le hIZ
       rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hIL).toEquiv] at h1
-    have hpg : IsPGroup p ↥(A ⊓ B₀) := isPGroup_of_isElemAbelian (isElemAbelian_mono hA inf_le_left)
+    have hpg : IsPGroup p ↥(A ⊓ B₀) := RankThreeTheoremC.isPGroup_of_openIsElemAbelian (RankFourTheoremC.crossRank_isElemAbelian_of_le hA inf_le_left)
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := p)).1 hpg
     rw [hk] at hdvd ⊢
     have hk2 : k < 2 := by
@@ -2816,7 +2779,7 @@ theorem sporPairCase_Suz_three_of_dvd (h183 : Input18_3_4)
   let σ₀ : (↥L ⧸ Subgroup.center ↥L) ≃* NativeSporadic.Carrier .Suz := eS.trans bS.symm
   let σ : (↥L ⧸ Subgroup.center ↥L) ≃* ↥suzM :=
     (eS.trans bS.symm).trans (suzEquivM : NativeSporadic.Suz ≃* ↥suzM)
-  have hZ6 : Nat.card (Subgroup.center ↥L) ∣ 6 := card_center_dvd_multiplier hSpM hLq .Suz eS
+  have hZ6 : Nat.card (Subgroup.center ↥L) ∣ 6 := HardMathSupport.Solomon.Coordinator.card_center_dvd_mult hSpM hLq .Suz eS
   obtain ⟨D₀, hn, hA, hF⟩ := CFSG.HardMathSupport.Timmesfeld.SporadicRank.exists_spec_Suz
   have hrk : 6 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup ↥L) := by
     have := CFSG.HardMathSupport.Timmesfeld.SporadicRank.lower_of_cover hLq σ₀ hZ6 hZ3 D₀ hA hF
@@ -2828,7 +2791,7 @@ theorem sporPairCase_Suz_three_of_dvd (h183 : Input18_3_4)
   have hRel : IsElemAbelian 3 (barHom hin).range := isElemAbelian_range_barHom hB hin
   have hR5 : 3 ^ 5 ∣ Nat.card (barHom hin).range := by
     have h3 : Nat.card (barHom hin).range = 3 ^ CFSG.Open.pRank 3 (barHom hin).range :=
-      Inputs27.card_eq_pow_pRank hp hRel
+      Claims1116.card_eq_pow_pRank' hp hRel
     have h4 : 3 ^ 6 ≤ 3 * 3 ^ CFSG.Open.pRank 3 (barHom hin).range :=
       (Nat.pow_le_pow_right (by norm_num) hrk).trans (h3 ▸ hR)
     have h5 : 5 ≤ CFSG.Open.pRank 3 (barHom hin).range := by
@@ -2843,16 +2806,16 @@ theorem sporPairCase_Suz_three_of_dvd (h183 : Input18_3_4)
     heC ((barHom_eq_one_iff hin ⟨e, hEB he⟩).1 (σ.injective (h.trans (map_one σ).symm)))
   have ht3 : σ t ^ 3 = 1 := by
     rw [← map_pow, hRel.2 _ ⟨⟨e, hEB he⟩, rfl⟩, map_one]
-  have hmapt := CFSG.HardMathSupport.Dickson.I271.map_centralizer_singleton σ t
+  have hmapt := lmap_centralizer σ t
   have h5 : 3 ^ 5 ∣ Nat.card (Subgroup.centralizer ({σ t} : Set ↥suzM)) := by
     rw [← hmapt, Subgroup.card_map_of_injective (f := σ.toMonoidHom) σ.injective]
     exact hR5.trans (Subgroup.card_dvd_of_le (range_barHom_le_centralizer hB hin ⟨e, hEB he⟩))
   obtain ⟨hcG, hcU⟩ := census_barHom_at hp hin σ isoInv_PX₀ ⟨e, hEB he⟩
     (suzM_census_five ht1 ht3 h5)
-  have hEel : IsElemAbelian 3 E := isElemAbelian_mono hB hEB
+  have hEel : IsElemAbelian 3 E := RankFourTheoremC.crossRank_isElemAbelian_of_le hB hEB
   obtain ⟨D, hDE, heD, hDc⟩ := exists_card_sq hp hEel hE2 he
-  have hDel : IsElemAbelian 3 D := isElemAbelian_mono hEel hDE
-  have hD2r : 2 ≤ CFSG.Open.pRank 3 D := (pRank_eq_two hp hDel hDc).ge
+  have hDel : IsElemAbelian 3 D := RankFourTheoremC.crossRank_isElemAbelian_of_le hEel hDE
+  have hD2r : 2 ≤ CFSG.Open.pRank 3 D := (UniquenessCase.UC22.pRank_eq_two_of_isElemAbelian hp hDel hDc).ge
   have hDC : ¬ D ≤ Subgroup.centralizer (L : Set _X) := fun h => heC (h heD)
   have hpS : 3 ∣ sporOrd .Suz := by simp only [sporOrd]; norm_num
   have h12 : ¬ sporOrd .Suz ∣ Nat.factorial 12 := fun h =>
@@ -2900,7 +2863,7 @@ theorem sporPairCase_J3_three_of_bot
   have h3 := hle _ hname
   have hRel : IsElemAbelian 3 (barHom hin).range := isElemAbelian_range_barHom hB hin
   have h1 := card_range_barHom_mul hin
-  rw [hB0, Subgroup.card_bot, mul_one, Inputs27.card_eq_pow_pRank hp hB] at h1
+  rw [hB0, Subgroup.card_bot, mul_one, Claims1116.card_eq_pow_pRank' hp hB] at h1
   have h4 := CFSG.SectionRank.le_pRank (p := 3) (by norm_num) le_top hRel h1
   omega
 

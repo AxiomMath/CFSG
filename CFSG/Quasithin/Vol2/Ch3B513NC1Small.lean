@@ -17,7 +17,7 @@ theorem hasGood_of_realizes_small (hW : ∀ w : W, w ^ 2 = 1) {G L : Subgroup (M
     (hne : G ≠ ⊥) (hJ : G = ffJ G) (hGL : G ≤ L) {M : FFModel} (hM : M.Faithful)
     {Z : Subgroup W} {π : M.Gam →* ↥L} (hr : M.RealizesVia L (commV L) Z π)
     (hcard : Nat.card (commV L) ≤ 2 ^ 7) : HasGood G := by
-  obtain ⟨D, hD⟩ := exists_isFFStarMin hne hJ
+  obtain ⟨D, hD⟩ := B56.exists_isFFStarMin hne hJ
   have hDL : D ≤ L := hD.1.1.trans hGL
   obtain ⟨d, hd, hd1⟩ : ∃ d ∈ D, d ≠ 1 := by
     by_contra h
@@ -44,10 +44,6 @@ section Wedge
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-
-theorem card_wedge4 : Nat.card (Multiplicative (⋀[ZMod 2]^2 (Fin 4 → ZMod 2))) = 2 ^ 6 := by
-  rw [Nat.card_congr (Multiplicative.toAdd.trans (Equiv.ofBijective _
-    (B5FinWedge.wedgeCoord4_bijective (K := ZMod 2)))), Nat.card_fun, Nat.card_fin, Nat.card_zmod]
 
 omit [Finite W] in
 theorem card_commV_of_wedge4 {L : Subgroup (MulAut W)} {U Z : Subgroup W}

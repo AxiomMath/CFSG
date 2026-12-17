@@ -57,19 +57,4 @@ theorem quotient_comap_center_equiv {E F : Type} [Group E] [Group F] (φ : E →
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hkerψ.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)⟩
 
-theorem exists_noncomm_of_perfect {S : Type} [Group S] [Nontrivial S] (hperf : commutator S = ⊤) :
-    ∃ a b : S, a * b ≠ b * a := by
-  by_contra h
-  have h' : ∀ a b : S, a * b = b * a := fun a b => by
-    by_contra hab
-    exact h ⟨a, b, hab⟩
-  have hbot : commutator S = ⊥ := by
-    rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro a _
-    rw [Subgroup.mem_centralizer_iff]
-    intro b _
-    exact (h' a b).symm
-  rw [hperf] at hbot
-  exact (top_ne_bot : (⊤ : Subgroup S) ≠ ⊥) hbot
-
 end CFSG.LocalAnalysis.GLTheoremA.H248

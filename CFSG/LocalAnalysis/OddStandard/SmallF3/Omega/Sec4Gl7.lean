@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Basic
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -50,21 +52,6 @@ theorem sec4_relIndex_centralizer_eq_card [Finite G] (H : Subgroup G) (x : G) :
       rw [ConjAct.toConjAct_smul]
   rw [Subgroup.relIndex, ← hstab, MulAction.index_stabilizer, horbit, Nat.card_coe_set_eq]
 
-private lemma conjNormal_congr_apply_coe {G : Type*} [Group G] {M A : Subgroup G}
-    [(A.subgroupOf M).Normal] (hAM : A ≤ M) (m : ↥M) (a : ↥A) :
-    (((MulAut.congr (Subgroup.subgroupOfEquivOfLe hAM))
-        (MulAut.conjNormal (H := A.subgroupOf M) m)) a : G) =
-      (m : G) * (a : G) * (m : G)⁻¹ := by
-  rw [MulAut.congr_apply]
-  change ((Subgroup.subgroupOfEquivOfLe hAM)
-    (MulAut.conjNormal (H := A.subgroupOf M) m
-      ((Subgroup.subgroupOfEquivOfLe hAM).symm a)) : G) = _
-  have hcoe : ∀ x : A.subgroupOf M,
-      ((Subgroup.subgroupOfEquivOfLe hAM x : ↥A) : G) = ((x : ↥M) : G) := fun x => rfl
-  rw [hcoe]
-  rw [MulAut.conjNormal_apply]
-  rfl
-
 theorem sec4_relIndex_centralizer_dvd_gl7 [Finite G] {A : Subgroup G}
     (hA : CFSG.Open.IsElemAbelian 2 A) (hcard : Nat.card A = 2 ^ 7) :
     (normalizer (A : Set G) ⊓ centralizer (A : Set G)).relIndex (normalizer (A : Set G)) ∣
@@ -76,7 +63,7 @@ theorem sec4_relIndex_centralizer_dvd_gl7 [Finite G] {A : Subgroup G}
   have : Finite ↥A := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have hcomm : ∀ a b : ↥A, a * b = b * a := fun a b => hA.1.is_comm.comm a b
   have hpow : ∀ a : ↥A, a ^ 2 = 1 := fun a => Subtype.ext (hA.2 (a : G) a.2)
-  obtain ⟨eA⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (W := ↥A) (p := 2)
+  obtain ⟨eA⟩ := nonempty_mulEquiv_of_elementary (W := ↥A) (p := 2)
     hcomm hpow hcard
   have hGL : Nat.card (MulAut ↥A) = Nat.card (Matrix.GeneralLinearGroup (Fin 7) (ZMod 2)) :=
     CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL eA

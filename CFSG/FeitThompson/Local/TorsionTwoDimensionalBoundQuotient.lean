@@ -10,6 +10,8 @@ import CFSG.FeitThompson.Local.ExponentPrimeRankTwoOrderCube
 import CFSG.FeitThompson.Local.NormalSubgroupCentralPrimeTorsion
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
 import CFSG.FeitThompson.Definitions.AlphaPrimesOfAFiniteGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG.FeitThompson
 
@@ -80,7 +82,7 @@ theorem pow_le_natCard_omega1_of_mem_elementaryAbelianRanks [Finite G]
     have h : (⟨x, hx⟩ : ↥E) ^ p = 1 :=
       f.injective (by rw [map_pow, pow_eq_one_pi_multiplicative_zmod, map_one])
     simpa using congrArg (Subgroup.subtype E) h)
-  calc p ^ d = Nat.card ↥E := by rw [Nat.card_congr f.toEquiv, card_pi_multiplicative_zmod]
+  calc p ^ d = Nat.card ↥E := by rw [Nat.card_congr f.toEquiv, StandardType.FrameBs.card_zmodFrame]
     _ ≤ Nat.card (omega1 p G) := Nat.le_of_dvd Nat.card_pos (Subgroup.card_dvd_of_le hle)
 
 theorem elementaryAbelianPRank_le_two_of_natCard_omega1_le [Finite G] (hp : p.Prime)
@@ -114,12 +116,6 @@ theorem comap_mk'_ne_top (N : Subgroup G) [N.Normal] {J : Subgroup (G ⧸ N)} (h
     J.comap (QuotientGroup.mk' N) ≠ ⊤ := fun h => hJ (by
   rw [← Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective N) J, h,
     Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective N)])
-
-private theorem normal_of_le_center' {R : Type*} [Group R] {Z : Subgroup R}
-    (h : Z ≤ Subgroup.center R) : Z.Normal where
-  conj_mem z hz g := by
-    rw [(Subgroup.mem_center_iff.1 (h hz)) g, mul_assoc, mul_inv_cancel, mul_one]
-    exact hz
 
 private theorem natCard_quotient_lt {R : Type*} [Group R] [Finite R] {Z : Subgroup R}
     [Z.Normal] (hZ : Z ≠ ⊥) : Nat.card (R ⧸ Z) < Nat.card R := by
@@ -158,7 +154,7 @@ private theorem card_eq_and_exponent_of_lt_card_omega1 {Q : Type*} [Group Q] [Fi
     have hexpH : ∀ x : ↥H, x ^ p = 1 := fun x =>
       f.injective (by rw [map_pow, pow_eq_one_pi_multiplicative_zmod, map_one])
     have hcardH : Nat.card ↥H = p ^ 3 := by
-      rw [Nat.card_congr f.toEquiv, card_pi_multiplicative_zmod]
+      rw [Nat.card_congr f.toEquiv, StandardType.FrameBs.card_zmodFrame]
     have hHtop : H = ⊤ := by
       by_contra hne
       have h := hJ H hne
@@ -246,7 +242,7 @@ private theorem quotient_aux (hp : p.Prime) (hp3 : 3 < p) (n : ℕ) :
       ·
         obtain ⟨Z, hZle, hZcard⟩ := exists_le_inf_center_natCard_eq N hp ha hNbot
         have hZN : Z ≤ N := hZle.trans inf_le_left
-        have hZcen : Z.Normal := normal_of_le_center' (hZle.trans inf_le_right)
+        have hZcen : Z.Normal := Subgroup.normal_of_le_center (hZle.trans inf_le_right)
         have := hZcen
         have hZbot : Z ≠ ⊥ := by
           intro h; rw [h, Subgroup.card_bot] at hZcard; exact hp.one_lt.ne hZcard

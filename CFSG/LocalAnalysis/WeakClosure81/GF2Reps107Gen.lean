@@ -26,27 +26,6 @@ private theorem w107_card_of_lieModel_u43 {S : Type} [Group S]
     (by norm_num) (by norm_num) h]
   decide
 
-private theorem w107_card_outer_u43 {S : Type} [Group S]
-    (h : LieModel S .PSU 4 3 1) :
-    Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer S) ∣ 2 ^ 3 := by
-  have hcl : StatedClassicalModel S .PSU 4 3 1 := h.statedClassicalModel (by decide)
-  have hcard :=
-    (CFSG.LocalAnalysis.ComponentInitial.unitary_model_outer_two_part_bound S 4 3 1 hcl).2.2.1
-  norm_num at hcard
-  rw [hcard]
-  norm_num
-
-private theorem w107_card_mulAut_dvd {S : Type} [Group S] [Finite S]
-    (hout : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer S) ∣ 2 ^ 3) :
-    Nat.card (MulAut S) ∣ Nat.card S * 2 ^ 3 := by
-  have hinner : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.inner S) ∣
-      Nat.card S := by
-    unfold CFSG.ComponentClassification.OuterAutomorphisms.inner
-    exact Subgroup.card_range_dvd _
-  rw [← Subgroup.card_mul_index
-    (CFSG.ComponentClassification.OuterAutomorphisms.inner S), Subgroup.index_eq_card]
-  exact mul_dvd_mul hinner hout
-
 private theorem w107_commSub_normalClosure_eq_top {W : Type} [CommGroup W] [Finite W]
     {Y L : Subgroup (MulAut W)} (hctx : Is135Context Y L)
     {t : MulAut W} (ht2 : orderOf t = 2) :
@@ -162,7 +141,7 @@ private theorem w107_card_dvd_of_ctx {W : Type} [CommGroup W] [Finite W]
         (CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom_injective ↥L)
     have h3 : Nat.card (MulAut (↥L ⧸ Subgroup.center ↥L)) ∣
         (2 ^ 7 * 3 ^ 6 * 5 * 7) * 2 ^ 3 := by
-      have hS := w107_card_mulAut_dvd (S := ↥L ⧸ Subgroup.center ↥L) (w107_card_outer_u43 hU)
+      have hS := UniquenessCase.PartTwo.s16k_card_mulAut_dvd (S := ↥L ⧸ Subgroup.center ↥L) (OddStandard.SmallF3.Omega.aor_card_outer_dvd_of_psu_four hU)
       rwa [w107_card_of_lieModel_u43 hU] at hS
     calc Nat.card ρ.range ∣ Nat.card (MulAut ↥L) := h1
       _ ∣ Nat.card (MulAut (↥L ⧸ Subgroup.center ↥L)) := h2

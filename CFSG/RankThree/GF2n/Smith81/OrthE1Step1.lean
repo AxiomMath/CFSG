@@ -20,7 +20,7 @@ theorem step1_of (h34 : Stroth34Statement) (hN : E1NaturalStatement)
   have hK1 : 1 < Nat.card AM.K := by omega
   have hq2 : 2 ≤ Nat.card Z := by omega
   have hZpos : 0 < Nat.card Z := by omega
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := Stroth80.aux_Z_le_Vt
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hE8 : Module.finrank AM.K AM.M₀.E = 8 := by
     have h := AM.glob.finrank_E hsec.width hK1
@@ -36,11 +36,11 @@ theorem step1_of (h34 : Stroth34Statement) (hN : E1NaturalStatement)
     rcases hPM with hPM | hPM
     · obtain ⟨_, _, _, hK', hnat⟩ :=
         hP (by unfold CaseE1Plus; exact ⟨h9, hNt, hPM⟩)
-      have h := card_of_naturalRep hnat sec39_Z_le_Vt hK'
+      have h := card_of_naturalRep hnat Stroth80.aux_Z_le_Vt hK'
       simpa using h
     · obtain ⟨_, _, _, hK', _, _, _, hnat⟩ :=
         hMi (by unfold CaseE1Minus; exact ⟨h9, hNt, hPM⟩)
-      have h := card_of_naturalRep hnat sec39_Z_le_Vt hK'
+      have h := card_of_naturalRep hnat Stroth80.aux_Z_le_Vt hK'
       simpa using h
   have himg : Nat.card (AM.M₀.img (Vt M (LB M Q B) B Z t)) = Nat.card Z ^ 4 := by
     have h1 := AM.M₀.card_eq hVQ hZV

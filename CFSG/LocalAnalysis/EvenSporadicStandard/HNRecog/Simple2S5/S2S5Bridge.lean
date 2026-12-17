@@ -3,7 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Simple2S5.S2S5BridgeSpec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Simple2S5.S2S5I50
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Simple2S5.S2S5Restrict
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.FixPrimes
+import Certificates.Kernel.HN1408.TransFacts
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.FixFacts
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.FixPrime
 
 public section
 
@@ -20,8 +22,8 @@ section Orbit
 
 theorem isPretransitive_P1408 : MulAction.IsPretransitive ↥P1408 (Fin 1408) := by
   refine ⟨fun x y => ?_⟩
-  obtain ⟨gx, hgx, hx⟩ := trans_P x
-  obtain ⟨gy, hgy, hy⟩ := trans_P y
+  obtain ⟨gx, hgx, hx⟩ := KD.HN1408.Trans.trans_K x
+  obtain ⟨gy, hgy, hy⟩ := KD.HN1408.Trans.trans_K y
   refine ⟨⟨gy⁻¹ * gx, P1408.mul_mem (P1408.inv_mem hgy) hgx⟩, ?_⟩
   rw [Subgroup.smul_def, Equiv.Perm.smul_def, Equiv.Perm.mul_apply, hx]
   exact (Equiv.symm_apply_eq gy).2 hy.symm

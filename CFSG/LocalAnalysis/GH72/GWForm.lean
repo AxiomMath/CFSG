@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GH72.OuterFacts
 public import CFSG.GroupTheory.QuasiDihedralFusion.CharPowerStructure
 public import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -34,16 +35,6 @@ theorem nonempty_ringEquiv_galoisField {K : Type} [Field K] [Finite K] {p n : �
   exact ⟨FiniteField.ringEquivOfCardEq (by
     rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hK, GaloisField.card p n hn])⟩
 
-theorem card_pgl2_eq_two_mul_card_psl2 {K : Type} [Field K] [Finite K]
-    (hK : IsOddPrimePower (Nat.card K)) :
-    Nat.card (PGL2 K) = 2 * Nat.card (PSL2 K) := by
-  rw [CFSG.GorensteinWalter.pgl2_card_formula, CFSG.GorensteinWalter.psl2_card_formula K hK]
-  obtain ⟨p, n, -, hp, -, hq⟩ := hK
-  have hodd : Odd (Nat.card K) := hq ▸ hp.pow
-  have h2 : 2 ∣ Nat.card K * (Nat.card K ^ 2 - 1) :=
-    Dvd.dvd.mul_left (even_iff_two_dvd.mp (Nat.Odd.sub_odd hodd.pow odd_one)) _
-  exact (Nat.mul_div_cancel' h2).symm
-
 theorem false_of_normal_pgl2 (h2 : ∀ N : Subgroup G, N.Normal → N.index ≠ 2) {K : Type}
     [Field K] [Finite K] (hK : IsOddPrimePower (Nat.card K)) (L : Subgroup G) (hLn : L.Normal)
     (hL : Odd L.index) (e : L ≃* PGL2 K) : False := by
@@ -65,7 +56,7 @@ theorem false_of_normal_pgl2 (h2 : ∀ N : Subgroup G, N.Normal → N.index ≠ 
       exact CFSG.GorensteinWalter.exists_normal_psl2_core_of_normal_mulEquiv_pgl2_card_gt_three
         L hLn K hK hgt e
   have hcard : Nat.card L = 2 * Nat.card M := by
-    rw [Nat.card_congr e.toEquiv, Nat.card_congr eM.toEquiv, card_pgl2_eq_two_mul_card_psl2 hK]
+    rw [Nat.card_congr e.toEquiv, Nat.card_congr eM.toEquiv, ComponentClassification.AutL2Facts.pgl2_card_eq_two_mul hK]
   have hidx : M.index = 2 * L.index := by
     have h1 := M.card_mul_index
     have h1' := L.card_mul_index
@@ -95,7 +86,7 @@ theorem gw_alternatingGroup_four_or_commutator
     Nonempty (G ≃* alternatingGroup (Fin 4)) ∨
       (Odd (commutator G).index ∧ IsL2OrA7 (commutator G) 5 ∧
         centralizer (commutator G : Set G) = ⊥) := by
-  have hO2 : CFSG.pPrimeCore 2 G = ⊥ := (CFSG.ABGDGroups.oddCore_eq_pPrimeCore_two G) ▸ hO
+  have hO2 : CFSG.pPrimeCore 2 G = ⊥ := (ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two G) ▸ hO
   rcases CFSG.QuasiDihedralFusion.gw_cases hD hO with hP | ⟨⟨e7⟩⟩ | ⟨K, _, _, hK, L, hLn, hLodd, hL⟩
   ·
     exfalso
@@ -139,7 +130,7 @@ theorem gw_alternatingGroup_four_or_commutator
         have hG : Nat.card G = 2 * Nat.card L := by
           have hK3 : IsOddPrimePower (Nat.card (ZMod 3)) :=
             ⟨3, 1, Nat.prime_three, by decide, le_rfl, by simp⟩
-          rw [Nat.card_congr eG.toEquiv, card_pgl2_eq_two_mul_card_psl2 hK3,
+          rw [Nat.card_congr eG.toEquiv, ComponentClassification.AutL2Facts.pgl2_card_eq_two_mul hK3,
             Nat.card_congr e.toEquiv]
           let := Fintype.ofFinite K
           let eK : ZMod 3 ≃+* K := ZMod.ringEquivOfPrime K Nat.prime_three

@@ -14,6 +14,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Std
 public import CFSG.RankThree.PartTwo.Sec15.Notation
 public import CFSG.RankThree.PartTwo.Sec6.Item612Local
 public import CFSG.Sporadic.J2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,23 +38,6 @@ theorem three_dvd_card_quot_of_three_dvd {L : Subgroup G} (h3 : 3 ∣ Nat.card L
   have hθ := (solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three).2.2.1
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (aschbacherSolvableCore 3 ↥L)] at h3
   exact ((Nat.Prime.dvd_mul Nat.prime_three).mp h3).resolve_right hθ
-
-omit [Finite G] in
-theorem theta_le (X : Subgroup G) : inSubgroup (aschbacherSolvableCore 3) X ≤ X :=
-  Subgroup.map_subtype_le _
-
-theorem le_normalizer_theta (X : Subgroup G) :
-    X ≤ Subgroup.normalizer (inSubgroup (aschbacherSolvableCore 3) X : Set G) := by
-  have hchar := (solvable_prime_complement_core_characterization (H := ↥X) Nat.prime_three).2.1
-  exact Subgroup.le_normalizer.trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (aschbacherSolvableCore 3 ↥X))
-
-theorem isSolvable_theta (X : Subgroup G) :
-    Group.IsSolvable ↥(inSubgroup (aschbacherSolvableCore 3) X) := by
-  have hθs := (solvable_prime_complement_core_characterization (H := ↥X) Nat.prime_three).1
-  exact Group.isSolvable_of_surjective (f := ((aschbacherSolvableCore 3 ↥X).equivMapOfInjective
-    X.subtype X.subtype_injective).toMonoidHom) (MulEquiv.surjective _)
 
 theorem isHyperplane_closure_pair {A : Subgroup G} (hA : Late.IsE27 A) {x y : G} (hx : x ∈ A)
     (hy : y ∈ A) (hx1 : x ≠ 1) (hy1 : y ≠ 1)
@@ -97,7 +81,7 @@ theorem pPrimeCoreOf_normalizer_le {A : Subgroup G} {b : G} (hbA : b ∈ A) (hb3
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set H := Subgroup.normalizer (Subgroup.zpowers b : Set G) with hH
   have hCH : Subgroup.centralizer ({b} : Set G) ≤ H := by
-    rw [hH, ← centralizer_zpowers148]
+    rw [hH, ← centralizer_zpowers']
     exact Subgroup.centralizer_le_normalizer _
   have hcop := coprime_card_pPrimeCoreOf 3 H
   have hPb : pPrimeCoreOf 3 H ≤ Subgroup.centralizer ({b} : Set G) :=
@@ -126,14 +110,14 @@ theorem oPrimeResidual_quot_eq_top_of_types
   rcases hT with ⟨⟨φ⟩⟩ | ⟨p, e, hp, he, hiso⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩
   · have := CFSG.Sporadic.J2.isSimpleGroup_J2
     have : IsSimpleGroup (↥L ⧸ aschbacherSolvableCore 3 ↥L) := φ.isSimpleGroup
-    exact oPrimeResidual_eq_top_of_isSimpleGroup h3
+    exact Sec21.Item222Proof.oPrimeResidual_three_eq_top h3
   · have : IsSimpleGroup (↥L ⧸ aschbacherSolvableCore 3 ↥L) :=
       (Sec19.Step1914TriProof.isSimpleGroup_of_isoLThreePi he hiso).1
-    exact oPrimeResidual_eq_top_of_isSimpleGroup h3
+    exact Sec21.Item222Proof.oPrimeResidual_three_eq_top h3
   · have : IsSimpleGroup (alternatingGroup (Fin 7)) :=
       alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)
     have : IsSimpleGroup (↥L ⧸ aschbacherSolvableCore 3 ↥L) := φ.isSimpleGroup
-    exact oPrimeResidual_eq_top_of_isSimpleGroup h3
+    exact Sec21.Item222Proof.oPrimeResidual_three_eq_top h3
   · have hz : Subgroup.center (↥L ⧸ aschbacherSolvableCore 3 ↥L) = ⊥ := by
       have hmap := Subgroup.map_center_eq φ
       rw [hM22z] at hmap
@@ -176,7 +160,7 @@ theorem residual_eq_oPrimeResidualOf
   have hι : Function.Injective ι := fun x y hxy => by
     have h1 := congrArg Subtype.val hxy
     exact Subtype.ext (Subtype.ext h1)
-  have := isSolvable_theta Lb
+  have := Sec11.isSolvable_inSubgroup_theta Lb
   exact Group.isSolvable_of_isSolvable_injective hι
 
 theorem oPrimeResidual_eq_top_of_types143 {X : Type*} [Group X]
@@ -187,7 +171,7 @@ theorem oPrimeResidual_eq_top_of_types143 {X : Type*} [Group X]
   rcases h with h | h | h
   · obtain ⟨hfin, -, hsimp⟩ := CFSG.Sporadic.ON.fam_on_simplicity
     refine oPrimeResidual_eq_top_of_isTripleCover h ?_
-    exact oPrimeResidual_eq_top_of_isSimpleGroup (by rw [CFSG.Sporadic.ON.card_ON]; norm_num)
+    exact Sec21.Item222Proof.oPrimeResidual_three_eq_top (by rw [CFSG.Sporadic.ON.card_ON_eq]; norm_num)
   · exact oPrimeResidual_eq_top_of_isTripleCover h oPrimeResidual_alternatingGroup_six
   · exact oPrimeResidual_eq_top_of_isCentralProductA6Covers h
 

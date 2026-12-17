@@ -56,7 +56,7 @@ theorem perfect_centralizes_of_centralizes_cent {K : Subgroup G} {z : G}
       exact (Subgroup.mem_subgroupOf.mp this).2
     have hlt := Group.normalizerCondition_of_isNilpotent (Q₁.subgroupOf Q)
       (lt_top_iff_ne_top.mpr hH)
-    obtain ⟨y, hy, hyn⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨y, hy, hyn⟩ := exists_mem_notMem_of_lt hlt
     refine ⟨(y : G), y.2, fun h => hyn (Subgroup.mem_subgroupOf.mpr h), fun c hc => ?_⟩
     have hcQ : c ∈ Q := hQ₁Q hc
     have h1 := (Subgroup.mem_normalizer_iff.mp hy ⟨c, hcQ⟩).mp (Subgroup.mem_subgroupOf.mpr hc)

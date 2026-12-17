@@ -36,7 +36,7 @@ theorem two_le_pRank_three_trialityD4
     σ.toRingHom hσ''
   have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
-  obtain ⟨ψ⟩ := nonempty_derivedCentralQuotient_equiv' _ _ hperf.2.2.1 hZ
+  obtain ⟨ψ⟩ := LocalAnalysis.GLTheoremA.I137C3.Core3Ree.nonempty_dcqEquiv _ _ hperf.2.2.1 hZ
   let e' : ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) ≃* X :=
     (ψ.symm.trans φ).trans e.symm
   obtain ⟨ι, η, hι, hη, hcomm⟩ :=

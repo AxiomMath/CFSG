@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.A38c15Gl2
 public import CFSG.Quasithin.EmptyFaithful.A38c15Sl3
 public import CFSG.RankThree.SubgroupLists.UnitaryThreeFamily
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -43,43 +45,6 @@ theorem toGL_injective_zmod :
     Function.Injective (Matrix.SpecialLinearGroup.toGL : SL(2, ZMod p) →* GL (Fin 2) (ZMod p)) :=
   fun a b hab => Subtype.ext (by simpa using congrArg (fun g : GL (Fin 2) (ZMod p) =>
     (g : Matrix (Fin 2) (Fin 2) (ZMod p))) hab)
-
-theorem eq_one_or_neg_of_sq_fin_two {K : Type} [Field K] (h2 : (2 : K) ≠ 0)
-    {A : Matrix (Fin 2) (Fin 2) K} (hdet : A.det = 1) (hA : A * A = 1) : A = 1 ∨ A = -1 := by
-  obtain ⟨a, b, c, d, rfl⟩ : ∃ a b c d : K, A = !![a, b; c, d] :=
-    ⟨A 0 0, A 0 1, A 1 0, A 1 1, Matrix.eta_fin_two A⟩
-  simp only [Matrix.det_fin_two_of] at hdet
-  have e00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) K => M 0 0) hA
-  have e01 := congrArg (fun M : Matrix (Fin 2) (Fin 2) K => M 0 1) hA
-  have e10 := congrArg (fun M : Matrix (Fin 2) (Fin 2) K => M 1 0) hA
-  have e11 := congrArg (fun M : Matrix (Fin 2) (Fin 2) K => M 1 1) hA
-  simp at e00 e01 e10 e11
-  have hsum : a + d ≠ 0 := by
-    intro hs
-    have : a * (a + d) = 2 := by linear_combination hdet + e00
-    rw [hs] at this
-    exact h2 (by linear_combination -this)
-  have hb : b = 0 := by
-    have : b * (a + d) = 0 := by linear_combination e01
-    exact (mul_eq_zero.mp this).resolve_right hsum
-  have hc : c = 0 := by
-    have : c * (a + d) = 0 := by linear_combination e10
-    exact (mul_eq_zero.mp this).resolve_right hsum
-  subst hb hc
-  have had : a = d := by
-    have : (a - d) * (a + d) = 0 := by linear_combination e00 - e11
-    exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_right hsum)
-  subst had
-  have ha : a * a = 1 := by linear_combination e00
-  rcases mul_self_eq_one_iff.mp ha with h | h
-  · left
-    subst h
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp
-  · right
-    subst h
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp
 
 theorem dickson_su2 (hp2 : p ≠ 2) (hF : Nat.card F = p ^ 2)
     {Q : Subgroup (GL (Fin 2) F)} (hQ : Q ≤ StatedSU 2 (p ^ 1) F) [Group.IsPerfect ↥Q]
@@ -134,7 +99,7 @@ theorem dickson_su2 (hp2 : p ≠ 2) (hF : Nat.card F = p ^ 2)
       ((QuotientGroup.congr (Subgroup.center ↥Q) (Subgroup.center ↥Θ.range) ι hmapc).trans
         eP).trans eA
     have hcard : Nat.card (↥Q ⧸ Subgroup.center ↥Q) = 60 := by
-      rw [Nat.card_congr φ.toEquiv, card_alt_five_fin]
+      rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_fin_five]
     have h5 : (5 : F) ≠ 0 := by
       intro h
       have h' : ((5 : ℕ) : F) = 0 := by exact_mod_cast h
@@ -161,7 +126,7 @@ theorem dickson_su2 (hp2 : p ≠ 2) (hF : Nat.card F = p ^ 2)
         simpa using this
       have hdet : ((y : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det = 1 :=
         ((mem_unitarySU_iff hU).mp (hQ y.2)).1
-      rcases eq_one_or_neg_of_sq_fin_two h2 hdet hmat with h' | h'
+      rcases eq_one_or_neg_one_of_sq h2 hdet hmat with h' | h'
       · left
         exact Units.ext h'
       · right

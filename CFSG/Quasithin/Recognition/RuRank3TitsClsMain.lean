@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.RuRank3TitsCls
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -77,7 +78,7 @@ theorem exists_conj_eq_titsK0
       calc g₁ * S * g₁⁻¹ * (g₁ * X * g₁⁻¹) * (g₁ * S * g₁⁻¹)⁻¹ =
             g₁ * (S * X * S⁻¹) * g₁⁻¹ := by group
         _ = (g₁ * X * g₁⁻¹)⁻¹ := by rw [hSX]; group
-    rw [← hk₁, conj_zpow_eq, h1, inv_zpow', zpow_neg]
+    rw [← hk₁, aux_LinesH_conj_zpow, h1, inv_zpow', zpow_neg]
   obtain ⟨l, hl⟩ := exists_zpow_conj_eq_titsT (mul_mem (mul_mem hg₁A hSA) (inv_mem hg₁A)) hS₁
   set g₂ := titsX13 ^ l * g₁ with hg₂def
   have hg₂A : g₂ ∈ titsA := mul_mem (zpow_mem titsX13_mem l) hg₁A
@@ -141,7 +142,7 @@ theorem exists_conj_eq_titsK0
       rw [pow_succ', mul_inv_rev]
       have e : titsY12 * titsY12 ^ n * titsX13 * ((titsY12 ^ n)⁻¹ * titsY12⁻¹) =
           titsY12 * (titsY12 ^ n * titsX13 * (titsY12 ^ n)⁻¹) * titsY12⁻¹ := by group
-      rw [e, ← hj, conj_zpow_eq, h1]
+      rw [e, ← hj, aux_LinesH_conj_zpow, h1]
       exact zpow_mem (pow_mem (Subgroup.mem_zpowers _) 11) j
   have hX₃ : g₃ * X * g₃⁻¹ ∈ Subgroup.zpowers titsX13 := by
     obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1 hX₁
@@ -150,7 +151,7 @@ theorem exists_conj_eq_titsK0
         (titsY12 ^ k * titsX13 * (titsY12 ^ k)⁻¹) ^ j := by
       have e' : titsY12 ^ k * g₂ * X * (titsY12 ^ k * g₂)⁻¹ =
           titsY12 ^ k * (g₂ * X * g₂⁻¹) * (titsY12 ^ k)⁻¹ := by group
-      rw [e', hX₂, ← hj, conj_zpow_eq]
+      rw [e', hX₂, ← hj, aux_LinesH_conj_zpow]
     rw [e]
     exact zpow_mem (hy12 k) j
   have hX₃1 : g₃ * X * g₃⁻¹ ≠ 1 := by

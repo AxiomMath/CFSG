@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL35d
 public import CFSG.GH74.GLS.Bg.TwoGroups.Models
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,21 +13,6 @@ open Subgroup CFSG.GH74.GLS.Bg.TwoGroups CFSG.OddStandard.SmallF3.HarrisU33
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
-omit [Finite G] in
-private theorem fzl_prod_sup_equiv_aux {H₁ H₂ : Subgroup G}
-    (hcomm : ∀ x ∈ H₁, ∀ y ∈ H₂, Commute x y) (hdisj : H₁ ⊓ H₂ = ⊥) :
-    Nonempty ((H₁ × H₂) ≃* (H₁ ⊔ H₂ : Subgroup G)) := by
-  have hc : ∀ (x : H₁) (y : H₂), Commute (H₁.subtype x) (H₂.subtype y) :=
-    fun x y => hcomm x x.2 y y.2
-  have hf : Function.Injective (MonoidHom.noncommCoprod H₁.subtype H₂.subtype hc) := by
-    rw [MonoidHom.noncommCoprod_injective]
-    refine ⟨H₁.subtype_injective, H₂.subtype_injective, ?_⟩
-    rw [Subgroup.range_subtype, Subgroup.range_subtype, disjoint_iff]
-    exact hdisj
-  have hrange : (MonoidHom.noncommCoprod H₁.subtype H₂.subtype hc).range = H₁ ⊔ H₂ := by
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  exact ⟨(MonoidHom.ofInjective hf).trans (MulEquiv.subgroupCongr hrange)⟩
-
 theorem fzl_twoCore_cases (h : Ctx t L S x₁ x₂ lam rho tau) (hK : Nat.card (twoCore t) = 2) :
     ∀ k ∈ twoCore t, k = 1 ∨ k = t := by
   have htP : twoCore t = zpowers t := by
@@ -34,7 +21,7 @@ theorem fzl_twoCore_cases (h : Ctx t L S x₁ x₂ lam rho tau) (hK : Nat.card (
     rw [hK, Nat.card_zpowers, h.hyp.ord_t]
   intro k hk
   rw [htP] at hk
-  exact S4A.pt_eq_one_or_of_mem_zpowers h.hyp.ord_t hk
+  exact eq_one_or_eq_of_mem_zpowers_two h.hyp.ord_t hk
 
 theorem fzl_t_notin_E (h : Ctx t L S x₁ x₂ lam rho tau) (_hK : Nat.card (twoCore t) = 2) :
     t ∉ baseGrp x₁ x₂ := by
@@ -47,7 +34,7 @@ theorem fzl_t_notin_E (h : Ctx t L S x₁ x₂ lam rho tau) (_hK : Nat.card (two
 
 theorem fzl_W_split (h : Ctx t L S x₁ x₂ lam rho tau) (hK : Nat.card (twoCore t) = 2) :
     ∀ w ∈ ctxW t x₁ x₂, w ∈ baseGrp x₁ x₂ ∨ t * w ∈ baseGrp x₁ x₂ := by
-  have htt : t * t = 1 := S4A.t_mul_self h.hyp
+  have htt : t * t = 1 := S4B.p12a_hyp_t_sq h.hyp
   intro w hw
   obtain ⟨p, hp, b, hb, rfl⟩ :=
     (mem_sup_iff_of_commute (S4A.pt_comm_base h.toCtx0)).mp hw
@@ -129,7 +116,7 @@ theorem fzl_E_equiv (h : Ctx t L S x₁ x₂ lam rho tau) :
       rw [Nat.card_zpowers, h.wreath.ord_x₂, Nat.card_eq_fintype_card,
         Fintype.card_multiplicative, ZMod.card])
   let eE : ↥(zpowers x₁) × ↥(zpowers x₂) ≃* ↥(baseGrp x₁ x₂) :=
-    (fzl_prod_sup_equiv_aux hcommE h.wreath.inf_eq_bot).some.trans (MulEquiv.subgroupCongr hE.symm)
+    (fzl_prod_sup_equiv hcommE h.wreath.inf_eq_bot).some.trans (MulEquiv.subgroupCongr hE.symm)
   let pM2 : Multiplicative (ZMod 4 × ZMod 4) ≃*
       (Multiplicative (ZMod 4) × Multiplicative (ZMod 4)) :=
     MulEquiv.prodMultiplicative (ZMod 4) (ZMod 4)

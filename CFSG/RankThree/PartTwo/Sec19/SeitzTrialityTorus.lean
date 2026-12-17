@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityTorus3
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityFix
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -95,8 +96,8 @@ theorem closure_cent_two_X (n : ℕ) (hn : 2 ≤ n) (hX : Nat.card X = (2 ^ n) ^
     (hc : x₁ * x₂ = x₂ * x₁) (hne : Subgroup.zpowers x₁ ≠ Subgroup.zpowers x₂)
     {H : Subgroup (C0 σ)} (hH1 : Subgroup.centralizer ({x₁} : Set (C0 σ)) ≤ H)
     (hH2 : Subgroup.centralizer ({x₂} : Set (C0 σ)) ≤ H) : H = ⊤ :=
-  closure_layer_two_X σ n hn hX hσ h1 h2 hc hne ((commutator_self_le _).trans hH1)
-    ((commutator_self_le _).trans hH2)
+  closure_layer_two_X σ n hn hX hσ h1 h2 hc hne ((Subgroup.commutator_le_self _).trans hH1)
+    ((Subgroup.commutator_le_self _).trans hH2)
 
 omit [Finite X] in
 theorem conj_ne_one_C0 (n : ℕ) (hn : 1 ≤ n) (hX : Nat.card X = (2 ^ n) ^ 3)

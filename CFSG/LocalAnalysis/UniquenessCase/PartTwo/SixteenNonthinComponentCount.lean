@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81CZComm
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_6_8
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214b
 public import CFSG.Quasithin.Background.F918V5GComp
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -40,7 +42,7 @@ private theorem s168e3_actual_of_conj
   let A : Subgroup (MulAut W) := Mbar D.M V₀ V hV
   let H' : Subgroup (MulAut W) := H.map (MulAut.conj φ).toMonoidHom
   have hcomp' : IsComponentOf H' A := by
-    simpa [H', H, A] using CFSG.Quasithin.F918V5G.isComponentOf_map_conj hcomp hφ
+    simpa [H', H, A] using CGT.Foote82.BranchAAux.isComponentOf_conj hcomp hφ
   have hrankH : 2 ≤ CFSG.Open.pRank q (⊤ : Subgroup ↥H) := by
     rw [← CFSG.SectionRank.pRank_eq_pRank_top_subgroup H]
     exact hrank

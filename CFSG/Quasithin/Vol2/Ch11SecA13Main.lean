@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasicBase
 public import CFSG.Quasithin.Vol2.Ch11SecA13Comm
 public import CFSG.Quasithin.Vol2.Ch11SecA13Line2
 public import CFSG.Quasithin.Vol2.Ch11SecAViN13
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -25,7 +28,7 @@ theorem centralizer_V_of_perfect_le_M (hLp : FactLineSp4) (hLg : FactLineG2)
     K ≤ Subgroup.centralizer (fsuV T I : Set G) := by
   have hUV := IsVi.le_fsuV hU₂
   have hP := perfCentFacts hLp hLg h1102 h hk hU₂
-  have hfix := hP (autOn K (fsuV T I)) (autOn_perfect hKV hKK)
+  have hfix := hP (autOn K (fsuV T I)) (Ch9.FFD.perfect_autOn hKV hKK)
     (fun g hg => by
       obtain ⟨k, hk', hkV, rfl⟩ := mem_autOn_iff.mp hg
       exact conjV_normalizes_autOn (hKM hk') hkV)
@@ -151,11 +154,11 @@ theorem stmt11_1_3_of (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat) (hF : Nat
       refine le_trans hKZ (normalizer_le_of_isPGroup h331 h
         ((isPGroup_fsuV h).to_le inf_le_left) hZ (sup_le ?_ ?_))
       · intro l hl
-        exact mem_normalizer_inf (L_le_normalizer_fsuV h hl)
-          (mem_normalizer_centralizer (Subgroup.le_normalizer hl))
+        exact mem_normalizer_inf_C (L_le_normalizer_fsuV h hl)
+          (mem_normalizer_centralizer_of_mem_normalizer (Subgroup.le_normalizer hl))
       · intro t ht
-        exact mem_normalizer_inf (T_le_normalizer_fsuV T I ht)
-          (mem_normalizer_centralizer (h.normal ht))
+        exact mem_normalizer_inf_C (T_le_normalizer_fsuV T I ht)
+          (mem_normalizer_centralizer_of_mem_normalizer (h.normal ht))
     have hKV : K ≤ Subgroup.normalizer (fsuV T I : Set G) := by
       rw [hVM]
       exact hKM.trans (le_normalizer_conjClosure _ _)

@@ -9,23 +9,18 @@ import CFSG.Timmesfeld.Orders.ClassicalOmega
 import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 import CFSG.RankThree.PartOne.F106.ConvOrdBound
 import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
-import CFSG.LieType.Steinberg.Classical.SpinFrame
 import CFSG.LieType.Steinberg.Families
-import CFSG.LieType.Universal.Spin.Generation
-import CFSG.LieType.Universal.Spin.OddCT
-import CFSG.LieType.Universal.Spin.PlusCT
-import CFSG.LieType.Universal.Spin.Structure
-import CFSG.LieType.Universal.SpinOmega
-import CFSG.LieType.Universal.Unitary
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasFive
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasSix
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 import CFSG.LocalAnalysis.SectionRank.SporadicCover
-import CFSG.Sporadic.M23.M23Group
 import CFSG.Sporadic.Th.F2Spec
 import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.LieType.Universal.Spin.Structure.Entries
+import CFSG.LieType.Universal.Spin.Structure.Levels
+import CFSG.LieType.Universal.Spin.Structure.Spinor
 
 public section
 
@@ -58,11 +53,6 @@ private theorem one_le_of_card_plainOrd {K : Type} [Field K] [Finite K] {g : ℕ
     rw [hK h0] at this
     exact absurd this (lt_irrefl 1)
   · exact h
-
-private theorem finite_largeEvenProj_plainOrd {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    [Finite K] (H : Subgroup (GL ι K)) : Finite (LargeEvenProj H) :=
-  have : Finite H := Subtype.finite
-  Finite.of_surjective _ (QuotientGroup.mk'_surjective _)
 
 private theorem crude_lt_plainOrd {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K] [Finite K]
     (H : Subgroup (GL ι K)) {g e : ℕ} (hK : Nat.card K = (2 ^ g) ^ e)

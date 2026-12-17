@@ -33,20 +33,6 @@ structure Ctx where
   hπk : π.ker = Subgroup.center E
   hZ : (Subgroup.center E).map E.subtype = Subgroup.zpowers theta0e
 
-theorem card_comap_of_surjective {G H : Type*} [Group G] [Group H] [Finite G] [Finite H]
-    (f : G →* H)
-    (hf : Function.Surjective f) (N : Subgroup H) :
-    Nat.card (N.comap f) = Nat.card f.ker * Nat.card N := by
-  have h1 := Subgroup.card_mul_index (N.comap f)
-  rw [Subgroup.index_comap_of_surjective _ hf] at h1
-  have h2 := Subgroup.card_ker_mul_card_range f
-  rw [MonoidHom.range_eq_top.mpr hf, Subgroup.card_top] at h2
-  have h3 := Subgroup.card_mul_index N
-  have hpos : 0 < N.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  refine Nat.eq_of_mul_eq_mul_right hpos ?_
-  rw [h1, ← h2, ← h3]
-  ring
-
 namespace Ctx
 
 variable (C : Ctx)
@@ -55,12 +41,6 @@ theorem card_E : Nat.card C.E = 9797760 := by
   have h := C.hX4
   rw [C.hXcard] at h
   omega
-
-theorem theta0e_pow_three : theta0e ^ 3 = 1 := by
-  refine LinearEquiv.ext fun x => ?_
-  show theta0e (theta0e (theta0e x)) = x
-  simp only [theta0e_apply]
-  exact theta0_theta0_theta0 x
 
 theorem theta0e_ne_one : theta0e ≠ 1 := by
   intro h
@@ -134,7 +114,7 @@ theorem AtildeE_pow_three {x : C.E} (hx : x ∈ C.AtildeE) : x ^ 3 = 1 := by
 theorem card_AtildeE : Nat.card C.AtildeE = 243 := by
   have : Finite C.E := Nat.finite_of_card_ne_zero (by rw [C.card_E]; norm_num)
   have : Finite X₀ := Finite.of_surjective C.π C.hπs
-  have h := card_comap_of_surjective C.π C.hπs thetaBar.range
+  have h := EvenSporadicStandard.HNRecog.CSide.dictFix_card_comap_of_surjective C.π C.hπs thetaBar.range
   rw [C.hπk, C.card_center, card_range_thetaBar] at h
   exact h.trans (by norm_num)
 
@@ -158,7 +138,7 @@ theorem AtildeG_le_PG : C.AtildeG ≤ C.PG := Subgroup.map_mono C.AtildeE_le_PE
 theorem card_PE : Nat.card C.PE = 3 ^ 7 := by
   have : Finite C.E := Nat.finite_of_card_ne_zero (by rw [C.card_E]; norm_num)
   have : Finite X₀ := Finite.of_surjective C.π C.hπs
-  have h := card_comap_of_surjective C.π C.hπs Psub
+  have h := EvenSporadicStandard.HNRecog.CSide.dictFix_card_comap_of_surjective C.π C.hπs Psub
   rw [C.hπk, C.card_center, card_Psub] at h
   exact h.trans (by norm_num)
 

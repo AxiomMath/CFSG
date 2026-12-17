@@ -5,6 +5,11 @@ public import CFSG.Quasithin.Vol2.Ch7Inputs761
 public import CFSG.Quasithin.Background.HSL3FixAbs
 public import CFSG.Quasithin.Background.F8Basic
 public import CFSG.Quasithin.EmptyFaithful.S152L27A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -24,7 +29,7 @@ theorem normalizer_zpowers_eq_centralizer {z : G} (hzz : z * z = 1) (hz1 : z ≠
   constructor
   · intro hg
     have h1 := (Subgroup.mem_normalizer_iff.mp hg z).mp (Subgroup.mem_zpowers z)
-    rcases SL3One.eq_one_or_eq_of_mem_zpowers hzz h1 with h | h
+    rcases mem_zpowers_involution hzz h1 with h | h
     · exfalso
       apply hz1
       calc z = g⁻¹ * (g * z * g⁻¹) * g := by group
@@ -46,13 +51,6 @@ theorem normalizer_zpowers_eq_centralizer {z : G} (hzz : z * z = 1) (hz1 : z ≠
         _ = g⁻¹ * z ^ k * g := by rw [hk k]
         _ = g⁻¹ * (g * h * g⁻¹) * g := by rw [hk']
         _ = h := by group
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_mul_self {z : G} (hzz : z * z = 1) :
-    IsPGroup 2 (Subgroup.zpowers z) :=
-  IsPGroup.of_card_dvd_pow (n := 1) (by
-    rw [Nat.card_zpowers, pow_one]
-    exact orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hzz))
 
 omit [Finite G] in
 theorem isSylowIn_of_odd {S K H : Subgroup G} (hS : IsSylowIn 2 S K) (hKH : K ≤ H)
@@ -92,7 +90,7 @@ theorem fsuM_le_normalizer_of_pair (h711n : Stmt7_1_1_normal) (h325 : Stmt3_2_5)
       rw [eq_bot_iff]
       intro x hx
       have hx' : t⁻¹ * x * t ∈ CFSG.conjugate I t := by
-        rw [mem_conjugate_iff']
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
         simpa [mul_assoc] using hx
       rw [hbot, Subgroup.mem_bot] at hx'
       rw [Subgroup.mem_bot]
@@ -158,13 +156,13 @@ theorem exists_twist_eq (hV : IsElemAbelian 2 (fsuV T I))
     · rintro ⟨v, hv, rfl⟩
       rw [mem_intSub]
       change (φ v).val ∈ CFSG.conjugate I t
-      rw [hφ, convI_apply_val, mem_conjugate_iff']
+      rw [hφ, convI_apply_val, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have : t * (t⁻¹ * v.val * t⁻¹⁻¹) * t⁻¹ = v.val := by group
       rw [this]
       exact hv
     · intro hx
       rw [mem_intSub] at hx
-      have hx' := mem_conjugate_iff'.mp hx
+      have hx' := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx
       refine ⟨IntMod.mk hV ⟨t * x.val * t⁻¹, hIV hx'⟩, hx', ?_⟩
       apply IntMod.val_injective
       change (φ (IntMod.mk hV ⟨t * x.val * t⁻¹, hIV hx'⟩)).val = x.val
@@ -222,7 +220,7 @@ theorem stmt7_6_1_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
   obtain ⟨hw, hr, -, hoff⟩ :=
     offender_le_autL_761 h37 h38 h39 hmod h734 h771 hyp h731 hrow hV
   have hT := hypE322_of_fsu hyp.fsu hV hN
-  have hpV : IsPGroup 2 (fsuV T I) := B2F.isPGroup_of_isElemAbelian hV
+  have hpV : IsPGroup 2 (fsuV T I) := G92.isPGroup_two_of_elem hV
   obtain ⟨g, hg⟩ := exists_isWOffenderAt hV hT (by simp [hw])
   obtain ⟨hcardA, hAL⟩ := hoff g hg
   obtain ⟨hm1, -, -, hWeq⟩ :=
@@ -232,7 +230,7 @@ theorem stmt7_6_1_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
       Subgroup.normalizer (fsuV T I : Set G) := inf_le_right
   have hA2 : IsElemAbelian2 (autI hV (conjSubgroup (fsuV T I) g ⊓
       Subgroup.normalizer (fsuV T I : Set G))) :=
-    isElemAbelian2_autI hV (B2F.isElemAbelian_mono inf_le_left hVg) hAN
+    isElemAbelian2_autI hV (Fan86.Sigma3.elem_mono inf_le_left hVg) hAN
   have hrow' := hrow
   obtain ⟨htw, hnat⟩ := hrow
   obtain ⟨t, htT, φ, hφN, hinf, hsup, hniso, hmapφ⟩ := exists_twist_eq hV hN hNM htw
@@ -295,7 +293,7 @@ theorem stmt7_6_1_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
   have hzI : ∃ x ∈ T, z.val ∈ CFSG.conjugate I x := by
     rcases hzV with h | h
     · refine ⟨1, T.one_mem, ?_⟩
-      rw [mem_conjugate_iff']
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have h' : z.val ∈ I := mem_intSub.mp h
       simpa using h'
     · refine ⟨t, htT, ?_⟩
@@ -430,7 +428,7 @@ theorem stmt7_6_1_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
   obtain ⟨y, hyY, hy1, hyfix⟩ := CFSG.Quasithin.exists_fixed_mod hT'p
     (hYG_le.trans le_sup_right) (bot_lt_iff_ne_bot.mpr hYG0)
     (fun n hn => (hnormG n (hT'NG hn).1 (hT'NG hn).2).2)
-    (fun n _ => QuadPair.mem_normalizer_bot n)
+    (fun n _ => F112R.St84.mem_normalizer_bot_U4qExt n)
   have hyQ : y ∈ pCoreOf 2 (Subgroup.centralizer ({z.val} : Set G)) :=
     hmemQ y (hVG1 (hYG_le hyY)) fun q hq => by
       have h := hyfix q (Subgroup.mem_sup_left hq)

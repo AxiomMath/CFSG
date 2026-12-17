@@ -40,7 +40,7 @@ theorem sqtk_P₃ : IsSQTKTC (Y ⊔ baum R) :=
 theorem twoResidual_P₃ : twoResidual (Y ⊔ baum R) = Y := by
   refine le_antisymm (twoResidual_le_of_isTwoQuotient le_sup_left s.P₃_le_normalizer
     (isTwoQuotient_of_sup_eq (s.R_pGroup.to_le s.S_le_R) s.P₃_le_normalizer (sup_comm _ _))) ?_
-  have := twoResidual_mono (le_sup_left : Y ≤ Y ⊔ baum R)
+  have := ASVolI.burnsideJ2b_twoResidual_mono (le_sup_left : Y ≤ Y ⊔ baum R)
   rwa [s.Y_res] at this
 
 theorem hJ_S (hE23 : E2.E23Statement) (hYS : ¬ Y ≤ Subgroup.normalizer (baum R : Set G)) :

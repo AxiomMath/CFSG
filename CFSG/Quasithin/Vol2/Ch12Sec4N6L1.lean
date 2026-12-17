@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4N6Q
 public import CFSG.Quasithin.Vol2.Ch12Sec4N6L3b
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,14 +14,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.Quasithin.L3
 open scoped IsMulCommutative Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  exact ⟨fun hx => ⟨(hA x).1 hx.1, (hB x).1 hx.2⟩, fun hx => ⟨(hA x).2 hx.1, (hB x).2 hx.2⟩⟩
 
 omit [Finite G] in
 theorem pow_four_pow_eq {M : Type*} [Monoid M] {x : M} (hx : x * x * x = 1) (k : ℕ) :
@@ -48,12 +41,6 @@ theorem L1_le : c.L1 ≤ L ⊓ Subgroup.centralizer (E : Set G) := oTwoUpper_le 
 theorem CE_le_M : Subgroup.centralizer (E : Set G) ≤ Subgroup.normalizer (L : Set G) := by
   rw [c.M_eq]
   exact Subgroup.centralizer_le (Set.singleton_subset_iff.2 c.facts4.1)
-
-omit [Finite G] [IsMulCommutative ↥V] c in
-theorem mem_N_CLE {x : G} (hxL : x ∈ Subgroup.normalizer (L : Set G))
-    (hxE : x ∈ Subgroup.normalizer (E : Set G)) :
-    x ∈ Subgroup.normalizer ((L ⊓ Subgroup.centralizer (E : Set G) : Subgroup G) : Set G) :=
-  mem_normalizer_inf hxL (F7.normalizer_le_normalizer_centralizer E hxE)
 
 theorem mem_N_L1 {x : G} (hxL : x ∈ Subgroup.normalizer (L : Set G))
     (hxE : x ∈ Subgroup.normalizer (E : Set G)) : x ∈ Subgroup.normalizer (c.L1 : Set G) :=
@@ -106,7 +93,7 @@ theorem exists_tau (D : L3Data (autOn L V) ⊤ (fixV (autOn L V))) :
   have hτv : D.rho τ (⟨v, c.EV c.vE⟩ : ↥V) ≠ ⟨v, c.EV c.vE⟩ := by
     intro h
     have h1 := congrArg Subtype.val h
-    rw [hτ, conjAct_coe] at h1
+    rw [hτ, AutOn.coe_conjAct_apply] at h1
     exact c.vz_ne_v (ht₀v.symm.trans h1)
   refine ⟨τ, hτc, ?_, hτv⟩
   by_contra hτo
@@ -123,7 +110,7 @@ theorem image_CLE (D : L3Data (autOn L V) ⊤ (fixV (autOn L V))) {x : G}
   refine ⟨γ, hγ, hγc, ?_⟩
   have hfix : D.rho γ (⟨v, c.EV c.vE⟩ : ↥V) = ⟨v, c.EV c.vE⟩ := by
     apply Subtype.ext
-    rw [hγ, conjAct_coe]
+    rw [hγ, AutOn.coe_conjAct_apply]
     have := Subgroup.mem_centralizer_iff.1 hx.2 v c.vE
     simp only
     rw [← this, mul_inv_cancel_right]
@@ -148,7 +135,7 @@ theorem exists_a : ∃ a ∈ c.L1, a * a * a = 1 ∧ a ∉ Subgroup.centralizer 
   have key : ∀ w : ↥V, D.rho δ w = w → (w : G) * l = l * w := by
     intro w hw
     have h1 := congrArg Subtype.val hw
-    rw [← hl, conjAct_coe] at h1
+    rw [← hl, AutOn.coe_conjAct_apply] at h1
     calc (w : G) * l = l * w * l⁻¹ * l := by rw [h1]
       _ = l * w := by group
   have hlE : l ∈ Subgroup.centralizer (E : Set G) := by
@@ -217,7 +204,7 @@ theorem L1_gen (D : L3Data (autOn L V) ⊤ (fixV (autOn L V))) {x : G}
     have hN : x⁻¹ ^ i * l ∈ Subgroup.normalizer (V : Set G) := c.f.normalizes hmem
     obtain ⟨k, hk⟩ := c.two_elt_of_sq hmem hN (by rw [himg i hN, ← map_mul, hi, map_one])
     exact ⟨i, k, hk⟩
-  rcases a4_gen _ (c.cv_ne D) γx γl hγxc hγx3 hγx1 hγlc hγl3 with h | h | h
+  rcases CodeK.a4_gen_k _ (c.cv_ne D) γx γl hγxc hγx3 hγx1 hγlc hγl3 with h | h | h
   · exact hcase 0 (by simpa using h)
   · exact hcase 1 (by simpa using h)
   · exact hcase 2 (by simpa [pow_two, mul_assoc] using h)
@@ -231,7 +218,7 @@ theorem L1_le_of_mem {N : Subgroup G}
   obtain ⟨i, k, hk⟩ := c.L1_gen D hx hx3 hx1 hl
   have hw : x⁻¹ ^ i * l ∈ Subgroup.normalizer (N : Set G) :=
     hN (Subgroup.mul_mem _ (Subgroup.pow_mem _ (Subgroup.inv_mem _ hx) i) hl)
-  obtain ⟨x', hx', h⟩ := A4.exists_pow_mul_eq (Subgroup.pow_mem _ hxN i) hw (2 ^ k)
+  obtain ⟨x', hx', h⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow (Subgroup.pow_mem _ hxN i) hw (2 ^ k)
   refine ⟨k, ?_⟩
   have e : l = x ^ i * (x⁻¹ ^ i * l) := by rw [inv_pow, mul_inv_cancel_left]
   rw [e, h, hk, mul_one]

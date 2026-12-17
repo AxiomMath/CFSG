@@ -4,19 +4,23 @@ public import CFSG.GH74.Generic.S3.L3Class
 public import CFSG.GH74.KGroups.L3EpsInvLin
 public import CFSG.GH74.KGroups.BalanceLift
 public import CFSG.GH74.KGroups.L3EpsOrder
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.GH74.Generic.S3.L3Class
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
 namespace CFSG.GH74.Generic.S3
 
 open CFSG CFSG.GH74 CFSG.GH74.Generic CFSG.Blueprint CFSG.ABGLocalTools CFSG.Assembly.LowTwoRank Subgroup
-open CFSG.GH74.KGroups.L3Eps (InvData GraphData invData_of_equiv graphData_of_equiv tInv tInv_mul_self tInv_ne_one
-  exists_projectiveSL_equiv odd_of_pow_mod_four_eq_three sl2c_center_eq)
+open CFSG.GH74.KGroups.L3Eps (InvData GraphData invData_of_equiv graphData_of_equiv tInv
+  tInv_mul_self tInv_ne_one exists_projectiveSL_equiv odd_of_pow_mod_four_eq_three)
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 open CFSG.QuasithinUnique.Setup.X5 (normalizerAct normalizerAct_of_mem normalizerAct_apply_mk conjOn coe_conjOn
   mem_centralizer_of_normalizerAct_eq_one eq_one_of_involution_mem_odd)
-open CFSG.GH74.KGroups.Bal (commutator_induction commutator_self_of_quasisimple)
+open CFSG.GH74.KGroups.Bal (commutator_induction)
 open scoped MatrixGroups commutatorElement
 
 @[expose] def LibData (t : StatedLieTag) (p f : ℕ) : Prop :=
@@ -25,21 +29,6 @@ open scoped MatrixGroups commutatorElement
     (∀ c : MulAut K, c * c = 1 → c ∉ (inner K : Subgroup (MulAut K)) →
       ∃ N : Subgroup K, GraphData K c N)
 
-theorem singleInv_projectiveSL {F : Type} [Field F] (h2 : (2 : F) ≠ 0) :
-    SingleInv (projectiveSL 3 F) :=
-  SingleInv.of_mulEquiv
-    ((projectiveSpecialLinearGroupEquivStatedProj 3 F).symm.trans
-      (QuotientGroup.quotientMulEquivOfEq (scalars_eq_center 3 F)).symm) (singleInv_psl h2)
-
-theorem two_ne_zero_of_odd_card {F : Type} [Field F] [Finite F] (h : Odd (Nat.card F)) : (2 : F) ≠ 0 := by
-  have : Fintype F := Fintype.ofFinite F
-  have hF2 : ringChar F ≠ 2 := fun h2 => by
-    have h' := (FiniteField.even_card_iff_char_two (F := F)).1 h2
-    rw [Nat.card_eq_fintype_card] at h
-    obtain ⟨k, hk⟩ := h
-    omega
-  exact Ring.two_ne_zero hF2
-
 theorem libData_lin {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ f) (h3 : p ^ f % 4 = 3) :
     LibData .PSL p f := by
   intro K _ _ hX
@@ -47,12 +36,12 @@ theorem libData_lin {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ f
   have hpodd : Odd p := hp.odd_of_ne_two hp2
   have hf : Odd f := odd_of_pow_mod_four_eq_three hpodd h3
   have hodd : Odd (Nat.card F) := by rw [hF]; exact hpodd.pow
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have h5' : 5 ≤ Nat.card F := by rw [hF]; exact h5
   refine ⟨fun x hx2 hx1 => ?_, fun c hc2 hout => graphData_of_equiv hp hF hf h2 h5' e hc2 hout⟩
   have hex2 : e x * e x = 1 := by rw [← map_mul, hx2, map_one]
   have hex1 : e x ≠ 1 := fun h => hx1 (e.injective (h.trans (map_one e).symm))
-  obtain ⟨g, hg⟩ := singleInv_projectiveSL h2 (e x) tInv hex2 hex1 tInv_mul_self (tInv_ne_one h2)
+  obtain ⟨g, hg⟩ := BProg.B3.LocBalL3Lin.singleInv_proj h2 (e x) tInv hex2 hex1 tInv_mul_self (tInv_ne_one h2)
   let e' : K ≃* projectiveSL 3 F := e.trans (MulAut.conj g)
   have he' : e' x = tInv := by
     show MulAut.conj g (e x) = tInv
@@ -88,7 +77,7 @@ theorem Conf2A.center_Iv (C : Conf2A G t p f v w Iv Iw Ivw P) :
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := C.iso_v
   have hcent : ∀ z : ↥Iv, (∀ x : ↥Iv, z * x = x * z) → (e.symm z = 1 ∨ e.symm z = -1) := by
     intro z hz
-    apply sl2c_center_eq
+    apply GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center
     rw [Subgroup.mem_center_iff]
     intro B
     apply e.injective
@@ -142,7 +131,7 @@ theorem Conf2A.injOn_Iv (C : Conf2A G t p f v w Iv Iw Ivw P) (hIL : Iv ≤ L)
       have : (⟨v, hvL⟩ : ↥L) = (⟨x, hxL⟩ : ↥L)⁻¹ * ⟨y, hyL⟩ := Subtype.ext h1.symm
       rw [this]
       exact hz
-    have := eq_one_of_involution_mem_odd (C := center ↥L) hodd hvZ (Subtype.ext C.v_sq)
+    have := eq_one_of_involution_mem_odd (Z := center ↥L) hodd hvZ (Subtype.ext C.v_sq)
     exact C.v_ne_one (congrArg Subtype.val this)
 
 
@@ -157,7 +146,7 @@ theorem Conf2A.image_Iv (C : Conf2A G t p f v w Iv Iw Ivw P) (hIL : Iv ≤ L)
   set t' : ↥L ⧸ center ↥L := QuotientGroup.mk ⟨v, hvL⟩ with ht'
   have hle : ∀ x : ↥L, (x : G) ∈ Iv → π x ∈ S := by
     intro x hx
-    have hperf : ⁅Iv, Iv⁆ = Iv := commutator_self_of_quasisimple C.comp_v.isQuasisimple
+    have hperf : ⁅Iv, Iv⁆ = Iv := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self C.comp_v.isQuasisimple
     have hx' : (x : G) ∈ ⁅Iv, Iv⁆ := by rw [hperf]; exact hx
     have key : ∀ y ∈ ⁅Iv, Iv⁆, ∃ hyL : y ∈ L, π ⟨y, hyL⟩ ∈ S := by
       intro y hy

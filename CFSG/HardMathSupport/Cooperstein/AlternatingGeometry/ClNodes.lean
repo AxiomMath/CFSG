@@ -32,7 +32,7 @@ theorem theta_node_data {X S L : Subgroup G} (hX : CFSG.Open.IsKGroup ↥X) (hA 
   have hVN : L ⊔ S ≤ Subgroup.normalizer (blockV S L : Set G) :=
     Coordinator.sup_le_normalizer_blockV S L
   have hV : CFSG.Open.IsElemAbelian 2 (blockV S L) :=
-    CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf _
+    Sec15.SimsBaumann.sbred_isElemAbelian _
   have hpS : pCoreOf 2 (L ⊔ S) ≤ S := Coordinator.twoCore_sup_le hA hL hSL
   obtain ⟨π, hπ, hkerπ, hAd, hequiv, hker⟩ := hNS
   have hUV : ⁅blockV S L, L⁆ ≤ blockV S L := by

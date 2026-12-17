@@ -21,7 +21,7 @@ theorem exists_fixed_canonical {C : GL (Fin n) K}
       ∃ r, n = 2 * r ∧ (C : Matrix (Fin n) (Fin n) K) = blockSwapJ n r) :
     ∃ Cl : GL (Fin n) h.fixedField,
       (Cl : Matrix (Fin n) (Fin n) h.fixedField).map h.fixedField.subtype = C := by
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   rcases hcase with h1 | ⟨r, hr, hJ⟩
   · exact ⟨1, by rw [Units.val_one, Matrix.map_one _ (map_zero _) (map_one _), h1]⟩
   · refine ⟨blockSwapGL (K := h.fixedField) (r := r) (by omega), ?_⟩
@@ -67,7 +67,7 @@ theorem even_unitary_canonical_field_involution_odd_core {f n : ℕ} {K : Type} 
     {H : Subgroup (MulAut (primeFormP h (C : Matrix (Fin n) (Fin n) K)))}
     (hH : inner (primeFormP h (C : Matrix (Fin n) (Fin n) K)) ≤ H) :
     CFSG.oddCore ↥(H ⊓ centralizer {primeFormFieldHom h hC σ}) = ⊥ := by
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have := fixedField_finite h
   have := EvenCatalog.finite_mulAut_primeFormP (C := C) h
   obtain ⟨Cl, hCl⟩ := exists_fixed_canonical h hcase

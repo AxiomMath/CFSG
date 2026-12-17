@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6eOrbit
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -66,7 +67,7 @@ theorem g₁_mem_aeSub (δ : ZMod 2) :
   show wsum (⟨fun z => δ * ind {2, 4} z, g₁⟩ : Wr 8) = 0
   simp only [wsum, Fin.sum_univ_eight, ind_24_eq]
   simp
-  exact zmod_two_add_self δ
+  exact zmod2_add_self δ
 
 theorem mkQ_ofPerm_mem_aeBar8 {σ : Equiv.Perm (Fin 8)} (hσ : Equiv.Perm.sign σ = 1) :
     mkQ 8 (ofPerm σ) ∈ aeBar8 := by

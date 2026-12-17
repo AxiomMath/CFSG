@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SmithB42D4Pure
 public import CFSG.LieType.Steinberg.Adjoint.RankOne
 public import CFSG.Sporadic.Schreier.J4SSylow
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,11 +13,6 @@ open scoped commutatorElement
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.QuasithinUnique.Vol2Native.L239.Lie.D4
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-
-theorem orderOf_conj' {G : Type*} [Group G] (a b : G) : orderOf (b * a * b⁻¹) = orderOf a := by
-  have h := orderOf_injective (MulAut.conj b).toMonoidHom (MulAut.conj b).injective a
-  rw [← h]
-  rfl
 
 theorem rho_fixed_roots {α : Fin TwistTag.D4.tag.rank → ℤ}
     (hα : IsRoot TwistTag.D4.tag α) (hρ : permLattice TwistTag.D4.perm α = α) :
@@ -67,13 +63,13 @@ variable {K : Type} [Field K] [CharP K 2]
 local notation "Xr" => pinnedX TwistTag.D4.tag K
 
 theorem pow_two_HH (μ lam : K) : (Xr d4H μ * Xr d4H lam) ^ 2 = 1 := by
-  rw [← pinnedX_add, sq, Xr_mul_self]
+  rw [← pinnedX_add, sq, QuasithinUnique.Lin2.D4Exam.d4_mul_self]
 
 theorem pow_two_of_comm {α : Fin TwistTag.D4.tag.rank → ℤ} (h : d4CommB d4H α = true)
     (μ lam : K) : (Xr d4H μ * Xr α lam) ^ 2 = 1 := by
   have hc := (commute_of_d4CommB (K := K) h μ lam).eq
-  rw [sq, mul_assoc, ← mul_assoc (Xr α lam), ← hc, mul_assoc, Xr_mul_self, mul_one,
-    Xr_mul_self]
+  rw [sq, mul_assoc, ← mul_assoc (Xr α lam), ← hc, mul_assoc, QuasithinUnique.Lin2.D4Exam.d4_mul_self, mul_one,
+    QuasithinUnique.Lin2.D4Exam.d4_mul_self]
 
 theorem pow_four_of_sum {α γ : Fin TwistTag.D4.tag.rank → ℤ} (h : d4SumB d4H α γ = true)
     (μ lam : K) : (Xr d4H μ * Xr α lam) ^ 4 = 1 := by
@@ -81,7 +77,7 @@ theorem pow_four_of_sum {α γ : Fin TwistTag.D4.tag.rank → ℤ} (h : d4SumB d
   rw [commutatorElement_def, Xr_inv, Xr_inv] at hc
   have h2 : (Xr d4H μ * Xr α lam) ^ 2 = Xr γ (μ * lam) := by
     rw [sq, ← hc]; group
-  rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, h2, sq, Xr_mul_self]
+  rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, h2, sq, QuasithinUnique.Lin2.D4Exam.d4_mul_self]
 
 end Orders
 
@@ -128,7 +124,7 @@ theorem orderOf_H_negH_dvd [Finite K] (μ lam : K) :
     rw [canonicalRep_conj_charTwo' _ (isRoot_of_d4 (by decide +kernel)), hC]
   have h2 : n * Xr (-d4C) lam * n⁻¹ = Xr (-d4H) lam := by
     rw [canonicalRep_conj_charTwo' _ (isRoot_of_d4 (by decide +kernel)), smul_neg, hC]
-  rw [← h1, ← h2, ← conj_mul2, orderOf_conj']
+  rw [← h1, ← h2, ← aux_conj_mul, ComponentClassification.RankTwoClassical.orderOf_conj']
   exact orderOf_C_negC_dvd μ lam
 
 include hσ3 in
@@ -158,7 +154,7 @@ theorem order_mul_conj {g : ModGL TwistTag.D4.tag K} (hg : g ∈ C₀) :
   have e2 : Xr d4H 1 * (b * Xr ((w : WeylGroup TwistTag.D4.tag) • d4H) lam * b⁻¹) =
       b * (Xr d4H μ * Xr ((w : WeylGroup TwistTag.D4.tag) • d4H) lam) * b⁻¹ := by
     rw [← hμ, inv_inv]; group
-  rw [e1, e2, orderOf_conj']
+  rw [e1, e2, ComponentClassification.RankTwoClassical.orderOf_conj']
   rcases rho_fixed_roots hroot hfixw with h | h | h | h | h | h <;> rw [h]
   · exact Or.inl ((orderOf_dvd_of_pow_eq_one
       (pow_two_of_comm (by decide +kernel) μ lam)).trans (by norm_num))

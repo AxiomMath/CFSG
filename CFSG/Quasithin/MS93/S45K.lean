@@ -41,7 +41,7 @@ theorem commutator_mid_le (hZV : c.HZV) (hQ4 : c.HQ4) (hp : IsGoodPath _ p N) {a
   set Wh := whv h (p a) (p (a + 2)) with hWh
   set Wμ := whv h (p (a + 4)) (p (a + 2)) with hWμ
   have hKVh : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (Vh : Set _) :=
-    le_normalizer_sup (c.stab_le_normalizer_vcirc _) (stab_le_normalizer_zm _ _)
+    A1a.le_normalizer_sup (c.stab_le_normalizer_vcirc _) (stab_le_normalizer_zm _ _)
   have hKWh : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (Wh : Set _) :=
     S4A.le_normalizer_conjCl _ _
   have hQK : Qv (puAmalgam h.le) (p a) ≤ stab (puAmalgam h.le) (p a) := qv_le_stab _ _
@@ -122,8 +122,8 @@ theorem commutator_whv_qv_le_vhat (hZV : c.HZV) (hQ4 : c.HQ4) (hp : IsGoodPath _
     qv_le_stab_of_adj _ hγβ.symm
   have hTn : Qv (puAmalgam h.le) (p (a + 1)) ≤ Subgroup.normalizer ((Vγ ⊔ Vh : Subgroup _) :
       Set (puAmalgam h.le).Universal) :=
-    le_normalizer_sup (hTγ.trans (le_normalizer_sup (c.stab_le_normalizer_vcirc _)
-      (stab_le_normalizer_zm _ _))) (hTα.trans (le_normalizer_sup (c.stab_le_normalizer_vcirc _)
+    A1a.le_normalizer_sup (hTγ.trans (A1a.le_normalizer_sup (c.stab_le_normalizer_vcirc _)
+      (stab_le_normalizer_zm _ _))) (hTα.trans (A1a.le_normalizer_sup (c.stab_le_normalizer_vcirc _)
         (stab_le_normalizer_zm _ _)))
   have hKQ : stab (puAmalgam h.le) (p a) ≤
       Subgroup.normalizer (Qv (puAmalgam h.le) (p a) : Set _) :=

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankFourTheoremC.FischerPending.Rank
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2_Cand
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -68,7 +70,7 @@ theorem ObstructionSetting.pRank_eq_two (hS : ObstructionSetting G) (hD1 : Theor
     (P.isPGroup.to_le hDP) (hDH.trans hHM')
   set P'' : Sylow p G := ((m : G)⁻¹) • P' with hP''
   have hDP'' : D ≤ (P'' : Subgroup G) := by
-    rw [hP'', sylow_coe_smul_eq_map]
+    rw [hP'', coe_sylow_smul_eq_map]
     intro d hd
     refine ⟨(m : G) * d * (m : G)⁻¹, hm ⟨d, hd, rfl⟩, ?_⟩
     simp [mul_assoc]

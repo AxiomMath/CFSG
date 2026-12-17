@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.E6InF4Assemble
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.ConjMain
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 

@@ -1,18 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.CoprimeSeriesCoverTrivial
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 open Subgroup
 
 namespace CFSG.LieType.Steinberg.CentralExt.SylowEight
-
-theorem exists_notMem_finset {A : Type*} [Finite A] (s : Finset A) (h : s.card < Nat.card A) :
-    ∃ a, a ∉ s := by
-  obtain ⟨a, -, ha⟩ := Set.exists_mem_notMem_of_ncard_lt_ncard (s := (s : Set A))
-    (t := Set.univ) (by rwa [Set.ncard_coe_finset, Set.ncard_univ])
-  exact ⟨a, ha⟩
 
 theorem form_eq_zero {A : Type*} [Group A] [Finite A] (hcomm : ∀ a b : A, a * b = b * a)
     (hsq : ∀ a : A, a * a = 1) (h8 : Nat.card A = 8) {T : Type*} (σ : T → A → A)
@@ -40,12 +35,12 @@ theorem form_eq_zero {A : Type*} [Group A] [Finite A] (hcomm : ∀ a b : A, a * 
     rw [hB₁, hB₂, hB₂, hdiag b a hb ha] at e
     have key : ∀ p q r : ZMod 2, p + q + (r + p) = p → q + r = p := by decide
     exact key _ _ _ e
-  obtain ⟨x, hx⟩ := exists_notMem_finset ({1} : Finset A)
+  obtain ⟨x, hx⟩ := exists_avoid ({1} : Finset A)
     (by rw [Finset.card_singleton, h8]; norm_num)
   rw [Finset.mem_singleton] at hx
-  obtain ⟨y, hy⟩ := exists_notMem_finset ({1, x} : Finset A)
+  obtain ⟨y, hy⟩ := exists_avoid ({1, x} : Finset A)
     (lt_of_le_of_lt Finset.card_le_two (by rw [h8]; norm_num))
-  obtain ⟨z, hz⟩ := exists_notMem_finset ({1, x, y, x * y} : Finset A)
+  obtain ⟨z, hz⟩ := exists_avoid ({1, x, y, x * y} : Finset A)
     (lt_of_le_of_lt Finset.card_le_four (by rw [h8]; norm_num))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hy hz
   obtain ⟨hy1, hyx⟩ := hy
@@ -221,7 +216,7 @@ theorem ker_eq_bot_of_sylow_eight {G : Type*} [Group G] [Finite G] (P : Sylow 2 
     change x ∈ (⊥ : Subgroup G)
     rw [mem_bot]
     by_contra hx1
-    obtain ⟨y, hy⟩ := exists_notMem_finset ({1, ⟨x, hx⟩} : Finset (P : Subgroup G))
+    obtain ⟨y, hy⟩ := exists_avoid ({1, ⟨x, hx⟩} : Finset (P : Subgroup G))
       (lt_of_le_of_lt Finset.card_le_two (by rw [h8]; norm_num))
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hy
     obtain ⟨t, ht⟩ := htr x hx y y.2 hx1 fun h => hy.1 (Subtype.ext h)

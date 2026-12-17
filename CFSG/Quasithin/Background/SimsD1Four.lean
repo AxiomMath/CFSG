@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.D1Statement
 public import CFSG.Quasithin.Background.A4Defs
 import CFSG.Quasithin.Background.SimsD1Twelve
 import CFSG.Quasithin.EmptyFaithfulMultiple.InputD14Proof
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -42,7 +45,7 @@ theorem not_thompsonJ_le_pCoreOf (h : D11Hyp G₁ G₂ T V M₂) (hVR₂ : V ≤
   have hC := D14.inf_pCoreOf_normal h hVR₂ hchief hdual
   have hJR : thompsonJ (pCoreOf 2 G₁) ≤ pCoreOf 2 G₁ := B6.thompsonJ_le _
   have hJ : thompsonJ (pCoreOf 2 G₁ ⊓ pCoreOf 2 G₂) = thompsonJ (pCoreOf 2 G₁) :=
-    B6.thompsonJ_eq_of_le (le_inf hJR hle) inf_le_left
+    GammaExtra.thompsonJ_eq_of_le (le_inf hJR hle) inf_le_left
   have h2 : G₂ ≤ Subgroup.normalizer (thompsonJ (pCoreOf 2 G₁) : Set G) := by
     rw [← hJ]
     exact hC.trans (normalizer_le_normalizer_thompsonJ _)
@@ -65,7 +68,7 @@ theorem isElemAbelian_conjClosure (h : D11Hyp G₁ G₂ T V M₂) (hVR₂ : V �
   have hUQ : conjClosure V G₂ ≤ pCoreOf 2 G₁ ⊓ pCoreOf 2 G₂ := conjClosure_le fun g hg v hv =>
     (Subgroup.mem_normalizer_iff.mp (hC hg) v).mp ⟨hVR hv, hVR₂ hv⟩
   have hQU := D15Proof.le_centralizer_conjClosure h hC
-  refine B2F.isElemAbelian_closure ?_ ?_
+  refine Sporadic.Th.Max3.Rank.isElemAbelian_closure ?_ ?_
   · rintro _ ⟨k, hk, z, hz, rfl⟩ _ ⟨k', hk', z', hz', rfl⟩
     exact (Subgroup.mem_centralizer_iff.mp (hQU (hUQ (mem_conjClosure hk hz))) _
       (mem_conjClosure hk' hz')).symm
@@ -83,7 +86,7 @@ theorem commutator_le_centerOf (h : D11Hyp G₁ G₂ T V M₂) (hmp : MinParabol
   set R₂ := pCoreOf 2 G₂
   set U := conjClosure V G₂
   set P := oTwoUpper G₂ with hPdef
-  rw [F6.twoResidual_eq_oTwoUpper G₂]
+  rw [H13.twoResidual_eq_oTwoUpper_bridge G₂]
   have hR₂P : ⁅R₂, P⁆ ≤ R ⊓ R₂ := D15Proof.commutator_pCoreOf_le h hmp hRR₂ hC
   have hQU : R ⊓ R₂ ≤ Subgroup.centralizer (U : Set G) :=
     D15Proof.le_centralizer_conjClosure h hC
@@ -97,7 +100,7 @@ theorem commutator_le_centerOf (h : D11Hyp G₁ G₂ T V M₂) (hmp : MinParabol
   set I := ⁅U, P⁆
   have hIU : I ≤ U := Subgroup.le_normalizer_iff_commutator_le_left.mp (hPG₂.trans hG₂U)
   have hG₂I : G₂ ≤ Subgroup.normalizer (I : Set G) :=
-    D14.le_normalizer_commutator hG₂U (le_normalizer_oTwoUpper G₂)
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hG₂U (le_normalizer_oTwoUpper G₂)
   set W := I ⊓ Subgroup.centralizer (R₂ : Set G)
   have hWU : W ≤ U := inf_le_left.trans hIU
   have hG₂W : G₂ ≤ Subgroup.normalizer (W : Set G) := fun g hg =>
@@ -206,7 +209,7 @@ theorem exists_isFFInt (h : D11Hyp G₁ G₂ T V M₂) (hVR₂ : V ≤ pCoreOf 2
   have hU2 : IsPGroup 2 (conjClosure V G₂) := (pCoreOf_isPGroup 2 G₂).to_le hUR₂
   have hUP := D14.commutator_le_commutator_commutator hU2 hUG₂ hG₂U
   have hne := D15Proof.commutator_ne_bot h
-  rw [← F6.twoResidual_eq_oTwoUpper G₂] at hUP hne
+  rw [← H13.twoResidual_eq_oTwoUpper_bridge G₂] at hUP hne
   set R := pCoreOf 2 G₁
   set R₂ := pCoreOf 2 G₂
   set U := conjClosure V G₂
@@ -216,7 +219,7 @@ theorem exists_isFFInt (h : D11Hyp G₁ G₂ T V M₂) (hVR₂ : V ≤ pCoreOf 2
   have hIU : I ≤ U := Subgroup.le_normalizer_iff_commutator_le_left.mp (hPG₂.trans hG₂U)
   have hIG₂ : I ≤ G₂ := hIU.trans hUG₂
   have hG₂I : G₂ ≤ Subgroup.normalizer (I : Set G) :=
-    D14.le_normalizer_commutator hG₂U (le_normalizer_twoResidual G₂)
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hG₂U (le_normalizer_twoResidual G₂)
   have hIE : IsElemAbelian 2 I := by
     rw [B6.isElemAbelian_iff] at hUE ⊢
     exact ⟨fun a ha b hb => hUE.1 a (hIU ha) b (hIU hb), fun a ha => hUE.2 a (hIU ha)⟩
@@ -270,7 +273,7 @@ theorem d14_finite (h : D11Hyp G₁ G₂ T V M₂) (hVR₂ : V ≤ pCoreOf 2 G�
     commutator_le_centerOf h hmp (not_pCoreOf_le_pCoreOf h hVR₂ hchief hdual) hVR₂ hchief hdual,
     twoResidual_eq_commutator_thompsonJ h hmp (not_thompsonJ_le_pCoreOf h hVR₂ hchief hdual),
     h.thompsonJ_eq, exists_isFFInt h hVR₂ hchief hdual, fun hsolv hchar => ?_⟩
-  rw [F6.twoResidual_eq_oTwoUpper G₂]
+  rw [H13.twoResidual_eq_oTwoUpper_bridge G₂]
   exact EmptyFaithfulMultiple.inputD14Solvable_holds G G₁ G₂ T V M₂ h hVR₂ hchief hdual hsolv
     hchar
 

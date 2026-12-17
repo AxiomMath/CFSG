@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsUnbalInner
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 

@@ -162,7 +162,7 @@ theorem rcSet_stronglyClosed_K₁ (P : Sylow p G) {S S₀ : Subgroup G} (hSP : S
   have hC' : k'⁻¹ * x' * k' ∈ centralizer ((S.subgroupOf K₁ : Subgroup K₁) : Set K₁) :=
     (sup_le hH'C hZC) hmem
   have hCG : k⁻¹ * x * k ∈ centralizer (S : Set G) := by
-    have := (mem_centralizer_subgroupOf_iff le_sup_left).1 hC'
+    have := (OddStandard.AltStdCycTwo.YOne.mem_centralizer_subgroupOf_iff le_sup_left).1 hC'
     rwa [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv] at this
   obtain ⟨m, hm, hmeq⟩ := exists_normalizer_conj_of_le T₁ le_sup_left hST hSc hxK₁ hk
     (rcSet_le_centralizer S P hx) hCG

@@ -18,7 +18,7 @@ open CFSG CFSG.Monster CFSG.Monster.Existence CFSG.Monster.Code CFSG.Monster.Spi
   CFSG.Monster.B.Short CFSG.Monster.B CFSG.Monster.B.Rep4371 CFSG.Monster.VisCert
   CFSG.Monster.VisQuot CFSG.Monster.ScalarKernel CFSG.Monster.B.TwoA.Census
 
-private theorem alphaOne_pauli_zero_zero_four_0 :
+public theorem alphaOne_pauli_zero_zero_four_0 :
     alphaN 1 (false, 0, 4) = (false, 3, 56) := by
   decide +kernel
 

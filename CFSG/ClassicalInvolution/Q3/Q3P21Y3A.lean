@@ -52,7 +52,7 @@ theorem liftY {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {z : G} {K
     rw [mul_inv_eq_iff_eq_mul]
     exact h1
   have hlocy : ∀ a, Gaps.locAut hΩ hyz a = y₀ * a * y₀⁻¹ := fun a => by
-    rw [locAut_eq_conj3 hΩ hy hyz a, hyy₀]
+    rw [RouteD.locAut_eq_conj hΩ hy hyz a, hyy₀]
   have hKy : K ≤ Subgroup.centralizer ({y} : Set G) := by
     refine (locAut_fixed_iff3 c.hΩ c.hex c.hP1 c.hO3 hyz c.hKz).mpr fun a ha => ?_
     rw [hlocy]

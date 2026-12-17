@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T6DH51Twin
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -53,7 +55,7 @@ theorem inducedImagePsp_facts {A : Subgroup G} {s z₁ z₂ : G}
       apply Subtype.ext
       obtain ⟨k, hkA, hk⟩ := hw
       have hk' : oddQuotMk s k = (w : OddQuot s) := hk
-      have hkk : k * k = 1 := Subtype.ext (Lemma52Proof.mul_self_eq_one_of_mem hA hkA)
+      have hkk : k * k = 1 := Subtype.ext (PhilipHall.Frame.FrameAEmptyPf.elem_sq hA hkA)
       show (w : OddQuot s) * w = 1
       rw [← hk', ← map_mul, hkk, map_one]
     rw [← map_mul, hww, map_one]
@@ -122,7 +124,7 @@ theorem hyp51At_of_pair_layers {Φ : Set (Subgroup G)} {c b b' d k y : G} {M M' 
     Lemma52Proof.le_centralizer_of_mem hB hcB hdB
   have hyC : y ∈ Subgroup.centralizer ({c} : Set G) := (sup_le hMC hM'C) hy
   have hcC : c ∈ Subgroup.centralizer ({c} : Set G) :=
-    Lemma52Proof.self_mem_centralizer_singleton c
+    mem_centralizer_self c
   obtain ⟨j₁, hj₁⟩ := exists_modOdd_le_secComp hΦ D hM
   obtain ⟨j₂, hj₂⟩ := exists_modOdd_le_secComp hΦ D hM'
   have hb₁ : oddQuotMk c ⟨b, hbC⟩ ∈ modOdd c M := oddQuotMk_mem_modOdd hMb.mem hbC
@@ -145,7 +147,7 @@ theorem hyp51At_of_pair_layers {Φ : Set (Subgroup G)} {c b b' d k y : G} {M M' 
   have hbL : oddQuotMk c ⟨b, hbC⟩ ∈ L := hle₁ hb₁
   have hb'L : oddQuotMk c ⟨b', hb'C⟩ ∈ L := hle₂ hb₂
   have hyL : oddQuotMk c ⟨y, hyC⟩ ∈ L :=
-    (sup_le hle₁ hle₂) (oddQuotMk_mem_sup3 hMC hM'C hy hyC)
+    (sup_le hle₁ hle₂) (TwinVertex.oddQuotMk_mem_sup hMC hM'C hy hyC)
   have hkc : ∀ x ∈ L, oddQuotMk c ⟨k, hkC⟩ * x = x * oddQuotMk c ⟨k, hkC⟩ := hk L hL
   have hdk : oddQuotMk c ⟨d, hdC⟩ = oddQuotMk c ⟨y, hyC⟩ * oddQuotMk c ⟨k, hkC⟩ := by
     have e : (⟨d, hdC⟩ : ↥(Subgroup.centralizer ({c} : Set G))) = ⟨k, hkC⟩ * ⟨y, hyC⟩ :=
@@ -177,7 +179,7 @@ theorem hyp51At_of_pair_layers {Φ : Set (Subgroup G)} {c b b' d k y : G} {M M' 
     let ψ := (sectionQuotientHom (normalizesLayer_of_secData3 hΦ)).comp (D.hom j₁)
     have hψ1 : ∃ x, ψ x ≠ 1 :=
       Q3CH.exists_comp_ne_one D _ (sectionQuotientHom_injective _) j₁
-    obtain ⟨-, ⟨e⟩⟩ := range_m11 m11Facts hc ψ hψ1
+    obtain ⟨-, ⟨e⟩⟩ := range_m11 MilestoneAssembly.m11Facts hc ψ hψ1
     have hcL : oddQuotMk c ⟨c, hcC⟩ ∈ ψ.range := by
       have h1 : oddQuotMk c ⟨c, hcC⟩ = oddQuotMk c ⟨b, hbC⟩ * oddQuotMk c ⟨b', hb'C⟩ := by
         rw [← map_mul]
@@ -196,11 +198,11 @@ theorem hyp51At_of_pair_layers {Φ : Set (Subgroup G)} {c b b' d k y : G} {M M' 
         have h3 := congrArg e h2
         rw [map_mul, map_mul, MulEquiv.apply_symm_apply] at h3
         exact h3
-      rw [center_m11_eq_bot m11Facts] at h1
+      rw [center_m11_eq_bot MilestoneAssembly.m11Facts] at h1
       exact e.injective ((Subgroup.mem_bot.mp h1).trans (map_one e).symm)
     have h1 : oddQuotMk c ⟨c, hcC⟩ = 1 := congrArg Subtype.val hcen
     have hcc : (⟨c, hcC⟩ : ↥(Subgroup.centralizer ({c} : Set G))) * ⟨c, hcC⟩ = 1 :=
-      Subtype.ext (Lemma52Proof.mul_self_eq_one_of_mem hB hcB)
+      Subtype.ext (PhilipHall.Frame.FrameAEmptyPf.elem_sq hB hcB)
     exact hc1 (congrArg Subtype.val (eq_one_of_oddQuotMk_eq_one hcc h1))
 
 end Main

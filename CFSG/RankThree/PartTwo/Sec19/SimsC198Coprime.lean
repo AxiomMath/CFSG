@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec19.SimsC198Defs
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -42,23 +43,9 @@ theorem comap_conj_le_centralizer (𝒟 : Subgroup (MulAut S)) (L : Subgroup S) 
 
 namespace CoprimeAux
 
-theorem conj_injective_of_center_eq_bot (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [injective_iff_map_eq_one]
-  intro s hs
-  have hmem : s ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 : MulAut.conj s g = g := by rw [hs]; rfl
-    rw [MulAut.conj_apply] at h1
-    calc g * s = (s * g * s⁻¹) * s := by rw [h1]
-      _ = s * g := by group
-  rw [hZ] at hmem
-  exact Subgroup.mem_bot.mp hmem
-
 theorem pow_three_eq_one_of_conj_mem (hZ : Subgroup.center S = ⊥) (h3 : ∀ φ ∈ 𝒟, φ ^ 3 = 1)
     {s : S} (hs : MulAut.conj s ∈ 𝒟) : s ^ 3 = 1 := by
-  apply conj_injective_of_center_eq_bot hZ
+  apply conj_inj_of_center_bot hZ
   rw [map_pow, map_one]
   exact h3 _ hs
 
@@ -93,7 +80,7 @@ end CoprimeAux
 theorem card_comap_conj (hZ : Subgroup.center S = ⊥)
     (h𝒟 : 𝒟 ≤ CFSG.ComponentClassification.OuterAutomorphisms.inner S) :
     Nat.card (𝒟.comap (MulAut.conj : S →* MulAut S)) = Nat.card 𝒟 := by
-  have hinj := CoprimeAux.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   refine Nat.card_congr (Equiv.ofBijective
     (fun s : 𝒟.comap (MulAut.conj : S →* MulAut S) =>
       (⟨MulAut.conj (s : S), Subgroup.mem_comap.mp s.2⟩ : 𝒟)) ⟨?_, ?_⟩)
@@ -106,7 +93,7 @@ theorem card_comap_conj (hZ : Subgroup.center S = ⊥)
 theorem isElemAbelian_comap_conj (hZ : Subgroup.center S = ⊥)
     (hab : ∀ φ ∈ 𝒟, ∀ ψ ∈ 𝒟, φ * ψ = ψ * φ) (h3 : ∀ φ ∈ 𝒟, φ ^ 3 = 1) :
     CFSG.Open.IsElemAbelian 3 (𝒟.comap (MulAut.conj : S →* MulAut S)) := by
-  have hinj := CoprimeAux.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   refine ⟨isMulCommutative_iff.mpr fun a b => ?_,
     fun x hx => CoprimeAux.pow_three_eq_one_of_conj_mem hZ h3 (Subgroup.mem_comap.mp hx)⟩
   apply Subtype.ext

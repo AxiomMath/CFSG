@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Item153Twin3ProofNorm
 import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofRead
 import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepQuot
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -59,8 +60,8 @@ theorem hasFaithfulE9_of_case1487 {A : Subgroup G} {c : G} {L : Subgroup G}
     Sec14.img148_le_normalizer (Sec16.le_normalizer_deltaZero (A := A) (LB := lB A) M)
   have hJ₁M : J₁ ≤ M ⊔ A := hJ₁.trans (inf_le_right.trans le_sup_left)
   have hJ₂M : J₂ ≤ M ⊔ A := hJ₂.trans (inf_le_right.trans le_sup_left)
-  rw [img148_sup hJ₁M le_sup_right] at hP₁
-  rw [img148_sup hJ₂M le_sup_right] at hP₂
+  rw [Sec14.img148_sup hJ₁M le_sup_right] at hP₁
+  rw [Sec14.img148_sup hJ₂M le_sup_right] at hP₂
   have hJ₁D : img148 A M J₁ ≤ img148 A M (deltaZero A (lB A) M) := hsup ▸ le_sup_left
   have hJ₂D : img148 A M J₂ ≤ img148 A M (deltaZero A (lB A) M) := hsup ▸ le_sup_right
   obtain ⟨hZ, hE9⟩ : Subgroup.center ↥U = ⊥ ∧
@@ -102,19 +103,19 @@ theorem map_conj_eq_of_item148
       have htN : t ∈ Subgroup.normalizer (X : Set G) := by
         have h := pow_mem ht2N (m + 1)
         rwa [htsq] at h
-      exact Late.map_conj_eq_of_mem_normalizer htN
+      exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 htN
     have h23 : X₂ ≠ X₃ := by
       intro he
       apply h12
       have h := congrArg (fun S : Subgroup G => S.map (MulAut.conj t⁻¹).toMonoidHom) he
       rw [hX₂def, hX₃def, Late.map_conj_map_conj, Late.map_conj_map_conj,
         show t⁻¹ * t = 1 by group, show t⁻¹ * (t ^ 2) = t by group,
-        Late.map_conj_one] at h
+        LieType.Steinberg.map_conj_one] at h
       exact h.trans hX₂def.symm
     have hX₂θ : X₂ ∈ thetaComponentsIn M :=
-      map_conj_mem_thetaComponentsIn (Subgroup.le_normalizer ht) hXM
+      Proof1423.map_conj_mem_thetaComponentsIn1423 (Subgroup.le_normalizer ht) hXM
     have hX₃θ : X₃ ∈ thetaComponentsIn M :=
-      map_conj_mem_thetaComponentsIn (Subgroup.le_normalizer (pow_mem ht 2)) hXM
+      Proof1423.map_conj_mem_thetaComponentsIn1423 (Subgroup.le_normalizer (pow_mem ht 2)) hXM
     obtain ⟨heq149, -, -⟩ := h149 M hMY
     have hX0Δ : oPrimeResidualOf 3 (delta A (lB A) M) ≤ deltaZero A (lB A) M := by
       rw [heq149]

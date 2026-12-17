@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.L32AM51a
 public import CFSG.Quasithin.Background.SmithB45LnL4Main
 public import CFSG.Quasithin.Background.SmithB42LnL42
 public import CFSG.Quasithin.Background.B69Red
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -109,7 +110,7 @@ theorem sq_eq_one (v : Hat V H W) : v ^ 2 = 1 := by
   exact C.sec_sq v
 
 theorem isQuasisimple_autK : CFSG.IsQuasisimple ↥C.autK :=
-  B1Red.isQuasisimple_of_open (isQuasisimple_of_alt8 C.iota)
+  B1Red.isQuasisimple_of_open (EvenSporadicStandard.HSStd.Zassenhaus.Outer.isQuasisimple_of_equiv_alt8 C.iota)
 
 theorem center_autK : Subgroup.center ↥C.autK = ⊥ := by
   have : IsSimpleGroup (alternatingGroup (Fin 8)) := Alt8.isSimpleGroup
@@ -142,7 +143,7 @@ theorem sqtkGroup_range (hA21 : AsA21SQTKSection) : SQTKGroup ↥C.act.range := 
     (fun y => by
       obtain ⟨x, hx⟩ := MonoidHom.rangeRestrict_surjective C.act y
       exact ⟨⟨x, trivial⟩, hx⟩) Λ
-    (B5.layer_eq_top_of_quasisimple hΛq) ?_
+    (WholeGroup.layer_eq_top_of_isQuasisimple hΛq) ?_
   intro q
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
   refine ⟨1, ?_⟩

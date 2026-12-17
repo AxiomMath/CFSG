@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotRoots
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneF4Inner
+import CFSG.LieType.Chevalley.OrdinaryRootCentralizerGeneration
 
 public section
 
@@ -17,34 +18,13 @@ section General
 variable {τ : Tag} {K : Type} [Field K]
 
 
-theorem rootSubgroup_smul_le_of_canonicalRep_mem {M : Subgroup (ModGL τ K)} {w : WeylGroup τ}
-    (hw : canonicalRep (coxeterSystem τ) K w ∈ M) {δ : Fin τ.rank → ℤ} (hδ : IsRoot τ δ)
-    (hδM : rootSubgroup τ K δ ≤ M) : rootSubgroup τ K (w • δ) ≤ M := by
-  rw [← (canonical_weyl_root_transport τ K).2.1 w δ hδ]
-  rintro _ ⟨x, hx, rfl⟩
-  exact mul_mem (mul_mem hw (hδM hx)) (inv_mem hw)
-
-theorem rootSubgroup_single_le_parabolicLevi' {J : Set (Fin τ.rank)} {j : Fin τ.rank}
-    (hj : j ∈ J) : rootSubgroup τ K (Pi.single j 1) ≤ parabolicLevi τ K J :=
-  (Subgroup.closure_le _).2 (by
-    rintro _ ⟨c, rfl⟩
-    rw [pinnedX_single]
-    exact xUnit_mem_parabolicLevi hj c)
-
-theorem rootSubgroup_neg_single_le_parabolicLevi' {J : Set (Fin τ.rank)} {j : Fin τ.rank}
-    (hj : j ∈ J) : rootSubgroup τ K (-Pi.single j 1) ≤ parabolicLevi τ K J :=
-  (Subgroup.closure_le _).2 (by
-    rintro _ ⟨c, rfl⟩
-    rw [pinnedX_neg_single]
-    exact yUnit_mem_parabolicLevi hj c)
-
 theorem rootSubgroup_le_parabolicLevi {J : Set (Fin τ.rank)} {γ : Fin τ.rank → ℤ}
     (hγ : γ ∈ parabolicRoots τ J) : rootSubgroup τ K γ ≤ parabolicLevi τ K J := by
   rcases IsRoot.height_pos_or_neg hγ.1 with hpos | hneg
   · obtain ⟨w, hw, j, hj, hwj⟩ := exists_mem_parabolicWeylGroup_smul _ γ rfl ⟨hγ, hγ.1, hpos⟩
     rw [← hwj]
     exact rootSubgroup_smul_le_of_canonicalRep_mem (canonicalRep_mem_parabolicLevi hw)
-      (isRoot_single τ j) (rootSubgroup_single_le_parabolicLevi' hj)
+      (isRoot_single τ j) (LieType.Chevalley.rootSubgroup_single_le_parabolicLevi hj)
   · have hneg' : -γ ∈ parabolicPosRoots τ J :=
       ⟨⟨IsRoot.neg hγ.1, fun i hi => by rw [Pi.neg_apply, hγ.2 i hi, neg_zero]⟩,
         IsRoot.neg hγ.1, by rw [height_neg]; omega⟩
@@ -52,7 +32,7 @@ theorem rootSubgroup_le_parabolicLevi {J : Set (Fin τ.rank)} {γ : Fin τ.rank 
     have e : γ = w • (-Pi.single j 1 : Fin τ.rank → ℤ) := by rw [smul_neg, hwj, neg_neg]
     rw [e]
     exact rootSubgroup_smul_le_of_canonicalRep_mem (canonicalRep_mem_parabolicLevi hw)
-      (isRoot_neg_single τ j) (rootSubgroup_neg_single_le_parabolicLevi' hj)
+      (isRoot_neg_single τ j) (LieType.Chevalley.rootSubgroup_neg_single_le_parabolicLevi hj)
 
 theorem rootSpan_parabolicRoots_le_parabolicLevi (J : Set (Fin τ.rank)) :
     rootSpan τ K (parabolicRoots τ J) ≤ parabolicLevi τ K J :=
@@ -68,21 +48,6 @@ theorem rootSpan_parabolicRoots_le_normalizer (J : Set (Fin τ.rank)) :
       normalizer (parabolicRadical τ K J : Set (ModGL τ K)) :=
   ((rootSpan_parabolicRoots_le_parabolicLevi J).trans (parabolicLevi_le_parabolicSubgroup J)).trans
     (parabolicSubgroup_le_normalizer_parabolicRadical J)
-
-theorem parabolicLevi_le_torusGroup_sup (J : Set (Fin τ.rank)) :
-    parabolicLevi τ K J ≤ torusGroup τ K ⊔ rootSpan τ K (parabolicRoots τ J) := by
-  refine sup_le le_sup_left (le_sup_of_le_right ((Subgroup.closure_le _).2 ?_))
-  rintro _ ⟨j, hj, c, rfl | rfl⟩
-  · have hmem : (Pi.single j 1 : Fin τ.rank → ℤ) ∈ parabolicRoots τ J :=
-      ⟨isRoot_single τ j, fun i hi =>
-        Pi.single_eq_of_ne (show i ≠ j from fun h => hi (h ▸ hj)) _⟩
-    exact le_iSup₂_of_le (f := fun δ (_ : δ ∈ parabolicRoots τ J) => rootSubgroup τ K δ) _ hmem
-      le_rfl (xUnit_mem_rootSubgroup j c)
-  · have hmem : (-Pi.single j 1 : Fin τ.rank → ℤ) ∈ parabolicRoots τ J :=
-      ⟨isRoot_neg_single τ j, fun i hi => by
-        rw [Pi.neg_apply, Pi.single_eq_of_ne (show i ≠ j from fun h => hi (h ▸ hj)), neg_zero]⟩
-    exact le_iSup₂_of_le (f := fun δ (_ : δ ∈ parabolicRoots τ J) => rootSubgroup τ K δ) _ hmem
-      le_rfl (yUnit_mem_rootSubgroup j c)
 
 theorem eq_of_pinnedX_eq_pinnedX {β γ : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
     (hγ : IsRoot τ γ ∧ 0 < height γ) {d e : K} (hd : d ≠ 0)
@@ -186,23 +151,6 @@ theorem eq_and_eq_of_pinnedX_mul_eq {α β γ δ : Fin τ.rank → ℤ}
       simp only [hαγ, hαδ, ↓reduceIte] at hL
       exact hc hL
 
-theorem torusElt_mem_rootSpan {S : Set (Fin τ.rank → ℤ)} {j : Fin τ.rank}
-    (h1 : (Pi.single j 1 : Fin τ.rank → ℤ) ∈ S) (h2 : (-Pi.single j 1 : Fin τ.rank → ℤ) ∈ S)
-    (u : Kˣ) : torusElt τ K j u ∈ rootSpan τ K S := by
-  have hx : ∀ c : K, xUnit τ K j c ∈ rootSpan τ K S := fun c =>
-    le_iSup₂_of_le (f := fun δ (_ : δ ∈ S) => rootSubgroup τ K δ) _ h1 le_rfl
-      (xUnit_mem_rootSubgroup j c)
-  have hy : ∀ c : K, yUnit τ K j c ∈ rootSpan τ K S := fun c =>
-    le_iSup₂_of_le (f := fun δ (_ : δ ∈ S) => rootSubgroup τ K δ) _ h2 le_rfl
-      (yUnit_mem_rootSubgroup j c)
-  have hw : ∀ t : Kˣ, weylElt τ K j t ∈ rootSpan τ K S := fun t => by
-    rw [CFSG.LieType.Chevalley.weylElt_eq_xUnit_mul]
-    exact mul_mem (mul_mem (hx _) (hy _)) (hx _)
-  have e : torusElt τ K j u = weylElt τ K j u * (weylElt τ K j 1)⁻¹ :=
-    eq_mul_inv_of_mul_eq (weylElt_eq_torusElt_mul_weylElt_one j u).symm
-  rw [e]
-  exact mul_mem (hw u) (inv_mem (hw 1))
-
 end General
 
 section Torus
@@ -230,7 +178,7 @@ theorem cartanChar_rootChar_f4FundWeight (a : Fin (Tag.rank .F4) → Kˣ) :
         exact Finset.prod_congr rfl fun i _ => (zpow_mul _ _ _).symm
     _ = ∏ i, ∏ j, a i ^ (f4FundWeight j i * Tag.cartan .F4 j l) := Finset.prod_comm
     _ = ∏ i, a i ^ (∑ j, f4FundWeight j i * Tag.cartan .F4 j l) :=
-        Finset.prod_congr rfl fun i _ => prod_zpow_eq_zpow_sum _ _ _
+        Finset.prod_congr rfl fun i _ => StandardType.LayerCycCoroot.prod_zpow_eq_zpow_sum _ _ _
     _ = ∏ i, a i ^ (if i = l then (1 : ℤ) else 0) :=
         Finset.prod_congr rfl fun i _ => by rw [f4FundWeight_cartan]
     _ = a l := by
@@ -260,7 +208,7 @@ theorem rootDiagUnit_mem_rootSpan_of_rootChar {S : Set (Fin (Tag.rank .F4) → �
   rcases h j with h1 | ⟨h1, h2⟩
   · rw [h1, torusElt_one']
     exact one_mem _
-  · exact torusElt_mem_rootSpan h1 h2 _
+  · exact HardMathSupport.Foote.Coordinator.SplitFrame.torusElt_mem_rootSpan h1 h2 _
 
 end Torus
 

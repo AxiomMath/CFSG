@@ -17,7 +17,7 @@ open Subgroup CFSG.QuasithinUnique.Setup.X1
 theorem lem17_of_pair {G : Type} [Group G] {L A B : Subgroup G}
     (h : PairType L A B) : Lem17 L A B := by
   obtain ⟨e, hA, hB⟩ := h.exists_listImage
-  obtain ⟨hlen, hnd, h1, hmul, hcube, hnorm, hfaith⟩ := Certificates.certificate25760
+  obtain ⟨hlen, hnd, h1, hmul, hcube, hnorm, hfaith⟩ := CertificateChecks.Batch25760.lem17Data_0
   obtain ⟨T, hT⟩ := exists_listImage e h1 fun x hx y hy => (hmul x hx y hy).1
   refine ⟨T, (hT.card hnd).trans hlen, fun x hx y hy => ?_, fun x hx => ?_, fun x hx => ?_,
     fun τ hτ hτ1 => ?_⟩

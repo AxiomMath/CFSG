@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.BabyP2Core
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.BRowFacts
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,32 +16,10 @@ section Conj
 
 variable {G : Type*} [Group G]
 
-theorem ovg_orderOf_conj (g y : G) : orderOf (g * y * g⁻¹) = orderOf y := by
-  have h := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective y
-  simpa using h
-
-theorem ovg_card_centralizer_conj (g t : G) :
-    Nat.card (centralizer ({g * t * g⁻¹} : Set G)) = Nat.card (centralizer ({t} : Set G)) := by
-  refine Nat.card_congr
-    { toFun := fun x => ⟨g⁻¹ * x * g, ?_⟩
-      invFun := fun y => ⟨g * y * g⁻¹, ?_⟩
-      left_inv := fun x => Subtype.ext (by simp [mul_assoc])
-      right_inv := fun y => Subtype.ext (by simp [mul_assoc]) }
-  · have h := mem_centralizer_singleton_iff.1 x.2
-    refine mem_centralizer_singleton_iff.2 ?_
-    calc g⁻¹ * (x : G) * g * t = g⁻¹ * ((x : G) * (g * t * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * t * g⁻¹) * (x : G)) * g := by rw [h]
-      _ = t * (g⁻¹ * (x : G) * g) := by group
-  · have h := mem_centralizer_singleton_iff.1 y.2
-    refine mem_centralizer_singleton_iff.2 ?_
-    calc g * (y : G) * g⁻¹ * (g * t * g⁻¹) = g * ((y : G) * t) * g⁻¹ := by group
-      _ = g * (t * (y : G)) * g⁻¹ := by rw [h]
-      _ = (g * t * g⁻¹) * (g * (y : G) * g⁻¹) := by group
-
 end Conj
 
 theorem babyInv_conj {k : Fin 4} {t : B} (g : B) (h : BabyInv k t) : BabyInv k (g * t * g⁻¹) :=
-  ⟨(ovg_orderOf_conj g t).trans h.1, (ovg_card_centralizer_conj g t).trans h.2⟩
+  ⟨(Monster.GMS.orderOf_conj_aux g t).trans h.1, (natCard_centralizer_conj g t).trans h.2⟩
 
 theorem babyOrbit_conj {k : Fin 4} {r s h : B} (hh : h ∈ centralizer ({r} : Set B))
     (hs : BabyOrbit k r s) : BabyOrbit k r (h * s * h⁻¹) := by
@@ -57,10 +38,10 @@ theorem babyOrbit_conj {k : Fin 4} {r s h : B} (hh : h ∈ centralizer ({r} : Se
     rw [e]
     exact babyInv_conj h hs
   · show orderOf (r * (h * s * h⁻¹)) = 3
-    rw [e, ovg_orderOf_conj]
+    rw [e, Monster.GMS.orderOf_conj_aux]
     exact hs
   · show orderOf (r * (h * s * h⁻¹)) = 4 ∧ BabyInv 1 ((r * (h * s * h⁻¹)) ^ 2)
-    rw [e, ovg_orderOf_conj, conj_pow]
+    rw [e, Monster.GMS.orderOf_conj_aux, conj_pow]
     exact ⟨hs.1, babyInv_conj h hs.2⟩
 
 theorem ovg_orderOf_babyOrbit {r s : B} {k : Fin 4} (hs : BabyOrbit k r s) :

@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Local.P34Pair
 public import CFSG.GH74.GLS.Stage2.Local.P34Comp
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.LocalCores.Layer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -39,7 +43,7 @@ theorem three_le_pRank_cenBar (hctx : Stage2Ctx G z k S) :
   have h2 : Open.pRank 2 S ≤ Open.pRank 2 (Cen z) :=
     SectionRank.pRank_mono (by norm_num) hctx.S_le_Cen
   have hodd : ¬ 2 ∣ Nat.card ↥(pPrimeCore 2 ↥(Cen z)) := fun hd => by
-    have := odd_card_pPrimeCore (Cen z)
+    have := Uniqueness.SU.SU7.Bar.odd_pPrimeCore (Cen z)
     exact (Nat.not_even_iff_odd.2 this) (even_iff_two_dvd.2 hd)
   have h3 : Open.pRank 2 (⊤ : Subgroup (CentralizerBar z)) = Open.pRank 2 (⊤ : Subgroup ↥(Cen z)) :=
     SectionRank.pRank_quotient_eq (pPrimeCore 2 ↥(Cen z)) hodd
@@ -83,7 +87,7 @@ theorem rank_triple_le (hF : fittingSubgroup Y = ⊥) {A B D : Subgroup Y} (hA :
   obtain ⟨hcAD, -⟩ := components_commute_inf hF hA hD hAD
   have hcA : ∀ a ∈ A, ∀ y ∈ B ⊔ D, a * y = y * a := by
     intro a ha y hy
-    obtain ⟨u, hu, v, hv, rfl⟩ := exists_mul_of_mem_sup_of_commute' hcBD hy
+    obtain ⟨u, hu, v, hv, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcBD hy
     calc a * (u * v) = (a * u) * v := by group
       _ = (u * a) * v := by rw [hcAB a ha u hu]
       _ = u * (a * v) := by group
@@ -144,7 +148,7 @@ theorem qData_of_pair {q : ℕ} {L₁ L₂ : Subgroup (CentralizerBar z)} (h : S
   have hcc : c * c = 1 := inf_sq hcard ⟨hc₁, hc₂⟩
   have hcQ : c ∈ L₁ ⊔ L₂ := Subgroup.mem_sup_left hc₁
   refine ⟨L₁ ⊔ L₂, ⟨c, hcQ⟩, pair_perfect hq₁ hq₂, ?_, ?_, ?_⟩
-  · exact orderOf_eq_two_of_sq (Subtype.ext hcc) (fun h' => hc1 (congrArg Subtype.val h'))
+  · exact orderOf_eq_two' (Subtype.ext hcc) (fun h' => hc1 (congrArg Subtype.val h'))
   · exact hQ1_of_sub hcQ fun N hN hNn hN1 =>
       pair_normal_mem h.odd h4 h.odd h4 h.sl₁ h.sl₂ hcomm hcard hN hNn hN1 hc₁ hc₂ hc1
   · have hodd : ∀ n, n = q → Odd n := fun n hn => by rw [hn]; exact h.odd
@@ -174,7 +178,7 @@ theorem qData_of_sporadic (hctx : Stage2Ctx G z k S) {n : ℕ} (hs : Stage1Spora
     have := congrArg Subtype.val h
     simpa [pow_two] using this
   refine ⟨(⊤ : Subgroup (CentralizerBar z)), ⟨c, Subgroup.mem_top c⟩, hperf, ?_, ?_, ?_⟩
-  · exact orderOf_eq_two_of_sq (Subtype.ext hcc) (fun h' => hc1 (congrArg Subtype.val h'))
+  · exact orderOf_eq_two' (Subtype.ext hcc) (fun h' => hc1 (congrArg Subtype.val h'))
   · refine hQ1_of_sub (Qs := (⊤ : Subgroup (CentralizerBar z))) (Subgroup.mem_top c) fun N _ hNn hN1 => ?_
     have hNnormal : N.Normal := ⟨fun n hn g => hNn g (Subgroup.mem_top g) n hn⟩
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hq hNnormal with htop | hcen

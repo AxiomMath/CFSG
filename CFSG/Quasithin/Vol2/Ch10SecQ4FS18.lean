@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ4FS17
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -57,12 +58,12 @@ theorem exists_XJ
   have hLM : L ≤ fsuM T L := (SecA.le_fsuL0 T L).trans (SecA.fsuL0_le_fsuM T L)
   have hT1N : Ch10.T1 T L ≤ Subgroup.normalizer ((L ⊔ K : Subgroup G) : Set G) := by
     intro x hx
-    rw [← A38.map_conj_eq_iff, Subgroup.map_sup, A38.map_conj_eq_iff.mpr hx.2,
-      A38.map_conj_eq_iff.mpr (D.hT1K hx)]
+    rw [← LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff, Subgroup.map_sup, LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hx.2,
+      LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (D.hT1K hx)]
   have hJLK : J ≤ L ⊔ K := by
     rw [eq_oTwoUpper_of_perfect (perfect_of_mem_cComp hJ)]
     refine (Subgroup.closure_le _).mpr fun y hy => ?_
-    exact mem_of_mem_sup_of_odd hT1N (D.hyp.fsu.sylow.1.to_le inf_le_left) (hJX hy.1) hy.2
+    exact CFSG.mem_of_mem_sup_of_odd hT1N (D.hyp.fsu.sylow.1.to_le inf_le_left) (hJX hy.1) hy.2
   have hJq2 : J ≤ Subgroup.centralizer ({t⁻¹ * q * t} : Set G) :=
     hJLK.trans (sup_le (D.L_le_centralizer_q2 h113 h37) (D.K_le_centralizer_q2 h113 h37))
   have hq2J : t⁻¹ * q * t ∉ J := by

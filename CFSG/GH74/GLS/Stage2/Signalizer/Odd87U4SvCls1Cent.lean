@@ -130,10 +130,6 @@ theorem u4_cent4 {c c' : K} (hc : c ≠ 0) (hc' : c' ≠ 0) {X : Matrix (Fin 4) 
   ext i j
   fin_cases i <;> fin_cases j <;> simp [u4A0, Matrix.mul_apply, Fin.sum_univ_four, *]
 
-theorem exists_traceZero_ne (h : UnitaryFieldData p f K) : ∃ τ : K, h.bar τ = -τ ∧ τ ≠ 0 := by
-  obtain ⟨c, hc⟩ := h.exists_bar_ne
-  exact ⟨c - h.bar c, by rw [map_sub, h.bar_bar]; ring, sub_ne_zero.2 (Ne.symm hc)⟩
-
 theorem mem_fixSub_alpha0_of_comm_hyp (h : UnitaryFieldData p f K) (x : ↥(hypSU h 2 0))
     (hcomm : u4A0 * fromHyp ((x : GL (HypIndex 2 0) K) : Matrix (HypIndex 2 0) (HypIndex 2 0) K) =
       fromHyp ((x : GL (HypIndex 2 0) K) : Matrix (HypIndex 2 0) (HypIndex 2 0) K) * u4A0) :

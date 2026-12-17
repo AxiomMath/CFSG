@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.BlockTransporter
 public import CFSG.LocalAnalysis.ComponentInitial.StandardCriterion
 public import CFSG.LocalAnalysis.ComponentInitial.DiagonalComponent
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -43,7 +46,7 @@ theorem commuting_block_two_subgroup_normalizer_control (hq : CFSG.Assembly.IsQu
   intro C H
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hN : normalizer (C : Set G) = normalizer (J : Set G) := by
-    refine le_antisymm (fun g hg => ?_) (normalizer_le_normalizer_centralizer J)
+    refine le_antisymm (fun g hg => ?_) (normalizer_le_centralizer_normalizer J)
     obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := C) 2 (even_iff_two_dvd.1 hCeven)
     have ht2 : orderOf (t : G) = 2 := by rw [Subgroup.orderOf_coe, ht]
     have hCg : conjSub g C = C := conjSub_eq_of_mem_normalizer hg
@@ -128,7 +131,7 @@ theorem commuting_block_two_subgroup_normalizer_control (hq : CFSG.Assembly.IsQu
       rw [← hEg]; exact map_mono hUE
     have hcomm : ∀ x ∈ U, ∀ y ∈ conjSub g U, x * y = y * x := fun x hx y hy =>
       congrArg Subtype.val (hEel.is_comm.comm (⟨x, hUE hx⟩ : E) ⟨y, hUgE hy⟩)
-    have hc := card_sup_mul_card_inf_of_commute hcomm
+    have hc := card_sup_mul_card_inf_of_forall_commute hcomm
     rw [hUcard, card_conjSub, hUcard] at hc
     have hsup8 : Nat.card ↥(U ⊔ conjSub g U) ≤ 8 := by
       rw [← hE8]; exact Subgroup.card_le_of_le (sup_le hUE hUgE)

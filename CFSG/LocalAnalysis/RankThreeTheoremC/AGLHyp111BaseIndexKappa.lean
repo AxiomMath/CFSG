@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111FactorAtBase
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1BlockPushUp
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericFrobenius
 import CFSG.LocalAnalysis.RankThreeTheoremC.TwoRest3A6CentralizingBase
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -34,7 +35,7 @@ theorem exists_maxPSubgroup_of_normalizer_le {p : ℕ} [Fact p.Prime] {Q N M : S
     intro htop
     exact hVT (le_antisymm (Subgroup.subgroupOf_eq_top.mp htop) hTV)
   have : Group.IsNilpotent V := hV.isNilpotent
-  obtain ⟨x, hxN, hxT⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨x, hxN, hxT⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent (T.subgroupOf V) (lt_top_iff_ne_top.mpr hlt))
   have hmapT : (T.subgroupOf V).map V.subtype = T := by
     rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hTV]

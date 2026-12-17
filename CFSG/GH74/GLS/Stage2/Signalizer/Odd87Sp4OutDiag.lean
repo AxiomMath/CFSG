@@ -12,8 +12,7 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.ComponentClassification.Burgoyne.Sp (spCent spCentEquiv linA linA_apply linA_mul_self
-  form_similitude)
+open CFSG.ComponentClassification.Burgoyne.Sp (spCent spCentEquiv linA linA_apply linA_mul_self)
 open CFSG.ComponentClassification
 
 theorem psl2CQ_inner_psp {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime)
@@ -72,7 +71,7 @@ theorem psl2CQ_inner_psp {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Pri
         Module.End K (Fin 2 ⊕ Fin 2 → K)) w) =
         (multiplierUnit A : K) * pairedSympForm K 2 v w := by
     intro v w
-    rw [linA_apply, linA_apply, form_similitude (multiplierUnit_spec A)]
+    rw [linA_apply, linA_apply, SymplecticHigher.pairedSympForm_mulVec_of_formJ (multiplierUnit_spec A)]
   have hQo := psl2CQ_of_component_equiv
     ((MulEquiv.subgroupCongr (show FixedCommutingProduct.fixedSubgroup (conjSp 2 K A) = spCent 2 K A from rfl)).trans
       (spCentEquiv A))

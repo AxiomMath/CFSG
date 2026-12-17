@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenWitness
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -16,7 +19,7 @@ theorem le_localRank_quotient_torus [Finite K] [CharP K 2] {r m n : ℕ} (hr : r
     (hrK : r ∣ Nat.card Kˣ) (hmn : m < n) (h1n : 1 < n) (hcen : m + 1 < n ∨ ¬ r ∣ n)
     (N : Subgroup (SpecialLinearGroup (Fin n) K)) [N.Normal] (hN : N ≤ Subgroup.center _) :
     m ≤ localRank r (SpecialLinearGroup (Fin n) K ⧸ N) := by
-  have hμ := card_rootsOfUnity_of_dvd hr hrK
+  have hμ := PartTwo.Sec19.Census194.RonanC194.OmegaEven.card_rootsOfUnity_of_dvd' hr hrK
   set incl := (rootsOfUnity r K).subtype
   set φ := (torusSL m n hmn K).comp (incl.compLeft (Fin m))
   have hφ : Function.Injective φ :=
@@ -32,7 +35,7 @@ theorem le_localRank_quotient_torus [Finite K] [CharP K 2] {r m n : ℕ} (hr : r
   have h01 : (⟨0, by omega⟩ : Fin n) ≠ ⟨1, h1n⟩ := by simp
   set P := (rootSL h01 K).range
   refine le_localRank_quotient_of_le_normalizer N hr (E := φ.range) (P := P)
-    (isElemAbelian_range (fun s => funext fun j => rootsOfUnity_pow_eq_one (s j)) φ)
+    (AGLEmbedding.P1Lie.isElemAbelian_range (fun s => funext fun j => rootsOfUnity_pow_eq_one (s j)) φ)
     ?_ ?_ ?_ ?_ ?_
   · rw [← Nat.card_congr (MonoidHom.ofInjective hφ).toEquiv]
     exact card_fun_rootsOfUnity hμ
@@ -66,7 +69,7 @@ theorem le_localRank_quotient_torus [Finite K] [CharP K 2] {r m n : ℕ} (hr : r
     have h1 : rootSL h01 K (Multiplicative.ofAdd 1) ∈ P := ⟨_, rfl⟩
     have := (SpecialLinearGroup.transvection_mem_center_iff h01 (1 : K)).mp (hN (hP h1))
     exact one_ne_zero this
-  · refine le_normalizer_of_conj_mem ?_
+  · refine le_normalizer_of_conj ?_
     rintro _ ⟨s, rfl⟩ _ ⟨c, rfl⟩
     set d := incl.compLeft (Fin n) (torusEntries (rootsOfUnity r K) m n s)
     refine ⟨Multiplicative.ofAdd ((d ⟨0, by omega⟩ : K) * c.toAdd *

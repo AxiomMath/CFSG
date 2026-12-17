@@ -2,7 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicBase
 public import Certificates.Data.CFSGNative.SporLat.Spec
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -12,6 +11,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.Interface
 public import Certificates.Certificate113
+public import CFSG.Foundations.Catalog
 
 public section
 
@@ -91,3 +91,15 @@ theorem ptLab_lawful : LabLawful Γ n ptLab (PtValid n) where
     exact sortN_of_pairwise hL.1
 
 end CFSG.QuasithinUnique.Ch1.SporLat
+
+end
+
+namespace CFSG.KC.LQT.QS
+open CFSG.QuasithinUnique.K1.SporadicPerm
+open CFSG.QuasithinUnique.Ch1.SporLat
+
+public theorem img_wordTabA {tabs : Array (Array Nat)} {n : Nat} {v : List Nat} {i : Nat} (hi : i < n) :
+    img (wordTabA tabs n v) i = CFSG.QuasithinUnique.Ch1.SporLat.wordImg tabs v i := by
+  simp [img, wordTabA, Array.getD_eq_getD_getElem?, hi]
+
+end CFSG.KC.LQT.QS

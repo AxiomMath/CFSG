@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingProducts
 public import CFSG.Milestones.LR_Glauberman_Z_star_central_Sylow_involution
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
 
 public section
 
@@ -28,12 +30,6 @@ theorem oddCore_eq_bot_of_normal [Finite X] (hO : CFSG.oddCore X = ⊥) (N : Sub
   have hle : (CFSG.oddCore N).map N.subtype ≤ CFSG.oddCore X := le_sSup ⟨inferInstance, hodd⟩
   rw [hO, le_bot_iff, Subgroup.map_eq_bot_iff_of_injective _ N.subtype_injective] at hle
   exact hle
-
-theorem normalCore_smul_eq {n : X} (hn : n ∈ H.normalCore) (ω : X ⧸ H) : n • ω = ω := by
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective ω
-  rw [smul_mk_eq_mk_iff]
-  have h : g⁻¹ * n * g⁻¹⁻¹ ∈ H := hn g⁻¹
-  simpa only [inv_inv] using h
 
 theorem not_mem_normalCore (huniq : ∀ g : X, z ∈ rightConjugate H g ↔ g ∈ H) (hH : H ≠ ⊤) :
     z ∉ H.normalCore := by
@@ -179,7 +175,7 @@ theorem commute_of_mem_normalCore {X : Type} [Group X] [Finite X] {H : Subgroup 
 theorem mem_normalCore_of_smul_eq {n : X} (hn : ∀ ω : X ⧸ H, n • ω = ω) :
     n ∈ H.normalCore := by
   intro b
-  have h := (smul_mk_eq_mk_iff (H := H) n b⁻¹).mp (hn _)
+  have h := (smul_mk_eq_iff (M := H) n b⁻¹).mp (hn _)
   simpa only [inv_inv] using h
 
 theorem normalCore_le_center {X : Type} [Group X] [Finite X] {H : Subgroup X} {z : X}

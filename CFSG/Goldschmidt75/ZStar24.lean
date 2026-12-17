@@ -11,13 +11,6 @@ namespace CFSG.Goldschmidt75
 
 open CFSG.Open CFSG.Goldschmidt Subgroup
 
-theorem oddCore_eq_bot_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : goldschmidtOddCore B = ⊥) : goldschmidtOddCore A = ⊥ := by
-  rw [goldschmidtOddCore_eq_pPrimeCore] at h ⊢
-  have h1 := CFSG.pPrimeCore_map_iso 2 e
-  rw [h] at h1
-  exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h1
-
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in

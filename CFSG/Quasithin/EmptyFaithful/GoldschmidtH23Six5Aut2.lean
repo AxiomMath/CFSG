@@ -135,11 +135,11 @@ theorem fix_W₁_of_commute (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.card W = 25
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   obtain ⟨s11, -, -, -⟩ := six_module151b S.comm S.winf
   set U : Subgroup W := S.W₁ ⊓ fixV (Subgroup.zpowers g) with hU
-  have hzU : z ∈ U := ⟨hz, mem_fixV_zpowers_iff.mpr hfix⟩
+  have hzU : z ∈ U := ⟨hz, mem_fixV_zpowers_iff_apply.mpr hfix⟩
   have hUinv : ∀ u ∈ U, S.a₁ u ∈ U := by
     intro u hu
-    refine ⟨s11 _ S.a₁_mem u hu.1, mem_fixV_zpowers_iff.mpr ?_⟩
-    have hgu : g u = u := mem_fixV_zpowers_iff.mp hu.2
+    refine ⟨s11 _ S.a₁_mem u hu.1, mem_fixV_zpowers_iff_apply.mpr ?_⟩
+    have hgu : g u = u := mem_fixV_zpowers_iff_apply.mp hu.2
     calc g (S.a₁ u) = (g * S.a₁) u := rfl
       _ = (S.a₁ * g) u := by rw [hg]
       _ = S.a₁ (g u) := rfl
@@ -164,7 +164,7 @@ theorem fix_W₁_of_commute (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.card W = 25
     interval_cases n <;> simp_all [Nat.ModEq]
   have hUW : U = S.W₁ := Subgroup.eq_of_le_of_card_ge hUle (by rw [h16, S.card_W₁ hcard])
   intro w hw
-  exact mem_fixV_zpowers_iff.mp (hUW ▸ hw : w ∈ U).2
+  exact mem_fixV_zpowers_iff_apply.mp (hUW ▸ hw : w ∈ U).2
 
 omit [Finite W] in
 theorem swap_inv_mem_W₂ {g : MulAut W} (hg : S.Swap₁₂ g) {w : W} (hw : w ∈ S.W₂) :

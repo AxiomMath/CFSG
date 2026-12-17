@@ -26,14 +26,10 @@ theorem commute_of_mem_rightConjugate (hQ : IsElemAbelian 2 Q) {a b : H}
       _ = h * (b * a) * h⁻¹ := by group
   simpa using h2
 
-theorem mul_self_eq_one_of_elem (hQ : IsElemAbelian 2 Q) {a : H} (ha : a ∈ Q) : a * a = 1 := by
-  rw [← sq]
-  exact hQ.2 a ha
-
 theorem mul_self_eq_one_of_mem_rightConjugate (hQ : IsElemAbelian 2 Q) {a : H}
     (ha : a ∈ rightConjugate Q h) : a * a = 1 := by
   rw [mem_rightConjugate_iff] at ha
-  have h1 := mul_self_eq_one_of_elem hQ ha
+  have h1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hQ ha
   have h2 : h * (a * a) * h⁻¹ = 1 := by
     calc h * (a * a) * h⁻¹ = (h * a * h⁻¹) * (h * a * h⁻¹) := by group
       _ = 1 := h1

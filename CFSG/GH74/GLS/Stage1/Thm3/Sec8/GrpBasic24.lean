@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic3
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -52,7 +57,7 @@ theorem GQ.exists_invariant_cyc4 {G : Type*} [Group G] [Finite G] {Q : Subgroup 
     intro x hx
     exact mem_centralizer_singleton_iff.1 (hle hx)
   have hX2 : IsPGroup 2 ↥X := by
-    have h1 := card_sup_mul_card_inf' (A := Q) (B := T) hTnorm
+    have h1 := Sec4.M.card_sup_mul_card_inf (A := Q) (B := T) hTnorm
     obtain ⟨b, hb⟩ := (IsPGroup.iff_card).1 hT
     have hdvd : Nat.card ↥X ∣ 2 ^ (3 + b) := by
       have : Nat.card ↥X ∣ Nat.card ↥Q * Nat.card ↥T := by
@@ -243,7 +248,7 @@ theorem eq_or_inv_of_mem_zpowers_of_orderOf_four {G : Type*} [Group G] {w w' : G
 
 theorem exists_order_four {G : Type*} [Group G] [Finite G] {V : Subgroup G} (hV : IsCyclic ↥V)
     (hV2 : IsPGroup 2 ↥V) (h4 : 4 ≤ Nat.card ↥V) : ∃ w ∈ V, orderOf w = 4 := by
-  obtain ⟨g, hgV, hgen⟩ := exists_generator_of_cyclic hV
+  obtain ⟨g, hgV, hgen⟩ := exists_eq_zpowers_of_isCyclic hV
   have hgo : orderOf g = Nat.card ↥V := by rw [hgen, Nat.card_zpowers]
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hV2
   have hk2 : 2 ≤ k := by
@@ -295,7 +300,7 @@ theorem GQ.exists_invariant_maxCyclic {G : Type*} [Group G] [Finite G] {Q : Subg
   classical
   obtain ⟨M, hMQ, hMc, hzM, hM4, hMi, hM⟩ := hQ.ex
   have hMcard : 2 * Nat.card ↥M = Nat.card ↥Q := by
-    have := card_mul_relIndex_of_le hMQ
+    have := ComponentClassification.AutL2Facts.card_mul_relIndex hMQ
     rw [hMi] at this
     omega
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hQ2

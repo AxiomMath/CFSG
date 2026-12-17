@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.Matrix
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.Odd
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.Std
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -98,7 +100,7 @@ theorem polar_isometry {Q : QuadraticForm K V} {Q' : QuadraticForm K W} (φ : V 
 theorem nondegenerate_polarBilin_of_isometry {Q : QuadraticForm K V} {Q' : QuadraticForm K W}
     (φ : V ≃ₗ[K] W) (h : ∀ v, Q' (φ v) = Q v) (hQ' : (polarBilin Q').Nondegenerate) :
     (polarBilin Q).Nondegenerate := by
-  refine nondegenerate_polarBilin_of_forall fun v hv => ?_
+  refine nondegenerate_polarBilin fun v hv => ?_
   have : φ v = 0 := by
     refine eq_zero_of_polar_eq_zero hQ' fun w => ?_
     have := hv (φ.symm w)
@@ -114,7 +116,7 @@ theorem not_exists_totallySingular_plane_of_isometry {Q : QuadraticForm K V}
   · rw [LinearEquiv.finrank_map_eq]
     exact hV'
   · rintro _ ⟨v, hv, rfl⟩
-    rw [LinearEquiv.coe_coe, h]
+    rw [LinearEquiv.coe_toLinearMap, h]
     exact hQ v hv
 
 end Transport
@@ -122,12 +124,6 @@ end Transport
 section Std
 
 variable {K : Type} [Field K] [IsF2 K]
-
-omit [IsF2 K] in
-theorem finrank_plus (m : ℕ) : finrank K (Fin m ⊕ Fin m → K) = 2 * m := by
-  rw [Module.finrank_fintype_fun_eq_card]
-  simp [Fintype.card_sum]
-  omega
 
 omit [IsF2 K] in
 theorem finrank_minus {m : ℕ} (hm : 1 ≤ m) :
@@ -219,7 +215,7 @@ theorem commutator_orthogonalGroup_eq_of_isometry_plus {Q : QuadraticForm K V} {
     ⁅TauCeti.QuadraticMap.orthogonalGroup Q, TauCeti.QuadraticMap.orthogonalGroup Q⁆ =
       elementaryGroup Q := by
   have hfd : FiniteDimensional K V := LinearEquiv.finiteDimensional φ.symm
-  have hd : finrank K V = 2 * m := by rw [φ.finrank_eq, finrank_plus]
+  have hd : finrank K V = 2 * m := by rw [φ.finrank_eq, GroupTheory.WeirSylow.finrank_quadPlus_space]
   exact commutator_orthogonalGroup_eq_elementaryGroup_f2
     (nondegenerate_polarBilin_of_isometry φ hφ (nondegenerate_polarBilin_quadPlus m K))
     (by omega) (Or.inl (by omega))
@@ -244,7 +240,7 @@ omit [IsF2 K] in
 theorem isometry_plus_facts {Q : QuadraticForm K V} {m : ℕ} (φ : V ≃ₗ[K] (Fin m ⊕ Fin m → K))
     (hφ : ∀ v, quadPlus m K (φ v) = Q v) :
     FiniteDimensional K V ∧ finrank K V = 2 * m ∧ (polarBilin Q).Nondegenerate :=
-  ⟨LinearEquiv.finiteDimensional φ.symm, by rw [φ.finrank_eq, finrank_plus],
+  ⟨LinearEquiv.finiteDimensional φ.symm, by rw [φ.finrank_eq, GroupTheory.WeirSylow.finrank_quadPlus_space],
     nondegenerate_polarBilin_of_isometry φ hφ (nondegenerate_polarBilin_quadPlus m K)⟩
 
 theorem isometry_minus_facts {Q : QuadraticForm K V} {m : ℕ} (hm : 1 ≤ m)

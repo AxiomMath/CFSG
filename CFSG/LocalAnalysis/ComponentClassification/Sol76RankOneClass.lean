@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76RankOneClassChain
 public import CFSG.Alternating.Multipliers.Main
 public import CFSG.GH74.KGroups.M11
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -20,18 +22,18 @@ theorem footeFamilyType_of_pRank_le_one
     (hKq : IsQuasisimple (↥K ⧸ pPrimeCore 2 ↥K)) (hrank : CFSG.pRank 2 ↥K ≤ 1) :
     FooteFamilyType K := by
   have hAn : IsQuasisimple (↥K ⧸ CFSG.oddCore ↥K) := LocalCores.isQuasisimple_of_mulEquiv
-    (QuotientGroup.quotientMulEquivOfEq (oddCore_eq_pPrimeCore_two ↥K)).symm hKq
+    (QuotientGroup.quotientMulEquivOfEq (BMCase.gmat_oddCore_eq_pPrimeCore_two ↥K)).symm hKq
   obtain ⟨-, -, -, -, -, -, r, -, -, -, hTs, hTnab, hTsyl, -⟩ :=
     UnbalancedGS.rank_one_quasisimple_odd_core_quotient_central_cover.{0, 0} hrank hAn
   have : IsSimpleGroup ((↥K ⧸ CFSG.oddCore ↥K) ⧸ center (↥K ⧸ CFSG.oddCore ↥K)) := hTs
   obtain ⟨P⟩ : Nonempty (Sylow 2 ((↥K ⧸ CFSG.oddCore ↥K) ⧸ center (↥K ⧸ CFSG.oddCore ↥K))) :=
     inferInstance
   obtain ⟨⟨eP⟩, -, -⟩ := hTsyl P
-  obtain ⟨e₁⟩ := nonempty_fusionZStar_quotient_equiv ↥K
+  obtain ⟨e₁⟩ := CatLeaf.nonempty_fusionZStar_equiv_center ↥K
   let eZ : ↥K ⧸ Open.fusionZStar ↥K ≃*
       (↥K ⧸ CFSG.oddCore ↥K) ⧸ center (↥K ⧸ CFSG.oddCore ↥K) :=
     e₁.trans (Sol78.centerQuotCongr
-      (QuotientGroup.quotientMulEquivOfEq (oddCore_eq_pPrimeCore_two ↥K)).symm)
+      (QuotientGroup.quotientMulEquivOfEq (BMCase.gmat_oddCore_eq_pPrimeCore_two ↥K)).symm)
   rcases GorensteinWalter.gorenstein_walter _ hTnab P ⟨_, ⟨eP⟩⟩ with
     h7 | ⟨p, k, hp, hodd, h5, ⟨e⟩⟩
   · obtain ⟨e7⟩ := h7
@@ -54,7 +56,7 @@ theorem oddLieType_fStar_of_classical
   have := hsF
   set F := GeneralizedFitting.subgroup G with hF
   have : F.Normal := GeneralizedFitting.normal G
-  have hZF : center F = ⊥ := center_eq_bot_of_simple_nonab hnF
+  have hZF : center F = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnF
   have hCF : centralizer (F : Set G) = ⊥ := by
     rw [eq_bot_iff]
     intro c hc

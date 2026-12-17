@@ -3,16 +3,13 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitTheorem1
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitPSLCover
 import CFSG.Models.Blueprint
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.HarrisLit
 
 open CFSG Subgroup Assembly.LowTwoRank
-
-theorem models_lieModel_of_lieModel_of_ne_zero {Y : Type} [Group Y] {τ : StatedLieTag}
-    {n p f : ℕ} (hn : n ≠ 0) (hm : Blueprint.LieModel Y τ n p f) : Models.LieModel Y τ n p f :=
-  CFSG.Models.LieModel.of_blueprint_of_ne_zero hn hm
 
 theorem card_griessHopfMultiplier_eq (hGA : TBLit.GriessMultipliersAllModels) {Y : Type}
     [Group Y] {τ : StatedLieTag} {n p f : ℕ} (hm : Models.LieModel Y τ n p f) :
@@ -55,18 +52,12 @@ theorem odd_exceptionalOrders_psu {m p f : ℕ} (hp2 : p ≠ 2) :
   unfold Blueprint.Multiplier.exceptionalOrders
   split <;> first | decide | simp_all
 
-theorem factorization_two_mul_odd {a b : ℕ} (ha : a ≠ 0) (hb : Odd b) :
-    (a * b).factorization 2 = a.factorization 2 := by
-  rw [Nat.factorization_mul ha hb.pos.ne',
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd (fun h =>
-      (Nat.not_even_iff_odd.mpr hb) (even_iff_two_dvd.mpr h)), add_zero]
-
 theorem factorization_card_griessHopfMultiplier_psl (hGA : TBLit.GriessMultipliersOdd)
     {Y : Type} [Group Y] {m p f : ℕ} (hp2 : p ≠ 2) (hm : m ≠ 0)
     (hL : Blueprint.LieModel Y .PSL m p f) :
     (Nat.card (Open.griessHopfMultiplier Y)).factorization 2 =
       (Nat.gcd m (p ^ f - 1)).factorization 2 := by
-  rw [card_griessHopfMultiplier_eq_odd hGA (models_lieModel_of_lieModel_of_ne_zero hm hL) hp2
+  rw [card_griessHopfMultiplier_eq_odd hGA (Models.LieModel.of_blueprint_of_ne_zero hm hL) hp2
     (Or.inl rfl)]
   rw [show Blueprint.Multiplier.genericOrders .PSL m p f = (Nat.gcd m (p ^ f - 1), 1) from rfl,
     mul_one]
@@ -78,7 +69,7 @@ theorem factorization_card_griessHopfMultiplier_psu (hGA : TBLit.GriessMultiplie
     (hL : Blueprint.LieModel Y .PSU m p f) :
     (Nat.card (Open.griessHopfMultiplier Y)).factorization 2 =
       (Nat.gcd m (p ^ f + 1)).factorization 2 := by
-  rw [card_griessHopfMultiplier_eq_odd hGA (models_lieModel_of_lieModel_of_ne_zero hm hL) hp2
+  rw [card_griessHopfMultiplier_eq_odd hGA (Models.LieModel.of_blueprint_of_ne_zero hm hL) hp2
     (Or.inr ⟨rfl, hme⟩)]
   rw [show Blueprint.Multiplier.genericOrders .PSU m p f = (Nat.gcd m (p ^ f + 1), 1) from rfl,
     mul_one]
@@ -121,19 +112,6 @@ theorem card_center_eq_two_of_psl_two (hGA : TBLit.GriessMultipliersOdd)
     exact hZ1
   omega
 
-theorem fusionZStar_eq_center_of_pPrimeCore_eq_bot {B : Type*} [Group B]
-    (hO : pPrimeCore 2 B = ⊥) : Open.fusionZStar B = center B := by
-  ext l
-  rw [GSThmB.OddQuot.mem_fusionZStar_iff, hO, mem_center_iff]
-  constructor
-  · intro h m
-    have := h m
-    rw [mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-    exact this.symm
-  · intro h m
-    rw [mem_bot, commutatorElement_eq_one_iff_mul_comm]
-    exact (h m).symm
-
 theorem card_fusionZStar_of_surjective {A B : Type*} [Group A] [Group B] [Finite A] [Finite B]
     (f : A →* B) (hf : Function.Surjective f) (hker : ¬ 2 ∣ Nat.card f.ker) :
     Nat.card ↥(Open.fusionZStar A) = Nat.card f.ker * Nat.card ↥(Open.fusionZStar B) := by
@@ -160,11 +138,11 @@ theorem isMTypeSchur_of_surjective (hGA : TBLit.GriessMultipliersOdd) {A B : Typ
     IsMTypeSchur p A := by
   obtain ⟨eO⟩ := GSThmB.OddQuot.nonempty_pPrimeCore_equiv_of_surjective f hf hker
   obtain ⟨eZ⟩ := GSThmB.OddQuot.nonempty_fusionZStar_equiv_of_surjective f hf hker
-  have hZB := fusionZStar_eq_center_of_pPrimeCore_eq_bot hO
+  have hZB := N36.fusionZStar_eq_center hO
   have eC : A ⧸ Open.fusionZStar A ≃* B ⧸ center B :=
     eZ.trans (QuotientGroup.quotientMulEquivOfEq hZB)
   have hmA : Blueprint.LieModel (A ⧸ Open.fusionZStar A) .PSL 2 p k :=
-    GSThmB.OddQuot.lieModel_of_equiv eC.symm hm
+    Blueprint.LieModel.of_mulEquiv eC.symm hm
   have hcard : Nat.card ↥(Open.fusionZStar A) = Nat.card f.ker * 2 := by
     rw [card_fusionZStar_of_surjective f hf hker, hZB, hZ]
   have hkodd : Odd (Nat.card f.ker) := Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hker)

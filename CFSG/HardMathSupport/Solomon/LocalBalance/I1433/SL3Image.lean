@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Input1433SameField
 import CFSG.Adapters.StatedQuasisimple
 import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6KL3U3Two
+import CFSG.Shared.LieType.Universal.SpecialLinear
 
 public section
 
@@ -39,35 +40,10 @@ private theorem injective_of_card_center {Q J : Type} [Group Q] [Group J] [Finit
     rw [← MonoidHom.mem_ker, heq]
     exact hgc
 
-private theorem normal_eq_top_or_le_center {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q)
-    {N : Subgroup Q} (hN : N.Normal) : N = ⊤ ∨ N ≤ Subgroup.center Q := by
-  obtain ⟨hp', hs, -⟩ := hQ
-  have hp : commutator Q = ⊤ := Group.isPerfect_def.1 hp'
-  have := hN.map (QuotientGroup.mk' (Subgroup.center Q)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (N.map (QuotientGroup.mk' (Subgroup.center Q))) with h | h
-  · right
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · left
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hZ : ⁅Subgroup.center Q, Subgroup.center Q⁆ = ⊥ :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (Subgroup.center_le_centralizer _)
-    have hmap : (⊤ : Subgroup Q).map (QuotientGroup.mk' N) =
-        (Subgroup.center Q).map (QuotientGroup.mk' N) := by
-      rw [← hsup, Subgroup.map_sup, QuotientGroup.map_mk'_self, bot_sup_eq]
-    have hcomm : commutator Q ≤ N := by
-      rw [_root_.commutator_def, ← QuotientGroup.ker_mk' N, ← Subgroup.map_eq_bot_iff,
-        Subgroup.map_commutator, hmap, ← Subgroup.map_commutator, hZ, Subgroup.map_bot]
-    rw [hp] at hcomm
-    exact eq_top_iff.mpr hcomm
-
 private theorem eq_bot_of_quasisimple {Q : Type} [Group Q] [Finite Q]
     (hq : CFSG.IsQuasisimple Q) (h3 : 3 ∣ Nat.card Q) (hc : Nat.card (Subgroup.center Q) ∣ 27)
     {N : Subgroup Q} (hN : N.Normal) (hcop : Nat.Coprime 3 (Nat.card N)) : N = ⊥ := by
-  rcases normal_eq_top_or_le_center hq hN with h | h
+  rcases LocalCores.quasisimple_normal_subgroups hq hN with h | h
   · exfalso
     subst h
     rw [Subgroup.card_top] at hcop
@@ -77,56 +53,6 @@ private theorem eq_bot_of_quasisimple {Q : Type} [Group Q] [Finite Q]
       rw [show (27 : ℕ) = 3 ^ 3 by norm_num]
       exact Nat.Coprime.pow_right 3 hcop.symm
     exact Subgroup.eq_bot_of_card_eq N (Nat.Coprime.eq_one_of_dvd hcop27 hd)
-
-private theorem normal_coprime_eq_bot_of_heis {Q : Type} [Group Q] [Finite Q] {X P w F : Q}
-    (H : HeisData Q X P w F) {N : Subgroup Q} (hN : N.Normal)
-    (hcop : Nat.Coprime 3 (Nat.card N)) : N = ⊥ := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hR : (heisR X P).Normal := H.normal_R
-  have hR27 : Nat.card (heisR X P) = 27 := H.card_R
-  have hcop27 : Nat.Coprime (Nat.card N) 27 := by
-    rw [show (27 : ℕ) = 3 ^ 3 by norm_num]
-    exact Nat.Coprime.pow_right 3 hcop.symm
-  have hNR : N ⊓ heisR X P = ⊥ := by
-    have hd1 : Nat.card ↥(N ⊓ heisR X P) ∣ Nat.card N := Subgroup.card_dvd_of_le inf_le_left
-    have hd2 : Nat.card ↥(N ⊓ heisR X P) ∣ 27 := by
-      have h := Subgroup.card_dvd_of_le (inf_le_right : N ⊓ heisR X P ≤ heisR X P)
-      rwa [hR27] at h
-    have hcopd : Nat.Coprime (Nat.card ↥(N ⊓ heisR X P)) 27 :=
-      Nat.Coprime.coprime_dvd_left hd1 hcop27
-    exact Subgroup.eq_bot_of_card_eq _ (Nat.Coprime.eq_one_of_dvd hcopd hd2)
-  have hcomm : ∀ n ∈ N, ∀ x ∈ heisR X P, n * x = x * n := by
-    intro n hn x hx
-    have hc1 : n * x * n⁻¹ * x⁻¹ ∈ N := by
-      have h1 : x * n⁻¹ * x⁻¹ ∈ N := hN.conj_mem n⁻¹ (N.inv_mem hn) x
-      have h2 : n * x * n⁻¹ * x⁻¹ = n * (x * n⁻¹ * x⁻¹) := by simp only [mul_assoc]
-      rw [h2]
-      exact N.mul_mem hn h1
-    have hc2 : n * x * n⁻¹ * x⁻¹ ∈ heisR X P := by
-      have h1 : n * x * n⁻¹ ∈ heisR X P := hR.conj_mem x hx n
-      exact (heisR X P).mul_mem h1 ((heisR X P).inv_mem hx)
-    have hc3 : n * x * n⁻¹ * x⁻¹ ∈ N ⊓ heisR X P := ⟨hc1, hc2⟩
-    rw [hNR, Subgroup.mem_bot] at hc3
-    have h4 : n * x * n⁻¹ = x := mul_inv_eq_one.mp hc3
-    exact mul_inv_eq_iff_eq_mul.mp h4
-  have hone : ∀ n ∈ N, n = 1 := by
-    intro n hn
-    have hnX : n * X = X * n := hcomm n hn X (X_mem_heisR X P)
-    have hnP : n * P = P * n := hcomm n hn P (P_mem_heisR X P)
-    have hz : n ∈ Subgroup.center Q := H.cent n hnX hnP
-    have hzw : n ∈ Subgroup.zpowers w := H.center_le n hz
-    have hdvd3 : orderOf n ∣ 3 := by
-      have h := orderOf_dvd_of_mem_zpowers hzw
-      rwa [orderOf_eq_prime H.w_pow H.w_ne] at h
-    have hdvdN : orderOf n ∣ Nat.card N := by
-      rw [← Nat.card_zpowers n]
-      exact Subgroup.card_dvd_of_le (Subgroup.zpowers_le.2 hn)
-    have hcopn : Nat.Coprime (orderOf n) 3 := Nat.Coprime.coprime_dvd_left hdvdN hcop.symm
-    exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd hcopn hdvd3)
-  rw [eq_bot_iff]
-  intro n hn
-  rw [Subgroup.mem_bot]
-  exact hone n hn
 
 private theorem eq_bot_of_iso {Q J : Type} [Group Q] [Group J] [Finite Q] (e : Q ≃* J)
     (hP : ∀ N : Subgroup Q, N.Normal → Nat.Coprime 3 (Nat.card N) → N = ⊥) :
@@ -217,7 +143,7 @@ theorem isSL3EpsOver_of_statedSU_image {S : Type} [Group S] [Finite S] {J : Subg
       have h21 : (2 ^ 1 : ℕ) = p ^ f := by rw [h2]; norm_num
       let e0 : ↥(StatedSU 3 (2 ^ 1) E) ≃* ↥(StatedSU 3 (p ^ f) E) :=
         MulEquiv.subgroupCongr (congrArg (fun m : ℕ => StatedSU 3 m E) h21)
-      exact eq_bot_of_iso e0 (fun N hN hcop => normal_coprime_eq_bot_of_heis H hN hcop)
+      exact eq_bot_of_iso e0 (fun N hN hcop => StandardType.KGPSU.normal_coprime_eq_bot_of_heis H hN hcop)
     · have hnq : (3, p ^ f) ≠ (3, 2) := fun h => h2 (Prod.mk.inj h).2
       have hq : CFSG.IsQuasisimple ↥(StatedSU 3 (p ^ f) E) :=
         (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card hE (le_refl 3) hnq).1

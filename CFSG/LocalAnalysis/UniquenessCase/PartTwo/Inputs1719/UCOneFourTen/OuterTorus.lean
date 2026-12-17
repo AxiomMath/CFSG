@@ -3,6 +3,7 @@ module
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatEvenOuterPSUPSp
 import CFSG.LieType.Ree.SuzukiSplitTorusCentralizers
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpExterior
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -21,11 +22,6 @@ open CFSG.Blueprint
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (proj)
 open CFSG.LocalAnalysis.ComponentInitial (finite_field_prime_power_characteristic)
 
-
-private theorem mulAut_congr_symm_congr {P Q : Type} [Group P] [Group Q]
-    (e : P ≃* Q) (α : MulAut P) : MulAut.congr e.symm (MulAut.congr e α) = α := by
-  ext x
-  simp [MulAut.congr_apply]
 
 private theorem exists_prime_centralizer_not_le_normalizer_congr
     {P Q : Type} [Group P] [Group Q] (e : P ≃* Q) (α : MulAut P)
@@ -55,7 +51,7 @@ private theorem exists_prime_centralizer_not_le_normalizer_congr
   · intro hgnormQ
     rw [Subgroup.mem_normalizer_iff] at hgnormQ
     have hA' : fixedSubgroup (MulAut.congr e α) = (fixedSubgroup α).map e.toMonoidHom :=
-      CFSG.ComponentClassification.ExcSelector.fixedSubgroup_congr e α
+      ComponentClassification.CatFC.fixedSubgroup_congr_eq e α
     have hgN : g ∈ normalizer ((fixedSubgroup α : Subgroup P) : Set P) := by
       rw [Subgroup.mem_normalizer_iff]
       intro x
@@ -448,7 +444,7 @@ theorem exists_prime_centralizer_not_le_normalizer_psp
   have hβ'ord : orderOf β' = 2 :=
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective β).trans hβ
   have hβ'o : β' ∉ inner G := by
-    rw [CFSG.LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff e β]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e β]
     exact hβo
   have hβ'2 : β' * β' = 1 := by
     have h := pow_orderOf_eq_one β'

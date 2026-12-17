@@ -3,6 +3,9 @@ module
 public import CFSG.Adapters.GeneralizedFitting
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneA7Fact
 public import CFSG.RankThree.PartOne.S12.TerminalWeylPerm
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -19,23 +22,10 @@ theorem le_genFittingFStar_of_commute {N : Subgroup G}
   fun n hn => CFSG.Adapters.generalized_fitting_self_centralizing G
     (Subgroup.mem_centralizer_iff.2 fun f hf => (h n hn f hf).symm)
 
-omit [Finite G] in
-theorem commute_of_inf_eq_bot {N M : Subgroup G} (hNM : ∀ m ∈ M, ∀ n ∈ N, m * n * m⁻¹ ∈ N)
-    (hMN : ∀ n ∈ N, ∀ m ∈ M, n * m * n⁻¹ ∈ M) (h : N ⊓ M = ⊥) {n f : G} (hn : n ∈ N)
-    (hf : f ∈ M) : n * f = f * n := by
-  have h1 : n * f * n⁻¹ * f⁻¹ ∈ N ⊓ M := by
-    refine ⟨?_, ?_⟩
-    · have := N.mul_mem hn (hNM f hf n⁻¹ (N.inv_mem hn))
-      simpa [mul_assoc] using this
-    · exact M.mul_mem (hMN n hn f hf) (M.inv_mem hf)
-  rw [h, Subgroup.mem_bot] at h1
-  calc n * f = n * f * n⁻¹ * f⁻¹ * (f * n) := by group
-    _ = f * n := by rw [h1, one_mul]
-
 theorem genFittingFStar_le_of_normal (hS : IsSimpleGroup ↥(genFittingFStar G)) {N : Subgroup G}
     (hN : N.Normal) (hN1 : N ≠ ⊥) : genFittingFStar G ≤ N := by
   set F := genFittingFStar G with hF
-  have hFn : F.Normal := A7Mod.genFittingFStar_normal' G
+  have hFn : F.Normal := G11.SzG11S.B5b.fstar_normal G
   have hNF : (N.subgroupOf F).Normal := Subgroup.Normal.subgroupOf hN F
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.subgroupOf F) with h | h
   · exfalso
@@ -47,7 +37,7 @@ theorem genFittingFStar_le_of_normal (hS : IsSimpleGroup ↥(genFittingFStar G))
       rw [h, Subgroup.mem_bot] at this
       exact (Subgroup.mem_bot).2 (congrArg Subtype.val this)
     have hle : N ≤ F := le_genFittingFStar_of_commute fun n hn f hf =>
-      commute_of_inf_eq_bot (fun m _ x hx => hN.conj_mem x hx m)
+      SmithD321.commute_of_inf_eq_bot (fun m _ x hx => hN.conj_mem x hx m)
         (fun x _ m hm => hFn.conj_mem m hm x) hinf hn hf
     rw [eq_bot_iff]
     intro x hx
@@ -58,25 +48,6 @@ theorem genFittingFStar_le_of_normal (hS : IsSimpleGroup ↥(genFittingFStar G))
       rw [h]
       exact Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.1 this
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup {L L' : Subgroup G} (hc : ∀ a ∈ L, ∀ b ∈ L', a * b = b * a)
-    {x : G} (hx : x ∈ L ⊔ L') : ∃ a ∈ L, ∃ b ∈ L', x = a * b := by
-  let K : Subgroup G :=
-    { carrier := {x | ∃ a ∈ L, ∃ b ∈ L', x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', L.mul_mem ha ha', b * b', L'.mul_mem hb hb', ?_⟩
-        rw [mul_assoc, ← mul_assoc b, ← hc a' ha' b hb]
-        group
-      one_mem' := ⟨1, L.one_mem, 1, L'.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, L.inv_mem ha, b⁻¹, L'.inv_mem hb, ?_⟩
-        rw [mul_inv_rev, (hc a⁻¹ (L.inv_mem ha) b⁻¹ (L'.inv_mem hb)).symm] }
-  have hLK : L ≤ K := fun a ha => ⟨a, ha, 1, L'.one_mem, by simp⟩
-  have hL'K : L' ≤ K := fun b hb => ⟨1, L.one_mem, b, hb, by simp⟩
-  exact (sup_le hLK hL'K) hx
 
 omit [Finite G] in
 theorem eq_one_of_commute {L : Subgroup G} (eL : ↥L ≃* alternatingGroup (Fin 5))
@@ -94,12 +65,6 @@ theorem eq_one_of_commute {L : Subgroup G} (eL : ↥L ≃* alternatingGroup (Fin
   exact congrArg Subtype.val hmem
 
 omit [Finite G] in
-theorem card_eq_sixty {L : Subgroup G} (eL : ↥L ≃* alternatingGroup (Fin 5)) :
-    Nat.card L = 60 := by
-  rw [Nat.card_congr eL.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
-omit [Finite G] in
 theorem eq_one_of_pow_seven_mem {L : Subgroup G} (eL : ↥L ≃* alternatingGroup (Fin 5))
     {a : G} (ha : a ∈ L) (h7 : a ^ 7 = 1) : a = 1 := by
   have h1 : orderOf (⟨a, ha⟩ : L) ∣ 7 :=
@@ -114,7 +79,7 @@ variable {L L' : Subgroup G}
 omit [Finite G] in
 theorem conj_mem_of_mem_sup (hc : ∀ a ∈ L, ∀ b ∈ L', a * b = b * a) {f : G} (hf : f ∈ L ⊔ L')
     {l : G} (hl : l ∈ L) : f * l * f⁻¹ ∈ L := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hc hf
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hc hf
   have hbl : b * l * b⁻¹ = l := by
     rw [← hc l hl b hb]
     group
@@ -127,7 +92,7 @@ theorem map_conj_eq_or_eq (hF : genFittingFStar G = L ⊔ L')
     (eL : ↥L ≃* alternatingGroup (Fin 5)) (eL' : ↥L' ≃* alternatingGroup (Fin 5)) (g : G) :
     L.map (MulAut.conj g).toMonoidHom = L ∨ L.map (MulAut.conj g).toMonoidHom = L' := by
   set F := L ⊔ L' with hFdef
-  have hFn : F.Normal := hF ▸ A7Mod.genFittingFStar_normal' G
+  have hFn : F.Normal := hF ▸ G11.SzG11S.B5b.fstar_normal G
   set M := L.map (MulAut.conj g).toMonoidHom with hM
   have hmemM : ∀ x, x ∈ M ↔ g⁻¹ * x * g ∈ L := fun x => by
     rw [hM, Subgroup.mem_map]
@@ -166,11 +131,11 @@ theorem map_conj_eq_or_eq (hF : genFittingFStar G = L ⊔ L')
       rw [h, Subgroup.mem_bot] at this
       exact (Subgroup.mem_bot).2 (congrArg Subtype.val this)
     have hcomm : ∀ m ∈ M, ∀ l ∈ L, m * l = l * m := fun m hm l hl =>
-      commute_of_inf_eq_bot (fun l' hl' m' hm' => hMnorm l' (hLF hl') m' hm')
+      SmithD321.commute_of_inf_eq_bot (fun l' hl' m' hm' => hMnorm l' (hLF hl') m' hm')
         (fun m' hm' l' hl' => hLnorm m' (hMF hm') l' hl') hinf hm hl
     have hML' : M ≤ L' := by
       intro m hm
-      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hc (hMF hm)
+      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hc (hMF hm)
       have ha1 : a = 1 := by
         refine eq_one_of_commute eL ha fun y hy => ?_
         have h1 := hcomm _ hm y hy
@@ -239,7 +204,7 @@ omit [Finite G] in
 theorem commute_of_pow_seven (eL : ↥L ≃* alternatingGroup (Fin 5)) {g : G}
     (hgN : g ∈ Subgroup.normalizer (L : Set G)) (hg : g ^ 7 = 1) :
     ∀ y ∈ L, g * y = y * g := by
-  obtain ⟨π, -, hπ⟩ := CFSG.RankThree.PartOne.TerminalPerm.exists_pi_of_equiv eL
+  obtain ⟨π, -, hπ⟩ := OddStandard.Seitz77.exists_perm_hom_of_equiv_alt eL
     (Subgroup.le_normalizer (H := L))
     (fun g hg y hy => (Subgroup.mem_normalizer_iff.1 hg y).1 hy)
   have h1 : π ⟨g, hgN⟩ = 1 := by
@@ -268,14 +233,14 @@ theorem eq_one_of_pow_seven (hF : genFittingFStar G = L ⊔ L')
     refine CFSG.Adapters.generalized_fitting_self_centralizing G
       (Subgroup.mem_centralizer_iff.2 fun f hf => ?_)
     rw [hF] at hf
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hc hf
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hc hf
     calc a * b * g = a * (b * g) := by group
       _ = a * (g * b) := by rw [h2 b hb]
       _ = (a * g) * b := by group
       _ = (g * a) * b := by rw [h1 a ha]
       _ = g * (a * b) := by group
   rw [hF] at hgF
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hc hgF
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hc hgF
   have hab : (a * b) ^ 7 = a ^ 7 * b ^ 7 := (Commute.mul_pow (hc a ha b hb) 7)
   rw [hab] at hg
   have ha7 : a ^ 7 ∈ L ⊓ L' := by

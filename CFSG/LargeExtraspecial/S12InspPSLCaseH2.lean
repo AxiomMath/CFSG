@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.S12InspPSLCaseH
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -39,11 +42,11 @@ theorem psl_card_Lbar_mul_card_clSub {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
 
 theorem psl_card_Lbar_le_two_mul {g : G} (hidx : (S.Xbar12 g).relIndex S.Mbar ≤ 2) :
     Nat.card (S.Lbar g) ≤ 2 * Nat.card ↥(S.Xbar12 g ⊓ S.Lbar g) := by
-  have h1 := s12_card_mul_relIndex_of_le (inf_le_right : S.Xbar12 g ⊓ S.Lbar g ≤ S.Lbar g)
+  have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex (inf_le_right : S.Xbar12 g ⊓ S.Lbar g ≤ S.Lbar g)
   rw [Subgroup.inf_relIndex_right] at h1
   have hr0 : (S.Xbar12 g).relIndex S.Mbar ≠ 0 := by
     intro h
-    have h2 := s12_card_mul_relIndex_of_le (Xbar12_le_Mbar (S := S) (g := g))
+    have h2 := ComponentClassification.AutL2Facts.card_mul_relIndex (Xbar12_le_Mbar (S := S) (g := g))
     rw [h, mul_zero] at h2
     exact (Nat.card_pos (α := S.Mbar)).ne' h2.symm
   have h3 := Subgroup.relIndex_le_of_le_right (S.Lbar_le_Mbar g) hr0

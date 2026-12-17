@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.E6SixSeven
 public import CFSG.Quasithin.Vol2.Ch6Inputs
 public import CFSG.Quasithin.EmptyFaithful.T1515cB
 public import CFSG.Quasithin.H13.VolIC129Holds
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 
 public section
 
@@ -15,47 +17,6 @@ open CFSG.Open CFSG.QuasithinUnique
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer_of {U : Subgroup G} {s : G}
-    (hs : s ∈ Subgroup.normalizer (U : Set G)) :
-    s ∈ Subgroup.normalizer (Subgroup.centralizer (U : Set G) : Set G) := by
-  have key : ∀ t ∈ Subgroup.normalizer (U : Set G), ∀ x ∈ Subgroup.centralizer (U : Set G),
-      t * x * t⁻¹ ∈ Subgroup.centralizer (U : Set G) := by
-    intro t ht x hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro u hu
-    have hu' : t⁻¹ * u * t ∈ U := (Subgroup.mem_normalizer_iff''.1 ht u).1 hu
-    have h1 := hx _ hu'
-    calc u * (t * x * t⁻¹) = t * ((t⁻¹ * u * t) * x) * t⁻¹ := by group
-      _ = t * (x * (t⁻¹ * u * t)) * t⁻¹ := by rw [h1]
-      _ = t * x * t⁻¹ * u := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key s hs x, fun hx => ?_⟩
-  have := key s⁻¹ (Subgroup.inv_mem _ hs) _ hx
-  simpa [mul_assoc] using this
-
-theorem inf_centerOf_ne_bot {T W : Subgroup G} (hT : IsPGroup 2 T) (hWT : W ≤ T)
-    (hTW : T ≤ Subgroup.normalizer (W : Set G)) (hW : W ≠ ⊥) : W ⊓ centerOf T ≠ ⊥ := by
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hnormal : (W.subgroupOf T).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hTW
-  have hne : W.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hW
-    rw [← Subgroup.map_subgroupOf_eq_of_le hWT, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  intro h0
-  apply hy1
-  have hyW : (y : G) ∈ W := hy.1
-  have hyC : (y : G) ∈ Subgroup.centralizer (T : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩)
-  have : (y : G) ∈ W ⊓ centerOf T := ⟨hyW, y.2, hyC⟩
-  rw [h0, Subgroup.mem_bot] at this
-  exact Subtype.ext (Subtype.ext this)
 
 omit [Finite G] in
 theorem eq_one_of_mem_closure_blockU {𝓑 : Set (Subgroup G)}
@@ -186,12 +147,12 @@ theorem ch6InE610Four_proved
       rw [eq_bot_iff]
       intro z hz
       rw [Subgroup.mem_bot]
-      refine hZc z (((C1.blockU_le_blockQ hLblock.1).trans (C1.blockQ_le L)) hz.1) fun l hl => ?_
+      refine hZc z (((Ch4.G2Ru.blockU_le_blockQ hLblock.1).trans (Setup.Campbell.blockQ_le_self L)) hz.1) fun l hl => ?_
       exact (Subgroup.mem_centralizer_iff.1 hz.2 l hl).symm
     · exact AppC.blockZ_eq_bot_of_alt5 hLblock.1 h5
   set S := T ⊓ Subgroup.normalizer (U : Set G) with hSdef
   have hSH : S ≤ Subgroup.normalizer (H : Set G) := fun s hs =>
-    mem_normalizer_centralizer_of hs.2
+    mem_normalizer_centralizer_of_mem_normalizer hs.2
   set 𝓑 : Set (Subgroup G) := (fun s => conjByElt s L) '' (S : Set G) with h𝓑def
   have h𝓑fin : 𝓑.Finite := Set.toFinite _
   have h𝓑blk : ∀ B ∈ 𝓑, IsBlock2 H B := by
@@ -204,7 +165,7 @@ theorem ch6InE610Four_proved
   have h𝓑comm : ∀ B₁ ∈ 𝓑, ∀ B₂ ∈ 𝓑, B₁ ≠ B₂ → ⁅B₁, B₂⁆ = ⊥ := fun B₁ h₁ B₂ h₂ hne =>
     distinctBlocksCommuteStatement H B₁ B₂ hH (h𝓑blk B₁ h₁) (h𝓑blk B₂ h₂) hne
   have h𝓑U : ∀ B ∈ 𝓑, blockU B ≤ B := fun B hB =>
-    (C1.blockU_le_blockQ (h𝓑blk B hB).1).trans (C1.blockQ_le B)
+    (Ch4.G2Ru.blockU_le_blockQ (h𝓑blk B hB).1).trans (Setup.Campbell.blockQ_le_self B)
   have hL𝓑 : L ∈ 𝓑 := ⟨1, S.one_mem, Subgroup.ext fun x => by rw [mem_conjByElt]; simp⟩
   set W := Subgroup.closure {x : G | ∃ B ∈ 𝓑, x ∈ blockU B} with hWdef
   have hUW : blockU L ≤ W := fun x hx => Subgroup.subset_closure ⟨L, hL𝓑, hx⟩
@@ -223,7 +184,7 @@ theorem ch6InE610Four_proved
     have h1 : blockQ B ≤ pCoreOf 2 H :=
       Setup.Campbell.pCoreOf_le_of_isSubnormal 2 hb.2.1 hb.2.2
     have h2 : pCoreOf 2 H ≤ Q := EscapingLocal.pCoreOf_le_of_isSylowTwoOf hQsyl
-    exact hQS (h2 (h1 (C1.blockU_le_blockQ hb.1 hx)))
+    exact hQS (h2 (h1 (Ch4.G2Ru.blockU_le_blockQ hb.1 hx)))
   have hSW : S ≤ Subgroup.normalizer (W : Set G) := by
     have key : ∀ t ∈ S, ∀ x ∈ W, t * x * t⁻¹ ∈ W := by
       intro t ht x hx
@@ -239,7 +200,7 @@ theorem ch6InE610Four_proved
           congr 1
           ext z
           simp [MulAut.conj_apply, mul_assoc]
-        rw [e, Lin2.blockU_map_equiv]
+        rw [e, A5.blockU_map_equiv]
         exact Subgroup.mem_map_of_mem _ hy
       have := hle hx
       simpa [MulAut.conj_apply] using this
@@ -250,11 +211,11 @@ theorem ch6InE610Four_proved
     have := key t⁻¹ (S.inv_mem ht) _ hx
     simpa [mul_assoc] using this
   have hWel : IsElemAbelian 2 W := by
-    refine B2F.isElemAbelian_closure ?_ ?_
+    refine Sporadic.Th.Max3.Rank.isElemAbelian_closure ?_ ?_
     · rintro a ⟨B₁, hB₁, ha⟩ b ⟨B₂, hB₂, hb⟩
       by_cases he : B₁ = B₂
       · subst he
-        exact C1.blockU_comm (h𝓑blk B₁ hB₁).1 a ha b (C1.blockU_le_blockQ (h𝓑blk B₁ hB₁).1 hb)
+        exact C1.blockU_comm (h𝓑blk B₁ hB₁).1 a ha b (Ch4.G2Ru.blockU_le_blockQ (h𝓑blk B₁ hB₁).1 hb)
       · have h1 := (Subgroup.commutator_eq_bot_iff_le_centralizer).1 (h𝓑comm B₁ hB₁ B₂ hB₂ he)
         exact (Subgroup.mem_centralizer_iff.1 (h1 (h𝓑U B₁ hB₁ ha)) b (h𝓑U B₂ hB₂ hb)).symm
     · rintro a ⟨B, hB, ha⟩

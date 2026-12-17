@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.Refined
 public import CFSG.LocalAnalysis.RankThreeTheoremC.FusionControl
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62xDefs
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15SigmaA
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
 
 public section
 
@@ -60,29 +62,6 @@ private theorem three_not_mem_sigmaA_of_five_le (hS : Setting G) {p : ℕ}
     have := CFSG.LocalAnalysis.RankThreeUC.S15.seven_le_of_mem_sigmaA_of_seven_le hrank hp h7 3 h3
     omega
 
-omit [Finite G] in
-private theorem normalizer_zpowers_le_normalizer_centralizer' (u : G) :
-    normalizer ((zpowers u : Subgroup G) : Set G) ≤
-      normalizer ((centralizer ({u} : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ normalizer ((zpowers u : Subgroup G) : Set G), ∀ c ∈ centralizer ({u} : Set G),
-      g * c * g⁻¹ ∈ centralizer ({u} : Set G) := by
-    intro g hg c hc
-    have hgu : g⁻¹ * u * g ∈ zpowers u := (mem_normalizer_iff''.mp hg u).mp (mem_zpowers u)
-    obtain ⟨m, hm⟩ := hgu
-    have hcu : c * u = u * c := mem_centralizer_singleton_iff.mp hc
-    have hcm : c * u ^ m = u ^ m * c := ((Commute.zpow_right (Commute.symm hcu.symm) m) :)
-    rw [mem_centralizer_singleton_iff]
-    have hum : g⁻¹ * u * g = u ^ m := hm.symm
-    calc g * c * g⁻¹ * u = g * c * (g⁻¹ * u * g) * g⁻¹ := by group
-      _ = g * (c * u ^ m) * g⁻¹ := by rw [hum]; group
-      _ = g * (u ^ m * c) * g⁻¹ := by rw [hcm]
-      _ = g * (g⁻¹ * u * g) * c * g⁻¹ := by rw [hum]; group
-      _ = u * (g * c * g⁻¹) := by group
-  intro g hg
-  refine mem_normalizer_iff.mpr fun c => ⟨key g hg c, fun hc => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hc
-  simpa [mul_assoc] using this
-
 private theorem normalizer_zpowers_le_of_centralizer_rank3 (hS : Setting G) {p : ℕ}
     {P : Sylow p G} {M : Subgroup G} (hsit : SmallRankSituation G p P M) {u : G}
     (hCM : centralizer ({u} : Set G) ≤ M)
@@ -93,7 +72,7 @@ private theorem normalizer_zpowers_le_of_centralizer_rank3 (hS : Setting G) {p :
   obtain ⟨S, hSyl⟩ := CFSG.ABGLocalTools.exists_isSylowOf p (centralizer ({u} : Set G))
   have hSM : S ≤ M := hSyl.le.trans hCM
   have hS2 : 2 ≤ CFSG.Open.pRank p S := by
-    have := pRank_eq_of_isSylowOf3 hp hSyl
+    have := RankFourTheoremC.pRank_eq_of_isSylowOf hp hSyl
     omega
   have hNS : normalizer (S : Set G) ≤ M :=
     normalizer_le_of_gamma_two hS hsit.mem_sigmaA hsit.isCoreMaxLocal hsit.gamma_two_le
@@ -118,7 +97,7 @@ theorem omega_le_of_omegaU (hS : Setting G) (hD2 : TheoremD2 G) (hU0 : FullCoreL
   have hUM : U ≤ M := hUQ.trans hQM
   have hUp : IsPGroup p U := elementary_isPGroup p U hUe
   have hUrank : CFSG.Open.pRank p U = 2 :=
-    CFSG.LocalAnalysis.RankFourTheoremC.pRank_eq_of_isElemAbelian hp hUe hUc
+    GLTheoremA.KD264Lie.X2E6.pRank_eq_of_card_eq hp hUe hUc
   have hcore : rankThreeGamma 1 p U ≤ M := by
     rw [gamma_le_iff]
     intro S' hS'U hrank
@@ -128,10 +107,10 @@ theorem omega_le_of_omegaU (hS : Setting G) (hD2 : TheoremD2 G) (hU0 : FullCoreL
     ·
       have hrk : CFSG.Open.pRank p S' = 1 := by omega
       have hS'e : IsElemAbelian p S' :=
-        CFSG.LocalAnalysis.RankFourTheoremC.isElemAbelian_mono hUe hS'U
+        GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hUe hS'U
       obtain ⟨k, hk⟩ := (hUp.to_le hS'U).exists_card_eq
       have hk1 : k = 1 := by
-        have := CFSG.LocalAnalysis.RankFourTheoremC.pRank_eq_of_isElemAbelian hp hS'e hk
+        have := GLTheoremA.KD264Lie.X2E6.pRank_eq_of_card_eq hp hS'e hk
         omega
       subst hk1
       have hne : S' ≠ ⊥ := by

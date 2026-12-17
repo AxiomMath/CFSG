@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotQ2Neighbour
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotPositionLevi
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2PositionPerfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,7 +26,7 @@ theorem commutator_centralizer_e7Rep_zero_two [CharP K 2] (hK : Nat.card K = 2) 
       centralizer ({e7Rep K 0} : Set (adjointGroup .E7 K)) := by
   obtain ⟨n, hn⟩ := E8Pilot.exists_conj_pinnedElt_highRoot_eq (K := K) (Or.inr (Or.inl rfl))
     (e7RepFrames_isRoot 0 _ List.mem_cons_self)
-  rw [e7Rep_zero_eq_pinnedElt, ← hn, ← map_conj_centralizer_singleton_E7, ← map_commutator,
+  rw [e7Rep_zero_eq_pinnedElt, ← hn, ← map_conj_cen, ← map_commutator,
     E8Pilot.commutator_centralizer_pinnedElt_highRoot_two (Or.inr (Or.inl rfl)) hK]
 
 theorem commutator_centralizer_e7Rep_zero_of_one_le {f : ℕ} (hf : 1 ≤ f)
@@ -30,8 +34,8 @@ theorem commutator_centralizer_e7Rep_zero_of_one_le {f : ℕ} (hf : 1 ≤ f)
     ⁅centralizer ({e7Rep K 0} : Set (adjointGroup .E7 K)),
         centralizer ({e7Rep K 0} : Set (adjointGroup .E7 K))⁆ =
       centralizer ({e7Rep K 0} : Set (adjointGroup .E7 K)) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   rcases Nat.lt_or_ge f 2 with h | h
   · obtain rfl : f = 1 := by omega
     exact commutator_centralizer_e7Rep_zero_two (by simpa using hK)
@@ -103,8 +107,8 @@ theorem exists_map_highRootDJ_eq_of_finite [Finite K] [CharP K 2]
   rw [sylow_inf_centralizer_eq_highRootDU S hS] at hd
   obtain ⟨nD, hJ⟩ := exists_highRootDJ_eq_sup (K := K)
   have h := map_mulEquiv_sup_map_conj_eq (perpLeviHom K) ι (highRootDU K) nD d hd
-  rw [← hJ, map_perpLeviHom_highRootDU, rootSubgroup_highRootD_eq_map, map_conj_map_conj,
-    map_conj_map_conj] at h
+  rw [← hJ, map_perpLeviHom_highRootDU, rootSubgroup_highRootD_eq_map, ct2_map_map,
+    ct2_map_map] at h
   have hmemC : ∀ x : EPilot.perpLevi .E7 K, perpLeviHom K x ∈ adjointGroup .E7 K := fun x =>
     (x : adjointGroup .E7 K).2
   have hn₀ : ((e7RepConj K 0 : adjointGroup .E7 K) : ModGL .E7 K)⁻¹ ∈ adjointGroup .E7 K :=
@@ -127,13 +131,13 @@ theorem factF5E7_of_finite [Finite K] [CharP K 2] : FactF5E7 K := by
   apply map_injective (adjointGroup .E7 K).subtype_injective
   have h2 := map_xLeviHom_map_perpLeviEquivXLevi ((highRootDJ K).map
     (((perpLeviEquivXLevi K).trans ι).trans (perpLeviEquivXLevi K).symm).toMonoidHom)
-  rw [h, map_conj_map_conj, ← map_map_mulEquiv_conj, ← posJE7_subgroupOf_eq_map] at h2
+  rw [h, ct2_map_map, ← map_map_mulEquiv_conj, ← posJE7_subgroupOf_eq_map] at h2
   have hsub : (adjointGroup .E7 K).subtype (e7RepConj K 0 * ⟨c, hc⟩) =
       (e7RepConj K 0 : ModGL .E7 K) * c := by
     simp only [map_mul, Subgroup.coe_subtype]
   rw [Subgroup.map_map]
   refine h2.trans ?_
-  rw [map_map_conj_eq, posJE7, subgroupOf_map_subtype,
+  rw [LieType.Steinberg.map_map_conj, posJE7, subgroupOf_map_subtype,
     inf_eq_left.2 EPilot.highRootSL2_le_adjointGroup, hsub]
 
 theorem nonempty_centralizer_map_conj_posJE7_mulEquiv_of_finite [Finite K] [CharP K 2]
@@ -143,7 +147,7 @@ theorem nonempty_centralizer_map_conj_posJE7_mulEquiv_of_finite [Finite K] [Char
   have hcen : centralizer (((posJE7 K).map (MulAut.conj c).toMonoidHom :
       Subgroup (adjointGroup .E7 K)) : Set (adjointGroup .E7 K)) =
         (EPilot.perpLevi .E7 K).map (MulAut.conj c).toMonoidHom := by
-    rw [← F4Pilot.map_centralizer_mulEquiv (MulAut.conj c) (posJE7 K), posJE7,
+    rw [← map_centralizer_tri (MulAut.conj c) (posJE7 K), posJE7,
       centralizer_highRootSL2_subgroupOf_E7_of_charTwo]
   exact ⟨(MulEquiv.subgroupCongr hcen).trans
     ((EPilot.perpLevi .E7 K).equivMapOfInjective _ (MulAut.conj c).injective).symm⟩

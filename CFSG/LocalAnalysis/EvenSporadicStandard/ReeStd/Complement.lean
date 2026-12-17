@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J1.Complement
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -9,13 +10,6 @@ namespace CFSG.EvenSporadicStandard.ReeStd
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem pow_apply_of_intertwine {X Y : Type*} [Group X] [Group Y] (θ : X → Y)
-    (ψ : MulAut X) (φ : MulAut Y) (h : ∀ x, θ (ψ x) = φ (θ x)) (n : ℕ) (x : X) :
-    θ ((ψ ^ n) x) = (φ ^ n) (θ x) := by
-  induction n generalizing x with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, pow_succ, MulAut.mul_apply, MulAut.mul_apply, ih, h]
 
 theorem exists_complement' {R Λ : Subgroup G} (hΛR : Λ ≤ R)
     (hΛn : ∀ r ∈ R, ∀ l ∈ Λ, r * l * r⁻¹ ∈ Λ)

@@ -51,7 +51,7 @@ theorem exists_inner_cover (hT : rootDiagUnit τ ta ∈ S.D.torus)
   have : Fact r.Prime := ⟨hr⟩
   have : CharP L r := hchar
   have hσ' : ∀ c, σ c = c ^ (r ^ (e * s)) := fun c => by rw [hσ, hq, ← pow_mul]
-  obtain ⟨hfinK, hKcard⟩ := finite_card_fixSubfield (L := L) (r := r) (n := e * s)
+  obtain ⟨hfinK, hKcard⟩ := Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := r) (n := e * s)
     (Nat.mul_pos he hs0) σ hσ'
   have hsL : ∃ u : Lˣ, u ^ 2 ≠ 1 := by
     obtain ⟨c, hc⟩ := Infinite.exists_notMem_finset ({0, 1, -1} : Finset L)
@@ -102,7 +102,7 @@ theorem rationalLieType_of_innerRecog (hT : rootDiagUnit τ ta ∈ S.D.torus)
     have h1 : f (g x) = 1 := congrArg Subtype.val hx
     have h2 : g x ∈ Subgroup.center ↥(componentRootSpan (fixSubfield σ) (rootCharHom ta) i) :=
       hker h1
-    rw [← comap_center_of_surjective hX.perfect g hg hgk]
+    rw [← StandardType.u3main_comap_center_of_surjective hX.perfect g hg hgk]
     exact h2
   exact rationalLieType_of_cover _ hX g' hg'surj hg'ker hA6
 

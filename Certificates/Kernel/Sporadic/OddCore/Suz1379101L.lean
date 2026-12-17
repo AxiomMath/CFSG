@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Sporadic.OddCore.Suz1379101I
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 public import Certificates.Kernel.Sporadic.OddCore.Suz1379101H
+import CFSG.Init.Data.List.OfFn
 
 public section
 
@@ -16,7 +17,7 @@ theorem filt_ofFn {α : Type} (n : Nat) (f : Nat → α) (p : α → Bool) (q : 
     (h : ∀ x < n, p (f x) = q x) :
     (Array.ofFn (n := n) fun i => f i.val).filter p = (((List.range n).filter q).map f).toArray := by
   apply Array.toList_inj.1
-  rw [Array.toList_filter, Array.toList_ofFn, ofFn_range n f, List.filter_map, List.toList_toArray]
+  rw [Array.toList_filter, Array.toList_ofFn, CFSG.ofFn_range n f, List.filter_map, List.toList_toArray]
   congr 1
   apply List.filter_congr
   intro x hx

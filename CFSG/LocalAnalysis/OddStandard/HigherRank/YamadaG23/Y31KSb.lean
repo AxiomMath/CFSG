@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y31Cyc
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y31CenT
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y31Z2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,21 +11,6 @@ namespace CFSG.OddStandard.HigherRank.YamadaG23
 
 open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
   CFSG.OddStandard.HigherRank.G2Three.Sec1
-
-private lemma conj_mem_cen {G : Type} [Group G] {T : Subgroup G} {n : G}
-    (hn : n ∈ normalizer (T : Set G)) {c : G}
-    (hc : c ∈ T ⊓ centralizer (T : Set G)) :
-    n * c * n⁻¹ ∈ T ⊓ centralizer (T : Set G) := by
-  rw [Subgroup.mem_inf] at hc ⊢
-  refine ⟨(Subgroup.mem_normalizer_iff.mp hn c).mp hc.1, ?_⟩
-  have hfix : (MulAut.conj n).toMonoidHom '' (T : Set G) = T := by
-    simpa only [MulEquiv.coe_toMonoidHom] using Subgroup.mem_normalizer_iff_conj_image_eq.mp hn
-  have hmap :=
-    Subgroup.map_centralizer_le_centralizer_image (T : Set G) (MulAut.conj n).toMonoidHom
-  rw [hfix] at hmap
-  have hmem : (MulAut.conj n) c ∈ centralizer (T : Set G) :=
-    hmap (Subgroup.mem_map.mpr ⟨c, hc.2, rfl⟩)
-  simpa only [MulAut.conj_apply] using hmem
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} (s : Setting3 G L)
 
@@ -67,7 +53,7 @@ theorem s3_NT_fix_t_RneT (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥
       have heq : n * (n⁻¹ * y * n) * n⁻¹ = y := by
         simp only [mul_assoc, mul_inv_cancel, mul_one, mul_inv_cancel_left]
       rwa [heq]
-    have hconj := conj_mem_cen hn (hcomm_q (n⁻¹ * y * n) hy')
+    have hconj := conj_mem_inf_centralizer_self hn (hcomm_q (n⁻¹ * y * n) hy')
     have heq : (n * q * n⁻¹) * y * (n * q * n⁻¹)⁻¹ * y⁻¹
         = n * (q * (n⁻¹ * y * n) * q⁻¹ * (n⁻¹ * y * n)⁻¹) * n⁻¹ := by
       simp only [mul_inv_rev, inv_inv, mul_assoc, mul_inv_cancel,

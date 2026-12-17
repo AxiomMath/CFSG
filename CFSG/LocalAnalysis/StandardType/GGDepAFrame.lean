@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.StandardType.GGRCTypeADet
 public import CFSG.LocalAnalysis.StandardType.GGTBTorCartan
 import TauCeti.LinearAlgebra.Matrix.Cartan.Classical
 public import CFSG.LocalAnalysis.StandardType.GGTBTorDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabel
 
 public section
 
@@ -22,63 +26,11 @@ structure GGDepAFrame (p N : ℕ) {V : Type} [AddCommGroup V] [Module (ZMod p) V
   fix : ∀ v, (∀ i, α i v = 0) → v ∈ Submodule.span (ZMod p) {x}
   dep : ¬ LinearIndependent (ZMod p) h
 
-private theorem l05nDF1_ggIntCartan_three {ι : Type} {M : CoxeterMatrix ι} {C : Matrix ι ι ℤ}
-    (hC : GGIntCartan M C) {a b : ι} (hab : a ≠ b) (hm : M a b = 3) :
-    C a b = -1 ∧ C b a = -1 := by
-  rcases hC.2 a b hab with ⟨h2, -⟩ | ⟨-, h1, h2⟩ | ⟨h4, -, -, -⟩ | ⟨h6, -, -, -⟩
-  · exfalso; omega
-  · exact ⟨h1, h2⟩
-  · exfalso; omega
-  · exfalso; omega
-
-private theorem l05nDF1_ggIntCartan_two {ι : Type} {M : CoxeterMatrix ι} {C : Matrix ι ι ℤ}
-    (hC : GGIntCartan M C) {a b : ι} (hab : a ≠ b) (hm : M a b = 2) :
-    C a b = 0 ∧ C b a = 0 := by
-  rcases hC.2 a b hab with ⟨-, h1, h2⟩ | ⟨h3, -, -⟩ | ⟨h4, -, -, -⟩ | ⟨h6, -, -, -⟩
-  · exact ⟨h1, h2⟩
-  · exfalso; omega
-  · exfalso; omega
-  · exfalso; omega
-
-private theorem l05nDF1_coxeterA_entry (m : ℕ) (i j : Fin m) :
-    (CoxeterMatrix.A m) i j =
-      if i = j then 1 else if (j : ℕ) + 1 = i ∨ (i : ℕ) + 1 = j then 3 else 2 :=
-  rfl
-
-private theorem l05nDF1_cartanA_entry (m : ℕ) (i j : Fin m) :
-    CartanMatrix.A m i j =
-      if i = j then 2 else if i.val + 1 = j.val ∨ j.val + 1 = i.val then -1 else 0 :=
-  rfl
-
-private theorem l05nDF1_cartan_of_reindex {m : ℕ} {Λ : Type} [Fintype Λ] [DecidableEq Λ]
-    {ML : CoxeterMatrix Λ} {CL : Matrix Λ Λ ℤ} (eA : Fin m ≃ Λ)
-    (hCL : GGIntCartan ML CL) (hML : ML = (CoxeterMatrix.A m).reindex eA) :
-    ∀ i j : Fin m, CL (eA i) (eA j) = CartanMatrix.A m i j := by
-  intro i j
-  by_cases hij : i = j
-  · subst hij
-    rw [hCL.1, l05nDF1_cartanA_entry]
-    simp
-  · have hentryM : ML (eA i) (eA j) = (CoxeterMatrix.A m) i j := by
-      rw [hML, CoxeterMatrix.reindex_apply, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
-    have hne : eA i ≠ eA j := fun h => hij (eA.injective h)
-    by_cases h3 : (i : ℕ) + 1 = j ∨ (j : ℕ) + 1 = i
-    · have hM3 : ML (eA i) (eA j) = 3 := by
-        rw [hentryM, l05nDF1_coxeterA_entry, ite_eq_right hij]
-        rw [ite_eq_left (h3.elim (fun h => Or.inr h) (fun h => Or.inl h))]
-      have hthree := l05nDF1_ggIntCartan_three hCL hne hM3
-      rw [hthree.1, l05nDF1_cartanA_entry, ite_eq_right hij, ite_eq_left h3]
-    · have hM2 : ML (eA i) (eA j) = 2 := by
-        rw [hentryM, l05nDF1_coxeterA_entry, ite_eq_right hij]
-        rw [ite_eq_right (fun h => h3 (h.elim (fun h => Or.inr h) (fun h => Or.inl h)))]
-      have htwo := l05nDF1_ggIntCartan_two hCL hne hM2
-      rw [htwo.1, l05nDF1_cartanA_entry, ite_eq_right hij, ite_eq_right h3]
-
 private theorem l05nDF1_det_eq {m : ℕ} {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     {ML : CoxeterMatrix Λ} {CL : Matrix Λ Λ ℤ} (eA : Fin m ≃ Λ)
     (hCL : GGIntCartan ML CL) (hML : ML = (CoxeterMatrix.A m).reindex eA) :
     CL.det = (CartanMatrix.A m).det := by
-  have hentry := l05nDF1_cartan_of_reindex eA hCL hML
+  have hentry := ggIndep_cartan_of_reindex eA hCL hML
   have hsub : CL = (CartanMatrix.A m).submatrix eA.symm eA.symm := by
     ext a b
     have h := hentry (eA.symm a) (eA.symm b)
@@ -164,7 +116,7 @@ private theorem l05nDF1_connected_end {m : ℕ} (_hm : 1 ≤ m) {Λ : Type} [Fin
         (eA.symm x.1).val + 1 = (eA.symm y.1).val := by
       by_contra hcc
       apply hA2
-      rw [l05nDF1_coxeterA_entry, ite_eq_right hixy, ite_eq_right hcc]
+      rw [pjg_coxA_entry, ite_eq_right hixy, ite_eq_right hcc]
     have hxc : eA.symm x.1 ≠ c := by
       intro h
       exact x.2 (by simpa [Equiv.apply_symm_apply, hbc] using congrArg eA h)
@@ -213,21 +165,10 @@ theorem ggDepA_frame_of_datum {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {Λ : Typ
       rw [hm] at hdvd
       simpa using hdvd
     exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).1 h2)
-  · exact l05nDF1_cartan_of_reindex eA hCL hML
+  · exact ggIndep_cartan_of_reindex eA hCL hML
   · exact l05nDF1_connected_end hm1 hconn eA hML
 
-private theorem l05nDF2_two_mul_pred_sub {p N : ℕ} [Fact p.Prime] (hpN : p ∣ N) (hN : 2 ≤ N) :
-    (2 : ZMod p) * ((N - 1 : ℕ) : ZMod p) - ((N - 2 : ℕ) : ZMod p) = 0 := by
-  have hNcast : ((N : ℕ) : ZMod p) = 0 := (CharP.cast_eq_zero_iff (ZMod p) p N).2 hpN
-  have hcast : ((N : ℕ) : ZMod p) = 2 * ((N - 1 : ℕ) : ZMod p) - ((N - 2 : ℕ) : ZMod p) := by
-    have h1 : ((N - 1 : ℕ) : ZMod p) = (N : ZMod p) - 1 := by
-      rw [Nat.cast_sub (show 1 ≤ N by omega)]; norm_num
-    have h2 : ((N - 2 : ℕ) : ZMod p) = (N : ZMod p) - 2 := by
-      rw [Nat.cast_sub (show 2 ≤ N by omega)]; norm_num
-    rw [h1, h2]; ring
-  rw [← hcast, hNcast]
-
-private theorem l05nDF2_A_mul_d {p N : ℕ} [Fact p.Prime] (hpN : p ∣ N)
+public theorem l05nDF2_A_mul_d {p N : ℕ} [Fact p.Prime] (hpN : p ∣ N)
     (j : Fin (N - 1)) :
     ∑ k : Fin (N - 1), (CartanMatrix.A (N - 1) j k : ZMod p) *
       (((k : ℕ) + 1 : ℕ) : ZMod p) = 0 := by
@@ -267,7 +208,7 @@ private theorem l05nDF2_A_mul_d {p N : ℕ} [Fact p.Prime] (hpN : p ∣ N)
       have e1 : (N - 2 : ℕ) + 1 = N - 1 := by omega
       have e2 : (N - 2 : ℕ) - 1 + 1 = N - 2 := by omega
       rw [hjval, e1, e2]
-      convert l05nDF2_two_mul_pred_sub (p := p) (N := N) hpN (by omega) using 1
+      convert l04fD5_two_mul_pred_sub (p := p) (N := N) hpN (by omega) using 1
       ring
 
 private theorem l05nDF2_two_le_of_dep {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
@@ -396,7 +337,7 @@ theorem ggDepA_relation {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
           have hi : c i = a * d i := by
             simpa [Pi.smul_apply, smul_eq_mul] using congrFun ha i
           show (a • d₀) i = l i
-          rw [Finsupp.smul_apply, smul_eq_mul, hd₀i i]
+          rw [smul_apply, smul_eq_mul, hd₀i i]
           exact hi.symm
       · intro l hl
         rw [Submodule.mem_span_singleton] at hl
@@ -476,5 +417,40 @@ theorem ggDepA_finrank_bounds {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGrou
     omega
   exact ⟨hlower, hupper⟩
 
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem l05nDK3_finrank_U {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
+    [Module (ZMod p) V] [Module.Finite (ZMod p) V] {h : Fin (N - 1) → V}
+    {α : Fin (N - 1) → Module.Dual (ZMod p) V} {x : V} (F : GGDepAFrame p N h α x) (t : V) :
+    Module.finrank (ZMod p) ↥(Submodule.span (ZMod p) (Set.range h) ⊔
+      Submodule.span (ZMod p) ({t} : Set V)) ≤ N - 1 := by
+  obtain ⟨-, -, hfin⟩ := ggDepA_relation F
+  have hN2 : 2 ≤ N := by
+    by_contra h
+    have h0 : N - 1 = 0 := by omega
+    apply F.dep
+    rw [Fintype.linearIndependent_iff]
+    intro g hg i
+    have hi : (i : ℕ) < 0 := by omega
+    exact (Nat.not_lt_zero i.val hi).elim
+  have hle := Submodule.finrank_add_le_finrank_add_finrank
+    (Submodule.span (ZMod p) (Set.range h)) (Submodule.span (ZMod p) ({t} : Set V))
+  have hsingle : Module.finrank (ZMod p) ↥(Submodule.span (ZMod p) ({t} : Set V)) ≤ 1 :=
+    finrank_le_one ⟨t, Submodule.mem_span_singleton_self t⟩ (fun w => by
+      obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp w.2
+      exact ⟨c, Subtype.ext hc⟩)
+  calc Module.finrank (ZMod p) ↥(Submodule.span (ZMod p) (Set.range h) ⊔
+          Submodule.span (ZMod p) ({t} : Set V))
+      ≤ Module.finrank (ZMod p) ↥(Submodule.span (ZMod p) (Set.range h)) +
+        Module.finrank (ZMod p) ↥(Submodule.span (ZMod p) ({t} : Set V)) := hle
+    _ = (N - 2) + Module.finrank (ZMod p) ↥(Submodule.span (ZMod p) ({t} : Set V)) := by
+        rw [hfin]
+    _ ≤ (N - 2) + 1 := by omega
+    _ = N - 1 := by omega
 
 end CFSG.StandardType

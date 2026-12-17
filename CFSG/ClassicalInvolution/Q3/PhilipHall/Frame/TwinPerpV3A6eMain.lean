@@ -86,7 +86,7 @@ theorem v3AE6H_of {n : ℕ} (hEW : TwinThmEW.ThmEQ8) (hcit : CIT3Below n)
   intro Y _ _ R S t K K' K₃ u₁ u₂ u₃ K₄ W a₁ a₂ a₃ a₄ y H fr
   obtain ⟨C⟩ := nonempty_ctx hD hDN hI H fr
   have hd := H.ex.1.datum
-  have hinv := conjInvariant_conjClass (tightCore R)
+  have hinv := Asc77.conjInvariant_conjClass (tightCore R)
   obtain ⟨c, hc, hxD⟩ := C.exists_not_mem_D hEW hcit hP h4 h5 h7 hOpen
   obtain ⟨a, ha, hta, hxI, hfix, hpres⟩ := C.step4 hc hxD
   obtain ⟨β, hτβ, hβ, hcross⟩ := C.tau_cross ha hta

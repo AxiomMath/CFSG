@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A6S1384b
 public import CFSG.Quasithin.H13.A6S1384a
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -287,13 +288,13 @@ theorem not_Vγ_le_QH_case1 (hNS : ¬ LieModel G .PSp 3 2 1)
       apply hVxne
       rw [Subgroup.commutator_comm]
       exact Subgroup.commutator_eq_bot_iff_le_centralizer.2 (h1'.trans inf_le_right)
-    have h0 := relIndex_ne_zero' (conjSub x V ⊓ Subgroup.centralizer (V : Set G)) (conjSub x V)
+    have h0 := Stroth.s1_relIndex_ne_zero (conjSub x V ⊓ Subgroup.centralizer (V : Set G)) (conjSub x V)
     omega
   have hWV : conjSub x⁻¹ (conjSub x V ⊓ Subgroup.centralizer (V : Set G)) ≤ V := by
     rw [conjSub_inf, conjSub_conjSub_inv]
     exact inf_le_left
   have hW2 : (conjSub x⁻¹ (conjSub x V ⊓ Subgroup.centralizer (V : Set G))).relIndex V = 2 := by
-    have h1 := F9.relIndex_conjSub x⁻¹ (conjSub x V ⊓ Subgroup.centralizer (V : Set G))
+    have h1 := F6.GoldAmLab6.relIndex_conjSub_eq x⁻¹ (conjSub x V ⊓ Subgroup.centralizer (V : Set G))
       (conjSub x V)
     rw [conjSub_conjSub_inv] at h1
     rw [h1]
@@ -303,7 +304,7 @@ theorem not_Vγ_le_QH_case1 (hNS : ¬ LieModel G .PSp 3 2 1)
   have hC3 : conjSub (x * l) S.V3 = conjSub x V ⊓ Subgroup.centralizer (V : Set G) := by
     rw [conjSub_mul, hlW, conjSub_inv_conjSub]
   have hVxl : conjSub (x * l) V = conjSub x V := by
-    rw [conjSub_mul, F7.conjSub_eq_of_mem_normalizer hlN]
+    rw [conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hlN]
   have hVN : V ≤ Subgroup.normalizer (conjSub x V : Set G) := by
     have h1 : V ≤ Subgroup.centralizer (conjSub (x * l) S.V3 : Set G) := by
       rw [hC3]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherParabolicData
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagExtension
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -14,26 +15,18 @@ section Image
 
 variable {G : Type*} [Group G]
 
-theorem map_toMonoidHom_one (M : Subgroup G) : M.map (1 : MulAut G).toMonoidHom = M :=
-  Subgroup.map_id M
-
-theorem map_toMonoidHom_mul (α β : MulAut G) (M : Subgroup G) :
-    M.map (α * β).toMonoidHom = (M.map β.toMonoidHom).map α.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
 theorem image_map_toMonoidHom_mul (α β : MulAut G) (X : Set (Subgroup G)) :
     (fun M => M.map (α * β).toMonoidHom) '' X =
       (fun M => M.map α.toMonoidHom) '' ((fun M => M.map β.toMonoidHom) '' X) := by
   rw [Set.image_image]
-  exact Set.image_congr fun M _ => map_toMonoidHom_mul α β M
+  exact Set.image_congr fun M _ => map_mulAut_mul α β M
 
 theorem image_map_toMonoidHom_inv_of_image_eq {α : MulAut G} {X : Set (Subgroup G)}
     (h : (fun M => M.map α.toMonoidHom) '' X = X) :
     (fun M => M.map α⁻¹.toMonoidHom) '' X = X := by
   conv_lhs => rw [← h]
   rw [← image_map_toMonoidHom_mul, inv_mul_cancel]
-  simp only [map_toMonoidHom_one, Set.image_id']
+  simp only [LieType.Chevalley.map_mulAut_one, Set.image_id']
 
 end Image
 
@@ -54,7 +47,7 @@ abbrev incidenceGraph (p : ℕ) : SimpleGraph (spExtremalParabolics 2 K p) :=
   one_mem' := by
     change (fun M => M.map (1 : MulAut (StatedProj (StatedSp 2 K))).toMonoidHom) ''
       pointParabolics K = pointParabolics K
-    simp only [map_toMonoidHom_one, Set.image_id']
+    simp only [LieType.Chevalley.map_mulAut_one, Set.image_id']
   mul_mem' {α β} hα hβ := by
     change (fun M => M.map (α * β).toMonoidHom) '' pointParabolics K = pointParabolics K
     rw [image_map_toMonoidHom_mul, hβ, hα]
@@ -75,6 +68,6 @@ theorem mem_typeKernel_of_forall {α : MulAut (StatedProj (StatedSp 2 K))}
   · rintro _ ⟨M, hM, rfl⟩
     exact h₁ M hM
   · change (M.map α⁻¹.toMonoidHom).map α.toMonoidHom = M
-    rw [← map_toMonoidHom_mul, mul_inv_cancel, map_toMonoidHom_one]
+    rw [← map_mulAut_mul, mul_inv_cancel, LieType.Chevalley.map_mulAut_one]
 
 end CFSG.ComponentClassification.CatalogueBSymplecticTwo

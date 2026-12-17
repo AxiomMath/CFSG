@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W183B2Fin
 import CFSG.Adapters.LieModelL4U4Sp4Torus
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22n
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -21,7 +22,7 @@ theorem finSp44Noncyclic5_holds : FinSp44Noncyclic5 := by
     hM.two_le_pRank_psp4_of_dvd (by norm_num) (by norm_num) (Or.inr (by norm_num))
   obtain ⟨E, -, hEab, hcard⟩ :=
     CFSG.PreuniquenessRankFour.Helpers.pRank_attained 5 (by norm_num) (⊤ : Subgroup M)
-  refine ⟨E, IsPGroup.of_card hcard, uc22p22n_not_isCyclic_of_card (by norm_num) hEab ?_⟩
+  refine ⟨E, IsPGroup.of_card hcard, UniquenessCase.PartTwo.s16k_not_isCyclic_of_elemAbelian (by norm_num) hEab ?_⟩
   rw [hcard]
   exact Nat.pow_le_pow_right (by norm_num) h2
 

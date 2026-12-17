@@ -419,10 +419,6 @@ private def u6lJ : Set.powersetCard (Fin 6) 3 :=
   tripleSet 0 2 5 (by decide) (by decide) (by decide)
 
 omit [CharP F 2] in
-private theorem u6l_mem_S0_iff {v : Fin 6 → F} : v ∈ S0 F ↔ ∀ j : Fin 6, j.val % 2 = 1 → v j = 0 :=
-  Iff.rfl
-
-omit [CharP F 2] in
 private theorem u6l_mem_UnipGL_iff {X : GL (Fin 6) F} :
     X ∈ UnipGL F (S0 F) ↔ (X : Matrix (Fin 6) (Fin 6) F).det = 1 ∧
       (∀ v : Fin 6 → F, (X : Matrix (Fin 6) (Fin 6) F).mulVec v - v ∈ S0 F) ∧
@@ -431,7 +427,7 @@ private theorem u6l_mem_UnipGL_iff {X : GL (Fin 6) F} :
 
 omit [CharP F 2] in
 private theorem u6l_e_mem_S0 {i : Fin 6} (hi : i.val % 2 = 0) : e F i ∈ S0 F := by
-  refine u6l_mem_S0_iff.mpr fun j hj => ?_
+  refine A5Cube.s81A12_mem_S0.mpr fun j hj => ?_
   have hji : j ≠ i := fun h => by subst h; omega
   simp [e, hji]
 
@@ -473,14 +469,14 @@ private theorem u6l_pair_rho (g : GL (Fin 6) F) {a b c d : F}
   rw [hv, ι3_add_thd, ι3_smul_thd, ι3_smul_thd]
 
 omit [CharP F 2] in
-private theorem u6l_rho_inv_rho (S : GL (Fin 6) F) (v : Cube F) :
+public theorem u6l_rho_inv_rho (S : GL (Fin 6) F) (v : Cube F) :
     rho F S⁻¹ (rho F S v) = v := by
-  rw [← rho_mul_apply, inv_mul_cancel, rho_one, one_apply_eq_self]
+  rw [← A5Cube.m5a_rho_mul_apply, inv_mul_cancel, A5Cube.rho_one_scr, one_apply_eq_self]
 
 omit [CharP F 2] in
-private theorem u6l_rho_conj (S X : GL (Fin 6) F) (v : Cube F) :
+public theorem u6l_rho_conj (S X : GL (Fin 6) F) (v : Cube F) :
     rho F (S * X * S⁻¹) (rho F S v) = rho F S (rho F X v) := by
-  rw [rho_mul_apply, rho_mul_apply, u6l_rho_inv_rho]
+  rw [A5Cube.m5a_rho_mul_apply, A5Cube.m5a_rho_mul_apply, u6l_rho_inv_rho]
 
 private theorem u6l_rho_inv_pt0 {ω : F} (hω : ω + σ ω = 1) :
     rho F (frameGL σ ω hω)⁻¹ (pt0 F) = p0 F := by
@@ -522,7 +518,7 @@ private theorem u6l_rho_unip_r0 {X : GL (Fin 6) F} (hX : X ∈ UnipGL F (S0 F)) 
     hX3 _ (u6l_e_mem_S0 (i := 2) (by decide))
   have ht : ∀ j : Fin 6, j.val % 2 = 1 →
       ((X : Matrix (Fin 6) (Fin 6) F).mulVec (e F 5) - e F 5) j = 0 :=
-    u6l_mem_S0_iff.mp (hX2 (e F 5))
+    A5Cube.s81A12_mem_S0.mp (hX2 (e F 5))
   have hvec : (fun i => (X : Matrix (Fin 6) (Fin 6) F).mulVec (![e F 0, e F 2, e F 5] i)) =
       ![e F 0, e F 2, e F 5 + ((X : Matrix (Fin 6) (Fin 6) F).mulVec (e F 5) - e F 5)] := by
     funext i
@@ -651,26 +647,18 @@ theorem coord_hat_eq_zero_of_mem_Wsp (hσ : IsUnitaryInvolution σ) {ω : F} (h�
     (congrArg e3uVal ht).symm
   have hSS : ∀ y : Cube F, rho F (frameGL σ ω hω)⁻¹ (rho F (frameGL σ ω hω) y) = y := by
     intro y
-    rw [← rho_mul_apply, inv_mul_cancel, rho_one]
+    rw [← A5Cube.m5a_rho_mul_apply, inv_mul_cancel, A5Cube.rho_one_scr]
     rfl
   have hconj : ∀ x : Cube F, rho F (frameGL σ ω hω)⁻¹ (rho F (g : GL (Fin 6) F) x) =
       rho F (transvGL F _ _ hne 1) (rho F (frameGL σ ω hω)⁻¹ x) := by
     intro x
-    rw [hgeq, mul_assoc, rho_mul_apply, rho_mul_apply, hSS]
+    rw [hgeq, mul_assoc, A5Cube.m5a_rho_mul_apply, A5Cube.m5a_rho_mul_apply, hSS]
   have hpS : rho F (frameGL σ ω hω)⁻¹ (pt0 F) = p0 F := by
     rw [← rho_frameGL_p0 ω hω, hSS]
   have hmain := congrArg (rho F (frameGL σ ω hω)⁻¹) hvt
   rw [map_sub, hconj, map_smul, hpS] at hmain
   exact coord_eq_zero_of_root_fix (a := ⟨2 * j.val, by omega⟩) (b := ⟨2 * j.val + 1, by omega⟩)
     rfl hne _ _ I hbI haI c hcI hc hcb hmain
-
-omit [Finite F] [CharP F 2] in
-private theorem u6W_e3uVal_sub (w w' : E3UWspace σ e) :
-    e3uVal (w - w') = e3uVal w - e3uVal w' := rfl
-
-omit [Finite F] [CharP F 2] in
-private theorem u6W_e3uVal_mem (w : E3UWspace σ e) : e3uVal w ∈ U6Cube.Wsub σ :=
-  U6Cube.mem_Wform_iff.mp (show U6Cube.Wform σ from w).2
 
 omit [Finite F] [CharP F 2] in
 private theorem u6W_e3uVal_eq_zero {w : E3UWspace σ e} (h : e3uVal w = 0) : w = 0 :=
@@ -705,7 +693,7 @@ private theorem u6W_card_sq_le {ω : F} (hω : ω + σ ω = 1)
     intro x hx
     have h1 : rho F (frameGL σ ω hω : GL (Fin 6) F)
         (rho F ((frameGL σ ω hω)⁻¹ : GL (Fin 6) F) x) = x := by
-      rw [← rho_mul_apply, mul_inv_cancel, rho_one, one_apply_eq_self]
+      rw [← A5Cube.m5a_rho_mul_apply, mul_inv_cancel, A5Cube.rho_one_scr, one_apply_eq_self]
     rw [hx, map_zero] at h1
     exact h1.symm
   have hA' : ∀ (a : A) (I : Set.powersetCard (Fin 6) 3),
@@ -735,13 +723,13 @@ private theorem u6W_card_sq_le {ω : F} (hω : ω + σ ω = 1)
     have hv := sub_eq_zero.mp (hrho_inj _ hdiff)
     have hxy : e3uVal ((a : E3UWspace σ e) - (a' : E3UWspace σ e)) +
         ω • e3uVal ((b : E3UWspace σ e) - (b' : E3UWspace σ e)) = 0 := by
-      rw [u6W_e3uVal_sub, u6W_e3uVal_sub, smul_sub]
+      rw [u6ML_val_sub, u6ML_val_sub, smul_sub]
       calc _ = (e3uVal (a : E3UWspace σ e) + ω • e3uVal (b : E3UWspace σ e)) -
             (e3uVal (a' : E3UWspace σ e) + ω • e3uVal (b' : E3UWspace σ e)) := by abel
         _ = 0 := by rw [hv, sub_self]
     obtain ⟨hx, hy⟩ := u6W_descent hω
-      (u6W_e3uVal_mem ((a : E3UWspace σ e) - (a' : E3UWspace σ e)))
-      (u6W_e3uVal_mem ((b : E3UWspace σ e) - (b' : E3UWspace σ e))) hxy
+      (u6ML_val_mem ((a : E3UWspace σ e) - (a' : E3UWspace σ e)))
+      (u6ML_val_mem ((b : E3UWspace σ e) - (b' : E3UWspace σ e))) hxy
     have ha : (a : E3UWspace σ e) = (a' : E3UWspace σ e) :=
       sub_eq_zero.mp (u6W_e3uVal_eq_zero hx)
     have hb : (b : E3UWspace σ e) = (b' : E3UWspace σ e) :=
@@ -851,12 +839,12 @@ theorem u6_line (hσ : IsUnitaryInvolution σ) :
 omit [Finite F] [CharP F 2] in
 private theorem u6ML_rho_conj (S s : GL (Fin 6) F) (v : Cube F) :
     rho F (S⁻¹ * s * S) v = rho F S⁻¹ (rho F s (rho F S v)) := by
-  rw [rho_mul_apply, rho_mul_apply]
+  rw [A5Cube.m5a_rho_mul_apply, A5Cube.m5a_rho_mul_apply]
 
 omit [Finite F] [CharP F 2] in
 private theorem u6ML_rho_comm {S X Z : GL (Fin 6) F} (h : S * X = Z * S) (v : Cube F) :
     rho F S (rho F X v) = rho F Z (rho F S v) := by
-  rw [← rho_mul_apply, ← rho_mul_apply, h]
+  rw [← A5Cube.m5a_rho_mul_apply, ← A5Cube.m5a_rho_mul_apply, h]
 
 omit [Finite F] [CharP F 2] in
 private theorem u6ML_det_conj (S s : GL (Fin 6) F) (hs : (s : Matrix (Fin 6) (Fin 6) F).det = 1) :
@@ -870,28 +858,21 @@ private theorem u6ML_rho_ne_zero (s : GL (Fin 6) F) {v : Cube F} (hv : v ≠ 0) 
   intro h
   apply hv
   have h2 : rho F s⁻¹ (rho F s v) = v := by
-    rw [← rho_mul_apply, inv_mul_cancel, rho_one, one_apply_eq_self]
+    rw [← A5Cube.m5a_rho_mul_apply, inv_mul_cancel, A5Cube.rho_one_scr, one_apply_eq_self]
   rw [← h2, h, map_zero]
 
 omit [Finite F] [CharP F 2] in
-private theorem u6ML_val_add (x y : E3UWspace σ e) : e3uVal (x + y) = e3uVal x + e3uVal y := rfl
+public theorem u6ML_val_add (x y : E3UWspace σ e) : e3uVal (x + y) = e3uVal x + e3uVal y := rfl
 
 omit [Finite F] [CharP F 2] in
-private theorem u6ML_val_sub (x y : E3UWspace σ e) : e3uVal (x - y) = e3uVal x - e3uVal y := rfl
-
-omit [Finite F] [CharP F 2] in
-private theorem u6ML_val_smul (c : K) (x : E3UWspace σ e) :
+public theorem u6ML_val_smul (c : K) (x : E3UWspace σ e) :
     e3uVal (c • x) = ((e c : Fσ σ) : F) • e3uVal x := rfl
 
 omit [Finite F] [CharP F 2] in
-private theorem u6ML_val_p0 : e3uVal (e3uP0 σ e) = pt0 F := rfl
+public theorem u6ML_val_p0 : e3uVal (e3uP0 σ e) = pt0 F := rfl
 
 omit [Finite F] [CharP F 2] in
-private theorem u6ML_val_mem (x : E3UWspace σ e) : e3uVal x ∈ Wsub σ :=
-  mem_Wform_iff.mp (show Wform σ from x).2
-
-omit [Finite F] [CharP F 2] in
-private theorem u6ML_inj {x y : E3UWspace σ e} (h : e3uVal x = e3uVal y) : x = y :=
+public theorem u6ML_inj {x y : E3UWspace σ e} (h : e3uVal x = e3uVal y) : x = y :=
   Subtype.ext h
 
 private theorem u6ML_of_frame (hinv : ∀ c : F, σ (σ c) = c) (S : GL (Fin 6) F)
@@ -997,3 +978,24 @@ theorem u6_MinuscGeom (hσ : IsUnitaryInvolution σ) [Finite K] (hF : Nat.card F
   · exact Subgroup.map_le_range _ _
 
 end CFSG.RankThree.GF2n.Smith81
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81.U6Cube
+open CFSG.RankThree.GF2n.Smith81
+open Matrix
+open CFSG.LieType.Universal.Unitary
+open scoped commutatorElement
+variable {F : Type} [Field F] [CharP F 2] {σ : F ≃+* F}
+
+omit [CharP F 2] in
+public theorem h86_unitary_mul {A B : Matrix (Fin 6) (Fin 6) F}
+    (hA : conjTr σ A * hypGram F * A = hypGram F) (hB : conjTr σ B * hypGram F * B = hypGram F) :
+    conjTr σ (A * B) * hypGram F * (A * B) = hypGram F := by
+  rw [conjTr_mul]
+  calc conjTr σ B * conjTr σ A * hypGram F * (A * B)
+      = conjTr σ B * (conjTr σ A * hypGram F * A) * B := by simp only [Matrix.mul_assoc]
+    _ = conjTr σ B * hypGram F * B := by rw [hA]
+    _ = hypGram F := hB
+
+end CFSG.RankThree.GF2n.Smith81.U6Cube

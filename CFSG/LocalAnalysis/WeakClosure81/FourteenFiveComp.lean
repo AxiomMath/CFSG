@@ -18,23 +18,6 @@ variable {G : Type} [Group G] [Finite G]
 namespace FourteenFive
 
 omit [Finite G] in
-theorem mem_zpowers_iff_of_mul_self_eq_one {v x : G} (hv : v * v = 1) :
-    x ∈ zpowers v ↔ x = 1 ∨ x = v := by
-  constructor
-  · intro hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    have hv2 : v ^ (2 : ℤ) = 1 := by
-      rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, pow_two, hv]
-    rw [zpow_eq_zpow_emod k hv2]
-    rcases Int.emod_two_eq_zero_or_one k with h | h <;> simp [h]
-  · intro hx
-    rcases hx with hx | hx
-    · rw [hx]
-      exact Subgroup.one_mem _
-    · rw [hx]
-      exact Subgroup.mem_zpowers v
-
-omit [Finite G] in
 theorem mem_sup_zpowers_iff {V E : Subgroup G} (hV : IsElemAbelian 2 V) (hE : E ≤ V)
     {v₂ : G} (hv₂ : v₂ ∈ V) {x : G} :
     x ∈ E ⊔ zpowers v₂ ↔ ∃ e ∈ E, x = e ∨ x = e * v₂ := by

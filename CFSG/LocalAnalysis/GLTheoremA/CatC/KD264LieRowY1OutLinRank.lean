@@ -2,23 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.KD264Lie
 
 open CFSG.LocalAnalysis.ComponentInitial LinearFlag
-
-theorem kdY1Out_exists_isPrimitiveRoot_three (K : Type) [Field K] [Finite K]
-    (h : 3 ∣ Nat.card K - 1) : ∃ ζ : K, IsPrimitiveRoot ζ 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Fintype Kˣ := Fintype.ofFinite _
-  have hdvd : 3 ∣ Nat.card Kˣ := by
-    rw [Nat.card_units]
-    exact h
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card 3
-    (by rwa [Nat.card_eq_fintype_card] at hdvd)
-  exact ⟨(x : K), IsPrimitiveRoot.coe_units_iff.mpr (IsPrimitiveRoot.iff_orderOf.mpr hx)⟩
 
 abbrev kdY1Mu3 (K : Type) [Field K] : Subgroup Kˣ := rootsOfUnity 3 K
 
@@ -145,7 +135,7 @@ theorem kdY1Phi_range_isElemAbelian {m : ℕ} (hm : 6 ≤ m) :
 
 theorem kdY1Phi_card [Finite K] {m : ℕ} (hm : 6 ≤ m) (h : 3 ∣ Nat.card K - 1) :
     Nat.card (kdY1Phi K hm).range = 3 ^ 4 := by
-  obtain ⟨ζ, hζ⟩ := kdY1Out_exists_isPrimitiveRoot_three K h
+  obtain ⟨ζ, hζ⟩ := exists_isPrimitiveRoot_three_of_dvd K h
   have hmu : Nat.card (kdY1Mu3 K) = 3 := hζ.card_rootsOfUnity
   rw [MonoidHom.range_eq_map, Subgroup.card_map_of_injective (kdY1Phi_injective K hm),
     Subgroup.card_top, Nat.card_fun, hmu]

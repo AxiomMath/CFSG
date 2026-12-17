@@ -26,7 +26,7 @@ theorem sec4S47R_swap_add (w : Option (Fin 7) → ZMod 2) (r : Option (Fin 7)) :
     · rw [Equiv.swap_apply_of_ne_of_ne h0 h1]
       simp [h0, h1, CharTwo.add_self_eq_zero]
 
-private theorem sec4S47R_comb_aux : ∀ v : Option (Fin 7) → ZMod 2,
+public theorem sec4S47R_comb_aux : ∀ v : Option (Fin 7) → ZMod 2,
     (∃ ε : ZMod 2, ∀ r, v (sec4S47RTau.symm r) + v r = ε) →
     (∃ e ε : ZMod 2, ∀ r,
       v ((sec4S47RCyc none (some 2) (some 3)).symm r) + v r = e * sec4S47RInd r + ε) →
@@ -37,16 +37,5 @@ private theorem sec4S47R_comb_aux : ∀ v : Option (Fin 7) → ZMod 2,
     ∃ e ε : ZMod 2, ∀ r, v r = e * sec4S47RInd r + ε := by
   unfold sec4S47RTau sec4S47RCyc sec4S47RInd
   decide +kernel
-
-theorem sec4S47R_comb (v : Option (Fin 7) → ZMod 2)
-    (hτ : ∃ ε : ZMod 2, ∀ r, v (sec4S47RTau.symm r) + v r = ε)
-    (h₁ : ∃ e ε : ZMod 2, ∀ r,
-      v ((sec4S47RCyc none (some 2) (some 3)).symm r) + v r = e * sec4S47RInd r + ε)
-    (h₂ : ∃ e ε : ZMod 2, ∀ r,
-      v ((sec4S47RCyc (some 3) (some 4) (some 5)).symm r) + v r = e * sec4S47RInd r + ε)
-    (h₃ : ∃ e ε : ZMod 2, ∀ r,
-      v ((sec4S47RCyc (some 5) (some 6) none).symm r) + v r = e * sec4S47RInd r + ε) :
-    ∃ e ε : ZMod 2, ∀ r, v r = e * sec4S47RInd r + ε :=
-  sec4S47R_comb_aux v hτ h₁ h₂ h₃
 
 end CFSG.OddStandard.SmallF3.Omega

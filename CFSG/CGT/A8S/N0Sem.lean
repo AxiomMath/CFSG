@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.A8S.N0Coords
 public import CFSG.CGT.A8S.N0Model
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 

@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.SzPS8Model
 public import CFSG.Quasithin.EmptyFaithful.SzPS8AxA
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneA7Fact
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4SL2
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -284,7 +285,7 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
 theorem fstar_conj_mem (γ : ↥Γ) {f : ↥Γ} (hf : f ∈ genFittingFStar ↥Γ) :
     γ * f * γ⁻¹ ∈ genFittingFStar ↥Γ :=
-  (A7Mod.genFittingFStar_normal' ↥Γ).conj_mem f hf γ
+  (G11.SzG11S.B5b.fstar_normal ↥Γ).conj_mem f hf γ
 
 @[expose] noncomputable def alpha (γ : ↥Γ) (z : Pr) : Pr :=
   M.θ ⟨γ * (M.θ.symm z : ↥Γ) * γ⁻¹, fstar_conj_mem γ (M.θ.symm z).2⟩

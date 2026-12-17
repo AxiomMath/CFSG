@@ -82,20 +82,6 @@ theorem catalog_of_gh74 (hGH : GH74ModelsInput) {G : Type} [Group G] [Finite G] 
     | exact .inr (.inl ⟨n, by omega, he⟩)
     | exact .inr (.inr (.inr (.inr ⟨_, h⟩)))
 
-theorem one_le_pRank_two_of_mem' {G : Type} [Group G] [Finite G] {X : Subgroup G} {x : G}
-    (hx : x ∈ X) (hord : orderOf x = 2) : 1 ≤ Open.pRank 2 X := by
-  have hx2 : x ^ 2 = 1 := (orderOf_eq_prime_iff.mp hord).1
-  have helem : Open.IsElemAbelian 2 (zpowers x) := by
-    refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun y hy => ?_⟩
-    · obtain ⟨i, hi⟩ := mem_zpowers_iff.mp a.2
-      obtain ⟨j, hj⟩ := mem_zpowers_iff.mp b.2
-      rw [coe_mul, coe_mul, ← hi, ← hj]
-      exact (Commute.zpow_zpow_self x i j).eq
-    · obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hy
-      rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx2, one_zpow]
-  exact le_csSup (CFSG.RankThreeCoreUniqueness.Helpers.pRank_set_bddAbove 2 one_lt_two X)
-    ⟨zpowers x, zpowers_le.mpr hx, helem, by rw [Nat.card_zpowers, hord]; rfl⟩
-
 theorem stronglyEmbeddedOrder_of_gammaOne_ne_top {G : Type} [Group G] [Finite G] (S : Sylow 2 G)
     (hrank : 2 ≤ Open.twoRank G)
     (hne : Open.properTwoGenCoreGamma (S : Subgroup G) 1 ≠ ⊤) :
@@ -119,7 +105,7 @@ theorem stronglyEmbeddedOrder_of_gammaOne_ne_top {G : Type} [Group G] [Finite G]
       have := (MulAut.conj u⁻¹).orderOf_eq t
       simpa [MulAut.conj_apply] using this.trans ht
     have hzS : zpowers (u⁻¹ * t * u) ≤ (S : Subgroup G) := zpowers_le.mpr huS
-    have hNs := hN _ hzS (one_le_pRank_two_of_mem' (mem_zpowers _) hs)
+    have hNs := hN _ hzS (GrSLit.ASHe.one_le_openPRank_of_mem (mem_zpowers _) hs)
     intro g hg
     have hcomm : u⁻¹ * g * u ∈ centralizer ((zpowers (u⁻¹ * t * u) : Subgroup G) : Set G) := by
       rw [mem_centralizer_iff]

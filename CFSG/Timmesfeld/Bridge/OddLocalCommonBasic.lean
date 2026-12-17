@@ -4,6 +4,9 @@ public import CFSG.Timmesfeld.Bridge.OddLocalBlock
 public import CFSG.Timmesfeld.Bridge.OddLocalRoot
 public import CFSG.Timmesfeld.Bridge.OddTranspBasic
 public import CFSG.Timmesfeld.Closure.Bender
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,22 +19,11 @@ namespace OddLocal
 
 variable {G : Type*} [Group G] {D : Set G}
 
-theorem conj_mem_zpowers_mul' {d x : G} (hd : d * d = 1) (hx : x * x = 1) {k : G}
-    (hk : k ∈ Subgroup.zpowers (d * x)) : d * k * d ∈ Subgroup.zpowers (d * x) := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
-  have hdinv : d⁻¹ = d := inv_eq_of_mul_eq_one_right hd
-  have hr : d * (d * x) * d⁻¹ = (d * x)⁻¹ := by
-    rw [hdinv, mul_inv_rev, inv_eq_of_mul_eq_one_right hx, hdinv, ← mul_assoc, hd, one_mul]
-  have key : d * (d * x) ^ n * d = ((d * x)⁻¹) ^ n := by
-    rw [← hr, conj_zpow, hdinv]
-  rw [key]
-  exact Subgroup.zpow_mem _ (Subgroup.inv_mem _ (Subgroup.mem_zpowers _)) n
-
 theorem mem_zpowers_or_mul_mem {d x : G} (hd : d * d = 1) (hx : x * x = 1) {g : G}
     (hg : g ∈ Subgroup.closure {d, x}) :
     g ∈ Subgroup.zpowers (d * x) ∨ d * g ∈ Subgroup.zpowers (d * x) := by
   set H := Subgroup.zpowers (d * x) with hH
-  have hc : ∀ k ∈ H, d * k * d ∈ H := fun k hk => conj_mem_zpowers_mul' hd hx hk
+  have hc : ∀ k ∈ H, d * k * d ∈ H := fun k hk => conj_mem_zpowers_mul hd hx hk
   induction hg using Subgroup.closure_induction with
   | mem y hy =>
     rcases hy with rfl | hy
@@ -192,7 +184,7 @@ theorem mem_sylow_of_commute [Finite G] (hS : Setup G D) (S : Sylow 2 G) {e : G}
   set N := Subgroup.normalizer (P : Set G) with hN
   have hSN : (S : Subgroup G) ≤ N := by
     intro s hs
-    refine mem_normalizer_closure ?_ ?_
+    refine mem_normalizer_closure_of ?_ ?_
     · rintro f ⟨hfD, hfS⟩
       exact ⟨hS.normal s f hfD, S.mul_mem (S.mul_mem hs hfS) (S.inv_mem hs)⟩
     · rintro f ⟨hfD, hfS⟩

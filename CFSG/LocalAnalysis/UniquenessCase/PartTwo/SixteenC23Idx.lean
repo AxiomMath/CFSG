@@ -52,7 +52,7 @@ theorem c23_relIndex_inf_centralizer_eq (D : Data G) {V : Subgroup G} (hV : IsEl
         · rw [← actTil_mk, map_mul, MulAut.mul_apply, hg₂eq, hg₁eq]
           exact hab
     have h1 : (mkTil ⊥ V hV '' O').ncard = O'.ncard :=
-      Set.ncard_image_of_injective O' (s16c7_mkTil_injective V hV)
+      Set.ncard_image_of_injective O' (c23a_bridgep_mkTil_bot_injective V hV)
     rw [← h1, hψ, c23_ncard_omega hcore]
   have hOeq : O = IntMod.val '' O' := by
     ext y

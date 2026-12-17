@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableBound2
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -16,18 +18,13 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
   ∀ α : MulAut N, α ^ 3 = 1 → α ∉ innAut N → ∀ W : Subgroup N, IsPGroup 2 ↥W →
     (∀ w ∈ W, α w = w) → Nat.card ↥W ≤ m
 
-theorem k32_mulAut_conj_conj {N : Type} [Group N] (α : MulAut N) (y : N) :
-    α * MulAut.conj y * α⁻¹ = MulAut.conj (α y) := by
-  ext m
-  simp [MulAut.mul_apply, map_mul, map_inv]
-
 theorem k32ZBound2_of_inner_outer {N : Type} [Group N] (hZ : Subgroup.center N = ⊥) {m₁ m₂ : ℕ}
     (hin : K32InnerBound N m₁) (hout : K32OuterBound N m₂) : K32ZBound2 N m₁ m₂ := by
   have hinj : Function.Injective (MulAut.conj : N →* MulAut N) := by
     rw [injective_iff_map_eq_one]
     intro a ha
     have h1 : a ∈ (MulAut.conj : N →* MulAut N).ker := ha
-    rw [k32_conj_ker, hZ, Subgroup.mem_bot] at h1
+    rw [conj_ker, hZ, Subgroup.mem_bot] at h1
     exact h1
   have key : ∀ W : Subgroup (MulAut N), W ≤ innAut N → IsPGroup 2 ↥W →
       ∃ W' : Subgroup N, Nat.card ↥W' = Nat.card ↥W ∧ IsPGroup 2 ↥W' ∧
@@ -80,7 +77,7 @@ theorem k32ZBound2_of_inner_outer {N : Type} [Group N] (hZ : Subgroup.center N =
       exact ⟨w, hw, rfl⟩
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hWC hmem)
     have h2 : MulAut.conj (ω w) = MulAut.conj w := by
-      rw [← k32_mulAut_conj_conj ω w, mul_inv_eq_iff_eq_mul]
+      rw [← mul_conj_mul_inv ω w, mul_inv_eq_iff_eq_mul]
       exact h1.symm
     exact hinj h2
 
@@ -104,36 +101,13 @@ theorem k32InnerBound_of_equiv {N N' : Type} [Group N] [Group N'] (e : N ≃* N'
     change e.symm w' * e.symm g' = e.symm g' * e.symm w'
     rw [← map_mul, ← map_mul, hC w' hw']
 
-theorem k32_two_pow_factorization {N k i : ℕ} (h : N = 2 ^ k * i) (hi : Odd i) :
-    2 ^ N.factorization 2 = 2 ^ k := by
-  have hi0 : i ≠ 0 := hi.pos.ne'
-  have hnd : ¬ 2 ∣ i := by
-    have := Nat.odd_iff.mp hi
-    omega
-  rw [h, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hi0]
-  simp [Nat.factorization_eq_zero_of_not_dvd hnd, Nat.Prime.factorization_pow Nat.prime_two]
-
-theorem k32_exists_conj_le_sylow {G : Type*} [Group G] [Finite G] (P : Sylow 2 G)
-    {W : Subgroup G} (hW : IsPGroup 2 ↥W) : ∃ g : G, ∀ w ∈ W, g * w * g⁻¹ ∈ (P : Subgroup G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := hW.exists_le_sylow
-  obtain ⟨y, rfl⟩ := MulAction.exists_smul_eq G P Q
-  refine ⟨y⁻¹, fun w hw => ?_⟩
-  have hwQ : w ∈ ((y • P : Sylow 2 G) : Subgroup G) := hQ hw
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists] at hwQ
-  obtain ⟨p, hpP, hpw⟩ := hwQ
-  rw [MulAut.smul_def, MulAut.conj_apply] at hpw
-  have : y⁻¹ * w * y⁻¹⁻¹ = p := by rw [← hpw]; group
-  rw [this]
-  exact hpP
-
 theorem k32_exists_conj_le {G : Type*} [Group G] [Finite G] {U W : Subgroup G}
     (hU : IsSylowTwoOf U ⊤) (hW : IsPGroup 2 ↥W) : ∃ g : G, ∀ w ∈ W, g * w * g⁻¹ ∈ U := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, hU2, hUidx⟩ := hU
   have hidx : ¬ 2 ∣ U.index := by
     rwa [show (U.subgroupOf ⊤).index = U.index from Subgroup.relIndex_top_right _] at hUidx
-  exact k32_exists_conj_le_sylow (hU2.toSylow hidx) hW
+  exact exists_conj_le_sylow_two (hU2.toSylow hidx) hW
 
 theorem k32_lift_two_group {G P : Type*} [Group G] [Group P] [Finite G] (π : G →* P)
     (hπ : Function.Surjective π) (hodd : ¬ 2 ∣ Nat.card π.ker) {W : Subgroup P}

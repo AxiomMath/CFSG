@@ -31,7 +31,7 @@ theorem solvable_conjugate_pair_mem_primeCore {G : Type u} [Group G] [Finite G]
     let quotient := QuotientGroup.mk' kernel
     have hquotientSmall : Nat.card (G ⧸ kernel) < size := by
       rw [← hsize]
-      exact quotient_card_lt_of_nontrivial_subgroup kernel hminimal.1.2
+      exact card_quotient_lt_of_ne_bot kernel hminimal.1.2
     have hquotientPairs := hpairs.map_surjective prime member quotient (QuotientGroup.mk'_surjective kernel)
     have hquotientCore : quotient member ∈ pCore prime (G ⧸ kernel) :=
       ih (Nat.card (G ⧸ kernel)) hquotientSmall (G := G ⧸ kernel)
@@ -43,12 +43,12 @@ theorem solvable_conjugate_pair_mem_primeCore {G : Type u} [Group G] [Finite G]
     by_cases hsame : kernelPrime = prime
     · have hkernelPGroup : IsPGroup prime kernel := by
         rw [← hsame]
-        exact isElemAbelian_isPGroup kernelPrime kernel helementary
+        exact RankThreeCoreUniqueness.Helpers.elementary_isPGroup kernelPrime kernel helementary
       have hquotientKernel : IsPGroup prime quotient.ker := by
         rw [QuotientGroup.ker_mk']
         exact hkernelPGroup
       have hpreimagePGroup := (pCore_isPGroup (G ⧸ kernel) prime).comap_of_ker_isPGroup quotient hquotientKernel
-      exact le_pCore_of_normal prime preimage inferInstance hpreimagePGroup hmemberPreimage
+      exact RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCore prime preimage inferInstance hpreimagePGroup hmemberPreimage
     have hcomplement : ¬prime ∣ Nat.card kernel := by
       rw [hkernelCard]
       intro hdivisor
@@ -79,7 +79,7 @@ theorem solvable_conjugate_pair_mem_primeCore {G : Type u} [Group G] [Finite G]
       (pCore_isPGroup (G ⧸ kernel) prime) internal hinternalCyclic
     have hambientCore : member ∈ pCoreOf prime intersection :=
       Subgroup.mem_map_of_mem intersection.subtype hinternalCore
-    exact le_pCore_of_normal prime (pCoreOf prime intersection)
+    exact RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCore prime (pCoreOf prime intersection)
       (pCoreOf_normal_of_normal prime intersection inferInstance)
       (pCoreOf_isPGroup prime intersection) hambientCore
 

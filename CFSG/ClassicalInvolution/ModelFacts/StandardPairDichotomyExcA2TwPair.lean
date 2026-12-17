@@ -58,7 +58,9 @@ public import Certificates.Certificate123
 public import Certificates.Certificate3952
 public import CFSG.ClassicalInvolution.Balance.QNineModels
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcF4Main
-public import CFSG.ClassicalInvolution.Models.SymplecticPairs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Blueprint.Chevalley_2
 
 public section
 
@@ -230,15 +232,6 @@ theorem phi_involution (hp2 : p ≠ 2) (he : 1 ≤ e) (hadm : StatedLieAdmissibl
 
 end Hull
 
-theorem map_conj_map_of_hom {K X : Type*} [Group K] [Group X] (ψ : K →* X) (g : K)
-    (S : Subgroup K) :
-    (S.map (MulAut.conj g).toMonoidHom).map ψ =
-      (S.map ψ).map (MulAut.conj (ψ g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
-
 section Normalizer
 
 theorem exists_conj_rootSL2_of_mem_h1E6 {k : Type} [Field k] {g : ModGL .E6 k}
@@ -289,11 +282,11 @@ theorem conj_stdRankE6_of_commute (hp2 : p ≠ 2) (he : 1 ≤ e) (hq : 5 ≤ p ^
       stdRankOne (twistedE6Datum p e) (proj thetaE6) := by
   have hθ := stdRank_mem_longestFundamental_TwE6 (p := p) (e := e) isRoot_thetaE6 rho_thetaE6'
   have hH := phi_mem_h1E6_of_commute hp2 he hu
-  refine eq_of_map_eq_of_isPerfect (LeviE6.phiE6 p e) (ker_twistedE6Phi_le_center p e kE6)
+  refine StandardType.TableCRes.tcPerfect_eq_of_map_eq (LeviE6.phiE6 p e) (ker_twistedE6Phi_le_center p e kE6)
     (commutator_eq_of_mem_longestFundamental (t := .twistedE6) hp2 hq trivial hadm
       (map_conj_mem_longestFundamental u hθ))
     (commutator_eq_of_mem_longestFundamental (t := .twistedE6) hp2 hq trivial hadm hθ) ?_
-  rw [map_conj_map_of_hom, phi_stdRankE6_eq hp2 he,
+  rw [map_map_conj_comm, phi_stdRankE6_eq hp2 he,
     Subgroup.map_inf _ _ _ (MulAut.conj (LeviE6.phiE6 p e u)).injective,
     map_conj_rootRankOne_of_mem_h1E6 hH, map_conj_range_eq _ ⟨u, rfl⟩]
 
@@ -387,7 +380,7 @@ theorem reflect_thetaF4_of_mem {j : Fin (Tag.rank .F4)} (hj : j ∈ JF4) :
   have hX0 : X = 0 := by
     by_contra hne
     have hpos := iform_self_pos hne
-    rw [iform_eq_sum_single X X] at hpos
+    rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right X X] at hpos
     simp only [hXl, mul_zero, Finset.sum_const_zero] at hpos
     exact lt_irrefl _ hpos
   exact sub_eq_zero.1 hX0
@@ -410,7 +403,7 @@ theorem weylAction_word_F4 (hA : TauCeti.IsFiniteType (Tag.cartan .F4))
   | nil => simp [wordActF4]
   | cons j l ih =>
     rw [List.map_cons, List.prod_cons, CFSG.LieType.RootSystem.weylAction_mul_apply, ih]
-    exact weylAction_simple_eq_reflect (τ := .F4) hA j _
+    exact LieType.Steinberg.Minuscule.weylAction_simple_apply (τ := .F4) hA j _
 
 theorem proj_thetaE6_eq : proj thetaE6 = thetaF4 := by
   rw [thetaF4_eq, thetaE6_eq_leviE6]
@@ -437,7 +430,7 @@ theorem isPartnerF4_of_isPartner_tw {δ : Fin (Tag.rank .F4) → ℤ}
     exact_mod_cast this
   rw [iform_thetaF4_self] at h2
   have hl : iform δ δ = 4 := by
-    rcases iform_self_isRoot_F4 hδ with h | h <;> omega
+    rcases LieType.SeitzGeneration.ExcHighThree.f4_iform_self hδ with h | h <;> omega
   refine ⟨hδ, hl, ?_⟩
   have hp' : 2 * CFSG.LieType.RootSystem.form (twistedE6Datum p e).isFiniteType
       (CFSG.LieType.RootSystem.toRat thetaF4) (CFSG.LieType.RootSystem.toRat δ) =
@@ -500,14 +493,14 @@ theorem linearBlockStandardPair_theta_deltaTwE6 (hadm : StatedLieAdmissible .twi
     have := hg _ hδroot
     rw [hδw] at this
     exact this
-  have hpair := linearBlockStandardPair_map_conj hW' g⁻¹
+  have hpair := StandardType.ggLinearBlockPair_map_conj hW' g⁻¹
   have e1 : (stdRankOne (twistedE6Datum p e) (proj thetaE6)).map (MulAut.conj g⁻¹).toMonoidHom =
       stdRankOne (twistedE6Datum p e) (proj thetaE6) := by
-    have := a2_map_conj_inv_map_conj g (stdRankOne (twistedE6Datum p e) (proj thetaE6))
+    have := map_conj_inv_map_conj_eq g (stdRankOne (twistedE6Datum p e) (proj thetaE6))
     rwa [h1] at this
   have e2 : (stdRankOne (twistedE6Datum p e) δ').map (MulAut.conj g⁻¹).toMonoidHom =
       stdRankOne (twistedE6Datum p e) (proj deltaE6) := by
-    have := a2_map_conj_inv_map_conj g (stdRankOne (twistedE6Datum p e) (proj deltaE6))
+    have := map_conj_inv_map_conj_eq g (stdRankOne (twistedE6Datum p e) (proj deltaE6))
     rwa [h2] at this
   rw [e1, e2] at hpair
   exact ⟨_, hpair⟩

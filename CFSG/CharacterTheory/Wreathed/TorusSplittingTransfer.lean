@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Wreathed.DerivedCentralizerBoundaryInvariance
 public import CFSG.CharacterTheory.Wreathed.InvertedOddCyclingLift
 public import CFSG.Dihedral.PerfectDihedralFourgroupAction
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -10,21 +12,14 @@ namespace CFSG.Wreathed.TorusSplitting
 
 variable {G : Type*} [Group G]
 
-theorem map_subgroupOf_eq {H K : Subgroup G} (h : H ≤ K) : (H.subgroupOf K).map K.subtype = H := by
-  rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr h]
-
 theorem mem_iff_of_map_eq {K : Subgroup G} {H' : Subgroup K} {H : Subgroup G}
     (h : H'.map K.subtype = H) (x : K) : x ∈ H' ↔ (x : G) ∈ H := by
   rw [← h]
   exact (Subgroup.mem_map_iff_mem K.subtype_injective).symm
 
-theorem map_sup_subgroupOf {K W A : Subgroup G} (hW : W ≤ K) (hA : A ≤ K) :
-    (W.subgroupOf K ⊔ A.subgroupOf K).map K.subtype = W ⊔ A := by
-  rw [Subgroup.map_sup, map_subgroupOf_eq hW, map_subgroupOf_eq hA]
-
 theorem map_commutator_subgroupOf {K H : Subgroup G} (hH : H ≤ K) :
     ⁅H.subgroupOf K, H.subgroupOf K⁆.map K.subtype = ⁅H, H⁆ := by
-  rw [Subgroup.map_commutator, map_subgroupOf_eq hH]
+  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hH]
 
 theorem closure_eq_top_of_map {K C : Subgroup G} (hCK : C ≤ K) (w a : K)
     (hgen : Subgroup.closure ((C : Set G) ∪ {(w : G), (a : G)}) = K) :
@@ -173,7 +168,7 @@ theorem conjNormal_surjective_of_card [Finite G] (V : Subgroup G) (hV4 : IsKlein
     ⟨by rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv]; exact hV4.card_four,
       by rw [Monoid.exponent_eq_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hle)]
          exact hV4.exponent_two⟩
-  have hAut := CFSG.GorensteinWalter.kleinFourAut_card
+  have hAut := kleinFourAut_card
     (V.subgroupOf (Subgroup.normalizer (V : Set G)))
   have hrange : Nat.card (MulAut.conjNormal : Subgroup.normalizer (V : Set G) →*
       MulAut (V.subgroupOf (Subgroup.normalizer (V : Set G)))).range = 6 := by
@@ -184,17 +179,6 @@ theorem conjNormal_surjective_of_card [Finite G] (V : Subgroup G) (hV4 : IsKlein
     Nat.finite_of_card_ne_zero (by rw [hAut]; norm_num)
   have htop := Subgroup.eq_top_of_card_eq _ (hrange.trans hAut.symm)
   exact MonoidHom.range_eq_top.mp htop
-
-theorem mem_centralizer_subgroupOf_iff (V : Subgroup G) (x : Subgroup.normalizer (V : Set G)) :
-    x ∈ Subgroup.centralizer ((V.subgroupOf (Subgroup.normalizer (V : Set G)) :
-        Subgroup (Subgroup.normalizer (V : Set G))) : Set (Subgroup.normalizer (V : Set G))) ↔
-      (x : G) ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h v hv
-    exact congrArg Subtype.val (h ⟨v, Subgroup.le_normalizer hv⟩ (Subgroup.mem_subgroupOf.mpr hv))
-  · intro h v hv
-    exact Subtype.ext (h v (Subgroup.mem_subgroupOf.mp hv))
 
 theorem cycling_lift_in_normalizer [Finite G] (n : ℕ) (hn : 2 ≤ n) (m : ℕ) (hm : m = 2 ^ n)
     (s t : G) (hs : orderOf s = m) (ht : orderOf t = m) (hst : Commute s t)
@@ -236,10 +220,10 @@ theorem cycling_lift_in_normalizer [Finite G] (n : ℕ) (hn : 2 ≤ n) (m : ℕ)
     rfl
   have hU' : U.subgroupOf Mg = Subgroup.zpowers s' ⊔ Subgroup.zpowers t' := by
     apply Subgroup.map_injective Mg.subtype_injective
-    rw [map_subgroupOf_eq hUM, Subgroup.map_sup, hzs, hzt, hU]
+    rw [Subgroup.map_subgroupOf_eq_of_le hUM, Subgroup.map_sup, hzs, hzt, hU]
   have hV' : V.subgroupOf Mg = Subgroup.closure {s' ^ (m / 2), t' ^ (m / 2)} := by
     apply Subgroup.map_injective Mg.subtype_injective
-    rw [map_subgroupOf_eq hVM, MonoidHom.map_closure, hV]
+    rw [Subgroup.map_subgroupOf_eq_of_le hVM, MonoidHom.map_closure, hV]
     congr 1
     ext x
     simp [s', t', Set.image_insert_eq]
@@ -250,9 +234,9 @@ theorem cycling_lift_in_normalizer [Finite G] (n : ℕ) (hn : 2 ≤ n) (m : ℕ)
     ext x
     constructor
     · rintro ⟨y, hy, rfl⟩
-      exact (mem_centralizer_subgroupOf_iff V y).mp hy
+      exact (wcgapk_mem_centralizer_subgroupOf V y).mp hy
     · intro hx
-      exact ⟨⟨x, hCM hx⟩, (mem_centralizer_subgroupOf_iff V ⟨x, hCM hx⟩).mpr hx, rfl⟩
+      exact ⟨⟨x, hCM hx⟩, (wcgapk_mem_centralizer_subgroupOf V ⟨x, hCM hx⟩).mpr hx, rfl⟩
   have hdisj' : Disjoint (Subgroup.zpowers s') (Subgroup.zpowers t') := by
     rw [Subgroup.disjoint_def] at hdisj ⊢
     intro x hx hy
@@ -281,11 +265,11 @@ theorem cycling_lift_in_normalizer [Finite G] (n : ℕ) (hn : 2 ≤ n) (m : ℕ)
       Set.mem_singleton_iff, Subgroup.coe_subtype]
     constructor
     · rintro (hx | hx | hx)
-      · exact ⟨⟨x, hCM hx⟩, Or.inl ((mem_centralizer_subgroupOf_iff V _).mpr hx), rfl⟩
+      · exact ⟨⟨x, hCM hx⟩, Or.inl ((wcgapk_mem_centralizer_subgroupOf V _).mpr hx), rfl⟩
       · exact ⟨⟨w, hwN⟩, Or.inr (Or.inl rfl), hx.symm⟩
       · exact ⟨a', Or.inr (Or.inr rfl), hx.symm⟩
     · rintro ⟨y, hy | rfl | rfl, rfl⟩
-      · exact Or.inl ((mem_centralizer_subgroupOf_iff V y).mp hy)
+      · exact Or.inl ((wcgapk_mem_centralizer_subgroupOf V y).mp hy)
       · exact Or.inr (Or.inl rfl)
       · exact Or.inr (Or.inr rfl)
 

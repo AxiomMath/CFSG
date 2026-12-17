@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Background.C2PushQuot
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.Quasithin.Background.A4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -33,7 +37,7 @@ theorem le_of_signalizer {H R S : Subgroup G} (hRH : R ≤ H)
   have hPR : P ≤ R := by
     by_contra hnot
     have hlt : R < P := lt_of_le_of_ne le_sup_right (fun h => hnot (h ▸ le_rfl))
-    obtain ⟨x, hxP, hxN, hxR⟩ := A4.exists_mem_normalizer_not_mem hPp hlt
+    obtain ⟨x, hxP, hxN, hxR⟩ := exists_mem_normalizer_ssub_twoGroup hPp hlt
     have hQ : (P ⊓ (H ⊓ Subgroup.normalizer (R : Set G))) ≤ R := by
       have hle : P ⊓ (H ⊓ Subgroup.normalizer (R : Set G)) ≤
           pCoreOf 2 (H ⊓ Subgroup.normalizer (R : Set G)) :=
@@ -50,21 +54,6 @@ end Signalizer
 section Key
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem map_conj_map_conj (U : Subgroup X) (a b : X) :
-    (U.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      U.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-omit [Finite X] in
-theorem map_conj_mem_cComp {L : Subgroup X} (hL : L ∈ cComp (⊤ : Subgroup X)) (g : X) :
-    L.map (MulAut.conj g).toMonoidHom ∈ cComp (⊤ : Subgroup X) := by
-  have h := cComp_map_mulEquiv (MulAut.conj g) hL
-  rwa [Subgroup.map_top_of_surjective _ (MulAut.conj g).surjective] at h
 
 theorem le_of_le_cComp (h37 : A37Statement X) {R L U : Subgroup X}
     (hRe : R = pCoreOf 2 (Subgroup.normalizer (R : Set X))) (hL : L ∈ cComp (⊤ : Subgroup X))
@@ -85,7 +74,7 @@ theorem le_of_le_cComp (h37 : A37Statement X) {R L U : Subgroup X}
       apply hne
       apply Subtype.ext
       have h1 : L.map (MulAut.conj (k⁻¹ * k')).toMonoidHom = L := by
-        rw [← map_conj_map_conj, ← he, map_conj_map_conj, inv_mul_cancel]
+        rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, ← he, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel]
         ext x
         simp
       have hkk : k⁻¹ * k' ∈ K ⊓ Subgroup.normalizer (L : Set X) :=
@@ -95,7 +84,7 @@ theorem le_of_le_cComp (h37 : A37Statement X) {R L U : Subgroup X}
       show U.map (MulAut.conj k).toMonoidHom = U.map (MulAut.conj k').toMonoidHom
       have e : U.map (MulAut.conj k').toMonoidHom =
           (U.map (MulAut.conj (k⁻¹ * k')).toMonoidHom).map (MulAut.conj k).toMonoidHom := by
-        rw [map_conj_map_conj, mul_inv_cancel_left]
+        rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, mul_inv_cancel_left]
       rw [e, h2]
     have h37' := h37 _ (map_conj_mem_cComp hL k) _ (map_conj_mem_cComp hL k') hLne
     exact le_bot_iff.mp (h37' ▸ Subgroup.commutator_mono (Subgroup.map_mono hUL)
@@ -103,13 +92,13 @@ theorem le_of_le_cComp (h37 : A37Statement X) {R L U : Subgroup X}
   set P : Subgroup X := ⨆ V, A V with hP
   have hP2 : IsPGroup 2 ↥P := isPGroup_iSup_of_pairwise_commute A hA2 hcomm
   have hKP : K ≤ Subgroup.normalizer (P : Set X) := by
-    refine le_normalizer_of_forall_conj_mem fun k hk s hs => ?_
+    refine le_normalizer_of_forall_conj fun k hk s hs => ?_
     have hle : P.map (MulAut.conj k).toMonoidHom ≤ P := by
       rw [hP, Subgroup.map_iSup]
       refine iSup_le fun V => ?_
       obtain ⟨V, k', hk', rfl⟩ := V
       show (U.map (MulAut.conj k').toMonoidHom).map (MulAut.conj k).toMonoidHom ≤ P
-      rw [map_conj_map_conj]
+      rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
       exact le_iSup A ⟨_, k * k', K.mul_mem hk hk', rfl⟩
     exact hle ⟨s, hs, by simp [MulAut.conj_apply]⟩
   have hUP : U ≤ P := by

@@ -17,7 +17,7 @@ omit [Finite G] in
 theorem cV1_eq_bot (hCV : fsuCVM T L I = ⊥) : cV1 T L I = ⊥ := by
   rw [eq_bot_iff]
   intro u hu
-  have h : (u : G) ∈ fsuCVM T L I := ⟨fsuUL_le' T L I u.2, hu⟩
+  have h : (u : G) ∈ fsuCVM T L I := ⟨SecA.fsuUL_le_fsuVM T L I u.2, hu⟩
   rw [hCV, Subgroup.mem_bot] at h
   exact Subgroup.mem_bot.mpr (Subtype.ext h)
 
@@ -47,12 +47,12 @@ theorem isSylowTwoOf_autOn (hyp : Hyp10 G T L I) {U : Subgroup G}
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_map]
     constructor
     · intro hy
-      obtain ⟨x, hx, hxy⟩ := SecB.mem_autOn_iff.mp hy
+      obtain ⟨x, hx, hxy⟩ := SecA.mem_autOn_iff'.mp hy
       refine ⟨⟨x, hx.2⟩, Subgroup.mem_subgroupOf.mpr hx, Subtype.ext ?_⟩
       rw [← hxy]
       rfl
     · rintro ⟨l, hl, rfl⟩
-      exact SecB.mem_autOn_iff.mpr ⟨⟨l, hLU l.2⟩, Subgroup.mem_subgroupOf.mp hl, rfl⟩
+      exact SecA.mem_autOn_iff'.mpr ⟨⟨l, hLU l.2⟩, Subgroup.mem_subgroupOf.mp hl, rfl⟩
   rw [heq] at h2
   exact h2.trans (Subgroup.index_map_dvd _ (InternalSec.autOnHom_surjective hLU))
 
@@ -75,7 +75,7 @@ theorem centralizes_U (hF : FactCommField) (h37 : Vol2Native.A37ForSQTKCat)
     SecA.fsuM_le_normalizer_fsuVM T L I hgM
   have hNU : ∀ {x : G}, x ∈ Subgroup.normalizer (fsuVM T L I : Set G) →
       x ∈ Subgroup.normalizer (L : Set G) → x ∈ Subgroup.normalizer (U : Set G) :=
-    fun hxV hxL => SecA.le_normalizer_commutator (Subgroup.zpowers_le.mpr hxV)
+    fun hxV hxL => A5.le_normalizer_commutator (Subgroup.zpowers_le.mpr hxV)
       (Subgroup.zpowers_le.mpr hxL) (Subgroup.mem_zpowers _)
   have hLU : L ≤ Subgroup.normalizer (U : Set G) := fun l hl =>
     hNU (L_le_normalizer_fsuVM T L I hl) (Subgroup.le_normalizer hl)
@@ -91,12 +91,12 @@ theorem centralizes_U (hF : FactCommField) (h37 : Vol2Native.A37ForSQTKCat)
       (y : G) ∈ Subgroup.normalizer (L : Set G) →
       ∀ h ∈ autOn L U, conjAct U y * h * (conjAct U y)⁻¹ ∈ autOn L U := by
     intro y hy h hh
-    obtain ⟨z, hzL, rfl⟩ := SecB.mem_autOn_iff.mp hh
+    obtain ⟨z, hzL, rfl⟩ := SecA.mem_autOn_iff'.mp hh
     rw [hconj]
-    exact SecB.mem_autOn_iff.mpr ⟨_, (Subgroup.mem_normalizer_iff.mp hy z).mp hzL, rfl⟩
+    exact SecA.mem_autOn_iff'.mpr ⟨_, (Subgroup.mem_normalizer_iff.mp hy z).mp hzL, rfl⟩
   have hRH : ∀ ρ ∈ autOn (T1 T L) U, ∀ h ∈ autOn L U, ρ * h * ρ⁻¹ ∈ autOn L U := by
     intro ρ hρ h hh
-    obtain ⟨y, hy, rfl⟩ := SecB.mem_autOn_iff.mp hρ
+    obtain ⟨y, hy, rfl⟩ := SecA.mem_autOn_iff'.mp hρ
     exact hnormH hy.2 h hh
   have hS : ∃ S : Subgroup (MulAut ↥U), S ≤ autOn (T1 T L) U ⊓ autOn L U ∧
       QuasithinUnique.IsSylowTwoOf S (autOn L U) :=
@@ -115,18 +115,18 @@ theorem centralizes_U (hF : FactCommField) (h37 : Vol2Native.A37ForSQTKCat)
     have huT : ∀ s ∈ T1 T L, s * (v : G) * s⁻¹ = v := by
       intro s hs
       have hsU := hNU (SecA.le_normalizer_fsuVM T L I hs.1) hs.2
-      have h1 := hv _ (SecB.mem_autOn_iff.mpr ⟨⟨s, hsU⟩, hs, rfl⟩)
+      have h1 := hv _ (SecA.mem_autOn_iff'.mpr ⟨⟨s, hsU⟩, hs, rfl⟩)
       have h2 := congrArg Subtype.val h1
-      rwa [conjAct_apply_coe] at h2
+      rwa [M22F.conjAct_apply_m22f] at h2
     have h := fix_of_comm h37 h38 h1011 hyp hCV hZH hgH hgL hgV ht htn hgLt v.2 huT
     apply Subtype.ext
-    rw [hx, conjAct_apply_coe]
+    rw [hx, M22F.conjAct_apply_m22f]
     exact h
   have hx1 : x = 1 := hF ↥U (autOn L U) (autOn (T1 T L) U) x a r hmod hR2 hRH hS hr hr2 hrH hxr
     hxH hfix
   intro u hu
   have h := congrArg (fun φ : MulAut ↥U => ((φ ⟨u, hu⟩ : ↥U) : G)) hx1
-  simpa [hx, conjAct_apply_coe] using h
+  simpa [hx, M22F.conjAct_apply_m22f] using h
 
 theorem mem_cenL0_of_field (hF : FactCommField) (h37 : Vol2Native.A37ForSQTKCat)
     (h38 : Vol2Native.A38ForSQTKCat) (h1011 : Stmt10_1_1) (h331 : Stmt3_3_1)
@@ -155,7 +155,7 @@ theorem mem_cenL0_of_field (hF : FactCommField) (h37 : Vol2Native.A37ForSQTKCat)
   have hU' : ⁅fsuVM T L I, CFSG.conjugate L t⁆ ≤ Subgroup.centralizer ({g} : Set G) := by
     rw [← SecA.conjugate_commutator_fsuVM htM]
     intro u hu
-    rw [SecA.mem_conjugate_iff] at hu
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hu
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
     rw [Set.mem_singleton_iff] at hy

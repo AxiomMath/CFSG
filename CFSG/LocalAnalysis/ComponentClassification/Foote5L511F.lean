@@ -76,7 +76,7 @@ theorem exists_commuting_involution_lifts {L N : Subgroup G} (ε : L ⧸ pPrimeC
       ⟨u, huL⟩ ^ i * ⟨k', hk'L⟩ * (⟨u, huL⟩ ^ i)⁻¹ from rfl, map_mul, map_mul, map_inv,
       map_zpow, hψu, hk'b, (Commute.zpow_left hab i).eq, mul_inv_cancel_right]
   obtain ⟨k₂, hk₂N, hk₂c⟩ := exists_commute_of_coprime (P := zpowers u)
-    (isPGroup_zpowers_of_pow_two (k := 1) (by rw [pow_one, sq]; exact hu2)) hNodd hPN hy
+    (HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1) (by rw [pow_one, sq]; exact hu2)) hNodd hPN hy
   have hk₂M : k₂ ∈ N := by
     rw [show k₂ = k' * (k'⁻¹ * k₂) by group]
     exact mul_mem hk'N (mem_inf.mp hk₂N).1

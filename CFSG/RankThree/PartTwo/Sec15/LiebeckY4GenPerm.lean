@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
 import CFSG.RankThree.PartTwo.Sec15.LiebeckY4GenPermPack
 import CFSG.RankThree.PartTwo.Sec14.Item148HJProofCover
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44EndSix
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Sign_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -70,10 +74,6 @@ private theorem conj_five : ∀ g : Perm (Fin 5), g ^ 3 = 1 → g ≠ 1 →
     ∃ c : Perm (Fin 5), c * g * c⁻¹ = cyc3 0 1 2 := by
   unfold cyc3; decide +kernel
 
-private theorem sign_conj_eq {n : ℕ} (c t : Perm (Fin n)) :
-    Perm.sign (c⁻¹ * t * c) = Perm.sign t := by
-  rw [map_mul, map_mul, map_inv, mul_right_comm, inv_mul_cancel, one_mul]
-
 private theorem exists_pair_five (g : Perm (Fin 5)) (h3 : g ^ 3 = 1) (h1 : g ≠ 1) :
     ∃ t₁ t₂ : Perm (Fin 5), Perm.sign t₁ = 1 ∧ Perm.sign t₂ = 1 ∧
       PInvG g t₁ ∧ PInvG g t₂ ∧ QNonG g t₁ t₂ := by
@@ -86,7 +86,7 @@ private theorem exists_pair_five (g : Perm (Fin 5)) (h3 : g ^ 3 = 1) (h1 : g ≠
   have hft : ∀ t : Perm (Fin 5), f (c⁻¹ * t * c) = t := by
     intro t; simp [f, MulAut.conj_apply, mul_assoc]
   refine ⟨c⁻¹ * (swap 0 1 * swap 2 3) * c, c⁻¹ * (swap 0 1 * swap 2 4) * c,
-    by rw [sign_conj_eq]; exact hs1, by rw [sign_conj_eq]; exact hs2, ?_, ?_, ?_⟩
+    by rw [Quasithin.ModC.sign_conj]; exact hs1, by rw [Quasithin.ModC.sign_conj]; exact hs2, ?_, ?_, ?_⟩
   · rw [← pInvG_map f hf, hfg, hft]; exact hw1
   · rw [← pInvG_map f hf, hfg, hft]; exact hw2
   · rw [← qNonG_map f hf, hfg, hft, hft]; exact hw3
@@ -105,39 +105,16 @@ private theorem exists_pair_six (g : Perm (Fin 6)) (h3 : g ^ 3 = 1) (h1 : g ≠ 
   rcases hc with hc | hc
   · have hfg : f g = cyc3 0 1 2 := by simpa [f, MulAut.conj_apply] using hc
     refine ⟨c⁻¹ * (swap 0 1 * swap 2 3) * c, c⁻¹ * (swap 0 1 * swap 2 4) * c,
-      by rw [sign_conj_eq]; exact hs1, by rw [sign_conj_eq]; exact hs2, ?_, ?_, ?_⟩
+      by rw [Quasithin.ModC.sign_conj]; exact hs1, by rw [Quasithin.ModC.sign_conj]; exact hs2, ?_, ?_, ?_⟩
     · rw [← pInvG_map f hf, hfg, hft]; exact hw1
     · rw [← pInvG_map f hf, hfg, hft]; exact hw2
     · rw [← qNonG_map f hf, hfg, hft, hft]; exact hw3
   · have hfg : f g = cyc3 0 1 2 * cyc3 3 4 5 := by simpa [f, MulAut.conj_apply] using hc
     refine ⟨c⁻¹ * (swap 0 3 * swap 1 4) * c, c⁻¹ * (swap 0 4 * swap 1 5) * c,
-      by rw [sign_conj_eq]; exact hs3, by rw [sign_conj_eq]; exact hs4, ?_, ?_, ?_⟩
+      by rw [Quasithin.ModC.sign_conj]; exact hs3, by rw [Quasithin.ModC.sign_conj]; exact hs4, ?_, ?_, ?_⟩
     · rw [← pInvG_map f hf, hfg, hft]; exact hv1
     · rw [← pInvG_map f hf, hfg, hft]; exact hv2
     · rw [← qNonG_map f hf, hfg, hft, hft]; exact hv3
-
-private theorem mem_closure_pair {X : Type*} [Group X] {a b : X} (hab : a * b = b * a)
-    (ha : a * a = 1) (hb : b * b = 1) {v : X} (hv : v ∈ Subgroup.closure ({a, b} : Set X)) :
-    v = 1 ∨ v = a ∨ v = b ∨ v = a * b := by
-  have hba : b * a = a * b := hab.symm
-  have haI : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbI : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have e1 : a * (a * b) = b := by rw [← mul_assoc, ha, one_mul]
-  have e2 : b * (a * b) = a := by rw [← mul_assoc, hba, mul_assoc, hb, mul_one]
-  have e3 : a * b * a = b := by rw [mul_assoc, hba, ← mul_assoc, ha, one_mul]
-  have e4 : a * b * b = a := by rw [mul_assoc, hb, mul_one]
-  have e5 : a * b * (a * b) = 1 := by rw [← mul_assoc, e3, hb]
-  induction hv using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | rfl
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inr (Or.inr (Or.inl rfl))
-  | one => exact Or.inl rfl
-  | mul x y _ _ hx hy =>
-    rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-      simp [e1, e2, e3, e4, e5, ha, hb, hba]
-  | inv x _ hx =>
-    rcases hx with rfl | rfl | rfl | rfl <;> simp [haI, hbI, hba]
 
 private theorem commute_of_lift {X K : Type*} [Group X] [Group K] (p : X →* K)
     (hker : ∀ y, p y = 1 → y ∈ Subgroup.center X ∧ y ^ 3 = 1) {a b : X} (ha : a * a = 1)
@@ -237,7 +214,7 @@ private theorem exists_invariant_four {X K : Type*} [Group X] [Finite X] [Group 
       _ = a := by rw [hb2, mul_one]
   set V := Subgroup.closure ({a, b} : Set X) with hV_def
   have hV4 : ∀ v ∈ V, v = 1 ∨ v = a ∨ v = b ∨ v = a * b := fun v hv =>
-    mem_closure_pair hab ha2 hb2 hv
+    Semidihedral.Principal.TwoLinearLocal.mem_closure_pair hab ha2 hb2 hv
   have haV : a ∈ V := Subgroup.subset_closure (Set.mem_insert a {b})
   have hbV : b ∈ V := Subgroup.subset_closure (Set.mem_insert_of_mem a rfl)
   have hVP : V ≤ P := (Subgroup.closure_le P).mpr (by
@@ -250,7 +227,7 @@ private theorem exists_invariant_four {X K : Type*} [Group X] [Finite X] [Group 
     · exact ha2
     · exact hb2
     · exact hab2
-  · refine Item148HJ.mem_normalizer_of_conj_mem fun v hv => ?_
+  · refine mem_normalizer_of_forall fun v hv => ?_
     rcases hV4 v hv with rfl | rfl | rfl | rfl
     · simp
     · exact hbV
@@ -285,14 +262,6 @@ private theorem exists_invariant_four {X K : Type*} [Group X] [Finite X] [Group 
     · refine Or.inr (Or.inr (Or.inr ?_))
       rw [map_mul, hpa, hpb]; exact hr.symm
 
-private theorem card_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  rfl
-
-private theorem card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  rfl
-
 private theorem mem_of_mem_normalizer_six {Pb : Subgroup (Perm (Fin 6))} (hPb : Nat.card Pb = 60)
     (hPbA : Pb ≤ alternatingGroup (Fin 6)) {g : Perm (Fin 6)} (hgA : g ∈ alternatingGroup (Fin 6))
     (hg : g ∈ Subgroup.normalizer (Pb : Set (Perm (Fin 6)))) : g ∈ Pb := by
@@ -319,7 +288,7 @@ private theorem mem_of_mem_normalizer_six {Pb : Subgroup (Perm (Fin 6))} (hPb : 
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
     (Pb.subgroupOf (alternatingGroup (Fin 6))) with h | h
   · rw [h, Subgroup.card_bot] at hc; omega
-  · rw [h, Subgroup.card_top, card_alt_six] at hc; omega
+  · rw [h, Subgroup.card_top, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hc; omega
 
 private theorem not_three_dvd_of_sq {X : Type*} [Group X] [Finite X] {V : Subgroup X}
     (h : ∀ v ∈ V, v * v = 1) : ¬ 3 ∣ Nat.card V := by
@@ -385,7 +354,7 @@ private theorem exists_two_invariant {X : Type*} [Group X] [Finite X]
       have hPbA : Pb ≤ alternatingGroup (Fin 6) := by
         rintro _ ⟨y, -, rfl⟩
         exact hpA y
-      have hPb60 : Nat.card Pb = 60 := by rw [Nat.card_congr e5.toEquiv, card_alt_five]
+      have hPb60 : Nat.card Pb = 60 := by rw [Nat.card_congr e5.toEquiv, GH74.E2.card_alt_five]
       have hgPb : g ∈ Pb := mem_of_mem_normalizer_six hPb60 hPbA (hpA x) hgN
       set h : alternatingGroup (Fin 5) := e5 ⟨g, hgPb⟩ with hh
       have hh3 : h ^ 3 = 1 := by

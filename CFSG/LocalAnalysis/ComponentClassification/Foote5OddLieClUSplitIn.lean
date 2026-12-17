@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClUSplit
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClUFam
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -78,7 +79,7 @@ theorem ClU.uSplitInput (hgen : ClU.UBlockThreeGen) : ClU.USplitInput := by
     (fun R' hR'odd hR'i hR'c => ?_) hRodd hRi hRc
   have hcg : MulAut.congr (uConjAut h (by omega) ⟨HG, uGL_mem h _ _⟩)⁻¹
       (uConjAut h (by omega) A) = uConjAut h (by omega) (uSign h J) := by
-    rw [congr_eq_conj, inv_inv, ← map_inv, ← map_mul, ← map_mul]
+    rw [congr_self_eq, inv_inv, ← map_inv, ← map_mul, ← map_mul]
     refine uConjAut_eq_of_eq_smul h hn hl0 ?_
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, Units.val_mul, Units.val_mul,
       coe_uSign]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -65,16 +66,6 @@ theorem mem_orbit_self (i : Fin r) : i ∈ orbit D Abar i :=
   ⟨1, Subgroup.one_mem _, by
     rw [map_one]
     exact Subgroup.map_id _⟩
-
-theorem map_conj_inv {Y Z : Subgroup G} {h : G}
-    (hYZ : Y.map (MulAut.conj h).toMonoidHom = Z) :
-    Z.map (MulAut.conj h⁻¹).toMonoidHom = Y := by
-  rw [← hYZ, Subgroup.map_map]
-  convert Subgroup.map_id Y
-  ext x
-  simp only [MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom, Function.comp_apply,
-    MulAut.conj_apply, MonoidHom.id_apply]
-  group
 
 theorem orbit_isInvariant (i : Fin r) : IsInvariant D Abar (orbit D Abar i) := by
   rintro h hh k ⟨h', hh', hk⟩ l hl

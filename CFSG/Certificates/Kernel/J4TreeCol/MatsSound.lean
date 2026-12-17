@@ -6,6 +6,8 @@ public import CFSG.Certificates.Kernel.J4Q.RepQT2B
 public import CFSG.Milestones.ASVolI.C31.J4NP.VerdictColSpec
 public import CFSG.Milestones.ASVolI.C31.J4NP.TreeDefs
 public import CFSG.Sporadic.J4.QT2AMod
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -88,30 +90,6 @@ theorem inv_of_canon {g : J} {a n : ℕ} (hg : PRc g a) (hn : canonJ G.pad n = t
     _ = rowsMatrix (invRows X) := by
       rw [← Matrix.mul_assoc, ← map_mul, inv_mul_cancel, map_one, Matrix.one_mul]
 
-omit hG in
-theorem etaFrom_cons (c rm M : Nat) (L : List Nat) (m j acc : Nat) :
-    etaFrom c rm (M :: L) m j acc = Bool.rec (motive := fun _ => Nat) (etaFrom c rm L m (j + 1) acc)
-      (strictN (mulJ c rm acc M) (etaFrom c rm L m (j + 1)))
-      (Nat.blt (nat_lit 0) (Nat.land m (Nat.shiftLeft (nat_lit 1) j))) := rfl
-
-omit hG in
-theorem blt_bit (m j : Nat) :
-    Nat.blt (nat_lit 0) (Nat.land m (Nat.shiftLeft (nat_lit 1) j)) = m.testBit j := by
-  change Nat.blt 0 (m &&& 1 <<< j) = _
-  have e : m &&& 1 <<< j = if m.testBit j then 2 ^ j else 0 := by
-    apply Nat.eq_of_testBit_eq
-    intro i
-    rw [Nat.testBit_and, Nat.one_shiftLeft, Nat.testBit_two_pow]
-    by_cases e : j = i
-    · subst e
-      cases h : m.testBit j <;> simp [Nat.testBit_two_pow_self]
-    · cases h : m.testBit j <;> simp [e, Nat.testBit_two_pow_of_ne e]
-  rw [e]
-  cases m.testBit j
-  · rfl
-  · simp only [↓reduceIte]
-    exact Nat.blt_eq.mpr (Nat.two_pow_pos j)
-
 theorem etaFrom_spec (u : ℕ → J) (m : ℕ) :
     ∀ (Ts : List Nat) (j acc : Nat), (∀ i < Ts.length, PRc (u (j + i)) (Ts.getD i G.one)) →
       PRc (eta u j m) acc → PRc (eta u (j + Ts.length) m) (etaFrom G.c G.rm Ts m j acc)
@@ -124,10 +102,10 @@ theorem etaFrom_spec (u : ℕ → J) (m : ℕ) :
       have := hT (i + 1) (by simp; omega)
       rw [show j + (i + 1) = j + 1 + i by omega] at this
       exact this
-    rw [etaFrom_cons, blt_bit, List.length_cons, show j + (L.length + 1) = j + 1 + L.length by omega]
+    rw [J4Q.etaFrom_cons, blt_bit, List.length_cons, show j + (L.length + 1) = j + 1 + L.length by omega]
     by_cases hb : m.testBit j
     · simp only [hb]
-      rw [strictN_eq]
+      rw [KS.Ord.strictN_eqO]
       refine etaFrom_spec u m L (j + 1) _ hT' ?_
       rw [eta_succ, ite_eq_left hb]
       exact prc_mul hG h h0
@@ -148,7 +126,7 @@ theorem kelJ_foldl : ∀ (l : List ℕ) (g : J) (acc : ℕ), PRc g acc →
       (l.foldl (fun a i => strictN a fun a' => mulJ G.c G.rm a' (getN G.one G.ks i)) acc)
   | [], g, acc, h => by rw [List.map_nil, List.prod_nil, mul_one]; exact h
   | i :: l, g, acc, h => by
-    rw [List.foldl_cons, strictN_eq, List.map_cons, List.prod_cons, ← mul_assoc]
+    rw [List.foldl_cons, KS.Ord.strictN_eqO, List.map_cons, List.prod_cons, ← mul_assoc]
     exact kelJ_foldl l _ _ (prc_mul hG h (hG.ks i))
 
 theorem kelJ_spec (e : ℕ) : PRc (Kel e) (kelJ G e) := by
@@ -158,7 +136,7 @@ theorem kelJ_spec (e : ℕ) : PRc (Kel e) (kelJ G e) := by
 
 theorem eltJ_spec (ce : ℕ × ℕ) : PRc (burnsideJ4NP_treeElt ce) (eltJ G ce) := by
   unfold eltJ
-  rw [strictN_eq, strictN_eq]
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
   exact prc_mul hG (etaK_spec hG ce.1) (kelJ_spec hG ce.2)
 
 end Model

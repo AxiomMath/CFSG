@@ -50,7 +50,7 @@ theorem Xg_le_sup (hS : Sit H M S) (hp : S34.PD β α') (hb : Back H M β α' m 
       hQs.trans (le_normalizer_pCoreOf 2 (stab γ'))
     obtain ⟨a, ha, b, hb', hab⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hnorm).mp ht'
     have hbs : b ∈ stab γ' := hQs hb'
-    have has : a ∈ stab γ' := Qv_le_stab' γ' ha
+    have has : a ∈ stab γ' := S29.S29Step5.Qv_le_stab_self γ' ha
     have h1 : c.θ t = c.θ ⟨b, hbs⟩ := by
       have : t = ⟨a, has⟩ * ⟨b, hbs⟩ := Subtype.ext hab
       rw [this, map_mul, (c.ker_iff hS hγ5 ⟨a, has⟩).mpr ha, one_mul]

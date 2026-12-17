@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitFooteM
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -11,17 +13,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-omit [Finite G] in
-theorem commutator_le_inf_of_le_normalizer {A B : Subgroup G} (hAB : A ≤ normalizer (B : Set G))
-    (hBA : B ≤ normalizer (A : Set G)) : ⁅A, B⁆ ≤ A ⊓ B := by
-  rw [commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  refine mem_inf.mpr ⟨?_, ?_⟩
-  · rw [show a * b * a⁻¹ * b⁻¹ = a * (b * a⁻¹ * b⁻¹) by group]
-    exact mul_mem ha ((mem_normalizer_iff.mp (hBA hb) _).mp (inv_mem ha))
-  · exact mul_mem ((mem_normalizer_iff.mp (hAB ha) _).mp hb) (inv_mem hb)
 
 theorem commutator_eq_of_cover {M X : Subgroup G} (hXM : X ≤ M) (hX : X ≤ oddResidualIn X)
     (hcov : M ≤ X ⊔ oddCoreIn M) (hMp : ⁅M, M⁆ = M) : ⁅X, X⁆ = X := by
@@ -62,7 +53,7 @@ theorem commutator_eq_of_cover {M X : Subgroup G} (hXM : X ≤ M) (hX : X ≤ od
       have h2 := mem_map_of_mem M.subtype hc
       rwa [Subgroup.map_commutator, map_subgroupOf_eq_of_le hXM] at h2
     rw [show x = c * (c⁻¹ * x) by group]
-    exact mul_mem (mem_sup_left hc') (mem_sup_right ⟨_, hcx, by simp⟩)
+    exact mul_mem (Subgroup.mem_sup_left hc') (Subgroup.mem_sup_right ⟨_, hcx, by simp⟩)
   apply le_antisymm (commutator_le.mpr fun a ha b hb => by
     rw [commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb))
@@ -85,11 +76,11 @@ theorem commutator_eq_of_cover {M X : Subgroup G} (hXM : X ≤ M) (hX : X ≤ od
     Odd.of_dvd_nat (odd_card_oddCoreIn M) (card_dvd_of_le inf_le_right)
   have hAN : A ≤ normalizer ((⁅X, X⁆ : Subgroup G) : Set G) := by
     intro a ha
-    apply mem_normalizer_of_map_conj_eq
-    rw [Subgroup.map_commutator, map_conj_eq_self_of_mem (mem_inf.mp ha).1]
+    apply mem_normalizer_of_map_conj_eq_self
+    rw [Subgroup.map_commutator, ggRCS_map_conj_eq_of_mem (mem_inf.mp ha).1]
   have hgsup : g ∈ A ⊔ ⁅X, X⁆ := by
     rw [← hco]
-    exact mul_mem (mem_sup_right hc) (mem_sup_left (mem_inf.mpr ⟨hoX, ho⟩))
+    exact mul_mem (Subgroup.mem_sup_right hc) (Subgroup.mem_sup_left (mem_inf.mpr ⟨hoX, ho⟩))
   exact mem_of_two_element_of_mem_sup hAN
     (by rw [oddResidualIn_eq_bot_of_odd hAodd]; exact bot_le) hgsup h2
 
@@ -119,13 +110,6 @@ theorem isSylowOf_of_cover {M X T : Subgroup G} (hXM : X ≤ M) (hcov : M ≤ X 
     have h6 : (X.subgroupOf M).relIndex N ∣ Nat.card N := Subgroup.relIndex_dvd_card _ _
     have h7 := Nat.Coprime.coprime_dvd_right h6 (pPrimeCore_coprime_card (p := 2) (G := ↥M))
     exact absurd (Nat.Coprime.eq_one_of_dvd h7 h3) (by norm_num)
-
-theorem isSylowOf_map_conj {T Y : Subgroup G} (hT : IsSylowOf 2 T Y) (g : G) :
-    IsSylowOf 2 (T.map (MulAut.conj g).toMonoidHom) (Y.map (MulAut.conj g).toMonoidHom) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine isSylowOf_of_card (map_mono hT.le) ?_
-  rw [Subgroup.card_map_of_injective (MulAut.conj g).injective,
-    Subgroup.card_map_of_injective (MulAut.conj g).injective, hT.card_eq]
 
 theorem exists_sylow_mulEquiv_of_isSylowOf (h : FooteSec4 G L) {M P : Subgroup G}
     (hM : IsFooteM L M) (hP : IsSylowOf 2 P M) :

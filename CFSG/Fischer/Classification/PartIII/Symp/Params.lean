@@ -2,6 +2,7 @@ module
 
 public import CFSG.Fischer.Classification.PartIII.Symp.Count
 public import CFSG.Fischer.Uniq.Counting
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -24,11 +25,11 @@ theorem even_ncard_of_involution {α : Type*} [Finite α] {S : Set α} (τ : α 
       left_inv := fun x => Subtype.ext (hτ x x.2)
       right_inv := fun x => Subtype.ext (hτ x x.2) }
   have h2 : σ ^ 2 = 1 := Equiv.ext fun x => Subtype.ext (hτ x x.2)
-  have hsupp : σ.support = Finset.univ := by
+  have hsupp : σ.supportFinset = Finset.univ := by
     ext x
-    simp only [Equiv.Perm.mem_support, Finset.mem_univ, iff_true, ne_eq]
+    simp only [Equiv.Perm.mem_supportFinset_iff, Finset.mem_univ, iff_true, ne_eq]
     exact fun h => hfix x x.2 (congrArg Subtype.val h)
-  have := Equiv.Perm.two_dvd_card_support h2
+  have := Equiv.Perm.two_dvd_card_supportFinset h2
   rw [hsupp, Finset.card_univ, ← Nat.card_eq_fintype_card, Nat.card_coe_set_eq] at this
   exact even_iff_two_dvd.2 this
 

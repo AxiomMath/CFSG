@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
 public import CFSG.GroupTheory.PrimeCorefreeQuasisimple
 public import CFSG.GH74.GLS.Basic
 public import CFSG.GroupTheory.PerfectCentralExtensionUnique
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -42,7 +43,7 @@ theorem eq_bot_of_normal_of_not_three_dvd {T : Type*} [Group T] [Finite T]
       rw [← MonoidHom.range_eq_top.mpr hσ] at h
       exact codisjoint_iff.mp (Subgroup.map_eq_range_iff.mp h)
     have hNtop : N = ⊤ :=
-      CFSG.GroupTheory.eq_top_of_sup_le_center_of_isPerfect (L := N) (Z := σ.ker)
+      ComponentClassification.GSThmB.SpMult.eq_top_of_sup_center (H := N) (Z := σ.ker)
         (by rw [hker]) hsup
     have h3N : 3 ∣ Nat.card N := by
       rw [hNtop, Subgroup.card_top]
@@ -116,7 +117,7 @@ theorem inf_pPrimeCoreOf_eq {G : Type*} [Group G] [Finite G] {H X : Subgroup G}
     have hθLle : inSubgroup (aschbacherSolvableCore 3) L ≤ CFSG.pPrimeCore 3 ↥H := by
       rw [solvable_prime_complement_core_subnormal_intersection Nat.prime_three hL.2.1]
       exact inf_le_right.trans
-        (CFSG.GroupTheory.le_pPrimeCore_of_normal inferInstance
+        (LocalAnalysis.ComponentInitial.le_pPrimeCore inferInstance
           ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr
             (solvable_prime_complement_core_characterization Nat.prime_three).2.2.1))
     rw [hθ]

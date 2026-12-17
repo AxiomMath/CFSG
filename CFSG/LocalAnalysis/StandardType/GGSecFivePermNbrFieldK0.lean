@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveTier1OfPrim
 import CFSG.LocalAnalysis.StandardType.GGLabelRigid
 import CFSG.LocalAnalysis.StandardType.GGK1ScMain
 import CFSG.LocalAnalysis.StandardType.GGResCentBoundNbrHolds
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -48,7 +49,7 @@ theorem ggMultValidCl_linear_orbit {lab : LargeEvenLabel} {p : ℕ} {D : GGKacDa
   subst tag
   simp only [ggKacTypeClOfLabel, Option.some.injEq, Prod.mk.injEq] at hlab
   obtain ⟨rfl, rfl, rfl⟩ := hlab
-  have hord : ggMultOrd p e ≠ 0 := ggMultTableCl_ord_ne_zero hDmem
+  have hord : ggMultOrd p e ≠ 0 := CFSG.StandardType.ggMultOrd_ne_zero_of_mem_ggMultTableCl hDmem
   obtain ⟨mm, -, -, -, hDeq⟩ :=
     (mem_ggMultTableCl_A (r := r) (p := p) (n := e) (tw := false) (D := D) hord).mp hDmem
   rw [hDeq] at ho
@@ -71,7 +72,7 @@ theorem ggMultValidCl_unitary_orbit {lab : LargeEvenLabel} {p : ℕ} {D : GGKacD
   subst tag
   simp only [ggKacTypeClOfLabel, Option.some.injEq, Prod.mk.injEq] at hlab
   obtain ⟨rfl, rfl, rfl⟩ := hlab
-  have hord : ggMultOrd p e ≠ 0 := ggMultTableCl_ord_ne_zero hDmem
+  have hord : ggMultOrd p e ≠ 0 := CFSG.StandardType.ggMultOrd_ne_zero_of_mem_ggMultTableCl hDmem
   obtain ⟨mm, -, -, -, hDeq⟩ :=
     (mem_ggMultTableCl_A (r := r) (p := p) (n := e) (tw := true) (D := D) hord).mp hDmem
   rw [hDeq] at ho
@@ -134,7 +135,7 @@ theorem GGSecFiveRouteCfg.permNbr_field_of_generic {G : Type} [Group G] [Finite 
   have hx : x ∈ B := hSS.2.1
   have hxBs : x ∈ Bs := hcfg.2.1.1 hx
   have hDJ : LargeEvenStdSub p B x L D J := hcfg.2.2
-  have hJK : J ≤ K := ggNbrK_J_le_K hI3 hcfg hnb
+  have hJK : J ≤ K := l05nL4t_J_le_K hI3 hcfg hnb
   have hcomp : IsComponentOf J (K ⊓ Subgroup.centralizer ({x} : Set G)) :=
     isComponentOf_inf_centralizer_of_ggNbr hSS hDJ hnb hJK
   have htagK : labK.tag = .A ∨ labK.tag = .twA :=
@@ -187,7 +188,7 @@ theorem GGSecFiveRouteCfg.permNbr_field_of_generic {G : Type} [Group G] [Finite 
     hPk ↥K ψ hψsurj hψker hInnK.1 σ hσp hine
   obtain ⟨o, ho, hqs, hndvd, hΛo, hhasO⟩ := hcompA (J.subgroupOf K) hJcomp
   have hhasO' : GGHasLabel o.lab (↥J ⧸ Subgroup.center ↥J) :=
-    ggHasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJK)
+    ggTP_hasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJK)
       (Subgroup.map_center_eq _)) hhasO
   have hiso : GGLabelIso o.lab ⟨t, n - 2, e⟩ :=
     hRig o.lab ⟨t, n - 2, e⟩ (↥J ⧸ Subgroup.center ↥J) hΛo hΛJ hhasO' hJ

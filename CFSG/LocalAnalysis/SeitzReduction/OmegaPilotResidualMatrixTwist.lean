@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityFieldExtension
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityOrthCentralizer
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotResidualField
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -104,8 +105,8 @@ theorem descentIsometry_mem_orthDerived
     (hg : (g : pairFix S ≃ₗ[descentField S.val.right] pairFix S) ∈ pairDescentDerived hS) :
     ((descentIsometry e g : TauCeti.QuadraticMap.orthogonalGroup Q) :
       (Fin d → K) ≃ₗ[K] (Fin d → K)) ∈ orthDerived Q :=
-  mem_commutator_subtype_iff.mp (map_mem_commutator (descentIsometry e)
-    (mem_commutator_subtype_iff.mpr hg))
+  d4_mem_commutator_subtype_iff.mp (map_mem_commutator (descentIsometry e)
+    (d4_mem_commutator_subtype_iff.mpr hg))
 
 @[expose] noncomputable def descentDerivedExt : ↥(pairDescentDerived hS) →* orthDerived Q :=
   (((TauCeti.QuadraticMap.orthogonalGroup Q).subtype.comp (descentIsometry e)).comp

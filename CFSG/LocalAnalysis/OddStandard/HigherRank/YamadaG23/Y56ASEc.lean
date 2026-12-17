@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.FrameDefs
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y56ASEb
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -40,16 +41,6 @@ omit [Finite G] in
 private theorem conjAutHomOf_apply (N A : Subgroup G)
     (hA : ∀ n ∈ N, ∀ a ∈ A, n * a * n⁻¹ ∈ A) (n : ↥N) (a : ↥A) :
     ((conjAutHomOf N A hA n a : ↥A) : G) = (n : G) * (a : G) * (n : G)⁻¹ := rfl
-
-private theorem mul_comm_of_sq_eq_one {M : Type*} [Group M] (h : ∀ x : M, x ^ 2 = 1)
-    (a b : M) : a * b = b * a := by
-  have ha : a⁻¹ = a := inv_eq_of_mul_eq_one_left (by simpa [pow_two] using h a)
-  have hb : b⁻¹ = b := inv_eq_of_mul_eq_one_left (by simpa [pow_two] using h b)
-  have hab : (a * b)⁻¹ = a * b :=
-    inv_eq_of_mul_eq_one_left (by simpa [pow_two, mul_assoc] using h (a * b))
-  calc a * b = (a * b)⁻¹ := hab.symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [ha, hb]
 
 theorem ase_split_sub {Q X₀ Y N E : Subgroup G} (φ : G → G) (hQX : Q ≤ X₀) (hXY : X₀ ≤ Y)
     (hQn : ∀ y ∈ Y, ∀ q ∈ Q, y * q * y⁻¹ ∈ Q) (hsq : ∀ y ∈ Y, y ^ 2 ∈ Q)
@@ -127,7 +118,7 @@ theorem ase_split_sub {Q X₀ Y N E : Subgroup G} (φ : G → G) (hQX : Q ≤ X�
     | H y =>
       rw [pow_two, ← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
       simpa [pow_two] using hsq (y : G) y.2
-  have hWcomm : ∀ w v : ↥Y ⧸ Qy, w * v = v * w := fun w v => mul_comm_of_sq_eq_one hWexp w v
+  have hWcomm : ∀ w v : ↥Y ⧸ Qy, w * v = v * w := fun w v => gold_comm_of_sq_eq_one hWexp w v
   have hV8 : Nat.card ↥E = 8 := by rw [hE.2]; norm_num
   have hU : ∀ (n : ↥N) (u : ↥Y ⧸ Qy), u ∈ pi.ker → actH n u = u := by
     intro n u hu

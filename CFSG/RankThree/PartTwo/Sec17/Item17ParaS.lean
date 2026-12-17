@@ -7,6 +7,11 @@ import CFSG.RankThree.PartTwo.KFacts.KS14HJTwentySeven
 import CFSG.RankThree.PartTwo.Sec21.Item22Equivariance
 public import CFSG.RankThree.PartTwo.Sec17.Item17ParaHJ
 public import CFSG.RankThree.PartTwo.Sec17.Item17Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -36,32 +41,9 @@ theorem map_conj_delta {g : G} (hg : g ∈ Subgroup.normalizer (A : Set G)) (Y :
       delta A (lB A) (Y.map (MulAut.conj g).toMonoidHom) := by
   refine le_antisymm (map_conj_delta_le hg Y) ?_
   have h := map_conj_delta_le (inv_mem hg) (Y.map (MulAut.conj g).toMonoidHom)
-  rw [map_conj_map_conj, inv_mul_cancel, map_conj_one] at h
+  rw [map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one] at h
   have h' := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) h
-  rwa [map_conj_map_conj, mul_inv_cancel, map_conj_one] at h'
-
-theorem map_conj_mem_scriptY1 {g : G} (hg : g ∈ Subgroup.normalizer (A : Set G))
-    {Y : Subgroup G} (hY : Y ∈ scriptY1 A (lB A)) :
-    Y.map (MulAut.conj g).toMonoidHom ∈ scriptY1 A (lB A) := by
-  obtain ⟨⟨⟨⟨hYtop, hAY⟩, hO2⟩, hYΔ⟩, hO3⟩ := hY
-  refine ⟨⟨⟨⟨fun htop => hYtop ?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩
-  · have h := congrArg (Subgroup.map (MulAut.conj g⁻¹).toMonoidHom) htop
-    rwa [map_conj_map_conj, inv_mul_cancel, map_conj_one,
-      Subgroup.map_top_of_surjective _ (MulAut.conj g⁻¹).surjective] at h
-  · calc A = A.map (MulAut.conj g).toMonoidHom := (Late.map_conj_eq_of_mem_normalizer hg).symm
-      _ ≤ (Subgroup.normalizer (Y : Set G)).map (MulAut.conj g).toMonoidHom :=
-          Subgroup.map_mono hAY
-      _ = _ := Subgroup.map_equiv_normalizer_eq Y (MulAut.conj g)
-  · rw [CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv]
-    exact fun h => hO2 ((Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj g).injective).mp h)
-  · rw [← map_conj_delta hg, ← hYΔ]
-  · rw [← Sec21.map_oPrimeResidualOf, hO3, Subgroup.map_bot]
-
-theorem map_conj_mem_scriptY1Star {g : G} (hg : g ∈ Subgroup.normalizer (A : Set G))
-    {Y : Subgroup G} (hY : Y ∈ scriptY1Star A (lB A)) :
-    Y.map (MulAut.conj g).toMonoidHom ∈ scriptY1Star A (lB A) :=
-  maximal_map_conj (W := Subgroup.normalizer (A : Set G))
-    (fun _ hS _ hw => map_conj_mem_scriptY1 hw hS) hY hg
+  rwa [map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one] at h'
 
 end Y1
 
@@ -79,10 +61,10 @@ theorem Sec15R.normalizer_zpowers_le_normalizer_L {A : Subgroup G} {c : G} {L : 
     have hmap : (Subgroup.zpowers c).map (MulAut.conj g).toMonoidHom =
         Subgroup.zpowers ((MulAut.conj g) c) := MonoidHom.map_zpowers _ _
     rw [← hmap]
-    exact Late.map_conj_eq_of_mem_normalizer hg
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hg
   have hLg : L.map (MulAut.conj g).toMonoidHom ∈ thetaComponentsAt 3 c := by
     have := map_mem_thetaComponentsAt (MulAut.conj g) h.mem_lA.1
-    rwa [thetaComponentsAt_eq_thetaComponentsIn, centralizer_singleton_eq_of_zpowers_eq hz,
+    rwa [thetaComponentsAt_eq_thetaComponentsIn, centralizer_eq_of_zpowers_eq hz,
       ← thetaComponentsAt_eq_thetaComponentsIn] at this
   have h3' : 3 ∣ Nat.card (L.map (MulAut.conj g).toMonoidHom) := by
     rwa [Subgroup.card_map_of_injective (MulAut.conj g).injective]
@@ -113,7 +95,7 @@ theorem Sec17W.exists_inverts_c
   have hcA : c ∈ A := h.c_mem
   have hAc : A ≤ Subgroup.centralizer ({c} : Set G) := fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mpr (h.commute_of_mem ha hcA)
-  obtain ⟨T, hT, hAT⟩ := Item134SylowBarProof.exists_isSylowOf_le hAc h.isE27.isPGroup
+  obtain ⟨T, hT, hAT⟩ := Ronan148D.exists_isSylowOf_ge hAc h.isE27.isPGroup
   have hCL := Sec15R.centralizer_le_normalizer_L h.toSec15R h3L
   have hS : IsSylowOf 3 (T ⊓ L) L := hT.inf_of_le_normalizer h.le_centralizer_c hCL
   have hcomm := commutator_mem_of_hj h415 hJ h.mem_partTwoF hAeq h.le_centralizer_c hc
@@ -127,7 +109,7 @@ theorem Sec17W.exists_inverts_c
   have hh₀H : h₀ ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
     mem_normalizer_of_map_conj_eq' hh₀z
   have hh₀L : L.map (MulAut.conj h₀).toMonoidHom = L :=
-    Late.map_conj_eq_of_mem_normalizer
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
       (Sec15R.normalizer_zpowers_le_normalizer_L h.toSec15R h3L hh₀H)
   have hAle : A ≤ Subgroup.zpowers c ⊔ L := by
     rw [hAeq]
@@ -149,7 +131,7 @@ theorem Sec17W.exists_inverts_c
     hcC hcL hc3 hAle hA'le hcA hcA' h.isE27.2
     (by rw [Subgroup.card_map_of_injective (MulAut.conj h₀).injective, h.isE27.2])
   refine ⟨g * h₀, mem_normalizer_of_map_conj_eq' ?_, ?_⟩
-  · rw [map_conj_mul, hg, conjugate, map_conj_map_conj, mul_inv_cancel, map_conj_one]
+  · rw [map_conj_mul_eq, hg, conjugate, map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one]
   · have hgc : g * c = c * g := Subgroup.mem_centralizer_singleton_iff.mp
       (h.le_centralizer_c hgL)
     have hgc' : g * c⁻¹ * g⁻¹ = c⁻¹ := by
@@ -204,7 +186,7 @@ theorem Sec17W.exists_inverts_c_normalizes
     rw [hkc, mul_inv_cancel_right]
   have hkA : k ∈ Subgroup.normalizer (A : Set G) := by
     rw [hAeq]
-    exact mem_normalizer_sup (mem_normalizer_of_map_conj_eq' hkz) hkE
+    exact mem_normalizer_sup_of_mem (mem_normalizer_of_map_conj_eq' hkz) hkE
   refine ⟨k⁻¹ * s₁, mul_mem (inv_mem hkA) hs₁A, ?_, ?_⟩
   · have hkc' : k⁻¹ * c⁻¹ * k⁻¹⁻¹ = c⁻¹ := conj_inv_eq_of_commute hkc
     calc k⁻¹ * s₁ * c * (k⁻¹ * s₁)⁻¹ = k⁻¹ * (s₁ * c * s₁⁻¹) * k⁻¹⁻¹ := by group
@@ -215,18 +197,18 @@ theorem Sec17W.exists_inverts_c_normalizes
       rw [sup_assoc]
     have hs₁Aw : (A ⊔ Subgroup.zpowers w).map (MulAut.conj s₁).toMonoidHom =
         Subgroup.zpowers c ⊔ ((A ⊓ L) ⊔ Subgroup.zpowers w₁) := by
-      rw [Subgroup.map_sup, Late.map_conj_eq_of_mem_normalizer hs₁A, MonoidHom.map_zpowers]
+      rw [Subgroup.map_sup, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hs₁A, MonoidHom.map_zpowers]
       conv_lhs => rw [hAeq]
       rw [sup_assoc]
       rfl
     have hT₁k : ((A ⊓ L) ⊔ Subgroup.zpowers w₁).map (MulAut.conj k⁻¹).toMonoidHom =
         (A ⊓ L) ⊔ Subgroup.zpowers w := by
-      rw [hk, map_conj_map_conj, inv_mul_cancel, map_conj_one]
+      rw [hk, map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one]
     have hck : (Subgroup.zpowers c).map (MulAut.conj k⁻¹).toMonoidHom = Subgroup.zpowers c :=
-      Late.map_conj_eq_of_mem_normalizer (inv_mem (mem_normalizer_of_map_conj_eq' hkz))
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (inv_mem (mem_normalizer_of_map_conj_eq' hkz))
     calc (A ⊔ Subgroup.zpowers w).map (MulAut.conj (k⁻¹ * s₁)).toMonoidHom =
           ((A ⊔ Subgroup.zpowers w).map (MulAut.conj s₁).toMonoidHom).map
-            (MulAut.conj k⁻¹).toMonoidHom := map_conj_mul _ _ _
+            (MulAut.conj k⁻¹).toMonoidHom := map_conj_mul_eq _ _ _
       _ = (Subgroup.zpowers c ⊔ ((A ⊓ L) ⊔ Subgroup.zpowers w₁)).map
             (MulAut.conj k⁻¹).toMonoidHom := by rw [hs₁Aw]
       _ = Subgroup.zpowers c ⊔ ((A ⊓ L) ⊔ Subgroup.zpowers w) := by

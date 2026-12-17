@@ -38,6 +38,10 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LieType.Chevalley.C2E6StandardFixedData
 
 public section
 
@@ -59,7 +63,7 @@ theorem fd_centralizer_rootInv_ne_top :
     have : g ∈ Subgroup.centralizer ({rootInv} : Set stdGroup) := by
       rw [h]; exact Subgroup.mem_top g
     exact Subgroup.mem_centralizer_singleton_iff.1 this
-  rw [CFSG.Monster.B.E6.StdF4.center_stdGroup, Subgroup.mem_bot] at hcen
+  rw [center_stdGroup_eq_bot, Subgroup.mem_bot] at hcen
   exact rootInv_ne_one hcen
 
 theorem fd_isCoatom_centralizer_rootInv :
@@ -109,7 +113,7 @@ theorem fd_isCoatom_centralizer_of_mem_rootClass
     have hmemH' : ∀ c, c ∈ H' ↔ g * c * g⁻¹ ∈ H := fun c => Iff.rfl
     have hlt : Subgroup.centralizer ({rootInv} : Set stdGroup) < H' := by
       refine lt_of_le_of_ne (fun c hc => (hmemH' c).2 (hH.le ((hmem c).2 hc))) fun he => ?_
-      obtain ⟨h, hhH, hhn⟩ := IsConcreteLE.exists_of_lt hH
+      obtain ⟨h, hhH, hhn⟩ := exists_mem_notMem_of_lt hH
       have h1 : g⁻¹ * h * g ∈ H' := (hmemH' _).2 (by
         rw [show g * (g⁻¹ * h * g) * g⁻¹ = h by group]; exact hhH)
       rw [← he] at h1
@@ -121,30 +125,6 @@ theorem fd_isCoatom_centralizer_of_mem_rootClass
     have h1 : g⁻¹ * h * g ∈ H' := by rw [htop]; trivial
     have := (hmemH' _).1 h1
     rwa [show g * (g⁻¹ * h * g) * g⁻¹ = h by group] at this
-
-theorem fd_ncard_rootClass :
-    rootClass.ncard = 3968055 := by
-  obtain ⟨q, hq, hcov, hsize, -⟩ := fiveOrbits_rootInv
-  have hfin : ∀ i, (conjOrbit (Subgroup.centralizer {rootInv}) (q i)).Finite := fun i =>
-    Set.finite_of_ncard_ne_zero (by rw [hsize i]; fin_cases i <;> decide)
-  have hdisj : Pairwise (Function.onFun Disjoint fun i =>
-      conjOrbit (Subgroup.centralizer {rootInv}) (q i)) := by
-    intro i j hij
-    rw [Function.onFun, Set.disjoint_left]
-    intro z hzi hzj
-    apply hij
-    apply repSize_injective
-    rw [← hsize i, ← hsize j, ← conjOrbit_eq_of_mem hzi, ← conjOrbit_eq_of_mem hzj]
-  have hunion : rootClass = ⋃ i, conjOrbit (Subgroup.centralizer {rootInv}) (q i) := by
-    ext y
-    rw [Set.mem_iUnion]
-    constructor
-    · exact hcov y
-    · rintro ⟨i, c, -, rfl⟩
-      exact (hq i).trans (isConj_iff.2 ⟨c, rfl⟩)
-  rw [hunion, Set.ncard_iUnion_of_finite hfin hdisj, finsum_eq_sum_of_fintype, Fin.sum_univ_five]
-  simp only [hsize]
-  rfl
 
 theorem fd_card_rootClass_mul_card_centralizer
     {p : stdGroup} (hp : p ∈ rootClass) :
@@ -171,7 +151,7 @@ theorem fd_eq_Ginl_of_lt_map_inl
     (hB : B ≤ Ginl) : B = Ginl := by
   have hlt' : Subgroup.centralizer ({p} : Set stdGroup) < B.comap SemidirectProduct.inl := by
     refine lt_of_le_of_ne (fun q hq => hlt.le ⟨q, hq, rfl⟩) fun he => ?_
-    obtain ⟨b, hbB, hbn⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨b, hbB, hbn⟩ := exists_mem_notMem_of_lt hlt
     obtain ⟨q, rfl⟩ := hB hbB
     have : q ∈ B.comap SemidirectProduct.inl := hbB
     rw [← he] at this

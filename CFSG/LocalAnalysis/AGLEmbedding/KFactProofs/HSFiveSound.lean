@@ -15,25 +15,6 @@ section ClassCount
 
 variable {Q : Type*} [Group Q]
 
-theorem mem_normalizer_inf_centralizer [Finite Q] {R : Subgroup Q} {g : Q}
-    (hg : g ∈ Subgroup.normalizer (R : Set Q)) :
-    g ∈ Subgroup.normalizer ((R ⊓ Subgroup.centralizer (R : Set Q) : Subgroup Q) : Set Q) := by
-  refine Subgroup.mem_normalizer_fintype fun z hz => ?_
-  obtain ⟨hzR, hzC⟩ := hz
-  have hzC' : z ∈ Subgroup.centralizer (R : Set Q) := hzC
-  refine ⟨(Subgroup.mem_normalizer_iff.1 hg z).1 hzR, ?_⟩
-  show g * z * g⁻¹ ∈ Subgroup.centralizer (R : Set Q)
-  rw [Subgroup.mem_centralizer_iff]
-  intro r hr
-  have hr' : g⁻¹ * r * g⁻¹⁻¹ ∈ R :=
-    (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hg) r).1 hr
-  have hcomm : g⁻¹ * r * g * z = z * (g⁻¹ * r * g) := by
-    have := Subgroup.mem_centralizer_iff.1 hzC' (g⁻¹ * r * g⁻¹⁻¹) hr'
-    simpa using this
-  calc r * (g * z * g⁻¹) = g * (g⁻¹ * r * g * z) * g⁻¹ := by group
-    _ = g * (z * (g⁻¹ * r * g)) * g⁻¹ := by rw [hcomm]
-    _ = g * z * g⁻¹ * r := by group
-
 end ClassCount
 
 @[expose] def HeisDataEq (p m lam e : ℕ) {Q : Type*} [Group Q] (G R : Subgroup Q) : Prop :=
@@ -75,7 +56,7 @@ theorem centralizer_le_Eq (hNeq : Subgroup.normalizer (Rsub D S :
     rw [hgc r hr, mul_inv_cancel_right]
     exact hr
   obtain ⟨k, hk, hgk⟩ := hN'.exists_pos hgN
-  simp only [checkHCent, allBelow_eq_true, Bool.or_eq_true, Bool.not_eq_true'] at hCent
+  simp only [checkHCent, KS.BfsReplay.allBelow_iff, Bool.or_eq_true, Bool.not_eq_true'] at hCent
   rcases hCent k hk with h | h
   · exfalso
     have hc := (commutesUV_iff (rep_u hgs hgi) (rep_v hgs hgi) hgk).2

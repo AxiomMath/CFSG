@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.F112TitsFrob
 public import CFSG.Quasithin.Recognition.RuTypeSz2
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86ModelCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,7 +15,7 @@ theorem nonempty_mulEquiv_sz_zero_of_pCore {X : Type} [Group X] [Finite X]
     (hX : Nat.card X = 20) (hO : Open.pCore 2 X = ⊥) : Nonempty (X ≃* ↥(Sz 0)) := by
   have h2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h5 : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  obtain ⟨N, hNn, hN⟩ := CFSG.Quasithin.F112T.exists_normal_five hX
+  obtain ⟨N, hNn, hN⟩ := exists_normal_five hX
   have hNbot : N ≠ ⊥ := by
     intro h
     rw [h, Subgroup.card_bot] at hN
@@ -74,7 +75,7 @@ theorem nonempty_mulEquiv_sz_zero_of_pCore {X : Type} [Group X] [Finite X]
     rw [Sylow.card_eq_multiplicity, hX]
     have h20 : (20 : ℕ).factorization 2 = 2 := by
       have : (20 : ℕ) = 2 ^ 2 * 5 := by norm_num
-      rw [this, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [this, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_two]
       simp [Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 5 by norm_num)]
     rw [h20]

@@ -7,6 +7,12 @@ public import CFSG.RankThree.PartTwo.KFacts.L34Automizer
 public import CFSG.RankThree.PartTwo.KFacts.L34TwoElements
 public import CFSG.RankThree.PartTwo.Sec3.ThompsonFamilyG
 import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -105,33 +111,22 @@ theorem map_jMat (σ : k ≃+* k) :
 
 end Matrices
 
-theorem conj_mul_mulAut_mul_inv {P : Type*} [Group P] (α : MulAut P) (g : P) :
-    MulAut.conj g * α * (MulAut.conj g)⁻¹ = MulAut.conj (g * (α g)⁻¹) * α := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_inv_apply, MulAut.conj_apply, map_mul, map_inv]
-
 section Beta
 
 variable {k : Type} [Field k] [CharP k 2] {σ : k ≃+* k}
 
-omit [CharP k 2] in
-theorem betaAut_proj (g : SpecialLinearGroup (Fin 3) k) :
-    L34.betaAut σ (proj 3 k g) =
-      proj 3 k (SpecialLinearGroup.map σ.toRingHom (g⁻¹).transpose) := by
-  rw [L34.betaAut, MulAut.mul_apply, dualAut_proj, fieldAut_proj]
-
 theorem betaAut_proj_x5 :
     L34.betaAut σ (proj 3 k x5) = proj 3 k LinearFieldFourKernel.jMat * proj 3 k x5 := by
-  rw [betaAut_proj, x5_inv_transpose, map_mul, map_jMat, map_x5, map_mul]
+  rw [AGLEmbeddingD2.L34BetaHPara.betaAut_proj, x5_inv_transpose, map_mul, map_jMat, map_x5, map_mul]
 
 theorem betaAut_proj_x7 : L34.betaAut σ (proj 3 k x7) = (proj 3 k x7)⁻¹ := by
-  rw [betaAut_proj, x7_inv_transpose, map_inv, map_x7, map_inv]
+  rw [AGLEmbeddingD2.L34BetaHPara.betaAut_proj, x7_inv_transpose, map_inv, map_x7, map_inv]
 
 omit [CharP k 2] in
 theorem conj_mul_betaAut_mul_inv (g : projectiveSL 3 k) :
     MulAut.conj g * L34.betaAut σ * (MulAut.conj g)⁻¹ =
       MulAut.conj (g * (L34.betaAut σ g)⁻¹) * L34.betaAut σ :=
-  conj_mul_mulAut_mul_inv _ g
+  conj_mul_mul_conj_inv _ g
 
 theorem conj_x5_mul_betaAut :
     MulAut.conj (proj 3 k x5) * L34.betaAut σ * (MulAut.conj (proj 3 k x5))⁻¹ =
@@ -196,7 +191,7 @@ theorem exists_pow_eq_one_of_card_range_le_two (hV2 : ∀ v : V, v * v = 1) {τ�
   set R₂ := (Sec3.commHom τ₂).range with hR₂
   set W := R₁ ⊔ R₂ with hW
   have hW4 : Nat.card W ≤ 4 := by
-    have h := Sec3.card_sup_mul_card_inf_of_commute (K := R₁) (L := R₂)
+    have h := card_sup_mul_card_inf_of_forall_commute (H := R₁) (K := R₂)
       (fun a _ b _ => mul_comm a b)
     have hpos : 0 < Nat.card ↥(R₁ ⊓ R₂) := Nat.card_pos
     nlinarith
@@ -353,17 +348,6 @@ open KS18
 
 variable {Y : Type} [Group Y] [Finite Y]
 
-theorem isSimpleGroup_projectiveSL_three (k : Type) [Field k] :
-    IsSimpleGroup (projectiveSL 3 k) := by
-  have := (CFSG.LinearGroups.linear_projective_simple (K := k) (n := 3) (by omega)
-    (Or.inl le_rfl)).2.1
-  exact (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 k).symm.isSimpleGroup
-
-theorem conj_mul_mul_inv_apply {P : Type*} [Group P] (h : P) (α₀ : MulAut P) (x : P) :
-    (MulAut.conj h * α₀ * (MulAut.conj h)⁻¹) (h * x * h⁻¹) = h * α₀ x * h⁻¹ := by
-  rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.conj_inv_apply,
-    show h⁻¹ * (h * x * h⁻¹) * h = x by group, MulAut.conj_apply]
-
 theorem core_bound {k : Type} [Field k] (hk : Nat.card k = 4) (hO : CFSG.pCore 2 Y = ⊥)
     {X L E : Subgroup Y} {t : Y} [L.Normal] (hX : X.Normal) (hL : commutator L = ⊤)
     (ψ : L ⧸ Subgroup.center L ≃* projectiveSL 3 k)
@@ -382,7 +366,7 @@ theorem core_bound {k : Type} [Field k] (hk : Nat.card k = 4) (hO : CFSG.pCore 2
   have := LinearFieldFour.finite_of_card_eq_four hk
   have := LinearFieldFour.charP_two_of_card_eq_four hk
   have hσ : ∀ a, frobeniusEquiv k 2 a = a ^ 2 := fun a => frobeniusEquiv_apply k 2 a
-  have := isSimpleGroup_projectiveSL_three k
+  have := Sec4.isSimpleGroup_projectiveSL_three k
   have := hX
   set σ := frobeniusEquiv k 2 with hσdef
   set β := L34.betaAut σ with hβdef
@@ -415,7 +399,7 @@ theorem core_bound {k : Type} [Field k] (hk : Nat.card k = 4) (hO : CFSG.pCore 2
       rw [(Subgroup.mem_centralizer_singleton_iff.mp (hEt he)).symm, mul_inv_cancel_right]
     have h1 : α t * MulAut.conj g * (α t)⁻¹ = MulAut.conj g := by
       rw [← hαe, ← map_inv, ← map_mul, ← map_mul, hte]
-    rw [KFacts.mul_mulAutConj_mul_inv] at h1
+    rw [Fischer.mul_conj_mul_inv] at h1
     exact L34.conj_injective hk h1
   obtain ⟨h, rfl⟩ := L34.exists_eq_map_conj_eZero hk hE9c
   have hαtβ : α t = MulAut.conj h * β * (MulAut.conj h)⁻¹ := by
@@ -610,7 +594,7 @@ theorem bound_Z3_of {k : Type} [Field k] (hk : Nat.card k = 4) (hO : CFSG.pCore 
   let ψ : L ⧸ Subgroup.center L ≃* projectiveSL 3 k :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans (QuotientGroup.quotientBot.trans φ)
   have hL : commutator L = ⊤ := by
-    have := isPerfect_projectiveSL k
+    have := GH74.GLS.Stage2.Signalizer.Odd87.isPerfect_projectiveSL3 k
     have : Group.IsPerfect L :=
       Group.IsPerfect.ofSurjective (f := φ.symm.toMonoidHom) φ.symm.surjective
     exact Group.IsPerfect.commutator_eq_top
@@ -664,7 +648,7 @@ theorem bound_heis_of (hO : CFSG.pCore 2 Y = ⊥) {X : Subgroup Y}
     (hρ : ∃ y ∈ perfectResidual Y, ρ y ≠ 1) :
     4 ≤ Nat.card (Sec3.commHom (ρ t)).range := by
   have := hX
-  have hk : Nat.card (GaloisField 2 2) = 4 := L34.card_galoisField_two_two
+  have hk : Nat.card (GaloisField 2 2) = 4 := card_galoisField_two_two
   let φ : L ≃* Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2) :=
     (MulEquiv.subgroupCongr hLV).trans
       ((W₀.equivMapOfInjective X.subtype X.subtype_injective).symm.trans eV)
@@ -782,7 +766,7 @@ theorem bound_heis_of (hO : CFSG.pCore 2 Y = ⊥) {X : Subgroup Y}
           refine lt_of_le_of_ne hZW fun h => ?_
           rw [← h, hUL3] at hW9'
           norm_num at hW9'
-        obtain ⟨w, hwW, hwZ⟩ := IsConcreteLE.exists_of_lt hlt
+        obtain ⟨w, hwW, hwZ⟩ := exists_mem_notMem_of_lt hlt
         have hwnc : ∃ x ∈ U.map X.subtype, x * w ≠ w * x := by
           by_contra hcon
           push Not at hcon
@@ -806,7 +790,7 @@ theorem bound_heis_of (hO : CFSG.pCore 2 Y = ⊥) {X : Subgroup Y}
         · exact fun x hx hxw => mem_of_commute_of_card hU27 hW9' hWU hwW hwnc hx hxw
         · intro x hx hx2
           obtain ⟨n, hn⟩ := hU'3 ⟨x, hWU hx⟩
-          exact eq_one_of_pow_two_of_pow_three hx2 (congrArg Subtype.val hn)
+          exact Quasithin.He9.WrH.eq_one_of_pow_two_three hx2 (congrArg Subtype.val hn)
       · have hWeq : U.map X.subtype ⊓ (E ⊔ L) = U.map X.subtype :=
           Subgroup.eq_of_le_of_card_ge hWU (by rw [hU27, hci]; norm_num)
         intro u hu
@@ -823,22 +807,10 @@ theorem bound_heis_of (hO : CFSG.pCore 2 Y = ⊥) {X : Subgroup Y}
 end Setups
 
 
-theorem le_perfectResidual_of_commutator_eq {Y : Type*} [Group Y] {L : Subgroup Y}
-    (h : ⁅L, L⁆ = L) : L ≤ perfectResidual Y := by
-  have key : ∀ n : ℕ, L ≤ Subgroup.derivedSeries Y n := by
-    intro n
-    induction n with
-    | zero => exact le_top
-    | succ n ih =>
-      rw [Subgroup.derivedSeries_succ, ← h]
-      exact Subgroup.commutator_mono ih ih
-  rw [CFSG.perfectResidual]
-  exact le_iInf key
-
 theorem ks181GraphFieldModule : KFacts.KS181GraphFieldModule := by
   intro Y _ _ X t E hO hXn hXiso htX hYt ht2 hEX hE hE27 hEt hB V _ _ hV2 ρ hρ
   have := hXn
-  have hk : Nat.card (GaloisField 2 2) = 4 := L34.card_galoisField_two_two
+  have hk : Nat.card (GaloisField 2 2) = 4 := card_galoisField_two_two
   have hE3 : IsPGroup 3 E := fun x => ⟨1, Subtype.ext (by rw [pow_one]; exact hE.2 _ x.2)⟩
   have hres : perfectResidual Y ≤ ⁅X, X⁆ := KS18.perfectResidual_le_commutator hYt
   rcases hXiso with he | hXH
@@ -865,7 +837,7 @@ theorem ks181GraphFieldModule : KFacts.KS181GraphFieldModule := by
     have hLL : ⁅⁅X, X⁆, ⁅X, X⁆⁆ = ⁅X, X⁆ := by
       rw [hLV, ← Subgroup.map_commutator, hW₀]
     have heq : perfectResidual Y = ⁅X, X⁆ :=
-      le_antisymm hres (le_perfectResidual_of_commutator_eq hLL)
+      le_antisymm hres (Sec4.Item4443SL.le_perfectResidual_of_commutator_eq hLL)
     have hc1 : Nat.card (perfectResidual Y) = 60480 := by
       rw [heq, hLV, Subgroup.card_map_of_injective X.subtype_injective,
         Nat.card_congr eV.toEquiv, L34.card_specialLinearGroup hk]

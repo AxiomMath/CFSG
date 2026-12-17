@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.BigOperators.Fin
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 

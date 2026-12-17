@@ -60,7 +60,7 @@ theorem g2N_no_normalized_two_subgroup
     (R : Subgroup (adjointGroup Tag.G2 K)) (hR : R ≠ ⊥) (hR2 : IsPGroup 2 R)
     (hAR : A ≤ Subgroup.normalizer (R : Set (adjointGroup Tag.G2 K))) : False := by
   have hfin : Finite (ModGL Tag.G2 K) := finite_modGL
-  have hBC : borelGroup Tag.G2 K ≤ adjointGroup Tag.G2 K := g2Sub_borel_le_adjointGroup
+  have hBC : borelGroup Tag.G2 K ≤ adjointGroup Tag.G2 K := ComponentClassification.AS81.G2.borelGroup_le_adjointGroup₀
   have hUC : posUnipotent Tag.G2 K ≤ adjointGroup Tag.G2 K := le_sup_right.trans hBC
   have h0 : ¬ 3 ∣ Nat.card K := by
     have : Fintype K := Fintype.ofFinite K
@@ -74,7 +74,7 @@ theorem g2N_no_normalized_two_subgroup
   have hAP : A ≤ P := hAR.trans hNR
   obtain ⟨hUp, hUi⟩ := isPGroup_and_not_dvd_index 2 hUC card_posUnipotent
   have hUc := IsPGroup.toSylow_coe hUp hUi
-  obtain ⟨g, hg⟩ := g2Sub_exists_conj_le (hUp.toSylow hUi) S
+  obtain ⟨g, hg⟩ := RankThree.PartOne.KFU.exists_conj_le_of_normalizes (hUp.toSylow hUi) S
     ((borelGroup Tag.G2 K).subgroupOf (adjointGroup Tag.G2 K)) P
     (by rw [hUc]; exact g2Sub_borel_le_normalizer) hNS
   have hP₁top : P.comap (MulAut.conj g).toMonoidHom ≠ ⊤ := by

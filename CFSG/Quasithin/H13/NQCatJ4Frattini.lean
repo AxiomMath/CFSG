@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.NQCatJ4Line
 public import CFSG.Quasithin.H13.NQCatJ4FrattiniGen
 public import CFSG.RankThree.SubgroupLists.ExtraspecialCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.J4Hub.Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -242,7 +245,7 @@ theorem eq_bot_of_isPerfect_of_relations
         exact ElevenData.word_mem 6 9 6
     have hinj : Function.Injective (MulAut.conj h).toMonoidHom := (MulAut.conj h).injective
     exact eq_of_le_of_card_ge hle (by rw [card_map_of_injective hinj])
-  have hhN : h ∈ normalizer (P : Set G) := NQTerm.mem_normalizer_of_map_conj_eq hhP
+  have hhN : h ∈ normalizer (P : Set G) := mem_normalizer_of_map_conj_eq' hhP
   set σ := normalizerFrattiniAction P ⟨h, hhN⟩ with hσdef
   have hσx : σ xb = yb ^ 7 := by
     rw [hxbdef, normalizerFrattiniAction_mk]
@@ -375,15 +378,6 @@ theorem eq_bot_of_isPerfect_of_relations
   rw [h60, hS₂card] at h1
   exact hS₁5 (h1 ▸ Dvd.dvd.mul_right (by norm_num : 5 ∣ 60) _)
 
-theorem not_dvd_card_J4J_eleven
-    : ¬ 11 ^ 4 ∣ Nat.card Sporadic.J4.J := by
-  rw [card_J4J]
-  norm_num
-
-theorem not_dvd_card_J4J_five : ¬ 25 ∣ Nat.card Sporadic.J4.J := by
-  rw [card_J4J]
-  norm_num
-
 theorem J4_noncyclic_eleven_subgroup_frattini_normalizer_image_is_solvable
     (P : Subgroup Sporadic.J4.J) (hP : IsPGroup 11 P) (hPc : ¬ IsCyclic P) :
     IsElementaryAbelian 11 (P ⧸ frattini P) ∧ Nat.card (P ⧸ frattini P) = 11 ^ 2 ∧
@@ -426,7 +420,7 @@ theorem J4_noncyclic_eleven_subgroup_frattini_normalizer_image_is_solvable
       have D := j4DataConj g
       refine ⟨?_, isSolvable_of_forall_isPerfect fun K hK =>
         eq_bot_of_isPerfect_of_relations D (conj_relations g).1 (conj_relations g).2
-          not_dvd_card_J4J_eleven not_dvd_card_J4J_five K⟩
+          not_dvd_card_J4J_eleven Sporadic.J4.QT2.not_twentyfive_dvd_card_J K⟩
       have hΦcard : Nat.card (frattini (Subgroup.closure
           ({g * j4x * g⁻¹, g * j4y * g⁻¹} : Set Sporadic.J4.J))) = 11 := by
         rw [D.isExtraspecial.2.2.1]

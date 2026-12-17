@@ -3,6 +3,8 @@ module
 public import CFSG.Fischer.Classification.Skeleton
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Timmesfeld.Transvection.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -11,34 +13,6 @@ namespace CFSG.Timmesfeld.Transvection.QTwo
 open CFSG.Timmesfeld.ARS CFSG.Blueprint.Fischer
 
 variable {H : Type} [Group H]
-
-theorem eq_one_or_eq_of_mem_zpowers {x y : H} (hx : x * x = 1) (hy : y ∈ Subgroup.zpowers x) :
-    y = 1 ∨ y = x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  have h2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two, hx]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [← Int.emod_add_mul_ediv k 2, h, zero_add, zpow_mul, h2, one_zpow]
-  · right
-    rw [← Int.emod_add_mul_ediv k 2, h, zpow_add, zpow_mul, h2, one_zpow, mul_one, zpow_one]
-
-theorem eq_zpowers_of_card_eq_two {X : Subgroup H} (hX : Nat.card X = 2) {x : H} (hx : x ∈ X)
-    (hx1 : x ≠ 1) : X = Subgroup.zpowers x := by
-  have hfin : Finite X := Nat.finite_of_card_ne_zero (by rw [hX]; norm_num)
-  have hdvd : orderOf x ∣ 2 := by
-    rw [← hX, ← Subgroup.orderOf_mk x hx]
-    exact orderOf_dvd_natCard _
-  have hord : orderOf x = 2 := by
-    rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h
-    · exact absurd (orderOf_eq_one_iff.1 h) hx1
-    · exact h
-  refine (Subgroup.eq_of_le_of_card_ge ((Subgroup.zpowers_le).2 hx) ?_).symm
-  rw [hX, Nat.card_zpowers, hord]
-
-theorem card_zpowers_eq_two {x : H} (hx : x * x = 1) (hx1 : x ≠ 1) :
-    Nat.card (Subgroup.zpowers x) = 2 := by
-  rw [Nat.card_zpowers]
-  exact orderOf_eq_prime (by rw [sq, hx]) hx1
 
 theorem conjSub_zpowers {G : Type*} [Group G] (x g : G) :
     conjSub (Subgroup.zpowers x) g = Subgroup.zpowers (g * x * g⁻¹) := by
@@ -58,7 +32,7 @@ theorem commuting_zpowers_iff {x y : H} :
 theorem mul_mul_eq_of_opposite {x y : H} (hx : x * x = 1) (hy : y * y = 1) (hx1 : x ≠ 1)
     (h : Opposite (Subgroup.zpowers x) (Subgroup.zpowers y)) : y * x * y = x * y * x := by
   obtain ⟨b, hb, hb1, hbe⟩ := h.2.1 x (Subgroup.mem_zpowers x) hx1
-  have hby : b = y := (eq_one_or_eq_of_mem_zpowers hy hb).resolve_left hb1
+  have hby : b = y := (eq_one_or_eq_of_mem_zpowers_of_mul_self hy hb).resolve_left hb1
   subst hby
   rw [conjSub_zpowers, conjSub_zpowers] at hbe
   have hyinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right hy
@@ -68,7 +42,7 @@ theorem mul_mul_eq_of_opposite {x y : H} (hx : x * x = 1) (hy : y * y = 1) (hx1 
   have hsq : (x * b * x) * (x * b * x) = 1 := by
     simp only [mul_assoc]
     rw [← mul_assoc x x, hx, one_mul, ← mul_assoc b b, hy, one_mul, hx]
-  rcases eq_one_or_eq_of_mem_zpowers hsq hmem with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hsq hmem with h1 | h1
   · exfalso
     apply hx1
     calc x = b * (b * x * b) * b := by
@@ -108,9 +82,9 @@ theorem mem_iff_exists_zpowers (X : Subgroup H) :
   constructor
   · intro hX
     obtain ⟨x, hx, hx1⟩ := hΔ.root.exists_ne_one hX
-    exact ⟨x, ⟨X, hX, hx, hx1⟩, eq_zpowers_of_card_eq_two (hcard X hX) hx hx1⟩
+    exact ⟨x, ⟨X, hX, hx, hx1⟩, eq_zpowers_of_card_two (hcard X hX) hx hx1⟩
   · rintro ⟨x, ⟨Y, hY, hxY, hx1⟩, rfl⟩
-    rwa [← eq_zpowers_of_card_eq_two (hcard Y hY) hxY hx1]
+    rwa [← eq_zpowers_of_card_two (hcard Y hY) hxY hx1]
 
 theorem zpowers_mem {x : H} (hx : x ∈ rootElts Δ) : Subgroup.zpowers x ∈ Δ :=
   (mem_iff_exists_zpowers hΔ hcard _).2 ⟨x, hx, rfl⟩
@@ -129,7 +103,7 @@ omit hcard in
 theorem eq_of_zpowers_eq {x y : H} (hx : x ∈ rootElts Δ) (hy : y ∈ rootElts Δ)
     (h : Subgroup.zpowers x = Subgroup.zpowers y) : x = y := by
   have hmem : x ∈ Subgroup.zpowers y := h ▸ Subgroup.mem_zpowers x
-  exact (eq_one_or_eq_of_mem_zpowers (mul_self_of_mem hΔ hy) hmem).resolve_left
+  exact (eq_one_or_eq_of_mem_zpowers_of_mul_self (mul_self_of_mem hΔ hy) hmem).resolve_left
     (ne_one_of_mem hx)
 
 theorem rootElts_eq_isConj {x₀ : H} (hx₀ : x₀ ∈ rootElts Δ) :
@@ -143,7 +117,7 @@ theorem rootElts_eq_isConj {x₀ : H} (hx₀ : x₀ ∈ rootElts Δ) :
     have hsq : (g * x₀ * g⁻¹) * (g * x₀ * g⁻¹) = 1 := by
       simp only [mul_assoc, inv_mul_cancel_left]
       rw [← mul_assoc x₀ x₀, mul_self_of_mem hΔ hx₀, one_mul, mul_inv_cancel]
-    rcases eq_one_or_eq_of_mem_zpowers hsq hxm with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hsq hxm with h1 | h1
     · exact absurd h1 (ne_one_of_mem hx)
     · exact isConj_iff.2 ⟨g, h1.symm⟩
   · intro hx
@@ -153,7 +127,7 @@ theorem rootElts_eq_isConj {x₀ : H} (hx₀ : x₀ ∈ rootElts Δ) :
       exact hΔ.root.conjSub_mem (zpowers_mem hΔ hcard hx₀) g
     refine (mem_iff_exists_zpowers hΔ hcard _).1 hmem |>.elim fun y ⟨hy, hyeq⟩ => ?_
     have hy' : g * x₀ * g⁻¹ ∈ Subgroup.zpowers y := hyeq ▸ Subgroup.mem_zpowers _
-    rcases eq_one_or_eq_of_mem_zpowers (mul_self_of_mem hΔ hy) hy' with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self (mul_self_of_mem hΔ hy) hy' with h1 | h1
     · exfalso
       apply ne_one_of_mem hx₀
       have : x₀ = g⁻¹ * (g * x₀ * g⁻¹) * g := by group

@@ -15,7 +15,7 @@ variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 theorem exists_comm_not_mem_v1 (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h1222 : Stmt12_2_2)
     (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) :
     ∃ x ∈ L₁Of L (fsuV1 T V), ∃ v ∈ V, v * x * v⁻¹ * x⁻¹ ∉ fsuV1 T V := by
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   obtain ⟨V₂, hV2⟩ := h.exists_V2 h13322 hMod h1222
   have : IsMulCommutative ↥V := (hMod G T L V h.hyp h.fsu).1.1
   have S14 := h.set14 h1222 h1332 h1334 hV2
@@ -39,7 +39,7 @@ theorem centralizer_le_u0 (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Th
     (h1334 : A6.Stmt13_3_4) (h13314 : A6.Stmt13_3_14) {u : G} (hu : u ∈ fsuU T V)
     (hc : ∀ q ∈ pCoreOf 2 (hz T V), q * u = u * q) : u ∈ u0 T V := by
   by_contra huU0
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   have hV1U0 := fsuV1_le_u0 h hMod
   have hU0U : u0 T V ≤ fsuU T V := centralizerMod_le_left _ _ _
   have hUH : fsuU T V ≤ hz T V := by
@@ -49,9 +49,9 @@ theorem centralizer_le_u0 (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Th
   have hKH : kz T V ≤ hz T V := oTwoUpper_le _
   have hHC : hz T V ≤ Subgroup.normalizer (C : Set G) := by
     intro k hk
-    rw [← conjSub_eq_self_iff, hC, conjSub_inf, ← conjSub_centralizer,
-      conjSub_eq_self_iff.mpr (hz_le_normalizer_U h hMod hk),
-      conjSub_eq_self_iff.mpr (le_normalizer_pCoreOf 2 _ hk)]
+    rw [← ASVolI.burnsideF437_conjSub_eq_iff, hC, conjSub_inf, ← conjSub_centralizer,
+      ASVolI.burnsideF437_conjSub_eq_iff.mpr (hz_le_normalizer_U h hMod hk),
+      ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_pCoreOf 2 _ hk)]
   have hHU0 : hz T V ≤ Subgroup.normalizer (u0 T V : Set G) := hz_le_normalizer_u0 h hMod
   have huC : u ∈ C := ⟨hu, Subgroup.mem_centralizer_iff.mpr fun q hq => hc q hq⟩
   have hV1C : fsuV1 T V ≤ C := le_inf (hV1U0.trans hU0U) fun z hz =>
@@ -60,8 +60,8 @@ theorem centralizer_le_u0 (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Th
   have hsup : C ⊔ u0 T V = fsuU T V := by
     refine eq_fsuU_of_lt h hMod h63 le_sup_right (sup_le inf_le_left hU0U) ?_ fun e => ?_
     · intro k hk
-      rw [← conjSub_eq_self_iff, conjSub_sup, conjSub_eq_self_iff.mpr (hHC (hKH hk)),
-        conjSub_eq_self_iff.mpr (hHU0 (hKH hk))]
+      rw [← ASVolI.burnsideF437_conjSub_eq_iff, conjSub_sup, ASVolI.burnsideF437_conjSub_eq_iff.mpr (hHC (hKH hk)),
+        ASVolI.burnsideF437_conjSub_eq_iff.mpr (hHU0 (hKH hk))]
     · exact huU0 (e ▸ Subgroup.mem_sup_left huC)
   have hcomm : ∀ x ∈ kz T V, ∀ w ∈ fsuU T V, w * x * w⁻¹ * x⁻¹ ∈ C := by
     intro x hx w hw
@@ -84,8 +84,8 @@ theorem centralizer_le_u0 (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Th
   have hm := hcomm x (l1_le_kz h hMod hxL1) v (le_conjClosure V _ hv)
   have hCVN : L₁Of L (fsuV1 T V) ⊔ T ≤ Subgroup.normalizer ((C ⊓ V : Subgroup G) : Set G) := by
     intro l hl
-    rw [← conjSub_eq_self_iff, conjSub_inf, conjSub_eq_self_iff.mpr (hHC (hF.L₁T_le_H hl)),
-      conjSub_eq_self_iff.mpr (hF.L₁T_normalizes_Vp hl)]
+    rw [← ASVolI.burnsideF437_conjSub_eq_iff, conjSub_inf, ASVolI.burnsideF437_conjSub_eq_iff.mpr (hHC (hF.L₁T_le_H hl)),
+      ASVolI.burnsideF437_conjSub_eq_iff.mpr (hF.L₁T_normalizes_Vp hl)]
   have hCV : C ⊓ V = V := by
     rcases hF.irred (C ⊓ V) (le_inf hV1C hF.V₁_le_Vp) inf_le_right hCVN with e | e
     · have hmCV : v * x * v⁻¹ * x⁻¹ ∈ C ⊓ V := ⟨hm, hmV⟩
@@ -265,9 +265,9 @@ theorem le_normalizer_E (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm1
     exact (N.zα_le h hMod h63 hF h1222 h1332 h1334 h2).trans le_sup_left
   intro r hr
   have hrH : r ∈ hz T V := (pCoreOf_le_of_le h le_sup_right).trans hF.T_le_H hr
-  rw [← conjSub_eq_self_iff]
+  rw [← ASVolI.burnsideF437_conjSub_eq_iff]
   refine conjSub_eq_of_le ?_
-  rw [conjSub_sup, conjSub_eq_self_iff.mpr (hF.H_normalizes_V₁ hrH)]
+  rw [conjSub_sup, ASVolI.burnsideF437_conjSub_eq_iff.mpr (hF.H_normalizes_V₁ hrH)]
   refine sup_le le_sup_left ?_
   rintro _ ⟨w, hw, rfl⟩
   have h1 := comm_mem_of_R1_sup h hMod h63 hF h1222 h1332 h1334 hr (hZVU hw)

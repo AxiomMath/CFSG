@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuLocal
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.Contra
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -23,8 +29,8 @@ theorem ruConfig_of_balance (hsimple : IsSimpleGroup H) (hna : ∃ a b : H, a * 
     Config H L t where
   simple := hsimple
   nonabelian := hna
-  z_sq := sq_eq_one_of_orderOf_two ht2
-  z_ne_one := ne_one_of_orderOf_eq_two ht2
+  z_sq := mul_self_eq_one_of_orderOf_eq_two ht2
+  z_ne_one := OddStandard.Solomon75.sca_ne_one ht2
   comm := fun l hl => mem_centralizer_iff.1 htL l hl
   z_not_mem := by
     intro htL'
@@ -55,7 +61,7 @@ theorem map_derivedCentralizer_eq {L : Subgroup H} (v : ↥L) :
       (L.subtype.comp (centralizer ({v} : Set ↥L)).subtype) =
         L ⊓ centralizer ({(v : H)} : Set H) := by
     rw [← MonoidHom.range_eq_map, MonoidHom.range_comp, Subgroup.range_subtype]
-    exact map_centralizer_subtype_eq L v
+    exact map_subtype_centralizer L v
   rw [h2]
 
 variable [Finite H]
@@ -70,7 +76,7 @@ theorem ruKNormal_of_pair (hf : RuLocalFacts) {L K : Subgroup H} {u : H}
   have hu'2 : orderOf u' = 2 := by rw [Subgroup.orderOf_mk]; exact hu2
   have hF := ruFacts_of_isSporadic hL
   have hu'c : Nat.card ↥(centralizer ({u'} : Set ↥L)) = 116480 := by
-    rw [card_centralizer_subtype L u']
+    rw [card_centralizer_subgroup L u']
     exact card_centralizer_of_ruPair hL hQ'
   obtain ⟨g, hg⟩ := isConj_iff.1 (hF.isConj_B u' u₀ hu'2 hu₀2 hu'c hu₀c)
   have hgu : (g : H) * u * (g : H)⁻¹ = (u₀ : H) := congrArg Subtype.val hg
@@ -150,7 +156,7 @@ theorem le_of_perfect_of_index_le_four {N P : Subgroup H} (hn : N.Normal) (hi : 
     (hp : _root_.commutator ↥P = ⊤) : P ≤ N := by
   refine (le_commutator_of_isPerfect hp).trans ?_
   have hc : IsMulCommutative (H ⧸ N) :=
-    isMulCommutative_of_card_le_four (by rw [← Subgroup.index_eq_card]; exact hi)
+    commutative_of_card_le_four (by rw [← Subgroup.index_eq_card]; exact hi)
   rw [_root_.commutator_def, Subgroup.commutator_le]
   intro a _ b _
   have hmk : (QuotientGroup.mk' N) ⁅a, b⁆ = 1 := by

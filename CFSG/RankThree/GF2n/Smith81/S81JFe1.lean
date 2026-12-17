@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.S81JUniform
 public import CFSG.RankThree.GF2n.Smith81.S81JGSide
 public import CFSG.RankThree.GF2n.Smith81.S81BCount
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,24 +14,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
   CFSG.RankThree.GF2n.Smith81.A5Cube CFSG.RankThree.GF2n.Smith81.S81J Module
 
 section Points
-
-private theorem exists_mul_of_mem_sup {G : Type} [Group G] {Q H : Subgroup G}
-    (hH : H ≤ Subgroup.normalizer (Q : Set G)) {x : G} (hx : x ∈ Q ⊔ H) :
-    ∃ q ∈ Q, ∃ h ∈ H, q * h = x := by
-  have hconj : ∀ h ∈ H, ∀ q ∈ Q, h * q * h⁻¹ ∈ Q := fun h hh q hq =>
-    (Subgroup.mem_normalizer_iff.1 (hH hh) q).1 hq
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hx
-  · rintro x (hx | hx)
-    · exact ⟨x, hx, 1, H.one_mem, by simp⟩
-    · exact ⟨1, Q.one_mem, x, hx, by simp⟩
-  · exact ⟨1, Q.one_mem, 1, H.one_mem, by simp⟩
-  · rintro _ _ _ _ ⟨y₁, hy₁, z₁, hz₁, rfl⟩ ⟨y₂, hy₂, z₂, hz₂, rfl⟩
-    exact ⟨y₁ * (z₁ * y₂ * z₁⁻¹), Q.mul_mem hy₁ (hconj z₁ hz₁ y₂ hy₂), z₁ * z₂,
-      H.mul_mem hz₁ hz₂, by simp [mul_assoc]⟩
-  · rintro _ _ ⟨y, hy, z, hz, rfl⟩
-    refine ⟨z⁻¹ * y⁻¹ * z⁻¹⁻¹, ?_, z⁻¹, H.inv_mem hz, by simp [mul_assoc]⟩
-    exact hconj z⁻¹ (H.inv_mem hz) y⁻¹ (Q.inv_mem hy)
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
   {K : Type} [Field K] [Finite K] {γ : G → K} {M₀ : Tim79.QuadModel Q Z K γ}
@@ -121,7 +104,7 @@ theorem exists_point_data [CharP K 2] (h34 : Stroth34Statement) (hGen : StrothGe
   refine ⟨W, hW3, hline, hFix, ?_⟩
   intro u hu
   obtain ⟨s, hs, hAu⟩ := hU u hu
-  obtain ⟨q, hq, t', ht', hqt⟩ := exists_mul_of_mem_sup (Q := Q) (H := QB A' ⊓ M)
+  obtain ⟨q, hq, t', ht', hqt⟩ := sixK_mem_sup_factor (N := Q) (K := QB A' ⊓ M)
     (fun x hx => hM hx.2) hs
   have hqLg : q ∈ Lgen M (LB M Q B) := hQLg hq
   have ht'Lg : t' ∈ Lgen M (LB M Q B) := by
@@ -152,7 +135,7 @@ theorem smith24E3LUniform_of_inputs (h34 : Stroth34Statement) (hGen : StrothGenB
       have hn0 : n = 0 := by omega
       rw [hn0, pow_zero] at hn
       omega
-    exact charP_two_of_card_eq hn1 (hKcard.trans hn)
+    exact ASVolI.burnsideB49_charP_two hn1 (hKcard.trans hn)
   have := hcp
   obtain ⟨t, -, hQ21, -, hN, K', _, _, hK'card, ⟨θ⟩⟩ := id h3L
   have := hN

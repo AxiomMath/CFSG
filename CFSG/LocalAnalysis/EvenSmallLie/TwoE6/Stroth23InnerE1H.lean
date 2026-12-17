@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.Stroth23InnerAut
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,8 +18,6 @@ open scoped commutatorElement
 instance isSimpleGroup_U : IsSimpleGroup (SUh ⧸ Zh) :=
   have := isSimpleGroup_unitaryPSU
   Unitary.psiQ.isSimpleGroup
-
-theorem natCard_U : Nat.card (SUh ⧸ Zh) = 9196830720 := natCard_quot
 
 theorem natCard_N1P : Nat.card (N1.subgroupOf P1) = 2 ^ 22 := by
   rw [← natCard_N1, Nat.card_congr (Subgroup.subgroupOfEquivOfLe N1_le_P1).toEquiv]
@@ -48,7 +47,7 @@ theorem mem_N1_alpha (α : MulAut (commutator P1)) {q : commutator P1}
     have hp : IsPGroup 2 (K.map piU) := hKp.map piU
     rw [htop] at hp
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card.1 hp)
-    rw [Subgroup.card_top, natCard_U] at hk
+    rw [Subgroup.card_top, CFSG.Monster.B.TwoA.Unitary.natCard_quot] at hk
     have h2 : (9196830720 : ℕ) % 3 = 0 := by norm_num
     rw [hk] at h2
     have : 2 ^ k % 3 ≠ 0 := by
@@ -81,7 +80,7 @@ theorem alphaBarHom_bijective (α : MulAut (commutator P1)) :
   have hs : Function.Surjective (alphaBarHom α) := fun u => by
     obtain ⟨q, rfl⟩ := piU_surjective u
     exact ⟨piU (α⁻¹ q), by rw [alphaBarHom_piU, MulAut.apply_inv_self]⟩
-  have : Finite (SUh ⧸ Zh) := Nat.finite_of_card_ne_zero (by rw [natCard_U]; norm_num)
+  have : Finite (SUh ⧸ Zh) := Nat.finite_of_card_ne_zero (by rw [CFSG.Monster.B.TwoA.Unitary.natCard_quot]; norm_num)
   exact ⟨Finite.injective_iff_surjective.2 hs, hs⟩
 
 @[expose] noncomputable def alphaBar (α : MulAut (commutator P1)) : MulAut (SUh ⧸ Zh) :=
@@ -252,7 +251,7 @@ theorem exists_alphaBar_eq_conjU {α : MulAut (commutator P1)} (hx : α xPQ = xP
     rw [map_mul, conjU_coe, hv, mul_inv_cancel_left]
 
 theorem commutator_U : commutator (SUh ⧸ Zh) = ⊤ := by
-  have h := map_commutator_of_mulEquiv Unitary.psiQ.symm
+  have h := sk_map_commutator Unitary.psiQ.symm
   rw [commutator_unitaryPSU] at h
   rw [← h]
   exact Subgroup.map_top_of_surjective _ Unitary.psiQ.symm.surjective

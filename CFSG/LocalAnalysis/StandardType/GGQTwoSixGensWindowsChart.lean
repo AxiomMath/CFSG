@@ -52,7 +52,7 @@ theorem qTwoSixWin_adj_lifts (hK : Nat.card K = 4) (s : Fin 2) (i : Fin 18)
     omega
   have hmem : nativeSu hK i ∈
       coordBlockSU K 2 1 (Finset.univ.map (qTwoSixWinEmb h3)) :=
-    qTwoS34_coordBlockSU_mono hsub (qTwoSixData_native_mem hK i)
+    ggQTwoDUnitSix_coordBlockSU_mono hsub (qTwoSixData_native_mem hK i)
   rw [← qTwoSixWin_range h3] at hmem
   obtain ⟨y, hy⟩ := hmem
   have hleft : qTwoSixWin_lift hK s.castSucc i = qTwoSixWin_left (K := K) y := by

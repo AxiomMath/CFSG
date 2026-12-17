@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.BProg.B3.S3T5L3Tmpl
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3GraphOrth
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FU3Outer
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -27,7 +28,7 @@ theorem innEquiv_apply (hZ : ∀ z : K, (∀ x, z * x = x * z) → z = 1) (x : K
 theorem conjNormal_innEquiv (hZ : ∀ z : K, (∀ x, z * x = x * z) → z = 1) (α : MulAut K)
     (x : K) : MulAut.conjNormal α (innEquiv hZ x) = innEquiv hZ (α x) := by
   apply Subtype.ext
-  rw [MulAut.conjNormal_apply, innEquiv_apply, innEquiv_apply, aut_mul_conj_mul_inv]
+  rw [MulAut.conjNormal_apply, innEquiv_apply, innEquiv_apply, mul_conj_mul_inv]
 
 theorem inf_centralizer_inn_eq_bot (hZ : ∀ z : K, (∀ x, z * x = x * z) → z = 1)
     (X : Subgroup (MulAut K)) :

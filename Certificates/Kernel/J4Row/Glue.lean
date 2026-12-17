@@ -35,7 +35,6 @@ public import CFSG.Quasithin.Background.FFC4Real
 public import CFSG.Quasithin.Background.HPairBridge
 public import CFSG.Quasithin.Background.InternalSecData
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecA02Setup
 public import CFSG.Quasithin.Vol2.Ch11StatementsC
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1He
@@ -46,6 +45,7 @@ public import CFSG.Quasithin.Vol2.KGFactC31Ident
 public import CFSG.Quasithin.Vol2.KGFactC31Rad
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import Certificates.Kernel.J4Count.FixCE
+public import Certificates.Certificate7014
 
 public section
 

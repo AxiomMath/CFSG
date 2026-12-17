@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.ARS.BasicRankOne
 public import CFSG.Timmesfeld.ARS.NaturalModule
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -19,7 +20,7 @@ theorem lowerElt_inv_eq {s : K} (hs : s ≠ 0) :
     lowerElt K s⁻¹ = upperElt K s * diagElt (Units.mk0 s hs) * weylElt K * upperElt K s := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [coe_upperElt, coe_diagElt, coe_weylElt, coe_lowerElt, Matrix.mul_apply,
+    simp [CFSG.Timmesfeld.ARS.CaseH.val_upperElt, coe_diagElt, coe_weylElt, CFSG.Timmesfeld.ARS.CaseH.val_lowerElt, Matrix.mul_apply,
       Fin.sum_univ_two] <;>
     first
       | exact (mul_inv_cancel₀ hs).symm

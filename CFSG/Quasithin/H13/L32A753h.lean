@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4C8NoOff
 public import CFSG.Quasithin.Background.SmithB45U33Mid
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -132,7 +133,7 @@ theorem card_fixV_le_eight
       change ρ (c * g * c⁻¹) = MulAut.congr (ρ c) (ρ g)
       rw [congr_eq_conj, map_mul, map_mul, map_inv]
     have hfix : Nat.card (fixV (B.map ρ)) = Nat.card (fixV ((Subgroup.zpowers g).map ρ)) := by
-      rw [hmap, B1Red.fixV_map_congr',
+      rw [hmap, fixV_map_congr_equiv,
         Subgroup.card_map_of_injective (f := (ρ c).toMonoidHom) (ρ c).injective]
     rw [← hfix]
     exact hCi

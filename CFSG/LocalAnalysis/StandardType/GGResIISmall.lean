@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRCLatticeTriple
 public import CFSG.LocalAnalysis.StandardType.GGRCTransfer
 public import CFSG.LocalAnalysis.StandardType.GGRCCaseIIBasic
 import CFSG.LocalAnalysis.StandardType.GGTBFix
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,11 +22,11 @@ section Lattice
 
 variable {m : ℕ} {Q : Matrix (Fin m) (Fin m) ℤ}
 
-private theorem ggResII_dot_symm (hQ : GGLatForm Q) (v w : Fin m → ℤ) :
+public theorem ggResII_dot_symm (hQ : GGLatForm Q) (v w : Fin m → ℤ) :
     dotProduct w (Q.mulVec v) = dotProduct v (Q.mulVec w) := by
   rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hQ.1, dotProduct_comm]
 
-private theorem ggResII_dot_sq_le (hQ : GGLatForm Q) (v w : Fin m → ℤ) :
+public theorem ggResII_dot_sq_le (hQ : GGLatForm Q) (v w : Fin m → ℤ) :
     (dotProduct v (Q.mulVec w)) ^ 2 ≤ dotProduct v (Q.mulVec v) * dotProduct w (Q.mulVec w) := by
   set B := dotProduct v (Q.mulVec w)
   set Nv := dotProduct v (Q.mulVec v)
@@ -84,7 +85,7 @@ theorem ggResII_pair_of_comm (hp2 : p ≠ 2) {s t : V ≃ₗ[ZMod p] V} {hs ht :
     {αs αt : Module.Dual (ZMod p) V} (hsw : ∀ w, s w = w - αs w • hs)
     (htw : ∀ w, t w = w - αt w • ht) (h2s : αs hs = 2) (h2t : αt ht = 2) (hc : t * s = s * t) :
     αs ht * αt hs = 0 ∨ αs ht * αt hs = 4 := by
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have key : ∀ w, (αs w * αt hs) • ht = (αt w * αs ht) • hs := by
     intro w
     have h := congrArg (fun f : V ≃ₗ[ZMod p] V => f w) hc
@@ -106,36 +107,6 @@ theorem ggResII_pair_of_comm (hp2 : p ≠ 2) {s t : V ≃ₗ[ZMod p] V} {hs ht :
     · exact sub_eq_zero.mp h0
 
 end Refl
-
-private theorem ggResII_mem_ggInduced_top {G : Type} [Group G] {L Bs K : Subgroup G}
-    {ψ : MulAut ↥Bs} (h : ψ ∈ ggAutomizer L Bs ⊔ ggAutomizer K Bs) : ψ ∈ ggInduced ⊤ Bs := by
-  have hsub : ggAutomizer L Bs ⊔ ggAutomizer K Bs ≤ ggAutomizer ⊤ Bs := by
-    apply sup_le <;> apply Subgroup.closure_mono <;> rintro φ ⟨g, -, hgN, hg⟩ <;>
-      exact ⟨g, Subgroup.mem_top g, hgN, hg⟩
-  exact mem_ggAutomizer_iff.mp (hsub h)
-
-private theorem ggResII_automizer_fix {G : Type} [Group G] {Bs X : Subgroup G} {z : G}
-    (hzBs : z ∈ Bs) (hXz : X ≤ Subgroup.centralizer ({z} : Set G)) :
-    ∀ φ ∈ ggAutomizer X Bs, φ ⟨z, hzBs⟩ = ⟨z, hzBs⟩ := by
-  intro φ hφ
-  obtain ⟨g, hgX, _, hφg⟩ := mem_ggAutomizer_iff.mp hφ
-  apply Subtype.ext
-  rw [hφg]
-  have hzg : z * g = g * z :=
-    (Subgroup.mem_centralizer_iff.mp (hXz hgX)) z (Set.mem_singleton z)
-  rw [← hzg]
-  group
-
-private theorem ggResII_alpha_eq_zero {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type}
-    [AddCommGroup V] [Module (ZMod p) V] {r : V ≃ₗ[ZMod p] V} {hv w : V}
-    {αv : Module.Dual (ZMod p) V} (hr : ∀ w, r w = w - αv w • hv) (h2 : αv hv = 2)
-    (hfix : r w = w) : αv w = 0 := by
-  have hne : hv ≠ 0 := by
-    rintro rfl
-    rw [map_zero] at h2
-    exact zmod_two_ne_zero hp2 h2.symm
-  rw [hr, sub_eq_self] at hfix
-  exact (smul_eq_zero.mp hfix).resolve_right hne
 
 theorem ggResCaseIISmallInput_of_lin (hFix : GGTBFixInput) (hWA : GGTBFixNbrXInput)
     (hJr : GGForkJr) (hPump : GGForkPumpOr) (hLB : GGLBalanceInput) (hSP : GGStdSubPrimeInput)
@@ -188,7 +159,7 @@ theorem ggResCaseIISmallInput_of_lin (hFix : GGTBFixInput) (hWA : GGTBFixNbrXInp
     have hmem : φ (some i) ∈ ggAutomizer L Bs := by
       rw [hAL]; exact Subgroup.subset_closure ⟨i, rfl⟩
     have hf := ggResII_automizer_fix hxBs hLx _ hmem
-    exact ggResII_alpha_eq_zero hp2 (hφ (some i)) (hα2 (some i))
+    exact ggResI_alpha_eq_zero hp2 (hφ (some i)) (hα2 (some i))
       ((ggLin_fix_iff ι (φ (some i)) _).mp hf)
   have hspan : ∀ w : V, (∀ i : Λ, α (some i) w = 0) → w ∈ Submodule.span (ZMod p) {xv} := by
     intro w hw
@@ -251,7 +222,7 @@ theorem ggResCaseIISmallInput_of_lin (hFix : GGTBFixInput) (hWA : GGTBFixNbrXInp
       | none => exact Subgroup.subset_closure (Or.inr rfl)
       | some j => exact Subgroup.subset_closure (Or.inl ⟨j, rfl⟩)
     have hf := ggResII_automizer_fix hyBs hKy _ hmem
-    exact ggResII_alpha_eq_zero hp2 (hφ _) (hα2 _) ((ggLin_fix_iff ι _ _).mp hf)
+    exact ggResI_alpha_eq_zero hp2 (hφ _) (hα2 _) ((ggLin_fix_iff ι _ _).mp hf)
   have hyx : yv ∉ Submodule.span (ZMod p) {xv} := by
     intro hy
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hy
@@ -294,7 +265,7 @@ theorem ggResCaseIISmallInput_of_lin (hFix : GGTBFixInput) (hWA : GGTBFixNbrXInp
     exfalso
     rw [← hAV] at ht
     obtain ⟨ψ, hψA, rfl⟩ := Subgroup.mem_map.mp ht
-    exact hH.2.2.2.1 ψ (ggResII_mem_ggInduced_top hψA) (ggRC_isTransvection_of_lin ι ψ htv)
+    exact hH.2.2.2.1 ψ (ggResI_mem_ggInduced_top hψA) (ggRC_isTransvection_of_lin ι ψ htv)
   ·
     exfalso
     rw [← hAV, hA'] at hψ

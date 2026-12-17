@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GammaProof.Orders
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GammaProof.OddA8
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,7 +15,7 @@ variable {G : Type} [Group G] [Finite G] {a z : G}
 theorem gamma_inv_fiveA (H : GammaHyps a z) {y t : G} (hy : y ∈ orb5A a a)
     (ht : t ∈ orb2A a y) : ∃ s : G, orderOf s = 2 ∧ s ∈ Gxyz a y t := by
   have hyA : IsConj a y := hy.1.1
-  have ht' : t ∈ orb2A y y := (gamma_orb2A_eq hyA y).symm ▸ ht
+  have ht' : t ∈ orb2A y y := (AutGamma.orb2A_rep hyA y).symm ▸ ht
   have hXZ : Gxy a y ≤ Gx y := by
     rw [Gxy_eq_inf]
     exact inf_le_right

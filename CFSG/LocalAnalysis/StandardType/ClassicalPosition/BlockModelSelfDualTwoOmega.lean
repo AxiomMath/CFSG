@@ -14,6 +14,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.GeneralizedFittingProduct
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -37,36 +39,6 @@ private abbrev bmst_memH (f : ℕ) {N : Type} [Fintype N] [DecidableEq N]
   ∀ A : GL N (GaloisField 2 f), A ∈ H ↔
     Matrix.transpose (A : Matrix N N (GaloisField 2 f)) * bmst_gram f Q *
       (A : Matrix N N (GaloisField 2 f)) = bmst_gram f Q
-
-private lemma bmst_adjoin_comm {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {S : Set (GL ι F)} (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') :
-    ∀ a ∈ Algebra.adjoin F (Units.val '' S), ∀ b ∈ Algebra.adjoin F (Units.val '' S),
-      Commute a b := by
-  intro a ha b hb
-  have hgen : (Units.val '' S : Set (Matrix ι ι F)) ⊆
-      (Subalgebra.centralizer F (Units.val '' S) : Set (Matrix ι ι F)) := by
-    rintro x ⟨s, hs, rfl⟩
-    refine (Subalgebra.mem_centralizer_iff F).mpr ?_
-    intro y hy
-    rcases hy with ⟨s', hs', rfl⟩
-    have h := congrArg (fun u : GL ι F => (u : Matrix ι ι F)) (hS s' hs' s hs).eq
-    simpa [Units.val_mul] using h
-  have hA : Algebra.adjoin F (Units.val '' S) ≤ Subalgebra.centralizer F (Units.val '' S) :=
-    Algebra.adjoin_le hgen
-  have ha' : a ∈ Subalgebra.centralizer F (Units.val '' S) := hA ha
-  have hgen2 : (Units.val '' S : Set (Matrix ι ι F)) ⊆
-      (Subalgebra.centralizer F ({a} : Set (Matrix ι ι F)) : Set (Matrix ι ι F)) := by
-    rintro x ⟨s, hs, rfl⟩
-    refine (Subalgebra.mem_centralizer_iff F).mpr ?_
-    intro y hy
-    rw [Set.mem_singleton_iff] at hy
-    subst hy
-    have h := (Subalgebra.mem_centralizer_iff F).mp ha' (s : Matrix ι ι F) ⟨s, hs, rfl⟩
-    exact h.symm
-  have hA2 : Algebra.adjoin F (Units.val '' S) ≤
-      Subalgebra.centralizer F ({a} : Set (Matrix ι ι F)) := Algebra.adjoin_le hgen2
-  have hb' : b ∈ Subalgebra.centralizer F ({a} : Set (Matrix ι ι F)) := hA2 hb
-  exact (Subalgebra.mem_centralizer_iff F).mp hb' a (Set.mem_singleton a)
 
 private lemma bmst_toBilin_eq (f : ℕ) {N : Type} [Fintype N] [DecidableEq N]
     (Q : QuadraticForm (GaloisField 2 f) (N → GaloisField 2 f)) :
@@ -322,7 +294,7 @@ private lemma bmst_quad_preserved (f : ℕ) {N : Type} [Fintype N] [DecidableEq 
       exact CFSG.GroupTheory.odd_orderOf_mul_of_commute (hΓcomm x hx y hy) ihx ihy
     · intro x hx ihx; rwa [orderOf_inv]
   have hoddΓ : Odd (Nat.card ↥Γ) :=
-    CFSG.ComponentClassification.GrSLit.odd_card_of_forall_odd_orderOf hoddΓel
+    GH74.Generic.S45.odd_card_of_forall_odd_orderOf hoddΓel
   have hodd_nsmul : ∀ n : ℕ, Odd n → ∀ a : GaloisField 2 f, n • a = a := by
     intro n hn a
     obtain ⟨k, hk⟩ := hn
@@ -367,7 +339,7 @@ private lemma bmst_quad_preserved (f : ℕ) {N : Type} [Fintype N] [DecidableEq 
     intro g hg
     refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hg
     · intro s hs
-      exact bmst_adjoin_comm hS (s : Matrix N N (GaloisField 2 f))
+      exact adjoin_comm hS (s : Matrix N N (GaloisField 2 f))
         (Algebra.subset_adjoin ⟨s, hs, rfl⟩) e he.1
     · exact Commute.one_left e
     · intro x y hx hy ihx ihy; exact ihx.mul_left ihy
@@ -604,7 +576,7 @@ private lemma bmst_component_transport (f : ℕ) {N : Type} [Fintype N] [Decidab
         glBlockCentralizer (Spin.spinMatrix Q) S e⁆) :
     IsComponentOf (J'.map (bmst_spToSp f Q H hH))
       ⁅glBlockCentralizer H.subtype S e, glBlockCentralizer H.subtype S e⁆ := by
-  have h := isComponentOf_map_of_injective (bmst_spToSp f Q H hH)
+  have h := E6ThreeModel.isComponentOf_map_of_injective (bmst_spToSp f Q H hH)
     (bmst_spToSp_injective f Q H hH hinj) hJe
   rw [Subgroup.map_commutator, bmst_blockCentralizer_map_eq f Q hnd hΩ H hH S hSU hS hodd
     he hadj hdeg₁ hdeg₂] at h

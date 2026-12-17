@@ -27,12 +27,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.StandardType.F4Model
 
-private theorem ggF4Orig_sup_le_join {G : Type} [Group G] {Bs L : Subgroup G}
-    {𝒦 : Finset (Subgroup G)} {K : Subgroup G} (hK : K ∈ 𝒦) :
-    ggAutomizer L Bs ⊔ ggAutomizer K Bs ≤ ggAutomizerJoin L Bs 𝒦 := by
-  rw [ggAutomizerJoin]
-  exact sup_le le_sup_left (le_sup_of_le_right (le_iSup₂_of_le K hK le_rfl))
-
 private theorem ggF4Orig_mem_zpowers_of_fix {G : Type} [Group G] [Finite G] {p : ℕ}
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
     (hTBF : GGTBFixInput) (hR : GGSecFiveRestHyp p B Bs x L D J)
@@ -67,7 +61,7 @@ theorem ggSecFiveF4OriginalTypesInput_holds
   obtain ⟨K, hK⟩ := hCard
   obtain ⟨y, hN⟩ := hR.2.2.2.1.2 K hK
   have hle2 : ggAutomizer L Bs ⊔ ggAutomizer K Bs ≤ ggAutomizerJoin L Bs 𝒦 :=
-    ggF4Orig_sup_le_join hK
+    automizer_sup_le_automizerJoin hK
   have hfixA : ∀ b : ↥Bs, (∀ ψ ∈ ggAutomizerJoin L Bs 𝒦, ψ b = b) → b = 1 := fun b hb =>
     GGSecFiveRestHyp.eq_one_of_fix_pair hTBF hWI hR.1 hR.2.1 hN b (fun φ hφ => hb φ (hle2 hφ))
   have hcard4 : Nat.card ↥Bs ≤ p ^ 4 := by

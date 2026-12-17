@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec18.Item18ResProofAlt1C
 public import CFSG.RankThree.PartTwo.Sec18.Item183OneProofRem
 public import CFSG.RankThree.PartTwo.Sec18.Item183OneProofRemRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 
 public section
 
@@ -54,7 +57,7 @@ theorem rem187Q_of_alt1C
   have hcpow : c ^ 3 = 1 := hA.1.2 c hcA
   have hAC : A ≤ C := fun a ha => Subgroup.mem_centralizer_singleton_iff.mpr
     (congrArg Subtype.val (hA.1.1.is_comm.comm ⟨a, ha⟩ ⟨c, hcA⟩))
-  have hCZ : C ≤ Subgroup.normalizer (Z : Set G) := centralizer_le_normalizer_zpowers c
+  have hCZ : C ≤ Subgroup.normalizer (Z : Set G) := ggCentralizer_le_normalizer_zpowers c
   obtain ⟨s, ⟨hsS, hsA, hgf, hsH, X, hXn, hX, hXt, -⟩, -, -⟩ := h1812 G A M h H hH
   have hout : Sec4.InducesOuterTheta s L := hgf.inducesOuterTheta _ (by decide)
   obtain ⟨Hc, hHcH, hHcC, hHcres⟩ :=
@@ -96,14 +99,14 @@ theorem rem187Q_of_alt1C
   have hABZ : A = B ⊔ Z := by
     have hle : B ⊔ Z ≤ A := sup_le hBA (Subgroup.zpowers_le.mpr hcA)
     refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
-    have h1 := Sec6.card_sup_mul_card_inf (X := B) (N := Z) (hBC.trans hCZ)
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := B) (N := Z) (hBC.trans hCZ)
     rw [hBZ, Subgroup.card_bot, mul_one, hB9, Nat.card_zpowers, hc3] at h1
     rw [h1, hA.2]
   set Q := CFSG.Open.pCoreOf 2 C with hQdef
   have hQ2 : IsPGroup 2 Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 C
   set XQ := Subgroup.normalizer (Q : Set G) with hXQdef
   have hXQ2 : CFSG.Assembly.IsTwoLocal XQ := ⟨Q, hQ, hQ2, rfl⟩
-  have hXQtop : XQ ≠ ⊤ := normalizer_ne_top_of_isPGroup_two h.nonabelian hQ2 hQ
+  have hXQtop : XQ ≠ ⊤ := SeitzReduction.RankOne.normalizer_ne_top_of_isPGroup_two h.nonabelian hQ2 hQ
   have hCXQ : C ≤ XQ := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 C
   have hXQO : CFSG.Open.pCoreOf 2 XQ ≠ ⊥ := by
     have hle : Q ≤ CFSG.Open.pCoreOf 2 XQ :=
@@ -129,7 +132,7 @@ theorem rem187Q_of_alt1C
     mem_normalizer_of_eq_sup hKQ hKQeq hx hxL
   have hHcLc : Hc ≤ Subgroup.normalizer (Lc : Set G) := by
     rw [← hHcres]
-    exact le_normalizer_inSubgroup_perfectResidual Hc
+    exact Sec6.le_normalizer_residual Hc
   have hAHc : A ≤ Hc := le_of_mem_scriptH₀ (mem_scriptH_iff_mem_scriptH₀.mp hHcH).1
   have hAKQ : A ≤ Subgroup.normalizer (KQ : Set G) := fun a ha =>
     hNLc a (hCXQ (hAC ha)) (hHcLc (hAHc ha))
@@ -220,7 +223,7 @@ theorem rem187Q_of_alt1C
   have hR1 : R ≠ ⊥ := fun hb =>
     hKQO (le_bot_iff.mp (hb ▸ hKQOHQ.trans (hO2R HQ hHQ𝓕)))
   have hMtop : M ≠ ⊤ :=
-    ne_top_of_pCoreOf_ne_bot h.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal h.mem_scriptM.1)
+    QuasithinUnique.ne_top_of_pCoreOf_ne_bot_of_simple h.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal h.mem_scriptM.1)
   have hNRtop : Subgroup.normalizer (R : Set G) ≠ ⊤ := by
     intro htop
     have hRn : R.Normal := Subgroup.normalizer_eq_top_iff.mp htop
@@ -271,9 +274,9 @@ theorem rem187Q_of_alt1C
   have hKQL₁ : KQ ≤ L₁ := le_inSubgroup_perfectResidual hKQp hKQH₁
   have hcmem₁ : c ∈ sectionCentralizer A L₁ (CFSG.Open.pCoreOf 2 L₁) := by
     have hKQO₁ : CFSG.Open.pCoreOf 2 KQ ≤ CFSG.Open.pCoreOf 2 L₁ :=
-      pCoreOf_le_pCoreOf_of_eq_sup hKQL₁ (hres𝓕 H₁ hH₁𝓕)
+      Sec15.Proof155w.pCoreOf_le_pCoreOf_of_eq_sup hKQL₁ (hres𝓕 H₁ hH₁𝓕)
     exact mem_sectionCentralizer_of_eq_sup hcA hKQL₁ (hres𝓕 H₁ hH₁𝓕)
-      (le_normalizer_inSubgroup_perfectResidual H₁ (hAH₁ hcA))
+      (Sec6.le_normalizer_residual H₁ (hAH₁ hcA))
       fun y hy => hKQO₁ (hcSKQ.2 y hy)
   obtain ⟨K₁, hK₁, hK₁eq⟩ := hAlt G A M h H₁ hH₁ _ hH₁R hNRtop c hcA hc1
     (fun x hx => hNZR (hCZ hx)) hcmem₁
@@ -294,7 +297,7 @@ theorem rem187Q_of_alt1C
     by_contra hne
     have hL₁g := map_conj_mem_oTwoComponentsIn hL₁Y hgR
     have hKQg : KQ ≤ L₁.map (MulAut.conj g).toMonoidHom := by
-      rw [← map_conj_eq_of_mem_normalizer (hNZKQ hg)]
+      rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hNZKQ hg)]
       exact Subgroup.map_mono hKQL₁
     have hcomm : ⁅KQ, KQ⁆ ≤ CFSG.Open.pCoreOf 2 (Subgroup.normalizer (R : Set G)) := by
       rw [Subgroup.commutator_le]
@@ -317,10 +320,10 @@ theorem rem187Q_of_alt1C
   have hcent : sectionCentralizer A L₁ (CFSG.Open.pCoreOf 2 L₁) = (Z : Set G) := by
     obtain ⟨-, c₁, hc₁3, hc₁⟩ := h1841 G A M h H₁ hH₁
     have hKQO₁ : CFSG.Open.pCoreOf 2 KQ ≤ CFSG.Open.pCoreOf 2 L₁ :=
-      pCoreOf_le_pCoreOf_of_eq_sup hKQL₁ hL₁eq
+      Sec15.Proof155w.pCoreOf_le_pCoreOf_of_eq_sup hKQL₁ hL₁eq
     have hcmem : c ∈ sectionCentralizer A L₁ (CFSG.Open.pCoreOf 2 L₁) :=
       mem_sectionCentralizer_of_eq_sup hcA hKQL₁ hL₁eq
-        (le_normalizer_inSubgroup_perfectResidual H₁ (hAH₁ hcA))
+        (Sec6.le_normalizer_residual H₁ (hAH₁ hcA))
         fun y hy => hKQO₁ (hcSKQ.2 y hy)
     exact coe_zpowers_eq_of_mem hc₁ hc₁3 hcmem hc1
   exact ⟨H₁, c, ⟨h, hH₁, hcent⟩, hH₁max, hO2H₁, fun _ => hNZL₁⟩

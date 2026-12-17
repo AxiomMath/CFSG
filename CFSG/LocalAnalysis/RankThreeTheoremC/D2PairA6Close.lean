@@ -56,14 +56,14 @@ theorem false_of_oneImage_list3 (hLie : PairOneImageLieTR3 G) (hIrr : KFactBlock
     rw [hctx.setting.rank] at h1
     exact h1
   have hSolv : BlockPLThreeSolv M (pCoreOf 2 H) L :=
-    blockPLThreeSolv_of_perfectThreePrime hpr hctx.perf hL
+    AGLPair.blockPLThreeSolv_of_perfectThreePrime hpr hctx.perf hL
   set S := pCoreOf 2 H with hS
   set mk := QuotientGroup.mk' (CFSG.pCore 2 ↥M) with hmk
   set Lb := barM M L with hLb
   set PL := barM M (Subgroup.normalizer (S : Set G) ⊓ L) with hPL
   have hRM : R ≤ M := hpr.le_M
   set Eb := barM M R with hEb
-  have hEbel : IsElemAbelian 3 Eb := CFSG.AGLEmbeddingD2.isElemAbelian_barM hRel
+  have hEbel : IsElemAbelian 3 Eb := AGLEmbedding.isElemAbelian_barM_of_isElemAbelian hRel
   have hEb9 : Nat.card Eb = 9 := (card_barM_of_isPGroup_three hpr.isPGroup_R hRM).trans hR9
   have hnS : ∀ n ∈ H ⊓ M, n ∈ Subgroup.normalizer (S : Set G) := fun n hn => by
     rw [hpr.normalizer_twoCore_H]

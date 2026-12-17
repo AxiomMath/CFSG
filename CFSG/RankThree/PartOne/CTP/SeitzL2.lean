@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.CTP.SeitzField
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.FieldLinearTwo
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsSqClass
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsTransport
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -159,7 +160,7 @@ section Data
 variable {F : Type} [Field F] [Finite F]
 
 
-private theorem fieldAutData_psl2_of_ne_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
+public theorem fieldAutData_psl2_of_ne_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hmax : ∀ τ : F ≃+* F, orderOf τ = p →
       IsCoatom (signalizerFixedSubgroup (psl2FieldAut F τ)) ∨
         ¬ p ∣ Nat.card (signalizerFixedSubgroup (psl2FieldAut F τ))) :

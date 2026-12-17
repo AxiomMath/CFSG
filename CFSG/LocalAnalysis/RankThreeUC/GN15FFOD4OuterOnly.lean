@@ -194,15 +194,6 @@ end Sylow
 section D4
 
 
-private theorem nonempty_adjointGroup_equiv {K : Type} [Field K] [Finite K] [CharP K 2] :
-    Nonempty (adjointGroup .D4 K ≃* orthElementaryGroup (quadPlus 4 K)) := by
-  obtain ⟨Φ, -⟩ := CFSG.StandardType.TriBridge.d4_adjoint_equiv_om8 (K := K)
-  exact ⟨Φ.trans ((CFSG.ComponentClassification.CatalogueBOrthogonalPointReindexCovariance.statedDerivedReindexEquiv
-    (CFSG.ComponentClassification.CatalogueBOrthogonalPointData.plusIndexEquiv 4) (quadPlus 4 K)
-    (coe_quadPlus 4 K)).symm.trans
-    (CFSG.ComponentClassification.CatalogueBOrthogonalPointPlusBorel.plusDerivedEquiv 4 K
-      (by norm_num)))⟩
-
 private theorem not_forall_conjAut_eq_of_not_mem {K : Type} [Field K] [Finite K] [CharP K 2]
     {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v * v = 1) {L : Subgroup (MulAut V)}
     (θ : L ≃* orthElementaryGroup (quadPlus 4 K)) (hirr : X1.IsIrrOn L) {x : MulAut V}

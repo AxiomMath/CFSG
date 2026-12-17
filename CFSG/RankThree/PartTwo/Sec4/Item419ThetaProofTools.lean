@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowAmbient
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeCentralizer
 public import CFSG.LieType.Simplicity.ReeLargeModel
 import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -195,9 +196,9 @@ theorem map_inf_centralizer_eq (hAp : IsPGroup 3 A) (hAL : A ≤ Subgroup.normal
       Subgroup.centralizer ({piX L A a'} : Set (QuotX L A)) := by
     have h := centralizer_map_eq_of_pGroup_prime_complement_kernel 3 Nat.prime_three (piX L A)
       (QuotientGroup.mk'_surjective _) hker _ hpg
-    rwa [← CFSG.RankThree.GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers,
+    rwa [← centralizer_singleton_eq_centralizer_zpowers,
       MonoidHom.map_zpowers,
-      ← CFSG.RankThree.GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers] at h
+      ← centralizer_singleton_eq_centralizer_zpowers] at h
   have hθ := theta_le_subgroupOf hAp hAL
   apply le_antisymm
   · rintro _ ⟨m, hm, rfl⟩

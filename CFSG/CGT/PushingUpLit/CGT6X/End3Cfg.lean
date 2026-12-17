@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.CGT6.EmbEndCfg
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.MinimalMod
 public import CFSG.CGT.PushingUpLit.CGT6X.End3Mod
 public import CFSG.CGT.PushingUpLit.CGT6X.K7aBridge
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -52,22 +53,6 @@ theorem conjOn_fixes (L : Subgroup M) (t : M) (ht : t ∈ Subgroup.normalizer (L
 end Conj
 
 section Perfect
-
-theorem aut_eq_one_of_central {Q : Type*} [Group Q] [Group.IsPerfect Q] (σ : MulAut Q)
-    (h : ∀ x, σ x * x⁻¹ ∈ Subgroup.center Q) : σ = 1 := by
-  have key := mult_trivial_of_perfect (Γ := Q) (M := ↥(Subgroup.center Q))
-    (fun x => ⟨σ x * x⁻¹, h x⟩) (fun g k => by
-      apply Subtype.ext
-      show σ (g * k) * (g * k)⁻¹ = (σ g * g⁻¹) * (σ k * k⁻¹)
-      have hc : (σ k * k⁻¹) * g⁻¹ = g⁻¹ * (σ k * k⁻¹) := (Subgroup.mem_center_iff.mp (h k) g⁻¹).symm
-      calc σ (g * k) * (g * k)⁻¹ = σ g * ((σ k * k⁻¹) * g⁻¹) := by
-            simp only [map_mul, mul_inv_rev]; group
-        _ = σ g * (g⁻¹ * (σ k * k⁻¹)) := by rw [hc]
-        _ = (σ g * g⁻¹) * (σ k * k⁻¹) := by group)
-  ext x
-  have := congrArg Subtype.val (key x)
-  have h1 : σ x * x⁻¹ = 1 := this
-  simpa using mul_inv_eq_one.mp h1
 
 theorem centralizes_of_central_conj {M : Type*} [Group M] {L : Subgroup M} [Group.IsPerfect ↥L]
     {s : M} (hs : s ∈ Subgroup.normalizer (L : Set M))

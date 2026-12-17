@@ -7,6 +7,8 @@ import CFSG.GH74.Generic.BProg.B2.T1Comp
 import CFSG.GH74.Generic.BProg.B2.T1Basic
 public import CFSG.GH74.GLS.TwoThin.Basic
 public import CFSG.GH74.Generic.BProg.B2.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.GH74.Generic.BProg.Stage2Defs
 
 public section
 
@@ -33,7 +35,7 @@ theorem barIn_nonabelian_of_simple (hs : Stage2Setup G x K A M P Q) (hKM : K ≤
   have hsolvK : Group.IsSolvable ↥K :=
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hKM)
       (Subgroup.inclusion_injective hKM)
-  exact GHTrichotomy.not_isSolvable_of_isQuasisimple (TwoThin.isQuasisimple_hat hK) inferInstance
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable (TwoThin.isQuasisimple_hat hK) inferInstance
 
 theorem faithful_of_simple (hF : barIn M H = generalizedFitting (Mbar M))
     (hsimple : IsSimpleGroup ↥(barIn M H)) (hnonab : ∃ a b : ↥(barIn M H), a * b ≠ b * a) :
@@ -48,7 +50,7 @@ theorem faithful_of_simple (hF : barIn M H = generalizedFitting (Mbar M))
     rw [Subgroup.mem_center_iff]
     intro g
     exact Subtype.ext (hn g g.2).symm
-  rw [GHTrichotomy.center_eq_bot_of_simple_nonab hsimple hnonab, Subgroup.mem_bot] at hcen
+  rw [center_eq_bot_of_simple' hsimple hnonab, Subgroup.mem_bot] at hcen
   exact congrArg Subtype.val hcen
 
 theorem shapeInCent_of_simple (hB : B_B2_g4) (hs : Stage2Setup G x K A M P Q)

@@ -29,7 +29,7 @@ theorem coe_actC_apply {C : CoverSetup n K} {α : MulAut K} {σ : Perm (Fin n)}
       C.ρ (x : K) * (c : Perm (Fin n)) * (C.ρ (x : K))⁻¹ := rfl
 
 theorem alt_le_range_actC {C : CoverSetup n K} {α : MulAut K} {σ : Perm (Fin n)}
-    (h : C.Induces α σ) (hσ : σ * σ = 1) {k : ℕ} (hk : σ.support.card = 2 * k) :
+    (h : C.Induces α σ) (hσ : σ * σ = 1) {k : ℕ} (hk : σ.supportFinset.card = 2 * k) :
     alternatingGroup σ.cycleFactorsFinset ≤ (actC h).range := by
   classical
   let S : Set (Perm (Fin n)) := {g | g * σ = σ * g ∧ Odd (orderOf g)}
@@ -92,12 +92,12 @@ theorem alt_le_range_actC {C : CoverSetup n K} {α : MulAut K} {σ : Perm (Fin n
   rw [this, pow_succ, pow_mul, h3, one_pow, one_mul]
 
 theorem exists_act_alt (hn : 8 ≤ n) (C : CoverSetup n K) {α : MulAut K} {σ : Perm (Fin n)}
-    (h : C.Induces α σ) (hσ : σ * σ = 1) {k : ℕ} (hk : σ.support.card = 2 * k) (hk5 : 5 ≤ k) :
+    (h : C.Induces α σ) (hσ : σ * σ = 1) {k : ℕ} (hk : σ.supportFinset.card = 2 * k) (hk5 : 5 ≤ k) :
     ∃ (Cyc : Type) (_ : Fintype Cyc) (_ : DecidableEq Cyc)
       (π : ↥(Subgroup.closure {x | x ∈ fixSub α ∧ x * x = 1}) →* Perm Cyc),
       Fintype.card Cyc = k ∧ alternatingGroup Cyc ≤ π.range := by
   have hkn : 2 * k ≤ n := by
-    have := Finset.card_le_univ σ.support
+    have := Finset.card_le_univ σ.supportFinset
     simpa [hk] using this
   obtain ⟨g, hg⟩ := exists_conj_stdInv (h := hkn) hσ hk
   set C' : CoverSetup n K := C.conjPerm g with hC'
@@ -106,7 +106,7 @@ theorem exists_act_alt (hn : 8 ≤ n) (C : CoverSetup n K) {α : MulAut K} {σ :
     rwa [hg] at this
   set σ' : Perm (Fin n) := stdInv n k hkn with hσ'
   have hσ'2 : σ' * σ' = 1 := stdInv_mul_self
-  have hk' : σ'.support.card = 2 * k := card_support_stdInv
+  have hk' : σ'.supportFinset.card = 2 * k := card_support_stdInv
   set J₁ : Subgroup K := Subgroup.closure {x | x ∈ fixSub α ∧ x * x = 1} with hJ₁
   have hJ₁fix : J₁ ≤ fixSub α := (Subgroup.closure_le _).2 fun x hx => hx.1
   refine ⟨↥σ'.cycleFactorsFinset, inferInstance, inferInstance,
@@ -173,7 +173,7 @@ theorem exists_act_alt (hn : 8 ≤ n) (C : CoverSetup n K) {α : MulAut K} {σ :
   have hc' : swap a b ∈ σ'.cycleFactorsFinset := by
     rw [Equiv.Perm.mem_cycleFactorsFinset_iff]
     refine ⟨isCycle_swap hab, fun y hy => ?_⟩
-    rw [Equiv.Perm.support_swap hab] at hy
+    rw [Equiv.Perm.supportFinset_swap hab] at hy
     simp only [Finset.mem_insert, Finset.mem_singleton] at hy
     rcases hy with rfl | rfl
     · rw [swap_apply_left]

@@ -3,6 +3,15 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec2Lem4212C
 public import CFSG.Quasithin.EmptyFaithful.SBc11List
 public import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -19,40 +28,12 @@ section Orders
 
 variable {X : Type} [Group X]
 
-theorem card_of_isE2 {k : ℕ} (h : IsE2 k X) : Nat.card X = 2 ^ k := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv]
-  simp [Nat.card_eq_fintype_card]
-
-theorem card_of_isZ4Cubed (h : IsZ4Cubed X) : Nat.card X = 64 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv]
-  simp [Nat.card_eq_fintype_card]
-
-theorem card_of_isSpecial2Group {a b : ℕ} (h : IsSpecial2Group a b X) :
-    Nat.card X = 2 ^ (a + b) := by
-  obtain ⟨h1, -, h2⟩ := h
-  have h3 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center X)
-  rw [h3, h1, card_of_isE2 h2, pow_add, mul_comm]
-
-theorem card_of_isAlt {n : ℕ} (h : IsAlt n X) :
-    Nat.card X = Nat.card (alternatingGroup (Fin n)) := by
-  obtain ⟨e⟩ := h
-  exact Nat.card_congr e.toEquiv
-
-theorem card_of_isHat_alt6 (h : IsHat X (alternatingGroup (Fin 6))) : Nat.card X = 1080 := by
-  obtain ⟨-, h3, ⟨e⟩⟩ := h
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center X)
-  rw [h1, h3, Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
-    Fintype.card_fin]
-  decide
-
 theorem card_of_isPSL_two_two {n : ℕ} (h : IsPSL 2 2 n X) :
     Nat.card X = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
   have hf : 1 ≤ n := h.1.2.1
   have h1 := (CFSG.Timmesfeld.card_statedClassicalModel_two h).1 rfl
   have hodd : Odd (2 ^ n - 1) := by
-    simpa using CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one hf (n := 1) le_rfl
+    simpa using odd_pow_sub_one_two_pow hf (j := 1) le_rfl
   have hgcd : Nat.gcd 2 (2 ^ n - 1) = 1 := Nat.coprime_two_left.mpr hodd
   rw [h1]
   unfold CFSG.Open.ordA
@@ -62,17 +43,7 @@ theorem card_of_isPSL_two {n : ℕ} (h : IsPSL n 2 1 X) :
     Nat.card X = CFSG.Open.ordA (n - 1) (2 ^ 1) :=
   (CFSG.Timmesfeld.card_statedClassicalModel_two h).1 rfl
 
-theorem card_of_isExt {PN PQ : ∀ (V : Type) [Group V], Prop} (h : IsExt X PN PQ) :
-    ∃ (N : Subgroup X) (_ : N.Normal), PN ↥N ∧ PQ (X ⧸ N) ∧
-      Nat.card X = Nat.card (X ⧸ N) * Nat.card N := by
-  obtain ⟨N, hN, hPN, hPQ⟩ := h
-  exact ⟨N, hN, hPN, hPQ, Subgroup.card_eq_card_quotient_mul_card_subgroup N⟩
-
 end Orders
-
-theorem card_statedSL_three_two :
-    Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2)) = 168 :=
-  CFSG.Open.StatedAPI.card_statedSL_three_zmod_two
 
 theorem card_of_isLnBlock_three {L : Subgroup G} (h : IsLnBlock L 3) :
     (∃ a : ℕ, Nat.card L = 2 ^ a * 168) ∧ Nat.card (ModO2 L) = 168 := by
@@ -81,7 +52,7 @@ theorem card_of_isLnBlock_three {L : Subgroup G} (h : IsLnBlock L 3) :
   have hq : Nat.card (ModO2 L) = 168 := by
     have e := (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective α hα)
-    rw [Nat.card_congr e.toEquiv, card_statedSL_three_two]
+    rw [Nat.card_congr e.toEquiv, StatedAPI.card_statedSL_three_zmod_two]
   refine ⟨?_, hq⟩
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp (CFSG.pCore_isPGroup (p := 2) (G := ↥L))
   refine ⟨a, ?_⟩
@@ -113,15 +84,7 @@ theorem not_charTwo_of_quasisimple {K : Subgroup G} (hK : K ≠ ⊥) (hKp : ⁅K
       rintro _ ⟨x, hx, rfl⟩
       have h1 := Subgroup.mem_center_iff.mp (hcen hx) ⟨k, hk⟩
       exact (congrArg Subtype.val h1).symm
-  exact hK (eq_bot_of_commutator_eq_self_of_isPGroup_two hKp ((pCoreOf_isPGroup 2 K).to_le hKO))
-
-theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
-theorem card_alt7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
+  exact hK (eq_bot_of_perfect_two hKp ((pCoreOf_isPGroup 2 K).to_le hKO))
 
 theorem twentyThree_dvd_card_M23 : 23 ∣ Nat.card ↥NativeSporadic.M23 := by
   have : Fact (Nat.Prime 23) := ⟨by norm_num⟩
@@ -211,11 +174,11 @@ theorem case10_of_c31 {H R M L V K : Subgroup G}
   ·
     exfalso
     obtain ⟨hM23, hext | hext | -⟩ := h4
-    · obtain ⟨N, _, hN, hQ, hc⟩ := card_of_isExt hext
-      rw [card_of_isE2 hN, card_of_isPSL_two_two hQ] at hc
+    · obtain ⟨N, _, hN, hQ, hc⟩ := Insp82.exists_card_of_isExt hext
+      rw [L4314Row.card_isE2 hN, card_of_isPSL_two_two hQ] at hc
       exact h5 hL' (by rw [hc]; norm_num)
-    · obtain ⟨N, _, hN, hQ, hc⟩ := card_of_isExt hext
-      rw [card_of_isE2 hN, card_of_isAlt hQ, card_alt7] at hc
+    · obtain ⟨N, _, hN, hQ, hc⟩ := Insp82.exists_card_of_isExt hext
+      rw [L4314Row.card_isE2 hN, A6.L13825.card_of_isAlt hQ, card_alt7] at hc
       exact h5 hL' (by rw [hc]; norm_num)
     · obtain ⟨e⟩ := hM23
       have hc : Nat.card ↥K = Nat.card ↥NativeSporadic.M23 := Nat.card_congr e.toEquiv
@@ -225,51 +188,51 @@ theorem case10_of_c31 {H R M L V K : Subgroup G}
   ·
     exfalso
     obtain ⟨-, hext | hext | hext⟩ := h5'
-    · obtain ⟨N, _, hN, hQ, hc⟩ := card_of_isExt hext
-      rw [card_of_isE2 hN, card_of_isHat_alt6 hQ] at hc
+    · obtain ⟨N, _, hN, hQ, hc⟩ := Insp82.exists_card_of_isExt hext
+      rw [L4314Row.card_isE2 hN, card_hat_six hQ] at hc
       exact h5 hL' (by rw [hc]; norm_num)
-    · obtain ⟨N, _, hN, hQ, hc⟩ := card_of_isExt hext
-      rw [card_of_isE2 hN, card_of_isPSL_two hQ] at hc
+    · obtain ⟨N, _, hN, hQ, hc⟩ := Insp82.exists_card_of_isExt hext
+      rw [L4314Row.card_isE2 hN, card_of_isPSL_two hQ] at hc
       exact h5 hL' (by rw [hc]; decide)
-    · obtain ⟨N, _, hN, hQ, hc⟩ := card_of_isExt hext
-      rw [card_of_isE2 hN, card_of_isPSL_two hQ] at hc
+    · obtain ⟨N, _, hN, hQ, hc⟩ := Insp82.exists_card_of_isExt hext
+      rw [L4314Row.card_isE2 hN, card_of_isPSL_two hQ] at hc
       exact h256 hL' (by rw [hc]; decide)
   ·
     exfalso
     obtain ⟨-, hext | hext | hext⟩ := h6
-    · obtain ⟨N, _, hN, -, hc⟩ := card_of_isExt hext
-      rw [card_of_isE2 hN] at hc
+    · obtain ⟨N, _, hN, -, hc⟩ := Insp82.exists_card_of_isExt hext
+      rw [L4314Row.card_isE2 hN] at hc
       exact h256 hL' ⟨Nat.card (↥(conjClosure L M) ⧸ N) * 2 ^ 3, by rw [hc]; ring⟩
-    · obtain ⟨N, _, hN, -, hc⟩ := card_of_isExt hext
+    · obtain ⟨N, _, hN, -, hc⟩ := Insp82.exists_card_of_isExt hext
       rw [card_of_isSpecial2Group hN] at hc
       exact h256 hL' ⟨Nat.card (↥(conjClosure L M) ⧸ N) * 2 ^ 7, by rw [hc]; ring⟩
-    · obtain ⟨N, _, hN, -, hc⟩ := card_of_isExt hext
-      rw [card_of_isE2 hN] at hc
+    · obtain ⟨N, _, hN, -, hc⟩ := Insp82.exists_card_of_isExt hext
+      rw [L4314Row.card_isE2 hN] at hc
       exact h256 hL' ⟨Nat.card (↥(conjClosure L M) ⧸ N) * 2 ^ 2, by rw [hc]; ring⟩
   ·
     exfalso
     obtain ⟨-, hext | hext⟩ := h7
-    · obtain ⟨N, _, hN, hQ, hc⟩ := card_of_isExt hext
-      rw [card_of_isZ4Cubed hN, card_of_isPSL_two hQ] at hc
+    · obtain ⟨N, _, hN, hQ, hc⟩ := Insp82.exists_card_of_isExt hext
+      rw [card_isZ4Cubed_kz3 hN, card_of_isPSL_two hQ] at hc
       exact h256 himg (by rw [hc]; decide)
-    · obtain ⟨N, _, hN, hQ, hc⟩ := card_of_isExt hext
-      rw [card_of_isE2 hN, card_of_isAlt hQ, card_alt6] at hc
+    · obtain ⟨N, _, hN, hQ, hc⟩ := Insp82.exists_card_of_isExt hext
+      rw [L4314Row.card_isE2 hN, A6.L13825.card_of_isAlt hQ, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hc
       exact h5 himg (by rw [hc]; norm_num)
   ·
     exfalso
     obtain ⟨-, hext⟩ := h8
-    obtain ⟨N, _, hN, hQ, hc⟩ := card_of_isExt hext
-    rw [card_of_isE2 hN, card_of_isHat_alt6 hQ] at hc
+    obtain ⟨N, _, hN, hQ, hc⟩ := Insp82.exists_card_of_isExt hext
+    rw [L4314Row.card_isE2 hN, card_hat_six hQ] at hc
     exact h5 hL' (by rw [hc]; norm_num)
   ·
     exfalso
     obtain ⟨-, hext | hext⟩ := h9
-    · obtain ⟨N, _, hN, -, hc⟩ := card_of_isExt hext
+    · obtain ⟨N, _, hN, -, hc⟩ := Insp82.exists_card_of_isExt hext
       rw [card_of_isSpecial2Group hN] at hc
       exact h256 himg ⟨Nat.card (↥(imageModCenter K (conjClosure L M)) ⧸ N) * 2 ^ 3,
         by rw [hc]; ring⟩
-    · obtain ⟨N, _, hN, hQ, hc⟩ := card_of_isExt hext
-      rw [card_of_isE2 hN, CFSG.Quasithin.SBc11.card_of_isPSU_three_three hQ] at hc
+    · obtain ⟨N, _, hN, hQ, hc⟩ := Insp82.exists_card_of_isExt hext
+      rw [L4314Row.card_isE2 hN, Vol2.Ch11.SecA.card_of_isPSU_three hQ] at hc
       exact h256 himg (by rw [hc]; norm_num)
   · exact h10
 
@@ -354,10 +317,10 @@ theorem false_of_case9 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hLTZ : L ⊔ T ≤ Subgroup.normalizer (centerOf K : Set G) := by
     rw [hZL]
     intro g hg
-    exact mem_normalizer_inf (mem_normalizer_commutator (hRN hg) (hLTN hg))
+    exact mem_normalizer_inf (mem_normalizer_commutator' (hRN hg) (hLTN hg))
       (mem_normalizer_centralizer_of_mem_normalizer (hLTN hg))
   have hNM : Subgroup.normalizer (centerOf K : Set G) ≤ M := by
-    refine isUniqueM_le_of_inH (c.hyp421.isUniqueM_sup h37 h38 h39).1 ⟨hLTZ, fun hbot => hZne ?_⟩
+    refine le_of_isUniqueM (c.hyp421.isUniqueM_sup h37 h38 h39).1 ⟨hLTZ, fun hbot => hZne ?_⟩
     have h1 : centerOf K ≤ pCoreOf 2 (Subgroup.normalizer (centerOf K : Set G)) :=
       le_pCoreOf_of_le_normalizer 2 Subgroup.le_normalizer le_rfl hZ2
     rw [hbot] at h1

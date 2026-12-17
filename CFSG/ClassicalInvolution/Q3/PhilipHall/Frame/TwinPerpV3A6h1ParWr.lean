@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6h1
 public import CFSG.ClassicalInvolution.Q3.AE.Conj
 public import CFSG.ClassicalInvolution.Q3.AE.PermElt
 public import Certificates.Data.AE6ParData
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -134,18 +136,11 @@ theorem zBar_eq_mk (δ : Finset (Fin 8)) (h : δ.card = 4) :
     zBar δ h = mkQ 8 (ofVec (parInd δ)) := by
   rw [zBar, zOf_emb_eq]
 
-theorem ofVec_mul_ofVec (v w : Fin 8 → ZMod 2) : ofVec v * ofVec w = ofVec (v + w) :=
-  Wr.ext (funext fun _ => rfl) (one_mul 1)
-
 theorem vec_of_mkQ_ofVec_eq {v w : Fin 8 → ZMod 2} (h : mkQ 8 (ofVec v) = mkQ 8 (ofVec w)) :
     (∀ x, v x + w x = 0) ∨ (∀ x, v x + w x = 1) := by
   rcases mkQ_eq_iff.mp h with h1 | h1
   · exact Or.inl fun x => congrFun (congrArg Wr.vec h1) x
   · exact Or.inr fun x => congrFun (congrArg Wr.vec h1) x
-
-theorem zmod2_eq_zero_or_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
 
 theorem eq_or_compl_of_zBar_eq {δ δ' : Finset (Fin 8)} {h : δ.card = 4} {h' : δ'.card = 4}
     (he : zBar δ h = zBar δ' h') : δ' = δ ∨ δ' = δᶜ := by
@@ -167,7 +162,7 @@ theorem eq_or_compl_of_zBar_eq {δ δ' : Finset (Fin 8)} {h : δ.card = 4} {h' :
 
 theorem card_symmDiff_of_zBar_mul {α β γ : Finset (Fin 8)} {hα : α.card = 4} {hβ : β.card = 4}
     {hγ : γ.card = 4} (he : zBar α hα * zBar β hβ = zBar γ hγ) : (symmDiff α β).card = 4 := by
-  rw [zBar_eq_mk, zBar_eq_mk, zBar_eq_mk, ← map_mul, ofVec_mul_ofVec] at he
+  rw [zBar_eq_mk, zBar_eq_mk, zBar_eq_mk, ← map_mul, TwinPerpV3.A6e.ofVec_mul'] at he
   rcases vec_of_mkQ_ofVec_eq he with h1 | h1
   · have hs : symmDiff α β = γ := by
       ext x
@@ -295,10 +290,6 @@ theorem exists_mem_memAt_perm {δ : Finset (Fin 8)} (h : δ.card = 4) (c : Bool)
 @[expose] def pairVec (x y : Fin 8) : Fin 8 → ZMod 2 :=
   fun z => (if z = x then 1 else 0) + (if z = y then 1 else 0)
 
-theorem local_pair : ∀ i j : Fin 4, i ≠ j →
-    ∃ k ∈ kList, ∃ k' ∈ kStarList, k * k' = ofVec (vec4 [i, j]) := by
-  decide +kernel
-
 theorem embed_ofVec_vec4 (ι : Fin 4 ↪ Fin 8) {i j : Fin 4} (hij : i ≠ j) :
     embed ι (ofVec (vec4 [i, j])) = ofVec (pairVec (ι i) (ι j)) := by
   classical
@@ -327,7 +318,7 @@ theorem pairVec_mem_sup {δ : Finset (Fin 8)} (h : δ.card = 4) {x y : Fin 8} (h
     have : y ∈ Set.range ι := by rw [hι]; exact hy
     exact this
   have hij : i ≠ j := fun h => hxy (by rw [h])
-  obtain ⟨k, hk, k', hk', hkk⟩ := local_pair i j hij
+  obtain ⟨k, hk, k', hk', hkk⟩ := TC.Thin.exists_mul_eq_vec4 i j hij
   rw [← embed_ofVec_vec4 ι hij, ← hkk, map_mul]
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨k, hk, rfl⟩)
     (Subgroup.mem_sup_right ⟨k', hk', rfl⟩)
@@ -349,7 +340,7 @@ theorem ofVec_mem_of_pairs {H : Subgroup (Wr 8)}
       exact H.one_mem
     · push Not at h0
       obtain ⟨x, hx⟩ := h0
-      have hx1 : v x = 1 := (zmod2_eq_zero_or_one (v x)).resolve_left hx
+      have hx1 : v x = 1 := (zmod2_cases (v x)).resolve_left hx
       obtain ⟨y, hyx, hy⟩ : ∃ y, y ≠ x ∧ v y ≠ 0 := by
         by_contra hno
         push Not at hno
@@ -357,15 +348,15 @@ theorem ofVec_mem_of_pairs {H : Subgroup (Wr 8)}
           (fun h => absurd (Finset.mem_univ x) h)
         rw [hv, hx1] at hsum
         exact absurd hsum (by decide)
-      have hy1 : v y = 1 := (zmod2_eq_zero_or_one (v y)).resolve_left hy
+      have hy1 : v y = 1 := (zmod2_cases (v y)).resolve_left hy
       have hxy : x ≠ y := Ne.symm hyx
       set v' : Fin 8 → ZMod 2 := v + pairVec x y with hv'
-      have hpp : pairVec x y + pairVec x y = 0 := funext fun z => zmod_two_add_self _
+      have hpp : pairVec x y + pairVec x y = 0 := funext fun z => zmod2_add_self _
       have hvv : v = v' + pairVec x y := by
         rw [hv', add_assoc, hpp, add_zero]
       have hpsum : ∑ i, pairVec x y i = 0 := by
         simp only [pairVec, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-        exact zmod_two_add_self _
+        exact zmod2_add_self _
       have hsum' : ∑ i, v' i = 0 := by
         rw [hv']
         simp only [Pi.add_apply]
@@ -392,11 +383,11 @@ theorem ofVec_mem_of_pairs {H : Subgroup (Wr 8)}
           exact hx
         · simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_not]
           rw [hv', Pi.add_apply, hx1, hpx]
-          exact zmod_two_add_self _
+          exact zmod2_add_self _
       have hlt := Finset.card_lt_card hsub
       rw [hm] at hlt
       have h1 := ih _ hlt v' rfl hsum'
-      rw [hvv, ← ofVec_mul_ofVec]
+      rw [hvv, ← TwinPerpV3.A6e.ofVec_mul']
       exact H.mul_mem h1 (hH x y hxy)
 
 theorem memAt_le_aeSub8 (δ : Finset (Fin 8)) (h : δ.card = 4) (c : Bool) :
@@ -442,11 +433,6 @@ theorem ofPerm_conj_embed₂ {ι κ : Fin 4 ↪ Fin 8} {σ : Equiv.Perm (Fin 8)}
     · rw [Equiv.Perm.inv_def, embed_perm_of_not_mem ι _ (hout x hx), Equiv.apply_symm_apply,
         embed_perm_of_not_mem κ _ hx]
 
-theorem conj_kList_cases : ∀ c : Equiv.Perm (Fin 4),
-    (∀ k ∈ kList, ofPerm c * k * (ofPerm c)⁻¹ ∈ kList) ∨
-      (∀ k ∈ kList, ofPerm c * k * (ofPerm c)⁻¹ ∈ kStarList) := by
-  decide +kernel
-
 theorem conj_kStarList_cases : ∀ c : Equiv.Perm (Fin 4),
     (∀ k ∈ kStarList, ofPerm c * k * (ofPerm c)⁻¹ ∈ kStarList) ∨
       (∀ k ∈ kStarList, ofPerm c * k * (ofPerm c)⁻¹ ∈ kList) := by
@@ -481,7 +467,7 @@ theorem conjSub_ofPerm_memBar (σ : Equiv.Perm (Fin 8)) {δ : Finset (Fin 8)} (h
     · rcases conj_kStarList_cases ρ with h1 | h1
       · exact ⟨false, h1⟩
       · exact ⟨true, h1⟩
-    · rcases conj_kList_cases ρ with h1 | h1
+    · rcases CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf.conj_kQ_cases ρ with h1 | h1
       · exact ⟨true, h1⟩
       · exact ⟨false, h1⟩
   refine ⟨c', ?_⟩
@@ -534,9 +520,6 @@ theorem ofPerm_conj_mem_aeSub (σ : Equiv.Perm (Fin 8)) {a : Wr 8} (ha : a ∈ a
     exact (mem_aeSub.mp ha).1
   · rw [ofPerm_conj_perm, map_mul, map_mul, map_inv, (mem_aeSub.mp ha).2, mul_one,
       mul_inv_cancel]
-
-theorem ofPerm_inv (σ : Equiv.Perm (Fin 8)) : (ofPerm σ)⁻¹ = ofPerm σ⁻¹ :=
-  inv_eq_of_mul_eq_one_right (by rw [ofPerm_mul, mul_inv_cancel, ofPerm_one])
 
 theorem mkQ_ofPerm_inv (σ : Equiv.Perm (Fin 8)) :
     (mkQ 8 (ofPerm σ))⁻¹ = mkQ 8 (ofPerm σ⁻¹) := by

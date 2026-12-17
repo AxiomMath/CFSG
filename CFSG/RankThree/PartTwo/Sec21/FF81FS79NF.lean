@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79Tr
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79Fr6
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79Fus2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 @[expose] public section
 
@@ -12,21 +15,6 @@ open CFSG.RankThree.PartTwo.Sec21.FF79 Equiv
 
 variable {H : Type} [Group H] [Finite H]
 variable {b t b₁ b₂ : H} {J : Subgroup H}
-
-theorem zpow_three_cases {G : Type*} [Group G] {w : G} (h3 : w ^ 3 = 1) (k : ℤ) :
-    w ^ k = 1 ∨ w ^ k = w ∨ w ^ k = w⁻¹ := by
-  have hk : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  have e : w ^ k = w ^ (k % 3) := by
-    have h1 : w ^ (3 : ℤ) = 1 := by exact_mod_cast h3
-    calc w ^ k = w ^ (k % 3 + 3 * (k / 3)) := by rw [Int.emod_add_mul_ediv]
-      _ = w ^ (k % 3) * (w ^ (3 : ℤ)) ^ (k / 3) := by rw [zpow_add, zpow_mul]
-      _ = w ^ (k % 3) := by rw [h1, one_zpow, mul_one]
-  rcases hk with h0 | h0 | h0 <;> rw [e, h0]
-  · left; exact zpow_zero w
-  · right; left; exact zpow_one w
-  · right; right
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast]
-    exact eq_inv_of_mul_eq_one_left (by rw [← pow_succ, h3])
 
 def R34Stmt (b b₁ b₂ : H) : Prop :=
   setMul (Opp 3 (Nor (Subgroup.zpowers (b₁ * b₂))))
@@ -90,7 +78,7 @@ theorem FS79Hyp.nf_I (h : FS79Hyp b t b₁ b₂ J) {u v w w₀ : H} (hv2 : v * v
         j * w * j⁻¹ ∉ Subgroup.zpowers w₀) : ¬ HC u v := by
   rintro ⟨g, hgu⟩
   have hw3 : w ^ 3 = 1 := h.B_pow_three (FS79Hyp.B₁_le_B b b₁ b₂ hw)
-  have hX3 : IsPGroup 3 (Subgroup.zpowers w) := isPGroup_zpowers_of_pow_three hw3
+  have hX3 : IsPGroup 3 (Subgroup.zpowers w) := CFSG.isPGroup_three_zpowers hw3
   have hXu : Subgroup.zpowers w ≤ Cen u := by
     rw [Subgroup.zpowers_le]
     exact Subgroup.mem_centralizer_singleton_iff.mpr hwu
@@ -108,10 +96,6 @@ theorem FS79Hyp.nf_I (h : FS79Hyp b t b₁ b₂ J) {u v w w₀ : H} (hv2 : v * v
   rw [← hjw]
   exact h.E0_inf_B₁ hw₀ hw' (hjw ▸ hjB w hw)
 
-
-omit [Finite H] in
-theorem FS79Hyp.t_mem_Y (b t : H) : t ∈ Subgroup.closure ({b, t} : Set H) :=
-  Subgroup.subset_closure (by simp)
 
 theorem mem_Nor_zpowers_of_conj {x₀ g : H} (hg : g * x₀ * g⁻¹ ∈ Subgroup.zpowers x₀) :
     g ∈ Nor (Subgroup.zpowers x₀) := by
@@ -141,7 +125,7 @@ theorem FS79Hyp.nf_IIa (h : FS79Hyp b t b₁ b₂ J) {x₀ ρ : H} {Q : Subgroup
   have hρt : ρ * t = t * ρ := Subgroup.mem_centralizer_singleton_iff.mp (h.J_le_cen_t hρJ)
   have hbρ : ρ * b = b * ρ := h.b_comm_of_mem_J hρJ
   have hx₀3 : x₀ ^ 3 = 1 := h.B_pow_three (FS79Hyp.B₁_le_B b b₁ b₂ hx₀)
-  have hX3 : IsPGroup 3 (Subgroup.zpowers x₀) := isPGroup_zpowers_of_pow_three hx₀3
+  have hX3 : IsPGroup 3 (Subgroup.zpowers x₀) := CFSG.isPGroup_three_zpowers hx₀3
   have hXu : Subgroup.zpowers x₀ ≤ Cen (t * ρ) := by
     rw [Subgroup.zpowers_le]
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
@@ -170,7 +154,7 @@ theorem FS79Hyp.nf_IIa (h : FS79Hyp b t b₁ b₂ J) {x₀ ρ : H} {Q : Subgroup
       _ = (t * x₀) * ρ := by group
       _ = (x₀ * t) * ρ := by rw [hx₀t]
       _ = x₀ * (t * ρ) := by group
-  obtain ⟨y, hy, j', hj', hy1, -⟩ := hctl.conj_YJ h hx₀ hx₀1 (FS79Hyp.t_mem_Y b t)
+  obtain ⟨y, hy, j', hj', hy1, -⟩ := hctl.conj_YJ h hx₀ hx₀1 (t_mem_Y b t)
     (Subgroup.one_mem _) hρJ hρJ hux hnor (by simpa using hg'u)
   apply h.t_ne_one
   calc t = y⁻¹ * (y * t * y⁻¹) * y := by group
@@ -222,7 +206,7 @@ theorem FS79Hyp.nf_III (h : FS79Hyp b t b₁ b₂ J) {x₀ ρ : H} {Q : Subgroup
       _ = x * t * x⁻¹ * (x * z * x⁻¹) := by group
   have hSyl := h.isSylowOf_cen hv2 hv1 hE3 hEv hEcard
   have hx₀3 : x₀ ^ 3 = 1 := h.B_pow_three (FS79Hyp.B₁_le_B b b₁ b₂ hx₀)
-  have hX3 : IsPGroup 3 (Subgroup.zpowers x₀) := isPGroup_zpowers_of_pow_three hx₀3
+  have hX3 : IsPGroup 3 (Subgroup.zpowers x₀) := CFSG.isPGroup_three_zpowers hx₀3
   have hXv : Subgroup.zpowers x₀ ≤ Cen v := by
     rw [Subgroup.zpowers_le]
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
@@ -231,7 +215,7 @@ theorem FS79Hyp.nf_III (h : FS79Hyp b t b₁ b₂ J) {x₀ ρ : H} {Q : Subgroup
       _ = t * (x₀ * ρ) := by group
       _ = t * (ρ * x₀) := by rw [hx₀ρ]
       _ = (t * ρ) * x₀ := by group
-  obtain ⟨c, hc, hcx⟩ := L14.exists_conj_le_sylowOf hSyl hXv hX3
+  obtain ⟨c, hc, hcx⟩ := FF79.exists_conj_le_sylowOf hSyl hXv hX3
   have hcx₀ : c * x₀ * c⁻¹ ∈ E := hcx x₀ (Subgroup.mem_zpowers x₀)
   obtain ⟨z, hz, hzx⟩ := hcx₀
   have e : (MulAut.conj x).toMonoidHom z = x * z * x⁻¹ := by simp [MulAut.conj_apply]
@@ -276,8 +260,8 @@ theorem FS79Hyp.nf_III (h : FS79Hyp b t b₁ b₂ J) {x₀ ρ : H} {Q : Subgroup
   have hux : t * 1 ∈ Nor (Subgroup.zpowers x₀) := by
     refine mem_Nor_zpowers_of_comm ?_
     simpa using hx₀t.symm
-  obtain ⟨y, hy, j', hj', -, hρj⟩ := hctl.conj_YJ h hx₀ hx₀1 (FS79Hyp.t_mem_Y b t)
-    (FS79Hyp.t_mem_Y b t) (Subgroup.one_mem _) hρJ hux hnor (by simpa using hg''t)
+  obtain ⟨y, hy, j', hj', -, hρj⟩ := hctl.conj_YJ h hx₀ hx₀1 (t_mem_Y b t)
+    (t_mem_Y b t) (Subgroup.one_mem _) hρJ hux hnor (by simpa using hg''t)
   apply hρ1
   calc ρ = j' * 1 * j'⁻¹ := hρj
     _ = 1 := by group
@@ -341,7 +325,7 @@ theorem mem_zpowers_ι {σ x : J6.S6} (h3 : σ ^ 3 = 1) (hx : S.ι x ∈ Subgrou
   rw [← map_zpow] at hk
   have := S.ι_injective hk
   rw [← this]
-  exact zpow_three_cases h3 k
+  exact zpow_cases h3 k
 
 omit [Finite H] in
 theorem conj_b₁ {j : H} (hj : j ∈ J) :

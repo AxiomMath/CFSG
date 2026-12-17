@@ -1,6 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Sylow
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -9,14 +17,6 @@ namespace CFSG.EvenSporadicStandard.Solomon78
 open Subgroup CFSG.Open
 
 variable {G : Type} [Group G] [Finite G] {L K : Subgroup G} {t u : G}
-
-omit [Finite G] in
-theorem center_eq_bot_of_simple_nonabelian {X : Type} [Group X] [IsSimpleGroup X]
-    (hnonab : ∃ a b : X, a * b ≠ b * a) : center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with h' | h'
-  · exact h'
-  · obtain ⟨a, b, hab⟩ := hnonab
-    exact absurd (mem_center_iff.1 (h' ▸ mem_top b) a) hab
 
 omit [Finite G] in
 theorem mem_or_mul_mem_of_centralizer_eq (htC : t ∈ centralizer (L : Set G)) (ht2 : orderOf t = 2)
@@ -37,10 +37,10 @@ theorem not_mem_of_center_eq_bot (htC : t ∈ centralizer (L : Set G)) (ht2 : or
     (hZ : center L = ⊥) : t ∉ L := by
   intro htL
   have hmem : t ∈ (center L).map L.subtype := by
-    rw [map_center_eq_inf_centralizer]
+    rw [center_map_subtype_eq_inf_centralizer]
     exact ⟨htL, htC⟩
   rw [hZ, Subgroup.map_bot, mem_bot] at hmem
-  exact ne_one_of_orderOf_eq_two ht2 hmem
+  exact OddStandard.Solomon75.sca_ne_one ht2 hmem
 
 omit [Finite G] in
 theorem commutator_centralizer_le (htC : t ∈ centralizer (L : Set G)) (ht2 : orderOf t = 2)
@@ -50,7 +50,7 @@ theorem commutator_centralizer_le (htC : t ∈ centralizer (L : Set G)) (ht2 : o
   have hLM : L.relIndex (centralizer ({t} : Set G)) = 2 :=
     relIndex_eq_two htM htL (mem_or_mul_mem_of_centralizer_eq htC ht2 hM)
   have hN : (L.subgroupOf (centralizer ({t} : Set G))).index = 2 := hLM
-  have h3 := commutator_le_of_index_eq_two hN
+  have h3 := Wreathed.BrauerWong.commutator_le_of_index_two hN
   intro x hx
   rw [← map_subtype_commutator] at hx
   obtain ⟨y, hy, rfl⟩ := hx
@@ -98,7 +98,7 @@ theorem solomon_closing_3_12_2 (hStd : StdHyp G L)
     (fun t' ht' => eq_of_mem_fusedSet h hf ht')
   have hM : centralizer ({t} : Set G) = L ⊔ zpowers t :=
     hStd.centralizer_eq_sup_zpowers hS h.t_mem ht2 hinn
-  have hZ : center L = ⊥ := center_eq_bot_of_simple_nonabelian h.nonabelianL
+  have hZ : center L = ⊥ := center_eq_bot_of_nonabelian h.nonabelianL
   have htL : t ∉ L := not_mem_of_center_eq_bot h.t_mem ht2 hZ
   have hsplit := mem_or_mul_mem_of_centralizer_eq h.t_mem ht2 hM
   have hLP : L.relIndex P = 2 := relIndex_eq_two htP htL (fun b hb => hsplit b (hPM hb))

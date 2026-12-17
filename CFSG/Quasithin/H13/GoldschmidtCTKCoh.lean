@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A6Setting4
 public import CFSG.Quasithin.Vol2.Ch3Sec3A6Cocycle
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -110,14 +111,6 @@ theorem phi_inv {a : G} (ha : a ∈ V) : phi F a⁻¹ = - phi F a := by
 
 noncomputable def cocy (d ℓ : G) : Vec4 := phi F ⁅d, ℓ⁆
 
-theorem comm_mul_right (d ℓ ℓ' : G) : ⁅d, ℓ * ℓ'⁆ = ⁅d, ℓ⁆ * (ℓ * ⁅d, ℓ'⁆ * ℓ⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
-theorem comm_mul_left (a b ℓ : G) : ⁅a * b, ℓ⁆ = a * ⁅b, ℓ⁆ * a⁻¹ * ⁅a, ℓ⁆ := by
-  simp only [commutatorElement_def]
-  group
-
 theorem eq_of_cocycle {D : Subgroup G}
     (hDV : ∀ d ∈ D, ∀ v ∈ V, d * v = v * d)
     (hDL : ∀ d ∈ D, ∀ ℓ ∈ L, ⁅d, ℓ⁆ ∈ V)
@@ -139,7 +132,7 @@ theorem eq_of_cocycle {D : Subgroup G}
       cocy F d (ℓ * ℓ') = cocy F d ℓ + act (F.ρ ⟨ℓ, hLN hℓ⟩) (cocy F d ℓ') := by
     intro d hd ℓ hℓ ℓ' hℓ'
     unfold cocy
-    rw [comm_mul_right, phi_mul F (hDL d hd ℓ hℓ) (hconj_in d hd ℓ hℓ ℓ' hℓ'),
+    rw [cmE_mul_right, phi_mul F (hDL d hd ℓ hℓ) (hconj_in d hd ℓ hℓ ℓ' hℓ'),
       phi_conj F (hLN hℓ) (hDL d hd ℓ' hℓ')]
   have hinv : ∀ d ∈ D, ∀ ℓ (hℓ : ℓ ∈ L), ∀ ℓ' (hℓ' : ℓ' ∈ L),
       F.ρ ⟨ℓ, hLN hℓ⟩ = F.ρ ⟨ℓ', hLN hℓ'⟩ → cocy F d ℓ = cocy F d ℓ' := by
@@ -205,7 +198,7 @@ theorem eq_of_cocycle {D : Subgroup G}
   have hhom : ∀ a ∈ D, ∀ b ∈ D, ∀ ℓ ∈ L, cocy F (a * b) ℓ = cocy F a ℓ + cocy F b ℓ := by
     intro a ha b hb ℓ hℓ
     unfold cocy
-    rw [comm_mul_left]
+    rw [commutatorElement_mul_left']
     have hbV := hDL b hb ℓ hℓ
     have e : a * ⁅b, ℓ⁆ * a⁻¹ = ⁅b, ℓ⁆ := by
       rw [hDV a ha _ hbV]

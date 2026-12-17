@@ -9,6 +9,9 @@ import CFSG.LocalAnalysis.EvenBN.G2.Automorphisms
 import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.CenterProofFastPart2
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanLieOutDiagBasic
 public import CFSG.LieType.Chevalley.RootCommutatorPairTable
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.FieldTheory.Perfect
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -33,7 +36,7 @@ theorem ree_two_mul_dvd_of_pow_eq_conj
   obtain ⟨j, rfl | rfl⟩ := Nat.even_or_odd' k
   · obtain ⟨fr, hfr, hord, -⟩ := finite_field_automorphism_fixed_field_cardinality hp hf hK
     rw [finiteExceptionalAut_pow_two_mul, ← exactNormalAut_one_eq_finiteFrobeniusAut_pow
-      t (σ := fr ^ j) (ringAut_pow_apply_of_frobenius hfr j), hb] at hk
+      t (σ := fr ^ j) (pow_apply_eq_pow_of_frobenius hfr j), hb] at hk
     obtain ⟨-, h1⟩ := exactNormalAut_zero_injective hk
     exact Nat.mul_dvd_mul_left 2 (hord ▸ orderOf_dvd_of_pow_eq_one h1)
   · exfalso
@@ -112,7 +115,7 @@ theorem ree_exists_conj_mul_pow
           (exactNormalAut_diag_mul _ _ _ _).symm
       _ = _ := by
           rw [exactNormalAut_diag_eq_conj _ (hdC p.1), ← hm,
-            exactNormalAut_one_eq_finiteFrobeniusAut_pow t (ringAut_pow_apply_of_frobenius hfr m),
+            exactNormalAut_one_eq_finiteFrobeniusAut_pow t (pow_apply_eq_pow_of_frobenius hfr m),
             finiteExceptionalAut_pow_two_mul]
   refine ⟨c * ⟨rootDiagUnit t.tag p.1, hdC p.1⟩, 2 * m + ε, ?_⟩
   rw [hζN, hN, map_mul, pow_add]
@@ -276,12 +279,6 @@ private theorem f4_entrywise_injective (σ : K →+* K) :
     (adjointGroup Tag.F4 K) fun g => entrywiseFrobGL_mem_adjointGroup_no117 2 e g.2
 
 omit [Finite K] [CharP K 2] in
-private theorem f4_rootDiagUnit_mem (b : Fin ReeTag.F4.tag.rank → Kˣ) :
-    rootDiagUnit ReeTag.F4.tag b ∈ adjointGroup ReeTag.F4.tag K := by
-  obtain ⟨B, hB, -⟩ := (G2_F4_root_character_diagonals_inner ReeTag.F4.tag (Or.inr rfl) K).1
-  exact ((G2_F4_root_character_diagonals_inner ReeTag.F4.tag (Or.inr rfl) K).2 B hB b).2.2.1
-
-omit [Finite K] [CharP K 2] in
 private theorem f4DiagAut_adjX (b : Fin ReeTag.F4.tag.rank → Kˣ) (i : Fin ReeTag.F4.tag.rank) (c : K) :
     rootDiagAut ReeTag.F4.tag K b (adjX ReeTag.F4.tag K i c) =
       adjX ReeTag.F4.tag K i (((rootChar b (Pi.single i 1) : Kˣ) : K) * c) := by
@@ -370,21 +367,6 @@ private theorem f4_exceptionalAut_adjY (i : Fin ReeTag.F4.tag.rank) (c : K) :
       (c ^ ReeTag.F4.exponent i)
   exact f4_exceptionalAut_yElement i c
 
-private theorem f4_perm_perm (i : Fin ReeTag.F4.tag.rank) :
-    ReeTag.F4.perm (ReeTag.F4.perm i) = i := by
-  have hsq : (Equiv.swap 0 3 * Equiv.swap 1 2 : Equiv.Perm (Fin 4)) *
-      (Equiv.swap 0 3 * Equiv.swap 1 2 : Equiv.Perm (Fin 4)) = 1 := by
-    ext j
-    fin_cases j <;> rfl
-  have hperm : ReeTag.F4.perm =
-      (Equiv.swap 0 3 * Equiv.swap 1 2 : Equiv.Perm (Fin 4)) := rfl
-  rw [hperm]
-  have hsq' : ∀ j, (Equiv.swap 0 3 * Equiv.swap 1 2 : Equiv.Perm (Fin 4))
-      ((Equiv.swap 0 3 * Equiv.swap 1 2 : Equiv.Perm (Fin 4)) j) = j := by
-    intro j
-    exact congrArg (fun e : Equiv.Perm (Fin 4) => e j) hsq
-  exact hsq' i
-
 private theorem f4FrobAut_adjX (e : ℕ) (i : Fin ReeTag.F4.tag.rank) (c : K) :
     f4FrobAut e (adjX ReeTag.F4.tag K i c) =
       adjX ReeTag.F4.tag K i (c ^ 2 ^ e) := by
@@ -425,7 +407,7 @@ private theorem f4FrobAutOne_pow_adjY (j : ℕ) (i : Fin ReeTag.F4.tag.rank) (c 
       rw [Nat.pow_succ]
       ring
 
-private theorem f4_exponent_mul_perm (i : Fin ReeTag.F4.tag.rank) :
+public theorem f4_exponent_mul_perm (i : Fin ReeTag.F4.tag.rank) :
     ReeTag.F4.exponent i * ReeTag.F4.exponent (ReeTag.F4.perm i) = 2 := by
   fin_cases i <;> decide
 
@@ -462,14 +444,6 @@ private theorem f4_exponent_pow_surjective (i : Fin ReeTag.F4.tag.rank) :
     have h := (frobeniusEquiv K 2).apply_symm_apply d
     rw [h2]
     simp
-
-omit [Finite K] [CharP K 2] in
-private theorem f4_rootChar_neg_single (b : Fin ReeTag.F4.tag.rank → Kˣ) (i : Fin ReeTag.F4.tag.rank) :
-    rootChar b (-Pi.single i 1) = (b i)⁻¹ := by
-  rw [show (-Pi.single i 1 : Fin ReeTag.F4.tag.rank → ℤ) = 0 - Pi.single i 1 by
-      ext j
-      simp,
-    rootChar_sub, rootChar_zero, one_mul, f4_rootChar_single]
 
 private theorem f4_rootPairAut_eq_diag_mul_frob (ζ : rootPairAut ReeTag.F4.tag K) :
     ∃ a : Fin ReeTag.F4.tag.rank → Kˣ, ∃ m : ℕ,
@@ -944,7 +918,7 @@ private theorem f4_field_form_with_inner_factor_ree
   have hα5' : (MulAut.conj (c₀ * y) * T) ^ 5 = 1 := by
     rw [← hα_eq']
     exact hα5
-  have hconjpow := conj_mul_pow (c₀ * y) T 5
+  have hconjpow := conj_mul_pow_aut (c₀ * y) T 5
   rw [hconjpow] at hα5'
   have hT5eq : T ^ 5 = MulAut.conj (N⁻¹) := by
     have h := congrArg (fun z : MulAut (adjointGroup ReeTag.F4.tag K) =>
@@ -1109,7 +1083,7 @@ private theorem f4_norm_one_of_order_five
     ((List.range 5).map fun i => (A ^ i) h).prod = 1 := by
   let N : adjointGroup ReeTag.F4.tag K :=
     ((List.range 5).map fun i => (A ^ i) h).prod
-  have hconj := conj_mul_pow h A 5
+  have hconj := conj_mul_pow_aut h A 5
   rw [hconj] at hβ5
   have hc : MulAut.conj N = 1 := by
     dsimp [N]
@@ -1405,7 +1379,7 @@ theorem f4_field_form_coprime_power_ree
   have hαr : αR ^ r = MulAut.conj h' * S ^ r := by
     calc
       αR ^ r = (MulAut.conj hR * S) ^ r := by rw [hαeq]
-      _ = MulAut.conj h' * S ^ r := conj_mul_pow hR S r
+      _ = MulAut.conj h' * S ^ r := conj_mul_pow_aut hR S r
   have hαr' : αR ^ r = MulAut.conj h' * D := by
     rw [hαr, hS_pow]
   have hαr5 : (αR ^ r) ^ 5 = 1 := by
@@ -1483,3 +1457,74 @@ end
 end F4NativeNormalForm
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Ree
+set_option linter.unusedSectionVars false
+
+public theorem exists_form_FG {τ : Tag} (hτ : τ = .F4 ∨ τ = .G2) {K : Type} [Field K]
+    [Finite K] (hG2 : τ = .G2 → 3 ≤ Nat.card K) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
+    (β : MulAut ↥(adjointGroup τ K)) (hβ : β ^ p = 1) :
+    ∃ (g : adjointGroup τ K) (σ : K ≃+* K),
+      β = MulAut.conj g * exactNormalAut τ K 1 σ 0 ∧ σ ^ p = 1 := by
+  classical
+  have : Fintype K := Fintype.ofFinite K
+  obtain ⟨f, hℓ, hf⟩ := FiniteField.card K (ringChar K)
+  have : Fact (ringChar K).Prime := ⟨hℓ⟩
+  have : CharP K (ringChar K) := ringChar.charP K
+  set ℓ := ringChar K
+  have hqK : Nat.card K = ℓ ^ (f : ℕ) := by rw [Nat.card_eq_fintype_card]; exact hf
+  have hf1 : 1 ≤ (f : ℕ) := f.pos
+  rcases hτ with rfl | rfl
+  · by_cases hℓ2 : ℓ = 2
+    ·
+      have hc2 : CharP K 2 := by rw [← hℓ2]; infer_instance
+      have : CharP K ReeTag.F4.prime := hc2
+      have hK : Nat.card K = ReeTag.F4.prime ^ (f : ℕ) := by rw [hqK, hℓ2]; rfl
+      obtain ⟨-, hNF, ⟨Θ, hΘ, -, -⟩, -⟩ := even_F4_exact_automorphism_normal_form hf1 K hK
+      exact LieComp.ExcCopy.exists_form_of_phi ReeTag.F4 hp hp2 hf1 hK (fun α => by
+        obtain ⟨⟨g, k⟩, hk⟩ := (hNF α).exists
+        exact ⟨g, k, hk⟩) hΘ β hβ
+    ·
+      obtain ⟨hNF, Θ, hΘ, -, -, -⟩ := odd_F4_and_nonexceptional_G2_automorphism_normal_form hℓ
+        hℓ2 hf1 K hqK .F4 (Or.inl rfl)
+      exact LieComp.ExcCopy.exists_form_of_theta (fun α => by
+        obtain ⟨⟨g, σ⟩, h, -⟩ := hNF α
+        exact ⟨g, σ, h⟩) hΘ β hβ
+  · by_cases hℓ2 : ℓ = 2
+    ·
+      have h3 := hG2 rfl
+      have hf2 : 2 ≤ (f : ℕ) := by
+        by_contra hlt
+        have h1 : (f : ℕ) = 1 := by omega
+        rw [hqK, hℓ2, h1] at h3
+        norm_num at h3
+      have hK : Nat.card K = 2 ^ (f : ℕ) := by rw [hqK, hℓ2]
+      obtain ⟨hNF, Θ, hΘ, -, -, -⟩ :=
+        CFSG.ComponentClassification.UnbalancedCatalog.even_G2_exact_automorphism_normal_form
+          hf2 K hK
+      exact LieComp.ExcCopy.exists_form_of_theta (fun α => by
+        obtain ⟨⟨g, σ⟩, h, -⟩ := hNF α
+        exact ⟨g, σ, h⟩) hΘ β hβ
+    · by_cases hℓ3 : ℓ = 3
+      ·
+        have hc3 : CharP K 3 := by rw [← hℓ3]; infer_instance
+        have : CharP K ReeTag.G2.prime := hc3
+        have hK : Nat.card K = ReeTag.G2.prime ^ (f : ℕ) := by rw [hqK, hℓ3]; rfl
+        obtain ⟨-, hNF, ⟨Θ, hΘ, -, -⟩, -⟩ := G2_three_exact_automorphism_normal_form hf1 K hK
+        exact LieComp.ExcCopy.exists_form_of_phi ReeTag.G2 hp hp2 hf1 hK (fun α => by
+          obtain ⟨⟨g, k⟩, hk⟩ := (hNF α).exists
+          exact ⟨g, k, hk⟩) hΘ β hβ
+      ·
+        obtain ⟨hNF, Θ, hΘ, -, -, -⟩ := odd_F4_and_nonexceptional_G2_automorphism_normal_form hℓ
+          hℓ2 hf1 K hqK .G2 (Or.inr ⟨rfl, hℓ3⟩)
+        exact LieComp.ExcCopy.exists_form_of_theta (fun α => by
+          obtain ⟨⟨g, σ⟩, h, -⟩ := hNF α
+          exact ⟨g, σ, h⟩) hΘ β hβ
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple

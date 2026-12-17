@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.PerfectLift
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Fi23
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.Fi24ThreeCover
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import Certificates.Kernel.SlpRelC.Fi23Glue
 
 public section
 
@@ -47,7 +49,7 @@ theorem fi24_carrierFacts : CarrierFacts .Fi24Prime := by
   have hfin : Finite NativeSporadic.Fi24prime :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have hperf : Group.IsPerfect NativeSporadic.Fi24prime :=
-    isPerfect_of_isSimpleGroup_of_not_prime hs
+    isPerfect_of_isSimpleGroup_of_card_not_prime hs
       (Proving.not_prime_card_of_even_gt_two hcard (by norm_num) (by norm_num))
   exact ⟨hfin, hs, hperf, @exists_not_commute_of_perfect_simple _ _ hperf hs⟩
 
@@ -75,7 +77,7 @@ theorem noIrrFFOffender_Fi24Prime_native
   have hfin' : Finite NativeSporadic.Fi23 := hfin
   have hperf' : Group.IsPerfect NativeSporadic.Fi23 := hperf
   have hk : KernelTrivialAt NativeSporadic.Fi23 3 := kernelTrivialAt_three_Fi23
-  obtain ⟨_, _, _, h, -⟩ := fi23_heisCfg
+  obtain ⟨_, _, _, h, -⟩ := CertificateChecks.KernelSlpRel.fi23_heisCfg_exists
   have hZd := fi24_center_dvd ↥L hq e
   have hZp : IsPGroup 3 (Subgroup.center ↥L) :=
     IsPGroup.of_card_dvd_pow (n := 1) (by rwa [pow_one])

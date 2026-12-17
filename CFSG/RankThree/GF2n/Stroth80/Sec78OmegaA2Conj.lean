@@ -3,23 +3,13 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupSwap
 public import Mathlib.RingTheory.Henselian
 public import Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
 namespace CFSG.RankThree.GF2n.Stroth80
 
 open CFSG.ClassicalGroups.Orthogonal QuadraticMap
-
-theorem omegaA2_isRefl {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    (Q : QuadraticForm K V) : (polarBilin Q).IsRefl := fun x y h => by
-  rw [polarBilin_apply_apply] at h ⊢
-  rwa [polar_comm Q]
-
-theorem omegaA2_map_add_smul {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    (Q : QuadraticForm K V) (x y : V) (t : K) :
-    Q (x + t • y) = Q x + t * polar Q x y + t ^ 2 * Q y := by
-  rw [QuadraticMap.map_add Q x (t • y), map_smul_eq_sq, polar_smul_right_eq]
-  ring
 
 theorem omegaA2_exists_perp {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] {Q : QuadraticForm K V} (hQ : (polarBilin Q).Nondegenerate)

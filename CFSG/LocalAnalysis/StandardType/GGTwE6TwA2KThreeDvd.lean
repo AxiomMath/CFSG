@@ -23,6 +23,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotClassesRoots
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotMainSetup
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotSwapCoverConj
 public import Certificates.Certificate41501
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 

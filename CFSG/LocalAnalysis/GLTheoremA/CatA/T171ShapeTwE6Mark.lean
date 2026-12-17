@@ -74,13 +74,13 @@ theorem twE6Marking_holds :
           cases tag <;> simp [markChar] at h2
           all_goals first
             | exact ⟨.PSL, 2, 3, 2, Nat.prime_three, by norm_num,
-                CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel
+                Blueprint.LieModel.admissible
                   (show CFSG.Blueprint.LieModel (↥L ⧸ Subgroup.center ↥L) .PSL 2 3 2 from
                     hMZ),
                 (show CFSG.Blueprint.LieModel (↥L ⧸ Subgroup.center ↥L) .PSL 2 3 2 from
                   hMZ)⟩
             | exact ⟨.PSU, 3, 3, 1, Nat.prime_three, by norm_num,
-                CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel
+                Blueprint.LieModel.admissible
                   (show CFSG.Blueprint.LieModel (↥L ⧸ Subgroup.center ↥L) .PSU 3 3 1 from
                     hMZ),
                 (show CFSG.Blueprint.LieModel (↥L ⧸ Subgroup.center ↥L) .PSU 3 3 1 from

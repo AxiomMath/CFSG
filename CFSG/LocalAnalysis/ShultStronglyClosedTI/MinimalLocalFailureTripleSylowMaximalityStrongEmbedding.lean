@@ -73,10 +73,10 @@ theorem stronglyEmbedded_triple_sylow_three_fixed
   let alpha : conjugateCosetSpace H := QuotientGroup.mk 1
   have hzalpha : z • alpha = alpha := by
     apply MulAction.mem_stabilizer_iff.mp
-    simpa [alpha, baseCoset_stabilizer] using hzH
+    simpa [alpha, MulAction.stabilizer_quotient] using hzH
   have hPE := theorem4bIsSylowSubgroupOf_le_section7 hP
   have hPa : P ≤ MulAction.stabilizer G alpha := by
-    simpa [alpha, baseCoset_stabilizer] using hPE.trans
+    simpa [alpha, MulAction.stabilizer_quotient] using hPE.trans
       (show theorem4bSection7E H z beta ≤ H from inf_le_left.trans inf_le_left)
   have hPb : P ≤ MulAction.stabilizer G beta := hPE.trans
     (show theorem4bSection7E H z beta ≤ MulAction.stabilizer G beta from

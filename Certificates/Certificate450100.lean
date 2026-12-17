@@ -64,13 +64,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.U42SmallIndex in
-theorem certificate450100 : (bl.length = 648)
-    ∧ (pl.length = 27)
-    ∧ (plMulCheck = true)
-    ∧ (plExpCheck = true)
-    ∧ (blNormCheck = true)
-    ∧ (zDataCheck z0 = true) :=
-  CertificateChecks.Batch450100.all_checks
-
 end Certificates

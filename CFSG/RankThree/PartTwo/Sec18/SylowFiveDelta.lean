@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -162,10 +163,6 @@ theorem commutator_pow_mul_of {t a d z : G} (hta : t * a * t⁻¹ = d * a) (hda 
     rw [conj_pow]; simp only [mul_assoc, inv_mul_cancel_left]
   rw [commutatorElement_def, e, hta, htz, mul_inv_cancel_right, Commute.mul_pow hda i, mul_inv_rev]
   simp only [mul_assoc, mul_inv_cancel_left, mul_inv_cancel, mul_one]
-
-theorem eq_one_of_pow_three_of_pow_two {g : G} (h3 : g ^ 3 = 1) (h2 : g ^ 2 = 1) : g = 1 := by
-  rw [pow_succ, h2, one_mul] at h3
-  exact h3
 
 namespace CaseTwo
 
@@ -385,7 +382,7 @@ theorem pow_three_mem_plane {t : G} (ht : t ∈ qOf P B) : t ^ 3 ∈ B := by
   · rw [he, pow_zero, one_mul]
     exact hb
   · exact absurd (by simpa using h1) hd
-  · exact absurd (eq_one_of_pow_three_of_pow_two
+  · exact absurd (eq_one_of_cube_of_sq
       (hS.pow_three_of_mem_plane (hS.commutator_mem ht.1)) h1) hd
 
 variable [Finite G]
@@ -436,7 +433,7 @@ theorem plane_eq_sup (hF : Flag P B b₀ b₁) :
   have hn : Subgroup.zpowers b₁ ≤ Subgroup.normalizer (Subgroup.zpowers b₀ : Set G) :=
     (Subgroup.zpowers_le.mpr (hS.plane_le hF.mem_one)).trans
       (hF.le_centralizer.trans (Subgroup.centralizer_le_normalizer _))
-  have h1 := Sec6.card_sup_mul_card_inf hn
+  have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hn
   rw [zpowers_inf_eq_bot (hS.pow_three_of_mem_plane hF.mem_one) hF.not_mem, Subgroup.card_bot,
     mul_one, Nat.card_zpowers, Nat.card_zpowers, orderOf_eq_prime
       (hS.pow_three_of_mem_plane hF.mem_one) hb₁1, hS.orderOf_flag hF] at h1

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.RankThree.Classical.SteinbergBTUnitarySubfield
 public import CFSG.RankThree.SteinbergR3EUnitaryFieldDescent
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FU3Card
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 

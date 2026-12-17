@@ -53,7 +53,7 @@ theorem r8_108_of_normalizer_sylow_le (hS : Standing4 G) (hU : uniqueFourUnique 
     rw [hbot, Subgroup.card_bot] at hcard
     omega
   have hMtop : S.M ≠ ⊤ :=
-    CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top hS.nonab S.M S.maxLocal.1
+    RankThreeEvenClassification.Helpers.twoLocal_ne_top hS.nonab S.M S.maxLocal.1
   exact CFSG.RankThree.PartOne.isStronglyPEmbedded_of_normalizer_sylow_le hMtop hS₃ hS₃ne hNS hC
 
 theorem centralizer_le_of_mem_of_gamma {M P Q : Subgroup G}

@@ -214,15 +214,10 @@ theorem mem_Q0 (q : ↥(parQ : Subgroup SL41)) :
 @[expose] noncomputable def psi0 : ↥Q0 →* ↥sympFour :=
   (invT.comp (chiL (ZMod 2) (Fin 4) (Fin 1))).subgroupComap sympFour
 
-theorem det_eq_one_GL4 (u : GL (Fin 4) (ZMod 2)) : (u : M4).det = 1 := by
-  have hu : ∀ x : (ZMod 2)ˣ, (x : ZMod 2) = 1 := by decide
-  rw [← Matrix.GeneralLinearGroup.val_det_apply]
-  exact hu _
-
 theorem psi0_surjective : Function.Surjective psi0 := by
   rintro ⟨h, hh⟩
   set A : GL (Fin 4) (ZMod 2) := invT h with hA
-  set A' : Matrix.SpecialLinearGroup (Fin 4) (ZMod 2) := ⟨A, det_eq_one_GL4 A⟩
+  set A' : Matrix.SpecialLinearGroup (Fin 4) (ZMod 2) := ⟨A, S153G93D.CovL42.det_eq_one_of_unit A⟩
   have hg : levL (ZMod 2) (Fin 1) A' ∈ (parQ : Subgroup SL41) :=
     parJL_le_parQ (levL_mem_parJL A')
   have hchi : chiL (ZMod 2) (Fin 4) (Fin 1) ⟨_, hg⟩ = A := by

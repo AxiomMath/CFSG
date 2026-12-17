@@ -13,6 +13,8 @@ import Certificates.Kernel.LocalQT.Pairs.C4091f1b
 import Certificates.Kernel.LocalQT.Pairs.C4091f2
 import Certificates.Kernel.LocalQT.Pairs.C4091q
 import Certificates.Kernel.LocalQT.Pairs.C4091s
+import CFSG.Init.Prelude
+import CFSG.Shared.Mathlib.Data.Nat.Notation_2
 
 set_option maxRecDepth 100000
 
@@ -39,7 +41,7 @@ private theorem mem_encJ {L : List XJ} {LC : List ℕ} (hL : (L.map cJ).Perm LC)
 
 private theorem all_cJ {L : List XJ} {LC : List ℕ} (hL : (L.map cJ).Perm LC) (g : XJ → Bool)
     (gk : ℕ → Bool) (hg : ∀ y, g y = gk (cJ y)) : L.all g = CFSG.KC.LQT.P.allL LC gk := by
-  rw [Bool.eq_iff_iff, List.all_eq_true, allL_iff]
+  rw [Bool.eq_iff_iff, List.all_eq_true, KC.LQT.P.allL_iff]
   constructor
   · intro h c hc
     obtain ⟨y, hy, rfl⟩ := List.mem_map.1 (hL.mem_iff.2 hc)
@@ -68,16 +70,14 @@ private theorem map_cJ (L : List XJ) (f : XJ → ℕ) (g : ℕ → ℕ) (h : ∀
 private theorem filter_perm {L : List XJ} {LC : List ℕ} (hL : (L.map cJ).Perm LC) (p : XJ → Bool)
     (q : ℕ → Bool) (hp : ∀ x, p x = q (cJ x)) :
     ((L.filter p).map cJ).Perm (CFSG.KC.LQT.S.filtL LC q) := by
-  rw [filter_cJ L p q hp, filtL_eq]
+  rw [filter_cJ L p q hp, CFSG.KC.LQT.T2.filtL_eqT]
   exact hL.filter q
 
 private theorem beq_cJ (u v : XJ) : (enc u == enc v) = Nat.beq (cJ u) (cJ v) := by
   rw [Bool.eq_iff_iff, beq_iff_eq, Nat.beq_eq, enc_injective.eq_iff, cJ_injective.eq_iff]
 
-private theorem beq_of_eq {a b : ℕ} (h : a = b) : Nat.beq a b = true := h ▸ Nat.beq_refl a
-
 private theorem sqW_succ (y e : ℕ) : sqW 315 9 y (e + 1) = sqW 315 9 (mulW 315 9 y y) e :=
-  letN_eq _ _
+  KC.LQT.CM.letN_eq' _ _
 
 private theorem cJ_sq (x : XJ) (e : ℕ) : cJ (x ^ 2 ^ e) = sqW 315 9 (cJ x) e := by
   induction e generalizing x with
@@ -99,7 +99,7 @@ private theorem cJ_cm (q b : XJ) : cJ (q * b * q⁻¹ * b⁻¹) = cmW (cJ q) (cJ
 
 private theorem allBs_cons {b : Bool} {l : List Bool} (h : CFSG.KC.LQT.S.allBs (b :: l) = true) :
     b = true ∧ CFSG.KC.LQT.S.allBs l = true :=
-  andB_true.1 h
+  CFSG.KC.LQT.P.andB_iff.1 h
 
 private theorem getK_mem : ∀ (l : List ℕ) (i : ℕ), i < l.length → CFSG.KC.LQT.S.getK l i ∈ l
   | [], _, h => absurd h (by simp)
@@ -134,7 +134,7 @@ private theorem zipN_mem : ∀ (l h : List ℕ) (f : ℕ → ℕ → Bool), zipN
   | x :: l, [], f, hz, _, _ => absurd hz (by simp [zipN])
   | x :: l, e :: h, f, hz, y, hy => by
     have hz' : CFSG.KC.Ord.andB (f x e) (zipN l h f) = true := hz
-    obtain ⟨h1, h2⟩ := andB_true.1 hz'
+    obtain ⟨h1, h2⟩ := CFSG.KC.LQT.P.andB_iff.1 hz'
     rcases List.mem_cons.1 hy with rfl | hy
     · exact ⟨e, List.mem_cons_self, h1⟩
     · obtain ⟨e', he', h3⟩ := zipN_mem l h f h2 y hy
@@ -145,7 +145,7 @@ private theorem allL_slice {L : List ℕ} {s K : ℕ} (hs : 0 < s) (hK : L.lengt
     ∀ x ∈ L, f x = true := by
   intro x hx
   obtain ⟨k, hk, hm⟩ := slice_mem L s K hs hK x hx
-  exact (allL_iff _ _).1 (h k hk) x hm
+  exact (KC.LQT.P.allL_iff _ _).1 (h k hk) x hm
 
 private theorem zip_slice {L H : List ℕ} {s K : ℕ} (hs : 0 < s) (hK : L.length ≤ K * s)
     {f : ℕ → ℕ → Bool} (h : ∀ k < K, zipN (sliceK L (k * s) s) (sliceK H (k * s) s) f = true) :
@@ -260,7 +260,7 @@ private theorem hK1 : K1X.Nodup ∧ (K1X.map cJ).Perm K1E ∧
     ∀ x, x ∈ K1X ↔ x ∈ Subgroup.closure {g | g ∈ k1gen} :=
   grp_sound k1gen k1c K1P 40 gK11 gK12
     (closed_slices (s := 960) (K := 2) (by norm_num)
-      (by rw [← lenL_eq, Nat.eq_of_beq_eq_true lK1]) fun i hi k hk => by
+      (by rw [← KC.Misc.M12Hyp.lenL_eq, Nat.eq_of_beq_eq_true lK1]) fun i hi k hk => by
         rw [k1glen] at hi
         interval_cases i <;> interval_cases k
         exacts [c100, c101, c110, c111, c120, c121, c130, c131])
@@ -270,7 +270,7 @@ private theorem hK2 : K2X.Nodup ∧ (K2X.map cJ).Perm K2E ∧
     ∀ x, x ∈ K2X ↔ x ∈ Subgroup.closure {g | g ∈ k2gen} :=
   grp_sound k2gen k2c K2P 40 gK21 gK22
     (closed_slices (s := 1152) (K := 1) (by norm_num)
-      (by rw [← lenL_eq, Nat.eq_of_beq_eq_true lK2]) fun i hi k hk => by
+      (by rw [← KC.Misc.M12Hyp.lenL_eq, Nat.eq_of_beq_eq_true lK2]) fun i hi k hk => by
         rw [k2glen] at hi
         interval_cases i <;> interval_cases k
         exacts [c20, c21, c22, c23])
@@ -278,7 +278,7 @@ private theorem hK2 : K2X.Nodup ∧ (K2X.map cJ).Perm K2E ∧
 
 private theorem len_of {L : List XJ} {LC : List ℕ} (hL : (L.map cJ).Perm LC) {n : ℕ}
     (h : Nat.beq (CFSG.KC.LQT.S.lenL LC) n = true) : L.length = n := by
-  rw [← List.length_map (f := cJ), hL.length_eq, ← lenL_eq]
+  rw [← List.length_map (f := cJ), hL.length_eq, ← KC.Misc.M12Hyp.lenL_eq]
   exact Nat.eq_of_beq_eq_true h
 
 private theorem hA1 : (A1X.map cJ).Perm A1E :=
@@ -293,7 +293,7 @@ private theorem hZ2 : (Z2X.map cJ).Perm Z2E :=
     rw [all_cJ (L := s0gen) (List.Perm.of_eq s0c) _ (fun c => CFSG.KC.LQT.S.memL
       (mulW 315 9 (mulW 315 9 (mulW 315 9 (cJ y) c) (invW 315 9 (cJ y))) (invW 315 9 c)) A1E)]
     intro s
-    rw [Bool.eq_iff_iff, List.contains_iff_mem, memL_iff, mem_encJ hA1, cJ_mul, cJ_mul, cJ_mul,
+    rw [Bool.eq_iff_iff, List.contains_iff_mem, KC.LQT.S.memL_iff, mem_encJ hA1, cJ_mul, cJ_mul, cJ_mul,
       cJ_inv, cJ_inv]
 
 private theorem hA2 : (A2X.map cJ).Perm A2X' :=
@@ -310,7 +310,7 @@ private theorem lA' : Nat.beq (CFSG.KC.LQT.S.lenL A1E) 2 = true ∧
 
 private theorem one_S0 : (1 : XJ) ∈ S0X := (hS.2.2 1).2 (Subgroup.one_mem _)
 
-private theorem s0_facts : S0X.length = 128 ∧
+public theorem s0_facts : S0X.length = 128 ∧
     strictAsc ((S0X.map enc).mergeSort (fun a b => decide (a ≤ b))) = true ∧ (1 : XJ) ∈ S0X ∧
     (∀ x ∈ S0X, ∀ g ∈ s0gen, enc (x * g) ∈ S0X.map enc) ∧ (∀ x ∈ S0X, x ^ (2 ^ 3) = 1) := by
   refine ⟨len_of hS.2.1 lS, strictAsc_nat (hS.1.map enc_injective), one_S0,
@@ -318,21 +318,21 @@ private theorem s0_facts : S0X.length = 128 ∧
       ((hS.2.2 x).1 hx) (Subgroup.subset_closure hg))), fun x hx => ?_⟩
   apply cJ_injective
   rw [cJ_sq, cJ_one]
-  exact Nat.eq_of_beq_eq_true ((allL_iff _ _).1 kSe _ ((mem_cJ hS.2.1 x).1 hx))
+  exact Nat.eq_of_beq_eq_true ((KC.LQT.P.allL_iff _ _).1 kSe _ ((mem_cJ hS.2.1 x).1 hx))
 
-private theorem a_facts : A1X.length = 2 ∧ Z2X.length = 4 ∧ A2X.length = 64 ∧
+public theorem a_facts : A1X.length = 2 ∧ Z2X.length = 4 ∧ A2X.length = 64 ∧
     (∀ a ∈ a2gen, enc a ∈ A2X.map enc) ∧ (∀ y ∈ A2X, enc y ∈ A2cl.map enc) := by
   refine ⟨len_of hA1 lA'.1, len_of hZ2 lA'.2.1, len_of hA2 lA'.2.2, fun a ha => ?_, fun y hy => ?_⟩
-  · rw [mem_encJ hA2, ← memL_iff]
-    exact (allL_iff _ _).1 kA2g _ (by rw [← a2c]; exact List.mem_map_of_mem ha)
-  · rw [mem_encJ hA2c.2.1, ← memL_iff]
-    exact (allL_iff _ _).1 kA2c _ ((mem_cJ hA2 y).1 hy)
+  · rw [mem_encJ hA2, ← KC.LQT.S.memL_iff]
+    exact (KC.LQT.P.allL_iff _ _).1 kA2g _ (by rw [← a2c]; exact List.mem_map_of_mem ha)
+  · rw [mem_encJ hA2c.2.1, ← KC.LQT.S.memL_iff]
+    exact (KC.LQT.P.allL_iff _ _).1 kA2c _ ((mem_cJ hA2 y).1 hy)
 
 private theorem hF1 : maskF F1X = F1M := fix_mask A1X hA1
 
 private theorem hF2 : maskF F2X = F2M := fix_mask A2X hA2
 
-private theorem orb1_facts : Reach gensA F1X orb1.1 orb1.2.1 orb1.2.2 ∧ orb1.1.length = 315 ∧
+public theorem orb1_facts : Reach gensA F1X orb1.1 orb1.2.1 orb1.2.2 ∧ orb1.1.length = 315 ∧
     strictAsc ((orb1.1.map maskF).mergeSort (fun a b => decide (a ≤ b))) = true := by
   have hN := Nat.eq_of_beq_eq_true o1N
   have ho : (orb1.1.map maskF).Perm O1E := by
@@ -341,10 +341,10 @@ private theorem orb1_facts : Reach gensA F1X orb1.1 orb1.2.1 orb1.2.2 ∧ orb1.1
     rw [hF1] at h
     exact h
   refine ⟨reach_bfsOrbit id (fun _ => rfl) maskF gensA F1X 1000, ?_, ?_⟩
-  · rw [← List.length_map (f := maskF), ho.length_eq, ← lenL_eq, hN]
+  · rw [← List.length_map (f := maskF), ho.length_eq, ← KC.Misc.M12Hyp.lenL_eq, hN]
   · exact strictAsc_nat (ho.nodup_iff.2 ((sortN_perm _).nodup_iff.1 (sincK_nodup o12)))
 
-private theorem orb2_facts : Reach gensA F2X orb2.1 orb2.2.1 orb2.2.2 ∧ orb2.1.length = 525 ∧
+public theorem orb2_facts : Reach gensA F2X orb2.1 orb2.2.1 orb2.2.2 ∧ orb2.1.length = 525 ∧
     strictAsc ((orb2.1.map maskF).mergeSort (fun a b => decide (a ≤ b))) = true := by
   have hN := Nat.eq_of_beq_eq_true o2N
   have ho : (orb2.1.map maskF).Perm O2E := by
@@ -353,11 +353,11 @@ private theorem orb2_facts : Reach gensA F2X orb2.1 orb2.2.1 orb2.2.2 ∧ orb2.1
     rw [hF2] at h
     exact h
   refine ⟨reach_bfsOrbit id (fun _ => rfl) maskF gensA F2X 1000, ?_, ?_⟩
-  · rw [← List.length_map (f := maskF), ho.length_eq, ← lenL_eq, hN]
+  · rw [← List.length_map (f := maskF), ho.length_eq, ← KC.Misc.M12Hyp.lenL_eq, hN]
   · exact strictAsc_nat (ho.nodup_iff.2 ((sortN_perm _).nodup_iff.1 (sincK_nodup o22)))
 
 private theorem fK1_at {x : XJ} (hx : x ∈ K1X) : ∃ h ∈ K1H, fK1 (cJ x) h = true :=
-  zip_slice (s := 240) (K := 8) (by norm_num) (by rw [← lenL_eq, Nat.eq_of_beq_eq_true lK1])
+  zip_slice (s := 240) (K := 8) (by norm_num) (by rw [← KC.Misc.M12Hyp.lenL_eq, Nat.eq_of_beq_eq_true lK1])
     (fun k hk => by
       interval_cases k
       exacts [f10, f11, f12, f13, f14, f15, f16, f17]) _ ((mem_cJ hK1.2.1 x).1 hx)
@@ -383,8 +383,8 @@ private theorem gen_norm (gens L : List XJ) {G LC : List ℕ} (hG : gens.map cJ 
   have hgc : cJ g ∈ G := by
     rw [← hG]
     exact List.mem_map_of_mem hg
-  have k := andB_true.1 ((allL_iff _ _).1 ((allL_iff _ _).1 h _ hgc) _ ((mem_cJ hL a).1 ha))
-  rw [mem_cJ hL, mem_cJ hL, cJ_conj, cJ_conjI, ← memL_iff, ← memL_iff]
+  have k := CFSG.KC.LQT.P.andB_iff.1 ((KC.LQT.P.allL_iff _ _).1 ((KC.LQT.P.allL_iff _ _).1 h _ hgc) _ ((mem_cJ hL a).1 ha))
+  rw [mem_cJ hL, mem_cJ hL, cJ_conj, cJ_conjI, ← KC.LQT.S.memL_iff, ← KC.LQT.S.memL_iff]
   exact k
 
 private theorem gen_fix (gens : List XJ) {G : List ℕ} (hG : gens.map cJ = G) (S : Finset (Fin 315))
@@ -397,9 +397,9 @@ private theorem gen_fix (gens : List XJ) {G : List ℕ} (hG : gens.map cJ = G) (
     exact List.mem_map_of_mem hg
   refine smul_mask g S ?_
   rw [hM]
-  exact Nat.eq_of_beq_eq_true ((allL_iff _ _).1 h _ hgc)
+  exact Nat.eq_of_beq_eq_true ((KC.LQT.P.allL_iff _ _).1 h _ hgc)
 
-private theorem k1_facts : K1X.length = 1920 ∧
+public theorem k1_facts : K1X.length = 1920 ∧
     strictAsc ((K1X.map enc).mergeSort (fun a b => decide (a ≤ b))) = true ∧
     (∀ x ∈ K1X, ∀ a ∈ A1X, enc (x * a * x⁻¹) ∈ A1X.map enc ∧ enc (x⁻¹ * a * x) ∈ A1X.map enc) ∧
     (∀ x ∈ K1X, x • F1X = F1X) := by
@@ -409,20 +409,17 @@ private theorem k1_facts : K1X.length = 1920 ∧
   exact ⟨List.mem_map_of_mem k.1, List.mem_map_of_mem k.2⟩
 
 private theorem ord3_of {b : XJ} (h1 : b ≠ 1) (h3 : b ^ 3 = 1) : ord3 (cJ b) = true := by
-  refine andB_true.2 ⟨?_, ?_⟩
-  · rw [notB_eq, ← cJ_one, Bool.not_eq_true', ← Bool.not_eq_true, Nat.beq_eq, cJ_injective.eq_iff]
+  refine CFSG.KC.LQT.P.andB_iff.2 ⟨?_, ?_⟩
+  · rw [KC.LQT.Cov.Parse.notB_eq', ← cJ_one, Bool.not_eq_true', ← Bool.not_eq_true, Nat.beq_eq, cJ_injective.eq_iff]
     exact h1
   · rw [← cJ_mul, ← cJ_mul, ← pow_three', h3, cJ_one]
     exact Nat.beq_refl _
 
-private theorem letB_eq (y : ℕ) (k : ℕ → Bool) : CFSG.KC.LQT.P.letB y k = k y := by
-  cases y <;> rfl
-
 private theorem q1len : Q1E.length = 32 := by
-  rw [← lenL_eq]
+  rw [← KC.Misc.M12Hyp.lenL_eq]
   exact Nat.eq_of_beq_eq_true lQ
 
-private theorem q1_facts : Q1X.length = 32 ∧
+public theorem q1_facts : Q1X.length = 32 ∧
     strictAsc ((Q1X.map enc).mergeSort (fun a b => decide (a ≤ b))) = true ∧
     (∀ q ∈ Q1X, enc q ∈ K1X.map enc) ∧ (1 : XJ) ∈ Q1X ∧
     (∀ p ∈ Q1X, ∀ q ∈ Q1X, enc (p * q) ∈ Q1X.map enc) ∧
@@ -444,24 +441,24 @@ private theorem q1_facts : Q1X.length = 32 ∧
     (mQ 1).2 (Subgroup.one_mem _), fun p hp q hq => List.mem_map_of_mem
       ((mQ _).2 (Subgroup.mul_mem _ ((mQ p).1 hp) ((mQ q).1 hq))), fun k hk q hq => ?_,
     fun q hq => ?_, fun y hy hc => ?_, fun b hb h1 h3 => ?_⟩
-  · rw [mem_encJ hK1.2.1, ← memL_iff]
-    exact (allL_iff _ _).1 kQK _ ((mem_cJ hQ1.2.1 q).1 hq)
+  · rw [mem_encJ hK1.2.1, ← KC.LQT.S.memL_iff]
+    exact (KC.LQT.P.allL_iff _ _).1 kQK _ ((mem_cJ hQ1.2.1 q).1 hq)
   · have k := gen_norm k1gen Q1X k1c hQ1.2.1 kQn k hk q hq
     exact ⟨List.mem_map_of_mem k.1, List.mem_map_of_mem k.2⟩
   · apply cJ_injective
     rw [cJ_sq, cJ_one]
-    exact Nat.eq_of_beq_eq_true ((allL_iff _ _).1 kQe _ ((mem_cJ hQ1.2.1 q).1 hq))
+    exact Nat.eq_of_beq_eq_true ((KC.LQT.P.allL_iff _ _).1 kQe _ ((mem_cJ hQ1.2.1 q).1 hq))
   · obtain ⟨h, -, hf⟩ := fK1_at hy
-    rw [mem_encJ hQ1.2.1, ← memL_iff]
-    refine impB_true (fK1_parts hf).1 ((allL_iff _ _).2 fun c hcm => ?_)
+    rw [mem_encJ hQ1.2.1, ← KC.LQT.S.memL_iff]
+    refine impB_true (fK1_parts hf).1 ((KC.LQT.P.allL_iff _ _).2 fun c hcm => ?_)
     rw [← q1c] at hcm
     obtain ⟨q, hq, rfl⟩ := List.mem_map.1 hcm
     have e : y * q = q * y := enc_injective (hc q ((mQ q).2 (Subgroup.subset_closure hq)))
     change Nat.beq (mulW 315 9 (cJ y) (cJ q)) (mulW 315 9 (cJ q) (cJ y)) = true
-    exact beq_of_eq (by rw [← cJ_mul, ← cJ_mul, e])
+    exact beq_t (by rw [← cJ_mul, ← cJ_mul, e])
   · obtain ⟨h, hH, hf⟩ := fK1_at hb
     have hh : h < 1024 := by
-      have := (allL_iff _ _).1 kH h hH
+      have := (KC.LQT.P.allL_iff _ _).1 kH h hH
       rwa [Nat.blt_eq] at this
     have hd : Nat.div h 32 < 32 := by
       change h / 32 < 32
@@ -470,10 +467,10 @@ private theorem q1_facts : Q1X.length = 32 ∧
     obtain ⟨p, hp, ep⟩ := getQ (Nat.div h 32) hd
     obtain ⟨q, hq, eq⟩ := getQ (Nat.mod h 32) hm
     have k := impB_true (fK1_parts hf).2 (ord3_of h1 h3)
-    rw [letB_eq, letB_eq, ← ep, ← eq, ← cJ_cm, ← cJ_cm, ← cJ_mul, ← cJ_mul, ← cJ_mul, ← cJ_one,
-      notB_eq, notB_eq] at k
+    rw [KC.Misc.E6Std.letB_eq', KC.Misc.E6Std.letB_eq', ← ep, ← eq, ← cJ_cm, ← cJ_cm, ← cJ_mul, ← cJ_mul, ← cJ_mul, ← cJ_one,
+      KC.LQT.Cov.Parse.notB_eq', KC.LQT.Cov.Parse.notB_eq'] at k
     refine ⟨p, hp, q, hq, ?_⟩
-    rcases orB_true.1 k with k | k
+    rcases CFSG.KC.LQT.P.orB_iff.1 k with k | k
     · left
       intro e
       rw [Bool.not_eq_true', ← Bool.not_eq_true, Nat.beq_eq] at k
@@ -484,7 +481,7 @@ private theorem q1_facts : Q1X.length = 32 ∧
       exact k (cJ_injective.eq_iff.2 (enc_injective e))
 
 private theorem fK2_at {x : XJ} (hx : x ∈ K2X) : fK2 (cJ x) = true :=
-  allL_slice (s := 192) (K := 6) (by norm_num) (by rw [← lenL_eq, Nat.eq_of_beq_eq_true lK2])
+  allL_slice (s := 192) (K := 6) (by norm_num) (by rw [← KC.Misc.M12Hyp.lenL_eq, Nat.eq_of_beq_eq_true lK2])
     (fun k hk => by
       interval_cases k
       exacts [f20, f21, f22, f23, f24, f25]) _ ((mem_cJ hK2.2.1 x).1 hx)
@@ -497,8 +494,8 @@ private theorem fK2_parts {x : XJ} (hf : fK2 (cJ x) = true) :
   exact ⟨h1, (allBs_cons hf).1⟩
 
 private theorem A2X_cl (x : XJ) (hx : x ∈ A2X) : x ∈ A2cl := by
-  rw [mem_cJ hA2c.2.1, ← memL_iff]
-  exact (allL_iff _ _).1 kA2c _ ((mem_cJ hA2 x).1 hx)
+  rw [mem_cJ hA2c.2.1, ← KC.LQT.S.memL_iff]
+  exact (KC.LQT.P.allL_iff _ _).1 kA2c _ ((mem_cJ hA2 x).1 hx)
 
 private theorem A2X_iff (x : XJ) : x ∈ A2X ↔ x ∈ Subgroup.closure {g | g ∈ a2gen} := by
   rw [← hA2c.2.2 x]
@@ -523,7 +520,7 @@ private theorem k2_norm (x : XJ) (hx : x ∈ K2X) :
     exact List.mem_map_of_mem (gen_norm k2gen A2X k2c hA2 kN2 g hg a (a2g_A2X a ha)).1
   exact hle ((hK2.2.2 x).1 hx)
 
-private theorem k2_facts : K2X.length = 1152 ∧
+public theorem k2_facts : K2X.length = 1152 ∧
     strictAsc ((K2X.map enc).mergeSort (fun a b => decide (a ≤ b))) = true ∧
     (∀ x ∈ K2X, nrmTestGens enc (A2X.map enc) a2gen x = true) ∧ (∀ x ∈ K2X, x • F2X = F2X) := by
   refine ⟨len_of hK2.2.1 lK2, strictAsc_nat (hK2.1.map enc_injective), fun x hx => ?_,
@@ -531,7 +528,7 @@ private theorem k2_facts : K2X.length = 1152 ∧
   exact (mem_normalizer_of_gens enc enc_injective _ A2X a2gen (fun y => (A2X_iff y).symm)
     a2g_A2X (fun y hy => (A2X_iff y).1 hy) x).1 (k2_norm x hx)
 
-private theorem q2_facts :
+public theorem q2_facts :
     strictAsc ((A2X.map enc).mergeSort (fun a b => decide (a ≤ b))) = true ∧
     (∀ q ∈ A2X, enc q ∈ K2X.map enc) ∧ (1 : XJ) ∈ A2X ∧
     (∀ p ∈ A2X, ∀ q ∈ A2X, enc (p * q) ∈ A2X.map enc) ∧
@@ -545,9 +542,9 @@ private theorem q2_facts :
   have hnd : A2X.Nodup := hS.1.filter _
   refine ⟨strictAsc_nat (hnd.map enc_injective), fun q hq => ?_, ?_, fun p hp q hq => ?_,
     fun k hk q hq => ?_, fun q hq => ?_, fun y hy hc => ?_, fun b hb h1 h3 => ?_, ?_⟩
-  · rw [mem_encJ hK2.2.1, ← memL_iff]
-    exact (allL_iff _ _).1 kAK _ ((mem_cJ hA2 q).1 hq)
-  · rw [mem_cJ hA2, cJ_one, ← memL_iff]
+  · rw [mem_encJ hK2.2.1, ← KC.LQT.S.memL_iff]
+    exact (KC.LQT.P.allL_iff _ _).1 kAK _ ((mem_cJ hA2 q).1 hq)
+  · rw [mem_cJ hA2, cJ_one, ← KC.LQT.S.memL_iff]
     exact kA1
   · exact List.mem_map_of_mem ((A2X_iff _).2 (Subgroup.mul_mem _ ((A2X_iff p).1 hp)
       ((A2X_iff q).1 hq)))
@@ -555,14 +552,14 @@ private theorem q2_facts :
     exact ⟨List.mem_map_of_mem k.1, List.mem_map_of_mem k.2⟩
   · apply cJ_injective
     rw [cJ_sq, cJ_one]
-    exact Nat.eq_of_beq_eq_true ((allL_iff _ _).1 kAe _ ((mem_cJ hA2 q).1 hq))
-  · rw [mem_encJ hA2, ← memL_iff]
-    refine impB_true (fK2_parts (fK2_at hy)).1 ((allL_iff _ _).2 fun c hcm => ?_)
+    exact Nat.eq_of_beq_eq_true ((KC.LQT.P.allL_iff _ _).1 kAe _ ((mem_cJ hA2 q).1 hq))
+  · rw [mem_encJ hA2, ← KC.LQT.S.memL_iff]
+    refine impB_true (fK2_parts (fK2_at hy)).1 ((KC.LQT.P.allL_iff _ _).2 fun c hcm => ?_)
     rw [← a2c] at hcm
     obtain ⟨q, hq, rfl⟩ := List.mem_map.1 hcm
     have e : y * q = q * y := enc_injective (hc q (a2g_A2X q hq))
     change Nat.beq (mulW 315 9 (cJ y) (cJ q)) (mulW 315 9 (cJ q) (cJ y)) = true
-    exact beq_of_eq (by rw [← cJ_mul, ← cJ_mul, e])
+    exact beq_t (by rw [← cJ_mul, ← cJ_mul, e])
   · have h := impB_true (fK2_parts (fK2_at hb)).2 (ord3_of h1 h3)
     have e : (A2X.map fun q => enc (q * b * q⁻¹ * b⁻¹)) =
         (A2X.map cJ).map (fun q => encW 315 9 (cmW q (cJ b))) := map_cJ A2X _ _ fun q => by
@@ -571,7 +568,7 @@ private theorem q2_facts :
     exact fiveK_sound _ _ h
   · rw [len_of hK2.2.1 lK2, len_of hA2 lA'.2.2]
 
-private theorem gen_facts :
+public theorem gen_facts :
     (jLetters.all fun g => (K1X ++ K2X).any fun x => enc x == enc g) = true ∧
     evalW jLetters wordA = paC ∧ evalW jLetters wordB = pbC := by
   have hj : jLetters.map cJ = List.append S0G [t1C, t2C] := by

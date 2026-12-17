@@ -43,7 +43,7 @@ theorem msA_of_baumann [Finite G] {X T V L P : Subgroup G} {hV : IsElemAbelian 2
   have hTnL : T ≤ normalizer (L : Set G) := hT.1.trans hn
   have hTnS : T ≤ normalizer (S : Set G) := hTP.trans hPnS
   have hTnLS : T ≤ normalizer ((L ⊔ S : Subgroup G) : Set G) :=
-    CFSG.Quasithin.B2F.le_normalizer_sup hTnL hTnS
+    A1a.le_normalizer_sup hTnL hTnS
   have hLnLS : L ≤ normalizer ((L ⊔ S : Subgroup G) : Set G) :=
     le_sup_left.trans Subgroup.le_normalizer
   have hXnLS : X ≤ normalizer ((L ⊔ S : Subgroup G) : Set G) := by
@@ -78,7 +78,7 @@ theorem msA_of_baumann [Finite G] {X T V L P : Subgroup G} {hV : IsElemAbelian 2
     have hKH' : K ≤ H' := CFSG.LieType.BorelTits.pCoreOf_le 2 H'
     have hK2 : IsPGroup 2 K := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H'
     have hTnH' : T ≤ normalizer (H' : Set G) :=
-      CFSG.Quasithin.B2F.le_normalizer_inf (hTP.trans Subgroup.le_normalizer) hTnLS
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hTP.trans Subgroup.le_normalizer) hTnLS
     have hPnK : P ≤ normalizer (K : Set G) := by
       intro x hx
       obtain ⟨l, hl, t, ht, rfl⟩ := hprod x (hPX.le hx)

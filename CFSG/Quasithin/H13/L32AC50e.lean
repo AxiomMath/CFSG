@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1J4OutRed
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.H13.L32AC50b
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -26,7 +27,7 @@ theorem e9_closed : (1 : Perm (Fin 7)) ∈ e9List ∧
       e9List.all (fun a => e9List.all fun b => decide (a * b ∈ e9List)) = true ∧
       e9List.all (fun a => decide (a⁻¹ ∈ e9List)) = true := by
     decide +kernel
-  exact ⟨of_decide_eq_true h.1, of_all₂ h.2.1, of_all h.2.2⟩
+  exact ⟨of_decide_eq_true h.1, of_all₂ h.2.1, forall_mem_of_all h.2.2⟩
 
 theorem e9_facts : e9List.Nodup ∧ e9List.length = 9 ∧
     (∀ a ∈ e9List, ∀ b ∈ e9List, a * b = b * a) ∧ ∀ a ∈ e9List, a ^ 3 = 1 := by
@@ -34,7 +35,7 @@ theorem e9_facts : e9List.Nodup ∧ e9List.length = 9 ∧
       e9List.all (fun a => e9List.all fun b => decide (a * b = b * a)) = true ∧
       e9List.all (fun a => decide (a ^ 3 = 1)) = true := by
     decide +kernel
-  exact ⟨h.1, h.2.1, of_all₂ h.2.2.1, of_all h.2.2.2⟩
+  exact ⟨h.1, h.2.1, of_all₂ h.2.2.1, forall_mem_of_all h.2.2.2⟩
 
 @[expose] def e9Sub : Subgroup (Perm (Fin 7)) := listSub e9List e9_closed
 
@@ -146,6 +147,6 @@ theorem exists_e9_of_hom {A B : Type*} [Group A] [Finite A] [Group B] (φ : A �
 
 theorem two_le_pRank_of_e9 {X : Type*} [Group X] [Finite X] {P : Subgroup X}
     (hP : IsElementaryAbelian 3 P) (h9 : Nat.card P = 9) : 2 ≤ CFSG.pRank 3 X :=
-  CFSG.LieType.SteinbergBR.le_pRank_of_card (by norm_num) P hP (by rw [h9]; norm_num)
+  RankThree.PartOne.le_pRank_of_elementaryAbelian (by norm_num) P hP (by rw [h9]; norm_num)
 
 end CFSG.Quasithin.H13.L32A.C

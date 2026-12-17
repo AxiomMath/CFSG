@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ThreePointLeastFailureOuter
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.RankOnePairCentralizerModel
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionNoncentralPairActionPerfect
+import CFSG.Shared.Open.FusionDefs_4
 
 public noncomputable section
 
@@ -37,18 +38,6 @@ variable {G : Type u} [Group G] [Finite G]
     Group.IsSolvable (outerAutomorphismGroup L)
 
 omit [Finite G] in
-theorem mem_map_conj_inv_iff (L : Subgroup G) (g x : G) :
-    x ∈ L.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * x * g⁻¹ ∈ L := by
-  rw [Subgroup.mem_map_equiv]
-  simp
-
-omit [Finite G] in
-theorem pointClass_rightConjugate_mem {z x : G} (hx : x ∈ involutionPointClass z) (g : G) :
-    rightConjugateElem x g ∈ involutionPointClass z := by
-  obtain ⟨k, rfl⟩ := hx
-  exact ⟨k * g, (rightConjugateElem_comp z k g).symm⟩
-
-omit [Finite G] in
 theorem involutionHullConditions_conj {H : Subgroup G} {z u : G} {L : Subgroup G}
     (hL : InvolutionHullConditions H z u L) (g : G) :
     InvolutionHullConditions H z (rightConjugateElem u g)
@@ -81,11 +70,11 @@ theorem involutionHullConditions_conj {H : Subgroup G} {z u : G} {L : Subgroup G
   · rw [hmem]
     convert hsL using 1
     group
-  · exact pointClass_rightConjugate_mem hsD g
+  · exact LocalCriterionGeometry.pointClass_right_conjugate_mem hsD g
   · intro x hx hxo
     have hl := hinv _ ((hmem x).mp hx) (by
       rw [show g * x * g⁻¹ = MulAut.conj g x by simp, MulEquiv.orderOf_eq, hxo])
-    have := pointClass_rightConjugate_mem hl g
+    have := LocalCriterionGeometry.pointClass_right_conjugate_mem hl g
     simpa [rightConjugateElem, mul_assoc] using this
   · intro a b ha hb
     have hfix : ∀ c : pointRightCosetSpace H,

@@ -15,18 +15,6 @@ open Subgroup
 
 variable {G : Type*} [Group G]
 
-theorem exists_minimal_normal [Finite G] [Nontrivial G] :
-    ∃ S : Subgroup G, S.Normal ∧ S ≠ ⊥ ∧ ∀ L : Subgroup G, L.Normal → L ≤ S → L = ⊥ ∨ L = S := by
-  have hne : ∃ S : Subgroup G, S.Normal ∧ S ≠ ⊥ := ⟨⊤, inferInstance, top_ne_bot⟩
-  obtain ⟨S, ⟨hSn, hS0⟩, hmin⟩ := WellFounded.has_min (wellFounded_lt (α := Subgroup G))
-    {S : Subgroup G | S.Normal ∧ S ≠ ⊥} hne
-  refine ⟨S, hSn, hS0, fun L hL hLS => ?_⟩
-  by_cases hL0 : L = ⊥
-  · exact Or.inl hL0
-  · right
-    by_contra hne'
-    exact hmin L ⟨hL, hL0⟩ (lt_of_le_of_ne hLS hne')
-
 theorem not_dvd_card_sup_of_normal {A B : Subgroup G} [B.Normal] (hA : ¬ 3 ∣ Nat.card A)
     (hB : ¬ 3 ∣ Nat.card B) : ¬ 3 ∣ Nat.card ↥(A ⊔ B) := by
   have h1 : Nat.card B * (B.relIndex (A ⊔ B)) = Nat.card ↥(A ⊔ B) := by

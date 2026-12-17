@@ -32,7 +32,7 @@ theorem rankOneNode_spinMinus_short {k : Fin (n - 1)} (hk : ¬k.val + 1 < n - 1)
     charP_of_injective_algebraMap (algebraMap F (ShortField b c)).injective 2
   exact rankOneNode_of_rankOneRels (shortRels n hirr k) (mem_minusRootGroup_single_iff hirr hk)
     (mem_minusRootGroup_neg_single_iff hirr hk) (shortRels_x_injective hirr k)
-    SpinMinusClosed.card_shortField
+    HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField
 
 include hirr in
 theorem parabCore_spinMinus (hn : 4 ≤ n) {Y : Type} [Group Y] [Finite Y]

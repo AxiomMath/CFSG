@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151S5A
 public import CFSG.Quasithin.EmptyFaithful.S151S4D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,29 +14,16 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem pCoreOf_le_of_isSubnormal' {H K : Subgroup G} (h : IsSubnormal H K) :
-    pCoreOf 2 H ≤ pCoreOf 2 K := by
-  induction h with
-  | refl => exact le_rfl
-  | @step H M K hle hN _ ih =>
-    refine le_trans ?_ ih
-    have hHM : M ≤ Subgroup.normalizer (H : Set G) :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mp hN
-    exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      ((CFSG.LieType.BorelTits.pCoreOf_le 2 H).trans hle)
-      (hHM.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 H))
-      (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H)
-
 theorem inf_pCoreOf_eq {L X : Subgroup G} (hLX : L ≤ X) (hsub : IsSubnormal L X) :
     L ⊓ pCoreOf 2 X = pCoreOf 2 L := by
   apply le_antisymm
   · have hQN : L ≤ Subgroup.normalizer ((pCoreOf 2 X : Subgroup G) : Set G) :=
       hLX.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X)
     have hN : L ≤ Subgroup.normalizer ((L ⊓ pCoreOf 2 X : Subgroup G) : Set G) :=
-      fun x hx => zb_mem_normalizer_inf (Subgroup.le_normalizer hx) (hQN hx)
+      fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx) (hQN hx)
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left hN
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X).to_le inf_le_right)
-  · exact le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 L) (pCoreOf_le_of_isSubnormal' hsub)
+  · exact le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 L) (H13.A5.pCoreOf_two_le_of_subnormal hsub)
 
 theorem charTwo_sup_of_simple_comp {L S : Subgroup G} (hS2 : IsPGroup 2 ↥S)
     (hsub : IsSubnormal L (L ⊔ S)) (hperf : ⁅L, L⁆ = L) (hchar : CharTwo L)
@@ -60,7 +49,7 @@ theorem charTwo_sup_of_simple_comp {L S : Subgroup G} (hS2 : IsPGroup 2 ↥S)
       rwa [this] at hy
   let π : ↥X →* ↥X ⧸ Q' := QuotientGroup.mk' Q'
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective Q'
-  have hO : CFSG.pCore 2 (↥X ⧸ Q') = ⊥ := pCore_two_quotient_eq_bot
+  have hO : CFSG.pCore 2 (↥X ⧸ Q') = ⊥ := RankThree.PartTwo.Sec15.SimsBaumann.sbl2cyc_pCore_quotient
   let ψ : ↥L →* ↥X ⧸ Q' := π.comp (Subgroup.inclusion hLX)
   let J : Subgroup (↥X ⧸ Q') := ψ.range
   have hJeq : J = (L.subgroupOf X).map π := by
@@ -82,13 +71,13 @@ theorem charTwo_sup_of_simple_comp {L S : Subgroup G} (hS2 : IsPGroup 2 ↥S)
       rwa [this] at hy
     · intro hx
       have h1 : (x : G) ∈ pCoreOf 2 L := ⟨x, by assumption, rfl⟩
-      exact pCoreOf_le_of_isSubnormal' hsub h1
+      exact H13.A5.pCoreOf_two_le_of_subnormal hsub h1
   let e : (↥L ⧸ CFSG.pCore 2 ↥L) ≃* ↥J :=
     (QuotientGroup.quotientMulEquivOfEq hkerψ.symm).trans (QuotientGroup.quotientKerEquivRange ψ)
   have hJq : CFSG.IsQuasisimple ↥J := CFSG.LocalCores.isQuasisimple_of_mulEquiv e hq
   have hJsub : J.IsSubnormal := by
     rw [hJeq]
-    exact ((isSubnormal_iff_subgroupOf hLX).mp hsub).map hπs
+    exact ((IsSubnormal.iff_subgroupOf hLX).mp hsub).map hπs
   have hJcomp : CFSG.IsComponent J := ⟨hJq, hJsub⟩
   have hJz : ∀ x ∈ J, (∀ y ∈ J, y * x = x * y) → x = 1 := by
     intro x hx hxc
@@ -165,7 +154,7 @@ theorem charTwo_sup_of_simple_comp {L S : Subgroup G} (hS2 : IsPGroup 2 ↥S)
           _ ≤ N := by
             refine twoResidual_le_of_isTwoQuotient le_sup_left ((sup_le hNX hQX).trans hXN) ?_
             intro y hy
-            obtain ⟨n, hn, q, hq, rfl⟩ := mem_mul_of_le_normalizer (hQX.trans hXN) hy
+            obtain ⟨n, hn, q, hq, rfl⟩ := exists_mul_of_sup (hQX.trans hXN) hy
             obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X ⟨q, hq⟩
             have hqk : q ^ 2 ^ k = 1 := by
               have := congrArg Subtype.val hk
@@ -173,7 +162,7 @@ theorem charTwo_sup_of_simple_comp {L S : Subgroup G} (hS2 : IsPGroup 2 ↥S)
             obtain ⟨q', hq', hqe⟩ := mul_pow_mem_of_mem_normalizer (hXN (hQX hq)) hn (2 ^ k)
             exact ⟨k, by rw [hqe, hqk, mul_one]; exact hq'⟩
       have hLC : L ≤ Subgroup.centralizer (pCoreOf 2 L : Set G) := fun l hl =>
-        Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr (pCoreOf_le_of_isSubnormal' hsub))
+        Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr (H13.A5.pCoreOf_two_le_of_subnormal hsub))
           ((hLN hl).2)
       have hLO : L ≤ pCoreOf 2 L := fun l hl => hchar ⟨hl, hLC hl⟩
       have htriv : ∀ x : ↥L ⧸ CFSG.pCore 2 ↥L, x = 1 := by

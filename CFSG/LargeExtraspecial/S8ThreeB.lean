@@ -4,12 +4,13 @@ public import CFSG.LargeExtraspecial.S9GenA
 public import CFSG.LargeExtraspecial.S8Dim4
 public import CFSG.LargeExtraspecial.S8FiveC
 public import CFSG.LargeExtraspecial.S8One
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.S8
 
@@ -89,14 +90,14 @@ theorem exists_Nbar_conj_eq_mul_of_mem_Abar (D : Std H C ht ht1 hVQ) {τ : S.O}
   obtain ⟨n, hn, hnτ⟩ := hnc
   refine ⟨n, hn, ?_⟩
   have hc := D.hNc n hn τ hτA.2
-  rcases eq_one_or_eq_of_mem_zpowers htt hc with h | h
+  rcases mem_zpowers_involution htt hc with h | h
   · exfalso
     apply hnτ
     calc n * τ = (n * τ * n⁻¹ * τ⁻¹) * (τ * n) := by group
       _ = τ * n := by rw [h, one_mul]
   · calc n * τ * n⁻¹ = (n * τ * n⁻¹ * τ⁻¹) * τ := by group
       _ = t * τ := by rw [h]
-      _ = τ * t := Lbar_comm S H.conj_mem ht hτA.1
+      _ = τ * t := Setting.Lbar_comm S H.conj_mem ht hτA.1
 
 theorem hkey_of_hsub (D : Std H C ht ht1 hVQ)
     (hsub : ∀ x ∈ S.Mbar, x * t * x⁻¹ ∈ S.Lbar g → x * t * x⁻¹ ∈ Nbar S g t) :
@@ -104,7 +105,7 @@ theorem hkey_of_hsub (D : Std H C ht ht1 hVQ)
   rintro τ ⟨hτL, x, hxM, rfl⟩ hτt
   have htt : t * t = 1 := mul_self_of_mem_Lbar S H.conj_mem ht
   refine exists_Nbar_conj_eq_mul_of_mem_Abar D ⟨hτL, hsub x hxM hτL⟩ fun hz => ?_
-  rcases eq_one_or_eq_of_mem_zpowers htt hz with h | h
+  rcases mem_zpowers_involution htt hz with h | h
   · apply ht1
     have := congrArg (fun y => x⁻¹ * y * x) h
     simpa [mul_assoc] using this

@@ -12,18 +12,6 @@ open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.M1F2 CFSG.KC.Co1F2 CFSG.Sporadic.SmallF2
 theorem andB_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
   cases a <;> cases b <;> simp_all [andB]
 
-theorem allN_spec {n : Nat} {f : Nat → Bool} (h : allN n f = true) : ∀ i < n, f i = true := by
-  induction n with
-  | zero => intro i hi; exact absurd hi (Nat.not_lt_zero i)
-  | succ n ih =>
-    obtain ⟨h1, h2⟩ := andB_true h
-    intro i hi
-    rcases Nat.lt_or_ge i n with hl | hl
-    · exact ih h2 i hl
-    · have : i = n := by omega
-      subst this
-      exact h1
-
 theorem allS_cover {S ns n : Nat} {f : Nat → Bool}
     (hS : ∀ s < ns, allS (Nat.mul s S) (sliceN n S s) f = true)
     (hn : n ≤ ns * S) : ∀ h < n, f h = true := by
@@ -46,7 +34,7 @@ theorem allS_cover {S ns n : Nat} {f : Nat → Bool}
         exact Nat.div_add_mod h S
       omega
     · exact hm
-  have := allN_spec (hS (h / S) hs) (h % S) hlen
+  have := Co1F2.ctAllN_spec (hS (h / S) hs) (h % S) hlen
   have e : Nat.add (Nat.mul (h / S) S) (h % S) = h := by
     simp only [Nat.add_eq, Nat.mul_eq]
     rw [Nat.mul_comm]

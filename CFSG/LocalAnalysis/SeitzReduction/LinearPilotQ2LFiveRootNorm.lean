@@ -11,6 +11,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRootSL2Aut
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSetup
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2OddSplit
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotSiegelParamCore
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -56,9 +59,9 @@ theorem exists_mulEquiv_fieldKind_two_of_equiv (hset : SeitzSetting G L) {n : �
           LinearFlag.fieldAut (n - 2) F σ (ψ k) := by
   have hK1 : Nat.card K = 2 ^ 1 := by rw [pow_one]; exact hK
   have : Finite K := finite_of_card_eq_two_pow hK1
-  obtain ⟨F, _, _, hF, ⟨ψ₀⟩⟩ := exists_projectiveSL_equiv_of_lieModel_PSL hmodel
+  obtain ⟨F, _, _, hF, ⟨ψ₀⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hmodel
   have hF4 : Nat.card F = 4 := by rw [hF]; norm_num
-  have : CharP F 2 := SeitzQ2.charTwo_of_natCard_eq_two_pow hF
+  have : CharP F 2 := charTwo_of_natCard_eq_two_pow hF
   obtain ⟨ι, σ, hσ1, hσσ, hfix⟩ := exists_subfield_involution (le_refl 1) hK1 hF
   set Db := ((modelToG e (blockSL (K := K) ({a, b}ᶜ : Finset (Fin n)))).subgroupOf
     (centralizer (modelToG e X₀ : Set G))).map

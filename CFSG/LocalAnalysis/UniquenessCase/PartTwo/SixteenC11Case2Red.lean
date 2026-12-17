@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC2MModel
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1FbSyl
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.WreathSylow
 import TauCeti.RepresentationTheory.CharacterTable.Solvable
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 
 public section
 
@@ -204,12 +205,6 @@ theorem s16c11_isPGroup_inf_centSub_fixV [Finite W] {X K L₀ X₀ T : Subgroup 
   change c.1 ^ 2 ^ (m + 1) = 1
   rw [hc_eq.symm, hcm.mul_pow, hκ1, hξ1, mul_one]
 
-private theorem s16c11_card_isSym_three {X : Type} [Group X] (h : IsSym X 3) :
-    Nat.card X = 6 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_perm, Nat.card_fin]
-  norm_num
-
 private theorem s16c11_pow_three_of_mem {A : Type*} [Group A] [Finite A] {P : Subgroup A}
     {m n : ℕ} (hm : ¬ 3 ∣ m) (hP : Nat.card ↥P ∣ 3 * m) {x : A} (hx : x ∈ P)
     (hxn : x ^ 3 ^ n = 1) : x ^ 3 = 1 := by
@@ -328,7 +323,7 @@ theorem s16c11_routeF_data_of_rf3 [Finite W] {X K L₀ T : Subgroup (MulAut W)} 
   refine ⟨K ⊔ X₀, sup_le_sup_left hX₀L K, ?_, ?_, ?_, ?_⟩
   · intro t ht
     obtain ⟨a', ha', b, hb, rfl⟩ := hTdec t ht
-    exact mul_mem (mem_sup_left ha'.2) (mem_sup_right (hT₀X₀ hb))
+    exact mul_mem (Subgroup.mem_sup_left ha'.2) (Subgroup.mem_sup_right (hT₀X₀ hb))
   · refine TauCeti.isSolvable_of_card_dvd_prime_pow_mul_prime_pow Nat.prime_two Nat.prime_three
       (a := a + 1) (b := 2) ?_
     rw [hcard]

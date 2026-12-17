@@ -303,3 +303,29 @@ end Data
         Fail614NormalizerRank P M (zpowers x ⊔ zpowers z)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614G.Ctx
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {S : Subgroup G} {K : Subgroup G}
+
+omit [Finite G] in
+public theorem kPar_le_KO : kPar H S K ≤ K ⊔ pCoreOf 2 H := inf_le_left
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614G.Ctx
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614G.Ctx
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {S : Subgroup G} {K : Subgroup G}
+
+omit [Finite G] in
+public theorem kRad_le_KO : kRad H S K ≤ K ⊔ pCoreOf 2 H := inf_le_right
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614G.Ctx

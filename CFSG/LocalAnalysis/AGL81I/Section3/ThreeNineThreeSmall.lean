@@ -13,14 +13,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 
 variable {X : Type} [Group X] [Finite X] {K E D X₁ : Subgroup X} {d : ℕ}
 
-theorem five_le_of_prime_of_ne {d : ℕ} (hd : d.Prime) (h2 : d ≠ 2) (h3 : d ≠ 3) : 5 ≤ d := by
-  have h2le := hd.two_le
-  by_contra hlt
-  interval_cases d
-  · exact h2 rfl
-  · exact h3 rfl
-  · exact absurd hd (by decide)
-
 theorem false_of_threeNineHyp_A6 (h : ThreeNineHyp K E D X₁ 3 d)
     (φ : ↥K ≃* alternatingGroup (Fin 6)) : False := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -41,7 +33,7 @@ theorem false_of_threeNineHyp_A6 (h : ThreeNineHyp K E D X₁ 3 d)
     rw [Subgroup.mem_bot]
     exact φ.injective (by rw [this, map_one])
   have hOut : Nat.card (Outer ↥K) = Nat.card (Outer (alternatingGroup (Fin 6))) :=
-    CFSG.Sporadic.SteinbergBI.card_outer_eq_of_mulEquiv φ
+    RankThree.PartOne.card_outer_eq_of_mulEquiv φ
   have hout3 : ¬ 3 ∣ Nat.card (Outer ↥K) := by
     rw [hOut]
     exact CFSG.RankThree.PartTwo.Sec4.Item434Alt.not_three_dvd_card_outer_six
@@ -49,7 +41,7 @@ theorem false_of_threeNineHyp_A6 (h : ThreeNineHyp K E D X₁ 3 d)
     rw [hOut]
     exact CFSG.RankThree.PartOne.card_outer_alternating_le_four (by norm_num)
   have hpos : 0 < Nat.card (Outer ↥K) := Nat.card_pos
-  have hd5le : 5 ≤ d := five_le_of_prime_of_ne h.d_prime h.d_ne_two h.d_ne
+  have hd5le : 5 ≤ d := Nat.Prime.five_le_of_ne_two_of_ne_three h.d_prime h.d_ne_two h.d_ne
   have houtd : ¬ d ∣ Nat.card (Outer ↥K) := fun hd => by
     have := Nat.le_of_dvd hpos hd
     omega

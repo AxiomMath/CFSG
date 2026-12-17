@@ -2,21 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75Cfg
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75L4
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Fin76b
 
 open CFSG.Open
-
-theorem IsElemAbelian.comm_of_mem {G : Type} [Group G] {H : Subgroup G} (hH : IsElemAbelian 2 H)
-    {x y : G} (hx : x ∈ H) (hy : y ∈ H) : x * y = y * x :=
-  congrArg Subtype.val (hH.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
-theorem IsElemAbelian.sq_eq_one {G : Type} [Group G] {H : Subgroup G} (hH : IsElemAbelian 2 H)
-    {x : G} (hx : x ∈ H) : x * x = 1 := by
-  rw [← pow_two]
-  exact hH.2 x hx
 
 theorem exists_nontriv_of_card_two {S : Type} [Group S] (C : Subgroup S) (h : Nat.card C = 2) :
     ∃ ℓ : S, ℓ ∈ C ∧ ℓ ≠ 1 ∧ ∀ x ∈ C, x = 1 ∨ x = ℓ := by
@@ -79,10 +72,10 @@ theorem coords_sub {S : Type} [Group S] [Finite S] {A : Subgroup S} (hA : IsElem
       x = p * (q * r) := by
   intro x hx
   have hc : ∀ u v : A, u * v = v * u := fun u v =>
-    Subtype.ext (IsElemAbelian.comm_of_mem hA u.2 v.2)
+    Subtype.ext (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA u.2 v.2)
   have hcoords := coords_of_card hc hA8 (⟨p, hp⟩ : A) ⟨q, hq⟩ ⟨r, hr⟩
-    (fun h => hp1 (congrArg Subtype.val h)) (Subtype.ext (IsElemAbelian.sq_eq_one hA hp))
-    (Subtype.ext (IsElemAbelian.sq_eq_one hA hq)) (fun h => hq1 (congrArg Subtype.val h))
+    (fun h => hp1 (congrArg Subtype.val h)) (Subtype.ext (ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hA hp))
+    (Subtype.ext (ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hA hq)) (fun h => hq1 (congrArg Subtype.val h))
     (fun h => hqp (congrArg Subtype.val h)) (fun h => hr1 (congrArg Subtype.val h))
     (fun h => hrp (congrArg Subtype.val h)) (fun h => hrq (congrArg Subtype.val h))
     (fun h => hrpq (congrArg Subtype.val h))
@@ -193,12 +186,6 @@ theorem exists_F_of_invol {S : Type} [Group S] {x y : S} (hxy : x * y = y * x) (
   · exact hy
   · exact hsq
 
-theorem eq_of_comm_one {G : Type} [Group G] {x y : G} (h : x * y * x⁻¹ * y⁻¹ = 1) :
-    x * y = y * x := by
-  have h' := mul_inv_eq_one.mp h
-  calc x * y = x * y * x⁻¹ * x := by group
-    _ = y * x := by rw [h']
-
 theorem eq_of_comm_eq {G : Type} [Group G] {x y z : G} (h : x * y * x⁻¹ * y⁻¹ = z) :
     x * y = z * (y * x) := by
   calc x * y = (x * y * x⁻¹ * y⁻¹) * (y * x) := by group
@@ -223,20 +210,6 @@ theorem exists_notMem_of_card {S : Type} [Group S] {A E : Subgroup S} (hA : Nat.
   rw [inf_of_le_left hle] at hAE
   omega
 
-theorem commute_mul_right_iff_of {G : Type} [Group G] {g x y : G} (hgx : Commute g x) :
-    Commute g (x * y) ↔ Commute g y := by
-  constructor
-  · intro h
-    have h1 : x * (g * y) = x * (y * g) := by
-      calc x * (g * y) = (x * g) * y := (mul_assoc _ _ _).symm
-        _ = (g * x) * y := by rw [hgx.eq]
-        _ = g * (x * y) := mul_assoc _ _ _
-        _ = (x * y) * g := h
-        _ = x * (y * g) := mul_assoc _ _ _
-    exact mul_left_cancel h1
-  · intro h
-    exact hgx.mul_right h
-
 theorem cfg2_of_AB {S : Type} [Group S] [Finite S] (A B E : Subgroup S)
     (hA : IsElemAbelian 2 A) (hA8 : Nat.card A = 8) (hB : IsElemAbelian 2 B) (hB8 : Nat.card B = 8)
     (hE : IsElemAbelian 2 E) (hE8 : Nat.card E = 8) (hEn : E.Normal)
@@ -250,7 +223,7 @@ theorem cfg2_of_AB {S : Type} [Group S] [Finite S] (A B E : Subgroup S)
   have hℓB : ℓ ∈ B := (Subgroup.mem_inf.mp hℓAB).2
   have hABE : A ⊓ B ≤ E := inf_le_of_cards hAB2 hAE hBE hE8
   have hℓE : ℓ ∈ E := hABE hℓAB
-  have hℓℓ : ℓ * ℓ = 1 := IsElemAbelian.sq_eq_one hA hℓA
+  have hℓℓ : ℓ * ℓ = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hA hℓA
   have hAB_of : ∀ x, x ∈ A → x ∈ B → x = 1 ∨ x = ℓ := fun x hxA hxB =>
     hABc x (Subgroup.mem_inf.mpr ⟨hxA, hxB⟩)
   obtain ⟨a, haAE, ha_nz⟩ := exists_notMem_zpowers (A ⊓ E) hAE.symm.le hℓℓ hℓ1
@@ -272,7 +245,7 @@ theorem cfg2_of_AB {S : Type} [Group S] [Finite S] (A B E : Subgroup S)
     exact B.mul_mem hℓB hbB)
   obtain ⟨a', ha'A, ha'E⟩ := exists_notMem_of_card hA8 hAE
   obtain ⟨b', hb'B, hb'E⟩ := exists_notMem_of_card hB8 hBE
-  have ha'sq : a' * a' = 1 := IsElemAbelian.sq_eq_one hA ha'A
+  have ha'sq : a' * a' = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hA ha'A
   have ha'1 : a' ≠ 1 := fun h => ha'E (by rw [h]; exact E.one_mem)
   have ha'ℓ : a' ≠ ℓ := fun h => ha'E (by rw [h]; exact hℓE)
   have ha'a : a' ≠ a := fun h => ha'E (by rw [h]; exact haE)
@@ -290,16 +263,16 @@ theorem cfg2_of_AB {S : Type} [Group S] [Finite S] (A B E : Subgroup S)
   have hcoE : ∀ x ∈ E, x = 1 ∨ x = ℓ ∨ x = a ∨ x = ℓ * a ∨ x = b ∨ x = ℓ * b ∨ x = a * b ∨
       x = ℓ * (a * b) :=
     coords_sub hE hE8 hℓE haE hbE hℓ1 ha1 haℓ hb1 hbℓ hba hbℓa
-  have hab : a * b = b * a := IsElemAbelian.comm_of_mem hE haE hbE
-  have hℓa : ℓ * a = a * ℓ := IsElemAbelian.comm_of_mem hA hℓA haA
-  have hℓb' : ℓ * b' = b' * ℓ := IsElemAbelian.comm_of_mem hB hℓB hb'B
+  have hab : a * b = b * a := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hE haE hbE
+  have hℓa : ℓ * a = a * ℓ := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA hℓA haA
+  have hℓb' : ℓ * b' = b' * ℓ := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hB hℓB hb'B
   have hC1 : a' * b = ℓ * (b * a') := by
     rcases hABc _ (hcomm a' ha'A b hbB) with h | h
     · exfalso
       have hbC : b ∈ Subgroup.centralizer (A : Set S) :=
         Subgroup.mem_centralizer_iff.mpr (fun x hx =>
-          (commute_of_coords (IsElemAbelian.comm_of_mem hE hbE hℓE) hab.symm
-            (eq_of_comm_one h).symm (hcoA x hx)).symm)
+          (commute_of_coords (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hE hbE hℓE) hab.symm
+            (OddStandard.Harada75.caseIa_comm_of_eq_one h).symm (hcoA x hx)).symm)
       exact hbA (hCA hbC)
     · exact eq_of_comm_eq h
   have hC2 : a * b' = ℓ * (b' * a) := by
@@ -307,14 +280,14 @@ theorem cfg2_of_AB {S : Type} [Group S] [Finite S] (A B E : Subgroup S)
     · exfalso
       have haC : a ∈ Subgroup.centralizer (B : Set S) :=
         Subgroup.mem_centralizer_iff.mpr (fun x hx =>
-          (commute_of_coords hℓa.symm hab (eq_of_comm_one h) (hcoB x hx)).symm)
+          (commute_of_coords hℓa.symm hab (OddStandard.Harada75.caseIa_comm_of_eq_one h) (hcoB x hx)).symm)
       exact haB (hCB haC)
     · exact eq_of_comm_eq h
   obtain ⟨c, hcB, hcE, hcc, ha'c, hac⟩ : ∃ c, c ∈ B ∧ c ∉ E ∧ c * c = 1 ∧ a' * c = c * a' ∧
       a * c = ℓ * (c * a) := by
     rcases hABc _ (hcomm a' ha'A b' hb'B) with hε | hε
-    · exact ⟨b', hb'B, hb'E, IsElemAbelian.sq_eq_one hB hb'B, eq_of_comm_one hε, hC2⟩
-    · refine ⟨b' * b, B.mul_mem hb'B hbB, ?_, IsElemAbelian.sq_eq_one hB (B.mul_mem hb'B hbB),
+    · exact ⟨b', hb'B, hb'E, ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hB hb'B, OddStandard.Harada75.caseIa_comm_of_eq_one hε, hC2⟩
+    · refine ⟨b' * b, B.mul_mem hb'B hbB, ?_, ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hB (B.mul_mem hb'B hbB),
         ?_, ?_⟩
       · intro h
         apply hb'E
@@ -352,11 +325,11 @@ theorem cfg2_of_AB {S : Type} [Group S] [Finite S] (A B E : Subgroup S)
   obtain ⟨F, hmemF, hFa, hF4⟩ := exists_F_of_invol ha'c ha'sq hcc ha'1 hc1 ha'c_ne
   have ha'F : a' ∈ F := (hmemF a').mpr (Or.inr (Or.inl rfl))
   have hcF : c ∈ F := (hmemF c).mpr (Or.inr (Or.inr (Or.inl rfl)))
-  have ha'ℓcomm : Commute a' ℓ := IsElemAbelian.comm_of_mem hA ha'A hℓA
-  have ha'acomm : Commute a' a := IsElemAbelian.comm_of_mem hA ha'A haA
-  have hcℓcomm : Commute c ℓ := IsElemAbelian.comm_of_mem hB hcB hℓB
-  have hLa' : Commute ℓ a' := (IsElemAbelian.comm_of_mem hA hℓA ha'A)
-  have hLc : Commute ℓ c := (IsElemAbelian.comm_of_mem hB hℓB hcB)
+  have ha'ℓcomm : Commute a' ℓ := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA ha'A hℓA
+  have ha'acomm : Commute a' a := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA ha'A haA
+  have hcℓcomm : Commute c ℓ := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hB hcB hℓB
+  have hLa' : Commute ℓ a' := (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA hℓA ha'A)
+  have hLc : Commute ℓ c := (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hB hℓB hcB)
   have hLF : ∀ f ∈ F, Commute ℓ f := by
     intro f hf
     rcases (hmemF f).mp hf with h | h | h | h <;> rw [h]
@@ -385,7 +358,7 @@ theorem cfg2_of_AB {S : Type} [Group S] [Finite S] (A B E : Subgroup S)
       rw [h] at hfE
       have key : a' * c * b = ℓ * (b * (a' * c)) := by
         calc a' * c * b = a' * (c * b) := mul_assoc _ _ _
-          _ = a' * (b * c) := by rw [IsElemAbelian.comm_of_mem hB hcB hbB]
+          _ = a' * (b * c) := by rw [ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hB hcB hbB]
           _ = (a' * b) * c := (mul_assoc _ _ _).symm
           _ = (ℓ * (b * a')) * c := by rw [hC1]
           _ = ℓ * (b * (a' * c)) := by simp only [mul_assoc]

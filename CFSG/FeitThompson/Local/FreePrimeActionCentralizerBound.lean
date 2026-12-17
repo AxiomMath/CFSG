@@ -9,6 +9,8 @@ import CFSG.FeitThompson.Local.FreeActionKernelGrowthProperInvariant
 import CFSG.FeitThompson.Definitions.AlphaPrimesOfAFiniteGroup
 import CFSG.FeitThompson.Foundations.PGroupNontrivialCenter
 import CFSG.FeitThompson.Local.CentralSylowFixedFreeCycle
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson
 
@@ -171,7 +173,7 @@ theorem prime_le_succ_of_centralizer_le_of_free_action [Finite G] (hp : p.Prime)
         isElementaryAbelian_omega1Center hm hAR0))
   have hTchar : (T : Subgroup ↥H).Characteristic := sylow_characteristic_of_isNilpotent T
   have hBA : B ≤ normalizer (A : Set G) :=
-    le_trans hBN (le_trans (normalizer_le_normalizer_map_subtype H (T : Subgroup ↥H))
+    le_trans hBN (le_trans (normalizer_le_normalizer_map_characteristic H (T : Subgroup ↥H))
       normalizer_le_normalizer_omega1Center)
   have hcong : Nat.card A ≡ 1 [MOD p] :=
     natCard_modEq_one_of_centralizer_inf_eq_bot hp hBA hBcard fun b hb hb1 =>

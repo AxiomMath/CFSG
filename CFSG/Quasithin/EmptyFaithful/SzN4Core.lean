@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SzN3R
 public import CFSG.Quasithin.EmptyFaithful.SzN4Aux
 public import CFSG.Quasithin.EmptyFaithful.SzN3Lin2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -77,7 +80,7 @@ theorem szN4_YL_structure (h113 : StageLemma14113) (hyp : Hyp153 G T Mc M) {hV :
     intro h1
     have hyC : y ∈ Subgroup.centralizer (VZ T M : Set G) := (convI_eq_one_iff hV _).1 h1
     have hyP : y ∈ pCoreOf 2 Y := by rw [hcore]; exact ⟨hyY.1, hyC⟩
-    exact hy1 (S153F.eq_one_of_mem_pCoreOf_of_odd hyP hyo)
+    exact hy1 (Setting1422.eq_one_of_odd_of_mem_pCoreOf hyP hyo)
   have hautL_le : autI hV YL ≤ Lb ⊓ oTwoUpper X := by
     intro φ hφ
     obtain ⟨g, hgYL, rfl⟩ := (mem_autI hV).1 hφ
@@ -97,7 +100,7 @@ theorem szN4_YL_structure (h113 : StageLemma14113) (hyp : Hyp153 G T Mc M) {hV :
   have hKle : pCoreOf 2 Y ≤ Y ⊓ Subgroup.centralizer (((commV La).map (inclMod hV) : Subgroup G) : Set G) := by
     rw [hcore]
     exact inf_le_inf_left _ (Subgroup.centralizer_le (map_inclMod_le hV _))
-  refine le_antisymm (szN3_oTwoUpper_le_oTwoUpper (le_inf hYLY hYLa)) ?_
+  refine le_antisymm (S1567.oTwoUpper_le_oTwoUpper_of_le (le_inf hYLY hYLa)) ?_
   refine szN3_oTwoUpper_le_of_decomp (inf_le_left.trans hYNYL) (pCoreOf_isPGroup 2 Y) hKle
     (szN3_decomp (hV := hV) hYN hcore hYLY inf_le_left ?_)
   intro z hz
@@ -168,7 +171,7 @@ theorem szN4_core (h113 : StageLemma14113) (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     intro h1
     have hyC : y₀ ∈ Subgroup.centralizer (VZ T M : Set G) := (convI_eq_one_iff hV _).1 h1
     have hyP : y₀ ∈ pCoreOf 2 Y := by rw [hcore]; exact ⟨hy₀Y.1, hyC⟩
-    exact hy₀1 (S153F.eq_one_of_mem_pCoreOf_of_odd hyP hy₀o)
+    exact hy₀1 (Setting1422.eq_one_of_odd_of_mem_pCoreOf hyP hy₀o)
   have hy₀Lb : convI hV ⟨y₀, hy₀N⟩ ∈ Lb ⊓ oTwoUpper (autI hV M) := by
     rw [← hautL]; exact convI_mem_autI hV hy₀YL hy₀N
   have hy₀odd : Odd (orderOf (convI hV ⟨y₀, hy₀N⟩)) :=
@@ -206,7 +209,7 @@ theorem szN4_core (h113 : StageLemma14113) (h37 : A37ForSQTK) (h38 : A38ForSQTK)
       have := convI_mem_autI hV hcY hcNV
       rwa [hYe] at this
     obtain ⟨a, ha, b, hb, hab⟩ :=
-      exists_mul_of_mem_sup_of_commute hS.comm (hS.oTwoUpper_le_sup hcbar)
+      mem_sup_of_comm hS.comm (hS.oTwoUpper_le_sup hcbar)
     have hcomm : Commute a b := hS.comm a ha b hb
     have hcube : a ^ 3 * b ^ 3 = 1 := by
       rw [← hcomm.mul_pow, hab]; exact hS.pow_three_of_mem_oTwoUpper hcbar
@@ -322,7 +325,7 @@ theorem szN4_core (h113 : StageLemma14113) (h37 : A37ForSQTK) (h38 : A38ForSQTK)
       rw [hvab]
       exact mul_mem hCa hb'
     · have hcb' : c * b' * c⁻¹ ∈ Subgroup.centralizer (L : Set G) :=
-        szN4_conj_mem_centralizer hcL hb'
+        EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hcL hb'
       have hcv' : c * (a' * b') * c⁻¹ = a' * b' := by
         rw [hvab] at hcv
         calc c * (a' * b') * c⁻¹ = (a' * b') * c * c⁻¹ := by rw [hcv]

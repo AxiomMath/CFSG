@@ -12,6 +12,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLan
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSL
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerQuasisimpleOrbit
 public import CFSG.LieType.SeitzGeneration.SeitzStatus
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -197,7 +198,7 @@ theorem compIdxAt_trialityModel
   have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
     CFSG.LieType.Chevalley.center_graphFixedRootGroup_eq_bot σ.surjective
   have hxp : x ^ p = 1 :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hZ (by rw [map_pow, hβp, map_one])
+    conj_injective_of_center_bot hZ (by rw [map_pow, hβp, map_one])
   have hx1 : x ≠ 1 := fun h => hβ1 (by rw [h, map_one])
   have hmon : MonomialToralAt Tag.D4 p := by
     by_cases hp3 : p = 3
@@ -212,10 +213,10 @@ theorem compIdxAt_trialityModel
       hq₀ hmon x hxp hx1
   have hpL : ((p : ℕ) : AlgebraicClosure K) ≠ 0 :=
     natCast_ne_zero_algebraicClosure_of_ne q.prime_p hp hK hpq
-  have hTame := langSetup_hTame_of_prime S hp hpL (fun h => absurd h (by decide)) hT hap h1
+  have hTame := LieSemisimple.langSetup_tame_of_prime S hp hpL (fun h => absurd h (by decide)) hT hap h1
   obtain ⟨i, hqs, hJR⟩ :=
     components_of_langSetup S hp ι hinj hrange (MulAut.conj x) hconj hT hap h1 hTame hJ
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hA := typeAShape_d4Class S hp hpL hTp h1 i
   have hcat := catalogueOver_rationalComponent_typeA S hp hT hap h1 i hA hqs
   have hs0 := (outer_componentOrbitLength_spec S hT i).1

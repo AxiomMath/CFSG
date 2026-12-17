@@ -23,11 +23,11 @@ theorem permA_sq : permA * permA = 1 := by decide
 
 theorem permB_sq : permB * permB = 1 := by decide
 
-theorem permA_card : permA.support.card = 8 := by decide
+theorem permA_card : permA.supportFinset.card = 8 := by decide
 
-theorem permB_card : permB.support.card = 8 := by decide
+theorem permB_card : permB.supportFinset.card = 8 := by decide
 
-theorem permAB_card : (permA * permB).support.card = 4 := by decide
+theorem permAB_card : (permA * permB).supportFinset.card = 4 := by decide
 
 theorem permAB_sq : (permA * permB) * (permA * permB) = 1 := by decide
 
@@ -41,9 +41,9 @@ noncomputable def liftPerm {n : ℕ} (hn : 8 ≤ n) : Perm (Fin 8) →* Perm (Fi
   Perm.viaEmbeddingHom (Fin.castLEEmb hn)
 
 theorem card_support_liftPerm {n : ℕ} (hn : 8 ≤ n) (σ : Perm (Fin 8)) :
-    (liftPerm hn σ).support.card = σ.support.card := by
+    (liftPerm hn σ).supportFinset.card = σ.supportFinset.card := by
   classical
-  have h := Equiv.Perm.card_support_extend_domain
+  have h := Equiv.Perm.card_supportFinset_extend_domain
     (Equiv.ofInjective (Fin.castLEEmb hn).1 (Fin.castLEEmb hn).2) (g := σ)
   rw [← h]
   simp only [liftPerm, Perm.viaEmbeddingHom_apply, Perm.viaEmbedding]
@@ -154,5 +154,25 @@ structure Lemma52 (X : Type) [Group X] [Finite X] (n : ℕ) (Z : Subgroup X)
       K0 X n (centralizer ({s} : Set X)) ⊓ K0 X n (centralizer ({t} : Set X))
 
 end Final
+
+end CFSG.OddStandard.Solomon75
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+public theorem bcdLayer_le_LPlusIn {D F : Subgroup X} (hF : IsPCompIn 2 D F) :
+    F ≤ LPlusIn D := by
+  classical
+  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  intro m hm
+  refine ⟨⟨m, hF.1 hm⟩, ?_, rfl⟩
+  rw [LPlus_eq_pLayer_sup_NPlus]
+  exact Subgroup.mem_sup_left ((le_sSup hF.2 : F.subgroupOf D ≤ pLayer ↥D 2) hm)
 
 end CFSG.OddStandard.Solomon75

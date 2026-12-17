@@ -19,7 +19,7 @@ theorem holdsTits_of_reeTitsModel_tits {G : Type} [Group G] {p f : ℕ}
   subst ha
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hK2 : Nat.card K = 2 := by rw [hK, hf1, pow_one]
-  have hc : CharP K 2 := charP_of_natCard_eq hK
+  have hc : CharP K 2 := SectionRank.charP_of_natCard_eq_pow hK
   have : CharP K ReeTag.F4.prime := hc
   exact (holdsTits_derivedCentralQuotient _
     ((MulEquiv.subgroupCongr (reeFixedGroup_eq_map_reeFixed .F4 K 0)).trans

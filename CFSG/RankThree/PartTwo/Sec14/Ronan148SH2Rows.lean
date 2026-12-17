@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148SH2Center
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SCrit
 public import CFSG.RankThree.PartTwo.Sec14.Item148HJResProofOuter
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -260,7 +261,7 @@ theorem kf148HJA6Outer_of_rows (h426 : Sec4.Item4_26ThetaA6) (R : KH2Rows) : KF1
   · have hLC : L ≤ C := hLA ▸ le_sup_left
     have hSL : SectionFourHyp ↥L :=
       Census.sectionFourHyp_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLC)
-        (sectionFourHyp_subgroup hC4 (L.subgroupOf C))
+        (Census.sectionFourHyp_subgroup hC4 (L.subgroupOf C))
     have hlist := RonanK432.list42_quotient_center hLq hSL
     exact R.row_of_list42 hLq.2.1 hLq.2.2 hlist Γ C hC4 hCθ hEF A L K d hA hLA hdA hd1 hW hLq hCL
       hLd hKM hKsn hKq hAK hA6 ⟨MulEquiv.refl _⟩ hZL

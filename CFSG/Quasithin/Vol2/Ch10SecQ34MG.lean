@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ34MF
 public import CFSG.Quasithin.Background.FFC4Five
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -48,7 +49,7 @@ theorem false_of_card_two {F : Subgroup ↥(G6.coreMod 5)} (hF : Nat.card F = 2)
       exact Subtype.ext ((MulEquiv.map_eq_one_iff _).mp h3)
     · exact congrArg Subtype.val (hk.symm.trans h)
   apply hm1
-  have h0 := fixed_alt5 (Multiplicative.toAdd (m : G6.PermMod 5)) m.2
+  have h0 := eq_zero_of_fixed_three_cycles (Multiplicative.toAdd (m : G6.PermMod 5)) m.2
     (fun i => by
       have := congrArg (fun z : G6.PermMod 5 => Multiplicative.toAdd z i) (hfix _ (Or.inl rfl))
       simpa [G6.permAct_apply] using this)
@@ -63,7 +64,7 @@ theorem exists_core_hom {V : Type} [CommGroup V] {H : Subgroup (MulAut V)} {Z : 
       ∀ (γ : ↥(alternatingGroup (Fin 5))) (w : V),
         ((B (((π γ : ↥H) : MulAut V) w) : ↥(G6.coreMod 5)) : G6.PermMod 5) =
           G6.permAct 5 (γ : Perm (Fin 5)) (B w) := by
-  obtain ⟨f, hfs, hfk, hfe⟩ := FFC.RealizesVia.secMap FFC.altDn_ker_five hπ
+  obtain ⟨f, hfs, hfk, hfe⟩ := FFC.RealizesVia.secMap H13.altDn5_ker_828 hπ
   let g : V → ↥(G6.coreMod 5) := fun w =>
     ⟨(((f ⟨w, Subgroup.mem_top w⟩ : ↥(FFModel.altDn 5).sec) : (FFModel.altDn 5).Amb) :
       G6.PermMod 5), (f ⟨w, Subgroup.mem_top w⟩).2⟩

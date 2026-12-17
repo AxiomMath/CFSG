@@ -2,6 +2,9 @@ module
 
 public import Certificates.Kernel.SporSch.Tits.Graph2265K
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -12,12 +15,6 @@ namespace CertificateChecks.KernelSporSch.TitsGraph
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.SporSch
 open CFSG.Sporadic.Schreier.Tits CFSG.Monster.B.Co2.Native
 open CertificateChecks.KernelSporSch.TitsAction
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem nat_beq (a b : Nat) : (a == b) = Nat.beq a b := by
-  rw [Bool.eq_iff_iff, beq_iff_eq, Nat.beq_eq]
 
 theorem hL : ∀ j < 3 * 2925, titsLinePtArr[j]! = lpK j := fun _ hj => lp_get (by omega)
 
@@ -43,9 +40,6 @@ theorem ofFn_get {w P u i : Nat} (hi : i < 10) :
     (Array.ofFn (n := 10) fun j => pgW w P (10 * u + j))[i]! = pgW w P (10 * u + i) := by
   rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
 
-theorem lt_of_blt {a b : Nat} (h : Nat.blt a b = true) : a < b := by
-  rwa [Nat.blt_eq] at h
-
 theorem kN_parts : (∀ u < 1755, ∀ i < 10, nbrRowK 1755 2925 10 11 12 TitsGN.NB TitsGN.NL u i =
       true) ∧ ∀ v < 2925, nbrLineK 1755 10 11 12 lpK TitsGN.NB TitsGN.NL TitsGN.PW v = true := by
   have h : bAnd(allN 1755 (fun u => allN 10 (nbrRowK 1755 2925 10 11 12 TitsGN.NB TitsGN.NL u)),
@@ -60,13 +54,13 @@ theorem row_facts {u i : Nat} (hu : u < 1755) (hi : i < 10) :
       (i + 1 < 10 → pgW 11 TitsGN.NB (10 * u + i) < pgW 11 TitsGN.NB (10 * u + i + 1)) := by
   have h := kN_parts.1 u hu i hi
   unfold nbrRowK at h
-  rw [strictB_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h2, h3⟩ := (bAnd_iff _ _).1 h
-  refine ⟨lt_of_blt h1, lt_of_blt h2, fun hs => ?_⟩
+  refine ⟨CFSG.lt_of_blt h1, CFSG.lt_of_blt h2, fun hs => ?_⟩
   have hb : Nat.blt (Nat.succ i) 10 = true := by rwa [Nat.blt_eq]
   rw [hb] at h3
-  exact lt_of_blt h3
+  exact CFSG.lt_of_blt h3
 
 theorem row_mono {u : Nat} (hu : u < 1755) :
     ∀ {i j : Nat}, i < j → j < 10 → pgW 11 TitsGN.NB (10 * u + i) < pgW 11 TitsGN.NB (10 * u + j)
@@ -82,7 +76,7 @@ theorem e_facts {u i : Nat} (hu : u < 1755) (hi : i < 10) :
     pgW 11 TitsGN.NB (10 * u + i) ≠ u ∧ ptsK (pgW 12 TitsGN.NL (10 * u + i)) u = true ∧
       ptsK (pgW 12 TitsGN.NL (10 * u + i)) (pgW 11 TitsGN.NB (10 * u + i)) = true := by
   have h := allN_spec (allN_spec kE u hu) i hi
-  rw [strictB_eq, strictB_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h2, h3⟩ := (bAnd_iff _ _).1 h
   refine ⟨fun he => ?_, h2, h3⟩
@@ -91,7 +85,7 @@ theorem e_facts {u i : Nat} (hu : u < 1755) (hi : i < 10) :
 
 theorem pts_eq {v u : Nat} (hv : v < 2925) : ptsHas v u = ptsK v u := by
   unfold ptsHas ptsK
-  rw [lp_get (by omega), lp_get (by omega), lp_get (by omega), nat_beq, nat_beq, nat_beq]
+  rw [lp_get (by omega), lp_get (by omega), lp_get (by omega), CFSG.KC.NatBuckets.beqN, CFSG.KC.NatBuckets.beqN, CFSG.KC.NatBuckets.beqN]
   cases Nat.beq (lpK (3 * v)) u <;> cases Nat.beq (lpK (3 * v + 1)) u <;> rfl
 
 theorem line_facts {v : Nat} (hv : v < 2925) :
@@ -100,20 +94,20 @@ theorem line_facts {v : Nat} (hv : v < 2925) :
         lpK (3 * v + pairSnd kk) := by
   have h := kN_parts.2 v hv
   unfold nbrLineK at h
-  rw [strictB_eq, strictB_eq, strictB_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨h0, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h2, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨-, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨-, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨-, h⟩ := (bAnd_iff _ _).1 h
-  refine ⟨lt_of_blt h0, lt_of_blt h1, lt_of_blt h2,
+  refine ⟨CFSG.lt_of_blt h0, CFSG.lt_of_blt h1, CFSG.lt_of_blt h2,
     fun kk hk => ?_⟩
   have hp := allN_spec h kk hk
   unfold nbrPairK at hp
-  rw [strictB_eq, strictB_eq, strictB_eq] at hp
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at hp
   obtain ⟨hp1, hp⟩ := (bAnd_iff _ _).1 hp
-  exact ⟨_, lt_of_blt hp1, Nat.eq_of_beq_eq_true ((bAnd_iff _ _).1 hp).1⟩
+  exact ⟨_, CFSG.lt_of_blt hp1, Nat.eq_of_beq_eq_true ((bAnd_iff _ _).1 hp).1⟩
 
 theorem mem_nbr {a b p : Nat} (ha : a < 1755) (hp : p < 10)
     (h : pgW 11 TitsGN.NB (10 * a + p) = b) : (titsNbr[a]!).contains b = true := by

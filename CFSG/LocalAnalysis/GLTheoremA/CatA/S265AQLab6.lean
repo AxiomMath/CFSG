@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265AQLab
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -43,17 +44,17 @@ theorem QUCfg.ident_alt6 {Ω : Type} [Group Ω] [Finite Ω] {S B T : Subgroup Ω
   obtain ⟨e⟩ := I91T.pSimple_component_equiv hp hb hbp hEs hEC hEna hEperf hJ₀
   rw [← hIeq] at e
   have hE : Nat.card E = 360 := (Nat.card_congr e.toEquiv).symm.trans hcardJ
-  have hEperfect : ⁅E, E⁆ = E := s265f_perfect_of_simple_sub hEs hEna
+  have hEperfect : ⁅E, E⁆ = E := perfect_of_simple_sub hEs hEna
   have hED : E ≤ D := hEperfect ▸ (Subgroup.commutator_mono hEC hEC).trans hD.2.1
   have hne : E ≠ ⊥ := (Subgroup.nontrivial_iff_ne_bot E).1 hEs.toNontrivial
-  rw [hE, show (360 : ℕ) = 2 ^ 3 * 45 by norm_num, FQ.twoPart_two_pow_mul_odd (by decide)] at h2E
+  rw [hE, show (360 : ℕ) = 2 ^ 3 * 45 by norm_num, K155X.l154d4tp_twoPart_two_pow_mul_odd (by decide)] at h2E
   have hdvd : 360 ∣ Nat.card (PSimple 3 S) := by
     rw [← hE]
     exact Subgroup.card_subgroup_dvd_card E
   have htw : ¬ (lab.tag = .twF4 ∧ lab.n = 3) := by
     rintro ⟨ht, hn⟩
     rw [I91T.twF4CentOrder_holds Ω S b hF lab ht hn hM, show (35942400 : ℕ) = 2 ^ 12 * 8775 by
-      norm_num, FQ.twoPart_two_pow_mul_odd (by decide)] at h2E
+      norm_num, K155X.l154d4tp_twoPart_two_pow_mul_odd (by decide)] at h2E
     norm_num at h2E
   rcases hdat with hdat | hexc
   · by_cases hΛ : LargeEvenInLambda2 ⟨lab.tag, lab.rank, lab.n / 3⟩
@@ -69,7 +70,7 @@ theorem QUCfg.ident_alt6 {Ω : Type} [Group Ω] [Finite Ω] {S B T : Subgroup Ω
         exact ⟨⟨x, hED x.2⟩, ⟨y, hED y.2⟩, fun h =>
           hxy (Subtype.ext (congrArg (fun z : ↥D => (z : PSimple 3 S)) h))⟩
       obtain ⟨hDs, hMD⟩ := I91T.simple_of_datum hΛ hder.2 hna' hdat
-      have hDE : D = E := le_antisymm (hEperf D hD.1 (s265f_perfect_of_simple_sub hDs hna')) hED
+      have hDE : D = E := le_antisymm (hEperf D hD.1 (perfect_of_simple_sub hDs hna')) hED
       exact ggMarkedModel_card_ne_three_sixty (lab := ⟨lab.tag, lab.rank, lab.n / 3⟩) hder.1 hMD
         (hDE ▸ hE)
     ·

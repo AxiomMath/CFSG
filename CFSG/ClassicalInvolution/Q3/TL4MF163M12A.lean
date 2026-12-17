@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4MF163M12
 public import CFSG.ClassicalInvolution.Q3.TL4MF163L2
 public import CFSG.ClassicalInvolution.Q3.TA3SmallCriteria
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverAutCentralizers
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -115,7 +116,7 @@ theorem modelM12Acts3_proved :
   obtain ⟨e₀⟩ := hX
   let e₁ : TL4.FStarQuot X ≃* NativeSporadic.M12 := e₀
   set N := genFittingFStar X with hNdef
-  have hNn : N.Normal := genFittingFStar_normal X
+  have hNn : N.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
   have hZ : Subgroup.center N = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center N) with h | h
     · exact h

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterSp4
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -38,15 +39,10 @@ theorem multiplier_gspFieldMap (σ : F ≃+* F) (A : gsp 2 F) :
   rfl
 
 
-theorem ringChar_ne_two_of_two_ne_zero (h2 : (2 : F) ≠ 0) : ringChar F ≠ 2 := by
-  intro h
-  have h3 : ((2 : ℕ) : F) = 0 := (ringChar.spec F 2).mpr (by rw [h])
-  exact h2 (by simpa using h3)
-
 theorem isSquare_mul_map [Finite F] (h2 : (2 : F) ≠ 0) (ρ : F ≃+* F) (m : F) (hm : m ≠ 0) :
     IsSquare (m * ρ m) := by
   have := Fintype.ofFinite F
-  have hodd := ringChar_ne_two_of_two_ne_zero h2
+  have hodd := LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2
   have hρm : ρ m ≠ 0 := (map_ne_zero ρ).2 hm
   rw [FiniteField.isSquare_iff hodd (mul_ne_zero hm hρm), mul_pow]
   have hq : Fintype.card F % 2 = 1 := FiniteField.odd_card_of_char_ne_two hodd

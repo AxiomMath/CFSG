@@ -58,7 +58,7 @@ private theorem excU9_compAlgAt {d : TauCeti.ValidLieTypeIndex} (hd : I141F.u9Fa
   | trialityD4 q => exact KD264Lie.lieCompAlg_triality ⟨_, hv⟩ trivial h8
   | _ => simp [I141F.u9FamExc, onLie] at hd
 
-private theorem i141U9Fam_exc_of_e78 : I141F.I141U9Fam I141F.u9FamExc := by
+public theorem i141U9Fam_exc_of_e78 : I141F.I141U9Fam I141F.u9FamExc := by
   have hE78 := CFSG.LocalAnalysis.GLTheoremA.I141FU9Ex.e78TwoNoU38_holds
   intro Γ _ _ K J x a hQ hx ha hxa _ hI1 hI2 hJ hJU _ hF
   exfalso
@@ -87,7 +87,7 @@ private theorem i141U9Fam_exc_of_e78 : I141F.I141U9Fam I141F.u9FamExc := by
       have hβ3 : chevAut 3 K ⟨x, hxN⟩ ^ 3 = 1 := chevAut_pow_eq_one 3 K hxN hx
       have hJp : GLAPComponent 3 (fixSubgroup (chevAut 3 K ⟨x, hxN⟩)) (chevTransfer 3 K J) :=
         glaPComponent_chevTransfer Nat.prime_three hxN
-          (CFSG.LocalAnalysis.GLTheoremA.isPGroup_zpowers_of_pow_eq_one hx) hJ
+          (ggIsPGroup_zpowers hx) hJ
       have hpil := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.lieSemisimpleCent
         (PSimple 3 K) hs hnc d ⟨eS⟩ 3 Nat.prime_three (by norm_num) (by rw [hchar]; norm_num) _ hβ3 hβ1
       have hJc : CFSG.Open.IsComponentOf (chevTransfer 3 K J) (fixSubgroup (chevAut 3 K ⟨x, hxN⟩)) :=
@@ -111,9 +111,6 @@ private theorem i141U9Fam_exc_of_e78 : I141F.I141U9Fam I141F.u9FamExc := by
       (excU9_compAlgAt hi hfs8) hβ1
   ·
     exact excU9_ne_twistedA hi q hq
-
-theorem i141U9Fam_exc : I141F.I141U9Fam I141F.u9FamExc :=
-  i141U9Fam_exc_of_e78
 
 end Main
 

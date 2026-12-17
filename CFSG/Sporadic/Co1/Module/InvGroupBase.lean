@@ -27,11 +27,6 @@ attribute [local instance] vecMulAction
 
 theorem smul_eq_co1Act (g : NativeSporadic.Co1) (v : Vec24) : g • v = co1Act g v := rfl
 
-theorem finite_co1 : Finite NativeSporadic.Co1 := by
-  refine Nat.finite_of_card_ne_zero ?_
-  rw [CFSG.Sporadic.Co1.card_Co1]
-  norm_num
-
 theorem card_stabilizer_mul_ncard_orbit (v : Vec24) :
     Nat.card (MulAction.stabilizer NativeSporadic.Co1 v) *
       (MulAction.orbit NativeSporadic.Co1 v).ncard = Nat.card NativeSporadic.Co1 := by

@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Recognition.M12AmalFacts
 public import CFSG.Quasithin.Recognition.M12AmalE8Check
 public import CFSG.Quasithin.Recognition.M12AmalE8Iso
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Quasithin.Recognition.M12AmalCheck
+import CFSG.Shared.Quasithin.Recognition.M12AmalInst
 
 public section
 
@@ -11,33 +15,14 @@ namespace CFSG.Quasithin.M12AmalE8
 open CFSG.Sporadic.Bridge Equiv CFSG.Open CFSG.Quasithin.AmalTransport CFSG.QuasithinUnique
   CFSG.Quasithin.M12Amal
 
-theorem telG_mul {i j : ℕ} (hi : i < 64) (hj : j < 64) : telG i * telG j = telG (tmul i j) := by
-  obtain ⟨hk, he⟩ := tmul_chk i hi j hj
-  exact eq_of_compL_eq hi hj hk he
-
-theorem telG_inv {i : ℕ} (hi : i < 64) : (telG i)⁻¹ = telG (tinv i) := by
-  obtain ⟨hk, he⟩ := tinv_chk i hi
-  have : telG i * telG (tinv i) = 1 :=
-    eq_of_reprG (reprG_mul (reprG_tel i hi) (reprG_tel _ hk))
-      (show ReprG (compL (tl i) (tl (tinv i))) 1 by rw [he]; exact reprG_one)
-  exact inv_eq_of_mul_eq_one_right this
-
-theorem telG_inj_idx {i j : ℕ} (hi : i < 64) (hj : j < 64) (h : telG i = telG j) : i = j :=
-  tl_inj_chk i hi j hj (repL_unique (reprG_tel i hi) (h ▸ reprG_tel j hj))
-
-theorem telG_zero_idx : telG 0 = 1 := tel_zero
-
-theorem telG_mem_T {i : ℕ} (hi : i < 64) : telG i ∈ m12Data.T :=
-  m12Data.Tel_mem_T (⟨i, hi⟩ : Fin 64)
-
 theorem telG_sq_eq_one_iff {i : ℕ} (hi : i < 64) : telG i ^ 2 = 1 ↔ tmul i i = 0 := by
-  rw [pow_two, telG_mul hi hi, ← telG_zero_idx]
-  exact ⟨fun h => telG_inj_idx (tmul_chk i hi i hi).1 (by norm_num) h, fun h => by rw [h]⟩
+  rw [pow_two, telG_mul hi hi, ← CFSG.Quasithin.M12Amal.tel_zero]
+  exact ⟨fun h => F6.M12Sylow.tel64_inj (tmul_chk i hi i hi).1 (by norm_num) h, fun h => by rw [h]⟩
 
 @[expose] def idxSubgroup (L : List ℕ) (h0 : 0 ∈ L) (hlt : ∀ i ∈ L, i < 64)
     (hmul : ∀ i ∈ L, ∀ j ∈ L, tmul i j ∈ L) (hinv : ∀ i ∈ L, tinv i ∈ L) : Subgroup M12G where
   carrier := {g | ∃ i ∈ L, g = telG i}
-  one_mem' := ⟨0, h0, telG_zero_idx.symm⟩
+  one_mem' := ⟨0, h0, CFSG.Quasithin.M12Amal.tel_zero.symm⟩
   mul_mem' := by
     rintro _ _ ⟨i, hi, rfl⟩ ⟨j, hj, rfl⟩
     exact ⟨tmul i j, hmul i hi j hj, telG_mul (hlt i hi) (hlt j hj)⟩
@@ -45,15 +30,10 @@ theorem telG_sq_eq_one_iff {i : ℕ} (hi : i < 64) : telG i ^ 2 = 1 ↔ tmul i i
     rintro _ ⟨i, hi, rfl⟩
     exact ⟨tinv i, hinv i hi, telG_inv (hlt i hi)⟩
 
-theorem card_mem_list (X : List ℕ) (hX : X.Nodup) : Nat.card {i // i ∈ X} = X.length := by
-  have e : Fin X.attach.length ≃ {i // i ∈ X} :=
-    List.Nodup.getEquivOfForallMemList X.attach (hX.attach) (fun x => List.mem_attach X x)
-  rw [← Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_fin, List.length_attach]
-
 theorem card_of_idx {B : Subgroup M12G} {X : List ℕ} (hX : X.Nodup) (hlt : ∀ i ∈ X, i < 64)
     (hB : ∀ g, g ∈ B ↔ ∃ i ∈ X, g = telG i) : Nat.card B = X.length := by
   have hinj : Function.Injective (fun i : {i // i ∈ X} => telG i.1) := fun i j h =>
-    Subtype.ext (telG_inj_idx (hlt _ i.2) (hlt _ j.2) h)
+    Subtype.ext (F6.M12Sylow.tel64_inj (hlt _ i.2) (hlt _ j.2) h)
   have hrange : Set.range (fun i : {i // i ∈ X} => telG i.1) = (B : Set M12G) := by
     ext g
     simp only [Set.mem_range, SetLike.mem_coe, hB]
@@ -161,7 +141,7 @@ theorem B_le_normalizer_idx {L : List ℕ} {h0 : 0 ∈ L} {hlt : ∀ i ∈ L, i 
 
 theorem LAsub_le_T : LAsub ≤ m12Data.T := by
   rintro _ ⟨i, hi, rfl⟩
-  exact telG_mem_T (laIdx_chk.2.2.1 i hi)
+  exact F6.M12Sylow.tel64_mem_T (laIdx_chk.2.2.1 i hi)
 
 theorem pCoreOf_A_eq : CFSG.Open.pCoreOf 2 m12Data.A = LAsub := by
   apply le_antisymm
@@ -196,7 +176,7 @@ theorem ERsub_elem : IsElemAbelian 2 ERsub := by
   · rintro _ ⟨i, hi, rfl⟩
     have hi' := laIdx_chk.2.2.1 i (erIdx_chk.2.2.1 i hi)
     rw [pow_two, telG_mul hi' hi', (erIdx_chk.2.2.2.2 i hi i hi).2.2]
-    exact telG_zero_idx
+    exact CFSG.Quasithin.M12Amal.tel_zero
 
 theorem card_ERsub : Nat.card ERsub = 8 := by
   rw [card_of_idx erIdx_chk.2.1 (fun i hi => laIdx_chk.2.2.1 i (erIdx_chk.2.2.1 i hi))
@@ -259,7 +239,7 @@ theorem V4_le_ERsub (V : Subgroup M12G) (hVP : V ≤ LAsub) (hV4 : Nat.card V = 
     · intro hg
       rcases hall ⟨g, hg⟩ with h | h | h | h
       · refine ⟨0, by simp, ?_⟩
-        rw [telG_zero_idx]
+        rw [CFSG.Quasithin.M12Amal.tel_zero]
         exact congrArg Subtype.val h
       · exact ⟨ia, by simp, (congrArg Subtype.val h).trans hae⟩
       · exact ⟨ib, by simp, (congrArg Subtype.val h).trans hbe⟩
@@ -269,7 +249,7 @@ theorem V4_le_ERsub (V : Subgroup M12G) (hVP : V ≤ LAsub) (hV4 : Nat.card V = 
     · rintro ⟨k, hk, rfl⟩
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
       rcases hk with rfl | rfl | rfl | rfl
-      · rw [telG_zero_idx]
+      · rw [CFSG.Quasithin.M12Amal.tel_zero]
         exact V.one_mem
       · rw [← hae]
         exact a.2
@@ -294,7 +274,7 @@ theorem V4_le_ERsub (V : Subgroup M12G) (hVP : V ≤ LAsub) (hV4 : Nat.card V = 
       rw [← telG_mul hi' hj']
       exact V.mul_mem ((hX _).2 ⟨i, hi, rfl⟩) ((hX _).2 ⟨j, hj, rfl⟩)
     obtain ⟨k, hk, hke⟩ := (hX _).1 hmem
-    rw [telG_inj_idx (tmul_chk i hi' j hj').1 (hXlt k hk) hke]
+    rw [F6.M12Sylow.tel64_inj (tmul_chk i hi' j hj').1 (hXlt k hk) hke]
     exact hk
   have hnorm : NormFwd [0, 1, 2, 4] [0, ia, ib, tmul ia ib] :=
     normFwd_of_le_normalizer (H := m12Data.B) hXlt hX
@@ -306,14 +286,14 @@ theorem V4_le_ERsub (V : Subgroup M12G) (hVP : V ≤ LAsub) (hV4 : Nat.card V = 
     apply Subtype.ext
     show (a : M12G) = 1
     rw [hae, h]
-    exact telG_zero_idx
+    exact CFSG.Quasithin.M12Amal.tel_zero
   have hib0 : ib ≠ 0 := by
     intro h
     apply hb1
     apply Subtype.ext
     show (b : M12G) = 1
     rw [hbe, h]
-    exact telG_zero_idx
+    exact CFSG.Quasithin.M12Amal.tel_zero
   have hibia : ib ≠ ia := by
     intro h
     apply hba

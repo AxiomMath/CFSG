@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3Model.OrbitCount
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3Model.TableMaps
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.SuborbitFacts
 
 public section
 
@@ -9,72 +12,12 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3Model
 
 open CFSG.EvenSporadicStandard.HNRecog CFSG.EvenSporadicStandard.HNRecog.Section3
 
-private theorem isConj_orderOf_eq {G : Type} [Group G] {x y : G} (h : IsConj x y) :
-    orderOf x = orderOf y := by
-  obtain ⟨c, hc⟩ := h
-  exact SemiconjBy.orderOf_eq (↑c) hc
-
-private theorem orderOf_mul_center_two {G : Type} [Group G] {a z : G}
-    (ha : a ∈ Subgroup.center G) (ha2 : orderOf a = 2) (hz2 : orderOf z = 2)
-    (hne : a * z ≠ 1) : orderOf (a * z) = 2 := by
-  have haa : a ^ 2 = 1 := by rw [← ha2]; exact pow_orderOf_eq_one a
-  have hzz : z ^ 2 = 1 := by rw [← hz2]; exact pow_orderOf_eq_one z
-  have hcomm : a * z = z * a := (Subgroup.mem_center_iff.mp ha z).symm
-  apply orderOf_eq_prime
-  · calc (a * z) ^ 2 = a * (z * a) * z := by rw [pow_two]; group
-      _ = a * (a * z) * z := by rw [← hcomm]
-      _ = (a * a) * (z * z) := by group
-      _ = 1 := by rw [← pow_two a, ← pow_two z, haa, hzz, one_mul]
-  · exact hne
-
-private theorem mul_center_ne_one_of_not_conj {G : Type} [Group G] {a z : G}
-    (hz2 : orderOf z = 2) (h : ¬ IsConj a z) : a * z ≠ 1 := by
-  intro h1
-  have hzz : z * z = 1 := by rw [← pow_two, ← hz2]; exact pow_orderOf_eq_one z
-  have hza : z⁻¹ = z := inv_eq_of_mul_eq_one_right hzz
-  have haz : a = z⁻¹ := by rw [← inv_inv a, inv_eq_of_mul_eq_one_right h1]
-  exact h (by simpa [haz, hza] using (IsConj.refl a : IsConj a a))
-
-private theorem orderOf_eq_two_of_HIsA {G : Type} [Group G] {a z b x : G}
-    (ha : a ∈ Subgroup.center G) (ha2 : orderOf a = 2) (hz2 : orderOf z = 2)
-    (hb2 : orderOf b = 2) (hne : a * z ≠ 1) (h : HIsA a z b x) : orderOf x = 2 := by
-  have haz2 : orderOf (a * z) = 2 := orderOf_mul_center_two ha ha2 hz2 hne
-  unfold HIsA at h
-  rcases h with h | h | h
-  · exact (isConj_orderOf_eq h).symm.trans ha2
-  · exact (isConj_orderOf_eq h).symm.trans haz2
-  · exact (isConj_orderOf_eq h).symm.trans hb2
-
-private theorem orderOf_eq_two_of_HIsB {G : Type} [Group G] {z z₁ x : G}
-    (hz2 : orderOf z = 2) (hz₁2 : orderOf z₁ = 2) (h : HIsB z z₁ x) : orderOf x = 2 := by
-  unfold HIsB at h
-  rcases h with h | h
-  · exact (isConj_orderOf_eq h).symm.trans hz2
-  · exact (isConj_orderOf_eq h).symm.trans hz₁2
-
 private theorem conj_sq_sq_eq_one {G : Type} [Group G] {p x : G} (hp : p ^ 2 = 1)
     (h : IsConj p (x ^ 2)) : x ^ 4 = 1 := by
   have h' := h.pow 2
   rw [hp] at h'
   have h1 : (x ^ 2) ^ 2 = 1 := isConj_one_right.mp h'
   rwa [show (x ^ 2) ^ 2 = x ^ 4 from by rw [← pow_mul]] at h1
-
-private theorem conj_ne_one {G : Type} [Group G] {p x : G} (hp : p ≠ 1) (h : IsConj p x) :
-    x ≠ 1 := by
-  intro hx
-  rw [hx] at h
-  exact hp (isConj_one_left.mp h)
-
-private theorem orderOf_eq_four_of_pow_four_eq_one_of_sq_ne_one {G : Type} [Group G] {x : G}
-    (h4 : x ^ 4 = 1) (h2 : x ^ 2 ≠ 1) : orderOf x = 4 := by
-  refine orderOf_eq_of_pow_and_pow_div_prime (n := 4) h4 ?_
-  intro p hp hpdiv
-  have hp_le : p ≤ 4 := Nat.le_of_dvd (by norm_num) hpdiv
-  have hp_ge : 2 ≤ p := hp.two_le
-  interval_cases p
-  · rw [show 4 / 2 = 2 by norm_num]; exact h2
-  · norm_num at hpdiv
-  · norm_num at hp
 
 private theorem orderOf_eq_six_of_cube_eq {G : Type} [Group G] {x a : G} (ha2 : a ^ 2 = 1)
     (ha_ne : a ≠ 1) (hx3 : x ^ 3 = a) (hx2ne : x ^ 2 ≠ 1) : orderOf x = 6 := by
@@ -90,20 +33,6 @@ private theorem orderOf_eq_six_of_cube_eq {G : Type} [Group G] {x a : G} (ha2 : 
   · norm_num at hpdiv
   · norm_num at hpdiv
   · norm_num at hp
-
-private theorem not_HIsA_HIsB {G : Type} [Group G] {a z b z₁ x : G}
-    (hnc : ∀ i j : Fin 5, i ≠ j →
-      ¬ IsConj (![a, z, a * z, b, z₁] i) (![a, z, a * z, b, z₁] j))
-    (hA : HIsA a z b x) (hB : HIsB z z₁ x) : False := by
-  unfold HIsA at hA
-  unfold HIsB at hB
-  rcases hA with h | h | h <;> rcases hB with h' | h'
-  · exact (hnc 0 1 (by decide)) (by simpa using h.trans h'.symm)
-  · exact (hnc 0 4 (by decide)) (by simpa using h.trans h'.symm)
-  · exact (hnc 2 1 (by decide)) (by simpa using h.trans h'.symm)
-  · exact (hnc 2 4 (by decide)) (by simpa using h.trans h'.symm)
-  · exact (hnc 3 1 (by decide)) (by simpa using h.trans h'.symm)
-  · exact (hnc 3 4 (by decide)) (by simpa using h.trans h'.symm)
 
 private theorem not_sq_eq_center_of_HIsB {G : Type} [Group G] {a z b z₁ y c : G}
     (hnc : ∀ i j : Fin 5, i ≠ j →
@@ -196,7 +125,7 @@ private theorem orderOf_mul_eq_rowOrd {G : Type} [Group G] {a z b z₁ y c : G}
       simp [tab4Base] at h
       exact h.2.2
     have hy_inv : y⁻¹ = y := by
-      have hy_ord : orderOf y = 2 := (isConj_orderOf_eq hy).symm.trans hord.2.2.1
+      have hy_ord : orderOf y = 2 := (Section3.orderOf_eq_of_isConj_class hy).symm.trans hord.2.2.1
       have hyy : y * y = 1 := by
         have := pow_orderOf_eq_one y
         rw [hy_ord] at this
@@ -213,16 +142,6 @@ private theorem orderOf_mul_eq_rowOrd {G : Type} [Group G] {a z b z₁ y c : G}
         _ = y⁻¹ * a := by rw [hx]
         _ = a * y := by rw [hy_inv, Subgroup.mem_center_iff.mp ha y]
     simpa using orderOf_eq_six_of_cube_eq ha2 ha_ne hx3 hx2ne
-
-private theorem nonempty_mulEquiv_of_mem_conjOrbit {G : Type} [Group G] {K : Subgroup G}
-    {S : Set G} (hS : IsConjOrbit K S) {c₀ c' : G} (hc₀ : c₀ ∈ S) (hc' : c' ∈ S)
-    {P : Type*} [Group P] (h : Nonempty (↥(K ⊓ Gx c₀) ≃* P)) :
-    Nonempty (↥(K ⊓ Gx c') ≃* P) := by
-  obtain ⟨k, hk, hkconj⟩ := hS.transitive c₀ hc₀ c' hc'
-  obtain ⟨e⟩ := nonempty_mulEquiv_inf_Gx_of_conj (K := K) (k := k) (c := c₀) hk
-  rw [hkconj] at e
-  obtain ⟨f⟩ := h
-  exact ⟨e.trans f⟩
 
 theorem tab4Set_disjoint {G : Type} [Group G] {a z b z₁ y : G} (ha : a ∈ Subgroup.center G)
     (hord : orderOf a = 2 ∧ orderOf z = 2 ∧ orderOf b = 2 ∧ orderOf z₁ = 2)

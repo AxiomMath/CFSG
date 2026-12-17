@@ -246,3 +246,23 @@ end Frob
 end SpOut2
 
 end CFSG.Quasithin.H13.F431
+
+end
+
+namespace CFSG.Quasithin.F112R.St84.Sp44
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+open CFSG.RankThree.PartOne.KCRootAxis
+open CFSG.QuasithinUnique.Fin257.Sp4
+open Matrix
+variable {F : Type} [Field F] [Finite F] [CharP F 2]
+
+public theorem frobAut_pow_dSp (j : ℕ) (s t : Fˣ) :
+    (frobAut F ^ j) (dSp s t) = dSp (s ^ 2 ^ j) (t ^ 2 ^ j) := by
+  apply mat_ext
+  rw [CFSG.Quasithin.H13.F431.SpOut2.mat_frobAut_pow]
+  show (dSpMat s t).map (fun x => x ^ 2 ^ j) = dSpMat (s ^ 2 ^ j) (t ^ 2 ^ j)
+  ext a b
+  fin_cases a <;> fin_cases b <;>
+    simp [dSpMat, Units.val_pow_eq_pow_val, inv_pow]
+
+end CFSG.Quasithin.F112R.St84.Sp44

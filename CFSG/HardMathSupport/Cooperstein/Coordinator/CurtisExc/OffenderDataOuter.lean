@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.F4Exc.OffenderDataFix
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 set_option linter.unusedSectionVars false
 
@@ -52,7 +55,7 @@ theorem offender_periodic_data_outer
   let eL : ↥L ≃* ↥L' := Subgroup.equivMapOfInjective L Ψ.toMonoidHom Ψ.injective
   let φS : S ≃* ↥L' := ι.trans eL
   have hφS : ∀ s, ((φS s : ↥L') : (Module.End (ZMod 2) V)ˣ) = Ψ ((ι s : ↥L) : MulAut W) := fun s => rfl
-  have hLperf : Group.IsPerfect ↥L' := isPerfect_of_mulEquiv eL hperf
+  have hLperf : Group.IsPerfect ↥L' := isPerfect_of_equiv eL hperf
   have hLnt : L' ≠ ⊥ := by
     intro h
     obtain ⟨s, hs⟩ := exists_ne (1 : S)
@@ -214,11 +217,11 @@ theorem offender_periodic_data_outer
       rw [hMf, hMf', ← LinearMap.toMatrix_mul, hf'f, LinearMap.toMatrix_one]
     refine ⟨?_, fun s => ?_⟩
     · refine ⟨⟨Matrix.toLin' (Mf.map ιD), Matrix.toLin' (Mf'.map ιD), ?_, ?_⟩, rfl⟩
-      · rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← Matrix.map_mul, hMM',
-          Matrix.map_one _ (map_zero _) (map_one _), Matrix.toLin'_one]
+      · rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
+          ← Matrix.map_mul, hMM', Matrix.map_one _ (map_zero _) (map_one _), Matrix.mulVecLin_one]
         rfl
-      · rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← Matrix.map_mul, hM'M,
-          Matrix.map_one _ (map_zero _) (map_one _), Matrix.toLin'_one]
+      · rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
+          ← Matrix.map_mul, hM'M, Matrix.map_one _ (map_zero _) (map_one _), Matrix.mulVecLin_one]
         rfl
     · set s' : S := ι.symm (X1.conjAut L (hEN ha) (ι s)) with hs'
       have hΨ' : Ψ ((ι s' : ↥L) : MulAut W) = Ψ a * Ψ ((ι s : ↥L) : MulAut W) * (Ψ a)⁻¹ := by
@@ -240,7 +243,8 @@ theorem offender_periodic_data_outer
         exact h1
       show Matrix.toLin' (Mf.map ιD) * Matrix.toLin' ((matRep b (φS s)).map ιD) =
         Matrix.toLin' ((matRep b (φS s')).map ιD) * Matrix.toLin' (Mf.map ιD)
-      rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← Matrix.toLin'_mul,
+      rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply',
+        Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul,
         ← Matrix.map_mul, ← Matrix.map_mul, hMrel]
   have hBinner : ∀ (a : MulAut W), a ∈ E → ∀ s : S, ((ι s : ↥L) : MulAut W) = a → Bf a = ρ s := by
     intro a ha s hs
@@ -303,7 +307,7 @@ theorem offender_periodic_data_outer
     have h3 : FD.map b.equivFun.toLinearMap = fixF Tm := by
       ext c
       rw [mem_fixF]
-      simp only [Submodule.mem_map, LinearEquiv.coe_coe]
+      simp only [Submodule.mem_map, LinearEquiv.coe_toLinearMap]
       constructor
       · rintro ⟨v, hv, rfl⟩ a
         have := LinearMap.toMatrix_mulVec_repr b b (F (Ψ a.1)) v
@@ -327,11 +331,11 @@ theorem offender_periodic_data_outer
       constructor
       · intro h a
         have h' := h a.1 a.2
-        simp only [Bf, Matrix.toLin'_apply] at h'
+        simp only [Bf, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h'
         exact h'
       · intro h a ha
         have h' := h ⟨a, ha⟩
-        simp only [Bf, Matrix.toLin'_apply]
+        simp only [Bf, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
         exact h'
     rw [h4, finrank_fixK, ← h3]
     exact (LinearEquiv.finrank_map_eq b.equivFun FD).symm

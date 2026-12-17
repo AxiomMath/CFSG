@@ -3,21 +3,13 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTPNThmRACore
 public import CFSG.LocalAnalysis.StandardType.GGB36Defs
 public import CFSG.LocalAnalysis.StandardType.GGLabelRigid
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
-
-private theorem ggKacRA_b36_sum_eq_length (ds : List ℕ) (h : ∀ x ∈ ds, x = 1) :
-    ds.sum = ds.length := by
-  induction ds with
-  | nil => simp
-  | cons x xs ih =>
-    have hx : x = 1 := h x (by simp)
-    have hxs : ∀ y ∈ xs, y = 1 := fun y hy => h y (by simp [hy])
-    simp [hx, ih hxs, Nat.add_comm]
 
 private theorem ggKacRA_b36_labelIso_A {labL labJ' labJ : LargeEvenLabel}
     (hL : labL.tag = .E6 ∨ labL.tag = .twE6) (hJ : GGB36JLabel labL labJ)
@@ -190,7 +182,7 @@ private theorem ggKacRA_b36_split_tagA {X : Type} [Group X] {J : Subgroup X}
     (hΛ : LargeEvenInLambda2 (⟨.A, a - 1, nX⟩ : LargeEvenLabel))
     (hh : GGHasLabel (⟨.A, a - 1, nX⟩ : LargeEvenLabel) (↥J ⧸ Subgroup.center ↥J)) :
     GGTPNRow 3 J := by
-  have hsum_eq : ds.sum = ds.length := ggKacRA_b36_sum_eq_length ds hds1
+  have hsum_eq : ds.sum = ds.length := tara_sum_eq_length ds hds1
   have ha : a = 1 ∨ a = 2 ∨ a = 4 ∨ a = 5 := by
     rcases hN with h3 | h6 <;> rcases hlen12 with hl | hl <;> omega
   rcases ha with rfl | rfl | rfl | rfl
@@ -269,7 +261,7 @@ private theorem ggKacRA_b36_split_twA_q4 {X : Type} [Group X] {J : Subgroup X}
         LargeEvenInLambda2 (⟨.A, 1, nX⟩ : LargeEvenLabel) ∧
         GGHasLabel (⟨.A, 1, nX⟩ : LargeEvenLabel) (↥J ⧸ Subgroup.center ↥J))) :
     GGTPNRow 3 J := by
-  have hsum_eq : ds.sum = ds.length := ggKacRA_b36_sum_eq_length ds hds1
+  have hsum_eq : ds.sum = ds.length := tara_sum_eq_length ds hds1
   have ha : a = 1 ∨ a = 2 ∨ a = 4 ∨ a = 5 := by
     rcases hN with h3 | h6 <;> rcases hlen12 with hl | hl <;> omega
   rcases ha with rfl | rfl | rfl | rfl

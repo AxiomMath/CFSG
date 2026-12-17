@@ -45,18 +45,6 @@ theorem bindsK_spec {n w : Nat} {PS PSI : Nat → Nat} :
       rw [Nat.succ_add, ← Nat.add_succ] at this
       simpa using this
 
-theorem unpack_size' (n w P : Nat) : (unpack n w P).size = n := by
-  simp [unpack]
-
-theorem imageList_of_rep {n : Nat} {t : Array Nat} {g : Equiv.Perm (Fin n)} (ht : t.size = n)
-    (h : Rep n t g) : CFSG.Monster.B.Mathieu.imageList g = t.toList := by
-  apply List.ext_getElem
-  · simp [CFSG.Monster.B.Mathieu.imageList, ht]
-  · intro i h1 h2
-    have hi : i < n := by simpa [CFSG.Monster.B.Mathieu.imageList] using h1
-    simp only [CFSG.Monster.B.Mathieu.imageList, List.getElem_ofFn, Array.getElem_toList]
-    rw [← h.apply hi, getElem!_pos t i (by omega)]
-
 theorem unpack_facts {n w P PI : Nat} {t : Array Nat} (ht : t = unpack n w P)
     (h1 : invEqK n w (mask w) (n * w) P PI = true) (h2 : invEqK n w (mask w) (n * w) PI P = true) :
     permChk n t = true ∧ Rep n (unpack n w P) (permOrId n t) ∧
@@ -81,7 +69,7 @@ theorem bind_facts {n w P PI : Nat} {t : Array Nat} (h : BindAt n w P PI t) :
 
 theorem imageList_bind {n w P PI : Nat} {t : Array Nat} (h : BindAt n w P PI t) :
     CFSG.Monster.B.Mathieu.imageList (permOrId n t) = (unpack n w P).toList :=
-  imageList_of_rep (unpack_size' n w P) (bind_facts h).2.2.1
+  imageList_of_rep (SporSch.RuOrbKS.unpack_sizeR n w P) (bind_facts h).2.2.1
 
 theorem rep_pcomp {n w P Q : Nat} {g h : Equiv.Perm (Fin n)}
     (hP : canonK n w (mask w) (n * w) P = true) (hQ : canonK n w (mask w) (n * w) Q = true)

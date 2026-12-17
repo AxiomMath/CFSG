@@ -20,7 +20,7 @@ theorem simple_of_psl2 {X : Type} [Group X] {p e : ℕ} (hp : p.Prime) (hp2 : p 
     (he : 1 ≤ e) (h5 : 5 ≤ p ^ e) (hm : Blueprint.LieModel X .PSL 2 p e) :
     IsSimpleGroup X ∧ ∃ x y : X, x * y ≠ y * x := by
   have hs : IsSimpleGroup X := (LieType.Simplicity.fam_classical_converse X
-    ⟨.PSL, 2, p, e, RestrictedStd.statedClassicalModel_of_lieModel_PSL hm⟩).2.2
+    ⟨.PSL, 2, p, e, GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm⟩).2.2
   refine ⟨hs, ?_⟩
   by_contra hc
   push Not at hc
@@ -42,7 +42,7 @@ theorem psl2 : CF23InnerFusionFor fun Y _ =>
   have := Fact.mk hp
   obtain ⟨-, -, hK4, K, _, _, hK, ⟨φ⟩⟩ :=
     RestrictedStd.exists_coordinateG_of_statedClassicalModel'
-      (RestrictedStd.statedClassicalModel_of_lieModel_PSL hm)
+      (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm)
   obtain ⟨hs, hnab⟩ := simple_of_psl2 hp hp2 he h5 hm
   have hJc : Assembly.IsComponentOf J (centralizer ({α} : Set G)) :=
     (LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hJα).2 hJ

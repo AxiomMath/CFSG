@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.SuzOddCore.ThreeLocalA
 public import CFSG.Sporadic.SuzOddCore.SmallChain
+import Certificates.Kernel.Sporadic.OddCore.Suz2295
 
 public noncomputable section
 
@@ -13,7 +14,7 @@ open CFSG.Certificates CFSG.Certificates.RawSchreierDatum CFSG.Monster.B.Co2
 
 theorem localRun_perm {k : ℕ} (hk : k < 22) :
     isInvA 280 (localRun k) (invCand 280 (localRun k)) = true :=
-  (Bool.and_eq_true_iff.1 (graphArrays_check.2.1 k hk)).2
+  (Bool.and_eq_true_iff.1 (CertificateChecks.KernelSpor.OddCore.facts2295.2.1 k hk)).2
 
 theorem localGenArrs_get {k : ℕ} (hk : k < 8) : localGenArrs[k]! = localRun k := by
   rw [localGenArrs, getElem!_pos _ k (by simpa using hk), Array.getElem_ofFn]

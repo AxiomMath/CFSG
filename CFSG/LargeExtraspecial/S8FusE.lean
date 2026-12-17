@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.S8FusD
 public import CFSG.LargeExtraspecial.S8Comm
 public import CFSG.LargeExtraspecial.S8FusC
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -128,7 +130,7 @@ theorem fusion_claim {x τ : S.O} (hxM : x ∈ S.Mbar) (hxτ : τ = x * t * x⁻
     intro n hn
     have h1 := comm_mem_zpowers_of_mem_Nbar H C ht ht1 hVQ hgen hN0 h3 hN hτM hτt' hτV hτW hn
     have htt := mul_self_of_mem_Lbar S H.conj_mem ht
-    rcases eq_one_or_eq_of_mem_zpowers htt h1 with h2 | h2
+    rcases mem_zpowers_involution htt h1 with h2 | h2
     · calc n * τ = (τ * n * τ⁻¹ * n⁻¹)⁻¹ * (τ * n) := by group
         _ = τ * n := by rw [h2, inv_one, one_mul]
     · exfalso

@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec6.Item612Basic
 public import CFSG.RankThree.PartTwo.Sec8.Item83ProofChoice
 public import CFSG.RankThree.PartTwo.Sec8.Item86ResProofUnitary
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.RankThree.PartTwo.Sec21.Item229Orders
 
 public section
 
@@ -18,23 +21,6 @@ open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
 section Helpers
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_of_conj_mem {P : Subgroup G} {g : G}
-    (h : ∀ p ∈ P, g * p * g⁻¹ ∈ P) : g ∈ Subgroup.normalizer (P : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro _ ⟨p, hp, rfl⟩
-    exact h p hp
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
-theorem three_dvd_card_projSL_two {m : ℕ} (hm : 1 ≤ m) :
-    3 ∣ Nat.card (projSL 2 (GaloisField 2 m)) := by
-  rw [Sec21.card_projSL_two m hm]
-  refine Dvd.dvd.mul_left ?_ _
-  have h := Nat.sub_one_dvd_pow_sub_one 4 m
-  rw [← pow_mul, mul_comm, pow_mul]
-  norm_num at h ⊢
-  exact h
 
 theorem theta_inf_le_theta {L X K : Subgroup G} (hKL : K ≤ L) (hKX : K ≤ X) {m : ℕ}
     (hm : 2 ≤ m) (e : imageModTheta L K ≃* projSL 2 (GaloisField 2 m)) :
@@ -217,7 +203,7 @@ theorem not_three_dvd_card_preimageTheta {X T : Subgroup G} (hTX : T ≤ X) (hT 
 theorem mem_normalizer_preimageTheta {X T : Subgroup G} (hTX : T ≤ X) {g : G}
     (hgX : g ∈ Subgroup.normalizer (X : Set G)) (hgT : g ∈ Subgroup.normalizer (T : Set G)) :
     g ∈ Subgroup.normalizer (preimageTheta X T : Set G) := by
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   intro z hz
   obtain ⟨hzX, t, ht, hzθ⟩ := (mem_preimageTheta_iff hTX).mp hz
   rw [mem_preimageTheta_iff hTX]
@@ -233,7 +219,7 @@ theorem mem_normalizer_preimageTheta_of_mem {X T : Subgroup G} (hTX : T ≤ X) {
     (hg : g ∈ Sec4.thetaQuotCentralizer X) :
     g ∈ Subgroup.normalizer (preimageTheta X T : Set G) := by
   obtain ⟨hgX, hgθ⟩ := Sec6.mem_thetaQuotCentralizer_iff.mp hg
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   intro z hz
   obtain ⟨hzX, t, ht, hzθ⟩ := (mem_preimageTheta_iff hTX).mp hz
   rw [mem_preimageTheta_iff hTX]
@@ -284,7 +270,7 @@ theorem false_of_isGammaIndex_of_card_eq {A X : Subgroup G} {x : G} {m : ℕ}
     rcases sig_of_isGammaType hm htype with hS | hS | hS | hS | hS
     all_goals
       obtain ⟨r', hr', h'⟩ := hS.profile.two
-      have := eq_of_two_pow_mul_odd hr' hr (h'.symm.trans h2)
+      have := eq_of_pow_mul_odd hr' hr (h'.symm.trans h2)
       omega
 
 end Trivial

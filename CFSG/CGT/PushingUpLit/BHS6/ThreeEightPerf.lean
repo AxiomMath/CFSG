@@ -150,7 +150,7 @@ theorem perfect_of_isAltType_three [Finite Γ] {E : Subgroup Γ} (hshort : IsSho
     rw [← hqk, hgi1, mul_one]
     exact hu
   have hQeq : (CFSG.pCore 2 ↥E).map E.subtype = pCoreOf 2 E := by
-    rw [← CFSG.CGT.PushingUpLit.oTwoIn_eq_map, oTwoIn_eq_pCoreOf]
+    rw [← ThreeFromEight.oTwoIn_eq_map, oTwoIn_eq_pCoreOf]
   rw [← map_shortU_eq_commutator E, ← hQeq]
   congr 1
   exact le_antisymm hUQ hQU

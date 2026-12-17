@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173OExcThreeE8Data
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173OExcThreeE8Frame
 public import CFSG.LocalAnalysis.ComponentClassification.GS82HConfigNorm
 import all CFSG.LocalAnalysis.StandardType.GGTableBExcTwoTBTorus
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -223,10 +225,6 @@ theorem map_conj_nWA_e8SingerWord_e8FrameV (hK : Nat.card K = 2) :
       (MulAut.conj (nWA .E8 K e8SingerWord)).injective, card_e8FrameV]
 
 
-private theorem zmod3_eq_zero_or_one_or_two (a : ZMod 3) : a = 0 ∨ a = 1 ∨ a = 2 := by
-  have h : ∀ b : ZMod 3, b = 0 ∨ b = 1 ∨ b = 2 := by decide +kernel
-  exact h a
-
 omit [Finite K] [CharP K 2] in
 private theorem nGenProd_comm (S : Finset (Fin 8)) :
     (S : Set (Fin 8)).Pairwise (Function.onFun Commute fun _i => rho K frameE8 _i WSL) :=
@@ -358,7 +356,7 @@ theorem exists_conj_tE_eq_indicator {v : Fin 8 → ZMod 3} (hv0 : v 0 = 0) :
         exact hj (Finset.mem_erase.mpr ⟨hj0, h⟩)
       have hv2 : v j ≠ 2 := by simpa using hmem
       rw [ite_eq_right hj]
-      rcases zmod3_eq_zero_or_one_or_two (v j) with h | h | h
+      rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (v j) with h | h | h
       · simp [h]
       · simp [h]
       · exact absurd h hv2

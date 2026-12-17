@@ -104,9 +104,9 @@ private theorem isQuasisimple_quotient_sup_of_scriptY4 {A : Subgroup G}
     rw [hfy, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
     constructor
     · intro hyN
-      exact (CFSG.mem_openPCoreOf_iff y).mp (hinf ▸ ⟨hyN, y.2⟩)
+      exact (PropU.pu_mem_pCoreOf_iff y).mp (hinf ▸ ⟨hyN, y.2⟩)
     · intro hy
-      exact hO₁N ((CFSG.mem_openPCoreOf_iff y).mpr hy)
+      exact hO₁N ((PropU.pu_mem_pCoreOf_iff y).mpr hy)
   have hq : CFSG.IsQuasisimple (↥(K₁ ⊔ K₂) ⧸ N.subgroupOf (K₁ ⊔ K₂)) := by
     have e2 : ↥K₁ ⧸ CFSG.pCore 2 ↥K₁ ≃* ↥(K₁ ⊔ K₂) ⧸ N.subgroupOf (K₁ ⊔ K₂) :=
       (QuotientGroup.quotientMulEquivOfEq hker).symm.trans

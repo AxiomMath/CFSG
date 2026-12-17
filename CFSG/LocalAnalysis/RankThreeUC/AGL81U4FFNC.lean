@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81U4FFMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -78,9 +79,6 @@ theorem exists_minimal_of_finite {α : Type} [PartialOrder α] [Finite α] (P : 
     (hx : P x) : ∃ z, P z ∧ ∀ w, P w → ¬ w < z := by
   obtain ⟨z, hz, hmin⟩ := (wellFounded_lt (α := α)).has_min {w | P w} ⟨x, hx⟩
   exact ⟨z, hz, fun w hw => hmin w hw⟩
-
-theorem finite_subgroup_of_finite [Finite V] : Finite (Subgroup V) :=
-  Finite.of_injective (fun H : Subgroup V => (H : Set V)) SetLike.coe_injective
 
 theorem exists_noncentral_chief [Finite V] {L A : Subgroup (MulAut V)}
     (hperf : _root_.commutator ↥L = ⊤)

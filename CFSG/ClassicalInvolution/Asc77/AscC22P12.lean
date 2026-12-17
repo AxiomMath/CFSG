@@ -128,7 +128,7 @@ theorem fuseFrame_alpha (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) (hK
     have hmem : g i ∈ (ρ i).R ⊓ W := by rw [h1]; exact (hg i).1
     exact hmem.1
   have hgsq : ∀ i, g i * g i = z := fun i =>
-    sq_eq_involution_of_orderOf_four (hzρ i) (hg i).1.1 (hg i).2
+    Uniform.U4.mul_self_eq_of_orderOf_four (hzρ i) (hg i).1.1 (hg i).2
   have hzW : z ∈ W := c.mem_W_of_isUniqueInvolution (ρ 0) (hzρ 0)
   have htW : t ∈ W := c.mem_W_of_isUniqueInvolution σ ht
   have hcomm : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := fun x hx y hy => c.comm_W x hx y hy

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2NbrD5Frame
 public import CFSG.LocalAnalysis.StandardType.GGQ2NbrD5Forced
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDFourLeafNorm
 public import CFSG.LocalAnalysis.StandardType.GGQTwoFinishGen
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.GGQTwoLin
 
 public section
 
@@ -11,33 +14,9 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly Module CFSG.StandardType.GGQ2NbrD5
 
-private lemma ggQ2NbG_D5_det :
-    ((CartanMatrix.D 5).map (Int.cast : ℤ → ZMod 3)).det ≠ 0 := by
-  have hmat : (CartanMatrix.D 5).map (Int.cast : ℤ → ZMod 3) =
-      !![2, 2, 0, 0, 0;
-         2, 2, 2, 0, 0;
-         0, 2, 2, 2, 2;
-         0, 0, 2, 2, 0;
-         0, 0, 2, 0, 2] := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> decide
-  rw [hmat]
-  have hBA : (!![1, 1, 1, 2, 2;
-                 1, 2, 2, 1, 1;
-                 1, 2, 0, 0, 0;
-                 2, 1, 0, 2, 0;
-                 2, 1, 0, 0, 2] : Matrix (Fin 5) (Fin 5) (ZMod 3)) *
-             (!![2, 2, 0, 0, 0;
-                2, 2, 2, 0, 0;
-                0, 2, 2, 2, 2;
-                0, 0, 2, 2, 0;
-                0, 0, 2, 0, 2] : Matrix (Fin 5) (Fin 5) (ZMod 3)) = 1 := by
-    decide
-  exact Matrix.det_ne_zero_of_left_inverse hBA
-
 private lemma ggQ2NbG_D4_det :
-    ((CartanMatrix.D 4).map (Int.cast : ℤ → ZMod 3)).det ≠ 0 := by
-  have hmat : (CartanMatrix.D 4).map (Int.cast : ℤ → ZMod 3) =
+    (((CartanMatrix.D 4).submatrix Fin.rev Fin.rev).map (Int.cast : ℤ → ZMod 3)).det ≠ 0 := by
+  have hmat : ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev).map (Int.cast : ℤ → ZMod 3) =
       !![2, 2, 0, 0; 2, 2, 2, 2; 0, 2, 2, 0; 0, 2, 0, 2] := by
     ext i j
     fin_cases i <;> fin_cases j <;> decide
@@ -46,17 +25,17 @@ private lemma ggQ2NbG_D4_det :
 
 private lemma ggQ2NbG_det_cartan {ι : Type} [Fintype ι] [DecidableEq ι]
     (C : Matrix ι ι ℤ) (e : Fin 5 ≃ ι)
-    (hecart : ∀ i j, C (e i) (e j) = CartanMatrix.D 5 i j) :
+    (hecart : ∀ i j, C (e i) (e j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j) :
     ((C.det : ℤ) : ZMod 3) ≠ 0 := by
   have hmap : C.map (Int.castRingHom (ZMod 3)) =
-      ((CartanMatrix.D 5).map (Int.castRingHom (ZMod 3))).submatrix
+      (((CartanMatrix.D 5).submatrix Fin.rev Fin.rev).map (Int.castRingHom (ZMod 3))).submatrix
         (⇑e.symm) (⇑e.symm) := by
     ext i j
     have h := congrArg (fun z : ℤ => (z : ZMod 3)) (hecart (e.symm i) (e.symm j))
     simpa only [Matrix.map_apply, Matrix.submatrix_apply, Equiv.apply_symm_apply,
       Int.coe_castRingHom] using h
   have hdet : (C.map (Int.castRingHom (ZMod 3))).det =
-      ((CartanMatrix.D 5).map (Int.castRingHom (ZMod 3))).det := by
+      (((CartanMatrix.D 5).submatrix Fin.rev Fin.rev).map (Int.castRingHom (ZMod 3))).det := by
     rw [hmap, Matrix.det_submatrix_equiv_self]
   have h1 : ((C.det : ℤ) : ZMod 3) = (C.map (Int.castRingHom (ZMod 3))).det := by
     simpa using RingHom.map_det (Int.castRingHom (ZMod 3)) C
@@ -65,7 +44,7 @@ private lemma ggQ2NbG_det_cartan {ι : Type} [Fintype ι] [DecidableEq ι]
 
 private lemma ggQ2NbG_coxeter_of_D5 {ι : Type} (N : CoxeterMatrix ι) (C : Matrix ι ι ℤ)
     (hC : GGIntCartan N C) (e : Fin 5 ≃ ι)
-    (he : ∀ i j, C (e i) (e j) = CartanMatrix.D 5 i j) :
+    (he : ∀ i j, C (e i) (e j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j) :
     N = (ggCoxeterMatrixD 5).reindex e := by
   ext a b
   obtain ⟨i, rfl⟩ := e.surjective a
@@ -76,14 +55,14 @@ private lemma ggQ2NbG_coxeter_of_D5 {ι : Type} (N : CoxeterMatrix ι) (C : Matr
   · subst hij
     simp
   · rw [ite_eq_right hij]
-    have h1 := he i j
-    have h2 := he j i
+    have h1 : C (e i) (e j) = CartanMatrix.D 5 i.rev j.rev := he i j
+    have h2 : C (e j) (e i) = CartanMatrix.D 5 j.rev i.rev := he j i
     have hne : e i ≠ e j := fun h => hij (e.injective h)
     have h3 := hC.2 (e i) (e j) hne
-    have hD : CartanMatrix.D 5 i j = 0 ∨ CartanMatrix.D 5 i j = -1 := by
+    have hD : CartanMatrix.D 5 i.rev j.rev = 0 ∨ CartanMatrix.D 5 i.rev j.rev = -1 := by
       revert hij
       fin_cases i <;> fin_cases j <;> decide
-    have hDji : CartanMatrix.D 5 j i = 0 ∨ CartanMatrix.D 5 j i = -1 := by
+    have hDji : CartanMatrix.D 5 j.rev i.rev = 0 ∨ CartanMatrix.D 5 j.rev i.rev = -1 := by
       revert hij
       fin_cases i <;> fin_cases j <;> decide
     rcases h3 with ⟨hm, hc, -⟩ | ⟨hm, hc, -⟩ | ⟨hm, hp, -⟩ | ⟨hm, hp, -⟩
@@ -99,16 +78,18 @@ private lemma ggQ2NbG_coxeter_of_D5 {ι : Type} (N : CoxeterMatrix ι) (C : Matr
         norm_num at hp
 
 private lemma ggQ2NbG_perm_one (γ : Equiv.Perm (Fin 4))
-    (hγ : ∀ i j, CartanMatrix.D 4 (γ i) (γ j) = CartanMatrix.D 4 i j) (_h0 : γ 0 = 0) :
+    (hγ : ∀ i j, (CartanMatrix.D 4).submatrix Fin.rev Fin.rev (γ i) (γ j) =
+        (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j) (_h0 : γ 0 = 0) :
     γ 1 = 1 := by
-  have hrel : ∀ i j, (1 : ZMod 3) * (CartanMatrix.D 4 i j : ZMod 3) =
-      1 * (CartanMatrix.D 4 (γ i) (γ j) : ZMod 3) := by
+  have hrel : ∀ i j, (1 : ZMod 3) * ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j : ZMod 3) =
+      1 * ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev (γ i) (γ j) : ZMod 3) := by
     intro i j
     rw [hγ i j]
   exact (ggQ2g_scaledD4 γ (fun _ => 1) (fun _ => one_ne_zero) hrel).2
 
 private lemma ggQ2NbG_perm_eq (γ : Equiv.Perm (Fin 4))
-    (hγ : ∀ i j, CartanMatrix.D 4 (γ i) (γ j) = CartanMatrix.D 4 i j)
+    (hγ : ∀ i j, (CartanMatrix.D 4).submatrix Fin.rev Fin.rev (γ i) (γ j) =
+        (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j)
     (h0 : γ 0 = 0) (hne : γ ≠ 1) : γ = Equiv.swap 2 3 := by
   have h1 : γ 1 = 1 := ggQ2NbG_perm_one γ hγ h0
   have key3 : ∀ v : Fin 4, v ≠ 0 → v ≠ 1 → v ≠ 2 → v = 3 := by decide
@@ -215,22 +196,22 @@ theorem ggQ2NbrD5Gamma_holds (hLB : GGLBalanceInput)
       obtain ⟨j, hj⟩ := Fin.exists_succ_eq_of_ne_zero ht
       exact ⟨j, Subtype.ext (by show e j.succ = e t; rw [hj])⟩
   let f : Fin 4 ≃ {k // k ≠ M.a} := Equiv.ofBijective fsub hf_bij
-  have hf : ∀ i j, M.cartan (f i) (f j) = CartanMatrix.D 4 i j := by
+  have hf : ∀ i j, M.cartan (f i) (f j) = (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j := by
     intro i j
-    have h1 : M.cartan (f i) (f j) = CartanMatrix.D 5 i.succ j.succ :=
+    have h1 : M.cartan (f i) (f j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i.succ j.succ :=
       hecart i.succ j.succ
     rw [h1, ggQ2xa_D_succ_succ (k := 2) (by norm_num)]
   have hdet : ((M.cartan.submatrix (fun i : {k // k ≠ M.a} => (i : M.ι))
       (fun i : {k // k ≠ M.a} => (i : M.ι))).det : ZMod 3) ≠ 0 := by
     have hC : M.cartan.submatrix (fun i : {k // k ≠ M.a} => (i : M.ι))
         (fun i : {k // k ≠ M.a} => (i : M.ι)) =
-        (CartanMatrix.D 4).submatrix (⇑f.symm) (⇑f.symm) := by
+        ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev).submatrix (⇑f.symm) (⇑f.symm) := by
       ext i j
       have h := hf (f.symm i) (f.symm j)
       simpa only [Matrix.submatrix_apply, Equiv.apply_symm_apply] using h
     have hmap : (M.cartan.submatrix (fun i : {k // k ≠ M.a} => (i : M.ι))
         (fun i : {k // k ≠ M.a} => (i : M.ι))).map (Int.castRingHom (ZMod 3)) =
-        ((CartanMatrix.D 4).map (Int.castRingHom (ZMod 3))).submatrix
+        (((CartanMatrix.D 4).submatrix Fin.rev Fin.rev).map (Int.castRingHom (ZMod 3))).submatrix
           (⇑f.symm) (⇑f.symm) := by
       rw [hC]
       rfl
@@ -278,7 +259,7 @@ theorem ggQ2NbrD5Gamma_holds (hLB : GGLBalanceInput)
   have hfix1 : ∀ v, (∀ g ∈ M.toLin.parab {k | k ≠ M.a}, g v = v) ↔
       v ∈ Submodule.span (ZMod 3) {M.xV} := M.fixed_lin
   have hxα : ∀ j : {k // k ≠ M.a}, M.root j M.xV = 0 :=
-    ggQ2g_alpha_fixed rfl M.toLin M.a M.xV hfix1
+    ggQ2gc_alpha_xV rfl M.toLin M.a M.xV hfix1
   have hy1 : y ≠ 1 := hnb.1.2.2.1
   have hx0 : M.xV ≠ 0 := by
     intro h
@@ -424,7 +405,8 @@ theorem ggQ2NbrD5Gamma_holds (hLB : GGLBalanceInput)
         have hcox' : M.toLin.coxeter = (ggCoxeterMatrixD 5).reindex e :=
           ggQ2NbG_coxeter_of_D5 M.coxeter M.cartan M.isCartan e hecart
         let γ : Equiv.Perm (Fin 4) := (f.trans π).trans f.symm
-        have hγ : ∀ i j, CartanMatrix.D 4 (γ i) (γ j) = CartanMatrix.D 4 i j := by
+        have hγ : ∀ i j, (CartanMatrix.D 4).submatrix Fin.rev Fin.rev (γ i) (γ j) =
+            (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j := by
           intro i j
           rw [← hf (γ i) (γ j), ← hf i j]
           rw [show f (γ i) = π (f i) from Equiv.apply_symm_apply f (π (f i)),

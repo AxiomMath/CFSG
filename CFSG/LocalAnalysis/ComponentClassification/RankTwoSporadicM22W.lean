@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicM22Model
 public import CFSG.Certificates.Kernel.Census.ToMain
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 

@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.Vol2.Ch10SecA1012P5VecAux
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -90,9 +91,9 @@ theorem not_sub326iii_of_case3 (h3 : Case10_1_1Three T L I) : ¬ Sub326iii T L I
     rw [hC₁] at hxC
     have hyf : y ∈ fixV (autOn L (fsuVM T L I)) := by
       refine mem_fixV.mpr fun φ hφ => ?_
-      obtain ⟨l, hl, hlL, rfl⟩ := mem_autOn_iff_exists.mp hφ
+      obtain ⟨l, hl, hlL, rfl⟩ := FLc.mem_autOn_iff.mp hφ
       apply Subtype.ext
-      rw [InternalSec.coe_conjAct_apply]
+      rw [Ch4.G2Ru.conjAct_apply_coe]
       have h1 := Subgroup.mem_centralizer_iff.mp hxC.1 l (SecA.le_fsuL0 T L hlL)
       simp only [Subgroup.coe_subtype] at h1
       rw [h1, mul_inv_cancel_right]
@@ -107,11 +108,11 @@ theorem not_sub326iii_of_case3 (h3 : Case10_1_1Three T L I) : ¬ Sub326iii T L I
         SecA.fsuUL_le_fsuVM T L I (b : ↥(fsuUL T L I)).2⟩)
   have hcardB : Nat.card ↥B = 64 := by
     rw [hB, Subgroup.card_map_of_injective (Subgroup.subtype_injective _),
-      LRed4.card_sup_of_commute (fun x _ y _ => mul_comm x y) h01, hcard, hcard]
+      card_sup_of_comm (fun x _ y _ => mul_comm x y) h01, hcard, hcard]
   have hcardC : Nat.card ↥C₁ = Nat.card ↥(cV1 T L I) :=
     Subgroup.card_map_of_injective (Subgroup.subtype_injective _)
   have hle := Subgroup.card_le_of_le (sup_le hBV (hC₁ ▸ inf_le_right : C₁ ≤ fsuUL T L I))
-  rw [LRed4.card_sup_of_commute hcomm hBC, hcardB, hcardC, hV1] at hle
+  rw [card_sup_of_comm hcomm hBC, hcardB, hcardC, hV1] at hle
   have hpos : 0 < Nat.card ↥(cV1 T L I) := Nat.card_pos
   omega
 

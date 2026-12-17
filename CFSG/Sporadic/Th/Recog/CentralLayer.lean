@@ -331,59 +331,6 @@ theorem ker_piE_iff (Fd : FibreData S) (e : Fd.E) :
       rw [piE_mk]
       exact map_one Fd.θ
 
-private theorem cycleType_eq_two_two_or_two_two_two_two {σ : alternatingGroup (Fin 9)}
-    (hσ : σ ^ 2 = 1) (hσ1 : σ ≠ 1) :
-    (σ : Equiv.Perm (Fin 9)).cycleType = {2, 2} ∨
-      (σ : Equiv.Perm (Fin 9)).cycleType = {2, 2, 2, 2} := by
-  have hperm : (σ : Equiv.Perm (Fin 9)) ^ 2 = 1 := by
-    simpa using congrArg Subtype.val hσ
-  have hrep : (σ : Equiv.Perm (Fin 9)).cycleType =
-      Multiset.replicate ((σ : Equiv.Perm (Fin 9)).cycleType.card) 2 :=
-    Equiv.Perm.cycleType_of_pow_prime_eq_one (p := 2) hperm
-  have hcard : (σ : Equiv.Perm (Fin 9)).cycleType.card ≤ 4 := by
-    have hsum := Equiv.Perm.sum_cycleType (σ : Equiv.Perm (Fin 9))
-    have hlen : (σ : Equiv.Perm (Fin 9)).cycleType.sum =
-        2 * (σ : Equiv.Perm (Fin 9)).cycleType.card := by
-      rw [hrep, Multiset.sum_replicate, Multiset.card_replicate]
-      rw [smul_eq_mul, Nat.mul_comm]
-    have hsupp : (σ : Equiv.Perm (Fin 9)).support.card ≤ 9 := by
-      have := Finset.card_le_univ (σ : Equiv.Perm (Fin 9)).support
-      simpa using this
-    omega
-  have hEven : Even (σ : Equiv.Perm (Fin 9)).cycleType.card := by
-    have hsign : Equiv.Perm.sign (σ : Equiv.Perm (Fin 9)) = 1 :=
-      Equiv.Perm.mem_alternatingGroup.mp σ.2
-    rw [Equiv.Perm.sign_of_cycleType, hrep, Multiset.sum_replicate,
-      Multiset.card_replicate] at hsign
-    have hexp : (σ : Equiv.Perm (Fin 9)).cycleType.card • 2 +
-        (σ : Equiv.Perm (Fin 9)).cycleType.card =
-        3 * (σ : Equiv.Perm (Fin 9)).cycleType.card := by
-      rw [smul_eq_mul]
-      ring
-    rw [hexp] at hsign
-    have h3 : ((-1 : ℤˣ) ^ 3) ^ (σ : Equiv.Perm (Fin 9)).cycleType.card = 1 := by
-      rw [← pow_mul]
-      exact hsign
-    have hneg : (-1 : ℤˣ) ^ 3 = -1 := by norm_num
-    rw [hneg] at h3
-    exact (neg_one_pow_eq_one_iff_even (by norm_num)).mp h3
-  have hk0 : (σ : Equiv.Perm (Fin 9)).cycleType.card ≠ 0 := by
-    intro hk
-    apply hσ1
-    apply Subtype.ext
-    exact Equiv.Perm.card_cycleType_eq_zero.mp hk
-  have hk : (σ : Equiv.Perm (Fin 9)).cycleType.card = 2 ∨
-      (σ : Equiv.Perm (Fin 9)).cycleType.card = 4 := by
-    rcases hEven with ⟨j, hj⟩
-    omega
-  rcases hk with hk | hk
-  · left
-    rw [hrep, hk]
-    decide
-  · right
-    rw [hrep, hk]
-    decide
-
 theorem map_commutator_piE (Fd : FibreData S) :
     Subgroup.map Fd.piE (commutator Fd.E) = ⊤ := by
   have : Group.IsPerfect (alternatingGroup (Fin 9)) :=

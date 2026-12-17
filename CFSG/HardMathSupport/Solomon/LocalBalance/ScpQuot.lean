@@ -64,7 +64,7 @@ theorem eq_barX_of_isSCp [Finite G] {p : ℕ} (hp : p.Prime) {B C : Subgroup G} 
   have hfac : (Nat.card H).factorization p = k := by
     rw [hcardH, hk]
     have h1 : Nat.card φ.ker ≠ 0 := Nat.card_pos.ne'
-    rw [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) h1, Finsupp.add_apply,
+    rw [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) h1, add_apply,
       hp.factorization_pow, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hkernd, add_zero]
   have hcardT : Nat.card T = p ^ k := by

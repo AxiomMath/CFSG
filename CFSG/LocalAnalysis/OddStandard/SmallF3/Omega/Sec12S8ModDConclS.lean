@@ -110,9 +110,9 @@ theorem s8d_splitNat_of (K : AddCoord V) {Z : Subgroup (MulAut ↥V)}
     rw [hφ2 _ w.2]
   · intro a b v h
     refine ⟨?_, ?_⟩
-    · rw [hφ1 v h, hact, hφ1 _ (sec128_isEven_permVec _ h)]
+    · rw [hφ1 v h, hact, hφ1 _ (kl_even_perm _ h)]
       rfl
-    · rw [hφ2 v h, hact, hφ2 _ (sec128_isEven_permVec _ h)]
+    · rw [hφ2 v h, hact, hφ2 _ (kl_even_perm _ h)]
       rfl
 
 theorem s8d_concl_S (K : AddCoord V) {Z : Subgroup (MulAut ↥V)}

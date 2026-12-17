@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630AutQ8D8Center
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630Group
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -9,24 +14,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L630.I2026
 
 open CFSG.LocalAnalysis.RankThreeTheoremC (smallRankIsQ8D8)
 open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L630.AutQ8D8
-
-theorem quat_sq (x : QuaternionGroup 2) : x * x = 1 ∨ x * x = QuaternionGroup.a 2 := by
-  revert x
-  decide
-
-theorem quat_comm (x y : QuaternionGroup 2) :
-    x * y * x⁻¹ * y⁻¹ = 1 ∨ x * y * x⁻¹ * y⁻¹ = QuaternionGroup.a 2 := by
-  revert x y
-  decide
-
-theorem dih_sq (x : DihedralGroup 4) : x * x = 1 ∨ x * x = DihedralGroup.r 2 := by
-  revert x
-  decide
-
-theorem dih_comm (x y : DihedralGroup 4) :
-    x * y * x⁻¹ * y⁻¹ = 1 ∨ x * y * x⁻¹ * y⁻¹ = DihedralGroup.r 2 := by
-  revert x y
-  decide
 
 theorem quat_rel :
     (QuaternionGroup.a 1 : QuaternionGroup 2) * QuaternionGroup.a 1 = QuaternionGroup.a 2 ∧
@@ -42,28 +29,6 @@ theorem dih_rel :
     (DihedralGroup.sr 0 : DihedralGroup 4) * DihedralGroup.r 1 =
       DihedralGroup.r 2 * (DihedralGroup.r 1 * DihedralGroup.sr 0) := by
   decide
-
-theorem quat_closure :
-    Subgroup.closure ({QuaternionGroup.a 1, QuaternionGroup.xa 0} :
-      Set (QuaternionGroup 2)) = ⊤ := by
-  rw [eq_top_iff]
-  intro x _
-  have hA : ∀ k : ℕ, (QuaternionGroup.a (k : ZMod (2 * 2)) : QuaternionGroup 2) ∈
-      Subgroup.closure ({QuaternionGroup.a 1, QuaternionGroup.xa 0} :
-        Set (QuaternionGroup 2)) := by
-    intro k
-    rw [← QuaternionGroup.a_one_pow]
-    exact Subgroup.pow_mem _ (Subgroup.subset_closure (by simp)) k
-  have hX : (QuaternionGroup.xa 0 : QuaternionGroup 2) ∈
-      Subgroup.closure ({QuaternionGroup.a 1, QuaternionGroup.xa 0} :
-        Set (QuaternionGroup 2)) :=
-    Subgroup.subset_closure (by simp)
-  cases x with
-  | a i => simpa using hA i.val
-  | xa i =>
-    have h1 := Subgroup.mul_mem _ hX (hA i.val)
-    rw [QuaternionGroup.xa_mul_a] at h1
-    simpa using h1
 
 theorem dih_closure :
     Subgroup.closure ({DihedralGroup.r 1, DihedralGroup.sr 0} : Set (DihedralGroup 4)) = ⊤ := by
@@ -83,25 +48,6 @@ theorem dih_closure :
     have h1 := Subgroup.mul_mem _ hX (hA i.val)
     rw [DihedralGroup.sr_mul_r] at h1
     simpa using h1
-
-theorem exists_mul_of_comm_sup {G : Type*} [Group G] {A B : Subgroup G}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {s : G} (hs : s ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, s = a * b := by
-  rw [Subgroup.sup_eq_closure] at hs
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hs
-  · rintro y (h | h)
-    · exact ⟨y, h, 1, B.one_mem, (mul_one y).symm⟩
-    · exact ⟨1, A.one_mem, y, h, (one_mul y).symm⟩
-  · exact ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-  · rintro _ _ _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-    refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-    calc a₁ * b₁ * (a₂ * b₂) = a₁ * (b₁ * a₂) * b₂ := by simp only [mul_assoc]
-      _ = a₁ * (a₂ * b₁) * b₂ := by rw [hcomm a₂ ha₂ b₁ hb₁]
-      _ = a₁ * a₂ * (b₁ * b₂) := by simp only [mul_assoc]
-  · rintro _ _ ⟨a, ha, b, hb, rfl⟩
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    rw [mul_inv_rev]
-    exact (hcomm a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)).symm
 
 @[expose] def prodHom {G : Type*} [Group G] {A B : Subgroup G}
     (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : (↥A × ↥B) →* G where
@@ -172,11 +118,11 @@ theorem exists_pres {G : Type} [Group G] {S : Subgroup G} (hS : smallRankIsQ8D8 
   have hcBcent : ∀ y : ↥B, y * cB = cB * y := fun y =>
     Subtype.ext (hcomm (c : G) hcA (y : G) y.2).symm
   have hcA2 : eA cA = QuaternionGroup.a 2 := by
-    rcases quaternion_central_eq (eA cA) (central_transfer eA cA hcAcent) with h | h
+    rcases q8_center (eA cA) (central_transfer eA cA hcAcent) with h | h
     · exact absurd (eA.injective (by rw [h, map_one])) hcA1
     · exact h
   have hcB2 : eB cB = DihedralGroup.r 2 := by
-    rcases dihedral_central_eq (eB cB) (central_transfer eB cB hcBcent) with h | h
+    rcases dihedral_center (eB cB) (central_transfer eB cB hcBcent) with h | h
     · exact absurd (eB.injective (by rw [h, map_one])) hcB1
     · exact h
   have hsA : eA.symm (QuaternionGroup.a 2) = cA := eA.symm_apply_eq.mpr hcA2.symm
@@ -238,7 +184,7 @@ theorem exists_pres {G : Type} [Group G] {S : Subgroup G} (hS : smallRankIsQ8D8 
     intro a ha
     have h1 : ((eA.symm (eA ⟨a, ha⟩) : ↥A) : G) = a := by simp
     rw [← h1, coe_symm_mul eA]
-    rcases quat_sq (eA ⟨a, ha⟩) with h | h
+    rcases RankThree.PartTwo.Sec18.Item187Proof.q8_sq (eA ⟨a, ha⟩) with h | h
     · left
       rw [h, map_one]
       rfl
@@ -262,7 +208,7 @@ theorem exists_pres {G : Type} [Group G] {S : Subgroup G} (hS : smallRankIsQ8D8 
         ((eA.symm (eA ⟨a, ha⟩ * eA ⟨a', ha'⟩ * (eA ⟨a, ha⟩)⁻¹ * (eA ⟨a', ha'⟩)⁻¹) : ↥A) : G) := by
       simp only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv, MulEquiv.symm_apply_apply]
     rw [h3]
-    rcases quat_comm (eA ⟨a, ha⟩) (eA ⟨a', ha'⟩) with h | h
+    rcases q8_comm (eA ⟨a, ha⟩) (eA ⟨a', ha'⟩) with h | h
     · left
       rw [h, map_one]
       rfl
@@ -285,7 +231,7 @@ theorem exists_pres {G : Type} [Group G] {S : Subgroup G} (hS : smallRankIsQ8D8 
     rfl
   have hz_central : ∀ s ∈ S, (c : G) * s = s * (c : G) := by
     intro s hs
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_comm_sup hcomm (hsup ▸ hs)
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hsup ▸ hs)
     have h1 : (c : G) * a = a * (c : G) := by
       have := hcAcent ⟨a, ha⟩
       exact (congrArg Subtype.val this).symm
@@ -323,7 +269,7 @@ theorem exists_pres {G : Type} [Group G] {S : Subgroup G} (hS : smallRankIsQ8D8 
       card := hcard
       center := by
         intro s hs hsc
-        obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_comm_sup hcomm (hsup ▸ hs)
+        obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hsup ▸ hs)
         have hac : ∀ a' ∈ A, a' * a = a * a' := by
           intro a' ha'
           have h1 : a' * (a * b) = a * b * a' := (hsc a' (hAS ha')).symm
@@ -348,7 +294,7 @@ theorem exists_pres {G : Type} [Group G] {S : Subgroup G} (hS : smallRankIsQ8D8 
         have haZ : a = 1 ∨ a = (c : G) := by
           have hcen : ∀ y : ↥A, y * ⟨a, ha⟩ = ⟨a, ha⟩ * y := fun y =>
             Subtype.ext (hac y y.2)
-          rcases quaternion_central_eq (eA ⟨a, ha⟩) (central_transfer eA ⟨a, ha⟩ hcen) with h | h
+          rcases q8_center (eA ⟨a, ha⟩) (central_transfer eA ⟨a, ha⟩ hcen) with h | h
           · left
             have : (⟨a, ha⟩ : ↥A) = 1 := eA.injective (by rw [h, map_one])
             exact congrArg Subtype.val this
@@ -358,7 +304,7 @@ theorem exists_pres {G : Type} [Group G] {S : Subgroup G} (hS : smallRankIsQ8D8 
         have hbZ : b = 1 ∨ b = (c : G) := by
           have hcen : ∀ y : ↥B, y * ⟨b, hb⟩ = ⟨b, hb⟩ * y := fun y =>
             Subtype.ext (hbc y y.2)
-          rcases dihedral_central_eq (eB ⟨b, hb⟩) (central_transfer eB ⟨b, hb⟩ hcen) with h | h
+          rcases dihedral_center (eB ⟨b, hb⟩) (central_transfer eB ⟨b, hb⟩ hcen) with h | h
           · left
             have : (⟨b, hb⟩ : ↥B) = 1 := eB.injective (by rw [h, map_one])
             exact congrArg Subtype.val this
@@ -368,7 +314,7 @@ theorem exists_pres {G : Type} [Group G] {S : Subgroup G} (hS : smallRankIsQ8D8 
         rcases haZ with h1 | h1 <;> rcases hbZ with h2 | h2 <;> simp [h1, h2, hzz]
       sq := by
         intro s hs
-        obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_comm_sup hcomm (hsup ▸ hs)
+        obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hsup ▸ hs)
         have hba : b * a = a * b := (hcomm a ha b hb).symm
         have h : a * b * (a * b) = (a * a) * (b * b) := by
           calc a * b * (a * b) = a * (b * a) * b := by simp only [mul_assoc]
@@ -379,8 +325,8 @@ theorem exists_pres {G : Type} [Group G] {S : Subgroup G} (hS : smallRankIsQ8D8 
           simp [h1, h2, hzz]
       comm := by
         intro s hs t ht
-        obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_comm_sup hcomm (hsup ▸ hs)
-        obtain ⟨a', ha', b', hb', rfl⟩ := exists_mul_of_comm_sup hcomm (hsup ▸ ht)
+        obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hsup ▸ hs)
+        obtain ⟨a', ha', b', hb', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hsup ▸ ht)
         have h : a * b * (a' * b') * (a * b)⁻¹ * (a' * b')⁻¹ =
             (a * a' * a⁻¹ * a'⁻¹) * (b * b' * b⁻¹ * b'⁻¹) := by
           have h1 := (prodHom hcomm).map_mul

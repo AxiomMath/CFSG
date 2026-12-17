@@ -14,23 +14,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.PEnum CFSG.KS.MulH CF
 open CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore
 open CFSG.Sporadic.SmallOddCore.Native CFSG.Sporadic.Recognition.LyonsSims
 
-theorem allRec_iff {n w cnt : Nat} {T PL : Nat → Nat} {p : Table → Bool} :
-    (hRec n w cnt T PL).1.all p = true ↔ ∀ i < cnt, p (tabT (unpack n w (T i))) = true := by
-  rw [Array.all_eq_true]
-  constructor
-  · intro h i hi
-    have := h i (by simpa [hRec] using hi)
-    simpa [hRec] using this
-  · intro h i hi
-    have hi' : i < cnt := by simpa [hRec] using hi
-    simpa [hRec] using h i hi'
-
-theorem mem_toList_get {a : Array Table} {T : Table} (h : T ∈ a.toList) :
-    ∃ j < a.size, a[j]! = T := by
-  obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem h
-  have hj' : j < a.size := by simpa using hj
-  exact ⟨j, hj', by rw [getElem!_pos a j hj']; simp⟩
-
 theorem tab_ok {X Xi : Nat} (hX : C8 X) (hXi : C8 Xi) (h : i8 X Xi = true) :
     permOK 243 (tabT (unpack 243 8 X)) = true ∧
       invOK 243 (tabT (unpack 243 8 X)) (invT 243 (tabT (unpack 243 8 X))) = true := by
@@ -201,7 +184,7 @@ theorem r2c {i : Nat} (hi : i < R2.cnt) : C8 (R2.T i) := penumPt_canon (r2_pe i 
 
 theorem txyCenterOK_of : Ly243.txyCenterOK = true := by
   unfold Ly243.txyCenterOK
-  rw [txyEnum_eq, allRec_iff]
+  rw [txyEnum_eq, KernelGH74.all_hRec_iff]
   intro i hi
   have hc := r2c hi
   have hk : centAt (R2.T i) = true := by

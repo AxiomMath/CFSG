@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalModelFactsPrimary
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverFourRoots
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -76,14 +77,14 @@ theorem trSL_inl_mem_perfectCore (hk : 2 ≤ k) (h4 : 4 ≤ Nat.card K) (a : K) 
 theorem trSL_mem_of_comm_left (hk : 2 ≤ k) {i l j : Fin (2 + k)} (hil : i ≠ l) (hlj : l ≠ j)
     (hij : i ≠ j) {a : K} (h₁ : trSL i l hil 1 ∈ perfectCore (stdCen K hk))
     (h₂ : trSL l j hlj a ∈ stdCen K hk) : trSL i j hij a ∈ perfectCore (stdCen K hk) := by
-  have h := commutatorElement_mem_perfectCore' h₂ h₁
+  have h := Quasithin.F146Field.Case2b.comm_mem_perfectCore_left h₂ h₁
   rwa [trSL_comm hil hlj hij, one_mul] at h
 
 theorem trSL_mem_of_comm_right (hk : 2 ≤ k) {i l j : Fin (2 + k)} (hil : i ≠ l) (hlj : l ≠ j)
     (hij : i ≠ j) {a : K} (h₁ : trSL i l hil a ∈ stdCen K hk)
     (h₂ : trSL l j hlj 1 ∈ perfectCore (stdCen K hk)) :
     trSL i j hij a ∈ perfectCore (stdCen K hk) := by
-  have h := commutatorElement_mem_perfectCore h₁ h₂
+  have h := Quasithin.F146Field.Case2b.comm_mem_perfectCore_right h₁ h₂
   rwa [trSL_comm hil hlj hij, mul_one] at h
 
 theorem trSL_inl_left_mem_perfectCore (hk : 2 ≤ k) (h4 : 4 ≤ Nat.card K) {i j : Fin (2 + k)}
@@ -359,7 +360,7 @@ theorem commute_of_proj_commute_trSL [CharP K 2] {n : ℕ} {z : SpecialLinearGro
     exact hm
   have hw1 : w = 1 := by
     apply Subtype.ext
-    rw [hc, eq_one_of_sq_eq_one_of_charTwo hc2, map_one]
+    rw [hc, eq_one_of_sq_eq_one hc2, map_one]
     rfl
   rw [hw1, mul_one] at htz
   exact htz.symm

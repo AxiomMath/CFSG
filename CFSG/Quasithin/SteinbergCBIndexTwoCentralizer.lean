@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 public import CFSG.Quasithin.SteinbergCBIrreducibleTI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -93,7 +95,7 @@ theorem nq_index_two_centralizer_Sylow_transfer [Finite G] (T : Sylow 2 G) {M : 
     have hCz := hZ z hzT hzc hzo
     have hCM : C ≤ MulAut.conj g⁻¹ • M := by
       intro x hx
-      rw [mem_conj_inv_smul_iff]
+      rw [H13.A7.mem_conj_smul_iff]
       apply hCz
       rw [mem_centralizer_singleton_iff]
       have h1 := mem_centralizer_singleton_iff.1 hx

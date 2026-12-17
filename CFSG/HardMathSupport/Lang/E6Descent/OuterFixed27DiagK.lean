@@ -4,6 +4,9 @@ public import CFSG.RankThree.Lattice.SteinbergBIListMatrix
 public import CFSG.Certificates.Kernel.Common.Loop
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Prelude
+import CFSG.Init.Core
 
 public section
 
@@ -54,20 +57,8 @@ open CFSG.RankThree.Lattice CFSG.KC.Loop
 @[expose] noncomputable def allL {α : Type} (f : α → Bool) (L : List α) : Bool :=
   List.rec (motive := fun _ => Bool) true (fun a _ ih => bAnd(f a, ih)) L
 
-theorem strictN_eqK (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem strictBK_eq (y : ℕ) (k : ℕ → Bool) : strictBK y k = k y := by
   cases y <;> rfl
-
-theorem bAnd_eqK (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
-theorem bIf_trueK (x y : Bool) : Bool.rec (motive := fun _ => Bool) y x true = x := rfl
-
-theorem bAnd_iffK (a b : Bool) :
-    Bool.rec (motive := fun _ => Bool) false b a = true ↔ a = true ∧ b = true := by
-  cases a <;> simp
 
 theorem allL_spec {α : Type} (f : α → Bool) (L : List α) (h : allL f L = true) :
     ∀ a ∈ L, f a = true := by
@@ -75,7 +66,7 @@ theorem allL_spec {α : Type} (f : α → Bool) (L : List α) (h : allL f L = tr
   | nil => simp
   | cons b L ih =>
     have h' : (f b && allL f L) = true := by
-      rw [← bAnd_eqK]
+      rw [← KC.C690.gcBA]
       exact h
     rw [Bool.and_eq_true] at h'
     intro a ha
@@ -91,18 +82,12 @@ theorem cntP_eq (r0 r1 r2 r3 r4 r5 N : ℕ) :
     have e : cntP r0 r1 r2 r3 r4 r5 (N + 1) =
         strictN (cntP r0 r1 r2 r3 r4 r5 N) fun c => nIf(okP r0 r1 r2 r3 r4 r5 N, Nat.succ c, c) :=
       rfl
-    rw [e, strictN_eqK, ih, List.range_succ, List.filter_append, List.length_append]
+    rw [e, KS.Ord.strictN_eqO, ih, List.range_succ, List.filter_append, List.length_append]
     cases hb : okP r0 r1 r2 r3 r4 r5 N <;> simp [hb]
-
-theorem land255 (x : ℕ) : Nat.land x 255 = x % 256 := by
-  have h : (255 : ℕ) = 2 ^ 8 - 1 := by norm_num
-  have h2 : (256 : ℕ) = 2 ^ 8 := by norm_num
-  rw [h, h2]
-  exact Nat.and_two_pow_sub_one_eq_mod x 8
 
 theorem lane3_iff (s t : ℕ) (hs : s < 256) : lane3 (s + 256 * t) = true ↔ s % 3 = 0 := by
   unfold lane3
-  rw [Nat.beq_eq, land255]
+  rw [Nat.beq_eq, land_255]
   have e : (s + 256 * t) % 256 = s := by omega
   rw [e]
   exact Iff.rfl
@@ -123,7 +108,7 @@ theorem lanes_iff (s0 s1 s2 s3 s4 s5 : ℕ) (h0 : s0 < 256) (h1 : s1 < 256) (h2 
     lanes3 (s0 + 256 * (s1 + 256 * (s2 + 256 * (s3 + 256 * (s4 + 256 * s5))))) = true ↔
       s0 % 3 = 0 ∧ s1 % 3 = 0 ∧ s2 % 3 = 0 ∧ s3 % 3 = 0 ∧ s4 % 3 = 0 ∧ s5 % 3 = 0 := by
   unfold lanes3
-  simp only [strictBK_eq, bAnd_iffK, shr8 _ _ h0, shr8 _ _ h1, shr8 _ _ h2, shr8 _ _ h3,
+  simp only [strictBK_eq, bAnd_eq_true, shr8 _ _ h0, shr8 _ _ h1, shr8 _ _ h2, shr8 _ _ h3,
     shr8 _ _ h4, lane3_iff _ _ h0, lane3_iff _ _ h1, lane3_iff _ _ h2, lane3_iff _ _ h3,
     lane3_iff _ _ h4, lane3_iff' _ h5]
 
@@ -242,7 +227,7 @@ theorem fixCnt_eq (M : List (List ℤ)) :
       fun u => (lmulVecT 6 M u).map (fun x => x % 3) = u).length) = fixCnt M := by
   rw [List.filter_map, List.length_map]
   unfold fixCnt
-  simp only [strictN_eqK]
+  simp only [KS.Ord.strictN_eqO]
   rw [cntP_eq]
   refine congrArg List.length (List.filter_congr fun n _ => ?_)
   simp only [Function.comp_apply, List.map_cons, List.map_nil]
@@ -254,7 +239,7 @@ theorem chkB_spec (b3 b1 : Bool) (c : ℕ) (h : chkB b3 b1 c = true) (h3 : b3 = 
     27 ≤ c ∧ (b1 = true → 81 ≤ c) := by
   subst h3
   unfold chkB at h
-  rw [bIf_trueK _ true, strictBK_eq, bAnd_iffK] at h
+  rw [bIf_trueK _ true, strictBK_eq, bAnd_eq_true] at h
   refine ⟨Nat.le_of_ble_eq_true h.1, fun h1 => ?_⟩
   have h2 := h.2
   subst h1

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.ONOddCore.NonextCheckInputs
 public import Certificates.Kernel.Sporadic.OddCore.ON2120G
+import CFSG.Shared.Certificates.Data.CFSGNative.ONSchreier.Compact
 
 public section
 
@@ -89,8 +90,8 @@ theorem good_d {j : Nat} (hj : j < 4) : Good (wordArrs Data.intersectionWords)[j
 theorem good_dConj {j : Nat} (hj : j < 4) : Good dConj[j]! (fun p => CIT (DT j (CT p))) := by
   have e : dConj[j]! = pcomp nPts (pinvCand nPts cArr) (pcomp nPts (wordArrs Data.intersectionWords)[j]! cArr) := by
     unfold dConj
-    rw [getElem!_pos _ j (by simp [wordArrs, CFSG.ONSchreier.pwords_eq]; exact hj), Array.getElem_map,
-      ← getElem!_pos _ j (by simp [wordArrs, CFSG.ONSchreier.pwords_eq]; exact hj)]
+    rw [getElem!_pos _ j (by simp [wordArrs, PW.pwords_eq]; exact hj), Array.getElem_map,
+      ← getElem!_pos _ j (by simp [wordArrs, PW.pwords_eq]; exact hj)]
   rw [e]
   exact good_pcomp good_ci (good_pcomp (good_d hj) good_c)
 

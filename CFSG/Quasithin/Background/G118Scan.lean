@@ -60,23 +60,6 @@ theorem g118_scan [Finite U] {Γ' H' : Subgroup (GLV U)} {m : ℕ}
   · obtain ⟨⟨hm, hd, -⟩, -, -⟩ := h16
     omega
 
-theorem selfDual_restrictRange_top {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-    {H : Subgroup (GLV V)} {I : Submodule (ZMod 2) V} (hHI : Invariant H I)
-    (h : SelfDual H I) : SelfDual (restrictRange H I hHI) ⊤ := by
-  obtain ⟨f, hnd, hinv⟩ := h
-  let e : ↥(⊤ : Submodule (ZMod 2) ↥I) ≃ₗ[ZMod 2] ↥I := Submodule.topEquiv
-  refine ⟨LinearMap.BilinForm.congr e.symm f, LinearMap.BilinForm.Nondegenerate.congr e.symm hnd,
-    fun g hg i j i' j' hgi hgj => ?_⟩
-  obtain ⟨k, hk, hkg⟩ := (mem_restrictRange_iff hHI).1 hg
-  rw [LinearMap.BilinForm.congr_apply, LinearMap.BilinForm.congr_apply]
-  refine hinv k hk (e i) (e j) (e i') (e j') ?_ ?_
-  · have := hkg (e i)
-    rw [← this]
-    exact congrArg Subtype.val hgi
-  · have := hkg (e j)
-    rw [← this]
-    exact congrArg Subtype.val hgj
-
 end G118
 
 end G11

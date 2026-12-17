@@ -5,6 +5,8 @@ public import CFSG.GF2Type.Smith1979.W4FiveSwap
 public import CFSG.LargeExtraspecial.S11Basic
 public import CFSG.LargeExtraspecial.S14Early
 public import CFSG.LargeExtraspecial.S4CEMain
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.TimmesfeldLargeExtraspecialMilestoneDefs_2
 
 public section
 
@@ -133,7 +135,7 @@ theorem timmesfeld_5_4_of_centralizer (H : Hyp4 S g) (C : Cons311 S g) (hw : S.w
     refine four_group_odd_centralizer_generation F u t
       (orderOf_eq_prime (by rw [pow_two]; exact hA2 u hu) hu1)
       (orderOf_eq_prime (by rw [pow_two]; exact hA2 t ht) ht1)
-      (S4.Lbar_comm S H.conj_mem hu ht) hut hodd ?_
+      (Setting.Lbar_comm S H.conj_mem hu ht) hut hodd ?_
     rw [denominatorFourGroup_eq]
     exact sup_le (zpowers_le.mpr (hnormF u hu)) (zpowers_le.mpr (hnormF t ht))
   have hut1 : ∀ u ∈ S.Lbar g, ∀ t ∈ S.Lbar g, u ≠ t → u * t ≠ 1 := by
@@ -196,8 +198,8 @@ theorem card_oddCore_dvd_three_of_centralizer (H : Hyp4 S g) (C : Cons311 S g)
       F ⊓ centralizer ({t} : Set S.O) = ⊥ ∨
         Nat.card (F ⊓ centralizer ({t} : Set S.O) : Subgroup S.O) = 3) :
     Nat.card (timmesfeldOddCore S.Mbar) ∣ 3 := by
-  have hON := timmesfeldOddCore_normal S.Mbar
-  have hodd := odd_card_timmesfeldOddCore S.Mbar
+  have hON := W4O83.normal_timmesfeldOddCore S.Mbar
+  have hodd := W4O83.odd_card_timmesfeldOddCore S.Mbar
   have hcard : Nat.card ((timmesfeldOddCore S.Mbar).map S.Mbar.subtype) =
       Nat.card (timmesfeldOddCore S.Mbar) := card_map_of_injective S.Mbar.subtype_injective
   by_cases hbot : (timmesfeldOddCore S.Mbar).map S.Mbar.subtype = ⊥

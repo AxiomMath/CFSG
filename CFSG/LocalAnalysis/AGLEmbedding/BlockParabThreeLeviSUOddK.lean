@@ -5,6 +5,7 @@ public import CFSG.LieType.Steinberg.CentralExt.UnitaryRankOneLast
 public import CFSG.LieType.Steinberg.CentralExt.SUThreeFieldTwo
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviSULift
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeTwo
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -30,7 +31,7 @@ theorem borelQuotient_su_level (hn : 3 ≤ n) (hnq : (n, 2 ^ 1) ≠ (3, 2))
     have hcen := (isQuasisimple_statedSU_of_card hF hn hnq).2
     set ψ := equivStatedSU hF n
     have h1 : ψ z ∈ Subgroup.center ↥(StatedSU n (2 ^ 1) F) := by
-      rw [← CFSG.LieType.Universal.Unitary.map_center_mulEquiv ψ]
+      rw [← ComponentClassification.OuterAutomorphisms.center_map_equiv ψ]
       exact ⟨z, hker hz, rfl⟩
     rw [hcen] at h1
     rw [MonoidHom.mem_ker]
@@ -47,7 +48,7 @@ theorem exists_scalar_eq_mat_of_mem_center (hn : 3 ≤ n) (hnq : (n, 2 ^ 1) ≠ 
   set ψ : SU (unitaryInvolution F 2 1) n ≃* StatedSU n (2 ^ 1) F :=
     (conjEquiv P hP).trans (MulEquiv.subgroupCongr (SUid_eq_statedSU hF n)) with hψ
   have h1 : ψ z ∈ Subgroup.center ↥(StatedSU n (2 ^ 1) F) := by
-    rw [← CFSG.LieType.Universal.Unitary.map_center_mulEquiv ψ]
+    rw [← ComponentClassification.OuterAutomorphisms.center_map_equiv ψ]
     exact ⟨z, hz, rfl⟩
   rw [(isQuasisimple_statedSU_of_card hF hn hnq).2, Subgroup.mem_subgroupOf] at h1
   obtain ⟨u, hu⟩ := h1
@@ -160,7 +161,7 @@ theorem exists_torus_rankOne_commutator (hn5 : 5 ≤ n) (hn : ¬Even n) {k : Fin
         (q * d * q⁻¹ * d⁻¹) ^ 3 ≠ 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hσ := unitaryInvolution_involutive hF
-  obtain ⟨ω, hω0, hω1, hω3⟩ := exists_primitive_cube_root_of_card_four hF
+  obtain ⟨ω, hω0, hω1, hω3⟩ := exists_omega_eightU hF
   have hσω : unitaryInvolution F 2 1 ω = ω ^ 2 := by rw [unitaryInvolution_apply, pow_one]
   have hs : 1 + ω + ω ^ 2 = 0 := by
     have h : (ω - 1) * (1 + ω + ω ^ 2) = 0 := by linear_combination hω3

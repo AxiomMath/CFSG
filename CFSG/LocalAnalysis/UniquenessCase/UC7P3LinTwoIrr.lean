@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoTorus
 public import CFSG.RankThree.PartOne.Census3.Interface
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
 
 public section
 
@@ -63,7 +64,7 @@ theorem eq_bot_or_eq_of_le_of_mulEquiv_psl2GF {Y : Type} [Group Y] [Finite Y] {p
   refine le_antisymm hWU ?_
   rw [← hψU]
   rintro _ ⟨b, rfl⟩
-  obtain ⟨s, t, hst⟩ := CFSG.SectionRank.OddCover.exists_sq_add_sq hodd
+  obtain ⟨s, t, hst⟩ := exists_sq_add_sq' hodd
     (Multiplicative.toAdd b / Multiplicative.toAdd a₀)
   have hb : b = Multiplicative.ofAdd (s ^ 2 * Multiplicative.toAdd a₀) *
       Multiplicative.ofAdd (t ^ 2 * Multiplicative.toAdd a₀) := by

@@ -10,7 +10,6 @@ import CFSG.RankThree.PartTwo.Sec4.LThreePiKind
 import CFSG.RankThree.PartTwo.Sec4.LThreePiCaseI
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.Chevalley.LangRootArithmetic
@@ -34,6 +33,8 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface46
 import CFSG.Sporadic.Schreier.J4SProfileNode
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
+import CFSG.RankThree.PartTwo.Sec10.Item1015Proof
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -61,33 +62,6 @@ theorem isPerfect_quotient (L : Type*) [Group L] [Group.IsPerfect L] (N : Subgro
     Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective N)] at h
   exact h.symm
 
-theorem mem_thetaQuotCentralizer_of_le_centralizer {L : Subgroup G} {e : G}
-    (hLe : L ≤ Subgroup.centralizer ({e} : Set G)) : e ∈ Sec4.thetaQuotCentralizer L := by
-  have hc : ∀ l ∈ L, e * l * e⁻¹ = l := fun l hl => by
-    rw [(Subgroup.mem_centralizer_singleton_iff.mp (hLe hl)).symm, mul_inv_cancel_right]
-  have heN : e ∈ Subgroup.normalizer (L : Set G) := by
-    rw [Subgroup.mem_normalizer_iff]
-    intro l
-    constructor
-    · intro hl
-      rw [hc l hl]
-      exact hl
-    · intro hl
-      have h1 := hc _ hl
-      have h2 : e * l * e⁻¹ = l :=
-        calc e * l * e⁻¹ = e⁻¹ * (e * (e * l * e⁻¹) * e⁻¹) * e := by group
-          _ = e⁻¹ * (e * l * e⁻¹) * e := by rw [h1]
-          _ = l := by group
-      rw [← h2]
-      exact hl
-  refine ⟨⟨e, heN⟩, ?_, rfl⟩
-  rw [SetLike.mem_coe, MonoidHom.mem_ker, MonoidHom.comp_apply]
-  have h1 : L.normalizerMonoidHom ⟨e, heN⟩ = 1 := by
-    refine MulEquiv.ext fun l => Subtype.ext ?_
-    rw [Sec4.coe_normalizerMonoidHom, MulAut.one_apply]
-    exact hc l l.2
-  rw [h1, map_one]
-
 theorem step148OmegaRankThree_of (hCore : Step13PZeroCore)
     (hNine : Step148OmegaRankThreeNine) : Step148OmegaRankThree := by
   intro G _ _ A c L h e he heΩ Le hLeA hLt F heF hF hF81
@@ -114,7 +88,7 @@ theorem step148OmegaRankThree_of (hCore : Step13PZeroCore)
       (congrArg Subtype.val (hF.1.is_comm.comm ⟨x, hx⟩ ⟨e, heF⟩))
   have hFN : F ≤ Subgroup.normalizer (Le : Set G) :=
     hFC.trans (Proof1413Res3.centralizer_le_normalizer_of_mem_lA h heΩ hLeA h3)
-  have heC : e ∈ Sec4.thetaQuotCentralizer Le := mem_thetaQuotCentralizer_of_le_centralizer hLeC
+  have heC : e ∈ Sec4.thetaQuotCentralizer Le := Sec10.Item1015Proof.mem_thetaQuotCentralizer_of_le_centralizer hLeC
   by_cases hP : F ⊓ Sec4.thetaQuotCentralizer Le ≤ Subgroup.zpowers e
   · by_cases h9 : p ^ f % 9 = 1 ∨ p ^ f % 9 = 8
     · exact hNine G A c L h e he heΩ Le hLeA p f hf hiso h9 F heF hF hF81 hP
@@ -137,7 +111,7 @@ theorem step148OmegaRankThree_of (hCore : Step13PZeroCore)
       · exact hF.2 _ (Subgroup.mem_subgroupOf.mp hy)
     have hrange : CFSG.Open.IsElemAbelian 3 ψ.range := by
       rw [hψ, MonoidHom.range_comp, Subgroup.range_subtype]
-      exact isElemAbelian_map _ hF'ab
+      exact HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_map _ hF'ab
     have hle9 := card_le_nine_of_isElemAbelian_mulAut hf hiso hq2 h9 hrange
     have hmem : ∀ x : ψ.ker, (((x : F') : Subgroup.normalizer (Le : Set G)) : G) ∈
         Subgroup.zpowers e := by

@@ -3,6 +3,15 @@ module
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBKGF2CriticalQuotientWidth
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBKGF2HigherCriticalFusion
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBLCriticalCoreAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.RingTheory.Coprime.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 
 public section
 
@@ -165,14 +174,6 @@ theorem exists_presentedGroup_mulEquiv {X : Type*} [Group X] {n : ℕ} (hn : 0 <
     rw [hφ1]⟩
 
 
-theorem isCoprime_two_pow_of_odd {o : ℤ} (ho : Odd o) (n : ℕ) : IsCoprime ((2 : ℤ) ^ n) o := by
-  have h2 : IsCoprime (2 : ℤ) o := by
-    rw [Int.isCoprime_iff_gcd_eq_one]
-    have h3 : Odd o.natAbs := Int.natAbs_odd.mpr ho
-    have h4 : Nat.Coprime 2 o.natAbs := Nat.coprime_two_left.mpr h3
-    simpa [Int.gcd] using h4
-  exact h2.pow_left
-
 theorem two_pow_dvd_of_sq_sub_one {k : ℕ} (hk : 1 ≤ k) {j : ℤ}
     (h1 : (2 : ℤ) ^ k ∣ j * j - 1) (h4 : ¬ (4 : ℤ) ∣ j - 1) :
     (2 : ℤ) ^ (k - 1) ∣ j + 1 ∧ ∀ i : ℤ, (2 : ℤ) ^ k ∣ (j - 1) * i ↔ (2 : ℤ) ^ (k - 1) ∣ i := by
@@ -217,12 +218,6 @@ theorem two_pow_dvd_of_sq_sub_one {k : ℕ} (hk : 1 ≤ k) {j : ℤ}
 
 
 
-theorem zpow_eq_zpow_iff_two_pow_dvd {X : Type*} [Group X] {y : X} {k : ℕ}
-    (hy : orderOf y = 2 ^ k) (a b : ℤ) : y ^ a = y ^ b ↔ (2 : ℤ) ^ k ∣ b - a := by
-  rw [zpow_eq_zpow_iff_modEq, hy, Int.modEq_iff_dvd]
-  push_cast
-  rfl
-
 theorem conj_exponent_of_moves_four {X : Type*} [Group X] {y x : X} {k : ℕ} (hk : 3 ≤ k)
     (hy : orderOf y = 2 ^ k) {j : ℤ} (hj : x⁻¹ * y * x = y ^ j)
     (hx2 : x ^ 2 * y = y * x ^ 2)
@@ -235,7 +230,7 @@ theorem conj_exponent_of_moves_four {X : Type*} [Group X] {y x : X} {k : ℕ} (h
     have h1 := conj_zpow (a := x⁻¹) (b := y) (i := i)
     rw [inv_inv] at h1
     rw [← h1, hj, ← zpow_mul]
-  have heq := zpow_eq_zpow_iff_two_pow_dvd hy
+  have heq := zpow_eq_zpow_iff hy
   have hjj : (2 : ℤ) ^ k ∣ j * j - 1 := by
     have h1 : x⁻¹ * (x⁻¹ * y * x) * x = y := by
       have h2 : x⁻¹ * (x⁻¹ * y * x) * x = (x ^ 2)⁻¹ * (y * x ^ 2) := by
@@ -438,10 +433,6 @@ abbrev ResidualSemidihedral {P : Type*} [Group P] (R Y : Subgroup P) (y : P) (k 
     Fin 4 → Prop :=
   ![R = Y, ResidualDihedral R Y y k, ResidualQuaternion R Y y k, ResidualSemidihedral R Y y k]
 
-theorem mul_comm_of_mem_of_isCyclic {P : Type*} [Group P] {Y : Subgroup P} (hY : IsCyclic Y)
-    {a b : P} (ha : a ∈ Y) (hb : b ∈ Y) : a * b = b * a :=
-  congrArg Subtype.val ((IsCyclic.isMulCommutative (α := Y)).is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
 theorem orderOf_pow_two_pow_pred {P : Type*} [Group P] {y : P} {k : ℕ} (hk : 1 ≤ k)
     (hy : orderOf y = 2 ^ k) : orderOf (y ^ 2 ^ (k - 1)) = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -557,7 +548,7 @@ theorem residual_factor_alternatives {P : Type*} [Group P] [Finite P] {D E R Y T
         _ = s * t := by rw [h1]
     have hx2 : s ^ 2 * y = y * s ^ 2 := by
       rw [pow_two]
-      exact mul_comm_of_mem_of_isCyclic hYcyc hss (hy ▸ mem_zpowers y)
+      exact cyc_comm hYcyc hss (hy ▸ mem_zpowers y)
     obtain ⟨hjj, hfix, -⟩ := conj_exponent_of_moves_four hk hord hj hx2 hT
     exact ⟨j, hj, hjj, hfix, hss⟩
   have hdiff : D.index = 2 → ∀ s ∈ R, s ∉ Y → ∀ s' ∈ R, s' ∉ Y → s⁻¹ * s' ∈ Y := by
@@ -601,7 +592,7 @@ theorem residual_factor_alternatives {P : Type*} [Group P] [Finite P] {D E R Y T
     refine ⟨?_, fun hinv => ?_⟩
     · rw [hs']
       have h1 : (s * u)⁻¹ * y * (s * u) = u⁻¹ * (s⁻¹ * y * s) * u := by group
-      rw [h1, mul_comm_of_mem_of_isCyclic hYcyc (Y.inv_mem hu) hsy]
+      rw [h1, cyc_comm hYcyc (Y.inv_mem hu) hsy]
       group
     · rw [← hy] at hu
       obtain ⟨i, hi⟩ := mem_zpowers_iff.mp hu
@@ -643,7 +634,7 @@ theorem residual_factor_alternatives {P : Type*} [Group P] [Finite P] {D E R Y T
       rw [← pow_succ']
       congr 1
       omega
-    have heq := zpow_eq_zpow_iff_two_pow_dvd hord
+    have heq := zpow_eq_zpow_iff hord
     have hs2 : s ^ 2 = 1 ∨ s ^ 2 = y ^ 2 ^ (k - 1) := by
       rcases Int.even_or_odd f with ⟨g, hg⟩ | ⟨g, hg⟩
       · left
@@ -924,7 +915,7 @@ theorem mem_center_subgroupOf_iff {G : Type*} [Group G] {M Q : Subgroup G} (hQM 
     {D : Subgroup Q} (d : (D.map Q.subtype).subgroupOf M) :
     d ∈ center ((D.map Q.subtype).subgroupOf M) ↔
       ((d : M) : G) ∈ ((center D).map D.subtype).map Q.subtype := by
-  rw [map_center_map_subtype_eq, CFSG.SectionRank.Ccomm.map_center_subtype, mem_center_iff]
+  rw [map_center_map_subtype_eq, center_map_subtype_eq_inf_centralizer, mem_center_iff]
   have hd : ((d : M) : G) ∈ D.map Q.subtype := mem_subgroupOf.mp d.2
   constructor
   · intro h
@@ -967,7 +958,7 @@ theorem critical_quotient_facts
     rw [← hcard']
     exact Nat.card_congr (QuotientGroup.congr _ _ eD (map_center_eq eD)).toEquiv
   have hMND : M ≤ normalizer ((D.map Q.subtype : Subgroup G) : Set G) :=
-    hMNQ.le.trans (normalizer_le_normalizer_map_of_characteristic hD.1)
+    hMNQ.le.trans (normalizer_le_normalizer_map_subtype_of_char hD.1)
   refine ⟨w, hw2, hrw, hcard, hncyc, fun m hm htriv => ?_⟩
   have hconj : ∀ x : (D.map Q.subtype).subgroupOf M,
       ((⟨m, hm⟩ : M) * x * (⟨m, hm⟩ : M)⁻¹ : M) ∈ (D.map Q.subtype).subgroupOf M := by
@@ -991,7 +982,7 @@ theorem critical_quotient_facts
     have hcen : ∀ c ∈ ((center D).map D.subtype).map Q.subtype, ∀ y ∈ D.map Q.subtype,
         y * c = c * y := by
       intro c hc y hy
-      rw [map_center_map_subtype_eq, CFSG.SectionRank.Ccomm.map_center_subtype] at hc
+      rw [map_center_map_subtype_eq, center_map_subtype_eq_inf_centralizer] at hc
       exact mem_centralizer_iff.mp hc.2 y hy
     set c := m * ((x : M) : G) * m⁻¹ * ((x : M) : G)⁻¹ with hcdef
     have h3 : (((((⟨_, hconj x⟩ : (D.map Q.subtype).subgroupOf M)⁻¹ * x :
@@ -1046,11 +1037,11 @@ theorem commuting_involutions_closure {G : Type*} [Group G] {a z : G} (ha : orde
   have hinf : zpowers a ⊓ zpowers z = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hxa, hxz⟩
-    rcases eq_one_or_eq_of_mem_zpowers ha hxa with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements ha hxa with h | h
     · rw [h]
       exact one_mem _
     · subst h
-      rcases eq_one_or_eq_of_mem_zpowers hz hxz with h | h
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements hz hxz with h | h
       · exact absurd h ha1
       · exact absurd h hne
   obtain ⟨θ, hθ⟩ := exists_prod_mulEquiv_sup_apply hc hinf
@@ -1060,8 +1051,8 @@ theorem commuting_involutions_closure {G : Type*} [Group G] {a z : G} (ha : orde
     obtain ⟨⟨h, k⟩, hhk⟩ := θ.surjective ⟨x, hx⟩
     have hx' : x = h * k := by
       rw [← hθ h k, hhk]
-    rcases eq_one_or_eq_of_mem_zpowers ha h.2 with h1 | h1 <;>
-      rcases eq_one_or_eq_of_mem_zpowers hz k.2 with h2 | h2 <;>
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements ha h.2 with h1 | h1 <;>
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements hz k.2 with h2 | h2 <;>
       simp [hx', h1, h2]
   refine ⟨⟨isMulCommutative_closure ?_, fun x hx => ?_⟩, ?_, hmem⟩
   · rw [Set.pairwise_pair]
@@ -1088,7 +1079,7 @@ theorem layer_centralizer_eq {G : Type*} [Group G] {M Q : Subgroup G} {D L : Sub
   have hcen : ∀ c ∈ ((center D).map D.subtype).map Q.subtype, ∀ y ∈ D.map Q.subtype,
       y * c = c * y := by
     intro c hc y hy
-    rw [map_center_map_subtype_eq, CFSG.SectionRank.Ccomm.map_center_subtype] at hc
+    rw [map_center_map_subtype_eq, center_map_subtype_eq_inf_centralizer] at hc
     exact mem_centralizer_iff.mp hc.2 y hy
   apply le_antisymm
   · rintro m ⟨hmM, hmL⟩
@@ -1131,7 +1122,7 @@ theorem layer_centralizer_eq {G : Type*} [Group G] {M Q : Subgroup G} {D L : Sub
 
 end SteinbergBK
 
-open SteinbergBK
+open CFSG.LocalAnalysis.GorensteinLyons.SteinbergBK
 
 theorem gf2_higher_center_residual_presentations_and_fusion
     {G : Type*} [Group G] [Finite G]
@@ -1222,7 +1213,7 @@ theorem gf2_higher_center_residual_presentations_and_fusion
   have hYn : ((center D).map D.subtype).Normal :=
     @Subgroup.normal_of_characteristic _ _ _ hZchar
   have hMNY : M ≤ normalizer ((((center D).map D.subtype).map Q.subtype : Subgroup G) : Set G) :=
-    hMNQ.le.trans (normalizer_le_normalizer_map_of_characteristic hZchar)
+    hMNQ.le.trans (normalizer_le_normalizer_map_subtype_of_char hZchar)
   have hYD : (center D).map D.subtype ≤ D := map_subtype_le _
   have hYM : ((center D).map D.subtype).map Q.subtype ≤ M :=
     (map_mono hYD).trans ((map_subtype_le D).trans hQM)
@@ -1233,7 +1224,7 @@ theorem gf2_higher_center_residual_presentations_and_fusion
     refine ⟨e, ?_, y, hy, rfl⟩
     have h1 : e ∈ (L : Set Q) := by
       rw [hLset]
-      exact ⟨hEZ₀ ▸ mem_sup_left he, hE4₀ e he⟩
+      exact ⟨hEZ₀ ▸ Subgroup.mem_sup_left he, hE4₀ e he⟩
     exact h1
   have hlayer := layer_centralizer_eq hDLY hMNY hfaith hcL hYM
   have hfaith' : ∀ m ∈ M, (∀ x ∈ D.map Q.subtype,
@@ -1242,7 +1233,7 @@ theorem gf2_higher_center_residual_presentations_and_fusion
     refine ⟨hfaith m hm, fun hmQ x hx => ?_⟩
     obtain ⟨d, hd, rfl⟩ := hx
     have h1 : ⁅(⟨m, hmQ⟩ : Q), d⁆ ∈ (center D).map D.subtype := by
-      rw [CFSG.SectionRank.Ccomm.map_center_subtype]
+      rw [center_map_subtype_eq_inf_centralizer]
       exact hD.2.2.1 (commutator_mem_commutator (mem_top _) hd)
     refine ⟨_, h1, ?_⟩
     simp [commutatorElement_def]
@@ -1280,7 +1271,7 @@ theorem gf2_higher_center_residual_presentations_and_fusion
       hYk hYD hTY hT4 hcT hidx hEY hER hR hERc (hzG' _ hEiR) (hzG' _ hEc) hRY
     refine ⟨hRD, hrel, hex, hiff, fun hRY' => ⟨?_, ?_⟩, fun hne => hzG _ (hcen hne)⟩
     · have hDtop := hiff.mp hRY'
-      rw [CFSG.SectionRank.Ccomm.map_center_subtype, hDtop, top_inf_eq]
+      rw [center_map_subtype_eq_inf_centralizer, hDtop, top_inf_eq]
       ext x
       rw [mem_center_iff, mem_centralizer_iff]
       exact ⟨fun h y _ => h y, fun h y => h y (mem_top y)⟩
@@ -1347,8 +1338,8 @@ theorem gf2_higher_center_residual_presentations_and_fusion
         rw [← h1]
         group
   refine ⟨hcT, hidx, ⟨L, hLset, hLchar,
-    hMNQ.le.trans (normalizer_le_normalizer_map_of_characteristic hLchar), hcL, hlayer⟩,
-    u, hu2, hru, hEA, hDZcard, hMNQ.le.trans (normalizer_le_normalizer_map_of_characteristic hD.1),
+    hMNQ.le.trans (normalizer_le_normalizer_map_subtype_of_char hLchar), hcL, hlayer⟩,
+    u, hu2, hru, hEA, hDZcard, hMNQ.le.trans (normalizer_le_normalizer_map_subtype_of_char hD.1),
     hMNY, hfaith', hgen, ⟨E₀, R₀, hEZ₀, hER₀, hR₀, hERc₀, hEx₀, hEcard₀, hzG _ hER'₀, hzG _ hEZ'₀,
       hzG _ hEc₀, hRZ₀⟩, hpair, hfus, hfusion⟩
 

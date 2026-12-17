@@ -56,6 +56,7 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsF
 public import CFSG.Quasithin.Vol2.Ch11StatementsH
 public import CFSG.Quasithin.Vol2.KGNatSL3NatFixed
 public import CFSG.Quasithin.Vol2.KGNatSp4Sim
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 
@@ -84,7 +85,7 @@ private theorem seventeen_fiftytwo_exists_rank_two
     · exact h
   obtain ⟨r, hr, hrdvd⟩ := uc22p20v_exists_prime_dvd_sub_one hn
   have hr2 : r ≠ 2 :=
-    CFSG.GH74.Uniqueness.Sec147.ne_two_of_dvd_two_pow_sub_one (by omega) hrdvd
+    uc22p218c_ne_two_of_dvd (by omega) hrdvd
   have hrp : r ≠ p := by
     intro h
     exact hndvd (h ▸ hrdvd)

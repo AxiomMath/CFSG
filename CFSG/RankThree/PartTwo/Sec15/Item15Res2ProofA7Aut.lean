@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec15.Item1515ResProofA7
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+import CFSG.Mathlib.Dynamics.PeriodicPts.Lemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,55 +12,13 @@ namespace CFSG.RankThree.PartTwo.Sec15
 
 namespace Proof15Res2
 
-theorem exists_mem_dvd_of_prime_dvd_lcm {s : Multiset ℕ} {p : ℕ} (hp : p.Prime)
-    (h : p ∣ s.lcm) : ∃ n ∈ s, p ∣ n := by
-  induction s using Multiset.induction_on with
-  | empty => exact absurd (by simpa using h) hp.not_dvd_one
-  | cons a s ih =>
-    rw [Multiset.lcm_cons, lcm_eq_nat_lcm, Nat.Prime.dvd_lcm hp] at h
-    rcases h with ha | hs
-    · exact ⟨a, Multiset.mem_cons_self a s, ha⟩
-    · obtain ⟨n, hn, hpn⟩ := ih hs
-      exact ⟨n, Multiset.mem_cons_of_mem hn, hpn⟩
-
-theorem add_le_sum_of_mem_of_ne {s : Multiset ℕ} {a b : ℕ} (ha : a ∈ s) (hb : b ∈ s)
-    (hab : a ≠ b) : a + b ≤ s.sum := by
-  obtain ⟨t, rfl⟩ := Multiset.exists_cons_of_mem ha
-  rw [Multiset.sum_cons]
-  have hbt : b ∈ t := (Multiset.mem_cons.mp hb).resolve_left fun h => hab h.symm
-  have := Multiset.le_sum_of_mem hbt
-  omega
-
-theorem orderOf_perm_fin_seven_ne_fifteen (g : Equiv.Perm (Fin 7)) : orderOf g ≠ 15 := by
-  intro h
-  have hlcm : g.cycleType.lcm = 15 := by rw [Equiv.Perm.lcm_cycleType, h]
-  obtain ⟨a, ha, h3a⟩ := exists_mem_dvd_of_prime_dvd_lcm Nat.prime_three
-    (show 3 ∣ g.cycleType.lcm by rw [hlcm]; norm_num)
-  obtain ⟨b, hb, h5b⟩ := exists_mem_dvd_of_prime_dvd_lcm Nat.prime_five
-    (show 5 ∣ g.cycleType.lcm by rw [hlcm]; norm_num)
-  have hsum : g.cycleType.sum ≤ 7 := by
-    rw [Equiv.Perm.sum_cycleType]
-    simpa using Finset.card_le_univ g.support
-  have ha2 := Equiv.Perm.two_le_of_mem_cycleType ha
-  have hb2 := Equiv.Perm.two_le_of_mem_cycleType hb
-  have ha7 : a ≤ 7 := (Multiset.le_sum_of_mem ha).trans hsum
-  have hab : a ≠ b := by
-    rintro rfl
-    obtain ⟨k, hk⟩ := (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num : Nat.Coprime 3 5) h3a
-      h5b)
-    omega
-  have h3 : 3 ≤ a := Nat.le_of_dvd (by omega) h3a
-  have h5 : 5 ≤ b := Nat.le_of_dvd (by omega) h5b
-  have := add_le_sum_of_mem_of_ne ha hb hab
-  omega
-
 theorem eq_one_of_pow_three_of_commute {s y : Equiv.Perm (Fin 7)} (hs : s ^ 3 = 1)
     (hy : orderOf y = 5) (hc : Commute s y) : s = 1 := by
   by_contra hs1
   have h3 : orderOf s = 3 := orderOf_eq_prime hs hs1
   have h15 := hc.orderOf_mul_eq_mul_orderOf_of_coprime (by rw [h3, hy]; norm_num)
   rw [h3, hy] at h15
-  exact orderOf_perm_fin_seven_ne_fifteen _ h15
+  exact orderOf_ne_fifteen _ h15
 
 end Proof15Res2
 

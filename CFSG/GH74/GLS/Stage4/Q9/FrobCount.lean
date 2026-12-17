@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.Stage4.Q9.TIAssembly
 public import CFSG.CharacterTheory.DihedralTIFusion.SupportSum
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,10 +15,6 @@ namespace CFSG.GH74.GLS.Stage4.Q9
 section Helpers
 
 variable {G : Type*} [Group G]
-
-private theorem orderOf_conj_eq_frob (g x : G) : orderOf (g * x * g⁻¹) = orderOf x :=
-  (SemiconjBy.orderOf_eq g
-    (show SemiconjBy g x (g * x * g⁻¹) by simp [SemiconjBy, mul_assoc])).symm
 
 end Helpers
 
@@ -43,7 +41,7 @@ theorem frobenius_ti_count {G : Type*} [Group G] [Finite G] (p : ℕ) [Fact p.Pr
       · exact ⟨0, by simp⟩
       · obtain ⟨a, ha⟩ := CFSG.DihedralTIFusion.mem_iUnion_conj_image_iff.1 hg
         obtain ⟨k, hk⟩ := hD _ ha
-        exact ⟨k, by rw [← hk, orderOf_conj_eq_frob]⟩
+        exact ⟨k, by rw [← hk, Monster.GMS.orderOf_conj_aux]⟩
   have h1not : (1 : G) ∉ ⋃ a : G, (fun y => a⁻¹ * y * a) '' D := by
     intro h
     obtain ⟨a, ha⟩ := CFSG.DihedralTIFusion.mem_iUnion_conj_image_iff.1 h
@@ -81,10 +79,10 @@ private theorem conj_mem_pSet {p : ℕ} {z : G} {K₁ K₂ : Subgroup G}
     c * x * c⁻¹ ∈ pSet p z K₁ K₂ := by
   obtain ⟨hxS, hx1, k, hk⟩ := hx
   refine ⟨CFSG.DihedralTIFusion.ti_conj_mem_of_mem hTI hxS hc, ?_, k,
-    by rw [orderOf_conj_eq_frob, hk]⟩
+    by rw [Monster.GMS.orderOf_conj_aux, hk]⟩
   intro h
   apply hx1
-  rw [← orderOf_eq_one_iff, ← orderOf_conj_eq_frob c x, h, orderOf_one]
+  rw [← orderOf_eq_one_iff, ← Monster.GMS.orderOf_conj_aux c x, h, orderOf_one]
 
 theorem isTISubset_pSet {G : Type*} [Group G] (p : ℕ) {z : G} {K₁ K₂ : Subgroup G}
     (hTI : CFSG.IsTISubset (Sset z K₁ K₂) (Subgroup.centralizer {z}))
@@ -135,10 +133,10 @@ theorem cover_two {G : Type*} [Group G] {z : G} (_hz : orderOf z = 2)
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h := ((Commute.refl (c⁻¹ * g * c⁻¹⁻¹)).pow_right (2 ^ m)).eq
     rwa [hconj] at h
-  refine ⟨c⁻¹, Or.inl (Or.inl ⟨hcomm, hzmem⟩), ?_, m + 1, by rw [orderOf_conj_eq_frob, hk]⟩
+  refine ⟨c⁻¹, Or.inl (Or.inl ⟨hcomm, hzmem⟩), ?_, m + 1, by rw [Monster.GMS.orderOf_conj_aux, hk]⟩
   intro h
   apply hg1
-  rw [← orderOf_eq_one_iff, ← orderOf_conj_eq_frob c⁻¹ g, h, orderOf_one]
+  rw [← orderOf_eq_one_iff, ← Monster.GMS.orderOf_conj_aux c⁻¹ g, h, orderOf_one]
 
 theorem cover_three {G : Type*} [Group G] [Finite G] {z : G}
     (hcard3 : (Nat.card G).factorization 3 =
@@ -171,12 +169,12 @@ theorem cover_three {G : Type*} [Group G] [Finite G] {z : G}
     obtain ⟨y, -, hy⟩ := Subgroup.mem_map.1 hmem
     rw [← hy]
     exact y.2
-  refine ⟨a, Or.inl (Or.inr ⟨hC, ?_⟩), ?_, k, by rw [orderOf_conj_eq_frob, hk]⟩
-  · rw [orderOf_conj_eq_frob, hk]
+  refine ⟨a, Or.inl (Or.inr ⟨hC, ?_⟩), ?_, k, by rw [Monster.GMS.orderOf_conj_aux, hk]⟩
+  · rw [Monster.GMS.orderOf_conj_aux, hk]
     exact dvd_pow_self 3 hk0
   · intro h
     apply hg1
-    rw [← orderOf_eq_one_iff, ← orderOf_conj_eq_frob a g, h, orderOf_one]
+    rw [← orderOf_eq_one_iff, ← Monster.GMS.orderOf_conj_aux a g, h, orderOf_one]
 
 theorem cover_five {G : Type*} [Group G] (K₁ K₂ : Subgroup G)
     (h5conj : ∀ g : G, orderOf g = 5 → ∃ h : G, h * g * h⁻¹ ∈ K₁ ∨ h * g * h⁻¹ ∈ K₂)
@@ -189,7 +187,7 @@ theorem cover_five {G : Type*} [Group G] (K₁ K₂ : Subgroup G)
     · exact absurd (orderOf_eq_one_iff.1 h) hg1
     · exact h
   obtain ⟨h, hh⟩ := h5conj g h5
-  have ho : orderOf (h * g * h⁻¹) = 5 := by rw [orderOf_conj_eq_frob, h5]
+  have ho : orderOf (h * g * h⁻¹) = 5 := by rw [Monster.GMS.orderOf_conj_aux, h5]
   refine ⟨h, Or.inr ⟨hh, ho⟩, ?_, 1, by rw [ho, pow_one]⟩
   intro h1
   rw [h1, orderOf_one] at ho

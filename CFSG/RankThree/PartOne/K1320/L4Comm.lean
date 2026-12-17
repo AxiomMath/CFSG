@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.K133One.Split
 public import CFSG.RankThree.PartOne.K1320.Members
 public import CFSG.RankThree.PartOne.S10.SelectedPrimeNormalizeThetaComponents
 public import CFSG.RankThree.PartOne.S13K.Comm134
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -43,17 +45,6 @@ theorem false_of_kZero_le {p : ℕ} {E : Subgroup G} {c : G} {s t : MulAut E}
   have h2 : E ≤ autFixedInG E s :=
     hsplit.le.trans (sup_le h1 (by rw [hmov]; exact Subgroup.zpowers_le.2 hcs))
   exact hs1 (eq_one_of_le_autFixedInG h2)
-
-theorem dvd_two_pow_double_sub_one {p f : ℕ} (h : p ∣ 2 ^ f + 1) : p ∣ 2 ^ (2 * f) - 1 := by
-  obtain ⟨b, hb⟩ : ∃ b, 2 ^ f = b + 1 := ⟨2 ^ f - 1, by have := Nat.one_le_two_pow (n := f); omega⟩
-  have hq : 2 ^ (2 * f) - 1 = (2 ^ f + 1) * b := by
-    rw [pow_mul', sq, hb]
-    have : (b + 1) * (b + 1) - 1 = (b + 1 + 1) * b := by
-      rw [show (b + 1) * (b + 1) = (b + 1 + 1) * b + 1 by ring]
-      rfl
-    rw [this]
-  rw [hq]
-  exact dvd_mul_of_dvd_left h b
 
 theorem comm_clause_row8 (hS : SchreierFor InCatalog) (hRe : Sec13Reinst)
     {p : ℕ} {A : Subgroup G} {c : G}
@@ -95,10 +86,10 @@ theorem comm_clause_row8 (hS : SchreierFor InCatalog) (hRe : Sec13Reinst)
   have hetE : e ∈ autFixedInG E t := (Subgroup.mem_inf.mp hee).2
   have heE : e ∈ E := Subgroup.map_subtype_le _ hesE
   obtain ⟨I₁, hI₁, hKI₁⟩ := exists_thetaComponentsAt_ge_of_hyp h hS he1
-    (isElementaryAbelian_of_le' hE (Subgroup.map_subtype_le _)) hesE
+    (AlphaTheory.isElementaryAbelian_of_le_alpha hE (Subgroup.map_subtype_le _)) hesE
     (kZero_le_centralizer_fixed p E s) (kZero_mem_thetaComponents hp hqs)
   obtain ⟨I₂, hI₂, hKI₂⟩ := exists_thetaComponentsAt_ge_of_hyp h hS he1
-    (isElementaryAbelian_of_le' hE (Subgroup.map_subtype_le _)) hetE
+    (AlphaTheory.isElementaryAbelian_of_le_alpha hE (Subgroup.map_subtype_le _)) hetE
     (kZero_le_centralizer_fixed p E t) (kZero_mem_thetaComponents hp hqt)
   by_cases hI : I₁ = I₂
   · subst hI
@@ -152,6 +143,6 @@ theorem comm_clause_row8 (hS : SchreierFor InCatalog) (hRe : Sec13Reinst)
       exact hnc x (torusImage_le_reflectionGroup hF' hx) hxst
   · have hc : kZero p E s ≤ Subgroup.centralizer (kZero p E t : Set G) :=
       hDist e I₁ I₂ hesE hetE he1 hI₁ hI₂ hI hKI₁ hKI₂
-    exact ⟨hc, inf_eq_bot_of_centralizes hc hcs⟩
+    exact ⟨hc, inf_eq_bot_of_centralizes' hc hcs⟩
 
 end CFSG.RankThree.PartOne.K1320

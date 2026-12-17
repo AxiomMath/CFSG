@@ -36,23 +36,6 @@ private theorem e63_iso_tagA {labJ l : LargeEvenLabel} (hJ : labJ.tag = .A)
   · have : labJ.rank = 1 := congrArg LargeEvenLabel.rank h8.2
     omega
 
-private theorem e63_aut_A2 {J : Type} [Group J] [Finite J] (hperf : commutator J = ⊤)
-    {m : ℕ} (_h3 : 3 ∣ 2 ^ m - 1)
-    (hlab : GGHasLabel ⟨.A, 2, m⟩ (J ⧸ Subgroup.center J)) :
-    ∀ E : Subgroup (MulAut J), IsElemAbelian 3 E → Nat.card E ≤ 3 ^ 3 := by
-  intro E hE
-  unfold GGHasLabel at hlab
-  dsimp only [LargeEvenRawDatum] at hlab
-  unfold LargeEvenRecipeLinear at hlab
-  obtain ⟨K, hKf, hKfin, hKcard, ⟨e⟩⟩ := hlab
-  have hb := gffa2_rank_linear (K := K) (n := m) hKcard
-    (E.map (ggInducedAut e)) (CFSG.Open.IsElemAbelian.map hE (ggInducedAut e))
-  have hinj : Function.Injective (ggInducedAut e) :=
-    ggInducedAut_injective_of_perfect hperf e
-  have hcard : Nat.card (E.map (ggInducedAut e)) = Nat.card E :=
-    Subgroup.card_map_of_injective hinj
-  rwa [hcard] at hb
-
 private theorem e63_A23_contra
     {X : Type} [Group X] [Finite X] {A Ab : Subgroup (MulAut X)} {σ : MulAut X} {J : Subgroup X}
     {n N : ℕ} (hd : GGTPNDatumB 3 n (fun _ _ => True) A Ab σ J)
@@ -77,7 +60,7 @@ private theorem e63_A23_contra
     have he : (2 ^ N) ^ 3 - 1 = 2 ^ (3 * N) - 1 := by rw [mul_comm 3, pow_mul]
     rwa [he] at h
   have hAut : ∀ E : Subgroup (MulAut ↥J), IsElemAbelian 3 E → Nat.card E ≤ 3 ^ 3 :=
-    e63_aut_A2 hperfJ h3' hhJ
+    ltqE6h_aut_A2 hperfJ h3' hhJ
   have hbound : Nat.card Ab ≤ 3 ^ 4 := by
     have h := B36.card_le_of_kernel_le_zpowers (p := 3) (by norm_num) hAbab hσAb hnorm hkerAb
       (k := 3) hAut

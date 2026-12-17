@@ -11,11 +11,6 @@ open scoped Pointwise
 open CFSG.Open CFSG.Sporadic.Schreier.Co3 CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
   CFSG.Quasithin.SteinbergBT
 
-theorem co3T_le_co3M :
-    co3T ≤ co3M := by
-  rw [co3M_eq_centralizer]
-  exact le_inf co3T_le_P co3T_le_centralizer_Z
-
 theorem eq_co3T_of_le_co3M
     {Y : Subgroup (Equiv.Perm (Fin 276))} (hTY : co3T ≤ Y) (hYM : Y ≤ co3M)
     (h3 : ¬ 3 ∣ Nat.card Y) : Y = co3T := by
@@ -30,7 +25,7 @@ theorem eq_co3T_of_le_co3M
     simp only [MonoidHom.mem_ker, φ, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
       MulEquiv.map_eq_one_iff, MonoidHom.codRestrict_apply]
     exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext (by simpa using h)⟩
-  have hTM := co3T_le_co3M
+  have hTM := CertificateChecks.KernelSpor.Co3Nine.T_le_M
   set T' := co3T.subgroupOf co3M with hT'
   set Y' := Y.subgroupOf co3M with hY'
   have hTY' : T' ≤ Y' := fun x hx => hTY hx
@@ -56,7 +51,7 @@ theorem eq_co3T_of_le_co3M
   have hPg : IsPGroup 2 (T'.map φ) := IsPGroup.of_card (n := 9) (by rw [hcardφT]; norm_num)
   have hidx : ¬ 2 ∣ (T'.map φ).index := by
     have h := (T'.map φ).card_mul_index
-    rw [hcardφT, card_statedSp_three_two] at h
+    rw [hcardφT, GLTheoremA.CatB.U4Sp8.card_sp_three] at h
     have hi : (T'.map φ).index = 2835 := by omega
     rw [hi]
     decide
@@ -67,7 +62,7 @@ theorem eq_co3T_of_le_co3M
     IsPGroup.of_card (n := 9) (by rw [hcardB]; norm_num)
   have hBidx : ¬ 2 ∣ (borelSubgroup 3 (ZMod 2)).index := by
     have h := (borelSubgroup 3 (ZMod 2)).card_mul_index
-    rw [hcardB, card_statedSp_three_two] at h
+    rw [hcardB, GLTheoremA.CatB.U4Sp8.card_sp_three] at h
     have hi : (borelSubgroup 3 (ZMod 2)).index = 2835 := by omega
     rw [hi]
     decide

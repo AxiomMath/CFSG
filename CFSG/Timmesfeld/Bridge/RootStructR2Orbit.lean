@@ -4,6 +4,8 @@ public import CFSG.Timmesfeld.Bridge.RootStructR2Sub
 public import CFSG.Timmesfeld.Bridge.RootStructWTIProps
 public import CFSG.Timmesfeld.Bridge.RootStructThmE
 public import CFSG.Timmesfeld.Bridge.RootStructWTIWeyl
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -110,7 +112,7 @@ theorem GateConfig.of (h : Hyp G D) (hc : RootClosure D) (hs : SpecialClosure D)
   have hL := hAll a ha c hcD hac hacD hcT
   have heL : (c * x) ^ 2 ∉ rootGroup D a ⊔ rootGroup D c := fun heL =>
     not_commute_of_mem_line_of_opposite h hc hs ha hcD hac hacD hcT hx hax hoddax heD heL hxe
-  have hxc : ¬ Commute x c := not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one hx)
+  have hxc : ¬ Commute x c := Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one hx)
     (hD.mul_self_eq_one hcD) h4
   have hcTe : c ∉ rootSet D ((c * x) ^ 2) := fun h' => hxc (((h'.2 x hx).2 hxe.symm).symm)
   have hCE := lineCentralizerEq_of_hyp h hc hs hconn
@@ -130,7 +132,7 @@ theorem opposite_conj_of_mem_rootSet (hD : IsRootInvolutionSet D)
   have h1 : ¬ Commute (g * a * g⁻¹) (g * y * g⁻¹) ∧
       Odd (orderOf (g * a * g⁻¹ * (g * y * g⁻¹))) :=
     ⟨fun hc => hay ((Commute.conj_iff g).1 hc), by
-      rw [show g * a * g⁻¹ * (g * y * g⁻¹) = g * (a * y) * g⁻¹ by group, orderOf_conj_eq]
+      rw [show g * a * g⁻¹ * (g * y * g⁻¹) = g * (a * y) * g⁻¹ by group, Monster.GMS.orderOf_conj_aux]
       exact hodd⟩
   exact opposite_of_mem_rootSet_of_opposite hD hga.1 (conj_mem_of_isClass hclass g hy)
     (mem_rootSet_comm ha hga) (mem_rootSet_self (conj_mem_of_isClass hclass g hy)) h1
@@ -329,7 +331,7 @@ theorem GateConfig.stabReach_of_special_mem_line {G : Type} [Group G] {D : Set G
       calc τ * y * τ⁻¹ * c = τ * y * (τ⁻¹ * c) := by group
         _ = τ * y * (c * τ⁻¹) := by rw [(hτc.inv_left).eq]
         _ = τ * (y * c) * τ⁻¹ := by group
-    rw [heq, orderOf_conj_eq]
+    rw [heq, Monster.GMS.orderOf_conj_aux]
     exact h4y
   have hopp := opposite_conj_of_mem_rootSet hD hclass hG.ha hy hτaT hay hodday
   have hGy' := GateConfig.of h hc hs hconn hAll hG.ha hy'D hG.hc hG.hac hG.hacD hopp.1 hopp.2 h4y'
@@ -385,7 +387,7 @@ theorem GateConfig.stabReach_of_special {G : Type} [Group G] {D : Set G} (h : Hy
       calc k * y * k⁻¹ * c = k * y * (k⁻¹ * c) := by group
         _ = k * y * (c * k⁻¹) := by rw [(hkc.inv_left).eq]
         _ = k * (y * c) * k⁻¹ := by group
-    rw [heq, orderOf_conj_eq]
+    rw [heq, Monster.GMS.orderOf_conj_aux]
     exact h4y
   have hN' : (c * (k * y * k⁻¹)) ^ 2 ∈ rootGroup D c ⊔ rootGroup D ((c * x) ^ 2) := by
     rw [hcy', conj_pow]
@@ -439,7 +441,7 @@ theorem GateConfig.stabReach_of_gate_mem_line {G : Type} [Group G] {D : Set G} (
       (by rw [orderOf_mul_comm_eq]; exact h4y)
   have h4y' : orderOf (τ * y * τ⁻¹ * c) = 4 := by
     rw [hβγ, hτeq, show τ * y * τ⁻¹ * (τ * γ * τ⁻¹) = τ * (y * γ) * τ⁻¹ by group,
-      orderOf_conj_eq]
+      Monster.GMS.orderOf_conj_aux]
     exact h4γ
   exact StabReach.of_conj hclass hτaT
     (hG.stabReach_of_special h hc hs hconn hAll hReg hy'D hopp.1 hopp.2 h4y')
@@ -564,7 +566,7 @@ theorem GateConfig.stabReach_of_oneOpposite {G : Type} [Group G] {D : Set G} (h 
     rwa [show k * (a * cy) * k⁻¹ = k * a * k⁻¹ * (k * cy * k⁻¹) by group, hka.eq,
       mul_inv_cancel_right] at this
   have h4y' : orderOf (k * y * k⁻¹ * (k * cy * k⁻¹)) = 4 := by
-    rw [show k * y * k⁻¹ * (k * cy * k⁻¹) = k * (y * cy) * k⁻¹ by group, orderOf_conj_eq]
+    rw [show k * y * k⁻¹ * (k * cy * k⁻¹) = k * (y * cy) * k⁻¹ by group, Monster.GMS.orderOf_conj_aux]
     exact h4y
   have hcy'L : k * cy * k⁻¹ ∈ rootGroup D a ⊔ rootGroup D c :=
     conj_mem_of_map_eq hkmap (right_mem_line hcy)

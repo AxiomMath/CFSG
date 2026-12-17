@@ -28,6 +28,7 @@ public import CFSG.RankThree.PartOne.KE6.Phi6Arith
 public import CFSG.RankThree.PartOne.KF4.KernelTools
 public import CFSG.RankThree.PartOne.KGD.D4QA1
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -44,20 +45,6 @@ open CFSG.HardMathSupport.Timmesfeld.CrossChar (eq_of_three_le_degCount_E6
 section Embedding
 
 variable {X : Type} [Group X]
-
-private theorem conj_mem_centralizer_of_mem_normalizer {G₀ : Subgroup X} {n c : X}
-    (hn : n ∈ Subgroup.normalizer (G₀ : Set X)) (hc : c ∈ Subgroup.centralizer (G₀ : Set X)) :
-    n * c * n⁻¹ ∈ Subgroup.centralizer (G₀ : Set X) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro y hy
-  have hy' : n⁻¹ * y * n ∈ G₀ := by
-    have h1 := (Subgroup.mem_normalizer_iff.mp hn (n⁻¹ * y * n)).mpr
-    have h2 : n * (n⁻¹ * y * n) * n⁻¹ = y := by group
-    exact h1 (by rw [h2]; exact hy)
-  have h3 := hc _ hy'
-  calc y * (n * c * n⁻¹) = n * ((n⁻¹ * y * n) * c) * n⁻¹ := by group
-    _ = n * (c * (n⁻¹ * y * n)) * n⁻¹ := by rw [h3]
-    _ = n * c * n⁻¹ * y := by group
 
 theorem exists_injective_hom_of_inner {G₀ B : Subgroup X}
     (hcomm : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a)
@@ -81,7 +68,7 @@ theorem exists_injective_hom_of_inner {G₀ B : Subgroup X}
     have h2 := hbg b₂ hb₂
     have h3 := hbg (b₁ * b₂) (B.mul_mem hb₁ hb₂)
     have h4 : b₁ * (b₂ * g b₂) * b₁⁻¹ ∈ Subgroup.centralizer (G₀ : Set X) :=
-      conj_mem_centralizer_of_mem_normalizer (hBN hb₁) h2
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hBN hb₁) h2
     have h5 : b₁ * b₂ * (g b₂ * g b₁) ∈ Subgroup.centralizer (G₀ : Set X) := by
       have : b₁ * b₂ * (g b₂ * g b₁) = (b₁ * (b₂ * g b₂) * b₁⁻¹) * (b₁ * g b₁) := by group
       rw [this]
@@ -236,25 +223,6 @@ private theorem degCount_E8_le {e : ℕ} (he3 : e ≠ 3) (he4 : e ≠ 4) (he6 : 
     degCount Tag.E8 e ≤ 2 := by
   by_contra hlt
   rcases eq_of_three_le_degCount_E8 (e := e) (by omega) with rfl | rfl | rfl | rfl | rfl <;> omega
-
-private theorem three_le_orderOf_of_ne {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hc1 : orderOf ((2 : ZMod p) ^ f) ≠ 1) (hc2 : orderOf ((2 : ZMod p) ^ f) ≠ 2) :
-    3 ≤ orderOf ((2 : ZMod p) ^ f) := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h2 : (2 : ZMod p) ≠ 0 := by
-    intro h0
-    have : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h0
-    rw [ZMod.natCast_eq_zero_iff] at this
-    exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp this)
-  have h0 : (2 : ZMod p) ^ f ≠ 0 := pow_ne_zero f h2
-  have hfin : orderOf ((2 : ZMod p) ^ f) ≠ 0 := by
-    have : orderOf ((2 : ZMod p) ^ f) ∣ p - 1 :=
-      orderOf_dvd_of_pow_eq_one (ZMod.pow_card_sub_one_eq_one h0)
-    intro h
-    rw [h, zero_dvd_iff] at this
-    have := hp.two_le
-    omega
-  omega
 
 private theorem exists_cat_equiv
     {G : Type} [Group G] {t : StatedLieTag} {f : ℕ}

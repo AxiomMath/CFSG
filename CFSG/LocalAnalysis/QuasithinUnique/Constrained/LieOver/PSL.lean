@@ -20,7 +20,7 @@ private theorem la_sylowFacts_projective {K : Type} [Field K] [Finite K] [CharP 
     SylowFacts (projectiveSL n K) (projUnitriangular n K) := by
   obtain ⟨P0, hP0⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := n) (by omega)
   have hU0 : IsSylowTwoOf (projUnitriangular n K) ⊤ :=
-    hP0 ▸ CFSG.QuasithinUnique.B113Lie.isSylowTwoOf_top_of_sylow P0
+    hP0 ▸ HardMathSupport.Curtis.NaturalModuleCensus.isSylowTwoOf_top_of_sylow' P0
   have hUP : ∀ d : ℕ, projUnitriangular n K ≤ projStabilizer (flagSpace n K d) := fun d =>
     ((Subgroup.map_mono (unitriangular_le_upperTriangular n K)).trans
       (projUpperTriangular_le_projStabilizer d))

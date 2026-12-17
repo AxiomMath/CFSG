@@ -3,7 +3,7 @@ module
 
 public import CFSG.GF2Type.Smith1979.IdxFourModelLemma5Base
 
-public import Certificates.Certificate17606
+import Certificates.Kernel.IdxFour.Omega
 
 public section
 
@@ -19,8 +19,8 @@ theorem normal_two_subgroup_card_le_four
   have hPS : stabIn E0 w0 ≤ stabIn M0 w0 := inf_le_inf_right _ E0_le_M0
   let : MulAction ↥(stabIn E0 w0) OmegaTy := omegaAction _ hPS
   have : MulAction.IsPretransitive ↥(stabIn E0 w0) OmegaTy := ⟨fun x y => by
-    obtain ⟨A, hA, hAx⟩ := Certificates.certificate17606 _ ((inOmega_iff _).1 x.2)
-    obtain ⟨B, hB, hBy⟩ := Certificates.certificate17606 _ ((inOmega_iff _).1 y.2)
+    obtain ⟨A, hA, hAx⟩ := KD.IF4W.exists_pGens_of_inOmegab _ ((inOmega_iff _).1 x.2)
+    obtain ⟨B, hB, hBy⟩ := KD.IF4W.exists_pGens_of_inOmegab _ ((inOmega_iff _).1 y.2)
     refine ⟨⟨B * A⁻¹, genGrp_pGens_le (mul_mem hB (inv_mem hA))⟩, Subtype.ext ?_⟩
     change (B * A⁻¹) x.1 = y.1
     rw [mul_apply_eq_comp, ← hAx, inv_apply_apply, hBy]⟩

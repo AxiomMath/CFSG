@@ -4,7 +4,7 @@ module
 public import CFSG.GF2Type.Smith1979.GammaU.StepA2Base
 
 public import CFSG.GF2Type.Smith1979.GammaU.StepA
-public import Certificates.Certificate16965
+import Certificates.Kernel.GammaUStepA.ClassGlue
 
 public section
 
@@ -19,7 +19,7 @@ theorem stepA_class
       ∃ i, (i = 0 ∨ i = 1) ∧ ∀ l : V12 ≃ₗ[ZMod 2] V12,
         l ∈ L.map (MulAut.conj h).toMonoidHom ↔ RowsSet (compOf i) l := by
   obtain ⟨h, hh, ha, hD, c, hc, hL⟩ := stepA H
-  obtain ⟨i, hi, g, hg, hga, hgD, hgC⟩ := Certificates.certificate16965 c hc
+  obtain ⟨i, hi, g, hg, hga, hgD, hgC⟩ := KD.GUA.class_16965 c hc
   refine ⟨g⁻¹ * h, mul_mem (inv_mem hg) hh, ?_, ?_, i, hi, fun l => ?_⟩
   · rw [mul_apply_eq_comp, ha]
     conv_lhs => rw [← hga]
@@ -29,14 +29,14 @@ theorem stepA_class
     constructor
     · rintro ⟨x, hx, rfl⟩
       have hx' : h x ∈ spanOf d0 := hD ▸ ⟨x, hx, rfl⟩
-      rw [hgD, LinearEquiv.coe_coe, mul_apply_eq_comp, apply_inv_apply]
+      rw [hgD, LinearEquiv.coe_toLinearMap, mul_apply_eq_comp, apply_inv_apply]
       exact hx'
     · intro hy
       rw [hgD] at hy
       rw [← hD] at hy
       obtain ⟨x, hx, hxy⟩ := hy
       refine ⟨x, hx, ?_⟩
-      rw [LinearEquiv.coe_coe, mul_apply_eq_comp]
+      rw [LinearEquiv.coe_toLinearMap, mul_apply_eq_comp]
       change g⁻¹ (h x) = y
       rw [show h x = g y from hxy, inv_apply_apply]
   · have e1 : l ∈ L.map (MulAut.conj (g⁻¹ * h)).toMonoidHom ↔

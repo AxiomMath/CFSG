@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Q3.TL3T60
 public import CFSG.ClassicalInvolution.Q3.TL3T72D
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf10Blk8
 public import CFSG.ClassicalInvolution.Q3.TL3T56
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -33,9 +35,6 @@ theorem yOf_supportedOn_three (ι : Fin 4 ↪ Fin n) : SupportedOn (yOf ι) {ι 
       · exact absurd (by simp) hx
       · exact congrArg ι (by decide)
     · exact embedPerm_of_not_mem ι _ hr
-
-theorem supportedOn_ofPerm {σ : Equiv.Perm (Fin n)} {s : Set (Fin n)} (h : ∀ x ∉ s, σ x = x) :
-    SupportedOn (ofPerm σ) s := fun x hx => ⟨rfl, h x hx⟩
 
 theorem exists_perm_moving (α : Finset (Fin 8)) (hα : α.card = 4) :
     ∃ σ : Equiv.Perm (Fin 8), σ ∈ alternatingGroup (Fin 8) ∧
@@ -101,7 +100,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Disconnected.AschTight
 open CFSG.ClassicalInvolution.Q3.TC.Graph
 open CFSG.ClassicalInvolution.Q3.AE CFSG.ClassicalInvolution.Q3.AE.Wr
-open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf10 (aeBlocks8')
 
 section Blocks
 
@@ -166,7 +164,7 @@ theorem AEIdent.blocks_eight (I : AEIdent P 8)
     cases b₀
     · exact ⟨⟨K₁, hK₁, hlab₁⟩, ⟨K₀, hK₀, hlab₀⟩⟩
     · exact ⟨⟨K₀, hK₀, hlab₀⟩, ⟨K₁, hK₁, hlab₁⟩⟩
-  rcases aeBlocks8' α hα B' hblk hT.1 hT.2 with h | h | h
+  rcases CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf10.aeBlocks8_of_prim α hα B' hblk hT.1 hT.2 with h | h | h
   · left
     intro M hM
     have hmem : lab M ∈ ({memBar α hα true, memBar α hα false} : Set (Subgroup (AEQ 8))) := by
@@ -199,10 +197,10 @@ private theorem exists_exact_over_eight {P : Set (Subgroup G)} (I : AEIdent P 8)
       (hy : y ∈ pSpan (I.over Γ)),
       I.φ ⟨x, I.pSpan_over_le Γ hx⟩ = I.φ ⟨y, I.pSpan_over_le Γ hy⟩ → x = y := by
   classical
-  obtain ⟨p, hp⟩ := AE.Block4.exists_not_mem (s := δ) (by omega)
+  obtain ⟨p, hp⟩ := exists_not_mem (s := δ) (by omega)
   set Γ := insert p δ with hΓ
   have hΓc : Γ.card = 5 := by rw [Finset.card_insert_of_notMem hp, hδ]
-  obtain ⟨q, hq⟩ := AE.Block4.exists_not_mem (s := Γ) (by omega)
+  obtain ⟨q, hq⟩ := exists_not_mem (s := Γ) (by omega)
   have hodd : Odd Γ.card := by rw [hΓc]; decide
   exact ⟨Γ, Finset.subset_insert p δ, fun {x y} hx hy hxy =>
     I.eq_of_map_eq_over hH (by omega) hodd hq hx hy hxy⟩
@@ -280,7 +278,7 @@ private theorem false_of_moving {g : G} {Ks : Subgroup G} {y : G} (hD : Data128 
       have hcomm := comm_of_not_conj_span (P := centMembers Ω y) hDh hS.d1 (fun _ hM => hM.1)
         hlt hinvC hK'C hM₁C hnc
       have hcomm' : ∀ a ∈ conjSub h⁻¹ K', ∀ b ∈ M₁, a * b = b * a := by
-        have := comm_conjSub hcomm h⁻¹
+        have := MuTab.commute_conjSub hcomm h⁻¹
         rwa [conjSub_inv_conjSub] at this
       have hne : M₁ ≠ conjSub h⁻¹ K' := by
         intro e

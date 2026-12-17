@@ -87,7 +87,7 @@ theorem qTwoSixWin_map_coordBlockSU {m k i : ℕ} (h : i + k ≤ m) (J : Finset 
     · rw [dite_eq_right hboth]
       exact Matrix.one_apply
   · rw [Subgroup.card_map_of_injective (blockEmb_injective h),
-      qTwoS34_card_coordBlockSU, qTwoS34_card_coordBlockSU, Finset.card_map]
+      natCard_coordBlockSU, natCard_coordBlockSU, Finset.card_map]
 
 theorem qTwoSixWin_range {m k i : ℕ} (h : i + k ≤ m) :
     (blockEmb K 2 1 m k i h).range =
@@ -147,7 +147,7 @@ theorem qTwoSixWin_lift_exists (hK : Nat.card K = 4) (s : Fin 3) (i : Fin 18)
     ∃ x : Su K 2 1 4, blockEmb K 2 1 6 4 s.val (qTwoSixWin_hs s) x = nativeSu hK i := by
   have hmem : nativeSu hK i ∈
       coordBlockSU K 2 1 (Finset.univ.map (qTwoSixWinEmb (qTwoSixWin_hs s))) :=
-    qTwoS34_coordBlockSU_mono (qTwoSixWin_support_subset_window hin)
+    ggQTwoDUnitSix_coordBlockSU_mono (qTwoSixWin_support_subset_window hin)
       (qTwoSixData_native_mem hK i)
   rw [← qTwoSixWin_range (qTwoSixWin_hs s)] at hmem
   exact hmem

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN31SmD6HeisMain
 public import CFSG.Quasithin.EmptyFaithful.SzN31SmD6A
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
 
 public section
 
@@ -19,29 +23,12 @@ open CntLin
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V] {Γ A : Subgroup (GLV V)}
 
 omit [Finite V] in
-theorem sq_add_add_eq_zero {e : GLV V} (he3 : e ^ 3 = 1) (hfpf : ∀ v, e v = v → v = 0) (v : V) :
-    e (e v) + e v + v = 0 := by
-  apply hfpf
-  have h3 : e (e (e v)) = v := by
-    have := congrArg (fun f : GLV V => f v) he3
-    simpa [pow_succ] using this
-  rw [map_add, map_add, h3]
-  abel
-
-omit [Finite V] in
-theorem sq_eq_of_add_add_eq_zero {e : GLV V} (h : ∀ v, e (e v) + e v + v = 0) (v : V) :
-    e (e v) = e v + v := by
-  have := h v
-  calc e (e v) = -(e v + v) := eq_neg_of_add_eq_zero_left (by rwa [add_assoc] at this)
-    _ = e v + v := zmod2_neg _
-
-omit [Finite V] in
 theorem eq_of_fpf_commuting {a b : GLV V} (hab : a * b = b * a) (ha3 : a ^ 3 = 1) (hb3 : b ^ 3 = 1)
     (hab3 : (a * b) ^ 3 = 1) (hfa : ∀ v, a v = v → v = 0) (hfb : ∀ v, b v = v → v = 0)
     (hfab : ∀ v, (a * b) v = v → v = 0) : a = b := by
-  have Ea := sq_eq_of_add_add_eq_zero (sq_add_add_eq_zero ha3 hfa)
-  have Eb := sq_eq_of_add_add_eq_zero (sq_add_add_eq_zero hb3 hfb)
-  have Eab := sq_add_add_eq_zero hab3 hfab
+  have Ea := SmD6Heis.sq_eq_of_add_add_eq_zero' (SmD6Heis.sq_add_add_eq_zero' ha3 hfa)
+  have Eb := SmD6Heis.sq_eq_of_add_add_eq_zero' (SmD6Heis.sq_add_add_eq_zero' hb3 hfb)
+  have Eab := SmD6Heis.sq_add_add_eq_zero' hab3 hfab
   refine LinearEquiv.ext fun v => ?_
   have hcomm : ∀ u, b (a u) = a (b u) := fun u => (comm_apply hab u).symm
   have h1 : (a * b) ((a * b) v) = a (a (b v)) + a (a v) := by
@@ -52,10 +39,10 @@ theorem eq_of_fpf_commuting {a b : GLV V} (hab : a * b = b * a) (ha3 : a ^ 3 = 1
   set y := b v
   set z := a v
   have h3 : (x + y + (z + v)) + x + v = (x + x) + (v + v) + (y + z) := by abel
-  rw [h3, zmod2_add_self, zmod2_add_self, zero_add, zero_add] at h2
+  rw [h3, add_self_V, add_self_V, zero_add, zero_add] at h2
   have h4 : y = z := by
     calc y = -z := eq_neg_of_add_eq_zero_left h2
-      _ = z := zmod2_neg z
+      _ = z := neg_V z
   exact h4.symm
 
 theorem Ctx.nonabelian_of_simple (hC : Ctx Γ A)
@@ -91,24 +78,6 @@ theorem Ctx.nonabelian_of_simple (hC : Ctx Γ A)
     (hfpf _ hP hne01)
   exact hne (heq ▸ Subgroup.mem_zpowers x₀)
 
-omit [Finite V] in
-theorem commutative_of_card_le_nine {Q : Type*} [Group Q] [Finite Q] (hQ : IsPGroup 3 Q)
-    (h : Nat.card Q ≤ 9) (a b : Q) : a * b = b * a := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := hQ.exists_card_eq
-  have hk2 : k ≤ 2 := by
-    by_contra hlt
-    have h3 : 3 ≤ k := by omega
-    have := Nat.pow_le_pow_right (show 0 < 3 by norm_num) h3
-    omega
-  interval_cases k
-  · have : Subsingleton Q := (Nat.card_eq_one_iff_unique.1 (by simpa using hk)).1
-    exact Subsingleton.elim _ _
-  · have : IsCyclic Q := isCyclic_of_prime_card (p := 3) (by simpa using hk)
-    exact mul_comm' a b
-  · have : IsMulCommutative Q := IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3) hk
-    exact mul_comm' a b
-
 theorem Ctx.card_eq_27 (hC : Ctx Γ A)
     (hnc : ∃ u ∈ CFSG.Open.pCoreOf 3 Γ, ∃ v ∈ CFSG.Open.pCoreOf 3 Γ, u * v ≠ v * u) :
     Nat.card ↥(CFSG.Open.pCoreOf 3 Γ) = 27 := by
@@ -126,7 +95,7 @@ theorem Ctx.card_eq_27 (hC : Ctx Γ A)
     calc 3 ^ k ≤ 3 ^ 2 := Nat.pow_le_pow_right (by norm_num) hk3
       _ = 9 := by norm_num
   obtain ⟨u, hu, v, hv, huv⟩ := hnc
-  exact huv (congrArg Subtype.val (commutative_of_card_le_nine (isPGroup_pCoreOf 3 Γ) h9
+  exact huv (congrArg Subtype.val (commute_of_card_le_nine (isPGroup_pCoreOf 3 Γ) h9
     ⟨u, hu⟩ ⟨v, hv⟩))
 
 
@@ -167,7 +136,7 @@ theorem Ctx.four_dvd_index (hC : Ctx Γ A) :
   set P' : Subgroup ↥Γ := (CFSG.Open.pCoreOf 3 Γ).subgroupOf Γ with hP'
   set A' : Subgroup ↥Γ := A.subgroupOf Γ with hA'
   have hAdisj : Disjoint A (CFSG.Open.pCoreOf 3 Γ) :=
-    IsPGroup.disjoint_of_ne 2 3 (by norm_num) A _ (isPGroup_of_isElemAbelian hC.hyp.A_elem)
+    IsPGroup.disjoint_of_ne 2 3 (by norm_num) A _ (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hC.hyp.A_elem)
       (isPGroup_pCoreOf 3 Γ)
   let f : A' →* ↥Γ ⧸ P' := (QuotientGroup.mk' P').comp A'.subtype
   have hinj : Function.Injective f := by

@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_LayerTrans
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_6_PartI
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_6_PartIIExists
 import CFSG.Quasithin.Background.F918V5GComp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -65,23 +67,6 @@ section Setup
 
 variable {X : Type*} [Group X]
 
-theorem mem_of_zpow_mem {p : ℕ} (hp : p.Prime) {b : X} (hb : b ^ p = 1) {H : Subgroup X}
-    {a : ℤ} (ha : ¬ (p : ℤ) ∣ a) (h : b ^ a ∈ H) : b ∈ H := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hne : (a : ZMod p) ≠ 0 := fun h0 => ha ((ZMod.intCast_zmod_eq_zero_iff_dvd a p).1 h0)
-  set t : ℤ := (((a : ZMod p)⁻¹).val : ℤ) with ht
-  have hcast : ((a * t - 1 : ℤ) : ZMod p) = 0 := by
-    have : ((t : ℤ) : ZMod p) = (a : ZMod p)⁻¹ := by
-      rw [ht, Int.cast_natCast, ZMod.natCast_zmod_val]
-    push_cast
-    rw [this, mul_inv_cancel₀ hne, sub_self]
-  obtain ⟨s, hs⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).1 hcast
-  have hat : a * t = 1 + p * s := by linarith
-  have : b = (b ^ a) ^ t := by
-    rw [← zpow_mul, hat, zpow_add, zpow_one, zpow_mul, zpow_natCast, hb, one_zpow, mul_one]
-  rw [this]
-  exact H.zpow_mem h t
-
 theorem lbp_add {p : ℕ} [NeZero p] {b : X} (hb : b ^ p = 1) (k k' : ZMod p) :
     lbp p b (k + k') = lbp p b k * lbp p b k' := by
   have h1 : k + k' = ((k.val + k'.val : ℕ) : ZMod p) := by
@@ -103,7 +88,7 @@ theorem gLBConj_lbp_ne {p : ℕ} [NeZero p] (hp : p.Prime) {b : X} (hb : b ^ p =
     rw [zpow_sub, zpow_natCast, zpow_natCast]
   have h3 : b ^ ((i.val : ℤ) - j.val) ∈ Subgroup.normalizer (L : Set X) := by
     rw [← h2, mem_normalizer_iff_gLBConj_eq]; exact h1
-  refine hbn (mem_of_zpow_mem hp hb ?_ h3)
+  refine hbn (SignalizerFunctorTheorem.McBride.Near.Sec6Gen.mem_of_zpow_mem hp hb ?_ h3)
   intro hd
   have := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).2 hd
   push_cast at this
@@ -156,22 +141,6 @@ end Setup
 
 section Main
 
-theorem map_center_eq {X : Type*} [Group X] (L : Subgroup X) :
-    (Subgroup.center ↥L).map L.subtype = L ⊓ Subgroup.centralizer (L : Set X) := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_center_iff,
-    Subgroup.mem_centralizer_iff, Subgroup.coe_subtype, SetLike.mem_coe]
-  constructor
-  · rintro ⟨⟨y, hy⟩, hz, rfl⟩
-    exact ⟨hy, fun g hg => congrArg Subtype.val (hz ⟨g, hg⟩)⟩
-  · rintro ⟨hx, hc⟩
-    exact ⟨⟨x, hx⟩, fun g => Subtype.ext (hc g g.2), rfl⟩
-
-theorem card_center_eq {X : Type*} [Group X] (L : Subgroup X) :
-    Nat.card ↥(L ⊓ Subgroup.centralizer (L : Set X)) = Nat.card ↥(Subgroup.center ↥L) := by
-  rw [← map_center_eq]
-  exact Subgroup.card_map_of_injective L.subtype_injective
-
 theorem i112_layer_simple {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
     (hO : GLAPPrimeCore p X = ⊥) {B : Subgroup X} (hB : IsElemAbelian p B)
     {L : Subgroup X} (hL : GLAPComponent p ⊤ L)
@@ -203,7 +172,7 @@ theorem i112_layer_simple {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : p.Pri
   have hJ := J_eq_range hp hb hbp hbn hidx hcomm
   rw [hJ] at hZ ⊢
   have hZc : Nat.card (Subgroup.center ↥L) = 1 ∨ Nat.card (Subgroup.center ↥L) = p := by
-    rwa [← card_center_eq]
+    rwa [← card_inf_centralizer_eq_card_center]
   have hZ0 : ∀ x ∈ Subgroup.center ↥L, lN hcomm x = 1 := by
     rcases lN_center_trivial_or hbp hcomm hZc with h | h
     · exact h

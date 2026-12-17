@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ4A11
 public import CFSG.Quasithin.Vol2.Ch10SecQ4A3
 public import CFSG.Quasithin.Vol2.Ch10SecQ4A9
 public import CFSG.Quasithin.Vol2.Ch10SecQ4Obl
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -93,7 +94,7 @@ theorem false_of_blockU_inf_eq_bot (h36' : A36ForSQTK) (hF1 : FactA314NoSL25Bloc
         intro x hx
         have hxZ := inf_pCoreOf_le_center hKJ.le hUQ ⟨x.2, (fK_eq_one_iff hKJ.le x).mp hx⟩
         have hc2 : Nat.card ↥(K ⊓ Subgroup.centralizer (K : Set G)) = 2 :=
-          (card_center_eq K) ▸ hcard
+          (card_center_eq_inf K) ▸ hcard
         obtain ⟨w, -, hwu⟩ :=
           (Nat.card_eq_two_iff' (1 : ↥(K ⊓ Subgroup.centralizer (K : Set G)))).mp hc2
         by_contra hx1

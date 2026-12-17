@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzF53BasC
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -24,10 +25,6 @@ theorem relIndex_Qv_stab (δ : Geo H M) :
   rw [h]
   rfl
 
-theorem Qv_le_inf (hA : F53Amalgam H M S) {δ μ : Geo H M} (h : μ ∈ nbrs δ) :
-    Qv δ ≤ stab δ ⊓ stab μ :=
-  isSylowTwoOf_pCoreOf_le (sylow_stab_inf_left hA h)
-
 theorem relIndex_Qv_inf_mul (hA : F53Amalgam H M S) {δ μ : Geo H M} (h : μ ∈ nbrs δ) :
     (Qv δ).relIndex (stab δ ⊓ stab μ) * ((stab δ ⊓ stab μ).relIndex (stab δ)) =
       Nat.card (OTwoQuot (stab δ)) := by
@@ -37,7 +34,7 @@ theorem relIndex_Qv_inf_false (hA : F53Amalgam H M S) {δ μ : Geo H M} (h : μ 
     (hv : vtype δ = false) : (Qv δ).relIndex (stab δ ⊓ stab μ) = 8 := by
   obtain ⟨φ⟩ := quot_stab_five hA hv
   have hcard : Nat.card (OTwoQuot (stab δ)) = 2 ^ 3 * 15 := by
-    rw [Nat.card_congr φ.toEquiv, S152Fin.card_Perm_five]; norm_num
+    rw [Nat.card_congr φ.toEquiv, card_perm_five]; norm_num
   have hidx : ((stab δ ⊓ stab μ).subgroupOf (stab δ)).index = 15 :=
     index_sylow_eq_of_card_quot (sylow_stab_inf_left hA h) (by decide) hcard
   have := relIndex_Qv_inf_mul hA h

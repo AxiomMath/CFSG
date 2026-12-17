@@ -40,6 +40,7 @@ variable {K : Type} [Field K] {ι₃ ι₂ ι₂P ι : Type} [Fintype ι₃] [De
   {oe : ι₂ ⊕ (Fin 2 ⊕ Fin 2) ≃ ι} {oe' : ι₃ ⊕ (Fin 2 ⊕ Fin 2) ≃ ι₂}
   {oe₂ : ι₃ ⊕ (Fin 2 ⊕ Fin 2) ≃ ι₂P}
 
+omit [DecidableEq ι₃] [DecidableEq ι₂] [DecidableEq ι₂P] [DecidableEq ι] in
 theorem oblk_oblk_oeP (Y₃ : Matrix ι₃ ι₃ K) (X X' : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) :
     oblk oe (oblk oe' Y₃ X') X = oblk (oeP oe oe' oe₂) (oblk oe₂ Y₃ X) X' := by
   ext i j

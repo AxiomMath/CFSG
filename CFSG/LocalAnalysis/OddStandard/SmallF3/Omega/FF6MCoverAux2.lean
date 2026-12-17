@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFKindDefs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6FactDefs
 
 public section
 
@@ -19,34 +20,12 @@ open Subgroup CFSG.Blueprint
 
 variable {A B : Type} [Group A] [Group B] {ρ : A →* B}
 
-private theorem ff6m_twoRes_aux2 (hρ : OddCentralCover ρ) :
-    (twoRes (⊤ : Subgroup A)).map ρ = twoRes (⊤ : Subgroup B) := by
-  unfold twoRes
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext b
-  constructor
-  · rintro ⟨a, ⟨-, haodd⟩, rfl⟩
-    exact ⟨Subgroup.mem_top _, haodd.of_dvd_nat (orderOf_map_dvd ρ a)⟩
-  · rintro ⟨-, hbodd⟩
-    obtain ⟨a, ha⟩ := hρ.surjective b
-    refine ⟨a, ⟨Subgroup.mem_top _, ?_⟩, ha⟩
-    have hker : a ^ orderOf b ∈ ρ.ker := by
-      rw [MonoidHom.mem_ker, map_pow, ha, pow_orderOf_eq_one]
-    have hpow : (a ^ orderOf b) ^ Nat.card ρ.ker = 1 :=
-      orderOf_dvd_iff_pow_eq_one.mp (Subgroup.orderOf_dvd_natCard ρ.ker hker)
-    have hdvd : orderOf a ∣ orderOf b * Nat.card ρ.ker := by
-      apply orderOf_dvd_of_pow_eq_one
-      rw [pow_mul]
-      exact hpow
-    exact (hbodd.mul hρ.odd_card_ker).of_dvd_nat hdvd
-
 theorem ff6m_cover_xTwoCore [Finite A] (hρ : OddCentralCover ρ) (h : XTwoCore B) :
     XTwoCore A := by
   have : Finite B := Finite.of_surjective ρ hρ.surjective
   let T : Subgroup A := twoRes (⊤ : Subgroup A)
   let TB : Subgroup B := twoRes (⊤ : Subgroup B)
-  have hmapT : T.map ρ = TB := ff6m_twoRes_aux2 hρ
+  have hmapT : T.map ρ = TB := ff6m_twoRes_aux hρ
   let ψ : ↥T →* ↥TB :=
     { toFun := fun x => ⟨ρ (x : A), by rw [← hmapT]; exact Subgroup.mem_map_of_mem ρ x.2⟩
       map_one' := Subtype.ext (map_one ρ)

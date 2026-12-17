@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SolvableCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -83,7 +85,7 @@ theorem primeComplementCore_map_equiv {G : Type u} {otherGroup : Type v}
   apply le_antisymm (primeComplementCore_map_le prime hprime equivalence)
   apply (Subgroup.map_le_map_iff_of_injective
     (f := equivalence.symm.toMonoidHom) equivalence.symm.injective).mp
-  rw [subgroup_map_equiv_symm]
+  rw [map_symm_map_mulEquiv]
   exact primeComplementCore_map_le prime hprime equivalence.symm
 
 theorem primeComplementCore_characteristic (G : Type u) [Group G] [Finite G]

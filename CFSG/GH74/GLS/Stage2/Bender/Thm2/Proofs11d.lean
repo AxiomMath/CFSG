@@ -3,6 +3,12 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Closed2
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Proofs11b
 public import CFSG.GH74.GLS.Stage2.Signalizer.Kinds
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -17,22 +23,13 @@ section Aux11
 
 variable {G : Type} [Group G]
 
-theorem pLayerOf_le_self' (p : ℕ) (X : Subgroup G) : pLayerOf p X ≤ X := sSup_le fun _ hL => hL.1
-
-theorem mem_normalizer_centralizer_singleton {c t : G} (hc : c * t = t * c) :
-    c ∈ normalizer ((centralizer ({t} : Set G) : Subgroup G) : Set G) := by
-  have h1 : centralizer ((zpowers t : Subgroup G) : Set G) = centralizer ({t} : Set G) :=
-    le_antisymm (centralizer_zpowers_le t) (cen_le_centralizer_zpowers t)
-  have h2 := normalizer_le_normalizer_centralizer (zpowers t) (mem_normalizer_zpowers_of_comm hc)
-  rwa [h1] at h2
-
 theorem mem_of_map_conj_eq {M : Subgroup G} (hs : IsSimpleGroup G) (hM : IsCoatom M) (hM1 : M ≠ ⊥) {g : G}
     (h : M.map (MulAut.conj g⁻¹).toMonoidHom = M) : g ∈ M := by
   have hg : g ∈ normalizer (M : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro x
     have hx : g * x * g⁻¹ ∈ M ↔ x ∈ M := by
-      have := mem_map_conj_iff M g⁻¹ x
+      have := gamma_le_of_le_lift_aux_mem_map_conj M g⁻¹ x
       rw [h, inv_inv] at this
       exact this.symm
     exact hx.symm
@@ -68,7 +65,7 @@ theorem prop_11_1 (h104 : Prop10_4) (hstar : Lemma11_1_star) : Prop11_1 := by
   ·
     obtain ⟨hTdef, -, -, -, hzCt⟩ := ctx.choice.T_two hone
     have hzN : z ∈ normalizer ((Q ⊓ centralizer ({t} : Set G) : Subgroup G) : Set G) :=
-      mem_normalizer_inf (ctx.M_le_normalizer_Q ctx.ctx9.z_mem)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (ctx.M_le_normalizer_Q ctx.ctx9.z_mem)
         (Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr ctx.z_comm_t))
     have hBp : IsPGroup p ↥(Q ⊓ centralizer ({t} : Set G)) := ctx.Q_pgroup.to_le inf_le_left
     have hstar' : ¬ Q ⊓ centralizer ({t} : Set G) ≤ Cen z :=
@@ -77,7 +74,7 @@ theorem prop_11_1 (h104 : Prop10_4) (hstar : Lemma11_1_star) : Prop11_1 := by
     have hRne : ⁅Q ⊓ centralizer ({t} : Set G), zpowers z⁆ ≠ ⊥ := fun hb =>
       hstar' (commutator_zpowers_eq_bot_iff.mp hb)
     have hRB : ⁅Q ⊓ centralizer ({t} : Set G), zpowers z⁆ ≤ Q ⊓ centralizer ({t} : Set G) :=
-      commutator_le_of_normalizes (Subgroup.zpowers_le.mpr hzN)
+      commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hzN)
     have hRQ : ⁅Q ⊓ centralizer ({t} : Set G), zpowers z⁆ ≤ Q := hRB.trans inf_le_left
     have hRCt : ⁅Q ⊓ centralizer ({t} : Set G), zpowers z⁆ ≤ centralizer ({t} : Set G) := hRB.trans inf_le_right
     have hRp : IsPGroup p ↥(⁅Q ⊓ centralizer ({t} : Set G), zpowers z⁆) := ctx.Q_pgroup.to_le hRQ
@@ -91,12 +88,12 @@ theorem prop_11_1 (h104 : Prop10_4) (hstar : Lemma11_1_star) : Prop11_1 := by
       intro c hc
       have hct : c * t = t * c := (Subgroup.mem_centralizer_iff.mp hc t ctx.t_mem_U).symm
       have hcz : c * z = z * c := (Subgroup.mem_centralizer_iff.mp hc z ctx.z_mem_U).symm
-      exact mem_normalizer_commutator (mem_normalizer_inf (ctx.M_le_normalizer_Q (ctx.cenU_le_M hc))
-        (mem_normalizer_centralizer_singleton hct)) (mem_normalizer_zpowers_of_comm hcz)
+      exact mem_normalizer_commutator_of_mem (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (ctx.M_le_normalizer_Q (ctx.cenU_le_M hc))
+        (mem_normalizer_centralizer_singleton hct)) (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hcz)
     have hTR : T ≤ normalizer (R : Set G) := fun x hx => by
       rw [hTdef] at hx
       exact hNormR x hx.2
-    have hI : Iof U ≤ centralizer (U : Set G) := pLayerOf_le_self' 2 _
+    have hI : Iof U ≤ centralizer (U : Set G) := P27.pLayerOf_le_P27 2 _
     have hcov : ∀ N : Subgroup G, centralizer (U : Set G) ≤ N → Cov10 k U (N ⊓ normalizer (R : Set G)) :=
       fun N hN _ x hx => Subgroup.mem_sup_left ⟨⟨hN (hI hx), hNormR x (hI hx)⟩, hx⟩
     have hRp' : Rp z k p T U Q M R := by
@@ -108,7 +105,7 @@ theorem prop_11_1 (h104 : Prop10_4) (hstar : Lemma11_1_star) : Prop11_1 := by
     set N : Subgroup G := M.map (MulAut.conj g⁻¹).toMonoidHom with hNdef
     have hCtN : centralizer ({t} : Set G) ≤ N := by
       intro x hx
-      rw [hNdef, mem_map_conj_iff, inv_inv]
+      rw [hNdef, gamma_le_of_le_lift_aux_mem_map_conj, inv_inv]
       apply ctx.ctx9.cen_le
       rw [Subgroup.mem_centralizer_singleton_iff]
       have hx' : x * t = t * x := Subgroup.mem_centralizer_singleton_iff.mp hx

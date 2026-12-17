@@ -2,19 +2,13 @@ module
 
 public import CFSG.GH74.Generic.S45.GLevel2
 public import CFSG.GH74.Generic.S45.XLevel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.GH74.Generic.S45
 
 open CFSG CFSG.GH74 CFSG.GH74.Generic CFSG.GH74.L5U5 CFSG.ABGLocalTools Subgroup
-
-theorem sq_eq_one_of_card_two {X : Type*} [Group X] {D : Subgroup X} (hD : Nat.card ↥D = 2) {d : X}
-    (hd : d ∈ D) : d * d = 1 := by
-  have h := pow_card_eq_one' (G := ↥D) (x := ⟨d, hd⟩)
-  rw [hD] at h
-  have := congrArg Subtype.val h
-  simpa [pow_two] using this
 
 variable {G : Type} [Group G] [Finite G] {x : G} {K : Subgroup (CentralizerBar x)}
 
@@ -63,7 +57,7 @@ theorem KData.exists_conf2 (hd : KData (CentralizerBar x) K (xbar x))
     obtain ⟨r, hr, d, hd', rfl⟩ := Subgroup.mem_sup_of_normal_right.1 ha
     have hcomm : r * d = d * r := mem_centralizer_iff.1 hd' r (hR₀K hr)
     have hrr : r * r = 1 := hR₀sq r hr
-    have hdd : d * d = 1 := sq_eq_one_of_card_two hD hd'
+    have hdd : d * d = 1 := mul_self_eq_one_of_card_two hD hd'
     calc (r * d) * (r * d) = r * (d * r) * d := by group
       _ = r * (r * d) * d := by rw [← hcomm]
       _ = (r * r) * (d * d) := by group

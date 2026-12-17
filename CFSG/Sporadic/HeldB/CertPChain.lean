@@ -1,8 +1,11 @@
 module
 
-public import CFSG.Sporadic.HeldB.CertPChainCheck
 public import CFSG.Certificates.NativeSchreierCard
 public import Mathlib.Tactic.IntervalCases
+import Certificates.Kernel.Sporadic.He.Order2112
+public import CFSG.Sporadic.HeldB.CertPChainData
+public meta import CFSG.Sporadic.HeldB.CertPChainData
+public meta import Certificates.Data.CFSGNative.Schreier.Check
 
 public noncomputable section
 
@@ -24,8 +27,8 @@ theorem rep_heGen
     {k : ℕ} (hk : k < 2) : Rep 8330 (heGen k) (heGenPerm k) := by
   have h : isInvA 8330 heGenArrs[k]! (invCand 8330 heGenArrs[k]!) = true := by
     interval_cases k
-    · exact heChain_check.2.2.1
-    · exact heChain_check.2.2.2
+    · exact CertificateChecks.KernelSpor.He2112.facts.2.2.1
+    · exact CertificateChecks.KernelSpor.He2112.facts.2.2.2
   rw [heGenArrs_get hk] at h
   exact (rep_permOfArr h).1
 
@@ -33,14 +36,14 @@ theorem rep_heGen_inv {k : ℕ} (hk : k < 2) :
     Rep 8330 (invCand 8330 (heGen k)) (heGenPerm k)⁻¹ := by
   have h : isInvA 8330 heGenArrs[k]! (invCand 8330 heGenArrs[k]!) = true := by
     interval_cases k
-    · exact heChain_check.2.2.1
-    · exact heChain_check.2.2.2
+    · exact CertificateChecks.KernelSpor.He2112.facts.2.2.1
+    · exact CertificateChecks.KernelSpor.He2112.facts.2.2.2
   rw [heGenArrs_get hk] at h
   exact (rep_permOfArr h).2
 
 theorem heChain_facts :
     ChainCheckFacts 8330 heGenArrs heStrongArrs heBase.toArray heWords 4 :=
-  chainCheckFacts heChain_check.1
+  chainCheckFacts CertificateChecks.KernelSpor.He2112.facts.1
 
 theorem rep_heStrong
     {j : ℕ} (hj : j < 9) : Rep 8330 (heStrong j) (heStrongPerm j) := by
@@ -115,11 +118,11 @@ theorem heChainArrays :
 theorem heChain_valid :
     ValidSchreier heChain ∧ ∀ i : Fin heChain.baseCount,
     heChain.orbitSize i = ((rawLevels 8330 heStrongArrs heBase.toArray)[(i : ℕ)]!).pts.size :=
-  validSchreier_of_chainOK heChainArrays (by norm_num) heChain_check.1
+  validSchreier_of_chainOK heChainArrays (by norm_num) CertificateChecks.KernelSpor.He2112.facts.1
 
 theorem heChain_orbitSizes :
     (List.finRange heChain.baseCount).map heChain.orbitSize = [8330, 4480, 3, 18, 2] := by
-  have h := heChain_check.2.1
+  have h := CertificateChecks.KernelSpor.He2112.facts.2.1
   rw [rawOrbitSizes] at h
   rw [← h]
   apply List.ext_getElem
@@ -140,8 +143,8 @@ theorem heChain_orbitSize (i : Fin heChain.baseCount) :
 
 theorem card_heP : Nat.card heP = 4030387200 := by
   rw [heP_eq_originalSubgroup,
-    card_originalSubgroup_of_chainOK heChainArrays (by norm_num) heChain_check.1,
-    heChain_check.2.1]
+    card_originalSubgroup_of_chainOK heChainArrays (by norm_num) CertificateChecks.KernelSpor.He2112.facts.1,
+    CertificateChecks.KernelSpor.He2112.facts.2.1]
   rfl
 
 theorem mem_heP_iff_siftA
@@ -149,7 +152,7 @@ theorem mem_heP_iff_siftA
     siftA 8330 (rawLevels 8330 heStrongArrs heBase.toArray) heBase.toArray 0 g = true ↔
       G ∈ heP := by
   rw [heP_eq_originalSubgroup]
-  exact siftA_iff_mem_originalSubgroup heChainArrays (by norm_num) heChain_check.1 hG
+  exact siftA_iff_mem_originalSubgroup heChainArrays (by norm_num) CertificateChecks.KernelSpor.He2112.facts.1 hG
 
 theorem heGenPerm_mem {k : ℕ} (hk : k < 2) : heGenPerm k ∈ heP := by
   rw [heP]
@@ -194,3 +197,28 @@ theorem heP_pretransitive :
   exact ⟨h * g⁻¹, by rw [mul_smul, inv_smul_smul]⟩
 
 end CFSG.Sporadic.HeldB
+
+end
+
+namespace CertificateChecks.KernelCo2Chain.He12636
+open CFSG.Sporadic.HeldB
+set_option maxRecDepth 400000
+
+public theorem card_three_part : (Nat.card heP).factorization 3 = 3 := by
+  rw [card_heP, show (4030387200 : Nat) = 3 ^ 3 * 149273600 by norm_num,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply, Nat.factorization_pow,
+    smul_apply, Nat.Prime.factorization_self (by norm_num),
+    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
+  rfl
+
+end CertificateChecks.KernelCo2Chain.He12636
+
+namespace CertificateChecks.KernelTc.He
+open CFSG.Sporadic.HeldB
+open scoped commutatorElement
+set_option maxRecDepth 400000
+
+public theorem _root_.CertificateChecks.KernelHeLoc.Seven.hmulP : ∀ a ∈ heP, ∀ b ∈ heP, (a * b ∈ heP ↔ (a ∈ heP ↔ b ∈ heP)) :=
+  fun _a ha _b hb => iff_of_true (heP.mul_mem ha hb) (iff_of_true ha hb)
+
+end CertificateChecks.KernelTc.He

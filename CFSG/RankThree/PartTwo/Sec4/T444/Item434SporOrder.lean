@@ -28,15 +28,8 @@ theorem false_of_not_dvd_card (h : Ctx434Core G A M Q)
       Nat.card ((A.map (quotConj e)).comap (MulAut.conj : X →* MulAut X)) := by
     conv_lhs => rw [← hPmap]
     exact Subgroup.card_map_dvd _ _
-  rw [card_map_quotConj h e, h27] at h1
+  rw [Item434Cover.card_map_quotConj_eq h e, h27] at h1
   exact hX (h1.trans (Subgroup.card_subgroup_dvd_card _))
-
-theorem not_three_dvd_card_outer_of_le_two [Finite X] (h : Nat.card (Outer X) ≤ 2) :
-    ¬ 3 ∣ Nat.card (Outer X) := by
-  have : Finite (MulAut X) := MulEquiv.finite_left
-  intro h3
-  have := Nat.le_of_dvd Nat.card_pos h3
-  omega
 
 end Item434Spor
 
@@ -53,9 +46,9 @@ theorem item434SporAtCard_m22_27 :
     rw [← Nat.card_congr b'.toEquiv, CFSG.Sporadic.Mathieu.card_M22]
   have : Finite (Spor .M22) := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have hout : ¬ 3 ∣ Nat.card (Outer (Spor .M22)) := by
-    refine Item434Spor.not_three_dvd_card_outer_of_le_two ?_
+    refine not_three_dvd_card_outer_of_le_two ?_
     rw [← Nat.card_congr (equivalence b').toEquiv]
-    exact Sec4.card_outer_le_two_of_card_mulAut_le CFSG.Sporadic.Schreier.m22_center_eq_bot'
+    exact HardMathSupport.Dickson.Sec6.I923.card_outer_le_two_of_center_bot Quasithin.H13.J4.center_M22
       CFSG.Sporadic.Schreier.m22_mulAut_card
   exact (Item434Spor.false_of_not_dvd_card hc e₀ hout (by rw [hcard]; norm_num) h27).elim
 
@@ -69,7 +62,7 @@ theorem item434SporAtCard_m23_27 :
     rw [← Nat.card_congr b'.toEquiv, CFSG.Sporadic.Schreier.m23_card]
   have : Finite (Spor .M23) := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have hout : ¬ 3 ∣ Nat.card (Outer (Spor .M23)) := by
-    refine Item434Spor.not_three_dvd_card_outer_of_le_two ?_
+    refine not_three_dvd_card_outer_of_le_two ?_
     rw [← Nat.card_congr (equivalence b').toEquiv]
     exact CFSG.Sporadic.Schreier.at_m23_schreier.1
   exact (Item434Spor.false_of_not_dvd_card hc e₀ hout (by rw [hcard]; norm_num) h27).elim
@@ -84,7 +77,7 @@ theorem item434SporAtCard_hs_27 :
     rw [← Nat.card_congr b.toEquiv, CFSG.Sporadic.HS.card_HS]
   have : Finite (Spor .HS) := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have hout : ¬ 3 ∣ Nat.card (Outer (Spor .HS)) := by
-    refine Item434Spor.not_three_dvd_card_outer_of_le_two ?_
+    refine not_three_dvd_card_outer_of_le_two ?_
     rw [← Nat.card_congr (equivalence b').toEquiv]
     exact CFSG.RankThree.PartOne.SPOR.card_outer_HS_le_two
   exact (Item434Spor.false_of_not_dvd_card hc e₀ hout (by rw [hcard]; norm_num) h27).elim

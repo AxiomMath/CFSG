@@ -3,6 +3,7 @@ module
 public import CFSG.Permutation.FiveTransitive.Degree17Conjugacy
 public import CFSG.Permutation.FiveTransitive.Degree17Centralizer
 public import Mathlib.CategoryTheory.Action.Concrete
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 

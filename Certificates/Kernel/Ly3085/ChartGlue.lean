@@ -2,6 +2,8 @@
 module
 
 public import Certificates.Kernel.Ly3085.Bridge
+import CFSG.Certificates.Kernel.LyOmega.SoundCNode
+import CFSG.Certificates.Kernel.LyOmega.SoundMulCore
 
 public noncomputable section
 
@@ -59,11 +61,6 @@ theorem add_shift_inj {a a' c c' m : ℕ} (ha : a < 2 ^ m) (ha' : a' < 2 ^ m)
     Nat.div_eq_of_lt ha, Nat.div_eq_of_lt ha'] at h2
   exact ⟨h1, by omega⟩
 
-theorem bIf_true {c x : Bool} (h : Bool.rec (motive := fun _ => Bool) true x c = true)
-    (hc : c = true) : x = true := by
-  subst hc
-  exact h
-
 theorem tabPI_sound {C : BConsts} {PI PJ : ℕ → ℕ} {nc : ℕ} (h : tabPI C PI PJ nc = true) :
     ∀ c < 8, c < nc → fVld C (PI c) = true ∧ fVld C (PJ c) = true ∧
       Nat.beq (fMul C (PI c) (PJ c)) C.ONEF = true := by
@@ -71,7 +68,7 @@ theorem tabPI_sound {C : BConsts} {PI PJ : ℕ → ℕ} {nc : ℕ} (h : tabPI C 
   unfold tabPI at h
   have := recAnd (p := fun c => bIf(Nat.blt c nc, bAnd(fVld C (PI c), bAnd(fVld C (PJ c),
     Nat.beq (fMul C (PI c) (PJ c)) C.ONEF)), true)) 8 h c hc8
-  have e := bIf_true this (by rw [Nat.blt_eq]; exact hc)
+  have e := KernelO8.bImp this (by rw [Nat.blt_eq]; exact hc)
   obtain ⟨a1, e⟩ := bAnd_true e
   obtain ⟨a2, a3⟩ := bAnd_true e
   exact ⟨a1, a2, a3⟩
@@ -86,7 +83,7 @@ theorem tabGT_sound {C : BConsts} {PI GT : ℕ → ℕ} {G0 G1 nc lo cnt : ℕ}
   unfold tabGT at h
   have := recAnd cnt h (k - lo) (by omega)
   rw [show Nat.add lo (k - lo) = k by change lo + (k - lo) = k; omega] at this
-  have e := bIf_true this (by
+  have e := KernelO8.bImp this (by
     change (Nat.blt (Nat.mod (Nat.div k 2) 8) nc && Nat.blt (Nat.div k 16) nc) = true
     rw [Bool.and_eq_true, Nat.blt_eq, Nat.blt_eq]
     exact ⟨hc, hc'⟩)
@@ -103,7 +100,7 @@ theorem tabWC_sound {C : BConsts} {PI WC : ℕ → ℕ} {nc : ℕ} (h : tabWC C 
   have m1 : Nat.mod (c + 8 * e) 8 = c := by change (c + 8 * e) % 8 = c; omega
   have m2 : Nat.div (c + 8 * e) 8 = e := by change (c + 8 * e) / 8 = e; omega
   rw [m1, m2] at this
-  have e1 := bIf_true this (by
+  have e1 := KernelO8.bImp this (by
     change (Nat.blt e c && Nat.blt c nc) = true
     rw [Bool.and_eq_true, Nat.blt_eq, Nat.blt_eq]
     exact ⟨hec, hc⟩)
@@ -155,21 +152,21 @@ theorem chart_tree {KX PT WT GT WC PI PJ SG : ℕ → ℕ} {n nc : ℕ} {G0 G1 :
     induction i using Nat.strong_induction_on with
     | _ i ih =>
       intro hi
-      have hs := cNode_sound' hBC cGT cWC (fun j hj => ih j hj (by omega)) (hnode i hi)
+      have hs := CN.cNode_sound' hBC cGT cWC (fun j hj => ih j hj (by omega)) (hnode i hi)
       exact ⟨hs.2.1, hs.1⟩
   have hs : ∀ i < n, _ := fun i hi =>
-    cNode_sound' hBC cGT cWC (fun j hj => hcan j (by omega)) (hnode i hi)
+    CN.cNode_sound' hBC cGT cWC (fun j hj => hcan j (by omega)) (hnode i hi)
   have mPI : ∀ c < nc, bigM (PI c) * bigM (PJ c) = 1 := by
     intro c hc
-    rw [← (fmul (cPI c hc) (cPJ c hc)).2, beq_eq (hPI c (by omega) hc).2.2, one_facts.2]
+    rw [← (fmul (cPI c hc) (cPJ c hc)).2, Nat.eq_of_beq_eq_true (hPI c (by omega) hc).2.2, one_facts.2]
   have mGT : ∀ s < 2, ∀ c < nc, ∀ c' < nc,
       bigM (PI c) * bigM (GT (s + 2 * c + 16 * c')) = bigM (pickL [G0, G1] s) * bigM (PI c') := by
     intro s hs c hc c' hc'
-    rw [← (fmul (cPI c hc) (cGT s hs c hc c' hc')).2, beq_eq (hgt s hs c hc c' hc').2,
+    rw [← (fmul (cPI c hc) (cGT s hs c hc c' hc')).2, Nat.eq_of_beq_eq_true (hgt s hs c hc c' hc').2,
       (fmul (cGs s hs) (cPI c' hc')).2]
   have mWC : ∀ e c, e < c → c < nc → bigM (PI c) * bigM (WC (c + 8 * e)) = bigM (PI e) := by
     intro e c hec hc
-    rw [← (fmul (cPI c hc) (cWC e c hec hc)).2, beq_eq (hWC e c hec hc hnc).2]
+    rw [← (fmul (cPI c hc) (cWC e c hec hc)).2, Nat.eq_of_beq_eq_true (hWC e c hec hc hnc).2]
   have mG : ∀ s < 2, bigM (pickL [G0, G1] s) * (if s = 0 then Gi0 else Gi1) = 1 := by
     intro s hs
     interval_cases s
@@ -209,11 +206,11 @@ theorem root_space (hseed : LySeed)
   have cP := fvld_canon hP.1
   have cJ := fvld_canon hP.2.1
   have eP : bigM (PI c) * bigM (PJ c) = 1 := by
-    rw [← (fmul cP cJ).2, beq_eq hP.2.2, one_facts.2]
+    rw [← (fmul cP cJ).2, Nat.eq_of_beq_eq_true hP.2.2, one_facts.2]
   have cT := vld_mem (X := CFSG.KD.LyOm.T) (by memL)
   have b1 := bmul cUT cT
   have b2 := bmul b1.1 cP
-  have hs := sameSpanL_sound hBC hcan0.1 b2.1 h
+  have hs := MC.sameSpanL_sound hBC hcan0.1 b2.1 h
   rw [b2.2, b1.2, eUT] at hs
   set N := blkM (getRec KX 9324 0)
   have e : (mat hseed g * lyU)ᵀ = lastCols ((mat hseed g * lyU)ᵀ * Tm * bigM (PI c)) *

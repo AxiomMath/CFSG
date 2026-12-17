@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralCensusDispatch
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -15,13 +16,6 @@ namespace CFSG.RankThree.PartTwo.Sec19
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.Assembly.LowTwoRank
 open CFSG.AGLEmbedding (IsClassicalTwoOrG2 IsSmallTwoOrG2)
-
-theorem isClassicalTwoOrG2_of_mulEquiv {X Z : Type} [Group X] [Group Z] (e : X ≃* Z)
-    (h : IsClassicalTwoOrG2 X) : IsClassicalTwoOrG2 Z := by
-  rcases h with ⟨d, hd, ⟨f⟩⟩ | ⟨n, hn, ⟨f⟩⟩ | ⟨d, hd, ⟨f⟩⟩
-  · exact Or.inl ⟨d, hd, ⟨e.symm.trans f⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.symm.trans f⟩⟩)
-  · exact Or.inr (Or.inr ⟨d, hd, ⟨e.symm.trans f⟩⟩)
 
 theorem ks194ClassicalCensus_of_nodes
     (hA : Census194SurvPSL) (hU : Census194SurvPSU) (hB : Census194SurvPSp)
@@ -42,7 +36,7 @@ theorem ks194ClassicalCensus_of_nodes
       cases d with
       | A r q =>
         have hqp : q.p = 2 := hd
-        have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+        have hm := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
         rw [hqp] at hm
         left
         have hn2 : 2 ≤ r + 1 := hm.1.2.2.1
@@ -125,7 +119,7 @@ theorem ks194ClassicalCensus_of_nodes
       have := Subgroup.map_center_eq e
       rw [alternatingGroup.center_eq_bot (by simp)] at this
       exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp this
-    exact isClassicalTwoOrG2_of_mulEquiv
+    exact AGLEmbedding.isClassicalTwoOrG2_of_iso
       (((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot).trans e) hcl
 
 end CFSG.RankThree.PartTwo.Sec19

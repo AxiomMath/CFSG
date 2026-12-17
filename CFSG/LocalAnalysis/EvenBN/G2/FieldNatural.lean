@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenBN.G2.SeriesCenters
 public import CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialCases
 public import CFSG.LocalAnalysis.EvenBN.Common.NaturalModuleBridge
 public import CFSG.Quasithin.Background.A1cTransfer
+import CFSG.Timmesfeld.ARS.NaturalModule
 
 public section
 
@@ -31,7 +32,7 @@ variable {k : Type*} [Field k]
 
 theorem sl2_commutator_top [Finite k] (h4 : 4 ≤ Nat.card k) :
     ⁅(⊤ : Subgroup SL(2, k)), (⊤ : Subgroup SL(2, k))⁆ = ⊤ := by
-  have := CFSG.LinearGroups.special_linear_dimension_two_perfect (exists_finset_card_four h4)
+  have := CFSG.LinearGroups.special_linear_dimension_two_perfect (exists_finset_card_four_of_le h4)
   have h := Group.IsPerfect.commutator_eq_top (G := SL(2, k))
   rwa [commutator_def] at h
 
@@ -118,13 +119,10 @@ section Matrix
 
 variable {k : Type*} [Field k]
 
-theorem coe_upperElt' (t : k) :
-    ((upperElt k t : SL(2, k)) : Matrix (Fin 2) (Fin 2) k) = !![1, t; 0, 1] := rfl
-
 theorem apply_one_zero_eq_zero {g : SL(2, k)} {s t : k} (ht : t ≠ 0)
     (h : upperElt k t * g = g * upperElt k s) : (g : Matrix (Fin 2) (Fin 2) k) 1 0 = 0 := by
   have h1 := congrArg (fun A : SL(2, k) => (A : Matrix (Fin 2) (Fin 2) k) 0 0) h
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_upperElt', Matrix.mul_apply,
+  simp only [Matrix.SpecialLinearGroup.coe_mul, CFSG.Timmesfeld.ARS.CaseH.val_upperElt, Matrix.mul_apply,
     Fin.sum_univ_two] at h1
   simp at h1
   rcases h1 with h1 | h1
@@ -141,7 +139,7 @@ theorem coe_conj_upperElt (g : SL(2, k)) (t : k) :
   rw [mkSL_inv]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [coe_mkSL, coe_upperElt', Matrix.mul_apply, Fin.sum_univ_two]
+    simp [coe_mkSL, CFSG.Timmesfeld.ARS.CaseH.val_upperElt, Matrix.mul_apply, Fin.sum_univ_two]
   · linear_combination h
   · ring
   · ring
@@ -155,7 +153,7 @@ theorem conj_upper_mem_of_apply_zero {g : SL(2, k)}
   refine ⟨(g : Matrix (Fin 2) (Fin 2) k) 0 0 ^ 2 * t, ?_⟩
   ext i j
   rw [coe_conj_upperElt]
-  fin_cases i <;> fin_cases j <;> simp [coe_upperElt', hg]
+  fin_cases i <;> fin_cases j <;> simp [CFSG.Timmesfeld.ARS.CaseH.val_upperElt, hg]
 
 theorem inv_apply_one_zero {g : SL(2, k)} (hg : (g : Matrix (Fin 2) (Fin 2) k) 1 0 = 0) :
     ((g⁻¹ : SL(2, k)) : Matrix (Fin 2) (Fin 2) k) 1 0 = 0 := by

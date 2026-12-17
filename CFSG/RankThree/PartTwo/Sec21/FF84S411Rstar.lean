@@ -27,7 +27,7 @@ theorem exists_mem_nor_not_mem {T R : Subgroup G} (hT : IsPGroup 2 T) (hRT : R �
     have : (⟨x, hx⟩ : ↥T) ∈ R.subgroupOf T := by rw [h]; trivial
     exact this
   have h2 := Group.normalizerCondition_of_isNilpotent (G := ↥T) (R.subgroupOf T) hlt
-  obtain ⟨⟨x, hxT⟩, hxn, hxnot⟩ := IsConcreteLE.exists_of_lt h2
+  obtain ⟨⟨x, hxT⟩, hxn, hxnot⟩ := exists_mem_notMem_of_lt h2
   refine ⟨x, Subgroup.mem_inf.2 ⟨hxT, ?_⟩, hxnot⟩
   rw [Subgroup.mem_normalizer_iff] at hxn ⊢
   intro g
@@ -102,7 +102,7 @@ theorem Ctx411.Rs_le_OpY :
     Op 2 (Cen (t : G)) ⊓ Nor (S ⊓ Op 2 (Cen (t : G))) ≤ Op 2 (Nor S ⊓ Cen (t : G)) := by
   refine S3.le_Op_of_normal 2 (Nor S ⊓ Cen (t : G)) _ ?_ ?_ ?_
   · intro x hx
-    exact Subgroup.mem_inf.2 ⟨C.Rs_le_nor_S hx, S3.Op_le 2 _ (Subgroup.mem_inf.1 hx).1⟩
+    exact Subgroup.mem_inf.2 ⟨C.Rs_le_nor_S hx, FF79.m42_Op_le 2 _ (Subgroup.mem_inf.1 hx).1⟩
   · exact (S3.Op_isPGroup 2 _).to_le inf_le_left
   · intro h hh m hm
     exact CFSG.RankThree.PartTwo.Sec21.FF84.S4.Ctx411.Rs_conj (Subgroup.mem_inf.1 hh).1 (Subgroup.mem_inf.1 hh).2 hm

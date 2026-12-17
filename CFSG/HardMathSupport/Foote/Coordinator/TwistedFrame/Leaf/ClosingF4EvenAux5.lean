@@ -30,7 +30,6 @@ theorem z0122_root : z0122 ∈ rootFinset Tag.F4 := by decide +kernel
 theorem w1221n_root : w1221n ∈ rootFinset Tag.F4 := by decide +kernel
 theorem v0100n_root : v0100n ∈ rootFinset Tag.F4 := by decide +kernel
 theorem pB23_root' : pB23 ∈ rootFinset Tag.F4 := by decide +kernel
-theorem rB23_root' : rB23 ∈ rootFinset Tag.F4 := rB23_root
 theorem negT_root : negT ∈ rootFinset Tag.F4 := by decide +kernel
 
 theorem commPairs_pB23_negT : commPairs Tag.F4 pB23 negT = [(1, 1), (2, 1)] :=
@@ -85,18 +84,18 @@ theorem rel_rB23_negT (a t : L) :
     pinnedX Tag.F4 L rB23 a * pinnedX Tag.F4 L negT t * pinnedX Tag.F4 L rB23 a *
         pinnedX Tag.F4 L negT t =
       pinnedX Tag.F4 L w1221n (a * t) * pinnedX Tag.F4 L v0100n (a ^ 2 * t) :=
-  comm_two_pairs (mem_rootFinset.1 rB23_root') (mem_rootFinset.1 negT_root) (by decide)
+  comm_two_pairs (mem_rootFinset.1 CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.F4Even.rB23_root) (mem_rootFinset.1 negT_root) (by decide)
     (by decide) commPairs_rB23_negT (by decide +kernel) (by decide) (by decide) a t
 
 theorem rel_rB23_x1110n (a s : L) :
     pinnedX Tag.F4 L rB23 a * pinnedX Tag.F4 L x1110n s * pinnedX Tag.F4 L rB23 a *
         pinnedX Tag.F4 L x1110n s = pinnedX Tag.F4 L g5 (a * s) :=
-  comm_one_pair (mem_rootFinset.1 rB23_root') (mem_rootFinset.1 x1110n_root) (by decide)
+  comm_one_pair (mem_rootFinset.1 CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.F4Even.rB23_root) (mem_rootFinset.1 x1110n_root) (by decide)
     (by decide) commPairs_rB23_x1110n (by decide +kernel) (by decide) a s
 
 theorem commute_rB23_z0122 (a s : L) :
     Commute (pinnedX Tag.F4 L rB23 a) (pinnedX Tag.F4 L z0122 s) :=
-  commute_pinnedX_of_commPairs_nil Tag.F4 L (mem_rootFinset.1 rB23_root')
+  commute_pinnedX_of_commPairs_nil Tag.F4 L (mem_rootFinset.1 CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.F4Even.rB23_root)
     (mem_rootFinset.1 z0122_root) (by decide) (by decide) commPairs_rB23_z0122 a s
 
 end StepD

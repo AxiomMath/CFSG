@@ -6,6 +6,8 @@ public import CFSG.Monster.B.GSide.HSylowBetaF4
 public import CFSG.LieType.Simplicity.TitsSimple
 public import CFSG.Adapters.TauCetiExceptional.BridgeTransport
 public import CFSG.RankThree.PartTwo.Sec21.FF81F4GraphBase
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -40,11 +42,6 @@ theorem clause_center (e : ↥Y ≃* F42C) : ∀ z ∈ Y, (∀ y ∈ Y, z * y = 
     exact hc _ (e.symm w).2
   have : (⟨z, hz⟩ : ↥Y) = 1 := e.injective (h1.trans (map_one e).symm)
   exact congrArg Subtype.val this
-
-theorem aut_mul_conj {G : Type*} [Group G] (φ : MulAut G) (c : G) :
-    φ * MulAut.conj c = MulAut.conj (φ c) * φ := by
-  ext x
-  simp [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
 
 theorem indAut_congr' (e : ↥Y ≃* F42C) {a b : X} (h : a = b) (ha : a ∈ Nor Y) (hb : b ∈ Nor Y) :
     indAut e ha = indAut e hb := by
@@ -100,14 +97,14 @@ theorem card_F42C : Nat.card F42C = 2 ^ 24 * 197358525 :=
   CFSG.Monster.B.GSide.natCard_adjointGroup_F4_zmod_two
 
 theorem factorization_two_card : (2 ^ 24 * 197358525 : ℕ).factorization 2 = 24 := by
-  rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
 theorem factorization_three_card : (2 ^ 24 * 197358525 : ℕ).factorization 3 = 6 := by
   have h : (2 ^ 24 * 197358525 : ℕ) = 2 ^ 24 * 3 ^ 6 * (5 ^ 2 * 7 ^ 2 * 13 * 17) := by norm_num
   rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Nat.factorization_mul (by norm_num)
-    (by norm_num), Finsupp.add_apply, Finsupp.add_apply,
+    (by norm_num), add_apply, add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Nat.Prime.factorization_pow Nat.prime_three,
     Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (p := 3) (n := 5 ^ 2 * 7 ^ 2 * 13 * 17) (by norm_num)]

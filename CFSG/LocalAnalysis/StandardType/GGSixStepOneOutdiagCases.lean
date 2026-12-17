@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixStepOneOutdiagInputs
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneCompKd
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneCompCentre
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveInputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -34,10 +35,10 @@ theorem GGSixCtxV2.zpowers_eq_of_mem (h : GGSixCtxV2 p B Bs x L D J Δ t n f ψ)
 theorem GGSixCtxV2.ggKd_eq_of_mem_zpowers (h : GGSixCtxV2 p B Bs x L D J Δ t n f ψ) {d : G}
     (hdx : d ∈ Subgroup.zpowers x) (hd1 : d ≠ 1) : ggKd p B x L D J d = L := by
   have hC : Subgroup.centralizer ({d} : Set G) = Subgroup.centralizer ({x} : Set G) := by
-    rw [← ggCentralizer_zpowers_eq, ← ggCentralizer_zpowers_eq, h.zpowers_eq_of_mem hdx hd1]
+    rw [← centralizer_zpowers', ← centralizer_zpowers', h.zpowers_eq_of_mem hdx hd1]
   have hL : IsComponentOf L (ggG0 p B x L D J ⊓ Subgroup.centralizer {d}) := by
     rw [hC]
-    exact CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le h.sstar.2.2.2.1
+    exact IsComponentOf.of_le_of_le h.sstar.2.2.2.1
       (le_inf le_sup_left h.sstar.2.2.2.1.1) inf_le_right
   exact ggKd_eq_of_le_component hL h.j_comp.2.2 (h.j_le_inf.trans inf_le_left)
 
@@ -50,7 +51,7 @@ theorem GGSixCtxV2.ggKd_eq_of_le_centralizer (h : GGSixCtxV2 p B Bs x L D J Δ t
   have hDd : Subgroup.centralizer (D : Set G) ≤ Subgroup.centralizer {d} :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hd)
   have hK : IsComponentOf (ggKd p B x L D J d) (Subgroup.centralizer (D : Set G)) :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le h65 hKD hDd
+    IsComponentOf.of_le_of_le h65 hKD hDd
   rcases CFSG.LocalAnalysis.ComponentInitial.isComponentOf_eq_or_commute
     h.j_isComponentOf_centralizer hK with hJK | hc
   · exact hJK.symm
@@ -115,7 +116,7 @@ theorem ggSixInnerOnKdInput_of_nbr (hN : GGInndiagNormalInput) (hc₀ : GGFieldN
       rw [← hXD, Subgroup.commutator_le]
       intro a ha δ hδ
       rw [commutatorElement_def]
-      exact mul_mem (ggConj_mem_centralizer_of_mem_normalizer (hXN ha) (hDK hδ))
+      exact mul_mem (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hXN ha) (hDK hδ))
         (inv_mem (hDK hδ))
     · exact le_sup_centralizer_of_innerDiagOn hO hN
         (hAll.2 d _ (hnb G p B Bs x L D J t n f ψ hctx h65 d hd hdx hDK)) hctx.d_le_bstar hXN hXD

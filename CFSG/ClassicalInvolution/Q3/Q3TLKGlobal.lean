@@ -12,6 +12,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3TIYDefs
 public import CFSG.ClassicalInvolution.Q3.Q3TY6
 public import CFSG.ClassicalInvolution.RouteD.TWZLinkAux
 public import CFSG.ClassicalInvolution.RouteD.TWZPair
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -195,7 +196,7 @@ theorem false_of_layer_le_centralizer_tz3 (h3 : OddThreeFreeInput) (hR : RouteD3
   have hKΩ : K ∈ conjClass3 K := ⟨1, conjSub_one K⟩
   have hz2 : z * z = 1 := hR.cls.isCentralInvolution.sq
   have hKz : K ∈ centralizingMembers (conjClass3 K) {z} :=
-    ⟨hKΩ, CFSG.ClassicalInvolution.isSubnormal_le hR.cls.subnormal⟩
+    ⟨hKΩ, Open.IsSubnormal.le hR.cls.subnormal⟩
   have hKiso : ∀ N ∈ centralizingMembers (conjClass3 K) {z}, N ≠ K → Commutes K N :=
     fun N hN hNK => hT.comm_K N hN hNK
   have hTiso : ∀ N ∈ centralizingMembers (conjClass3 K) {z}, N ≠ T → Commutes T N :=
@@ -238,7 +239,7 @@ theorem false_of_layer_le_centralizer3 (h3 : OddThreeFreeInput)
       N ≤ Subgroup.centralizer ({z} : Set G)) : False := by
   classical
   obtain ⟨c⟩ := TwinLoc3.of_setup (twinRowFacts3_of_row hrow) h3 hR hshape
-  have hcen : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   have hKΩ : K ∈ conjClass3 K := ⟨1, conjSub_one K⟩
   have hKT' : Commutes K T := hT.comm_K T hT.mem hT.ne
   have hKex := c.hex K hKΩ
@@ -247,10 +248,10 @@ theorem false_of_layer_le_centralizer3 (h3 : OddThreeFreeInput)
   have hz1 : z ≠ 1 := hR.cls.ne_one
   have hu2 : e.u * e.u = 1 := e.u_mul_self hKT' hz2
   have hzu : z * e.u = e.u * z :=
-    (e.u_comm_z (CFSG.ClassicalInvolution.isSubnormal_le hR.cls.subnormal)
-      (CFSG.ClassicalInvolution.isSubnormal_le clsT.subnormal)).symm
+    (e.u_comm_z (Open.IsSubnormal.le hR.cls.subnormal)
+      (Open.IsSubnormal.le clsT.subnormal)).symm
   have hKz : K ∈ centralizingMembers (conjClass3 K) {z} :=
-    ⟨hKΩ, CFSG.ClassicalInvolution.isSubnormal_le hR.cls.subnormal⟩
+    ⟨hKΩ, Open.IsSubnormal.le hR.cls.subnormal⟩
   have hKiso : ∀ N ∈ centralizingMembers (conjClass3 K) {z}, N ≠ K → Commutes K N :=
     fun N hN hNK => hT.comm_K N hN hNK
   have hTiso : ∀ N ∈ centralizingMembers (conjClass3 K) {z}, N ≠ T → Commutes T N :=

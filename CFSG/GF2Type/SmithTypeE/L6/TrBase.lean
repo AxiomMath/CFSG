@@ -5,6 +5,7 @@ public import CFSG.GF2Type.SmithTypeE.LMod.AutPlanes
 public import CFSG.GF2Type.SmithTypeE.LMod.AutNorm
 public import CFSG.GF2Type.SmithTypeE.LMod.RhoFaith
 public import CFSG.GF2Type.SmithTypeE.LMod.UaBasic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -40,10 +41,6 @@ structure InvHyp
 @[expose] def InvolutionFacts :
     Prop :=
   ∀ (A : V ≃ₗ[ZMod 2] V) (π : Equiv.Perm (Fin 1953)), InvHyp A π → InvConcl A π
-
-theorem perm_apply_inv_self {α : Type*} (g : Equiv.Perm α) (x : α) : g (g⁻¹ x) = x := by simp
-
-theorem perm_inv_apply_self {α : Type*} (g : Equiv.Perm α) (x : α) : g⁻¹ (g x) = x := by simp
 
 
 theorem wtV_ne_zero {i : ℕ} (hi : i < 1395) : wtV i ≠ 0 := by
@@ -90,8 +87,6 @@ theorem image_wPlane_normAut
     rw [perm_apply_inv_self]
     exact hq
 
-theorem linv_apply (A : V ≃ₗ[ZMod 2] V) (v : V) : A⁻¹ v = A.symm v := rfl
-
 variable {A : V ≃ₗ[ZMod 2] V} {π : Equiv.Perm (Fin 1953)}
 
 theorem InvHyp.wtV_eq
@@ -126,7 +121,7 @@ theorem InvHyp.ne_one
   apply h.ne
   apply LinearEquiv.toLinearMap_injective
   refine ext_wtV fun i => ?_
-  rw [LinearEquiv.coe_coe, h.wtV_eq i.2 i.2 (by simp)]
+  rw [LinearEquiv.coe_toLinearMap, h.wtV_eq i.2 i.2 (by simp)]
   rfl
 
 theorem InvHyp.exists_fixed_plane
@@ -187,11 +182,11 @@ theorem invConcl_of_conj (g : T6)
     intro u v
     have e : polar (q.comp ((rhoMod g)⁻¹ : V ≃ₗ[ZMod 2] V).toLinearMap) u v =
         polar q ((rhoMod g)⁻¹ u) ((rhoMod g)⁻¹ v) := by
-      simp only [polar, comp_apply, LinearEquiv.coe_coe, map_add]
+      simp only [polar, comp_apply, LinearEquiv.coe_toLinearMap, map_add]
     rw [e, hpol, ← map_inv, fModel_rhoMod]
   have hwt' : ∀ i < 1395, q.comp ((rhoMod g)⁻¹ : V ≃ₗ[ZMod 2] V).toLinearMap (wtV i) = 0 := by
     intro i hi
-    rw [comp_apply, LinearEquiv.coe_coe, ← map_inv]
+    rw [comp_apply, LinearEquiv.coe_toLinearMap, ← map_inv]
     have := rhoMod_wtV g⁻¹ ⟨i, hi⟩
     rw [this]
     exact hwt _ (g⁻¹ • (⟨i, hi⟩ : Fin 1395)).2
@@ -200,7 +195,7 @@ theorem invConcl_of_conj (g : T6)
     intro v hv
     rw [commSpace_eq_map_of_intertwine (rhoMod g) hint] at hv
     obtain ⟨w, hw, rfl⟩ := hv
-    rw [comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe, linv_apply,
+    rw [comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, linv_apply,
       LinearEquiv.symm_apply_apply]
     exact hsing w hw
   rcases hts _ hpol' hwt' hsing' with ⟨i, hi, hU⟩ | ⟨hl8, hF⟩

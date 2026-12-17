@@ -135,7 +135,7 @@ theorem s16c4_card_le_sixteen {E : Subgroup (MulAut (Vtil V₀ V hV))}
         (n := 1) le_rfl hF
       rw [F.card_suSub hle0] at h
       simpa using h
-    have hE0pg : IsPGroup 2 ↥E₀ := E3.isPGroup_of_isElemAbelian2 hE0
+    have hE0pg : IsPGroup 2 ↥E₀ := IsElemAbelian2.isPGroup hE0
     have hE0card : Nat.card E₀ = 2 ^ rk E₀ := card_eq_two_pow_of_isPGroup hE0pg
     by_cases hk : rk E₀ ≤ 3
     · have hE03 : Nat.card E₀ ≤ 2 ^ 3 := by

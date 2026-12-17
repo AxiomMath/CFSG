@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.NaturalModule
 public import CFSG.RankThree.PartTwo.NotationBlocks
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,7 +19,7 @@ theorem constSub_eq (d : ℕ) : constSub d = AddSubgroup.zmultiples (allOnes d) 
   · intro hf
     rcases Nat.eq_zero_or_pos d with rfl | hd
     · exact ⟨0, funext fun i => i.elim0⟩
-    · rcases zmod_two_cases (f ⟨0, hd⟩) with h | h
+    · rcases zmod2_cases (f ⟨0, hd⟩) with h | h
       · refine ⟨0, funext fun i => ?_⟩
         rw [zero_smul]
         exact ((hf i ⟨0, hd⟩).trans h).symm

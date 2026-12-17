@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.FieldBonus.Classify
 public import CFSG.HardMathSupport.Timmesfeld.FieldBonus.PSUFour
 public import CFSG.HardMathSupport.Timmesfeld.FieldBonus.OmegaRank
+import CFSG.Shared.Models.Blueprint
 
 public section
 

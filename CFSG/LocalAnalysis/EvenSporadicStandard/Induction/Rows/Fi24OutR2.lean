@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi24OutR1
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi24OutFacts
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -57,11 +61,11 @@ theorem fi24OutR_std_of (hM : AutModel N (⊤ : Subgroup G)) {t : G} (ht : t * t
       fi24OutR_conjNormal_injective hM (by rw [map_mul, map_mul, hα])
     by_cases hr : r ∈ N
     · exact ⟨⟨r, hr⟩, (fi24OutR_mem_fixSubgroup_iff t _).2 hrt,
-        Or.inl (fi24OutR_conjNormal_coe ⟨r, hr⟩)⟩
+        Or.inl (conjNormal_coe ⟨r, hr⟩)⟩
     · refine ⟨⟨r * t, hidx r hr⟩, (fi24OutR_mem_fixSubgroup_iff t _).2 ?_, Or.inr ?_⟩
       · show r * t * t = t * (r * t)
         rw [← mul_assoc, ← hrt]
-      · rw [← fi24OutR_conjNormal_coe, ← map_mul]
+      · rw [← conjNormal_coe, ← map_mul]
         congr 1
         show r = t * (r * t)
         calc r = r * (t * t) := by rw [ht, mul_one]
@@ -71,7 +75,7 @@ theorem fi24OutR_std_of (hM : AutModel N (⊤ : Subgroup G)) {t : G} (ht : t * t
   · rw [fi24OutR_fixSubgroup_eq_subgroupOf]
     exact hco
   · exact AllInner.of_mulEquiv (fi24OutR_fixEquiv t).symm hinner
-  · exact fi24out_center_eq_bot_of_equiv (fi24OutR_fixEquiv t).symm hZ
+  · exact kdSporC_center_eq_bot_of_equiv (fi24OutR_fixEquiv t).symm hZ
   · rw [Nat.card_congr (fi24OutR_fixEquiv t).toEquiv]
     exact hcard
 
@@ -147,7 +151,7 @@ theorem fi24OutR_class_of [Finite G] (hM : AutModel N (⊤ : Subgroup G)) {t : G
     Fi24OutFacts N ν ∧ B = fixSubgroup ν := by
   obtain ⟨τ, rfl⟩ := fi24OutR_conjNormal_surjective hM ν
   have hττ : τ * τ = 1 := fi24OutR_conjNormal_injective hM (by rw [map_mul, hν, map_one])
-  have hτN : τ ∉ N := fun h => hnot ⟨⟨τ, h⟩, fi24OutR_conjNormal_coe ⟨τ, h⟩⟩
+  have hτN : τ ∉ N := fun h => hnot ⟨⟨τ, h⟩, conjNormal_coe ⟨τ, h⟩⟩
   rcases hcases τ hττ hτN with ⟨n, hn, hτ⟩ | ⟨n₁, n₂, x₃, hne, hc, hperm⟩
   · have e : (MulAut.conjNormal τ : MulAut N) =
         MulAut.conj (⟨n, hn⟩ : N) * MulAut.conjNormal t * (MulAut.conj (⟨n, hn⟩ : N))⁻¹ := by
@@ -187,7 +191,7 @@ theorem fi24OutR_class_transport {Y P : Type} [Group Y] [Group P] (e : Y ≃* P)
   have hnot' : ¬ ∃ g : P, MulAut.congr e ν = MulAut.conj g := by
     rintro ⟨g, hg⟩
     refine hnot ⟨e.symm g, (MulAut.congr e).injective ?_⟩
-    rw [hg, fi24out_congr_conj, e.apply_symm_apply]
+    rw [hg, congr_conj', e.apply_symm_apply]
   have hB' : B.map e.toMonoidHom ≤ fixSubgroup (MulAut.congr e ν) := by
     rw [fi24out_fixSubgroup_congr]
     exact Subgroup.map_mono hB

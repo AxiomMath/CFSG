@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Thm11Lift
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,25 +14,25 @@ theorem IsAhatIntr.subgroupOf {X : Type} [Group X] [Finite X] {t : X} {L : Subgr
     IsAhatIntr ↥H ⟨t, htH⟩ (L.subgroupOf H) := by
   obtain ⟨hLC, htL, hpc, n, hn, hcov⟩ := h
   refine ⟨?_, htL, ?_, n, hn, ?_⟩
-  · rw [centralizer_singleton_subgroup htH]
+  · rw [StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf htH]
     exact Subgroup.subgroupOf_mono H hLC
-  · rw [centralizer_singleton_subgroup htH]
+  · rw [StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf htH]
     exact (isPComponent_subgroupOf_subgroupOf_iff hLC hLH).2
       (isPComponent_subgroupOf_mono (le_inf hLC hLH) inf_le_left hpc)
-  · obtain ⟨q⟩ := nonempty_quotPPrimeCore_equiv (Subgroup.subgroupOfEquivOfLe hLH)
-    exact GH74.GLS.Stage12.McLRec.isDoubleCoverOfAlt_congr q.symm hcov
+  · obtain ⟨q⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr (Subgroup.subgroupOfEquivOfLe hLH)
+    exact IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv q.symm hcov
 
 theorem IsMLIntr.subgroupOf {X : Type} [Group X] [Finite X] {t : X} {M : Subgroup X}
     (h : IsMLIntr X t M) {H : Subgroup X} (htH : t ∈ H) (hMH : M ≤ H) :
     IsMLIntr ↥H ⟨t, htH⟩ (M.subgroupOf H) := by
   obtain ⟨hMC, hpc, htype, hcov⟩ := h
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [centralizer_singleton_subgroup htH]
+  · rw [StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf htH]
     exact Subgroup.subgroupOf_mono H hMC
-  · rw [centralizer_singleton_subgroup htH]
+  · rw [StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf htH]
     exact (isPComponent_subgroupOf_subgroupOf_iff hMC hMH).2
       (isPComponent_subgroupOf_mono (le_inf hMC hMH) inf_le_left hpc)
-  · obtain ⟨q⟩ := nonempty_quotPPrimeCore_equiv (Subgroup.subgroupOfEquivOfLe hMH)
+  · obtain ⟨q⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr (Subgroup.subgroupOfEquivOfLe hMH)
     rcases htype with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
     · exact Or.inl ⟨q.trans e⟩
     · exact Or.inr ⟨q.trans e⟩
@@ -41,7 +42,7 @@ theorem IsMLIntr.subgroupOf {X : Type} [Group X] [Finite X] {t : X} {M : Subgrou
     have hs2 : orderOf (s' : X) = 2 := by rw [Subgroup.orderOf_coe]; exact hs'2
     obtain ⟨J, ⟨hJC, hsJ, hJpc, n, hn, hdc⟩, hJcov⟩ := hcov (s' : X) hsM hs2
     have hcen : centralizer ({s'} : Set ↥H) = (centralizer ({(s' : X)} : Set X)).subgroupOf H :=
-      centralizer_singleton_subgroup s'.2
+      StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf s'.2
     obtain ⟨J', hJ'CH, hJ'pc, hJ'cov, hJ'two, ⟨q⟩⟩ := exists_isPComponent_inf_of_covered
       (C := cen (s' : X)) (H := H) (O := oddCoreOf (cen (s' : X))) (E := M ⊓ cen (s' : X))
       (J := J) (oddCoreOf_le _) (le_normalizer_oddCoreOf _) (odd_card_oddCoreOf _) inf_le_right
@@ -58,8 +59,8 @@ theorem IsMLIntr.subgroupOf {X : Type} [Group X] [Finite X] {t : X} {M : Subgrou
       exact Subgroup.subgroupOf_mono H hJ'C
     · rw [hcen]
       exact (isPComponent_subgroupOf_subgroupOf_iff hJ'C hJ'H).2 hJ'pc
-    · obtain ⟨q₀⟩ := nonempty_quotPPrimeCore_equiv (Subgroup.subgroupOfEquivOfLe hJ'H)
-      exact GH74.GLS.Stage12.McLRec.isDoubleCoverOfAlt_congr (q₀.trans q).symm hdc
+    · obtain ⟨q₀⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr (Subgroup.subgroupOfEquivOfLe hJ'H)
+      exact IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv (q₀.trans q).symm hdc
     · have h1 : J'.subgroupOf H ≤
           (M ⊓ cen (s' : X) ⊔ oddCoreOf (cen (s' : X)) ⊓ H).subgroupOf H :=
         Subgroup.subgroupOf_mono H hJ'cov

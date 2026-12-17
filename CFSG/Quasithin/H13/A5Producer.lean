@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.Quasithin.Background.A4Reduced
 public import CFSG.Quasithin.H13.A5Inputs
 public import CFSG.Quasithin.H13.A5Setting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -36,7 +37,7 @@ theorem card_Dsub : Nat.card Dsub = 8 := by
     have h : Nat.factorial 5 = 2 ^ 3 * 15 := by decide
     rw [h, Nat.factorization_mul (by norm_num) (by norm_num),
       Nat.Prime.factorization_pow Nat.prime_two]
-    simp only [Finsupp.add_apply, Finsupp.single_eq_same]
+    simp only [add_apply, Finsupp.single_eq_same]
     rw [Nat.factorization_eq_zero_of_not_dvd (by norm_num)]; rfl)
 
 theorem InK4_of_D_alt : ∀ σ : Equiv.Perm (Fin 5), InD σ → σ.sign = 1 → InK4 σ := by
@@ -295,10 +296,6 @@ theorem exists_frame (R : RawData5 L (Subgroup.centralizer (V : Set G)) V)
 
 end FrameExist
 
-theorem conjAct_val {G : Type} [Group G] (V : Subgroup G) (g : ↥(Subgroup.normalizer (V : Set G)))
-    (x : ↥V) : ((conjAct V g x : ↥V) : G) = g * x * (g : G)⁻¹ :=
-  CFSG.Quasithin.AutOn.coe_conjAct_apply V g x
-
 section Reduced
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
@@ -312,7 +309,7 @@ theorem Frame.rho_eq_one_of_mem (F : Frame T L V) (g : ↥(Subgroup.normalizer (
   rw [← F.equiv, map_one, MulAut.one_apply]
   congr 1
   apply Subtype.ext
-  rw [conjAct_val]
+  rw [M22F.conjAct_apply_m22f]
   have := Subgroup.mem_centralizer_iff.mp hg v v.2
   calc (g : G) * v * (g : G)⁻¹ = v * g * (g : G)⁻¹ := by rw [this]
     _ = v := by group
@@ -325,7 +322,7 @@ theorem Frame.mem_centralizer_of_rho (F : Frame T L V) (g : ↥(Subgroup.normali
   have h := F.equiv g ⟨v, hv⟩
   rw [hg, map_one, MulAut.one_apply] at h
   have := congrArg Subtype.val (F.ψ.injective h)
-  rw [conjAct_val] at this
+  rw [M22F.conjAct_apply_m22f] at this
   calc v * g = g * v * (g : G)⁻¹ * g := by rw [this]
     _ = g * v := by group
 
@@ -384,18 +381,6 @@ section Exist
 
 variable {G : Type} [Group G] [Finite G] {T L : Subgroup G}
 
-omit [Finite G] in
-theorem pow_mem_mul_of_normalizes {L : Subgroup G} {l t : G} (hl : l ∈ L)
-    (ht : t ∈ Subgroup.normalizer (L : Set G)) (n : ℕ) : ∃ l' ∈ L, (l * t) ^ n = l' * t ^ n := by
-  induction n with
-  | zero => exact ⟨1, L.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨l', hl', he⟩ := ih
-    refine ⟨l' * (t ^ n * l * (t ^ n)⁻¹), L.mul_mem hl' ?_, ?_⟩
-    · exact (Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ ht n) l).mp hl
-    · rw [pow_succ, he]
-      group
-
 theorem exists_setting (h132two : Stmt13_3_2_two) (h132fsu : Stmt13_3_2_three_fsu)
     (h132A5 : Stmt13_3_2_three_A5) (h : QTH13 G T L)
     (hA5 : quasithinO2QuotientIso L (alternatingGroup (Fin 5))) :
@@ -423,7 +408,7 @@ theorem exists_setting (h132two : Stmt13_3_2_two) (h132fsu : Stmt13_3_2_three_fs
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := R.hnorm
   have hLTV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le hLV hTV
   have hNL : Subgroup.normalizer (V : Set G) ≤ Subgroup.normalizer (L : Set G) := by
-    obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨V, hVne, hV2, rfl⟩ : IsTwoLocal (Subgroup.normalizer (V : Set G)))
     have := uniqueM.2 M' ⟨hM', hLTV.trans hM'le⟩
     exact this ▸ hM'le
@@ -479,7 +464,7 @@ theorem exists_setting (h132two : Stmt13_3_2_two) (h132fsu : Stmt13_3_2_three_fs
     obtain ⟨l, hl, t, ht, rfl⟩ := hx
     obtain ⟨a, ha⟩ := h.sylow.1 ⟨t, ht⟩
     have hta : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-    obtain ⟨l', hl', he⟩ := pow_mem_mul_of_normalizes hl (hTN ht) (2 ^ a)
+    obtain ⟨l', hl', he⟩ := exists_pow_eq_mul hl (hTN ht) (2 ^ a)
     rw [hta, mul_one] at he
     have hC : (l * t) ^ 2 ^ a ∈ Subgroup.centralizer (V : Set G) :=
       Subgroup.pow_mem _ hxC _

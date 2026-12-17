@@ -21,10 +21,10 @@ private theorem sylow_cards
   have h2 : (2^a : ℕ) ≠ 0 := pow_ne_zero _ (by norm_num)
   have h3 : (3^b : ℕ) ≠ 0 := pow_ne_zero _ (by norm_num)
   constructor
-  · rw [S.card_eq_multiplicity,hH,Nat.factorization_mul h2 h3,Finsupp.add_apply]
+  · rw [S.card_eq_multiplicity,hH,Nat.factorization_mul h2 h3,add_apply]
     norm_num [Nat.factorization_pow,Nat.prime_two.factorization,
       (show Nat.Prime 3 by decide).factorization]
-  · rw [T.card_eq_multiplicity,hH,Nat.factorization_mul h2 h3,Finsupp.add_apply]
+  · rw [T.card_eq_multiplicity,hH,Nat.factorization_mul h2 h3,add_apply]
     norm_num [Nat.factorization_pow,Nat.prime_two.factorization,
       (show Nat.Prime 3 by decide).factorization]
 

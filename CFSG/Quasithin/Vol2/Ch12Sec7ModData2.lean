@@ -131,3 +131,12 @@ end B6
 end CFSG.Quasithin.H13.S127.Mod
 
 end
+
+namespace CFSG.KS.S1277Q
+open CFSG.Quasithin.H13.S127.Mod
+
+public theorem id_app (v : ℕ) (hv : v < 64) : B6.id.app v = v := by
+  revert v
+  decide
+
+end CFSG.KS.S1277Q

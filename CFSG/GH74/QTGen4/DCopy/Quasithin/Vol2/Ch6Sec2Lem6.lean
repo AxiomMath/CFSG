@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem6
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec2Lem6A
+import CFSG.Shared.Quasithin.Background.F7Basic
 
 public section
 
@@ -25,14 +26,14 @@ theorem conjSub_eq_of_hyperplane_ch626_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_
     have := conjSub_mono y⁻¹ hFY
     rwa [conjSub_conjSub_inv] at this
   have hF'2 : (conjSub y⁻¹ F).relIndex V = 2 := by
-    have := relIndex_conjSub_ch62 y⁻¹ F (conjSub y V)
+    have := S152Fin.relIndex_conjSub y⁻¹ F (conjSub y V)
     rw [conjSub_conjSub_inv] at this
     rw [this, hF2]
   have hF'k : conjSub y⁻¹ F ≤ conjSubgroup V (y⁻¹ * k)⁻¹ := by
-    rw [conjSubgroup_eq_conjSub_ch62, inv_inv, conjSub_mul]
+    rw [S126L26.conjSubgroup_eq, inv_inv, conjSub_mul]
     exact conjSub_mono _ hFk
   have h1 := h.lemma_6_2_5_six_F4 h331 h432 h615 h6110 hE612 hF'V hF'2 hF'k
-  rw [conjSubgroup_eq_conjSub_ch62, inv_inv] at h1
+  rw [S126L26.conjSubgroup_eq, inv_inv] at h1
   calc conjSub k V = conjSub y (conjSub (y⁻¹ * k) V) := by
         rw [← conjSub_mul, mul_inv_cancel_left]
     _ = conjSub y V := by rw [h1]
@@ -42,7 +43,7 @@ theorem exists_ne_one_inf_pair626_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4)
     (hA : (conjSub y V ⊓ Subgroup.normalizer (conjSub x V : Set G)).relIndex (conjSub y V) = 2)
     (hU : (conjSub x V ⊓ Subgroup.normalizer (conjSub y V : Set G)).relIndex (conjSub x V) = 2) :
     ∃ c ∈ conjSub x V ⊓ conjSub y V, c ≠ 1 := by
-  obtain ⟨a, ha, haC⟩ := IsConcreteLE.not_le_iff_exists.mp
+  obtain ⟨a, ha, haC⟩ := not_le_iff_exists_mem_notMem.mp
     (h.not_le_centralizer_pair626_F4 h331 h432 h615 h6110 hE612 hA hU)
   by_contra hcon
   push Not at hcon
@@ -71,11 +72,11 @@ theorem relIndex_two_or_four_pair626_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_
   set Y := conjSub y V with hY
   set A := Y ⊓ Subgroup.normalizer (X : Set G) with hAdef
   have hX2 : IsElemAbelian 2 X := h.isElemAbelian_conjSub_V x
-  have hY2 : IsPGroup 2 Y := B2F.isPGroup_of_isElemAbelian (h.isElemAbelian_conjSub_V y)
+  have hY2 : IsPGroup 2 Y := G92.isPGroup_two_of_elem (h.isElemAbelian_conjSub_V y)
   have hAc : Nat.card A = 8 := h.card_A_pair626 hA
   obtain ⟨c, hc, hc1⟩ := h.exists_ne_one_inf_pair626_F4 h331 h432 h615 h6110 hE612 hA hU
   have hcA : c ∈ Subgroup.centralizer (X : Set G) ⊓ A :=
-    ⟨Subgroup.mem_centralizer_iff.mpr fun z hz => B2F.isElemAbelian_comm hX2 hz hc.1,
+    ⟨Subgroup.mem_centralizer_iff.mpr fun z hz => LocalAnalysis.RankThreeTheoremC.parity_comm hX2 hz hc.1,
       hc.2, Subgroup.le_normalizer hc.1⟩
   have h2 : 2 ≤ Nat.card ↥(Subgroup.centralizer (X : Set G) ⊓ A) := by
     have hne : Subgroup.centralizer (X : Set G) ⊓ A ≠ ⊥ := by
@@ -134,10 +135,10 @@ theorem pair626_of_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h615 : Stmt6_
     rw [hU4, h.card_A_pair626 hU] at h1
     omega
   have hBA : X ⊓ Y ≤ Subgroup.centralizer (X : Set G) ⊓ (Y ⊓ Subgroup.normalizer (X : Set G)) :=
-    fun b hb => ⟨Subgroup.mem_centralizer_iff.mpr fun z hz => B2F.isElemAbelian_comm hXel hz hb.1,
+    fun b hb => ⟨Subgroup.mem_centralizer_iff.mpr fun z hz => LocalAnalysis.RankThreeTheoremC.parity_comm hXel hz hb.1,
       hb.2, Subgroup.le_normalizer hb.1⟩
   have hBU : X ⊓ Y ≤ Subgroup.centralizer (Y : Set G) ⊓ (X ⊓ Subgroup.normalizer (Y : Set G)) :=
-    fun b hb => ⟨Subgroup.mem_centralizer_iff.mpr fun z hz => B2F.isElemAbelian_comm hYel hz hb.2,
+    fun b hb => ⟨Subgroup.mem_centralizer_iff.mpr fun z hz => LocalAnalysis.RankThreeTheoremC.parity_comm hYel hz hb.2,
       hb.1, Subgroup.le_normalizer hb.2⟩
   obtain ⟨c, hc, hc1⟩ := h.exists_ne_one_inf_pair626_F4 h331 h432 h615 h6110 hE612 hA hU
   have hB2 : 2 ≤ Nat.card ↥(X ⊓ Y) := by
@@ -184,7 +185,7 @@ theorem stmt6_2_6_of_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h615 : Stmt
   dsimp only
   intro hA hU
   have e1 : conjSub 1 V = V := conjSub_one V
-  have e2 : conjSub g⁻¹ V = conjSubgroup V g := (conjSubgroup_eq_conjSub_ch62 V g).symm
+  have e2 : conjSub g⁻¹ V = conjSubgroup V g := (S126L26.conjSubgroup_eq V g).symm
   have hA' : (conjSub g⁻¹ V ⊓ Subgroup.normalizer (conjSub 1 V : Set G)).relIndex
       (conjSub g⁻¹ V) = 2 := by rw [e1, e2]; exact hA
   have hU' : (conjSub 1 V ⊓ Subgroup.normalizer (conjSub g⁻¹ V : Set G)).relIndex
@@ -217,7 +218,7 @@ theorem stmt6_2_6_of_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h615 : Stmt
       hVgC.trans (Subgroup.le_normalizer.trans (normalizer_le_normalizer_pCoreOf 2 _))
     have hP := IsPGroup.to_sup_of_normal_left'
       (pCoreOf_isPGroup 2 (Subgroup.centralizer (U₀ : Set G)))
-      (B2F.isPGroup_of_isElemAbelian hVg2) hVgN
+      (G92.isPGroup_two_of_elem hVg2) hVgN
     exact hP.to_le (sup_le_sup_right hVO _)
   · right
     have hp := h.pair626_of_F4 h331 h432 h615 h6110 hE612 hA' hU' h4
@@ -230,7 +231,7 @@ theorem stmt6_2_6_of_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h615 : Stmt
         sup_le (inf_le_left.trans le_sup_left) (inf_le_left.trans le_sup_right),
         hp.sup_le_normalizer_Q, hp.isExtraspecialPlus, φ, hφ, hker⟩,
       hp.commutator_eq, hp.cardB, hp.pCoreOf_le_oTwoUpper⟩
-    have huv : u * v = v * u := B2F.isElemAbelian_comm hVg2 hu.1 hv.1
+    have huv : u * v = v * u := LocalAnalysis.RankThreeTheoremC.parity_comm hVg2 hu.1 hv.1
     have hu2 : u ^ 2 = 1 := hVg2.2 u hu.1
     refine ⟨?_, ?_⟩
     · have e : u * v * u⁻¹ * v⁻¹ = 1 := by rw [huv]; group

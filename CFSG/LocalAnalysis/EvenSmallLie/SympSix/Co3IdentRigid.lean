@@ -3,7 +3,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Co3IdentRigidBase
 
-public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Co3IdentRigidCheck
+import Certificates.Kernel.LocalComp.E3Facts
 
 public section
 
@@ -22,7 +22,7 @@ theorem e3_spec :
       testsOK #[hList[classData.1[k]!]!, hList[j₂]!] wsE2 = true → ∀ j₃ < 4608,
       testsOK #[hList[classData.1[k]!]!, hList[j₂]!, hList[j₃]!] wsE3 = true →
       leafOK #[hList[classData.1[k]!]!, hList[j₂]!, hList[j₃]!] = true) := by
-  have h := e3_check
+  have h := CertificateChecks.KernelLC.Co3Id.facts3096
   unfold e3Check at h
   simp only [Bool.and_eq_true, allLt_iff, Bool.or_eq_true, Bool.not_eq_true',
     decide_eq_true_eq] at h

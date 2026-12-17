@@ -45,20 +45,6 @@ private theorem isIrreducible_of_forall_invariant {G k M : Type*} [Monoid G] [Fi
   · exact Or.inl (Subrepresentation.toSubmodule_injective h1)
   · exact Or.inr (Subrepresentation.toSubmodule_injective h1)
 
-private theorem forall_mem_toUnits_iff {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
-    (A₀ : Subgroup (W ≃ₗ[ZMod 2] W)) (w : W) :
-    (∀ a ∈ toUnits A₀, a.val w = w) ↔ ∀ b ∈ A₀, b w = w := by
-  constructor
-  · intro h b hb
-    have hmem : (unitsEquiv (ZMod 2) W).symm b ∈ toUnits A₀ := by
-      show unitsEquiv (ZMod 2) W ((unitsEquiv (ZMod 2) W).symm b) ∈ A₀
-      rw [MulEquiv.apply_symm_apply]
-      exact hb
-    have := h _ hmem
-    rwa [← unitsEquiv_apply, MulEquiv.apply_symm_apply] at this
-  · intro h a ha
-    exact h _ ha
-
 private theorem isIrreducible_repOfSubgroup_toUnits {W : Type*} [AddCommGroup W]
     [Module (ZMod 2) W] {B : Subgroup (W ≃ₗ[ZMod 2] W)} (hnt : Nontrivial W)
     (hinv : ∀ U : Submodule (ZMod 2) W, (∀ x ∈ B, ∀ u ∈ U, x u ∈ U) → U = ⊥ ∨ U = ⊤) :
@@ -85,7 +71,7 @@ private theorem natCard_toUnits_mul_fix {W : Type*} [AddCommGroup W] [Module (ZM
   unfold CFSG.QuasithinUnique.Setup.Offender.weight
   rw [natCard_toUnits]
   congr 1
-  exact Nat.card_congr (Equiv.subtypeEquivRight fun w => forall_mem_toUnits_iff B w)
+  exact Nat.card_congr (Equiv.subtypeEquivRight fun w => Setup.Lift.forall_toUnits_iff B w)
 
 private theorem weight_le_of_le_minimal {A : Subgroup (V ≃ₗ[ZMod 2] V)}
     (hoff : Nat.card V ≤ weight (MonoidHom.id (V ≃ₗ[ZMod 2] V)) A)
@@ -108,7 +94,7 @@ private theorem isSimpleGroup_of_mulEquiv_sl2 {H : Type*} [Group H] {n : ℕ} (h
     rw [Nat.card_eq_fintype_card, hF]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  have := CFSG.LocalAnalysis.RankThreeUC.S15.K421SpSLProof.isSimpleGroup_sl2_charTwo h4
+  have := isSimpleGroup_SL_two_of_charTwo h4
   exact MulEquiv.isSimpleGroup e
 
 section Coords
@@ -360,7 +346,7 @@ private theorem gl_sl2_alternatives [Finite V] {G L A : Subgroup (V ≃ₗ[ZMod 
   have hRinj := actOn_L_injective hsec.A_norm hI hsec.Lbar_ne
   have : Fintype (ℙ F (Fin 2 → F)) := Fintype.ofFinite _
   have : CFSG.IsElementaryAbelian 2 ↥(toUnits (Abar L A I hsec.A_norm hI)) :=
-    isElementaryAbelian_of_equiv (toUnitsEquiv _) hsec.Abar_elem
+    Quasithin.H13.NQBlock.isElementaryAbelian_of_mulEquiv_symm (toUnitsEquiv _) hsec.Abar_elem
   have hirr := lbar_irreducible hsec.A_norm hI hsec.irr
   obtain ⟨halt, hwU⟩ := alternatives_of_iso hn hF _ (lbarUnitsEquiv hsec.A_norm hI hRinj eL)
     (isIrreducible_repOfSubgroup_toUnits hirr.1 hirr.2) (toUnits (Abar L A I hsec.A_norm hI))
@@ -383,9 +369,9 @@ open CFSG.Quasithin (fixV commV IsFFStarOffender BinaryNaturalSL FFModel)
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719 (PstarSet IsPStar)
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo (IsSLn)
 open CFSG.LocalAnalysis.UniquenessCase.UC22 (IsAlt)
-open CFSG.QuasithinUnique.Setup.Layer.Actor (binPsi_toAdd binPsi_sub mem_fixGL_map mapEquiv)
+open CFSG.QuasithinUnique.Setup.Layer.Actor (binPsi_sub mem_fixGL_map mapEquiv)
 open CFSG.QuasithinUnique.Setup.Layer.Actor (isMinOffender_map_iff exists_binModel_of_binary)
-open CFSG.QuasithinUnique.Setup.Layer.Actor (isComponentIn_map_iff map_commutator_mulEquiv)
+open CFSG.QuasithinUnique.Setup.Layer.Actor (isComponentIn_map_iff)
 open CFSG.Assembly.LowTwoRank (specialLinearGroupEquivStatedSL specialLinearGroupEquivStatedSL_coe)
 
 variable {W : Type} [CommGroup W]
@@ -434,30 +420,6 @@ private theorem mem_commGL_map_iff {V : Type} [AddCommGroup V] [Module (ZMod 2) 
     | inv x _ hx =>
       have := Submodule.neg_mem _ hx
       simpa [map_inv] using this
-
-private theorem altDn_five_ker_subgroupOf_eq_bot :
-    ((FFModel.altDn 5).ker).subgroupOf (FFModel.altDn 5).sec = ⊥ := by
-  rw [eq_bot_iff]
-  rintro ⟨x, hxs⟩ hx
-  rw [Subgroup.mem_subgroupOf] at hx
-  obtain ⟨hxz, hxc⟩ := hx
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hxz
-  have hcoord : ∀ i : Fin 5,
-      Multiplicative.toAdd ((CFSG.Quasithin.G6.allOnes 5) ^ k) i = ((k : ℤ) : ZMod 2) := by
-    intro i
-    rw [toAdd_zpow]
-    show k • (1 : ZMod 2) = _
-    rw [zsmul_one]
-  have hsum : ∑ i : Fin 5, Multiplicative.toAdd ((CFSG.Quasithin.G6.allOnes 5) ^ k) i = 0 := hxc
-  simp only [hcoord, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
-  have h5 : ((5 : ℕ) : ZMod 2) = 1 := by decide
-  rw [h5, one_mul] at hsum
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  apply Multiplicative.toAdd.injective
-  funext i
-  show Multiplicative.toAdd ((CFSG.Quasithin.G6.allOnes 5) ^ k) i = 0
-  rw [hcoord i, hsum]
 
 private theorem altDn_five_eq_one_of_mem_ker {x : (FFModel.altDn 5).Amb}
     (hx : x ∈ (FFModel.altDn 5).ker) : x = 1 := by
@@ -537,7 +499,7 @@ private theorem apply_mem_commV_of_model
     (hmemI : ∀ v : W, Multiplicative.toAdd (θ v) ∈ I ↔ v ∈ commV L)
     (hIinv : ∀ l ∈ L.map (binPsi θ).toMonoidHom, ∀ u ∈ I, l u ∈ I) (l : ↥L) (u : W)
     (hu : u ∈ commV L) : (l : MulAut W) u ∈ commV L := by
-  rw [← hmemI, ← binPsi_toAdd θ]
+  rw [← hmemI, ← Quasithin.B42L2.toAdd_binPsi θ]
   exact hIinv _ ⟨l, l.2, rfl⟩ _ ((hmemI u).mpr hu)
 
 private theorem apply_mem_gomiWXKer_of_model
@@ -608,7 +570,7 @@ private theorem map_commV_of_equivariant
   have hmem : binPsi θ (l : MulAut W) ∈ L.map (binPsi θ).toMonoidHom := ⟨l, l.2, rfl⟩
   have h1 : (⟨Multiplicative.toAdd (θ ((l : MulAut W) u)), (hmemI _).mpr hlu⟩ : ↥I) =
       ⟨binPsi θ (l : MulAut W) (Multiplicative.toAdd (θ u)),
-        hIinv _ hmem _ ((hmemI u).mpr hu)⟩ := Subtype.ext (binPsi_toAdd θ l u).symm
+        hIinv _ hmem _ ((hmemI u).mpr hu)⟩ := Subtype.ext (Quasithin.B42L2.toAdd_binPsi θ l u).symm
   rw [h1]
   exact hβe ⟨binPsi θ (l : MulAut W), hmem⟩ ⟨Multiplicative.toAdd (θ u), (hmemI u).mpr hu⟩ _
 
@@ -721,7 +683,7 @@ theorem gomiFact37Two_of_isSLn (hW : ∀ w : W, w ^ 2 = 1) {Y S L : Subgroup (Mu
     hm hKc
     ((mapEquiv (binPsi θ) L).symm.trans (e.trans (specialLinearGroupEquivStatedSL 2 K).symm))
     hAG hAel hAne hoff hstrict (by
-      rw [← map_commutator_mulEquiv]
+      rw [← GH74.GLS.Stage2.Signalizer.Odd87.Transport.map_commutator]
       intro h
       exact hLA ((Subgroup.map_eq_bot_iff_of_injective _ (binPsi θ).injective).mp h))
   have hmemI : ∀ v : W, Multiplicative.toAdd (θ v) ∈ I ↔ v ∈ commV L := fun v => by

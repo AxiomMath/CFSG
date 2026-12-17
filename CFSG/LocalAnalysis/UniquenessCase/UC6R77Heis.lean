@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6R77E3
 public import CFSG.LocalAnalysis.UniquenessCase.UC6R77Lines
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P65N2Key
 import CFSG.GroupTheory.ProjectiveElemAbelianRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -41,7 +44,7 @@ theorem exists_mem_scalar_of_card_sq {p r : ℕ} [hr : Fact r.Prime] (hp : p.Pri
     exact (Nat.pow_right_injective hr.out.two_le (Nat.eq_of_mul_eq_mul_left Nat.card_pos h)).symm
   have hfr : (⁅X, X⁆).subgroupOf X ≤ frattini ↥X := fun x hx =>
     ZA628.commutator_pow_le_frattini (f := r) (C := X) hX
-      (mem_subgroupOf.mpr (mem_sup_left (mem_subgroupOf.mp hx)))
+      (mem_subgroupOf.mpr (Subgroup.mem_sup_left (mem_subgroupOf.mp hx)))
   have hker : ∀ a : ↥P, P65N2.actEquiv ρ (inclusion le_rfl a) = 1 →
       (a : G) ∈ centralizer (X : Set G) := by
     intro a h1
@@ -109,14 +112,14 @@ theorem two_le_pRank_normalizer_zpowers {p r : ℕ} [hp : Fact p.Prime] [hr : Fa
     fun z hz => ((mem_centralizer_iff.1 (mem_inf.1 hz).2) w hwX).symm
   have hsZ : s ∈ normalizer (Z : Set G) := normalizer_le_normalizer_inf_centralizer X hsX
   have hEs : Z ⊔ zpowers w ≤ (Z ⊔ zpowers w).comap (MulAut.conj s).toMonoidHom := by
-    refine sup_le (fun z hz => mem_sup_left ((mem_normalizer_iff.mp hsZ z).mp hz))
+    refine sup_le (fun z hz => Subgroup.mem_sup_left ((mem_normalizer_iff.mp hsZ z).mp hz))
       (zpowers_le.mpr ?_)
     have h2 : s * w * s⁻¹ = w ^ k * ((w ^ k)⁻¹ * (s * w * s⁻¹)) := by group
     show s * w * s⁻¹ ∈ Z ⊔ zpowers w
     rw [h2]
-    exact mul_mem (mem_sup_right (pow_mem (mem_zpowers w) k)) (mem_sup_left (hX'Z (hk w hwX)))
+    exact mul_mem (Subgroup.mem_sup_right (pow_mem (mem_zpowers w) k)) (Subgroup.mem_sup_left (hX'Z (hk w hwX)))
   have hsE : s ∈ normalizer ((Z ⊔ zpowers w : Subgroup G) : Set G) :=
-    mem_normalizer_of_conj_mem fun x hx => hEs hx
+    mem_normalizer_of_forall_conj_mem fun x hx => hEs hx
   obtain ⟨y, hyE, hyZ, hsy⟩ :=
     exists_mem_normalizer_zpowers_of_line hpr hEel hEcard le_sup_left hZcard hsE hsZ hso
   have hwN : zpowers w ≤ normalizer (Z : Set G) :=
@@ -137,7 +140,7 @@ theorem two_le_pRank_normalizer_zpowers {p r : ℕ} [hp : Fact p.Prime] [hr : Fa
     group
   have haN : a ∈ normalizer (zpowers w : Set G) := by
     rw [← hvw]
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hx
     have h1 : g * v ^ n * g⁻¹ = (z₁ * v) ^ n := by rw [← conj_zpow, hg]
     obtain ⟨m, hm⟩ := mem_zpowers_iff.mp
@@ -165,7 +168,7 @@ theorem two_le_pRank_normalizer_zpowers {p r : ℕ} [hp : Fact p.Prime] [hr : Fa
   refine CFSG.GroupTheory.two_le_pRank_of_commute (mem_inf.2 ⟨hcM, ?_⟩)
     (mem_inf.2 ⟨M.mul_mem (M.mul_mem (M.inv_mem (hXM hgX)) hsM) (hXM hgX), haN⟩) hco hao
     ((hcg.inv_right.mul_right hcs).mul_right hcg) hac
-  exact centralizer_le_normalizer_zpowers w
+  exact ggCentralizer_le_normalizer_zpowers w
     (mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 hcX w hwX).symm)
 
 theorem rankThreeGamma_le_of_pRank_le_two {p r : ℕ} [hp : Fact p.Prime] [hr : Fact r.Prime]
@@ -198,7 +201,7 @@ theorem rankThreeGamma_le_of_pRank_le_two {p r : ℕ} [hp : Fact p.Prime] [hr : 
     refine h76 r hr.out _ (hEX.trans hXM) hEel hEcard (lt_of_lt_of_le zero_lt_one
       (CFSG.SectionRank.le_pRank hp.out.one_lt
         (zpowers_le.mpr (mem_inf.2 ⟨hPM hcP, centralizer_le hEX hcX⟩))
-        (isElemAbelian_zpowers (hPel.2 c hcP)) (by rw [Nat.card_zpowers, hco, pow_one])))
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hPel.2 c hcP)) (by rw [Nat.card_zpowers, hco, pow_one])))
       fun L hLE hLcard => ?_
     by_cases hLZ : L = Z
     · rw [hLZ]
@@ -218,9 +221,9 @@ theorem rankThreeGamma_le_of_pRank_le_two {p r : ℕ} [hp : Fact p.Prime] [hr : 
   refine rankThreeGamma_le_of_forall_normalizer_zpowers_le hM hX hcX hco fun y hyX hy1 => ?_
   by_cases hyZ : y ∈ Z
   · have haZ : a ∉ Z := fun h => hab ((mem_centralizer_iff.1 (mem_inf.1 h).2) b hb).symm
-    exact (normalizer_zpowers_le_rankThreeGamma (mem_sup_left hyZ) (hexp y hyX) hy1).trans
+    exact (normalizer_zpowers_le_rankThreeGamma (Subgroup.mem_sup_left hyZ) (hexp y hyX) hy1).trans
       (hΓ a ha haZ)
-  · exact (normalizer_zpowers_le_rankThreeGamma (mem_sup_right (mem_zpowers y)) (hexp y hyX)
+  · exact (normalizer_zpowers_le_rankThreeGamma (Subgroup.mem_sup_right (mem_zpowers y)) (hexp y hyX)
       hy1).trans (hΓ y hyX hyZ)
 
 end CFSG.LocalAnalysis.UniquenessCase.UC6R77

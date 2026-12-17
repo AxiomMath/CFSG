@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec6.BThreeCensusSL3
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.Sec13.Item13K410
 import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -85,7 +86,7 @@ theorem eq_bot_of_perfect_of_invariant [Finite K] [CharP K 2]
     have h2 : Module.finrank K W ≠ 0 := fun h => hW0 (Submodule.finrank_eq_zero.mp h)
     omega
   have hinv : ∀ g ∈ J, ∀ v ∈ W, Matrix.toLin' (g : Matrix (Fin 3) (Fin 3) K) v ∈ W :=
-    fun g hg v hv => by rw [Matrix.toLin'_apply]; exact hW g hg v hv
+    fun g hg v hv => by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hW g hg v hv
   let baseW : J →* Module.End K W :=
     { toFun := fun g => (Matrix.toLin' ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)).restrict
         (hinv g g.2)
@@ -118,7 +119,7 @@ theorem eq_bot_of_perfect_of_invariant [Finite K] [CharP K 2]
     simp only [MonoidHom.toHomUnits, baseQ, Units.val_one, one_apply_eq_self] at h2
     change W.mkQ (Matrix.toLin' ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) v) = W.mkQ v at h2
     rw [Submodule.mkQ_apply, Submodule.mkQ_apply, Submodule.Quotient.eq,
-      Matrix.toLin'_apply] at h2
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h2
     exact h2
   have hsq : ∀ g ∈ J, g * g = 1 := by
     intro g hg
@@ -129,7 +130,7 @@ theorem eq_bot_of_perfect_of_invariant [Finite K] [CharP K 2]
     have h1 := hfixW g hg _ (hfixQ g hg v)
     have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
     rw [Matrix.mulVec_sub] at h1
-    simp only [Matrix.toLin'_apply, Units.val_mul, Units.val_one, Matrix.one_mulVec,
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Units.val_mul, Units.val_one, Matrix.one_mulVec,
       ← Matrix.mulVec_mulVec]
     have h3 : (g : Matrix (Fin 3) (Fin 3) K) *ᵥ ((g : Matrix (Fin 3) (Fin 3) K) *ᵥ v) =
         (2 : K) • ((g : Matrix (Fin 3) (Fin 3) K) *ᵥ v) - v := by
@@ -148,7 +149,7 @@ theorem eq_bot_of_perfect_of_invariant [Finite K] [CharP K 2]
       _ = (a * a) * b * a * (b * b) := by group
       _ = b * a := by rw [ha, hb]; group
   have hsolv : Group.IsSolvable J := Group.isSolvable_of_comm hcomm
-  exact Sec6.BThreeCensus.eq_bot_of_isPerfect_of_isSolvable hJp hsolv
+  exact Sec11.KS11Lie4Proof.eq_bot_of_isPerfect_of_isSolvable hJp hsolv
 
 end ProofKSL3Two
 
@@ -156,7 +157,7 @@ open ProofKSL3Two in
 theorem kS1619Perfect_of (hI : KSL3TwoIrrThree) :
     KS1619Perfect := by
   intro X _ _ n hn2 hX J hJp hJ3
-  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := exists_projImage_model (by omega) hX
+  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := L3Proof.exists_model_of_isoLThreePi (by omega) hX
   have := hK.finite
   have : CharP K 2 := hK.charP
   set Y := J.map φ.toMonoidHom with hY
@@ -177,7 +178,7 @@ theorem kS1619Perfect_of (hI : KSL3TwoIrrThree) :
         push Not at hall
         have hsolv : Group.IsSolvable Ĵ := Group.isSolvable_of_comm fun a b =>
           Subtype.ext (hall a a.2 b b.2)
-        exact hne (Sec6.BThreeCensus.eq_bot_of_isPerfect_of_isSolvable hĴp hsolv)
+        exact hne (Sec11.KS11Lie4Proof.eq_bot_of_isPerfect_of_isSolvable hĴp hsolv)
       exact hĴ3 (hI K Ĵ hirr hna)
     · push Not at hirr
       obtain ⟨W, hW, hW0, hWt⟩ := hirr

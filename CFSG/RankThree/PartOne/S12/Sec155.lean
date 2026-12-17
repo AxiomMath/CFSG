@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartOne.S12.Sec15Lemmas
 public import CFSG.RankThree.PartOne.S12.Sec1322Reflect
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -17,29 +21,6 @@ open CFSG.Assembly CFSG.Assembly.RankThreeEven CFSG.RankThree.LocalRank CFSG.Ran
 namespace Sec155
 
 variable {G : Type} [Group G]
-
-theorem mem_sup_of_commute {M : Type*} [Group M] {S T : Subgroup M}
-    (hc : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) {x : M} (hx : x ∈ S ⊔ T) :
-    ∃ s ∈ S, ∃ t ∈ T, s * t = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction (p := fun x _ => ∃ s ∈ S, ∃ t ∈ T, s * t = x) ?_ ?_ ?_ ?_ hx
-  · rintro x (hx | hx)
-    · exact ⟨x, hx, 1, T.one_mem, mul_one x⟩
-    · exact ⟨1, S.one_mem, x, hx, one_mul x⟩
-  · exact ⟨1, S.one_mem, 1, T.one_mem, one_mul 1⟩
-  · rintro x y - - ⟨s, hs, t, ht, rfl⟩ ⟨s', hs', t', ht', rfl⟩
-    refine ⟨s * s', S.mul_mem hs hs', t * t', T.mul_mem ht ht', ?_⟩
-    calc s * s' * (t * t') = s * (s' * t) * t' := by group
-      _ = s * (t * s') * t' := by rw [hc s' hs' t ht]
-      _ = s * t * (s' * t') := by group
-  · rintro x - ⟨s, hs, t, ht, rfl⟩
-    refine ⟨s⁻¹, S.inv_mem hs, t⁻¹, T.inv_mem ht, ?_⟩
-    have h1 : s⁻¹ * t⁻¹ = t⁻¹ * s⁻¹ := by
-      calc s⁻¹ * t⁻¹ = (t * s)⁻¹ := by group
-        _ = (s * t)⁻¹ := by rw [hc s hs t ht]
-        _ = t⁻¹ * s⁻¹ := by group
-    rw [h1]
-    group
 
 theorem scalar_pElement {p : ℕ} (hp : p.Prime) {E : Subgroup G} (hE : ∀ e : E, e ^ p = 1) {k : ℤ}
     {z : MulAut E} (hk : ∀ e : E, z e = e ^ k) {a : ℕ} (hz : z ^ (p ^ a) = 1) : z = 1 := by
@@ -82,7 +63,7 @@ theorem pElement_trivial {p : ℕ} (hp : p.Prime) {E : Subgroup G} (hE : ∀ e :
     have htW : t ∈ torusWeyl E := hle (hW₀X ht)
     have := Subgroup.mem_center_iff.1 hz ⟨t, htW⟩
     exact (congrArg Subtype.val this).symm
-  obtain ⟨s, hs, t, ht, rfl⟩ := mem_sup_of_commute hcomm hg'
+  obtain ⟨s, hs, t, ht, rfl⟩ := mem_sup_of_comm hcomm hg'
   have hst : Commute s t := hcomm s hs t ht
   rw [hst.mul_pow] at hga
   have hs' : s ^ (p ^ a) ∈ (Subgroup.center ↥(torusWeyl E)).map (torusWeyl E).subtype :=
@@ -187,27 +168,6 @@ theorem not_dvd_24 {p : ℕ} (hp : p.Prime) (h3 : 3 < p) : ¬ p ∣ 24 := by
   · have := Nat.le_of_dvd (by norm_num) h
     omega
 
-theorem not_dvd_48 {p : ℕ} (hp : p.Prime) (h3 : 3 < p) : ¬ p ∣ 48 := by
-  intro hd
-  have h48 : (48 : ℕ) = 2 ^ 4 * 3 := by norm_num
-  rw [h48] at hd
-  rcases (Nat.Prime.dvd_mul hp).1 hd with h | h
-  · have := Nat.le_of_dvd (by norm_num) (Nat.Prime.dvd_of_dvd_pow hp h)
-    omega
-  · have := Nat.le_of_dvd (by norm_num) h
-    omega
-
-theorem card_perm4 : Nat.card (Equiv.Perm (Fin 4)) = 24 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm]
-  rfl
-
-theorem card_gp : Nat.card (Multiplicative (ZMod 2) × Equiv.Perm (Fin 4)) = 48 := by
-  rw [Nat.card_prod, card_perm4]
-  have : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-    rw [Nat.card_eq_fintype_card]
-    rfl
-  rw [this]
-
 end Sec155
 
 theorem node155_of_node154 (h154 : Node154) (hFive : KF155Five) : Node155 := by
@@ -221,13 +181,13 @@ theorem node155_of_node154 (h154 : Node154) (hFive : KF155Five) : Node155 := by
     rcases hout with ⟨f, -, -, -, ⟨eX⟩, hEA, -⟩ | ⟨f, -, -, -, ⟨eX⟩, hEA, -⟩ |
         ⟨f, -, -, -, ⟨eX⟩, hEA, -⟩ | ⟨f, -, -, -, ⟨eX⟩, hEA, -⟩ | h5
     · exact Sec155.omegaOne_eq h.h12 hEA hW
-        (by rw [Nat.card_congr eX.toEquiv, Sec155.card_perm4]; exact Sec155.not_dvd_24 hp h3) hP
+        (by rw [Nat.card_congr eX.toEquiv, card_perm_four]; exact Sec155.not_dvd_24 hp h3) hP
     · exact Sec155.omegaOne_eq h.h12 hEA hW
-        (by rw [Nat.card_congr eX.toEquiv, Sec155.card_gp]; exact Sec155.not_dvd_48 hp h3) hP
+        (by rw [Nat.card_congr eX.toEquiv, card_gp]; exact not_dvd_forty_eight_of_three_lt hp h3) hP
     · exact Sec155.omegaOne_eq h.h12 hEA hW
-        (by rw [Nat.card_congr eX.toEquiv, Sec155.card_gp]; exact Sec155.not_dvd_48 hp h3) hP
+        (by rw [Nat.card_congr eX.toEquiv, card_gp]; exact not_dvd_forty_eight_of_three_lt hp h3) hP
     · exact Sec155.omegaOne_eq h.h12 hEA hW
-        (by rw [Nat.card_congr eX.toEquiv, Sec155.card_gp]; exact Sec155.not_dvd_48 hp h3) hP
+        (by rw [Nat.card_congr eX.toEquiv, card_gp]; exact not_dvd_forty_eight_of_three_lt hp h3) hP
     · exact absurd h5 hT
 
 end CFSG.RankThree.PartOne

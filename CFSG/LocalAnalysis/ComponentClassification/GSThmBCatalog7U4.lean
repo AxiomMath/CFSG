@@ -10,6 +10,8 @@ public import CFSG.GH74.Statements
 public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorOddAssembly
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporMathieu
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -58,7 +60,7 @@ theorem unitaryFourExclusion : Sp4Rec.UnitaryFourExclusion := by
     obtain ⟨u, v, huv⟩ := c.exists_ne_commute_G
     refine ⟨φ u, φ v, fun e => huv (φ.injective ?_)⟩
     rw [map_mul, map_mul, e]
-  have hZ := OutcomeLocal.center_eq_bot_of_isSimpleGroup hnab
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   let psi : ↥(generalizedFitting H) ≃* unitaryPSU h 4 :=
     φ.trans (unitaryPSUEquiv h (by norm_num)).symm
   have : Finite (unitaryPSU h 4) := Finite.of_equiv _ psi.toEquiv

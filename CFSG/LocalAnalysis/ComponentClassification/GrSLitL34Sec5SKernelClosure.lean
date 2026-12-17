@@ -2,6 +2,10 @@ module
 
 public import CFSG.GroupTheory.ElementaryAbelianNormalizerBound
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeW
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Adapters.WholeGroupLayer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -43,7 +47,7 @@ theorem three_le_pRank_inf_centralizer_of_sq {S A : Subgroup G} {y u : G} (hAS :
   have hDe : IsElemTwo (C ⊔ zpowers u) := hCe.sup (isElemTwo_zpowers hu2) hcomm
   have hD8 : 8 ≤ Nat.card ↥(C ⊔ zpowers u) := by
     have h := two_mul_card_le_of_not_mem (H := C) (K := C ⊔ zpowers u)
-      le_sup_left (mem_sup_right (mem_zpowers u)) huC
+      le_sup_left (Subgroup.mem_sup_right (mem_zpowers u)) huC
     omega
   have hDle : C ⊔ zpowers u ≤ S ⊓ centralizer ({y} : Set G) := by
     refine le_inf ?_ ?_
@@ -223,52 +227,6 @@ theorem conj_mem_inf_of_threeConnected (hB : GWTwoBalanced G) {A₁ S A K : Subg
     (fun _ _ hE => twoBalancedWrt_of_gwTwoBalanced hB hE)
     hA₁ h16 hSyl h3 hAS hSA hA hA8 hMK hKA hAK
 
-private theorem le_of_perfect_le_sup {X : Type*} [Group X] {J C N : Subgroup X}
-    (hJ : ⁅J, J⁆ = J) (hCN : C ≤ normalizer (N : Set X))
-    (hC : Group.IsSolvable ↥C) (hJCN : J ≤ C ⊔ N) : J ≤ N := by
-  by_contra hJN
-  let _ : Group.IsSolvable ↥C := hC
-  set M : Subgroup X := C ⊔ N with hM
-  have hMN : M ≤ normalizer (N : Set X) := sup_le hCN le_normalizer
-  have hNM : N ≤ M := le_sup_right
-  have : (N.subgroupOf M).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNM).mpr hMN
-  set π := QuotientGroup.mk' (N.subgroupOf M) with hπ
-  have hsurj : Function.Surjective (π.comp (Subgroup.inclusion (le_sup_left : C ≤ M))) := by
-    intro q
-    obtain ⟨⟨m, hm⟩, rfl⟩ := QuotientGroup.mk'_surjective (N.subgroupOf M) q
-    have hm' := hm
-    rw [hM, ← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right C N hCN] at hm'
-    obtain ⟨c, hc, n, hn, rfl⟩ := hm'
-    refine ⟨⟨c, hc⟩, ?_⟩
-    rw [MonoidHom.comp_apply, hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
-      QuotientGroup.eq]
-    show ((Subgroup.inclusion le_sup_left ⟨c, hc⟩ : M)⁻¹ * ⟨c * n, hm⟩ : M) ∈ N.subgroupOf M
-    rw [Subgroup.mem_subgroupOf]
-    simpa using hn
-  have hsol : Group.IsSolvable (↥M ⧸ N.subgroupOf M) :=
-    Group.isSolvable_of_surjective hsurj
-  have hJM : J ≤ M := by
-    rw [hM]
-    exact hJCN
-  set ψ := π.comp (Subgroup.inclusion hJM) with hψ
-  have : Group.IsPerfect ↥J := Subgroup.isPerfect_iff.mpr hJ
-  have hperf : Group.IsPerfect ψ.range := Group.IsPerfect.range ψ
-  have hsolr : Group.IsSolvable ψ.range := inferInstance
-  have hsub : Subsingleton ψ.range := by
-    by_contra hn
-    rw [not_subsingleton_iff_nontrivial] at hn
-    have : Nontrivial ψ.range := hn
-    exact Group.IsPerfect.not_isSolvable (G := ψ.range) hsolr
-  have hJN' : J ≤ N := by
-    intro x hx
-    have h1 : ψ ⟨x, hx⟩ = 1 := by
-      have := Subsingleton.elim (⟨ψ ⟨x, hx⟩, ⟨⟨x, hx⟩, rfl⟩⟩ : ψ.range) 1
-      exact congrArg Subtype.val this
-    rw [hψ, MonoidHom.comp_apply, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      Subgroup.mem_subgroupOf] at h1
-    exact h1
-  exact hJN hJN'
-
 private theorem isSylowTwoIn_of_not_dvd {X : Type*} [Group X] {P H : Subgroup X}
     (hPH : P ≤ H) (hP : IsPGroup 2 P) (h : ¬ 2 ∣ P.relIndex H) : IsSylowTwoIn P H := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -307,7 +265,7 @@ theorem le_oddIn_of_stronglyClosed_inf (hGold : GoldschmidtStronglyClosedInput)
   have hS2 : IsPGroup 2 S := hT ▸ T.isPGroup
   have hMnormN : M ≤ normalizer (oddIn M : Set G) := by
     have h :=
-      CFSG.ComponentClassification.UnbalancedGS.normalizer_le_normalizer_map_of_characteristic
+      normalizer_le_normalizer_map_characteristic
         M (pPrimeCore 2 M)
     simpa [oddIn] using le_normalizer.trans h
   have hNodd : Odd (Nat.card (oddIn M)) := by
@@ -319,7 +277,7 @@ theorem le_oddIn_of_stronglyClosed_inf (hGold : GoldschmidtStronglyClosedInput)
     (map_subtype_le (pPrimeCore 2 H)).trans hHM
   have hMnormOH : M ≤ normalizer (FooteLit.oddCoreIn H : Set G) := by
     have h :=
-      CFSG.ComponentClassification.UnbalancedGS.normalizer_le_normalizer_map_of_characteristic
+      normalizer_le_normalizer_map_characteristic
         H (pPrimeCore 2 H)
     exact hMH.trans (by simpa [FooteLit.oddCoreIn] using h)
   have hOodd : Odd (Nat.card (FooteLit.oddCoreIn H)) := FooteLit.odd_card_oddCoreIn H
@@ -370,8 +328,8 @@ theorem le_oddIn_of_stronglyClosed_inf (hGold : GoldschmidtStronglyClosedInput)
         FooteLit.exists_mem_centralizer_of_le_coreActionKernel hB2 hBcore hx
       have hxy : x = y * (y⁻¹ * x) := by group
       rw [hxy]
-      exact mul_mem (mem_sup_left (show y ∈ C from mem_inf.mpr ⟨hy.1, hy.2⟩))
-        (mem_sup_right hyx)
+      exact mul_mem (Subgroup.mem_sup_left (show y ∈ C from mem_inf.mpr ⟨hy.1, hy.2⟩))
+        (Subgroup.mem_sup_right hyx)
     have hHleN : H ≤ C ⊔ oddIn M := by
       rw [hHeq]
       exact hHle
@@ -379,7 +337,7 @@ theorem le_oddIn_of_stronglyClosed_inf (hGold : GoldschmidtStronglyClosedInput)
     have hCN : C ≤ normalizer (oddIn M : Set G) :=
       inf_le_left.trans (hHM.trans hMnormN)
     have hPN : P ≤ oddIn M :=
-      le_of_perfect_le_sup hPperf hCN hCsolv hPCN
+      le_of_perfect_le_sup_of_solvable hPperf hCN hCsolv hPCN
     have hPodd : Odd (Nat.card P) :=
       Odd.of_dvd_nat hNodd (Subgroup.card_dvd_of_le hPN)
     exact (Nat.not_even_iff_odd.mpr hPodd) hPeven
@@ -428,7 +386,7 @@ theorem le_oddIn_of_stronglyClosed_inf (hGold : GoldschmidtStronglyClosedInput)
     rw [Nat.card_congr (subgroupOfEquivOfLe hKM).toEquiv]
     exact Nat.coprime_two_left.mpr hKodd
   have hKcore : K.subgroupOf M ≤ pPrimeCore 2 M :=
-    CFSG.le_pPrimeCore_of_normal_coprime hKnorm hKcop
+    LocalAnalysis.ComponentInitial.le_pPrimeCore hKnorm hKcop
   intro x hx
   have hxmap : x ∈ (K.subgroupOf M).map M.subtype := by
     rw [Subgroup.map_subgroupOf_eq_of_le hKM]

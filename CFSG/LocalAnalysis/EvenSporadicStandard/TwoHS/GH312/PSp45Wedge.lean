@@ -122,7 +122,7 @@ theorem gspToSoGroup5_scalar (A : gsp 2 (ZMod 5)) (c : (ZMod 5)ˣ)
 
 theorem ker_conjAut_le_ker : (conjAut 2 (ZMod 5)).ker ≤ gspToSoGroup5.ker := by
   intro A hA
-  obtain ⟨c, hc⟩ := (CFSG.RankThree.PartOne.KCSpComm.conjAut_eq_one_iff (by norm_num) A).mp hA
+  obtain ⟨c, hc⟩ := (ComponentClassification.Burgoyne.Sp.conjAut_eq_one_iff (by norm_num) A).mp hA
   exact gspToSoGroup5_scalar A c hc
 
 @[expose] noncomputable def rangeToSoGroup5 : (conjAut 2 (ZMod 5)).range →* soGroup5 :=

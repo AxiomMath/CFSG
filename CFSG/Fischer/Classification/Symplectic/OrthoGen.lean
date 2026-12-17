@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.CharTwoTransvection
 public import CFSG.ClassicalGroups.Orthogonal.Matrix
 public import CFSG.Open.FischerThreeTranspositionMilestoneDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -41,23 +44,23 @@ theorem toLinEquiv_orthTransvectionGL (v : ι → ZMod 2) :
     toLinEquiv ι (ZMod 2) (orthTransvectionGL Q v) = reflect Q v :=
   MulEquiv.apply_symm_apply _ _
 
-private theorem orthTransvectionGL_mulVec_aux {v : ι → ZMod 2} (hv : Q v = 1)
+public theorem orthTransvectionGL_mulVec_aux {v : ι → ZMod 2} (hv : Q v = 1)
     (x : ι → ZMod 2) :
     (orthTransvectionGL Q v : Matrix ι ι (ZMod 2)) *ᵥ x = x + polar Q x v • v := by
-  rw [← toLinEquiv_apply, toLinEquiv_orthTransvectionGL, reflect_apply_of_map_eq_one hv]
+  rw [← toLinEquiv_apply, toLinEquiv_orthTransvectionGL, LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hv]
 
 private theorem mem_fischerTransvections_polar_iff (g : GL ι (ZMod 2)) :
     g ∈ fischerTransvections (polar Q) (fun v => Q v = 1) ↔
       ∃ v, Q v = 1 ∧ toLinEquiv ι (ZMod 2) g = reflect Q v := by
   refine exists_congr fun v => and_congr_right fun hv => ?_
   rw [LinearEquiv.ext_iff]
-  simp only [toLinEquiv_apply, reflect_apply_of_map_eq_one hv]
+  simp only [toLinEquiv_apply, LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hv]
 
-private theorem orthTransvectionGL_mem_fischerTransvections_aux {v : ι → ZMod 2}
+public theorem orthTransvectionGL_mem_fischerTransvections_aux {v : ι → ZMod 2}
     (hv : Q v = 1) : orthTransvectionGL Q v ∈ fischerTransvections (polar Q) (fun v => Q v = 1) :=
   (mem_fischerTransvections_polar_iff _).mpr ⟨v, hv, toLinEquiv_orthTransvectionGL v⟩
 
-private theorem eq_orthTransvectionGL_of_mem_aux {g : GL ι (ZMod 2)}
+public theorem eq_orthTransvectionGL_of_mem_aux {g : GL ι (ZMod 2)}
     (hg : g ∈ fischerTransvections (polar Q) (fun v => Q v = 1)) :
     ∃ v, Q v = 1 ∧ g = orthTransvectionGL Q v := by
   obtain ⟨v, hv, hgv⟩ := (mem_fischerTransvections_polar_iff g).mp hg
@@ -91,7 +94,7 @@ private theorem closure_fischerTransvections_polar_eq_comap :
     · rw [SetLike.mem_coe, reflect_of_map_eq_zero hv, map_one]
       exact one_mem _
     · exact Subgroup.subset_closure
-        (orthTransvectionGL_mem_fischerTransvections_aux (zmod_two_eq_one_of_ne_zero hv))
+        (orthTransvectionGL_mem_fischerTransvections_aux (zmod_two_eq_one hv))
 
 private theorem fischerMatrixGroup_orthogonal_eq_closure_aux (m : ℕ) (hm : 2 ≤ m)
     (Q : QuadraticForm (ZMod 2) (Fin (2 * m) → ZMod 2))

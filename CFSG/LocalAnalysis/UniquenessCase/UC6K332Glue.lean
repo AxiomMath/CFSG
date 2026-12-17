@@ -30,7 +30,7 @@ theorem descend332 {G : Type} [Group G] [Finite G] (hK : CFSG.Open.IsKGroup G)
         (commutator ↥(S.map (QuotientGroup.mk' N))) := by
   intro N
   have hN : Nat.Coprime 3 (Nat.card N) := CFSG.pPrimeCore_coprime_card
-  obtain ⟨P, hPS⟩ := N588A.exists_sylow_of_isSylowOf_top hS
+  obtain ⟨P, hPS⟩ := PartOne.Section8.exists_sylow_coe_eq_of_isSylowOf_top hS
   have hSp : IsPGroup 3 S := hPS ▸ P.isPGroup
   have hZp : IsPGroup 3 Z := IsPGroup.of_card (n := 1) (by rw [pow_one]; exact hZ3)
   have hSN : S ⊓ N = ⊥ := N588A.inf_eq_bot_of_coprime hSp hN
@@ -43,12 +43,12 @@ theorem descend332 {G : Type} [Group G] [Finite G] (hK : CFSG.Open.IsKGroup G)
   have hconj : ∀ {s : G}, s ∈ S → CFSG.conjugate Z s = Z := fun {s} hs => by
     apply hwc s
     intro x hx
-    rw [N588A.mem_conjugate_iff] at hx
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
     have e : x = s⁻¹ * (s * x * s⁻¹) * s := by group
     rw [e]
     exact S.mul_mem (S.mul_mem (S.inv_mem hs) (hZS hx)) hs
   refine ⟨hK.quotient N, ?_, ?_, Subgroup.map_mono hZS, ?_, ?_, ?_⟩
-  · have hs := N588A.isSylowOf_top_of_sylow (P.mapSurjective (QuotientGroup.mk'_surjective N))
+  · have hs := PartOne.Section8.k335exs_isSylowOf_top (P.mapSurjective (QuotientGroup.mk'_surjective N))
     rwa [Sylow.coe_mapSurjective, hPS] at hs
   · calc CFSG.Open.pRank 3 (S.map (QuotientGroup.mk' N))
           ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (G ⧸ N)) :=
@@ -64,25 +64,25 @@ theorem descend332 {G : Type} [Group G] [Finite G] (hK : CFSG.Open.IsKGroup G)
       intro x hx
       have hfx : QuotientGroup.mk' N x ∈ S.map (QuotientGroup.mk' N) := by
         apply hgbar
-        rw [N588A.mem_conjugate_iff, ← map_inv, ← map_mul, ← map_mul]
-        exact Subgroup.mem_map_of_mem _ (N588A.mem_conjugate_iff.mp hx)
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ← map_inv, ← map_mul, ← map_mul]
+        exact Subgroup.mem_map_of_mem _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx)
       have hx' : x ∈ (S.map (QuotientGroup.mk' N)).comap (QuotientGroup.mk' N) := hfx
       rwa [Subgroup.comap_map_eq, QuotientGroup.ker_mk'] at hx'
     have hSSN : IsSylowOf 3 S (S ⊔ N) := hS.of_le le_sup_left le_top
-    obtain ⟨Q, hQ, hZgQ⟩ := N588A.exists_isSylowOf_ge_of_le hle (hZp.map _)
+    obtain ⟨Q, hQ, hZgQ⟩ := GH74.Uniqueness.stage2_exists_isSylowOf_ge hle (hZp.map _)
     obtain ⟨k, hk, hkQ⟩ := hSSN.exists_mem_conj hQ
     have h1 : CFSG.conjugate Z (g * k) = Z := by
       apply hwc
       intro x hx
-      rw [N588A.mem_conjugate_iff] at hx
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
       have hx' : k * x * k⁻¹ ∈ CFSG.conjugate Z g := by
-        rw [N588A.mem_conjugate_iff]
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
         simpa [mul_assoc] using hx
       have hxS := (hkQ _).mp (hZgQ hx')
       simpa [mul_assoc] using hxS
     have h2 : CFSG.conjugate Z g = CFSG.conjugate Z k⁻¹ := by
       have e := congrArg (fun H => CFSG.conjugate H k⁻¹) h1
-      simpa only [N588A.conjugate_conjugate, mul_inv_cancel_right] using e
+      simpa only [GF2Type.CenterFour.cj_conj_conj, mul_inv_cancel_right] using e
     have hk' : k ∈ ((S ⊔ N : Subgroup G) : Set G) := hk
     rw [Subgroup.mul_normal] at hk'
     obtain ⟨s, hs, n, hn, rfl⟩ := hk'
@@ -114,7 +114,7 @@ theorem pullback332 {G : Type} [Group G] [Finite G] {Z : Subgroup G} (hZ3 : Nat.
   rw [← hq]
   apply N588A.pRank_le_pRank_map (by norm_num)
   intro E _ hE x hx h1
-  have hEN := N588A.inf_eq_bot_of_coprime (N588A.isPGroup_of_isElemAbelian hE) hNc
+  have hEN := N588A.inf_eq_bot_of_coprime (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE) hNc
   have hx' : x ∈ E ⊓ CFSG.pPrimeCore 3 G := ⟨hx, (QuotientGroup.eq_one_iff x).mp h1⟩
   rwa [hEN, Subgroup.mem_bot] at hx'
 
@@ -130,7 +130,7 @@ theorem wc_normalizer {H : Type} [Group H] [Finite H] {S Z : Subgroup H} (hS : I
     ∀ g : H, Z.map (MulAut.conj g).toMonoidHom ≤ Subgroup.normalizer (Z : Set H) →
       Z.map (MulAut.conj g).toMonoidHom = Z := by
   intro g hg
-  obtain ⟨P, hPS⟩ := N588A.exists_sylow_of_isSylowOf_top hS
+  obtain ⟨P, hPS⟩ := PartOne.Section8.exists_sylow_coe_eq_of_isSylowOf_top hS
   have hSp : IsPGroup 3 S := hPS ▸ P.isPGroup
   have e : CFSG.conjugate Z g⁻¹ = Z.map (MulAut.conj g).toMonoidHom := by
     unfold CFSG.conjugate

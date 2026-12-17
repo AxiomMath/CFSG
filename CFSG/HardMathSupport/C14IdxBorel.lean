@@ -21,15 +21,11 @@ private theorem finite_rootSubtype (τ : Tag) :
   obtain ⟨w, j, rfl⟩ := isRoot_iff_exists_smul_single.1 hv
   exact ⟨(w, j), rfl⟩
 
-private theorem finite_label (τ : Tag) : Finite (Label τ) := by
-  have : Finite {v : Fin τ.rank → ℤ // IsRoot τ v} := finite_rootSubtype τ
-  infer_instance
-
 theorem exists_pos_nsmul_single_mem_closure_latGen (Ψ : Set (Fin τ.rank → ℤ)) :
     ∃ N : ℕ, 0 < N ∧ ∀ i, (N • Pi.single i 1 : Fin τ.rank → ℤ) ∈
       AddSubgroup.closure (latGen (τ := τ) Ψ) := by
   classical
-  have : Finite (Label τ) := finite_label τ
+  have : Finite (Label τ) := Blueprint.Chevalley.instFiniteLabel τ
   let ℓ : Fin τ.rank → Label τ := fun j => Sum.inr ⟨Pi.single j 1, IsRoot.basis j⟩
   let m : Fin τ.rank → ℕ := fun j => Nat.card (wtClass Ψ (ℓ j))
   refine ⟨∏ j, m j, Finset.prod_pos fun j _ => ?_, fun i => ?_⟩
@@ -66,7 +62,7 @@ theorem famZ_mem_adjointGroup_and_comm
   · have hle : famZ a ≤ adjointGroup τ L := by
       rw [famZ, Subgroup.closure_le]
       rintro _ ⟨lam, c, hlam, rfl⟩
-      exact CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_mem_adjointGroup_of_isAlgClosed
+      exact StandardType.ExcFrames.rootDiagUnit_mem_adjointGroup
         (τ := τ) (L := L) (cochar lam c)
     exact hle hg
   · intro m hm

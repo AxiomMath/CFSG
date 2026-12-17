@@ -3,6 +3,12 @@ module
 public import CFSG.Walter.Bender1970.S4.Rank
 import CFSG.FeitThompson.OddOrderTheorem
 import all CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.PStability
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -36,57 +42,9 @@ theorem eq_bot_of_isPerfect_of_le_isSolvable {K L : Subgroup G} [Group.IsPerfect
     exact Group.IsPerfect.not_isSolvable K inferInstance
   exact Subgroup.eq_bot_of_subsingleton K
 
-theorem exists_derivedSeries_succ_eq (X : Type*) [Group X] [Finite X] :
-    ∃ n : ℕ, Subgroup.derivedSeries X (n + 1) = Subgroup.derivedSeries X n := by
-  by_contra h
-  push Not at h
-  have key : ∀ n : ℕ, Nat.card (Subgroup.derivedSeries X n) + n ≤ Nat.card X := by
-    intro n
-    induction n with
-    | zero => rw [Subgroup.derivedSeries_zero, Subgroup.card_top, add_zero]
-    | succ n ih =>
-      have hle : Subgroup.derivedSeries X (n + 1) ≤ Subgroup.derivedSeries X n :=
-        Subgroup.derivedSeries_antitone X (Nat.le_succ n)
-      have hlt : Nat.card (Subgroup.derivedSeries X (n + 1)) <
-          Nat.card (Subgroup.derivedSeries X n) :=
-        Subgroup.card_lt_of_lt (lt_of_le_of_ne hle (h n))
-      omega
-  have h1 := key (Nat.card X)
-  have h2 := Nat.card_pos (α := Subgroup.derivedSeries X (Nat.card X))
-  omega
-
 end Perfect
 
 section GLTwo
-
-theorem matrix_fin_two_eq_one_or_neg_one {k : Type*} [Field k] {M : Matrix (Fin 2) (Fin 2) k}
-    (h2 : (2 : k) ≠ 0) (hM : M * M = 1) (hdet : M.det = 1) : M = 1 ∨ M = -1 := by
-  obtain ⟨a, b, c, d, rfl⟩ : ∃ a b c d, M = !![a, b; c, d] :=
-    ⟨M 0 0, M 0 1, M 1 0, M 1 1, Matrix.eta_fin_two M⟩
-  rw [Matrix.det_fin_two_of] at hdet
-  rw [Matrix.mul_fin_two, Matrix.one_fin_two] at hM
-  have e00 := congrFun (congrFun hM 0) 0
-  have e01 := congrFun (congrFun hM 0) 1
-  have e10 := congrFun (congrFun hM 1) 0
-  simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.empty_val', Matrix.cons_val_fin_one] at e00 e01 e10
-  have hs : a + d ≠ 0 := fun hs => h2 (by linear_combination -e00 - hdet + a * hs)
-  have hb : b = 0 :=
-    (mul_eq_zero.1 (show b * (a + d) = 0 by linear_combination e01)).resolve_right hs
-  have hc : c = 0 :=
-    (mul_eq_zero.1 (show c * (a + d) = 0 by linear_combination e10)).resolve_right hs
-  subst hb hc
-  have ha0 : a ≠ 0 := fun ha => by rw [ha] at e00; simp at e00
-  have hd : d = a := sub_eq_zero.1 ((mul_eq_zero.1 (show a * (d - a) = 0 by
-    linear_combination hdet - e00)).resolve_left ha0)
-  subst hd
-  rcases mul_eq_zero.1 (show (d - 1) * (d + 1) = 0 by linear_combination e00) with ha | ha
-  · left
-    rw [sub_eq_zero.1 ha, Matrix.one_fin_two]
-  · right
-    rw [eq_neg_of_add_eq_zero_left ha, Matrix.one_fin_two]
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp
 
 theorem eq_bot_of_isPerfect_le_mulAut {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {W : Type*}
     [Group W] [Finite W]
@@ -133,7 +91,7 @@ theorem eq_bot_of_isPerfect_le_mulAut {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠
     have hdetM : (g : Matrix (Fin 2) (Fin 2) (ZMod p)).det = 1 := by
       have h' := congrArg Units.val (hdet g hg)
       simpa [Matrix.GeneralLinearGroup.val_det_apply] using h'
-    rcases matrix_fin_two_eq_one_or_neg_one h2 hM hdetM with h | h
+    rcases fin_two_sq_eq_one_of_det h2 hM hdetM with h | h
     · exact absurd (Units.ext h) hg1
     · exact Units.ext (by rw [h, Units.val_neg, Units.val_one])
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -272,7 +230,7 @@ theorem le_centralizer_of_isPerfect {D Q : Subgroup G} {p : ℕ} (hp : p.Prime) 
 instance componentLayerOf_subgroupOf_normal (H : Subgroup G) :
     ((componentLayerOf H).subgroupOf H).Normal :=
   (Subgroup.normal_subgroupOf_iff_le_normalizer (componentLayerOf_isNormalIn H).1).mpr
-    (le_normalizer_of_isNormalIn (componentLayerOf_isNormalIn H))
+    (GorensteinWalter.le_normalizer_of_isNormalIn_local (componentLayerOf_isNormalIn H))
 
 theorem bender1970_4_3
     (hG : BenderCounterexample G) {t : G} (ht : orderOf t = 2)
@@ -300,9 +258,9 @@ theorem bender1970_4_3
     set N := H ⊓ Subgroup.centralizer (qCoreOf H 2 : Set G) with hNdef
     set C := N.subgroupOf H with hCdef
     have : C.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
-      fun h hh => mem_normalizer_inf (Subgroup.le_normalizer hh)
-        (Bender35.mem_normalizer_centralizer
-          (le_normalizer_of_isNormalIn (qCoreOf_normal_in H 2) hh))
+      fun h hh => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hh)
+        (mem_normalizer_centralizer_of_mem_normalizer
+          (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H 2) hh))
     obtain ⟨S⟩ : Nonempty (Sylow 2 H) := inferInstance
     have hSC : (S : Subgroup H) ≤ C := by
       intro s hs
@@ -322,7 +280,7 @@ theorem bender1970_4_3
     exact (Subgroup.mem_subgroupOf.mp (h hx)).2
   have hDq : ∀ q : ℕ, q.Prime → q ≠ 2 → D' ≤ Subgroup.centralizer (qCoreOf H q : Set G) :=
     fun q hq hq2 => le_centralizer_of_isPerfect hq hq2 (hG.hasAbelianSylowTwo.subgroup D')
-      (qCoreOf_isPGroup H q) (hD'H.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in H q)))
+      (qCoreOf_isPGroup H q) (hD'H.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H q)))
       (Bender42.rank_qCoreOf_le_two hG ht hH hq hq2)
   have hDF : D' ≤ Subgroup.centralizer (CFSG.fittingSubgroupOf H : Set G) := by
     rw [Subgroup.le_centralizer_iff, (show CFSG.fittingSubgroupOf H = _ from CFSG.GorensteinWalter.fittingSubgroupOf_eq_iSup_qCoreOf H)]

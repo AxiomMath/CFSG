@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.WeakCT.AutExtend
 public import CFSG.ClassicalInvolution.WeakCT.StandardPair
 public import CFSG.ClassicalInvolution.WeakCT.TorusAgree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.ClassicalInvolution.WeakCT.Torus
 
 public section
 
@@ -65,17 +67,6 @@ theorem map_conj_swapSL_Bs (s : Fin 2) :
   · exact map_conj_swapSL_B12
   · exact map_conj_swapSL_B23
 
-theorem rotSL_mul_torusHom_mul_inv (s : Kˣ) :
-    rotSL * torusHom K s * rotSL⁻¹ = torusHom K s⁻¹ := by
-  have h : ((rotSL * torusHom K s * rotSL⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) =
-      ((torusHom K s⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) := by
-    simp only [Matrix.SpecialLinearGroup.coe_mul, coe_rotSL_inv, coe_torusHom]
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [rotSL, CFSG.ClassicalInvolution.Phan.rotMat, CFSG.ClassicalInvolution.Phan.rotMatInv,
-        Matrix.mul_apply, Fin.sum_univ_two]
-  exact Subtype.ext h
-
 theorem map_conj_rotSL_diagTorus2 :
     (diagTorus2 K).map (MulAut.conj (rotSL : SL(2, K))).toMonoidHom = diagTorus2 K := by
   ext A
@@ -122,7 +113,7 @@ theorem torus_agree_gen (hK : 3 ≤ Nat.card K) (s t : Fin 2) {θ₁ θ₂ : SL(
     (Ds K s).map θ₁ = (Ds K t).map θ₂ := by
   have hflip : ∀ θ : SL(3, K) →* X, θ.ker ≤ Subgroup.center SL(3, K) →
       (θ.comp (MulAut.conj (swapSL : SL(3, K))).toMonoidHom).ker ≤ Subgroup.center SL(3, K) :=
-    fun θ h => ker_comp_mulEquiv_le_center h _
+    fun θ h => Phan.ker_comp_mulEquiv_le_center h _
   fin_cases s <;> fin_cases t
   ·
     have := torus_agree hK (hflip θ₁ h₁) h₂
@@ -288,7 +279,7 @@ theorem exists_adjust_side (hK : 4 ≤ Nat.card K) (s : Fin 2) {θ₀ : SL(3, K)
     have hαd : α d = d' := hm ((hα d).trans hd'eq.symm)
     simpa [hαd] using hd'
   obtain ⟨β, hβs, hβB, hβD⟩ := exists_extend_side hK s α hαD
-  refine ⟨θ₀.comp β.toMonoidHom, ker_comp_mulEquiv_le_center hθ₀ β, ?_, ?_, ?_⟩
+  refine ⟨θ₀.comp β.toMonoidHom, Phan.ker_comp_mulEquiv_le_center hθ₀ β, ?_, ?_, ?_⟩
   · refine MonoidHom.ext fun A => ?_
     show θ₀ (β (blk K s A)) = ρ A
     rw [hβs, hα]

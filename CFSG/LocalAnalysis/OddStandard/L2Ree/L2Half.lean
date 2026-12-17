@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.L2Ree.Mult
 public import CFSG.LocalAnalysis.OddStandard.L2Ree.SporadicArm
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.FixedComponent
 import CFSG.LocalAnalysis.OddStandard.ChildHeHeld
+import CFSG.Shared.LocalAnalysis.ComponentClassification.StandardSubgroupAPI_2
 
 public section
 

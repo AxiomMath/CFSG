@@ -122,7 +122,7 @@ theorem no_common_normal [Finite G] {R₀ : Subgroup G}
     have hmul := Subgroup.relIndex_mul_relIndex T₁ X T hT₁X hXT
     rw [hs.relIndex_T₁] at hmul
     have h1 : T₁.relIndex X ≠ 1 := fun h =>
-      hs.tK ((Subgroup.relIndex_eq_one.mp h (mem_sup_right (mem_zpowers t))).2)
+      hs.tK ((Subgroup.relIndex_eq_one.mp h (Subgroup.mem_sup_right (mem_zpowers t))).2)
     have h2 : X.relIndex T = 1 := by
       have hd : T₁.relIndex X ∣ 2 := ⟨_, hmul.symm⟩
       rcases (Nat.dvd_prime Nat.prime_two).mp hd with h | h
@@ -213,7 +213,7 @@ theorem thompsonJ_not_le [Finite G] :
   set T₁ := T ⊓ normalizer (K₁ : Set G) with hT₁
   set P₁ := T₁ ⊓ centralizer (U₁ : Set G) with hP₁
   have hJP : thompsonJ T₁ ≤ P₁ := le_inf (B6.thompsonJ_le T₁) hJ
-  have hJeq : thompsonJ P₁ = thompsonJ T₁ := B6.thompsonJ_eq_of_le hJP inf_le_left
+  have hJeq : thompsonJ P₁ = thompsonJ T₁ := GammaExtra.thompsonJ_eq_of_le hJP inf_le_left
   have hKP : K₁ ≤ normalizer (P₁ : Set G) :=
     IsA4Block.le_normalizer_inf hA hs.U_le_T₁ inf_le_right
   have hKJ : K₁ ≤ normalizer (thompsonJ T₁ : Set G) := by
@@ -278,7 +278,7 @@ theorem le_sup_zpowers [Finite G] : T ≤ (T ⊓ normalizer (K₁ : Set G)) ⊔ 
   have hmul := Subgroup.relIndex_mul_relIndex _ X T hT₁X hXT
   rw [hs.relIndex_T₁] at hmul
   have h1 : (T ⊓ normalizer (K₁ : Set G)).relIndex X ≠ 1 := fun h =>
-    hs.tK ((Subgroup.relIndex_eq_one.mp h (mem_sup_right (mem_zpowers t))).2)
+    hs.tK ((Subgroup.relIndex_eq_one.mp h (Subgroup.mem_sup_right (mem_zpowers t))).2)
   have h2 : X.relIndex T = 1 := by
     have hd : (T ⊓ normalizer (K₁ : Set G)).relIndex X ∣ 2 := ⟨_, hmul.symm⟩
     rcases (Nat.dvd_prime Nat.prime_two).mp hd with h | h

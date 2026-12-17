@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelA2BlockB
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -36,7 +37,7 @@ theorem commute_diagSL3_mem_range {Ω : Type} [Field Ω]
     simpa [coe_diagSL3] using h
   have hoff : ∀ i j, i ≠ j → (A : Matrix (Fin 3) (Fin 3) Ω) i j = 0 :=
     fun i j hij =>
-      offDiag_eq_zero_of_commute_diagonal hmat (fun h => hdist i j hij (Units.ext h))
+      CFSG.entry_eq_zero_of_commute_diagonal hmat (fun h => hdist i j hij (Units.ext h))
   let ad : Fin 3 → Ω := fun i => (A : Matrix (Fin 3) (Fin 3) Ω) i i
   have hAeq : (A : Matrix (Fin 3) (Fin 3) Ω) = Matrix.diagonal ad := by
     ext i j

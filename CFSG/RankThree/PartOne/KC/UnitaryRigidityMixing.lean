@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.UnitaryRigidityScalar
 public import CFSG.RankThree.PartOne.KC.UnitaryInnerPlaneKernel
+import CFSG.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -90,17 +91,6 @@ theorem pow_apply_mem {T : Module.End K V} {S : Submodule K V} (hS : ∀ s ∈ S
   | succ n ih =>
     rw [pow_succ', mul_apply_eq_comp]
     exact hS _ ih
-
-omit [FiniteDimensional K V] in
-theorem aeval_apply_mem {T : Module.End K V} {S : Submodule K V} (hS : ∀ s ∈ S, T s ∈ S)
-    (q : K[X]) {s : V} (hs : s ∈ S) : aeval T q s ∈ S := by
-  induction q using Polynomial.induction_on' with
-  | add p q hp hq => rw [map_add, LinearMap.add_apply]; exact S.add_mem hp hq
-  | monomial n c =>
-    rw [aeval_monomial]
-    change (algebraMap K (Module.End K V) c) ((T ^ n) s) ∈ S
-    rw [Module.algebraMap_end_apply]
-    exact S.smul_mem c (pow_apply_mem hS n hs)
 
 omit [FiniteDimensional K V] in
 theorem aeval_apply_eq_of_agree {T₁ T₂ : Module.End K V} {S : Submodule K V}
@@ -434,7 +424,7 @@ theorem exists_mixing_factor (S : PlaneSetup h n p Ahat)
     have hdeg := natDegree_ne_one_of_selfDual (h := h) S.prime hpq hfmon hfd hfL1 hself
     have hpos : 0 < fL.natDegree := hfirr.natDegree_pos
     have hd2 : 2 ≤ fL.natDegree := by omega
-    have hq2 := two_le_pow_of h
+    have hq2 := UnitaryHigher.two_le_q h
     have hQ : 4 ≤ ℓ ^ (f * fL.natDegree) := by
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ (ℓ ^ f) ^ 2 := Nat.pow_le_pow_left hq2 2

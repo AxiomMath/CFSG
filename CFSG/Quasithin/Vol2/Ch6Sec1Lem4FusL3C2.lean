@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4FusL3A
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4FusL3C1
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4FusL3CB
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4FusL3B2b
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,31 +27,6 @@ private theorem mem_normalizer_levi_of_fix_L3C2 {G : Type*} [Group G] {N : Subgr
   rw [hg] at h1
   exact h1.symm
 
-private theorem mem_normalizer_of_centralizes_L3C2 {G : Type*} [Group G] {S : Subgroup G} {y : G}
-    (hC : S ≤ Subgroup.centralizer ({y} : Set G)) :
-    y ∈ Subgroup.normalizer (S : Set G) := by
-  have hCy : ∀ k ∈ S, y * k * y⁻¹ = k := by
-    intro k hk
-    have hck : k * y = y * k := Subgroup.mem_centralizer_singleton_iff.mp (hC hk)
-    rw [← hck, mul_inv_cancel_right]
-  have hCy' : ∀ k ∈ S, y⁻¹ * k * y = k := by
-    intro k hk
-    calc y⁻¹ * k * y = y⁻¹ * (y * k * y⁻¹) * y := by rw [hCy k hk]
-      _ = k := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  show s ∈ S ↔ y * s * y⁻¹ ∈ S
-  constructor
-  · intro hs
-    rw [hCy s hs]
-    exact hs
-  · intro hs
-    have h2 : y * s * y⁻¹ = s := by
-      rw [← hCy' _ hs]
-      group
-    rw [h2] at hs
-    exact hs
-
 theorem locFusL3_of_facts {G : Type} [Group G] [Finite G] {N : Subgroup G} (hN : N.Normal)
     {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (h : L3FusFacts N p) : LocFusL3 G N := by
   intro T X E hTs hXN hXO hX5 hXn hTX hXnT hE hEa hE1
@@ -61,7 +37,7 @@ theorem locFusL3_of_facts {G : Type} [Group G] [Finite G] {N : Subgroup G} (hN :
     inf_le_left.trans hTX
   have hSc : ¬ T ⊓ N ≤ Subgroup.centralizer ({y} : Set G) := by
     intro hC
-    exact hXnT (Subgroup.zpowers_le.mpr (mem_normalizer_of_centralizes_L3C2 hC))
+    exact hXnT (Subgroup.zpowers_le.mpr (mem_normalizer_of_le_centralizer_singleton hC))
   have hp6 : 5 < p := by
     rcases hp5.lt_or_eq with h5 | h5
     · exact h5

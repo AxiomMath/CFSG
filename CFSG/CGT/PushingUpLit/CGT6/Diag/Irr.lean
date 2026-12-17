@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.Diag.Defs
 public import CFSG.CGT.PushingUpLit.CGT6.EmbThompson
 public import CFSG.CGT.PushingUpLit.CGT6.EmbConjMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,25 +16,6 @@ open CFSG CFSG.RankThree.PartOne CFSG.Quasithin CFSG.CGT.PushingUpLit
 open scoped commutatorElement
 
 section Group
-
-theorem exists_mul_of_sup {M : Type*} [Group M] {L T : Subgroup M}
-    (hT : T ≤ Subgroup.normalizer (L : Set M)) {g : M} (hg : g ∈ L ⊔ T) :
-    ∃ l ∈ L, ∃ x ∈ T, g = l * x := by
-  let P : Subgroup M :=
-    { carrier := {g | ∃ l ∈ L, ∃ x ∈ T, g = l * x}
-      one_mem' := ⟨1, L.one_mem, 1, T.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨l₁, hl₁, x₁, hx₁, rfl⟩ ⟨l₂, hl₂, x₂, hx₂, rfl⟩
-        refine ⟨l₁ * (x₁ * l₂ * x₁⁻¹), L.mul_mem hl₁ ?_, x₁ * x₂, T.mul_mem hx₁ hx₂, by group⟩
-        exact (Subgroup.mem_normalizer_iff.mp (hT hx₁) l₂).mp hl₂
-      inv_mem' := by
-        rintro _ ⟨l, hl, x, hx, rfl⟩
-        refine ⟨x⁻¹ * l⁻¹ * x, ?_, x⁻¹, T.inv_mem hx, by group⟩
-        have h1 := (Subgroup.mem_normalizer_iff.mp (hT (T.inv_mem hx)) l⁻¹).mp (L.inv_mem hl)
-        simpa using h1 }
-  have hLP : L ≤ P := fun l hl => ⟨l, hl, 1, T.one_mem, by simp⟩
-  have hTP : T ≤ P := fun x hx => ⟨1, L.one_mem, x, hx, by simp⟩
-  exact (sup_le hLP hTP) hg
 
 end Group
 

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtE217R3TwoD
 public import CFSG.Quasithin.Vol2.GoldschmidtE217R3OddPaired
 public import CFSG.Quasithin.Vol2.GoldschmidtE217R3Borel
 public import CFSG.Quasithin.Vol2.Ch3E213MOL3
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -59,7 +60,7 @@ theorem r3Pkg2d_of_three (hA : Ch3E213M.OL.KFactL3U3OuterInv) (hNot : KFactL3U3N
   have hnab := nonab_star' (M := M) hS.mem_cComp
   have hmp := hS.toHyp2.hyp.minParabolic
   have hX := asHyp_star' hmp hS.mem_cComp hS.eq_sup hC2 hsimp
-    (Ch3E213M.OL.center_eq_bot_of_simple hnab) hnab
+    (center_eq_bot_of_nonabelian hnab) hnab
   have hKH : K ≤ H := le_of_mem_cComp hS.mem_cComp
   have hTK : E2.star M H (T ⊓ K) = E2.star M H T ⊓ E2.star M H K :=
     star_inf_T hmp.isSylow hS.mem_cComp.2.2.1 hKH

@@ -98,7 +98,7 @@ theorem qTwoFrontQ_core {K : Type} [Field K] [Finite K] [CharP K 2] {f n : ℕ}
     intro h
     rw [h, map_one] at hu_psi
     exact ht1 hu_psi.symm
-  obtain ⟨ω, hω, hω0, hω1⟩ := qTwoFrontQ_exists_fixed hK hf
+  obtain ⟨ω, hω, hω0, hω1⟩ := LieKnownR2.Short.su_exists_fixed_ne_zero_ne_one hK hf
   obtain ⟨v, hv2, huv, hcomm, hv_non, huv_non⟩ :=
     qTwoFrontQ_second_involution hK hω hω0 hω1 hu2 hu1
   have hBcent : ψ v ∈ Subgroup.centralizer (H : Set G) :=

@@ -15,18 +15,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
 
 variable {F : Type} [Field F]
 
-theorem comm_mem_unitriangular {n : ℕ} {b₁ b₂ : SpecialLinearGroup (Fin n) F}
-    (h₁ : b₁ ∈ upperTriangular n F) (h₂ : b₂ ∈ upperTriangular n F) :
-    b₁ * b₂ * b₁⁻¹ * b₂⁻¹ ∈ unitriangular n F := by
-  set x : upperTriangular n F := ⟨b₁, h₁⟩
-  set y : upperTriangular n F := ⟨b₂, h₂⟩
-  have h : x * y * x⁻¹ * y⁻¹ ∈ (diagHomLin n F).ker := by
-    rw [MonoidHom.mem_ker, map_mul, map_mul, map_mul, map_inv, map_inv,
-      mul_comm (diagHomLin n F x) (diagHomLin n F y)]
-    group
-  rw [ker_diagHomLin, Subgroup.mem_subgroupOf] at h
-  exact h
-
 theorem proj_mul_comm_iff {u M : SpecialLinearGroup (Fin 3) F} (hu : u ∈ unitriangular 3 F)
     (hM : M ∈ upperTriangular 3 F) :
     proj 3 F u * proj 3 F M = proj 3 F M * proj 3 F u ↔ u * M = M * u := by
@@ -34,7 +22,7 @@ theorem proj_mul_comm_iff {u M : SpecialLinearGroup (Fin 3) F} (hu : u ∈ unitr
   · intro h
     have h1 : proj 3 F (M * u * M⁻¹) = proj 3 F u := by
       rw [map_mul, map_mul, map_inv, ← h, mul_inv_cancel_right]
-    have h2 := proj_injOn_unitriangular 3 (LinearFlag.conj_mem_unitriangular hM hu) hu h1
+    have h2 := proj_injOn_unitriangular 3 (H13.conj_mem_unitriangular_ch615 hM hu) hu h1
     calc u * M = M * u * M⁻¹ * M := by rw [h2]
       _ = M * u := by group
   · intro h
@@ -188,13 +176,6 @@ theorem card_inf_centralizer_le [Finite F] [CharP F 2] {M : SpecialLinearGroup (
     _ ≤ Nat.card E := Nat.card_le_card_of_injective _ hTE
     _ ≤ Nat.card F := card_solutions_le _ _ _ _ _ hns
 
-theorem isPGroup_projUnitriangular [Finite F] [CharP F 2] :
-    IsPGroup 2 (projUnitriangular 3 F) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hP⟩ := exists_sylow_projUnitriangular (K := F) 2 (n := 3) (by norm_num)
-  rw [← hP]
-  exact P.isPGroup
-
 theorem four_lt_relIndex [Finite F] [CharP F 2] (hq : 4 ≤ Nat.card F) {c : projectiveSL 3 F}
     (hc : c ∈ Subgroup.normalizer ((projUnitriangular 3 F : Subgroup (projectiveSL 3 F)) :
       Set (projectiveSL 3 F))) (h3 : orderOf c = 3) :
@@ -207,7 +188,7 @@ theorem four_lt_relIndex [Finite F] [CharP F 2] (hq : 4 ≤ Nat.card F) {c : pro
       (M : Matrix (Fin 3) (Fin 3) F) 1 1 = (M : Matrix (Fin 3) (Fin 3) F) 2 2) := by
     rintro ⟨h01, h12⟩
     have hU := proj_mem_projUnitriangular_of_diag hM h01 h12
-    obtain ⟨k, hk⟩ := isPGroup_projUnitriangular (F := F) ⟨_, hU⟩
+    obtain ⟨k, hk⟩ := H13.KG4413.isPGroup_projUnitriangular_three (F := F) ⟨_, hU⟩
     have hk' : proj 3 F M ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     have hd : orderOf (proj 3 F M) ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
     rw [h3] at hd

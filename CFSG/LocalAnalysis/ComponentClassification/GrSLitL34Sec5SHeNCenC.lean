@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SHeNEight
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -51,12 +52,12 @@ theorem oddCore_central_of_swap (hS : SchreierFor Blueprint.Catalog)
   have hN'N₂' : ∀ m ∈ N', c' * m * c'⁻¹ ∈ N₂' := by
     intro m hm
     show c * (m : X) * c⁻¹ ∈ N₂
-    rw [hN₂, UnbalancedLayer.mem_conjugate_iff,
+    rw [hN₂, SolAltLit.mem_conjugate_iff_conj,
       show c * (c * (m : X) * c⁻¹) * c⁻¹ = (c * c) * m * (c * c)⁻¹ by group, hcc]
     simpa using mem_subgroupOf.mp hm
   have hN₂'N' : ∀ n ∈ N₂', c' * n * c'⁻¹ ∈ N' := fun n hn => by
     show c * (n : X) * c⁻¹ ∈ N
-    exact UnbalancedLayer.mem_conjugate_iff.mp (mem_subgroupOf.mp hn)
+    exact SolAltLit.mem_conjugate_iff_conj.mp (mem_subgroupOf.mp hn)
   set π := QuotientGroup.mk' (pPrimeCore 2 ↥Cw) with hπ
   set A := N'.map π with hA
   set Bq := N₂'.map π with hBq
@@ -64,8 +65,8 @@ theorem oddCore_central_of_swap (hS : SchreierFor Blueprint.Catalog)
   have hOQ : pPrimeCore 2 (↥Cw ⧸ pPrimeCore 2 ↥Cw) = ⊥ := pPrimeCore_quotient_pPrimeCore_eq_bot 2
   have hAp : IsPComponent 2 A := isPComponent_map hNp
   have hBp : IsPComponent 2 Bq := isPComponent_map hN₂p
-  have hAc := HeldFix.isComponent_of_isPComponent hOQ hAp
-  have hBc := HeldFix.isComponent_of_isPComponent hOQ hBp
+  have hAc := GSThmB.B5a.isComponent_of_isPComponent hOQ hAp
+  have hBc := GSThmB.B5a.isComponent_of_isPComponent hOQ hBp
   have hAB : A ≠ Bq := by
     intro h
     have h1 : N' = N₂' := GSThmB.OddQuot.eq_of_map_eq π GSThmB.OddQuot.not_two_dvd_card_ker
@@ -106,7 +107,7 @@ theorem oddCore_central_of_swap (hS : SchreierFor Blueprint.Catalog)
   have hEN : zpowers c' ≤ normalizer ((N' ⊔ N₂' : Subgroup ↥Cw) : Set ↥Cw) := by
     have hle : ∀ y ∈ N' ⊔ N₂', c' * y * c'⁻¹ ∈ N' ⊔ N₂' := by
       have h : N' ⊔ N₂' ≤ (N' ⊔ N₂').comap (MulAut.conj c').toMonoidHom :=
-        sup_le (fun m hm => mem_sup_right (hN'N₂' m hm)) (fun n hn => mem_sup_left (hN₂'N' n hn))
+        sup_le (fun m hm => Subgroup.mem_sup_right (hN'N₂' m hm)) (fun n hn => Subgroup.mem_sup_left (hN₂'N' n hn))
       intro y hy
       exact h hy
     rw [zpowers_le, mem_normalizer_iff]
@@ -246,7 +247,7 @@ theorem oddCore_central_of_swap (hS : SchreierFor Blueprint.Catalog)
           (N ⊓ centralizer ({e'} : Set X)).subtype⁆ ≤
       (pPrimeCore 2 ↥(centralizer ({e'} : Set X))).map (centralizer ({e'} : Set X)).subtype :=
     fun e' he' he1 => GrS5.commutator_oddCore_pLayer_le hS hUO hheld hK hw2 hNw hNp
-      (mem_centralizer_singleton_iff.mp (hEu he')).symm (HeKC.centralizer_ne_top hsimp hnab he1)
+      (mem_centralizer_singleton_iff.mp (hEu he')).symm (asm_centralizer_ne_top hsimp hnab he1)
   exact oddCore_le_center_of_wGroup_eq_bot hNw hNp hEu hEe.1 hEe.2 (by omega) hENN hEcen hWE
     hbal (Or.inr hE8)
 

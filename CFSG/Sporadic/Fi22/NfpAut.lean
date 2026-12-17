@@ -2,7 +2,9 @@ module
 
 public import CFSG.Sporadic.Fi22.Classes
 public import CFSG.Sporadic.Fi22.Centralizer
-public import CFSG.Sporadic.Fi22.NfpCert
+import Certificates.Kernel.Fi22Nfp.Final
+public import Certificates.Certificate1010
+public meta import Certificates.Data.CFSGNative.Fi22.Nfp
 
 public section
 
@@ -26,9 +28,9 @@ theorem nfp_parts :
       sift TS LS sylQb chainQ 0 (apT (compT 3510 nfpU (compT 3510 LS[2 * j]! nfpU)) chainQ) =
         true) ∧
     ∀ k < (tabS 0).size, ∀ B ∈ tabS 1, leafNfp (tabS 0)[k]! B nfpU = true := by
-  have h : nfpChecks orb 3 = true := nfp_certificate
+  have h : nfpChecks orb 3 = true := Certificates.certificate1010
   unfold nfpChecks at h
-  simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, allIn_eq_true] at h
+  simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, KS.PK.mth_allIn_iff] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩ := h
   refine ⟨h1, h2, h3, fun i hi => h4 i (Nat.zero_le _) hi, h5,
     fun j hj => h6 j (Nat.zero_le _) hj, fun j hj => h7 j (Nat.zero_le _) hj,
@@ -149,12 +151,10 @@ theorem nfpPt_val {j : ℕ} (hj : j < 6) : (nfpPt j).val = nfpBase[j]! :=
 noncomputable abbrev nfpG
     (l : ℕ) : Equiv.Perm (Fin 3510) := tauIdx (nfpPt l)
 
-theorem nfpBase_size : nfpBase.size = 6 := rfl
-
 theorem nfpTabs_get {j : ℕ} (hj : j < 6) : nfpTabs[j]! = tabOf orb nfpBase[j]! := by
   unfold nfpTabs
-  rw [getElem!_pos _ j (by rw [Array.size_map, nfpBase_size]; exact hj), Array.getElem_map,
-    getElem!_pos nfpBase j (by rw [nfpBase_size]; exact hj)]
+  rw [getElem!_pos _ j (by rw [Array.size_map, CertificateChecks.KernelFi22N.nfpBase_size]; exact hj), Array.getElem_map,
+    getElem!_pos nfpBase j (by rw [CertificateChecks.KernelFi22N.nfpBase_size]; exact hj)]
 
 theorem rep_nfpTabs
     {l : ℕ} (hl : l < 6) : Rep 3510 nfpTabs[l]! (nfpG l) := by
@@ -285,32 +285,17 @@ theorem mem_nfpCand
   rw [Finset.mem_filter]
   refine ⟨Finset.mem_univ _, ?_⟩
   unfold candAt
-  rw [allIn_eq_true]
+  rw [KS.PK.mth_allIn_iff]
   intro k _ hk
   have h1 : 1 ≤ i := by omega
   have hc := (nfpTreeFacts h1 (by omega)).pts_lt k hk
   rw [beq_iff_eq, nfpCs_get hk, ← nfpPt_val hi]
   exact relKey_perm hσ hc (fix_nfpTree hσ h1 (by omega) hfix hk) (nfpPt i)
 
-private theorem card_filter_fin (p : ℕ → Bool) :
-    (Finset.univ.filter fun v : Fin 3510 => p v.val = true).card = (List.range 3510).countP p := by
-  have h : (Finset.univ.filter fun v : Fin 3510 => p v.val = true).map Fin.valEmbedding =
-      (Finset.range 3510).filter fun i => p i = true := by
-    ext i
-    simp only [Finset.mem_map, Finset.mem_filter, Finset.mem_univ, true_and, Fin.valEmbedding_apply,
-      Finset.mem_range]
-    constructor
-    · rintro ⟨v, hv, rfl⟩
-      exact ⟨v.2, hv⟩
-    · rintro ⟨hi, hp⟩
-      exact ⟨⟨i, hi⟩, hp, rfl⟩
-  rw [← Finset.card_map Fin.valEmbedding, h, List.countP_eq_length_filter]
-  simp [Finset.card, Finset.filter, Finset.range, Multiset.range]
-
 theorem card_nfpCand
     {i : ℕ} (h1 : 1 ≤ i) (h6 : i < 6) : (nfpCand i).card = nfpBounds[i]! := by
   unfold nfpCand
-  rw [ite_eq_right (by omega), card_filter_fin, ← nfp_parts.2.2.1 i h1 h6]
+  rw [ite_eq_right (by omega), card_filter_fin_eq_countP, ← nfp_parts.2.2.1 i h1 h6]
   rfl
 
 noncomputable abbrev nfpList : List (Fin 3510) := List.ofFn (n := 6) fun j => nfpPt j.val
@@ -356,7 +341,7 @@ theorem nfpU_lt
 
 theorem nfpU_nfpU
     {i : ℕ} (hi : i < 3510) : ap nfpU (ap nfpU i) = i := by
-  have := allIn_eq_true.1 nfp_parts.2.2.2.2.1 i (Nat.zero_le _) hi
+  have := KS.PK.mth_allIn_iff.1 nfp_parts.2.2.2.2.1 i (Nat.zero_le _) hi
   rwa [beq_iff_eq] at this
 
 @[expose] noncomputable def uOut : Equiv.Perm (Fin 3510) :=
@@ -382,12 +367,10 @@ theorem uOut_pt
   rw [uOut_val, nfpPt_val hj]
   exact nfp_parts.2.2.2.2.2.1 j hj
 
-theorem uImg_size : uImg.size = 6 := rfl
-
 theorem uImg_tab_get {j : ℕ} (hj : j < 6) :
     (uImg.map (tabOf orb))[j]! = tabOf orb uImg[j]! := by
   rw [getElem!_pos _ j (by rw [Array.size_map]; exact hj), Array.getElem_map,
-    getElem!_pos uImg j (by rw [uImg_size]; exact hj)]
+    getElem!_pos uImg j (by rw [CertificateChecks.KernelFi22N.uImg_size]; exact hj)]
 
 theorem uOut_conj_pt
     {j : ℕ} (hj : j < 6) :

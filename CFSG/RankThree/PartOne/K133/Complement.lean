@@ -37,6 +37,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -45,15 +47,6 @@ namespace CFSG.RankThree.PartOne.K133
 open scoped Pointwise
 
 variable {G : Type} [Group G]
-
-theorem exists_mul_of_mem_sup {T E : Subgroup G} (hET : E ≤ Subgroup.normalizer (T : Set G))
-    {w : G} (hw : w ∈ T ⊔ E) : ∃ τ ∈ T, ∃ a ∈ E, w = τ * a := by
-  have hWset : ((T ⊔ E : Subgroup G) : Set G) = (E : Set G) * (T : Set G) := by
-    rw [sup_comm]
-    exact Subgroup.coe_mul_of_left_le_normalizer_right E T hET
-  have hw' : w ∈ (E : Set G) * (T : Set G) := hWset ▸ hw
-  obtain ⟨a, ha, τ, hτ, rfl⟩ := hw'
-  exact ⟨a * τ * a⁻¹, (Subgroup.mem_normalizer_iff.1 (hET ha) τ).1 hτ, a, ha, by group⟩
 
 theorem exists_conj_of_complement [Finite G] {p : ℕ} (hp : p.Prime) {T E E' : Subgroup G}
     (hET : E ≤ Subgroup.normalizer (T : Set G)) (hE : IsPGroup p E) (hTp : ¬ p ∣ Nat.card T)
@@ -64,7 +57,7 @@ theorem exists_conj_of_complement [Finite G] {p : ℕ} (hp : p.Prime) {T E E' : 
   set W : Subgroup G := T ⊔ E with hW
   have hTW : T ≤ W := le_sup_left
   have hEW : E ≤ W := le_sup_right
-  have hWdec : ∀ w ∈ W, ∃ τ ∈ T, ∃ a ∈ E, w = τ * a := fun w hw => exists_mul_of_mem_sup hET hw
+  have hWdec : ∀ w ∈ W, ∃ τ ∈ T, ∃ a ∈ E, w = τ * a := fun w hw => Quasithin.SBd8.mem_sup_of_le_normalizer hET hw
   have hEWp : IsPGroup p (E.subgroupOf W) := hE.comap_subtype
   obtain ⟨Q, hEQ⟩ := hEWp.exists_le_sylow
   have hQE : (Q : Subgroup W) = E.subgroupOf W := by

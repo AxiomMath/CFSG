@@ -33,10 +33,6 @@ theorem powN_unpack {n w P : Nat} (hP : CnN n w P) (hid : unpack n w (pidn n w) 
     unfold powN ppowN
     rw [e, compA_unpackN hP c]
 
-theorem getElem!_map' {α β : Type} [Inhabited α] [Inhabited β] {a : Array α} {f : α → β}
-    {l : Nat} (hl : l < a.size) : (a.map f)[l]! = f a[l]! := by
-  rw [getElem!_pos (a.map f) l (by simpa using hl), getElem!_pos a l hl, Array.getElem_map]
-
 end CFSG.KC.Child3
 
 end

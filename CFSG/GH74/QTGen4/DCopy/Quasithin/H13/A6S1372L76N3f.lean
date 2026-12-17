@@ -26,7 +26,7 @@ theorem d4_of_F4 (h139 : Stmt13_3_9_F4) (h37 : A37ForSQTK)
     (hKN : K ≤ Subgroup.normalizer (N : Set G)) : N = ⊥ := by
   by_contra hN1
   have hloc : IsTwoLocal (Subgroup.normalizer (N : Set G)) := ⟨N, hN1, hN2, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hM := S.uniqueM.2 M' ⟨hM', hLT.trans hle⟩
   apply (S.lem13812_one_F4 h139 h37 h38 hH hK).1
   rw [← hM]

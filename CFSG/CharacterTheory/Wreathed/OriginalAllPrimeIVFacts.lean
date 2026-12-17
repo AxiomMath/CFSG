@@ -15,28 +15,6 @@ variable {G : Type} [Group G] [Finite G]
 
 section Basic
 
-theorem wreathedSetting_C_odd_le_oddCore (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G)
-    (e : S ≃* Wreath (2 ^ n)) (p f : ℕ) :
-    ∀ c ∈ (wreathedSetting n S e p f).C, Odd (orderOf c) →
-      c ∈ oddCoreIn (wreathedSetting n S e p f).C :=
-  IVFacts.wreath_C_odd_le_oddCore n hn S e p f
-
-theorem wreathedSetting_C_le_oddCore_sup_D (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G)
-    (e : S ≃* Wreath (2 ^ n)) (p f : ℕ) :
-    (wreathedSetting n S e p f).C ≤
-      oddCoreIn (wreathedSetting n S e p f).C ⊔ (wreathedSetting n S e p f).D :=
-  IVFacts.wreath_C_le_oddCore_sup_D n hn S e p f
-
-omit [Finite G] in
-theorem wreathedSetting_sylow_quaternion_element (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G)
-    (e : S ≃* Wreath (2 ^ n)) (p f : ℕ) :
-    ∃ y ∈ ((wreathedSetting n S e p f).S : Subgroup G),
-      y ∉ centerOf ((wreathedSetting n S e p f).S : Subgroup G) ∧
-      ∀ X : Subgroup G, X ≤ (wreathedSetting n S e p f).S →
-        ((wreathedSetting n S e p f).S : Subgroup G) ≤ Subgroup.normalizer (X : Set G) →
-          (∃ Q : Subgroup G, Q ≤ X ∧ Nonempty (Q ≃* QuaternionGroup 2)) → y ∈ X :=
-  IVFacts.wreath_quaternion_element n hn S e p f
-
 end Basic
 
 variable [IsSimpleGroup G]
@@ -241,17 +219,6 @@ theorem wreathedSetting_oddCore_C_inf_L₀_inverted
     IVFacts.wreathedSetting_exists_isWModel hnonab n hn S e hfour p f hp hpodd hf hlocal
   exact hW.oddCore_C_inf_L₀_inverted
 
-theorem wreathedSetting_propIV51
-    (hnonab : ∃ a b : G, a * b ≠ b * a)
-    (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n))
-    (hfour : ¬ Nonempty (centralizerFullQuotient n hn S e ≃* Equiv.Perm (Fin 4)))
-    (p f : ℕ) (hp : p.Prime) (hpodd : Odd p) (hf : 1 ≤ f)
-    (hlocal : CFSG.Assembly.LowTwoRank.StatedClassicalModel
-      (centralizerSimpleLayer n hn S e) .PSL 2 p f)
-    (hII : (wreathedSetting n S e p f).ChapterIIFacts) :
-    (wreathedSetting n S e p f).PropIV51 :=
-  IVFacts.wreath_propIV51 hnonab n hn S e hfour p f hp hpodd hf hlocal hII
-
 theorem wreathedSetting_ivNFacts
     (hnonab : ∃ a b : G, a * b ≠ b * a)
     (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n))
@@ -262,8 +229,8 @@ theorem wreathedSetting_ivNFacts
     (hII : (wreathedSetting n S e p f).ChapterIIFacts) :
     (wreathedSetting n S e p f).IVNFacts where
   L_normal := wreathedSetting_L_normal hnonab n hn S e hfour p f hp hpodd hf hlocal
-  C_odd_le_oddCore := wreathedSetting_C_odd_le_oddCore n hn S e p f
-  C_le_oddCore_sup_D := wreathedSetting_C_le_oddCore_sup_D n hn S e p f
+  C_odd_le_oddCore := IVFacts.wreath_C_odd_le_oddCore n hn S e p f
+  C_le_oddCore_sup_D := IVFacts.wreath_C_le_oddCore_sup_D n hn S e p f
   N_mod_L_cyclic := wreathedSetting_N_mod_L_cyclic hnonab n hn S e hfour p f hp hpodd hf hlocal
   C_inf_L_commutator :=
     wreathedSetting_C_inf_L_commutator hnonab n hn S e hfour p f hp hpodd hf hlocal
@@ -287,7 +254,7 @@ theorem wreathedSetting_ivNFacts
     wreathedSetting_oddCore_C_inf_L₀_centralized hnonab n hn S e hfour p f hp hpodd hf hlocal
   oddCore_C_inf_L₀_inverted :=
     wreathedSetting_oddCore_C_inf_L₀_inverted hnonab n hn S e hfour p f hp hpodd hf hlocal
-  sylow_quaternion_element := wreathedSetting_sylow_quaternion_element n hn S e p f
-  propIV51 := wreathedSetting_propIV51 hnonab n hn S e hfour p f hp hpodd hf hlocal hII
+  sylow_quaternion_element := IVFacts.wreath_quaternion_element n hn S e p f
+  propIV51 := IVFacts.wreath_propIV51 hnonab n hn S e hfour p f hp hpodd hf hlocal hII
 
 end CFSG.Wreathed.OriginalAllPrime

@@ -40,7 +40,7 @@ theorem ggWNormConcl_of_centralCover_innerAction
     GGWNormConcl ι φ h α s := by
   classical
   obtain ⟨β, -, hβN, hβs⟩ := hs
-  have hz : ψ.ker = Subgroup.center L := BstarDesc.ker_eq_center hψ hker hR
+  have hz : ψ.ker = Subgroup.center L := ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker hR
   let δ : MulAut R := BstarDesc.descAut hψ hz β
   obtain ⟨r, hr⟩ := hAut δ
   obtain ⟨l, hl⟩ := hψ r
@@ -168,7 +168,7 @@ theorem ggWNormConcl_of_centralCover_weylFrame
     rw [hmap, ← hWE, Subgroup.map_map]
     congr 1
   obtain ⟨β, -, hβN, hβs⟩ := hs
-  have hz : ψ.ker = Subgroup.center L := BstarDesc.ker_eq_center hψ hker hR
+  have hz : ψ.ker = Subgroup.center L := ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker hR
   let δ : MulAut R := BstarDesc.descAut hψ hz β
   have hδ : ∀ x, Λ (δ x) = β * Λ x * β⁻¹ := liftConj_descAut hψ hz Λ hΛψ β
   have hδE : ∀ x, δ x ∈ E ↔ x ∈ E := by

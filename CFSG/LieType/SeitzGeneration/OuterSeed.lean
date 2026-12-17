@@ -50,7 +50,7 @@ theorem heisB12_le_of_generic_column (h : UnitaryFieldData ℓ f K)
         ((y : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
           ((ge3 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
           (((y : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).map h.bar)ᵀ := by
-      rw [← val_inv_eq_star h y]
+      rw [← GH74.GLS.IVK.Proofs2.Std44UniConj.coe_inv_unitary h y]
       rfl
     rw [e, hge3m, conj_homMat h _ hyP]
   obtain ⟨ge1, hge1Q, hge1m⟩ := hge1
@@ -87,7 +87,7 @@ theorem heisB12_le_outerHeisClosure_of_large
     rintro rfl
     simp at hαN
   have hαb : h.bar α * α = 1 := by rw [bar_mul_self_eq_pow]; exact hαN
-  obtain ⟨a, ha⟩ := exists_orderOf_eq h
+  obtain ⟨a, ha⟩ := ug83_exists_orderOf h
   have ha0 : a ≠ 0 := by
     rintro rfl
     rw [orderOf_zero] at ha

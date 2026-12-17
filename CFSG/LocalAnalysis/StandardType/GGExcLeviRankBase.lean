@@ -8,7 +8,6 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankArith
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.ClassicalArith
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.ExcResOthStd
 public import CFSG.LocalAnalysis.StandardType.GGSixOddIndexF4RestLevi
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Rank1
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Generic
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
@@ -50,7 +49,6 @@ public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F9G2
@@ -105,111 +103,11 @@ open scoped MatrixGroups
 theorem pRank_specialLinear_le_ordQ {K : Type} [Field K] [Finite K] [CharP K 2] {p d : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) :
     CFSG.Open.pRank p (⊤ : Subgroup (SL(d, K))) ≤ d / CFSG.StandardType.OrdPNS.ordQ K p := by
-  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_charTwo hp hp2
+  have hpK : (p : K) ≠ 0 := RankThree.PartOne.LIT.natCast_ne_zero_of_charTwo hp hp2
   refine CFSG.SectionRank.pRank_le hp.one_lt fun F _ hF => ?_
   have hb := card_le_pow_of_injective_GL (G := SL(d, K)) (ι := Fin d) (K := K) hp hpK
     (φ := Matrix.SpecialLinearGroup.toGL) Matrix.SpecialLinearGroup.toGL_injective hF
   simpa using hb
-
-theorem card_le_pow_of_le_map_subtype {τ : Tag} {K : Type} [Field K] [Finite K] {p k : ℕ}
-    (hp : p.Prime) {S : Subgroup (adjointGroup τ K)} [Finite S]
-    (hS : CFSG.Open.pRank p (⊤ : Subgroup S) ≤ k) {E : Subgroup (ModGL τ K)}
-    (hE : E ≤ S.map (adjointGroup τ K).subtype) (hEel : IsElemAbelian p E) :
-    Nat.card E ≤ p ^ k := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : Fintype K := Fintype.ofFinite K
-  set E' : Subgroup (adjointGroup τ K) := E.comap (adjointGroup τ K).subtype with hE'def
-  have hErange : E ≤ (adjointGroup τ K).subtype.range :=
-    hE.trans (Subgroup.map_le_range _ _)
-  have hE'le : E' ≤ S := by
-    intro x hx
-    obtain ⟨y, hy, hyx⟩ := hE hx
-    rwa [show y = x from Subtype.ext hyx] at hy
-  have hcard : Nat.card E' = Nat.card E := by
-    calc Nat.card E' = Nat.card (E'.map (adjointGroup τ K).subtype) :=
-          (Subgroup.card_map_of_injective (adjointGroup τ K).subtype_injective).symm
-      _ = Nat.card E := by rw [hE'def, Subgroup.map_comap_eq_self hErange]
-  have hE'el : IsElemAbelian p E' :=
-    isElemAbelian_comap (adjointGroup τ K).subtype_injective hEel
-  obtain ⟨m, hm⟩ := (hE'el.isPGroup : IsPGroup p E').exists_card_eq
-  have hmle : m ≤ k := by
-    have h1 : m ≤ CFSG.Open.pRank p S :=
-      CFSG.SectionRank.le_pRank hp.one_lt hE'le hE'el hm
-    rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup S] at h1
-    exact h1.trans hS
-  calc Nat.card E = Nat.card E' := hcard.symm
-    _ = p ^ m := hm
-    _ ≤ p ^ k := Nat.pow_le_pow_right hp.pos hmle
-
-theorem commute_subsystemGroup_of_cartan_zero {K : Type} [Field K]
-    {A B : Set (Fin Tag.E8.rank)}
-    (h : ∀ a ∈ A, ∀ b ∈ B, Tag.cartan .E8 a b = 0) :
-    ∀ x ∈ subsystemGroup Tag.E8 K A, ∀ y ∈ subsystemGroup Tag.E8 K B, Commute x y := by
-  have hgen : ∀ x ∈ {g | ∃ i ∈ A, ∃ c : K,
-      g = xUnit Tag.E8 K i c ∨ g = yUnit Tag.E8 K i c},
-      ∀ y ∈ {g | ∃ i ∈ B, ∃ c : K,
-        g = xUnit Tag.E8 K i c ∨ g = yUnit Tag.E8 K i c}, Commute x y := by
-    rintro _ ⟨a, ha, c, rfl | rfl⟩ _ ⟨b, hb, d, rfl | rfl⟩
-    · exact (CFSG.HardMathSupport.Dickson.Sec6.I1431.excOth_commute_gen
-        (Or.inr (Or.inr (Or.inr rfl))) (h a ha b hb) c d).1
-    · exact (CFSG.HardMathSupport.Dickson.Sec6.I1431.excOth_commute_gen
-        (Or.inr (Or.inr (Or.inr rfl))) (h a ha b hb) c d).2.1
-    · exact (CFSG.HardMathSupport.Dickson.Sec6.I1431.excOth_commute_gen
-        (Or.inr (Or.inr (Or.inr rfl))) (h a ha b hb) c d).2.2.1
-    · exact (CFSG.HardMathSupport.Dickson.Sec6.I1431.excOth_commute_gen
-        (Or.inr (Or.inr (Or.inr rfl))) (h a ha b hb) c d).2.2.2
-  intro x hx y hy
-  have hle : subsystemGroup Tag.E8 K B ≤
-      Subgroup.centralizer (subsystemGroup Tag.E8 K A : Set (ModGL Tag.E8 K)) := by
-    refine (Subgroup.closure_le _).2 fun y hy => ?_
-    have hle' : subsystemGroup Tag.E8 K A ≤
-        Subgroup.centralizer ({y} : Set (ModGL Tag.E8 K)) :=
-      (Subgroup.closure_le _).2 fun x hx =>
-        Subgroup.mem_centralizer_singleton_iff.2 (hgen x hx y hy).eq
-    exact Subgroup.mem_centralizer_iff.2 fun x hx =>
-      Subgroup.mem_centralizer_singleton_iff.1 (hle' hx)
-  exact Subgroup.mem_centralizer_iff.1 (hle hy) x hx
-
-theorem not_dvd_card_inf_subsystemGroup_e8 {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ}
-    (hp : p.Prime) (hpq : ¬ p ∣ Nat.card K - 1) {J₁ J₂ : Set (Fin Tag.E8.rank)}
-    (hcomm : ∀ x ∈ subsystemGroup Tag.E8 K J₁, ∀ y ∈ subsystemGroup Tag.E8 K J₂,
-      Commute x y) :
-    ¬ p ∣ Nat.card ↥(subsystemGroup Tag.E8 K J₁ ⊓ subsystemGroup Tag.E8 K J₂) := by
-  have : Fintype K := Fintype.ofFinite K
-  have hT : Nat.card (torusGroup Tag.E8 K) = (Nat.card K - 1) ^ 8 :=
-    CFSG.Timmesfeld.ExceptionalOrders.card_torusGroup_E8 (K := K)
-  have hle : subsystemGroup Tag.E8 K J₁ ⊓ subsystemGroup Tag.E8 K J₂ ≤
-      torusGroup Tag.E8 K := by
-    rintro z ⟨hz1, hz2⟩
-    have hz : (⟨z, hz1⟩ : subsystemGroup Tag.E8 K J₁) ∈
-        Subgroup.center (subsystemGroup Tag.E8 K J₁) := by
-      rw [Subgroup.mem_center_iff]
-      intro w
-      exact Subtype.ext (hcomm w w.2 z hz2).eq
-    exact supportedTorus_le_torusGroup J₁
-      ((mem_center_subsystemGroup_iff (g := ⟨z, hz1⟩)).1 hz).1
-  intro hd
-  have hdvd0 : Nat.card ↥(subsystemGroup Tag.E8 K J₁ ⊓ subsystemGroup Tag.E8 K J₂) ∣
-      Nat.card ↥(torusGroup Tag.E8 K) :=
-    Subgroup.card_dvd_of_le (H := subsystemGroup Tag.E8 K J₁ ⊓ subsystemGroup Tag.E8 K J₂)
-      (K := torusGroup Tag.E8 K) hle
-  rw [hT] at hdvd0
-  exact hpq (hp.dvd_of_dvd_pow (hd.trans hdvd0))
-
-theorem bound_subgroup_of_ambient {τ : Tag} {K : Type} [Field K] {p k : ℕ}
-    {J : Set (Fin τ.rank)}
-    (h : ∀ E : Subgroup (ModGL τ K), E ≤ subsystemGroup τ K J → IsElemAbelian p E →
-      Nat.card E ≤ p ^ k) :
-    ∀ F : Subgroup (subsystemGroup τ K J), IsElemAbelian p F → Nat.card F ≤ p ^ k := by
-  intro F hF
-  have hF' : IsElemAbelian p (F.map (subsystemGroup τ K J).subtype) := hF.map _
-  have hcard : Nat.card (F.map (subsystemGroup τ K J).subtype) = Nat.card F :=
-    Subgroup.card_map_of_injective (subsystemGroup τ K J).subtype_injective
-  have hle : F.map (subsystemGroup τ K J).subtype ≤ subsystemGroup τ K J := by
-    simpa [Subgroup.range_subtype] using
-      Subgroup.map_le_range (subsystemGroup τ K J).subtype F
-  rw [← hcard]
-  exact h _ hle hF'
 
 theorem not_dvd_of_three_le_orderOf_natCast {q p : ℕ} (hp : p.Prime)
     (h3 : 3 ≤ orderOf ((q : ℕ) : ZMod p)) : ¬ p ∣ q := by
@@ -298,10 +196,6 @@ theorem mem_range_e8A2Node (j : Fin Tag.E8.rank) :
 
 theorem mem_range_e8E6Node (j : Fin Tag.E8.rank) :
     j ∈ Set.range e8E6Node ↔ j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 := by
-  fin_cases j <;> decide
-
-theorem mem_range_e8E7Node (j : Fin Tag.E8.rank) :
-    j ∈ Set.range e8E7Node ↔ j ≠ 7 := by
   fin_cases j <;> decide
 
 theorem e8A2Node_range : Set.range e8A2Node = ({6, 7} : Set (Fin Tag.E8.rank)) := by

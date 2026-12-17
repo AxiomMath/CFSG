@@ -20,7 +20,7 @@ theorem lieModel_psl42_of_mulEquiv_GL {G : Type} [Group G] (e : G ≃* GL (Fin 4
     by rw [Nat.card_zmod, pow_one], ?_⟩
   exact ⟨((e.trans (CFSG.QuasithinUnique.Setup.Family.slEquivGL 4).symm).trans
     (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq
-      (CFSG.QuasithinUnique.Setup.Family.scalars_zmod_two 4).symm))).trans
+      (G11.P4GL.scalars_trivial 4).symm))).trans
     (CFSG.QuasithinUnique.Id2519.projectiveSLEquivStatedProj 4 (ZMod 2))⟩
 
 variable {G : Type} [Group G] [Finite G] {Gs : Fin 3 → Subgroup G}

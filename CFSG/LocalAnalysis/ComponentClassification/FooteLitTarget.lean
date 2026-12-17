@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UGSChainTargetProduction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -32,7 +33,7 @@ theorem kProper_orbit_target_production_of_schreier {G : Type} [Group G] [Finite
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Ca := centralizer ({a} : Set G) with hCa
   set Hb := centralizer ({b} : Set G) with hHb
-  have hJaJ : conjugate J a = J := UnbalancedCorr.conjugate_eq_self_of_le_centralizer hJa
+  have hJaJ : conjugate J a = J := StandardType.GGPumpup.conjugate_eq_of_le_centralizer hJa
   have hKe : ∀ k ∈ J ⊔ conjugate J a, k⁻¹ * b⁻¹ * k * b ∈ (pPrimeCore 2 Ca).map Ca.subtype := by
     intro k hk
     rw [hJaJ, sup_idem] at hk
@@ -107,7 +108,7 @@ theorem kProper_orbit_target_production_of_schreier {G : Type} [Group G] [Finite
     intro h
     have h1 := UnbalancingLocal.Correspondence.gsFixedLayer_subgroupOf hKHb haHb
     rw [← hK'eq] at h1
-    apply UGSChain.eq_of_subgroupOf_eq hTHb
+    apply subgroupOf_injective_of_le hTHb
       ((gsFixedLayer_le_inf _ a).trans (inf_le_left.trans hKHb))
     rw [h1]
     exact h.symm
@@ -118,7 +119,7 @@ theorem kProper_orbit_target_production_of_schreier {G : Type} [Group G] [Finite
   refine ⟨M, hMHb, hM', hTK, hTKpc, hle, fun hcase => hcorr (hfix ?_), fun hMa hidx => ?_⟩
   · rcases hcase with hne | hidx
     · refine hswap fun h => hne ?_
-      exact UGSChain.eq_of_subgroupOf_eq hMHb hMaHb (h.trans hconj)
+      exact subgroupOf_injective_of_le hMHb hMaHb (h.trans hconj)
     · exact (heqc hidx).1
   · obtain ⟨hlay, hcov⟩ := heqc hidx
     have hcov' := congrArg (map Hb.subtype) (hcov (hstable hMa))

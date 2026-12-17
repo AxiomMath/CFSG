@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.N7FixSylow
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -16,11 +18,6 @@ private lemma p9uN7DG_inv_mul_comm {M : Type*} [Monoid M] {a b c : M} (hab : a *
   calc c * a = c * (a * (b * c)) := by rw [hbc, mul_one]
     _ = c * (b * (a * c)) := by rw [hinner]
     _ = a * c := by rw [← mul_assoc, hcb, one_mul]
-
-private lemma p9uN7DG_neg_eq_self (a : ZMod 3) (h : -a = a) : a = 0 := by
-  revert h
-  revert a
-  decide
 
 namespace N7Setup
 
@@ -97,7 +94,7 @@ theorem vanishesOn_iff_sgn_mulVec {S0 : Finset (Fin 8)} {v : Fin 8 → ZMod 3} :
   · intro h i hi
     have h' := congrFun h i
     simp [hi] at h'
-    exact p9uN7DG_neg_eq_self (v i) h'
+    exact ggQ2x_neg_eq_self_zero (v i) h'
 
 theorem vanishesOn_mulVec_of_mem_dentD {S0 : Finset (Fin 8)} {d : X} (hd : d ∈ S.dentD S0)
     {v : Fin 8 → ZMod 3} (hv : VanishesOn S0 v) : VanishesOn S0 (S.ρ d *ᵥ v) := by

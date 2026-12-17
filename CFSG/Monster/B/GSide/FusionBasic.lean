@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Monster.B.GSide.HClasses
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -264,12 +266,6 @@ theorem natCard_centralizer_swap (ψ : Subgroup.centralizer {d} ≃* K)
   Nat.card_congr ((CTIB.centralizerEquiv ψ x).symm.trans ((centralizerCommEquiv x hxd).trans
     (CTIB.centralizerEquiv ((centralizerConjEquiv g hg).trans ψ) ⟨d, hxd⟩))).toEquiv
 
-omit hR in
-theorem natCard_centralizer_of_isConj {y y' : K} (h : IsConj y y') :
-    Nat.card (Subgroup.centralizer {y}) = Nat.card (Subgroup.centralizer {y'}) := by
-  obtain ⟨w, rfl⟩ := isConj_iff.1 h
-  exact (Nat.card_congr (CTIB.centralizerEquiv (MulAut.conj w) y).toEquiv)
-
 theorem adjR_symm (hR1 : ∀ y y' : K, y ∈ R → y' ∈ R → IsConj y y')
     (ψ : Subgroup.centralizer {d} ≃* K) (hR0 : ψ ⟨d, mem_centralizer_singleton_self d⟩ ∉ R)
     (hRD : R ⊆ dH ψ) {r₀ : K} (hr₀ : r₀ ∈ R)
@@ -310,7 +306,7 @@ theorem adjR_symm (hR1 : ∀ y y' : K, y ∈ R → y' ∈ R → IsConj y y')
   have hcard : Nat.card (Subgroup.centralizer {ψx ⟨d, hxd⟩}) =
       Nat.card (Subgroup.centralizer {r₀}) := by
     rw [← natCard_centralizer_swap ψ x g hg' hxd]
-    exact natCard_centralizer_of_isConj (hR1 _ _ hyR hr₀)
+    exact natCard_centralizer_eq_of_isConj (hR1 _ _ hyR hr₀)
   have hy'R := hcls _ hy'D hy'ne hcard
   have h1 : adjR R ψ (x : G) d := (adjR_iff hR ψ hxD g hg' hxd).2 hy'R
   have h2 := adjR_conj hR ψ g₀ h1

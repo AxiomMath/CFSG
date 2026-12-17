@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Lemma43BQuot
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -9,32 +11,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10B123
 open Subgroup
 
 variable {Y : Type} [Group Y] {J₁ J₂ : Subgroup Y}
-
-theorem mem_sup_iff_of_comm (hc : ∀ a ∈ J₁, ∀ b ∈ J₂, a * b = b * a) {x : Y} :
-    x ∈ J₁ ⊔ J₂ ↔ ∃ a ∈ J₁, ∃ b ∈ J₂, a * b = x := by
-  constructor
-  · intro hx
-    let S : Subgroup Y :=
-      { carrier := {x | ∃ a ∈ J₁, ∃ b ∈ J₂, a * b = x}
-        mul_mem' := by
-          rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-          exact ⟨a * a', J₁.mul_mem ha ha', b * b', J₂.mul_mem hb hb', by
-            calc a * a' * (b * b') = a * (a' * b) * b' := by simp only [mul_assoc]
-              _ = a * (b * a') * b' := by rw [hc a' ha' b hb]
-              _ = a * b * (a' * b') := by simp only [mul_assoc]⟩
-        one_mem' := ⟨1, J₁.one_mem, 1, J₂.one_mem, mul_one 1⟩
-        inv_mem' := by
-          rintro _ ⟨a, ha, b, hb, rfl⟩
-          exact ⟨a⁻¹, J₁.inv_mem ha, b⁻¹, J₂.inv_mem hb, by rw [hc a ha b hb, mul_inv_rev]⟩ }
-    have hle : J₁ ⊔ J₂ ≤ S := by
-      apply sup_le
-      · intro a ha
-        exact ⟨a, ha, 1, J₂.one_mem, mul_one a⟩
-      · intro b hb
-        exact ⟨1, J₁.one_mem, b, hb, one_mul b⟩
-    exact hle hx
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact (J₁ ⊔ J₂).mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
 
 theorem q_eq_one_of_mem_inf (hc : ∀ a ∈ J₁, ∀ b ∈ J₂, a * b = b * a) (Q₁ : A5Quot J₁) {x : Y}
     (hx₁ : x ∈ J₁) (hx₂ : x ∈ J₂) : Q₁.q ⟨x, hx₁⟩ = 1 := by
@@ -134,7 +110,7 @@ theorem commutes_d_of_mem_W (hc : ∀ a ∈ J₁, ∀ b ∈ J₂, a * b = b * a)
     {t₁ t₂ : Y} (ht₁ : t₁ ∈ J₁) (ht₂ : t₂ ∈ J₂) (ho₁ : orderOf t₁ = 5) (ho₂ : orderOf t₂ = 5)
     {W : Subgroup Y} (hW : IsPGroup 2 W) (hd : t₁ * t₂ ∈ normalizer (W : Set Y)) {v : Y} (hv : v ∈ W)
     (hvJ : v ∈ J₁ ⊔ J₂) : v * (t₁ * t₂) = (t₁ * t₂) * v := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hc).1 hvJ
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_forall_commute hc).1 hvJ
   have h1 : Q₁.q ⟨a, ha⟩ = 1 := q_eq_one_of_mul_mem hc Q₁ ht₁ ht₂ ho₁ hW hd ha hb hv
   have hc' : ∀ b ∈ J₂, ∀ a ∈ J₁, b * a = a * b := fun b hb a ha => (hc a ha b hb).symm
   have hd' : t₂ * t₁ ∈ normalizer (W : Set Y) := by rwa [← hc t₁ ht₁ t₂ ht₂]
@@ -227,7 +203,7 @@ theorem five_elem_mem (hc : ∀ a ∈ J₁, ∀ b ∈ J₂, a * b = b * a) (Q₁
     {t₁ t₂ : Y} (ht₁ : t₁ ∈ J₁) (ht₂ : t₂ ∈ J₂) (ho₁ : orderOf t₁ = 5) (ho₂ : orderOf t₂ = 5)
     {z : Y} (hz : z ∈ J₁ ⊔ J₂) (hzd : z * (t₁ * t₂) = (t₁ * t₂) * z) (hz5 : z ^ 5 = 1) :
     z ∈ zpowers t₁ ⊔ zpowers t₂ := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hc).1 hz
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_forall_commute hc).1 hz
   have hc' : ∀ a ∈ J₂, ∀ b ∈ J₁, a * b = b * a := fun a ha b hb => (hc b hb a ha).symm
   have hab : a * b = b * a := hc a ha b hb
   have htt : t₁ * t₂ = t₂ * t₁ := hc t₁ ht₁ t₂ ht₂

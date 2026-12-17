@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136T
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136S
 public import CFSG.Adapters.GeneralizedFitting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -35,45 +36,6 @@ private theorem w1369_commSub_iSup {ι : Sort*} (U : ι → Subgroup W)
       rw [heq]
       exact Subgroup.mul_mem _ ha hb
   · exact iSup_le fun i => commSub_mono (le_iSup U i) le_rfl
-
-omit [Finite W] in
-private theorem w1369_commSub_map_conj (U : Subgroup W) (X : Subgroup (MulAut W))
-    (g : MulAut W) :
-    commSub (U.map g.toMonoidHom) (X.map (MulAut.conj g).toMonoidHom) =
-      (commSub U X).map g.toMonoidHom := by
-  unfold commSub
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext c
-  constructor
-  · rintro ⟨x, hx, w, hw, rfl⟩
-    obtain ⟨x₀, hx₀, rfl⟩ := hx
-    obtain ⟨w₀, hw₀, rfl⟩ := hw
-    refine ⟨x₀ w₀ * w₀⁻¹, ⟨x₀, hx₀, w₀, hw₀, rfl⟩, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MulAut.mul_apply,
-      MulAut.inv_apply_self, map_mul, map_inv]
-  · rintro ⟨s, hs, rfl⟩
-    obtain ⟨x₀, hx₀, w₀, hw₀, rfl⟩ := hs
-    refine ⟨MulAut.conj g x₀, ⟨x₀, hx₀, rfl⟩, g w₀, ⟨w₀, hw₀, rfl⟩, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MulAut.mul_apply,
-      MulAut.inv_apply_self, map_mul, map_inv]
-
-omit [Finite W] in
-private theorem w1369_map_conj_conj (X : Subgroup (MulAut W)) (g : MulAut W) :
-    (X.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = X := by
-  have hcomp : (MulAut.conj g⁻¹).toMonoidHom.comp (MulAut.conj g).toMonoidHom =
-      MonoidHom.id (MulAut W) := by
-    ext x
-    simp [MulAut.conj_apply]
-  rw [Subgroup.map_map, hcomp, Subgroup.map_id]
-
-omit [Finite W] in
-private theorem w1369_stableUnder_sup {X : Subgroup (MulAut W)} {A B : Subgroup W}
-    (hA : StableUnder X A) (hB : StableUnder X B) : StableUnder X (A ⊔ B) := by
-  intro x hx u hu
-  obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.mp hu
-  rw [map_mul]
-  exact Subgroup.mul_mem_sup (hA x hx a ha) (hB x hx b hb)
 
 omit [Finite W] in
 private theorem w1369_commSub_sup (A B : Subgroup W) (X : Subgroup (MulAut W)) :
@@ -150,11 +112,11 @@ private theorem w1369_commSub_Vgen_eq {Y : Subgroup (MulAut W)} {L : Subgroup (M
         hT (g : MulAut W)⁻¹ (Y.inv_mem g.2)
           (fun h => hgN (by simpa using Subgroup.inv_mem _ h))
       have hWd : commSub ((Wd L).map (g : MulAut W).toMonoidHom) L = ⊥ := by
-        have h := w1369_commSub_map_conj (Wd L)
+        have h := UniquenessCase.PartTwo.c23a_commSub_map (Wd L)
           (L.map (MulAut.conj (g : MulAut W)⁻¹).toMonoidHom) (g : MulAut W)
         have hLmap : (L.map (MulAut.conj (g : MulAut W)⁻¹).toMonoidHom).map
             (MulAut.conj (g : MulAut W)).toMonoidHom = L := by
-          have := w1369_map_conj_conj L (g : MulAut W)⁻¹
+          have := s16c1b_map_conj_inv_map_conj L (g : MulAut W)⁻¹
           simpa using this
         rw [hTinv, Subgroup.map_bot, hLmap] at h
         exact h
@@ -233,12 +195,6 @@ private theorem w1369_dichotomy {K : Subgroup (MulAut W)} (hKne : K ≠ ⊥)
         exact hA)
 
 omit [Finite W] in
-private theorem w1369_perfect_of_isQuasisimple {X : Subgroup (MulAut W)}
-    (hX : CFSG.Open.IsQuasisimple X) : ⁅X, X⁆ = X := by
-  rw [← Subgroup.map_subtype_commutator, hX.1, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype]
-
-omit [Finite W] in
 private theorem w1369_map_eq_self_of_stable {X : Subgroup (MulAut W)} {U : Subgroup W}
     (hU : StableUnder X U) {x : MulAut W} (hx : x ∈ X) : U.map x.toMonoidHom = U := by
   apply le_antisymm
@@ -246,25 +202,6 @@ private theorem w1369_map_eq_self_of_stable {X : Subgroup (MulAut W)} {U : Subgr
     exact hU x hx u hu
   · intro u hu
     exact Subgroup.mem_map.mpr ⟨x⁻¹ u, hU x⁻¹ (X.inv_mem hx) u hu, by simp⟩
-
-omit [Finite W] in
-private theorem w1369_stableUnder_commSub {L : Subgroup (MulAut W)} {M : Subgroup W}
-    (hM : StableUnder L M) : StableUnder L (commSub M L) := by
-  intro l hl u hu
-  have hMmap : M.map l.toMonoidHom = M := w1369_map_eq_self_of_stable hM hl
-  have hLmap : L.map (MulAut.conj l).toMonoidHom = L :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (L.le_normalizer hl)
-  have h := w1369_commSub_map_conj M L l
-  rw [hMmap, hLmap] at h
-  have : l u ∈ (commSub M L).map l.toMonoidHom := Subgroup.mem_map.mpr ⟨u, hu, rfl⟩
-  rwa [← h] at this
-
-omit [Finite W] in
-private theorem w1369_stableUnder_inf {X : Subgroup (MulAut W)} {A B : Subgroup W}
-    (hA : StableUnder X A) (hB : StableUnder X B) : StableUnder X (A ⊓ B) := by
-  intro x hx u hu
-  obtain ⟨huA, huB⟩ := Subgroup.mem_inf.mp hu
-  exact Subgroup.mem_inf.mpr ⟨hA x hx u huA, hB x hx u huB⟩
 
 omit [Finite W] in
 private theorem w1369_map_conj_eq_self_of_comm {R L : Subgroup (MulAut W)}
@@ -286,25 +223,11 @@ private theorem w1369_map_conj_eq_self_of_comm {R L : Subgroup (MulAut W)}
     rw [hcom l hl, mul_assoc, mul_inv_cancel, mul_one]
 
 omit [Finite W] in
-private theorem w1369_map_conj_eq_self_of_normal {Y K : Subgroup (MulAut W)}
-    (hKY : K ≤ Y) (hKn : (K.subgroupOf Y).Normal) {g : MulAut W} (hg : g ∈ Y) :
-    K.map (MulAut.conj g).toMonoidHom = K := by
-  apply le_antisymm
-  · intro z hz
-    obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.mp hz
-    exact (Subgroup.normal_subgroupOf_iff hKY).mp hKn k g hk hg
-  · intro z hz
-    refine Subgroup.mem_map.mpr ⟨g⁻¹ * z * g, ?_, ?_⟩
-    · exact (Subgroup.normal_subgroupOf_iff hKY).mp hKn z g⁻¹ hz (Y.inv_mem hg)
-    · show g * (g⁻¹ * z * g) * g⁻¹ = z
-      group
-
-omit [Finite W] in
 private theorem w1369_commSub_idem {L : Subgroup (MulAut W)} {M : Subgroup W}
     (hLp : ⁅L, L⁆ = L) (hM : StableUnder L M) :
     commSub (commSub M L) L = commSub M L := by
   apply le_antisymm
-  · exact commSub_le_of_invariant (w1369_stableUnder_commSub hM)
+  · exact commSub_le_of_invariant (UniquenessCase.PartTwo.s16t3_stableUnder_commSub hM)
   · exact s13_perfect_chain L hLp (commSub (commSub M L) L) (commSub M L) M le_rfl le_rfl
 
 omit [Finite W] in
@@ -317,7 +240,7 @@ private theorem w1369_isComponentOf_map_conj {Y K X : Subgroup (MulAut W)}
     exact Subgroup.map_mono hX.1
   · have := hX.2.1.map (MulAut.conj g).toMonoidHom
     rwa [hKmap] at this
-  · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  · exact Open.IsQuasisimple.of_mulEquiv
       (X.equivMapOfInjective _ (MulAut.conj g).injective).symm hX.2.2
 
 omit [Finite W] in
@@ -386,7 +309,7 @@ private theorem w1369_component_comm (hw2 : ∀ w : W, w ^ 2 = 1)
     (hKcent : K ≤ centSub (w1369_Vgen Y M)) (hXK : IsComponentOf X K)
     (hMstabL : StableUnder L M) (hMW : M ≤ Wd L) (hCM : Cd L ≤ M) (hCm : Cd L < M) :
     commSub (Wd L) X = ⊥ := by
-  have hLp : ⁅L, L⁆ = L := w1369_perfect_of_isQuasisimple c.comp.2.2
+  have hLp : ⁅L, L⁆ = L := UniquenessCase.PartTwo.s16t3_perfect_of_quasisimple c.comp.2.2
   have hMc : commSub M L ≠ ⊥ := w1369_commSub_ne_bot hCM hMW hCm
   have hMV : M ≤ w1369_Vgen Y M := by
     change M ≤ ⨆ g : Y, M.map (g : MulAut W).toMonoidHom
@@ -394,7 +317,7 @@ private theorem w1369_component_comm (hw2 : ∀ w : W, w ^ 2 = 1)
     exact (le_of_eq h1.symm).trans
       (le_iSup (fun g : Y => M.map (g : MulAut W).toMonoidHom) ⟨1, Y.one_mem⟩)
   have hXleY : X ≤ Y := hXK.1.trans hKY
-  have hXperf : ⁅X, X⁆ = X := w1369_perfect_of_isQuasisimple hXK.2.2
+  have hXperf : ⁅X, X⁆ = X := UniquenessCase.PartTwo.s16t3_perfect_of_quasisimple hXK.2.2
   have hXnot : ∀ g : MulAut W, g ∈ Y → X ≠ L.map (MulAut.conj g).toMonoidHom := by
     intro g hgY hEq
     exact hMc (by
@@ -418,7 +341,7 @@ private theorem w1369_component_comm (hw2 : ∀ w : W, w ^ 2 = 1)
     ext z
     simp
   have hXLcomm : ⁅X, L⁆ = ⊥ :=
-    CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hXcompY c.comp hXneL
+    UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hXcompY c.comp hXneL
   have hXfixM : commSub M X = ⊥ := by
     rw [commSub_eq_bot_iff]
     intro m hm
@@ -450,7 +373,7 @@ private theorem w1369_odd_contra (hw2 : ∀ w : W, w ^ 2 = 1)
     rw [hn]
     exact Odd.pow (hpp.odd_of_ne_two hp2)
   have hRne : R ≠ ⊥ := hpK
-  have hLp : ⁅L, L⁆ = L := w1369_perfect_of_isQuasisimple c.comp.2.2
+  have hLp : ⁅L, L⁆ = L := UniquenessCase.PartTwo.s16t3_perfect_of_quasisimple c.comp.2.2
   have hMc : commSub M L ≠ ⊥ := w1369_commSub_ne_bot hCM hMW hCm
   have hMV : M ≤ w1369_Vgen Y M := by
     change M ≤ ⨆ g : Y, M.map (g : MulAut W).toMonoidHom
@@ -479,7 +402,7 @@ private theorem w1369_odd_contra (hw2 : ∀ w : W, w ^ 2 = 1)
         Subgroup.map_subgroupOf_eq_of_le hRY, Subgroup.map_bot] at h
   have hRL : ⁅R, L⁆ = ⊥ := by rw [Subgroup.commutator_comm]; exact hRL'
   have hWdstab : StableUnder L (Wd L) :=
-    w1369_stableUnder_commSub (M := ⊤) (by intro x hx u hu; trivial)
+    UniquenessCase.PartTwo.s16t3_stableUnder_commSub (U := ⊤) (by intro x hx u hu; trivial)
   have hfixRstab : StableUnder L (fixV R) := by
     intro l hl v hv
     rw [mem_fixV]
@@ -497,7 +420,7 @@ private theorem w1369_odd_contra (hw2 : ∀ w : W, w ^ 2 = 1)
     have hLmap : L.map (MulAut.conj g).toMonoidHom = L :=
       w1369_map_conj_eq_self_of_comm hRL hgR
     have hmap : (Wd L).map g.toMonoidHom = Wd L := by
-      have h := w1369_commSub_map_conj (⊤ : Subgroup W) L g
+      have h := UniquenessCase.PartTwo.c23a_commSub_map (⊤ : Subgroup W) L g
       rw [Subgroup.map_top_of_surjective _ g.surjective, hLmap] at h
       exact h.symm
     rw [← hmap]
@@ -525,7 +448,7 @@ private theorem w1369_odd_contra (hw2 : ∀ w : W, w ^ 2 = 1)
       w1369_map_conj_eq_self_of_comm hLRcomm hl
     have hmap : D0.map l.toMonoidHom = D0 := by
       show (commSub (Wd L) R).map l.toMonoidHom = commSub (Wd L) R
-      rw [← w1369_commSub_map_conj, hWdmap, hRmap]
+      rw [← UniquenessCase.PartTwo.c23a_commSub_map, hWdmap, hRmap]
     rw [← hmap]
     exact Subgroup.mem_map_of_mem l.toMonoidHom hu
   have hWd_split : Wd L = W₀ ⊔ W₁ := by
@@ -545,7 +468,7 @@ private theorem w1369_odd_contra (hw2 : ∀ w : W, w ^ 2 = 1)
     have hRmap : R.map (MulAut.conj g).toMonoidHom = R :=
       w1369_map_conj_eq_self_of_normal hRY hRn hgY
     have hWdmap : (Wd L).map g.toMonoidHom = Wd L := by
-      have h := w1369_commSub_map_conj (⊤ : Subgroup W) L g
+      have h := UniquenessCase.PartTwo.c23a_commSub_map (⊤ : Subgroup W) L g
       rw [Subgroup.map_top_of_surjective _ g.surjective, hLmap] at h
       exact h.symm
     have hC0map : C0.map g.toMonoidHom = C0 := by
@@ -553,7 +476,7 @@ private theorem w1369_odd_contra (hw2 : ∀ w : W, w ^ 2 = 1)
       rw [Subgroup.map_inf _ _ g.toMonoidHom g.injective, hWdmap, ← fixV_map_conj_eq R g, hRmap]
     have hW0map : W₀.map g.toMonoidHom = W₀ := by
       show (commSub C0 L).map g.toMonoidHom = commSub C0 L
-      rw [← w1369_commSub_map_conj, hC0map, hLmap]
+      rw [← UniquenessCase.PartTwo.c23a_commSub_map, hC0map, hLmap]
     rw [← hW0map]
     exact Subgroup.mem_map_of_mem g.toMonoidHom hw
   have hW1stab : StableUnder (Y ⊓ Subgroup.normalizer (L : Set (MulAut W))) W₁ := by
@@ -565,15 +488,15 @@ private theorem w1369_odd_contra (hw2 : ∀ w : W, w ^ 2 = 1)
     have hRmap : R.map (MulAut.conj g).toMonoidHom = R :=
       w1369_map_conj_eq_self_of_normal hRY hRn hgY
     have hWdmap : (Wd L).map g.toMonoidHom = Wd L := by
-      have h := w1369_commSub_map_conj (⊤ : Subgroup W) L g
+      have h := UniquenessCase.PartTwo.c23a_commSub_map (⊤ : Subgroup W) L g
       rw [Subgroup.map_top_of_surjective _ g.surjective, hLmap] at h
       exact h.symm
     have hD0map : D0.map g.toMonoidHom = D0 := by
       show (commSub (Wd L) R).map g.toMonoidHom = commSub (Wd L) R
-      rw [← w1369_commSub_map_conj, hWdmap, hRmap]
+      rw [← UniquenessCase.PartTwo.c23a_commSub_map, hWdmap, hRmap]
     have hW1map : W₁.map g.toMonoidHom = W₁ := by
       show (commSub D0 L).map g.toMonoidHom = commSub D0 L
-      rw [← w1369_commSub_map_conj, hD0map, hLmap]
+      rw [← UniquenessCase.PartTwo.c23a_commSub_map, hD0map, hLmap]
     rw [← hW1map]
     exact Subgroup.mem_map_of_mem g.toMonoidHom hw
   have hVdecomp : w1369_Vgen Y (Wd L) = w1369_Vgen Y W₀ ⊔ w1369_Vgen Y W₁ := by
@@ -660,7 +583,7 @@ theorem lemmaF (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : MulAu
         (w1369_pCoreOf_subgroupOf_normal hKY hKn 2)
         ((CFSG.pCore_isPGroup (p := 2) (G := ↥K)).map K.subtype)
     have hlt : Cd L < M := lt_of_le_of_ne hCM (Ne.symm hMC)
-    have hLp : ⁅L, L⁆ = L := w1369_perfect_of_isQuasisimple c.comp.2.2
+    have hLp : ⁅L, L⁆ = L := UniquenessCase.PartTwo.s16t3_perfect_of_quasisimple c.comp.2.2
     rcases w1369_dichotomy hKne hO2K with ⟨X, hXK⟩ | ⟨p, hpp, hp2, hpK⟩
     · exfalso
       have hkey : ∀ g : Y, commSub ((Wd L).map (g : MulAut W).toMonoidHom) X = ⊥ := by
@@ -671,11 +594,11 @@ theorem lemmaF (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : MulAu
           w1369_isComponentOf_map_conj hKY hKn hXK (Y.inv_mem g.2)
         have hWdXg : commSub (Wd L) Xg = ⊥ :=
           w1369_component_comm hw2 c hPC hKY hKn hKcent hXgK hMstabL hMW hCM hlt
-        have h := w1369_commSub_map_conj (Wd L) Xg (g : MulAut W)
+        have h := UniquenessCase.PartTwo.c23a_commSub_map (Wd L) Xg (g : MulAut W)
         have hXgmap : Xg.map (MulAut.conj (g : MulAut W)).toMonoidHom = X := by
           show (X.map (MulAut.conj ((g : MulAut W)⁻¹)).toMonoidHom).map
             (MulAut.conj (g : MulAut W)).toMonoidHom = X
-          have := w1369_map_conj_conj X ((g : MulAut W)⁻¹)
+          have := s16c1b_map_conj_inv_map_conj X ((g : MulAut W)⁻¹)
           simpa using this
         rw [hWdXg, Subgroup.map_bot, hXgmap] at h
         exact h

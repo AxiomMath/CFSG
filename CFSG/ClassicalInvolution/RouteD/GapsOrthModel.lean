@@ -369,3 +369,24 @@ end Perp
 end Geometry
 
 end CFSG.ClassicalInvolution.RouteD.Gaps
+
+end
+
+namespace CFSG.ClassicalInvolution.RouteD.Exotic
+open CFSG.ClassicalInvolution.Models.OrthogonalPairs
+open QuadraticMap
+open CFSG.ClassicalInvolution.Generic
+variable {K : Type} {V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
+
+omit [FiniteDimensional K V] in
+public theorem commutes_of_orth_negSpace (hodd : Odd (Nat.card K)) {L L' : Subgroup (V ≃ₗ[K] V)}
+    {i i' : V ≃ₗ[K] V} (h : IsFundamental Q L i) (h' : IsFundamental Q L' i')
+    (horth : ∀ x ∈ negSpace i, ∀ y ∈ negSpace i', polar Q x y = 0) : Commutes L L' := by
+  have h2 := IsFundamental.two_ne_zero_of_odd hodd
+  obtain ⟨F, rfl, rfl⟩ := h
+  obtain ⟨F', rfl, rfl⟩ := h'
+  rw [negSpace_La_neg_one h2, negSpace_La_neg_one h2] at horth
+  rintro _ ⟨A, rfl⟩ _ ⟨B, rfl⟩
+  exact Frame.La_comm_of_orth (fun X Y => horth _ ⟨X, rfl⟩ _ ⟨Y, rfl⟩) A B
+
+end CFSG.ClassicalInvolution.RouteD.Exotic

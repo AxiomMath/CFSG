@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaCTRows
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaRowTwist
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -30,9 +33,9 @@ variable {K : Type} [Field K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)}
 theorem isometry_of_similarityPairs_two (hK : Nat.card K = 2) (g : similarityPairs Q) :
     g.val.left ∈ matrixIsometries Q ∧ ∀ X : matrixDerived Q,
       (matrixDerivedConjugation Q g X).val = g.val.left * X.val * g.val.left⁻¹ := by
-  have hr : g.val.right = 1 := q2RingEquiv_eq_one hK _
+  have hr : g.val.right = 1 := StandardType.ggOmW6dB_ringEquiv_eq_one hK _
   have hm : (multiplier Q g : K) = 1 :=
-    (eq_zero_or_eq_one_of_natCard_two hK _).resolve_left (Units.ne_zero _)
+    (eq_zero_or_eq_one_of_card hK _).resolve_left (Units.ne_zero _)
   refine ⟨(mem_matrixIsometries_iff Q _).2 fun v => ?_, fun X => ?_⟩
   · have h := multiplier_spec Q g v
     rw [coordinateSemilinearMap_apply, hr, hm, one_mul] at h

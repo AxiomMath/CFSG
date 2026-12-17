@@ -97,13 +97,6 @@ theorem inv_map_of_normalizes {L : Subgroup (MulAut W)} {V : Subgroup W} {σ : M
   refine ⟨(σ⁻¹ * x * σ) v, hV _ hx' v hv, ?_⟩
   simp [MulAut.mul_apply]
 
-theorem inv_sup {L : Subgroup (MulAut W)} {V V' : Subgroup W} (hV : ∀ x ∈ L, ∀ v ∈ V, x v ∈ V)
-    (hV' : ∀ x ∈ L, ∀ v ∈ V', x v ∈ V') : ∀ x ∈ L, ∀ v ∈ V ⊔ V', x v ∈ V ⊔ V' := by
-  intro x hx v hv
-  obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.1 hv
-  rw [map_mul]
-  exact (V ⊔ V').mul_mem (Subgroup.mem_sup_left (hV x hx a ha)) (Subgroup.mem_sup_right (hV' x hx b hb))
-
 end ModLevel
 
 @[expose] def Insp14622Nat : Prop :=

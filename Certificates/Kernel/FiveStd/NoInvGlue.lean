@@ -9,6 +9,8 @@ public import CFSG.GH74.GLS.Stage1.Main.Bridge
 public import CFSG.GH74.GLS.Stage2.Final.Named
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 public import CFSG.LocalAnalysis.SectionRank.CentralLift
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Init.Core
 
 public section
 
@@ -16,7 +18,7 @@ namespace CertificateChecks.FiveStd
 
 open CFSG.KC.FiveStdK CFSG.GH74.GLS.LU.Local.FiveStd CFSG.GH74.GLS.LU.Local.Five
 
-local instance instFact5 : Fact (Nat.Prime 5) := fact5
+local instance instFact5 : Fact (Nat.Prime 5) := CFSG.instFactPrimeFive
 
 local notation "ιF" => Mat.ιF (ZMod 5)
 
@@ -79,7 +81,7 @@ theorem pow_part {z c : E} (hz : validE z = true) (hc : validE c = true) {k p : 
     rw [hcode, powK_codeE, code_of_pow_eq_one hval (by rw [hM5.map_powE hz'v, ← pow_mul, h9])]
     exact Nat.beq_refl _
   have h2 := pwF_spec hpw hj h1
-  rw [hcode, beq_iff_eq'] at h2
+  rw [hcode, CFSG.nat_beq_iff] at h2
   have h3 := pow_eq_one_of_code hz'v h2
   rw [hpow] at h3
   calc ιF z ^ p = ιF c * ((ιF c)⁻¹ * ιF z ^ p * ιF c) * (ιF c)⁻¹ := by group
@@ -109,7 +111,7 @@ theorem pow2_part {e : E} (he : validE e = true) : (ιF e ^ 225) ^ 8 = 1 := by
     intro t ht
     obtain ⟨x, hx, rfl⟩ := (hmemP t).1 ht
     apply pow_eq_one_of_code (hVS0 x hx)
-    exact (beq_iff_eq' _ _).1 (List.all_eq_true.1 ex_s0 (codeE x) ((mem_S0 x).1 hx))
+    exact (CFSG.nat_beq_iff _ _).1 (List.all_eq_true.1 ex_s0 (codeE x) ((mem_S0 x).1 hx))
   have h2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hgj : ιF (powE e 225) ^ (2 ^ 7) = 1 := by
     rw [hM5.map_powE he, ← pow_mul]

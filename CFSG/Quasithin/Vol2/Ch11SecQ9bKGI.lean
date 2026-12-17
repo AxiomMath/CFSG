@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecQ9bKGH
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aS4B
 public import CFSG.Quasithin.Vol2.Ch11SecQ9bKGF
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 

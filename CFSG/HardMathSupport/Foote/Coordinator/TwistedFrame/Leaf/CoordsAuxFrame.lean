@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.CoordsAux
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.CoordsAuxData
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.CoordsAuxHard
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.DegZero
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -18,20 +20,11 @@ set_option linter.unusedSectionVars false
 
 namespace CoordsAux
 
-private theorem mem_frame_iff {τ : Tag} {K : Type} [Field K] [Finite K] {w : WeylGroup τ}
-    (D : LangLevi τ K w) (S : Set (Fin τ.rank → ℤ)) (x : ModGL τ K) :
-    x ∈ D.frame S ↔ x ∈ adjointGroup τ K ∧
-      D.g⁻¹ * baseChangeGL (algebraMap K D.L) x * D.g ∈ rootSpan τ D.L S := by
-  unfold LangLevi.frame
-  rw [Subgroup.mem_inf, Subgroup.mem_comap]
-  simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply, inv_inv]
-
 private theorem frame_commute (c : TwClass) {K : Type} [Field K] [Finite K]
     (D : LangLevi c.tag K c.w) : ∀ x ∈ c.X₁ D, ∀ y ∈ c.X₂ D, x * y = y * x := by
   intro x hx y hy
-  obtain ⟨-, hx'⟩ := (mem_frame_iff D _ x).1 hx
-  obtain ⟨-, hy'⟩ := (mem_frame_iff D _ y).1 hy
+  obtain ⟨-, hx'⟩ := (TwCardAux.mem_frame_iff D _ x).1 hx
+  obtain ⟨-, hy'⟩ := (TwCardAux.mem_frame_iff D _ y).1 hy
   have h := rootSpan_commute c D.L _ hx' _ hy'
   refine baseChangeGL_injective (algebraMap K D.L) ?_
   rw [map_mul, map_mul]
@@ -46,7 +39,7 @@ private theorem exists_mul_of_mem_sup (c : TwClass) {K : Type} [Field K] [Finite
     (D : LangLevi c.tag K c.w) {x : ModGL c.tag K} (hx : x ∈ c.X₁ D ⊔ c.X₂ D) :
     ∃ x₁ ∈ c.X₁ D, ∃ x₂ ∈ c.X₂ D, x = x₁ * x₂ := by
   have hle : c.X₁ D ≤ Subgroup.normalizer (c.X₂ D : Set (ModGL c.tag K)) := fun y hy =>
-    mem_normalizer_of_forall_mul_eq fun z hz => frame_commute c D y hy z hz
+    mem_normalizer_of_commutes fun z hz => frame_commute c D y hy z hz
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hle, Set.mem_mul] at hx
   obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := hx
   exact ⟨x₁, hx₁, x₂, hx₂, rfl⟩
@@ -74,7 +67,7 @@ private theorem coord_support_of_mem_rootSpan (c : TwClass) (F : Type) [Field F]
     rcases eq_or_lt_of_le hα.2 with h1 | h2
     ·
       have hD : α ∈ Deg1 c.tag := CoordAux.mem_Deg1.2 ⟨hr, h1.symm⟩
-      refine ⟨pinnedX_mem_Qθ_of_mem_Deg1 hD t, fun β hβ => ?_⟩
+      refine ⟨IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hD t, fun β hβ => ?_⟩
       have hne : β ≠ α := by
         rintro rfl
         exact hβ ⟨hD, hα.1⟩
@@ -99,7 +92,7 @@ theorem mem_X₁_of_support {q : ModGL c.tag K} (hq : q ∈ Qθ c.tag K)
       by_contra h
       exact hν ((hlB ν).2 (hs ν h)))
   show q ∈ D.frame c.S₁
-  refine (mem_frame_iff D c.S₁ q).2 ⟨Qθ_le_adjointGroup c.tag K hq, ?_⟩
+  refine (TwCardAux.mem_frame_iff D c.S₁ q).2 ⟨Qθ_le_adjointGroup c.tag K hq, ?_⟩
   change Ψ D q ∈ rootSpan c.tag D.L c.S₁
   rw [he]
   exact mul_mem (rootSubgroup_le_rootSpan_of_mem (highRoot_mem_S₁ c) hu)
@@ -108,8 +101,8 @@ theorem mem_X₁_of_support {q : ModGL c.tag K} (hq : q ∈ Qθ c.tag K)
 theorem support_of_mem_X {q : ModGL c.tag K} (hq : q ∈ Qθ c.tag K)
     (hX : q ∈ c.X₁ D ⊔ c.X₂ D) : ∀ β, κ D q β ≠ 0 → β ∈ Bset c := by
   obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := exists_mul_of_mem_sup c D hX
-  have ha : Ψ D x₁ ∈ rootSpan c.tag D.L c.S₁ := ((mem_frame_iff D _ x₁).1 hx₁).2
-  have hb : Ψ D x₂ ∈ Lθ c.tag D.L := rootSpan_S₂_le_Lθ c D.L ((mem_frame_iff D _ x₂).1 hx₂).2
+  have ha : Ψ D x₁ ∈ rootSpan c.tag D.L c.S₁ := ((TwCardAux.mem_frame_iff D _ x₁).1 hx₁).2
+  have hb : Ψ D x₂ ∈ Lθ c.tag D.L := rootSpan_S₂_le_Lθ c D.L ((TwCardAux.mem_frame_iff D _ x₂).1 hx₂).2
   have hΨ : Ψ D x₁ * Ψ D x₂ ∈ Qθ c.tag D.L := by
     rw [← Ψ_mul]
     exact Ψ_Qθ D hq

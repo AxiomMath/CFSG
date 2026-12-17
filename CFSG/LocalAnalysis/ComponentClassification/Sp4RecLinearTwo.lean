@@ -11,7 +11,7 @@ open CFSG Subgroup CFSG.Blueprint CFSG.Assembly.LowTwoRank
 theorem PairConfig.false_of_solvable {M : Type*} [Group M] [Finite M] {x : M}
     {K K' : Subgroup M} (hc : PairConfig M x K K')
     (hs : Group.IsSolvable ↥(centralizer ({x} : Set M))) : False :=
-  CatalogueBLinearTwoInvolution.no_pComponent_of_solvable 2 _ hc.isPComponent_K
+  CatalogueBGeneralLinear.no_pComponent_of_solvable 2 _ hc.isPComponent_K
 
 theorem PairConfig.false_of_embedding {M Y : Type*} [Group M] [Finite M] [Group Y] {x : M}
     {K K' : Subgroup M} (hc : PairConfig M x K K') (φ : M →* Y) (hφ : Function.Injective φ)

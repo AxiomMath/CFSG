@@ -52,6 +52,7 @@ public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -168,13 +169,13 @@ theorem sqCountLe_odd3 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
     isPerfect_spinGroup_quadOdd h2 hn3
   have hperf := Gaps.fundPerfect_modelUniv hp2 (t := .POmegaOdd) (n := 3) (e := e) trivial hadm
     (by omega)
-  have hnc := fund_noncentral_modelUniv (p := p) (e := e) (t := .POmegaOdd) (n := 3) trivial hadm
+  have hnc := S28.fund_noncentral_center (p := p) (f := e) (t := .POmegaOdd) (n := 3) trivial hadm
     (by simp)
   have hcard : Nat.card (GaloisField p e) = p ^ e := GaloisField.card p e (by omega)
   have hq2 : 2 ≤ p ^ e := by omega
   show SqCountLeOn .POmegaOdd ⟨spinGroup (quadOdd 3 (GaloisField p e)),
     oddDatum 3 (GaloisField p e)⟩ _
-  refine sqCountLeOn_of_spin hodd (five_le_card_galoisField hq)
+  refine sqCountLeOn_of_spin hodd (five_le_card_gf hq)
     (nondegenerate_polarBilin_quadOdd 3 _ h2) (range_spinAction_quadOdd h2 hn3)
     (centerScalar_quadOdd h2 hn3) hdim (fun F₁ F₂ h => ?_)
     (fun H _ ψ hψ => liftSim_quadOdd hp2 hn3 he ψ hψ) _ (fundCorr_odd hp2 hq hadm).1

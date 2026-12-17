@@ -6,6 +6,9 @@ public import CFSG.Alternating.Multipliers.Small
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitKGBase
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporSmall
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -27,17 +30,17 @@ theorem eq_of_isSmallOrder_dvd {c q₁ N₀ : ℕ} (hc : 0 < c) (hq₁ : 2 * c <
       by_contra hne
       exact hsmall q hlt (Nat.odd_iff.1 hodd) h5 (fun h => hne (hN'.trans h))
         (hN' ▸ Nat.mod_eq_zero_of_dvd hN)
-    · have := cubic_mono hge
+    · have := mul_sq_sub_one_mono hge
       have := Nat.le_of_dvd hc hN
       omega
 
 theorem smallCentralQuotient_quot_of_footeFamilyType {G : Type} [Group G] {L : Subgroup G}
     (h : FooteFamilyType L) : SmallCentralQuotient (L ⧸ pPrimeCore 2 L) := by
-  obtain ⟨e⟩ := nonempty_fusionZStar_quotient_equiv ↥L
+  obtain ⟨e⟩ := CatLeaf.nonempty_fusionZStar_equiv_center ↥L
   rcases h with he7 | ⟨p, n, hp, hp2, hn, h5, hm⟩
   · obtain ⟨e7⟩ := he7
     exact Or.inr (Or.inl ⟨e.symm.trans e7⟩)
-  · exact Or.inl ⟨p, n, hp, hp2, hn, h5, LieType.CurtisTits.lieModel_of_mulEquiv e hm⟩
+  · exact Or.inl ⟨p, n, hp, hp2, hn, h5, Blueprint.LieModel.of_mulEquiv e hm⟩
 
 theorem isSmallOrder_card_quot {G : Type} [Group G] [Finite G] {L : Subgroup G}
     (h : FooteFamilyType L) :
@@ -93,54 +96,6 @@ theorem commute_of_mem_coreActionKernel {G : Type} [Group G] {L : Subgroup G}
   calc g * j = g * j * (j⁻¹ * g⁻¹ * j * g) := by rw [h1, mul_one]
     _ = j * g := by group
 
-theorem map_conj_inf_centralizer_of_mem {M : Type*} [Group M] (H : Subgroup M) {g : M}
-    (hg : g ∈ H) (r : M) :
-    (H ⊓ centralizer ({r} : Set M)).map (MulAut.conj g).toMonoidHom =
-      H ⊓ centralizer ({g * r * g⁻¹} : Set M) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨w, ⟨hwH, hw⟩, rfl⟩
-    refine ⟨H.mul_mem (H.mul_mem hg hwH) (H.inv_mem hg), ?_⟩
-    calc g * w * g⁻¹ * (g * r * g⁻¹) = g * (w * r) * g⁻¹ := by group
-      _ = g * (r * w) * g⁻¹ := by rw [hw]
-      _ = g * r * g⁻¹ * (g * w * g⁻¹) := by group
-  · rintro ⟨hyH, hy⟩
-    refine ⟨g⁻¹ * y * g, ⟨H.mul_mem (H.mul_mem (H.inv_mem hg) hyH) hg, ?_⟩, by group⟩
-    calc g⁻¹ * y * g * r = g⁻¹ * (y * (g * r * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * r * g⁻¹) * y) * g := by rw [hy]
-      _ = r * (g⁻¹ * y * g) := by group
-
-theorem center_eq_bot_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : center B = ⊥) : center A = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hex : e x ∈ center B := by
-    rw [mem_center_iff]
-    intro y
-    obtain ⟨y', rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, mem_center_iff.mp hx y']
-  rw [h, mem_bot, map_eq_one_iff e e.injective] at hex
-  exact mem_bot.mpr hex
-
-theorem bddAbove_rank_set (H : Type*) [Group H] [Finite H] :
-    BddAbove {r : ℕ | ∃ A : Subgroup H, IsElementaryAbelian 2 A ∧ Nat.card A = 2 ^ r} := by
-  refine ⟨Nat.card H, ?_⟩
-  rintro r ⟨A, -, hA⟩
-  have h1 : r < 2 ^ r := Nat.lt_two_pow_self
-  have h2 : Nat.card A ≤ Nat.card H := Subgroup.card_le_card_group A
-  change r ≤ Nat.card H
-  omega
-
-theorem exists_elemAb_card_pRank (H : Type*) [Group H] [Finite H] :
-    ∃ A : Subgroup H, IsElementaryAbelian 2 A ∧ Nat.card A = 2 ^ CFSG.pRank 2 H := by
-  have hbot : IsElementaryAbelian 2 (⊥ : Subgroup H) :=
-    { toIsMulCommutative := inferInstance
-      exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun _ => Subsingleton.elim _ _ }
-  exact Nat.sSup_mem (s := {r : ℕ | ∃ A : Subgroup H, IsElementaryAbelian 2 A ∧
-    Nat.card A = 2 ^ r}) ⟨0, ⊥, hbot, by simp⟩ (bddAbove_rank_set H)
-
 theorem pRank_le_of_not_dvd {G : Type} [Group G] [Finite G] {k : ℕ}
     (h : ¬ 2 ^ (k + 1) ∣ Nat.card G) : CFSG.pRank 2 G ≤ k := by
   apply csSup_le'
@@ -155,8 +110,8 @@ theorem pRank_coreActionKernel_add_two_le {G : Type} [Group G] [Finite G] {L : S
     (hO : pPrimeCore 2 L = ⊥) (hZ : center L = ⊥) (hrk : CFSG.pRank 2 ↥L = 2) :
     CFSG.pRank 2 ↥(coreActionKernel L) + 2 ≤ CFSG.pRank 2 G := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨V, hV, hVc⟩ := exists_elemAb_card_pRank ↥L
-  obtain ⟨E, hE, hEc⟩ := exists_elemAb_card_pRank ↥(coreActionKernel L)
+  obtain ⟨V, hV, hVc⟩ := AGLEmbeddingD2.Tits.OrdinaryProofs.exists_max_rank_elemAbelian ↥L
+  obtain ⟨E, hE, hEc⟩ := AGLEmbeddingD2.Tits.OrdinaryProofs.exists_max_rank_elemAbelian ↥(coreActionKernel L)
   rw [hrk] at hVc
   set V' := V.map L.subtype with hV'def
   set E' := E.map (coreActionKernel L).subtype with hE'def
@@ -190,7 +145,7 @@ theorem pRank_coreActionKernel_add_two_le {G : Type} [Group G] [Finite G] {L : S
     rw [← hrange, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_prod,
       card_map_of_injective (coreActionKernel L).subtype_injective,
       card_map_of_injective L.subtype_injective, hEc, hVc, pow_add]
-  exact le_csSup (bddAbove_rank_set G) ⟨E' ⊔ V', hEl, hcard⟩
+  exact le_csSup (OddStandard.SmallF3.Omega.s7f_bddAbove_pRank G) ⟨E' ⊔ V', hEl, hcard⟩
 
 theorem footeKnownSmall_of_alt5 {G : Type} [Group G] [Finite G]
     {c : ℕ} (hodd : ∀ t : G, orderOf t = 2 → pPrimeCore 2 ↥(centralizer ({t} : Set G)) = ⊥)
@@ -202,7 +157,7 @@ theorem footeKnownSmall_of_alt5 {G : Type} [Group G] [Finite G]
   have hO := pPrimeCore_eq_bot_of_isTwoComponentAt ht (hodd t ht.1)
   have hLc : Nat.card L ∣ c := (Subgroup.card_dvd_of_le ht.2.1).trans (hcard t ht.1)
   obtain ⟨hZQ, -⟩ := center_eq_bot_and_nonempty_alt5 hL hLc h60
-  have hZ : center ↥L = ⊥ := center_eq_bot_of_mulEquiv
+  have hZ : center ↥L = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv
     (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hO.symm)) hZQ
   have := pRank_coreActionKernel_add_two_le hO hZ hL.2.2
   omega

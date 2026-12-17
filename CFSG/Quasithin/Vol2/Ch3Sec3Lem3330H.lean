@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3330
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -54,8 +57,8 @@ theorem stmt3_3_30_of_h
           T ≤ Subgroup.normalizer ((B.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
       intro g hg B hB hTB
       have hgT : g ∈ Subgroup.normalizer (T : Set G) := h.DN hg
-      have hTg : T.map (MulAut.conj g).toMonoidHom = T := A38.map_conj_eq_iff.mpr hgT
-      refine ⟨?_, le_normalizer_map_conj hgT hTB⟩
+      have hTg : T.map (MulAut.conj g).toMonoidHom = T := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hgT
+      refine ⟨?_, ggQ2_trivialLine_conj_normalizer hgT hTB⟩
       have := (isMaxElemAbelian_map_mulEquiv (MulAut.conj g)).mpr hB
       rwa [hTg] at this
     have hVne : vPlus L T ≠ ⊥ := by
@@ -69,12 +72,12 @@ theorem stmt3_3_30_of_h
       rw [hy, one_mul, mul_one]
     have hDV : ¬ D ≤ Subgroup.normalizer (vPlus L T : Set G) :=
       h.not_le_normalizer h38 h39 hVne (hVT.trans le_sup_right) hHV
-    obtain ⟨d, hdD, hdV⟩ := IsConcreteLE.not_le_iff_exists.mp hDV
+    obtain ⟨d, hdD, hdV⟩ := not_le_iff_exists_mem_notMem.mp hDV
     have hnot : ∀ g : G, g ∉ Subgroup.normalizer (vPlus L T : Set G) →
         ¬ (vPlus L T).map (MulAut.conj g).toMonoidHom ≤ vPlus L T := by
       intro g hg hle
       apply hg
-      refine A38.map_conj_eq_iff.mp (Subgroup.eq_of_le_of_card_ge hle ?_)
+      refine LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (Subgroup.eq_of_le_of_card_ge hle ?_)
       rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
     obtain ⟨hV₁, hTV₁⟩ := hperm d hdD _ hVmax hTV
     obtain ⟨hV₂, hTV₂⟩ := hperm d hdD _ hV₁ hTV₁
@@ -86,7 +89,7 @@ theorem stmt3_3_30_of_h
       by_contra hd2
       have h2 : ¬ ((vPlus L T).map (MulAut.conj d).toMonoidHom).map (MulAut.conj d).toMonoidHom ≤
           vPlus L T := by
-        rw [map_conj_map_conj, ← pow_two]
+        rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, ← pow_two]
         exact hnot _ hd2
       have hsup := hc _ _ hV₁ hV₂ hTV₁ hTV₂ (hnot d hdV) h2
       obtain ⟨b, hbV₁, hbC⟩ := hb _ hV₁ hTV₁ (hnot d hdV)
@@ -97,11 +100,11 @@ theorem stmt3_3_30_of_h
           autOn_sup_eq_of_comm hVab (hV₂.1.trans hTV)]
       have heq := B2_21 hVe hVT hTV hCQ hV₁ hbV₁ hbC hV₂ hauto
       apply hdV
-      refine A38.map_conj_eq_iff.mp ?_
+      refine LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp ?_
       have h1 := congrArg (fun X : Subgroup G => X.map (MulAut.conj d⁻¹).toMonoidHom) heq
-      simp only [map_conj_map_conj, inv_mul_cancel, map_conj_one, inv_mul_cancel_left] at h1
+      simp only [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel, conj_map_one, inv_mul_cancel_left] at h1
       exact h1
-    exact hdV ((Subgroup.zpowers_le.mpr hd2) (mem_zpowers_sq_of_odd hodd))
+    exact hdV ((Subgroup.zpowers_le.mpr hd2) (LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1QuotAux.mem_zpowers_sq_of_odd hodd))
   · exact absurd (h.isPSL_of_isLnBlock h38 h39 hTL hLn) (h29 G T M L D h)
 
 end CFSG.Quasithin.H13

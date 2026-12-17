@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergCCHSPresentation
+import Certificates.Kernel.HSCover18010.Glue
 
 public section
 
@@ -24,12 +25,7 @@ theorem coverRelators_eq : coverRelators (wordSet rels) wFree = wordSet coverWs 
 
 theorem card_coverWs_le
     : Finite (PG 3 coverWs) ∧ Nat.card (PG 3 coverWs) ≤ 2 * 44352000 :=
-  cover_bound
-
-theorem two_dvd_orderOf_coverWs :
-    2 ∣ orderOf (PresentedGroup.mk {r : FreeGroup (Fin 3) | r ∈ coverWs.map FreeGroup.mk}
-      (FreeGroup.mk kerWord)) :=
-  kerWord_order
+  CertificateChecks.KernelHS18010.cover_bound
 
 theorem card_cover_le
     : Finite Cover ∧ Nat.card Cover ≤ 2 * 44352000 := by
@@ -45,7 +41,7 @@ theorem two_dvd_orderOf_kerElt : 2 ∣ orderOf kerElt := by
   have key : ∀ S : Set (FreeGroup (Fin 3)), wordSet coverWs = S →
       2 ∣ orderOf (PresentedGroup.mk S (FreeGroup.mk kerWord)) := by
     rintro S rfl
-    exact two_dvd_orderOf_coverWs
+    exact CertificateChecks.KernelHS18010.kerWord_order
   exact key _ coverRelators_eq.symm
 
 theorem kerElt_mem : kerElt ∈ coverπ.ker := by

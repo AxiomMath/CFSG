@@ -15,81 +15,17 @@ public section
 open CFSG
 namespace CFSG.BlockSectionOrthogonality.Helpers
 
-theorem algebraicInteger_mem_localRing (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
-    (integer : BlocksAlgInt) : (integer : ℂ) ∈ BlocksLocalRing m := by
-  exact ⟨integer, 1, hm.isPrime.one_notMem, by simp⟩
-
-theorem localRing_zero_mem (m : Ideal BlocksAlgInt) (hm : m.IsMaximal) :
-    (0 : ℂ) ∈ BlocksLocalRing m := by
-  simpa using algebraicInteger_mem_localRing m hm 0
-
-theorem localRing_one_mem (m : Ideal BlocksAlgInt) (hm : m.IsMaximal) :
-    (1 : ℂ) ∈ BlocksLocalRing m := by
-  simpa using algebraicInteger_mem_localRing m hm 1
-
-theorem localRing_add_mem (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
-    {left right : ℂ} (hleft : left ∈ BlocksLocalRing m)
-    (hright : right ∈ BlocksLocalRing m) : left + right ∈ BlocksLocalRing m := by
-  rcases hleft with ⟨numeratorLeft, denominatorLeft, hdenominatorLeft, rfl⟩
-  rcases hright with ⟨numeratorRight, denominatorRight, hdenominatorRight, rfl⟩
-  have hdenominator : denominatorLeft * denominatorRight ∉ m := by
-    simpa only [hm.isPrime.mul_mem_iff_mem_or_mem, not_or] using
-      And.intro hdenominatorLeft hdenominatorRight
-  refine ⟨numeratorLeft * denominatorRight + numeratorRight * denominatorLeft,
-    denominatorLeft * denominatorRight, hdenominator, ?_⟩
-  have hleftZero : (denominatorLeft : ℂ) ≠ 0 := by
-    intro hzero
-    apply hdenominatorLeft
-    have : denominatorLeft = 0 := Subtype.ext hzero
-    simp [this]
-  have hrightZero : (denominatorRight : ℂ) ≠ 0 := by
-    intro hzero
-    apply hdenominatorRight
-    have : denominatorRight = 0 := Subtype.ext hzero
-    simp [this]
-  push_cast
-  simpa only [mul_comm] using div_add_div (numeratorLeft : ℂ)
-    (numeratorRight : ℂ) hleftZero hrightZero
-
-theorem localRing_mul_mem (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
-    {left right : ℂ} (hleft : left ∈ BlocksLocalRing m)
-    (hright : right ∈ BlocksLocalRing m) : left * right ∈ BlocksLocalRing m := by
-  rcases hleft with ⟨numeratorLeft, denominatorLeft, hdenominatorLeft, rfl⟩
-  rcases hright with ⟨numeratorRight, denominatorRight, hdenominatorRight, rfl⟩
-  refine ⟨numeratorLeft * numeratorRight, denominatorLeft * denominatorRight, ?_, ?_⟩
-  · simpa only [hm.isPrime.mul_mem_iff_mem_or_mem, not_or] using
-      And.intro hdenominatorLeft hdenominatorRight
-  · push_cast
-    exact div_mul_div_comm _ _ _ _
-
-theorem localRing_neg_mem (m : Ideal BlocksAlgInt)
-    {value : ℂ} (hvalue : value ∈ BlocksLocalRing m) : -value ∈ BlocksLocalRing m := by
-  rcases hvalue with ⟨numerator, denominator, hdenominator, rfl⟩
-  exact ⟨-numerator, denominator, hdenominator, by simp [neg_div]⟩
-
 @[expose] def localCoefficientSubring (m : Ideal BlocksAlgInt) (hm : m.IsMaximal) : Subring ℂ where
   carrier := BlocksLocalRing m
-  zero_mem' := localRing_zero_mem m hm
-  one_mem' := localRing_one_mem m hm
-  add_mem' := localRing_add_mem m hm
-  mul_mem' := localRing_mul_mem m hm
-  neg_mem' := localRing_neg_mem m
+  zero_mem' := BrauerThirdMainTheorem.Helpers.localRing_zero m hm
+  one_mem' := BrauerThirdMainTheorem.Helpers.localRing_one m hm
+  add_mem' := BrauerThirdMainTheorem.Helpers.localRing_add m hm
+  mul_mem' := BrauerThirdMainTheorem.Helpers.localRing_mul m hm
+  neg_mem' := BrauerThirdMainTheorem.Helpers.localRing_neg m
 
 @[simp] theorem mem_localCoefficientSubring (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
     (value : ℂ) : value ∈ localCoefficientSubring m hm ↔ value ∈ BlocksLocalRing m :=
   Iff.rfl
-
-theorem integral_mem_localRing (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
-    {value : ℂ} (hvalue : IsIntegral ℤ value) : value ∈ BlocksLocalRing m := by
-  exact algebraicInteger_mem_localRing m hm
-    ⟨value, (mem_integralClosure_iff ℤ ℂ).mpr hvalue⟩
-
-theorem algebraicInteger_coe_ne_zero_of_not_mem (m : Ideal BlocksAlgInt)
-    {integer : BlocksAlgInt} (hinteger : integer ∉ m) : (integer : ℂ) ≠ 0 := by
-  intro hzero
-  apply hinteger
-  have : integer = 0 := Subtype.ext hzero
-  simp [this]
 
 theorem localCoefficient_fraction_isUnit (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
     (numerator denominator : BlocksAlgInt) (hdenominator : denominator ∉ m)
@@ -102,8 +38,8 @@ theorem localCoefficient_fraction_isUnit (m : Ideal BlocksAlgInt) (hm : m.IsMaxi
   apply Subtype.ext
   change (numerator : ℂ) / (denominator : ℂ) *
     ((denominator : ℂ) / (numerator : ℂ)) = 1
-  field_simp [algebraicInteger_coe_ne_zero_of_not_mem m hnumerator,
-    algebraicInteger_coe_ne_zero_of_not_mem m hdenominator]
+  field_simp [BrauerThirdMainTheorem.Helpers.denominator_ne_zero m hnumerator,
+    BrauerThirdMainTheorem.Helpers.denominator_ne_zero m hdenominator]
 
 theorem localCoefficient_fraction_not_isUnit (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
     (numerator denominator : BlocksAlgInt) (hdenominator : denominator ∉ m)
@@ -120,8 +56,8 @@ theorem localCoefficient_fraction_not_isUnit (m : Ideal BlocksAlgInt) (hm : m.Is
   have hProduct : numerator * inverseNumerator = denominator * inverseDenominator := by
     apply Subtype.ext
     have hDenominator : (denominator : ℂ) * (inverseDenominator : ℂ) ≠ 0 :=
-      mul_ne_zero (algebraicInteger_coe_ne_zero_of_not_mem m hdenominator)
-        (algebraicInteger_coe_ne_zero_of_not_mem m hInverseDenominator)
+      mul_ne_zero (BrauerThirdMainTheorem.Helpers.denominator_ne_zero m hdenominator)
+        (BrauerThirdMainTheorem.Helpers.denominator_ne_zero m hInverseDenominator)
     have hCross := (div_eq_iff hDenominator).mp hComplex
     simpa only [one_mul, Subalgebra.coe_mul] using hCross
   have hInIdeal : numerator * inverseNumerator ∈ m := m.mul_mem_right _ hnumerator
@@ -151,7 +87,7 @@ instance localCoefficient_isLocalRing (m : Ideal BlocksAlgInt) (hm : m.IsMaximal
       (denominator : ℂ)
     rw [hValue]
     push_cast
-    field_simp [algebraicInteger_coe_ne_zero_of_not_mem m hdenominator]
+    field_simp [BrauerThirdMainTheorem.Helpers.denominator_ne_zero m hdenominator]
   · left
     have hUnit := localCoefficient_fraction_isUnit m hm numerator denominator
       hdenominator hnumerator

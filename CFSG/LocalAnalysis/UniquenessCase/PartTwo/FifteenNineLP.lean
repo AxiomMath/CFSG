@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsHyp
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Quasithin.Background.B1MoreQuot
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -13,63 +14,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-
-omit [Finite G] in
-theorem s15_LP_vtil_sq_eq_one (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V)
-    (w : Vtil V₀ V hV) : w ^ 2 = 1 := by
-  induction w using QuotientGroup.induction_on with
-  | H x =>
-    rw [← QuotientGroup.mk_pow, IntMod.sq_eq_one, QuotientGroup.mk_one]
-
-theorem s15_LP_v1Sub_le {D : Data G} {V₀ V L : Subgroup G} (h : Hyp125 D V₀ V)
-    (hV : IsElemAbelian 2 V) : v1Sub D.M V₀ V hV L ≤ V := by
-  by_cases h0 : V₀ = ⊥
-  · rw [v1Sub_of_eq_bot D.M V₀ V hV L h0]
-    refine iSup_le fun m => ?_
-    intro x hx
-    rw [mem_conjSubgroup_iff] at hx
-    have hxW : (m : G) * x * (m : G)⁻¹ ∈ wSub V₀ V hV L := hx.1
-    have hxV : (m : G) * x * (m : G)⁻¹ ∈ V := preTil_le V₀ V hV _ hxW
-    have hm : (m : G) ∈ normalizer (V : Set G) := h.pairFacts.le_normalizer m.2
-    exact (Subgroup.mem_normalizer_iff.1 hm x).2 hxV
-  · rw [v1Sub_of_ne_bot D.M V₀ V hV L h0]
-    exact h.pairFacts.le
-
-theorem s15_LP_le_normalizer_v1Sub {D : Data G} {V₀ V L : Subgroup G} (h : Hyp125 D V₀ V)
-    (hV : IsElemAbelian 2 V) : D.M ≤ normalizer (v1Sub D.M V₀ V hV L : Set G) := by
-  by_cases h0 : V₀ = ⊥
-  · set X : Subgroup G := wSub V₀ V hV L ⊓ centralizer (L : Set G) with hX
-    have hV₁ : v1Sub D.M V₀ V hV L = ⨆ m : ↥D.M, conjSubgroup X (m : G) :=
-      v1Sub_of_eq_bot D.M V₀ V hV L h0
-    have hmain : ∀ x ∈ D.M, conjSubgroup (v1Sub D.M V₀ V hV L) x ≤ v1Sub D.M V₀ V hV L := by
-      intro x hx
-      rw [hV₁]
-      have hmap : conjSubgroup (⨆ m : ↥D.M, conjSubgroup X (m : G)) x =
-          ⨆ m : ↥D.M, conjSubgroup (conjSubgroup X (m : G)) x := by
-        simpa only [conjSubgroup] using
-          (Subgroup.map_iSup (G := G) (N := G)
-            (f := (MulAut.conj x⁻¹ : MulAut G).toMonoidHom)
-            (s := fun m : ↥D.M => conjSubgroup X (m : G)))
-      rw [hmap]
-      refine iSup_le fun m => ?_
-      rw [conjSubgroup_conjSubgroup]
-      exact le_iSup (fun m' : ↥D.M => conjSubgroup X (m' : G)) ⟨(m : G) * x, D.M.mul_mem m.2 hx⟩
-    intro x hx
-    rw [Subgroup.mem_normalizer_iff]
-    have h1 : conjSubgroup (v1Sub D.M V₀ V hV L) x ≤ v1Sub D.M V₀ V hV L := hmain x hx
-    have h2 : conjSubgroup (v1Sub D.M V₀ V hV L) x⁻¹ ≤ v1Sub D.M V₀ V hV L :=
-      hmain x⁻¹ (D.M.inv_mem hx)
-    have h3 : conjSubgroup (conjSubgroup (v1Sub D.M V₀ V hV L) x⁻¹) x ≤
-        conjSubgroup (v1Sub D.M V₀ V hV L) x := Subgroup.map_mono h2
-    have h4 : v1Sub D.M V₀ V hV L ≤ conjSubgroup (v1Sub D.M V₀ V hV L) x := by
-      rw [conjSubgroup_conjSubgroup, inv_mul_cancel, conjSubgroup_one] at h3
-      exact h3
-    have hEq : conjSubgroup (v1Sub D.M V₀ V hV L) x = v1Sub D.M V₀ V hV L :=
-      le_antisymm h1 h4
-    intro h
-    rw [← mem_conjSubgroup_iff, hEq]
-  · rw [v1Sub_of_ne_bot D.M V₀ V hV L h0]
-    exact h.pairFacts.le_normalizer₀
 
 theorem s15_LP_isElemAbelian_conj_wSub_sup_v1Sub {D : Data G} {V₀ V L : Subgroup G}
     (h : Hyp125 D V₀ V) (hV : IsElemAbelian 2 V) (g : G) :
@@ -86,69 +30,6 @@ theorem s15_LP_isPGroup_barSub {V₀ V B : Subgroup G} (hV : IsElemAbelian 2 V)
   exact IsPGroup.of_card_dvd_pow (hsub.exists_card_eq.choose_spec ▸
     Subgroup.card_map_dvd (H := B.subgroupOf (stabTil V₀ V)) (f := actTil V₀ V hV))
 
-omit [Finite G] in
-private theorem mQuot_barSub_preBarSub_private {V₀ V B : Subgroup G}
-    (hV : IsElemAbelian 2 V) (hB : B ≤ stabTil V₀ V)
-    {C : Subgroup (MulAut (Vtil V₀ V hV))} (hC : C ≤ barSub V₀ V hV B) :
-    E3.mQuot (barSub V₀ V hV B) C = E3.mQuot B (preBarSub B V₀ V hV C) := by
-  let f : B →* MulAut (Vtil V₀ V hV) :=
-    { toFun := fun b => actTil V₀ V hV ⟨b.1, hB b.2⟩
-      map_one' := by
-        show actTil V₀ V hV ⟨(1 : B).1, hB (1 : B).2⟩ = 1
-        rw [show (⟨(1 : B).1, hB (1 : B).2⟩ : stabTil V₀ V) = 1 from
-          Subtype.ext (Subgroup.coe_one B)]
-        exact map_one (actTil V₀ V hV)
-      map_mul' := by
-        intro a b
-        show actTil V₀ V hV ⟨(a * b).1, hB (a * b).2⟩ =
-          actTil V₀ V hV ⟨a.1, hB a.2⟩ * actTil V₀ V hV ⟨b.1, hB b.2⟩
-        rw [show (⟨(a * b).1, hB (a * b).2⟩ : stabTil V₀ V) =
-          ⟨a.1, hB a.2⟩ * ⟨b.1, hB b.2⟩ from Subtype.ext rfl]
-        exact map_mul (actTil V₀ V hV) _ _ }
-  have hfrange : f.range = barSub V₀ V hV B := by
-    ext φ
-    constructor
-    · rintro ⟨b, rfl⟩
-      exact actTil_mem_barSub V₀ V hV b.2 (hB b.2)
-    · intro hφ
-      obtain ⟨g, hg, hgφ⟩ := (mem_barSub V₀ V hV B φ).1 hφ
-      exact ⟨⟨g.1, hg⟩, by simpa [f] using hgφ⟩
-  set D : Subgroup G := preBarSub B V₀ V hV C with hDdef
-  have hDB : D ≤ B := inf_le_left
-  have hmapD : map f (D.subgroupOf B) = barSub V₀ V hV D := by
-    ext φ
-    constructor
-    · rintro ⟨b, hb, rfl⟩
-      exact actTil_mem_barSub V₀ V hV hb (hB b.2)
-    · intro hφ
-      obtain ⟨g, hg, hgφ⟩ := (mem_barSub V₀ V hV D φ).1 hφ
-      exact ⟨⟨g.1, hDB hg⟩, hg, by simpa [f] using hgφ⟩
-  have hfD : map f (D.subgroupOf B) = C := by
-    rw [hmapD, barSub_preBarSub]
-    exact inf_eq_left.2 hC
-  have hker_le : f.ker ≤ D.subgroupOf B := by
-    intro b hb
-    rw [Subgroup.mem_subgroupOf]
-    refine (mem_preBarSub B V₀ V hV C).2 ⟨b.2, hB b.2, ?_⟩
-    have hb' : actTil V₀ V hV ⟨b.1, hB b.2⟩ = 1 := by simpa [f] using hb
-    rw [hb']
-    exact C.one_mem
-  have hr := Subgroup.relIndex_map_map f (D.subgroupOf B) (⊤ : Subgroup B)
-  rw [hfD, show map f (⊤ : Subgroup B) = f.range from (MonoidHom.range_eq_map f).symm,
-    hfrange] at hr
-  rw [sup_eq_left.2 hker_le, top_sup_eq] at hr
-  rw [Subgroup.relIndex_top_right] at hr
-  unfold E3.mQuot
-  rw [hr]
-  rfl
-
-omit [Finite G] in
-theorem s15_LP_mQuot_barSub_preBarSub {V₀ V B : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hB : B ≤ stabTil V₀ V) {C : Subgroup (MulAut (Vtil V₀ V hV))}
-    (hC : C ≤ barSub V₀ V hV B) :
-    E3.mQuot (barSub V₀ V hV B) C = E3.mQuot B (preBarSub B V₀ V hV C) :=
-  mQuot_barSub_preBarSub_private hV hB hC
-
 theorem s15_LP_rk_autSub_eq_mQuot {W : Type*} [CommGroup W] [Finite W]
     {A : Subgroup (MulAut W)} {U : Subgroup W} (hA : A ≤ stabSub U) :
     rk ↥(autSub A U) = E3.mQuot A (A ⊓ centSub U) := by
@@ -160,34 +41,6 @@ theorem s15_LP_rk_autSub_eq_mQuot {W : Type*} [CommGroup W] [Finite W]
     Nat.eq_of_mul_eq_mul_right hpos (by rw [h1, h2])
   unfold rk E3.mQuot
   rw [heq]
-
-private theorem s15_LP_fixV_ne_bot_of_two_group {W : Type*} [CommGroup W] [Finite W]
-    (hW2 : ∀ w : W, w ^ 2 = 1) [Nontrivial W]
-    {P : Subgroup (MulAut W)} (hP : IsPGroup 2 ↥P) : fixV P ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmod := hP.card_modEq_card_fixedPoints W
-  have hfix : Nat.card (MulAction.fixedPoints ↥P W) = Nat.card (fixV P) := by
-    refine Nat.card_congr (Equiv.subtypeEquivRight fun v => ?_)
-    constructor
-    · intro h x hx
-      exact h ⟨x, hx⟩
-    · intro h x
-      exact h x x.2
-  rw [hfix] at hmod
-  have hV2 : IsPGroup 2 W := fun v => ⟨1, by rw [pow_one]; exact hW2 v⟩
-  obtain ⟨n, hn⟩ := hV2.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at hn
-    exact (Finite.one_lt_card_iff_nontrivial.mpr inferInstance).ne' hn
-  have heven : Nat.card W % 2 = 0 := by
-    rw [hn]
-    exact Nat.mod_eq_zero_of_dvd (dvd_pow_self 2 hn0)
-  intro hbot
-  rw [hbot, Subgroup.card_bot] at hmod
-  have := hmod.symm
-  unfold Nat.ModEq at this
-  omega
 
 private theorem s15_LP_exists_fixMod_of_lt {W : Type*} [CommGroup W] [Finite W]
     (hW2 : ∀ w : W, w ^ 2 = 1) {Q : Subgroup (MulAut W)}
@@ -529,13 +382,6 @@ theorem s15_LP_preTil_mono {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V)
   exact (mem_preTil V₀ V hV T).2 ⟨x, rfl, h hx⟩
 
 omit [Finite G] in
-theorem s15_LP_imgTil_mono {V₀ V N U : Subgroup G} (hV : IsElemAbelian 2 V) (h : N ≤ U) :
-    imgTil V₀ V hV N ≤ imgTil V₀ V hV U := by
-  intro q hq
-  obtain ⟨x, hx, rfl⟩ := (mem_imgTil V₀ V hV N q).1 hq
-  exact (mem_imgTil V₀ V hV U _).2 ⟨x, h hx, rfl⟩
-
-omit [Finite G] in
 theorem s15_LP_imgTil_inf_preTil {V₀ V W : Subgroup G} (hV : IsElemAbelian 2 V) (_hW : W ≤ V)
     {S : Subgroup (Vtil V₀ V hV)} (hS : S ≤ imgTil V₀ V hV W) :
     imgTil V₀ V hV (W ⊓ preTil V₀ V hV S) = S := by
@@ -721,7 +567,7 @@ theorem fifteen_nine_lp (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D V₀ 
           mkTil V₁ V hV (IntMod.mk hV ⟨x, hx⟩)) →
         x ∈ conjSubgroup D.M g := by
     intro C hC hCq x hxW hxV hfix
-    have hq := s15_LP_mQuot_barSub_preBarSub hV hBs hC
+    have hq := WeakClosure81.mQuot_barSub_preBarSub_gen hV hBs hC
     have hle : preBarSub B V₁ V hV C ≤ B := inf_le_left
     have hbar : barSub V₁ V hV (preBarSub B V₁ V hV C) ≤ C := by
       rw [barSub_preBarSub]
@@ -755,7 +601,7 @@ theorem fifteen_nine_lp (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D V₀ 
     s15_LP_le_normalizer_of_stable hV hWV hBs hBW hUst
   obtain ⟨N, hNY, hBN, hNq⟩ := hR _ (le_inf inf_le_left hUg) hBn
   have hiY : imgTil V₁ V hV (W ⊓ preTil V₁ V hV U) = U := s15_LP_imgTil_inf_preTil hV hWV hUW
-  have hNsU : imgTil V₁ V hV N ≤ U := hiY ▸ s15_LP_imgTil_mono hV hNY
+  have hNsU : imgTil V₁ V hV N ≤ U := hiY ▸ c8_imgTil_mono hV hNY
   have hq' : E3.mQuot U (imgTil V₁ V hV N) ≤ 1 := by
     have := s15_LP_mQuot_imgTil_le (V₀ := V₁) hV hNY (inf_le_left.trans hWV)
     rw [hiY] at this

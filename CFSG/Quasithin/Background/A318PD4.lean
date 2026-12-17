@@ -254,10 +254,6 @@ end D4Fixed
 
 section D4Nine
 
-theorem isElemAbelian_subgroupOf {G : Type*} [Group G] {p : ℕ} {E H : Subgroup G}
-    (hE : IsElemAbelian p E) : IsElemAbelian p (E.subgroupOf H) :=
-  CFSG.Open.IsElemAbelian.subgroupOf hE H
-
 end D4Nine
 
 section D4Member
@@ -438,7 +434,7 @@ theorem exists_nine_d4
   · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE₁C).toEquiv, hE₁,
       Subgroup.card_map_of_injective (adjointGroup TwistTag.D4.tag K).subtype_injective, hE'card]
     norm_num
-  · exact isElemAbelian_subgroupOf (CFSG.SectionRank.isElemAbelian_map hE'el _)
+  · exact LocalAnalysis.GorensteinLyons.SteinbergBK.isElemAbelian_subgroupOf_of_le (CFSG.SectionRank.isElemAbelian_map hE'el _)
   · intro y hy
     obtain ⟨e, he, hey⟩ := (show (y : ModGL TwistTag.D4.tag K) ∈ E₁ from hy)
     rw [← hey]

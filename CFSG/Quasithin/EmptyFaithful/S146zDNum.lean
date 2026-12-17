@@ -30,10 +30,10 @@ theorem r_lt_f {Z U UK Up X C : Subgroup G}
       mIdx X (centralizerMod Z X Up) + 1 ≤ mIdx Up (centralizerMod Z Up X)) :
     mIdx X (centralizerMod Z X U) < mIdx U (centralizerMod Z U X) := by
   classical
-  have hUp2 : IsPGroup 2 U := isPGroup_of_isElemAbelian hUab
-  have hXp2 : IsPGroup 2 X := isPGroup_of_isElemAbelian hXab
-  have hUc : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x := fun x hx y hy => isElemAbelian_comm hUab hx hy
-  have hXc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x := fun x hx y hy => isElemAbelian_comm hXab hx hy
+  have hUp2 : IsPGroup 2 U := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hUab
+  have hXp2 : IsPGroup 2 X := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hXab
+  have hUc : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x := fun x hx y hy => StandardType.a8nr_comm_of_mem hUab hx hy
+  have hXc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x := fun x hx y hy => StandardType.a8nr_comm_of_mem hXab hx hy
   set Dg := centralizerMod Z X U with hDg
   set XK := centralizerMod Z X UK with hXK'
   set Xp := centralizerMod Z X Up with hXp'

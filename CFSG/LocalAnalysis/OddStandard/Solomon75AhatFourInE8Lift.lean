@@ -17,7 +17,7 @@ variable {n : ℕ}
 theorem exists_peel_perm {σ : Perm (Fin n)} (hσ : sign σ = 1) (h2 : ∀ y, σ (σ y) = y)
     (h1 : σ ≠ 1) :
     ∃ δ : Perm (Fin n), sign δ = 1 ∧ δ.cycleType = {2, 2} ∧
-      (∀ y, (δ⁻¹ * σ) ((δ⁻¹ * σ) y) = y) ∧ (δ⁻¹ * σ).support.card + 4 = σ.support.card ∧
+      (∀ y, (δ⁻¹ * σ) ((δ⁻¹ * σ) y) = y) ∧ (δ⁻¹ * σ).supportFinset.card + 4 = σ.supportFinset.card ∧
       (∀ y, δ y ≠ y → σ y ≠ y) ∧ (∀ y, (δ⁻¹ * σ) y ≠ y → σ y = (δ⁻¹ * σ) y) ∧
       (∀ y, δ y ≠ y → (δ⁻¹ * σ) y = y) := by
   classical
@@ -80,14 +80,14 @@ theorem exists_peel_perm {σ : Perm (Fin n)} (hσ : sign σ = 1) (h2 : ∀ y, σ
   · have hF : ({a₁, b₁, a₂, b₂} : Finset (Fin n)).card = 4 := by
       rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_pair] <;>
         (try simp only [Finset.mem_insert, Finset.mem_singleton]) <;> grind
-    have hsub : ({a₁, b₁, a₂, b₂} : Finset (Fin n)) ⊆ σ.support := by
+    have hsub : ({a₁, b₁, a₂, b₂} : Finset (Fin n)) ⊆ σ.supportFinset := by
       intro y hy
-      rw [Perm.mem_support]
+      rw [Perm.mem_supportFinset_iff]
       apply hσne
       simpa using hy
-    have hsupp : (δ⁻¹ * σ).support = σ.support \ {a₁, b₁, a₂, b₂} := by
+    have hsupp : (δ⁻¹ * σ).supportFinset = σ.supportFinset \ {a₁, b₁, a₂, b₂} := by
       ext y
-      rw [Perm.mem_support, Finset.mem_sdiff, Perm.mem_support]
+      rw [Perm.mem_supportFinset_iff, Finset.mem_sdiff, Perm.mem_supportFinset_iff]
       by_cases hy : (y = a₁ ∨ y = b₁ ∨ y = a₂ ∨ y = b₂)
       · have hy' : y ∈ ({a₁, b₁, a₂, b₂} : Finset (Fin n)) := by simpa using hy
         rw [hσ₂P y hy]
@@ -165,7 +165,7 @@ theorem commute_of_cycleType_two_two_of_disjoint (C : CoverSetup n K) (hn : 8 �
 theorem exists_peel (C : CoverSetup n K) {x : K} (h2 : ∀ y, C.ρ x (C.ρ x y) = y)
     (h1 : C.ρ x ≠ 1) :
     ∃ d x₂ : K, x = d * x₂ ∧ (C.ρ d).cycleType = {2, 2} ∧ (∀ y, C.ρ x₂ (C.ρ x₂ y) = y) ∧
-      (C.ρ x₂).support.card + 4 = (C.ρ x).support.card ∧
+      (C.ρ x₂).supportFinset.card + 4 = (C.ρ x).supportFinset.card ∧
       (∀ y, C.ρ d y ≠ y → C.ρ x y ≠ y) ∧ (∀ y, C.ρ x₂ y ≠ y → C.ρ x y = C.ρ x₂ y) ∧
       (∀ y, C.ρ d y ≠ y → C.ρ x₂ y = y) := by
   obtain ⟨δ, hδs, hδc, h2', hcard, h3, h4, h5⟩ := exists_peel_perm (C.sign_ρ x) h2 h1
@@ -185,7 +185,7 @@ theorem exists_peel (C : CoverSetup n K) {x : K} (h2 : ∀ y, C.ρ x (C.ρ x y) 
 
 theorem commute_of_cycleType_two_two_of_fixed (C : CoverSetup n K) (hn : 8 ≤ n) {u : K}
     (hu : (C.ρ u).cycleType = {2, 2}) :
-    ∀ N : ℕ, ∀ x : K, (C.ρ x).support.card = N → (∀ y, C.ρ x (C.ρ x y) = y) →
+    ∀ N : ℕ, ∀ x : K, (C.ρ x).supportFinset.card = N → (∀ y, C.ρ x (C.ρ x y) = y) →
       (∀ y, C.ρ u y ≠ y → C.ρ x y = y) → u * x = x * u := by
   intro N
   induction N using Nat.strong_induction_on with
@@ -215,7 +215,7 @@ theorem commute_of_cycleType_two_two_of_fixed (C : CoverSetup n K) (hn : 8 ≤ n
         _ = d * x₂ * u := by group
 
 theorem sq_lift (C : CoverSetup n K) (hn : 8 ≤ n) :
-    ∀ N : ℕ, ∀ x : K, (C.ρ x).support.card = N → (∀ y, C.ρ x (C.ρ x y) = y) →
+    ∀ N : ℕ, ∀ x : K, (C.ρ x).supportFinset.card = N → (∀ y, C.ρ x (C.ρ x y) = y) →
       4 ∣ N ∧ (x * x = 1 ↔ 8 ∣ N) := by
   intro N
   induction N using Nat.strong_induction_on with
@@ -246,14 +246,14 @@ theorem sq_lift (C : CoverSetup n K) (hn : 8 ≤ n) :
       have hzz : z * z = 1 := C.sq_of_mem_center hz
       refine ⟨by omega, ?_⟩
       rcases hzu _ hx₂c with hw | hw
-      · have h8 : 8 ∣ (C.ρ x₂).support.card := hiff.1 hw
+      · have h8 : 8 ∣ (C.ρ x₂).supportFinset.card := hiff.1 hw
         rw [hxsq, hw, mul_one]
         constructor
         · intro h
           exact absurd h hz1
         · intro h
           omega
-      · have h8 : ¬ 8 ∣ (C.ρ x₂).support.card := fun h => by
+      · have h8 : ¬ 8 ∣ (C.ρ x₂).supportFinset.card := fun h => by
           have := hiff.2 h
           rw [hw] at this
           exact hz1 this
@@ -265,7 +265,7 @@ theorem sq_lift (C : CoverSetup n K) (hn : 8 ≤ n) :
           rfl
 
 theorem sq_eq_one_iff (C : CoverSetup n K) (hn : 8 ≤ n) {x : K}
-    (h2 : ∀ y, C.ρ x (C.ρ x y) = y) : x * x = 1 ↔ 8 ∣ (C.ρ x).support.card :=
+    (h2 : ∀ y, C.ρ x (C.ρ x y) = y) : x * x = 1 ↔ 8 ∣ (C.ρ x).supportFinset.card :=
   (C.sq_lift hn _ x rfl h2).2
 
 end CoverSetup

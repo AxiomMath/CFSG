@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatTypeDet
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusEightInputs
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusEightInputsAniso
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusEightInputsAnisoCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -155,7 +156,7 @@ theorem omegaMinusFourAnisoCoverInput_of_catalogue (hrowA : OmegaMinusFourAnisoR
   intro G _ _ L hset f K _ _ _ b c hirr hKc hf2 e t ht hKt hrow F _ _ _ ι σ hσ hfix
   exact nonempty_minusAnisoFieldCover_four hset hcat hdet hKc
     ((LinearPilot.four_le_card_iff_two_le hKc).2 hf2) hirr e
-    (LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt) ht
+    (mem_centralizer_of_inf_eq_zpowers hKt) ht
     (hrowA G L hset f K b c hirr hKc hf2 e t ht hKt hrow) ι hσ hfix
 
 end Aniso

@@ -15,40 +15,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem isElemAbelian_closure {S : Set G} (hcomm : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a)
-    (hsq : ∀ a ∈ S, a ^ 2 = 1) : IsElemAbelian 2 (Subgroup.closure S) := by
-  have h1 : ∀ x ∈ Subgroup.closure S, ∀ b ∈ S, x * b = b * x := by
-    intro x hx b hb
-    have hle : Subgroup.closure S ≤ Subgroup.centralizer ({b} : Set G) := by
-      rw [Subgroup.closure_le]
-      intro a ha
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-      intro y hy
-      rw [Set.mem_singleton_iff] at hy
-      subst hy
-      exact hcomm y hb a ha
-    exact (Subgroup.mem_centralizer_iff.1 (hle hx) b (Set.mem_singleton b)).symm
-  have h2 : ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, x * y = y * x := by
-    intro x hx y hy
-    have hle : Subgroup.closure S ≤ Subgroup.centralizer ({x} : Set G) := by
-      rw [Subgroup.closure_le]
-      intro a ha
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-      intro z hz
-      rw [Set.mem_singleton_iff] at hz
-      subst hz
-      exact h1 z hx a ha
-    exact Subgroup.mem_centralizer_iff.1 (hle hy) x (Set.mem_singleton x)
-  refine ⟨⟨⟨fun a b => Subtype.ext (h2 a a.2 b b.2)⟩⟩, ?_⟩
-  intro x hx
-  induction hx using Subgroup.closure_induction with
-  | mem a ha => exact hsq a ha
-  | one => exact one_pow 2
-  | mul a b ha hb iha ihb =>
-    rw [(show Commute a b from h2 a ha b hb).mul_pow, iha, ihb, mul_one]
-  | inv a ha iha => rw [inv_pow, iha, inv_one]
-
 namespace Cex15
 
 variable {M V₀ V U S : Subgroup G}
@@ -109,8 +75,8 @@ theorem commute_conj_of_le_pCoreOf (hS : Std15 G) (h : Cex15 M V₀ V U S)
       refine le_inf (E3.conjSubgroup_mono_left x inf_le_left) ?_
       intro a ha
       have haE : a ∈ eSub V₀ (centralizer (U : Set G)) S := conjSubgroup_le_conjClosure _ _ hx ha
-      exact Subgroup.mem_centralizer_iff.2 fun b hb => B2F.isElemAbelian_comm hE hb haE
-    rw [hbot, le_bot_iff, conjSubgroup_eq_bot_iff] at h1
+      exact Subgroup.mem_centralizer_iff.2 fun b hb => RankThreeTheoremC.parity_comm hE hb haE
+    rw [hbot, le_bot_iff, Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff] at h1
     exact h1
   rcases eight_two hH.elemAbelian₀ hH.isTI hH.ne_bot hCal hT ⟨x, rfl⟩
       (conjSubgroup_le_of_le h.V₀_le_centralizer hx) hCU with h2 | ⟨hnot, -⟩
@@ -123,7 +89,7 @@ theorem conjClosure_isElemAbelian (hS : Std15 G) (h : Cex15 M V₀ V U S)
   have hel := h.hyp.elemAbelian₀
   have hmem : ∀ {a z : G}, z ∈ V₀ → a * z * a⁻¹ ∈ conjSubgroup V₀ a⁻¹ := fun {a z} hz =>
     mem_conjSubgroup_iff.2 (by simpa [mul_assoc] using hz)
-  refine isElemAbelian_closure ?_ ?_
+  refine RankThree.GF2n.Stroth80.isElemAbelian_two_closure ?_ ?_
   · rintro _ ⟨a, ha, z, hz, rfl⟩ _ ⟨b, hb, w, hw, rfl⟩
     exact h.commute_conj_of_le_pCoreOf hS hCH (inv_mem ha) (inv_mem hb) _ (hmem hz) _ (hmem hw)
   · rintro _ ⟨a, ha, z, hz, rfl⟩

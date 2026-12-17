@@ -150,7 +150,7 @@ public theorem BrauerSuzukiWallHypotheses.index_cases
   have hbetaPairEq :
       Section1.scalarProduct G phi (bswPairCountClassFunction G) =
         Section1.scalarProduct G gamma (bswPairCountClassFunction G) := by
-    rw [hbetaDecomp, Section5.scalarProduct_sub_left] at hbetaPair
+    rw [hbetaDecomp, Section5.scalarProduct_sub_left_pf53] at hbetaPair
     exact sub_eq_zero.mp hbetaPair
   rw [hformulaPhi, hformulaGamma] at hbetaPairEq
   have hratio : phi h.t ^ 2 / phi 1 = gamma h.t ^ 2 / gamma 1 :=
@@ -183,7 +183,7 @@ public theorem BrauerSuzukiWallHypotheses.index_cases
           Section1.scalarProduct G gamma (bswPairCountClassFunction G) -
           Section1.scalarProduct G lambda
             (bswPairCountClassFunction G) := by
-        rw [Section5.scalarProduct_sub_left,
+        rw [Section5.scalarProduct_sub_left_pf53,
           Section1.scalarProduct_add_left]
       _ = factor *
           (1 + gamma h.t ^ 2 / gamma 1 -

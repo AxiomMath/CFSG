@@ -97,10 +97,6 @@ theorem pauliQ_inv (x : Model.Pauli) : pauliQ (Native.CosetEnum.inv x) = (pauliQ
     Nat.xor_self, Nat.zero_mod, beq_self_eq_true, Bool.and_true, pauli_s, pauli_a, pauli_d]
   cases s <;> cases Model.pairN a d <;> rfl
 
-theorem getElem!_map_range {α : Type*} [Inhabited α] (f : ℕ → α) {n k : ℕ} (hk : k < n) :
-    ((List.range n).map f).toArray[k]! = f k := by
-  simp [hk]
-
 @[expose] def tT (i : ℕ) : Array Model.Pauli := Native.CosetEnum.tabT (cosetA i) (cosetArr i)
 
 @[expose] def tD (i : ℕ) : Array Model.Pauli := Native.CosetEnum.tabD (cosetA i) (cosetArr i)
@@ -110,17 +106,17 @@ theorem getElem!_map_range {α : Type*} [Inhabited α] (f : ℕ → α) {n k : �
 @[expose] def wP (i : ℕ) : Model.Pauli := if i = 6 then (true, 0, 0) else sqPauli i
 
 theorem tT_get (i : ℕ) {A : ℕ} (hA : A < 2 ^ 12) : (tT i)[A]! = alphaN i (false, A, 0) := by
-  rw [tT, Native.CosetEnum.tabT, getElem!_map_range (n := 4096) _ (by simpa using hA),
+  rw [tT, Native.CosetEnum.tabT, getElem!_range_map (n := 4096) _ (by simpa using hA),
     native_conjPermN, native_conjYN]
   rfl
 
 theorem tD_get (i : ℕ) {D : ℕ} (hD : D < 2 ^ 12) : (tD i)[D]! = alphaN i (false, 0, D) := by
-  rw [tD, Native.CosetEnum.tabD, getElem!_map_range (n := 4096) _ (by simpa using hD),
+  rw [tD, Native.CosetEnum.tabD, getElem!_range_map (n := 4096) _ (by simpa using hD),
     native_conjPermN, native_conjYN]
   rfl
 
 theorem imgs_get (i : ℕ) {k : ℕ} (hk : k < 24) : (imgs i)[k]! = alphaN i (genPauli k) := by
-  rw [imgs, Native.CosetEnum.gensImg, getElem!_map_range _ hk, native_conjPermN, native_conjYN]
+  rw [imgs, Native.CosetEnum.gensImg, getElem!_range_map _ hk, native_conjPermN, native_conjYN]
   rfl
 
 theorem pauliQ_wP (i : ℕ) : pauliQ (wP i) = cosetW i := by

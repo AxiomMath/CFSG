@@ -73,15 +73,6 @@ theorem compA_permOfMat {A B : ℕ} (hB : ∀ v ∈ V, vmul d v B ∈ V) :
     compA V.size (permOfMat d V A) (permOfMat d V B) = permOfMat d V (mmul d B A) :=
   (permOfMat_mmul hB).symm
 
-theorem invCand_size (n : ℕ) (t : Array ℕ) : (invCand n t).size = n := by
-  rw [invCand_eq_foldl]
-  have : ∀ (l : List ℕ) (r : Array ℕ), (l.foldl (fun r i => r.set! t[i]! i) r).size = r.size := by
-    intro l
-    induction l with
-    | nil => intro r; rfl
-    | cons x l ih => intro r; rw [List.foldl_cons, ih, Array.size_set!]
-  rw [this, Array.size_replicate]
-
 theorem invCand_permOfMat (hd : 0 < d) (hV : V.toList.Nodup) (hVd : ∀ v ∈ V, v < 2 ^ d)
     {A A' : ℕ} (h : Inv d V A A') : invCand V.size (permOfMat d V A) = permOfMat d V A' := by
   have hr := rep_invCand (rep_permOfMat hd hV hVd h)

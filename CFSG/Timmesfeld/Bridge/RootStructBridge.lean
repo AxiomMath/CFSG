@@ -23,10 +23,6 @@ variable {G : Type*} [Group G] {D : Set G}
   ∀ (G : Type) [Group G] (D : Set G), Hyp G D → RootIH G → (∃ d ∈ D, ∃ e ∈ rootSet D d, e ≠ d) →
     RootClosure D → NCoreCommutatorInRoot D
 
-private theorem commutator_eq_sq_of_mem (hD : IsRootInvolutionSet D) {s t : G} (hs : s ∈ D)
-    (ht : t ∈ D) : s * t * s⁻¹ * t⁻¹ = (s * t) ^ 2 := by
-  rw [hD.inv_eq hs, hD.inv_eq ht, sq, ← mul_assoc]
-
 theorem commLambda_of_nCoreCommutatorInRoot [Finite G]
     (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g}) (hD : IsRootInvolutionSet D)
     (hR : NCoreCommutatorInRoot D) : Moufang.CommLambda D := by
@@ -34,7 +30,7 @@ theorem commLambda_of_nCoreCommutatorInRoot [Finite G]
   have hmem : ∀ x ∈ D, Commute y x → y * x ∈ D → x ∈ nCore D y := fun x hx hyx hyxD =>
     mem_nCore_of_collinear hclass hD hy hx hyx.symm (by rwa [← hyx.eq])
   have hc := hR y hy x₁ (hmem x₁ hx₁ hyx₁ hyx₁D) x₂ (hmem x₂ hx₂ hyx₂ hyx₂D)
-  rw [commutator_eq_sq_of_mem hD hx₁ hx₂] at hc
+  rw [ClassTwo.commutator_eq_sq hD hx₁ hx₂] at hc
   exact mem_rootSet_of_mem_rootGroup hclass hy (hD.sq_mem hx₁ hx₂ h4) hc
 
 theorem excCollinearComm_of_nCoreCommutatorInRoot [Finite G]
@@ -45,7 +41,7 @@ theorem excCollinearComm_of_nCoreCommutatorInRoot [Finite G]
   have hmem : ∀ x ∈ D, Commute y x → x ∈ nCore D y := fun x hx hyx =>
     mem_nCore_of_mem_twoCore hx (hNL.mem_twoCore hclass hD hy hx hyx.symm)
   have hc := hR y hy x₁ (hmem x₁ hx₁ hyx₁) x₂ (hmem x₂ hx₂ hyx₂)
-  rw [commutator_eq_sq_of_mem hD hx₁ hx₂] at hc
+  rw [ClassTwo.commutator_eq_sq hD hx₁ hx₂] at hc
   have hroot := mem_rootSet_of_mem_rootGroup hclass hy (hD.sq_mem hx₁ hx₂ h4) hc
   rwa [hsing y hy] at hroot
 

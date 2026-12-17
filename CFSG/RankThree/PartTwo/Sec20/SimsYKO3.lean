@@ -9,6 +9,9 @@ import CFSG.RankThree.PartTwo.Late.Item2010
 import CFSG.RankThree.PartTwo.Sec18.Tools
 import CFSG.RankThree.PartOne.S9.MinTwoAction.FixedRankBridge
 import CFSG.HardMathSupport.Solomon.Coordinator.Th1J1.Main
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -238,7 +241,7 @@ theorem le_of_mem_max {R Z KT : Subgroup G}
   have hmem : (Z ⊔ R : Subgroup G) ∈ invariantPiSubgroups ⊤ KT (piOf 2) :=
     (mem_invariantPiSubgroups_piOf_iff Nat.prime_two).mpr
       ⟨le_top, hZ2.to_sup_of_normal_left' hR2 hRZ,
-        fun x hx => Res6.mem_normalizer_sup (hKZ hx) (hKR hx)⟩
+        fun x hx => mem_normalizer_sup_of_mem (hKZ hx) (hKR hx)⟩
   exact le_sup_left.trans (hmax'.2 _ hmem le_sup_right).le
 
 private theorem oTwoPCore_le_M {A M L N : Subgroup G} {c : G} {T : Subgroup G} {i j : Fin 4}
@@ -258,7 +261,7 @@ private theorem oTwoPCore_le_M {A M L N : Subgroup G} {c : G} {T : Subgroup G} {
       (hKTX.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X))
       (hRX.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X))
   have : IsSimpleGroup G := hset.isSimpleGroup
-  have hM : M ≠ ⊤ := ne_top_of_pCoreOf_ne_bot hset.nonabelian
+  have hM : M ≠ ⊤ := QuasithinUnique.ne_top_of_pCoreOf_ne_bot_of_simple hset.nonabelian
     (pCoreOf_ne_bot_of_isMaximalTwoLocal hset.mem_scriptM.1)
   exact oTwoPCore_le_of_fourChar hp hp5 hOX hXO h3 (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)
     hRX hQR hX2R (hset.charTwoType X hX.1.1) hM hset.ne hset.ne_three_left hset.ne_three_right
@@ -291,19 +294,19 @@ theorem step204YKO3CommSmall_of_five
   set O := inSubgroup (CFSG.pPrimeCore 3) Y with hOdef
   have hKX : K ≤ X := fun x hx => hX.2 (Subgroup.mem_sup_left hx)
   have hKY : K ≤ Y := Res6.kTwenty_le_yTwenty hset hKX
-  have hYX : Y ≤ X := Res6.normalClosureIn_le_self (hKX (self_mem_normalClosureIn M c))
+  have hYX : Y ≤ X := normalClosureIn_le (hKX (self_mem_normalClosureIn M c))
   have hOX : O ≤ X := (Res6.inSubgroup_pPrimeCore_le 3 Y).trans hYX
   have hXtop : X ≠ ⊤ := by
     obtain ⟨Q, hQ1, hQ2, hXQ⟩ := hX.1.1
     rw [hXQ]
-    exact Late.normalizer_ne_top_of_isPGroup_two hset.nonabelian hQ2 hQ1
+    exact SeitzReduction.RankOne.normalizer_ne_top_of_isPGroup_two hset.nonabelian hQ2 hQ1
   have hOtop : O ≠ ⊤ := fun h => hXtop (top_le_iff.mp (h ▸ hOX))
   have hperf : Group.IsPerfect K := isPerfect_of_mem_oTwoComponentsIn hset.mem_oTwoComponentsIn
   have hKO : K ≤ Subgroup.normalizer (O : Set G) :=
-    hKY.trans (Res6.le_normalizer_inSubgroup_pPrimeCore 3 Y)
+    hKY.trans (Late.le_normalizer_inSubgroup_pPrimeCore 3 Y)
   have hXO : X ≤ Subgroup.normalizer (O : Set G) :=
     (le_normalizer_normalClosureIn X c).trans
-      (Res6.normalizer_le_normalizer_inSubgroup_pPrimeCore 3 Y)
+      (Sec18.Item189O3Proof.normalizer_le_normalizer_inSubgroup_pPrimeCore 3 Y)
   have hO3 : Nat.Coprime 3 (Nat.card O) := Res6.coprime_card_inSubgroup_pPrimeCore 3 Y
   have hrank := SimsYKO3.rank_le_two hset hX hOX
   have hMK : M ≤ Subgroup.normalizer (K : Set G) := le_normalizer_normalClosureIn M c

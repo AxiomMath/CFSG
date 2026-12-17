@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.ComponentClassification.SolMaxCoverSwap
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryDiagonalOuterOrder
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherIsotropicRadical
 public import CFSG.RankThree.PartOne.FOC.PSLDecomp
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -191,7 +193,7 @@ theorem planeNoComp_primeFormP_of_dvd (h : UnitaryFieldData ℓ f K) (hn : 3 ≤
       intro v hv
       by_contra hv1
       exact hcon v v.2 (fun h1 => hv1 (Subtype.ext h1)) hv
-    have := CFSG.GH74.GLS.Stage2.Bender.Thm1.Ln.isCyclic_ringAut K
+    have := isCyclic_ringEquiv K
     exact IsElementaryAbelian.not_isCyclic_of_card_eq_prime_sq hcard (isCyclic_of_injective _ hinj)
   have hx₀D : x₀ ∈ (primeFormFieldFactor h hC hn hq).ker := hx₀Φ
   rw [hkerD, primeFormD, MonoidHom.mem_range] at hx₀D

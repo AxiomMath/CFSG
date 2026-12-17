@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10EndStarOn
 
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerPClosure
 import CFSG.LocalAnalysis.UniquenessCase.UC1K326P1Loc
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -42,43 +43,6 @@ private lemma eq_of_ne_one_of_card_le_two {H : Type*} [Group H] [Finite H]
   omega
 
 omit [Finite X] in
-private lemma eq_or_eq_inv_of_mem_zpowers_of_orderOf_three {z y : X} (hz : orderOf z = 3)
-    (hy : y ∈ Subgroup.zpowers z) (hy1 : y ≠ 1) : y = z ∨ y = z⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hz3 : z ^ 3 = 1 := by
-    rw [← hz]; exact pow_orderOf_eq_one z
-  have hz2 : z ^ 2 = z⁻¹ := by
-    have h : z * z ^ 2 = 1 := by rw [← pow_succ', hz3]
-    exact eq_inv_of_mul_eq_one_right h
-  have hmod : z ^ (k % (3 : ℤ)) = z ^ k := by
-    have h3 : (orderOf z : ℤ) = 3 := by rw [hz]; norm_num
-    rw [← h3]
-    exact zpow_mod_orderOf z k
-  rw [← hmod] at hy1 ⊢
-  have hcases : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by
-    have h1 : 0 ≤ k % 3 := Int.emod_nonneg k (by norm_num)
-    have h2 : k % 3 < 3 := Int.emod_lt_of_pos k (by norm_num)
-    omega
-  rcases hcases with h | h | h
-  · rw [h] at hy1; simp at hy1
-  · left; rw [h]; simp
-  · right; rw [h]; simpa using hz2
-
-omit [Finite X] in
-private lemma subgroupOf_inf_centralizer_eq_center (P : Subgroup X) :
-    (P ⊓ Subgroup.centralizer (P : Set X)).subgroupOf P = Subgroup.center ↥P := by
-  ext y
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_center_iff]
-  constructor
-  · rintro ⟨-, hc⟩ g
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hc (g : X) g.2)
-  · intro h
-    refine ⟨y.2, ?_⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro g hg
-    exact congrArg Subtype.val (h ⟨g, hg⟩)
-
-omit [Finite X] in
 private lemma card_inf_centralizer_of_zwr {P : Subgroup X}
     (hPZ : Nonempty (↥P ≃* UC22.InS3.UC326.ZWr 1)) :
     Nat.card ↥(P ⊓ Subgroup.centralizer (P : Set X)) = 3 := by
@@ -86,7 +50,7 @@ private lemma card_inf_centralizer_of_zwr {P : Subgroup X}
   obtain ⟨-, -, hcent⟩ := UC22.InS3.UC326.zwr_card_center (n := 1) le_rfl e
   rw [← Nat.card_congr (Subgroup.subgroupOfEquivOfLe
       (inf_le_left : P ⊓ Subgroup.centralizer (P : Set X) ≤ P)).toEquiv,
-    subgroupOf_inf_centralizer_eq_center P]
+    inf_centralizer_subgroupOf_eq_center P]
   simpa using hcent
 
 omit [Finite X] in
@@ -105,7 +69,7 @@ private lemma isPGroup_inf_centralizer {L : Subgroup X} (h3' : CFSG.pPrimeCore 3
     IsPGroup 3 ↥(L ⊓ Subgroup.centralizer (L : Set X)) := by
   have hc : IsPGroup 3 ↥(Subgroup.center ↥L) :=
     UC22.InS3.UC326.comp_center_isPGroup h3' ((CFSG.isComponent_iff_open L).mp hL)
-  rw [← subgroupOf_inf_centralizer_eq_center L] at hc
+  rw [← inf_centralizer_subgroupOf_eq_center L] at hc
   exact hc.of_equiv (Subgroup.subgroupOfEquivOfLe
     (inf_le_left : L ⊓ Subgroup.centralizer (L : Set X) ≤ L))
 
@@ -205,7 +169,7 @@ private lemma conj_eq_or_eq_inv_of_mem_normal {Z : Subgroup X} (hZn : Z.Normal)
     apply hz1
     have hh := congrArg (fun t => g⁻¹ * t * g) h
     simpa [mul_assoc] using hh
-  exact eq_or_eq_inv_of_mem_zpowers_of_orderOf_three hzord hmem hne
+  exact eq_or_eq_inv_of_orderOf_three hzord hmem hne
 
 private lemma centralizer_singleton_normal {Z : Subgroup X} (hZn : Z.Normal)
     (hZcard : Nat.card ↥Z = 3) {z : X} (hz : z ∈ Z) (hz1 : z ≠ 1) :

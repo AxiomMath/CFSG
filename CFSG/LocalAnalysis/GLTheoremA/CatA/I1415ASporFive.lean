@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1415ASporRowsA
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -32,7 +34,7 @@ theorem arow_Co3_five (hOut : SporadicOuterLeTwo) (hbr : SporadicBridges) :
     (Nat.card_congr e.toEquiv).symm.trans CFSG.Sporadic.Co3.card_Co3
   have hpr : ¬ (Nat.card ↥co3P).Prime := by rw [hc]; norm_num
   have hnc : ∃ a c : ↥co3P, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥co3P _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥co3P _ hfin hs hpr
   have b : ↥co3P ≃* (TauCeti.CFSGIndex.sporadic .Co3).Group := e.symm.trans (hbr .Co3).some
   have hlines := lines_of_eq hlinesSet
   have hlineQ : ∀ j, Subgroup.zpowers (co3FiveLine j) ≤ co3FiveQ ∧
@@ -63,7 +65,7 @@ theorem arow_Co3_five (hOut : SporadicOuterLeTwo) (hbr : SporadicBridges) :
       (hmem 0) hC0 hD hDs hDnab hDP hDcent (hord 0)
       (gLAPPrimeCoreOf_co3FiveRecord_eq_bot 0 (Or.inl rfl)) (by rw [hDcard]; norm_num)
       (atypeOK_A5 (Or.inr rfl)
-        (@CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty _ _
+        (@QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty _ _
           hDfin hDs hDcard).some)
   have hL25 : ACompOK 5 (⟨co3FiveLine 25, hmem 25⟩ : ↥co3P) := by
     have hAP : co3FiveA ≤ co3P := fun a ha => (hC25 ▸ hAC ha : a ∈ _ ⊓ co3P).2
@@ -108,7 +110,7 @@ theorem arow_Co2_five (hOut : SporadicOuterLeTwo) (hbr : SporadicBridges) :
     (Nat.card_congr e.toEquiv).symm.trans CFSG.Sporadic.Co2.card_Co2
   have hpr : ¬ (Nat.card ↥co2P).Prime := by rw [hc]; norm_num
   have hnc : ∃ a c : ↥co2P, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥co2P _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥co2P _ hfin hs hpr
   have b : ↥co2P ≃* (TauCeti.CFSGIndex.sporadic .Co2).Group := e.symm.trans (hbr .Co2).some
   have hlines := lines_of_eq hlinesSet
   have hlineQ : ∀ j, Subgroup.zpowers (co2FiveLine j) ≤ co2FiveQ ∧
@@ -148,7 +150,7 @@ theorem arow_Co2_five (hOut : SporadicOuterLeTwo) (hbr : SporadicBridges) :
     exact acompOK_of_derived_record (C := co2FiveC1) (D := co2FiveD) Nat.prime_five le_rfl
       (hmem 1) hC1 hD hDs hDnab hDP hDcent (hord 1) hcore (by rw [hDcard]; norm_num)
       (atypeOK_A5 (Or.inr rfl)
-        (@CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty _ _
+        (@QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty _ _
           hDfin hDs hDcard).some)
   have hline : ∀ j, ACompOK 5 (⟨co2FiveLine j, hmem j⟩ : ↥co2P) := by
     intro j

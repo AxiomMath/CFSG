@@ -151,7 +151,7 @@ theorem exists_CL_iso (hpair : Stage1Pair G z S q L₁ L₂) {t : G} (hsw : Swap
     apply hpair.ne
     rw [← h1]
     ext x
-    rw [mem_conjugate_iff, h]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, h]
     simp
   have htord : orderOf tb = 2 := orderOf_eq_prime (by rwa [pow_two]) htb1
   have hP : IsPGroup 2 (zpowers tb) :=

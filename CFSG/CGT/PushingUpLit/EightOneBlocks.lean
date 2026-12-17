@@ -22,10 +22,10 @@ theorem mem_of_closed_of_conjugate {X L : Subgroup G} (hX : InClassX ↥X) (hL :
   have hconjL₁ : ∀ a ∈ C, conjugate X a ≤ L₁ := fun a ha =>
     le_iSup₂ (f := fun a (_ : a ∈ C) => conjugate X a) a ha
   have hL₁L : L₁ ≤ L := iSup₂_le fun a ha =>
-    CFSG.GroupTheory.conjugate_le_of_mem hXL (hCL ha)
+    ASVolI.burnsideJ4_conjugate_le hXL (hCL ha)
   have hXL₁ : X ≤ L₁ := by
     have h := hconjL₁ 1 h1
-    rwa [ThreeFromEight.conjugate_one] at h
+    rwa [OddStandard.SmallF3.Omega.sec5b517_conjugate_one] at h
   have hcent : ∀ b ∈ L, b ∉ C → conjugate X b ≤ Subgroup.centralizer (L₁ : Set G) := by
     intro b hb hbC
     rw [← Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.commutator_comm,
@@ -44,7 +44,7 @@ theorem mem_of_closed_of_conjugate {X L : Subgroup G} (hX : InClassX ↥X) (hL :
   have hL₁eq : L₁ = L :=
     eq_of_le_normalizer_of_not_le_oTwoIn hL.1 (arrow_top_simple hX hL hXL hne harrow).1 hL₁L hnorm
       (not_le_oTwoIn_of_inClassX hX hXL₁)
-  have hYL₁ : conjugate X b₀ ≤ L₁ := hL₁eq ▸ CFSG.GroupTheory.conjugate_le_of_mem hXL hb₀L
+  have hYL₁ : conjugate X b₀ ≤ L₁ := hL₁eq ▸ ASVolI.burnsideJ4_conjugate_le hXL hb₀L
   refine InClassX.commutator_ne_bot (inClassX_conjugate hX b₀) ?_
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
   exact (hcent b₀ hb₀L hb₀C).trans (Subgroup.centralizer_le hYL₁)
@@ -58,21 +58,21 @@ theorem le_of_arrow_block {N X L L' : Subgroup G} (hN : IsCharacteristicP 2 ↥N
     by_contra hne'
     refine hcomm (le_bot_iff.1 ?_)
     calc ⁅conjugate X a, conjugate X b⁆ ≤ ⁅conjugate L' a, conjugate L' b⁆ :=
-          Subgroup.commutator_mono (CFSG.GroupTheory.conjugate_mono a hXL')
-            (CFSG.GroupTheory.conjugate_mono b hXL')
+          Subgroup.commutator_mono (ComponentClassification.LiteratureLocal.conjugate_mono' a hXL')
+            (ComponentClassification.LiteratureLocal.conjugate_mono' b hXL')
       _ = ⊥ := distinct_blocks_commute_of_isBlockOfInX hN (isBlockOfInX_conjugate hL' (hLN ha))
           (isBlockOfInX_conjugate hL' (hLN hb)) hne'
   have hall : ∀ l ∈ L, conjugate L' l = L' := by
     intro l hl
     have h := mem_of_closed_of_conjugate hX hL hXL hne harrow
-      (C := {a | a ∈ L ∧ conjugate L' a = L'}) ⟨one_mem L, ThreeFromEight.conjugate_one L'⟩
+      (C := {a | a ∈ L ∧ conjugate L' a = L'}) ⟨one_mem L, OddStandard.SmallF3.Omega.sec5b517_conjugate_one L'⟩
       (fun a ha => ha.1) (fun a ha b hb hab => ⟨hb, (hlabel b hb a ha.1 (by
         rwa [Subgroup.commutator_comm])).trans ha.2⟩) l hl
     exact h.2
   have hLnorm : L ≤ Subgroup.normalizer (L' : Set G) := fun l hl => by
     rw [Subgroup.mem_normalizer_iff]
     intro x
-    rw [← ThreeFromEight.mem_conjugate_iff (H := L') (g := l), hall l hl]
+    rw [← ASVolI.ChIJK.burnsideI2BN_mem_conjugate (X := L') (g := l), hall l hl]
   have hnorm : L ≤ Subgroup.normalizer ((L ⊓ L' : Subgroup G) : Set G) := fun l hl => by
     rw [Subgroup.mem_normalizer_iff]
     intro x

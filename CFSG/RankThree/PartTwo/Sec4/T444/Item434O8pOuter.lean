@@ -2,9 +2,15 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIVO8p
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434O8pE9Local
-public import Certificates.Certificate9541
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeAut
 import CFSG.RankThree.PartTwo.Source.GammaTwoSubgroups
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import Certificates.Kernel.OmegaEight.E9KGlue
+public import CFSG.RankThree.PartTwo.Sec4.T444.Item434O8pE9Data
+import CFSG.Shared.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel_2
+import CFSG.Shared.RankThree.PartTwo.Sec4.T444.Item434O8pE9Data
 
 public section
 
@@ -22,30 +28,21 @@ namespace Item434O8pOuter
 
 open Item434O8pE9
 
-theorem pg_size : o8pE9.pg.size = 8 := by
-  simp [o8pE9, genArrs_size]
-
 theorem pg_mem :
     ∀ l < o8pE9.pg.size, CFSG.Monster.B.Co2.permOfArr o8pE9.n o8pE9.pg[l]! ∈ omegaT := by
   intro l hl
-  rw [pg_size] at hl
+  rw [AGLEmbedding.O8pCent.o8pE9_pg_size] at hl
   have h : o8pE9.pg[l]! = genArrs[l]! := by
     simp only [o8pE9]
     exact extract_getElem! hl (by rw [genArrs_size]; norm_num)
   rw [h]
   exact gen_mem_omegaT hl
 
-theorem qOrd_eq :
-    o8pE9.qOrd = 3 ^ (Nat.card omegaT).factorization 3 := by
-  have h : o8pE9.qOrd = 3 ^ 5 := by simp [o8pE9]
-  rw [h, card_omegaT, show (174182400 : ℕ) = 3 ^ 5 * 716800 by norm_num,
-    Item434AltPerm.factorization_three_pow_mul 5 (by norm_num)]
-
 theorem exists_e81_of_e9_omegaT
     {P : Subgroup omegaT} (hP : CFSG.Assembly.IsElemAbelian 3 P) (hP9 : Nat.card P = 9) :
     ∃ E : Subgroup omegaT, CFSG.Assembly.IsElemAbelian 3 E ∧ 81 ≤ Nat.card E ∧ P ≤ E := by
-  obtain ⟨Q, hQJ, hQcard, hgood⟩ := e9_sound o8pE9 Certificates.certificate9541 omegaT pg_mem
-  exact exists_e81_of_e9_ambient hQJ (hQcard.trans qOrd_eq) hgood hP hP9
+  obtain ⟨Q, hQJ, hQcard, hgood⟩ := e9_sound o8pE9 CertificateChecks.KernelO8.E9K.e9Check_true omegaT pg_mem
+  exact exists_e81_of_e9_ambient hQJ (hQcard.trans AGLEmbedding.O8pCent.o8pE9_qOrd) hgood hP hP9
 
 theorem exists_e81_of_e9_o8p
     {X : Type} [Group X] (hX : CFSG.Blueprint.LieModel X .POmegaPlus 4 2 1) {P : Subgroup X}
@@ -80,9 +77,9 @@ theorem false_of_o8p_27
     · omega
     · exact hZ
   have hcen := Item434SmallTwoIV.center_eq_bot_of_layer_quotient h e₀
-  have hinj := conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   have hA27 : Nat.card (A.map (quotConj e₀)) = 27 := by
-    rw [Item434Spor.card_map_quotConj h e₀, h27']
+    rw [Item434Cover.card_map_quotConj_eq h e₀, h27']
   have hKe := isElemAbelian_map_quotConj h e₀
   set K := A.map (quotConj e₀) with hK
   have hmodel : StatedClassicalModel (projOmegaPlus 4 (GaloisField 2 1)) .POmegaPlus 4 2 1 :=
@@ -140,14 +137,14 @@ theorem false_of_o8p_27
     norm_num
   have hF₁K : F₁ ≤ K := hF₁F.trans hF₀K
   have hF₁e : CFSG.Assembly.IsElemAbelian 3 F₁ :=
-    CFSG.RankThree.PartTwo.Source.isElemAbelian_of_le hKe hF₁K
+    Open.IsElemAbelian.mono hKe hF₁K
   set P₁ := F₁.comap (MulAut.conj : projOmegaPlus 4 (GaloisField 2 1) →* _) with hP₁
   have hP₁map : P₁.map MulAut.conj = F₁ :=
     Subgroup.map_comap_eq_self (hF₁F.trans inf_le_right)
   have hP₁9 : Nat.card P₁ = 9 := by
     rw [← Subgroup.card_map_of_injective hinj, hP₁map, hF₁9]
   have hP₁e : CFSG.Assembly.IsElemAbelian 3 P₁ :=
-    isElemAbelian_of_map_injective hinj (by rw [hP₁map]; exact hF₁e)
+    HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' hinj (by rw [hP₁map]; exact hF₁e)
   obtain ⟨E, hEe, hE81, hP₁E⟩ := exists_e81_of_e9_o8p hlm hP₁e hP₁9
   refine false_of_fixed h hZ e₀ (B := A ⊓ F₁.comap (quotConj e₀)) inf_le_left
     (hF₁9.symm.le.trans (card_le_card_inf_comap e₀ hF₁K)) hEe hE81 ?_

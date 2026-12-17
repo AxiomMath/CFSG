@@ -66,8 +66,8 @@ theorem sec11d_cl (hp : Asc82Pre11) (h112 : Asc82Lemma112)
     le := hYD
     idx := hYi
     p2 := sec11_isDihSd_isPGroup hDih
-    t_mem := hWD (mem_sup_left (mem_zpowers t))
-    z_mem := hWD (mem_sup_right (mem_zpowers z))
+    t_mem := hWD (Subgroup.mem_sup_left (mem_zpowers t))
+    z_mem := hWD (Subgroup.mem_sup_right (mem_zpowers z))
     t_sq := ht2
     z_sq := hz2
     t_ne := ht1

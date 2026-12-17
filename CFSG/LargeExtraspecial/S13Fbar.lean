@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.S13Basic
 public import CFSG.LargeExtraspecial.S13Lin
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.LucasPrimality
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -22,14 +25,8 @@ variable (S) in
 theorem mem_Fbar {v : S.Qt} :
     v ∈ Fbar S g K ↔ ∀ x ∈ Ebar S g K, (x : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := Iff.rfl
 
-theorem Lbar_apply_cl (H : Hyp4 S g) {x : S.O} (hx : x ∈ S.Lbar g) :
-    (x : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) = S.cl (g * S.z * g⁻¹) := by
-  have h : S.cl (g * S.z * g⁻¹) ∈ fixSub S (S.Lbar g) := by
-    rw [H.fixSub_eq]; exact Submodule.mem_span_singleton_self _
-  exact h x hx
-
 theorem cl_mem_Fbar (H : Hyp4 S g) : S.cl (g * S.z * g⁻¹) ∈ Fbar S g K :=
-  fun _ hx => Lbar_apply_cl H (Ebar_le_Lbar hx)
+  fun _ hx => S11.Lbar_apply_cl H (Ebar_le_Lbar hx)
 
 theorem apply_mem_Fbar_of_mem_K {k : S.O} (hk : k ∈ K) {v : S.Qt} (hv : v ∈ Fbar S g K) :
     (k : S.Qt ≃ₗ[ZMod 2] S.Qt) v ∈ Fbar S g K := by
@@ -41,7 +38,7 @@ theorem apply_mem_Fbar_of_mem_K {k : S.O} (hk : k ∈ K) {v : S.Qt} (hv : v ∈ 
 theorem apply_mem_Fbar_of_mem_Lbar (H : Hyp4 S g) {l : S.O} (hl : l ∈ S.Lbar g) {v : S.Qt}
     (hv : v ∈ Fbar S g K) : (l : S.Qt ≃ₗ[ZMod 2] S.Qt) v ∈ Fbar S g K := by
   intro x hx
-  have hc := S4.Lbar_comm S H.conj_mem hl (Ebar_le_Lbar hx)
+  have hc := Setting.Lbar_comm S H.conj_mem hl (Ebar_le_Lbar hx)
   rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, ← hc, Subgroup.coe_mul,
     mul_apply_eq_comp, hv x hx]
 
@@ -96,55 +93,34 @@ theorem finrank_Fbar_le : finrank (ZMod 2) (Fbar S g K) ≤ 2 := by
     rintro _ ⟨v, rfl⟩
     refine hfix _ ?_ ?_
     · simp only [hψ, LinearMap.comp_apply, Submodule.subtype_apply, LinearMap.sub_apply,
-        LinearEquiv.coe_coe, one_apply_eq_self]
+        LinearEquiv.coe_toLinearMap, one_apply_eq_self]
       exact sub_mem (apply_mem_Fbar_of_mem_Lbar H hx₀ v.2) v.2
     · simp only [hψ, LinearMap.comp_apply, Submodule.subtype_apply, LinearMap.sub_apply,
-        LinearEquiv.coe_coe, one_apply_eq_self, map_sub, hff]
-      rw [← neg_sub, zmod2_neg_eq]
+        LinearEquiv.coe_toLinearMap, one_apply_eq_self, map_sub, hff]
+      rw [← neg_sub, neg_eq_self']
   have hker : (LinearMap.ker ψ).map (Fbar S g K).subtype ≤ (ZMod 2) ∙ S.cl (g * S.z * g⁻¹) := by
     rintro _ ⟨v, hv, rfl⟩
     refine hfix _ v.2 ?_
     have : ψ v = 0 := hv
     simp only [hψ, LinearMap.comp_apply, Submodule.subtype_apply, LinearMap.sub_apply,
-      LinearEquiv.coe_coe, one_apply_eq_self, sub_eq_zero] at this
+      LinearEquiv.coe_toLinearMap, one_apply_eq_self, sub_eq_zero] at this
     exact this
   have h1 := LinearMap.finrank_range_add_finrank_ker ψ
   have h2 := Submodule.finrank_mono hrange
   have h3 := Submodule.finrank_mono hker
   rw [Submodule.finrank_map_subtype_eq] at h3
-  have h4 := finrank_span_singleton (K := ZMod 2) (cl_conj_z_ne_zero S H.conj_mem H.conj_ne)
+  have h4 := finrank_span_singleton (K := ZMod 2) (Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne)
   omega
-
-omit H hK3 hN hfpf in
-theorem linearIndependent_pair_zmod2 {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {u v : V}
-    (hu : u ≠ 0) (hv : v ≠ 0) (huv : u ≠ v) : LinearIndependent (ZMod 2) ![u, v] := by
-  rw [LinearIndependent.pair_iff]
-  intro s t hst
-  have h01 : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
-  rcases h01 s with rfl | rfl <;> rcases h01 t with rfl | rfl
-  · exact ⟨rfl, rfl⟩
-  · simp only [zero_smul, one_smul, zero_add] at hst
-    exact absurd hst hv
-  · simp only [zero_smul, one_smul, add_zero] at hst
-    exact absurd hst hu
-  · exfalso
-    simp only [one_smul] at hst
-    apply huv
-    have := congrArg (· + v) hst
-    simp only [zero_add] at this
-    rw [add_assoc, ← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul,
-      add_zero] at this
-    exact this
 
 theorem Fbar_eq_span {k : S.O} (hk : k ∈ K) (hk1 : k ≠ 1) :
     Fbar S g K = Submodule.span (ZMod 2)
       (Set.range ![S.cl (g * S.z * g⁻¹), (k : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹))]) := by
-  have ha0 := cl_conj_z_ne_zero S H.conj_mem H.conj_ne
+  have ha0 := Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne
   have hka0 : (k : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) ≠ 0 := fun h =>
     ha0 (by simpa using congrArg (k : S.Qt ≃ₗ[ZMod 2] S.Qt).symm h)
   have hne : S.cl (g * S.z * g⁻¹) ≠ (k : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) :=
     fun h => ha0 (fix_eq_zero hK3 hfpf hk hk1 _ h.symm)
-  have hli := linearIndependent_pair_zmod2 ha0 hka0 hne
+  have hli := linearIndependent_pair_zmod_two ha0 hka0 hne
   have hle : Submodule.span (ZMod 2)
       (Set.range ![S.cl (g * S.z * g⁻¹), (k : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹))]) ≤
         Fbar S g K := by
@@ -161,12 +137,12 @@ theorem Fbar_eq_span {k : S.O} (hk : k ∈ K) (hk1 : k ≠ 1) :
 theorem finrank_Fbar {k : S.O} (hk : k ∈ K) (hk1 : k ≠ 1) :
     finrank (ZMod 2) (Fbar S g K) = 2 := by
   rw [Fbar_eq_span H hK3 hN hfpf hk hk1]
-  have ha0 := cl_conj_z_ne_zero S H.conj_mem H.conj_ne
+  have ha0 := Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne
   have hka0 : (k : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) ≠ 0 := fun h =>
     ha0 (by simpa using congrArg (k : S.Qt ≃ₗ[ZMod 2] S.Qt).symm h)
   have hne : S.cl (g * S.z * g⁻¹) ≠ (k : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) :=
     fun h => ha0 (fix_eq_zero hK3 hfpf hk hk1 _ h.symm)
-  have h2 := finrank_span_eq_card (linearIndependent_pair_zmod2 ha0 hka0 hne)
+  have h2 := finrank_span_eq_card (linearIndependent_pair_zmod_two ha0 hka0 hne)
   simpa using h2
 
 end Dim

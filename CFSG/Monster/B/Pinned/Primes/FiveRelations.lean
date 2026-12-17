@@ -1,8 +1,12 @@
 module
 
 public import CFSG.Monster.B.Pinned.Primes.SixPrimes
-public import Certificates.Certificate3159
 public import Certificates.Certificate15954
+import Certificates.Kernel.BabyMonster.Five.Facts
+public import CFSG.Monster.B.Max2.Pinned
+public import CFSG.Monster.B.Pinned.Primes.FiveWords
+public import Certificates.Certificate3103
+public import Certificates.Data.CFSGNative.MonsterB.DyadicFile
 
 public section
 
@@ -11,66 +15,54 @@ namespace CFSG.Monster.B.Pinned
 open Bin Primes.Native CFSG.Blueprint
 
 
-theorem five_facts :
-    xFive ^ 5 = 1 ∧ xFive ≠ 1 ∧ hFive ^ 8 = 1 ∧ hFive ^ 4 ≠ 1 ∧ wFive ^ 40 = 1 ∧
-      wFive ^ 20 ≠ 1 ∧ wFive ^ 8 ≠ 1 ∧ (∀ i, qFive i ^ 5 = 1 ∧ qFive i ≠ 1) ∧ zFive ^ 5 = 1 ∧
-      zFive ≠ 1 ∧ (∀ i, qFive i * zFive = zFive * qFive i) ∧
-      (∀ i j : Fin 4, i < j →
-        bcomm (qFive i) (qFive j) = zFive ^ ((fiveCommRows.getD i []).getD j 0)) ∧
-      xFive * zFive = zFive * xFive ∧
-      ∀ i : Fin 4, xFive⁻¹ * qFive i * xFive =
-        (List.ofFn fun j => qFive j ^ (fiveActRows.getD i []).getD j 0).prod *
-          zFive ^ fiveActC.getD i 0 :=
-  Certificates.certificate3159
-
 theorem orderOf_xFive :
     orderOf xFive = 5 := by
-  obtain ⟨h5, h1, -⟩ := five_facts
+  obtain ⟨h5, h1, -⟩ := CertificateChecks.KernelBM.Five.fact3159
   exact orderOf_of_prime (by norm_num) ⟨h5, h1⟩
 
 theorem orderOf_hFive :
     orderOf hFive = 8 := by
-  obtain ⟨-, -, h8, h4, -⟩ := five_facts
+  obtain ⟨-, -, h8, h4, -⟩ := CertificateChecks.KernelBM.Five.fact3159
   exact orderOf_eq_of_exact (rs := [2]) (by norm_num) h8 (by simpa using h4) (by decide)
 
 theorem orderOf_wFive :
     orderOf wFive = 40 := by
-  obtain ⟨-, -, -, -, h40, h20, h8, -⟩ := five_facts
+  obtain ⟨-, -, -, -, h40, h20, h8, -⟩ := CertificateChecks.KernelBM.Five.fact3159
   exact orderOf_eq_of_exact (rs := [2, 5]) (by norm_num) h40 (by simpa using ⟨h20, h8⟩)
     (by decide)
 
 theorem orderOf_qFive
     (i : Fin 4) : orderOf (qFive i) = 5 := by
-  obtain ⟨-, -, -, -, -, -, -, hq, -⟩ := five_facts
+  obtain ⟨-, -, -, -, -, -, -, hq, -⟩ := CertificateChecks.KernelBM.Five.fact3159
   exact orderOf_of_prime (by norm_num) (hq i)
 
 theorem orderOf_zFive :
     orderOf zFive = 5 := by
-  obtain ⟨-, -, -, -, -, -, -, -, hz5, hz1, -⟩ := five_facts
+  obtain ⟨-, -, -, -, -, -, -, -, hz5, hz1, -⟩ := CertificateChecks.KernelBM.Five.fact3159
   exact orderOf_of_prime (by norm_num) ⟨hz5, hz1⟩
 
 theorem bcomm_qFive
     (i j : Fin 4) : bcomm (qFive i) (qFive j) = zFive ^ (MFive i j).val := by
-  obtain ⟨-, -, -, -, -, -, -, -, hz5, -, -, hc, -⟩ := five_facts
+  obtain ⟨-, -, -, -, -, -, -, -, hz5, -, -, hc, -⟩ := CertificateChecks.KernelBM.Five.fact3159
   exact bcomm_all hz5 Certificates.certificate15954.2.2.2.2.1
     Certificates.certificate15954.2.2.2.2.2.1 Certificates.certificate15954.2.2.2.2.2.2
     hc i j
 
 theorem comm_qFive_zFive
     (i : Fin 4) : qFive i * zFive = zFive * qFive i := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, hqz, -⟩ := five_facts
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, hqz, -⟩ := CertificateChecks.KernelBM.Five.fact3159
   exact hqz i
 
 theorem xFive_mul_zFive :
     xFive * zFive = zFive * xFive := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hxz, -⟩ := five_facts
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hxz, -⟩ := CertificateChecks.KernelBM.Five.fact3159
   exact hxz
 
 theorem conj_qFive (i : Fin 4) :
     xFive⁻¹ * qFive i * xFive =
       (List.ofFn fun j => qFive j ^ (fiveActRows.getD i []).getD j 0).prod *
         zFive ^ fiveActC.getD i 0 := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, hact⟩ := five_facts
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, hact⟩ := CertificateChecks.KernelBM.Five.fact3159
   exact hact i
 
 theorem pinned_B_five_primary_exact_relations :

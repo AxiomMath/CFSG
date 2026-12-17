@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Sporadic.Schreier.J4SSylowBase
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 public section
@@ -16,18 +18,6 @@ open CFSG.Quasithin CFSG.Open
 open scoped Pointwise
 
 section Generic
-
-theorem mem_zpowers_of_orderOf_three {K : Type*} [Group K] {f x : K}
-    (hf3 : orderOf f = 3) (hx : x ∈ Subgroup.zpowers f) :
-    x = 1 ∨ x = f ∨ x = f ^ 2 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf, hf3]
-  have hr : k % ((3 : ℕ) : ℤ) = 0 ∨ k % ((3 : ℕ) : ℤ) = 1 ∨
-      k % ((3 : ℕ) : ℤ) = 2 := by omega
-  rcases hr with h | h | h <;> rw [h]
-  · exact Or.inl (zpow_zero f)
-  · exact Or.inr (Or.inl (zpow_one f))
-  · exact Or.inr (Or.inr (zpow_ofNat f 2))
 
 theorem perm3_exists_conj_finRotate :
     ∀ (σ : Equiv.Perm (Fin 3)), σ ^ 3 = 1 → σ ≠ 1 →
@@ -74,20 +64,6 @@ theorem perm3_conj_finRotate_swap {σ τ : Equiv.Perm (Fin 3)}
   · calc (h * g) * τ * (h * g)⁻¹ = h * (g * τ * g⁻¹) * h⁻¹ := by group
       _ = Equiv.swap 0 1 := hh2
 
-theorem eq_one_or_eq_of_mem_zpowers_of_sq_eq_one {K : Type*} [Group K] {s y : K}
-    (hs2 : s * s = 1) (hy : y ∈ Subgroup.zpowers s) : y = 1 ∨ y = s := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  by_cases hs1 : s = 1
-  · left
-    simp [hs1]
-  · have hs_ord : orderOf s = 2 :=
-      orderOf_eq_prime (by rw [pow_two]; exact hs2) hs1
-    rw [← zpow_mod_orderOf, hs_ord]
-    have hn : n % ((2 : ℕ) : ℤ) = 0 ∨ n % ((2 : ℕ) : ℤ) = 1 := by omega
-    rcases hn with h | h <;> rw [h]
-    · exact Or.inl (zpow_zero s)
-    · exact Or.inr (zpow_one s)
-
 theorem not_mem_zpowers_of_conj_eq_sq {K : Type*} [Group K] {x s : K}
     (hx_ne : x ≠ 1) (hsx : s * x * s⁻¹ = x ^ 2) :
     s ∉ Subgroup.zpowers x := by
@@ -104,18 +80,6 @@ theorem not_mem_zpowers_of_conj_eq_sq {K : Type*} [Group K] {x s : K}
     simpa [pow_two, mul_assoc] using h.symm
   exact hx_ne hx1
 
-theorem zpowers_pow_two_eq {K : Type*} [Group K] {x : K} (hx3 : x ^ 3 = 1) :
-    Subgroup.zpowers (x ^ 2) = Subgroup.zpowers x := by
-  apply le_antisymm
-  · rw [Subgroup.zpowers_le]
-    exact Subgroup.npow_mem_zpowers x 2
-  · rw [Subgroup.zpowers_le, Subgroup.mem_zpowers_iff]
-    refine ⟨2, ?_⟩
-    rw [zpow_ofNat]
-    calc (x ^ 2) ^ 2 = x ^ 4 := by rw [← pow_mul]
-      _ = x := by
-        rw [show (4 : ℕ) = 3 + 1 by norm_num, pow_add, hx3, one_mul, pow_one]
-
 theorem zpowers_le_normalizer_zpowers_of_conj_eq_sq {K : Type*} [Group K] {x s : K}
     (hx3 : x ^ 3 = 1) (hsx : s * x * s⁻¹ = x ^ 2) :
     Subgroup.zpowers s ≤ Subgroup.normalizer (Subgroup.zpowers x : Set K) := by
@@ -124,7 +88,7 @@ theorem zpowers_le_normalizer_zpowers_of_conj_eq_sq {K : Type*} [Group K] {x s :
   have hmap : (Subgroup.zpowers x).map ((MulAut.conj s) : K →* K) = Subgroup.zpowers x := by
     rw [MonoidHom.map_zpowers ((MulAut.conj s) : K →* K) x]
     change Subgroup.zpowers (s * x * s⁻¹) = Subgroup.zpowers x
-    rw [hsx, zpowers_pow_two_eq hx3]
+    rw [hsx, zpowers_sq_eq hx3]
   exact hmap
 
 theorem closure_pair_eq_zpowers_sup {K : Type*} [Group K] {x s : K} :
@@ -218,7 +182,7 @@ theorem zpowers_inf_zpowers_eq_bot_of_conj_eq_sq {K : Type*} [Group K] {x s : K}
   intro y hy
   have hys : y ∈ Subgroup.zpowers s := hy.1
   have hyx : y ∈ Subgroup.zpowers x := hy.2
-  rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hs2 hys with rfl | rfl
+  rcases mem_zpowers_involution hs2 hys with rfl | rfl
   · exact Subgroup.mem_bot.mpr rfl
   · exact absurd hyx (not_mem_zpowers_of_conj_eq_sq hx_ne hsx)
 

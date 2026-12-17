@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TB
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TW
 public import CFSG.Sporadic.Schreier.TitsOuter
 public import CFSG.Quasithin.Background.C58Transport
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -16,14 +19,6 @@ section Transport
 
 variable {Y Z : Type} [Group Y] [Group Z]
 
-theorem mem_center_map_subtype614 {S : Subgroup Y} {g : Y} :
-    g ∈ (Subgroup.center S).map S.subtype ↔ g ∈ S ∧ ∀ s ∈ S, s * g = g * s := by
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    exact ⟨c.2, fun s hs => congrArg Subtype.val (Subgroup.mem_center_iff.mp hc ⟨s, hs⟩)⟩
-  · rintro ⟨hg, h⟩
-    exact ⟨⟨g, hg⟩, Subgroup.mem_center_iff.mpr fun s => Subtype.ext (h s s.2), rfl⟩
-
 theorem map_titsH614 (e : Y ≃* Z) (S : Subgroup Y) :
     (titsH614 S).map e.toMonoidHom = titsH614 (S.map e.toMonoidHom) := by
   ext x
@@ -31,9 +26,9 @@ theorem map_titsH614 (e : Y ≃* Z) (S : Subgroup Y) :
     Subgroup.mem_centralizer_iff]
   constructor
   · intro h g hg
-    rw [SetLike.mem_coe, mem_center_map_subtype614] at hg
+    rw [SetLike.mem_coe, LyonsUnitaryFour.mem_map_center_iff] at hg
     have hg' : e.symm g ∈ (Subgroup.center S).map S.subtype := by
-      rw [mem_center_map_subtype614]
+      rw [LyonsUnitaryFour.mem_map_center_iff]
       refine ⟨?_, fun s hs => ?_⟩
       · obtain ⟨y, hy, hyg⟩ := hg.1
         rw [← hyg]
@@ -45,9 +40,9 @@ theorem map_titsH614 (e : Y ≃* Z) (S : Subgroup Y) :
     apply e.symm.injective
     simpa using this
   · intro h g hg
-    rw [SetLike.mem_coe, mem_center_map_subtype614] at hg
+    rw [SetLike.mem_coe, LyonsUnitaryFour.mem_map_center_iff] at hg
     have hg' : e g ∈ (Subgroup.center (S.map e.toMonoidHom)).map (S.map e.toMonoidHom).subtype := by
-      rw [mem_center_map_subtype614]
+      rw [LyonsUnitaryFour.mem_map_center_iff]
       refine ⟨⟨g, hg.1, rfl⟩, ?_⟩
       rintro _ ⟨s, hs, rfl⟩
       have := hg.2 s hs
@@ -56,21 +51,16 @@ theorem map_titsH614 (e : Y ≃* Z) (S : Subgroup Y) :
     apply e.injective
     simpa using this
 
-theorem mulAut_congr_conj_tits614 (e : Y ≃* Z) (y : Y) :
-    MulAut.congr e (MulAut.conj y) = MulAut.conj (e y) := by
-  ext z
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 end Transport
 
 theorem isSylowTwoOf_titsS614 :
     IsSylowTwoOf (titsS.subgroupOf titsD) ⊤ := by
   refine ⟨le_top, IsPGroup.of_card (n := 11) (by
-    rw [card_subgroupOf_eq titsS_le_titsD, titsQS_facts.2.2.2]; norm_num), ?_⟩
+    rw [natCard_subgroupOf titsS_le_titsD, titsQS_facts.2.2.2]; norm_num), ?_⟩
   have h : ((titsS.subgroupOf titsD).subgroupOf ⊤).index = (titsS.subgroupOf titsD).index :=
     Subgroup.relIndex_top_right _
   have h2 := (titsS.subgroupOf titsD).card_mul_index
-  rw [card_subgroupOf_eq titsS_le_titsD, titsQS_facts.2.2.2, card_titsD] at h2
+  rw [natCard_subgroupOf titsS_le_titsD, titsQS_facts.2.2.2, card_titsD] at h2
   rw [h]
   have : (titsS.subgroupOf titsD).index = 8775 := by omega
   rw [this]
@@ -109,17 +99,17 @@ theorem titsH614_titsS :
   constructor
   · intro h
     refine ⟨x.2, fun g hg => ?_⟩
-    rw [SetLike.mem_coe, mem_center_map_subtype614] at hg
+    rw [SetLike.mem_coe, LyonsUnitaryFour.mem_map_center_iff] at hg
     have hgD : g ∈ titsD := titsS_le_titsD hg.1
     have := h ⟨g, hgD⟩ (by
-      rw [SetLike.mem_coe, mem_center_map_subtype614]
+      rw [SetLike.mem_coe, LyonsUnitaryFour.mem_map_center_iff]
       exact ⟨hg.1, fun s hs => Subtype.ext (hg.2 s hs)⟩)
     exact congrArg Subtype.val this
   · rintro ⟨-, h⟩ g hg
-    rw [SetLike.mem_coe, mem_center_map_subtype614] at hg
+    rw [SetLike.mem_coe, LyonsUnitaryFour.mem_map_center_iff] at hg
     apply Subtype.ext
     apply h
-    rw [SetLike.mem_coe, mem_center_map_subtype614]
+    rw [SetLike.mem_coe, LyonsUnitaryFour.mem_map_center_iff]
     exact ⟨hg.1, fun s hs => by
       have := hg.2 ⟨s, titsS_le_titsD hs⟩ hs
       exact congrArg Subtype.val this⟩
@@ -180,7 +170,7 @@ theorem titsWCFact_holds :
     intro y
     have h1 : titsConjEquiv ⟨(e' y : Equiv.Perm (Fin 1755)), titsD_le_titsA (e' y).2⟩ =
         MulAut.congr e' (MulAut.conj y) := by
-      rw [mulAut_congr_conj_tits614]
+      rw [congr_conj']
       refine MulEquiv.ext fun d => Subtype.ext ?_
       show ((titsConj ⟨_, titsD_le_titsA (e' y).2⟩ d : titsD) : Equiv.Perm (Fin 1755)) = _
       rw [coe_titsConj_apply, MulAut.conj_apply]

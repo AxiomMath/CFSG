@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three.OmegaSevenGeoDefs
 import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalOrthConj
 import CFSG.HardMathSupport.Dickson.Sec6.I1431D4Aux.OrthL2.Witt
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 set_option linter.unusedSectionVars false
 
@@ -21,7 +22,7 @@ private theorem omSevenGW_polarNondegOn_inf_ker {K V : Type} [Field K] [AddCommG
   apply hW y hy.1
   intro z hz
   have hxx : polar Q x x ≠ 0 := by
-    rw [polar_self_eq_two_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
     exact mul_ne_zero h2 hQx
   have hmem : z - (polar Q x z / polar Q x x) • x ∈ W ⊓ LinearMap.ker (polarBilin Q x) := by
     refine ⟨W.sub_mem hz (W.smul_mem _ hxW), ?_⟩
@@ -80,7 +81,7 @@ private theorem omSevenGW_exists_hypPairs {K : Type} [Field K] [Finite K]
     apply eq_zero_of_polar_eq_zero hQ
     intro y
     have hww : polar Q w w ≠ 0 := by
-      rw [polar_self_eq_two_mul]
+      rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
       exact mul_ne_zero h2 (by rw [h.2.2.2]; norm_num)
     have hmem : y - (polar Q w y / polar Q w w) • w ∈ W := by
       rw [hWdef, LinearMap.mem_ker, polarBilin_apply_apply, polar_sub_right,
@@ -165,15 +166,15 @@ private theorem omSevenGW_exists_hypPairs {K : Type} [Field K] [Finite K]
   set e₁ : OmegaSevenIdx → K := (2 : K)⁻¹ • (w + s) with he₁def
   set f₁ : OmegaSevenIdx → K := (2 : K)⁻¹ • (w - s) with hf₁def
   have hQe₁ : Q e₁ = 0 := by
-    rw [he₁def, map_smul_eq_sq, QuadraticMap.map_add Q, h.2.2.2, hsQ', hsW]
+    rw [he₁def, ClassicalGroups.Orthogonal.map_smul_eq_sq, QuadraticMap.map_add Q, h.2.2.2, hsQ', hsW]
     ring
   have hQf₁ : Q f₁ = 0 := by
-    rw [hf₁def, map_smul_eq_sq, sub_eq_add_neg, QuadraticMap.map_add Q, QuadraticMap.map_neg,
+    rw [hf₁def, ClassicalGroups.Orthogonal.map_smul_eq_sq, sub_eq_add_neg, QuadraticMap.map_add Q, QuadraticMap.map_neg,
       polar_neg_right, h.2.2.2, hsQ', hsW]
     ring
   have hef : polar Q e₁ f₁ = 1 := by
     rw [he₁def, hf₁def, polar_smul_left_eq, polar_smul_right_eq, polar_sub_right, polar_add_left,
-      polar_add_left, polar_self_eq_two_mul, polar_self_eq_two_mul, polar_comm Q s w, hsW,
+      polar_add_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, polar_comm Q s w, hsW,
       h.2.2.2, hsQ']
     field_simp
     ring

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.ONanE68LieFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,20 +33,6 @@ theorem mem_centralizer_map_iff {H : Subgroup S} {x : T} :
     obtain ⟨y', hy', rfl⟩ := hy
     have := congrArg e (h y' hy')
     simpa using this
-
-theorem mem_centralizer_singleton_map_iff {c : S} {x : T} :
-    x ∈ Subgroup.centralizer ({e c} : Set T) ↔ e.symm x ∈ Subgroup.centralizer ({c} : Set S) := by
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h y hy
-    rw [Set.mem_singleton_iff] at hy
-    subst hy
-    apply e.injective
-    simpa using h (e y) rfl
-  · intro h y hy
-    rw [Set.mem_singleton_iff] at hy
-    subst hy
-    simpa using congrArg e (h c rfl)
 
 theorem omegaCenter_map (P : Subgroup S) :
     omegaCenter (P.map e.toMonoidHom) = (omegaCenter P).map e.toMonoidHom := by

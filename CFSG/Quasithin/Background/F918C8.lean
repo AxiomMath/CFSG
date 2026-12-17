@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.F918C0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -40,7 +42,7 @@ theorem exists_subM_eq (hV₁IH : V₁ ≤ IH) (S : Subgroup ↥(tildeOf V₁ IH
     le_secPre Subgroup.le_normalizer Y, secPre_le hV₁IH hYU, ?_⟩
   unfold subM tildeOf
   rw [secImg_secPre]
-  exact map_subtype_subgroupOf' S
+  exact map_subtype_subgroupOf_eq S
 
 variable [Fact (IsElemAbelian 2 (tildeOf V₁ IH))]
 

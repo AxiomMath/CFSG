@@ -5,6 +5,7 @@ public import CFSG.Sporadic.MI301.RowMax
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Defs
 import CFSG.Sporadic.MI301Five.RowB
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.Qz
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -93,7 +94,7 @@ theorem FiveFrame.rowR0 [Finite G] (F : FiveFrame α d z) (hL : GMSLeechCentrali
       exact mem_zpowers z
     exact map_subtype_le _ h
   have hzc : z ∈ LocalAnalysis.GLTheoremA.S8.centerOf (rowR0Of d (leechQ z)) :=
-    CFSG.Monster.mem_map_center_iff.2 ⟨mem_inf.2 ⟨hzQ, F.mem_z.2⟩, fun y hy =>
+    Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨mem_inf.2 ⟨hzQ, F.mem_z.2⟩, fun y hy =>
       mem_centralizer_singleton_iff.1 (leechQ_le_centralizer z (mem_inf.1 hy).1)⟩
   refine ⟨?_, hE, (eq_of_le_of_card_ge (zpowers_le.2 hzc) ?_).symm⟩
   · rw [hR, card_map_of_injective (cent2 α d ⊓ cent z).subtype_injective, hQ.plus.2.1]

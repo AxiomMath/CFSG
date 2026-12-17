@@ -87,7 +87,7 @@ private theorem false_of_card_eq_405 {Y : Type*} [Group Y] [Finite Y] (hY : Nat.
   obtain ⟨T⟩ : Nonempty (Sylow 3 Y) := inferInstance
   have hfact3 : (Nat.card Y).factorization 3 = 4 := by
     rw [hY, show (405 : ℕ) = 3 ^ 4 * 5 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 5)]
   have hT : Nat.card (T : Subgroup Y) = 81 := by
@@ -220,7 +220,7 @@ private theorem false_of_card_eq_270 {Y : Type*} [Group Y] [Finite Y] (hY : Nat.
   obtain ⟨P⟩ : Nonempty (Sylow 5 Y) := inferInstance
   have hfact5 : (Nat.card Y).factorization 5 = 1 := by
     rw [hY, show (270 : ℕ) = 54 * 5 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 54),
       Nat.Prime.factorization_self (Fact.out : Nat.Prime 5)]
   have hP : Nat.card (P : Subgroup Y) = 5 := by
@@ -252,7 +252,7 @@ private theorem false_of_card_eq_810 {Y : Type*} [Group Y] [Finite Y] (hY : Nat.
   obtain ⟨P⟩ : Nonempty (Sylow 2 Y) := inferInstance
   have hfact2 : (Nat.card Y).factorization 2 = 1 := by
     rw [hY, show (810 : ℕ) = 405 * 2 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 405),
       Nat.Prime.factorization_self Nat.prime_two]
   have hP : Nat.card (P : Subgroup Y) = 2 := by
@@ -366,7 +366,7 @@ private theorem qa45_exists_orderOf_nine
   have h3 : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hfact : (Nat.card ↥QA45.originalSubgroup).factorization 3 = 4 := by
     rw [card_QA45, show (51840 : ℕ) = 3 ^ 4 * 640 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 640)]
   let TS : Sylow 3 ↥QA45.originalSubgroup := Sylow.ofCard T (by rw [hT, hfact]; norm_num)
@@ -813,7 +813,7 @@ theorem zpowers_le_commutator_derived_of_equalityBranch (h : Tim79a.ParrottHyp z
     have hmem : ⁅(a : G), ⁅((k : ↥(H z)) : G), (c : G)⁆⁆ ∈ Subgroup.zpowers z := by
       rw [← h.2.2.1]
       exact Subgroup.commutator_mem_commutator a.2 hyJ
-    rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two h.1 hmem with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two h.1 hmem with h1 | h1
     · exfalso
       apply hay
       apply Subtype.ext

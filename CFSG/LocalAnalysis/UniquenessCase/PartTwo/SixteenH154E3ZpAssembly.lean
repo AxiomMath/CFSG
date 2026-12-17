@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3Five
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154ThirdP
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154CritExc
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3CycResChi
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.Inputs16a
 
 public section
 
@@ -14,50 +15,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem s16h_zpRow_of_conc4_133_e3 {W : Type} [CommGroup W]
-    {A L : Subgroup (MulAut W)} {t : MulAut W} {p : ℕ}
-    (hp : p.Prime) (hL : Nat.card ↥L = p) (h : Conc4_133 A t L) :
-    s16h_ZpRow p (rk ↥(commSub (⊤ : Subgroup W) L)) := by
-  obtain ⟨q, -, -, -, -, hrows⟩ := h
-  unfold s16h_ZpRow
-  rcases hrows with ⟨hcyc, hr⟩ | ⟨hcyc, hr⟩ | ⟨hP, hr⟩ | ⟨hE, hr, -, -⟩ | ⟨hcyc, hr⟩ |
-    ⟨r, m, -, hr2, hE, -, -⟩ | ⟨hE, hr, -⟩
-  · exact Or.inl ⟨hL.symm.trans hcyc.2, hr⟩
-  · exact Or.inr (Or.inl ⟨hL.symm.trans hcyc.2, hr⟩)
-  · exfalso
-    have h3p : 3 ^ 3 = p := hP.2.1.symm.trans hL
-    exact absurd (hp.pow_eq_iff.mp h3p).2 (by norm_num)
-  · exfalso
-    have h32p : 3 ^ 2 = p := (s16h_dc_card_of_elem hE).symm.trans hL
-    exact absurd (hp.pow_eq_iff.mp h32p).2 (by norm_num)
-  · exact Or.inr (Or.inr ⟨hL.symm.trans hcyc.2, hr⟩)
-  · exfalso
-    have hqp : q ^ r = p := (s16h_dc_card_of_elem hE).symm.trans hL
-    have hr1 : r = 1 := (hp.pow_eq_iff.mp hqp).2
-    omega
-  · exfalso
-    have h32p : 3 ^ 2 = p := (s16h_dc_card_of_elem hE).symm.trans hL
-    exact absurd (hp.pow_eq_iff.mp h32p).2 (by norm_num)
-
-private theorem s16h_v1Sub_eq_of_odd_card_e3 (D : Data G) {V₀ V L : Subgroup G}
-    (hV : IsElemAbelian 2 V) (hodd : Odd (Nat.card ↥(lBar V₀ V hV L))) :
-    v1Sub D.M V₀ V hV L = V₀ := by
-  by_cases h0 : V₀ = ⊥
-  · subst h0
-    exact s16c167_v1Sub_eq_bot_of_inf_fixV D hV rfl
-      (s16c167_wTil_inf_fixV_eq_bot_of_odd hV L hodd)
-  · exact v1Sub_of_ne_bot D.M V₀ V hV L h0
-
-private theorem s16h_five_le_of_prime_ne_zp {q : ℕ} (hq : q.Prime) (h2 : q ≠ 2) (h3 : q ≠ 3) :
-    5 ≤ q := by
-  by_contra h
-  have hlt : q < 5 := by omega
-  have hq2 := hq.two_le
-  interval_cases q
-  · exact h2 rfl
-  · exact h3 rfl
-  · exact absurd hq (by norm_num)
 
 theorem s16h_hyp154_of_cyclic_e3
     (D : Data G) (S : s16h_Std D) (hr3 : CFSG.Open.evenRank G = 3) (hσ : D.sig = D.sig1)
@@ -75,13 +32,13 @@ theorem s16h_hyp154_of_cyclic_e3
   have hc0 := hc
   obtain ⟨t, -, -, -, -, hW⟩ := hc0
   have hrow : s16h_ZpRow p (rk ↥(commSub (⊤ : Subgroup (Vtil V₀ V hV)) (lBar V₀ V hV L))) :=
-    s16h_zpRow_of_conc4_133_e3 hp hLp.2 (s16h_conc4_133_of_prime_card hp hLp.2 hW)
+    s16h_zpRow_of_conc4_133 hp hLp.2 (s16h_conc4_133_of_prime_card hp hLp.2 hW)
   have hp2 : p ≠ 2 := by
     rcases hrow with ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ <;> omega
   have hodd : Odd (Nat.card ↥(lBar V₀ V hV L)) := by
     rw [hLp.2]
     exact hp.odd_of_ne_two hp2
-  have hv1 : v1Sub D.M V₀ V hV L ≤ V₀ := (s16h_v1Sub_eq_of_odd_card_e3 D hV hodd).le
+  have hv1 : v1Sub D.M V₀ V hV L ≤ V₀ := (s16h_v1Sub_eq_of_odd_card_Z3 D hV hodd).le
   have hfix : commSub (⊤ : Subgroup (Vtil V₀ V hV)) (lBar V₀ V hV L) ⊓
       fixV (lBar V₀ V hV L) = ⊥ :=
     s16c167_wTil_inf_fixV_eq_bot_of_odd hV L hodd
@@ -137,7 +94,7 @@ theorem s16h_hyp154_of_cyclic_e3
           ¬ (p = 7 ∧ rk ↥(wTil V₀ V hV L) = 6 ∧ q = 3)
       · obtain ⟨q, hq, hqp, hex⟩ := hQ
         have hBB : s16h_BlockBound (Mbar D.M V₀ V hV) (lBar V₀ V hV L) q 1 :=
-          s16h_blockBound_one_of_cyclic (s15_Infra_vtil_sq_eq_one V₀ V hV) hp
+          s16h_blockBound_one_of_cyclic (s15_LP_vtil_sq_eq_one V₀ V hV) hp
             (D.sig_prime q hq).1 hp2 (D.sig_prime q hq).2 hqp hLp.1 hLp.2 hfix hrow hex
         have hW1 : ∀ w ∈ wSub V₀ V hV L, w ≠ 1 →
             UniqueMax D.M (D.M ⊓ centralizer ({w} : Set G)) :=
@@ -169,12 +126,12 @@ theorem s16h_hyp154_of_cyclic_e3
           · obtain ⟨q, hq, hq3⟩ := hQ
             have hqp : q ≠ p := fun h => hpσ (h ▸ hq)
             have hBB : s16h_BlockBound (Mbar D.M V₀ V hV) (lBar V₀ V hV L) q 1 :=
-              s16h_blockBound_one_of_cyclic (s15_Infra_vtil_sq_eq_one V₀ V hV) hp
+              s16h_blockBound_one_of_cyclic (s15_LP_vtil_sq_eq_one V₀ V hV) hp
                 (D.sig_prime q hq).1 hp2 (D.sig_prime q hq).2 hqp hLp.1 hLp.2 hfix hrow
                 (fun hex => hq3 hex.2.2)
             exact s16h_hyp154_of_blockBound_one_five D S.h61 S.h127 h hs_eq3 hq
               (S.hSig.sig1_sp q (hσ ▸ hq)) (S.hx.three_le q hq)
-              (s16h_five_le_of_prime_ne_zp (D.sig_prime q hq).1 (D.sig_prime q hq).2 hq3)
+              (Nat.Prime.five_le_of_ne_two_of_ne_three (D.sig_prime q hq).1 (D.sig_prime q hq).2 hq3)
               hv1 hBB
           · have hall : ∀ q ∈ D.sig, q = 3 := by
               intro q hq

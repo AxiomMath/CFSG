@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.Kernel.S1277KFr
 public import CFSG.Certificates.Kernel.S1277KCandSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -9,11 +12,6 @@ namespace CFSG.KS.S1277Fr
 
 open CFSG.KC.S1277Lat CFSG.KC.S1277Cand CFSG.KC.S1277Mod CFSG.KC.S1277Fr CFSG.KS.S1277Lat
   CFSG.KS.S1277Mod CFSG.KS.S1277Cand CFSG.Quasithin.H13.I1277
-
-theorem beq_false_nat {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b with
-  | false => rfl
-  | true => exact absurd (Nat.eq_of_beq_eq_true hb) h
 
 section Fr
 
@@ -42,7 +40,7 @@ theorem phi_gens (hκ : MCod K M κ) {Q : Subgroup G} (hQK : Q ≤ K) {m : ℕ}
   obtain ⟨⟨ha, hb⟩, he⟩ := h
   obtain ⟨qa, hqa, hqaκ⟩ := (hQN _).2 ha
   obtain ⟨qb, hqb, hqbκ⟩ := (hQN _).2 hb
-  rw [← getD_eq_get 0 hi, ← Nat.eq_of_beq_eq_true he, phiGen]
+  rw [← KC.Mtx.getD_of_lt 0 hi, ← Nat.eq_of_beq_eq_true he, phiGen]
   cases hab : Nat.beq (pr.getD i 0 % 4096) (pr.getD i 0 >>> 12) with
   | true =>
     refine ⟨qa ^ 2, sq_mem_Phi' hqa, ?_⟩
@@ -174,8 +172,8 @@ theorem lab_sound (hκ : MCod K M κ) {kg gs ts : List ℕ} {m e : ℕ}
       cases hb : Nat.beq (κ (x * x)) (κ 1) with
       | false => rfl
       | true => exact absurd (hκ.inj _ (K.mul_mem hxK hxK) _ K.one_mem (Nat.eq_of_beq_eq_true hb)) hne
-  · have a : Nat.beq typ 0 = false := beq_false_nat h0
-    have b : Nat.beq typ 1 = false := beq_false_nat h1
+  · have a : Nat.beq typ 0 = false := nbeqF h0
+    have b : Nat.beq typ 1 = false := nbeqF h1
     rw [a, b, Bool.cond_false, Bool.cond_false, allL_iff]
     have hPK : Phi' Q ≤ K := (Phi'_le Q).trans hQK
     constructor

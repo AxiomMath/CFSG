@@ -104,17 +104,10 @@ private theorem f112_Θ_vOf (L1 L2 S : Subgroup G) (p : ↥(L1 ⊔ bigB L1 L2 S)
   rfl
 
 omit [Finite G] in
-private theorem f112Rangeφ₂ (L1 L2 S : Subgroup G) :
-    (f112Completion L1 L2 S).φ2.range =
-      (L2 ⊔ bigB L1 L2 S).subgroupOf ((L1 ⊔ bigB L1 L2 S) ⊔ (L2 ⊔ bigB L1 L2 S)) :=
-  Subgroup.inclusion_range (le_sup_right : (L2 ⊔ bigB L1 L2 S) ≤
-    (L1 ⊔ bigB L1 L2 S) ⊔ (L2 ⊔ bigB L1 L2 S))
-
-omit [Finite G] in
 private theorem f112_mem_range_φ₂_iff (L1 L2 S : Subgroup G)
     (y : ↥((L1 ⊔ bigB L1 L2 S) ⊔ (L2 ⊔ bigB L1 L2 S))) :
     y ∈ (f112Completion L1 L2 S).φ2.range ↔ (y : G) ∈ L2 ⊔ bigB L1 L2 S := by
-  rw [f112Rangeφ₂]
+  rw [range_f112Completion_φ2]
   exact Subgroup.mem_subgroupOf
 
 omit [Finite G] in
@@ -693,17 +686,10 @@ private theorem cosetAct_γ₀_eq_iff {X : Type} [Group X] {A B : Subgroup X} (x
       rw [CosetGeom.stab_γ₀ (le_sup_left : A ≤ A ⊔ B)]; exact h)
 
 omit [Finite G] in
-private theorem f112Rangeφ₁ (L1 L2 S : Subgroup G) :
-    (f112Completion L1 L2 S).φ1.range =
-      (L1 ⊔ bigB L1 L2 S).subgroupOf ((L1 ⊔ bigB L1 L2 S) ⊔ (L2 ⊔ bigB L1 L2 S)) :=
-  Subgroup.inclusion_range (le_sup_left : (L1 ⊔ bigB L1 L2 S) ≤
-    (L1 ⊔ bigB L1 L2 S) ⊔ (L2 ⊔ bigB L1 L2 S))
-
-omit [Finite G] in
 private theorem f112_mem_range_φ₁_iff (L1 L2 S : Subgroup G)
     (y : ↥((L1 ⊔ bigB L1 L2 S) ⊔ (L2 ⊔ bigB L1 L2 S))) :
     y ∈ (f112Completion L1 L2 S).φ1.range ↔ (y : G) ∈ L1 ⊔ bigB L1 L2 S := by
-  rw [f112Rangeφ₁]
+  rw [range_f112Completion_φ1]
   exact Subgroup.mem_subgroupOf
 
 omit [Finite G] in
@@ -1247,10 +1233,6 @@ private theorem pCore_card_eq_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e :
         (Subgroup.card_map_of_injective e.injective).symm
     _ = Nat.card (pCore 2 Y) := by rw [h]
 
-private theorem pCoreOf_card_eq {G : Type*} [Group G] (P : Subgroup G) :
-    Nat.card (pCoreOf 2 P) = Nat.card ↥(pCore 2 ↥P) :=
-  Subgroup.card_map_of_injective (f := P.subtype) P.subtype_injective
-
 omit [Finite G] in
 private theorem f112_stabilizer_equiv_of_vtype_false
     {L1 L2 S : Subgroup G} (_hF : F112HypW L1 L2 S) {v : f112Gamma L1 L2 S}
@@ -1355,7 +1337,7 @@ private theorem f112_h2 {L1 L2 S : Subgroup G}
     have hpc : Nat.card (pCore 2 ↥(MulAction.stabilizer (f112Acting L1 L2 S) v)) =
         Nat.card (pCoreOf 2 (L1 ⊔ bigB L1 L2 S)) := by
       obtain ⟨e⟩ := f112_stabilizer_equiv_of_vtype_false hF hv
-      rw [pCore_card_eq_of_mulEquiv e, pCoreOf_card_eq]
+      rw [pCore_card_eq_of_mulEquiv e, card_pCoreOf_eq_card_pCore]
     exact forall_smul_eq_of_card htr htr2 hval hsyl1 (le_of_eq hpc.symm)
       hw hw' hww' hg hgv hgw hgw' u hu
   · have hval : Nat.card ((f112Amalgam L1 L2 S).graphHat.neighborSet v) = 2 ^ e₂ + 1 := by
@@ -1363,7 +1345,7 @@ private theorem f112_h2 {L1 L2 S : Subgroup G}
     have hpc : Nat.card (pCore 2 ↥(MulAction.stabilizer (f112Acting L1 L2 S) v)) =
         Nat.card (pCoreOf 2 (L2 ⊔ bigB L1 L2 S)) := by
       obtain ⟨e⟩ := f112_stabilizer_equiv_of_vtype_true hF hv
-      rw [pCore_card_eq_of_mulEquiv e, pCoreOf_card_eq]
+      rw [pCore_card_eq_of_mulEquiv e, card_pCoreOf_eq_card_pCore]
     exact forall_smul_eq_of_card htr htr2 hval hsyl2 (le_of_eq hpc.symm)
       hw hw' hww' hg hgv hgw hgw' u hu
 

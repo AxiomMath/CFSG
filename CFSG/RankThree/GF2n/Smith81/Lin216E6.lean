@@ -14,6 +14,7 @@ import CFSG.RankThree.GF2n.Smith81.Lin212ComplRoot
 import CFSG.RankThree.GF2n.Smith81.Sec217Final
 public import CFSG.RankThree.GF2n.Smith81.Sec215
 public import CFSG.RankThree.GF2n.Smith81.Sec2FStar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -163,7 +164,7 @@ theorem exists_count_of_conj_module [Finite G]
     have hle : Z ≤ (⊥ : Subgroup G) := by
       rw [← hbot]
       exact le_inf hZle le_rfl
-    exact Z_ne_bot H (le_bot_iff.mp hle)
+    exact Stroth80.Z_ne_bot H (le_bot_iff.mp hle)
   have hpair := linPair_eq_of_conj_inf_ne_bot hc h212 hSW h31 hWconj hWZ
   have hSQB : conjSubgroup y W ≤ conjSubgroup h Q := by
     have h1 : conjSubgroup y W =

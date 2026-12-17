@@ -2,6 +2,11 @@ module
 
 public import Mathlib.GroupTheory.FixedPointFree
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -11,24 +16,11 @@ open Subgroup
 
 variable {X : Type*} [Group X]
 
-theorem inv_eq_self_of_sq {e : X} (h : e ^ 2 = 1) : e⁻¹ = e :=
-  inv_eq_of_mul_eq_one_right (by rw [← sq, h])
-
-theorem commute_of_sq_eq_one {E : Subgroup X} (hE : ∀ e ∈ E, e ^ 2 = 1) {e f : X} (he : e ∈ E)
-    (hf : f ∈ E) : e * f = f * e := by
-  have h := inv_eq_self_of_sq (hE _ (E.mul_mem he hf))
-  rw [mul_inv_rev, inv_eq_self_of_sq (hE e he), inv_eq_self_of_sq (hE f hf)] at h
-  exact h.symm
-
-theorem le_centralizer_of_sq {E : Subgroup X} (hE : ∀ e ∈ E, e ^ 2 = 1) :
-    E ≤ centralizer (E : Set X) := fun _ he =>
-  mem_centralizer_iff.mpr fun _ hf => commute_of_sq_eq_one hE hf he
-
 theorem exists_mul_inv_commute {E : Subgroup X} (hE : ∀ e ∈ E, e ^ 2 = 1) {z : X}
     (hz : z ^ 2 = 1) (hA : ∀ a ∈ E, z * a = a * z → ∃ e ∈ E, e⁻¹ * z⁻¹ * e * z = a) {x : X}
     (hx : x⁻¹ * z⁻¹ * x * z ∈ E) : ∃ e ∈ E, x * e⁻¹ * z = z * (x * e⁻¹) := by
-  have hzi : z⁻¹ = z := inv_eq_self_of_sq hz
-  have hdi := inv_eq_self_of_sq (hE _ hx)
+  have hzi : z⁻¹ = z := inv_self_of_sq hz
+  have hdi := inv_self_of_sq (hE _ hx)
   have hzd : z * (x⁻¹ * z⁻¹ * x * z) = x⁻¹ * z⁻¹ * x * z * z := by
     rw [hzi] at hdi ⊢
     have h1 : z * x⁻¹ * z * x = x⁻¹ * z * x * z := by
@@ -112,7 +104,7 @@ theorem quotAct_involutive {z : X} (hz : z ^ 2 = 1) :
     rw [quotAct_mk, quotAct_mk]
     congr 1
     ext
-    rw [conjCent_apply, conjCent_apply, inv_eq_self_of_sq hz]
+    rw [conjCent_apply, conjCent_apply, inv_self_of_sq hz]
     calc z * (z * (c : X) * z) * z = (z * z) * c * (z * z) := by group
       _ = c := by rw [← sq, hz, one_mul, mul_one]
 
@@ -189,21 +181,6 @@ theorem commute_of_mem_centralizer [Finite X] (hE : ∀ e ∈ E, e ^ 2 = 1) {z :
     exact htm
   calc x * y = y * x * t := by rw [htdef]; group
     _ = y * x := by rw [ht1, mul_one]
-
-theorem ker_conjNormal : (MulAut.conjNormal (H := E)).ker = centralizer (E : Set X) := by
-  ext x
-  rw [MonoidHom.mem_ker, mem_centralizer_iff]
-  constructor
-  · intro h e he
-    have h1 := congrArg (fun φ : MulAut E => ((φ ⟨e, he⟩ : E) : X)) h
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h1
-    calc e * x = x * e * x⁻¹ * x := by rw [h1]
-      _ = x * e := by group
-  · intro h
-    ext ⟨e, he⟩
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply]
-    rw [← h e he]
-    group
 
 @[expose] def centralizerOddCore (E : Subgroup X) : Subgroup X :=
   (CFSG.piCore {q : Nat.Primes | q.val ≠ 2} (centralizer (E : Set X))).map
@@ -289,7 +266,7 @@ theorem binary_involution_equal_fixed_image_centralizer_lifting [Finite X]
     rw [← SemiconjBy.orderOf_eq g (show SemiconjBy g k (g * k * g⁻¹) by
       rw [SemiconjBy]; group)]
     exact ((hK k).mp hk).2
-  refine ⟨hCcomm, hEKC, hEK, hK, ?_, hKn, ?_, by rw [ker_conjNormal, hEKC]⟩
+  refine ⟨hCcomm, hEKC, hEK, hK, ?_, hKn, ?_, by rw [BenderSuzuki.External.conjNormal_ker_eq_centralizer, hEKC]⟩
   · exact ⟨⟨fun a b => Subtype.ext (commute_of_mem_centralizer hE hfpf hinv (hKC a.2) (hKC b.2))⟩⟩
   ·
     intro k hk
@@ -306,7 +283,7 @@ theorem binary_involution_equal_fixed_image_centralizer_lifting [Finite X]
     have hw1 : k * (z * k * z⁻¹) = 1 := by
       have : k * (z * k * z⁻¹) ∈ E ⊓ centralizerOddCore E := mem_inf.mpr ⟨hwE, hwK⟩
       rwa [hEK, mem_bot] at this
-    have hzi : z⁻¹ = z := inv_eq_self_of_sq hz
+    have hzi : z⁻¹ = z := inv_self_of_sq hz
     calc z⁻¹ * k * z = k⁻¹ * (k * (z * k * z⁻¹)) := by rw [hzi]; group
       _ = k⁻¹ := by rw [hw1, mul_one]
 

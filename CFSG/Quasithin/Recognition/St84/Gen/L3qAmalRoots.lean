@@ -6,6 +6,8 @@ import CFSG.GroupTheory.PermSylowTwo.Sym
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210jAuxM
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.L34ParabB
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -164,7 +166,7 @@ omit [Finite F] in
 private theorem v1Fst_eq_of_eq {v : V1 (F := F)} {a c : F}
     (h : (v : projectiveSL 3 F) = xP a * wP c) : v1Fst v = a := by
   have h2 : xP (v1Fst v) * wP (v1Snd v) = xP a * wP c := (v1_eq v).symm.trans h
-  exact (xP_mul_wP_inj h2).1
+  exact (Fin257.L3.xP_wP_inj h2).1
 
 omit [Finite F] in
 private theorem v1Fst_one : v1Fst (1 : V1 (F := F)) = 0 := by
@@ -570,10 +572,6 @@ private theorem conj_mem_rootY_of_mem_torus {h : projectiveSL 3 F}
   obtain ⟨t₁, t₂, rfl⟩ := mem_torus3.mp hh
   exact ⟨(t₁ : F) * t₂ * t₂ * a, (dP_conj_yP t₁ t₂ a).symm⟩
 
-private theorem map_conj_eq_self_of_mem {G : Type*} [Group G] {S : Subgroup G} {g : G}
-    (hg : g ∈ S) : S.map (MulAut.conj g).toMonoidHom = S :=
-  (Subgroup.mem_normalizer_iff_map_conj_eq).mp (Subgroup.le_normalizer hg)
-
 omit [Finite F] [CharP F 2] in
 private theorem map_subtype_injective {B : Subgroup (projectiveSL 3 F)}
     {S T : Subgroup ↥B} (h : S.map B.subtype = T.map B.subtype) : S = T := by
@@ -810,7 +808,7 @@ theorem exists_rootData_of_mulAut (hq : 8 ≤ Nat.card F)
         ((Subgroup.mem_normalizer_iff.mp hxN (y : projectiveSL 3 F)).mpr hyU)
   have hBsolv : Group.IsSolvable ↥B := by
     have hsup : HB ⊔ UB = ⊤ := by rw [sup_comm]; exact htop1
-    have h := CFSG.SignalizerFunctorTheorem.McBride.Near.Thm210.isSolvable_sup_of_le_normalizer
+    have h := isSolvable_sup_of_le_normalizer'
       (T := UB) (D := HB) hHnormU hUB_solv hHB_solv
     rw [hsup] at h
     let e : ↥(⊤ : Subgroup ↥B) ≃* ↥B := Subgroup.topEquiv
@@ -875,7 +873,7 @@ theorem exists_rootData_of_mulAut (hq : 8 ≤ Nat.card F)
     rfl
   have hmap : Y.map (MulAut.conj g).toMonoidHom =
       Y.map (MulAut.conj uB).toMonoidHom := by
-    rw [hconj_mul, hprod, ← Subgroup.map_map, map_conj_eq_self_of_mem hyY]
+    rw [hconj_mul, hprod, ← Subgroup.map_map, map_conj_self_of_mem hyY]
   have hYconj : Y.map (MulAut.conj uB).toMonoidHom = HB := by
     calc Y.map (MulAut.conj uB).toMonoidHom = Y.map (MulAut.conj g).toMonoidHom := hmap.symm
       _ = HB := hg.symm

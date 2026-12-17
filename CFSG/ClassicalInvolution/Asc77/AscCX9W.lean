@@ -73,7 +73,7 @@ theorem not_diagRel_of_diagWit (ha : Om5StabDiag p f) {K₀ K₀' : Type} [Group
   obtain ⟨φ₀, hB, hB', hxor⟩ := hw
   obtain ⟨⟨eK⟩, ⟨eK'⟩⟩ := C5P.exists_sl2_equiv_of_isOm5 h₁
   obtain ⟨Φ, z', a₀, b₀, hD⟩ := h₁
-  have h2 : (2 : GaloisField p f) ≠ 0 := C5O.M.two_ne_zero_gf f hD.odd
+  have h2 : (2 : GaloisField p f) ≠ 0 := ModelFacts.two_ne_zero_galoisField f hD.odd
   have hchar : ringChar (GaloisField p f) = p := ringChar.eq (GaloisField p f) p
   have hsl : C5P.TwoClasses p (SL(2, GaloisField p f)) := by
     have h := C5P.twoClasses_sl2 h2

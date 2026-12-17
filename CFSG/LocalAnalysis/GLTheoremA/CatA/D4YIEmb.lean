@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.D4YHCat
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.D4YERest
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -65,7 +67,7 @@ theorem FixEmb.rankW {c : H} {J : Type} [Group J] (h : FixEmb K c J) {m : ℕ}
   · intro x hx
     obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hx
     exact Subgroup.le_normalizer_map j (Subgroup.mem_map_of_mem _ (hEW hy))
-  · refine mem_normalizer_of_centralizes ?_
+  · refine normalizer_of_commute ?_
     rintro _ ⟨x, -, rfl⟩
     exact hjc x
   · rintro _ ⟨x, -, rfl⟩

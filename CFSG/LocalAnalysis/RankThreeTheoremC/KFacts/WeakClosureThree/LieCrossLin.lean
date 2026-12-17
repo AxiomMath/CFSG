@@ -15,15 +15,6 @@ open CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis
 open CFSG.ComponentClassification.CatLeaf (LieOrderFormulasInput)
 open scoped commutatorElement
 
-theorem exists_orderOf_eq_of_dvd_card_sub_one {F : Type} [Field F] [Finite F] {d : ℕ}
-    (hd : d ∣ Nat.card F - 1) : ∃ ζ : Fˣ, orderOf ζ = d := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := Fˣ)
-  rw [Nat.card_units] at hg
-  refine ⟨g ^ (orderOf g / d), orderOf_pow_orderOf_div ?_ (hg ▸ hd)⟩
-  rw [hg]
-  have := Finite.one_lt_card (α := F)
-  omega
-
 namespace ProjLin
 
 variable {L : Type} [Field L]

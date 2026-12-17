@@ -4,6 +4,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.Proving.CentreComponentPGroup
 public import CFSG.ClassicalInvolution.Balance.LocalBalance.Moved
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -25,17 +27,6 @@ universe u
 @[expose] noncomputable def fImage {Y : Type*} [Group Y] (F L : Subgroup Y) :
     Subgroup (MulAut ↥L) :=
   (F.subgroupOf (Subgroup.normalizer (L : Set Y))).map (normalizerConjHom L)
-
-theorem map_gLAPPrimeCore_mulEquiv_le (p : ℕ) {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (GLAPPrimeCore p A).map e.toMonoidHom ≤ GLAPPrimeCore p B := by
-  rw [Subgroup.map_le_iff_le_comap]
-  refine sSup_le fun N hN => ?_
-  rw [← Subgroup.map_le_iff_le_comap]
-  refine le_sSup ⟨hN.1.map e.toMonoidHom e.surjective, ?_⟩
-  have h : Nat.card (N.map e.toMonoidHom) = Nat.card N :=
-    Subgroup.card_map_of_injective e.injective
-  rw [h]
-  exact hN.2
 
 theorem map_gLAPPrimeCore_mulEquiv (p : ℕ) {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
     (GLAPPrimeCore p A).map e.toMonoidHom = GLAPPrimeCore p B := by
@@ -64,25 +55,6 @@ theorem eq_bot_of_isSubnormal_coprime {Y : Type*} [Group Y] [Finite Y] {p : ℕ}
   rw [h2, h3] at h1
   exact le_bot_iff.1 h1
 
-theorem commutator_central_mul_left {Q : Type*} [Group Q] {z : Q} (hz : z ∈ Subgroup.center Q)
-    (g h : Q) : ⁅z * g, h⁆ = ⁅g, h⁆ := by
-  have key : ∀ a : Q, z * a = a * z := fun a => (Subgroup.mem_center_iff.1 hz a).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  simp only [mul_inv_rev]
-  calc z * g * h * (g⁻¹ * z⁻¹) * h⁻¹ = z * (g * h * g⁻¹) * z⁻¹ * h⁻¹ := by group
-    _ = (g * h * g⁻¹) * z * z⁻¹ * h⁻¹ := by rw [key]
-    _ = g * h * g⁻¹ * h⁻¹ := by group
-
-theorem commutator_central_mul_right {Q : Type*} [Group Q] {z : Q} (hz : z ∈ Subgroup.center Q)
-    (g h : Q) : ⁅g, z * h⁆ = ⁅g, h⁆ := by
-  have key : ∀ a : Q, z * a = a * z := fun a => (Subgroup.mem_center_iff.1 hz a).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  simp only [mul_inv_rev]
-  calc g * (z * h) * g⁻¹ * (h⁻¹ * z⁻¹) = (g * z) * h * g⁻¹ * h⁻¹ * z⁻¹ := by group
-    _ = z * (g * h * g⁻¹ * h⁻¹) * z⁻¹ := by rw [← key g]; group
-    _ = (g * h * g⁻¹ * h⁻¹) * z * z⁻¹ := by rw [key]
-    _ = g * h * g⁻¹ * h⁻¹ := by group
-
 theorem center_eq_bot_of_perfect_of_coprime {Q : Type*} [Group Q] [Finite Q]
     (hperf : Group.IsPerfect Q)
     (hcop : Nat.Coprime (Nat.card (Subgroup.center Q)) (Nat.card (Q ⧸ Subgroup.center Q))) :
@@ -96,7 +68,7 @@ theorem center_eq_bot_of_perfect_of_coprime {Q : Type*} [Group Q] [Finite Q]
     obtain ⟨z1, hz1, h1, hh1, rfl⟩ := hg g1
     obtain ⟨z2, hz2, h2, hh2, rfl⟩ := hg g2
     have e : ⁅z1 * h1, z2 * h2⁆ = ⁅h1, h2⁆ := by
-      rw [commutator_central_mul_left hz1, commutator_central_mul_right hz2]
+      rw [commutatorElement_central_mul_left hz1, comm_central_mul_right hz2]
     rw [e]
     exact H.mul_mem (H.mul_mem (H.mul_mem hh1 hh2) (H.inv_mem hh1)) (H.inv_mem hh2)
   have hH' : H = ⊤ := by
@@ -160,7 +132,7 @@ theorem p_dvd_card_center_quot (hp : p.Prime) (hO : GLAPPrimeCore p Y = ⊥) {L 
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥L), h1, mul_one]
     exact (Nat.Prime.coprime_iff_not_dvd hp).2 hdiv
   have hbot := eq_bot_of_isSubnormal_coprime hp hO hLo.2.1 hLc
-  obtain ⟨x, hx, y, hy, hxy⟩ := exists_noncomm_of_isQuasisimple hL.1
+  obtain ⟨x, hx, y, hy, hxy⟩ := GH74.GLS.Th2.HY.exists_not_commute_of_isQuasisimple hL.1
   rw [hbot, Subgroup.mem_bot] at hx hy
   exact hxy (by rw [hx, hy])
 
@@ -187,3 +159,21 @@ theorem gLAPPrimeCoreOf_inf_centralizer_eq_map {M : Type*} [Group M] [Finite M] 
   rw [Subgroup.map_map]
 
 end CFSG.HardMathSupport.Timmesfeld.Balance
+
+end
+
+namespace CFSG.HardMathSupport.Timmesfeld.DefChar
+open CFSG.Open
+
+public theorem _root_.CFSG.HardMathSupport.Timmesfeld.DefChar.gLAPPrimeCoreOf_map_mulEquiv_E {M M' : Type} [Group M] [Group M'] (p : ℕ) (φ : M ≃* M')
+    (B : Subgroup M) :
+    GLAPPrimeCoreOf p (B.map φ.toMonoidHom) = (GLAPPrimeCoreOf p B).map φ.toMonoidHom := by
+  let e : ↥B ≃* ↥(B.map φ.toMonoidHom) :=
+    Subgroup.equivMapOfInjective B φ.toMonoidHom φ.injective
+  have h := CFSG.HardMathSupport.Timmesfeld.Balance.gLAPPrimeCoreOf_eq_map_of_mulEquiv p
+    (φ.toMonoidHom.comp B.subtype) e (fun x => rfl)
+  rw [h]
+  unfold GLAPPrimeCoreOf
+  rw [Subgroup.map_map]
+
+end CFSG.HardMathSupport.Timmesfeld.DefChar

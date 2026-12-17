@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,23 +10,6 @@ namespace CFSG.SeitzReduction.E7Pilot
 open Subgroup
 
 variable {M : Type*} [Group M]
-
-theorem map_centralizer_mulAut (ι : M ≃* M) (H : Subgroup M) :
-    (centralizer (H : Set M)).map ι.toMonoidHom =
-      centralizer ((H.map ι.toMonoidHom : Subgroup M) : Set M) := by
-  ext x
-  rw [mem_map_equiv, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · rintro h _ ⟨y, hy, rfl⟩
-    have h1 := h y hy
-    apply ι.symm.injective
-    simp only [MulEquiv.coe_toMonoidHom, map_mul, MulEquiv.symm_apply_apply]
-    exact h1
-  · intro h y hy
-    have h1 := h (ι y) ⟨y, hy, rfl⟩
-    apply ι.injective
-    simp only [map_mul, MulEquiv.apply_symm_apply]
-    exact h1
 
 theorem exists_map_inf_centralizer_eq [Finite M] {p : ℕ} [Fact p.Prime] (S : Sylow p M)
     (ι : M ≃* M) : ∃ d : M,
@@ -131,24 +115,6 @@ theorem forall_normal_isPGroup_eq_bot_of_inf_centralizer_le [Finite M] {p : ℕ}
       have : (⟨y, hy⟩ : J) ∈ N.subgroupOf J := by rw [h]; exact mem_top _
       exact mem_subgroupOf.1 this
     exact hNp.to_le hJN
-
-theorem map_map_conj_eq {X : Type*} [Group X] (φ : M →* X) (g : M) (H : Subgroup M) :
-    (H.map (MulAut.conj g).toMonoidHom).map φ = (H.map φ).map (MulAut.conj (φ g)).toMonoidHom := by
-  ext x
-  simp only [mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨_, ⟨h, hh, rfl⟩, rfl⟩
-    exact ⟨φ h, ⟨h, hh, rfl⟩, by simp⟩
-  · rintro ⟨_, ⟨h, hh, rfl⟩, rfl⟩
-    exact ⟨g * h * g⁻¹, ⟨h, hh, rfl⟩, by simp⟩
-
-theorem map_conj_map_conj (a b : M) (H : Subgroup M) :
-    (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      H.map (MulAut.conj (a * b)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
 
 theorem map_map_mulEquiv_conj {A : Type*} [Group A] (E : A ≃* M) (ι : M ≃* M) (H : Subgroup A) :
     (H.map E.toMonoidHom).map ι.toMonoidHom =

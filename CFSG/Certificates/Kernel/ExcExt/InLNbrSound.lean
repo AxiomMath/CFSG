@@ -6,6 +6,8 @@ public import Certificates.Data.Kernel.ExcExt.InLNbrTwin
 public import CFSG.Certificates.Kernel.ExcExt.CensusSound
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExtExcRefl
 public import CFSG.LocalAnalysis.StandardType.GGQ2TableBNbrFrameAut
+import CFSG.Init.Prelude
+import CFSG.Init.Data.Nat.Fold
 
 public section
 
@@ -237,8 +239,8 @@ theorem nbrLineK_sound {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat}
     have := allN_iff.mp hcov t (by rw [hT.hr]; exact ht)
     rw [bor_iff, bnot_eq, bit_eq] at this
     rcases this with h1 | h1
-    · exact cen_orL h1
-    · refine cen_orR ?_
+    · exact Lean.Grind.Bool.or_eq_of_eq_true_left h1
+    · refine Lean.Grind.Bool.or_eq_of_eq_true_right ?_
       rw [List.any_eq_true]
       obtain ⟨C, hC, hb⟩ := nbr_coverK h1
       exact ⟨_, List.mem_map.mpr ⟨C, hC, rfl⟩, hb⟩

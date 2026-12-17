@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Uniqueness.Bender.Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -82,25 +84,11 @@ theorem conjAut_mem_inner_of_two (L : Subgroup X)
     (hodd : Odd (MulAut.conj : ↥L →* MulAut ↥L).range.index) (g : ↥(normalizer (L : Set X)))
     {k : ℕ} (hg : (g : X) ^ 2 ^ k = 1) :
     conjAut L g ∈ (MulAut.conj : ↥L →* MulAut ↥L).range := by
-  have : (MulAut.conj : ↥L →* MulAut ↥L).range.Normal := Bender.normal_range_conj ↥L
+  have : (MulAut.conj : ↥L →* MulAut ↥L).range.Normal := normal_range_conj ↥L
   apply mem_of_odd_index _ hodd (k := k)
   rw [← map_pow]
   have hg' : g ^ 2 ^ k = 1 := Subtype.ext (by simpa using hg)
   rw [hg', map_one]
-
-theorem card_eq_card_inf_ker_mul {G G' : Type*} [Group G] [Group G'] (f : G →* G')
-    (H : Subgroup G) : Nat.card H = Nat.card ↥(f.ker ⊓ H) * Nat.card ↥(H.map f) := by
-  have h1 := Subgroup.card_mul_index (f.comp H.subtype).ker
-  rw [Subgroup.index_ker] at h1
-  have h2 : (f.comp H.subtype).range = H.map f := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  have h3 : (f.comp H.subtype).ker = (f.ker ⊓ H).subgroupOf H := by
-    ext x
-    simp [Subgroup.mem_subgroupOf]
-  have h4 : Nat.card ((f.ker ⊓ H).subgroupOf H) = Nat.card ↥(f.ker ⊓ H) :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
-  rw [h2, h3, h4] at h1
-  exact h1.symm
 
 theorem ker_conjAut (L : Subgroup X) :
     (conjAut L).ker = (centralizer (L : Set X)).subgroupOf (normalizer (L : Set X)) := by
@@ -111,7 +99,7 @@ theorem card_eq_card_inf_centralizer_mul (L H : Subgroup X)
     (hH : H ≤ normalizer (L : Set X)) :
     Nat.card H = Nat.card ↥(centralizer (L : Set X) ⊓ H) *
       Nat.card ↥((H.subgroupOf (normalizer (L : Set X))).map (conjAut L)) := by
-  have h := card_eq_card_inf_ker_mul (conjAut L) (H.subgroupOf (normalizer (L : Set X)))
+  have h := card_eq_card_ker_inf_mul_card_map (conjAut L) (H.subgroupOf (normalizer (L : Set X)))
   have e1 : Nat.card (H.subgroupOf (normalizer (L : Set X))) = Nat.card H :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hH).toEquiv
   have e3 : (conjAut L).ker ⊓ H.subgroupOf (normalizer (L : Set X)) =

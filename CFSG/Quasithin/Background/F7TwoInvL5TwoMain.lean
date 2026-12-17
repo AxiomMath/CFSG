@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.F7TwoInvL5TwoInner
 public import CFSG.Quasithin.Background.F7TwoInvL2Model
 public import CFSG.Quasithin.Background.F7TwoInvSQTKFam
 public import CFSG.GH74.KGroups.PSLN
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -16,11 +18,11 @@ theorem invAutGen_G52 : ∀ φ : MulAut G52, φ * φ = 1 → φ ≠ 1 → InvAut
   intro φ h2 h1
   rcases aut_involution_L5 φ h2 with ⟨A, rfl⟩ | ⟨H, rfl⟩
   · have hZ : Subgroup.center G52 = ⊥ :=
-      center_eq_bot_of_isSimpleGroup isSimpleGroup_G52 (by
+      sd_center_eq_bot_of_simple isSimpleGroup_G52 (by
         by_contra hc
         push Not at hc
         exact not_commutative_G52 fun a b => hc a b)
-    refine invAutGen_conj_of_involution (mul_self_eq_one_of_conj_mul_self hZ h2) ?_
+    refine invAutGen_conj_of_involution (mul_self_eq_one_of_conj hZ h2) ?_
     rintro rfl
     exact h1 (map_one _)
   · exact (InvAutGen.conj_iff (MulAut.conj H) dualG).1 invAutGen_dualG

@@ -3,9 +3,11 @@ module
 public import CFSG.Open.MonsterDefs
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Monster.Existence.Compat.U62Center
-public import Certificates.Certificate3166Base
 import CFSG.Adapters.ProjectiveSpecialLinear
 import Certificates.Kernel.SporSch.Th.Cent
+public import CFSG.Sporadic.Bridge.TableSurj
+public import CFSG.Sporadic.HN.F5Chain
+public import CFSG.Sporadic.Recognition.HNMultiplierInputs
 
 public section
 

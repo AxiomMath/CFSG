@@ -30,21 +30,16 @@ theorem suzCG_spec :
   ext ⟨g, hg⟩
   simp [Subtype.ext_iff]
 
-theorem suzM_card_five :
-    (Nat.card suzM).factorization 5 = 2 :=
-  factorization_sq_of_eq Nat.prime_five
-    (by rw [suzM_card]; norm_num : Nat.card suzM = 5 ^ 2 * 17933819904) (by norm_num)
-
 theorem centGen_suzM_five :
     CentGen 5 suzM := by
   obtain ⟨e, f, s₁, s₂, hs, he, hf, hef, he1, hfe, h₁, h₂⟩ := suzCG_spec
-  exact centGen_of_data Nat.prime_five suzM_card_five hs he hf hef he1 hfe h₁ h₂
+  exact centGen_of_data Nat.prime_five RankThree.Native.factorization_card_suzM_five hs he hf hef he1 hfe h₁ h₂
     (Subgroup.subset_closure (Set.mem_insert _ _))
     (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl))
 
 theorem sporPair_Suz_five
     (hSpM : CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.SporadicMultipliers)
     (hOut : SporadicOuterLeTwo) (hBr : SporadicBridges) : SporPair .Suz 5 :=
-  sporPair_five_of_model hSpM hOut hBr suzEquivM suzM_card_five centGen_suzM_five
+  sporPair_five_of_model hSpM hOut hBr suzEquivM RankThree.Native.factorization_card_suzM_five centGen_suzM_five
 
 end CFSG.HardMathSupport.Dickson.I271

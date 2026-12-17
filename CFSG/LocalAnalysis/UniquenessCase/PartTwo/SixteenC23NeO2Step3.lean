@@ -11,20 +11,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem c23ne_mem_cTilde_iff {M V₀ V : Subgroup G} {x : G} :
-    x ∈ F11.CTilde M V₀ V ↔
-      x ∈ M ∧ x ∈ Subgroup.normalizer (V₀ : Set G) ∧
-        ∀ v ∈ V, x * v * x⁻¹ * v⁻¹ ∈ V₀ := by
-  unfold F11.CTilde
-  simp only [Subgroup.mem_iInf]
-  constructor
-  · intro h
-    have h1 := h 1 V.one_mem
-    exact ⟨h1.1, h1.2.1, fun v hv => (h v hv).2.2⟩
-  · rintro ⟨h1, h2, h3⟩ v hv
-    exact ⟨h1, h2, h3 v hv⟩
-
 theorem c23ne_mQuot_eq_one_of_cTilde {M V₀ V N₁ N₂ Y : Subgroup G}
     (hP : C23NePair M V₀ V N₁ N₂ Y) {c : G} (hc : c ∈ F11.CTilde M Y V)
     (hnot : ¬ V ≤ centralizer ({c} : Set G)) :
@@ -94,13 +80,13 @@ theorem c23ne_step3 (h : C23NeO2 M V₀ V N₁ N₂ Y g)
     (h1' : E3.mQuot (conjSubgroup V g) M = 2) : False := by
   have hUV : V ⊓ conjSubgroup M g ≤ V := inf_le_left
   have hmU : E3.mQuot V (V ⊓ conjSubgroup M g) = 2 := by
-    rw [c23a_o2_mQuot_inf_left]; exact h1
+    rw [WeakClosure81.mQuot_inf_left]; exact h1
   have hrkU := c23a_o2_mQuot_eq_rk_sub hUV
   have hrkV : rk ↥V = 8 := by simpa only [mSub] using h.pair.rank_V
   have hmC : E3.mQuot (V ⊓ conjSubgroup M g)
       ((V ⊓ conjSubgroup M g) ⊓
         F11.CTilde (conjSubgroup M g) (conjSubgroup Y g) (conjSubgroup V g)) ≤ 2 := by
-    rw [c23a_o2_mQuot_inf_left]; exact h2
+    rw [WeakClosure81.mQuot_inf_left]; exact h2
   have hrkC := c23a_o2_mQuot_eq_rk_sub
     (V := V ⊓ conjSubgroup M g)
     (U := (V ⊓ conjSubgroup M g) ⊓

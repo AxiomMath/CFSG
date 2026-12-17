@@ -8,6 +8,14 @@ public import CFSG.Quasithin.Vol2.Ch11SecCB51Ord
 public import CFSG.Quasithin.Background.B4L3Coord
 public import CFSG.Quasithin.Background.B5NonId
 public import CFSG.Quasithin.Recognition.HSTypeModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -19,8 +27,6 @@ open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
 
-theorem l3vec_sq : ∀ m : Multiplicative L3.Vec, m ^ 2 = 1 := by decide
-
 theorem autOn_eq_top_of_l32 [Finite G] {K X : Subgroup G} [IsMulCommutative ↥X]
     (hnat : BinaryNaturalSL (V := ↥X) (autOn K X) ⊤ ⊥ 3 1) : autOn K X = ⊤ := by
   classical
@@ -28,7 +34,7 @@ theorem autOn_eq_top_of_l32 [Finite G] {K X : Subgroup G} [IsMulCommutative ↥X
   obtain ⟨D⟩ := hnat.toL3Coord
   have h1 : Nat.card ↥(autOn K X) = 168 := by
     rw [← Nat.card_congr (MulEquiv.ofBijective D.π ⟨D.π_injective, D.π_surj⟩).toEquiv]
-    exact HSType.card_SL_three_two
+    exact E9P2.FinL3.card_sl3
   have hinj : Function.Injective D.β := by
     rw [injective_iff_map_eq_one]
     intro u hu
@@ -43,9 +49,9 @@ theorem autOn_eq_top_of_l32 [Finite G] {K X : Subgroup G} [IsMulCommutative ↥X
     intro a
     have h3 : D.β ⟨a ^ 2, mem_top _⟩ = 1 := by
       rw [show (⟨a ^ 2, mem_top _⟩ : ↥(⊤ : Subgroup ↥X)) = ⟨a, mem_top a⟩ ^ 2 from rfl, map_pow]
-      exact l3vec_sq _
+      exact S1549D.vec_sq _
     exact mem_bot.1 ((D.ker_β _).1 h3)
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (n := 3)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) (n := 3)
     (W := ↥X) (fun a b => (inferInstance : IsMulCommutative ↥X).is_comm.comm a b) hsq
     (by rw [hX8]; norm_num)
   have h2 : Nat.card (MulAut ↥X) = 168 := by
@@ -59,14 +65,14 @@ theorem exists_mem_eq_conj {K X : Subgroup G} (htop : autOn K X = ⊤) {g : G}
   obtain ⟨k', hk', hk'e⟩ := Subgroup.mem_map.1 h1
   refine ⟨k', mem_subgroupOf.1 hk', fun x hx => ?_⟩
   have h2 := congrArg (fun σ : MulAut ↥X => ((σ ⟨x, hx⟩ : ↥X) : G)) hk'e
-  simp only [A5.conjAct_val] at h2
+  simp only [M22F.conjAct_apply_m22f] at h2
   exact h2.symm
 
 theorem isPGroup_sup_inf_centralizer [Finite G] {T K X : Subgroup G} (hT : IsPGroup 2 T)
     (hTK : T ≤ normalizer (K : Set G)) (hC : IsPGroup 2 ↥(K ⊓ centralizer (X : Set G))) :
     IsPGroup 2 ↥((K ⊔ T) ⊓ centralizer (X : Set G)) := by
   intro c
-  obtain ⟨k, hk⟩ := U3.exists_pow_two_pow_mem_of_mem_sup hT hTK (mem_inf.1 c.2).1
+  obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hT hTK (mem_inf.1 c.2).1
   have hkC : (c : G) ^ 2 ^ k ∈ K ⊓ centralizer (X : Set G) :=
     mem_inf.2 ⟨hk, pow_mem (mem_inf.1 c.2).2 _⟩
   obtain ⟨m, hm⟩ := hC ⟨_, hkC⟩
@@ -86,7 +92,7 @@ theorem exists_conj_R2 [Finite G] {T K X : Subgroup G} (hTsyl : IsSylowTwoOf T (
   obtain ⟨k, hk, hkx⟩ := exists_mem_eq_conj htop (hTX ht)
   set N := (K ⊔ T) ⊓ centralizer (X : Set G) with hN
   have hNn : K ⊔ T ≤ normalizer (N : Set G) := by
-    refine A5.le_normalizer_of_forall_conj_mem fun g hg c hc => ?_
+    refine CFSG.le_normalizer_of_conj fun g hg c hc => ?_
     obtain ⟨hcKT, hcX⟩ := mem_inf.1 hc
     refine mem_inf.2 ⟨mul_mem (mul_mem hg hcKT) (inv_mem hg), mem_centralizer_iff.2 fun x hx => ?_⟩
     have hgX : g ∈ normalizer (X : Set G) := sup_le hKX hTX hg
@@ -99,22 +105,17 @@ theorem exists_conj_R2 [Finite G] {T K X : Subgroup G} (hTsyl : IsSylowTwoOf T (
     LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left hNn
       (isPGroup_sup_inf_centralizer hTsyl.2.1 hTK hC)
   have hkt : k⁻¹ * t ∈ N := by
-    refine mem_inf.2 ⟨mul_mem (inv_mem (mem_sup_left hk)) (mem_sup_right ht),
+    refine mem_inf.2 ⟨mul_mem (inv_mem (Subgroup.mem_sup_left hk)) (Subgroup.mem_sup_right ht),
       mem_centralizer_iff.2 fun x hx => ?_⟩
     have h1 := hkx x hx
     calc x * (k⁻¹ * t) = k⁻¹ * (k * x * k⁻¹) * k * k⁻¹ * t := by group
       _ = k⁻¹ * (t * x * t⁻¹) * k * k⁻¹ * t := by rw [h1]
       _ = k⁻¹ * t * x := by group
   refine ⟨k, hk, fun u hu => ?_⟩
-  have h1 := mem_centralizer_iff.mp (pCoreOf_le_centralizer_R2 (K ⊔ T) (hNO hkt)) u hu
+  have h1 := mem_centralizer_iff.mp (pCoreOf_le_centralizer_reducedAggregate (K ⊔ T) (hNO hkt)) u hu
   calc t * u * t⁻¹ = k * (k⁻¹ * t * u) * t⁻¹ := by group
     _ = k * (u * (k⁻¹ * t)) * t⁻¹ := by rw [← h1]
     _ = k * u * k⁻¹ := by group
-
-theorem isMulCommutative_of_le' {U W : Subgroup G} [IsMulCommutative ↥W] (hUW : U ≤ W) :
-    IsMulCommutative ↥U :=
-  IsMulCommutative.of_comm fun a b => Subtype.ext (show (a : G) * b = b * a from
-    congrArg Subtype.val (mul_comm (⟨a, hUW a.2⟩ : ↥W) ⟨b, hUW b.2⟩))
 
 theorem exists_two_copies [Finite G] {K W : Subgroup G} [IsMulCommutative ↥W]
     (hKW : K ≤ normalizer (W : Set G)) {J : Subgroup (MulAut ↥W)}
@@ -130,7 +131,7 @@ theorem exists_two_copies [Finite G] {K W : Subgroup G} [IsMulCommutative ↥W]
     have hcard := Nat.card_congr (Equiv.ofBijective π ⟨hinj, (hreal 0).1⟩)
     rw [← Nat.card_congr (specialLinearGroupEquivStatedSL 3 F).toEquiv,
       Vol2.Ch11.SecC.B51.card_SL3_eq_pow hF] at hcard
-    have h1 := Vol2.Ch11.SecC.B51.one_le_of_card_eq hF
+    have h1 := one_le_of_card_field hF
     by_contra hne
     have h64 : 64 ≤ 2 ^ (3 * n') :=
       (show (64 : ℕ) = 2 ^ 6 by norm_num) ▸ Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -158,11 +159,11 @@ theorem exists_two_copies [Finite G] {K W : Subgroup G} [IsMulCommutative ↥W]
   have hJ₀ : I₀.subgroupOf W = I' 0 :=
     Subgroup.comap_map_eq_self_of_injective W.subtype_injective _
   have hU : I₀ ⊔ I₁ = ⁅W, K⁆ := by
-    rw [hI₀, hI₁, ← Subgroup.map_sup, h01, Vol2.Ch11.SecC.B51.map_commV_autOn hKW]
+    rw [hI₀, hI₁, ← Subgroup.map_sup, h01, NQRigid.commV_autOn_map hKW]
   have hKI₀ : K ≤ normalizer (I₀ : Set G) :=
-    Vol2.Ch11.SecC.B51.le_normalizer_map_of_inv hKW (hinv 0)
+    le_normalizer_map_of_invariant hKW (hinv 0)
   have hKI₁ : K ≤ normalizer (I₁ : Set G) :=
-    Vol2.Ch11.SecC.B51.le_normalizer_map_of_inv hKW (hinv 1)
+    le_normalizer_map_of_invariant hKW (hinv 1)
   have hc₀ : IsMulCommutative ↥I₀ := isMulCommutative_of_le' hI₀W
   have hnat₀ : BinaryNaturalSL (V := ↥I₀) (autOn K I₀) ⊤ ⊥ 3 1 := by
     have h3 : BinaryNaturalSL (autOn K W) (I₀.subgroupOf W) ((⊥ : Subgroup G).subgroupOf W)
@@ -186,7 +187,7 @@ theorem exists_two_copies [Finite G] {K W : Subgroup G} [IsMulCommutative ↥W]
     exact this
   set σ : ↥(autOn K W) := ⟨conjAct W ⟨k, hKW hk⟩, conjAct_mem_autOn hKW hk⟩ with hσ
   have hσw : ∀ v : ↥W, (((σ : MulAut ↥W) v : ↥W) : G) = k * v * k⁻¹ :=
-    fun v => A5.conjAct_val W ⟨k, hKW hk⟩ v
+    fun v => M22F.conjAct_apply_m22f W ⟨k, hKW hk⟩ v
   have hmem₀ : (σ : MulAut ↥W) w ∈ I' 0 := hinv 0 σ σ.2 w w.2
   have hmem₁ : (σ : MulAut ↥W) (e w) ∈ I' 1 := hinv 1 σ σ.2 _ (e w).2
   have key := he σ w hmem₀ hmem₁

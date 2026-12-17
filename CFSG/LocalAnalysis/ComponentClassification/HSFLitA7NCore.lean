@@ -12,14 +12,6 @@ namespace A7Base
 
 variable {X : Type} [Group X] [Finite X] {S : A7Base X} {T₁ : Subgroup X}
 
-private theorem odd_card_oddCore'' (H : Type*) [Group H] [Finite H] :
-    Odd (Nat.card (CFSG.oddCore H)) := by
-  have h := LocalCores.piCore_isPiSubgroup (G := H) {q : Nat.Primes | q.val ≠ 2}
-  rw [← CFSG.oddCore_eq_piCore] at h
-  rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
-  intro h2
-  exact h ⟨2, Nat.prime_two⟩ h2 rfl
-
 namespace Inst
 
 variable (I : S.Inst)
@@ -46,7 +38,7 @@ theorem oddCoreIn_le_centralizerE :
   have hodd : Odd (orderOf c) := by
     have h1 := orderOf_dvd_natCard (⟨c, hcO⟩ : CFSG.oddCore N)
     rw [Subgroup.orderOf_mk] at h1
-    exact (odd_card_oddCore'' N).of_dvd_nat h1
+    exact (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore N).of_dvd_nat h1
   have h1 : orderOf c = 1 := by
     have h2 := orderOf_dvd_of_pow_eq_one hc2
     rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
@@ -70,17 +62,6 @@ theorem exists_pow_mem_oddCoreIn' {N : Subgroup X} {κ : X} (hκ : κ ∈ oddTwo
   rw [← QuotientGroup.eq_one_iff]
   have := congrArg Subtype.val ha
   simpa using this
-
-omit [Finite X] in
-theorem conj_mem_oddTwoCoreIn' {N : Subgroup X} {m κ : X} (hm : m ∈ N)
-    (hκ : κ ∈ oddTwoCoreIn N) : m * κ * m⁻¹ ∈ oddTwoCoreIn N := by
-  obtain ⟨n, hn, rfl⟩ := hκ
-  have hn' : QuotientGroup.mk' (CFSG.oddCore N) n ∈ CFSG.pCore 2 (N ⧸ CFSG.oddCore N) := hn
-  refine ⟨⟨m, hm⟩ * n * ⟨m, hm⟩⁻¹, ?_, by simp⟩
-  show QuotientGroup.mk' (CFSG.oddCore N) (⟨m, hm⟩ * n * ⟨m, hm⟩⁻¹) ∈
-    CFSG.pCore 2 (N ⧸ CFSG.oddCore N)
-  rw [map_mul, map_mul, map_inv]
-  exact (CFSG.pCore_normal (p := 2) (G := N ⧸ CFSG.oddCore N)).conj_mem _ hn' _
 
 theorem conj_mem_centralizerE {n c : X} (hn : n ∈ normalizer (I.E : Set X))
     (hc : c ∈ centralizer (I.E : Set X)) : n * c * n⁻¹ ∈ centralizer (I.E : Set X) := by

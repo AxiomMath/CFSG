@@ -2,7 +2,12 @@ module
 
 public import CFSG.Sporadic.J2.Simple
 public import CFSG.Monster.B.Co2.PermArr
-public import CFSG.LocalAnalysis.ComponentClassification.J2CoverModelsCheck
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.J2Cover.EncM22
+import Certificates.Kernel.J2Cover.M22S
+import Certificates.Kernel.J2Cover.ModelsBind
+public meta import CFSG.LocalAnalysis.ComponentClassification.J2CoverModelsNative
+public import Certificates.Certificate10022
 
 public section
 
@@ -11,10 +16,6 @@ namespace CFSG.ComponentClassification.J2Cover.Models
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Sporadic.Th.Native
 
 abbrev Perm315 : Type := Equiv.Perm (Fin 315)
-
-theorem ofFn_getElem! {α : Type*} [Inhabited α] {n : ℕ} (f : Fin n → α) {i : ℕ} (hi : i < n) :
-    (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
 
 @[expose, irreducible] noncomputable def gA : Perm315 := MulAction.toPerm CFSG.Sporadic.J2.a
 
@@ -73,12 +74,12 @@ theorem card_P : Nat.card P = 604800 := by
 theorem alphaArr_get {i : ℕ} (hi : i < 315) :
     alphaArr[i]! = ap (CFSG.Sporadic.J2.Native.orbitData ()).alpha i := by
   unfold alphaArr
-  exact ofFn_getElem! _ hi
+  exact getElem!_ofFn_lt _ hi
 
 theorem betaArr_get {i : ℕ} (hi : i < 315) :
     betaArr[i]! = ap (CFSG.Sporadic.J2.Native.orbitData ()).beta i := by
   unfold betaArr
-  exact ofFn_getElem! _ hi
+  exact getElem!_ofFn_lt _ hi
 
 theorem rep_alphaArr : Rep 315 alphaArr gA := fun x => by
   have h := CFSG.Sporadic.J2.rep_alpha x.val x.isLt
@@ -153,7 +154,7 @@ theorem y_two_mem : y 2 ∈ S := by
 
 theorem yArrs_get {k : ℕ} (hk : k < 3) : yArrs[k]! = wordArr (nth [] yWords k) := by
   unfold yArrs
-  exact ofFn_getElem! _ hk
+  exact getElem!_ofFn_lt _ hk
 
 theorem yS_coe {k : ℕ} (hk : k < 3) : (yS k : Perm315) = y k := by
   unfold yS
@@ -190,14 +191,6 @@ theorem par_lt {x : ℕ} (hx0 : x ≠ 0) : par x < x := by
   by_cases hx : x < 128
   · exact (tree_spec hx0 hx).1
   · rw [par, nth_of_length_le _ _ _ (by rw [parT_length]; omega)]
-    omega
-
-theorem gen_lt (x : ℕ) : gen x < 3 := by
-  by_cases hx : x < 128
-  · by_cases hx0 : x = 0
-    · subst hx0; decide
-    · exact (tree_spec hx0 hx).2
-  · rw [gen, nth_of_length_le _ _ _ (by rw [genT_length]; omega)]
     omega
 
 theorem pathAux_succ {n x : ℕ} (hx : x ≠ 0) : pathAux (n + 1) x = x :: pathAux n (par x) := by
@@ -243,7 +236,7 @@ theorem rep_eltArr_aux : ∀ l : List ℕ, Rep 315
   | [] => by rw [List.foldr_nil, List.map_nil, List.prod_nil]; exact rep_idA
   | z :: l => by
     rw [List.foldr_cons, List.map_cons, List.prod_cons, Subgroup.coe_mul]
-    exact rep_compA (rep_yArrs (gen_lt z)) (rep_eltArr_aux l)
+    exact rep_compA (rep_yArrs (CertificateChecks.KernelJ2Cover.gen_lt z)) (rep_eltArr_aux l)
 
 theorem rep_eltArr (x : ℕ) : Rep 315 (eltArr x) (elt x : Perm315) := by
   rw [eltArr, elt_def]
@@ -251,7 +244,7 @@ theorem rep_eltArr (x : ℕ) : Rep 315 (eltArr x) (elt x : Perm315) := by
 
 theorem eltArrs_get {x : ℕ} (hx : x < 128) : eltArrs[x]! = eltArr x := by
   unfold eltArrs
-  exact ofFn_getElem! _ hx
+  exact getElem!_ofFn_lt _ hx
 
 theorem rep_eltArrs {x : ℕ} (hx : x < 128) : Rep 315 eltArrs[x]! (elt x : Perm315) := by
   rw [eltArrs_get hx]
@@ -262,7 +255,7 @@ theorem sCheck_parts :
       eqA 315 eltArrs[lmul k b]! (compA 315 yArrs[k]! eltArrs[b]!) = true) ∧
     (∀ a < 128, ∀ b < 128, a ≠ b → eqA 315 eltArrs[a]! eltArrs[b]! = false) ∧
     (∀ a < 128, invIdx a < 128 ∧ (mulTab[a]!)[invIdx a]! = 0) := by
-  have h := sCheck_eq
+  have h := CertificateChecks.KernelJ2Cover.sC
   simp only [sCheck, Bool.and_eq_true, allLt_iff, decide_eq_true_eq, Bool.or_eq_true,
     beq_iff_eq, Bool.not_eq_true'] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
@@ -281,7 +274,7 @@ theorem foldr_lmul_spec : ∀ (l : List ℕ), ∀ b, b < 128 →
   | [], b, hb => ⟨hb, by simp⟩
   | z :: l, b, hb => by
     obtain ⟨h1, h2⟩ := foldr_lmul_spec l b hb
-    obtain ⟨h3, h4⟩ := lmul_spec (gen_lt z) h1
+    obtain ⟨h3, h4⟩ := lmul_spec (CertificateChecks.KernelJ2Cover.gen_lt z) h1
     refine ⟨h3, ?_⟩
     rw [List.foldr_cons, h4, h2, List.map_cons, List.prod_cons, mul_assoc]
 
@@ -292,11 +285,11 @@ theorem mulIdx_spec {a b : ℕ} (hb : b < 128) :
 
 theorem mulTab_get {a d : ℕ} (ha : a < 128) (hd : d < 128) : (mulTab[a]!)[d]! = mulIdx a d := by
   unfold mulTab
-  exact (congrArg (·[d]!) (ofFn_getElem! _ ha)).trans (ofFn_getElem! _ hd)
+  exact (congrArg (·[d]!) (getElem!_ofFn_lt _ ha)).trans (getElem!_ofFn_lt _ hd)
 
 theorem lmulTab_get {k b : ℕ} (hk : k < 3) (hb : b < 128) : (lmulTab[k]!)[b]! = lmul k b := by
   unfold lmulTab
-  exact (congrArg (·[b]!) (ofFn_getElem! _ hk)).trans (ofFn_getElem! _ hb)
+  exact (congrArg (·[b]!) (getElem!_ofFn_lt _ hk)).trans (getElem!_ofFn_lt _ hb)
 
 theorem elt_injective {a b : ℕ} (ha : a < 128) (hb : b < 128) (h : elt a = elt b) : a = b := by
   by_contra hab
@@ -369,7 +362,7 @@ theorem rep_zero : rep 0 = 1 := by
 
 theorem repArrs_get {i : ℕ} (hi : i < 4725) : repArrs[i]! = wordArr (cosetWord i) := by
   unfold repArrs
-  exact ofFn_getElem! _ hi
+  exact getElem!_ofFn_lt _ hi
 
 theorem rep_repArrs {i : ℕ} (hi : i < 4725) : Rep 315 repArrs[i]! (rep i) := by
   rw [repArrs_get hi, rep_eq]
@@ -379,7 +372,7 @@ theorem cosetCheck_parts {i j : ℕ} (hi : i < 4725) (hj : j < 2) :
     actT j i < 4725 ∧ witT j i < 128 ∧
       eqA 315 (compA 315 repArrs[i]! (letterArr j))
         (compA 315 eltArrs[witT j i]! repArrs[actT j i]!) = true := by
-  have h := allLt_spec (allLt_spec cosetCheck_eq hi) hj
+  have h := allLt_spec (allLt_spec CertificateChecks.KernelJ2Cover.csCE hi) hj
   rw [Bool.and_eq_true, Bool.and_eq_true, decide_eq_true_eq, decide_eq_true_eq] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -530,7 +523,7 @@ theorem sDecompCheck_parts {i a : ℕ} (hi : i < 4725) (ha : a < 128) :
     pTab i a < 128 ∧ iTab i a < 4725 ∧
       eqA 315 (compA 315 repArrs[i]! eltArrs[a]!)
         (compA 315 eltArrs[pTab i a]! repArrs[iTab i a]!) = true := by
-  have h := allLt_spec (allLt_spec sDecompCheck_eq hi) ha
+  have h := allLt_spec (allLt_spec CertificateChecks.KernelJ2Cover.sdCE hi) ha
   rw [Bool.and_eq_true, Bool.and_eq_true, decide_eq_true_eq, decide_eq_true_eq] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -556,8 +549,8 @@ theorem card_subgroupOf_S : Nat.card (S.subgroupOf P) = 128 := by
 
 theorem factorization_card_P : (Nat.card P).factorization 2 = 7 := by
   rw [card_P, show (604800 : ℕ) = 2 ^ 7 * 4725 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply, Nat.factorization_pow,
+    smul_apply, Nat.Prime.factorization_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬2 ∣ 4725)]
   rfl
 
@@ -586,7 +579,7 @@ theorem cosetMk_bijective : Function.Bijective cosetMk := by
       rw [show ((elt ((⟨k, hk⟩ : Fin 128) : ℕ)) : Perm315) = _ from hke]
       simp [repP]
     exact (tv_injective this).2
-  · induction q using Quotient.inductionOn' with
+  · induction q using Quotient.inductionOn with
     | h g =>
       refine ⟨(decomp g).2, Quotient.sound' ?_⟩
       rw [QuotientGroup.rightRel_apply, Subgroup.mem_subgroupOf]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L20c
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -27,31 +29,6 @@ open scoped IsMulCommutative commutatorElement
 
 namespace S126L22
 
-theorem card_comap_of_le_range {X Y : Type*} [Group X] [Group Y] [Finite X] (f : X →* Y)
-    {H : Subgroup Y} (hH : H ≤ f.range) :
-    Nat.card (H.comap f) = Nat.card f.ker * Nat.card H := by
-  let f' : ↥(H.comap f) →* ↥H := (f.comp (H.comap f).subtype).codRestrict H fun x => x.2
-  have hsurj : Function.Surjective f' := by
-    rintro ⟨y, hy⟩
-    obtain ⟨x, rfl⟩ := hH hy
-    exact ⟨⟨x, hy⟩, rfl⟩
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup f'.ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f' hsurj).toEquiv] at h1
-  rw [h1, mul_comm]
-  congr 1
-  refine Nat.card_congr
-    { toFun := fun x => ⟨((x : ↥(H.comap f)) : X), ?_⟩
-      invFun := fun y => ⟨⟨y, ?_⟩, ?_⟩
-      left_inv := fun x => rfl
-      right_inv := fun y => rfl }
-  · have h2 : f' x = 1 := x.2
-    have h3 := congrArg Subtype.val h2
-    exact h3
-  · rw [Subgroup.mem_comap, y.2]
-    exact H.one_mem
-  · apply Subtype.ext
-    exact y.2
-
 @[expose] def fixSub (u : Fin 8 → ZMod 2) : Subgroup (Perm (Fin 8)) where
   carrier := {σ | ∀ i, u (σ i) = u i}
   one_mem' := fun i => rfl
@@ -73,12 +50,6 @@ theorem exists_conj_le {M X : Subgroup G} (hT : quasithinIsSylowTwo T) (hTM : T 
   rw [mem_conjSubgroup_iff, inv_inv] at hx
   exact hx
 
-omit [IsMulCommutative ↥V] in
-theorem normalizer_L_le (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V)
-    (hZ : V ⊓ Subgroup.centralizer (L : Set G) ≠ ⊥) :
-    Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (V : Set G) :=
-  (facts h1222 hH).2.2.2.resolve_right hZ
-
 theorem card_V128 (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L V)
     (hZ : V ⊓ Subgroup.centralizer (L : Set G) ≠ ⊥) : Nat.card V = 128 := by
   rw [card_V F, (part2 h1222 hH hZ).1]
@@ -86,7 +57,7 @@ theorem card_V128 (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L V
 theorem isPGroup_conj (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L V)
     (hZ : V ⊓ Subgroup.centralizer (L : Set G) ≠ ⊥) (g : G) :
     IsPGroup 2 (conjSubgroup V g) :=
-  IsPGroup.of_card (n := 7) (by rw [E3.card_conjSubgroup, card_V128 h1222 F hH hZ]; norm_num)
+  IsPGroup.of_card (n := 7) (by rw [S153E.card_conjSubgroup153, card_V128 h1222 F hH hZ]; norm_num)
 
 theorem coreAct_fix {u : Fin 8 → ZMod 2} (hu0 : ∑ i, u i = 0) {σ : Perm (Fin 8)}
     (hσ : σ ∈ fixSub u) :
@@ -140,7 +111,7 @@ theorem main_claim (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1262 : Theorem12_6_
     (hk : E3.mQuot (conjSubgroup V g) (conjSubgroup V g ⊓ Subgroup.normalizer (L : Set G)) ≤ 1)
     (hVN : ¬ V ≤ Subgroup.normalizer (conjSubgroup V g : Set G)) : False := by
   obtain ⟨E⟩ := exists_frame126E h1222 F hH hZ
-  have hLV := normalizer_L_le h1222 hH hZ
+  have hLV := S126NF.normalizer_L_le' h1222 hH hZ
   set Vg := conjSubgroup V g with hVgdef
   set A := Vg ⊓ Subgroup.normalizer (L : Set G) with hAdef
   have hAL : A ≤ Subgroup.normalizer (L : Set G) := inf_le_right
@@ -152,7 +123,7 @@ theorem main_claim (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1262 : Theorem12_6_
     exact Subgroup.le_normalizer)
   have hr : (4 : ℕ∞) ≤ E3.rParam V := (rParam_bounds h331 h1222 h1262 F hH hfus).2 hZ
   have hVg128 : Nat.card Vg = 128 := by
-    rw [hVgdef, E3.card_conjSubgroup, card_V128 h1222 F hH hZ]
+    rw [hVgdef, S153E.card_conjSubgroup153, card_V128 h1222 F hH hZ]
   have hVg2 : IsPGroup 2 Vg := isPGroup_conj h1222 F hH hZ g
   have hCV : Nat.card ↥(Vg ⊓ Subgroup.centralizer (V : Set G)) ≤ 8 := by
     have h1 := hr.trans (E3.e3_4_two hVN)
@@ -234,7 +205,7 @@ theorem main_claim (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1262 : Theorem12_6_
   have hBA : B ≤ A := Subgroup.map_subtype_le _
   have hcardB : Nat.card B = Nat.card ν.ker * Nat.card H := by
     rw [hBdef, Subgroup.card_map_of_injective A.subtype_injective,
-      card_comap_of_le_range ν hHR]
+      LocalAnalysis.GLTheoremA.card_comap_of_le_range ν hHR]
   have hB16 : 16 ≤ Nat.card B := by
     rw [hcardB]
     nlinarith
@@ -305,21 +276,6 @@ theorem main_claim (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1262 : Theorem12_6_
     Multiplicative.toAdd ((E.γ (v * w⁻¹) : ↥(coreMod 8)) : PermMod 8) i ≠ 0).card
   rw [hγc]
 
-omit [Finite G] [IsMulCommutative ↥V] in
-theorem commutator_le_left_of {A B : Subgroup G} (h : B ≤ Subgroup.normalizer (A : Set G)) :
-    ⁅A, B⁆ ≤ A := by
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  have h1 : y * x⁻¹ * y⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.1 (h hy) _).1 (A.inv_mem hx)
-  rw [commutatorElement_def, show x * y * x⁻¹ * y⁻¹ = x * (y * x⁻¹ * y⁻¹) by group]
-  exact A.mul_mem hx h1
-
-omit [Finite G] [IsMulCommutative ↥V] in
-theorem commutator_le_right_of {A B : Subgroup G} (h : A ≤ Subgroup.normalizer (B : Set G)) :
-    ⁅A, B⁆ ≤ B := by
-  rw [Subgroup.commutator_comm]
-  exact commutator_le_left_of h
-
 theorem le_centralizer_of_le_T (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1262 : Theorem12_6_2)
     (hS8 : FactS8ElemAbE8) (F : Frame126 T L V) (hH : Hyp126 G T L V)
     (hfus : ∀ u ∈ V, ∀ g : G, g * u * g⁻¹ ∈ V → ∃ l ∈ L, l * u * l⁻¹ = g * u * g⁻¹)
@@ -331,8 +287,8 @@ theorem le_centralizer_of_le_T (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1262 : 
     exact hc
   by_cases hVN : V ≤ Subgroup.normalizer (conjSubgroup V g : Set G)
   · have hTV := (facts h1222 hH).2.1
-    have hle1 : ⁅V, conjSubgroup V g⁆ ≤ V := commutator_le_left_of (hgT.trans hTV)
-    have hle2 : ⁅V, conjSubgroup V g⁆ ≤ conjSubgroup V g := commutator_le_right_of hVN
+    have hle1 : ⁅V, conjSubgroup V g⁆ ≤ V := commutator_le_left_of_le_normalizer (hgT.trans hTV)
+    have hle2 : ⁅V, conjSubgroup V g⁆ ≤ conjSubgroup V g := commutator_le_right_of_le_normalizer hVN
     have hgN : g ∉ Subgroup.normalizer (V : Set G) := by
       intro h
       apply hne
@@ -352,7 +308,7 @@ theorem le_centralizer_of_le_M (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1262 : 
     (hZ : V ⊓ Subgroup.centralizer (L : Set G) ≠ ⊥) {g : G}
     (hgM : conjSubgroup V g ≤ Subgroup.normalizer (L : Set G)) :
     conjSubgroup V g ≤ Subgroup.centralizer (V : Set G) := by
-  have hLV := normalizer_L_le h1222 hH hZ
+  have hLV := S126NF.normalizer_L_le' h1222 hH hZ
   obtain ⟨m, hm, hmT⟩ := exists_conj_le hH.hyp.sylow hH.hyp.normalizes hgM
     (isPGroup_conj h1222 F hH hZ g)
   rw [conjSubgroup_conjSubgroup] at hmT

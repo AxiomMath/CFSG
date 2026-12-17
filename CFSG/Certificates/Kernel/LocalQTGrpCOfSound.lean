@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.LocalQTChainGSound
 import all CFSG.Certificates.Kernel.LocalQTChainGSound
 public import CFSG.Certificates.Kernel.LocalQTSimsSound
+import CFSG.Init.Core
 
 public section
 
@@ -25,7 +26,7 @@ theorem chainFrom_intro (hn : n ≤ 32) (f : ℕ → Bool) : ∀ {prev : List �
       (P.letB (P.mul n (P.code π) (getK lv.2.1 j)) (chainFrom n C f))) = true
     rw [P.allN_iff]
     intro j hj
-    rw [P.impB_iff, P.notB_iff, P.beq_iff, P.letB_eq]
+    rw [P.impB_iff, P.notB_iff, beq_eq_true, Misc.E6Std.letB_eq']
     intro e
     obtain ⟨⟨τ, hτ⟩, -⟩ := hC.1.1.2.1 j hj e
     rw [← hτ, P.code_mul hn]

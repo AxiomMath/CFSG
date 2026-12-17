@@ -18,6 +18,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S4S.KData
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Inputs
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 public import CFSG.Milestones.CL_LIT_Gorenstein_Walter_L_balance
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -73,7 +74,7 @@ theorem geom_hyp (h3 : (3 : K) ≠ 0) {V : Type} [AddCommGroup V] [Module K V] [
         (∀ g : ↥Ω[Q], (∀ f ∈ F, g * f = f * g) → ∀ h ∈ H, g * h * g⁻¹ ∈ H) ∧
         CFSG.Open.IsQuasisimple H ∧ 3 ∣ Nat.card (H ⧸ Subgroup.center H) ∧
         (∀ h ∈ H, h ∈ (scalars K V).subgroupOf Ω[Q] → h = 1) := by
-  have hG₀O : Ω[Q] ≤ orthogonalGroup Q := commutator_le_self _
+  have hG₀O : Ω[Q] ≤ orthogonalGroup Q := Subgroup.commutator_le_self _
   have hP'G : P.map Ω[Q].subtype ≤ Ω[Q] := by
     rintro _ ⟨x, _, rfl⟩
     exact x.2
@@ -108,9 +109,9 @@ theorem geom_hyp (h3 : (3 : K) ≠ 0) {V : Type} [AddCommGroup V] [Module K V] [
       exact congrArg Subtype.val this
     have := hHvnorm g.1 (hG₀O g.2) hgF h.1 hh
     simpa using this
-  · exact CFSG.LocalAnalysis.GLTheoremA.KD264LieA4.isQuasisimple_equiv
+  · exact GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv
       (Subgroup.subgroupOfEquivOfLe hHvle).symm hHvq
-  · rw [← CFSG.LocalAnalysis.GLTheoremA.KD264LieA4.card_quotient_center_equiv
+  · rw [← card_quot_center_congr
       (Subgroup.subgroupOfEquivOfLe hHvle).symm]
     exact hHv3
   · intro h hh hZ
@@ -166,7 +167,7 @@ theorem kerConcl_model {K : Type} [Field K] [Finite K] (h3 : (3 : K) ≠ 0) {b c
     ((scalars K (Fin (4 - 1) ⊕ Fin (4 - 1) ⊕ Fin 2 → K)).subgroupOf
       ⁅orthogonalGroup (quadMinus 4 K b c), orthogonalGroup (quadMinus 4 K b c)⁆)
     (fun z hz g => Subtype.ext (commute_of_mem_scalars (Subgroup.mem_subgroupOf.1 hz) g.1))
-    (fun z hz => Subtype.ext (scalar_sq_one hv₀ (commutator_le_self _ z.2)
+    (fun z hz => Subtype.ext (scalar_sq_one hv₀ (Subgroup.commutator_le_self _ z.2)
       (Subgroup.mem_subgroupOf.1 hz)))
     (fun P hP hexp hcomm => geom_hyp h3 hdim hnd hnp P hP hexp hcomm) _
     (CFSG.Open.IsElemAbelian.map hE _) ?_

@@ -4,6 +4,8 @@ import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.F7Basic
 public import CFSG.Quasithin.Background.TwoReduced
+import CFSG.Init.Core
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -14,12 +16,6 @@ open CFSG.QuasithinUnique CFSG.Open CFSG.Quasithin CFSG.Quasithin.F7
 section Basic
 
 variable {G : Type*} [Group G]
-
-theorem mem_centerOf_iff {X : Subgroup G} {x : G} :
-    x ∈ centerOf X ↔ x ∈ X ∧ ∀ t ∈ X, t * x = x * t := by
-  unfold centerOf
-  rw [Subgroup.mem_inf]
-  exact and_congr_right fun _ => Subgroup.mem_centralizer_iff
 
 def ConjTo (n : G) (Q Q' : Subgroup G) : Prop := ∀ x : G, x ∈ Q' ↔ n⁻¹ * x * n ∈ Q
 
@@ -36,12 +32,6 @@ theorem conjTo_iff_normalizer {n : G} {Q : Subgroup G} :
     rw [show n * (n⁻¹ * x * n) * n⁻¹ = x by group] at this
     exact this.symm
 
-theorem pCoreOf_conj_mem {H : Subgroup G} {g q : G} (hg : g ∈ H) (hq : q ∈ pCoreOf 2 H) :
-    g * q * g⁻¹ ∈ pCoreOf 2 H := by
-  obtain ⟨p, hp, rfl⟩ := hq
-  have hn := (LieType.BorelTits.pCore_normal 2 (G := ↥H)).conj_mem p hp ⟨g, hg⟩
-  exact ⟨_, hn, rfl⟩
-
 end Basic
 
 section Burnside
@@ -52,8 +42,8 @@ theorem exists_normalizer_conj_of_central {T : Subgroup G} (hT : IsSylowTwoOf T 
     (hu : u ∈ centerOf T) (hv : v ∈ centerOf T) (h : g * u * g⁻¹ = v) :
     ∃ n ∈ Subgroup.normalizer (T : Set G), n * u * n⁻¹ = v := by
   set C := Subgroup.centralizer ({v} : Set G) with hC
-  have hu' := mem_centerOf_iff.mp hu
-  have hv' := mem_centerOf_iff.mp hv
+  have hu' := A1c.mem_centerOf_iff.mp hu
+  have hv' := A1c.mem_centerOf_iff.mp hv
   have hTC : T ≤ C := fun t ht => by
     rw [hC, Subgroup.mem_centralizer_singleton_iff]
     exact hv'.2 t ht
@@ -141,7 +131,7 @@ theorem conj_mem (S : SpShape T Q) {n : G} (hn : n ∈ Subgroup.normalizer (T : 
   have hyZ : y ∉ centerOf T := by
     intro hyc
     apply hx₀Z
-    rw [mem_centerOf_iff] at hyc ⊢
+    rw [A1c.mem_centerOf_iff] at hyc ⊢
     refine ⟨hx₀T, fun t ht => ?_⟩
     have h1 := hyc.2 (n * t * n⁻¹) ((hnT t).mp ht)
     have h2 : n * (t * x₀) * n⁻¹ = n * (x₀ * t) * n⁻¹ := by
@@ -172,8 +162,6 @@ theorem conj_mem (S : SpShape T Q) {n : G} (hn : n ∈ Subgroup.normalizer (T : 
       _ = n * (x₀ * (n⁻¹ * x * n)) * n⁻¹ := by rw [hc]
       _ = y * x := by rw [hy]; group
 
-
-theorem fin_two_eq : ∀ a b c : Fin 2, a ≠ b → b ≠ c → a = c := by decide
 
 theorem normalizer_le (S : SpShape T Q) (hT : IsSylowTwoOf T ⊤) {n : G}
     (hn : n ∈ Subgroup.normalizer (T : Set G)) (j : Fin 2) :
@@ -233,14 +221,14 @@ theorem SpShape.centralizer_cases (S : SpShape T Q) (hT : IsSylowTwoOf T ⊤) {u
       ∀ g ∈ Subgroup.centralizer ({u} : Set G), ∀ z ∈ centerOf T, g * z * g⁻¹ ∈ centerOf T := by
   set M := Subgroup.centralizer ({u} : Set G) with hM
   set Qu := pCoreOf 2 M with hQu
-  have hu' := mem_centerOf_iff.mp hu
+  have hu' := A1c.mem_centerOf_iff.mp hu
   have hTM : T ≤ M := fun t ht => by
     rw [hM, Subgroup.mem_centralizer_singleton_iff]
     exact hu'.2 t ht
   have hSylM : IsSylowTwoOf T M := F7.isSylowTwoOf_mono_right hT hTM le_top
   have hQuT : Qu ≤ T := F7.isSylowTwoOf_pCoreOf_le hSylM
   have hZQu : ∀ z ∈ centerOf T, z ∈ Qu := fun z hz => by
-    have hz' := mem_centerOf_iff.mp hz
+    have hz' := A1c.mem_centerOf_iff.mp hz
     refine hchar ⟨?_, ?_⟩
     · show z ∈ Subgroup.centralizer ({u} : Set G)
       rw [Subgroup.mem_centralizer_singleton_iff]
@@ -251,12 +239,12 @@ theorem SpShape.centralizer_cases (S : SpShape T Q) (hT : IsSylowTwoOf T ⊤) {u
   by_cases hA : ∀ x ∈ Qu, (∀ y ∈ Qu, y * x = x * y) → x ^ 2 = 1 → x ∈ centerOf T
   · right
     intro g hg z hz
-    have hz' := mem_centerOf_iff.mp hz
-    have h1 : g * z * g⁻¹ ∈ Qu := pCoreOf_conj_mem hg (hZQu z hz)
+    have hz' := A1c.mem_centerOf_iff.mp hz
+    have h1 : g * z * g⁻¹ ∈ Qu := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj hg (hZQu z hz)
     have h2 : ∀ y ∈ Qu, y * (g * z * g⁻¹) = (g * z * g⁻¹) * y := by
       intro y hy
       have hy' : g⁻¹ * y * g ∈ Qu := by
-        have := pCoreOf_conj_mem (M.inv_mem hg) hy
+        have := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (M.inv_mem hg) hy
         simpa using this
       have := hz'.2 _ (hQuT hy')
       calc y * (g * z * g⁻¹) = g * ((g⁻¹ * y * g) * z) * g⁻¹ := by group
@@ -289,8 +277,8 @@ theorem SpShape.centralizer_cases (S : SpShape T Q) (hT : IsSylowTwoOf T ⊤) {u
     have hEq : Qu = Q j := le_antisymm hQuj hQju
     intro g hg
     rw [← hEq]
-    refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨fun hx => pCoreOf_conj_mem hg hx, fun hx => ?_⟩
-    have := pCoreOf_conj_mem (M.inv_mem hg) hx
+    refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨fun hx => EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj hg hx, fun hx => ?_⟩
+    have := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (M.inv_mem hg) hx
     rwa [show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x by group] at this
 
 end Centralizer

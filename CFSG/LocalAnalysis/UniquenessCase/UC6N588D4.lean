@@ -21,9 +21,6 @@ namespace N588
 
 variable {X : Type} [Group X]
 
-theorem card_of_psl_two {p f : ℕ} (h : LieModel X .PSL 2 p f) : Nat.card X = ordA 1 (p ^ f) :=
-  (h.card_eq_lieOrd (by norm_num)).trans rfl
-
 theorem card_of_isAlt {n : ℕ} (hn : 2 ≤ n) (h : IsAlt X n) : Nat.card X = n.factorial / 2 := by
   obtain ⟨e⟩ := h
   have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn

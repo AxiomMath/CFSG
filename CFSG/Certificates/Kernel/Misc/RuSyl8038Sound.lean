@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.Misc.RuSyl8038
 public import CFSG.Certificates.Kernel.B45PermSound
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.LocalWitness
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -79,16 +81,6 @@ end Group
 
 abbrev Pm := Equiv.Perm (Fin 4060)
 
-theorem sB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem sN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem bA {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  cases a <;> simp_all
-
-theorem bI {c : Bool} (h : bIf(c, false, true) = true) : c = false := by
-  cases c <;> simp_all
-
 theorem prep_pc {p q : Nat} {g h : Pm} (hp : PRep 4060 12 p g) (hq : PRep 4060 12 q h) :
     PRep 4060 12 (pc p q) (g * h) :=
   prep_pcomp (by norm_num) hp hq
@@ -103,7 +95,7 @@ theorem prep_pow {Y : Nat} {y : Pm} (hY : PRep 4060 12 Y y) :
   | e + 1 => by
     have r : ppw 4060 12 Y (e + 1) =
         strictN (ppw 4060 12 Y e) (fun q => pcomp 4060 12 (mask 12) Y q) := rfl
-    rw [r, sN, pow_succ']
+    rw [r, CFSG.KS.PF.strictN_eqP, pow_succ']
     exact prep_pcomp (by norm_num) hY (prep_pow hY e)
 
 theorem eq_of_beq {A B : Nat} {a b : Pm} (hA : PRep 4060 12 A a) (hB : PRep 4060 12 B b)
@@ -121,7 +113,7 @@ theorem ncard_eq {A : Nat} {a : Pm} (hA : PRep 4060 12 A a) :
 theorem nz7_sound {A : Nat} {a : Pm} (hA : PRep 4060 12 A a) (h : nz7 A = true) :
     ¬ 7 ∣ {p : Fin 4060 | a p = p}.ncard := by
   unfold nz7 at h
-  have h1 := Nat.ne_of_beq_eq_false (bI h)
+  have h1 := Nat.ne_of_beq_eq_false (MaxD2.bnot_e h)
   rw [ncard_eq hA]
   exact fun hd => h1 (Nat.mod_eq_zero_of_dvd hd)
 
@@ -129,8 +121,8 @@ theorem row_sound {A Z Z2 : Nat} {a z : Pm} (hA : PRep 4060 12 A a) (hZ : PRep 4
     (hZ2 : PRep 4060 12 Z2 (z * z)) (h : row A Z Z2 = true) :
     ∀ k < 3, ¬ 7 ∣ {p : Fin 4060 | (a * z ^ k) p = p}.ncard := by
   unfold row at h
-  obtain ⟨h0, h12⟩ := bA h
-  obtain ⟨h1, h2⟩ := bA h12
+  obtain ⟨h0, h12⟩ := LQT.TCK.bAnd_true h
+  obtain ⟨h1, h2⟩ := LQT.TCK.bAnd_true h12
   intro k hk
   interval_cases k
   · rw [pow_zero, mul_one]
@@ -143,8 +135,8 @@ theorem row_sound {A Z Z2 : Nat} {a z : Pm} (hA : PRep 4060 12 A a) (hZ : PRep 4
 theorem wchk_sound {W I : Nat} {w : Pm} (hW : PRep 4060 12 W w) (hI : PRep 4060 12 I 1)
     (h : wchk W I = true) : w ^ 7 = 1 ∧ ∀ p, w p ≠ p := by
   unfold wchk at h
-  rw [sB] at h
-  obtain ⟨h1, h2⟩ := bA h
+  rw [CFSG.KS.PF.strictB_eqP] at h
+  obtain ⟨h1, h2⟩ := LQT.TCK.bAnd_true h
   refine ⟨eq_of_beq (prep_pow hW 7) hI h1, fun p hp => ?_⟩
   have h0 : {q : Fin 4060 | w q = q}.ncard = 0 := by
     rw [ncard_eq hW]
@@ -171,21 +163,21 @@ theorem core8038_sound {U H HI W : Nat} {u h h' w : Pm} (hU : PRep 4060 12 U u)
   have hX2 := prep_pc hX hX
   have hY2 := prep_pc hY hY
   unfold core8038 at hc
-  simp only [sB] at hc
-  obtain ⟨h1, hc⟩ := bA hc
-  obtain ⟨h2, hc⟩ := bA hc
-  obtain ⟨h3, hc⟩ := bA hc
-  obtain ⟨h4, hc⟩ := bA hc
-  obtain ⟨hz1, hc⟩ := bA hc
-  obtain ⟨hz2, hc⟩ := bA hc
-  obtain ⟨r10, hc⟩ := bA hc
-  obtain ⟨r20, hc⟩ := bA hc
-  obtain ⟨r01, hc⟩ := bA hc
-  obtain ⟨r02, hc⟩ := bA hc
-  obtain ⟨r11, hc⟩ := bA hc
-  obtain ⟨r12, hc⟩ := bA hc
-  obtain ⟨r21, hc⟩ := bA hc
-  obtain ⟨r22, hw⟩ := bA hc
+  simp only [CFSG.KS.PF.strictB_eqP] at hc
+  obtain ⟨h1, hc⟩ := LQT.TCK.bAnd_true hc
+  obtain ⟨h2, hc⟩ := LQT.TCK.bAnd_true hc
+  obtain ⟨h3, hc⟩ := LQT.TCK.bAnd_true hc
+  obtain ⟨h4, hc⟩ := LQT.TCK.bAnd_true hc
+  obtain ⟨hz1, hc⟩ := LQT.TCK.bAnd_true hc
+  obtain ⟨hz2, hc⟩ := LQT.TCK.bAnd_true hc
+  obtain ⟨r10, hc⟩ := LQT.TCK.bAnd_true hc
+  obtain ⟨r20, hc⟩ := LQT.TCK.bAnd_true hc
+  obtain ⟨r01, hc⟩ := LQT.TCK.bAnd_true hc
+  obtain ⟨r02, hc⟩ := LQT.TCK.bAnd_true hc
+  obtain ⟨r11, hc⟩ := LQT.TCK.bAnd_true hc
+  obtain ⟨r12, hc⟩ := LQT.TCK.bAnd_true hc
+  obtain ⟨r21, hc⟩ := LQT.TCK.bAnd_true hc
+  obtain ⟨r22, hw⟩ := LQT.TCK.bAnd_true hc
   have hx3 : x ^ 3 = 1 := by
     rw [pow_three]
     exact eq_of_beq (prep_pc hX hX2) prep_id h1

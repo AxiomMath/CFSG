@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.FiveThreeAlt.A6Module
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.Bridge
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -82,10 +83,6 @@ theorem card_subOf (N : Submodule (ZMod 2) (Additive (IntMod (gnV T) hV))) :
   rw [Nat.card_image_of_injective (elt_injective hV)]
   rfl
 
-theorem zmod_two_eq (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
 @[expose] def modOf (W' : Subgroup X) : Submodule (ZMod 2) (Additive (IntMod (gnV T) hV)) where
   carrier := {w | elt hV w ∈ W'}
   add_mem' := by
@@ -99,7 +96,7 @@ theorem zmod_two_eq (c : ZMod 2) : c = 0 ∨ c = 1 := by
     exact W'.one_mem
   smul_mem' := by
     intro c w hw
-    rcases zmod_two_eq c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · change elt hV ((0 : ZMod 2) • w) ∈ W'
       rw [zero_smul, elt_zero]
       exact W'.one_mem
@@ -120,9 +117,6 @@ theorem modOf_subOf (N : Submodule (ZMod 2) (Additive (IntMod (gnV T) hV))) :
     modOf hV (subOf hV N) = N := by
   ext w
   exact elt_mem_subOf hV
-
-theorem commutator_gnV_le (L' : Subgroup X) : ⁅gnV T, L'⁆ ≤ gnV T :=
-  Subgroup.commutator_le_left _ _
 
 theorem subOf_commOn (L : Subgroup (X ⧸ gnC T)) :
     subOf hV (commOn (gnRep hV) L ⊤) = ⁅gnV T, L.comap (QuotientGroup.mk' (gnC T))⁆ := by

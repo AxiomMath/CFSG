@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterSwapTMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -31,13 +34,13 @@ theorem swapT_mem_U₁_cases
   have hTU₁ : ∀ x ∈ T, ∀ u ∈ U₁, x * u * x⁻¹ ∈ U₁ := fun x hx u hu =>
     (mem_normalizer_iff.mp (hL.T_le hx) u).mp hu
   rw [hL.muOne_sup_eq hS] at hh
-  obtain ⟨x, hx, u, hu, rfl⟩ := ncyc_exists_mul_of_mem_sup hL.T_le hh
+  obtain ⟨x, hx, u, hu, rfl⟩ := gmh_exists_mul_of_mem_sup hL.T_le hh
   have key : ∀ z : G, z ∈ T → x * z⁻¹ ∈ szT₁ L T ⊔ zpowers t →
       (x * u * z⁻¹ ∈ U₁ ∨ x * u * (t * z)⁻¹ ∈ U₁) := by
     intro z hz hxz
     obtain ⟨y, hy, e, he, hye⟩ := exists_mul_eq_of_mem_sup_zpowers
       hS.start.mem_centralizer_szT₁ hxz
-    rcases mem_zpowers_involution_eq_one_or_eq hS.start.sq_eq_one he with he1 | he1
+    rcases mem_zpowers_of_sq hS.start.sq_eq_one he with he1 | he1
     · left
       rw [he1, mul_one] at hye
       rw [show x * u * z⁻¹ = (x * z⁻¹) * (z * u * z⁻¹) by group, ← hye]
@@ -91,9 +94,9 @@ theorem swapT_mem_szA₁_of_comm {z : G} (hz : z ∈ U ⊔ T)
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) h.two_le
   have hzT : z ∈ T := U3C1OuterLevelData.norm_mem_T_of_commute hS hL.isSylowOf.isPGroup
-    le_sup_right hz (hzc t (mem_sup_right htT))
+    le_sup_right hz (hzc t (Subgroup.mem_sup_right htT))
   have hzT₁ : ∀ y ∈ szT₁ L T, y * z = z * y := fun y hy =>
-    (hzc y (mem_sup_right (szT₁_le_left L T hy))).symm
+    (hzc y (Subgroup.mem_sup_right (szT₁_le_left L T hy))).symm
   have hzH : z ∈ szT₁ L T ⊔ zpowers t := by
     by_contra hzH
     obtain ⟨E, _, _, _, σ, u, v, hSC⟩ := h.exists_semilinearCoords_of_card_sylow hS2
@@ -124,7 +127,7 @@ theorem swapT_mem_szA₁_of_comm {z : G} (hz : z ∈ U ⊔ T)
       _ = z * (e⁻¹ * (e * y') * e⁻¹) := by group
       _ = z * (e⁻¹ * (y' * e) * e⁻¹) := by rw [h2]
       _ = z * e⁻¹ * y' := by group
-  rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one he with he1 | he1
+  rcases mem_zpowers_of_sq h.sq_eq_one he with he1 | he1
   · rw [← hye, he1, mul_one]
     exact hyA
   ·
@@ -132,7 +135,7 @@ theorem swapT_mem_szA₁_of_comm {z : G} (hz : z ∈ U ⊔ T)
     rw [he1] at hye
     have htU : ∀ u ∈ U₁, u * t = t * u := by
       intro u hu
-      have h1 := hzc u (mem_sup_left (hL.U₁_le hu))
+      have h1 := hzc u (Subgroup.mem_sup_left (hL.U₁_le hu))
       have h2 := hL.conj_szA₁ u (hL.U₁_le hu) y hyA
       have hyu : y * u = u * y := by
         calc y * u = (u * y * u⁻¹) * u := by rw [h2]
@@ -160,7 +163,7 @@ theorem swapT_conj_szA₁
     (ha : a ∈ szA₁ (szT₁ L T)) : g * a * g⁻¹ ∈ szA₁ (szT₁ L T) := by
   have hcen := hL.swapT_comm_szA₁ hS hidx hwT hw2 hwS
   have hT₁U₁ : szT₁ L T ≤ U₁ := le_sup_left.trans hL.sup_le_U₁
-  have haS : a ∈ U ⊔ T := mem_sup_left (hL.U₁_le (hT₁U₁ (szA₁_le _ ha)))
+  have haS : a ∈ U ⊔ T := Subgroup.mem_sup_left (hL.U₁_le (hT₁U₁ (szA₁_le _ ha)))
   refine hL.swapT_mem_szA₁_of_comm hS ((mem_normalizer_iff.mp hg a).mp haS) fun σ hσ => ?_
   have hσ' : g⁻¹ * σ * g ∈ U ⊔ T := by
     have := (mem_normalizer_iff.mp (inv_mem hg) σ).mp hσ
@@ -205,7 +208,7 @@ theorem swapT_le_U₁ (hμV : ¬ U₁ ≤ centralizer (V : Set G))
     rw [h2]
     exact h1
   have hTV : Nat.card (szT₁ L T ⊔ V : Subgroup G) = (2 ^ f) ^ 4 := by
-    have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := V) (B := szT₁ L T) (hL.muOne_T₁_le_normalizer hS)
     have hinf : V ⊓ szT₁ L T = szA₁ (szT₁ L T) := le_antisymm
       (fun z hz => mem_szA₁.mpr ⟨(mem_inf.mp hz).2, hS.conf.le_centralizer (mem_inf.mp hz).1⟩)
@@ -232,7 +235,7 @@ theorem swapT_le_U₁ (hμV : ¬ U₁ ≤ centralizer (V : Set G))
       sup_le (sup_le (szT₁_le_left L T) (zpowers_le.mpr htT)) (zpowers_le.mpr hwT)
     have heq : (szT₁ L T ⊔ zpowers t) ⊔ zpowers w = T := le_antisymm hKT hTK
     rw [heq] at hKcard
-    have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := U₁) (B := T) hL.T_le
     have hU₁T : U₁ ⊓ T = szT₁ L T :=
       le_antisymm (fun z hz => hL.muOne_mem_T₁_of_mem_T hS (mem_inf.mp hz).1 (mem_inf.mp hz).2)
@@ -253,10 +256,10 @@ theorem swapT_le_U₁ (hμV : ¬ U₁ ≤ centralizer (V : Set G))
   have hnotU : ∀ z ∈ T, z ∉ szT₁ L T → z ∉ U₁ := fun z hz hzT₁ hzU =>
     hzT₁ (hL.muOne_mem_T₁_of_mem_T hS hzU hz)
   have htU : t ∉ U₁ := hL.t_not_mem
-  have hwU : w ∉ U₁ := hnotU w hwT fun h' => hwS (mem_sup_left h')
+  have hwU : w ∉ U₁ := hnotU w hwT fun h' => hwS (Subgroup.mem_sup_left h')
   have htwU : t * w ∉ U₁ := hnotU _ (mul_mem htT hwT) fun h' => hwS (by
     rw [show w = t⁻¹ * (t * w) by group]
-    exact mul_mem (inv_mem (mem_sup_right (mem_zpowers t))) (mem_sup_left h'))
+    exact mul_mem (inv_mem (Subgroup.mem_sup_right (mem_zpowers t))) (Subgroup.mem_sup_left h'))
   set Y := U₁ ⊓ X with hYdef
   have hYcard := relIndex_mul_card (H := U₁) (K := X)
   have hYT := relIndex_mul_card (H := szT₁ L T) (K := Y)
@@ -329,9 +332,9 @@ theorem swapT_le_U₁ (hμV : ¬ U₁ ≤ centralizer (V : Set G))
       push Not at hB
       have hXle : X ≤ U₁ ⊔ zpowers t := fun x hx => by
         rcases hcover x hx with h1 | h1 | h1 | h1
-        · exact mem_sup_left h1
+        · exact Subgroup.mem_sup_left h1
         · rw [show x = (x * t⁻¹) * t by group]
-          exact mul_mem (mem_sup_left h1) (mem_sup_right (mem_zpowers t))
+          exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right (mem_zpowers t))
         · exact absurd h1 (hB x hx).1
         · exact absurd h1 (hB x hx).2
       have hr := hrel2 t htT h.sq_eq_one htU
@@ -363,10 +366,10 @@ theorem swapT_le_U₁ (hμV : ¬ U₁ ≤ centralizer (V : Set G))
         · obtain ⟨x₁, hx₁, hx₁U⟩ := hw'
           refine ⟨w, hwT, hw2, hwU, fun x hx => ?_⟩
           rcases hcover x hx with h1 | h1 | h1 | h1
-          · exact mem_sup_left h1
+          · exact Subgroup.mem_sup_left h1
           · exact absurd h1 (hA x hx)
           · rw [show x = (x * w⁻¹) * w by group]
-            exact mul_mem (mem_sup_left h1) (mem_sup_right (mem_zpowers w))
+            exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right (mem_zpowers w))
           · exfalso
             apply hA (x * x₁⁻¹) (mul_mem hx (inv_mem hx₁))
             rw [show x * x₁⁻¹ * t⁻¹ = (x * (t * w)⁻¹) * (t * (x₁ * w⁻¹)⁻¹ * t⁻¹) by group]
@@ -374,11 +377,11 @@ theorem swapT_le_U₁ (hμV : ¬ U₁ ≤ centralizer (V : Set G))
         · push Not at hw'
           refine ⟨t * w, mul_mem htT hwT, htw2, htwU, fun x hx => ?_⟩
           rcases hcover x hx with h1 | h1 | h1 | h1
-          · exact mem_sup_left h1
+          · exact Subgroup.mem_sup_left h1
           · exact absurd h1 (hA x hx)
           · exact absurd h1 (hw' x hx)
           · rw [show x = (x * (t * w)⁻¹) * (t * w) by group]
-            exact mul_mem (mem_sup_left h1) (mem_sup_right (mem_zpowers _))
+            exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right (mem_zpowers _))
       obtain ⟨z, hzT, hz2, hzU, hXz⟩ := hz
       have hr := hrel2 z hzT hz2 hzU
       have r : U₁.relIndex X ≤ 2 := by
@@ -408,7 +411,7 @@ theorem u3C1OuterSwapNormInput_holds : U3C1OuterSwapNormInput := by
   have hXS : X ≤ U ⊔ T := by
     rintro _ ⟨y, hy, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    exact (mem_normalizer_iff.mp hsN y).mp (mem_sup_left (hL.U₁_le hy))
+    exact (mem_normalizer_iff.mp hsN y).mp (Subgroup.mem_sup_left (hL.U₁_le hy))
   obtain ⟨K, _, _, _, v, μ, hK, hc, hμ⟩ := hS.exists_coords
   have hXc : ∀ a ∈ X, ∀ b ∈ X, a * b * a⁻¹ * b⁻¹ ∈ szA₁ (szT₁ L T) := by
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩

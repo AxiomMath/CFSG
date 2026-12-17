@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC1ZassHup
 public import CFSG.LocalAnalysis.UniquenessCase.UC1ZassSL2Aux
 public import CFSG.Quasithin.Background.DicksonPerfectBasic
 public import CFSG.RankThree.PartTwo.KFacts.K72List
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -42,7 +43,7 @@ theorem false_of_card_three (hcard : Fintype.card F = 3) (hperf : commutator SL(
   have hbot := CFSG.Quasithin.Dickson.sl2_three_perfect_eq_bot ⊤
     (Subgroup.commutator_eq_self (H := (⊤ : Subgroup SL(2, ZMod 3))))
   have h1 : (-1 : SL(2, ZMod 3)) ∈ (⊥ : Subgroup SL(2, ZMod 3)) := hbot ▸ Subgroup.mem_top _
-  exact neg_one_ne_one_SL (F := ZMod 3) (by decide) (Subgroup.mem_bot.mp h1)
+  exact neg_one_ne_one_sl2 (F := ZMod 3) (by decide) (Subgroup.mem_bot.mp h1)
 
 variable {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V] [Finite V]
   {ρ : Representation (ZMod p) SL(2, F) V}
@@ -55,7 +56,7 @@ theorem card_eq_ringChar (hF : ringChar F ≠ 2) (hρ : Function.Injective ρ) (
     refine CFSG.RankThree.PartTwo.KFacts.card_le_of_isCyclic_sylow
       (fun Q : Sylow (ringChar F) SL(2, F) => hf.isCyclic_sylow hρ hF Q) ?_
     intro x hx
-    rw [eq_unip_of_mem_unipSL hx, unip_pow, CharP.cast_eq_zero, zero_mul, unip_zero]
+    rw [eq_unip_of_mem_unipSL hx, Glauberman.Dickson.MaxNode.unip_pow, CharP.cast_eq_zero, zero_mul, unip_zero]
   rw [card_unipSL] at hle
   obtain ⟨n, -, hn⟩ := FiniteField.card F (ringChar F)
   have hn1 : (n : ℕ) = 1 := by
@@ -65,11 +66,6 @@ theorem card_eq_ringChar (hF : ringChar F ≠ 2) (hρ : Function.Injective ρ) (
     rw [← hn] at h3
     nlinarith [hrp.two_le]
   rw [hn, hn1, pow_one]
-
-theorem seven_le_of_prime {r : ℕ} (hr : r.Prime) (h2 : r ≠ 2) (h3 : r ≠ 3) (h5 : r ≠ 5) :
-    7 ≤ r := by
-  by_contra h
-  interval_cases r <;> first | omega | exact absurd hr (by norm_num)
 
 theorem thirtyTwo_dvd_card {q : ℕ} (hq : 16 ∣ q - 1) (hq1 : 1 ≤ q) : 32 ∣ q * (q ^ 2 - 1) := by
   obtain ⟨a, rfl⟩ : ∃ a, q = 16 * a + 1 := ⟨(q - 1) / 16, by omega⟩
@@ -125,7 +121,7 @@ theorem card_eq_five_of_fpf_sl2 (hp : p ≠ 2) (hF : ringChar F ≠ 2)
   rw [Nat.card_eq_fintype_card, hcard]
   by_contra h5
   have h3 : ringChar F ≠ 3 := fun h => false_of_card_three (hcard.trans h) hperf
-  have h7 := seven_le_of_prime hrp hF h3 h5
+  have h7 := seven_le_of_prime_ne hrp hF h3 h5
   rcases Nat.eq_two_pow_or_exists_odd_prime_and_dvd (ringChar F - 1) with
       ⟨k, hk⟩ | ⟨ℓ, hℓ, hℓd, hℓodd⟩
   · have hk3 : 3 ≤ k := by

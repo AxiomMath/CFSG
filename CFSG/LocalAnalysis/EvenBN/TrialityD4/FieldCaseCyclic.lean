@@ -25,7 +25,7 @@ theorem false_of_cyclic_quotient (h : Setup G L f t) (d : TrialityD4Data L (2 ^ 
     rw [hNQ]
     exact sup_le (ncs_le_normalizer_yamadaP h d hlay) le_normalizer
   have hPB : yamadaP d t ≤ B := le_sup_left.trans hQB
-  have htB : t ∈ B := hQB (mem_sup_right (mem_zpowers t))
+  have htB : t ∈ B := hQB (Subgroup.mem_sup_right (mem_zpowers t))
   have hPnorm : ((yamadaP d t).subgroupOf B).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer hBN
   obtain ⟨x, hxB, hBx⟩ := hcyc
@@ -56,7 +56,7 @@ theorem false_of_cyclic_quotient (h : Setup G L f t) (d : TrialityD4Data L (2 ^ 
     · rw [closure_le]
       rintro y ⟨hyB, hy2⟩
       by_cases hyP : y ∈ yamadaP d t
-      · exact mem_sup_left hyP
+      · exact Subgroup.mem_sup_left hyP
       ·
         set u : B ⧸ (yamadaP d t).subgroupOf B := QuotientGroup.mk ⟨y, hyB⟩ with hu
         set w : B ⧸ (yamadaP d t).subgroupOf B := QuotientGroup.mk ⟨t, htB⟩ with hw
@@ -81,7 +81,7 @@ theorem false_of_cyclic_quotient (h : Setup G L f t) (d : TrialityD4Data L (2 ^ 
         have hy' : t⁻¹ * y ∈ yamadaP d t := huw
         have e : y = t * (t⁻¹ * y) := by group
         rw [e]
-        exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left hy')
+        exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left hy')
     · refine sup_le ?_ ((zpowers_le).2 (subset_closure ⟨htB, h.t_mul_t⟩))
       refine (yamadaP_le_closure_involutions h d hlay).trans (closure_mono ?_)
       rintro x ⟨hxP, hx2⟩

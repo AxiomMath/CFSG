@@ -10,17 +10,6 @@ open Matrix CFSG.Open CFSG.ClassicalGroups.Orthogonal
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {b c : F}
 
-theorem isElemAbelian_range' {A H : Type*} [CommGroup A] [Group H] (f : A →* H) {p : ℕ}
-    (hA : ∀ x : A, x ^ p = 1) : IsElemAbelian p f.range := by
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨a, ha⟩ := x.2
-    obtain ⟨b, hb⟩ := y.2
-    apply Subtype.ext
-    show (x : H) * y = y * x
-    rw [← ha, ← hb, ← map_mul, ← map_mul, mul_comm]
-  · obtain ⟨a, rfl⟩ := hx
-    rw [← map_pow, hA, map_one]
-
 omit [CharP F 2] in
 theorem exists_unit_order_p (M : NormModel F b c) {p : ℕ} (hp : p.Prime)
     (hpq : p ∣ Nat.card F + 1) :
@@ -146,7 +135,7 @@ theorem exists_E0 (hp : p.Prime) (hpq : p ∣ Nat.card F + 1) :
         Matrix (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) F) *ᵥ
           M.T.symm ![z, 0, 0] = M.T.symm ![z, 0, 0] := by
   obtain ⟨Z, hZp, hZc⟩ := exists_Zc M hp hpq
-  refine ⟨(hom0 M Z).range, ?_, isElemAbelian_range' (hom0 M Z) ?_, ?_, ?_⟩
+  refine ⟨(hom0 M Z).range, ?_, HardMathSupport.Dickson.Sec6.I1431.isElemAbelian_range (hom0 M Z) ?_, ?_, ?_⟩
   · rintro _ ⟨x, rfl⟩
     exact M.τ_mem _
   · intro x
@@ -167,7 +156,7 @@ theorem exists_E1 (hp : p.Prime) (hpq : p ∣ Nat.card F + 1) :
         Matrix (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) F) *ᵥ
           M.T.symm ![z, z', 0] = M.T.symm ![z, z', 0] := by
   obtain ⟨Z, hZp, hZc⟩ := exists_Zc M hp hpq
-  refine ⟨(hom1 M Z).range, ?_, isElemAbelian_range' (hom1 M Z) ?_, ?_, ?_⟩
+  refine ⟨(hom1 M Z).range, ?_, HardMathSupport.Dickson.Sec6.I1431.isElemAbelian_range (hom1 M Z) ?_, ?_, ?_⟩
   · rintro _ ⟨x, rfl⟩
     exact M.τ_mem _
   · intro x
@@ -191,7 +180,7 @@ theorem exists_E2 (hp : p.Prime) (hpq : p ∣ Nat.card F + 1) :
         M.T (((g : GL (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) F) :
           Matrix (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) F) *ᵥ x) 2 = 0) := by
   obtain ⟨Z, hZp, hZc⟩ := exists_Zc M hp hpq
-  refine ⟨(hom2 M Z).range, ?_, isElemAbelian_range' (hom2 M Z) ?_, ?_, ?_⟩
+  refine ⟨(hom2 M Z).range, ?_, HardMathSupport.Dickson.Sec6.I1431.isElemAbelian_range (hom2 M Z) ?_, ?_, ?_⟩
   · rintro _ ⟨x, rfl⟩
     exact M.τ_mem _
   · intro x

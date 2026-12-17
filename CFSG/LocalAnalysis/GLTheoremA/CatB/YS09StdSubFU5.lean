@@ -37,6 +37,8 @@ public import CFSG.RankThree.GroupTheory.ClassTwoThree
 public import CFSG.RankThree.OrthogonalInvolutions.SuzukiTypes
 public import CFSG.Sporadic.ThSchreier.GlobalData
 public import CFSG.Sporadic.ThSchreier.LocalOrbitBase1
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -47,18 +49,9 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA CFSG.
 
 namespace StdU5
 
-theorem pow_mod3 {M : Type} [Monoid M] {y : M} (hy : y ^ 3 = 1) (n : ℕ) :
-    y ^ n = y ^ (n % 3) := by
-  conv_lhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, hy, one_pow, one_mul]
-
 theorem pow_val_add {M : Type} [Monoid M] {y : M} (hy : y ^ 3 = 1) (a b : ZMod 3) :
     y ^ (a + b).val = y ^ a.val * y ^ b.val := by
-  rw [ZMod.val_add, ← pow_mod3 hy, pow_add]
-
-theorem comm_helper {M : Type} [Group M] (K1 K2 y1 y2 : M) (h : K2 * y1 = y1 * K2) :
-    K1 * K2 * (y1 * y2) = K1 * y1 * (K2 * y2) := by
-  simp only [mul_assoc]
-  rw [← mul_assoc K2 y1 y2, h, mul_assoc y1 K2 y2]
+  rw [ZMod.val_add, ← HSubT.pow_eq_pow_mod_three hy, pow_add]
 
 theorem stdSub_u5_data : ∃ (τ : Multiplicative (ZMod 3 × ZMod 3 × ZMod 3) →* M5) (TM : Subgroup M5),
     Function.Injective τ ∧ IsPGroup 2 TM ∧ 8 < Nat.card TM ∧
@@ -156,9 +149,9 @@ theorem card_center_dvd_two_u5two (hGA : CFSG.Open.GriessAllModelsStatement) {G 
     (h : catalogIs (↥K ⧸ Subgroup.center ↥K) S9.isU5two) :
     Nat.card (Subgroup.center ↥K) ∣ 2 := by
   obtain ⟨q, hv, hq2, ⟨e⟩⟩ := lieIndex_isU5two h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq2.trans (by norm_num))
-  have hm := lieModel_twistedA' 4 q hv e
+  have hm := lieModel_twistedA_pp 4 q hv e
   rw [h1, h2] at hm
   have hdvd := card_center_dvd_of_table hGA hK hm (a := 1) (b := 1) (c := 1) (d := 1)
     (by decide) (by decide) (by norm_num)

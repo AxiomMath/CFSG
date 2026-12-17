@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabKind
 public import CFSG.ClassicalInvolution.RouteD.G2D4Ih8G2
 public import CFSG.ClassicalInvolution.RouteD.G2D4TD4Edge
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -53,7 +54,7 @@ theorem dEdgeless_of_g2d4 {t : StatedLieTag} {k : ℕ} (M : Ih8Model p f Ω t k 
               Nat.card_congr φ.toEquiv.symm
           _ ≤ Nat.card (Q.map M.ψ) :=
               Nat.card_le_card_of_surjective _ QuotientGroup.mk_surjective
-      rw [Subgroup.card_map_of_injective hinj, RouteD.G2D4.card_sl2_field,
+      rw [Subgroup.card_map_of_injective hinj, card_specialLinear_two,
         GaloisField.card p f hf] at h1
       have h25 : 25 ≤ (p ^ f) ^ 2 := by nlinarith
       have h24 : 24 ≤ (p ^ f) ^ 2 - 1 := by omega

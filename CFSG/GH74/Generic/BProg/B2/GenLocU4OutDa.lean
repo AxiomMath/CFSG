@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4OutDaCore
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -107,15 +108,15 @@ theorem outDaGen_holds [Finite K] :
     OutDaGen K p f := by
   intro hp hp2 hK hq B hBU hBm htB hxiB Γ h1 h2 h3 _ _ h6 _
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := GenLocDiagU.charP_of_card hp hK
+  have : CharP K p := AGLEmbedding.UnitaryModel.charP_of_card hp hK
   have h : UnitaryFieldData p f K := GenLocDiagU.unitaryFieldData_of_card hp hK
-  have h2' : (2 : K) ≠ 0 := two_ne_zero_of_card hp hp2 hK
+  have h2' : (2 : K) ≠ 0 := GenLocU4ExtFrame.two_ne_zero_of_card hp hp2 hK
   have hodd : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
   have hq0 : p ^ f ≠ 0 := hodd.pos.ne'
   have hring : ringChar K ≠ 2 := by rw [ringChar.eq K p]; exact hp2
   obtain ⟨ι, hι, hιq⟩ : ∃ ι : K, ι * ι = -1 ∧ ι ^ (p ^ f) = ι := by
     obtain ⟨ι, hι⟩ := isSquare_of_fixed hp hp2 hK (w := (-1 : K)) hodd.neg_one_pow
-    exact ⟨ι, hι.symm, GenLocU4ExtBd.pow_eq_self_of_sq_neg_one hq hι.symm⟩
+    exact ⟨ι, hι.symm, pow_eq_self_of_sq_neg_one hq hι.symm⟩
   obtain ⟨c0, d0, c1, d1, hB⟩ : ∃ c0 d0 c1 d1 : K, B = bMat c0 d0 c1 d1 :=
     ⟨_, _, _, _, B_shape h2' htB hxiB⟩
   subst hB

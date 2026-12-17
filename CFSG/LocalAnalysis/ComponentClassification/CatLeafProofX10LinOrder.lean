@@ -2,22 +2,15 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10SpOrderL2
 public import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Finset.Slice
+import CFSG.Mathlib.Data.Nat.Init
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.CatLeafProof.X10Lin
 
 open CFSG.ComponentClassification.CatLeafProof.X10Sp
-
-theorem cofactor_psp4_lt {q : ℕ} (hq : 2 ≤ q) : (q ^ 2 - 1) * (q ^ 4 - 1) < (q ^ 4) ^ 2 - 1 := by
-  have h2 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
-  have h4 : 1 ≤ q ^ 4 := Nat.one_le_pow _ _ (by omega)
-  have h8 : 1 ≤ (q ^ 4) ^ 2 := Nat.one_le_pow _ _ (by omega)
-  zify [h2, h4, h8]
-  have hq' : (2 : ℤ) ≤ q := by exact_mod_cast hq
-  have hq2 : (4 : ℤ) ≤ (q : ℤ) ^ 2 := by nlinarith
-  have hq6 : (0 : ℤ) < (q : ℤ) ^ 6 := by positivity
-  nlinarith [mul_le_mul_of_nonneg_left hq2 hq6.le]
 
 theorem false_of_card_psl2_psp4 {p f e N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
     (he : 1 ≤ e)
@@ -30,15 +23,15 @@ theorem false_of_card_psl2_psp4 {p f e N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
   obtain ⟨-, hg'⟩ := three_le_and_gcd hp hp2 he
   have hR := pow_pow_eq_of_mul_eq (p := p) hv
   rw [hR, hg'] at h1
-  rw [prod_Icc_one_two, hg] at h2
-  have hM := mul_eq_mul_of_card_eq (pow_pos (pow_pos hp.pos _) _) h1 h2
+  rw [k335vev_psp_prod_1_2, hg] at h2
+  have hM := core_key (pow_pos (pow_pos hp.pos _) _) h1 h2
   have hr : p ^ e = (p ^ f) ^ 4 := by
     rw [← pow_mul]
     congr 1
     norm_num at hv
     omega
   rw [Finset.Icc_self, Finset.prod_singleton, hr] at hM
-  have := cofactor_psp4_lt (q := p ^ f) (by omega)
+  have := cofactor_lt (q := p ^ f) (by omega)
   omega
 
 theorem false_of_psl4_psp4_eq {s g : ℤ} (hs : 3 ≤ s) (hg : g = 1 ∨ g = 2 ∨ g = 4)
@@ -66,10 +59,6 @@ theorem false_of_psl4_psp4_eq {s g : ℤ} (hs : 3 ≤ s) (hg : g = 1 ∨ g = 2 �
       nlinarith [mul_pos h8 (by linarith : (0 : ℤ) < s ^ 4)]
     nlinarith [mul_pos h6 hC]
 
-theorem eq_one_or_two_or_four_of_dvd {g : ℕ} (hg : g ∣ 4) : g = 1 ∨ g = 2 ∨ g = 4 := by
-  have hg4 : g ≤ 4 := Nat.le_of_dvd (by norm_num) hg
-  interval_cases g <;> omega
-
 theorem false_of_card_psl4_psp4 {p f e N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
     (h1 : N * Nat.gcd 4 (p ^ e - 1) =
       (p ^ e) ^ (4 * (4 - 1) / 2) * ∏ i ∈ Finset.Icc 2 4, ((p ^ e) ^ i - 1))
@@ -79,15 +68,15 @@ theorem false_of_card_psl4_psp4 {p f e N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
   obtain ⟨-, hg⟩ := three_le_and_gcd hp hp2 hf
   have hR := pow_pow_eq_of_mul_eq (p := p) hv
   rw [hR] at h1
-  rw [prod_Icc_one_two, hg] at h2
-  have hM := mul_eq_mul_of_card_eq (pow_pos (pow_pos hp.pos _) _) h1 h2
+  rw [k335vev_psp_prod_1_2, hg] at h2
+  have hM := core_key (pow_pos (pow_pos hp.pos _) _) h1 h2
   norm_num at hv
   obtain ⟨c, rfl⟩ : ∃ c, e = 2 * c := ⟨e / 2, by omega⟩
   obtain rfl : f = 3 * c := by omega
   have hs := (three_le_and_gcd hp hp2 (by omega : 1 ≤ c)).1
   rw [show Finset.Icc 2 4 = {2, 3, 4} by decide, Finset.prod_insert (by decide),
     Finset.prod_pair (by norm_num), pow_mul' p 2 c, pow_mul' p 3 c] at hM
-  have hgc := eq_one_or_two_or_four_of_dvd (Nat.gcd_dvd_left 4 ((p ^ c) ^ 2 - 1))
+  have hgc := cases_dvd_four (Nat.gcd_dvd_left 4 ((p ^ c) ^ 2 - 1))
   set g := Nat.gcd 4 ((p ^ c) ^ 2 - 1)
   set s := p ^ c
   have hs0 : 0 < s := by omega
@@ -137,8 +126,8 @@ theorem false_of_card_psu4_psp4 {p f e N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
   obtain ⟨-, hg⟩ := three_le_and_gcd hp hp2 hf
   have hR := pow_pow_eq_of_mul_eq (p := p) hv
   rw [hR] at h1
-  rw [prod_Icc_one_two, hg] at h2
-  have hM := mul_eq_mul_of_card_eq (pow_pos (pow_pos hp.pos _) _) h1 h2
+  rw [k335vev_psp_prod_1_2, hg] at h2
+  have hM := core_key (pow_pos (pow_pos hp.pos _) _) h1 h2
   norm_num at hv
   obtain ⟨c, rfl⟩ : ∃ c, e = 2 * c := ⟨e / 2, by omega⟩
   obtain rfl : f = 3 * c := by omega
@@ -147,7 +136,7 @@ theorem false_of_card_psu4_psp4 {p f e N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
     Finset.prod_pair (by norm_num), pow_mul' p 2 c, pow_mul' p 3 c] at hM
   simp only [show Even 2 by decide, show ¬ Even 3 by decide, show Even 4 by decide,
     ↓reduceIte] at hM
-  have hgc := eq_one_or_two_or_four_of_dvd (Nat.gcd_dvd_left 4 ((p ^ c) ^ 2 + 1))
+  have hgc := cases_dvd_four (Nat.gcd_dvd_left 4 ((p ^ c) ^ 2 + 1))
   set g := Nat.gcd 4 ((p ^ c) ^ 2 + 1)
   set s := p ^ c
   have hs0 : 0 < s := by omega
@@ -207,10 +196,10 @@ theorem false_of_card_pomegaPlus_psp4 {p f e m N : ℕ} (hp : p.Prime) (hp2 : p 
   obtain ⟨hr3, -⟩ := three_le_and_gcd hp hp2 he
   have hR := pow_pow_eq_of_mul_eq (p := p) hv
   rw [hR, mul_assoc] at h1
-  rw [prod_Icc_one_two, hg] at h2
-  have hM := mul_eq_mul_of_card_eq (pow_pos (pow_pos hp.pos _) _) h1 h2
+  rw [k335vev_psp_prod_1_2, hg] at h2
+  have hM := core_key (pow_pos (pow_pos hp.pos _) _) h1 h2
   set r := p ^ e
-  have hP := prod_Icc_pow_two_mul_sub_one_le r (m - 1)
+  have hP := prod_two_mul_le r (m - 1)
   have hMb : (r ^ m - 1) * ∏ i ∈ Finset.Icc 1 (m - 1), (r ^ (2 * i) - 1) ≤ 1 * r ^ (m ^ 2) := by
     calc (r ^ m - 1) * ∏ i ∈ Finset.Icc 1 (m - 1), (r ^ (2 * i) - 1) ≤
         r ^ m * r ^ ((m - 1) * (m - 1 + 1)) := Nat.mul_le_mul (Nat.sub_le _ _) hP
@@ -238,10 +227,10 @@ theorem false_of_card_pomegaMinus_psp4 {p f e m N : ℕ} (hp : p.Prime) (hp2 : p
   obtain ⟨hr3, -⟩ := three_le_and_gcd hp hp2 he
   have hR := pow_pow_eq_of_mul_eq (p := p) hv
   rw [hR, mul_assoc] at h1
-  rw [prod_Icc_one_two, hg] at h2
-  have hM := mul_eq_mul_of_card_eq (pow_pos (pow_pos hp.pos _) _) h1 h2
+  rw [k335vev_psp_prod_1_2, hg] at h2
+  have hM := core_key (pow_pos (pow_pos hp.pos _) _) h1 h2
   set r := p ^ e
-  have hP := prod_Icc_pow_two_mul_sub_one_le r (m - 1)
+  have hP := prod_two_mul_le r (m - 1)
   have hrm : r ^ m + 1 ≤ 2 * r ^ m := by
     have : 1 ≤ r ^ m := Nat.one_le_pow _ _ (by omega)
     omega
@@ -282,7 +271,7 @@ theorem false_of_card_psl_l2 {p f e n N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h
   obtain ⟨-, hg⟩ := three_le_and_gcd hp hp2 (by omega : 1 ≤ 2 * f)
   have hR := pow_pow_eq_of_mul_eq (p := p) hv
   rw [hR] at h1
-  have hM := mul_eq_mul_of_card_eq (pow_pos (pow_pos hp.pos _) _) h1 h2
+  have hM := core_key (pow_pos (pow_pos hp.pos _) _) h1 h2
   have hv' : n * (n - 1) / 2 * e = 2 * f := by simpa using hv
   rw [hg, Finset.Icc_self, Finset.prod_singleton, pow_two_mul_eq hv'] at hM
   have hE := sum_add_one_le hn
@@ -313,7 +302,7 @@ theorem false_of_card_psu_l2 {p f e n N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h
   obtain ⟨-, hg⟩ := three_le_and_gcd hp hp2 (by omega : 1 ≤ 2 * f)
   have hR := pow_pow_eq_of_mul_eq (p := p) hv
   rw [hR] at h1
-  have hM := mul_eq_mul_of_card_eq (pow_pos (pow_pos hp.pos _) _) h1 h2
+  have hM := core_key (pow_pos (pow_pos hp.pos _) _) h1 h2
   have hv' : n * (n - 1) / 2 * e = 2 * f := by simpa using hv
   rw [hg, Finset.Icc_self, Finset.prod_singleton, pow_two_mul_eq hv'] at hM
   have hE := sum_add_one_le hn

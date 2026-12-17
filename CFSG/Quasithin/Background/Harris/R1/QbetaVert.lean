@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.SzR1Vert
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -20,7 +21,7 @@ theorem relIndex_conjSub (g : G) {A B : Subgroup G} :
 
 theorem inf_conjSub_S (h : Hyp P S Q W Z M) {g y : G} (hg : g ∈ P) (hyg : y ∈ conjSub g S)
     (hyS : y ∉ S) : S ⊓ conjSub g S = Q := by
-  have hQg : conjSub g Q = Q := conjSub_eq_of_mem_normalizer (h.qn hg)
+  have hQg : conjSub g Q = Q := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.qn hg)
   apply le_antisymm
   · intro x hx
     by_contra hxQ
@@ -37,7 +38,7 @@ theorem inf_conjSub_S (h : Hyp P S Q W Z M) {g y : G} (hg : g ∈ P) (hyg : y �
 
 theorem sup_conjSub_S (h : Hyp P S Q W Z M) {g y : G} (hg : g ∈ P) (hyg : y ∈ conjSub g S)
     (hyS : y ∉ S) : S ⊔ conjSub g S = P := by
-  rcases eq_or_eq_of_relIndex_prime Nat.prime_three h.s3 (H := S ⊔ conjSub g S)
+  rcases MNU.Norm.eq_or_eq_of_relIndex_prime Nat.prime_three h.s3 (H := S ⊔ conjSub g S)
       le_sup_left (sup_le h.sp (conjSub_le_of_mem h.sp hg)) with hh | hh
   · exact absurd (hh.le (Subgroup.mem_sup_right hyg)) hyS
   · exact hh
@@ -66,8 +67,8 @@ theorem Z_le_T {g : G} (hg : g ∈ P) : Z ≤ M ⊓ conjSub g M := by
 
 theorem Q_le_normalizer_T (_hMS : M ≤ S) {g : G} (hg : g ∈ P) :
     Q ≤ Subgroup.normalizer ((M ⊓ conjSub g M : Subgroup G) : Set G) := by
-  refine F7.le_normalizer_inf (h.qs.trans h.sm) ?_
-  calc Q = conjSub g Q := (conjSub_eq_of_mem_normalizer (h.qn hg)).symm
+  refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (h.qs.trans h.sm) ?_
+  calc Q = conjSub g Q := (SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.qn hg)).symm
     _ ≤ conjSub g S := conjSub_mono g h.qs
     _ ≤ Subgroup.normalizer (conjSub g M : Set G) := conjSub_le_normalizer h.sm
 
@@ -108,7 +109,7 @@ theorem P_le_normalizer_T (hMS : M ≤ S) {g y : G} (hg : g ∈ P) (hyg : y ∈ 
     rw [← (VertT.S_eq h)]
     exact sup_le ((VertT.Q_le_normalizer_T h) hMS hg) ((VertT.W_le_normalizer_T h) hg)
   have hgS : conjSub g S = Q ⊔ conjSub g W := by
-    rw [← (VertT.S_eq h), conjSub_sup, conjSub_eq_of_mem_normalizer (h.qn hg)]
+    rw [← (VertT.S_eq h), conjSub_sup, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.qn hg)]
   have hgSN : conjSub g S ≤ Subgroup.normalizer ((M ⊓ conjSub g M : Subgroup G) : Set G) := by
     rw [hgS]
     exact sup_le ((VertT.Q_le_normalizer_T h) hMS hg) ((VertT.conjSub_W_le_normalizer_T h) hg)

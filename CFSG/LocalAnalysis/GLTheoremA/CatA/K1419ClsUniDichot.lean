@@ -12,6 +12,10 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnUniComp
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Polynomial.Splits
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.RingTheory.AlgebraicIndependent.Basic
 
 public section
 
@@ -19,57 +23,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.K1419
 
 open CFSG.Open CFSG.Open.StatedAPI Matrix
 open CFSG.LieType.SemisimpleCentralizers.Held (heldGU heldSU)
-
-private lemma three_dvd_four_pow_sub_one (m : ℕ) : 3 ∣ 4 ^ m - 1 := by
-  have h4mod : (4 : ℕ) ≡ 1 [MOD 3] := by decide
-  have hpow : (4 : ℕ) ^ m ≡ 1 [MOD 3] := by simpa using h4mod.pow m
-  exact hpow.symm.dvd'
-
-private lemma three_dvd_sq_two_pow_sub_one (j : ℕ) : 3 ∣ (2 ^ j) ^ 2 - 1 := by
-  have h : (2 ^ j) ^ 2 = 4 ^ j := by
-    rw [show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_mul, ← pow_mul, Nat.mul_comm]
-  rw [h]
-  exact three_dvd_four_pow_sub_one j
-
-private lemma three_dvd_two_pow_mul_sub_one (j e : ℕ) : 3 ∣ (2 ^ j) ^ (2 * e) - 1 := by
-  have h : (2 ^ j) ^ (2 * e) = 4 ^ (j * e) := by
-    rw [show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_mul, ← pow_mul]
-    congr 1
-    ring
-  rw [h]
-  exact three_dvd_four_pow_sub_one (j * e)
-
-private lemma exists_cube_root_unity_of_three_dvd {L : Type} [Field L] [Finite L]
-    (h : 3 ∣ Nat.card L - 1) : ∃ w : L, w ^ 3 = 1 ∧ w ≠ 1 := by
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  have h3u : 3 ∣ Nat.card Lˣ := by rwa [Nat.card_units]
-  obtain ⟨ω, hω⟩ := exists_prime_orderOf_dvd_card' (G := Lˣ) 3 h3u
-  have hω3 : ω ^ 3 = 1 := by simpa [hω] using pow_orderOf_eq_one ω
-  have hωne : ω ≠ 1 := by
-    intro h1
-    rw [h1, orderOf_one] at hω
-    omega
-  exact ⟨(ω : L), by simpa using congrArg (fun u : Lˣ => (u : L)) hω3,
-    fun h1 => hωne (Units.ext h1)⟩
-
-private lemma dvd_X_pow_three_sub_C_of_aeval_mulVec_eq_zero {L : Type} [Field L] {n : ℕ}
-    (A : Matrix (Fin n) (Fin n) L) {P : Polynomial L} (hirr : Irreducible P) {x : Fin n → L}
-    (hx : x ≠ 0) {c : L} (hP : Polynomial.aeval A P *ᵥ x = 0)
-    (hA3 : A ^ 3 = c • (1 : Matrix (Fin n) (Fin n) L)) :
-    P ∣ Polynomial.X ^ 3 - Polynomial.C c := by
-  have hCc : Polynomial.aeval A (Polynomial.X ^ 3 - Polynomial.C c) = 0 := by
-    rw [Polynomial.aeval_sub, Polynomial.aeval_X_pow, Polynomial.aeval_C, hA3,
-      Algebra.algebraMap_eq_smul_one, sub_self]
-  by_contra hndvd
-  have hcop : IsCoprime P (Polynomial.X ^ 3 - Polynomial.C c) :=
-    hirr.coprime_iff_not_dvd.mpr hndvd
-  obtain ⟨u, v, huv⟩ := hcop
-  have key : Polynomial.aeval A (u * P + v * (Polynomial.X ^ 3 - Polynomial.C c)) *ᵥ x = 0 := by
-    rw [Polynomial.aeval_add, Polynomial.aeval_mul, Polynomial.aeval_mul, Matrix.add_mulVec,
-      ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hP, hCc]
-    simp
-  rw [huv, Polynomial.aeval_one, Matrix.one_mulVec] at key
-  exact hx key
 
 private lemma natDegree_eq_one_of_irreducible_of_root_mem_range {L : Type} [Field L]
     {P : Polynomial L} (hirr : Irreducible P)
@@ -131,39 +84,13 @@ private lemma exists_eigenvalue_of_natDegree_eq_one {L : Type} [Field L] {n : �
     field_simp
   exact (smul_right_inj hu0).mp (h1.trans h2.symm)
 
-private lemma pow_three_eq_of_eigenvalue {L : Type} [Field L] {n : ℕ}
-    {A : Matrix (Fin n) (Fin n) L} {c p : L}
-    (hA3 : A ^ 3 = c • (1 : Matrix (Fin n) (Fin n) L)) {x : Fin n → L} (hx : x ≠ 0)
-    (hpx : A *ᵥ x = p • x) : p ^ 3 = c := by
-  have hk : ∀ k : ℕ, A ^ k *ᵥ x = p ^ k • x := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [pow_succ, ← Matrix.mulVec_mulVec, hpx, Matrix.mulVec_smul, ih, smul_smul, pow_succ']
-  have h : A ^ 3 *ᵥ x = c • x := by rw [hA3, Matrix.smul_mulVec, Matrix.one_mulVec]
-  have h2 : (p ^ 3 - c) • x = 0 := by
-    rw [sub_smul, ← hk 3, h, sub_self]
-  exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hx)
-
-private lemma splits_X_pow_three_sub_C {L : Type} [Field L] {c p ω : L}
-    (hω3 : ω ^ 3 = 1) (hωne : ω ≠ 1) (hp3 : p ^ 3 = c) :
-    (Polynomial.X ^ 3 - Polynomial.C c : Polynomial L).Splits := by
-  have hζ : IsPrimitiveRoot ω 3 := by
-    rw [IsPrimitiveRoot.iff_orderOf]
-    have h : orderOf ω ∣ 3 := orderOf_dvd_iff_pow_eq_one.mpr hω3
-    rcases Nat.prime_three.eq_one_or_self_of_dvd (orderOf ω) h with h1 | h3
-    · exact absurd (orderOf_eq_one_iff.mp h1) hωne
-    · exact h3
-  exact X_pow_sub_C_splits_of_isPrimitiveRoot hζ hp3
-
 private lemma scalar_unitary_eq {L : Type} [Field L] {n : ℕ} {τ : L ≃+* L}
     (hτ : ∀ x, τ (τ x) = x) (hn : 1 ≤ n) (c : Lˣ)
     (h : Matrix.GeneralLinearGroup.scalar (Fin n) c ∈ heldGU n L τ hτ) : τ (c : L) * c = 1 := by
   have hzu := CFSG.LieType.SemisimpleCentralizers.Held.mem_heldGU.mp h
   have hval : ((Matrix.GeneralLinearGroup.scalar (Fin n) c : GL (Fin n) L) :
       Matrix (Fin n) (Fin n) L) = (c : L) • (1 : Matrix (Fin n) (Fin n) L) :=
-    CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.val_scalar_gl c
+    val_scalar_gl c
   rw [hval] at hzu
   have hmap : ((c : L) • (1 : Matrix (Fin n) (Fin n) L)).map τ =
       τ (c : L) • (1 : Matrix (Fin n) (Fin n) L) := by
@@ -209,7 +136,7 @@ private lemma three_dvd_Q_add_one_of_scalar_central {L : Type} [Field L] [Finite
     have h : (Matrix.GeneralLinearGroup.scalar (Fin n) c) ^ 3 = 1 := by rw [← hzc]; exact hz3
     have h4 := congrArg (fun x : GL (Fin n) L => (x : Matrix (Fin n) (Fin n) L)) h
     rw [Units.val_pow_eq_pow_val, Units.val_one,
-      CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.val_scalar_gl,
+      val_scalar_gl,
       ← Algebra.algebraMap_eq_smul_one, ← map_pow, Algebra.algebraMap_eq_smul_one] at h4
     have := congrFun (congrFun h4 ⟨0, hn⟩) ⟨0, hn⟩
     simpa using this
@@ -291,8 +218,8 @@ theorem k1419ClsUniDichot {L : Type} [Field L] [Finite L] {n Q : ℕ} {τ : L �
     k1419ClsUniBlock hτ hτQ hL A hA hord M hMgu
   have h3L : 3 ∣ Nat.card L - 1 := by
     rw [hL, hQj]
-    exact three_dvd_sq_two_pow_sub_one j
-  have hω : ∃ w : L, w ^ 3 = 1 ∧ w ≠ 1 := exists_cube_root_unity_of_three_dvd h3L
+    exact three_dvd_sq_sub_one j
+  have hω : ∃ w : L, w ^ 3 = 1 ∧ w ≠ 1 := rcfa_cube_root h3L
   rcases htype with ⟨a, dd, E, hEfld, hEfin, τ', hτ', P, ha2, hτ'Q, hEcard, ⟨eM⟩, hirrP,
       hPdeg, hPkill⟩ | ⟨b, e, E, hEfld, hEfin, X, Y, P, P', hb2, hEcard, ⟨eM⟩, hWXY,
       hXne, hYne, hXi, hYi, hirrP, hPdeg, hirrP', hPkill, hP'kill⟩
@@ -317,7 +244,7 @@ theorem k1419ClsUniDichot {L : Type} [Field L] [Finite L] {n Q : ℕ} {τ : L �
         obtain ⟨c₀, hc₀⟩ := hzS
         have hzc : (z : Matrix (Fin n) (Fin n) L) = c₀.1 • 1 := by
           rw [← hc₀]
-          exact CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.val_scalar_gl c₀
+          exact val_scalar_gl c₀
         have hzGU : z ∈ heldGU n L τ hτ := (Subgroup.mem_inf.mp (hM.1 hzM).2).1
         by_cases hU : U = ⊥
         · have hWtop : W = ⊤ := by
@@ -378,7 +305,7 @@ theorem k1419ClsUniDichot {L : Type} [Field L] [Finite L] {n Q : ℕ} {τ : L �
         let : Finite E := hEfin
         have h3E : 3 ∣ Nat.card E - 1 := by
           rw [hEcard, hQj]
-          exact three_dvd_two_pow_mul_sub_one j e
+          exact Quasithin.Vol2.Ch11.SecE.C10KH.three_dvd_pow_even_sub_one j e
         obtain ⟨z₀, hz₀SL, hz₀ne, hz₀3, hz₀cen⟩ := k1419ClsUniCentreSL hb2 hb3 h3E
         obtain ⟨z, hzM, hz1, hz3, hzcen⟩ :=
           exists_central_order_three_of_equiv (K := L) (E := E) eM hz₀SL hz₀ne hz₀3 hz₀cen
@@ -388,7 +315,7 @@ theorem k1419ClsUniDichot {L : Type} [Field L] [Finite L] {n Q : ℕ} {τ : L �
         obtain ⟨c₀, hc₀⟩ := hzS
         have hzc : (z : Matrix (Fin n) (Fin n) L) = c₀.1 • 1 := by
           rw [← hc₀]
-          exact CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.val_scalar_gl c₀
+          exact val_scalar_gl c₀
         have hzGU : z ∈ heldGU n L τ hτ := (Subgroup.mem_inf.mp (hM.1 hzM).2).1
         by_cases hU : U = ⊥
         · have hWtop : W = ⊤ := by

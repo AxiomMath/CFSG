@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.FiveTenSylow
 public import CFSG.LocalAnalysis.WeakClosure81.FiveTenLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -13,7 +14,7 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem conjSub_kerMOf_of_mem {M H : Subgroup G} {m : G} (hm : m ∈ H) :
     A1b.conjSub m (kerMOf M H) = kerMOf M H :=
-  B6.conjSub_eq_self (E1.mem_normalizer_of_conj_mem fun _ hx => conj_mem_kerMOf hm hx)
+  B6.conjSub_eq_self (mem_normalizer_of_forall fun _ hx => conj_mem_kerMOf hm hx)
 
 omit [Finite G] in
 theorem kerMOf_conjSub_of_mem {M H : Subgroup G} {m : G} (hm : m ∈ M) :

@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.A1bTransvection
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7IsoBase
 public import CFSG.Quasithin.Vol2.Ch10SecBSetup
 public import CFSG.Quasithin.Vol2.Ch10StatementsB
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -68,11 +70,6 @@ theorem le_pCoreOf_of_normal_of_ne {L N : Subgroup G} (hNL : N ≤ L)
       (G := ↥L ⧸ N.subgroupOf L)).ne h3
 
 omit [Finite G] in
-theorem mem_autOn_iff {H V : Subgroup G} {g : MulAut ↥V} :
-    g ∈ autOn H V ↔ ∃ x : ↥(Subgroup.normalizer (V : Set G)), (x : G) ∈ H ∧ conjAct V x = g := by
-  simp only [autOn, Subgroup.mem_map, Subgroup.mem_subgroupOf]
-
-omit [Finite G] in
 theorem conj_mem_centralizer_iff {X : Subgroup G} {s u : G}
     (hs : s ∈ Subgroup.normalizer (X : Set G)) :
     s * u * s⁻¹ ∈ Subgroup.centralizer (X : Set G) ↔ u ∈ Subgroup.centralizer (X : Set G) := by
@@ -93,7 +90,7 @@ theorem conj_mem_centralizer_iff {X : Subgroup G} {s u : G}
 omit [Finite G] in
 theorem isSimpleGroup_of_LBarL32 {L : Subgroup G} (h : LBarL32 L) :
     IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := by
-  have := CFSG.QuasithinUnique.Vol2Native.A312L.Seven.slThree_isSimple
+  have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   exact (Classical.choice h).isSimpleGroup
 
 theorem inner_of_case3 {T L I : Subgroup G} (h : Hyp10 G T L I) (h3 : Case10_1_1Three T L I)
@@ -105,10 +102,10 @@ theorem inner_of_case3 {T L I : Subgroup G} (h : Hyp10 G T L I) (h3 : Case10_1_1
   have hL0N : ∀ y ∈ fsuL0 T L ⊔ T, y ∈ Subgroup.normalizer (fsuL0 T L : Set G) :=
     fun y hy => (sup_le Subgroup.le_normalizer (le_fsuM T L)) hy
   have hT1U : T1 T L ≤ Subgroup.normalizer ((fsuUL T L I) : Set G) :=
-    SecA.le_normalizer_commutator (inf_le_left.trans (SecA.le_normalizer_fsuVM T L I))
+    A5.le_normalizer_commutator (inf_le_left.trans (SecA.le_normalizer_fsuVM T L I))
       inf_le_right
   have hLU : L ≤ Subgroup.normalizer ((fsuUL T L I) : Set G) :=
-    SecA.le_normalizer_commutator ((SecA.le_fsuL0 T L).trans
+    A5.le_normalizer_commutator ((SecA.le_fsuL0 T L).trans
       (SecA.fsuL0_le_normalizer_fsuVM T L I)) Subgroup.le_normalizer
   have hsU : s ∈ Subgroup.normalizer ((fsuUL T L I) : Set G) := hT1U hs
   have hsL : s ∈ Subgroup.normalizer (L : Set G) := hs.2
@@ -117,19 +114,19 @@ theorem inner_of_case3 {T L I : Subgroup G} (h : Hyp10 G T L I) (h3 : Case10_1_1
   obtain ⟨D⟩ := BinaryNaturalSL.toL3Coord hnat
   let c : MulAut ↥(fsuUL T L I) := conjAct (fsuUL T L I) ⟨s, hsU⟩
   have hc : ∀ u : ↥(fsuUL T L I), ((c u : ↥(fsuUL T L I)) : G) = s * u * s⁻¹ := fun u =>
-    A1b.conjAct_coe (fsuUL T L I) ⟨s, hsU⟩ u
+    AutOn.coe_conjAct_apply (fsuUL T L I) ⟨s, hsU⟩ u
   have hcZ : ∀ u ∈ (⊤ : Subgroup ↥(fsuUL T L I)), (c u ∈ cV1 T L I ↔ u ∈ cV1 T L I) := by
     intro u _
     simp only [cV1, Subgroup.mem_subgroupOf, hc]
     exact conj_mem_centralizer_iff hsL0
   have hcΛ : ∀ g ∈ autOn L (fsuUL T L I), c * g * c⁻¹ ∈ autOn L (fsuUL T L I) := by
     intro g hg
-    obtain ⟨x, hxL, rfl⟩ := mem_autOn_iff.mp hg
-    refine mem_autOn_iff.mpr ⟨⟨s, hsU⟩ * x * ⟨s, hsU⟩⁻¹, ?_, by simp [c, map_mul, map_inv]⟩
+    obtain ⟨x, hxL, rfl⟩ := SecA.mem_autOn_iff'.mp hg
+    refine SecA.mem_autOn_iff'.mpr ⟨⟨s, hsU⟩ * x * ⟨s, hsU⟩⁻¹, ?_, by simp [c, map_mul, map_inv]⟩
     have := (Subgroup.mem_normalizer_iff.mp hsL x).mp hxL
     simpa using this
   obtain ⟨A, hA⟩ := exists_conj_rho D (fun u _ => Subgroup.mem_top _) hcZ hcΛ
-  obtain ⟨x₀, hx₀L, hx₀⟩ := mem_autOn_iff.mp (D.rho_mem A)
+  obtain ⟨x₀, hx₀L, hx₀⟩ := SecA.mem_autOn_iff'.mp (D.rho_mem A)
   have hUV : (fsuUL T L I) ≤ fsuVM T L I := Subgroup.le_normalizer_iff_commutator_le_left.mp
     ((SecA.le_fsuL0 T L).trans (SecA.fsuL0_le_normalizer_fsuVM T L I))
   refine ⟨x₀, hx₀L, ?_, ?_⟩
@@ -145,7 +142,7 @@ theorem inner_of_case3 {T L I : Subgroup G} (h : Hyp10 G T L I) (h3 : Case10_1_1
       Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hy, hCU y (hLU hy)⟩
     have hne : L ⊓ Subgroup.centralizer ((fsuUL T L I) : Set G) ≠ L := by
       intro heq
-      obtain ⟨y, hyL, hy⟩ := mem_autOn_iff.mp (D.rho_mem tr12)
+      obtain ⟨y, hyL, hy⟩ := SecA.mem_autOn_iff'.mp (D.rho_mem tr12)
       have hyC : (y : G) ∈ L ⊓ Subgroup.centralizer ((fsuUL T L I) : Set G) := heq.symm ▸ hyL
       have hy1 : conjAct (fsuUL T L I) y = 1 := A1b.conjAct_eq_one_iff.mpr hyC.2
       have h1 : D.rho tr12 = D.rho 1 := by rw [← hy, hy1, map_one]
@@ -157,7 +154,7 @@ theorem inner_of_case3 {T L I : Subgroup G} (h : Hyp10 G T L I) (h3 : Case10_1_1
     refine ⟨L.mul_mem (by simpa using (Subgroup.mem_normalizer_iff.mp hsL x).mp hx)
       (L.inv_mem (L.mul_mem (L.mul_mem hx₀L hx) (L.inv_mem hx₀L))), ?_⟩
     let xN : ↥(Subgroup.normalizer ((fsuUL T L I) : Set G)) := ⟨x, hLU hx⟩
-    obtain ⟨γ, hγ⟩ := D.exists_rho (mem_autOn_iff.mpr ⟨xN, hx, rfl⟩)
+    obtain ⟨γ, hγ⟩ := D.exists_rho (SecA.mem_autOn_iff'.mpr ⟨xN, hx, rfl⟩)
     have key := hA γ
     rw [hγ, ← hx₀] at key
     have h2 : conjAct (fsuUL T L I) ((⟨s, hsU⟩ * xN * ⟨s, hsU⟩⁻¹) * (x₀ * xN * x₀⁻¹)⁻¹) = 1 := by
@@ -173,7 +170,7 @@ theorem inner_of_case3 {T L I : Subgroup G} (h : Hyp10 G T L I) (h3 : Case10_1_1
       intro u _
       have hx₀L0 : (x₀ : G) ∈ Subgroup.normalizer (fsuL0 T L : Set G) :=
         hL0N _ (Subgroup.mem_sup_left (SecA.le_fsuL0 T L hx₀L))
-      simp only [cV1, Subgroup.mem_subgroupOf, c', A1b.conjAct_coe]
+      simp only [cV1, Subgroup.mem_subgroupOf, c', AutOn.coe_conjAct_apply]
       exact conj_mem_centralizer_iff (Subgroup.mul_mem _ (inv_mem hx₀L0) hsL0)
     have hc'Λ : ∀ g ∈ autOn L (fsuUL T L I), c' * g = g * c' := by
       intro g hg
@@ -188,7 +185,7 @@ theorem inner_of_case3 {T L I : Subgroup G} (h : Hyp10 G T L I) (h3 : Case10_1_1
     intro u hu
     have h1 := htriv ⟨u, hu⟩ (Subgroup.mem_top _)
     simp only [cV1, Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv, c',
-      A1b.conjAct_coe] at h1
+      AutOn.coe_conjAct_apply] at h1
     have hx₀L0 : (x₀ : G) ∈ Subgroup.normalizer (fsuL0 T L : Set G) :=
       hL0N _ (Subgroup.mem_sup_left (SecA.le_fsuL0 T L hx₀L))
     have hx₀V : (x₀ : G) ∈ Subgroup.normalizer (fsuVM T L I : Set G) :=

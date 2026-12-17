@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.Generic.Front.Defs
 public import CFSG.GH74.Generic.OuterRank
 public import CFSG.GH74.Generic.OuterInvolution
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,32 +16,6 @@ open CFSG CFSG.GH74 CFSG.GH74.L5U5 Subgroup
 theorem normIn_of_normal {Y : Type*} [Group Y] {H₁ Q : Subgroup Y} (hQ : Q ≤ H₁)
     (h : (Q.subgroupOf H₁).Normal) : ∀ k ∈ H₁, ∀ q ∈ Q, k * q * k⁻¹ ∈ Q :=
   fun a ha q hq => (normal_subgroupOf_iff hQ).1 h q a hq ha
-
-theorem normal_of_normIn {Y : Type*} [Group Y] {H₁ Q : Subgroup Y} (hQ : Q ≤ H₁)
-    (h : ∀ k ∈ H₁, ∀ q ∈ Q, k * q * k⁻¹ ∈ Q) : (Q.subgroupOf H₁).Normal :=
-  (normal_subgroupOf_iff hQ).2 fun q a hq ha => h a ha q hq
-
-theorem exists_pow_odd_order {Y Z : Type*} [Group Y] [Group Z] [Finite Y] (π : Y →* Z) (q : Y)
-    (hz : Odd (orderOf (π q))) : ∃ k : ℕ, Odd (orderOf (q ^ k)) ∧ π (q ^ k) = π q := by
-  have hq0 : orderOf q ≠ 0 := (orderOf_pos q).ne'
-  obtain ⟨a, m, hm, ho⟩ := Nat.exists_eq_two_pow_mul_odd hq0
-  set r := orderOf (π q) with hr
-  have hcop : Nat.Coprime (2 ^ a) r :=
-    Nat.Coprime.pow_left _ (Nat.coprime_two_left.2 hz)
-  obtain ⟨k, hk1, hk2⟩ := Nat.chineseRemainder hcop 0 1
-  refine ⟨k, ?_, ?_⟩
-  · have h2a : 2 ^ a ∣ k := (Nat.modEq_zero_iff_dvd).1 hk1
-    obtain ⟨t, ht⟩ := h2a
-    have hkm : k * m = orderOf q * t := by rw [ht, ho]; ring
-    have hdvd : orderOf (q ^ k) ∣ m := by
-      apply orderOf_dvd_of_pow_eq_one
-      rw [← pow_mul, hkm, pow_mul, pow_orderOf_eq_one, one_pow]
-    exact Odd.of_dvd_nat hm hdvd
-  · rw [map_pow]
-    calc π q ^ k = π q ^ (k % r) := (pow_mod_orderOf _ _).symm
-      _ = π q ^ (1 % r) := by rw [hk2]
-      _ = π q ^ 1 := pow_mod_orderOf _ _
-      _ = π q := pow_one _
 
 theorem exists_hull {Y Z : Type*} [Group Y] [Group Z] [Finite Y] (π : Y →* Z)
     (hodd : ∀ n : Y, π n = 1 → Odd (orderOf n)) (H₁ : Subgroup Y)
@@ -210,7 +187,7 @@ theorem proj_cent [Finite G] (x : G) {u : ↥(centralizer ({x} : Set G))} (hu2 :
     ∃ g : ↥(centralizer ({x} : Set G)), g * u = u * g ∧ proj x g = z := by
   classical
   have hfact : Fact (IsPGroup 2 ↥(zpowers u)) :=
-    ⟨isPGroup_zpowers_of_pow_two_pow_eq_one (n := 1) (by simpa [pow_two] using hu2)⟩
+    ⟨GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by simpa [pow_two] using hu2)⟩
   have hOn : (pPrimeCore 2 ↥(centralizer ({x} : Set G))).Normal := pPrimeCore_normal
   have hOcop : Nat.Coprime 2 (Nat.card (pPrimeCore 2 ↥(centralizer ({x} : Set G)))) :=
     pPrimeCore_coprime_card
@@ -302,3 +279,26 @@ theorem transfer_bar [Finite G] (x : G) (U : ↥(centralizer ({x} : Set G))) (hU
 end Proj
 
 end CFSG.GH74.Generic
+
+end
+
+namespace CFSG.GH74.Generic.BProg.B3.Thm9S45Fusion
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.Generic
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {x : G}
+
+public theorem eq_one_of_proj_one_sq {g : G} (hg : g ∈ centralizer ({x} : Set G))
+    (h1 : proj x ⟨g, hg⟩ = 1) (hsq : g * g = 1) : g = 1 := by
+  have hodd := proj_odd x ⟨g, hg⟩ h1
+  have h2 : orderOf (⟨g, hg⟩ : ↥(centralizer ({x} : Set G))) ∣ 2 :=
+    orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact Subtype.ext hsq)
+  have h3 : orderOf (⟨g, hg⟩ : ↥(centralizer ({x} : Set G))) = 1 := by
+    rcases (Nat.dvd_prime Nat.prime_two).1 h2 with h | h
+    · exact h
+    · exact absurd (h ▸ hodd) (by decide)
+  exact congrArg Subtype.val (orderOf_eq_one_iff.1 h3)
+
+end CFSG.GH74.Generic.BProg.B3.Thm9S45Fusion

@@ -37,3 +37,9 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim
 end CFSG.KS.SporSch
 
 end
+
+namespace CFSG.KS.SporSch.ClP
+
+public theorem failC_eq : failC = 1099511627776 := rfl
+
+end CFSG.KS.SporSch.ClP

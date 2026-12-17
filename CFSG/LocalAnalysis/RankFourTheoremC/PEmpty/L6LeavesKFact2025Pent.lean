@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFact2025Step
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -50,7 +52,7 @@ theorem Min32.facts {R : Subgroup (Module.End k V)ˣ} {u : (Module.End k V)ˣ}
       calc x * y = x * y * x⁻¹ * y⁻¹ * (y * x) := by group
         _ = -(y * x) := by rw [this, neg_one_mul]
   · intro x hx
-    have hxs : (⟨x, hx⟩ : R) ^ 2 ∈ frattini R := sq_mem_frattini_two' h.isExtra.1 ⟨x, hx⟩
+    have hxs : (⟨x, hx⟩ : R) ^ 2 ∈ frattini R := GLTheoremA.S2019.Three.sq_mem_frattini h.isExtra.1 ⟨x, hx⟩
     rw [h.isExtra.2.2.1, hz] at hxs
     rcases hzmem _ hxs with h1 | h1
     · left
@@ -176,9 +178,6 @@ theorem conjT_add_five {u : G} (hu5 : u ^ 5 = 1) (s : G) (n : ℕ) :
     conjT u s (n + 5) = conjT u s n := by
   simp [conjT, pow_add, hu5]
 
-omit [HasDistribNeg G] in
-theorem conj_mul (u x y : G) : u * (x * y) * u⁻¹ = (u * x * u⁻¹) * (u * y * u⁻¹) := by group
-
 theorem conj_neg (u x : G) : u * (-x) * u⁻¹ = -(u * x * u⁻¹) := by
   rw [mul_neg, neg_mul]
 
@@ -263,14 +262,14 @@ theorem cm_add {n m : ℕ} (hc : conjT u s n * conjT u s m = conjT u s m * conjT
   induction j with
   | zero => simpa using hc
   | succ j ih =>
-    rw [← add_assoc, ← add_assoc, conjT_succ, conjT_succ, ← conj_mul, ← conj_mul, ih]
+    rw [← add_assoc, ← add_assoc, conjT_succ, conjT_succ, ← aux_conj_mul, ← aux_conj_mul, ih]
 
 theorem an_add {n m : ℕ} (hc : conjT u s n * conjT u s m = -(conjT u s m * conjT u s n)) (j : ℕ) :
     conjT u s (n + j) * conjT u s (m + j) = -(conjT u s (m + j) * conjT u s (n + j)) := by
   induction j with
   | zero => simpa using hc
   | succ j ih =>
-    rw [← add_assoc, ← add_assoc, conjT_succ, conjT_succ, ← conj_mul, ← conj_mul, ih, conj_neg]
+    rw [← add_assoc, ← add_assoc, conjT_succ, conjT_succ, ← aux_conj_mul, ← aux_conj_mul, ih, conj_neg]
 
 omit [HasDistribNeg G] in
 theorem cm_iff_succ (hu5 : u ^ 5 = 1) (n m : ℕ) :
@@ -373,7 +372,7 @@ theorem gen_closure (h : Min32 R u) (hu5 : u ^ 5 = 1) (hs : s ∈ R) (hs1 : s �
         refine Set.mem_insert_of_mem _ ⟨(i + 1 : Fin 5), ?_⟩
         simp [Fin.val_add]
     | one => simp
-    | mul x y _ _ hx hy => rw [conj_mul]; exact T.mul_mem hx hy
+    | mul x y _ _ hx hy => rw [aux_conj_mul]; exact T.mul_mem hx hy
     | inv x _ hx =>
       have : u * x⁻¹ * u⁻¹ = (u * x * u⁻¹)⁻¹ := by group
       rw [this]; exact T.inv_mem hx
@@ -458,7 +457,7 @@ theorem e_eq_one_or (h : Min32 R u) (hu5 : u ^ 5 = 1) (hs : s ∈ R)
       u⁻¹ = conjT u s 0 * (conjT u s 1 * (conjT u s 2 * (conjT u s 3 * conjT u s 4))) := by
     have h1 : u * (conjT u s 0 * (conjT u s 1 * (conjT u s 2 * (conjT u s 3 * conjT u s 4)))) *
         u⁻¹ = conjT u s 1 * (conjT u s 2 * (conjT u s 3 * (conjT u s 4 * conjT u s 0))) := by
-      rw [conj_mul, conj_mul, conj_mul, conj_mul, ha0, ha1, ha2, ha3, ha4, h5]
+      rw [aux_conj_mul, aux_conj_mul, aux_conj_mul, aux_conj_mul, ha0, ha1, ha2, ha3, ha4, h5]
     have hl : ∀ a ∈ [conjT u s 1, conjT u s 2, conjT u s 3, conjT u s 4],
         a * conjT u s 0 = conjT u s 0 * a ∨ a * conjT u s 0 = -(conjT u s 0 * a) := by
       intro a ha

@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotHR8Kind
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotWeakCT
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -29,7 +31,7 @@ theorem exists_omegaRowAt_pairTorus_four (hset : SeitzSetting G L) {f : ℕ} {K 
     (htC : t ∈ centralizer (L : Set G)) (ht : orderOf t = 2) :
     ∃ r : OmegaRow,
       OmegaRowAt t (modelToG e (pairTorus (K := K) k)) (modelToG e (pairPerp (K := K) k)) r := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   obtain ⟨-, htX, -⟩ := neighbour_data_pairTorus_four hKc hq k e htC rfl rfl
   obtain ⟨hcomp, -, -⟩ :=
@@ -138,7 +140,7 @@ theorem not_normal_neighbour_pairTorus_four_of_inputs (hlevi : PlusFourLeviInput
         (centralizer (modelToG e (pairTorus (K := K) k) : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (modelToG e (pairTorus (K := K) k) :
           Set G))))).Normal := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hq : 4 ≤ Nat.card K := (LinearPilot.four_le_card_iff_two_le hKc).2 hf
   by_cases habel : ∀ S : Sylow 2 G, (S : Subgroup G) ≤ centralizer ({t} : Set G) →
       ∀ y ∈ (S : Subgroup G), ∀ z ∈ (S : Subgroup G), y * z * y⁻¹ * z⁻¹ ∈ L

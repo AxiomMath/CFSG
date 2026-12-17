@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiDiag
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -13,27 +15,10 @@ open Matrix
 
 variable {K : Type} [Field K]
 
-theorem mul_self_eq_trace_smul_sub (M : Matrix (Fin 2) (Fin 2) K) :
-    M * M = M.trace • M - M.det • (1 : Matrix (Fin 2) (Fin 2) K) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two, Matrix.det_fin_two] <;> ring
-
 theorem det_sub_one_fin_two (M : Matrix (Fin 2) (Fin 2) K) :
     (M - 1).det = M.det - M.trace + 1 := by
   simp [Matrix.det_fin_two, Matrix.trace_fin_two]
   ring
-
-theorem one_add_pow_of_sq_eq_zero {N : Matrix (Fin 2) (Fin 2) K} (hN : N * N = 0) (k : ℕ) :
-    (1 + N) ^ k = 1 + (k : K) • N := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, ih, add_mul, one_mul, mul_add, mul_one, Matrix.smul_mul, hN, smul_zero,
-      add_zero]
-    push_cast
-    rw [add_smul, one_smul]
-    abel
 
 theorem eq_one_of_det_sub_one_eq_zero {M : Matrix (Fin 2) (Fin 2) K} (hdet : M.det = 1)
     {n : ℕ} (hn : (n : K) ≠ 0) (hMn : M ^ n = 1) (h0 : (M - 1).det = 0) : M = 1 := by
@@ -41,7 +26,7 @@ theorem eq_one_of_det_sub_one_eq_zero {M : Matrix (Fin 2) (Fin 2) K} (hdet : M.d
   have ht : M.trace = 2 := by linear_combination -h0
   set N := M - 1 with hNdef
   have hN : N * N = 0 := by
-    have hCH := mul_self_eq_trace_smul_sub M
+    have hCH := fin_two_mul_self M
     rw [ht, hdet] at hCH
     rw [hNdef, sub_mul, mul_sub, mul_sub, hCH, Matrix.mul_one, Matrix.one_mul, Matrix.one_mul]
     rw [two_smul, one_smul]
@@ -210,8 +195,8 @@ theorem commute_diagE_of_conj_eq {B : GL (Fin 2) K} (hBdet : GeneralLinearGroup.
     set V := B ^ i with hV
     have hVBm : (V : Matrix (Fin 2) (Fin 2) K) * Bm = (Bj : Matrix (Fin 2) (Fin 2) K) := by
       rw [hV, hBjdef, pow_succ, Units.val_mul]
-    have hCHB := mul_self_eq_trace_smul_sub Bm
-    have hCHBj := mul_self_eq_trace_smul_sub (Bj : Matrix (Fin 2) (Fin 2) K)
+    have hCHB := fin_two_mul_self Bm
+    have hCHBj := fin_two_mul_self (Bj : Matrix (Fin 2) (Fin 2) K)
     rw [hBmdet, one_smul] at hCHB
     rw [matDet_eq_one hBjdet, one_smul, htr] at hCHBj
     have hUV : (U : Matrix (Fin 2) (Fin 2) K) * (V : Matrix (Fin 2) (Fin 2) K) =

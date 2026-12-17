@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Local.P27.L4Glue
 public import CFSG.GH74.GLS.Stage2.Local.P27.P3TransferCos
 public import CFSG.GH74.GLS.Stage2.Local.P27.Psp4Compl
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -435,7 +436,7 @@ theorem ps4_out {z t u x : G} {S US : Subgroup G} {a q : ℕ} {Z X : Set G}
     intro y hyM hyD
     have hyDD : y ∈ T₁ ⊔ US := hMDD y hyM (Subgroup.mem_sup_left hyD)
     have hc₁ : ∀ a ∈ T₁, ∀ b ∈ US, a * b = b * a := fun a ha b hb => hcomm a (hT₁le ha) b hb
-    obtain ⟨c, hc, b, hb, hcb⟩ := (mem_sup_of_comm hc₁).1 hyDD
+    obtain ⟨c, hc, b, hb, hcb⟩ := (mem_sup_iff_of_comm hc₁).1 hyDD
     have hb1 : b ∈ D₁ ⊓ US := by
       refine ⟨?_, hb⟩
       have : b = c⁻¹ * y := by rw [← hcb]; group
@@ -563,7 +564,7 @@ theorem ps4_out {z t u x : G} {S US : Subgroup G} {a q : ℕ} {Z X : Set G}
       exact (cj_mono (c := g⁻¹) hC.le).trans hcjinv.le
     · rw [hT₁s]
       obtain ⟨m, hm⟩ := hC.dih
-      exact ⟨m, isDihedralOrder_of_mulEquiv (cjEquiv g⁻¹ T₁s') hm⟩
+      exact ⟨m, Stage1.Thm3.Sec7.dihOrder_transport (cjEquiv g⁻¹ T₁s') hm⟩
     · rw [hD₁, hT₁s]
       exact cj_mono hC.D₁_le
     · rw [hT₁s, hUS, ← cj_inf, hC.inf, cj_bot]

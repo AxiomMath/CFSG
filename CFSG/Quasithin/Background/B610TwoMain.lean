@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.GoldschmidtC137DE
 public import CFSG.Quasithin.H13.GoldschmidtC137BaumMain
 public import CFSG.Quasithin.Background.C124L2MP
 public import CFSG.Quasithin.Background.B610Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -90,7 +91,7 @@ theorem b610Two_holds : B610Two := by
       (g : G) ∈ Subgroup.centralizer (V : Set G) :=
     fun g hgX hg => D.act_faithful hred hT2 hXLT hXN g hgX hg
   have hVT : V ≤ T := A4.le_of_normal_of_isSylowTwoOf hMP.isSylow hVX
-    ((Subgroup.normal_subgroupOf_iff_le_normalizer hVX).mpr hXV) (B2F.isPGroup_of_isElemAbelian hV)
+    ((Subgroup.normal_subgroupOf_iff_le_normalizer hVX).mpr hXV) (G92.isPGroup_two_of_elem hV)
   have hpowL : ∀ x ∈ X, ∃ a : ℕ, x ^ 2 ^ a ∈ L := by
     intro x hx
     have hxLT : x ∈ ((L : Set G) * (T : Set G)) := by
@@ -99,7 +100,7 @@ theorem b610Two_holds : B610Two := by
     obtain ⟨l, hl, t, ht, rfl⟩ := hxLT
     obtain ⟨a, ha⟩ := hT2 ⟨t, ht⟩
     have hta : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-    obtain ⟨l', hl', he⟩ := pow_mul_eq hl (hTL ht) (2 ^ a)
+    obtain ⟨l', hl', he⟩ := exists_pow_eq_mul hl (hTL ht) (2 ^ a)
     rw [hta, mul_one] at he
     exact ⟨a, he ▸ hl'⟩
   have hLodd : L = Setup.oddOrderSubgroup X := by
@@ -190,7 +191,7 @@ theorem b610Two_holds : B610Two := by
       exact Subgroup.one_mem _
     intro x hx
     refine hPO ?_
-    rw [GC137.pCoreOf_subgroupOf_eq hLX]
+    rw [RankThree.PartTwo.Sec18.pCoreOf_subgroupOf189 hLX]
     exact hCL (Subgroup.mem_subgroupOf.mp hx)
   have hoffV : ∀ {B : Subgroup (MulAut (IntMod V hV))}, IsFFStarOffender (autI hV T) B →
       Nat.card (IntMod V hV) ≤ Nat.card B * Nat.card (fixV B) := by
@@ -262,14 +263,14 @@ theorem b610Two_holds : B610Two := by
   have hbT : baum T ≤ T := B2F.baum_le T
   have hA₀b : autI hV A₀ ≤ autI hV (baum T) :=
     autI_mono hV ((le_iSup₂_of_le A₀ hA₀max le_rfl : A₀ ≤ thompsonJ T).trans
-      (B2F.thompsonJ_le_baum T))
+      (C5.thompsonJ_le_baum' T))
   have hb2 : IsPGroup 2 (autI hV (baum T)) := hT2'.to_le (autI_mono hV hbT)
   have hbinf : autI hV (baum T) ⊓ autI hV L = autI hV A₀ := by
     refine (Subgroup.eq_of_le_of_card_ge (le_inf hA₀b hA₀L) ?_).symm
     rw [hA₀F]
     exact D.card_le_of_isPGroup hV hLV inf_le_right (hb2.to_le inf_le_left)
   have hSyl : IsSylowTwoOf (autI hV (baum T)) (autI hV L ⊔ autI hV (baum T)) := by
-    refine C124.L2.isSylowTwoOf_sup_of_normalizing
+    refine S151S4.sylow_sup_of_normalizes
       (C124.L2.autI_le_normalizer_of_le_normalizer hV (hbT.trans hTL)) hb2 ?_
     rw [hbinf]
     exact D.isSylowTwoOf_of_card hV hLV hA₀L hA₀2 hA₀F

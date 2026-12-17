@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KS.Model
 public import CFSG.RankThree.PartOne.KS.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,27 +11,6 @@ namespace CFSG.RankThree.PartOne
 
 open Subgroup CFSG CFSG.RankThree.LocalRank CFSG.RankThree.GroupTheory CFSG.Sporadic.SmallOddCore
 open scoped Pointwise commutatorElement
-
-theorem isQuasisimple_of_isSimpleGroup {D : Type*} [Group D] [IsSimpleGroup D]
-    (hnab : ∃ a b : D, a * b ≠ b * a) : IsQuasisimple D := by
-  have hc : center D = ⊥ := center_eq_bot_of_simple hnab
-  let e : D ⧸ center D ≃* D :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  have hcomm : commutator D = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator D) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      apply hab
-      have hmem : ⁅a, b⁆ ∈ commutator D := Subgroup.commutator_mem_commutator
-        (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_def, mul_inv_eq_one, mul_inv_eq_iff_eq_mul]
-        at hmem
-      exact hmem
-    · exact h
-  refine ⟨Group.isPerfect_def.mpr hcomm, ?_, ?_⟩
-  · exact @MulEquiv.isSimpleGroup _ _ _ _ ‹IsSimpleGroup D› e
-  · obtain ⟨a, b, hab⟩ := hnab
-    exact ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by simpa using h))⟩
 
 @[expose] def AlmostSimpleLocalCoresTrivial (p : ℕ) (A : Type) [Group A] : Prop :=
   ∀ (H : Type) [Group H] [Finite H] (K : Subgroup H) [K.Normal], Nonempty (K ≃* A) →
@@ -107,57 +88,15 @@ theorem line_core_bot_of_normal_component {M : Type*} [Group M] [Finite M] {p : 
   have := aschbacherCore_bot_of_normal_component hp hD' hc'
   rw [inSubgroup, this, Subgroup.map_bot]
 
-theorem map_conj_eq_self_of_mem {G : Type*} [Group G] {H : Subgroup G} {g : G} (hg : g ∈ H) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  ext z
-  rw [Subgroup.mem_map_equiv]
-  constructor
-  · intro hz
-    have := H.mul_mem (H.mul_mem hg hz) (H.inv_mem hg)
-    simpa [MulAut.conj_symm_apply, mul_assoc] using this
-  · intro hz
-    have := H.mul_mem (H.mul_mem (H.inv_mem hg) hz) hg
-    simpa [MulAut.conj_symm_apply, mul_assoc] using this
-
-theorem closure_le_centralizer_closure_of_forall_comm {G : Type*} [Group G] {S : Set G}
-    (h : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) :
-    Subgroup.closure S ≤ centralizer (Subgroup.closure S : Set G) := by
-  have h1 : Subgroup.closure S ≤ centralizer S :=
-    (Subgroup.closure_le _).2 fun a ha => Subgroup.mem_centralizer_iff.2 fun b hb => h b hb a ha
-  rw [Subgroup.closure_le]
-  intro a ha
-  rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  intro x hx
-  exact (Subgroup.mem_centralizer_iff.1 (h1 hx) a ha).symm
-
-theorem commutator_self_le {G : Type*} [Group G] (C : Subgroup G) : ⁅C, C⁆ ≤ C :=
-  Subgroup.commutator_le.mpr fun g hg h hh => by
-    rw [commutatorElement_def]
-    exact C.mul_mem (C.mul_mem (C.mul_mem hg hh) (C.inv_mem hg)) (C.inv_mem hh)
-
-theorem le_normalizer_commutator_self {G : Type*} [Group G] (C : Subgroup G) :
-    C ≤ normalizer ((⁅C, C⁆ : Subgroup G) : Set G) := by
-  intro c hc
-  rw [Subgroup.mem_normalizer_iff]
-  have hmap : (⁅C, C⁆ : Subgroup G).map (MulAut.conj c).toMonoidHom = ⁅C, C⁆ := by
-    rw [Subgroup.map_commutator, map_conj_eq_self_of_mem hc]
-  intro z
-  have h : c * z * c⁻¹ ∈ (⁅C, C⁆ : Subgroup G).map (MulAut.conj c).toMonoidHom ↔
-      z ∈ (⁅C, C⁆ : Subgroup G) := by
-    rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-    simp [mul_assoc]
-  rw [hmap] at h
-  exact h.symm
-
 theorem card_core_conj {M : Type*} [Group M] [Finite M] {p : ℕ} (hp : p.Prime)
     (B : Subgroup M) {g : M} (hg : g ∈ B) (y' : M) :
     Nat.card (inSubgroup (aschbacherSolvableCore p) (B ⊓ centralizer ({g * y' * g⁻¹} : Set M))) =
       Nat.card (inSubgroup (aschbacherSolvableCore p) (B ⊓ centralizer ({y'} : Set M))) := by
-  have hBconj : B.map (MulAut.conj g).toMonoidHom = B := map_conj_eq_self_of_mem hg
+  have hBconj : B.map (MulAut.conj g).toMonoidHom = B := map_conj_self_of_mem hg
   have hmap : (B ⊓ centralizer ({y'} : Set M)).map (MulAut.conj g).toMonoidHom =
       B ⊓ centralizer ({g * y' * g⁻¹} : Set M) := by
     rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, hBconj,
-      map_centralizer_singleton_mulEquiv (MulAut.conj g) y']
+      map_centralizer_singleton_eq (MulAut.conj g) y']
     simp [MulAut.conj_apply]
   have h1 := SteinbergBY.map_inSubgroup_aschbacherSolvableCore_mulEquiv hp (MulAut.conj g)
     (B ⊓ centralizer ({y'} : Set M))
@@ -219,8 +158,8 @@ theorem exists_conj_line {M : Type*} [Group M] [Finite M] {p : ℕ} (hp : p.Prim
   rw [hlines] at hmem
   obtain ⟨i, hi⟩ := hmem
   refine ⟨g, g.2, i, ?_⟩
-  rw [SteinbergBY.centralizer_singleton_eq_centralizer_zpowers,
-    SteinbergBY.centralizer_singleton_eq_centralizer_zpowers (xs i)]
+  rw [centralizer_singleton_eq_centralizer_zpowers,
+    centralizer_singleton_eq_centralizer_zpowers (xs i)]
   simp only at hi
   rw [hi]
 

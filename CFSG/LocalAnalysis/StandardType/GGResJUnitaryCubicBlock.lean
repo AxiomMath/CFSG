@@ -108,16 +108,6 @@ lemma frobFirst_isometry_B (hEdata : UnitaryFieldData 2 (3 * f) E)
     exact trace_frob _
   · rw [frobFirst_apply, ite_eq_right hi, frobFirst_apply, ite_eq_right hi]
 
-omit [Fintype K] in
-lemma bar_zeta_mul (hKdata : UnitaryFieldData 2 f K) (h3q : 3 ∣ 2 ^ f + 1)
-    {ζ : K} (hζ3 : ζ ^ 3 = 1) :
-    hKdata.bar ζ * ζ = 1 := by
-  have hbζ : hKdata.bar ζ = ζ ^ 2 :=
-    CFSG.LieType.SeitzGeneration.bar_eq_sq_of_cube hKdata h3q hζ3
-  rw [hbζ]
-  calc ζ ^ 2 * ζ = ζ ^ 3 := by ring
-    _ = 1 := hζ3
-
 omit [Fintype E] [FiniteDimensional K E] in
 lemma zetaLin_isometry_B (hKdata : UnitaryFieldData 2 f K)
     (hEdata : UnitaryFieldData 2 (3 * f) E)
@@ -137,7 +127,7 @@ lemma zetaLin_isometry_B (hKdata : UnitaryFieldData 2 f K)
   by_cases hi : i = 0
   · subst hi
     rw [zetaLin_apply, ite_eq_left rfl, zetaLin_apply, ite_eq_left rfl]
-    have hbζ : hKdata.bar ζ * ζ = 1 := bar_zeta_mul hKdata h3q hζ3
+    have hbζ : hKdata.bar ζ * ζ = 1 := TablePThreeKG.bar_mul_self_of_three_dvd hKdata h3q hζ3
     have hbE : hEdata.bar (algebraMap K E ζ) = algebraMap K E (hKdata.bar ζ) :=
       bar_on_K hKdata hEdata ζ
     congr 1
@@ -1325,7 +1315,7 @@ theorem GGResHyp.lineJDatum_red
     intro h
     exact (by norm_num : ¬ (3 : ℕ) ∣ 2) (Nat.prime_three.dvd_of_dvd_pow h)
   have hBsp : IsPGroup 3 B' :=
-    (CFSG.StandardType.isPGroup_of_isElemAbelian hH.1.2.1.2.1).comap_subtype
+    (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hH.1.2.1.2.1).comap_subtype
   have hZJ : Z ≤ J' := by
     intro z hz
     exact Subgroup.mem_subgroupOf.mpr (Subgroup.mem_subgroupOf.mp hz).1

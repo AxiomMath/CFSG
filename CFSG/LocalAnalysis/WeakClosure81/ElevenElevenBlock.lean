@@ -80,7 +80,7 @@ theorem eleven11_card_U {M V Q U L X : Subgroup G} (hd : Eleven11Data M V Q U L 
   have hUΓ := deltaEleven_subset_gammaEleven M V hd.mem_delta
   have hUV : U ≤ V := hUΓ.1
   have hUne : U ≠ ⊥ := hUΓ.2.1
-  have hVpg : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hd.setting.isElemAbelian
+  have hVpg : IsPGroup 2 V := G92.isPGroup_two_of_elem hd.setting.isElemAbelian
   have hcard : Nat.card V = 2 ^ E3.mQuot V U * Nat.card U := E3.card_eq_two_pow_mul hVpg hUV
   have hq : (E3.mQuot V U : ℕ∞) = rMV M V := hd.mem_delta.2
   have hr : 1 < rMV M V := hd.one_lt_r
@@ -167,6 +167,6 @@ theorem eleven11_blockU_comm {M V Q U L X : Subgroup G}
   have hUΓ := deltaEleven_subset_gammaEleven M V hd.mem_delta
   have hL := isBlockOfInX_of_mem_elevenBlocksB hd.setting hUΓ hd.mem_blocks
   intro x hx y hy
-  exact ThmOne.blockU_mul_comm hL.2.2.1 hx hy
+  exact CGT.PushingUpLit.blockU_commute hL.2.2.1 hx hy
 
 end CFSG.LocalAnalysis.WeakClosure81

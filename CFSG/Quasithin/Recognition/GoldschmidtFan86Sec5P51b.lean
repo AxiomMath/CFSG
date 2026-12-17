@@ -12,10 +12,6 @@ open SimpleGraph CFSG.Quasithin.F6.GoldAmL3T
 
 variable {V G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V}
 
-theorem Line.adj_add_two (ℓ : Line Γ) (i : ℤ) : Γ.Adj (ℓ.vert (i + 1)) (ℓ.vert (i + 2)) := by
-  have := ℓ.adj (i + 1)
-  rwa [show i + 1 + 1 = i + 2 by omega] at this
-
 theorem fan51b (F : FanTree Γ G) (h36 : Fan36 F) : Fan51b F := by
   intro h40 ℓ a n hn hs hexc
   have hval : ∀ v, valence Γ v = 3 ∨ valence Γ v = 5 := fun v => F.valence v

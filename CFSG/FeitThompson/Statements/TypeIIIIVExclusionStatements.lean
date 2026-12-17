@@ -834,3 +834,17 @@ end Statements
 end
 
 end CFSG.FeitThompson
+
+namespace CFSG.FeitThompson
+open Subgroup
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {G : Type*} [Group G]
+
+open CFSG.FeitThompson.Prep06 in
+public theorem derivedOf_eq_subgroupOf (M : Subgroup G) :
+    derivedOf M = (⁅M, M⁆ : Subgroup G).subgroupOf M := by
+  rw [derivedOf_eq, Subgroup.subgroupOf, ← Subgroup.map_subtype_commutator M,
+    Subgroup.comap_map_eq_self_of_injective M.subtype_injective]
+
+end CFSG.FeitThompson

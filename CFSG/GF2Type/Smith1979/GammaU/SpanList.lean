@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.Smith1979.GammaU.Bits
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -25,9 +26,6 @@ theorem vecOf_inj {a b : ℕ} (ha : a < 4096) (hb : b < 4096) (h : vecOf a = vec
 
 theorem vecOf_eq_zero {n : ℕ} (hn : n < 4096) : vecOf n = 0 ↔ n = 0 :=
   ⟨fun h => vecOf_inj hn (by norm_num) (h.trans vecOf_zero.symm), fun h => h ▸ vecOf_zero⟩
-
-theorem xor_lt {a b : ℕ} (ha : a < 4096) (hb : b < 4096) : a ^^^ b < 4096 :=
-  Nat.xor_lt_two_pow (n := 12) ha hb
 
 theorem vec_sub_eq_add (x y : V12) : x - y = x + y := by
   funext j
@@ -73,7 +71,7 @@ theorem spanList_lt {vs : List ℕ} (hvs : ∀ v ∈ vs, v < 4096) : ∀ n ∈ s
     simp only [spanList, List.mem_append, List.mem_map] at hn
     rcases hn with hn | ⟨m, hm, rfl⟩
     · exact ih (fun w hw => hvs w (List.mem_cons_of_mem v hw)) n hn
-    · exact xor_lt (ih (fun w hw => hvs w (List.mem_cons_of_mem v hw)) m hm)
+    · exact xor_lt_4096 (ih (fun w hw => hvs w (List.mem_cons_of_mem v hw)) m hm)
         (hvs v List.mem_cons_self)
 
 theorem mem_spanList_iff {vs : List ℕ} (hvs : ∀ v ∈ vs, v < 4096) {n : ℕ} (hn : n < 4096) :
@@ -99,7 +97,7 @@ theorem mem_spanList_iff {vs : List ℕ} (hvs : ∀ v ∈ vs, v < 4096) {n : ℕ
       · rw [zero_smul, zero_add] at hnz
         exact Or.inl ((ih hvs' hn).2 (hnz ▸ hz))
       · right
-        refine ⟨n ^^^ v, (ih hvs' (xor_lt hn hv)).2 ?_, by rw [Nat.xor_assoc, Nat.xor_self,
+        refine ⟨n ^^^ v, (ih hvs' (xor_lt_4096 hn hv)).2 ?_, by rw [Nat.xor_assoc, Nat.xor_self,
           Nat.xor_zero]⟩
         rw [vecOf_xor, ← vec_sub_eq_add, hnz, one_smul, add_sub_cancel_left]
         exact hz
@@ -124,3 +122,21 @@ theorem finrank_spanOf_cons {v : ℕ} {vs : List ℕ} (hv : vecOf v ∉ spanOf v
   omega
 
 end CFSG.GF2Type.Smith1979.GammaU
+
+end
+
+namespace CFSG.GF2Type.Smith1979.GammaU.StepA
+
+public theorem theta0_theta0_eq (x : V12) : theta0 (theta0 x) = x + theta0 x :=
+  ext_lo_hi (fun i => by simp only [theta0_lo, theta0_hi, Pi.add_apply])
+    (fun i => by simp only [theta0_lo, theta0_hi, Pi.add_apply])
+
+end CFSG.GF2Type.Smith1979.GammaU.StepA
+
+namespace CFSG.KC.GUA
+open CFSG.GF2Type.Smith1979.GammaU
+
+public theorem vec_add_self (x : V12) : x + x = 0 := by
+  rw [← vec_sub_eq_add, sub_self]
+
+end CFSG.KC.GUA

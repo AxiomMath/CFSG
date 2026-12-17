@@ -4,6 +4,10 @@ public import CFSG.GH74.GLS.C3.Layer1.Thm1P37Lift
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P38Gen
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P39RJ
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P39RStmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,43 +19,6 @@ open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.IVK CFSG.GH74.
 section EA
 
 variable {G : Type} [Group G]
-
-theorem isElementaryAbelian_zpowers_of_mul_self {a : G} (ha : a * a = 1) :
-    IsElementaryAbelian 2 ↥(zpowers a) := by
-  refine isElementaryAbelian_two (zpowers a) ?_ ?_
-  · intro u hu v hv
-    obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hu
-    obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hv
-    exact (Commute.zpow_zpow_self a i j).eq
-  · intro u hu
-    rcases Thm1P310.eq_one_or_eq_of_mem_zpowers ha hu with h | h
-    · rw [h]
-      simp
-    · rw [h]
-      exact ha
-
-theorem isElementaryAbelian_sup_of_commute {V W : Subgroup G} (hV : IsElementaryAbelian 2 ↥V)
-    (hW : IsElementaryAbelian 2 ↥W) (hc : ∀ v ∈ V, ∀ w ∈ W, v * w = w * v) :
-    IsElementaryAbelian 2 ↥(V ⊔ W) := by
-  have hV' := isElementaryAbelian_two_data V hV
-  have hW' := isElementaryAbelian_two_data W hW
-  refine isElementaryAbelian_two (V ⊔ W) ?_ ?_
-  · intro x hx y hy
-    obtain ⟨v₁, hv₁, w₁, hw₁, rfl⟩ := Thm1P310.exists_mul_of_mem_sup hc hx
-    obtain ⟨v₂, hv₂, w₂, hw₂, rfl⟩ := Thm1P310.exists_mul_of_mem_sup hc hy
-    calc v₁ * w₁ * (v₂ * w₂) = v₁ * (w₁ * v₂) * w₂ := by group
-      _ = v₁ * (v₂ * w₁) * w₂ := by rw [← hc v₂ hv₂ w₁ hw₁]
-      _ = (v₁ * v₂) * (w₁ * w₂) := by group
-      _ = (v₂ * v₁) * (w₂ * w₁) := by rw [hV'.1 v₁ hv₁ v₂ hv₂, hW'.1 w₁ hw₁ w₂ hw₂]
-      _ = v₂ * (v₁ * w₂) * w₁ := by group
-      _ = v₂ * (w₂ * v₁) * w₁ := by rw [hc v₁ hv₁ w₂ hw₂]
-      _ = v₂ * w₂ * (v₁ * w₁) := by group
-  · intro x hx
-    obtain ⟨v, hv, w, hw, rfl⟩ := Thm1P310.exists_mul_of_mem_sup hc hx
-    calc v * w * (v * w) = v * (w * v) * w := by group
-      _ = v * (v * w) * w := by rw [← hc v hv w hw]
-      _ = (v * v) * (w * w) := by group
-      _ = 1 := by rw [hV'.2 v hv, hW'.2 w hw, one_mul]
 
 end EA
 
@@ -82,7 +49,7 @@ theorem liftData : LiftData (Back.actHom E.hKN) (T.subgroupOf (centralizer ({x} 
       exact hφp
     have h3 := E.hcen h2
     have h4 : (⟨(p : G), hp'.2⟩ : ↥K) ∈ pPrimeCore 2 ↥K := (QuotientGroup.eq_one_iff _).1 h3
-    have h5 : (p : G) ∈ pPrimeCoreOf 2 K := Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨hp'.2, h4⟩
+    have h5 : (p : G) ∈ pPrimeCoreOf 2 K := Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hp'.2, h4⟩
     have h6 := Back.Setup91.inf_pPrimeCoreOf_eq_bot K E.cfg.setup.sylowT.isPGroup
     have h7 : (p : G) ∈ T ⊓ pPrimeCoreOf 2 K := ⟨hp'.1, h5⟩
     rw [h6, Subgroup.mem_bot] at h7
@@ -93,7 +60,7 @@ theorem liftData : LiftData (Back.actHom E.hKN) (T.subgroupOf (centralizer ({x} 
       Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hPC, inf_eq_left.2 hKC]
     exact h
   have hSyl : IsSylowOf 2 (((T ⊓ K).subgroupOf C).map φ) (innAut (kBar K)) := by
-    have := isSylowOf_map_hom φ hSylK
+    have := LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map φ hSylK
     rwa [hφ, map_actHom_K hKC E.hKN] at this
   refine ⟨E.cfg.setup.sylowT.isPGroup.comap_subtype, fun a ha =>
     Subgroup.mem_subgroupOf.2 (Subgroup.mem_subgroupOf.1 ha).1, ?_, hPker, hSyl, ?_, ?_, ?_, ?_,
@@ -105,7 +72,7 @@ theorem liftData : LiftData (Back.actHom E.hKN) (T.subgroupOf (centralizer ({x} 
     · exact T.mul_mem (T.mul_mem ht' hp'.1) (T.inv_mem ht')
     · exact E.hKN t t.2 p hp'.2
   · obtain ⟨n, hn3, hd⟩ := E.hdih
-    exact ⟨n, hn3, isDihedralTwoGroup_of_equiv (Subgroup.subgroupOfEquivOfLe hPC) hd⟩
+    exact ⟨n, hn3, P34Real.isDihedralTwoGroup_of_equiv' (Subgroup.subgroupOfEquivOfLe hPC) hd⟩
   · exact Subgroup.mem_subgroupOf.2 E.hfT
   · rw [Subgroup.orderOf_mk]
     exact E.cfg.hf2
@@ -146,9 +113,9 @@ theorem card_map_ge {A : Subgroup G} (hAT : A ≤ T) (hA : IsElementaryAbelian 2
     have hle : A ⊓ CMK C K ≤ C := inf_le_left.trans hAC
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv]
     obtain ⟨hab, hsq⟩ := Back.forall_of_isElementaryAbelian hA
-    exact E.hQ2 _ inf_le_right (Back.isElementaryAbelian_of_forall
+    exact E.hQ2 _ inf_le_right (Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall
       (fun u hu v hv => hab u hu.1 v hv.1) (fun u hu => hsq u hu.1))
-  have h := Thm1.card_eq_card_map_mul_card_inf_ker φ (A.subgroupOf C)
+  have h := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker φ (A.subgroupOf C)
   have hcard : Nat.card ↥(A.subgroupOf C) = Nat.card ↥A :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAC).toEquiv
   by_contra hlt
@@ -208,7 +175,7 @@ theorem inf_E_eq_bot : (T ⊓ K) ⊓ (zpowers f ⊔ zpowers x) = ⊥ := by
   rw [eq_bot_iff]
   rintro g ⟨hgP, hgE⟩
   rw [Subgroup.mem_bot]
-  rcases Thm1G33.klein_cases E.hf2 E.hx2 E.hfx hgE with h | h | h | h
+  rcases ComponentClassification.GrSLit.GrS5.mem_four_of_mem_sup E.hf2 E.hx2 E.hfx hgE with h | h | h | h
   · exact h
   · exact absurd (h ▸ hgP) E.f_not_mem_P
   · exact absurd (h ▸ hgP) E.x_not_mem_P
@@ -249,15 +216,15 @@ theorem klein_le_J (hG : C3Hyp G) {a : G} (haP : a ∈ T ⊓ K) (ha2 : orderOf a
   set V : Subgroup G := zpowers a ⊔ zpowers z with hV
   set W : Subgroup G := zpowers f ⊔ zpowers x with hW
   have hVea : IsElementaryAbelian 2 ↥V := by
-    refine isElementaryAbelian_sup_of_commute (isElementaryAbelian_zpowers_of_mul_self haa)
-      (isElementaryAbelian_zpowers_of_mul_self E.hzz) ?_
+    refine Bk.isElementaryAbelian_sup_of_commute (Thm1G33.elemAbelian_zpowers haa)
+      (Thm1G33.elemAbelian_zpowers E.hzz) ?_
     intro v hv w hw
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hv
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hw
     exact (Commute.zpow_zpow (show Commute a z from haz') i j).eq
   have hWea : IsElementaryAbelian 2 ↥W := by
-    refine isElementaryAbelian_sup_of_commute (isElementaryAbelian_zpowers_of_mul_self E.hf2)
-      (isElementaryAbelian_zpowers_of_mul_self E.hx2) ?_
+    refine Bk.isElementaryAbelian_sup_of_commute (Thm1G33.elemAbelian_zpowers E.hf2)
+      (Thm1G33.elemAbelian_zpowers E.hx2) ?_
     intro v hv w hw
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hv
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hw
@@ -276,7 +243,7 @@ theorem klein_le_J (hG : C3Hyp G) {a : G} (haP : a ∈ T ⊓ K) (ha2 : orderOf a
         (zpowers_le.2 (mem_centralizer_singleton_iff.2
           (mem_centralizer_singleton_iff.1 (hVx hv)).symm))
     exact (mem_centralizer_singleton_iff.1 (hW' hw)).symm
-  have hAea : IsElementaryAbelian 2 ↥(V ⊔ W) := isElementaryAbelian_sup_of_commute hVea hWea hVW
+  have hAea : IsElementaryAbelian 2 ↥(V ⊔ W) := Bk.isElementaryAbelian_sup_of_commute hVea hWea hVW
   have hAT : V ⊔ W ≤ T :=
     sup_le (sup_le (zpowers_le.2 haP.1) (zpowers_le.2 E.hzP.1))
       (sup_le (zpowers_le.2 E.hfT) (zpowers_le.2 E.hxT))
@@ -327,7 +294,7 @@ theorem zCenter_J_eq (hJ : thompsonJ2 T = (T ⊓ K) ⊔ (zpowers f ⊔ zpowers x
     sup_le (le_trans le_sup_right le_sup_left) le_sup_right
   apply le_antisymm
   · intro g hg
-    obtain ⟨p, hp, e, he, rfl⟩ := Thm1P310.exists_mul_of_mem_sup
+    obtain ⟨p, hp, e, he, rfl⟩ := exists_mul_of_mem_sup_of_comm
       (fun u hu w hw => (E.hEP w hw u hu).symm) hg.1
     have hpc : ∀ q ∈ T ⊓ K, p * q = q * p := by
       intro q hq
@@ -379,7 +346,7 @@ theorem normalizer_eq (hAJ : AutLevelJ (kBar K)) {P₀ : Subgroup G}
         Nat.card_congr (Subgroup.subgroupOfEquivOfLe hP₀C).toEquiv]
       exact hcard
     · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hP₀C).toEquiv]
-      exact SP.Local.CtW.isDihedralOrder_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hP₀C).symm hdih
+      exact Stage1.Thm3.Sec7.dihOrder_transport (Subgroup.subgroupOfEquivOfLe hP₀C).symm hdih
   obtain ⟨E₁, hE₁T, hE₁, hE₁16⟩ := E.hE₁
   have hE₁C : E₁ ≤ C := hE₁T.trans hTC
   have hE₁'T : E₁.subgroupOf C ≤ T.subgroupOf C := fun a ha =>
@@ -400,7 +367,7 @@ theorem normalizer_eq (hAJ : AutLevelJ (kBar K)) {P₀ : Subgroup G}
   ext t
   constructor
   · rintro ⟨htT, htc⟩
-    refine ⟨htT, Thm1L3.mem_normalizer_of_conj_le fun u hu => ?_⟩
+    refine ⟨htT, mem_normalizer_of_forall_conj_mem fun u hu => ?_⟩
     have hcomm : t * f = f * t := mem_centralizer_singleton_iff.1 htc
     have := (key ⟨t, hTC htT⟩ (Subgroup.mem_subgroupOf.2 htT)).2 (Subtype.ext hcomm)
     exact this ⟨u, hP₀C hu⟩ (Subgroup.mem_subgroupOf.2 hu)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm32Aux
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -28,7 +29,7 @@ theorem card_le_mul_of_cyclicMod [Finite G] {p : ℕ} (hp : p.Prime) {A B : Subg
       hBc.trans (Subgroup.centralizer_le_normalizer _)
     refine ⟨QuotientGroup.mk (⟨a, ha⟩ : ↥A), fun q => ?_⟩
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨b, hb, c, hc, hbc⟩ := (Thm32.mem_sup_iff_mul' hBn).mp (hle y.2)
+    obtain ⟨b, hb, c, hc, hbc⟩ := (mem_sup_iff_mul' hBn).mp (hle y.2)
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
     refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
     have hy : y = ⟨b, hBA hb⟩ * ⟨a, ha⟩ ^ k := Subtype.ext (by simpa using hbc)
@@ -83,7 +84,7 @@ theorem cenIn_sup_eq {X₁ C B : Subgroup G} (hCn : C ≤ Subgroup.normalizer (X
   refine le_antisymm (fun g hg => ?_) (sup_le (inf_le_inf_right _ le_sup_left)
     (le_inf le_sup_right hCB))
   obtain ⟨hgS, hgC⟩ := Subgroup.mem_inf.mp hg
-  obtain ⟨x, hx, c, hc, rfl⟩ := (Thm32.mem_sup_iff_mul hCn).mp hgS
+  obtain ⟨x, hx, c, hc, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer' hCn).mp hgS
   have hxC : x ∈ Subgroup.centralizer (B : Set G) := by
     have : x = x * c * c⁻¹ := by group
     rw [this]

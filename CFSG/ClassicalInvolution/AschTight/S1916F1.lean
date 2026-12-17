@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscL62Aut
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -25,32 +28,6 @@ theorem sl23_decomp : ∀ s : SL(2, ZMod 3), ∃ p : SL(2, ZMod 3), p ^ 4 = 1 �
     (s = p ∨ s = p * elem3 ∨ s = p * elem3 * elem3) := by
   decide +kernel
 
-theorem sl23_card : Nat.card SL(2, ZMod 3) = 24 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
-theorem sl23_card_four :
-    (Finset.univ.filter (fun p : SL(2, ZMod 3) => p ^ 4 = 1)).card = 8 := by
-  decide +kernel
-
-theorem sl23_pow24 : ∀ s : SL(2, ZMod 3), s ^ 24 = 1 := by decide +kernel
-
-theorem sl23_pow_four_of_pow_eight : ∀ s : SL(2, ZMod 3), s ^ 8 = 1 → s ^ 4 = 1 := by
-  decide +kernel
-
-theorem sl23_pow_four_of_two_pow {s : SL(2, ZMod 3)} {k : ℕ} (h : s ^ 2 ^ k = 1) : s ^ 4 = 1 := by
-  refine sl23_pow_four_of_pow_eight s ?_
-  have h1 : orderOf s ∣ 24 := orderOf_dvd_of_pow_eq_one (sl23_pow24 s)
-  have h2 : orderOf s ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h
-  obtain ⟨a, -, ha⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2
-  have h3 : a ≤ 3 := by
-    by_contra hlt
-    push Not at hlt
-    have : 2 ^ 4 ∣ orderOf s := by rw [ha]; exact pow_dvd_pow 2 hlt
-    have := this.trans h1
-    omega
-  exact orderOf_dvd_iff_pow_eq_one.mp (by rw [ha]; exact (pow_dvd_pow 2 h3 : 2 ^ a ∣ 2 ^ 3))
-
 theorem mem_sylow_sl23 (P : Sylow 2 SL(2, ZMod 3)) {s : SL(2, ZMod 3)} (hs : s ^ 4 = 1) :
     s ∈ P := by
   classical
@@ -71,11 +48,11 @@ theorem mem_sylow_sl23 (P : Sylow 2 SL(2, ZMod 3)) {s : SL(2, ZMod 3)} (hs : s ^
     rw [hF, Finset.mem_filter]
     refine ⟨Finset.mem_univ _, ?_⟩
     obtain ⟨k, hk⟩ := P.isPGroup ⟨x, hx.2⟩
-    exact sl23_pow_four_of_two_pow (congrArg Subtype.val hk)
+    exact Q3.sl23_pow_four_of_two_power (congrArg Subtype.val hk)
   have hTcard : T.card = 8 := by
     rw [← hcard, Nat.card_eq_fintype_card, hT, ← Fintype.card_subtype]
     rfl
-  have hTeq : T = F := Finset.eq_of_subset_of_card_le hTF (by rw [hTcard, hF, sl23_card_four])
+  have hTeq : T = F := Finset.eq_of_subset_of_card_le hTF (by rw [hTcard, hF, Q3.Q3T6.q8_card_aux])
   have hsF : s ∈ F := by rw [hF, Finset.mem_filter]; exact ⟨Finset.mem_univ _, hs⟩
   rw [← hTeq, hT, Finset.mem_filter] at hsF
   exact hsF.2
@@ -206,7 +183,7 @@ theorem commutator_mem_oddCoreOf_of_equiv {G : Type} [Group G] [Finite G] (hp : 
   have hαN : (classicalInvolutionOddCore ↥L).map (α : ↥L →* ↥L) =
       classicalInvolutionOddCore ↥L :=
     CFSG.ComponentClassification.OddCore.equiv_invariant (α : ↥L ≃* ↥L)
-  obtain ⟨n, hn⟩ : ∃ n : ℕ, orderOf v = 2 ^ n := AscL62.orderOf_eq_two_pow_of_isPGroup hV2 hv
+  obtain ⟨n, hn⟩ : ∃ n : ℕ, orderOf v = 2 ^ n := orderOf_eq_two_pow_of_isPGroup hV2 hv
   have hαn : α ^ 2 ^ n = 1 := by
     rw [hα, ← map_pow]
     have : (⟨v, hvN⟩ : ↥(Subgroup.normalizer (L : Set G))) ^ 2 ^ n = 1 := by

@@ -7,8 +7,18 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5SecOdd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerFusionHS
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerI1I2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6
-public import CFSG.Walter.Bender1970.S2
-public import CFSG.Walter.PSL2Facts
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.OddCentralizerSubgroup
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
+public import CFSG.Walter.PSL2Facts.FieldAut
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -106,13 +116,13 @@ theorem PA5.s7_cent_VB (hb : PAB G L t E W z) (a : PA5 L t E z) {g : G} (hgt : g
     (fun x hx => (S5.Abar_comm hb a.toPA0 hx).2) hl'
   refine ⟨t ^ n * a.u ^ j, ?_, b, hbA, (mul_assoc _ _ _).symm⟩
   rw [a.s7_Vsub_ub_eq hb]
-  exact mul_mem (mem_sup_left (zpow_mem (mem_zpowers t) n))
-    (mem_sup_right (zpow_mem (mem_zpowers a.u) j))
+  exact mul_mem (Subgroup.mem_sup_left (zpow_mem (mem_zpowers t) n))
+    (Subgroup.mem_sup_right (zpow_mem (mem_zpowers a.u) j))
 
 theorem PA5.s7_V_inf_Abar (hb : PAB G L t E W z) (a : PA5 L t E z) :
     ∀ x ∈ Vsub t a.ub, x ∈ a.Abar → x = 1 := by
   intro x hxV hxA
-  have := isSimple_alt6
+  have := isSimpleGroup_alt6
   have hz : a.eAbar ⟨x, hxA⟩ ∈ Subgroup.center (MulAut (alternatingGroup (Fin 6))) := by
     rw [Subgroup.mem_center_iff]
     intro f
@@ -120,7 +130,7 @@ theorem PA5.s7_V_inf_Abar (hb : PAB G L t E W z) (a : PA5 L t E z) :
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (a.s7tb_Vsub_comm_Abar hb hxV b.2).symm
-  rw [center_mulAut_eq_bot alt6_nonabelian, mem_bot] at hz
+  rw [center_mulAut_eq_bot LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian, mem_bot] at hz
   have h1 : (⟨x, hxA⟩ : ↥a.Abar) = 1 := a.eAbar.injective (by rw [hz, map_one])
   exact congrArg Subtype.val h1
 
@@ -152,7 +162,7 @@ theorem PA5.s7tb_inf_eq_bot (hb : PAB G L t E W z) (a : PA5 L t E z) :
     Open.fusionOddCore ↥a.s7_N₁ ⊓ centralizer ({a.s7_tT hb} : Set ↥a.s7_N₁) = ⊥ := by
   refine odd_normal_inf_eq_bot (centralizer ({a.s7_tT hb} : Set ↥a.s7_N₁)) (a.s7tb_V hb)
     a.s7tb_B (Open.fusionOddCore ↥a.s7_N₁) (a.s7tb_V_pgroup hb) ?_ ?_ ?_ ?_ (a.s7tb_e hb)
-    (natCard_fusionOddCore_odd' _)
+    (CGT.Timmesfeld75.odd_card_fusionOddCore _)
   · intro v hv b hb'
     exact Subtype.ext (a.s7tb_Vsub_comm_Abar hb ((a.s7tb_mem_V hb v).1 hv) hb')
   · refine sup_le ?_ ?_ <;> rw [zpowers_le, mem_centralizer_singleton_iff, commute_iff_eq]
@@ -195,7 +205,7 @@ theorem PA5.s7_cent_xhat (hb : PAB G L t E W z) (a : PA5 L t E z) :
     ((a.s7_mem_F _).2 (a.s7_ub_mem_F₀ hb))
     (fun h => a.s7_ub_ne_one (congrArg Subtype.val h))
     (fun h => a.s7_t_not_mem_F₀ hb ((a.s7_mem_F _).1 h))
-    ?_ ?_ (natCard_fusionOddCore_odd' _) (a.s7_ker_le hb) (a.s7_F_comm_core hb)
+    ?_ ?_ (CGT.Timmesfeld75.odd_card_fusionOddCore _) (a.s7_ker_le hb) (a.s7_F_comm_core hb)
     (a.s7_F_disj_core hb) (a.s7_F_pgroup hb) (a.s7_hinv hb) rfl ?_ (a.s7tb_hW hb) ?_
   · intro f hf hft
     have h1 : t * (f : G) * t⁻¹ = f := congrArg Subtype.val hft

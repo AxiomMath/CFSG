@@ -2,6 +2,10 @@ module
 
 public import CFSG.Foundations.Basic
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Plane
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -21,56 +25,6 @@ instance normal_range_mulAutConj (M : Type*) [Group M] :
 section Quasisimple
 
 variable {M : Type*} [Group M]
-
-theorem exists_mul_ne_of_isQuasisimple (hQ : CFSG.IsQuasisimple M) : ∃ x y : M, x * y ≠ y * x := by
-  obtain ⟨-, -, a, b, hab⟩ := hQ
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨x, y, fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, h, QuotientGroup.mk_mul]
-
-theorem le_center_or_eq_top_of_isQuasisimple (hQ : CFSG.IsQuasisimple M) (U : Subgroup M)
-    [U.Normal] : U ≤ center M ∨ U = ⊤ := by
-  obtain ⟨hperf, hsimple, -⟩ := hQ
-  set π := QuotientGroup.mk' (center M) with hπ
-  have hn : (U.map π).Normal := Subgroup.Normal.map inferInstance π (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (U.map π) with h | h
-  · left
-    intro x hx
-    have : π x ∈ U.map π := ⟨x, hx, rfl⟩
-    rw [h, mem_bot] at this
-    exact (QuotientGroup.eq_one_iff x).1 this
-  · right
-    have hdec : ∀ x : M, ∃ m ∈ U, m⁻¹ * x ∈ center M := by
-      intro x
-      have : π x ∈ U.map π := by rw [h]; exact mem_top _
-      obtain ⟨m, hm, hmx⟩ := this
-      exact ⟨m, hm, (QuotientGroup.eq).1 hmx⟩
-    have key1 : ∀ a b c : M, c ∈ center M → ⁅a * c, b⁆ = ⁅a, b⁆ := by
-      intro a b c hc
-      have hcb : c * b = b * c := (mem_center_iff.1 hc b).symm
-      rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-      calc a * c * b * (c⁻¹ * a⁻¹) * b⁻¹ = a * (c * b) * c⁻¹ * a⁻¹ * b⁻¹ := by group
-        _ = a * (b * c) * c⁻¹ * a⁻¹ * b⁻¹ := by rw [hcb]
-        _ = a * b * a⁻¹ * b⁻¹ := by group
-    have key2 : ∀ a b c : M, c ∈ center M → ⁅a, b * c⁆ = ⁅a, b⁆ := by
-      intro a b c hc
-      have hca : c * a⁻¹ = a⁻¹ * c := (mem_center_iff.1 hc a⁻¹).symm
-      rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-      calc a * (b * c) * a⁻¹ * (c⁻¹ * b⁻¹) = a * b * (c * a⁻¹) * c⁻¹ * b⁻¹ := by group
-        _ = a * b * (a⁻¹ * c) * c⁻¹ * b⁻¹ := by rw [hca]
-        _ = a * b * a⁻¹ * b⁻¹ := by group
-    rw [eq_top_iff]
-    calc (⊤ : Subgroup M) = commutator M := hperf.commutator_eq_top.symm
-      _ ≤ U := by
-        rw [commutator_def, commutator_le]
-        intro x _ y _
-        obtain ⟨m, hm, hmx⟩ := hdec x
-        obtain ⟨m', hm', hmy⟩ := hdec y
-        have hx : x = m * (m⁻¹ * x) := by group
-        have hy : y = m' * (m'⁻¹ * y) := by group
-        rw [hx, key1 _ _ _ hmx, hy, key2 _ _ _ hmy]
-        exact U.mul_mem (U.mul_mem (U.mul_mem hm hm') (U.inv_mem hm)) (U.inv_mem hm')
 
 end Quasisimple
 
@@ -148,10 +102,6 @@ theorem sup_le_normalizer_right (hcomm : ∀ x y, Commute (ψA x) (ψB y)) :
   rw [sup_comm]
   exact sup_le_normalizer_left fun x y => (hcomm y x).symm
 
-theorem conj_mem_of_mem_normalizer {H : Subgroup G} {g x : G} (hg : g ∈ normalizer (H : Set G))
-    (hx : x ∈ H) : g * x * g⁻¹ ∈ H :=
-  (mem_normalizer_iff.1 hg x).1 hx
-
 theorem map_conj_eq_or_eq_of_frame [Finite M] (hQ : CFSG.IsQuasisimple M)
     (hA : Function.Injective ψA) (hB : Function.Injective ψB)
     (hcomm : ∀ x y, Commute (ψA x) (ψB y)) {g : G}
@@ -187,24 +137,24 @@ theorem map_conj_eq_or_eq_of_frame [Finite M] (hQ : CFSG.IsQuasisimple M)
       _ ≤ (N ⊓ A) ⊔ (N ⊓ B) := ?_
     rw [commutator_le]
     intro n hn n' hn'
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hABc (hNX hn')
+    obtain ⟨a, ha, b, hb, rfl⟩ := s16c1610_mem_sup_of_commute hABc (hNX hn')
     have hnX := hNX hn
     have haX : a ∈ X := le_sup_left (a := A) ha
     have hbX : b ∈ X := le_sup_right (b := B) hb
     have h1 : n * a * n⁻¹ * a⁻¹ ∈ N ⊓ A := by
-      refine ⟨?_, A.mul_mem (conj_mem_of_mem_normalizer (hXA hnX) ha) (A.inv_mem ha)⟩
-      have : a * n⁻¹ * a⁻¹ ∈ N := conj_mem_of_mem_normalizer (hXN haX) (N.inv_mem hn)
+      refine ⟨?_, A.mul_mem (uq_conj_mem (hXA hnX) ha) (A.inv_mem ha)⟩
+      have : a * n⁻¹ * a⁻¹ ∈ N := uq_conj_mem (hXN haX) (N.inv_mem hn)
       have e : n * a * n⁻¹ * a⁻¹ = n * (a * n⁻¹ * a⁻¹) := by group
       rw [e]
       exact N.mul_mem hn this
     have h2 : n * b * n⁻¹ * b⁻¹ ∈ N ⊓ B := by
-      refine ⟨?_, B.mul_mem (conj_mem_of_mem_normalizer (hXB hnX) hb) (B.inv_mem hb)⟩
-      have : b * n⁻¹ * b⁻¹ ∈ N := conj_mem_of_mem_normalizer (hXN hbX) (N.inv_mem hn)
+      refine ⟨?_, B.mul_mem (uq_conj_mem (hXB hnX) hb) (B.inv_mem hb)⟩
+      have : b * n⁻¹ * b⁻¹ ∈ N := uq_conj_mem (hXN hbX) (N.inv_mem hn)
       have e : n * b * n⁻¹ * b⁻¹ = n * (b * n⁻¹ * b⁻¹) := by group
       rw [e]
       exact N.mul_mem hn this
     have h3 : a * (n * b * n⁻¹ * b⁻¹) * a⁻¹ ∈ N ⊓ B :=
-      ⟨conj_mem_of_mem_normalizer (hXN haX) h2.1, conj_mem_of_mem_normalizer (hXB haX) h2.2⟩
+      ⟨uq_conj_mem (hXN haX) h2.1, uq_conj_mem (hXB haX) h2.2⟩
     have e : ⁅n, a * b⁆ = (n * a * n⁻¹ * a⁻¹) * (a * (n * b * n⁻¹ * b⁻¹) * a⁻¹) := by
       rw [commutatorElement_def]
       group
@@ -216,17 +166,17 @@ theorem map_conj_eq_or_eq_of_frame [Finite M] (hQ : CFSG.IsQuasisimple M)
   have hUn : U.Normal := ⟨fun u hu m => by
     show φ (m * u * m⁻¹) ∈ N ⊓ A
     rw [map_mul, map_mul, map_inv]
-    exact ⟨conj_mem_of_mem_normalizer (hXN (hNX (hφN m))) hu.1,
-      conj_mem_of_mem_normalizer (hXA (hNX (hφN m))) hu.2⟩⟩
+    exact ⟨uq_conj_mem (hXN (hNX (hφN m))) hu.1,
+      uq_conj_mem (hXA (hNX (hφN m))) hu.2⟩⟩
   have hVn : V.Normal := ⟨fun v hv m => by
     show φ (m * v * m⁻¹) ∈ N ⊓ B
     rw [map_mul, map_mul, map_inv]
-    exact ⟨conj_mem_of_mem_normalizer (hXN (hNX (hφN m))) hv.1,
-      conj_mem_of_mem_normalizer (hXB (hNX (hφN m))) hv.2⟩⟩
+    exact ⟨uq_conj_mem (hXN (hNX (hφN m))) hv.1,
+      uq_conj_mem (hXB (hNX (hφN m))) hv.2⟩⟩
   have hdec : ∀ m : M, ∃ u ∈ U, ∃ v ∈ V, m = u * v := by
     intro m
     have hc : ∀ x ∈ N ⊓ A, ∀ y ∈ N ⊓ B, Commute x y := fun x hx y hy => hABc x hx.2 y hy.2
-    obtain ⟨x, hx, y, hy, hxy⟩ := exists_mul_of_mem_sup_of_commute hc (hNsup (hφN m))
+    obtain ⟨x, hx, y, hy, hxy⟩ := s16c1610_mem_sup_of_commute hc (hNsup (hφN m))
     have hxN : x ∈ φ.range := hNφ ▸ hx.1
     have hyN : y ∈ φ.range := hNφ ▸ hy.1
     obtain ⟨u, rfl⟩ := hxN
@@ -241,10 +191,10 @@ theorem map_conj_eq_or_eq_of_frame [Finite M] (hQ : CFSG.IsQuasisimple M)
     refine eq_of_le_of_card_ge hNH ?_
     rw [hH, hNφ, ← Nat.card_congr (MonoidHom.ofInjective hψ).toEquiv,
       ← Nat.card_congr (MonoidHom.ofInjective hφinj).toEquiv]
-  rcases le_center_or_eq_top_of_isQuasisimple hQ U with hUc | hUt
-  · rcases le_center_or_eq_top_of_isQuasisimple hQ V with hVc | hVt
+  rcases Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hQ U with hUc | hUt
+  · rcases Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hQ V with hVc | hVt
     · exfalso
-      obtain ⟨x, y, hxy⟩ := exists_mul_ne_of_isQuasisimple hQ
+      obtain ⟨x, y, hxy⟩ := Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hQ
       apply hxy
       obtain ⟨u, hu, v, hv, rfl⟩ := hdec x
       have hz : u * v ∈ center M := mul_mem (hUc hu) (hVc hv)
@@ -267,7 +217,7 @@ theorem map_conj_eq_or_eq_of_frame [Finite M] (hQ : CFSG.IsQuasisimple M)
 theorem range_ne_range_of_frame (hQ : CFSG.IsQuasisimple M) (hA : Function.Injective ψA)
     (hcomm : ∀ x y, Commute (ψA x) (ψB y)) : ψA.range ≠ ψB.range := by
   intro h
-  obtain ⟨x, y, hxy⟩ := exists_mul_ne_of_isQuasisimple hQ
+  obtain ⟨x, y, hxy⟩ := Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hQ
   apply hxy
   have hy : ψA y ∈ ψB.range := h ▸ ⟨y, rfl⟩
   obtain ⟨z, hz⟩ := hy
@@ -309,18 +259,6 @@ theorem map_conj_right_eq_of_ne [Finite M] (hQ : CFSG.IsQuasisimple M)
   rcases map_conj_eq_or_eq_of_frame hQ hB hA hcomm' hg' with h | h
   · exact absurd ((map_conj_left_eq_iff hQ hA hB hcomm hg).2 h) hne
   · exact h
-
-theorem commutatorElement_mul_eq {x₁ x₂ c₁ c₂ : G} (h12 : Commute c₁ x₂) (h21 : Commute c₂ x₁)
-    (hc : Commute c₁ c₂) : ⁅x₁ * c₁, x₂ * c₂⁆ = ⁅x₁, x₂⁆ := by
-  have e1 : x₁ * c₁ * (x₂ * c₂) = x₁ * x₂ * (c₁ * c₂) := by
-    rw [mul_assoc, ← mul_assoc c₁, h12.eq, mul_assoc, mul_assoc]
-  have e2 : x₂ * c₂ * (x₁ * c₁) = x₂ * x₁ * (c₁ * c₂) := by
-    rw [mul_assoc, ← mul_assoc c₂, h21.eq, mul_assoc, mul_assoc, hc.eq]
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x₁ * c₁ * (x₂ * c₂) * (x₁ * c₁)⁻¹ * (x₂ * c₂)⁻¹
-      = x₁ * c₁ * (x₂ * c₂) * (x₂ * c₂ * (x₁ * c₁))⁻¹ := by group
-    _ = x₁ * x₂ * (c₁ * c₂) * (x₂ * x₁ * (c₁ * c₂))⁻¹ := by rw [e1, e2]
-    _ = x₁ * x₂ * x₁⁻¹ * x₂⁻¹ := by group
 
 theorem isSolvable_of_le_normalizer_frame [Finite M] (hQ : CFSG.IsQuasisimple M)
     (hO : Group.IsSolvable (MulAut M ⧸ (MulAut.conj : M →* MulAut M).range))
@@ -465,7 +403,7 @@ theorem isSolvable_of_le_normalizer_frame [Finite M] (hQ : CFSG.IsQuasisimple M)
       by rw [hcdef]; group⟩
     · rw [mem_centralizer_iff]
       intro y hy
-      obtain ⟨_, ⟨m₁, rfl⟩, _, ⟨m₂, rfl⟩, rfl⟩ := exists_mul_of_mem_sup_of_commute hABc hy
+      obtain ⟨_, ⟨m₁, rfl⟩, _, ⟨m₂, rfl⟩, rfl⟩ := s16c1610_mem_sup_of_commute hABc hy
       calc ψA m₁ * ψB m₂ * c = ψA m₁ * (ψB m₂ * c) := mul_assoc _ _ _
         _ = ψA m₁ * (c * ψB m₂) := by rw [hcB]
         _ = ψA m₁ * c * ψB m₂ := (mul_assoc _ _ _).symm

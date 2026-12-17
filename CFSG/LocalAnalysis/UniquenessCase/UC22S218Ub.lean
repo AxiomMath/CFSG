@@ -13,6 +13,7 @@ import CFSG.GroupTheory.SteinbergBSQuotientLifting
 import CFSG.Quasithin.Vol2.KGFactInspOutDer
 import CFSG.RankThree.PartOne.S11c.PlaneLift
 import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -66,11 +67,11 @@ theorem uc22s218u_exists_sp4 {n r : ℕ} (hX : IsSp4 X n) (hn : 2 ≤ n) {U : Su
       Y ≤ centralizer ((zpowers x : Subgroup X) : Set X) ∧ IsL2 ↥Y n ∧
         Nat.card Y = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := CFSG.Blueprint.LieModel.statedClassicalModel hX (by decide)
-  have : CharP K 2 := uc22pwlie_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨φ, rfl⟩ := uc22p218c_exists_mulEquiv_map e hU
   obtain ⟨x, hx, hxo, Y, hY, ⟨f⟩⟩ := uc22s218u_model (K := K) hr (by rw [hK]; exact hrn)
   refine ⟨φ x, ?_, by rw [MulEquiv.orderOf_eq, hxo], Y.map φ.toMonoidHom, ?_, ?_, ?_⟩
-  · rw [CFSG.Quasithin.H13.L32A.C.SkPf.normalizer_map]
+  · rw [WeakClosure81.w183finSp44Pair_normalizer_map]
     exact mem_map_of_mem _ hx
   · rintro _ ⟨y, hy, rfl⟩
     rw [mem_centralizer_iff]
@@ -84,7 +85,7 @@ theorem uc22s218u_exists_sp4 {n r : ℕ} (hX : IsSp4 X n) (hn : 2 ≤ n) {U : Su
       (by rw [← Nat.card_eq_fintype_card]; exact hK)
       ((Y.equivMapOfInjective φ.toMonoidHom φ.injective).symm.trans f)
   · rw [card_map_of_injective (f := φ.toMonoidHom) φ.injective, Nat.card_congr f.toEquiv,
-      CFSG.GH74.Generic.BProg.B3.S1IdentSl2.card_sl2, hK]
+      card_specialLinearGroup_two, hK]
 
 end Abstract
 
@@ -254,7 +255,7 @@ theorem uc22s218u_exists_trivial_action (D : Data G) (Ch : Choice2011 G) (h211 :
         have h4 := orderOf_dvd_natCard (⟨ψ (inclusion hEM e), MonoidHom.mem_range.2 ⟨_, rfl⟩⟩ : ↥ψ.range)
         rwa [Subgroup.orderOf_mk, h] at h4
     exact (QuotientGroup.eq_one_iff _).1 h1
-  have hι := CFSG.RankThree.PartOne.conj_injective_of_center_bot (uc22p218d_center_eq_bot_sp4 hX)
+  have hι := conj_injective_of_center_bot (uc22p218d_center_eq_bot_sp4 hX)
   let f : ↥E →* Bar2 L := (MonoidHom.ofInjective hι).symm.toMonoidHom.comp
     (ρE.codRestrict (CFSG.ComponentClassification.OuterAutomorphisms.inner (Bar2 L)) hρEr)
   have hf : Function.Injective f := (MonoidHom.ofInjective hι).symm.injective.comp

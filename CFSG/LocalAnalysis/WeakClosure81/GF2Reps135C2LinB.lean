@@ -11,14 +11,6 @@ open CFSG.Quasithin CFSG.LocalAnalysis.UniquenessCase.PartTwo
 variable {W : Type} [CommGroup W] [Finite W] {L : Subgroup (MulAut W)} {t : MulAut W}
 
 omit [Finite W] in
-private lemma w135c2_mem_fixV_zpowers {w : W} :
-    w ∈ fixV (Subgroup.zpowers t) ↔ t w = w := by
-  refine ⟨fun h => h t (Subgroup.mem_zpowers t), fun h x hx => ?_⟩
-  have hle : Subgroup.zpowers t ≤ MulAction.stabilizer (MulAut W) w :=
-    Subgroup.zpowers_le.mpr (MulAction.mem_stabilizer_iff.mpr h)
-  exact MulAction.mem_stabilizer_iff.mp (hle hx)
-
-omit [Finite W] in
 private lemma w135c2_char_two (hW : ∀ w : W, w ^ 2 = 1) :
     ∀ x : ↥(LEnd L), x + x = 0 := by
   have h2W : ∀ y : Additive W, y + y = 0 := by
@@ -82,7 +74,7 @@ omit [Finite W] in
 private lemma w135c2_speiserHom_ker (t : MulAut W) :
     (w135c2_speiserHom t).ker = fixV (Subgroup.zpowers t) := by
   ext w
-  rw [MonoidHom.mem_ker, w135c2_mem_fixV_zpowers]
+  rw [MonoidHom.mem_ker, Vol2.Ch10.SecB.KL7.mem_fixV_zp]
   change w * (t w)⁻¹ = 1 ↔ t w = w
   rw [mul_inv_eq_one]
   exact eq_comm
@@ -91,7 +83,7 @@ omit [Finite W] in
 private lemma w135c2_speiserHom_range_le (hW : ∀ w : W, w ^ 2 = 1) (ht2 : orderOf t = 2) :
     (w135c2_speiserHom t).range ≤ fixV (Subgroup.zpowers t) := by
   rintro x ⟨w, rfl⟩
-  rw [w135c2_mem_fixV_zpowers]
+  rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp]
   have hinv : ∀ z : W, z⁻¹ = z := fun z => inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hW z)
   have htt : t * t = 1 := by rw [← sq, ← ht2, pow_orderOf_eq_one]
   have httw : ∀ z : W, t (t z) = z := fun z => by
@@ -110,7 +102,7 @@ private lemma w135c2_speiserHom_range_ge (hW : ∀ w : W, w ^ 2 = 1) (t : MulAut
     {e0 : ↥(LEnd L)} (he0 : e0 + σ e0 = 1) :
     fixV (Subgroup.zpowers t) ≤ (w135c2_speiserHom t).range := by
   intro v hv
-  rw [w135c2_mem_fixV_zpowers] at hv
+  rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp] at hv
   have h2 := w135c2_char_two (L := L) hW
   refine ⟨w135c2_smul e0 v, ?_⟩
   change w135c2_smul e0 v * (t (w135c2_smul e0 v))⁻¹ = v
@@ -174,7 +166,7 @@ theorem w135c2_semilinear (hW : ∀ w : W, w ^ 2 = 1) (hirr : IsIrrOn L ⊤ ⊥)
     have h := Subgroup.card_ker_mul_card_range (w135c2_speiserHom t)
     rw [hker, hrange] at h
     exact h.symm
-  have hcardWpow := w135_card_eq_two_pow_rk hW
+  have hcardWpow := SmithD37.natCard_eq_two_pow_rk hW
   have hcardCpow := card_eq_two_pow (V := W) hW C
   have hrk : rk W = 2 * rk ↥C := by
     have hpow : 2 ^ rk W = 2 ^ (2 * rk ↥C) := by

@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartTwo.Sec11.Skeleton
 import CFSG.RankThree.PartTwo.Sec11.Item1116Proof
 import CFSG.RankThree.PartTwo.Sec11.Item1123Proof
 import CFSG.RankThree.PartTwo.Sec11.RFactsK
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.RankThree.PartTwo.Sec11.Item1115Proof
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -174,25 +178,6 @@ theorem closure_pair_eq_of_mem {c d e : G} (hcd : c * d = d * c) (hc3 : c ^ 3 = 
     · exact hcD
     · exact hdD
 
-theorem normalizer_le_normalizer_commutator (P : Subgroup G) :
-    Subgroup.normalizer (P : Set G) ≤ Subgroup.normalizer ((⁅P, P⁆ : Subgroup G) : Set G) := by
-  intro n hn
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hn ⊢
-  rw [Subgroup.map_commutator, hn]
-
-theorem mem_normalizer_closure_pair [Finite G] {t e d : G}
-    (he : t * e * t⁻¹ ∈ Subgroup.closure ({e, d} : Set G))
-    (hd : t * d * t⁻¹ ∈ Subgroup.closure ({e, d} : Set G)) :
-    t ∈ Subgroup.normalizer ((Subgroup.closure ({e, d} : Set G) : Subgroup G) : Set G) := by
-  refine Subgroup.mem_normalizer_fintype fun z hz => ?_
-  have hle : Subgroup.closure ({e, d} : Set G) ≤
-      (Subgroup.closure ({e, d} : Set G)).comap (MulAut.conj t).toMonoidHom := by
-    rw [Subgroup.closure_le]
-    rintro w (rfl | rfl)
-    · exact he
-    · exact hd
-  exact hle hz
-
 end Elementary
 
 section Data
@@ -226,13 +211,6 @@ theorem d_mem_A (h : Sec11Data G A c L a R Y d x s r g) : d ∈ A := by
     exact Subgroup.mem_zpowers d
   exact hd.1
 
-theorem d_mem_zpowers_x (h : Sec11Data G A c L a R Y d x s r g) : d ∈ Subgroup.zpowers x := by
-  have hd : d ∈ A ⊓ L := by
-    rw [h.inf_eq]
-    exact Subgroup.mem_zpowers d
-  rw [← h.inf_L_eq]
-  exact ⟨le_R_of_hyp91 h.toHyp91 hd.1, hd.2⟩
-
 theorem orderOf_d (h : Sec11Data G A c L a R Y d x s r g) : orderOf d = 3 :=
   orderOf_eq_prime (h.mem_partTwoF.1.2 d (d_mem_A h))
     (h.toSec11Std.not_mem_facts h.inf_eq h.closure_eq).2.2
@@ -244,12 +222,6 @@ theorem commute_of_mem_A (h : Sec11Data G A c L a R Y d x s r g) {u v : G} (hu :
 theorem pow_three_of_mem_A (h : Sec11Data G A c L a R Y d x s r g) {u : G} (hu : u ∈ A) :
     u ^ 3 = 1 :=
   h.mem_partTwoF.1.2 u hu
-
-theorem R_le_centralizer_c (h : Sec11Data G A c L a R Y d x s r g) :
-    R ≤ Subgroup.centralizer ({c} : Set G) :=
-  le_centralizer_of_le_normalizer_zpowers
-    (orderOf_eq_prime (h.mem_partTwoF.1.2 c h.mem_A) h.ne_one) h.isSylowOf.isPGroup
-    h.isSylowOf.le
 
 theorem conj_a_x_mem (h : Sec11Data G A c L a R Y d x s r g) :
     a * x * a⁻¹ ∈ Subgroup.zpowers x := by
@@ -275,7 +247,7 @@ theorem commutator_a_x_mem (h : Sec11Data G A c L a R Y d x s r g) :
     obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp hp
     rw [← hi]
     exact (Commute.zpow_left (Commute.refl x) i).inv_right
-  refine mem_zpowers_of_pow_three_eq_one (d_mem_zpowers_x h) (orderOf_d h)
+  refine mem_zpowers_of_pow_three_eq_one (Item1115Proof.d_mem_zpowers_x h) (orderOf_d h)
     (Subgroup.mul_mem _ hp hq) ?_
   rw [hpq.mul_pow, conj_pow, conj_a_x_cube h, inv_pow, mul_inv_cancel]
 
@@ -284,7 +256,7 @@ theorem nine_dvd_orderOf_x (h : Sec11Data G A c L a R Y d x s r g) : 9 ∣ order
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one hk)
   have h3 : 3 ∣ orderOf x := by
     rw [← orderOf_d h]
-    exact orderOf_dvd_of_mem_zpowers (d_mem_zpowers_x h)
+    exact orderOf_dvd_of_mem_zpowers (Item1115Proof.d_mem_zpowers_x h)
   have hj2 : 2 ≤ j := by
     by_contra hj2
     interval_cases j
@@ -292,7 +264,7 @@ theorem nine_dvd_orderOf_x (h : Sec11Data G A c L a R Y d x s r g) : 9 ∣ order
       norm_num at h3
     ·
       have hxd : Subgroup.zpowers x = Subgroup.zpowers d :=
-        (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr (d_mem_zpowers_x h))
+        (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr (Item1115Proof.d_mem_zpowers_x h))
           (by rw [Nat.card_zpowers, Nat.card_zpowers, hj, orderOf_d h, pow_one])).symm
       apply Item1116Proof.not_le_centralizer_of_isSylowOf h.toSec11Std
         h.toSec11Std.isSylowOf_inf_L
@@ -304,11 +276,11 @@ theorem nine_dvd_orderOf_x (h : Sec11Data G A c L a R Y d x s r g) : 9 ∣ order
 
 theorem d_mem_zpowers_x_cube (h : Sec11Data G A c L a R Y d x s r g) :
     d ∈ Subgroup.zpowers (x ^ 3) :=
-  Item1125Proof.mem_zpowers_pow_three (pow_three_of_mem_A h (d_mem_A h)) (d_mem_zpowers_x h)
+  Item1125Proof.mem_zpowers_pow_three (pow_three_of_mem_A h (d_mem_A h)) (Item1115Proof.d_mem_zpowers_x h)
     (nine_dvd_orderOf_x h)
 
 theorem commute_d_x (h : Sec11Data G A c L a R Y d x s r g) : d * x = x * d := by
-  obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp (d_mem_zpowers_x h)
+  obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp (Item1115Proof.d_mem_zpowers_x h)
   rw [← hi]
   exact (Commute.zpow_left (Commute.refl x) i).eq
 
@@ -324,7 +296,7 @@ theorem exists_conj_x_of_mem_A (h : Sec11Data G A c L a R Y d x s r g) {u : G} (
     rcases hy with rfl | rfl | rfl
     · refine ⟨1, Subgroup.one_mem _, ?_⟩
       have hyx : y * x = x * y := (Subgroup.mem_centralizer_singleton_iff.mp
-        (R_le_centralizer_c h (Item1116Proof.mem_R h).2.1)).symm
+        (Item1119Proof.R_le_centralizer_c h (Item1116Proof.mem_R h).2.1)).symm
       rw [mul_one, hyx, mul_inv_cancel_right]
     · refine ⟨x⁻¹ * (y * x * y⁻¹), ?_, by group⟩
       have h1 := commutator_a_x_mem h
@@ -333,7 +305,7 @@ theorem exists_conj_x_of_mem_A (h : Sec11Data G A c L a R Y d x s r g) {u : G} (
       have hcomm : Commute (y * x * y⁻¹ * x⁻¹) x := by
         obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp h1
         rw [← hi]
-        obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp (d_mem_zpowers_x h)
+        obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp (Item1115Proof.d_mem_zpowers_x h)
         rw [← hj, ← zpow_mul]
         exact Commute.zpow_left (Commute.refl x) _
       rw [mul_assoc, hcomm.eq, ← mul_assoc, inv_mul_cancel, one_mul]
@@ -369,7 +341,7 @@ theorem exists_conj_x_of_mem_A (h : Sec11Data G A c L a R Y d x s r g) {u : G} (
 theorem commute_x_of_mem_zpowers_d (h : Sec11Data G A c L a R Y d x s r g) {z : G}
     (hz : z ∈ Subgroup.zpowers d) : Commute x z := by
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp (d_mem_zpowers_x h)
+  obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp (Item1115Proof.d_mem_zpowers_x h)
   rw [← hj, ← zpow_mul]
   exact (Commute.zpow_left (Commute.refl x) _).symm
 
@@ -471,7 +443,7 @@ theorem conj_g_c_mem (h117 : Item117) (h : Sec11Data G A c L a R Y d x s r g) :
     (pow_three_of_mem_A h h.mem_A) (pow_three_of_mem_A h (d_mem_A h)) h.conj_mem
   refine Item1123Proof.conj_mul_inv_mem_of_pow_three_mem (g_mem_normalizer_d h117 h) ?_ ?_
     h.pow_eq_one (k := (i : ℤ)) ?_
-  · refine Sec10.mem_normalizer_zpowers_of_conj_mem ?_
+  · refine mem_normalizer_zpowers ?_
     rw [hcd, mul_inv_cancel_right]
     exact Subgroup.mem_zpowers d
   · rw [pow_three_of_mem_A h h.mem_A]
@@ -529,7 +501,7 @@ theorem commutator_g_x_mem (h : Sec11Data G A c L a R Y d x s r g)
       ring
     rw [e, h3, mul_inv_cancel]
   have hwd : x ^ (m - 1) ∈ Subgroup.zpowers d :=
-    mem_zpowers_of_pow_three_eq_one (d_mem_zpowers_x h) (orderOf_d h)
+    mem_zpowers_of_pow_three_eq_one (Item1115Proof.d_mem_zpowers_x h) (orderOf_d h)
       (Subgroup.zpow_mem_zpowers x _) hw3
   have hwA : x ^ (m - 1) * u ∈ A :=
     A.mul_mem (Subgroup.zpowers_le.mpr (d_mem_A h) hwd) hu
@@ -565,7 +537,7 @@ theorem commutator_eq_closure (h117 : Item117) (h : Sec11Data G A c L a R Y d x 
   have hDE : Subgroup.zpowers d ≤ E := Subgroup.zpowers_le.mpr hdE
   have hcR : c ∈ R := le_R_of_hyp91 h.toHyp91 h.mem_A
   have hxc : x * c = c * x :=
-    Subgroup.mem_centralizer_singleton_iff.mp (R_le_centralizer_c h (Item1116Proof.mem_R h).2.1)
+    Subgroup.mem_centralizer_singleton_iff.mp (Item1119Proof.R_le_centralizer_c h (Item1116Proof.mem_R h).2.1)
   have hac : a * c = c * a := commute_of_mem_A h h.a_mem h.mem_A
   have hga := commute_g_a h
   have hconjA : ∀ u ∈ A, u * e * u⁻¹ = e := fun u hu => by
@@ -573,21 +545,21 @@ theorem commutator_eq_closure (h117 : Item117) (h : Sec11Data G A c L a R Y d x 
   have hconjAd : ∀ u ∈ A, u * d * u⁻¹ = d := fun u hu => by
     rw [commute_of_mem_A h hu hdA, mul_inv_cancel_right]
   have hNx : x ∈ Subgroup.normalizer (E : Set G) := by
-    refine mem_normalizer_closure_pair ?_ ?_
+    refine LocalAnalysis.RankThreeTheoremC.uni_mem_normalizer_of_conj ?_ ?_
     · obtain ⟨z, hz, hxz⟩ := exists_conj_of_mem_A h he
       rw [hxz]
       exact E.mul_mem heE (hDE hz)
     · rw [← commute_d_x h, mul_inv_cancel_right]
       exact hdE
   have hNg : g ∈ Subgroup.normalizer (E : Set G) := by
-    refine mem_normalizer_closure_pair ?_ ?_
+    refine LocalAnalysis.RankThreeTheoremC.uni_mem_normalizer_of_conj ?_ ?_
     · have e1 : g * e * g⁻¹ = (g * e * g⁻¹ * e⁻¹) * e := by group
       rw [e1]
       exact E.mul_mem (hDE (conj_g_mem_of_mem_A h117 h he)) heE
     · rw [conj_g_d h117 h]
       exact hdE
   have hNA : ∀ u ∈ A, u ∈ Subgroup.normalizer (E : Set G) := fun u hu =>
-    mem_normalizer_closure_pair (by rw [hconjA u hu]; exact heE)
+    LocalAnalysis.RankThreeTheoremC.uni_mem_normalizer_of_conj (by rw [hconjA u hu]; exact heE)
       (by rw [hconjAd u hu]; exact hdE)
   have hax : ⁅a, x⁆ ∈ E := by
     rw [commutatorElement_def]
@@ -610,7 +582,7 @@ theorem commutator_eq_closure (h117 : Item117) (h : Sec11Data G A c L a R Y d x 
   have hcP : c ∈ sec11P R g := le_sup_left (a := R) hcR
   apply le_antisymm
   · rw [sec11P_eq_closure h hsc hrs]
-    refine commutator_closure_le ?_ ?_
+    refine commutator_le_of_gens ?_ ?_
     · rw [Subgroup.closure_le]
       intro t ht
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht
@@ -645,7 +617,7 @@ theorem commutator_eq_closure (h117 : Item117) (h : Sec11Data G A c L a R Y d x 
       have hw1 : g * c * g⁻¹ * c⁻¹ ≠ 1 := by
         intro h1
         apply h.g_not_mem
-        refine Sec10.mem_normalizer_zpowers_of_conj_mem ?_
+        refine mem_normalizer_zpowers ?_
         rw [mul_inv_eq_one.mp h1]
         exact Subgroup.mem_zpowers c
       have hw3 : orderOf (g * c * g⁻¹ * c⁻¹) = 3 := by
@@ -672,7 +644,7 @@ theorem false_of_commutator_eq_closure_c_d (h45 : Sec4.Item4_5) (h113 : Item113)
   have hcdN : Subgroup.normalizer ((sec11P R g : Subgroup G) : Set G) ≤
       Subgroup.normalizer ((Subgroup.closure {c, d} : Subgroup G) : Set G) := by
     rw [← hPP]
-    exact normalizer_le_normalizer_commutator _
+    exact normalizer_commutator_le_normalizer _
   have hNd := h'.normalizer_sec11P_le_normalizer_zpowers_d h113 h117 hcdN
   have htrans := h'.htrans hcdN hNd
   obtain ⟨-, hxR, hsR⟩ := Item1116Proof.mem_R h
@@ -688,7 +660,7 @@ theorem false_of_commutator_eq_closure_c_d (h45 : Sec4.Item4_5) (h113 : Item113)
     rw [Subgroup.closure_le]
     rintro y (rfl | rfl)
     · exact Subgroup.zpowers_le.mpr (Subgroup.subset_closure (by simp)) h.c_mem_zpowers_s
-    · exact Subgroup.zpowers_le.mpr (Subgroup.subset_closure (by simp)) (d_mem_zpowers_x h)
+    · exact Subgroup.zpowers_le.mpr (Subgroup.subset_closure (by simp)) (Item1115Proof.d_mem_zpowers_x h)
   have hgV : g ∈ Subgroup.normalizer
       ((Subgroup.closure ({s, x} : Set G) : Subgroup G) : Set G) := by
     refine Subgroup.mem_normalizer_fintype fun v hv => ?_

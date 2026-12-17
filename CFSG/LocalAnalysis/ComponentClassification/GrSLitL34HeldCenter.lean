@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34HeldCenterHe
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34HeldCenterCover
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitSol25
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Single
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -14,18 +17,6 @@ open CFSG Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem orderOf_eq_four {H : Type*} [Group H] {x : H} (h4 : x ^ 4 = 1) (h2 : x ^ 2 ≠ 1) :
-    orderOf x = 4 := by
-  have hd : orderOf x ∣ 2 ^ 2 := orderOf_dvd_of_pow_eq_one (by norm_num [h4])
-  obtain ⟨i, hi, hix⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
-  have hi2 : i = 2 := by
-    by_contra hne
-    apply h2
-    rw [← orderOf_dvd_iff_pow_eq_one, hix]
-    exact (pow_dvd_pow 2 (show i ≤ 1 by omega)).trans (by norm_num)
-  rw [hix, hi2]
-  norm_num
 
 theorem false_of_comm {H : Type*} [Group H]
     (hH : ∀ x y : H, x * y = y * x → orderOf x = 4 → orderOf y = 5 → False)
@@ -56,7 +47,7 @@ theorem false_of_comm {H : Type*} [Group H]
     rw [hθdef, hψdef, MonoidHom.comp_apply, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
       MulEquivClass.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, hπ,
       ← mem_map_iff_mem K.subtype_injective]
-    exact ⟨fun h => Sol25.oddIn_le_of_isPComponent hKM hK h,
+    exact ⟨fun h => Sol78.map_pPrimeCore_le_of_isPComponent' hKM hK h,
       fun h => Sol25.inf_le_oddIn hKM (mem_inf.2 ⟨h, k.2⟩)⟩
   have hθψ : ∀ k k' : ↥K, θ k = θ k' ↔ ψ k = ψ k' := by
     intro k k'
@@ -103,7 +94,7 @@ theorem false_of_comm {H : Type*} [Group H]
   have hy5 : orderOf (θ ⟨k₂, hk₂⟩ ^ 5 ^ (i - 1)) = 5 := by
     rw [orderOf_pow_of_dvd (pow_ne_zero _ (by norm_num)) hdvd, hiy,
       Nat.pow_div (Nat.sub_le i 1) (by norm_num), show i - (i - 1) = 1 by omega, pow_one]
-  exact hH _ _ (Commute.pow_right hxy _).eq (orderOf_eq_four hx4 hx2) hy5
+  exact hH _ _ (Commute.pow_right hxy _).eq (OddStandard.SmallF3.HarrisU33.Outside.orderOf_eq_four hx4 hx2) hy5
 
 end CFSG.ComponentClassification.GrSLit.L34HeldCenter
 
@@ -120,7 +111,7 @@ theorem l34HeldCenterFact :
   by_contra hne
   have hne' : u' * u' ∉ pPrimeCore 2 ↥J := fun h => hne ⟨u' * u', h, rfl⟩
   have hu'c : QuotientGroup.mk' (pPrimeCore 2 ↥J) u' ∈ center (↥J ⧸ pPrimeCore 2 ↥J) := by
-    rw [Sol78.fusionZStar_eq_comap] at hu'
+    rw [GrS4.fusionZStar_eq_comap_pPrimeCore] at hu'
     exact hu'
   obtain ⟨w, hwc, hw4, hw2⟩ := exists_orderOf_four hu'c hne'
   have hw : IsPGroup 2 (zpowers w) :=

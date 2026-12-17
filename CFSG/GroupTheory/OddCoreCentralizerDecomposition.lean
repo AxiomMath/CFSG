@@ -74,8 +74,8 @@ theorem eq_oddCore_mul_centralizer_of_isolated {X : Type*} [Group X] [Finite X] 
   have hN'O : N' ≤ oddCore (Shrink.{0} X) :=
     CFSG.BrauerSuzuki.Helpers.normal_odd_le_oddCore N' hN'n hN'odd
   have hOmap : (oddCore (Shrink.{0} X)).map e.toMonoidHom = oddCore X := by
-    rw [CFSG.QuasiDihedralFusion.oddCore_eq_pPrimeCore (Shrink.{0} X),
-      CFSG.QuasiDihedralFusion.oddCore_eq_pPrimeCore X]
+    rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two (Shrink.{0} X),
+      ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two X]
     exact CFSG.pPrimeCore_map_iso 2 e
   refine eq_oddCore_mul_centralizer_of_mem (X := X) hτ ?_
   intro g

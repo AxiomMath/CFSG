@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.Tri.LeechSpec
 public import CFSG.Monster.B.Co2.KstabMaximal
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Shared.Monster.VisCert.Basis
 
 public noncomputable section
 
@@ -73,9 +74,9 @@ theorem iUnion_orbit_seed :
   rwa [orbit_olq_v0] at h
 
 theorem smul_mem_shortSet_iff (k : OLq) {x : L2} : k • x ∈ shortSet ↔ x ∈ shortSet :=
-  kOp_mem_shortSet_iff k⁻¹
+  CFSG.Monster.B.TwoA.kOp_mem_shortSet_iff k⁻¹
 
-theorem qL_smul (k : OLq) (x : L2) : qL (k • x) = qL x := qL_kOp k⁻¹ x
+theorem qL_smul (k : OLq) (x : L2) : qL (k • x) = qL x := CFSG.Monster.B.TwoA.Unitary.qL_kOp k⁻¹ x
 
 theorem smul_mem_frameDelta_iff (k : OLq) {x : L2} : k • x ∈ frameDelta ↔ x ∈ frameDelta :=
   kOp_mem_frameDelta_iff k⁻¹
@@ -108,9 +109,9 @@ theorem orbit_invariants
       shortGraph.Adj ((s : OLq) • v0) ((s : OLq) • b) := by rw [hs]
   exact h1.trans (adj_smul_iff _)
 
-theorem dec_one_eq : dec 1 = ellCls 0 := dec_one_shiftLeft 0
+theorem dec_one_eq : dec 1 = ellCls 0 := Schur.dec_one_shiftLeft 0
 
-theorem dec_sixtyFour_eq : dec 64 = ellCls 6 := dec_one_shiftLeft 6
+theorem dec_sixtyFour_eq : dec 64 = ellCls 6 := Schur.dec_one_shiftLeft 6
 
 theorem bL_v0_ellCls (k : Fin 24) :
     bL v0 (ellCls k) = (popc 24 (12288 &&& gramRow k) : ZMod 2) := by
@@ -133,7 +134,7 @@ theorem add_v0_dec_fourThousand_mem :
     v0 + dec 4096 ∈ shortSet := by
   have h : v0 + dec 4096 = ellCls 13 := by
     rw [← dec_12288, ← dec_xor, show (12288 ^^^ 4096 : ℕ) = 1 <<< ((13 : Fin 24) : ℕ) by decide,
-      dec_one_shiftLeft]
+      Schur.dec_one_shiftLeft]
   rw [h]
   exact ellCls_mem_shortSet 13
 
@@ -162,7 +163,7 @@ theorem seed_qL
   fin_cases i
   · refine iff_of_false ?_ (by decide)
     change qL (v0 + v0) ≠ 1
-    rw [add_self_L2, QuadraticMap.map_zero]
+    rw [SpinLattice.add_self', QuadraticMap.map_zero]
     decide
   · exact iff_of_true qL_add_v0_dec_one rfl
   · refine iff_of_false ?_ (by decide)
@@ -179,7 +180,7 @@ theorem seed_delta
   fin_cases i
   · refine iff_of_false ?_ (by decide)
     change v0 + v0 ∉ frameDelta
-    rw [add_self_L2]
+    rw [SpinLattice.add_self']
     exact fun h => h.1 rfl
   · refine iff_of_false (fun h => ?_) (by decide)
     have h' : qL (v0 + dec 1) = 0 := h.2.1

@@ -51,8 +51,8 @@ theorem centPair_eq_sup (hz : z ∈ L) (htL : ∀ l ∈ L, l * t = t * l)
   apply le_antisymm
   · intro x hx
     rw [mem_centralizer_iff] at hx
-    have hxz : z * x = x * z := hx z (mem_sup_left (mem_zpowers z))
-    have hxt : t * x = x * t := hx t (mem_sup_right (mem_zpowers t))
+    have hxz : z * x = x * z := hx z (Subgroup.mem_sup_left (mem_zpowers z))
+    have hxt : t * x = x * t := hx t (Subgroup.mem_sup_right (mem_zpowers t))
     have hxC : x ∈ centralizer ({t} : Set G) := mem_centralizer_singleton_iff.2 hxt.symm
     rw [hC] at hxC
     obtain ⟨l, hl, s, hs, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hS0 hxC
@@ -176,8 +176,8 @@ theorem nonempty_quotient_centPair_equiv (hz : z ∈ L) (htL : ∀ l ∈ L, l * 
     obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective y
     have hkK : (k : G) ∈ (L ⊓ centZ z) ⊔ S0 := by rw [← hK]; exact k.2
     obtain ⟨c, hc, s, hs, hks⟩ := exists_mul_of_mem_sup_of_le_centralizer hS0C0 hkK
-    have hsK : s ∈ centPair z t := by rw [hK]; exact mem_sup_right hs
-    have hsU : s ∈ O2In (centPair z t) := by rw [hO2]; exact mem_sup_right hs
+    have hsK : s ∈ centPair z t := by rw [hK]; exact Subgroup.mem_sup_right hs
+    have hsU : s ∈ O2In (centPair z t) := by rw [hO2]; exact Subgroup.mem_sup_right hs
     refine ⟨⟨c, hc⟩, ?_⟩
     show QuotientGroup.mk' (CFSG.pCore 2 ↥(centPair z t)) (Subgroup.inclusion hC0K ⟨c, hc⟩) =
       QuotientGroup.mk' (CFSG.pCore 2 ↥(centPair z t)) k

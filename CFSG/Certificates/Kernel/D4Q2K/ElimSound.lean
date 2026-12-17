@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.D4Q2K.ElimDefs
 public import Certificates.Data.Kernel.RankElim
 public import Certificates.Data.CFSGNative.D4Q2.Check
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -24,58 +27,7 @@ theorem allBlk_get {b : Nat} {f : Nat → Bool} : ∀ {len : Nat}, allBlk b f le
       subst e
       exact h1
 
-theorem el_strictB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem el_strictN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem el_bAnd (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
-theorem el_or (c e : Bool) : Bool.rec (motive := fun _ => Bool) e true c = (c || e) := by
-  cases c <;> rfl
-
-theorem el_ne {a b : Nat} (h : Bool.not (Nat.beq a b) = true) : a ≠ b := by
-  intro e
-  subst e
-  rw [Nat.beq_refl] at h
-  exact Bool.false_ne_true h
-
 theorem el_zero_add (k : Nat) : nat_lit 0 + k = k := Nat.zero_add k
-
-theorem el_pts (P : Array Nat) (F : Array (Array Nat)) : (mkTabs P F).pts = P := rfl
-
-theorem el_eq_of_mem : ∀ {l₁ l₂ : List Nat}, l₁.Pairwise (· < ·) → l₂.Pairwise (· < ·) →
-    (∀ a, a ∈ l₁ ↔ a ∈ l₂) → l₁ = l₂
-  | [], [], _, _, _ => rfl
-  | [], b :: _, _, _, h => by cases (h b).2 (List.mem_cons.mpr (Or.inl rfl))
-  | a :: _, [], _, _, h => by cases (h a).1 (List.mem_cons.mpr (Or.inl rfl))
-  | a :: l₁, b :: l₂, h₁, h₂, h => by
-    rw [List.pairwise_cons] at h₁ h₂
-    have hab : a = b := by
-      rcases List.mem_cons.mp ((h a).1 (List.mem_cons.mpr (Or.inl rfl))) with e | e
-      · exact e
-      · rcases List.mem_cons.mp ((h b).2 (List.mem_cons.mpr (Or.inl rfl))) with e' | e'
-        · exact e'.symm
-        · have := h₂.1 a e
-          have := h₁.1 b e'
-          omega
-    subst hab
-    congr 1
-    apply el_eq_of_mem h₁.2 h₂.2
-    intro c
-    constructor
-    · intro hc
-      rcases List.mem_cons.mp ((h c).1 (List.mem_cons_of_mem _ hc)) with e | e
-      · have := h₁.1 c hc
-        omega
-      · exact e
-    · intro hc
-      rcases List.mem_cons.mp ((h c).2 (List.mem_cons_of_mem _ hc)) with e | e
-      · have := h₂.1 c hc
-        omega
-      · exact e
 
 theorem el_map_succ (f : Nat → Nat) (n k : Nat) :
     (List.range (n + 1)).map (fun i => f (k + i)) =
@@ -102,7 +54,7 @@ theorem el_walk (l E : Nat) : ∀ (n k b acc : Nat), walkR l E n k b acc = true 
         (strictB (Nat.succ (Nat.add acc (Nat.shiftLeft (nat_lit 1) (Nat.add (nat_lit 64) y))))
           fun acc' => walkR l E n (Nat.succ k) (Nat.succ y) acc') (Nat.blt y (nat_lit 6720)))
       (Nat.ble b y)) = true at h
-    simp only [el_strictB, el_bAnd, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq] at h
+    simp only [C690.gcSB, C690.gcBA, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq] at h
     obtain ⟨h1, h2, h3⟩ := h
     obtain ⟨ih1, ih2, ih3⟩ := el_walk l E n _ _ _ h3
     rw [el_map_succ]
@@ -184,10 +136,7 @@ theorem el_rowOf_sol {A S M TF : Nat → Nat} {x : Nat} (hx : ¬x < 2240) :
     · exact absurd (Nat.blt_eq.mp h) hx
   unfold rowOf
   rw [hb]
-  exact el_strictN _ _
-
-theorem el_tb_false {a m y : Nat} (ha : a < 2 ^ m) (hy : m ≤ y) : Nat.testBit a y = false :=
-  Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le ha (Nat.pow_le_pow_right Nat.zero_lt_two hy))
+  exact KS.QMdlK.strictN_q _ _
 
 theorem el_rowbit {A S M TF : Nat → Nat} {F : Array (Array Nat)}
     (hA : ∀ i < 2240, A i < 2 ^ 2240 ∧
@@ -210,7 +159,7 @@ theorem el_rowbit {A S M TF : Nat → Nat} {F : Array (Array Nat)}
       have hy3 : y - 2240 < 6720 - 2240 := Nat.sub_lt_sub_right hyle hy
       have hy2 : y - 2240 < 4480 := hy3
       have e : decide (y ≥ 2240) = true := decide_eq_true hyle
-      rw [ite_eq_right hy1, el_tb_false (m := 2240) (hA x hx1).1 hyle,
+      rw [ite_eq_right hy1, bit_hi (n := 2240) (hA x hx1).1 hyle,
         (hS x hx1).2 (y - 2240) hy2, e, Bool.true_and, Bool.false_or]
   · have hj : x - 2240 < 4480 := by omega
     rw [el_rowOf_sol hx1, ite_eq_right hx1, Nat.testBit_or, Nat.testBit_shiftLeft]
@@ -230,7 +179,7 @@ theorem el_rowbit {A S M TF : Nat → Nat} {F : Array (Array Nat)}
         · have e4 : x - 2240 ≠ y - 2240 := fun h => e3 (by
             rw [← Nat.sub_add_cancel hxle, h, Nat.sub_add_cancel hyle])
           rw [bne_iff_ne.mpr e3, bne_iff_ne.mpr e4]
-      rw [ite_eq_right hy1, el_tb_false (m := 2240) (hM _ hj).1 hyle,
+      rw [ite_eq_right hy1, bit_hi (n := 2240) (hM _ hj).1 hyle,
         (hT _ hj).2 (y - 2240) hy2, e, Bool.true_and, Bool.false_or, e2]
 
 theorem el_row {A S M TF NL : Nat → Nat} {F : Array (Array Nat)}
@@ -245,7 +194,7 @@ theorem el_row {A S M TF NL : Nat → Nat} {F : Array (Array Nat)}
     {x : Nat} (hx : x < 6720) (h : rowV A S M TF NL x = true) :
     (nbOf (mkTabs (ptCodes ()) F))[x]! =
       ((List.range (degK x)).map fun i => nbAt (NL x) (0 + i)).toArray := by
-  simp only [rowV, el_strictB, el_bAnd, Bool.and_eq_true] at h
+  simp only [rowV, C690.gcSB, C690.gcBA, Bool.and_eq_true] at h
   obtain ⟨hb, hp, hs⟩ := el_walk _ _ _ _ _ _ h.2
   generalize hys : (List.range (degK x)).map (fun i => nbAt (NL x) (0 + i)) = ys at hb hp hs ⊢
   have hlen : ys.length = degK x := by rw [← hys, List.length_map, List.length_range]
@@ -275,7 +224,7 @@ theorem el_row {A S M TF NL : Nat → Nat} {F : Array (Array Nat)}
     Array.getElem_range]
   apply Array.toList_inj.mp
   rw [Array.toList_filter, Array.toList_range, List.toList_toArray]
-  apply el_eq_of_mem (List.pairwise_lt_range.filter _) hp
+  apply eq_of_pairwise_lt (List.pairwise_lt_range.filter _) hp
   intro y
   rw [List.mem_filter, List.mem_range, hmem]
 
@@ -314,7 +263,7 @@ theorem elimK_sound {F : Array (Array Nat)} {A S M TF NL RC : Nat → Nat} {T : 
   · intro x hx
     rw [List.mem_range] at hx
     have he := hel x hx
-    simp only [elimV, treeK, el_strictB, el_bAnd, el_or, Bool.and_eq_true, Bool.or_eq_true,
+    simp only [elimV, treeK, C690.gcSB, C690.gcBA, B3M.mmBOr, Bool.and_eq_true, Bool.or_eq_true,
       Nat.beq_eq, Nat.blt_eq] at he
     simp only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq]
     rcases he.1 with h0 | ⟨h1, h2, h3, h4, h5⟩
@@ -323,7 +272,7 @@ theorem elimK_sound {F : Array (Array Nat)} {A S M TF NL RC : Nat → Nat} {T : 
       unfold CFSG.Sporadic.SuzRecog.ElimCert.adjB CFSG.Sporadic.SuzRecog.ElimCert.occB
       simp only [Bool.and_eq_true, Bool.or_eq_true, bne_iff_ne, List.any_eq_true, List.mem_range,
         beq_iff_eq]
-      refine ⟨el_ne h5, Or.inr ⟨pposOf (trAt T x), ?_, ?_⟩⟩
+      refine ⟨ne_of_not_beq h5, Or.inr ⟨pposOf (trAt T x), ?_, ?_⟩⟩
       · rw [hsz x hx]
         exact h3
       · rw [hget x hx _ h3]
@@ -334,10 +283,10 @@ theorem elimK_sound {F : Array (Array Nat)} {A S M TF NL RC : Nat → Nat} {T : 
     intro k hk
     rw [List.mem_range, hsz x hx] at hk
     have he := hel x hx
-    simp only [elimV, el_strictB, el_bAnd, Bool.and_eq_true] at he
+    simp only [elimV, C690.gcSB, C690.gcBA, Bool.and_eq_true] at he
     have hl := allBlk_get he.2 k hk
     rw [el_zero_add] at hl
-    simp only [listK, el_strictB, el_bAnd, el_or] at hl
+    simp only [listK, C690.gcSB, C690.gcBA, B3M.mmBOr] at hl
     unfold CFSG.KC.RankElim.listOK
     simp only [hget x hx k hk]
     cases hr : Nat.beq (rkOf (rcAt (RC x) k)) (nat_lit 0)
@@ -350,7 +299,7 @@ theorem elimK_sound {F : Array (Array Nat)} {A S M TF NL RC : Nat → Nat} {T : 
         exact Bool.false_ne_true (hr.symm.trans (Nat.beq_refl 0))
       simp only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, bne_iff_ne,
         hsz x hx, hget x hx _ ha, hsz _ hz, hget _ hz _ hb, and_true]
-      exact Or.inr ⟨⟨⟨⟨⟨⟨hpos, ha⟩, hz⟩, el_ne hxz⟩, el_ne hzy⟩, hra⟩, Or.inl ⟨⟨hb, hby⟩, hrb⟩⟩
+      exact Or.inr ⟨⟨⟨⟨⟨⟨hpos, ha⟩, hz⟩, ne_of_not_beq hxz⟩, ne_of_not_beq hzy⟩, hra⟩, Or.inl ⟨⟨hb, hby⟩, hrb⟩⟩
     · simp only [hr, Bool.and_eq_true, Bool.or_eq_true, Nat.blt_eq, Nat.beq_eq] at hl
       simp only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq]
       exact Or.inl (Or.inr ⟨Nat.eq_of_beq_eq_true hr, hl⟩)

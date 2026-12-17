@@ -23,7 +23,7 @@ theorem suPts_commuting_conjSub_iff {K : Type} [Group K] {Φ : SU σ m →* K}
   have hrr : uForm σ (suMat σ m z *ᵥ d) (suMat σ m z *ᵥ d) = 0 := by
     rw [uForm_mulVec]
     exact hdd
-  rw [ModelRank.conjSub_map, hComm hker hTd (hTd.conjSub z) hd hr hdd hrr]
+  rw [CaseH.conjSub_map, hComm hker hTd (hTd.conjSub z) hd hr hdd hrr]
   constructor
   · rintro (h | ⟨l, hl⟩)
     · exact h
@@ -35,7 +35,7 @@ theorem suPts_commuting_conjSub_mulAut_iff {K : Type} [Group K] (β : MulAut K)
     Commuting X (conjSub X g) ↔ Commuting X (conjSub X (β g)) := by
   have key : Commuting (X.map β.toMonoidHom) ((conjSub X g).map β.toMonoidHom) ↔
       Commuting X (conjSub X g) := CaseM.commuting_map_iff β.injective
-  rw [← key, ← ModelRank.conjSub_map, hX]
+  rw [← key, ← CaseH.conjSub_map, hX]
   rfl
 
 theorem suPts_fixed_of_uForm_eq_zero (hσ : ∀ c, σ (σ c) = c) {K : Type} [Group K]

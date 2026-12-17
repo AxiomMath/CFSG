@@ -37,31 +37,14 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.SignalizerFunctorTheorem.McBride.SzModel
 
-theorem two_pow_mod_five (m : ℕ) : 2 ^ (2 * m + 1) % 5 = 2 ∨ 2 ^ (2 * m + 1) % 5 = 3 := by
-  induction m with
-  | zero => simp
-  | succ k ih =>
-    have : 2 ^ (2 * (k + 1) + 1) = 4 * 2 ^ (2 * k + 1) := by ring
-    omega
-
-theorem five_dvd_sq_add_one (m : ℕ) : 5 ∣ (2 ^ (2 * m + 1)) ^ 2 + 1 := by
-  have h := two_pow_mod_five m
-  have h4 : (2 ^ (2 * m + 1)) ^ 2 % 5 = 4 := by
-    rcases h with h | h <;> rw [Nat.pow_mod, h]
-  omega
-
 theorem not_five_dvd_two_pow (m : ℕ) : ¬ 5 ∣ 2 ^ (2 * m + 1) := by
-  have := two_pow_mod_five m
-  generalize 2 ^ (2 * m + 1) = q at *
-  omega
-
-theorem not_five_dvd_two_pow_sub_one (m : ℕ) : ¬ 5 ∣ 2 ^ (2 * m + 1) - 1 := by
-  have := two_pow_mod_five m
+  have := two_pow_two_mul_add_one_mod_five m
   generalize 2 ^ (2 * m + 1) = q at *
   omega
 
@@ -72,11 +55,6 @@ theorem not_five_dvd_sq_mul_sub_one (m : ℕ) :
   rcases h5.dvd_mul.mp hd with h | h
   · exact not_five_dvd_two_pow m (h5.dvd_of_dvd_pow h)
   · exact not_five_dvd_two_pow_sub_one m h
-
-theorem pow_mod_eq_pow_mod_mod {a m n : ℕ} (h : a ^ n % m = 1) (p : ℕ) :
-    a ^ p % m = a ^ (p % n) % m := by
-  conv_lhs => rw [← Nat.div_add_mod p n, pow_add, pow_mul, Nat.mul_mod, Nat.pow_mod, h]
-  rw [one_pow, Nat.mod_mul_mod, one_mul, Nat.mod_mod]
 
 theorem not_twentyfive_dvd_sq_add_one {m : ℕ} (hp : (2 * m + 1).Prime) (h5 : 2 * m + 1 ≠ 5) :
     ¬ 25 ∣ (2 ^ (2 * m + 1)) ^ 2 + 1 := by

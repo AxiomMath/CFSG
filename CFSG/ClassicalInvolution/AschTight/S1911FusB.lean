@@ -4,26 +4,13 @@ public import CFSG.LocalAnalysis.ComponentClassification.OddCore
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Open.ClassicalInvolutionTheoremMilestoneDefs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.ClassicalInvolution.Disconnected.AschTight.S1911
 
 open CFSG.Open
-
-theorem exists_fixed_of_involutive' {α : Type*} [Finite α] {f : α → α}
-    (hf : Function.Involutive f) (hodd : Odd (Nat.card α)) : ∃ a, f a = a := by
-  classical
-  let := Fintype.ofFinite α
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnot : ¬ 2 ∣ Fintype.card α := by
-    rw [← Nat.card_eq_fintype_card]
-    exact fun h2 => (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2)
-  have hsq : hf.toPerm f ^ 2 ^ 1 = 1 := by
-    ext x
-    simp only [pow_one, pow_two, Equiv.Perm.mul_apply, Function.Involutive.coe_toPerm, hf x,
-      Equiv.Perm.one_apply]
-  exact Equiv.Perm.exists_fixed_point_of_prime (p := 2) (n := 1) hnot hsq
 
 variable {G : Type*} [Group G]
 
@@ -45,7 +32,7 @@ theorem exists_mul_mem_centralizer_of_odd [Finite G] {O : Subgroup G} (hO : Odd 
     calc k⁻¹ * a * k * (k⁻¹ * a * k * (o : G) * a⁻¹) * a⁻¹ =
         k⁻¹ * (a * a) * k * (o : G) * (a⁻¹ * a⁻¹) := by group
       _ = o := by rw [ha2, hainv, ha2]; group
-  obtain ⟨o, ho⟩ := exists_fixed_of_involutive' hφ hO
+  obtain ⟨o, ho⟩ := exists_fixed_of_involutive hφ hO
   refine ⟨o, o.2, ?_⟩
   have h := congrArg Subtype.val ho
   change k⁻¹ * a * k * (o : G) * a⁻¹ = o at h

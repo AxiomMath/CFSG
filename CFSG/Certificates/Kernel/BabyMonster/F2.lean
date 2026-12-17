@@ -158,3 +158,34 @@ namespace CFSG.KC.BM
 end CFSG.KC.BM
 
 end
+
+namespace CFSG.KC.BenesW
+
+public theorem forceB_eq (v : Nat) (k : Nat → Nat) : CFSG.KC.BM.forceB v k = k v := by
+  unfold CFSG.KC.BM.forceB
+  cases Nat.beq v 0 <;> rfl
+
+end CFSG.KC.BenesW
+
+namespace CFSG.KC.BM.SL
+
+public theorem andB_eq (a b : Bool) : andB a b = (a && b) := by
+  cases a <;> rfl
+
+end CFSG.KC.BM.SL
+
+namespace CFSG.KC.BM
+
+public theorem _root_.CFSG.KC.BM.Lat.latAndB_true {b c : Bool} (h : andB b c = true) : b = true ∧ c = true := by
+  cases b
+  · exact absurd h Bool.false_ne_true
+  · exact ⟨rfl, h⟩
+
+end CFSG.KC.BM
+
+namespace CFSG.KC.BM.OrbT
+
+public theorem _root_.CFSG.KC.BM.Pkt.pkt_andB_eq_true {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
+  cases a <;> cases b <;> decide
+
+end CFSG.KC.BM.OrbT

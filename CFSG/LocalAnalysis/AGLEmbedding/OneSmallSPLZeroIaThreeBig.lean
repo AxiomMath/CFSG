@@ -43,12 +43,6 @@ end Galois
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem coprime_three_card_pCore_two (M : Subgroup G) :
-    Nat.Coprime 3 (Nat.card (CFSG.pCore 2 ↥M)) := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (CFSG.pCore_isPGroup (p := 2) (G := ↥M))
-  rw [hk]
-  exact ((Nat.coprime_primes Nat.prime_three Nat.prime_two).mpr (by norm_num)).pow_right k
-
 theorem eq_of_mk_eq_three {M X : Subgroup G} (hXM : X ≤ M) (hX : IsPGroup 3 X) {a b : G}
     (ha : a ∈ X) (hb : b ∈ X)
     (hab : QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨a, hXM ha⟩ =
@@ -139,7 +133,7 @@ theorem mside_torus_of_big {M : Subgroup G} {z : G} (hzM : z ∈ M) {n e : ℕ} 
   refine ⟨r, mk ⟨t, htB.2⟩, hr5, hXel, hXcard.symm,
     coprime_six_orderOf_mk_of_isPGroup htB.2 hr hr2 hr3 htr,
     mk_mem_centralizer_of_commute htB.2 hzM (Subgroup.mem_centralizer_singleton_iff.mp htB.1),
-    mem_normalizer_barM htB.2 htX, ?_, fun k hk Y₀ hY₀ hYk => ?_⟩
+    LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM htB.2 htX, ?_, fun k hk Y₀ hY₀ hYk => ?_⟩
   · obtain ⟨x, hx, hne⟩ := hnt
     refine ⟨mk ⟨x, hXM hx⟩, Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hx), ?_⟩
     intro heq

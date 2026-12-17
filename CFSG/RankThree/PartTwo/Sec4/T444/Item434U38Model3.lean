@@ -28,6 +28,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theor
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import Certificates.Kernel.SchreierFam.C188002G
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders
 
 public section
 
@@ -70,10 +72,10 @@ section Chain3
 
 theorem chain3_ok :
     rawChainOK 513 (strong3.extract 0 7) strong3 (base3L.map Fin.val).toArray words3 1 = true :=
-  Certificates.certificate188002.chain.1.1
+  CertificateChecks.KernelSchreierFam.U38.chain.1.1
 
 theorem chain3_sizes :
-    rawOrbitSizes 513 strong3 (base3L.map Fin.val).toArray = [513, 512, 7, 3] := Certificates.certificate188002.chain.1.2
+    rawOrbitSizes 513 strong3 (base3L.map Fin.val).toArray = [513, 512, 7, 3] := CertificateChecks.KernelSchreierFam.U38.chain.1.2
 
 theorem Q3_arrays :
     ChainArrays Q3 (strong3.extract 0 7) strong3 (base3L.map Fin.val).toArray words3 :=
@@ -135,12 +137,12 @@ theorem sift3_mem {t : Array ℕ} {T : Equiv.Perm (Fin 513)} (hT : Rep 513 t T)
   exact mem_of_siftA Q3_arrays chain3_ok hT hs
 
 theorem gensO_valid (k : ℕ) (hk : k < 9) : validA 513 gensO[k]! = true :=
-  allLt_spec Certificates.certificate188002.chain.2.1 hk
+  allLt_spec CertificateChecks.KernelSchreierFam.U38.chain.2.1 hk
 
 theorem conj_gen_mem (a : ℕ) (ha : a < 2) (i : ℕ) (hi : i < 7) :
     permOfArr 513 gensO[7 + a]! * permOfArr 513 gensO[i]! * (permOfArr 513 gensO[7 + a]!)⁻¹ ∈ X' ∧
       (permOfArr 513 gensO[7 + a]!)⁻¹ * permOfArr 513 gensO[i]! * permOfArr 513 gensO[7 + a]! ∈ X' := by
-  have h1 := allLt_spec Certificates.certificate188002.chain.2.2 ha
+  have h1 := allLt_spec CertificateChecks.KernelSchreierFam.U38.chain.2.2 ha
   have h2 := allLt_spec h1 hi
   rw [Bool.and_eq_true] at h2
   have hg : validA 513 gensO[7 + a]! = true := gensO_valid (7 + a) (by omega)
@@ -398,3 +400,24 @@ theorem u38_K0_of_equiv {X : Type} [Group X] [Finite X] (hX : Nonempty (X ≃* p
 end Final
 
 end CFSG.RankThree.PartTwo.Sec4.Item434U38
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec18.Item185Proof
+open CFSG.Monster.B.Co2
+open CFSG.YGroups
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec4.Item434U38 (U38G X' strong1 base1 strong3 base3)
+
+public theorem X'_le_U38G : X' ≤ U38G := by
+  unfold X' U38G arrClosure
+  rw [Subgroup.closure_le]
+  rintro _ ⟨k, hk, rfl⟩
+  have hk7 : k < 7 := by rw [Sec4.Item434U38.gensX_size] at hk; exact hk
+  apply Subgroup.subset_closure
+  refine ⟨k, by rw [Sec4.Item434U38.gensO_size]; omega, ?_⟩
+  rw [Sec4.Item434U38.gensX_getElem k hk7]
+
+end CFSG.RankThree.PartTwo.Sec18.Item185Proof

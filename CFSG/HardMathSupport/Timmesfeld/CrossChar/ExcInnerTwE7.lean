@@ -27,7 +27,7 @@ theorem exists_orderOf_eq_of_dvd_add_one (K : Type) [Field K] [Finite K] {L : Ty
   classical
   have hK0 : ((Nat.card K : ℕ) : L) = 0 := by
     have : Fintype K := Fintype.ofFinite K
-    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, FiniteField.cast_card_eq_zero K,
+    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, Nat.cast_card_eq_zero K,
       map_zero]
   have : NeZero ((N : ℕ) : L) := ⟨by
     obtain ⟨m, hm⟩ := hN

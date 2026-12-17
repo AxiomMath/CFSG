@@ -7,6 +7,10 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Lift46
 public import CFSG.RankThree.PartTwo.Sec14.Item1413ProofDefs
 public import CFSG.RankThree.PartTwo.Sec17.RouteWire14
 public import CFSG.Sporadic.Mathieu.M22
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -33,18 +37,18 @@ theorem mem_normalizer_centralizer_pair {c d w : G} (hwd : w * d = d * w)
     · rw [Subgroup.closure_le]
       intro x hx
       rcases hx with rfl | rfl
-      · exact mul_mem (mem_closure_left _ _) (mem_closure_right _ _)
-      · exact mem_closure_right _ _
+      · exact mul_mem (b_mem_B _ _) (t_mem_Y _ _)
+      · exact t_mem_Y _ _
     · rw [Subgroup.closure_le]
       intro x hx
       rcases hx with rfl | rfl
       · have h1 : x * d * d⁻¹ ∈ Subgroup.closure ({x * d, d} : Set G) :=
-          mul_mem (mem_closure_left _ _) (inv_mem (mem_closure_right _ _))
+          mul_mem (b_mem_B _ _) (inv_mem (t_mem_Y _ _))
         simpa using h1
-      · exact mem_closure_right _ _
+      · exact t_mem_Y _ _
   rw [← Subgroup.centralizer_closure]
-  refine mem_normalizer_of_map_conj_eq ?_
-  rw [map_conj_centralizer, hcl]
+  refine mem_normalizer_of_map_conj_eq_self ?_
+  rw [burnsideMag568_map_conj_centralizer, hcl]
 
 theorem false_of_m22 (hTr : Step1422TransvR)
     (hCe : Step1422CentR) (hSR : Step1422SR) (h146 : Item146S14) (hbot : Item145BotS14)
@@ -58,7 +62,7 @@ theorem false_of_m22 (hTr : Step1422TransvR)
   have hM22s : IsSimpleGroup CFSG.Blueprint.NativeSporadic.M22 :=
     CFSG.Sporadic.Mathieu.fam_m22_simplicity.2.2
   have hM22p : ¬ (Nat.card CFSG.Blueprint.NativeSporadic.M22).Prime := by
-    rw [Sec4.Census.card_m22_eq]
+    rw [CFSG.Sporadic.Mathieu.card_M22]
     norm_num
   have hcL : c ∉ L := not_mem_of_mulEquiv_simple hD hM22p φ
   obtain ⟨R, hR', d, hdAL, hd1, hU0, hUR⟩ := hCe G A c₀ L₀ hR hfail c hcΓ L hL ⟨φ⟩
@@ -74,7 +78,7 @@ theorem false_of_m22 (hTr : Step1422TransvR)
       (fun Q hQ x hx => map_conj_mem_scriptQPi_top hnat hx hQ) hS' hw
   have hUS : U ≤ S := hUR.trans hRS
   have hUSw : U ≤ S.map (MulAut.conj w).toMonoidHom := by
-    rw [← Late.map_conj_eq_of_mem_normalizer hwU]
+    rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hwU]
     exact Subgroup.map_mono hUS
   have hconj : IsConjIn (xA A) S (S.map (MulAut.conj w).toMonoidHom) := by
     by_contra hc
@@ -84,12 +88,12 @@ theorem false_of_m22 (hTr : Step1422TransvR)
   have hXA : xA A ≤ Subgroup.normalizer (A : Set G) :=
     (pPrimeCoreOf_le 3 _).trans (Subgroup.centralizer_le_normalizer _)
   have hg : x⁻¹ * w ∈ Subgroup.normalizer (S : Set G) := by
-    refine mem_normalizer_of_map_conj_eq ?_
-    rw [← map_conj_map_conj, hxS, map_conj_map_conj, inv_mul_cancel, map_conj_one]
+    refine mem_normalizer_of_map_conj_eq_self ?_
+    rw [← map_conj_map_conj, hxS, map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one]
   have hgA : x⁻¹ * w ∈ Subgroup.normalizer (A : Set G) := mul_mem (inv_mem (hXA hx)) hw
   have hgc := hNS (Subgroup.mem_inf.mpr ⟨hg, hgA⟩)
   have hxc : x ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    centralizer_singleton_le_normalizer_zpowers c
+    ggCentralizer_le_normalizer_zpowers c
       (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hcA) (pPrimeCoreOf_le 3 _ hx))
   have hwc' : w ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
     have h1 := mul_mem hxc hgc

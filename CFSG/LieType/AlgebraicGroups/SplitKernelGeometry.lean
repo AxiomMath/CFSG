@@ -2,7 +2,7 @@ module
 
 public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Quotient.Kernel.Basic
 public import TauCeti.Algebra.AlgebraicGroup.Connected.AlgebraicallyClosed
-public import TauCeti.Algebra.AlgebraicGroup.Smooth.AlgebraicallyClosed
+public import TauCeti.Algebra.AlgebraicGroup.Smooth.PerfectField
 public import TauCeti.RingTheory.Spectrum.Prime.Topology
 
 public noncomputable section
@@ -149,7 +149,7 @@ theorem splitKernelQuotient_smooth
     (p : T →ₐc[k] B) (j : B →ₐc[k] T) (hj : j.comp p = BialgHom.id k T)
     [IsReduced B] :
     TauCeti.smoothCommHopfAlgProperty k (splitKernelQuotient p).obj :=
-  (TauCeti.smoothCommHopfAlgProperty_iff_isReduced_of_isAlgClosed k
+  (TauCeti.smoothCommHopfAlgProperty_iff_isReduced_of_perfectField k
     (splitKernelQuotient p).obj).mpr (splitKernelQuotient_isReduced p j hj)
 
 theorem splitKernelQuotient_geometricallyConnected

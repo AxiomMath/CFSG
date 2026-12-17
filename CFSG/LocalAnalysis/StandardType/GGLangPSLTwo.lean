@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGLangOrbitTwoTypeA
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.RationalTypeAModel
 public import CFSG.LieType.SeitzGeneration.SeitzStatus
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -39,8 +40,8 @@ theorem rationalComponent_typeA_psl_of_rho_pow_eq_id
       rationalComponent_rankOne_model S hT i hr1 (by rw [hA.2, hr1]) hQS
     exact ⟨2, f, le_rfl, hf1, hfeq, hmodel⟩
   · have h2 : 2 ≤ compRank (componentRoots (rootCharHom a) i) := by omega
-    have hTp := rootDiagUnit_pow_eq_one_of_forall hap
-    have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
+    have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
+    have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
     obtain ⟨ν, ψ, σ, κ, hν, hψ, hκ, hnorm, hΨ⟩ := exists_frame_of_typeA_tag_T_of_prime
       g2LongA2Frame_proved S hp hpL hTp i h2 hA.2
     obtain ⟨hs0, hs, -⟩ := outer_componentOrbitLength_spec S hT i
@@ -83,20 +84,6 @@ theorem rationalComponent_typeA_psl_of_rho_pow_eq_id
       have e1 := hψ.eq_of_eq hκ hnorm h01 (π.injective.ne h01.symm) (hfix x0 x1 h01)
       have e2 := hψ.eq_of_eq hκ hnorm h02 (π.injective.ne h02.symm) (hfix x0 x2 h02)
       exact h12 (e1.2.trans e2.2.symm)
-
-private theorem orbitTwo_charP_two
-    {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ f : ℕ} (S : LangSetup τ L p₀)
-    (hq : S.D.q = 2 ^ f) : CharP L 2 := by
-  have hf0 : f ≠ 0 := by
-    rintro rfl
-    have h := S.hqpow.1
-    rw [hq, pow_zero] at h
-    exact not_isPrimePow_one h
-  have h2L : ((2 : ℕ) : L) = 0 := by
-    have h := S.hqpow.2
-    rw [hq, Nat.cast_pow] at h
-    exact (pow_eq_zero_iff hf0).1 h
-  exact (CharP.charP_iff_prime_eq_zero Nat.prime_two).2 h2L
 
 theorem langPSLOfLengthTwo :
     ∀ (τ : Tag) (L : Type) [Field L] [IsAlgClosed L] (p₀ p f : ℕ) (S : LangSetup τ L p₀),

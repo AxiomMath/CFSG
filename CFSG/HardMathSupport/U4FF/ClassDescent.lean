@@ -107,7 +107,7 @@ theorem u4_exists_label (hC : Classif K n) (hnt : ∃ g, ρ g ≠ 1) {m : ℕ}
     intro x
     have := hid x
     rw [matRepE_apply] at this
-    simpa [Matrix.toLin'_apply] using this
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
   have hmat' : CFSG.QuasithinUnique.Setup.SL2Modules.matRep b g = 1 := by
     have : (CFSG.QuasithinUnique.Setup.SL2Modules.matRep b g).map ιD =
         (1 : Matrix (Fin _) (Fin _) (EndRing ρ)).map ιD := by

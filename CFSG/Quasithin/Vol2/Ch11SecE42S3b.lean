@@ -18,7 +18,7 @@ theorem fsuV_spec (h701 : Stmt7_0_1) {T Kp I : Subgroup G} (hfsu : FSU G T Kp I)
       pCoreOf 2 Kp ≤ Subgroup.centralizer (fsuV T I : Set G) ∧
       ¬ Kp ≤ Subgroup.centralizer (fsuV T I : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hL0 : conjClosure Kp T = Kp := conjClosure_eq_self hTKp
+  have hL0 : conjClosure Kp T = Kp := SecA.conjClosure_eq_of_le_normalizer hTKp
   obtain ⟨-, -, hNV, -⟩ := h701 G T Kp I hfsu
   have hNV' : Kp ⊔ T ≤ Subgroup.normalizer (fsuV T I : Set G) := hL0 ▸ hNV
   have hVR : fsuV T I ≤ reducedAggregate (Kp ⊔ T) := by
@@ -46,7 +46,7 @@ theorem list701Excl_autOn_of_fsu (hM24 : IsSimpleGroup ↥NativeSporadic.M24) (h
     (h325 : Stmt3_2_5) (h328 : Stmt3_2_8) {T Kp I : Subgroup G} (hfsu : FSU G T Kp I)
     (hTKp : T ≤ Subgroup.normalizer (Kp : Set G)) (hne1 : autOn Kp (fsuV T I) ≠ ⊥) :
     List701Excl ↥(autOn Kp (fsuV T I)) := by
-  have hL0 : fsuL0 T Kp = Kp := conjClosure_eq_self hTKp
+  have hL0 : fsuL0 T Kp = Kp := SecA.conjClosure_eq_of_le_normalizer hTKp
   have hL0' : conjClosure Kp T = Kp := hL0
   obtain ⟨hcomm, -, -, hcases⟩ := h701 G T Kp I hfsu
   have hTV := (fsuV_spec h701 hfsu hTKp).2.1
@@ -130,10 +130,10 @@ theorem exists_central_epi_autOn {K W : Subgroup G}
   have hle : CFSG.pCore 2 ↥K ≤ ψ'.ker := by
     intro k hk
     have hkO : (k : G) ∈ pCoreOf 2 K := by
-      rw [← SecD.pCoreOf_subgroupOf] at hk
+      rw [← subgroupOf_pCoreOf_eq] at hk
       exact hk
     rw [MonoidHom.mem_ker, hψk]
-    exact conjV_eq_one_of_mem_centralizer (hKN k.2) (hO hkO)
+    exact SecB.BK4.conjV_eq_one_of_mem (hKN k.2) (hO hkO)
   set φ := QuotientGroup.lift (CFSG.pCore 2 ↥K) ψ' hle with hφ
   have hφs : Function.Surjective φ := by
     intro a
@@ -146,8 +146,8 @@ theorem exists_central_epi_autOn {K W : Subgroup G}
     intro k hk
     have h1 : φ (QuotientGroup.mk ⟨k, hk⟩) = 1 := (MonoidHom.mem_ker).mp (h0 ▸ Subgroup.mem_top _)
     rw [hφ, QuotientGroup.lift_mk, hψk] at h1
-    exact SecD.mem_centralizer_of_conjV_eq_one (hKN hk) h1
-  exact SecA.le_center_of_normal_ne_top hQ hnt
+    exact SecF.O3CX.mem_centralizer_of_conjV_eq_one (hKN hk) h1
+  exact RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hQ hnt
 
 theorem kz_type (hF : Facts42) (hS : Facts42S3) (hF43 : Facts43) (hP : SecB.PointFacts)
     (hM24 : IsSimpleGroup ↥NativeSporadic.M24) (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
@@ -173,7 +173,7 @@ theorem kz_type (hF : Facts42) (hS : Facts42S3) (hF43 : Facts43) (hP : SecB.Poin
     have hmem : conjAct (fsuV T I') ⟨k, hKV hk⟩ ∈ autOn (kz L V₁ z) (fsuV T I') :=
       ⟨⟨k, hKV hk⟩, Subgroup.mem_subgroupOf.mpr hk, rfl⟩
     rw [h0, Subgroup.mem_bot] at hmem
-    exact SecD.mem_centralizer_of_conjV_eq_one (hKV hk) hmem
+    exact SecF.O3CX.mem_centralizer_of_conjV_eq_one (hKV hk) hmem
   exact hS.list701 _ n hc.hyp.one_lt hc.list hc.not_a36 hc.not_sl2pE _ π hπs hπk
     (list701Excl_autOn_of_fsu hM24 h701 h325 h328 hfsu hTK hne1)
 

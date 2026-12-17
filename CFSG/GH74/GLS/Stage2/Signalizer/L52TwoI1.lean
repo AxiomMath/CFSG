@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.L52TwoI1Basic
 public import CFSG.GH74.GLS.Stage2.Signalizer.L52TwoDefs
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBasic
+import CFSG.Shared.ClassicalInvolution.LBalance.Main
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public section
 
@@ -28,15 +30,15 @@ theorem exists_goodI1 [Finite G] {H U : Subgroup G} (hU2 : IsPGroup 2 ↥U) (hUH
   set B : Subgroup G := H ⊓ L with hB
   have hLC : L ≤ C := sSup_le fun K hK => hK.1
   have hCL : C ≤ normalizer (L : Set G) := by
-    rw [hL, I1.pLayerOf_eq_map_pLayer]
+    rw [hL, P34.pLayerOf_eq_map_P34]
     have hch : (pLayer ↥C 2).Characteristic :=
       ComponentClassification.CatalogueBPrimeJoin.pLayer_characteristic
     exact Subgroup.le_normalizer.trans
-      (LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (pLayer ↥C 2))
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map (pLayer ↥C 2))
   have hXO : ∀ x ∈ X, ∀ o ∈ pPrimeCoreOf 2 L, x * o * x⁻¹ ∈ pPrimeCoreOf 2 L := by
     intro x hx o ho
     have hx' : x ∈ normalizer ((pPrimeCoreOf 2 L : Subgroup G) : Set G) :=
-      LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (pPrimeCore 2 ↥L)
+      Holt.General.NoRelevant.normalizer_le_normalizer_map (pPrimeCore 2 ↥L)
         (hCL hx.2)
     exact (Subgroup.mem_normalizer_iff.1 hx' o).1 ho
   have hXB : ∀ x ∈ X, ∀ b ∈ B, x * b * x⁻¹ ∈ B := fun x hx b hb =>
@@ -46,9 +48,9 @@ theorem exists_goodI1 [Finite G] {H U : Subgroup G} (hU2 : IsPGroup 2 ↥U) (hUH
   have hsimple : IsSimpleGroup (↥L ⧸ pPrimeCore 2 ↥L) := I1.isSimpleGroup_of_isL2 hq3 hS
   have hqs : IsQuasisimple (↥L ⧸ pPrimeCore 2 ↥L) := I1.isQuasisimple_of_isL2 hq3 hS
   have heven : Even (Nat.card (↥L ⧸ pPrimeCore 2 ↥L)) :=
-    ComponentClassification.Burgoyne.even_card_of_isQuasisimple hqs
+    Prop27.even_card_of_quasisimple hqs
   have hZ : Subgroup.center (↥L ⧸ pPrimeCore 2 ↥L) = ⊥ :=
-    GH74.GLS.Stage2.Local.P27.S45.center_eq_bot_of_isL2 hS
+    SP.Local.altCover_center_eq_bot_of_isL2 hS
   obtain ⟨I, hIB, hIperf, hIX, hIsurj⟩ := I1.exists_perfect_core (X := X) hBL hXB hqs.1 hcov
   have hIL : I ≤ L := hIB.trans hBL
   have hIH : I ≤ H := hIB.trans inf_le_left

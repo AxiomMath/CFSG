@@ -45,8 +45,8 @@ theorem ker142_normal (hAab : IsMulCommutative A) (hcA : c ∈ A) : (ker142 A LB
     sup_le ((pPrimeCoreOf_le 3 K).trans le_sup_left)
       ((Subgroup.zpowers_le.mpr hcA).trans le_sup_right)
   refine (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr (sup_le ?_ ?_)
-  · exact le_normalizer_sup (A := K) hKN hKc
-  · exact le_normalizer_sup (A := A) hAO hAc
+  · exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Bs := K) hKN hKc
+  · exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Bs := A) hAO hAc
 
 @[expose] noncomputable def img142 (A : Subgroup G) (LB : Subgroup G → Subgroup G) (c : G)
     [(ker142 A LB c).Normal] (X : Subgroup G) :
@@ -270,3 +270,103 @@ end Alpha148
         Sec4.IsoLThreePi (↥L₂ ⧸ aschbacherSolvableCore 3 ↥L₂) p₂ (f₂ * e₂)))
 
 end CFSG.RankThree.PartTwo.Sec14
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec14
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {Y : Subgroup G} [(ker148 A Y).Normal]
+
+omit [Finite G] in
+public theorem img148_sup {X X' : Subgroup G} (hX : X ≤ Y ⊔ A) (hX' : X' ≤ Y ⊔ A) :
+    img148 A Y (X ⊔ X') = img148 A Y X ⊔ img148 A Y X' := by
+  unfold img148
+  rw [Subgroup.subgroupOf_sup hX hX', Subgroup.map_sup]
+
+end CFSG.RankThree.PartTwo.Sec14
+
+namespace CFSG.RankThree.PartTwo.Sec15
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec14
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec14.Main148.isLThreeEpsAt_congr148 {X X' : Type} [Group X] [Group X'] (e : X ≃* X') {p f : ℕ}
+    [Fact p.Prime] (h : IsLThreeEpsAt X p f) : IsLThreeEpsAt X' p f := by
+  rcases h with ⟨⟨φ⟩⟩ | ⟨hq, ⟨φ⟩⟩
+  · exact Or.inl ⟨e.symm.trans φ⟩
+  · exact Or.inr ⟨hq, ⟨e.symm.trans φ⟩⟩
+
+end CFSG.RankThree.PartTwo.Sec15
+
+namespace CFSG.RankThree.PartTwo.Sec14.Wales1411W.YFrame
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {Y : Subgroup G} [(ker148 A Y).Normal]
+
+omit [Finite G] in
+public theorem _root_.CFSG.RankThree.PartTwo.Sec14.Ronan148B.img148_map_conj {X : Subgroup G} (hX : X ≤ Y ⊔ A) {n : G} (hn : n ∈ Y ⊔ A) :
+    img148 A Y (X.map (MulAut.conj n).toMonoidHom) =
+      (img148 A Y X).map
+        (MulAut.conj (QuotientGroup.mk' (ker148 A Y) ⟨n, hn⟩)).toMonoidHom := by
+  ext z
+  constructor
+  · rintro ⟨k, hk, rfl⟩
+    obtain ⟨x, hx, hxk⟩ := Subgroup.mem_subgroupOf.mp hk
+    refine ⟨QuotientGroup.mk' (ker148 A Y) ⟨x, hX hx⟩,
+      ⟨⟨x, hX hx⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩, ?_⟩
+    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
+    rw [← map_inv, ← map_mul, ← map_mul]
+    congr 1
+    apply Subtype.ext
+    simpa using hxk
+  · rintro ⟨_, ⟨k, hk, rfl⟩, rfl⟩
+    refine ⟨⟨n, hn⟩ * k * ⟨n, hn⟩⁻¹, Subgroup.mem_subgroupOf.mpr
+      ⟨(k : G), Subgroup.mem_subgroupOf.mp hk, by simp⟩, ?_⟩
+    simp [map_mul, map_inv]
+
+end CFSG.RankThree.PartTwo.Sec14.Wales1411W.YFrame
+
+namespace CFSG.RankThree.PartTwo.Sec15.Sylow155NO
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec14
+open CFSG.GH74.GLS
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem img148_eq_bot_of_le_pPrimeCore {A M X : Subgroup G} [(ker148 A M).Normal]
+    (hX : X ≤ pPrimeCoreOf 3 M) : img148 A M X = ⊥ := by
+  rw [eq_bot_iff]
+  rintro _ ⟨x, hx, rfl⟩
+  rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
+  exact Subgroup.mem_subgroupOf.mpr (hX (Subgroup.mem_subgroupOf.mp hx))
+
+end CFSG.RankThree.PartTwo.Sec15.Sylow155NO
+
+namespace CFSG.RankThree.PartTwo.Sec14.Item148PtRes
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {Y : Subgroup G} [(ker148 A Y).Normal]
+
+omit [Finite G] in
+public theorem img148_commutator {X X' : Subgroup G} (hX : X ≤ Y ⊔ A) (hX' : X' ≤ Y ⊔ A) :
+    img148 A Y ⁅X, X'⁆ = ⁅img148 A Y X, img148 A Y X'⁆ := by
+  unfold img148
+  have key : ⁅X, X'⁆.subgroupOf (Y ⊔ A) =
+      ⁅X.subgroupOf (Y ⊔ A), X'.subgroupOf (Y ⊔ A)⁆ := by
+    have h1 : ⁅X, X'⁆ = (⁅X.subgroupOf (Y ⊔ A), X'.subgroupOf (Y ⊔ A)⁆).map (Y ⊔ A).subtype := by
+      rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hX,
+        Subgroup.map_subgroupOf_eq_of_le hX']
+    rw [h1]
+    exact Subgroup.comap_map_eq_self_of_injective (Y ⊔ A).subtype_injective _
+  rw [key, Subgroup.map_commutator]
+
+end CFSG.RankThree.PartTwo.Sec14.Item148PtRes

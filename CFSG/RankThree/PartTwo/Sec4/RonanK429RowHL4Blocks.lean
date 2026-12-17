@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowHSL2
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowHBlock
 public import CFSG.RankThree.PartTwo.Sec21.Item233TablesMatrix
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -11,12 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.RonanK429H
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4
 open CFSG.RankThree.PartTwo.Sec4.RonanK429
 open Matrix
-
-theorem l4_map_eq_one_of_isPerfect {X A : Type*} [Group X] [CommGroup A] [Group.IsPerfect X]
-    (φ : X →* A) (x : X) : φ x = 1 := by
-  have h : commutator X ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
-  rw [Group.IsPerfect.commutator_eq_top] at h
-  exact h (Subgroup.mem_top x)
 
 section Blocks
 
@@ -56,7 +51,7 @@ theorem l4_entry_eq_zero {D : GL ι K} {d : ι → K} (hD : (D : Matrix ι ι K)
 theorem l4_det_eq_one_of_isPerfect {X : Type*} [Group X] [Group.IsPerfect X] (φ : X →* GL κ K)
     (x : X) : ((φ x : GL κ K) : Matrix κ κ K).det = 1 := by
   have h := congrArg Units.val
-    (l4_map_eq_one_of_isPerfect ((GeneralLinearGroup.det : GL κ K →* Kˣ).comp φ) x)
+    (eq_one_of_perfect ((GeneralLinearGroup.det : GL κ K →* Kˣ).comp φ) x)
   rwa [MonoidHom.comp_apply, GeneralLinearGroup.val_det_apply, Units.val_one] at h
 
 @[expose] noncomputable def l4ToSL {X : Type} [Group X] [Group.IsPerfect X]

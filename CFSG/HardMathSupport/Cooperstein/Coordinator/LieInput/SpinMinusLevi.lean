@@ -45,7 +45,7 @@ theorem block_decomp_minus (hn : 4 ≤ n) (hlast : LastBlockEquiv n hirr) {Y : T
       A ≤ Subgroup.normalizer (C : Set (spinGroup (quadMinus n F b c))) ∧
       (C ≠ ⊥ → CFSG.IsQuasisimple ↥(C.map π) ∧
         IsClassicalTwoOrG2 (↥(C.map π) ⧸ Subgroup.center ↥(C.map π))) := by
-  obtain ⟨f, hf1, hfcard⟩ := CFSG.AGLEmbedding.ParabHub.exists_card_eq_two_pow F
+  obtain ⟨f, hf1, hfcard⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow F
   rcases hJ with ⟨lo, hi, hlh, hhi, rfl⟩ | ⟨a, ha, rfl⟩
   · let e1 := chEquivMinus hirr hlh hhi hn
     by_cases h3 : 3 ≤ hi - lo + 2

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GNegCore
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -12,23 +14,19 @@ variable {F : Type} [Field F] [CharP F 2]
 
 @[expose] def herm2 (u v : Fin 6 → F) : F := ∑ i, u i ^ 2 * v i
 
-theorem sq_add_two (a b : F) : (a + b) ^ 2 = a ^ 2 + b ^ 2 := by
-  have h := add_pow_char (p := 2) a b
-  simpa using h
-
 theorem sq_sum_two {ι : Type} (s : Finset ι) (f : ι → F) :
     (∑ i ∈ s, f i) ^ 2 = ∑ i ∈ s, f i ^ 2 := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
-  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, sq_add_two, ih]
+  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, sq_add_char2, ih]
 
 theorem herm2_add_left (u u' v : Fin 6 → F) : herm2 (u + u') v = herm2 u v + herm2 u' v := by
   unfold herm2
   rw [← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun i _ => ?_
   simp only [Pi.add_apply]
-  rw [sq_add_two]
+  rw [sq_add_char2]
   ring
 
 omit [CharP F 2] in
@@ -155,7 +153,7 @@ theorem herm2_iso_f {Y : Matrix (Fin 6) (Fin 6) F}
 
 theorem root_free_two (hF4 : ∀ x : F, x ^ 4 = x) (x : F) : x ^ 3 + x + 1 ≠ 0 := by
   intro h
-  have h3 : x ^ 3 = x + 1 := by linear_combination h - (x + 1) * (two_eq_zero' (F := F))
+  have h3 : x ^ 3 = x + 1 := by linear_combination h - (x + 1) * (RankThree.GF2n.Smith81.seg_two (K := F))
   have h4 : x ^ 4 = x ^ 2 + x := by linear_combination x * h3
   have hx2 : x ^ 2 = 0 := by linear_combination hF4 x - h4
   have hx : x = 0 := (pow_eq_zero_iff two_ne_zero).1 hx2

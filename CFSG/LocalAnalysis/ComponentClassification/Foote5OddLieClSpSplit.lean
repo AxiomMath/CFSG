@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClSpField
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpSplit
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,8 +15,7 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl (statedSp_ext mem_statedSp_iff
   leviSp coe_leviSp)
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (eigenPlus eigenMinus invSMulOp
-  similitudeCentralizer exists_bilin_split_equiv eigen_ne_bot isCompl_ker_sub_one_ker_add_one
-  invSMulOp_mul_self bilin_eq_zero_swap)
+  similitudeCentralizer exists_bilin_split_equiv eigen_ne_bot invSMulOp_mul_self bilin_eq_zero_swap)
 open CFSG.ComponentClassification.TBLit CFSG.ComponentClassification.Burgoyne.PSL
 open CFSG.ComponentClassification.Burgoyne.Proj CFSG.ComponentClassification.Burgoyne.Sp
 open scoped commutatorElement MatrixGroups
@@ -40,7 +41,7 @@ theorem eigen_of_fix {Q : Subgroup (StatedSp r K)} (hQq : IsQuasisimple Q)
     (hfix : ∀ g ∈ Q, (conjAut r K D * fieldAut r K τ) (proj r K g) = proj r K g) :
     (W ≠ ⊥ → τ = 1) ∧ ∀ v ∈ W, ∃ μ : K,
       ((D : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) *ᵥ v = μ • v := by
-  have hperf := commutator_eq_self_of_isQuasisimple hQq
+  have hperf := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hQq
   have key : ∀ v ∈ W, v ≠ 0 → τ = 1 ∧ ∃ μ : K,
       ((D : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) *ᵥ v = μ • v := by
     intro v hv hv0
@@ -91,7 +92,7 @@ theorem eq_one_splitSelf (hK : ringChar K ≠ 2) (hr : 2 ≤ r)
   have : Fact p.Prime := ⟨CharP.char_is_prime K p⟩
   have : NeZero r := ⟨by omega⟩
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
-  have hodd := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+  have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
   set M := ((A : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) with hM
   have hd0 : l ^ 2 ≠ 0 := pow_ne_zero 2 hl0
   have hJA : Mᵀ * formJ r K = formJ r K * M := transpose_mul_formJ hd0 hJ hAA
@@ -103,7 +104,7 @@ theorem eq_one_splitSelf (hK : ringChar K ≠ 2) (hr : 2 ≤ r)
     intro v w
     simp only [invSMulOp, LinearMap.smul_apply, linA_apply, map_smul, LinearMap.smul_apply,
       smul_eq_mul]
-    rw [form_similitude hJ]
+    rw [SymplecticHigher.pairedSympForm_mulVec_of_formJ hJ]
     field_simp
   have hAns' : ∀ c : K, ((linA A : LinearMap.GeneralLinearGroup K (Fin r ⊕ Fin r → K)) :
       Module.End K (Fin r ⊕ Fin r → K)) ≠ c • 1 :=
@@ -148,7 +149,7 @@ theorem eq_one_splitSelf (hK : ringChar K ≠ 2) (hr : 2 ≤ r)
     rw [coe_transvSp, add_mulVec, one_mulVec, smul_mulVec, transvN_mulVec,
       bilin_eq_zero_swap (B := pairedSympForm K r) pairedSympForm_isAlt (horth w hw v hv),
       zero_smul, smul_zero, add_zero]
-  have hoddy := odd_orderOf_of_mem hRodd hy
+  have hoddy := ABGTheoremB.odd_orderOf_of_mem hRodd hy
   obtain ⟨D, τ, rfl⟩ := CatalogueBSymplecticRepresentation.automorphism_standard hK hr y
   obtain ⟨hτ, hPe⟩ := eigen_of_fix hqP hTP fun g hg => fix_of_spCent hinj hRodd hRi hRc rfl
     (fixSub_le A _)
@@ -173,7 +174,7 @@ theorem skewSplit_core (hK : ringChar K ≠ 2) (hr : 2 ≤ r) (hrq : 3 ≤ r ∨
   set p := ringChar K with hp
   have : Fact p.Prime := ⟨CharP.char_is_prime K p⟩
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
-  have hoddy := odd_orderOf_of_mem hRodd hy
+  have hoddy := ABGTheoremB.odd_orderOf_of_mem hRodd hy
   have hyt := hRi y hy
   obtain ⟨D, τ, rfl⟩ := CatalogueBSymplecticRepresentation.automorphism_standard hK hr y
   have hq := isQuasisimple_leviSL_range hr hrq (K := K)
@@ -182,7 +183,7 @@ theorem skewSplit_core (hK : ringChar K ≠ 2) (hr : 2 ≤ r) (hrq : 3 ≤ r ∨
     fun g hg => fix_of_spCent hinj hRodd hRi hRc rfl
       (by rintro _ ⟨x, rfl⟩; exact leviSL_mem_spCent x)
       (fun f hf q hq' => conj_mem_leviSL_range h2 hf hq') hq hy hg
-  have hperf := commutator_eq_self_of_isQuasisimple hq
+  have hperf := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hq
   have key : ∀ i j : Fin r, i ≠ j → τ = 1 ∧
       ((D : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) * levN i j =
         levN i j * ((D : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) := by

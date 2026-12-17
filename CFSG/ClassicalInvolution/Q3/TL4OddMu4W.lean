@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4OddMu4V
 public import CFSG.ClassicalInvolution.Q3.TL4OddMu4D
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,12 +18,6 @@ theorem mem_coreAt_of_sq_sq {Y : Type} [Group Y] {L : Subgroup Y} {a e : Y} (he 
   le_coreAt a (isPGroup_zpowers_of_sq_sq h4) (Subgroup.zpowers_le.mpr he)
     (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr hea))
     (Subgroup.mem_zpowers e)
-
-theorem mul_mul_self_of_comm {Y : Type} [Group Y] {a b : Y} (h : a * b = b * a) :
-    a * b * (a * b) = a * a * (b * b) := by
-  calc a * b * (a * b) = a * (b * a) * b := by group
-    _ = a * (a * b) * b := by rw [← h]
-    _ = a * a * (b * b) := by group
 
 section Cit3
 
@@ -97,7 +93,7 @@ theorem exists_three_layers3 (hL : TightLargeHypR r n Y R S t)
       ((linkLayerAt _ _ t).mul_mem
         (coreAt_le_linkLayerAt hF.memJ (mem_coreAt_of_sq_sq hF.memy hy4 cty.eq.symm))
         (coreAt_le_linkLayerAt hF.memK (mem_coreAt_of_sq_sq hF.memx' hx'4 ctx'.eq.symm)))
-      (by rw [mul_mul_self_of_comm cyx', hF.sqy, hF.sqx', hutu]) ?_
+      (by rw [alg_sq cyx', hF.sqy, hF.sqx', hutu]) ?_
       (by rw [← mul_assoc x y x']; exact hs2)
     have h1 := (linkLayerAt _ _ t).mul_mem
       (coreAt_le_linkLayerAt hF.memJ (mem_coreAt_of_sq_sq hu.mem hu1 ctu.symm))
@@ -119,7 +115,7 @@ theorem exists_three_layers3 (hL : TightLargeHypR r n Y R S t)
       ((linkLayerAt _ _ u).mul_mem
         (coreAt_le_linkLayerAt hKJ (mem_coreAt_of_sq_sq hF.memx hx4 cux.eq.symm))
         (coreAt_le_linkLayerAt hF.memKJ (mem_coreAt_of_sq_sq hF.memx' hx'4 cux'.eq.symm)))
-      (by rw [mul_mul_self_of_comm cxx', hF.sqx, hF.sqx', httu]) ?_ ?_
+      (by rw [alg_sq cxx', hF.sqx, hF.sqx', httu]) ?_ ?_
     · have h1 := (linkLayerAt _ _ u).mul_mem
         (coreAt_le_linkLayerAt hKJ (mem_coreAt_of_sq_sq ht.mem ht1 ctu))
         (coreAt_le_linkLayerAt hF.memKJ (mem_coreAt_of_sq_sq htu.mem htu1 cutu.symm))
@@ -145,7 +141,7 @@ theorem exists_three_layers3 (hL : TightLargeHypR r n Y R S t)
       ((linkLayerAt _ _ (t * u)).mul_mem
         (coreAt_le_linkLayerAt hKK' (mem_coreAt_of_sq_sq hF.memx hx4 cxtu.eq.symm))
         (coreAt_le_linkLayerAt hJK' (mem_coreAt_of_sq_sq hF.memy hy4 cytu.eq.symm)))
-      (by rw [mul_mul_self_of_comm cxy, hF.sqx, hF.sqy]) ?_ ?_
+      (by rw [alg_sq cxy, hF.sqx, hF.sqy]) ?_ ?_
     · exact (linkLayerAt _ _ (t * u)).mul_mem
         (coreAt_le_linkLayerAt hKK' (mem_coreAt_of_sq_sq ht.mem ht1 cttu))
         (coreAt_le_linkLayerAt hJK' (mem_coreAt_of_sq_sq hu.mem hu1 cutu))

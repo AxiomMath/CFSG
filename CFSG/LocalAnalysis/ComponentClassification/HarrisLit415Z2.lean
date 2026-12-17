@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415Z
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415E8c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -28,7 +31,7 @@ theorem Dstar_comm_z₁ {d : X}
     ⟨⟨d, hdM⟩, (mem_inf.mp hd).2, rfl⟩
   rw [hc.KBar_eq] at h1
   have h2 := hc.prod.le_normalizer₁ (mem_inf.mp h1).1
-  exact (hc.comm_iff d hdW hdM).mpr ((L415.IsProd.mem_normalizer_iff_map _ _).mp h2)
+  exact (hc.comm_iff d hdW hdM).mpr ((mem_normalizer_iff_map_eq _ _).mp h2)
 
 theorem relIndex_V₀ {𝒱 : Subgroup X} (hW𝒱 : W ≤ 𝒱)
     (hstar : ∀ v ∈ 𝒱, v * z₁ * v⁻¹ = z₁ ∨ v * z₁ * v⁻¹ = t * z₁ * t⁻¹)
@@ -150,7 +153,7 @@ theorem center_V₀ (hKC : AutPSL2CentralizerInput) {𝒱 : Subgroup X} (h𝒱 :
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
     omega
-  have hxW : x ∈ W := hc.T_le_W (mem_sup_left (mem_sup_right hxD))
+  have hxW : x ∈ W := hc.T_le_W (Subgroup.mem_sup_left (Subgroup.mem_sup_right hxD))
   have hxt : x * t = t * x := mem_centralizer_singleton_iff.mp (hs.sylow.le (mem_inf.mp hxD).1)
   obtain ⟨α, hαW, hαz, hα⟩ : ∃ α ∈ W, α * z₁ = z₁ * α ∧ (α = x ∨ α = x * t) := by
     by_cases hxz : x * z₁ = z₁ * x
@@ -206,8 +209,8 @@ theorem center_V₀ (hKC : AutPSL2CentralizerInput) {𝒱 : Subgroup X} (h𝒱 :
     obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := L415.mem_sup_of_commute hc.comm_beta_z haβz
     have hτc := hac τ hτ
     have hτz : τ * z * τ⁻¹ = z := by rw [← hz𝒱 τ (mem_inf.mp hτ).1]; group
-    rcases L415.mem_zpowers_two hβ2 ha₁ with h1 | h1 <;>
-      rcases L415.mem_zpowers_two hz2 ha₂ with h2 | h2 <;> rw [h1, h2]
+    rcases mem_zpowers_involution hβ2 ha₁ with h1 | h1 <;>
+      rcases mem_zpowers_involution hz2 ha₂ with h2 | h2 <;> rw [h1, h2]
     · left
       group
     · right
@@ -256,13 +259,13 @@ theorem center_V₀ (hKC : AutPSL2CentralizerInput) {𝒱 : Subgroup X} (h𝒱 :
       rw [show t * z₁ * t⁻¹ * (t * z₁ * t⁻¹) = t * (z₁ * z₁) * t⁻¹ by group, hz₁2']
       group
     have hz₂B₁ : t * z₁ * t⁻¹ ∉ zpowers z₁ := fun h2 => by
-      rcases L415.mem_zpowers_two hz₁2' h2 with h3 | h3
+      rcases mem_zpowers_involution hz₁2' h2 with h3 | h3
       · apply hz₁1
         calc z₁ = t⁻¹ * (t * z₁ * t⁻¹) * t := by group
           _ = 1 := by rw [h3]; group
       · exact hc.z₁_ne h3.symm
     obtain ⟨-, -, hcard⟩ := L415.elem_sup hB₁c hB₁2 hz₂2 hz₂B₁ (fun a ha => by
-      rcases L415.mem_zpowers_two hz₁2' ha with rfl | rfl
+      rcases mem_zpowers_involution hz₁2' ha with rfl | rfl
       · simp
       · exact hc.z₁_comm_z₂)
     rw [hcard, L415.card_zpowers_two hz₁2' hz₁1]

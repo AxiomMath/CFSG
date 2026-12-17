@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.SzUCount
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -14,19 +15,11 @@ structure BenderRootData (R : Type*) [Group R] (q n : ℕ) : Prop where
 @[expose] def BenderCenterSqOne (R : Type*) [Group R] : Prop :=
   ∀ x : R, (∀ y : R, x * y = y * x) → x ^ 2 = 1
 
-theorem card_sq_eq_card_sq_of_mulEquiv {A B : Type*} [Group A] [Group B] (θ : A ≃* B) (a : A) :
-    Nat.card {x : A // x ^ 2 = a} = Nat.card {y : B // y ^ 2 = θ a} :=
-  Nat.card_congr
-    { toFun := fun x => ⟨θ x, by rw [← map_pow, x.2]⟩
-      invFun := fun y => ⟨θ.symm y, by rw [← map_pow, y.2, MulEquiv.symm_apply_apply]⟩
-      left_inv := fun x => Subtype.ext (θ.symm_apply_apply x)
-      right_inv := fun y => Subtype.ext (θ.apply_symm_apply y) }
-
 theorem BenderRootData.congr {A B : Type*} [Group A] [Group B] {q n : ℕ}
     (h : BenderRootData A q n) (θ : A ≃* B) : BenderRootData B q n where
-  card_sq_one := by rw [← map_one θ, ← card_sq_eq_card_sq_of_mulEquiv, h.card_sq_one]
+  card_sq_one := by rw [← map_one θ, ← card_sq_eq_congr, h.card_sq_one]
   card_sq r hr1 hr2 := by
-    rw [← θ.apply_symm_apply r, ← card_sq_eq_card_sq_of_mulEquiv]
+    rw [← θ.apply_symm_apply r, ← card_sq_eq_congr]
     refine h.card_sq _ (fun h1 => hr1 ?_) ?_
     · rw [← θ.apply_symm_apply r, h1, map_one]
     · rw [← map_pow, hr2, map_one]

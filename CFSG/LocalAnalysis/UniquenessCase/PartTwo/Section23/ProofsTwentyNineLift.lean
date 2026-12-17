@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KBorelFixed
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22a
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 

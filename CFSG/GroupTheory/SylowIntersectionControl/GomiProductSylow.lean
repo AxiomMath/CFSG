@@ -22,7 +22,7 @@ theorem isSylowTwoOf_inf_of_forall (hN : IsDirectProduct S N) (hH : IsPGroup 2 H
   intro r hr
   refine hN.mem_of_coord_mem (hR.1 hr) fun B hB => ?_
   have hproj : projIn S B R ≤ H ⊓ B :=
-    PermSylowTwo.le_of_isSylowTwoOf_of_isPGroup (h B hB) (fun x hx => (hN.mem_projIn_iff hB).mpr
+    H13.NQCore.le_of_sylowTwo (h B hB) (fun x hx => (hN.mem_projIn_iff hB).mpr
       ⟨⟨x, hN.le hB hx.2⟩, hPR ⟨hx.1, hN.le hB hx.2⟩, hN.coord_of_mem hB hx.2⟩) (projIn_le B R)
       (hR.2.1.of_surjective (projInHom hN hB hR.1) (projInHom_surjective hN hB hR.1))
   exact (hproj ((hN.mem_projIn_iff hB).mpr ⟨⟨r, hR.1 hr⟩, hr, rfl⟩)).1

@@ -17,16 +17,16 @@ variable {G : Type} [Group G]
 theorem l515S_conj_inv {X : Subgroup G} {g : G} (h : CFSG.conjugate X g = X) :
     CFSG.conjugate X g⁻¹ = X := by
   calc CFSG.conjugate X g⁻¹ = CFSG.conjugate (CFSG.conjugate X g) g⁻¹ := by rw [h]
-    _ = CFSG.conjugate X (g * g⁻¹) := sec5b517_conjugate_conjugate X g g⁻¹
+    _ = CFSG.conjugate X (g * g⁻¹) := GF2Type.CenterFour.cj_conj_conj X g g⁻¹
     _ = X := by rw [mul_inv_cancel]; exact sec5b517_conjugate_one X
 
 theorem l515S_conj_triple {X : Subgroup G} {g h : G} (hX : CFSG.conjugate X g = X)
     (hXh : CFSG.conjugate (CFSG.conjugate X h) g = CFSG.conjugate X h) :
     CFSG.conjugate X (g⁻¹ * h * g) = CFSG.conjugate X h := by
   calc CFSG.conjugate X (g⁻¹ * h * g) = CFSG.conjugate (CFSG.conjugate X (g⁻¹ * h)) g :=
-        (sec5b517_conjugate_conjugate X (g⁻¹ * h) g).symm
+        (GF2Type.CenterFour.cj_conj_conj X (g⁻¹ * h) g).symm
     _ = CFSG.conjugate (CFSG.conjugate (CFSG.conjugate X g⁻¹) h) g := by
-        rw [← sec5b517_conjugate_conjugate X g⁻¹ h]
+        rw [← GF2Type.CenterFour.cj_conj_conj X g⁻¹ h]
     _ = CFSG.conjugate (CFSG.conjugate X h) g := by rw [l515S_conj_inv hX]
     _ = CFSG.conjugate X h := hXh
 

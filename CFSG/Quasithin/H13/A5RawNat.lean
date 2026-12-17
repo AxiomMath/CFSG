@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.H13.A6Realize
 public import CFSG.Quasithin.H13.L32NModule
 public import CFSG.Quasithin.H13.A5Inputs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -10,30 +14,6 @@ namespace CFSG.Quasithin.H13.A5
 
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.A5Model
 open scoped IsMulCommutative
-
-theorem allOnes_not_mem_coreMod : G6.allOnes 5 ∉ G6.coreMod 5 := by
-  rw [G6.mem_coreMod]
-  decide
-
-theorem allOnes5_sq : G6.allOnes 5 ^ 2 = 1 := by decide
-
-theorem allOnes5_ne_one : G6.allOnes 5 ≠ 1 := by decide
-
-theorem conjAct_coe {G : Type} [Group G] (V : Subgroup G) (g : ↥(Subgroup.normalizer (V : Set G)))
-    (v : ↥V) : ((conjAct V g v : ↥V) : G) = g * v * (g : G)⁻¹ :=
-  CFSG.Quasithin.AutOn.coe_conjAct_apply V g v
-
-theorem mem_zpowers_allOnes5 {x : G6.PermMod 5} :
-    x ∈ Subgroup.zpowers (G6.allOnes 5) → x = 1 ∨ x = G6.allOnes 5 := by
-  rintro ⟨k, rfl⟩
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : orderOf (G6.allOnes 5) = 2 := orderOf_eq_prime allOnes5_sq allOnes5_ne_one
-  show G6.allOnes 5 ^ k = 1 ∨ G6.allOnes 5 ^ k = G6.allOnes 5
-  rw [← zpow_mod_orderOf, h2]
-  have : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by omega
-  rcases this with h | h <;> rw [h]
-  · left; exact zpow_zero _
-  · right; exact zpow_one _
 
 @[expose] def nat5Hom : ↥(FFModel.altDn 5).sec →* W5 where
   toFun x := Multiplicative.ofAdd
@@ -53,10 +33,10 @@ theorem ker_nat5Hom :
   constructor
   · intro hx
     have hx' : (show G6.PermMod 5 from x.1) ∈ Subgroup.zpowers (G6.allOnes 5) ⊓ G6.coreMod 5 := hx
-    rcases mem_zpowers_allOnes5 hx'.1 with h | h
+    rcases Vol2.Ch10.SecC.allOnes_zpow hx'.1 with h | h
     · have : x = 1 := Subtype.ext h
       rw [this, map_one]
-    · exact absurd (h ▸ x.2) allOnes_not_mem_coreMod
+    · exact absurd (h ▸ x.2) VolI.allOnes_not_mem
   · intro hx
     have h1 : x = 1 := by
       apply Subtype.ext
@@ -90,7 +70,7 @@ theorem autOnHom_eq_one_iff {L V : Subgroup G} (hL : L ≤ Subgroup.normalizer (
     rw [A6.autOnHom_apply] at h1
     have h2 := congrArg Subtype.val h1
     have h3 : (l : G) * v * (l : G)⁻¹ = v := by
-      rw [← conjAct_coe V ⟨l, hL l.2⟩ ⟨v, hv⟩]
+      rw [← M22F.conjAct_apply_m22f V ⟨l, hL l.2⟩ ⟨v, hv⟩]
       simpa using h2
     calc v * (l : G) = (l : G) * v * (l : G)⁻¹ * l := by rw [h3]
       _ = (l : G) * v := by group
@@ -100,7 +80,7 @@ theorem autOnHom_eq_one_iff {L V : Subgroup G} (hL : L ≤ Subgroup.normalizer (
     intro v
     rw [A6.autOnHom_apply]
     apply Subtype.ext
-    rw [conjAct_coe V ⟨l, hL l.2⟩ v]
+    rw [M22F.conjAct_apply_m22f V ⟨l, hL l.2⟩ v]
     show (l : G) * v * (l : G)⁻¹ = ((1 : MulAut ↥V) v : G)
     rw [MulAut.one_apply, ← h v v.2]
     group
@@ -110,7 +90,7 @@ theorem exists_rawData5_of_nat {L V : Subgroup G} [IsMulCommutative ↥V]
     (h : AlternatingNatural (V := ↥V) (autOn L V) ⊤ ⊥ 5) :
     Nonempty (RawData5 L (Subgroup.centralizer (V : Set G)) V) := by
   obtain ⟨π, hπ⟩ := h
-  have hinj := hπ.injective_of_faithful (A6.altDn_faithful (by norm_num))
+  have hinj := hπ.injective_of_faithful (altDn_faithful_of_five_le (by norm_num))
   let e : ↥(alternatingGroup (Fin 5)) ≃* ↥(autOn L V) := MulEquiv.ofBijective π ⟨hinj, hπ.1⟩
   obtain ⟨E, hE⟩ := G64.RealizesVia.exists_modEquiv hπ
   refine ⟨{ hnorm := hL
@@ -142,7 +122,7 @@ theorem not_nine_dvd_card_autOn [Finite G] {K V : Subgroup G}
     (hK : Nonempty (↥K ⧸ CFSG.pCore 2 ↥K ≃* alternatingGroup (Fin 5)))
     (hKV : K ≤ Subgroup.normalizer (V : Set G)) : ¬ 9 ∣ Nat.card (autOn K V) := by
   intro h9
-  rw [card_autOn_eq_relIndex hKV] at h9
+  rw [AutOn.card_autOn_eq_relIndex hKV] at h9
   have hdvd := Subgroup.relIndex_dvd_card (K ⊓ Subgroup.centralizer (V : Set G)) K
   have hK' : Nat.card ↥K = Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) * Nat.card (CFSG.pCore 2 ↥K) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup _
@@ -165,7 +145,7 @@ theorem modules13_3_2_of_A5 [Finite G] {K V : Subgroup G} [IsMulCommutative ↥V
     (h : Modules13_3_2 K V) :
     AlternatingNatural (V := ↥V) (autOn K V) ⊤ ⊥ 5 ∧
       V ⊓ Subgroup.centralizer (K : Set G) = ⊥ := by
-  have hA := autOn_ne_bot_of_not_le_centralizer hKV hne
+  have hA := AutOn.autOn_ne_bot_of_not_le_centralizer hKV hne
   have h9 := not_nine_dvd_card_autOn hK hKV
   have h60 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
     rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
@@ -177,11 +157,11 @@ theorem modules13_3_2_of_A5 [Finite G] {K V : Subgroup G} [IsMulCommutative ↥V
     exact absurd (by decide) h9
   · rw [card_autOn_of_alt (by norm_num) hA π hπ] at h9
     exact absurd (by decide) h9
-  · obtain ⟨e⟩ := nonempty_equiv_SL32_of_lieModel hd
+  · obtain ⟨e⟩ := LieModel.nonempty_mulEquiv_SL_three_two hd
     have h1 := Nat.card_congr (eK.symm.toEquiv.trans e.toEquiv)
-    rw [h60, HSType.card_SL_three_two] at h1
+    rw [h60, E9P2.FinL3.card_sl3] at h1
     norm_num at h1
-  · have h1 := card_of_lieModel_PSU_three_three he
+  · have h1 := LieModel.card_psu_three_three he
     rw [Nat.card_congr eK.toEquiv, h60] at h1
     norm_num at h1
 

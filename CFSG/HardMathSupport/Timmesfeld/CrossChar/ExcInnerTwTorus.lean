@@ -25,7 +25,7 @@ theorem weylTuple_eq_inv_of_neg {w : WeylGroup τ} (hw : ∀ u : Fin τ.rank →
     calc w⁻¹ • (Pi.single i 1 : Fin τ.rank → ℤ) = -(-(w⁻¹ • Pi.single i 1)) := (neg_neg _).symm
       _ = -Pi.single i 1 := by rw [← h]
   simp only [weylTuple, h1, Pi.inv_apply]
-  rw [show (-Pi.single i 1 : Fin τ.rank → ℤ) = (-1 : ℤ) • Pi.single i 1 by simp, rootChar_zsmul,
+  rw [show (-Pi.single i 1 : Fin τ.rank → ℤ) = (-1 : ℤ) • Pi.single i 1 by simp, Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
     CTTorus.rootChar_single, zpow_neg_one]
 
 theorem mem_twistedFixedTuples_of_neg {w : WeylGroup τ} (hw : ∀ u : Fin τ.rank → ℤ, w • u = -u)
@@ -85,7 +85,7 @@ theorem exists_le_twistedTorus_card
     intro a b hab
     rw [hψ, hψ] at hab
     funext i
-    exact Subtype.ext (congrFun (rootDiagUnit_injective hab) i)
+    exact Subtype.ext (congrFun (C14W1.rootDiagUnit_injective' hab) i)
   refine ⟨ψ.range, ?_, ?_⟩
   · rintro _ ⟨a, rfl⟩
     refine (mem_twistedTorus_of_neg htorL hw hFr).2 ⟨fun i => (a i : Lˣ), hψ a, fun i => ?_⟩

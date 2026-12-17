@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.U43.Class
 public import CFSG.Certificates.Kernel.U43.FastSound
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -25,7 +26,7 @@ theorem build_parF {X G : ℕ → ℕ} {K : ℕ} {gens : List (List ℕ)}
     have h' : Bool.rec (motive := fun _ => Bool) false (parF X G K par (i + 1))
         (Nat.ble ps.1 i && Nat.blt ps.2 K && Nat.beq (X (i + 1)) (MF (X ps.1) (G ps.2))) =
         true := h
-    obtain ⟨h1, h2⟩ := bAnd_g2 h'
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h'
     simp only [Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq, Nat.beq_eq] at h1
     obtain ⟨⟨hp, hsK⟩, hx⟩ := h1
     have hnew : DatF (mul4 (acc.getD ps.1 one4) (gens.getD ps.2 one4)) (X (i + 1)) := by
@@ -104,7 +105,7 @@ theorem oparF_at {X GA GB : ℕ → ℕ} {N : ℕ} :
         131071 % 2) (X (Nat.land (Nat.shiftRight (W.getD i 0) (17 * l)) 131071 / 2))
   | [], _, _, i, hi, _, _, _ => absurd hi (Nat.not_lt_zero i)
   | w :: W, h, hc, i, hi, l, hl, hN => by
-    obtain ⟨h1, h2⟩ := bAnd_g2 hc
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t hc
     cases i with
     | zero =>
       have := allBelow_g2 h1 (by decide) l hl
@@ -129,13 +130,13 @@ theorem stepF_spec {X GA GB PP : ℕ → ℕ} {n h s c p x : ℕ} {k : ℕ → B
     h < c ∧ p ≤ c ∧ p < n ∧ X p = conjF GA GB s x ∧
       (p = c → PP (c - 1) = 2 * h + s ∧ k (c + 1) = true) ∧ (p ≠ c → k c = true) := by
   unfold stepF at hst
-  obtain ⟨h1, h2⟩ := bAnd_g2 hst
+  obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t hst
   simp only [Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq, Nat.beq_eq] at h1
   obtain ⟨⟨⟨a, b⟩, c'⟩, d⟩ := h1
   refine ⟨a, b, c', d, fun hpc => ?_, fun hpc => ?_⟩
   · have hb : Nat.beq p c = true := Nat.beq_eq.mpr hpc
     rw [hb] at h2
-    obtain ⟨e1, e2⟩ := bAnd_g2 h2
+    obtain ⟨e1, e2⟩ := KS.SporSch.Pf.band_t h2
     rw [Nat.beq_eq, Nat.pred_eq_sub_one] at e1
     exact ⟨e1, e2⟩
   · have hb : Nat.beq p c = false := by
@@ -158,3 +159,13 @@ theorem ostep_at {X GA GB WH PP : ℕ → ℕ} {n lo m hi : ℕ}
 end CFSG.KC.U43
 
 end
+
+namespace CFSG.KC.U43
+open CFSG.KD.U43
+open CFSG.RankThree.PartTwo.Sec4.Item434RemU43
+
+public theorem commF_eq {x y : List ℕ} {X Y : ℕ} (hx : DatF x X) (hy : DatF y Y) :
+    commutes4 x y = commF X Y :=
+  beqDF (mulDF hx hy) (mulDF hy hx)
+
+end CFSG.KC.U43

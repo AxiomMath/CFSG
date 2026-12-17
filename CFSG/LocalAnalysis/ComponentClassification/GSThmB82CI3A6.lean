@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB8Action
 public import CFSG.LieType.CentralExt.SL2Lift
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBRankOneCover
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog8Sp4
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,7 +23,7 @@ theorem isPGroup_stabilizer {Y : Type} [Group Y] [Finite Y] (hY : IsSec8JType Y 
   have hL : Blueprint.LieModel Y .PSL 2 3 (2 * 1) := by
     rcases hY with h | ⟨-, -, ⟨e⟩⟩
     · exact h
-    · exact LieType.CurtisTits.lieModel_of_mulEquiv e.symm
+    · exact Blueprint.LieModel.of_mulEquiv e.symm
         Catalog82A10.lieModel_alternatingGroup_six
   exact (AutL2Facts.autL2Stab_conclusions Nat.prime_three (by norm_num) le_rfl hL t ht).2
     (by norm_num)
@@ -33,7 +35,7 @@ theorem eq_one_of_two_elements {N T : Type} [Group N] [Finite N] [Group T]
   have hO : ∀ m ∈ pPrimeCore 2 N, ψ m = 1 := by
     intro m hm
     obtain ⟨k, hk⟩ := hψ m
-    refine UnbalancedGS.RankOneCover.eq_one_of_odd_orderOf_of_pow ?_ hk
+    refine eq_one_of_odd_orderOf ?_ hk
     have h1 : orderOf m ∣ Nat.card (pPrimeCore 2 N) := by
       rw [← Subgroup.orderOf_mk m hm]
       exact orderOf_dvd_natCard _
@@ -52,7 +54,7 @@ theorem eq_one_of_two_elements {N T : Type} [Group N] [Finite N] [Group T]
         QuotientGroup.lift_mk]
     obtain ⟨k, hk⟩ := hψ m
     rw [hθt]
-    refine UnbalancedGS.RankOneCover.eq_one_of_odd_orderOf_of_pow ?_ hk
+    refine eq_one_of_odd_orderOf ?_ hk
     have h3 : ψ m ^ 3 = 1 := by
       have ht3 := LieType.CentralExt.toSpecialLinearGroup_pow_ringChar t
       rw [ZMod.ringChar_zmod_n] at ht3

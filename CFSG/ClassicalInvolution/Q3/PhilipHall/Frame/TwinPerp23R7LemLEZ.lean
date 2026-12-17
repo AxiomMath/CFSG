@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7LemLCen
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7LemLS4
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7EGen
 import CFSG.ClassicalInvolution.AschTight.Sec7L714F
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -44,7 +45,7 @@ theorem exists_psi_M {Ω : Set (Subgroup G)} {W E : Subgroup G}
     rw [Subgroup.coe_mul_of_left_le_normalizer_right (MGrp Ω W) (OCW W)
       (hMn.trans (Asc77.Thompson.normalizer_le_normalizer_OCW W))] at hmem
     obtain ⟨a, ha, c, hc, rfl⟩ := hmem
-    have hcN : c ∈ Subgroup.normalizer (W : Set G) := Asc77.Thompson.OCW_le_normalizer W hc
+    have hcN : c ∈ Subgroup.normalizer (W : Set G) := Sec7.OCW_le_normalizer W hc
     refine ⟨⟨a, ha⟩, Subtype.ext ?_⟩
     show ψ₀ ⟨a, ha⟩ = (q : NQuot (W ⊔ OCW W))
     rw [hq, Asc77.Thompson.piG_mul (hMn ha) hcN,
@@ -69,7 +70,7 @@ theorem exists_psi_M {Ω : Set (Subgroup G)} {W E : Subgroup G}
         rintro _ ⟨x, hx, rfl⟩
         exact hx
       rw [h1]
-      exact (odd_natCard_oddCoreOf _).of_dvd_nat (Subgroup.card_dvd_of_le h2)
+      exact (Asc77.oddCoreOf_odd_natCard _).of_dvd_nat (Subgroup.card_dvd_of_le h2)
     let Q4 : Subgroup (Equiv.Perm (Fin 4)) := B.map (φ.toMonoidHom.comp ψ)
     have : Q4.Normal := Subgroup.Normal.map hBn _ (φ.surjective.comp hψs)
     have hQodd : Odd (Nat.card Q4) := hBodd.of_dvd_nat (Subgroup.card_map_dvd _ _)
@@ -79,15 +80,6 @@ theorem exists_psi_M {Ω : Set (Subgroup G)} {W E : Subgroup G}
     exact hm
   refine ⟨φ.toMonoidHom.comp ψ, φ.surjective.comp hψs, fun m hm => hB m hm, fun m hm => ?_⟩
   exact hψker m (φ.map_eq_one_iff.mp hm)
-
-theorem perm4_central_eq_one (σ : Equiv.Perm (Fin 4)) (h : ∀ τ : Equiv.Perm (Fin 4), σ * τ = τ * σ) :
-    σ = 1 := by
-  revert σ
-  decide +kernel
-
-theorem odd_orderOf_of_mem_oddCoreOf {H : Subgroup G} {x : G} (hx : x ∈ oddCoreOf H) :
-    Odd (orderOf x) :=
-  (odd_natCard_oddCoreOf H).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hx)
 
 theorem eq_one_of_commute_odd {W : Subgroup G} (hW2 : IsPGroup 2 W) {a b : G} (ha : a ∈ W)
     (hab : Commute a b) (hb : Odd (orderOf b)) (hodd : Odd (orderOf (a * b))) : a = 1 := by
@@ -141,7 +133,7 @@ theorem omegaOneCenter_of_fix {Ω : Set (Subgroup G)} {W E : Subgroup G} {e : G}
     have h2 := hψO _ h1
     rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h2
     exact mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp h2)
-  have hψ1 : ψ ⟨m, hm⟩ = 1 := perm4_central_eq_one _ fun τ => by
+  have hψ1 : ψ ⟨m, hm⟩ = 1 := perm_four_center _ fun τ => by
     obtain ⟨y, rfl⟩ := hψs τ
     exact hψc y
   obtain ⟨w, hw, c, hc, hwc⟩ : ∃ w ∈ W, ∃ c ∈ OCW W, w * c = m :=
@@ -171,8 +163,8 @@ theorem omegaOneCenter_of_fix {Ω : Set (Subgroup G)} {W E : Subgroup G} {e : G}
       exact this.mul_left hcw.symm
     have ha1 : w * (y * w⁻¹ * y⁻¹) = 1 :=
       eq_one_of_commute_odd hW2 (W.mul_mem hw hw'') hcom2
-        (odd_orderOf_of_mem_oddCoreOf (H := Subgroup.centralizer (W : Set G)) hc')
-        (odd_orderOf_of_mem_oddCoreOf hcm)
+        (TwinExact.odd_orderOf_of_mem_oddCoreOf (K := Subgroup.centralizer (W : Set G)) hc')
+        (TwinExact.odd_orderOf_of_mem_oddCoreOf hcm)
     have h3 : y * w⁻¹ * y⁻¹ = w⁻¹ := eq_inv_of_mul_eq_one_right ha1
     have h4 : y * w * y⁻¹ = w := by
       have := congrArg (fun x => x⁻¹) h3

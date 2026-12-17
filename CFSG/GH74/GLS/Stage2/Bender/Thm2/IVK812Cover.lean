@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.IVK812Perm
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 

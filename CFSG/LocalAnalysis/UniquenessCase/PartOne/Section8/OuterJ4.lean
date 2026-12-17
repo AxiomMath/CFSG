@@ -15,7 +15,7 @@ theorem not_three_dvd_card_outer_of_isSpor_J4
     (h : IsSporadic X .J4) :
     ¬ 3 ∣ Nat.card (Outer X) := by
   obtain ⟨e⟩ := h
-  rw [CFSG.SignalizerFunctorTheorem.CatalogBridge.card_outer_eq_of_mulEquiv e]
+  rw [RankThree.PartOne.card_outer_eq_of_mulEquiv e]
   exact CFSG.RankThree.PartTwo.Sec4.inputs47Core_outJ4
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQCatLieThompsonCore
 public import CFSG.Quasithin.H13.NQCatLieThompsonSp4U
 public import CFSG.Quasithin.H13.NQCatCartanSp4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -19,8 +20,7 @@ open CFSG.QuasithinUnique.Lin2.Five (tauSp tauAut tauAut_proj tauSp_tauSp tauSp_
 open CFSG.GH74.Uniqueness.Bender (autFixed)
 open CFSG.ComponentClassification
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
-open CFSG.Quasithin.H13.NQCat.LieThompson (isElemAbelian_of_forall isElemAbelian_map
-  mem_normalizer_of_map_eq ThompsonModel)
+open CFSG.Quasithin.H13.NQCat.LieThompson (isElemAbelian_map ThompsonModel)
 
 variable {F : Type} [Field F] [CharP F 2]
 
@@ -276,14 +276,14 @@ theorem card_fix_le {α : MulAut (StatedSp 2 F)}
       have h1 : α u = x * w * x⁻¹ := by rw [hxm u, hu']
       rw [← hαU]
       exact ⟨u, u.2, h1⟩
-    exact mem_normalizer_of_map_eq (Subgroup.eq_of_le_of_card_ge hle
+    exact mem_normalizer_of_map_conj_eq_self (Subgroup.eq_of_le_of_card_ge hle
       (Subgroup.card_map_of_injective (MulAut.conj x).injective).ge)
   rw [normalizer_unipotent] at hxN
   set t := diagHom 2 F ⟨x, hxN⟩ with ht
   have hv : x * (torusHom t)⁻¹ ∈ unipotent 2 F := by
     have hb : (⟨x, hxN⟩ * (⟨torusHom t, torus_le_borelSubgroup ⟨t, rfl⟩⟩ :
         borelSubgroup 2 F)⁻¹ : borelSubgroup 2 F) ∈ (diagHom 2 F).ker := by
-      rw [MonoidHom.mem_ker, map_mul, map_inv, CartanSp4.diagHom_torusHom, mul_inv_cancel]
+      rw [MonoidHom.mem_ker, map_mul, map_inv, LocalAnalysis.UniquenessCase.UC22.uc22pwI2_sp4_diagHom_torusHom, mul_inv_cancel]
     rw [ker_diagHom, Subgroup.mem_subgroupOf] at hb
     exact hb
   have hα' : ∀ g, α g = x * (torusHom t)⁻¹ * torusHom t * tauSp^[m] g *
@@ -342,7 +342,7 @@ theorem card_fix_le {α : MulAut (StatedSp 2 F)}
 
 omit [Finite F] in
 theorem isElemAbelian_radical : CFSG.Open.IsElemAbelian 2 (radical F) := by
-  refine isElemAbelian_of_forall ?_ ?_
+  refine LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_of ?_ ?_
   · rintro _ ⟨C, hC, rfl⟩ _ ⟨E, hE, rfl⟩
     exact tau_comm hC hE
   · rintro _ ⟨C, hC, rfl⟩
@@ -357,12 +357,12 @@ theorem thompsonModel_sp4 (hF : 4 ≤ Nat.card F) : ThompsonModel (StatedSp 2 F)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨Q, hQ⟩ := exists_sylow_unipotent (K := F) 2 2
   have hU : CFSG.QuasithinUnique.IsSylowTwoOf (unipotent 2 F) ⊤ :=
-    hQ ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow Q
+    hQ ▸ L32A.C.SkPf.isSylowTwoOf_sylow Q
   obtain ⟨g, -, hg⟩ := hU.exists_conj hP
   set β : MulAut (StatedSp 2 F) := (MulAut.conj g)⁻¹ * α * MulAut.conj g with hβ
   have hβU : (unipotent 2 F).map β.toMonoidHom = unipotent 2 F := by
-    rw [hβ, NQCat.map_mul_toMonoidHom, NQCat.map_mul_toMonoidHom, ← hg, hαP, hg,
-      ← NQCat.map_mul_toMonoidHom, inv_mul_cancel]
+    rw [hβ, map_mul_toMonoidHom, map_mul_toMonoidHom, ← hg, hαP, hg,
+      ← map_mul_toMonoidHom, inv_mul_cancel]
     ext y
     simp
   have hβout : β ∉ OuterAutomorphisms.inner (StatedSp 2 F) := by

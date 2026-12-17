@@ -62,12 +62,12 @@ theorem TwE6ToralCoords.original_residuals_commute_of_odd_kernel
     · rw [hu, hv, dotProduct_mulVec_eq_iform]
       exact h0
     · rw [hu, hv, dotProduct_mulVec_eq_iform,
-        CFSG.LieType.Chevalley.iform_neg_right (τ := Tag.E6), h0, neg_zero]
+        HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd (τ := Tag.E6), h0, neg_zero]
     · rw [hu, hv, dotProduct_mulVec_eq_iform,
-        CFSG.LieType.Chevalley.iform_neg_left (τ := Tag.E6), h0, neg_zero]
+        HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst (τ := Tag.E6), h0, neg_zero]
     · rw [hu, hv, dotProduct_mulVec_eq_iform,
-        CFSG.LieType.Chevalley.iform_neg_left (τ := Tag.E6),
-        CFSG.LieType.Chevalley.iform_neg_right (τ := Tag.E6), h0, neg_zero, neg_zero]
+        HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst (τ := Tag.E6),
+        HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd (τ := Tag.E6), h0, neg_zero, neg_zero]
   have hΓadj : M.D.Γ ≤ adjointGroup Tag.E6 GGL :=
     (Subgroup.commutator_le_self M.D.model).trans inf_le_left
   have hc := ResidualA2Pair.commutation_of_orthogonal_families

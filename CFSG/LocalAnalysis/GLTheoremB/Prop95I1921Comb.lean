@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1921Star
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -9,9 +10,6 @@ namespace CFSG.LocalAnalysis.GLTheoremB.Prop95I1921
 open Equiv Equiv.Perm
 
 variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-
-omit [Fintype Ω] [DecidableEq Ω] in
-theorem pai (g : Perm Ω) (x : Ω) : g (g⁻¹ x) = x := by simp
 
 theorem fixF_subset_of_card_lt {p : ℕ} (hp : p.Prime) {a b : Perm Ω} (hab : Commute a b)
     (hb : b ^ p = 1) (hcard : (fixF a).card < p) : fixF a ⊆ fixF b := by
@@ -193,7 +191,7 @@ theorem conj_ofSubtype {F : Finset Ω} {g : Perm Ω} {gr : Perm ↥F}
   ext x
   by_cases hx : x ∈ F
   · have hy : g⁻¹ x ∈ F := by
-      rw [hpres, pai]; exact hx
+      rw [hpres, perm_apply_inv_self]; exact hx
     have hgr : gr ⟨g⁻¹ x, hy⟩ = ⟨x, hx⟩ := Subtype.ext (by rw [hg]; simp)
     have hgri : gr⁻¹ ⟨x, hx⟩ = ⟨g⁻¹ x, hy⟩ := by
       rw [Perm.inv_eq_iff_eq]; exact hgr.symm
@@ -209,9 +207,9 @@ theorem conj_ofSubtype {F : Finset Ω} {g : Perm Ω} {gr : Perm ↥F}
       intro h
       apply hx
       have := (hpres _).1 h
-      rwa [pai] at this
+      rwa [perm_apply_inv_self] at this
     rw [Perm.mul_apply, Perm.mul_apply, Perm.ofSubtype_apply_of_not_mem _ hy,
-      pai, Perm.ofSubtype_apply_of_not_mem _ hx]
+      perm_apply_inv_self, Perm.ofSubtype_apply_of_not_mem _ hx]
 
 theorem dt_upgrade_aux {G : Type*} [Fintype G] [DecidableEq G] (hG : Fintype.card G = 4)
     {e s₁ s : Perm G} (he : e ^ 3 = 1) (hfix : ∃ z, e z = z ∧ ∀ x, e x = x → x = z)
@@ -274,12 +272,12 @@ theorem dt_upgrade {F : Finset Ω} (hF : F.card = 4) {e : Perm Ω} (he : e ^ 3 =
   · right; right
     rw [← hr, ← hr₁, h]
     have hpres' : ∀ x, x ∈ F ↔ e⁻¹ x ∈ F := fun x => by
-      rw [hpres (e⁻¹ x), pai]
+      rw [hpres (e⁻¹ x), perm_apply_inv_self]
     have her' : ∀ x : ↥F, ((er⁻¹ x : ↥F) : Ω) = e⁻¹ x := by
       intro x
-      have : er (er⁻¹ x) = x := pai er x
+      have : er (er⁻¹ x) = x := perm_apply_inv_self er x
       apply e.injective
-      rw [pai]
+      rw [perm_apply_inv_self]
       exact congrArg Subtype.val this
     have := conj_ofSubtype her' hpres' r₁
     simpa using this.symm
@@ -711,8 +709,8 @@ theorem locB7 {σ g : Perm (Fin 7)} (hσ : σ ^ 3 = 1) (hσ1 : σ ≠ 1) (hg : g
     apply hσ1
     rw [← cycleType_eq_zero]
     exact Multiset.card_eq_zero.1 h0
-  have hsum : σ.cycleType.sum = σ.support.card := sum_cycleType σ
-  have hsupp : σ.support.card ≤ 7 := by simpa using σ.support.card_le_univ
+  have hsum : σ.cycleType.sum = σ.supportFinset.card := sum_cycleType σ
+  have hsupp : σ.supportFinset.card ≤ 7 := by simpa using σ.supportFinset.card_le_univ
   have hk : σ.cycleType.card = 1 ∨ σ.cycleType.card = 2 := by
     rw [hct] at hsum
     simp only [Multiset.sum_replicate, smul_eq_mul] at hsum

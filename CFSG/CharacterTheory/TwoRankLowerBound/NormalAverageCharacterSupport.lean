@@ -71,7 +71,7 @@ theorem normalSubgroupAverage_map_coefficients {ring G : Type*} [CommRing ring] 
       normalSubgroupAverage subgroup (Units.map embedding.toMonoidHom cardUnit) := by
   ext element
   simp only [MonoidAlgebra.coeff_mapRingHom, normalSubgroupAverage, MonoidAlgebra.coeff_smul_apply,
-    MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply]
+    MonoidAlgebra.coeff_sum, sum_apply]
   change embedding ((↑(cardUnit⁻¹) : ring) * ∑ member : subgroup,
       (MonoidAlgebra.single member.val (1 : ring)).coeff element) =
     embedding (↑(cardUnit⁻¹)) * ∑ member : subgroup,

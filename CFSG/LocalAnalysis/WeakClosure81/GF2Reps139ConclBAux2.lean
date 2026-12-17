@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsDefs
 public import CFSG.Monster.B.Fischer.Fi22Order
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -36,7 +38,7 @@ private theorem w1369_irred_M (hw2 : ∀ w : W, w ^ 2 = 1) {K : Subgroup (MulAut
   · exact Or.inl hbot
   right
   have hcardM : Nat.card ↥M = 2 ^ rk ↥M := card_eq_two_pow hw2 M
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (W := ↥M)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) (W := ↥M)
     (fun a b => mul_comm a b)
     (fun a => Subtype.ext (by simpa using hw2 (a : W))) hcardM
   obtain ⟨a, haA, ha1⟩ : ∃ a ∈ A, a ≠ 1 := by
@@ -62,7 +64,7 @@ private theorem w1369_irred_M (hw2 : ∀ w : W, w ^ 2 = 1) {K : Subgroup (MulAut
       have h1 : e ⟨b, hbM⟩ = 1 := by
         rw [← ofAdd_toAdd (e ⟨b, hbM⟩), h, ofAdd_zero]
       exact congrArg Subtype.val (e.injective (h1.trans (map_one e).symm))
-    obtain ⟨τ, hτ⟩ := s16c1610_exists_linearEquiv_apply_eq hea heb
+    obtain ⟨τ, hτ⟩ := exists_linearEquiv_apply_eq hea heb
     let φ : MulAut ↥M :=
       (MulAut.congr e).symm (CFSG.Quasithin.H13.Mult.toMulAutPi (rk ↥M) τ)
     have hφa : (φ ⟨a, hAM haA⟩ : ↥M) = ⟨b, hbM⟩ := by
@@ -126,22 +128,10 @@ private lemma w1369_proj_comm (M : Subgroup W) (x : MulAut W)
     rw [CFSG.Quasithin.H13.Mult.mem_toSub] at hy ⊢
     simpa [CFSG.Quasithin.H13.Mult.linEquiv_apply] using hkxM y.toMul hy
 
-omit [Module (ZMod 2) (Additive W)] in
-private lemma w1369_inv_mem {U : Subgroup W} (e : MulAut W) (he : ∀ u ∈ U, e u ∈ U) :
-    ∀ u ∈ U, e⁻¹ u ∈ U := by
-  intro u hu
-  have hinj : Function.Injective (fun v : ↥U => (⟨e v, he v v.2⟩ : ↥U)) := by
-    intro v w hvw
-    exact Subtype.ext (e.injective (congrArg Subtype.val hvw))
-  obtain ⟨v, hv⟩ := Finite.surjective_of_injective hinj ⟨u, hu⟩
-  have : e v = u := congrArg Subtype.val hv
-  rw [← this]
-  simp
-
 private noncomputable def w1369_restrictMulAut {U : Subgroup W} (e : MulAut W)
     (he : ∀ u ∈ U, e u ∈ U) : MulAut ↥U where
   toFun u := ⟨e u, he u u.2⟩
-  invFun u := ⟨e⁻¹ u, w1369_inv_mem e he u u.2⟩
+  invFun u := ⟨e⁻¹ u, inv_mem_of_forall_mem e he u u.2⟩
   left_inv u := Subtype.ext (by simp)
   right_inv u := Subtype.ext (by simp)
   map_mul' u v := Subtype.ext (map_mul e (u : W) (v : W))
@@ -454,7 +444,7 @@ private lemma w1369_end_K_zero_or_id (hw2 : ∀ w : W, w ^ 2 = 1) {K : Subgroup 
     (hkc : ∀ l ∈ K, k * l = l * k) : ∀ m ∈ M, k m = m := by
   intro m hm
   have hcardM : Nat.card ↥M = 2 ^ n := by rw [card_eq_two_pow hw2 M, hrk]
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (W := ↥M)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) (W := ↥M)
     (fun a b => mul_comm a b)
     (fun a => Subtype.ext (by simpa using hw2 (a : W))) hcardM
   let rk : MulAut ↥M := w1369_restrictMulAut k (fun u hu => hKM _ hkK u hu)
@@ -487,7 +477,7 @@ private lemma w1369_end_K_zero_or_id (hw2 : ∀ w : W, w ^ 2 = 1) {K : Subgroup 
     exact congrFun (congrArg DFunLike.coe h2) y
   have hd : 2 ≤ Module.finrank (ZMod 2) (Fin n → ZMod 2) := by
     rw [Module.finrank_fin_fun]; omega
-  rcases s16c1610_end_eq_zero_or_id hd hφcomm with h0 | hid
+  rcases H13.Mult.eq_zero_or_eq_id_of_commute hd hφcomm with h0 | hid
   · exfalso
     have h1 : (1 : Fin n → ZMod 2) = 0 := by
       have h0y : φ (1 : Fin n → ZMod 2) = 0 := by

@@ -8,21 +8,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog Subgroup
 
-theorem mem_centralizer_map_iff {H H' : Type} [Group H] [Group H'] (f : H ≃* H') (E : Subgroup H)
-    (y : H) :
-    f y ∈ centralizer ((E.map (f : H →* H') : Subgroup H') : Set H') ↔
-      y ∈ centralizer (E : Set H) := by
-  rw [mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro h e he
-    exact f.injective (by
-      rw [map_mul, map_mul]
-      exact h (f e) (Subgroup.mem_map_of_mem (f : H →* H') he))
-  · intro h x hx
-    obtain ⟨e, he, rfl⟩ := Subgroup.mem_map.1 hx
-    change f e * f y = f y * f e
-    rw [← map_mul, ← map_mul, h e he]
-
 theorem isHSCover_map {H H' : Type} [Group H] [Group H'] (f : H ≃* H') {E : Subgroup H}
     (h : TwoHS.IsHSCover H E) : TwoHS.IsHSCover H' (E.map (f : H →* H')) where
   normal := h.normal.map (f : H →* H') f.surjective
@@ -58,29 +43,6 @@ theorem isHSCover_map {H H' : Type} [Group H] [Group H'] (f : H ≃* H') {E : Su
   left_inv x := Subtype.ext (e.symm_apply_apply x)
   right_inv y := Subtype.ext (e.apply_symm_apply y)
   map_mul' x y := Subtype.ext (map_mul e x.1 y.1)
-
-theorem isElementaryAbelian_of_mulEquiv' {p : ℕ} {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    [h : CFSG.IsElementaryAbelian p A] : CFSG.IsElementaryAbelian p B where
-  toIsMulCommutative := ⟨⟨fun a b => by
-    have := congrArg e (mul_comm' (e.symm a) (e.symm b))
-    simpa using this⟩⟩
-  exponent_dvd_p := by
-    rw [← Monoid.exponent_eq_of_mulEquiv e]
-    exact CFSG.IsElementaryAbelian.exponent_dvd_p p A
-
-theorem isExtraspecial_of_mulEquiv {p : ℕ} {P P' : Type*} [Group P] [Group P'] (e : P ≃* P')
-    [h : CFSG.IsExtraspecial p P] : CFSG.IsExtraspecial p P' where
-  center_order_p := by
-    rw [← Nat.card_congr (Subgroup.centerCongr e).toEquiv]
-    exact CFSG.IsExtraspecial.center_order_p p P
-  quotient_elementary_abelian := by
-    have := CFSG.IsExtraspecial.quotient_elementary_abelian p P
-    exact isElementaryAbelian_of_mulEquiv'
-      (QuotientGroup.congr (Subgroup.center P) (Subgroup.center P') e (Subgroup.map_center_eq e))
-  quotient_nontrivial := by
-    have := CFSG.IsExtraspecial.quotient_nontrivial p P
-    exact (QuotientGroup.congr (Subgroup.center P) (Subgroup.center P') e
-      (Subgroup.map_center_eq e)).symm.toEquiv.nontrivial
 
 theorem isF5Centralizer_map' {H H' : Type} [Group H] [Group H'] (f : H ≃* H') {E : Subgroup H}
     (h : TwoHS.IsF5Centralizer H E) : TwoHS.IsF5Centralizer H' (E.map (f : H →* H')) where
@@ -134,5 +96,16 @@ theorem isF5Type_of_isConj {G : Type} [Group G] {a z a' w : G} (h : IsF5Type a z
       (centralizerMulEquiv (MulAut.conj c) (by simpa using hc)) hE⟩
   · exact isExtraspecialPlusByA5WrTwo_of_mulEquiv
       (centralizerMulEquiv (MulAut.conj d) (by simpa using hd)) h.cent_z
+
+end CFSG.EvenSporadicStandard.HNRecog.Section3
+
+end
+
+namespace CFSG.EvenSporadicStandard.HNRecog.Section3
+
+public theorem card_centralizer_eq_of_isConj {G : Type} [Group G] {x y : G} (h : IsConj x y) :
+    Nat.card ↥(Subgroup.centralizer ({x} : Set G)) = Nat.card ↥(Subgroup.centralizer ({y} : Set G)) := by
+  obtain ⟨c, hc⟩ := isConj_iff.1 h
+  exact Nat.card_congr (centralizerMulEquiv (MulAut.conj c) (by simpa using hc)).toEquiv
 
 end CFSG.EvenSporadicStandard.HNRecog.Section3

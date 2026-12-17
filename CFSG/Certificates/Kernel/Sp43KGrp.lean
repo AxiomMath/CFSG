@@ -88,20 +88,6 @@ private theorem lstOne_parts {a b n P D i : ℕ} {r : ℕ × ℕ × ℕ × ℕ}
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
 
-private theorem pow_mem_of_mul_mem (S : Set G) (x : G) (hx : ∀ y ∈ S, y * x ∈ S) (k : ℕ) :
-    ∀ y ∈ S, y * x ^ k ∈ S := by
-  induction k with
-  | zero => intro y hy; simpa using hy
-  | succ k ih => intro y hy; rw [pow_succ, ← mul_assoc]; exact hx _ (ih y hy)
-
-private theorem inv_mem_of_mul_mem (S : Set G) (x : G) (hx : ∀ y ∈ S, y * x ∈ S) :
-    ∀ y ∈ S, y * x⁻¹ ∈ S := by
-  have hpos : 0 < Nat.card G := Nat.card_pos
-  have h1 : x * x ^ (Nat.card G - 1) = 1 := by
-    rw [← pow_succ', Nat.sub_add_cancel hpos, pow_card_eq_one']
-  rw [inv_eq_of_mul_eq_one_right h1]
-  exact pow_mem_of_mul_mem S x hx _
-
 theorem lst_spec {a b n P D : ℕ} {R : ℕ → ℕ × ℕ × ℕ × ℕ} (ha : InG a) (hb : InG b)
     (hn : 0 < n) (h : ∀ i < n, lstOne a b n P D i (R i) = true) :
     (∀ i < n, okT (fldT P i) = true ∧ InG (fldT P i)) ∧
@@ -165,7 +151,7 @@ theorem lst_spec {a b n P D : ℕ} {R : ℕ → ℕ × ℕ × ℕ × ℕ} (ha : 
       · exact hgen 1 (by norm_num)
     | one => intro y hy; simpa using hy
     | mul x y _ _ hx hy => intro z hz; rw [← mul_assoc]; exact hy _ (hx z hz)
-    | inv x _ hx => exact inv_mem_of_mul_mem S x hx
+    | inv x _ hx => exact Sp43.inv_mem_of_mul_mem S x hx
   have hiff : ∀ x, x ∈ sub2T a b ↔ ∃ i < n, ofT (fldT P i) = x := by
     intro x
     constructor

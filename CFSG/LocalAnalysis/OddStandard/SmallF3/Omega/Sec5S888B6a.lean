@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888B5
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888B3g
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888GT2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,30 +12,6 @@ open Subgroup
 namespace CFSG.OddStandard.SmallF3.Omega
 
 variable {G : Type} [Group G] {z : G} {K : Fin 4 → Subgroup G}
-
-private lemma b6_mem_conjugate_iff {X : Type*} [Group X] {H : Subgroup X} {g x : X} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    have h : g * (g⁻¹ * a * g) * g⁻¹ = a := by group
-    simpa [h] using ha
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
-
-private lemma b6_conjugate_subgroupOf {X : Type*} [Group X] (Hc : Subgroup X) (x : Hc)
-    (A : Subgroup X) :
-    CFSG.conjugate (A.subgroupOf Hc) x = (CFSG.conjugate A (x : X)).subgroupOf Hc := by
-  ext u
-  rw [Subgroup.mem_subgroupOf, b6_mem_conjugate_iff, b6_mem_conjugate_iff,
-    Subgroup.mem_subgroupOf]
-  simp
-
-private lemma b6_coe_mem_zpowers {X : Type*} [Group X] (H : Subgroup X) {h c : H}
-    (hc : c ∈ Subgroup.zpowers h) : (c : X) ∈ Subgroup.zpowers (h : X) := by
-  have hm : (Subgroup.zpowers h).map H.subtype = Subgroup.zpowers (h : X) :=
-    MonoidHom.map_zpowers H.subtype h
-  rw [← hm, Subgroup.mem_map]
-  exact ⟨c, hc, rfl⟩
 
 theorem isSylow2Of_centralizer_of_quad [Finite G] (hq : Sec5B517Quad K z)
     (hNz : normalizer (Sec5B517Q8 hq : Set G) ≤ centralizer ({z} : Set G))
@@ -72,7 +49,7 @@ theorem isSylow2Of_centralizer_of_quad [Finite G] (hq : Sec5B517Quad K z)
       rw [hQ8, ← Subgroup.subgroupOf_normalizer_eq hQH] at hx
       exact Subgroup.mem_subgroupOf.1 hx
     obtain ⟨j, hj⟩ := hperm (x : G) hxN i
-    exact ⟨j, by rw [b6_conjugate_subgroupOf Hc x (K i), hj]⟩
+    exact ⟨j, by rw [s888_conjugate_subgroupOf Hc x (K i), hj]⟩
   have hcent' : ∀ s ∈ normalizer (Sec5B517Q8 (quad_subgroupOf hq hK hz) : Set Hc),
       s * s ∈ Sec5B517Q8 (quad_subgroupOf hq hK hz) →
       (∀ q ∈ Sec5B517Q8 (quad_subgroupOf hq hK hz),

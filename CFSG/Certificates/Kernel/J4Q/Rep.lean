@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.J4Q.MatChk
 public import CFSG.Sporadic.J4.Setup
 import CFSG.Certificates.Kernel.Spor.PackFld
 import Mathlib.Data.Fintype.Card
+import CFSG.Init.Control.Id
+import CFSG.Init.Task
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -19,9 +22,7 @@ open CFSG.Sporadic.J4.Native CFSG.KC.Loop
 @[expose] def Consts (c rm one pad t0 t1 t2 t3 t4 t5 t6 : Nat) : Prop :=
   constsOK c rm one pad t0 t1 t2 t3 t4 t5 t6 = true
 
-private theorem lt64 (x : UInt64) : x.toNat < 2 ^ 64 := x.toNat_lt
-
-private theorem v2N_testBit (v : V2) (k : Nat) :
+public theorem v2N_testBit (v : V2) (k : Nat) :
     (v2N v).testBit k = if k < 64 then v.lo.toNat.testBit k else v.hi.toNat.testBit (k - 64) := by
   change (v.lo.toNat ||| (v.hi.toNat <<< 64)).testBit k = _
   rw [Nat.testBit_or, Nat.testBit_shiftLeft]
@@ -30,19 +31,10 @@ private theorem v2N_testBit (v : V2) (k : Nat) :
     simp [hk, h1]
   · have h1 : k ≥ 64 := by omega
     have h2 : v.lo.toNat.testBit k = false :=
-      Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (lt64 v.lo) (Nat.pow_le_pow_right (by omega) h1))
+      Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (lt64B v.lo) (Nat.pow_le_pow_right (by omega) h1))
     simp [hk, h1, h2]
 
-private theorem shl_one_toNat (j : Nat) :
-    ((1 : UInt64) <<< UInt64.ofNat (j % 64)).toNat = 2 ^ (j % 64) := by
-  have hj : j % 64 < 64 := Nat.mod_lt _ (by omega)
-  rw [UInt64.toNat_shiftLeft, UInt64.toNat_ofNat']
-  have e1 : j % 64 % 2 ^ 64 % 64 = j % 64 := by
-    rw [Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le hj (by decide)), Nat.mod_eq_of_lt hj]
-  rw [e1, UInt64.toNat_one, Nat.one_shiftLeft]
-  exact Nat.mod_eq_of_lt (Nat.pow_lt_pow_right (by omega) hj)
-
-private theorem setBit_bits (v : V2) {j : Nat} (hj : j < 112) (k : Nat) :
+public theorem setBit_bits (v : V2) {j : Nat} (hj : j < 112) (k : Nat) :
     (v2N (v.setBit j)).testBit k = ((v2N v).testBit k || decide (k = j)) := by
   unfold V2.setBit
   by_cases h : j / 64 = 0
@@ -77,7 +69,7 @@ private theorem setBit_bits (v : V2) {j : Nat} (hj : j < 112) (k : Nat) :
       · have e' : ¬ j % 64 = k - 64 := by omega
         simp [e, e']
 
-private theorem ofFn_bits (f : Nat → Bool) (k : Nat) :
+public theorem ofFn_bits (f : Nat → Bool) (k : Nat) :
     (v2N (V2.ofFn f)).testBit k = (decide (k < 112) && f k) := by
   have key : ∀ m ≤ 112, (v2N ((List.range m).foldl
       (fun v j => if f j then v.setBit j else v) V2.zero)).testBit k = (decide (k < m) && f k) := by
@@ -128,31 +120,6 @@ theorem wf_of_bits {v : V2} (h : ∀ k, 112 ≤ k → (v2N v).testBit k = false)
   rw [e]
   rfl
 
-private theorem wf_ofFn (f : Nat → Bool) : (V2.ofFn f).wf = true :=
-  wf_of_bits (fun k hk => by
-    rw [ofFn_bits]
-    have : ¬ k < 112 := by omega
-    simp [this])
-
-private theorem wf_iff (v : V2) : v.wf = true ↔ v.hi.toNat < 2 ^ 48 := by
-  unfold V2.wf
-  rw [beq_iff_eq, ← UInt64.toNat_inj, UInt64.toNat_shiftRight, UInt64.toNat_zero]
-  have : (48 : UInt64).toNat % 64 = 48 := rfl
-  rw [this, Nat.shiftRight_eq_div_pow, Nat.div_eq_zero_iff]
-  constructor
-  · rintro (h | h)
-    · exact absurd h (Nat.pos_iff_ne_zero.mp (Nat.two_pow_pos 48))
-    · exact h
-  · exact Or.inr
-
-private theorem wf_xor {a b : V2} (ha : a.wf = true) (hb : b.wf = true) : (a.xor b).wf = true := by
-  rw [wf_iff] at ha hb ⊢
-  change (a.hi ^^^ b.hi).toNat < 2 ^ 48
-  rw [UInt64.toNat_xor]
-  exact Nat.xor_lt_two_pow ha hb
-
-private theorem wf_zero : V2.zero.wf = true := rfl
-
 private theorem wf_get! {t : Array V2} (ht : ∀ i (h : i < t.size), t[i].wf = true) (i : Nat) :
     (t[i]!).wf = true := by
   by_cases h : i < t.size
@@ -167,7 +134,7 @@ private theorem wf_getD {t : Array V2} (ht : ∀ i (h : i < t.size), t[i].wf = t
   · rw [getElem?_pos t i h, Option.getD_some]
     exact ht i h
   · rw [getElem?_neg t i h, Option.getD_none]
-    exact wf_zero
+    exact V2.zero_wf
 
 private theorem wf_frEntry {Y : Array V2} (hY : ∀ i (h : i < Y.size), Y[i].wf = true) (k c : Nat) :
     (frEntry Y k c).wf = true := by
@@ -182,9 +149,9 @@ private theorem wf_frEntry {Y : Array V2} (hY : ∀ i (h : i < Y.size), Y[i].wf 
       rw [List.foldl_cons]
       apply ih
       split
-      · exact wf_xor hacc (wf_getD hY _)
+      · exact V2.xor_wf hacc (wf_getD hY _)
       · exact hacc
-  exact key (List.range 8) _ wf_zero
+  exact key (List.range 8) _ V2.zero_wf
 
 private theorem wf_frTable {Y : Array V2} (hY : ∀ i (h : i < Y.size), Y[i].wf = true) :
     ∀ i (h : i < (frTable Y).size), (frTable Y)[i].wf = true := by
@@ -200,19 +167,11 @@ private theorem wf_frTable {Y : Array V2} (hY : ∀ i (h : i < Y.size), Y[i].wf 
 private theorem wf_frApplyT {t : Array V2} (ht : ∀ i (h : i < t.size), t[i].wf = true) (v : V2) :
     (frApply t v).wf = true := by
   have hb : ∀ base w s acc, acc.wf = true → (frByte t base w s acc).wf = true :=
-    fun _ _ _ _ h => wf_xor h (wf_get! ht _)
+    fun _ _ _ _ h => V2.xor_wf h (wf_get! ht _)
   unfold frApply frWord6 frWord
   exact hb _ _ _ _ (hb _ _ _ _ (hb _ _ _ _ (hb _ _ _ _ (hb _ _ _ _ (hb _ _ _ _
     (hb _ _ _ _ (hb _ _ _ _ (hb _ _ _ _ (hb _ _ _ _ (hb _ _ _ _ (hb _ _ _ _ (hb _ _ _ _
-    (hb _ _ _ _ wf_zero)))))))))))))
-
-private theorem foldr_bits (g : Nat → Nat) (L : List Nat) (k : Nat) :
-    (L.foldr (fun i acc => Nat.lor (g i) acc) 0).testBit k = L.any (fun i => (g i).testBit k) := by
-  induction L with
-  | nil => simp
-  | cons a L ih =>
-    rw [List.foldr_cons, List.any_cons, ← ih]
-    exact Nat.testBit_or _ _ _
+    (hb _ _ _ _ V2.zero_wf)))))))))))))
 
 private theorem encR_bits (X : Array V2) (k : Nat) :
     (encR X).testBit k = (List.range 112).any (fun i =>
@@ -230,7 +189,7 @@ private theorem rep_bits (s k : Nat) : ∀ m, (rep 1 s m).testBit k =
   | m + 1 => by
     have e : rep 1 s (m + 1) = rep 1 s m ||| (2 ^ (s * m)) := by
       change Nat.lor (rep 1 s m) (Nat.shiftLeft 1 (Nat.mul s m)) = _
-      rw [CFSG.KS.PackFld.shl_eq, Nat.one_mul]
+      rw [KS.PF.shl_eq, Nat.one_mul]
       rfl
     rw [e, Nat.testBit_or, rep_bits s k m, List.range_succ, List.any_append, Nat.testBit_two_pow]
     simp [eq_comm]
@@ -249,24 +208,24 @@ theorem consts_one {c rm one pad t0 t1 t2 t3 t4 t5 t6 : Nat}
   obtain ⟨h, -⟩ := andB_true h
   exact Nat.eq_of_beq_eq_true h
 
-private theorem v2N_lt (v : V2) : v2N v < 2 ^ 128 := by
+public theorem v2N_lt (v : V2) : v2N v < 2 ^ 128 := by
   apply Nat.lt_pow_two_of_testBit
   intro k hk
   rw [v2N_testBit]
   have h1 : ¬ k < 64 := by omega
   rw [ite_eq_right h1]
   exact Nat.testBit_lt_two_pow
-    (Nat.lt_of_lt_of_le (lt64 v.hi) (Nat.pow_le_pow_right (by omega) (by omega)))
+    (Nat.lt_of_lt_of_le (lt64B v.hi) (Nat.pow_le_pow_right (by omega) (by omega)))
 
-private theorem wf_bit {v : V2} (hv : v.wf = true) {k : Nat} (hk : 112 ≤ k) :
+public theorem wf_bit {v : V2} (hv : v.wf = true) {k : Nat} (hk : 112 ≤ k) :
     (v2N v).testBit k = false := by
-  rw [wf_iff] at hv
+  rw [V2.wf_iff_hi] at hv
   rw [v2N_testBit]
   have h1 : ¬ k < 64 := by omega
   rw [ite_eq_right h1]
   exact Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hv (Nat.pow_le_pow_right (by omega) (by omega)))
 
-private theorem testBit_V2 (a : V2) {j : Nat} (hj : j < 128) :
+public theorem testBit_V2 (a : V2) {j : Nat} (hj : j < 128) :
     a.testBit j = (v2N a).testBit j := by
   have hm : (UInt64.ofNat (j % 64)).toNat = j % 64 := by
     rw [UInt64.toNat_ofNat']
@@ -312,9 +271,6 @@ theorem encR_bit (X : Array V2) (p : Nat) :
     have e2 : p - 128 * (p / 128) = p % 128 := by omega
     rw [e2]
     exact h2
-
-private theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
 
 private noncomputable def colm (s n : Nat) : Nat :=
   Nat.rec (motive := fun _ => Nat) (nat_lit 0)
@@ -386,28 +342,6 @@ private theorem rowm_bits (s : Nat) {row : Nat} (hrow : row < 2 ^ 128) (p : Nat)
       cases h : Nat.beq (n &&& s) 0 <;>
         simp [Nat.testBit_or, rowm_bits s hrow p n, shl_row_bit hrow, e, e']
 
-private theorem beq_and_two_pow (j k : Nat) :
-    Nat.beq (j &&& Nat.shiftLeft (nat_lit 1) k) 0 = !j.testBit k := by
-  change Nat.beq (j &&& 1 <<< k) 0 = _
-  cases h : j.testBit k
-  · have e : j &&& 1 <<< k = 0 := by
-      apply Nat.eq_of_testBit_eq
-      intro i
-      rw [Nat.testBit_and, Nat.one_shiftLeft, Nat.testBit_two_pow, Nat.zero_testBit]
-      by_cases e : k = i
-      · subst e
-        simp [h]
-      · simp [e]
-    rw [e]
-    rfl
-  · have e : (j &&& 1 <<< k).testBit k = true := by
-      rw [Nat.testBit_and, Nat.one_shiftLeft, Nat.testBit_two_pow_self, h]
-      rfl
-    cases hb : Nat.beq (j &&& 1 <<< k) 0
-    · rfl
-    · rw [Nat.eq_of_beq_eq_true hb, Nat.zero_testBit] at e
-      exact absurd e Bool.false_ne_true
-
 private theorem colm128 (s j : Nat) :
     (colm s (nat_lit 128)).testBit j = (decide (j < 128) && !Nat.beq (j &&& s) 0) :=
   colm_bits s j 128
@@ -437,7 +371,7 @@ private noncomputable def piK (s p : Nat) : Nat :=
 private theorem lvl_bit {k s : Nat} (hk : k < 7) (hs : s = 2 ^ k) (x p : Nat) :
     (trLvl s (tmask k) x).testBit p = x.testBit (piK s p) := by
   unfold trLvl
-  rw [strictN_eq', strictN_eq']
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
   change (x ^^^ (((x ^^^ x >>> (127 * s)) &&& tmask k) |||
     ((x ^^^ x >>> (127 * s)) &&& tmask k) <<< (127 * s))).testBit p = _
   have hs7 : s = 1 ∨ s = 2 ∨ s = 4 ∨ s = 8 ∨ s = 16 ∨ s = 32 ∨ s = 64 := by
@@ -651,14 +585,7 @@ private theorem frEntry_v2N (Y : Array V2) (k c : Nat) : v2N (frEntry Y k c) =
       · rw [ite_eq_right (fun e => h (hc.mp e)), ite_eq_right h, Nat.xor_zero]
   exact key 8
 
-private theorem frTable_get (Y : Array V2) {i : Nat} (hi : i < 3584) :
-    (frTable Y)[i]! = frEntry Y (i / 256) (i % 256) := by
-  unfold frTable
-  rw [getElem!_pos _ _ (by rw [Array.size_ofFn]; omega), Array.getElem_ofFn]
-
-private theorem ff_toNat : (0xFF : UInt64).toNat = 2 ^ 8 - 1 := rfl
-
-private theorem frByte_eq (Y : Array V2) {base : Nat} (w s : UInt64) (acc : V2)
+public theorem frByte_eq (Y : Array V2) {base : Nat} (w s : UInt64) (acc : V2)
     (h1 : base % 256 = 0) (h2 : base < 3584) :
     v2N (frByte (frTable Y) base w s acc) =
       v2N acc ^^^ v2N (frEntry Y (base / 256) ((w >>> s) &&& 0xFF).toNat) := by
@@ -666,12 +593,12 @@ private theorem frByte_eq (Y : Array V2) {base : Nat} (w s : UInt64) (acc : V2)
     rw [UInt64.toNat_and, ff_toNat, Nat.and_two_pow_sub_one_eq_mod]
     exact Nat.mod_lt _ (by omega)
   unfold frByte
-  rw [v2N_xor, frTable_get Y (by omega)]
+  rw [v2N_xor, frTable_getB Y (by omega)]
   have e1 : (base + ((w >>> s) &&& 0xFF).toNat) / 256 = base / 256 := by omega
   have e2 : (base + ((w >>> s) &&& 0xFF).toNat) % 256 = ((w >>> s) &&& 0xFF).toNat := by omega
   rw [e1, e2]
 
-private theorem byte_lo (v : V2) (s : UInt64) (hs : s.toNat ≤ 56) :
+public theorem byte_lo (v : V2) (s : UInt64) (hs : s.toNat ≤ 56) :
     ((v.lo >>> s) &&& 0xFF).toNat = (v2N v >>> s.toNat) % 2 ^ 8 := by
   rw [UInt64.toNat_and, ff_toNat, Nat.and_two_pow_sub_one_eq_mod, UInt64.toNat_shiftRight,
     Nat.mod_eq_of_lt (by omega : s.toNat < 64)]
@@ -684,7 +611,7 @@ private theorem byte_lo (v : V2) (s : UInt64) (hs : s.toNat ≤ 56) :
     simp [hj, this]
   · simp [hj]
 
-private theorem byte_hi (v : V2) (s : UInt64) (hs : s.toNat ≤ 40) :
+public theorem byte_hi (v : V2) (s : UInt64) (hs : s.toNat ≤ 40) :
     ((v.hi >>> s) &&& 0xFF).toNat = (v2N v >>> (64 + s.toNat)) % 2 ^ 8 := by
   rw [UInt64.toNat_and, ff_toNat, Nat.and_two_pow_sub_one_eq_mod, UInt64.toNat_shiftRight,
     Nat.mod_eq_of_lt (by omega : s.toNat < 64)]
@@ -728,10 +655,6 @@ theorem rowJ_eq {X : Array V2} (hX : ∀ i (h : i < X.size), X[i].wf = true) {k 
     simp [hj, hk]
   · rw [wf_bit (wf_getD hX k) (by omega)]
     simp [hj]
-
-theorem and_one_bit (x k : Nat) : (x >>> k) &&& 1 = if x.testBit k then 1 else 0 := by
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (x / 2 ^ k) with h | h <;> simp [h]
 
 open CFSG.KS.PackFld in
 private theorem fld_xor {w A B : Nat} {g h : Nat → Nat} (hA : Fld w A g) (hB : Fld w B h) :
@@ -812,10 +735,6 @@ private theorem bsum_mul (h : Nat → Nat) (v : Nat) : ∀ n, bsum h n * v = bsu
   | n + 1 => by
     rw [bsum_succ, bsum_succ, Nat.add_mul, bsum_mul h v n, Nat.mul_right_comm]
 
-private theorem one_bit (k : Nat) : (1 : Nat).testBit k = decide (k = 0) := by
-  rw [← Nat.pow_zero 2, Nat.testBit_two_pow]
-  simp [eq_comm]
-
 open CFSG.KS.PackFld in
 private theorem c_eq : rep 1 128 112 = bsum (fun _ => 1) 112 := by
   refine fld_eq (by omega : 0 < 128) (g := fun i => if i < 112 then 1 else 0) ?_
@@ -851,7 +770,7 @@ private theorem mrec_eq (c rm a b : Nat) : ∀ n, Nat.rec (motive := fun _ => Na
 
 private theorem mulJ_eq (c rm a b : Nat) : mulJ c rm a b = xsum (stepP c rm a b) (nat_lit 112) := by
   unfold mulJ
-  rw [strictN_eq', strictN_eq']
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
   exact mrec_eq c rm a b (nat_lit 112)
 
 private theorem vrec_eq (rm x m : Nat) : ∀ n, Nat.rec (motive := fun _ => Nat) (nat_lit 0)
@@ -868,7 +787,7 @@ private theorem vrec_eq (rm x m : Nat) : ∀ n, Nat.rec (motive := fun _ => Nat)
 theorem vecJ_eq (rm x m : Nat) :
     vecJ rm x m = xsum (fun k => ((x >>> k) &&& 1) * rowJ rm m k) (nat_lit 112) := by
   unfold vecJ
-  rw [strictN_eq', strictN_eq']
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
   exact vrec_eq rm x m (nat_lit 112)
 
 open CFSG.KS.PackFld in
@@ -930,7 +849,7 @@ private theorem fld_stepP {X Y : Array V2} (hY : ∀ i (h : i < Y.size), Y[i].wf
   · rw [ite_eq_right hi, ite_eq_right hi, ite_eq_right hi]
     rfl
 
-private theorem v2N_inj {a b : V2} (h : v2N a = v2N b) : a = b := by
+public theorem v2N_inj {a b : V2} (h : v2N a = v2N b) : a = b := by
   have hlo : a.lo.toNat = b.lo.toNat := by
     apply Nat.eq_of_testBit_eq
     intro j
@@ -938,8 +857,8 @@ private theorem v2N_inj {a b : V2} (h : v2N a = v2N b) : a = b := by
     · have e := congrArg (fun x => x.testBit j) h
       rw [v2N_testBit, v2N_testBit, ite_eq_left hj, ite_eq_left hj] at e
       exact e
-    · rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (lt64 _) (Nat.pow_le_pow_right (by omega)
-        (by omega))), Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (lt64 _)
+    · rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (lt64B _) (Nat.pow_le_pow_right (by omega)
+        (by omega))), Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (lt64B _)
         (Nat.pow_le_pow_right (by omega) (by omega)))]
   have hhi : a.hi.toNat = b.hi.toNat := by
     apply Nat.eq_of_testBit_eq
@@ -1171,7 +1090,7 @@ theorem v2N_frApply (_hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {M : Array 
   have hM : ∀ i (h : i < M.size), M[i].wf = true := Array.all_eq_true.mp _hM.2
   rw [fr_core, vecJ_eq]
   refine xsum_congr (fun k hk => ?_)
-  rw [and_one_bit, rowJ_eq hM hk]
+  rw [CTIBq.Aux.shr_and_one, rowJ_eq hM hk]
   split <;> simp
 
 theorem wf_frApply {M : Array V2} (_hM : WfA M) (v : V2) : (frApply (frTable M) v).wf = true := by
@@ -1263,9 +1182,6 @@ private theorem testBit_xsum (f : Nat → Nat) (j : Nat) : ∀ n,
   | 0 => Nat.zero_testBit j
   | n + 1 => by rw [xsum_succ, xs_succ, Nat.testBit_xor, testBit_xsum f j n, Bool.xor_comm]
 
-private theorem xor_and (a b c : Bool) : ((a ^^ b) && c) = ((a && c) ^^ (b && c)) := by
-  cases a <;> cases b <;> cases c <;> rfl
-
 private noncomputable def vm (R : Nat → Nat) (a : Nat) : Nat :=
   xsum (fun k => if a.testBit k then R k else 0) 112
 
@@ -1302,11 +1218,11 @@ private theorem vm_xor (R : Nat → Nat) (a b : Nat) : vm R (a ^^^ b) = vm R a ^
   apply Nat.eq_of_testBit_eq
   intro j
   rw [Nat.testBit_xor, testBit_vm, testBit_vm, testBit_vm, ← xs_xor]
-  exact xs_congr 112 fun k _ => by rw [Nat.testBit_xor, xor_and]
+  exact xs_congr 112 fun k _ => by rw [Nat.testBit_xor, Bool.and_xor_distrib_right]
 
 private theorem dot_xor (a b v : Nat) : dot (a ^^^ b) v = (dot a v ^^ dot b v) := by
   rw [dot, dot, dot, ← xs_xor]
-  exact xs_congr 112 fun k _ => by rw [Nat.testBit_xor, xor_and]
+  exact xs_congr 112 fun k _ => by rw [Nat.testBit_xor, Bool.and_xor_distrib_right]
 
 private theorem vm_one (R : Nat → Nat) {r : Nat} (hr : r < 112) : vm R (2 ^ r) = R r := by
   apply Nat.eq_of_testBit_eq
@@ -1429,11 +1345,6 @@ private def stepCol (s : Array V2 × Array V2) (c : Nat) : Array V2 × Array V2 
         (s.2.set! (pivotOf s.1 c) s.2[c]!).set! c s.2[pivotOf s.1 c]!)
   else s
 
-private theorem ite_pure_yield {β : Type} (c : Prop) [Decidable c] (a b : β) :
-    (if c then pure (ForInStep.yield a) else pure (ForInStep.yield b) : Id (ForInStep β)) =
-      pure (ForInStep.yield (if c then a else b)) := by
-  split <;> rfl
-
 private theorem invRows_eq_run (X : Array V2) :
     invRows X = Id.run (pure ((List.range' 0 112).foldl (fun s c => stepCol s c) (X, idRows ())).2) := by
   simp only [invRows, Std.Legacy.Range.forIn_eq_forIn_range',
@@ -1441,15 +1352,13 @@ private theorem invRows_eq_run (X : Array V2) :
     Nat.add_sub_cancel, Nat.div_one, Nat.sub_zero, Prod.mk.eta, stepCol, elimRow, pivotOf]
   rfl
 
-private theorem run_pure_eq {α : Type} (a : α) : Id.run (pure a : Id α) = a := rfl
-
 private theorem eta_stepCol : (fun s c => stepCol s c) = stepCol := rfl
 
 private theorem invRows_eq_model (X : Array V2) :
     invRows X = ((List.range' 0 112).foldl stepCol (X, idRows ())).2 := by
   rw [invRows_eq_run, run_pure_eq, eta_stepCol]
 
-private theorem get!_getD (M : Array V2) (i : Nat) : M[i]! = M[i]?.getD V2.zero := by
+public theorem get!_getD (M : Array V2) (i : Nat) : M[i]! = M[i]?.getD V2.zero := by
   by_cases h : i < M.size
   · rw [getElem!_pos M i h, getElem?_pos M i h, Option.getD_some]
   · rw [getElem!_neg M i h, getElem?_neg M i h, Option.getD_none]
@@ -1499,7 +1408,7 @@ private theorem good_xor {X : Array V2} {s : Array V2 × Array V2} (hG : Good X 
     · rw [ite_eq_left e, ite_eq_left e]
       obtain ⟨a1, b1, l1⟩ := hrow r hr
       obtain ⟨a2, b2, l2⟩ := hrow c hc
-      exact ⟨wf_xor a1 a2, wf_xor b1 b2, by rw [v2N_xor, v2N_xor, l1, l2, vm_xor]⟩
+      exact ⟨V2.xor_wf a1 a2, V2.xor_wf b1 b2, by rw [v2N_xor, v2N_xor, l1, l2, vm_xor]⟩
     · rw [ite_eq_right e, ite_eq_right e]
       exact hrow t ht
   · have hcs := h c hc
@@ -1838,7 +1747,7 @@ theorem decN_row (n : Nat) {k : Nat} (hk : k < 112) :
     (decN n)[k]?.getD V2.zero = ofN (rowJ (2 ^ 112 - 1) n k) := by
   simp [decN, hk]
 
-private theorem wf_decN (n : Nat) : WfA (decN n) := by
+public theorem wf_decN (n : Nat) : WfA (decN n) := by
   refine ⟨by simp [decN], Array.all_eq_true.mpr fun i hi => ?_⟩
   simp only [decN, Array.getElem_ofFn]
   exact wf_of_bits fun k hk => by
@@ -1988,9 +1897,6 @@ theorem invRows_enc (_hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {X : Array 
 
 end Prim
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem wf_bool {X : Array V2} (h : WfA X) : (X.size == 112 && X.all V2.wf) = true := by
   obtain ⟨h1, h2⟩ := h
   rw [Bool.and_eq_true]
@@ -2016,7 +1922,7 @@ theorem enc_powRows (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {M : Array V
   | 0 => by rw [powRows, enc_idRows hK]; rfl
   | e + 1 => by
     rw [powRows, enc_mulRows hK (wf_powRows hM e) hM, enc_powRows hK hM e]
-    exact (strictN_eq (powJ c rm one (encR M) e) (fun a => mulJ c rm a (encR M))).symm
+    exact (KS.Ord.strictN_eqO (powJ c rm one (encR M) e) (fun a => mulJ c rm a (encR M))).symm
 
 theorem letter_enc {mats invs : Array (Array V2)} {ms is : List Nat}
     (hm : ∀ k, WfA (mats[k]?.getD (idRows ())) ∧ encR (mats[k]?.getD (idRows ())) = getN one ms k)
@@ -2052,7 +1958,7 @@ theorem enc_wordFrom (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {mats invs 
     have hw := enc_wordFrom hK hm hi w _ (wf_mulRows h hl1)
     refine ⟨hw.1, ?_⟩
     rw [hw.2, enc_mulRows hK h hl1, hl2]
-    exact (strictN_eq (mulJ c rm (encR acc) (letJ one ms is l)) (wordFrom c rm one ms is w)).symm
+    exact (KS.Ord.strictN_eqO (mulJ c rm (encR acc) (letJ one ms is l)) (wordFrom c rm one ms is w)).symm
 
 theorem enc_wordRows (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {mats invs : Array (Array V2)}
     {ms is : List Nat}
@@ -2069,3 +1975,13 @@ end Derived
 end CFSG.KC.J4Q
 
 end
+
+namespace CertificateChecks.KernelJ4M2
+open CFSG.KC.J4Q
+open CFSG.Sporadic.J4.Native
+set_option maxRecDepth 400000
+
+public theorem _root_.CFSG.KC.J4Q.MOrbBFS.encR_inj {A B : Array V2} (hA : WfA A) (hB : WfA B) (h : encR A = encR B) : A = B :=
+  CFSG.Sporadic.J4.eqRows_iff.1 (by rw [eqRows_eq hA hB, h]; exact Nat.beq_refl _)
+
+end CertificateChecks.KernelJ4M2

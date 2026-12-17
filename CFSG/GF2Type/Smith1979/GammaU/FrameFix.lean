@@ -3,6 +3,8 @@ module
 public import CFSG.GF2Type.Smith1979.GammaU.Transport
 public import CFSG.GF2Type.Smith1979.GammaU.PairBridge
 public import Certificates.Certificate16971
+import CFSG.Mathlib.Data.Nat.Init
+import Certificates.Kernel.GammaU.BaseBridge
 
 public section
 
@@ -62,7 +64,7 @@ theorem fix_of_normalizes
     g (vecOf a0) = vecOf a0 := by
   have hi32 : i < 32 := by omega
   obtain ⟨hfix, ha, -, -, -⟩ := frameFixAt_spec (frameFixAt_of hi)
-  have hcg := Certificates.certificate16966
+  have hcg := KD.GUBB.compFacts
   have hlt : ∀ r ∈ ResPair.compGens i, ∀ y ∈ r, y < 4096 := by
     rcases hi with rfl | rfl <;> decide +kernel
   have hv : ∀ r ∈ ResPair.compGens i, linOfRows r (g (vecOf a0)) = g (vecOf a0) := by
@@ -107,7 +109,7 @@ theorem d0_of_normalizes
       change h (vecOf d) ∈ spanOf d0
       rcases hd d hdm with rfl | ⟨l, hl, x, hx, hf, rfl⟩
       · rw [hhfix]; exact mem_spanOf_of_mem hdm
-      · obtain ⟨m, hm⟩ := realized_of_mem_compOf Certificates.certificate16966 hi32 hl
+      · obtain ⟨m, hm⟩ := realized_of_mem_compOf KD.GUBB.compFacts hi32 hl
         obtain ⟨r'', hr'', hr''x⟩ := hhn m ⟨l, hl, hm⟩
         have hgx : f0b (codeOf (h (vecOf x))) a0 = false := by
           have h0 : f0 (vecOf x) (vecOf a0) = 0 := by
@@ -120,7 +122,7 @@ theorem d0_of_normalizes
           · rw [hb] at h1; exact absurd h1 (by decide)
         have hc := hcomm r'' hr'' _ (codeOf_lt _) hgx
         have hc'' := canon_of_mem_compOf Certificates.certificate16964 hi32 hr''
-        rw [mem_spanList_iff d0_lt (xor_lt (appN_lt hc''.2 _) (codeOf_lt _)), vecOf_xor, vecOf_appN,
+        rw [mem_spanList_iff d0_lt (xor_lt_4096 (appN_lt hc''.2 _) (codeOf_lt _)), vecOf_xor, vecOf_appN,
           vecOf_codeOf, ← hr''x] at hc
         rw [vecOf_xor, vecOf_appN, map_add, ← hm]
         simpa only [mul_apply_eq_comp, inv_apply_apply] using hc

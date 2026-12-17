@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineEightB
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section15.StarQuot
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 import CFSG.Quasithin.EmptyFaithful.S153DGen
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -74,7 +75,7 @@ theorem mem_normalizer_pComponent_of_odd (h : NineSettingGen G M 3 Q H E 2)
   have hJ1 : IsPComponentIn 3 J₁ H := isPComponentIn_conj hJ hx
   have hJ2 : IsPComponentIn 3 J₂ H := isPComponentIn_conj hJ1 hx
   have hJne1 : J ≠ J₁ := fun hEq =>
-    hxn (CFSG.Quasithin.A38.map_conj_eq_iff.mp hEq.symm)
+    hxn (WeakClosure81.NGM.map_conj_eq_self_iff.mp hEq.symm)
   have hJ1ne : J₁ ≠ J := hJne1.symm
   have hJ12ne : J₁ ≠ J₂ := fun hEq =>
     hJ1ne (Subgroup.map_injective (MulAut.conj x).injective hEq.symm)
@@ -83,7 +84,7 @@ theorem mem_normalizer_pComponent_of_odd (h : NineSettingGen G M 3 Q H E 2)
   have hJ2ne : J₂ ≠ J := by
     intro hEq
     exact hxn (CFSG.Quasithin.S153D.mem_normalizer_of_sq_mem hodd
-      (CFSG.Quasithin.A38.map_conj_eq_iff.mp (hJ2eq ▸ hEq)))
+      (WeakClosure81.NGM.map_conj_eq_self_iff.mp (hJ2eq ▸ hEq)))
   rcases eq_or_ne J₀ J with hA | hA
   · subst J₀
     exact false_of_three_isPComponentIn h hH2 h3 hJ₀ hJ1 hJ2 hJne1 hJ2ne.symm hJ12ne h2
@@ -106,7 +107,7 @@ theorem mem_normalizer_kSub_of_odd (h : NineSettingGen G M 3 Q H E 2)
   · intro hn
     exact conj_mem_sSup (y := x) (fun Y hY => by
       refine ⟨isPComponentIn_conj hY.1 hx, ?_⟩
-      rw [CFSG.Quasithin.A38.map_conj_eq_iff.mpr
+      rw [WeakClosure81.NGM.map_conj_eq_self_iff.mpr
         (mem_normalizer_pComponent_of_odd h hH2 h3 hJ₀ h2 hY.1 hx hodd)]
       exact hY.2) hn
   · intro hn
@@ -114,7 +115,7 @@ theorem mem_normalizer_kSub_of_odd (h : NineSettingGen G M 3 Q H E 2)
     have hoddinv : Odd (orderOf x⁻¹) := by rwa [orderOf_inv]
     have hconj := conj_mem_sSup (y := x⁻¹) (fun Y hY => by
       refine ⟨isPComponentIn_conj hY.1 hxinv, ?_⟩
-      rw [CFSG.Quasithin.A38.map_conj_eq_iff.mpr
+      rw [WeakClosure81.NGM.map_conj_eq_self_iff.mpr
         (mem_normalizer_pComponent_of_odd h hH2 h3 hJ₀ h2 hY.1 hxinv hoddinv)]
       exact hY.2) hn
     simpa [mul_assoc] using hconj

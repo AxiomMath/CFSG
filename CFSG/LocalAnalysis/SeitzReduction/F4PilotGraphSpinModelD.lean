@@ -187,7 +187,7 @@ theorem spinToE6Sc_spinIota_x_single_one (c : K) :
     spinToE6Sc K (spinIota hK hf (Sp.x 3 K (Pi.single 1 1) c)) =
       e6Data_valid.xm K (Pi.single 3 1) c := by
   rw [spinIota_x_single_one, spinToE6Sc_x ((SpinPlus.Φ 4 K three_le_rank_D4).single_mem 1),
-    d4Embed_single]
+    CFSG.SeitzReduction.F4Pilot.d4Embed_single_check]
   rfl
 
 theorem spinToE6Sc_spinIota_x_neg_single_one (c : K) :
@@ -202,7 +202,7 @@ theorem spinToE6Sc_spinIota_x_single_two_sq (c : K) :
       e6Data_valid.xm K (Pi.single 2 1) c * e6Data_valid.xm K (Pi.single 4 1) c := by
   rw [spinIota_x_single_two_sq, map_mul,
     spinToE6Sc_x ((SpinPlus.Φ 4 K three_le_rank_D4).single_mem 2),
-    spinToE6Sc_x ((SpinPlus.Φ 4 K three_le_rank_D4).single_mem 3), d4Embed_single, d4Embed_single]
+    spinToE6Sc_x ((SpinPlus.Φ 4 K three_le_rank_D4).single_mem 3), CFSG.SeitzReduction.F4Pilot.d4Embed_single_check, CFSG.SeitzReduction.F4Pilot.d4Embed_single_check]
   rfl
 
 theorem spinToE6Sc_spinIota_x_neg_single_two_sq (c : K) :

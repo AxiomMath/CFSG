@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3P21Y2B
 public import CFSG.ClassicalInvolution.Q3.Q3P21L3
 public import CFSG.ClassicalInvolution.Q3.Q3TLKLink
 public import CFSG.ClassicalInvolution.Q3.Q3WASTAsm
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -209,7 +210,7 @@ theorem parity_element3 (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω)
     intro M u hM hu
     rw [← map_mul]
     have : (⟨u, hu⟩ : ↥(locLayer Ω x)) * ⟨u, hu⟩ = 1 :=
-      Subtype.ext (Q3TLK.mul_self_eq_one_of_orderOf_eq_two3 hM.orderOf_eq_two)
+      Subtype.ext (mul_self_eq_one_of_orderOf_eq_two hM.orderOf_eq_two)
     rw [this, map_one]
   obtain ⟨hn2, hn1⟩ := Q3TLK.involution_lift3 D c hnc hRN.2.1 hnR (hsq ht htY)
     (Q3TLK.locMk_involution_ne_one3 hN.1 ht) hn
@@ -223,7 +224,7 @@ theorem parity_element3 (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω)
     intro M R hM hMy r hr
     have hmem : D.hom c r ∈ locImg Ω x M := by rw [hM.2.2]; exact ⟨r, hr, rfl⟩
     rw [hτ, locAut_eq_of_conj_eq3 hΩ.conjInvariant hyx htx hMy hmem,
-      locAut_eq_conj3 hΩ.conjInvariant htY htx, map_mul, map_mul, map_inv, hn]
+      RouteD.locAut_eq_conj hΩ.conjInvariant htY htx, map_mul, map_mul, map_inv, hn]
   have hτC := hact hR₂ hy₂
   have hτC' := hact hR₂' hy₂'
   have hAB : RK ≠ RT := fun h => hKT (corr_unique_right3 hΩ hex hP1 hO3 hRK (h ▸ hRT))
@@ -251,7 +252,7 @@ theorem parity_element3 (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω)
       intro a ha
       rw [hRN.2.2] at ha
       obtain ⟨r, hr, rfl⟩ := ha
-      rw [locAut_mul3 hΩ.conjInvariant hyx hwx hyw, locAut_eq_conj3 hΩ.conjInvariant hwY hwx,
+      rw [locAut_mul3 hΩ.conjInvariant hyx hwx hyw, RouteD.locAut_eq_conj hΩ.conjInvariant hwY hwx,
         ← hxC, ← map_inv, ← map_mul, ← map_mul]
       exact h r hr
     have hle := (locAut_fixed_iff3 hΩ hex hP1 hO3 hyw hN.1).mpr hfixN

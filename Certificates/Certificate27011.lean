@@ -48,8 +48,6 @@ theorem negPi : (Nat.beq Pi (wP V [4, 5, 5])).not = true := by quickRfl
 
 theorem negD : (pairNe (U32.head! :: U32)).not = true := by quickRfl
 
-theorem canJ' : allN 9 (fun j => canonK 1755 11 (mask 11) (1755 * 11) (TitsJ.S j)) = true := canJ
-
 theorem gen_eqA {A : Array (Array Nat)} {PS : Nat → Nat} {kS nb BP k : Nat} {base : Array Nat}
     (hb : Binds 1755 11 PS kS nb BP A base)
     (hc : allN kS (fun j => canonK 1755 11 (mask 11) (1755 * 11) (PS j)) = true)
@@ -133,15 +131,12 @@ theorem tits_parrott_check_0 : genCheck = true := by
   simp only [Bool.and_eq_true]
   refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨gen_eqA bindsS canS (by norm_num) e3 sK, pS⟩, by decide⟩, by decide⟩,
     gen_eqA bindsS canS (by norm_num) f3 wK⟩, by decide⟩, jPart⟩,
-    gen_eqA bindsJ canJ' (by norm_num) g4 jK⟩, pS⟩, by decide⟩, by decide⟩, dPart⟩
+    gen_eqA bindsJ CertificateChecks.KernelSporSch.TitsCentral.canJ (by norm_num) g4 jK⟩, pS⟩, by decide⟩, by decide⟩, dPart⟩
 
 end CertificateChecks.Batch27011
 
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate27011 : Certificates.TitsAschbacherParrott.genCheck = true := by
-  exact CertificateChecks.Batch27011.tits_parrott_check_0
 
 end Certificates

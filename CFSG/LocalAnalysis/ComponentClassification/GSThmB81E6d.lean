@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81E6f
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81E6Tr
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -11,13 +15,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.UnbalancedCorr
 
 namespace E6
-
-theorem commutator_self_of_isPerfect {G : Type*} [Group G] {L : Subgroup G}
-    (hL : Group.IsPerfect L) : ⁅L, L⁆ = L := by
-  have h := congrArg (Subgroup.map L.subtype) hL.commutator_eq_top
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-  exact h
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -40,11 +37,11 @@ namespace Hyp59
 variable {H : Type} [Group H] [Finite H] (h : Hyp59 H)
 
 theorem e6_commutator_K : ⁅h.K, h.K⁆ = h.K :=
-  E6.commutator_self_of_isPerfect
+  RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect
     (B5a.isPerfect_of_isPComponent_subgroupOf h.isPComponent_K.1 h.isPComponent_K.2)
 
 theorem e6_commutator_J : ⁅h.J, h.J⁆ = h.J :=
-  E6.commutator_self_of_isPerfect (B5a.isPerfect_of_isPComponent_subgroupOf h.J_le h.isPComponent_J)
+  RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect (B5a.isPerfect_of_isPComponent_subgroupOf h.J_le h.isPComponent_J)
 
 theorem J_le_fstar : h.J ≤ generalizedFitting H := by
   rw [h.generalizedFitting_simple.1]
@@ -75,7 +72,7 @@ theorem normalizer_B_eq : normalizer (h.B : Set H) = centralizer ({d.b} : Set H)
     rintro _ rfl
     exact (d.comm_b_of_mem_W hw).symm
   · rw [d.B_eq]
-    refine Seven.le_normalizer_of_commute fun x hx y hy => ?_
+    refine LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun x hx y hy => ?_
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
     have hyb : Commute d.b y := mem_centralizer_iff.mp hy d.b rfl
     exact (hyb.zpow_left k).eq
@@ -210,19 +207,19 @@ theorem three_le_twoRank_fstar : 3 ≤ Open.twoRank ↥(generalizedFitting H) :=
   have hzM : d.z ∈ h.M3 := H₁.kloc.D_le_M3 d.z_D
   have hτz : d.tau * d.z = d.z * d.tau := F.tau_comm d.z ⟨h.toHyp52.sec8_D_le_Q d.z_D, hzM⟩
   have hA2 : ∀ x ∈ zpowers h.a, x * x = 1 := fun x hx => by
-    rcases E6.mem_zpowers_of_mul_self ha2 hx with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ha2 hx with rfl | rfl
     · rw [mul_one]
     · exact ha2
   have hAz : ∀ x ∈ zpowers h.a, x * d.z = d.z * x := fun x hx => by
-    rcases E6.mem_zpowers_of_mul_self ha2 hx with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ha2 hx with rfl | rfl
     · rw [one_mul, mul_one]
     · exact (d.z_comm_a).symm
   have hAτ : ∀ x ∈ zpowers h.a, x * d.tau = d.tau * x := fun x hx => by
-    rcases E6.mem_zpowers_of_mul_self ha2 hx with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ha2 hx with rfl | rfl
     · rw [one_mul, mul_one]
     · exact (d.tau_comm_a).symm
   have hzA : d.z ∉ zpowers h.a := fun hz => by
-    rcases E6.mem_zpowers_of_mul_self ha2 hz with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ha2 hz with h1 | h1
     · have := d.z_ord
       rw [h1, orderOf_one] at this
       exact absurd this (by norm_num)
@@ -230,8 +227,8 @@ theorem three_le_twoRank_fstar : 3 ≤ Open.twoRank ↥(generalizedFitting H) :=
   have hA4 : Nat.card ↥(zpowers h.a ⊔ zpowers d.z) = 4 := by
     rw [E6.card_sup_zpowers hz2 hzA hAz, Nat.card_zpowers, h.orderOf_a]
   have hAzDP : zpowers h.a ⊔ zpowers d.z ≤ h.D ⊔ h.P :=
-    sup_le (zpowers_le.mpr (mem_sup_right h.toHyp52.a_mem_P))
-      (zpowers_le.mpr (mem_sup_left d.z_D))
+    sup_le (zpowers_le.mpr (Subgroup.mem_sup_right h.toHyp52.a_mem_P))
+      (zpowers_le.mpr (Subgroup.mem_sup_left d.z_D))
   have hτA : d.tau ∉ zpowers h.a ⊔ zpowers d.z := fun hτ =>
     d.tau_not_mem_DP I.cf1 I.cf2 F (hAzDP hτ)
   have hτc := E6.comm_of_mem_sup_zpowers hAτ hτz.symm
@@ -244,13 +241,13 @@ theorem three_le_twoRank_fstar : 3 ≤ Open.twoRank ↥(generalizedFitting H) :=
     sup_le (sup_le (zpowers_le.mpr haF) (zpowers_le.mpr hzF)) (zpowers_le.mpr hτF)
   set E' := E₈.subgroupOf (generalizedFitting H) with hE'
   have hE'card : Nat.card E' = 2 ^ 3 := by
-    rw [hE', Six.card_subgroupOf_eq, inf_eq_left.mpr hE₈F, hE₈card]
+    rw [hE', natCard_subgroupOf_eq_inf, inf_eq_left.mpr hE₈F, hE₈card]
     norm_num
   have hel : Open.IsElemAbelian 2 E' := by
     refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
     · apply Subtype.ext
       apply Subtype.ext
-      exact E6.comm_of_mul_self hE₈2 _ x.2 _ y.2
+      exact abelian_of_sq hE₈2 _ x.2 _ y.2
     · apply Subtype.ext
       rw [SubgroupClass.coe_pow, sq, OneMemClass.coe_one]
       exact hE₈2 _ hx

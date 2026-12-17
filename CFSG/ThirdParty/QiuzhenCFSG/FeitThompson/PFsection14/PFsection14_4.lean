@@ -72,11 +72,11 @@ public theorem section14_theorem_14_4_source_data_of_q_lt_p
       Section13.case_9_7_b_sourceDataForSection13 Tmax Q V W2 W1 D q p v :=
     Section13.theorem_13_13_case_9_7_b_sourceData_of_q_ne_three
       Tmax Smax W W2 W1 Q P V U D C Tfam Sfam τT τS
-      q p v u d c (section14_hypothesis_13_1_sourceData_swap hctx.1)
+      q p v u d c (Section13.section13_hypothesis_13_1_sourceData_swap hctx.1)
       hp_ne_three
   have h13_15 := Section13.theorem_13_15 Tmax Smax W W2 W1 Q P V U D C
     Tfam Sfam τT τS q p v u d c
-    (section14_hypothesis_13_1_sourceData_swap hctx.1) hcase
+    (Section13.section13_hypothesis_13_1_sourceData_swap hctx.1) hcase
   rcases section14_context_primes_of_sourceData hctx with ⟨_hp, hq⟩
   have hq_mod_ne_one : q % p ≠ 1 := by
     rw [Nat.mod_eq_of_lt hctx.2]

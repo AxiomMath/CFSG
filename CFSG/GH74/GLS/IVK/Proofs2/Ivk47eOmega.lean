@@ -39,13 +39,6 @@ theorem omegaGen_map {p : ℕ} {G H : Type*} [Group G] [Group H] (f : G →* H) 
       rintro _ ⟨x, ⟨hxA, hxp⟩, rfl⟩
       exact Subgroup.subset_closure ⟨⟨x, hxA, rfl⟩, by rw [← map_pow, hxp, map_one]⟩
 
-theorem charP_of_natCard_eq_pow {F : Type} [Field F] [Finite F] {p n : ℕ} (hp : p.Prime)
-    (hF : Nat.card F = p ^ n) : CharP F p := by
-  have := Fintype.ofFinite F
-  have h0 : ((Fintype.card F : ℕ) : F) = 0 := Nat.cast_card_eq_zero F
-  rw [← Nat.card_eq_fintype_card, hF, Nat.cast_pow] at h0
-  exact (CharP.charP_iff_prime_eq_zero hp).mpr (pow_eq_zero_iff'.mp h0).1
-
 theorem ncard_posRoots_G2 :
     {α : Fin Tag.G2.rank → ℤ | IsRoot .G2 α ∧ 0 < height α}.ncard = 6 := by
   have h : {α : Fin Tag.G2.rank → ℤ | IsRoot .G2 α ∧ 0 < height α} =
@@ -74,20 +67,8 @@ theorem omegaGen_posUnipotent
       rw [← this]
       exact pow_orderOf_eq_one _
 
-theorem posUnipotent_le_adjointGroup'
-    (τ : Tag) (K : Type) [Field K] : posUnipotent τ K ≤ adjointGroup τ K :=
-  iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α
-
 theorem untwisted_of_lieModel_G2 {K : Type} [Group K] {p n : ℕ} (h : LieModel K .G2 0 p n) :
     UntwistedChevalleyModel K .G2 (p ^ n) := by
-  rcases h with ⟨h, -⟩ | ⟨-, -, h⟩ | ⟨-, h, -⟩ | ⟨-, h, -⟩
-  · exact absurd h (by decide)
-  · exact h.2
-  · exact absurd h (by decide)
-  · exact absurd h (by decide)
-
-theorem twisted_of_lieModel_D4 {K : Type} [Group K] {p n : ℕ} (h : LieModel K .trialityD4 0 p n) :
-    TwistedChevalleyModel K .D4 (p ^ n) := by
   rcases h with ⟨h, -⟩ | ⟨-, -, h⟩ | ⟨-, h, -⟩ | ⟨-, h, -⟩
   · exact absurd h (by decide)
   · exact h.2

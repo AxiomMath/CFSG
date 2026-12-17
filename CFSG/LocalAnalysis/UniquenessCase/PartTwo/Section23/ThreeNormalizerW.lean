@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ThreeCaseB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeNormalCoreTwo
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ThreeWeakClosure
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -25,14 +26,6 @@ private theorem isSylowIn_T_inf_normalizer (c : Ctx23L D Ch) :
     rw [normalizer_eq_of_inCalV D (uc22p22e_inCalV_U D)]
     exact D.sylowM.le
   exact E6.isSylowIn_of_le hSylH (le_inf le_sup_right hTN) inf_le_left
-
-omit [Finite G] in
-private theorem conjSubgroup_le_of_le {H X : Subgroup G} (hXH : X ≤ H) {h : G} (hh : h ∈ H) :
-    conjSubgroup X h ≤ H := by
-  intro y hy
-  rw [CFSG.Quasithin.mem_conjSubgroup_iff] at hy
-  rw [← show (h : G)⁻¹ * (h * y * h⁻¹) * h = y by group]
-  exact H.mul_mem (H.mul_mem (H.inv_mem hh) (hXH hy)) hh
 
 omit [Finite G] in
 private theorem le_closure_iUnion_conj (H X : Subgroup G) :
@@ -154,7 +147,7 @@ private theorem le_pCoreOf_of_forall_conj_le (c : Ctx23L D Ch)
     exact le_closure_iUnion_conj H X
   have hRH : R ≤ H := by
     rw [hR]
-    exact closure_iUnion_conj_le fun h hh => conjSubgroup_le_of_le hXH hh
+    exact closure_iUnion_conj_le fun h hh => WeakClosure81.s716C_conjSubgroup_le hXH hh
   have hRM : R ≤ D.M := by
     rw [hR]
     exact closure_iUnion_conj_le fun h hh => hconj h (by simpa [hH] using hh)
@@ -178,7 +171,7 @@ private theorem lt_rk_of_mem_gammaSet {V A : Subgroup G} {g : G} {i k : ℕ}
     E3.mQuot_add (show (⊥ : Subgroup G) ≤ A from bot_le) hAg
   have hcard : rk ↥(conjSubgroup V g) = rk ↥V := by
     unfold rk
-    rw [E3.card_conjSubgroup]
+    rw [S153E.card_conjSubgroup153]
   rw [hbotA, hbotV, hmq, hcard] at hadd
   omega
 
@@ -195,7 +188,7 @@ private theorem gammaSet_le_pCoreOf (c : Ctx23L D Ch)
     (uCore_le_and_isElemAbelian D.standing.charTwo D.maxLocal.1 D.sylowM).2
   let X : Subgroup G := conjSubgroup D.U g ⊓ (c.L0 ⊔ D.T)
   have hXel : IsElemAbelian 2 X :=
-    CFSG.Quasithin.B2F.isElemAbelian_mono inf_le_left
+    Fan86.Sigma3.elem_mono inf_le_left
       (E3.isElemAbelian_conjSubgroup hUel g)
   have hAX : A ≤ X := le_inf hAg (hAT.trans le_sup_right)
   have hkrkA : k < rk ↥A := lt_rk_of_mem_gammaSet hAg hmg hi

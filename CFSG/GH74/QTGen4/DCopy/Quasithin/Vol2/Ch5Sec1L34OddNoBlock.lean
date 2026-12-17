@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34OddNoBlock
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34OddAbel
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -25,11 +29,11 @@ theorem T_inf_centralizer_L_eq_bot_F4 (h5114 : Stmt5_1_14_first_F4) :
   have hT2 : IsPGroup 2 T := (hh.isSylowTwoOf le_top).2.1
   by_contra hne
   have hTC : T ≤ Subgroup.normalizer (Subgroup.centralizer (L : Set G) : Set G) :=
-    hh.T_le_normalizer.trans (normalizer_le_normalizer_centralizer'' L)
+    hh.T_le_normalizer.trans (normalizer_le_centralizer_normalizer L)
   have hTX : T ≤ Subgroup.normalizer
       ((T ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := by
     intro t ht
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     exact ⟨T.mul_mem (T.mul_mem ht hx.1) (T.inv_mem ht),
       (Subgroup.mem_normalizer_iff.mp (hTC ht) x).mp hx.2⟩
@@ -98,7 +102,7 @@ theorem not_commutator_pCoreOf_le_F4 (hI : L2OddInnerFact) (hF : L2TorusFact)
   have hDK : D ≤ Subgroup.normalizer (K : Set G) := s.D_le_normalizer
   have hDP : D ≤ Subgroup.normalizer (P : Set G) := by
     intro d hd
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     exact ⟨(Subgroup.mem_normalizer_iff.mp (hDT hd) x).mp hx.1,
       (Subgroup.mem_normalizer_iff.mp (hDK hd) x).mp hx.2⟩
@@ -110,7 +114,7 @@ theorem not_commutator_pCoreOf_le_F4 (hI : L2OddInnerFact) (hF : L2TorusFact)
     obtain ⟨k, hk⟩ := hP2.exists_card_eq
     rw [hk]
     exact Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr s.hyp.notation59.2.1.2.1)
-  have hfac := coprime_le_commutator_sup_inf_centralizer hDP hPsolv hcop
+  have hfac := S126Cop.le_comm_sup_inf hDP hPsolv hcop
   have hPD : ⁅P, D⁆ ≤ pCoreOf 2 K := by
     rw [Subgroup.commutator_le]
     intro p hp d hd
@@ -127,7 +131,7 @@ theorem not_commutator_pCoreOf_le_F4 (hI : L2OddInnerFact) (hF : L2TorusFact)
   have hker : π.ker ≤ P.subgroupOf K := by
     intro x hx
     rw [QuotientGroup.ker_mk'] at hx
-    exact (pCoreOf_two_le_of_isSylowTwoOf hPsyl) ⟨x, hx, rfl⟩
+    exact (F53Push.pCoreOf_le_of_sylow hPsyl) ⟨x, hx, rfl⟩
   set S := (P.subgroupOf K).map π with hSdef
   have hS : IsSylowTwoOf S ⊤ := by
     refine ⟨le_top, (hPsyl.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hPsyl.1).symm).map π, ?_⟩

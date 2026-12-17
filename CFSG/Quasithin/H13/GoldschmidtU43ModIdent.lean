@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.GoldschmidtU43ModRel
 public import CFSG.Quasithin.H13.GoldschmidtU43ModSimple
 public import Certificates.Certificate6104
+import CFSG.Shared.ClassicalGroups.Unitary.Simple_2
 
 public section
 
@@ -73,7 +74,7 @@ theorem exists_mulEquiv_X0_of_jw20 (hmodel : U43Model)
     rw [card_X₀]
     exact hcard
   have hsimple : IsSimpleGroup jwPres5 :=
-    haveI := isSimpleGroup_X₀
+    haveI := EvenSporadicStandard.TwoFi22.DS81.isSimpleGroup_X₀
     (MulEquiv.ofBijective (jwHom5 hJ) hbij).isSimpleGroup
   have hker : (jwHom5 h).ker = ⊥ := by
     rcases hsimple.eq_bot_or_eq_top_of_normal (jwHom5 h).ker with h0 | h0

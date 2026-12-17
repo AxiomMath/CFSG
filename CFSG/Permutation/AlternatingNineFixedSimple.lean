@@ -25,22 +25,22 @@ private lemma exists_isCycle_orderOf_five_of_card_sixty
     refine isCycle_of_prime_order ?_ ?_
     · rw [hxP]; norm_num
     · rw [hxP]
-      have hle := Finset.card_le_univ (c : Perm (Fin 9)).support
+      have hle := Finset.card_le_univ (c : Perm (Fin 9)).supportFinset
       rw [Fintype.card_fin] at hle
       omega
   exact ⟨c, x.2, hcyc, hxP⟩
 
 private lemma exists_nat_pow_eq_on_support_of_commute_of_card_five {π c : Perm (Fin 9)}
-    (hc : c.IsCycle) (hc5 : c.support.card = 5) (hcomm : Commute π c) :
-    ∃ j : ℕ, ∀ x ∈ c.support, π x = (c ^ j) x := by
+    (hc : c.IsCycle) (hc5 : c.supportFinset.card = 5) (hcomm : Commute π c) :
+    ∃ j : ℕ, ∀ x ∈ c.supportFinset, π x = (c ^ j) x := by
   obtain ⟨hc', hmem⟩ := (hc.commute_iff').mp hcomm
   rw [Subgroup.mem_zpowers_iff] at hmem
   obtain ⟨i, hi⟩ := hmem
-  have happ : ∀ x (hx : x ∈ c.support), π x = (c ^ i) x := by
+  have happ : ∀ x (hx : x ∈ c.supportFinset), π x = (c ^ i) x := by
     intro x hx
-    have h := congrArg (fun f : Perm c.support => (f ⟨x, hx⟩ : c.support)) hi
-    have h2 : (((c.subtypePermOfSupport ^ i) ⟨x, hx⟩ : c.support) : Fin 9) = (c ^ i) x := by
-      simp [subtypePermOfSupport]
+    have h := congrArg (fun f : Perm c.supportFinset => (f ⟨x, hx⟩ : c.supportFinset)) hi
+    have h2 : (((c.subtypePermOfSupportFinset ^ i) ⟨x, hx⟩ : c.supportFinset) : Fin 9) = (c ^ i) x := by
+      simp [subtypePermOfSupportFinset]
     exact (h2.symm.trans (congrArg Subtype.val h)).symm
   let j : ℕ := (i % 5).toNat
   have hmod : i % 5 = (j : ℤ) := by
@@ -54,24 +54,24 @@ private lemma exists_nat_pow_eq_on_support_of_commute_of_card_five {π c : Perm 
   rw [happ x hx, hcij, zpow_natCast]
 
 private lemma cube_eq_one_of_fixes_support_of_card_five {c : Perm (Fin 9)} (hc : c.IsCycle)
-    (_hc5 : c.support.card = 5) {j : ℕ} (h : ∀ x ∈ c.support, ((c ^ j) ^ 3) x = x) :
+    (_hc5 : c.supportFinset.card = 5) {j : ℕ} (h : ∀ x ∈ c.supportFinset, ((c ^ j) ^ 3) x = x) :
     (c ^ j) ^ 3 = 1 := by
   have hpow : (c ^ j) ^ 3 = c ^ (3 * j) := by
     have h1 : (c ^ j) ^ 3 = c ^ (j * 3) := (pow_mul c j 3).symm
     exact h1.trans (by rw [Nat.mul_comm])
   rw [hpow]
   refine (hc.pow_eq_one_iff'' (n := 3 * j)).2 fun x hx => ?_
-  have hx' := h x (mem_support.mpr hx)
+  have hx' := h x (mem_supportFinset_iff.mpr hx)
   rwa [hpow] at hx'
 
 private lemma fix_support_of_commute_of_cube {π c : Perm (Fin 9)} (hc : c.IsCycle)
-    (hc5 : c.support.card = 5) (hcomm : Commute π c) (hπ3 : π ^ 3 = 1) :
-    ∀ x ∈ c.support, π x = x := by
+    (hc5 : c.supportFinset.card = 5) (hcomm : Commute π c) (hπ3 : π ^ 3 = 1) :
+    ∀ x ∈ c.supportFinset, π x = x := by
   obtain ⟨j, hj⟩ := exists_nat_pow_eq_on_support_of_commute_of_card_five hc hc5 hcomm
-  have hiter : ∀ x ∈ c.support, ((c ^ j) ^ 3) x = x := by
+  have hiter : ∀ x ∈ c.supportFinset, ((c ^ j) ^ 3) x = x := by
     intro x hx
-    have hx1 : π x ∈ c.support := (mem_support_iff_of_commute hcomm x).mpr hx
-    have hx2 : π (π x) ∈ c.support := (mem_support_iff_of_commute hcomm (π x)).mpr hx1
+    have hx1 : π x ∈ c.supportFinset := (mem_supportFinset_iff_of_commute hcomm x).mpr hx
+    have hx2 : π (π x) ∈ c.supportFinset := (mem_supportFinset_iff_of_commute hcomm (π x)).mpr hx1
     calc ((c ^ j) ^ 3) x = (c ^ j) ((c ^ j) ((c ^ j) x)) := by
           simp [pow_succ, Perm.mul_apply]
       _ = (c ^ j) ((c ^ j) (π x)) := by rw [hj x hx]
@@ -91,12 +91,12 @@ private lemma fix_support_of_commute_of_cube {π c : Perm (Fin 9)} (hc : c.IsCyc
   rw [hj x hx, hcj, one_apply]
 
 private lemma eq_one_or_isThreeCycle_of_cube_of_support_card_le_four {π : Perm (Fin 9)}
-    (hπ3 : π ^ 3 = 1) (hcard : π.support.card ≤ 4) : π = 1 ∨ π.IsThreeCycle := by
+    (hπ3 : π ^ 3 = 1) (hcard : π.supportFinset.card ≤ 4) : π = 1 ∨ π.IsThreeCycle := by
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have hcycle : π.cycleType = Multiset.replicate π.cycleType.card 3 :=
     cycleType_of_pow_prime_eq_one hπ3
-  have hsum : π.cycleType.sum = π.support.card := sum_cycleType π
-  have hc3 : π.cycleType.card * 3 = π.support.card := by
+  have hsum : π.cycleType.sum = π.supportFinset.card := sum_cycleType π
+  have hc3 : π.cycleType.card * 3 = π.supportFinset.card := by
     rw [← hsum, hcycle]
     simp [Multiset.sum_replicate]
   have hle1 : π.cycleType.card ≤ 1 := by omega
@@ -108,7 +108,7 @@ private theorem exists_perm_cube_eq_one_fixing_fiveCycle
     (α : MulAut (alternatingGroup (Fin 9))) (hα : α ^ 3 = 1)
     (X : Subgroup (alternatingGroup (Fin 9))) (hX : Nat.card X = 60)
     (hfix : ∀ x ∈ X, α x = x) :
-    ∃ π : Perm (Fin 9), α = MulAut.conjNormal π ∧ π ^ 3 = 1 ∧ π.support.card ≤ 4 := by
+    ∃ π : Perm (Fin 9), α = MulAut.conjNormal π ∧ π ^ 3 = 1 ∧ π.supportFinset.card ≤ 4 := by
   have hbij := CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 9
     (by norm_num) (by norm_num)
   obtain ⟨π, hπ⟩ := hbij.2 α
@@ -119,7 +119,7 @@ private theorem exists_perm_cube_eq_one_fixing_fiveCycle
   obtain ⟨c, hcX, hcCyc, hcOrd⟩ := exists_isCycle_orderOf_five_of_card_sixty X hX
   let cP : Perm (Fin 9) := c
   have hcPcyc : cP.IsCycle := hcCyc
-  have hc5 : cP.support.card = 5 := hcPcyc.orderOf.symm.trans hcOrd
+  have hc5 : cP.supportFinset.card = 5 := hcPcyc.orderOf.symm.trans hcOrd
   have hcπ : Commute π cP := by
     have h1 : MulAut.conjNormal (H := alternatingGroup (Fin 9)) π c = c := by
       rw [hπα]
@@ -129,17 +129,17 @@ private theorem exists_perm_cube_eq_one_fixing_fiveCycle
       simpa [cP, MulAut.conjNormal_apply] using h
     have h2 := congrArg (fun y : Perm (Fin 9) => y * π) hconj.symm
     exact (commute_iff_eq π cP).mpr (by simpa [mul_assoc] using h2.symm)
-  have hfixπ : ∀ x ∈ cP.support, π x = x :=
+  have hfixπ : ∀ x ∈ cP.supportFinset, π x = x :=
     fix_support_of_commute_of_cube hcPcyc hc5 hcπ hπ3
   have hdisj : π.Disjoint cP := by
     intro x
-    by_cases hx : x ∈ cP.support
+    by_cases hx : x ∈ cP.supportFinset
     · exact Or.inl (hfixπ x hx)
-    · exact Or.inr (notMem_support.mp hx)
-  have hsupp4 : π.support.card ≤ 4 := by
-    have hunion : π.support ∪ cP.support ⊆ (Finset.univ : Finset (Fin 9)) := by simp
+    · exact Or.inr (notMem_supportFinset_iff.mp hx)
+  have hsupp4 : π.supportFinset.card ≤ 4 := by
+    have hunion : π.supportFinset ∪ cP.supportFinset ⊆ (Finset.univ : Finset (Fin 9)) := by simp
     have hcard := Finset.card_le_card hunion
-    rw [Finset.card_union_of_disjoint (disjoint_iff_disjoint_support.mp hdisj), hc5,
+    rw [Finset.card_union_of_disjoint (disjoint_iff_disjoint_supportFinset.mp hdisj), hc5,
       Finset.card_univ, Fintype.card_fin] at hcard
     omega
   exact ⟨π, hπ.symm, hπ3, hsupp4⟩
@@ -147,15 +147,15 @@ private theorem exists_perm_cube_eq_one_fixing_fiveCycle
 private lemma alpha_fixes_altStabilizer_of_isThreeCycle
     (α : MulAut (alternatingGroup (Fin 9))) (π : Perm (Fin 9))
     (hπα : α = MulAut.conjNormal π) :
-    ∀ w ∈ CFSG.CGT.PushingUp.altStabilizer 9 π.support, α w = w := by
+    ∀ w ∈ CFSG.CGT.PushingUp.altStabilizer 9 π.supportFinset, α w = w := by
   intro w hw
-  have hwS : ∀ y ∈ π.support, (w : Perm (Fin 9)) y = y := by
+  have hwS : ∀ y ∈ π.supportFinset, (w : Perm (Fin 9)) y = y := by
     rwa [CFSG.CGT.PushingUpLit.CGT6.mem_altStabilizer_iff] at hw
   have hdisj : π.Disjoint (w : Perm (Fin 9)) := by
     intro y
-    by_cases hy : y ∈ π.support
+    by_cases hy : y ∈ π.supportFinset
     · exact Or.inr (hwS y hy)
-    · exact Or.inl (notMem_support.mp hy)
+    · exact Or.inl (notMem_supportFinset_iff.mp hy)
   have h1 : MulAut.conjNormal (H := alternatingGroup (Fin 9)) π w = w := by
     apply Subtype.ext
     rw [MulAut.conjNormal_apply]
@@ -166,31 +166,31 @@ private lemma alpha_fixes_altStabilizer_of_isThreeCycle
 
 private lemma isSimpleGroup_and_card_altStabilizer_of_isThreeCycle {π : Perm (Fin 9)}
     (hπ : π.IsThreeCycle) :
-    IsSimpleGroup (CFSG.CGT.PushingUp.altStabilizer 9 π.support) ∧
-      Nat.card (CFSG.CGT.PushingUp.altStabilizer 9 π.support) = 360 := by
-  have hcard : π.support.card = 3 := hπ.card_support
+    IsSimpleGroup (CFSG.CGT.PushingUp.altStabilizer 9 π.supportFinset) ∧
+      Nat.card (CFSG.CGT.PushingUp.altStabilizer 9 π.supportFinset) = 360 := by
+  have hcard : π.supportFinset.card = 3 := hπ.card_supportFinset
   constructor
-  · have h6 : 9 - π.support.card = 6 := by rw [hcard]
-    have eW : CFSG.CGT.PushingUp.altStabilizer 9 π.support ≃*
+  · have h6 : 9 - π.supportFinset.card = 6 := by rw [hcard]
+    have eW : CFSG.CGT.PushingUp.altStabilizer 9 π.supportFinset ≃*
         alternatingGroup (Fin 6) :=
-      (CFSG.CGT.PushingUpLit.CGT6.altStabilizerEquiv π.support).trans
+      (CFSG.CGT.PushingUpLit.CGT6.altStabilizerEquiv π.supportFinset).trans
         (Equiv.altCongrHom (finCongr h6))
     have : IsSimpleGroup (alternatingGroup (Fin 6)) :=
       alternatingGroup.isSimpleGroup (by rw [Nat.card_fin]; norm_num)
     exact eW.isSimpleGroup
-  · rw [CFSG.CGT.PushingUpLit.CGT6.card_altStabilizer π.support (by omega), hcard]
+  · rw [CFSG.CGT.PushingUpLit.CGT6.card_altStabilizer π.supportFinset (by omega), hcard]
     norm_num
 
 private lemma le_altStabilizer_of_isThreeCycle
     (π : Perm (Fin 9)) (hπ : π.IsThreeCycle)
     (X : Subgroup (alternatingGroup (Fin 9))) (hXs : IsSimpleGroup X) (hX : Nat.card X = 60)
     (hcomm : ∀ x : X, Commute ((x : X) : Perm (Fin 9)) π) :
-    X ≤ CFSG.CGT.PushingUp.altStabilizer 9 π.support := by
-  let S := π.support
+    X ≤ CFSG.CGT.PushingUp.altStabilizer 9 π.supportFinset := by
+  let S := π.supportFinset
   have hmaps : ∀ x : X, ∀ y : ↥S, ((x : X) : Perm (Fin 9)) y ∈ S := by
     intro x y
-    show ((x : X) : Perm (Fin 9)) y ∈ π.support
-    exact (mem_support_iff_of_commute (hcomm x) y).mpr y.2
+    show ((x : X) : Perm (Fin 9)) y ∈ π.supportFinset
+    exact (mem_supportFinset_iff_of_commute (hcomm x) y).mpr y.2
   let act : MulAction X ↥S :=
     { smul := fun x y => ⟨((x : X) : Perm (Fin 9)) y, hmaps x y⟩
       one_smul := by intro y; apply Subtype.ext; rfl
@@ -205,7 +205,7 @@ private lemma le_altStabilizer_of_isThreeCycle
         Nat.card_le_card_of_injective φ hinj
       have hS : Nat.card ↥S = 3 := by
         rw [Nat.card_eq_fintype_card, Fintype.card_coe]
-        exact hπ.card_support
+        exact hπ.card_supportFinset
       have hperm : Nat.card (Perm ↥S) = 6 := by
         rw [Nat.card_perm, hS]; norm_num
       rw [hX, hperm] at hcard_le
@@ -228,7 +228,7 @@ private theorem exists_simple_fixed_of_isThreeCycle
     (hcomm : ∀ x : X, Commute ((x : X) : Perm (Fin 9)) π) :
     ∃ W : Subgroup (alternatingGroup (Fin 9)), X ≤ W ∧ (∀ w ∈ W, α w = w) ∧
       IsSimpleGroup W ∧ 180 < Nat.card W := by
-  refine ⟨CFSG.CGT.PushingUp.altStabilizer 9 π.support,
+  refine ⟨CFSG.CGT.PushingUp.altStabilizer 9 π.supportFinset,
     le_altStabilizer_of_isThreeCycle π hπ X hXs hX hcomm,
     alpha_fixes_altStabilizer_of_isThreeCycle α π hπα, ?_, ?_⟩
   · exact (isSimpleGroup_and_card_altStabilizer_of_isThreeCycle hπ).1

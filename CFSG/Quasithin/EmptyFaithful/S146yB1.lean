@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S146yB1Res
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239ListedMain
 public import CFSG.LocalAnalysis.QuasithinUnique.BenderBranchBasic
 public import CFSG.Quasithin.EmptyFaithful.S1469Inputs
+import CFSG.Adapters.StatedPSLTwoSeven
 
 public section
 
@@ -62,10 +63,10 @@ theorem shape_of_psl_prime {I S Iz K : Subgroup G} (rB : L2PrimeOnList115) (rC :
   by_cases hp7 : p = 7
   · subst hp7
     refine Or.inr (Or.inl ⟨Or.inl
-      (Vol2Native.L239.statedClassicalModel_psl_three_two_of_psl_two_seven hX), ?_⟩)
+      (StatedAPI.statedClassicalModel_psl_three_two_of_psl_two_seven hX), ?_⟩)
     intro P hP _ hTsP
     have hle := rC (E2.StarQuot Iz I) (E2.star Iz I S) (E2.star Iz I K) P (star_isPGroup_two hSI hS2)
-      (Vol2Native.L239.statedClassicalModel_psl_three_two_of_psl_two_seven hX) hP
+      (StatedAPI.statedClassicalModel_psl_three_two_of_psl_two_seven hX) hP
       (inf_le_left.trans hTsP)
     omega
   · left

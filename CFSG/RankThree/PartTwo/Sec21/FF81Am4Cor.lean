@@ -211,7 +211,7 @@ theorem StdData.exists_g_S (hD : Data b L B b₁ b₂ b₃ t₀)
 theorem exists_pow_mul_of_mem (hB : FF81Basis b L B b₁ b₂ b₃) {u : G} (hu : u ∈ B) :
     ∃ i : ℕ, ∃ v ∈ Subgroup.closure ({b₁, b₂, b₃} : Set G), u = b ^ i * v := by
   have hBc := hB.mono.2.1
-  have hcomm := comm_of_isElemAb hB.mono.1
+  have hcomm := S59.comm_elemAb hB.mono.1
   obtain ⟨hb, hb1, hb2, hb3⟩ := hB.mem
   have hB1 : Subgroup.closure ({b₁, b₂, b₃} : Set G) ≤ B := by
     refine (Subgroup.closure_le _).mpr ?_
@@ -250,7 +250,7 @@ theorem mem_zpowers_of_inverted (hB : FF81Basis b L B b₁ b₂ b₃) {t₀ : G}
     (htb : t₀ * b * t₀⁻¹ = b⁻¹) {u : G} (huB : u ∈ B) (hu : t₀ * u * t₀⁻¹ = u⁻¹) :
     u ∈ Subgroup.zpowers b := by
   obtain ⟨i, v, hv, rfl⟩ := exists_pow_mul_of_mem hB huB
-  have hcomm := comm_of_isElemAb hB.mono.1
+  have hcomm := S59.comm_elemAb hB.mono.1
   obtain ⟨hb, hb1, hb2, hb3⟩ := hB.mem
   have hvB : v ∈ B := by
     refine ((Subgroup.closure_le B).mpr ?_) hv
@@ -370,7 +370,7 @@ theorem StdData.exists_g (hD : Data b L B b₁ b₂ b₃ t₀) (hS : StdData b L
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hu_mem
     rw [← hk]
     exact (Commute.zpow_right (hLb l hl : Commute l b) k).eq
-  have hcommB := comm_of_isElemAb hB.mono.1
+  have hcommB := S59.comm_elemAb hB.mono.1
   have hu3 : u ^ 3 = 1 := pow_three_eq_one_of_isElemAb hB.mono.1 huB
   have hconjB : ∀ x ∈ B, u * u * x * (u * u)⁻¹ = x := by
     intro x hx

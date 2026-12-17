@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanK8K9
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanK2
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WPS
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WS6
+import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Sections
 
 public section
 
@@ -28,66 +29,6 @@ theorem card_range_dvd {H K : Type*} [Group H] [Finite H] [Group K] (f : H →* 
     (Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv).symm
   rw [h1]
   exact Subgroup.card_quotient_dvd_card f.ker
-
-theorem exists_normal_simple_quotient (H : Type*) [Group H] [Finite H] [Nontrivial H] :
-    ∃ (N : Subgroup H) (_ : N.Normal), N ≠ ⊤ ∧ IsSimpleGroup (H ⧸ N) := by
-  classical
-  obtain ⟨N, -, hmax⟩ := Finite.exists_le_maximal
-    (p := fun N : Subgroup H => N.Normal ∧ N ≠ ⊤) (a := ⊥) ⟨inferInstance, bot_ne_top⟩
-  have hNnorm : N.Normal := hmax.prop.1
-  have hNne : N ≠ ⊤ := hmax.prop.2
-  refine ⟨N, hNnorm, hNne, ?_⟩
-  have : N.Normal := hNnorm
-  have : Nontrivial (H ⧸ N) := QuotientGroup.nontrivial_iff.mpr hNne
-  refine IsSimpleGroup.mk ?_
-  intro K hK
-  have hK'norm : (K.comap (QuotientGroup.mk' N)).Normal := Subgroup.normal_comap _
-  have hNle : N ≤ K.comap (QuotientGroup.mk' N) := QuotientGroup.le_comap_mk' N K
-  by_cases htop : K.comap (QuotientGroup.mk' N) = ⊤
-  · right
-    rw [← Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective N) K, htop,
-      Subgroup.map_top_of_surjective (QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N)]
-  · left
-    have hK'eq : K.comap (QuotientGroup.mk' N) = N :=
-      le_antisymm (hmax.2 ⟨hK'norm, htop⟩ hNle) hNle
-    have h1 : K = Subgroup.map (QuotientGroup.mk' N) N := by
-      rw [← Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective N) K, hK'eq]
-    have h2 : Subgroup.map (QuotientGroup.mk' N) N = ⊥ := by
-      rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk' N]
-    rw [h1, h2]
-
-omit [Finite G] in
-theorem normalizer_pCoreOf_le {L M : Subgroup G}
-    (h : M ≤ Subgroup.normalizer (L : Set G)) :
-    M ≤ Subgroup.normalizer (CFSG.Open.pCoreOf 2 L : Set G) := by
-  have key : ∀ (m : G), m ∈ Subgroup.normalizer (L : Set G) →
-      ∀ x ∈ CFSG.Open.pCoreOf 2 L, m * x * m⁻¹ ∈ CFSG.Open.pCoreOf 2 L := by
-    intro m hm x hx
-    obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-    have hfix := Subgroup.characteristic_iff_map_eq.mp
-      (CFSG.pCore_characteristic (p := 2) (G := ↥L))
-      (Subgroup.normalizerMonoidHom (H := L) ⟨m, hm⟩)
-    have hmem : (Subgroup.normalizerMonoidHom (H := L) ⟨m, hm⟩) y ∈
-        CFSG.Open.pCore 2 ↥L := by
-      rw [← hfix]
-      exact Subgroup.mem_map_of_mem
-        (MulEquiv.toMonoidHom (Subgroup.normalizerMonoidHom (H := L) ⟨m, hm⟩)) hy
-    rw [CFSG.Open.pCoreOf, Subgroup.mem_map]
-    refine ⟨_, hmem, ?_⟩
-    change ((Subgroup.normalizerMonoidHom (H := L) ⟨m, hm⟩) y : G) = m * y * m⁻¹
-    rw [Subgroup.normalizerMonoidHom_apply_apply_coe]
-  intro m hm
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact key m (h hm) x
-  · intro hx
-    have hm' : m⁻¹ ∈ Subgroup.normalizer (L : Set G) :=
-      (Subgroup.normalizer (L : Set G)).inv_mem (h hm)
-    have hthis := key m⁻¹ hm' (m * x * m⁻¹) hx
-    simp only [inv_inv] at hthis
-    have heq : m⁻¹ * (m * x * m⁻¹) * m = x := by group
-    rwa [heq] at hthis
 
 theorem map_ker_conjModPCore_eq_centralizerOnQuotient (c : Ctx82E3 D) :
     (CFSG.GroupTheory.conjModPCore 2 c.L D.M c.le_normalizer_L).ker.map D.M.subtype =
@@ -161,7 +102,7 @@ theorem perfect_threePrime_le_centralizerOnQuotient'
     exact hρne (MonoidHom.range_eq_bot_iff.mp hbot)
   have : Nontrivial ↥ρ.range := (Subgroup.nontrivial_iff_ne_bot ρ.range).mpr hrange
   obtain ⟨N, hNnorm, hNne, hsimple⟩ :=
-    exists_normal_simple_quotient ↥ρ.range
+    SignalizerFunctorTheorem.McBride.NearSolvable.exists_normal_isSimpleGroup_quotient ↥ρ.range
   have : N.Normal := hNnorm
   have : IsSimpleGroup (↥ρ.range ⧸ N) := hsimple
   have : Nontrivial (↥ρ.range ⧸ N) := QuotientGroup.nontrivial_iff.mpr hNne
@@ -177,7 +118,7 @@ theorem perfect_threePrime_le_centralizerOnQuotient'
   have hcat : CFSG.Assembly.InCatalog (↥ρ.range ⧸ N) := by
     have hWtop : W ≠ ⊤ := fun h => hMtop (top_unique (h ▸ hWM))
     exact CFSG.KCore.KProperNonab.catalogue_of_surjective
-      (C := CFSG.Open.IsCatalogGroup) CFSG.Open.isCatalogGroup_isoInvariant c.kProper
+      (C := CFSG.Open.IsCatalogGroup) GLTheoremA.H248.isoInvariant_isCatalogGroup c.kProper
       W hWtop hnonab ((QuotientGroup.mk' N).comp ρ.rangeRestrict) (by
         intro s
         obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective N s

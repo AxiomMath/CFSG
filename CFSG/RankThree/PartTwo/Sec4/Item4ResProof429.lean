@@ -41,30 +41,6 @@ namespace Res429
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem eq_top_or_le_center_of_isSubnormal {Q : Type*} [Group Q] (hQ : IsQuasisimple Q)
-    {P : Subgroup Q} (hP : P.IsSubnormal) : P = ⊤ ∨ P ≤ Subgroup.center Q := by
-  induction hP with
-  | top => exact Or.inl rfl
-  | step H K hHK _ hN ih =>
-    rcases ih with rfl | hK
-    · have hHn : H.Normal := Subgroup.normalizer_eq_top_iff.mp
-        (top_le_iff.mp ((Subgroup.normal_subgroupOf_iff_le_normalizer le_top).mp hN))
-      exact CFSG.LocalCores.quasisimple_normal_subgroups hQ hHn
-    · exact Or.inr (hHK.trans hK)
-
-theorem eq_of_le_of_isSubnormal_of_isQuasisimple {Γ : Type*} [Group Γ] {K J : Subgroup Γ}
-    (hKJ : K ≤ J) (hJ : IsQuasisimple ↥J) (hKp : Group.IsPerfect ↥K) (hK1 : Nontrivial ↥K)
-    (hKs : (K.subgroupOf J).IsSubnormal) : K = J := by
-  rcases eq_top_or_le_center_of_isSubnormal hJ hKs with htop | hcen
-  · exact le_antisymm hKJ (Subgroup.subgroupOf_eq_top.mp htop)
-  · exfalso
-    have hcomm : ∀ a b : ↥K, a * b = b * a := by
-      intro a b
-      have ha : (⟨a, hKJ a.2⟩ : ↥J) ∈ Subgroup.center ↥J := hcen a.2
-      have h := Subgroup.mem_center_iff.mp ha ⟨b, hKJ b.2⟩
-      exact Subtype.ext (congrArg Subtype.val h).symm
-    exact Group.IsPerfect.not_isSolvable ↥K (Group.isSolvable_of_comm hcomm)
-
 omit [Finite G] in
 theorem eq_of_isComponent_of_le_centralizer {L : Subgroup G} {c : G}
     (hL : IsComponent L) (hLc : L ≤ Subgroup.centralizer {c})
@@ -98,7 +74,7 @@ theorem eq_of_isComponent_of_le_centralizer {L : Subgroup G} {c : G}
       · rintro ⟨y, hy, hyx⟩
         exact ⟨y, hy, Subtype.ext hyx⟩
     rwa [heq] at h
-  exact eq_of_le_of_isSubnormal_of_isQuasisimple (hK'M.trans hML) hL.1 hK'q.1 hK'1 hsub
+  exact Sec14.Main148.eq_of_le_of_isSubnormal_of_isQuasisimple (hK'M.trans hML) hL.1 hK'q.1 hK'1 hsub
 
 theorem inf_centralizer_eq_bot {A L K : Subgroup G} {c : G} (hA : Late.IsE27 A) (hcA : c ∈ A)
     (hc1 : c ≠ 1) (hKL : K ≤ L) (hLc : ¬ L ≤ Subgroup.centralizer {c})

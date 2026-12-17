@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBFixedCentralQ
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingIsometryComponents
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCorePrimeCore
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -30,11 +33,6 @@ theorem pComponent_quasisimple_of_relIndex_two {X : Type*} [Group X] [Finite X]
   rw [hJ]
   exact (isQuasisimple_congr Subgroup.topEquiv).2 hN
 
-theorem oddCore_eq_pPrimeCore_two' (G : Type*) [Group G] :
-    CFSG.oddCore G = CFSG.pPrimeCore 2 G := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact (CFSG.oddCore_eq_piCore G).trans (CFSG.pPrimeCore_eq_piCore G 2).symm
-
 theorem pComponent_quasisimple_of_oddCore_eq_bot {H : Type*} [Group H] [Finite H]
     (hcore : CFSG.oddCore H = ⊥) (L : Subgroup H) (hL : CFSG.IsPComponent 2 L) :
     CFSG.IsQuasisimple L := by
@@ -43,7 +41,7 @@ theorem pComponent_quasisimple_of_oddCore_eq_bot {H : Type*} [Group H] [Finite H
   have hsub : L.IsSubnormal := hL.choose_spec.2.1
   have hL0 : CFSG.pPrimeCore 2 L = ⊥ := by
     rw [CatalogueBHeldSmallCore.primeCore_subnormal_intersection 2 L hsub,
-      ← oddCore_eq_pPrimeCore_two', hcore, Subgroup.bot_subgroupOf]
+      ← BMCase.gmat_oddCore_eq_pPrimeCore_two, hcore, Subgroup.bot_subgroupOf]
   exact (isQuasisimple_congr ((QuotientGroup.quotientMulEquivOfEq hL0).trans
     QuotientGroup.quotientBot)).1 hq
 
@@ -55,81 +53,19 @@ theorem pComponent_quasisimple_of_mulEquiv {H K : Type*} [Group H] [Group K] [Fi
   exact (isQuasisimple_congr (L.equivMapOfInjective f.toMonoidHom f.injective)).2
     (hK _ (h.1 hL))
 
-theorem oddCore_eq_bot_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : CFSG.oddCore Y = ⊥) : CFSG.oddCore X = ⊥ := by
-  rw [eq_bot_iff]
-  apply sSup_le
-  rintro K ⟨hKn, hKodd⟩
-  have hmap : K.map e.toMonoidHom ≤ CFSG.oddCore Y :=
-    le_sSup ⟨hKn.map _ e.surjective, by rwa [Subgroup.card_map_of_injective e.injective]⟩
-  rw [h, le_bot_iff, Subgroup.map_eq_bot_iff_of_injective _ e.injective] at hmap
-  rw [hmap]
-
 variable {S T : Type*} [Group S] [Group T]
 
 open FixedCommutingProduct
 
-theorem mem_fixedSubgroup {α : MulAut S} {s : S} : s ∈ fixedSubgroup α ↔ α s = s := Iff.rfl
-
-theorem congr_apply' (e : S ≃* T) (α : MulAut S) (t : T) :
-    MulAut.congr e α t = e (α (e.symm t)) := rfl
-
-theorem fixedSubgroup_map_congr (e : S ≃* T) (α : MulAut S) :
-    (fixedSubgroup α).map e.toMonoidHom = fixedSubgroup (MulAut.congr e α) := by
-  ext t
-  rw [Subgroup.mem_map, mem_fixedSubgroup, congr_apply']
-  constructor
-  · rintro ⟨s, hs, rfl⟩
-    rw [mem_fixedSubgroup] at hs
-    rw [MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply, hs]
-  · intro ht
-    refine ⟨e.symm t, ?_, by rw [MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply]⟩
-    rw [mem_fixedSubgroup]
-    apply e.injective
-    rw [ht, MulEquiv.apply_symm_apply]
-
 @[expose] def fixedSubgroupCongr (e : S ≃* T) (α : MulAut S) :
     fixedSubgroup α ≃* fixedSubgroup (MulAut.congr e α) :=
   ((fixedSubgroup α).equivMapOfInjective e.toMonoidHom e.injective).trans
-    (MulEquiv.subgroupCongr (fixedSubgroup_map_congr e α))
-
-theorem congr_conj (e : S ≃* T) (s : S) : MulAut.congr e (MulAut.conj s) = MulAut.conj (e s) := by
-  ext t
-  rw [congr_apply', MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
-
-theorem congr_mem_range_conj_iff (e : S ≃* T) (α : MulAut S) :
-    MulAut.congr e α ∈ (MulAut.conj : T →* MulAut T).range ↔
-      α ∈ (MulAut.conj : S →* MulAut S).range := by
-  constructor
-  · rintro ⟨t, ht⟩
-    refine ⟨e.symm t, ?_⟩
-    apply (MulAut.congr e).injective
-    rw [← ht, congr_conj, MulEquiv.apply_symm_apply]
-  · rintro ⟨s, rfl⟩
-    exact ⟨e s, (congr_conj e s).symm⟩
-
-theorem orderOf_congr (e : S ≃* T) (α : MulAut S) : orderOf (MulAut.congr e α) = orderOf α :=
-  orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α
-
-theorem orderOf_mulEquiv_apply (e : S ≃* T) (s : S) : orderOf (e s) = orderOf s :=
-  orderOf_injective e.toMonoidHom e.injective s
-
-theorem fixedSubgroup_conj (s : S) :
-    fixedSubgroup (MulAut.conj s) = Subgroup.centralizer ({s} : Set S) := by
-  ext x
-  rw [mem_fixedSubgroup, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc x * s = s * x * s⁻¹ * s := by rw [h]
-      _ = s * x := by group
-  · intro h
-    rw [← h, mul_inv_cancel_right]
+    (MulEquiv.subgroupCongr (ONOddCore.fixedSubgroup_map_congr e α))
 
 @[expose] def centralizerEquiv (e : S ≃* T) (s : S) :
     Subgroup.centralizer ({s} : Set S) ≃* Subgroup.centralizer ({e s} : Set T) :=
-  ((MulEquiv.subgroupCongr (fixedSubgroup_conj s).symm).trans (fixedSubgroupCongr e _)).trans
-    (MulEquiv.subgroupCongr (by rw [congr_conj, fixedSubgroup_conj]))
+  ((MulEquiv.subgroupCongr (AschbacherComponentInvolution.fixed_conjugation_eq_centralizer s).symm).trans (fixedSubgroupCongr e _)).trans
+    (MulEquiv.subgroupCongr (by rw [congr_conj_eq, AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]))
 
 theorem map_conj_inf_centralizer {M : Type*} [Group M] {H : Subgroup M} {g : M} (hg : g ∈ H)
     (y : M) :
@@ -162,36 +98,10 @@ theorem map_conj_inf_centralizer {M : Type*} [Group M] {H : Subgroup M} {g : M} 
   ((H ⊓ Subgroup.centralizer {g * y * g⁻¹}).equivMapOfInjective (MulAut.conj g⁻¹).toMonoidHom
     (MulAut.conj g⁻¹).injective).trans (MulEquiv.subgroupCongr (map_conj_inf_centralizer hg y))
 
-theorem orderOf_conj_eq {M : Type*} [Group M] (g x : M) : orderOf (g * x * g⁻¹) = orderOf x :=
-  orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-
 theorem conj_mem_of_conj {M : Type*} [Group M] {H : Subgroup M} {s t c : M} (hc : c ∈ H)
     (ht : ∃ d ∈ H, t = d * s * d⁻¹) : ∃ d ∈ H, c * t * c⁻¹ = d * s * d⁻¹ := by
   obtain ⟨d, hd, rfl⟩ := ht
   exact ⟨c * d, H.mul_mem hc hd, by group⟩
-
-theorem center_eq_bot_of_mulEquiv (e : S ≃* T) (h : Subgroup.center T = ⊥) :
-    Subgroup.center S = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  rw [Subgroup.mem_bot]
-  have hz' : e z ∈ Subgroup.center T := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    rw [← e.apply_symm_apply y, ← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz]
-  rw [h, Subgroup.mem_bot] at hz'
-  exact e.injective (hz'.trans (map_one e).symm)
-
-theorem conj_injective_of_center (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro s hs
-  rw [← hZ, Subgroup.mem_center_iff]
-  intro g
-  have h := congrArg (fun α : MulAut S => α g) (MonoidHom.mem_ker.1 hs)
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h
-  calc g * s = s * g * s⁻¹ * s := by rw [h]
-    _ = s * g := by group
 
 theorem fixed_pComponent_quasisimple_of_cases [Finite T] (hZ : Subgroup.center T = ⊥)
     (hinner : ∀ t : T, orderOf t = 2 →
@@ -201,14 +111,14 @@ theorem fixed_pComponent_quasisimple_of_cases [Finite T] (hZ : Subgroup.center T
     (θ : S ≃* T) (α : MulAut S) (hα : orderOf α = 2) (L : Subgroup (fixedSubgroup α))
     (hL : CFSG.IsPComponent 2 L) : CFSG.IsQuasisimple L := by
   have : Finite S := Finite.of_equiv _ θ.symm.toEquiv
-  have hβ : orderOf (MulAut.congr θ α) = 2 := by rw [orderOf_congr, hα]
+  have hβ : orderOf (MulAut.congr θ α) = 2 := by rw [gdf_orderOf_congr, hα]
   by_cases hinn : MulAut.congr θ α ∈ (MulAut.conj : T →* MulAut T).range
   · obtain ⟨t, ht⟩ := hinn
     have ht2 : orderOf t = 2 := by
-      rw [← orderOf_injective _ (conj_injective_of_center hZ) t, ht, hβ]
+      rw [← orderOf_injective _ (conj_injective_of_center_bot hZ) t, ht, hβ]
     let f : fixedSubgroup α ≃* Subgroup.centralizer ({t} : Set T) :=
-      (fixedSubgroupCongr θ α).trans (MulEquiv.subgroupCongr (by rw [← ht, fixedSubgroup_conj]))
-    exact pComponent_quasisimple_of_oddCore_eq_bot (oddCore_eq_bot_of_mulEquiv f (hinner t ht2))
+      (fixedSubgroupCongr θ α).trans (MulEquiv.subgroupCongr (by rw [← ht, AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]))
+    exact pComponent_quasisimple_of_oddCore_eq_bot (EvenSporadicStandard.Induction.oddCore_eq_bot_of_equiv f (hinner t ht2))
       L hL
   · exact pComponent_quasisimple_of_mulEquiv (fixedSubgroupCongr θ α) 2 Nat.prime_two
       (houter _ hβ hinn) L hL

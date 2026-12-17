@@ -42,8 +42,8 @@ theorem map_mU0 {K : Type} [Field K] (ι : k →+* K) :
 
 theorem Umat_g0 (δ : kˣ) (h2 : (2 : k) ≠ 0) :
     (Umat δ h2 (OIL.g0 (δ : k)) : Matrix (Fin 4) (Fin 4) k) = mU0 :=
-  Matrix.toLin'.injective (LinearMap.ext fun x => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Umat_mulVec, OIL.coord_g0, mU0_mulVec])
+  Matrix.mulVecLin_injective (LinearMap.ext fun x => by
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Umat_mulVec, OIL.coord_g0, mU0_mulVec])
 
 theorem mD_mul_mU0 (a b h : k) : OIL.mD a b h * mU0 = OIL.mD (-a) (-b) h := by
   ext i j
@@ -77,7 +77,7 @@ theorem fusion_matrix (hp2 : p ≠ 2) (δ : K) {j a₀ b₀ : K} (hj : h.bar j =
       ((OIL.mD (a₀ * j) (b₀ * j) 2⁻¹).map h.bar)ᵀ * gramQ δ * OIL.mD (a₀ * j) (b₀ * j) 2⁻¹ =
         gramQ δ ∧
       (OIL.mD (a₀ * j) (b₀ * j) 2⁻¹).det = 1 := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hh : 2 * (2 : K)⁻¹ = 1 := mul_inv_cancel₀ h2
   have hab' : (a₀ * j) ^ 2 + (b₀ * j) ^ 2 = -1 := by linear_combination hab
   have hbar : (OIL.mD (a₀ * j) (b₀ * j) 2⁻¹).map h.bar = OIL.mD (a₀ * j) (b₀ * j) 2⁻¹ * mU0 := by

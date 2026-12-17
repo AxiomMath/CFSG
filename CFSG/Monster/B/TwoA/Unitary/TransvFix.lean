@@ -9,13 +9,10 @@ public meta import Certificates.Data.CFSGNative.MonsterB.Co2Data
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Matrix
 public import Certificates.Certificate3081
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3061
 public import Certificates.Certificate3079
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate16016
@@ -52,37 +49,11 @@ theorem wAct_genK_decW_eq_iff
   rw [wAct_genK_decW]
   exact ⟨fun e => decW_injective h hc e, fun e => by rw [e]⟩
 
-theorem fixOmega_lt :
-    ∀ j : Ω, Native.actD 22 (genRows 6) (shortVec j) < 2 ^ 22 :=
-  Certificates.certificate3081.1
-
-theorem fixOmega_card :
-    (Finset.univ.filter fun j : Ω => Native.actD 22 (genRows 6) (shortVec j) = shortVec j).card =
-      284 :=
-  Certificates.certificate3081.2.1
-
-theorem fixDelta_lt : ∀ j : Fin 891,
-    Native.actD 22 (genRows 6) (6144 ^^^ n6VecArr[(j : ℕ)]!) < 2 ^ 22 :=
-  Certificates.certificate3081.2.2.1
-
-theorem fixDelta_card : (Finset.univ.filter fun j : Fin 891 =>
-    Native.actD 22 (genRows 6) (6144 ^^^ n6VecArr[(j : ℕ)]!) = 6144 ^^^ n6VecArr[(j : ℕ)]!).card =
-      27 :=
-  Certificates.certificate3081.2.2.2.1
-
-theorem fixTau_lt :
-    ∀ i : Fin 1408, Native.actD 22 (genRows 6) o14VecArr[(i : ℕ)]! < 2 ^ 22 :=
-  Certificates.certificate3081.2.2.2.2.1
-
-theorem fixTau_card : (Finset.univ.filter fun i : Fin 1408 =>
-    Native.actD 22 (genRows 6) o14VecArr[(i : ℕ)]! = o14VecArr[(i : ℕ)]!).card = 256 :=
-  Certificates.certificate3081.2.2.2.2.2
-
 theorem ncard_fix_OmegaW :
     {x | x ∈ OmegaW ∧ wAct v0 (genK 6) x = x}.ncard = 284 := by
   rw [OmegaW_eq, ncard_fix_range wvec_injective (genK 6)
     (fun j : Ω => Native.actD 22 (genRows 6) (shortVec j) = shortVec j)
-    (fun j => wAct_genK_decW_eq_iff 6 (shortVec_lt j) (fixOmega_lt j)), fixOmega_card]
+    (fun j => wAct_genK_decW_eq_iff 6 (shortVec_lt j) (CertificateChecks.Batch3081.short_lt j)), CertificateChecks.Batch3081.short_card]
 
 theorem DeltaW_eq_range :
     DeltaW = Set.range fun j : Fin 891 => sigmaW + n6vec j := rfl
@@ -94,7 +65,7 @@ theorem ncard_fix_DeltaW :
       Native.actD 22 (genRows 6) (6144 ^^^ n6VecArr[(j : ℕ)]!) = 6144 ^^^ n6VecArr[(j : ℕ)]!)
     (fun j => by
       rw [sigmaW_add_n6vec]
-      exact wAct_genK_decW_eq_iff 6 (shift_codes_ok j j.2).2.1 (fixDelta_lt j)), fixDelta_card]
+      exact wAct_genK_decW_eq_iff 6 (CertificateChecks.Batch3079.shift_codes j j.2).2.1 (CertificateChecks.Batch3081.shift_lt j)), CertificateChecks.Batch3081.shift_card]
 
 theorem tauOrb_eq_range :
     usigOrbit tauW = Set.range fun i
@@ -109,7 +80,7 @@ theorem ncard_fix_tauOrb :
     {x | x ∈ usigOrbit tauW ∧ wAct v0 (genK 6) x = x}.ncard = 256 := by
   rw [tauOrb_eq_range, ncard_fix_range tauVec_injective (genK 6)
     (fun i : Fin 1408 => Native.actD 22 (genRows 6) o14VecArr[(i : ℕ)]! = o14VecArr[(i : ℕ)]!)
-    (fun i => wAct_genK_decW_eq_iff 6 (tau_lt i) (fixTau_lt i)), fixTau_card]
+    (fun i => wAct_genK_decW_eq_iff 6 (tau_lt i) (CertificateChecks.Batch3081.tau_lt i)), CertificateChecks.Batch3081.tau_card]
 
 theorem wAct_genK_six_sigmaW :
     wAct v0 (genK 6) sigmaW = sigmaW := genK_mem_Usig 6

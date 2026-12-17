@@ -83,7 +83,7 @@ theorem exists_u :
   have hp := c.geo
   have hb := c.crit_eq
   have hbt : vtype (p (m + 1)) = true := c.vtype_odd le_rfl c.even.add_one
-  obtain ⟨x₀, hx₀V, hx₀Q⟩ := IsConcreteLE.not_le_iff_exists.1 (c.crit' h)
+  obtain ⟨x₀, hx₀V, hx₀Q⟩ := not_le_iff_exists_mem_notMem.1 (c.crit' h)
   have hx₀b : x₀ ∈ stab (p (m + 1)) :=
     h.Vv_le_stab_A hb c.vtype_zero (by rw [hp 0 (m + 1) (Nat.zero_le _) le_rfl]; omega) hx₀V
   obtain ⟨u, hu, hnc⟩ : ∃ u ∈ Vv V (p (m + 1)), x₀ * u * x₀⁻¹ * u⁻¹ ∉ Zv z (p (m + 1)) := by
@@ -144,7 +144,7 @@ theorem false_of_typeI (hU : Nat.card (conjClosure V B) = 16)
         ballStab_le_stab_of_dist_le (n := 1) hdm (hnb hw)⟩ hyU z
     exact h.false_of_comm_mem_card_le hU hI1 hv0 h01 hWab hyT hyQ (h.card_Theta_le_four hvm hmm)
       hΘ hζV hζ1 hcomm
-  · obtain ⟨g₀, hg₀W, hg₀n⟩ := IsConcreteLE.not_le_iff_exists.mp hnb
+  · obtain ⟨g₀, hg₀W, hg₀n⟩ := not_le_iff_exists_mem_notMem.mp hnb
     have hg₀a := c.Vn_two_le hg₀W
     have hadjm : (graph (A ⊔ B) A B).Adj (p (m - 1)) (p m) := by
       have := c.adj (i := m - 1) (by omega)

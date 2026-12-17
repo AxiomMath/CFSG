@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma412Inner
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma49K
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitSec4KnownInputs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -64,15 +67,15 @@ theorem mem_sup_of_footeAct_mem_range (ε : M ⧸ pPrimeCore 2 M ≃* L ⧸ Open
   obtain ⟨m, hm⟩ := QuotientGroup.mk_surjective (ε.symm s)
   have hmN : (m : G) ∈ normalizer (M : Set G) := le_normalizer m.2
   have hΦm : footeAct ε ⟨m, hmN⟩ = MulAut.conj s := by
-    rw [footeAct, MonoidHom.comp_apply, oddBarConj_eq_conj' m hmN]
+    rw [footeAct, MonoidHom.comp_apply, CatFactsSmall.oddBarConj_of_mem m hmN]
     show MulAut.congr ε (MulAut.conj ((m : M ⧸ pPrimeCore 2 M))) = MulAut.conj s
-    rw [MulAut.congr_conj, hm, MulEquiv.apply_symm_apply]
+    rw [congr_conj_eq, hm, MulEquiv.apply_symm_apply]
   have hC : footeAct ε ((⟨m, hmN⟩ : ↥(normalizer (M : Set G)))⁻¹ * x) = 1 := by
     rw [map_mul, map_inv, hΦm, hs, inv_mul_cancel]
   have hmw := mem_coreActionKernel_of_footeAct_eq_one ε hC
   have hmw' : (m : G)⁻¹ * x ∈ coreActionKernel M := by simpa using hmw
   rw [show (x : G) = (m : G) * ((m : G)⁻¹ * x) by group]
-  exact mul_mem (mem_sup_left m.2) (mem_sup_right hmw')
+  exact mul_mem (Subgroup.mem_sup_left m.2) (Subgroup.mem_sup_right hmw')
 
 end Action
 
@@ -91,7 +94,7 @@ theorem four_le_card_of_isSylowOf_centralizer (hST : GSThmB.SuzukiTausskyInput)
   have hZC : Z ≤ normalizer (C : Set G) := sup_le le_normalizer (zpowers_le.mpr huN)
   have hup : IsPGroup 2 (zpowers u) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hu, pow_one])
-  obtain ⟨S₀, hS₀, huS₀⟩ := exists_isSylowOf_ge_of_le (le_sup_right : zpowers u ≤ Z) hup
+  obtain ⟨S₀, hS₀, huS₀⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (le_sup_right : zpowers u ≤ Z) hup
   have huS₀' : u ∈ S₀ := huS₀ (mem_zpowers u)
   set T := S₀ ⊓ C with hT
   have hTC : IsSylowOf 2 T C := hS₀.inf_of_le_normalizer le_sup_left hZC
@@ -103,11 +106,11 @@ theorem four_le_card_of_isSylowOf_centralizer (hST : GSThmB.SuzukiTausskyInput)
     exact ⟨fun hy => mem_inf.mpr ⟨e1.mp (mem_inf.mp hy).1, e2.mp (mem_inf.mp hy).2⟩,
       fun hy => mem_inf.mpr ⟨e1.mpr (mem_inf.mp hy).1, e2.mpr (mem_inf.mp hy).2⟩⟩
   have hEp : IsPGroup 2 E := IsPGroup.of_card (n := 3) (by rw [hE8]; norm_num)
-  obtain ⟨k, -, hk⟩ := exists_conj_le_of_isSylowOf hTC hEC hEp
+  obtain ⟨k, -, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hTC hEC hEp
   set F := conjugate E k with hF
   have hFT : F ≤ T := conjugate_le_of_forall hk
   have hF2 : ∀ x ∈ F, x ^ 2 = 1 := sq_eq_one_of_mem_conjugate hE2 k
-  have hF8 : Nat.card F = 8 := by rw [hF, card_conjugate_eq_card, hE8]
+  have hF8 : Nat.card F = 8 := by rw [hF, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hE8]
   have hTeven : Even (Nat.card T) := by
     refine even_iff_two_dvd.mpr ((show 2 ∣ 8 by norm_num).trans ?_)
     rw [← hF8]
@@ -118,10 +121,10 @@ theorem four_le_card_of_isSylowOf_centralizer (hST : GSThmB.SuzukiTausskyInput)
   have hTu : Nat.card ↥(T ⊓ centralizer ({u} : Set G)) ≤ 2 := by
     have hp' : IsPGroup 2 ↥(T ⊓ centralizer ({u} : Set G)) :=
       hTC.isPGroup.to_le inf_le_left
-    obtain ⟨k', -, hk'⟩ := exists_conj_le_of_isSylowOf hP
+    obtain ⟨k', -, hk'⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hP
       (inf_le_inf_right _ (inf_le_right : T ≤ C)) hp'
     have h1 : Nat.card ↥(T ⊓ centralizer ({u} : Set G)) ≤ Nat.card P := by
-      rw [← card_conjugate_eq_card _ k']
+      rw [← GH74.GLS.Stage1.Thm3.Sec8.conjugate_card _ k']
       exact Subgroup.card_le_of_le (conjugate_le_of_forall hk')
     have h2 : Nat.card P ≠ 3 := by
       intro h3
@@ -358,7 +361,7 @@ theorem FooteBadPair.exists_isKleinFour (h : FooteSec4 G L) (h47 : FooteThm47Sta
     rcases hPinv _ (pow_mem hxP _) hx'2 with h1 | h1
     · rw [h1, orderOf_one] at hx'o
       omega
-    · exact hwout (mem_sup_right (h1 ▸ pow_mem hxC _))
+    · exact hwout (Subgroup.mem_sup_right (h1 ▸ pow_mem hxC _))
   set ŷ := Φ ⟨y, hPN hyP⟩ with hŷ
   have hŷ2 : ŷ ^ 2 = Φ ⟨w, hwN⟩ := by
     rw [hŷ, ← map_pow]
@@ -368,7 +371,7 @@ theorem FooteBadPair.exists_isKleinFour (h : FooteSec4 G L) (h47 : FooteThm47Sta
     rw [hŷ, ← map_pow]
     rw [show (⟨y, hPN hyP⟩ : ↥(normalizer (Mg : Set G))) ^ 4 = 1 from
       Subtype.ext (by rw [SubgroupClass.coe_pow]; exact hy4), map_one]
-  have hŵ1 : ŷ ^ 2 ≠ 1 := fun h1 => hwout (mem_sup_right
+  have hŵ1 : ŷ ^ 2 ≠ 1 := fun h1 => hwout (Subgroup.mem_sup_right
     (mem_coreActionKernel_of_footeAct_eq_one ε (hŷ2 ▸ h1)))
   have hŵout : ŷ ^ 2 ∉ (MulAut.conj : (L ⧸ Open.fusionZStar L) →* _).range := fun h1 =>
     hwout (mem_sup_of_footeAct_mem_range ε (hŷ2 ▸ h1))
@@ -540,7 +543,7 @@ theorem FooteBadPair.exists_isKleinFour (h : FooteSec4 G L) (h47 : FooteThm47Sta
         rw [← card_map_of_injective D''.subtype_injective]
         exact Subgroup.card_dvd_of_le hle
       intro h2
-      exact (Nat.not_even_iff_odd.mpr (odd_card_pPrimeCore_two ↥Mg))
+      exact (Nat.not_even_iff_odd.mpr (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥Mg))
         (even_iff_two_dvd.mpr (h2.trans h1))
     have hrange : ⁅F, F⁆ ≤ φ.range := by
       intro x hx
@@ -585,7 +588,7 @@ theorem FooteBadPair.exists_isKleinFour (h : FooteSec4 G L) (h47 : FooteThm47Sta
       · rw [hV', card_map_of_injective Mg.subtype_injective,
           card_map_of_injective D''.subtype_injective, hV.card_four]
       · rintro _ ⟨_, ⟨v, hv, rfl⟩, rfl⟩
-        rw [← map_pow, ← map_pow, sq_eq_one_of_isKleinFour hV hv, map_one, map_one]
+        rw [← map_pow, ← map_pow, kleinFour_sq hV hv, map_one, map_one]
     refine hno V' hV'K ?_
     rintro _ ⟨_, ⟨v, -, rfl⟩, rfl⟩
     have h1 := mem_subgroupOf.mp v.2

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CBkG
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -19,7 +21,7 @@ theorem mem_blockQ_of_sq_mem (hAS : Ch11.SecH.AS_I_1_3_L2) {Y : Subgroup G} (hpe
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hUQ : blockU Y ≤ blockQ Y :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp (C1.le_normalizer_blockQ Y)
-  have hUX : blockU Y ≤ Y := hUQ.trans (C1.blockQ_le Y)
+  have hUX : blockU Y ≤ Y := hUQ.trans (Setup.Campbell.blockQ_le_self Y)
   set N := (blockU Y).subgroupOf Y
   have hNn : N.Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hUX).mpr (C1.le_normalizer_blockU Y)
@@ -54,7 +56,7 @@ theorem mem_blockQ_of_sq_mem (hAS : Ch11.SecH.AS_I_1_3_L2) {Y : Subgroup G} (hpe
       have : QuotientGroup.mk' N q ∈ Zq := ⟨q, hq, rfl⟩
       rwa [h0, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
     have hle : blockQ Y ≤ blockU Y := fun x hx =>
-      hQN ((mem_blockQ_iff ⟨x, C1.blockQ_le Y hx⟩).mp hx)
+      hQN ((mem_blockQ_iff ⟨x, Setup.Campbell.blockQ_le_self Y hx⟩).mp hx)
     have h1 := Subgroup.card_le_of_le hle
     have h2 : 0 < Nat.card (blockU Y) := Nat.card_pos
     omega
@@ -96,7 +98,7 @@ theorem commutator_inf_eq (hAS : Ch11.SecH.AS_I_1_3_L2) (m : Mem T S X Y V b 2)
   have hbP : b ∈ Subgroup.normalizer (P : Set G) :=
     Subgroup.inf_normalizer_le_normalizer_inf ⟨m.bS, Subgroup.le_normalizer m.bY⟩
   set C := ⁅P, Subgroup.zpowers b⁆
-  have hCP : C ≤ P := commutator_zpowers_le hbP
+  have hCP : C ≤ P := commutator_zpowers_le_self hbP
   have hCY : C ≤ Y := hCP.trans inf_le_right
   have hQP : blockQ Y ≤ P := EscapingLocal.pCoreOf_le_of_isSylowTwoOf m.syl
   have hαP := card_map_sylow (by norm_num) hF α hαs m.syl

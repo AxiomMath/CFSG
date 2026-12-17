@@ -16,7 +16,7 @@ theorem exists_orthonormal_cols {p f : ℕ} {K : Type} [Field K] (h : UnitaryFie
   let W : Submodule K (Fin d → K) := LinearMap.range (Matrix.toLin' P)
   have hPw : ∀ w : Fin d → K, w ∈ W → P *ᵥ w = w := by
     rintro w ⟨z, rfl⟩
-    simp only [Matrix.toLin'_apply, Matrix.mulVec_mulVec, hP]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hP]
   have hsymm : B0.IsSymm := by
     have hG : ((1 : Matrix (Fin d) (Fin d) K).map h.bar)ᵀ = 1 := by
       rw [Matrix.map_one h.bar (map_zero h.bar) (map_one h.bar), Matrix.transpose_one]
@@ -31,7 +31,7 @@ theorem exists_orthonormal_cols {p f : ℕ} {K : Type} [Field K] (h : UnitaryFie
     apply Subtype.ext
     apply hsep x.1
     intro v
-    have hPv : P *ᵥ v ∈ W := ⟨v, by rw [Matrix.toLin'_apply]⟩
+    have hPv : P *ᵥ v ∈ W := ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
     have hxPv : B0 x.1 (P *ᵥ v) = 0 := by
       simpa only [LinearMap.domRestrict₁₂_apply] using hx ⟨P *ᵥ v, hPv⟩
     calc B0 x.1 v = B0 (P *ᵥ x.1) v := by rw [hPw x.1 x.2]
@@ -75,7 +75,7 @@ theorem exists_orthonormal_cols {p f : ℕ} {K : Type} [Field K] (h : UnitaryFie
     have hxmem : U *ᵥ c ∈ W := by
       rw [hUc c]
       exact (∑ i, c i • e i : W).2
-    have hPmem : P *ᵥ v ∈ W := ⟨v, by rw [Matrix.toLin'_apply]⟩
+    have hPmem : P *ᵥ v ∈ W := ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
     have hd : U *ᵥ c - P *ᵥ v = 0 := by
       refine Subtype.ext_iff.mp (hWsep ⟨U *ᵥ c - P *ᵥ v, W.sub_mem hxmem hPmem⟩ ?_)
       intro y

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerUnitaryDvdAct
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRootGenAvoidKG
 public import CFSG.RankThree.Classical2.UnitarySplitPrimeRank
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -33,7 +35,7 @@ theorem commute_conj_permSU_swap_iff (hK : UnitaryFieldData 2 n K) (hd : 3 ≤ d
         (fun k => t ((Equiv.swap i j)⁻¹ k)) :=
       ActsDiagU.conj_perm hK ha (Equiv.swap i j)
     rw [h1] at h2
-    obtain ⟨m, hmi, hmj⟩ := exists_not_mem_two hd i j
+    obtain ⟨m, hmi, hmj⟩ := exists_ne_ne hd i j
     have h3 := ActsDiagU.ratio_eq hK hd hφker ha h2 m i
     rw [Equiv.swap_inv, Equiv.swap_apply_of_ne_of_ne hmi hmj,
       Equiv.swap_apply_left] at h3
@@ -54,7 +56,7 @@ theorem commute_conj_permSU_swap_iff (hK : UnitaryFieldData 2 n K) (hd : 3 ≤ d
     rw [hdiag] at h2
     have h1 : MulAut.conj (φ (permSU hK (Equiv.swap i j))) * a *
         (MulAut.conj (φ (permSU hK (Equiv.swap i j))))⁻¹ = a :=
-      ActsDiagU.unique hφs h2 ha
+      UnitTB.actsDiagU_unique hφs h2 ha
     calc MulAut.conj (φ (permSU hK (Equiv.swap i j))) * a
         = (MulAut.conj (φ (permSU hK (Equiv.swap i j))) * a *
             (MulAut.conj (φ (permSU hK (Equiv.swap i j))))⁻¹) *
@@ -89,7 +91,7 @@ theorem conj_permSU_mem_normalizer (hK : UnitaryFieldData 2 n K) (hpq : p ∣ 2 
       rw [Finset.prod_mul_distrib, Finset.prod_inv_distrib, Equiv.prod_comp τ⁻¹ t]
       exact mul_inv_cancel₀ (Finset.prod_ne_zero_iff.mpr fun k _ => ht.ne_zero k)
     obtain ⟨D, hD⟩ := exists_diagSU hK huq hprod
-    have hDA : MulAut.conj (φ D) ∈ A := conj_mem_of_selfCent_U hsc hdiag hD hup
+    have hDA : MulAut.conj (φ D) ∈ A := UnitTB.conj_mem_of_selfCent hsc hdiag hD hup
     have hmul : ActsDiagU φ (MulAut.conj (φ D) * b) (fun k => t (τ⁻¹ k)) := by
       have h := (actsDiagU_conj hD).mul ht
       have hfe : (fun k => (t (τ⁻¹ k) * (t k)⁻¹) * t k) = fun k => t (τ⁻¹ k) := by
@@ -99,7 +101,7 @@ theorem conj_permSU_mem_normalizer (hK : UnitaryFieldData 2 n K) (hpq : p ∣ 2 
     have hconj : ActsDiagU φ (MulAut.conj (φ (permSU hK τ)) * b *
         (MulAut.conj (φ (permSU hK τ)))⁻¹) (fun k => t (τ⁻¹ k)) :=
       ActsDiagU.conj_perm hK ht τ
-    rw [ActsDiagU.unique hφs hconj hmul]
+    rw [UnitTB.actsDiagU_unique hφs hconj hmul]
     exact A.mul_mem hDA hb
   rw [Subgroup.mem_set_normalizer_iff]
   intro b
@@ -138,7 +140,7 @@ theorem isReflection_permSU_swap [Finite L'] (hK : UnitaryFieldData 2 n K) (hp :
       ext x
       exact congrFun h x
   have : Finite ↥A := Subtype.finite
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hK.one_le hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hK.one_le hpq
   have : NeZero p := ⟨hp.ne_zero⟩
   let σ : Equiv.Perm (Fin d) := Equiv.swap i j
   let g : MulAut L' := MulAut.conj (φ (permSU hK σ))
@@ -168,7 +170,7 @@ theorem isReflection_permSU_swap [Finite L'] (hK : UnitaryFieldData 2 n K) (hp :
     have h3 : (fun k => ta k * tb k) = fun k => tb k * ta k :=
       funext fun k => mul_comm _ _
     rw [h3] at h1
-    exact ActsDiagU.unique hφs h1 h2
+    exact UnitTB.actsDiagU_unique hφs h1 h2
   obtain ⟨η, hηord, hηq⟩ :=
     CFSG.RankThree.Classical2.exists_orderOf_eq_norm_one (ℓ := 2) (f := n) hK hp hpq
   have hηp : η ^ p = 1 := hηord ▸ pow_orderOf_eq_one η
@@ -182,7 +184,7 @@ theorem isReflection_permSU_swap [Finite L'] (hK : UnitaryFieldData 2 n K) (hp :
   obtain ⟨D₁, hD₁⟩ := exists_diagSU hK (u := ggPairVec i j (η : K))
     (ggPairVec_norm_one hηq' i j) (prod_ggPairVec (η : K) η.ne_zero)
   have hD₁p : ∀ k, ggPairVec i j (η : K) k ^ p = 1 := fun k => pow_ggPairVec hηpK k
-  have hD₁mem : MulAut.conj (φ D₁) ∈ A := conj_mem_of_selfCent_U hsc hdiag hD₁ hD₁p
+  have hD₁mem : MulAut.conj (φ D₁) ∈ A := UnitTB.conj_mem_of_selfCent hsc hdiag hD₁ hD₁p
   let a₁ : ↥A := ⟨MulAut.conj (φ D₁), hD₁mem⟩
   have ha₁coe : (a₁ : MulAut L') = MulAut.conj (φ D₁) := rfl
   have ha₁p : a₁ ^ p = 1 := by
@@ -214,7 +216,7 @@ theorem isReflection_permSU_swap [Finite L'] (hK : UnitaryFieldData 2 n K) (hp :
           (fun k => ggPairVec i j (η : K) k ^ e) :=
         (actsDiagU_conj (φ := φ) hD₁).pow e
       rwa [ggPairVec_pow] at h
-    have h1 := ActsDiagU.unique hφs hmul hpow
+    have h1 := UnitTB.actsDiagU_unique hφs hmul hpow
     simpa only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_pow, ha₁coe] using h1
   have h₁ : a₁ * (f a₁)⁻¹ ≠ 1 := by
     intro hcontra
@@ -247,7 +249,7 @@ private theorem exists_diag_eq_of_not_mem (hK : UnitaryFieldData 2 n K) (hp : p.
     (hpq : p ∣ 2 ^ n + 1) (hd : 4 ≤ d) {a b c e : Fin d} (hab : a ≠ b)
     (hac : a ∉ ({c, e} : Finset (Fin d))) :
     ∃ t : Fin d → K, (∀ x, t x ^ p = 1) ∧ ∏ x, t x = 1 ∧ t a ≠ t b ∧ t c = t e := by
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hK.one_le hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hK.one_le hpq
   obtain ⟨η, hηord, -⟩ :=
     CFSG.RankThree.Classical2.exists_orderOf_eq_norm_one (ℓ := 2) (f := n) hK hp hpq
   have hηpow : η ^ p = 1 := hηord ▸ pow_orderOf_eq_one η
@@ -268,7 +270,7 @@ private theorem exists_diag_eq_of_not_mem (hK : UnitaryFieldData 2 n K) (hp : p.
       have h4 := orderOf_dvd_of_pow_eq_one h3
       rwa [orderOf_units, hηord] at h4
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hdvd)
-  obtain ⟨m, hma, hmc, hme⟩ := exists_not_mem_three hd a c e
+  obtain ⟨m, hma, hmc, hme⟩ := exists_ne_three hd a c e
   have ham : a ≠ m := Ne.symm hma
   have hcm : c ≠ m := Ne.symm hmc
   have hem : e ≠ m := Ne.symm hme
@@ -316,7 +318,7 @@ theorem pair_eq_of_ggConjAut_eq_permSU (hK : UnitaryFieldData 2 n K) (hp : p.Pri
       obtain ⟨m, hm⟩ := hpq
       rw [hm, pow_mul, ht x, one_pow]
     obtain ⟨D, hD⟩ := exists_diagSU hK hnorm hprod
-    have hmem : MulAut.conj (φ D) ∈ A := conj_mem_of_selfCent_U hsc hdiag hD ht
+    have hmem : MulAut.conj (φ D) ∈ A := UnitTB.conj_mem_of_selfCent hsc hdiag hD ht
     let b : ↥A := ⟨MulAut.conj (φ D), hmem⟩
     have hbact : ActsDiagU φ (b : MulAut L') t := actsDiagU_conj (φ := φ) hD
     have hfix₁ : ggConjAut A hn₁ b = b ↔ t i = t j := by

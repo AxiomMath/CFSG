@@ -107,9 +107,9 @@ theorem datum_nontriv (S : Setting146 G T M) (c23 : Conc14623 T M)
   have hG : IsHTM T M (mcOf T) := S.isHTM_mcOf
   have hUab : IsElemAbelian 2 (uOfL22 T M) := S.lemma_14_5_15_two hG
   have hUc : ∀ x ∈ uOfL22 T M, ∀ y ∈ uOfL22 T M, x * y = y * x := fun x hx y hy =>
-    isElemAbelian_comm hUab hx hy
+    StandardType.a8nr_comm_of_mem hUab hx hy
   have hHU : mcOf T ≤ Subgroup.normalizer (uOfL22 T M : Set G) := le_normalizer_conjClosure _ _
-  have hEp : IsPGroup 2 E := isPGroup_of_isElemAbelian hEab
+  have hEp : IsPGroup 2 E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hEab
   have hEZ : E ≤ Subgroup.normalizer (Zz : Set G) := fun e he => by
     rw [S.normalizer_Z]; exact hEH he
   obtain ⟨hKopg, -⟩ := partI S c23 cKo hKop hcompso hkzo hc22o₁ hc22o₂ hA₁ hA₁c hA₁Z hA₁UK

@@ -125,11 +125,6 @@ def phi3SelX (p q : ℕ) (ζ : Ωˣ) : ModGL Tag.E6 Ω :=
 def phi3SelZ (p q : ℕ) (ζ : Ωˣ) : ModGL Tag.E6 Ω :=
   rootDiagUnit Tag.E6 (fun i => ζ ^ (ExcTwE6.tw6SixZy p q i).val)
 
-theorem phi3Sel_rootKernel {p : ℕ} [NeZero p] {ζ : Ωˣ} (hζ : IsPrimitiveRoot ζ p)
-    (z : Fin Tag.E6.rank → ZMod p) :
-    torusRootKernel (rootDiagUnit Tag.E6 (fun i => ζ ^ (z i).val)) = rootKernel z := by
-  rw [torusRootKernel_rootDiagUnit, rootCharKernel_zetaPow hζ]
-
 theorem phi3SelX_mem_twistedTorus [IsAlgClosed Ω] {q₀ p q : ℕ} [NeZero p] [Fact p.Prime]
     {ζ : Ωˣ} (hζ : IsPrimitiveRoot ζ p) (hFr : ∀ c, Fr c = c ^ q₀)
     (hq : (q : ZMod p) ^ 2 - (q : ZMod p) + 1 = 0)

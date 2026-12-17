@@ -15,18 +15,8 @@ namespace Thm53A
 
 variable {G : Type u} [Group G]
 
-theorem perfRes_le (X : Subgroup G) : perfRes X ≤ X :=
-  Subgroup.map_subtype_le _
-
-theorem isPerfect_perfRes [Finite G] (X : Subgroup G) : Group.IsPerfect ↥(perfRes X) :=
-  Nonsolvable.isPerfect_perfectResidual_map X
-
-theorem le_perfRes_of_isPerfect {P X : Subgroup G} (hP : Group.IsPerfect ↥P) (h : P ≤ X) :
-    P ≤ perfRes X :=
-  Nonsolvable.le_perfectResidual_map_of_isPerfect hP h
-
 theorem perfRes_mono [Finite G] {X Y : Subgroup G} (h : X ≤ Y) : perfRes X ≤ perfRes Y :=
-  le_perfRes_of_isPerfect (isPerfect_perfRes X) ((perfRes_le X).trans h)
+  Sec6S33.le_perfRes_of_isPerfect (Sec6S33.isPerfect_perfRes X) ((Sec6S33.perfRes_le X).trans h)
 
 theorem perfRes_eq_self_of_isPerfect {P : Subgroup G} (hP : Group.IsPerfect ↥P) :
     perfRes P = P :=

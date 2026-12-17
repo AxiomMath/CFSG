@@ -11,6 +11,8 @@ public import Certificates.Kernel.Sporadic.J2K.Final
 public import CFSG.Certificates.Kernel.DcKTSound
 public import CFSG.Quasithin.H13.LocDblOdd
 public import CFSG.Quasithin.H13.LocDblJ2CheckInputs
+import CFSG.Init.Data.List.Basic
+import Certificates.Kernel.LocalQT.Base.C4142
 
 set_option maxRecDepth 100000
 
@@ -36,10 +38,6 @@ theorem ab_lt : ∀ l < 4, ∀ p < 315, ab l p < 315
   | 2, _, p, hp => (inv_all (abc 0, P.TF 0) (by simp [NA.invPairs]) p hp).2.2.2
   | 3, _, p, hp => (inv_all (abc 1, P.TF 1) (by simp [NA.invPairs]) p hp).2.2.2
   | _ + 4, h, _, _ => absurd h (by omega)
-
-theorem good_ofFn {n : Nat} {f : Nat → Nat} (hf : ∀ p < n, f p < n) :
-    Good n (Array.ofFn (n := n) fun i => f i.val) f :=
-  ⟨Array.size_ofFn, fun p hp => ⟨by simp [Array.getD_eq_getD_getElem?, hp], hf p hp⟩⟩
 
 @[expose] noncomputable def AB3 : Array (Array Nat) :=
   #[Array.ofFn (n := 315) fun i => ab 0 i.val, Array.ofFn (n := 315) fun i => ab 1 i.val,
@@ -100,15 +98,13 @@ theorem slp_rep {ta tb : Array Nat} {prog : List (Nat × Nat)} {TF : Nat → Nat
   · exact hb
   · simp at hi
 
-theorem valid : slpValidAux j2Prog 2 = true := by decide
-
 theorem slp3_rep : ∀ j < j2Prog.length + 2,
     CFSG.KC.LQT.BW.Pf.Rep 315 14 (S.TF j)
       (slpTabsA (AB3.getD 0 #[]) (AB3.getD 1 #[]) j2Prog)[j]! :=
   slp_rep (K := 25)
     (CFSG.KD.He589203.rep_of_good (c := S.TF 0) (t := AB3.getD 0 #[]) (ab_good 0 (by omega)))
     (CFSG.KD.He589203.rep_of_good (c := S.TF 1) (t := AB3.getD 1 #[]) (ab_good 1 (by omega)))
-    valid
+    LQT.C4142.valid
     (fun c hc => List.all_eq_true.1 NA.nodes c (List.mem_range.2 hc))
     (by decide)
 
@@ -203,10 +199,10 @@ theorem rel : Rel D7 K := by
       NR_eq := rfl
       rpar := fun k hk => by
         change (bfsEnumL 315 BK RT3 200).1.getD k 0 = ER.par k
-        rw [rpar_eq]; exact CFSG.KD.He589203.getD_range_map _ hk
+        rw [rpar_eq]; exact getD_range_map _ hk
       rlab := fun k hk => by
         change (bfsEnumL 315 BK RT3 200).2.getD k 0 = ER.lab k
-        rw [rpar_eq]; exact CFSG.KD.He589203.getD_range_map _ hk
+        rw [rpar_eq]; exact getD_range_map _ hk
       lb := fun q hq => orbitLabels_of_orbCK rt_all r_orb q hq
       reps_eq := by
         change parseWords repsStr = _
@@ -235,8 +231,8 @@ theorem rel : Rel D7 K := by
         rw [vs_eq]
         refine List.Forall₂.cons ⟨rfl, rfl, fun i hi p _ => rfl, fun k hk => ?_⟩
           (List.Forall₂.cons ⟨rfl, rfl, fun i hi p _ => rfl, fun k hk => ?_⟩ List.Forall₂.nil)
-        · exact ⟨CFSG.KD.He589203.getD_range_map _ hk, CFSG.KD.He589203.getD_range_map _ hk⟩
-        · exact ⟨CFSG.KD.He589203.getD_range_map _ hk, CFSG.KD.He589203.getD_range_map _ hk⟩ }
+        · exact ⟨getD_range_map _ hk, getD_range_map _ hk⟩
+        · exact ⟨getD_range_map _ hk, getD_range_map _ hk⟩ }
 
 theorem all63 {f : Nat → Bool} (h : ∀ c < 7, (List.range' (9 * c) 9).all f = true) :
     (List.range 63).all f = true := by
@@ -366,12 +362,12 @@ theorem qn_lt : ∀ i ∈ qn, i < j2Prog.length + 2 := by decide
 open CFSG.Sporadic.J2 in
 theorem sylowNoDouble : SylowNoDouble ↥J :=
   @sylowNoDouble_of_dc J _ _ D7 (inferInstance : MulAction J (Fin 315)) a b base3 hta htb j2Prog
-    valid qn qn_lt rfl card_J 7 rfl (by decide) D7_chkAll sq
+    LQT.C4142.valid qn qn_lt rfl card_J 7 rfl (by decide) D7_chkAll sq
 
 open CFSG.Sporadic.J2 in
 theorem oddIndexBound : OddIndexBound ↥J [1152, 1920] := by
   have h := @oddIndexBound_of_dc J _ _ D7 (inferInstance : MulAction J (Fin 315)) a b base3 hta
-    htb j2Prog valid qn qn_lt rfl card_J 7 rfl (by decide) D7_chkAll
+    htb j2Prog LQT.C4142.valid qn qn_lt rfl card_J 7 rfl (by decide) D7_chkAll
   rw [orders] at h
   exact h
 

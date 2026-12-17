@@ -141,7 +141,7 @@ theorem exists_mulEquiv_plusElementary (hZ : OddCenterRest) {X : Type} [Group X]
     ∃ (r : ℕ) (K : Type) (_ : Field K) (_ : Finite K) (_ : CharP K 2), 4 ≤ r ∧
       Nonempty (X ≃* ↥(orthElementaryGroup (quadPlus r K))) := by
   have hL : IsComponentOf (⊤ : Subgroup X) ⊤ :=
-    CFSG.LocalAnalysis.GLTheoremA.isComponentOf_top_of_isQuasisimple hX
+    Goldschmidt.isComponentOf_top_of hX
   let eT : ↥(⊤ : Subgroup X) ≃* X := Subgroup.topEquiv
   have hcT : (Subgroup.center ↥(⊤ : Subgroup X)).map eT.toMonoidHom = Subgroup.center X :=
     Subgroup.map_center_eq eT
@@ -164,7 +164,7 @@ theorem exists_flag_setup (hZ : OddCenterRest) {A : Type} [Group A] [Finite A] {
       ∀ x : ↥(orthElementaryGroup (quadPlus r K)),
         (x : GLV r K) ∈ plusFlagStab K r D ↔ ((ρ x : ↥Y) : A) ∈ P := by
   have hodd : Odd (Nat.card (Subgroup.center ↥Y)) :=
-    Lin.odd_card_center_of_pCore_eq_bot (pCore_eq_bot_of_pCoreOf h2)
+    GroupTheory.odd_card_center_of_pCore (Quasithin.S153G93D.pCore_eq_bot_of_pCoreOf h2)
   obtain ⟨r, K, _, _, _, hr, ⟨φ⟩⟩ := exists_mulEquiv_plusElementary hZ hY hodd hF
   obtain ⟨hPY, T, ⟨hTY, hT2, hTi⟩, hNP⟩ := hpar
   set T₀ : Subgroup ↥Y := T.subgroupOf Y with hT₀

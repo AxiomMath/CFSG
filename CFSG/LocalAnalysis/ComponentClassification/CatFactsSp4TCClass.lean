@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4OutF
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticRepresentationOdd
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4OutIFrame
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4OutII
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -141,15 +142,6 @@ end Arithmetic
 
 variable {K : Type} [Field K]
 
-theorem card_SL2 [Finite K] :
-    Nat.card (SpecialLinearGroup (Fin 2) K) = Nat.card K * (Nat.card K ^ 2 - 1) := by
-  let := Fintype.ofFinite K
-  have hq : 1 < Fintype.card K := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    Nat.card_eq_fintype_card, show Fintype.card K ^ 2 - Fintype.card K =
-      Fintype.card K * (Fintype.card K - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
-
 theorem conjAut_eq_conj_of_scalar_mul (A : gsp 2 K) (z : Kˣ) (y : StatedSp 2 K)
     (hA : (A : GL (Fin 2 ⊕ Fin 2) K) =
       GeneralLinearGroup.scalar (Fin 2 ⊕ Fin 2) z * (y : GL (Fin 2 ⊕ Fin 2) K)) :
@@ -200,7 +192,7 @@ theorem eq_one_of_mem_center_P [Finite K] (h2 : (2 : K) ≠ 0) (h4 : 4 ≤ Nat.c
   · rw [hb] at hz
     exact hz
   · exfalso
-    obtain ⟨x, -, y, -, hxy⟩ := exists_mul_ne_of_isQuasisimple (isQuasisimple_E1 h2 h4)
+    obtain ⟨x, -, y, -, hxy⟩ := GH74.GLS.Th2.HY.exists_not_commute_of_isQuasisimple (isQuasisimple_E1 h2 h4)
     have hx : x ∈ center (StatedProj (StatedSp 2 K)) := ht ▸ Subgroup.mem_top x
     exact hxy (mem_center_iff.mp hx y).symm
 
@@ -231,7 +223,7 @@ theorem tcWitness_of_involution {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf :
     TCWitness α J := by
   have hodd : Odd (Nat.card K) := odd_card_of_card_eq hp hp2 hK
   have hqodd : Odd (p ^ f) := hK ▸ hodd
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have h4 : 4 ≤ Nat.card K := by omega
   have hq3 : 3 ≤ p ^ f := by omega
   have hchar : ringChar K ≠ 2 := by
@@ -318,8 +310,8 @@ theorem tcWitness_of_involution {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf :
         obtain ⟨hE, -⟩ := pComponent_centralizer_u1 hodd hJ0X hJ0
         have hc : Nat.card J = Nat.card K * (Nat.card K ^ 2 - 1) := by
           rcases hE with hE | hE
-          · rw [← hcardJ, hE, ← Nat.card_congr (E1Equiv h2).toEquiv, card_SL2]
-          · rw [← hcardJ, hE, ← Nat.card_congr (E2Equiv h2).toEquiv, card_SL2]
+          · rw [← hcardJ, hE, ← Nat.card_congr (E1Equiv h2).toEquiv, card_specialLinearGroup_two]
+          · rw [← hcardJ, hE, ← Nat.card_congr (E2Equiv h2).toEquiv, card_specialLinearGroup_two]
         rw [hJc, hK] at hc
         exact card_ne_SL2 hqodd hq3 ho hc
       · rw [h] at hJ0X hJ0 hcomm

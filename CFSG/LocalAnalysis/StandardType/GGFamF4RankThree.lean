@@ -210,7 +210,7 @@ theorem famF4_rankThree_lieModel
       StatedLieTag.PSp 3 2 e₀ :=
     CFSG.Blueprint.LieModel.of_mulEquiv eQR hLieC
   have hQ : CFSG.IsQuasisimple ↥(rationalComponentM S.ρ S.Γ (famCharHom a) i) :=
-    hR_eq ▸ CFSG.HardMathSupport.Timmesfeld.LangTorus.isQuasisimple_range_of_ker_le_center
+    hR_eq ▸ GH74.Generic.S1.isQuasisimple_range_of_ker
       hCq f hfker
   exact ⟨hQ, e₀, he2, hq2, hLieR⟩
 
@@ -228,6 +228,6 @@ theorem famF4_laneRankThree
   obtain ⟨-, e₀, -, hq2, hLieR⟩ :=
     famF4_rankThree_lieModel S hp hp2 hT hap i hr3
   rw [(famF4_orbit S hp hp2 hT hap i).2, pow_one, hq2]
-  exact ggCompFieldAt_of_lieModel (ggStrongRecog_open_isQuasisimple hq) hLieR (by decide)
+  exact ggCompFieldAt_of_lieModel (LieType.SeitzGeneration.ExcHigh.E8Layer.openQuasi_of_cfs hq) hLieR (by decide)
 
 end CFSG.StandardType.TableCRes

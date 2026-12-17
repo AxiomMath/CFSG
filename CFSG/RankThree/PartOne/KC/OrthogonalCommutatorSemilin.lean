@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalCommutatorBridge
 public import CFSG.RankThree.PartOne.KC.OrthogonalSupportedScalarConj
+import CFSG.Mathlib.Algebra.Field.Opposite
 
 public section
 
@@ -31,14 +32,6 @@ theorem kappa_apply_conj (g : similarityPairs Q) (ω : orthDerived Q) :
     semilinConj_mem_orthDerived (pairMap Q g) g.val.right (pairMap_smul Q g) (μ : K) hμ ω.2⟩,
     fun v => rfl, ?_⟩
   exact kappa_apply Q g ω _ fun v => rfl
-
-theorem eq_one_of_sq_eq_one_of_pow_eq_one {p : ℕ} (hp : Odd p) {z : K} (h2 : z ^ 2 = 1)
-    (hz : z ^ p = 1) : z = 1 := by
-  obtain ⟨k, rfl⟩ := hp
-  have : z ^ (2 * k + 1) = z := by
-    rw [pow_succ, pow_mul, h2, one_pow, one_mul]
-  rw [← this]
-  exact hz
 
 theorem pairMap_comm_of_fixes {x : orthDerived Q} {p : ℕ} (hp : Odd p)
     (hxp : ((x : orthDerived Q) : (Fin d → K) ≃ₗ[K] (Fin d → K)) ^ p = 1) (hQ0 : ∃ v, Q v ≠ 0)
@@ -112,7 +105,7 @@ theorem pairMap_comm_of_fixes {x : orthDerived Q} {p : ℕ} (hp : Odd p)
     have h3 : (z ^ p - 1) • v₀ = 0 := by
       rw [sub_smul, one_smul, ← h1, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h3).resolve_right hv₀ne)
-  have hz1 : z = 1 := eq_one_of_sq_eq_one_of_pow_eq_one hp hz2 hzp
+  have hz1 : z = 1 := eq_one_of_sq_eq_one_of_pow_odd hp hz2 hzp
   have h5 := hxz (F v)
   rw [hz1, one_smul, hω' (F v), AddEquiv.symm_apply_apply] at h5
   exact h5.symm

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec9REnd
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec6NbarGe
 public import CFSG.CGT.Timmesfeld75.Fusion
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -14,11 +16,6 @@ open scoped commutatorElement Matrix
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
 namespace HS9
-
-theorem isSLModel_of_mulEquiv {X Y : Type} [Group X] [Group Y] {q : ℕ} (e : X ≃* Y)
-    (h : IsSLModel 2 q X) : IsSLModel 2 q Y := by
-  obtain ⟨K, hK, hfin, hcard, ⟨e'⟩⟩ := h
-  exact ⟨K, hK, hfin, hcard, ⟨e.symm.trans e'⟩⟩
 
 omit [Finite G] in
 theorem mem_X_of_comm_mem_Q (hc : Ctx M Q Z B) {t : G} {X Y : Subgroup G}
@@ -61,7 +58,7 @@ theorem relIndex_LB_inf_X (_hc : Ctx M Q Z B) {t : G} {X Y : Subgroup G}
   have hnorm : (LB M Q B ⊓ Y) ≤ Subgroup.normalizer ((LB M Q B ⊓ X : Subgroup G) : Set G) :=
     normalizer_of_commutator_le (X := LB M Q B ⊓ X) (Y := LB M Q B ⊓ Y)
       (le_inf hQL hQX) fun a ha y hy => hcXY a ha.2 y hy.2
-  have h1 := relIndex_sup_right_of_le_normalizer hnorm
+  have h1 := Quasithin.Kleidman.F53Hss36.relIndex_sup_of_le_normalizer' hnorm
   rw [sup_comm, ← h4.2.2] at h1
   have e : (LB M Q B ⊓ X) ⊓ (LB M Q B ⊓ Y) = Q := by
     refine le_antisymm (fun x hx => ?_) (le_inf (le_inf hQL hQX) (le_inf hQL hQY))
@@ -97,7 +94,7 @@ theorem conj_Y_eq_of_conj_mem (hc : Ctx M Q Z B) {t : G} {X Y : Subgroup G}
     have h2 := hnorme _ hr
     rw [← conjSubgroup_mul r g Y, show r * g = g * (g⁻¹ * r * g) by group,
       conjSubgroup_mul, h2]
-  · have h := QuotSat.conj (fun _ _ _ _ e h => isSLModel_of_mulEquiv e h) hYsl g
+  · have h := QuotSat.conj (fun _ _ _ _ e h => Smith81.Smith23E1.b2_isSL_iso e h) hYsl g
     rwa [hc.conj_Q_eq hg] at h
 
 theorem odd_sq_sub_one {q : ℕ} (hq : 2 ∣ q) (hq0 : 0 < q) : Odd (q ^ 2 - 1) := by
@@ -181,8 +178,8 @@ theorem exists_Rt_conj_of_P (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : �
   have hL2 : IsPGroup 2 ↥(LB M Q B) := hc.isPGroup_LB h34 hs5.width hs5.n_gt hs5.noA2 hs5.gen
   have hkL2 : IsPGroup 2 ↥(conjSubgroup k (LB M Q B)) := by
     obtain ⟨m, hm⟩ := hL2.exists_card_eq
-    exact IsPGroup.of_card (n := m) (by rw [card_conjSubgroup]; exact hm)
-  have hL2R : conjSubgroup k (LB M Q B) ≤ Rt M (LB M Q B) x := conjSubgroup_le_Rt hk hxk
+    exact IsPGroup.of_card (n := m) (by rw [natCard_conjSubgroup]; exact hm)
+  have hL2R : conjSubgroup k (LB M Q B) ≤ Rt M (LB M Q B) x := aux_le_Rt hk hxk
   obtain ⟨s, hsR, hle⟩ := exists_conj_le_of_odd_relIndex hL2R hP2 hkL2 hodd
   refine ⟨s, hsR, ?_⟩
   have hsM : s ∈ M := hc.Rt_le_M x hsR
@@ -195,7 +192,7 @@ theorem exists_Rt_conj_of_P (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : �
     rw [hLs, ← conjSubgroup_mul, show k * s⁻¹ * s = k by group]
     calc conjSubgroup k (LB M Q B) ≤ conjSubgroup s P := hle
       _ ≤ conjSubgroup s (Subgroup.normalizer (LB M Q B : Set G)) := Subgroup.map_mono hPnorm
-      _ = Subgroup.normalizer (conjSubgroup s (LB M Q B) : Set G) := conj_normalizer s _
+      _ = Subgroup.normalizer (conjSubgroup s (LB M Q B) : Set G) := Tim77.conjSubgroup_map_normalizer s _
   have := hwc (k * s⁻¹) (M.mul_mem hk (M.inv_mem hsM)) h1'
   rwa [hLs, ← conjSubgroup_mul, show k * s⁻¹ * s = k by group] at this
 
@@ -225,12 +222,12 @@ theorem odd_relIndex_caseI (hc : Ctx M Q Z B) {t : G} {X Y : Subgroup G}
   have hLR : LB M Q B ≤ Rt M (LB M Q B) x := le_Rt (M := M) (LB M Q B) hxL
   have hYRx : Y ≤ Rt M (LB M Q B) x := by rw [hR]; exact le_sup_right
   have hLN : LB M Q B ≤ Subgroup.normalizer (Y : Set G) := fun l hl =>
-    conjSubgroup_eq_self_iff.mp (hnorm l (hLR hl))
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (hnorm l (hLR hl))
   have hRL : Y ⊔ LB M Q B = Rt M (LB M Q B) x := by
     refine le_antisymm (sup_le hYRx hLR) ?_
     rw [hR]
     exact sup_le (le_trans inf_le_left le_sup_right) le_sup_left
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hLN
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hLN
   rw [hRL] at hprod
   have e1 : (LB M Q B).relIndex (Rt M (LB M Q B) x) * Nat.card ↥(LB M Q B) =
       Nat.card ↥(Rt M (LB M Q B) x) := by
@@ -310,7 +307,7 @@ theorem caseII_data (h34 : Stroth34Statement) (h311a : Stroth311aStatement) (hc 
   have hNnL : hc.CN x ≤ Subgroup.normalizer (LB M Q B : Set G) := fun y hy => by
     have h := hc.CN_normalizes_conj_LB h35 hxL (h := 1) (Subgroup.one_mem _) hy
     rwa [conjSubgroup_one] at h
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hLNn
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hLNn
   have e1 : (hc.CN x).relIndex (LB M Q B) * Nat.card ↥(hc.CN x ⊓ LB M Q B) =
       Nat.card ↥(LB M Q B) := Subgroup.relIndex_mul_card (hc.CN x) (LB M Q B)
   have hcardP : Nat.card ↥(LB M Q B ⊔ hc.CN x) = Nat.card Z ^ 2 * Nat.card ↥(hc.CN x) := by

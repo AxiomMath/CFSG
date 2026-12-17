@@ -69,33 +69,13 @@ variable {τ : Tag} {K : Type} [Field K]
 
 section OrderThree
 
-private theorem coe_uSL_one_mul_vSL_one [CharP K 2] :
-    ((uSL (1 : K) * vSL 1 : SL2 K) : Matrix (Fin 2) (Fin 2) K) = !![0, 1; 1, 1] := by
-  have h2 : (1 : K) + 1 = 0 := CharTwo.add_self_eq_zero 1
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_uSL, coe_vSL]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, h2]
-
-private theorem uSL_one_mul_vSL_one_pow_three [CharP K 2] : (uSL (1 : K) * vSL 1) ^ 3 = 1 := by
-  have h2 : (1 : K) + 1 = 0 := CharTwo.add_self_eq_zero 1
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_pow, coe_uSL_one_mul_vSL_one,
-    Matrix.SpecialLinearGroup.coe_one]
-  fin_cases i <;> fin_cases j <;> simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_two, h2]
-
-private theorem uSL_one_mul_vSL_one_ne_one [CharP K 2] : uSL (1 : K) * vSL 1 ≠ 1 := by
-  intro h
-  have h1 := congrArg (fun A : SL2 K => (A : Matrix (Fin 2) (Fin 2) K) 0 0) h
-  simp only [coe_uSL_one_mul_vSL_one, Matrix.SpecialLinearGroup.coe_one] at h1
-  simp at h1
-
 theorem orderOf_pinnedX_mul_pinnedX_neg_one
     [CharP K 2] {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
     orderOf (pinnedX τ K α 1 * pinnedX τ K (-α) 1) = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨hinj, -, -, huv, -⟩ := even_Chevalley_pinned_root_SL2_maps τ K hα
   rw [← (huv 1).1, ← (huv 1).2, ← map_mul, orderOf_injective _ hinj]
-  exact orderOf_eq_prime uSL_one_mul_vSL_one_pow_three uSL_one_mul_vSL_one_ne_one
+  exact orderOf_eq_prime HardMathSupport.Foote.Coordinator.TwistedFrame.E8Two.uSL_mul_vSL_pow_three uSL_one_mul_vSL_one_ne_one
 
 end OrderThree
 
@@ -203,10 +183,6 @@ private theorem frameSixB_root_facts {b₀ b₁ : Fin τ.rank → ℤ} {bs : Lis
 end
 
 section
-
-private theorem pinnedX_mul_self [CharP K 2] (v : Fin τ.rank → ℤ) :
-    pinnedX τ K v 1 * pinnedX τ K v 1 = 1 := by
-  rw [← pinnedX_add, CharTwo.add_self_eq_zero, pinnedX_zero]
 
 private theorem pinnedX_adjointGroup_ne_one (v : Fin τ.rank → ℤ) :
     (⟨pinnedX τ K v 1, pinnedX_mem_adjointGroup v 1⟩ : adjointGroup τ K) ≠ 1 := by

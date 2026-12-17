@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf18CrossMode
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf8Y
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf13Z
 public import CFSG.ClassicalInvolution.Q3.TL4AECoverF
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -74,7 +75,7 @@ theorem map_conjSub_of_induced (I : AEIdent P m) {u : G}
   · rintro ⟨y, hy, rfl⟩
     have hyL : u⁻¹ * (y : G) * u ∈ L := mem_conjSub_iff.mp (Subgroup.mem_subgroupOf.mp hy)
     have hxP : u⁻¹ * (y : G) * u ∈ pSpan P := by
-      have := TwinThinPf.conj_mem_of_normalizer hu' y.2
+      have := conj_mem_of_normalizer hu' y.2
       simpa using this
     refine ⟨I.φ ⟨u⁻¹ * (y : G) * u, hxP⟩, ⟨⟨u⁻¹ * (y : G) * u, hxP⟩,
       Subgroup.mem_subgroupOf.mpr hyL, rfl⟩, ?_⟩
@@ -83,7 +84,7 @@ theorem map_conjSub_of_induced (I : AEIdent P m) {u : G}
     exact this.symm
   · rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩
     have hxL : (x : G) ∈ L := Subgroup.mem_subgroupOf.mp hx
-    have hyP : u * (x : G) * u⁻¹ ∈ pSpan P := TwinThinPf.conj_mem_of_normalizer hu x.2
+    have hyP : u * (x : G) * u⁻¹ ∈ pSpan P := conj_mem_of_normalizer hu x.2
     refine ⟨⟨u * (x : G) * u⁻¹, hyP⟩, Subgroup.mem_subgroupOf.mpr (conj_mem_conjSub hxL), ?_⟩
     have := hw x ⟨u * (x : G) * u⁻¹, hyP⟩ rfl
     simp only [MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass, MulAut.conj_apply]
@@ -118,7 +119,7 @@ theorem le_pCoreOf_of_inv {X Q : Subgroup G} (hQX : Q ≤ X)
     refine ⟨fun hy => hQn x hx y hy, fun hy => ?_⟩
     have := hQn x⁻¹ (X.inv_mem hx) _ hy
     simpa [mul_assoc] using this
-  exact CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 Q X hQX hQnorm hQ2
+  exact RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 Q X hQX hQnorm hQ2
 
 theorem comm_mem_pCore_of_perm_one (_hm : 5 ≤ m) (I : AEIdent P m) (hk : IsPGroup 2 I.φ.ker) {u : G}
     (hu : u ∈ Subgroup.normalizer (pSpan P : Set G)) {w : Wr m} (hw : InducedBy I u w)
@@ -143,7 +144,7 @@ theorem comm_mem_pCore_of_perm_one (_hm : 5 ≤ m) (I : AEIdent P m) (hk : IsPGr
   have hle := le_pCoreOf_of_inv hQX hQn hQ2
   intro x hx
   apply hle
-  have hux : u * x * u⁻¹ ∈ pSpan P := TwinThinPf.conj_mem_of_normalizer hu hx
+  have hux : u * x * u⁻¹ ∈ pSpan P := conj_mem_of_normalizer hu hx
   refine ⟨⟨u * x * u⁻¹, hux⟩ * ⟨x, hx⟩⁻¹, ?_, rfl⟩
   show I.φ (⟨u * x * u⁻¹, hux⟩ * ⟨x, hx⟩⁻¹) ∈ V
   rw [map_mul, map_inv, hw ⟨x, hx⟩ ⟨u * x * u⁻¹, hux⟩ rfl]
@@ -155,14 +156,14 @@ theorem comm_mem_pCore_of_perm_one (_hm : 5 ≤ m) (I : AEIdent P m) (hk : IsPGr
 theorem pCoreOf_le_Zgrp_sup_ker (hm : 5 ≤ m) (I : AEIdent P m) (h8 : ∀ L ∈ P, Nat.card ↥L = 8) :
     pCoreOf 2 (pSpan P) ≤ Zgrp P ⊔ I.φ.ker.map (pSpan P).subtype := by
   intro x hx
-  have hxX : x ∈ pSpan P := CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 _ hx
+  have hxX : x ∈ pSpan P := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _ hx
   set T : Subgroup ↥(pSpan P) := (pCoreOf 2 (pSpan P)).subgroupOf (pSpan P) with hT
   have hTn : T.Normal := CFSG.RankThreeEvenClassification.Helpers.pCoreOf_normal_subgroupOf 2
     (pSpan P) (pSpan P) le_rfl (by rw [Subgroup.subgroupOf_self]; infer_instance)
   have hT2 : IsPGroup 2 ↥T :=
     (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 (pSpan P)).of_equiv
       (Subgroup.subgroupOfEquivOfLe
-        (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 (pSpan P))).symm
+        (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 (pSpan P))).symm
   have hxT : (⟨x, hxX⟩ : ↥(pSpan P)) ∈ T := hx
   have hker' := TL4.AECov.le_ker_permHom_of_normal I hm hTn hT2 hxT
   obtain ⟨w, hw, hwe⟩ := TL4.AECov.exists_mem_zSpan_of_mem_ker I hm h8 hker'

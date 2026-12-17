@@ -12,6 +12,7 @@ import CFSG.HardMathSupport.Solomon.Coordinator.B3FamPC
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerBridge
 import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma28
 import CFSG.HardMathSupport.Solomon.LocalBalance.Sec5Statements
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -94,7 +95,7 @@ theorem ggNbrLSideRSExc_u1_twE6 :
   have hconj : ∃ g ∈ adjointGroup TwistTag.E6.tag L, g⁻¹ * u * g ∈ torusGroup TwistTag.E6.tag L :=
     exists_conj_torusGroup_of_pow_eq_one (τ := TwistTag.E6.tag) (p := 3) Nat.prime_three
       monomialToralAt_E6_three (ℓ := 2) (by norm_num)
-      (isAlgebraic_zmod_algebraicClosure_of_finite K 2) huG hu3
+      (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2) huG hu3
   obtain ⟨D, hΦ, hDq, hmem⟩ :=
     exists_langDatum_of_toral_twisted TwistTag.E6 (ℓ := 2) n hn hufix.2 hconj
   have hfin : Finite D.model :=

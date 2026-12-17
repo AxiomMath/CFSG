@@ -146,3 +146,104 @@ structure Setting16 (D : Data G) (V₀ V L : Subgroup G) : Prop where
   hyp151 : Hyp151 D V₀ V L
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem s15_LP_le_normalizer_v1Sub {D : Data G} {V₀ V L : Subgroup G} (h : Hyp125 D V₀ V)
+    (hV : IsElemAbelian 2 V) : D.M ≤ normalizer (v1Sub D.M V₀ V hV L : Set G) := by
+  by_cases h0 : V₀ = ⊥
+  · set X : Subgroup G := wSub V₀ V hV L ⊓ centralizer (L : Set G) with hX
+    have hV₁ : v1Sub D.M V₀ V hV L = ⨆ m : ↥D.M, conjSubgroup X (m : G) :=
+      v1Sub_of_eq_bot D.M V₀ V hV L h0
+    have hmain : ∀ x ∈ D.M, conjSubgroup (v1Sub D.M V₀ V hV L) x ≤ v1Sub D.M V₀ V hV L := by
+      intro x hx
+      rw [hV₁]
+      have hmap : conjSubgroup (⨆ m : ↥D.M, conjSubgroup X (m : G)) x =
+          ⨆ m : ↥D.M, conjSubgroup (conjSubgroup X (m : G)) x := by
+        simpa only [conjSubgroup] using
+          (Subgroup.map_iSup (G := G) (N := G)
+            (f := (MulAut.conj x⁻¹ : MulAut G).toMonoidHom)
+            (s := fun m : ↥D.M => conjSubgroup X (m : G)))
+      rw [hmap]
+      refine iSup_le fun m => ?_
+      rw [conjSubgroup_conjSubgroup]
+      exact le_iSup (fun m' : ↥D.M => conjSubgroup X (m' : G)) ⟨(m : G) * x, D.M.mul_mem m.2 hx⟩
+    intro x hx
+    rw [Subgroup.mem_normalizer_iff]
+    have h1 : conjSubgroup (v1Sub D.M V₀ V hV L) x ≤ v1Sub D.M V₀ V hV L := hmain x hx
+    have h2 : conjSubgroup (v1Sub D.M V₀ V hV L) x⁻¹ ≤ v1Sub D.M V₀ V hV L :=
+      hmain x⁻¹ (D.M.inv_mem hx)
+    have h3 : conjSubgroup (conjSubgroup (v1Sub D.M V₀ V hV L) x⁻¹) x ≤
+        conjSubgroup (v1Sub D.M V₀ V hV L) x := Subgroup.map_mono h2
+    have h4 : v1Sub D.M V₀ V hV L ≤ conjSubgroup (v1Sub D.M V₀ V hV L) x := by
+      rw [conjSubgroup_conjSubgroup, inv_mul_cancel, conjSubgroup_one] at h3
+      exact h3
+    have hEq : conjSubgroup (v1Sub D.M V₀ V hV L) x = v1Sub D.M V₀ V hV L :=
+      le_antisymm h1 h4
+    intro h
+    rw [← mem_conjSubgroup_iff, hEq]
+  · rw [v1Sub_of_ne_bot D.M V₀ V hV L h0]
+    exact h.pairFacts.le_normalizer₀
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+variable {G : Type} [Group G] [Finite G]
+
+public theorem s16h_le_stabTil {D : Data G} {V₀ V L : Subgroup G} (h : Hyp151 D V₀ V L) :
+    D.M ≤ stabTil V₀ V :=
+  le_stabTil h.hyp125.pairFacts.le_normalizer h.hyp125.pairFacts.le_normalizer₀
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem s15_LP_v1Sub_le {D : Data G} {V₀ V L : Subgroup G} (h : Hyp125 D V₀ V)
+    (hV : IsElemAbelian 2 V) : v1Sub D.M V₀ V hV L ≤ V := by
+  by_cases h0 : V₀ = ⊥
+  · rw [v1Sub_of_eq_bot D.M V₀ V hV L h0]
+    refine iSup_le fun m => ?_
+    intro x hx
+    rw [mem_conjSubgroup_iff] at hx
+    have hxW : (m : G) * x * (m : G)⁻¹ ∈ wSub V₀ V hV L := hx.1
+    have hxV : (m : G) * x * (m : G)⁻¹ ∈ V := preTil_le V₀ V hV _ hxW
+    have hm : (m : G) ∈ normalizer (V : Set G) := h.pairFacts.le_normalizer m.2
+    exact (Subgroup.mem_normalizer_iff.1 hm x).2 hxV
+  · rw [v1Sub_of_ne_bot D.M V₀ V hV L h0]
+    exact h.pairFacts.le
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+variable {G : Type} [Group G] [Finite G]
+
+public theorem s16h_e3_CycThreeCentA_wConj_le_v (D : Data G) {V₀ V L : Subgroup G}
+    (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V) {X : Subgroup G}
+    (hX : X ∈ wConj D.M V₀ V hV L) : X ≤ V := by
+  obtain ⟨m, hm, rfl⟩ := hX
+  have hW : wSub V₀ V hV L ≤ V := preTil_le V₀ V hV _
+  have hVm : conjSubgroup V m = V :=
+    conjSubgroup_eq_iff_mem_normalizer.mpr (h.hyp125.pairFacts.le_normalizer hm)
+  exact (Subgroup.map_mono hW).trans (le_of_eq hVm)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7ToolsB
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Lemma85Aux
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Case1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,41 +18,11 @@ section Normalizing
 
 variable {Q : Type} [Group Q]
 
-theorem conj_mem_sup_of_conj_mem {A B : Subgroup Q} {g : Q} (hA : ∀ a ∈ A, g * a * g⁻¹ ∈ A)
-    (hB : ∀ b ∈ B, g * b * g⁻¹ ∈ B) {x : Q} (hx : x ∈ A ⊔ B) : g * x * g⁻¹ ∈ A ⊔ B := by
-  have h : (A ⊔ B).map (MulAut.conj g).toMonoidHom ≤ A ⊔ B := by
-    rw [Subgroup.map_sup]
-    refine sup_le_sup ?_ ?_
-    · rintro _ ⟨a, ha, rfl⟩
-      exact hA a ha
-    · rintro _ ⟨b, hb, rfl⟩
-      exact hB b hb
-  exact h ⟨x, hx, rfl⟩
-
-theorem exists_mul_of_mem_sup {A N : Subgroup Q} (hAN : A ≤ Subgroup.normalizer (N : Set Q))
-    {x : Q} (hx : x ∈ A ⊔ N) : ∃ a ∈ A, ∃ n ∈ N, x = a * n := by
-  have h := Subgroup.coe_mul_of_left_le_normalizer_right A N hAN
-  have hx' : x ∈ (↑(A ⊔ N) : Set Q) := hx
-  rw [h] at hx'
-  obtain ⟨a, ha, n, hn, rfl⟩ := hx'
-  exact ⟨a, ha, n, hn, rfl⟩
-
 variable [Finite Q]
-
-theorem le_normalizer_of_conj_mem {H N : Subgroup Q}
-    (h : ∀ g ∈ H, ∀ n ∈ N, g * n * g⁻¹ ∈ N) : H ≤ Subgroup.normalizer (N : Set Q) :=
-  fun g hg => Subgroup.mem_normalizer_fintype fun n hn => h g hg n hn
-
-omit [Finite Q] in
-theorem conj_mem_of_normal_subgroupOf {N C : Subgroup Q} (hNC : N ≤ C)
-    (hN : (N.subgroupOf C).Normal) {g : Q} (hg : g ∈ C) {n : Q} (hn : n ∈ N) :
-    g * n * g⁻¹ ∈ N :=
-  (Subgroup.mem_normalizer_iff.1 ((Subgroup.normal_subgroupOf_iff_le_normalizer hNC).1 hN hg) n).1
-    hn
 
 theorem inf_le_glaPPrimeCoreOf_three {W M : Subgroup Q} (hW : M ≤ Subgroup.normalizer (W : Set Q))
     (hcop : ¬ 3 ∣ Nat.card W) : W ⊓ M ≤ GLAPPrimeCoreOf 3 M := by
-  refine Lemma85Aux.le_glaPPrimeCoreOf_of_normalizes Nat.prime_three inf_le_right ?_ ?_
+  refine LocalAnalysis.GLTheoremA.hat_le_glaPPrimeCoreOf Nat.prime_three inf_le_right ?_ ?_
   · refine le_normalizer_of_conj_mem fun g hg n hn => Subgroup.mem_inf.2 ⟨?_, ?_⟩
     · exact (Subgroup.mem_normalizer_iff.1 (hW hg) n).1 hn.1
     · exact mul_mem (mul_mem hg hn.2) (inv_mem hg)
@@ -72,7 +45,7 @@ theorem pt_abs {U J R C Q' : Subgroup Q}
   have hOQn : Q' ≤ Subgroup.normalizer (OQ : Set Q) := le_normalizer_glaPPrimeCoreOf 3 Q'
   have hW : ∀ g ∈ Q', ∀ x ∈ (U ⊔ O) ⊓ Q', g * x * g⁻¹ ∈ (U ⊔ O) ⊓ Q' := by
     intro g hg x hx
-    refine Subgroup.mem_inf.2 ⟨conj_mem_sup_of_conj_mem (fun a ha => ?_) (fun b hb => ?_) hx.1,
+    refine Subgroup.mem_inf.2 ⟨Quasithin.U31521.conj_mem_sup_aux (fun a ha => ?_) (fun b hb => ?_) hx.1,
       mul_mem (mul_mem hg hx.2) (inv_mem hg)⟩
     · exact conj_mem_of_normal_subgroupOf hUC hUn (hQ'C hg) ha
     · exact (Subgroup.mem_normalizer_iff.1 (hOC (hQ'C hg)) b).1 hb
@@ -87,7 +60,7 @@ theorem pt_abs {U J R C Q' : Subgroup Q}
       refine (sup_le ?_ le_sup_right : U ⊔ O ≤ J ⊔ O) hx.1
       rw [hU]
       exact sup_le_sup_left hR J
-    obtain ⟨j, hj, o, ho, rfl⟩ := exists_mul_of_mem_sup hJO hxJO
+    obtain ⟨j, hj, o, ho, rfl⟩ := mem_sup_decomp hJO hxJO
     have hoQ : o ∈ Q' := by
       have := mul_mem (inv_mem (hJQ' hj)) hx.2
       simpa using this
@@ -100,7 +73,7 @@ theorem pt_abs {U J R C Q' : Subgroup Q}
   refine (Subgroup.normal_subgroupOf_iff_le_normalizer hE).2 ?_
   refine le_normalizer_of_conj_mem fun g hg x hx => ?_
   rw [hEq] at hx ⊢
-  exact conj_mem_sup_of_conj_mem (hW g hg) (fun b hb => (Subgroup.mem_normalizer_iff.1 (hOQn hg) b).1 hb) hx
+  exact Quasithin.U31521.conj_mem_sup_aux (hW g hg) (fun b hb => (Subgroup.mem_normalizer_iff.1 (hOQn hg) b).1 hb) hx
 
 theorem pt_abs2 {U J R C I : Subgroup Q}
     (hUC : U ≤ C) (hUn : (U.subgroupOf C).Normal) (hU : U = J ⊔ R)
@@ -117,7 +90,7 @@ theorem pt_abs2 {U J R C I : Subgroup Q}
     have hJR : J ≤ Subgroup.normalizer (R : Set Q) :=
       fun j hj => (Subgroup.normal_subgroupOf_iff_le_normalizer hRC).1 hRn (hIC (hJI hj))
     rw [hU] at hxU
-    obtain ⟨j, hj, r, hr, rfl⟩ := exists_mul_of_mem_sup hJR hxU
+    obtain ⟨j, hj, r, hr, rfl⟩ := mem_sup_decomp hJR hxU
     have hrI : r ∈ I := by
       have := mul_mem (inv_mem (hJI hj)) hxI
       simpa using this
@@ -211,7 +184,7 @@ theorem eq_of_perfect_normal_in_sup_central {C D Z₀ M : Subgroup Q}
   have hDM : D ≤ Subgroup.normalizer (M : Set Q) :=
     hDC.trans ((Subgroup.normal_subgroupOf_iff_le_normalizer hMC).1 hMn)
   have hMnD : (M.subgroupOf D).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hMD).2 hDM
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hDq
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hDq
       (M.subgroupOf D) with hcen | htop
   · exfalso
     apply hM1
@@ -256,7 +229,7 @@ theorem isLThreeFour_quot_center {X D : Type} [Group X] [Group D] [Finite X] [Fi
       exact Subgroup.mem_bot.1 hc
   have e : X ⧸ Subgroup.center X ≃* D ⧸ GLAPPrimeCore 3 D :=
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans (QuotientGroup.quotientKerEquivOfSurjective ψ hsurj)
-  exact IsLThreeFour.of_mulEquiv e.symm h
+  exact Coordinator.I28_8.isLThreeFour_of_equiv e.symm h
 
 end LThreeFour
 

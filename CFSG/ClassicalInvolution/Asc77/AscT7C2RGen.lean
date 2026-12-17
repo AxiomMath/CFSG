@@ -380,3 +380,20 @@ theorem GenLE.conj {B : Subgroup S} {n : ℕ} (h : GenLE B n) (x : S) :
 end Four
 
 end CFSG.ClassicalInvolution.Asc77.T7C2
+
+end
+
+namespace CFSG.ClassicalInvolution.Asc77.T7C2
+
+public theorem genLE_two_of_closure_pair {G : Type*} [Group G] {W : Subgroup G} {a b : G} (ha : a ∈ W)
+    (hb : b ∈ W) (hab : a * b = b * a) (hgen : Subgroup.closure ({a, b} : Set G) = W)
+    {B : Subgroup G} (hB : B ≤ W) : GenLE B 2 := by
+  have hgen' : Subgroup.closure ({(⟨a, ha⟩ : ↥W), ⟨b, hb⟩} : Set ↥W) = ⊤ := by
+    apply Subgroup.map_injective W.subtype_injective
+    rw [MonoidHom.map_closure, Set.image_pair, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+    exact hgen
+  have h2 := genLE_two_of_abelian (a := (⟨a, ha⟩ : ↥W)) (b := ⟨b, hb⟩) (Subtype.ext hab) hgen'
+    (B.subgroupOf W)
+  exact GenLE.of_subgroupOf hB h2
+
+end CFSG.ClassicalInvolution.Asc77.T7C2

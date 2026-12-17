@@ -11,16 +11,6 @@ namespace CFSG.ComponentClassification.HarrisLit.L35
 
 open CFSG Subgroup
 
-theorem eq_of_card_eq_two {B : Type*} [Group B] (h2 : Nat.card B = 2) {c d : B} (hc : c ≠ 1)
-    (hd : d ≠ 1) : c = d := by
-  obtain ⟨x, y, hxy, huniv⟩ := Nat.card_eq_two_iff.mp h2
-  have h1 : (1 : B) ∈ ({x, y} : Set B) := huniv ▸ Set.mem_univ _
-  have hc' : c ∈ ({x, y} : Set B) := huniv ▸ Set.mem_univ _
-  have hd' : d ∈ ({x, y} : Set B) := huniv ▸ Set.mem_univ _
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h1 hc' hd'
-  rcases h1 with h1 | h1 <;> rcases hc' with rfl | rfl <;> rcases hd' with rfl | rfl <;>
-    simp_all
-
 theorem sl2_sq_eq_one_mem_center {A F : Type} [Group A] [Field F] [Fintype F]
     (hF : Odd (Fintype.card F)) (e : A ≃* Matrix.SpecialLinearGroup (Fin 2) F) {c : A}
     (hc : c ^ 2 = 1) : c ∈ center A := by
@@ -47,7 +37,7 @@ theorem false_of_commute_lifts {A H : Type} [Group A] [Group H] (hZ : Nat.card (
   have ha2ne : a ^ 2 ≠ 1 := fun h1 => ha1 ((hker a).1 (hinv a h1))
   have hb2ne : b ^ 2 ≠ 1 := fun h1 => hb1 ((hker b).1 (hinv b h1))
   have hsame : a ^ 2 = b ^ 2 := by
-    have := eq_of_card_eq_two hZ (c := ⟨a ^ 2, ha2'⟩) (d := ⟨b ^ 2, hb2'⟩)
+    have := eq_of_card_eq_two hZ (a := ⟨a ^ 2, ha2'⟩) (c := ⟨b ^ 2, hb2'⟩)
       (fun h => ha2ne (congrArg Subtype.val h)) (fun h => hb2ne (congrArg Subtype.val h))
     exact congrArg Subtype.val this
   have hsq : (a ^ 2) ^ 2 = 1 := by

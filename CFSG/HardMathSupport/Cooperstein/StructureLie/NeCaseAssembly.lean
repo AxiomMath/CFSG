@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Cooperstein.StructureLie.NeCaseSylow
 public import CFSG.LocalAnalysis.AGLEmbedding.AscEightFour
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.NeCaseBlock
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.NeCaseRadical
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -36,7 +38,7 @@ theorem le_normalizer_of_commutator_le {A B R : Subgroup Γ} (hR : R ≤ A) (hc 
     rw [this]
     exact A.mul_mem h2 ha
   intro c hc'
-  exact mem_normalizer_of_conj_mem_both (key c hc') (fun a ha => by
+  exact mem_normalizer_of_both (key c hc') (fun a ha => by
     simpa using key c⁻¹ (B.inv_mem hc') a ha)
 
 end Generic
@@ -87,8 +89,8 @@ theorem neY_le_sup_neYh (_hQ : pCoreOf 2 X ≤ S) (hLX : L ≤ X) {n : ℕ}
     sup_le (neYh_le_neY _) (iSup_le fun i => neYh_le_neY _)
   have hB : barM X (neY S L) ≤ barM X T := by
     rw [hsup]
-    refine sup_le ((mem_barM_neYh hDc).trans (barM_mono le_sup_left)) (iSup_le fun i => ?_)
-    exact (mem_barM_neYh (hYc i)).trans (barM_mono (le_sup_of_le_right
+    refine sup_le ((mem_barM_neYh hDc).trans (AGLEmbedding.barM_mono le_sup_left)) (iSup_le fun i => ?_)
+    exact (mem_barM_neYh (hYc i)).trans (AGLEmbedding.barM_mono (le_sup_of_le_right
       (le_iSup (fun i => neYh X S L (Yc i)) i)))
   intro y hy
   have hyX : y ∈ X := hLX hy.1
@@ -142,7 +144,7 @@ theorem neY_le_normalizer (h84 : Asc81bEightFour)
       (sup_le Subgroup.le_normalizer (le_normalizer_neY hSL))
   have hMn : (barM (neX1 S L) (neY S L)).Normal :=
     hY1n.map (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
-  have hH := CFSG.AGLEmbedding.pCore_quotient_pCore_eq_bot' (X := neX1 S L) 2
+  have hH := SteinbergBS.pCore_quotient_pCore_eq_bot (G := neX1 S L) 2
   set E : Subgroup (↥(neX1 S L) ⧸ CFSG.pCore 2 ↥(neX1 S L)) :=
     ⨆ i, barM (neX1 S L) (neYh X S L (Yc i)) with hE
   set D' : Subgroup (↥(neX1 S L) ⧸ CFSG.pCore 2 ↥(neX1 S L)) :=
@@ -161,7 +163,7 @@ theorem neY_le_normalizer (h84 : Asc81bEightFour)
         (x := y0 * x * y0⁻¹) (by simpa using h1)
       simpa using h2
     exact hmap ⟨t, ht, rfl⟩
-  have hDM : D' ≤ barM (neX1 S L) (neY S L) := barM_mono (neYh_le_neY D)
+  have hDM : D' ≤ barM (neX1 S L) (neY S L) := AGLEmbedding.barM_mono (neYh_le_neY D)
   have hDs : Group.IsSolvable ↥D' := by
     have : Group.IsSolvable ↥D := hDsolv
     have : Group.IsSolvable ↥(neYh X S L D) := isSolvable_neYh hQ hLX (pCoreOf_isPGroup 2 X)
@@ -228,7 +230,7 @@ theorem neY_le_normalizer (h84 : Asc81bEightFour)
     have h3 := (barHom_comm_iff (X := neX1 S L)).mp hcm.symm
     exact h3
   intro y hy
-  refine mem_normalizer_of_conj_mem_both (fun s hs => ?_) (fun s hs => ?_)
+  refine mem_normalizer_of_both (fun s hs => ?_) (fun s hs => ?_)
   · have h1 := hA1.twoCore_le (hsc s hs y hy)
     have := S.mul_mem h1 hs
     simpa [mul_assoc] using this

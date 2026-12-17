@@ -5,6 +5,7 @@ public import CFSG.Blueprint.RootFinsetFast
 public import CFSG.LocalAnalysis.UniquenessCase.UC22FunSplitTwistedE6Geometry
 import CFSG.HardMathSupport.Timmesfeld.Steinberg.ThreeCentralizer
 import CFSG.HardMathSupport.Dickson.KD.CharPAux.Layer
+import CFSG.Mathlib.Algebra.Field.TransferInstance
 
 public section
 
@@ -34,7 +35,7 @@ theorem weighted_kernel_all_frameE8 : ∀ γ ∈ rootFinset .E8,
   simp only [iform_eq_iform8]
   decide +kernel
 
-private theorem excRows_commutes_map_zpowers
+public theorem excRows_commutes_map_zpowers
     {K X : Type} [Group K] [Group X] {ι : Type} {A : ι → Subgroup K} {ψ : K →* X}
     {b : X} (hcomm : ∀ k, ∀ x ∈ (A k).map ψ, Commute x b) :
     ∀ k, Commutes ((A k).map ψ) (Subgroup.zpowers b) := by
@@ -62,8 +63,8 @@ private theorem excFrame_famKernel_empty
     refine Finset.sum_eq_zero fun j _ => ?_
     by_contra hne
     have hne' : iform γ (D.root j) ≠ 0 := fun h => hne (by rw [h, mul_zero])
-    obtain ⟨c, hc⟩ := CFSG.HardMathSupport.Timmesfeld.LangTorus.exists_units_zpow_ne_one
-      (L := F) hne'
+    obtain ⟨c, hc⟩ := exists_units_zpow_ne_one
+      (k := F) hne'
     have heq := hγT (thetaDiag (D.root j) c) ⟨j, c, rfl⟩
     rw [rootChar_thetaDiag, iform_comm] at heq
     exact hc heq
@@ -179,7 +180,7 @@ theorem pow_four_eq_one_of_commutes_f4Frame {p e : ℕ} [Fact p.Prime] [NeZero e
     exact hfour
   exact Subtype.ext hy4
 
-private theorem excFrame_baseChange_mem_torus
+public theorem excFrame_baseChange_mem_torus
     {τ : Tag} (hτ : τ ≠ .G2) {p e : ℕ} [Fact p.Prime] [NeZero e] (hp2 : p ≠ 2)
     {d : ℕ} (D : OrthFrame τ d)
     (hweighted : ∀ γ ∈ rootFinset τ,
@@ -281,7 +282,7 @@ theorem pow_sq_sub_one_eq_one_of_commutes_twE6Frame {p e : ℕ} [Fact p.Prime]
   simpa using h3
 
 
-private theorem excRows_exists_conj_family
+public theorem excRows_exists_conj_family
     {K X : Type} [Group K] [Group X] [Finite X]
     {q : ℕ} {ι : Type} {A : ι → Subgroup K} {ψ : K →* X}
     (hAfund : ∀ k, IsFundamentalOver q ((A k).map ψ))
@@ -334,7 +335,7 @@ private theorem excRows_eq_bot_of_pow_mem_center
   have hc' : ∀ k, (A k).map ψc ∈ F14.FunSet (fundPred (p ^ e)) X (P : Subgroup X) :=
     fun k => by simpa only [ψc] using hc k
   have hZ : center X = ⊥ :=
-    CFSG.ComponentClassification.RankTwoOddLie.center_eq_bot_of_simple
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot
       (exists_noncommuting_of_isFundamentalOver (hc' i₀).1)
   have hpow : ∀ b ∈ B, b ^ m = 1 := by
     intro b hb
@@ -421,7 +422,7 @@ theorem eq_bot_of_forall_funSet_e6
         (rootRankOneGroup .E6 F β).subgroupOf (adjointGroup .E6 F) := by
     intro β hβ
     ext x
-    rw [mem_stdRankOne_e6_iff' hβ]
+    rw [OddStandard.HigherRank.F3.mem_stdRankOne_e6_iff_gen hβ]
     exact exists_congr fun B => eq_comm
   have hA : ∀ k, A k ∈ fundamentalSubgroups .E6 (modelUniv .E6 0 p e hp.out).D ∧
       (A k).map π = (rho F D k).range := by
@@ -468,7 +469,7 @@ theorem eq_bot_of_forall_funSet_e7
         (rootRankOneGroup .E7 F β).subgroupOf (adjointGroup .E7 F) := by
     intro β hβ
     ext x
-    rw [mem_stdRankOne_e7_iff' hβ]
+    rw [ClassicalInvolution.ModelFacts.E7Model.mem_stdRankOne_adj_iff hβ]
     exact exists_congr fun B => eq_comm
   have hA : ∀ k, A k ∈ fundamentalSubgroups .E7 (modelUniv .E7 0 p e hp.out).D ∧
       (A k).map π = (rho F D k).range := by

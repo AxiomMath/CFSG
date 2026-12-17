@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S146B0
 public import CFSG.Quasithin.Vol2.Ch1Rank
 import CFSG.GroupTheory.PCore.OpenTransport
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -16,42 +17,9 @@ section Rank
 
 variable {X : Type*} [Group X] [Finite X]
 
-theorem pRank_add_le_pRank_sup {p : ℕ} (hp : p.Prime) {A B : Subgroup X}
-    (hc : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) (hAB : A ⊓ B = ⊥) :
-    CFSG.Open.pRank p A + CFSG.Open.pRank p B ≤ CFSG.Open.pRank p (A ⊔ B) := by
-  have hp1 : 1 < p := hp.one_lt
-  obtain ⟨E₁, hE₁A, hE₁, hc₁⟩ := CFSG.SectionRank.exists_pRank hp1 A
-  obtain ⟨E₂, hE₂B, hE₂, hc₂⟩ := CFSG.SectionRank.exists_pRank hp1 B
-  let f : E₁ × E₂ →* X := MonoidHom.noncommCoprod E₁.subtype E₂.subtype
-    (fun x y => hc x (hE₁A x.2) y (hE₂B y.2))
-  have hf : Function.Injective f := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    rintro ⟨x, y⟩ hxy
-    have h : (x : X) * y = 1 := hxy
-    have hx : (x : X) ∈ A ⊓ B := Subgroup.mem_inf.2 ⟨hE₁A x.2, by
-      rw [eq_inv_of_mul_eq_one_left h]
-      exact B.inv_mem (hE₂B y.2)⟩
-    rw [hAB, Subgroup.mem_bot] at hx
-    have hy : (y : X) = 1 := by rw [hx, one_mul] at h; exact h
-    rw [Subgroup.mem_bot, Prod.mk_eq_one]
-    exact ⟨Subtype.ext hx, Subtype.ext hy⟩
-  have hc₁' := hE₁.1
-  have hc₂' := hE₂.1
-  refine CFSG.SectionRank.le_pRank_of_injective hp1 (A := E₁ × E₂) ?_ ?_ ?_ f hf ?_
-  · rintro ⟨a, b⟩ ⟨c, d⟩
-    exact Prod.ext (mul_comm' a c) (mul_comm' b d)
-  · rintro ⟨a, b⟩
-    exact Prod.ext (Subtype.ext (hE₁.2 a a.2)) (Subtype.ext (hE₂.2 b b.2))
-  · rw [Nat.card_prod, hc₁, hc₂, pow_add]
-  · rintro _ ⟨⟨a, b⟩, rfl⟩
-    exact (A ⊔ B).mul_mem (Subgroup.mem_sup_left (hE₁A a.2)) (Subgroup.mem_sup_right (hE₂B b.2))
-
 end Rank
 
 section Concrete
-
-theorem isElemAbelian_zpowers_of_pow_eq_one {Y : Type*} [Group Y] {p : ℕ} {c : Y} (hc : c ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers c) := CFSG.Open.isElemAbelian_zpowers hc
 
 theorem one_le_pRank_zpowers {Y : Type*} [Group Y] [Finite Y] {c : Y} (hc : orderOf c = 3) :
     1 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup Y) :=
@@ -131,7 +99,7 @@ theorem two_le_pRank_alternatingGroup_six :
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     exact ((Commute.zpow_zpow (show Commute a6ThreeA a6ThreeB from a6ThreeA_commute) i j)).eq
-  have := pRank_add_le_pRank_sup Nat.prime_three hc a6Three_inf_eq_bot
+  have := Vol2.Ch10.SecB.pRank_add_le_pRank_sup' Nat.prime_three hc a6Three_inf_eq_bot
   have h3 : 1 ≤ CFSG.Open.pRank 3 (Subgroup.zpowers a6ThreeA) := by
     refine CFSG.SectionRank.le_pRank (by norm_num) le_rfl
       (isElemAbelian_zpowers_of_pow_eq_one a6ThreeA_pow_three) (k := 1) ?_
@@ -149,10 +117,6 @@ end Concrete
 section Components
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem subgroupOf_pCoreOf_eq (K : Subgroup G) :
-    (pCoreOf 2 K).subgroupOf K = CFSG.pCore 2 ↥K := CFSG.openPCoreOf_subgroupOf 2 K
 
 @[expose] def kbarEquivQuot (K : Subgroup G) : KBar K ≃* ↥K ⧸ CFSG.pCore 2 ↥K :=
   QuotientGroup.quotientMulEquivOfEq (subgroupOf_pCoreOf_eq K)
@@ -174,17 +138,11 @@ theorem not_isMulCommutative_kbar {H K : Subgroup G} (hK : K ∈ cComp H) :
       (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
   exact not_isSolvable_of_mem_cComp hK this
 
-theorem center_eq_bot_of_isSimpleGroup {Y : Type*} [Group Y] [IsSimpleGroup Y]
-    (h : ¬ IsMulCommutative Y) : Subgroup.center Y = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with h1 | h1
-  · exact h1
-  · exact absurd (Subgroup.center_eq_top_iff.mp h1) h
-
 theorem eq_one_of_forall_commute_modO2Image {H K : Subgroup G} (hK : K ∈ cComp H)
     (hs : IsSimpleGroup (KBar K)) :
     ∀ x ∈ modO2Image H K, (∀ y ∈ modO2Image H K, x * y = y * x) → x = 1 := by
   obtain ⟨e⟩ := nonempty_kbar_mulEquiv_modO2Image hK
-  have hcen := center_eq_bot_of_isSimpleGroup (not_isMulCommutative_kbar hK)
+  have hcen := TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative (not_isMulCommutative_kbar hK)
   intro x hx hcomm
   have hmem : e.symm ⟨x, hx⟩ ∈ Subgroup.center (KBar K) := by
     rw [Subgroup.mem_center_iff]
@@ -251,7 +209,7 @@ theorem false_of_two_cComp {H K K' : Subgroup G} (hK : K ∈ cComp H) (hs : IsSi
   have hinf : modO2Image H K ⊓ modO2Image H K' = ⊥ :=
     inf_eq_bot_of_commute_of_center (fun x hx y hy => (hcomm y hy x hx).symm)
       (eq_one_of_forall_commute_modO2Image hK hs)
-  have h1 := pRank_add_le_pRank_sup Nat.prime_three hcomm hinf
+  have h1 := Vol2.Ch10.SecB.pRank_add_le_pRank_sup' Nat.prime_three hcomm hinf
   have h2 := CFSG.SectionRank.pRank_mono (p := 3) (by norm_num)
     (le_top : modO2Image H K ⊔ modO2Image H K' ≤ ⊤)
   have h3 := pRank_modO2_eq H Nat.prime_three (by norm_num)
@@ -269,7 +227,7 @@ theorem false_of_three_cComp {H K₁ K₂ K₃ : Subgroup G} (hK₁ : K₁ ∈ c
   have hinf₁₂ : modO2Image H K₁ ⊓ modO2Image H K₂ = ⊥ :=
     inf_eq_bot_of_commute_of_center (fun x hx y hy => (hcomm₁₂ y hy x hx).symm)
       (eq_one_of_forall_commute_modO2Image hK₁ hs₁)
-  have h12 := pRank_add_le_pRank_sup Nat.prime_three hcomm₁₂ hinf₁₂
+  have h12 := Vol2.Ch10.SecB.pRank_add_le_pRank_sup' Nat.prime_three hcomm₁₂ hinf₁₂
   have hcomm : ∀ x ∈ modO2Image H K₁ ⊔ modO2Image H K₂, ∀ y ∈ modO2Image H K₃, x * y = y * x := by
     have hle : modO2Image H K₁ ⊔ modO2Image H K₂ ≤
         Subgroup.centralizer (modO2Image H K₃ : Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
@@ -286,7 +244,7 @@ theorem false_of_three_cComp {H K₁ K₂ K₃ : Subgroup G} (hK₁ : K₁ ∈ c
     rw [inf_comm]
     exact inf_eq_bot_of_commute_of_center (fun x hx y hy => (hcomm x hx y hy))
       (eq_one_of_forall_commute_modO2Image hK₃ hs₃)
-  have h123 := pRank_add_le_pRank_sup Nat.prime_three hcomm hinf
+  have h123 := Vol2.Ch10.SecB.pRank_add_le_pRank_sup' Nat.prime_three hcomm hinf
   have h4 := CFSG.SectionRank.pRank_mono (p := 3) (by norm_num)
     (le_top : (modO2Image H K₁ ⊔ modO2Image H K₂) ⊔ modO2Image H K₃ ≤ ⊤)
   have h5 := pRank_modO2_eq H Nat.prime_three (by norm_num)
@@ -384,11 +342,11 @@ theorem stage14621_of_a3 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK
       push Not at hKn'
       obtain ⟨t, ht, htn⟩ := hKn'
       have hc1 := hconj t ht K' hK'
-      have hne : conjSub t K' ≠ K' := fun h => htn (A38.map_conj_eq_iff.mp h)
+      have hne : conjSub t K' ≠ K' := fun h => htn (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h)
       rcases hthree _ hc1 with h | h
       ·
         have h2 : conjSub t⁻¹ (conjSub t K') = K' := conjSub_conjSub_inv t K'
-        have h3 : conjSub t⁻¹ K = K := A38.map_conj_eq_iff.mpr (Subgroup.inv_mem _ (hKH (hTH ht)))
+        have h3 : conjSub t⁻¹ K = K := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (Subgroup.inv_mem _ (hKH (hTH ht)))
         rw [h] at h2
         exact hKK' (h3.symm.trans h2)
       · exact hne h
@@ -397,7 +355,7 @@ theorem stage14621_of_a3 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK
     push Not at hKn
     obtain ⟨t, ht, htn⟩ := hKn
     have hc1 := hconj t ht K hK
-    have hne : conjSub t K ≠ K := fun h => htn (A38.map_conj_eq_iff.mp h)
+    have hne : conjSub t K ≠ K := fun h => htn (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h)
     refine ⟨⟨t, ht, htn, ?_⟩, hKL3⟩
     rcases hthree _ hc1 with h | h
     · exact (hne h).elim

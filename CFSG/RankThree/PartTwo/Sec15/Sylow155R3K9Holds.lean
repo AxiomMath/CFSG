@@ -14,6 +14,8 @@ import CFSG.RankThree.PartTwo.Sec15.Sylow155R3K9LieThree
 import CFSG.RankThree.PartTwo.KFacts.KS14HJNative
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.AssemblyAll
 import CFSG.RankThree.PartTwo.Sec4.Ronan148LUSa
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
+import CFSG.Shared.Sporadic.J2
 
 public section
 
@@ -23,7 +25,7 @@ open CFSG CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4
 
 theorem k9J2Facts_holds :
     K9J2Facts :=
-  ⟨Sporadic.J2.isSimpleGroup_J2, KFacts.KS14.Native.center_nativeJ2_eq_bot⟩
+  ⟨Sporadic.J2.isSimpleGroup_J2, Sec13.RonanStep131b.j2_center_eq_bot⟩
 
 section Six
 
@@ -65,7 +67,7 @@ theorem k9Rows_holds : K9Rows := by
     HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds
   have hLSC : HardMathSupport.Solomon.Coordinator.LieSemisimpleCent :=
     HardMathSupport.Solomon.Coordinator.LieSemisimple.lieSemisimpleCent
-  have hLC : HardMathSupport.Solomon.Coordinator.LieComp.LieCompAll := Sec4.Ronan148L.lieComp_holds
+  have hLC : HardMathSupport.Solomon.Coordinator.LieComp.LieCompAll := LocalAnalysis.GLTheoremA.lieComp_holds
   exact
     { one := by
         intro p e _ hp2 he

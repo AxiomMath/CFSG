@@ -17,6 +17,9 @@ public import CFSG.Quasithin.Background.A1cModuleDefs
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Lemma19
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -128,83 +131,6 @@ lemma w1369_s16h_block_equivariant {Q : Type} [CommGroup Q] {Λ : Subgroup (MulA
   intro g hg x
   rw [w1369_s16h_block_coe, w1369_s16h_block_coe, hc g hg (x : Q), P.e_equiv i g hg]
 
-lemma w1369_s16h_hom_zero_or_bij {Q : Type} [CommGroup Q] {Λ : Subgroup (MulAut Q)}
-    {k : ℕ} {I : Fin k → Subgroup Q}
-    (hstab : ∀ i, ∀ g ∈ Λ, ∀ x ∈ I i, g x ∈ I i)
-    (hsimple : ∀ i, I i ≠ ⊥ ∧ ∀ J : Subgroup Q, (∀ g ∈ Λ, ∀ x ∈ J, g x ∈ J) → J ≤ I i →
-      J = ⊥ ∨ J = I i)
-    {i j : Fin k} (φ : I j →* I i)
-    (heq : ∀ g (hg : g ∈ Λ) (x : I j),
-      (φ ⟨g (x : Q), hstab j g hg (x : Q) x.2⟩ : Q) = g (φ x : Q)) :
-    φ = 1 ∨ Function.Bijective φ := by
-  classical
-  let K : Subgroup Q := φ.ker.map (I j).subtype
-  have hK_le : K ≤ I j := by
-    rintro y ⟨a, _, rfl⟩
-    exact a.2
-  have hK_stable : ∀ g ∈ Λ, ∀ y ∈ K, g y ∈ K := by
-    rintro g hg y ⟨a, ha, rfl⟩
-    refine Subgroup.mem_map.mpr ⟨⟨g (a : Q), hstab j g hg (a : Q) a.2⟩, ?_, rfl⟩
-    have h := heq g hg a
-    rw [MonoidHom.mem_ker.mp ha] at h
-    exact Subtype.ext (by simpa using h)
-  let L : Subgroup Q := φ.range.map (I i).subtype
-  have hL_le : L ≤ I i := by
-    rintro y ⟨z, _, rfl⟩
-    exact z.2
-  have hL_stable : ∀ g ∈ Λ, ∀ y ∈ L, g y ∈ L := by
-    rintro g hg y ⟨z, hz, rfl⟩
-    rcases MonoidHom.mem_range.mp hz with ⟨x, rfl⟩
-    exact Subgroup.mem_map.mpr ⟨φ ⟨g (x : Q), hstab j g hg (x : Q) x.2⟩, ⟨_, rfl⟩,
-      heq g hg x⟩
-  by_cases hLbot : L = ⊥
-  · left
-    have hφ1 : φ = 1 := by
-      ext x
-      have hxL : (I i).subtype (φ x) ∈ L :=
-        Subgroup.mem_map.mpr ⟨φ x, ⟨x, rfl⟩, rfl⟩
-      rw [hLbot] at hxL
-      simpa using hxL
-    exact hφ1
-  · right
-    have hL : L = I i := by
-      rcases (hsimple i).2 L hL_stable hL_le with h | h
-      · exact absurd h hLbot
-      · exact h
-    have hφ1_of_K : φ.ker.map (I j).subtype = I j → φ = 1 := by
-      intro htop
-      ext x
-      have hxK : (I j).subtype x ∈ K := by
-        change (I j).subtype x ∈ φ.ker.map (I j).subtype
-        rw [htop]
-        exact x.2
-      rcases Subgroup.mem_map.mp hxK with ⟨a, ha, hax⟩
-      have ha' : a = x := Subtype.ext hax
-      have ha1 : φ a = 1 := by simpa using ha
-      rw [← ha', ha1]
-      rfl
-    have hK : φ.ker = ⊥ := by
-      rcases (hsimple j).2 K hK_stable hK_le with hbot | htop
-      · rw [← le_bot_iff]
-        intro x hx
-        have hxK : (I j).subtype x ∈ K := Subgroup.mem_map.mpr ⟨x, hx, rfl⟩
-        rw [hbot] at hxK
-        exact Subtype.ext (by simpa using hxK)
-      · exfalso
-        apply hLbot
-        have hφ1 : φ = 1 := hφ1_of_K htop
-        change φ.range.map (I i).subtype = ⊥
-        rw [hφ1]
-        simp
-    refine ⟨(MonoidHom.ker_eq_bot_iff φ).mp hK, ?_⟩
-    intro y
-    have hy : (y : Q) ∈ L := by
-      rw [hL]
-      exact y.2
-    rcases Subgroup.mem_map.mp hy with ⟨z, hz, hzy⟩
-    rcases MonoidHom.mem_range.mp hz with ⟨x, hx⟩
-    exact ⟨x, Subtype.ext (by rw [hx]; exact hzy)⟩
-
 lemma w1369_s16h_endomorphism_id {Q : Type} [CommGroup Q] {Λ : Subgroup (MulAut Q)}
     {k : ℕ} {I : Fin k → Subgroup Q} (P : w1369_s16h_Proj I Λ)
     (hstab : ∀ i, ∀ g ∈ Λ, ∀ x ∈ I i, g x ∈ I i)
@@ -262,33 +188,6 @@ lemma w1369_s16h_endomorphism_id {Q : Type} [CommGroup Q] {Λ : Subgroup (MulAut
     obtain ⟨x, hxne⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp (hsimple i).1
     have hx1 : x = 1 := hbij.1 (by rw [hφ1]; rfl)
     exact hxne hx1
-
-lemma w1369_s16h_inv_equivariant {Q : Type} [CommGroup Q] {Λ : Subgroup (MulAut Q)}
-    {k : ℕ} {I : Fin k → Subgroup Q}
-    (hstab : ∀ i, ∀ g ∈ Λ, ∀ x ∈ I i, g x ∈ I i)
-    {i j : Fin k} (φ : I j →* I i) (hbij : Function.Bijective φ)
-    (heq : ∀ g (hg : g ∈ Λ) (x : I j),
-      (φ ⟨g (x : Q), hstab j g hg (x : Q) x.2⟩ : Q) = g (φ x : Q)) :
-    ∀ g (hg : g ∈ Λ) (y : I i),
-      (((MulEquiv.ofBijective φ hbij).symm ⟨g (y : Q), hstab i g hg (y : Q) y.2⟩ : I j) : Q) =
-        g (((MulEquiv.ofBijective φ hbij).symm y : I j) : Q) := by
-  intro g hg y
-  let Φ : I j ≃* I i := MulEquiv.ofBijective φ hbij
-  change ((Φ.symm ⟨g (y : Q), hstab i g hg (y : Q) y.2⟩ : I j) : Q) =
-    g ((Φ.symm y : I j) : Q)
-  rw [show g ((Φ.symm y : I j) : Q) =
-      ((⟨g ((Φ.symm y : I j) : Q), hstab j g hg ((Φ.symm y : I j) : Q) (Φ.symm y).2⟩ :
-        I j) : Q) from rfl]
-  apply congrArg (fun z : I j => (z : Q))
-  apply hbij.1
-  change Φ (Φ.symm ⟨g (y : Q), hstab i g hg (y : Q) y.2⟩) =
-    Φ ⟨g ((Φ.symm y : I j) : Q), hstab j g hg ((Φ.symm y : I j) : Q) (Φ.symm y).2⟩
-  rw [Φ.apply_symm_apply]
-  apply Subtype.ext
-  change (g (y : Q)) = ((φ ⟨g ((Φ.symm y : I j) : Q),
-    hstab j g hg ((Φ.symm y : I j) : Q) (Φ.symm y).2⟩ : I i) : Q)
-  have h2 : φ (Φ.symm y) = y := Φ.apply_symm_apply y
-  rw [heq g hg (Φ.symm y), h2]
 
 lemma w1369_s16h_bijective_unique {Q : Type} [CommGroup Q] {Λ : Subgroup (MulAut Q)}
     {k : ℕ} {I : Fin k → Subgroup Q} (P : w1369_s16h_Proj I Λ)
@@ -394,14 +293,6 @@ lemma w1369_s16h_block_prod_formula {Q : Type} [CommGroup Q] {Λ : Subgroup (Mul
       apply Finset.prod_congr rfl
       intro l _
       rfl
-
-lemma w1369_s16h_pow_even {G : Type} [Group G] {y : G} (hy : y ^ 2 = 1) (m : ℕ) :
-    y ^ (2 * m) = 1 := by
-  rw [pow_mul, hy, one_pow]
-
-lemma w1369_s16h_pow_odd {G : Type} [Group G] {y : G} (hy : y ^ 2 = 1) (m : ℕ) :
-    y ^ (2 * m + 1) = y := by
-  rw [pow_succ, w1369_s16h_pow_even hy, one_mul]
 
 @[expose] noncomputable def w1369_s16h_matrix {Q : Type} [CommGroup Q] {Λ : Subgroup (MulAut Q)}
     {k : ℕ} {I : Fin k → Subgroup Q} (P : w1369_s16h_Proj I Λ) (c : MulAut Q) :
@@ -511,7 +402,7 @@ lemma w1369_s16h_block_mul_eq_one_iff {Q : Type} [CommGroup Q] (hQ : ∀ x : Q, 
         exact hterm_eq x _l hl
       rw [hprod_subset x, hpow] at hprod1
       rcases hodd with ⟨m, hm⟩
-      rw [hm, w1369_s16h_pow_odd (hQ _) m] at hprod1
+      rw [hm, UniquenessCase.PartTwo.s16h_pow_odd (hQ _) m] at hprod1
       exact hprod1
     obtain ⟨x, hx⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp (hsimple j).1
     have hx1 : x = 1 := (hcomp_bij l0 hl0).1 (by rw [hcomp1]; rfl)
@@ -592,13 +483,6 @@ lemma w1369_s16h_matrix_mul {Q : Type} [CommGroup Q] (hQ : ∀ x : Q, x ^ 2 = 1)
   by_cases he : Even S.card
   · rw [ite_eq_left he, ZMod.natCast_eq_zero_iff_even.mpr he]
   · rw [ite_eq_right he, ZMod.natCast_eq_one_iff_odd.mpr (Nat.not_even_iff_odd.mp he)]
-
-lemma w1369_s16h_cent_comm {Q : Type} [CommGroup Q] {Λ : Subgroup (MulAut Q)}
-    {c : MulAut Q} (hc : c ∈ Subgroup.centralizer (Λ : Set (MulAut Q))) :
-    ∀ g ∈ Λ, ∀ x, c (g x) = g (c x) := by
-  intro g hg x
-  have h := Subgroup.mem_centralizer_iff.mp hc g hg
-  exact (congrArg (fun f : MulAut Q => f x) h).symm
 
 @[expose] noncomputable def w1369_s16h_matrixHom {Q : Type} [CommGroup Q] (hQ : ∀ x : Q, x ^ 2 = 1)
     {Λ : Subgroup (MulAut Q)} {k : ℕ} {I : Fin k → Subgroup Q} (P : w1369_s16h_Proj I Λ)

@@ -69,7 +69,7 @@ theorem eleven_generator_two_subgroups_force_large_odd_local_prime_three
       rw [Set.not_nonempty_iff_eq_empty] at h
       have h0 : GLATwoLocalRank p G = 0 := by
         rw [GLATwoLocalRank, CFSG.Open.twoLocalPrimeRank, h]
-        exact csSup_empty
+        exact sSup_empty
       omega
     obtain ⟨K, ⟨T, hT1, hT2, rfl⟩, hrank⟩ := Nat.sSup_mem hne (hbddL p hp.one_lt)
     obtain ⟨A, hAK, hA, hAcard⟩ := CFSG.SectionRank.exists_pRank hp.one_lt (normalizer (T : Set G))
@@ -105,7 +105,7 @@ theorem eleven_generator_two_subgroups_force_large_odd_local_prime_three
     rw [Set.not_nonempty_iff_eq_empty] at h
     have h0 : CFSG.twoLocalOddRank G = 0 := by
       rw [CFSG.twoLocalOddRank, h]
-      exact csSup_empty
+      exact sSup_empty
     omega
   obtain ⟨K, ⟨T, hT1, hT2, rfl⟩, p, hp, hp2, -, hrank⟩ := Nat.sSup_mem hneE hbddE
   have he' : CFSG.twoLocalOddRank G = CFSG.Open.pRank p (normalizer (T : Set G)) := by

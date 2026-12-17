@@ -50,11 +50,6 @@ theorem sl2Upper_mul_sl2Lower_ne :
   simp only [Matrix.SpecialLinearGroup.coe_mul] at h1
   simp [sl2Upper, sl2Lower, Matrix.mul_apply, Fin.sum_univ_two] at h1
 
-theorem not_isSolvable_SL2 (h4 : 4 ≤ Nat.card K) : ¬ Group.IsSolvable SL(2, K) := by
-  have := E1.RootLift.isSimpleGroup_SL2 h4
-  rw [← IsSimpleGroup.comm_iff_isSolvable]
-  exact fun hc => sl2Upper_mul_sl2Lower_ne (hc _ _)
-
 theorem planeHom_injective (h4 : 4 ≤ Nat.card K) {f : Fin 2 ⊕ Fin 2 → K}
     (hf : spForm 2 K e₀ f = 1) : Function.Injective (planeHom hf) := by
   have := E1.RootLift.isSimpleGroup_SL2 h4
@@ -83,7 +78,7 @@ theorem rootX_dichotomy (h4 : 4 ≤ Nat.card K) {R : Subgroup ↥(StatedSp 2 K)}
   have := E1.RootLift.isSimpleGroup_SL2 h4
   have hsimp : IsSimpleGroup ↥H := eH.symm.isSimpleGroup
   have hHns : ¬ Group.IsSolvable ↥H := fun hs =>
-    not_isSolvable_SL2 h4 (Group.isSolvable_of_isSolvable_injective eH.injective)
+    E1.RootLift.not_isSolvable_SL2 h4 (Group.isSolvable_of_isSolvable_injective eH.injective)
   have hXH : rootX ≤ H := by
     rintro _ ⟨t, rfl⟩
     exact ⟨sl2Upper K (Multiplicative.toAdd t), planeHom_upper_eq _ _⟩

@@ -58,22 +58,6 @@ theorem psi_injective : Function.Injective (psi : StatedSp 2 K →* SpecialLinea
   simp only [coe_psi] at h
   exact sp_ext (R4.injective h)
 
-theorem conjAut_eq_one_of_scalar (B : gsp 2 K) {x : K}
-    (hB : ((B : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) = x • 1) :
-    conjAut 2 K B = 1 := by
-  ext p
-  obtain ⟨g, rfl⟩ := proj_surjective p
-  rw [conjAut_proj, MulAut.one_apply]
-  congr 1
-  apply Subtype.ext
-  rw [coe_conjSp]
-  have h : (B : GL (Fin 2 ⊕ Fin 2) K) * (g : GL (Fin 2 ⊕ Fin 2) K) =
-      (g : GL (Fin 2 ⊕ Fin 2) K) * (B : GL (Fin 2 ⊕ Fin 2) K) := by
-    apply Units.ext
-    rw [Units.val_mul, Units.val_mul, hB, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul,
-      Matrix.mul_one]
-  rw [h, mul_inv_cancel_right]
-
 theorem conjAut_eq_of_smul (A B : gsp 2 K) {z : K}
     (hB : ((B : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) =
       z • ((A : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)) :

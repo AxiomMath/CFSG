@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinRankSix
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -50,11 +51,6 @@ theorem elemTwo_zpowers {x : G} (hx : x * x = 1) : ElemTwo (zpowers x) := by
     rw [ha]
     exact hx)
 
-theorem card_zpowers_of_sq {x : G} (hx : x * x = 1) (hx1 : x ≠ 1) :
-    Nat.card (zpowers x) = 2 := by
-  rw [Nat.card_zpowers]
-  exact orderOf_eq_prime (by rw [pow_two]; exact hx) hx1
-
 theorem elemTwo_sup [Finite G] {A B : Subgroup G} (hA : ElemTwo A) (hB : ElemTwo B)
     (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hinf : A ⊓ B = ⊥) :
     ElemTwo (A ⊔ B) ∧ Nat.card A * Nat.card B ≤ Nat.card ↥(A ⊔ B) := by
@@ -71,7 +67,7 @@ theorem elemTwo_sup [Finite G] {A B : Subgroup G} (hA : ElemTwo A) (hB : ElemTwo
       · exact hB.2 x hx
   · rw [← Nat.card_prod]
     let f : ↥A × ↥B → ↥(A ⊔ B) := fun ab =>
-      ⟨(ab.1 : G) * ab.2, mul_mem (mem_sup_left ab.1.2) (mem_sup_right ab.2.2)⟩
+      ⟨(ab.1 : G) * ab.2, mul_mem (Subgroup.mem_sup_left ab.1.2) (Subgroup.mem_sup_right ab.2.2)⟩
     refine Nat.card_le_card_of_injective f fun ⟨a, b⟩ ⟨a', b'⟩ h => ?_
     have h1 : (a : G) * b = a' * b' := congrArg Subtype.val h
     have h2 : (a' : G)⁻¹ * a = b' * (b : G)⁻¹ := by

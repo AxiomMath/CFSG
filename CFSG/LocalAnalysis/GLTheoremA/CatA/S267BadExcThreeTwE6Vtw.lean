@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcThreeTwE6VtwDiag
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcTwE6ConcOuterNat
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcTwE6Three
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -116,13 +117,9 @@ section X
 
 variable {K : Type} [Field K] [Finite K] {ℓ f : ℕ} [Fact ℓ.Prime] [CharP K ℓ] {c : Kˣ}
 
-omit [Finite K] [Fact ℓ.Prime] [CharP K ℓ] in
-theorem pow_three_eq_one_of_orderOf (hc : orderOf c = 3) : c ^ 3 = 1 := by
-  rw [← hc, pow_orderOf_eq_one]
-
 theorem unitaryInvolution_eq_inv_of_orderOf (hc : orderOf c = 3) (h3 : 3 ∣ ℓ ^ f + 1) :
     unitaryInvolution K ℓ f (c : K) = ((c⁻¹ : Kˣ) : K) :=
-  unitaryInvolution_eq_inv_of_pow_three (pow_three_eq_one_of_orderOf hc) h3
+  unitaryInvolution_eq_inv_of_pow_three (pow_three_of_orderOf_three hc) h3
 
 
 variable (hK : Nat.card K = (ℓ ^ f) ^ 2) (hf : 1 ≤ f)
@@ -135,7 +132,7 @@ theorem det_vtwC (hc : orderOf c = 3) (h3 : 3 ∣ ℓ ^ f + 1) :
       GUid (unitaryInvolution K ℓ f) 6) : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K).det =
         ((c⁻¹ : Kˣ) : K) := by
   have hu3 : ((c⁻¹ : Kˣ) : K) ^ 3 = 1 := by
-    rw [← Units.val_pow_eq_pow_val, inv_pow, pow_three_eq_one_of_orderOf hc, inv_one,
+    rw [← Units.val_pow_eq_pow_val, inv_pow, pow_three_of_orderOf_three hc, inv_one,
       Units.val_one]
   rw [coe_vtwC, Units.val_mul, Units.val_mul, det_mul, det_mul, coe_diagGL, det_diagonal,
     mul_comm (det (P : Matrix (Fin 6) (Fin 6) K)), mul_assoc, ← det_mul, ← Units.val_mul,
@@ -235,7 +232,7 @@ theorem vtwD0GU_pow_three (hc : orderOf c = 3) (h3 : 3 ∣ ℓ ^ f + 1) :
   have h : vtwD0 c ^ 3 = 1 := by
     funext i
     rw [Pi.pow_apply, Pi.one_apply]
-    fin_cases i <;> simp [vtwD0, pow_three_eq_one_of_orderOf hc, inv_pow]
+    fin_cases i <;> simp [vtwD0, pow_three_of_orderOf_three hc, inv_pow]
   apply Subtype.ext
   rw [SubgroupClass.coe_pow, coe_vtwD0GU, ← map_pow, h, map_one, OneMemClass.coe_one]
 
@@ -244,7 +241,7 @@ theorem vtwC_pow_three (hc : orderOf c = 3) (h3 : 3 ∣ ℓ ^ f + 1) :
   have h : vtwE c ^ 3 = 1 := by
     funext i
     rw [Pi.pow_apply, Pi.one_apply]
-    fin_cases i <;> simp [vtwE, pow_three_eq_one_of_orderOf hc, inv_pow]
+    fin_cases i <;> simp [vtwE, pow_three_of_orderOf_three hc, inv_pow]
   apply Subtype.ext
   rw [SubgroupClass.coe_pow, coe_vtwC, conj_pow, ← map_pow, h, map_one, mul_one, mul_inv_cancel,
     OneMemClass.coe_one]
@@ -281,7 +278,7 @@ theorem vtwX_pow_three (hc : orderOf c = 3) (h3 : 3 ∣ ℓ ^ f + 1) :
   rw [SubgroupClass.coe_pow, coe_vtwX, OneMemClass.coe_one]
   change (ι' (vtwW P hP hc h3) * vtwD c) ^ 3 = 1
   rw [mul_pow_three_eq_of_conj_eq ι' (conjSUid (unitaryInvolution K ℓ f) 6) hD,
-    vtwD_pow_three (pow_three_eq_one_of_orderOf hc), mul_one, key, map_one]
+    vtwD_pow_three (pow_three_of_orderOf_three hc), mul_one, key, map_one]
 
 theorem vtwX_commute_rootSL2 (hc : orderOf c = 3) (h3 : 3 ∣ ℓ ^ f + 1)
     (A : Matrix.SpecialLinearGroup (Fin 2) K) :

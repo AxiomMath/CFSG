@@ -10,6 +10,7 @@ public import Mathlib.Topology.MetricSpace.Bounded
 public import Mathlib.Topology.Sheaves.Init
 public import TauCeti.Algebra.AlgebraicGroup.Representation.JordanDecomposition.Basic
 public import TauCeti.Algebra.AlgebraicGroup.Representation.SemisimplePoint.Basic
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public noncomputable section
 
@@ -22,16 +23,6 @@ namespace CFSG.LieType.AlgebraicGroups.ReductiveDescent
 universe u
 
 variable {k : Type u} [Field k] [IsAlgClosed k]
-
-theorem pow_finrank_eq_zero_of_isNilpotent {K V : Type*} [Field K] [AddCommGroup V]
-    [Module K V] [FiniteDimensional K V] {f : Module.End K V} (hf : IsNilpotent f) :
-    f ^ Module.finrank K V = 0 := by
-  have : Module.Free K V := Module.Free.of_divisionRing K V
-  have hchar : LinearMap.charpoly f = Polynomial.X ^ Module.finrank K V :=
-    (LinearMap.isNilpotent_iff_charpoly f).mp hf
-  have h := LinearMap.aeval_self_charpoly f
-  rw [hchar, map_pow, Polynomial.aeval_X] at h
-  exact h
 
 theorem pow_prime_pow_eq_one_of_sub_one_pow_eq_zero {R : Type*} [Ring R] {p E d : ℕ}
     [Fact p.Prime] [CharP R p] {f : R} (h : (f - 1) ^ d = 0) (hd : d ≤ p ^ E) :

@@ -6,6 +6,9 @@ public import CFSG.Quasithin.MS93.MResOrd
 import CFSG.Quasithin.MS93.Burnside.Mag568Main
 public import CFSG.Quasithin.MS93.MRes46
 public import CFSG.Quasithin.MS93.MResC13
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -92,7 +95,7 @@ theorem burnsideC134w_notCentralizerCore_of_case13W {G₀ R L : Subgroup G} (h :
   have hn : 1 ≤ n := one_le_of_card_eq_two_pow hF
   have hGZ : G₀ ≤ Subgroup.normalizer (centerOf (Vq G₀ L) : Set G) := le_normalizer_centerOf_Vq h
   have hGW : G₀ ≤ Subgroup.normalizer ((⁅centerOf (Vq G₀ L), L⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator hGZ h.le_normalizer
+    CFSG.le_normalizer_commutator_of hGZ h.le_normalizer
   have hWZ : ⁅centerOf (Vq G₀ L), L⁆ ≤ centerOf (Vq G₀ L) :=
     commutator_le_left_of_le_normalizer (h.L_le.trans hGZ)
   refine notCentralizerCore_of_natural h hF hα hmod.2 hU (fun x hx => ?_) (fun T hT hRT => ?_)
@@ -110,7 +113,7 @@ theorem burnsideC134w_notCentralizerCore_of_case13W {G₀ R L : Subgroup G} (h :
       u, hu, by group⟩
   · obtain ⟨X, hXpar, hidx, hXR⟩ := hQj T hT hRT
     obtain ⟨P, hP, -, hXP⟩ := id hXpar
-    have hXL : X ≤ L := hXP ▸ (pCoreOf_le' P).trans hP.1.1
+    have hXL : X ≤ L := hXP ▸ (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le P).trans hP.1.1
     refine ⟨X, hXpar, ?_, fun hle => ?_, hXR⟩
     · rw [Subgroup.inf_relIndex_left]
       have hne : (Subgroup.centralizer (X : Set G)).relIndex (centerOf (Vq G₀ L)) ≠ 0 := by

@@ -9,6 +9,12 @@ import CFSG.Certificates.Kernel.E3SoundProof
 import CFSG.Monster.B.Co2.PermArr
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.PK.ChainSim
+import CFSG.Certificates.Kernel.Spor.PackFld
+import Certificates.Kernel.LocalComp.Co3IdentModel
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -269,7 +275,7 @@ theorem R_lt (k : Nat) (hk : k < 3) : lget E3.R k < 4608 := by
   interval_cases k <;> decide
 
 theorem lget_toArray (l : List Nat) (i : Nat) : l.toArray[i]! = lget l i := by
-  rw [lget_eq]
+  rw [CFSG.KC.E3.lget_eq3]
   simp [getElem!_def, List.getD_eq_getElem?_getD]
   cases l[i]? <;> rfl
 
@@ -283,7 +289,7 @@ theorem lget_idxOf {l : List Nat} {x : Nat} (h : l.contains x = true) :
   have hm : x ∈ l := List.contains_iff_mem.1 h
   have hlt := List.idxOf_lt_length_iff.2 hm
   refine ⟨hlt, ?_⟩
-  rw [lget_eq, List.getD_eq_getElem _ _ hlt, List.getElem_idxOf hlt]
+  rw [CFSG.KC.E3.lget_eq3, List.getD_eq_getElem _ _ hlt, List.getElem_idxOf hlt]
 
 @[expose] noncomputable def leafI (ℓ : Nat) : List Nat :=
   [lget E3.R (lget E3.P2 (lget E3.P3 ℓ / 4608) / 4608), lget E3.P2 (lget E3.P3 ℓ / 4608) % 4608,
@@ -293,7 +299,7 @@ theorem kLeafI : ∀ ℓ < 16, (leafI ℓ).all fun i => decide (i < 4608) := by 
 
 theorem leafI_lt (ℓ : Nat) (hl : ℓ < 16) (m : Nat) (hm : m < 3) : lget (leafI ℓ) m < 4608 := by
   have h := List.all_eq_true.1 (kLeafI ℓ hl) (lget (leafI ℓ) m) (by
-    rw [lget_eq, List.getD_eq_getElem _ _ (by simp [leafI]; omega)]
+    rw [CFSG.KC.E3.lget_eq3, List.getD_eq_getElem _ _ (by simp [leafI]; omega)]
     exact List.getElem_mem _)
   simpa using h
 
@@ -353,7 +359,7 @@ theorem treeP_canon {Ys : List Nat} (hY : ∀ m < 3, Cn (lget Ys m)) :
 theorem dd_spec (j : Nat) (hj : j < 4608) (h0 : 0 < j) : E3.DD j = E3.DD (HR.P j) + 1 := by
   have h := dd_all j hj
   unfold ddK at h
-  rw [beq_zero_false h0] at h
+  rw [CFSG.tree_ne h0] at h
   exact Nat.eq_of_beq_eq_true h
 
 theorem dd0 : E3.DD 0 = 0 := by
@@ -383,13 +389,7 @@ theorem treeP_succ (PP LL YP : Nat → Nat) (f j : Nat) :
 theorem TPl_step (ℓ j : Nat) (hj : j < 4608) (h0 : 0 < j) :
     TPl ℓ j = pc (TPl ℓ (HR.P j)) (lget (leafY ℓ) (HR.L j)) := by
   unfold TPl
-  rw [dd_spec j hj h0, treeP_succ, beq_zero_false h0]
-
-theorem eqA_self' (t : Array Nat) : eqA 276 t t = true := by
-  unfold eqA
-  rw [CFSG.Monster.B.Co2.allLt_iff]
-  intro i _
-  exact beq_self_eq_true _
+  rw [dd_spec j hj h0, treeP_succ, CFSG.tree_ne h0]
 
 theorem treeTab_leaf (ℓ : Nat) (hl : ℓ < 16) :
     treeTabOK 276 (leafA ℓ) hPar hLab (sigmaTab (leafA ℓ)) 4608 = true := by
@@ -402,7 +402,7 @@ theorem treeTab_leaf (ℓ : Nat) (hl : ℓ < 16) :
       rw [dd0]
       rfl
     rw [this, idK_sound kId]
-    exact eqA_self' _
+    exact eqA_self _
   · rcases Nat.eq_zero_or_pos j with rfl | h0
     · rfl
     · obtain ⟨hp, hlb⟩ := step_PL j hj h0
@@ -410,7 +410,7 @@ theorem treeTab_leaf (ℓ : Nat) (hl : ℓ < 16) :
         leafA_get ℓ _ hlb, compA_unpack (cTPl ℓ hl _ (by omega)) (cY' ℓ hl _ hlb),
         ← TPl_step ℓ j hj h0]
       have hs : (leafA ℓ).size = 3 := rfl
-      simp [hp, hlb, hs, eqA_self']
+      simp [hp, hlb, hs, eqA_self]
 
 theorem comp3 {A B C : Nat} (hA : Cn A) (hB : Cn B) (hC : Cn C) :
     compA 276 (unpack 276 9 A) (compA 276 (unpack 276 9 B) (unpack 276 9 C)) =
@@ -419,12 +419,6 @@ theorem comp3 {A B C : Nat} (hA : Cn A) (hB : Cn B) (hC : Cn C) :
 
 theorem kHI : allN 16 (fun ℓ => canonK 276 9 (mask 9) (276 * 9)
     (pinvS 276 9 (mask 9) (HR.E (lget E3.LI ℓ)))) = true := by quickRfl
-
-theorem beq_false_of {b : Bool} (h : Bool.rec (motive := fun _ => Bool) true false b = true) :
-    b = false := by
-  cases b
-  · rfl
-  · exact Bool.noConfusion h
 
 theorem chain_ok (ℓ : Nat) (hl : ℓ < 16) (hLK : Nat.beq (lget E3.LK ℓ) 0 = false)
     (hi : lget E3.LI ℓ < 4608)
@@ -442,7 +436,7 @@ theorem chain_ok (ℓ : Nat) (hl : ℓ < 16) (hLK : Nat.beq (lget E3.LK ℓ) 0 =
   have hy : 128 * ℓ + CL.idxOf k < 2048 := by omega
   have hC := leafC_all _ hy
   unfold leafC at hC
-  simp only [CFSG.KC.Fendel.strictB_eq] at hC
+  simp only [PackFld.strictB_eqP] at hC
   have e1 : (128 * ℓ + CL.idxOf k) / 128 = ℓ := by omega
   have e2 : (128 * ℓ + CL.idxOf k) % 128 = CL.idxOf k := by omega
   rw [e1, e2, hLK, hck'] at hC
@@ -470,7 +464,7 @@ theorem chain_ok (ℓ : Nat) (hl : ℓ < 16) (hLK : Nat.beq (lget E3.LK ℓ) 0 =
   obtain ⟨c1, hC⟩ := (bAnd_iff _ _).1 hC
   obtain ⟨c2, hC⟩ := (bAnd_iff _ _).1 hC
   obtain ⟨c3, hfin⟩ := (bAnd_iff _ _).1 hC
-  have hfin' := beq_false_of hfin
+  have hfin' := MaxD2.bnot_e hfin
   have hj0' : j0 < 4608 := Nat.le_of_ble_eq_true hj0
   have hw1l : w1 < 4608 := Nat.le_of_ble_eq_true hw1
   have hw1'l : w1' < 4608 := Nat.le_of_ble_eq_true hw1'
@@ -539,7 +533,7 @@ theorem plane_ok (ℓ : Nat) (hl : ℓ < 16) (hLK : Nat.beq (lget E3.LK ℓ) 0 =
 theorem leaf_ok (ℓ : Nat) (hl : ℓ < 16) : leafOK (leafA ℓ) = true := by
   have h := leafH_all ℓ hl
   unfold leafH at h
-  simp only [CFSG.KC.Fendel.strictB_eq] at h
+  simp only [PackFld.strictB_eqP] at h
   unfold leafOK
   cases hk : Nat.beq (lget E3.LK ℓ) 0
   · rw [hk] at h
@@ -562,7 +556,7 @@ theorem l2_pass (k j₂ : Nat) (hk : k < 3) (hj : j₂ < 4608)
     E3.P2.contains (4608 * k + j₂) = true := by
   have h := l2_all (4608 * k + j₂) (by omega)
   unfold l2K at h
-  rw [CFSG.KC.Fendel.strictB_eq] at h
+  rw [PackFld.strictB_eqP] at h
   have e1 : (4608 * k + j₂) / 4608 = k := by omega
   have e2 : (4608 * k + j₂) % 4608 = j₂ := by omega
   rw [e1, e2] at h
@@ -586,7 +580,7 @@ theorem l3_pass (t k j₂ j₃ : Nat) (ht8 : t < 8) (hk : k < 3) (hj2 : j₂ < 4
     E3.P3.contains (4608 * t + j₃) = true := by
   have h := l3_all (4608 * t + j₃) (by omega)
   unfold l3K at h
-  rw [CFSG.KC.Fendel.strictB_eq, CFSG.KC.Fendel.strictB_eq] at h
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at h
   have e1 : (4608 * t + j₃) / 4608 = t := by omega
   have e2 : (4608 * t + j₃) % 4608 = j₃ := by omega
   have e3 : (4608 * k + j₂) / 4608 = k := by omega
@@ -622,7 +616,7 @@ theorem l1_spec (j : Nat) (hj : j < 4608) (hb : Nat.beq (E3.TB j) 1 = true) :
   unfold l1K at h
   rw [hb] at h
   obtain ⟨_, h2⟩ := (bAnd_iff _ _).1 h
-  rw [CFSG.KC.Fendel.strictB_eq, CFSG.KC.Fendel.strictB_eq] at h2
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at h2
   obtain ⟨hc', h2⟩ := (bAnd_iff _ _).1 h2
   obtain ⟨hv, heq⟩ := (bAnd_iff _ _).1 h2
   exact ⟨Nat.le_of_ble_eq_true hc', Nat.le_of_ble_eq_true hv, heq⟩

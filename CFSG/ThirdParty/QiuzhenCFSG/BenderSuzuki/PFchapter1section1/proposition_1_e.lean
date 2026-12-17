@@ -4,6 +4,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_1_c
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG
 end CFSG
@@ -15,26 +17,6 @@ namespace PFchapter1section1
 /-!
 # Peterfalvi, Part II, Chapter I, Section 1, Proposition 1(e)
 -/
-
-private theorem pointStabilizerCore_normal
-    {G Ω : Type*} [Group G] [MulAction G Ω] :
-    (pointStabilizerCore G Ω).Normal := by
-  refine ⟨?_⟩
-  intro n hn g
-  rw [pointStabilizerCore, Subgroup.mem_iInf] at hn ⊢
-  intro ω
-  change (g * n * g⁻¹) • ω = ω
-  calc
-    (g * n * g⁻¹) • ω = g • (n • (g⁻¹ • ω)) := by
-      simp [mul_assoc, smul_smul]
-    _ = g • (g⁻¹ • ω) := by rw [hn (g⁻¹ • ω)]
-    _ = ω := by simp [smul_smul]
-
-private theorem le_pPrimeCore_two_of_normal_coprime
-    {G : Type*} [Group G] {K : Subgroup G}
-    (hK_normal : K.Normal) (hK_coprime : Nat.Coprime 2 (Nat.card K)) :
-    K ≤ (pPrimeCore 2 G) := by
-  exact le_sSup ⟨hK_normal, hK_coprime⟩
 
 private theorem pointStabilizerCore_le_pPrimeCore_two
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
@@ -64,77 +46,8 @@ private theorem pointStabilizerCore_le_pPrimeCore_two
     hA1.D_odd.of_dvd_nat (Subgroup.card_dvd_of_le hKleD)
   have hK_coprime : Nat.Coprime 2 (Nat.card K) :=
     (Nat.prime_two.coprime_iff_not_dvd).2 hK_odd.not_two_dvd_nat
-  exact le_pPrimeCore_two_of_normal_coprime
-    (K := K) pointStabilizerCore_normal hK_coprime
-
-private theorem isMulCommutative_of_forall_sq_one
-    {A : Type*} [Group A] (hA : ∀ x : A, x ^ 2 = 1) :
-    IsMulCommutative A := by
-  refine IsMulCommutative.mk <| Std.Commutative.mk ?_
-  intro a b
-  have hinv : ∀ x : A, x⁻¹ = x := by
-    intro x
-    have hx : x * x = 1 := by
-      simpa [pow_two] using hA x
-    calc
-      x⁻¹ = x⁻¹ * 1 := by simp
-      _ = x⁻¹ * (x * x) := by rw [hx]
-      _ = x := by simp
-  calc
-    a * b = (a * b)⁻¹ := (hinv (a * b)).symm
-    _ = b⁻¹ * a⁻¹ := by simp
-    _ = b * a := by rw [hinv a, hinv b]
-
-private theorem noncyclic_of_card_four_and_sq_one
-    {A : Type*} [Group A] [Finite A]
-    (hcard : Nat.card A = 4) (hsq : ∀ x : A, x ^ 2 = 1) :
-    ¬ IsCyclic A := by
-  intro hcyc
-  rcases (isCyclic_iff_exists_orderOf_eq_natCard (α := A)).mp hcyc with ⟨a, ha⟩
-  have horder_dvd : orderOf a ∣ 2 :=
-    orderOf_dvd_iff_pow_eq_one.mpr (hsq a)
-  rw [hcard] at ha
-  rw [ha] at horder_dvd
-  norm_num at horder_dvd
-
-private theorem exists_rank_two_subgroup_le_Q
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    (H D Q : Subgroup G) (t : G)
-    (hA1 : HypothesisA1 G Ω H D Q t)
-    (h2rank : TwoRankAtLeastTwo G) :
-    ∃ A : Subgroup G, A ≤ Q ∧ Nat.card A = 4 ∧ ∀ x : A, x ^ 2 = 1 := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨E₀, hE₀card, hE₀sq⟩ := TwoRankAtLeastTwo.exists_subgroup h2rank
-  have hE₀p : IsPGroup 2 E₀ := by
-    refine IsPGroup.of_card (p := 2) (G := E₀) (n := 2) ?_
-    norm_num [hE₀card]
-  obtain ⟨T, hE₀T⟩ := IsPGroup.exists_le_sylow (G := G) (p := 2) hE₀p
-  obtain ⟨S, hSQ⟩ := proposition_1_c H D Q t hA1
-  obtain ⟨g, hgTS⟩ := MulAction.exists_smul_eq G T S
-  let A : Subgroup G := E₀.map (MulAut.conj g).toMonoidHom
-  have hA_le_S : A ≤ (S : Subgroup G) := by
-    intro x hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, hyE, rfl⟩
-    have hyT : y ∈ (T : Subgroup G) := hE₀T hyE
-    rw [← hgTS, Sylow.coe_subgroup_smul]
-    exact Subgroup.smul_mem_pointwise_smul y (MulAut.conj g) (T : Subgroup G) hyT
-  have hAcard : Nat.card A = 4 := by
-    have hcard_map :
-        Nat.card A = Nat.card E₀ := by
-      exact Subgroup.card_map_of_injective
-        (K := E₀) (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective
-    rw [hcard_map, hE₀card]
-  have hAsq : ∀ x : A, x ^ 2 = 1 := by
-    intro x
-    apply Subtype.ext
-    change (x : G) ^ 2 = 1
-    rcases Subgroup.mem_map.mp x.property with ⟨y, hyE, hyx⟩
-    have hy2 : y ^ 2 = (1 : G) := by
-      exact congrArg Subtype.val (hE₀sq ⟨y, hyE⟩)
-    rw [← hyx]
-    simpa [pow_two] using congrArg (fun z : G => (MulAut.conj g) z) hy2
-  exact ⟨A, hA_le_S.trans hSQ, hAcard, hAsq⟩
+  exact ComponentClassification.CatFactsSmall.A10.le_pPrimeCore_of_coprime
+    (N := K) pointStabilizerCore_normal hK_coprime
 
 private theorem pPrimeCore_two_le_pointStabilizerCore_of_le_stabilizer
     {G Ω : Type*} [Group G] [MulAction G Ω]
@@ -226,7 +139,7 @@ private theorem pPrimeCore_two_le_pointStabilizerCore
   have hgen :
       (⨆ (a : A) (_ : a ≠ 1), fixedPointSubgroup (↥(Subgroup.zpowers a)) O) =
         ⊤ := by
-    exact proposition_1_16_a (G := O) (A := A) 2 hOcop hncyc
+    exact iSup_fixedPointSubgroup_zpowers_eq_top_of_noncyclic_abelian_pGroup_action (G := O) (A := A) 2 hOcop hncyc
   have hsup_le :
       (⨆ (a : A) (_ : a ≠ 1), fixedPointSubgroup (↥(Subgroup.zpowers a)) O) ≤
         H.comap O.subtype := by

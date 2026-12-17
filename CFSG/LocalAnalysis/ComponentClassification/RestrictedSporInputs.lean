@@ -50,3 +50,18 @@ open CFSG.Sporadic.Schreier (fixSub)
     ∀ B : Subgroup (centralizer ({t} : Set G)), ¬ IsComponent B
 
 end CFSG.ComponentClassification.RestrictedStd.Spor
+
+end
+
+namespace CFSG.SeitzReduction.SporadicRefine
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
+open CFSG.Sporadic.Schreier (fixSub)
+
+public theorem fixedSubgroup_eq_fixSub {S : Type*} [Group S] (σ : MulAut S) :
+    fixedSubgroup σ = fixSub σ := by
+  ext x
+  exact Iff.rfl
+
+end CFSG.SeitzReduction.SporadicRefine

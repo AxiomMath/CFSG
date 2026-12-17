@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsL2PlaneCore
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDescent
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.FixedFieldCard
 public import CFSG.RankThree.PartTwo.KFacts.KS10L27
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -70,7 +71,7 @@ theorem exists_psl_lift {g : PGL2 F} (hg3 : g ^ 3 = 1) (hg1 : g ≠ 1) :
   have hodd : Odd (orderOf g) := by
     have hd : orderOf g ∣ 3 := orderOf_dvd_of_pow_eq_one hg3
     rcases (Nat.dvd_prime Nat.prime_three).1 hd with h | h <;> rw [h] <;> decide
-  obtain ⟨g', hg'⟩ := mem_psl2Range_of_odd g hodd
+  obtain ⟨g', hg'⟩ := GH74.Generic.BProg.B2.GenLocL2Small.mem_psl2Range_of_odd g hodd
   refine ⟨g', hg', ?_, ?_⟩
   · rintro rfl
     exact hg1 (by rw [← hg', map_one])
@@ -279,11 +280,6 @@ theorem arith_even_contra {m e : ℕ} (hmodd : m % 2 = 1)
     exact Dvd.intro_left (t ^ 3 * (t ^ 3 - 1)) (by rw [mul_assoc])
   exact h3.trans this
 
-theorem two_pow_odd_mod_three {n : ℕ} (hn : n % 2 = 1) : 2 ^ n % 3 = 2 := by
-  obtain ⟨j, hj⟩ : ∃ j, n = 2 * j + 1 := ⟨n / 2, by omega⟩
-  rw [hj, pow_succ, pow_mul]
-  norm_num [Nat.mul_mod, Nat.pow_mod]
-
 theorem card_psl2_of_charTwo {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
     (hK : Nat.card K = 2 ^ n) :
     Nat.card (PSL2 K) = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
@@ -300,7 +296,7 @@ theorem top_of_dickson_even {n m : ℕ} (hF : Nat.card F = 2 ^ n)
     (by rw [← Nat.card_eq_fintype_card, hF])
   have hnodd : n % 2 = 1 := by omega
   have hS : Nat.card (PSL2 F) = 2 ^ n * ((2 ^ n) ^ 2 - 1) := card_psl2_of_charTwo hF
-  have hq3 : 2 ^ n % 3 = 2 := two_pow_odd_mod_three hnodd
+  have hq3 : 2 ^ n % 3 = 2 := two_pow_mod_three_of_odd_chev2 hnodd
   have h2n : 2 ∣ 2 ^ n := dvd_pow_self 2 (by omega)
   have h8 : 8 ∣ 2 ^ m := by
     calc 8 = 2 ^ 3 := by norm_num
@@ -448,7 +444,7 @@ theorem bound_even {n : ℕ} (hn : 3 ≤ n) (hF : Nat.card F = 2 ^ n) :
     have hodd : Odd (orderOf g) := by
       have hd : orderOf g ∣ 3 := orderOf_dvd_of_pow_eq_one hg3
       rcases (Nat.dvd_prime Nat.prime_three).1 hd with h | h <;> rw [h] <;> decide
-    exact mem_psl2Range_of_odd g hodd
+    exact GH74.Generic.BProg.B2.GenLocL2Small.mem_psl2Range_of_odd g hodd
   let E : Subgroup (PSL2 F) := A₀.comap f
   have hEmap : E.map f = A₀ := Subgroup.map_comap_eq_self hle
   have hEcard : Nat.card E = Nat.card A₀ := by

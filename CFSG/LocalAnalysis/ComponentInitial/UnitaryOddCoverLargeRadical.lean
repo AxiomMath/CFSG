@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryOddCoverRadical
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryEvenCoverLargePairing
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Data.Matrix.Basis
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public noncomputable section
 
@@ -93,7 +99,7 @@ theorem mul_comm_commutatorElement_of_mem_preV_even {z m m' : E} (hz : z ∈ pre
     rw [conjugate_commutatorElement,
       show z * m * z⁻¹ = ⁅z, m⁆ * m by rw [commutatorElement_def]; group,
       show z * m' * z⁻¹ = ⁅z, m'⁆ * m' by rw [commutatorElement_def]; group,
-      commutatorElement_central_mul (commutatorElement_mem_center hC hz hm)
+      ggCommutatorElement_center_mul (commutatorElement_mem_center hC hz hm)
         (commutatorElement_mem_center hC hz hm')]
   calc z * ⁅m, m'⁆ = z * ⁅m, m'⁆ * z⁻¹ * z := by group
     _ = ⁅m, m'⁆ * z := by rw [h1]
@@ -127,7 +133,7 @@ omit [CharP K 2] in
 include hC in
 theorem commutatorElement_mul_preV_even {t t' m : E} (ht : t ∈ preV θ) (ht' : t' ∈ preV θ)
     (hm : m ∈ preN θ) : ⁅t * t', m⁆ = ⁅t, m⁆ * ⁅t', m⁆ := by
-  rw [commutatorElement_mul_left', conj_central (commutatorElement_mem_center hC ht' hm)]
+  rw [commutatorElement_mul_left_eq_conj_mul, conj_central (commutatorElement_mem_center hC ht' hm)]
   exact Subgroup.mem_center_iff.mp (commutatorElement_mem_center hC ht hm) _
 
 omit [CharP K 2] in
@@ -163,7 +169,7 @@ theorem commutatorElement_eq_one_of_weight_N_even {L : Type*} [Field L] {t : E}
     (hgψ : ∀ s m, IsN θ (ψ s) m → IsN θ (ψ (ζ * s)) (g * m * g⁻¹)) {s : L} {m : E}
     (hm : IsN θ (ψ s) m) : ⁅t, m⁆ = 1 := by
   choose ℓ hℓ using fun s => exists_isN hθ (ψ s)
-  have hF := SymplecticCoverFour.eq_one_of_add_of_mul_invariant (ψ := fun s => ⁅t, ℓ s⁆)
+  have hF := eq_one_of_map_add_of_map_mul (c := fun s => ⁅t, ℓ s⁆)
     (fun s s' => by
       rw [commutatorElement_eq_of_isN_even hθ hC ht (hℓ (s + s'))
         (((hℓ s).mul (hℓ s')).congr (hψ s s').symm),
@@ -185,7 +191,7 @@ theorem commutatorElement_eq_one_of_weight_V_even {L : Type*} [Field L] {m : E}
     (hgφ : ∀ s t, IsV θ (φ s) t → IsV θ (φ (ζ * s)) (g * t * g⁻¹)) {s : L} {t : E}
     (ht : IsV θ (φ s) t) : ⁅t, m⁆ = 1 := by
   choose ℓ hℓ using fun s => exists_isV hθ (hφV s)
-  have hG := SymplecticCoverFour.eq_one_of_add_of_mul_invariant (ψ := fun s => ⁅ℓ s, m⁆)
+  have hG := eq_one_of_map_add_of_map_mul (c := fun s => ⁅ℓ s, m⁆)
     (fun s s' => by
       rw [commutatorElement_eq_of_map_eq_left hC (IsV.map_eq_even (hℓ (s + s'))
         (((hℓ s).mul (hℓ s')).congr (hφ s s').symm)),
@@ -316,13 +322,13 @@ theorem commutatorElement_eq_one_single_of_ne (hf : 2 ≤ f) {i k : Fin r} (hik 
     (φ := fun v : h.fixedField => single i i (v : K))
     (fun v v' => by rw [Subfield.coe_add, single_add])
     (fun v => isRad_zero_iff_isHerm.mpr (UnitaryEvenCover.isHerm_single v.2)) (g := g)
-    (ζ := ⟨(σ : K) ^ 2, hσ2⟩) (fun h1 => UnitaryEvenCover.sq_ne_one_of_ne_one' hσ1
+    (ζ := ⟨(σ : K) ^ 2, hσ2⟩) (fun h1 => sq_ne_one_of_ne_one hσ1
       (congrArg Subtype.val h1)) ?_ ?_ (s := ⟨a, ha⟩) ht
   · refine hm.inv_mul_mem ((hm.conj_hTorusGL (dval_hTorusGL_of_fixed hdF) hg).congr ?_)
-    rw [UnitaryEvenCover.mulSingle_val, ite_eq_right hik.symm, one_mul]
+    rw [mulSingle_val, ite_eq_right hik.symm, one_mul]
   · intro v t' ht'
     refine (ht'.conj_hTorusGL d hg).congr ?_
-    rw [UnitaryEvenCover.torusF_congr_single d hdF, hd, UnitaryEvenCover.mulSingle_val,
+    rw [UnitaryEvenCover.torusF_congr_single d hdF, hd, mulSingle_val,
       ite_eq_left rfl, Subfield.coe_mul]
 
 include hθ hC in
@@ -360,7 +366,7 @@ theorem commutatorElement_eq_one_offH_of_isN (hf : 2 ≤ f) {i j : Fin r} (hij :
   have hdF := UnitaryEvenCover.mulSingle_fixed hσ n
   obtain ⟨g, hg⟩ := hθ (hypProj h r 1 (lHom h r (hTorusGL d)))
   have hζ : ((d i : Kˣ) : K) * (d j : K) = σ := by
-    rw [hd, UnitaryEvenCover.mulSingle_val, UnitaryEvenCover.mulSingle_val]
+    rw [hd, mulSingle_val, mulSingle_val]
     rcases hn with rfl | rfl
     · rw [ite_eq_left rfl, ite_eq_right (Ne.symm hij), mul_one]
     · rw [ite_eq_right hij, ite_eq_left rfl, one_mul]
@@ -370,7 +376,7 @@ theorem commutatorElement_eq_one_offH_of_isN (hf : 2 ≤ f) {i j : Fin r} (hij :
     (fun v => isRad_zero_iff_isHerm.mpr (UnitaryEvenCover.isHerm_offH i j v)) (g := g)
     (ζ := (σ : K)) hσ1 ?_ ?_ ht
   · refine hm.inv_mul_mem ((hm.conj_hTorusGL (dval_hTorusGL_of_fixed hdF) hg).congr ?_)
-    rw [UnitaryEvenCover.mulSingle_val, ite_eq_right hnk.symm, one_mul]
+    rw [mulSingle_val, ite_eq_right hnk.symm, one_mul]
   · intro v t' ht'
     refine (ht'.conj_hTorusGL d hg).congr ?_
     rw [UnitaryEvenCover.torusF_congr_offH d hdF, hζ]

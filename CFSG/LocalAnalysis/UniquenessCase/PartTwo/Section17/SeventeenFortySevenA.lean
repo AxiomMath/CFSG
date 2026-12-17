@@ -44,7 +44,7 @@ theorem s17_47_L_eq_X {D : Data G} {V₀ V L X : Subgroup G} {p n l : ℕ}
     have hpos : 0 < (conjSetOf D.M L).ncard :=
       (Set.ncard_pos (Set.toFinite _)).2 ⟨L, ⟨1, D.M.one_mem, by ext y; simp⟩⟩
     have hne1 : (conjSetOf D.M L).ncard ≠ 1 := fun h1 =>
-      hLX (ctx.X_eq.trans (uc22s217_conjClosure_eq_of_ncard_eq_one h1)).symm
+      hLX (ctx.X_eq.trans (UC22.conjClosure_eq_self_of_ncard_eq_one h1)).symm
     omega
   have h43' : 2 < 2 ^ n := h43 L X p n l C Dc Gamma ctx
   have hn2 : 2 ≤ n := by
@@ -129,7 +129,7 @@ theorem s17_47_L_eq_X {D : Data G} {V₀ V L X : Subgroup G} {p n l : ℕ}
     have hmem : ∀ θ ∈ Gamma, CFSG.Quasithin.conjSubgroup L θ ∈ conjSetOf D.M L :=
       fun θ hθ => ⟨θ⁻¹, D.M.inv_mem (ctx.reps.1 hθ).1, rfl⟩
     have hcomp : ∀ θ ∈ Gamma, CFSG.IsComponent (barImage X (CFSG.Quasithin.conjSubgroup L θ)) :=
-      fun θ hθ => s13_barImage_isComponent (mem_calC_of_mem_conjSetOf ctx (hmem θ hθ))
+      fun θ hθ => UC22.uc22p22l_barImage_isComponent (mem_calC_of_mem_conjSetOf ctx (hmem θ hθ))
     have hle : ∀ θ ∈ Gamma, CFSG.Quasithin.conjSubgroup L θ ≤ X := by
       intro θ hθ
       rw [ctx.X_eq]
@@ -212,7 +212,7 @@ theorem s17_47_isSL3Four_of_q4 {D : Data G} {V₀ V L X : Subgroup G} {p n l : �
   have hZne : Subgroup.center (Bar2 L) ≠ ⊥ := by
     intro hbot
     have hL3 : IsL3 (Bar2 L) 2 :=
-      LieModel.of_mulEquiv (uc22p21k_quotCenter_equiv hbot).some hmodelK
+      LieModel.of_mulEquiv (nonempty_quotCenter_mulEquiv hbot).some hmodelK
     refine ctx.counter (Concl17_42.of_p1 (Or.inr (Or.inr ?_)))
     rwa [← hLX]
   refine ⟨isSL3_of_isL3_barInf hL h, ?_⟩

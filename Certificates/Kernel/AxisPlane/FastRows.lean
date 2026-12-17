@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.CFSGNative.MonsterAxis.Cover
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -377,13 +378,6 @@ theorem popcN_add_shift : ∀ (n m x : Nat), popcN (n + m) x = popcN n x + popcN
 theorem popcN_zero : ∀ n, popcN n 0 = 0
   | 0 => rfl
   | n + 1 => by simp [popcN, popcN_zero n]
-
-theorem xor_mod_two (a b : Nat) : (a ^^^ b) % 2 = (a % 2 + b % 2) % 2 := by
-  have h := Nat.testBit_xor a b 0
-  simp only [Nat.testBit_zero] at h
-  rcases Nat.mod_two_eq_zero_or_one a with ha | ha <;>
-    rcases Nat.mod_two_eq_zero_or_one b with hb | hb <;>
-    rcases Nat.mod_two_eq_zero_or_one (a ^^^ b) with hx | hx <;> simp_all
 
 theorem popcN_xor : ∀ (n a b : Nat), popcN n (a ^^^ b) % 2 = (popcN n a + popcN n b) % 2
   | 0, _, _ => rfl

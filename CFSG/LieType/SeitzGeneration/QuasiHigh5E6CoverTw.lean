@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.QuasiHigh5E6Cover
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwContTwo
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6InF4ZUni
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Stroth.HeisD4.HoldsTw
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -76,7 +77,7 @@ theorem twE6ThreeUniNative_two
     Subgroup.closure {x | ∃ y ∈ E₀, y ≠ 1 ∧ Commute x y ∧
       ∃ n : ℕ, x ^ (ringChar K ^ n) = 1} = ⊤ := by
   have hq2 : 2 ≤ q := by omega
-  obtain ⟨k, hkF, hkfin, hkalg, hkq, hkchar, hfix⟩ := exists_fixed_subfield q K σ hK hσ hq2
+  obtain ⟨k, hkF, hkfin, hkalg, hkq, hkchar, hfix⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.exists_fixed_subfield_of_sq q K σ hK hσ hq2
   have hσk : ∀ c : K, σ c = c ^ Nat.card k := fun c => by rw [hkq]; exact hσ c
   have hK' : Nat.card K = (Nat.card k) ^ 2 := by rw [hkq]; exact hK
   have hq' : Nat.card k % 3 = 2 := by rw [hkq]; exact hq
@@ -105,7 +106,7 @@ theorem twE6ThreeUniNative_two
   have hn3 : ¬ NormalizesRIn (ringChar k) E₃ := by
     rw [hkchar]
     exact not_normalizesRIn_of_map hn g₀ ι E₃ hι hE₃
-  obtain ⟨D₁⟩ := exists_langLevi TwClass.f4Six.tag k TwClass.f4Six.w (TwClass.w_theta TwClass.f4Six)
+  obtain ⟨D₁⟩ := exists_langLevi TwClass.f4Six.tag k TwClass.f4Six.w (CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.CoordsAux.w_smul_highRoot TwClass.f4Six)
   have hnd : ¬ 3 ∣ Nat.card k := by omega
   obtain ⟨ω, hω⟩ := exists_cube_root_langLevi k hnd D₁
   obtain ⟨z, hzbc, hz1, -, -⟩ := f4TwistedFrame_of k hq' h3 D₁ ω hω
@@ -157,7 +158,7 @@ theorem uniSeitzPlanes_twE6_inner_three_two :
     rw [← TauCeti.PrimePower.card_def]
     exact hq3
   have h := uniPlaneGen_of_native_uniClosure (p := 3) (r := ringChar K) e
-    (conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot
+    (conj_injective_of_mulEquiv e (Chevalley.mulAut_conj_injective_of_center_eq_bot
       (CFSG.LieType.Chevalley.center_graphFixedRootGroup_eq_bot σ.surjective)))
     (fun E₀ h1 h2 h3 => twE6ThreeUniNative_two (q.p ^ q.exponent) K σ hK hσ hqmod hq3'
       E₀ h1 h2

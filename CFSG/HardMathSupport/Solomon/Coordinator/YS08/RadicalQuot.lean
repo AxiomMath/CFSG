@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltExc
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -28,7 +29,7 @@ theorem pCoreOf_normalizer_map_center (Γ : Subgroup (MulAut K')) {Q : Subgroup 
   have hQbR : Qb ≤ Rb := le_pCoreOf_of_le_normalizer q Subgroup.le_normalizer le_rfl hQbp
   refine le_antisymm ?_ hQbR
   let ĝ : MulAut K' → MulAut (K' ⧸ Z) := fun g =>
-    QuotientGroup.congr Z Z g (map_center_mulEquiv g)
+    QuotientGroup.congr Z Z g (center_map_mulEquiv g)
   have hĝπ : ∀ g x, ĝ g (π x) = π (g x) := fun g x => rfl
   have hĝQ : ∀ g ∈ Γ, Qb.map (ĝ g).toMonoidHom = Qb := by
     intro g hg

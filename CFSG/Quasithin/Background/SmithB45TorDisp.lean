@@ -578,7 +578,7 @@ theorem index_fixV_zpowers [Finite V] (x : MulAut V) :
         exact mul_mul_mul_comm _ _ _ _ }
   have hker : δ.ker = fixV (Subgroup.zpowers x) := by
     ext v
-    rw [MonoidHom.mem_ker, CFSG.QuasithinUnique.Setup.X5.mem_fixV_zpowers]
+    rw [MonoidHom.mem_ker, mem_fixV_zpowers_iff_apply]
     change x v * v⁻¹ = 1 ↔ x v = v
     exact mul_inv_eq_one
   have hrange : Nat.card δ.range = Nat.card (LinearMap.range (sub1 (linRep x))) := by
@@ -609,13 +609,13 @@ theorem index_fixV_sq_le_card [Finite V] (hV : ∀ v : V, v * v = 1) {x : MulAut
         exact mul_mul_mul_comm _ _ _ _ }
   have hker : δ.ker = fixV (Subgroup.zpowers x) := by
     ext v
-    rw [MonoidHom.mem_ker, CFSG.QuasithinUnique.Setup.X5.mem_fixV_zpowers]
+    rw [MonoidHom.mem_ker, mem_fixV_zpowers_iff_apply]
     change x v * v⁻¹ = 1 ↔ x v = v
     exact mul_inv_eq_one
   have hxx : ∀ v, x (x v) = v := fun v => by rw [← MulAut.mul_apply, hx, MulAut.one_apply]
   have hle : δ.range ≤ fixV (Subgroup.zpowers x) := by
     rintro _ ⟨v, rfl⟩
-    rw [CFSG.QuasithinUnique.Setup.X5.mem_fixV_zpowers]
+    rw [mem_fixV_zpowers_iff_apply]
     change x (x v * v⁻¹) = x v * v⁻¹
     have hinv : ∀ w : V, w⁻¹ = w := fun w => inv_eq_of_mul_eq_one_right (hV w)
     rw [map_mul, map_inv, hxx, hinv (x v), hinv v, mul_comm]

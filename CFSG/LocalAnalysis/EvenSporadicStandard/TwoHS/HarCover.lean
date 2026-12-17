@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HarModel
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HSData
+import Certificates.Kernel.TwoHS.HarGlue
 
 public section
 
@@ -42,10 +43,8 @@ section Reps
 
 variable {E : Type} [Group E] (M : CoverMaps E)
 
-theorem harLiftOK_true : harLiftOK = true := Certificates.certificate26130.2.2
-
 theorem harYs_perm : ∀ g ∈ harYs, permOK 11200 g = true := by
-  have h := harModelOK_true
+  have h := KD.TwoHS.harModelOK_true
   simp only [harModelOK, Bool.and_eq_true, List.all_eq_true, List.mem_finRange, forall_const] at h
   obtain ⟨⟨hperm, -⟩, -⟩ := h
   intro g hg
@@ -53,7 +52,7 @@ theorem harYs_perm : ∀ g ∈ harYs, permOK 11200 g = true := by
   exact (hperm i).1
 
 theorem harXs_perm : ∀ g ∈ harXs, permOK 3850 g = true := by
-  have h := harPOK_true
+  have h := KD.TwoHS.harPOK_true
   simp only [harPOK, Bool.and_eq_true, List.all_eq_true, List.mem_finRange, forall_const] at h
   obtain ⟨⟨⟨⟨⟨-, hB⟩, -⟩, -⟩, -⟩, -⟩ := h
   intro g hg
@@ -61,19 +60,19 @@ theorem harXs_perm : ∀ g ∈ harXs, permOK 3850 g = true := by
   exact (hB i).1
 
 theorem harU_perm : ∀ g ∈ harU, permOK 11200 g = true := by
-  have h := harLiftOK_true
+  have h := KD.TwoHS.harLiftOK_true
   simp only [harLiftOK, Bool.and_eq_true, List.all_eq_true] at h
   exact h.1.1.1.1.1.1
 
 theorem harUX_perm : ∀ g ∈ harUX, permOK 3850 g = true := by
-  have h := harLiftOK_true
+  have h := KD.TwoHS.harLiftOK_true
   simp only [harLiftOK, Bool.and_eq_true, List.all_eq_true] at h
   exact h.1.1.1.1.1.2
 
 theorem tp_harY (i : Fin 6) : tp 11200 (harY i) = harYPerm i := rfl
 
 theorem tp_harX (i : Fin 6) : tp 3850 (harX i) = harXPerm i :=
-  rep_unique (rep_tp (harXs_perm _ (List.mem_map.2 ⟨i, List.mem_finRange i, rfl⟩)))
+  TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp (harXs_perm _ (List.mem_map.2 ⟨i, List.mem_finRange i, rfl⟩)))
     (rep_harX i).1
 
 theorem CoverMaps.rho_gE : M.gE.map M.ρ = harYs.map (tp 11200) := by
@@ -83,8 +82,6 @@ theorem CoverMaps.pi_gE : M.gE.map (hsP.subtype.comp M.π) = harXs.map (tp 3850)
   simp [CoverMaps.gE, harXs, List.map_map, Function.comp_def, M.π_g, tp_harX]
 
 theorem harUW_letters : ∀ w ∈ harUW, ∀ l ∈ w, 1 ≤ l ∧ l ≤ 6 := by decide
-
-theorem harU_length : harU.length = 3 := rfl
 
 theorem harYs_length : harYs.length = 6 := rfl
 
@@ -103,7 +100,7 @@ theorem CoverMaps.uE_rho : M.uE.map M.ρ = harU.map (tp 11200) := by
   have hperm : permOK 11200 (wordTbl 11200 harYs w) = true :=
     harU_perm _ (List.mem_map.2 ⟨w, hw, rfl⟩)
   rw [map_wordVal, M.rho_gE]
-  exact (rep_unique (rep_tp hperm) hr).symm
+  exact (TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp hperm) hr).symm
 
 set_option maxRecDepth 100000 in
 theorem CoverMaps.uE_pi : M.uE.map (hsP.subtype.comp M.π) = harUX.map (tp 3850) := by
@@ -118,12 +115,12 @@ theorem CoverMaps.uE_pi : M.uE.map (hsP.subtype.comp M.π) = harUX.map (tp 3850)
   have hperm : permOK 3850 (wordTbl 3850 harXs w) = true :=
     harUX_perm _ (List.mem_map.2 ⟨w, hw, rfl⟩)
   rw [map_wordVal, M.pi_gE]
-  exact (rep_unique (rep_tp hperm) hr).symm
+  exact (TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp hperm) hr).symm
 
 theorem CoverMaps.rep_tU (w : List ℕ) (hw : ∀ l ∈ w, 1 ≤ l ∧ l ≤ 3) :
     Rep 11200 (tU w) (M.ρ (wordVal M.uE w)) := by
   have hr := rep_wordTbl'' (n := 11200) (by norm_num) harU_perm w (by
-    rw [harU_length]
+    rw [KD.TwoHS.syU_len]
     exact hw)
   rw [map_wordVal, M.uE_rho]
   exact hr
@@ -156,10 +153,10 @@ theorem CoverMaps.rep_y2E : Rep 11200 (tU [1, 2, 1, 2, 3]) (M.ρ M.y2E) :=
 
 theorem CoverMaps.rho_tE_ne : M.ρ M.tE ≠ 1 := by
   intro h
-  have hl := harLiftOK_true
+  have hl := KD.TwoHS.harLiftOK_true
   simp only [harLiftOK, Bool.and_eq_true, Bool.not_eq_true'] at hl
   have hne := hl.1.1.1.1.2
-  have := (tblEq_iff_eq M.rep_tE (Rep.idT (n := 11200) (by norm_num))).2 (by rw [h])
+  have := (KS.Tbl.tblEq_iff_eq M.rep_tE (Rep.idT (n := 11200) (by norm_num))).2 (by rw [h])
   rw [this] at hne
   exact absurd hne (by decide)
 
@@ -168,7 +165,7 @@ theorem CoverMaps.rep_piTE : Rep 3850 (tUX [1, 2, 1, 2, 3, 1, 2, 1, 2, 3])
   M.rep_tUX _ (by decide)
 
 theorem CoverMaps.pi_tE : M.π M.tE = 1 := by
-  have hl := harLiftOK_true
+  have hl := KD.TwoHS.harLiftOK_true
   simp only [harLiftOK, Bool.and_eq_true] at hl
   have h1 := hl.2
   have := (tblEq_idT_iff (n := 3850) (by norm_num) M.rep_piTE).1 h1
@@ -236,8 +233,6 @@ theorem card_eq_of_double_cover {E : Type} [Group E] (hZ : Nat.card (center E) =
   rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.HS.card_HS, hZ] at h1
   omega
 
-theorem isSimpleGroup_hsP : IsSimpleGroup ↥hsP := instIsSimpleGroupHsP
-
 theorem exists_coverMaps {E : Type} [Group E] [Finite E] (hperf : Group.IsPerfect E)
     (hZ : Nat.card (center E) = 2) (hq : IsSporadic (E ⧸ center E) .HS) :
     Nonempty (CoverMaps E) := by
@@ -284,7 +279,7 @@ theorem exists_coverModel {E : Type} [Group E] [Finite E] (hperf : Group.IsPerfe
     (hZ : Nat.card (center E) = 2) (hq : IsSporadic (E ⧸ center E) .HS) :
     Nonempty (CoverModel E) := by
   obtain ⟨M⟩ := exists_coverMaps hperf hZ hq
-  have := isSimpleGroup_hsP
+  have := CFSG.EvenSporadicStandard.TwoHS.instIsSimpleGroupHsP
   exact ⟨⟨M, M.rho_injective hperf hZ⟩⟩
 
 end Existence

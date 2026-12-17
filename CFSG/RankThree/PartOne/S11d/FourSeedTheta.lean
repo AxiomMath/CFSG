@@ -5,6 +5,8 @@ public import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.Section2.CoprimeTools
 public import CFSG.RankThree.PartOne.S11d.ThetaCalc
 public import CFSG.RankThree.GroupTheory.SteinbergBMCoprimeGeneration
 public import CFSG.RankThree.GroupTheory.SteinbergBMFrattiniNormalizerTwoCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,18 +16,6 @@ open Subgroup CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.GroupT
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem not_dvd_card_of_isPGroup_two [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {V : Subgroup G} (hV : IsPGroup 2 V) : ¬ p ∣ Nat.card V := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hV
-  rw [hk]
-  intro h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h))
-
-theorem mem_normalizer_inf' {X Y : Subgroup G} {g : G} (hX : g ∈ normalizer (X : Set G))
-    (hY : g ∈ normalizer (Y : Set G)) : g ∈ normalizer ((X ⊓ Y : Subgroup G) : Set G) :=
-  Subgroup.inf_normalizer_le_normalizer_inf ⟨hX, hY⟩
 
 theorem exists_two_core_commutator_ne_bot_of_normalizes [Finite G]
     (hG : IsCharacteristicPType G 2) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {B R K : Subgroup G}
@@ -41,11 +31,11 @@ theorem exists_two_core_commutator_ne_bot_of_normalizes [Finite G]
   set T₂ := inSubgroup (pCore 2) J with hT₂
   have hT₂2 : IsPGroup 2 T₂ := (CFSG.pCore_isPGroup (p := 2) (G := J)).map J.subtype
   have hJT₂ : J ≤ normalizer (T₂ : Set G) :=
-    SteinbergBM.le_normalizer_inSubgroup_pCore 2 J
+    LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 J
   by_contra hcon
   push Not at hcon
   have hT₂K : T₂ ≤ Subgroup.centralizer (K : Set G) :=
-    SteinbergBM.le_of_forall_inf_centralizer_le hB hBcard (not_dvd_card_of_isPGroup_two hp hp2 hT₂2)
+    SteinbergBM.le_of_forall_inf_centralizer_le hB hBcard (out1517_of_bar_aux_not_dvd_card hp hp2 hT₂2)
       (hBR.trans hJT₂) fun a ha ha1 =>
         Subgroup.commutator_eq_bot_iff_le_centralizer.mp (hcon a ha ha1)
   have hKT₂c : K ≤ Subgroup.centralizer (T₂ : Set G) := Subgroup.le_centralizer_iff.mp hT₂K
@@ -72,7 +62,7 @@ theorem exists_stable_two_subgroup [Finite G] (hG : IsCharacteristicPType G 2) {
   set J := normalizer (R : Set G) with hJ
   set T₂ := inSubgroup (pCore 2) J with hT₂
   have hT₂2 : IsPGroup 2 T₂ := (CFSG.pCore_isPGroup (p := 2) (G := J)).map J.subtype
-  have hJT₂ : J ≤ normalizer (T₂ : Set G) := SteinbergBM.le_normalizer_inSubgroup_pCore 2 J
+  have hJT₂ : J ≤ normalizer (T₂ : Set G) := LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 J
   set Y := T₂ ⊓ centralizer ({b} : Set G) with hY
   have hbA : b ∈ A := hBA hbB
   have hEb : E ≤ centralizer ({b} : Set G) := fun e he =>
@@ -80,9 +70,9 @@ theorem exists_stable_two_subgroup [Finite G] (hG : IsCharacteristicPType G 2) {
   have hAb : A ≤ centralizer ({b} : Set G) := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hAcomm x hx b hbA)
   have hEY : E ≤ normalizer (Y : Set G) := fun e he =>
-    mem_normalizer_inf' (hJT₂ (hER he)) (Subgroup.le_normalizer (hEb he))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hJT₂ (hER he)) (Subgroup.le_normalizer (hEb he))
   have hAY : A ≤ normalizer (Y : Set G) := fun x hx =>
-    mem_normalizer_inf' (hJT₂ (hAR hx)) (Subgroup.le_normalizer (hAb hx))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hJT₂ (hAR hx)) (Subgroup.le_normalizer (hAb hx))
   obtain ⟨S, hSY, hS1, hES, hAS, hSE⟩ := exists_stable_commutator hE hAE Y hEY hAY hne
   exact ⟨S, hSY.trans inf_le_right, (hT₂2.to_le (hSY.trans inf_le_left)), hS1, hES, hAS, hSE⟩
 
@@ -196,13 +186,6 @@ theorem commutator_centralized_of_le_theta [Finite G] {p : ℕ} {A : Subgroup G}
   exact vanishing_centralizes_invariant_two_subgroups hp (sectionTenSetup_vanishing h)
     h.2.2.2.2.2.2.1 h.2.2.2.2.2.2.2.1 hbA hb1 hUC hU2 hUA
 
-open CFSG in
-theorem commutator_double_eq_self_of_coprime_solvable [Finite G] (P K : Subgroup G)
-    (hPK : P ≤ Subgroup.normalizer (K : Set G))
-    (hcop : Nat.Coprime (Nat.card P) (Nat.card (↥K))) (hsolv : Group.IsSolvable K) :
-    ⁅⁅K, P⁆, P⁆ = ⁅K, P⁆ :=
-  GL83.commutator_double_eq_self P K hPK hcop hsolv
-
 theorem commutator_zpowers_self [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {c : G}
     (hcp : orderOf c = p) {S : Subgroup G} (hS2 : IsPGroup 2 S)
     (hcS : c ∈ normalizer (S : Set G)) :
@@ -210,9 +193,9 @@ theorem commutator_zpowers_self [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcop : Nat.Coprime (Nat.card (Subgroup.zpowers c)) (Nat.card S) := by
     rw [Nat.card_zpowers, hcp]
-    exact (Nat.Prime.coprime_iff_not_dvd hp).mpr (not_dvd_card_of_isPGroup_two hp hp2 hS2)
+    exact (Nat.Prime.coprime_iff_not_dvd hp).mpr (out1517_of_bar_aux_not_dvd_card hp hp2 hS2)
   have : Group.IsNilpotent S := hS2.isNilpotent
-  exact commutator_double_eq_self_of_coprime_solvable
+  exact Quasithin.F53.Stellmacher.S35.K6b.comm_comm_eq_of_coprime
     (Subgroup.zpowers c) S (Subgroup.zpowers_le.mpr hcS) hcop inferInstance
 
 end CFSG.RankThree.PartOne.FourSeed

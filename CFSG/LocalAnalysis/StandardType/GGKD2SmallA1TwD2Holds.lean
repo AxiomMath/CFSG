@@ -18,6 +18,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 public import CFSG.RankThree.PartTwo.Sec4.StatementsComponents
 public import CFSG.RankThree.PartTwo.Sec8.Pairs
 public import CFSG.RankThree.PartTwo.Sec8.Statements
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -34,7 +36,7 @@ private theorem ltrke1_setupFalse_of_iso {R : Type} [Group R] [Finite R] {K : Ty
   obtain ⟨φ, hφI, hφeq⟩ := hφe
   obtain ⟨r, hr⟩ := hinn hφI
   have hconjinj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    CFSG.RankThree.PartTwo.Sec4.Item462AltProof.ChevTwoL2.conj_injective_of_center_eq_bot hZ
+    conj_inj_of_center_bot hZ
   have hφne : φ ≠ 1 := by
     intro h1
     apply he1
@@ -44,7 +46,7 @@ private theorem ltrke1_setupFalse_of_iso {R : Type} [Group R] [Finite R] {K : Ty
   have hφ3 : φ ^ 3 = 1 := by
     ext x
     obtain ⟨l, rfl⟩ := hψ x
-    rw [TypeA.induced_pow ψ hφeq 3 l, he3]
+    rw [induced_pow ψ hφeq 3 l, he3]
     rfl
   have hr3 : r ^ 3 = 1 := by
     apply hconjinj
@@ -82,7 +84,7 @@ private theorem ltrke1_setupFalse_linear {K : Type} [Field K] [Finite K] {m : �
     e₁.trans e₂.symm
   have hcop : (Nat.card Kˣ).Coprime 2 := by
     rw [Nat.card_units, hKcard]
-    exact Nat.coprime_two_right.mpr (ggOdd_two_pow_sub_one (by omega))
+    exact Nat.coprime_two_right.mpr (odd_two_pow_sub_one' (by omega))
   have hinn := matConjImage_gl_subset_inn (K := K) (d := 2) hcop
   have hZ : Subgroup.center (LargeEvenProj (LargeEvenSLGroup (Fin 2) K)) = ⊥ := by
     apply le_antisymm _ bot_le

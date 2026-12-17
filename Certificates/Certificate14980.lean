@@ -12,10 +12,8 @@ import CFSG.Sporadic.HNSchreier.Primitive
 import Certificates.Kernel.SporSch.HN.Pt2094
 import CFSG.Sporadic.HNSchreier.ChainCheckInputs
 import CFSG.Sporadic.HNSchreier.LevelInputs
-meta import CFSG.Sporadic.HNSchreier.OrbitCheck
 meta import Certificates.Data.CFSGNative.ONSchreier.Vectors
 import CFSG.Sporadic.HNSchreier.LocalCheckInputs
-meta import CFSG.Sporadic.HNSchreier.PrimCheck
 meta import CFSG.Sporadic.HNSchreier.LocalData
 meta import CFSG.Sporadic.HNSchreier.MaskCheck
 import CFSG.Sporadic.HNSchreier.OrbitCheckInputs

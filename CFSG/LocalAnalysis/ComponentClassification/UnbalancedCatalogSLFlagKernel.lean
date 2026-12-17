@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityCommon
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 public noncomputable section
 
@@ -13,12 +20,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 namespace EvenLinearSL
 
 variable {K : Type*} [Field K] {n : ℕ}
-
-theorem mul_sub_one_mulVec (M N : Matrix (Fin n) (Fin n) K) (x : Fin n → K) :
-    (M * N - 1) *ᵥ x = (M - 1) *ᵥ (N *ᵥ x) + (N - 1) *ᵥ x := by
-  rw [mulVec_mulVec, ← add_mulVec]
-  congr 1
-  noncomm_ring
 
 theorem mulVec_eq_add_sub_one (N : Matrix (Fin n) (Fin n) K) (x : Fin n → K) :
     N *ᵥ x = x + (N - 1) *ᵥ x := by
@@ -52,9 +53,9 @@ theorem isFlagKernelMatrix_mul {W L : Submodule K (Fin n → K)} (hWL : W ≤ L)
 theorem IsFlagKernelMatrix.cube {W L : Submodule K (Fin n → K)} {M : Matrix (Fin n) (Fin n) K}
     (hM : IsFlagKernelMatrix W L M) : (M - 1) * (M - 1) * (M - 1) = 0 := by
   obtain ⟨hu1, hu2, hu3⟩ := hM
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun x => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← mulVec_mulVec, ← mulVec_mulVec, zero_mulVec]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← mulVec_mulVec, ← mulVec_mulVec, zero_mulVec]
   exact hu1 _ (hu2 _ (hu3 x))
 
 theorem isFlagKernelMatrix_of_mul_eq_one {W L : Submodule K (Fin n → K)} (hWL : W ≤ L)
@@ -120,12 +121,6 @@ theorem isPGroup_flagKernel [CharP K 2] [NeZero n] : IsPGroup 2 (flagKernel W L 
   refine ⟨2, Subtype.ext ?_⟩
   rw [Subgroup.coe_pow, show (2 : ℕ) ^ 2 = 4 from rfl, flagKernel_pow_four u.2]
   rfl
-
-theorem eq_one_of_pow_four [CharP K 2] {x : K} (hx : x ^ 4 = 1) : x = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h := sub_pow_char_pow (R := K) (p := 2) (n := 2) x 1
-  rw [one_pow, show (2 : ℕ) ^ 2 = 4 from rfl, hx, sub_self] at h
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h)
 
 variable (W L hWL)
 
@@ -195,15 +190,11 @@ theorem semilin_zero : semilin A φ 0 = 0 := by
   simp only [semilin, Pi.zero_apply, map_zero]
   exact mulVec_zero _
 
-theorem inv_mul_self_val (A : GL (Fin n) K) :
-    ((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * (A : Matrix (Fin n) (Fin n) K) = 1 := by
-  rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
-
 theorem semilin_injective : Function.Injective (semilin A φ) := by
   intro v w h
   have h1 : (fun i => φ (v i)) = fun i => φ (w i) := by
     have := congrArg (((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ ·) h
-    simpa only [semilin, mulVec_mulVec, inv_mul_self_val, one_mulVec] using this
+    simpa only [semilin, mulVec_mulVec, unit_inv_mul, one_mulVec] using this
   funext i
   exact φ.injective (congrFun h1 i)
 
@@ -223,7 +214,7 @@ theorem conj_mulVec_semilin (M : Matrix (Fin n) (Fin n) K) (v : Fin n → K) :
     ((A : Matrix (Fin n) (Fin n) K) * M.map φ * ((A⁻¹ : GL (Fin n) K) :
       Matrix (Fin n) (Fin n) K)) *ᵥ semilin A φ v = semilin A φ (M *ᵥ v) := by
   rw [semilin_mulVec, semilin, mulVec_mulVec,
-    Matrix.mul_assoc ((A : Matrix (Fin n) (Fin n) K) * M.map φ), inv_mul_self_val,
+    Matrix.mul_assoc ((A : Matrix (Fin n) (Fin n) K) * M.map φ), unit_inv_mul,
     Matrix.mul_one]
 
 theorem conj_sub_one_mulVec_semilin (M : Matrix (Fin n) (Fin n) K) (v : Fin n → K) :
@@ -259,21 +250,6 @@ theorem isFlagKernelMatrix_conj [Finite K] {W L : Submodule K (Fin n → K)}
 
 end Semilin
 
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] {H : Subgroup G} [Finite H] {g : G}
-    (hg : ∀ h ∈ H, g * h * g⁻¹ ∈ H) : g ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro h
-  refine ⟨hg h, fun hgh => ?_⟩
-  let f : H → H := fun x => ⟨g * x * g⁻¹, hg x x.2⟩
-  have hf : Function.Injective f := fun x y hxy =>
-    Subtype.ext (by simpa [f] using congrArg Subtype.val hxy)
-  obtain ⟨x, hx⟩ := (Finite.injective_iff_surjective.mp hf) ⟨_, hgh⟩
-  have hxh : (x : G) = h := by
-    have h1 : g * (x : G) * g⁻¹ = g * h * g⁻¹ := congrArg Subtype.val hx
-    simpa using h1
-  rw [← hxh]
-  exact x.2
-
 theorem conj_mem_flagKernelInner_range [Finite K] {A : GL (Fin n) K} {φ : K ≃+* K}
     (hTW : ∀ w ∈ W, semilin A φ w ∈ W) (hTL : ∀ v ∈ L, semilin A φ v ∈ L)
     {x : MulAut (projectiveSL n K)} (hx : x ∈ (flagKernelInner W L hWL).range) :
@@ -295,14 +271,6 @@ theorem conj_mem_flagKernelInner_range [Finite K] {A : GL (Fin n) K} {φ : K ≃
   congr 2
   exact Units.ext rfl
 
-theorem vecMulVec_mulVec' (x a v : Fin n → K) : vecMulVec x a *ᵥ v = (a ⬝ᵥ v) • x := by
-  ext i
-  simp only [mulVec, dotProduct, vecMulVec, of_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_mul]
-  exact Finset.sum_congr rfl fun j _ => by ring
-
-theorem det_one_add_vecMulVec (x a : Fin n → K) : det (1 + vecMulVec x a) = 1 + a ⬝ᵥ x := by
-  rw [vecMulVec_eq Unit, det_one_add_replicateCol_mul_replicateRow]
-
 @[expose] def rankOne (x a : Fin n → K) (h : a ⬝ᵥ x = 0) : SpecialLinearGroup (Fin n) K :=
   ⟨1 + vecMulVec x a, by rw [det_one_add_vecMulVec, h, add_zero]⟩
 
@@ -310,7 +278,7 @@ theorem rankOne_mulVec (x a : Fin n → K) (h : a ⬝ᵥ x = 0) (v : Fin n → K
     ((rankOne x a h : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ v =
       v + (a ⬝ᵥ v) • x := by
   change (1 + vecMulVec x a) *ᵥ v = _
-  rw [add_mulVec, one_mulVec, vecMulVec_mulVec']
+  rw [add_mulVec, one_mulVec, vecMulVec_mulVec_smul]
 
 theorem rankOne_sub_one_mulVec (x a : Fin n → K) (h : a ⬝ᵥ x = 0) (v : Fin n → K) :
     (((rankOne x a h : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) - 1) *ᵥ v =
@@ -408,7 +376,7 @@ theorem mem_map_center_of_mem_centralizer [Finite K] [CharP K 2] (hn : 3 ≤ n) 
     calc (A : Matrix (Fin n) (Fin n) K) * (u : Matrix (Fin n) (Fin n) K).map φ
         = (A : Matrix (Fin n) (Fin n) K) * (u : Matrix (Fin n) (Fin n) K).map φ *
           (((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * A) := by
-          rw [inv_mul_self_val, Matrix.mul_one]
+          rw [unit_inv_mul, Matrix.mul_one]
       _ = (A : Matrix (Fin n) (Fin n) K) * (u : Matrix (Fin n) (Fin n) K).map φ *
           ((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * A := by
           simp only [Matrix.mul_assoc]
@@ -541,9 +509,28 @@ theorem even_linear_flag_kernel_projective_centralizer {n f : ℕ} (hn : 3 ≤ n
     flagKernelInner_apply, flagKernelInner_injective hn, fun A φ hTW hTL =>
       ⟨mul_mem (linearAutGroup_le_semilinearAutGroup (conjAut_mem_linearAutGroup A))
         (fieldAut_mem_semilinearAutGroup φ),
-      mem_normalizer_of_conj_mem fun x hx => conj_mem_flagKernelInner_range hTW hTL hx⟩,
+      StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun x hx => conj_mem_flagKernelInner_range hTW hTL hx⟩,
     hcent, ?_⟩
   rw [hcent]
   exact isPGroup_flagKernel.to_subgroup _ |>.map _
 
 end CFSG.ComponentClassification.UnbalancedCatalog
+
+end
+
+namespace CFSG.LieType.SeitzGeneration.QuasiHigh5
+open Matrix
+open CFSG.ComponentClassification.CatalogueBHigherLinearAction (slConjugation slConjugation_matrix)
+variable {n : ℕ} {F : Type} [Field F]
+
+public theorem _root_.CFSG.StandardType.kgLangTorALinCoreAux_map_slConjugation (σ : F ≃+* F) (M : GL (Fin n) F) (B : SpecialLinearGroup (Fin n) F) :
+    SpecialLinearGroup.map σ.toRingHom (slConjugation n F M B) =
+      slConjugation n F (GeneralLinearGroup.map (σ : F →+* F) M)
+        (SpecialLinearGroup.map σ.toRingHom B) := by
+  apply Subtype.ext
+  rw [SpecialLinearGroup.map_apply_coe, slConjugation_matrix, slConjugation_matrix,
+    SpecialLinearGroup.map_apply_coe, ← map_inv, coe_GLmap, coe_GLmap,
+    Matrix.map_mul, Matrix.map_mul]
+  rfl
+
+end CFSG.LieType.SeitzGeneration.QuasiHigh5

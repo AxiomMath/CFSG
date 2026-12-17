@@ -12,15 +12,6 @@ open CFSG.Open CFSG.Blueprint
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem pRank_le_eM_of_prime {M : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    CFSG.Open.pRank p M ≤ eM M := by
-  unfold eM
-  refine le_csSup ?_ ?_
-  · refine ⟨Nat.card M, ?_⟩
-    rintro n ⟨q, hq, hq2, rfl⟩
-    exact CFSG.RankThreeEvenClassification.Helpers.pRank_le_card q hq M
-  · exact ⟨p, hp, hp2, rfl⟩
-
 section Certified
 
 
@@ -48,11 +39,11 @@ theorem seventeen_fiftythree (D : Data G) (V₀ V : Subgroup G)
   have heM : eM D.M = 3 := h17_52_1 L L p n l C Dc Gamma ctx
   have hr3 : CFSG.Open.pRank r D.M = 3 := by
     apply le_antisymm _ hm3
-    have h := pRank_le_eM_of_prime (M := D.M) hr (by omega)
+    have h := Inputs1719.UC410.pRank_le_eM (M := D.M) hr (by omega)
     rwa [heM] at h
   have hp3 : CFSG.Open.pRank p D.M = 3 := by
     apply le_antisymm _ (hSg.three_le p ctx.p_mem)
-    have h := pRank_le_eM_of_prime (M := D.M) hp hp2
+    have h := Inputs1719.UC410.pRank_le_eM (M := D.M) hp hp2
     rwa [heM] at h
   have hr7 : 7 ≤ r := by
     have h6 : r ≠ 6 := by rintro rfl; norm_num at hr

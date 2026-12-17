@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Foote.E27.SporSpecial
 public import CFSG.Monster.B.Pinned.Primes.Extraspecial
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -20,7 +21,7 @@ theorem E27Config.false_of_commData (h : E27Config X K R T z) (hz : z ∈ K)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hcen := hD.center_eq
   refine h.false_of_normal_special hz φ (Q := closure (Set.range q)) (L := L) hk hD.card_eq
-    ?_ ?_ ?_ (fun b hb => mem_normalizer_of_conj (hLQ b hb)) hL
+    ?_ ?_ ?_ (fun b hb => StandardType.mem_normalizer_of_forall_conj_mem (hLQ b hb)) hL
   · rw [hcen]
     exact hD.card_zQ
   · intro x y

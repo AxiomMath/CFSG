@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.RootCenters
 public import Mathlib.Algebra.Field.ZMod
 import CFSG.RankThree.Classical.OddQuadraticFrame
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -11,7 +12,7 @@ namespace CFSG.StandardType.ZS
 variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
 
 open CFSG.ClassicalGroups.Orthogonal QuadraticMap in
-private theorem ocgT_Q_smul_add_smul {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
+public theorem ocgT_Q_smul_add_smul {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} (P : HypPair Q) (s r : K) :
     Q (s • P.e + r • P.f) = s * r := by
   rw [QuadraticMap.map_add Q, map_smul_eq_sq, map_smul_eq_sq, P.Q_e, P.Q_f,
@@ -108,7 +109,7 @@ theorem exists_hypPair_mem_perp {K V : Type*} [Field K] [AddCommGroup V] [Module
     ∃ P : HypPair Q, P.e = u ∧ a ∈ P.perp := by
   obtain ⟨y₀, hy₀⟩ := exists_polar_ne_zero hQ hu0
   have haa : polar Q a a ≠ 0 := by
-    rw [polar_self_eq_two_mul Q a]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq Q a]
     exact mul_ne_zero h2 ha
   set y : V := y₀ - (polar Q a y₀ / polar Q a a) • a with hydef
   have hay : polar Q a y = 0 := by
@@ -134,7 +135,7 @@ theorem exists_mem_apply_eq_hypNormal {K V : Type*} [Field K] [AddCommGroup V] [
   by_cases hβ : polar Q P.e b = 0
   · by_cases hγ : polar Q P.f b = 0
     · have hb'form : eichler Q P.e b b = b - (2 * Q b) • P.e := by
-        rw [eichler_apply he.2.1 hβ, polar_comm Q b P.e, hβ, polar_self_eq_two_mul Q b]
+        rw [eichler_apply he.2.1 hβ, polar_comm Q b P.e, hβ, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq Q b]
         simp only [zero_smul, mul_zero, add_zero]
       have hb'Q : Q (eichler Q P.e b b) = Q b :=
         map_of_mem (eichler_mem_orthogonalGroup Q P.e b) b

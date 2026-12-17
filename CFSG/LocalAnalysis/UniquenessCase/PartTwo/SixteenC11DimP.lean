@@ -264,7 +264,7 @@ theorem s16c11_mBar_le_rk_barSub_of_ti {M V₀ V : Subgroup G} {g : G} (hV : IsE
       rkIdx (fixV (barSub (conjSubgroup V₀ g) (conjSubgroup V g) hVg V)) := by
     unfold mBar Mbar
     exact E3.mParam_le_rkIdx_fixV (barSub_mono (conjSubgroup V₀ g) (conjSubgroup V g) hVg hVMg)
-      (E3.isPGroup_of_isElemAbelian2 (isElemAbelian2_barSub hVg hV)) hA1'
+      (IsElemAbelian2.isPGroup (isElemAbelian2_barSub hVg hV)) hA1'
   have hstep3 : rkIdx (fixV (barSub (conjSubgroup V₀ g) (conjSubgroup V g) hVg V)) ≤
       E3.mQuot (conjSubgroup V g) (conjSubgroup V g ⊓ centralizer (V : Set G)) :=
     s16c11_rkIdx_fixV_barSub_le_mQuot_inf_centralizer (V₀ := conjSubgroup V₀ g)

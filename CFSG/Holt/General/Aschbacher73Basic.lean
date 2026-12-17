@@ -2,6 +2,8 @@ module
 
 public import CFSG.Holt.Basic
 public import CFSG.Timmesfeld.Bridge.InvolutionSet
+import CFSG.Mathlib.Algebra.Group.Action.Units
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,7 +23,7 @@ theorem mem_involutionConjugates_of_mem {Q : Subgroup G} {z : G} (hzQ : z ∈ Q)
 theorem isNormalSet_involutionConjugates (Q : Subgroup G) :
     IsNormalSet (involutionConjugates Q) := by
   rintro g x ⟨hx, h, hh⟩
-  refine ⟨(orderOf_eq_of_isConj (isConj_iff.mpr ⟨g, rfl⟩)).symm.trans hx, g * h, ?_⟩
+  refine ⟨(EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five (isConj_iff.mpr ⟨g, rfl⟩)).symm.trans hx, g * h, ?_⟩
   have e : (g * h)⁻¹ * (g * x * g⁻¹) * (g * h) = h⁻¹ * x * h := by group
   rwa [e]
 
@@ -36,7 +38,7 @@ theorem smul_eq_iff_of_conj_mem (hQα : ∀ q ∈ Q, orderOf q = 2 → ∀ ω : 
     d • ω = ω ↔ ω = g • α := by
   have h2 : orderOf (g⁻¹ * d * g) = 2 := by
     rw [← hd]
-    exact (orderOf_eq_of_isConj (isConj_iff.mpr ⟨g⁻¹, by group⟩)).symm
+    exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five (isConj_iff.mpr ⟨g⁻¹, by group⟩)).symm
   have h := conj_smul_eq_self_iff (hQα _ hg h2) g ω
   rwa [show g * (g⁻¹ * d * g) * g⁻¹ = d by group] at h
 
@@ -159,7 +161,7 @@ theorem involutionCore_normalClosure_eq_top {z : G} (hz : orderOf z = 2) :
   rw [ha] at hxa
   have hx2 : orderOf x = 2 := by
     rw [← Subgroup.orderOf_coe]
-    exact (orderOf_eq_of_isConj hxa).symm.trans hz
+    exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hxa).symm.trans hz
   refine ⟨fun h => ?_, ?_⟩
   · rw [h, orderOf_one] at hx2
     exact absurd hx2 (by decide)

@@ -40,7 +40,7 @@ theorem lemma319SixGoodBig_of (hT317 : Theorem317Statement) : Lemma319SixGoodBig
     rintro _ ⟨x, hx, rfl⟩
     exact chiefPsi_fix hHL hHN hNL hzN x (hzT _ (Subgroup.mem_subgroupOf.mp hx))
   have hUinv : ∀ g ∈ H', ∀ u ∈ commV H', g u ∈ commV H' := fun _ hg _ hu =>
-    apply_mem_commV_of_mem hg hu
+    CGT.PushingUpLit.BHS5.map_mem_commV_of_mem hg hu
   have hQ := hctx.isSylowTwoOf_block hH'
   obtain ⟨d₀, hd₀H, hd₀N, hd₀cop, hd₀fix⟩ := exists_torus_of_natBlock_cop6 he3 hUinv hNat hQ
   have hBor := BlkCtx.nat_eq_borel hctx hH' (by omega) hNat

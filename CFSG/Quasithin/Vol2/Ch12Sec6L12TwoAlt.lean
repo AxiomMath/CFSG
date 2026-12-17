@@ -1,19 +1,15 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.Quasithin.H13.K1262Two
 
 open Subgroup
-
-theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
-theorem isSimpleGroup_alt6 : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-  alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)
 
 private def rA : alternatingGroup (Fin 6) :=
   ⟨Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 2 3 * Equiv.swap 4 5, by
@@ -30,17 +26,6 @@ private theorem rA_mul_sA_ne : rA * sA ≠ sA * rA := by
   have h2 := congrArg (fun g : Equiv.Perm (Fin 6) => g 0) h1
   exact absurd h2 (by decide)
 
-theorem exists_noncomm_alt6 : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a :=
-  ⟨rA, sA, rA_mul_sA_ne⟩
-
-theorem not_isPGroup_top_alt6 : ¬ IsPGroup 2 (⊤ : Subgroup (alternatingGroup (Fin 6))) := by
-  intro h
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 h
-  rw [Subgroup.card_top, card_alt6] at hn
-  have h3 : 3 ∣ 2 ^ n := ⟨120, by omega⟩
-  have h2 := Nat.prime_three.dvd_of_dvd_pow h3
-  norm_num at h2
-
 theorem eq_bot_of_normal_isPGroup_alt6 (N : Subgroup (alternatingGroup (Fin 6))) [N.Normal]
     (hN : IsPGroup 2 N) : N = ⊥ := by
   have := isSimpleGroup_alt6
@@ -55,7 +40,7 @@ theorem eq_bot_of_normal_comm_alt6 (N : Subgroup (alternatingGroup (Fin 6))) [N.
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
   · exact h
   · subst h
-    obtain ⟨a, b, hab⟩ := exists_noncomm_alt6
+    obtain ⟨a, b, hab⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
     exact (hab (hN a (Subgroup.mem_top a) b (Subgroup.mem_top b))).elim
 
 private def dihT : Finset (alternatingGroup (Fin 6)) :=
@@ -102,8 +87,8 @@ theorem false_of_two_subgroups_comm_alt6 {H : Type} [Group H] [Finite H]
     have h4 : Nat.card dihR * dihR.index = Nat.card (alternatingGroup (Fin 6)) :=
       Subgroup.card_mul_index dihR
     have h5 : N.index = 360 := by
-      rw [hN, Subgroup.index_ker, MonoidHom.range_eq_top.2 hφ, Subgroup.card_top, card_alt6]
-    rw [card_dihR, card_alt6] at h4
+      rw [hN, Subgroup.index_ker, MonoidHom.range_eq_top.2 hφ, Subgroup.card_top, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
+    rw [card_dihR, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h4
     have h6 : dihR.index = 45 := by omega
     rw [h3, h6] at h1
     rw [h5] at h2

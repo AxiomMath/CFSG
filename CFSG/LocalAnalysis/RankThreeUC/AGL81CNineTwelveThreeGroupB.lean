@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PowerMap
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

@@ -1,13 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173ATwoDefs
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.T173A
 
-open CFSG.LocalAnalysis.GLTheoremA.S172A.GL (fixSp comSp glueHom isCompl_fixSp_comSp
-  glue glue_apply_left glue_apply_right exists_decomp)
+open CFSG.LocalAnalysis.GLTheoremA.S172A.GL (fixSp comSp glueHom isCompl_fixSp_comSp glue
+  glue_apply_left glue_apply_right)
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
 
@@ -56,7 +57,7 @@ theorem lin_two_oddBlock_eq_range {g : V ≃ₗ[ZMod 2] V} (hg3 : g ^ 3 = 1) :
     refine MonoidHom.mem_range.2 ⟨g', ?_⟩
     apply LinearEquiv.ext
     intro v
-    obtain ⟨u, u', rfl⟩ := exists_decomp hc v
+    obtain ⟨u, u', rfl⟩ := exists_decomp_glue hc v
     have hu : h (u : V) = ((g' u : comSp g) : V) := by
       change h (u : V) = ((φ u : comSp g) : V)
       rfl

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcU2Model
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S171Basic
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1110d
 import CFSG.Assembly.LargeEvenGLABridge
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 
@@ -67,9 +68,9 @@ private theorem exists_model_lift_pair {G : Type} [Group G] [Finite G] {p : ℕ}
       hS.prime hS.pcomp
   have hpL : p ∣ Nat.card ↥L := hpJ.trans (Subgroup.card_dvd_of_le hJleL)
   have hdN : d ∈ Subgroup.normalizer (L : Set G) :=
-    S171.normalizer_of_innerDiagMarking hS.idiag hS.d_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.d_mem
   have hbN : b ∈ Subgroup.normalizer (L : Set G) :=
-    S171.normalizer_of_innerDiagMarking hS.idiag hS.b_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.b_mem
   have hLself : GLAPComponent p L L := glaPComponent_self_of_dvd_card hS.prime hS.qs hpL
   have hdin : InducesInnerMod p L d := inducesInnerMod_of_mem_not_shape hS hshape hS.d_mem
   obtain ⟨eP, heP⟩ := exists_pSimpleEquivCenterQuot_mk hS.prime hS.qs hpL
@@ -96,14 +97,14 @@ private theorem lift_pair_properties {G : Type} [Group G] [Finite G] {p : ℕ}
     (hwind : LargeEvenInduces θ (conjRel b) (MulAut.conj w)) :
     x ≠ 1 ∧ x ^ p = 1 ∧ w ^ p = 1 ∧ x * w = w * x := by
   have hdN : d ∈ Subgroup.normalizer (L : Set G) :=
-    S171.normalizer_of_innerDiagMarking hS.idiag hS.d_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.d_mem
   have hbN : b ∈ Subgroup.normalizer (L : Set G) :=
-    S171.normalizer_of_innerDiagMarking hS.idiag hS.b_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.b_mem
   have hxp : x ^ p = 1 :=
-    pow_eq_one_of_conj_pow_eq_one' hZ
+    pow_eq_one_of_conj_pow hZ
       (largeEvenInduces_pow_eq_one hdN hxind (hS.elem.2 d hS.d_mem))
   have hwp : w ^ p = 1 :=
-    pow_eq_one_of_conj_pow_eq_one' hZ
+    pow_eq_one_of_conj_pow hZ
       (largeEvenInduces_pow_eq_one hbN hwind (hS.elem.2 b hS.b_mem))
   have hxw : x * w = w * x :=
     mul_comm_of_largeEvenInduces hS θ hdN hbN hZ hxind hwind
@@ -124,9 +125,9 @@ theorem exists_model_component {G : Type} [Group G] [Finite G] {p : ℕ}
   obtain ⟨x, w, θ, hxind, hwind⟩ := exists_model_lift_pair hS hshape hin eM
   obtain ⟨hx1, hxp, hwp, hxw⟩ := lift_pair_properties hS hZ hxind hwind
   have hdN : d ∈ Subgroup.normalizer (L : Set G) :=
-    S171.normalizer_of_innerDiagMarking hS.idiag hS.d_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.d_mem
   have hbN : b ∈ Subgroup.normalizer (L : Set G) :=
-    S171.normalizer_of_innerDiagMarking hS.idiag hS.b_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.b_mem
   have hJc : CFSG.Assembly.IsComponentOf J (L ⊓ Subgroup.centralizer ({d} : Set G)) :=
     (CFSG.Assembly.isComponentOf_iff_open).2 hS.comp.1
   have hcomp := componentDescent_holds G L hS.qs M θ d hdN (MulAut.conj x) hxind J hJc

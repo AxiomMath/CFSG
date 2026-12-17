@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.M24G.TrioSexts
 public import CFSG.Certificates.Kernel.M24G.PairsCount
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -101,11 +102,6 @@ theorem sort3_mem_match15 {x y z : Nat} (hx : x ∈ codes15) (hy : y ∈ codes15
   · exact ⟨y, hy, x, hx, z, ⟨hz, ⟨⟨⟨⟨by omega, by omega⟩, hyx⟩, hyz⟩, hxz⟩⟩, rfl, rfl, rfl⟩
   · exact ⟨y, hy, z, hz, x, ⟨hx, ⟨⟨⟨⟨by omega, by omega⟩, hyz⟩, hyx⟩, hzx⟩⟩, rfl, rfl, rfl⟩
   · exact ⟨z, hz, y, hy, x, ⟨hx, ⟨⟨⟨⟨by omega, by omega⟩, hzy⟩, hzx⟩, hyx⟩⟩, rfl, rfl, rfl⟩
-
-theorem getD_of_lt {α : Type} (L : List α) (i : Nat) (d : α) (h : i < L.length) :
-    L.getD i d = L[i] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
-  rfl
 
 theorem sextItem_tets {s : List Nat} (h : sextItem s = true) :
     s.length = 6 ∧ s.Pairwise (· < ·) ∧ (∀ i < 6, s.getD i 0 ≠ 0) ∧
@@ -397,7 +393,7 @@ theorem trioSexts_of_rows (hT : Native.trioList () = TL.toArray)
   refine (List.perm_ext_iff_of_nodup ((List.pairwise_lt_range.filter _).imp Nat.ne_of_lt)
     (hpw.imp Nat.ne_of_lt)).2 fun q => ?_
   simp only [List.mem_filter, List.mem_range, Native.nSext]
-  rw [toArray_getElem!_eq_getD, toArray_getElem!_eq_getD]
+  rw [toArray_get!, toArray_get!]
   constructor
   · rintro ⟨hq, h⟩
     exact (incidence_iff hTl hSl hTi hSi hinj hR hp hq).1 h

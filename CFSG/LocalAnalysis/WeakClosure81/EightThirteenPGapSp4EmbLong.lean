@@ -14,9 +14,8 @@ open Matrix
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (unitriangular mem_unitriangular)
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (unipotent torus_le_borelSubgroup)
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticFour (tau sym2 sym2_transpose coe_tau)
-open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
-  (lam sl2Diag sl2DiagElt torusHom lam_sl2Diag lam_injective coe_lam pairMat statedSp_ext
-    torusHom_mem_torus)
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl (lam sl2Diag sl2DiagElt torusHom
+  lam_sl2Diag coe_lam pairMat statedSp_ext torusHom_mem_torus)
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher (normalizer_unipotent)
 
 private def wcgapel_slUnitri {F : Type} [Field F] (b : F) :
@@ -86,7 +85,7 @@ private lemma wcgapel_map_eq_of_hA {F : Type} [Field F] {A : Subgroup (StatedSp 
 theorem sp4_emb_long {F : Type} [Field F] [Finite F] (_hF : Nat.card F = 4)
     {A : Subgroup (StatedSp 2 F)} (hA : ∀ g, g ∈ A ↔ ∃ b : F, g = sp4Z b 0) :
     Sp4Sl2Emb A := by
-  refine ⟨lam (r := 2) (k := F) 0, lam_injective (r := 2) (k := F) 0,
+  refine ⟨lam (r := 2) (k := F) 0, UniquenessCase.PartTwo.K330Cfg.k330c_lam_injective (r := 2) (k := F) 0,
     wcgapel_map_eq_of_hA hA, ?_⟩
   exact wcgapel_torus_mem_normalizer
 

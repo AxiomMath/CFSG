@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightEndPlus
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightEndSign
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -369,15 +373,10 @@ open scoped Pointwise
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
 
-theorem mul_conj_mul_inv_eq_conj_of_mulAut {X : Type*} [Group X] (α : MulAut X) (g : X) :
-    α * MulAut.conj g * α⁻¹ = MulAut.conj (α g) := by
-  ext y
-  simp [MulAut.conj_apply]
-
 theorem eq_one_of_conj_eq_fieldAutHom {n : ℕ} (hn : 4 ≤ n)
     (x : matrixProjectiveDerived (coordinateQuadPlus n F)) (σ : F ≃+* F)
     (h : MulAut.conj x = fieldAutHom F n σ) : σ = 1 := by
-  obtain ⟨g, hg, hFc⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := F)
+  obtain ⟨g, hg, hFc⟩ := spFlag_card_eq_two_pow (K := F)
   obtain ⟨hQ, hT⟩ := regular_coordinateQuadPlus n F (by omega)
   have hE := commutator_coordinateQuadPlus (K := F) (n := n) (by omega)
   obtain ⟨-, -, -, -, Fm, hFm, -, -, -⟩ :=
@@ -440,7 +439,7 @@ theorem normalForm_four_of_triality
     (fun σ => ⟨(mem_image_iff_smul_pointFamily le_rfl _).1 ⟨_, rfl⟩,
       fieldAutHom_smul_plusCX (by norm_num) σ, fieldAutHom_smul_plusCXstar (by norm_num) σ⟩)
     hstab (fun g σ h => eq_one_of_conj_eq_fieldAutHom le_rfl g σ h)
-    (fun α g => ⟨α g, mul_conj_mul_inv_eq_conj_of_mulAut α g⟩) hτ3 hτx hκx hκX
+    (fun α g => ⟨α g, Fischer.mul_conj_mul_inv α g⟩) hτ3 hτx hκx hκX
     (by rw [← sq]; exact symmetryAut_sq _ _) hκτ hτs
     (fun σ => symmetryAut_mul_fieldAutHom_of_fixed hv σ (coordinateFieldMap_lastPlaneVec σ))
 

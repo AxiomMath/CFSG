@@ -5,6 +5,7 @@ import CFSG.Sporadic.SchreierLemmas.MoorePresentation
 import CFSG.GroupTheory.ThreeTranspositions.TransvectionSpRigid
 public import CFSG.Assembly.LowTwoRankDefs
 import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -35,13 +36,6 @@ private theorem cube_lift (Ψ : X →* Perm (Fin 6))
     · exact h
   rw [← h4]
   exact pow_orderOf_eq_one _
-
-private theorem sq_mul_of_commute {a b : X} (ha : a * a = 1) (hb : b * b = 1)
-    (h : a * b = b * a) : (a * b) ^ 2 = 1 := by
-  calc (a * b) ^ 2 = a * (b * a) * b := by rw [pow_two]; group
-    _ = a * (a * b) * b := by rw [h]
-    _ = (a * a) * (b * b) := by group
-    _ = 1 := by rw [ha, hb, one_mul]
 
 
 private theorem orderOf_three_of {p : Perm (Fin 6)} (h3 : p ^ 3 = 1) (h1 : p ≠ 1) :
@@ -122,9 +116,9 @@ theorem injective_of_closure_eq_top_of_moore {X : Type} [Group X] {D : Set X}
     · intro j hj2 hj4
       have hj : j = 2 ∨ j = 3 ∨ j = 4 := by omega
       rcases hj with rfl | rfl | rfl
-      · rw [hx2]; exact sq_mul_of_commute s0 s2 c02
-      · rw [hx3]; exact sq_mul_of_commute s0 s3 c03
-      · rw [hx4]; exact sq_mul_of_commute s0 s4 c04
+      · rw [hx2]; exact wp1_xz_sq s0 s2 c02
+      · rw [hx3]; exact wp1_xz_sq s0 s3 c03
+      · rw [hx4]; exact wp1_xz_sq s0 s4 c04
     · intro j hj2 hj4
       have hj : j = 2 ∨ j = 3 ∨ j = 4 := by omega
       rcases hj with rfl | rfl | rfl
@@ -137,9 +131,9 @@ theorem injective_of_closure_eq_top_of_moore {X : Type} [Group X] {D : Set X}
     · intro i j hi hij hj
       have hij' : (i = 1 ∧ j = 3) ∨ (i = 1 ∧ j = 4) ∨ (i = 2 ∧ j = 4) := by omega
       rcases hij' with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-      · rw [hx1, hx3, hf3]; exact sq_mul_of_commute (hself _ hf) s3 hfe3.eq
-      · rw [hx1, hx4, hf4]; exact sq_mul_of_commute (hself _ hf) s4 hfe4.eq
-      · rw [hx2, hx4, comm_mul e0 e2 e4 s0 c02]; exact sq_mul_of_commute s2 s4 c24
+      · rw [hx1, hx3, hf3]; exact wp1_xz_sq (hself _ hf) s3 hfe3.eq
+      · rw [hx1, hx4, hf4]; exact wp1_xz_sq (hself _ hf) s4 hfe4.eq
+      · rw [hx2, hx4, comm_mul e0 e2 e4 s0 c02]; exact wp1_xz_sq s2 s4 c24
   obtain ⟨φ, hφ⟩ := exists_hom_mooreCycle (by norm_num : 3 ≤ 6) x hM
   have hΨφ : Ψ.comp φ = (alternatingGroup (Fin 6)).subtype := by
     refine hom_ext_mooreCycle (by norm_num) ?_

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaPlaneProduct
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaPlaneComparison
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaPlaneCondition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -41,7 +43,7 @@ theorem thetaPlaneIntersection_actor_fixed_le_core
   let fixed := thetaPlaneIntersection prime plane ⊓ Subgroup.centralizer (actor : Set G)
   have hnormalized : Subgroup.centralizer (actor : Set G) ≤
       Subgroup.normalizer (fixed : Set G) :=
-    normalizes_inf_of_normalizes_both _ _ _
+    SignalizerFunctor.Helpers.normalizer_inf_of_le _ _ _
       ((Subgroup.centralizer_le hplaneLe).trans
         (centralizer_plane_normalizes_intersection prime hprime plane)) Subgroup.le_normalizer
   have hsolvable : Group.IsSolvable fixed := by
@@ -93,7 +95,7 @@ theorem thetaPlaneAlpha_solvable_of_generated_solvable
     Group.IsSolvable (thetaPlaneAlpha prime plane) := by
   have : Group.IsSolvable (thetaActorGenerated prime actor) := hcompletion
   have hle := thetaPlaneAlpha_le_actor_generated prime hprime actor plane hab.1
-    (isElemAbelian_isPGroup prime actor hab) hplaneLe element hmem hne
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor hab) hplaneLe element hmem hne
   exact Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)
     (Subgroup.inclusion_injective hle)
 
@@ -105,7 +107,7 @@ theorem thetaPlaneAlpha_prime_complement_of_generated_prime_complement
     (hcompletion : ¬prime ∣ Nat.card (thetaActorGenerated prime actor)) :
     ¬prime ∣ Nat.card (thetaPlaneAlpha prime plane) := by
   have hle := thetaPlaneAlpha_le_actor_generated prime hprime actor plane hab.1
-    (isElemAbelian_isPGroup prime actor hab) hplaneLe element hmem hne
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor hab) hplaneLe element hmem hne
   exact fun hdiv => hcompletion (hdiv.trans (Subgroup.card_dvd_of_le hle))
 
 theorem ThetaPlaneCondition.comparison_or_obstruction

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.A1
 public import CFSG.Quasithin.Background.A1aFStar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -57,33 +58,6 @@ private theorem a5_closure_conj_eq (Z H : Subgroup G) :
 private theorem a5_vz_eq (T H : Subgroup G) : VZ T H = CFSG.Quasithin.VZ T H :=
   a5_closure_conj_eq (omegaOne 2 (centerOf T)) H
 
-private theorem a5_le_normalizer_inf {S A B : Subgroup G} (hA : S ≤ Subgroup.normalizer (A : Set G))
-    (hB : S ≤ Subgroup.normalizer (B : Set G)) :
-    S ≤ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff.mp (hA hg) x,
-    Subgroup.mem_normalizer_iff.mp (hB hg) x]
-
-private theorem a5_le_normalizer_centralizer {S V : Subgroup G}
-    (h : S ≤ Subgroup.normalizer (V : Set G)) :
-    S ≤ Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) := by
-  intro g hg
-  have key : ∀ g ∈ S, ∀ c ∈ Subgroup.centralizer (V : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro s hs
-    have hs' : g⁻¹ * s * g ∈ V := (Subgroup.mem_normalizer_iff''.mp (h hg) s).mp hs
-    have h2 := hc _ hs'
-    calc s * (g * c * g⁻¹) = g * ((g⁻¹ * s * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * s * g)) * g⁻¹ := by rw [h2]
-      _ = g * c * g⁻¹ * s := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  exact ⟨fun hc => key g hg c hc, fun hc => by simpa [mul_assoc] using key g⁻¹ (S.inv_mem hg) _ hc⟩
-
 open scoped Pointwise in
 private theorem a5_exists_mul_of_eq_sup {X B M : Subgroup G} (hXM : X ≤ M)
     (hBN : M ≤ Subgroup.normalizer (B : Set G)) (h : M = X ⊔ B) :
@@ -102,8 +76,8 @@ private theorem a5_ordLE_iff (T H₁ H₂ : Subgroup G) :
   rw [a5_vz_eq]
   have hN : H₁ ≤ Subgroup.normalizer
       ((H₁ ⊓ centralizerOf (CFSG.Quasithin.VZ T H₁) : Subgroup G) : Set G) :=
-    a5_le_normalizer_inf Subgroup.le_normalizer
-      (a5_le_normalizer_centralizer (CFSG.Quasithin.le_normalizer_conjClosure _ _))
+    le_normalizer_inf' Subgroup.le_normalizer
+      (le_normalizer_centralizer_of_le_normalizer (CFSG.Quasithin.le_normalizer_conjClosure _ _))
   constructor
   · intro h x hx
     obtain ⟨a, ha, c, hc, rfl⟩ := a5_exists_mul_of_eq_sup inf_le_left hN h x hx
@@ -132,7 +106,7 @@ private theorem a5_exists_sylow {T : Subgroup G} (hT : IsSylowIn 2 T ⊤) :
 
 private theorem a5_even [Finite G] (hEC : CFSG.IsEvenCharacteristic G) :
     quasithinEvenCharacteristic G :=
-  fun H hH hS => CFSG.Quasithin.CT.charTwo_iff_internal.mpr (hEC H hH hS)
+  fun H hH hS => Quasithin.F6.charTwo_iff_centralizer_le.mpr (hEC H hH hS)
 
 private theorem a5_isTwoReduced {H V : Subgroup G} (h : CFSG.Quasithin.IsTwoReducedIn H V) :
     IsTwoReduced H V := by
@@ -142,11 +116,6 @@ private theorem a5_isTwoReduced {H V : Subgroup G} (h : CFSG.Quasithin.IsTwoRedu
   have hHNN : H ≤ Subgroup.normalizer (N : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hNH).mp hNn
   exact le_inf hNH (hD N hNH hHNN fun d hd => (hN d hd).imp fun k hk => hk.2)
-
-private theorem a5_conjAct_apply_coe (V : Subgroup G) (g : Subgroup.normalizer (V : Set G)) (v
-    : V) :
-    ((CFSG.Quasithin.conjAct V g v : V) : G) = g * v * (g : G)⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe V (Subgroup.inclusion le_rfl g) v
 
 private theorem a5_exists_of_autOn_eq {M N V : Subgroup G} (hMV : M ≤ Subgroup.normalizer (V :
     Set G))
@@ -159,7 +128,7 @@ private theorem a5_exists_of_autOn_eq {M N V : Subgroup G} (hMV : M ≤ Subgroup
   obtain ⟨g, hg, hgeq⟩ := Subgroup.mem_map.mp hmem
   refine ⟨(g : G), Subgroup.mem_subgroupOf.mp hg, fun v hv => ?_⟩
   have h1 := congrArg (fun φ : MulAut V => ((φ ⟨v, hv⟩ : V) : G)) hgeq
-  simp only [a5_conjAct_apply_coe] at h1
+  simp only [Quasithin.H13.M22F.conjAct_apply_m22f] at h1
   exact h1.symm
 
 end Bridge
@@ -307,8 +276,8 @@ theorem as_A_5_7 : A_5_7 := by
       exact (a5_isUniqueMaxTwoLocalOver_iff _ _).mpr
         (CFSG.Quasithin.isUniqueM_of_isOrdMaximalIn hmax' hX hXM
           (a5_exists_mul_of_eq_sup hXM
-            (a5_le_normalizer_inf Subgroup.le_normalizer
-              (a5_le_normalizer_centralizer (CFSG.Quasithin.le_normalizer_conjClosure _ _))) hcov))
+            (le_normalizer_inf' Subgroup.le_normalizer
+              (le_normalizer_centralizer_of_le_normalizer (CFSG.Quasithin.le_normalizer_conjClosure _ _))) hcov))
     ·
       have hV' : CFSG.Quasithin.A57.CaseA (S : Subgroup G) M V ∨
           CFSG.Quasithin.A57.CaseB (S : Subgroup G) M V := by

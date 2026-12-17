@@ -25,7 +25,7 @@ include h E hF
 
 theorem natural_of_entry :
     G2NaturalDerived (autI h.hVe L) ⊤ (fixV (autI h.hVe L)) 1 ∧ commV (autI h.hVe L) = ⊤ := by
-  have hcomm := commV_autI_eq_top h.hVe h.hLN h.hVL
+  have hcomm := A6.A6L74.commV_autI_eq_top_of_commutator h.hVe h.hLN h.hVL
   have hpair := E.case1i.2.1
   rw [hcomm, inf_top_eq] at hpair
   exact ⟨g2NaturalDerived_of_modulePair E.card hpair, hcomm⟩

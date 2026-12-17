@@ -6,6 +6,7 @@ public import CFSG.LieType.Chevalley.NativeTorus
 public import CFSG.LieType.Chevalley.WeylSpace
 public import Certificates.Certificate113
 public import Certificates.Certificate114
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -37,19 +38,6 @@ structure RootSubgroups where
 
 variable {τ K}
 
-theorem map_conj_map_conj {G : Type*} [Group G] (g h : G) (S : Subgroup G) :
-    (S.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      S.map (MulAut.conj (g * h)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem map_conj_one {G : Type*} [Group G] (S : Subgroup G) :
-    S.map (MulAut.conj (1 : G)).toMonoidHom = S := by
-  ext y
-  simp
-
 theorem RootSubgroups.map_conj [Finite K] (F : RootSubgroups τ K) (m : monomialGroup τ K)
     (α : Root τ) :
     (F.X α).map (MulAut.conj (m : adjointGroup τ K)).toMonoidHom =
@@ -62,14 +50,14 @@ theorem RootSubgroups.map_conj [Finite K] (F : RootSubgroups τ K) (m : monomial
     · rw [F.conj_torus, weylHom_torusElement, one_smul]
   | one =>
     have h1 : weylHom τ K ⟨1, one_mem _⟩ = 1 := map_one _
-    rw [h1, one_smul, map_conj_one]
+    rw [h1, one_smul, map_conj_one']
   | mul x y hx hy ihx ihy =>
     have hxy : weylHom τ K ⟨x * y, mul_mem (show x ∈ monomialGroup τ K from hx)
         (show y ∈ monomialGroup τ K from hy)⟩ =
         weylHom τ K ⟨x, hx⟩ * weylHom τ K ⟨y, hy⟩ := by
       rw [← map_mul]
       rfl
-    rw [hxy, mul_smul, ← ihx, ← ihy, map_conj_map_conj]
+    rw [hxy, mul_smul, ← ihx, ← ihy, ct2_map_map]
   | inv x hx ihx =>
     have hx' : x ∈ monomialGroup τ K := hx
     have hinv : weylHom τ K ⟨x⁻¹, inv_mem hx'⟩ = (weylHom τ K ⟨x, hx'⟩)⁻¹ := by
@@ -78,7 +66,7 @@ theorem RootSubgroups.map_conj [Finite K] (F : RootSubgroups τ K) (m : monomial
     rw [hinv]
     have h := ihx ((weylHom τ K ⟨x, hx'⟩)⁻¹ • α)
     rw [smul_inv_smul] at h
-    rw [← h, map_conj_map_conj, inv_mul_cancel, map_conj_one]
+    rw [← h, ct2_map_map, inv_mul_cancel, map_conj_one']
 
 @[expose] noncomputable def RootSubgroups.toRootGroupData [Finite K] (F : RootSubgroups τ K) :
     RootGroupData (rootCombinatorics τ) (adjointGroup τ K) where
@@ -317,3 +305,20 @@ theorem holds_adjointGroup [Finite K] (F : RootSubgroups τ K) (p : ℕ) [Fact p
     norm_cast
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.SectionRank.LargeRee
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {K : Type} [Field K]
+
+omit [Field K] in
+public theorem weylElement_eq_mul
+    {τ : Tag} {K : Type} [Field K] (i : Fin τ.rank) :
+    weylElement τ K i = xElement i 1 * yElement i (-1) * xElement i 1 := by
+  have h := weylElt_eq_xUnit_mul (τ := τ) i (1 : Kˣ)
+  rw [inv_one, Units.val_one] at h
+  exact Subtype.ext h
+
+end CFSG.SectionRank.LargeRee

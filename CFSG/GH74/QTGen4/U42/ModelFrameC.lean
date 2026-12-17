@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.U42.ModelFrameB
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -37,10 +38,6 @@ theorem psiM_injective : Function.Injective psiM := by
     ((Nat.bijective_iff_injective_and_card psiM).2
       ⟨psiM_injective, card_Vsub_eq.trans card_W5.symm⟩)
 
-theorem two_pow_lt (k : Fin 5) : 2 ^ (k : ℕ) < 32 := by
-  have h : ∀ j < 5, 2 ^ j < 32 := by decide
-  exact h k k.isLt
-
 theorem mem_sV_gen (j : Fin 5) : sY (ptL j) ∈ Vsub :=
   Subgroup.subset_closure ⟨ptL j, (mem_L0S_ptL _).2 ⟨j, rfl⟩, rfl⟩
 
@@ -51,7 +48,7 @@ theorem chkSingle_repL (k : Fin 5) :
 
 theorem psiF_gen (j : Fin 5) (h : sY (ptL j) ∈ Vsub) :
     psiF ⟨sY (ptL j), h⟩ = Multiplicative.ofAdd ⟨FV (2 ^ (j : ℕ)), FV_mem _⟩ :=
-  psiF_eq ⟨sY (ptL j), h⟩ (two_pow_lt j) (chkSingle_repL j)
+  psiF_eq ⟨sY (ptL j), h⟩ (two_pow_lt_32 j) (chkSingle_repL j)
 
 theorem FV_pow_apply (j i : Fin 5) :
     FV (2 ^ (j : ℕ)) i = if i = j then 0 else 1 := by

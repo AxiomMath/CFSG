@@ -100,7 +100,7 @@ theorem psl2_two_subgroup_elemAbelian {k : Type} [Field k] [Finite k] {f : ℕ}
     (hcard : Nat.card k = 2 ^ f) {P : Subgroup (PSL2MatrixGroup k)} (hP : IsPGroup 2 P) :
     (∀ x ∈ P, x ^ 2 = 1) ∧ ∀ x ∈ P, ∀ y ∈ P, x * y = y * x := by
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let : CharP k 2 := LinearModel.charP_two_of_card hcard
+  let : CharP k 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hcard
   obtain ⟨S, hPS⟩ := hP.exists_le_sylow
   obtain ⟨g, hg⟩ := LinearModel.exists_sylow_eq_conj_rootGroup hcard S
   refine ⟨fun x hx => ?_, fun x hx y hy => ?_⟩

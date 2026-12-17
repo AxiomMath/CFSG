@@ -35,7 +35,7 @@ theorem u38R_normalizer_le_centralizer {H : Type} [Group H] [Finite H] {z : H}
     have hle : zpowers (n ^ b) ≤ Subgroup.normalizer (P : Set H) :=
       (zpowers_le).mpr (pow_mem hn b)
     have h1 := P.maximal_isPGroup.eq_of_ge (IsPGroup.to_sup_of_normal_left' P.isPGroup hzp hle) le_sup_left
-    have h2 : n ^ b ∈ (P : Subgroup H) ⊔ zpowers (n ^ b) := mem_sup_right (mem_zpowers _)
+    have h2 : n ^ b ∈ (P : Subgroup H) ⊔ zpowers (n ^ b) := Subgroup.mem_sup_right (mem_zpowers _)
     rwa [h1] at h2
   have hcop : Nat.Coprime b 3 := ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 hb).symm
   have hcent : n ^ 3 ^ a ∈ Subgroup.centralizer (P : Set H) := by
@@ -260,7 +260,7 @@ theorem u38RankAt_holds (G : Type) [Group G] [Finite G] : U38RankAt G := by
       intro g hg
       obtain ⟨k, -, rfl⟩ := Subgroup.mem_map.1 hg
       exact k.2
-    have hSp : IsPGroup 3 ↥S := (isPGroup_of_isElemAbelian hEab).to_le hSE
+    have hSp : IsPGroup 3 ↥S := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEab).to_le hSE
     have hSc : IsCyclic ↥S := by
       refine hcyc S ?_ hSp
       intro g hg
@@ -310,7 +310,7 @@ theorem u38RankAt_holds (G : Type) [Group G] [Finite G] : U38RankAt G := by
   have hrange : Nat.card ↥ψE.range ≤ 9 := by
     by_contra hgt
     push Not at hgt
-    obtain ⟨n, hn⟩ := (isPGroup_of_isElemAbelian hEab).exists_card_eq
+    obtain ⟨n, hn⟩ := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEab).exists_card_eq
     have hdvd : Nat.card ↥ψE.range ∣ 3 ^ n := hn ▸ u38R_card_range_dvd ψE
     obtain ⟨j, -, hjeq⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hdvd
     have hj3 : 3 ≤ j := by

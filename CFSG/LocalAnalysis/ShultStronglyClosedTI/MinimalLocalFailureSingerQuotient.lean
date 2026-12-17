@@ -58,7 +58,7 @@ theorem singer_quotient_of_conclusions
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h4e
   have heven : Even e := SingerQuotient.even_of_inv hAH hAn
     (minimalLocalFailure_point_stabilizer_no_index_two_subgroup h) huH huinv ψ
-  have : CharP k₀ 2 := LinearModel.charP_two_of_card (hk₀.trans hqe)
+  have : CharP k₀ 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow (hk₀.trans hqe)
   let : Algebra (ZMod 2) k₀ := ZMod.algebra k₀ 2
   obtain ⟨d, hde, ρ, hρker, hρact, hρX, hρS, hρcard, hρcore, hne2⟩ :=
     SingerQuotient.exists_singer_rep hQH hQn hBH hXB hJB hM

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTDModelBasic
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -17,14 +18,8 @@ private lemma l48g2_act_root (M : GGTDModel K N m L') (k : Fin N) {r : Kˣ} (hr 
   rw [ggTDcor_apply]
   simp
 
-private lemma l48g2_castSucc_ne_succ (k : Fin N) : k.castSucc ≠ k.succ := by
-  intro h
-  have h2 : (k.castSucc : ℕ) = (k.succ : ℕ) := by simpa using congrArg Fin.val h
-  simp only [Fin.val_castSucc, Fin.val_succ] at h2
-  exact Nat.succ_ne_self k.val h2.symm
-
 private lemma l48g2_succ_ne_castSucc (k : Fin N) : k.succ ≠ k.castSucc :=
-  (l48g2_castSucc_ne_succ k).symm
+  (hmbSL_castSucc_ne_succ k).symm
 
 private lemma l48g2_tuple_act (N : ℕ) (k : Fin N) (t : Fin (N + 1) → Kˣ) :
     (fun i => t (Equiv.swap k.castSucc k.succ i)) =
@@ -34,7 +29,7 @@ private lemma l48g2_tuple_act (N : ℕ) (k : Fin N) (t : Fin (N + 1) → Kˣ) :
   by_cases h1 : i = k.castSucc
   · subst h1
     rw [Equiv.swap_apply_left]
-    simp [ggTDpvFun, Pi.mul_apply, l48g2_castSucc_ne_succ]
+    simp [ggTDpvFun, Pi.mul_apply, hmbSL_castSucc_ne_succ]
   · by_cases h2 : i = k.succ
     · subst h2
       rw [Equiv.swap_apply_right]
@@ -50,7 +45,7 @@ private lemma l48g2_tuple_div (N : ℕ) (k : Fin N) (t : Fin (N + 1) → Kˣ) (i
   by_cases h1 : i = k.castSucc
   · subst h1
     rw [Equiv.swap_apply_left]
-    simp [ggTDpvFun, Pi.mul_apply, l48g2_castSucc_ne_succ]
+    simp [ggTDpvFun, Pi.mul_apply, hmbSL_castSucc_ne_succ]
   · by_cases h2 : i = k.succ
     · subst h2
       rw [Equiv.swap_apply_right]
@@ -148,7 +143,7 @@ private lemma l48g2_c12 (M : GGTDModel K N m L') {p : ℕ} (hp : p.Prime) (hp2 :
     by_cases h1 : i = k.castSucc
     · subst h1
       show ggTDpvFun N k ζ k.castSucc ^ p = 1
-      simp [ggTDpvFun, l48g2_castSucc_ne_succ, hζp]
+      simp [ggTDpvFun, hmbSL_castSucc_ne_succ, hζp]
     · by_cases h2 : i = k.succ
       · subst h2
         show ggTDpvFun N k ζ k.succ ^ p = 1
@@ -174,7 +169,7 @@ private lemma l48g2_c12 (M : GGTDModel K N m L') {p : ℕ} (hp : p.Prime) (hp2 :
     simpa using this
   have hsval1 : (s : Fin (N + 1) → Kˣ) k.castSucc = ζ := by
     show ggTDpvFun N k ζ k.castSucc = ζ
-    simp [ggTDpvFun, l48g2_castSucc_ne_succ]
+    simp [ggTDpvFun, hmbSL_castSucc_ne_succ]
   have hsval2 : (s : Fin (N + 1) → Kˣ) k.succ = ζ⁻¹ := by
     show ggTDpvFun N k ζ k.succ = ζ⁻¹
     simp [ggTDpvFun, l48g2_succ_ne_castSucc]

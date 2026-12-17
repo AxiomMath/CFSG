@@ -68,13 +68,14 @@ theorem exists_finrank_le_of_algHom (A : Type u) (P : Type v) [CommRing A] [IsDo
   have hAV : Function.Injective (algebraMap A V) := by
     rw [IsScalarTower.algebraMap_eq A K V]
     exact hKV.comp hAK
-  have hcomap : Ideal.under A (RingHom.ker ψ) = ⊥ := by
+  have hcomap : Ideal.under A (RingHom.ker ψ.toRingHom) = ⊥ := by
     ext a
-    rw [Ideal.under, Ideal.mem_comap, RingHom.mem_ker, AlgHom.commutes, Ideal.mem_bot]
+    rw [Ideal.under, Ideal.mem_comap, RingHom.mem_ker, AlgHom.toRingHom_eq_coe,
+      AlgHom.coe_toRingHom, AlgHom.commutes, Ideal.mem_bot]
     exact ⟨fun h => hAV (by rw [map_zero]; exact h), fun h => by rw [h, map_zero]⟩
-  have hψ : Function.Injective ψ := by
-    rw [RingHom.injective_iff_ker_eq_bot]
-    exact Ideal.eq_bot_of_under_eq_bot (R := A) (S := B) (I := RingHom.ker ψ) hcomap
+  have hψ : Function.Injective ψ :=
+    (RingHom.injective_iff_ker_eq_bot ψ.toRingHom).mpr
+      (Ideal.eq_bot_of_under_eq_bot (R := A) (S := B) (I := RingHom.ker ψ.toRingHom) hcomap)
   exact finrank_le_finrank_of_injective_of_isFractionRing K ψ.toLinearMap hψ
 
 theorem finrank_tensorProduct_eq_finrank_of_flat

@@ -50,7 +50,7 @@ theorem s13_mem_Lp_sup_Sp_of_inner {M : Subgroup G} {p : ℕ} (hp : p.Prime) (hp
       (Subgroup.centralizer_le (s13_Thirteen2_pElementSubgroup_le p (CFSG.layer (Bar2 M)))) hb'
   have hbar : (QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨x, hxM⟩ : Bar2 M) ∈
       barImage M (F13.Lp M p ⊔ F13.Sp M p) := by
-    rw [s13_barImage_sup (s13_Lp_le M p) (s13_Sp_le M p), hab]
+    rw [UC22.u4x_barImage_sup (s13_Lp_le M p) (s13_Sp_le M p), hab]
     exact Subgroup.mul_mem_sup ha'E hb'S
   have : ((F13.Lp M p).subgroupOf M).Normal := s13_Lp_normal M p
   have : ((F13.Sp M p).subgroupOf M).Normal := s13_Sp_normal M p

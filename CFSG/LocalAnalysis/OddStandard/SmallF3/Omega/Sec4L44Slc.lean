@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4SlcProj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Struct
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -127,7 +128,7 @@ theorem sec4_elemAbelian_slc [Finite G] {t : G} {L S B : Subgroup G} (hL : IsOme
   have htS : t ∈ S := sec4_t_mem_S hS ht
   have hE'eleb : CFSG.Open.IsElemAbelian 2 E' := by
     refine CFSG.Open.IsElemAbelian.sup_of_commute hEa
-      (CFSG.Open.isElemAbelian_zpowers (by rw [pow_two]; exact ht2)) ?_
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [pow_two]; exact ht2)) ?_
     intro a ha b hb
     obtain ⟨p, hp, hp2, ha'⟩ := hdec a ha
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
@@ -182,7 +183,7 @@ theorem sec4_elemAbelian_slc [Finite G] {t : G} {L S B : Subgroup G} (hL : IsOme
     · exact orderOf_eq_one_iff.mp h
     · rw [h] at hodd; exact absurd hodd (by decide)
   have hE'card : Nat.card E' = 2 * Nat.card E₁ := by
-    rw [hE'eq, sec4_natCard_sup_of_commute_of_inf_bot (fun a ha b hb =>
+    rw [hE'eq, card_sup_of_commute_of_inf (fun a ha b hb =>
       hE'eleb.comm ((inf_le_left : E₁ ≤ E') ha) ((le_sup_right : zpowers t ≤ E') hb)) hE1zt,
       Nat.card_zpowers, ht, Nat.mul_comm (Nat.card E₁) 2]
   have hE'le7 : Nat.card E' ≤ 2 ^ 7 := by

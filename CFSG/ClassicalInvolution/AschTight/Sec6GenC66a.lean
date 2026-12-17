@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec6GenCent2
 public import CFSG.ClassicalInvolution.Asc77.AscL62C66a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -136,7 +138,7 @@ theorem caseI (hΩ : HypOmegaGen Ω)
       intro b hb
       have h1 := orbit_commute c.hBc c.hBorb S.one_mem hyS hb (B.inv_mem htB)
       simp only [one_mul, inv_one, mul_one] at h1
-      have htb : t * b = b * t := cyclic_comm c.hBc htB hb
+      have htb : t * b = b * t := mul_comm_of_isCyclic c.hBc htB hb
       have hcy' : cy = t * (y * t⁻¹ * y⁻¹) := by rw [hcy]; group
       rw [hcy']
       calc t * (y * t⁻¹ * y⁻¹) * b = t * ((y * t⁻¹ * y⁻¹) * b) := by group

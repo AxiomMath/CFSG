@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Coordinator.TwistedThree
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TrialityA2TwoToral
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 set_option linter.unusedSectionVars false
 
@@ -123,7 +124,7 @@ theorem closure_cenGen_twistedGroup_three_of_eq {K : Type} [Field K] [Finite K] 
     exact this
   have hoL : orderOf L = 3 := by
     rw [orderOf_injective (Matrix.SpecialLinearGroup.map (n := Fin 2)
-      (fixedField σ.toRingHom).subtype) (sl_map_injective _) M, hM]
+      (fixedField σ.toRingHom).subtype) (sl2_map_injective _) M, hM]
   have hov : orderOf v = 3 := by
     rw [orderOf_injective (slShort σ.toRingHom hσ3') (slShort_injective hσ3') L, hoL]
   have hb₀theta : ((b₀ : twistedGroup σ.toRingHom) : adjointGroup d4 K) ∈

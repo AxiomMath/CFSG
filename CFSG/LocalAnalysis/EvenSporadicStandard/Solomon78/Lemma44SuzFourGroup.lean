@@ -10,6 +10,12 @@ public import CFSG.Sporadic.SuzOddCore.SmallModel
 public import Certificates.Certificate10740
 public import Certificates.Certificate26990
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Lemma44SuzL34
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.Suz10740F
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.Suz26680F
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.Suz26990F
 
 public section
 
@@ -42,7 +48,7 @@ private theorem suzAB_facts :
     suzWord suzWordA ∈ suzM ∧ suzWord suzWordB ∈ suzM ∧
     suzWord suzWordA * suzInv 0 = suzInv 0 * suzWord suzWordA ∧
     suzWord suzWordB * suzInv 0 = suzInv 0 * suzWord suzWordB := by
-  have h := Certificates.certificate26680
+  have h := CertificateChecks.KernelSpor.S26680.check26680
   simp only [suzRowCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨hlet, hinv⟩, hrel⟩, _⟩, _⟩, _⟩, _⟩ := h
   simp only [suzLettersOK, Bool.and_eq_true] at hlet
@@ -77,7 +83,7 @@ private theorem suzE0_facts :
     e1 * suzWord suzWordB = suzWord suzWordB * e1 ∧
     suzWord suzWordD * t = t * suzWord suzWordD ∧
     suzWord suzWordD * e1 ≠ e1 * suzWord suzWordD := by
-  have h := Certificates.certificate10740
+  have h := CertificateChecks.KernelSpor.S26990.check10740
   simp only [suzE0Check, suzCommutes, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hlN, hlD⟩, hiN⟩, hn3raw⟩, hn1raw⟩, hcNA⟩, hcNB⟩, he12raw⟩,
     hcte⟩, he1tne⟩, hnconj⟩, hce1A⟩, hce1B⟩, hctD⟩, hncD⟩ := h
@@ -124,10 +130,6 @@ private theorem suzE0_facts :
     rw [he] at hncD
     exact Bool.noConfusion hncD
 
-private theorem arr2_get0 {α : Type} [Inhabited α] (a b : α) : (#[a, b] : Array α)[0]! = a := rfl
-
-private theorem arr2_get1 {α : Type} [Inhabited α] (a b : α) : (#[a, b] : Array α)[1]! = b := rfl
-
 private theorem suzK_facts :
     suzK ≤ suzM ∧ (∀ k ∈ suzK, k * suzInv 0 = suzInv 0 * k) ∧ ⁅suzK, suzK⁆ = suzK ∧
       Nat.card suzK = 20160 := by
@@ -157,7 +159,7 @@ private theorem suzK_facts :
       simpa [gs2] using range_fun_two suzA suzB
     rw [e] at this
     exact this
-  have h2 := Certificates.certificate26990
+  have h2 := CertificateChecks.KernelSpor.S26990.check26990
   simp only [suzPinCheck, Bool.and_eq_true] at h2
   obtain ⟨⟨⟨⟨hpl, _⟩, hperf⟩, _⟩, hK⟩ := h2
   simp only [suzPinLetters, Bool.and_eq_true, beq_iff_eq] at hpl
@@ -225,7 +227,7 @@ private theorem suzFourGroup_data :
   obtain ⟨hn3_amb, hn1_amb, hcNA, hcNB, he12_amb, hcte_amb, he1t_amb, hnconj_amb, hce1A,
     hce1B, hctD, hncD⟩ := suzE0_facts
   obtain ⟨hKsuzM, hKcent0, hKperf, hKcard⟩ := suzK_facts
-  have h10740 := Certificates.certificate10740
+  have h10740 := CertificateChecks.KernelSpor.S26990.check10740
   simp only [suzE0Check, suzCommutes, Bool.and_eq_true, Bool.not_eq_true'] at h10740
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hlN, hlD⟩, _⟩, _⟩, _⟩, _⟩, _⟩, _⟩, _⟩, _⟩, _⟩, _⟩, _⟩, _⟩, _⟩ :=
     h10740
@@ -275,7 +277,7 @@ private theorem suzFourGroup_data :
     exact CFSG.GroupTheory.coe_closure_pair_eq ht2 he12 hcomm ht1 he1ne he1t.symm
   have hEcard : Nat.card Et = 4 := by
     change Nat.card (Subgroup.closure ({t, e1} : Set ↥suzM)) = 4
-    exact CFSG.GroupTheory.card_closure_pair_eq_four ht2 he12 hcomm ht1 he1ne he1t.symm
+    exact w183k3_card_closure_pair ht2 he12 hcomm ht1 he1ne he1t.symm
   have hsq : ∀ e ∈ Et, e ^ 2 = 1 := by
     intro e he
     change e ∈ (Et : Set ↥suzM) at he
@@ -315,7 +317,7 @@ private theorem suzFourGroup_data :
       _ = 161280 := by
           simpa [CFSG.Sporadic.SuzOddCore.centM] using hcardCentM
   have hcardE1 : Nat.card (Subgroup.centralizer ({e1} : Set ↥suzM)) = 161280 := by
-    have hmap := CFSG.centralizer_singleton_map (MulAut.conj n) t
+    have hmap := map_centralizer_singleton_eq (MulAut.conj n) t
     rw [MulAut.conj_apply, hconj_t] at hmap
     rw [← hmap, Subgroup.card_map_of_injective (MulAut.conj n).injective, hcard_t]
   have hcardTe1 : Nat.card (Subgroup.centralizer ({t * e1} : Set ↥suzM)) = 161280 := by
@@ -325,7 +327,7 @@ private theorem suzFourGroup_data :
         _ = n ^ 2 * t * (n ^ 2)⁻¹ := by
           rw [pow_two, mul_inv_rev]
           group
-    have hmap := CFSG.centralizer_singleton_map (MulAut.conj (n ^ 2)) t
+    have hmap := map_centralizer_singleton_eq (MulAut.conj (n ^ 2)) t
     rw [MulAut.conj_apply, ← hconj_eq] at hmap
     rw [← hmap, Subgroup.card_map_of_injective (MulAut.conj (n ^ 2)).injective, hcard_t]
   have hcent_card : ∀ e ∈ Et, e ≠ 1 →
@@ -556,20 +558,20 @@ private theorem fourGroupAt_transport {S T : Type*} [Group S] [Group T] (f : S �
   · rintro e ⟨x, hx, rfl⟩ hne
     have hxne : x ≠ 1 := fun hx1 => hne (by rw [hx1, map_one])
     change Nat.card (Subgroup.centralizer ({f.symm x} : Set S)) = 161280
-    rw [← CFSG.centralizer_singleton_map f.symm x,
+    rw [← map_centralizer_singleton_eq f.symm x,
       Subgroup.card_map_of_injective f.symm.injective, hcent x hx hxne]
-  · rw [← CFSG.RankThree.Asc83Table.map_equiv_centralizer_eq f.symm E, hcentE,
+  · rw [← map_centralizer_tri f.symm E, hcentE,
       Subgroup.map_sup]
   · rw [← Subgroup.map_inf_eq H E f.symm.toMonoidHom f.symm.injective, hHE,
       Subgroup.map_bot]
-  · rw [← CFSG.RankThree.Asc83Table.map_equiv_centralizer_eq f.symm E]
+  · rw [← map_centralizer_tri f.symm E]
     exact Subgroup.map_mono hHle
-  · rw [← CFSG.RankThree.Asc83Table.map_equiv_centralizer_eq f.symm E,
+  · rw [← map_centralizer_tri f.symm E,
       ← Subgroup.map_commutator, hderC]
   · rw [← Subgroup.map_commutator, hderH]
   · rw [Subgroup.card_map_of_injective f.symm.injective, hHcard]
   · rw [MulEquiv.orderOf_eq, hordn]
-  · rw [← CFSG.RankThree.Asc83Table.map_equiv_centralizer_eq f.symm H]
+  · rw [← map_centralizer_tri f.symm H]
     exact Subgroup.mem_map_of_mem f.symm.toMonoidHom hnCH
   · rw [← Subgroup.map_equiv_normalizer_eq E f.symm]
     exact Subgroup.mem_map_of_mem f.symm.toMonoidHom hnNE

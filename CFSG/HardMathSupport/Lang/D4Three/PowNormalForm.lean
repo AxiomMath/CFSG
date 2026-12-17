@@ -17,19 +17,6 @@ section InnerSquare
 
 open CFSG.StandardType.RecipeExcLang
 
-theorem coe_conj_mul_exactNormalAut_one {K : Type} [Field K]
-    (g : adjointGroup Tag.D4 K) (a : Fin Tag.D4.rank → Kˣ) (h : adjointGroup Tag.D4 K) :
-    ((MulAut.conj g * exactNormalAut Tag.D4 K a 1 0) h : ModGL Tag.D4 K) =
-      ((g : ModGL Tag.D4 K) * rootDiagUnit Tag.D4 a) * (h : ModGL Tag.D4 K) *
-        ((g : ModGL Tag.D4 K) * rootDiagUnit Tag.D4 a)⁻¹ := by
-  have h1 : Units.map (entrywiseHom (1 : K ≃+* K).toRingHom) (h : ModGL Tag.D4 K) = h := by
-    have e1 : (1 : K ≃+* K).toRingHom = RingHom.id K := RingHom.ext fun _ => rfl
-    rw [e1]
-    exact Units.ext (entrywise_id (R := K) _)
-  rw [MulAut.mul_apply, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv,
-    coe_exactNormalAut, exactQ_zero, h1]
-  group
-
 theorem exists_inner_sq_conj_mul_exactNormalAut_one {K : Type} [Field K]
     (g : adjointGroup Tag.D4 K) (a : Fin Tag.D4.rank → Kˣ) :
     ∃ h : adjointGroup Tag.D4 K,
@@ -38,8 +25,8 @@ theorem exists_inner_sq_conj_mul_exactNormalAut_one {K : Type} [Field K]
     mul_mem (adjointGroup_le_inndiagGroup g.2) (rootDiagUnit_mem_inndiagGroup a)
   refine ⟨⟨_, sq_mem_adjointGroup_of_mem_inndiagGroup hγ⟩, ?_⟩
   refine MulEquiv.ext fun u => Subtype.ext ?_
-  rw [pow_two, MulAut.mul_apply, coe_conj_mul_exactNormalAut_one,
-    coe_conj_mul_exactNormalAut_one, MulAut.conj_apply]
+  rw [pow_two, MulAut.mul_apply, Solomon.Coordinator.LieSemisimple.coe_conj_mul_exactNormalAut_one,
+    Solomon.Coordinator.LieSemisimple.coe_conj_mul_exactNormalAut_one, MulAut.conj_apply]
   simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_rev, pow_two]
   group
 
@@ -58,7 +45,7 @@ theorem exists_normal_form_of_pow_eq_one (α : MulAut (adjointGroup Tag.D4 K)) {
   have hA : β ∈ unipotentPairAut Tag.D4 K := ⟨hU, hV⟩
   obtain ⟨π, hπ⟩ := exists_perm_map_simple hA
   have hβp : β ^ p = MulAut.conj (((List.range p).map fun i => (β ^ i) c).prod)⁻¹ := by
-    have h1 := conj_mul_pow c β p
+    have h1 := conj_mul_pow_aut c β p
     have h2 : MulAut.conj (((List.range p).map fun i => (β ^ i) c).prod) * β ^ p = 1 := by
       rw [← h1, hα]
     rw [eq_inv_of_mul_eq_one_right h2, map_inv]
@@ -99,6 +86,6 @@ theorem exists_normal_form_of_pow_eq_one (α : MulAut (adjointGroup Tag.D4 K)) {
     simpa using hπ i
   obtain ⟨a, σ, hβ⟩ := exists_normalAut_mul_graph (K := K) hπ'
   refine ⟨c, a, σ, ?_⟩
-  rw [hβ, d4Graph_zero, mul_one]
+  rw [hβ, Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one]
 
 end CFSG.HardMathSupport.Lang.D4Three

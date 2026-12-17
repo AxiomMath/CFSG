@@ -28,10 +28,6 @@ theorem e8_even_K4 : ∀ σ ∈ S14.E8, Perm.sign σ = 1 → σ ∈ K4L := by de
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 
-theorem s4_conjAct_eq_one_iff_rho (S : Setting4 G T L V) (g : ↥(normalizer (V : Set G))) :
-    conjAct V g = 1 ↔ S.frame.ρ g = 1 := by
-  rw [A4.conjAct_eq_one_iff, S.rho_eq_one_iff]
-
 theorem s4_card_coords (S : Setting4 G T L V) {A : Subgroup G}
     (hAN : A ≤ normalizer (V : Set G))
     (hAK : ∀ a : ↥(normalizer (V : Set G)), (a : G) ∈ A → S.frame.ρ a ∈ K4L) :
@@ -52,10 +48,10 @@ theorem s4_card_coords (S : Setting4 G T L V) {A : Subgroup G}
     decide_eq_true_iff
   refine ⟨f, hf, ?_, ?_⟩
   ·
-    rw [← card_autOn_eq_relIndex hAN]
+    rw [← AutOn.card_autOn_eq_relIndex hAN]
     set X := (A.subgroupOf (normalizer (V : Set G))).map S.frame.ρ with hX
     have h1 : Nat.card ↥(autOn A V) = Nat.card ↥X :=
-      Nat.card_congr (U3.mapMulEquivOfKer (conjAct V) S.frame.ρ (s4_conjAct_eq_one_iff_rho S)
+      Nat.card_congr (U3.mapMulEquivOfKer (conjAct V) S.frame.ρ (Setting4.conjAct_eq_one_iff' S)
         (A.subgroupOf (normalizer (V : Set G)))).toEquiv
     rw [h1]
     let φ : {i : Fin 4 // f i = true} → ↥X := fun i => ⟨k4F i.1, by

@@ -11,6 +11,9 @@ import CFSG.Quasithin.EmptyFaithful.S143FiveAux
 import CFSG.Quasithin.EmptyFaithful.S153QSL2
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21d
 public import CFSG.RankThree.SteinbergR3ELinearUnitaryOuterOrder
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -153,9 +156,9 @@ theorem uc22s2114_false_of_isL5_two {D : Data G} {Ch : Choice2011 G} (c : Ctx21 
       Group.isSolvable_of_isSolvable_injective
         (L.subtype.subgroupComap_injective _ L.subtype_injective)
     exact Group.isSolvable_of_surjective ((piInf L).subgroupMap_surjective _)
-  obtain ⟨Q, hQ⟩ := uc22p2214_isSylowOf_inf D.sylowM hL.1
+  obtain ⟨Q, hQ⟩ := ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1
   have hUW : (Q : Subgroup ↥L).map (piInf L) ≤ ((c.B0 ⊔ D.T).subgroupOf L).map (piInf L) := by
-    refine map_mono fun q hq => mem_subgroupOf.2 (mem_sup_right ?_)
+    refine map_mono fun q hq => mem_subgroupOf.2 (Subgroup.mem_sup_right ?_)
     have h := mem_map_of_mem L.subtype hq
     rw [hQ] at h
     exact h.1
@@ -166,14 +169,14 @@ theorem uc22s2114_false_of_isL5_two {D : Data G} {Ch : Choice2011 G} (c : Ctx21 
     rintro _ ⟨x, hx, rfl⟩
     rw [← uc22s2114_rhoInf_eq, rhoInf_mk]
     refine mem_map_of_mem _ (mem_subgroupOf.2 ?_)
-    rw [rhoInf_mk_coe]
-    exact mul_mem (mul_mem (mem_sup_left hb) (mem_subgroupOf.1 hx)) (inv_mem (mem_sup_left hb))
+    rw [actN_mk_coe]
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left hb) (mem_subgroupOf.1 hx)) (inv_mem (Subgroup.mem_sup_left hb))
   obtain ⟨y, hyN, hy1, hy5⟩ :=
     uc22s2114_exists_of_inner (center_barInf_eq_bot hL.2.2) hWα hin hb1 hα5
-  have hVs := CFSG.RankThree.GroupTheory.isSolvable_sup_of_le_normalizer (zpowers_le.2 hyN) hWs
+  have hVs := RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer (zpowers_le.2 hyN) hWs
     (inferInstance : Group.IsSolvable ↥(zpowers y))
   have h5V : 5 ∣ Nat.card ↥(((c.B0 ⊔ D.T).subgroupOf L).map (piInf L) ⊔ zpowers y) := by
-    have h := orderOf_dvd_natCard (⟨y, mem_sup_right (mem_zpowers y)⟩ :
+    have h := orderOf_dvd_natCard (⟨y, Subgroup.mem_sup_right (mem_zpowers y)⟩ :
       ↥(((c.B0 ⊔ D.T).subgroupOf L).map (piInf L) ⊔ zpowers y))
     rwa [Subgroup.orderOf_mk, orderOf_eq_prime hy5 hy1] at h
   have h25 : ¬ 25 ∣ Nat.card (BarInf L) := by
@@ -183,7 +186,7 @@ theorem uc22s2114_false_of_isL5_two {D : Data G} {Ch : Choice2011 G} (c : Ctx21 
     (isSylowTwoOf_map_piInf L Q) (hUW.trans le_sup_left) hVs h5V
   obtain ⟨e⟩ := CFSG.Open.StatedAPI.nonempty_mulEquiv_specialLinear_zmod_two_of_psl hSCM
   exact CFSG.Quasithin.QP.false_of_sylow_solv2 (F := ZMod 2) (X := X.map e.toMonoidHom)
-    (by simp) (Or.inr rfl) (CFSG.Quasithin.QP.isSylowTwoOf_map_equiv e (isSylowTwoOf_map_piInf L Q))
+    (by simp) (Or.inr rfl) (Quasithin.H13.F431.U42.isSylowTwoOf_top_map' e (isSylowTwoOf_map_piInf L Q))
     (by rw [← map_equiv_normalizer_eq X e]; exact map_mono hSX)
     (CFSG.Quasithin.QP.solv2_of_commutator _ (by rw [← map_commutator]; exact hX2.map _))
     (mem_map_of_mem e.toMonoidHom hgX)

@@ -11,11 +11,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 
 open CFSG.Open
 
-theorem i227ug_isElemAbelian_of_comm_pow {K : Type*} [Group K] {p : ℕ} {E : Subgroup K}
-    (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (hpow : ∀ x ∈ E, x ^ p = 1) :
-    IsElemAbelian p E :=
-  ⟨⟨⟨fun a b => Subtype.ext (hcomm a a.2 b b.2)⟩⟩, hpow⟩
-
 theorem i227ug_isElementaryAbelian_subgroupOf {K : Type*} [Group K] {p : ℕ} {E : Subgroup K}
     (U : Subgroup K) (hE : IsElemAbelian p E) : IsElementaryAbelian p (E.subgroupOf U) where
   is_comm := ⟨fun x y => Subtype.ext (Subtype.ext (by

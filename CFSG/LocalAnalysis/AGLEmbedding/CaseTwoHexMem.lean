@@ -8,6 +8,11 @@ import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNFGroup
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoReeAux
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeDiag
 import CFSG.LocalAnalysis.AGLEmbedding.SurvivorBarM
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -63,7 +68,7 @@ theorem D1PhaseThree.false_of_threeASix_mem (h : D1PhaseThree 3 P M H R)
     intro g hgP hgM
     have hg3 : IsPGroup 3 (Subgroup.zpowers g) :=
       P.isPGroup.to_le ((Subgroup.zpowers_le).mpr hgP)
-    exact mem_normalizer_barM hgM (D1PhaseThree.mem_normalizer_of_threeASix h hThree hcyc hzM
+    exact LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hgM (D1PhaseThree.mem_normalizer_of_threeASix h hThree hcyc hzM
       hz3 hCz hin hrk hL hZ hA6 hgM hg3)
   obtain ⟨E, hEP, hEe, hEc⟩ := CFSG.SectionRank.exists_pRank (by norm_num : 1 < 3)
     (P : Subgroup G)
@@ -71,7 +76,7 @@ theorem D1PhaseThree.false_of_threeASix_mem (h : D1PhaseThree 3 P M H R)
   have hE3 : IsPGroup 3 E := fun x => ⟨1, Subtype.ext (by simpa using hEe.2 x x.2)⟩
   set Eb := barM M E with hEb
   have hEbc : Nat.card Eb = Nat.card E := card_barM_of_isPGroup hp hp2 hEM hE3
-  have hEbe : IsElemAbelian 3 Eb := isElemAbelian_barM hEe
+  have hEbe : IsElemAbelian 3 Eb := isElemAbelian_barM_of_isElemAbelian hEe
   have h81 : 3 ^ 4 ≤ Nat.card Eb := by
     rw [hEbc, hEc]
     exact Nat.pow_le_pow_right (by norm_num) hP4
@@ -81,11 +86,11 @@ theorem D1PhaseThree.false_of_threeASix_mem (h : D1PhaseThree 3 P M H R)
   have hEbin : ∀ x ∈ Eb, x ∈ A₀ ⊔ Cn := fun x hx =>
     ha x (hEbN hx) ⟨1, by rw [pow_one]; exact hEbe.2 x hx⟩
   have hEbNC : Eb ≤ Subgroup.normalizer (Cn : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := fun x hx =>
-    mem_normalizer_centralizer (hEbN hx)
+    mem_normalizer_centralizer_of_mem (hEbN hx)
   have hANC : A₀ ≤ Subgroup.normalizer (Cn : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := fun x hx =>
-    mem_normalizer_centralizer (Subgroup.le_normalizer hx)
+    mem_normalizer_centralizer_of_mem (Subgroup.le_normalizer hx)
   set F := Eb ⊓ Cn with hF
-  have hFe : IsElemAbelian 3 F := d1_isElemAbelian_of_le hEbe inf_le_left
+  have hFe : IsElemAbelian 3 F := IsElemAbelian.mono hEbe inf_le_left
   have hFz : F ≤ Subgroup.centralizer ({zb} : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := fun f hf =>
     Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hf.2 zb hzL).symm
   obtain ⟨hX₁c, hX₁e⟩ := card_sup_zpowers_elem (inf_le_right : F ≤ Cn) hzb3 hnC hFz hFe
@@ -115,8 +120,8 @@ theorem D1PhaseThree.false_of_threeASix_mem (h : D1PhaseThree 3 P M H R)
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left he)
         (Subgroup.mem_sup_right (Subgroup.inv_mem _ hk))⟩
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hlI) (Subgroup.mem_sup_left hk)
-  have hc1 := card_sup_mul_card_inf_eq_of_le_normalizer hEbNC
-  have hc2 := card_sup_mul_card_inf_eq_of_le_normalizer (inf_le_left.trans hANC :
+  have hc1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hEbNC
+  have hc2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (inf_le_left.trans hANC :
     I ≤ Subgroup.normalizer (Cn : Set (↥M ⧸ CFSG.pCore 2 ↥M)))
   have hkey : Nat.card Eb * Nat.card (Cn ⊓ I : Subgroup (↥M ⧸ CFSG.pCore 2 ↥M)) =
       Nat.card I * Nat.card F := by

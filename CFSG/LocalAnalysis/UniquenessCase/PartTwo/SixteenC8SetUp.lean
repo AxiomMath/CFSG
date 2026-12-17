@@ -79,7 +79,7 @@ theorem c8_exists_sylow_inf (D : Data G) (K : Subgroup G) :
   obtain ⟨S, hS, -⟩ := exists_isSylowIn_ge 2
     (bot_le : (⊥ : Subgroup G) ≤ D.M ⊓ K) IsPGroup.of_bot
   obtain ⟨T', hT', hST'⟩ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC6.exists_isSylowOf_ge
+    RankThreeTheoremC.zje_exists_isSylowOf_ge
       (hS.le.trans inf_le_left) hS.isPGroup
   have hT'M : T' ≤ D.M := by
     obtain ⟨Q, hQ⟩ := hT'

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.A6A6.Decomp
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,12 +11,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.EvenSporadicStandard.HSStd.Zassenhaus.A6A6
 
 variable {E : Type} [Group E]
-
-private theorem orderOf_conj' {G : Type*} [Group G] (g x : G) :
-    orderOf (g * x * g⁻¹) = orderOf x :=
-  (SemiconjBy.orderOf_eq g (x := x) (y := g * x * g⁻¹) (by
-    show g * x = (g * x * g⁻¹) * g
-    group)).symm
 
 theorem sec8t84d1_exists_order5 {A : Subgroup (MulAut E)}
     (hA : Nonempty (↥A ≃* alternatingGroup (Fin 6))) : ∃ a ∈ A, orderOf a = 5 := by
@@ -47,7 +43,7 @@ theorem sec8t84d1_le_of_order5 {A B : Subgroup (MulAut E)}
             orderOf (((x : ↥A) : MulAut E)) := by
           calc orderOf (((g * x * g⁻¹ : ↥A) : MulAut E))
               = orderOf (g * x * g⁻¹ : ↥A) := Subgroup.orderOf_coe _
-            _ = orderOf (x : ↥A) := orderOf_conj' g x
+            _ = orderOf (x : ↥A) := Monster.GMS.orderOf_conj_aux g x
             _ = orderOf (((x : ↥A) : MulAut E)) := (Subgroup.orderOf_coe _).symm
         rw [hconj]
         exact (hS x).1 hx))

@@ -18,7 +18,6 @@ public import Certificates.Certificate3109
 public import Certificates.Certificate17451
 public import Certificates.Certificate214034
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23Sylow
-public import Certificates.Certificate13622Base
 
 public section
 

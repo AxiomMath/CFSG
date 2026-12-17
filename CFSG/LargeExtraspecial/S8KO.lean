@@ -1,12 +1,13 @@
 module
 
 public import CFSG.LargeExtraspecial.S8KK
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.S8
 
@@ -65,7 +66,7 @@ theorem card_eq_two_mul_card_nqSub (htt : t * t = 1) (ht1 : t ≠ 1) (hXN : X �
       have h1 : nqMk ⟨(x : S.O), hXN x.2⟩ = 0 :=
         (coe_toAdd_nqSubHom hXN x).symm.trans
           (congrArg Subtype.val (congrArg Multiplicative.toAdd h))
-      rcases eq_one_or_eq_of_mem_zpowers htt ((nqMk_eq_zero_iff _).mp h1) with h2 | h2
+      rcases mem_zpowers_involution htt ((nqMk_eq_zero_iff _).mp h1) with h2 | h2
       · rw [show x = 1 from Subtype.ext h2]
         exact one_mem _
       · rw [show x = ⟨t, htX⟩ from Subtype.ext h2]
@@ -121,7 +122,7 @@ theorem eleven_le_finrank_clSub_inf :
   have hτa := hτV _ (cl_a_mem_Vt ht)
   have hτP : ∀ p ∈ S.clSub (S.QG ⊓ S.Qa g),
       (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) p ∈ S.clSub (S.QG ⊓ S.Qa g) := fun p hp =>
-    apply_mem_clSub_of_apply_cl_eq haQ H.conj_ne hτM hτa hp
+    S6.apply_mem_clSub_of_fix haQ H.conj_ne hτM hτa hp
   have e2 := (finrank_clSub_inf_fixSpace H C hτP).2
   have e1 := finrank_clSub_inf_Vt H C ht ht1 hVQ
   set P := S.clSub (S.QG ⊓ S.Qa g) with hP
@@ -215,7 +216,7 @@ theorem apply_mem_perp_map {Y : Submodule (ZMod 2) S.Qt} (y : S.O) {w : S.Qt}
       S2.perp S.q (Y.map ((y : S.Qt ≃ₗ[ZMod 2] S.Qt) : S.Qt →ₗ[ZMod 2] S.Qt)) := by
   refine (S2.mem_perp).mpr fun v hv => ?_
   obtain ⟨u, hu, rfl⟩ := hv
-  rw [LinearEquiv.coe_coe, TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup y.2]
+  rw [LinearEquiv.coe_toLinearMap, TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup y.2]
   exact (S2.mem_perp).mp hw u hu
 
 theorem apply_mem_perp_of_mem_Rbar {r : S.O} (hr : r ∈ Rbar S g t) {w : S.Qt}

@@ -157,7 +157,7 @@ theorem ggF4Small_a4
   have hW4' : GGWeylOfType 3
       (CFSG.LieType.RootSystem.coxeterMatrix (CFSG.LieType.Chevalley.isFiniteType_cartan .F4))
       (ggAutomizerJoin L Bs ks) := by
-    rw [← coxeterF4_eq]
+    rw [← pnx_hmat_F4]
     exact hW4
   obtain ⟨e, he⟩ := hW4'
   refine ggF4Small_a4_abstract (iF4 0) (iF4 3) conj_simple_F4 ?_ hBsE e he hA₀ hfix hzBs hz1

@@ -14,11 +14,7 @@ namespace CFSG.GH74.Filter
 
 open CFSG.Blueprint CFSG.SectionRank CFSG.SectionRank.Native
 
-theorem co2_secCheck :
-    (ops2 22).secCheck co2Sec = true :=
-  Certificates.certificate5025
-
 theorem not_gen4_Co2 : ¬ Gen4 NativeSporadic.Co2 :=
-  (spec2 22).not_gen4_of_secCheck co2Sec co2_secCheck (by decide)
+  (spec2 22).not_gen4_of_secCheck co2Sec Certificates.certificate5025 (by decide)
 
 end CFSG.GH74.Filter

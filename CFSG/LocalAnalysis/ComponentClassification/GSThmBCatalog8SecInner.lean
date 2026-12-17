@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4LayerB
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Sec8
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -60,11 +63,6 @@ open SymplecticHigher SymplecticFlag
 
 variable {K : Type} [Field K]
 
-theorem card_range_dvd {G G' : Type*} [Group G] [Group G'] [Finite G] (φ : G →* G') :
-    Nat.card φ.range ∣ Nat.card G := by
-  rw [MonoidHom.range_eq_map]
-  exact (Subgroup.card_map_dvd ⊤ φ).trans (by rw [Subgroup.card_top])
-
 theorem card_centralizer_T1_dvd [Finite K] (h2 : (2 : K) ≠ 0) :
     Nat.card (centralizer {T1 K}) ∣ Nat.card (SpecialLinearGroup (Fin 2) K) ^ 2 := by
   have h : centralizer {T1 K} = (blkSL K).range := by
@@ -114,27 +112,21 @@ theorem card_centralizer_proj_dvd [Finite K] (h2 : (2 : K) ≠ 0) (T : StatedSp 
   have h := card_fixOf_dvd h2 (MulAut.conj T) hθα
   rwa [fixOf_conj, fixOf_conj] at h
 
-theorem card_centralizer_conj {G : Type*} [Group G] (u g : G) :
-    Nat.card (centralizer {g⁻¹ * u * g}) = Nat.card (centralizer {u}) := by
-  have h := map_centralizer_singleton (MulAut.conj g⁻¹) u
-  rw [MulAut.conj_apply, inv_inv] at h
-  rw [← h, card_map_of_injective (MulAut.conj g⁻¹).injective]
-
 theorem not_dvd_card_centralizer_P [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hf : 1 ≤ f) (hK : Nat.card K = p ^ f) {u : StatedProj (StatedSp 2 K)} (hu : orderOf u = 2) :
     ¬ Cat8.ordL2 ((p ^ f) ^ 2) ∣ Nat.card (centralizer {u}) := by
   have : Fact p.Prime := ⟨hp⟩
   have hodd : Odd (Nat.card K) := odd_card_of_card_eq hp hp2 hK
   have hqodd : Odd (p ^ f) := hK ▸ hodd
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have : CharP K p := finite_field_prime_power_characteristic hp hf hK
   have hq3 : 3 ≤ p ^ f := by
     have h3 : 3 ≤ p := by have := hp.two_le; omega
     exact h3.trans (Nat.le_self_pow (by omega) p)
   have hSL : Nat.card (SpecialLinearGroup (Fin 2) K) = p ^ f * ((p ^ f) ^ 2 - 1) := by
-    rw [card_SL2, hK]
+    rw [card_specialLinearGroup_two, hK]
   obtain ⟨g, hg⟩ := exists_conj_of_orderOf_eq_two hodd hu
-  rw [← card_centralizer_conj u g]
+  rw [← card_centralizer_inv_mul_mul u g]
   intro hdvd
   rcases hg with hg | hg <;> rw [hg] at hdvd
   ·
@@ -181,7 +173,7 @@ theorem cfSec8InnerCentralizer : CFSec8InnerCentralizer := by
   rw [CatFactsSp4.cfSec8JOrder Y p f hp hp2 hf hY]
   rcases hK with hK | ⟨rfl, rfl, ⟨e⟩⟩
   · obtain ⟨-, -, F, _, _, hF, ⟨e⟩⟩ := CFSG.GH74.Generic.lieModel_psp_data hK
-    have hc := CatFactsSp4.map_centralizer_singleton e t
+    have hc := map_centralizer_singleton_eq e t
     have hcard : Nat.card (centralizer ({t} : Set K₀)) =
         Nat.card (centralizer ({e t} : Set _)) := by
       rw [← hc, card_map_of_injective e.injective]
@@ -191,7 +183,7 @@ theorem cfSec8InnerCentralizer : CFSec8InnerCentralizer := by
     intro hdvd
     have h5 : 5 ∣ Nat.card (centralizer ({t} : Set K₀)) :=
       (show 5 ∣ Cat8.ordL2 ((3 ^ 1) ^ 2) by decide).trans hdvd
-    have hc := CatFactsSp4.map_centralizer_singleton e t
+    have hc := map_centralizer_singleton_eq e t
     have hcard : Nat.card (centralizer ({e t} : Set (alternatingGroup (Fin 8)))) =
         Nat.card (centralizer ({t} : Set K₀)) := by
       rw [← hc, card_map_of_injective e.injective]

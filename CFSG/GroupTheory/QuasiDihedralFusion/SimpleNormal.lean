@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.QuasiDihedralFusion.Quotient
 public import CFSG.CharacterTheory.Wreathed.SimpleOddIndexQuotient
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 
@@ -264,7 +265,7 @@ theorem IsQDGroup.involutionClosure_quotient_oddCore (hH : IsQDGroup H) :
       ∀ N : Subgroup (H ⧸ CFSG.oddCore H), N.Normal → N ≠ ⊥ →
         involutionClosure (H ⧸ CFSG.oddCore H) ≤ N := by
   have hG : IsQDGroup (H ⧸ CFSG.oddCore H) := isQDGroup_quotient_oddCore_iff.mpr hH
-  have hcore := actual_oddCore_quotient_eq_bot H
+  have hcore := ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot H
   obtain ⟨hsimple, hodd, hle⟩ := hG.involutionClosure_isSimple hcore
   refine ⟨hsimple, hodd, hG.involutionClosure_isQDGroup hcore, hle, fun N hN hne => ?_⟩
   have : N.Normal := hN

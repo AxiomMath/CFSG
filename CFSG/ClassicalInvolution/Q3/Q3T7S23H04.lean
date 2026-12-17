@@ -116,7 +116,7 @@ section Rows
 
 
 theorem e4GenSp_3 (hadm : StatedLieAdmissible .PSp 2 3 1) : E4GenAt 3 .PSp 2 1 := by
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := Q3W.two_ne_zero_gf3
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   intro R hR R' hR' hne hcomm x hx hx2 hx1 x' hx' hx'2 hx'1 hxx' a ha haa b hb hbb
   have hRl := (ModelFacts.fund_iff_isLongRootSp2 hadm h2 R).1 hR
   have hRl' := (ModelFacts.fund_iff_isLongRootSp2 hadm h2 R').1 hR'
@@ -128,7 +128,7 @@ theorem e4GenSp_3 (hadm : StatedLieAdmissible .PSp 2 3 1) : E4GenAt 3 .PSp 2 1 :
     ha haa hb hbb (hcomm a ha b hb))
 
 theorem e4GenSL_3 : E4GenAt 3 .PSL 4 1 := by
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := Q3W.two_ne_zero_gf3
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   intro R hR R' hR' hne hcomm x hx hx2 hx1 x' hx' hx'2 hx'1 hxx' a ha haa b hb hbb
   have hRl := fundamentalSubgroups_psl_subset (m := 3) (F := GaloisField 3 1) (by norm_num) hR
   have hRl' := fundamentalSubgroups_psl_subset (m := 3) (F := GaloisField 3 1) (by norm_num) hR'

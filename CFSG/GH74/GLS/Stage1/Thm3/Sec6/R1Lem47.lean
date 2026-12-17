@@ -1,6 +1,11 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1Ctx
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -10,16 +15,6 @@ open Subgroup CFSG.GH74.GLS.Stage1.Thm3.Sec4.M
 
 variable {G : Type} [Group G] [Finite G] {z : G} {S P Q F : Subgroup G} {FA : G → Prop}
 
-omit [Finite G] in
-theorem sq_one_of_orderOf_two {x : G} (h : orderOf x = 2) : x * x = 1 := by
-  have := pow_orderOf_eq_one x
-  rw [h] at this
-  simpa [sq] using this
-
-omit [Finite G] in
-theorem orderOf_two_of_sq_one {x : G} (hx : x * x = 1) (hx1 : x ≠ 1) : orderOf x = 2 :=
-  orderOf_eq_prime (by simpa [sq] using hx) hx1
-
 namespace Cfg1
 
 theorem z_mem_F (h : Cfg1 G z S P Q F FA) : z ∈ F := h.Q_le_F h.z_Q
@@ -28,11 +23,11 @@ theorem invol_F (h : Cfg1 G z S P Q F FA) (hF : IsCyclic ↥F) {f : G} (hf : f �
     f = 1 ∨ f = z := by
   by_cases hf1 : f = 1
   · exact Or.inl hf1
-  · exact Or.inr (B.cyclic_invol_unique hF hf h.z_mem_F hf2 h.z_sq hf1 h.z_ne)
+  · exact Or.inr (cyc_inv_unique hF hf h.z_mem_F hf2 h.z_sq hf1 h.z_ne)
 
 theorem P_inf_F (h : Cfg1 G z S P Q F FA) {x : G} (hxP : x ∈ P) (hxF : x ∈ F) : x = 1 ∨ x = z := by
   have hxQ : x ∈ Q := by
-    have : x ∈ F ⊓ (P ⊔ Q) := ⟨hxF, mem_sup_left hxP⟩
+    have : x ∈ F ⊓ (P ⊔ Q) := ⟨hxF, Subgroup.mem_sup_left hxP⟩
     rwa [← h.Q_eq] at this
   exact h.PQ_inf x hxP hxQ
 
@@ -68,7 +63,7 @@ theorem four_le_card_Q (h : Cfg1 G z S P Q F FA) (hF : IsCyclic ↥F) {q : G} (h
     exact hq1 (orderOf_eq_one_iff.1 (by simpa using hk'))
   have hk1 : k ≠ 1 := by
     rintro rfl
-    have hsq : q * q = 1 := sq_one_of_orderOf_two (by simpa using hk')
+    have hsq : q * q = 1 := mul_self_eq_one_of_orderOf_eq_two (by simpa using hk')
     rcases h.invol_F hF hqF hsq with h1 | h1
     · exact hq1 h1
     · exact hqz h1
@@ -105,7 +100,7 @@ theorem invol_PF_in_R (h : Cfg1 G z S P Q F FA) (hF : IsCyclic ↥F)
   have hle : orderOf f ≤ Nat.card ↥Q :=
     (Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one hf4)).trans h4
   have hfQ : f ∈ Q := B.mem_of_orderOf_le hF h.Q_le_F hF2 hf hle
-  exact mul_mem (mem_sup_left hp) (mem_sup_right hfQ)
+  exact mul_mem (Subgroup.mem_sup_left hp) (Subgroup.mem_sup_right hfQ)
 
 theorem z_mem_four (h : Cfg1 G z S P Q F FA) {U : Subgroup G} (hU : Four U) (hUS : U ≤ S)
     (hUn : ∀ s ∈ S, ∀ v ∈ U, s * v * s⁻¹ ∈ U) : z ∈ U := by
@@ -170,7 +165,7 @@ theorem exists_q (h : Cfg1K G z S P Q F FA) (hF : IsCyclic ↥F) : ∃ q ∈ Q, 
   have hRP : P ⊔ Q ≤ P := sup_le le_rfl hQP
   obtain ⟨y, hyS, hy2, hyPF⟩ := h.toCfg1.exists_outside hF
   obtain ⟨E, hES, hEx, hE8⟩ := h.rank3
-  have hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb => B.comm_of_forall_sq hEx ha hb
+  have hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb => comm_of_sq hEx ha hb
   have hcov : ∀ e ∈ E, e ∈ P ⊔ F ∨ e * y⁻¹ ∈ P ⊔ F := fun e he =>
     B.mem_or_mul_inv_mem h.idx hyS hyPF (hES he)
   obtain ⟨e₀, he₀E, he₀PF⟩ : ∃ e₀ ∈ E, e₀ ∉ P ⊔ F := by
@@ -217,7 +212,7 @@ theorem exists_q (h : Cfg1K G z S P Q F FA) (hF : IsCyclic ↥F) : ∃ q ∈ Q, 
         rw [e2, h1, one_mul]
       · right; right; right
         rw [e2, h1]
-  have hcard := B.card_subgroup_le_finset E _ hsub
+  have hcard := card_subgroup_le_finset E _ hsub
   have h4 : ({1, z, e₀, z * e₀} : Finset G).card ≤ 4 := Finset.card_le_four
   omega
 

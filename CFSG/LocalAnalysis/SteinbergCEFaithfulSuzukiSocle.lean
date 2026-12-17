@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SteinbergCECommutingBlockSuzukiTits
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.SuzukiOuterOdd
 public import CFSG.LocalAnalysis.ComponentInitial.EscapingBlockQuotient
 public import CFSG.Sporadic.Schreier.TitsComponent
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -50,11 +51,11 @@ theorem faithful_Suzuki_socle_involution_component_exclusion
     rw [Subgroup.orderOf_mk]
     exact ha
   have hL1 : CFSG.Assembly.IsComponentOf L (W ⊓ centralizer ({a} : Set A)) :=
-    isComponentOf_of_le hL (le_inf hLW hL.1) inf_le_right
+    Assembly.IsComponentOf.of_le_of_le hL (le_inf hLW hL.1) inf_le_right
   have hL2 : CFSG.Assembly.IsComponentOf (L.subgroupOf W)
       (centralizer ({(⟨a, haW⟩ : W)} : Set W)) := by
     rw [← isComponentOf_map_iff W.subtype_injective, Subgroup.map_subgroupOf_eq_of_le hLW,
-      map_subtype_centralizer_singleton]
+      map_subtype_centralizer]
     exact hL1
   obtain ⟨K', hK'c⟩ := exists_isComponent_centralizer_of_mulEquiv φ hL2
   have := CFSG.Sporadic.Schreier.Tits.suzuki_involution_centralizer_solvable hK' (φ ⟨a, haW⟩)

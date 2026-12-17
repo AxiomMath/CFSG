@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MShapes
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MCoverAux1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MCoverAux2
+import CFSG.Shared.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders_2
+import CFSG.Shared.ClassicalInvolution.Orders.Classical
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6FactDefs
 
 public section
 
@@ -32,33 +36,11 @@ theorem ff6m_cover_solvable_iff (hρ : OddCentralCover ρ) :
     refine Group.isSolvable_of_ker_le_range ρ.ker.subtype ρ ?_
     rw [Subgroup.range_subtype]
 
-theorem ff6m_cover_twoRes (hρ : OddCentralCover ρ) :
-    (twoRes (⊤ : Subgroup A)).map ρ = twoRes (⊤ : Subgroup B) := by
-  unfold twoRes
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext b
-  constructor
-  · rintro ⟨a, ⟨-, haodd⟩, rfl⟩
-    exact ⟨Subgroup.mem_top _, haodd.of_dvd_nat (orderOf_map_dvd ρ a)⟩
-  · rintro ⟨-, hbodd⟩
-    obtain ⟨a, ha⟩ := hρ.surjective b
-    refine ⟨a, ⟨Subgroup.mem_top _, ?_⟩, ha⟩
-    have hker : a ^ orderOf b ∈ ρ.ker := by
-      rw [MonoidHom.mem_ker, map_pow, ha, pow_orderOf_eq_one]
-    have hpow : (a ^ orderOf b) ^ Nat.card ρ.ker = 1 :=
-      orderOf_dvd_iff_pow_eq_one.mp (Subgroup.orderOf_dvd_natCard ρ.ker hker)
-    have hdvd : orderOf a ∣ orderOf b * Nat.card ρ.ker := by
-      apply orderOf_dvd_of_pow_eq_one
-      rw [pow_mul]
-      exact hpow
-    exact (hbodd.mul hρ.odd_card_ker).of_dvd_nat hdvd
-
 theorem ff6m_cover_lift_involution (hρ : OddCentralCover ρ) {w : B}
     (hw : w ∈ twoRes (⊤ : Subgroup B)) (hw2 : w * w = 1) :
     ∃ u ∈ twoRes (⊤ : Subgroup A), u * u = 1 ∧ ρ u = w := by
   have hw' : w ∈ (twoRes (⊤ : Subgroup A)).map ρ := by
-    rw [ff6m_cover_twoRes hρ]
+    rw [ff6m_twoRes_aux hρ]
     exact hw
   obtain ⟨a, ha, haρ⟩ := Subgroup.mem_map.mp hw'
   have hpow := hρ.pow_card_ker (a := a) (by rw [haρ]; exact hw2)
@@ -78,7 +60,7 @@ theorem ff6m_cover_isL29 (hρ : OddCentralCover ρ) (h : LayerModel B .PSL 2 2) 
   obtain ⟨E, hE, hlie, hp⟩ := h
   have : E.Normal := hE
   obtain ⟨hs, hnc⟩ := ff_simple_of_lieModel_psl2 hlie
-  have hev : 2 ∣ Nat.card ↥E := by rw [ff_card_model_psl2 hlie]; norm_num
+  have hev : 2 ∣ Nat.card ↥E := by rw [ComponentClassification.GSThmB.X11.card_of_lieModel_psl_two_nine hlie]; norm_num
   obtain ⟨⟨e⟩, hx⟩ := ff6m_cover_layer (A := ↥C) hρ E hs hnc hev hp
   have hL : IsL29 (CFSG.layer ↥C) := LieModel.of_mulEquiv e.symm hlie
   have hX : IsL29 (CFSG.inSubgroup CFSG.layer C) :=
@@ -93,7 +75,7 @@ theorem ff6m_cover_isOmega5 (hρ : OddCentralCover ρ) (h : LayerModel B .PSp 2 
   obtain ⟨E, hE, hlie, hp⟩ := h
   have : E.Normal := hE
   obtain ⟨hs, hnc⟩ := ff_simple_of_lieModel_psp hlie
-  have hev : 2 ∣ Nat.card ↥E := by rw [ff_card_model_psp hlie]; norm_num
+  have hev : 2 ∣ Nat.card ↥E := by rw [card_lieModel_PSp_2_3 hlie]; norm_num
   obtain ⟨⟨e⟩, hx⟩ := ff6m_cover_layer (A := ↥C) hρ E hs hnc hev hp
   have hL : IsOmega5 (CFSG.layer ↥C) := LieModel.of_mulEquiv e.symm hlie
   have hX : IsOmega5 (CFSG.inSubgroup CFSG.layer C) :=
@@ -107,8 +89,8 @@ theorem ff6m_cover_isU33 (hρ : OddCentralCover ρ) (h : LayerModel B .PSU 3 1) 
       twoPrimeRes (twoRes C) = CFSG.inSubgroup CFSG.layer C := by
   obtain ⟨E, hE, hlie, hp⟩ := h
   have : E.Normal := hE
-  obtain ⟨hs, hnc⟩ := ff_simple_of_lieModel_psu3 hlie
-  have hev : 2 ∣ Nat.card ↥E := by rw [ff_card_model_psu3 hlie]; norm_num
+  obtain ⟨hs, hnc⟩ := ClassicalInvolution.Q3.PhilipHall.Frame.u33_isSimpleGroup hlie
+  have hev : 2 ∣ Nat.card ↥E := by rw [LieModel.card_psu_three_three hlie]; norm_num
   obtain ⟨⟨e⟩, hx⟩ := ff6m_cover_layer (A := ↥C) hρ E hs hnc hev hp
   have hL : IsU33 (CFSG.layer ↥C) := LieModel.of_mulEquiv e.symm hlie
   have hX : IsU33 (CFSG.inSubgroup CFSG.layer C) :=

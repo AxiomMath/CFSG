@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Gagen1521Defs
 public import CFSG.RankThree.PartTwo.Sec15.Gagen1521UTools
 public import CFSG.RankThree.PartTwo.Sec15.Item1520StepsProofDefs
 public import CFSG.RankThree.PartTwo.Sec15.Item1517StepsProofCon
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -48,13 +49,13 @@ theorem step1521UConj_of_qStar
     rw [hfun, Set.image_id]
   have hS' : (MulAut.conj w⁻¹).toMonoidHom '' (S.map (MulAut.conj w).toMonoidHom : Set G) =
       (S : Set G) := by
-    rw [← Subgroup.coe_map, Late.map_conj_map_conj, inv_mul_cancel, Late.map_conj_one]
+    rw [← Subgroup.coe_map, Late.map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one]
   have hP'' : (MulAut.conj w⁻¹).toMonoidHom '' (P : Set G) = (P' : Set G) := by
     rw [hP'def, Subgroup.coe_map]
   have hP'S : ((P' ⊔ S : Subgroup G) : Set G) = (S : Set G) * (P' : Set G) := by
     have hmap : (P' ⊔ S).map (MulAut.conj w).toMonoidHom =
         P ⊔ S.map (MulAut.conj w).toMonoidHom := by
-      rw [Subgroup.map_sup, hP'def, Late.map_conj_map_conj, mul_inv_cancel, Late.map_conj_one]
+      rw [Subgroup.map_sup, hP'def, Late.map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one]
     have h1 : (MulAut.conj w).toMonoidHom '' ((P' ⊔ S : Subgroup G) : Set G) =
         (S.map (MulAut.conj w).toMonoidHom : Set G) * (P : Set G) := by
       rw [← Subgroup.coe_map, hmap, hPT]
@@ -72,7 +73,7 @@ theorem step1521UConj_of_qStar
     rw [hP'def]
     calc P.map (MulAut.conj w⁻¹).toMonoidHom
         ≤ L.map (MulAut.conj w⁻¹).toMonoidHom := Subgroup.map_mono hP.2.2.2.2.2.1.1.2
-      _ = L := Late.map_conj_eq_of_mem_normalizer (inv_mem hwL)
+      _ = L := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (inv_mem hwL)
   have hAc : A ≤ Subgroup.centralizer ({c} : Set G) := h.toSec13Data.A_le_centralizer
   have hAS : A ≤ Subgroup.normalizer (S : Set G) :=
     (CFSG.RankThree.PartTwo.Sec14.mem_scriptQ_iff.mp hS.prop.1.1).2.1

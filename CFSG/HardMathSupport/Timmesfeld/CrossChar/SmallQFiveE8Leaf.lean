@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQFiveE8Pair
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQFiveE8Fam
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.HardMathSupport.Timmesfeld.LangTorus.BigAnyClassTriQuad
 
 public section
 
@@ -123,7 +125,7 @@ theorem leaf_core_eq_bot_D2_aux {ζ : Lˣ} (hζ : orderOf ζ = 5) [Finite (Wm L)
   have hchar : CharP K₂ 2 := RingHom.charP (algebraMap K₂ L) (algebraMap K₂ L).injective 2
   have hsimple : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) K₂) :=
     haveI := hchar
-    isSimpleGroup_SL2_charTwo (by rw [hK4])
+    isSimpleGroup_SL_two_of_charTwo (by rw [hK4])
   set C := famC ζ hζ f with hC
   set O := GLAPPrimeCoreOf 5 C with hO
   have hFam : familyGroup (famPar ζ f) = torusGroup Tag.E8 L ⊔ Lsp L α (e8PhiFourWeyl • α) := by
@@ -208,7 +210,7 @@ theorem leaf_core_eq_bot_D2_aux {ζ : Lˣ} (hζ : orderOf ζ = 5) [Finite (Wm L)
       exact this
     have hord5 : orderOf (ψ B₀) = 5 := by
       rw [hψapp, hB₀]
-      exact orderOf_pairElt_HSL hα hβ (iform_smul_self_eq_zero e8PhiFourWeyl_sq_smul5 α)
+      exact orderOf_pairElt_HSL hα hβ (iform_smul_self_eq_zero e8PhiFourWeyl_sq_smul α)
         (commute_rootSL2_pair hα) _ 1 Nat.prime_five (by norm_num) hζ
     have h5card : 5 ∣ Nat.card O := by
       have h1 := orderOf_dvd_natCard (⟨ψ' B₀, hmem⟩ : O)

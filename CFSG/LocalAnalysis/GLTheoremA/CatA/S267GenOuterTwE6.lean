@@ -6,6 +6,7 @@ public import CFSG.LieType.Chevalley.TwistedE6RootGroupPerfect
 public import CFSG.LieType.SeitzGeneration.ExcTorusCatTw
 public import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderTwistedE6Descent
 public import CFSG.RankThree.Chevalley.SteinbergBTTwistedE6OddField
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -44,7 +45,7 @@ theorem compsNormal_twE6 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) {K : Ty
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality hℓ
       (by omega : 1 ≤ 2 * f) hK'
   obtain ⟨κ, hκ⟩ : ∃ κ : K ≃+* K, ∀ c, κ c = c ^ ℓ ^ (2 * d) :=
-    ⟨fr ^ (2 * d), fun c => ringAut_pow_apply_of_frobenius hfr (2 * d) c⟩
+    ⟨fr ^ (2 * d), fun c => pow_apply_eq_pow_of_frobenius hfr (2 * d) c⟩
   have hKdp : Nat.card K = ℓ ^ (2 * d * p) := by rw [hK', mul_assoc, hdp]
   have hσdp : ∀ c, σ c = c ^ ℓ ^ (d * p) := fun c => by rw [hσ, hdp]
   have hσ₀ : ∀ c : fixSubfield κ, (fixSubfieldRestrict T κ c : K) = (c : K) ^ ℓ ^ d :=

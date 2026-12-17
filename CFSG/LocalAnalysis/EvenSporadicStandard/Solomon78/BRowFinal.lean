@@ -11,6 +11,7 @@ public import CFSG.Monster.Existence.BabyW2Classes
 public import CFSG.Monster.B.CTIB.SylowCenter
 public import CFSG.Monster.B.Pinned.Primes.SeedGL
 public import CFSG.RankThree.PartOne.SPOR.OuterB
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

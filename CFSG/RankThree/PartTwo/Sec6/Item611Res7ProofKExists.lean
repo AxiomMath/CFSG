@@ -36,7 +36,7 @@ theorem sec11K_mem_thetaComponentsIn_centralizer {L : Subgroup G} {c a : G}
   set T := K.subgroupOf Z with hT
   set e : T ≃* K := Subgroup.subgroupOfEquivOfLe hKZ with he
   refine mem_thetaComponentsIn_iff.mpr ⟨hKZ, ?_, ?_, ?_⟩
-  · have hKp : Group.IsPerfect K := Sec6.isPerfect_inSubgroup_perfectResidual _
+  · have hKp : Group.IsPerfect K := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
     exact Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   · set ι : Z →* Subgroup.centralizer ({c} : Set G) :=
       Z.subtype.codRestrict _ (fun z => z.2.2) with hι
@@ -102,7 +102,7 @@ theorem item611FieldL2KExists_holds (h48 : Sec4.Item4_8) : Item611FieldL2KExists
   have hLc : L ∈ thetaComponentsAt 3 c := lZeroStarAt_subset A c hL
   have hY := sec11K_mem_thetaComponentsIn_centralizer hLc hdN (hAe.2 d hdA) hQ hZ
   have hM : SectionFourHyp (Subgroup.centralizer ({d} : Set G)) :=
-    hst.toTheoremFourHyp.sectionFourHyp (centralizer_ne_top_of_ne_one hst.toTheoremFourHyp hd1)
+    hst.toTheoremFourHyp.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hst.toTheoremFourHyp hd1)
   have hAd : A ≤ Subgroup.centralizer ({d} : Set G) := fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (hAe.1.is_comm.comm ⟨a, ha⟩ ⟨d, hdA⟩))

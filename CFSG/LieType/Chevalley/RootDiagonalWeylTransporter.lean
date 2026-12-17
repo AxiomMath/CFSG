@@ -27,7 +27,7 @@ theorem rootChar_smul_eq_rootChar_of_forall_isRoot
   rw [hw, rootChar_sum]
   conv_rhs => rw [hv, rootChar_sum]
   refine Finset.prod_congr rfl fun i _ => ?_
-  rw [rootChar_zsmul, rootChar_zsmul, h _ (.basis i)]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, h _ (.basis i)]
 
 theorem rootDiag_canonicalRep_hVec
     (a : Fin τ.rank → Kˣ) (w : WeylGroup τ) (j : Fin τ.rank) :
@@ -76,11 +76,11 @@ theorem rootDiagUnit_eq_conj_canonicalRep_iff
     simp only [Units.val_mul, mul_apply_eq_comp] at h1
     rw [rootDiagUnit_canonicalRep_rootVec a w hα hc,
       canonicalRep_rootDiagUnit_rootVec b w hα hc] at h1
-    have h2 := eq_of_smul_rootVec_eq_smul (IsRoot.smul hα w) h1
+    have h2 := RankThree.PartTwo.Census.Carrier.D4Even.eq_of_smul_rootVec (IsRoot.smul hα w) h1
     rw [mul_comm] at h2
     exact Units.ext (mul_right_cancel₀ c.ne_zero h2)
   · intro h
-    refine Units.ext (rootModule_end_ext (fun j => ?_) fun β hβ => ?_)
+    refine Units.ext (Blueprint.Chevalley.end_ext (fun j => ?_) fun β hβ => ?_)
     · simp only [Units.val_mul, mul_apply_eq_comp]
       rw [show ((rootDiagUnit τ a : ModGL τ K) : Module.End K (RootModule τ K)) = rootDiag a
           from rfl, rootDiag_canonicalRep_hVec,
@@ -185,3 +185,27 @@ theorem exceptional_root_diagonal_conjugacy_Weyl_transporter
       ((rootDiagUnit_eq_conj_canonicalRep_iff a b w).2 hw).symm⟩
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.StandardType.S2MathAs1E6Companion1625
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+
+public lemma ltrb1f1_closure_rootDiagUnit_eq_torusGroup {Omega : Type} [Field Omega]
+    [IsAlgClosed Omega] [CharP Omega 2]
+    (τ : Tag) :
+    Subgroup.closure (Set.range (fun b : Fin τ.rank → Omegaˣ => rootDiagUnit τ b)) =
+      torusGroup τ Omega := by
+  refine le_antisymm ?_ ?_
+  · rw [Subgroup.closure_le]
+    rintro _ ⟨b, rfl⟩
+    exact rootDiagUnit_mem_torusGroup (τ := τ) b
+  · intro g hg
+    obtain ⟨l, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup (τ := τ) hg
+    exact Subgroup.subset_closure ⟨l, rfl⟩
+
+end CFSG.StandardType.S2MathAs1E6Companion1625

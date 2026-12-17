@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.Inspect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,10 +18,6 @@ theorem map_conjSub_mulEquiv (e : G ≃* G') (a : G) (K : Subgroup G) :
   rw [Subgroup.mem_map_equiv, mem_conjSub_iff, mem_conjSub_iff, Subgroup.mem_map_equiv]
   simp [mul_assoc]
 
-theorem map_comap_mulEquiv (e : G ≃* G') (T : Subgroup G') :
-    (T.comap e.toMonoidHom).map e.toMonoidHom = T :=
-  Subgroup.map_comap_eq_self_of_surjective e.surjective T
-
 theorem map_mem_q8Fam (e : G ≃* G') {T : Subgroup G} (hT : T ∈ q8Fam G) :
     T.map e.toMonoidHom ∈ q8Fam G' := by
   obtain ⟨f⟩ := hT
@@ -31,43 +29,13 @@ theorem comap_mem_q8Fam (e : G ≃* G') {T : Subgroup G'} (hT : T ∈ q8Fam G') 
   exact ⟨((T.comap e.toMonoidHom).equivMapOfInjective e.toMonoidHom e.injective).trans
     ((MulEquiv.subgroupCongr (map_comap_mulEquiv e T)).trans f)⟩
 
-theorem centralizer_map_mulEquiv (e : G ≃* G') (t : G) :
-    Subgroup.centralizer {e t} = (Subgroup.centralizer {t}).map e.toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    apply e.injective
-    simpa using h.eq
-  · intro h
-    apply e.symm.injective
-    simpa using h.eq
-
-theorem isUniqueInvolution_map_mulEquiv (e : G ≃* G') {K : Subgroup G} {t : G}
-    (h : IsUniqueInvolution K t) : IsUniqueInvolution (K.map e.toMonoidHom) (e t) where
-  mem := Subgroup.mem_map_of_mem _ h.mem
-  ne_one := by
-    intro h1
-    exact h.ne_one (e.injective (h1.trans e.map_one.symm))
-  sq := by rw [← map_mul, h.sq, map_one]
-  unique := by
-    intro y hy hy2
-    rw [Subgroup.mem_map_equiv] at hy
-    have h2 : e.symm y * e.symm y = 1 := by rw [← map_mul, hy2, map_one]
-    rcases h.unique _ hy h2 with h3 | h3
-    · left
-      simpa using congrArg e h3
-    · right
-      simpa using congrArg e h3
-
 noncomputable def G23Data.map (D : G23Data G) (e : G ≃* G') : G23Data G' where
   t := e D.t
   X := D.X.map e.toMonoidHom
   K₁ := D.K₁.map e.toMonoidHom
   K₂ := D.K₂.map e.toMonoidHom
   g := e D.g
-  cent := by rw [centralizer_map_mulEquiv, D.cent]
+  cent := by rw [centralizer_map, D.cent]
   census := by
     intro T hT
     obtain ⟨a, ha⟩ := D.census _ (comap_mem_q8Fam e hT)
@@ -91,8 +59,8 @@ noncomputable def G23Data.map (D : G23Data G) (e : G ≃* G') : G23Data G' where
       rw [← map_comap_mulEquiv e T, h]
   mem₁ := map_mem_q8Fam e D.mem₁
   mem₂ := map_mem_q8Fam e D.mem₂
-  inv₁ := isUniqueInvolution_map_mulEquiv e D.inv₁
-  inv₂ := isUniqueInvolution_map_mulEquiv e D.inv₂
+  inv₁ := Q8P.Asc77.P25R.EndL.isUniqueInvolution_map_equiv e D.inv₁
+  inv₂ := Q8P.Asc77.P25R.EndL.isUniqueInvolution_map_equiv e D.inv₂
   nor₁ := by
     rintro _ ⟨x, hx, rfl⟩
     rw [Subgroup.mem_normalizer_iff]

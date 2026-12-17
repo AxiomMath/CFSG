@@ -266,23 +266,23 @@ private theorem five_submodule_weight_one_or_twenty_four_weight_two
 theorem fourFiveBase_support_card_eq_five_mul_weight
     (a : FourFiveBase) :
     ((MulAction.toPermHom
-      FourFiveBase TwentyFourFivePoints) a).support.card =
+      FourFiveBase TwentyFourFivePoints) a).supportFinset.card =
       5 * fiveWeight a := by
   classical
   let F : Finset (Fin 4) := Finset.univ.filter (fun i => a i ≠ 1)
   let e : Degree20.TwentyFivePoints ↪ TwentyFourFivePoints :=
     ⟨Sum.inl, Sum.inl_injective⟩
-  have hs : ((MulAction.toPermHom FourFiveBase TwentyFourFivePoints) a).support =
+  have hs : ((MulAction.toPermHom FourFiveBase TwentyFourFivePoints) a).supportFinset =
       (F ×ˢ Finset.univ).map e := by
     ext x
     cases x with
     | inl x =>
       rcases x with ⟨i, z⟩
-      simp only [Equiv.Perm.mem_support, Finset.mem_map]
+      simp only [Equiv.Perm.mem_supportFinset_iff, Finset.mem_map]
       change (Sum.inl (i, a i * z) : TwentyFourFivePoints) ≠ Sum.inl (i, z) ↔ _
       simp [e, F, mul_eq_right]
     | inr i =>
-      simp only [Equiv.Perm.mem_support, Finset.mem_map]
+      simp only [Equiv.Perm.mem_supportFinset_iff, Finset.mem_map]
       change (Sum.inr i : TwentyFourFivePoints) ≠ Sum.inr i ↔ _
       simp [e]
   rw [hs, Finset.card_map, Finset.card_product, Finset.card_univ]
@@ -296,10 +296,10 @@ private theorem fourFive_subgroup_support_five_or_twenty_four_support_ten
     (hAcard : Nat.card A = 125) :
     (∃ a : A,
       ((MulAction.toPermHom
-        FourFiveBase TwentyFourFivePoints) a).support.card = 5) ∨
+        FourFiveBase TwentyFourFivePoints) a).supportFinset.card = 5) ∨
     (Nat.card {a : A //
         ((MulAction.toPermHom
-          FourFiveBase TwentyFourFivePoints) a).support.card = 10} = 24 ∧
+          FourFiveBase TwentyFourFivePoints) a).supportFinset.card = 10} = 24 ∧
       ∀ i, ∃ a : A, (a.1 i) ≠ 1) := by
   let B : AddSubgroup FiveVector :=
     A.toAddSubgroup'
@@ -349,7 +349,7 @@ private theorem fourFive_subgroup_support_five_or_twenty_four_support_ten
     let D :=
       {a : A //
         ((MulAction.toPermHom
-          FourFiveBase TwentyFourFivePoints) a).support.card = 10}
+          FourFiveBase TwentyFourFivePoints) a).supportFinset.card = 10}
     let E : C ≃ D := {
       toFun := fun w => ⟨eAW.symm w.1, by
         rw [fourFiveBase_support_card_eq_five_mul_weight,
@@ -383,8 +383,8 @@ theorem subgroup_support_five_or_twenty_four_support_ten
     (hcard : Fintype.card X = 24)
     (R : Subgroup (Equiv.Perm X))
     (hRcard : Nat.card R = 125) :
-    (∃ r : R, (r.1.support.card = 5)) ∨
-      (Nat.card {r : R // r.1.support.card = 10} = 24 ∧
+    (∃ r : R, (r.1.supportFinset.card = 5)) ∨
+      (Nat.card {r : R // r.1.supportFinset.card = 10} = 24 ∧
         Nat.card (MulAction.fixedPoints R X) = 4) := by
   classical
   let : Fact (Nat.Prime 5) := ⟨by norm_num⟩
@@ -462,21 +462,21 @@ theorem subgroup_support_five_or_twenty_four_support_ten
         Nat.card_congr eAR
       _ = 125 := hRcard
   have hstandardSupport (a : FourFiveBase) :
-      (standardMap a).support.card =
+      (standardMap a).supportFinset.card =
         ((MulAction.toPermHom
-          FourFiveBase TwentyFourFivePoints) a).support.card := by
+          FourFiveBase TwentyFourFivePoints) a).supportFinset.card := by
     change
       (e.symm.permCongr
         ((MulAction.toPermHom
-          FourFiveBase TwentyFourFivePoints) a)).support.card =
+          FourFiveBase TwentyFourFivePoints) a)).supportFinset.card =
         ((MulAction.toPermHom
-          FourFiveBase TwentyFourFivePoints) a).support.card
+          FourFiveBase TwentyFourFivePoints) a).supportFinset.card
     exact Degree20.card_support_permCongr _ _
   have hsupport (a : A) :
-      ((eAR a : R) : Equiv.Perm X).support.card =
+      ((eAR a : R) : Equiv.Perm X).supportFinset.card =
         ((MulAction.toPermHom
           FourFiveBase TwentyFourFivePoints)
-            (a : FourFiveBase)).support.card := by
+            (a : FourFiveBase)).supportFinset.card := by
     have hconj :
         conjugation ((eAR a : R) : Equiv.Perm X) =
           standardMap (a : FourFiveBase) := by
@@ -487,16 +487,16 @@ theorem subgroup_support_five_or_twenty_four_support_ten
       rw [eRR'.apply_symm_apply]
       rfl
     calc
-      ((eAR a : R) : Equiv.Perm X).support.card =
+      ((eAR a : R) : Equiv.Perm X).supportFinset.card =
           (conjugation
-            ((eAR a : R) : Equiv.Perm X)).support.card := by
-        exact Equiv.Perm.card_support_conj.symm
+            ((eAR a : R) : Equiv.Perm X)).supportFinset.card := by
+        exact Equiv.Perm.card_supportFinset_conj.symm
       _ = (standardMap
-          (a : FourFiveBase)).support.card := by
+          (a : FourFiveBase)).supportFinset.card := by
         rw [hconj]
       _ = ((MulAction.toPermHom
           FourFiveBase TwentyFourFivePoints)
-            (a : FourFiveBase)).support.card :=
+            (a : FourFiveBase)).supportFinset.card :=
         hstandardSupport _
   rcases
       fourFive_subgroup_support_five_or_twenty_four_support_ten
@@ -509,9 +509,9 @@ theorem subgroup_support_five_or_twenty_four_support_ten
     let C :=
       {a : A //
         ((MulAction.toPermHom
-          FourFiveBase TwentyFourFivePoints) a).support.card = 10}
+          FourFiveBase TwentyFourFivePoints) a).supportFinset.card = 10}
     let D :=
-      {r : R // r.1.support.card = 10}
+      {r : R // r.1.supportFinset.card = 10}
     let E : C ≃ D := {
       toFun := fun a => ⟨eAR a.1,
         (hsupport a.1).trans a.prop⟩

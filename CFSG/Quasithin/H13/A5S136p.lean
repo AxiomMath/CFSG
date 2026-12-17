@@ -7,6 +7,8 @@ public import CFSG.Quasithin.H13.A5S1327a
 public import CFSG.Quasithin.Vol2.Ch11SecA11Bar
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleOddCenterFourGroup
 public import CFSG.Quasithin.H13.A5S136g
+import CFSG.Shared.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_10
 
 public section
 
@@ -17,57 +19,11 @@ open CFSG.Blueprint CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem star_pCoreOf_mulEquiv {H K : Subgroup G} (hKc : K ∈ cComp H) :
-    Nonempty (↥(E2.star (pCoreOf 2 H) H K) ≃* (↥K ⧸ CFSG.pCore 2 ↥K)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hKH : K ≤ H := le_of_mem_cComp hKc
-  set N := (kerIn (pCoreOf 2 H) H).subgroupOf H with hN
-  let φ : ↥K →* E2.StarQuot (pCoreOf 2 H) H := (QuotientGroup.mk' N).comp (Subgroup.inclusion hKH)
-  have hrange : φ.range = E2.star (pCoreOf 2 H) H K := by
-    unfold E2.star
-    rw [MonoidHom.range_comp, Subgroup.inclusion_range]
-  have hker : φ.ker = CFSG.pCore 2 ↥K := by
-    apply le_antisymm
-    ·
-      have hkp : IsPGroup 2 φ.ker := by
-        intro x
-        have hx : (x : ↥K) ∈ φ.ker := x.2
-        rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
-          QuotientGroup.eq_one_iff, hN, Subgroup.mem_subgroupOf] at hx
-        have hxO : ((x : ↥K) : G) ∈ pCoreOf 2 H := by simpa using hx 1 H.one_mem
-        obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 H ⟨_, hxO⟩
-        refine ⟨k, Subtype.ext (Subtype.ext ?_)⟩
-        simpa using congrArg Subtype.val hk
-      exact le_sSup ⟨inferInstance, hkp⟩
-    ·
-      intro x hx
-      have hxG : (x : G) ∈ pCoreOf 2 K := by
-        exact ⟨x, hx, rfl⟩
-      have hxH : (x : G) ∈ pCoreOf 2 H :=
-        A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hKc) hxG
-      rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
-        QuotientGroup.eq_one_iff, hN, Subgroup.mem_subgroupOf]
-      intro b hb
-      exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 H hb) _).mp hxH
-  have hnorm : (CFSG.pCore 2 ↥K).Normal := CFSG.pCore_normal
-  exact ⟨((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
-    ((QuotientGroup.quotientKerEquivRange φ).trans (MulEquiv.subgroupCongr hrange))).symm⟩
-
 omit [Finite G] in
 theorem isPSL_of_mulEquiv {X Y : Type} [Group X] [Group Y] {n p e : ℕ} (φ : X ≃* Y)
     (h : IsPSL n p e Y) : IsPSL n p e X := by
   obtain ⟨hadm, K, hK1, hK2, hK, ⟨e'⟩⟩ := h
   exact ⟨hadm, K, hK1, hK2, hK, ⟨φ.trans e'⟩⟩
-
-theorem isQuasisimple_alt5 : CFSG.IsQuasisimple (alternatingGroup (Fin 5)) := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  have hnab : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a := by
-    by_contra hcon
-    push Not at hcon
-    have : IsMulCommutative (alternatingGroup (Fin 5)) := ⟨⟨fun a b => hcon a b⟩⟩
-    have h3 := alternatingGroup.isMulCommutative_iff_card_le_three.1 this
-    simp at h3
-  exact CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_of_isSimpleGroup hnab
 
 namespace Setting
 
@@ -117,7 +73,7 @@ theorem exists_ident
   have hK₁M : ¬ K₁ ≤ M := fun h => hH₁.2.1 (by rw [hH₁eq]; exact sup_le h S.T_le_NL)
   have hq₁ : CFSG.IsQuasisimple (↥K₁ ⧸ CFSG.pCore 2 ↥K₁) := by
     rcases hcase with ⟨⟨e5⟩, -⟩ | ⟨heq, -⟩ | ⟨h28, -⟩
-    · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e5.symm isQuasisimple_alt5
+    · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e5.symm GoldS146P.alt5_quasisimple
     · have heq' : K₁ = KZ := heq
       rw [heq']
       exact hqZ
@@ -156,10 +112,10 @@ theorem exists_ident
     have hKs : KZ.map (MulAut.conj t).toMonoidHom ∈ cComp CZ :=
       CFSG.Quasithin.map_conj_mem_cComp hKZ (hTCZ ht)
     have hK₁s : K₁ ≤ KZ.map (MulAut.conj t).toMonoidHom := by
-      have hK₁t : K₁.map (MulAut.conj t).toMonoidHom = K₁ := A38.map_conj_eq_iff.mpr (hTK₁ ht)
+      have hK₁t : K₁.map (MulAut.conj t).toMonoidHom = K₁ := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hTK₁ ht)
       rw [← hK₁t]
       exact Subgroup.map_mono hK₁KZ
-    exact A38.map_conj_eq_iff.mp
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp
       (Vol2Native.lemma_1_2_4_unique hloc h37 hCZO hK₁l hKZ hKs hK₁KZ hK₁s).symm
   have hCZG1 : CZ ≤ S.G1 :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr S.z_mem_omegaOneCenter)
@@ -228,7 +184,7 @@ theorem exists_ident
         rw [← Subgroup.map_commutator, hA]
       exact hD.false_of_a312Nonquasi (Subgroup.map_mono fun x hx => hKZK hx) hperf hnq
   ·
-    have hc := card_of_is3D4_two h3D4
+    have hc := T1521SCut.card_isThreeD4 h3D4
     have hR : IsRank2LieChar2 (ModO2 KZ) :=
       Or.inl ⟨1, Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨le_rfl, h3D4⟩))))⟩
     have h321 : ¬ IsPSL 3 2 1 (ModO2 KZ) := fun h => by

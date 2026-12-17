@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellCentrality
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -26,11 +29,11 @@ namespace PartnerCore
 variable {S Fp Zp : Subgroup G}
 
 theorem fp_le [Finite G] (hp : PartnerCore S Fp Zp) : Fp ≤ S := by
-  obtain ⟨A, hA⟩ := exists_maxElem S
+  obtain ⟨A, hA⟩ := exists_isMaxElemAbelian S
   exact le_sup_left.trans (hp.sup_max A hA).1
 
 theorem adm [Finite G] (hp : PartnerCore S Fp Zp) : Adm S Fp := by
-  obtain ⟨A, hA⟩ := exists_maxElem S
+  obtain ⟨A, hA⟩ := exists_isMaxElemAbelian S
   exact ⟨_, hp.sup_max A hA, le_sup_left⟩
 
 theorem isElemAbelian_fp [Finite G] (hp : PartnerCore S Fp Zp) :
@@ -58,7 +61,7 @@ theorem zp_le_thompsonJ [Finite G] (hp : PartnerCore S Fp Zp) : Zp ≤ thompsonJ
 
 theorem isElemAbelian_zp [Finite G] (hp : PartnerCore S Fp Zp) :
     CFSG.Open.IsElemAbelian 2 Zp :=
-  isElemAbelian_mono hp.isElemAbelian_fp hp.zp_le_fp
+  RankThree.S4Free.isElemAbelian_of_le hp.isElemAbelian_fp hp.zp_le_fp
 
 theorem commA_le [Finite G] (hp : PartnerCore S Fp Zp) {A : Subgroup G}
     (hA : IsMaxElemAbelian S A) : ⁅A, Fp⁆ ≤ Zp := by
@@ -116,7 +119,7 @@ theorem Zfix_sup_le_centralizer (hp : PartnerCore (S : Subgroup G) Fp Zp) :
 theorem zp_le_Fcore (h : IsSeed S ρ (Ecore G) ψ) (hp : PartnerCore (S : Subgroup G) Fp Zp) :
     Zp ≤ Fcore G := fun z hz =>
   h.mem_Fcore_of_central_involution (hp.zp_le hz) (fun t ht => (hp.zcentral t ht z hz).symm)
-    ((isElemAbelian_iff.mp hp.isElemAbelian_zp).2 z hz)
+    ((B6.isElemAbelian_iff.mp hp.isElemAbelian_zp).2 z hz)
 
 theorem Zfix_sup_zp_le_Fcore (h : IsSeed S ρ (Ecore G) ψ)
     (hp : PartnerCore (S : Subgroup G) Fp Zp) : Zfix S ⊔ Zp ≤ Fcore G :=
@@ -126,7 +129,7 @@ theorem fp_le_thompsonJ_core (h : IsSeed S ρ (Ecore G) ψ)
     (hp : PartnerCore (S : Subgroup G) Fp Zp) (hFQ : Fp ≤ CFSG.pCore 2 G) :
     Fp ≤ thompsonJ (CFSG.pCore 2 G) := by
   obtain ⟨A, hA, hle⟩ := h.adm_core_of_adm hp.adm hFQ
-  exact hle.trans (maxElem_le_thompsonJ hA)
+  exact hle.trans (B6.le_thompsonJ hA)
 
 theorem BoneP_isMax (h : IsSeed S ρ (Ecore G) ψ) (hp : PartnerCore (S : Subgroup G) Fp Zp)
     (hFQ : Fp ≤ CFSG.pCore 2 G) {A : Subgroup G} (hA : IsMaxElemAbelian (S : Subgroup G) A) :
@@ -168,7 +171,7 @@ theorem commutator_A_BoneP_le (h : IsSeed S ρ (Ecore G) ψ)
     refine commutator_sup_le hNV' (inf_le_left.trans hA.1) (Fcore_le_sylow (S := S)) ?_ ?_
     · rw [Subgroup.commutator_le]
       intro a ha x hx
-      have hc : a * x = x * a := (isElemAbelian_iff.mp hA.2.1).1 a ha x hx.1
+      have hc : a * x = x * a := (B6.isElemAbelian_iff.mp hA.2.1).1 a ha x hx.1
       have : ⁅a, x⁆ = 1 := by
         simp only [commutatorElement_def]; rw [hc]; group
       rw [this]; exact one_mem _
@@ -181,12 +184,6 @@ omit [Finite G] in
 theorem cj_fp_le_core (hFQ : Fp ≤ CFSG.pCore 2 G) (g : G) : cj Fp g ≤ CFSG.pCore 2 G := by
   have h1 := cj_mono (g := g) hFQ
   rw [cj_eq_self_of_normal (Y := CFSG.pCore 2 G)] at h1
-  exact h1
-
-theorem cj_fp_le_thompsonJ_core (hFJ : Fp ≤ thompsonJ (CFSG.pCore 2 G)) (g : G) :
-    cj Fp g ≤ thompsonJ (CFSG.pCore 2 G) := by
-  have h1 := cj_mono (g := g) hFJ
-  rw [cj_eq_self_of_normal (Y := thompsonJ (CFSG.pCore 2 G))] at h1
   exact h1
 
 theorem Fcore_commute_cj (h : IsSeed S ρ (Ecore G) ψ) (hp : PartnerCore (S : Subgroup G) Fp Zp)
@@ -325,12 +322,12 @@ theorem cj_fp_le_BoneP (h : IsSeed S ρ (Ecore G) ψ) (hp : PartnerCore (S : Sub
     intro a ha w hw y hy
     by_cases haQ : a ∈ CFSG.pCore 2 G
     · have haJ : a ∈ thompsonJ (CFSG.pCore 2 G) :=
-        maxElem_le_thompsonJ (h.Bzero_isMax hA).1 (Subgroup.mem_sup_left ⟨ha, haQ⟩)
+        B6.le_thompsonJ (h.Bzero_isMax hA).1 (Subgroup.mem_sup_left ⟨ha, haQ⟩)
       have hcjX : cj (cj Fp g) a = cj Fp g :=
         cj_eq_of_forall_mem fun z hz => cj_mem_of_mem_thompsonJ_core hp g haJ hz
       rw [hcjX] at hy
-      exact (isElemAbelian_iff.mp hXel).1 w hw y hy
-    · exact mul_comm_of_commutator_eq_bot
+      exact (B6.isElemAbelian_iff.mp hXel).1 w hw y hy
+    · exact RankThree.PartTwo.Sec14.Item148PtRes.commute_of_commutator_eq_bot
         (commutator_cj_eq_bot h hp hFQ hA hAQ hgM hN ha haQ) hw hy
   have hXa : ∀ a ∈ A, cj (cj Fp g) a ≤ cj Fp g ⊔ CtrP Fp A g := by
     intro a ha
@@ -369,17 +366,17 @@ theorem cj_fp_le_BoneP (h : IsSeed S ρ (Ecore G) ψ) (hp : PartnerCore (S : Sub
               Subgroup.commutator_comm _ _
           _ ≤ ⁅cj Fp g, BoneP Fp A⁆ :=
               commutator_sup_of_commute (fun p hp c hc => (hCX c hc p hp).symm)
-                (fun c hc b hb => (isElemAbelian_iff.mp hBS.2.1).1 c (hCle hc) b hb)
+                (fun c hc b hb => (B6.isElemAbelian_iff.mp hBS.2.1).1 c (hCle hc) b hb)
           _ = ⁅BoneP Fp A, cj Fp g⁆ := Subgroup.commutator_comm _ _
       exact cj_eq_of_le hle
-    obtain ⟨a, ha, haQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+    obtain ⟨a, ha, haQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
     have hcj : cj (cj Zp g) a = cj Zp g := by
       have := hinv a ha
       rw [e] at this
       exact this
     exact hgM (h.mem_Mnorm_of_conj_mem (hA.1 ha) haQ (hN _ (mem_normalizer_of_cj_cj_eq hcj)))
   exact maxElem_le_of_commute hBQmax hXQ hXel fun y hy b hb =>
-    (mul_comm_of_commutator_eq_bot hNbot hb hy).symm
+    (RankThree.PartTwo.Sec14.Item148PtRes.commute_of_commutator_eq_bot hNbot hb hy).symm
 
 theorem exists_core_max_not_commute_partner (h : IsSeed S ρ (Ecore G) ψ)
     (hp : PartnerCore (S : Subgroup G) Fp Zp) (hFQ : Fp ≤ CFSG.pCore 2 G)
@@ -391,14 +388,14 @@ theorem exists_core_max_not_commute_partner (h : IsSeed S ρ (Ecore G) ψ)
   intro f hf
   have hfJ : f ∈ thompsonJ (CFSG.pCore 2 G) := fp_le_thompsonJ_core h hp hFQ hf
   refine mem_centerTorsion_iff.mpr ⟨hfJ, fun k hk => ?_,
-    (isElemAbelian_iff.mp hp.isElemAbelian_fp).2 f hf⟩
+    (B6.isElemAbelian_iff.mp hp.isElemAbelian_fp).2 f hf⟩
   have hcent : thompsonJ (CFSG.pCore 2 G) ≤ Subgroup.centralizer (({f} : Set G)) := by
     refine thompsonJ_le_of_forall fun A₀ hA₀ a ha => ?_
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
     rw [Set.mem_singleton_iff] at hy
     rw [hy]
-    exact (mul_comm_of_commutator_eq_bot (hall A₀ hA₀) ha hf).symm
+    exact (RankThree.PartTwo.Sec14.Item148PtRes.commute_of_commutator_eq_bot (hall A₀ hA₀) ha hf).symm
   exact (Subgroup.mem_centralizer_iff.mp (hcent hk) f (Set.mem_singleton f)).symm
 
 theorem partner_centrality (h : IsSeed S ρ (Ecore G) ψ)
@@ -433,7 +430,7 @@ theorem partner_centrality (h : IsSeed S ρ (Ecore G) ψ)
   have hTnorm : ∀ t ∈ thompsonJ (S : Subgroup G),
       t ∈ Subgroup.normalizer ((Fcore G ⊔ Fp : Subgroup G) : Set G) := by
     intro t ht
-    refine mem_normalizer_sup_of_commutator (mem_normalizer_of_normal _ t) fun w hw => ?_
+    refine mem_normalizer_sup_of_commutator (A10.mem_normalizer_of_normal _ t) fun w hw => ?_
     have h1 : ⁅t, w⁆ ∈ (⁅thompsonJ (S : Subgroup G), Fp⁆ : Subgroup G) :=
       Subgroup.commutator_mem_commutator ht hw
     rw [hTFa] at h1
@@ -441,7 +438,7 @@ theorem partner_centrality (h : IsSeed S ρ (Ecore G) ψ)
   have hAnorm : ∀ y ∈ cj A g⁻¹,
       y ∈ Subgroup.normalizer ((Fcore G ⊔ Fp : Subgroup G) : Set G) := by
     intro y hy
-    refine mem_normalizer_sup_of_commutator (mem_normalizer_of_normal _ y) fun w hw => ?_
+    refine mem_normalizer_sup_of_commutator (A10.mem_normalizer_of_normal _ y) fun w hw => ?_
     exact hcjA (Subgroup.commutator_mem_commutator hy hw)
   have hJsup : Subgroup.normalizer ((Fcore G ⊔ Fp : Subgroup G) : Set G) ⊔
       CFSG.pCore 2 G = ⊤ := by
@@ -449,7 +446,7 @@ theorem partner_centrality (h : IsSeed S ρ (Ecore G) ψ)
     have hne : ℓ ≠ ρ g • ℓ := fun e => hgM ((mem_Mnorm_iff hℓ).mpr e.symm)
     refine h.sup_core_eq_top hne ?_ ?_
     · rw [← hℓ, ← hmapA]
-      exact Subgroup.map_mono fun a ha => hTnorm a (maxElem_le_thompsonJ hA ha)
+      exact Subgroup.map_mono fun a ha => hTnorm a (B6.le_thompsonJ hA ha)
     · rw [rootGrp_smul_eq_map, ← hℓ, ← hmapA]
       rintro _ ⟨u, ⟨a, ha, rfl⟩, rfl⟩
       refine ⟨g * a * g⁻¹, hAnorm _ ?_, by simp [MulAut.conj_apply, map_mul, map_inv]⟩
@@ -465,7 +462,7 @@ theorem partner_centrality (h : IsSeed S ρ (Ecore G) ψ)
     refine commutator_sup_le (N := (S : Subgroup G))
       (fun n hn v hv => mem_of_central_conj hZaCent hn hv) (Fcore_le_sylow (S := S))
       hp.fp_le ?_ ?_
-    · rw [commutator_eq_bot_of_commute fun r hr f hf =>
+    · rw [ClassicalInvolution.ModelFacts.Orth15.commutator_eq_bot_of_comm fun r hr f hf =>
         (Fcore_commute_thompsonJ_core hf hr)]
       exact bot_le
     · rw [← hTFa]
@@ -475,7 +472,7 @@ theorem partner_centrality (h : IsSeed S ρ (Ecore G) ψ)
     have hA₀S := h.max_core_facts.1 A₀ hA₀Q
     have e : ⁅A₀, Fp⁆ = Zp := (hp.commA A₀ hA₀S).resolve_left hA₀ne
     rw [← e]
-    exact Subgroup.commutator_mono (maxElem_le_thompsonJ hA₀Q) le_sup_right
+    exact Subgroup.commutator_mono (B6.le_thompsonJ hA₀Q) le_sup_right
   have hRW : ⁅thompsonJ (CFSG.pCore 2 G), Fcore G ⊔ Fp⁆ = Zp := le_antisymm hupper hlower
   have hHZ : ∀ y ∈ Hone S, y ∈ Subgroup.normalizer ((Zp : Subgroup G) : Set G) := by
     intro y hy

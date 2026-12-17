@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S11c.MatrixModelLift
 public import CFSG.RankThree.PartOne.S11c.HigherLinearSmall
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4L4Core
 public import CFSG.RankThree.SteinbergR3ELinearUnitaryOuterOrder
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,7 +13,6 @@ namespace CFSG.RankThree.PartOne
 open CFSG CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
 open CFSG.Assembly.RankThreeEven (localRank)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer)
-open CFSG.ComponentClassification.CatFactsL4U4 (det_eq_one_of_mem_statedSL)
 open scoped MatrixGroups
 
 @[expose] def DegreeFourPlane : Prop :=
@@ -80,7 +80,7 @@ theorem planeCentralizes_psl_higher {H : Type} [Group H] [Finite H] {X : Subgrou
     omega
   have : Fact p.Prime := ⟨hp⟩
   have : IsElementaryAbelian p E := hplane.elementary
-  have hZ := center_eq_bot_of_isQuasisimple hXqs
+  have hZ := LieType.CurtisTits.center_quotient_center_eq_bot_of_isQuasisimple hXqs
   obtain ⟨hout, -⟩ := CFSG.RankThree.OuterOrder.higher_linear_unitary_outer_order_determinant_bound
     (T := ↥X ⧸ Subgroup.center ↥X) (Or.inl rfl) hn hℓ hf hmod
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := hmod.2
@@ -134,7 +134,7 @@ theorem planeCentralizes_psl_higher {H : Type} [Group H] [Finite H] {X : Subgrou
       (d := Nat.gcd n (ℓ ^ f - 1)) ?_ hpd ?_
     ·
       intro c hc
-      have hdet := det_eq_one_of_mem_statedSL (n := n) hc
+      have hdet := Quasithin.H13.det_eq_one_of_mem_statedSL_ch615 (n := n) hc
       have h1 : c ^ n = 1 := by
         have := congrArg Units.val (Matrix.GeneralLinearGroup.det_scalar (n := Fin n) c)
         rw [Matrix.GeneralLinearGroup.val_det_apply, Fintype.card_fin] at this
@@ -145,7 +145,7 @@ theorem planeCentralizes_psl_higher {H : Type} [Group H] [Finite H] {X : Subgrou
       exact (pow_gcd_eq_one (a := c)).2 ⟨h1, h2⟩
     · intro F V hFM hFel hFcard hV2 hFnorm x hx u hu
       have hdet : ∀ y ∈ F, (y : Matrix (Fin n) (Fin n) K).det = 1 := fun y hy =>
-        det_eq_one_of_mem_statedSL (hFM hy)
+        Quasithin.H13.det_eq_one_of_mem_statedSL_ch615 (hFM hy)
       have : Finite V := Finite.of_injective (Subgroup.subtype V) (Subgroup.subtype_injective V)
       have hcomm : ⁅F, V⁆ = ⊥ := by
         rcases hs1 with h4 | ⟨hℓ3, hf1, h56⟩

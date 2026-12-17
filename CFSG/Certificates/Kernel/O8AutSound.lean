@@ -6,6 +6,8 @@ import CFSG.Certificates.Kernel.Spor.RawOrbHead
 import CFSG.Certificates.Kernel.F2WordSound
 public import CFSG.Certificates.Kernel.Spor.RawSound
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1ModelData
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Open.LocalVocabulary_8
 
 public section
 
@@ -41,104 +43,25 @@ namespace PA
 
 open CFSG.Monster.B.Co2
 
-theorem ctAndB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-theorem ctOrB_eq (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
-theorem ctNotB_eq (a : Bool) : notB a = !a := by cases a <;> rfl
-
-theorem ctAllN_iff {n : ℕ} {f : ℕ → Bool} : allN n f = true ↔ ∀ i < n, f i = true := by
-  induction n with
-  | zero => simp [CFSG.KLie.CT.allN]
-  | succ n ih =>
-    change andB (f n) (allN n f) = true ↔ _
-    rw [ctAndB_eq, Bool.and_eq_true, ih]
-    constructor
-    · rintro ⟨h1, h2⟩ i hi
-      rcases Nat.lt_or_ge i n with h | h
-      · exact h2 i h
-      · have e : i = n := by omega
-        rw [e]
-        exact h1
-    · intro h
-      exact ⟨h n (Nat.lt_succ_self n), fun i hi => h i (by omega)⟩
-
-theorem ctAnyN_iff {n : ℕ} {f : ℕ → Bool} : anyN n f = true ↔ ∃ i < n, f i = true := by
-  induction n with
-  | zero => simp [CFSG.KLie.CT.anyN]
-  | succ n ih =>
-    change orB (f n) (anyN n f) = true ↔ _
-    rw [ctOrB_eq, Bool.or_eq_true, ih]
-    constructor
-    · rintro (h | ⟨i, hi, h⟩)
-      · exact ⟨n, Nat.lt_succ_self n, h⟩
-      · exact ⟨i, by omega, h⟩
-    · rintro ⟨i, hi, h⟩
-      rcases Nat.lt_or_ge i n with h' | h'
-      · exact Or.inr ⟨i, h', h⟩
-      · have e : i = n := by omega
-        rw [e] at h
-        exact Or.inl h
-
 theorem pw2_eq (x : ℕ) : pw2 x = 2 ^ x := by
   exact (Nat.shiftLeft_eq 1 x).trans (Nat.one_mul _)
-
-theorem fget_eq_pg (X i w : ℕ) : fget X i w = pg w (mask w) X i := by
-  have h1 : fget X i w = X >>> (i * w) % 2 ^ w := by
-    change (X >>> (i * w)) &&& maskN w = _
-    rw [F2W.maskN_eq, Nat.and_two_pow_sub_one_eq_mod]
-  rw [h1, Orb.pg_eq, Nat.shiftRight_eq_div_pow, Nat.mul_comm]
-
-theorem arr_ext {A B : Array ℕ} {n : ℕ} (hA : A.size = n) (hB : B.size = n)
-    (h : ∀ i < n, A[i]! = B[i]!) : A = B := by
-  apply Array.ext (by omega)
-  intro i h1 h2
-  have := h i (by omega)
-  rwa [getElem!_pos A i h1, getElem!_pos B i h2] at this
-
-theorem unpack_size (n w P : ℕ) : (unpack n w P).size = n := by
-  simp [unpack]
-
-theorem wordA_size' (n : ℕ) (S Sinv : Array (Array ℕ)) (wd : List ℤ) :
-    (wordA n S Sinv wd).size = n := by
-  cases wd <;> simp [wordA, idA, compA]
-
-theorem arr_eq_of_rep {n : ℕ} {t u : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : t.size = n)
-    (hu : u.size = n) (hgt : Rep n t g) (hgu : Rep n u g) : t = u :=
-  arr_ext ht hu fun i hi => by rw [hgt.apply hi, hgu.apply hi]
 
 theorem unpack_of_toList {n w P : ℕ} {A : Array ℕ}
     (h : A.toList = (List.range n).map fun i => fget P i w) : A = unpack n w P := by
   have hs : A.size = n := by
     rw [← Array.length_toList, h]
     simp
-  apply arr_ext hs (unpack_size _ _ _)
+  apply KLC.E8.arr_ext8 hs (SporSch.RuOrbKS.unpack_sizeR _ _ _)
   intro i hi
   have e := List.getElem_of_eq h (i := i) (by rw [Array.length_toList]; omega)
   simp only [Array.getElem_toList, List.getElem_map, List.getElem_range] at e
-  rw [Orb.unpack_get hi, getElem!_pos A i (by omega), e, fget_eq_pg]
-
-private theorem prep_unique {n w P : ℕ} {g h : Equiv.Perm (Fin n)} (hg : Orb.PRep n w P g)
-    (hh : Orb.PRep n w P h) : g = h :=
-  Equiv.ext fun x => Fin.ext ((hg x).symm.trans (hh x))
-
-theorem lt_of_shr {X k : ℕ} (h : X >>> k = 0) : X < 2 ^ k := by
-  rw [Nat.shiftRight_eq_div_pow] at h
-  rcases Nat.lt_or_ge X (2 ^ k) with h' | h'
-  · exact h'
-  · have := Nat.div_pos h' (Nat.two_pow_pos k)
-    omega
-
-theorem pg_high {n w P m : ℕ} (hP : P >>> (n * w) = 0) (hm : n ≤ m) : pg w (mask w) P m = 0 := by
-  rw [Orb.pg_eq, Nat.div_eq_of_lt (Nat.lt_of_lt_of_le (lt_of_shr hP)
-    (Nat.pow_le_pow_right (by decide) (by rw [Nat.mul_comm]; exact Nat.mul_le_mul_left w hm)))]
-  rfl
+  rw [SporSch.unpack_getT hi, getElem!_pos A i (by omega), e, LeviPf.fget_pg]
 
 theorem unpack_get' {n w P m : ℕ} (hP : P >>> (n * w) = 0) :
     (unpack n w P)[m]! = pg w (mask w) P m := by
   by_cases hm : m < n
-  · exact Orb.unpack_get hm
-  · rw [pg_high hP (by omega), getElem!_neg (unpack n w P) m (by rw [unpack_size]; omega)]
+  · exact SporSch.unpack_getT hm
+  · rw [SporSch.pg_hi hP (by omega), getElem!_neg (unpack n w P) m (by rw [SporSch.RuOrbKS.unpack_sizeR]; omega)]
     rfl
 
 end PA
@@ -168,7 +91,7 @@ private theorem rep_psiT {n : ℕ} {Q : ℕ → Array ℕ} {q : ℕ → Equiv.Pe
     · simp only [↓reduceIte]
       exact ⟨rep_compA ih1 (hQ m (by omega)), by simp [compA]⟩
 
-private theorem bitN_eq' (x i : ℕ) : bitN x i = if x.testBit i then 1 else 0 := by
+public theorem bitN_eq' (x i : ℕ) : bitN x i = if x.testBit i then 1 else 0 := by
   rw [Nat.testBit_eq_decide_div_mod_eq]
   change (x >>> i) &&& 1 = _
   rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
@@ -206,11 +129,11 @@ private theorem prep_fq {n w : ℕ} (hn : n < 16777216) (hw : n + 1 < 2 ^ w) {QT
     · simp only [↓reduceIte]
       exact ⟨Orb.prep_pcomp h32 ih1 (hQ m (by omega)), PF.pcomp_shr _ _ h32 (PF.w_pos hw)⟩
 
-private theorem fget_orN' {d m : ℕ} {f : ℕ → ℕ} (hf : ∀ i < m, f i < 2 ^ d) {j : ℕ}
+public theorem fget_orN' {d m : ℕ} {f : ℕ → ℕ} (hf : ∀ i < m, f i < 2 ^ d) {j : ℕ}
     (hj : j < m) : fget (orN m fun i => Nat.shiftLeft (f i) (Nat.mul d i)) j d = f j := by
   have he : (orN m fun i => Nat.shiftLeft (f i) (Nat.mul d i)) = orN m fun i => f i <<< (d * i) :=
     rfl
-  rw [he, fget_eq_pg, Orb.pg_eq, ← Nat.shiftRight_eq_div_pow]
+  rw [he, LeviPf.fget_pg, Orb.pg_eq, ← Nat.shiftRight_eq_div_pow]
   apply Nat.eq_of_testBit_eq
   intro t
   rw [Nat.testBit_mod_two_pow, Nat.testBit_shiftRight, F2W.testBit_orN_fields hf]
@@ -244,7 +167,7 @@ private theorem tab_facts {n w : ℕ} (hn : n < 16777216) (hw : n + 1 < 2 ^ w) {
       exact lt_of_shr (prep_fq hn hw hQT i 6 le_rfl).2
     rw [e, foldQT_eq]
     exact (prep_fq hn hw hQT y 6 le_rfl).1
-  exact ⟨h1, arr_eq_of_rep h2 (unpack_size _ _ _) h1 (Orb.rep_unpack hP)⟩
+  exact ⟨h1, Monster.B.Mathieu.eq_of_rep_of_size h2 (SporSch.RuOrbKS.unpack_sizeR _ _ _) h1 (Orb.rep_unpack hP)⟩
 
 private theorem comm_gprod {n : ℕ} {q : ℕ → Equiv.Perm (Fin n)}
     (hc : ∀ i < 6, ∀ j < 6, q i * q j = q j * q i) {k : ℕ} (hk : k < 6) (y : ℕ) :
@@ -279,7 +202,7 @@ private theorem gprod_xor {n : ℕ} {q : ℕ → Equiv.Perm (Fin n)} (hi : ∀ j
 private theorem testBit_orN_pw2 {m z : ℕ} {a : ℕ → ℕ}
     (h : (orN m fun y => pw2 (a y)).testBit z = true) : ∃ y < m, a y = z := by
   induction m with
-  | zero => simp [F2W.orN_zero] at h
+  | zero => simp [CFSG.KC.U62P.Snd.orN0_eq] at h
   | succ m ih =>
     simp only [F2W.orN_succ, Nat.testBit_or, Bool.or_eq_true] at h
     rcases h with h | h
@@ -288,10 +211,6 @@ private theorem testBit_orN_pw2 {m z : ℕ} {a : ℕ → ℕ}
       exact of_decide_eq_true h
     · obtain ⟨y, hy, e⟩ := ih h
       exact ⟨y, by omega, e⟩
-
-private theorem lenW_eq' : ∀ D : List (List Int), CFSG.KS.Mathieu.lenW D = D.length
-  | [] => rfl
-  | _ :: D => congrArg Nat.succ (lenW_eq' D)
 
 private theorem aut_core {n w k nb : ℕ} {S : Array (Array ℕ)} {B : Array ℕ} {D : List (List ℤ)}
     {sz : List ℕ} {T : ℕ → Array ℕ} {X : ℕ → Array ℕ → Bool} {PA PAI LA TA TAI : ℕ → ℕ}
@@ -318,10 +237,10 @@ private theorem aut_core {n w k nb : ℕ} {S : Array (Array ℕ)} {B : Array ℕ
     rw [lenW_eq' D] at this
     exact (Nat.add_comm _ _).trans this
   unfold autPsiOK at h
-  simp only [ctAndB_eq, Bool.and_eq_true, Orb.strictB_eq] at h
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Orb.strictB_eq] at h
   obtain ⟨hqc, hrow, hreg, horb⟩ := h
   unfold qtCommOK at hqc
-  simp only [ctAndB_eq, Bool.and_eq_true, ctAllN_iff] at hqc
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, FixBoundK.Pair.fbkP_allN] at hqc
   obtain ⟨hsq, hcm⟩ := hqc
   obtain ⟨q, hq⟩ : ∃ q : ℕ → Equiv.Perm (Fin n), ∀ j, q j = permOfArr n (unpack n w (QT j)) :=
     ⟨_, fun _ => rfl⟩
@@ -334,7 +253,7 @@ private theorem aut_core {n w k nb : ℕ} {S : Array (Array ℕ)} {B : Array ℕ
       unfold isInvA
       rw [allLt_iff]
       intro i hi
-      rw [Orb.unpack_get hi, Orb.unpack_get (hlt i hi), ← PF.pg_pcomp h32 hi,
+      rw [SporSch.unpack_getT hi, SporSch.unpack_getT (hlt i hi), ← PF.pg_pcomp h32 hi,
         Nat.eq_of_beq_eq_true h1.2, PF.pg_pidn hn hw hi]
       simp [hlt i hi]
     have hr := (rep_permOfArr hii).1
@@ -346,24 +265,24 @@ private theorem aut_core {n w k nb : ℕ} {S : Array (Array ℕ)} {B : Array ℕ
     rw [Orb.bAnd_eq, Bool.and_eq_true] at h1
     have hP := Orb.prep_pcomp h32 (hQ j hj).2 (hQ j hj).2
     rw [Nat.eq_of_beq_eq_true h1.2] at hP
-    exact prep_unique hP (Orb.prep_pidn hn hw)
+    exact Suz27216.suzPrep_eq hP (Orb.prep_pidn hn hw)
   have hcomm : ∀ i < 6, ∀ j < 6, q i * q j = q j * q i := fun i hi j hj => by
     have h1 := hcm i hi j hj
     unfold Prim.commK at h1
     rw [Orb.bAnd_eq, Bool.and_eq_true, Orb.bAnd_eq, Bool.and_eq_true] at h1
     have hP := Orb.prep_pcomp h32 (hQ i hi).2 (hQ j hj).2
     rw [Nat.eq_of_beq_eq_true h1.2.2] at hP
-    exact prep_unique hP (Orb.prep_pcomp h32 (hQ j hj).2 (hQ i hi).2)
+    exact Suz27216.suzPrep_eq hP (Orb.prep_pcomp h32 (hQ j hj).2 (hQ i hi).2)
   have hTy : ∀ y < 64, T y = unpack n w (psiAt n w (psiTab n w QT) y) := fun y hy =>
     (hT y hy).trans (tab_facts hn hw hQ hy).2
   have hRy : ∀ y < 64, Rep n (T y) (gprod q y 6) := fun y hy => by
     rw [hT y hy]
     exact (tab_facts hn hw hQ hy).1
-  rw [ctAllN_iff] at hrow
+  rw [FixBoundK.Pair.fbkP_allN] at hrow
   unfold baseRegOK at hreg
-  rw [ctAllN_iff] at hreg
+  rw [FixBoundK.Pair.fbkP_allN] at hreg
   unfold psiOrbitOK at horb
-  rw [Orb.strictB_eq, ctAllN_iff] at horb
+  rw [Orb.strictB_eq, FixBoundK.Pair.fbkP_allN] at horb
   unfold autCheckG
   simp only [Bool.and_eq_true]
   refine ⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
@@ -375,7 +294,7 @@ private theorem aut_core {n w k nb : ℕ} {S : Array (Array ℕ)} {B : Array ℕ
     intro y hy
     have hr := hrow y hy
     unfold psiRowOK at hr
-    simp only [Orb.strictB_eq, ctAndB_eq, Bool.and_eq_true] at hr
+    simp only [Orb.strictB_eq, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hr
     obtain ⟨hpP, hsP, heP⟩ := hr
     simp only [Bool.and_eq_true]
     refine ⟨⟨isInvA_of_rep (hRy y hy) (rep_invCand (hRy y hy)), ?_⟩, ?_⟩
@@ -399,19 +318,19 @@ private theorem aut_core {n w k nb : ℕ} {S : Array (Array ℕ)} {B : Array ℕ
       have := Orb.allN_iff.1 hbase i hi
       rwa [Nat.blt_eq] at this
     have hr := hreg i hi
-    rw [Orb.strictB_eq, ctAllN_iff] at hr
+    rw [Orb.strictB_eq, FixBoundK.Pair.fbkP_allN] at hr
     rw [hBi, allLt_iff]
     intro y hy
     have h1 := hr y hy
     rw [ctNotB_eq, Bool.not_eq_true'] at h1
     have h1' : Nat.beq (pg w (mask w) (psiAt n w (psiTab n w QT) (y + 1)) (pg w (mask w) BPA i))
         (pg w (mask w) BPA i) = false := h1
-    rw [hTy (y + 1) (by omega), Orb.unpack_get hbn]
+    rw [hTy (y + 1) (by omega), SporSch.unpack_getT hbn]
     exact bne_iff_ne.2 (Nat.ne_of_beq_eq_false h1')
   · rw [allLt_iff]
     intro z hz
     have h1 := horb z hz
-    rw [ctOrB_eq, Bool.or_eq_true] at h1
+    rw [HeAutK.oB_eq, Bool.or_eq_true] at h1
     rw [Bool.or_eq_true]
     rcases h1 with h1 | h1
     · rw [F2W.bit_eq] at h1
@@ -419,7 +338,7 @@ private theorem aut_core {n w k nb : ℕ} {S : Array (Array ℕ)} {B : Array ℕ
       right
       rw [List.any_eq_true]
       refine ⟨y, List.mem_range.2 hy, ?_⟩
-      rw [hTy y hy, Orb.unpack_get hn0, hyz]
+      rw [hTy y hy, SporSch.unpack_getT hn0, hyz]
       exact beq_self_eq_true _
     · rw [ctAnyN_iff] at h1
       obtain ⟨y, hy, hyz⟩ := h1
@@ -428,12 +347,12 @@ private theorem aut_core {n w k nb : ℕ} {S : Array (Array ℕ)} {B : Array ℕ
       have hne : ¬ (allLt 63 fun y => (T (y + 1))[z]! != z) = true := by
         intro hc
         have := allLt_iff.1 hc y hy
-        rw [hTy (y + 1) (Nat.succ_lt_succ hy), Orb.unpack_get hz, hyz'] at this
+        rw [hTy (y + 1) (Nat.succ_lt_succ hy), SporSch.unpack_getT hz, hyz'] at this
         exact absurd this (by simp)
       left
       simp [hne]
 
-private theorem pg_land {P i : ℕ} (hi : i < 120) :
+public theorem pg_land {P i : ℕ} (hi : i < 120) :
     pg 9 (mask 9) P i = pg 9 (mask 9) (Nat.land P (maskN 1080)) i := by
   apply Nat.eq_of_testBit_eq
   intro k
@@ -479,23 +398,23 @@ theorem autP_sound {S OS : Array (Array ℕ)} {B OB : Array ℕ} {D OD qw : List
       Rep 360 (rawInvs 360 OS)[h]! (permOfArr 360 (unpack 360 9 (PO h)))⁻¹ := fun h hh => by
     rw [Orb.rawInvs_get (by omega)]
     exact rep_invCand (hS' h hh)
-  rw [ctAllN_iff] at hl
+  rw [FixBoundK.Pair.fbkP_allN] at hl
   refine aut_core hA hs hT (fun j hj => ?_) (fun y hy P hP he => ?_) h
   · obtain ⟨hP, hlo⟩ := Orb.prep_wordK (gs := fun h => permOfArr 360 (unpack 360 9 (PO h)))
       (j := kSO) (by decide) hwO (fun h hh => Orb.prep_of_rep (hrep h hh).1)
       (fun h hh => Orb.prep_of_rep (hrep h hh).2) _ (hl j hj)
-    exact arr_eq_of_rep (wordA_size' _ _ _ _) (unpack_size _ _ _)
+    exact Monster.B.Mathieu.eq_of_rep_of_size (SporSch.size_wordA _ _ _ _) (SporSch.RuOrbKS.unpack_sizeR _ _ _)
       (rep_wordA (gs := fun h => permOfArr 360 (unpack 360 9 (PO h))) hS' hSi _ hlo)
       (Orb.rep_unpack hP)
-  · rw [ctAndB_eq, Bool.and_eq_true] at he
+  · rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at he
     simp only [Bool.and_eq_true]
     refine ⟨siftK_sound hbO hpermO hlO rfl (range_of_permOK hP) he.1, ?_⟩
     rw [unpack_of_toList (hψ y hy), ← Nat.eq_of_beq_eq_true he.2]
     unfold eqA
     rw [allLt_iff]
     intro i hi
-    rw [beq_iff_eq, OmegaEight.copy0Arr, getElem!_ofFn_nat _ hi, Orb.unpack_get (by omega),
-      Orb.unpack_get hi]
+    rw [beq_iff_eq, OmegaEight.copy0Arr, getElem!_ofFn_nat _ hi, SporSch.unpack_getT (by omega),
+      SporSch.unpack_getT hi]
     exact pg_land hi
 
 theorem autM_sound {S : Array (Array ℕ)} {B : Array ℕ} {D : List (List ℤ)} {sz : List ℕ}
@@ -516,3 +435,13 @@ theorem autM_sound {S : Array (Array ℕ)} {B : Array ℕ} {D : List (List ℤ)}
 end CFSG.KC.O8
 
 end
+
+namespace CertificateChecks.KernelO8F
+open CFSG.KC.Enum
+open CFSG.KC.O8
+set_option maxRecDepth 400000
+
+public theorem fget_pg8 (X i : Nat) : CFSG.KLie.CT.fget X i 8 = pg 8 255 X i :=
+  LeviPf.fget_pg X i 8
+
+end CertificateChecks.KernelO8F

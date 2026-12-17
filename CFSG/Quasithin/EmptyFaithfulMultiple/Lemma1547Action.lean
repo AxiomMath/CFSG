@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.B2Factorization
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma1547Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -51,7 +53,7 @@ theorem commute_of_forall_mem_normalizer {M X Q K : Subgroup G} (hX : IsA4 X Q) 
     ∀ k ∈ K, ∀ x ∈ X, k * x = x * k := by
   intro k hk x hx
   have hkX : k ∈ Subgroup.normalizer (X : Set G) := by
-    refine mem_normalizer_of_conj_mem fun y hy => ?_
+    refine mem_normalizer_of_forall fun y hy => ?_
     have hle : X ≤ X.comap (MulAut.conj k).toMonoidHom := by
       refine hX.le_of_forall_syl3_le fun P hP w hw => ?_
       show k * w * k⁻¹ ∈ X
@@ -75,7 +77,7 @@ theorem inf_centralizer_eq_bot (S : Sylow 2 G) {M Y : Subgroup G} (hSM : (S : Su
   set N : Subgroup G := M ⊓ Subgroup.centralizer (Y : Set G) with hN
   have hMN : M ≤ Subgroup.normalizer (N : Set G) := fun m hm =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hm, normalizer_le_normalizer_centralizer Y (hMY hm)⟩
+      ⟨Subgroup.le_normalizer hm, normalizer_le_normalizer_centralizer' Y (hMY hm)⟩
   refine I4.eq_bot_of_normal_of_coprime_of_le hF inf_le_left
     ((Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr hMN) ?_
   rw [Nat.coprime_two_left, Nat.odd_iff, ← Nat.two_dvd_ne_zero]
@@ -106,7 +108,7 @@ theorem eq_one_of_mem_centralizer (S : Sylow 2 G) {Y : Subgroup G}
   set U : Subgroup G := (S : Subgroup G) ⊓ Subgroup.centralizer (Y : Set G) with hU
   have hSU : (S : Subgroup G) ≤ Subgroup.normalizer (U : Set G) := fun s hs =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hs, normalizer_le_normalizer_centralizer Y (hSY hs)⟩
+      ⟨Subgroup.le_normalizer hs, normalizer_le_normalizer_centralizer' Y (hSY hs)⟩
   by_contra hne
   push Not at hne
   obtain ⟨t, htS, htC, ht1⟩ := hne

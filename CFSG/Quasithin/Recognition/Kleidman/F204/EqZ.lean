@@ -62,8 +62,8 @@ theorem Zv_ne_of_mem_nbrs_false (F : Frame L1 L2 S D X) {p y y' : Geo (P1 L1 L2 
     obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp hh
     have hconj : ∀ n : ℤ, conjSub ((g : G) ^ n) (Zv y) = Zv y := by
       intro n
-      have hmem : (g : G) ∈ Subgroup.normalizer (Zv y : Set G) := mem_normalizer_of_conjSub_eq hgN
-      exact F7.conjSub_eq_of_mem_normalizer (Subgroup.zpow_mem _ hmem n)
+      have hmem : (g : G) ∈ Subgroup.normalizer (Zv y : Set G) := mem_normalizer_of_conjSub_eq152 hgN
+      exact SzVB.OddAux.conjSub_eq_of_mem_normalizer' (Subgroup.zpow_mem _ hmem n)
     rw [← hhu, Zv_smul, ← hi]
     exact hconj i
   have hnp : stab p ≤ Subgroup.normalizer (Zv y : Set G) := by
@@ -75,7 +75,7 @@ theorem Zv_ne_of_mem_nbrs_false (F : Frame L1 L2 S D X) {p y y' : Geo (P1 L1 L2 
       rwa [hfix] at this
     have e := Zv_smul (⟨k, hG0⟩ : ↥(P1 L1 L2 S ⊔ P2 L1 L2 S)) y
     rw [hall _ hku] at e
-    exact mem_normalizer_of_conjSub_eq e.symm
+    exact mem_normalizer_of_conjSub_eq152 e.symm
   have hyp : p ∈ nbrs y := (show (graph _ _ _).Adj p y from hy).symm
   have hU : Zv y ≤ stab p ⊓ stab y :=
     le_inf ((Zv_le_Qv_of_mem_nbrs F hyp).trans (pCoreOf_le 2 _))

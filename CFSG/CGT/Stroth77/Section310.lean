@@ -125,7 +125,7 @@ theorem StrothFrame.IsD.stroth_3_10 {F : StrothFrame G} {D : Subgroup G} {τ : S
     exact Subgroup.mem_subgroupOf.mp this
   have : Group.IsNilpotent (F.S : Subgroup G) := F.S.isPGroup.isNilpotent
   obtain ⟨x, hxN, hxnot⟩ :=
-    _root_.IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent IP hIPlt)
+    _root_.exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent IP hIPlt)
   have hxsub : x ∈ (Subgroup.normalizer (N : Set G)).subgroupOf (F.S : Subgroup G) := by
     rw [Subgroup.subgroupOf_normalizer_eq hNS.le]
     exact hxN

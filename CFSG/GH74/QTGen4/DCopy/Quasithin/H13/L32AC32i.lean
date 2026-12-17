@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.L32AC32i
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC32f
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC32g
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC32h
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -29,7 +32,7 @@ theorem n_le_two_of_swap_F4 (hA37 : A37ForSQTK) (h29 : Thm14_7_29_F4) (h1222 : S
   have hhK : (h' : ↥H ⧸ CFSG.pCore 2 ↥H) ∈ modO2Image H K := h'.2
   have hhS : (h' : ↥H ⧸ CFSG.pCore 2 ↥H) ∈
       Subgroup.normalizer (szS1 T H K : Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
-    refine mem_normalizer_of_conj_mem_fin fun s hs => ?_
+    refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
     have hsQ : (⟨s, hs.2⟩ : ↥(modO2Image H K)) ∈ (szS1 T H K).subgroupOf (modO2Image H K) := hs
     exact (Subgroup.mem_normalizer_iff.mp hh'N _).mp hsQ
   have hho : orderOf (h' : ↥H ⧸ CFSG.pCore 2 ↥H) = 2 ^ n - 1 := by
@@ -45,7 +48,7 @@ theorem n_le_two_of_swap_F4 (hA37 : A37ForSQTK) (h29 : Thm14_7_29_F4) (h1222 : S
     have e : (⟨(hh : G) ^ 6, pow_mem hhX 6⟩ : ↥(L32NSet14.nX T V)) = ⟨(hh : G), hhX⟩ ^ 6 := rfl
     refine (hψ ⟨(hh : G) ^ 6, pow_mem hhX 6⟩).mp ?_
     rw [e, map_pow]
-    exact L32NSet14.sl2_pow_six _
+    exact sl2_pow_six _
   obtain ⟨m, hm⟩ := comm_pow_two_F4 S14 htL (S14.T_le_X_F4 htT) (pow_mem hhL 6) hw
 
   have htH : t ∈ H := C.hTH htT
@@ -180,7 +183,7 @@ theorem false_of_not_swap_F4 (hA37 : A37ForSQTK) (h29 : Thm14_7_29_F4) (h1222 : 
     rw [← map_pow]
     have h1 : (q : G) ^ 3 ∈ pCoreOf 2 H := by
       have h2 : QuotientGroup.mk' (CFSG.pCore 2 ↥H) (q ^ 3) = 1 := by rw [map_pow, hqk, hk3]
-      rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf',
+      rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq,
         Subgroup.mem_subgroupOf] at h2
       simpa using h2
     have h2 : (⟨q, hqX⟩ : ↥(L32NSet14.nX T V)) ^ 3 = ⟨(q : G) ^ 3, pow_mem hqX 3⟩ := rfl

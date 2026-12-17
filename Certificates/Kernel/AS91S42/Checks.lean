@@ -2,7 +2,7 @@ module
 
 public import Certificates.Data.Kernel.AS91S42
 import CFSG.Certificates.Kernel.Common.Harness
-public import Certificates.Data.Kernel.RangeSplit
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -10,7 +10,7 @@ set_option maxRecDepth 100000
 
 namespace CertificateChecks.KernelAS91S42
 
-open Certificates.Kernel.AS91S42 CFSG.KC.RangeSplit CFSG.KC.Mat12P CFSG.KC.Mat8P Certificates.Kernel.HJ12K
+open Certificates.Kernel.AS91S42 CFSG.KC.Mat12P CFSG.KC.Mat8P Certificates.Kernel.HJ12K
 
 theorem s1A : (pairsOK g1Q && pairsOK p1Q && pairsOK w1Q &&
     g1Q.all (fun p => Nat.beq (mvNR (unpackQ p.1) 3) 3) &&
@@ -33,7 +33,7 @@ theorem s1T3 : ((((enumQ (g1Q.map Prod.fst)).drop 960).drop 960).drop 960).all (
 
 theorem ch89402_s1 : stabQ 3 g1Q p1Q w1Q 3840 32 = true := by
   unfold stabQ stabAt stabCore
-  exact andT s1A (all_cut (enumQ (g1Q.map Prod.fst)) 960 s1T0 (all_cut ((enumQ (g1Q.map Prod.fst)).drop 960) 960 s1T1 (all_cut (((enumQ (g1Q.map Prod.fst)).drop 960).drop 960) 960 s1T2 (s1T3))))
+  exact Bool.and_intro s1A (CFSG.all_of_take_drop (enumQ (g1Q.map Prod.fst)) 960 s1T0 (CFSG.all_of_take_drop ((enumQ (g1Q.map Prod.fst)).drop 960) 960 s1T1 (CFSG.all_of_take_drop (((enumQ (g1Q.map Prod.fst)).drop 960).drop 960) 960 s1T2 (s1T3))))
 
 theorem ch89402_s2 : stabQ 5 g2Q p2Q w2Q 1920 16 = true := by quickRfl
 

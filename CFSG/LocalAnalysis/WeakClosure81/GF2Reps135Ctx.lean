@@ -6,6 +6,7 @@ import CFSG.GroupTheory.E3Params
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsIrr
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsC
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -27,7 +28,7 @@ theorem w135_normal_of_ctx (hctx : Is135Context Y L) : (L.subgroupOf Y).Normal :
     rw [← hF, Fstar]
     exact Subgroup.comap_map_eq_self_of_injective (f := Y.subtype) Y.subtype_injective _
   rw [hsub]
-  exact CFSG.ClassicalInvolution.genFittingFStar_normal ↥Y
+  exact G11.SzG11S.B5b.fstar_normal ↥Y
 
 theorem w135_o2Trivial_of_ctx (hctx : Is135Context Y L) : O2Trivial L := by
   have hO2 : O2Trivial Y := hctx.2.1
@@ -78,16 +79,6 @@ theorem w135_mParam_le_three (htY : t ∈ Y) (ht2 : orderOf t = 2)
     rwa [CFSG.GroupTheory.mQuot_top_eq_rkIdx] at hm
   exact (Nat.sInf_le (s := {n : ℕ | ∃ s ∈ Y, orderOf s = 2 ∧
     n = rkIdx (fixV (Subgroup.zpowers s))}) ⟨t, htY, ht2, rfl⟩).trans h3
-
-theorem w135_card_eq_two_pow_rk (hW : ∀ w : W, w ^ 2 = 1) : Nat.card W = 2 ^ rk W := by
-  have hP : IsPGroup 2 W := fun w => ⟨1, by simpa using hW w⟩
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2)).mp hP
-  have hrk : rk W = n := by
-    unfold rk
-    rw [hn]
-    rw [Nat.padicValNat_def]
-    exact Nat.multiplicity_prime_pow (p := 2) n
-  rw [hn, hrk]
 
 omit [Finite W] in
 theorem w135_commSub_top_eq_top (hctx : Is135Context Y L) :

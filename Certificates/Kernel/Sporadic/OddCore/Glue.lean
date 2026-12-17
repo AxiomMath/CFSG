@@ -29,15 +29,6 @@ theorem eqA_false {n : Nat} {t u : Array Nat} {i : Nat} (hi : i < n) (h : t[i]! 
   · rfl
   · exact absurd ((eqA_iff n t u).1 he i hi) h
 
-theorem compA_get {n : Nat} {t u : Array Nat} {i : Nat} (hi : i < n) :
-    (compA n t u)[i]! = t[u[i]!]! := by
-  rw [getElem!_pos (compA n t u) i (by simp [compA, hi])]
-  simp [compA]
-
-theorem idA_get {n i : Nat} (hi : i < n) : (idA n)[i]! = i := by
-  rw [getElem!_pos (idA n) i (by simp [idA, hi])]
-  simp [idA]
-
 end CertificateChecks.KernelSpor.OddCore
 
 end

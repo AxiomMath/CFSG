@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.C116Three.L3Defs
 public import CFSG.Quasithin.Background.B1Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -10,13 +11,6 @@ namespace CFSG.Quasithin.C116Three
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.R3c23 CFSG.Assembly.LowTwoRank
 
 variable {V : Type} [CommGroup V] [Finite V]
-
-theorem l3t_relIndex_ne_zero (M W : Subgroup V) : M.relIndex W ≠ 0 := by
-  intro h0
-  have h := Subgroup.relIndex_mul_card (H := M) (K := W)
-  rw [h0, zero_mul] at h
-  have hpos : 0 < Nat.card ↥W := Nat.card_pos
-  omega
 
 omit [Finite V] in
 theorem l3t_relIndex_mul_card {M W : Subgroup V} (hMW : M ≤ W) :

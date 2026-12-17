@@ -126,7 +126,7 @@ theorem parrott_theorem4_of_exports_hB6 (h : Tim79a.ParrottHyp z)
       intro hyJ
       have h1 : qH D ⟨y, hyH⟩ = 1 := (J_mem_iff D ⟨y, hyH⟩).mp hyJ
       rw [h1] at hyt
-      exact t_ne_one (congrArg Subtype.val (isConj_one_right.mp hyt))
+      exact CertificateChecks.Parrott946.Alg.t_ne_one (congrArg Subtype.val (isConj_one_right.mp hyt))
     obtain ⟨X, hX⟩ := exists_isSylowOf 2 (H z ⊓ centralizer ({y} : Set G))
     exact not_isConj_of_centre_in_J_union h hZ A0 hyH hyJ hyy hX (hZs_t y hyH hyy hyt X hX)
   have hNF_uv : (∀ g : G, (∃ e ∈ centerIn (J z), e ≠ 1 ∧ e ≠ z ∧ g ∈ centralizer ({e} : Set G)) →

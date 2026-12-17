@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24Seven
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.Fi7Line
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.PrimePowSeven
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.PairConj
+import Certificates.Kernel.Sporadic.Fi24Sev.Sylow
 
 public section
 
@@ -31,8 +32,8 @@ theorem fi7_cube :
       C7 * Y7 = Y7 * C7 ∧
       (∀ i j k i' j' k' : ℕ, i < 7 → j < 7 → k < 7 → i' < 7 → j' < 7 → k' < 7 →
         X7 ^ i * Y7 ^ j * C7 ^ k = X7 ^ i' * Y7 ^ j' * C7 ^ k' → i = i' ∧ j = j' ∧ k = k') :=
-  ⟨fi24Seven_parts.pow_x, fi24Seven_parts.pow_y, fi24Seven_parts.comm, fi24Seven_parts.comm_x,
-    fi24Seven_parts.comm_y, fi24Seven_parts.inj⟩
+  ⟨Certificates.certificate16952.pow_x, Certificates.certificate16952.pow_y, Certificates.certificate16952.comm, Certificates.certificate16952.comm_x,
+    Certificates.certificate16952.comm_y, Certificates.certificate16952.inj⟩
 
 @[expose] noncomputable def M7 (t : ℕ) : CFSG.Sporadic.Fi24.J := ((fi24SevenData.conj[t]!).2.map (pairG g7)).prod
 
@@ -40,11 +41,11 @@ theorem fi7_cube :
 
 theorem fi7_conj_rel {t : ℕ} (ht : t ∈ conjTs) :
     M7 t * cube7 t = (if (fi24SevenData.conj[t]!).1 == 0 then Y7 else C7) * M7 t :=
-  fi24Seven_parts.rel t ht
+  Certificates.certificate16952.rel t ht
 
 theorem conj_letters_lt {t : ℕ} (ht : t ∈ conjTs) :
     ∀ l ∈ (fi24SevenData.conj[t]!).2, l < 2 * 1087 :=
-  fi24Seven_parts.conj_lt t ht
+  Certificates.certificate16952.conj_lt t ht
 
 @[expose] noncomputable def Q7 : Subgroup CFSG.Sporadic.Fi24.J := Subgroup.closure ({X7, Y7} : Set CFSG.Sporadic.Fi24.J)
 
@@ -110,24 +111,18 @@ theorem Q7_center : ∀ x ∈ Q7, (∀ q ∈ Q7, x * q = q * x) → x ∈ Subgro
     ⟨X7, X7_mem, Y7, Y7_mem, X7_Y7_noncomm⟩
   exact (Subgroup.mem_centralizer_singleton_iff.1 (Q7_le_centralizer_c hq)).symm
 
-theorem factorization_card_J_seven : (Nat.card CFSG.Sporadic.Fi24.J).factorization 7 = 3 := by
-  rw [card_J, show (1255205709190661721292800 : ℕ) = 7 ^ 3 * 3659491863529626009600 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow (by norm_num : Nat.Prime 7), Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 theorem Q7_sylow : ∃ S : Sylow 7 CFSG.Sporadic.Fi24.J, (S : Subgroup CFSG.Sporadic.Fi24.J) = Q7 := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  exact ⟨Sylow.ofCard Q7 (by rw [card_Q7, factorization_card_J_seven]), rfl⟩
+  exact ⟨Sylow.ofCard Q7 (by rw [card_Q7, KD.Fi24Sev.Sylow.factorization_card_J]), rfl⟩
 
 theorem card_centralizer_C7 : Nat.card (Subgroup.centralizer ({C7} : Set CFSG.Sporadic.Fi24.J)) = 7 ^ 3 * 6 :=
-  fi24Seven_parts.card_c
+  Certificates.certificate16952.card_c
 
 theorem card_centralizer_Y7 : Nat.card (Subgroup.centralizer ({Y7} : Set CFSG.Sporadic.Fi24.J)) = 7 ^ 2 * 360 :=
-  fi24Seven_parts.card_y
+  Certificates.certificate16952.card_y
 
 theorem core_C7 : GLAPPrimeCoreOf 7 (Subgroup.centralizer ({C7} : Set CFSG.Sporadic.Fi24.J)) = ⊥ :=
-  fi24Seven_parts.core_c
+  Certificates.certificate16952.core_c
 
 theorem sevenLine_c : SevenLine 7 C7 Q7 := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
@@ -136,7 +131,7 @@ theorem sevenLine_c : SevenLine 7 C7 Q7 := by
 
 theorem fi7_conj_class (e : CFSG.Sporadic.Fi24.J) (he : orderOf e = 7) :
     ∃ g : CFSG.Sporadic.Fi24.J, g * e * g⁻¹ = Y7 ∨ g * e * g⁻¹ = C7 :=
-  fi24Seven_parts.conj e he
+  Certificates.certificate16952.conj e he
 
 theorem fi7_rankOK (hw4 : ∃ u ∈ Subgroup.centralizer ({Y7} : Set CFSG.Sporadic.Fi24.J), orderOf u = 4) :
     ∀ e : CFSG.Sporadic.Fi24.J, orderOf e = 7 → RankOK 7 (Subgroup.centralizer ({e} : Set CFSG.Sporadic.Fi24.J)) := by

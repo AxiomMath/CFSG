@@ -4,6 +4,7 @@ public import Certificates.Kernel.Insp443M24.Checks
 public import Certificates.Kernel.KGC31M24.Facts7217
 public import Certificates.Data.Insp443M24
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -38,7 +39,7 @@ theorem sixT_eq : sixT = sixP.map (tabP 24 5) := by
 theorem spanAll {l : List Nat} (hl : ∀ b ∈ l, PP 24 5 b) :
     (l.map (tabP 24 5)).all (inSpan 24 etT) = l.all (pinSpan 24 5 etP) := by
   rw [etT, mapW]
-  exact all_map_congr fun b hb => inSpan_tabP hsz (ppL etW) (hl b hb)
+  exact CFSG.all_mapL fun b hb => inSpan_tabP CertificateChecks.KernelSporSch.M24OC.szOK' (ppL etW) (hl b hb)
 
 theorem ppLq : ∀ g ∈ lqP, PP 24 5 g := by
   intro g hg
@@ -84,7 +85,7 @@ theorem g2 : (invOK 24 zT (invT 24 zT) && invOK 24 lT (invT 24 lT) &&
   have e2 : invOK 24 lT (invT 24 lT) = true := by rw [lT, wT]; exact invOK_tabP (ppw' lW)
   have e3 : lqChain.sift (tab (wordG gensG lW)) 0 = true :=
     chainK_sift (by decide) (by decide) chainLQ (tab_img lW) a3 a4
-  have e4 : ebasisOK 24 sixT = true := by rw [sixT_eq, ebasisOK_tabP hsz ppSix]; exact a1
+  have e4 : ebasisOK 24 sixT = true := by rw [sixT_eq, ebasisOK_tabP CertificateChecks.KernelSporSch.M24OC.szOK' ppSix]; exact a1
   have e5 : sixT.all (inSpan 24 etT) = true := by rw [sixT_eq, spanAll ppSix]; exact a2
   simp only [e1, e2, e3, e4, e5, Bool.and_self]
 
@@ -99,7 +100,7 @@ theorem g3 : (ordTest 24 7 xT && commT 24 b0T xT && cjT.all (commT 24 b0T) && cb
   have e1 : ordTest 24 7 xT = true := by rw [xT, wT, ordTest_tabP hx]; exact a1
   have e2 : commT 24 b0T xT = true := by rw [b0T, xT, wT, wT, commT_tabP hb hx]; exact a2
   have e3 : cjT.all (commT 24 b0T) = true := by
-    rw [cjT, b0T, mapW, wT, all_map_congr fun c hc => commT_tabP hb (ppL cjW c hc)]
+    rw [cjT, b0T, mapW, wT, CFSG.all_mapL fun c hc => commT_tabP hb (ppL cjW c hc)]
     exact a3
   have e4 : cbChain.check = true := c1
   have e5 : (cbChain.orderCertificate == 21504) = true := beq_iff_eq.2 (c2.trans ordCB)
@@ -119,7 +120,7 @@ theorem g4 : (invOK 24 nT (invT 24 nT) && masksOK 24 etT nT nMasks &&
   have hnT : nT = tabP 24 5 nP := by rw [nT, wT]; rfl
   have e1 : invOK 24 nT (invT 24 nT) = true := by rw [hnT]; exact invOK_tabP hn
   have e2 : masksOK 24 etT nT nMasks = true := by
-    rw [hnT, etT, mapW, masksOK_tabP hsz (ppL etW) hn]; exact a1
+    rw [hnT, etT, mapW, masksOK_tabP CertificateChecks.KernelSporSch.M24OC.szOK' (ppL etW) hn]; exact a1
   have e3 : (lqGen.all fun g => invOK 24 (toTable g) (invT 24 (toTable g)) &&
       inSpan 24 etT (compT 24 (conjTab 24 (toTable g) (invT 24 (toTable g)) nT) (invT 24 nT))) =
         true := by
@@ -131,17 +132,17 @@ theorem g4 : (invOK 24 nT (invT 24 nT) && masksOK 24 etT nT nMasks &&
       rw [List.all_map]
       rfl
     rw [e, lqGen_tab, hnT, etT, mapW]
-    rw [all_map_congr (h := fun g => pinSpan 24 5 etP
+    rw [CFSG.all_mapL (q := fun g => pinSpan 24 5 etP
       (pc 24 5 (pcj 24 5 g (pinv 24 5 g) nP) (pinv 24 5 nP))) fun g hg => by
         have hp := ppLq g hg
         rw [invOK_tabP hp, Bool.true_and, invT_tabP hp, invT_tabP hn,
           conjTab_tabP hp hp.pinv hn, compT_tabP' (PP_pcj hp hp.pinv hn) hn.pinv,
-          inSpan_tabP hsz (ppL etW) ((PP_pcj hp hp.pinv hn).pc hn.pinv)]
+          inSpan_tabP CertificateChecks.KernelSporSch.M24OC.szOK' (ppL etW) ((PP_pcj hp hp.pinv hn).pc hn.pinv)]
         rfl]
     exact a2
   have e4 : ebasisOK 24 (u5T ++ conjAll nT u5T) = true := by
     rw [hnT, u5T, mapW, conjAll_eq hn (ppL u5W), ← List.map_append,
-      ebasisOK_tabP hsz (fun b hb => by
+      ebasisOK_tabP CertificateChecks.KernelSporSch.M24OC.szOK' (fun b hb => by
         rcases List.mem_append.1 hb with hb | hb
         · exact ppL u5W b hb
         · exact ppcAll hn (ppL u5W) b hb)]
@@ -150,7 +151,7 @@ theorem g4 : (invOK 24 nT (invT 24 nT) && masksOK 24 etT nT nMasks &&
   have e6 : ((nqGen.zip nqEtMasks).all fun p => masksOK 24 etT (toTable p.1) p.2) = true := by
     rw [nqGen, etT, mapW etW, mzW (ppL etW)]; exact a5
   have e7 : masksOK 24 etT y7T y7EtMasks = true := by
-    rw [etT, y7T, mapW etW, wT, masksOK_tabP hsz (ppL etW) (ppw' _)]; exact a6
+    rw [etT, y7T, mapW etW, wT, masksOK_tabP CertificateChecks.KernelSporSch.M24OC.szOK' (ppL etW) (ppw' _)]; exact a6
   have e8 : ((mjT.zip mjEtMasks).all fun p => masksOK 24 etT p.1 p.2) = true := by
     rw [mjT, etT, mapW etW, mzT (ppL etW)]; exact a7
   simp only [e1, e2, e3, e4, e5, e6, e7, e8, Bool.and_self]

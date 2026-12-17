@@ -2,6 +2,10 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialParameterSumTwo
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialOddComplement
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -12,16 +16,6 @@ open CFSG.Open CFSG.Semidihedral CFSG.Semidihedral.ActualSimpleLayerLocalPackage
 section Generic
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem odd_card_of_forall_odd {R : Subgroup G} (hR : ∀ x ∈ R, Odd (orderOf x)) :
-    Odd (Nat.card R) := by
-  by_contra h2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := R) 2
-    (even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp h2))
-  have := hR x x.2
-  rw [Subgroup.orderOf_coe, hx] at this
-  exact absurd this (by decide)
 
 theorem exists_conj_mem_of_not_dvd_relIndex {R W : Subgroup G} (hWR : W ≤ R) {r : ℕ}
     [hr : Fact r.Prime] (hrR : ¬ r ∣ W.relIndex R) {x : G} (hxR : x ∈ R) (hx : orderOf x = r) :
@@ -165,7 +159,7 @@ theorem normalizer_le_centralizer_v {g : G} (hg : g * t * g⁻¹ = s₀ * d) {b�
         group
       have hodd : Odd (orderOf b₀) := hL.B_odd b₀ hb₀
       apply hb₀1
-      apply eq_one_of_mul_self_eq_one_of_odd hodd
+      apply eq_one_of_odd_of_mul_self hodd
       calc b₀ * b₀ = b₀ * b₀⁻¹ := by rw [h1]
         _ = 1 := mul_inv_cancel b₀
 
@@ -192,7 +186,7 @@ theorem card_torusU_eq_card_torusW_of_hall
   have hvC : s₀ * d ∈ Subgroup.centralizer (torusU G t s₀ d : Set G) :=
     v_mem_centralizer_torusU
   have hvR : s₀ * d ∈ Subgroup.normalizer (R : Set G) := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro x hx
     obtain ⟨hxC, hxodd⟩ := (hR x).mp hx
     apply (hR _).mpr
@@ -311,7 +305,7 @@ theorem card_torusU_eq_card_torusW_of_hall
     by_contra hPv
     have hne' : (P : Subgroup R).map R.subtype ⊓ Subgroup.centralizer {s₀ * d} ≠
         (P : Subgroup R).map R.subtype := fun heq => hPv (heq ▸ inf_le_right)
-    obtain ⟨y, hyP, hyN, hyQ⟩ := exists_mem_normalizer_not_mem_of_isPGroup hPGp inf_le_left hne'
+    obtain ⟨y, hyP, hyN, hyQ⟩ := Walter.Huppert.exists_mem_normalizer_not_mem hPGp inf_le_left hne'
     have hNQ := h.normalizer_le_centralizer_v hg b₀.2 hb₀1 inf_le_right ⟨hu₀P, hu₀v⟩
     exact hyQ ⟨hyP, hNQ hyN⟩
   have hNP := h.normalizer_le_centralizer_v hg b₀.2 hb₀1 hPv hu₀P

@@ -6,19 +6,10 @@ public import Certificates.Kernel.OmegaEight.Bridge3009
 import CFSG.Certificates.Kernel.O8SASound
 import CFSG.Certificates.Kernel.Spor.Loops
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.Census.SiftSound
 public import CFSG.GroupTheory.LocalCores.Fitting
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bDefs
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.GeneralizedFitting
@@ -31,11 +22,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasFive
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasSix
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitSylow
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
 public import CFSG.Sporadic.Schreier.MathieuOddCoreOuter
 public import CFSG.Sporadic.Schreier.MathieuOddCoreWords
@@ -43,6 +32,11 @@ public import CFSG.Sporadic.Schreier.Outer
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
 public import CFSG.Sporadic.Th.F2Spec
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
 
 public section
 
@@ -119,11 +113,23 @@ theorem ent_all : ∀ q < 224, ent q = true := by
 
 theorem kIN : ∀ j < 38, repTypes.getD j 0 < 3 → f1 ET0.IN j = 1 := by decide +kernel
 
+theorem hV_ET0 : ET0.W.G.V = D.V := by
+  dsimp only [ET0, WT0, GT0]
+theorem hSC_ET0 : ET0.SC = saCodes := by
+  dsimp only [ET0]
+theorem hYI_ET0 : ET0.YI = yIdxT := by
+  dsimp only [ET0]
+theorem hchi_D : ∀ i < 8192, chiAt saParT saLabT D.CH i = true := CFSG.KS.allN_spec kChi
+
 theorem facts : O8PairFacts := by
   have hNR : D.NR = 14958 := Nat.eq_of_beq_eq_true kNR
   have hNO : D.NO = 224 := Nat.eq_of_beq_eq_true kNO
+  have hchi := hchi_D
+  have hV := hV_ET0
+  have hSC := hSC_ET0
+  have hYI := hYI_ET0
   refine pairFacts_of_K (V := D.V) (A := D.A) (B := D.B) (CH := D.CH) (PO := D.PO) (NO := D.NO)
-    (T := ET0) (fun k hk => ?_) rfl (fun k hk => ?_) rfl rfl kIN (CFSG.KS.allN_spec kChi)
+    (T := ET0) (fun k hk => ?_) hV (fun k hk => ?_) hSC hYI kIN hchi
     scan_all (fun q hq => ?_)
   · have h := CFSG.KS.allN_spec kRoot k hk
     rw [KernelO8.gen_get (by omega)]

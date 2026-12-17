@@ -44,7 +44,7 @@ theorem a5_faithful_of_moves {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
   have : IsSimpleGroup ↥L :=
     (MulEquiv.isSimpleGroup_congr e).mpr
       (alternatingGroup.isSimpleGroup (by norm_num : 5 ≤ Nat.card (Fin 5)))
-  have hLI : L ≤ stabSub I := B1.le_stabSub_of_invariant hI
+  have hLI : L ≤ stabSub I := Quasithin.le_stabSub_of_forall hI
   intro l hl hfix
   have hk : (⟨l, hl⟩ : ↥L) ∈ (FFC.resG hLI).ker := by
     rw [MonoidHom.mem_ker]
@@ -85,7 +85,7 @@ theorem a5_irr_classification {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : 
     Nat.card ↥I = 16 ∧ (BinaryNaturalSL L I ⊥ 2 2 ∨ AlternatingNatural L I ⊥ 5) := by
   classical
   obtain ⟨φ⟩ := hL
-  have hLI : L ≤ stabSub I := B1.le_stabSub_of_invariant hI.2.1
+  have hLI : L ≤ stabSub I := Quasithin.le_stabSub_of_forall hI.2.1
   have hinj : ∀ l ∈ L, (∀ u ∈ I, l u = u) → l = 1 :=
     a5_faithful_of_moves ⟨φ⟩ hI.2.1 hmv
   let ee : ↥(autSub L I) ≃* alternatingGroup (Fin 5) :=

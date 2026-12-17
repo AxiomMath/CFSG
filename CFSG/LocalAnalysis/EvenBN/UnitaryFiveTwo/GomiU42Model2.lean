@@ -126,7 +126,7 @@ noncomputable def stabEquiv : StabSub ≃* StatedSU 4 (2 ^ 1) F4 :=
 
 theorem lieModel_StabSub : CFSG.Blueprint.LieModel StabSub .PSU 4 2 1 :=
   Or.inl ⟨by decide, ⟨Nat.prime_two, le_rfl, by norm_num, by decide⟩, F4, inferInstance,
-    inferInstance, by rw [YamadaPar.card_F4]; norm_num,
+    inferInstance, by rw [GLTheoremA.CatB.I2016U6.F4_card_four]; norm_num,
     ⟨stabEquiv.trans YamadaPar.statedSUEquivProj⟩⟩
 
 end CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo

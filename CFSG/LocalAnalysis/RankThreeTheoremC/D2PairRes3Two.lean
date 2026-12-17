@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2PairRes3Single
 import CFSG.LocalAnalysis.AGLEmbedding.LemmaBGlue
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -50,7 +51,7 @@ theorem _root_.CFSG.AGLEmbeddingD2.AGLPair.commutative_barM_of_two_weakSBlocks_o
   have hRB : Rb ≤ Bb := barM_mono fun r hr => by
     rw [h.normalizer_twoCore_H]
     exact h.le_H hr
-  have hRp : IsPGroup 3 Rb := isPGroup_barM h.isPGroup_R
+  have hRp : IsPGroup 3 Rb := HardMathSupport.RichardWeiss.Coordinator.isPGroup_barM_of h.isPGroup_R
   have hR3 : ∀ x ∈ Rb, IsPGroup 3 (Subgroup.zpowers x) := fun x hx =>
     hRp.to_le (Subgroup.zpowers_le.mpr hx)
   have hRN₁ : Rb ≤ Subgroup.normalizer (L₁b : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := fun x hx =>
@@ -60,9 +61,9 @@ theorem _root_.CFSG.AGLEmbeddingD2.AGLPair.commutative_barM_of_two_weakSBlocks_o
   have hRL₁ : Rb ≤ L₁b ⊔ C₁ := fun x hx => ho₁ x (hRN₁ hx) (hR3 x hx)
   have hRL₂ : Rb ≤ L₂b ⊔ C₂ := fun x hx => ho₂ x (hRN₂ hx) (hR3 x hx)
   have hRC₂n : Rb ≤ Subgroup.normalizer (C₂ : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := fun r hr =>
-    normalizer_le_normalizer_centralizer_res3 L₂b (hRN₂ hr)
+    normalizer_le_centralizer_normalizer L₂b (hRN₂ hr)
   have hL₁C₁n : L₁b ≤ Subgroup.normalizer (C₁ : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := fun l hl =>
-    normalizer_le_normalizer_centralizer_res3 L₁b (Subgroup.le_normalizer hl)
+    normalizer_le_centralizer_normalizer L₁b (Subgroup.le_normalizer hl)
   have hcomp : ⁅L₁b, L₂b⁆ = ⊥ := CFSG.ComponentClassification.LocalComponents.commute_of_ne _ _
     hL₁.component hL₂.component hne
   have hL₁C₂ : L₁b ≤ C₂ := (Subgroup.commutator_eq_bot_iff_le_centralizer).mp hcomp
@@ -99,7 +100,7 @@ theorem _root_.CFSG.AGLEmbeddingD2.AGLPair.commutative_barM_of_two_weakSBlocks_o
     have hs2 := succ_pRank_le_of_commute (q := 3) hA'B hA'C₂ hy₂B hy₂3 hy₂C hy₂A'
     omega
   have hC12 : ¬ 3 ∣ Nat.card (C₁ ⊓ C₂ : Subgroup (↥M ⧸ CFSG.pCore 2 ↥M)) := fun hd => by
-    have := one_le_pRank_of_dvd h3 hd
+    have := KFactProofs.GLBCoreNormalizer.one_le_pRank_of_dvd h3 hd
     omega
   set W := Rb ⊓ C₂ with hW
   have hWL₁ : W ≤ L₁b := by

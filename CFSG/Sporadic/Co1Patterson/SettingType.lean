@@ -119,7 +119,7 @@ theorem card_Mbar_of_card (hM : Nat.card S.M = 89181388800) (hQ : Nat.card S.Q =
 theorem nonempty_Mbar_equiv_omegaPlus (hw : S.width = 4) (hM : Nat.card S.Mbar = 174182400) :
     Nonempty (S.Mbar ≃* timmesfeldOmegaPlus 4) := by
   obtain ⟨hp, hΩ⟩ := isPlusType_and_map_eq_omegaGroup_of_card S.q_nondegenerate
-    (finrank_Qt_of_width_four S hw) S.Mbar hM
+    (AS35QCo.finrank_eq_eight S hw) S.Mbar hM
   obtain ⟨e⟩ := nonempty_omegaGroup_equiv_omegaPlus S.q_nondegenerate
     (by rw [S.finrank_Qt_eq_two_mul_width, hw]) (by norm_num) hp
   exact ⟨((Subgroup.equivMapOfInjective _ _ (Subgroup.subtype_injective _)).trans

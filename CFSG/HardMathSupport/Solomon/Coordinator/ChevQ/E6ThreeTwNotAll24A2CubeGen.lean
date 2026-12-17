@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24A2
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwInnCard
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24A2CubeAbs
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24PSU3Classes
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -83,7 +84,7 @@ theorem exists_component_a2out (hdim : twE6MatFixDim K σ h = 24) (hq3 : 3 ∣ q
       hc _ (Subgroup.mem_zpowers (twistedE6InndiagConj K σ h))
     have hcomm : twistedE6InndiagConj K σ h * (MulAut.conj c : MulAut _) =
         (MulAut.conj c : MulAut _) * twistedE6InndiagConj K σ h := by
-      have := mulAut_mul_conj_mul_inv (twistedE6InndiagConj K σ h) c
+      have := mul_conj_mul_inv (twistedE6InndiagConj K σ h) c
       rw [hfc] at this
       exact mul_inv_eq_iff_eq_mul.1 this
     have hJ' := isComponentOf_map_of_commute _ (MulAut.conj c : MulAut _) hcomm hJ

@@ -9,16 +9,13 @@ namespace CFSG.HardMathSupport.Lang.AnisoE6
 
 open CFSG.Open CFSG.LieType.SeitzGeneration CFSG.HardMathSupport.Timmesfeld.CrossChar
 
-theorem isPGroup_of_isElemAbelian' {G : Type*} [Group G] {p : ℕ} {E : Subgroup G}
-    (hE : IsElemAbelian p E) : IsPGroup p E := CFSG.Open.IsElemAbelian.isPGroup hE
-
 theorem exists_conj_eq_of_sylowTorus {G : Type*} [Group G] [Finite G] {p m : ℕ} [hp : Fact p.Prime]
     (h : SylowTorus G p m) {E E' : Subgroup G} (hE : IsElemAbelian p E) (hEc : Nat.card E = p ^ m)
     (hE' : IsElemAbelian p E') (hEc' : Nat.card E' = p ^ m) :
     ∃ g : G, E.map (MulAut.conj g).toMonoidHom = E' := by
   classical
   have hpg : ∀ {Q : Subgroup G}, IsElemAbelian p Q → IsPGroup p Q := fun {Q} hQ =>
-    isPGroup_of_isElemAbelian' hQ
+    IsElemAbelian.isPGroup hQ
   obtain ⟨S, hS⟩ := (hpg hE).exists_le_sylow
   obtain ⟨S₀, hS₀⟩ := (hpg hE').exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S S₀

@@ -8,6 +8,8 @@ public import CFSG.RankThree.PartOne.KS.OrbitCert
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3AutIso
 public import CFSG.RankThree.PartOne.FIS.SymBuild
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveYHsSpec
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -31,11 +33,6 @@ noncomputable abbrev Rp (i : ℕ) : Equiv.Perm (Fin 100) := permOfArr 100 rGens[
 
 noncomputable abbrev Pe : Equiv.Perm (Fin 100) := permOfArr 100 pEl
 
-theorem keys_lt : ∀ p ∈ keys, p < 100 := by
-  intro p hp
-  simp only [keys, List.mem_cons, List.not_mem_nil, or_false] at hp
-  omega
-
 theorem rep_pw {x : Array ℕ} {X : Equiv.Perm (Fin 100)} (h : Rep 100 x X) :
     ∀ k, Rep 100 (pw x k) (X ^ k)
   | 0 => by
@@ -49,7 +46,7 @@ theorem forall_closure {gs : Array (Array ℕ)} {c : ArrCert} (h : enumOK 100 gs
     {p : Array ℕ → Bool} (hall : c.pts.toList.all p = true)
     {x : Equiv.Perm (Fin 100)} (hx : x ∈ Subgroup.closure (permsA 100 gs)) :
     ∃ a ∈ c.pts.toList, Rep 100 a x ∧ p a = true := by
-  obtain ⟨hmem, -, hval⟩ := enumOK_spec keys_lt h
+  obtain ⟨hmem, -, hval⟩ := enumOK_spec CertificateChecks.KernelMisc.HS100.S0.keysOK h
   obtain ⟨i, hi, rfl⟩ := (hmem x).1 hx
   have hmemL : c.pts[i]! ∈ c.pts.toList := by
     rw [getElem!_pos _ i hi]
@@ -58,7 +55,7 @@ theorem forall_closure {gs : Array (Array ℕ)} {c : ArrCert} (h : enumOK 100 gs
 
 theorem valid_of_mem {gs : Array (Array ℕ)} {c : ArrCert} (h : enumOK 100 gs keys c = true)
     {a : Array ℕ} (ha : a ∈ c.pts.toList) : validA 100 a = true := by
-  obtain ⟨-, -, hval⟩ := enumOK_spec keys_lt h
+  obtain ⟨-, -, hval⟩ := enumOK_spec CertificateChecks.KernelMisc.HS100.S0.keysOK h
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem ha
   have hi' : i < c.pts.size := by simpa using hi
   rw [Array.getElem_toList, ← getElem!_pos c.pts i hi']
@@ -67,7 +64,7 @@ theorem valid_of_mem {gs : Array (Array ℕ)} {c : ArrCert} (h : enumOK 100 gs k
 theorem mem_closure_of_any {gs : Array (Array ℕ)} {c : ArrCert} (h : enumOK 100 gs keys c = true)
     {t : Array ℕ} {x : Equiv.Perm (Fin 100)} (ht : Rep 100 t x)
     (hany : c.pts.toList.any (eqA 100 t) = true) : x ∈ Subgroup.closure (permsA 100 gs) :=
-  enumOK_mem_of_any keys_lt h ht hany
+  enumOK_mem_of_any CertificateChecks.KernelMisc.HS100.S0.keysOK h ht hany
 
 theorem mem_closure_iff_any {gs : Array (Array ℕ)} {c : ArrCert} (h : enumOK 100 gs keys c = true)
     {t : Array ℕ} {x : Equiv.Perm (Fin 100)} (ht : Rep 100 t x) :
@@ -86,7 +83,7 @@ theorem gens_mem_closure {gs : Array (Array ℕ)} {k : ℕ} (hk : k < gs.size) :
 theorem card_closure_of_enum {gs : Array (Array ℕ)} {c : ArrCert} {N : ℕ}
     (h : enumOK 100 gs keys c = true) (hN : c.pts.size = N) :
     Nat.card (Subgroup.closure (permsA 100 gs)) = N := by
-  rw [(enumOK_spec keys_lt h).2.1, hN]
+  rw [(enumOK_spec CertificateChecks.KernelMisc.HS100.S0.keysOK h).2.1, hN]
 
 set_option linter.unusedSectionVars false
 
@@ -110,8 +107,6 @@ theorem closure_pGens : Subgroup.closure (permsA 100 pGens) = hs100P := by
   rw [closure_pGens_aux]
   rfl
 
-theorem card_P : Nat.card hs100P = 44352000 := card_hs100P
-
 theorem card_cent_of_classOK {x : Array ℕ} {c : ArrCert} {N : ℕ}
     (hgs : ∀ k < pGens.size, validA 100 pGens[k]! = true)
     (hc : classOK x c N = true) :
@@ -120,7 +115,7 @@ theorem card_cent_of_classOK {x : Array ℕ} {c : ArrCert} {N : ℕ}
   simp only [classOK, Bool.and_eq_true, beq_iff_eq] at hc
   obtain ⟨hc, hN⟩ := hc
   obtain ⟨-, hcard⟩ := CFSG.RankThree.PartOne.card_closure_eq_card_mul_card_centralizer
-    (n := 100) (gs := pGens) (ps := keys) keys_lt hgs hc
+    (n := 100) (gs := pGens) (ps := keys) CertificateChecks.KernelMisc.HS100.S0.keysOK hgs hc
   rw [closure_pGens, hN] at hcard
   exact hcard
 
@@ -191,25 +186,6 @@ theorem fixN_conj (c g : Equiv.Perm (Fin 100)) : fixN (c * g * c⁻¹) = fixN g 
   · intro h
     simp [h]
 
-theorem s0_card_cent_subtype {M : Type*} [Group M] (P : Subgroup M) (x : ↥P) :
-    Nat.card ↥(centralizer ({x} : Set ↥P)) =
-      Nat.card ↥(P ⊓ centralizer ({(x : M)} : Set M)) := by
-  have h : (centralizer ({x} : Set ↥P)).map P.subtype =
-      P ⊓ centralizer ({(x : M)} : Set M) := by
-    ext z
-    simp only [mem_map, mem_inf, mem_centralizer_singleton_iff, Subgroup.coe_subtype,
-      Commute, SemiconjBy]
-    constructor
-    · rintro ⟨a, ha, rfl⟩
-      refine ⟨a.2, ?_⟩
-      have := congrArg Subtype.val ha
-      simpa using this
-    · rintro ⟨hz, h⟩
-      refine ⟨⟨z, hz⟩, ?_, rfl⟩
-      exact Subtype.ext h
-  rw [← h]
-  exact (Subgroup.card_map_of_injective P.subtype_injective).symm
-
 theorem classes_spec (hb : basicOK = true) (hc : classesOK = true) :
     Nat.card ↥(hs100P ⊓ centralizer ({Zp} : Set (Equiv.Perm (Fin 100)))) = 7680 ∧
     Nat.card ↥(hs100P ⊓ centralizer ({Up} : Set (Equiv.Perm (Fin 100)))) = 2880 ∧
@@ -228,11 +204,11 @@ theorem classes_spec (hb : basicOK = true) (hc : classesOK = true) :
   have c1 : 44352000 = 5775 * Nat.card ↥(hs100P ⊓ centralizer ({Zp} :
       Set (Equiv.Perm (Fin 100)))) := by
     have := card_cent_of_classOK hgs hz
-    rwa [card_P] at this
+    rwa [CFSG.RankThree.Native.card_hs100P] at this
   have c2 : 44352000 = 15400 * Nat.card ↥(hs100P ⊓ centralizer ({Up} :
       Set (Equiv.Perm (Fin 100)))) := by
     have := card_cent_of_classOK hgs hu
-    rwa [card_P] at this
+    rwa [CFSG.RankThree.Native.card_hs100P] at this
   refine ⟨by omega, by omega, FiveY.card_centralizer_hs100P_three hYP hYo, ?_, ?_⟩
   · rw [← fixCnt_eq (rep_of_validA hvz)]; exact hfz
   · rw [← fixCnt_eq (rep_of_validA hvu)]; exact hfu
@@ -299,9 +275,9 @@ theorem cent_fix
   have hW2 : orderOf W' = 2 := by rw [← Subgroup.orderOf_coe]; exact hw2
   have hZ2' : orderOf Z' = 2 := by rw [← Subgroup.orderOf_coe]; exact hZ2
   have hU2' : orderOf U' = 2 := by rw [← Subgroup.orderOf_coe]; exact hU2
-  have cW := s0_card_cent_subtype hs100P W'
-  have cZ := s0_card_cent_subtype hs100P Z'
-  have cU := s0_card_cent_subtype hs100P U'
+  have cW := card_centralizer_subgroup hs100P W'
+  have cZ := card_centralizer_subgroup hs100P Z'
+  have cU := card_centralizer_subgroup hs100P U'
   have key : ∀ V' : ↥hs100P, orderOf V' = 2 →
       Nat.card ↥(centralizer ({W'} : Set ↥hs100P)) = Nat.card ↥(centralizer ({V'} : Set ↥hs100P)) →
       fixN w = fixN (V' : Equiv.Perm (Fin 100)) := by
@@ -552,10 +528,6 @@ theorem rep_jGen {k : ℕ} (hk : k < 4) (hrv : ∀ k < 5, validA 100 rGens[k]! =
 theorem Rp_eq_aGens {k : ℕ} (hk : k < 5) : permOfArr 100 aGens[k]! = Rp k := by
   rw [aGens_get_r hk]
 
-theorem card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
 theorem mul_eq_commutator_of_braid {M : Type*} [Group M] {g h : M} (hg : g * g = 1)
     (hh : h * h = 1) (hb : g * h * g = h * g * h) : g * h = ⁅h, g⁆ := by
   have hg' : g⁻¹ = g := inv_eq_of_mul_eq_one_right hg
@@ -723,7 +695,7 @@ theorem a_spec (hb : basicOK = true) (hcl : classesOK = true)
     · rw [map_mul, hψ k (by omega), hψ (k + 1) (by omega)]
   have hJcard' : Nat.card ((alternatingGroup (Fin 6)).map ψ) = 360 := by
     rw [Subgroup.card_map_of_injective hinj]
-    exact card_alt_six
+    exact CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hJeq : Jm = (alternatingGroup (Fin 6)).map ψ :=
     Subgroup.eq_of_le_of_card_ge hJle (by rw [hJcard, hJcard'])
   exact ⟨hAcard, hAle, hCusup, hdisj, hJA, hYJm, hJcard, hnormal, hCJ, hder,
@@ -955,7 +927,7 @@ theorem table_spec
         have := (eqA_iff hrb rep_idA).2 h
         rw [this] at hb1
         exact absurd hb1 (by simp)
-      exact ⟨permOfArr 100 b, enumOK_mem_of_mem keys_lt hjenum hrb hbJ, orderOf_eq_prime hb3' hb1',
+      exact ⟨permOfArr 100 b, enumOK_mem_of_mem CertificateChecks.KernelMisc.HS100.S0.keysOK hjenum hrb hbJ, orderOf_eq_prime hb3' hb1',
         (commA_iff hra hrb).1 hcb⟩
   refine ⟨fun hxJ => ?_, fun hxJ hf3 => ?_, fun hxJ hf3 => ?_⟩
   · have hIt := hI.1 hxJ

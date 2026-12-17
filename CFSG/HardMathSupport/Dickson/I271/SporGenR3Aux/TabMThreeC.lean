@@ -32,7 +32,7 @@ theorem tabMThree_shapeRkAt'_of_th (hOut : SporadicOuterLeTwo)
     ShapeRkAt' 3 (GoodSpor 3 [.Fi24Prime, .Th]) (RkSpor 3 [.Fi24Prime, .Th]) k := by
   have hcard : Nat.card ↥H = 90745943887872000 := by
     rw [Nat.card_congr e.toEquiv]
-    exact CFSG.RankThree.PartOne.CTP.card_Th
+    exact CFSG.Sporadic.Th.card_nativeTh_kernel
   have hs : IsSimpleGroup ↥H :=
     @MulEquiv.isSimpleGroup ↥H _ NativeSporadic.Th Units.instGroup
       (CFSG.Sporadic.Th.Kernel.isSimpleGroup_Th
@@ -46,10 +46,10 @@ theorem tabMThree_shapeRkAt'_of_th (hOut : SporadicOuterLeTwo)
     norm_num at hpr
   have hZ : Subgroup.center ↥H = ⊥ := by
     have := hs
-    exact center_eq_bot_of_simple_nonab hnab
+    exact center_eq_bot_of_nonabelian hnab
   have hq : CFSG.Open.IsQuasisimple ↥H := by
     have := hs
-    exact tabMFive_quasisimple_of_simple_nonab hnab
+    exact LocalAnalysis.UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hnab
   have eTh : ↥H ≃* (TauCeti.CFSGIndex.sporadic .Th).Group := e.trans (hBr .Th).some
   have eQ : ↥H ⧸ Subgroup.center ↥H ≃* (TauCeti.CFSGIndex.sporadic .Th).Group :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans eTh
@@ -76,7 +76,7 @@ theorem tabMThree_shapeRkAt'_of_cover (hOut : SporadicOuterLeTwo)
   have eS : ↥C ⧸ Subgroup.center ↥C ≃* (TauCeti.CFSGIndex.sporadic .Fi24Prime).Group :=
     e.trans (hBr .Fi24Prime).some
   have hZ : Nat.card ↥(Subgroup.center ↥C) ∣ 3 :=
-    card_center_dvd_multiplier hSpM hq .Fi24Prime eS
+    Solomon.Coordinator.card_center_dvd_mult hSpM hq .Fi24Prime eS
   have hZp : IsPGroup 3 ↥(Subgroup.center ↥C) := by
     obtain ⟨n, hn⟩ : ∃ n : ℕ, Nat.card ↥(Subgroup.center ↥C) = 3 ^ n := by
       rcases (Nat.dvd_prime Nat.prime_three).1 hZ with h | h

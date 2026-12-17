@@ -4,6 +4,9 @@ public import CFSG.GH74.SmallRanks.Basic
 public import CFSG.Adapters.LinearFieldTransport
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2DihedralSylow
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.LinearModelPointStructure
+public import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -54,30 +57,14 @@ theorem orderOf_sl3Elt : orderOf sl3Elt = 2 ^ 3 := by
   · decide
   · decide
 
-theorem card_sl3 : Nat.card (SpecialLinearGroup (Fin 3) (ZMod 3)) = 5616 := by
-  rw [Matrix.card_SL_field 3, ZMod.card, Fin.prod_univ_three]
-  norm_num
-
 theorem factorization_two_card_sl3 :
     (Nat.card (SpecialLinearGroup (Fin 3) (ZMod 3))).factorization 2 = 4 := by
-  rw [card_sl3, show (5616 : ℕ) = 2 ^ 4 * 351 by norm_num]
+  rw [card_specialLinearGroup_fin_three_zmod_three, show (5616 : ℕ) = 2 ^ 4 * 351 by norm_num]
   exact factorization_two_pow_mul_odd (by decide)
-
-theorem center_sl3 : Subgroup.center (SpecialLinearGroup (Fin 3) (ZMod 3)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  rw [Subgroup.mem_bot]
-  obtain ⟨r, hr, hA'⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  have key : ∀ r : ZMod 3, r ^ Fintype.card (Fin 3) = 1 → r = 1 := by decide
-  have hr1 : r = 1 := key r hr
-  subst hr1
-  apply Subtype.ext
-  rw [← hA']
-  simp
 
 @[expose] noncomputable def pslEquivSl3 :
     ProjectiveSpecialLinearGroup (Fin 3) (ZMod 3) ≃* SpecialLinearGroup (Fin 3) (ZMod 3) :=
-  (QuotientGroup.quotientMulEquivOfEq center_sl3).trans QuotientGroup.quotientBot
+  (QuotientGroup.quotientMulEquivOfEq CFSG.center_SL3_three).trans QuotientGroup.quotientBot
 
 theorem twoRank_le_two_of_statedClassicalModel_PSL_three_three {G : Type} [Group G] [Finite G]
     (h : StatedClassicalModel G .PSL 3 3 1) : twoRank G ≤ 2 := by

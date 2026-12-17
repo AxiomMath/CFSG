@@ -78,7 +78,7 @@ theorem le_commutator_sup_centralizer_of_odd [Finite H] {A P : Subgroup H}
   have ha' : a = ((∏ p, c p : ↥A) : H) * ((∏ p, k p : ↥A) : H) :=
     (congrArg Subtype.val hprod).symm
   rw [ha']
-  exact mul_mem (mem_sup_right hx) (mem_sup_left hy)
+  exact mul_mem (Subgroup.mem_sup_right hx) (Subgroup.mem_sup_left hy)
 
 end SteinbergCD
 

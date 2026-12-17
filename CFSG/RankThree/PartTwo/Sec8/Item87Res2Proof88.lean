@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec8.Item87Proof88
 import CFSG.RankThree.PartTwo.Sec8.Item87Res2ProofLink
 import CFSG.RankThree.PartTwo.KFacts.K71Residual
 import CFSG.RankThree.PartOne.S10.AmbientTheta
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 
 public section
 
@@ -63,8 +65,8 @@ theorem kF88Step_of (hD : KF88StepD) (h1 : KF88StepOne) (hF : KF84Field) : KF88S
     have hLc : L ≤ Subgroup.centralizer ({c} : Set G) :=
       (PartOne.mem_thetaComponentsAt_iff.mp h.mem_thetaComponentsAt).1
     have hKcb : K ≤ Subgroup.centralizer {c} ⊓ Subgroup.centralizer {b} :=
-      le_inf ((Item87Proof.residual_le _).trans (inf_le_left.trans hLc))
-        ((Item87Proof.residual_le _).trans inf_le_right)
+      le_inf ((PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans (inf_le_left.trans hLc))
+        ((PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_right)
     have hKd : K ≤ Subgroup.centralizer ({d} : Set G) := by
       intro k hk
       have hk' : k ∈ Subgroup.centralizer ((Subgroup.closure ({c, b} : Set G) : Subgroup G) :
@@ -78,7 +80,7 @@ theorem kF88Step_of (hD : KF88StepD) (h1 : KF88StepOne) (hF : KF84Field) : KF88S
       exact Subgroup.mem_centralizer_singleton_iff.mpr
         (Subgroup.mem_centralizer_iff.mp hk' d hdS).symm
     have hKX : K ≤ X := h.pairRel.2.2.2.1
-    have hTK : T ≤ K ⊓ Subgroup.centralizer ({a} : Set G) := Item87Proof.residual_le _
+    have hTK : T ≤ K ⊓ Subgroup.centralizer ({a} : Set G) := PartOne.FieldFix.inSubgroup_perfectResidual_le_self _
     have hTp : Group.IsPerfect T := Item87Proof.isPerfect_residual _
     have hTJ : T ≤ sec8J X a :=
       KFacts.le_inSubgroup_perfectResidual hTp
@@ -96,7 +98,7 @@ theorem kF88Step_of (hD : KF88StepD) (h1 : KF88StepOne) (hF : KF84Field) : KF88S
     intro hle
     apply Item87Res2Proof.not_le_theta_of_isPerfect hTp hT1
       (M := Subgroup.centralizer ({d} : Set G))
-    calc T = ⁅T, T⁆ := (Item87Res2Proof.commutator_self_eq_of_isPerfect hTp).symm
+    calc T = ⁅T, T⁆ := (commutator_eq_self_of_perfect hTp).symm
       _ ≤ ⁅U, K⁆ := Subgroup.commutator_mono hTU hTK'
       _ ≤ _ := hle
 

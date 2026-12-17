@@ -8,6 +8,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLiePsu
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLiePslNonab
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockHeisFamUSylow
 import CFSG.RankThree.PartTwo.Sec4.RonanK432Transport
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -16,19 +19,10 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UCK.K332Route
 open CFSG.Open CFSG.Blueprint
 open CFSG.Quasithin (StatedGU)
 open CFSG.RankThree.PartTwo.Sec4.RonanK432 (ListRow)
-open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs (famUProj famU_card_GU famU_card_ker_proj
-  famU_two_le)
+open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs (famUProj famU_card_GU famU_card_ker_proj)
 open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure
 
 variable {L : Type} [Field L] [Finite L] {ℓ f n r : ℕ}
-
-theorem orderOf_neg_natCast_mod_three {q : ℕ} (hq : q % 3 = 1) :
-    orderOf (-((q : ℕ) : ZMod 3)) = 2 := by
-  have h : ((q : ℕ) : ZMod 3) = 1 := by
-    rw [← ZMod.natCast_mod, hq]
-    norm_num
-  rw [h]
-  exact orderOf_eq_prime (by decide) (by decide)
 
 private theorem factorization_card_statedGU_of_orderOf {p : ℕ} [Fact p.Prime] (hp1 : Odd p)
     {L : Type} [Field L] [Fintype L] {q n e a r : ℕ} (hq : Fintype.card L = q ^ 2)
@@ -51,7 +45,7 @@ theorem exists_frame_statedProj_su (hℓ : ℓ.Prime) (hL : Nat.card L = (ℓ ^ 
   have hp1 : Odd 3 := by decide
   have hker := famU_card_ker_proj hℓ hL hn1
   have hGU := famU_card_GU hℓ hL hn1
-  have hq2 := famU_two_le hL
+  have hq2 := two_le_of_card_sq hL
   obtain ⟨q, hqdef⟩ : ∃ q, ℓ ^ f = q := ⟨_, rfl⟩
   rw [hqdef] at hker hGU hq2 hq hL ⊢
   have hq' : Fintype.card L = q ^ 2 := by rw [← Nat.card_eq_fintype_card, hL]

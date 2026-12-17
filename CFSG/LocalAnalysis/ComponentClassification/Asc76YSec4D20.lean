@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D19
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D18
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
 
 public section
 
@@ -29,7 +31,7 @@ theorem eq_of_isBarOf (H : Sec4Hyp Ω) {S : Subgroup G} (hS : IsSylowOf 2 S ⊤)
     rw [QuotientGroup.eq, mem_subgroupOf] at h1
     simpa using h1
   have hbot : (L ⊓ K) ⊓ W = ⊥ :=
-    eq_bot_of_isPGroup_of_odd ((sec4W_isPGroup hS).to_le inf_le_right)
+    eq_bot_of_two_group_odd ((sec4W_isPGroup hS).to_le inf_le_right)
       ((H.hΩ.inter L hL K hK (Ne.symm hKL)).of_dvd_nat (card_dvd_of_le inf_le_left))
   have hcent : ∀ u ∈ U₁, (r' : G) * u * (r' : G)⁻¹ = u := by
     intro u hu
@@ -110,7 +112,7 @@ theorem exists_oddCoreIn_eq_rightConjugate {K R R' : Subgroup G} (hR : IsSylowOf
     (hR' : IsSylowOf 2 R' K) (hnil : IsTwoNil K R') :
     ∃ o ∈ oddCoreIn K, R = AschbacherTightEmbedding.rightConjugate R' o := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk, hkR⟩ := L26.IsSylowOf.exists_conj_mem hR' hR
+  obtain ⟨k, hk, hkR⟩ := ABGTheoremB.V56.exists_mem_conj_of_isSylowOf hR' hR
   obtain ⟨o, ho, r, hr, rfl⟩ := hnil k hk
   refine ⟨o⁻¹, inv_mem ho, ?_⟩
   ext x
@@ -152,7 +154,7 @@ theorem conj_rightConjugate_of_normalizes {K R' : Subgroup G} (hR' : IsSylowOf 2
       rw [hcdef]; group
     rwa [e] at h3
   have hbot : R' ⊓ oddCoreIn K = ⊥ :=
-    eq_bot_of_isPGroup_of_odd (hR'.isPGroup.to_le inf_le_left)
+    eq_bot_of_two_group_odd (hR'.isPGroup.to_le inf_le_left)
       ((odd_card_oddCoreIn K).of_dvd_nat (card_dvd_of_le inf_le_right))
   have hcu : c * u = u * c := by
     have h1 : c * u * c⁻¹ * u⁻¹ ∈ R' ⊓ oddCoreIn K := by
@@ -181,7 +183,7 @@ theorem exists_oddCoreIn_conj_eq_of_isDihedralRot {K T₀ V₀ T V : Subgroup G}
   have hVeq : AschbacherTightEmbedding.rightConjugate V o = V₀ :=
     hV₀.eq_of_isCyclic hV'.le hV'.isCyclic hV'.relIndex_eq
   obtain ⟨z₀, -, -, -, huniq, -⟩ := hV₀.exists_involution
-  have h1 : o⁻¹ * z * o ∈ V₀ := hVeq ▸ conj_mem_rightConjugate hzV o
+  have h1 : o⁻¹ * z * o ∈ V₀ := hVeq ▸ AschbacherTheorem3.conj_mem_rightConjugate hzV o
   have h2 : o⁻¹ * z * o * (o⁻¹ * z * o) = 1 := by
     calc o⁻¹ * z * o * (o⁻¹ * z * o) = o⁻¹ * (z * z) * o := by group
       _ = 1 := by rw [hzz]; group

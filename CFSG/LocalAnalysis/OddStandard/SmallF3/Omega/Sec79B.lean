@@ -200,7 +200,7 @@ theorem sec79_oddCore_cent_t_le [Finite G] (h36 : Asc82Lemma36) (hP : Asc82Tab6P
     · exact conj_mem_oddCoreIn
         (Subgroup.le_normalizer (H := H) (hc.ctx.le_centralizer hl')) hn.2
   have hNodd : Odd (Nat.card N) :=
-    (odd_card_oddCoreIn H).of_dvd_nat (Subgroup.card_dvd_of_le hNle)
+    (s888GT3_odd_card_oddCoreIn H).of_dvd_nat (Subgroup.card_dvd_of_le hNle)
   have hNleO : N ≤ oddCoreIn L := le_oddCoreIn_of_normal inf_le_left hNnorm hNodd
   have hoddL_bot : oddCoreIn L = ⊥ := by
     have hOpen : CFSG.Open.IsQuasisimple ↥L :=
@@ -266,7 +266,7 @@ theorem sec79_oddCore_M_le_cent_A [Finite G] {t : G} {L S : Subgroup G} {z g : G
     change (A.subgroupOf (Subgroup.normalizer (A : Set G))).Normal
     infer_instance
   have hOn : ((oddCoreIn M).subgroupOf M).Normal := (oddCoreIn_normal M).2
-  have hOodd : Odd (Nat.card (oddCoreIn M)) := odd_card_oddCoreIn M
+  have hOodd : Odd (Nat.card (oddCoreIn M)) := s888GT3_odd_card_oddCoreIn M
   have hcomm :=
     commute_of_normal_two_odd hAM (oddCoreIn_normal M).1 hAn hOn hP2 hOodd
   intro o ho
@@ -310,7 +310,7 @@ theorem asc82Lemma79b_of (h36 : Asc82Lemma36) (h76 : Asc82Lemma76) (hP : Asc82Ta
     have hElem : CFSG.Open.IsElemAbelian 2 (Subgroup.zpowers t ⊔ B) := by
       have ht2 : t ^ 2 = 1 := by rw [← hc.ctx.involution]; exact pow_orderOf_eq_one t
       have hzt : CFSG.Open.IsElemAbelian 2 (Subgroup.zpowers t) :=
-        CFSG.Open.isElemAbelian_zpowers (p := 2) ht2
+        Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 2) ht2
       have hB : CFSG.Open.IsElemAbelian 2 B := hc.normalE16.2.1.1
       have hcomm : ∀ a ∈ Subgroup.zpowers t, ∀ b ∈ B, a * b = b * a := by
         intro a ha b hb

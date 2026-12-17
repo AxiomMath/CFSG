@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.M6ZQ6
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2FivePocket
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2Pocket
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34Equiv
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -24,13 +25,6 @@ private theorem m6z_mem_omegaGroup_of_invType (hQ : Q.Nondegenerate) {u : OGroup
   · rw [show invDim u = 4 from congrArg Prod.fst ht]; decide
   · rw [show invDim u = 4 from congrArg Prod.fst ht,
         show invSign u = 1 from congrArg Prod.snd ht]; decide
-
-private theorem m6z_card_eq_mul_of_card_fiber {α β : Type*} [Finite α] [Finite β] (F : α → β)
-    (k : ℕ) (h : ∀ b, Nat.card {a // F a = b} = k) : Nat.card α = k * Nat.card β := by
-  have := Fintype.ofFinite β
-  rw [← Nat.card_congr (Equiv.sigmaFiberEquiv F), Nat.card_sigma,
-    Finset.sum_congr rfl fun b _ => h b, Finset.sum_const, Finset.card_univ, smul_eq_mul,
-    mul_comm, Nat.card_eq_fintype_card]
 
 private def m6zOmegaOfInvType (hQ : Q.Nondegenerate)
     (u : {u : OGroup Q // u * u = 1 ∧ invType u = (4, 1)}) : omegaGroup hQ :=
@@ -124,7 +118,7 @@ theorem m6z_card_pocketed_omegaProj_eight (hQ : Q.Nondegenerate)
       2 * Nat.card {x : omegaProj hQ // IsI4PlusIn (⊤ : Subgroup (omegaProj hQ)) x} := by
   have : Finite (OGroup Q) := CFSG.ClassicalInvolution.finite_orthogonalGroup_of_finite
   have h5 : 5 ≤ Module.finrank (ZMod 3) V := by omega
-  refine m6z_card_eq_mul_of_card_fiber
+  refine card_eq_mul_of_card_fiber
     (m6zPhi (V := V) (Q := Q) hQ h5) 2 ?_
   intro x
   obtain ⟨y, hy1, hy2, hyx⟩ := m6z_exists_lift_of_pocket_omegaProj_eight hQ hdim x.2

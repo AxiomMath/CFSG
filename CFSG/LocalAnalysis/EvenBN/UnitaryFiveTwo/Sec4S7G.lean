@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S7E
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Walter.W67.Section5.Prop56A1
 
 public section
 
@@ -12,17 +14,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {d : Data G} {K₀ : Subgroup G}
-
-theorem mem_normalizer_commutator_of_mem {N : Subgroup G} {y : G}
-    (hy : y ∈ normalizer (N : Set G)) : y ∈ normalizer ((⁅N, N⁆ : Subgroup G) : Set G) := by
-  refine mem_normalizer_fintype fun x hx => ?_
-  have h1 : (MulAut.conj y).toMonoidHom x ∈ (⁅N, N⁆).map (MulAut.conj y).toMonoidHom :=
-    Subgroup.mem_map_of_mem _ hx
-  rw [Subgroup.map_commutator] at h1
-  have hN : N.map (MulAut.conj y).toMonoidHom ≤ N := by
-    rintro _ ⟨n, hn, rfl⟩
-    exact (mem_normalizer_iff.1 hy n).1 hn
-  exact Subgroup.commutator_mono hN hN h1
 
 section Inter
 
@@ -64,7 +55,7 @@ theorem Data.Hyp.Cv₂_inf_Lam₁ : Data.Cv₂ h hKU hf ⊓ Data.Lam₁ h hKU hf
 
 include h hKU in
 theorem Data.Hyp.card_N₃ : Nat.card (Data.N₃ h hKU hf) = 2 ^ 12 * 60 := by
-  have := PGrp.card_sup_mul_card_inf (A := Data.Lam₁ h hKU hf) (B := Data.Cv₂ h hKU hf)
+  have := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf (A := Data.Lam₁ h hKU hf) (B := Data.Cv₂ h hKU hf)
     (h.Lam₁_le_normalizer_Cv₂ hKU hf)
   rw [inf_comm, h.Cv₂_inf_Lam₁ hKU hf, Subgroup.card_bot, mul_one, h.card_Lam₁ hKU hf,
     h.card_Cv₂ hKU hf] at this
@@ -138,7 +129,7 @@ theorem Data.Hyp.N₃_inf_tcN₃ : Data.N₃ h hKU hf ⊓ d.tc (Data.N₃ h hKU 
   · rintro x ⟨hx1, hx2⟩
     rw [h.tc_N₃ hKU hf] at hx2
     obtain ⟨z, hz, g, hg, rfl⟩ := h.exists_mul_of_mem_N₃ hKU hf hx1
-    obtain ⟨μ, hμ, z', hz', hx⟩ := PGrp.exists_mul_of_mem_sup_of_le_normalizer
+    obtain ⟨μ, hμ, z', hz', hx⟩ := mem_sup_of_normalizer
       (h.tcLam₁_le_normalizer_Cv₁ hKU hf) (by rw [sup_comm]; exact hx2)
     have hz'' : μ * z' * μ⁻¹ ∈ Data.Cv₁ h hKU hf :=
       (mem_normalizer_iff.1 (h.tcLam₁_le_normalizer_Cv₁ hKU hf hμ) z').1 hz'
@@ -221,10 +212,10 @@ theorem Data.Hyp.comm_Nn_tcNn {x y : G} (hx : x ∈ Data.Nn h hKU hf)
     (hy : y ∈ d.tc (Data.Nn h hKU hf)) : x * y = y * x := by
   have hyN : y ∈ normalizer (Data.Nn h hKU hf : Set G) := by
     have hy3 : y ∈ d.tc (Data.N₃ h hKU hf) := h.tcNn_le_tcN₃ hKU hf hy
-    exact mem_normalizer_commutator_of_mem (h.tcN₃_le_normalizer_N₃ hKU hf hy3)
+    exact Walter.W67.Sec56.mem_normalizer_commutator (h.tcN₃_le_normalizer_N₃ hKU hf hy3)
   have hxN : x ∈ normalizer (d.tc (Data.Nn h hKU hf) : Set G) := by
     rw [h.tcNn_eq hKU hf]
-    exact mem_normalizer_commutator_of_mem
+    exact Walter.W67.Sec56.mem_normalizer_commutator
       (h.N₃_le_normalizer_tcN₃ hKU hf (h.Nn_le_N₃ hKU hf hx))
   have hc1 : x * y * x⁻¹ * y⁻¹ ∈ Data.Nn h hKU hf := by
     have h1 : y * x⁻¹ * y⁻¹ ∈ Data.Nn h hKU hf :=

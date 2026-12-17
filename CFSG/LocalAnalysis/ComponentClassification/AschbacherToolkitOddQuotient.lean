@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitTwoSix
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitTwoEight
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -47,24 +49,11 @@ theorem centralizer_quotient_of_isPGroup (N : Subgroup H) [N.Normal] (hN : Odd (
     have hc' : c * u = u * c := Subgroup.mem_centralizer_singleton_iff.mp hc
     rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hc']
 
-omit [Finite H] in
-theorem isPGroup_zpowers_of_orderOf_eq_two {u : H} (hu : orderOf u = 2) :
-    IsPGroup 2 (Subgroup.zpowers u) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hu, pow_one])
-
 theorem centralizer_quotient_odd (N : Subgroup H) [N.Normal] (hN : Odd (Nat.card N))
     (u : H) (hu : orderOf u = 2) :
     Subgroup.centralizer ({QuotientGroup.mk' N u} : Set (H ⧸ N)) =
       (Subgroup.centralizer ({u} : Set H)).map (QuotientGroup.mk' N) :=
-  centralizer_quotient_of_isPGroup N hN (isPGroup_zpowers_of_orderOf_eq_two hu)
-
-theorem mem_normalizer_of_conj_le {V : Subgroup H} {g : H}
-    (h : ∀ v ∈ V, g * v * g⁻¹ ∈ V) : g ∈ Subgroup.normalizer (V : Set H) := by
-  apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro _ ⟨v, hv, rfl⟩
-    exact h v hv
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
+  centralizer_quotient_of_isPGroup N hN (isPGroup_zpowers_of_orderOf_two hu)
 
 theorem normalizer_quotient_of_isPGroup (N : Subgroup H) [N.Normal] (hN : Odd (Nat.card N))
     {V : Subgroup H} (hV : IsPGroup 2 V) :
@@ -126,7 +115,7 @@ theorem normalizer_quotient_of_isPGroup (N : Subgroup H) [N.Normal] (hN : Odd (N
       inf_of_le_left hV'W] at hsub
     exact hsub
   have hnorm : (w : H)⁻¹ * x ∈ Subgroup.normalizer (V : Set H) := by
-    apply mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall
     intro v hv
     have hxv : x * v * x⁻¹ ∈ MulAut.conj (w : H) • V := by
       rw [hconjV, hV']

@@ -45,16 +45,7 @@ private theorem barConj_mk (K : Subgroup G)
   rfl
 
 omit [Finite G] in
-private theorem coe_mem_pCoreOf_iff {K : Subgroup G} (x : ↥K) :
-    (x : G) ∈ pCoreOf 2 K ↔ x ∈ CFSG.pCore 2 ↥K := by
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    rwa [← Subtype.ext hyx]
-  · intro hx
-    exact ⟨x, hx, rfl⟩
-
-omit [Finite G] in
-private theorem le_normalizer_kSub (hKH : ((kSub p M H).subgroupOf H).Normal) :
+public theorem le_normalizer_kSub (hKH : ((kSub p M H).subgroupOf H).Normal) :
     H ≤ Subgroup.normalizer (kSub p M H : Set G) :=
   (Subgroup.normal_subgroupOf_iff_le_normalizer
     (CFSG.LocalAnalysis.AGL81TheoremCD.Section14.kSub_le p M H)).mp hKH
@@ -78,7 +69,7 @@ theorem kbarConj_mk (hKH : ((kSub p M H).subgroupOf H).Normal) (y : ↥H)
   exact barConj_mk (kSub p M H) (Subgroup.inclusion _ y) k
 
 omit [Finite G] in
-private theorem mem_xSub_iff {p : ℕ} {M H : Subgroup G} {z : G} (hz : z ∈ H) :
+public theorem mem_xSub_iff {p : ℕ} {M H : Subgroup G} {z : G} (hz : z ∈ H) :
     z ∈ xSub p M H ↔
       QuotientGroup.mk' (primeComplementCore (G := ↥H) p) ⟨z, hz⟩ ∈
         Subgroup.centralizer (kStar p M H : Set (StarGroup p H)) := by
@@ -114,7 +105,7 @@ private theorem commutator_mem_pCoreOf_of_mem_ker
   have hdiv : (⟨(y : G) * k * (y : G)⁻¹, hmem⟩ : ↥(kSub p M H)) / k ∈
       CFSG.pCore 2 ↥(kSub p M H) :=
     QuotientGroup.eq_iff_div_mem.mp hq
-  have hcoe := (coe_mem_pCoreOf_iff ((⟨(y : G) * k * (y : G)⁻¹, hmem⟩ :
+  have hcoe := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 ((⟨(y : G) * k * (y : G)⁻¹, hmem⟩ :
     ↥(kSub p M H)) / k)).mpr hdiv
   simpa [div_eq_mul_inv] using hcoe
 
@@ -210,7 +201,7 @@ theorem TwelveCtx.ker_kbarConj (h : TwelveCtx G M p Q H)
       xSub p M H ⊓ kSub p M H := ⟨hcommX, hcommK⟩
   rw [TwelveCtx.xSub_inf_kSub_eq h hKH hK hZ] at hcommInf
   have hcommSub : (⟨(x : G) * k * (x : G)⁻¹ * (k : G)⁻¹, hcommK⟩ : ↥(kSub p M H)) ∈
-      CFSG.pCore 2 ↥(kSub p M H) := (coe_mem_pCoreOf_iff _).mp hcommInf
+      CFSG.pCore 2 ↥(kSub p M H) := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mp hcommInf
   refine QuotientGroup.eq_iff_div_mem.mpr ?_
   have hdiv : (⟨(x : G) * k * (x : G)⁻¹, hmem⟩ : ↥(kSub p M H)) / k =
       (⟨(x : G) * k * (x : G)⁻¹ * (k : G)⁻¹, hcommK⟩ : ↥(kSub p M H)) := by
@@ -298,7 +289,7 @@ theorem card_mulAut_le_two_mul_of_kbarType {Y : Type} [Group Y] [Finite Y]
       CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.psp43_equiv_of_lieModel hpsp
     have hcard : Nat.card Y = 25920 := by
       rw [Nat.card_congr ePSp.toEquiv,
-        CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.card_PSp43]
+        CFSG.LieType.Multipliers.U42.card_PSp43]
     calc Nat.card (MulAut Y) =
         Nat.card (MulAut CFSG.GH74.Exceptional.PSp43) :=
           Nat.card_congr (MulAut.congr ePSp).toEquiv

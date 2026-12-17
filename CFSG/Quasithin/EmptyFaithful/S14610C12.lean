@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S14610P0
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -16,7 +18,7 @@ theorem Setting146.facts14610_c1 (S : Setting146 G T M) {u : G} {I : Subgroup G}
     CGS (pCoreOf 2 (i1Of1469 T M I)) ≤ M := by
   have hT2 : IsPGroup 2 T := S.hyp.sylow.1
   obtain ⟨-, hR2⟩ := S.pCoreOf_i1_eq hLT hsyl
-  obtain ⟨x, hxT, hxn, hxN⟩ := exists_mem_normalizer_of_lt_isPGroup hT2 (S.tI_lt hI.1)
+  obtain ⟨x, hxT, hxn, hxN⟩ := exists_mem_normalizer_of_lt hT2 (S.tI_lt hI.1)
   have hxO : x ∈ Subgroup.normalizer (pCoreOf 2 (yOfL22 T M ⊔ T) : Set G) :=
     le_normalizer_pCoreOf 2 _ (Subgroup.mem_sup_right hxT)
   have hxR : x ∈ Subgroup.normalizer ((pCoreOf 2 (i1Of1469 T M I) : Subgroup G) : Set G) := by
@@ -51,7 +53,7 @@ theorem Setting146.facts14610_c2 (S : Setting146 G T M) {u : G} {I I₂ : Subgro
   have hTM : T ≤ M := S.hyp1281.inM.2
   have hOI : pCoreOf 2 I ≤ pCoreOf 2 (i1Of1469 T M I) := by
     have hle : pCoreOf 2 I ≤ i1Of1469 T M I :=
-      (B6.pCoreOf_two_le_of_isSylowTwoOf hsyl).trans le_sup_right
+      (pCoreOf_le_of_isSylowTwoOf hsyl).trans le_sup_right
     exact le_pCoreOf_of_le_normalizer 2 hle ((i1Of1469_le T M I).trans (le_normalizer_pCoreOf 2 I))
       (pCoreOf_isPGroup 2 I)
   have hR1 : pCoreOf 2 (i1Of1469 T M I) ≠ ⊥ := fun h =>

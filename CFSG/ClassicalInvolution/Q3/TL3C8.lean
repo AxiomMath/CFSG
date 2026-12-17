@@ -90,7 +90,7 @@ omit [Finite G] in
 theorem uAt_conj (hΩ : ConjInvariant Ω) {z : G} {N : Subgroup G} (h : UAt Ω z N) (g : G) :
     UAt Ω (g * z * g⁻¹) (conjSub g N) := by
   obtain ⟨U, hU, hUN, P, hP, hUP⟩ := h
-  exact ⟨conjSub g U, S19B.conjSub_mem_USet hΩ hU g, conjSub_mono hUN, conjSub g P, hP.conj g,
+  exact ⟨conjSub g U, USet.conj hΩ hU g, conjSub_mono hUN, conjSub g P, hP.conj g,
     conjSub_mono hUP⟩
 
 omit [Finite G] in

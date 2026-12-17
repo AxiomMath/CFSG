@@ -127,7 +127,6 @@ public import CFSG.ClassicalInvolution.SmallCases.Hat2A7LemmaS
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S3Main
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7SCollapse
-public import CFSG.Foundations
 public import CFSG.GH74.GLS.IVK.L2.TwoAdic
 public import CFSG.Goldschmidt.Steps.G310Core2
 public import CFSG.Goldschmidt.Steps.G37Core
@@ -140,10 +139,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddi
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakClosure
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
 public import CFSG.LocalAnalysis.ComponentInitial.GroupAlternatingCover
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Timmesfeld.Moufang.Three
 
 public section

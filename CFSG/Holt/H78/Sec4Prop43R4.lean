@@ -4,6 +4,7 @@ public import CFSG.Holt.H78.Sec4Prop43R3
 import CFSG.Holt.H78.Sec4Box
 import CFSG.Holt.H78.Sec4Prop43W
 public import CFSG.Holt.H78.Sec4Prop43B7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -290,7 +291,7 @@ theorem not_Qimg_le_alternatingGroup_of_five (hS : Sec4Setting G Ω) (hαβ : α
       DX.coord ((⟨n, hn⟩ : Subgroup.normalizer (X : Set G)) • gX) k = cγ → n ∈ 𝔑 :=
     fun n hn ha' hb' hc' => ⟨⟨⟨hn, hBstab n hn aX ha'⟩, hBstab n hn bX hb'⟩, hBstab n hn gX hc'⟩
   have hPN : C.calP ≤ Subgroup.normalizer (X : Set G) := fun p hp =>
-    mem_normalizer_of_forall_conj_mem (fun x hx => C.conj_mem_lineKer hp hx) fun x hx => by
+    mem_normalizer_of_conj' (fun x hx => C.conj_mem_lineKer hp hx) fun x hx => by
       have h := C.conj_mem_lineKer (C.calP.inv_mem hp) hx
       rwa [inv_inv] at h
   have hP𝔑 : C.calP ≤ 𝔑 := by
@@ -385,7 +386,7 @@ theorem not_Qimg_le_alternatingGroup_of_five (hS : Sec4Setting G Ω) (hαβ : α
       Subtype.ext (Equiv.ext fun ω => Subtype.ext (hgû ω).symm)
     change ρ (fX (Subgroup.inclusion hEX ⟨g, hgE⟩)) = π
     rw [h1, DX.extRho_eq_rho hι, hûρ]
-  have hYE : fusionIsSylowIn 2 (Y ⊓ E) E := fusionIsSylowIn_inf_of_conj_mem' hY inf_le_left hEN
+  have hYE : fusionIsSylowIn 2 (Y ⊓ E) E := fusionIsSylowIn_inf_of_conj_mem'' hY inf_le_left hEN
   have hT := fusionIsSylowIn_map bE (fusionIsSylowIn_subgroupOf_top hYE)
   have hπE : π ∈ (⊤ : Subgroup E).map bE := ⟨⟨g, hgE⟩, trivial, hbEg⟩
   have hπ2' : IsPGroup 2 (Subgroup.zpowers π) := by

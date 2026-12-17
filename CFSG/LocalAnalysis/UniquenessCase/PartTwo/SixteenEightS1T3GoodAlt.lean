@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.B4Models
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1KitGGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,14 +11,10 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin
 
-private theorem s16t3_zmod_two_eq (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  revert x
-  decide
-
 private theorem s16t3_zmod_two_ne_zero (x : ZMod 2) : ¬ x = 0 ↔ x = 1 := by
   constructor
   · intro h
-    rcases s16t3_zmod_two_eq x with h0 | h1
+    rcases zmod2_cases x with h0 | h1
     · exact absurd h0 h
     · exact h1
   · intro h h0

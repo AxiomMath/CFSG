@@ -58,7 +58,7 @@ theorem kFactBlockNoL33_nineThreeEight_rankFree {N r : ℕ}
     {ψ' : ↥(barM M V) →* U} (hψ' : Function.Surjective ψ')
     (hd : IsL33U35L37HeOrder (Nat.card U)) : False :=
   LeviBlock.false_of_permProd_quotient_of_normal_section (P := blockParabolic M S L)
-    (W := barM M V) (O := O) hO hV hPO hPVO hOc (commutator_barM_eq_self hVM hVV) e h3U
+    (W := barM M V) (O := O) hO hV hPO hPVO hOc (AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.barM_perfect hVM hVV) e h3U
     (fun hc => LeviBlock.card_alternatingGroup_not_isL33U35L37HeOrder r (hc ▸ hd))
     (fun hc => LeviBlock.card_alternatingGroup_not_isL33U35L37HeOrder (N - 2 * r) (hc ▸ hd))
     (ψ'.comp (Subgroup.subgroupOfEquivOfLe hV).toMonoidHom)
@@ -76,7 +76,7 @@ theorem kFactBlockNoG25_nineThreeEight_rankFree {N r : ℕ}
     {ψ' : ↥(barM M V) →* U} (hψ' : Function.Surjective ψ')
     (hd : IsG25Order (Nat.card U)) : False :=
   LeviBlock.false_of_permProd_quotient_of_normal_section (P := blockParabolic M S L)
-    (W := barM M V) (O := O) hO hV hPO hPVO hOc (commutator_barM_eq_self hVM hVV) e h3U
+    (W := barM M V) (O := O) hO hV hPO hPVO hOc (AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.barM_perfect hVM hVV) e h3U
     (fun hc => LeviBlock.card_alternatingGroup_not_isG25Order r (hc ▸ hd))
     (fun hc => LeviBlock.card_alternatingGroup_not_isG25Order (N - 2 * r) (hc ▸ hd))
     (ψ'.comp (Subgroup.subgroupOfEquivOfLe hV).toMonoidHom)

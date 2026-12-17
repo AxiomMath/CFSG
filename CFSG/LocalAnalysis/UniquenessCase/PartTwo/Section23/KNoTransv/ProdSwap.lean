@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNoTransv.Closure
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNoTransv.Core
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNoTransv.Kernel
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNoTransv.ProdNormal
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -109,7 +111,7 @@ theorem le_conjClosure_of_swap {G : Type*} [Group G] {H : Subgroup G} (hH : ⁅H
       rw [hh₀] at h
       exact (congrArg Prod.fst h).symm
     have hxbot : x ∈ (⊥ : Subgroup S₀) := by
-      rw [← center_eq_bot_of_isSimpleGroup hS]
+      rw [← GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hS]
       exact hxcent
     exact hx1 (Subgroup.mem_bot.mp hxbot)
   have hcK : (h₀ : G) * s * (h₀ : G)⁻¹ * s⁻¹ ∈ H ⊓ conjClosure H s :=
@@ -167,7 +169,7 @@ theorem not_isTransvection_of_swap {B : Type} [CommGroup B] [Finite B] (hB : ∀
     exact hab (by rw [ha, hb])
   obtain ⟨T, _, _, ψ, hψ, hψk, hTnab, -⟩ := exists_mcLaughlin_quotient hB hH hH1 hs hsN hgen
   obtain ⟨e⟩ := nonempty_mulEquiv_of_ker hg hker
-    (fun N hN h4 => eq_bot_of_pow_four_prod hS hN h4) hψ (center_eq_bot_of_isSimpleGroup hTnab)
+    (fun N hN h4 => eq_bot_of_pow_four_prod hS hN h4) hψ (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hTnab)
     hψk
   exact not_isSimpleGroup_prod e.isSimpleGroup
 

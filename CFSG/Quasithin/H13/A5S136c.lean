@@ -17,38 +17,6 @@ section Conj
 
 variable {G : Type} [Group G]
 
-theorem ncard_conjSubgroupsBy_eq_index (H K : Subgroup G) :
-    (conjSubgroupsBy H K).ncard = ((Subgroup.normalizer (K : Set G)).subgroupOf H).index := by
-  let φ : ↥H →* MulAut G := MulAut.conj.comp H.subtype
-  let _ : MulAction ↥H (Subgroup G) := MulAction.compHom (Subgroup G) φ
-  have hsmul : ∀ (h : ↥H) (X : Subgroup G), h • X = X.map (MulAut.conj (h : G)).toMonoidHom :=
-    fun h X => rfl
-  have hstab : MulAction.stabilizer ↥H K = (Subgroup.normalizer (K : Set G)).subgroupOf H := by
-    ext h
-    rw [MulAction.mem_stabilizer_iff, Subgroup.mem_subgroupOf, hsmul,
-      Subgroup.mem_normalizer_iff_map_conj_eq]
-    exact Iff.rfl
-  have horb : MulAction.orbit ↥H K = conjSubgroupsBy H K := by
-    ext X
-    constructor
-    · rintro ⟨h, rfl⟩
-      exact ⟨h, h.2, hsmul h K⟩
-    · rintro ⟨t, ht, rfl⟩
-      exact ⟨⟨t, ht⟩, hsmul ⟨t, ht⟩ K⟩
-  rw [← hstab, MulAction.index_stabilizer, horb]
-
-theorem exists_not_mem_normalizer_of_ncard_two {T H K : Subgroup G} (hT : IsSylowTwoOf T H)
-    (hK : (conjSubgroupsBy H K).ncard = 2) :
-    ∃ t ∈ T, t ∉ Subgroup.normalizer (K : Set G) := by
-  by_contra h
-  push Not at h
-  rw [ncard_conjSubgroupsBy_eq_index] at hK
-  have hle : T.subgroupOf H ≤ (Subgroup.normalizer (K : Set G)).subgroupOf H := fun t ht =>
-    Subgroup.mem_subgroupOf.mpr (h t (Subgroup.mem_subgroupOf.mp ht))
-  have hdvd := Subgroup.index_dvd_of_le hle
-  rw [hK] at hdvd
-  exact hT.2.2 hdvd
-
 theorem conjClosure_le_of_two [Finite G] {T H K X : Subgroup G} (hT : IsSylowTwoOf T H)
     (hTX : T ≤ X) (hKH : K ≤ H) (hKX : K ≤ X)
     (hK : (K.subgroupOf H).Normal ∨ (conjSubgroupsBy H K).ncard = 2) :
@@ -80,49 +48,6 @@ theorem conjClosure_le_of_two [Finite G] {T H K X : Subgroup G} (hT : IsSylowTwo
       exact hKX hk'
     · rw [h'] at hk'
       exact hK₁X hk'
-
-theorem conjClosure_perfect {K H : Subgroup G} (hK : ⁅K, K⁆ = K) :
-    ⁅conjClosure K H, conjClosure K H⁆ = conjClosure K H := by
-  refine le_antisymm (Subgroup.commutator_le.mpr fun a ha b hb => ?_) ?_
-  · rw [commutatorElement_def]
-    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ ha hb)
-      (Subgroup.inv_mem _ ha)) (Subgroup.inv_mem _ hb)
-  refine conjClosure_le fun h hh k hk => ?_
-  have hKh : K.map (MulAut.conj h).toMonoidHom ≤ conjClosure K H := by
-    rintro _ ⟨k', hk', rfl⟩
-    exact mem_conjClosure hh hk'
-  have hperf : ⁅K.map (MulAut.conj h).toMonoidHom, K.map (MulAut.conj h).toMonoidHom⁆ =
-      K.map (MulAut.conj h).toMonoidHom := by
-    rw [← Subgroup.map_commutator, hK]
-  have hk' : h * k * h⁻¹ ∈ K.map (MulAut.conj h).toMonoidHom := ⟨k, hk, rfl⟩
-  rw [← hperf] at hk'
-  exact Subgroup.commutator_mono hKh hKh hk'
-
-theorem oTwoUpper_eq_of_perfect' [Finite G] {K : Subgroup G} (hK : ⁅K, K⁆ = K) :
-    oTwoUpper K = K := by
-  refine le_antisymm (oTwoUpper_le K) ?_
-  let N : Subgroup ↥K := (oTwoUpper K).subgroupOf K
-  have hN : N.Normal := ⟨fun n hn g => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    have := conj_mem_oTwoUpper (X := K) (g := (g : G)) (Subgroup.le_normalizer g.2) hn
-    simpa using this⟩
-  have : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.2 hK
-  have hP : IsPGroup 2 (↥K ⧸ N) := by
-    intro q
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨k, hk⟩ := exists_pow_mem_oTwoUpper K g.2
-    refine ⟨k, ?_⟩
-    rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-    exact hk
-  have : Group.IsNilpotent (↥K ⧸ N) := hP.isNilpotent
-  have : Subsingleton (↥K ⧸ N) := by
-    by_contra hns
-    rw [not_subsingleton_iff_nontrivial] at hns
-    exact Group.IsPerfect.not_isNilpotent (↥K ⧸ N) ‹_›
-  intro g hg
-  have : (QuotientGroup.mk ⟨g, hg⟩ : ↥K ⧸ N) = 1 := Subsingleton.elim _ _
-  rw [QuotientGroup.eq_one_iff] at this
-  exact this
 
 theorem isSolvable_of_isTwoThreeGroup [Finite G] {Y : Subgroup G} (hY : A6.IsTwoThreeGroup Y) :
     Group.IsSolvable ↥Y := by
@@ -168,7 +93,7 @@ theorem lemma_13_6_26_one (h1338 : A6.Stmt13_3_8) (h37 : Vol2Native.A37ForSQTKCa
   have hYH : conjClosure K H ≤ H := conjClosure_le fun h hh k hk =>
     H.mul_mem (H.mul_mem hh (hKH hk)) (H.inv_mem hh)
   have hYperf : ⁅conjClosure K H, conjClosure K H⁆ = conjClosure K H :=
-    conjClosure_perfect (perfect_of_mem_cComp hK)
+    L827X.LBCaseBGlue2.conjClosure_commutator_glue2 (perfect_of_mem_cComp hK)
   have hYO2 : oTwoRes (conjClosure K H) = conjClosure K H := by
     rw [oTwoRes_eq_oTwoUpper]
     exact oTwoUpper_eq_of_perfect' hYperf

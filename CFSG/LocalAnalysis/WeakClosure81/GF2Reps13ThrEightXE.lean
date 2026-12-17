@@ -14,13 +14,6 @@ open scoped commutatorElement
 
 variable {W : Type} [CommGroup W] [Finite W] {A : Subgroup (MulAut W)} {t : MulAut W}
 
-private theorem w16g_odd_card_of_isElemAbelian {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {X : Subgroup (MulAut W)} (hX : IsElemAbelian p X) : Odd (Nat.card X) := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hX.isPGroup
-  rw [hn]
-  exact (hp.odd_of_ne_two hp2).pow
-
 private theorem w16g_rk_commSub_sup_pair (hW : ∀ w : W, w * w = 1) {s : MulAut W}
     {U V : Subgroup W} (hdisj : Disjoint U V) (hU : ∀ u ∈ U, s u ∈ U)
     (hV : ∀ v ∈ V, s v ∈ V) :
@@ -59,7 +52,7 @@ theorem s13_eight_t_fixes_comps (h : Cfg133 A t 3) {z : MulAut W} {N : Subgroup 
   classical
   obtain ⟨hXe, hXA, -, -⟩ := w16g_s13_eight_X_facts h hD
   set X : Subgroup (MulAut W) := conjClosure A (Subgroup.zpowers z) with hXdef
-  have hodd : Odd (Nat.card X) := w16g_odd_card_of_isElemAbelian h.hp (by norm_num) hXe
+  have hodd : Odd (Nat.card X) := Inputs1719.SevenFour.h74_odd_card h.hp (by norm_num) hXe
   have htt : t * t = 1 := by rw [← pow_two]; exact h.ht2
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
   have htX : ∀ x ∈ X, t * x * t⁻¹ ∈ X := fun x hx => hXA t h.htA x hx
@@ -69,7 +62,7 @@ theorem s13_eight_t_fixes_comps (h : Cfg133 A t 3) {z : MulAut W} {N : Subgroup 
   intro U hU
   by_contra hne
   have hne' : U ≠ U.map t.toMonoidHom := fun h' => hne h'.symm
-  have hU' : U.map t.toMonoidHom ∈ s13IsoComps X := map_mem_s13IsoComps htX htX' hU
+  have hU' : U.map t.toMonoidHom ∈ s13IsoComps X := w16g_map_mem_s13IsoComps htX htX' hU
   have hdisj : Disjoint U (U.map t.toMonoidHom) :=
     (s13IsoComps_sSupIndep h.hW hodd).pairwiseDisjoint hU hU' hne'
   have hcost : rk ↥(commSub (U ⊔ U.map t.toMonoidHom) (Subgroup.zpowers t)) = rk ↥U :=
@@ -94,7 +87,7 @@ theorem s13_eight_t_central_off_W6 (h : Cfg133 A t 3) {z : MulAut W}
       U.map t.toMonoidHom = U := s13_eight_t_fixes_comps h hD hrk6
   obtain ⟨hXe, hXA, -, -⟩ := w16g_s13_eight_X_facts h hD
   set X : Subgroup (MulAut W) := conjClosure A (Subgroup.zpowers z) with hXdef
-  have hodd : Odd (Nat.card X) := w16g_odd_card_of_isElemAbelian h.hp (by norm_num) hXe
+  have hodd : Odd (Nat.card X) := Inputs1719.SevenFour.h74_odd_card h.hp (by norm_num) hXe
   have htt : t * t = 1 := by rw [← pow_two]; exact h.ht2
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
   have htX : ∀ x ∈ X, t * x * t⁻¹ ∈ X := fun x hx => hXA t h.htA x hx

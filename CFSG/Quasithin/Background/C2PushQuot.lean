@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -36,13 +37,6 @@ theorem isPGroup_iSup_of_pairwise_commute {p : ℕ} {ι : Type*} [Finite ι] (A 
   have hall := key Finset.univ
   have h : (⨆ i ∈ (Finset.univ : Finset ι), A i : Subgroup X) = ⨆ i, A i := by simp
   rwa [h] at hall
-
-theorem le_normalizer_of_forall_conj_mem {N S : Subgroup X}
-    (h : ∀ n ∈ N, ∀ s ∈ S, n * s * n⁻¹ ∈ S) : N ≤ Subgroup.normalizer (S : Set X) := fun n hn =>
-  Subgroup.mem_normalizer_iff.mpr fun s =>
-    ⟨h n hn s, fun hs => by
-      have h1 := h n⁻¹ (N.inv_mem hn) _ hs
-      simpa [mul_assoc] using h1⟩
 
 theorem map_conj_inf_of_mem {H K : Subgroup X} {g : X} (hg : g ∈ H) :
     (K ⊓ H).map (MulAut.conj g).toMonoidHom =
@@ -152,7 +146,7 @@ theorem isSylowTwoOf_inf_pCoreOf_of_not_le_normalizer [Finite X] {H K T : Subgro
       have h2 : ⁅n, p⁆ * p ∈ P' := P'.mul_mem h1 hp
       have e : ⁅n, p⁆ * p = n * p * n⁻¹ := by simp only [commutatorElement_def]; group
       rwa [e] at h2
-    have hnorm : N ≤ Subgroup.normalizer (P' : Set X) := le_normalizer_of_forall_conj_mem hconj
+    have hnorm : N ≤ Subgroup.normalizer (P' : Set X) := le_normalizer_of_forall_conj hconj
     exact (le_pCoreOf_of_le_normalizer 2 hP'N hnorm hP'2).trans hOle
   refine ⟨inf_le_right, hP2, ?_⟩
   change ¬ 2 ∣ P.relIndex K

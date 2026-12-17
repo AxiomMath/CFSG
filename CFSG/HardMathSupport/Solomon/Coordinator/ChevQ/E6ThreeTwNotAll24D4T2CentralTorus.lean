@@ -63,14 +63,14 @@ private theorem d4t2ct_transport {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
     CFSG.LieType.Chevalley.baseChangeGL_canonicalRep ε _
   have ht : baseChangeGL ε (rootDiagUnit Tag.E6 (e6RootParams u)) =
       rootDiagUnit Tag.E6 (e6RootParams fun l => Units.map ε.toMonoidHom (u l)) := by
-    rw [baseChangeGL_rootDiagUnit, e6RootParams_map']
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, SmallQ3.e6RootParams_map]
   have hΦ' : twPhi Fr' ω (fun l => Units.map ε.toMonoidHom (u l)) =
       (fun l => Units.map ε.toMonoidHom (u l)) * fun l => Units.map ε.toMonoidHom (z l) := by
     rw [twPhi_map ε Fr Fr' hint ω u, hΦ]
     funext l
     exact map_mul (Units.map ε.toMonoidHom) (u l) (z l)
   have hz' : e6RootParams (fun l => Units.map ε.toMonoidHom (z l)) = 1 := by
-    rw [e6RootParams_map', hz]
+    rw [SmallQ3.e6RootParams_map, hz]
     funext j
     exact map_one (Units.map ε.toMonoidHom)
   have hz1' : (fun l => Units.map ε.toMonoidHom (z l)) ≠ 1 := fun h => hz1 (funext fun l =>

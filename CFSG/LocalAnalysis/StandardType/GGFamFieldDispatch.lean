@@ -55,13 +55,10 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1952
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.OuterField
 public import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
@@ -69,6 +66,7 @@ public import CFSG.RankThree.Classical2.TwistedE6Phi3A2Case
 public import CFSG.RankThree.PartOne.KE.E7FiveBlock
 public import CFSG.RankThree.PartOne.KE.E8D4Family
 public import CFSG.RankThree.PartOne.KLCE.Sector
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -251,7 +249,7 @@ theorem fam_lane_cases
   obtain ⟨N, b, j, hN, hN2, hbN, hsel⟩ :=
     exists_isolating_element hτ a hp hp2 hap i
   have hpN : (N : L) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne hN (by rw [ringChar.eq L 2]; exact Ne.symm hN2)
+    famComp_natCast_ne_zero_of_ringChar_ne hN (by rw [ringChar.eq L 2]; exact Ne.symm hN2)
   rcases hτ with rfl | rfl | rfl
   · obtain ⟨v, μ, x, c, -, hc, -, hlen, hroots, hrank, hncard⟩ :=
       exists_cand_of_class kacE6 facts_E6 e6_tree e6_adj e6_check e6_lt e6_card S hN hpN hbN j

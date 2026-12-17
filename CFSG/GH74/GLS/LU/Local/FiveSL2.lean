@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.IVK.L2.BorelMatrices
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -17,9 +18,9 @@ private theorem inv_mul_mul_mem_unipSL {x : SL(2, F)} (hx : x ∈ borelSL F) {u 
     (hu : u ∈ unipSL F) : x⁻¹ * u * x ∈ unipSL F := by
   rw [mem_borelSL_iff] at hx
   rw [mem_unipSL_iff] at hu ⊢
-  have hdet := det_entries x
+  have hdet := det_two x
   refine ⟨?_, ?_, ?_⟩ <;>
-    simp [mul_apply_SL, Matrix.adjugate_fin_two, hx, hu.1, hu.2.1, hu.2.2] <;>
+    simp [sl_mul_apply, Matrix.adjugate_fin_two, hx, hu.1, hu.2.1, hu.2.2] <;>
     linear_combination hdet + ((x : Matrix (Fin 2) (Fin 2) F) 0 1) * hx
 
 private theorem mul_mul_inv_mem_unipSL {x : SL(2, F)} (hx : x ∈ borelSL F) {u : SL(2, F)}
@@ -29,7 +30,7 @@ private theorem mul_mul_inv_mem_unipSL {x : SL(2, F)} (hx : x ∈ borelSL F) {u 
 private theorem conj_unip_one_apply_one_zero (x : SL(2, F)) :
     ((x * unip 1 * x⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 1 0 =
       -((x : Matrix (Fin 2) (Fin 2) F) 1 0) ^ 2 := by
-  simp [mul_apply_SL, Matrix.adjugate_fin_two]
+  simp [sl_mul_apply, Matrix.adjugate_fin_two]
   ring
 
 private theorem sup_eq_top_of_conj_unipSL {P Q : Subgroup SL(2, F)} {a b : SL(2, F)}
@@ -85,7 +86,7 @@ private theorem card_unipSL : Nat.card ↥(unipSL F) = Nat.card F := by
   · rintro ⟨A, hA⟩
     refine ⟨(A : Matrix (Fin 2) (Fin 2) F) 0 1, Subtype.ext ?_⟩
     rw [mem_unipSL_iff] at hA
-    apply SL_ext <;> simp [hA.1, hA.2.1, hA.2.2]
+    apply SL_ext_entries <;> simp [hA.1, hA.2.1, hA.2.2]
 
 end Matrices
 
@@ -93,13 +94,9 @@ section ZMod5
 
 local instance factPrimeFive : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
 
-private theorem card_sl2_zmod_five : Nat.card SL(2, ZMod 5) = 120 := by
-  rw [CFSG.GorensteinWalter.sl2_card_formula, Nat.card_zmod]
-  norm_num
-
 private theorem factorization_card_sl2_zmod_five :
     (Nat.card SL(2, ZMod 5)).factorization 5 = 1 := by
-  rw [card_sl2_zmod_five]
+  rw [card_sl2_five]
   simp [Nat.factorization]
 
 private theorem neg_one_ne_one_zmod_five : (-1 : SL(2, ZMod 5)) ≠ 1 := by
@@ -108,15 +105,6 @@ private theorem neg_one_ne_one_zmod_five : (-1 : SL(2, ZMod 5)) ≠ 1 := by
   revert this
   simp
   decide
-
-private theorem card_center_sl2_zmod_five : Nat.card ↥(center SL(2, ZMod 5)) = 2 := by
-  have h : ((center SL(2, ZMod 5) : Subgroup SL(2, ZMod 5)) : Set SL(2, ZMod 5)) = {1, -1} := by
-    ext A
-    simp [mem_center_SL_iff]
-  have h2 : Nat.card ↥(center SL(2, ZMod 5)) =
-      Set.ncard ((center SL(2, ZMod 5) : Subgroup SL(2, ZMod 5)) : Set SL(2, ZMod 5)) :=
-    Nat.card_coe_set_eq _
-  rw [h2, h, Set.ncard_pair neg_one_ne_one_zmod_five.symm]
 
 private theorem unip_mem_commutator_zmod_five (t : ZMod 5) :
     unip t ∈ ⁅(⊤ : Subgroup SL(2, ZMod 5)), (⊤ : Subgroup SL(2, ZMod 5))⁆ := by
@@ -205,12 +193,12 @@ end ZMod5
 
 theorem sl2_five_card {K : Type} [Group K] (e : SL(2, ZMod 5) ≃* K) : Nat.card K = 120 := by
   rw [← Nat.card_congr e.toEquiv]
-  exact card_sl2_zmod_five
+  exact card_sl2_five
 
 theorem sl2_five_center_card {K : Type} [Group K] (e : SL(2, ZMod 5) ≃* K) :
     Nat.card ↥(Subgroup.center K) = 2 := by
   rw [← Subgroup.map_center_eq e, Subgroup.card_map_of_injective e.injective]
-  exact card_center_sl2_zmod_five
+  exact card_center_sl2_five
 
 theorem sl2_five_perfect {K : Type} [Group K] (e : SL(2, ZMod 5) ≃* K) :
     ⁅(⊤ : Subgroup K), (⊤ : Subgroup K)⁆ = ⊤ := by

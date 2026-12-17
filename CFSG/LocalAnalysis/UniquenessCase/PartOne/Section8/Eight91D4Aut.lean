@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight91D4SU32
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight91D4Bridge
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.ExtraspecialTransport
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallD4Par
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UCFront08
 
 public section
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecD33H
 public import CFSG.Quasithin.Vol2.Ch10SecD33E
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
 
 public section
 
@@ -63,7 +65,7 @@ theorem le_of_case_two
     exact hy
   have hPφ : ∀ {Y : Type} [Group Y] (φ : ↥K₁ ⧸ CFSG.pCore 2 ↥K₁ ≃* Y),
       ¬ Group.IsSolvable ↥(P.map φ.toMonoidHom) := fun φ h =>
-    hP (CFSG.Walter.isSolvable_map_mulEquiv φ P h)
+    hP (CFSG.isSolvable_map_mulEquiv φ P h)
   have hfinish : IsSimpleGroup (↥K₁ ⧸ CFSG.pCore 2 ↥K₁) →
       2 ∣ Nat.card (↥K₁ ⧸ CFSG.pCore 2 ↥K₁) → P = ⊤ → K₁ ≤ H := fun hsimp heven hPt =>
     le_of_barSub_proj_eq_top hK h37 hX hK₁ hsX hsn hT hTH hsimp heven hPt
@@ -183,7 +185,7 @@ theorem stmt10_3_3_of
       (hKz ▸ hO) e htype
     have hK2H : CFSG.conjugate K₁ s ≤ H := by
       intro x hx
-      rw [SecA.mem_conjugate_iff] at hx
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
       have e1 : x = s⁻¹ * (s * x * s⁻¹) * s := by group
       rw [e1]
       exact H.mul_mem (H.mul_mem (H.inv_mem (hH.1.1 hs)) (hK1H hx)) (hH.1.1 hs)

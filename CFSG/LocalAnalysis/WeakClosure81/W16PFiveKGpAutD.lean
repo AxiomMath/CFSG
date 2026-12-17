@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W16PFiveSix
 import CFSG.CGT.Timmesfeld75.Core214Proof
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -20,15 +22,6 @@ private noncomputable def autRestrict {X : Type} [Group X] {O : Subgroup X}
 private theorem autRestrict_coe {X : Type} [Group X] {O : Subgroup X}
     (f : MulAut X) (hf : O.map (f : X →* X) = O) (z : O) :
     (autRestrict f hf z : X) = f z := rfl
-
-private theorem eq_of_agree_on_sup {X : Type} [Group X] {Y O : Subgroup X} [O.Normal]
-    (hsup : Y ⊔ O = ⊤) {f g : MulAut X}
-    (hY : ∀ y ∈ Y, f y = g y) (hO : ∀ z ∈ O, f z = g z) : f = g := by
-  ext x
-  have hx : x ∈ (↑(Y ⊔ O) : Set X) := by rw [hsup, Subgroup.coe_top]; trivial
-  rw [Subgroup.mul_normal] at hx
-  obtain ⟨y, hy, z, hz, rfl⟩ := hx
-  rw [map_mul, map_mul, hY y hy, hO z hz]
 
 private theorem units_mul_self_eq_one_iff {p : ℕ} [Fact p.Prime] (x : (ZMod p)ˣ) :
     x * x = 1 ↔ x = 1 ∨ x = -1 := by

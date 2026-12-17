@@ -102,7 +102,7 @@ private theorem false_of_excRow_of_F4 (hp2 : p ≠ 2)
         ZS.diagMap p b (fun j => if j = 2 then -1 else 1)) = 2 := by
       simpa only [hsa0, hsa1, hsa2] using h13
     obtain ⟨s1, hs1A, s2, hs2A, hne, hs1refl, hs2refl, hc1, hc2, hs1not, hs2not⟩ :=
-      ZS.exists_two_refl_commute_not_mem_of_EN4 hone hmod hr1A hr2A hr3A hr1refl hr2refl hr3refl
+      ZS.B3MK.b3_en4 hone hmod hr1A hr2A hr3A hr1refl hr2refl hr3refl
         h12' h23' h13'
     have hz : (ZS.permMap p b (Equiv.swap 0 1) * ZS.permMap p b (Equiv.swap 1 2) *
         ZS.diagMap p b (fun j => if j = 2 then -1 else 1)) ^ 3 =
@@ -143,7 +143,7 @@ private theorem monomial_of_mem_b3closure (b : Module.Basis (Fin 4) (ZMod p) U)
       ∀ i, g (b i) = c i • b (σ i) := by
   obtain ⟨d, σ, rfl⟩ := exists_diagMap_mul_permMap_of_mem_b3closure b hg
   exact ⟨σ, fun i => (d (σ i) : ZMod p), fun i => (d (σ i)).ne_zero, fun i => by
-    rw [mul_apply_eq_comp, ZS.permMap_apply_basis, ZS.diagMap_apply_basis]⟩
+    rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, ZS.wMon_diagMap_apply]⟩
 
 private theorem linWeyl_or_orth_of_F4_coords (hp2 : p ≠ 2)
     (b : Module.Basis (Fin 4) (ZMod p) U) {A W : Subgroup (U ≃ₗ[ZMod p] U)} (hWA : W ≤ A)
@@ -268,10 +268,10 @@ private theorem ofMul_eq_smul_of_sgn_three [Fact p.Prime] (hp2 : p ≠ 2) (ιV :
     exact h2v
   calc
     v = (2 : ZMod p)⁻¹ • ((2 : ZMod p) • v) := by
-      rw [smul_smul, inv_mul_cancel₀ (zmod_two_ne_zero hp2), one_smul]
+      rw [smul_smul, inv_mul_cancel₀ (two_ne_zero_of_ne_two hp2), one_smul]
     _ = (2 : ZMod p)⁻¹ • ((2 : ZMod p) • (φ 3 v • e' 3)) := by rw [h2]
     _ = φ 3 v • e' 3 := by
-      rw [smul_smul, inv_mul_cancel₀ (zmod_two_ne_zero hp2), one_smul]
+      rw [smul_smul, inv_mul_cancel₀ (two_ne_zero_of_ne_two hp2), one_smul]
 
 private theorem sat_map_of_F4 [Fact p.Prime] [Finite V] (hp2 : p ≠ 2)
     (hSat : GGSecFiveF4ReflSatInput) (hR : GGSecFiveRouteCfg p B Bs x L D J 𝒦) {ι : Type}
@@ -573,7 +573,7 @@ private theorem equivFun_conj_permMap {p : ℕ} [Fact p.Prime] {V : Type} [AddCo
   have hsymm : b.equivFun.symm (Pi.basisFun (ZMod p) (Fin 4) k) = b k := by
     rw [← f4Eta_equivFun_basis b k]
     exact b.equivFun.symm_apply_apply (b k)
-  rw [hsymm, ZS.permMap_apply_basis, f4Eta_equivFun_basis, ZS.permMap_apply_basis]
+  rw [hsymm, HdRo7C.hdRo7CGenAux_permMap_apply, f4Eta_equivFun_basis, HdRo7C.hdRo7CGenAux_permMap_apply]
 
 private theorem equivFun_conj_diagMap {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] (b : Module.Basis (Fin 4) (ZMod p) V) (d : Fin 4 → (ZMod p)ˣ) :
@@ -585,7 +585,7 @@ private theorem equivFun_conj_diagMap {p : ℕ} [Fact p.Prime] {V : Type} [AddCo
   have hsymm : b.equivFun.symm (Pi.basisFun (ZMod p) (Fin 4) k) = b k := by
     rw [← f4Eta_equivFun_basis b k]
     exact b.equivFun.symm_apply_apply (b k)
-  rw [hsymm, ZS.diagMap_apply_basis, ZS.diagMap_apply_basis, map_smul,
+  rw [hsymm, ZS.wMon_diagMap_apply, ZS.wMon_diagMap_apply, map_smul,
     f4Eta_equivFun_basis]
 
 private def b3CoordGens (p : ℕ) : Set (MulAut (Fin 4 → Multiplicative (ZMod p))) :=

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesE6NonsplitTorus
 public import CFSG.HardMathSupport.Lang.AnisoE6.PlaneConjGen
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Proving.GoursatCentral
 public import CFSG.GroupTheory.SupMulCommutative
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -61,11 +63,11 @@ private theorem isElemAbelian_sup_of_le_centralizer {G : Type*} [Group G] {p : �
     intro a ha b hb
     exact Subgroup.mem_centralizer_iff.1 (hBA hb) a ha
   have hcomm : IsMulCommutative (A ⊔ B : Subgroup G) :=
-    CFSG.GroupTheory.isMulCommutative_sup_of_elementwise_commute hcommAB hA.1 hB.1
+    isMulCommutative_sup_of_elementwise_commute hcommAB hA.1 hB.1
   have hpow : ∀ y ∈ (A ⊔ B : Subgroup G), y ^ p = 1 := by
     intro y hy
     obtain ⟨a, ha, b, hb, rfl⟩ :=
-      CFSG.HardMathSupport.Seitz.TrialityOdd.Proving.mem_sup_eq_mul_of_comm A B hcommAB y hy
+      mem_sup_eq_mul_of_comm A B hcommAB y hy
     rw [Commute.mul_pow (hcommAB a ha b hb), hA.2 a ha, hB.2 b hb, one_mul]
   refine ⟨⟨hcomm, hpow⟩, ?_⟩
   have hnormal : B ≤ Subgroup.normalizer (A : Set G) :=

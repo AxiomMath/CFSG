@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryOddCoverOddCharRadical
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryOddCoverLargeSplit
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -166,7 +169,7 @@ theorem exists_levi_complement (hq : 5 ≤ p ^ f) (hp : IsPGroup p θ.ker) :
       _ = (c * g₀) * (g * y * g⁻¹) * (c * g₀)⁻¹ * (g * y * g⁻¹)⁻¹ := by rw [hgg₀]
       _ = c * (g₀ * (g * y * g⁻¹) * g₀⁻¹) * c⁻¹ * (g * y * g⁻¹)⁻¹ := by group
       _ = g₀ * (g * y * g⁻¹) * g₀⁻¹ * (g * y * g⁻¹)⁻¹ := by
-          rw [conj_eq_of_mem_center hc]
+          rw [center_conj_eq hc]
 
 section Commutator
 
@@ -181,7 +184,7 @@ theorem IsLeviComplement.conj_mul_inv_mem {A : GL (Fin r) K} {g : E}
   have e : g * (c * v) * g⁻¹ * (c * v)⁻¹ = g * v * g⁻¹ * v⁻¹ :=
     calc g * (c * v) * g⁻¹ * (c * v)⁻¹ = (g * c * g⁻¹) * (g * v * g⁻¹ * v⁻¹) * c⁻¹ := by group
       _ = c * (g * v * g⁻¹ * v⁻¹) * c⁻¹ := by rw [conj_central hcc]
-      _ = g * v * g⁻¹ * v⁻¹ := conj_eq_of_mem_center hcc _
+      _ = g * v * g⁻¹ * v⁻¹ := center_conj_eq hcc _
   rw [e]
   exact mul_mem (hVt.conj A g hg v hv) (inv_mem hv)
 
@@ -194,7 +197,7 @@ include hθ hC in
 theorem commutatorElement_mul_left_preN (hq : 5 ≤ p ^ f) (hr : 2 ≤ r) {m₁ m₂ m' : E}
     (hm₁ : m₁ ∈ preN θ) (hm₂ : m₂ ∈ preN θ) (hm' : m' ∈ preN θ) :
     ⁅m₁ * m₂, m'⁆ = ⁅m₁, m'⁆ * ⁅m₂, m'⁆ := by
-  rw [commutatorElement_mul_left', conj_preV_of_mem_preN hθ hC hq hr
+  rw [commutatorElement_mul_left_eq_conj_mul, conj_preV_of_mem_preN hθ hC hq hr
     (commutatorElement_mem_preV hm₂ hm') hm₁]
   exact mul_comm_of_mem_preV hθ hC (commutatorElement_mem_preV hm₂ hm')
     (commutatorElement_mem_preV hm₁ hm')

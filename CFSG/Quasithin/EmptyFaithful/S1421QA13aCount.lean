@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Transfer
 public import Mathlib.GroupTheory.Solvable
 public import Mathlib.GroupTheory.IndexNormal
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -62,8 +63,8 @@ theorem count_lemma {Γ : Type*} [Group Γ] [Finite Γ] {S' T' N' : Subgroup Γ}
     exact (QuotientGroup.leftRel_apply).mp hab)
   have hg : Function.Injective g := by
     intro a b
-    induction a using Quotient.inductionOn' with | _ a =>
-    induction b using Quotient.inductionOn' with | _ b =>
+    induction a using Quotient.inductionOn with | _ a =>
+    induction b using Quotient.inductionOn with | _ b =>
     intro hab
     exact Quotient.sound' ((QuotientGroup.leftRel_apply).mpr ((hf a b).mp hab))
   have hle : Nat.card (↥P₀ ⧸ C.subgroupOf P₀) ≤ Nat.card ↥E := Nat.card_le_card_of_injective g hg
@@ -117,20 +118,6 @@ theorem no_abelian_eight_of_derived {D : Type*} [Group D] [Finite D] (hD : Nat.c
   have := Subgroup.card_dvd_of_le hle
   rw [h1, h2] at this
   omega
-
-theorem no_index_three_of_simple168 {D : Type*} [Group D] [Finite D] [IsSimpleGroup D]
-    (hcard : Nat.card D = 168) (S : Subgroup D) (hS : S.index = 3) : False := by
-  have hfin : S.FiniteIndex := ⟨by omega⟩
-  have hnorm : S.normalCore.Normal := inferInstance
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal S.normalCore with h | h
-  · have hdvd := S.index_normalCore_dvd_factorial_index
-    rw [h, Subgroup.index_bot, hcard, hS] at hdvd
-    norm_num [Nat.factorial] at hdvd
-  · have : S = ⊤ := by
-      rw [eq_top_iff, ← h]
-      exact S.normalCore_le
-    rw [this, Subgroup.index_top] at hS
-    omega
 
 theorem eq_one_of_central_168 {D : Type*} [Group D] [Finite D] [IsSimpleGroup D]
     (hD : Nat.card D = 168) {x : D} (hx : ∀ y : D, y * x = x * y) : x = 1 := by
@@ -286,7 +273,7 @@ theorem no_abelian_eight_simple168 {D : Type*} [Group D] [Finite D] [IsSimpleGro
         have := Subgroup.card_mul_index Nn
         rw [hD, hm] at this
         omega
-      exact no_index_three_of_simple168 hD Nn hidx
+      exact simple168_no_index_three hD Nn hidx
     · have htop : Nn = ⊤ := by
         rw [← Subgroup.card_eq_iff_eq_top]
         omega

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalLinearOuterBasic
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSULinearRadical
 public import CFSG.RankThree.SteinbergR3ELinearRegularUnipotent
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -109,17 +111,6 @@ theorem radical_smul_mem (hn : Even n) {i : Fin n} {u : Fin n → K} (hu : u ∈
   exact ⟨_, commutator_mem_commutator ((mem_radicalGroup hn).mpr ⟨_, hμv, 0, rfl⟩)
     (transvGL_mem transpose_one _ 1), (coe_commutator_radicalGL_transvGL hn hu hμv).trans
       (by rw [hμ])⟩
-
-omit [CharP K 2] in
-theorem eq_zero_or_eq_one_of_card_two [Finite K] (hK : Nat.card K = 2) (x : K) :
-    x = 0 ∨ x = 1 := by
-  classical
-  have := Fintype.ofFinite K
-  have hu : ({0, 1} : Finset K) = Finset.univ :=
-    Finset.eq_univ_of_card _ (by
-      rw [Finset.card_pair zero_ne_one, ← Nat.card_eq_fintype_card, hK])
-  have hx : x ∈ ({0, 1} : Finset K) := hu ▸ Finset.mem_univ x
-  simpa using hx
 
 theorem single_add_single_mem_radicalW {a b i : Fin n} (hai : a ≠ i) (hbi : b ≠ i) :
     (Pi.single a 1 + Pi.single b 1 : Fin n → K) ∈ radicalW i := by
@@ -231,7 +222,7 @@ theorem radicalGroup_le_commutator [Finite K] {f : ℕ} (hf : 1 ≤ f) (hK : Nat
     intro c
     by_cases hf1 : f = 1
     · have hK2 : Nat.card K = 2 := by rw [hK, hf1, pow_one]
-      rcases eq_zero_or_eq_one_of_card_two hK2 c with rfl | rfl
+      rcases eq_zero_or_one_of_card_two hK2 c with rfl | rfl
       · exact radicalIn_zero S
       · exact radical_zero_one_mem hn (by
           obtain ⟨m, hm⟩ := hn

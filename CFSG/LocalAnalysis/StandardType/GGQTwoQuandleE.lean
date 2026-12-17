@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLin
 import Mathlib.LinearAlgebra.Matrix.BilinearForm
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,9 +34,6 @@ lemma ggQ2xQ_tc_neg {V : Type*} [AddCommGroup V] [Module (ZMod 3) V]
   rw [ggQ2xQ_tc_apply, ggQ2xQ_tc_apply, e, mul_smul]
   erw [neg_one_smul (ZMod 3)]
   rw [smul_neg, neg_neg]
-
-lemma ggQ2xQ_zmod3_sq_eq_one {x : ZMod 3} (hx : x ≠ 0) : x * x = 1 := by
-  revert hx; revert x; decide
 
 lemma ggQ2xQ_zmod3_cases_of_sq {x : ZMod 3} (hx : x * x = 1) : x = 1 ∨ x = -1 := by
   revert hx; revert x; decide
@@ -112,7 +110,7 @@ lemma ggQ2xQ_tc_comm_iff {V : Type*} [AddCommGroup V] [Module (ZMod 3) V]
     have hc'e := ggQ2xQ_eq_smul_of_smul_eq (by decide : (2 : ZMod 3) * 2 = 1) h3
     apply hne
     rw [ggQ2xQ_tc_eq_tc_iff B hB hc hc']
-    rcases ggQ2xQ_zmod3_cases_of_sq (ggQ2xQ_zmod3_sq_eq_one ha) with h4 | h4
+    rcases ggQ2xQ_zmod3_cases_of_sq (sign_sq ha) with h4 | h4
     · right; rw [hc'e, h4, show (2 : ZMod 3) * 1 = -1 by decide]
       exact neg_one_smul (ZMod 3) c
     · left; rw [hc'e, h4, show (2 : ZMod 3) * -1 = 1 by decide, one_smul]
@@ -419,46 +417,9 @@ theorem ggQ2xQ_cartan_of_reindex {n : ℕ} (M : CoxeterMatrix (Fin n))
     · exfalso; rw [hcox] at hm; have := hM a b; omega
     · exfalso; rw [hcox] at hm; have := hM a b; omega
 
-theorem ggQ2xQ_cartan_E6 (D : GGQ2Lin 3) (e : Fin 6 ≃ D.ι)
-    (he : D.coxeter = CoxeterMatrix.E₆.reindex e) :
-    ∀ a b, D.cartan (e a) (e b) = CartanMatrix.E 6 a b :=
-  ggQ2xQ_cartan_of_reindex CoxeterMatrix.E₆
-    (by intro a b; fin_cases a <;> fin_cases b <;> decide) D e he (CartanMatrix.E 6)
-    (by intro a; fin_cases a <;> decide)
-    (by intro a b; fin_cases a <;> fin_cases b <;> decide)
-    (by intro a b; fin_cases a <;> fin_cases b <;> decide)
-
-theorem ggQ2xQ_cartan_E7 (D : GGQ2Lin 3) (e : Fin 7 ≃ D.ι)
-    (he : D.coxeter = CoxeterMatrix.E₇.reindex e) :
-    ∀ a b, D.cartan (e a) (e b) = CartanMatrix.E 7 a b :=
-  ggQ2xQ_cartan_of_reindex CoxeterMatrix.E₇
-    (by intro a b; fin_cases a <;> fin_cases b <;> decide) D e he (CartanMatrix.E 7)
-    (by intro a; fin_cases a <;> decide)
-    (by intro a b; fin_cases a <;> fin_cases b <;> decide)
-    (by intro a b; fin_cases a <;> fin_cases b <;> decide)
-
-theorem ggQ2xQ_cartan_E8 (D : GGQ2Lin 3) (e : Fin 8 ≃ D.ι)
-    (he : D.coxeter = CoxeterMatrix.E₈.reindex e) :
-    ∀ a b, D.cartan (e a) (e b) = CartanMatrix.E 8 a b :=
-  ggQ2xQ_cartan_of_reindex CoxeterMatrix.E₈
-    (by intro a b; fin_cases a <;> fin_cases b <;> decide) D e he (CartanMatrix.E 8)
-    (by intro a; fin_cases a <;> decide)
-    (by intro a b; fin_cases a <;> fin_cases b <;> decide)
-    (by intro a b; fin_cases a <;> fin_cases b <;> decide)
-
-lemma ggQ2xQ_simpleRefl_mem_weyl (D : GGQ2Lin 3) (k : D.ι) : D.simpleRefl k ∈ D.weyl := by
-  rw [GGQ2Lin.weyl, GGQ2Lin.parab]
-  exact Subgroup.subset_closure ⟨k, Set.mem_univ k, rfl⟩
-
 lemma ggQ2xQ_simpleRefl_isReflLin (D : GGQ2Lin 3) (k : D.ι) :
     IsReflLin (D.simpleRefl k) :=
   ⟨D.coroot k, D.root k, D.root_coroot_self k, rfl⟩
-
-lemma ggQ2xQ_inv_simpleRefl (D : GGQ2Lin 3) (k : D.ι) :
-    (D.simpleRefl k)⁻¹ = D.simpleRefl k := by
-  refine inv_eq_of_mul_eq_one_right ?_
-  ext v
-  exact Module.involutive_reflection (D.root_coroot_self k) v
 
 lemma ggQ2xQ_mem_weyl_iff (D : GGQ2Lin 3) {w : D.V ≃ₗ[ZMod 3] D.V} :
     w ∈ D.weyl ↔ w ∈ Subgroup.closure (Set.range D.simpleRefl) := by
@@ -497,7 +458,7 @@ private lemma ggQ2xQ_Q23_red_gen {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) (k : D
   exact (Int.cast_smul_eq_zsmul (ZMod p) (ggQ2xQ_intForm D (Pi.single k 1) x)
     (D.coroot k)).symm
 
-private lemma ggQ2xQ_Q23_intForm_isSymm (D : GGQ2Lin 3) (hE : ggQ2xQ_IsE D) :
+public lemma ggQ2xQ_Q23_intForm_isSymm (D : GGQ2Lin 3) (hE : ggQ2xQ_IsE D) :
     (ggQ2xQ_intForm D).IsSymm := by
   rw [ggQ2xQ_intForm, Matrix.isSymm_toBilin'_iff_isSymm]
   exact Matrix.IsSymm.ext (fun i j => ggQ2xQ_cartan_symm_of_E D hE j i)
@@ -512,13 +473,13 @@ private lemma ggQ2xQ_Q23_intForm_refl_preserve {p : ℕ} [Fact p.Prime] (D : GGQ
   rw [hB.eq x c, hc]
   ring
 
-private lemma ggQ2xQ_Q23_intRefl_preserve (D : GGQ2Lin 3) (hE : ggQ2xQ_IsE D) (k : D.ι)
+public lemma ggQ2xQ_Q23_intRefl_preserve (D : GGQ2Lin 3) (hE : ggQ2xQ_IsE D) (k : D.ι)
     (x y : D.ι → ℤ) :
     ggQ2xQ_intForm D (ggQ2xQ_intRefl D k x) (ggQ2xQ_intRefl D k y) = ggQ2xQ_intForm D x y :=
   ggQ2xQ_Q23_intForm_refl_preserve D (ggQ2xQ_Q23_intForm_isSymm D hE)
     (ggQ2xQ_intForm_single_self D k) x y
 
-private lemma ggQ2xQ_Q23_intWeyl_preserve (D : GGQ2Lin 3) (hE : ggQ2xQ_IsE D)
+public lemma ggQ2xQ_Q23_intWeyl_preserve (D : GGQ2Lin 3) (hE : ggQ2xQ_IsE D)
     {u : (D.ι → ℤ) ≃ₗ[ℤ] (D.ι → ℤ)} (hu : u ∈ ggQ2xQ_intWeyl D) (x y : D.ι → ℤ) :
     ggQ2xQ_intForm D (u x) (u y) = ggQ2xQ_intForm D x y := by
   have hgen : ∀ r ∈ Set.range (ggQ2xQ_intRefl D), ∀ x y,
@@ -540,7 +501,7 @@ private lemma ggQ2xQ_Q23_intWeyl_preserve (D : GGQ2Lin 3) (hE : ggQ2xQ_IsE D)
         show a (a⁻¹ y) = y from by simp [LinearEquiv.coe_inv]] at h
       exact h.symm) hu' x y
 
-private lemma ggQ2xQ_Q23_intForm_self_root (D : GGQ2Lin 3) (hE : ggQ2xQ_IsE D)
+public lemma ggQ2xQ_Q23_intForm_self_root (D : GGQ2Lin 3) (hE : ggQ2xQ_IsE D)
     {γ : D.ι → ℤ} (hγ : ggQ2xQ_IsRoot D γ) : ggQ2xQ_intForm D γ γ = 2 := by
   obtain ⟨w, hw, k, hk⟩ := hγ
   rw [← hk, ggQ2xQ_Q23_intWeyl_preserve D hE hw, ggQ2xQ_intForm_single_self]
@@ -653,7 +614,7 @@ private theorem ggQ2xQ_Q2_red (D : GGQ2Lin 3) (_hbas : D.Basis) (_hE : ggQ2xQ_Is
     (p := fun v _ => ∃ g ∈ D.weyl,
       ∀ x : D.ι → ℤ, ggQ2xQ_rhoBar D (v x) = g (ggQ2xQ_rhoBar D x)) ?_ ?_ ?_ ?_ u.2
   · rintro v ⟨k, rfl⟩
-    exact ⟨D.simpleRefl k, ggQ2xQ_simpleRefl_mem_weyl D k,
+    exact ⟨D.simpleRefl k, ggQ2x_simpleRefl_mem_weyl D k,
       fun x => ggQ2xQ_Q23_red_gen D k x⟩
   · exact ⟨1, D.weyl.one_mem, fun x => by simp⟩
   · intro a b ha hb iha ihb
@@ -675,11 +636,11 @@ private theorem ggQ2xQ_Q3 (D : GGQ2Lin 3) (_hbas : D.Basis) (hE : ggQ2xQ_IsE D) 
       (∑ i, ∑ j, γ i * D.cartan i j * δ j) ∈ ({-1, 0, 1} : Set ℤ)) := by
   have hpd : ∀ x : D.ι → ℚ, x ≠ 0 → 0 < ∑ i, ∑ j, x i * (D.cartan i j : ℚ) * x j := by
     rcases hE with ⟨e, he⟩ | ⟨e, he⟩ | ⟨e, he⟩
-    · exact ggQ2xQ_Q23_posDef_of_reindex D e (CartanMatrix.E 6) (ggQ2xQ_cartan_E6 D e he)
+    · exact ggQ2xQ_Q23_posDef_of_reindex D e (CartanMatrix.E 6) (ggQ2xCT_cartan_E6 D e he)
         TauCeti.posDef_map_intCast_cartanMatrix_E6
-    · exact ggQ2xQ_Q23_posDef_of_reindex D e (CartanMatrix.E 7) (ggQ2xQ_cartan_E7 D e he)
+    · exact ggQ2xQ_Q23_posDef_of_reindex D e (CartanMatrix.E 7) (ggQ2xCT_cartan_E7 D e he)
         TauCeti.posDef_map_intCast_cartanMatrix_E7
-    · exact ggQ2xQ_Q23_posDef_of_reindex D e (CartanMatrix.E 8) (ggQ2xQ_cartan_E8 D e he)
+    · exact ggQ2xQ_Q23_posDef_of_reindex D e (CartanMatrix.E 8) (ggQ2xCT_cartan_E8 D e he)
         TauCeti.posDef_map_intCast_cartanMatrix_E8
   refine ⟨hpd, ?_⟩
   intro γ δ hγ hδ hne hne'
@@ -1345,11 +1306,11 @@ private lemma ggQ2xQ4_frame_perm (D : GGQ2Lin 3) (hbas : D.Basis) (hE : ggQ2xQ_I
   obtain ⟨x₀, d, hd, hx₀⟩ : ∃ x₀ : D.ι → ℤ, ∃ d : ℤ, 0 < d ∧
       ∀ k, ggQ2xQ_intForm D (Pi.single k 1) x₀ = d := by
     rcases hE with ⟨e, he⟩ | ⟨e, he⟩ | ⟨e, he⟩
-    · obtain ⟨x₀, hx₀⟩ := ggQ2xQ4_dominant_E6 D e (ggQ2xQ_cartan_E6 D e he)
+    · obtain ⟨x₀, hx₀⟩ := ggQ2xQ4_dominant_E6 D e (ggQ2xCT_cartan_E6 D e he)
       exact ⟨x₀, 3, by norm_num, hx₀⟩
-    · obtain ⟨x₀, hx₀⟩ := ggQ2xQ4_dominant_E7 D e (ggQ2xQ_cartan_E7 D e he)
+    · obtain ⟨x₀, hx₀⟩ := ggQ2xQ4_dominant_E7 D e (ggQ2xCT_cartan_E7 D e he)
       exact ⟨x₀, 2, by norm_num, hx₀⟩
-    · obtain ⟨x₀, hx₀⟩ := ggQ2xQ4_dominant_E8 D e (ggQ2xQ_cartan_E8 D e he)
+    · obtain ⟨x₀, hx₀⟩ := ggQ2xQ4_dominant_E8 D e (ggQ2xCT_cartan_E8 D e he)
       exact ⟨x₀, 1, by norm_num, hx₀⟩
   have : Finite (ggQ2xQ_intWeyl D) := ggQ2xQ4_Wz_finite D hbas hE
   let := Fintype.ofFinite (ggQ2xQ_intWeyl D)
@@ -1601,8 +1562,8 @@ private lemma ggQ2xQ4_neg_one_notMem_E6 (D : GGQ2Lin 3) (hbas : D.Basis) (hE : g
           rw [show ρ = D.coroot (e 0) - D.coroot (e 2) + D.coroot (e 4) - D.coroot (e 5)
             from rfl, map_sub, map_add, map_sub]
         rw [hlin, D.pairing, D.pairing, D.pairing, D.pairing,
-          ggQ2xQ_cartan_E6 D e he, ggQ2xQ_cartan_E6 D e he, ggQ2xQ_cartan_E6 D e he,
-          ggQ2xQ_cartan_E6 D e he]
+          ggQ2xCT_cartan_E6 D e he, ggQ2xCT_cartan_E6 D e he, ggQ2xCT_cartan_E6 D e he,
+          ggQ2xCT_cartan_E6 D e he]
         fin_cases a <;> decide
       rw [hzero, zero_smul, sub_zero]
     · rfl
@@ -1641,7 +1602,7 @@ private lemma ggQ2xQ4_E6_negperm (D : GGQ2Lin 3) (hbas : D.Basis) (hE : ggQ2xQ_I
     ∃ w : ggQ2xQ_intWeyl D,
       ∀ k, (w : (D.ι → ℤ) ≃ₗ[ℤ] (D.ι → ℤ)) (Pi.single k 1) = - (Pi.single (σ k) 1) := by
   classical
-  have hc := ggQ2xQ_cartan_E6 D e he
+  have hc := ggQ2xCT_cartan_E6 D e he
   rcases ggQ2xQ4_diagram_auto_D_E6 D e hc σ hσ with h1 | hτ
   · exact absurd h1 hσne
   let γ' : D.ι → (D.ι → ℤ) := fun k => - (Pi.single (σ k) (1:ℤ))
@@ -1734,7 +1695,7 @@ private theorem ggQ2xQ_Q4 (D : GGQ2Lin 3) (hbas : D.Basis) (hE : ggQ2xQ_IsE D)
   obtain ⟨u, σ, hσ, hγ⟩ := ggQ2xQ4_frame_perm D hbas hE γ hroot hframe
   have hEall : ggQ2xQ_IsE D := hE
   rcases hE with ⟨e, he⟩ | ⟨e, he⟩ | ⟨e, he⟩
-  · have hc := ggQ2xQ_cartan_E6 D e he
+  · have hc := ggQ2xCT_cartan_E6 D e he
     rcases ggQ2xQ4_diagram_auto_D_E6 D e hc σ hσ with hσ1 | hστ
     · refine ⟨u, 1, Or.inl rfl, fun k => ?_⟩
       rw [hγ k, hσ1]
@@ -1757,12 +1718,12 @@ private theorem ggQ2xQ_Q4 (D : GGQ2Lin 3) (hbas : D.Basis) (hE : ggQ2xQ_IsE D)
                 (u : (D.ι → ℤ) ≃ₗ[ℤ] (D.ι → ℤ)) *
                 (w : (D.ι → ℤ) ≃ₗ[ℤ] (D.ι → ℤ)) from rfl,
                 mul_apply_eq_comp, neg_one_smul]
-  · have hc := ggQ2xQ_cartan_E7 D e he
+  · have hc := ggQ2xCT_cartan_E7 D e he
     have hσ1 : σ = 1 := ggQ2xQ4_diagram_auto_D_E7 D e hc σ hσ
     refine ⟨u, 1, Or.inl rfl, fun k => ?_⟩
     rw [hγ k, hσ1]
     simp
-  · have hc := ggQ2xQ_cartan_E8 D e he
+  · have hc := ggQ2xCT_cartan_E8 D e he
     have hσ1 : σ = 1 := ggQ2xQ4_diagram_auto_D_E8 D e hc σ hσ
     refine ⟨u, 1, Or.inl rfl, fun k => ?_⟩
     rw [hγ k, hσ1]
@@ -2106,57 +2067,6 @@ private theorem ggQ2xQ5_sign_E8 (B : Fin 8 → Fin 8 → ℤ)
   rw [hca, hcc]
   exact hedge a c hac
 
-private lemma ggQ2xQ5_intForm_symm (D : GGQ2Lin 3) (hE : ggQ2xQ_IsE D) :
-    (ggQ2xQ_intForm D).IsSymm := by
-  have hC := ggQ2xQ_cartan_symm_of_E D hE
-  refine ⟨fun x y => ?_⟩
-  rw [ggQ2xQ_intForm_apply, ggQ2xQ_intForm_apply]
-  calc ∑ i, ∑ j, x i * D.cartan i j * y j
-      = ∑ i, ∑ j, y j * D.cartan j i * x i := by
-        refine Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun j _ => ?_))
-        rw [hC i j]; ring
-    _ = ∑ j, ∑ i, y j * D.cartan j i * x i := Finset.sum_comm
-    _ = ∑ i, ∑ j, y i * D.cartan i j * x j := rfl
-
-private lemma ggQ2xQ5_intForm_refl_preserve (D : GGQ2Lin 3) (hE : ggQ2xQ_IsE D)
-    (k : D.ι) (x y : D.ι → ℤ) :
-    ggQ2xQ_intForm D (ggQ2xQ_intRefl D k x) (ggQ2xQ_intRefl D k y)
-      = ggQ2xQ_intForm D x y := by
-  have hsym := ggQ2xQ5_intForm_symm D hE
-  have hc : ggQ2xQ_intForm D (Pi.single k 1) (Pi.single k 1) = 2 :=
-    ggQ2xQ_intForm_single_self D k
-  rw [ggQ2xQ_intRefl_apply, ggQ2xQ_intRefl_apply]
-  simp only [map_sub, LinearMap.sub_apply, map_smul, LinearMap.smul_apply, smul_eq_mul]
-  rw [hsym.eq x (Pi.single k 1), hc]
-  ring
-
-private lemma ggQ2xQ5_intForm_preserve (D : GGQ2Lin 3) (hE : ggQ2xQ_IsE D)
-    {w : (D.ι → ℤ) ≃ₗ[ℤ] (D.ι → ℤ)} (hw : w ∈ ggQ2xQ_intWeyl D) :
-    ∀ x y, ggQ2xQ_intForm D (w x) (w y) = ggQ2xQ_intForm D x y := by
-  have hgen : ∀ u ∈ Set.range (ggQ2xQ_intRefl D), ∀ x y,
-      ggQ2xQ_intForm D (u x) (u y) = ggQ2xQ_intForm D x y := by
-    rintro u ⟨k, rfl⟩
-    exact ggQ2xQ5_intForm_refl_preserve D hE k
-  have hw' : w ∈ Subgroup.closure (Set.range (ggQ2xQ_intRefl D)) := hw
-  exact Subgroup.closure_induction (k := Set.range (ggQ2xQ_intRefl D))
-    (p := fun u _ => ∀ x y, ggQ2xQ_intForm D (u x) (u y) = ggQ2xQ_intForm D x y)
-    (fun u hu => hgen u hu) (fun x y => rfl)
-    (fun a b _ _ iha ihb => by
-      intro x y
-      rw [mul_apply_eq_comp, mul_apply_eq_comp, iha, ihb])
-    (fun a _ iha => by
-      intro x y
-      have h := iha (a⁻¹ x) (a⁻¹ y)
-      rw [show a (a⁻¹ x) = x from by simp [LinearEquiv.coe_inv],
-        show a (a⁻¹ y) = y from by simp [LinearEquiv.coe_inv]] at h
-      exact h.symm) hw'
-
-private lemma ggQ2xQ5_intForm_root_self (D : GGQ2Lin 3) (hE : ggQ2xQ_IsE D)
-    {γ : D.ι → ℤ} (hγ : ggQ2xQ_IsRoot D γ) :
-    ggQ2xQ_intForm D γ γ = 2 := by
-  obtain ⟨w, hw, k, hk⟩ := hγ
-  rw [← hk, ggQ2xQ5_intForm_preserve D hE hw, ggQ2xQ_intForm_single_self]
-
 private lemma ggQ2xQ5_intForm_smul (D : GGQ2Lin 3) (a b : ℤ) (x y : D.ι → ℤ) :
     ggQ2xQ_intForm D (a • x) (b • y) = a * b * ggQ2xQ_intForm D x y := by
   simp only [map_smul, LinearMap.smul_apply, smul_eq_mul]
@@ -2226,7 +2136,7 @@ private theorem ggQ2xQ_Q5 (D : GGQ2Lin 3) (hE : ggQ2xQ_IsE D) (b : D.ι → D.ι
       ∀ i j, i ≠ j → (ε i : ℤ) * (ε j : ℤ) * b i j = D.cartan i j := by
   classical
   rcases hE with ⟨e, he⟩ | ⟨e, he⟩ | ⟨e, he⟩
-  · have hC : ∀ a c, D.cartan (e a) (e c) = CartanMatrix.E 6 a c := ggQ2xQ_cartan_E6 D e he
+  · have hC : ∀ a c, D.cartan (e a) (e c) = CartanMatrix.E 6 a c := ggQ2xCT_cartan_E6 D e he
     obtain ⟨s, hs⟩ := ggQ2xQ5_sign_E6 (fun a c => b (e a) (e c))
       (fun a c hac h => (hb (e a) (e c) (fun hh => hac (e.injective hh))).1 (by rw [hC]; exact h))
       (fun a c hac h => (hb (e a) (e c) (fun hh => hac (e.injective hh))).2 (by rw [hC]; exact h))
@@ -2237,7 +2147,7 @@ private theorem ggQ2xQ_Q5 (D : GGQ2Lin 3) (hE : ggQ2xQ_IsE D) (b : D.ι → D.ι
     obtain ⟨c, rfl⟩ := e.surjective j
     have hac : a ≠ c := fun h => hij (by rw [h])
     simpa [hC] using hs a c hac
-  · have hC : ∀ a c, D.cartan (e a) (e c) = CartanMatrix.E 7 a c := ggQ2xQ_cartan_E7 D e he
+  · have hC : ∀ a c, D.cartan (e a) (e c) = CartanMatrix.E 7 a c := ggQ2xCT_cartan_E7 D e he
     obtain ⟨s, hs⟩ := ggQ2xQ5_sign_E7 (fun a c => b (e a) (e c))
       (fun a c hac h => (hb (e a) (e c) (fun hh => hac (e.injective hh))).1 (by rw [hC]; exact h))
       (fun a c hac h => (hb (e a) (e c) (fun hh => hac (e.injective hh))).2 (by rw [hC]; exact h))
@@ -2248,7 +2158,7 @@ private theorem ggQ2xQ_Q5 (D : GGQ2Lin 3) (hE : ggQ2xQ_IsE D) (b : D.ι → D.ι
     obtain ⟨c, rfl⟩ := e.surjective j
     have hac : a ≠ c := fun h => hij (by rw [h])
     simpa [hC] using hs a c hac
-  · have hC : ∀ a c, D.cartan (e a) (e c) = CartanMatrix.E 8 a c := ggQ2xQ_cartan_E8 D e he
+  · have hC : ∀ a c, D.cartan (e a) (e c) = CartanMatrix.E 8 a c := ggQ2xCT_cartan_E8 D e he
     obtain ⟨s, hs⟩ := ggQ2xQ5_sign_E8 (fun a c => b (e a) (e c))
       (fun a c hac h => (hb (e a) (e c) (fun hh => hac (e.injective hh))).1 (by rw [hC]; exact h))
       (fun a c hac h => (hb (e a) (e c) (fun hh => hac (e.injective hh))).2 (by rw [hC]; exact h))
@@ -2292,7 +2202,7 @@ private theorem ggQ2xQ_frame (D : GGQ2Lin 3) (hbas : D.Basis) (hE : ggQ2xQ_IsE D
     obtain ⟨j, v, hv, rfl⟩ := ht
     refine ⟨j, (w * D.simpleRefl k * w⁻¹) * v, ?_, ?_⟩
     · exact Subgroup.mul_mem _
-        (Subgroup.mul_mem _ (Subgroup.mul_mem _ hw (ggQ2xQ_simpleRefl_mem_weyl D k))
+        (Subgroup.mul_mem _ (Subgroup.mul_mem _ hw (ggQ2x_simpleRefl_mem_weyl D k))
           (Subgroup.inv_mem _ hw)) hv
     · group
   have hcoex_le : ∀ i j, D.coxeter i j ≤ 3 := by
@@ -2415,7 +2325,7 @@ private theorem ggQ2xQ_frame (D : GGQ2Lin 3) (hbas : D.Basis) (hE : ggQ2xQ_IsE D
   have hbsym : ∀ i j, b i j = b j i := by
     intro i j
     change ggQ2xQ_intForm D (γ i) (γ j) = ggQ2xQ_intForm D (γ j) (γ i)
-    exact (ggQ2xQ5_intForm_symm D hE).eq (γ i) (γ j)
+    exact (ggQ2xQ_Q23_intForm_isSymm D hE).eq (γ i) (γ j)
   have hQ3 : ∀ i j, i ≠ j → b i j ∈ ({-1, 0, 1} : Set ℤ) := by
     intro i j hij
     have hmem := (ggQ2xQ_Q3 D hbas hE).2 (γ i) (γ j) (hroot i) (hroot j)
@@ -2450,7 +2360,7 @@ private theorem ggQ2xQ_frame (D : GGQ2Lin 3) (hbas : D.Basis) (hE : ggQ2xQ_IsE D
     by_cases hij : i = j
     · subst hij
       change ggQ2xQ_intForm D ((ε i : ℤ) • γ i) ((ε i : ℤ) • γ i) = D.cartan i i
-      rw [ggQ2xQ5_intForm_smul, ggQ2xQ5_intForm_root_self D hE (hroot i), D.isCartan.1]
+      rw [ggQ2xQ5_intForm_smul, ggQ2xQ_Q23_intForm_self_root D hE (hroot i), D.isCartan.1]
       rcases Int.units_eq_one_or (ε i) with h1 | h1 <;> rw [h1] <;> norm_num
     · change ggQ2xQ_intForm D ((ε i : ℤ) • γ i) ((ε j : ℤ) • γ j) = D.cartan i j
       rw [ggQ2xQ5_intForm_smul]

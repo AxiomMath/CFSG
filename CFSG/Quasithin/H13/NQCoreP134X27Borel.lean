@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQCoreP134X27Cfg
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddLieG2Trans
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -35,7 +36,7 @@ theorem false_of_borel_data_x27 {A : Type} [Group A] [Finite A] {L P T : Subgrou
   have hS := OddConfig.isSylowTwoOf_inf hcfg
   have hcardsub : ∀ {S : Subgroup A}, S ≤ L → Nat.card (S.subgroupOf L) = Nat.card S :=
     fun h => Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-  obtain ⟨e, he⟩ := G2.exists_mulEquiv_map_sylow_eq e₀ (hUp.toSylow hUi)
+  obtain ⟨e, he⟩ := exists_mulEquiv_map_sylow_eq e₀ (hUp.toSylow hUi)
     ((hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm).toSylow hS.2.2)
   replace he : U.map e.toMonoidHom = (T ⊓ L).subgroupOf L := he
   have he_inj : Function.Injective e.toMonoidHom := e.injective

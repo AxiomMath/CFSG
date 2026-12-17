@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.CentCyc.Group
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.CentCyc.Reduce
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -57,7 +59,7 @@ theorem exists_centCycBar {Y : Type} [Group Y] [Finite Y] {L J : Subgroup Y}
     Subgroup.mem_centralizer_iff.1 hb a (hJL ha)
   have hρJ : ∀ g : ↥(J ⊔ Subgroup.centralizer (L : Set Y)), ρ g ∈ jBar L J := by
     intro g
-    obtain ⟨a, ha, c, hc, hg⟩ := exists_mul_of_mem_sup_commute hcomm g.2
+    obtain ⟨a, ha, c, hc, hg⟩ := Solomon.Coordinator.i224_mem_sup_of_comm hcomm g.2
     have hg' : g = ⟨a * c, Subgroup.mul_mem_sup ha hc⟩ := Subtype.ext hg
     rw [hg', hρmk a ha c hc]
     exact ⟨⟨a, hJL ha⟩, Subgroup.mem_subgroupOf.2 ha, rfl⟩
@@ -141,7 +143,7 @@ theorem exists_centCycBar {Y : Type} [Group Y] [Finite Y] {L J : Subgroup Y}
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe (hWJ.trans hJL)).toEquiv
     exact hDhdvd k (hDpart W hWJ hWp k (by rw [← h2]; exact hk.trans h1))
   have hKcyc := cyc_of_sylow_dvd_le hp hDhK hDhcyc hKdvd
-  obtain ⟨l, hl, c, hc, hxlc⟩ := exists_mul_of_mem_sup_commute hcomm hxM
+  obtain ⟨l, hl, c, hc, hxlc⟩ := Solomon.Coordinator.i224_mem_sup_of_comm hcomm hxM
   have hxM' : xM = ⟨l * c, Subgroup.mul_mem_sup hl hc⟩ := Subtype.ext hxlc
   have hvdef : ρ xM = (QuotientGroup.mk ⟨l, hJL hl⟩ : ↥L ⧸ Subgroup.center ↥L) := by
     rw [hxM', hρmk l hl c hc]

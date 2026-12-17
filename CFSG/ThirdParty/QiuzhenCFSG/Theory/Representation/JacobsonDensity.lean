@@ -85,6 +85,8 @@ public theorem simple_of_jacobson_density_surjective
       let : DecidableEq V := Classical.typeDecidableEq V
       let b := Module.Basis.extend (LinearIndepOn.singleton hv) (K := F)
       let b' := Module.Basis.extend (LinearIndepOn.singleton hw) (K := F)
+      let _ : Fintype _ := FiniteDimensional.fintypeBasisIndex b
+      let _ : Fintype _ := FiniteDimensional.fintypeBasisIndex b'
       let A : Module.End F V := (b.linearMap b') (⟨w, by apply Module.Basis.subset_extend; rfl⟩, ⟨v, by apply Module.Basis.subset_extend; rfl⟩)
       have h : A v = w := by
         have : b ⟨v, by apply Module.Basis.subset_extend; rfl⟩ = v := by
@@ -554,11 +556,11 @@ public theorem adjoin_univ_iff_surjective
       toFun := fun x => ρ.asModuleEquiv.comp ((π x).comp ρ.asModuleEquiv.symm.toLinearMap)
       map_add' := fun x y => by
         ext v
-        simp only [map_add, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+        simp only [map_add, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
           LinearMap.add_apply]
       map_smul' := fun r x => by
         ext v
-        simp only [map_smul, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+        simp only [map_smul, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
           LinearMap.smul_apply, RingHom.id_apply]
     }
     let p : F[G] → Prop := fun x => π' x ∈ Algebra.adjoin F (Set.range ⇑ρ)
@@ -571,7 +573,7 @@ public theorem adjoin_univ_iff_surjective
       have : π' (MonoidAlgebra.single g r) = r • (ρ g) := by
         ext v
         simp only [LinearMap.coe_mk, AddHom.coe_mk, single_smul, LinearMap.coe_comp,
-          LinearEquiv.coe_coe, Function.comp_apply, LinearEquiv.apply_symm_apply, map_smul,
+          LinearEquiv.coe_toLinearMap, Function.comp_apply, LinearEquiv.apply_symm_apply, map_smul,
           LinearMap.smul_apply, π', π]
         rfl
       rw [this]
@@ -651,3 +653,91 @@ public theorem surjective_of_jacobson_density_surjective_rep
   rw [adjoin_univ_iff_surjective] at hs
   rw [← algebraMap_surj_iff_surj]
   exact surjective_of_jacobson_density_surjective hs
+
+end CFSG.Theory.Representation
+
+namespace CFSG.Theory.Representation
+open CFSG
+open LinearMap
+open scoped TensorProduct
+open scoped MonoidAlgebra
+open _root_.Representation
+
+/-- Scalar extension preserves invariant subspaces when the finite group order is
+nonzero in both coefficient fields. -/
+public theorem invariants_extendScalars_eq_baseChange_of_card_ne_zero
+    {G : Type*} [Group G] [Finite G] {F : Type*} [Field F]
+    {F' : Type*} [Field F'] [Algebra F F'] {V : Type*}
+    [AddCommGroup V] [Module F V] (ρ : Representation F G V)
+    (hF : (Nat.card G : F) ≠ 0) (hF' : (Nat.card G : F') ≠ 0) :
+    Representation.invariants (Theory.Representation.extendScalars F' ρ) =
+      (Representation.invariants ρ).baseChange F' := by
+  classical
+  let _ : Fintype G := Fintype.ofFinite G
+  let _ : Invertible (Fintype.card G : F) := by
+    simpa [Nat.card_eq_fintype_card] using invertibleOfNonzero hF
+  let _ : Invertible (Fintype.card G : F') := by
+    simpa [Nat.card_eq_fintype_card] using invertibleOfNonzero hF'
+  let S : Submodule F V := Representation.invariants ρ
+  let S' : Submodule F' (F' ⊗[F] V) :=
+    Representation.invariants (Theory.Representation.extendScalars F' ρ)
+  let avg : V →ₗ[F] V := Representation.averageMap ρ
+  let avgS : V →ₗ[F] ↥S :=
+    avg.codRestrict S (Representation.averageMap_invariant (ρ := ρ))
+  let avg' : F' ⊗[F] V →ₗ[F'] F' ⊗[F] V :=
+    Representation.averageMap (Theory.Representation.extendScalars F' ρ)
+  let avgS' : F' ⊗[F] V →ₗ[F'] ↥S' :=
+    avg'.codRestrict S'
+      (Representation.averageMap_invariant (ρ := Theory.Representation.extendScalars F' ρ))
+  have havg_eq : avg' = LinearMap.baseChange F' avg := by
+    ext a
+    simp [avg', avg, Representation.averageMap, GroupAlgebra.average,
+      Theory.Representation.extendScalars_apply, map_sum, TensorProduct.AlgebraTensorModule.curry_apply]
+    rw [Finset.smul_sum]
+    simp_rw [TensorProduct.smul_tmul']
+    rw [TensorProduct.tmul_sum]
+    simp [Algebra.smul_def]
+  have havgS_subtype : S.subtype.comp avgS = avg := by
+    ext v
+    rfl
+  have havgS_proj_apply (v : S) : avgS (S.subtype v) = v := by
+    apply Subtype.ext
+    change avg (S.subtype v) = S.subtype v
+    exact Representation.averageMap_id (ρ := ρ) v v.2
+  have havgS'_subtype : S'.subtype.comp avgS' = avg' := by
+    ext v
+    rfl
+  have havgS'_proj_apply (v : S') : avgS' (S'.subtype v) = v := by
+    apply Subtype.ext
+    change avg' (S'.subtype v) = S'.subtype v
+    exact Representation.averageMap_id (ρ := Theory.Representation.extendScalars F' ρ) v v.2
+  have hrange_avg : LinearMap.range avg = S := by
+    rw [← havgS_subtype, LinearMap.range_comp]
+    rw [LinearMap.range_eq_of_proj havgS_proj_apply, Submodule.map_top, Submodule.range_subtype]
+  have hrange_avg' : LinearMap.range avg' = S' := by
+    rw [← havgS'_subtype, LinearMap.range_comp]
+    rw [LinearMap.range_eq_of_proj havgS'_proj_apply, Submodule.map_top,
+      Submodule.range_subtype]
+  have hbc_comp :
+      (LinearMap.baseChange F' S.subtype).comp (LinearMap.baseChange F' avgS) =
+        LinearMap.baseChange F' avg := by
+    rw [← LinearMap.baseChange_comp, havgS_subtype]
+  have hbc_proj_eq :
+      (LinearMap.baseChange F' avgS).comp (LinearMap.baseChange F' S.subtype) =
+        LinearMap.id := by
+    ext c
+    exact congrArg (fun x => (1 : F') ⊗ₜ[F] x) (havgS_proj_apply c)
+  have hbc_surj : Function.Surjective (LinearMap.baseChange F' avgS) := by
+    intro a
+    refine ⟨(LinearMap.baseChange F' S.subtype) a, ?_⟩
+    simpa using DFunLike.congr_fun hbc_proj_eq a
+  have hrange_avg_bc :
+      LinearMap.range (LinearMap.baseChange F' avg) = S.baseChange F' := by
+    rw [← hbc_comp, LinearMap.range_comp]
+    rw [LinearMap.range_eq_top.2 hbc_surj, Submodule.map_top, Submodule.baseChange]
+  calc
+    S' = LinearMap.range avg' := hrange_avg'.symm
+    _ = LinearMap.range (LinearMap.baseChange F' avg) := by rw [havg_eq]
+    _ = S.baseChange F' := hrange_avg_bc
+
+end CFSG.Theory.Representation

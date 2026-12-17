@@ -441,3 +441,13 @@ theorem GHSylow.fus_good {A : Fus.Data} (hA : A.checkM (· * ·) = true) (hcls :
 
 
 end CFSG.ComponentClassification.GHarris
+
+end
+
+namespace CFSG.KC.GHFus.Good
+open CFSG.ComponentClassification.GHarris.SCert
+
+public theorem enc_inj {a b : SE} (h : a.enc = b.enc) : a = b := by
+  rw [← SE.dec_enc a, ← SE.dec_enc b, h]
+
+end CFSG.KC.GHFus.Good

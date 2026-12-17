@@ -80,8 +80,8 @@ theorem no_component_inf_centralizer_conj (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ 2 ^ 
     obtain ⟨v, hv⟩ : ∃ v, M *ᵥ v ≠ v := by
       by_contra hc
       push Not at hc
-      refine hs1 (Units.ext (Matrix.toLin'.injective (LinearMap.ext fun v => ?_)))
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Units.val_one, one_mulVec]
+      refine hs1 (Units.ext (Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)))
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Units.val_one, one_mulVec]
       exact hc v
     refine (Submodule.ne_bot_iff W).mpr ⟨N *ᵥ v, hmemW v, fun h0 => hv ?_⟩
     rw [hNv, sub_eq_zero] at h0
@@ -108,8 +108,8 @@ theorem no_component_inf_centralizer_conj (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ 2 ^ 
         M * ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
     intro g hg
     obtain ⟨h1, -, h3⟩ := mem_isotropicRadical.mp hg
-    refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← mulVec_mulVec, ← mulVec_mulVec]
+    refine Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← mulVec_mulVec, ← mulVec_mulVec]
     have hMv : ∀ v, M *ᵥ v = v + N *ᵥ v := fun v => by rw [hNv]; abel
     have hNg : N *ᵥ (((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ v) = N *ᵥ v := by
       have h4 := (hL _).mp (h3 v)

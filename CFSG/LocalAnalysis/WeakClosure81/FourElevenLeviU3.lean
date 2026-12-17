@@ -268,7 +268,7 @@ theorem exists_leviData_psu3 {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Fini
     inf_centralizer_map_embU ψ' (leviSL hF)
   refine ⟨Y, hYcomm, ⟨zcU hF, zcU_mem_leviSL hF, hψ'⟩, ?_, ?_, ?_, ?_⟩
   · rw [hYcomm]
-    exact CFSG.GorensteinWalter.le_normalizer_commutator_of_le_normalizer _ _ _
+    exact normalizes_commutator_pair _ _ _
       (centralizer_le_normalizer_inf (inferInstance : L.Normal) y)
       (centralizer_le_normalizer_inf (inferInstance : L.Normal) y)
   · exact ⟨((leviSL hF).equivMapOfInjective f hfinj).symm.trans (leviSLEquiv hF).symm⟩

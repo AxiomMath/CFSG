@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GF2Type.Smith1979.WidthFourKP.MinusCentral.Theta
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -41,7 +43,7 @@ theorem isTypeA_conj {s : S.O} (hs : IsTypeA S s) (x : S.O) : IsTypeA S (x * s *
 
 theorem mem_CMt_of_mem_Lbar (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g) {k : S.O}
     (hk : k ∈ S.Lbar g) : k ∈ S8.CMt S t :=
-  S8.mem_CMt.mpr ⟨S.Lbar_le_Mbar g hk, Lbar_comm S H.conj_mem hk ht⟩
+  S8.mem_CMt.mpr ⟨S.Lbar_le_Mbar g hk, Setting.Lbar_comm S H.conj_mem hk ht⟩
 
 theorem q_mul_sub (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons311 S g) {t : S.O}
     (ht : t ∈ S.Lbar g) (ht1 : t ≠ 1) (hVQ : ¬ V S g t ≤ S.Qa g) (hΩ : OmegaCase H C ht ht1 hVQ)
@@ -51,7 +53,7 @@ theorem q_mul_sub (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons311 S g) {t : S.O}
       S.q ((k : S.Qt ≃ₗ[ZMod 2] S.Qt) v - v) +
         D.Q (S8.resCV S g H.conj_mem t ⟨k, mem_CMt_of_mem_Lbar H ht hk⟩ x - x) := by
   set e := S8.resCV S g H.conj_mem t ⟨k, mem_CMt_of_mem_Lbar H ht hk⟩ with he
-  have hkt : Commute k t := Lbar_comm S H.conj_mem hk ht
+  have hkt : Commute k t := Setting.Lbar_comm S H.conj_mem hk ht
   have hex : ((e x : Vt S g t) : S.Qt) = (k : S.Qt ≃ₗ[ZMod 2] S.Qt) x := rfl
   have heO : e ∈ TauCeti.QuadraticMap.orthogonalGroup D.Q :=
     W4As.resCV_mem_orthogonalGroup_omega H hNo C ht ht1 hVQ hΩ D.hsing _
@@ -74,7 +76,7 @@ theorem q_mul_sub (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons311 S g) {t : S.O}
     rw [← QuadraticMap.polarBilin_apply_apply, D.hpol]
   have hR : D.Q (e x - x) = polar S.q ((k : S.Qt ≃ₗ[ZMod 2] S.Qt) x) v := by
     rw [sub_eq_add_neg, QuadraticMap.map_add (⇑D.Q), QuadraticMap.map_neg, hQe, polar_neg_right,
-      CFSG.LargeExtraspecial.OrthoF2.zmod2_add_self, zero_add, hneg, hpolQ, hβ]
+      Quasithin.G11.g12_add_self, zero_add, hneg, hpolQ, hβ]
   rw [h1, QuadraticMap.map_add (⇑S.q), hq0, add_zero, polar_sub_left,
     TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup k.2, polar_comm S.q v (x : S.Qt),
     hxv, zero_sub, hneg, polar_comm, hR]
@@ -120,7 +122,7 @@ theorem mul_not_mem_Delta (hCE : CentralExtInput.{0}) (hw : S.width = 4) (H : Hy
   have hkL := Case25.delta_subset_Lbar ht hk
   have hz := mem_zpowers_of_isTypeA hCE hw H hNo C ht ht1 hVQ hΩ h4 hP hkL (hA _ hk) (hA _ htk)
   have htt : t * t = 1 := S4.mul_self_of_mem_Lbar S H.conj_mem ht
-  rcases S8.eq_one_or_eq_of_mem_zpowers htt hz with h1 | h1
+  rcases mem_zpowers_involution htt hz with h1 | h1
   ·
     obtain ⟨m, -, hm⟩ := hd'
     apply ht1

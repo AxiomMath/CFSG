@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma414Big
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma414Small
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -45,7 +48,7 @@ theorem stronglyClosed_of_omega_sylow
     have hyN : g⁻¹ * t * g ∈ N := hS.le hyS
     have hyT : g⁻¹ * t * g ∈ normalizer (T : Set G) := by
       rw [← hSC]
-      exact mem_normalizer_inf_of_mem (le_normalizer hyS)
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hyS)
         (normalizer_le_normalizer_coreActionKernel M hyN)
     have hTt : T ≤ centralizer ({t} : Set G) := fun x hx =>
       mem_centralizer_singleton_iff.mpr (htS x (hTS hx))
@@ -55,7 +58,7 @@ theorem stronglyClosed_of_omega_sylow
   have hA1' : A ≠ ⊥ := fun h1 => ht₁1 (by
     have h2 := ht₁A
     rwa [h1, mem_bot] at h2)
-  obtain ⟨t₀, ht₀A, ht₀2, ht₀S⟩ := exists_involution_inf_center hS.isPGroup hAS hSA hA1'
+  obtain ⟨t₀, ht₀A, ht₀2, ht₀S⟩ := exists_involution_center hS.isPGroup hAS hSA hA1'
   have ht₀1 : t₀ ≠ 1 := fun h1 => by rw [h1, orderOf_one] at ht₀2; omega
   intro a ha g hga
   by_cases ha1 : a = 1
@@ -70,11 +73,11 @@ theorem isSylowOf_top_of_stronglyClosed {A S N : Subgroup G} (hS : IsSylowOf 2 S
     (hAS : A ≤ S) (hNA : normalizer (A : Set G) ≤ N)
     (hcl : ∀ a ∈ A, ∀ g : G, g⁻¹ * a * g ∈ S → g⁻¹ * a * g ∈ A) : IsSylowOf 2 S ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hP, hSP⟩ := exists_isSylowOf_ge_of_le (le_top : S ≤ ⊤) hS.isPGroup
+  obtain ⟨P, hP, hSP⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (le_top : S ≤ ⊤) hS.isPGroup
   by_cases hSP' : S = P
   · rw [hSP']
     exact hP
-  obtain ⟨x, hxP, hxS, hxN⟩ := exists_mem_normalizer_of_lt hP.isPGroup (lt_of_le_of_ne hSP hSP')
+  obtain ⟨x, hxP, hxS, hxN⟩ := RankThree.PartTwo.Late.exists_mem_normalizer_not_mem_of_lt hP.isPGroup (lt_of_le_of_ne hSP hSP')
   have hxA : x ∈ normalizer (A : Set G) := by
     rw [mem_normalizer_iff]
     intro a
@@ -93,6 +96,6 @@ theorem isSylowOf_top_of_stronglyClosed {A S N : Subgroup G} (hS : IsSylowOf 2 S
   have hp : IsPGroup 2 ↥(S ⊔ zpowers x) :=
     hP.isPGroup.to_le (sup_le hSP (zpowers_le.mpr hxP))
   have h1 := hS.eq_of_le le_sup_left (sup_le hS.le (zpowers_le.mpr hxN')) hp
-  exact (hxS (by rw [← h1]; exact mem_sup_right (mem_zpowers x))).elim
+  exact (hxS (by rw [← h1]; exact Subgroup.mem_sup_right (mem_zpowers x))).elim
 
 end CFSG.ComponentClassification.FooteLit

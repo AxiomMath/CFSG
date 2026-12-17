@@ -14,14 +14,10 @@ open CFSG.Blueprint.Chevalley CFSG.LocalAnalysis.ComponentInitial
 
 @[expose] def cox : WeylGroup .G2 := rootReflection (vec 1 0) * rootReflection (vec 0 1)
 
-theorem isRoot_vec10 : IsRoot .G2 (vec 1 0) := isRoot_of_mem_rootList (by decide)
-
-theorem isRoot_vec01 : IsRoot .G2 (vec 0 1) := isRoot_of_mem_rootList (by decide)
-
 theorem cox_smul (v : Fin Tag.G2.rank → ℤ) :
     cox • v = refl (vec 1 0) (refl (vec 0 1) v) := by
-  rw [cox, mul_smul, QPlusModel.rootReflection_smul_eq_refl ℚ isRoot_vec01,
-    QPlusModel.rootReflection_smul_eq_refl ℚ isRoot_vec10]
+  rw [cox, mul_smul, QPlusModel.rootReflection_smul_eq_refl ℚ CFSG.Quasithin.G2U.isRoot_01,
+    QPlusModel.rootReflection_smul_eq_refl ℚ CFSG.Quasithin.G2U.isRoot_10]
 
 @[expose] def coxPre (v : Fin Tag.G2.rank → ℤ) : Fin Tag.G2.rank → ℤ :=
   refl (vec 0 1) (refl (vec 1 0) v)
@@ -56,8 +52,8 @@ theorem conj_cubeTuple3_cox {ζ : Lˣ} (hζ : orderOf ζ = 3) {n : ModGL .G2 L}
     funext k; fin_cases k <;> rfl
   have h0 := hchar _ (isRoot_of_mem_rootList coxPre_mem_rootList.1)
   have h1 := hchar _ (isRoot_of_mem_rootList coxPre_mem_rootList.2)
-  have c0 : rootChar a' (vec 1 0) = a' ⟨0, by decide⟩ := by rw [e0, rootChar_single']
-  have c1 : rootChar a' (vec 0 1) = a' ⟨1, by decide⟩ := by rw [e1, rootChar_single']
+  have c0 : rootChar a' (vec 1 0) = a' ⟨0, by decide⟩ := by rw [e0, ClassicalInvolution.G2D4Models.rootChar_single_g2]
+  have c1 : rootChar a' (vec 0 1) = a' ⟨1, by decide⟩ := by rw [e1, ClassicalInvolution.G2D4Models.rootChar_single_g2]
   rw [hw, cox_smul, cox_coxPre10, c0] at h0
   rw [hw, cox_smul, cox_coxPre01, c1] at h1
   have hfun : a' = cubeTuple ζ (coxAct i.val j.val).1 (coxAct i.val j.val).2 := by
@@ -107,8 +103,8 @@ theorem rootWeyl_pair_mem_monomial (c₀ c₁ : Lˣ) :
     ∃ h : rootWeylSL2 .G2 L (vec 1 0) c₀ * rootWeylSL2 .G2 L (vec 0 1) c₁ ∈
         monomialSubgroup .G2 L,
       weylQuotientHom .G2 L ⟨_, h⟩ = cox := by
-  obtain ⟨h₀, hw₀⟩ := (exceptional_Lang_root_rank_one_torus_transport .G2 L isRoot_vec10).2.2.1 c₀
-  obtain ⟨h₁, hw₁⟩ := (exceptional_Lang_root_rank_one_torus_transport .G2 L isRoot_vec01).2.2.1 c₁
+  obtain ⟨h₀, hw₀⟩ := (exceptional_Lang_root_rank_one_torus_transport .G2 L CFSG.Quasithin.G2U.isRoot_10).2.2.1 c₀
+  obtain ⟨h₁, hw₁⟩ := (exceptional_Lang_root_rank_one_torus_transport .G2 L CFSG.Quasithin.G2U.isRoot_01).2.2.1 c₁
   refine ⟨mul_mem h₀ h₁, ?_⟩
   have : (⟨_, mul_mem h₀ h₁⟩ : monomialSubgroup .G2 L) = ⟨_, h₀⟩ * ⟨_, h₁⟩ := rfl
   rw [this, map_mul, hw₀, hw₁]

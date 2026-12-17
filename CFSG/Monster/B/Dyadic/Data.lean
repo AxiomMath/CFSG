@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.Dyadic.Reduce
 public import Certificates.Certificate3103
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -31,7 +32,7 @@ theorem beq_one_testBit (a k : ℕ) : ((a >>> k) % 2 == 1) = a.testBit k := by
 theorem rowBit_bytesOfNat (x : ℕ) {j : ℕ} (hj : j < 4416) :
     rowBit (bytesOfNat x) j = x.testBit j := by
   unfold rowBit bytesOfNat
-  rw [getBytes_ofFn _ (by omega)]
+  rw [get!_mk_ofFn _ (by omega)]
   simp only
   rw [UInt8.toNat_ofNat', beq_one_testBit, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight,
     Nat.div_add_mod j 8]

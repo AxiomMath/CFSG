@@ -10,6 +10,8 @@ import CFSG.RankThree.PartTwo.Sec18.SylowTop
 import CFSG.RankThree.PartTwo.Sec18.Item183NMProofCb
 import CFSG.RankThree.PartTwo.Sec13.Item134HoldsTools
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,29 +37,6 @@ theorem oThreeWStar_le_autIn {A P : Subgroup G}
   exact SylowTop.le_of_isSylowOf (Subgroup.map_subtype_le _)
     (CFSG.pCore_isPGroup.map _) (Sec13.Holds134.isSylowOf_autIn_wStar hP)
 
-omit [Finite G] in
-theorem conj_mem_centralizer {B : Subgroup G} {w y : G}
-    (hw : w ∈ Subgroup.normalizer (B : Set G)) (hy : y ∈ Subgroup.centralizer (B : Set G)) :
-    w * y * w⁻¹ ∈ Subgroup.centralizer (B : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hy ⊢
-  intro b hb
-  have hb' : w⁻¹ * b * w ∈ B := (Subgroup.mem_normalizer_iff.mp hw _).mpr (by
-    rw [show w * (w⁻¹ * b * w) * w⁻¹ = b by group]
-    exact hb)
-  have h := hy _ hb'
-  calc b * (w * y * w⁻¹) = w * ((w⁻¹ * b * w) * y) * w⁻¹ := by group
-    _ = w * (y * (w⁻¹ * b * w)) * w⁻¹ := by rw [h]
-    _ = w * y * w⁻¹ * b := by group
-
-theorem zpowers_eq_of_mem {c z : G} (hc3 : orderOf c = 3) (hz : z ∈ Subgroup.zpowers c)
-    (hz1 : z ≠ 1) : Subgroup.zpowers z = Subgroup.zpowers c := by
-  have hz3 : z ^ 3 = 1 := by
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hc3, pow_orderOf_eq_one,
-      one_zpow]
-  refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hz) ?_
-  rw [Nat.card_zpowers, Nat.card_zpowers, hc3, orderOf_eq_prime hz3 hz1]
-
 section PlaneQ8
 
 variable {A B K P : Subgroup G} {c : G} (hQ8 : PlaneQ8 A B K c)
@@ -77,11 +56,11 @@ theorem exists_conj_eq_of_planeQ8
   have hBA : B ≤ A := hQ8.eq_sup ▸ le_sup_right
   have hconj : ∀ a (ha : a ∈ A), x * a * x⁻¹ = w * a * w⁻¹ := fun a ha => by
     have h := congrArg (fun σ : MulAut A => ((σ ⟨a, ha⟩ : A) : G)) hxw
-    simpa only [Sec13.normalizerMonoidHom_apply_val] using h
+    simpa only [normalizerMonoidHom_apply_val] using h
   refine ⟨x, ⟨hxP, Subgroup.mem_centralizer_iff.mpr fun b' hb' => ?_⟩, ?_⟩
   · have h1 : w * b' * w⁻¹ = b' := by
       have h := congrArg Subtype.val (hwT.1 ⟨b', hBA hb'⟩ hb')
-      rwa [Sec13.normalizerMonoidHom_apply_val] at h
+      rwa [normalizerMonoidHom_apply_val] at h
     have h2 := hconj b' (hBA hb')
     rw [h1] at h2
     exact (mul_inv_eq_iff_eq_mul.mp h2).symm
@@ -96,7 +75,7 @@ theorem not_le_normalizer_of_planeQ8 (B₀ : Subgroup G) (hB₀B : B₀ ≤ B) (
   set W := Subgroup.normalizer (A : Set G) with hW
   set C := W ⊓ Subgroup.centralizer (B : Set G) with hC
   have hconjC : ∀ w ∈ W, ∀ y ∈ C, w * y * w⁻¹ ∈ C := fun w hw y hy =>
-    ⟨W.mul_mem (W.mul_mem hw hy.1) (W.inv_mem hw), conj_mem_centralizer (hWB hw) hy.2⟩
+    ⟨W.mul_mem (W.mul_mem hw hy.1) (W.inv_mem hw), EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hWB hw) hy.2⟩
   have hWC : W ≤ Subgroup.normalizer (C : Set G) := fun w hw =>
     Subgroup.mem_normalizer_iff.mpr fun y => ⟨hconjC w hw y, fun h => by
       have h' := hconjC w⁻¹ (W.inv_mem hw) _ h
@@ -199,7 +178,7 @@ theorem pow_three_eq_one_of_sec18H (h1812 : Item181_2) (h184 : Item184_1)
     t ^ 3 = 1 := by
   by_contra hne
   have hc3 := orderOf_eq_three_of_sec18H h184 hH
-  obtain ⟨w, hw, hwc⟩ := IsConcreteLE.not_le_iff_exists.mp hWa
+  obtain ⟨w, hw, hwc⟩ := not_le_iff_exists_mem_notMem.mp hWa
   have hconjA : ∀ a ∈ A, w * a * w⁻¹ ∈ A := fun a ha => (Subgroup.mem_normalizer_iff.mp hw a).mp ha
   have h1 := zpowers_eq_of_mem hc3
     (pow_three_mem_zpowers_of_sec18H h1812 h184 h1842 hH htk htA ht3) hne

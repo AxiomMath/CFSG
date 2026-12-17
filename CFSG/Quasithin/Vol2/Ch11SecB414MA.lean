@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aL3A
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -136,30 +137,6 @@ theorem coe_mul2 (A B : SpecialLinearGroup (Fin 2) F) :
 
 theorem coe_one2 : ((1 : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = 1 := rfl
 
-theorem coe_inv_mul (A : SpecialLinearGroup (Fin 2) F) :
-    ((A⁻¹ : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) *
-      (A : Matrix (Fin 2) (Fin 2) F) = 1 := by
-  rw [← coe_mul2, inv_mul_cancel, coe_one2]
-
-theorem coe_mul_inv (A : SpecialLinearGroup (Fin 2) F) :
-    (A : Matrix (Fin 2) (Fin 2) F) *
-      ((A⁻¹ : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = 1 := by
-  rw [← coe_mul2, mul_inv_cancel, coe_one2]
-
-theorem inv_mulVec_mulVec (A : SpecialLinearGroup (Fin 2) F) (v : Fin 2 → F) :
-    ((A⁻¹ : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) *ᵥ
-      ((A : Matrix (Fin 2) (Fin 2) F) *ᵥ v) = v := by
-  rw [Matrix.mulVec_mulVec, coe_inv_mul, Matrix.one_mulVec]
-
-theorem mulVec_inv_mulVec (A : SpecialLinearGroup (Fin 2) F) (v : Fin 2 → F) :
-    (A : Matrix (Fin 2) (Fin 2) F) *ᵥ
-      (((A⁻¹ : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) *ᵥ v) = v := by
-  rw [Matrix.mulVec_mulVec, coe_mul_inv, Matrix.one_mulVec]
-
-theorem mulVec_ne_zero (A : SpecialLinearGroup (Fin 2) F) {v : Fin 2 → F} (hv : v ≠ 0) :
-    (A : Matrix (Fin 2) (Fin 2) F) *ᵥ v ≠ 0 := fun h => hv <| by
-  rw [← inv_mulVec_mulVec A v, h, Matrix.mulVec_zero]
-
 section Intertwine
 
 variable (ψ : SpecialLinearGroup (Fin 2) F ≃* SpecialLinearGroup (Fin 2) F) (w₀ : Fin 2 → F)
@@ -181,13 +158,13 @@ theorem tMap_zero : tMap ψ w₀ 0 = 0 := dite_eq_left rfl
 theorem tMap_eq (hw : StabHyp ψ w₀) (A : SpecialLinearGroup (Fin 2) F) :
     tMap ψ w₀ ((A : Matrix (Fin 2) (Fin 2) F) *ᵥ e0) =
       ((ψ A : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) *ᵥ w₀ := by
-  have hv : (A : Matrix (Fin 2) (Fin 2) F) *ᵥ e0 ≠ 0 := mulVec_ne_zero A e0_ne_zero
+  have hv : (A : Matrix (Fin 2) (Fin 2) F) *ᵥ e0 ≠ 0 := sl_mulVec_ne_zero A e0_ne_zero
   rw [tMap, dite_eq_right hv]
   set B := (exists_SL2_e0 hv).choose with hB
   have hBe : (B : Matrix (Fin 2) (Fin 2) F) *ᵥ e0 = (A : Matrix (Fin 2) (Fin 2) F) *ᵥ e0 :=
     (exists_SL2_e0 hv).choose_spec
   have h1 : ((B⁻¹ * A : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) *ᵥ e0 = e0 := by
-    rw [coe_mul2, ← Matrix.mulVec_mulVec, ← hBe, inv_mulVec_mulVec]
+    rw [coe_mul2, ← Matrix.mulVec_mulVec, ← hBe, sl2_inv_mulVec_mulVec]
   have h2 := (hw _).mp h1
   rw [map_mul, map_inv, coe_mul2, ← Matrix.mulVec_mulVec] at h2
   calc ((ψ B : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) *ᵥ w₀
@@ -196,7 +173,7 @@ theorem tMap_eq (hw : StabHyp ψ w₀) (A : SpecialLinearGroup (Fin 2) F) :
             (((ψ A : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) *ᵥ w₀)) := by
         rw [h2]
     _ = ((ψ A : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) *ᵥ w₀ :=
-        mulVec_inv_mulVec _ _
+        orthPlus_sl_mulVec_inv_mulVec _ _
 
 theorem tMap_mulVec (hw : StabHyp ψ w₀) (A : SpecialLinearGroup (Fin 2) F) (v : Fin 2 → F) :
     tMap ψ w₀ ((A : Matrix (Fin 2) (Fin 2) F) *ᵥ v) =
@@ -212,7 +189,7 @@ theorem tMap_ne_zero (hw : StabHyp ψ w₀) (hw0 : w₀ ≠ 0) {v : Fin 2 → F}
     tMap ψ w₀ v ≠ 0 := by
   obtain ⟨B, rfl⟩ := exists_SL2_e0 hv
   rw [tMap_eq hw]
-  exact mulVec_ne_zero _ hw0
+  exact sl_mulVec_ne_zero _ hw0
 
 theorem tMap_injective (hw : StabHyp ψ w₀) (hw0 : w₀ ≠ 0) : Function.Injective (tMap ψ w₀) := by
   intro v v' h
@@ -229,13 +206,13 @@ theorem tMap_injective (hw : StabHyp ψ w₀) (hw0 : w₀ ≠ 0) : Function.Inje
   have h1 : ((ψ (A⁻¹ * A') : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) *ᵥ w₀ =
       w₀ := by
     rw [map_mul, map_inv, coe_mul2, ← Matrix.mulVec_mulVec, ← h,
-      inv_mulVec_mulVec]
+      sl2_inv_mulVec_mulVec]
   have h2 := (hw _).mpr h1
   rw [coe_mul2, ← Matrix.mulVec_mulVec] at h2
   calc (A : Matrix (Fin 2) (Fin 2) F) *ᵥ e0
       = (A : Matrix (Fin 2) (Fin 2) F) *ᵥ (((A⁻¹ : SpecialLinearGroup (Fin 2) F) :
           Matrix (Fin 2) (Fin 2) F) *ᵥ ((A' : Matrix (Fin 2) (Fin 2) F) *ᵥ e0)) := by rw [h2]
-    _ = (A' : Matrix (Fin 2) (Fin 2) F) *ᵥ e0 := mulVec_inv_mulVec _ _
+    _ = (A' : Matrix (Fin 2) (Fin 2) F) *ᵥ e0 := orthPlus_sl_mulVec_inv_mulVec _ _
 
 theorem det2_tMap_eq (hw : StabHyp ψ w₀) {v w v' w' : Fin 2 → F} (hd : det2 v w ≠ 0)
     (he : det2 v' w' = det2 v w) :
@@ -340,7 +317,7 @@ end Intertwine
     show ((A⁻¹ : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) *ᵥ e0 = e0
     have hA' : (A : Matrix (Fin 2) (Fin 2) F) *ᵥ e0 = e0 := hA
     conv_lhs => rw [← hA']
-    exact inv_mulVec_mulVec A e0
+    exact sl2_inv_mulVec_mulVec A e0
 
 theorem mem_stab0_iff {A : SpecialLinearGroup (Fin 2) F} :
     A ∈ stab0 F ↔ (A : Matrix (Fin 2) (Fin 2) F) 0 0 = 1 ∧
@@ -380,7 +357,7 @@ theorem exists_stabHyp [Finite F] (hF : Nat.card F = 4)
     ∃ w₀ : Fin 2 → F, w₀ ≠ 0 ∧ StabHyp ψ w₀ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h60 : Nat.card (SpecialLinearGroup (Fin 2) F) = 60 :=
-    CFSG.Quasithin.Vol2.Ch11.SecS.C11P9A.card_SL2_four hF
+    card_sl2_four hF
   have hc1 : Nat.card (stab0 F) = 4 := by rw [card_stab0, hF]
   have hc2 : Nat.card ((stab0 F).map ψ.toMonoidHom) = 4 := by
     rw [Subgroup.card_map_of_injective ψ.injective, hc1]
@@ -399,7 +376,7 @@ theorem exists_stabHyp [Finite F] (hF : Nat.card F = 4)
   rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def] at h
   change (stab0 F).map (MulDistribMulAction.toMonoidEnd (MulAut (SpecialLinearGroup (Fin 2) F))
     (SpecialLinearGroup (Fin 2) F) (MulAut.conj g)) = (stab0 F).map ψ.toMonoidHom at h
-  refine ⟨(g : Matrix (Fin 2) (Fin 2) F) *ᵥ e0, mulVec_ne_zero g e0_ne_zero, fun A => ?_⟩
+  refine ⟨(g : Matrix (Fin 2) (Fin 2) F) *ᵥ e0, sl_mulVec_ne_zero g e0_ne_zero, fun A => ?_⟩
   have hmem : ψ A ∈ (stab0 F).map ψ.toMonoidHom ↔ A ∈ stab0 F :=
     ⟨fun ⟨B, hB, hBA⟩ => ψ.injective hBA ▸ hB, fun hA => ⟨A, hA, rfl⟩⟩
   rw [← h] at hmem
@@ -424,10 +401,10 @@ theorem exists_stabHyp [Finite F] (hF : Nat.card F = 4)
         = (g : Matrix (Fin 2) (Fin 2) F) *ᵥ (((g⁻¹ : SpecialLinearGroup (Fin 2) F) :
             Matrix (Fin 2) (Fin 2) F) *ᵥ (((ψ A : SpecialLinearGroup (Fin 2) F) :
               Matrix (Fin 2) (Fin 2) F) *ᵥ ((g : Matrix (Fin 2) (Fin 2) F) *ᵥ e0))) :=
-          (mulVec_inv_mulVec g _).symm
+          (orthPlus_sl_mulVec_inv_mulVec g _).symm
       _ = (g : Matrix (Fin 2) (Fin 2) F) *ᵥ e0 := by rw [h1]
   · intro h1
-    rw [h1, inv_mulVec_mulVec]
+    rw [h1, sl2_inv_mulVec_mulVec]
 
 theorem exists_addEquiv_intertwine [Finite F] [CharP F 2] (hF : Nat.card F = 4)
     (ψ : SpecialLinearGroup (Fin 2) F ≃* SpecialLinearGroup (Fin 2) F) :

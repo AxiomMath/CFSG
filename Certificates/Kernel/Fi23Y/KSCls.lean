@@ -4,6 +4,8 @@ public import Certificates.Kernel.Fi23Y.KSSyl
 public import Certificates.Kernel.Fi23S.Fact1014
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicFi23Tests
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -38,10 +40,6 @@ private theorem conj_odd {M : Type*} [Group M] {s r : M} (hs : s ^ 2 = 1) (hr : 
   refine ⟨(s * r) ^ (k + 1), ?_⟩
   rw [mul_assoc, ← inv_pow, h2, ← mul_assoc, ← pow_add,
     show k + 1 + (k + 1) = 2 * k + 1 + 1 by ring, pow_succ, h, one_mul, mul_assoc, hr2, mul_one]
-
-private theorem sq_comm {M : Type*} [Group M] {a b : M} (ha : a * a = 1) (hb : b * b = 1)
-    (h : a * b = b * a) : a * b * (a * b) = 1 := by
-  rw [← mul_assoc, mul_assoc a b a, ← h, ← mul_assoc, ha, one_mul, hb]
 
 private theorem wX_eq : wp wX = dP * cT 1 := by
   have e : lp 129 = cT 1 := lp_big (c := 129) (by norm_num)
@@ -91,12 +89,12 @@ private theorem X_c39 :
 private theorem wX_sq :
     wp wX * wp wX = 1 := by
   rw [wX_eq]
-  exact sq_comm dP_sq (cT_sq 1) d_d1
+  exact CFSG.mul_mul_self_eq_one dP_sq (cT_sq 1) d_d1
 
 private theorem wXC_sq :
     wp wXC * wp wXC = 1 := by
   rw [wXC_eq]
-  exact sq_comm wX_sq (cT_sq 39) X_c39
+  exact CFSG.mul_mul_self_eq_one wX_sq (cT_sq 39) X_c39
 
 private noncomputable def xR (r : ℕ) : Pt := if r < 17 then wp wXC else if r < 27 then wp wX else dP
 
@@ -241,7 +239,7 @@ private theorem clsY_eq (cd : ℕ → ℕ) (l : ℕ) : CFSG.KC.Fi23Y.clsY cd l =
     change (cd l - 2) >>> 2 = _
     rw [Nat.shiftRight_eq_div_pow]
   unfold CFSG.KC.Fi23Y.clsY
-  rw [strictN_eq, e, nIf_eq, nIf_eq]
+  rw [CFSG.KS.QMdlK.strictN_q, e, CFSG.KC.SlpM.chk_nIf, CFSG.KC.SlpM.chk_nIf]
   by_cases h1 : (cd l - 2) / 4 < 17
   · rw [ite_eq_left (Nat.blt_eq.mpr h1), ite_eq_left h1]
   · by_cases h2 : (cd l - 2) / 4 < 27

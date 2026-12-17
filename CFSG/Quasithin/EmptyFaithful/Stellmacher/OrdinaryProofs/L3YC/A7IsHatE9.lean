@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.L3YC.A7Row6Centre
 public import CFSG.Quasithin.Background.A3StructureDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -15,7 +16,7 @@ theorem isHat_seven_E9_meets_centre {X : Type} [Group X] [Finite X]
   have : Group.IsPerfect X := hperf
   have hidx : (Subgroup.center X).index = 2520 := by
     have h := Nat.card_congr f.toEquiv
-    rw [card_alternatingGroup_seven] at h
+    rw [card_alt7] at h
     exact h
   have hG : Nat.card X = 27 * 280 := by
     have h := Subgroup.card_mul_index (Subgroup.center X)

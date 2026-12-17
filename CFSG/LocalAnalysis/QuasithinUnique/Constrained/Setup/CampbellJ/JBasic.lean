@@ -51,7 +51,7 @@ theorem JS_map_eq (h : IsSeed S ρ (Ecore G) ψ) :
   obtain ⟨A, hA, hAQ⟩ := h.exists_max_outside
   refine le_antisymm (Subgroup.map_mono (thompsonJ_le_self' _)) ?_
   rw [← (h.max_outside hA hAQ).1]
-  exact Subgroup.map_mono (maxElem_le_thompsonJ hA)
+  exact Subgroup.map_mono (Quasithin.B6.le_thompsonJ hA)
 
 theorem aimgJ_Fcore_normal (α : MulAut ↥(CFSG.Quasithin.thompsonJ (S : Subgroup G))) {s x : G}
     (hs : s ∈ CFSG.Quasithin.thompsonJ (S : Subgroup G))
@@ -83,9 +83,9 @@ theorem mem_Fcore_of_JS_central_involution (h : IsSeed S ρ (Ecore G) ψ) {s : G
     intro A hA
     have hAS : CFSG.Quasithin.IsMaxElemAbelian (S : Subgroup G) A := h.max_core_facts.1 A hA
     exact maxElem_mem_of_centralizer hAS (thompsonJ_le_self' _ hs)
-      (Subgroup.mem_centralizer_iff.mpr fun a ha => (hc a (maxElem_le_thompsonJ hAS ha)).symm) hs2
+      (Subgroup.mem_centralizer_iff.mpr fun a ha => (hc a (Quasithin.B6.le_thompsonJ hAS ha)).symm) hs2
   refine mem_Fcore_iff.mpr ⟨?_, key⟩
-  obtain ⟨A₀, hA₀⟩ := exists_maxElem (CFSG.pCore 2 G)
+  obtain ⟨A₀, hA₀⟩ := Quasithin.exists_isMaxElemAbelian (CFSG.pCore 2 G)
   exact hA₀.1 (key A₀ hA₀)
 
 end CFSG.QuasithinUnique.Setup.CampbellJ

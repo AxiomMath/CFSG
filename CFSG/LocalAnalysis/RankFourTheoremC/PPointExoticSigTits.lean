@@ -7,6 +7,7 @@ import CFSG.RankThree.PartOne.CTP.SeitzExcModels
 import CFSG.Sporadic.Schreier.TitsAutD
 import CFSG.Sporadic.Schreier.TitsOuter
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointExoticDefs
+import Certificates.Kernel.MaxD2.TitsA.Glue
 
 public section
 
@@ -30,7 +31,7 @@ theorem exists_sylow_weakTI_tits {K : Type} [Group K] [Finite K] (eS : K ≃* ti
         rfl
       have h2 : titsAData.gT.size = 6 := rfl
       rw [h1, h2])
-    (by rw [← titsA_eq_closure_list]; exact card_titsA) tits_five_local_check_a
+    (by rw [← titsA_eq_closure_list]; exact card_titsA) CertificateChecks.KernelMaxD2.TitsA.titsA_check
     Certificates.certificate41722
   rw [← titsA_eq_closure_list] at hRG hTI
   refine exists_sylow_weakTI_of_equiv hp Φ hRG ?_ hTI

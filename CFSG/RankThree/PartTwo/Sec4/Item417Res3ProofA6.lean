@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res3ProofTools
+import CFSG.Mathlib.GroupTheory.Perm.Sign.PermSixPowSix
 
 public section
 
@@ -9,11 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec4
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
 
 namespace Res417Three
-
-set_option maxRecDepth 10000 in
-theorem perm_six_pow_six : ∀ g : Equiv.Perm (Fin 6), Equiv.Perm.sign g = 1 → g ^ 6 = 1 →
-    g ^ 2 = 1 ∨ g ^ 3 = 1 := by
-  decide
 
 theorem noSix_alternatingGroup_six : NoSix (alternatingGroup (Fin 6)) := by
   intro y t hy ht hyt

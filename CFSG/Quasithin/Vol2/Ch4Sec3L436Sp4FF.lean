@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
 public import CFSG.Quasithin.Background.InternalSecAutOn
 public import CFSG.Quasithin.Background.InternalSecB56
 public import CFSG.Quasithin.Background.InternalSecB56M
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -17,12 +19,6 @@ open CFSG.Assembly.LowTwoRank CFSG.Blueprint L436
 open scoped commutatorElement
 
 namespace L436
-
-theorem nontrivial_statedSL_two {F : Type} [Field F] : Nontrivial ↥(StatedSL 2 F) := by
-  refine ⟨⟨uT F 1, 1, fun h => ?_⟩⟩
-  have := congrArg
-    (fun g : ↥(StatedSL 2 F) => ((g : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) 0 1) h
-  simp [uT] at this
 
 theorem nontrivial_statedSL_three {F : Type} [Field F] [Finite F] (h2 : 2 ≤ Nat.card F) :
     Nontrivial ↥(StatedSL 3 F) := by
@@ -41,7 +37,7 @@ theorem nontrivial_statedSL_three {F : Type} [Field F] [Finite F] (h2 : 2 ≤ Na
 
 theorem nontrivial_of_b56FactorList {X : Type} [Group X] (h : B56FactorList X) : Nontrivial X := by
   rcases h with ⟨n, K, _, _, hn, -, ⟨e⟩⟩ | he | ⟨m, K, _, _, hm, -, hcard, ⟨e⟩⟩
-  · have := nontrivial_statedSL_two (F := K)
+  · have := B69.nontrivial_statedSL_two (K := K)
     exact e.toEquiv.nontrivial
   · obtain ⟨e⟩ := he
     exact e.toEquiv.nontrivial
@@ -134,12 +130,12 @@ theorem commutator_eq_or_eq_bot_of_quasisimple {K A : Subgroup Ω} (hK : CFSG.Is
   have hN : ((⁅K, A⁆ : Subgroup Ω).subgroupOf K).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr
       (Subgroup.normalizer_commutator_ge_left K A)
-  have hKo := B1Red.isQuasisimple_to_open hK
+  have hKo := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hK
   have hKK : ⁅K, K⁆ = K := by
     have h2 := Subgroup.map_commutator (⊤ : Subgroup ↥K) ⊤ K.subtype
     rw [← commutator_def, hKo.1, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h2
     exact h2.symm
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hKo
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hKo
       ((⁅K, A⁆ : Subgroup Ω).subgroupOf K) with h | h
   · right
     have hc : ⁅⁅K, A⁆, K⁆ = ⊥ := by
@@ -231,7 +227,7 @@ theorem mem_centralizer_of_conjAct_eq_one {U : Subgroup G} (g : Subgroup.normali
   rw [Subgroup.mem_centralizer_iff]
   intro u hu
   have h := congrArg (fun φ : MulAut ↥U => ((φ ⟨u, hu⟩ : ↥U) : G)) hg
-  simp only [InternalSec.coe_conjAct_apply, MulAut.one_apply] at h
+  simp only [G2Ru.conjAct_apply_coe, MulAut.one_apply] at h
   calc u * g = (g * u * (g : G)⁻¹) * g := by rw [h]
     _ = g * u := by group
 
@@ -279,7 +275,7 @@ theorem pCoreOf_GZ_le_centralizer_U :
   intro x hx
   rw [Subgroup.mem_centralizer_iff]
   intro u hu
-  have hu' := A4.omegaOneCenterOf_le_centerOf _ (s.star.2 hu)
+  have hu' := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ (s.star.2 hu)
   exact (Subgroup.mem_centralizer_iff.mp hu'.2 x hx).symm
 
 theorem Q₁_le_centralizer_U :
@@ -404,7 +400,7 @@ theorem K₂_inf_centralizer_U_le :
       (le_normalizer_conjClosure _ _)
   set N := (Subgroup.centralizer (U : Set G)).subgroupOf K₂ with hN
   have hNn : N.Normal :=
-    Subgroup.normal_subgroupOf_of_le_normalizer (InternalSec.le_normalizer_centralizer hK₂U)
+    Subgroup.normal_subgroupOf_of_le_normalizer (CFSG.le_normalizer_centralizer_of_le hK₂U)
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥K₂) with hπ
   have hMn : (N.map π).Normal := Subgroup.Normal.map hNn π (QuotientGroup.mk'_surjective _)
   have hQ₁C : Q₁ ≤ Subgroup.centralizer (U : Set G) := s.Q₁_le_centralizer_U

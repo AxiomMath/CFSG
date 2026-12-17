@@ -37,7 +37,7 @@ include hC hm hq in
 theorem primeFormFieldFactor_conj (x : primeFormP h (C : Matrix (Fin m) (Fin m) K')) :
     primeFormFieldFactor h hC hm hq (MulAut.conj x) = 1 := by
   rw [← MonoidHom.mem_ker, ker_primeFormFieldFactor h hC hm hq]
-  exact UnitaryPilot.inner_le_primeFormD h _ ⟨x, rfl⟩
+  exact Quasithin.U31521.inner_le_primeFormD_aux h _ ⟨x, rfl⟩
 
 end Model
 
@@ -52,14 +52,14 @@ theorem exists_primeFormFieldHom_eq_of_lieModel_PSU {S : Type} [Group S] {m f : 
       ((C₀ : Matrix (Fin m) (Fin m) K') = 1 ∨
         ∃ r, m = 2 * r ∧ (C₀ : Matrix (Fin m) (Fin m) K') = blockSwapJ m r) ∧
       (∀ x, φ x = h.bar x) ∧ MulAut.congr ε θ = primeFormFieldHom h hC₀ φ := by
-  have hadm : StatedLieAdmissible .PSU m 2 f := F4Pilot.statedLieAdmissible_of_lieModel hS
+  have hadm : StatedLieAdmissible .PSU m 2 f := LieModel.admissible hS
   have hm : 3 ≤ m := hadm.2.2.1
   have hq : ¬(m = 3 ∧ 2 ^ f = 2) := fun h3 => hadm.2.2.2 (by rw [h3.1, h3.2])
   obtain ⟨K', _, h, ⟨ψ⟩⟩ := CatLeafProof.nonempty_mulEquiv_primeFormP_of_lieModel hadm hS
   have hC : IsPrimeFormGram (1 : GL (Fin m) K') := isPrimeFormGram_one
   set β := MulAut.congr ψ θ with hβdef
   have hβo : β ∉ inner (primeFormP h ((1 : GL (Fin m) K') : Matrix (Fin m) (Fin m) K')) := by
-    rw [FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hout
   have hβ1 : β ≠ 1 := fun h1 => hβo (h1 ▸ one_mem _)
   have hβ : orderOf β = 2 :=

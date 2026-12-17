@@ -20,7 +20,7 @@ theorem burnsideF437U_ZP_eq {z z' : hypSU h 2 1} (hz : z ∈ ZPsub h) (hz' : z' 
     (hz1 : z ≠ 1) (hz1' : z' ≠ 1) : z = z' := by
   have key : ∀ w ∈ ZPsub h, w ≠ 1 → mat w ιe₁ ιf₁ = 1 := by
     intro w hw hw1
-    have hb := bar_eq_of_mem_ZPsub hw
+    have hb := LocalAnalysis.EvenBN.U5.bar_mat_ZPsub hw
     rw [h.bar_apply, pow_one, sq] at hb
     have h0 : mat w ιe₁ ιf₁ ≠ 0 := by
       intro h0
@@ -38,7 +38,7 @@ theorem burnsideF437U_ZP_centralizer_le {z : hypSU h 2 1} (hz : z ∈ ZPsub h) (
     apply hz1
     refine eq_of_mem_ZPsub hz (one_mem _) ?_
     rw [h0, mat_one, one_apply_ne (by decide)]
-  have hm := mat_ZPsub hz
+  have hm := LocalAnalysis.EvenBN.U5.mat_eq_of_mem_ZPsub hz
   rw [mem_u5PtStab_iff]
   intro a ha
   have e := congrFun (congrFun (congrArg mat hg) a) ιf₁
@@ -71,26 +71,8 @@ theorem burnsideF437U_twoPart_two_mul {X Y : Subgroup E} [Finite E]
     CFSG.QuasithinUnique.twoPart X = 2 * CFSG.QuasithinUnique.twoPart Y := by
   have hY : Nat.card Y ≠ 0 := Nat.card_pos.ne'
   unfold CFSG.QuasithinUnique.twoPart
-  rw [h, Nat.factorization_mul two_ne_zero hY, Finsupp.add_apply, Nat.Prime.factorization_self
+  rw [h, Nat.factorization_mul two_ne_zero hY, add_apply, Nat.Prime.factorization_self
     Nat.prime_two, pow_add, pow_one]
-
-theorem burnsideF437U_ctr_map {X : Type} [Group X] (φ : X →* E) (hφ : Function.Injective φ)
-    (A : Subgroup X) : ctr (A.map φ) = (ctr A).map φ := by
-  ext e
-  constructor
-  · rintro ⟨⟨a, ha, rfl⟩, hc⟩
-    refine ⟨a, ⟨ha, Subgroup.mem_centralizer_iff.mpr fun b hb => ?_⟩, rfl⟩
-    have := (Subgroup.mem_centralizer_iff.mp hc) (φ b) ⟨b, hb, rfl⟩
-    rw [← map_mul, ← map_mul] at this
-    exact hφ this
-  · rintro ⟨a, ⟨ha, hc⟩, rfl⟩
-    refine ⟨⟨a, ha, rfl⟩, Subgroup.mem_centralizer_iff.mpr ?_⟩
-    rintro _ ⟨b, hb, rfl⟩
-    rw [← map_mul, ← map_mul, (Subgroup.mem_centralizer_iff.mp hc) b hb]
-
-theorem burnsideF437U_conj_mem_ctr {X : Subgroup E} {n w : E}
-    (hn : n ∈ Subgroup.normalizer (X : Set E)) (hw : w ∈ ctr X) : n * w * n⁻¹ ∈ ctr X :=
-  burnsideF437_conj_mem_ctr hn hw
 
 end Gen
 
@@ -121,7 +103,7 @@ theorem burnsideF437U_u5DataInput : burnsideF437_U5DataInput := by
   have hS : S = (hypUnitriangular h 2 1).map φ := by
     rw [hSdef, hB, CFSG.Quasithin.H13.U4Par.pCoreOf_map_of_inj hφ, hpc]
   have hZ : ctr (oPPrime 2 (Gp ⊓ M₁)) = (ZPsub h).map φ := by
-    rw [← burnsideF429a_c7_U5 hyp, ← hSdef, hS, burnsideF437U_ctr_map φ hφ, ← centerIn_U]
+    rw [← burnsideF429a_c7_U5 hyp, ← hSdef, hS, burnsideF4m_ctr_map φ hφ, ← centerIn_U]
     rfl
   have hMN : M₁ ⊓ M₂ ≤ Subgroup.normalizer (S : Set E) := by
     intro m hm
@@ -185,10 +167,10 @@ theorem burnsideF437U_u5DataInput : burnsideF437_U5DataInput := by
     · rw [hz1, map_one, one_mul, mul_one]
     ·
       have hctrS : φ z ∈ ctr S := by
-        rw [hS, burnsideF437U_ctr_map φ hφ, ← centerIn_U] at *
+        rw [hS, burnsideF4m_ctr_map φ hφ, ← centerIn_U] at *
         exact ⟨z, hz, rfl⟩
-      have hconj := burnsideF437U_conj_mem_ctr (hMN (hTb.1 ht)) hctrS
-      rw [hS, burnsideF437U_ctr_map φ hφ] at hconj
+      have hconj := burnsideF437_conj_mem_ctr (hMN (hTb.1 ht)) hctrS
+      rw [hS, burnsideF4m_ctr_map φ hφ] at hconj
       obtain ⟨z', hz', hz'e⟩ := hconj
       have hz'Z : z' ∈ ZPsub h := by rw [← centerIn_U]; exact hz'
       have hz'1 : z' ≠ 1 := by

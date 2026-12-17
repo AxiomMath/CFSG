@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KGD.ThreeA1Twisted
 public import CFSG.RankThree.PartOne.TCX.A1Layer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -17,11 +18,6 @@ open CFSG.RankThree.PartOne.TCX
 open scoped Pointwise MatrixGroups commutatorElement
 
 section Center
-
-theorem center_sl2_eq_one {K : Type} [Field K] [CharP K 2] {Z : SL(2, K)}
-    (hZ : Z ∈ Subgroup.center SL(2, K)) : Z = 1 :=
-  eq_one_of_commute_transvections Z (Subgroup.mem_center_iff.1 hZ (uSL 1)).symm
-    (Subgroup.mem_center_iff.1 hZ (vSL 1)).symm
 
 end Center
 
@@ -56,9 +52,9 @@ theorem a3_join
     rwa [hΘ] at h
   obtain ⟨z₁, hz₁, z₂, hz₂, z₃, hz₃, e1, e2, e3⟩ :=
     threeA1Tw_exists_central_of_mu_eq μ hker e
-  rw [center_sl2_eq_one hz₁, one_mul] at e1
-  rw [center_sl2_eq_one hz₂, one_mul] at e2
-  rw [center_sl2_eq_one hz₃, one_mul] at e3
+  rw [eq_one_of_mem_center_sl2 hz₁, one_mul] at e1
+  rw [eq_one_of_mem_center_sl2 hz₂, one_mul] at e2
+  rw [eq_one_of_mem_center_sl2 hz₃, one_mul] at e3
   have hA : A ∈ S₃ := by
     refine (hS₃ A).2 ?_
     rw [e2, e3, e1]

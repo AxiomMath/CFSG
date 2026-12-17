@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.Co1Three.QModel
 public import CFSG.Certificates.Kernel.Co1Three.ActSound
 public import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Init.Core
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -38,11 +40,11 @@ theorem actK_lt {p n : Nat} (hp : 0 < p) :
       | succ e =>
         change strictN (Nat.rec (motive := fun _ => Nat) acc
           (fun _ b => strictN b fun b => addVK p n b r) e) (fun b => addVK p n b r) < p ^ n
-        rw [strictN_eq]
+        rw [KS.QMdlK.strictN_q]
         exact addVK_lt hp n _ _
     change strictN (v % p) (fun e => strictN (Nat.rec (motive := fun _ => Nat) acc
       (fun _ b => strictN b fun b => addVK p n b r) e) fun acc' => actK p n rows (v / p) acc') < p ^ n
-    rw [strictN_eq, strictN_eq]
+    rw [KS.QMdlK.strictN_q, KS.QMdlK.strictN_q]
     exact actK_lt hp rows _ _ (iter _)
 
 theorem addVK_addK (p m : Nat) : ∀ k x y : Nat,
@@ -123,12 +125,12 @@ theorem actK_cons (p n r : Nat) (rows : List Nat) (v acc : Nat) :
       (Nat.rec (motive := fun _ => Nat) acc (fun _ a => strictN a fun a => addVK p n a r) (v % p)) := by
   change strictN (v % p) (fun e => strictN (Nat.rec (motive := fun _ => Nat) acc
     (fun _ a => strictN a fun a => addVK p n a r) e) fun acc' => actK p n rows (v / p) acc') = _
-  rw [strictN_eq, strictN_eq]
+  rw [KS.QMdlK.strictN_q, KS.QMdlK.strictN_q]
 
 theorem iterK_succ (p n r acc e : Nat) :
     Nat.rec (motive := fun _ => Nat) acc (fun _ a => strictN a fun a => addVK p n a r) (e + 1) =
       addVK p n (Nat.rec (motive := fun _ => Nat) acc
-        (fun _ a => strictN a fun a => addVK p n a r) e) r := strictN_eq _ _
+        (fun _ a => strictN a fun a => addVK p n a r) e) r := KS.QMdlK.strictN_q _ _
 
 theorem actK_addVK {p n : Nat} (hp : 0 < p) : ∀ (rows : List Nat) (v b c : Nat),
     actK p n rows v (addVK p n b c) = addVK p n (actK p n rows v b) c
@@ -200,18 +202,18 @@ theorem atQK_eq {N ADT : Nat} {A : List (List Nat)} {AT : List Nat} (hadt : adtQ
     (hl : l < N) (hv : v < 729) : atF AT l v = actK 3 6 (getLL A l) v 0 := by
   have h3 : (3 : Nat) ^ 6 = 729 := by norm_num
   unfold atQK at h
-  rw [brec_eq_true] at h
+  rw [bIf_iff] at h
   rcases h with ⟨-, h⟩ | ⟨-, h⟩
   swap
   · exact absurd h (by decide)
   have hrow := CFSG.KS.allN_spec h l hl
   beta_reduce at hrow
-  rw [strictB_eq] at hrow
+  rw [KS.PackFld.strictB_eqP] at hrow
   induction v using Nat.strong_induction_on with
   | _ v ih =>
     have hv' := CFSG.KS.allN_spec hrow v hv
     beta_reduce at hv'
-    rw [brec_eq_true] at hv'
+    rw [bIf_iff] at hv'
     rcases Nat.eq_zero_or_pos v with h0 | hpos
     · subst h0
       rw [actK_zero]
@@ -220,7 +222,7 @@ theorem atQK_eq {N ADT : Nat} {A : List (List Nat)} {AT : List Nat} (hadt : adtQ
       · exact absurd hc (by decide)
     rcases hv' with ⟨hc, -⟩ | ⟨-, hb⟩
     · exact absurd (Nat.eq_of_beq_eq_true hc) (Nat.pos_iff_ne_zero.1 hpos)
-    rw [strictB_eq] at hb
+    rw [KS.PackFld.strictB_eqP] at hb
     have key : atF AT l v = addTK ADT (atF AT l (v - 3 ^ lowJK 6 v))
         (getL 0 (getLL A l) (lowJK 6 v)) := Nat.eq_of_beq_eq_true hb
     obtain ⟨m, d, hd, hm⟩ := lowJK_spec 6 v (by rw [h3]; exact hv) hpos
@@ -228,7 +230,7 @@ theorem atQK_eq {N ADT : Nat} {A : List (List Nat)} {AT : List Nat} (hadt : adtQ
     have hj : 0 < 3 ^ j := Nat.pow_pos (by norm_num)
     have hlt : v - 3 ^ j < v := Nat.sub_lt hpos hj
     have hr : getL 0 (getLL A l) j < 729 := by
-      rw [getL_eq]
+      rw [Sporadic.Co1.Module.Odd.getL73]
       rcases Nat.lt_or_ge j (getLL A l).length with hj' | hj'
       · rw [List.getD_eq_getElem _ _ hj']
         exact hA l hl _ (List.getElem_mem hj')
@@ -255,7 +257,7 @@ theorem mulQK_eq {N ADT : Nat} {TT : List (List Nat)} {A : List (List Nat)} {AT 
         addTK ADT (addTK ADT (getL 0 (getLL TT (x / 729)) (y / 729) % 729) (y % 729))
           (atF AT (y / 729) (x % 729)) := by
     unfold mulQK
-    simp only [strictN_eq]
+    simp only [KS.QMdlK.strictN_q]
     rfl
   have h1 : (3 : Nat) ^ 6 = 729 := by norm_num
   have hw := Nat.mod_lt y (show 0 < 729 by norm_num)
@@ -274,7 +276,7 @@ theorem recK_mul {TS : Nat → Nat} {S : List Nat} {lo k c : Nat} (h : recK TS S
     TS k = mulWK (TS (refK S S.length lo (Nat.land (Nat.shiftRight c 1) 1048575)))
       (TS (refK S S.length lo (Nat.shiftRight c 21))) := by
   unfold recK at h
-  simp only [strictB_eq, lenL_eq, brec_eq_true, Bool.false_eq_true, and_false, or_false] at h
+  simp only [KS.PackFld.strictB_eqP, Co1Sub.lenL_eq_length, bIf_iff, Bool.false_eq_true, and_false, or_false] at h
   obtain ⟨-, -, h3⟩ := h
   rcases h3 with ⟨h4, -⟩ | ⟨-, -, h5⟩
   · rw [h0] at h4
@@ -287,7 +289,7 @@ theorem relQK_spec {P N tb qb : Nat} {Q : List (List Nat)} {RL : List Nat}
       8 * (getL 0 RL i % P) + 1, 2 * (tb + getL 0 RL i / P)] := by
   unfold relQK at h
   have h' := CFSG.KS.Raw.Orb.allN_iff.1 h i hi
-  simp only [strictB_eq, brec_eq_true, Bool.false_eq_true, and_false, or_false] at h'
+  simp only [KS.PackFld.strictB_eqP, bIf_iff, Bool.false_eq_true, and_false, or_false] at h'
   obtain ⟨h1, h2⟩ := h'
   rw [Nat.blt_eq] at h1
   exact ⟨h1, eqLK_sound _ _ h2⟩
@@ -315,12 +317,12 @@ theorem tabQK_spec {p n P N : Nat} {A B : List (List Nat)} {RL W : List Nat}
                 (getL 0 (getLL TT k) (Nat.land (Nat.shiftRight (getL 0 W l) 1) 1048575 - 3) % P)
                 0))) := by
   unfold tabQK at h
-  simp only [brec_eq_true, Bool.false_eq_true, and_false, or_false] at h
+  simp only [bIf_iff, Bool.false_eq_true, and_false, or_false] at h
   have hr := CFSG.KS.Raw.Orb.allN_iff.1 h.2 k hk
-  simp only [brec_eq_true, Bool.false_eq_true, and_false, or_false] at hr
+  simp only [bIf_iff, Bool.false_eq_true, and_false, or_false] at hr
   have he := CFSG.KS.Raw.Orb.allN_iff.1 hr.2 l hl
   unfold tabEntK at he
-  simp only [strictB_eq, brec_eq_true, Bool.false_eq_true, and_false, or_false] at he
+  simp only [KS.PackFld.strictB_eqP, bIf_iff, Bool.false_eq_true, and_false, or_false] at he
   obtain ⟨h1, h2⟩ := he
   rw [Nat.blt_eq] at h1
   refine ⟨h1, ?_⟩
@@ -358,8 +360,8 @@ theorem fusFromK_sound {N ADT : Nat} {TT : List (List Nat)} {AT GC RP : List Nat
           bAnd(Nat.blt c (Nat.mul (nat_lit 729) N), bAnd(Nat.beq (Nat.succ (depK DP c)) d,
             Nat.beq (mulQK ADT TT AT x h) (mulQK ADT TT AT h c))))))),
         fusFromK N ADT TT AT GC RP DP k FL (Nat.succ v))) = true at h
-    simp only [strictB_eq] at h
-    rw [brec_eq_true] at h
+    simp only [KS.PackFld.strictB_eqP] at h
+    rw [bIf_iff] at h
     simp only [Bool.false_eq_true, and_false, or_false] at h
     obtain ⟨h3, h4⟩ := h
     rcases Nat.lt_or_ge v₀ v with hlt | hge
@@ -372,7 +374,7 @@ theorem fusFromK_sound {N ADT : Nat} {TT : List (List Nat)} {AT GC RP : List Nat
       have hx : Nat.add (Nat.mul 729 k) v = 729 * k + v := rfl
       rw [hx] at h3
       refine ⟨fun hd => ?_, fun hd => ?_, fun hd0 hd1 => ?_⟩
-      · rw [brec_eq_true] at h3
+      · rw [bIf_iff] at h3
         rcases h3 with ⟨-, h5⟩ | ⟨h5, -⟩
         · intro h6
           change (!(mulQK ADT TT AT (mulQK ADT TT AT (729 * k + v) (729 * k + v))
@@ -381,28 +383,28 @@ theorem fusFromK_sound {N ADT : Nat} {TT : List (List Nat)} {AT GC RP : List Nat
           exact absurd h5 (by decide)
         · rw [hd] at h5
           exact absurd h5 (by decide)
-      · rw [brec_eq_true] at h3
+      · rw [bIf_iff] at h3
         rcases h3 with ⟨h5, -⟩ | ⟨-, h5⟩
         · have := Nat.eq_of_beq_eq_true h5
           omega
-        · rw [brec_eq_true] at h5
+        · rw [bIf_iff] at h5
           rcases h5 with ⟨-, h6⟩ | ⟨h6, -⟩
           · exact memK_sound h6
           · rw [hd] at h6
             exact absurd h6 (by decide)
-      · rw [brec_eq_true] at h3
+      · rw [bIf_iff] at h3
         rcases h3 with ⟨h5, -⟩ | ⟨-, h5⟩
         · exact absurd (Nat.eq_of_beq_eq_true h5) hd0
-        · rw [brec_eq_true] at h5
+        · rw [bIf_iff] at h5
           rcases h5 with ⟨h6, -⟩ | ⟨-, h6⟩
           · exact absurd (Nat.eq_of_beq_eq_true h6) hd1
-          · simp only [brec_eq_true, Bool.false_eq_true, and_false, or_false,
-              lenL_eq, getL_eq] at h6
+          · simp only [bIf_iff, Bool.false_eq_true, and_false, or_false,
+              Co1Sub.lenL_eq_length, Sporadic.Co1.Module.Odd.getL73] at h6
             obtain ⟨g1, g2, g3, g4, g5⟩ := h6
             rw [Nat.blt_eq] at g1 g3
             rw [Nat.ble_eq] at g2
             exact ⟨g1, g2, g3, Nat.eq_of_beq_eq_true g4, by
-              rw [getL_eq]
+              rw [Sporadic.Co1.Module.Odd.getL73]
               exact Nat.eq_of_beq_eq_true g5⟩
 
 theorem fusQK_sound {N ADT : Nat} {TT : List (List Nat)} {AT GC RP : List Nat} {DP k : Nat}

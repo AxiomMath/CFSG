@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.M24S.NSOrbit5
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -29,7 +32,7 @@ theorem sq_commutator_eq_t [Finite G] (hN : NaturalSL T H 4 1) (hns : ¬ HasComp
   have hyv : top (c.mat (e * l * e⁻¹ * l⁻¹)) = f := by
     rw [show e * l * e⁻¹ * l⁻¹ = e * (l * e⁻¹ * l⁻¹) by group, top_mul_of_mem_E c he hx,
       top_conj c hl (c.E.inv_mem he), top_inv_of_mem_E c he, blk_inv_of_sq c hl hl2, hlB,
-      vecMul_lv, hek, one_smul, ← add_assoc, vec_add_self, zero_add]
+      vecMul_lv, hek, one_smul, ← add_assoc, inv_add_self_fin, zero_add]
   rcases c.sq_eq_one_or_eq_z hyE with h | h
   swap
   · exact h
@@ -59,21 +62,13 @@ theorem mk4_mul (a b : Fin 3 → ZMod 2) (B C : Matrix (Fin 3) (Fin 3) (ZMod 2))
   · rw [blk_mul _ _ (mk4_mulVec_e0 _ _), blk_mk4, blk_mk4, blk_mk4]
   · rw [top_mul _ _ (mk4_mulVec_e0 _ _), top_mk4, top_mk4, blk_mk4, top_mk4]
 
-theorem det_eq_one_of_mul_eq_one {P Q : Matrix (Fin 3) (Fin 3) (ZMod 2)} (h : P * Q = 1) :
-    P.det = 1 := by
-  rcases zmod_two_eq_zero_or_one P.det with h0 | h0
-  · have h1 := congrArg Matrix.det h
-    rw [det_mul, h0, zero_mul, det_one] at h1
-    exact absurd h1 zero_ne_one
-  · exact h0
-
 theorem mk4_mul_mk4_eq_one {P Q : Matrix (Fin 3) (Fin 3) (ZMod 2)} (h : P * Q = 1) :
     mk4 0 P * mk4 0 Q = 1 := by
   rw [mk4_mul, zero_vecMul, add_zero, h, mk4_zero_one]
 
 noncomputable def conjCoord (P Q : Matrix (Fin 3) (Fin 3) (ZMod 2)) (hPQ : P * Q = 1) :
     NatCoord T H t :=
-  let A' : SL(4, ZMod 2) := ⟨mk4 0 P, by rw [det_mk4, det_eq_one_of_mul_eq_one hPQ]⟩
+  let A' : SL(4, ZMod 2) := ⟨mk4 0 P, by rw [det_mk4, det_one_of_mul hPQ]⟩
   have hQP : Q * P = 1 := mul_eq_one_comm.mp hPQ
   have hinv : ((A'⁻¹ : SL(4, ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2)) * mk4 0 P = 1 :=
     congrArg (fun g : SL(4, ZMod 2) => (g : Matrix (Fin 4) (Fin 4) (ZMod 2)))

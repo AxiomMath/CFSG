@@ -95,10 +95,6 @@ theorem O23In_preS (hm : M24Out G E t) {T : Subgroup (MulAut ↥E)} (hT : T ≤ 
     preS ((DS81.Reifart.O23Abs ↥T).map T.subtype)
   rw [h, map_comap_actPreS]
 
-theorem O2In_le {H : Type} [Group H] (T : Subgroup H) : TwoFi22.O2In T ≤ T := by
-  rintro _ ⟨x, -, rfl⟩
-  exact x.2
-
 theorem O23In_le {H : Type} [Group H] (T : Subgroup H) : TwoFi22.O23In T ≤ T :=
   Subgroup.map_subtype_le _
 
@@ -127,7 +123,7 @@ theorem card_Pg (hm : M24Out G E t) {z : G} (hz : z ∈ E) :
     Nat.card ↥(Pg E z) = 2 ^ 11 * Nat.card ↥(TwoFi22.O2In (S44.XE E ⊓
       @Quasithin.centSub ↥E (commGroupOfM24Out hm) (zpowers (⟨z, hz⟩ : ↥E)))) := by
   rw [Pg_eq_preS hm hz]
-  exact card_preS hm ((O2In_le _).trans inf_le_left)
+  exact card_preS hm ((TwoB.O2In_le _).trans inf_le_left)
 
 theorem card_O23In_CNz (hm : M24Out G E t) {z : G} (hz : z ∈ E) :
     Nat.card ↥(TwoFi22.O23In (CNz E z)) = 2 ^ 11 * Nat.card ↥(TwoFi22.O23In (S44.XE E ⊓

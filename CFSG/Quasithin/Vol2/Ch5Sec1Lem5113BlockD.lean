@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113M4F
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113BlockA
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -64,8 +65,8 @@ theorem IsNatQuotCh5.mem_centralizer_of_conj_eq_of_odd {L V : Subgroup G} {n : �
     apply Subtype.ext
     rw [← hx]
     exact toAdd_eq_zero.mp h0
-  have hdet := Vol2.Ch10.SecA.det_eq_one_of_mem_statedSL (Subtype.prop γ)
-  have hsq := sl2_mul_self_eq_one_of_fixed hdet hm0 hmv
+  have hdet := StatedAPI.det_of_mem_statedSL (Subtype.prop γ)
+  have hsq := sl2_mul_self_of_fix hdet hm0 hmv
   have hγ2 : γ * γ = 1 := Subtype.ext (Units.ext hsq)
   have ha2 : a * a = 1 := by rw [← hγ, ← map_mul, hγ2, map_one]
   have hd2 : d * d ∈ Subgroup.centralizer (V : Set G) := by
@@ -115,7 +116,7 @@ theorem le_normalizer_baum_of_nat (m : Main513 G T M L V H B D K₁ X Kh₁ n)
   have hT1 : T ≠ ⊥ := by
     intro hT
     apply h.maximal.1.2.2.2
-    exact le_bot_iff.mp ((CFSG.Quasithin.pCoreOf_two_le_of_isSylowTwoOf
+    exact le_bot_iff.mp ((F53Push.pCoreOf_le_of_sylow
       (h.isSylowTwoOf le_sup_right)).trans hT.le)
   obtain ⟨⟨z, hzZ⟩, hz1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp
     (CFSG.Quasithin.quasithinOmegaOneCenter_ne_bot hT2 hT1)
@@ -242,7 +243,7 @@ theorem stmt5_1_13_four_block_bcd_of (hbc : Stmt5_1_13_four_block_bc) :
     hdich
   refine ⟨hnb, hn, ?_⟩
   have hBC : Subgroup.normalizer (baum T : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-    have := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (H := baum T)
+    have := Holt.General.NoRelevant.normalizer_le_normalizer_map (M := baum T)
       (C.subgroupOf (baum T))
     rwa [Subgroup.map_subgroupOf_eq_of_le hCB] at this
   refine sup_le ((m.le_normalizer_baum_of_nat hV' hZV' hnat hZL).trans hBC) ?_

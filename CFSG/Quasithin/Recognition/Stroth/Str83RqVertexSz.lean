@@ -41,7 +41,7 @@ theorem commutator_mem_pCoreOf_of_odd_of_sz {a : ℕ} (ha : 1 ≤ a)
       have h1 : ((x ^ 2 : ↥L) : oTwoQuot ↥L) = 1 := by
         simpa using hz2
       have h2 : (x : ↥L) ^ 2 ∈ pCore 2 ↥L := (QuotientGroup.eq_one_iff _).mp h1
-      have h3 := (F1.mem_pCore_iff_coe (x ^ 2 : ↥L)).mp h2
+      have h3 := (A38c8.mem_pCore_iff_coe' (x ^ 2 : ↥L)).mp h2
       simpa [Subgroup.coe_pow, pow_two] using h3
     exact (conjModPCore_mk_eq_mk_iff hk x).mpr (hcent (x : G) hxT hxx)
   have hα1 : α = 1 :=
@@ -94,7 +94,7 @@ theorem le_sup_pCoreOf_of_sylow_ne_of_sz
       have h1 : ((x ^ 2 : ↥L) : oTwoQuot ↥L) = 1 := by
         simpa using hz2
       have h2 : (x : ↥L) ^ 2 ∈ pCore 2 ↥L := (QuotientGroup.eq_one_iff _).mp h1
-      have h3 := (F1.mem_pCore_iff_coe (x ^ 2 : ↥L)).mp h2
+      have h3 := (A38c8.mem_pCore_iff_coe' (x ^ 2 : ↥L)).mp h2
       simpa [Subgroup.coe_pow, pow_two] using h3
     refine Subgroup.mem_map.mpr ⟨x, ?_, rfl⟩
     exact Subgroup.mem_subgroupOf.mpr ⟨h (x : G) hxT hxx, x.2⟩
@@ -109,7 +109,7 @@ theorem le_sup_pCoreOf_of_sylow_ne_of_sz
       have h1 : ((x ^ 2 : ↥L) : oTwoQuot ↥L) = 1 := by
         simpa using hz2
       have h2 : (x : ↥L) ^ 2 ∈ pCore 2 ↥L := (QuotientGroup.eq_one_iff _).mp h1
-      have h3 := (F1.mem_pCore_iff_coe (x ^ 2 : ↥L)).mp h2
+      have h3 := (A38c8.mem_pCore_iff_coe' (x ^ 2 : ↥L)).mp h2
       simpa [Subgroup.coe_pow, pow_two] using h3
     refine Subgroup.mem_map.mpr ⟨x, ?_, rfl⟩
     exact Subgroup.mem_subgroupOf.mpr ⟨h' (x : G) hxT hxx, x.2⟩

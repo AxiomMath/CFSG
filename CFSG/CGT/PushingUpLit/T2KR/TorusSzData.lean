@@ -10,7 +10,6 @@ public import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderSuzuki
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderUnitary
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_1_12
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
@@ -52,7 +51,7 @@ variable {K : Type} [Group K] [Finite K]
 theorem szSetting_of_equiv {a : ℕ} (ha : 1 ≤ a)
     (e : K ≃* Sz a) : SzSetting K (2 ^ (2 * a + 1)) := by
   have hK : CFSG.BenderSuzuki.IsBenderGroup K :=
-    CFSG.ComponentClassification.Asc76X.isBenderGroup_of_mulEquiv_sz ha e
+    Timmesfeld75.isBenderGroup_of_mulEquiv_sz ha e
   have hB := CFSG.ComponentClassification.Asc76X.fusionBenderBorel_of_mulEquiv_sz ha e
   have h8 : 8 ≤ 2 ^ (2 * a + 1) := by
     calc 8 = 2 ^ 3 := by norm_num

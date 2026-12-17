@@ -12,6 +12,7 @@ public import Certificates.Certificate5100
 public import Certificates.Certificate5101
 public import Certificates.Certificate5102
 public import Certificates.Certificate5103
+import Certificates.Kernel.Direct.C5103
 
 public section
 
@@ -25,21 +26,15 @@ namespace ThetaProps
 
 @[expose] def cnt (t : LTyp) : ℕ := ((typTab.filter fun p => decide (p.1 = t)).map Prod.snd).sum
 
-theorem typ_memList : ∀ l : Lg, typ l ∈ typList :=
-  Certificates.certificate5103.1
-
 theorem typ_mem
-    (l : Lg) : typ l ∈ typSet := List.mem_toFinset.mpr (typ_memList l)
-
-theorem typCountsOK_eq : typCountsOK = true :=
-  Certificates.certificate5103.2
+    (l : Lg) : typ l ∈ typSet := List.mem_toFinset.mpr (CertificateChecks.KernelDirect.C5103.typ_memList_0 l)
 
 theorem cnt_typTab : ∀ p ∈ typTab, cnt p.1 = p.2 := by decide +kernel
 
 theorem card_typ (t : LTyp) (ht : t ∈ typList) :
     (Finset.univ.filter fun l : Lg => typ l = t).card = cnt t := by
   obtain ⟨p, hp, rfl⟩ := List.mem_map.mp ht
-  have h := typCountsOK_eq
+  have h := CertificateChecks.KernelDirect.C5103.typCountsOK_eq_1
   simp only [typCountsOK, List.all_eq_true, decide_eq_true_eq] at h
   rw [cnt_typTab p hp, ← h p hp, Multiset.count_map]
   simp only [Finset.card, Finset.filter_val, eq_comm]
@@ -193,7 +188,7 @@ theorem mkC_mem_pSet_iff_typ
     (p : ℕ) (hp : 2 ≤ p) (c : ↥Chat) :
     mkC c ∈ pSet p zq K1q K2q ↔ pProp p (typ c.1.1) (typ c.1.2) := by
   have hlt : ordC (typ c.1.1) (typ c.1.2) < 256 :=
-    ordC_lt _ (typ_memList _) _ (typ_memList _)
+    ordC_lt _ (CertificateChecks.KernelDirect.C5103.typ_memList_0 _) _ (CertificateChecks.KernelDirect.C5103.typ_memList_0 _)
   show (mkC c ∈ Sset zq K1q K2q ∧ mkC c ≠ 1 ∧ ∃ k : ℕ, orderOf (mkC c) = p ^ k) ↔ _
   rw [mkC_mem_Sset_iff_typ, Ne, ← orderOf_eq_one_iff, orderOf_mkC_typ]
   simp only [exists_pow_iff_lt hp hlt]
@@ -351,14 +346,14 @@ theorem thetaHat_support :
     ∀ c : ↥Chat, mkC c ∉ Sset zq K1q K2q → thetaHat c = 0 := by
   intro c hc
   rw [mkC_mem_Sset_iff_typ] at hc
-  rw [thetaHat_eq_typ, theta_check _ (typ_memList _) _ (typ_memList _) (typ_inner_eq c) hc,
+  rw [thetaHat_eq_typ, theta_check _ (CertificateChecks.KernelDirect.C5103.typ_memList_0 _) _ (CertificateChecks.KernelDirect.C5103.typ_memList_0 _) (typ_inner_eq c) hc,
     map_zero]
 
 theorem alphaHat_J :
     ∀ c : ↥Chat, orderOf (mkC c) = 2 → mkC c ≠ zq → alphaHat c = 1 := by
   intro c h2 hz
   have hj := (mkC_J_iff_typ c).mp ⟨h2, hz⟩
-  have h := (J_check _ (typ_memList _) _ (typ_memList _) (typ_inner_eq c) hj).1
+  have h := (J_check _ (CertificateChecks.KernelDirect.C5103.typ_memList_0 _) _ (CertificateChecks.KernelDirect.C5103.typ_memList_0 _) (typ_inner_eq c) hj).1
   rw [alphaHat_eq_typ, h]
   norm_num
 
@@ -366,7 +361,7 @@ theorem betaHat_J :
     ∀ c : ↥Chat, orderOf (mkC c) = 2 → mkC c ≠ zq → betaHat c = 0 := by
   intro c h2 hz
   have hj := (mkC_J_iff_typ c).mp ⟨h2, hz⟩
-  have h := (J_check _ (typ_memList _) _ (typ_memList _) (typ_inner_eq c) hj).2
+  have h := (J_check _ (CertificateChecks.KernelDirect.C5103.typ_memList_0 _) _ (CertificateChecks.KernelDirect.C5103.typ_memList_0 _) (typ_inner_eq c) hj).2
   rw [betaHat_eq_typ, h, map_zero]
 
 theorem card_J :

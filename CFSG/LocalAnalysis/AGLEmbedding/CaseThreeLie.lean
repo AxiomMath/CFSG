@@ -61,7 +61,7 @@ theorem d1CaseThreeLinTwo_of
     (hres : D1CaseThreeLinTwoResidual) :
     D1CaseThreeLieAt fun p d => ∃ n, IsLinTwoIndex p n d := by
   have hA := @stmtL2ConfigOfComponent
-  have hB := @stmtToD1JConfig
+  have hB := @D1L2Config.toD1JConfig
   intro G _ _ p _ P M H R Rbar hcfg K hK huniq hnc hcent hKD d ⟨n, hd⟩ e
   by_cases hR1a : ((d1LiftX p H R K ⊔ pCoreOf 2 M).subgroupOf M).Normal
   · exact false_of_competitorsOn (C := fun H' => D1L2Config p n P M H' R (d1LiftX p H R K))

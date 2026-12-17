@@ -236,7 +236,7 @@ theorem involutionPairSum_decomp {G : Type} [Group G] [Fintype G] {z : G} (hz2 :
         ((x : ℂ) - a) ^ 2 := by
   have h1 : involutionPairSum (1 : G → ℂ) =
       ((Nat.card G / Nat.card (Subgroup.centralizer ({z} : Set G)) : ℕ) : ℂ) ^ 2 := by
-    have h := sum_irr_invol_products (decomp_one_mem_blocksIrr G) hz2 hone
+    have h := sum_irr_invol_products (DirectProduct.one_mem_blocksIrr G) hz2 hone
     simpa [involutionPairSum] using h
   have h2 : involutionPairSum Ψ =
       ((Nat.card G / Nat.card (Subgroup.centralizer ({z} : Set G)) : ℕ) : ℂ) ^ 2 * (a : ℂ) ^ 2 /

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Blueprint.ChevalleyRootsInputs
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -77,9 +78,6 @@ theorem mem_iff {n : Nat} (L : List Nat) (hL : L.all (fun c => decide (c < 16 ^ 
     exact ⟨_, h2, dec_code n v h1⟩
 
 
-theorem getD0_of_lt {L : List Nat} {k : Nat} (hk : k < L.length) : L.getD k 0 = L[k] := by
-  simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk]
-
 theorem any_range_getD (L : List Nat) (f : Nat → Bool) :
     (List.range L.length).any (fun k => f (L.getD k 0)) = L.any f := by
   apply Bool.eq_iff_iff.2
@@ -90,19 +88,6 @@ theorem any_range_getD (L : List Nat) (f : Nat → Bool) :
   · rintro ⟨c, hc, h⟩
     obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hc
     exact ⟨k, hk, by rwa [getD0_of_lt hk]⟩
-
-theorem all_range_getD (L : List Nat) (f : Nat → Bool) :
-    (List.range L.length).all (fun k => f (L.getD k 0)) = L.all f := by
-  apply Bool.eq_iff_iff.2
-  simp only [List.all_eq_true, List.mem_range]
-  constructor
-  · intro h c hc
-    obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hc
-    have := h k hk
-    rwa [getD0_of_lt hk] at this
-  · intro h k hk
-    rw [getD0_of_lt hk]
-    exact h _ (List.getElem_mem hk)
 
 
 theorem dec_eq {τ : Tag} (c : Nat) : (decodeVec c : Fin τ.rank → Int) = dec τ.rank c := rfl
@@ -166,3 +151,14 @@ theorem all_swap_any (N : Nat) (g : Nat → Nat → Bool) (e : Nat → Nat → N
     · exact Or.inr (Bool.eq_false_iff.2 (h' k hk))
 
 end CFSG.Blueprint.Chevalley.RootCode
+
+end
+
+namespace CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+open scoped commutatorElement
+
+public theorem splitE8_codesFit : RootCode.CodesFit Tag.E8.rootCertificate = true := by
+  decide +kernel
+
+end CFSG.LieType.Chevalley

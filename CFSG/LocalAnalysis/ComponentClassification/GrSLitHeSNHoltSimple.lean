@@ -7,6 +7,10 @@ public import Certificates.Certificate113
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSNAlt
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSNBender
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -31,7 +35,7 @@ theorem false_of_holtSimple_outcome
   obtain ⟨eL⟩ := h.held
   rcases hout with ⟨M, hM⟩ | ⟨n, -, ⟨e⟩⟩
   · obtain ⟨A, -, hAe, hA64, -⟩ := h.wGroup_eq
-    obtain ⟨V, hVA, hV4⟩ := exists_le_card_four hAe.isPGroup (by omega)
+    obtain ⟨V, hVA, hV4⟩ := LocalAnalysis.WeakClosure81.exists_subgroup_card_four hAe.isPGroup (by omega)
     exact false_of_isStronglyEmbedded hM hV4 (fun v hv => by rw [pow_two]; exact hAe.2 v (hVA hv))
       h.orderOf_eq h.le_centralizer eL
   · exact false_of_mulEquiv_alternatingGroup e h.orderOf_eq h.le_centralizer
@@ -59,24 +63,24 @@ theorem false_of_le_normalizer_of_mem_holtSimple
   have hTsylA : IsSylowTwoIn T (normalizer (wGroup A : Set X)) := by rw [hWA]; exact hTsyl
   obtain ⟨⟨P₀, hP₀⟩, hfus⟩ :=
     sylow_and_fusion_of_threeConnected hGWB hAe (by omega) hTsylA h3
-  obtain ⟨m₀, hm₀M, hm₀K⟩ := IsConcreteLE.not_le_iff_exists.mp hKn
+  obtain ⟨m₀, hm₀M, hm₀K⟩ := not_le_iff_exists_mem_notMem.mp hKn
   have hK₂M : conjugate K m₀ ≤ normalizer (W : Set X) := conjugate_le_of_mem h.le_normalizer hm₀M
   have hK₂c := isPComponent_conjugate_subgroupOf hm₀M h.isPComponent_K
   have hK₂k : conjugate K m₀ ≤ coreActionKernel K :=
     le_coreActionKernel_of_ne h.le_normalizer hK₂M h.isPComponent_K hK₂c
-      fun e => hm₀K (mem_normalizer_of_conjugate_eq e.symm)
+      fun e => hm₀K (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq e.symm)
   have hev : 2 ∣ Nat.card ↥(conjugate K m₀) :=
-    even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp (GrS4.not_odd_card_of_isPComponent hK₂M hK₂c))
+    even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp (HeDB.not_odd_card hK₂M hK₂c))
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := ↥(conjugate K m₀)) 2 hev
   have hy2 : orderOf (y : X) = 2 := by rw [Subgroup.orderOf_coe, hy]
   have hTH : IsSylowTwoIn T (normalizer (W : Set X) ⊓ normalizer (K : Set X)) :=
     GrS4.isSylowTwoIn_of_le hTsyl (le_inf hTsyl.1 hTN) inf_le_left
   have hyH : (y : X) ∈ normalizer (W : Set X) ⊓ normalizer (K : Set X) :=
     mem_inf.mpr ⟨hK₂M y.2, (mem_coreActionKernel.mp (hK₂k y.2)).1⟩
-  obtain ⟨c, hcH, hcy⟩ := hTH.exists_conj_le (zpowers_le.mpr hyH) (isPGroup_zpowers hy2)
+  obtain ⟨c, hcH, hcy⟩ := hTH.exists_conj_le (zpowers_le.mpr hyH) (isPGroup_zpowers_of_two hy2)
   have hcy' : c * y * c⁻¹ ∈ T ⊓ coreActionKernel K :=
     mem_inf.mpr ⟨hcy _ (mem_zpowers _),
-      HeDiag.conj_mem_coreActionKernel_of_mem (mem_inf.mp hcH).2 (hK₂k y.2)⟩
+      FooteLit.conj_mem_coreActionKernel (mem_inf.mp hcH).2 (hK₂k y.2)⟩
   have hne : T ⊓ coreActionKernel K ≠ ⊥ := by
     intro hb
     rw [hb, mem_bot, mul_inv_eq_one, mul_eq_left] at hcy'
@@ -84,11 +88,11 @@ theorem false_of_le_normalizer_of_mem_holtSimple
     exact absurd hy2 (by norm_num)
   have hTn : T ≤ normalizer ((T ⊓ coreActionKernel K : Subgroup X) : Set X) := by
     intro t ht
-    refine mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨x, hx, rfl⟩
     exact mem_inf.mpr ⟨mul_mem (mul_mem ht (mem_inf.mp hx).1) (inv_mem ht),
-      HeDiag.conj_mem_coreActionKernel_of_mem (hTN ht) (mem_inf.mp hx).2⟩
-  obtain ⟨z, hzP, hz2, hzc⟩ := exists_central_involution hT2 inf_le_left hTn hne
+      FooteLit.conj_mem_coreActionKernel (hTN ht) (mem_inf.mp hx).2⟩
+  obtain ⟨z, hzP, hz2, hzc⟩ := exists_involution_center hT2 inf_le_left hTn hne
   obtain ⟨hzT, hzK⟩ := mem_inf.mp hzP
   obtain ⟨Lz, hLzr, -, hCN, ⟨ez⟩, -, -⟩ :=
     h.exists_target hMax hS hHN h64 hMult hz2 (hzc a haT) hzK
@@ -100,7 +104,7 @@ theorem false_of_le_normalizer_of_mem_holtSimple
   obtain ⟨E, hET, hTE, hEe, hE64⟩ :=
     exists_elem_sixtyFour ez h64 inf_le_right (hT2.to_le inf_le_left) h1024z
   have hTLz : T ⊓ Lz ≠ ⊥ := fun hb => by rw [hb, card_bot] at h1024z; omega
-  obtain ⟨z₀, hz₀, hz₀2, hz₀c⟩ := exists_central_involution hT2 (inf_le_left : T ⊓ Lz ≤ T)
+  obtain ⟨z₀, hz₀, hz₀2, hz₀c⟩ := exists_involution_center hT2 (inf_le_left : T ⊓ Lz ≤ T)
     (le_normalizer_inf_left (hTC.trans hCN)) hTLz
   have hNLz : normalizer (Lz : Set X) ≤ normalizer (wGroup E : Set X) :=
     HeldCor32Data.normalizer_L_le (d := ⟨T, E, z₀, z, hTNz, hET, hTE, hEe, hE64, h3, hz₀,
@@ -131,7 +135,7 @@ theorem false_of_le_normalizer_of_mem_holtSimple
     have hgz : orderOf (g⁻¹ * z * g) = 2 := by
       rw [← hz2]
       exact SemiconjBy.orderOf_eq g (show g * (g⁻¹ * z * g) = z * g by group)
-    obtain ⟨n, hnM, hny⟩ := hTsyl.exists_conj_le (zpowers_le.mpr hg) (isPGroup_zpowers hgz)
+    obtain ⟨n, hnM, hny⟩ := hTsyl.exists_conj_le (zpowers_le.mpr hg) (isPGroup_zpowers_of_two hgz)
     have hy'T : n * (g⁻¹ * z * g) * n⁻¹ ∈ T := hny _ (mem_zpowers _)
     have hy'2 : n * (g⁻¹ * z * g) * n⁻¹ * (n * (g⁻¹ * z * g) * n⁻¹) = 1 := by
       have hzz : z * z = 1 := by rw [← pow_two, ← hz2, pow_orderOf_eq_one]
@@ -183,14 +187,14 @@ theorem false_of_le_normalizer_holtSimple
     GrS4.isSylowTwoIn_of_le hTsyl (le_inf hTsyl.1 hTN) inf_le_left
   have haH : a ∈ normalizer (W : Set X) ⊓ normalizer (K : Set X) :=
     mem_inf.mpr ⟨h.mem_M hMax, (mem_coreActionKernel.mp (h.mem_kernel hMax)).1⟩
-  obtain ⟨c, hcH, hca⟩ := hTH.exists_conj_le (zpowers_le.mpr haH) (isPGroup_zpowers h.orderOf_eq)
+  obtain ⟨c, hcH, hca⟩ := hTH.exists_conj_le (zpowers_le.mpr haH) (isPGroup_zpowers_of_two h.orderOf_eq)
   obtain ⟨hcM, hcK⟩ := mem_inf.mp hcH
   refine h.false_of_le_normalizer_of_mem_holtSimple hMax hS hHN h64 hOut hMult hGen hHS hKn
     (isSylowTwoIn_conjugate hTsyl hcM) (fun x hx => ?_) ?_
-  · rw [mem_conjugate_iff] at hx
+  · rw [SolAltLit.mem_conjugate_iff_conj] at hx
     rw [show x = c⁻¹ * (c * x * c⁻¹) * c by group]
     exact mul_mem (mul_mem (inv_mem hcK) (hTN hx)) hcK
-  · rw [mem_conjugate_iff]
+  · rw [SolAltLit.mem_conjugate_iff_conj]
     exact hca a (mem_zpowers a)
 
 end Setting

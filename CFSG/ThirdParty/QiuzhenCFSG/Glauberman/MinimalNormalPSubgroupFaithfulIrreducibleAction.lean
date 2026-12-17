@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Lemma3_4
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.MinimalNormalPSubgroupIsElementaryAbelian
 public import Mathlib.GroupTheory.GroupAction.ConjAct
 public import Mathlib.GroupTheory.QuotientGroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 namespace CFSG
 end CFSG
@@ -19,35 +20,12 @@ open scoped IsMulCommutative
 
 universe u
 
-private theorem conjNormal_ker_eq_centralizer
-    {Q : Type u} [Group Q] (H : Subgroup Q) [H.Normal] :
-    (MulAut.conjNormal (H := H)).ker = Subgroup.centralizer (H : Set Q) := by
-  ext q
-  constructor
-  · intro hq
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    have hact : MulAut.conjNormal (H := H) q = 1 := hq
-    have heval := congrArg (fun a : MulAut H => a ⟨h, hh⟩) hact
-    have hconj : q * h * q⁻¹ = h := congrArg Subtype.val heval
-    calc
-      h * q = (q * h * q⁻¹) * q := by rw [hconj]
-      _ = q * h := by group
-  · intro hq
-    rw [MonoidHom.mem_ker]
-    ext h
-    have hcomm : (h : Q) * q = q * (h : Q) :=
-      Subgroup.mem_centralizer_iff.mp hq (h : Q) h.2
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply]
-    rw [← hcomm]
-    group
-
 private def quotientCentralizerConj
     {Q : Type u} [Group Q] (H : Subgroup Q) [H.Normal] :
     Q ⧸ Subgroup.centralizer (H : Set Q) →* MulAut H :=
   QuotientGroup.lift (Subgroup.centralizer (H : Set Q))
     (MulAut.conjNormal (H := H)) (by
-      rw [← conjNormal_ker_eq_centralizer H])
+      rw [← ker_conjNormal H])
 
 private theorem quotientCentralizerConj_injective
     {Q : Type u} [Group Q] (H : Subgroup Q) [H.Normal] :
@@ -55,7 +33,7 @@ private theorem quotientCentralizerConj_injective
   refine (MonoidHom.ker_eq_bot_iff (quotientCentralizerConj H)).mp ?_
   apply le_antisymm
   · intro z hz
-    refine Quotient.inductionOn' z ?_ hz
+    refine Quotient.inductionOn z ?_ hz
     intro q hq
     have hqker : q ∈ (MulAut.conjNormal (H := H)).ker := by
       rw [MonoidHom.mem_ker]
@@ -63,7 +41,7 @@ private theorem quotientCentralizerConj_injective
         (QuotientGroup.mk' (Subgroup.centralizer (H : Set Q)) q) = 1
       exact hq
     have hqC : q ∈ Subgroup.centralizer (H : Set Q) := by
-      rw [← conjNormal_ker_eq_centralizer H]
+      rw [← ker_conjNormal H]
       exact hqker
     have hqone : QuotientGroup.mk' (Subgroup.centralizer (H : Set Q)) q = 1 :=
       (QuotientGroup.eq_one_iff q).2 hqC

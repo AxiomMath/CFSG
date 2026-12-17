@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbK18p
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbK18a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17Cm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

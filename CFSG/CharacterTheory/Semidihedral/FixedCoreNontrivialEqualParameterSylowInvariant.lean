@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialEqualParameterSylowComplement
 public import CFSG.GroupTheory.ABGLocalTools.OddInvolution
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialEqualParameterSylowCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -101,7 +102,7 @@ theorem not_dvd_card_of_invariant
     exact IsPGroup.of_card hi
   obtain ⟨τ, hτt, hτs, hτW⟩ := h.exists_three_cycle
   have hτN : τ ∈ Subgroup.normalizer ((torusW G t s₀ : Subgroup G) : Set G) :=
-    mem_normalizer_of_conj_mem hτW
+    mem_normalizer_of_forall hτW
   have hWU : torusW G t s₀ ≤ Subgroup.normalizer (U : Set G) := hWR.trans hRU
   have hWV : torusW G t s₀ ≤ Subgroup.centralizer
       ((Subgroup.zpowers t ⊔ Subgroup.zpowers s₀ : Subgroup G) : Set G) := by
@@ -115,7 +116,7 @@ theorem not_dvd_card_of_invariant
     have hWX : torusW G t s₀ ≤
         Subgroup.normalizer ((U ⊓ Subgroup.centralizer {x} : Subgroup G) : Set G) := by
       intro w hw
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       rintro y ⟨hyU, hyx⟩
       have hwx : w ∈ Subgroup.centralizer {x} :=
         Subgroup.mem_centralizer_singleton_iff.mpr

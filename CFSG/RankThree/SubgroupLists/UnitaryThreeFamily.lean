@@ -20,9 +20,7 @@ public import CFSG.Combinatorics.OuterLayerPredecessors
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNine
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineInvolutions
 public import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_1_12
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
@@ -467,3 +465,75 @@ theorem false_of_psu3 {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {H : Subgroup (GL
   · exact hqp hp
 
 end CFSG.RankThree.SubgroupLists
+
+end
+
+namespace CFSG.StandardType.ClassicalPosition
+
+public lemma fepome_statedSU_two_perfect {K : Type} [Field K] [Finite K] {p f' : ℕ}
+    [Fact (Nat.Prime p)] (hK : Nat.card K = (p ^ f') ^ 2) (hq : 4 ≤ p ^ f') :
+    Group.IsPerfect ↥(CFSG.Open.StatedSU 2 (p ^ f') K) := by
+  have : Fintype K := Fintype.ofFinite K
+  have hcard : Fintype.card K = p ^ (2 * f') := by
+    rw [← Nat.card_eq_fintype_card, hK, ← pow_mul, mul_comm f' 2]
+  have : CharP K p := charP_of_card_eq_prime_pow hcard
+  exact CFSG.RankThree.SubgroupLists.isPerfect_statedSU_two (r := p) (f := f') hK hq
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.Quasithin.A312U3
+open Matrix
+open CFSG.RankThree.SubgroupLists
+open scoped MatrixGroups
+
+public theorem blockGL3_injective {K : Type} [Field K] :
+    Function.Injective (blockGL3 : GL (Fin 2) K →* GL (Fin 3) K) := by
+  rw [injective_iff_map_eq_one]
+  intro A hA
+  apply Units.ext
+  have h := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K)) hA
+  simp only [coe_blockGL3, Units.val_one] at h
+  ext i j
+  have := congrFun (congrFun h (Fin.castSucc i)) (Fin.castSucc j)
+  fin_cases i <;> fin_cases j <;> simpa [leviMat, Matrix.one_apply] using this
+
+end CFSG.Quasithin.A312U3
+
+namespace CFSG.StandardType.ClassicalPosition
+open CFSG.Assembly
+open CFSG.Assembly.LowTwoRank
+open scoped commutatorElement
+
+public lemma fePSU_selfDual_SU2_to_SL2 {F : Type} [Field F] [CharP F 2] {f : ℕ}
+    (d : ℕ) {K : Type} [Field K] [Finite K] [Algebra F K]
+    (hKcard : Nat.card K = ((2 ^ f) ^ d) ^ 2) :
+    ∃ (K' : Type) (_ : Field K') (_ : Finite K'),
+      Nat.card K' = (2 ^ f) ^ d ∧
+      Nonempty (StatedProj (StatedSU 2 ((2 ^ f) ^ d) K) ≃* StatedProj (StatedSL 2 K')) := by
+  classical
+  have : CharP K 2 := charP_of_injective_algebraMap (algebraMap F K).injective 2
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  let K' : Type := ↥(CFSG.LieType.Steinberg.fixedSubfield K 2 (f * d))
+  have : CharP K' 2 := Subfield.charP (CFSG.LieType.Steinberg.fixedSubfield K 2 (f * d)) 2
+  have hK' : Nat.card K = (2 ^ (f * d)) ^ 2 := by
+    rw [hKcard, ← pow_mul 2 f d]
+  have hcard : Nat.card K' = 2 ^ (f * d) :=
+    CFSG.LieType.Steinberg.card_fixedSubfield (F := K) (p := 2) (f := f * d) hK'
+  refine ⟨K', inferInstance, inferInstance, ?_, ?_⟩
+  · rw [hcard, pow_mul]
+  · obtain ⟨e⟩ := CFSG.RankThree.SubgroupLists.nonempty_sl2_mulEquiv_statedSU_two
+      (K := K) (r := 2) (f := f * d) hK'
+    rw [pow_mul] at e
+    have eSL : ↥(StatedSL 2 K') ≃* StatedSU 2 ((2 ^ f) ^ d) K :=
+      (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K').symm.trans e
+    have hbotSL : (StatedScalars (Fin 2) K').subgroupOf (StatedSL 2 K') = ⊥ :=
+      Open.StatedAPI.statedScalars_subgroupOf_statedSL_two_eq_bot
+    have hbotSU : (StatedScalars (Fin 2) K).subgroupOf (StatedSU 2 ((2 ^ f) ^ d) K) = ⊥ :=
+      OddTranspositions.PartFour.statedScalars_subgroupOf_statedSU_two_eq_bot ((2 ^ f) ^ d)
+    have projSU : StatedProj (StatedSU 2 ((2 ^ f) ^ d) K) ≃* StatedSU 2 ((2 ^ f) ^ d) K :=
+      (QuotientGroup.quotientMulEquivOfEq hbotSU).trans QuotientGroup.quotientBot
+    have projSL : StatedProj (StatedSL 2 K') ≃* ↥(StatedSL 2 K') :=
+      (QuotientGroup.quotientMulEquivOfEq hbotSL).trans QuotientGroup.quotientBot
+    exact ⟨projSU.trans (eSL.symm.trans projSL.symm)⟩
+
+end CFSG.StandardType.ClassicalPosition

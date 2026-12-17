@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.KFacts.K72L3Fix
 import CFSG.RankThree.PartTwo.KFacts.K72SylowL3
 import CFSG.RankThree.PartTwo.Sec8.Item82ProofPSL3
 import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleRankOne
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -24,11 +25,6 @@ theorem exists_not_inner_of_card_nine {Q : Type} [Group Q] [Finite Q]
     (fun e he => hcon e he)
   omega
 
-theorem pow_mod_three_ne_zero {r f : ℕ} (hr : r.Prime) (hr3 : r ≠ 3) : r ^ f % 3 ≠ 0 := by
-  intro h
-  have h3 : 3 ∣ r := Nat.prime_three.dvd_of_dvd_pow (Nat.dvd_of_mod_eq_zero h)
-  exact hr3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hr).mp h3).symm
-
 end Proof158CartanSigma
 
 open Proof158CartanSigma
@@ -44,7 +40,7 @@ theorem kl3SigmaAutE9 : KL3SigmaAutE9 := by
     obtain ⟨e, heE, hein⟩ := exists_not_inner_of_card_nine hcyc hE hE9
     refine ⟨e, heE, fun h1 => hein (h1 ▸ ⟨1, map_one _⟩), e.toMonoidHom.eqLocus (MonoidHom.id Q),
       fun x hx => hx, ?_⟩
-    exact CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple
+    exact Sec11.fieldCent_not_isSolvable
       (hqs e (hE.2 e heE) hein)
   rcases hε with ⟨⟨φ⟩⟩ | ⟨hq2, ⟨φ⟩⟩
   ·

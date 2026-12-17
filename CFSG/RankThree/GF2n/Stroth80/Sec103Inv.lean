@@ -39,7 +39,7 @@ theorem Good101.good103_of_le_Vt (h34 : Stroth34Statement) (hspread : StrothNoA2
     Good103 M Q Z B t := by
   refine ⟨ht, le_antisymm (H.Vt_le (stroth_5_7 h34 hspread) ht) ?_⟩
   rw [inf_QB_zpowers_eq hs]
-  exact sup_le hle sec39_Z_le_Vt
+  exact sup_le hle aux_Z_le_Vt
 
 theorem Sit.of_mem_root {Y : Subgroup G} {t : G} (hs : Sit M Q Z Y t) {y : G} (hy : y ∈ Y)
     (hy1 : y ≠ 1) : Sit M Q Z Y y := by
@@ -80,7 +80,7 @@ theorem Good101.mem_conj_LB_of_mem_root (h34 : Stroth34Statement)
     exact Subgroup.map_mono sec39_Q_le_LB h1
   have hLB : LB M Q (conjSubgroup (w * m) B) = conjSubgroup m (LB M Q B) := by
     rw [hc.LB_conj hwm, conjSubgroup_mul,
-      conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hwLB)]
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hwLB)]
   rw [← hLB]
   exact Subgroup.mem_sup_right ⟨hYX hy, hyM⟩
 

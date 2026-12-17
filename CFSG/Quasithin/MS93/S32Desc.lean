@@ -31,16 +31,12 @@ theorem dg_smul (γ : GL (Fin 3) F) (c : F) (w : (Fin 3 → F) × (Fin 3 → F))
     dg γ (c • w) = c • dg γ w := by
   simp [dg, Matrix.mulVec_smul]
 
-theorem mem_statedSL3_of_det {γ : GL (Fin 3) F} (h : (γ : Matrix (Fin 3) (Fin 3) F).det = 1) :
-    γ ∈ StatedSL 3 F :=
-  CFSG.Open.StatedAPI.mem_statedSL_of_det h
-
 theorem exists_transvection_sl3 {i j : Fin 3} (hij : i ≠ j) (t : F) :
     ∃ γ ∈ StatedSL 3 F, ∀ v : Fin 3 → F,
       (γ : Matrix (Fin 3) (Fin 3) F) *ᵥ v = v + Pi.single i (t * v j) := by
   have hdet : (Matrix.transvection i j t).det = 1 := Matrix.det_transvection_of_ne i j hij t
   refine ⟨Matrix.GeneralLinearGroup.mkOfDetNeZero _ (by rw [hdet]; exact one_ne_zero), ?_, ?_⟩
-  · apply mem_statedSL3_of_det
+  · apply HardMathSupport.Solomon.Coordinator.mem_statedSL_of_det
     rw [Matrix.GeneralLinearGroup.val_mkOfDetNeZero, hdet]
   · intro v
     rw [Matrix.GeneralLinearGroup.val_mkOfDetNeZero, Matrix.transvection, Matrix.add_mulVec,
@@ -511,10 +507,10 @@ theorem exists_sl3_of_embed [CharP F 2]
       intro x
       rw [pow_succ, ← Matrix.mulVec_mulVec, hMv, ih, Function.iterate_succ_apply]
   have hMe : M ^ (2 ^ e) = 1 := by
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     apply LinearMap.ext
     intro x
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hpow, hAe, Matrix.one_mulVec]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hpow, hAe, Matrix.one_mulVec]
   have hdet : M.det = 1 := by
     have h1 : M.det ^ (2 ^ e) = 1 := by
       rw [← Matrix.det_pow, hMe, Matrix.det_one]
@@ -522,7 +518,7 @@ theorem exists_sl3_of_embed [CharP F 2]
       rw [sub_pow_char_pow, h1, one_pow, sub_self]
     exact sub_eq_zero.mp (pow_eq_zero_iff (pow_ne_zero e two_ne_zero) |>.mp h2)
   refine ⟨Matrix.GeneralLinearGroup.mkOfDetNeZero M (by rw [hdet]; exact one_ne_zero), ?_, ?_, ?_⟩
-  · apply mem_statedSL3_of_det
+  · apply HardMathSupport.Solomon.Coordinator.mem_statedSL_of_det
     rw [Matrix.GeneralLinearGroup.val_mkOfDetNeZero, hdet]
   · apply Units.ext
     rw [Units.val_pow_eq_pow_val, Matrix.GeneralLinearGroup.val_mkOfDetNeZero, hMe]

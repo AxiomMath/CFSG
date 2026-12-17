@@ -39,3 +39,16 @@ structure LangHyp (K₁ K₂ : Subgroup H) (z a : H) (e₁ : ↥K₁ ≃* SL2 F�
 end Lang
 
 end CFSG.GH74.GLS.IVK.Prod3
+
+end
+
+namespace CFSG.GH74.GLS.IVK.Prod3.LangC
+open Subgroup
+open CFSG
+variable {H : Type} [Group H] {F₁ : Type} {F₂ : Type} [Field F₁] [Field F₂] {K₁ : Subgroup H} {K₂ : Subgroup H} {z : H} {a : H} {e₁ : ↥K₁ ≃* SL2 F₁} {e₂ : ↥K₂ ≃* SL2 F₂} {σ₁ : F₁ ≃+* F₁} {σ₂ : F₂ ≃+* F₂}
+
+public theorem z_mul_self (h : LangHyp K₁ K₂ z a e₁ e₂ σ₁ σ₂) : z * z = 1 := by
+  have h1 : z ^ 2 = 1 := by rw [← h.z_ord]; exact pow_orderOf_eq_one z
+  rwa [pow_two] at h1
+
+end CFSG.GH74.GLS.IVK.Prod3.LangC

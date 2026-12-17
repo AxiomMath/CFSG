@@ -131,7 +131,7 @@ theorem conj_le_of_centralizes [IsSimpleGroup G] {c₀ : G} (hz : c₀ * z = z *
     rintro M (rfl | rfl)
     · exact le_sup_right.trans le_sup_left
     · exact hJ'
-  rw [T7C2.conjSub_sup, T7C2.conjSub_sup]
+  rw [AschTight.Sec7.conjSub_sup_eq, AschTight.Sec7.conjSub_sup_eq]
   exact sup_le (sup_le (hKK _ hKt) (hJJ _ hJt)) (hKK _ hK't)
 
 theorem sup3_eq_top [IsSimpleGroup G] : K ⊔ conjSub g⁻¹ K ⊔ K' = ⊤ := by

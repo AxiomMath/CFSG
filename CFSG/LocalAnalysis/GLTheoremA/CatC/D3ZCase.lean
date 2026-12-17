@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3PField
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04I117Rank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 set_option linter.unusedSectionVars false
 
@@ -26,7 +27,7 @@ theorem d3CaseTwoOne_of_four (hN : D3CaseTwoOneFour) : D3CaseTwoOne := by
   have hK' : Nat.card K = 3 ^ 1 := by simpa using hK
   have hf : 1 ≤ 1 := le_rfl
   obtain ⟨-, -, hcen⟩ := d4Facts2 Nat.prime_three (by norm_num) hf hK'
-  have hcommE : ∀ x ∈ E, ∀ z ∈ E, x * z = z * x := fun x hx z hz => D3P.comm_of_elemAbelian hE hx hz
+  have hcommE : ∀ x ∈ E, ∀ z ∈ E, x * z = z * x := fun x hx z hz => StandardType.a8nr_comm_of_mem hE hx hz
   have hcard' : 3 ^ (4 * 1) ≤ Nat.card E := by simpa using hcard
   have hnf := d3_nonfield d3FieldPair_holds hK' hE hEQ hcard'
   have hQE : (D4Img K ⊓ E : Subgroup (MulAut (D4Model K))) = E ⊓ Inn (D4Model K) := by
@@ -44,7 +45,7 @@ theorem d3CaseTwoOne_of_four (hN : D3CaseTwoOneFour) : D3CaseTwoOne := by
   have hx₀1 : x₀ ≠ 1 := fun h => hx₀' (Subtype.ext h)
   obtain ⟨hcardE0, h1, h2, h3, h4, hHall⟩ := hdata b₁ hb₁E hb₁c x₀ hx₀H hx₀1
   set y₀ : MulAut (D4Model K) := b₁ * x₀ * b₁⁻¹ with hy₀def
-  have hy₀H : y₀ ∈ H := D3P.conj_mem_of_normalizer (hHnorm hb₁E) hx₀H
+  have hy₀H : y₀ ∈ H := conj_mem_of_norm (hHnorm hb₁E) hx₀H
   have hx₀2 : x₀ ^ 2 = 1 := by rw [pow_two]; exact (hex x₀ hx₀H).1
   have hy₀2 : y₀ ^ 2 = 1 := by rw [pow_two]; exact (hex y₀ hy₀H).1
   have hxy : x₀ * y₀ = y₀ * x₀ := (hex x₀ hx₀H).2 y₀ hy₀H

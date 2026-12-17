@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76R12Local
 public import CFSG.LieType.Steinberg.CentralExt.Families
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticModelOuterTwoPart
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -122,41 +123,6 @@ theorem card_center_sp4 [Finite k] (hk : ringChar k ≠ 2) :
 
 end Matrices
 
-theorem isPGroup_center_of_pPrimeCore_eq_bot {Q : Type} [Group Q] [Finite Q]
-    (hO : pPrimeCore 2 Q = ⊥) : IsPGroup 2 (center Q) := by
-  intro c
-  obtain ⟨a, m, hm2, hcm⟩ :=
-    Nat.exists_eq_pow_mul_and_not_dvd (orderOf_pos (c : Q)).ne' 2 (by norm_num)
-  set c' := (c : Q) ^ (2 ^ a) with hc'
-  have hoc' : orderOf c' = m := by
-    rw [hc', orderOf_pow' _ (pow_ne_zero _ two_ne_zero), hcm, Nat.gcd_mul_right_left,
-      Nat.mul_div_cancel_left _ (by positivity)]
-  have hc'Z : c' ∈ center Q := pow_mem c.2 _
-  have hnorm : (zpowers c').Normal := by
-    refine ⟨fun n hn g => ?_⟩
-    have hnZ : n ∈ center Q := (zpowers_le.mpr hc'Z) hn
-    rw [mem_center_iff.mp hnZ g, mul_inv_cancel_right]
-    exact hn
-  have hle : zpowers c' ≤ pPrimeCore 2 Q := le_sSup ⟨hnorm, by
-    rw [Nat.card_zpowers, hoc']
-    exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr hm2⟩
-  rw [hO, le_bot_iff, zpowers_eq_bot] at hle
-  exact ⟨a, Subtype.ext (by simpa [hc'] using hle)⟩
-
-theorem commutatorElement_mul_central {Q : Type} [Group Q] {a b c d : Q} (hc : c ∈ center Q)
-    (hd : d ∈ center Q) : ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-  have hc' := mem_center_iff.mp hc
-  have hd' := mem_center_iff.mp hd
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * c * (b * d) * (a * c)⁻¹ * (b * d)⁻¹
-      = a * (c * b) * d * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by group
-    _ = a * (b * c) * d * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by rw [hc' b]
-    _ = a * b * (c * d * c⁻¹) * a⁻¹ * d⁻¹ * b⁻¹ := by group
-    _ = a * b * d * a⁻¹ * d⁻¹ * b⁻¹ := by rw [← hc' d]; group
-    _ = a * b * (d * a⁻¹) * d⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * d) * d⁻¹ * b⁻¹ := by rw [← hd' a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 theorem rankTwoCentral_of_sp4 {Q : Type} [Group Q] [Finite Q] (hQ : IsQuasisimple Q)
     (hO : pPrimeCore 2 Q = ⊥) {k : Type} [Field k] [Finite k] (hk : ringChar k ≠ 2)
     (e : Q ⧸ center Q ≃* StatedProj (StatedSp 2 k)) {z : Q} (hzZ : z ∈ center Q)
@@ -206,7 +172,7 @@ theorem rankTwoCentral_of_sp4 {Q : Type} [Group Q] [Finite Q] (hQ : IsQuasisimpl
     · exact h2
   have h2 : IsPGroup 2 πE.ker := by
     intro g
-    obtain ⟨n, hn⟩ := isPGroup_center_of_pPrimeCore_eq_bot hO
+    obtain ⟨n, hn⟩ := OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot hO
       ⟨((g : ↥E) : Sp × Q).2, hkerE g g.2⟩
     have h1 : ((g : ↥E) : Sp × Q).1 = 1 := g.2
     refine ⟨n, Subtype.ext (Subtype.ext (Prod.ext ?_ ?_))⟩
@@ -235,7 +201,7 @@ theorem rankTwoCentral_of_sp4 {Q : Type} [Group Q] [Finite Q] (hQ : IsQuasisimpl
       refine commutator_le.mpr fun y₁ _ y₂ _ => ?_
       obtain ⟨x₁, c₁, hc₁, rfl⟩ := hτZ y₁
       obtain ⟨x₂, c₂, hc₂, rfl⟩ := hτZ y₂
-      rw [commutatorElement_mul_central hc₁ hc₂, ← map_commutatorElement]
+      rw [sd_commutator_mul_central hc₁ hc₂, ← map_commutatorElement]
       exact ⟨_, rfl⟩
     rw [Group.IsPerfect.commutator_eq_top, top_le_iff] at hle
     exact MonoidHom.range_eq_top.mp hle

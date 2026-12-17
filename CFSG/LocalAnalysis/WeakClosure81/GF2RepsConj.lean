@@ -138,16 +138,6 @@ theorem map_mem_irrSet {X : Subgroup (MulAut W)} {g : MulAut W}
     have h := congrArg (Subgroup.map g.toMonoidHom) hJI'
     rwa [gf2_Conj_map_inv'] at h
 
-theorem stableUnder_iSup_of_map_mem {Y : Subgroup (MulAut W)} {S : Set (Subgroup W)}
-    (hS : ∀ I ∈ S, ∀ y ∈ Y, I.map y.toMonoidHom ∈ S) : StableUnder Y (⨆ I ∈ S, I) := by
-  intro y hy u hu
-  have hle : (⨆ I ∈ S, I).map y.toMonoidHom ≤ ⨆ I ∈ S, I := by
-    rw [Subgroup.map_iSup]
-    refine iSup_le fun I => ?_
-    rw [Subgroup.map_iSup]
-    exact iSup_le fun hI => le_iSup₂_of_le (I.map y.toMonoidHom) (hS I hI y hy) le_rfl
-  exact hle (Subgroup.mem_map.mpr ⟨u, hu, rfl⟩)
-
 theorem stableUnder_iSup_irrSet {Y H : Subgroup (MulAut W)}
     (hn : ∀ y ∈ Y, ∀ h ∈ H, y * h * y⁻¹ ∈ H) : StableUnder Y (⨆ I ∈ irrSet H, I) := by
   refine stableUnder_iSup_of_map_mem fun I hI y hy => ?_

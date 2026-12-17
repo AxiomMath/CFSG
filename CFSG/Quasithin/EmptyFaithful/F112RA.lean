@@ -53,7 +53,7 @@ theorem exists_elemAbelian_card_ge {T Mc M H : Subgroup G} (hs : Setting152 T Mc
   have hUH : U ≤ H :=
     conjClosure_le fun h hh z hz => H.mul_mem (H.mul_mem hh (hTH (hVT hz))) (H.inv_mem hh)
   have hUab : IsElemAbelian 2 U := c319.elemAbelian
-  have hUp : IsPGroup 2 U := B2F.isPGroup_of_isElemAbelian hUab
+  have hUp : IsPGroup 2 U := G92.isPGroup_two_of_elem hUab
   have hUP : U ≤ P := le_pCoreOf_of_le_normalizer hUH hnorm hUp
   refine ⟨hUab, hUP, hPT, hnorm, ?_⟩
   obtain ⟨A, hA⟩ := c319.exists_A

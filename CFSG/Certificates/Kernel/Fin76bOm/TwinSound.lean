@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Fin76bOm.Twin
 public import CFSG.Certificates.Kernel.YoshQ.ReplaySound
 public import CFSG.Certificates.Kernel.YoshQ.TwinSound
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -12,22 +13,6 @@ open CFSG.KC.YoshQ CFSG.KC.Enum CFSG.Sporadic.Th.Native CFSG.Sporadic.SmallOddCo
 open CFSG.Sporadic.SmallOddCore.Native CFSG.Sporadic.Schreier.Native CFSG.EvenSporadicStandard.Fin76b
 
 variable {n w : Nat}
-
-theorem find?_congr' {l : List Nat} {p q : Nat → Bool} (h : ∀ x ∈ l, p x = q x) :
-    l.find? p = l.find? q := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.find?_cons, List.find?_cons, h a List.mem_cons_self,
-      ih fun x hx => h x (List.mem_cons_of_mem _ hx)]
-
-theorem all_congr' {l : List Nat} {p q : Nat → Bool} (h : ∀ x ∈ l, p x = q x) :
-    l.all p = l.all q := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.all_cons, List.all_cons, h a List.mem_cons_self,
-      ih fun x hx => h x (List.mem_cons_of_mem _ hx)]
 
 theorem toArray_map_tabN_getElem! (L : List Nat) {a : Nat} (ha : a < L.length) :
     ((L.map (tabN n w)).toArray)[a]! = tabN n w (L.getD a 0) := by
@@ -66,9 +51,9 @@ theorem tblClosedOK_tabN (d : Dims n w) (L : List Nat) :
     tblClosedOK n (L.map (tabN n w)).toArray = closedN n w L := by
   unfold tblClosedOK closedN
   simp only [List.size_toArray, List.length_map]
-  apply all_congr'
+  apply all_congr_mem
   intro a ha
-  apply all_congr'
+  apply all_congr_mem
   intro b hb
   have ha' := List.mem_range.1 ha
   have hb' := List.mem_range.1 hb

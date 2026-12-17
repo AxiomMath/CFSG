@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4HDChain
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4HDData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,23 +13,6 @@ open CFSG Subgroup CFSG.Sporadic.HeldB CFSG.ComponentClassification.UnbalancedLa
 open scoped Pointwise
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem card_le_two_mul_card_inf_of_mul {F H : Subgroup X} {x : X} (hxF : x ∈ F)
-    (hH : ∀ f ∈ F, f ∉ H → x⁻¹ * f ∈ H) : Nat.card F ≤ 2 * Nat.card ↥(F ⊓ H) := by
-  classical
-  let g : F → ↥(F ⊓ H) ⊕ ↥(F ⊓ H) := fun f =>
-    if hf : (f : X) ∈ H then Sum.inl ⟨f, mem_inf.mpr ⟨f.2, hf⟩⟩
-    else Sum.inr ⟨x⁻¹ * f, mem_inf.mpr ⟨mul_mem (inv_mem hxF) f.2, hH f f.2 hf⟩⟩
-  have hg : Function.Injective g := by
-    intro f₁ f₂ h12
-    by_cases h1 : (f₁ : X) ∈ H <;> by_cases h2 : (f₂ : X) ∈ H <;>
-      simp only [g, h1, h2, dite_true, dite_false, Sum.inl.injEq, Sum.inr.injEq,
-        reduceCtorEq] at h12
-    · exact Subtype.ext (congrArg (fun w : ↥(F ⊓ H) => (w : X)) h12)
-    · exact Subtype.ext (mul_left_cancel (congrArg (fun w : ↥(F ⊓ H) => (w : X)) h12))
-  have := Nat.card_le_card_of_injective g hg
-  rw [Nat.card_sum] at this
-  omega
 
 namespace SwapData
 
@@ -64,7 +48,7 @@ theorem mem_sup_of_mem {x : X} (hxT : x ∈ T) (hxN : x ∈ normalizer (K : Set 
     x ∈ T ⊓ K ⊔ T ⊓ conjugate K a := by
   have hcoreK : ∀ J : Subgroup X, (T ⊓ normalizer (J : Set X) ⊓ coreActionKernel J) ≤
       normalizer ((T ⊓ normalizer (J : Set X) ⊓ J : Subgroup X) : Set X) :=
-    fun J p hp => mem_normalizer_inf (le_normalizer (mem_inf.mp hp).1)
+    fun J p hp => mem_normalizer_inf_of_mem (le_normalizer (mem_inf.mp hp).1)
       (mem_coreActionKernel.mp (mem_inf.mp hp).2).1
   have hxset : x ∈ ((T ⊓ normalizer (K : Set X) ⊓ K : Subgroup X) : Set X) *
       ((T ⊓ normalizer (K : Set X) ⊓ coreActionKernel K : Subgroup X) : Set X) := by
@@ -79,7 +63,7 @@ theorem mem_sup_of_mem {x : X} (hxT : x ∈ T) (hxN : x ∈ normalizer (K : Set 
   have hp2 : p ∈ conjugate K a ⊔ coreActionKernel (conjugate K a) := by
     have hp' : p = t⁻¹ * x := by rw [← hxeq]; group
     rw [hp']
-    exact mul_mem (mem_sup_right (inv_mem (h.le_coreActionKernel.1 (mem_inf.mp ht).2))) hx2
+    exact mul_mem (Subgroup.mem_sup_right (inv_mem (h.le_coreActionKernel.1 (mem_inf.mp ht).2))) hx2
   have hpset : p ∈ ((T ⊓ normalizer (conjugate K a : Set X) ⊓ conjugate K a : Subgroup X) :
       Set X) * ((T ⊓ normalizer (conjugate K a : Set X) ⊓ coreActionKernel (conjugate K a) :
         Subgroup X) : Set X) := by
@@ -98,8 +82,8 @@ theorem mem_sup_of_mem {x : X} (hxT : x ∈ T) (hxN : x ∈ normalizer (K : Set 
     rw [h.kernel_eq_bot, mem_bot] at hmem
     exact hmem
   rw [← hxeq, ← hpeq, hp'1, mul_one]
-  exact mul_mem (mem_sup_left (mem_inf.mpr ⟨(mem_inf.mp (mem_inf.mp ht).1).1,
-    (mem_inf.mp ht).2⟩)) (mem_sup_right (mem_inf.mpr ⟨(mem_inf.mp (mem_inf.mp ht').1).1,
+  exact mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨(mem_inf.mp (mem_inf.mp ht).1).1,
+    (mem_inf.mp ht).2⟩)) (Subgroup.mem_sup_right (mem_inf.mpr ⟨(mem_inf.mp (mem_inf.mp ht').1).1,
     (mem_inf.mp ht').2⟩))
 
 include e₁ e₂ in
@@ -114,7 +98,7 @@ theorem exists_connected_of_le (hOut : HeldOuterInvolutionRank) {ζ : X}
   have hRT : T ⊓ K ⊔ T ⊓ conjugate K a ≤ T := sup_le inf_le_left inf_le_left
   by_cases hFR : F ≤ T ⊓ K ⊔ T ⊓ conjugate K a
   · exact ⟨F, hFR, hFr, hFT, hFr, Relation.ReflTransGen.refl⟩
-  obtain ⟨x, hxF, hxR⟩ := IsConcreteLE.not_le_iff_exists.mp hFR
+  obtain ⟨x, hxF, hxR⟩ := not_le_iff_exists_mem_notMem.mp hFR
   have hxT : x ∈ T := hFT hxF
   have hxN : x ∈ normalizer (K : Set X) := (hFU hxF).2
   have hζT : ζ ∈ T := hRT hζR

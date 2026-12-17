@@ -21,10 +21,7 @@ theorem barHom_eq_pow (c : K) : barHom c = c ^ (2 ^ 1) := by
   show c ^ 2 = c ^ (2 ^ 1)
   norm_num
 
-theorem barHom_bijective : Function.Bijective barHom :=
-  (Finite.injective_iff_bijective).1 barHom.injective
-
-@[expose] noncomputable def barEquiv : K ≃+* K := RingEquiv.ofBijective barHom barHom_bijective
+@[expose] noncomputable def barEquiv : K ≃+* K := RingEquiv.ofBijective barHom C2E6Std.barHom_bijective
 
 theorem barEquiv_toRingHom : (barEquiv : K ≃+* K).toRingHom = barHom := RingHom.ext fun _ => rfl
 
@@ -62,3 +59,14 @@ theorem standard_twisted_e6_group_simple :
     exact Group.IsPerfect.not_isSolvable _ hsolv
 
 end CFSG.Monster.B.E6
+
+end
+
+namespace CFSG.Monster.Existence
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Chevalley.C2E6Overlap
+open CFSG.LieType.Chevalley.C2E6Std
+
+end CFSG.Monster.Existence

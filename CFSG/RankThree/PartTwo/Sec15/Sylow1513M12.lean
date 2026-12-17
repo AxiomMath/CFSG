@@ -5,9 +5,6 @@ import CFSG.RankThree.PartTwo.Sec15.Item1513Res3ProofTransOut
 import CFSG.RankThree.PartTwo.Sec15.Item1513StepsProofTools
 import CFSG.RankThree.PartTwo.Sec17.Item17Q0ProofTools
 import CFSG.Goldschmidt.Steps.G310Basic
-public import Certificates.Certificate3029
-public import Certificates.Certificate3086
-public import Certificates.Certificate3139
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.RealThreeBasic
 import CFSG.RankThree.PartTwo.Sec15.Item1513ProofTools
 import CFSG.RankThree.PartTwo.Sec15.Item1513ProofNoTransv
@@ -72,6 +69,8 @@ import CFSG.RankThree.PartTwo.Sec8.Hering611SImg2
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -120,7 +119,7 @@ theorem exists_inv_of_irreducible {A L : Subgroup G} {c : G} (hD : Sec13Data G A
   obtain ⟨j, hjN, hjH, rfl⟩ := Sec4.mem_autIn_iff.mp hι
   refine ⟨j, hjH.1, fun b hb => ?_⟩
   have h1 := congrArg Subtype.val (hιinv ⟨b, hb⟩)
-  rw [Sec4.normalizerMonoidHom_apply_coe] at h1
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom] at h1
   simpa using h1
 
 theorem false_of_m12
@@ -202,7 +201,7 @@ theorem false_of_m12
   have hD3 : IsPGroup 3 D := fun g => ⟨1, Subtype.ext (by simpa using hA.2 _ g.2.1.1)⟩
   set Q := Subgroup.zpowers w ⊔ D with hQ
   have hQ3 : IsPGroup 3 Q := IsPGroup.to_sup_of_normal_right'
-    (Proof1513Steps.isPGroup_zpowers_of_pow_three hw3) hD3 (Subgroup.zpowers_le.mpr hwD)
+    (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hw3) hD3 (Subgroup.zpowers_le.mpr hwD)
   have hQD : Q ≤ Subgroup.normalizer (D : Set G) :=
     sup_le (Subgroup.zpowers_le.mpr hwD) Subgroup.le_normalizer
   have hQD' : Q ⊓ D ≠ ⊥ := by rwa [inf_eq_right.mpr le_sup_right]
@@ -234,7 +233,7 @@ theorem false_of_m12
     rw [Set.mem_singleton_iff.mp hy]
     exact hD.commute hD.mem_A hzD.1.1
   have hE9 : Nat.card (Subgroup.zpowers z ⊔ Subgroup.zpowers c : Subgroup G) = 9 := by
-    have h1 := Sec6.card_sup_mul_card_inf hzcN
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hzcN
     rw [hdisj, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, hz3, hco3] at h1
     exact h1
   have hEle : Subgroup.zpowers z ⊔ Subgroup.zpowers c ≤
@@ -304,7 +303,7 @@ theorem false_of_m12
   obtain ⟨χ⟩ := hχ
   have ψ := χ.trans ψK
   rcases htypes with ⟨p, e, hp, -, hL3⟩ | ⟨⟨χ7⟩⟩ | ⟨⟨χ22⟩⟩
-  · exact KFacts.KS14.not_isoLThreePi_M12 p e (Proof1511.isoLThreePi_of_mulEquiv ψ hL3)
+  · exact KFacts.KS14.not_isoLThreePi_M12 p e (isoLThreePi_of_mulEquiv' ψ hL3)
   · exact (Proof1514.isEmpty_mulEquiv_M12_of_A7 χ7).false ψ
   · exact (Proof1514.isEmpty_mulEquiv_M12_of_M22 χ22).false ψ
 

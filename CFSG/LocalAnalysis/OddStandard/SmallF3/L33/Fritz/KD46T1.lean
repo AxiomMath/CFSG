@@ -9,9 +9,6 @@ open CFSG.ComponentClassification.HSFLit
 
 open CFSG Subgroup Equiv SD SDKD
 
-theorem word_ψ_inj : ∀ i l i' l' : Fin 2,
-    z8 ^ (i : ℕ) * k8 ^ (l : ℕ) = z8 ^ (i' : ℕ) * k8 ^ (l' : ℕ) → i = i' ∧ l = l' := by decide
-
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : SDData t L}
   {C : A.CaseKD} (S : KDBase A C)
 
@@ -26,7 +23,7 @@ theorem B_word_inj {i j l i' j' l' : ℕ} (hi : i < 2) (hj : j < 2) (hl : l < 2)
       ψX_mul (pow_mem (z_mem_T S) _) (pow_mem A.t_mem_T _), ψX_pow (z_mem_T S),
       ψX_pow A.t_mem_T, ψX_pow (k_mem_T S), ψ_z, ψX_t, ψ_k, one_pow, mul_one]
   rw [hw, hw] at hψ
-  obtain ⟨h1, h2⟩ := word_ψ_inj ⟨i, hi⟩ ⟨l, hl⟩ ⟨i', hi'⟩ ⟨l', hl'⟩ hψ
+  obtain ⟨h1, h2⟩ := KD46.word_ψ_inj ⟨i, hi⟩ ⟨l, hl⟩ ⟨i', hi'⟩ ⟨l', hl'⟩ hψ
   have hi'' : i = i' := congrArg Fin.val h1
   have hl'' : l = l' := congrArg Fin.val h2
   subst hi'' hl''
@@ -36,8 +33,8 @@ theorem B_word_inj {i j l i' j' l' : ℕ} (hi : i < 2) (hj : j < 2) (hl : l < 2)
     exact mul_right_cancel (mul_left_cancel h)
   interval_cases j <;> interval_cases j'
   · rfl
-  · exact absurd (by simpa using ht) (t_ne_one' (A := A)).symm
-  · exact absurd (by simpa using ht) (t_ne_one' (A := A))
+  · exact absurd (by simpa using ht) (SD.t_ne_one (A := A)).symm
+  · exact absurd (by simpa using ht) (SD.t_ne_one (A := A))
   · rfl
 
 @[expose] def orbT : Set X := {b | ∃ n ∈ normalizer (S.TE : Set X), n * t * n⁻¹ = b}
@@ -53,7 +50,7 @@ omit [Finite X] in
 include A in
 theorem not_conjTo_one : ¬ ConjTo t (1 : X) := by
   rintro ⟨g, hg⟩
-  apply t_ne_one' (A := A)
+  apply SD.t_ne_one (A := A)
   calc t = g⁻¹ * (g * t * g⁻¹) * g := by group
     _ = 1 := by rw [hg]; group
 
@@ -99,7 +96,7 @@ theorem exists_T₁ (hnot : ¬ SectRank4 X) :
     have hwN' : w ∈ N := normalizer_T_le S hwN
     have hle : A.T ⊔ zpowers w ≤ N := sup_le hTN (zpowers_le.mpr hwN')
     have hlt' : A.T < A.T ⊔ zpowers w :=
-      lt_of_le_of_ne le_sup_left fun h => hwT (h ▸ mem_sup_right (mem_zpowers w))
+      lt_of_le_of_ne le_sup_left fun h => hwT (h ▸ Subgroup.mem_sup_right (mem_zpowers w))
     have h1 := card_lt_of_lt hlt'
     obtain ⟨m, hm⟩ := hwp.exists_card_eq
     have hdvd : Nat.card (A.T ⊔ zpowers w : Subgroup X) ∣ Nat.card N :=

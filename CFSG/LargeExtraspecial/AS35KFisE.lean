@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.AS35KFisD
 public import CFSG.LargeExtraspecial.AS35KFixC
 public import CFSG.LargeExtraspecial.AS35LAut
 public import CFSG.LargeExtraspecial.AS35KFisC
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -36,7 +37,7 @@ theorem false_of_case5_big (hs : IsSimpleGroup T.zGen) (hC : centralizer (T.zGen
   have hnaX : ∃ a b : R3 f, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hna
     exact ⟨ψ a, ψ b, fun h => hab (ψ.injective (by rw [map_mul, map_mul, h]))⟩
-  have hcommX := AS35K.commutator_eq_top_of_simple hnaX
+  have hcommX := commutator_eq_top_of_simple hnaX
   have hS : IsSimpleGroup (_root_.commutator (R3 f)) :=
     ((MulEquiv.subgroupCongr hcommX).trans topEquiv).isSimpleGroup
   have hna' : ∃ a b : _root_.commutator (R3 f), a * b ≠ b * a := by
@@ -132,7 +133,7 @@ theorem false_of_case5_big (hs : IsSimpleGroup T.zGen) (hC : centralizer (T.zGen
           intro l
           apply Subtype.ext
           simp only [coe_mul, coe_inv, inv_mul_cancel_left]
-          exact commute_of_mem_localGroup' l.2
+          exact Classification.mul_eq_of_mem_localGroup l.2
         have heq : starImage (D3 f) (reflBar f v) ⟨ψ ℓ, hg⟩ =
             starImage (D3 f) (reflBar f v) ⟨ψ ℓ * reflBar f v, hg'⟩ := by
           rw [starImage, starImage, QuotientGroup.eq]

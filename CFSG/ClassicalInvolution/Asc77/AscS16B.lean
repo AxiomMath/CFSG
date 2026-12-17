@@ -45,7 +45,7 @@ theorem exists_layer_emb (hΩ : HypOmegaMod p f Ω) (u : G) :
   set C : Subgroup G := Subgroup.centralizer ({u} : Set G) with hC
   have hYC : Y ≤ C := exactLayer_le_centralizer Ω u
   have hOnorm : ∀ g ∈ C, g ∈ Subgroup.normalizer (oddCoreOf Y : Set G) := fun g hg =>
-    T7L.mem_normalizer_oddCoreOf
+    mem_normalizer_oddCore_of_mem_normalizer
       (mem_normalizer_iff_conjSub_eq.mpr (conjSub_exactLayer hΩ.conjInvariant hg))
   let N₁ : Subgroup ↥C := (oddCoreOf Y).subgroupOf C
   have hN₁ : N₁.Normal := by

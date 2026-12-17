@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Schreier.PairJ2Faithful
 public import CFSG.Sporadic.Schreier.PairJ2Check
+import Certificates.Kernel.SporSch.Pair.J2Fib
 
 public noncomputable section
 
@@ -10,14 +11,10 @@ namespace CFSG.Sporadic.Schreier
 open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
   CFSG.Sporadic.Schreier.PairNative
 
-theorem j2ChainArrays :
-    ChainArrays j2Chain (j2StrongArrs.extract 0 2) j2StrongArrs PairJ2.baseArr j2Words :=
-  chainArrays_ofArrays fun j hj => j2CertOK_parts.2.2.2.1 j (by simpa [j2StrongArrs] using hj)
-
 theorem j2Chain_valid :
     ValidSchreier j2Chain ∧ ∀ i : Fin j2Chain.baseCount,
     j2Chain.orbitSize i = ((rawLevels 315 j2StrongArrs PairJ2.baseArr)[(i : ℕ)]!).pts.size :=
-  validSchreier_of_chainOK j2ChainArrays (by norm_num) PairJ2.chain_check.1
+  validSchreier_of_chainOK CertificateChecks.KernelSporSch.PJ2Fib.arrs (by norm_num) PairJ2.chain_check.1
 
 theorem j2Chain_baseCount : j2Chain.baseCount = 3 := rfl
 

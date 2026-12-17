@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TorusAtDatum
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TorusAtCore
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -15,12 +16,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Ti
 open scoped Matrix
 
 set_option linter.unusedSectionVars false
-
-theorem commutator_self_eq_of_commutator_top {G : Type*} [Group G] {A : Subgroup G}
-    (h : commutator ↥A = ⊤) : ⁅A, A⁆ = A := by
-  have h1 : ⁅A, A⁆ = Subgroup.map A.subtype ⁅(⊤ : Subgroup ↥A), (⊤ : Subgroup ↥A)⁆ := by
-    rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rw [h1, ← commutator_def, h, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 section Descent
 
@@ -59,7 +54,7 @@ theorem langDescent_untw (d : ℕ)
   have hidx := (finite_fixed_subgroup_rational d hτ Fr hFr D.fix (fun x hx => ((hfix x).1 hx).1)
       (fun x hx => ((hfix x).1 hx).2)).1
   have hperfI : ⁅ι.range, ι.range⁆ = ι.range := by
-    rw [hrange, ← Subgroup.map_commutator, commutator_self_eq_of_commutator_top hperf]
+    rw [hrange, ← Subgroup.map_commutator, commutator_self_eq_of_commutator_eq_top hperf]
   have hd3 : d ≤ 3 := by rcases hτ with ⟨-, rfl⟩ | ⟨-, rfl⟩ | ⟨-, rfl⟩ <;> omega
   have hd0 : 0 < d := by rcases hτ with ⟨-, rfl⟩ | ⟨-, rfl⟩ | ⟨-, rfl⟩ <;> omega
   refine ⟨hfin, hle, fun P hPX hP => hrange ▸ hrat P hPX hP, ?_⟩

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem19W
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,7 +31,7 @@ namespace L619
 theorem mem_normalizer_conjClosure {g : G} {Z X : Subgroup G}
     (hZ : g ∈ Subgroup.normalizer (Z : Set G)) (hX : g ∈ Subgroup.normalizer (X : Set G)) :
     g ∈ Subgroup.normalizer (conjClosure Z X : Set G) := by
-  refine mem_normalizer_of_forall_conj_mem_of_le fun w hw => ?_
+  refine od_mem_normalizer_of_conj_subset fun w hw => ?_
   have key : conjClosure Z X ≤ (conjClosure Z X).comap (MulAut.conj g).toMonoidHom := by
     refine CFSG.Quasithin.conjClosure_le fun x hx u hu => ?_
     show g * (x * u * x⁻¹) * g⁻¹ ∈ conjClosure Z X
@@ -45,16 +48,9 @@ theorem le_normalizer_zpowers {Y : Subgroup G} {z : G}
     Y ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) := by
   intro g hg
   have hgz : g ∈ Subgroup.centralizer ((Subgroup.zpowers z : Subgroup G) : Set G) := by
-    rw [centralizer_zpowers_eq]
+    rw [centralizer_zpowers']
     exact hY hg
   exact Subgroup.centralizer_le_normalizer _ hgz
-
-omit [Finite G] in
-theorem centralizer_le_centralizer_singleton {Z : Subgroup G} {z : G} (hz : z ∈ Z) :
-    Subgroup.centralizer (Z : Set G) ≤ Subgroup.centralizer ({z} : Set G) := by
-  intro i hi
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  exact (Subgroup.mem_centralizer_iff.mp hi z hz).symm
 
 omit [Finite G] in
 theorem isElemAbelian_conjClosure {Z X : Subgroup G} (hZ : IsElemAbelian 2 Z)
@@ -127,12 +123,12 @@ theorem pCoreOf_I_le_K2 (h432 : Stmt4_3_2) (z : G) :
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((inf_le_left.trans h.toHyp611.le_T).trans le_sup_right)
       (sup_le hIN h.toHyp611Nat.T_le_normalizer_ZS)
-      ((B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian).to_le inf_le_left)
+      ((G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian).to_le inf_le_left)
   have hIT : IsInHS T M L V (Subgroup.centralizer (ch6ZS T L V : Set G) ⊔ T) := by
     refine ⟨⟨le_sup_right, fun h0 => h.toHyp611Nat.ZS_ne_bot ?_⟩,
       fun hle => h.not_le (le_sup_left.trans hle), ?_⟩
     · rw [← le_bot_iff, ← h0]; exact hZO
-    · exact oTwoUpper_le_of_pow_mem fun x hx => exists_pow_mem_of_le_normalizer h.sylow.1 hTI hx
+    · exact oTwoUpper_le_of_pow_mem fun x hx => exists_two_pow_mem_of_mem_sup h.sylow.1 hTI hx
   have h17 := (stmt6_1_17 h432 G T M L V n h _ hIT).2.1.2.2
   rw [inf_eq_right.mpr le_sup_left] at h17
   intro x hx
@@ -155,7 +151,7 @@ theorem commutator_E_K1_mem {z : G} (hz1 : z ≠ 1)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hzmem : z ∈ ch6ZS T L V ⊓ conjSub y (ch6ZS T L V) := hzZ ▸ Subgroup.mem_zpowers z
   have hIz : ch619I T L V ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) :=
-    L619.le_normalizer_zpowers (L619.centralizer_le_centralizer_singleton hzmem.1)
+    L619.le_normalizer_zpowers (cent_le_cent_of_mem hzmem.1)
   have hIK1 : ch619I T L V ≤ Subgroup.normalizer (ch619K1 T L V z : Set G) :=
     le_normalizer_centralizerMod hIz Subgroup.le_normalizer (centralizer_ZS_le_normalizer_W hzmem.1)
   have hK1N := (c.K1_le_normalizer_ZE h hz1 hzZ hVBF).trans
@@ -225,7 +221,7 @@ theorem le_K2_of_normal_of (h432 : Stmt4_3_2) {z : G} (hzS : z ∈ ch6ZS T L V)
   set K2 := ch619K2 T L V z with hK2
   have hIN : I ≤ Subgroup.normalizer (ch6ZS T L V : Set G) := Subgroup.centralizer_le_normalizer _
   have hIz : I ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) :=
-    L619.le_normalizer_zpowers (L619.centralizer_le_centralizer_singleton hzS)
+    L619.le_normalizer_zpowers (cent_le_cent_of_mem hzS)
   have hzZ' : Subgroup.zpowers z ≤ ch6ZS T L V := Subgroup.zpowers_le.mpr hzS
   have hK1K2 : K1 ≤ K2 := fun k hk => ⟨hk.1, hIN hk.1, fun w hw => hzZ' (hk.2.2 w hw)⟩
   have hc : ∀ k ∈ X ⊓ K1, ∀ p ∈ X, k * p * k⁻¹ * p⁻¹ ∈ pCoreOf 2 X := by
@@ -283,7 +279,7 @@ theorem commutator_inf_K1_mem {z : G} {X : Subgroup G} (hXI : X ≤ ch619I T L V
 theorem sq_mem_K1 {z : G} (hzS : z ∈ ch6ZS T L V) :
     ∀ k ∈ ch619K2 T L V z, k ^ 2 ∈ ch619K1 T L V z := by
   have hIz : ch619I T L V ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) :=
-    L619.le_normalizer_zpowers (L619.centralizer_le_centralizer_singleton hzS)
+    L619.le_normalizer_zpowers (cent_le_cent_of_mem hzS)
   intro k hk
   refine ⟨(ch619I T L V).pow_mem hk.1 2, hIz ((ch619I T L V).pow_mem hk.1 2), fun w hw => ?_⟩
   have ha := hk.2.2 w hw
@@ -350,7 +346,7 @@ theorem conj_ZE_le_W {z : G} (hz1 : z ≠ 1)
     {g : G} (hg : g ∈ Subgroup.normalizer (ch619W T L V z : Set G)) :
     conjSub g (conjSub y (ch6ZS T L V)) ≤ ch619W T L V z := by
   have := conjSub_mono g (c.ZE_le_W h hz1 hzZ hVBF)
-  rwa [conjSub_eq_of_mem_normalizer' hg] at this
+  rwa [zl_conjSub_eq hg] at this
 
 end Cfg619
 
@@ -360,9 +356,9 @@ theorem conj_ZE_inf_ZS {Z : Subgroup G} {y z g : G}
     (hgZ : g ∈ Subgroup.normalizer (Z : Set G)) (hgz : g ∈ Subgroup.centralizer ({z} : Set G)) :
     conjSub g (conjSub y Z) ⊓ Z = Subgroup.zpowers z := by
   have h1 : conjSub g (Z ⊓ conjSub y Z) = Z ⊓ conjSub g (conjSub y Z) := by
-    rw [conjSub_inf, conjSub_eq_of_mem_normalizer' hgZ]
+    rw [conjSub_inf, zl_conjSub_eq hgZ]
   have h2 : conjSub g (Subgroup.zpowers z) = Subgroup.zpowers z := by
-    apply conjSub_eq_of_mem_normalizer'
+    apply zl_conjSub_eq
     exact L619.le_normalizer_zpowers le_rfl hgz
   rw [← hzZ, h2] at h1
   rw [inf_comm]

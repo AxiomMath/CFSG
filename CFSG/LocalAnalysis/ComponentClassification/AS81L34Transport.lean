@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Cover
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step13Basic
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -58,7 +60,7 @@ theorem eq_of_map_eq_of_isPGroup (hodd : Odd (Nat.card φ.ker)) {H : Subgroup A}
   have h1 : x⁻¹ * y ∈ H ⊓ φ.ker :=
     ⟨H.mul_mem (H.inv_mem hx) hy,
       MonoidHom.mem_ker.mpr (by rw [map_mul, map_inv, h, inv_mul_cancel])⟩
-  rw [AschbacherTightEmbedding.two_subgroup_of_odd_eq_bot _ _ (hH.to_le inf_le_left)
+  rw [two_in_odd_eq_bot _ _ (hH.to_le inf_le_left)
     (hodd.of_dvd_nat (card_dvd_of_le inf_le_right)) le_rfl, mem_bot, inv_mul_eq_one] at h1
   exact h1
 
@@ -115,7 +117,7 @@ theorem L34Cover.exists_std (c : L34Cover A) (hO : standardComponentOddCore A �
     (by rw [MonoidHom.ker_id]; exact bot_le)
     (by
       rw [MonoidHom.ker_id]
-      exact isElementaryAbelian_of_sq_eq_one fun x hx => by
+      exact LocalAnalysis.GorensteinLyons.SteinbergCH.isElementaryAbelian_of_forall_sq_eq_one fun x hx => by
         rw [mem_bot] at hx
         rw [hx, one_pow])
   set S := T.mapSurjective hφ₀
@@ -148,17 +150,6 @@ section Component
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem eq_one_of_isPGroup_zpowers_of_odd {X : Type} [Group X] [Finite X] {z : X}
-    (h2 : IsPGroup 2 (zpowers z)) (hodd : Odd (orderOf z)) : z = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := h2.exists_card_eq
-  rw [Nat.card_zpowers] at hn
-  rcases n with _ | n
-  · rw [pow_zero] at hn
-    exact orderOf_eq_one_iff.mp hn
-  · rw [hn, pow_succ] at hodd
-    exact absurd hodd (by simp [Nat.odd_mul])
-
 theorem nonempty_l34Cover_of_odd {A : Subgroup G} (hq : CFSG.Open.IsQuasisimple ↥A)
     (hL : TypeL34 (rankTwoQuot A)) (hodd : Odd (Nat.card (center ↥A))) :
     Nonempty (L34Cover ↥A) := by
@@ -166,13 +157,6 @@ theorem nonempty_l34Cover_of_odd {A : Subgroup G} (hq : CFSG.Open.IsQuasisimple 
   have hz1 : z = 1 := eq_one_of_isPGroup_zpowers_of_odd h2
     (hodd.of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hz))
   rw [hz1, one_pow]
-
-omit [Finite G] in
-theorem mem_normalizer_of_mem_normalizer_subgroupOf {A H : Subgroup G} (hHA : H ≤ A) {n : ↥A}
-    (hn : n ∈ normalizer ((H.subgroupOf A : Subgroup ↥A) : Set ↥A)) :
-    (n : G) ∈ normalizer (H : Set G) := by
-  rw [← subgroupOf_normalizer_eq hHA, mem_subgroupOf] at hn
-  exact hn
 
 theorem map_centerIn_eq {A B : Type} [Group A] [Group B] [Finite A] (φ : A →* B)
     (hodd : Odd (Nat.card φ.ker)) {T : Subgroup A} (hT : IsPGroup 2 T) :
@@ -202,7 +186,7 @@ theorem exists_conj_eq_of_card_sixteen {A H : Subgroup G} (hq : CFSG.Open.IsQuas
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨c⟩ := nonempty_l34Cover_of_odd hq hL hodd
   have hO := oddCore_le_center hq.1 hq.2
-  have hH₀ : IsPGroup 2 (H.subgroupOf A) := (isPGroup_two_of_isElemAbelian hH).comap_subtype
+  have hH₀ : IsPGroup 2 (H.subgroupOf A) := (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hH).comap_subtype
   obtain ⟨T, hT⟩ := hH₀.exists_le_sylow
   obtain ⟨φ, hφs, hφk, hφT⟩ := c.exists_std hO T
   have hkerodd : Odd (Nat.card φ.ker) := by rw [hφk]; exact hodd
@@ -234,7 +218,7 @@ theorem exists_conj_eq_of_card_sixteen {A H : Subgroup G} (hq : CFSG.Open.IsQuas
   have hnh : n * h₀ * n⁻¹ = h₀' :=
     eq_of_map_eq_of_isPGroup φ hkerodd hH₀ ((mem_normalizer_iff.mp hnN h₀).mp hh₀) hh₀'
       (by rw [map_mul, map_mul, map_inv, hy])
-  exact ⟨n, ⟨n.2, mem_normalizer_of_mem_normalizer_subgroupOf hHA hnN⟩,
+  exact ⟨n, ⟨n.2, OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hHA hnN⟩,
     congrArg Subtype.val hnh⟩
 
 theorem exists_torus_of_card_sixteen {A H T : Subgroup G} (hq : CFSG.Open.IsQuasisimple ↥A)
@@ -299,8 +283,8 @@ theorem exists_torus_of_card_sixteen {A H T : Subgroup G} (hq : CFSG.Open.IsQuas
     mem_normalizer_of_map φ hkerZ hkerodd hH₀ (hi ▸ hyR)
   have hnW : n ∈ normalizer (((centerIn T).subgroupOf A : Subgroup ↥A) : Set ↥A) :=
     mem_normalizer_of_map φ hkerZ hkerodd hW₀2 (hWφ ▸ hyW)
-  refine ⟨n, ⟨⟨n.2, mem_normalizer_of_mem_normalizer_subgroupOf hHA hnH⟩,
-    mem_normalizer_of_mem_normalizer_subgroupOf hWA hnW⟩, fun w hw hfix => ?_⟩
+  refine ⟨n, ⟨⟨n.2, OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hHA hnH⟩,
+    OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hWA hnW⟩, fun w hw hfix => ?_⟩
   set w₀ : ↥A := ⟨w, hWA hw⟩
   have hw₀ : w₀ ∈ (centerIn T).subgroupOf A := hw
   have hfix₀ : n * w₀ * n⁻¹ = w₀ := Subtype.ext hfix

@@ -55,7 +55,7 @@ private theorem isL34Type_right_of_l34SuzOddZero {P : Subgroup G}
       center ↥(P.map (MulAut.conj t).toMonoidHom)) := by
   let e : ↥P ≃* ↥(P.map (MulAut.conj t).toMonoidHom) :=
     P.equivMapOfInjective (MulAut.conj t).toMonoidHom (MulAut.conj t).injective
-  exact LieType.CurtisTits.lieModel_of_mulEquiv
+  exact Blueprint.LieModel.of_mulEquiv
     (QuotientGroup.congr (Subgroup.center ↥P)
       (Subgroup.center ↥(P.map (MulAut.conj t).toMonoidHom)) e (Subgroup.map_center_eq e)) h
 
@@ -68,7 +68,7 @@ private theorem isL34Type_left_of_l34SuzOddZero {P : Subgroup G}
   obtain ⟨e⟩ :=
     CFSG.OddStandard.HigherRank.F3.nonempty_quotCenter_equiv_swapDiag hc hPq
   rw [← hK] at e
-  exact LieType.CurtisTits.lieModel_of_mulEquiv e.symm hD.l34
+  exact Blueprint.LieModel.of_mulEquiv e.symm hD.l34
 
 private theorem le_centralizer_right_of_l34SuzOddZero {P : Subgroup G}
     (hS : L34SuzOddSetting A t) (hD : L34SuzOddData A V K y)
@@ -147,7 +147,7 @@ private theorem wGroup_right_of_l34SuzOddZero {P : Subgroup G}
     exact hI8
   have hI'bot : wGroup I' = ⊥ := hW I' hI'P hI'e hI'8
   have hIeq : I'.map f.toMonoidHom = I := by
-    simpa [I', f] using CFSG.LocalCores.map_map_symm f.symm I
+    simpa [I', f] using LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv f.symm I
   calc wGroup I = wGroup (I'.map f.toMonoidHom) := by rw [hIeq]
     _ = (wGroup I').map f.toMonoidHom := by
       simpa [f] using wGroup_map_conj t I'

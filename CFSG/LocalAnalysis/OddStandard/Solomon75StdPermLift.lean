@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec4Conj
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -17,7 +18,7 @@ variable {n : ℕ} {K : Type} [Group K]
     σ a = b ∧ σ b = a ∧ σ c = d ∧ σ d = c ∧ C.ρ r = swap a b * swap c d
 
 theorem exists_isPairLift (C : AhatData.CoverSetup n K) {σ : Perm (Fin n)} (hσ : σ * σ = 1)
-    {m : ℕ} (hm : σ.support.card = 2 * m) (hm2 : 2 ≤ m) : ∃ r : K, IsPairLift C σ r := by
+    {m : ℕ} (hm : σ.supportFinset.card = 2 * m) (hm2 : 2 ≤ m) : ∃ r : K, IsPairLift C σ r := by
   obtain ⟨a, b, c, d, hab, hac, had, hbc, hbd, hcd, ha, hb, hc, hd⟩ := exists_two_pairs hσ hm hm2
   have hsign : sign (swap a b * swap c d) = 1 := by
     rw [Perm.sign_mul, Perm.sign_swap hab, Perm.sign_swap hcd]
@@ -48,7 +49,7 @@ theorem comm_of_fixed (hr : IsPairLift C σ r) {g : Perm (Fin n)}
   have gb : g b = b := hg b (by rw [hb]; exact hab)
   have gc : g c = c := hg c (by rw [hc]; exact hcd.symm)
   have gd : g d = d := hg d (by rw [hd]; exact hcd)
-  rw [hρ, ← mul_assoc, mul_swap_comm_of_fixed ga gb, mul_assoc, mul_swap_comm_of_fixed gc gd,
+  rw [hρ, ← mul_assoc, swap_comm_of_fixed ga gb, mul_assoc, swap_comm_of_fixed gc gd,
     mul_assoc]
 
 end IsPairLift
@@ -148,7 +149,7 @@ theorem exists_lift_pow_three (C : AhatData.CoverSetup n K) {c : Perm (Fin n)}
         _ = 1 := by rw [hz2, one_mul]
 
 theorem oddGenerated_altFixOf_comap (C : AhatData.CoverSetup n K) (hn : 8 ≤ n)
-    {σ : Perm (Fin n)} (hf : σ.support.card + 4 ≤ n) :
+    {σ : Perm (Fin n)} (hf : σ.supportFinset.card + 4 ≤ n) :
     Subgroup.closure {x : ↥((altFixOf σ).comap C.ρ) | Odd (orderOf x)} = ⊤ := by
   classical
   set E : Subgroup K := (altFixOf σ).comap C.ρ with hE
@@ -166,9 +167,9 @@ theorem oddGenerated_altFixOf_comap (C : AhatData.CoverSetup n K) (hn : 8 ≤ n)
     rw [← Subgroup.orderOf_coe]
     exact Odd.of_dvd_nat (by decide : Odd 3) (orderOf_dvd_of_pow_eq_one hy3)
   obtain ⟨a, b, c, d, ha, hb, hc, hd, hab, hac, had, hbc, hbd, hcd⟩ :=
-    exists_four_distinct ((σ.support)ᶜ) (by rw [Finset.card_compl, Fintype.card_fin]; omega)
-  have hfx : ∀ x ∈ (σ.support)ᶜ, σ x = x := fun x hx => by
-    simpa [Perm.notMem_support] using hx
+    exists_four_distinct ((σ.supportFinset)ᶜ) (by rw [Finset.card_compl, Fintype.card_fin]; omega)
+  have hfx : ∀ x ∈ (σ.supportFinset)ᶜ, σ x = x := fun x hx => by
+    simpa [Perm.notMem_supportFinset_iff] using hx
   have hu : swap a b * swap c d ∈ altFixOf σ := by
     refine ⟨fun x hx => ?_, ?_⟩
     · have hxa : x ≠ a := fun e => hx (by rw [e]; exact hfx a ha)
@@ -204,7 +205,7 @@ theorem oddGenerated_altFixOf_comap (C : AhatData.CoverSetup n K) (hn : 8 ≤ n)
     exact H₃.mul_mem hyH hc₀H
 
 theorem altFixOf_comap_le_fixSub (C : AhatData.CoverSetup n K) (hn : 8 ≤ n) {α : MulAut K}
-    {σ : Perm (Fin n)} (h : C.Induces α σ) (hf : σ.support.card + 4 ≤ n) :
+    {σ : Perm (Fin n)} (h : C.Induces α σ) (hf : σ.supportFinset.card + 4 ≤ n) :
     (altFixOf σ).comap C.ρ ≤ fixSub α :=
   h.le_fixSub_of_oddGenerated _ (fun _ hx => comm_of_forall_fixed hx.1)
     (oddGenerated_altFixOf_comap C hn hf)
@@ -214,7 +215,7 @@ namespace IsPairLift
 variable {C : AhatData.CoverSetup n K} {σ : Perm (Fin n)} {r : K}
 
 theorem comm_of_mem_altFixOf_comap (hn : 8 ≤ n) (hr : IsPairLift C σ r)
-    (hf : σ.support.card + 4 ≤ n) {x : K} (hx : x ∈ (altFixOf σ).comap C.ρ) : x * r = r * x := by
+    (hf : σ.supportFinset.card + 4 ≤ n) {x : K} (hx : x ∈ (altFixOf σ).comap C.ρ) : x * r = r * x := by
   have hle := (C.induces_conj r).le_fixSub_of_oddGenerated ((altFixOf σ).comap C.ρ)
     (fun y hy => hr.comm_of_fixed hy.1) (oddGenerated_altFixOf_comap C hn hf)
   rw [fixSub_conj] at hle
@@ -228,5 +229,43 @@ theorem comm_of_mem_fixedCompOf (hr : IsPairLift C σ r) {x : K}
   exact mem_centralizer_singleton_iff.1 (hle hx)
 
 end IsPairLift
+
+end CFSG.OddStandard.Solomon75
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+open Equiv
+open Equiv.Perm
+open Subgroup
+open scoped commutatorElement
+open AhatData
+variable {n : ℕ}
+
+public theorem altFixOf_eq_map_ofSubtype (σ : Perm (Fin n)) :
+    altFixOf σ = (alternatingGroup {x : Fin n // σ x = x}).map
+      (Equiv.Perm.ofSubtype : Perm {x : Fin n // σ x = x} →* Perm (Fin n)) := by
+  classical
+  ext g
+  constructor
+  · intro hg
+    have hcomm : g * σ = σ * g := comm_of_forall_fixed hg.1
+    have hg1 : ∀ x, σ (g x) = g x ↔ σ x = x := fun x => by
+      have : σ (g x) = g (σ x) := by
+        have := congrArg (fun e : Perm (Fin n) => e x) hcomm.symm
+        simpa [Perm.mul_apply] using this
+      rw [this]
+      exact g.injective.eq_iff
+    have hg2 : ∀ x, g x ≠ x → σ x = x := fun x hx => by
+      by_contra h
+      exact hx (hg.1 x h)
+    refine ⟨g.subtypePerm hg1, ?_, Equiv.Perm.ofSubtype_subtypePerm hg1 hg2⟩
+    rw [SetLike.mem_coe, Perm.mem_alternatingGroup, Perm.sign_subtypePerm g hg1 hg2]
+    exact hg.2
+  · rintro ⟨τ, hτ, rfl⟩
+    refine ⟨fun x hx => ?_, ?_⟩
+    · exact Equiv.Perm.ofSubtype_apply_of_not_mem τ (by simpa using hx)
+    · rw [Equiv.Perm.sign_ofSubtype]
+      exact Perm.mem_alternatingGroup.1 hτ
 
 end CFSG.OddStandard.Solomon75

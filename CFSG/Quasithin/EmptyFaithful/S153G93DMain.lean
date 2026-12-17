@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153G93DTwo
 public import CFSG.Quasithin.EmptyFaithful.S153G93DOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -22,7 +23,7 @@ theorem input15358G93_of_inputs (h38 : A38ForSQTKCat) (hA21 : AsA21SQTKSection)
   have hmin : IsMinNormalIn H K := ⟨hKH, hKnorm, hK1, hKmin⟩
   have haH : a ∈ H := hAH haA
   have haN : ∀ k ∈ K, a * k * a⁻¹ ∈ K := hKnorm a haH
-  have hKn : H ≤ Subgroup.normalizer (K : Set (MulAut W)) := le_normalizer_of_normalizes hKnorm
+  have hKn : H ≤ Subgroup.normalizer (K : Set (MulAut W)) := le_normalizer_of_forall_conj hKnorm
   rcases exists_twoStruct_of_minNormal h38 hS hq hO2 hmin hnc with hcomp | ⟨N, N', g, hst⟩
   ·
     obtain ⟨hsimple, -⟩ := simple_of_component hmin hnc hcomp

@@ -6,6 +6,10 @@ import CFSG.RankThree.PartTwo.KFacts.L34Automizer
 import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.L34OuterDefs
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.L34Three
+import Certificates.Kernel.L34Outer.Glue
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -19,26 +23,6 @@ section Helpers
 
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (projectiveSL)
 open CFSG.RankThree.PartTwo.KFacts.L34
-
-omit [Finite X] in
-private theorem mem_of_pow_mem_of_coprime {H : Subgroup X} {x : X} {a b : ℕ}
-    (ha : x ^ a ∈ H) (hb : x ^ b ∈ H) (hab : Nat.Coprime a b) : x ∈ H := by
-  have h := Nat.gcd_eq_gcd_ab a b
-  rw [hab.gcd_eq_one, Nat.cast_one] at h
-  have hx : x = (x ^ a) ^ (Nat.gcdA a b) * (x ^ b) ^ (Nat.gcdB a b) := by
-    rw [← zpow_natCast x a, ← zpow_natCast x b, ← zpow_mul, ← zpow_mul, ← zpow_add, ← h,
-      zpow_one]
-  rw [hx]
-  exact mul_mem (zpow_mem ha _) (zpow_mem hb _)
-
-omit [Finite X] in
-private theorem isPGroup_zpowers_of_pow_eq_one {p : ℕ} {x : X} {j : ℕ} (h : x ^ p ^ j = 1) :
-    IsPGroup p (Subgroup.zpowers x) := by
-  rintro ⟨y, hy⟩
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  refine ⟨j, Subtype.ext ?_⟩
-  simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]
 
 omit [Finite X] in
 private theorem exists_autEmbedding {d : TauCeti.ValidLieTypeIndex} (hd : IsL34Index d)
@@ -169,7 +153,7 @@ private theorem centralizer_facts {d : TauCeti.ValidLieTypeIndex} (hd : IsL34Ind
       inv_eq_of_mul_eq_one_right (betaAut_mul_self hF hσ)
     have key : betaAut σ * MulAut.conj (e⁻¹ * e') * (betaAut σ)⁻¹ =
         MulAut.conj (e⁻¹ * e') := by
-      rw [CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv, betaAut_fixed hF hσ hee]
+      rw [Fischer.mul_conj_mul_inv, betaAut_fixed hF hσ hee]
     rw [map_mul, map_inv, h, h']
     calc (MulAut.conj e * betaAut σ)⁻¹ * (MulAut.conj e' * betaAut σ)
         = (betaAut σ)⁻¹ * MulAut.conj (e⁻¹ * e') * betaAut σ := by
@@ -200,7 +184,7 @@ theorem l34_index_eq_six_or_twelve
     K.index = 6 ∨ K.index = 12 := by
   have : K.Normal := hKn
   obtain ⟨hCK, hCC⟩ := centralizer_facts hd hKn hC he hA9 hAK
-  obtain ⟨c, hcC, hcA⟩ := IsConcreteLE.not_le_iff_exists.mp hcent
+  obtain ⟨c, hcC, hcA⟩ := not_le_iff_exists_mem_notMem.mp hcent
   have hcK : c ∉ K := fun h => hcA (hCK c hcC h)
   have hc2 : c * c ∈ K := by
     have h1 := hCC c⁻¹ (inv_mem hcC) c hcC (fun h => hcA (by simpa using inv_mem h)) hcA
@@ -240,7 +224,7 @@ theorem l34_exists_outer_three_normalizing
   have : K.Normal := hKn
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨hCK, hCC⟩ := centralizer_facts hd hKn hC he hA9 hAK
-  obtain ⟨c₀, hc₀C, hc₀A⟩ := IsConcreteLE.not_le_iff_exists.mp hcent
+  obtain ⟨c₀, hc₀C, hc₀A⟩ := not_le_iff_exists_mem_notMem.mp hcent
   obtain ⟨hKc, -⟩ := card_facts hd hKn hC he
   set C := Subgroup.centralizer (Ab : Set X) with hCdef
   set N := Subgroup.normalizer (Ab : Set X) with hNdef
@@ -304,7 +288,7 @@ theorem l34_exists_outer_three_normalizing
     intro t ht
     obtain ⟨j, hj⟩ := hTb.2.1 ⟨t, ht⟩
     have htj : t ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
-    exact mem_of_pow_mem_of_coprime (htj ▸ one_mem L) (hpow3 t)
+    exact Quasithin.H13.mem_of_pow_mem_of_coprime_5113 (htj ▸ one_mem L) (hpow3 t)
       (Nat.Coprime.pow_left j (by norm_num))
   obtain ⟨n, hnN, hnL⟩ : ∃ n ∈ N, n ∉ L := by
     by_contra h
@@ -352,10 +336,10 @@ theorem l34_exists_outer_three_normalizing
   obtain ⟨a, m, hm3, hord⟩ :=
     Nat.exists_eq_pow_mul_and_not_dvd (orderOf_pos s₀).ne' 3 (by norm_num)
   refine ⟨s₀ ^ m, pow_mem hs₀N m, pow_mem hs₀T m, fun hK => ?_, ?_⟩
-  · exact hs₀L (mem_of_pow_mem_of_coprime ((le_sup_left : K ≤ L) hK) (hpow3 s₀)
+  · exact hs₀L (Quasithin.H13.mem_of_pow_mem_of_coprime_5113 ((le_sup_left : K ≤ L) hK) (hpow3 s₀)
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hm3).symm)
   · refine Tits.S3AmalgamBound.kFactL34Exp3 d hd X K hKn hC he _
-      (isPGroup_zpowers_of_pow_eq_one (j := a) ?_)
+      (basic_isPGroup_zpowers_of_pow (a := a) ?_)
     rw [← pow_mul, mul_comm, ← hord, pow_orderOf_eq_one]
 
 theorem l34_exists_le_of_pow_eq_one
@@ -367,7 +351,7 @@ theorem l34_exists_le_of_pow_eq_one
   obtain ⟨e⟩ := he
   obtain ⟨θ⟩ := nonempty_equiv_S_of_index hd e
   obtain ⟨ι, hinj, hιK, hιR⟩ := exists_embedding_l34 hC θ
-  have facts := l34_outer_check
+  have facts := CertificateChecks.KernelL34Outer.outerFacts_l34
   have hKL : K ≤ CFSG.AGLEmbedding.L34Outer.L34T.comap ι := by
     intro k hk
     change ι k ∈ CFSG.AGLEmbedding.L34Outer.L34T
@@ -388,7 +372,7 @@ theorem l34_exists_le_of_pow_eq_one
       Nat.dvd_of_mul_dvd_mul_right (by norm_num : 0 < 20160) (by simpa using h2)
     exact Nat.le_of_dvd (by norm_num) h3
   · have hx3 : x ^ 3 = 1 := Tits.S3AmalgamBound.kFactL34Exp3 d hd X K hKn hC ⟨e⟩ x
-      (isPGroup_zpowers_of_pow_eq_one hx)
+      (basic_isPGroup_zpowers_of_pow hx)
     change ι x ∈ CFSG.AGLEmbedding.L34Outer.L34T
     exact facts.order3 (ι x) (hιR ⟨x, rfl⟩) (by rw [← map_pow, hx3, map_one])
 

@@ -187,10 +187,10 @@ theorem exists_quadraticForm_of_iso {ρX : H →* (X ≃ₗ[K] X)} {ρY : H →*
   obtain ⟨e, he⟩ := hiso
   obtain ⟨qY, hqY, hnd⟩ := hq
   refine ⟨qY.comp (e : X →ₗ[K] Y), fun h x => ?_, fun x hx => ?_⟩
-  · rw [QuadraticMap.comp_apply, QuadraticMap.comp_apply, LinearEquiv.coe_coe, he, hqY]
+  · rw [QuadraticMap.comp_apply, QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap, he, hqY]
   · have hpol : ∀ x' : X, QuadraticMap.polar (qY.comp (e : X →ₗ[K] Y)) x x' =
         QuadraticMap.polar qY (e x) (e x') := fun x' => by
-      simp only [QuadraticMap.polar, QuadraticMap.comp_apply, LinearEquiv.coe_coe, map_add]
+      simp only [QuadraticMap.polar, QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap, map_add]
     refine e.injective ((hnd (e x) fun y' => ?_).trans (map_zero e).symm)
     rw [← e.apply_symm_apply y', ← hpol]
     exact hx _
@@ -421,7 +421,7 @@ theorem isPairConfigC_of_not_iso (hP : PairSplitHyp φ ρM ρN β Y₁ Y₂ Z₁
       LinearMap.range (β.flip (f + f')) := by
     rintro _ ⟨z, rfl⟩
     have h1 := LinearMap.congr_fun (LinearMap.congr_fun hc z) x
-    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe, LinearMap.smul_apply,
+    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, LinearMap.smul_apply,
       LinearMap.flip_apply, Submodule.subtype_apply, LinearEquiv.symm_apply_apply, x] at h1
     refine ⟨c⁻¹ • (e₄.symm z : Mm), ?_⟩
     rw [LinearMap.flip_apply, map_smul, LinearMap.smul_apply, map_add,
@@ -544,7 +544,7 @@ theorem exists_matrix_of_coords {X : Type} [AddCommGroup X] [Module K X] [Finite
   obtain ⟨Φ, hΦ⟩ := exists_matrix_of_invariant hEnd q hq hnd
     (P.compl₁₂ (e.symm : (Fin 2 → X) →ₗ[K] Mm) (e.symm : (Fin 2 → X) →ₗ[K] Mm))
     fun h a a' => by
-      simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe, hes, hP]
+      simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, hes, hP]
   refine ⟨Φ, fun m m' => ?_⟩
   have := hΦ (e m) (e m')
   simpa using this

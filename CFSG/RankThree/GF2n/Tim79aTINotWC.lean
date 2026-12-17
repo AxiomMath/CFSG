@@ -6,6 +6,11 @@ public import CFSG.CGT.T75E.J2
 public import CFSG.RankThree.GF2n.Tim77TI
 public import CFSG.Timmesfeld.CorollaryBOutcome
 public import CFSG.CGT.T75P.SylowSplit
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.CGT.Timmesfeld75.Defs
 
 public section
 
@@ -23,27 +28,6 @@ private theorem mem_rootClass {D : Set G} {E : Subgroup G} :
     E ∈ rootClass D ↔ ∃ d ∈ D, E = rootGroup D d :=
   Iff.rfl
 
-private theorem commute_conj_iff (g x y : G) :
-    Commute (g * x * g⁻¹) (g * y * g⁻¹) ↔ Commute x y := by
-  constructor
-  · intro h
-    unfold Commute SemiconjBy at h ⊢
-    calc x * y = g⁻¹ * (g * x * g⁻¹ * (g * y * g⁻¹)) * g := by group
-      _ = g⁻¹ * (g * y * g⁻¹ * (g * x * g⁻¹)) * g := by rw [h]
-      _ = y * x := by group
-  · intro h
-    unfold Commute SemiconjBy at h ⊢
-    calc g * x * g⁻¹ * (g * y * g⁻¹) = g * (x * y) * g⁻¹ := by group
-      _ = g * (y * x) * g⁻¹ := by rw [h]
-      _ = g * y * g⁻¹ * (g * x * g⁻¹) := by group
-
-private theorem conj_mem_of_isClass {D : Set G} (hcl : ∃ d₀ : G, D = {g | IsConj d₀ g})
-    (g x : G) (hx : x ∈ D) : g * x * g⁻¹ ∈ D := by
-  obtain ⟨d₀, rfl⟩ := hcl
-  have hx' : IsConj d₀ x := hx
-  show IsConj d₀ (g * x * g⁻¹)
-  exact hx'.trans (isConj_iff.2 ⟨g, rfl⟩)
-
 private theorem rootGroup_ne_bot {D : Set G} (h : Hyp G D) {d : G} (hd : d ∈ D) :
     rootGroup D d ≠ ⊥ := by
   intro hbot
@@ -53,59 +37,27 @@ private theorem rootGroup_ne_bot {D : Set G} (h : Hyp G D) {d : G} (hd : d ∈ D
   rw [hmem, orderOf_one] at h2
   exact absurd h2 (by norm_num)
 
-private theorem isPGroup_two_of_isElemAbelian {X : Subgroup G}
-    (hX : CFSG.Open.IsElemAbelian 2 X) : IsPGroup 2 X := by
-  intro g
-  refine ⟨1, ?_⟩
-  rw [pow_one]
-  exact Subtype.ext (by simpa using hX.2 _ g.2)
-
-private theorem comm_of_isElemAbelian {X : Subgroup G} (hX : CFSG.Open.IsElemAbelian 2 X)
-    {x y : G} (hx : x ∈ X) (hy : y ∈ X) : x * y = y * x :=
-  congrArg Subtype.val (hX.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
-private theorem isElemAbelian_conjSubgroup {X : Subgroup G}
-    (hX : CFSG.Open.IsElemAbelian 2 X) (g : G) :
-    CFSG.Open.IsElemAbelian 2 (conjSubgroup g X) := by
-  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · have hx' : g⁻¹ * (x : G) * g ∈ X := mem_conjSubgroup.1 x.2
-    have hy' : g⁻¹ * (y : G) * g ∈ X := mem_conjSubgroup.1 y.2
-    have h1 : (g⁻¹ * (x : G) * g) * (g⁻¹ * (y : G) * g)
-        = (g⁻¹ * (y : G) * g) * (g⁻¹ * (x : G) * g) :=
-      congrArg Subtype.val (hX.1.is_comm.comm ⟨_, hx'⟩ ⟨_, hy'⟩)
-    calc (x : G) * y = g * ((g⁻¹ * (x : G) * g) * (g⁻¹ * (y : G) * g)) * g⁻¹ := by group
-      _ = g * ((g⁻¹ * (y : G) * g) * (g⁻¹ * (x : G) * g)) * g⁻¹ := by rw [h1]
-      _ = (y : G) * x := by group
-  · have h2 : (g⁻¹ * x * g) ^ 2 = 1 := hX.2 _ (mem_conjSubgroup.1 hx)
-    rw [pow_two] at h2
-    calc x ^ 2 = g * ((g⁻¹ * x * g) * (g⁻¹ * x * g)) * g⁻¹ := by rw [pow_two]; group
-      _ = 1 := by rw [h2]; group
-
 private theorem not_mem_rootSet_conj {D : Set G} (h : Hyp G D) {a b : G}
     (hab : b ∉ rootSet D a) (g : G) : g * b * g⁻¹ ∉ rootSet D (g * a * g⁻¹) := by
   intro hmem
   apply hab
   obtain ⟨hD1, hD2⟩ := mem_rootSet_iff.1 hmem
   refine mem_rootSet_iff.2 ⟨?_, fun f hf => ?_⟩
-  · have h1 := conj_mem_of_isClass h.isClass g⁻¹ _ hD1
+  · have h1 := conj_mem_of_class h.isClass g⁻¹ _ hD1
     rwa [show g⁻¹ * (g * b * g⁻¹) * g⁻¹⁻¹ = b by group] at h1
-  · have h2 := hD2 _ (conj_mem_of_isClass h.isClass g f hf)
-    exact ((commute_conj_iff g b f).symm.trans h2).trans (commute_conj_iff g a f)
+  · have h2 := hD2 _ (conj_mem_of_class h.isClass g f hf)
+    exact ((commute_conj_iff_L6 g b f).symm.trans h2).trans (commute_conj_iff_L6 g a f)
 
 private theorem rootClass_conjSub {D : Set G} (h : Hyp G D) {E : Subgroup G}
     (hE : E ∈ rootClass D) (g : G) : ARS.conjSub E g ∈ rootClass D := by
   obtain ⟨d, hd, rfl⟩ := mem_rootClass.1 hE
-  exact mem_rootClass.2 ⟨g * d * g⁻¹, conj_mem_of_isClass h.isClass g d hd,
+  exact mem_rootClass.2 ⟨g * d * g⁻¹, conj_mem_of_class h.isClass g d hd,
     (rootGroup_conj h.isClass g d).symm⟩
-
-private theorem conjSub_conjSub_inv (E : Subgroup G) (g : G) :
-    ARS.conjSub (ARS.conjSub E g) g⁻¹ = E := by
-  rw [← ARS.conjSub_mul, inv_mul_cancel, ARS.conjSub_one]
 
 private theorem mem_rootClass_of_conjSub {D : Set G} (h : Hyp G D) {E : Subgroup G} {g : G}
     (hE : ARS.conjSub E g ∈ rootClass D) : E ∈ rootClass D := by
   have := rootClass_conjSub h hE g⁻¹
-  rwa [conjSub_conjSub_inv] at this
+  rwa [CGT.PushingUpLit.A78.conjSub_conjSub_inv_eq] at this
 
 private theorem centralizer_le_normalizer_of_isTI [Finite G] {A : Subgroup G} (hTI : IsTI A)
     {a : G} (ha : a ∈ A) (ha1 : a ≠ 1) :
@@ -121,7 +73,7 @@ private theorem centralizer_le_normalizer_of_isTI [Finite G] {A : Subgroup G} (h
     have hmem : a ∈ A ⊓ conjSubgroup c A := ⟨ha, haC⟩
     rw [hbot] at hmem
     exact Subgroup.mem_bot.1 hmem
-  exact conjSubgroup_eq_self_iff.1 (conjSubgroup_eq_of_isTI hTI hne)
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.1 (conjSubgroup_eq_of_isTI hTI hne)
 
 private theorem exists_commuting_conj_of_not_isWC [Finite G] {A : Subgroup G}
     (hE : CFSG.Open.IsElemAbelian 2 A) (hTI : IsTI A) (hA : A ≠ ⊥) (hWC : ¬ IsWC A) :
@@ -135,7 +87,7 @@ private theorem exists_commuting_conj_of_not_isWC [Finite G] {A : Subgroup G}
   have hAC : A ≤ Subgroup.centralizer ({t} : Set G) := by
     intro x hx
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact comm_of_isElemAbelian hE hx ht
+    exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hE hx ht
   have hg : ∃ g : G, conjSubgroup g A ≤ Subgroup.centralizer ({t} : Set G) ∧
       conjSubgroup g A ≠ A := by
     unfold WeaklyClosedIn at hnwc
@@ -150,9 +102,9 @@ private theorem exists_commuting_conj_of_not_isWC [Finite G] {A : Subgroup G}
   · intro hbot
     apply hA
     apply Subgroup.eq_bot_of_card_eq
-    rw [← card_conjSubgroup g A, hbot, Subgroup.card_bot]
+    rw [← Stroth80.natCard_conjSubgroup g A, hbot, Subgroup.card_bot]
   · intro x hx y hy
-    exact comm_of_isElemAbelian hel (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hy)
+    exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hel (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hy)
 
 private theorem mem_rootSet_of_isCoatom [Finite G] {D : Set G} (h : Hyp G D) {A : Subgroup G}
     (hE : CFSG.Open.IsElemAbelian 2 A) (hTI : IsTI A) (hAD : ∀ a ∈ A, a ≠ 1 → a ∈ D)
@@ -162,7 +114,7 @@ private theorem mem_rootSet_of_isCoatom [Finite G] {D : Set G} (h : Hyp G D) {A 
   have hNtop : Subgroup.normalizer (A : Set G) ≠ ⊤ := by
     intro htop
     have hnorm : A.Normal := Subgroup.normalizer_eq_top_iff.1 htop
-    have hbot : A = ⊥ := h.twoCore A hnorm (isPGroup_two_of_isElemAbelian hE)
+    have hbot : A = ⊥ := h.twoCore A hnorm (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hE)
     rw [hbot, Subgroup.mem_bot] at ha
     exact ha1 ha
   have hcen : ∀ x ∈ A, x ≠ 1 →
@@ -187,42 +139,6 @@ private theorem mem_rootSet_of_isCoatom [Finite G] {D : Set G} (h : Hyp G D) {A 
   · intro hc
     have h1 : f * a = a * f := (show a * f = f * a from hc).symm
     exact show b * f = f * b from ((key f).2 h1).symm
-
-private theorem isCoatom_of_map_equiv' {X Y : Type} [Group X] [Group Y] (ψ : X ≃* Y)
-    {H : Subgroup X} (h : IsCoatom (H.map ψ.toMonoidHom)) : IsCoatom H := by
-  refine ⟨?_, fun K hK => ?_⟩
-  · intro htop
-    apply h.1
-    rw [htop, Subgroup.map_top_of_surjective _ ψ.surjective]
-  · have hψ : Function.Injective ψ.toMonoidHom := ψ.injective
-    have hlt : H.map ψ.toMonoidHom < K.map ψ.toMonoidHom := by
-      refine lt_of_le_of_ne (Subgroup.map_mono hK.le) ?_
-      intro heq
-      exact hK.ne (Subgroup.map_injective hψ heq)
-    have htop := h.2 _ hlt
-    apply Subgroup.map_injective hψ
-    rw [htop, Subgroup.map_top_of_surjective _ ψ.surjective]
-
-private theorem map_centralizer_singleton_equiv' {X Y : Type} [Group X] [Group Y]
-    (ψ : X ≃* Y) (k : X) :
-    (Subgroup.centralizer ({k} : Set X)).map ψ.toMonoidHom =
-      Subgroup.centralizer ({ψ k} : Set Y) := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have h2 := congrArg ψ hx
-    rw [map_mul, map_mul] at h2
-    exact h2
-  · intro hy
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy
-    refine ⟨ψ.symm y, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    apply ψ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hy
 
 private theorem false_of_alt6 [Finite G] {A : Subgroup G} (e : G ≃* alternatingGroup (Fin 6))
     (hE : CFSG.Open.IsElemAbelian 2 A) (hTI : IsTI A) (hWC : ¬ IsWC A)
@@ -253,8 +169,8 @@ private theorem false_of_alt6 [Finite G] {A : Subgroup G} (e : G ≃* alternatin
         | exact absurd hij.symm h12
     simpa using Nat.card_le_card_of_injective _ hinj
   obtain ⟨m, hm⟩ : ∃ m, Nat.card A = 2 ^ m :=
-    (IsPGroup.iff_card).1 (isPGroup_two_of_isElemAbelian hE)
-  have hWcard : Nat.card (conjSubgroup g A) = Nat.card A := card_conjSubgroup g A
+    (IsPGroup.iff_card).1 (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hE)
+  have hWcard : Nat.card (conjSubgroup g A) = Nat.card A := Stroth80.natCard_conjSubgroup g A
   have hsup := CFSG.CGT.T75P.card_sup_of_commute (A := A) (B := conjSubgroup g A)
     (fun x hx y hy => hcomm x hx y hy) hAW
   have hdvd := Subgroup.card_subgroup_dvd_card (A ⊔ conjSubgroup g A : Subgroup G)
@@ -301,7 +217,7 @@ private theorem rootGroup_le_of_not_mem_rootSet [Finite G] {D : Set G} (h : Hyp 
       apply hd
       exact Set.eq_singleton_iff_unique_mem.2 ⟨mem_rootSet_self hdD, fun e he => hcon d hdD e he⟩
     obtain ⟨hc, hs, -, -⟩ := CFSG.Timmesfeld.CorB.largeFacts h hl
-    have hcomm : Commute u v := comm_of_isElemAbelian hE hu hv
+    have hcomm : Commute u v := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hE hu hv
     have hu_self : u ∈ rootSet D u := mem_rootSet_self huD
     have huv1 : u ≠ v := fun e => huv (by rw [← e]; exact hu_self)
     have huvA : u * v ∈ A := A.mul_mem hu hv
@@ -324,7 +240,7 @@ private theorem rootGroup_le_of_not_mem_rootSet [Finite G] {D : Set G} (h : Hyp 
       exact Odd.of_dvd_nat ⟨1, by norm_num⟩ h3
     obtain ⟨y, hyD, -, -, -, hyeq⟩ :=
       CFSG.Timmesfeld.Bridge.exists_conj_eq_mul_of_odd_special h.root
-        (conj_mem_of_isClass h.isClass) huD hxD hvD hxnc hodd hxv hcomm huvD
+        (conj_mem_of_class h.isClass) huD hxD hvD hxnc hodd hxv hcomm huvD
     have hsq : (u * y) ^ 2 = v := by
       calc (u * y) ^ 2 = u * (y * u * y) := by rw [pow_two]; group
         _ = u * (u * v) := by rw [hyeq]
@@ -430,7 +346,7 @@ private theorem isTI_rootGroupsIn [Finite G] {D : Set G} (h : Hyp G D) {A : Subg
     have hnorm : A.Normal := by
       rw [htop]
       infer_instance
-    have hbot : A = ⊥ := h.twoCore A hnorm (isPGroup_two_of_isElemAbelian hE)
+    have hbot : A = ⊥ := h.twoCore A hnorm (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hE)
     rw [hbot, Subgroup.mem_bot] at ha
     exact ha1 ha
   · by_cases hg : conjSubgroup g A = A
@@ -463,7 +379,7 @@ private theorem false_of_arsHyp [Finite G] {D : Set G} (h : Hyp G D)
     rw [hbot, Subgroup.mem_bot] at ha
     exact ha1 ha
   obtain ⟨g, hAW, hWne, hcomm⟩ := exists_commuting_conj_of_not_isWC hE hTI hA hWC
-  have hWE := isElemAbelian_conjSubgroup hE g
+  have hWE := Tim78.isElemAbelian_conjSubgroup hE g
   have hWTI := isTI_conjSubgroup hTI g
   have hWD : ∀ w ∈ conjSubgroup g A, w ≠ 1 → w ∈ D := by
     intro w hw hw1
@@ -471,7 +387,7 @@ private theorem false_of_arsHyp [Finite G] {D : Set G} (h : Hyp G D)
     have h2 : g⁻¹ * w * g ≠ 1 := fun e => hw1 (by
       calc w = g * (g⁻¹ * w * g) * g⁻¹ := by group
         _ = 1 := by rw [e]; group)
-    have h4 := conj_mem_of_isClass h.isClass g _ (hAD _ h1 h2)
+    have h4 := conj_mem_of_class h.isClass g _ (hAD _ h1 h2)
     rwa [show g * (g⁻¹ * w * g) * g⁻¹ = w by group] at h4
   have ha' : g * a * g⁻¹ ∈ conjSubgroup g A := mem_conjSubgroup.2 (by
     rw [show g⁻¹ * (g * a * g⁻¹) * g = a by group]
@@ -549,7 +465,7 @@ private theorem not_conj_permA_of_root {D : Set G} (h : Hyp G D) (e : G ≃* ↥
   have hδ2 : (e d * e f) ^ 2 = (e g * c) * ⟨permA, permA_mem⟩ * (e g * c)⁻¹ := by
     rw [← hz2, map_pow, map_mul]
   refine false_of_sq_eq_permA (η := (e g * c)⁻¹ * (e d * e f) * (e g * c)) ?_ ?_
-  · rw [orderOf_inv_mul_mul_eq]
+  · rw [orderOf_conj_inv]
     exact hδ4
   · calc ((e g * c)⁻¹ * (e d * e f) * (e g * c)) ^ 2
         = (e g * c)⁻¹ * (e d * e f) ^ 2 * (e g * c) := by rw [pow_two, pow_two]; group
@@ -574,7 +490,7 @@ private theorem isCoatom_centralizer_of_j2 {D : Set G} (h : Hyp G D)
     have hcoat : IsCoatom (Subgroup.centralizer ({e x} : Set ↥P)) := by
       rw [hex]
       exact CFSG.CGT.T75E.isCoatom_centralizer_conj_tP ⟨c, hc⟩
-    exact isCoatom_of_map_equiv' e (by rw [map_centralizer_singleton_equiv' e x]; exact hcoat)
+    exact isCoatom_of_map_equiv' e (by rw [lmap_centralizer e x]; exact hcoat)
 
 end J2
 

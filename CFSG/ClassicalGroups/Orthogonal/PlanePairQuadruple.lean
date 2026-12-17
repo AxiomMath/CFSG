@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.SiegelRT1Pair
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -28,13 +29,13 @@ private theorem polar_ne_zero_of_not_orthogonal {K V : Type*} [Field K] [AddComm
   rcases hx with hx | hx
   · rw [hx]
     exact mem_orthogonal_iff_polar.mpr fun y hy =>
-      polar_eq_zero_of_totallySingular hA's hy hv₂A'
+      polar_eq_zero_of_totally_singular hA's hy hv₂A'
   · rw [hx]
     exact mem_orthogonal_iff_polar.mpr fun y hy => by
       have hy' : y ∈ Submodule.span K ({v₂, e} : Set V) := by rw [hspan']; exact hy
       obtain ⟨s, t, rfl⟩ := Submodule.mem_span_pair.mp hy'
       rw [polar_add_left, polar_smul_left, polar_smul_left, smul_eq_mul, smul_eq_mul,
-        polar_eq_zero_of_totallySingular hAs hv₂A hw₁A, h0', mul_zero, mul_zero, add_zero]
+        polar_eq_zero_of_totally_singular hAs hv₂A hw₁A, h0', mul_zero, mul_zero, add_zero]
 
 private theorem exists_polar_eq_one {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     {Qf : QuadraticForm K V} (hnd : ∀ x : V, (∀ y, QuadraticMap.polar Qf x y = 0) → x = 0)
@@ -102,9 +103,9 @@ theorem exists_hyperbolic_quadruple_of_planes {K V : Type*} [Field K] [AddCommGr
   have h11 : QuadraticMap.polar Qf v₁ w₁ = 1 := by
     rw [hv₁, polar_smul_left, smul_eq_mul, ← hc, inv_mul_cancel₀ hc0]
   have hv₂w₁ : QuadraticMap.polar Qf v₂ w₁ = 0 :=
-    polar_eq_zero_of_totallySingular hAs hv₂A hw₁A
+    polar_eq_zero_of_totally_singular hAs hv₂A hw₁A
   have hv₁v₂ : QuadraticMap.polar Qf v₁ v₂ = 0 :=
-    polar_eq_zero_of_totallySingular hA's hv₁A' hv₂A'
+    polar_eq_zero_of_totally_singular hA's hv₁A' hv₂A'
   have hpolv₁ : QuadraticMap.polar Qf v₁ v₁ = 0 := by
     rw [polar_self, hQv₁, smul_zero]
   have hpolw₁ : QuadraticMap.polar Qf w₁ w₁ = 0 := by

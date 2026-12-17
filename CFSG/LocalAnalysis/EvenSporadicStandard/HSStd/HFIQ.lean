@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HOvCent
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HOvOut
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,22 +18,6 @@ section Closure
 
 variable {G : Type*} [Group G]
 
-theorem isElemAbelian_closure {s : Set G} (hc : s.Pairwise Commute) (h2 : ∀ x ∈ s, x * x = 1) :
-    CFSG.Open.IsElemAbelian 2 (closure s) := by
-  have : IsMulCommutative (closure s) := isMulCommutative_closure hc
-  refine ⟨inferInstance, fun g hg => ?_⟩
-  induction hg using Subgroup.closure_induction with
-  | mem x hx => rw [pow_two]; exact h2 x hx
-  | one => exact one_pow 2
-  | mul x y hx hy hx2 hy2 =>
-    have hxy : Commute x y :=
-      congrArg Subtype.val (IsMulCommutative.is_comm.comm (⟨x, hx⟩ : closure s) ⟨y, hy⟩)
-    rw [hxy.mul_pow, hx2, hy2, one_mul]
-  | inv x hx hx2 => rw [inv_pow, hx2, inv_one]
-
-theorem closure_pair_eq (x y : G) : closure ({x, y} : Set G) = zpowers x ⊔ zpowers y := by
-  rw [Set.insert_eq, Subgroup.closure_union, ← zpowers_eq_closure, ← zpowers_eq_closure]
-
 theorem closure_triple_eq (x y z : G) :
     closure ({x, y, z} : Set G) = zpowers x ⊔ closure ({y, z} : Set G) := by
   rw [Set.insert_eq, Subgroup.closure_union, ← zpowers_eq_closure]
@@ -38,7 +26,7 @@ theorem disjoint_zpowers_of_not_mem {t : G} (ht : orderOf t = 2) {K : Subgroup G
     Disjoint (zpowers t) K := by
   rw [Subgroup.disjoint_def]
   intro x hx hxK
-  rcases eq_one_or_eq_of_mem_zpowers ht hx with h1 | h1
+  rcases GH72.eq_one_or_eq_of_mem_zpowers ht hx with h1 | h1
   · exact h1
   · exact absurd (h1 ▸ hxK) h
 
@@ -52,7 +40,7 @@ theorem card_closure_pair [Finite G] {x y : G} (hx : orderOf x = 2) (hy : orderO
   have hx1 : x ≠ 1 := fun h => by rw [h, orderOf_one] at hx; omega
   rw [closure_pair_eq, card_zpowers_sup (zpowers_le_centralizer_of_commute hc)
     (disjoint_zpowers_of_not_mem hx (fun hmem => ?_)), hx, Nat.card_zpowers, hy]
-  rcases eq_one_or_eq_of_mem_zpowers hy hmem with h | h
+  rcases GH72.eq_one_or_eq_of_mem_zpowers hy hmem with h | h
   · exact hx1 h
   · exact hxy h
 
@@ -61,8 +49,8 @@ theorem eq_of_mem_closure_pair {x y : G} (hx : orderOf x = 2) (hy : orderOf y = 
     g = 1 ∨ g = x ∨ g = y ∨ g = x * y := by
   rw [closure_pair_eq] at hg
   obtain ⟨z, hz, k, hk, rfl⟩ := exists_mul_of_mem_sup (zpowers_le_centralizer_of_commute hc) hg
-  rcases eq_one_or_eq_of_mem_zpowers hx hz with rfl | rfl <;>
-    rcases eq_one_or_eq_of_mem_zpowers hy hk with rfl | rfl <;> simp
+  rcases GH72.eq_one_or_eq_of_mem_zpowers hx hz with rfl | rfl <;>
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hy hk with rfl | rfl <;> simp
 
 theorem card_closure_triple [Finite G] {t x y : G} (ht : orderOf t = 2) (hx : orderOf x = 2)
     (hy : orderOf y = 2) (hxy : x ≠ y) (htx : t * x = x * t) (hty : t * y = y * t)
@@ -94,7 +82,7 @@ theorem exists_elemAbelian_eight_of_mem_normal {t : D} (ht : orderOf t = 2)
   have hxC : x ∈ centralizer ({t} : Set D) := (Subgroup.mem_inf.1 hxX).2
   obtain ⟨z, hz, k, hk, rfl⟩ := exists_mul_of_mem_sup hKC (hC ▸ hxC)
   have hzS : z ∈ S := by
-    rcases eq_one_or_eq_of_mem_zpowers ht hz with h | h <;> rw [h]
+    rcases GH72.eq_one_or_eq_of_mem_zpowers ht hz with h | h <;> rw [h]
     exacts [S.one_mem, htS]
   have hkS : k ∈ S := by
     have := S.mul_mem (S.inv_mem hzS) hxS

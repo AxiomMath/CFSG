@@ -83,8 +83,8 @@ theorem un5ta_exists_lift [Finite G] (π : G →* Q) (hπ : Function.Surjective 
       Subgroup.card_map_of_injective R'.subtype_injective
     have hpos : Nat.card π.ker ≠ 0 := Nat.card_pos.ne'
     rw [h1, P.card_eq_multiplicity, hcardR', hn, Nat.factorization_mul hpos (by positivity),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hZodd, zero_add,
-      Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two]
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hZodd, zero_add,
+      Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two]
     simp
   have hle : H.map π ≤ R := by
     rintro _ ⟨x, hx, rfl⟩

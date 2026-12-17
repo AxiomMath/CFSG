@@ -131,3 +131,56 @@ open CFSG.LocalAnalysis.WeakClosure81.SevenK
       ∀ n : ℕ, 1 < n → ¬ CFSG.Quasithin.IsSz n (X ⧸ fusionZStar X)
 
 end CFSG.LocalAnalysis.WeakClosure81
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Open
+
+public theorem center_eq_bot_of_isSpGp {L : Type} [Group L] {m n : ℕ} (hL : IsSpGp L m n) :
+    Subgroup.center L = ⊥ := by
+  obtain ⟨k, -, F, hFld, hFin, hFcard, ⟨e⟩⟩ := hL
+  have : Fintype F := Fintype.ofFinite F
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have : CharP F 2 := charP_of_card_eq_prime_pow (p := 2) (f := n)
+    (by rw [← Nat.card_eq_fintype_card]; exact hFcard)
+  have hcenter : Subgroup.center (↥(StatedSp k F)) = ⊥ :=
+    (CFSG.LieType.Universal.Symplectic.center_eq k F).trans
+      (CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot (n := k) (K := F))
+  exact center_bot_of_mulEquiv e hcenter
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Open
+open Subgroup
+
+public theorem wc85ex_center_eq_bot_of_isPSUGp {L : Type} [Group L] {m n : ℕ} (hm : 4 ≤ m)
+    (hL : IsPSUGp L m n) : Subgroup.center L = ⊥ := by
+  have hadm := CFSG.Blueprint.LieModel.admissible hL
+  obtain ⟨-, hn1, hm3, hne⟩ := hadm
+  obtain ⟨⟨-, -, -, -⟩, K, hKf, hKfin, hKcard, ⟨e⟩⟩ :=
+    CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero (by omega) hL
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hm3' : 3 ≤ m := by omega
+  have hsimple : IsSimpleGroup (StatedProj (StatedSU m (2 ^ n) K)) :=
+    CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU K 2 n hKcard m hm3' hne
+  have hntriv : Nontrivial (StatedProj (StatedSU m (2 ^ n) K)) :=
+    (CFSG.ClassicalGroups.Unitary.fam_unitary_projective_simple K 2 n hKcard m hm3' hne).2.1
+  have hperfSU : Group.IsPerfect (StatedSU m (2 ^ n) K) :=
+    CFSG.ClassicalGroups.Unitary.isPerfect_statedSU (p := 2) (f := n) hKcard (n := m) hm3' hne
+  have hperf : Group.IsPerfect (StatedProj (StatedSU m (2 ^ n) K)) := by
+    have := hperfSU
+    exact Group.IsPerfect.ofSurjective
+      (f := QuotientGroup.mk' ((StatedScalars (Fin m) K).subgroupOf (StatedSU m (2 ^ n) K)))
+      (QuotientGroup.mk'_surjective _)
+  have := hntriv
+  have := hperf
+  have hcenterP : Subgroup.center (StatedProj (StatedSU m (2 ^ n) K)) = ⊥ := by
+    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
+      (Subgroup.center (StatedProj (StatedSU m (2 ^ n) K))) with h | h
+    · exact h
+    · exact absurd (Subgroup.center_eq_top_iff.mp h) (Group.IsPerfect.not_isMulCommutative _)
+  exact center_bot_of_mulEquiv e hcenterP
+
+end CFSG.LocalAnalysis.WeakClosure81

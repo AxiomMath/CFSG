@@ -3,6 +3,7 @@ module
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -40,12 +41,6 @@ theorem card_center_sl2_five_le : Nat.card (Subgroup.center SL(2, ZMod 5)) ≤ 2
     rw [Nat.card_eq_fintype_card]
     decide
   omega
-
-theorem card_sl2_five : Nat.card SL(2, ZMod 5) = 120 := by
-  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have h := Matrix.card_SL_field (𝔽 := ZMod 5) 2
-  rw [← Nat.card_eq_fintype_card] at h
-  simpa [ZMod.card, Fin.prod_univ_two] using h
 
 theorem card_normal_sl2_five_le (N : Subgroup SL(2, ZMod 5)) [N.Normal] (hN : Nat.card N ≤ 48) :
     Nat.card N ≤ 2 := by

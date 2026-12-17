@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieInnGoodInner
 public import CFSG.LieType.Chevalley.TorusTupleLift
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E8TenTwelveAux.TwelveD4Order
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E8TenTwelveAux.TwelveRigid
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -73,16 +74,16 @@ theorem exists_rigid_embedding_of_plane_adjointE8
     exact congrFun h i
   have hβtne : ∀ q : E, q ≠ 1 → βt q ≠ 1 := fun q hq h =>
     hq (hφinj (by rw [← hβtq, ← hβtq, h, map_one]))
-  let j0 : Fin Tag.E8.rank := ⟨0, CFSG.LieType.Chevalley.Tag.rank_pos Tag.E8⟩
+  let j0 : Fin Tag.E8.rank := ⟨0, CFSG.Blueprint.Chevalley.Tag.rank_pos Tag.E8⟩
   let χ : E →* Lˣ :=
     { toFun := fun q => rootChar (βt q) (β j0)
       map_one' := by rw [map_one]; exact CTTorus.rootChar_one (β j0)
-      map_mul' := fun q q' => by rw [map_mul, CTTorus.rootChar_mul] }
+      map_mul' := fun q q' => by rw [map_mul, ClassicalInvolution.ModelFacts.Levi.rootChar_mul] }
   have hχp : ∀ q : E, χ q ^ p = 1 := fun q => by
     rw [← map_pow]
     have h3 : q ^ p = 1 := Subtype.ext (hpow q q.2)
     rw [h3, map_one]
-  obtain ⟨q₀, hq₀1, hq₀χ⟩ := exists_ne_one_ker_of_card_sq hp hcard χ hχp
+  obtain ⟨q₀, hq₀1, hq₀χ⟩ := exists_ne_one_ker hp hcard χ hχp
   have hxjk : β j0 ∈ rootCharKernel (βt q₀) := ⟨hβroot j0, hq₀χ⟩
   have hxjC : (q₀ : adjointGroup Tag.E8 K) ≠ 1 := fun h => hq₀1 (Subtype.ext h)
   have hxjp : orderOf (q₀ : adjointGroup Tag.E8 K) = p :=
@@ -96,7 +97,7 @@ theorem exists_rigid_embedding_of_plane_adjointE8
     hrigid (βt q₀) (by rw [hbhj]; exact hhj) (hβtp q₀) (hβtne q₀ hq₀1) ⟨j0, hxjk⟩
   have hS : ∀ α ∈ rootCharKernel (βt q₀), IsRoot Tag.E8 α := fun α hα => hα.1
   have hSn : ∀ α ∈ rootCharKernel (βt q₀), -α ∈ rootCharKernel (βt q₀) :=
-    fun α hα => ⟨IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩
+    fun α hα => ⟨IsRoot.neg hα.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hα.2, inv_one]⟩
   obtain ⟨ψ, hψinj, hψ, hψHQ, hψR, -, hPψ, -⟩ :=
     e8_perx_core Fr hFr n g0 hg0C hg0 hperf hp hordW hxjp c hbhj hhj rfl hS hSn hfam
   have hcomm : ⁅ψ.range, ψ.range⁆ = P :=

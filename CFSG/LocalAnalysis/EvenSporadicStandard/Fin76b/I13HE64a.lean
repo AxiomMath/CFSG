@@ -45,7 +45,7 @@ theorem card_sup_zpowers_le [Finite Γ] (H : Subgroup Γ) (g : Γ) (hn : ∀ h �
         have e : x⁻¹ * g⁻¹ = ((g * (x * g⁻¹) * g⁻¹) * (g * g))⁻¹ := by group
         rw [e]; exact inv_mem (mul_mem (hn _ hx) hsq)
   have hdvd : H.relIndex (H ⊔ zpowers g) ∣ 2 := by
-    refine Subgroup.relIndex_dvd_two_iff.2 ⟨g⁻¹, inv_mem (mem_sup_right (mem_zpowers g)),
+    refine Subgroup.relIndex_dvd_two_iff.2 ⟨g⁻¹, inv_mem (Subgroup.mem_sup_right (mem_zpowers g)),
       fun b hb => ?_⟩
     exact (hpred b hb).symm
   have hle : H.relIndex (H ⊔ zpowers g) ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
@@ -101,19 +101,6 @@ theorem card_closure_le_of_list [Finite Γ] (W : Subgroup Γ) {a : Γ} (haW : a 
     calc Nat.card ↥(H ⊔ zpowers x) ≤ 2 * Nat.card H := h1
       _ ≤ 2 * (2 * 2 ^ l.length) := Nat.mul_le_mul_left _ (ih hlW)
       _ = 2 * 2 ^ (x :: l).length := by rw [List.length_cons, pow_succ]; ring
-
-theorem conj_mem_closure {S : Set Γ} (b : Γ) (hS : ∀ s ∈ S, b * s * b⁻¹ ∈ closure S) :
-    ∀ p ∈ closure S, b * p * b⁻¹ ∈ closure S := by
-  intro p hp
-  induction hp using Subgroup.closure_induction with
-  | mem x hx => exact hS x hx
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have e : b * (x * y) * b⁻¹ = (b * x * b⁻¹) * (b * y * b⁻¹) := by group
-    rw [e]; exact mul_mem hx hy
-  | inv x _ hx =>
-    have e : b * x⁻¹ * b⁻¹ = (b * x * b⁻¹)⁻¹ := by group
-    rw [e]; exact inv_mem hx
 
 theorem sq_eq_one_of_mem_sup {H K : Subgroup Γ} (hHK : K ≤ centralizer (H : Set Γ))
     (hH : ∀ h ∈ H, h * h = 1) (hK : ∀ k ∈ K, k * k = 1) : ∀ x ∈ H ⊔ K, x * x = 1 := by

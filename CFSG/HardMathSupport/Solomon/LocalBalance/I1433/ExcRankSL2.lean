@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.ExcRankLift
 public import CFSG.RankThree.PartTwo.Census.Exceptional.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -62,7 +65,7 @@ theorem liftDatum_of_commuting_SL2_odd (hF2 : ringChar F ≠ 2) (hF3 : ringChar 
   · rwa [Ne, Subgroup.zpowers_eq_bot]
   · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hzo, pow_one])
   · intro i
-    exact centralizer_le_normalizer_zpowers z
+    exact ggSix_centralizer_le_normalizer_zpowers z
       (Subgroup.mem_centralizer_singleton_iff.2 (hzh i).eq.symm)
 
 end Odd
@@ -112,7 +115,7 @@ theorem liftDatum_of_commuting_SL2_even (hF : ringChar F = 2) (h3 : 3 ∣ Fintyp
         obtain ⟨c, rfl⟩ := hmemU x hx
         rw [← map_inv, ← map_mul, ← map_mul, sl2Diag_conj_upper]
         exact hUmem _
-      refine mem_normalizer_of_conj_mem (hconj ζ) fun x hx => ?_
+      refine mem_normalizer_of_both (hconj ζ) fun x hx => ?_
       have hinv : (φ i₀ (sl2Diag ζ))⁻¹ = φ i₀ (sl2Diag ζ⁻¹) := by
         rw [← sl2DiagHom_apply, ← sl2DiagHom_apply, map_inv, map_inv]
       have := hconj ζ⁻¹ x hx
@@ -121,7 +124,7 @@ theorem liftDatum_of_commuting_SL2_even (hF : ringChar F = 2) (h3 : 3 ∣ Fintyp
         intro x hx
         obtain ⟨c, rfl⟩ := hmemU x hx
         rw [hcomm i i₀ hi, mul_inv_cancel_right]
-      refine mem_normalizer_of_conj_mem (fun x hx => by rw [hfix x hx]; exact hx)
+      refine mem_normalizer_of_both (fun x hx => by rw [hfix x hx]; exact hx)
         fun x hx => ?_
       have h1 := hfix x hx
       rw [mul_inv_eq_iff_eq_mul] at h1
@@ -208,7 +211,7 @@ theorem liftDatum_of_five_commuting_SL2_even (hF : ringChar F = 2) (φ : Fin 5 �
   · rwa [Ne, Subgroup.zpowers_eq_bot]
   · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hu, pow_one])
   · intro i A
-    exact centralizer_le_normalizer_zpowers _ (Subgroup.mem_centralizer_singleton_iff.2
+    exact ggSix_centralizer_le_normalizer_zpowers _ (Subgroup.mem_centralizer_singleton_iff.2
       (hcomm _ _ (Fin.castSucc_ne_last i) A _))
 
 theorem liftDatum_of_commuting_SL2_torus (hF : ringChar F = 2) {m : ℕ}
@@ -271,7 +274,7 @@ theorem liftDatum_of_commuting_SL2_torus (hF : ringChar F = 2) {m : ℕ}
   · rwa [Ne, Subgroup.zpowers_eq_bot]
   · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hu, pow_one])
   · intro i
-    refine centralizer_le_normalizer_zpowers u (Subgroup.mem_centralizer_singleton_iff.2 ?_)
+    refine ggSix_centralizer_le_normalizer_zpowers u (Subgroup.mem_centralizer_singleton_iff.2 ?_)
     induction i using Fin.lastCases with
     | last =>
       simp only [Fin.snoc_last]

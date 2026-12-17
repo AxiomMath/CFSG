@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3A6Plane
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34f
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Lemma42
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -116,13 +117,13 @@ theorem a6_lemma42_of_not_wc (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : The
   ·
     obtain ⟨n, hnC, hnN, hninv⟩ := a6_exists_inverting hAct hgen hJ
     have hnM : n ∈ M := hK₀N hnN
-    have hyD : t * c ∈ zpowers t ⊔ zpowers x := Subgroup.mul_mem _ (mem_sup_left (mem_zpowers t))
-      (mem_sup_right hc)
+    have hyD : t * c ∈ zpowers t ⊔ zpowers x := Subgroup.mul_mem _ (Subgroup.mem_sup_left (mem_zpowers t))
+      (Subgroup.mem_sup_right hc)
     have hyk : t * c ∉ zpowers t := fun h => by
       have hc' : c ∈ zpowers t := by
         simpa using Subgroup.mul_mem _ (Subgroup.inv_mem _ (mem_zpowers t)) h
       have hcx : zpowers c = zpowers x :=
-        p34_zpowers_eq_of_mem (orderOf_eq_prime hx3 hx1) hc hc1
+        zpowers_eq_of_mem (orderOf_eq_prime hx3 hx1) hc hc1
       have hxc : x ∈ zpowers c := by
         rw [hcx]
         exact mem_zpowers x

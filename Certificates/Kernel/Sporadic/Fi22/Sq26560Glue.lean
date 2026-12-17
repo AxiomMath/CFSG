@@ -41,14 +41,14 @@ theorem sylowSquareFacts :
     simp only [letterOK, bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h1
     obtain ⟨hc, hs, he⟩ := h1
     obtain ⟨g, hg, hr⟩ := Fi22R1.exists_mem_P hc (hp k hk) hs
-    refine ⟨g, hg, hr, prep_unique (prep_pcomp (by norm_num) hr prep_T) ?_⟩
+    refine ⟨g, hg, hr, Suz27216.suzPrep_eq (prep_pcomp (by norm_num) hr prep_T) ?_⟩
     change PRep 3510 12 (Fi22X.c (L k) T) _
     rw [he]
     exact prep_pcomp (by norm_num) prep_T hr
   choose! ℓ hℓP hℓR hℓC using hex
   have hK : ∀ k < 16, ℓ k ∈ centralizerIn fi22P (fi22ExtRep 2) := fun k hk =>
     mem_centralizerIn.2 ⟨hℓP k hk, hℓC k hk⟩
-  have h15' : ℓ 15 = fi22ExtRep 2 := prep_unique (hℓR 15 (by norm_num)) (by rw [h15]; exact prep_T)
+  have h15' : ℓ 15 = fi22ExtRep 2 := Suz27216.suzPrep_eq (hℓR 15 (by norm_num)) (by rw [h15]; exact prep_T)
   obtain ⟨hcard, hdd, hd1, hdu, hdc, hcen, hns, hud⟩ :=
     CFSG.KC.Pc2Base.facts_of_pc2OK (H := fi22P) hℓR hℓP base_sep pcAll
   rw [h15'] at hdu hcen hud

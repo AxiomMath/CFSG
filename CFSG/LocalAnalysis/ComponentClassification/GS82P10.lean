@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GS82P10Centre
 public import CFSG.LocalAnalysis.ComponentClassification.GS82P10Typ
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PumpP3
 public import CFSG.LieType.Multipliers.L34CenterExponent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -24,7 +28,7 @@ theorem typC_of_mulEquiv {A B : Type} [Group A] [Group B] [Finite A] [Finite B] 
     Subgroup.map_center_eq eO
   let eC := QuotientGroup.congr _ _ eO hc
   rcases h with hO | ⟨n, hn, hQ, hcard, ⟨eAlt⟩⟩ | ⟨hL, hE⟩
-  · exact Or.inl (oddLieType_of_mulEquiv eZ hO)
+  · exact Or.inl (RankTwoOddLie.oddLieType_of_equiv eZ hO)
   · refine Or.inr (Or.inl ⟨n, hn, LocalCores.isQuasisimple_of_mulEquiv eO hQ, ?_,
       ⟨eC.symm.trans eAlt⟩⟩)
     rw [← Nat.card_congr (Subgroup.centerCongr eO).toEquiv]
@@ -47,7 +51,7 @@ theorem eq_of_isPComponent_subgroupOf {H : Type} [Group H] [Finite H] {M K : Sub
   have hK' := hK
   obtain ⟨Kc, hKc, -, hKmap, -⟩ := hK'
   have hKc1 : Kc = ⊤ := by
-    rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hMq hKc.2 with h | h
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hMq hKc.2 with h | h
     · exact h
     · exfalso
       obtain ⟨-, -, a, b, hab⟩ := hKc.1
@@ -102,7 +106,7 @@ theorem p10_disjunction
   · exact Or.inr (Or.inl hO)
   · exact Or.inr (Or.inr (Or.inl hA))
   · refine Or.inr (Or.inr (Or.inr ⟨hL, ?_⟩))
-    have hd := exponent_center_dvd_four hMq (isPGroup_center_quot M) hL
+    have hd := exponent_center_dvd_four hMq (GH74.GLS.C3.Layer1.PumpRigid.isPGroup_two_center_hat M) hL
     have hnd : ¬ Monoid.exponent ↥(center (M ⧸ pPrimeCore 2 M)) ∣ 2 := fun h2 =>
       hE { toIsMulCommutative := inferInstance, exponent_dvd_p := h2 }
     obtain ⟨c, hc, hce⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp
@@ -128,8 +132,8 @@ theorem typC_pump_sub (hP : TypPumpInput) {X : Type} [Group X] [Finite X]
   have hβ₁β₁ : ∀ y, β₁ (β₁ y) = y := fun y => Subtype.ext (by rw [hβ₁, hβ₁]; exact hβ y)
   have hfix : fixedSubgroup β₁ = (fixedSubgroup β).subgroupOf X₁ := by
     ext y
-    rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, mem_subgroupOf,
-      LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, ← hβ₁]
+    rw [CatFC.nfdc_mem_fixedSubgroup, mem_subgroupOf,
+      CatFC.nfdc_mem_fixedSubgroup, ← hβ₁]
     exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
   set T₁ := T.subgroupOf X₁ with hT₁
   have hT₁F : T₁ ≤ fixedSubgroup β₁ := by
@@ -141,7 +145,7 @@ theorem typC_pump_sub (hP : TypPumpInput) {X : Type} [Group X] [Finite X]
     exact CatalogueBPrimeJoin.pComponent_subgroupOf_of_le (le_inf hTF hTX) inf_le_left hT
   let eT : ↥T₁ ≃* ↥T := subgroupOfEquivOfLe hTX
   have hZT₁ : center (↥T₁ ⧸ pPrimeCore 2 ↥T₁) ≠ ⊥ := fun h =>
-    hZT (center_eq_bot_of_mulEquiv' (QuotientGroup.congr _ _ eT (pPrimeCore_map_iso 2 eT)).symm h)
+    hZT (GorensteinWalter.center_eq_bot_of_mulEquiv (QuotientGroup.congr _ _ eT (pPrimeCore_map_iso 2 eT)).symm h)
   exact hP ↥X₁ (hKX.subgroup X₁) hX₁q hZX₁ β₁ hβ₁β₁ T₁ hT₁F hT₁p hZT₁
     (typC_of_mulEquiv eT.symm hTyp)
 
@@ -224,9 +228,9 @@ theorem p10Claim (hP : TypPumpInput) (n : ℕ) :
           _ = c * (b * y) := by group
   set X := M ⊓ centralizer (B₁ : Set H) with hXdef
   have hbX : b ∈ normalizer (X : Set H) :=
-    GSThmB.Pump516.mem_normalizer_inf (hBN hbB) (mem_normalizer_centralizer hbN₁)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hBN hbB) (mem_normalizer_centralizer_of_mem hbN₁)
   have hBsX : Bs ≤ normalizer (X : Set H) := fun g hg =>
-    GSThmB.Pump516.mem_normalizer_inf (hBsN hg) (mem_normalizer_centralizer (hBsB₁ hg))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hBsN hg) (mem_normalizer_centralizer_of_mem (hBsB₁ hg))
   let β : MulAut ↥X := X.normalizerMonoidHom ⟨b, hbX⟩
   have hβapp : ∀ x : ↥X, ((β x : ↥X) : H) = b * x * b⁻¹ := fun x => rfl
   have hb2c : ∀ x : ↥X, b ^ 2 * x = x * b ^ 2 := fun x =>
@@ -239,7 +243,7 @@ theorem p10Claim (hP : TypPumpInput) (n : ℕ) :
       _ = x := by rw [← sq, hb2c x]; group
   have hfix : fixedSubgroup β = (M ⊓ centralizer (B : Set H)).subgroupOf X := by
     ext x
-    rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, mem_subgroupOf, hCB, ← inf_assoc,
+    rw [CatFC.nfdc_mem_fixedSubgroup, mem_subgroupOf, hCB, ← inf_assoc,
       mem_inf, mem_centralizer_singleton_iff]
     constructor
     · intro h
@@ -265,11 +269,11 @@ theorem p10Claim (hP : TypPumpInput) (n : ℕ) :
     exact hTp
   let eT : ↥T₁ ≃* ↥T := subgroupOfEquivOfLe hTX
   have hBsMB : Bs ≤ normalizer ((M ⊓ centralizer (B : Set H) : Subgroup H) : Set H) := fun g hg =>
-    GSThmB.Pump516.mem_normalizer_inf (hBsN hg) (mem_normalizer_centralizer (hBsB hg))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hBsN hg) (mem_normalizer_centralizer_of_mem (hBsB hg))
   have hZT : center (↥T ⧸ pPrimeCore 2 ↥T) ≠ ⊥ :=
     center_ne_bot_of_mem_orbJoin inf_le_left hBsMB hT hTp hw hwT hwM
   have hZT₁ : center (↥T₁ ⧸ pPrimeCore 2 ↥T₁) ≠ ⊥ := fun h =>
-    hZT (center_eq_bot_of_mulEquiv' (QuotientGroup.congr _ _ eT (pPrimeCore_map_iso 2 eT)).symm h)
+    hZT (GorensteinWalter.center_eq_bot_of_mulEquiv (QuotientGroup.congr _ _ eT (pPrimeCore_map_iso 2 eT)).symm h)
   have hTyp₁ : TypC ↥T₁ := typC_of_mulEquiv eT.symm hTyp
   obtain ⟨X₁, hX₁, hcase⟩ := fixedTwoComponentLocation' β hββ hT₁F hT₁p
   set K₁ := X₁.map X.subtype with hK₁def
@@ -295,7 +299,7 @@ theorem p10Claim (hP : TypPumpInput) (n : ℕ) :
   have hZK₁ : center (↥K₁ ⧸ pPrimeCore 2 ↥K₁) ≠ ⊥ :=
     center_ne_bot_of_mem_orbJoin inf_le_left hBsX hK₁X hK₁p hw hwK₁ hwM
   have hZX₁ : center (↥X₁ ⧸ pPrimeCore 2 ↥X₁) ≠ ⊥ := fun h =>
-    hZK₁ (center_eq_bot_of_mulEquiv' (QuotientGroup.congr _ _ eK (pPrimeCore_map_iso 2 eK)).symm h)
+    hZK₁ (GorensteinWalter.center_eq_bot_of_mulEquiv (QuotientGroup.congr _ _ eK (pPrimeCore_map_iso 2 eK)).symm h)
   have hTypX₁ : TypC ↥X₁ := by
     rcases hcase with ⟨hinv, hT₁X₁⟩ | ⟨-, -, ⟨φ, hφ⟩⟩
     · exact typC_pump_sub hP (hK.subgroup X) β hββ hX₁ hinv hZX₁ hT₁F hT₁p hT₁X₁ hZT₁ hTyp₁

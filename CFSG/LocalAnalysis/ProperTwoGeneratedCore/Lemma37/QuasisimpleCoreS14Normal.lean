@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreS14Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,14 +11,6 @@ namespace CFSG.ProperTwoGeneratedCore.Lemma37.QuasisimpleCore
 open CFSG.Open CFSG.ProperTwoGeneratedCore.Assembly
 
 variable {J : Type} [Group J] [Finite J] {Q : Sylow 2 J} {B : Subgroup J} {z u : J}
-
-theorem card_le_card_sylow_of_isPGroup (S : Sylow 2 J) {P : Subgroup J} (hP : IsPGroup 2 P) :
-    Nat.card P ≤ Nat.card (S : Subgroup J) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S', hS'⟩ := hP.exists_le_sylow
-  calc Nat.card P ≤ Nat.card (S' : Subgroup J) := Subgroup.card_le_of_le hS'
-    _ = Nat.card (S : Subgroup J) := by
-      rw [Sylow.card_eq_multiplicity, Sylow.card_eq_multiplicity]
 
 theorem isPGroup_zpowers_of_orderOf_eq_four {G : Type*} [Group G] {x : G} (hx : orderOf x = 4) :
     IsPGroup 2 (Subgroup.zpowers x) :=
@@ -118,7 +112,7 @@ theorem EscapingLift.exists_mem_inv_mul_mem (hu : EscapingLift B z u) (h : Setti
     simp only [MulAut.conj_apply] at this
     rw [this, hz.order]
   have hy2 : IsPGroup 2 (Subgroup.zpowers (⟨g * z * g⁻¹, hg⟩ : quasiNormalizer u)) :=
-    isPGroup_zpowers_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk]; exact hord)
+    isPGroup_zpowers_of_two (by rw [Subgroup.orderOf_mk]; exact hord)
   obtain ⟨c, hc⟩ := exists_conj_mem_sylow T hy2
   have hcB := Subgroup.mem_subgroupOf.mp (hT (hc _ (Subgroup.mem_zpowers _)))
   refine ⟨c, c.2, h.mem_of_conj_mem (hz.mem_of_setting h) hz.order hz.not_mem_center ?_⟩
@@ -157,7 +151,7 @@ theorem exists_sylowPlaced (hz : FourGen Q z) (h : Setting J Q B) {w : J}
     rw [hPcard]
     exact card_le_card_sylow_of_le P₁ hP' hP'2
   have hQmax : ∀ P' ≤ NV, IsPGroup 2 P' → Nat.card P' ≤ Nat.card (Q : Subgroup J) :=
-    fun P' _ hP' => card_le_card_sylow_of_isPGroup Q hP'
+    fun P' _ hP' => card_le_sylow Q hP'
   obtain ⟨n, hnNV, hn⟩ :=
     exists_conj_mem_of_card_le hQNV Q.isPGroup hQmax (hPM.trans inf_le_left) hP2
   refine ⟨n, hnNV, hn w hwP, ?_, ?_⟩

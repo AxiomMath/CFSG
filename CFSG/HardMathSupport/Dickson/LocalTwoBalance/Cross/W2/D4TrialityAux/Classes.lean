@@ -32,10 +32,6 @@ section Classes
     Nat.card K = ℓ ^ (e * 3) → ∀ T : K ≃+* K, (∀ c, T c = c ^ (ℓ ^ e)) →
       CoreFreeAt 3 (twistedEntrywiseAut TwistTag.D4 0 T)
 
-theorem d4Graph_zero' {K : Type} [Field K] : d4Graph K 0 = 1 :=
-  MulEquiv.ext fun h => Subtype.ext (by
-    rw [coe_d4Graph, pow_zero, one_mul, inv_one, mul_one]; rfl)
-
 theorem d4OuterCoreFree_of_classes (hG : D4GraphCoreFree) (hGF : D4GraphFieldStdCoreFree)
     (hF : D4FieldStdCoreFree) : D4OuterCoreFree := by
   classical
@@ -54,7 +50,7 @@ theorem d4OuterCoreFree_of_classes (hG : D4GraphCoreFree) (hGF : D4GraphFieldStd
     have hε : ε = 0 ∨ ε = 1 ∨ ε = 2 := by omega
     rcases hε with rfl | rfl | rfl
     · exfalso
-      rw [d4Graph_zero', mul_one] at hxeq
+      rw [d4Graph_zero_f, mul_one] at hxeq
       rw [hxeq] at hx3
       obtain ⟨h, hh⟩ := d4_inner_of_diag hchar3 g a hx3
       exact hxo (by rw [hxeq, hh]; exact ⟨h, rfl⟩)

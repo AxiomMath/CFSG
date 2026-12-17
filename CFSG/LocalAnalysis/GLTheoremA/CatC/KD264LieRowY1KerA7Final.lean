@@ -60,7 +60,7 @@ theorem KD264Y1KerA7_holds : KD264Y1KerA7 := by
   let e := CFSG.ClassicalModels.linearCatalogCandidateEquivPSL 6 q hd1
   apply kerConcl_of_equiv e E
   apply KA7.kerConcl_PSL7 (galois_no_quad_root q h3)
-  · exact isElemAbelian_map e hE
+  · exact isElemAbelian_three_map e hE
   · rw [Subgroup.card_map_of_injective e.injective, hc]
 
 end CFSG.LocalAnalysis.GLTheoremA.KD264Lie

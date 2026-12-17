@@ -16,6 +16,4 @@ namespace Certificates
 
 open CertificateChecks
 
-theorem certificate25300 : CFSG.EvenSporadicStandard.TwoFi22.DS81.golayAutCheck = true := CertificateChecks.Batch25300.golay_aut_check_0
-
 end Certificates

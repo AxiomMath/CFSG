@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S11SixA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,20 +19,11 @@ universe u_G
 variable {G : Type u_G} [Group G] [Finite G] {S : Setting G} {g : G} {t : S.O} {τ : S.M}
   {u : G}
 
-omit [Finite G] in
-theorem mem_map_conj {u y : G} {X : Subgroup G} :
-    y ∈ X.map (MulAut.conj u).toMonoidHom ↔ u⁻¹ * y * u ∈ X := by
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [mul_assoc] using hx
-  · intro h
-    exact ⟨u⁻¹ * y * u, h, by simp [mul_assoc]⟩
-
 theorem map_conj_inf_centralizer (u g' : G) :
     (S.QG ⊓ S.Qa (u⁻¹ * g') ⊓ centralizer ({u⁻¹ * S.z * u} : Set G)).map
         (MulAut.conj u).toMonoidHom = S.Qa u ⊓ S.Qa g' ⊓ S.M := by
   ext y
-  rw [mem_map_conj]
+  rw [mem_conj]
   simp only [mem_inf, mem_centralizer_singleton_iff]
   rw [← S11.mem_Qa_iff S u y, S.mem_Qa_mul_iff, inv_inv]
   refine and_congr (and_congr Iff.rfl (by rw [show u * (u⁻¹ * y * u) * u⁻¹ = y by group])) ?_

@@ -399,7 +399,7 @@ theorem agree_neg_of_levelWeyl (hn : 2 ≤ n) {k : Fin (n / 2)} {G : Type*} [Gro
     (y : SU (unitaryInvolution F 2 f) n)
     (hy : y ∈ rootGroup _ (unitaryInvolution_involutive hF) n (-Pi.single k 1)) : β y = γ' y := by
   have hCT := isCTGroupDatum hF n hn oneTZ one_ne_zero
-  have h1 := hCT.conj_mem k _ (neg_single_mem_roots (D := rootDatum hF n) k) y hy
+  have h1 := hCT.conj_mem k _ (SeitzReduction.F4Pilot.neg_single_mem_roots (D := rootDatum hF n) k) y hy
   have hs : weylAction (isFiniteType_cartan n)
       ((coxeterMatrix (isFiniteType_cartan n)).toCoxeterSystem.simple k) (-Pi.single k 1) =
         Pi.single k 1 := by
@@ -433,9 +433,9 @@ theorem exists_diagJ_of_torus (hn : 4 ≤ n) {G : Type*} [Group G]
     exact ⟨_, hd2, fun z hzm => by rw [hz z hzm, conj_eq_conjSU_diagJ hd1 hd2]⟩
   choose! T hT hTz using hdiag
   have hsr : ∀ k : Fin (n / 2), Pi.single k 1 ∈ (rootDatum hF n).roots := fun k =>
-    single_mem_roots (D := rootDatum hF n) k
+    AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := rootDatum hF n) k
   have hnr : ∀ k : Fin (n / 2), -Pi.single k 1 ∈ (rootDatum hF n).roots := fun k =>
-    neg_single_mem_roots (D := rootDatum hF n) k
+    SeitzReduction.F4Pilot.neg_single_mem_roots (D := rootDatum hF n) k
   set Tp : Fin (n / 2) → Fin n → F := fun k => T (Pi.single k 1) with hTp
   have hTp0 : ∀ k s, Tp k s ≠ 0 := fun k s => ne_zero_of_unitary (hT _ (hsr k)) s
   set L : Fin (n / 2) := ⟨n / 2 - 1, by omega⟩ with hL

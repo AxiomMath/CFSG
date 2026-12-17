@@ -19,9 +19,9 @@ theorem hasOrderThreeLift_of_comp_fixSub_one {Y : Type} [Group Y] [Finite Y]
     HasOrderThreeLift (barOf 3 S) (QuotientGroup.mk (⟨s, hsS⟩ : ↥S)) := by
   rw [fixSub_one] at hS
   have hq : CFSG.Open.IsQuasisimple ↥(⊤ : Subgroup Y) :=
-    isQuasisimple_open_of_mulEquiv Subgroup.topEquiv hY
+    Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv hY
   have hST : S = ⊤ := eq_of_isSubnormal_of_quasisimple hq hS.2.1 (glaPComponent_perfect hS)
-    (glaPComponent_ne_bot hS)
+    (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hS)
   subst hST
   have h1 := hasOrderThreeLift_of_mulEquiv (Subgroup.topEquiv (G := Y)).symm hlift
   have h2 := hasOrderThreeLift_of_mulEquiv (barEquivOfCore hO) h1
@@ -99,7 +99,7 @@ theorem hasOrderThreeLift_of_comp_fixSub {Y : Type} [Group Y] [Finite Y]
       have hsolvS : Group.IsSolvable ↥S' :=
         Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hSp_le)
       have hperf : Group.IsPerfect ↥S' := Subgroup.isPerfect_iff.2 (glaPComponent_perfect hS')
-      have hnt : Nontrivial ↥S' := (Subgroup.nontrivial_iff_ne_bot _).2 (glaPComponent_ne_bot hS')
+      have hnt : Nontrivial ↥S' := (Subgroup.nontrivial_iff_ne_bot _).2 (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hS')
       exact Group.IsPerfect.not_isSolvable ↥S' hsolvS
     · have hne : π = false → p ^ d.f₀ ≠ 2 := fun h h2 => hπ2 ⟨h, h2⟩
       have hS₀q : CFSG.Open.IsQuasisimple ↥(slPi π 3 (p ^ d.f₀) d.K₀) := isQuasisimple_slPi d.hP hne
@@ -107,10 +107,10 @@ theorem hasOrderThreeLift_of_comp_fixSub {Y : Type} [Group Y] [Finite Y]
         (QuotientGroup.quotientMulEquivOfEq hker'.symm).trans
           ((QuotientGroup.quotientKerEquivRange θ).trans (MulEquiv.subgroupCongr hrange))
       have hSpq : CFSG.Open.IsQuasisimple ↥Sp :=
-        isQuasisimple_open_of_mulEquiv e1.symm (isQuasisimple_quotient_center hS₀q)
-      have hsn : IsSubnormal S' Sp := isSubnormal_of_le_of_le hS'.2.1 hSp_le hSp_fix
+        Open.IsQuasisimple.of_mulEquiv e1.symm (isQuasisimple_quotient_center hS₀q)
+      have hsn : IsSubnormal S' Sp := Quasithin.A3.subnormal_of_le_of_le hS'.2.1 hSp_le hSp_fix
       exact eq_of_isSubnormal_of_quasisimple hSpq hsn (glaPComponent_perfect hS')
-        (glaPComponent_ne_bot hS')
+        (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hS')
   have hmem : ∀ t : ↥(slPi π 3 (p ^ d.f₀) d.K₀), e₂.symm (θ t) ∈ S := by
     intro t
     have : θ t ∈ S' := by rw [hSS', ← hrange]; exact ⟨t, rfl⟩

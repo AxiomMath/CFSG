@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Gagen1515FpfCtx
 import CFSG.RankThree.PartTwo.Sec15.Gagen1515FpfOmega
 import CFSG.RankThree.GroupTheory.SteinbergBYHyperplaneResidual
 public import CFSG.RankThree.PartTwo.Sec15.Item15Res7ProofConjPt
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -34,10 +35,10 @@ theorem map_conj_x₀
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
   have hCd' : Subgroup.centralizer ({w * d * w⁻¹} : Set G) =
       Subgroup.centralizer ({d} : Set G) :=
-    centralizer_singleton_eq_of_zpowers_eq (zpowers_conj_eq_of_mem_normalizer hwd)
+    centralizer_eq_of_zpowers_eq (zpowers_conj_eq_of_mem_normalizer hwd)
   have hCdmap : (Subgroup.centralizer ({d} : Set G)).map (MulAut.conj w).toMonoidHom =
       Subgroup.centralizer ({d} : Set G) := by
-    rw [← hCz, Sec14.map_conj_centralizer, MonoidHom.map_zpowers,
+    rw [← hCz, burnsideMag568_map_conj_centralizer, MonoidHom.map_zpowers,
       show (MulEquiv.toMonoidHom (MulAut.conj w)) d = w * d * w⁻¹ by
         rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]]
     rw [zpowers_conj_eq_of_mem_normalizer hwd, hCz]

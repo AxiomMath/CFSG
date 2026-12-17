@@ -79,7 +79,7 @@ theorem uc22s2121e3_routeZ_of_not_dvd
       Y ∈ calC D.M ∧ z ∈ Y ∧ ℓ.Prime ∧ ℓ ≠ 2 ∧ ℓ ≠ p ∧ orderOf z = ℓ ∧ F08.Thin8 Y := by
   classical
   obtain ⟨hpp, hp2⟩ := D.sig_prime p hp
-  have hp3 : 3 < p := uc22s13xn_three_lt hn (PartTwo.s13_two_le_of_isL2 hKs) hpp hpn
+  have hp3 : 3 < p := uc22s13xn_three_lt hn (two_le_of_isL2 hKs) hpp hpn
   have hns := PartTwo.s13_normalSimple hThin D hS
   obtain ⟨-, hBM, hBodd, hBT, hBN, -⟩ := id hB
   have hLM := PartTwo.s13_le_of_mem_calC hL
@@ -110,8 +110,8 @@ theorem uc22s2121e3_routeZ_of_not_dvd
   obtain ⟨y, hyK, hyR, hyo⟩ :=
     uc22s2121e3_exists_elem_of_rhoL (hRM.trans hMK) hRodd hρK hpp (hpL2 hKs)
   have hxM : x ∈ D.M := hLM hxL
-  have hCL := PartTwo.s13_barImage_isComponent hL
-  have hCK := PartTwo.s13_barImage_isComponent hK
+  have hCL := uc22p22l_barImage_isComponent hL
+  have hCK := uc22p22l_barImage_isComponent hK
   have hJ := PartTwo.s13_Layer13_inf_centralizer_eq_bot hns hCL
   have hy' : (QuotientGroup.mk' (CFSG.pCore 2 ↥D.M) ⟨y, hKM hyK⟩ : Bar2 D.M) ∈ barImage D.M K :=
     Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hyK)
@@ -176,7 +176,7 @@ theorem uc22s2121e3_false_of_not_dvd_r847E3
     (hLs : IsL2 (Bar2 L) n ∨ IsU3 (Bar2 L) n) (hKs : IsL2 (Bar2 K) n) (hpn : p ∣ 2 ^ n + 1)
     {r : ℕ} (hr : r.Prime) (hrB : r ∣ Nat.card B) (hr1 : ¬ r ∣ 2 ^ n - 1) : False := by
   obtain ⟨hpp, -⟩ := (PartTwo.Three.dataOfSetup hS S).sig_prime p hp
-  have hp3 := uc22s13xn_three_lt hn (PartTwo.s13_two_le_of_isL2 hKs) hpp hpn
+  have hp3 := uc22s13xn_three_lt hn (two_le_of_isL2 hKs) hpp hpn
   have hp4 : p ≠ 4 := by
     rintro rfl
     norm_num at hpp

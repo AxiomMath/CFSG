@@ -10,6 +10,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SRTReeF4
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
 public import CFSG.RankThree.PartOne.KEXC.Basic
 public import CFSG.RankThree.PartOne.TCX.Ree.Perm
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -48,9 +49,9 @@ theorem ggTorsion_twF4_compField
     ∃ (m : ℕ) (lab : LargeEvenLabel), 1 ≤ m ∧ LargeEvenInLambda2 lab ∧ markChar lab = 2 ∧
       markDeg lab = (2 * a + 1) * m ∧ GGHasLabel lab (↥J ⧸ Subgroup.center ↥J) := by
   classical
-  have : CharP K 2 := CFSG.TauCetiBridge.charP_two_of_card_eq_two_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hv : (TauCeti.LieTypeIndex.reeF4 a).Valid :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.reeF4_valid ha
+    reeF4_valid ha
   have hcomp : CFSG.LocalAnalysis.GLTheoremA.KD264Lie.CompIdxAt p (.reeF4 a)
       (LargeEvenCenterQuot (LargeEvenTwF4H a K)) := by
     obtain ⟨e₁⟩ := centerQuot_twF4H_equiv (K := K) a
@@ -59,7 +60,7 @@ theorem ggTorsion_twF4_compField
     have hcard : Nat.card K =
         2 ^ (2 * (TauCeti.ReeF4LieIndex.of a hv).toSuzukiReeIndex.halfExponent + 1) := by
       rw [hhalf, hK]
-    obtain ⟨e₂⟩ := CFSG.TauCetiBridge.reeF4_candidate_equiv_of_card
+    obtain ⟨e₂⟩ := RankThree.PartOne.KF132.nonempty_candidate_equiv_reeF4_of_card
       (TauCeti.ReeF4LieIndex.of a hv) hcard
     rw [hhalf] at e₂
     have eR : LargeEvenCenterQuot (LargeEvenTwF4H a K) ≃*
@@ -88,7 +89,7 @@ theorem ggTorsion_twF4_compField
         exists_lieModel_two_fieldSize_not_suzRee (S := ↥J ⧸ Subgroup.center ↥J) e he2 φ
       have hq : CFSG.Open.IsQuasisimple ↥J := hJopen.2.2
       have hZ : Subgroup.center (↥J ⧸ Subgroup.center ↥J) = ⊥ :=
-        CFSG.HardMathSupport.Timmesfeld.SporadicRank.center_quotient_center_eq_bot hq
+        LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot hq
       obtain ⟨lab, hlab, _, _, hchar, hdeg, hraw⟩ :=
         exists_label_rawDatum_of_lieModel hZ hm
       have hf_eq : f = (2 * a + 1) * j := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Loc442Core
+import CFSG.Mathlib.GroupTheory.Coset.Defs
 
 public section
 
@@ -33,7 +34,7 @@ theorem acoreG {G : Type} [Group G] [Finite G] {K X V : Subgroup G} (hXK : X ≤
     refine ⟨((1 : ↥K) : ↥K ⧸ X.subgroupOf K), ?_, ?_⟩
     · show ((v * 1 : ↥K) : ↥K ⧸ X.subgroupOf K) = ((1 : ↥K) : ↥K ⧸ X.subgroupOf K)
       rw [mul_one]
-      exact (mk_eq_one_iff _).2 (hVX' hv)
+      exact (mk_eq_base_iff _).2 (hVX' hv)
     · intro c hc
       induction c using QuotientGroup.induction_on with
       | H g =>
@@ -43,7 +44,7 @@ theorem acoreG {G : Type} [Group G] [Finite G] {K X V : Subgroup G} (hXK : X ≤
           have := X.inv_mem (Subgroup.mem_subgroupOf.1 h')
           simpa [mul_assoc] using this
         have hgX := hfix v hv (fun h => hv1 (Subtype.ext h)) g g.2 hg
-        exact ((mk_eq_one_iff (X := X.subgroupOf K) g).2 hgX).trans rfl
+        exact ((mk_eq_base_iff (X := X.subgroupOf K) g).2 hgX).trans rfl
   refine acore (K := ↥K) (X := X.subgroupOf K) (V := V.subgroupOf K)
     (q := ⟨q, hXK hqX⟩) hX' hVX' hVn' hV4' (fun a ha b hb => Subtype.ext (hVab a ha b hb))
     (fun a ha => Subtype.ext (hV2 a ha)) hfix' hqX

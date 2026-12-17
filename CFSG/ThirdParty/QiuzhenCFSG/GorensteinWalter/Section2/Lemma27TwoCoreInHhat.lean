@@ -41,19 +41,6 @@ universe u
 
 private local instance fact_prime_two : Fact (Nat.Prime 2) := ⟨by decide⟩
 
-/-- `O(H)` is normal in `H`, in ambient form. -/
-private theorem oddCoreOf_isNormalIn {G : Type u} [Group G]
-    (H : Subgroup G) : IsNormalIn (oddCoreOf H) H := by
-  refine ⟨?_, ?_⟩
-  · intro x hx
-    rcases (Subgroup.mem_map).1 hx with ⟨y, _hy, rfl⟩
-    exact y.2
-  · intro h hh x hx
-    rcases (Subgroup.mem_map).1 hx with ⟨y, hy, rfl⟩
-    refine Subgroup.mem_map.mpr
-      ⟨(⟨h, hh⟩ : ↥H) * y * (⟨h, hh⟩ : ↥H)⁻¹, ?_, by simp⟩
-    exact (pPrimeCore_normal (p := 2) (G := ↥H)).conj_mem y hy (⟨h, hh⟩ : ↥H)
-
 /-- The Fitting subgroup of a nontrivial finite solvable group is
 nontrivial. -/
 private theorem nontrivial_of_subgroup_ne_bot {G : Type u} [Group G] [Finite G]
@@ -163,14 +150,14 @@ public theorem twoCoreOf_centralizes_U_of_Lemma27Hypothesis
   -- proper, so its normalizer cannot be `G`.
   have hFUnormHhat : IsNormalIn c.FU c.Hhat := by
     have hUnormH : IsNormalIn c.U c.Hhat := by
-      simpa [hU_eq] using oddCoreOf_isNormalIn c.Hhat
+      simpa [hU_eq] using oddCore_normal_in_local c.Hhat
     have hFchar : (fittingSubgroup (↥c.U)).Characteristic := by infer_instance
-    have h := fstar_characteristic_subgroupOf_map_normal_in
+    have h := characteristic_subgroupOf_map_normal_in
       (A := c.Hhat) (F := c.U) (K := fittingSubgroup (↥c.U)) hFchar hUnormH
     change IsNormalIn ((fittingSubgroup (↥c.U)).map c.U.subtype) c.Hhat
     exact h
   have hHleNFU : c.Hhat ≤ Subgroup.normalizer (c.FU : Set G) :=
-    le_normalizer_of_isNormalIn hFUnormHhat
+    le_normalizer_of_isNormalIn_local hFUnormHhat
   have hNFU_eq : Subgroup.normalizer (c.FU : Set G) = c.Hhat := by
     apply (c.Hhat_maximal.ne_top_iff_eq hHleNFU).mp
     intro hNtop
@@ -190,14 +177,14 @@ public theorem twoCoreOf_centralizes_U_of_Lemma27Hypothesis
     rw [hNFU_eq] at hxN
     exact hxN
   have hUnormH : IsNormalIn c.U c.Hhat := by
-    simpa [hU_eq] using oddCoreOf_isNormalIn c.Hhat
+    simpa [hU_eq] using oddCore_normal_in_local c.Hhat
   have hPleNU : twoCoreOf M ≤ Subgroup.normalizer (c.U : Set G) :=
-    hPleHhat.trans (le_normalizer_of_isNormalIn hUnormH)
+    hPleHhat.trans (le_normalizer_of_isNormalIn_local hUnormH)
   -- Fact 1.1(iv): `F(U) ≤ U` is normal and self-centralizing in the odd
   -- solvable group `U`.
   have hFUnormU : IsNormalIn c.FU c.U := by
     have hFchar : (fittingSubgroup (↥c.U)).Characteristic := by infer_instance
-    have h := fstar_characteristic_subgroupOf_map_normal_in
+    have h := characteristic_subgroupOf_map_normal_in
       (A := c.U) (F := c.U) (K := fittingSubgroup (↥c.U)) hFchar
       (by
         refine ⟨?_, ?_⟩
@@ -208,7 +195,7 @@ public theorem twoCoreOf_centralizes_U_of_Lemma27Hypothesis
     exact h
   have hK1norm : ((c.FU).subgroupOf c.U).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer (H := c.U) (N := c.FU)
-      (le_normalizer_of_isNormalIn hFUnormU)
+      (le_normalizer_of_isNormalIn_local hFUnormU)
   have hself : c.U ⊓ Subgroup.centralizer (c.FU : Set G) ≤ c.FU := by
     have hUodd : Odd (Nat.card (↥c.U)) := by
       rw [hU_eq]
@@ -230,7 +217,7 @@ public theorem twoCoreOf_centralizes_U_of_Lemma27Hypothesis
     rw [hn]
     exact Nat.Coprime.pow_left n (Nat.coprime_two_left.mpr hUodd)
   have hUsolv : Group.IsSolvable (↥c.U) := odd_order_theorem (↥c.U) hUodd
-  exact centralizes_of_normal_selfCentralizing_coprime (twoCoreOf M) c.U c.FU
+  exact centralizes_of_normal_selfCentralizing_coprime_local (twoCoreOf M) c.U c.FU
     hPleNU hFUnormU.1 hK1norm hPleCFU hself hcop hUsolv
 
 /-- A `2`-subgroup of `Ĥ` that centralizes `U` is contained in `O₂(Ĥ)`. -/
@@ -246,12 +233,12 @@ public theorem twoCoreOf_le_twoCoreOf_Hhat_of_Lemma27Hypothesis
     ⟨hMproper, hControl, hMnotle, hEt, hSylow, hBranch⟩ h26
   have hU_eq : c.U = oddCoreOf c.Hhat := h26.1
   have hUnormH : IsNormalIn c.U c.Hhat := by
-    simpa [hU_eq] using oddCoreOf_isNormalIn c.Hhat
+    simpa [hU_eq] using oddCore_normal_in_local c.Hhat
   have hPleHhat : twoCoreOf M ≤ c.Hhat := by
     have hN_eq : Subgroup.normalizer (c.U : Set G) = c.Hhat := by
       -- `N_G(U) = Ĥ`: `U` is characteristic in `Ĥ`, nontrivial, proper.
       have hHleN : c.Hhat ≤ Subgroup.normalizer (c.U : Set G) :=
-        le_normalizer_of_isNormalIn hUnormH
+        le_normalizer_of_isNormalIn_local hUnormH
       apply (c.Hhat_maximal.ne_top_iff_eq hHleN).mp
       intro hNtop
       have hN : c.U.Normal :=
@@ -316,7 +303,7 @@ public theorem twoCoreOf_le_twoCoreOf_Hhat_of_Lemma27Hypothesis
     rw [← hSmap]
     exact Subgroup.mem_map.mpr ⟨(h⁻¹ * z * h : ↥c.Hhat), hzinv, rfl⟩
   have hgN : g ∈ Subgroup.normalizer (c.U : Set G) :=
-    (le_normalizer_of_isNormalIn hUnormH) hgH
+    (le_normalizer_of_isNormalIn_local hUnormH) hgH
   have hxCU : x ∈ Subgroup.centralizer (c.U : Set G) := hPcentU hx
   have hyC : y ∈ Subgroup.centralizer (c.U : Set G) := by
     dsimp [y]

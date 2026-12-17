@@ -20,7 +20,6 @@ import CFSG.Dihedral.GorensteinWalter.GLSemilinearDescent
 import CFSG.GH74.GLS.C3.Layer1.Back91
 import CFSG.GH74.GLS.C3.Layer1.Split
 import CFSG.GH74.GLS.C3.Layer3.Main
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.GLS.IVK.A7.Glue
 import CFSG.GH74.GLS.IVK.L2.BN
 import CFSG.GH74.GLS.IVK.L2.BorelFive
@@ -34,12 +33,10 @@ import CFSG.GH74.GLS.IVK.L2.Lemma14f
 import CFSG.GH74.GLS.IVK.L2.Lemma14j
 import CFSG.GH74.GLS.IVK.L2.Lemma19b
 import CFSG.GH74.GLS.IVK.Prod.Lemma31
-import CFSG.GH74.GLS.IVK.Proofs
 import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hb
 import CFSG.GH74.GLS.IVK.Proofs2.Lemma13d
 import CFSG.GH74.GLS.IVK.Proofs2.Lemma13e
 import CFSG.GH74.GLS.IVK.Proofs2.Lemma13g
-import CFSG.GH74.GLS.IVK.Statements
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -122,14 +119,6 @@ import CFSG.LocalAnalysis.ShultStronglyClosedTI.HullNativeRecognition
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureUnitaryHullsFrame
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 import CFSG.Monster.AxisCount.HSIdentBaby
-import CFSG.Monster.AxisCount.HSIdentRec0
-import CFSG.Monster.AxisCount.HSIdentRec1
-import CFSG.Monster.AxisCount.HSIdentRec2
-import CFSG.Monster.AxisCount.HSIdentRec3
-import CFSG.Monster.AxisCount.HSIdentRec4
-import CFSG.Monster.AxisCount.HSIdentRec5
-import CFSG.Monster.AxisCount.HSIdentRec6
-import CFSG.Monster.AxisCount.HSIdentRec7
 import CFSG.Monster.AxisCount.HSIdentSmall
 import CFSG.Open.SplitBNPair
 import CFSG.Quasithin.Background.A3Structure314Defs
@@ -137,9 +126,7 @@ import CFSG.Quasithin.Background.A3Structure319
 import CFSG.Quasithin.Background.C1PackS15212C
 import CFSG.Quasithin.Background.C1PackS1531Top
 import CFSG.Quasithin.Background.C2PushThree
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Cyclic
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F918H5
@@ -160,7 +147,6 @@ import CFSG.Quasithin.EmptyFaithful.S152Y19
 import CFSG.Quasithin.EmptyFaithful.S153E59A
 import CFSG.Quasithin.EmptyFaithful.T1515Der
 import CFSG.Quasithin.EmptyFaithful.T1531Final
-import CFSG.Quasithin.H13.J4Order
 import CFSG.Quasithin.Recognition.ModelBridges
 import CFSG.Quasithin.Vol2.Ch10SecB4
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -200,34 +186,18 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import CFSG.RankThree.PartTwo.Sec4.LThreePiSLOn
 import CFSG.RankThree.PartTwo.Sec8.Statements
 import CFSG.RankThree.Theta.ThreeComponentOrbitCover
-import CFSG.Sporadic.Presentation.Co2Base
-import CFSG.Sporadic.Presentation.Co2Cover
-import CFSG.Sporadic.Presentation.Co2Fusion
 import CFSG.Sporadic.Presentation.Co2FusionInputs
-import CFSG.Sporadic.Presentation.McLExactData
 import CFSG.Sporadic.Presentation.McLExactInputs
 import CFSG.Sporadic.Schreier.J1QT
 import CFSG.Sporadic.Schreier.TitsOther
 import CFSG.Sporadic.SuzOddCore.GraphData
 import CFSG.Sporadic.SuzOddCore.SmallActionData
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
-import CFSG.Walter.Bender1970.S1
-import CFSG.Walter.Bender1970.S2
-import CFSG.Walter.PSL2Facts
 import CFSG.Walter.W67.Section5.Lemma57
 import CFSG.YGroups.DCE.B433Check
 import Certificates.Certificate10027
-import Certificates.Certificate10107
-import Certificates.Certificate10108
-import Certificates.Certificate10110
-import Certificates.Certificate10111
 import Certificates.Certificate16018
 import Certificates.Certificate16041
-import Certificates.Certificate2098
-import Certificates.Certificate2103
-import Certificates.Certificate2108
-import Certificates.Certificate2109
-import Certificates.Certificate2274
 import Certificates.Certificate2323
 import Certificates.Certificate6006
 import Certificates.Certificate8137
@@ -235,10 +205,34 @@ import Certificates.Certificate8138
 import Certificates.Certificate8139
 import Certificates.Certificate8140
 import Certificates.Certificate8141
-import Certificates.Certificate8145
 import Certificates.Certificate8146
 import Certificates.Certificate9124
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.YGroups.Y443.Native.BrayWords
+import Certificates.Certificate7014
+import Certificates.Certificate9102
+import Certificates.Certificate9103
+import CFSG.Certificates.KernelBound
+import CFSG.GH74.GLS.IVK.Statements.Sec11
+import CFSG.GH74.GLS.IVK.Statements.Sec9
+import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+import CFSG.Walter.Bender1970.S1.PCoreRankTwo
+import CFSG.Walter.Bender1970.S1.QdNotInvolved
+import CFSG.Walter.Bender1970.S1.ZJ
+import CFSG.Walter.Bender1970.S2.AutEven
+import CFSG.Walter.Bender1970.S2.AutJR
+import CFSG.Walter.Bender1970.S2.AutOdd
+import CFSG.Walter.Bender1970.S2.Generation
+import CFSG.Walter.Bender1970.S2.Involutions
+import CFSG.Walter.Bender1970.S2.TwoSubgroup
+meta import Certificates.Certificate2097
+import Certificates.Kernel.SporSch.HN.Pt2108
+meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -285,22 +279,22 @@ theorem largeEvenMarking_commutator_of_mulEquiv_statedSp_two (hK : Nat.card K = 
   obtain ⟨eR⟩ := nonempty_b2der_equiv_alternatingGroup hK
   obtain ⟨eH⟩ := nonempty_largeEvenProj_equiv_of_card_two hK H
   have hSimpleA6 : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-    CFSG.HardMathSupport.Dickson.I271.alt6_isSimpleGroup
+    isSimpleGroup_alt6
   have hSimpleR : IsSimpleGroup (LargeEvenProj H) := eR.isSimpleGroup
   have hSimpleH : IsSimpleGroup ↥H := MulEquiv.isSimpleGroup eH.symm
   have hSimpleB : IsSimpleGroup ↥⁅B, B⁆ := hφH.isSimpleGroup
   have hnabA6 : ∃ a b : ↥(alternatingGroup (Fin 6)), a * b ≠ b * a :=
-    CFSG.HardMathSupport.Dickson.I271.alt6_nonabelian
+    LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
   have hnabR : ∃ a b : LargeEvenProj H, a * b ≠ b * a :=
-    nonabelian_of_mulEquiv eR.symm hnabA6
+    exists_noncomm_of_mulEquiv' eR.symm hnabA6
   have hnabH : ∃ a b : ↥H, a * b ≠ b * a :=
-    nonabelian_of_mulEquiv eH hnabR
+    exists_noncomm_of_mulEquiv' eH hnabR
   have hnabB : ∃ a b : ↥⁅B, B⁆, a * b ≠ b * a :=
-    nonabelian_of_mulEquiv hφH.symm hnabH
+    exists_noncomm_of_mulEquiv' hφH.symm hnabH
   have hscalarsH : (LargeEvenScalars (Fin 2 ⊕ Fin 2) K).subgroupOf H = ⊥ := by
     rw [largeEvenScalars_eq_bot hK, Subgroup.bot_subgroupOf]
   have hcenterB : Subgroup.center ↥⁅B, B⁆ = ⊥ :=
-    center_eq_bot_of_isSimpleGroup_of_nonabelian hnabB
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnabB
   let θ : ↥⁅B, B⁆ ⧸ Subgroup.center ↥⁅B, B⁆ ≃* LargeEvenProj H :=
     QuotientGroup.congr (Subgroup.center ↥⁅B, B⁆)
       ((LargeEvenScalars (Fin 2 ⊕ Fin 2) K).subgroupOf H) hφH
@@ -330,7 +324,7 @@ theorem largeEvenMarking_commutator_of_mulEquiv_statedSp (hK : Nat.card K = 2)
     exact hPerfB.commutator_eq_top
   have hnabS : ∃ a b : ↥S ⧸ Subgroup.center ↥S, a * b ≠ b * a := hS.2.2
   have hnabR : ∃ a b : LargeEvenProj (LargeEvenSpGroup K k), a * b ≠ b * a :=
-    nonabelian_of_mulEquiv (CFSG.LieType.Universal.Symplectic.centerQuotientEquiv k K) hnabS
+    exists_noncomm_of_mulEquiv' (CFSG.LieType.Universal.Symplectic.centerQuotientEquiv k K) hnabS
   have hSimpleR : IsSimpleGroup (LargeEvenProj (LargeEvenSpGroup K k)) := by
     have : IsSimpleGroup (↥(StatedSp k K) ⧸ Subgroup.center ↥(StatedSp k K)) := hS.2.1
     exact (CFSG.LieType.Universal.Symplectic.centerQuotientEquiv k K).symm.isSimpleGroup

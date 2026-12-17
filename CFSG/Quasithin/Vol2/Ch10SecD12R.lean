@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecD12Q
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -41,7 +42,7 @@ theorem card_of_realizes_nat {V : Type*} [CommGroup V] {ι : Type} [Fintype ι] 
   obtain ⟨π, hπ⟩ := h
   have hZU : Z ≤ U := hπ.2.1
   obtain ⟨β, hβs, hβk, -⟩ := FFModel.RealizesVia.coord rfl rfl hπ
-  have h1 := B1More.card_map_mul_card_inf_ker (⊤ : Subgroup ↥U) β
+  have h1 := S143.card_map_mul_card_inf_ker_of_hom (⊤ : Subgroup ↥U) β
   rw [Subgroup.map_top, MonoidHom.range_eq_top.mpr hβs, top_inf_eq, Subgroup.card_top,
     Subgroup.card_top] at h1
   have h2 : Nat.card (FFModel.nat Γ).Amb = Nat.card K ^ Fintype.card ι := by
@@ -65,7 +66,7 @@ theorem data_one (hF : Fact12L2) (h37 : Vol2Native.A37ForSQTKCat)
   have hfix := fixV_autOn_V1 h37 h38 h
   have hcV : Nat.card ↥(cV1 T L I) =
       Nat.card ↥(fsuUL T L I ⊓ Subgroup.centralizer (fsuL0 T L : Set G)) := by
-    rw [cV1, card_subgroupOf_eq, inf_comm]
+    rw [cV1, natCard_subgroupOf_eq_inf, inf_comm]
   have hcard : Nat.card ↥(fsuUL T L I) = 2 ^ (2 * n) *
       Nat.card ↥(fsuUL T L I ⊓ Subgroup.centralizer (fsuL0 T L : Set G)) := by
     obtain ⟨K, _, _, hK, hreal⟩ := hnat

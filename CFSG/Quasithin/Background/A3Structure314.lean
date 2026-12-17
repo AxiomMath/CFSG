@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.A3Structure314Cases
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.FeitThompson.OddOrderTheorem_10
 
 public section
 
@@ -33,14 +35,14 @@ theorem nonquasi_case {G : Type} [Group G] [Finite G] {B L : Subgroup G} (h36 : 
       (IsSL2 5 (↥B ⧸ CFSG.oddCore ↥B) ∧ ∃ p : ℕ, p.Prime ∧ p ^ 2 % 5 = 1 ∧
         (p % 8 = 3 ∨ p % 8 = 5) ∧ IsSL2 p (↥L ⧸ CFSG.oddCore ↥L)) := by
   obtain ⟨p₀, hp₀, hp₀3, hΛ⟩ := A312.exists_isSL2_oddCore h36 hnq
-  have hr5₀ : 5 ≤ p₀ := A313.five_le_of_prime hp₀ hp₀3
+  have hr5₀ : 5 ≤ p₀ := five_le_of_prime hp₀ hp₀3
   set B' : Subgroup ↥L := B.subgroupOf L with hB'
   let eB : ↥B' ≃* ↥B := Subgroup.subgroupOfEquivOfLe hBL.le
   have hOLnorm := A312.normal_subgroupOf_sup_oddCoreSub hBL.le
   have hQ : ∀ {r : ℕ}, r.Prime → 5 ≤ r → IsSL2 r ↥(A313.imgOdd B') →
       IsSL2 r (↥B ⧸ CFSG.oddCore ↥B) := fun {r} hr hr5 hM => by
     let e : (↥B' ⧸ CFSG.oddCore ↥B') ≃* (↥B ⧸ CFSG.oddCore ↥B) :=
-      QuotientGroup.congr _ _ eB (A313.oddCore_map_mulEquiv eB)
+      QuotientGroup.congr _ _ eB (ComponentClassification.AschbacherTheorem3.map_oddCore_equiv eB)
     exact IsSL2.of_mulEquiv e (isSL2_quotient_oddCore hr hr5 hM)
   unfold A312Nonquasi at h
   dsimp only at h
@@ -68,7 +70,7 @@ theorem a314 (hF : A314Facts) {G : Type} [Group G] (hG : SQTKHyp G) (h36 : A36St
   have hLL₀ : L = L₀ := huniq L hL hBL.le
   subst hLL₀
   have hTL : IsSylowTwoOf (T ⊓ L) L :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hL) hT
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hL) hT
   have hB1 : B ∈ lFamily (T ⊓ L) :=
     cComp_mem_of_le hB le_sup_left (sup_le_sup_left inf_le_left B)
   rcases hcases with h | h | h

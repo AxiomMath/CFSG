@@ -108,3 +108,20 @@ theorem irrKer_eq_empty_of_le {H M : Subgroup K} (h : H ≤ M) : irrKer k H M = 
   Set.eq_empty_of_forall_notMem fun _ hθ => hθ.2.2 fun _ hx => hθ.2.1 (h hx)
 
 end CFSG.FeitThompson
+
+end
+
+namespace CFSG.FeitThompson
+open Subgroup
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {L : Type*} [Group L] {P : Subgroup L} {Z : Subgroup L}
+
+public theorem subgroupOf_le_center (hZc : Z ≤ centralizer (P : Set L)) :
+    Z.subgroupOf P ≤ center P := by
+  intro x hx
+  refine mem_center_iff.2 fun g => Subtype.ext ?_
+  push_cast
+  exact (mem_centralizer_iff.1 (hZc hx)) _ g.2
+
+end CFSG.FeitThompson

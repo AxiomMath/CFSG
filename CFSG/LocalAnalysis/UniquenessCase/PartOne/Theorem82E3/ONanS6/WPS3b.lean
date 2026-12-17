@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.GL83PartI.I_24_3.Basic
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WPS2a
 import CFSG.GroupTheory.PGroup.CardCoprime
 import CFSG.HardMathSupport.Solomon.Coordinator.ONCSylow
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WS6
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
+import CFSG.Shared.Open.Defs_2
 
 public section
 
@@ -19,51 +22,6 @@ open CFSG.RankThree.PartTwo.Sec4 (IsTripleCover)
 open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 variable {D : Data G}
-
-theorem isHatON_lbar_of_onan (c : Ctx82E3 D)
-    (hON : UCK.ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar) :
-    CFSG.HardMathSupport.Solomon.LocalBalance.IsHatON c.Lbar := by
-  obtain ⟨hq, hZ, ⟨e⟩⟩ := hON
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.ON.nonempty_mulEquiv
-  exact ⟨hq.1, hZ, ⟨e.trans b⟩⟩
-
-theorem zSub_map_le_center (c : Ctx82E3 D)
-    (hON : UCK.ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar)
-    {P : Subgroup G} (hP : CFSG.ABGLocalTools.IsSylowOf 3 P D.M) :
-    ((zSub P c.L).subgroupOf c.L).map
-        (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥c.L)) ≤ Subgroup.center c.Lbar := by
-  classical
-  let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  let N : Subgroup ↥c.L := CFSG.Open.pCore 2 ↥c.L
-  let π : ↥c.L →* c.Lbar := QuotientGroup.mk' N
-  let Q : Subgroup G := P ⊓ c.L
-  have hQsyl : CFSG.ABGLocalTools.IsSylowOf 3 Q c.L :=
-    hP.inf_of_le_normalizer c.hyp81.1 c.le_normalizer_L
-  obtain ⟨Q', hQ'⟩ := hQsyl.exists_sylow_eq_subgroupOf
-  let S : Sylow 3 c.Lbar := Q'.mapSurjective (QuotientGroup.mk'_surjective N)
-  have hScoe : (S : Subgroup c.Lbar) = (Q.subgroupOf c.L).map π := by
-    rw [Sylow.coe_mapSurjective, hQ']
-  have hHat := isHatON_lbar_of_onan c hON
-  have hcen :=
-    (CFSG.HardMathSupport.Solomon.Coordinator.inputONSylow_holds c.Lbar hHat S).2.2.2
-  rintro w ⟨z, hz, rfl⟩
-  have hzZ : (z : G) ∈ zSub P c.L := Subgroup.mem_subgroupOf.mp hz
-  have hzQ : (z : G) ∈ Q := hzZ.1
-  have hzcent := hzZ.2
-  have hzY : z ∈ Q.subgroupOf c.L := by
-    rw [Subgroup.mem_subgroupOf]; exact hzQ
-  have hzS : π z ∈ (S : Subgroup c.Lbar) := by
-    rw [hScoe]
-    exact Subgroup.mem_map_of_mem π hzY
-  refine hcen (π z) hzS ?_
-  intro s hs
-  rw [hScoe] at hs
-  obtain ⟨q, hqY, rfl⟩ := Subgroup.mem_map.mp hs
-  rw [← map_mul, ← map_mul]
-  congr 1
-  apply Subtype.ext
-  have hqQ : (q : G) ∈ Q := Subgroup.mem_subgroupOf.mp hqY
-  exact Subgroup.mem_centralizer_iff.mp hzcent (q : G) hqQ
 
 theorem mem_perfectResidual_of_odd_order_of_map_mem
     {H C : Type*} [Group H] [Finite H] [Group C] [Finite C]
@@ -361,7 +319,7 @@ theorem tripleCover_perfectCoreL
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective f hf_surj)
   have hPtc : IsTripleCover (↥IP ⧸ CFSG.pCore 2 ↥IP) (alternatingGroup (Fin 6)) :=
-    CFSG.RankThree.PartTwo.Sec4.Item426.isTripleCover_of_mulEquiv eP.symm hJtriple
+    PartTwo.KFacts.KS14.isTripleCover_congr eP.symm hJtriple
   have hHmapK : H.map c.L.subtype = K := by
     change (K.subgroupOf c.L).map c.L.subtype = K
     rw [Subgroup.subgroupOf_map_subtype, inf_eq_left]
@@ -383,7 +341,7 @@ theorem tripleCover_perfectCoreL
       (↥(perfectCoreL c a) ⧸ CFSG.Open.pCore 2 ↥(perfectCoreL c a)) := by
     rw [← hIPmap]
     exact eQ
-  exact CFSG.RankThree.PartTwo.Sec4.Item426.isTripleCover_of_mulEquiv eQ' hPtc
+  exact PartTwo.KFacts.KS14.isTripleCover_congr eQ' hPtc
 
 theorem isPerfect_commutator_of_centralizer_decomp
     {Y : Type*} [Group Y] {x : Y} {C J : Subgroup Y}

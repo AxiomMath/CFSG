@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.StandardType.GGRCTransfer
 import CFSG.LocalAnalysis.StandardType.GGResLeviLE3Nodes
 import CFSG.LocalAnalysis.StandardType.GGResTwoNodeIndepFrame
 import CFSG.LocalAnalysis.StandardType.GGTWHLNormalizer
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabel
 
 public section
 
@@ -16,50 +18,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma tenCoordAux_nine_tag {p : ℕ} {labJ labX : LargeEvenLabel}
-    (hr : ggRowTwoNode p labJ labX) (h8 : labX.rank = 8) :
-    labX.tag = .A ∨ labX.tag = .twA := by
-  rcases hr with ⟨-, -, -, hX⟩ | ⟨-, -, -, hX⟩ | ⟨-, -, -, hX⟩ | ⟨-, -, -, hX⟩
-  · exact Or.inl (by rw [hX])
-  · exact Or.inr (by rw [hX])
-  · exfalso
-    have : labX.rank = 0 := by rw [hX]
-    omega
-  · exfalso
-    have : labX.rank = 0 := by rw [hX]
-    omega
-
-private theorem tenCoordAux_xdatum_of_A {G : Type} [Group G] [Finite G] {p n : ℕ} [Fact p.Prime]
-    {Bs X : Subgroup G} (h : GGResXDatumA p Bs X n) : GGResXDatum p Bs X := by
-  obtain ⟨Λ, i1, i2, M, C, V, i3, i4, ι, φ, h, α, e, hM, hW, hC, hlin, hrefl, hpair, hf, hcl⟩ := h
-  exact ⟨Λ, i1, i2, M, C, V, i3, i4, ι, φ, h, α, hW, hC, hlin, hrefl, hpair, hf, hcl⟩
-
-private theorem tenCoordAux_xdatumA {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
-    (hD : GGTwoNodeIndepDatum) (hH : GGResHyp p B Bs x L D J y K)
-    (X : Subgroup G) (z : G) (hXz : (X = L ∧ z = x) ∨ (X = K ∧ z = y)) (hz : z ∈ X)
-    {labJ labX : LargeEvenLabel} (hJΛ : LargeEvenInLambda2 labJ) (hXΛ : LargeEvenInLambda2 labX)
-    (hJl : GGHasLabel labJ (↥J ⧸ Subgroup.center ↥J))
-    (hXl : GGHasLabel labX (↥X ⧸ Subgroup.center ↥X))
-    (hr : ggRowTwoNode p labJ labX) (htag : labX.tag = .A ∨ labX.tag = .twA) :
-    GGResXDatumA p Bs X labX.rank := by
-  rcases (hD G p B Bs x L D J y K hH X z hXz labJ labX hJΛ hXΛ hJl hXl hr hz)
-    with ⟨-, hA⟩ | ⟨hE, -⟩
-  · rcases hA with hAx | ⟨-, hXA⟩
-    · obtain ⟨Λ, iF, iD, M, C, V, iAC, iM, ι, φ, h, α, e, hMeq, hW, hC, hφ, hrefl, hpair,
-        hf, hAL, -⟩ := hAx
-      exact ⟨Λ, iF, iD, M, C, V, iAC, iM, ι, φ, h, α, e, hMeq, hW, hC, hφ, hrefl, hpair,
-        hf, hAL⟩
-    · exact hXA
-  · exfalso
-    rcases hE with h | h <;> rcases htag with h' | h' <;>
-      exact absurd (h.symm.trans h') (by decide)
-
-private theorem tenCoordAux_coxeterA_entry (m : ℕ) (i j : Fin m) :
-    (CoxeterMatrix.A m) i j =
-      if i = j then 1 else if (j : ℕ) + 1 = i ∨ (i : ℕ) + 1 = j then 3 else 2 :=
-  rfl
 
 private theorem tenCoordAux_three_nodes {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) {Bs X J Y : Subgroup G} (hBs : IsElemAbelian p Bs) {N : ℕ} (hN5 : 5 ≤ N)
@@ -138,7 +96,7 @@ private theorem tenCoordAux_three_nodes {G : Type} [Group G] [Finite G] {p : ℕ
     let i1 : Fin (N - 3) := ⟨1, by omega⟩
     have hM3 : MJY.M (eY i0) (eY i1) = 3 := by
       rw [hMJY', CoxeterMatrix.reindex_apply, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
-      rw [tenCoordAux_coxeterA_entry]
+      rw [pjg_coxA_entry]
       simp [i0, i1]
     have horder : orderOf (MJY.simple (eY i0) * MJY.simple (eY i1)) = 3 := by
       have h1 : orderOf (MJY.simple (eY i0) * MJY.simple (eY i1)) =
@@ -210,14 +168,14 @@ theorem ggTen_coord (hD : GGTwoNodeIndepDatum) (hJ2 : GGTBJTwoNodeInput) {G : Ty
   subst hp3
   obtain ⟨labJ, labX, hJΛ, hXΛ, hJlab, hXlab, hrNN, -, hrank8⟩ := hrow
   have hBs : IsElemAbelian 3 Bs := hH.1.tableB_facts.2.1
-  have htag : labX.tag = .A ∨ labX.tag = .twA := tenCoordAux_nine_tag hrNN hrank8
+  have htag : labX.tag = .A ∨ labX.tag = .twA := le3e6_nine_tag hrNN hrank8
   have hXdK : GGResXDatumA 3 Bs K 8 := by
-    have h := tenCoordAux_xdatumA hD hH K y (Or.inr ⟨rfl, rfl⟩) hyK hJΛ hXΛ hJlab hXlab hrNN htag
+    have h := le3e6_xdatumA hD hH K y (Or.inr ⟨rfl, rfl⟩) hyK hJΛ hXΛ hJlab hXlab hrNN htag
     simpa [hrank8] using h
   have hrow2 : GGResRowAt ggRowTwoNode 3 J K :=
     ⟨labJ, labX, hJΛ, hXΛ, hJlab, hXlab, hrNN⟩
   have hXs : GGResTwoNodeSideDatum 3 Bs K J :=
-    (hJ2 G 3 B Bs x L D J y K hH).2 (tenCoordAux_xdatum_of_A hXdK) hrow2
+    (hJ2 G 3 B Bs x L D J y K hH).2 (l6a_xdatum_of_A hXdK) hrow2
   obtain ⟨ΛL, iFL, iDL, ML, CL, VL, iAL, iML, ιL, φL, hL, aL, hcardL, hWM, hC, hlinL,
     hreflL, hpairL, hfLex, hclosL, hleL, hleK, hnonab⟩ :=
     tenCoordAux_three_nodes (p := 3) (by norm_num) (X := K) (Y := L) (J := J) hBs

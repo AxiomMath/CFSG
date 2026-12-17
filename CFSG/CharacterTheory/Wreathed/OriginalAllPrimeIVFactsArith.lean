@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -49,11 +50,6 @@ open Finset
 
 theorem geomPhi_mul (x ε : ℤ) (r : ℕ) : geomPhi x ε r * (x - ε) = x ^ r - ε ^ r :=
   geom_sum₂_mul x ε r
-
-theorem eps_pow_of_odd {ε : ℤ} (hε : ε = 1 ∨ ε = -1) {r : ℕ} (hr : Odd r) : ε ^ r = ε := by
-  rcases hε with rfl | rfl
-  · rw [one_pow]
-  · exact hr.neg_one_pow
 
 theorem eps_pow_of_even {ε : ℤ} (hε : ε = 1 ∨ ε = -1) {r : ℕ} (hr : Even r) : ε ^ r = 1 := by
   rcases hε with rfl | rfl

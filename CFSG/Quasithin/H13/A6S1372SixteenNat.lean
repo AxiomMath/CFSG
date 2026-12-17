@@ -32,8 +32,8 @@ theorem card_modEq_card_fix [Finite V] {c : MulAut V} (hc : c ^ 3 = 1) {W : Subg
     exact hg3
   have hmod := Equiv.Perm.card_fixedPoints_modEq (p := 3) (n := 1) (f := g) (by simpa using hg3')
   have e : Function.fixedPoints g ≃ ↥(W ⊓ fixV (Subgroup.zpowers c)) :=
-    { toFun := fun w => ⟨(w.1 : V), w.1.2, H.mem_fixV_zpowers_iff.2 (congrArg Subtype.val w.2)⟩
-      invFun := fun v => ⟨⟨v, v.2.1⟩, Subtype.ext (H.mem_fixV_zpowers_iff.1 v.2.2)⟩
+    { toFun := fun w => ⟨(w.1 : V), w.1.2, mem_fixV_zpowers_iff_apply.2 (congrArg Subtype.val w.2)⟩
+      invFun := fun v => ⟨⟨v, v.2.1⟩, Subtype.ext (mem_fixV_zpowers_iff_apply.1 v.2.2)⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   rw [Fintype.card_eq_nat_card, Fintype.card_eq_nat_card, Nat.card_congr e] at hmod
@@ -149,7 +149,7 @@ theorem fix_aux [Finite V] {L X D : Subgroup (MulAut V)} {A B N : Subgroup V}
   have hc2 := two_lt_card_commSub hNB hDN hDB (fun d hd => hfN d (hDL hd))
     (fun d hd => hfB d (hDL hd)) hD.2.1 hoff
   have hMQ : commSub N D ≤ N ⊓ fixV (Subgroup.zpowers c) := fun x hx =>
-    ⟨commSub_le_of_invariant hDN hx, H.mem_fixV_zpowers_iff.2 (hcD x hx)⟩
+    ⟨commSub_le_of_invariant hDN hx, mem_fixV_zpowers_iff_apply.2 (hcD x hx)⟩
   have hQ8 : Nat.card ↥(N ⊓ fixV (Subgroup.zpowers c)) = 8 := by
     have hmod := card_modEq_card_fix hc3 hcN
     have hdvd : Nat.card ↥(N ⊓ fixV (Subgroup.zpowers c)) ∣ 8 :=
@@ -166,7 +166,7 @@ theorem fix_aux [Finite V] {L X D : Subgroup (MulAut V)} {A B N : Subgroup V}
       Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [hQ8, hcN8])
     intro x hx
     rw [← heq] at hx
-    exact H.mem_fixV_zpowers_iff.1 hx.2
+    exact mem_fixV_zpowers_iff_apply.1 hx.2
   have hcomm : ∀ l ∈ L, c * l = l * c := by
     intro l hl
     have hk : c * l * c⁻¹ * l⁻¹ ∈ L := L.mul_mem (hcL l hl) (L.inv_mem hl)
@@ -181,29 +181,29 @@ theorem fix_aux [Finite V] {L X D : Subgroup (MulAut V)} {A B N : Subgroup V}
     calc c * l = c * l * c⁻¹ * l⁻¹ * (l * c) := by group
       _ = l * c := by rw [h1, one_mul]
   have hZN : N ≤ (A ⊔ B) ⊓ fixV (Subgroup.zpowers c) := fun x hx =>
-    ⟨hNU hx, H.mem_fixV_zpowers_iff.2 (hcNfix x hx)⟩
+    ⟨hNU hx, mem_fixV_zpowers_iff_apply.2 (hcNfix x hx)⟩
   have hZne : (A ⊔ B) ⊓ fixV (Subgroup.zpowers c) ≠ N := by
     intro heq
     have hmod := card_modEq_card_fix hc3 hcU
     rw [heq, hcU64, hcN8] at hmod
     exact absurd hmod (by decide)
-  obtain ⟨u, hu, huN⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hZN (Ne.symm hZne))
+  obtain ⟨u, hu, huN⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hZN (Ne.symm hZne))
   have hY : B ⊓ fixV (Subgroup.zpowers c) = B := by
     have hinv : ∀ l ∈ L, ∀ y ∈ B ⊓ fixV (Subgroup.zpowers c),
         l y ∈ B ⊓ fixV (Subgroup.zpowers c) := by
       intro l hl y hy
-      refine ⟨hB l hl y hy.1, H.mem_fixV_zpowers_iff.2 ?_⟩
-      have h1 := H.mem_fixV_zpowers_iff.1 hy.2
+      refine ⟨hB l hl y hy.1, mem_fixV_zpowers_iff_apply.2 ?_⟩
+      have h1 := mem_fixV_zpowers_iff_apply.1 hy.2
       rw [← MulAut.mul_apply, hcomm l hl, MulAut.mul_apply, h1]
     rcases hiB _ hinv inf_le_left with h | h
     · exfalso
       have hu' : u ∈ N ⊔ B := hNBU ▸ hu.1
       obtain ⟨n, hn, y, hy, hny⟩ := Subgroup.mem_sup.1 hu'
       have hcy : c y = y := by
-        have hcu := H.mem_fixV_zpowers_iff.1 hu.2
+        have hcu := mem_fixV_zpowers_iff_apply.1 hu.2
         have e : y = n⁻¹ * u := by rw [← hny, inv_mul_cancel_left]
         rw [e, map_mul, map_inv, hcNfix n hn, hcu]
-      have hy1 : y ∈ B ⊓ fixV (Subgroup.zpowers c) := ⟨hy, H.mem_fixV_zpowers_iff.2 hcy⟩
+      have hy1 : y ∈ B ⊓ fixV (Subgroup.zpowers c) := ⟨hy, mem_fixV_zpowers_iff_apply.2 hcy⟩
       rw [h, Subgroup.mem_bot] at hy1
       rw [hy1, mul_one] at hny
       exact huN (hny ▸ hn)
@@ -212,7 +212,7 @@ theorem fix_aux [Finite V] {L X D : Subgroup (MulAut V)} {A B N : Subgroup V}
   rw [← hNBU] at hx
   obtain ⟨n, hn, y, hy, rfl⟩ := Subgroup.mem_sup.1 hx
   have hy' : y ∈ B ⊓ fixV (Subgroup.zpowers c) := by rw [hY]; exact hy
-  rw [map_mul, hcNfix n hn, H.mem_fixV_zpowers_iff.1 hy'.2]
+  rw [map_mul, hcNfix n hn, mem_fixV_zpowers_iff_apply.1 hy'.2]
 
 theorem fix_of_two_nat [Finite V] {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2)
     {L X D : Subgroup (MulAut V)} {I : Fin 2 → Subgroup V} {π : ↥(StatedSL 3 F) →* ↥L}

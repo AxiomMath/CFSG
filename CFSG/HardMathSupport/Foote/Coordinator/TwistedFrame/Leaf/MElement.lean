@@ -36,7 +36,7 @@ theorem exists_M_element {X₁ X₂ H : Subgroup (ModGL τ K)} (hb : TwBasic X�
         have e : conjSub g (Uθ τ K) = conjSub x (conjSub (x⁻¹ * g) (Uθ τ K)) := by
           rw [← conjSub_mul, mul_inv_cancel_left]
         rw [e]
-        exact conjSub_le_of_mem_of_le (hX₁X hx) hle
+        exact EqTopAux.conjSub_le_of_mem_of_le' (hX₁X hx) hle
       have ha : x⁻¹ * y * x ∈ Uθ τ K := mem_conjSub_iff.1 hy
       have hb' : x⁻¹ * b * x ∈ conjSub (x⁻¹ * g) (Uθ τ K) := by
         rw [mem_conjSub_iff]

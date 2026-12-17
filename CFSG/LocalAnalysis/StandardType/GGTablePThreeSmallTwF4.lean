@@ -17,6 +17,7 @@ import CFSG.RankThree.PartOne.KLR.SectorAssembly
 import CFSG.RankThree.PartOne.N143.Weyl613Defs
 import CFSG.RankThree.PartOne.N143X.KF64WSimple
 import CFSG.RankThree.PartOne.S8.Statements
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -56,7 +57,7 @@ private theorem ggInndiagThreeRankTwo_twF4_recipe
   obtain ⟨e⟩ := TableBExcSmallRest.nonempty_twF4_equiv ha K hK
   have : Finite (LargeEvenCenterQuot (LargeEvenTwF4H a K)) :=
     Finite.of_equiv _ e.symm.toEquiv
-  have hZ := TableBExcSmallRest.center_eq_bot_of_mulEquiv e
+  have hZ := GorensteinWalter.center_eq_bot_of_mulEquiv e
     (ReeTag.large_Ree_fixed_group_center_trivial a K hK)
   have h3dvd : 3 ∣ 2 ^ (2 * a + 1) + 1 :=
     (gffa2_three_dvd_pow_add_one_iff (2 * a + 1)).mpr ⟨a, rfl⟩

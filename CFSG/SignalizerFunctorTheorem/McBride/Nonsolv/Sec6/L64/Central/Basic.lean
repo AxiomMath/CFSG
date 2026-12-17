@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Mathlib.GroupTheory.QuotientGroup.Defs_2
 
 public section
 
@@ -46,13 +47,6 @@ open scoped commutatorElement
 namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.PerfectCentral
 
 variable {Γ : Type*} [Group Γ]
-
-theorem le_normalizer_of_conj_mem {A M : Subgroup Γ}
-    (h : ∀ a ∈ A, ∀ x ∈ M, a * x * a⁻¹ ∈ M) : A ≤ Subgroup.normalizer (M : Set Γ) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  refine fun x => ⟨fun hx => h a ha x hx, fun hx => ?_⟩
-  simpa [mul_assoc] using h a⁻¹ (inv_mem ha) _ hx
 
 theorem commutatorElement_mul_mul {z₁ z₂ s₁ s₂ : Γ} (h11 : Commute z₁ s₁) (h12 : Commute z₁ s₂)
     (h21 : Commute z₂ s₁) (h22 : Commute z₂ s₂) (hzz : Commute z₁ z₂) :
@@ -115,10 +109,6 @@ theorem map_inf_comap {H : Type*} [Group H] (f : Γ →* H) (W : Subgroup Γ) (J
     exact ⟨⟨w, hw, rfl⟩, hwJ⟩
   · rintro ⟨⟨w, hw, rfl⟩, hJ⟩
     exact ⟨w, ⟨hw, hJ⟩, rfl⟩
-
-theorem mk'_eq_one_iff {Z : Subgroup Γ} [Z.Normal] {x : Γ} :
-    QuotientGroup.mk' Z x = 1 ↔ x ∈ Z := by
-  rw [← MonoidHom.mem_ker, QuotientGroup.ker_mk']
 
 theorem mem_of_mk'_eq {Z : Subgroup Γ} [Z.Normal] {x y : Γ}
     (h : QuotientGroup.mk' Z x = QuotientGroup.mk' Z y) : x * y⁻¹ ∈ Z := by

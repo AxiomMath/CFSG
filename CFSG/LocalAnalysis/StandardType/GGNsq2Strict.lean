@@ -53,7 +53,7 @@ theorem ggPhanStrict_card_lt_join_of_nbr (hFix : GGTBFixInput) {G : Type} [Group
     Finite.of_injective (fun φ : MulAut ↥Bs => (φ : ↥Bs → ↥Bs)) DFunLike.coe_injective
   have hconf : GGConfig p B Bs x L D J := hcfg.1.1
   have hyBs : y ∈ Bs := hconf.2.1.1 hnbr.1.2.1
-  have hyx : y ∉ Subgroup.zpowers x := GGConfig.not_mem_zpowers_of_ggNbr hconf hnbr
+  have hyx : y ∉ Subgroup.zpowers x := ggQ2tnBig_nbr_not_mem_zpowers hconf hnbr
   have heq : ggAutomizer X Bs = ggAutomizerJoin L Bs 𝒦 := Subgroup.eq_of_le_of_card_ge hXA hle
   have hLJ : ggAutomizer L Bs ≤ ggAutomizerJoin L Bs 𝒦 := le_sup_left
   have hLX : ggAutomizer L Bs ≤ ggAutomizer X Bs := hLJ.trans heq.ge

@@ -14,26 +14,6 @@ section Final
 
 variable {G : Type} [Group G] [Finite G] {K : Subgroup G}
 
-theorem two_le_openPRank (H : Subgroup G) {u v : G} (hu : u ∈ H) (hv : v ∈ H)
-    (hu2 : orderOf u = 2) (hv2 : orderOf v = 2) (huv : u * v = v * u) (hne : u ≠ v) :
-    2 ≤ CFSG.Open.pRank 2 H := by
-  obtain ⟨V, hVcl, hV, hVcard⟩ :=
-    CFSG.LocalAnalysis.ComponentInitial.AlternatingFourGroup.exists_elementary_four_of_commute
-      hu2 hv2 huv hne
-  have hVH : V ≤ H := hVcl.trans ((Subgroup.closure_le H).2 (by
-    intro x hx
-    rcases hx with rfl | rfl
-    · exact hu
-    · exact hv))
-  have hVe : CFSG.Open.IsElemAbelian 2 V :=
-    (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 V).1 hV
-  unfold CFSG.Open.pRank
-  refine le_csSup ⟨Nat.card G, ?_⟩ ⟨V, hVH, hVe, by rw [hVcard]; norm_num⟩
-  rintro r ⟨B, -, -, hB⟩
-  calc r ≤ 2 ^ r := (Nat.lt_pow_self (by norm_num : 1 < 2)).le
-    _ = Nat.card B := hB.symm
-    _ ≤ Nat.card G := Subgroup.card_le_card_group B
-
 theorem Setup.two_le_pRank
     (S : Setup K) (hL : L33Tables) : 2 ≤ CFSG.Open.pRank 2 K := by
   have hT : SD16Tables ↥K := by

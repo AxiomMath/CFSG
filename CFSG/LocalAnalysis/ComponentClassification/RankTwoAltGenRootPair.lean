@@ -164,13 +164,13 @@ theorem zAlt_mem_sup (hm4 : 4 ≤ m) (hm : Even m) :
     (diagAlt (m := m)).range.map (MulAut.conj (betaAlt (by omega))).toMonoidHom with hM
   set M' : Subgroup (Perm (Fin m × Fin 2)) := M.map (alternatingGroup (Fin m × Fin 2)).subtype
   have hD : ∀ σ : alternatingGroup (Fin m), diagHom (σ : Perm (Fin m)) ∈ M' := fun σ =>
-    Subgroup.mem_map.mpr ⟨diagAlt σ, mem_sup_left (MonoidHom.mem_range.mpr ⟨σ, rfl⟩), rfl⟩
+    Subgroup.mem_map.mpr ⟨diagAlt σ, Subgroup.mem_sup_left (MonoidHom.mem_range.mpr ⟨σ, rfl⟩), rfl⟩
   have hDβ : ∀ σ : alternatingGroup (Fin m),
       tauPair (⟨0, by omega⟩ : Fin m) * tauPair ⟨1, by omega⟩ * diagHom (σ : Perm (Fin m)) *
         (tauPair (⟨0, by omega⟩ : Fin m) * tauPair ⟨1, by omega⟩)⁻¹ ∈ M' := by
     intro σ
     refine Subgroup.mem_map.mpr ⟨betaAlt (by omega) * diagAlt σ * (betaAlt (by omega))⁻¹,
-      mem_sup_right ?_, rfl⟩
+      Subgroup.mem_sup_right ?_, rfl⟩
     exact Subgroup.mem_map.mpr ⟨diagAlt σ, MonoidHom.mem_range.mpr ⟨σ, rfl⟩, rfl⟩
   have h12 : tauPair ⟨1, by omega⟩ * tauPair ⟨2, by omega⟩ ∈ M' := by
     let σ : alternatingGroup (Fin m) := ⟨swap ⟨1, by omega⟩ ⟨2, by omega⟩ *

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBQGF2HigherCenterWidthThree
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBKGF2ExtraspecialWidthFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 
 public section
 
@@ -144,7 +146,7 @@ theorem gf2_higher_center_critical_width_at_least_four_at_rank_four
     have hYn : ((center D').map D'.subtype).Normal := by
       rw [← normalizer_eq_top_iff, eq_top_iff]
       calc (⊤ : Subgroup M) = normalizer (D' : Set M) := (normalizer_eq_top D').symm
-        _ ≤ _ := SteinbergBK.normalizer_le_normalizer_map_of_characteristic inferInstance
+        _ ≤ _ := normalizer_le_normalizer_map_subtype_of_char inferInstance
     have hDP : D' ≤ CFSG.pCore 2 M := (SteinbergBK.critical_subgroup_transport_to_core hQ hD).1
     have hYc : IsCyclic ((center D').map D'.subtype) :=
       isCyclic_of_surjective ((center D').equivMapOfInjective D'.subtype

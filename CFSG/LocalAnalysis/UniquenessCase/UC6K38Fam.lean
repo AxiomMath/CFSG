@@ -11,6 +11,8 @@ import CFSG.Adapters.LinearCatalogStated
 import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.PSL2Odd
 import CFSG.RankThree.PartOne.MB3.OddOutLinear
 public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -37,51 +39,6 @@ section Subgroup
 
 variable {X : Type} [Group X] {K : Subgroup X}
 
-theorem mem_normalizer_map_iff (S : Subgroup K) (k : K) :
-    (k : X) ∈ normalizer ((S.map K.subtype : Subgroup X) : Set X) ↔
-      k ∈ normalizer (S : Set K) := by
-  have hmem : ∀ y : K, (y : X) ∈ S.map K.subtype ↔ y ∈ S := fun y =>
-    mem_map_iff_mem K.subtype_injective
-  simp only [mem_normalizer_iff]
-  constructor
-  · intro h y
-    rw [← hmem y, h, ← hmem]
-    simp
-  · intro h z
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      have h1 := (h y).1 hy
-      rw [← hmem] at h1
-      simpa using h1
-    · intro hz
-      obtain ⟨y', hy', hy'z⟩ := hz
-      have hzK : z ∈ K := by
-        have : z = (k : X)⁻¹ * y' * k := by
-          rw [show (y' : X) = (k : X) * z * (k : X)⁻¹ from hy'z]
-          group
-        rw [this]
-        exact K.mul_mem (K.mul_mem (K.inv_mem k.2) y'.2) k.2
-      have h1 : (⟨z, hzK⟩ : K) ∈ S := by
-        rw [h]
-        have : k * ⟨z, hzK⟩ * k⁻¹ = y' := Subtype.ext (by simpa using hy'z.symm)
-        rw [this]
-        exact hy'
-      exact ⟨⟨z, hzK⟩, h1, rfl⟩
-
-theorem conjNormal_injective [K.Normal] (hC : centralizer (K : Set X) = ⊥) :
-    Function.Injective (MulAut.conjNormal : X →* MulAut K) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hxC : x ∈ centralizer (K : Set X) := by
-    rw [mem_centralizer_iff]
-    intro y hy
-    have h := congrArg (fun f : MulAut K => ((f ⟨y, hy⟩ : K) : X)) hx
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h
-    rw [mul_inv_eq_iff_eq_mul] at h
-    exact h.symm
-  rw [hC, mem_bot] at hxC
-  exact hxC
-
 end Subgroup
 
 section TI
@@ -96,7 +53,7 @@ theorem BorelConfig.ti (hB : BorelConfig q Hb K T) :
   by_cases hk : k ∈ normalizer ((T : Subgroup K) : Set K)
   · exact Or.inl (Sylow.smul_eq_iff_mem_normalizer.2 hk)
   · right
-    have hkH : (k : X) ∉ Hb := fun h => hk ((mem_normalizer_map_iff _ k).1 (hB.le_normalizer h))
+    have hkH : (k : X) ∉ Hb := fun h => hk ((kg7One_mem_normalizer_map_iff _ k).1 (hB.le_normalizer h))
     have hs := hB.stronglyEmbedded.2.2 k hkH
     have hsub : (((k • T : Sylow q K) : Subgroup K) ⊓ T).map K.subtype ≤
         Hb ⊓ Hb.map (MulAut.conj (k : X)).toMonoidHom := by
@@ -225,7 +182,7 @@ theorem inf_ne_bot_of_outPChain {K : Subgroup X} [K.Normal] (hO : OutPChain q K)
     (hcard : q < Nat.card A) : A ⊓ K ≠ ⊥ := by
   intro hbot
   set φ : X →* MulAut K := MulAut.conjNormal with hφdef
-  have hφ : Function.Injective φ := conjNormal_injective hC
+  have hφ : Function.Injective φ := EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective hC
   have hinn : ∀ x ∈ A, φ x ∈ Inn K → x = 1 := by
     intro x hx hxi
     obtain ⟨k, hk⟩ := hxi

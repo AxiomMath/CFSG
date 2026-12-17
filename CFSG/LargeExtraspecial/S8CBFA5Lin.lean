@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S8CBFSL2N
 public import CFSG.LargeExtraspecial.S8CBFCrit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -20,7 +21,7 @@ theorem le_of_perfect_of_semidirect_sl2 {G : Type*} [Group G] {C Q L R N : Subgr
     (ρ : Matrix.SpecialLinearGroup (Fin 2) K →* G) (hρ : ρ.range = L)
     (hρi : Function.Injective ρ) (hRC : R ≤ C) (hRperf : ⁅R, R⁆ = R) (hNR : N ≤ R)
     (hnorm : ∀ r ∈ R, ∀ n ∈ N, r * n * r⁻¹ ∈ N) (hN2 : IsPGroup 2 N) : N ≤ Q := by
-  have := normal_subgroupOf_of_normalizes hQn
+  have := subgroupOf_normal_of_conj hQn
   obtain ⟨e, -⟩ := exists_mulEquiv_quotient_of_mul_eq hC hLC hQn hQL
   let ρL : Matrix.SpecialLinearGroup (Fin 2) K ≃* L :=
     (MonoidHom.ofInjective hρi).trans (MulEquiv.subgroupCongr hρ)

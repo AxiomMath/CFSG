@@ -316,15 +316,6 @@ theorem ka_gsp_darboux (h2 : (2 : F) ≠ 0) (A : GL (Fin 4) F)
     exact Units.isUnit _
   exact exists_transpose_mul_mul_eq_omg h2 hRt hRu
 
-theorem ka_gsp_scalar_sq {z : StatedSp 2 F} (hz : z ∈ SymplecticHigher.spScalars 2 F) :
-    z * z = 1 := by
-  apply sp_ext
-  rcases (mem_spScalars_iff z).mp hz with h | h
-  · simp only [Subgroup.coe_mul, Units.val_mul, h, Matrix.mul_one, OneMemClass.coe_one,
-      Units.val_one]
-  · simp only [Subgroup.coe_mul, Units.val_mul, h, Matrix.mul_neg, Matrix.mul_one, neg_neg,
-      OneMemClass.coe_one, Units.val_one]
-
 theorem ka_gsp_hRp {Y : Type} [Group Y] [Finite Y] (ϖ : StatedSp 2 F →* Y)
     (hQ : CFSG.IsQuasisimple (StatedSp 2 F)) :
     ∀ p : ℕ, p.Prime → p ≠ 2 → ∀ X : Subgroup Y, IsPGroup p ↥X → X ≤ ϖ.range →
@@ -335,16 +326,16 @@ theorem ka_gsp_hRp {Y : Type} [Group Y] [Finite Y] (ϖ : StatedSp 2 F →* Y)
     show ϖ (g * n * g⁻¹) ∈ X
     rw [map_mul, map_mul, map_inv]
     exact (Subgroup.mem_normalizer_iff.1 (hXn (ϖ g) ⟨g, rfl⟩) (ϖ n)).1 hn⟩
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hQ N with hN | hN
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hQ N with hN | hN
   · rw [eq_bot_iff]
     intro x hx
     obtain ⟨m, rfl⟩ := hXR hx
     have hm : m ∈ Subgroup.center (StatedSp 2 F) := hN hx
     rw [CFSG.LieType.Universal.Symplectic.center_eq] at hm
     have hmm : ϖ m * ϖ m ∈ (⊥ : Subgroup Y) := by
-      rw [← map_mul, ka_gsp_scalar_sq hm, map_one]
+      rw [← map_mul, ka_easy_scalar_sq hm, map_one]
       exact Subgroup.one_mem _
-    exact ka_odd_mem_of_sq_mem hmm (ka_odd_of_mem_pGroup hp hp2 hXp hx)
+    exact ka_odd_mem_of_sq_mem hmm (odd_orderOf_of_isPGroup hp hp2 hXp hx)
   · have hRX : ϖ.range ≤ X := by
       rintro _ ⟨e, rfl⟩
       have : e ∈ N := hN ▸ Subgroup.mem_top e

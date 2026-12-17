@@ -4,6 +4,10 @@ import CFSG.Quasithin.Vol2.Ch3Sec1Thm311
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Quasithin.Vol2.Ch5Sec3L3
 public import CFSG.Quasithin.Vol2.Ch5Sec3L3ExcQ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -16,30 +20,11 @@ section Generic
 
 variable {G : Type} [Group G]
 
-theorem conj_mem_zpowers {g z c : G} (hgz : g * z = z * g) (hc : c ∈ Subgroup.zpowers z) :
-    g * c * g⁻¹ = c := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
-  have h : g * z * g⁻¹ = z := by
-    rw [hgz]
-    group
-  rw [← conj_zpow, h]
-
-theorem commute_of_mem_zpowers {g z c : G} (hgz : g * z = z * g)
-    (hc : c ∈ Subgroup.zpowers z) : g * c = c * g := by
-  have h := conj_mem_zpowers hgz hc
-  calc g * c = g * c * g⁻¹ * g := by group
-    _ = c * g := by rw [h]
-
-theorem mul_self_of_mem_zpowers {z c : G} (hz : z * z = 1) (hc : c ∈ Subgroup.zpowers z) :
-    c * c = 1 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
-  rw [← zpow_add, ← two_mul, zpow_mul, zpow_two, hz, one_zpow]
-
 theorem comm_eq_one_of_odd {g y z : G} (hz : z * z = 1) (hgz : g * z = z * g)
     (h : g * y * g⁻¹ * y⁻¹ ∈ Subgroup.zpowers z) {m : ℕ} (hm : Odd m)
     (hgm : g ^ m = 1) : g * y * g⁻¹ * y⁻¹ = 1 := by
   set c := g * y * g⁻¹ * y⁻¹ with hc
-  have hcg : Commute g c := commute_of_mem_zpowers hgz h
+  have hcg : Commute g c := conclC_comm_zpowers hgz h
   have hcc : c * c = 1 := mul_self_of_mem_zpowers hz h
   have h1 : g * y * g⁻¹ = c * y := by
     rw [hc]
@@ -66,14 +51,6 @@ theorem comm_eq_one_of_odd {g y z : G} (hz : z * z = 1) (hgz : g * z = z * g)
   rw [e] at hcm
   exact hcm
 
-theorem eq_one_of_two_pow_of_odd {g : G} {k m : ℕ} (h1 : g ^ 2 ^ k = 1) (hm : Odd m)
-    (h2 : g ^ m = 1) : g = 1 := by
-  have hcop : Nat.Coprime (2 ^ k) m := Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hm)
-  have hd : orderOf g ∣ Nat.gcd (2 ^ k) m :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h1) (orderOf_dvd_of_pow_eq_one h2)
-  rw [hcop, Nat.dvd_one, orderOf_eq_one_iff] at hd
-  exact hd
-
 theorem isPGroup_two_of_odd [Finite G] {K : Subgroup G}
     (h : ∀ g ∈ K, ∀ m : ℕ, Odd m → g ^ m = 1 → g = 1) : IsPGroup 2 K := by
   rintro ⟨g, hg⟩
@@ -90,7 +67,7 @@ theorem isPGroup_two_of_odd [Finite G] {K : Subgroup G}
     refine ⟨X.mul_mem hgX hhX, fun r hr => ?_⟩
     have e : g * h * r * (g * h)⁻¹ * r⁻¹ =
         (g * (h * r * h⁻¹ * r⁻¹) * g⁻¹) * (g * r * g⁻¹ * r⁻¹) := by group
-    rw [e, conj_mem_zpowers (hzX g hgX) (hh r hr)]
+    rw [e, centZ_conj_fix (hzX g hgX) (hh r hr)]
     exact Subgroup.mul_mem _ (hh r hr) (hg r hr)
   one_mem' := ⟨X.one_mem, fun r _ => by simp⟩
   inv_mem' := by
@@ -118,7 +95,7 @@ theorem le_normalizer_zcommSub :
       simpa using h1
     have e : h * g * h⁻¹ * r * (h * g * h⁻¹)⁻¹ * r⁻¹ =
         h * (g * (h⁻¹ * r * h) * g⁻¹ * (h⁻¹ * r * h)⁻¹) * h⁻¹ := by group
-    rw [e, conj_mem_zpowers (hzX h hh) (hg _ hr')]
+    rw [e, centZ_conj_fix (hzX h hh) (hg _ hr')]
     exact hg _ hr'
   intro h hh
   rw [Subgroup.mem_normalizer_iff]
@@ -142,7 +119,7 @@ theorem isPGroup_zcommSub [Finite G] (hz : z * z = 1) {P : Subgroup G}
   have hk' : g ^ 2 ^ k = 1 := by
     have h1 := congrArg Subtype.val hk
     simpa using h1
-  exact eq_one_of_two_pow_of_odd hk' hm hgm
+  exact eq_one_of_two_of_odd hk' hm hgm
 
 theorem le_conjClosure {Z : Subgroup G} : Z ≤ conjClosure Z X := fun s hs =>
   Subgroup.subset_closure ⟨1, X.one_mem, s, hs, by group⟩
@@ -190,8 +167,8 @@ theorem le_of_normalizes_aux [Finite G] (hK : quasithinIsQTKECat G) {T : Subgrou
   have hCY : CharTwo Y := charTwo_of_inH' hK hT ⟨hTY, hO⟩
   set C := Y ⊓ Subgroup.centralizer (A : Set G) with hC
   have hYC : Y ≤ Subgroup.normalizer (C : Set G) :=
-    H13.le_normalizer_inf_of_normalizes Subgroup.le_normalizer
-      (hYA.trans (H13.normalizer_le_normalizer_centralizer A))
+    le_normalizer_inf' Subgroup.le_normalizer
+      (hYA.trans (normalizer_le_normalizer_CE A))
   have hCC : CharTwo C := CharTwo.of_normal hCY inf_le_left
     ((Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr hYC)
   have hOT : pCoreOf 2 C ≤ T := by
@@ -222,7 +199,7 @@ theorem le_of_normalizes_aux [Finite G] (hK : quasithinIsQTKECat G) {T : Subgrou
 theorem normalizer_le_of_isUniqueM [Finite G] {X V Mi : Subgroup G} (hU : IsUniqueM X Mi)
     (hV : V ≠ ⊥) (hV2 : IsPGroup 2 V) (hXV : X ≤ Subgroup.normalizer (V : Set G)) :
     Subgroup.normalizer (V : Set G) ≤ Mi := by
-  obtain ⟨K, hK, hle⟩ := exists_maxTwoLocal_ge (L := Subgroup.normalizer (V : Set G))
+  obtain ⟨K, hK, hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer (V : Set G))
     ⟨V, hV, hV2, rfl⟩
   have h1 := hU.2 K ⟨hK, hXV.trans hle⟩
   rw [← h1]
@@ -231,10 +208,6 @@ theorem normalizer_le_of_isUniqueM [Finite G] {X V Mi : Subgroup G} (hU : IsUniq
 end Generic
 
 variable {G : Type} [Group G] [Finite G] {T M L V H B D L₂ : Subgroup G} {n f : ℕ}
-
-omit [Finite G] in
-theorem comm_of_isElemAbelian {A : Subgroup G} (hA : IsElemAbelian 2 A) {a b : G} (ha : a ∈ A)
-    (hb : b ∈ A) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hA ha hb
 
 theorem le_M1_of_normalizes (h527 : Stmt5_2_7) (h531 : Stmt5_3_1)
     (hyp : Hyp5_2_4 G T M L V H B D L₂ n) (hty : IsOfLieType52 M L H B D T .PSL 3 f)
@@ -251,7 +224,7 @@ theorem le_M1_of_normalizes (h527 : Stmt5_2_7) (h531 : Stmt5_3_1)
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := h.T_le.trans h.normal
   refine le_of_normalizes_aux h.qtke h.sylow hV₁T (l3facts_one h527 h531 hyp hty hf).le
     ((l3facts_three h527 hyp hty hf).2.1 A hZA hAV).le
-    (fun a ha b hb => comm_of_isElemAbelian hab ha hb) hZA.le hAV hA ?_ hTY hYA
+    (fun a ha b hb => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hab ha hb) hZA.le hAV hA ?_ hTY hYA
   refine normalizer_le_of_isUniqueM hU1 (fun h0 => hA (le_bot_iff.mp (h0 ▸ hAV)))
     (pCoreOf_isPGroup 2 L) (sup_le ?_ (hTL.trans (normalizer_le_normalizer_pCoreOf 2 L)))
   exact Subgroup.le_normalizer.trans (normalizer_le_normalizer_pCoreOf 2 L)
@@ -273,7 +246,7 @@ theorem le_M2_of_normalizes (h527 : Stmt5_2_7) (h531 : Stmt5_3_1)
     hyp.hStar.1.1.trans (le_normalizer_oTwoUpper H)
   refine le_of_normalizes_aux h.qtke h.sylow hV₂T (l3facts_one h527 h531 hyp hty hf).le
     ((l3facts_three h527 hyp hty hf).2.2 A hZA hAV).le
-    (fun a ha b hb => comm_of_isElemAbelian hab ha hb) hZA.le hAV hA ?_ hTY hYA
+    (fun a ha b hb => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hab ha hb) hZA.le hAV hA ?_ hTY hYA
   refine normalizer_le_of_isUniqueM hU2 (fun h0 => hA (le_bot_iff.mp (h0 ▸ hAV)))
     (pCoreOf_isPGroup 2 _) (sup_le ?_ (hTK.trans (normalizer_le_normalizer_pCoreOf 2 _)))
   exact Subgroup.le_normalizer.trans (normalizer_le_normalizer_pCoreOf 2 _)
@@ -338,7 +311,7 @@ theorem exc_Vz (hST : S ≤ T) (hT : quasithinIsSylowTwo T)
   | mul x y hx hy ihx ihy =>
     have e : x * y * (x * y) = (x * y * x⁻¹ * y⁻¹) * (y * (x * x) * y⁻¹) * (y * y) := by group
     have hyz : y * z = z * y := hzX y (hTz ((hVR.trans hRT) hy))
-    rw [e, conj_mem_zpowers hyz ihx]
+    rw [e, centZ_conj_fix hyz ihx]
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (hcomm x hx y hy) ihx) ihy
   | inv x hx ihx =>
     rw [← mul_inv_rev]

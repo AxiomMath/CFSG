@@ -91,7 +91,7 @@ theorem relIndex_normalizer_eq_nine {N : Type} [CommGroup N] [Finite N]
   have hF' : Fintype.card F = 2 ^ 2 := by rw [Fintype.card_eq_nat_card, hF]
   have : CharP F 2 :=
     finite_field_prime_power_characteristic Nat.prime_two (by norm_num : 1 ≤ 2) hF
-  have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+  have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   let Φ : SL(3, F) ≃* ↥X :=
     (specialLinearGroupEquivStatedSL 3 F).trans (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩)
   set S' : Subgroup SL(3, F) := (S.subgroupOf X).comap Φ.toMonoidHom with hS'
@@ -161,30 +161,5 @@ theorem relIndex_normalizer_eq_nine {N : Type} [CommGroup N] [Finite N]
     Subgroup.relIndex_map_map_of_injective _ _ Ψ.injective, SL3N.relIndex_upperUni_borel,
     Nat.card_eq_fintype_card (α := Fˣ), Fintype.card_units, hF']
   norm_num
-
-theorem card_mulAut_le_six {Y : Type} [Group Y] [Finite Y] (hY : Nat.card Y = 4) :
-    Nat.card (MulAut Y) ≤ 6 := by
-  classical
-  have : Fintype Y := Fintype.ofFinite Y
-  let φ : MulAut Y → Equiv.Perm {y : Y // y ≠ 1} := fun σ =>
-    { toFun := fun y => ⟨σ y, fun h => y.2 (σ.injective (h.trans (map_one σ).symm))⟩
-      invFun := fun y => ⟨σ.symm y, fun h => y.2 (σ.symm.injective (h.trans
-        (map_one σ.symm).symm))⟩
-      left_inv := fun y => Subtype.ext (σ.symm_apply_apply y)
-      right_inv := fun y => Subtype.ext (σ.apply_symm_apply y) }
-  have hφ : Function.Injective φ := by
-    intro σ τ h
-    refine MulEquiv.ext fun y => ?_
-    by_cases hy : y = 1
-    · rw [hy, map_one, map_one]
-    · exact congrArg Subtype.val (Equiv.congr_fun h ⟨y, hy⟩)
-  have h1 := Nat.card_le_card_of_injective φ hφ
-  have h3 : Nat.card {y : Y // y ≠ 1} = 3 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype_compl, Fintype.card_subtype_eq,
-      ← Nat.card_eq_fintype_card, hY]
-  calc Nat.card (MulAut Y) ≤ Nat.card (Equiv.Perm {y : Y // y ≠ 1}) := h1
-    _ = 6 := by
-      rw [Nat.card_perm, h3]
-      rfl
 
 end CFSG.Quasithin.H13.L32A.C

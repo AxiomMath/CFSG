@@ -5,6 +5,7 @@ public import CFSG.GF2Type.Smith1980Orth.PathGlue
 public import CFSG.LargeExtraspecial.S14C12SmHolt
 public import CFSG.Holt.H78.Bridge
 public import CFSG.Holt.H78.Theorem1
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -107,12 +108,12 @@ theorem false_of_oLocal_oPath
     intro x y hx hxQ hy hyQ
     by_contra hxy
     exact hno x y hx hy (SmithQ.orderOf_mul_eq_four S hxQ hyQ
-      (SmithQ.mul_self_eq_one_of_isConj S hx)
-      (SmithQ.mul_self_eq_one_of_isConj S hy) hxy)
+      (Setting.mul_self_of_isConj S hx)
+      (Setting.mul_self_of_isConj S hy) hxy)
   have hnalt : ∀ n, ¬ Nonempty (G ≃* alternatingGroup (Fin n)) := by
     obtain ⟨e, he, hcard, -⟩ := card_G_eq_of_triality hw hM hidx
     have hfac : (Nat.card G).factorization 2 = 12 ∨ (Nat.card G).factorization 2 = 13 := by
-      have h12 := factorization_two_pow_mul_odd (N := 12 + e) (odd_81_mul_index S)
+      have h12 := factorization_two_pow_mul_odd (k := 12 + e) (odd_81_mul_index S)
       rw [← hcard] at h12
       omega
     intro n hAn

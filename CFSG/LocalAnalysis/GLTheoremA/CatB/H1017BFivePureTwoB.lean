@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BFiveA
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017BFivePureCo2
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,15 +21,12 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-private theorem orderOf_conj_eq (g y : G) : orderOf (g * y * g⁻¹) = orderOf y := by
-  rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
-
 private theorem orderOf_eq_five_of_conj_pow (k : G) {σ x : G} {a : ℕ} (hx : orderOf x = 5)
     (ha : ¬ 5 ∣ a) (e : k * σ * k⁻¹ = x ^ a) : orderOf σ = 5 := by
   have hco : (orderOf x).Coprime a := by
     rw [hx]
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_five).2 ha
-  rw [← orderOf_conj_eq k σ, e, hco.orderOf_pow, hx]
+  rw [← Monster.GMS.orderOf_conj_aux k σ, e, hco.orderOf_pow, hx]
 
 private theorem map_conj_le_of_conj {t t₀ c : G} (hct : c * t * c⁻¹ = t₀) {F : Subgroup G}
     (hFt : F ≤ centralizer ({t} : Set G)) :
@@ -38,10 +38,6 @@ private theorem map_conj_le_of_conj {t t₀ c : G} (hct : c * t * c⁻¹ = t₀)
   calc c * f * c⁻¹ * (c * t * c⁻¹) = c * (f * t) * c⁻¹ := by group
     _ = c * (t * f) * c⁻¹ := by rw [hft]
     _ = c * t * c⁻¹ * (c * f * c⁻¹) := by group
-
-private theorem card_map_conj (c : G) (F : Subgroup G) :
-    Nat.card (F.map (MulAut.conj c).toMonoidHom) = Nat.card F :=
-  card_map_of_injective (f := (MulAut.conj c).toMonoidHom) (MulAut.conj c).injective
 
 private theorem exists_mem_of_mem_map_conj {c x : G} {F : Subgroup G}
     (hx : x ∈ F.map (MulAut.conj c).toMonoidHom) : ∃ y ∈ F, c * y * c⁻¹ = x := by
@@ -89,7 +85,7 @@ theorem exists_fiveA_mem_of_babyInv_one_B {t : NativeSporadic.B} (ht : BabyInv 1
   have hF'c := (card_map_conj c F).trans hF
   obtain ⟨ds, hds⟩ :=
     exists_conj_mem_centralizer_xB babyInv_one_aFiveA aFiveA_mem_centralizer_sFiveA
-  have hos := (orderOf_conj_eq ds sFiveA).trans orderOf_sFiveA
+  have hos := (Monster.GMS.orderOf_conj_aux ds sFiveA).trans orderOf_sFiveA
   obtain ⟨rs, as, ks, has, es⟩ := exists_conj_pow_co2LineElt (orderOf_fiveHom hos hds)
   have hN : ¬ 5 ∣ Nat.card fiveHom.ker := by
     rw [card_ker_fiveHom]
@@ -105,7 +101,7 @@ theorem exists_fiveA_mem_of_babyInv_one_B {t : NativeSporadic.B} (ht : BabyInv 1
     rw [← hg, rank_bMat_conj, rank_bMat_pow hos hn, rank_bMat_conj]
     exact bFiveAM_parts.2.2.1
   obtain ⟨y, hyF, hyx⟩ := exists_mem_of_mem_map_conj hy₁
-  have hoy := orderOf_conj_eq c y
+  have hoy := Monster.GMS.orderOf_conj_aux c y
   have hry := rank_bMat_conj c y
   rw [hyx] at hoy hry
   exact ⟨y, hyF, hoy.symm.trans ho₁, hry.symm.trans hr₁⟩

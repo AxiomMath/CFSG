@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneThreeListOf
 import CFSG.LocalAnalysis.RankThreeTheoremC.ZLayer3Comp
 import CFSG.Fischer.Classification.Recognition.Basic
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81CfgData
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -49,8 +51,8 @@ theorem kFactInputs_of_cfg (h9 : AGL81NineCompetitorQ G) (hS : Setting G) {p : �
     fun h => hd.not_le_X0 (by rw [h]; exact bot_le)
   have hkg : CFSG.Open.IsKGroup (H ⧸ O) := by
     have : IsSimpleGroup G := hS.simple
-    exact (hS.kProper.isKGroup H (twoLocal_ne_top hS.nonab H hd.maxH.1)).quotient O
-  have hlist := TenNineOneThree.nineThreeListGroup_of_cfg h9 hS hd
+    exact (hS.kProper.isKGroup H (RankThreeEvenClassification.Helpers.twoLocal_ne_top hS.nonab H hd.maxH.1)).quotient O
+  have hlist := AGL81CfgData.nineThreeList h9 hS hd
   have hnormal := d1KBar_normal_of_escape he hd.base hd.le_H hne
   have hrank : pRank p (centralizer (d1KBar p M H : Set (H ⧸ O))) ≤ 1 := by
     rw [CFSG.SectionRank.pRank_coe_eq_openPRank]
@@ -73,7 +75,7 @@ theorem kFactInputs_of_cfg (h9 : AGL81NineCompetitorQ G) (hS : Setting G) {p : �
         exact Subgroup.mem_centralizer_iff.mpr fun y hy =>
           (commute_of_isComponentOf_ne hL'.1 hL hEq x hx y hy).symm
     have hcentL : L ≤ Subgroup.centralizer (L : Set (H ⧸ O)) := hLK.trans hKL
-    exact CFSG.Fischer.Classification.Recognition.IsQuasisimple.not_le_of_comm hL.2.2
+    exact HardMathSupport.Solomon.UniquenessMaximal.not_isQuasisimple_of_le_comm hL.2.2
       (A := L) (fun x hx y hy =>
         (Subgroup.mem_centralizer_iff.mp (hcentL hx) y hy).symm) le_rfl
   obtain ⟨R, hBR, hRM, hR, -⟩ := exists_isSylowIn_of_isAGLQ he hd.base hd.le_H

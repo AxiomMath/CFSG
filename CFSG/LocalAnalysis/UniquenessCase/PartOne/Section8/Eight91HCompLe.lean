@@ -15,6 +15,12 @@ import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.UniqueConjCtx
 import all CFSG.LocalAnalysis.RankThreeUC.SmallClassTwoGroups.IsExtraspecialExpP
 public import CFSG.LocalAnalysis.AGLEmbedding.ComponentRank
 import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Open.Defs_6
+import CFSG.Shared.Open.Defs_8
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -30,26 +36,6 @@ open Pointwise
 open CFSG.ABGLocalTools (IsSylowOf)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner perfect_action_inner solvable_of_centerQuotient)
 
-private theorem k891hcomple_noncentral_three {G : Type} [Group G] [Finite G] {K : Subgroup G}
-    (hKq : CFSG.Open.IsQuasisimple K) (h3 : 3 ∣ Nat.card K) :
-    ∃ y ∈ K, IsPGroup 3 (Subgroup.zpowers y) ∧ ∃ l ∈ K, y * l ≠ l * y := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hKperf : commutator ↥K = ⊤ := hKq.1
-  let P : Sylow 3 ↥K := Classical.choice Sylow.nonempty
-  have hnot := CFSG.HardMathSupport.Malle.E27Lie.not_sylow_le_center_of_perfect hKperf h3 P
-  obtain ⟨y, hyP, hyZ⟩ := Set.not_subset.mp hnot
-  have hyq : IsPGroup 3 (Subgroup.zpowers y) :=
-    P.isPGroup.to_le (Subgroup.zpowers_le.mpr hyP)
-  have hyZ' : ∃ l : ↥K, y * l ≠ l * y := by
-    by_contra h
-    simp only [not_exists, not_not] at h
-    exact hyZ (Subgroup.mem_center_iff.mpr fun g => (h g).symm)
-  obtain ⟨l, hl⟩ := hyZ'
-  refine ⟨(y : G), y.2, ?_, (l : G), l.2, ?_⟩
-  · have hm := hyq.map K.subtype
-    rwa [MonoidHom.map_zpowers K.subtype y] at hm
-  · exact fun h => hl (Subtype.ext h)
-
 private theorem k891hcomple_component_count {E : Type} [Group E] [Finite E]
     (hrank : CFSG.Open.pRank 3 (⊤ : Subgroup E) ≤ 5) :
     Nat.card {A : Subgroup E // CFSG.Open.IsComponentOf A ⊤ ∧ 3 ∣ Nat.card A} ≤ 5 := by
@@ -64,11 +50,11 @@ private theorem k891hcomple_component_count {E : Type} [Group E] [Finite E]
   have h := CFSG.AGLEmbedding.le_pRank_of_components (q := 3) Nat.prime_three
     (fun i : {A : Subgroup E // CFSG.Open.IsComponentOf A ⊤ ∧ 3 ∣ Nat.card A} => i.1)
     hcomp hinj (⊤ : Subgroup E)
-    (fun i => Classical.choose (k891hcomple_noncentral_three (i.2.1.2.2) (hdvd i)))
+    (fun i => Classical.choose (r875le_noncentral_three (i.2.1.2.2) (hdvd i)))
     (fun i => Subgroup.mem_top _)
-    (fun i => (Classical.choose_spec (k891hcomple_noncentral_three (i.2.1.2.2) (hdvd i))).1)
-    (fun i => (Classical.choose_spec (k891hcomple_noncentral_three (i.2.1.2.2) (hdvd i))).2.1)
-    (fun i => (Classical.choose_spec (k891hcomple_noncentral_three (i.2.1.2.2) (hdvd i))).2.2)
+    (fun i => (Classical.choose_spec (r875le_noncentral_three (i.2.1.2.2) (hdvd i))).1)
+    (fun i => (Classical.choose_spec (r875le_noncentral_three (i.2.1.2.2) (hdvd i))).2.1)
+    (fun i => (Classical.choose_spec (r875le_noncentral_three (i.2.1.2.2) (hdvd i))).2.2)
   exact h.trans hrank
 
 private theorem k891hcomple_rank_Hstar {G : Type} [Group G] [Finite G]
@@ -171,20 +157,6 @@ private theorem k891hcomple_rank_Hstar {G : Type} [Group G] [Finite G]
   rw [hrankIso, hrankQbar]
   exact hQ_le
 
-private theorem k891hcomple_conj_comp {G : Type} [Group G] (a b : G) :
-    (MulAut.conj a).toMonoidHom.comp (MulAut.conj b).toMonoidHom =
-      (MulAut.conj (a * b)).toMonoidHom := by
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  group
-
-private theorem k891hcomple_conj_inv_comp {G : Type} [Group G] (a : G) :
-    (MulAut.conj a⁻¹).toMonoidHom.comp (MulAut.conj a).toMonoidHom = MonoidHom.id G := by
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-    MonoidHom.id_apply]
-  group
-
 private theorem k891hcomple_sylow_le_M {G : Type} [Group G] [Finite G] (D : Data G)
     (L S R A : Subgroup G) (n : ℕ) (hst : R891State D L S R A n) {P : Subgroup G}
     (hP : IsSylowOf 3 P (R891H L S)) (hRP : R ≤ P) : P ≤ D.M := by
@@ -236,8 +208,8 @@ private theorem k891hcomple_sylow_le_M {G : Type} [Group G] [Finite G] (D : Data
       intro g hg
       have hAlg : A ≤ D.M.map (MulAut.conj (l⁻¹ * g)).toMonoidHom := by
         have h1 := Subgroup.map_mono (f := (MulAut.conj l⁻¹).toMonoidHom) hg
-        rw [Subgroup.map_map, Subgroup.map_map, k891hcomple_conj_inv_comp l,
-          k891hcomple_conj_comp l⁻¹ g, Subgroup.map_id] at h1
+        rw [Subgroup.map_map, Subgroup.map_map, conj_inv_comp_conj l,
+          conj_comp_toMonoidHom l⁻¹ g, Subgroup.map_id] at h1
         exact h1
       have hgM : l⁻¹ * g ∈ D.M :=
         (CFSG.LocalAnalysis.AGL81TheoremCD.Section12.memUniqueConj_of_mem_uniqueSet
@@ -245,7 +217,7 @@ private theorem k891hcomple_sylow_le_M {G : Type} [Group G] [Finite G] (D : Data
       have : g = l * (l⁻¹ * g) := by group
       rw [this]
       exact D.M.mul_mem hlM hgM
-    exact CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.le_of_mem_uniqueSet_of_isPGroup
+    exact k891hrank_le_of_mem_uniqueSet_of_isPGroup
       D.maxLocal hBuniq (hBR.trans hRP) hP.isPGroup
 
 private theorem k891hcomple_cQ_eq_map_Z {G : Type} [Group G] [Finite G]
@@ -268,7 +240,7 @@ private theorem k891hcomple_cQ_eq_map_Z {G : Type} [Group G] [Finite G]
     exact ((Subgroup.map_mono hZi_center).trans
       (Subgroup.map_center_le_center (f := q) (QuotientGroup.mk'_surjective O2X)))
   have hZi_card : Nat.card Zi = 3 := by
-    rw [hZi, CFSG.natCard_subgroupOf_eq _ _ hZX, hZ3]
+    rw [hZi, rankThree_card_subgroupOf_eq _ _ hZX, hZ3]
   have hmap_card_dvd : Nat.card (Zi.map q) ∣ 3 := by
     rw [← hZi_card]
     exact Subgroup.card_map_dvd Zi q
@@ -430,11 +402,6 @@ private theorem k891hcomple_X_le_H {G : Type} [Group G] [Finite G] (D : Data G)
   rw [R891X, ite_eq_right hn1]
   exact (Subgroup.map_subtype_le _).trans inf_le_right
 
-private theorem k891hcomple_Z_le_X {G : Type} [Group G] [Finite G] (D : Data G)
-    (L S R A : Subgroup G) (n : ℕ) (_hn : 2 ≤ n) (hst : R891State D L S R A n) :
-    R891Z L S ≤ R891X L (R891Z L S) n :=
-  hst.ctx.xShape.zLe.trans hst.ctx.xShape.rLe
-
 private theorem k891hcomple_X_perfect {G : Type} [Group G] [Finite G] (D : Data G)
     (L S R A : Subgroup G) (n : ℕ) (hn : 2 ≤ n) (_hst : R891State D L S R A n) :
     Group.IsPerfect ↥(R891X L (R891Z L S) n) := by
@@ -489,7 +456,7 @@ private theorem k891hcomple_phi {G : Type} [Group G] [Finite G] (D : Data G)
   set X : Subgroup G := R891X L Z n with hX
   set N : Subgroup ↥H := R891Ker H Z with hN
   have hXH : X ≤ H := k891hcomple_X_le_H D L S R A n hn hst
-  have hZX : Z ≤ X := k891hcomple_Z_le_X D L S R A n hn hst
+  have hZX : Z ≤ X := k891hcompex_Z_le_X D L S R A n hn hst
   have hZcH : Z ≤ Subgroup.centralizer (H : Set G) := by
     intro z hz
     rw [Subgroup.mem_centralizer_iff]
@@ -609,7 +576,7 @@ private theorem k891hcomple_perfect_le_normalizer_of_card_le_five'
   have : Finite S := hS.to_subtype
   let _ : MulAction ↥X S :=
     { smul := fun g B => ⟨(ConjAct.toConjAct (g : E)) • B.1, by
-          rw [CFSG.ClassicalInvolution.RouteD.Gaps.conjAct_smul_eq_map]
+          rw [conjAct_smul_eq_map_conj]
           exact hstable g g.2 B.1 B.2⟩
       one_smul := fun B => Subtype.ext (by
         show (ConjAct.toConjAct ((1 : ↥X) : E)) • B.1 = B.1
@@ -699,7 +666,7 @@ private theorem k891hcomple_perfect_le_normalizer_of_card_le_five'
     simpa using this
   have hfix' := congrArg Subtype.val hfix
   change (ConjAct.toConjAct g) • A = A at hfix'
-  rwa [CFSG.ClassicalInvolution.RouteD.Gaps.conjAct_smul_eq_map] at hfix'
+  rwa [conjAct_smul_eq_map_conj] at hfix'
 
 private theorem k891hcomple_Xstar_perfect {G : Type} [Group G] [Finite G] (D : Data G)
     (L S R A : Subgroup G) (n : ℕ) (hn : 2 ≤ n) (hst : R891State D L S R A n) :
@@ -720,19 +687,6 @@ private theorem k891hcomple_Xstar_perfect {G : Type} [Group G] [Finite G] (D : D
     exact ⟨x, Subtype.ext hx⟩
   exact ((k891hcomple_X_perfect D L S R A n hn hst).ofSurjective hsurj).commutator_eq_top
 
-private theorem k891hcomple_isPerfect_of_simple {Q : Type} [Group Q] [IsSimpleGroup Q]
-    (hnc : ∃ a b : Q, a * b ≠ b * a) : Group.IsPerfect Q := by
-  have hcomm : commutator Q ≠ ⊥ := by
-    intro h
-    obtain ⟨a, b, hab⟩ := hnc
-    have hmem : ⁅a, b⁆ ∈ (⊥ : Subgroup Q) := by
-      rw [← h, commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    exact hab (commutatorElement_eq_one_iff_mul_comm.mp (Subgroup.mem_bot.mp hmem))
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
-  · exact absurd h hcomm
-  · exact ⟨h⟩
-
 private theorem k891hcomple_Xstar_O2 {G : Type} [Group G] [Finite G] (D : Data G)
     (L S R A : Subgroup G) (n : ℕ) (hn : 2 ≤ n) (hst : R891State D L S R A n) :
     IsSimpleGroup (↥(R891Img (R891H L S) (R891Z L S) (R891X L (R891Z L S) n)) ⧸ CFSG.pCore 2 ↥(R891Img (R891H L S) (R891Z L S) (R891X L (R891Z L S) n))) := by
@@ -746,7 +700,7 @@ private theorem k891hcomple_Xstar_O2 {G : Type} [Group G] [Finite G] (D : Data G
   have hSsimple : IsSimpleGroup (Bar2 (R891X L (R891Z L S) n) ⧸
       Subgroup.center (Bar2 (R891X L (R891Z L S) n))) := hQ.2
   have hSperf : Group.IsPerfect (Bar2 (R891X L (R891Z L S) n) ⧸
-      Subgroup.center (Bar2 (R891X L (R891Z L S) n))) := k891hcomple_isPerfect_of_simple hnc
+      Subgroup.center (Bar2 (R891X L (R891Z L S) n))) := isPerfect_of_simple hnc
   have hSnt : Nontrivial (Bar2 (R891X L (R891Z L S) n) ⧸
       Subgroup.center (Bar2 (R891X L (R891Z L S) n))) := by
     obtain ⟨a, b, hab⟩ := hnc
@@ -791,7 +745,7 @@ private theorem k891hcomple_Xstar_O2_card {G : Type} [Group G] [Finite G] (D : D
   have hSsimple : IsSimpleGroup (Bar2 (R891X L (R891Z L S) n) ⧸
       Subgroup.center (Bar2 (R891X L (R891Z L S) n))) := hQ.2
   have hSperf : Group.IsPerfect (Bar2 (R891X L (R891Z L S) n) ⧸
-      Subgroup.center (Bar2 (R891X L (R891Z L S) n))) := k891hcomple_isPerfect_of_simple hnc
+      Subgroup.center (Bar2 (R891X L (R891Z L S) n))) := isPerfect_of_simple hnc
   have hSnt : Nontrivial (Bar2 (R891X L (R891Z L S) n) ⧸
       Subgroup.center (Bar2 (R891X L (R891Z L S) n))) := by
     obtain ⟨a, b, hab⟩ := hnc
@@ -1328,7 +1282,7 @@ theorem s891_h_comp_le
     (hnc : ¬ R891Img (R891H L S) (R891Z L S) (R891X L (R891Z L S) n) ≤ centralizer ((Ys : Subgroup (R891Star (R891H L S) (R891Z L S))) : Set (R891Star (R891H L S) (R891Z L S)))) :
     R891Img (R891H L S) (R891Z L S) (R891X L (R891Z L S) n) ≤ Ys := by
   have hKSch := CFSG.LocalAnalysis.RankThreeUC.S15.kSch_of_catalog
-    CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    AGLEmbedding.kFactCatalogSchreier
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   let Xstar : Subgroup (R891Star (R891H L S) (R891Z L S)) :=

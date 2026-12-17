@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Principal.RationalOddCharacter
 public import CFSG.CharacterTheory.Semidihedral.Principal.CosetConstantHalfDegree
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.BrauerPermutation
+import CFSG.Mathlib.RingTheory.Complex
 
 public section
 
@@ -26,7 +27,7 @@ theorem regular_character_apply {Q : Type*} [Group Q] [Fintype Q] [DecidableEq Q
     intro x
     simp [T, sigma]
   change LinearMap.trace ℂ (MonoidAlgebra ℂ Q) (Representation.ofMulAction ℂ Q Q q) = _
-  rw [hmap, CFSG.Theory.Character.trace_linearEquiv_eq_ncard_fixedPoints_of_permutes_basis
+  rw [hmap, trace_linearEquiv_eq_ncard_fixedPoints_of_permutes_basis
     (MonoidAlgebra.basis Q ℂ) sigma T hT]
   by_cases hq : q = 1
   · rw [ite_eq_left hq]
@@ -301,7 +302,7 @@ theorem exists_hom_of_finrank_eq_one {A U : Type*} [Group A] [AddCommGroup U] [M
       map_mul' := fun x y => by
         change LinearMap.trace ℂ U (σ (x * y)) =
           LinearMap.trace ℂ U (σ x) * LinearMap.trace ℂ U (σ y)
-        rw [map_mul, CFSG.Semidihedral.Principal.RationalOddCharacter.trace_mul_of_finrank_eq_one
+        rw [map_mul, trace_mul_of_finrank_eq_one
           h] }
   exact ⟨f.toHomUnits, fun a => rfl⟩
 
@@ -370,7 +371,7 @@ theorem quaternion_coset_constant_rational_odd_sixteen_bound {H W : Type} [Group
     simp only [blocksCharacterExpansion_apply] at h
     exact h.symm
   choose d hdpos hdval using fun μ : BlocksIrr N => blocksIrr_degree_eq_natCast μ
-  let p : BlocksIrr N := ⟨1, principal_mem_blocksIrr N⟩
+  let p : BlocksIrr N := ⟨1, DirectProduct.one_mem_blocksIrr N⟩
   have hdp : d p = 1 := by
     have h : ((d p : ℕ) : ℂ) = 1 := by
       rw [← hdval p]
@@ -442,7 +443,7 @@ theorem quaternion_coset_constant_rational_odd_sixteen_bound {H W : Type} [Group
       refine Finset.sum_congr rfl fun ν hν => ?_
       rw [hcon ν hν]
       rfl
-    refine hfaith n hn (CFSG.Section1.finite_order_eq_one_of_trace_eq_finrank (ρ n)
+    refine hfaith n hn (BenderGlauberman.finite_order_eq_one_of_trace_eq_finrank (ρ n)
       (orderOf_pos n).ne' ?_ ?_)
     · rw [← map_pow, pow_orderOf_eq_one, map_one]
     · change ρ.character n = _
@@ -550,7 +551,7 @@ theorem quaternion_coset_constant_rational_odd_sixteen_bound {H W : Type} [Group
       have h1 := hform' 1
       rw [OneMemClass.coe_one] at h1
       rw [hform' n, h1, hψinv, hψinv, hn, map_one ψ]
-    have hρn : ρ n = 1 := CFSG.Section1.finite_order_eq_one_of_trace_eq_finrank (ρ n)
+    have hρn : ρ n = 1 := BenderGlauberman.finite_order_eq_one_of_trace_eq_finrank (ρ n)
       (orderOf_pos (n : H)).ne' (by rw [← map_pow, pow_orderOf_eq_one, map_one])
       (by
         change ρ.character n = _

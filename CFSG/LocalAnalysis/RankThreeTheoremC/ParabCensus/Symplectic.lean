@@ -179,7 +179,7 @@ theorem hasLeviCensus_idxBBig (hZ : OddCenterRest) {X : Type} [Group X] [Finite 
   have hn : β.range ≤ normalizer
       (Subgroup.pi Set.univ (LeviBlock.spFlagLeviBlock (K := K) hI' t) :
         Set (Fin (r + 1) → StatedSp r K)) := by
-    refine le_normalizer_of_commutator_le hle ?_
+    refine le_normalizer_of_commutator_self hle ?_
     rw [hrange]
     exact LeviBlock.commutator_range_spFlagLeviHom_le hI' htI
   have hpiT : β.range ≤ Subgroup.pi Set.univ (spFlagLeviTopBlocks hI' t) := by

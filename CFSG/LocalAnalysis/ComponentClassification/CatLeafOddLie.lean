@@ -11,16 +11,6 @@ namespace CFSG.ComponentClassification.CatLeaf
 open CFSG Subgroup CFSG.Blueprint CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
-theorem card_of_lieModel_psl_two_eight (hO : LieOrderFormulasInput) {X : Type} [Group X]
-    (h : LieModel X .PSL 2 2 3) : Nat.card X = 504 := by
-  have hadm : StatedLieAdmissible .PSL 2 2 3 := by
-    refine ⟨Nat.prime_two, by norm_num, le_rfl, ?_, ?_⟩ <;> decide
-  obtain ⟨-, hord, -⟩ := hO X .PSL 2 2 3 hadm h
-  have h1 : lieOrderDivisor .PSL 2 (2 ^ 3) = 1 := by decide
-  have h2 : lieOrderNumerator .PSL 2 (2 ^ 3) = 504 := by decide
-  rw [h1, h2, mul_one] at hord
-  exact hord
-
 theorem not_held_not_L34_of_properFixedComponent_oddLie (hGLS : GLS3OddLieAutComponentsInput)
     (hO : LieOrderFormulasInput) {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (hna : ∃ a b : S, a * b ≠ b * a) (hodd : OddLieType S) {σ : MulAut S} {P : Subgroup S}
@@ -46,7 +36,7 @@ theorem not_held_not_L34_of_properFixedComponent_oddLie (hGLS : GLS3OddLieAutCom
     · intro hL
       apply lieModel_odd_card_ne_L34 hO hp2 hadm' hm'
       rw [← hcard, card_of_isL34Type hL]
-  · have h504 := card_of_lieModel_psl_two_eight hO h8
+  · have h504 := GSThmB.X10Rec.card_psl_two_eight hO h8
     have hle : Nat.card (L ⧸ center L) ≤ 504 := by
       rw [← h504]
       exact Nat.le_of_dvd Nat.card_pos (Subgroup.card_quotient_dvd_card _)

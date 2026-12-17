@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.NatModDefs
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -295,30 +296,6 @@ theorem card_subgroups_card_eq_le (hp : p.Prime) (hF : Nat.card F = p ^ n) :
     exact Nat.eq_of_mul_eq_mul_right this (h3.trans h5.symm)
   omega
 
-theorem sq_eq_one_aux {F : Type} [Field F] (h2 : (2 : F) ≠ 0) (a b c d : F)
-    (h00 : a * a + b * c = 1) (h01 : a * b + b * d = 0) (h10 : c * a + d * c = 0)
-    (hdet : a * d - b * c = 1) : b = 0 ∧ c = 0 ∧ d = a ∧ (a = 1 ∨ a = -1) := by
-  by_cases had : a + d = 0
-  · exfalso
-    apply h2
-    have hd : d = -a := by linear_combination had
-    rw [hd] at hdet
-    linear_combination (-1 : F) * h00 + (-1 : F) * hdet
-  · have hb : b = 0 := by
-      have : b * (a + d) = 0 := by linear_combination h01
-      exact (mul_eq_zero.1 this).resolve_right had
-    have hc : c = 0 := by
-      have : c * (a + d) = 0 := by linear_combination h10
-      exact (mul_eq_zero.1 this).resolve_right had
-    subst hb hc
-    have ha : a * a = 1 := by linear_combination h00
-    have hda : a * d = 1 := by linear_combination hdet
-    have hd : d = a := by
-      have ha0 : a ≠ 0 := left_ne_zero_of_mul_eq_one ha
-      apply mul_left_cancel₀ ha0
-      rw [hda, ha]
-    exact ⟨rfl, rfl, hd, mul_self_eq_one_iff.1 ha⟩
-
 theorem eq_one_or_neg_one_of_sq_eq_one {F : Type} [Field F] (h2 : (2 : F) ≠ 0) {g : SL2 F}
     (hg : g ^ 2 = 1) : g = 1 ∨ g = -1 := by
   have hm := congrArg (fun A : SL2 F => (A : Matrix (Fin 2) (Fin 2) F)) hg
@@ -329,7 +306,7 @@ theorem eq_one_or_neg_one_of_sq_eq_one {F : Type} [Field F] (h2 : (2 : F) ≠ 0)
   simp [Matrix.mul_apply, Fin.sum_univ_two] at h00 h01 h10
   have hdet := g.2
   rw [det_fin_two] at hdet
-  obtain ⟨hb, hc, hd, h1⟩ := sq_eq_one_aux h2 _ _ _ _ h00 h01 h10 hdet
+  obtain ⟨hb, hc, hd, h1⟩ := entries_of_sq_eq_one h2 _ _ _ _ h00 h01 h10 hdet
   rcases h1 with h1 | h1
   · left
     apply Subtype.ext

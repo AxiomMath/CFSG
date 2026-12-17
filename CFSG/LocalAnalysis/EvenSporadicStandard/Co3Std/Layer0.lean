@@ -1,9 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Co3
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Center
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.SylowTwo
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Centralizer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -18,12 +19,12 @@ section Certified
 theorem center_eq_bot_of_isSporadic_co3 {Y : Type} [Group Y] (h : IsSporadic Y .Co3) :
     center Y = ⊥ := by
   obtain ⟨e⟩ := h
-  exact HypOne.center_eq_bot_of_mulEquiv e.symm HypOne.Co3.center_native
+  exact center_eq_bot_congr e.symm HypOne.Co3.center_native
 
 theorem allInner_of_isSporadic_co3 {Y : Type} [Group Y] (h : IsSporadic Y .Co3) :
     ∀ α : MulAut Y, ∃ g : Y, α = MulAut.conj g := by
   obtain ⟨e⟩ := h
-  exact HypOne.forall_eq_conj_of_mulEquiv e.symm co3_allInner
+  exact forall_eq_conj_of_mulEquiv e.symm co3_allInner
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 

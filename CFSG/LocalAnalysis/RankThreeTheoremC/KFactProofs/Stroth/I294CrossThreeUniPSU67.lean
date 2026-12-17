@@ -46,14 +46,14 @@ theorem i294CrossModelPSU67_holds : I294CrossModelPSU67 := by
     have := congrArg (fun g : GL (Fin n) K => (g : Matrix (Fin n) (Fin n) K)) hs
     simpa using this
   have hSp : (Matrix.toLin' ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) ^ 3 = 1 := by
-    rw [← Matrix.toLin'_pow, hspow, Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hspow, Matrix.mulVecLin_one]
     rfl
   have hS : ∀ x y, herm (unitaryInvolution K r f)
       (Matrix.toLin' ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) x)
       (Matrix.toLin' ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) y) =
       herm (unitaryInvolution K r f) x y := by
     intro x y
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, herm_mulVec, hsiso, Matrix.one_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, herm_mulVec, hsiso, Matrix.one_mulVec]
   obtain ⟨u, w, hpairs⟩ := CrossUni.exists_hypPairs hσ hζ hσζ hSp hS 3 (by omega)
   obtain ⟨F, hFi, hFc, hFs⟩ := CrossUni.exists_torusHom_pairs hσ.invol hζ hnorm
     (g : GL (Fin n) K) hsiso hs hpairs

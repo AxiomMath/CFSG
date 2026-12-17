@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22e
 import CFSG.Quasithin.Background.BlueprintB2Bridge
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -23,8 +25,8 @@ theorem uc22p22xa_omegaZJ_le_centralizer_of_not_strict {T U : Subgroup G} (hT : 
   have _ := hT
   have hmax : CFSG.Quasithin.IsMaxElemAbelian T (A.map T.subtype) := by
     rw [CFSG.Quasithin.BlueprintB2.isMaxElemAbelian_iff_mem_elemThompsonFamily,
-      CFSG.Quasithin.BlueprintB2.subgroupOf_map_subtype_self]
-    exact ⟨CFSG.Quasithin.BlueprintB2.map_subtype_le_self A, hA⟩
+      map_subtype_subgroupOf_eq]
+    exact ⟨Subgroup.map_subtype_le A, hA⟩
   generalize A.map T.subtype = A' at hmax hoff
   obtain ⟨hA'T, hA'el, hA'max⟩ := hmax
   have hext : ∀ X : Subgroup G, A' ≤ X → X ≤ T → IsElemAbelian 2 X → X = A' := fun X hAX hXT hXel =>
@@ -83,7 +85,7 @@ theorem uc22p22xa_omegaZJ_le_centralizer_of_not_strict {T U : Subgroup G} (hT : 
     fun a ha b hb =>
       Subgroup.mem_centralizer_iff.1 ((Subgroup.zpowers_le.2 hzcent) hb) a ha
   have hX₃el : IsElemAbelian 2 ((centralizer (U : Set G) ⊓ A' ⊔ U) ⊔ Subgroup.zpowers z) :=
-    hX₂el.sup_of_commute (isElemAbelian_zpowers hz2) hcomm
+    hX₂el.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz2) hcomm
   have hX₃T : (centralizer (U : Set G) ⊓ A' ⊔ U) ⊔ Subgroup.zpowers z ≤ T :=
     sup_le hX₂T (Subgroup.zpowers_le.2 hzT)
   have heq : (centralizer (U : Set G) ⊓ A' ⊔ U) ⊔ Subgroup.zpowers z =

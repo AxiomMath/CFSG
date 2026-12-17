@@ -6,6 +6,7 @@ public import CFSG.LargeExtraspecial.S9PB
 public import CFSG.LargeExtraspecial.S9PF
 public import CFSG.LargeExtraspecial.S9PG
 public import CFSG.LargeExtraspecial.S9RBQSix
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -93,7 +94,7 @@ theorem apply_sub_mem_Vt_of_spRho_zero (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons
         zero_add, mul_one] at h3
       exact h3
     have h5 : spRho hβ he 1 v = v := by
-      rw [spRho_apply, isAlt_symm hβ v (aV ht), h1, h4]
+      rw [spRho_apply, alt_comm hβ v (aV ht), h1, h4]
       simp
     have h6 := hlte v
     rw [h5] at h6
@@ -103,7 +104,7 @@ theorem apply_sub_mem_Vt_of_spRho_zero (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons
   have hufix : ((S.ρ yt : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) z - z ∈
       fixSub S (S.Lbar g ⊓ Nbar S g t) := by
     refine (mem_fixSub S).mpr fun α hα => ?_
-    have hcomm : α * S.ρ yt = S.ρ yt * α := Lbar_comm S haQ hα.1 hltL
+    have hcomm : α * S.ρ yt = S.ρ yt * α := Setting.Lbar_comm S haQ hα.1 hltL
     have h1 := hv α hα
     rw [map_sub, sub_eq_iff_eq_add] at h1
     rw [map_sub, ← coe_mul_apply, hcomm, coe_mul_apply, h1]
@@ -144,9 +145,9 @@ theorem false_of_pgl25 (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons311 S g) {t : S.
   have hab := beta_aV_bV H C ht ht1 hVQ hh hb
   obtain ⟨e, he, hbe, heE, hx, hxE⟩ := RC.exists_spRho_pair_pgl25 H C ht ht1 hVQ hP hh hb
   obtain ⟨lt, hltL, hlte⟩ := mem_LmodN.mp heE
-  obtain ⟨yt, -, rfl⟩ := (mem_Lbar S).mp hltL
+  obtain ⟨yt, -, rfl⟩ := (Setting.mem_Lbar_iff S).mp hltL
   obtain ⟨l0, hl0L, hl0e⟩ := mem_LmodN.mp hxE
-  have hkI : resV haQ t ⟨S.ρ h, hh⟩ ∈ LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ) :=
+  have hkI : resV haQ t ⟨S.ρ h, hh⟩ ∈ LinearMap.isometryGroup (beta H C ht ht1 hVQ) :=
     RmodN_le_isometryGroup H C ht ht1 hVQ ⟨S.ρ h, hh, fun _ => rfl⟩
   have hka : resV haQ t ⟨S.ρ h, hh⟩ (aV ht) = bV hth :=
     Subtype.ext (by rw [coe_resV_apply]; exact ρ_cl_conj_z S h haQ)

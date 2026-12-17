@@ -31,7 +31,7 @@ theorem mPlus_eq : mPlus L T = L := by
   exact (Subgroup.mem_normalizer_iff.mp (c.TL ht) l).mp hl
 
 theorem hH : H = L ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) ⊔ T := by
-  have hTZ := CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T
+  have hTZ := A5.T_le_centralizer_omegaOneCenter T
   rw [c.Heq]
   exact (CFSG.Quasithin.H13.sup_inf_eq_inf_sup_of_le_normalizer hTZ c.TL).symm
 
@@ -39,7 +39,7 @@ theorem rD_eq : L3321.rD T L = pCoreOf 2 H := by
   rw [c.hH]
 
 theorem sylow_H : IsSylowTwoOf T H :=
-  isSylowTwoOf_of_quasithinIsSylowTwo c.nf.hyp.sylow c.nf.inH.1
+  isSylowTwoOf_of_isSylowTwo c.nf.hyp.sylow c.nf.inH.1
 
 theorem H_le_G2 : H ≤ conjClosure K T ⊔ T := by
   rw [← C1Pack12.oTwoUpper_sup_eq_of_sylow c.sylow_H]
@@ -47,7 +47,7 @@ theorem H_le_G2 : H ≤ conjClosure K T ⊔ T := by
 
 theorem TC_le_R : pCoreOf 2 (conjClosure K T ⊔ T) ≤ pCoreOf 2 H := by
   have hTsylK : IsSylowTwoOf T (conjClosure K T ⊔ T) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo c.nf.hyp.sylow le_sup_right
+    isSylowTwoOf_of_isSylowTwo c.nf.hyp.sylow le_sup_right
   have hTCT : pCoreOf 2 (conjClosure K T ⊔ T) ≤ T :=
     EscapingLocal.pCoreOf_le_of_isSylowTwoOf hTsylK
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hTCT.trans c.nf.inH.1)
@@ -105,7 +105,7 @@ theorem o2_G0 (h5 : Stmt3_3_5) (h128 : Lemma128Two)
   have hloc : IsTwoLocal
       (Subgroup.normalizer (pCoreOf 2 ((L ⊔ T) ⊔ (conjClosure K T ⊔ T)) : Set G)) :=
     ⟨_, hne, hX2, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hU := (h5 G T M L c.nf.hyp.toSetup331).2.1
   rw [c.mPlus_eq] at hU
   have hLT : L ⊔ T ≤ M' := fun g hg => hle (hN (Subgroup.mem_sup_left hg))
@@ -123,13 +123,13 @@ theorem amalgamHypV (h5 : Stmt3_3_5) (h7 : Stmt3_3_7)
   have h7' := h7 G T M L D hyp
   rw [c.mPlus_eq] at h7'
   refine ⟨⟨rfl, charTwo_of_inH' hyp.qtke hyp.sylow ⟨le_sup_right, hyp.toSetup331.pCoreOf_ne_bot⟩,
-    hyp.toSetup331.isSylowTwoOf, isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow le_sup_right,
+    hyp.toSetup331.isSylowTwoOf, isSylowTwoOf_of_isSylowTwo hyp.sylow le_sup_right,
     c.o2_G0 h5 h128 h37 h38 h39⟩, hred.2.2, ?_⟩
   have hCT : T ⊓ Subgroup.centralizer (vPlus L T : Set G) = pCoreOf 2 (L ⊔ T) := h7'.1.2
   have hVN : L ⊔ T ≤ Subgroup.normalizer (vPlus L T : Set G) := hred.2.2.2.1
   have hCN : L ⊔ T ≤ Subgroup.normalizer
       (((L ⊔ T) ⊓ Subgroup.centralizer (vPlus L T : Set G) : Subgroup G) : Set G) :=
-    F7.le_normalizer_inf Subgroup.le_normalizer
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
       (hVN.trans (F7.normalizer_le_normalizer_centralizer _))
   have hQV : pCoreOf 2 (L ⊔ T) ≤ Subgroup.centralizer (vPlus L T : Set G) := by
     rw [← hCT]; exact inf_le_right

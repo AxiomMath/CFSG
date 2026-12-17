@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4SB
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4SD
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -19,12 +20,9 @@ include hp
 theorem Q_le_U : ctxQ t tau x₁ x₂ rho ≤ ctxU t tau x₁ x₂ lam :=
   (hp.Q_le_O).trans le_sup_left
 
-theorem t_mem_U : t ∈ ctxU t tau x₁ x₂ lam := mem_sup_left hp.t_mem_O
+theorem t_mem_U : t ∈ ctxU t tau x₁ x₂ lam := Subgroup.mem_sup_left hp.t_mem_O
 
-omit [Finite G] hp in
-theorem lam_mem_U : lam ∈ ctxU t tau x₁ x₂ lam := mem_sup_right (mem_zpowers lam)
-
-theorem sigma_mem_U : lam * t ∈ ctxU t tau x₁ x₂ lam := mul_mem CFSG.OddStandard.SmallF3.HarrisU33.Z4Pre.lam_mem_U hp.t_mem_U
+theorem sigma_mem_U : lam * t ∈ ctxU t tau x₁ x₂ lam := mul_mem L34Z.lam_mem_U hp.t_mem_U
 
 end Z4Pre
 

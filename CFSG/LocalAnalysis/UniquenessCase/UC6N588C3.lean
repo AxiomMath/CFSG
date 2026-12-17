@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCKInputs3
 public import CFSG.Adapters.GeneralizedFitting
 public import CFSG.Walter.Bender1970.S2.Layer
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Grp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Walter.Bender1970.S3.PCore
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,20 +20,6 @@ open scoped commutatorElement
 open CFSG.GorensteinWalter (IsComponentOf generalizedFittingSubgroupOf componentLayerOf)
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem inf_centralizer_le_fstar (X : Subgroup G) :
-    X ⊓ centralizer (generalizedFittingSubgroupOf X : Set G) ≤ generalizedFittingSubgroupOf X := by
-  rintro x ⟨hxX, hxC⟩
-  rw [← CFSG.GorensteinWalter.generalizedFittingSubgroupOf_subgroup_top_eq X]
-  refine ⟨⟨x, hxX⟩, CFSG.Adapters.centralizer_generalizedFittingSubgroupOf_top_le (G := X) ?_,
-    rfl⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  apply Subtype.ext
-  have hy' : (y : G) ∈ generalizedFittingSubgroupOf X := by
-    rw [← CFSG.GorensteinWalter.generalizedFittingSubgroupOf_subgroup_top_eq X]
-    exact ⟨y, hy, rfl⟩
-  exact (Subgroup.mem_centralizer_iff.mp hxC) y hy'
 
 theorem commutator_eq_bot_of_fitting_of_components {X L : Subgroup G}
     (hLX : L ≤ normalizer (X : Set G)) (hLperf : ⁅L, L⁆ = L)
@@ -52,34 +43,11 @@ theorem commutator_eq_bot_of_fitting_of_components {X L : Subgroup G}
     eq_bot_iff.2 ((Subgroup.commutator_mono hFX le_rfl).trans hFLb.le)
   have h3 : ⁅⁅X, L⁆, F⁆ = ⊥ := Subgroup.commutator_commutator_eq_bot_of_rotate h1 h2
   have h4 : ⁅X, L⁆ ≤ F := by
-    refine le_trans (le_inf (commutator_le_of_le_normalizer hLX)
-      (Subgroup.commutator_eq_bot_iff_le_centralizer.1 h3)) (inf_centralizer_le_fstar X)
-  refine commutator_eq_bot_of_perfect hLperf (eq_bot_iff.2 ?_)
+    refine le_trans (le_inf (comm_le_of_le_normalizer hLX)
+      (Subgroup.commutator_eq_bot_iff_le_centralizer.1 h3)) (Walter.Bender35.inf_centralizer_le_generalizedFitting X)
+  refine commutator_eq_bot_of_commutator_commutator hLperf (eq_bot_iff.2 ?_)
   exact (Subgroup.commutator_mono h4 le_rfl).trans hFLb.le
 
-
-theorem eq_one_of_perfect_of_isSolvable {A B : Type*} [Group A] [Group B] [Group.IsSolvable B]
-    (hA : commutator A = ⊤) (f : A →* B) : f = 1 := by
-  obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := B)
-  have h1 : ∀ m, Subgroup.derivedSeries A m = ⊤ := by
-    intro m
-    induction m with
-    | zero => exact Subgroup.derivedSeries_zero A
-    | succ m ih => rw [Subgroup.derivedSeries_succ, ih]; exact hA
-  refine MonoidHom.ext fun x => ?_
-  have hx : f x ∈ Subgroup.derivedSeries B n :=
-    Subgroup.map_derivedSeries_le_derivedSeries f n ⟨x, (h1 n).symm ▸ mem_top x, rfl⟩
-  rw [hn, mem_bot] at hx
-  simpa using hx
-
-omit [Finite G] in
-theorem commutator_eq_top_of_perfect {L : Subgroup G} (h : ⁅L, L⁆ = L) : commutator ↥L = ⊤ := by
-  apply Subgroup.map_injective L.subtype_injective
-  rw [Subgroup.map_subtype_commutator, h, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
-omit [Finite G] in
-theorem commutator_self_eq_of_perfect {K : Subgroup G} (h : commutator ↥K = ⊤) : ⁅K, K⁆ = K := by
-  rw [← Subgroup.map_subtype_commutator, h, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 theorem not_comm_quot_center {K : Type*} [Group K] (hK : CFSG.GorensteinWalter.IsQuasisimple K) :
     ¬ ∀ a b : K ⧸ center K, a * b = b * a := by
@@ -163,7 +131,7 @@ theorem exists_inner_of_schreier (hSch : UCK.KSch) {K L : Subgroup G}
   have : Group.IsSolvable (MulAut (↥K ⧸ center ↥K) ⧸
       (MulAut.conj : ↥K ⧸ center ↥K →* MulAut (↥K ⧸ center ↥K)).range) :=
     hSch _ inferInstance hKS
-  have hτ := eq_one_of_perfect_of_isSolvable (commutator_eq_top_of_perfect hLperf)
+  have hτ := k328dax_hom_trivial (commutator_top_of_perfect hLperf)
     ((QuotientGroup.mk'
       (MulAut.conj : ↥K ⧸ center ↥K →* MulAut (↥K ⧸ center ↥K)).range).comp σ)
   have hσ : ∀ ℓ, σ ℓ ∈ (MulAut.conj : ↥K ⧸ center ↥K →* MulAut (↥K ⧸ center ↥K)).range := by
@@ -299,8 +267,8 @@ theorem elemAbelian_sup_zpowers {q : ℕ} [hq : Fact q.Prime] {E : Subgroup G}
       induction ha using Subgroup.closure_induction with
       | mem x hx =>
         rcases hx with hx | hx
-        · exact ⟨mem_sup_left hx, hEq x hx⟩
-        · refine ⟨mem_sup_right hx, ?_⟩
+        · exact ⟨Subgroup.mem_sup_left hx, hEq x hx⟩
+        · refine ⟨Subgroup.mem_sup_right hx, ?_⟩
           obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
           rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hyq, one_zpow]
       | one => exact ⟨one_mem _, one_pow q⟩
@@ -320,7 +288,7 @@ theorem elemAbelian_sup_zpowers {q : ℕ} [hq : Fact q.Prime] {E : Subgroup G}
           Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [h, hcard])
         have hy' : y ∈ E ⊓ zpowers y := by rw [heq]; exact mem_zpowers y
         exact hyE hy'.1
-    rw [card_sup_of_commute_of_disjoint (fun a ha b hb => ?_) hd, Nat.card_zpowers, hyord]
+    rw [card_sup_of_comm (fun a ha b hb => ?_) hd, Nat.card_zpowers, hyord]
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hb
     exact (Commute.zpow_right (hyc a ha) k).eq
 
@@ -530,7 +498,7 @@ theorem false_of_sylow_le_of_commutator_eq_bot {r : ℕ} [Fact r.Prime] {X A B :
     fun g _ => mem_centralizer_iff.2 fun h hh => (Subgroup.mem_center_iff.1 (hPc hh) g).symm
   have : IsMulCommutative (P : Subgroup ↥A) :=
     ⟨⟨fun a b => Subtype.ext ((Subgroup.mem_center_iff.1 (hPc a.2) b).symm)⟩⟩
-  have htriv := eq_one_of_perfect_of_isSolvable hA.2.2.2.1 (MonoidHom.transferSylow P hN)
+  have htriv := k328dax_hom_trivial hA.2.2.2.1 (MonoidHom.transferSylow P hN)
   have hker : (MonoidHom.transferSylow P hN).ker = ⊤ := by rw [htriv]; exact MonoidHom.ker_one
   have h2 := MonoidHom.not_dvd_card_ker_transferSylow P hN
   rw [hker, Subgroup.card_top] at h2
@@ -587,36 +555,6 @@ theorem eq_of_isComponentOf_of_dvd {r : ℕ} [hr : Fact r.Prime] {X K₁ K₂ : 
     exact false_of_sylow_le_of_commutator_eq_bot h₂ (by rw [Subgroup.commutator_comm]; exact hc)
       hd₂ P₂ (h2.trans hD₁K)
 
-theorem map_pPrimeCore_le_of_isSubnormal {X : Type*} [Group X] [Finite X] (p : ℕ) [Fact p.Prime]
-    {Y : Subgroup X} (hY : Y.IsSubnormal) :
-    (CFSG.pPrimeCore p Y).map Y.subtype ≤ CFSG.pPrimeCore p X := by
-  have key : ∀ {Y Z : Subgroup X}, Y ≤ Z → Z ≤ Subgroup.normalizer (Y : Set X) →
-      (CFSG.pPrimeCore p Y).map Y.subtype ≤ (CFSG.pPrimeCore p Z).map Z.subtype := by
-    intro Y Z hYZ hZN
-    have hLZ : (CFSG.pPrimeCore p Y).map Y.subtype ≤ Z := (Subgroup.map_subtype_le _).trans hYZ
-    have hle : ((CFSG.pPrimeCore p Y).map Y.subtype).subgroupOf Z ≤ CFSG.pPrimeCore p Z := by
-      apply le_sSup
-      refine ⟨⟨fun l hl z => ?_⟩, ?_⟩
-      · rw [Subgroup.mem_subgroupOf] at hl ⊢
-        simpa using CFSG.Walter.conj_mem_map_of_characteristic (hZN z.2) hl
-      · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hLZ).toEquiv,
-          Subgroup.card_map_of_injective Y.subtype_injective]
-        exact CFSG.pPrimeCore_coprime_card
-    calc (CFSG.pPrimeCore p Y).map Y.subtype
-        = (((CFSG.pPrimeCore p Y).map Y.subtype).subgroupOf Z).map Z.subtype :=
-          (Subgroup.map_subgroupOf_eq_of_le hLZ).symm
-      _ ≤ (CFSG.pPrimeCore p Z).map Z.subtype := Subgroup.map_mono hle
-  induction hY with
-  | top =>
-    apply le_sSup
-    refine ⟨⟨fun l hl g => CFSG.Walter.conj_mem_map_of_characteristic ?_ hl⟩, ?_⟩
-    · rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]
-      exact Subgroup.mem_top g
-    · rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
-      exact CFSG.pPrimeCore_coprime_card
-  | step Y Z hYZ hZ hN ih =>
-    exact (key hYZ ((Subgroup.normal_subgroupOf_iff_le_normalizer hYZ).mp hN)).trans ih
-
 theorem le_map_pPrimeCore_of_isSubnormal {r : ℕ} [Fact r.Prime] {K I N : Subgroup G} (hKI : K ≤ I)
     (hK : (K.subgroupOf I).IsSubnormal) (hIN : I ≤ N) (hIn : (I.subgroupOf N).Normal)
     (hcop : Nat.Coprime r (Nat.card K)) : K ≤ (CFSG.pPrimeCore r ↥N).map N.subtype := by
@@ -628,7 +566,7 @@ theorem le_map_pPrimeCore_of_isSubnormal {r : ℕ} [Fact r.Prime] {K I N : Subgr
       ext x
       exact Iff.rfl
     exact Subgroup.IsSubnormal.trans (fun x hx => hKI hx) hK' hIn.isSubnormal
-  have h1 := map_pPrimeCore_le_of_isSubnormal r hKN
+  have h1 := Quasithin.F6.map_pPrimeCore_le_of_isSubnormal r hKN
   have htop : CFSG.pPrimeCore r ↥(K.subgroupOf N) = ⊤ := by
     apply le_antisymm le_top
     refine le_sSup ⟨inferInstance, ?_⟩

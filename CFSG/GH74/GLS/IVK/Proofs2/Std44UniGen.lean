@@ -203,10 +203,6 @@ theorem coordBlock_commute (h : UnitaryFieldData p f F) (c : Fin 3) (t b : unita
   rw [ht]
   exact commute_dgn hcol hrow
 
-theorem two_ne_zero_of_data (h : UnitaryFieldData p f F) (hp2 : p ≠ 2) : (2 : F) ≠ 0 := by
-  have : CharP F p := h.charP
-  exact Ring.two_ne_zero (by rw [ringChar.eq F p]; exact hp2)
-
 theorem block_map_le_centralizer (c : Fin 3) (h : UnitaryFieldData p f F) (t : unitarySU p f F 3)
     (ht : ((t : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = dgn F c) :
     (coordBlock p f F c).map (statedProjMk (unitarySU p f F 3)) ≤
@@ -224,7 +220,7 @@ theorem block_map_normalized (h : UnitaryFieldData p f F) (hp2 : p ≠ 2) (c : F
   obtain ⟨g, rfl⟩ := statedProjMk_surjective (unitarySU p f F 3) x
   obtain ⟨b, hb, rfl⟩ := hj
   refine ⟨g * b * g⁻¹, mem_coordBlock.mpr ?_, by simp [map_mul, map_inv]⟩
-  exact conj_fix_single c g b (fun i hi => entries_of_commute_dgn (two_ne_zero_of_data h hp2)
+  exact conj_fix_single c g b (fun i hi => entries_of_commute_dgn (Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2)
     (commute_of_mem_centralizer c t g ht hx) hi) (mem_coordBlock.mp hb)
 
 theorem isQuasisimple_block_map (h : UnitaryFieldData p f F) (c : Fin 3) (hq : 4 ≤ p ^ f) :
@@ -263,7 +259,7 @@ theorem closure_cube_eq_top {F₀ : Type} [Field F₀] [Finite F₀] (hF₀ : Na
   rw [Matrix.TransvectionStruct.toSpecialLinearGroup_mk]
   have h3 : (3 : F₀) = 0 := by
     have := Fintype.ofFinite F₀
-    have := FiniteField.cast_card_eq_zero F₀
+    have := Nat.cast_card_eq_zero F₀
     rwa [← Nat.card_eq_fintype_card, hF₀, Nat.cast_ofNat] at this
   have hc : c + (c + c) = 0 := by linear_combination c * h3
   rw [pow_three, ← Matrix.SpecialLinearGroup.transvection_add,

@@ -120,7 +120,7 @@ theorem Sec4Setting.false_of_isTypeL_of_realize (hS : Sec4Setting G Ω)
   have hne : Nonempty (D'.Ψc k) := Fintype.card_pos_iff.mp (by omega)
   obtain ⟨δ₀, hδ₀, -⟩ := honto (Classical.arbitrary _)
   have hV : IsPGroup 2 (Subgroup.zpowers s) :=
-    isPGroup_zpowers_of_orderOf_eq_two hs.orderOf_eq_two
+    isPGroup_zpowers_of_orderOf_two hs.orderOf_eq_two
   have hVαβ : Subgroup.zpowers s ≤ stabilizer G α ⊓ stabilizer G β :=
     Subgroup.zpowers_le.mpr (Subgroup.mem_inf.mpr
       ⟨mem_stabilizer_iff.mpr hsα, mem_stabilizer_iff.mpr hsβ⟩)

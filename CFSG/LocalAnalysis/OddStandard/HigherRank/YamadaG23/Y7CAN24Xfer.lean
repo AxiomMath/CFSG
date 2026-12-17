@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7CAN24Def
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,7 +23,7 @@ theorem nar24_of_mat (h : Nar24Mat) : Nar24 := by
   intro M _ _ hE H D τ hs hnc h64 hDH hD hfpf hτ hcomm hnorm hcen
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hEl, hcard⟩ := hE
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (W := M) (p := 2) (n := 6)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (W := M) (p := 2) (n := 6)
     (fun a b => congrArg Subtype.val
       (hEl.1.is_comm.comm (⟨a, Subgroup.mem_top a⟩ : (⊤ : Subgroup M))
         (⟨b, Subgroup.mem_top b⟩ : (⊤ : Subgroup M))))

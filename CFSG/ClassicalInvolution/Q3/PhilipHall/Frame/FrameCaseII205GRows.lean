@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII205GRow
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII205AzBlock
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII205MNorm
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf49G3Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 

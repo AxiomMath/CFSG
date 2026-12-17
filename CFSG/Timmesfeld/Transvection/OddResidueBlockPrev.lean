@@ -18,23 +18,6 @@ variable {H : Type} [Group H] {Δ : Set (Subgroup H)} {r : ℕ} {P Q : Fin r →
   {k : Fin r} {F : Type} [Field F] [Finite F] [CharP F 2] {n : ℕ}
 
 
-private theorem toHom_conj_levelWeyl {m : ℕ} (hFn : Nat.card F = (2 ^ n) ^ 2)
-    (he : Even m) (hm : 4 ≤ m)
-    (R : SURelations (m / 2) (unitaryInvolution F 2 n) H)
-    {ζ : traceZero (unitaryInvolution F 2 n)} (hζ : (ζ : F) ≠ 0)
-    {j : Fin (m / 2)} (hj : j.val + 1 < m / 2)
-    (a : Fin (m / 2) ⊕ Fin (m / 2)) {c : F}
-    (hc : unitaryInvolution F 2 n c = c) :
-    R.toHom hFn he hm
-        (levelWeyl (unitaryInvolution_involutive hFn) ζ j) * R.ξL a c *
-        (R.toHom hFn he hm
-          (levelWeyl (unitaryInvolution_involutive hFn) ζ j))⁻¹ =
-      R.ξL (Sum.map (Equiv.swap j ⟨j.val + 1, hj⟩)
-        (Equiv.swap j ⟨j.val + 1, hj⟩) a) c := by
-  rw [← R.toHom_suLong hFn he hm a hc, ← map_inv, ← map_mul, ← map_mul]
-  rw [levelWeyl_conj_suLong (unitaryInvolution_involutive hFn) hζ hj a c,
-    R.toHom_suLong hFn he hm _ hc]
-
 private theorem su3_residue_prev_basic {m : ℕ} (he : Even m) (hm : 4 ≤ m)
     {P Q : Fin (m / 2) → Subgroup H} (hΔ : IsRootClass Δ) (hF : IsMaxFrame Δ P Q)
     (hns : ¬ IsSmallFrame Δ P Q ⟨m / 2 - 1, by omega⟩)
@@ -130,7 +113,7 @@ private theorem su3_residue_prev_points {m : ℕ} (he : Even m) (hm : 4 ≤ m)
   have hpt_inl : ∀ c, σ c = c →
       θ' (suLong σ (Sum.inl 0) c) = R.ξL (Sum.inl m') c := by
     intro c hc
-    have hconj := toHom_conj_levelWeyl (F := F) (n := n) hFn he hm R hζ hm'
+    have hconj := SURelations.HasFrameImages.conj_ξL_levelWeyl (F := F) (n := n) hFn he hm R hζ hm'
       (Sum.inl last) hc
     calc θ' (suLong σ (Sum.inl 0) c) = w * θ (suLong σ (Sum.inl 0) c) * w⁻¹ := by
           simp [θ', MulAut.conj_apply]
@@ -140,7 +123,7 @@ private theorem su3_residue_prev_points {m : ℕ} (he : Even m) (hm : 4 ≤ m)
   have hpt_inr : ∀ c, σ c = c →
       θ' (suLong σ (Sum.inr 0) c) = R.ξL (Sum.inr m') c := by
     intro c hc
-    have hconj := toHom_conj_levelWeyl (F := F) (n := n) hFn he hm R hζ hm'
+    have hconj := SURelations.HasFrameImages.conj_ξL_levelWeyl (F := F) (n := n) hFn he hm R hζ hm'
       (Sum.inr last) hc
     calc θ' (suLong σ (Sum.inr 0) c) = w * θ (suLong σ (Sum.inr 0) c) * w⁻¹ := by
           simp [θ', MulAut.conj_apply]
@@ -222,7 +205,7 @@ private theorem exists_mem_map_heis_conjSub_Q (_h : TransvectionHyp H Δ)
         conjSub_mul, conjSub_su3Top_W hσ hζ]
     calc conjSub (Q k) (θ u) =
         (conjSub (su3Bot (unitaryInvolution F 2 n)) u).map θ := by
-          rw [← hθb, ModelRank.conjSub_map θ
+          rw [← hθb, CaseH.conjSub_map θ
             (su3Bot (unitaryInvolution F 2 n)) u]
       _ = (conjSub (su3Top (unitaryInvolution F 2 n))
             (u * UC22.uc22pwsu3W hσ ζ * hh * v)).map θ := by rw [hconj]
@@ -267,7 +250,7 @@ theorem IsMaxFrame.existsUnique_conjSub_heis (h : TransvectionHyp H Δ) (hML : M
   have hQ : Q k ∈ frameResidue Δ P Q k := hF.toIsFrame.memQ_frameResidue k
   have hnormP : ∀ b ∈ B, conjSub (P k) b = P k := by
     rintro b ⟨x, hx, rfl⟩
-    rw [← hθt, ModelRank.conjSub_map θ (su3Top (unitaryInvolution F 2 n)) x,
+    rw [← hθt, CaseH.conjSub_map θ (su3Top (unitaryInvolution F 2 n)) x,
       conjSub_su3Top_of_mem_X hσ hx, hθt]
   have hneq : ∀ b ∈ B, conjSub (Q k) b ≠ P k := by
     intro b hbB hbP
@@ -276,7 +259,7 @@ theorem IsMaxFrame.existsUnique_conjSub_heis (h : TransvectionHyp H Δ) (hML : M
       hnormP b⁻¹ (Subgroup.inv_mem _ hbB)
     have hQeqP : Q k = P k := by
       calc Q k = conjSub (conjSub (Q k) b) b⁻¹ :=
-            (Aux.conjSub_conjSub_inv (Q k) b).symm
+            (RankThree.PartOne.SEITZ3.conjSub_conjSub_inv' (Q k) b).symm
         _ = conjSub (P k) b⁻¹ := by rw [hbP]
         _ = P k := hPBinv
     exact (hF.opposite k).1 hQeqP.symm

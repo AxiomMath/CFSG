@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.L32NSet14Act
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 
@@ -14,24 +17,6 @@ variable {G : Type} [Group G]
 theorem sl2_eq_one_of_conj : ∀ s r : Matrix.SpecialLinearGroup (Fin 2) (ZMod 2), r ^ 3 = 1 →
     r ≠ 1 → s ^ 2 = 1 → (s * (r * s * r⁻¹)) ^ 2 = 1 → s = 1 := by
   decide
-
-theorem sl2_sq_of_two {s : Matrix.SpecialLinearGroup (Fin 2) (ZMod 2)} {k : ℕ}
-    (h : s ^ 2 ^ k = 1) : s ^ 2 = 1 := by
-  have h6 := orderOf_dvd_of_pow_eq_one (sl2_pow_six s)
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h)
-  have hi1 : i ≤ 1 := by
-    by_contra hlt
-    push Not at hlt
-    exact absurd ((Nat.pow_dvd_pow 2 hlt).trans (hi ▸ h6)) (by decide)
-  refine orderOf_dvd_iff_pow_eq_one.mp ?_
-  rw [hi]
-  simpa using Nat.pow_dvd_pow 2 hi1
-
-theorem mem_smul_sylow {X : Type*} [Group X] {p : ℕ} {P : Sylow p X} {g x : X} :
-    x ∈ g • P ↔ g⁻¹ * x * g ∈ P := by
-  show x ∈ ((g • P : Sylow p X) : Subgroup X) ↔ g⁻¹ * x * g ∈ (P : Subgroup X)
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv,
-    MulAut.smul_def, MulAut.conj_apply, inv_inv]
 
 namespace Setting
 
@@ -68,7 +53,7 @@ theorem pCoreOf_L1T_le : pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T) ≤ trivSub V (f
   intro q hq
   have hq' : x * q * x⁻¹ ∈ pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T) :=
     (mem_normalizer_iff.mp (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _
-      (mem_sup_left hxL)) q).mp hq
+      (Subgroup.mem_sup_left hxL)) q).mp hq
   have hqq := h2el _ (mul_mem hq hq')
   have e : (⟨q * (x * q * x⁻¹), hHX (CFSG.LieType.BorelTits.pCoreOf_le 2 _
       (mul_mem hq hq'))⟩ : ↥(nX T V)) = ⟨q, hHX (CFSG.LieType.BorelTits.pCoreOf_le 2 _ hq)⟩ *
@@ -184,7 +169,7 @@ theorem exists_T_not_triv : ∃ t ∈ T, t ∉ trivSub V (fsuV1 T V) := by
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hm', one_zpow]
   obtain ⟨Q, hQ⟩ := hyp.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq ↥(nX T V) Q (hTp.toSylow hTidx)
-  have hmem : g * ⟨y, hyX⟩ * g⁻¹ ∈ g • Q := mem_smul_sylow.mpr (by
+  have hmem : g * ⟨y, hyX⟩ * g⁻¹ ∈ g • Q := mem_smul_sylow_iff_inv_mul_mul_mem.mpr (by
     rw [show g⁻¹ * (g * ⟨y, hyX⟩ * g⁻¹) * g = ⟨y, hyX⟩ by group]
     exact hQ (mem_zpowers _))
   rw [hg] at hmem

@@ -64,6 +64,7 @@ public import CFSG.LocalAnalysis.StandardType.GGResIIShape.E6b1c3
 public import CFSG.LocalAnalysis.StandardType.GGResIIShape.E6b1c5
 public import CFSG.LocalAnalysis.StandardType.GGResIIShape.E6b5c1
 public import CFSG.LocalAnalysis.StandardType.GGResIIShape.E6b5c4
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -78,7 +79,8 @@ theorem ggResII_diag_A2 : ∀ i, (CartanMatrix.A 2) i i = 2 := by decide +kernel
 theorem ggResII_htA_A2 : 2 ≤ 2 → ggInv (CartanMatrix.A 2) ∈ ggResII_tg_A2 :=
   fun _ => by decide +kernel
 
-theorem ggResII_htD_A2 : 5 ≤ 2 → Odd 2 → ggInv (CartanMatrix.D 2) ∈ ggResII_tg_A2 :=
+theorem ggResII_htD_A2 : 5 ≤ 2 → Odd 2 → ggInv ((CartanMatrix.D 2).submatrix Fin.rev Fin.rev) ∈
+    ggResII_tg_A2 :=
   fun h5 => absurd h5 (by norm_num)
 
 theorem ggResII_htE_A2 : ∀ hn : 6 = 2, ggInv ((CartanMatrix.E 6).submatrix (Fin.cast hn.symm)
@@ -125,12 +127,11 @@ theorem ggResII_case_A2 {p : ℕ} [Fact p.Prime] {Λ : Type} [Fintype Λ] [Decid
 
 @[expose] def ggResII_tg_A3 : List (ℕ × ℕ × ℕ × ℕ) := [(4, 0, 0, 0)]
 
-theorem ggResII_diag_A3 : ∀ i, (CartanMatrix.A 3) i i = 2 := by decide +kernel
-
 theorem ggResII_htA_A3 : 2 ≤ 3 → ggInv (CartanMatrix.A 3) ∈ ggResII_tg_A3 :=
   fun _ => by decide +kernel
 
-theorem ggResII_htD_A3 : 5 ≤ 3 → Odd 3 → ggInv (CartanMatrix.D 3) ∈ ggResII_tg_A3 :=
+theorem ggResII_htD_A3 : 5 ≤ 3 → Odd 3 → ggInv ((CartanMatrix.D 3).submatrix Fin.rev Fin.rev) ∈
+    ggResII_tg_A3 :=
   fun h5 => absurd h5 (by norm_num)
 
 theorem ggResII_htE_A3 : ∀ hn : 6 = 3, ggInv ((CartanMatrix.E 6).submatrix (Fin.cast hn.symm)
@@ -186,7 +187,8 @@ theorem ggResII_diag_A4 : ∀ i, (CartanMatrix.A 4) i i = 2 := by decide +kernel
 theorem ggResII_htA_A4 : 2 ≤ 4 → ggInv (CartanMatrix.A 4) ∈ ggResII_tg_A4 :=
   fun _ => by decide +kernel
 
-theorem ggResII_htD_A4 : 5 ≤ 4 → Odd 4 → ggInv (CartanMatrix.D 4) ∈ ggResII_tg_A4 :=
+theorem ggResII_htD_A4 : 5 ≤ 4 → Odd 4 → ggInv ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev) ∈
+    ggResII_tg_A4 :=
   fun h5 => absurd h5 (by norm_num)
 
 theorem ggResII_htE_A4 : ∀ hn : 6 = 4, ggInv ((CartanMatrix.E 6).submatrix (Fin.cast hn.symm)
@@ -244,7 +246,8 @@ theorem ggResII_diag_A5 : ∀ i, (CartanMatrix.A 5) i i = 2 := by decide +kernel
 theorem ggResII_htA_A5 : 2 ≤ 5 → ggInv (CartanMatrix.A 5) ∈ ggResII_tg_A5 :=
   fun _ => by decide +kernel
 
-theorem ggResII_htD_A5 : 5 ≤ 5 → Odd 5 → ggInv (CartanMatrix.D 5) ∈ ggResII_tg_A5 :=
+theorem ggResII_htD_A5 : 5 ≤ 5 → Odd 5 → ggInv ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) ∈
+    ggResII_tg_A5 :=
   fun _ _ => by decide +kernel
 
 theorem ggResII_htE_A5 : ∀ hn : 6 = 5, ggInv ((CartanMatrix.E 6).submatrix (Fin.cast hn.symm)
@@ -308,7 +311,8 @@ theorem ggResII_diag_A6 : ∀ i, (CartanMatrix.A 6) i i = 2 := by decide +kernel
 theorem ggResII_htA_A6 : 2 ≤ 6 → ggInv (CartanMatrix.A 6) ∈ ggResII_tg_A6 :=
   fun _ => by decide +kernel
 
-theorem ggResII_htD_A6 : 5 ≤ 6 → Odd 6 → ggInv (CartanMatrix.D 6) ∈ ggResII_tg_A6 :=
+theorem ggResII_htD_A6 : 5 ≤ 6 → Odd 6 → ggInv ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev) ∈
+    ggResII_tg_A6 :=
   fun _ hodd => absurd hodd (by decide)
 
 theorem ggResII_htE_A6 : ∀ hn : 6 = 6, ggInv ((CartanMatrix.E 6).submatrix (Fin.cast hn.symm)
@@ -372,7 +376,8 @@ theorem ggResII_diag_A7 : ∀ i, (CartanMatrix.A 7) i i = 2 := by decide +kernel
 theorem ggResII_htA_A7 : 2 ≤ 7 → ggInv (CartanMatrix.A 7) ∈ ggResII_tg_A7 :=
   fun _ => by decide +kernel
 
-theorem ggResII_htD_A7 : 5 ≤ 7 → Odd 7 → ggInv (CartanMatrix.D 7) ∈ ggResII_tg_A7 :=
+theorem ggResII_htD_A7 : 5 ≤ 7 → Odd 7 → ggInv ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) ∈
+    ggResII_tg_A7 :=
   fun _ _ => by decide +kernel
 
 theorem ggResII_htE_A7 : ∀ hn : 6 = 7, ggInv ((CartanMatrix.E 6).submatrix (Fin.cast hn.symm)
@@ -435,12 +440,11 @@ theorem ggResII_case_A7 {p : ℕ} [Fact p.Prime] {Λ : Type} [Fintype Λ] [Decid
 
 @[expose] def ggResII_tg_A8 : List (ℕ × ℕ × ℕ × ℕ) := [(14, 0, 0, 0)]
 
-theorem ggResII_diag_A8 : ∀ i, (CartanMatrix.A 8) i i = 2 := by decide +kernel
-
 theorem ggResII_htA_A8 : 2 ≤ 8 → ggInv (CartanMatrix.A 8) ∈ ggResII_tg_A8 :=
   fun _ => by decide +kernel
 
-theorem ggResII_htD_A8 : 5 ≤ 8 → Odd 8 → ggInv (CartanMatrix.D 8) ∈ ggResII_tg_A8 :=
+theorem ggResII_htD_A8 : 5 ≤ 8 → Odd 8 → ggInv ((CartanMatrix.D 8).submatrix Fin.rev Fin.rev) ∈
+    ggResII_tg_A8 :=
   fun _ hodd => absurd hodd (by decide)
 
 theorem ggResII_htE_A8 : ∀ hn : 6 = 8, ggInv ((CartanMatrix.E 6).submatrix (Fin.cast hn.symm)
@@ -501,12 +505,14 @@ theorem ggResII_case_A8 {p : ℕ} [Fact p.Prime] {Λ : Type} [Fintype Λ] [Decid
 
 @[expose] def ggResII_tg_D5 : List (ℕ × ℕ × ℕ × ℕ) := [(8, 0, 0, 0), (8, 1, 0, 2)]
 
-theorem ggResII_diag_D5 : ∀ i, (CartanMatrix.D 5) i i = 2 := by decide +kernel
+theorem ggResII_diag_D5 : ∀ i, ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) i i = 2 := by
+    decide +kernel
 
 theorem ggResII_htA_D5 : 2 ≤ 5 → ggInv (CartanMatrix.A 5) ∈ ggResII_tg_D5 :=
   fun _ => by decide +kernel
 
-theorem ggResII_htD_D5 : 5 ≤ 5 → Odd 5 → ggInv (CartanMatrix.D 5) ∈ ggResII_tg_D5 :=
+theorem ggResII_htD_D5 : 5 ≤ 5 → Odd 5 → ggInv ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) ∈
+    ggResII_tg_D5 :=
   fun _ _ => by decide +kernel
 
 theorem ggResII_htE_D5 : ∀ hn : 6 = 5, ggInv ((CartanMatrix.E 6).submatrix (Fin.cast hn.symm)
@@ -514,12 +520,12 @@ theorem ggResII_htE_D5 : ∀ hn : 6 = 5, ggInv ((CartanMatrix.E 6).submatrix (Fi
   fun hn => absurd hn (by norm_num)
 
 theorem ggResII_cert_D5_0 : ∀ r : Fin 5 → Bool,
-    ggInv (ggKmat (CartanMatrix.D 5) 0 r) ∈ ggResII_tg_D5 →
+    ggInv (ggKmat ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) 0 r) ∈ ggResII_tg_D5 →
     ∃ ic ∈ ([1, 3, 4] : List (Fin 5)), ic ≠ 0 ∧ ∀ j, j ≠ 0 → r j = decide (j = ic) := by
   decide +kernel
 
 theorem ggResII_shapes_D5_0 : ∀ ic ∈ ([1, 3, 4] : List (Fin 5)),
-    GGResIIShapeOK (CartanMatrix.D 5) 0 ic := by
+    GGResIIShapeOK ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) 0 ic := by
   intro ic hic
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hic
   rcases hic with rfl | rfl | rfl
@@ -528,12 +534,12 @@ theorem ggResII_shapes_D5_0 : ∀ ic ∈ ([1, 3, 4] : List (Fin 5)),
   · exact GGResIIShape.D5b0c4.ok
 
 theorem ggResII_cert_D5_3 : ∀ r : Fin 5 → Bool,
-    ggInv (ggKmat (CartanMatrix.D 5) 3 r) ∈ ggResII_tg_D5 →
+    ggInv (ggKmat ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) 3 r) ∈ ggResII_tg_D5 →
     ∃ ic ∈ ([0, 1, 2, 4] : List (Fin 5)), ic ≠ 3 ∧ ∀ j, j ≠ 3 → r j = decide (j = ic) := by
   decide +kernel
 
 theorem ggResII_shapes_D5_3 : ∀ ic ∈ ([0, 1, 2, 4] : List (Fin 5)),
-    GGResIIShapeOK (CartanMatrix.D 5) 3 ic := by
+    GGResIIShapeOK ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) 3 ic := by
   intro ic hic
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hic
   rcases hic with rfl | rfl | rfl | rfl
@@ -543,12 +549,12 @@ theorem ggResII_shapes_D5_3 : ∀ ic ∈ ([0, 1, 2, 4] : List (Fin 5)),
   · exact GGResIIShape.D5b3c4.ok
 
 theorem ggResII_cert_D5_4 : ∀ r : Fin 5 → Bool,
-    ggInv (ggKmat (CartanMatrix.D 5) 4 r) ∈ ggResII_tg_D5 →
+    ggInv (ggKmat ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) 4 r) ∈ ggResII_tg_D5 →
     ∃ ic ∈ ([0, 1, 2, 3] : List (Fin 5)), ic ≠ 4 ∧ ∀ j, j ≠ 4 → r j = decide (j = ic) := by
   decide +kernel
 
 theorem ggResII_shapes_D5_4 : ∀ ic ∈ ([0, 1, 2, 3] : List (Fin 5)),
-    GGResIIShapeOK (CartanMatrix.D 5) 4 ic := by
+    GGResIIShapeOK ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) 4 ic := by
   intro ic hic
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hic
   rcases hic with rfl | rfl | rfl | rfl
@@ -563,28 +569,37 @@ theorem ggResII_case_D5 {p : ℕ} [Fact p.Prime] {Λ : Type} [Fintype Λ] [Decid
     [Module (ZMod p) V] [Module.Finite (ZMod p) V] {g : Option Λ → (V ≃ₗ[ZMod p] V)}
     {h : Option Λ → V} {α : Option Λ → Module.Dual (ZMod p) V} {x y : V}
     (H : GGResIIHyp p b ML CL CK g h α x y) (e : Fin 5 ≃ Λ)
-    (hCe : ∀ i j, CL (e i) (e j) = (CartanMatrix.D 5) i j) : GGResIIFConcl p b g h α := by
+    (hCe : ∀ i j, CL (e i) (e j) = ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) i j) :
+        GGResIIFConcl p b g h α := by
   obtain ⟨ib, hib⟩ : ∃ ib, e ib = b := ⟨e.symm b, e.apply_symm_apply b⟩
   fin_cases ib
-  · exact ggResII_dispatch_leaf H e hCe (CartanMatrix.isSimplyLaced_D 5) ggResII_diag_D5 hib _ _
+  · exact ggResII_dispatch_leaf H e hCe
+      ((fun ⦃_ _⦄ h => CartanMatrix.isSimplyLaced_D 5 (Fin.rev_injective.ne h)))
+          ggResII_diag_D5 hib _ _
       ggResII_htA_D5 ggResII_htD_D5 ggResII_htE_D5 ggResII_cert_D5_0 ggResII_shapes_D5_0
   · exact ggResII_dispatch_cut H e hCe hib ({0} : Finset (Fin 5)) 0 2 (by decide) (by decide)
       (by decide) (by decide) (by decide +kernel)
   · exact ggResII_dispatch_cut H e hCe hib ({0, 1} : Finset (Fin 5)) 1 3 (by decide) (by decide)
       (by decide) (by decide) (by decide +kernel)
-  · exact ggResII_dispatch_leaf H e hCe (CartanMatrix.isSimplyLaced_D 5) ggResII_diag_D5 hib _ _
+  · exact ggResII_dispatch_leaf H e hCe
+      ((fun ⦃_ _⦄ h => CartanMatrix.isSimplyLaced_D 5 (Fin.rev_injective.ne h)))
+          ggResII_diag_D5 hib _ _
       ggResII_htA_D5 ggResII_htD_D5 ggResII_htE_D5 ggResII_cert_D5_3 ggResII_shapes_D5_3
-  · exact ggResII_dispatch_leaf H e hCe (CartanMatrix.isSimplyLaced_D 5) ggResII_diag_D5 hib _ _
+  · exact ggResII_dispatch_leaf H e hCe
+      ((fun ⦃_ _⦄ h => CartanMatrix.isSimplyLaced_D 5 (Fin.rev_injective.ne h)))
+          ggResII_diag_D5 hib _ _
       ggResII_htA_D5 ggResII_htD_D5 ggResII_htE_D5 ggResII_cert_D5_4 ggResII_shapes_D5_4
 
 @[expose] def ggResII_tg_D7 : List (ℕ × ℕ × ℕ × ℕ) := [(12, 0, 0, 0), (12, 1, 0, 2)]
 
-theorem ggResII_diag_D7 : ∀ i, (CartanMatrix.D 7) i i = 2 := by decide +kernel
+theorem ggResII_diag_D7 : ∀ i, ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) i i = 2 := by
+    decide +kernel
 
 theorem ggResII_htA_D7 : 2 ≤ 7 → ggInv (CartanMatrix.A 7) ∈ ggResII_tg_D7 :=
   fun _ => by decide +kernel
 
-theorem ggResII_htD_D7 : 5 ≤ 7 → Odd 7 → ggInv (CartanMatrix.D 7) ∈ ggResII_tg_D7 :=
+theorem ggResII_htD_D7 : 5 ≤ 7 → Odd 7 → ggInv ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) ∈
+    ggResII_tg_D7 :=
   fun _ _ => by decide +kernel
 
 theorem ggResII_htE_D7 : ∀ hn : 6 = 7, ggInv ((CartanMatrix.E 6).submatrix (Fin.cast hn.symm)
@@ -592,24 +607,24 @@ theorem ggResII_htE_D7 : ∀ hn : 6 = 7, ggInv ((CartanMatrix.E 6).submatrix (Fi
   fun hn => absurd hn (by norm_num)
 
 theorem ggResII_cert_D7_0 : ∀ r : Fin 7 → Bool,
-    ggInv (ggKmat (CartanMatrix.D 7) 0 r) ∈ ggResII_tg_D7 →
+    ggInv (ggKmat ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) 0 r) ∈ ggResII_tg_D7 →
     ∃ ic ∈ ([1] : List (Fin 7)), ic ≠ 0 ∧ ∀ j, j ≠ 0 → r j = decide (j = ic) := by
   decide +kernel
 
 theorem ggResII_shapes_D7_0 : ∀ ic ∈ ([1] : List (Fin 7)),
-    GGResIIShapeOK (CartanMatrix.D 7) 0 ic := by
+    GGResIIShapeOK ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) 0 ic := by
   intro ic hic
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hic
   rcases hic with rfl
   · exact GGResIIShape.D7b0c1.ok
 
 theorem ggResII_cert_D7_5 : ∀ r : Fin 7 → Bool,
-    ggInv (ggKmat (CartanMatrix.D 7) 5 r) ∈ ggResII_tg_D7 →
+    ggInv (ggKmat ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) 5 r) ∈ ggResII_tg_D7 →
     ∃ ic ∈ ([0, 1, 4, 6] : List (Fin 7)), ic ≠ 5 ∧ ∀ j, j ≠ 5 → r j = decide (j = ic) := by
   decide +kernel
 
 theorem ggResII_shapes_D7_5 : ∀ ic ∈ ([0, 1, 4, 6] : List (Fin 7)),
-    GGResIIShapeOK (CartanMatrix.D 7) 5 ic := by
+    GGResIIShapeOK ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) 5 ic := by
   intro ic hic
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hic
   rcases hic with rfl | rfl | rfl | rfl
@@ -619,12 +634,12 @@ theorem ggResII_shapes_D7_5 : ∀ ic ∈ ([0, 1, 4, 6] : List (Fin 7)),
   · exact GGResIIShape.D7b5c6.ok
 
 theorem ggResII_cert_D7_6 : ∀ r : Fin 7 → Bool,
-    ggInv (ggKmat (CartanMatrix.D 7) 6 r) ∈ ggResII_tg_D7 →
+    ggInv (ggKmat ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) 6 r) ∈ ggResII_tg_D7 →
     ∃ ic ∈ ([0, 1, 4, 5] : List (Fin 7)), ic ≠ 6 ∧ ∀ j, j ≠ 6 → r j = decide (j = ic) := by
   decide +kernel
 
 theorem ggResII_shapes_D7_6 : ∀ ic ∈ ([0, 1, 4, 5] : List (Fin 7)),
-    GGResIIShapeOK (CartanMatrix.D 7) 6 ic := by
+    GGResIIShapeOK ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) 6 ic := by
   intro ic hic
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hic
   rcases hic with rfl | rfl | rfl | rfl
@@ -639,10 +654,13 @@ theorem ggResII_case_D7 {p : ℕ} [Fact p.Prime] {Λ : Type} [Fintype Λ] [Decid
     [Module (ZMod p) V] [Module.Finite (ZMod p) V] {g : Option Λ → (V ≃ₗ[ZMod p] V)}
     {h : Option Λ → V} {α : Option Λ → Module.Dual (ZMod p) V} {x y : V}
     (H : GGResIIHyp p b ML CL CK g h α x y) (e : Fin 7 ≃ Λ)
-    (hCe : ∀ i j, CL (e i) (e j) = (CartanMatrix.D 7) i j) : GGResIIFConcl p b g h α := by
+    (hCe : ∀ i j, CL (e i) (e j) = ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) i j) :
+        GGResIIFConcl p b g h α := by
   obtain ⟨ib, hib⟩ : ∃ ib, e ib = b := ⟨e.symm b, e.apply_symm_apply b⟩
   fin_cases ib
-  · exact ggResII_dispatch_leaf H e hCe (CartanMatrix.isSimplyLaced_D 7) ggResII_diag_D7 hib _ _
+  · exact ggResII_dispatch_leaf H e hCe
+      ((fun ⦃_ _⦄ h => CartanMatrix.isSimplyLaced_D 7 (Fin.rev_injective.ne h)))
+          ggResII_diag_D7 hib _ _
       ggResII_htA_D7 ggResII_htD_D7 ggResII_htE_D7 ggResII_cert_D7_0 ggResII_shapes_D7_0
   · exact ggResII_dispatch_cut H e hCe hib ({0} : Finset (Fin 7)) 0 2 (by decide) (by decide)
       (by decide) (by decide) (by decide +kernel)
@@ -652,19 +670,22 @@ theorem ggResII_case_D7 {p : ℕ} [Fact p.Prime] {Λ : Type} [Fintype Λ] [Decid
       (by decide) (by decide) (by decide +kernel)
   · exact ggResII_dispatch_cut H e hCe hib ({0, 1, 2, 3} : Finset (Fin 7)) 3 5 (by decide)
       (by decide) (by decide) (by decide) (by decide +kernel)
-  · exact ggResII_dispatch_leaf H e hCe (CartanMatrix.isSimplyLaced_D 7) ggResII_diag_D7 hib _ _
+  · exact ggResII_dispatch_leaf H e hCe
+      ((fun ⦃_ _⦄ h => CartanMatrix.isSimplyLaced_D 7 (Fin.rev_injective.ne h)))
+          ggResII_diag_D7 hib _ _
       ggResII_htA_D7 ggResII_htD_D7 ggResII_htE_D7 ggResII_cert_D7_5 ggResII_shapes_D7_5
-  · exact ggResII_dispatch_leaf H e hCe (CartanMatrix.isSimplyLaced_D 7) ggResII_diag_D7 hib _ _
+  · exact ggResII_dispatch_leaf H e hCe
+      ((fun ⦃_ _⦄ h => CartanMatrix.isSimplyLaced_D 7 (Fin.rev_injective.ne h)))
+          ggResII_diag_D7 hib _ _
       ggResII_htA_D7 ggResII_htD_D7 ggResII_htE_D7 ggResII_cert_D7_6 ggResII_shapes_D7_6
 
 @[expose] def ggResII_tg_E6 : List (ℕ × ℕ × ℕ × ℕ) := [(10, 0, 0, 0), (10, 1, 0, 1)]
 
-theorem ggResII_diag_E6 : ∀ i, (CartanMatrix.E 6) i i = 2 := by decide +kernel
-
 theorem ggResII_htA_E6 : 2 ≤ 6 → ggInv (CartanMatrix.A 6) ∈ ggResII_tg_E6 :=
   fun _ => by decide +kernel
 
-theorem ggResII_htD_E6 : 5 ≤ 6 → Odd 6 → ggInv (CartanMatrix.D 6) ∈ ggResII_tg_E6 :=
+theorem ggResII_htD_E6 : 5 ≤ 6 → Odd 6 → ggInv ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev) ∈
+    ggResII_tg_E6 :=
   fun _ hodd => absurd hodd (by decide)
 
 theorem ggResII_htE_E6 : ∀ hn : 6 = 6, ggInv ((CartanMatrix.E 6).submatrix (Fin.cast hn.symm)
@@ -720,9 +741,9 @@ theorem ggResII_case_E6 {p : ℕ} [Fact p.Prime] {Λ : Type} [Fintype Λ] [Decid
     (hCe : ∀ i j, CL (e i) (e j) = (CartanMatrix.E 6) i j) : GGResIIFConcl p b g h α := by
   obtain ⟨ib, hib⟩ : ∃ ib, e ib = b := ⟨e.symm b, e.apply_symm_apply b⟩
   fin_cases ib
-  · exact ggResII_dispatch_leaf H e hCe (CartanMatrix.isSimplyLaced_E 6) ggResII_diag_E6 hib _ _
+  · exact ggResII_dispatch_leaf H e hCe (CartanMatrix.isSimplyLaced_E 6) (CartanMatrix.E_diag 6) hib _ _
       ggResII_htA_E6 ggResII_htD_E6 ggResII_htE_E6 ggResII_cert_E6_0 ggResII_shapes_E6_0
-  · exact ggResII_dispatch_leaf H e hCe (CartanMatrix.isSimplyLaced_E 6) ggResII_diag_E6 hib _ _
+  · exact ggResII_dispatch_leaf H e hCe (CartanMatrix.isSimplyLaced_E 6) (CartanMatrix.E_diag 6) hib _ _
       ggResII_htA_E6 ggResII_htD_E6 ggResII_htE_E6 ggResII_cert_E6_1 ggResII_shapes_E6_1
   · exact ggResII_dispatch_cut H e hCe hib ({0} : Finset (Fin 6)) 0 1 (by decide) (by decide)
       (by decide) (by decide) (by decide +kernel)
@@ -730,7 +751,7 @@ theorem ggResII_case_E6 {p : ℕ} [Fact p.Prime] {Λ : Type} [Fintype Λ] [Decid
       (by decide) (by decide) (by decide +kernel)
   · exact ggResII_dispatch_cut H e hCe hib ({0, 1, 2, 3} : Finset (Fin 6)) 3 5 (by decide)
       (by decide) (by decide) (by decide) (by decide +kernel)
-  · exact ggResII_dispatch_leaf H e hCe (CartanMatrix.isSimplyLaced_E 6) ggResII_diag_E6 hib _ _
+  · exact ggResII_dispatch_leaf H e hCe (CartanMatrix.isSimplyLaced_E 6) (CartanMatrix.E_diag 6) hib _ _
       ggResII_htA_E6 ggResII_htD_E6 ggResII_htE_E6 ggResII_cert_E6_5 ggResII_shapes_E6_5
 
 theorem ggResIILinNonegInput_holds : GGResIILinNonegInput := by

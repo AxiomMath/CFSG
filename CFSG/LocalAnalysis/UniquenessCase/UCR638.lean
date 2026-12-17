@@ -10,7 +10,6 @@ public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.CGT.Timmesfeld75.Statements
 public import CFSG.CharacterTheory.Wreathed.QuaternionOvergroupsSupport
 public import CFSG.Dihedral.DihedralFusionPrefixes
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.Holt.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -33,6 +32,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.Remaining
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.theorem_3_6
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -91,7 +91,7 @@ theorem oResidual_eq_top_of_sylow_le_commutator_uc6 {X : Type} [Group X] [Finite
   have : L.Normal := CFSG.RankThree.Transfer.oResidual_normal p X
   have hQ : IsPGroup p (X ⧸ L) :=
     CFSG.RankThree.Transfer.isPGroup_quotient_of_oResidual_le L le_rfl
-  have hmap := CFSG.RankThree.Transfer.map_mk_eq_top_of_isPGroup P L hQ
+  have hmap := map_mk_eq_top_of_isPGroup P L hQ
   have hcomm : commutator (X ⧸ L) = ⊤ := by
     apply top_unique
     rw [← hmap]

@@ -96,7 +96,7 @@ theorem i2016FactSp_of_gaps (hS : SchurSp8) (hGap : FpfIrrGap) : I2016.I2016Fact
     obtain ⟨i, hi, ⟨eP⟩⟩ := hIt'
     have hU : catalogIs (PSimple 3 I) S9.isU4two :=
       ⟨i, CFSG.LocalAnalysis.GLTheoremA.I1431Y.isU4two_of_isPSp43 hi, ⟨eP⟩⟩
-    have hcard : Nat.card (PSimple 3 I) = 25920 := card_of_catalogIs_u4two hU
+    have hcard : Nat.card (PSimple 3 I) = 25920 := U48.card_of_isU4two hU
     let φI : ↥(I.map e.toMonoidHom) ≃* ↥I :=
       (Subgroup.equivMapOfInjective I e.toMonoidHom e.injective).symm
     let Ψ : ↥I →* PSimple 3 I :=

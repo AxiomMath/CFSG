@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB58SubHypW
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aOddQuot
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -106,11 +108,11 @@ theorem quotient_oddCore (h : Hyp52W H) :
       (le_inf inf_le_left (le_inf (inf_le_left.trans inf_le_left) inf_le_right))
   have hBxS : conjugate h.B h.x ≤ h.S := by
     intro y hy
-    rw [mem_conjugate_iff] at hy
+    rw [SolAltLit.mem_conjugate_iff_conj] at hy
     have h1 := mul_mem (mul_mem (inv_mem h.x_mem) (hBS hy)) h.x_mem
     rwa [show h.x⁻¹ * (h.x * y * h.x⁻¹) * h.x = y by group] at h1
   have hinf : h.B.map π ⊓ conjugate (h.B.map π) (π h.x) = ⊥ := by
-    rw [← map_conjugate, ← OddQuot.map_inf_of_le hS2 hBS hBxS, h.inf_conjugate_x, Subgroup.map_bot]
+    rw [← Quasithin.H13.NQRigid.map_conjugate_hom, ← OddQuot.map_inf_of_le hS2 hBS hBxS, h.inf_conjugate_x, Subgroup.map_bot]
   have hBne : h.B.map π ≠ ⊥ := by
     intro hbot
     apply h.B_ne_bot
@@ -130,7 +132,7 @@ theorem quotient_oddCore (h : Hyp52W H) :
       centralizer ({wbarMk (h.B.map π) ⟨π h.a, ha'⟩} : Set (Wbar (h.B.map π))) =
         (centralizer ({wbarMk h.B ⟨h.a, ha⟩} : Set (Wbar h.B))).map e.toMonoidHom := by
     intro ha ha'
-    rw [OddQuot.map_centralizer_singleton_equiv, he]
+    rw [map_centralizer_singleton_eq, he]
     rfl
   have hCN : centralizer ({π h.a} : Set (H ⧸ pPrimeCore 2 H)) ⊓
       normalizer ((h.J.map π : Subgroup _) : Set (H ⧸ pPrimeCore 2 H)) =
@@ -142,8 +144,8 @@ theorem quotient_oddCore (h : Hyp52W H) :
     obtain ⟨g, hg, rfl⟩ := mem_map.mp hz1
     obtain ⟨hgX, hgc⟩ := OddQuot.isPComponent_conjugate_subgroupOf hg h.J_le h.isPComponent_J
     have heq : conjugate h.J g = h.J := OddQuot.eq_of_map_eq π hO hgX h.J_le hgc
-      h.isPComponent_J (by rw [map_conjugate]; exact conjugate_eq_of_mem_normalizer hz2)
-    exact mem_map_of_mem π (mem_inf.mpr ⟨hg, mem_normalizer_of_conjugate_eq heq⟩)
+      h.isPComponent_J (by rw [Quasithin.H13.NQRigid.map_conjugate_hom]; exact conjugate_eq_of_mem_normalizer hz2)
+    exact mem_map_of_mem π (mem_inf.mpr ⟨hg, LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq heq⟩)
   have hker : normalizer ((h.B.map π : Subgroup _) : Set (H ⧸ pPrimeCore 2 H)) ⊓
       coreActionKernel (layerIn (normalizer ((h.B.map π : Subgroup _) :
         Set (H ⧸ pPrimeCore 2 H)))) =
@@ -177,7 +179,7 @@ theorem quotient_oddCore (h : Hyp52W H) :
     K := h.K.map π
     x := π h.x
     kProper := OddQuot.kProper_quotient h.kProper _
-    kGroup_normalizer := OddQuot.isKGroupCat_of_surjective h.kGroup_normalizer
+    kGroup_normalizer := SectionRank.IsKGroupCat.of_surjective h.kGroup_normalizer
       (OddQuot.normalizerMap h.B) (OddQuot.normalizerMap_surjective hB2)
     normalizer_ne_top := by
       intro htop
@@ -185,7 +187,7 @@ theorem quotient_oddCore (h : Hyp52W H) :
         htop ▸ mem_top _
       rw [conjugate_eq_of_mem_normalizer hx, inf_idem] at hinf
       exact hBne hinf
-    orderOf_a := orderOf_mk_eq_two OddQuot.odd_card_pPrimeCore h.orderOf_a
+    orderOf_a := orderOf_mk_eq_two Burgoyne.C.odd_card_pPrimeCore h.orderOf_a
     J_le := by
       rw [hCa]
       exact map_mono h.J_le
@@ -208,7 +210,7 @@ theorem quotient_oddCore (h : Hyp52W H) :
         h.isComponent_bar.1 h.isComponent_bar.2⟩
     isStandard_bar := by
       rw [himg]
-      exact OddQuot.isStandardSubgroup_map_equiv e h.isStandard_bar
+      exact IsStandardSubgroup.map_mulEquiv e h.isStandard_bar
     conjClosure_eq := by
       rw [hlayer, hfixB, ← OddQuot.map_conjClosure, h.conjClosure_eq]
     commutator_eq := by
@@ -268,7 +270,7 @@ theorem quotient_oddCore (h : Hyp52W H) :
       exact ⟨map_mono h.isPComponent_K.1, OddQuot.isPComponent_map π hO h.isPComponent_K.1
         h.isPComponent_K.2⟩
     layer_eq_K := by
-      rw [← map_conjugate, ← Subgroup.map_sup, h.layer_eq_K, hlayer]
+      rw [← Quasithin.H13.NQRigid.map_conjugate_hom, ← Subgroup.map_sup, h.layer_eq_K, hlayer]
     type_K := by
       rcases h.type_K with hR | ⟨hne, ⟨eKJ⟩⟩
       · exact Or.inl (OddQuot.gsRestricted_of_mulEquiv eK hR)
@@ -276,7 +278,7 @@ theorem quotient_oddCore (h : Hyp52W H) :
         obtain ⟨haX, hac⟩ := OddQuot.isPComponent_conjugate_subgroupOf h.a_mem_normalizer
           h.isPComponent_K.1 h.isPComponent_K.2
         exact OddQuot.eq_of_map_eq π hO haX h.isPComponent_K.1 hac h.isPComponent_K.2
-          (by rw [map_conjugate]; exact heq) }, rfl, rfl, rfl, rfl, rfl, rfl⟩
+          (by rw [Quasithin.H13.NQRigid.map_conjugate_hom]; exact heq) }, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 end Hyp52W
 

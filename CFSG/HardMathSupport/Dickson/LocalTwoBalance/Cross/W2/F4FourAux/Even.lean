@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.F4FourAux.Odd
 public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenCyclotomicFourActors
 public import CFSG.RankThree.Chevalley.SteinbergBUF4CyclotomicFourNonregular
+import CFSG.Shared.LieType.Chevalley.E7SupportedBruhatTorus
 
 public section
 
@@ -51,7 +52,7 @@ theorem f4FourActor_even {f : ℕ} (hf : 1 ≤ f)
     hCA g hg hgn Γ T₀ (T₀.map (MulAut.conj g).toMonoidHom) hΓ hT₀ rfl
   obtain ⟨-, -, -, hdich⟩ := hprime p hp hp3 hpd
   obtain ⟨hcases, -, -⟩ := hdich x hx hxp _ rfl
-  obtain ⟨u, ε, hε, hu, huw⟩ := hcases.resolve_left (Set.nonempty_iff_ne_empty.1 hne)
+  obtain ⟨u, ε, hε, hu, huw⟩ := hcases.resolve_left (Set.ne_empty_iff_nonempty.2 hne)
   set h := canonicalRep (coxeterSystem Tag.F4) Ω u with hh
   set Γ₁ := Γ.map (MulAut.conj h).toMonoidHom with hΓ₁
   set D := Γ₁ ⊓ centralizer {h * x * h⁻¹} with hD
@@ -270,10 +271,10 @@ theorem f4FourActor_even {f : ℕ} (hf : 1 ≤ f)
   have hJ : ({f4Index 1, f4Index 2} : Set (Fin Tag.F4.rank)) = {1, 2} := rfl
   obtain ⟨b, hb⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hdH
   have hb1 : b 1 = 1 := by
-    rw [hb, torusRootChar_rootDiagUnit b (isRoot_single Tag.F4 1), rootChar_pi_single] at h1'
+    rw [hb, ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit b (isRoot_single Tag.F4 1), rootChar_pi_single] at h1'
     exact Units.val_eq_one.1 h1'
   have hb2 : b 2 = 1 := by
-    rw [hb, torusRootChar_rootDiagUnit b (isRoot_single Tag.F4 2), rootChar_pi_single] at h2'
+    rw [hb, ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit b (isRoot_single Tag.F4 2), rootChar_pi_single] at h2'
     exact Units.val_eq_one.1 h2'
   obtain ⟨a', ha''⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hzH
   have hconj : rootDiagUnit Tag.F4 b = canonicalRep (coxeterSystem Tag.F4) Ω u *
@@ -285,7 +286,7 @@ theorem f4FourActor_even {f : ℕ} (hf : 1 ≤ f)
     rw [← hJ, ← hu]
     exact ⟨α, hα, rfl⟩
   change torusRootChar (h⁻¹ * d * h⁻¹⁻¹) α = 1
-  rw [ha'', torusRootChar_rootDiagUnit a' hα.1, ← hchar,
+  rw [ha'', ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit a' hα.1, ← hchar,
     rootChar_eq_one_of_mem_parabolicRoots hb1 hb2 huα, Units.val_one]
 
 end Actor

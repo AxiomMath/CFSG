@@ -34,7 +34,6 @@ public import CFSG.Blueprint.MatrixSeedIdentification
 public import CFSG.Certificates.Kernel.Fam.Act
 public import CFSG.Certificates.Kernel.LceSP.Cosets
 public import CFSG.Certificates.SchreierStabilizerGenerators
-public import CFSG.Sporadic.Fi24.CertificateBase
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.Sporadic.Th.OrbitSpec
 
@@ -192,3 +191,17 @@ theorem st_X2w : CFSG.KD.Fi24Ext.ST (OJ.getD 18 0 + MJ.getD 18 0 - 1) = X2w := r
 end CertificateChecks.KernelFi24Ext
 
 end
+
+namespace CertificateChecks.KernelFi24Ext
+open CFSG.KD.Fi24Ext
+
+public theorem cnH0 : Cn H0 := CertificateChecks.KernelFi24Ext.cn_MX (k := 45) (by norm_num)
+
+end CertificateChecks.KernelFi24Ext
+
+namespace CertificateChecks.KernelFi24Ext
+open CFSG.KD.Fi24Ext
+
+public theorem cnH1 : Cn H1 := CertificateChecks.KernelFi24Ext.cn_MX (k := 51) (by norm_num)
+
+end CertificateChecks.KernelFi24Ext

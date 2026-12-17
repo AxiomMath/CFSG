@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInnerDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeCenDefs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Data.Fintype.Card
 
 public noncomputable section
 
@@ -21,77 +23,6 @@ section Orbits
 
 variable {ι : Type*} [Fintype ι]
 
-private theorem e6InF_exists_reps (σ : ι → ι) (h3 : ∀ x, σ (σ (σ x)) = x)
-    (h1 : ∀ x, σ x ≠ x) :
-    ∃ R : Finset ι, 3 * R.card = Fintype.card ι ∧
-      (∀ x, ∃ r ∈ R, x = r ∨ x = σ r ∨ x = σ (σ r)) ∧
-      ∀ r ∈ R, ∀ r' ∈ R, r' ≠ σ r ∧ r' ≠ σ (σ r) := by
-  classical
-  obtain ⟨rep, hrep, hrepσ⟩ : ∃ rep : ι → ι, (∀ x, rep x = x ∨ rep x = σ x ∨ rep x = σ (σ x)) ∧
-      ∀ x, rep (σ x) = rep x := by
-    set e := Fintype.equivFin ι
-    refine ⟨fun x => e.symm (min (e x) (min (e (σ x)) (e (σ (σ x))))), fun x => ?_, fun x => ?_⟩
-    · dsimp only
-      rcases min_choice (e x) (min (e (σ x)) (e (σ (σ x)))) with h | h <;> rw [h]
-      · exact Or.inl (e.symm_apply_apply x)
-      · rcases min_choice (e (σ x)) (e (σ (σ x))) with h' | h' <;> rw [h']
-        · exact Or.inr (Or.inl (e.symm_apply_apply _))
-        · exact Or.inr (Or.inr (e.symm_apply_apply _))
-    · dsimp only
-      rw [h3, min_comm (e (σ (σ x))) (e x), min_left_comm]
-  have hrr : ∀ x, rep (rep x) = rep x := by
-    intro x
-    rcases hrep x with h | h | h <;> rw [h]
-    · exact h
-    · rw [hrepσ, h]
-    · rw [hrepσ, hrepσ, h]
-  have hσσ : ∀ x, σ (σ x) ≠ x := fun x h => h1 x (by
-    have h' := congrArg σ h
-    rwa [h3, eq_comm] at h')
-  have hfib : ∀ r, rep r = r → Finset.univ.filter (fun x => rep x = r) = {r, σ r, σ (σ r)} := by
-    intro r hr
-    ext x
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-      Finset.mem_singleton]
-    constructor
-    · intro hx
-      rcases hrep x with h | h | h
-      · exact Or.inl (h.symm.trans hx)
-      · refine Or.inr (Or.inr ?_)
-        rw [← hx, h, h3]
-      · refine Or.inr (Or.inl ?_)
-        rw [← hx, h, h3]
-    · rintro (rfl | rfl | rfl)
-      · exact hr
-      · rw [hrepσ, hr]
-      · rw [hrepσ, hrepσ, hr]
-  refine ⟨Finset.univ.filter (fun x => rep x = x), ?_, fun x => ?_, fun r hr r' hr' => ?_⟩
-  · have hcard : Fintype.card ι = ∑ r ∈ Finset.univ.filter (fun x => rep x = x),
-        (Finset.univ.filter (fun x => rep x = r)).card := by
-      rw [← Finset.card_univ]
-      exact Finset.card_eq_sum_card_fiberwise (fun x _ => by simp [hrr])
-    have h3c : ∀ r ∈ Finset.univ.filter (fun x => rep x = x),
-        (Finset.univ.filter (fun x => rep x = r)).card = 3 := by
-      intro r hr
-      rw [hfib r (Finset.mem_filter.1 hr).2, Finset.card_insert_of_notMem,
-        Finset.card_insert_of_notMem, Finset.card_singleton]
-      · simpa using (h1 (σ r)).symm
-      · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-        exact ⟨(h1 r).symm, (hσσ r).symm⟩
-    rw [hcard, Finset.sum_congr rfl h3c, Finset.sum_const, smul_eq_mul, mul_comm]
-  · refine ⟨rep x, by simp [hrr], ?_⟩
-    rcases hrep x with h | h | h
-    · exact Or.inl h.symm
-    · refine Or.inr (Or.inr ?_)
-      rw [h, h3]
-    · refine Or.inr (Or.inl ?_)
-      rw [h, h3]
-  · have hr0 : rep r = r := (Finset.mem_filter.1 hr).2
-    have hr0' : rep r' = r' := (Finset.mem_filter.1 hr').2
-    refine ⟨fun h => h1 r ?_, fun h => hσσ r ?_⟩
-    · rw [← h, ← hr0', h, hrepσ, hr0]
-    · rw [← h, ← hr0', h, hrepσ, hrepσ, hr0]
-
 end Orbits
 
 section Fixed
@@ -107,7 +38,7 @@ private theorem e6InF_finrank_fix (h3K : (3 : K) ≠ 0) (S : Module.End K (κ �
       S (S (Finsupp.single (Sum.inl j) 1)) = 0) :
     3 * Module.finrank K (LinearMap.ker (S - 1)) = Fintype.card ι := by
   classical
-  obtain ⟨R, hRc, hR1, hR2⟩ := e6InF_exists_reps σ hσ3 hσ1
+  obtain ⟨R, hRc, hR1, hR2⟩ := fd_exists_reps σ hσ3 hσ1
   set F := LinearMap.ker (S - 1) with hF
   have hmem : ∀ x, x ∈ F ↔ S x = x := fun x => by
     rw [hF, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
@@ -122,20 +53,20 @@ private theorem e6InF_finrank_fix (h3K : (3 : K) ≠ 0) (S : Module.End K (κ �
     intro x i
     induction x using Finsupp.induction_linear with
     | zero => simp
-    | add f g hf hg => rw [map_add, Finsupp.add_apply, Finsupp.add_apply, hf, hg, mul_add]
+    | add f g hf hg => rw [map_add, add_apply, add_apply, hf, hg, mul_add]
     | single b a =>
-      rw [hsingle b a, map_smul, Finsupp.smul_apply, Finsupp.smul_apply, smul_eq_mul,
+      rw [hsingle b a, map_smul, smul_apply, smul_apply, smul_eq_mul,
         smul_eq_mul]
       rcases b with j | i'
-      · rw [hSh, Finsupp.single_apply, ite_eq_right Sum.inl_ne_inr]
+      · rw [hSh, Finsupp.single_apply, ite_eq_right Sum.inr_ne_inl]
         ring
-      · rw [hSr, Finsupp.smul_apply, smul_eq_mul, Finsupp.single_apply, Finsupp.single_apply]
+      · rw [hSr, smul_apply, smul_eq_mul, Finsupp.single_apply, Finsupp.single_apply]
         by_cases hi : i' = i
         · subst hi
           simp only [ite_true]
           ring
-        · rw [ite_eq_right (fun h => hi (hσinj (Sum.inr_injective h))),
-            ite_eq_right (fun h => hi (Sum.inr_injective h))]
+        · rw [ite_eq_right (fun h => hi (hσinj (Sum.inr_injective h)).symm),
+            ite_eq_right (fun h => hi (Sum.inr_injective h).symm)]
           ring
   have hPinl : ∀ (x : κ ⊕ ι →₀ K) (k : κ), (x + S x + S (S x)) (Sum.inl k) = 0 := by
     intro x k
@@ -145,22 +76,22 @@ private theorem e6InF_finrank_fix (h3K : (3 : K) ≠ 0) (S : Module.End K (κ �
       have e : f + g + S (f + g) + S (S (f + g)) = (f + S f + S (S f)) + (g + S g + S (S g)) := by
         simp only [map_add]
         abel
-      rw [e, Finsupp.add_apply, hf, hg, add_zero]
+      rw [e, add_apply, hf, hg, add_zero]
     | single b a =>
       have e : Finsupp.single b a + S (Finsupp.single b a) + S (S (Finsupp.single b a)) =
           a • (Finsupp.single b 1 + S (Finsupp.single b 1) + S (S (Finsupp.single b 1))) := by
         rw [hsingle b a]
         simp only [map_smul, smul_add]
-      rw [e, Finsupp.smul_apply]
+      rw [e, smul_apply]
       rcases b with j | i
-      · rw [hPh, Finsupp.zero_apply, smul_zero]
+      · rw [hPh, zero_apply, smul_zero]
       · rw [hSr, map_smul, hSr]
         simp
   have hFinl : ∀ x ∈ F, ∀ k, x (Sum.inl k) = 0 := by
     intro x hx k
     have hSx := (hmem x).1 hx
     have h := hPinl x k
-    rw [hSx, hSx, Finsupp.add_apply, Finsupp.add_apply] at h
+    rw [hSx, hSx, add_apply, add_apply] at h
     have h' : (3 : K) * x (Sum.inl k) = 0 := by linear_combination h
     exact (mul_eq_zero.1 h').resolve_left h3K
   have hFinr : ∀ x ∈ F, ∀ i, x (Sum.inr (σ i)) = c i * x (Sum.inr i) := by
@@ -180,7 +111,7 @@ private theorem e6InF_finrank_fix (h3K : (3 : K) ≠ 0) (S : Module.End K (κ �
     have h0 : ∀ r ∈ R, (x : κ ⊕ ι →₀ K) (Sum.inr r) = 0 := fun r hr => congrFun hx ⟨r, hr⟩
     have hx0 : (x : κ ⊕ ι →₀ K) = 0 := by
       refine Finsupp.ext fun b => ?_
-      rw [Finsupp.zero_apply]
+      rw [zero_apply]
       rcases b with k | i
       · exact hFinl x x.2 k
       · obtain ⟨r, hr, hi⟩ := hR1 i
@@ -201,13 +132,13 @@ private theorem e6InF_finrank_fix (h3K : (3 : K) ≠ 0) (S : Module.End K (κ �
       S (S (Finsupp.single (Sum.inr (r : ι)) 1)) : κ ⊕ ι →₀ K) (Sum.inr (r' : ι)) =
         (Pi.single r (1 : K) : R → K) r'
     rw [hSr, map_smul, hSr]
-    simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, Finsupp.single_apply,
+    simp only [add_apply, smul_apply, smul_eq_mul, Finsupp.single_apply,
       Sum.inr.injEq, Pi.single_apply]
-    rw [ite_eq_right (Ne.symm hne.1), ite_eq_right (Ne.symm hne.2)]
+    rw [ite_eq_right hne.1, ite_eq_right hne.2]
     by_cases hrr : r' = r
     · subst hrr
       simp
-    · rw [ite_eq_right (fun h => hrr (Subtype.ext h.symm)), ite_eq_right hrr]
+    · rw [ite_eq_right (fun h => hrr (Subtype.ext h)), ite_eq_right hrr]
       ring
   have hle : Module.finrank K F ≤ R.card := by
     have h := LinearMap.finrank_le_finrank_of_injective hΨ
@@ -318,7 +249,7 @@ section Fix24
 theorem e6MonoEllipticFix24_holds : E6MonoEllipticFix24 := by
   intro K _ _ hK3 hK s hs3 v hBm hv
   classical
-  have hK4 : 4 ≤ Nat.card K := e6Cen_four_le_card hK
+  have hK4 : 4 ≤ Nat.card K := four_le_card_of_three_dvd hK
   have h3K : (3 : K) ≠ 0 := by
     intro h0
     have hd : ringChar K ∣ 3 := (ringChar.spec K 3).mp (by exact_mod_cast h0)
@@ -393,7 +324,7 @@ theorem e6MonoEllipticFix24_holds : E6MonoEllipticFix24 := by
       ((c β : Kˣ) : K) • Finsupp.single (Sum.inr (σ β)) 1 := by
     intro β
     have h := hc β
-    rw [rootVec_eq_single_of_isRoot β.2, rootVec_eq_single_of_isRoot (IsRoot.smul β.2 v)] at h
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot β.2, Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (IsRoot.smul β.2 v)] at h
     exact h
   have h72 := e6InF_finrank_fix h3K S hS3 σ hσ3 hσ1 (fun β => ((c β : Kˣ) : K)) hSr hShr hPh
   rw [card_isRoot] at h72

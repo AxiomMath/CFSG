@@ -39,13 +39,13 @@ theorem coatomW_J4_5 :
     have htop : Subgroup.centralizer ({(1 : ↥J)} : Set ↥J) = ⊤ := by
       ext x
       simp [Subgroup.mem_centralizer_iff]
-    rw [htop, Subgroup.card_top, card_J hF] at hcard
+    rw [htop, Subgroup.card_top, J4Facts.cardJ hF] at hcard
     norm_num at hcard
   · have h := QT2.fiveElt_conj hM 407
     rw [hfix] at h
     exact mul_inv_eq_iff_eq_mul.mp h
   · rw [QT.normalizer_Eg_eq_Hj hF]
-    exact QT.isCoatom_Hj hF
+    exact J4Facts.coatom hF
   · rw [QT.normalizer_Eg_eq_Hj hF]
     intro hle
     obtain ⟨g₁, hg₁, hg₁eq⟩ := QT2.exists_conj_eta_three_of_mem_zMasks hz407
@@ -80,7 +80,7 @@ theorem row_J4_5 :
   refine row_of_coatomW (↥J) (fun G _ h => by
     obtain ⟨e⟩ := h
     exact ⟨e.trans (b.symm.trans (seedEquiv hF.mat))⟩) ?_ coatomW_J4_5
-  rw [card_J hF]
+  rw [J4Facts.cardJ hF]
   norm_num
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocal

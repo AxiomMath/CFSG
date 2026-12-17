@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.IVK.L2.SLAut
 public import CFSG.ClassicalInvolution.Asc77.AscC5OM10
 public import CFSG.ClassicalInvolution.Asc77.AscC5OM26
 public import CFSG.ClassicalInvolution.Asc77.AscC5OM27
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -131,11 +132,11 @@ theorem exists_setup {Y₁ Y₂ : Type} [Group Y₁] [Finite Y₁] [Group Y₂] 
   obtain ⟨fr₁⟩ := exists_frame hT.data₁
   obtain ⟨fr₂⟩ := exists_frame hT.data₂
   have hp := hT.data₁.odd
-  have h2 := two_ne_zero_gf (p := p) f hp
+  have h2 := ModelFacts.two_ne_zero_galoisField (p := p) f hp
   have h5 := five_le_card_gf (p := p) (f := f) hT.data₁.five
   have h4 : 4 ≤ Nat.card (GaloisField p f) := by omega
   have h3 : 3 < Nat.card (GaloisField p f) := by omega
-  have hodd := odd_card_gf hp hT.data₁.five
+  have hodd := odd_card_galoisField hp hT.data₁.five
   have hker : π₁.ker = π₂.ker := le_antisymm
     (fr₂.ker_le_ker h2 h4 π₁ π₂ hT.range₂ hT.odd₁) (fr₁.ker_le_ker h2 h4 π₂ π₁ hT.range₁ hT.odd₂)
   have hr : ∀ {Y : Type} [Group Y] {Φ : Set (Subgroup Y)} {A A' : Subgroup Y} {z' : Y}

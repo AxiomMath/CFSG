@@ -64,7 +64,6 @@ public import CFSG.LieType.ChevTwo.Defs
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanAltTwoPGamma
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCoverThreeCases
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentOffCharGen
-public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeCase
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanP1ThreeLieOffCharNonNormal
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSeitzCyc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieZZK0ShapeFacts
@@ -92,11 +91,8 @@ public import CFSG.LocalAnalysis.GLTheoremB.Prop95Input18
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2AltFiveBlock3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2Families3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2HSFive3
-public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3Cover
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3Fusion
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3Impure
-public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3Kmax
-public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Port3CoreFree
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Residue3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2LeavesNarrow3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2SporDatum3
@@ -168,24 +164,15 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowsBridge
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432WitArr
 public import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoDFourThreeA
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofReeConj
-public import Certificates.Certificate13720
-public import Certificates.Certificate13721
 public import Certificates.Certificate14946
 public import Certificates.Certificate14976
 public import Certificates.Certificate14977
 public import Certificates.Certificate17253
-public import Certificates.Certificate17300
-public import Certificates.Certificate17301
-public import Certificates.Certificate17303
-public import Certificates.Certificate17304
 public import Certificates.Certificate17390
 public import Certificates.Certificate18004
 public import Certificates.Certificate188005
 public import Certificates.Certificate188007
 public import Certificates.Certificate188008
-public import Certificates.Certificate19800
-public import Certificates.Certificate36151
-public import Certificates.Certificate36152
 public import Certificates.Certificate36153
 public import Certificates.Certificate41505
 public import Certificates.Certificate41506
@@ -193,13 +180,15 @@ public import Certificates.Certificate41722
 public import Certificates.Certificate452201
 public import Certificates.Certificate8099
 public import Certificates.Certificate9530
-public import Certificates.Certificate9551
-public import Certificates.Certificate9552
 public import Certificates.Certificate9562
 public import Certificates.Certificate9563
-public import Certificates.Certificate9564
-public import Certificates.Certificate9565
-public import Certificates.Certificate9715
+public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.HeFiveQCentInputs
+public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.OrderFour
+public import CFSG.HardMathSupport.Timmesfeld.Steinberg.PrimeChar
+public import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaListLiftsG2Data
+public import CFSG.RankThree.PartTwo.Sec4.T444.ONanItem434SporJ4Data
+public import Certificates.Data.Item434SporHe
+public import Certificates.Data.Item434SporRu
 
 public section
 namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

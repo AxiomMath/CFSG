@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Sec13End16J
 public import CFSG.ClassicalInvolution.Q3.Sec13End15H
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,8 +13,6 @@ open CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Disconnected.AschTi
 open CFSG.ClassicalInvolution.Q3.TC.Thin hiding centMembers
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem e16k_zmod2_eq : ∀ a b : ZMod 2, (a = 0 ↔ b = 0) → a = b := by decide
 
 private theorem e16k_sum_six (w : Fin 6 → ZMod 2) :
     ∑ i ∈ ({2, 3, 4, 5} : Finset (Fin 6)), w i + ∑ i ∈ ({0, 3, 4, 5} : Finset (Fin 6)), w i +
@@ -42,10 +41,6 @@ private theorem e16k_mul_vec {n : ℕ} {a b : AE.Wr n} (ha : a.perm = 1) (i : Fi
     (a * b).vec i = a.vec i + b.vec i := by
   rw [AE.Wr.mul_vec, ha]; rfl
 
-private theorem e16k_zOf_sq {n : ℕ} (ι : Fin 4 ↪ Fin n) : AE.zOf ι * AE.zOf ι = 1 := by
-  have h := mul_inv_cancel (AE.zOf ι)
-  rwa [AE.zOf_inv] at h
-
 private theorem e16k_zOf_prod (h₁ : ({2, 3, 4, 5} : Finset (Fin 6)).card = 4)
     (h₂ : ({0, 3, 4, 5} : Finset (Fin 6)).card = 4)
     (h₃ : ({1, 3, 4, 5} : Finset (Fin 6)).card = 4) :
@@ -58,12 +53,6 @@ private theorem e16k_zOf_prod (h₁ : ({2, 3, 4, 5} : Finset (Fin 6)).card = 4)
       e16k_zOf_vec_eq]
     exact e16k_key i
   · simp [AE.Wr.mul_perm, AE.zOf_perm, AE.Wr.allOnes]
-
-omit [Finite G] in
-private theorem e16k_mem_normalizer {e : G} {L : Subgroup G}
-    (hL : L ≤ Subgroup.centralizer ({e} : Set G)) : e ∈ Subgroup.normalizer (L : Set G) :=
-  Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun _l hl =>
-    (Subgroup.mem_centralizer_iff.mp (hL hl) e (Set.mem_singleton e)).symm)
 
 omit [Finite G] in
 private theorem e16k_mem_zGroup {Ω : Set (Subgroup G)} {L : Subgroup G} (hL : L ∈ Ω) {r : G}
@@ -441,7 +430,7 @@ theorem hmodel_frame (c : Sit16 Ω K K' W z u e g)
     have hUI : IsUniqueInvolution L (F α : G) := by
       rw [hF α hα]
       exact e16k_isUnique hL (hψL L hL α hα true hlab)
-    exact e16k_zmod2_eq _ _ (hxq L hL α hα true hlab (F α) hUI)
+    exact eq_of_eq_zero_iff _ _ (hxq L hL α hα true hlab (F α) hUI)
   have hc₁ : ({2, 3, 4, 5} : Finset (Fin 6)).card = 4 := by decide
   have hc₂ : ({0, 3, 4, 5} : Finset (Fin 6)).card = 4 := by decide
   have hc₃ : ({1, 3, 4, 5} : Finset (Fin 6)).card = 4 := by decide
@@ -657,9 +646,9 @@ theorem exists_points_sigma (c : Sit16 Ω K K' W z u e g)
   obtain ⟨a, hS⟩ := EndHyp.exists_pointSet c.twin h13 hbf
   have hcard64 : Nat.card (zGroup Ω) = 64 :=
     (natCard_zGroup_eq_sixtyFour_of_frame c h h9 h13).1
-  have hspan : Subgroup.closure (zPoints Ω : Set (zGroup Ω)) = ⊤ := EndHyp.closure_zPoints Ω
+  have hspan : Subgroup.closure (zPoints Ω : Set (zGroup Ω)) = ⊤ := e15f_closure_zPoints Ω
   obtain ⟨p₀, hp₀, x₁, x₂, hx₁, hx₂, hx12, hpx₁, hpx₂⟩ := exists_two_sections c h13 hbf
-  have hD : (zGroup Ω).Normal := zGroup_normal_of_conjInvariant h.thmD.hyp.conjInvariant
+  have hD : (zGroup Ω).Normal := deb_zGroup_normal_of h.thmD.hyp.conjInvariant
   set 𝓔 : Set (zGroup Ω) := {x | ∃ y : G, x.1 = y * e * y⁻¹} with h𝓔
   have hmem : ∃ p ∈ zPoints Ω, ∃ x ∈ 𝓔, ∃ x' ∈ 𝓔, x ≠ x' ∧
       p ∈ Polar.sigma bf (zPoints Ω) x ∧ p ∈ Polar.sigma bf (zPoints Ω) x' :=

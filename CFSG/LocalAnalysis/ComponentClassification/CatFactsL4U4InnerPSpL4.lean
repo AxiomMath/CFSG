@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4PSpTL4
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InnerTL4
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -31,19 +32,6 @@ theorem exists_normalized_equiv' {Y F : Type} [Group Y] [Field F] [Fintype F]
   change g * (X : Matrix (Fin 4) (Fin 4) F) *
     ((gS⁻¹ : SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) = stdJ
   rw [hgX, Matrix.mul_assoc, hgi', Matrix.mul_one]
-
-theorem exists_ne_comm {Q : Type*} [Group Q] [IsSimpleGroup Q] (hc : commutator Q = ⊤) :
-    ∃ a b : Q, a * b ≠ b * a := by
-  by_contra hall
-  push Not at hall
-  have h1 : commutator Q = ⊥ := by
-    rw [commutator_def, commutator_eq_bot_iff_le_centralizer]
-    intro x _
-    rw [mem_centralizer_iff]
-    intro y _
-    exact hall y x
-  rw [h1] at hc
-  exact bot_ne_top hc
 
 variable {H : Type} [Group H] [Finite H]
 
@@ -120,7 +108,7 @@ theorem innerPSp_L4 (h : Hyp52 H) (hrow : h.Row516) (hin : h.a ∈ h.K ⊔ coreA
     rw [hZ, mem_bot] at this
     rw [mem_bot]
     simpa using congrArg e₀ this
-  have hsimp : IsSimpleGroup (OddBar h.K) := isSimpleGroup_of_center_eq_bot' h.isQuasisimple_K hZ
+  have hsimp : IsSimpleGroup (OddBar h.K) := Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center h.isQuasisimple_K hZ
   by_cases hℓ1 : ℓ = 1
   · subst hℓ1
     refine innerPSpAt_one (exists_ne_comm h.isQuasisimple_K.1.commutator_eq_top)

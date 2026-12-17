@@ -168,3 +168,7 @@ theorem ggQ2s08_big_W_card {G : Type} [Group G] [Finite G] {Bs L : Subgroup G} {
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+end CFSG.StandardType

@@ -36,7 +36,7 @@ theorem mem_normalizer_yOf_of_conj_eq_inv {t : G} (ht : t * h * t⁻¹ = h⁻¹)
     change (Subgroup.zpowers h).map (MulAut.conj t).toMonoidHom = _
     simp only [MonoidHom.map_zpowers, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, ht,
       Subgroup.zpowers_inv]
-  rw [yOf, ← conjSubgroup_eq_self_iff]
+  rw [yOf, ← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
   change conjSubgroup t (Subgroup.centralizer (Subgroup.zpowers h : Set G)) =
     Subgroup.centralizer (Subgroup.zpowers h : Set G)
   rw [← CFSG.CGT.Timmesfeld75.centralizer_conjSubgroup_eq, hz]
@@ -68,24 +68,24 @@ theorem comap_conj_le_pCore (hE : EpsIn M V h) {X₀ : Subgroup (YBar h)} [X₀.
   refine le_inSubgroup_pCore ?_ ?_ (hQ2.comap_of_injective _ hκ)
   · intro y hy
     have h1 := (hQS (Subgroup.mem_comap.mp hy)).2
-    rw [← hE.normalizer_barY, ← conjSubgroup_eq_self_iff]
+    rw [← hE.normalizer_barY, ← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     apply Subgroup.map_injective hκ
     rw [CFSG.CGT.Timmesfeld75.map_conjSubgroup]
-    exact conjSubgroup_eq_self_iff.mpr h1
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr h1
   · intro r hr
     have h1 : MulAut.conj r ∈ Subgroup.normalizer
         ((X₀.map (MulAut.conj : YBar h →* MulAut (YBar h)) : Subgroup (MulAut (YBar h))) :
           Set (MulAut (YBar h))) := by
-      rw [← conjSubgroup_eq_self_iff, ← CFSG.CGT.Timmesfeld75.map_conjSubgroup,
-        conjSubgroup_eq_self_iff.mpr ((Subgroup.normalizer_eq_top X₀).ge (Subgroup.mem_top r))]
+      rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, ← CFSG.CGT.Timmesfeld75.map_conjSubgroup,
+        LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr ((Subgroup.normalizer_eq_top X₀).ge (Subgroup.mem_top r))]
     have h2 : MulAut.conj r ∈ Subgroup.normalizer
         (((barY h V).map (MulAut.conj : YBar h →* MulAut (YBar h)) :
           Subgroup (MulAut (YBar h))) : Set (MulAut (YBar h))) := by
-      rw [← conjSubgroup_eq_self_iff, ← CFSG.CGT.Timmesfeld75.map_conjSubgroup,
-        conjSubgroup_eq_self_iff.mpr (hE.normalizer_barY.ge hr)]
+      rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, ← CFSG.CGT.Timmesfeld75.map_conjSubgroup,
+        LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hE.normalizer_barY.ge hr)]
     exact Subgroup.le_normalizer_comap (MulAut.conj : YBar h →* MulAut (YBar h))
-      (Subgroup.mem_comap.mpr (mem_normalizer_map_subtype_of_characteristic
-        (mem_normalizer_inf h1 (Subgroup.le_normalizer h2))
+      (Subgroup.mem_comap.mpr (Monster.Existence.StdOdd.mem_normalizer_map_characteristic
+        (ABGLocalTools.mem_normalizer_inf h1 (Subgroup.le_normalizer h2))
         (pCore 2 ↥(X₀.map (MulAut.conj : YBar h →* MulAut (YBar h)) ⊓ Subgroup.normalizer
           (((barY h V).map (MulAut.conj : YBar h →* MulAut (YBar h)) :
             Subgroup (MulAut (YBar h))) : Set (MulAut (YBar h)))))))
@@ -124,7 +124,7 @@ theorem eq_one_of_commute_mk (hE : EpsIn M V h) {c : G} (hcY : c ∈ yOf h)
       conjSubgroup (QuotientGroup.mk (⟨c, hcY⟩ : ↥(yOf h)) : YBar h) (barY h V) ≠ ⊥ := by
     intro hbot
     exact hv1 (Subgroup.mem_bot.mp (hbot.le (Subgroup.mem_inf.mpr ⟨hv, hvc'⟩)))
-  have hN := conjSubgroup_eq_self_iff.mp (conjSubgroup_eq_of_isTI hE.isTI_barY hne)
+  have hN := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (conjSubgroup_eq_of_isTI hE.isTI_barY hne)
   rw [hE.normalizer_barY] at hN
   exact hcR (hE.mem_rOf_of_bar_mem hcY hN)
 
@@ -139,7 +139,7 @@ theorem eq_one_of_forall_apply_eq (hE : EpsIn M V h) {P : Subgroup G}
       QuotientGroup.mk ⟨c, hcY⟩) : σ = 1 := by
   have hZ : Subgroup.center (YBar h) = ⊥ :=
     eq_bot_iff.mpr (hC ▸ Subgroup.center_le_centralizer (X₀ : Set (YBar h)))
-  have hκ := CFSG.mulAutConj_injective_of_center_eq_bot hZ
+  have hκ := conj_injective_of_center_bot hZ
   have : X₀.Characteristic := Subgroup.characteristic_iff_map_eq.mpr hX₀
   have hnorm : (X₀.map (MulAut.conj : YBar h →* MulAut (YBar h))).Normal := by
     have h := CFSG.ComponentClassification.CatalogueSchreierCharacteristic.innerSubgroup_normal X₀

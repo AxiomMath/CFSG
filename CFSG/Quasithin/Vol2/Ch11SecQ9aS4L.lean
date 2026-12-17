@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aS4K
 public import CFSG.Quasithin.Vol2.KGNatSL3NatFixed
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,7 +13,7 @@ open Matrix CFSG.Quasithin CFSG.Assembly.LowTwoRank
   CFSG.QuasithinUnique.Setup.X7a CFSG.QuasithinUnique.Vol2Native.A312L
   CFSG.ClassicalInvolution.ModelFacts.OddCover C11P9A
 open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_apply)
-open CFSG.Quasithin.Vol2.KGNat (charP_two_of_card four_le_card exists_isCoord linModelNat
+open CFSG.Quasithin.Vol2.KGNat (charP_two_of_card exists_isCoord linModelNat
   exists_sylow_eq_conj_Usp exists_eq_pre_of_isFlagW_sp eq_std_of_stable_sp flag_one_eq spLine
   spPlane gmapSp vec4 mem_gmapSp_spLine_iff v0_ne_zero fixedW_iff_sp le_of_isSylowTwoOf
   exists_ne_zero_ne_one)

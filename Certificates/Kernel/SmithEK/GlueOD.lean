@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.SmithEK.GlueOU
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -80,13 +81,6 @@ theorem uaMeet_eq_meetK {j : Nat} (hj : j < 891) :
   change _ = cntK 21 (pb.P.getD 0 0 &&& pb.P.getD j 0)
   rw [cntK_eq 21 _ hx hle, hc]
 
-theorem find?_range_first {p : ℕ → Bool} {n m : ℕ} (hm : m < n) (hp : p m = true)
-    (h : ∀ k < m, p k = false) : (List.range n).find? p = some m := by
-  rw [List.find?_eq_some_iff_getElem]
-  refine ⟨hp, m, by simpa using hm, by simp, fun j hj => ?_⟩
-  simp only [List.getElem_range, Bool.not_eq_true']
-  exact h j hj
-
 theorem uaDRoot_eq {j : Nat} (hj : j < 891) :
     uaDRoot uaPts (uaMeet uaPts[0]! uaPts[j]!) =
       dRootK po.DS (meetK (packK pb.P) (pb.P.getD 0 0) j) := by
@@ -104,7 +98,7 @@ theorem uaDRoot_eq {j : Nat} (hj : j < 891) :
     have hd : po.DS.getD i 0 < 891 :=
       hlt _ (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _)
     unfold uaDRoot
-    rw [find?_range_first hd (by rw [beq_iff_eq, uaMeet_eq_meetK hd]; exact h1) fun k hk => by
+    rw [CFSG.find?_range hd (by rw [beq_iff_eq, uaMeet_eq_meetK hd]; exact h1) fun k hk => by
       rw [beq_eq_false_iff_ne, uaMeet_eq_meetK (by omega)]
       exact h2 k hk]
     rfl
@@ -135,7 +129,7 @@ theorem reachD : CFSG.SmithL6.K.Reach 891 34
   · unfold edgeD at he
     rw [Bool.and_eq_true, Nat.beq_eq, wImgP_iff] at he
     rw [Bool.and_eq_true, beq_iff_eq, uaMeet_eq_meetK hu, uaMeet_eq_meetK hv]
-    refine ⟨he.1, allIn_eq_true.2 fun m _ hm => ?_⟩
+    refine ⟨he.1, CFSG.KS.PK.mth_allIn_iff.2 fun m _ hm => ?_⟩
     obtain ⟨-, hlt, -⟩ := CFSG.LargeExtraspecial.SMod20.uaPlane_parts hu
     have hmem := uaPts_mem_pl hu hm
     obtain ⟨m', hm', hx⟩ := List.getElem_of_mem hmem

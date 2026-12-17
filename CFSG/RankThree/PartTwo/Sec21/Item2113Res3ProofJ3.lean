@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item2113ProofJ3
 import CFSG.RankThree.PartTwo.Sec21.Item2113ProofList
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Shared.RankThree.PartTwo.Sec21.Implications
 
 public section
 
@@ -50,8 +51,8 @@ theorem lBar_not_j3_of_mem {G : Type} [Group G] [Finite G] {A E U L : Subgroup G
   have hcA : c ∈ A := hpair.mem_E.2 hpairs.1.1
   have hLc : L ≤ Subgroup.centralizer ({c} : Set G) :=
     Sec6.le_centralizer_of_mem_thetaComponentsAt ((lZeroStarAt_subset A c) hpairs.2.2.1)
-  exact Item2113Proof.not_mem_of_center_lBar_eq_bot hLc (hpair.mem_S.1.1.2 c hcA) hpairs.2.1
-    (Item2113Proof.center_eq_bot_of_mulEquiv Item21Early2Proof.center_nativeJ3_eq_bot e) hcL
+  exact Item211Res2Proof.not_mem_of_center_eq_bot hLc (hpair.mem_S.1.1.2 c hcA) hpairs.2.1
+    (Sec4.Proof430.center_eq_bot_of_equiv Item21Early2Proof.center_nativeJ3_eq_bot e) hcL
 
 theorem item217InLIrred_of (h : Item217InLIrredCover) : Item217InLIrred := by
   intro G _ _ A E U c L hpair hJ hcL h11 h81 hext

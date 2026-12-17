@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.E6ThreeOpenHeW
 public import CFSG.Quasithin.Background.E6TwentyThreeO
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverTop
 
 public section
 
@@ -17,7 +18,7 @@ theorem as_E_6_3_of_thm104_insp
   as_E_6_3_of_thm104_over h104 (e623A6Over_of (theorem311_of_solvable_nonsolvable
     (EmptyFaithfulMultiple.input311Solvable_of (G64.inputC512G64_of_lemmaG64
       (G64.lemmaG64_of_b5 asB56_holds))) C58NS.theorem311Nonsolvable_proved)
-    Ch1.lemma115_3_List_proved hInsp)
+    QuasithinUnique.list115_proved hInsp)
 
 end E6
 

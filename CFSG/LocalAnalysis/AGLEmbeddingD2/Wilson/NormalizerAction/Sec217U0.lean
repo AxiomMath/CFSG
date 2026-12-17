@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.Sec217ALe
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Proving.PerfCoreMap
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -122,7 +124,7 @@ theorem Cover217.exists_U0 {A E U : Subgroup G} {c : G} {L : Subgroup G}
     have : Nat.card EX ≤ Nat.card D := Subgroup.card_le_of_le (fun x hx => hno x hx)
     omega
   have he₀C : e₀ ∈ D ⊔ I' := by rw [hCeq]; exact hEXC he₀
-  obtain ⟨d, hd, i, hi, hdi⟩ := (mem_sup_of_commute
+  obtain ⟨d, hd, i, hi, hdi⟩ := (GL83.CompFam.mem_sup_of_commute
     (fun x hx y hy => hDcomm x hx y (hI'C hy))).1 he₀C
   have hiEX : i ∈ EX := by
     have : i = d⁻¹ * e₀ := by rw [← hdi]; group
@@ -148,7 +150,7 @@ theorem Cover217.exists_U0 {A E U : Subgroup G} {c : G} {L : Subgroup G}
   have hdisj : Disjoint D (Subgroup.zpowers i) := by
     rw [Subgroup.disjoint_def]
     intro x hxD hxi
-    rcases mem_zpowers_of_pow_three hi3 hxi with h1 | h1 | h1
+    rcases mem_zpowers_cube hi3 hxi with h1 | h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hxD) hiD
     · exfalso
@@ -233,7 +235,7 @@ theorem Cover217.exists_U0 {A E U : Subgroup G} {c : G} {L : Subgroup G}
       intro x hx y hy
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
       exact ((show Commute x i from hDcomm x hx i (hI'C hi)).zpow_right j).eq
-    obtain ⟨d', hd', z, hz, hdz⟩ := (mem_sup_of_commute hDi).1 hbEX
+    obtain ⟨d', hd', z, hz, hdz⟩ := (GL83.CompFam.mem_sup_of_commute hDi).1 hbEX
     have hbu : (u : G) * b = b * u := Subgroup.mem_centralizer_iff.1 hbC u huU
     have hbX : u * (⟨b, hbL⟩ : ↥L) = (⟨b, hbL⟩ : ↥L) * u := Subtype.ext hbu
     rw [← hdz] at hbX
@@ -247,7 +249,7 @@ theorem Cover217.exists_U0 {A E U : Subgroup G} {c : G} {L : Subgroup G}
           _ = d' * (z * u) := by rw [mul_assoc]
       exact mul_left_cancel h1
     have hz1 : z = 1 := by
-      rcases mem_zpowers_of_pow_three hi3 hz with h1 | h1 | h1
+      rcases mem_zpowers_cube hi3 hz with h1 | h1 | h1
       · exact h1
       · exfalso
         rw [h1] at hzu
@@ -332,7 +334,7 @@ theorem Cover217.frame_of_mem_D {A E U : Subgroup G} {c : G} {L : Subgroup G}
     obtain ⟨b'', hb'', hbb⟩ := hbD
     have : b'' = b' := Subtype.ext hbb
     rw [← this]; exact hb''
-  obtain ⟨x, hx, z, hz, hxz⟩ := (mem_sup_of_commute (fun x _ y hy =>
+  obtain ⟨x, hx, z, hz, hxz⟩ := (GL83.CompFam.mem_sup_of_commute (fun x _ y hy =>
     Subgroup.mem_center_iff.1 hy x)).1 hb'D
   have hQz : ((z : ↥L) : ↥L ⧸ Subgroup.center ↥L) = 1 := (QuotientGroup.eq_one_iff z).2 hz
   have ha3Q : (a' : ↥L ⧸ Subgroup.center ↥L) ^ 3 = 1 := by
@@ -344,7 +346,7 @@ theorem Cover217.frame_of_mem_D {A E U : Subgroup G} {c : G} {L : Subgroup G}
     rw [← h.map_center hθ]
     exact ⟨b', hxz ▸ hz, rfl⟩
   have hxcases : x = a' ∨ x = a' ^ 2 := by
-    rcases mem_zpowers_of_pow_three ha3 hx with h1 | h1 | h1
+    rcases mem_zpowers_cube ha3 hx with h1 | h1 | h1
     · exact absurd h1 hx1
     · exact Or.inl h1
     · exact Or.inr h1

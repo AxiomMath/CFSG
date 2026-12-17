@@ -55,16 +55,9 @@ theorem coordEmbed_mulVec {i j : Fin n} (hij : i ≠ j) (X : Matrix (Fin 2) (Fin
 
 end Action
 
-theorem two_eq_zero' {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) : (2 : K) = 0 := by
-  have := h.charP
-  exact CharTwo.two_eq_zero
-
 section Rot
 
 variable {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
-
-theorem norm_bar (x : K) : h.norm (h.bar x) = h.norm x := by
-  rw [UnitaryFieldData.norm, UnitaryFieldData.norm, h.bar_bar, mul_comm]
 
 theorem norm_eq_zero_iff (x : K) : h.norm x = 0 ↔ x = 0 := by
   rw [UnitaryFieldData.norm, mul_eq_zero, h.bar_eq_zero_iff, or_self]
@@ -75,14 +68,14 @@ theorem norm_eq_zero_iff (x : K) : h.norm x = 0 ↔ x = 0 := by
 variable {h}
 
 theorem rotMat_det {α β : K} (hN : h.norm α + h.norm β = 1) : (rotMat h α β).det = 1 := by
-  have h2 := two_eq_zero' h
+  have h2 := CGT.PushingUpLit.CGT6.two_eq_zero_of_h h
   rw [rotMat, Matrix.det_fin_two_of]
   unfold UnitaryFieldData.norm at hN
   linear_combination hN - (h.bar β * β) * h2
 
 theorem rotMat_unitary {α β : K} (hN : h.norm α + h.norm β = 1) :
     ((rotMat h α β).map h.bar)ᵀ * rotMat h α β = 1 := by
-  have h2 := two_eq_zero' h
+  have h2 := CGT.PushingUpLit.CGT6.two_eq_zero_of_h h
   unfold UnitaryFieldData.norm at hN
   ext a b
   fin_cases a <;> fin_cases b <;>
@@ -147,14 +140,14 @@ theorem eq_of_add_eq_zero' {a b : K} (h2 : (2 : K) = 0) (hab : a + b = 0) : a = 
 
 theorem exists_merge {x y : K} (hs : h.norm x + h.norm y ≠ 0) :
     ∃ α β : K, h.norm α + h.norm β = 1 ∧ h.bar β * x + h.bar α * y = 0 := by
-  have h2 := two_eq_zero' h
+  have h2 := CGT.PushingUpLit.CGT6.two_eq_zero_of_h h
   have hsF : h.norm x + h.norm y ∈ h.fixedField :=
     add_mem (h.norm_mem_fixedField x) (h.norm_mem_fixedField y)
   have hsinv : (h.norm x + h.norm y)⁻¹ ∈ h.fixedField := inv_mem hsF
   obtain ⟨lam, hlam⟩ := h.normHom_surjective ⟨(h.norm x + h.norm y)⁻¹, hsinv⟩
   have hlam' : h.norm lam = (h.norm x + h.norm y)⁻¹ := congrArg Subtype.val hlam
   refine ⟨lam * h.bar x, lam * h.bar y, ?_, ?_⟩
-  · rw [norm_mul_eq h, norm_mul_eq h, norm_bar, norm_bar, hlam', ← mul_add, inv_mul_cancel₀ hs]
+  · rw [norm_mul_eq h, norm_mul_eq h, LieType.SeitzGeneration.singerUF_norm_bar, LieType.SeitzGeneration.singerUF_norm_bar, hlam', ← mul_add, inv_mul_cancel₀ hs]
   · rw [map_mul, map_mul, h.bar_bar, h.bar_bar]
     linear_combination (h.bar lam * x * y) * h2
 
@@ -193,7 +186,7 @@ theorem exists_norm_one_ne_one (hq : 4 ≤ 2 ^ f) : ∃ u : K, h.norm u = 1 ∧ 
 theorem exists_rebalance (hq : 4 ≤ 2 ^ f) {x y : K} (hxy : h.norm x = h.norm y)
     (hx : h.norm x ≠ 0) :
     ∃ α β : K, h.norm α + h.norm β = 1 ∧ h.norm (α * x + β * y) ≠ h.norm x := by
-  have h2 := two_eq_zero' h
+  have h2 := CGT.PushingUpLit.CGT6.two_eq_zero_of_h h
   obtain ⟨a, haF, ha0, ha1⟩ := exists_fixed_ne h hq
   have hx0 : x ≠ 0 := fun h0 => hx (by rw [h0]; simp [UnitaryFieldData.norm])
   have hy0 : y ≠ 0 := fun h0 => hx (by rw [hxy, h0]; simp [UnitaryFieldData.norm])
@@ -220,7 +213,7 @@ theorem exists_rebalance (hq : 4 ≤ 2 ^ f) {x y : K} (hxy : h.norm x = h.norm y
       exact (eq_of_add_eq_zero' h2 (pow_eq_zero_iff (two_ne_zero) |>.1 this))
     · refine ⟨1, by simp [UnitaryFieldData.norm], ?_⟩
       simpa using ht
-  have hNu : h.norm (h.bar u) = 1 := by rw [norm_bar, hu]
+  have hNu : h.norm (h.bar u) = 1 := by rw [LieType.SeitzGeneration.singerUF_norm_bar, hu]
   have hNa : h.norm a = a ^ 2 := by rw [UnitaryFieldData.norm, haF, sq]
   have hNa1 : h.norm (1 + a) = (1 + a) ^ 2 := by
     rw [UnitaryFieldData.norm, map_add, map_one, haF, sq]
@@ -294,7 +287,7 @@ theorem exists_reduce (hq : 4 ≤ 2 ^ f) {B : Finset (Fin n)} :
       · simp [hik, hv' i hik]
   | succ m ih =>
     intro S hSB hS v hv hN
-    have h2 := two_eq_zero' h
+    have h2 := CGT.PushingUpLit.CGT6.two_eq_zero_of_h h
     have hsum : ∑ i, h.norm (v i) = ∑ i ∈ S, h.norm (v i) := by
       symm
       refine Finset.sum_subset (Finset.subset_univ S) fun i _ hi => ?_
@@ -468,7 +461,7 @@ theorem exists_to_basis {B : Finset (Fin n)} (hB : 2 ≤ B.card) {k b : Fin n} (
     ∃ Q ∈ planeGen h B, ∀ i, ((Q : Matrix (Fin n) (Fin n) K) *ᵥ
       (fun i => if i = k then c else 0)) i = if i = b then 1 else 0 := by
   classical
-  have h2 := two_eq_zero' h
+  have h2 := CGT.PushingUpLit.CGT6.two_eq_zero_of_h h
   obtain ⟨l, hl, hlb⟩ := Finset.exists_mem_ne (by omega : 1 < B.card) b
   have hc0 : c ≠ 0 := fun h0 => by
     have : h.norm c = 0 := (norm_eq_zero_iff h c).2 h0

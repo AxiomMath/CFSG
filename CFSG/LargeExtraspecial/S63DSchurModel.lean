@@ -9,8 +9,6 @@ namespace CFSG.LargeExtraspecial.S63
 
 open Subgroup CFSG.Quasithin
 
-theorem d4SplitCheck_eq_true : d4SplitCheck = true := Certificates.certificate21180
-
 theorem parts_of_d4SplitCheck (h : d4SplitCheck = true) :
     mulR (wordR d4Gens d4yWord) (wordR d4Gens d4yInvWord) = oneR ∧
     mulR d4Gens[0]! z0R = mulR z0R d4Gens[0]! ∧
@@ -41,7 +39,7 @@ theorem d4Split :
       Commute (d4GenG 1) (d4GenG 2) ∧ d4y * d4GenG 0 * d4y⁻¹ = d4GenG 2 ∧
       d4y * d4GenG 2 * d4y⁻¹ = d4GenG 2 * d4GenG 1 ∧
       d4y * (d4GenG 2 * d4GenG 1) * d4y⁻¹ = d4GenG 2 * d4GenG 0 ∧ d4GenG 6 ∈ d4Q := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ := parts_of_d4SplitCheck d4SplitCheck_eq_true
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ := parts_of_d4SplitCheck CertificateChecks.Batch21180.d4SplitCheck_eq
   have hy : RepE d4E (wordR d4Gens d4yWord) d4y := repE_d4Word (by decide)
   have hy' : RepE d4E (wordR d4Gens d4yInvWord) (d4Word d4yInvWord) := repE_d4Word (by decide)
   have hyinv : d4Word d4yInvWord = d4y⁻¹ := by

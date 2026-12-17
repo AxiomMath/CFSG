@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs141c
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311c
 import CFSG.SignalizerFunctorTheorem.Inheritance.CosetFixed
 import CFSG.GH74.GLS.Balance.OResidual
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -21,14 +23,6 @@ section GroupTheory
 
 variable {G : Type} [Group G]
 
-theorem isPGroup_zpowers_of_pow_eq_one {p : ℕ} {g : G} {m : ℕ} (h : g ^ (p ^ m) = 1) :
-    IsPGroup p ↥(Subgroup.zpowers g) := by
-  rintro ⟨y, hy⟩
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  refine ⟨m, Subtype.ext ?_⟩
-  simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]
-
 open scoped Pointwise in
 theorem exists_mul_of_mem_sup_of_normalizes [Finite G] {A B : Subgroup G}
     (hBA : ∀ b ∈ B, ∀ a ∈ A, b * a * b⁻¹ ∈ A) {x : G} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
@@ -41,12 +35,6 @@ theorem exists_mul_of_mem_sup_of_normalizes [Finite G] {A B : Subgroup G}
   exact ⟨a, ha, b, hb, hab⟩
 
 variable [Finite G]
-
-theorem le_glaPPrimeCoreOf_of_isSubnormal {p : ℕ} (hp : p.Prime) {L C : Subgroup G} (h : IsSubnormal L C)
-    (hcop : Nat.Coprime p (Nat.card L)) : L ≤ GLAPPrimeCoreOf p C :=
-  (CFSG.HardMathSupport.Timmesfeld.Proving.le_GLAPPrimeCoreOf_of_normal le_rfl
-    (fun _g hg _x hx => L.mul_mem (L.mul_mem hg hx) (L.inv_mem hg)) hcop).trans
-    (CFSG.LocalAnalysis.GLTheoremB.glaPPrimeCoreOf_le_of_isSubnormal hp h)
 
 theorem le_core_sup_layer_of_isComponentOf {p : ℕ} (hp : p.Prime) {L C : Subgroup G} (hL : IsComponentOf L C) :
     L ≤ GLAPPrimeCoreOf p C ⊔ GLAPLayer p C := by
@@ -303,7 +291,7 @@ theorem oPrimeResidualOf_le_of_twoInCoreLayer {K : Subgroup X} {z : X} (hzN : z 
     rw [hfix]
     exact Subgroup.mem_subgroupOf.2 hv
   have hg2 : IsPGroup 2 ↥(Subgroup.zpowers g) :=
-    isPGroup_zpowers_of_pow_eq_one (m := k) (Subtype.ext (by simpa [hg] using hk))
+    basic_isPGroup_zpowers_of_pow (a := k) (Subtype.ext (by simpa [hg] using hk))
   have hmem := mem_core_sup_layer_of_twoInCoreLayer (QuotientGroup.mk' (Subgroup.center ↥K))
     (by rw [QuotientGroup.ker_mk']) α
     (QuotientGroup.congr (Subgroup.center ↥K) (Subgroup.center ↥K) α (Subgroup.map_center_eq _))
@@ -378,7 +366,7 @@ theorem input14_1BadOn_of_simple {R : ℕ → TauCeti.LieTypeIndex → Prop} (h 
   have hβ1 : β ≠ 1 := by
     intro hβ
     apply hz1
-    have hα1 : α = 1 := Inputs141c.eq_one_of_mul_inv_mem_center hKq.1 α fun x => hker (by
+    have hα1 : α = 1 := eq_one_of_mul_inv_mem_center hKq.1 α fun x => hker (by
       rw [MonoidHom.mem_ker, map_mul, map_inv, hαβ, hβ, MulAut.one_apply, mul_inv_cancel])
     have hzC : z ∈ Subgroup.centralizer (K : Set X) := by
       rw [Subgroup.mem_centralizer_iff]
@@ -424,7 +412,7 @@ theorem twoInCoreLayer_of_cover (π : X →* Q) (hπ : Function.Surjective π) (
       have hPC : (B i).map π ≤ fixSubgroup β :=
         (Subgroup.map_mono (hBC i)).trans (map_fixSubgroup_le π hker α β hαβ)
       exact (hlay _ hPC hP).trans (glaLayer_le_core_sup_layer hp _)
-    · refine le_sup_of_le_left (le_glaPPrimeCoreOf_of_isSubnormal hp ?_ ?_)
+    · refine le_sup_of_le_left (Prop95Parts.Input18.le_glaPPrimeCoreOf_of_coprime hp ?_ ?_)
       ·
         have hn1 : (((B i).map π).subgroupOf ((fixSubgroup α).map π)).Normal := by
           refine ⟨fun y hy c => ?_⟩
@@ -654,7 +642,7 @@ theorem eq_iSup_oPrimeResidualOf_of_uniPlaneGen {Q : Type*} [Group Q] {K B : Sub
         (K ⊓ Subgroup.centralizer ({b} : Set X))).subgroupOf K)
     rw [hTmap, Subgroup.comap_top, QuotientGroup.ker_mk'] at h1
     exact h1.symm
-  have hTtop := Inputs2311c.eq_top_of_sup_center hK.1 hTZ
+  have hTtop := eq_top_of_sup_center hK.1 hTZ
   intro k hk
   have h : (⟨k, hk⟩ : ↥K) ∈ ((⨆ (b : X) (_ : b ∈ B) (_ : b ≠ 1), CFSG.GH74.GLS.oPrimeResidualOf 2
       (K ⊓ Subgroup.centralizer ({b} : Set X))).subgroupOf K) := by

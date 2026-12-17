@@ -14,10 +14,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.Open CFSG.HardMathSupport.Timmesfeld.Coordinator CFSG.HardMathSupport.Solomon.LocalBalance
 open scoped commutatorElement
 
-theorem isElemAbelian_of_le_three {G : Type*} [Group G] {A B : Subgroup G}
-    (hB : IsElemAbelian 3 B) (hAB : A ≤ B) : IsElemAbelian 3 A :=
-  CFSG.Open.IsElemAbelian.mono hB hAB
-
 theorem exists_elemAbelian_card_27 {Y : Type} [Group Y] [Finite Y]
     (h : 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup Y)) :
     ∃ E : Subgroup Y, IsElemAbelian 3 E ∧ Nat.card E = 3 ^ 3 := by
@@ -28,7 +24,7 @@ theorem exists_elemAbelian_card_27 {Y : Type} [Group Y] [Finite Y]
     rw [hcard]
     exact Nat.pow_le_pow_right (by norm_num) h
   obtain ⟨H', hH'⟩ := Sylow.exists_subgroup_card_pow_prime_of_le_card Nat.prime_three hEp hle
-  refine ⟨H'.map E.subtype, isElemAbelian_of_le_three hE ?_, ?_⟩
+  refine ⟨H'.map E.subtype, RankThree.PartTwo.Sec4.Ronan148C.isElemAbelian_three_of_le hE ?_, ?_⟩
   · rintro _ ⟨x, -, rfl⟩
     exact x.2
   · rw [Subgroup.card_map_of_injective E.subtype_injective, hH']

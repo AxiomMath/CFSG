@@ -88,17 +88,13 @@ private theorem mem_singleSupp {k : ℕ} {a : LayerCoord (K := K) k} :
         Multiplicative.toAdd a O = 0 :=
   Iff.rfl
 
-private theorem cov_d4_height_four_check : ∀ l ∈ TwistTag.D4.tag.artifactRoots, 4 ≤ l.sum →
-    l = [1, 1, 1, 1] ∨ l = [1, 1, 2, 1] := by
-  decide
-
 private theorem cov_height_ge_four {γ : Fin TwistTag.D4.tag.rank → ℤ}
     (hγ : IsRoot TwistTag.D4.tag γ) (_hpos : 0 < height γ) (h4 : (4 : ℤ) ≤ height γ) :
     γ = rootC ∨ γ = rootD := by
   have hs : (4 : ℤ) ≤ (List.ofFn γ).sum := by
     rw [List.sum_ofFn]
     exact h4
-  rcases cov_d4_height_four_check _ (isRoot_iff_mem_artifactRoots.1 hγ) hs with h | h
+  rcases d4_height_four_check _ (isRoot_iff_mem_artifactRoots.1 hγ) hs with h | h
   · exact Or.inl (List.ofFn_injective (h.trans rfl))
   · exact Or.inr (List.ofFn_injective (h.trans rfl))
 
@@ -111,12 +107,6 @@ private theorem covC_root : IsRoot TwistTag.D4.tag rootC ∧ 0 < height rootC :=
 private theorem covD_root : IsRoot TwistTag.D4.tag rootD ∧ 0 < height rootD :=
   ⟨isRoot_rootD, by rw [height_rootD]; norm_num⟩
 
-private theorem cov_rootB_fixed : permLattice TwistTag.D4.perm rootB = rootB := by
-  decide +kernel
-
-private theorem cov_rootC_fixed : permLattice TwistTag.D4.perm rootC = rootC := by
-  decide
-
 private theorem cov_rootD_fixed : permLattice TwistTag.D4.perm rootD = rootD := by
   decide
 
@@ -124,25 +114,9 @@ private theorem rootC_ne_rootB : rootC ≠ rootB := by decide
 private theorem rootD_ne_rootB : rootD ≠ rootB := by decide
 private theorem rootD_ne_rootC : rootD ≠ rootC := by decide
 
-private theorem cov_diagramOrbit_eq_singleton {γ : Fin TwistTag.D4.tag.rank → ℤ}
-    (h : permLattice TwistTag.D4.perm γ = γ) : TwistTag.diagramOrbit TwistTag.D4 γ = {γ} := by
-  have hk : ∀ k : ℕ, permLattice (TwistTag.D4.perm ^ k) γ = γ := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih => rw [permLattice_pow_succ TwistTag.D4 TwistTag.D4.perm k γ, ih, h]
-  ext β
-  unfold TwistTag.diagramOrbit
-  simp only [Finset.mem_image, Finset.mem_range, Finset.mem_singleton]
-  constructor
-  · rintro ⟨k, -, rfl⟩
-    exact hk k
-  · rintro rfl
-    exact ⟨0, by decide, hk 0⟩
-
 private theorem cov_diagramOrbit_card {γ : Fin TwistTag.D4.tag.rank → ℤ}
     (h : permLattice TwistTag.D4.perm γ = γ) : (TwistTag.diagramOrbit TwistTag.D4 γ).card = 1 := by
-  rw [cov_diagramOrbit_eq_singleton h, Finset.card_singleton]
+  rw [la_diagramOrbit_of_fixed h, Finset.card_singleton]
 
 private theorem repOf_ne_of_fixed {h : ℤ} (O : ↥(orbitsAt TwistTag.D4 h)) (hO : O.1.card ≠ 1)
     {γ : Fin TwistTag.D4.tag.rank → ℤ} (hγ : permLattice TwistTag.D4.perm γ = γ) :
@@ -229,22 +203,6 @@ end Coordinates
 section Layers
 
 variable {K : Type} [Field K] [Finite K] (σ : K ≃+* K)
-
-private theorem cov_toAdd_layerPhi {k : ℕ} (x : layerN σ k)
-    (O : ↥(orbitsAt TwistTag.D4 ((k + 1 : ℕ) : ℤ)))
-    {α : Fin TwistTag.D4.tag.rank → ℤ} (hα : IsRoot TwistTag.D4.tag α ∧ 0 < height α)
-    (hαO : α = repOf TwistTag.D4 ((k + 1 : ℕ) : ℤ) O) :
-    Multiplicative.toAdd (layerPhi σ k x) O =
-      rootCoord hα ((x : graphFixedRootGroup TwistTag.D4 K σ.toRingHom) :
-        ModGL TwistTag.D4.tag K) := by
-  subst hαO
-  rfl
-
-private theorem cov_mem_layerN_zero (x : graphFixedRootGroup TwistTag.D4 K σ.toRingHom) :
-    x ∈ layerN σ 0 ↔ (x : ModGL TwistTag.D4.tag K) ∈ posUnipotent TwistTag.D4.tag K := by
-  rw [mem_layerN]
-  show (x : ModGL TwistTag.D4.tag K) ∈ heightSeries TwistTag.D4.tag K 1 ↔ _
-  rw [heightSeries_one]
 
 end Layers
 
@@ -343,7 +301,7 @@ theorem fieldActor_eq_mul_long_imp (u : graphFixedRootGroup TwistTag.D4 K σ.toR
     have hαroot : IsRoot TwistTag.D4.tag (repOf TwistTag.D4 ((k + 1 : ℕ) : ℤ) O) ∧
         0 < height (repOf TwistTag.D4 ((k + 1 : ℕ) : ℤ) O) :=
       ⟨hrep.1, by rw [hrep.2.1]; positivity⟩
-    rw [cov_toAdd_layerPhi σ ⟨v, hvk⟩ O hαroot rfl]
+    rw [la_toAdd_layerPhi σ ⟨v, hvk⟩ O hαroot rfl]
     change rootCoord hαroot ((v : graphFixedRootGroup TwistTag.D4 K σ.toRingHom) :
       ModGL TwistTag.D4.tag K) = 0
     rw [hvL]
@@ -352,7 +310,7 @@ theorem fieldActor_eq_mul_long_imp (u : graphFixedRootGroup TwistTag.D4 K σ.toR
           heightSeries TwistTag.D4.tag K (height (repOf TwistTag.D4 ((k + 1 : ℕ) : ℤ) O)) := by
       rw [← hvL, hrep.2.1]
       exact (mem_layerN σ).1 hvk
-    have hαB := repOf_ne_of_fixed O hO cov_rootB_fixed
+    have hαB := repOf_ne_of_fixed O hO la_rootB_fixed
     have hαC := repOf_ne_of_fixed O hO cov_rootC_fixed
     have hαD := repOf_ne_of_fixed O hO cov_rootD_fixed
     rcases le_or_gt (height (repOf TwistTag.D4 ((k + 1 : ℕ) : ℤ) O)) 3 with h3 | h3

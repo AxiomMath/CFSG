@@ -3,6 +3,8 @@ module
 public import TauCeti.GroupTheory.Coset.Basic
 public import TauCeti.GroupTheory.Transfer.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Fusion
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -104,13 +106,6 @@ theorem even_nat_card_fixed_neg {H : Subgroup G} (φ : H →* ℤˣ) {z : G} (hz
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
   exact this
 
-theorem card_units_int : Nat.card ℤˣ = 2 := by
-  rw [Nat.card_eq_two_iff]
-  refine ⟨1, -1, by decide, ?_⟩
-  ext u
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_univ, iff_true]
-  exact Int.units_eq_one_or u
-
 theorem hom_units_eq_one_of_simple {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
     (hnonab : ∃ a b : G, a * b ≠ b * a) (ψ : G →* ℤˣ) : ψ = 1 := by
   by_contra hne
@@ -124,7 +119,7 @@ theorem hom_units_eq_one_of_simple {G : Type*} [Group G] [Finite G] [IsSimpleGro
     · exact ⟨1, map_one ψ⟩
     · exact ⟨g, (Int.units_eq_one_or (ψ g)).resolve_left hg⟩
   have hidx : ψ.ker.index = 2 := by
-    rw [Subgroup.index_ker, MonoidHom.range_eq_top.2 hsurj, Subgroup.card_top, card_units_int]
-  exact not_exists_normal_index_two_of_nonabelian hnonab ⟨ψ.ker, inferInstance, hidx⟩
+    rw [Subgroup.index_ker, MonoidHom.range_eq_top.2 hsurj, Subgroup.card_top, lyCardUnitsInt]
+  exact not_exists_normal_index_two hnonab ⟨ψ.ker, inferInstance, hidx⟩
 
 end CFSG.EvenSporadicStandard

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec16.Item1621StepsProofKDTwo
 import CFSG.RankThree.PartOne.S10.EmbeddingTransport
 import CFSG.RankThree.PartTwo.Sec16.KSL3TwoTailProofKP1End
 public import CFSG.GroupTheory.LocalCores.Layer
+import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.L514.Fitting
 
 public section
 
@@ -37,23 +38,10 @@ variable {S Y : Type*} [Group S] [Group Y]
 
 end QuotAct
 
-theorem layer_normal (X : Type*) [Group X] : (CFSG.layer X).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  have hle : CFSG.layer X ≤ (CFSG.layer X).comap (MulAut.conj g).toMonoidHom := by
-    refine sSup_le fun J hJ => ?_
-    rw [← Subgroup.map_le_iff_le_comap]
-    exact CFSG.LocalCores.component_le_layer (CFSG.LocalCores.isComponent_map_mulEquiv _ hJ)
-  exact hle hn
-
-theorem generalizedFitting_normal (X : Type*) [Group X] : (CFSG.generalizedFitting X).Normal := by
-  have := layer_normal X
-  change (CFSG.fittingSubgroup X ⊔ CFSG.layer X).Normal
-  infer_instance
-
 theorem eq_one_of_fix_generalizedFitting {X S : Type} [Group X] [Finite X] [Group S]
     [Group.IsPerfect S] (φ : S →* MulAut X)
     (hfix : ∀ s, ∀ x ∈ CFSG.generalizedFitting X, φ s x = x) : φ = 1 := by
-  have hFn := generalizedFitting_normal X
+  have hFn := GH74.Uniqueness.SU.SU7.Gen.normal_generalizedFitting X
   refine MonoidHom.ext fun s => MulEquiv.ext fun x => ?_
   have hcen : ∀ t, x⁻¹ * φ t x ∈ Subgroup.centralizer (CFSG.generalizedFitting X : Set X) := by
     intro t
@@ -177,7 +165,7 @@ theorem ks1624MaxLocalAct_holds : KS1624MaxLocalAct := by
   let φ : ↥K →* MulAut (↥R ⧸ Q') := ψ.comp (Subgroup.inclusion hKM)
   have hS : ActHyp ↥K := actHyp_of_data hKp hVK hVe hVc hF4 hquot
   have hXK : CFSG.IsKGroup (↥R ⧸ Q') :=
-    CFSG.RankThree.PartOne.EmbeddingTransport.isKGroup_quotient (isKGroup_of_le hMK hRM) Q'
+    IsKGroup.quotient (isKGroup_of_le hMK hRM) Q'
   have hX3 : ¬ 3 ∣ Nat.card (↥R ⧸ Q') := fun h =>
     hR3 (h.trans (Subgroup.card_quotient_dvd_card Q'))
   have hX2 : CFSG.pCore 2 (↥R ⧸ Q') = ⊥ := by

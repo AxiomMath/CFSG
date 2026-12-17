@@ -9,6 +9,7 @@ public import CFSG.GH74.GLS.Stage4.Q9.PermCharInputs
 public meta import CFSG.GH74.GLS.Stage4.Q9.PermCharInputs
 public import Certificates.Certificate5100
 public import Certificates.Certificate5101
+import Certificates.Kernel.Direct.C5101
 
 public section
 
@@ -19,9 +20,6 @@ open CFSG.TwoRankLowerBound.Helpers
 theorem mk_one_mem_BL_iff (M : SL2) :
     (⟨M, 1⟩ : Lg) ∈ BL ↔ (M : Matrix (Fin 2) (Fin 2) F9) 1 0 = 0 := by
   simp [mem_BL_iff, inBL]
-
-theorem card_BL : Nat.card BL = 144 :=
-  Certificates.certificate5101.1
 
 @[expose] noncomputable def indB : Lg → ℂ := inducedFunction BL (fun _ => 1)
 
@@ -68,18 +66,14 @@ theorem card_filter_eq_card_mul_card_filter {G ι : Type*} [Group G] [Fintype G]
     _ = Nat.card H * (Finset.univ.filter fun i : ι => P (rep i)).card := by
         rw [← Finset.mul_sum, Finset.card_filter]
 
-theorem repPt_spec : ∀ x : Lg,
-    (Finset.univ.filter fun p : Option F9 => (repPt p)⁻¹ * x ∈ BL).card = 1 :=
-  Certificates.certificate5101.2.1
-
 @[expose] def aTab (l : Lg) : ℤ :=
   (((Finset.univ.filter fun x : Lg => x⁻¹ * l * x ∈ BL).card / 144 : ℕ) : ℤ) - 1
 
 theorem card_conj_mem_BL (l : Lg) :
     (Finset.univ.filter fun x : Lg => x⁻¹ * l * x ∈ BL).card =
       144 * (Finset.univ.filter fun p : Option F9 => (repPt p)⁻¹ * l * repPt p ∈ BL).card := by
-  rw [← card_BL]
-  exact card_filter_eq_card_mul_card_filter BL repPt repPt_spec (fun x => x⁻¹ * l * x ∈ BL) (by
+  rw [← CertificateChecks.Batch5101.card_BL]
+  exact card_filter_eq_card_mul_card_filter BL repPt CertificateChecks.KernelDirect.C5101.repPt_spec (fun x => x⁻¹ * l * x ∈ BL) (by
     intro x h hh
     have e : (x * h)⁻¹ * l * (x * h) = h⁻¹ * (x⁻¹ * l * x) * h := by group
     rw [e, Subgroup.mul_mem_cancel_right BL hh, Subgroup.mul_mem_cancel_left BL (BL.inv_mem hh)])
@@ -91,7 +85,7 @@ theorem aTab_eq_aTabFast (l : Lg) : aTab l = aTabFast l := by
 theorem indB_apply (l : Lg) :
     indB l = ((Finset.univ.filter fun x : Lg => x⁻¹ * l * x ∈ BL).card : ℂ) / 144 := by
   unfold indB inducedFunction
-  rw [card_BL]
+  rw [CertificateChecks.Batch5101.card_BL]
   simp only [dite_eq_ite]
   rw [Finset.sum_boole]
   push_cast

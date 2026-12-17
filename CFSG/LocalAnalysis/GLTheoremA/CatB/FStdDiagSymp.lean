@@ -86,7 +86,7 @@ theorem fstdSymp_bc
       have hLC := lieCompExport_conj_sp slFactorFacts_holds slAltSixFacts_holds
         suFactorFacts_holds suAltSixFacts_holds spFactorFacts_holds spAltSixFacts_holds
         spFourTwoFacts_holds Nat.prime_two hn hK hm hne (by decide) x hx
-      obtain ⟨eC⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv
+      obtain ⟨eC⟩ := psimple_equiv
         (I.equivMapOfInjective e.toMonoidHom e.injective)
       exact hLC.a6 ⟨I.map e.toMonoidHom, hI', ⟨eC.symm.trans eA⟩⟩
 

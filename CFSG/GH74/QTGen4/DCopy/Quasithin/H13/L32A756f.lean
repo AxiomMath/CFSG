@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A756f
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A756c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A756d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -32,7 +33,7 @@ theorem exists_comm_of_fix_F4 (C : Ctx753 T L V K)
   have hcomm_of : ∀ {c : G}, c * w * c⁻¹ = w → c * w = w * c := fun {c} hc => by
     calc c * w = (c * w * c⁻¹) * c := by group
       _ = w * c := by rw [hc]
-  rcases M755.eq_one_or_eq_of_card_two C.card_V1 hz1 hzne hw1 with e1 | e1
+  rcases eq_one_or_eq_of_mem_of_card_eq_two C.card_V1 hz1 hzne hw1 with e1 | e1
   · refine ⟨h, hh, hcomm_of ?_, rfl⟩
     calc h * w * h⁻¹ = w * (w⁻¹ * (h * w * h⁻¹)) := by group
       _ = w := by rw [e1, mul_one]
@@ -46,7 +47,7 @@ theorem exists_comm_of_fix_F4 (C : Ctx753 T L V K)
       exact (C.Φ_eq_one_iff E ⟨q, hqH⟩).2 hq
     have hq1 : w⁻¹ * (q * w * q⁻¹) ∈ fsuV1 T V := C.mem_V1_of_θG E hqH hwU (by
       rw [C.θG_conj E hqH hwU, hΦq, map_one, MulAut.one_apply])
-    rcases M755.eq_one_or_eq_of_card_two C.card_V1 hz1 hzne hq1 with e2 | e2
+    rcases eq_one_or_eq_of_mem_of_card_eq_two C.card_V1 hz1 hzne hq1 with e2 | e2
     · exfalso
       apply hqw
       apply hcomm_of
@@ -113,7 +114,7 @@ theorem class_p0_F4 (C : Ctx753 T L V K)
   have hN' : ¬ C.ΦX E X ≤ g2Derived (ZMod 2) →
       sSubG ≤ Subgroup.normalizer (C.ΦX E X : Set ↥(quasithinG2 (ZMod 2))) := by
     intro hnd g hg
-    obtain ⟨a, ha, haD⟩ := IsConcreteLE.not_le_iff_exists.1 hnd
+    obtain ⟨a, ha, haD⟩ := not_le_iff_exists_mem_notMem.1 hnd
     obtain ⟨u, hu, rfl⟩ := (C.mem_ΦX E hXH).1 ha
     refine hnormg g ?_ (M755.sSubG_fix hg)
     by_cases hgD : g ∈ g2Derived (ZMod 2)

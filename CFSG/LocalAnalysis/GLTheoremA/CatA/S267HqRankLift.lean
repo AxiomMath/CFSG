@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I10_20
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.D44
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CenterHopf
 import CFSG.Quasithin.Background.G8Dihedral
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -16,11 +18,6 @@ open CFSG.Assembly.RankThreeEven (localRank)
 section Witness
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem le_twoLocalRank_of_witness {q n : ℕ} (hq : q.Prime) {S E : Subgroup X}
-    (hS : IsPGroup 2 S) (hSne : S ≠ ⊥) (hES : E ≤ normalizer (S : Set X))
-    (hE : IsElemAbelian q E) (hEc : Nat.card E = q ^ n) : n ≤ GLATwoLocalRank q X :=
-  i1020_le_glaTwoLocalRank hq hS hSne hES hE hEc
 
 theorem exists_witness_of_le {q n : ℕ} (hq : q.Prime) (hn : 0 < n)
     (h : n ≤ GLATwoLocalRank q X) :
@@ -105,7 +102,7 @@ theorem exists_witness_of_surj (hnc : ∃ a b : F, a * b ≠ b * a) {q n : ℕ} 
         E ≤ normalizer (S : Set X) ∧ IsElemAbelian q E ∧ Nat.card E = q ^ n := by
   have : Fact q.Prime := ⟨hq⟩
   obtain ⟨a₀, b₀, hab₀⟩ := hnc
-  have hF1 : ⁅(⊤ : Subgroup F), (⊤ : Subgroup F)⁆ = ⊤ := i1020_commutator_top ⟨a₀, b₀, hab₀⟩
+  have hF1 : ⁅(⊤ : Subgroup F), (⊤ : Subgroup F)⁆ = ⊤ := commutator_top_eq_top ⟨a₀, b₀, hab₀⟩
   intro m
   induction m with
   | zero =>
@@ -239,7 +236,7 @@ theorem le_twoLocalRank_of_surj (hnc : ∃ a b : F, a * b ≠ b * a) {q n : ℕ}
     exact Nat.zero_le _
   obtain ⟨S, hS, hSne, E, hES, hE, hEc⟩ :=
     exists_witness_of_surj hnc hq hq2 hn hV hVc hcen (Nat.card X) X le_rfl φ hφ
-  exact le_twoLocalRank_of_witness hq hS hSne hES hE hEc
+  exact HardMathSupport.Solomon.Coordinator.i1020_le_glaTwoLocalRank hq hS hSne hES hE hEc
 
 end Lift
 
@@ -251,7 +248,7 @@ omit [Finite F] in
 theorem ker_eq_center_of_surj (hnc : ∃ a b : F, a * b ≠ b * a) {L : Type} [Group L]
     (ψ : L →* F) (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ center L) : ψ.ker = center L := by
   refine le_antisymm hker fun z hz => ?_
-  have hZF : center F = ⊥ := i1021_center_eq_bot hnc
+  have hZF : center F = ⊥ := center_eq_bot_of_nonabelian hnc
   have : ψ z ∈ center F := map_center_le_center hψ ⟨z, hz, rfl⟩
   rw [hZF, mem_bot] at this
   exact this
@@ -323,7 +320,7 @@ theorem le_twoLocalRank_of_section {F : Type} [Group F] {q r : ℕ} (hq : q.Prim
   have : Fact q.Prime := ⟨hq⟩
   obtain ⟨E, -, hE, hEc⟩ := CFSG.LocalAnalysis.GLTheoremB.exists_le_isElemAbelian_card hE₀
     (n := r) (by rw [hE₀c]; exact pow_dvd_pow q hr)
-  refine le_twoLocalRank_of_witness hq hU hUne (E := E.map H₁.subtype) ?_
+  refine HardMathSupport.Solomon.Coordinator.i1020_le_glaTwoLocalRank hq hU hUne (E := E.map H₁.subtype) ?_
     (CFSG.SectionRank.isElemAbelian_map hE _) ?_
   · rintro _ ⟨x, -, rfl⟩
     exact x.2.1

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.SimpleFusion
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -15,7 +16,7 @@ theorem swap_isConj_iff (m : ℕ) (a b c d : ZMod m) :
   · rintro ⟨g, hg⟩
     obtain ⟨⟨u, v, f⟩, rfl⟩ := (coordinateEquiv m).symm.surjective g
     change element m u v f * element m a b 1 * (element m u v f)⁻¹ = element m c d 1 at hg
-    rcases swap_exponent_cases f with rfl | rfl
+    rcases zmod2_cases f with rfl | rfl
     · rw [conjugate_swap_by_base, element_eq_iff] at hg
       obtain ⟨h1, h2, -⟩ := hg
       rw [← h1, ← h2]
@@ -36,14 +37,9 @@ theorem element_swap_sq_mem_Z (n : ℕ) (hn : 1 ≤ n) (a b : ZMod (2 ^ n)) :
     element_mem_center_iff _ (Nat.one_lt_two_pow (by omega))]
   exact ⟨rfl, rfl⟩
 
-theorem half_add_half (n : ℕ) (hn : 1 ≤ n) :
-    ((2 ^ n / 2 : ℕ) : ZMod (2 ^ n)) + ((2 ^ n / 2 : ℕ) : ZMod (2 ^ n)) = 0 := by
-  rw [← Nat.cast_add, ← two_mul, Nat.mul_div_cancel' (dvd_pow_self 2 (by omega)),
-    ZMod.natCast_self]
-
 theorem neg_half (n : ℕ) (hn : 1 ≤ n) :
     -((2 ^ n / 2 : ℕ) : ZMod (2 ^ n)) = ((2 ^ n / 2 : ℕ) : ZMod (2 ^ n)) := by
-  linear_combination -(half_add_half n hn)
+  linear_combination -(CFSG.Wreathed.vCyclic_twice_half_height n hn)
 
 theorem half_ne_zero (n : ℕ) (hn : 1 ≤ n) : ((2 ^ n / 2 : ℕ) : ZMod (2 ^ n)) ≠ 0 := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
@@ -118,7 +114,7 @@ theorem mem_closure_x_x2_iff (n : ℕ) (hn : 1 ≤ n) (w : Wreath (2 ^ n)) :
         Subgroup.closure {Original.x (2 ^ n), Original.x2 (2 ^ n)} := by
       have hprod : Original.x2 (2 ^ n) * Original.x (2 ^ n) =
           element (2 ^ n) 0 ((2 ^ n / 2 : ℕ) : ZMod (2 ^ n)) 0 := by
-        rw [x2_eq_element, x_eq_element, element_base_mul, half_add_half n hn, zero_add]
+        rw [x2_eq_element, x_eq_element, element_base_mul, CFSG.Wreathed.vCyclic_twice_half_height n hn, zero_add]
       rw [← hprod]
       exact Subgroup.mul_mem _ hx2 hx
     obtain ⟨ha | ha, hb | hb⟩ := hsq <;> subst ha <;> subst hb
@@ -149,7 +145,7 @@ theorem V_sq_mem_Z (n : ℕ) (hn : 2 ≤ n) (v : Wreath (2 ^ n)) (hv : v ∈ Ori
   obtain ⟨⟨a, b, e⟩, rfl⟩ := (coordinateEquiv (2 ^ n)).symm.surjective v
   change element _ a b e ∈ _ at hv
   change element _ a b e ^ 2 ∈ _
-  rcases swap_exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · rw [mem_V_iff _ (four_dvd_two_pow n hn)] at hv
     rw [element_base_pow, mem_Z_iff _ hm, two_nsmul, two_nsmul]
     refine ⟨rfl, ?_⟩
@@ -157,7 +153,7 @@ theorem V_sq_mem_Z (n : ℕ) (hn : 2 ≤ n) (v : Wreath (2 ^ n)) (hv : v ∈ Ori
     · rw [sub_eq_zero.mp h]
     · have hab : a = b + ((2 ^ n / 2 : ℕ) : ZMod (2 ^ n)) := by rw [← h]; abel
       rw [hab]
-      linear_combination half_add_half n (by omega)
+      linear_combination CFSG.Wreathed.vCyclic_twice_half_height n (by omega)
   · exact element_swap_sq_mem_Z n (by omega) a b
 
 theorem V_inf_base (n : ℕ) (hn : 2 ≤ n) (v : Wreath (2 ^ n)) (hv : v ∈ Original.V (2 ^ n))

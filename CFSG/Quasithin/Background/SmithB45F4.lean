@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.SmithB45TorF4
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LieType.Ree.LargeReeFixedGroupOddCore
 public import CFSG.Quasithin.Background.SmithB45TorCrit
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -103,7 +104,7 @@ theorem asB45ReeF4Large_holds :
   have hK' : Nat.card K = 2 ^ (2 * a + 1) := by rw [hK, hfa]
   have hZL : Subgroup.center ↥L = ⊥ := by
     have : Group.IsPerfect ↥L := hq.1
-    have : Finite (MulAut V) := B42Disp.finite_mulAut
+    have : Finite (MulAut V) := finite_mulAut_z
     set π : ↥L →* LieType.Ree.reeFixed LieType.Ree.ReeTag.F4 K a :=
       (LieType.Ree.ReeTag.reeFixedEquivReeGamma K a).symm.toMonoidHom.comp
         (e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center ↥L))) with hπ

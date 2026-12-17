@@ -2,6 +2,8 @@ module
 
 public import CFSG.Monster.B.Fischer.DesignRecognition
 public import CFSG.Monster.B.Fischer.Bits22
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -269,7 +271,7 @@ theorem fixed_of_gens
     {q : V₀ ⧸ E₀} (ha : rhoE m22a q = q) (hb : rhoE m22b q = q)
     (g : CFSG.Blueprint.NativeSporadic.M22) : rhoE g q = q := by
   have hg : g ∈ Subgroup.closure ({m22a, m22b} : Set CFSG.Blueprint.NativeSporadic.M22) := by
-    rw [closure_pair_eq_top m22_eq]; exact Subgroup.mem_top g
+    rw [closure_pair_top m22_eq]; exact Subgroup.mem_top g
   induction hg using Subgroup.closure_induction with
   | mem x hx =>
     rcases hx with rfl | rfl
@@ -367,8 +369,6 @@ theorem finrank_W₀ : Module.finrank (ZMod 2) W₀ = 10 := by
   have h := Submodule.finrank_quotient_add_finrank K₀
   rw [finrank_K₀, Module.finrank_fintype_fun_eq_card, Fintype.card_coe, card_X₀] at h
   omega
-
-theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
 
 theorem eq_K₀
     {U : Submodule (ZMod 2) V₀} (hEU : E₀ ≤ U)

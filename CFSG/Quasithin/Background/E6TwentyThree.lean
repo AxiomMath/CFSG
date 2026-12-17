@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.E6TwentyTwo
+import CFSG.Shared.Foundations.Basic_6
 
 public section
 
@@ -46,15 +47,15 @@ theorem false_of_dichotomy (h311 : Theorem311Stmt) (hV : IsElemAbelian 2 V) (h :
   have hLUt : ∀ t : G, CFSG.conjugate L t ≤
       Subgroup.centralizer ((CFSG.conjugate U t : Subgroup G) : Set G) := by
     intro t
-    rw [← BenderBranch.conjugate_centralizer]
-    exact BenderBranch.conjugate_mono hLU t
+    rw [← ComponentClassification.GSLit.conjugate_centralizer]
+    exact LocalAnalysis.GorensteinLyons.conjugate_mono_wc hLU t
   have hconj : ∀ g : G, g⁻¹ * x * g ∈ CFSG.conjugate L g ∧ (g⁻¹ * x * g) ^ p = 1 ∧
       g⁻¹ * x * g ∉ Subgroup.centralizer ((CFSG.conjugate L g : Subgroup G) : Set G) := by
     intro g
-    refine ⟨BenderBranch.mem_conjugate_iff.2 (by group; exact hxL), ?_, ?_⟩
+    refine ⟨ComponentClassification.SolAltLit.mem_conjugate_iff_conj.2 (by group; exact hxL), ?_, ?_⟩
     · rw [show g⁻¹ * x * g = g⁻¹ * x * g⁻¹⁻¹ by rw [inv_inv], conj_pow, hxp]
       group
-    · rw [← BenderBranch.conjugate_centralizer, BenderBranch.mem_conjugate_iff]
+    · rw [← ComponentClassification.GSLit.conjugate_centralizer, ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
       intro hx
       apply hxC
       have : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
@@ -73,7 +74,7 @@ theorem false_of_dichotomy (h311 : Theorem311Stmt) (hV : IsElemAbelian 2 V) (h :
     have hc1 : ⁅L, CFSG.conjugate L t⁆ = ⊥ := (hdich t ht).resolve_left hne₁
     have hxg : t * t₀⁻¹ ∈ T := T.mul_mem ht (T.inv_mem ht₀)
     have heqg : CFSG.conjugate (CFSG.conjugate L (t * t₀⁻¹)) t₀ = CFSG.conjugate L t := by
-      rw [BenderBranch.conjugate_conjugate, inv_mul_cancel_right]
+      rw [H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel_right]
     have hc2 : ⁅CFSG.conjugate L t₀, CFSG.conjugate L t⁆ = ⊥ := by
       rcases hdich _ hxg with he | he
       · exfalso
@@ -88,8 +89,8 @@ theorem false_of_dichotomy (h311 : Theorem311Stmt) (hV : IsElemAbelian 2 V) (h :
     have hDV : D ≤ V := inf_le_left.trans (inf_le_left.trans hUV)
     have hD1 : D ≠ ⊥ := by
       intro h0
-      have h1 := mQuot_inf_le (U := U ⊓ CFSG.conjugate U t₀) (U' := CFSG.conjugate U t) hV2
-      have h2 := mQuot_inf_le (U := U) (U' := CFSG.conjugate U t₀) hV2
+      have h1 := LocalAnalysis.WeakClosure81.mQuot_inf_le_add (U := U ⊓ CFSG.conjugate U t₀) (U' := CFSG.conjugate U t) hV2
+      have h2 := LocalAnalysis.WeakClosure81.mQuot_inf_le_add (U := U) (U' := CFSG.conjugate U t₀) hV2
       rw [← hDdef, h0, (hUt t ht).2] at h1
       rw [hU1, (hUt t₀ ht₀).2] at h2
       omega
@@ -107,7 +108,7 @@ theorem false_of_dichotomy (h311 : Theorem311Stmt) (hV : IsElemAbelian 2 V) (h :
       (hconj t).2.2
     have h4 : CFSG.Open.pRank p (Subgroup.centralizer (D : Set G)) ≤ 2 :=
       (CFSG.SectionRank.pRank_mono hp.one_lt (Subgroup.centralizer_le_normalizer _)).trans
-        ((A1b.pRank_le_evenRank hp hp2 ⟨D, hD1, hV2.to_le hDV, rfl⟩).trans h.qtke.2.2)
+        ((RankThree.PartOne.Sec12Two.pRank_le_evenRank_of_isTwoLocal hp hp2 ⟨D, hD1, hV2.to_le hDV, rfl⟩).trans h.qtke.2.2)
     omega
   obtain ⟨t₀, ht₀, ht₀orb⟩ := horbit
   set Y := L ⊔ CFSG.conjugate L t₀ with hYdef
@@ -124,10 +125,10 @@ theorem false_of_dichotomy (h311 : Theorem311Stmt) (hV : IsElemAbelian 2 V) (h :
       rw [Subgroup.map_sup]
       refine sup_le (hmem t ht) ?_
       have := hmem (t₀ * t) (T.mul_mem ht₀ ht)
-      rwa [← BenderBranch.conjugate_conjugate] at this
+      rwa [← H13.A7.conjugate_conjugate_eq_conjugate_mul] at this
     have heq : CFSG.conjugate Y t = Y :=
-      Subgroup.eq_of_le_of_card_ge hle (BenderBranch.card_conjugate Y t).ge
-    exact BenderBranch.conjugate_eq_iff_mem_normalizer.1 heq
+      Subgroup.eq_of_le_of_card_ge hle (LocalAnalysis.GorensteinLyons.card_conjugate_wc Y t).ge
+    exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.1 heq
   set W := V ⊓ Subgroup.centralizer (Y : Set G) with hWdef
   have hWV : W ≤ V := inf_le_left
   have hUU : U ⊓ CFSG.conjugate U t₀ ≤ W := by
@@ -144,7 +145,7 @@ theorem false_of_dichotomy (h311 : Theorem311Stmt) (hV : IsElemAbelian 2 V) (h :
       Subgroup.mem_centralizer_singleton_iff.1 (hYy hl)
   have hWq : E3.mQuot V W ≤ 2 := by
     have h1 := E3.mQuot_mono (V := V) hUU
-    have h2 := mQuot_inf_le (U := U) (U' := CFSG.conjugate U t₀) hV2
+    have h2 := LocalAnalysis.WeakClosure81.mQuot_inf_le_add (U := U) (U' := CFSG.conjugate U t₀) hV2
     rw [hU1, (hUt t₀ ht₀).2] at h2
     omega
   have hW1 : W ≠ ⊥ := by
@@ -157,7 +158,7 @@ theorem false_of_dichotomy (h311 : Theorem311Stmt) (hV : IsElemAbelian 2 V) (h :
   have hWM : ¬ Subgroup.centralizer (W : Set G) ≤ M := fun hle => hLM (hLW.trans hle)
   have hWΓ : W ∈ gammaE64 V M := mem_gammaE64_of_mQuot_lt hV h hWV hW1 hWM (by omega)
   have hTW : T ≤ Subgroup.normalizer (W : Set G) :=
-    B2F.le_normalizer_inf h.normal (B2F.le_normalizer_centralizer hTY)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf h.normal (B6.le_normalizer_centralizer hTY)
   exact hWM (e6_13 h311 h hWV hW1 hWΓ.2.2.2 hTW)
 
 end Orbit
@@ -179,7 +180,7 @@ theorem exists_three_of_alt {L : Subgroup G} (hs : IsShort2 L)
       have : blockU L = ⊥ := (Subgroup.eq_bot_iff_forall _).2 hall
       rw [this, Subgroup.card_bot] at hU4
       omega
-    have huL : u ∈ L := (C1.blockU_le_blockQ hs).trans (C1.blockQ_le L) huU
+    have huL : u ∈ L := (H13.Ch4.G2Ru.blockU_le_blockQ hs).trans (Setup.Campbell.blockQ_le_self L) huU
     refine ⟨c, hcL, hc3 ▸ pow_orderOf_eq_one c, ?_, ?_⟩
     · intro h1
       rw [h1, orderOf_one] at hc3

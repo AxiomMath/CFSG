@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch9KGFFG2Model
 public import CFSG.Quasithin.Vol2.Ch9KGFFB51
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -79,27 +81,27 @@ theorem natural_of_card_g24 [Finite V] (h2 : B51Part2 L) (hN : Nat.card ↥L = 2
   rcases hl with ⟨n, F, _, _, hF, π, hπ⟩ | ⟨n, F, _, _, hF, π, hπ⟩ | ⟨n, F, _, _, hF, π, hπ⟩ |
     h | h | ⟨F, _, _, hF, π, hπ⟩ | ⟨F, _, _, hF, π, hπ⟩
   · have hc := card_eq_of_nat_realizes1527d hπ
-    rw [card_statedSL_two1527d, hF, hN] at hc
+    rw [GH74.GLS.Stage4.Rest.ng_card_statedSL, hF, hN] at hc
     exact absurd hc.symm (sl2_ne_g24 n)
   · have hc := card_eq_of_nat_realizes1527d hπ
     have hI : Finset.Icc 1 2 = {1, 2} := by decide
     rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, hF, hN, hI,
       Finset.prod_pair (by norm_num)] at hc
     exact absurd hc.symm (sp4_ne_g24 n)
-  · have := FFC.charP_two_of_card_pow hF
+  · have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     have hcard : Nat.card ↥L = Nat.card ↥(CFSG.Open.quasithinG2 F) :=
       (Nat.card_congr (Equiv.ofBijective π
-        ⟨FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
+        ⟨FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
     rw [card_quasithinG2_1527d hF, hF, hN] at hcard
     have hn := eq_two_of_g2_eq_g24 n hcard.symm
     subst hn
     exact ⟨F, inferInstance, inferInstance, by rw [hF]; norm_num, π, hπ⟩
   · exact (not_alternatingNatural1527d (n := 6) (by norm_num) (by rw [hN]; decide) h).elim
   · obtain ⟨π, hπ⟩ := h
-    have hinj := FFC.injective_of_faithful_sec (FFC.altDn_faithful (by norm_num)) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFC.altDn_faithful (by norm_num)) hπ
     have hc : Nat.card ↥(alternatingGroup (Fin 8)) = Nat.card ↥L :=
       Nat.card_congr (Equiv.ofBijective π ⟨hinj, hπ.1⟩)
-    rw [card_alternatingGroup1527d 8 (by norm_num), hN] at hc
+    rw [Vol2.Ch10.SecA.card_alt 8 (by norm_num), hN] at hc
     exact absurd hc (by decide)
   · have hG2 := card_quasithinG2_1527d hF
     rw [hF] at hG2
@@ -174,23 +176,12 @@ open CFSG.Quasithin.JonesParshall
 
 variable {F : Type} [Field F]
 
-theorem g2A_injective' : Function.Injective (g2A : SL3 F →* ↥(cayleyGroup F)) := by
-  intro A B h
-  have hu : ∀ u : Fin 3 → F, (A : Matrix (Fin 3) (Fin 3) F) *ᵥ u =
-      (B : Matrix (Fin 3) (Fin 3) F) *ᵥ u := by
-    intro u
-    have h1 := congrArg (fun g : ↥(cayleyGroup F) =>
-      (g : quasithinZorn F ≃ₗ[F] quasithinZorn F) ((0 : F), u, (0 : Fin 3 → F), (0 : F))) h
-    simp only [g2A_apply, gAFun] at h1
-    exact congrArg (fun x : quasithinZorn F => x.2.1) h1
-  exact Subtype.ext (Matrix.ext_iff_mulVec.mpr hu)
-
 theorem not_noOrderFour_cayley [CharP F 2] :
     ¬ CFSG.QuasithinUnique.L246C127.NoOrderFour ↥(cayleyGroup F) := by
   intro h
   apply not_noOrderFour_sl3_charTwo (F := F)
   intro g hg
-  apply g2A_injective'
+  apply g2A_injective
   rw [map_pow, map_one]
   exact h _ (by rw [← map_pow, hg, map_one])
 
@@ -231,7 +222,7 @@ theorem g24_facts
     QuotientGroup.lift_surjective_of_surjective _ _ (InternalSec.autOnHom_surjective hKYN) _
   have hπne : π.ker ≠ ⊤ := by
     intro htop
-    obtain ⟨a, b, hab⟩ := InternalSec.exists_noncomm_of_isQuasisimple hqA
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hqA
     obtain ⟨x, rfl⟩ := hπs a
     obtain ⟨y, rfl⟩ := hπs b
     have hx : x ∈ π.ker := by rw [htop]; exact Subgroup.mem_top x
@@ -292,7 +283,7 @@ theorem isIntDirect_or_natural_of_g24
   have hO2 : pCoreOf 2 (autOn Y U) = ⊥ := Setup.pCoreOf_autOn_eq_bot hred
   obtain ⟨hker, hcard, h4⟩ := g24_facts hKYc hYKY hred hqKY hqA hG2
   have hSA : SQTKGroup ↥(autOn KY U) :=
-    InternalSec.sqtkGroup_autOn hKYN (K8.sqtkGroup_of_le hSQ hKYY) hker
+    InternalSec.sqtkGroup_autOn hKYN (InternalSec.sqtkGroup_mono hSQ hKYY) hker
   obtain ⟨A, -, hA, hLA⟩ := FFD.exists_offender_of_commutator hVe hred hT hKYY hYKY hqA le_rfl hJ
   have hV2 : ∀ w ∈ U, w ^ 2 = 1 := fun w hw => by simpa [pow_two] using hVe.2 w hw
   obtain ⟨hB, -⟩ := InternalSec.b51Hyp_ffJ_autOn_of_b56_of_notFactor h56 hV2 hYU hKYY hYKY

@@ -3,6 +3,7 @@ module
 public import CFSG.Holt.H78.Sec4Prop43R2
 import CFSG.Holt.H78.Sec4Box
 import CFSG.Holt.H78.Sec4Prop43W
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -327,7 +328,7 @@ theorem exists_mem_fixSet_of_boxA (hS : Sec4Setting G Ω) (hαβ : α ≠ β)
     rw [mul_smul, mul_smul, (mem_fixingSubgroup_iff G).mp hxT _ h1, smul_inv_smul]
   refine C.exists_mem_fixSet_of_kerC hS hαβ hT hP hr inf_le_left hV1 hc₁ hc₂ hc₁₂
     (fun v hv => ⟨hfixc v hv c₁ hc₁A, hfixc v hv c₂ hc₂A⟩) (hP₀.trans inf_le_left)
-    fun p hp => mem_normalizer_of_forall_conj_mem (hconj p (hP₀ hp)) fun x hx => by
+    fun p hp => mem_normalizer_of_conj' (hconj p (hP₀ hp)) fun x hx => by
       have h := hconj p⁻¹ ((C.calP ⊓ stabilizer G (C.boxA A)).inv_mem (hP₀ hp)) x hx
       rwa [inv_inv] at h
 

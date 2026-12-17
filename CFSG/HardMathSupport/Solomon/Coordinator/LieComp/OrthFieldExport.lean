@@ -9,6 +9,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerSimple
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusFamilyOrbitModel
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailModelFamily
 import CFSG.RankThree.PartOne.KC.OrthogonalNoninnerPlaneWiring
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -35,7 +36,7 @@ private theorem eq_of_isComponentOf_of_normal_quasisimple {S : Type} [Group S] [
     {K' : Subgroup S} (hK' : CFSG.Open.IsComponentOf K' (fixSubgroup β)) : K' = J := by
   obtain ⟨-, h⟩ := component_mem_named_factors (ι := Unit) (fun _ => J)
     (fun _ => ⟨hJC, CFSG.Open.IsSubnormal.step hJC inferInstance (CFSG.Open.IsSubnormal.refl _),
-      LieSemisimple.open_isQuasisimple hJq⟩)
+      LocalAnalysis.GLTheoremA.T263.DX.open_of_native hJq⟩)
     (fun P hPC hP => by
       rw [iSup_const]
       exact LieSemisimple.perfect_le_of_solvable_quotient hJC hsol hPC
@@ -140,7 +141,7 @@ private theorem fieldAutT_layer_and_eq (S : SubfieldSetup k Q₀ Q σ p) (hd0 : 
   obtain ⟨hsimp, hnonab⟩ := matrix_simple_nonabelian hd0 S.hnd₀ S.hT₀
   have hJq : CFSG.IsQuasisimple ↥(subfieldDerivedImage k S.hext) :=
     CFSG.IsQuasisimple.of_mulEquiv (inclEquiv k S.hext hd0).symm
-      (LieSemisimple.isQuasisimple_of_isSimpleGroup hsimp hnonab)
+      (Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hsimp hnonab)
   have hJn := subfieldDerivedImage_normal k S.hext
   have hquot := fixedGroup_quotient_isPGroup k S.hext S.hnd₀ S.hT₀
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -162,7 +163,7 @@ private theorem exists_lieFactorData_cover (hOm : OmegaFactorFacts)
     rwa [Algebra.ringChar_eq k K] at hX'
   · have h2 : f x ∈ Subgroup.center ↥(⊤ : Subgroup ↥(orthDerived Q₀)) := hπk hx
     have h3 : x ∈ (Subgroup.center ↥(⊤ : Subgroup ↥(orthDerived Q₀))).comap f := h2
-    rwa [comap_center_of_surjective hX.perfect f hf hfk] at h3
+    rwa [StandardType.u3main_comap_center_of_surjective hX.perfect f hf hfk] at h3
 
 private theorem not_nonempty_altSix (hOm6 : OmegaAltSixFacts) (S : SubfieldSetup k Q₀ Q σ p)
     (hd : 7 ≤ d) :
@@ -196,15 +197,6 @@ section Descent
 
 variable {K : Type} [Field K] [Finite K] {d : ℕ} {f : ℕ}
 
-private theorem mem_inner_of_mem_D_odd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {Q : QuadraticForm K (Fin d → K)} (hg : OrthogonalGates Q f)
-    {β : MulAut (matrixProjectiveDerived Q)} (hβD : β ∈ (linearConjugationHom Q).range)
-    (hβp : β ^ p = 1) : ∃ t : matrixProjectiveDerived Q, MulAut.conj t = β := by
-  obtain ⟨-, k, hk⟩ := hg.2.2.1
-  have : (OuterAutomorphisms.inner (matrixProjectiveDerived Q)).Normal :=
-    OuterAutomorphisms.inner_normal _
-  exact mem_of_pow_eq_one_of_relIndex_eq_two_pow hk hp hp2 hβD hβp
-
 private theorem outer_order_prime {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G : Type} [Group G]
     {Q : QuadraticForm K (Fin d → K)} (e : G ≃* matrixProjectiveDerived Q)
     (hg : OrthogonalGates Q f) (β : MulAut G) (hβ : β ^ p = 1)
@@ -221,25 +213,6 @@ private theorem outer_order_prime {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G : 
   have : Fact p.Prime := ⟨hp⟩
   exact orderOf_eq_prime hβ' hne1
 
-omit [Finite K] in
-private theorem mem_E_of_pow_eq_one_orth {p : ℕ} (hp : p.Prime) {Q : QuadraticForm K (Fin d → K)}
-    (hg : OrthogonalGates Q f) (h : 3 < p ∨ projectivePointFamilyAut Q = ⊤)
-    {β : MulAut (matrixProjectiveDerived Q)} (hβp : β ^ p = 1) : β ∈ matrixProjectiveImage Q := by
-  rcases h with hp3 | htop
-  · have hpg : IsPGroup p (Subgroup.zpowers β) := by
-      intro g
-      obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp g.2
-      refine ⟨1, Subtype.ext ?_⟩
-      rw [pow_one, Subgroup.coe_pow, ← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
-        zpow_natCast, hβp, one_zpow]
-      rfl
-    have hK0 := hg.2.2.2.2.2.2.1 p hp hp3 _ hpg
-    have h1 : β ∈ projectivePointFamilyAut Q := hg.2.2.2.2.1 (hK0 (Subgroup.mem_zpowers β))
-    rw [hg.2.2.2.2.2.1] at h1
-    exact h1
-  · have h1 : β ∈ projectivePointFamilyAut Q := htop ▸ Subgroup.mem_top β
-    rwa [hg.2.2.2.2.2.1] at h1
-
 variable {k : Subfield K} {Q₀ : QuadraticForm k (Fin d → k)} {σ : K ≃+* K} {p : ℕ}
 
 private structure OmegaFieldConj (G : Type) [Group G] (β : MulAut G) (ℓ p : ℕ) : Prop where
@@ -247,25 +220,6 @@ private structure OmegaFieldConj (G : Type) [Group G] (β : MulAut G) (ℓ p : �
     (Q₀ : QuadraticForm k (Fin d → k)) (Q : QuadraticForm K (Fin d → K)) (σ : K ≃+* K)
     (S : SubfieldSetup k Q₀ Q σ p) (e : G ≃* matrixProjectiveDerived Q),
     7 ≤ d ∧ ringChar K = ℓ ∧ MulAut.congr e β = fieldAutT Q σ S.hQσ
-
-omit [Finite K] in
-private theorem congr_trans_eq_fieldAutT {G : Type} [Group G]
-    {Q Q' : QuadraticForm K (Fin d → K)} (S : SubfieldSetup k Q₀ Q' σ p)
-    (φ : G ≃* matrixProjectiveDerived Q) (Θ : matrixProjectiveDerived Q ≃* matrixProjectiveDerived Q')
-    (β : MulAut G) (U : similarityPairs Q)
-    (hU : matrixProjectiveConjugationHom Q U = MulAut.congr φ β) (g' : similarityPairs Q')
-    (hl : g'.val.left = 1) (hr : g'.val.right = σ)
-    (hΘ : ∀ x, Θ (matrixProjectiveConjugationHom Q U x) =
-      matrixProjectiveConjugationHom Q' g' (Θ x)) :
-    MulAut.congr (φ.trans Θ) β = fieldAutT Q' σ S.hQσ := by
-  have hg' : g' = fieldPair Q' σ S.hQσ := Subtype.ext (SemidirectProduct.ext hl hr)
-  refine MulEquiv.ext fun x => ?_
-  have h1 : (MulAut.congr (φ.trans Θ) β) x =
-      Θ (matrixProjectiveConjugationHom Q U (Θ.symm x)) := by
-    rw [hU, MulAut.congr_apply, MulAut.congr_apply]
-    rfl
-  rw [h1, hΘ, MulEquiv.apply_symm_apply, hg']
-  rfl
 
 private theorem lieCompExport_of_omegaFieldConj (hOm : OmegaFactorFacts) (hOm6 : OmegaAltSixFacts)
     {G : Type} [Group G] {β : MulAut G} {ℓ p : ℕ} (h : OmegaFieldConj G β ℓ p) :

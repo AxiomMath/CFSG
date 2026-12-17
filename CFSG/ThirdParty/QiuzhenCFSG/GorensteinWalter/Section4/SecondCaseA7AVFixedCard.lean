@@ -51,7 +51,7 @@ public theorem secondCase_a7_A_sup_twoCore_fixed_card_eq_six
         (theorem_2_6 hmin c)
   have hVnormal : IsNormalIn V c.H := by
     rw [← hVeqH]
-    exact twoCoreOf_isNormalIn c.H
+    exact twoCoreOf_isNormalIn_local c.H
   have hVleH : V ≤ c.H := hVnormal.1
   have hAVleH : AV ≤ c.H := sup_le hAleH hVleH
   have hAVleD : AV ≤ w.M ⊓ conjugateSubgroup w.M y := by

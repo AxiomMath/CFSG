@@ -1,6 +1,14 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.F618CompL2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -10,17 +18,6 @@ namespace F618Comp
 
 open CFSG.Assembly.LowTwoRank CFSG.GorensteinWalter
 open scoped commutatorElement
-
-theorem commutatorElement_mul_mul {D : Type*} [Group D] {k₁ k₂ z₁ z₂ : D}
-    (h₁₂ : z₁ * k₂ = k₂ * z₁) (h₂₁ : z₂ * k₁ = k₁ * z₂) (hz : z₁ * z₂ = z₂ * z₁) :
-    ⁅k₁ * z₁, k₂ * z₂⁆ = ⁅k₁, k₂⁆ := by
-  have e : z₂ * k₁⁻¹ = k₁⁻¹ * z₂ := (show Commute z₂ k₁ from h₂₁).inv_right
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc k₁ * z₁ * (k₂ * z₂) * (z₁⁻¹ * k₁⁻¹) * (z₂⁻¹ * k₂⁻¹)
-      = k₁ * (z₁ * k₂) * z₂ * z₁⁻¹ * k₁⁻¹ * z₂⁻¹ * k₂⁻¹ := by group
-    _ = k₁ * k₂ * (z₁ * z₂) * z₁⁻¹ * k₁⁻¹ * z₂⁻¹ * k₂⁻¹ := by rw [h₁₂]; group
-    _ = k₁ * k₂ * (z₂ * k₁⁻¹) * z₂⁻¹ * k₂⁻¹ := by rw [hz]; group
-    _ = k₁ * k₂ * k₁⁻¹ * k₂⁻¹ := by rw [e]; group
 
 theorem commutator_sup_eq {D : Type*} [Group D] {K Z : Subgroup D} [Group.IsPerfect ↥K]
     (hcomm : ∀ k ∈ K, ∀ z ∈ Z, k * z = z * k) (hZ : ∀ z ∈ Z, ∀ z' ∈ Z, z * z' = z' * z) :
@@ -34,7 +31,7 @@ theorem commutator_sup_eq {D : Type*} [Group D] {K Z : Subgroup D} [Group.IsPerf
     rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left K Z hZN] at hg₁ hg₂
     obtain ⟨k₁, hk₁, z₁, hz₁, rfl⟩ := hg₁
     obtain ⟨k₂, hk₂, z₂, hz₂, rfl⟩ := hg₂
-    rw [commutatorElement_mul_mul (hcomm k₂ hk₂ z₁ hz₁).symm (hcomm k₁ hk₁ z₂ hz₂).symm
+    rw [comm_mul_comm (hcomm k₂ hk₂ z₁ hz₁).symm (hcomm k₁ hk₁ z₂ hz₂).symm
       (hZ z₁ hz₁ z₂ hz₂)]
     exact Subgroup.commutator_le_self K (Subgroup.commutator_mem_commutator hk₁ hk₂)
   · calc K = ⁅K, K⁆ := Subgroup.commutator_eq_self.symm
@@ -60,7 +57,7 @@ theorem socle_of_caseThree {H₁ H₂ : Subgroup D}
   have h11 : 11 ≤ p := by omega
   obtain ⟨hs, hnab, hcard⟩ := isL2_facts hK hp2 (by rw [pow_one]; omega)
   rw [pow_one] at hcard
-  have : Group.IsPerfect ↥K := F6.isPerfect_of_isSimpleGroup hnab
+  have : Group.IsPerfect ↥K := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab
   have hZ : ∀ z ∈ Z, ∀ z' ∈ Z, z * z' = z' * z := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have : IsCyclic ↥Z := isCyclic_of_prime_card hZ3
@@ -80,7 +77,7 @@ theorem socle_of_caseThree {H₁ H₂ : Subgroup D}
     by_cases htK : t ∈ K
     · have hc : (⟨t, htK⟩ : ↥K) ∈ Subgroup.center ↥K :=
         Subgroup.mem_center_iff.mpr fun g => Subtype.ext (htC g g.2)
-      rw [center_eq_bot_of_isSimpleGroup hnab, Subgroup.mem_bot] at hc
+      rw [Helpers.center_eq_bot_of_noncommutative hnab, Subgroup.mem_bot] at hc
       exact congrArg Subtype.val hc
     · exfalso
       obtain ⟨y, hyK, hne⟩ := (hout t htT htK).1.2 1 K.one_mem
@@ -89,13 +86,13 @@ theorem socle_of_caseThree {H₁ H₂ : Subgroup D}
       group
   have hCodd : Odd (Nat.card ↥(Subgroup.centralizer (K : Set D))) :=
     odd_card_of_inf_eq_bot hT hTC
-  refine Or.inr ⟨K, hKn, isQuasisimple_of_isSimpleGroup hnab, hCodd,
+  refine Or.inr ⟨K, hKn, LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hnab, hCodd,
     notSL2_of_card_psl2_mod_eight hcard (by omega) h11, ?_⟩
   rintro ⟨f⟩
   exfalso
   have h1 := Nat.card_congr f.toEquiv
-  rw [hcard, card_alternating_six] at h1
-  have := le_psl2_card h11
+  rw [hcard, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
+  have := psl2_ge h11
   omega
 
 end F618Comp

@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoEscapeBlocksAux
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsII
 import CFSG.Alternating.Multipliers.Main
 import CFSG.GH74.Generic.GKFCover
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -26,10 +27,6 @@ theorem exists_noncomm_barM (hL : IsWeakSBlock M S L) :
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
   exact hq ((QuotientGroup.eq_one_iff x).mpr (hZ ▸ Subgroup.mem_top x))
 
-omit [Finite G] in
-theorem isPerfect_barM (hL : IsWeakSBlock M S L) : Group.IsPerfect ↥(barM M L) :=
-  Group.isPerfect_def.mpr hL.component.2.2.1
-
 theorem card_center_alt (hL : IsWeakSBlock M S L) {m : ℕ}
     (hm7 : m ≠ 7)
     (e : ↥(barM M L) ⧸ Subgroup.center ↥(barM M L) ≃* alternatingGroup (Fin m))
@@ -37,9 +34,9 @@ theorem card_center_alt (hL : IsWeakSBlock M S L) {m : ℕ}
     (h3 : 3 ∣ Nat.card (Subgroup.center ↥(barM M L))) :
     Nat.card (Subgroup.center ↥(barM M L)) = 3 ∧
       Nonempty (↥(barM M L) ⧸ Subgroup.center ↥(barM M L) ≃* alternatingGroup (Fin 6)) := by
-  have := isPerfect_barM hL
+  have := barM_isPerfect hL
   have := hL.component.2.2.2.toNontrivial
-  have hm5 : 5 ≤ m := five_le_of_isPerfect_mulEquiv_alternatingGroup e
+  have hm5 : 5 ≤ m := five_le_of_perfect_mulEquiv_alternatingGroup e
   have hdvd := CFSG.GH74.Generic.card_ker_dvd_hopfMultiplier inferInstance
     (CFSG.GH74.Generic.centralQuotientMap e)
     (CFSG.GH74.Generic.centralQuotientMap_surjective e)
@@ -63,7 +60,7 @@ theorem nineThreeTwo_of_center (hL : IsWeakSBlock M S L)
       Nonempty (↥(barM M L) ⧸ Subgroup.center ↥(barM M L) ≃* alternatingGroup (Fin 6))))
     (hodd : Odd (Nat.card (Subgroup.center ↥(barM M L))))
     (h3 : 3 ∣ Nat.card (Subgroup.center ↥(barM M L))) : NineThreeTwo M S L := by
-  have hperf := isPerfect_barM hL
+  have hperf := barM_isPerfect hL
   have hnab := exists_noncomm_barM hL
   have hbot : Subgroup.center ↥(barM M L) = ⊥ → False := fun hZ => by
     rw [hZ, Subgroup.card_bot] at h3

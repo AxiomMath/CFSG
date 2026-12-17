@@ -44,7 +44,7 @@ theorem s168e3_exists_permuting_nine_of_threeNat_isAlt_five
     have hAC : A ≤ Subgroup.normalizer
         (Subgroup.centralizer (H : Set (MulAut (Vtil V₀ V hV))) :
           Set (MulAut (Vtil V₀ V hV))) :=
-      hT.normal.trans (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup H)
+      hT.normal.trans (normalizer_le_centralizer_normalizer H)
     have hA : A ≤ Subgroup.normalizer (A : Set (MulAut (Vtil V₀ V hV))) :=
       Subgroup.le_normalizer (H := A)
     have h := (le_inf hA hAC).trans
@@ -72,7 +72,7 @@ theorem s168e3_exists_permuting_nine_of_threeNat_isAlt_five
   have hKq : CFSG.Open.IsQuasisimple ↥K :=
     CFSG.Quasithin.A3.isQuasisimple_iff_open.mp
       (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hKnab).1
-  have hHsimple : IsSimpleGroup ↥H := s16h_e3_isSimpleGroup_of_isAlt hA5
+  have hHsimple : IsSimpleGroup ↥H := S19.nineteen_seven_case_one_isSimpleGroup_of_isAlt hA5
   have hHq : CFSG.Open.IsQuasisimple ↥H := hT.quasi
   have hKcomp : IsComponentOf K A :=
     ⟨inf_le_left, CFSG.Open.IsSubnormal.step (inf_le_left : K ≤ A) hKnorm
@@ -80,7 +80,7 @@ theorem s168e3_exists_permuting_nine_of_threeNat_isAlt_five
   have hHcomp : IsComponentOf H A :=
     ⟨hT.le, CFSG.Open.IsSubnormal.step hT.le hHnorm
       (CFSG.Open.IsSubnormal.refl A), hHq⟩
-  have hHcard : Nat.card ↥H = 60 := s16h_e3_card_isAlt_five hA5
+  have hHcard : Nat.card ↥H = 60 := s15_Three_card_alt_five hA5
   have hFact3 : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hHcover : ∀ (Q : Type) [Group Q] [Finite Q],
       CFSG.Open.IsQuasisimple Q →

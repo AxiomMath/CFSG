@@ -2,23 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.ComponentClassification.CatFC
 
 open CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.CatLeaf
-
-private theorem e16_arith_eight_dvd_sq_sub_one {q : ℕ} (hq : q % 4 = 1) (i : ℕ) :
-    8 ∣ q ^ (2 * i) - 1 := by
-  have h2 : 8 ∣ q ^ 2 - 1 := by
-    obtain ⟨k, rfl⟩ : ∃ k, q = 4 * k + 1 := ⟨q / 4, by omega⟩
-    have e : (4 * k + 1) ^ 2 = 8 * (k * (2 * k + 1)) + 1 := by ring
-    rw [e, Nat.add_sub_cancel]
-    exact dvd_mul_right 8 _
-  have h3 : q ^ 2 - 1 ∣ (q ^ 2) ^ i - 1 ^ i := Nat.sub_dvd_pow_sub_pow _ _ _
-  rw [one_pow, ← pow_mul] at h3
-  exact dvd_trans h2 h3
 
 private theorem e16_arith_eight_pow_dvd_prod {q : ℕ} (hq : q % 4 = 1) (m : ℕ) :
     8 ^ m ∣ ∏ i ∈ Finset.Icc 1 m, (q ^ (2 * i) - 1) := by

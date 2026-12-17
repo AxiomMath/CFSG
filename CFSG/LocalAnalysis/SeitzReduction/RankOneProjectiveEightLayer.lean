@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneProjectiveEightStageZero
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneStageTransportQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -29,7 +31,7 @@ theorem RelSmallRootStage.exists_conj_eq_mul {N W R X U P : Subgroup G} {n : ℕ
   set u' : N := ⟨u, hUN hu⟩ with hu'
   have ht'R : QuotientGroup.mk' (W.subgroupOf N) t' ∈ relImg N W R := relMk_mem_relImg _ htR
   have ht'1 : QuotientGroup.mk' (W.subgroupOf N) t' ≠ 1 := fun h1 =>
-    htW ((relMk_eq_one_iff _).mp h1)
+    htW ((mk'_eq_one_iff _).mp h1)
   have hSet := hS.setup h3 ht'R ht'1
   have hu'U : QuotientGroup.mk' (W.subgroupOf N) u' ∈ relImg N W U := relMk_mem_relImg _ hu
   obtain ⟨gb, hgQ, -⟩ := hSet.zpowers_mul_t_mem hu'U
@@ -80,16 +82,6 @@ theorem inv_of_forall_conj_eq_mul {U : Subgroup G} {t : G} (htt : t * t = 1)
     _ = ((t * u) * (t * u)) * u⁻¹ := by group
     _ = u⁻¹ := by rw [h1, one_mul]
 
-omit [Finite G] in
-theorem comm_of_forall_conj_eq_inv {U : Subgroup G} {t : G} (hinv : ∀ u ∈ U, t * u * t⁻¹ = u⁻¹) :
-    ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := by
-  intro a ha b hb
-  have h1 := hinv _ (mul_mem ha hb)
-  have h2 : t * (a * b) * t⁻¹ = (t * a * t⁻¹) * (t * b * t⁻¹) := by group
-  rw [h2, hinv a ha, hinv b hb] at h1
-  have h3 : (a * b)⁻¹ = (b * a)⁻¹ := by rw [← h1, mul_inv_rev]
-  exact inv_injective h3
-
 theorem ncard_eq_eight_of_projectiveEight {D : Type} [Group D] {U R : Subgroup D}
     (hproj : GMSProjectiveEight U R) : (gmsRootConjugates (U ⊔ R) R).ncard = 8 := by
   obtain ⟨β, -⟩ := hproj
@@ -108,7 +100,7 @@ theorem exists_normal_index_two_of_relSmallRootStage_projectiveEight
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, -, -, hWU, -, hRN, -, hUN, -, hS⟩ := id hst
   have hS := @hS inferInstance
-  have htR : t ∈ W ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have htR : t ∈ W ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   have htN : t ∈ N := hRN htR
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
   have htW : t ∉ W := by
@@ -123,12 +115,12 @@ theorem exists_normal_index_two_of_relSmallRootStage_projectiveEight
     norm_num
   set tb := QuotientGroup.mk' (W.subgroupOf N) (⟨t, htN⟩ : N) with htb
   have htbR : tb ∈ relImg N W (W ⊔ zpowers t) := relMk_mem_relImg _ htR
-  have htb1 : tb ≠ 1 := fun h1 => htW ((relMk_eq_one_iff _).mp h1)
+  have htb1 : tb ≠ 1 := fun h1 => htW ((mk'_eq_one_iff _).mp h1)
   have hSet := hS.setup h3 htbR htb1
   have hC := hS.normalizer_inf_centralizer
   have hconjtU := hst.exists_conj_eq_mul h3 htR htW hW
   have hinv := inv_of_forall_conj_eq_mul htt hconjtU
-  have hUab := comm_of_forall_conj_eq_inv hinv
+  have hUab := abelian_of_inverts hinv
   have htNU : t ∈ normalizer (U : Set G) := by
     rw [mem_normalizer_iff]
     intro u
@@ -148,7 +140,7 @@ theorem exists_normal_index_two_of_relSmallRootStage_projectiveEight
       Finite.one_lt_card_iff_nontrivial.mp (by rw [hUbcard]; norm_num)
     obtain ⟨⟨ub, hub⟩, hub1⟩ := exists_ne (1 : relImg N W U)
     obtain ⟨x, hxU, rfl⟩ := exists_of_mem_relImg hub
-    exact ⟨x, hxU, fun hxW => hub1 (Subtype.ext ((relMk_eq_one_iff x).mpr hxW))⟩
+    exact ⟨x, hxU, fun hxW => hub1 (Subtype.ext ((mk'_eq_one_iff x).mpr hxW))⟩
   have hinvW : ∀ u ∈ U, u * u = 1 → u ∈ W := by
     intro u hu huu
     apply hUt u hu
@@ -158,8 +150,8 @@ theorem exists_normal_index_two_of_relSmallRootStage_projectiveEight
       _ = t * u := by group
   have hsqW : ∀ u ∈ U, u * u ∈ W := by
     intro u hu
-    have h1 := gms_sq_V hS.1 _ (mem_sup_left (relMk_mem_relImg (W := W) ⟨u, hUN hu⟩ hu))
-    rw [sq, ← map_mul, relMk_eq_one_iff] at h1
+    have h1 := gms_sq_V hS.1 _ (Subgroup.mem_sup_left (relMk_mem_relImg (W := W) ⟨u, hUN hu⟩ hu))
+    rw [sq, ← map_mul, mk'_eq_one_iff] at h1
     simpa using h1
   have hconjU : ∀ g : G, g⁻¹ * t * g ∉ U := by
     intro g hg
@@ -203,7 +195,7 @@ theorem exists_normal_index_two_of_relSmallRootStage_projectiveEight
   have hV2 : IsPGroup 2 V := IsPGroup.to_sup_of_normal_left' hU2 hz2 hzU
   have hmapU : ∀ g ∈ normalizer (V : Set G), ∀ u ∈ U, g * u * g⁻¹ ∈ U := by
     intro g hg u hu
-    have h1 : g * u * g⁻¹ ∈ V := (mem_normalizer_iff.mp hg u).mp (mem_sup_left hu)
+    have h1 : g * u * g⁻¹ ∈ V := (mem_normalizer_iff.mp hg u).mp (Subgroup.mem_sup_left hu)
     obtain ⟨u', hu', h2 | h2⟩ := Endings.exists_eq_or_eq_mul_of_mem_sup_zpowers htt hzU h1
     · rw [← h2]; exact hu'
     · exfalso
@@ -298,7 +290,7 @@ theorem exists_normal_index_two_of_relSmallRootStage_projectiveEight
     obtain ⟨u, huU, rfl⟩ := exists_of_mem_relImg hub
     have h1 := hall u huU
     have h2 : QuotientGroup.mk' (W.subgroupOf N) (⟨(w : G), hNV w.2⟩ * u *
-        (⟨(w : G), hNV w.2⟩ : N)⁻¹ * u⁻¹) = 1 := (relMk_eq_one_iff _).mpr (by simpa using h1)
+        (⟨(w : G), hNV w.2⟩ : N)⁻¹ * u⁻¹) = 1 := (mk'_eq_one_iff _).mpr (by simpa using h1)
     simp only [map_mul, map_inv] at h2
     rw [hψapply]
     set a := QuotientGroup.mk' (W.subgroupOf N) (⟨(w : G), hNV w.2⟩ : N)
@@ -306,7 +298,7 @@ theorem exists_normal_index_two_of_relSmallRootStage_projectiveEight
     have h3 : a * b * a⁻¹ = b := mul_inv_eq_one.mp h2
     calc b * a = (a * b * a⁻¹) * a := by rw [h3]
       _ = a * b := by group
-  exact exists_normal_index_two_of_projective_eight_layer hV2 le_sup_left (mem_sup_right
+  exact exists_normal_index_two_of_projective_eight_layer hV2 le_sup_left (Subgroup.mem_sup_right
     (mem_zpowers t)) htU htt hVU hsqV hUn π hrange' hker' hfix hconjU hconjtU hUab hsqW hinvW
     hlayer hCt
 

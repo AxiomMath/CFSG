@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.TwoA.Sp8.SubgeomVec
 public import CFSG.Monster.B.TwoA.Sp8.Orth8FormsBase
 public import CFSG.Monster.B.TwoA.Sp8.Orth8Image
+import Certificates.Kernel.MonsterB.Quad3078.Main
 
 public noncomputable section
 
@@ -18,7 +19,7 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.B CFSG.Monster.B.TwoA
 theorem qN_64 : qN 64 = true := by decide
 
 theorem qPoly_vPlus : qPoly vPlus = 1 := by
-  rw [vPlus, qPoly_bvec 64 (by norm_num), qN_64, ite_eq_left rfl]
+  rw [vPlus, CertificateChecks.KernelMonB.Quad3078.qPoly_ok 64 (by norm_num), qN_64, ite_eq_left rfl]
 
 @[expose] def t2D :
     Dfull := cQ * Psi vPlus
@@ -105,10 +106,10 @@ theorem mem_P4p_iff
     exact (h u).symm
 
 theorem orthogonalGroup_qPlus_le_isometryGroup :
-    TauCeti.QuadraticMap.orthogonalGroup qPlus ≤ LinearMap.BilinForm.isometryGroup b0 := by
+    TauCeti.QuadraticMap.orthogonalGroup qPlus ≤ LinearMap.isometryGroup b0 := by
   intro M hM
   have hM' := TauCeti.QuadraticMap.mem_orthogonalGroup_iff.1 hM
-  rw [LinearMap.BilinForm.mem_isometryGroup_iff]
+  rw [LinearMap.mem_isometryGroup_iff]
   intro x y
   rw [← polarBilin_qPlus, QuadraticMap.polarBilin_apply_apply,
     QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, QuadraticMap.polar, ← map_add,
@@ -235,7 +236,7 @@ theorem mem_orbit_t2D
     {v : V8} (hv : qPoly v = 1) : ∃ x ∈ Xgrp, x * t2D * x⁻¹ = cQ * Psi v := by
   obtain ⟨n, hn, rfl⟩ := exists_bvec8 v
   have hq : qN n = true := by
-    rw [qPoly_bvec n hn] at hv
+    rw [CertificateChecks.KernelMonB.Quad3078.qPoly_ok n hn] at hv
     cases h : qN n
     · rw [h, ite_eq_right (by decide)] at hv
       exact absurd hv (by decide)

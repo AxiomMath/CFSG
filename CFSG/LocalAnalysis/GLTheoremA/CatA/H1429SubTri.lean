@@ -28,6 +28,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneHypStarDef
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveA7
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4SpA
+import CFSG.Shared.Adapters.TauCetiExceptional.TwistedD4Push
 
 public section
 
@@ -53,7 +54,7 @@ theorem NoU42At.of_conj {T : Type} [Group T] [Finite T] (ε β : MulAut T)
 
 theorem NoU42At.of_inv {T : Type} [Group T] {β : MulAut T} (h : NoU42At β⁻¹) : NoU42At β := by
   intro I hI
-  exact h I (by rwa [exc_fixSubgroup_inv])
+  exact h I (by rwa [Parrott.BGLOffEps.U38.fixSubgroup_inv])
 
 theorem NoU42At.of_noComponent {T : Type} [Group T] {γ : MulAut T}
     (h : ∀ I : Subgroup T, ¬ GLAPComponent 3 (fixSubgroup γ) I) : NoU42At γ :=
@@ -70,7 +71,7 @@ omit [CharP K 3] in
 theorem noU42At_classA : NoU42At (fieldActor (t := TwistTag.D4) σ σ) := by
   classical
   intro I hI hc
-  have := finite_graphFixedRootGroup_D4 σ
+  have := HardMathSupport.Dickson.Bal207.Fam3D42.finite_graphFixedRootGroup σ
   have hs := isSimpleGroup_fixSubgroup_fieldActor_D4 3 f Nat.prime_three (by norm_num) K hK σ hσ
   have hnab := nonabelian_fixSubgroup_fieldActor_D4 3 f Nat.prime_three (by norm_num) K hK σ hσ
   let e := ExcTriClassA.fixSubgroupFieldActorEquivG2 Nat.prime_three (by norm_num) hf hK σ hσ
@@ -97,7 +98,7 @@ theorem noU42At_trialityD4_three
     (hout : β ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner
       (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) : NoU42At β := by
   classical
-  have := finite_graphFixedRootGroup_D4 σ
+  have := HardMathSupport.Dickson.Bal207.Fam3D42.finite_graphFixedRootGroup σ
   exact three_of_classes_gen hf hK σ hσ (fun γ => NoU42At γ)
     (fun ε γ h => NoU42At.of_conj ε γ h) (fun γ h => NoU42At.of_inv h)
     (noU42At_classA hf hK σ hσ)
@@ -121,7 +122,7 @@ theorem i1429SubTri_holds : I1429SubLieAt SubIsTri := by
   cases hd
   have hq3 : q.p = 3 := by simpa using hchar
   exfalso
-  obtain ⟨f, hf, K, _, _, σ, hK, hσ, ⟨e₁⟩⟩ := exc_exists_graphFixed_of_tauCeti q hv e hq3
+  obtain ⟨f, hf, K, _, _, σ, hK, hσ, ⟨e₁⟩⟩ := HardMathSupport.Dickson.DefCharOuter.TrialityChar3.exists_graphFixed_of_tauCeti q hv e hq3
   have : CharP K 3 := exc_charP_three_of_card K hK
   have : Finite (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) :=
     Finite.of_equiv S e₁.toEquiv
@@ -137,7 +138,7 @@ theorem i1429SubTri_holds : I1429SubLieAt SubIsTri := by
     exact hg
   have key := noU42At_trialityD4_three hf hK σ hσ _ hβ3 hβin
   obtain ⟨hI', ⟨eI⟩⟩ := component_transport e₁ rfl hI
-  exact key _ hI' ((Nat.card_congr eI.toEquiv).symm.trans (I1431Z.card_eq_of_u4two hU))
+  exact key _ hI' ((Nat.card_congr eI.toEquiv).symm.trans (CatB.U48.card_of_isU4two hU))
 
 end CFSG.LocalAnalysis.GLTheoremA
 

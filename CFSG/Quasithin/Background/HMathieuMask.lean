@@ -82,7 +82,7 @@ theorem bvec_mem_C_iff (x : ℕ) : bvec 24 x ∈ C ↔ syndM x = 0 := by
   rw [← synd_eq_zero_iff, synd_bvec]
   constructor
   · intro h
-    exact bvec_inj (actM_lt syndCols_lt x) (Nat.two_pow_pos 12) (h.trans (bvec_zero 12).symm)
+    exact KC.BvecLoop.bvec_inj (actM_lt syndCols_lt x) (Nat.two_pow_pos 12) (h.trans (bvec_zero 12).symm)
   · intro h
     rw [h, bvec_zero]
 
@@ -243,3 +243,91 @@ theorem toW_o2_24 {o : ℕ} (ho : o ∈ o2Masks24) :
   rfl
 
 end CFSG.Quasithin.H.Mathieu
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.S16V1K
+open CFSG.Quasithin
+open CFSG.Quasithin.H.Mathieu
+
+public theorem _root_.CFSG.Quasithin.RonanH154.ftc_inv_self (k : ℕ) : (toW 10 k)⁻¹ = toW 10 k := by
+  have h := toW_xor 10 k k
+  rw [Nat.xor_self, toW_zero] at h
+  exact inv_eq_of_mul_eq_one_right h.symm
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S16V1K
+
+namespace CFSG.Quasithin.RonanH163
+open scoped Pointwise
+open CFSG.Quasithin
+open CFSG.Quasithin.H.Mathieu
+
+public theorem ch_zero_mem (W' : Subgroup W10) : toW 10 0 ∈ W' := by
+  rw [toW_zero]
+  exact W'.one_mem
+
+end CFSG.Quasithin.RonanH163
+
+namespace CFSG.Quasithin.RonanH163
+open scoped Pointwise
+open CFSG.Quasithin
+open CFSG.Quasithin.H.Mathieu
+
+public theorem ch_xor_closed (W' : Subgroup W10) (a b : ℕ) (ha : toW 10 a ∈ W') (hb : toW 10 b ∈ W') :
+    toW 10 (a ^^^ b) ∈ W' := by
+  rw [toW_xor]
+  exact W'.mul_mem ha hb
+
+end CFSG.Quasithin.RonanH163
+
+namespace CFSG.Quasithin.RonanH163
+open scoped Pointwise
+open CFSG.Quasithin
+open CFSG.Quasithin.H.Mathieu
+
+public theorem ch_card_W10 : Nat.card W10 = 2 ^ 10 := by
+  rw [Nat.card_eq_fintype_card]
+  exact card_Wn 10
+
+end CFSG.Quasithin.RonanH163
+
+namespace CFSG.KC.M24Def
+open CFSG.Quasithin.H.Mathieu
+
+public theorem _root_.CFSG.ASVolI.burnsideK42_arr_eq {σ : Equiv.Perm (Fin 24)} {a b : Array ℕ} (ha : HasArr σ a)
+    (hb : HasArr σ b) (hsa : a.size = 24) (hsb : b.size = 24) : a = b := by
+  refine Array.ext (by rw [hsa, hsb]) fun i h1 h2 => ?_
+  have e := (ha ⟨i, hsa ▸ h1⟩).symm.trans (hb ⟨i, hsa ▸ h1⟩)
+  rwa [getElem!_pos a i h1, getElem!_pos b i h2] at e
+
+end CFSG.KC.M24Def
+
+namespace CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP
+open CFSG.Quasithin.H.Mathieu
+
+public theorem _root_.CFSG.Quasithin.H.Mathieu.eq_of_hasArr {σ τ : Equiv.Perm (Fin 24)} {a : Array ℕ} (hσ : HasArr σ a)
+    (hτ : HasArr τ a) : σ = τ :=
+  Equiv.ext fun i => Fin.ext (by rw [hσ, hτ])
+
+end CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP
+
+namespace CFSG.Quasithin.H.Mathieu
+variable {V : Type*} [CommGroup V] {L : Subgroup (MulAut V)}
+
+public theorem card_of_cocode22
+    (h : MathieuCocode22 L ⊤ ⊥) : Nat.card V = 2 ^ 10 := by
+  obtain ⟨e, -⟩ := cocode22_std h
+  rw [Nat.card_congr e.toEquiv]; exact RonanH163.ch_card_W10
+
+end CFSG.Quasithin.H.Mathieu
+
+namespace CFSG.Quasithin.H.Coc
+open CFSG.Quasithin.H.Mathieu
+
+public theorem toW_inv_self (n m : ℕ) : (toW n m)⁻¹ = toW n m := by
+  refine inv_eq_of_mul_eq_one_right ?_
+  have h := toW_xor n m m
+  rw [Nat.xor_self, toW_zero] at h
+  exact h.symm
+
+end CFSG.Quasithin.H.Coc

@@ -53,7 +53,7 @@ theorem s16h_e3_cyclic_two_p5
         fixV (barSub V₀ V hV L) = ⊥ := by
       have hb := s16c167_wTil_inf_fixV_eq_bot_of_odd hV L hodd
       rwa [wTil, lBar] at hb
-    have hbase := s16h_blockBound_of_cyclic (s15_Infra_vtil_sq_eq_one V₀ V hV)
+    have hbase := s16h_blockBound_of_cyclic (s15_LP_vtil_sq_eq_one V₀ V hV)
       Nat.prime_five Nat.prime_five (by norm_num) (by norm_num)
       (A := Mbar D.M V₀ V hV) (L := barSub V₀ V hV L) hLp.1 hLp.2 hfix
     have hrk : rk ↥(commSub (⊤ : Subgroup (Vtil V₀ V hV)) (barSub V₀ V hV L)) = 4 := hm

@@ -60,7 +60,7 @@ theorem y7c_B_comm_wit (c : Ctx7 G L) (hb : B7Std c) :
       refine (mem_y7cImg c.s).mpr ⟨⟨c.s.t, htX⟩ * y * ⟨c.s.t, htX⟩⁻¹, hconj, ?_⟩
       simp only [map_mul, map_inv]
     obtain ⟨hmem, hcomm⟩ := y7c_comm_cent_t (y7c_isElemAbelian_of_isE (y7c_B_M6_E c hb))
-      (y7c_B_t_sq c hb) htn hmM6
+      (y7cTC_sq' c hb) htn hmM6
     have hle : y7cM6C c ≤ y7cPC c := by
       rw [y7c_B_P_sup c hb]
       exact le_sup_left

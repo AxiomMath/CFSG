@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommLocalSixEAxis
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommPrincipalLayers
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommNextTwoCoresComplement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -48,7 +49,7 @@ local notation "𝐃" => normalClosure ((S.map (QuotientGroup.mk'
 
 theorem exists_mul_ne_D (h : AxisData F K n S J Y V U t hk) : ∃ x y : 𝐃, x * y ≠ y * x := by
   obtain ⟨e, -⟩ := h.facts.2.2.2.1
-  obtain ⟨a, b, hab⟩ := LinearUnitaryThree.exists_mul_ne_SL_two (k := K)
+  obtain ⟨a, b, hab⟩ := exists_mul_ne_SL_two (k := K)
   refine ⟨⟨e a, Sb_le_D (e a).2⟩, ⟨e b, Sb_le_D (e b).2⟩, fun h1 => hab (e.injective ?_)⟩
   apply Subtype.ext
   rw [map_mul, map_mul, Subgroup.coe_mul, Subgroup.coe_mul]

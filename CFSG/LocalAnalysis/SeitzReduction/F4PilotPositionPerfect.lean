@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotZCentral
 public import CFSG.LocalAnalysis.SeitzReduction.Inheritance
 public import CFSG.LocalAnalysis.ComponentInitial.AlternatingOuterBound
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -43,18 +44,6 @@ theorem card_map_mk'_of_inf_eq_bot (N : Subgroup H) [N.Normal] {P : Subgroup H}
 end Quotient
 
 section Quasisimple
-
-theorem isQuasisimple_open_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hA : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple B := by
-  obtain ⟨hp, hs⟩ := hA
-  have hc : (center A).map (e : A →* B) = center B := map_center_eq e
-  refine ⟨?_, (QuotientGroup.congr _ _ e hc).symm.isSimpleGroup⟩
-  rw [_root_.commutator_def] at hp ⊢
-  rw [← map_top_of_surjective (e : A →* B) e.surjective, ← map_commutator, hp]
-
-theorem center_eq_bot_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hA : center A = ⊥) : center B = ⊥ := by
-  rw [← map_center_eq e, hA, Subgroup.map_bot]
 
 theorem inf_oddCore_eq_bot {H : Type*} [Group H] [Finite H] {D : Subgroup H}
     (hDq : CFSG.Open.IsQuasisimple D) (hZD : center D = ⊥) : D ⊓ oddCore H = ⊥ := by
@@ -148,11 +137,11 @@ theorem not_normal_map_oddCore_subgroupOf_of_mulEquiv {G : Type*} [Group G] [Fin
   obtain ⟨ePD⟩ := hPD
   have eD : D ≃* D.subgroupOf H := (subgroupOfEquivOfLe hDH).symm
   have eP : P ≃* P.subgroupOf H := (subgroupOfEquivOfLe hPH).symm
-  have hDq' : CFSG.Open.IsQuasisimple (D.subgroupOf H) := isQuasisimple_open_of_mulEquiv eD hDq
+  have hDq' : CFSG.Open.IsQuasisimple (D.subgroupOf H) := RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eD hDq
   have hZD' : center (D.subgroupOf H) = ⊥ := center_eq_bot_congr eD hZD
   have hOut' : Group.IsSolvable (Outer (D.subgroupOf H)) := (outer_isomorphism eD).2.1 hOut
   have hPq : CFSG.Open.IsQuasisimple (P.subgroupOf H) :=
-    isQuasisimple_open_of_mulEquiv (eD.symm.trans (ePD.symm.trans eP)) hDq'
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (eD.symm.trans (ePD.symm.trans eP)) hDq'
   have hZP : center (P.subgroupOf H) = ⊥ :=
     center_eq_bot_congr (eD.symm.trans (ePD.symm.trans eP)) hZD'
   have hDt' : D.subgroupOf H ≤ centralizer ({⟨t, htH⟩} : Set H) := fun d hd =>

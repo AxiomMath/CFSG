@@ -113,10 +113,10 @@ theorem minus_fixed_of_nodes_seven (c : TCtx p f .POmegaMinus 7 Ω K z)
   have hKJ : ∀ a (h : a < 7 - 1), 2 ≤ a → Commutes K (nd.J ⟨a, h⟩) := by
     intro a h ha
     rw [← h0]
-    exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by simp; omega)) (by fr_idx)
+    exact nd.commutes_of_not_adj (Fin.ne_of_val_ne (by simp; omega)) (by fr_idx)
   have hmemz : ∀ a (h : a < 7 - 1), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have hnb : ∀ a (h : a < 7 - 1), 2 ≤ a →
       ∃ b, ∃ hb : b < 7 - 1, 2 ≤ b ∧ DNodes.Adj (⟨a, h⟩ : Fin (7 - 1)) ⟨b, hb⟩ := by
     intro a h ha
@@ -179,10 +179,10 @@ theorem minus_fixed_of_nodes_seven (c : TCtx p f .POmegaMinus 7 Ω K z)
   have hβJ : ∀ a (h : a < 7 - 1), 3 ≤ a → Commutes β (nd.J ⟨a, h⟩) := by
     intro a h ha
     rw [← h1]
-    exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by simp; omega)) (by fr_idx)
+    exact nd.commutes_of_not_adj (Fin.ne_of_val_ne (by simp; omega)) (by fr_idx)
   have hMβ : Commutes β M := by
     rw [← h1]
-    exact commutes_symm (nd.commK _)
+    exact Commutes.symm (nd.commK _)
   have hstab2 : (locImg Ω z (nd.J ⟨2, by omega⟩)).map
       (locAut hΩ.conjInvariant htz).toMonoidHom = locImg Ω z (nd.J ⟨2, by omega⟩) := by
     rw [locAut_locImg hΩ.conjInvariant htz]
@@ -213,7 +213,7 @@ theorem minus_fixed_of_nodes_seven (c : TCtx p f .POmegaMinus 7 Ω K z)
     fun a ha => hlinz (a + 2) (by omega) (a + 3) (by omega) (by omega) (by omega) (by fr_idx)
   have hcomm : ∀ a b, a + 1 < b → b ≤ 2 → Commutes (R a) (R b) := fun a b hab hb =>
     hcommz (a + 2) (by omega) (b + 2) (by omega) (by omega) (by omega)
-      (nd.commutes_of_not_adj (fin_ne_of_val_ne (by fr_idx)) (by fr_idx))
+      (nd.commutes_of_not_adj (Fin.ne_of_val_ne (by fr_idx)) (by fr_idx))
   have hM : ∀ a ≤ 2, Commutes RM (R a) := fun a ha =>
     hMcomm (a + 2) (by omega) (by omega)
   have hne : Rtw ≠ R 2 := by
@@ -222,7 +222,7 @@ theorem minus_fixed_of_nodes_seven (c : TCtx p f .POmegaMinus 7 Ω K z)
     have h2' : nd.J ⟨5, by omega⟩ = nd.J ⟨2 + 2, by omega⟩ :=
       c.eq_of_locImg_eq (hmemz _ _ (by omega)) (hmemz _ _ (by omega))
         (by rw [(hRz 5 (by omega) (by omega)).2, (hRz (2 + 2) (by omega) (by omega)).2, h'])
-    exact nd.ne_J hΩ (fin_ne_of_val_ne (by simp)) h2'
+    exact nd.ne_J hΩ (Fin.ne_of_val_ne (by simp)) h2'
   obtain ⟨hdist2, htwin2⟩ := chain_twin_data_seven c hsingle hshape hMΩ nd h0
     (hRz 2 (by omega) (by omega)).1 (hRz 3 (by omega) (by omega)).1 (hRz 4 (by omega) (by omega)).1
     (hRz 5 (by omega) (by omega)).1 (hRz 2 (by omega) (by omega)).2 (hRz 3 (by omega) (by omega)).2
@@ -357,12 +357,12 @@ theorem PartnerPatternMinus.of_fixed_member_seven (c : TCtx p f .POmegaMinus 7 �
       rw [hyz] at this
       rw [this]
       exact ⟨j ⟨0, by omega⟩, mem_centralizingMembers_of_commutes (hjΩ _ (by simp))
-        c.hz.mem (commutes_symm (hjK _)), rfl⟩
+        c.hz.mem (Commutes.symm (hjK _)), rfl⟩
     have hK2 : Commutes K (nd.J ⟨2, by omega⟩) := by
       rw [← h0]
-      exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by simp)) (by fr_idx)
+      exact nd.commutes_of_not_adj (Fin.ne_of_val_ne (by simp)) (by fr_idx)
     have hJ2 : nd.J ⟨2, by omega⟩ ∈ centralizingMembers Ω {z} :=
-      mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem (commutes_symm hK2)
+      mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem (Commutes.symm hK2)
     have heq : conjSub (y₀ : G) (j ⟨0, by omega⟩) = nd.J ⟨2, by omega⟩ :=
       c.eq_of_locImg_eq hmemy hJ2 (by rw [himg, hx2])
     rw [heq]

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K326Wreath
 
 import CFSG.GroupTheory.HuppertProduct.RankBound
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -49,7 +51,7 @@ private theorem commutator_el_one_not_mem_center {y : ZWr 1} (hy : y ∉ base 1)
   have hs : s ≠ 0 := by
     intro h0
     exact hy ((el_mem_base_iff A B C s).mpr h0)
-  rcases zmod3_cases s with h | h | h
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases s with h | h | h
   · exact hs h
   · rw [h, commutator_base_one, center_eq_diag (n := 1) le_rfl, el_mem_diagSub_iff] at hmem
     exact one_ne_neg_one_zmod (n := 1) le_rfl hmem.1
@@ -100,7 +102,7 @@ private theorem le_or_le_of_le_omegaBase_of_normal {U V : Subgroup (ZWr 1)}
 private theorem le_of_le_omegaBase_of_not_le_omegaBase {M N : Subgroup (ZWr 1)}
     (hNn : N.Normal) (hc : M ≤ Subgroup.centralizer (N : Set (ZWr 1)))
     (hM : M ≤ omegaBase 1) (hN : ¬ N ≤ omegaBase 1) : M ≤ N := by
-  rw [_root_.IsConcreteLE.le_iff] at hN
+  rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hN
   push Not at hN
   obtain ⟨y, hyN, hyA⟩ := hN
   have hybase : y ∉ base 1 := by rwa [← base_one_eq_omegaBase] at hyA
@@ -131,7 +133,7 @@ private theorem le_of_le_omegaBase_of_not_le_omegaBase {M N : Subgroup (ZWr 1)}
 private theorem false_of_not_le_omegaBase_of_both {M N : Subgroup (ZWr 1)}
     (hMn : M.Normal) (hc : M ≤ Subgroup.centralizer (N : Set (ZWr 1)))
     (hM : ¬ M ≤ omegaBase 1) (hN : ¬ N ≤ omegaBase 1) : False := by
-  rw [_root_.IsConcreteLE.le_iff] at hM hN
+  rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hM hN
   push Not at hM hN
   obtain ⟨y, hyM, hyA⟩ := hM
   obtain ⟨y', hy'N, hy'A⟩ := hN
@@ -185,7 +187,7 @@ private theorem le_center_of_normal_of_isCyclic_inf_ZWr_one {N : Subgroup (ZWr 1
   by_cases hNA : N ≤ omegaBase 1
   · have hcyc' : IsCyclic ↥N := by rwa [inf_eq_left.mpr hNA] at hcyc
     exact le_center_of_le_omegaBase_of_isCyclic hNA hN hcyc'
-  rw [_root_.IsConcreteLE.le_iff] at hNA
+  rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hNA
   push Not at hNA
   obtain ⟨y, hyN, hyA⟩ := hNA
   have hybase : y ∉ base 1 := by rwa [← base_one_eq_omegaBase] at hyA

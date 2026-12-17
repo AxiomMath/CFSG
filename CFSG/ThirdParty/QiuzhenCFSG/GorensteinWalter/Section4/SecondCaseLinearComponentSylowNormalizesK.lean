@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CyclicSubgroupCharact
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CentralizerSetupOddCoreNormal
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section1
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 namespace CFSG
 end CFSG
@@ -211,7 +212,7 @@ public theorem secondCase_linear_componentSylow_le_normalizer_K
     have hsM : sG ∈ w.M :=
       (Subgroup.map_subtype_le (SM : Subgroup w.M)) hsSM
     intro x hx
-    refine ⟨(centralizerSetup_U_isNormalIn_H c).2 sG hsH x hx.1, ?_⟩
+    refine ⟨(U_isNormalIn_H c).2 sG hsH x hx.1, ?_⟩
     exact w.M.mul_mem (w.M.mul_mem hsM hx.2) (w.M.inv_mem hsM)
   have hsIG : IsInvolution sG := by
     constructor
@@ -296,7 +297,7 @@ public theorem secondCase_linear_componentSylow_le_normalizer_K
   have hSE_normalizes_X : ∀ a : d.E, a ∈ SE →
       ∀ x : G, x ∈ X →
         (a : G) * x * (a : G)⁻¹ ∈ X := by
-    have hU_normal := centralizerSetup_U_isNormalIn_H c
+    have hU_normal := U_isNormalIn_H c
     intro a ha x hx
     have haMap : (a : G) ∈ (SE : Subgroup d.E).map d.E.subtype :=
       Subgroup.mem_map.mpr ⟨a, ha, rfl⟩

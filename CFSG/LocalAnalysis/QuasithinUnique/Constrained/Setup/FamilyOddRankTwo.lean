@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyStatements
 public import CFSG.LocalAnalysis.SectionRank.Induction
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -13,28 +15,6 @@ open CFSG CFSG.LocalCores
 section CentralProduct
 
 variable {Y : Type*} [Group Y] {N₁ N₂ : Subgroup Y}
-
-theorem exists_mul_of_mem_sup (hcomm : ∀ x ∈ N₁, ∀ y ∈ N₂, x * y = y * x) {v : Y}
-    (hv : v ∈ N₁ ⊔ N₂) : ∃ x ∈ N₁, ∃ y ∈ N₂, v = x * y := by
-  let S : Subgroup Y :=
-    { carrier := {v | ∃ x ∈ N₁, ∃ y ∈ N₂, v = x * y}
-      one_mem' := ⟨1, N₁.one_mem, 1, N₂.one_mem, (mul_one 1).symm⟩
-      mul_mem' := by
-        rintro _ _ ⟨x₁, hx₁, y₁, hy₁, rfl⟩ ⟨x₂, hx₂, y₂, hy₂, rfl⟩
-        refine ⟨x₁ * x₂, N₁.mul_mem hx₁ hx₂, y₁ * y₂, N₂.mul_mem hy₁ hy₂, ?_⟩
-        calc x₁ * y₁ * (x₂ * y₂) = x₁ * (y₁ * x₂) * y₂ := by group
-          _ = x₁ * (x₂ * y₁) * y₂ := by rw [← hcomm x₂ hx₂ y₁ hy₁]
-          _ = x₁ * x₂ * (y₁ * y₂) := by group
-      inv_mem' := by
-        rintro _ ⟨x, hx, y, hy, rfl⟩
-        refine ⟨x⁻¹, N₁.inv_mem hx, y⁻¹, N₂.inv_mem hy, ?_⟩
-        calc (x * y)⁻¹ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-          _ = x⁻¹ * y⁻¹ := by
-            have h := hcomm x⁻¹ (N₁.inv_mem hx) y⁻¹ (N₂.inv_mem hy)
-            exact h.symm }
-  have hle : N₁ ⊔ N₂ ≤ S := sup_le (fun x hx => ⟨x, hx, 1, N₂.one_mem, (mul_one x).symm⟩)
-    (fun y hy => ⟨1, N₁.one_mem, y, hy, (one_mul y).symm⟩)
-  exact hle hv
 
 @[expose] def mulHomSup (hcomm : ∀ x ∈ N₁, ∀ y ∈ N₂, x * y = y * x) :
     ↥N₁ × ↥N₂ →* ↥(N₁ ⊔ N₂) where
@@ -53,7 +33,7 @@ theorem exists_mul_of_mem_sup (hcomm : ∀ x ∈ N₁, ∀ y ∈ N₂, x * y = y
 theorem mulHomSup_surjective (hcomm : ∀ x ∈ N₁, ∀ y ∈ N₂, x * y = y * x) :
     Function.Surjective (mulHomSup hcomm) := by
   rintro ⟨v, hv⟩
-  obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup hcomm hv
+  obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hv
   exact ⟨(⟨x, hx⟩, ⟨y, hy⟩), rfl⟩
 
 theorem ker_mulHomSup_quotient (hcomm : ∀ x ∈ N₁, ∀ y ∈ N₂, x * y = y * x) :
@@ -88,7 +68,7 @@ theorem ker_mulHomSup_quotient (hcomm : ∀ x ∈ N₁, ∀ y ∈ N₂, x * y = 
         _ = y * n := by group
   · rintro ⟨hx, hy⟩ g
     obtain ⟨g, hg⟩ := g
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcomm hg
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hg
     apply Subtype.ext
     have hxa : (a : Y) * x = x * a := congrArg Subtype.val (hx ⟨a, ha⟩)
     have hyb : (b : Y) * y = y * b := congrArg Subtype.val (hy ⟨b, hb⟩)
@@ -142,7 +122,7 @@ theorem false_of_two_components (hcent : CFSG.SectionRank.OddKernelCentralizatio
   obtain ⟨e⟩ := centralProductQuotientEquiv hcomm
   have hEV : layer ↥(N₁ ⊔ N₂) = ⊤ := by
     refine eq_top_iff.2 fun v _ => ?_
-    obtain ⟨x, hx, y, hy, hv⟩ := exists_mul_of_mem_sup hcomm v.2
+    obtain ⟨x, hx, y, hy, hv⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm v.2
     have h₁' := component_overgroup h₁ (le_sup_left : N₁ ≤ N₁ ⊔ N₂)
     have h₂' := component_overgroup h₂ (le_sup_right : N₂ ≤ N₁ ⊔ N₂)
     have hxl : (⟨x, Subgroup.mem_sup_left hx⟩ : ↥(N₁ ⊔ N₂)) ∈ layer ↥(N₁ ⊔ N₂) :=

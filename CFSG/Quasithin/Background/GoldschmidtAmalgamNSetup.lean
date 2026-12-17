@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.GoldschmidtAmalgamNVertex
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamVBase
 public import CFSG.Quasithin.Recognition.GoldschmidtPushingUp
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -55,10 +57,6 @@ theorem sq_mem_of_relIndex_two {H T : Subgroup D} (hHT : H ≤ T)
   exact this
 
 variable [Finite D] {G₁ G₂ : Subgroup D}
-
-omit [Finite D] in
-theorem amalgam_symm (h : IsGoldschmidtAmalgam G₁ G₂) : IsGoldschmidtAmalgam G₂ G₁ :=
-  { h.toIsGoldschmidtTriple.symm with pCore_eq_bot := h.pCore_eq_bot }
 
 theorem le_normalizer_of_mem_vTriple (h : IsGoldschmidtVTriple G₁ G₂) {x : D} (hx : x ∈ G₂)
     (hx3 : orderOf x = 3) {N : Subgroup D} (hT : G₁ ⊓ G₂ ≤ Subgroup.normalizer (N : Set D))
@@ -126,15 +124,6 @@ theorem eq_bot_of_normalizes (h : IsGoldschmidtAmalgam G₁ G₂) {N : Subgroup 
   have := h.toIsGoldschmidtTriple.le_pCore_of_normal_le_inf hN
   rw [h.pCore_eq_bot] at this
   exact le_bot_iff.mp this
-
-omit [Finite D] in
-theorem mem_normalizer_inf {A B : Subgroup D} {g : D} (hA : g ∈ Subgroup.normalizer (A : Set D))
-    (hB : g ∈ Subgroup.normalizer (B : Set D)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup D) : Set D) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  simp only [Subgroup.mem_inf]
-  rw [hA x, hB x]
 
 structure CentThree (G : Subgroup D) (x : D) : Prop where
   mem : x ∈ G
@@ -305,7 +294,7 @@ theorem charTwo_left_of_four_le (h : IsGoldschmidtAmalgam G₁ G₂) {x : D} (hx
   have hne := pCoreOf_ne_of_card_ne h hTne
   have hRcard := card_inf_pCoreOf_left hT hne
   have hRT : G₁ ⊓ G₂ ≤ Subgroup.normalizer ((pCoreOf 2 G₁ ⊓ pCoreOf 2 G₂ : Subgroup D) : Set D) :=
-    fun t ht => mem_normalizer_inf (inf_le_normalizer_left ht) (inf_le_normalizer_right ht)
+    fun t ht => mem_normalizer_inf_of_mem (inf_le_normalizer_left ht) (inf_le_normalizer_right ht)
   have hx₁R : x₁ ∈ Subgroup.normalizer
       ((pCoreOf 2 G₁ ⊓ pCoreOf 2 G₂ : Subgroup D) : Set D) := by
     rw [Subgroup.mem_normalizer_iff]

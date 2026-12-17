@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominato
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.CoprimeSylow
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorOrbit
 public import CFSG.Walter.W67.Section5.Real3
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -50,7 +54,7 @@ theorem exists_index_two {X : Subgroup G} {t : G} (htX : t ∈ X) (ht : orderOf 
         apply Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hy)
         rw [hP2, Nat.card_zpowers, hoy]
       have hyn' : n * y * n⁻¹ ∈ Subgroup.zpowers y := by rw [hzp]; exact hyn
-      rcases eq_one_or_eq_of_mem_zpowers hoy hyn' with h | h
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements hoy hyn' with h | h
       · exfalso
         apply hy1
         have := congrArg (fun w => n⁻¹ * w * n) h
@@ -161,14 +165,6 @@ theorem commutator_mem_of_index_two {C O N : Subgroup G} (hOC : O ≤ C) (hCN : 
   rw [hχp1, hk, pow_succ, pow_mul, pow_two, hsq, one_pow, one_mul] at hχp
   exact (hχ1 _).mp hχp.symm
 
-theorem mem_normalizer_of_conj_le {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
 omit [Finite G] in
 theorem exists_zpow_of_mem_normalizer {b n : G}
     (hn : n ∈ Subgroup.normalizer (Subgroup.zpowers b : Set G)) :
@@ -179,29 +175,6 @@ theorem exists_zpow_of_mem_normalizer {b n : G}
   refine ⟨k, fun y hy => ?_⟩
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
   rw [← conj_zpow, ← hk, ← zpow_mul, ← zpow_mul, mul_comm]
-
-omit [Finite G] in
-theorem commutator_mem_centralizer {b n m : G}
-    (hn : n ∈ Subgroup.normalizer (Subgroup.zpowers b : Set G))
-    (hm : m ∈ Subgroup.normalizer (Subgroup.zpowers b : Set G)) :
-    n * m * n⁻¹ * m⁻¹ ∈ Subgroup.centralizer ({b} : Set G) := by
-  obtain ⟨k₁, hk₁⟩ := exists_zpow_of_mem_normalizer (Subgroup.inv_mem _ hn)
-  obtain ⟨k₂, hk₂⟩ := exists_zpow_of_mem_normalizer (Subgroup.inv_mem _ hm)
-  have hb : ∀ i : ℤ, b ^ i ∈ Subgroup.zpowers b := fun i => Subgroup.zpow_mem _
-    (Subgroup.mem_zpowers b) i
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  have e1 : (m⁻¹ * n⁻¹) * b * (m⁻¹ * n⁻¹)⁻¹ = (b ^ k₁) ^ k₂ := by
-    rw [show (m⁻¹ * n⁻¹) * b * (m⁻¹ * n⁻¹)⁻¹ = m⁻¹ * (n⁻¹ * b * n⁻¹⁻¹) * m⁻¹⁻¹ by group,
-      hk₁ b (Subgroup.mem_zpowers b), hk₂ _ (hb k₁)]
-  have e2 : (n⁻¹ * m⁻¹) * b * (n⁻¹ * m⁻¹)⁻¹ = (b ^ k₂) ^ k₁ := by
-    rw [show (n⁻¹ * m⁻¹) * b * (n⁻¹ * m⁻¹)⁻¹ = n⁻¹ * (m⁻¹ * b * m⁻¹⁻¹) * n⁻¹⁻¹ by group,
-      hk₂ b (Subgroup.mem_zpowers b), hk₁ _ (hb k₂)]
-  have e3 : (m⁻¹ * n⁻¹) * b * (m⁻¹ * n⁻¹)⁻¹ = (n⁻¹ * m⁻¹) * b * (n⁻¹ * m⁻¹)⁻¹ := by
-    rw [e1, e2, ← zpow_mul, ← zpow_mul, mul_comm]
-  calc n * m * n⁻¹ * m⁻¹ * b
-      = (m⁻¹ * n⁻¹)⁻¹ * ((n⁻¹ * m⁻¹) * b * (n⁻¹ * m⁻¹)⁻¹) * (n⁻¹ * m⁻¹) := by group
-    _ = (m⁻¹ * n⁻¹)⁻¹ * ((m⁻¹ * n⁻¹) * b * (m⁻¹ * n⁻¹)⁻¹) * (n⁻¹ * m⁻¹) := by rw [← e3]
-    _ = b * (n * m * n⁻¹ * m⁻¹) := by group
 
 end Sec53
 
@@ -311,7 +284,7 @@ theorem lemma_5_3_of
     obtain ⟨j, hj, m, hm, rfl⟩ := s.fr.exists_decomp_H_JM hwH
     have hjc : ∀ y ∈ s.K ⊔ s.fr.E, j * y = y * j := fun y hy => s.fr.commute_of_mem_KE hj hy
     have hjj : j * j = 1 := by
-      rcases eq_one_or_eq_of_mem_zpowers s.orderOf_J hj with rfl | rfl
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements s.orderOf_J hj with rfl | rfl
       · exact mul_one 1
       · exact s.J_mul_J
     have hmm : m * m = 1 := by
@@ -370,7 +343,7 @@ theorem lemma_5_3_of
   obtain ⟨O, hOC, hOodd, hOidx, hOmem⟩ := Sec53.exists_index_two hJCb s.orderOf_J h2sub
   have hCbN : Cb ≤ N := by
     intro c hc
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro y hy
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     rw [← conj_zpow, show c * b * c⁻¹ = b by
@@ -392,11 +365,11 @@ theorem lemma_5_3_of
   have hNO : ∀ n ∈ N, ∀ o ∈ O, n * o * n⁻¹ ∈ O := by
     intro n hn o ho
     refine hOmem _ (hNCb n hn o (hOC ho)) ?_
-    rw [orderOf_conj_mul]
+    rw [Monster.GMS.orderOf_conj_aux]
     exact Odd.of_dvd_nat hOodd (Subgroup.orderOf_dvd_natCard O ho)
   have hcommO : ∀ n ∈ N, ∀ x ∈ N, Odd (orderOf x) → n * x * n⁻¹ * x⁻¹ ∈ O :=
     fun n hn x hx hodd => Sec53.commutator_mem_of_index_two hOC hCbN hOidx hNCb hNO
-      (fun n hn m hm => Sec53.commutator_mem_centralizer hn hm) hn hx hodd
+      (fun n hn m hm => commutator_mem_centralizer hn hm) hn hx hodd
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨P⟩ : Nonempty (Sylow 3 N) := inferInstance
   set PG := (P : Subgroup N).map N.subtype with hPGdef
@@ -406,10 +379,10 @@ theorem lemma_5_3_of
     rw [Subgroup.card_map_of_injective N.subtype_injective, Sylow.card_eq_multiplicity]
   set M := O ⊔ PG with hMdef
   have hPGnO : PG ≤ Subgroup.normalizer (O : Set G) := fun x hx =>
-    Sec53.mem_normalizer_of_conj_le fun o ho => hNO x (hPGN hx) o ho
+    mem_normalizer_of_forall_conj_mem fun o ho => hNO x (hPGN hx) o ho
   have hMN : ∀ n ∈ N, n ∈ Subgroup.normalizer (M : Set G) := by
     intro n hn
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro y hy
     obtain ⟨o, ho, p, hp, rfl⟩ := (mem_sup_iff_of_le_normalizer hPGnO).mp hy
     have hpodd : Odd (orderOf p) := by
@@ -461,7 +434,7 @@ theorem lemma_5_3_of
     · exact absurd (orderOf_eq_one_iff.mp h) hT₁1
     · exact h
   have hT₁N : T₁ ∈ N := by
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro y hy
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     rw [← conj_zpow, hT₁inv b hb, inv_zpow']
@@ -490,7 +463,7 @@ theorem lemma_5_3_of
     exact congrArg Subtype.val this
   have hQGN : ∀ v ∈ V, v ∈ Subgroup.normalizer (QG : Set G) := by
     intro v hv
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     rintro _ ⟨y, hy, rfl⟩
     exact ⟨_, hQinv ⟨v, hv⟩ y hy, rfl⟩
   have hcent : ∀ u t : G, orderOf u = 2 → t ∈ Subgroup.centralizer ({u} : Set G) →

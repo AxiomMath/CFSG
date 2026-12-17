@@ -63,7 +63,7 @@ theorem exists_two_subgroup_of_commute_entrywise [Finite K] {n : ℕ} (hn : 1 �
     rw [hmap] at h
     exact h.symm
   obtain ⟨U₀, hU₀, hU₀2, hU₀n⟩ := exists_normalized_two_of_le_hatGroup h3
-    (isElemAbelian_comap hX hinj) (by rw [hcard]; exact h5)
+    (LocalAnalysis.GLTheoremA.H301B.isElemAbelian_comap_of_inj hX hinj) (by rw [hcard]; exact h5)
   refine ⟨U₀.map (subfieldAdj σ), fun h => hU₀ ?_, hU₀2.map _, ?_, ?_⟩
   · rwa [Subgroup.map_eq_bot_iff_of_injective _ (subfieldAdj_injective σ)] at h
   · rintro _ ⟨u, hu, rfl⟩

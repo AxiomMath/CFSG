@@ -3,6 +3,11 @@ module
 public import CFSG.Certificates.Kernel.LocalQTSmallSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_16FactsSixInputs
 public import Certificates.Data.Kernel.LocalQT.SixRank
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Data.Nat.Notation_2
 
 public section
 
@@ -36,12 +41,12 @@ variable (hrank : rankOK = true)
 include hrank in
 theorem rank_inj {σ τ : P6} (h : rank6 (P.code σ) = rank6 (P.code τ)) : σ = τ := by
   rw [rankOK, P.allP_iff] at hrank
-  have h1 := P.beq_iff.1 (hrank σ)
-  have h2 := P.beq_iff.1 (hrank τ)
+  have h1 := beq_eq_true.1 (hrank σ)
+  have h2 := beq_eq_true.1 (hrank τ)
   rw [h] at h1
   exact P.code_inj (by norm_num) (h1.symm.trans h2)
 
-theorem inM_eq (m x : ℕ) : inM m x = m.testBit (rank6 x) := P.bit_eq m (rank6 x)
+theorem inM_eq (m x : ℕ) : inM m x = m.testBit (rank6 x) := CoPair.blt_land_shiftLeft m (rank6 x)
 
 def Inv (st : ℕ × List ℕ) : Prop :=
   (∀ c ∈ st.2, ∃ σ : P6, P.code σ = c) ∧ st.2.Nodup ∧
@@ -64,7 +69,7 @@ theorem ins_spec {st : ℕ × List ℕ} (hst : Inv st) (τ : P6) :
       rcases List.mem_cons.1 hc with rfl | hc
       · exact ⟨τ, rfl⟩
       · exact h1 c hc
-    · rw [inM_eq, P.lor_eq, Nat.testBit_or, Nat.testBit_two_pow, ← inM_eq, Bool.or_eq_true, h3,
+    · rw [inM_eq, cctOr_eq, Nat.testBit_or, Nat.testBit_two_pow, ← inM_eq, Bool.or_eq_true, h3,
         List.mem_cons, decide_eq_true_iff]
       constructor
       · rintro (h | h)
@@ -88,10 +93,6 @@ theorem ins_spec {st : ℕ × List ℕ} (hst : Inv st) (τ : P6) :
 theorem letP_eq (y : ℕ) (k : ℕ → ℕ × List ℕ) : letP y k = k y := by cases y <;> rfl
 
 theorem innerK_nil (x : ℕ) (st : ℕ × List ℕ) : innerK [] x st = st := rfl
-
-theorem shl1 (r : ℕ) : Nat.shiftLeft 1 r = 2 ^ r := by
-  change 1 <<< r = _
-  rw [Nat.one_shiftLeft]
 
 theorem innerK_cons (g : ℕ) (G : List ℕ) (x : ℕ) (st : ℕ × List ℕ) :
     innerK (g :: G) x st = innerK G x (letP (P.mul 6 x g) (ins st)) := rfl
@@ -181,7 +182,7 @@ theorem ballK_spec (G : List P6) : ∀ n,
       List.nodup_singleton _, fun σ => ?_⟩, List.nodup_singleton _, fun y hy => ⟨1, ?_⟩,
       fun σ => ?_⟩
     · change inM (Nat.shiftLeft 1 (rank6 (P.one 6))) (P.code σ) = true ↔ P.code σ ∈ [P.one 6]
-      rw [inM_eq, shl1, Nat.testBit_two_pow, decide_eq_true_iff,
+      rw [inM_eq, shl_one, Nat.testBit_two_pow, decide_eq_true_iff,
         List.mem_singleton, P.code_one]
       exact ⟨fun h => by rw [rank_inj hrank h.symm], fun h => by rw [h]⟩
     · rw [List.mem_singleton.1 hy]
@@ -305,9 +306,9 @@ theorem s4051k (G0 Ga Gb R : List P6) {n0 na nb m k0 ka kb : ℕ} {C0 Ca Cb CR :
   intro L0 La Lb
   subst h0 ha hb hr
   rw [S.code_eq_P] at hk
-  simp only [c4051, P.letB_eq, S.allBs_cons, S.allBs_nil, P.andB_iff, and_true] at hk
+  simp only [c4051, Misc.E6Std.letB_eq', CFSG.KC.LQT.A6.allBs_cons', S.allBs_nil, P.andB_iff, and_true] at hk
   obtain ⟨k1, k2, k3, k4, k5, k6, k7, k8, k9⟩ := hk
-  rw [P.beq_iff, S.lenL_eq, length_ballK hrank] at k1 k2 k3
+  rw [beq_eq_true, Misc.M12Hyp.lenL_eq, length_ballK hrank] at k1 k2 k3
   rw [closedK_iff hrank] at k4 k5 k6
   have hn6 : (6 : ℕ) ≤ 32 := by norm_num
   obtain ⟨hI0, hN0, hE0, hM0⟩ := ballK_spec hrank G0 n0

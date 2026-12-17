@@ -6,6 +6,7 @@ import CFSG.Models.PGL
 import CFSG.Models.Blueprint
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GH74.Generic.Certificates
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TBLitInputs
 
 public section
 
@@ -19,10 +20,6 @@ open CFSG.ComponentClassification.TBLit (GriessMultipliersAllModels)
 open CFSG.GH74.Generic (NoTwoCover card_center_dvd_hopfMultiplier card_hopfMultiplier_of_griess)
 
 export CFSG.Adapters.RankTwoModelTransports (statedProjEquivProjImage)
-
-theorem lieModel_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {t : StatedLieTag}
-    {n p f : ℕ} (h : LieModel Y t n p f) : LieModel X t n p f :=
-  CFSG.Models.LieModel.of_mulEquiv e.symm h
 
 theorem lieModel_projSL {n p e : ℕ} [Fact p.Prime] (h : StatedLieAdmissible .PSL n p e) :
     LieModel (projSL n (GaloisField p e)) .PSL n p e :=
@@ -46,16 +43,6 @@ theorem lieModel_projOmegaMinus {n p e : ℕ} [Fact p.Prime]
     (hbc : ∀ s : GaloisField p e, s ^ 2 + b * s + c ≠ 0) :
     LieModel (projOmegaMinus (n - 1) (GaloisField p e) b c) .POmegaMinus n p e :=
   CFSG.PGLModel.lieModel_projOmegaMinus h hbc
-
-theorem lieModel_lie {t : StatedLieTag} {p f : ℕ} (h : StatedLieAdmissible t 0 p f)
-    (d : TauCeti.ValidLieTypeIndex) (hd : NamesTag d.1 t p f) :
-    LieModel (TauCeti.CFSGIndex.lie d).Group t 0 p f :=
-  ⟨h, Or.inr ⟨rfl, d, hd, ⟨MulEquiv.refl _⟩⟩⟩
-
-theorem blueprint_lieModel_of_classical {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
-    (ht : t ∈ CFSG.Blueprint.classicalTags) (h : LieModel X t n p f) :
-    CFSG.Blueprint.LieModel X t n p f :=
-  CFSG.Models.LieModel.toBlueprint ht h
 
 @[expose] def IsTwoCover (J : Type) [Group J] [Finite J] (S : Type) [Group S] : Prop :=
   IsQuasisimple J ∧ IsPGroup 2 (center J) ∧ Nontrivial (center J) ∧
@@ -108,16 +95,6 @@ theorem odd_tableOrder {t : StatedLieTag} {n p f : ℕ} (h1 : Odd (genericOrders
     Odd (tableOrder t n p f) := by
   rw [tableOrder, he]
   exact (h1.mul h2).mul (odd_one.mul odd_one)
-
-theorem odd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n - 1) := by
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  refine ⟨2 ^ k - 1, ?_⟩
-  have : 1 ≤ 2 ^ k := Nat.one_le_two_pow
-  rw [pow_succ]
-  omega
-
-theorem odd_two_pow_add_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n + 1) :=
-  (Nat.even_pow.mpr ⟨even_two, by omega⟩).add_one
 
 theorem odd_gcd_of_odd_right {m k : ℕ} (hk : Odd k) : Odd (Nat.gcd m k) :=
   hk.of_dvd_nat (Nat.gcd_dvd_right m k)

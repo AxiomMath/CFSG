@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch1Quotient
 public import CFSG.Quasithin.Background.A4Four
 public import CFSG.GH74.Uniqueness.Bender.Models
 public import CFSG.RankThree.PartOne.S11d.OutCentral
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -13,16 +15,6 @@ namespace CFSG.Quasithin.QA24
 open CFSG.Open CFSG.QuasithinUnique CFSG.GH74.Uniqueness.Bender
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem exists_sylow_two_of_top {Q : Type} [Group Q] {P : Subgroup Q} (h : IsSylowTwoOf P ⊤) :
-    ∃ S : Sylow 2 Q, (S : Subgroup Q) = P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hidx : ¬ 2 ∣ P.index := by
-    have h1 : (P.subgroupOf ⊤).index = P.index := Subgroup.relIndex_top_right P
-    rw [← h1]
-    exact h.2.2
-  exact ⟨h.2.1.toSylow hidx, rfl⟩
 
 theorem exists_threeElement_normalizer_of_isL2Quot_two
     {T K1 : Subgroup G} (hsyl : IsSylowTwoOf (T ⊓ K1) K1) (hK : IsL2Quot 2 (OTwoQuot K1)) :
@@ -47,9 +39,9 @@ theorem exists_threeElement_normalizer_of_isL2Quot_two
   have hcN : (c : OTwoQuot K1) ∈ Subgroup.normalizer ((Q : Subgroup (OTwoQuot K1)) : Set _) := hcb
   have hc3 : orderOf (c : OTwoQuot K1) = 3 := by rw [Subgroup.orderOf_coe]; exact hc
   obtain ⟨k, hk⟩ := hπs (c : OTwoQuot K1)
-  have hOle : pCoreOf 2 K1 ≤ T ⊓ K1 := B6.pCoreOf_two_le_of_isSylowTwoOf hsyl
+  have hOle : pCoreOf 2 K1 ≤ T ⊓ K1 := pCoreOf_le_of_isSylowTwoOf hsyl
   have hkN : (k : G) ∈ Subgroup.normalizer ((T ⊓ K1 : Subgroup G) : Set G) := by
-    refine CFSG.RankThree.PartOne.mem_normalizer_of_conj_subset fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     have hxK : x ∈ K1 := hx.2
     have hxP : (⟨x, hxK⟩ : ↥K1) ∈ (T ⊓ K1).subgroupOf K1 := hx
     have h1 : π (k * ⟨x, hxK⟩ * k⁻¹) ∈ (Q : Subgroup (OTwoQuot K1)) := by

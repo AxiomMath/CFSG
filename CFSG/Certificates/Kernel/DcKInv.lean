@@ -3,6 +3,7 @@ module
 public import Certificates.Data.CFSGNative.H13.LocDblDc
 public import CFSG.Certificates.Kernel.E64FSound
 import CFSG.Certificates.Kernel.Common.StrSplit
+import CFSG.Init.Data.Array.Set
 
 public section
 
@@ -17,13 +18,6 @@ theorem invTab_eq (s : Array Nat) :
   simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', List.forIn_pure_yield_eq_foldl,
     Std.Legacy.Range.size, Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, bind_pure]
   rfl
-
-theorem foldl_set_size (f : Nat → Nat) : ∀ (l : List Nat) (r : Array Nat),
-    (l.foldl (fun r i => r.set! (f i) i) r).size = r.size
-  | [], _ => rfl
-  | a :: l, r => by
-    rw [List.foldl_cons, foldl_set_size f l]
-    simp
 
 theorem foldl_set_other (f : Nat → Nat) {j : Nat} : ∀ (l : List Nat) (r : Array Nat),
     (∀ i ∈ l, f i ≠ j) → (l.foldl (fun r i => r.set! (f i) i) r).getD j 0 = r.getD j 0

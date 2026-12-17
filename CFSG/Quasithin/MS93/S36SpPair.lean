@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.MS93.S36SpLin
 public import CFSG.Quasithin.MS93.S36SpBase
 public import CFSG.Quasithin.MS93.S36Crit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -26,7 +29,7 @@ theorem tImage_le_M (χ : MulAut ↥T) (K : Subgroup G) : tImage χ K ≤ M :=
 
 theorem inf_centralizer_tImage_Z0q (χ : MulAut ↥T) :
     T ⊓ Subgroup.centralizer (tImage χ (Z0q M T) : Set G) = tImage χ (pCoreOf 2 M) := by
-  rw [tImage_centralizer χ (S36.Z0q_le_T h), h.centralizer_Z0q]
+  rw [tImage_centralizer χ (PUHyp.Z0q_le_T h), h.centralizer_Z0q]
 
 theorem tImage_pCoreOf_le_centralizer (χ : MulAut ↥T) :
     tImage χ (pCoreOf 2 M) ≤ Subgroup.centralizer (tImage χ (Z0q M T) : Set G) := by
@@ -79,7 +82,7 @@ theorem not_tImage_inv_le_of (h : PUHyp M T L) (hcrit' : ¬ Z0q M T ≤ tImage �
     ¬ tImage χ⁻¹ (Z0q M T) ≤ pCoreOf 2 M := by
   intro hle
   apply hcrit'
-  have := (tImage_le_iff χ⁻¹ (S36.Z0q_le_T h) h.pCore_le).1 hle
+  have := (tImage_le_iff χ⁻¹ (PUHyp.Z0q_le_T h) h.pCore_le).1 hle
   rwa [inv_inv] at this
 
 theorem not_quadratic_of (hV : Vq M L ≠ Uq M T L) (hXL : ⁅Xq M, L⁆ ≤ Uq M T L)
@@ -91,20 +94,20 @@ theorem not_quadratic_of (hV : Vq M L ≠ Uq M T L) (hXL : ⁅Xq M, L⁆ ≤ Uq 
   set P := tImage χ (pCoreOf 2 M) with hPdef
   have hPT : P ≤ T := tImage_le χ _
   have hTP : T ≤ Subgroup.normalizer (P : Set G) :=
-    le_normalizer_tImage χ (h.le.trans (le_normalizer_pCoreOf M))
+    le_normalizer_tImage χ (h.le.trans (AGLEmbeddingD2.le_normalizer_twoCore M))
   have hUP : ⁅Uq M T L, P⁆ ≤ tImage χ (Xq M) := by
     rw [Subgroup.commutator_le]
     intro u hu x hx
     obtain ⟨g, hg⟩ := hP x hx
     have hxM : x ∈ M := hPM hx
-    have hxu : x * u⁻¹ * x⁻¹ ∈ Uq M T L := conj_mem (d.normU hxM) ⟨u⁻¹, inv_mem hu⟩
+    have hxu : x * u⁻¹ * x⁻¹ ∈ Uq M T L := mem_normalizer_conj (d.normU hxM) ⟨u⁻¹, inv_mem hu⟩
     have hwU : ⁅u, x⁆ ∈ Uq M T L := by
       rw [commutatorElement_def, mul_assoc, mul_assoc]
       exact mul_mem hu (by simpa [mul_assoc] using hxu)
     have hvec : Multiplicative.toAdd (d.vec ⟨⁅u, x⁆, hwU⟩) ∈ commSp (d.img _ hPM hP) := by
       have h1 := d.toAdd_vec_comm hxM hg ⟨u, hu⟩
       have e1 : (⟨⁅u, x⁆, hwU⟩ : ↥(Uq M T L)) = (⟨x * u * x⁻¹ * u⁻¹,
-          mul_mem (conj_mem (d.normU hxM) ⟨u, hu⟩) (inv_mem hu)⟩ : ↥(Uq M T L))⁻¹ := by
+          mul_mem (mem_normalizer_conj (d.normU hxM) ⟨u, hu⟩) (inv_mem hu)⟩ : ↥(Uq M T L))⁻¹ := by
         apply Subtype.ext
         simp only [commutatorElement_def, Subgroup.coe_inv]
         group
@@ -114,7 +117,7 @@ theorem not_quadratic_of (hV : Vq M L ≠ Uq M T L) (hXL : ⁅Xq M, L⁆ ≤ Uq 
       (d.mem_centralizer_iff hPM hP ⟨_, hwU⟩).2 (hq hvec)
     have hwP : ⁅u, x⁆ ∈ P := by
       have hux : u * x * u⁻¹ ∈ P :=
-        (Subgroup.mem_normalizer_iff.1 (hTP ((Uq_le_Z0q h.L_le).trans (S36.Z0q_le_T h) hu)) x).1 hx
+        (Subgroup.mem_normalizer_iff.1 (hTP ((Uq_le_Z0q h.L_le).trans (PUHyp.Z0q_le_T h) hu)) x).1 hx
       rw [commutatorElement_def]
       exact mul_mem hux (inv_mem hx)
     have hw2 : ⁅u, x⁆ ^ 2 = 1 := Sp4L.uq_sq h hwU
@@ -139,9 +142,9 @@ theorem not_quadratic_of (hV : Vq M L ≠ Uq M T L) (hXL : ⁅Xq M, L⁆ ≤ Uq 
     exact Subgroup.subset_closure ⟨⟨hwQ, hwcent⟩, hwsq⟩
   have hQZ : ⁅pCoreOf 2 M, tImage χ⁻¹ (Z0q M T)⁆ ≤ Xq M := by
     have hKT : ⁅pCoreOf 2 M, tImage χ⁻¹ (Z0q M T)⁆ ≤ T :=
-      commutator_le_of_le h.pCore_le (tImage_le _ _)
+      commutator_le_M h.pCore_le (tImage_le _ _)
     refine (tImage_le_tImage_iff χ hKT).1 ?_
-    rw [tImage_commutator χ h.pCore_le (tImage_le _ _), tImage_tImage_inv χ (S36.Z0q_le_T h),
+    rw [tImage_commutator χ h.pCore_le (tImage_le _ _), tImage_tImage_inv χ (PUHyp.Z0q_le_T h),
       Subgroup.commutator_comm, S33.commutator_Z0q_eq h hPT]
     exact hUP
   exact vq_eq_uq_of_le h (tImage_le _ _) (not_tImage_inv_le_of h hcrit') (Xq_le M)

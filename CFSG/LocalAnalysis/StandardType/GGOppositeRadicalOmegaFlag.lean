@@ -94,7 +94,7 @@ theorem eichler_apply' (x y v : V) :
 variable {Φ} in
 theorem exists_eq_smul_of_eichler_eq {x y : V} (hx0 : x ≠ 0)
     (h : ∀ v, Φ.eichler x y v = v) : ∃ c : K, y = c • x := by
-  obtain ⟨w, hw⟩ := exists_β_eq_one (F := Φ.polar) hx0
+  obtain ⟨w, hw⟩ := QuasithinUnique.B113Lie.Sp.exists_β_eq_one (F := Φ.polar) hx0
   have h1 := h w
   rw [QuadForm.eichler_apply, hw, one_smul] at h1
   exact ⟨Φ.Q y + Φ.polar.β y w, by linear_combination (norm := module) h1⟩
@@ -318,7 +318,7 @@ theorem not_two_mul_finrank_singSeq_succ [FiniteDimensional K V]
     refine lt_of_le_of_ne (singSeq_mono Φ ρ R (by omega : k ≤ k + 1)) fun h => ?_
     rw [h] at hZ
     omega
-  obtain ⟨e, heL, heZ⟩ := IsConcreteLE.exists_of_lt hZL
+  obtain ⟨e, heL, heZ⟩ := exists_mem_notMem_of_lt hZL
   have heperp : e ∈ Φ.polar.perp (singSeq Φ ρ R k) := fun z hz =>
     hLs.isTotallyIsotropic heL z (singSeq_mono Φ ρ R (by omega : k ≤ k + 1) hz)
   have hefix : ∀ g ∈ R, ρ g e - e ∈ singSeq Φ ρ R k := by

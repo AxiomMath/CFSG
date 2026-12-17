@@ -18,6 +18,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.CZeroDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -62,7 +63,7 @@ theorem center_eq_bot_of_alt {Y : Type} [Group Y] [Finite Y]
   have hdvd := CFSG.GH74.Generic.card_center_dvd_hopfMultiplier hq' e
   rw [(CFSG.Alternating.Multipliers.schurAlternatingMultiplierInput m (by omega)).2,
     ite_eq_right (by omega)] at hdvd
-  have hodd := odd_card_center_of_pCore_eq_bot hO
+  have hodd := GroupTheory.odd_card_center_of_pCore hO
   have h1 : Nat.card (Subgroup.center Y) = 1 := by
     rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
     · exact h
@@ -99,18 +100,6 @@ theorem false_of_alt_two_blocks {X L : Subgroup G}
     omega
   · have := four_le_pRank_of_alt_two_blocks hL htX htL hN e
     omega
-
-private theorem false_of_alt_surj {n : ℕ} (hn : 6 ≤ n)
-    (g : ↥(alternatingGroup (Fin n)) →* alternatingGroup (Fin 5)) (hg : Function.Surjective g) :
-    False := by
-  have : IsSimpleGroup (alternatingGroup (Fin n)) :=
-    alternatingGroup.isSimpleGroup (by rw [Nat.card_fin]; omega)
-  have h := card_eq_sixty_of_isSimpleGroup g hg
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr (by omega)
-  rw [nat_card_alternatingGroup, Nat.card_fin] at h
-  have h6 : (6 : ℕ).factorial ≤ n.factorial := Nat.factorial_le hn
-  have : (720 : ℕ) ≤ n.factorial := by simpa [Nat.factorial] using h6
-  omega
 
 theorem nineThree_cases_of_alt5 (h93 : Asc81bNineThree) (h85 : Asc81bEightFive)
     (hPLT : CitedBlockTransvectionPLType) (hSp : KFactSpTwoSimple) (h7 : CitedBlockAltSevenPL)
@@ -257,7 +246,7 @@ theorem nineThree_cases_of_alt5 (h93 : Asc81bNineThree) (h85 : Asc81bEightFive)
     set eP := (Subgroup.subgroupOfEquivOfLe hPL').symm
     have : Group.IsSolvable ↥Pb :=
       Group.isSolvable_of_isSolvable_injective (f := eP.toMonoidHom) eP.injective
-    exact hC'ne (CZeroThreePerfect.eq_bot_of_perfect_of_isSolvable hC'p)
+    exact hC'ne (eq_bot_of_commutator_eq hC'p)
   ·
     exfalso
     have h72 := h7 G X S L hK hA hL hX hSy2 h5

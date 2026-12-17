@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M24Rho
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -22,12 +23,6 @@ theorem wordG_tab (els : List G24) (ws : List (List ℕ))
   simp only [Function.comp_apply]
   exact tab_evalEltL els w (hws w hw)
 
-theorem comm_eq_of_mul_eq {G : Type*} [Group G] {x u v : G} (h : x * u = v * u * x) :
-    ⁅x, u⁆ = v := by
-  rw [commutatorElement_def]
-  calc x * u * x⁻¹ * u⁻¹ = (v * u * x) * x⁻¹ * u⁻¹ := by rw [h]
-    _ = v := by group
-
 theorem comm_surj_of_enum {gens : List G24} {L : List (List ℕ)} {par : List (ℕ × ℕ)}
     (h : EnumOK 24 (gens.map (tab 24)) L par) {u : G24} {tu : List ℕ} (htu : tab 24 u = tu)
     (hc : ∀ t ∈ L, ∃ s ∈ L, compTab s tu = compTab (compTab t tu) s) :
@@ -37,8 +32,8 @@ theorem comm_surj_of_enum {gens : List G24} {L : List (List ℕ)} {par : List (�
   intro v hv
   obtain ⟨s, hs, hsc⟩ := hc _ ((hmem v).mp hv)
   obtain ⟨x, hx, rfl⟩ := hreach s hs
-  refine ⟨x, hx, comm_eq_of_mul_eq ?_⟩
-  apply eq_of_tab_eq (n := 24)
+  refine ⟨x, hx, comm_of_mul_eq ?_⟩
+  apply KC.ConjCount.eq_of_tab (n := 24)
   rw [tab_mul, tab_mul, tab_mul, htu]
   exact hsc
 
@@ -111,12 +106,6 @@ theorem listHom_eq_one_of_fix {Γ α : Type} [Group Γ] [MulAction Γ α] [Decid
   ext i
   have := listHom_eq_of Z L hnd hZ z i i (h _ (List.getElem_mem i.2)).symm
   simp [this]
-
-theorem isSolvable_of_card_two_pow {V : Type} [Group V] [Finite V] {n : ℕ}
-    (h : Nat.card V = 2 ^ n) : Group.IsSolvable V := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := (IsPGroup.of_card h).isNilpotent
-  infer_instance
 
 theorem isExt_of_perfect_member {G : Type} [Group G] [Finite G] {T B Z : Subgroup G}
     (hB : B ∈ lFamily T) (hZ : B ⊔ T = Z) (hperf : perfectCore Z = Z) {H : Type} [Group H]

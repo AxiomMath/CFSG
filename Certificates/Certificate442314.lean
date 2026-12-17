@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Data.Y2L.ClaimA
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Init.Data.List.TakeDrop
 
 public section
 
@@ -36,16 +38,12 @@ private theorem pow3_eq_F (m : List Nat) : ∀ k, y2l_pow3 m k = pow3F m k
   | 0 => rfl
   | k + 1 => by rw [y2l_pow3, pow3F, pow3_eq_F m k, mul3_eq_F]
 
-private theorem all_split {α : Type} (L : List α) (f : α → Bool) (n : Nat) :
-    L.all f = ((L.take n).all f && (L.drop n).all f) := by
-  rw [← List.all_append, List.take_append_drop]
-
 set_option maxHeartbeats 0 in
-private theorem claimA_check : y2l_claimACheck () = true := by
+public theorem claimA_check : y2l_claimACheck () = true := by
   unfold y2l_claimACheck y2l_relOK
   simp only [mul3_eq_F, pow3_eq_F]
-  rw [all_split (y2l_bits 9) _ 256, all_split (List.take 256 (y2l_bits 9)) _ 128,
-    all_split (List.drop 256 (y2l_bits 9)) _ 128]
+  rw [CFSG.all_split (y2l_bits 9) _ 256, CFSG.all_split (List.take 256 (y2l_bits 9)) _ 128,
+    CFSG.all_split (List.drop 256 (y2l_bits 9)) _ 128]
   simp only [Bool.and_eq_true]
   refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> decide +kernel
 
@@ -54,9 +52,5 @@ end CertificateChecks.Batch442314
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.OddStandard.HigherRank.G2Three.Sec2 in
-theorem certificate442314 : y2l_claimACheck () = true :=
-  CertificateChecks.Batch442314.claimA_check
 
 end Certificates

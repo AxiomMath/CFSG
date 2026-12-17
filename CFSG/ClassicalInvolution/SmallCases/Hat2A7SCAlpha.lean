@@ -24,7 +24,7 @@ theorem indepTri_conj (hΩ : HypOmegaGen Ω) {K : Subgroup G} {z : G}
     omegaNbr_conj hΩ.conjInvariant hA g, omegaNbr_conj hΩ.conjInvariant hB' g,
     omegaNbr_conj hΩ.conjInvariant hB'A g, htA.conj g, htB.conj g, ?_⟩
   intro hmem
-  rw [← T7A.conjSub_closure_pair] at hmem
+  rw [← Asc77.conjSub_closure_pair] at hmem
   apply hind
   have h1 := mem_conjSub_iff.mp hmem
   have e : g⁻¹ * (g * tB * g⁻¹) * g = tB := by group

@@ -6,6 +6,9 @@ public import CFSG.Blueprint.ChevalleyInfinitesimals
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
+import CFSG.Mathlib.Algebra.Ring.Units
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.RingTheory.FilteredAlgebra.Basic
 
 public noncomputable section
 
@@ -19,42 +22,15 @@ instance instRingEndRootModule (R : Type*) [CommRing R] :
     Ring (Module.End R (RootModule τ R)) :=
   Module.End.instRing
 
-theorem sum_zipWith_mul (v w : List ℤ) :
-    (List.zipWith (· * ·) v w).sum = ∑ j ∈ Finset.range w.length, v.getD j 0 * w.getD j 0 := by
-  induction v generalizing w with
-  | nil => simp
-  | cons a v ih =>
-    cases w with
-    | nil => simp
-    | cons b w =>
-      rw [List.zipWith_cons_cons, List.sum_cons, ih, List.length_cons, Finset.sum_range_succ']
-      simp [add_comm]
-
 theorem getD_range_map (n : ℕ) (f : ℕ → ℤ) {j : ℕ} (hj : j < n) :
     ((List.range n).map f).getD j 0 = f j := by
   simp [List.getD_eq_getElem?_getD, hj]
-
-theorem getD_map_mul (v : List ℤ) (s : ℤ) (j : ℕ) : (v.map (s * ·)).getD j 0 = s * v.getD j 0 := by
-  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map]
-  cases v[j]? <;> simp
-
-theorem getD_zipWith_sub {v w : List ℤ} {n j : ℕ} (hv : v.length = n) (hw : w.length = n)
-    (hj : j < n) : (List.zipWith (· - ·) v w).getD j 0 = v.getD j 0 - w.getD j 0 := by
-  simp [List.getD_eq_getElem?_getD, hv, hw, hj]
 
 theorem getD_eq_zero_of_forall {v : List ℤ} (h : ∀ x ∈ v, x = 0) (j : ℕ) : v.getD j 0 = 0 := by
   rw [List.getD_eq_getElem?_getD]
   cases hv : v[j]? with
   | none => rfl
   | some x => exact h x (List.mem_of_getElem? hv)
-
-theorem rootVec_of_isRoot' {R : Type*} [CommRing R] {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
-    rootVec τ R β = Finsupp.single (Sum.inr ⟨β, hβ⟩) 1 :=
-  dite_eq_left hβ
-
-theorem rootVec_of_not_isRoot' {R : Type*} [CommRing R] {β : Fin τ.rank → ℤ}
-    (hβ : ¬IsRoot τ β) : rootVec τ R β = 0 :=
-  dite_eq_right hβ
 
 @[expose] def pos (α : {v : Fin τ.rank → ℤ // IsRoot τ v}) : ℕ :=
   (RootCertificate.exists_root_eq τ.rootCertificate_check α.2).choose
@@ -69,7 +45,7 @@ theorem root_pos (α : {v : Fin τ.rank → ℤ // IsRoot τ v}) :
 
 theorem pos_root {k : ℕ} (hk : k < τ.rootCertificate.roots.length) :
     pos ⟨τ.rootCertificate.root k, isRoot_rootCertificate_root hk⟩ = k :=
-  rootCertificate_root_injOn (pos_lt _) hk (root_pos _)
+  Minuscule.MinData.root_injOn (pos_lt _) hk (root_pos _)
 
 theorem pos_eq_iff {α : {v : Fin τ.rank → ℤ // IsRoot τ v}} {k : ℕ}
     (hk : k < τ.rootCertificate.roots.length) :
@@ -78,13 +54,7 @@ theorem pos_eq_iff {α : {v : Fin τ.rank → ℤ // IsRoot τ v}} {k : ℕ}
   · rintro rfl
     exact root_pos α
   · intro h
-    exact rootCertificate_root_injOn (pos_lt α) hk ((root_pos α).trans h.symm)
-
-theorem root_simple (j : Fin τ.rank) : τ.rootCertificate.root j = Pi.single j 1 :=
-  rootCertificate_basis_table.2.1 j
-
-theorem simple_lt (j : Fin τ.rank) : (j : ℕ) < τ.rootCertificate.roots.length :=
-  lt_of_lt_of_le j.2 rootCertificate_basis_table.1
+    exact Minuscule.MinData.root_injOn (pos_lt α) hk ((root_pos α).trans h.symm)
 
 namespace AVec
 
@@ -230,7 +200,7 @@ theorem interp_ofLabel (R : Type*) [CommRing R] (b : Label τ) :
   · simp only [ofLabel, interp_hvec, hUnit_getD]
     simp [hVec]
   · simp only [ofLabel, interp_root, Int.cast_one, one_smul]
-    rw [root_pos, rootVec_of_isRoot' hα]
+    rw [root_pos, Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα]
 
 theorem ofLabel_mem_basis (b : Label τ) : ofLabel b ∈ AdjData.basis τ := by
   rcases b with j | α
@@ -284,7 +254,7 @@ theorem recOp_interp (k : ℕ) {u : AVec} (hu : u.WF τ) :
     rw [act_eq, actM_root_interp]
     rcases hu with rfl | hm
     · simp
-    · rw [interp_root, rootVec_of_isRoot' (isRoot_rootCertificate_root hm), map_smul,
+    · rw [interp_root, Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_rootCertificate_root hm), map_smul,
         recOp_single]
       simp only [ofLabel]
       rw [pos_root hm, act_eq]
@@ -361,7 +331,7 @@ theorem root_img (hT : D.checkTables = true) {b : ℕ} (hb : b < τ.rootCertific
 
 theorem neg_simple (hT : D.checkTables = true) (i : Fin τ.rank) :
     D.neg i = τ.rootCertificate.image i i := by
-  refine rootCertificate_root_injOn (neg_lt hT (simple_lt i))
+  refine Minuscule.MinData.root_injOn (neg_lt hT (simple_lt i))
     (rootCertificate_image_lt (simple_lt i) i) ?_
   rw [root_neg hT (simple_lt i), rootCertificate_root_image (simple_lt i), root_simple,
     reflect_single_self]
@@ -409,20 +379,6 @@ theorem downI_spec (hT : D.checkTables = true) {b : ℕ} (hb : b < τ.rootCertif
       τ.rootCertificate.root (D.downI b i - 1) = τ.rootCertificate.root b - Pi.single i 1 := by
   have h' := ((checkTables_at hT hb).2.2 i).2.2.2.2
   rwa [ite_eq_right h] at h'
-
-theorem units_neg_one_zpow (z : ℤ) :
-    (((-1 : Rˣ) ^ z : Rˣ) : R) = (-1 : R) ^ (z.natAbs % 2) := by
-  rcases Int.even_or_odd z with h | h
-  · rw [h.neg_one_zpow, Units.val_one]
-    have : z.natAbs % 2 = 0 := by
-      obtain ⟨k, rfl⟩ := h
-      omega
-    rw [this, pow_zero]
-  · rw [h.neg_one_zpow, Units.val_neg, Units.val_one]
-    have : z.natAbs % 2 = 1 := by
-      obtain ⟨k, rfl⟩ := h
-      omega
-    rw [this, pow_one]
 
 theorem hReflect_getD (i m : Fin τ.rank) (v : List ℤ) :
     (hReflect i v).getD m 0 =
@@ -560,7 +516,7 @@ theorem recOp_simple (hT : D.checkTables = true) (hS : D.checkSimple = true) (i 
     simp only [ofLabel]
     rw [(checkSimple_at hS i).2 m, interp_norm, interp_root, infE_hVec, root_simple,
       Int.cast_natCast]
-  · rw [← rootVec_of_isRoot' hα]
+  · rw [← Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα]
     simp only [ofLabel]
     rw [(checkSimple_at hS i).1 _ (pos_lt _)]
     by_cases h₁ : α = Pi.single i 1
@@ -577,7 +533,7 @@ theorem recOp_simple (hT : D.checkTables = true) (hS : D.checkSimple = true) (i 
     have hp := pos_lt (⟨α, hα⟩ : {v : Fin τ.rank → ℤ // IsRoot τ v})
     have hr := root_pos (⟨α, hα⟩ : {v : Fin τ.rank → ℤ // IsRoot τ v})
     split_ifs with hu
-    · rw [interp_zero, rootVec_of_not_isRoot' (by simpa [hr] using not_isRoot_of_upI hT hp hu),
+    · rw [interp_zero, Blueprint.Chevalley.rootVec_of_not_isRoot (by simpa [hr] using not_isRoot_of_upI hT hp hu),
         smul_zero]
     · obtain ⟨-, hm⟩ := upI_spec hT hp hu
       rw [interp_root, hm, dn_eq hT hp, hr]

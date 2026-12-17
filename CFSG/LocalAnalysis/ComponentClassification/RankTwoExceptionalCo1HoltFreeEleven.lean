@@ -3,6 +3,9 @@ module
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,24 +14,6 @@ namespace CFSG.ComponentClassification.RankTwoExceptional.HoltFree
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem mul_comm_of_mul_self_eq_one {A : Subgroup G} (hA2 : ∀ x ∈ A, x * x = 1) {a b : G}
-    (ha : a ∈ A) (hb : b ∈ A) : a * b = b * a := by
-  have h1 := hA2 _ (mul_mem ha hb)
-  calc a * b = a * (a * b * (a * b)) * b := by rw [h1, mul_one]
-    _ = (a * a) * b * a * (b * b) := by group
-    _ = b * a := by rw [hA2 a ha, hA2 b hb, one_mul, mul_one]
-
-theorem pow_apply_of_apply_eq {σ : MulAut G} {x : G} (h : σ x = x) (n : ℕ) : (σ ^ n) x = x := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, MulAut.mul_apply, h, ih]
-
-theorem pow_apply_mem {A : Subgroup G} {σ : MulAut G} (hσA : ∀ x ∈ A, σ x ∈ A) (n : ℕ) {x : G}
-    (hx : x ∈ A) : (σ ^ n) x ∈ A := by
-  induction n with
-  | zero => exact hx
-  | succ n ih => rw [pow_succ', MulAut.mul_apply]; exact hσA _ ih
 
 variable [Finite G] {A : Subgroup G}
 
@@ -52,10 +37,10 @@ theorem card_eq_of_fixed_eq_one (hAc : Nat.card A = 2 ^ 11) (σ : MulAut G)
     refine Equiv.ext fun x => Subtype.ext ?_
     rw [hiter, Equiv.Perm.one_apply]
     exact hσ11 x (hVA x.2)
-  have hmod := Equiv.Perm.card_compl_support_modEq hπ11
-  have hsupp : (Equiv.Perm.support π)ᶜ = {1} := by
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hπ11
+  have hsupp : (Equiv.Perm.supportFinset π)ᶜ = {1} := by
     ext x
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not, Finset.mem_singleton]
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, Finset.mem_singleton]
     constructor
     · intro h
       exact Subtype.ext (hfix x x.2 ((hπ x).symm.trans (congrArg Subtype.val h)))
@@ -77,7 +62,7 @@ theorem exists_commutatorSubgroup (hA2 : ∀ x ∈ A, x * x = 1) (hAc : Nat.card
       (∀ x ∈ W, σ x = x → x = 1) ∧ Nat.card W = 2 ^ 10 ∧ u ∈ A ∧ u ≠ 1 ∧ u ∉ W ∧
       zpowers u ⊔ W = A := by
   have hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb =>
-    mul_comm_of_mul_self_eq_one hA2 ha hb
+    comm_of_sq hA2 ha hb
   obtain ⟨δ, hδ⟩ : ∃ δ : A →* A, ∀ e : A, ((δ e : A) : G) = e * σ e := by
     refine ⟨MonoidHom.mk' (fun e => ⟨e * σ e, A.mul_mem e.2 (hσA e e.2)⟩) fun a b => ?_,
       fun _ => rfl⟩
@@ -110,7 +95,7 @@ theorem exists_commutatorSubgroup (hA2 : ∀ x ∈ A, x * x = 1) (hAc : Nat.card
       exact mul_left_cancel hσx
     have h11 : (σ ^ 11) e = σ e := by
       rw [show 11 = 1 + 2 * 5 from rfl, pow_add, pow_one, pow_mul, MulAut.mul_apply,
-        pow_apply_of_apply_eq h2]
+        Quasithin.F112Crit.autPow_apply_eq h2]
     rw [← h11, hσ11 e he, hA2 e he]
   have hcardA : Nat.card A = Nat.card W * Nat.card δ.ker := by
     rw [hWdef, card_map_of_injective A.subtype_injective,
@@ -185,7 +170,7 @@ theorem eleven_invariant (hA2 : ∀ x ∈ A, x * x = 1) (hAc : Nat.card A = 2 ^ 
   by_cases hUu : U ≤ zpowers u
   · exact Or.inl hUu
   right
-  obtain ⟨x, hxU, hxu⟩ := IsConcreteLE.not_le_iff_exists.mp hUu
+  obtain ⟨x, hxU, hxu⟩ := not_le_iff_exists_mem_notMem.mp hUu
   have hxA := hUA hxU
   have hV := card_eq_of_fixed_eq_one hAc σ hσ11 (V := U ⊓ W) (inf_le_right.trans hWA)
     (fun y hy => ⟨hU y hy.1, hWσ y hy.2⟩) (fun y hy => hWfix y hy.2)
@@ -219,7 +204,7 @@ theorem exists_pow_pow_apply {σ : MulAut G} (hσ11 : ∀ x ∈ A, (σ ^ 11) x =
     ((Nat.Prime.coprime_iff_not_dvd (by norm_num)).mpr hm).symm (by norm_num : 1 < 11)
   refine ⟨k, fun x hx => ?_⟩
   rw [← pow_mul, ← Nat.mod_add_div (m * k) 11, hk, pow_add, pow_one, pow_mul, MulAut.mul_apply,
-    pow_apply_of_apply_eq (hσ11 x hx)]
+    Quasithin.F112Crit.autPow_apply_eq (hσ11 x hx)]
 
 theorem eleven_invariant_of_pow (hA2 : ∀ x ∈ A, x * x = 1) (hAc : Nat.card A = 2 ^ 11)
     (σ : MulAut G) (hσA : ∀ x ∈ A, σ x ∈ A) (hσ11 : ∀ x ∈ A, (σ ^ 11) x = x) {u : G}

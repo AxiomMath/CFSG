@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentComp
 import CFSG.RankThree.PartOne.KC.LinearCommutantFactors
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.Orth3KCComponentFacts
+import CFSG.Shared.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 

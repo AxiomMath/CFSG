@@ -15,7 +15,7 @@ open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native
 variable {G : Type*} [Group G] {n : ℕ} [MulAction G (Fin n)]
 
 theorem tblEq_iff {S T : Table} : tblEq n S T = true ↔ ∀ i < n, ap S i = ap T i := by
-  rw [tblEq, allIn_eq_true]
+  rw [tblEq, KS.PK.mth_allIn_iff]
   exact ⟨fun h i hi => beq_iff_eq.1 (h i (Nat.zero_le _) hi),
     fun h i _ hi => beq_iff_eq.2 (h i hi)⟩
 
@@ -31,7 +31,7 @@ theorem conjTreeOK_spec (H : Subgroup G) {gens gensInv : Array Table} {gg : ℕ 
     {x : Table} {xg : G} (hx : Rep n x xg) {elts : Array Table} {par lab : Array ℕ}
     (h : conjTreeOK n gens gensInv x elts par lab = true) :
     ∀ k < elts.size, ∃ c ∈ H, Rep n elts[k]! (c * xg * c⁻¹) := by
-  simp only [conjTreeOK, Bool.and_eq_true, decide_eq_true_eq, allIn_eq_true] at h
+  simp only [conjTreeOK, Bool.and_eq_true, decide_eq_true_eq, KS.PK.mth_allIn_iff] at h
   obtain ⟨⟨_, h0⟩, hk⟩ := h
   intro k
   induction k using Nat.strong_induction_on with
@@ -86,3 +86,76 @@ theorem nodup_of_keysDistinct {Ts : List Table} {gs : List G} (h : List.Forall�
   exact List.Nodup.of_map _ hkeys
 
 end CFSG.Sporadic.Schreier
+
+end
+
+namespace CFSG.Sporadic.Schreier
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+open CFSG.Sporadic.Schreier.Native
+open scoped Pointwise
+variable {n : ℕ}
+
+public theorem tblEq_of_rep {S T : Table} {g : Equiv.Perm (Fin n)} (hS : Rep n S g) (hT : Rep n T g) :
+    tblEq n S T = true :=
+  tblEq_iff.2 fun i hi => (hS i hi).trans (hT i hi).symm
+
+end CFSG.Sporadic.Schreier
+
+namespace CFSG.EvenSmallLie.Sp6
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Schreier
+open CFSG.Sporadic.Schreier.Native
+open CFSG.Sporadic.Th.Native
+
+public theorem rep_of_tblEq_symm {n : ℕ} {S T : Table} {g : Equiv.Perm (Fin n)} (hS : Rep n S g)
+    (h : tblEq n S T = true) : Rep n T g :=
+  fun i hi => ((tblEq_iff.1 h) i hi).symm.trans (hS i hi)
+
+end CFSG.EvenSmallLie.Sp6
+
+namespace CFSG.EvenSporadicStandard.RuStd.B2
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+open CFSG.Sporadic.Schreier
+open CFSG.Sporadic.Schreier.Native
+variable {n : ℕ}
+
+public theorem tblEq_symm {S T : Table} (h : tblEq n S T = true) : tblEq n T S = true :=
+  tblEq_iff.2 fun i hi => ((tblEq_iff.1 h) i hi).symm
+
+end CFSG.EvenSporadicStandard.RuStd.B2
+
+namespace CFSG.KS.Tbl
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+open CFSG.Sporadic.Schreier
+open CFSG.Sporadic.Schreier.Native
+variable {n : Nat}
+
+public theorem tblEq_iff_eq {S T : Table} {g h : Equiv.Perm (Fin n)} (hS : Rep n S g) (hT : Rep n T h) :
+    tblEq n S T = true ↔ g = h := by
+  rw [tblEq_iff]
+  constructor
+  · intro e
+    apply Equiv.ext
+    intro x
+    apply Fin.ext
+    have := e x x.isLt
+    rw [hS x x.isLt, hT x x.isLt, idx_of_lt _ x.isLt, idx_of_lt _ x.isLt] at this
+    exact this
+  · rintro rfl i hi
+    rw [hS i hi, hT i hi]
+
+end CFSG.KS.Tbl
+
+namespace CFSG.KS.SporSch.ClsSpec
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+open CFSG.Sporadic.Schreier
+open CFSG.Sporadic.Schreier.Native
+variable {n : ℕ}
+
+public theorem tblEq_self (S : Table) : tblEq n S S = true := tblEq_iff.2 fun _ _ => rfl
+
+end CFSG.KS.SporSch.ClsSpec

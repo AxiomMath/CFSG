@@ -3,8 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicMathieuInputs
 public import Certificates.Data.CFSGNative.SporLat.Build
 public import Certificates.Data.CFSGNative.SporLat.Code
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Schreier.M23
+public import Std.Tactic.BVDecide.Normalize.Prop
 
 public section
 

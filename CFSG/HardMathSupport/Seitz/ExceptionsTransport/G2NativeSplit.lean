@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Seitz.ExceptionsTransport.G2SplitTorusPlane
 public import CFSG.HardMathSupport.Seitz.G2Anisotropic.Coordinator.G2Family
+import CFSG.Shared.LieType.Simplicity.Exceptional
 
 public section
 
@@ -31,7 +32,7 @@ theorem g2NativePlaneGenSplit_proved : G2NativePlaneGenSplit := by
         have := Nat.card_pos (α := K); omega
       rwa [h4] at h3
     exact hp.one_lt.ne' (Nat.dvd_one.1 h2)
-  have : IsSimpleGroup ↥(adjointGroup .G2 K) := isSimpleGroup_adjointGroup_of_isQuasisimple
+  have : IsSimpleGroup ↥(adjointGroup .G2 K) := SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
     (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_g2_of_three_le_card K hK)
   have : CFSG.IsElementaryAbelian p E₁ :=
     { toIsMulCommutative := hE.1

@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsL2Glue
 public import CFSG.LocalAnalysis.GL83PartI.I_27_9.Lift
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.HardMathSupport.Solomon.Coordinator.I271TwistNorm
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_3
 
 public section
 
@@ -27,7 +29,7 @@ variable {X : Type} [Group X] [Finite X]
         (f₁ * (f₂ * x * f₂⁻¹ * x⁻¹) * f₁⁻¹) * (f₁ * x * f₁⁻¹ * x⁻¹) := by group
     rw [e]
     refine (K ⊓ Subgroup.centralizer (K : Set X)).mul_mem ?_ hf₁
-    exact ⟨(Subgroup.mem_normalizer_iff.1 hf₁N _).1 hf₂.1, i224_conj_mem_centralizer hf₁N hf₂.2⟩
+    exact ⟨(Subgroup.mem_normalizer_iff.1 hf₁N _).1 hf₂.1, conj_mem_centralizer_of_mem_normalizer hf₁N hf₂.2⟩
   one_mem' := ⟨Subgroup.one_mem _, by simp⟩
   inv_mem' := by
     rintro f ⟨hfN, hf⟩
@@ -40,7 +42,7 @@ variable {X : Type} [Group X] [Finite X]
     · have := (Subgroup.mem_normalizer_iff.1 ((Subgroup.normalizer (K : Set X)).inv_mem hfN) _).1
         hinv.1
       simpa using this
-    · have := i224_conj_mem_centralizer ((Subgroup.normalizer (K : Set X)).inv_mem hfN) hinv.2
+    · have := conj_mem_centralizer_of_mem_normalizer ((Subgroup.normalizer (K : Set X)).inv_mem hfN) hinv.2
       simpa using this
 
 omit [Finite X] in
@@ -66,7 +68,7 @@ theorem hgen_of_plane {K B : Subgroup X} (hBel : IsElemAbelian 3 B) (hperf : com
   set θ := i271Act K e with hθ
   set E : Subgroup (MulAut S) := (A.subgroupOf N).map θ with hE
   have hEel : IsElemAbelian 3 E :=
-    CFSG.SectionRank.isElemAbelian_map (i271_isElemAbelian_subgroupOf N hAel) θ
+    CFSG.SectionRank.isElemAbelian_map (RankThree.PartTwo.Sec4.Item434SporE81.isElemAbelian_subgroupOf N hAel) θ
   have hEcard : Nat.card E = autOrderIn B K := by
     rw [hE, ← Subgroup.relIndex_ker, hθ, ker_i271Act hperf e,
       Subgroup.relIndex_subgroupOf hAN]

@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.GL2ThreeCharacterTable
 public import CFSG.CharacterTheory.Semidihedral.Principal.SevenIrreducibles
 public import CFSG.CharacterTheory.Semidihedral.Principal.SectionInductionIsometry
 public import CFSG.CharacterTheory.Semidihedral.Principal.DihedralCentralTransferKernel
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_2
 
 public section
 
@@ -62,11 +63,6 @@ theorem sum_rep {a p b : G23} (ha : orderOf a = 8) (hp : orderOf p = 3) (hb : or
   have e' : ((Finset.univ.filter fun h => cls h = k).card : ℂ) = classSize k := by
     exact_mod_cast e.trans (hsize k)
   rw [Finset.sum_const, nsmul_eq_mul, e']
-
-theorem blocksIrr_conj {X : Type} [Group X] {χ : X → ℂ} (hχ : χ ∈ CFSG.BlocksIrr X)
-    (c g : X) : χ (c * g * c⁻¹) = χ g := by
-  obtain ⟨V, _, _, _, ρ, -, rfl⟩ := hχ
-  exact Representation.char_conj ρ g c
 
 @[expose] def bigPhi (φ : Fin 8 → G23 → ℂ) : Fin 5 → G23 → ℂ :=
   ![φ 0 + φ 2 - φ 4, φ 2 - φ 6, φ 6 - φ 7, φ 1 + φ 4 - φ 5, φ 1 + φ 2 - φ 3]
@@ -132,7 +128,7 @@ theorem principal_omega : ∀ i : Fin 5, ∑ k, (classSize k : ℤ) * phiB i k =
 
 theorem bigPhi_conj {φ : Fin 8 → G23 → ℂ} (hφirr : ∀ i, φ i ∈ CFSG.BlocksIrr G23) (i : Fin 5)
     (c g : G23) : bigPhi φ i (c * g * c⁻¹) = bigPhi φ i g := by
-  fin_cases i <;> simp [bigPhi, blocksIrr_conj (hφirr _)]
+  fin_cases i <;> simp [bigPhi, LyonsUnitaryFour.blocksIrr_conj (hφirr _)]
 
 theorem inner_bigPhi {a p b : G23} (ha : orderOf a = 8) (hp : orderOf p = 3) (hb : orderOf b = 2)
     (hbz : b ∉ Subgroup.center G23) {φ : Fin 8 → G23 → ℂ}
@@ -305,7 +301,7 @@ theorem pow_half_eq_neg_one {h : G23} (hz : (-1 : G23) ∈ Subgroup.zpowers h) :
   have hx : h ^ (orderOf h / 2) ∈ Subgroup.zpowers h := Subgroup.npow_mem_zpowers h _
   have hord : orderOf (h ^ (orderOf h / 2)) = 2 :=
     orderOf_pow_orderOf_div (orderOf_pos h).ne' h2
-  have e := eq_of_orderOf_eq_two_of_isCyclic (G := Subgroup.zpowers h)
+  have e := eq_of_orderOf_two (G := Subgroup.zpowers h)
     (a := ⟨_, hx⟩) (b := ⟨-1, hz⟩) (by rw [Subgroup.orderOf_mk, hord])
     (by rw [Subgroup.orderOf_mk, orderOf_neg_one])
   exact congrArg Subtype.val e
@@ -433,22 +429,6 @@ theorem mem_section_of_neg_one_mem (ht : orderOf t = 2)
     rfl
 
 end Section
-
-theorem ip_add_left {X : Type} [Group X] [Fintype X] (f g h : X → ℂ) :
-    BlocksInnerProduct (f + g) h = BlocksInnerProduct f h + BlocksInnerProduct g h := by
-  unfold BlocksInnerProduct
-  simp only [Pi.add_apply, add_mul, Finset.sum_add_distrib, mul_add]
-
-theorem ip_sub_left {X : Type} [Group X] [Fintype X] (f g h : X → ℂ) :
-    BlocksInnerProduct (f - g) h = BlocksInnerProduct f h - BlocksInnerProduct g h := by
-  unfold BlocksInnerProduct
-  simp only [Pi.sub_apply, sub_mul, Finset.sum_sub_distrib, mul_sub]
-
-theorem ip_smul_left {X : Type} [Group X] [Fintype X] (c : ℂ) (f h : X → ℂ) :
-    BlocksInnerProduct (c • f) h = c * BlocksInnerProduct f h := by
-  unfold BlocksInnerProduct
-  simp only [Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum]
-  ring
 
 theorem ip_irr_ne {X : Type} [Group X] [Fintype X] (χ ψ : CFSG.BlocksIrr X)
     (h : (χ : X → ℂ) ≠ ψ) : BlocksInnerProduct (χ : X → ℂ) (ψ : X → ℂ) = 0 := by
@@ -635,28 +615,28 @@ theorem odd_kernel_GL2_centralizer_produces_actual_characters {G : Type} [Group 
   refine ⟨χ₁, χ₂, χ₃, χ₄, χ₅, χ₆, χ₇, ε, ε₁, ε₂, ε₃, hnodup, h₁, h₂, h₃, h₄, h₅, h₆, h₇,
     hε, hε₁, hε₂, hε₃, hb₁, hb₂, hb₃, hb₄, hb₅, hβodd, ?_⟩
   intro ψ hψ hψ1 hψ₁ hψ₂ hψ₃ hψ₄ hψ₅ hψ₆ hψ₇
-  have hψclass : CFSG.BlocksIsClassFunction ψ := fun g h => blocksIrr_conj hψ h g
+  have hψclass : CFSG.BlocksIsClassFunction ψ := fun g h => LyonsUnitaryFour.blocksIrr_conj hψ h g
   let ψI : CFSG.BlocksIrr G := ⟨ψ, hψ⟩
   have hip1 : CFSG.BlocksInnerProduct (1 : G → ℂ) ψ = 0 :=
-    ip_irr_ne ⟨1, principal_mem_blocksIrr G⟩ ψI (Ne.symm hψ1)
+    ip_irr_ne ⟨1, DirectProduct.one_mem_blocksIrr G⟩ ψI (Ne.symm hψ1)
   have hipχ : ∀ χ : CFSG.BlocksIrr G, (χ : G → ℂ) ≠ ψ →
       CFSG.BlocksInnerProduct (χ : G → ℂ) ψ = 0 := fun χ h => ip_irr_ne χ ψI h
   have horth0 : CFSG.BlocksInnerProduct (β 0) ψ = 0 := by
-    rw [hb₁, ip_add_left, ip_smul_left, ip_sub_left, hip1, hipχ χ₁ (Ne.symm hψ₁),
+    rw [hb₁, ip_add_left, blocksInnerProduct_left_smul, ip_sub_left, hip1, hipχ χ₁ (Ne.symm hψ₁),
       hipχ χ₂ (Ne.symm hψ₂)]
     ring
   have horth1 : CFSG.BlocksInnerProduct (β 1) ψ = 0 := by
-    rw [hb₂, ip_smul_left, ip_sub_left, hipχ χ₁ (Ne.symm hψ₁), hipχ χ₃ (Ne.symm hψ₃)]
+    rw [hb₂, blocksInnerProduct_left_smul, ip_sub_left, hipχ χ₁ (Ne.symm hψ₁), hipχ χ₃ (Ne.symm hψ₃)]
     ring
   have horth2 : CFSG.BlocksInnerProduct (β 2) ψ = 0 := by
-    rw [hb₃, ip_smul_left, ip_sub_left, hipχ χ₃ (Ne.symm hψ₃), hipχ χ₄ (Ne.symm hψ₄)]
+    rw [hb₃, blocksInnerProduct_left_smul, ip_sub_left, hipχ χ₃ (Ne.symm hψ₃), hipχ χ₄ (Ne.symm hψ₄)]
     ring
   have horth3 : CFSG.BlocksInnerProduct (β 3) ψ = 0 := by
-    rw [hb₄, ip_add_left, ip_add_left, ip_smul_left, ip_smul_left, ip_smul_left,
+    rw [hb₄, ip_add_left, ip_add_left, blocksInnerProduct_left_smul, blocksInnerProduct_left_smul, blocksInnerProduct_left_smul,
       hipχ χ₂ (Ne.symm hψ₂), hipχ χ₅ (Ne.symm hψ₅), hipχ χ₆ (Ne.symm hψ₆)]
     ring
   have horth4 : CFSG.BlocksInnerProduct (β 4) ψ = 0 := by
-    rw [hb₅, ip_add_left, ip_add_left, ip_smul_left, ip_smul_left, ip_smul_left,
+    rw [hb₅, ip_add_left, ip_add_left, blocksInnerProduct_left_smul, blocksInnerProduct_left_smul, blocksInnerProduct_left_smul,
       hipχ χ₁ (Ne.symm hψ₁), hipχ χ₅ (Ne.symm hψ₅), hipχ χ₇ (Ne.symm hψ₇)]
     ring
   have horth : ∀ i, CFSG.BlocksInnerProduct (β i) ψ = 0 := by

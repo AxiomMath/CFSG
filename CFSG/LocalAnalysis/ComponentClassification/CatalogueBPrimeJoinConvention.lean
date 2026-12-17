@@ -26,7 +26,7 @@ theorem primeResidual_eq_top_of_corefree_quasisimple {G : Type*}
     primeResidual p G = ⊤ := by
   let : (primeResidual p G).Characteristic := primeResidual_characteristic p G
   have hnative := CatalogueBAlternating.quasisimple_iff_native.mp hquasisimple
-  rcases Quasisimple.normal_le_center_or_eq_top hnative (primeResidual p G) with
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hnative (primeResidual p G) with
     hcentral | htop
   · let : Group.IsPerfect G := hquasisimple.1
     let : Nontrivial G := Quasisimple.nontrivial hnative
@@ -79,11 +79,11 @@ theorem quotient_component_iff_core_quotient {G : Type*} [Group G] [Finite G]
   constructor
   · intro hcomponent
     exact CatalogueBAlternating.quasisimple_iff_native.mpr
-      (Components.quasisimple_of_equiv e
+      (Open.IsQuasisimple.of_mulEquiv e
         (CatalogueBAlternating.quasisimple_iff_native.mp hcomponent.1))
   · intro hquasisimple
     refine ⟨CatalogueBAlternating.quasisimple_iff_native.mpr
-      (Components.quasisimple_of_equiv e.symm
+      (Open.IsQuasisimple.of_mulEquiv e.symm
         (CatalogueBAlternating.quasisimple_iff_native.mp hquasisimple)), ?_⟩
     exact hL.map (QuotientGroup.mk'_surjective _)
 
@@ -130,7 +130,7 @@ theorem primeResidual_eq_top_of_pComponent {G : Type*} [Group G] [Finite G]
     exact ⟨z.val, ⟨z, hz, rfl⟩, hambientValue⟩
   have hminimal := (CatalogueBAlternating.pComponent_iff_minimal_image p L).mp hL |>.2.2
   have heq := hminimal ambientR (Subgroup.map_subtype_le R)
-    (Components.chain_of_mathlib_subnormal hambient) hmap
+    (Open.IsSubnormal.of_mathlib hambient) hmap
   apply top_unique
   intro x _
   have hx : x.val ∈ ambientR := by
@@ -149,7 +149,7 @@ theorem pComponent_iff_subnormal_generated_quasisimple {G : Type*}
       CatalogueBHeldSmallCore.pComponent_coreQuotient_quasisimple p L hL⟩
   · rintro ⟨hsubnormal, hgenerated, hquasisimple⟩
     apply (CatalogueBAlternating.pComponent_iff_minimal_image p L).mpr
-    refine ⟨Components.chain_of_mathlib_subnormal hsubnormal,
+    refine ⟨Open.IsSubnormal.of_mathlib hsubnormal,
       (CFSG.isComponent_iff_open _).mp
         ((quotient_component_iff_core_quotient p L hsubnormal).mpr hquasisimple), ?_⟩
     intro J hJL hJ hmap
@@ -178,8 +178,32 @@ theorem pComponent_iff_subnormal_generated_quasisimple {G : Type*}
     have hindex := coprime_index_of_surjective_restriction p restriction hsurjective
       (by rw [hkernel]; exact pPrimeCore_coprime_card) (J.subgroupOf L) hcover
     have hlocal := primeResidual_le_subnormal_of_coprime_index p (J.subgroupOf L)
-      ((Components.mathlib_subnormal_of_chain hJ .top).subgroupOf) hindex
+      ((Open.IsSubnormal.mathlib hJ .top).subgroupOf) hindex
     rw [hgenerated] at hlocal
     exact le_antisymm hJL (Subgroup.subgroupOf_eq_top.mp (top_unique hlocal))
 
 end CFSG.ComponentClassification.CatalogueBPrimeJoin
+
+end
+
+namespace CFSG.ComponentClassification.GrSLit
+open CFSG
+open Subgroup
+
+public theorem nontrivial_of_isPComponent {X : Type*} [Group X] [Finite X] {K : Subgroup X}
+    (hK : IsPComponent 2 K) : Nontrivial K := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨-, -, hq⟩ :=
+    (CatalogueBPrimeJoin.pComponent_iff_subnormal_generated_quasisimple 2 K).mp hK
+  obtain ⟨-, hs, -⟩ := hq
+  by_contra hnt
+  rw [not_nontrivial_iff_subsingleton] at hnt
+  have : Nontrivial ((K ⧸ pPrimeCore 2 K) ⧸ center (K ⧸ pPrimeCore 2 K)) := hs.toNontrivial
+  obtain ⟨a, b, hab⟩ := exists_pair_ne ((K ⧸ pPrimeCore 2 K) ⧸ center (K ⧸ pPrimeCore 2 K))
+  obtain ⟨a', rfl⟩ := QuotientGroup.mk'_surjective _ a
+  obtain ⟨a'', rfl⟩ := QuotientGroup.mk'_surjective _ a'
+  obtain ⟨b', rfl⟩ := QuotientGroup.mk'_surjective _ b
+  obtain ⟨b'', rfl⟩ := QuotientGroup.mk'_surjective _ b'
+  exact hab (by rw [Subsingleton.elim a'' b''])
+
+end CFSG.ComponentClassification.GrSLit

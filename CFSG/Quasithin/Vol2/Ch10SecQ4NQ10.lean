@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ4NQ9
 public import CFSG.Quasithin.Vol2.Ch10SecQ4NQ7
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -49,7 +50,7 @@ theorem obl10_2_1E4Nonquasi_of
     have hQK2 := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K
     have hNodd : Odd (Nat.card (D ⊓ K : Subgroup G)) :=
       hDodd.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
-    have hbot := SecB.inf_eq_bot_of_two_odd hQK2 hNodd
+    have hbot := inf_eq_bot_of_two hQK2 hNodd
     rw [eq_bot_iff]
     intro x hx
     have hxc : x ∈ K ⊓ Subgroup.centralizer (pCoreOf 2 K : Set G) := by

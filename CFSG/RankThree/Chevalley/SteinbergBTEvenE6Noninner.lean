@@ -5,6 +5,9 @@ public import CFSG.RankThree.Chevalley.SteinbergBTEvenE6CanonicalField
 public import CFSG.LieType.Chevalley.OrdinaryEOuterOrder
 public import CFSG.LieType.Chevalley.ChevalleyLargeRootCentralizerFaithful
 public import CFSG.LieType.Chevalley.CLSOddE7RationalDerivedIndex
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -30,7 +33,7 @@ theorem exists_conj_eq_entrywiseAdjointAut_of_ambient (τ : Tag) {ℓ f e p : �
   have : CharP L ℓ := charP_of_injective_algebraMap (algebraMap K L).injective ℓ
   have hTp : T ^ p = 1 := by
     refine RingEquiv.ext fun c => ?_
-    rw [ringEquiv_pow_apply, RingAut.one_apply]
+    rw [ringAut_pow_apply, RingAut.one_apply]
     have hit : ∀ n : ℕ, (⇑T)^[n] c = c ^ ((ℓ ^ e) ^ n) := by
       intro n
       induction n with
@@ -52,7 +55,7 @@ theorem exists_conj_eq_entrywiseAdjointAut_of_ambient (τ : Tag) {ℓ f e p : �
   have hFι : ∀ w : ModGL τ K, Units.map (entrywiseHom (iterateFrobenius L ℓ e))
       (baseChangeGL (algebraMap K L) w) =
         baseChangeGL (algebraMap K L) (Units.map (entrywiseHom T.toRingHom) w) := fun w => by
-    rw [units_map_entrywiseHom_eq_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL,
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, hFrc]
   have hSι : ∀ u, S (ι u) = ι (entrywiseAdjointAut τ T u) := fun u => Subtype.ext (by
     rw [hS, hι, hι, coe_entrywiseAdjointAut, hFι])
@@ -81,7 +84,7 @@ theorem exists_conj_eq_entrywiseAdjointAut_of_ambient (τ : Tag) {ℓ f e p : �
   have hNc : ∀ u, N * ι u * N⁻¹ = ι u := by
     intro u
     have h1 := hextpow p u
-    rw [hβp, MulAut.one_apply, conj_mul_pow, MulAut.mul_apply, MulAut.conj_apply, hSpow,
+    rw [hβp, MulAut.one_apply, conj_mul_pow_aut, MulAut.mul_apply, MulAut.conj_apply, hSpow,
       ← entrywiseAdjointAut_pow, hTp, entrywiseAdjointAut_one, MulAut.one_apply] at h1
     exact h1
   have hN1 : N = 1 := by
@@ -139,7 +142,7 @@ theorem exists_conj_eq_entrywiseAdjointAut_of_ambient (τ : Tag) {ℓ f e p : �
   have hmap : ((adjointGroup τ K).map (baseChangeGL (algebraMap K L))).map
       (MulAut.conj (h : ModGL τ L)).toMonoidHom =
         (adjointGroup τ K).map (baseChangeGL (algebraMap K L)) :=
-    map_conj_eq_of_mem_normalizer (hnorml hhfix)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hnorml hhfix)
   let eH : adjointGroup τ K ≃* (adjointGroup τ K).map (baseChangeGL (algebraMap K L)) :=
     Subgroup.equivMapOfInjective (adjointGroup τ K) (baseChangeGL (algebraMap K L))
       (baseChangeGL_injective _)
@@ -267,7 +270,7 @@ theorem exists_conj_entrywise_of_not_innerDiag_of_quotient (τ : Tag) (hτ : τ 
     rw [hj, mul_zero, pow_zero] at hkσ
     exact hσ1 hkσ.symm
   set T := fr ^ d with hTdef
-  have hT : ∀ c, T c = c ^ ℓ ^ d := ringAut_pow_apply_of_frobenius hfr d
+  have hT : ∀ c, T c = c ^ ℓ ^ d := pow_apply_eq_pow_of_frobenius hfr d
   have hTj : T ^ j = σ := by rw [hTdef, ← pow_mul, hkσ]
   have hTord : orderOf T = p := by
     rw [hTdef, orderOf_pow_of_dvd (by omega) (by rw [hord, ← hdp]; exact Dvd.intro p rfl), hord,
@@ -287,7 +290,7 @@ theorem exists_conj_entrywise_of_not_innerDiag_of_quotient (τ : Tag) (hτ : τ 
   set x : ModGL τ L :=
     baseChangeGL (algebraMap K L) ((g' : ModGL τ K) * rootDiagUnit τ a') with hxdef
   have hx : x ∈ adjointGroup τ L := by
-    rw [hxdef, map_mul, baseChangeGL_rootDiagUnit]
+    rw [hxdef, map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact mul_mem (baseChangeGL_mem_adjointGroup _ g'.2)
       (exceptional_Lang_adjoint_diagonal_lift τ L _).1
   have hβ : ∀ u : adjointGroup τ K, baseChangeGL (algebraMap K L)

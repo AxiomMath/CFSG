@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.Transport
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -126,7 +131,7 @@ theorem CampbellHyp.trace_decomposition (h : CampbellHyp X K R P) {z : A}
     (X := X) (H := R) (E := pCoreOf 2 X ⊓ centralizer (pCoreOf 2 X : Set A))
     (N := CFSG.Quasithin.c134Q X K)
     (fun a ha b hb => mem_centralizer_iff.1 hb.2 a ha.1)
-    (fun x hx e he => trace_conj_mem x (normalizer_pCoreOf X hx) he) h.R_sylow
+    (fun x hx e he => trace_conj_mem x (AGLEmbeddingD2.le_normalizer_twoCore X hx) he) h.R_sylow
     (z := z) ⟨hzQ, hzcent⟩ hz2
     (fun x hx => by rw [← hzC x hx]; group)
     (fun g hg => by
@@ -152,13 +157,6 @@ open scoped Pointwise
 variable {A : Type} [Group A] [Finite A] {X K R P : Subgroup A}
 
 omit [Finite A] in
-theorem sylowImage_relIndex_sup_right {R K : Subgroup A} (hR : R ≤ normalizer (K : Set A)) :
-    K.relIndex (R ⊔ K) = K.relIndex R := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hR
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hR
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient R K hR).toEquiv.symm
-
-omit [Finite A] in
 theorem sylowImage_sup_eq (h : CampbellHyp X K R P) : R ⊔ K = X := by
   refine le_antisymm (sup_le h.R_le h.K_le) ?_
   calc X = K ⊔ pCoreOf 2 X := h.X_eq
@@ -170,7 +168,7 @@ theorem sylowImage_relIndex_eq (h : CampbellHyp X K R P) :
   have hRn : R ≤ normalizer (K : Set A) := h.R_le.trans h.K_normal
   have h1 : K.relIndex X = K.relIndex R := by
     rw [← sylowImage_sup_eq h]
-    exact sylowImage_relIndex_sup_right hRn
+    exact CFSG.relIndex_sup_right_of_le_normalizer hRn
   have h2 : (R ⊓ K).relIndex X = (R ⊓ K).relIndex R * R.relIndex X :=
     (Subgroup.relIndex_mul_relIndex _ _ _ inf_le_left h.R_le).symm
   have h3 : (R ⊓ K).relIndex X = (R ⊓ K).relIndex K * K.relIndex X :=
@@ -239,9 +237,9 @@ theorem stabIndex_surj (h : CampbellHyp X K R P) {ψ : ↥X →* GL32}
   obtain ⟨x, rfl⟩ := hψs y
   obtain ⟨k, hk, o, ho, hxko⟩ := h.mem_X_iff.1 x.2
   refine ⟨⟨k, hk⟩, ?_⟩
-  have hxo : x = Subgroup.inclusion h.K_le ⟨k, hk⟩ * ⟨o, pCoreOf_le_self X ho⟩ :=
+  have hxo : x = Subgroup.inclusion h.K_le ⟨k, hk⟩ * ⟨o, UniquenessCase.UC22.uc22p20b_pCoreOf_le X ho⟩ :=
     Subtype.ext hxko
-  have ho' : (⟨o, pCoreOf_le_self X ho⟩ : ↥X) ∈ ψ.ker := by
+  have ho' : (⟨o, UniquenessCase.UC22.uc22p20b_pCoreOf_le X ho⟩ : ↥X) ∈ ψ.ker := by
     rw [hψker]
     exact ho
   rw [MonoidHom.comp_apply]
@@ -263,8 +261,8 @@ theorem stabIndex_map_eq (h : CampbellHyp X K R P) {ψ : ↥X →* GL32}
       · rintro _ ⟨k, hk, rfl⟩
         exact ⟨Subgroup.inclusion h.K_le k, ⟨k, hk, rfl⟩, rfl⟩
       · intro q hq
-        refine ⟨⟨q, pCoreOf_le_self X hq⟩, ?_, rfl⟩
-        have hq' : (⟨q, pCoreOf_le_self X hq⟩ : ↥X) ∈ ψ.ker := by
+        refine ⟨⟨q, UniquenessCase.UC22.uc22p20b_pCoreOf_le X hq⟩, ?_, rfl⟩
+        have hq' : (⟨q, UniquenessCase.UC22.uc22p20b_pCoreOf_le X hq⟩ : ↥X) ∈ ψ.ker := by
           rw [hψker]
           exact hq
         rw [SetLike.mem_coe, Subgroup.mem_comap, MonoidHom.mem_ker.1 hq']
@@ -283,7 +281,7 @@ theorem CampbellHyp.stabSub_index (h : CampbellHyp X K R P) (a : ↥K →* GL32)
     stabSub K a e (pCoreOf 2 X) ≤ X ∧ ((stabSub K a e (pCoreOf 2 X)).subgroupOf X).index = 7 := by
   have hKe : ((vecStab e).comap a).map K.subtype ≤ X :=
     (Subgroup.map_subtype_le _).trans h.K_le
-  refine ⟨sup_le hKe (pCoreOf_le_self X), ?_⟩
+  refine ⟨sup_le hKe (UniquenessCase.UC22.uc22p20b_pCoreOf_le X), ?_⟩
   obtain ⟨ψ, hψs, hψker⟩ := h.exists_psi
   have hS : ψ.ker ≤ (stabSub K a e (pCoreOf 2 X)).subgroupOf X := by
     rw [hψker]
@@ -308,17 +306,12 @@ variable {A : Type} [Group A] [Finite A] {X K R P : Subgroup A}
 omit [Finite A] in
 theorem stabCent_normalizes_Q (h : CampbellHyp X K R P) :
     X ≤ normalizer ((CFSG.Quasithin.c134Q X K : Subgroup A) : Set A) :=
-  normalizer_commutator_of_normalizes (normalizer_pCoreOf X) h.K_normal
+  Quasithin.H13.A5.le_normalizer_commutator (AGLEmbeddingD2.le_normalizer_twoCore X) h.K_normal
 
 omit [Finite A] in
 theorem stabCent_conj_mem_Q (h : CampbellHyp X K R P) {x u : A} (hx : x ∈ X)
     (hu : u ∈ CFSG.Quasithin.c134Q X K) : x * u * x⁻¹ ∈ CFSG.Quasithin.c134Q X K :=
   (Subgroup.mem_normalizer_iff.1 (stabCent_normalizes_Q h hx) u).1 hu
-
-omit [Finite A] in
-theorem stabCent_comm_mul {x c u : A} (hc : x * c = c * x) (hu : x * u = u * x) :
-    x * (c * u) = (c * u) * x := by
-  rw [← mul_assoc, hc, mul_assoc, hu, mul_assoc]
 
 omit [Finite A] in
 theorem stabCent_conj_eq (h : CampbellHyp X K R P) (a : ↥K →* GL32)
@@ -374,13 +367,13 @@ theorem CampbellHyp.stabSub_centralizes (h : CampbellHyp X K R P) (a : ↥K →*
     have hku : (k' : A) * u = u * (k' : A) :=
       mul_inv_eq_iff_eq_mul.1 (stabCent_conj_eq h a b hinj hequiv hline huQ huR k' hk')
     rw [hzcu]
-    exact stabCent_comm_mul hkc hku
+    exact comm_mul_of hkc hku
   have hO : ∀ o ∈ pCoreOf 2 X, o * z = z * o := by
     intro o ho
-    have hoX : o ∈ X := pCoreOf_le_self X ho
+    have hoX : o ∈ X := UniquenessCase.UC22.uc22p20b_pCoreOf_le X ho
     have hoc : o * c = c * o := mul_inv_eq_iff_eq_mul.1 (hcX _ hoX)
     rw [hzcu]
-    exact stabCent_comm_mul hoc (huQX o ho)
+    exact comm_mul_of hoc (huQX o ho)
   have hle : stabSub K a e (pCoreOf 2 X) ≤ Subgroup.centralizer {z} := by
     refine sup_le (fun k hk => ?_) (fun o ho => ?_)
     · rw [Subgroup.mem_centralizer_iff]

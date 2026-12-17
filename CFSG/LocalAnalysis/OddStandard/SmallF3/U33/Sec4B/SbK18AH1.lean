@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Prod.Resid
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -27,14 +28,6 @@ private lemma k18A_exists_fixed_coset {Q : Subgroup G} {ρ ν : G} (hρ3 : ρ ^ 
     calc ρ * (q⁻¹ * ν) * ρ⁻¹ = (ρ * (ν⁻¹ * q) * ρ⁻¹)⁻¹ := by group
       _ = (ν⁻¹ * q)⁻¹ := by rw [h1]
       _ = q⁻¹ * ν := by group
-
-omit [Finite G] in
-private lemma k18A_rho_sq {ρ : G} (hρ3 : ρ ^ 3 = 1) : ρ * ρ = ρ⁻¹ ∧ ρ⁻¹ * ρ⁻¹ = ρ := by
-  have h : ρ * ρ * ρ = 1 := by simpa [pow_succ] using hρ3
-  have h1 : ρ * ρ = ρ⁻¹ := eq_inv_of_mul_eq_one_left h
-  refine ⟨h1, ?_⟩
-  calc ρ⁻¹ * ρ⁻¹ = ρ⁻¹ * (ρ * ρ) := by rw [h1]
-    _ = ρ := by group
 
 omit [Finite G] in
 private lemma k18A_conj_inv_of_sq {ξ w : G} (hw2 : w * w = 1) (h : (ξ * w) * (ξ * w) = 1) :

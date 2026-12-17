@@ -14,11 +14,6 @@ open CFSG.ClassicalGroups.Unitary CFSG.LieType.Universal.Unitary CFSG.RankThree.
 variable {F : Type} [Field F] [CharP F 2] {σ : F ≃+* F} {a b : Fin 3 → Fin 6 → F}
 
 omit [CharP F 2] in
-private theorem gu1c_swapM_apply (p q : Fin 3 ⊕ Fin 3) :
-    swapM F p q = if q = Equiv.swap (Sum.inl (0 : Fin 3)) (Sum.inr (0 : Fin 3)) p then 1 else 0 := by
-  simp only [swapM, Equiv.Perm.permMatrix, PEquiv.toMatrix_toPEquiv_apply, Pi.single_apply]
-
-omit [CharP F 2] in
 private theorem gu1c_Wa_eq : Wa a = Submodule.span F {a 0, a 1, a 2} := by
   unfold Wa
   congr 1
@@ -49,21 +44,21 @@ private theorem gu1c_sU_a0 (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) :
   have h : gLin (sU hσ hf) (a 0) = ∑ q, gm hσ hf (sU hσ hf) q (Sum.inl 0) • fam a b q :=
     smul_fam hσ hf (sU hσ hf) (Sum.inl 0)
   rw [h, gm_sU, Fintype.sum_sum_type]
-  simp [Fin.sum_univ_three, gu1c_swapM_apply, Equiv.swap_apply_def, fam]
+  simp [Fin.sum_univ_three, swapM_apply, Equiv.swap_apply_def, fam]
 
 private theorem gu1c_sU_a1 (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) :
     gLin (sU hσ hf) (a 1) = a 1 := by
   have h : gLin (sU hσ hf) (a 1) = ∑ q, gm hσ hf (sU hσ hf) q (Sum.inl 1) • fam a b q :=
     smul_fam hσ hf (sU hσ hf) (Sum.inl 1)
   rw [h, gm_sU, Fintype.sum_sum_type]
-  simp [Fin.sum_univ_three, gu1c_swapM_apply, Equiv.swap_apply_def, fam]
+  simp [Fin.sum_univ_three, swapM_apply, Equiv.swap_apply_def, fam]
 
 private theorem gu1c_sU_a2 (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) :
     gLin (sU hσ hf) (a 2) = a 2 := by
   have h : gLin (sU hσ hf) (a 2) = ∑ q, gm hσ hf (sU hσ hf) q (Sum.inl 2) • fam a b q :=
     smul_fam hσ hf (sU hσ hf) (Sum.inl 2)
   rw [h, gm_sU, Fintype.sum_sum_type]
-  simp [Fin.sum_univ_three, gu1c_swapM_apply, Equiv.swap_apply_def, fam]
+  simp [Fin.sum_univ_three, swapM_apply, Equiv.swap_apply_def, fam]
 
 private theorem gu1c_uU_b0 (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) (τ : F)
     (hH : cT σ (τ • Matrix.single (0 : Fin 3) (0 : Fin 3) (1 : F)) = τ • Matrix.single 0 0 1) :

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6SqBasic
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.AltFixedCard
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,38 +51,6 @@ theorem a6sq_alt_numeric {n r : ℕ} (hn : 8 ≤ n) (hev : Even n) (hr : 1 ≤ r
 
 section Five
 
-theorem a6sq_map_centralizer_subtype {G : Type*} [Group G] (H : Subgroup G) (x : H) :
-    (centralizer ({x} : Set H)).map H.subtype = H ⊓ centralizer {(x : G)} := by
-  ext g
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    refine Subgroup.mem_inf.mpr ⟨g.2, ?_⟩
-    exact mem_centralizer_singleton_iff.mpr
-      (Subtype.ext_iff.mp (mem_centralizer_singleton_iff.mp hg).eq)
-  · intro hg
-    obtain ⟨hgH, hgC⟩ := Subgroup.mem_inf.mp hg
-    refine ⟨⟨g, hgH⟩, ?_, rfl⟩
-    exact mem_centralizer_singleton_iff.mpr
-      (Subtype.ext (mem_centralizer_singleton_iff.mp hgC).eq)
-
-theorem a6sq_card_centralizer_mulEquiv {S T : Type*} [Group S] [Group T] (θ : S ≃* T) (z : S) :
-    Nat.card (centralizer ({θ z} : Set T)) = Nat.card (centralizer ({z} : Set S)) := by
-  have hmap : (centralizer ({z} : Set S)).map θ.toMonoidHom = centralizer ({θ z} : Set T) := by
-    ext t
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      have hx' : x * z = z * x := mem_centralizer_singleton_iff.1 hx
-      refine mem_centralizer_singleton_iff.2 ?_
-      change θ x * θ z = θ z * θ x
-      rw [← map_mul, ← map_mul, hx']
-    · intro ht
-      have ht' : t * θ z = θ z * t := mem_centralizer_singleton_iff.1 ht
-      refine ⟨θ.symm t, mem_centralizer_singleton_iff.2 ?_, by simp⟩
-      apply θ.injective
-      simpa [map_mul] using ht'
-  rw [← hmap]
-  exact Subgroup.card_map_of_injective (f := θ.toMonoidHom) θ.injective
-
 open Equiv Equiv.Perm in
 theorem a6sq_cycleType_five (g : Perm (Fin 10)) (hg : orderOf g = 5) :
     g.cycleType = {5} ∨ g.cycleType = {5, 5} := by
@@ -115,14 +85,14 @@ theorem card_alt_inf_centralizer_five_lt (g : Perm (Fin 10)) (hg : orderOf g = 5
     have hS : Nat.card (centralizer ({g} : Set (Perm (Fin 10)))) = 600 := by
       rw [Equiv.Perm.nat_card_centralizer, hc, Fintype.card_fin]
       simp [Nat.factorial]
-    have hsupp : g.support.card = 5 := by
+    have hsupp : g.supportFinset.card = 5 := by
       have := Equiv.Perm.sum_cycleType g
       rw [hc] at this
       simpa using this.symm
-    have hfix : 2 ≤ (g.supportᶜ).card := by
+    have hfix : 2 ≤ (g.supportFinsetᶜ).card := by
       rw [Finset.card_compl, hsupp, Fintype.card_fin]
       omega
-    obtain ⟨u, hu, v, hv, huv⟩ := Finset.one_lt_card.1 (by omega : 1 < (g.supportᶜ).card)
+    obtain ⟨u, hu, v, hv, huv⟩ := Finset.one_lt_card.1 (by omega : 1 < (g.supportFinsetᶜ).card)
     have hug : g u = u := by simpa using hu
     have hvg : g v = v := by simpa using hv
     have hodd : Equiv.swap u v ∈ centralizer ({g} : Set (Perm (Fin 10))) := by
@@ -163,7 +133,7 @@ theorem card_centralizer_alt_five_lt (x : alternatingGroup (Fin 10)) (hx : order
       (alternatingGroup (Fin 10)).subtype) =
         Nat.card (centralizer ({x} : Set (alternatingGroup (Fin 10)))) :=
     Subgroup.card_map_of_injective (alternatingGroup (Fin 10)).subtype_injective
-  rw [a6sq_map_centralizer_subtype] at hmap
+  rw [map_subtype_centralizer] at hmap
   rw [← hmap]
   exact card_alt_inf_centralizer_five_lt _ hg
 
@@ -199,7 +169,7 @@ theorem a6sq_alt_false {S : Type} [Group S] [Finite S] {n : ℕ}
   have hθb : orderOf (θ (τ (x : S))) = 5 :=
     (orderOf_injective θ.toMonoidHom θ.injective _).trans hb
   have hlt := card_centralizer_alt_five_lt _ hθb
-  rw [a6sq_card_centralizer_mulEquiv θ] at hlt
+  rw [card_centralizer_equiv θ] at hlt
   have hpos : 0 < Nat.card (center ↥A) := Nat.card_pos
   omega
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Simple2S5.S2S5Defs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.InvClasses
+import CFSG.Shared.Certificates.Kernel.HN1408.CoverFacts
 
 public section
 
@@ -33,7 +34,7 @@ theorem exists_conj_t₀ (hΛ : HSCtx) {S : Subgroup (Equiv.Perm (Fin 1408))} (h
     change orderOf (⟨t, hSP htS⟩ : ↥P1408) = 2
     rw [Subgroup.orderOf_mk]
     exact ht2
-  obtain ⟨i, hi⟩ := involution_cover_inv (card_P1408 hΛ) x hx2
+  obtain ⟨i, hi⟩ := KD.HN1408.CzInv.involution_cover_K (card_P1408 hΛ) x hx2
   obtain ⟨-, -, -, -, hAcomm, -, -, -, hBnb, hZ1nb⟩ := twoHSBasic_spec
   fin_cases i
   ·

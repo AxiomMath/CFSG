@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152He9C
 public import CFSG.Quasithin.Background.A3ComponentsQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -11,40 +13,14 @@ open CFSG.Open CFSG.Quasithin
 
 namespace W5
 
-theorem mem_normalizer_iff_map_eq {X : Type*} [Group X] {A : Subgroup X} {g : X} :
-    g ∈ Subgroup.normalizer (A : Set X) ↔ A.map (MulAut.conj g).toMonoidHom = A := by
-  rw [Subgroup.mem_normalizer_iff]
-  constructor
-  · intro hg
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact (hg y).1 hy
-    · intro hx
-      refine ⟨g⁻¹ * x * g, (hg _).2 (by simpa [mul_assoc] using hx), ?_⟩
-      show g * (g⁻¹ * x * g) * g⁻¹ = x
-      group
-  · intro h x
-    constructor
-    · intro hx
-      rw [← h]
-      exact ⟨x, hx, rfl⟩
-    · intro hx
-      rw [← h] at hx
-      obtain ⟨y, hy, hyx⟩ := hx
-      have : y = x := by
-        have h1 : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-        simpa using h1
-      rwa [← this]
-
 theorem conj_A1_of_mem_base {w : W5} (hw : w ∈ base) :
     A1.map (MulAut.conj w).toMonoidHom = A1 := by
-  rw [← mem_normalizer_iff_map_eq, normalizer_A1]
+  rw [← mem_normalizer_iff_map, normalizer_A1]
   exact hw
 
 theorem conj_A2_of_mem_base {w : W5} (hw : w ∈ base) :
     A2.map (MulAut.conj w).toMonoidHom = A2 := by
-  rw [← mem_normalizer_iff_map_eq, normalizer_A2]
+  rw [← mem_normalizer_iff_map, normalizer_A2]
   exact hw
 
 theorem conj_A1_of_not_base {w : W5} (hw : w.right = g2) :
@@ -129,13 +105,13 @@ theorem mem_normalizer_iff_K1 {π : Γ →* W5} (hπ : WrData π) {K₁ : Subgro
     (g : Γ) : g ∈ Subgroup.normalizer (K₁ : Set Γ) ↔ π g ∈ W5.base := by
   constructor
   · intro hg
-    rw [W5.mem_normalizer_iff_map_eq] at hg
+    rw [mem_normalizer_iff_map] at hg
     have := congrArg (Subgroup.map π) hg
     rw [map_conj_map, m₁] at this
-    rw [← W5.normalizer_A1, W5.mem_normalizer_iff_map_eq]
+    rw [← W5.normalizer_A1, mem_normalizer_iff_map]
     exact this
   · intro hg
-    rw [W5.mem_normalizer_iff_map_eq]
+    rw [mem_normalizer_iff_map]
     apply map_injOn_cComp_top π hπ.solvable (conj_mem_cComp_top hK₁ g) hK₁
     rw [map_conj_map, m₁, W5.conj_A1_of_mem_base hg]
 
@@ -144,13 +120,13 @@ theorem mem_normalizer_iff_K2 {π : Γ →* W5} (hπ : WrData π) {K₂ : Subgro
     (g : Γ) : g ∈ Subgroup.normalizer (K₂ : Set Γ) ↔ π g ∈ W5.base := by
   constructor
   · intro hg
-    rw [W5.mem_normalizer_iff_map_eq] at hg
+    rw [mem_normalizer_iff_map] at hg
     have := congrArg (Subgroup.map π) hg
     rw [map_conj_map, m₂] at this
-    rw [← W5.normalizer_A2, W5.mem_normalizer_iff_map_eq]
+    rw [← W5.normalizer_A2, mem_normalizer_iff_map]
     exact this
   · intro hg
-    rw [W5.mem_normalizer_iff_map_eq]
+    rw [mem_normalizer_iff_map]
     apply map_injOn_cComp_top π hπ.solvable (conj_mem_cComp_top hK₂ g) hK₂
     rw [map_conj_map, m₂, W5.conj_A2_of_mem_base hg]
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.W67.Section6.Lemma61
 public import CFSG.Walter.W67.Section6.Core62A
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

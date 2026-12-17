@@ -35,7 +35,7 @@ theorem fix_Ppp_of_fix_vE3 (h2 : (2 : K) ≠ 0) {g : spinGroup (quadOdd 3 F)}
     spinAction (quadOdd 3 F) g (mk7 0 1 0 0 1 0 0) = mk7 0 1 0 0 1 0 0 ∧
       spinAction (quadOdd 3 F) g (mk7 0 0 1 0 0 1 0) = mk7 0 0 1 0 0 1 0 := by
   have hc : actK g (conjV D (vE3 D)) = conjV D (vE3 D) := by rw [actK_conjV, h]
-  have h2θ : (2 * D.θ : K) ≠ 0 := mul_ne_zero h2 (theta_ne_zero D)
+  have h2θ : (2 * D.θ : K) ≠ 0 := mul_ne_zero h2 (A0.theta_ne D)
   constructor
   · apply emb_injective (K := K)
     rw [← actK_emb]

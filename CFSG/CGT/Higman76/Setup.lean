@@ -3,6 +3,7 @@ module
 public import CFSG.Open.LocalVocabulary
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.GroupTheory.InvolutionPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -104,7 +105,7 @@ theorem fourGroup_le {a b : G} {S : Subgroup G} (ha : a ∈ S) (hb : b ∈ S) :
 
 theorem fourGroup_card {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hcomm : a * b = b * a)
     (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hne : a ≠ b) : Nat.card (fourGroup a b) = 4 :=
-  CFSG.GroupTheory.card_closure_pair_eq_four ha hb hcomm ha1 hb1 hne
+  w183k3_card_closure_pair ha hb hcomm ha1 hb1 hne
 
 omit [Finite G] in
 theorem fourGroup_isElemAbelian {a b : G} (ha : a * a = 1) (hb : b * b = 1)

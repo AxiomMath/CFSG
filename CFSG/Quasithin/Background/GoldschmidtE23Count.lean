@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtE23Blocks
 public import CFSG.Quasithin.Vol2.Ch3zRank
 public import CFSG.Quasithin.Vol2.Ch3zBlocks
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -61,7 +62,7 @@ theorem SymBlk.hasS3 {X H : Subgroup (MulAut V)} {k : ℕ} (h : SymBlk X H k) : 
 omit [Finite V] in
 theorem NatBlk.hasS3 {X H : Subgroup (MulAut V)} (h : NatBlk X H) : HasS3 H := by
   obtain ⟨L, e, -, -, rfl, he, ⟨K, instK, instF, hK, π, β, hπs, hβs, hβz, hUinv, hβeq⟩, -⟩ := h
-  have h2K : (2 : K) = 0 := two_eq_zero_of_card hK
+  have h2K : (2 : K) = 0 := two_eq_zero_of_natCard_pow hK
   have hchar : CharP K 2 := (CharP.charP_iff_prime_eq_zero Nat.prime_two).2 (by exact_mod_cast h2K)
   have hπi : Function.Injective π := NatData.injective_of hβs hUinv hβeq
   obtain ⟨ι₃, hι₃⟩ := exists_perm3_hom_sl2

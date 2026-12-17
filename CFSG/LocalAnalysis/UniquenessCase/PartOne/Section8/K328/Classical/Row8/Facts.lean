@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Rows
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222Aut
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -19,12 +20,6 @@ private abbrev k328r8f_e (F : Type) [Field F] [Fintype F] [DecidableEq F] (i : F
 private abbrev k328r8f_f (F : Type) [Field F] [Fintype F] [DecidableEq F] (i : Fin 3) : k328r8f_Ix → F := bv F (Sum.inr (Sum.inl i))
 private abbrev k328r8f_u (F : Type) [Field F] [Fintype F] [DecidableEq F] : k328r8f_Ix → F := bv F (Sum.inr (Sum.inr 0))
 private abbrev k328r8f_v (F : Type) [Field F] [Fintype F] [DecidableEq F] : k328r8f_Ix → F := bv F (Sum.inr (Sum.inr 1))
-
-private theorem k328r8f_ofNat_mod2 (F : Type) [Field F] [Fintype F] [DecidableEq F] [CharP F 2] (n : ℕ) [n.AtLeastTwo] :
-    (OfNat.ofNat n : F) = ((n % 2 : ℕ) : F) := by
-  rw [show (OfNat.ofNat n : F) = ((n : ℕ) : F) from rfl]
-  exact (CharP.natCast_eq_natCast (R := F) (p := 2) (a := n) (b := n % 2)).mpr
-    (Nat.mod_mod n 2).symm
 
 private abbrev k328r8f_QQ (F : Type) [Field F] [Fintype F] [DecidableEq F] (b c : F) : (k328r8f_Ix → F) → F := CFSG.MatrixModel.minusQuadCore 3 F b c
 
@@ -94,16 +89,6 @@ private theorem k328r8f_tmat_iso (F : Type) [Field F] [Fintype F] [DecidableEq F
     ite_true, ite_false]
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   linear_combination (x (Sum.inl 1) * x (Sum.inr (Sum.inl 0))) * h2
-
-private theorem k328r8f_hc (F : Type) [Field F] [Fintype F] [DecidableEq F] (b c α : F) [CharP F 2] (hα : α ^ 2 + α = 1 + c / b ^ 2) (hb : b ≠ 0) :
-    c = b ^ 2 * (α ^ 2 + α + 1) := by
-  have h := hα
-  rw [div_eq_mul_inv] at h
-  have hm : b ^ 2 * (α ^ 2 + α) = b ^ 2 + c := by
-    rw [h]; field_simp [hb]
-  rw [mul_add, mul_one, hm]
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  linear_combination (-(b ^ 2)) * h2
 
 private theorem k328r8f_matB_iso (F : Type) [Field F] [Fintype F] [DecidableEq F] (b c α : F) [CharP F 2]
     (hα : α ^ 2 + α = 1 + c / b ^ 2) (hb : b ≠ 0) :
@@ -342,9 +327,6 @@ private theorem k328r8f_Trow_triple (F : Type) [Field F] [Fintype F] [DecidableE
     ring_nf
     simp only [k328r8f_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero, Nat.cast_one]
     ring_nf)
-
-private theorem k328r8f_charP (F : Type) [Field F] [Fintype F] [DecidableEq F] (hF : Fintype.card F = 8) : CharP F 2 :=
-  charP_of_card_eq_prime_pow (p := 2) (f := 3) (by rw [hF]; norm_num)
 
 private theorem k328r8f_quadMinus_eq_QQ (F : Type) [Field F] [Fintype F] [DecidableEq F] (b c : F) :
     ⇑(quadMinus 4 F b c) = k328r8f_QQ F b c := by

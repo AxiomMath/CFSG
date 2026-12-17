@@ -24,7 +24,7 @@ theorem commutator_top_le_primeFormD [Finite K] (hd : 3 ≤ d) (hq : ¬(d = 3 �
   rw [← hker, Subgroup.commutator_le]
   intro α _ β _
   rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-  exact ringEquiv_mul_comm_of_finite _ _
+  exact ComponentClassification.UnbalancedCatalog.ringAut_commute _ _
 
 variable [Finite K] [CharP K 2]
 

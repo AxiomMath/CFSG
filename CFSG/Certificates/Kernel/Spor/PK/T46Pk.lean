@@ -4,6 +4,9 @@ public import CFSG.Certificates.Kernel.Spor.PK.MiscPerm
 public import CFSG.Certificates.Kernel.Spor.PK.F4Code
 public import CFSG.Certificates.Kernel.Spor.PK.Str
 public import Certificates.Data.CFSGNative.Fi22.LocalData
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -13,19 +16,6 @@ open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.Misc CFSG.KC.Misc.O73 CFSG.KC.Misc.T46 CF
   CFSG.Sporadic.Fi22.Native
 
 namespace T46Pk
-
-private theorem beq_false_of_ne' {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hh : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hh) h
-
-private theorem beq_eq_false_iff' {a b : Nat} : Nat.beq a b = false ↔ a ≠ b :=
-  ⟨Nat.ne_of_beq_eq_false, beq_false_of_ne'⟩
-
-private theorem ne_of_not_beq {a b : Nat} (h : (!Nat.beq a b) = true) : a ≠ b := by
-  intro e
-  subst e
-  simp at h
 
 private def orFrom (a : Nat) : List Nat → Nat
   | [] => a
@@ -68,37 +58,6 @@ private theorem testBit_orFrom (a : Nat) (O : List Nat) (q : Nat) :
     · have h' : q ≠ p := fun e => h e.symm
       simp [h, h']
 
-private theorem or_two_pow_of_testBit_true {x p : Nat} (h : x.testBit p = true) :
-    x ||| 2 ^ p = x := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_or, Nat.testBit_two_pow]
-  by_cases hi : p = i
-  · subst hi
-    simp [h]
-  · simp [hi]
-
-private theorem or_two_pow_of_testBit_false {x p : Nat} (h : x.testBit p = false) :
-    x ||| 2 ^ p = x + 2 ^ p := by
-  obtain ⟨q, r, hrlt, rfl⟩ : ∃ q r, r < 2 ^ (p + 1) ∧ x = 2 ^ (p + 1) * q + r :=
-    ⟨x / 2 ^ (p + 1), x % 2 ^ (p + 1), Nat.mod_lt _ (Nat.two_pow_pos _),
-      (Nat.div_add_mod _ _).symm⟩
-  rw [Nat.testBit_two_pow_mul_add q hrlt p, ite_eq_left (Nat.lt_succ_self p)] at h
-  have hr : r < 2 ^ p := by
-    rcases Nat.lt_or_ge r (2 ^ p) with hlt | hge
-    · exact hlt
-    · exact absurd (Nat.testBit_of_two_pow_le_and_two_pow_add_one_gt hge hrlt)
-        (by rw [h]; decide)
-  have hlt1 : r + 2 ^ p < 2 ^ (p + 1) := by
-    rw [Nat.pow_succ]
-    omega
-  calc (2 ^ (p + 1) * q + r) ||| 2 ^ p
-      = ((2 ^ (p + 1) * q) ||| r) ||| 2 ^ p := by rw [← Nat.two_pow_add_eq_or_of_lt hrlt]
-    _ = (2 ^ (p + 1) * q) ||| (r ||| 2 ^ p) := Nat.or_assoc _ _ _
-    _ = (2 ^ (p + 1) * q) ||| (r + 2 ^ p) := by rw [Nat.or_two_pow_eq_add_of_lt hr]
-    _ = 2 ^ (p + 1) * q + (r + 2 ^ p) := (Nat.two_pow_add_eq_or_of_lt hlt1 q).symm
-    _ = (2 ^ (p + 1) * q + r) + 2 ^ p := by omega
-
 private theorem orFrom_zero_le_nodup (O : List Nat) :
     orFrom 0 O ≤ sumPow O ∧ (orFrom 0 O = sumPow O → O.Nodup) := by
   induction O with
@@ -115,7 +74,7 @@ private theorem orFrom_zero_le_nodup (O : List Nat) :
       have := testBit_orFrom 0 t p
       rw [hb] at this
       simp [hp] at this
-    · rw [or_two_pow_of_testBit_true hb]
+    · rw [Xi.or_two_pow_of_testBit_true hb]
       exact ⟨by omega, fun heq => by omega⟩
 
 private theorem land_shiftRight_one {S q : Nat} :
@@ -126,12 +85,6 @@ private theorem land_shiftRight_one {S q : Nat} :
       Nat.shiftRight_eq_div_pow]
   rw [e, Bool.eq_iff_iff]
   simp
-
-private theorem testBit_pow_sub {n p : Nat} (hp : p < n) :
-    (Nat.sub (Nat.shiftLeft 1 n) 1).testBit p = true := by
-  show ((1 <<< n) - 1).testBit p = true
-  rw [Nat.one_shiftLeft, Nat.testBit_two_pow_sub_one]
-  simpa using hp
 
 private noncomputable def lvRec (f : Nat → Bool) (n : Nat) : List Nat :=
   Nat.rec (motive := fun _ => List Nat) []
@@ -169,7 +122,7 @@ private theorem mem_lvRec (f : Nat → Bool) (n l : Nat) : l ∈ lvRec f n ↔ l
           exact hf h2
         exact ⟨by omega, h2⟩
 
-private theorem letLN'_gen (k : List Nat → Bool) (l : List Nat) : ∀ acc : List Nat,
+public theorem letLN'_gen (k : List Nat → Bool) (l : List Nat) : ∀ acc : List Nat,
     (List.rec (motive := fun _ => List Nat → Bool) (fun acc => k acc.reverse)
       (fun x _ ih acc => letB x fun x => ih (List.cons x acc)) l) acc = k (acc.reverse ++ l) := by
   induction l with
@@ -217,7 +170,7 @@ private theorem fmtR_nil (st : Nat) : fmtR [] st = true ↔ st ≠ 1 := by
     subst e
     simp [notB] at h
   · intro h
-    simp [notB, beq_false_of_ne' h]
+    simp [notB, nbeqF h]
 
 private theorem fmtR_cons (c : Nat) (cs : List Nat) (st : Nat) :
     fmtR (c :: cs) st = true ↔
@@ -231,7 +184,7 @@ private theorem fmtR_cons (c : Nat) (cs : List Nat) (st : Nat) :
     simp only [fmtR, boolRec_eq, Bool.cond_eq_ite, Nat.beq_eq, andB_eq, notB_eq]
   rw [e]
   by_cases h32 : c = 32
-  · simp [h32, beq_eq_false_iff']
+  · simp [h32, beqF_iff]
   · by_cases h45 : c = 45
     · simp [h45]
     · simp [h32, h45]
@@ -246,7 +199,7 @@ private theorem intsR_space (cs : List Nat) (cur : Nat) (ng : Bool) :
   by_cases h : cur = 0
   · subst h
     rfl
-  · simp [intsR, beq_false_of_ne' h, h]
+  · simp [intsR, nbeqF h, h]
 
 private theorem intsR_neg (cs : List Nat) (cur : Nat) (ng : Bool) :
     intsR (45 :: cs) cur ng = intsR cs cur true := rfl
@@ -255,7 +208,7 @@ private theorem intsR_digit (c : Nat) (cs : List Nat) (cur : Nat) (ng : Bool) (h
     (h45 : c ≠ 45) :
     intsR (c :: cs) cur ng =
       intsR cs (Nat.succ (Nat.add (Nat.mul 10 (Nat.pred cur)) (Nat.sub c 48))) ng := by
-  simp [intsR, beq_false_of_ne' h32, beq_false_of_ne' h45]
+  simp [intsR, nbeqF h32, nbeqF h45]
 
 private def stOf (ng : Bool) (ds : List Nat) : Nat :=
   if ds = [] then (if ng then 1 else 0) else 2
@@ -277,10 +230,6 @@ private theorem curOf_nil : curOf [] = 0 := by simp [curOf]
 private theorem pre_false_nil : pre false [] = [] := by simp [pre]
 
 private theorem pre_true_nil : pre true [] = [45] := by simp [pre]
-
-private theorem decVal_snoc (ds : List Nat) (c : Nat) :
-    decVal (ds ++ [c]) = 10 * decVal ds + (c - 48) := by
-  simp [decVal, List.foldl_append]
 
 private theorem curOf_snoc (ds : List Nat) (c : Nat) :
     curOf (ds ++ [c]) = Nat.succ (Nat.add (Nat.mul 10 (Nat.pred (curOf ds))) (Nat.sub c 48)) := by
@@ -516,7 +465,7 @@ theorem lettersK_spec {GP : List Nat} {WC : List (List Nat)} {LP : List Nat}
         permK 693 10 (LP.getD (2 * j + 1) 0) = true ∧
         compP 693 10 (LP.getD (2 * j) 0) (LP.getD (2 * j + 1) 0) = idP 693 10 := by
   unfold lettersK at h
-  simp only [andB_eq, letB_eq, Bool.and_eq_true, Nat.beq_eq, lenN_misc_eq, lenLLN_eq, allLL_iff,
+  simp only [andB_eq, letB_eq, Bool.and_eq_true, Nat.beq_eq, lenN_misc_eq, lenLLN_eq, Sp6.Snd.allLL_eq_true,
     allN_lqt_iff, decide_eq_true_eq, nthL_eq, nthN_eq, Nat.mul_eq, Nat.succ_eq_add_one] at h
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
   refine ⟨h1, h2, h3, fun k hk => ?_, h5⟩
@@ -584,7 +533,7 @@ theorem treesK_spec {LP BL : List Nat} {r : Nat} {O1 Pa1 La1 O2 Pa2 La2 : List N
   refine ⟨hBL, h1, h2, fun p hp => ?_⟩
   rw [recOr_eq] at hS
   have hb := testBit_orFrom 1 (List.append O1 O2) p
-  rw [hS, testBit_pow_sub hp] at hb
+  rw [hS, allOnes_bit hp] at hb
   have hb' : Nat.testBit 1 p = true ∨ p ∈ O1 ∨ p ∈ O2 := by
     simpa using hb.symm
   rcases hb' with hb' | hb' | hb'

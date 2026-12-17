@@ -88,7 +88,7 @@ theorem exists_maximal_block3 (hMFZ : RouteD.Gaps.FundNoncentral 3) {K : Subgrou
   have hP1 := hc.hP1
   have hO3 := hc.hO3
   have hK : K ∈ conjClass3 K := ⟨1, conjSub_one K⟩
-  have hKz : K ∈ centralizingMembers (conjClass3 K) {z} := ⟨hK, isSubnormal_le hc.hz.subnormal⟩
+  have hKz : K ∈ centralizingMembers (conjClass3 K) {z} := ⟨hK, Open.IsSubnormal.le hc.hz.subnormal⟩
   obtain ⟨A₀, hA₀, hmax⟩ : ∃ A₀ ∈ centralizingMembers (conjClass3 K) {z},
       ∀ A ∈ centralizingMembers (conjClass3 K) {z},
         (ncBlock (conjClass3 K) z A).ncard ≤ (ncBlock (conjClass3 K) z A₀).ncard :=
@@ -159,8 +159,8 @@ theorem exists_weak_star_nbr3 (hMFZ : RouteD.Gaps.FundNoncentral 3) [IsSimpleGro
       (fun B hB => (hKc B (hblock ▸ hB)).1)
   rw [hblock] at ha₁V hcV hqcl
   exact ⟨i₀, i', a₁, a₂, c', q, fun e => hi'ne e.symm, hi₀na, hi'na, ha₁V, hcV, ha₂, hqΩ,
-    (hKc a₁ ha₁V).1, hKa₂, Gaps.commutes_symm (hKc a₁ ha₁V).2, (hKc c' hcV).1,
-    Gaps.commutes_symm (hKc c' hcV).2, hqc, hqK, hqa₁, hqcl a₂ ha₂.1.1 fun B hB => (hKc B hB).2⟩
+    (hKc a₁ ha₁V).1, hKa₂, Commutes.symm (hKc a₁ ha₁V).2, (hKc c' hcV).1,
+    Commutes.symm (hKc c' hcV).2, hqc, hqK, hqa₁, hqcl a₂ ha₂.1.1 fun B hB => (hKc B hB).2⟩
 
 theorem exists_weak_star_common_nbr3 (hMFZ : RouteD.Gaps.FundNoncentral 3) [IsSimpleGroup G]
     (hnab : ∃ x y : G, x * y ≠ y * x) {K : Subgroup G} {z : G} (hc : LocCtx3 K z)
@@ -185,7 +185,7 @@ theorem exists_weak_star_common_nbr3 (hMFZ : RouteD.Gaps.FundNoncentral 3) [IsSi
   obtain ⟨c'', hc'', a', ha', hca', hqc', hqa'⟩ := RouteD.exists_commuting_pair_of_chain
     (hconnV i₁ hn₁) hc' hqc ha₁ hqa₁
   have hK : K ∈ conjClass3 K := ⟨1, conjSub_one K⟩
-  have hKz : K ∈ centralizingMembers (conjClass3 K) {z} := ⟨hK, isSubnormal_le hc.hz.subnormal⟩
+  have hKz : K ∈ centralizingMembers (conjClass3 K) {z} := ⟨hK, Open.IsSubnormal.le hc.hz.subnormal⟩
   have hcomm : ∀ {B : Subgroup G}, B ∈ compMembers3 (conjClass3 K) z D i₁ →
       Commutes K B ∧ Commutes B a₂ := by
     intro B hB

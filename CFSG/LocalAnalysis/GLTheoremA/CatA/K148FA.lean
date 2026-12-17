@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I148XOdd
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS09TD4G2A
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.MIAut3
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2023Facts
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -49,13 +50,6 @@ theorem k148f_elem {K : Subgroup G} {y : G} (hyN : y ∈ Subgroup.normalizer (K 
   exact ⟨c, hc⟩
 
 omit [Finite G] in
-theorem k148f_barAut_pow_three {K : Subgroup G} {y : G} (hyN : y ∈ Subgroup.normalizer (K : Set G))
-    (hy3 : y ^ 3 = 1) : CFSG.HardMathSupport.Solomon.LocalBalance.barAut 3 K ⟨y, hyN⟩ ^ 3 = 1 := by
-  rw [← map_pow]
-  have h3 : (⟨y, hyN⟩ : ↥(Subgroup.normalizer (K : Set G))) ^ 3 = 1 := Subtype.ext hy3
-  rw [h3, map_one]
-
-omit [Finite G] in
 theorem k148f_pow_three {K : Subgroup G} (hcenter : Subgroup.center (PQuot 3 K) = ⊥) {y : G}
     (hyN : y ∈ Subgroup.normalizer (K : Set G)) (hy3 : y ^ 3 = 1) {c : PQuot 3 K}
     (hc : MulAut.conj c = CFSG.HardMathSupport.Solomon.LocalBalance.barAut 3 K ⟨y, hyN⟩) : c ^ 3 = 1 := by
@@ -69,19 +63,6 @@ theorem k148f_pow_three {K : Subgroup G} (hcenter : Subgroup.center (PQuot 3 K) 
     exact (mul_inv_eq_iff_eq_mul.1 hg).symm
   rw [hcenter] at hmem
   exact Subgroup.mem_bot.1 hmem
-
-theorem k148f_conj_inj {Q : Type} [Group Q] (hZ : Subgroup.center Q = ⊥) {a b : Q}
-    (h : MulAut.conj a = MulAut.conj b) : a = b := by
-  have hz : ∀ g : Q, (b⁻¹ * a) * g = g * (b⁻¹ * a) := by
-    intro g
-    have hg := congrArg (fun φ : MulAut Q => φ g) h
-    simp only [MulAut.conj_apply] at hg
-    have hb : b⁻¹ * (a * g * a⁻¹) * b = g := by rw [hg]; group
-    calc (b⁻¹ * a) * g = (b⁻¹ * (a * g * a⁻¹) * b) * (b⁻¹ * a) := by group
-      _ = g * (b⁻¹ * a) := by rw [hb]
-  have hc : b⁻¹ * a ∈ Subgroup.center Q := Subgroup.mem_center_iff.2 fun g => (hz g).symm
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.1 hc).symm
 
 omit [Finite G] in
 theorem k148f_comm_fix {K : Subgroup G} (hcenter : Subgroup.center (PQuot 3 K) = ⊥) {x y : G}
@@ -109,7 +90,7 @@ theorem k148f_comm_fix {K : Subgroup G} (hcenter : Subgroup.center (PQuot 3 K) =
       MulAut.conj (CFSG.HardMathSupport.Solomon.LocalBalance.barAut 3 K ⟨x, hxN⟩ c) *
         CFSG.HardMathSupport.Solomon.LocalBalance.barAut 3 K ⟨x, hxN⟩ :=
     hcomm'.symm.trans key
-  exact k148f_conj_inj hcenter (mul_right_cancel h2).symm
+  exact eq_of_conj_eq_conj hcenter (mul_right_cancel h2).symm
 
 end CFSG.LocalAnalysis.GLTheoremA.K148F
 

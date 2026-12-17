@@ -17,16 +17,6 @@ section Aux
 
 variable {G : Type*} [Group G] {t u x : G}
 
-theorem dich_crel_pow_nf (h : I21.CRel t u x) (n a i j : ℕ) :
-    ∃ m : ℕ, (t ^ a * x ^ i * u ^ j) ^ n = t ^ (n * a) * x ^ m * u ^ (n * j) := by
-  induction n with
-  | zero => exact ⟨0, by simp⟩
-  | succ n ih =>
-    obtain ⟨m, hm⟩ := ih
-    refine ⟨m + i * 2 ^ (n * j), ?_⟩
-    rw [pow_succ, hm, h.nf_mul, show (n + 1) * a = n * a + a by ring,
-      show (n + 1) * j = n * j + j by ring]
-
 theorem dich_exists_pow_of_pow_five (h : I21.CRel t u x) {g : G}
     (hg : g ∈ closure ({t, u, x} : Set G)) (h5 : g ^ 5 = 1) : ∃ i : ℕ, g = x ^ i := by
   obtain ⟨a, i, j, rfl⟩ := h.mem_closure_iff.mp hg

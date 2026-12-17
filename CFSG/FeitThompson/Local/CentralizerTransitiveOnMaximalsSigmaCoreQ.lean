@@ -5,6 +5,7 @@ import CFSG.FeitThompson.Local.SigmaOvergroupConjugacy
 import CFSG.FeitThompson.OddOrder.SigmaCentralizerTransitivity
 import CFSG.FeitThompson.Local.PrimeCubeOddScalarObstruction
 import CFSG.FeitThompson.Local.PrimeCubeNoncentralLineTransitivity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -20,12 +21,6 @@ open Subgroup Pointwise CFSG.FeitThompson
 universe u
 
 variable {G : Type*} [Group G]
-
-theorem ne_bot_of_natCard_eq_prime {q : ℕ} (hq : q.Prime) {Q : Subgroup G}
-    (hQ : Nat.card Q = q) : Q ≠ ⊥ := by
-  intro h
-  rw [h, Subgroup.card_bot] at hQ
-  exact hq.one_lt.ne' hQ.symm
 
 theorem isPGroup_of_natCard_eq_prime {q : ℕ} {Q : Subgroup G} (hQ : Nat.card Q = q) :
     IsPGroup q Q :=

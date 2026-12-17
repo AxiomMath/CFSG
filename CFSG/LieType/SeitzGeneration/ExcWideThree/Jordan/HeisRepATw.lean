@@ -30,16 +30,6 @@ theorem rootChar_perm_pow (a : Fin Tag.E6.rank → Lˣ) (q : ℕ) (ρ : Equiv.Pe
   simp only [Equiv.apply_symm_apply]
   rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, mul_comm]
 
-theorem permLattice_symm_permLattice (ρ : Equiv.Perm (Fin Tag.E6.rank)) (v : Fin Tag.E6.rank → ℤ) :
-    permLattice ρ.symm (permLattice ρ v) = v := by
-  ext i
-  simp [permLattice]
-
-theorem permLattice_permLattice_symm (ρ : Equiv.Perm (Fin Tag.E6.rank)) (v : Fin Tag.E6.rank → ℤ) :
-    permLattice ρ (permLattice ρ.symm v) = v := by
-  ext i
-  simp [permLattice]
-
 theorem image_kernel_of_perm [IsAlgClosed L] {a : Fin Tag.E6.rank → Lˣ}
     {g : (Fin Tag.E6.rank → ℤ) → (Fin Tag.E6.rank → ℤ)} {q : ℕ} (hpq : Nat.Coprime 3 q)
     (ha3 : ∀ i, a i ^ 3 = 1) (hroot : ∀ β, IsRoot Tag.E6 β → IsRoot Tag.E6 (g β))
@@ -97,10 +87,10 @@ theorem exists_fixed_tw [IsAlgClosed L] {ℓ : ℕ} [Fact ℓ.Prime] [CharP L �
     intro β hβ
     refine ⟨permLattice ρ.symm (w'⁻¹ • β), ?_, ?_⟩
     · exact IsRoot.permLattice (cartan_perm_symm hρ) (IsRoot.smul hβ w'⁻¹)
-    · rw [permLattice_permLattice_symm, smul_inv_smul]
+    · rw [StandardType.RCKRP.rckTwAut_permLattice_apply_symm, smul_inv_smul]
   have hχ : ∀ β, rootChar a (w' • permLattice ρ β) = rootChar a β ^ ℓ ^ f := by
     intro β
-    rw [hχ0, permLattice_symm_permLattice]
+    rw [hχ0, StandardType.RCKRP.rckTwAut_permLattice_symm_apply]
   have himg := image_kernel_of_perm hpq ha3 hroot hsurj hχ
   have hTn : canonicalRep (coxeterSystem Tag.E6) L w' * P ∈
       Subgroup.normalizer (torusGroup Tag.E6 L : Set (ModGL Tag.E6 L)) :=

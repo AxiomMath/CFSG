@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.Norton.OrdinaryProofs.SylowTranspo
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import Certificates.Certificate753501
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -16,44 +18,12 @@ open CFSG.ONSchreier CFSG.ONSchreier.Native CFSG.HardMathSupport.Dickson.I271
 open CFSG.AGLEmbedding.Norton.OrdinaryProofs (GLBCore_map_equiv GLBCore_map_conj)
 open scoped commutatorElement
 
-theorem isSubnormal_inf_eq_bot_or_le {X : Type*} [Group X] {A C S : Subgroup X}
-    (h : IsSubnormal A C) (hSC : S ≤ C) (hS : IsSimpleGroup S) : A ⊓ S = ⊥ ∨ S ≤ A := by
-  induction h with
-  | refl => exact Or.inr hSC
-  | @step A M C hAM hn _ ih =>
-    rcases ih hSC with h | h
-    · exact Or.inl (eq_bot_iff.mpr ((inf_le_inf_right S hAM).trans h.le))
-    · rw [Subgroup.normal_subgroupOf_iff hAM] at hn
-      have hN : (A.subgroupOf S).Normal := by
-        refine ⟨fun x hx g => ?_⟩
-        rw [Subgroup.mem_subgroupOf] at hx ⊢
-        simpa using hn _ _ hx (h g.2)
-      rcases hS.eq_bot_or_eq_top_of_normal (A.subgroupOf S) with h' | h'
-      · exact Or.inl (disjoint_iff.mp (Subgroup.subgroupOf_eq_bot.mp h'))
-      · exact Or.inr (Subgroup.subgroupOf_eq_top.mp h')
-
-theorem mem_normalizer_closure {G : Type*} [Group G] [Finite G] {s : Set G} {g : G}
-    (h : ∀ x ∈ s, g * x * g⁻¹ ∈ Subgroup.closure s) :
-    g ∈ Subgroup.normalizer ((Subgroup.closure s : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
-  induction hx using Subgroup.closure_induction with
-  | mem y hy => exact h y hy
-  | one => simp
-  | mul y z _ _ hy hz =>
-    have : g * (y * z) * g⁻¹ = (g * y * g⁻¹) * (g * z * g⁻¹) := by group
-    rw [this]
-    exact mul_mem hy hz
-  | inv y _ hy =>
-    have : g * y⁻¹ * g⁻¹ = (g * y * g⁻¹)⁻¹ := by group
-    rw [this]
-    exact inv_mem hy
-
 theorem one_le_pRank_of_mem {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     {Q : Subgroup G} {b : G} (hb : b ∈ Q) (hb1 : b ≠ 1) (hbp : b ^ p = 1) :
     1 ≤ CFSG.Open.pRank p Q := by
   have : Fact p.Prime := ⟨hp⟩
   refine CFSG.SectionRank.le_pRank hp.one_lt (Subgroup.zpowers_le.2 hb)
-    (isElemAbelian_zpowers hbp) ?_
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hbp) ?_
   rw [Nat.card_zpowers, orderOf_eq_prime hbp hb1, pow_one]
 
 theorem pow_pair_mul {G : Type*} [Group G] {x y : G} (hc : Commute x y) (hx : x ^ 7 = 1)
@@ -122,7 +92,7 @@ theorem qP1_mem_normalizer_Abar : qP 1 ∈ Subgroup.normalizer ((Abar : Subgroup
 
 theorem tOut_mem_normalizer_b1 :
     tOut ∈ Subgroup.normalizer ((Subgroup.zpowers b1P : Subgroup Pv) : Set Pv) := by
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun x hx => ?_
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
   rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply, tOut_conj_b1]
   exact Subgroup.zpow_mem _ (Subgroup.pow_mem _ (Subgroup.mem_zpowers _) 4) k

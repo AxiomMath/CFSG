@@ -8,6 +8,7 @@ import CFSG.GH74.EvenRank
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Open.GLADefs
 public import CFSG.RankThree.PartTwo.Sec6.Statements
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport_2
 
 public section
 
@@ -42,7 +43,7 @@ theorem exists_symplectic_of_card_le_two (hchar : CFSG.Assembly.IsCharTwoType G)
       CFSG.Open.GLASymplecticType
         (inSubgroup generalizedFitting (Subgroup.centralizer ({z} : Set G))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hchar' : IsCharacteristicPType G 2 := (GH74.isCharTwoType_iff).mp hchar
+  have hchar' : IsCharacteristicPType G 2 := (Assembly.isCharTwoType_iff_isCharacteristicPType).mp hchar
   have hV2' : Nat.card V = 2 := by
     rcases GF2n.card_eq_two_or_four_le hM.1 hV with h | h
     · exact h
@@ -79,7 +80,7 @@ theorem rank3II_6_4_1_of_smallE27 (h310 : Item3_10_smallE27) : Item6_4_1 := by
       ⟨⟨fun a b => Subsingleton.elim _ _⟩⟩, fun x hx => by rw [Subgroup.mem_bot.mp hx, one_pow]⟩
   obtain ⟨-, hMV, hVab⟩ := hVmax.prop
   have hV2 : Nat.card V ≤ 2 := by
-    obtain ⟨k, hk⟩ := (Sec5.isPGroup_of_isElemAbelian hVab).exists_card_eq
+    obtain ⟨k, hk⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hVab).exists_card_eq
     have hk1 : k ≤ 1 := by
       by_contra h
       push Not at h

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153H32
 public import CFSG.Quasithin.Background.InternalSecB51
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Quasithin.EmptyFaithful.S153D25Defs
 
 public section
 
@@ -11,58 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Assembly.LowTwoR
 open scoped commutatorElement
 
 section Alt8
-
-private theorem lred_eq_alt8 {K : Subgroup (Equiv.Perm (Fin 8))} (hn : K.Normal)
-    (hperf : commutator ↥K = ⊤) (hbot : K ≠ ⊥) : K = alternatingGroup (Fin 8) := by
-  have hle : K ≤ alternatingGroup (Fin 8) := by
-    intro k hk
-    have hker := Group.Abelianization.commutator_le_ker
-      ((Equiv.Perm.sign : Equiv.Perm (Fin 8) →* ℤˣ).comp K.subtype)
-    have hmem : (⟨k, hk⟩ : ↥K) ∈ commutator ↥K := by rw [hperf]; trivial
-    have := hker hmem
-    simpa [Equiv.Perm.mem_alternatingGroup] using this
-  have hsimple : IsSimpleGroup (alternatingGroup (Fin 8)) :=
-    alternatingGroup.isSimpleGroup (by simp)
-  have hKn : (K.subgroupOf (alternatingGroup (Fin 8))).Normal := hn.subgroupOf _
-  rcases hsimple.eq_bot_or_eq_top_of_normal (K.subgroupOf (alternatingGroup (Fin 8))) with h | h
-  · exfalso
-    apply hbot
-    rw [eq_bot_iff]
-    intro x hx
-    have : (⟨x, hle hx⟩ : ↥(alternatingGroup (Fin 8))) ∈ K.subgroupOf (alternatingGroup (Fin 8)) := hx
-    rw [h, Subgroup.mem_bot] at this
-    have := congrArg Subtype.val this
-    simpa using this
-  · exact le_antisymm hle (Subgroup.subgroupOf_eq_top.mp h)
-
-private theorem lred_star_equiv_alt8 {G : Type} [Group G] {T I L : Subgroup G} (hLI : L ≤ I)
-    (hIL : I ≤ Subgroup.normalizer (L : Set G)) (hq : CFSG.IsQuasisimple ↥(Star153 T I L))
-    (e : ↥(Star153 T I I) ≃* Equiv.Perm (Fin 8)) :
-    Nonempty (↥(Star153 T I L) ≃* ↥(alternatingGroup (Fin 8))) := by
-  have hAB : Star153 T I L ≤ Star153 T I I := InternalSec.autOn_le_autOn_of_le hLI
-  set N : Subgroup ↥(Star153 T I I) := (Star153 T I L).subgroupOf (Star153 T I I) with hN
-  set K : Subgroup (Equiv.Perm (Fin 8)) := N.map e.toMonoidHom with hK
-  let eAK : ↥(Star153 T I L) ≃* ↥K :=
-    (Subgroup.subgroupOfEquivOfLe hAB).symm.trans (e.subgroupMap N)
-  have hKn : K.Normal := by
-    refine ⟨fun k hk g => ?_⟩
-    obtain ⟨n, hn, rfl⟩ := Subgroup.mem_map.mp hk
-    refine Subgroup.mem_map.mpr ⟨e.symm g * n * (e.symm g)⁻¹, ?_, by simp⟩
-    rw [hN, Subgroup.mem_subgroupOf] at hn ⊢
-    have := InternalSec.autOn_normal_of (U := UI153 T I) hIL _ (e.symm g).2 _ hn
-    simpa using this
-  have hqK : CFSG.IsQuasisimple ↥K := CFSG.LocalCores.isQuasisimple_of_mulEquiv eAK hq
-  have hperf : commutator ↥K = ⊤ := hqK.1.commutator_eq_top
-  have hbot : K ≠ ⊥ := by
-    intro hb
-    obtain ⟨-, -, a, b, hab⟩ := hqK
-    have hs : Subsingleton ↥K := by rw [hb]; infer_instance
-    have : Subsingleton (↥K ⧸ Subgroup.center ↥K) := ⟨fun x y => by
-      obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
-      obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
-      rw [Subsingleton.elim x y]⟩
-    exact hab (Subsingleton.elim _ _)
-  exact ⟨eAK.trans (MulEquiv.subgroupCongr (lred_eq_alt8 hKn hperf hbot))⟩
 
 end Alt8
 
@@ -110,7 +61,7 @@ private theorem lred_inf_centralizer_eq {G : Type} [Group G] [Finite G] {L W : S
   have h3 : (QuotientGroup.mk ⟨x, hx.1⟩ : ↥L ⧸ CFSG.pCore 2 ↥L) = 1 :=
     hinj (h2.trans (map_one _).symm)
   have h4 : (⟨x, hx.1⟩ : ↥L) ∈ CFSG.pCore 2 ↥L := (QuotientGroup.eq_one_iff _).mp h3
-  exact (S153D.mem_pCore_iff _).mp h4
+  exact (szN4_mem_pCore_iff _).mp h4
 
 private theorem lred_inf_centralizer_comm_eq {G : Type} [Group G] [Finite G] {UI L : Subgroup G}
     (hLN : L ≤ Subgroup.normalizer (UI : Set G)) (hperf : ⁅L, L⁆ = L)
@@ -122,7 +73,7 @@ private theorem lred_inf_centralizer_comm_eq {G : Type} [Group G] [Finite G] {UI
   have hCle : Subgroup.centralizer (UI : Set G) ≤ Subgroup.centralizer ((⁅UI, L⁆ : Subgroup G) : Set G) :=
     Subgroup.centralizer_le hULle
   have hLNUL : L ≤ Subgroup.normalizer ((⁅UI, L⁆ : Subgroup G) : Set G) := fun g hg =>
-    S153H.mem_normalizer_commutator (hLN hg) (Subgroup.le_normalizer hg)
+    cf_mem_normalizer_commutator (hLN hg) (Subgroup.le_normalizer hg)
   have hPle : pCoreOf 2 L ≤ L ⊓ Subgroup.centralizer ((⁅UI, L⁆ : Subgroup G) : Set G) :=
     hP1 ▸ inf_le_inf_left L hCle
   set ρ := S153D.autOnHom hLN with hρdef
@@ -133,7 +84,7 @@ private theorem lred_inf_centralizer_comm_eq {G : Type} [Group G] [Finite G] {UI
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     have hg : (g : G) ∈ Subgroup.normalizer
         ((Subgroup.centralizer ((⁅UI, L⁆ : Subgroup G) : Set G) : Subgroup G) : Set G) :=
-      B2F.le_normalizer_centralizer hLNUL g.2
+      B6.le_normalizer_centralizer hLNUL g.2
     have := (Subgroup.mem_normalizer_iff.mp hg (x : G)).mp hx
     simpa using this
   have hKcN : (Kc.map ρ).Normal := hKcn.map ρ hρ
@@ -181,19 +132,8 @@ private theorem lred_I_centralizer_le {G : Type} [Group G] [Finite G] {UL L I S 
     simpa [pow_add, pow_mul] using this
   have hID : I ≤ Subgroup.normalizer ((I ⊓ Subgroup.centralizer (UL : Set G) : Subgroup G) : Set G) :=
     fun g hg => Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hg, B2F.le_normalizer_centralizer hIUL hg⟩
+      ⟨Subgroup.le_normalizer hg, B6.le_normalizer_centralizer hIUL hg⟩
   exact le_pCoreOf_of_le_normalizer 2 inf_le_left hID hD2
-
-private theorem lred_omegaOneCenter_le {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ Yp : Subgroup G}
-    {t : G} (h : Hyp15310 G T Mc M V₁ V₂ Yp t) :
-    quasithinOmegaOneCenter T ≤ quasithinOmegaOneCenter (Sgp153 T V₁) := by
-  unfold quasithinOmegaOneCenter
-  refine Subgroup.closure_mono fun z hz => ?_
-  have hzV : z ∈ VZ T M := le_conjClosure _ _ (Subgroup.subset_closure hz)
-  have hzC : z ∈ Subgroup.centralizer (Sgp153 T V₁ : Set G) :=
-    Subgroup.centralizer_le (s := (Sgp153 T V₁ : Set G)) (t := (T : Set G))
-      (fun x hx => (Subgroup.mem_inf.mp hx).1) hz.1.2
-  exact ⟨⟨S153D.VZ_le_Sgp153 h hzV, hzC⟩, hz.2⟩
 
 theorem input32Preamble_of_cover (hcover : AsA36NoOddCover) : Input32Preamble := by
   intro G _ _ T Mc M V₁ V₂ Yp I L t c
@@ -213,7 +153,7 @@ theorem input32Preamble_of_cover (hcover : AsA36NoOddCover) : Input32Preamble :=
   have hLN : L ≤ Subgroup.normalizer (UI153 T I : Set G) := hLleI.trans hIU
   have hUIc : UI153 T I ≤ centerOf (pCoreOf 2 I) :=
     (conjClosure_le_centerOf_pCoreOf_of_sylowIn hsyl.1 hsyl.2.1 hsyl.2.2 c25.ctx.charTwo
-      (lred_omegaOneCenter_le hh)).1
+      (SBc5.omegaOneCenter_le_Sgp hh)).1
   have hOCUI : pCoreOf 2 I ≤ Subgroup.centralizer (UI153 T I : Set G) := fun x hx =>
     Subgroup.mem_centralizer_iff.mpr fun u hu =>
       (Subgroup.mem_centralizer_iff.mp (hUIc hu).2 x hx).symm
@@ -226,9 +166,9 @@ theorem input32Preamble_of_cover (hcover : AsA36NoOddCover) : Input32Preamble :=
   have hsqI : SQTKGroup ↥I := sqtkGroup_of_pCoreOf_ne_bot hh.hyp.qtfe.qtke hh.hyp.qtfe.simple
     hh.hyp.qtfe.nonabelian c25.ctx.inH.1.2
   have hsq : SQTKGroup (↥L ⧸ CFSG.pCore 2 ↥L) :=
-    S153D.sqtkGroup_quot_pCore (B5.sqtk_of_le hsqI hLleI)
+    S153D.sqtkGroup_quot_pCore (InternalSec.sqtkGroup_mono hsqI hLleI)
   obtain ⟨e⟩ := c.c31
-  obtain ⟨eA⟩ := lred_star_equiv_alt8 hLleI hIL hStarQ e
+  obtain ⟨eA⟩ := SBc5.starL_equiv_alt8 hLleI hIL hStarQ e
   have hH : IsL345Type ↥(autOn L (UI153 T I)) :=
     Or.inr (Or.inl ⟨ZMod 2, inferInstance, inferInstance, Nat.card_zmod 2,
       ⟨eA.trans lredAlt8EquivStatedSL⟩⟩)

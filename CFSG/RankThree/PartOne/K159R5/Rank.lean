@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartOne.S15K.L0cCore
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -22,66 +26,15 @@ variable {G : Type} [Group G]
   P ≤ Y ∧ IsElementaryAbelian p ↥P ∧
     ∀ P' : Subgroup G, P ≤ P' → P' ≤ Y → IsElementaryAbelian p ↥P' → P' = P
 
-theorem isElementaryAbelian_of_forall {p : ℕ} {H : Subgroup G} (hc : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x)
-    (hp : ∀ x ∈ H, x ^ p = 1) : IsElementaryAbelian p ↥H := CFSG.IsElementaryAbelian.of_forall hc hp
-
 theorem ea_comm {p : ℕ} {H : Subgroup G} (hH : IsElementaryAbelian p ↥H) {x y : G}
     (hx : x ∈ H) (hy : y ∈ H) : x * y = y * x :=
   congrArg Subtype.val (hH.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
-theorem ea_pow_eq_one {p : ℕ} {H : Subgroup G} (hH : IsElementaryAbelian p ↥H) {x : G}
-    (hx : x ∈ H) : x ^ p = 1 :=
-  CFSG.elemPow_eq_one_of_isElementaryAbelian (p := p) (A := H) x hx
-
-theorem card_sup_eq_mul {H K : Subgroup G} (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) (hi : H ⊓ K = ⊥) :
-    Nat.card ↥(H ⊔ K) = Nat.card H * Nat.card K := by
-  let f : ↥H × ↥K →* G :=
-    { toFun := fun a => (a.1 : G) * (a.2 : G)
-      map_one' := by simp
-      map_mul' := fun a b => by
-        have := hc (b.1 : G) b.1.2 (a.2 : G) a.2.2
-        calc ((a.1 : G) * (b.1 : G)) * ((a.2 : G) * (b.2 : G))
-            = (a.1 : G) * ((b.1 : G) * (a.2 : G)) * (b.2 : G) := by group
-          _ = (a.1 : G) * ((a.2 : G) * (b.1 : G)) * (b.2 : G) := by rw [this]
-          _ = ((a.1 : G) * (a.2 : G)) * ((b.1 : G) * (b.2 : G)) := by group }
-  have hinj : Function.Injective f := by
-    rw [injective_iff_map_eq_one]
-    rintro ⟨⟨x, hx⟩, ⟨y, hy⟩⟩ h
-    have h1 : x * y = 1 := h
-    have hxy : x = y⁻¹ := eq_inv_of_mul_eq_one_left h1
-    have hmem : x ∈ H ⊓ K := ⟨hx, by rw [hxy]; exact K.inv_mem hy⟩
-    rw [hi, Subgroup.mem_bot] at hmem
-    subst hmem
-    have : y = 1 := by simpa using hxy
-    subst this
-    rfl
-  have hrange : (⊤ : Subgroup (↥H × ↥K)).map f = H ⊔ K := by
-    apply le_antisymm
-    · rintro _ ⟨a, -, rfl⟩
-      exact Subgroup.mul_mem _ (Subgroup.mem_sup_left a.1.2) (Subgroup.mem_sup_right a.2.2)
-    · refine sup_le (fun x hx => ⟨(⟨x, hx⟩, 1), trivial, by simp [f]⟩) (fun y hy => ⟨(1, ⟨y, hy⟩), trivial, by simp [f]⟩)
-  rw [← hrange, Subgroup.card_map_of_injective hinj, Subgroup.card_top, Nat.card_prod]
 
 end Basic
 
 section Equal
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
-
-omit [Finite Γ] in
-theorem mem_smul_sylow_iff {p : ℕ} (S : Sylow p Γ) (g x : Γ) :
-    x ∈ ((g • S : Sylow p Γ) : Subgroup Γ) ↔ g⁻¹ * x * g ∈ (S : Subgroup Γ) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.smul_def, mul_assoc] using hy
-  · intro h
-    refine ⟨g⁻¹ * x * g, h, ?_⟩
-    simp [MulAut.smul_def, mul_assoc]
-
-omit [Finite Γ] in
-theorem inv_conj_pow (g x : Γ) (n : ℕ) : (g⁻¹ * x * g) ^ n = g⁻¹ * x ^ n * g := by
-  simpa using conj_pow (a := g⁻¹) (b := x) (i := n)
 
 theorem card_eq_of_abelian_sylow {p : ℕ} (hp : p.Prime)
     (hab : ∀ T : Subgroup Γ, IsPGroup p ↥T → ∀ x ∈ T, ∀ y ∈ T, x * y = y * x)
@@ -117,7 +70,7 @@ theorem card_eq_of_abelian_sylow {p : ℕ} (hp : p.Prime)
   have hg' : ∀ x : Γ, x ∈ (S₂ : Subgroup Γ) ↔ g⁻¹ * x * g ∈ (S₁ : Subgroup Γ) := by
     intro x
     rw [← hg]
-    exact mem_smul_sylow_iff S₁ g x
+    exact GH74.GLS.Bg.TwoGroups.L218.mem_smul_sylow_iff S₁ g x
   let e : ↥P₁ ≃ ↥P₂ :=
     { toFun := fun x => ⟨g * x * g⁻¹, by
         rw [k₂]
@@ -132,7 +85,7 @@ theorem card_eq_of_abelian_sylow {p : ℕ} (hp : p.Prime)
         have hy := (k₂ y).1 y.2
         refine ⟨?_, ?_⟩
         · exact (hg' _).1 hy.1
-        · rw [inv_conj_pow, hy.2]
+        · rw [conj_pow_inv, hy.2]
           simp⟩
       left_inv := fun x => Subtype.ext (by simp [mul_assoc])
       right_inv := fun y => Subtype.ext (by simp [mul_assoc]) }
@@ -220,7 +173,7 @@ theorem inner_split {p : ℕ} (hp : p.Prime) {E Y : Subgroup G} (hE : IsElementa
   have hEcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy => ea_comm hE hx hy
   have hEpow : ∀ x ∈ E, x ^ p = 1 := fun x hx => ea_pow_eq_one hE hx
   obtain ⟨P, hPY, hPcomm, hPpow, hPC, hPE, -⟩ := exists_complement_of_inner hp hEcomm hEpow hinn hZ
-  have hPel : IsElementaryAbelian p ↥P := isElementaryAbelian_of_forall hPcomm hPpow
+  have hPel : IsElementaryAbelian p ↥P := PartTwo.Sec21.FF79.H4.rank2_elem_intro hPcomm hPpow
   have hCmem : ∀ y ∈ Subgroup.centralizer (Y : Set G), ∀ w ∈ Y, w * y = y * w :=
     fun y hy w hw => Subgroup.mem_centralizer_iff.1 hy w hw
   have hPcent : P ≤ Subgroup.centralizer (E : Set G) := by
@@ -261,11 +214,11 @@ theorem inner_split {p : ℕ} (hp : p.Prime) {E Y : Subgroup G} (hE : IsElementa
     rw [hy1, mul_one]
     exact hxP
   refine ⟨⟨inf_le_right, ?_, ?_⟩, ?_⟩
-  · exact isElementaryAbelian_of_forall (fun x hx y hy => hEcomm x hx.1 y hy.1) (fun x hx => hEpow x hx.1)
+  · exact PartTwo.Sec21.FF79.H4.rank2_elem_intro (fun x hx y hy => hEcomm x hx.1 y hy.1) (fun x hx => hEpow x hx.1)
   · intro P' hP'1 hP'2 hP'el
     have := hP'el
     have hDel : IsElementaryAbelian p ↥(E ⊓ Subgroup.centralizer (Y : Set G)) :=
-      isElementaryAbelian_of_forall (fun x hx y hy => hEcomm x hx.1 y hy.1) (fun x hx => hEpow x hx.1)
+      PartTwo.Sec21.FF79.H4.rank2_elem_intro (fun x hx y hy => hEcomm x hx.1 y hy.1) (fun x hx => hEpow x hx.1)
     have hDcent : E ⊓ Subgroup.centralizer (Y : Set G) ≤ Subgroup.centralizer (P' : Set G) := by
       intro d hd
       rw [Subgroup.mem_centralizer_iff]
@@ -385,15 +338,11 @@ theorem exists_card_eq_pow {p n : ℕ} (hp : p.Prime) {E H : Subgroup G} (hE : N
   rw [hE] at this
   exact (Nat.dvd_prime_pow hp).1 this
 
-theorem card_lt_of_lt [Finite G] {H K : Subgroup G} (h : H < K) : Nat.card ↥H < Nat.card ↥K := by
-  refine lt_of_le_of_ne (Subgroup.card_le_of_le h.le) fun heq => ?_
-  exact h.ne (Subgroup.eq_of_le_of_card_ge h.le heq.ge)
-
 theorem eq_of_lt_of_pow [Finite G] {p : ℕ} (hp : p.Prime) {E C D : Subgroup G} (hE : Nat.card ↥E = p ^ 4)
     (hCD : C < D) (hDE : D ≤ E) (hC : p ^ 3 ≤ Nat.card ↥C) : D = E := by
   obtain ⟨m, hm, hDm⟩ := exists_card_eq_pow hp hE hDE
   obtain ⟨k, hk, hCk⟩ := exists_card_eq_pow hp hE (hCD.le.trans hDE)
-  have h1 : Nat.card ↥C < Nat.card ↥D := card_lt_of_lt hCD
+  have h1 : Nat.card ↥C < Nat.card ↥D := r889_card_lt_of_lt hCD
   rw [hCk] at hC h1
   rw [hDm] at h1
   have h3 : 3 ≤ k := (Nat.pow_le_pow_iff_right hp.one_lt).1 hC
@@ -436,7 +385,7 @@ theorem no_commuting_conjugate {p : ℕ} (hp : p.Prime) {E : Subgroup G} (hE : I
   have hCY : Nat.card ↥(E ⊓ Subgroup.centralizer (Y : Set G)) ≤ p ^ 2 := by
     have hFE : B ⊔ (E ⊓ Subgroup.centralizer (Y : Set G)) ≤ E := sup_le hBE inf_le_left
     have hFel : IsElementaryAbelian p ↥(B ⊔ (E ⊓ Subgroup.centralizer (Y : Set G))) :=
-      isElementaryAbelian_of_forall (fun x hx y hy => hEcomm x (hFE hx) y (hFE hy))
+      PartTwo.Sec21.FF79.H4.rank2_elem_intro (fun x hx y hy => hEcomm x (hFE hx) y (hFE hy))
         (fun x hx => hEpow x (hFE hx))
     have hCN : E ⊓ Subgroup.centralizer (Y : Set G) ≤ Subgroup.normalizer (S : Set G) := fun d hd =>
       Subgroup.centralizer_le_normalizer (S : Set G) (Subgroup.centralizer_le hSY hd.2)
@@ -501,7 +450,7 @@ theorem no_commuting_conjugate {p : ℕ} (hp : p.Prime) {E : Subgroup G} (hE : I
       lt_of_le_of_ne hYC fun h => by
         have : b ∈ E ⊓ Y := by rw [h]; exact hbC
         exact hbnY this.2
-    have hcl := card_lt_of_lt hlt
+    have hcl := r889_card_lt_of_lt hlt
     obtain ⟨k, hk, hkc⟩ :=
       exists_card_eq_pow hp hE4 (inf_le_left : E ⊓ Subgroup.centralizer (X : Set G) ≤ E)
     rw [hjc, hkc] at hcl
@@ -607,7 +556,7 @@ theorem MaxEA.map {p : ℕ} (φ : G ≃* G) {Y P : Subgroup G} (h : MaxEA p Y P)
     MaxEA p (Y.map φ.toMonoidHom) (P.map φ.toMonoidHom) := by
   obtain ⟨hPY, hPel, hmax⟩ := h
   refine ⟨Subgroup.map_mono hPY, ?_, ?_⟩
-  · refine isElementaryAbelian_of_forall ?_ ?_
+  · refine PartTwo.Sec21.FF79.H4.rank2_elem_intro ?_ ?_
     · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
       simp [← map_mul, ea_comm hPel hx hy]
     · rintro _ ⟨x, hx, rfl⟩
@@ -615,7 +564,7 @@ theorem MaxEA.map {p : ℕ} (φ : G ≃* G) {Y P : Subgroup G} (h : MaxEA p Y P)
   · intro P' hPP' hP'Y hP'el
     have hP'' : P'.comap φ.toMonoidHom = P := by
       refine hmax _ (fun x hx => hPP' ⟨x, hx, rfl⟩) (fun t ht => mem_of_map_mem (hP'Y ht)) ?_
-      refine isElementaryAbelian_of_forall (fun x hx y hy => φ.injective ?_) (fun x hx => φ.injective ?_)
+      refine PartTwo.Sec21.FF79.H4.rank2_elem_intro (fun x hx y hy => φ.injective ?_) (fun x hx => φ.injective ?_)
       · simpa [map_mul] using ea_comm hP'el hx hy
       · simpa [map_pow] using ea_pow_eq_one hP'el hx
     rw [← hP'']

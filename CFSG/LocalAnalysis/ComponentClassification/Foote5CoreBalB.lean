@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5CoreBal
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -25,10 +29,10 @@ theorem core_commutator_le_of_outer_comm (hLB : FooteLBalanceInput) {a : K}
   have hOK := Walter.map_pPrimeCore_le_of_isSubnormal hsub
   obtain ⟨hWN, hcent⟩ := hLB K a ha Y hY
   set W := oddCoreOfCentralizer a
-  have hWW := commutator_self_le W
+  have hWW := sd_commutator_self_le W
   by_cases hswap : conjugate Y a ≠ Y
   · exact ((commutator_mono hWW le_rfl).trans (hcent (Or.inl hswap))).trans hOK
-  have haN := mem_normalizer_of_conjugate_eq (not_not.mp hswap)
+  have haN := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (not_not.mp hswap)
   set ψ := Y.normalizerMonoidHom
   set ᾱ := zStarAut Y (ψ ⟨a, haN⟩) with hᾱ
   have ha2 : a * a = 1 := by rw [← sq, ← ha]; exact pow_orderOf_eq_one a
@@ -36,7 +40,7 @@ theorem core_commutator_le_of_outer_comm (hLB : FooteLBalanceInput) {a : K}
   by_cases hα1 : ᾱ = 1
   · refine ((commutator_mono hWW le_rfl).trans (hcent (Or.inr fun x hx => ?_))).trans hOK
     have hc := commutator_mem_oddCore_of_zStarAut_eq_one hY haN hα1 hx
-    have hc' := Walter.conj_mem_map_of_characteristic (D := pPrimeCore 2 ↥Y)
+    have hc' := conj_mem_map_of_characteristic' (D := pPrimeCore 2 ↥Y)
       (le_normalizer (inv_mem hx)) hc
     rw [show x⁻¹ * ⁅a, x⁆ * x⁻¹⁻¹ = x⁻¹ * a⁻¹ * x * a by
       rw [commutatorElement_def, hainv]; group] at hc'
@@ -97,7 +101,7 @@ theorem core_commutator_le_of_lift (hLB : FooteLBalanceInput) {a : K} (ha : orde
   set W := oddCoreOfCentralizer a
   by_cases hswap : conjugate Y a ≠ Y
   · exact (hcent (Or.inl hswap)).trans hOK
-  have haN := mem_normalizer_of_conjugate_eq (not_not.mp hswap)
+  have haN := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (not_not.mp hswap)
   set ψ := Y.normalizerMonoidHom
   set ᾱ := zStarAut Y (ψ ⟨a, haN⟩) with hᾱ
   have ha2 : a * a = 1 := by rw [← sq, ← ha]; exact pow_orderOf_eq_one a
@@ -105,7 +109,7 @@ theorem core_commutator_le_of_lift (hLB : FooteLBalanceInput) {a : K} (ha : orde
   by_cases hα1 : ᾱ = 1
   · refine (hcent (Or.inr fun x hx => ?_)).trans hOK
     have hc := commutator_mem_oddCore_of_zStarAut_eq_one hY haN hα1 hx
-    have hc' := Walter.conj_mem_map_of_characteristic (D := pPrimeCore 2 ↥Y)
+    have hc' := conj_mem_map_of_characteristic' (D := pPrimeCore 2 ↥Y)
       (le_normalizer (inv_mem hx)) hc
     rw [show x⁻¹ * ⁅a, x⁆ * x⁻¹⁻¹ = x⁻¹ * a⁻¹ * x * a by
       rw [commutatorElement_def, hainv]; group] at hc'
@@ -118,7 +122,7 @@ theorem core_commutator_le_of_lift (hLB : FooteLBalanceInput) {a : K} (ha : orde
   have hα : ∀ y, ψ ⟨a, haN⟩ (ψ ⟨a, haN⟩ y) = y := fun y => by
     rw [← MulAut.mul_apply, ← map_mul, hone, map_one, MulAut.one_apply]
   set S := Y ⧸ Open.fusionZStar Y
-  have hκ := mulAut_conj_injective (center_eq_bot_of_isSimpleGroup hna)
+  have hκ := conj_injective_of_center_bot (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna)
   set A := (W.subgroupOf (normalizer (Y : Set K))).map ψ with hA
   set B : Subgroup (MulAut S) := A.map (zStarAut Y) with hB
   have hBodd : Odd (Nat.card B) := Odd.of_dvd_nat (odd_card_map_oddCore hWN) (card_map_dvd _ _)
@@ -133,7 +137,7 @@ theorem core_commutator_le_of_lift (hLB : FooteLBalanceInput) {a : K} (ha : orde
   set Inn := (MulAut.conj : S →* MulAut S).range with hInndef
   have : Inn.Normal := ⟨fun n hn g => by
     obtain ⟨s, rfl⟩ := hn
-    exact ⟨g s, mulAut_conj_map g s⟩⟩
+    exact ⟨g s, conj_apply_eq g s⟩⟩
   set D := normalizer (B : Set (MulAut S)) ⊓ centralizer ({ᾱ} : Set (MulAut S)) with hD
   set X := Inn ⊔ D with hX
   have hαD : ᾱ ∈ D := by
@@ -164,12 +168,12 @@ theorem core_commutator_le_of_lift (hLB : FooteLBalanceInput) {a : K} (ha : orde
     obtain ⟨s, rfl⟩ := hi
     have hs : ᾱ s = s := by
       apply hκ
-      rw [mulAut_conj_map, ← hiα, mul_inv_cancel_right]
+      rw [conj_apply_eq, ← hiα, mul_inv_cancel_right]
     have hdb : d * b * d⁻¹ ∈ B := (mem_normalizer_iff.mp hd.1 b).mp hb
     rw [show MulAut.conj s * d * b * (MulAut.conj s * d)⁻¹ =
       MulAut.conj s * (d * b * d⁻¹) * (MulAut.conj s)⁻¹ by group]
     exact hBconj s hs _ hdb
-  have hαX : ᾱ ∈ X := mem_sup_right hαD
+  have hαX : ᾱ ∈ X := Subgroup.mem_sup_right hαD
   have hbot := hloc X le_sup_left ⟨ᾱ, hαX⟩ (by rw [Subgroup.orderOf_mk]; exact hord)
   set C := centralizer ({(⟨ᾱ, hαX⟩ : X)} : Set X) with hC
   set f : C →* MulAut S := X.subtype.comp C.subtype with hf
@@ -189,7 +193,7 @@ theorem core_commutator_le_of_lift (hLB : FooteLBalanceInput) {a : K} (ha : orde
   rw [hbot] at hB₁le
   have hBbot : ∀ b ∈ B, b = 1 := by
     intro b hb
-    have hbX : b ∈ X := mem_sup_right (hBD hb)
+    have hbX : b ∈ X := Subgroup.mem_sup_right (hBD hb)
     have hbC : (⟨b, hbX⟩ : X) ∈ C :=
       mem_centralizer_singleton_iff.mpr (Subtype.ext (hBα b hb))
     have h1 := hB₁le (show (⟨⟨b, hbX⟩, hbC⟩ : C) ∈ B.comap f from hb)

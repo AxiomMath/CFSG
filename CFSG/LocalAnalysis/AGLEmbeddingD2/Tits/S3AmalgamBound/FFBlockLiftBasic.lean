@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,67 +16,6 @@ namespace CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound
 open CFSG.QuasithinUnique CFSG.Open
 
 variable {G : Type*} [Group G]
-
-theorem not_dvd_card_of_isPGroup_two [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {P : Subgroup G} (hP : IsPGroup 2 P) : ¬ p ∣ Nat.card P := by
-  obtain ⟨n, hn⟩ := hP.exists_card_eq
-  rw [hn]
-  intro h
-  have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h)
-  exact hp2 this
-
-theorem mem_normalizer_commutator {H₁ H₂ : Subgroup G} {y : G}
-    (h₁ : y ∈ Subgroup.normalizer (H₁ : Set G)) (h₂ : y ∈ Subgroup.normalizer (H₂ : Set G)) :
-    y ∈ Subgroup.normalizer ((⁅H₁, H₂⁆ : Subgroup G) : Set G) := by
-  have key : ∀ z : G, z ∈ Subgroup.normalizer (H₁ : Set G) → z ∈ Subgroup.normalizer (H₂ : Set G) →
-      ∀ x ∈ ⁅H₁, H₂⁆, z * x * z⁻¹ ∈ ⁅H₁, H₂⁆ := by
-    intro z hz₁ hz₂ x hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      obtain ⟨a, ha, b, hb, rfl⟩ := hx
-      have e : z * ⁅a, b⁆ * z⁻¹ = ⁅z * a * z⁻¹, z * b * z⁻¹⁆ := by
-        simp only [commutatorElement_def]; group
-      rw [e]
-      exact Subgroup.commutator_mem_commutator
-        ((Subgroup.mem_normalizer_iff.mp hz₁ a).mp ha) ((Subgroup.mem_normalizer_iff.mp hz₂ b).mp hb)
-    | one => simp
-    | mul x y _ _ hx hy =>
-      have e : z * (x * y) * z⁻¹ = (z * x * z⁻¹) * (z * y * z⁻¹) := by group
-      rw [e]; exact (⁅H₁, H₂⁆).mul_mem hx hy
-    | inv x _ hx =>
-      have e : z * x⁻¹ * z⁻¹ = (z * x * z⁻¹)⁻¹ := by group
-      rw [e]; exact (⁅H₁, H₂⁆).inv_mem hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact key y h₁ h₂ x
-  · intro hx
-    have h₁' : y⁻¹ ∈ Subgroup.normalizer (H₁ : Set G) := inv_mem h₁
-    have h₂' : y⁻¹ ∈ Subgroup.normalizer (H₂ : Set G) := inv_mem h₂
-    have := key y⁻¹ h₁' h₂' _ hx
-    simpa [mul_assoc] using this
-
-theorem mem_normalizer_sup {S T : Subgroup G} {y : G}
-    (hS : y ∈ Subgroup.normalizer (S : Set G)) (hT : y ∈ Subgroup.normalizer (T : Set G)) :
-    y ∈ Subgroup.normalizer ((S ⊔ T : Subgroup G) : Set G) := by
-  have key : ∀ z : G, z ∈ Subgroup.normalizer (S : Set G) → z ∈ Subgroup.normalizer (T : Set G) →
-      ∀ x ∈ S ⊔ T, z * x * z⁻¹ ∈ S ⊔ T := by
-    intro z hz₁ hz₂
-    have h : S ⊔ T ≤ (S ⊔ T).comap (MulAut.conj z).toMonoidHom := by
-      refine sup_le (fun a ha => ?_) (fun a ha => ?_)
-      · rw [Subgroup.mem_comap]
-        exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hz₁ a).mp ha)
-      · rw [Subgroup.mem_comap]
-        exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hz₂ a).mp ha)
-    intro x hx
-    simpa [MulAut.conj_apply] using h hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact key y hS hT x
-  · intro hx
-    have := key y⁻¹ (inv_mem hS) (inv_mem hT) _ hx
-    simpa [mul_assoc] using this
 
 section Coprime
 
@@ -105,7 +45,7 @@ theorem commutator_le_blockU {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Y P A : S
     exact Subgroup.inf_normalizer_le_normalizer_inf
       ⟨Subgroup.le_normalizer hg, hYP hg⟩
   have hidem := CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_idempotent p hp A P hA
-    (not_dvd_card_of_isPGroup_two hp hp2 hP) hAP
+    (ggNot_dvd_card_of_isPGroup_two hp hp2 hP) hAP
   calc ⁅P, A⁆ = ⁅⁅P, A⁆, A⁆ := hidem.symm
     _ ≤ ⁅pCoreOf 2 Y, Y⁆ := Subgroup.commutator_mono h1 hAY
 
@@ -114,11 +54,6 @@ end Coprime
 section Structure
 
 variable [Finite G]
-
-omit [Finite G] in
-theorem pCoreOf_two_eq' (Y : Subgroup G) :
-    pCoreOf 2 Y = (CFSG.pCore 2 Y).map Y.subtype := by
-  rfl
 
 theorem card_alternatingGroup_fin_three : Nat.card (alternatingGroup (Fin 3)) = 3 := by
   rw [Nat.card_eq_fintype_card, card_alternatingGroup (α := Fin 3)]
@@ -134,7 +69,7 @@ theorem exists_decomp_of_altType {Y : Subgroup G} (h : IsAltType Y 3) {y : G} (h
     apply hyQ
     have : y' ∈ α.ker := h1
     rw [hker] at this
-    rw [pCoreOf_two_eq']
+    rw [Quasithin.S153M.pCoreTwo_pCoreOf_eq]
     exact ⟨y', this, rfl⟩
   have hz : Subgroup.zpowers (α y') = ⊤ :=
     zpowers_eq_top_of_prime_card (p := 3) card_alternatingGroup_fin_three hα1
@@ -145,7 +80,7 @@ theorem exists_decomp_of_altType {Y : Subgroup G} (h : IsAltType Y 3) {y : G} (h
     rw [MonoidHom.mem_ker, map_mul, map_zpow, zpow_neg, hk]; simp
   rw [hker] at hker'
   refine ⟨g * y ^ (-k), ?_, k, by group⟩
-  rw [pCoreOf_two_eq']
+  rw [Quasithin.S153M.pCoreTwo_pCoreOf_eq]
   exact ⟨_, hker', by simp [hy']⟩
 
 theorem orderOf_eq_three_of_odd {Y : Subgroup G} (h : IsAltType Y 3) {x : G} (hx : x ∈ Y)
@@ -175,7 +110,7 @@ theorem orderOf_eq_three_of_odd {Y : Subgroup G} (h : IsAltType Y 3) {x : G} (hx
   have hx3 : x' ^ 3 ∈ α.ker := by rw [MonoidHom.mem_ker, map_pow]; exact hα3
   rw [hker] at hx3
   have hx3Q : x ^ 3 ∈ pCoreOf 2 Y := by
-    rw [pCoreOf_two_eq']; exact ⟨_, hx3, rfl⟩
+    rw [Quasithin.S153M.pCoreTwo_pCoreOf_eq]; exact ⟨_, hx3, rfl⟩
   have hodd3 : Odd (orderOf (x ^ 3)) := by
     have hdvd : orderOf (x ^ 3) ∣ orderOf x := orderOf_pow_dvd 3
     exact Odd.of_dvd_nat hodd hdvd

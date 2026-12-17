@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma47C1
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46dii
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public noncomputable section
 
@@ -11,47 +14,29 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer CFSG.ABGLocalToo
 
 namespace Lemma47
 
-theorem commutator_self_eq_of_isPerfect {G : Type*} [Group G] {H : Subgroup G}
-    (hH : Group.IsPerfect H) : ⁅H, H⁆ = H := by
-  have h := congrArg (Subgroup.map H.subtype) hH.commutator_eq_top
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-  exact h
-
 theorem eq_bot_of_le_centralizer_self {G : Type*} [Group G] {H : Subgroup G}
     (hH : Group.IsPerfect H) (hc : H ≤ centralizer (H : Set G)) : H = ⊥ := by
-  rw [← commutator_self_eq_of_isPerfect hH]
+  rw [← RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hH]
   exact commutator_eq_bot_iff_le_centralizer.mpr hc
-
-theorem ne_bot_of_isQuasisimple {G : Type*} [Group G] {H : Subgroup G}
-    (hH : IsQuasisimple ↥H) : H ≠ ⊥ := by
-  intro hb
-  have := LocalCores.isQuasisimple_nontrivial hH
-  obtain ⟨x, y, hxy⟩ := exists_pair_ne ↥H
-  apply hxy
-  have hx : (x : G) ∈ (⊥ : Subgroup G) := hb ▸ x.2
-  have hy : (y : G) ∈ (⊥ : Subgroup G) := hb ▸ y.2
-  rw [mem_bot] at hx hy
-  exact Subtype.ext (hx.trans hy.symm)
 
 theorem lieModel_quotient_center_psl_two {Y : Type} [Group Y] {p n : ℕ}
     (hm : Blueprint.LieModel Y .PSL 2 p n) : Blueprint.LieModel (Y ⧸ center Y) .PSL 2 p n := by
-  have := isSimpleGroup_of_lieModel_psl2 hm
+  have := Blueprint.LieModel.isSimpleGroup_psl_two hm
   have hZ := (LocalCores.isQuasisimple_of_isSimpleGroup (nonabelian_of_lieModel_psl2 hm)).2
-  exact GSThmB.OddQuot.lieModel_of_equiv
+  exact Blueprint.LieModel.of_mulEquiv
     (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)) hm
 
 theorem not_four_of_mulEquiv_psl_two {Q Y : Type} [Group Q] [Group Y] {p n k : ℕ} (hp2 : p ≠ 2)
     (e : Q ≃* Y) (hm : Blueprint.LieModel Y .PSL 2 p n)
     (h4 : Blueprint.LieModel (Q ⧸ center Q) .PSL 4 p k ∨
       Blueprint.LieModel (Q ⧸ center Q) .PSU 4 p k) : False := by
-  have hmQ := lieModel_quotient_center_psl_two (GSThmB.OddQuot.lieModel_of_equiv e.symm hm)
+  have hmQ := lieModel_quotient_center_psl_two (Blueprint.LieModel.of_mulEquiv e.symm hm)
   exact not_lieModel_psl_two_of_four hp2 hmQ h4
 
 theorem isComponent_of_sup {G : Type} [Group G] {K K' : Subgroup G} {p n : ℕ}
     (hm : Blueprint.LieModel ↥K .PSL 2 p n) (hKK' : K' ≤ centralizer (K : Set G))
     (hsub : (K ⊔ K').IsSubnormal) : IsComponent K := by
-  have := isSimpleGroup_of_lieModel_psl2 hm
+  have := Blueprint.LieModel.isSimpleGroup_psl_two hm
   refine ⟨(LocalCores.isQuasisimple_of_isSimpleGroup (nonabelian_of_lieModel_psl2 hm)).1,
     IsSubnormal.step K (K ⊔ K') le_sup_left hsub ?_⟩
   rw [normal_subgroupOf_iff le_sup_left]
@@ -77,7 +62,7 @@ theorem lieModel_KBar (hFC : AutPSL2FieldCentralizerInput) (hKC : AutPSL2Central
       ↥(KBar L (w ^ (orderOf w / 2) * t ^ i * z ^ j)) ⧸
         pPrimeCore 2 ↥(KBar L (w ^ (orderOf w / 2) * t ^ i * z ^ j)) :=
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq he.symm)
-  exact GSThmB.OddQuot.lieModel_of_equiv (e.trans eK).symm (hσ.lieModel_bar_K hFC hKC i j)
+  exact Blueprint.LieModel.of_mulEquiv (e.trans eK).symm (hσ.lieModel_bar_K hFC hKC i j)
 
 theorem Lemma47.layer_of_isPComponent_four {β : X} {tb : MBar β} (hp2 : p ≠ 2)
     (hd : IsLemma46d p f L β tb) {J : Subgroup ↥(centralizer ({β} : Set X))}
@@ -113,13 +98,13 @@ theorem Lemma47.layer_of_isPComponent_four {β : X} {tb : MBar β} (hp2 : p ≠ 
   obtain ⟨eZ⟩ := GSThmB.OddQuot.nonempty_fusionZStar_equiv_of_surjective g hg hgker
   have hO₀ : pPrimeCore 2 ↥K₀ = ⊥ := pPrimeCore_eq_bot_of_isSubnormal hO hK₀.2
   have eK : ↥J ⧸ Open.fusionZStar ↥J ≃* ↥K₀ ⧸ center ↥K₀ :=
-    eZ.trans (QuotientGroup.quotientMulEquivOfEq (fusionZStar_eq_center_of_pPrimeCore_eq_bot hO₀))
+    eZ.trans (QuotientGroup.quotientMulEquivOfEq (N36.fusionZStar_eq_center hO₀))
   obtain ⟨-, Y, _, hY, ⟨eY⟩⟩ := htype
   have hm₀ : Blueprint.LieModel (↥K₀ ⧸ center ↥K₀) .PSL 4 p k ∨
       Blueprint.LieModel (↥K₀ ⧸ center ↥K₀) .PSU 4 p k := by
     rcases hY with hY | hY
-    · exact .inl (GSThmB.OddQuot.lieModel_of_equiv (eK.symm.trans eY).symm hY)
-    · exact .inr (GSThmB.OddQuot.lieModel_of_equiv (eK.symm.trans eY).symm hY)
+    · exact .inl (Blueprint.LieModel.of_mulEquiv (eK.symm.trans eY).symm hY)
+    · exact .inr (Blueprint.LieModel.of_mulEquiv (eK.symm.trans eY).symm hY)
   have hK₀E : K₀ ≤ layer (MBar β) := le_sSup hK₀
   have hEn : (layer (MBar β)).Normal := by
     have := LocalCores.layer_characteristic (G := MBar β)
@@ -132,15 +117,15 @@ theorem Lemma47.layer_of_isPComponent_four {β : X} {tb : MBar β} (hp2 : p ≠ 
       · exfalso
         have hc : K₀ ≤ centralizer (K₀ : Set (MBar β)) :=
           (commutator_eq_bot_iff_le_centralizer.mp h1).trans (centralizer_le hK₀E)
-        exact Lemma47.ne_bot_of_isQuasisimple hK₀.1
+        exact LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hK₀.1
           (Lemma47.eq_bot_of_le_centralizer_self hK₀.1.1 hc)
     · exfalso
       have hc21 : K₂ ≤ centralizer (K₁ : Set (MBar β)) := le_centralizer_iff.mp hc12
       have hK₁c : IsComponent K₁ :=
-        Lemma47.isComponent_of_sup (GSThmB.OddQuot.lieModel_of_equiv e₁.symm hmK) hc21
+        Lemma47.isComponent_of_sup (Blueprint.LieModel.of_mulEquiv e₁.symm hmK) hc21
           (h12 ▸ hEn.isSubnormal)
       have hK₂c : IsComponent K₂ :=
-        Lemma47.isComponent_of_sup (GSThmB.OddQuot.lieModel_of_equiv e₂.symm hmK) hc12
+        Lemma47.isComponent_of_sup (Blueprint.LieModel.of_mulEquiv e₂.symm hmK) hc12
           (by rw [sup_comm] at h12; exact h12 ▸ hEn.isSubnormal)
       rcases LocalCores.distinct_components_commute hK₀ hK₁c with h1 | h1
       · subst h1
@@ -152,7 +137,7 @@ theorem Lemma47.layer_of_isPComponent_four {β : X} {tb : MBar β} (hp2 : p ≠ 
         rw [← h12]
         exact sup_le (le_centralizer_iff.mp (commutator_eq_bot_iff_le_centralizer.mp h1))
           (le_centralizer_iff.mp (commutator_eq_bot_iff_le_centralizer.mp h2))
-      exact Lemma47.ne_bot_of_isQuasisimple hK₀.1
+      exact LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hK₀.1
         (Lemma47.eq_bot_of_le_centralizer_self hK₀.1.1 (hK₀E.trans hle))
   subst hK₀eq
   exact ⟨hK₀.1, hm₀, hJK₀⟩

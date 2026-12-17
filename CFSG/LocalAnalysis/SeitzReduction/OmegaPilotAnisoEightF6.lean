@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotAnisoEight
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotAnisoF6
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 

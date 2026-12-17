@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.OmegaF2.BridgeCore
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -13,18 +15,15 @@ variable {K V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm
 
 variable {P P' : HypPair Q}
 
-private theorem neg_eq_self_char2 [CharP K 2] (v : V) : -v = v := by
-  rw [neg_eq_iff_add_eq_zero, ← two_smul K v, CharTwo.two_eq_zero, zero_smul]
-
 theorem quadEmb_E00 : quadEmb P P' !![1, 0; 0, 0] = P.e := by
   simp [quadEmb]
 
 theorem quadEmb_E01 [CharP K 2] : quadEmb P P' !![0, 1; 0, 0] = P'.e := by
-  simp [quadEmb, neg_eq_self_char2 (K := K)]
+  simp [quadEmb, neg_vec (F := K)]
 
 theorem quadEmb_t_row [CharP K 2] (t a₁ a₂ : K) :
     quadEmb P P' !![t * a₁, t * a₂; 0, 0] = t • (a₁ • P.e + a₂ • P'.e) := by
-  simp [quadEmb, smul_add, smul_smul, neg_eq_self_char2 (K := K)]
+  simp [quadEmb, smul_add, smul_smul, neg_vec (F := K)]
 
 theorem theta_zero_u2 [CharP K 2] (h : P.Orth P') (r : V) (t : K) :
     eichler Q r (quadEmb P P' 0) * quadHom h (u2 t) = eichler Q P.e (t • P'.e) := by

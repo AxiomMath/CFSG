@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.KFacts.KP7Suzuki
 public import CFSG.RankThree.PartTwo.Sec6.BThreeCensusLinear
 import CFSG.RankThree.PartTwo.Sec16.Item16KFactsProofNoSz
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,17 +20,6 @@ theorem perm_fin_mul_comm : ∀ r : ℕ, r ≤ 2 → ∀ a b : Equiv.Perm (Fin r
 section Product
 
 variable {Γ : Type*} [Group Γ]
-
-theorem eq_bot_or_eq_of_isSimpleGroup {A B : Subgroup Γ} (hAB : A ≤ B) (hB : IsSimpleGroup B)
-    (hn : ∀ b ∈ B, ∀ a ∈ A, b * a * b⁻¹ ∈ A) : A = ⊥ ∨ A = B := by
-  have hQ : (A.subgroupOf B).Normal := ⟨fun x hx g => mem_subgroupOf.mpr (by
-    simpa using hn g g.2 x (mem_subgroupOf.mp hx))⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (A.subgroupOf B) with h | h
-  · left
-    rw [subgroupOf_eq_bot] at h
-    exact eq_bot_iff.mpr fun a ha => mem_bot.mpr (Subgroup.disjoint_def.mp h ha (hAB ha))
-  · right
-    exact le_antisymm hAB (subgroupOf_eq_top.mp h)
 
 structure IsSimpleProduct {r : ℕ} (V : Subgroup Γ) (S : Fin r → Subgroup Γ) : Prop where
   le : ∀ i, S i ≤ V
@@ -192,7 +182,7 @@ theorem map_conj_eq_of_isPerfect (h : IsSimpleProduct V S) (hVn : V.Normal) (hr 
     (S i).map (MulAut.conj (φ d)).toMonoidHom = S i := by
   let _ := h.mulActionFactors hVn
   have : IsMulCommutative (Equiv.Perm (Fin r)) := ⟨⟨perm_fin_mul_comm r hr⟩⟩
-  have h1 := Sec6.BThreeCensus.map_eq_one_of_isPerfect hD
+  have h1 := LocalAnalysis.UniquenessCase.PartOne.Section8.K328.k328dpso_monoidHom_eq_one_of_isPerfect hD
     ((MulAction.toPermHom Γ (Fin r)).comp φ) d
   have h2 : h.permIdx hVn (φ d) i = i := by
     have := congrArg (fun σ : Equiv.Perm (Fin r) => σ i) h1

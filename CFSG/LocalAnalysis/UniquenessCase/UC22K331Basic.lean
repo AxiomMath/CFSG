@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22InS3
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -32,16 +33,12 @@ section Order
 
 variable {L : Type} [Group L] [Finite L]
 
-theorem nat_card_alt_eight : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  rfl
-
 omit [Finite L] in
 theorem dvd_card_of_isAlt_eight {K : Subgroup L} (hK : IsAlt (Bar2 K) 8) :
     20160 ∣ Nat.card K := by
   obtain ⟨e⟩ := hK
   have h1 : Nat.card (Bar2 K) = 20160 := by
-    rw [Nat.card_congr e.toEquiv, nat_card_alt_eight]
+    rw [Nat.card_congr e.toEquiv, card_alt8]
   exact h1 ▸ Subgroup.card_quotient_dvd_card _
 
 theorem k331At_of_card (h : ¬ 20160 ∣ Nat.card L ∨ Nat.card L = 20160) : K331At L := by

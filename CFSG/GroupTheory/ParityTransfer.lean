@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GroupTheory.ThompsonTransferCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -12,42 +16,6 @@ open MulAction Subgroup CFSG.GH74.GLS.Bg.Thompson CFSG.ThompsonTransferCount
 variable {G : Type*} [Group G] [Finite G]
 
 section Helpers
-
-omit [Finite G] in
-private theorem conj_mem_iff_of_mem_normal {T U : Subgroup G}
-    (hUN : ∀ t ∈ T, ∀ u ∈ U, t * u * t⁻¹ ∈ U) {t : G} (ht : t ∈ T) (w : G) :
-    t⁻¹ * w * t ∈ U ↔ w ∈ U := by
-  constructor
-  · intro h
-    have h2 := hUN t ht (t⁻¹ * w * t) h
-    simpa [mul_assoc] using h2
-  · intro h
-    have h2 := hUN t⁻¹ (T.inv_mem ht) w h
-    simpa using h2
-
-omit [Finite G] in
-private theorem mem_normalizer_of_commutes {Y : Subgroup G} {d : G}
-    (hd : ∀ y ∈ Y, d * y = y * d) : d ∈ Subgroup.normalizer (Y : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [show d * y * d⁻¹ = y by rw [hd y hy]; group]
-    exact hy
-  · intro hdy
-    have hdz : d⁻¹ * (d * y * d⁻¹) = (d * y * d⁻¹) * d⁻¹ := by
-      have h := hd (d * y * d⁻¹) hdy
-      have hdyz : d * y = d * (d * y * d⁻¹) := by
-        calc d * y = (d * y * d⁻¹) * d := by group
-          _ = d * (d * y * d⁻¹) := h.symm
-      calc d⁻¹ * (d * y * d⁻¹) = d⁻¹ * (d * y) * d⁻¹ := by group
-        _ = d⁻¹ * (d * (d * y * d⁻¹)) * d⁻¹ := by rw [← hdyz]
-        _ = (d * y * d⁻¹) * d⁻¹ := by group
-    have hy : y = d * y * d⁻¹ := by
-      calc y = d⁻¹ * (d * y * d⁻¹) * d := by group
-        _ = ((d * y * d⁻¹) * d⁻¹) * d := by rw [hdz]
-        _ = d * y * d⁻¹ := by group
-    rwa [hy]
 
 omit [Finite G] in
 private theorem mem_conj_mem_U_smul_iff {T U : Subgroup G}
@@ -77,7 +45,7 @@ private theorem mem_conj_mem_U_smul_iff {T U : Subgroup G}
         rw [show (d * y.out)⁻¹ * x * (d * y.out) =
           y.out⁻¹ * (d⁻¹ * x * d) * y.out by group, hdx]
   rw [hmain]
-  exact conj_mem_iff_of_mem_normal hUN hdt _
+  exact normal_iff_of_conj hUN hdt _
 
 omit [Finite G] in
 private theorem mem_fixedPoints_zpowers_iff_period_eq_one {T : Subgroup G} (x : G) (y : G ⧸ T) :
@@ -427,7 +395,7 @@ theorem eq_of_le_of_center_rigid {z x : G} {Y : Subgroup G}
   have hnc : NormalizerCondition P := Group.normalizerCondition_of_isNilpotent (G := P)
   have hltN : Y.subgroupOf P < Subgroup.normalizer (Y.subgroupOf P : Set P) :=
     hnc _ hYPproper
-  obtain ⟨n, hnN, hnYP⟩ := _root_.IsConcreteLE.exists_of_lt hltN
+  obtain ⟨n, hnN, hnYP⟩ := _root_.exists_mem_notMem_of_lt hltN
   have hnNormY : (n : G) ∈ Subgroup.normalizer (Y : Set G) := by
     have hnsub : n ∈ (Subgroup.normalizer (Y : Set G)).subgroupOf P := by
       rw [Subgroup.subgroupOf_normalizer_eq hYP]

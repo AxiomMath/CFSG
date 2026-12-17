@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.A134List0
 public import CFSG.LocalAnalysis.SectionRank.QTK.EvenPlus8
 import CFSG.Quasithin.Background.A3FactsClassical
 import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -108,8 +111,8 @@ theorem one_le_localRank_three_of_matrices {n : ℕ} {X T : Matrix (Fin n) (Fin 
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hxt]
   have hne : Subgroup.zpowers tb ≠ ⊥ := fun h =>
     htb1 (Subgroup.mem_bot.mp (h ▸ Subgroup.mem_zpowers tb))
-  exact one_le_localRank_of_mem_normalizer (by norm_num) hne (isPGroup_zpowers_of_sq htb2)
-    (mem_normalizer_zpowers hxtb) (orderOf_eq_prime hxb3 hxb1)
+  exact one_le_localRank_of_mem_normalizer (by norm_num) hne (GroupTheory.isPGroup_zpowers_of_sq_eq_one htb2)
+    (zElement_mem_normalizer_zpowers_of_commute hxtb) (orderOf_eq_prime hxb3 hxb1)
 
 variable {K}
 

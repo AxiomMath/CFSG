@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.N3SplitPlusCheck
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.N3SplitCases
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.N3SplitNC
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.N3SplitBasic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -13,10 +14,6 @@ namespace CFSG.EvenSmallLie.OmegaEight.N3Split.Plus
 open CFSG.EvenSmallLie.OmegaEight.Stage1 CFSG.EvenSmallLie.OmegaEight.Stage2
 open CFSG.EvenSmallLie.UnitarySix.YamadaPar Subgroup Matrix
 
-theorem phiK_lt : phiK < 2 ^ 144 := by
-  unfold phiK
-  decide
-
 theorem phi_parts : fixCount phiK = 64 ∧ imgCheckW phiK wit.imgX = true ∧
     invPair phiK phiK = true ∧
     phiK ≠ idK ∧ bK ≠ idK ∧ bK ≠ phiK ∧ mulK bK bK = idK ∧ mulK bK phiK = mulK phiK bK ∧
@@ -25,8 +22,6 @@ theorem phi_parts : fixCount phiK = 64 ∧ imgCheckW phiK wit.imgX = true ∧
   simp only [PlusW.phiCheck, Bool.and_eq_true, bne_iff_ne, ne_eq, beq_iff_eq] at h
   exact ⟨h.1.1.1.1.1.1.1.1, h.1.1.1.1.1.1.1.2, h.1.1.1.1.1.1.2, h.1.1.1.1.1.2, h.1.1.1.1.2,
     h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
-
-theorem rep_tbar : Rep phiK tbarG := rep_glOf phi_parts.2.2.1
 
 theorem invPair_b : invPair bK bK = true := by
   simp [invPair, phi_parts.2.2.2.2.2.2.1]
@@ -38,13 +33,13 @@ theorem rep_b : Rep bK bG := rep_glOf invPair_b
 theorem tbar_sq : tbarG * tbarG = 1 := by
   have h := phi_parts.2.2.1
   simp only [invPair, Bool.and_eq_true, beq_iff_eq] at h
-  exact (rep_tbar.mul rep_tbar).unique (by rw [h.1]; exact rep_one)
+  exact (CFSG.EvenSmallLie.OmegaEight.Stage2.rep_tbarG.mul CFSG.EvenSmallLie.OmegaEight.Stage2.rep_tbarG).unique (by rw [h.1]; exact rep_one)
 
 theorem b_sq : bG * bG = 1 :=
   (rep_b.mul rep_b).unique (by rw [phi_parts.2.2.2.2.2.2.1]; exact rep_one)
 
 theorem tbar_ne_one : tbarG ≠ 1 := fun e =>
-  phi_parts.2.2.2.1 (rep_tbar.key_unique (e ▸ rep_one) phiK_lt idK_lt)
+  phi_parts.2.2.2.1 (CFSG.EvenSmallLie.OmegaEight.Stage2.rep_tbarG.key_unique (e ▸ rep_one) Minus.phiK_lt idK_lt)
 
 theorem bK_lt : bK < 2 ^ 144 := by
   unfold bK
@@ -143,25 +138,25 @@ theorem TC_max (Y : Subgroup GL12) (hY : IsPGroup 2 Y) (hTY : grpOf tGens ≤ Y)
     _ = 256 := by norm_num
 
 theorem commute_tbar_CC {x : GL12} (hx : x ∈ grpOf cGens) : x * tbarG = tbarG * x :=
-  (commute_of_commGens (Enum.of_enumOK c_parts.1).1 rep_tbar phi_parts.2.2.2.2.2.2.2.2 x hx).symm
+  (commute_of_commGens (Enum.of_enumOK c_parts.1).1 CFSG.EvenSmallLie.OmegaEight.Stage2.rep_tbarG phi_parts.2.2.2.2.2.2.2.2 x hx).symm
 
 theorem splitFacts : SplitFacts (splitModel .plus) where
   card_fixM_tbar := by
     show Nat.card (fixM (tbarG : Mat12)) = 2 ^ 6
-    rw [← rep_tbar, card_fixM_eq, phi_parts.1]
+    rw [← CFSG.EvenSmallLie.OmegaEight.Stage2.rep_tbarG, card_fixM_eq, phi_parts.1]
     norm_num
   exists_of_fixM_tbar := by
     intro v hv
     change (tbarG : Mat12) *ᵥ v = v at hv
     show ∃ x : Vec12, (tbarG : Mat12) *ᵥ x + x = v
-    rw [← rep_tbar] at hv ⊢
+    rw [← CFSG.EvenSmallLie.OmegaEight.Stage2.rep_tbarG] at hv ⊢
     exact exists_of_imgCheckW phi_parts.2.1 hv
   offender_m2 := by
     intro E hE hsq hne
     refine offender_bound_min tc_parts.1 (fun v hv hfix => ?_) m2_roots hE hsq hne
     refine List.mem_filter.2 ⟨List.mem_range.2 hv, ?_⟩
     have h1 : toVec 12 (mulVecK phiK v) = toVec 12 v := by
-      rw [toVec_mulVecK, rep_tbar]
+      rw [toVec_mulVecK, CFSG.EvenSmallLie.OmegaEight.Stage2.rep_tbarG]
       exact hfix
     rw [toVec_injOn (mulVecK_lt _ _) hv h1, beq_self_eq_true]
   offender_TC := fun A hA hsq hne => offender_bound_min tc_parts.1
@@ -176,7 +171,7 @@ theorem splitFacts : SplitFacts (splitModel .plus) where
 @[expose] def caseData : CaseData := ⟨bG, grpOf c2Gens, grpOf p3Gens⟩
 
 theorem commute_tbar_TC {x : GL12} (hx : x ∈ grpOf tGens) : tbarG * x = x * tbarG :=
-  commute_of_commGens (Enum.of_enumOK tc_parts.1).1 rep_tbar tc_parts.2.2.2.2.1 x hx
+  commute_of_commGens (Enum.of_enumOK tc_parts.1).1 CFSG.EvenSmallLie.OmegaEight.Stage2.rep_tbarG tc_parts.2.2.2.2.1 x hx
 
 theorem commute_b_TC {x : GL12} (hx : x ∈ grpOf tGens) : bG * x = x * bG :=
   commute_of_commGens (Enum.of_enumOK tc_parts.1).1 rep_b tc_parts.2.2.2.2.2.1 x hx
@@ -190,7 +185,7 @@ theorem caseFacts : SCaseFacts (splitModel .plus) caseData where
   b_ne_one := fun e => phi_parts.2.2.2.2.1
     (rep_b.key_unique (show Rep idK bG from (show bG = 1 from e) ▸ rep_one) bK_lt idK_lt)
   b_ne_tbar := fun e => phi_parts.2.2.2.2.2.1
-    (rep_b.key_unique (show Rep phiK bG from (show bG = tbarG from e) ▸ rep_tbar) bK_lt phiK_lt)
+    (rep_b.key_unique (show Rep phiK bG from (show bG = tbarG from e) ▸ CFSG.EvenSmallLie.OmegaEight.Stage2.rep_tbarG) bK_lt Minus.phiK_lt)
   b_comm := tbar_b_comm
   tbar_mem_TC := tbar_mem_TC
   TC_le_CC := TC_le_CC
@@ -205,13 +200,13 @@ theorem caseFacts : SCaseFacts (splitModel .plus) caseData where
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
     rcases hk with rfl | rfl | rfl | rfl
     · exact Or.inl (hr.unique rep_one)
-    · exact Or.inr (Or.inl (hr.unique rep_tbar))
+    · exact Or.inr (Or.inl (hr.unique CFSG.EvenSmallLie.OmegaEight.Stage2.rep_tbarG))
     · exact Or.inr (Or.inr (Or.inl (hr.unique rep_b)))
-    · exact Or.inr (Or.inr (Or.inr (hr.unique (rep_tbar.mul rep_b))))
+    · exact Or.inr (Or.inr (Or.inr (hr.unique (CFSG.EvenSmallLie.OmegaEight.Stage2.rep_tbarG.mul rep_b))))
   C2_le := C2_le_CC
   C2_comm := by
     intro c hc
-    exact ⟨(commute_of_commGens (Enum.of_enumOK c2_parts.1).1 rep_tbar c2_parts.2.2.2.1 c
+    exact ⟨(commute_of_commGens (Enum.of_enumOK c2_parts.1).1 CFSG.EvenSmallLie.OmegaEight.Stage2.rep_tbarG c2_parts.2.2.2.1 c
       hc).symm, (commute_of_commGens (Enum.of_enumOK c2_parts.1).1 rep_b
       c2_parts.2.2.2.2.1 c hc).symm⟩
   C2_ge := fun c hc hcb => mem_of_centInCheck c_parts.1 c2_parts.1 c2_parts.2.2.2.2.2.1 hc rep_b hcb
@@ -234,7 +229,7 @@ theorem caseFacts : SCaseFacts (splitModel .plus) caseData where
     have h := c2_parts.2.2.2.2.2.2
     simp only [Array.all_eq_true, beq_iff_eq] at h
     have h1 := h i hi
-    rw [← getD_mem hi] at h1
+    rw [← KS.Prim77.getD_of_lt hi] at h1
     have h2 := hr.fpow (n := 1152) (by norm_num)
     rw [h1] at h2
     exact h2.unique rep_one |>.symm.symm

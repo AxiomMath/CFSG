@@ -2,13 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HFIL34Spec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HFIBasic
-public import Certificates.Certificate27219
 public import CFSG.Blueprint.Catalog
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAutomorphisms
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HL34Action
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HL34Class
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HOvCent
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import Certificates.Kernel.HSStd.L34CentGlue
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_6
 
 public section
 
@@ -62,7 +63,7 @@ theorem false_of_good_triple_l34
       have := Subgroup.card_dvd_of_le hle
       rwa [Subgroup.card_map_of_injective hinj, card_centralizer_of_good ex] at this
     exact isConj_r₃_of_dvd hρx hdvd
-  have hab2 : orderOf (a * b) = 2 := orderOf_mul_eq_two ha hb hab hcomm
+  have hab2 : orderOf (a * b) = 2 := GroupTheory.InvolutionHexagon.orderOf_mul_eq_two ha hb hab hcomm
   have hρa := hconj ha ea
   have hρb := hconj hb eb
   have hρab := hconj hab2 eab
@@ -77,7 +78,7 @@ theorem false_of_good_triple_l34
   obtain ⟨c, hc⟩ := isConj_iff.1 hρa
   have hcomm' : rho H ψ e a * rho H ψ e b = rho H ψ e b * rho H ψ e a := by
     rw [← map_mul, ← map_mul, hcomm]
-  refine hfi34Check_spec (x := c * rho H ψ e b * c⁻¹) Certificates.certificate27219
+  refine hfi34Check_spec (x := c * rho H ψ e b * c⁻¹) CertificateChecks.KernelHSStd.L34C.hfi34_true
     ?_ ?_ ?_ ?_ ⟨?_, ?_⟩
   · rw [← hc]
     calc c * rho H ψ e b * c⁻¹ * (c * rho H ψ e a * c⁻¹) =

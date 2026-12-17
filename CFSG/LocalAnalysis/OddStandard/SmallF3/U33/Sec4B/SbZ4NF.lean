@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4ND
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC17
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -31,7 +33,7 @@ private lemma not_mem_zpowers_of_sq_eq_one {g m : G} (hg8 : orderOf g = 8)
   obtain ⟨j, rfl⟩ := h4dvd
   have hmj : m = ((x₁ * x₂) ^ 2) ^ j := by
     rw [← hk, pow_mul g 4 j, hg4]
-  rcases z4_mem_zpowers_of_mul_self hz2
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hz2
     (Subgroup.mem_zpowers_iff.mpr ⟨(j : ℤ), by rw [zpow_natCast]⟩) with h | h
   · exact hm1 (hmj.trans h)
   · exact hmz (hmj.trans h)
@@ -55,7 +57,7 @@ theorem sigma_conj_t : ∃ h : G, h * t * h⁻¹ = lam * t := by
     rw [hcomm]; group
   have htmem : t * (x₁ * x₂) ^ 2 ∈ conjIn (ctxQ t tau x₁ x₂ rho) t := by
     rw [hz.tQ]
-    exact Set.mem_smul_set.mpr ⟨(x₁ * x₂) ^ 2, CFSG.OddStandard.SmallF3.HarrisU33.Ctx4Q.z_mem_V, rfl⟩
+    exact Set.mem_smul_set.mpr ⟨(x₁ * x₂) ^ 2, FritzII.z3_mem, rfl⟩
   obtain ⟨q, _, hq⟩ := htmem
   refine ⟨c * q, ?_⟩
   have hmain : (c * q) * t * (c * q)⁻¹ = t * lam := by
@@ -83,7 +85,7 @@ theorem exists_pow_four_y (hne : ∃ w ∈ ctxWN t tau x₁ x₂ rho, w ^ 4 ≠ 
   exact S4B.exists_pow_four_eq (P := ctxWN t tau x₁ x₂ rho) (V := fourGrp x₁ x₂)
     hw.W_comm hz.rho_pow_three (fun y hy => hz.rho_conj_ctxWN hy) hz.nPre.card_V
     (fun v hv => hz.rho_conj_V hv) (fun v hv h => hz.rho_fpf_V hv h)
-    hw.W_pow_four_mem_V hx hx4 (x₁ ^ 2) CFSG.OddStandard.SmallF3.HarrisU33.Ctx4Q.y_mem_V
+    hw.W_pow_four_mem_V hx hx4 (x₁ ^ 2) FritzII.x1sq_mem
 
 theorem exists_sigma_fixed {w₁ : G} (hw₁ : w₁ ∈ ctxWN t tau x₁ x₂ rho) (h4 : w₁ ^ 4 = x₁ ^ 2) :
     ∃ N ∈ ctxWN t tau x₁ x₂ rho, (lam * t) * N * (lam * t)⁻¹ = N ∧
@@ -171,7 +173,7 @@ theorem exists_abelian_big {N : G} (hN : N ∈ ctxWN t tau x₁ x₂ rho)
     exact Subgroup.mem_zpowers v₁
   have hmz : m ≠ (x₁ * x₂) ^ 2 := by
     intro h
-    have hzbase : (x₁ * x₂) ^ 2 ∈ baseGrp x₁ x₂ := hz.nPre.V_le_B CFSG.OddStandard.SmallF3.HarrisU33.Ctx4Q.z_mem_V
+    have hzbase : (x₁ * x₂) ^ 2 ∈ baseGrp x₁ x₂ := hz.nPre.V_le_B FritzII.z3_mem
     have hmem : m ∈ (⊥ : Subgroup G) := by
       rw [← hVinf]
       exact ⟨h ▸ hzbase, hmV'⟩
@@ -256,9 +258,9 @@ theorem exists_abelian_big {N : G} (hN : N ∈ ctxWN t tau x₁ x₂ rho)
     IsPGroup.of_card_dvd_pow (p := 2) (n := 1) (by rw [Nat.card_zpowers, hσ_order]; norm_num)
   have hB2 : IsPGroup 2 ↥(zpowers N ⊔ zpowers m) := isPGroup_sup_of_commute hP₁P₂_comm hP₁2 hP₂2
   have hBcomm : IsMulCommutative ↥(zpowers N ⊔ zpowers m) :=
-    isMulCommutative_sup_of_commute hP₁P₂_comm inferInstance inferInstance
+    isMulCommutative_sup_of_elementwise_commute hP₁P₂_comm inferInstance inferInstance
   have hAcomm : IsMulCommutative ↥((zpowers N ⊔ zpowers m) ⊔ zpowers (lam * t)) :=
-    isMulCommutative_sup_of_commute hBσ_comm hBcomm inferInstance
+    isMulCommutative_sup_of_elementwise_commute hBσ_comm hBcomm inferInstance
   have hA2 : IsPGroup 2 ↥((zpowers N ⊔ zpowers m) ⊔ zpowers (lam * t)) :=
     isPGroup_sup_of_commute hBσ_comm hB2 hσ2group
   have hAcent : ((zpowers N ⊔ zpowers m) ⊔ zpowers (lam * t)) ≤

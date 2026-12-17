@@ -3,6 +3,7 @@ module
 public import CFSG.Dihedral.OriginalSylowControl
 public import CFSG.Dihedral.OriginalInvolutions
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -98,7 +99,7 @@ theorem odd_overgroup_eq (hc : d.CanonicalNormalizers)
   have hRnorm : NormalizedBy d.R (d.S : Subgroup G) :=
     d.sylow_le_centralizer.trans d.centralizer_le_normalizer
   have htop : d.R.subgroupOf W = ⊤ := by
-    apply RankThreeEvenClassification.Helpers.subgroup_eq_top_of_contains_sylows
+    apply eq_top_of_forall_prime_sylow_le
     intro p hp
     let : Fact p.Prime := ⟨hp⟩
     by_cases hpW : p ∣ Nat.card W

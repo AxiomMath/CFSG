@@ -5,9 +5,9 @@ public import CFSG.Certificates.Kernel.L34NormSound
 import CFSG.Certificates.Kernel.L34KSnd.Tab
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.BfsPinSetSound
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.HeAutKSound
 public import CFSG.Certificates.Kernel.L34KSound
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -32,7 +32,7 @@ theorem allN_eq_iff {P Q : Nat} {f g : Nat → Nat} (hP : Cn P) (hQ : Cn Q)
     rw [e]
   · intro h i hi
     have h' : (unpack n w P)[i]! = (unpack n w Q)[i]! := congrArg (fun t : Tab => t[i]!) h
-    rw [unpack_get' hi, unpack_get' hi, hf i hi, hg i hi] at h'
+    rw [SporSch.unpack_getT hi, SporSch.unpack_getT hi, hf i hi, hg i hi] at h'
     exact Nat.beq_eq.mpr h'
 
 theorem o4Pt_iff {x : Nat} (hx : Cn x) :
@@ -42,8 +42,8 @@ theorem o4Pt_iff {x : Nat} (hx : Cn x) :
   have hsz := CFSG.KC.L34KSnd.canon_sz hx
   have h2 := canonK_pcomp hx hx
   have h3 := canonK_pcomp hx h2
-  rw [CFSG.KC.L34KSnd.comp_unpack' hx hx, CFSG.KC.L34KSnd.comp_unpack' hx h2,
-    CFSG.KC.L34KSnd.comp_unpack' hx h3, CFSG.KC.L34KSnd.idTab_unpack' hsz]
+  rw [KD.LQT.HO.comp_unp hx hx, KD.LQT.HO.comp_unp hx h2,
+    KD.LQT.HO.comp_unp hx h3, PEnum.idTab_unpack hsz]
   refine allN_eq_iff (canonK_pcomp hx h3) (CFSG.KC.L34KSnd.canon_pidn hsz) (fun i hi => ?_)
     (fun i hi => CFSG.KC.L34KSnd.pg_pidn' hsz hi)
   rw [CFSG.KC.L34KSnd.pg_pcomp' hx hi, CFSG.KC.L34KSnd.pg_pcomp' hx hi,
@@ -55,8 +55,8 @@ theorem comm2Pt_iff {x y : Nat} (hx : Cn x) (hy : Cn y) :
         comp n (unpack n w y) (comp n (unpack n w y) (unpack n w x)) := by
   have hyy := canonK_pcomp hy hy
   have hyx := canonK_pcomp hy hx
-  rw [CFSG.KC.L34KSnd.comp_unpack' hy hy, CFSG.KC.L34KSnd.comp_unpack' hx hyy,
-    CFSG.KC.L34KSnd.comp_unpack' hy hx, CFSG.KC.L34KSnd.comp_unpack' hy hyx]
+  rw [KD.LQT.HO.comp_unp hy hy, KD.LQT.HO.comp_unp hx hyy,
+    KD.LQT.HO.comp_unp hy hx, KD.LQT.HO.comp_unp hy hyx]
   refine allN_eq_iff (canonK_pcomp hx hyy) (canonK_pcomp hy hyx) (fun i hi => ?_)
     (fun i hi => ?_)
   · rw [CFSG.KC.L34KSnd.pg_pcomp' hx hi, CFSG.KC.L34KSnd.pg_pcomp' hy hi]
@@ -67,8 +67,8 @@ theorem invAPt_iff {t a : Nat} (ht : Cn t) (ha : Cn a) :
       comp n (unpack n w t) (unpack n w a) =
         comp n (unpack n w a) (comp n (unpack n w a) (unpack n w t)) := by
   have hat := canonK_pcomp ha ht
-  rw [CFSG.KC.L34KSnd.comp_unpack' ht ha, CFSG.KC.L34KSnd.comp_unpack' ha ht,
-    CFSG.KC.L34KSnd.comp_unpack' ha hat]
+  rw [KD.LQT.HO.comp_unp ht ha, KD.LQT.HO.comp_unp ha ht,
+    KD.LQT.HO.comp_unp ha hat]
   refine allN_eq_iff (canonK_pcomp ht ha) (canonK_pcomp ha hat) (fun i hi => ?_)
     (fun i hi => ?_)
   · rw [CFSG.KC.L34KSnd.pg_pcomp' ht hi]
@@ -82,16 +82,16 @@ theorem klEnt_spec {N : Nat} {P : Nat → Nat} {e a b M q v : Nat} {X Q Y T : Na
   have e1 : Nat.beq (Nat.mod v (nat_lit 2)) (nat_lit 1) = true := Nat.beq_eq.mpr hv
   rw [e1] at h
   dsimp only at h
-  rw [CFSG.KC.L34Norm.strictB_eq] at h
-  obtain ⟨h1, h2⟩ := CFSG.KC.L34KSnd.andB_iff.1 h
+  rw [CFSG.KS.PF.strictB_eqP] at h
+  obtain ⟨h1, h2⟩ := SortTree.andB_true_iff.1 h
   refine ⟨h1, fun hv3 => ?_⟩
   have e2 : Nat.beq (Nat.div (Nat.mod v (nat_lit 32)) (nat_lit 8)) (nat_lit 3) = true :=
     Nat.beq_eq.mpr hv3
   rw [e2] at h2
   dsimp only at h2
-  obtain ⟨j, hj, h3⟩ := CFSG.KC.L34Norm.anyN_iff.1 h2
-  obtain ⟨h4, h5⟩ := CFSG.KC.L34KSnd.andB_iff.1 h3
-  obtain ⟨h6, h7⟩ := CFSG.KC.L34KSnd.andB_iff.1 h5
+  obtain ⟨j, hj, h3⟩ := O8.PA.ctAnyN_iff.1 h2
+  obtain ⟨h4, h5⟩ := SortTree.andB_true_iff.1 h3
+  obtain ⟨h6, h7⟩ := SortTree.andB_true_iff.1 h5
   exact ⟨j, hj, Nat.eq_of_beq_eq_true h4, h6, h7⟩
 
 end CFSG.KC.L34KLW

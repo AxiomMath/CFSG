@@ -66,7 +66,7 @@ private lemma one_le_secCost_of_not_centralizing [Finite G] [Finite V]
       rw [mem_secKer]
       refine ⟨fun y hy => (P22x.mem_modFix.1 (hYle hy)) b hb, fun z hz => ?_, fun z hz => ?_⟩
       · exact hZ b (Subgroup.mem_sup_right hb) z hz
-      · have hb2 : b * b = 1 := (elemAb_facts hBe).2 b hb
+      · have hb2 : b * b = 1 := (GH74.GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hBe).2 b hb
         have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb2
         rw [hbinv]
         exact hZ b (Subgroup.mem_sup_right hb) z hz

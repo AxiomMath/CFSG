@@ -38,6 +38,10 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -51,9 +55,6 @@ open scoped Pointwise
 theorem mul_self_of_sq {Q : Type*} [Group Q] {x : Q} (hx : x ^ 2 = 1) : x * x = 1 := by
   rw [← sq, hx]
 
-theorem inv_eq_of_sq {Q : Type*} [Group Q] {x : Q} (hx : x ^ 2 = 1) : x⁻¹ = x :=
-  inv_eq_of_mul_eq_one_left (mul_self_of_sq hx)
-
 theorem mem_range_six {Q : Type*} [Group Q] {x y : Q} (hx : x ^ 2 = 1) (hy : y ^ 2 = 1)
     (hxy : (x * y) ^ 3 = 1) {q : Q} (hq : q ∈ Subgroup.closure {x, y}) :
     q ∈ Set.range ![1, x, y, x * y, y * x, x * y * x] := by
@@ -64,7 +65,7 @@ theorem mem_range_six {Q : Type*} [Group Q] {x y : Q} (hx : x ^ 2 = 1) (hy : y ^
       rw [← hxy]
       simp only [pow_succ, pow_zero, one_mul, mul_assoc]
     have h2 := eq_inv_of_mul_eq_one_left h
-    rw [h2, mul_inv_rev, mul_inv_rev, inv_eq_of_sq hx, inv_eq_of_sq hy, mul_assoc]
+    rw [h2, mul_inv_rev, mul_inv_rev, inv_self_of_sq hx, inv_self_of_sq hy, mul_assoc]
   have step : ∀ g ∈ ({x, y} : Set Q), ∀ r ∈ Set.range ![1, x, y, x * y, y * x, x * y * x],
       g * r ∈ Set.range ![1, x, y, x * y, y * x, x * y * x] := by
     rintro g hg r ⟨i, rfl⟩
@@ -91,8 +92,8 @@ theorem mem_range_six {Q : Type*} [Group Q] {x y : Q} (hx : x ^ 2 = 1) (hy : y ^
   | inv_mul_cancel g hg r _ ih =>
     have hg' : g⁻¹ = g := by
       rcases hg with rfl | rfl
-      · exact inv_eq_of_sq hx
-      · exact inv_eq_of_sq hy
+      · exact inv_self_of_sq hx
+      · exact inv_self_of_sq hy
     rw [hg']
     exact step g hg r ih
 
@@ -123,12 +124,6 @@ theorem index_le_six {G : Type*} [Group G] {N : Subgroup G} [N.Normal] {α β : 
   rw [Subgroup.index_eq_card]
   exact ⟨(Nat.card_le_card_of_surjective _ hsurj).trans (by rw [Nat.card_eq_fintype_card,
     Fintype.card_fin]), Nat.card_pos.ne'⟩
-
-theorem le_normalizer_of_conj {G : Type*} [Group G] {M H : Subgroup G}
-    (h : ∀ g ∈ M, ∀ x ∈ H, g * x * g⁻¹ ∈ H) : M ≤ Subgroup.normalizer (H : Set G) :=
-  fun g hg => Subgroup.mem_normalizer_iff.2 fun x => ⟨h g hg x, fun hx => by
-    have := h g⁻¹ (M.inv_mem hg) _ hx
-    simpa only [inv_inv, mul_assoc, inv_mul_cancel_left, inv_mul_cancel, mul_one] using this⟩
 
 theorem exists_mul_zpow_of_mem_sup {X : Type*} [Group X] {K : Subgroup X} [K.Normal] {c x : X}
     (hx : x ∈ K ⊔ Subgroup.zpowers c) : ∃ k ∈ K, ∃ n : ℤ, x = k * c ^ n := by
@@ -178,7 +173,7 @@ theorem exists_unique_extend_of_sThree {X Y : Type*} [Group X] [Group Y] {K A₁
       (∀ (x : A) (k : K), ∃ k' : K, g x * gK k * (g x)⁻¹ = gK k') → g.range ≤
         Subgroup.normalizer (ΓK : Set (X × Y)) := by
     intro A g _ h
-    refine le_normalizer_of_conj ?_
+    refine le_normalizer_of_forall_conj ?_
     rintro _ ⟨x, rfl⟩ _ ⟨k, rfl⟩
     obtain ⟨k', hk'⟩ := h x k
     exact hk' ▸ ⟨k', rfl⟩
@@ -294,13 +289,6 @@ theorem exists_unique_extend_of_sThree {X Y : Type*} [Group X] [Group Y] {K A₁
     exact h1
   · have h1 := congrArg (fun φ : A₂ →* Y => φ ⟨x, hx⟩) (hf'.2.trans hf₂.symm)
     exact h1
-
-theorem perm_three_cases (σ : Equiv.Perm (Fin 3)) :
-    σ = 1 ∨ σ = Equiv.swap 1 2 ∨ σ = Equiv.swap 0 1 ∨ σ = Equiv.swap 1 2 * Equiv.swap 0 1 ∨
-      σ = Equiv.swap 0 1 * Equiv.swap 1 2 ∨
-        σ = Equiv.swap 1 2 * Equiv.swap 0 1 * Equiv.swap 1 2 := by
-  revert σ
-  decide
 
 theorem exists_unique_extend_of_permThree {X Y : Type*} [Group X] [Group Y]
     (χ : X →* Equiv.Perm (Fin 3)) {A₁ A₂ : Subgroup X}

@@ -137,12 +137,12 @@ theorem image_smul_posRoots (D : LongestData t) :
     show D.w • α ∈ _
     rw [D.smul]
     refine ⟨CFSG.LieType.Chevalley.IsRoot.neg (hα.permLattice t.cartan_perm), ?_⟩
-    rw [height_neg, height_permLattice]
+    rw [height_neg, ToralSign.height_permLattice]
     omega
   · rintro ⟨hγ, hn⟩
     have hr : IsRoot t.tag (permLattice t.perm (-γ)) := (CFSG.LieType.Chevalley.IsRoot.neg hγ).permLattice t.cartan_perm
     refine ⟨permLattice t.perm (-γ), ⟨hr, ?_⟩, ?_⟩
-    · rw [height_permLattice, height_neg]
+    · rw [ToralSign.height_permLattice, height_neg]
       omega
     · simp only [D.smul, permLattice_neg, permLattice_permLattice D, neg_neg]
 
@@ -164,12 +164,6 @@ end LongestData
   ([0, 1, 2, 0, 3, 1, 2, 0, 3, 2, 4, 3, 1, 2, 0, 3, 2, 4, 3, 1, 5, 4, 3, 1, 2, 0, 3, 2, 4, 3, 1,
     5, 4, 3, 2, 0] : List (Fin 6))
 
-theorem wordProd_smul_foldr {τ : Tag} (l : List (Fin τ.rank)) (v : Fin τ.rank → ℤ) :
-    (coxeterSystem τ).wordProd l • v = l.foldr (reflect τ) v := by
-  induction l with
-  | nil => rw [CoxeterSystem.wordProd_nil, one_smul, List.foldr_nil]
-  | cons i l ih => rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul, List.foldr_cons]
-
 theorem e6W0_single : ∀ i : Fin TwistTag.E6.tag.rank,
     e6W0Word.foldr (reflect TwistTag.E6.tag) (Pi.single i 1) =
       -Pi.single (TwistTag.E6.perm i) 1 := by
@@ -189,7 +183,7 @@ theorem e6W0_smul (α : Fin TwistTag.E6.tag.rank → ℤ) :
         c • Pi.single (TwistTag.E6.perm i) 1 := by
       ext j
       simp [permLattice, Pi.single_apply, Equiv.symm_apply_eq]
-    rw [e, smul_comm, wordProd_smul_foldr, e6W0_single, e', smul_neg]
+    rw [e, smul_comm, CurtisExc.wordProd_smul', e6W0_single, e', smul_neg]
   conv_lhs => rw [← Finset.univ_sum_single α]
   rw [Finset.smul_sum]
   simp only [hf, Finset.sum_neg_distrib]
@@ -198,14 +192,12 @@ theorem e6W0_smul (α : Fin TwistTag.E6.tag.rank → ℤ) :
   ext j
   simp [permLattice, Finset.sum_apply]
 
-theorem e6_perm_symm : TwistTag.E6.perm.symm = TwistTag.E6.perm := by decide +kernel
-
 @[expose] def e6LongestData : LongestData TwistTag.E6 where
   w := (coxeterSystem TwistTag.E6.tag).wordProd e6W0Word
   mem := by
     refine (mem_relWeylTwist_iff_smul TwistTag.E6).2 fun v => ?_
     rw [e6W0_smul, e6W0_smul, permLattice_neg]
-  perm_symm := e6_perm_symm
+  perm_symm := LieType.Chevalley.E6_perm_symm_eq
   smul := e6W0_smul
 
 end CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisTw

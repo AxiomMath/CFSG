@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Conj
 public import CFSG.RankThree.GF2n.DihedralCompl
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -44,14 +46,14 @@ theorem commSub_zpowers_le_fixedSub_zpowers (hx : x * x = 1) :
   rw [map_sub, h1]
   have hneg : (ρ x) v - v = -(v - (ρ x) v) := by abel
   rw [hneg, sub_neg_eq_add]
-  exact CFSG.RankThree.GF2n.add_self_eq_zero_of_charTwo (ZMod 2) _
+  exact add_self_eq_zero_of_charTwo (ZMod 2) _
 
 theorem natCard_fixedSub_zpowers_mul (hx : x * x = 1) :
     Nat.card (fixedSub ρ (Subgroup.zpowers x)) *
         Nat.card (commSub ρ (Subgroup.zpowers x)) = Nat.card N := by
   rw [fixedSub_zpowers, commSub_zpowers_eq_range ρ hx]
-  rw [natCard_eq_two_pow_finrank, natCard_eq_two_pow_finrank,
-    natCard_eq_two_pow_finrank, ← pow_add]
+  rw [Quasithin.H.SL3Rep.natCard_eq_two_pow, Quasithin.H.SL3Rep.natCard_eq_two_pow,
+    Quasithin.H.SL3Rep.natCard_eq_two_pow, ← pow_add]
   congr 1
   have h := LinearMap.finrank_range_add_finrank_ker (ρ x - 1)
   omega
@@ -82,8 +84,8 @@ theorem natCard_eq_natCard_fixedSub_zpowers_sq_iff (hx : x * x = 1) :
       rw [hprod, h, pow_two]
     have hfr : Module.finrank (ZMod 2) (commSub ρ (Subgroup.zpowers x)) =
         Module.finrank (ZMod 2) (fixedSub ρ (Subgroup.zpowers x)) := by
-      have h1 := natCard_eq_two_pow_finrank (commSub ρ (Subgroup.zpowers x))
-      have h2 := natCard_eq_two_pow_finrank (fixedSub ρ (Subgroup.zpowers x))
+      have h1 := Quasithin.H.SL3Rep.natCard_eq_two_pow (commSub ρ (Subgroup.zpowers x))
+      have h2 := Quasithin.H.SL3Rep.natCard_eq_two_pow (fixedSub ρ (Subgroup.zpowers x))
       exact Nat.pow_right_injective (by norm_num : 1 < 2) (h1.symm.trans (hcancel.trans h2))
     exact Submodule.eq_of_le_of_finrank_eq
       (commSub_zpowers_le_fixedSub_zpowers ρ hx) hfr

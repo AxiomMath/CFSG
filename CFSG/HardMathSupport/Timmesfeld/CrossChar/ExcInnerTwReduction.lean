@@ -33,7 +33,7 @@ theorem exists_rootChar_eq_one_of_finite
   push Not at hne
   set T₀ := B.comap (rootDiagUnitHom τ L) with hT₀
   have : Finite T₀ := Finite.of_injective (fun a : T₀ => (⟨rootDiagUnit τ a, a.2⟩ : B))
-    fun a b h => Subtype.ext (rootDiagUnit_injective (congrArg Subtype.val h))
+    fun a b h => Subtype.ext (C14W1.rootDiagUnit_injective' (congrArg Subtype.val h))
   let χ : (Fin τ.rank → Lˣ) →* Lˣ :=
     { toFun := fun a => rootChar a α
       map_one' := by simp [rootChar]
@@ -47,12 +47,12 @@ theorem exists_rootChar_eq_one_of_finite
   have hker : ∀ a ∈ T₀, χ a = 1 → a = 1 := by
     intro a ha hχa
     by_contra ha1
-    exact hne a ha (fun h => ha1 (rootDiagUnit_injective (h.trans rootDiagUnit_one.symm))) hχa
+    exact hne a ha (fun h => ha1 (C14W1.rootDiagUnit_injective' (h.trans rootDiagUnit_one.symm))) hχa
   have hpowa : ∀ a ∈ T₀, a ^ p = 1 := by
     intro a ha
     have h2 : rootDiagUnit τ (a ^ p) = rootDiagUnit τ a ^ p := map_pow (rootDiagUnitHom τ L) a p
     have h3 : rootDiagUnit τ a ^ p = 1 := hpow _ ha
-    exact rootDiagUnit_injective (by rw [h2, h3, rootDiagUnit_one])
+    exact C14W1.rootDiagUnit_injective' (by rw [h2, h3, rootDiagUnit_one])
   let f : T₀ → rootsOfUnity p L := fun a => ⟨χ a, by
     rw [mem_rootsOfUnity, ← map_pow, hpowa a a.2, map_one]⟩
   have hf : Function.Injective f := by

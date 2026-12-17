@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.B2Package
 public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.LMonomial
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 @[expose] public section
 
@@ -185,24 +186,6 @@ private theorem centralizer_c_bound {G : Type} [Group G] [Finite G] {n : ℕ} {b
     rw [Nat.card_zpowers]
     exact orderOf_le_of_pow_eq_one (by norm_num) hw3
   exact (Subgroup.card_le_of_le hle).trans hcard_w
-
-private theorem centralizer_cinv_eq {G : Type} [Group G] {c : G} :
-    Subgroup.centralizer ({c⁻¹} : Set G) = Subgroup.centralizer ({c} : Set G) := by
-  ext y
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have hcy : c * y = y * c := by
-      calc c * y = c * (y * c⁻¹) * c := by group
-        _ = c * (c⁻¹ * y) * c := by rw [h]
-        _ = y * c := by group
-    exact hcy.symm
-  · intro h
-    have hcy : c⁻¹ * y = y * c⁻¹ := by
-      calc c⁻¹ * y = c⁻¹ * (y * c) * c⁻¹ := by group
-        _ = c⁻¹ * (c * y) * c⁻¹ := by rw [h]
-        _ = y * c⁻¹ := by group
-    exact hcy.symm
 
 private theorem centralizer_cpow_bound {G : Type} [Group G] [Finite G] {n : ℕ} {b : G}
     {L : Subgroup G} {z : Fin 3 → ↥L} (h : Counterexample G n b L z) {τ c : G}

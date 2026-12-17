@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.KGFactC31Act
 public import Certificates.Certificate7197
 public import CFSG.Sporadic.Schreier.M11
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -11,16 +12,6 @@ namespace CFSG.Quasithin.KGC31
 open CFSG.Open CFSG.Blueprint CFSG.Certificates CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
   CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Native CFSG.Sporadic.Mathieu
   CFSG.Quasithin.KGC31.Native
-
-theorem prime_dvd_m11 {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (h : p ∣ 7920) : p = 5 ∨ p = 11 := by
-  have h' : p ∣ 2 ^ 4 * 3 ^ 2 * 5 * 11 := by norm_num; exact h
-  rcases (Nat.Prime.dvd_mul hp).mp h' with h1 | h1
-  · rcases (Nat.Prime.dvd_mul hp).mp h1 with h2 | h2
-    · rcases (Nat.Prime.dvd_mul hp).mp h2 with h3 | h3
-      · have := Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h3); omega
-      · have := Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h3); omega
-    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h2)
-  · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h1)
 
 theorem noOddAct_m11 :
     NoOddAct ↥NativeSporadic.M11 := by
@@ -69,7 +60,7 @@ theorem noOddAct_m11 :
     rwa [hox] at this
   intro p hp hp5 y hy W hW hyW t ht
   by_cases hpd : p ∣ 7920
-  · rcases prime_dvd_m11 hp hp5 hpd with rfl | rfl
+  · rcases primes_M11 hp hp5 hpd with rfl | rfl
     · have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
       exact key 5 M11.w5 h5 (by norm_num) hc5 y hy W hW hyW t ht
     · have : Fact (Nat.Prime 11) := ⟨by norm_num⟩

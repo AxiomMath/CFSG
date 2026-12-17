@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.A5Orth
 public import CFSG.Permutation.FinPack
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -207,21 +209,10 @@ theorem reach_all_N : ∀ p < 16, ∀ q < 16, ∀ r < 16, GuardReach p q r := by
     (by omega) (by omega) (by norm_num) hp hq hr]
   exact reach_all_P p hp q hq r hr hg x hx y hy ε hε x' hx' y' hy' n hn hn0
 
-theorem testBit_one_shiftLeft (j k : ℕ) : ((1 : ℕ) <<< j).testBit k = true ↔ k = j := by
-  rw [Nat.testBit_shiftLeft]
-  simp only [Bool.and_eq_true, decide_eq_true_eq]
-  constructor
-  · rintro ⟨h1, h2⟩
-    have := Nat.testBit_one_eq_true_iff_self_eq_zero.mp h2
-    omega
-  · rintro rfl
-    simp only [ge_iff_le, le_refl, Nat.sub_self, true_and]
-    exact Nat.testBit_one_eq_true_iff_self_eq_zero.mpr rfl
-
 theorem testBit_two (k : ℕ) : (2 : ℕ).testBit k = true ↔ k = 1 := by
   have h : (2 : ℕ) = 1 <<< 1 := by decide
   rw [h]
-  exact testBit_one_shiftLeft 1 k
+  exact testBit_one_shift 1 k
 
 theorem tabN_getD (c0 c1 c2 c3 n : ℕ) (hn : n < 16) :
     (tabN c0 c1 c2 c3).getD n 0 = appN c0 c1 c2 c3 n := by
@@ -254,7 +245,7 @@ theorem imgM_inv (O : Set V4) (t : List ℕ) (S : ℕ)
         · simp only [hS, ↓reduceIte, Nat.testBit_or, Bool.or_eq_true] at hk
           rcases hk with hk | hk
           · exact hacc k hk
-          · have hkj := (testBit_one_shiftLeft _ _).1 hk
+          · have hkj := (testBit_one_shift _ _).1 hk
             subst hkj
             exact hl n List.mem_cons_self hS
         · simp only [hS] at hk

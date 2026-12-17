@@ -4,6 +4,8 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A513b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A53c
 public import CFSG.Quasithin.Background.F6Cat
 public import CFSG.Quasithin.Vol2.Ch6Vocab
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -88,9 +90,9 @@ theorem relIndex_pCoreOf_hY_le_F4
           Nat.card_prod] at h1
         rw [h1]
         simp [Nat.card_eq_fintype_card]
-    · exact (CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hK'.1
+    · exact (RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hK'.1
         inferInstance).elim
-    · exact (CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hqs
+    · exact (RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hqs
         inferInstance).elim
   ·
     have h6 : Nat.card (↥H ⧸ K) = 2 ^ 1 * 3 := by
@@ -155,15 +157,15 @@ theorem card_le_mul_F4 (hQ : pCoreOf 2 (hY T L V₂ Y) ≠ ⊥) {A : Subgroup G}
   have hWe := (C.vH_le_center_F4 hQ).2
   have hWZ := (C.vH_le_center_F4 hQ).1
   have hWT : W ≤ T := fun w hw =>
-    (pCoreOf_two_le_of_isSylowTwoOf (C.isSylowTwoOf_T_F4 (K := hY T L V₂ Y) le_sup_right))
+    (F53Push.pCoreOf_le_of_sylow (C.isSylowTwoOf_T_F4 (K := hY T L V₂ Y) le_sup_right))
       (hWZ hw).1
   have hcomm : ∀ a ∈ A₀, ∀ w ∈ W, a * w = w * a := fun a ha w hw =>
     (Subgroup.mem_centralizer_iff.mp ha.2 w hw).symm
-  have hA₀e : IsElemAbelian 2 A₀ := B2F.isElemAbelian_mono inf_le_left hA
+  have hA₀e : IsElemAbelian 2 A₀ := Fan86.Sigma3.elem_mono inf_le_left hA
   have hBe : IsElemAbelian 2 (A₀ ⊔ W) := B2F.isElemAbelian_sup_of_commute hA₀e hWe hcomm
   have hBT : A₀ ⊔ W ≤ T := sup_le (inf_le_left.trans hAT) hWT
   have hcard := hmax _ hBT hBe
-  have e1 := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have e1 := card_sup_mul_card_inf_of_comm hcomm
   have e2 := Subgroup.relIndex_mul_card (H := A₀) (K := A)
   rw [inf_eq_left.mpr (inf_le_left : A₀ ≤ A)] at e2
   have hle : A₀ ⊓ W ≤ W ⊓ Subgroup.centralizer (A : Set G) := by

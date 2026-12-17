@@ -104,6 +104,6 @@ theorem ggLieSU3Fixed_eq_specialBlock {K : Type} [Field K] [Finite K] [CharP K 2
     have hDsolv : Group.IsSolvable ↥D :=
       Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hDF)
         (Subgroup.inclusion_injective hDF)
-    exact SmallOrthUn.not_isSolvable_of_isQuasisimple hDnat hDsolv
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hDnat hDsolv
 
 end CFSG.StandardType

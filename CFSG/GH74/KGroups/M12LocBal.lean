@@ -9,12 +9,6 @@ namespace CFSG.GH74.KGroups.M12
 open Subgroup CFSG.Blueprint CFSG.ComponentClassification CFSG.ComponentClassification.M12Cover
 open CFSG.ComponentClassification.OuterAutomorphisms
 
-theorem oddCore_eq_pPrimeCore_two (H : Type*) [Group H] : CFSG.oddCore H = CFSG.pPrimeCore 2 H := by
-  unfold CFSG.oddCore CFSG.pPrimeCore
-  congr 1
-  ext N
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
-
 theorem locBal2_M12
     (X : Type) [Group X] [Finite X] (N : Subgroup X) (hN : N.Normal)
     (hS : NativeSporadic.IsSporadic ↥N .M12) (hC : centralizer (N : Set X) = ⊥) (e : X)
@@ -61,7 +55,7 @@ theorem locBal2_M12
   let f := centralizerEquiv eJ e
   have hmap := CFSG.pPrimeCore_map_iso 2 f
   have h2 : CFSG.pPrimeCore 2 ↥(centralizer ({eJ e} : Set J)) = ⊥ := by
-    rw [← oddCore_eq_pPrimeCore_two]
+    rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact hodd
   rw [h2] at hmap
   exact (Subgroup.map_eq_bot_iff_of_injective _ f.injective).1 hmap

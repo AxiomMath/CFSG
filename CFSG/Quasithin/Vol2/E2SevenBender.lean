@@ -6,6 +6,7 @@ import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderLinearBorel
 import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderSuzukiBorel
 public import CFSG.Adapters.LinearFieldTransport
 public import CFSG.LieType.BorelTits.Suzuki
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -98,22 +99,6 @@ theorem le_of_le_normalizer_of_isSylowTwoOf {K S Q : Subgroup G} (hS : IsSylowTw
   exact le_sup_left.trans
     ((A4.isSylowTwoOf_iff_maximal.mp hS).2.2 _ (sup_le hQK hS.1) h2 le_sup_right)
 
-omit [Finite G] in
-private theorem mem_normalizer_inf_of_mem' {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro z
-  exact and_congr (hA z) (hB z)
-
-omit [Finite G] in
-private theorem conjSub_le_of_mem {K X : Subgroup G} {g : G} (hg : g ∈ K) (hX : X ≤ K) :
-    conjSub g X ≤ K := by
-  intro x hx
-  rw [mem_conjSub] at hx
-  have := K.mul_mem (K.mul_mem hg (hX hx)) (K.inv_mem hg)
-  simpa [mul_assoc] using this
-
 theorem exists_member_of_bender {K S V : Subgroup G} {n : ℕ} (hBen : IsBenderOf n ↥K)
     (hS : IsSylowTwoOf S K) (hVS : V ≤ S) (hV4 : 4 ≤ Nat.card V) {g₀ : G} (hg₀K : g₀ ∈ K)
     (hg₀N : g₀ ∉ Subgroup.normalizer (S : Set G))
@@ -143,7 +128,7 @@ theorem exists_member_of_bender {K S V : Subgroup G} {n : ℕ} (hBen : IsBenderO
     intro g hgK hgN hle
     have hVg2 : IsPGroup 2 ↥(conjSub g V) := hV2.of_equiv
       (Subgroup.equivMapOfInjective V (MulAut.conj g).toMonoidHom (MulAut.conj g).injective)
-    have h1 := le_of_le_normalizer_of_isSylowTwoOf hS hVg2 (conjSub_le_of_mem hgK hVK) hle
+    have h1 := le_of_le_normalizer_of_isSylowTwoOf hS hVg2 (C1GN.conjSub_le_of_mem hgK hVK) hle
     have hSg : IsSylowTwoOf (conjSub g S) K := by
       have := isSylowTwoOf_conjSub hS g
       rwa [conjSub_eq_self (Subgroup.le_normalizer hgK)] at this
@@ -170,7 +155,7 @@ theorem exists_member_of_bender {K S V : Subgroup G} {n : ℕ} (hBen : IsBenderO
   obtain ⟨g₁, ⟨hg₁K, hg₁N⟩, hmin⟩ := Set.exists_min_image s
     (fun g => Nat.card ↥(V ⊔ conjSub g V)) (Set.toFinite s) ⟨g₀, hg₀K, hg₀N⟩
   set I₁ := V ⊔ conjSub g₁ V with hI₁
-  have hI₁K : I₁ ≤ K := sup_le hVK (conjSub_le_of_mem hg₁K hVK)
+  have hI₁K : I₁ ≤ K := sup_le hVK (C1GN.conjSub_le_of_mem hg₁K hVK)
   obtain ⟨h, hhI, hhN⟩ : ∃ h ∈ I₁, h ∉ Subgroup.normalizer (S : Set G) := by
     by_contra hall
     push Not at hall
@@ -196,7 +181,7 @@ theorem exists_member_of_bender {K S V : Subgroup G} {n : ℕ} (hBen : IsBenderO
   ·
     apply le_antisymm
     · rintro x ⟨⟨-, hxN⟩, hxI⟩
-      exact ⟨hxI, mem_normalizer_inf_of_mem' hxN (Subgroup.le_normalizer hxI)⟩
+      exact ⟨hxI, LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hxN (Subgroup.le_normalizer hxI)⟩
     · rintro x ⟨hxI, hxN⟩
       have hxK := hIK hxI
       refine ⟨⟨hxK, ?_⟩, hxI⟩

@@ -29,7 +29,7 @@ variable {G : Type} [Group G] [Finite G]
   inv_mem' := by
     rintro a ⟨haX, ha⟩
     refine ⟨X.inv_mem haX, fun j hj => ?_⟩
-    rw [commutatorElement_inv_right]
+    rw [comm_inv_right_eq]
     have := (Subgroup.mem_normalizer_iff.1
       (le_normalizer_glaPPrimeCoreOf p X (X.inv_mem haX)) ⁅j, a⁆⁻¹).1
       (Subgroup.inv_mem _ (ha j hj))
@@ -44,17 +44,6 @@ private theorem glaPPrimeCoreOf_le_cent0 {p : ℕ} {X J : Subgroup G} (hJX : J �
   exact Subgroup.mul_mem _
     ((Subgroup.mem_normalizer_iff.1 (le_normalizer_glaPPrimeCoreOf p X (hJX hj)) o).1 ho)
     (Subgroup.inv_mem _ ho)
-
-omit [Finite G] in
-private theorem le_glaPPrimeCoreOf_of_coprime {p : ℕ} {N K : Subgroup G} (hNK : N ≤ K)
-    (hK : K ≤ Subgroup.normalizer (N : Set G)) (hN : Nat.Coprime p (Nat.card N)) :
-    N ≤ GLAPPrimeCoreOf p K := by
-  have hnorm : (N.subgroupOf K).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNK).2 hK
-  have hcop : Nat.Coprime p (Nat.card (N.subgroupOf K)) := by
-    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNK).toEquiv]
-  have h : N.subgroupOf K ≤ GLAPPrimeCore p ↥K := le_sSup ⟨hnorm, hcop⟩
-  calc N = (N.subgroupOf K).map K.subtype := (Subgroup.map_subgroupOf_eq_of_le hNK).symm
-    _ ≤ GLAPPrimeCoreOf p K := Subgroup.map_mono h
 
 theorem le_sup_of_isMaxInvariant {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {X J B D S : Subgroup G} (hJ : GLAPComponent p X J) (hB : IsPGroup p B) (hBX : B ≤ X)
@@ -192,7 +181,7 @@ theorem glaPLayer_cover {p : ℕ} (hp : p.Prime) {X J Y : Subgroup G}
   have hKX : K ≤ X := sup_le hJX hOX
   have hJK : J ≤ K := le_sup_left
   have hOK : O ≤ GLAPPrimeCoreOf p K :=
-    le_glaPPrimeCoreOf_of_coprime le_sup_right (hKX.trans hXO) hOcop
+    l49b_le_glaPPrimeCoreOf le_sup_right (hKX.trans hXO) hOcop
   have hOKK : GLAPPrimeCoreOf p K ≤ K := Subgroup.map_subtype_le _
   have hYK : Y ≤ K := hYJ
   have hsupJ : J ⊔ GLAPPrimeCoreOf p K = K :=
@@ -203,7 +192,7 @@ theorem glaPLayer_cover {p : ℕ} (hp : p.Prime) {X J Y : Subgroup G}
   obtain ⟨-, ⟨e₁⟩⟩ := cover_facts hp hJK hsupJ
   obtain ⟨hOY, ⟨e₂⟩⟩ := cover_facts hp hYK hsupY
   have hYq : CFSG.Open.IsQuasisimple (PQuot p Y) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv (e₁.trans e₂.symm)
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (e₁.trans e₂.symm)
       (isQuasisimple_pQuot_of_glaPComponent hp hJ)
   obtain ⟨hLc, -, hbar⟩ := glaPLayer_of_isQuasisimple hYq
   have hLY : GLAPLayer p Y ≤ Y := hLc.1
@@ -225,7 +214,7 @@ theorem glaPLayer_cover {p : ℕ} (hp : p.Prime) {X J Y : Subgroup G}
     fun j hj => Subgroup.inf_normalizer_le_normalizer_inf
       ⟨Subgroup.le_normalizer hj, le_normalizer_glaPPrimeCoreOf p K (hJK hj)⟩
   have hJOK : J ⊓ GLAPPrimeCoreOf p K ≤ GLAPPrimeCoreOf p J :=
-    le_glaPPrimeCoreOf_of_coprime inf_le_left hJN
+    l49b_le_glaPPrimeCoreOf inf_le_left hJN
       (Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_right)
         (CFSG.HardMathSupport.Solomon.Coordinator.i183_coprime_card_glaPPrimeCoreOf hp K))
   intro j hj

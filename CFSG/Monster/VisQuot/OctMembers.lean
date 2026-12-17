@@ -2,6 +2,8 @@ module
 
 public import CFSG.Monster.VisQuot.SignLiftInv
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -227,11 +229,11 @@ theorem octE_le_maskKer {ws anns : List (ℕ × ℕ)}
 
 theorem thetaBit_zero (a : ℕ) : thetaBit 0 a = false := by
   show pairN a (thetaN 0) = false
-  rw [show thetaN 0 = 0 from rfl, pairN_zero_right]
+  rw [show thetaN 0 = 0 from rfl, KC.Rep4371X.pairN_zero]
 
 theorem thetaBit_zero_right (a : ℕ) : thetaBit a 0 = false := by
   show pairN 0 (thetaN a) = false
-  rw [pairN_zero_left]
+  rw [KC.WordRelK.pairN_zero_left]
 
 theorem acodeN_zero (a : ℕ) : acodeN a 0 = 0 := by
   show dualN (wordN a &&& wordN 0) = 0
@@ -248,7 +250,7 @@ theorem conjDN_zero (a : ℕ) : conjDN a 0 = (false, 0, 0) := by
   show (!pairN 63 0 && pairN a 0,
     (if pairN 63 0 then a else 0) ^^^ (if (pairN 63 0 && pN a) ^^ pairN a 0 then 63 else 0),
     (if pairN 63 0 then thetaN a else 0) ^^^ 0) = (false, 0, 0)
-  rw [pairN_zero_right, pairN_zero_right]
+  rw [KC.Rep4371X.pairN_zero, KC.Rep4371X.pairN_zero]
   simp
 
 theorem conjYN_z (a : ℕ) : conjYN a (true, 0, 0) = (true, 0, 0) := by
@@ -271,17 +273,8 @@ theorem pauliQ_liftW_comm {w w' : ℕ × ℕ} (h : pairN w'.1 w.2 = pairN w.1 w'
   simp only [liftW, Pauli.mul]
   rw [h, Nat.xor_comm w'.1 w.1, Nat.xor_comm w'.2 w.2]
 
-theorem zQ_mul_self : zQ * zQ = 1 := by
-  show spinEquiv SpinCoord.z * spinEquiv SpinCoord.z = 1
-  rw [← map_mul, show SpinCoord.z * SpinCoord.z = 1 from by
-    rw [← pow_two]; exact SpinCoord.z_sq, map_one]
-
-theorem zQ_mem_center : zQ ∈ Subgroup.center Q := by
-  rw [center_Q]
-  exact Subgroup.mem_zpowers zQ
-
 theorem zQ_comm (r : Q) : zQ * r = r * zQ :=
-  (Subgroup.mem_center_iff.1 zQ_mem_center r).symm
+  (Subgroup.mem_center_iff.1 B.Short.zQ_mem_center r).symm
 
 theorem hS_rhoGvis_zQ_comm (a : ℕ) : hS a * rhoGvis zQ = rhoGvis zQ * hS a := by
   have h := hS_mul_rhoGvis (a := a) (y := (true, 0, 0)) (conjYN_z a)
@@ -315,10 +308,8 @@ theorem octE_isElemAbelian {ws : List (ℕ × ℕ)}
     · exact (zQ_comm _).symm
     · exact pauliQ_liftW_comm (hcomm w hw w' hw')
   · rintro r (rfl | ⟨w, hw, rfl⟩)
-    · rw [pow_two]; exact zQ_mul_self
+    · rw [pow_two]; exact B.Short.zQ_mul_zQ
     · rw [pow_two]; exact pauliQ_liftW_mul_self (hsq w hw)
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
 
 @[expose] def octVec (w : ℕ × ℕ) : C × Cocode := (toC w.1, toD w.2)
 
@@ -488,13 +479,9 @@ theorem sc_zero_mul (s : ZMod 2) (v : C × Cocode) :
   · simp
   · simp
 
-theorem add_self_zmod2 (x : ZMod 2) : x + x = 0 := by
-  revert x
-  decide
-
 theorem sc_add_mul (s : ZMod 2) (v w : C × Cocode) :
     sc s (v + w) = sc (s + pair w.1 v.2) v * sc 0 w := by
-  rw [sc_mul, add_zero, add_assoc, add_self_zmod2, add_zero]
+  rw [sc_mul, add_zero, add_assoc, two_add_self, add_zero]
 
 theorem spinEquiv_sc_zero {ws : List (ℕ × ℕ)} (s : ZMod 2) :
     spinEquiv (sc s (0 : C × Cocode)) ∈ octE ws := by
@@ -633,7 +620,7 @@ theorem mk_toC_eq_mk_toC_iff {x y : ℕ} :
 theorem gpow_add {g : Gvis} (hg : g * g = 1) (x y : ZMod 2) :
     gpow (x + y) g = gpow x g * gpow y g := by
   rcases zmod2_cases x with rfl | rfl <;> rcases zmod2_cases y with rfl | rfl <;>
-    simp [gpow, hg, add_self_zmod2]
+    simp [gpow, hg, two_add_self]
 
 theorem gpow_mul_comm {g h : Gvis} (_hg : g * g = 1) (_hh : h * h = 1) (hgh : g * h = h * g)
     (x y : ZMod 2) : gpow x h * gpow y g = gpow y g * gpow x h := by
@@ -663,15 +650,10 @@ theorem octU_add {a b : ℕ} (ha : hS a * hS a = 1) (hb : hS b * hS b = 1)
         rw [gpow_mul_comm hb ha hab.symm j1 i2]
     _ = (gpow i1 (hS a) * gpow i2 (hS b)) * (gpow j1 (hS a) * gpow j2 (hS b)) := by group
 
-theorem zmod2_add_self' (i : ZMod 2 × ZMod 2) : i + i = 0 := by
-  obtain ⟨x, y⟩ := i
-  rcases zmod2_cases x with rfl | rfl <;> rcases zmod2_cases y with rfl | rfl <;>
-    simp [add_self_zmod2]
-
 theorem octU_mul_self {a b : ℕ} (ha : hS a * hS a = 1) (hb : hS b * hS b = 1)
     (hab : hS a * hS b = hS b * hS a) (i : ZMod 2 × ZMod 2) :
     octU a b i * octU a b i = 1 := by
-  rw [← octU_add ha hb hab, zmod2_add_self', octU_zero]
+  rw [← octU_add ha hb hab, qv_add_self, octU_zero]
 
 theorem octU_mul_rhoGvis {a b : ℕ} {ws : List (ℕ × ℕ)}
     (hA : ∀ w ∈ ws, conjYN a (liftW w) = liftW w)

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.SixNineConcrete
 public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.GroupTheory.PCore.InfPCoreOf
 public import CFSG.LocalAnalysis.WeakClosure81.SevenThreeTI
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -19,7 +20,7 @@ theorem le_of_mul_mem_of_mQuot_eq_two {R A U A' U' : Subgroup G}
     (hAel : IsElemAbelian 2 A) (hUA : U ≤ A) (hk : E3.mQuot A U = 2)
     (hA' : ¬ A' ≤ U')
     (hmul : ∀ a ∈ A, a ∉ U → ∀ a' ∈ A', a' ∉ U' → a * a' ∈ R) : A ≤ R := by
-  have hA2 : IsPGroup 2 A := CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hAel
+  have hA2 : IsPGroup 2 A := G92.isPGroup_two_of_elem hAel
   obtain ⟨a', ha'A', ha'U'⟩ : ∃ a' ∈ A', a' ∉ U' := by
     by_contra h
     push Not at h
@@ -87,7 +88,7 @@ theorem exists_first_case_of_mQuot_eq_two {H A : Subgroup G}
     ∃ h ∈ H, InCalO 2 (normalizer (A : Set G)) ⊥ A h ∧
       twoResidual H = (A ⊔ conjSubgroup A h) ⊔ pCoreOf 2 (twoResidual H) := by
   classical
-  have hA2 : IsPGroup 2 A := CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hAel
+  have hA2 : IsPGroup 2 A := G92.isPGroup_two_of_elem hAel
   set Ā : Subgroup (Equiv.Perm (Fin 5)) := (A.subgroupOf H).map ψ with hĀdef
   have hcardĀ : Nat.card Ā = 4 := by
     rw [hĀdef,
@@ -197,7 +198,7 @@ theorem exists_first_case_of_mQuot_eq_two {H A : Subgroup G}
         ↥((((A ⊔ conjSubgroup A h).subgroupOf H).map ψ)) := h2sub.map ψ
     rw [hmap_sup] at h2img
     obtain ⟨n, hn⟩ := h2img.exists_card_eq
-    rw [CFSG.Quasithin.SteinbergCB.nat_card_alternating_five] at hn
+    rw [card_alternatingGroup_fin_five] at hn
     have hnle : n ≤ 5 := by
       by_contra h
       have h6 : 2 ^ 6 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)

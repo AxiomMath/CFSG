@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15420Factors
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -12,23 +18,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 namespace L15420
 
 variable {G : Type*} [Group G]
-
-theorem eq_of_card_eq_two {F : Subgroup G} (hF : Nat.card F = 2) {x y : G} (hx : x ∈ F)
-    (hy : y ∈ F) (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  obtain ⟨w, -, hw⟩ := (Nat.card_eq_two_iff' (1 : F)).mp hF
-  have e1 : (⟨x, hx⟩ : F) = w := hw _ (fun h => hx1 (congrArg Subtype.val h))
-  have e2 : (⟨y, hy⟩ : F) = w := hw _ (fun h => hy1 (congrArg Subtype.val h))
-  exact congrArg Subtype.val (e1.trans e2.symm)
-
-theorem isPGroup_zpowers_of_mul_self {a : G} (ha2 : a * a = 1) :
-    IsPGroup 2 (Subgroup.zpowers a) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_cases h1 : a = 1
-  · rw [h1, Subgroup.zpowers_one_eq_bot]
-    exact IsPGroup.of_bot
-  · refine IsPGroup.of_card (n := 1) ?_
-    rw [Nat.card_zpowers, pow_one]
-    exact orderOf_eq_prime (by rw [sq]; exact ha2) h1
 
 variable [Finite G]
 
@@ -47,7 +36,7 @@ theorem card_inf_centralizer_eq_two {U : Subgroup G} (hU : Nat.card U = 4)
     intro u hu
     have : u ∈ C := hCU ▸ hu
     exact (Subgroup.mem_centralizer_singleton_iff.mp this.2)
-  obtain ⟨c, hcU, hc1, hcC⟩ := exists_ne_one_mem_centralizer_of_isPGroup ha
+  obtain ⟨c, hcU, hc1, hcC⟩ := exists_ne_one_mem_centralizer_of_two_dvd ha
     ((Subgroup.zpowers_le).mpr haN) (by rw [hU]; norm_num)
   have hcmem : c ∈ C := by
     refine ⟨hcU, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
@@ -67,11 +56,11 @@ theorem conj_eq_mul_of_not_mem {U : Subgroup G} (hU : Nat.card U = 4)
     (haN : a ∈ Subgroup.normalizer (U : Set G)) (haC : a ∉ Subgroup.centralizer (U : Set G))
     (hf : f ∈ U ⊓ Subgroup.centralizer ({a} : Set G)) (hf1 : f ≠ 1) (hg : g ∈ U)
     (hga : g ∉ Subgroup.centralizer ({a} : Set G)) : a * g * a⁻¹ = f * g := by
-  have hcard := card_inf_centralizer_eq_two hU (isPGroup_zpowers_of_mul_self ha2) haN haC
+  have hcard := card_inf_centralizer_eq_two hU (isPGroup_two_zpowers_of_mul_self ha2) haN haC
   have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha2
   have hag : a * g * a⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.mp haN g).mp hg
   have hcU : a * g * a⁻¹ * g ∈ U := U.mul_mem hag hg
-  have hcomm : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x := fun x hx y hy => mul_comm_of_sq_eq_one hU2 hx hy
+  have hcomm : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x := fun x hx y hy => comm_of_sq hU2 hx hy
   have hcC : a * g * a⁻¹ * g ∈ Subgroup.centralizer ({a} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
     have e : a * (a * g * a⁻¹ * g) * a⁻¹ = a * g * a⁻¹ * g := by
@@ -91,7 +80,7 @@ theorem conj_eq_mul_of_not_mem {U : Subgroup G} (hU : Nat.card U = 4)
       rw [this, hg']
     calc g * a = a * g * a⁻¹ * a := by rw [e]
       _ = a * g := by group
-  have hcf := eq_of_card_eq_two hcard ⟨hcU, hcC⟩ hf hc1 hf1
+  have hcf := LieType.Multipliers.L34Upper.eq_of_card_two hcard ⟨hcU, hcC⟩ hf hc1 hf1
   have hg' : g⁻¹ = g := inv_eq_of_mul_eq_one_right (hU2 g hg)
   calc a * g * a⁻¹ = a * g * a⁻¹ * g * g⁻¹ := by group
     _ = f * g := by rw [hcf, hg']
@@ -102,8 +91,8 @@ theorem mul_mem_centralizer_of_not_mem {U : Subgroup G} (hU : Nat.card U = 4)
     (haN : a ∈ Subgroup.normalizer (U : Set G)) (hbN : b ∈ Subgroup.normalizer (U : Set G))
     (haC : a ∉ Subgroup.centralizer (U : Set G)) (hbC : b ∉ Subgroup.centralizer (U : Set G)) :
     a * b ∈ Subgroup.centralizer (U : Set G) := by
-  have hcard_a := card_inf_centralizer_eq_two hU (isPGroup_zpowers_of_mul_self ha2) haN haC
-  have hcard_b := card_inf_centralizer_eq_two hU (isPGroup_zpowers_of_mul_self hb2) hbN hbC
+  have hcard_a := card_inf_centralizer_eq_two hU (isPGroup_two_zpowers_of_mul_self ha2) haN haC
+  have hcard_b := card_inf_centralizer_eq_two hU (isPGroup_two_zpowers_of_mul_self hb2) hbN hbC
   obtain ⟨f, hf, hf1⟩ := (Subgroup.bot_or_exists_ne_one
     (U ⊓ Subgroup.centralizer ({a} : Set G))).resolve_left (by
       intro h
@@ -129,7 +118,7 @@ theorem mul_mem_centralizer_of_not_mem {U : Subgroup G} (hU : Nat.card U = 4)
     have h3 : b * f * b⁻¹ ≠ 1 := fun h => hf1 (by
       calc f = b⁻¹ * (b * f * b⁻¹) * b := by group
         _ = 1 := by rw [h]; group)
-    exact eq_of_card_eq_two hcard_a ⟨h1, h2⟩ hf h3 hf1
+    exact LieType.Multipliers.L34Upper.eq_of_card_two hcard_a ⟨h1, h2⟩ hf h3 hf1
   have hfb : f ∈ U ⊓ Subgroup.centralizer ({b} : Set G) := by
     refine ⟨hf.1, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
     calc f * b = b * f * b⁻¹ * b := by rw [hbf]
@@ -139,7 +128,7 @@ theorem mul_mem_centralizer_of_not_mem {U : Subgroup G} (hU : Nat.card U = 4)
     intro g hg hga
     by_cases hg1 : g = 1
     · rw [hg1]; exact Subgroup.one_mem _
-    have := eq_of_card_eq_two hcard_a ⟨hg, hga⟩ hf hg1 hf1
+    have := LieType.Multipliers.L34Upper.eq_of_card_two hcard_a ⟨hg, hga⟩ hf hg1 hf1
     rw [this]
     exact hfb.2
   have hsame' : ∀ g ∈ U, g ∈ Subgroup.centralizer ({b} : Set G) →
@@ -147,7 +136,7 @@ theorem mul_mem_centralizer_of_not_mem {U : Subgroup G} (hU : Nat.card U = 4)
     intro g hg hgb
     by_cases hg1 : g = 1
     · rw [hg1]; exact Subgroup.one_mem _
-    have := eq_of_card_eq_two hcard_b ⟨hg, hgb⟩ hfb hg1 hf1
+    have := LieType.Multipliers.L34Upper.eq_of_card_two hcard_b ⟨hg, hgb⟩ hfb hg1 hf1
     rw [this]
     exact hf.2
   rw [Subgroup.mem_centralizer_iff]
@@ -175,17 +164,6 @@ theorem mul_mem_centralizer_of_not_mem {U : Subgroup G} (hU : Nat.card U = 4)
     calc g * (a * b) = (a * b) * g * (a * b)⁻¹ * (a * b) := by rw [key]
       _ = (a * b) * g := by group
 
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers {a y : G} (ha2 : a * a = 1)
-    (hy : y ∈ Subgroup.zpowers a) : y = 1 ∨ y = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have h2 : a ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ha2
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [← Int.mul_ediv_add_emod k 2, h, add_zero, zpow_mul, h2, one_zpow]
-  · right
-    rw [← Int.mul_ediv_add_emod k 2, h, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
 theorem card_eq_two_mul {A H : Subgroup G} (hHA : H ≤ A) (hAc : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
     (hA2 : ∀ x ∈ A, x * x = 1) {a₀ : G} (ha₀ : a₀ ∈ A) (ha₀H : a₀ ∉ H)
     (hmul : ∀ x ∈ A, x ∉ H → x * a₀ ∈ H) : Nat.card A = 2 * Nat.card H := by
@@ -197,7 +175,7 @@ theorem card_eq_two_mul {A H : Subgroup G} (hHA : H ≤ A) (hAc : ∀ x ∈ A, �
   have hinf : H ⊓ Subgroup.zpowers a₀ = ⊥ := by
     rw [eq_bot_iff]
     intro y ⟨hyH, hyZ⟩
-    rcases eq_one_or_eq_of_mem_zpowers (hA2 a₀ ha₀) hyZ with h | h
+    rcases mem_zpowers_involution (hA2 a₀ ha₀) hyZ with h | h
     · exact h ▸ Subgroup.one_mem _
     · exact absurd (h ▸ hyH) ha₀H
   have hsup : H ⊔ Subgroup.zpowers a₀ = A := by
@@ -301,9 +279,9 @@ theorem exists_mem_centralizer_not_mem {T A V U₁ U₂ : Subgroup G} (hA : IsMa
   set D₁ := U₁ ⊓ Subgroup.centralizer ({a₀} : Set G) with hD₁def
   set D₂ := U₂ ⊓ Subgroup.centralizer ({a₀} : Set G) with hD₂def
   have hD₁ : Nat.card D₁ = 2 :=
-    card_inf_centralizer_eq_two hU₁ (isPGroup_zpowers_of_mul_self (hA2 a₀ ha₀A)) (hN₁ ha₀A) ha₀C
+    card_inf_centralizer_eq_two hU₁ (isPGroup_two_zpowers_of_mul_self (hA2 a₀ ha₀A)) (hN₁ ha₀A) ha₀C
   have hD₂ : Nat.card D₂ = 2 :=
-    card_inf_centralizer_eq_two hU₂ (isPGroup_zpowers_of_mul_self (hA2 a₀ ha₀A)) (hN₂ ha₀A)
+    card_inf_centralizer_eq_two hU₂ (isPGroup_two_zpowers_of_mul_self (hA2 a₀ ha₀A)) (hN₂ ha₀A)
       ha₀C₂
   obtain ⟨hcD, -⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute D₁ D₂
     (fun x hx y hy => hVc x (hU₁V hx.1) y (hU₂V hy.1))

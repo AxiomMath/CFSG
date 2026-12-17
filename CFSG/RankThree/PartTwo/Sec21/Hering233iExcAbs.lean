@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Hering233iGen
 public import CFSG.RankThree.PartTwo.Sec21.Hering233iAct
 public import CFSG.RankThree.PartTwo.Sec21.Hering233iE16
 import CFSG.RankThree.PartTwo.Sec21.Item229Pre
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -208,7 +210,7 @@ theorem false_of_exceptional_q {G : Type} [Group G] [Finite G]
     exact Group.isSolvable_of_surjective (f := (Subgroup.subgroupOfEquivOfLe hXL).toMonoidHom)
       (MulEquiv.surjective _)
   have hXperf : Group.IsPerfect X :=
-    isPerfect_of_isSimpleGroup ⟨⟨x₀, hx₀⟩, ⟨y₀, hy₀⟩, fun h => hxy₀ (congrArg Subtype.val h)⟩
+    Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup ⟨⟨x₀, hx₀⟩, ⟨y₀, hy₀⟩, fun h => hxy₀ (congrArg Subtype.val h)⟩
   have : Nontrivial X := IsSimpleGroup.toNontrivial
   exact Group.IsPerfect.not_isSolvable X hXsol
 

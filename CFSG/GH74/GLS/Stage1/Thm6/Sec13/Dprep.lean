@@ -1,8 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.SylowB
-public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.Grow
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.Vocab
+import CFSG.Mathlib.GroupTheory.PGroup
+public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -24,7 +26,7 @@ theorem exists_sylow_gt [Finite G] {V H : Subgroup G} (hH : IsPGroup 2 ↥H)
     have : SylowIn 2 H (centralizer (V : Set G)) := heq ▸ hP
     exact hns this
   have hlt : H < P := lt_of_le_of_ne hHP hne
-  obtain ⟨g, hgP, hgH, hgN⟩ := exists_mem_normalizer_not_mem hP.isPGroup hlt
+  obtain ⟨g, hgP, hgH, hgN⟩ := LargeExtraspecial.exists_mem_normalizer_not_mem_of_lt hP.isPGroup hlt
   let R₁ : Subgroup G := normalizer (H : Set G) ⊓ P
   have hR₁M : R₁ ≤ Mm V H := fun a ha => ⟨hP.le ha.2, ha.1⟩
   have hR₁2 : IsPGroup 2 ↥R₁ := hP.isPGroup.to_le inf_le_right

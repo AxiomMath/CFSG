@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S6.YS05Cat
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Shared
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I112a
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Levels
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal_2
 
 public section
 
@@ -45,7 +46,7 @@ variable {G : Type} [Group G] [Finite G] {p : ℕ}
 theorem S6Cat2Inputs.toS6CatInputs
     {m : ℕ} (hp : p ∈ Mu G m) (h : S6Cat2Inputs G p) :
     S6CatInputs G p :=
-  ⟨lBalanceAt_holds G p hp.1.1, input18_3_4_holds, h.input14_5, h.i1416, h.chevInner, h.i71i117,
+  ⟨lBalanceAt_holds G p hp.1.1, HardMathSupport.Solomon.Coordinator.input18_3_4_holds, h.input14_5, h.i1416, h.chevInner, h.i71i117,
     h.i196, h.i194, h.chevClosureQ, h.i2019, h.i248, h.i267, h.i71u3, h.i268, h.i81,
     i112ChevAt_holds G p, h.i2020, h.nonIso, i112StarAt_holds G p, altNotWeakExcAt_holds,
     h.i1415, h.i1415Nine, h.i1415Seven, h.i1422, h.i2014, h.i2017, h.i1016Co, kLevelAltAt_holds,

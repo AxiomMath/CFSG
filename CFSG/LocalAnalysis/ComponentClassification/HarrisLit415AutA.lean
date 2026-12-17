@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415AutInputs
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsHarrisBase
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public noncomputable section
 
@@ -43,7 +44,7 @@ theorem sq_eq_one {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : 1 ≤ n)
     set g' := c⁻¹ * g * c with hg'
     have hD' : ∀ t ∈ stdT F, h * t * h⁻¹ ∈ (D : Subgroup (PSL2 F)) := by
       intro t ht
-      rw [← hh, mem_smul_sylow_iff, show h⁻¹ * (h * t * h⁻¹) * h = t by group, coe_stdSylow]
+      rw [← hh, GH74.GLS.Bg.L1621.mem_smul_sylow, show h⁻¹ * (h * t * h⁻¹) * h = t by group, coe_stdSylow]
       exact ht
     have hg'T : ∀ t ∈ stdT F, g' * incl F t = incl F t * g' := by
       intro t ht

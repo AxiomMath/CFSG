@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.DerivedOf
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.Map
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.SuborbitFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -56,16 +58,6 @@ theorem TwoFourData.of_map {A G : Type} [Group A] [Group G] {f : A →* G}
     · exact Or.inl ((Subgroup.map_eq_bot_iff_of_injective S hf).mp h1)
     · rw [hp] at h1
       exact Or.inr (Subgroup.map_injective hf h1)
-
-theorem commutator_mem_derivedOf {M : Type} [Group M] {X : Subgroup M} {u v : M} (hu : u ∈ X)
-    (hv : v ∈ X) : u * v * u⁻¹ * v⁻¹ ∈ derivedOf X := by
-  have hmem : u * v * u⁻¹ * v⁻¹ ∈ X :=
-    mul_mem (mul_mem (mul_mem hu hv) (inv_mem hu)) (inv_mem hv)
-  refine mem_derivedOf_iff.mpr ⟨hmem, ?_⟩
-  have hc : (⟨u * v * u⁻¹ * v⁻¹, hmem⟩ : ↥X) = ⁅(⟨u, hu⟩ : ↥X), (⟨v, hv⟩ : ↥X)⁆ :=
-    Subtype.ext (by rw [commutatorElement_def]; rfl)
-  rw [hc, _root_.commutator_def]
-  exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
 
 theorem pCoreOf_eq_of_hom {M : Type} [Group M] [Finite M] {Y N : Subgroup M} (hNY : N ≤ Y)
     (hY : Nat.card ↥Y = 960) (hN : Nat.card ↥N = 16) (ψ : ↥Y →* Equiv.Perm (Fin 5))
@@ -126,16 +118,6 @@ theorem pCoreOf_eq_of_hom {M : Type} [Group M] [Finite M] {Y N : Subgroup M} (hN
     have h1 : N.subgroupOf Y ≤ CFSG.pCore 2 ↥Y := le_sSup ⟨hNnormal, hNp⟩
     calc N = (N.subgroupOf Y).map Y.subtype := (Subgroup.map_subgroupOf_eq_of_le hNY).symm
       _ ≤ (CFSG.pCore 2 ↥Y).map Y.subtype := Subgroup.map_mono h1
-
-theorem isMulCommutative_of_sq {M : Type} [Group M] {N : Subgroup M} (hNsq : ∀ n ∈ N, n * n = 1) :
-    IsMulCommutative ↥N := by
-  refine isMulCommutative_iff.mpr fun a b => ?_
-  have h1 := hNsq _ (N.mul_mem a.2 b.2)
-  have ha : (a : M)⁻¹ = a := inv_eq_of_mul_eq_one_right (hNsq _ a.2)
-  have hb : (b : M)⁻¹ = b := inv_eq_of_mul_eq_one_right (hNsq _ b.2)
-  have hab : ((a : M) * b)⁻¹ = (a : M) * b := inv_eq_of_mul_eq_one_right h1
-  rw [mul_inv_rev, ha, hb] at hab
-  exact Subtype.ext hab.symm
 
 theorem twoFourData_of_data {M : Type} [Group M] [Finite M] {X Y N : Subgroup M}
     (hshape : IsShapeTwoTwoTimesTwoFourA5 ↥X) (hX : Nat.card ↥X = 3840)

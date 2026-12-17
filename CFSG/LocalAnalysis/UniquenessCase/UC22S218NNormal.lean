@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Facts13
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section21.ProofsFifteenTorus
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846g
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22rs
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -67,7 +68,7 @@ theorem uc22s218n_normal (D : Data G) (Ch : Choice2011 G) (hSg : UC6S846.SigmaSt
     D.sylowM.isPGroup.to_le inf_le_left
   have hTL : IsSylowOf 2 ((D.T ⊓ normalizer (L : Set G) : Subgroup G) ⊓ L) L := by
     rw [inf_assoc, inf_eq_right.2 (le_normalizer : L ≤ normalizer (L : Set G))]
-    exact uc22p2214_isSylowOf_inf D.sylowM hL.1
+    exact ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1
   obtain ⟨y, hyL, hy, hyN⟩ :=
     uc22p218c_exists_orderOf_eq_mem_normalizer_sp4 hT₁ inf_le_right hTL hX hs hsn hrs
   obtain ⟨x, hxcl, hx, hxN⟩ := exists_mem_conjClosure_orderOf_mem_normalizer D.sylowM hL hr hr2

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A58b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A53c
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
 
 public section
 
@@ -38,7 +39,7 @@ theorem isSolvable_cH_F4 (h4 : Lemma14_7_4_two_three_F4) (hQ : pCoreOf 2 (hY T L
       intro g hg
       exact Subgroup.inf_normalizer_le_normalizer_inf
         ⟨Subgroup.le_normalizer hg, CFSG.Quasithin.H13.L32A.T53.Ctx.le_normalizer_centralizer_vH le_rfl hg⟩
-    have hsub : IsSubnormal (cH T L V V₂ Y) (hY T L V₂ Y) := A4.subnormal_of_normal inf_le_left hn
+    have hsub : IsSubnormal (cH T L V V₂ Y) (hY T L V₂ Y) := A3.subnormal_of_normal inf_le_left hn
     have := F6.isSylowIn_inf_of_isSubnormal hsub hS
     have e : T ⊓ cH T L V V₂ Y = R := by
       rw [hRdef, ← inf_assoc, inf_eq_left.mpr hTH]
@@ -132,7 +133,7 @@ theorem pCoreOf_eq_of_mem_cComp_F4 (h4 : Lemma14_7_4_two_three_F4) (hQ : pCoreOf
         rw [hb, Subgroup.mem_bot] at this
         exact this
       rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-      exact (mem_pCore_two_iff' _).mp h1
+      exact (szN4_mem_pCore_iff _).mp h1
     · exfalso
 
       have hNs' : Group.IsSolvable ↥(N.subgroupOf K) :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrTableBPermAut
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableBTypeAMono
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -32,7 +33,7 @@ theorem exists_diagonal_of_actsDiag_conj [Finite K] {L' : Type} [Group L']
       have h1 : CatalogueBHigherLinearAction.slConjugation d K
           (SpecialLinearGroup.toGL g * E⁻¹) y =
           g * CatalogueBHigherLinearAction.slConjugation d K E⁻¹ y * g⁻¹ := by
-        rw [map_mul, MulAut.mul_apply, slConjugation_toGL_eq]
+        rw [map_mul, MulAut.mul_apply, ClassicalInvolution.Balance.StrongBalance.Linear.slConjugation_toGL]
       rw [h1]
       calc φ' (g * CatalogueBHigherLinearAction.slConjugation d K E⁻¹ y * g⁻¹)
           = φ' g * φ' (CatalogueBHigherLinearAction.slConjugation d K E⁻¹ y) *
@@ -84,8 +85,8 @@ theorem ActsDiag.conj_of_mul_diagonal {L' : Type} [Group L']
   · have e : CatalogueBHigherLinearAction.slConjugation d K
         (SpecialLinearGroup.toGL s * D * SpecialLinearGroup.toGL s⁻¹) y =
         s * CatalogueBHigherLinearAction.slConjugation d K D (s⁻¹ * y * s) * s⁻¹ := by
-      rw [map_mul, map_mul, MulAut.mul_apply, MulAut.mul_apply, slConjugation_toGL_eq,
-        slConjugation_toGL_eq, inv_inv]
+      rw [map_mul, map_mul, MulAut.mul_apply, MulAut.mul_apply, ClassicalInvolution.Balance.StrongBalance.Linear.slConjugation_toGL,
+        ClassicalInvolution.Balance.StrongBalance.Linear.slConjugation_toGL, inv_inv]
     rw [e, MulAut.mul_apply, MulAut.mul_apply, MulAut.conj_inv_apply, ← map_inv, ← map_mul,
       ← map_mul, haD, MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul]
 

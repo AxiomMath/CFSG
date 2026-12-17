@@ -81,18 +81,13 @@ section Lift
 
 variable {S G : Type*} [Group S] [Group G] (π : S →* G) {E : Subgroup G}
 
-theorem commutator_self_le (H : Subgroup S) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
 theorem map_commutator_comap_of_le (hEr : E ≤ π.range) :
     (⁅E.comap π, E.comap π⁆).map π = ⁅E, E⁆ := by
   rw [Subgroup.map_commutator, Subgroup.map_comap_eq, inf_of_le_right hEr]
 
 theorem commutator_comap_eq_of_le (hE : ⁅E, E⁆ = E) (hEr : E ≤ π.range)
     (hker : π.ker ≤ ⁅E.comap π, E.comap π⁆) : ⁅E.comap π, E.comap π⁆ = E.comap π := by
-  refine le_antisymm (commutator_self_le _) fun j hj => ?_
+  refine le_antisymm (Subgroup.commutator_le_self _) fun j hj => ?_
   have h1 : π j ∈ (⁅E.comap π, E.comap π⁆).map π := by
     rw [map_commutator_comap_of_le π hEr, hE]
     exact hj
@@ -101,26 +96,6 @@ theorem commutator_comap_eq_of_le (hE : ⁅E, E⁆ = E) (hEr : E ≤ π.range)
     rw [MonoidHom.mem_ker, map_mul, map_inv, hcj, inv_mul_cancel]
   have := mul_mem hc (hker h2)
   rwa [mul_inv_cancel_left] at this
-
-theorem isQuasisimple_of_openQuasisimple {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    IsQuasisimple Q := by
-  obtain ⟨h1, h2⟩ := h
-  refine ⟨⟨h1⟩, h2, ?_⟩
-  by_contra hc
-  push Not at hc
-  have hZ : commutator Q ≤ Subgroup.center Q := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff]
-    change QuotientGroup.mk' (Subgroup.center Q) ⁅x, y⁆ = 1
-    rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hc _ _
-  rw [h1] at hZ
-  have hall : ∀ q : Q ⧸ Subgroup.center Q, q = 1 := fun q => by
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-    exact (QuotientGroup.eq_one_iff x).mpr (hZ (Subgroup.mem_top x))
-  obtain ⟨a, b, hab⟩ := exists_pair_ne (Q ⧸ Subgroup.center Q)
-  exact hab ((hall a).trans (hall b).symm)
 
 @[expose] def comapRestrict (E : Subgroup G) : ↥(E.comap π) →* ↥E :=
   (π.comp (E.comap π).subtype).codRestrict E fun x => x.2
@@ -231,12 +206,6 @@ theorem eq_conj_of_map_apply_eq [hS : Group.IsPerfect S] (hcen : π.ker ≤ cent
 end Lift
 
 section Components
-
-theorem isTwoComponentIn_of_normal_of_pPrimeCore {X : Type*} [Group X] {J C : Subgroup X}
-    (hJC : J ≤ C) (hn : (J.subgroupOf C).Normal) (hq : IsQuasisimple ↥J)
-    (hO : pPrimeCore 2 ↥J = ⊥) : IsTwoComponentIn J C :=
-  ⟨hJC, hn.isSubnormal, hq.1, LocalCores.isQuasisimple_of_mulEquiv
-    ((QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot).symm hq⟩
 
 theorem not_isSLTwoOver_of_sq_dvd {Y : Type} [Group Y] [Finite Y] (hO : pPrimeCore 2 Y = ⊥)
     {q : ℕ} (hq : 2 ≤ q) (hdvd : q ^ 2 ∣ Nat.card Y) :

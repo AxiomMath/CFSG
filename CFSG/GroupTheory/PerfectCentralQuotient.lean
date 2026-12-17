@@ -3,33 +3,13 @@ module
 public import Mathlib.GroupTheory.Transfer
 public import Mathlib.GroupTheory.Schreier
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 open scoped commutatorElement
 
 namespace CFSG.GroupTheory
-
-theorem commutatorElement_mul_center_left {G : Type*} [Group G] {x y z : G}
-    (hz : z ∈ Subgroup.center G) : ⁅x * z, y⁆ = ⁅x, y⁆ := by
-  have hzy : z * y * z⁻¹ = y := by
-    rw [show z * y = y * z from ((Subgroup.mem_center_iff.mp hz) y).symm, mul_assoc,
-      mul_inv_cancel, mul_one]
-  rw [commutatorElement_def, commutatorElement_def]
-  rw [show (x * z) * y * (x * z)⁻¹ * y⁻¹ = x * (z * y * z⁻¹) * x⁻¹ * y⁻¹ by group, hzy]
-
-theorem commutatorElement_mul_center_right {G : Type*} [Group G] {x y w : G}
-    (hw : w ∈ Subgroup.center G) : ⁅x, y * w⁆ = ⁅x, y⁆ := by
-  have hxw : w * x⁻¹ * w⁻¹ = x⁻¹ := by
-    rw [show w * x⁻¹ = x⁻¹ * w from ((Subgroup.mem_center_iff.mp hw) x⁻¹).symm, mul_assoc,
-      mul_inv_cancel, mul_one]
-  rw [commutatorElement_def, commutatorElement_def]
-  rw [show x * (y * w) * x⁻¹ * (y * w)⁻¹ = x * y * (w * x⁻¹ * w⁻¹) * y⁻¹ by group, hxw]
-
-theorem commutatorElement_mul_center {G : Type*} [Group G] {x y z w : G}
-    (hz : z ∈ Subgroup.center G) (hw : w ∈ Subgroup.center G) :
-    ⁅x * z, y * w⁆ = ⁅x, y⁆ := by
-  rw [commutatorElement_mul_center_left hz, commutatorElement_mul_center_right hw]
 
 theorem finite_commutatorSet_of_finite_quotient_center
     {G : Type*} [Group G] (h : Finite (G ⧸ Subgroup.center G)) :
@@ -51,9 +31,9 @@ theorem finite_commutatorSet_of_finite_quotient_center
         (↑y : G ⧸ Subgroup.center G) := Quotient.out_eq _
     exact QuotientGroup.eq.mp hout
   have hcx := commutatorElement_mul_center
-    (x := (↑x : G ⧸ Subgroup.center G).out) (y := (↑y : G ⧸ Subgroup.center G).out)
+    (d := (↑x : G ⧸ Subgroup.center G).out) (d' := (↑y : G ⧸ Subgroup.center G).out)
     (z := (↑x : G ⧸ Subgroup.center G).out⁻¹ * x)
-    (w := (↑y : G ⧸ Subgroup.center G).out⁻¹ * y) hxZ hyZ
+    (z' := (↑y : G ⧸ Subgroup.center G).out⁻¹ * y) hxZ hyZ
   rw [mul_inv_cancel_left, mul_inv_cancel_left] at hcx
   exact hcx.symm
 

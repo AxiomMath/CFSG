@@ -6,41 +6,14 @@ public import CFSG.CharacterTheory.Semidihedral.CentralizerStructure
 public import CFSG.CharacterTheory.Semidihedral.GL2Recognition.FourPointBranchClassification
 public import CFSG.Adapters.RankTwoModelTransports
 public import CFSG.Adapters.LinearFieldTransport
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
 
 public section
 
 namespace CFSG.QuasithinUnique
 
 open scoped MatrixGroups
-
-private theorem i43_index_ne_two {A : Type} [Group A] [Finite A] [IsSimpleGroup A]
-    (hnonab : ∃ a b : A, a * b ≠ b * a) (U : Subgroup A) : U.index ≠ 2 := by
-  intro hindex
-  have hU : U.Normal := Subgroup.normal_of_index_eq_two hindex
-  rcases hU.eq_bot_or_eq_top with rfl | rfl
-  · rw [Subgroup.index_bot] at hindex
-    have : Fact (Nat.Prime (Nat.card A)) := ⟨hindex ▸ Nat.prime_two⟩
-    have : IsCyclic A := isCyclic_of_prime_card rfl
-    obtain ⟨a, b, hab⟩ := hnonab
-    exact hab (IsCyclic.commGroup.mul_comm a b)
-  · rw [Subgroup.index_top] at hindex
-    omega
-
-private theorem i43_odd_normal_eq_bot {A : Type} [Group A] [Finite A] [IsSimpleGroup A]
-    (k : ℕ) (hk : 4 ≤ k) (S : Sylow 2 A) (f : CFSG.Open.SemidihedralGroup k ≃* S) :
-    ∀ K : Subgroup A, K.Normal → Odd (Nat.card K) → K = ⊥ := by
-  intro K hK hKodd
-  rcases hK.eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    have hz : orderOf (f (CFSG.Semidihedral.z k)) = 2 := by
-      rw [MulEquiv.orderOf_eq]
-      exact CFSG.Semidihedral.orderOf_z k (by omega)
-    have h2 : 2 ∣ Nat.card A := by
-      rw [← hz, ← Subgroup.orderOf_coe]
-      exact orderOf_dvd_natCard _
-    rw [h, Subgroup.card_top] at hKodd
-    exact (Nat.not_even_iff_odd.mpr hKodd) (even_iff_two_dvd.mpr h2)
 
 theorem i43_semidihedral
     {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
@@ -49,7 +22,7 @@ theorem i43_semidihedral
     (hn : 4 ≤ n) (hP : Nonempty ((P : Subgroup G) ≃* CFSG.Open.SemidihedralGroup n)) :
     Nonempty (G ≃* PSL(3, ZMod 3)) ∨ Nonempty (G ≃* CFSG.Open.M11) := by
   obtain ⟨f⟩ : Nonempty (CFSG.Open.SemidihedralGroup n ≃* P) := ⟨hP.some.symm⟩
-  have hA : ∀ V : Subgroup G, V.index ≠ 2 := i43_index_ne_two hnonab
+  have hA : ∀ V : Subgroup G, V.index ≠ 2 := index_ne_two_of_simple hnonab
   have hodd := i43_odd_normal_eq_bot n hn P f
   have ht : orderOf (CFSG.Semidihedral.CentralizerResidual.centeredInvolution n P f) = 2 := by
     rw [← CFSG.Semidihedral.CentralizerResidual.centralInvolution_order n hn P f,
@@ -79,8 +52,8 @@ theorem i43_semidihedral
           Set G) :=
       CFSG.Semidihedral.CentralizerResidual.sylow_le_involutionCentralizer n hn P f
     have hCharTwo : CharTwo (CFSG.Semidihedral.CentralizerResidual.involutionCentralizer n P f) :=
-      charTwo_centralizer_of_isSylowTwoOf heven (isSylowTwoOf_top_of_sylow P) ht hz
-    have hchar := EscapingLocal.isCharacteristicP_of_charTwo hCharTwo
+      charTwo_centralizer_of_isSylowTwoOf heven (Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P) ht hz
+    have hchar := Quasithin.Ch3E213M.isCharacteristicP_of_charTwo hCharTwo
     have hN : CFSG.pPrimeCore 2
         (CFSG.Semidihedral.CentralizerResidual.involutionCentralizer n P f) = ⊥ :=
       pPrimeCore_eq_bot_of_charTwo hCharTwo

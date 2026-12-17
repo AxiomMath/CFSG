@@ -156,3 +156,181 @@ theorem unitary_field_norm {p f : ℕ} {K : Type*} [Field K] (h : UnitaryFieldDa
     exact ⟨Units.mk0 r hr, Units.ext (by simpa using hru)⟩
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.ClassicalInvolution.ModelFacts.L6C
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped MatrixGroups
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
+
+public theorem _root_.CFSG.RankThree.PartOne.KCUnitaryHerm.exists_bar_mul_eq {d : K} (hd : h.bar d = d) : ∃ t : K, h.bar t * t = d := by
+  obtain ⟨c, hc⟩ := h.normHom_surjective ⟨d, hd⟩
+  exact ⟨c, by rw [mul_comm]; exact congrArg Subtype.val hc⟩
+
+end CFSG.ClassicalInvolution.ModelFacts.L6C
+
+namespace CFSG.SeitzReduction.UnitaryPilot
+open CFSG.LocalAnalysis.ComponentInitial
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
+
+include h in
+public theorem four_le_card_of_unitaryFieldData : 4 ≤ Nat.card K := by
+  rw [h.card_eq_sq]
+  calc 4 = 2 ^ 2 := rfl
+    _ ≤ (p ^ f) ^ 2 := Nat.pow_le_pow_left h.one_lt_pow 2
+
+end CFSG.SeitzReduction.UnitaryPilot
+
+namespace CFSG.LieType.SeitzGeneration
+open CFSG.LocalAnalysis.ComponentInitial
+variable {ℓ : ℕ} {f : ℕ} {K : Type} [Field K]
+
+public theorem cube_eq_one_of_two (h : UnitaryFieldData ℓ f K) (hq : ℓ ^ f = 2) {μ : K} (hμ : μ ≠ 0) :
+    μ ^ 3 = 1 := by
+  have hfin := h.finite
+  have := Fintype.ofFinite K
+  have hcard : Nat.card K = 4 := by
+    rw [h.card_eq_sq, hq]
+    norm_num
+  have h1 := FiniteField.pow_card_sub_one_eq_one μ hμ
+  rwa [← Nat.card_eq_fintype_card, hcard] at h1
+
+end CFSG.LieType.SeitzGeneration
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+open CFSG
+open CFSG.LocalAnalysis.ComponentInitial
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K]
+
+public theorem _root_.CFSG.LieType.SeitzGeneration.singerU_norm_eq_pow (h : UnitaryFieldData p f K) (c : K) : h.norm c = c ^ (p ^ f + 1) := by
+  rw [UnitaryFieldData.norm, UnitaryFieldData.bar_apply, pow_succ']
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+
+namespace CFSG.GH74.GLS.Stage2.Bender.Thm1
+open CFSG
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped commutatorElement
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
+
+public theorem uq_norm_pow {s : Kˣ} (hs : h.bar (s : K) * s = 1) (k : ℕ) :
+    h.norm (((s ^ k : Kˣ) : K)) = 1 := by
+  rw [UnitaryFieldData.norm, Units.val_pow_eq_pow_val, map_pow, ← mul_pow, mul_comm, hs, one_pow]
+
+end CFSG.GH74.GLS.Stage2.Bender.Thm1
+
+namespace CFSG.HardMathSupport.Curtis.UnitaryLevi
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped Pointwise
+variable {K : Type} [Field K] (h : UnitaryFieldData 2 1 K)
+
+include h in
+public theorem _root_.CFSG.HardMathSupport.Foote.E27.Uni.unit_cube (x : Kˣ) : x ^ 3 = 1 := by
+  have := h.finite
+  have h4 : Nat.card Kˣ = 3 := by
+    rw [Nat.card_units, h.card]
+    norm_num
+  rw [← h4]
+  exact pow_card_eq_one'
+
+end CFSG.HardMathSupport.Curtis.UnitaryLevi
+
+namespace CFSG.StandardType.FrameRoute
+open CFSG.LocalAnalysis.ComponentInitial
+variable {K : Type} [Field K]
+
+public lemma frameRoutePortSU_norm_unit (h : UnitaryFieldData 2 1 K) (u : Kˣ) :
+    h.norm (u : K) = 1 := by
+  rw [h.norm_eq_pow, show 2 ^ 1 + 1 = 3 by norm_num]
+  rw [← Units.val_pow_eq_pow_val, HardMathSupport.Foote.E27.Uni.unit_cube h u, Units.val_one]
+
+end CFSG.StandardType.FrameRoute
+
+namespace CFSG.GH74.Generic.S45.Uni
+open CFSG.LocalAnalysis.ComponentInitial
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
+
+include h in
+public theorem _root_.CFSG.GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two (hp : p ≠ 2) : (2 : K) ≠ 0 := by
+  have : CharP K p := h.charP
+  intro h0
+  have h1 : ((2 : ℕ) : K) = 0 := by exact_mod_cast h0
+  have h2' := (CharP.cast_eq_zero_iff K p 2).1 h1
+  exact hp ((Nat.prime_dvd_prime_iff_eq h.prime Nat.prime_two).1 h2')
+
+end CFSG.GH74.Generic.S45.Uni
+
+namespace CFSG.StandardType
+open CFSG.LocalAnalysis.ComponentInitial
+
+public theorem _root_.CFSG.SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field {n : ℕ} {K : Type} [Field K] (hn : 1 ≤ n)
+    (hK : Nat.card K = (2 ^ n) ^ 2) : UnitaryFieldData 2 n K :=
+  ⟨Nat.prime_two, hn, by rw [hK, ← pow_mul, mul_comm]⟩
+
+end CFSG.StandardType
+
+namespace CFSG.Quasithin.H13.U4Par
+open CFSG.LocalAnalysis.ComponentInitial
+variable {m : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 m K)
+
+public theorem charP_fixedField : CharP h.fixedField 2 := by
+  have := h.charP
+  exact RingHom.charP h.fixedField.subtype Subtype.val_injective 2
+
+end CFSG.Quasithin.H13.U4Par
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+open CFSG
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped commutatorElement
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
+
+public theorem kaUGOrth_ringChar (hp2 : p ≠ 2) : ringChar h.fixedField ≠ 2 := by
+  have h2K := Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
+  have h2F : (2 : h.fixedField) ≠ 0 := fun e => h2K (by
+    have h1 : ((1 + 1 : h.fixedField) : K) = 1 + 1 := by rw [Subfield.coe_add, Subfield.coe_one]
+    rw [← one_add_one_eq_two] at e ⊢
+    rw [← h1, e, Subfield.coe_zero])
+  exact fun e => h2F (by
+    have := ringChar.spec h.fixedField 2
+    exact_mod_cast (this.2 (by rw [e])))
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+
+namespace CFSG.Quasithin.H13.Sec53F.Unit
+open CFSG.LocalAnalysis.ComponentInitial
+variable {m : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 m K)
+
+public theorem _root_.CFSG.LocalAnalysis.EvenBN.U4.exists_unit_norm_eq {r : K} (hr : h.bar r = r) (hr0 : r ≠ 0) : ∃ l : Kˣ, l * h.bar l = r := by
+  obtain ⟨l, hl⟩ := h.card_ker_normUnits_and_surjective.2
+    (Units.mk0 (⟨r, hr⟩ : h.fixedField) (fun e => hr0 (congrArg Subtype.val e)))
+  refine ⟨l, ?_⟩
+  have := congrArg (fun v : h.fixedFieldˣ => ((v : h.fixedField) : K)) hl
+  simpa [UnitaryFieldData.norm] using this
+
+end CFSG.Quasithin.H13.Sec53F.Unit
+
+namespace CFSG.ComponentClassification.Burgoyne.U
+open CFSG
+open CFSG.LocalAnalysis.ComponentInitial
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
+
+public theorem _root_.CFSG.LocalAnalysis.ComponentInitial.OddUnitaryInvolutionSylow.exists_norm_eq_neg_one : ∃ μ : K, h.norm μ = -1 := by
+  obtain ⟨μ, hμ⟩ := h.normHom_surjective ⟨-1, by
+    rw [UnitaryFieldData.mem_fixedField, map_neg, map_one]⟩
+  exact ⟨μ, congrArg Subtype.val hμ⟩
+
+end CFSG.ComponentClassification.Burgoyne.U
+
+namespace CFSG.GH74.Uniqueness.Bender.Frame
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped commutatorElement
+variable {p : ℕ} {f : ℕ} {E : Type} [Field E]
+
+public theorem card_rootsOfUnity_eq (hU : UnitaryFieldData p f E) :
+    Nat.card (rootsOfUnity (p ^ f + 1) E) = p ^ f + 1 := by
+  rw [← hU.ker_normUnits]
+  exact hU.card_ker_normUnits_and_surjective.1
+
+end CFSG.GH74.Uniqueness.Bender.Frame

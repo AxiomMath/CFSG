@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.D4Small.Datum
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.RepresentationTheory.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -49,19 +50,6 @@ omit [CharP K 2] in
 theorem wtChar_sub (a b : Fin 4 → ZMod (Nat.card Kˣ)) (t : Fin 4 → Kˣ) :
     wtChar (a - b) t = wtChar a t / wtChar b t := by
   rw [sub_eq_add_neg, wtChar_add, wtChar_neg, div_eq_mul_inv]
-
-omit [CharP K 2] in
-private theorem units_pow_val_intCast (x : Kˣ) (m : ℤ) :
-    x ^ ((m : ZMod (Nat.card Kˣ)).val) = x ^ m := by
-  have hdec : ((m : ZMod (Nat.card Kˣ)).val : ℤ) + (Nat.card Kˣ : ℤ) *
-      (m / (Nat.card Kˣ : ℤ)) = m := by
-    rw [show ((m : ZMod (Nat.card Kˣ)).val : ℤ) = m % (Nat.card Kˣ : ℤ) from
-      ZMod.val_intCast m]
-    exact Int.emod_add_mul_ediv m (Nat.card Kˣ)
-  rw [← zpow_natCast]
-  conv_rhs => rw [← hdec]
-  rw [zpow_add, zpow_mul, show x ^ (Nat.card Kˣ : ℤ) = 1 from by
-    rw [zpow_natCast, pow_card_eq_one'], one_zpow, mul_one]
 
 omit [CharP K 2] in
 theorem wtChar_castW_units (α : Fin 4 → ℤ) (t : Fin 4 → Kˣ) :
@@ -119,15 +107,6 @@ theorem wtProj_apply (a : Fin 4 → ZMod (Nat.card Kˣ)) (x : X) :
     wtProj D ρ a x = ∑ t : Fin 4 → Kˣ, ((wtChar a t)⁻¹ : K) • ρ (D.h t) x := by
   rw [wtProj]
   exact LinearMap.sum_apply _ _ x
-
-theorem natCard_units_cast_eq_one : ((Nat.card Kˣ : ℕ) : K) = 1 := by
-  classical
-  let : Fintype K := Fintype.ofFinite K
-  have hq : ((Nat.card K : ℕ) : K) = 0 := by
-    rw [Nat.card_eq_fintype_card]
-    exact FiniteField.cast_card_eq_zero K
-  have h1 : 1 ≤ Nat.card K := Nat.one_le_iff_ne_zero.mpr Nat.card_pos.ne'
-  rw [Nat.card_units, Nat.cast_sub h1, hq, zero_sub, CharTwo.neg_eq, Nat.cast_one]
 
 omit [Finite K] [CharP K 2] in
 private theorem prod_ite_eq_one {α : Type*} [DecidableEq α] (f : Fin 4 → α) (z : α) :

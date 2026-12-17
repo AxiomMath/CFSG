@@ -59,7 +59,7 @@ private theorem q2c_census_narrowed :
   have hp2 : p ≠ 2 := hcfg.1.2.2.2.2.2.1.2.1
   have hJ : GGInnerDiagOn Bs J := ggBstarInnerDiagJInput_holds G p B Bs x L D J hcfg hInner
   have hd : 3 ≤ d :=
-    q2c_three_le_d hp hp2 (largeEvenMarking_mono (fun _ _ _ _ _ _ _ => trivial) hJ) _θ hpd
+    q2cRigid_three_le_d hp hp2 (largeEvenMarking_mono (fun _ _ _ _ _ _ _ => trivial) hJ) _θ hpd
   have hn : 2 ≤ n := by
     by_contra hlt
     rcases (by omega : n = 0 ∨ n = 1) with rfl | rfl

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerU7Conj
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerU7Lift
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerU7Proj
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA7Main
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -32,7 +33,7 @@ theorem exists_zeta_of_dvd (h : UnitaryFieldData p f K) (hQ : 3 ∣ p ^ f - 1) :
     ∃ ζ : K, IsPrimitiveRoot ζ 3 := by
   have : Finite K := h.finite
   apply exists_isPrimitiveRoot_three_of_dvd K
-  rw [hF_of h]
+  rw [LieType.Steinberg.card_eq_sq_of_unitaryFieldData h]
   obtain ⟨k, hk⟩ := hQ
   have hpos : 0 < p ^ f := pow_pos h.prime.pos f
   have hq : p ^ f = 3 * k + 1 := by omega

@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.StandardType.GGPGLTorality
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperMoreTypeA
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneFieldRoot
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSLInnerInvolution
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -97,13 +100,6 @@ theorem eq_diagonal_of_offDiag {M : Matrix (Fin d) (Fin d) K}
   · subst hij
     simp
   · rw [h i j hij, diagonal_apply_ne _ hij]
-
-theorem diag_ne_zero {D : GL (Fin d) K} {t : Fin d → K}
-    (hD : (D : Matrix (Fin d) (Fin d) K) = diagonal t) (i : Fin d) : t i ≠ 0 := by
-  intro h0
-  have hu := Matrix.isUnits_det_units D
-  rw [hD, Matrix.det_diagonal, Finset.prod_eq_zero (Finset.mem_univ i) h0] at hu
-  exact not_isUnit_zero hu
 
 theorem diag_mul_apply {D M : Matrix (Fin d) (Fin d) K} (hD : ∀ i j, i ≠ j → D i j = 0)
     (i j : Fin d) : (D * M) i j = D i i * M i j := by
@@ -234,14 +230,14 @@ theorem exists_twoSubgroup_frame (hd : 3 ≤ d) {p : ℕ} (hp : p.Prime) (hp2 : 
         diagonal (fun i => (Dm φ : Matrix (Fin d) (Fin d) K) i i) :=
       fun φ hφ => eq_diagonal_of_offDiag (hDm φ hφ).1
     have hDne : ∀ φ ∈ Eb, ∀ i, (Dm φ : Matrix (Fin d) (Fin d) K) i i ≠ 0 :=
-      fun φ hφ i => diag_ne_zero (hDdg φ hφ) i
+      fun φ hφ i => ne_zero_of_diagonal (hDdg φ hφ) i
     let Θ : Eb → K := fun φ =>
       (Dm φ : Matrix (Fin d) (Fin d) K) i₁ i₁ / (Dm φ : Matrix (Fin d) (Fin d) K) i₀ i₀
     have hΘp : ∀ φ : Eb, Θ φ ^ p = 1 := by
       intro φ
       have h1 : conjAut d K ((Dm φ) ^ p) = 1 := by
         rw [map_pow, (hDm φ φ.2).2, conj_pow, hEb.2 φ φ.2, mul_one, mul_inv_cancel]
-      obtain ⟨u, hu⟩ := (conjAut_eq_one_iff hd _).mp h1
+      obtain ⟨u, hu⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le hd _).mp h1
       have h2 : ∀ i, ((Dm φ : Matrix (Fin d) (Fin d) K) i i) ^ p = (u : K) := by
         intro i
         have h3 := congrFun (congrFun (congrArg (fun M : GL (Fin d) K =>
@@ -295,7 +291,7 @@ theorem exists_twoSubgroup_frame (hd : 3 ≤ d) {p : ℕ} (hp : p.Prime) (hp2 : 
         linear_combination h3
       have hall' := weights_all_of_ratio hcls ha hall hi₁ hratio
       have hD0 : (D : Matrix (Fin d) (Fin d) K) i₀ i₀ ≠ 0 :=
-        diag_ne_zero (eq_diagonal_of_offDiag hDdiag) i₀
+        ne_zero_of_diagonal (eq_diagonal_of_offDiag hDdiag) i₀
       have hsc : D = GeneralLinearGroup.scalar (Fin d) (Units.mk0 _ hD0) := by
         apply Units.ext
         conv_lhs => rw [eq_diagonal_of_offDiag hDdiag]
@@ -408,7 +404,7 @@ theorem ggInnerDiagBound_projSL_dvd {r p : ℕ} (hd : 3 ≤ d) (hp : p.Prime) (h
       (Subgroup.mem_zpowers f)))
   have hle' : Eb ⊔ Subgroup.zpowers f ≤ Eh := sup_le hle (Subgroup.zpowers_le.mpr hfEh)
   have hE'Eh : Eb ⊔ Subgroup.zpowers f = Eh :=
-    eq_of_lt_of_card_le hp ((isPGroup_of_isElemAbelian hEh).to_le hle') hlt hle' hcard
+    eq_of_lt_of_card_le hp ((Open.IsElemAbelian.isPGroup hEh).to_le hle') hlt hle' hcard
   exact ⟨U, hU1, hU2, fun φ hφ u hu =>
     OrthBstarOdd.apply_mem_of_mem_stabSub (hstab (hE'Eh ▸ hφ)) hu⟩
 
@@ -433,7 +429,7 @@ theorem recipeLinear_innerDiagBound_dvd {d m p : ℕ} (hp : p.Prime) (hpN : p �
     · rw [h0, pow_zero] at hK
       omega
     · exact h0
-  have hp2 : p ≠ 2 := TypeA.prime_ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
   have hp3 : 3 ≤ p := by
     have := hp.two_le
     omega
@@ -447,7 +443,7 @@ theorem recipeLinear_innerDiagBound_dvd {d m p : ℕ} (hp : p.Prime) (hpN : p �
   rcases (show d = 3 ∨ d = 4 ∨ 5 ≤ d by omega) with h3 | h4 | h5
   · subst h3
     have hlift : GGTorusLift p 0 (LargeEvenProj (LargeEvenSLGroup (Fin 3) K)) :=
-      TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv 3 K)
+      TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv 3 K)
         (TypeA.ggTorusLift_zero (TypeA.two_dvd_card_projectiveSL (by norm_num)))
     exact ⟨0, hlift, ggInnerDiagBound_of_mulEquiv (TypeA.recipeEquiv 3 K) hI hI'
       (ggInnerDiagBound_projSL_dvd (by norm_num) hp hp2 hpK (Or.inr (by norm_num)))⟩
@@ -456,7 +452,7 @@ theorem recipeLinear_innerDiagBound_dvd {d m p : ℕ} (hp : p.Prime) (hpN : p �
     have h1 : p ∣ 2 ^ 2 := by norm_num; exact hpd
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h1))
   · have hsec : TypeA.SLHasSections d K := TypeA.slHasSections_of_five_le h5
-    exact ⟨d - 2, TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv d K)
+    exact ⟨d - 2, TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv d K)
       (TypeA.ggTorusLift_sub_two hp hpK hd hsec),
       ggInnerDiagBound_of_mulEquiv (TypeA.recipeEquiv d K) hI hI'
         (ggInnerDiagBound_projSL_dvd hd3 hp hp2 hpK (Or.inl le_rfl))⟩

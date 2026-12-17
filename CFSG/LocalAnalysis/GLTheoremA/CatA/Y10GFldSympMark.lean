@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GField
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public section
 
@@ -31,22 +32,6 @@ theorem exists_conjAut_eq_of_mem_matConjImage {i : MulAut (StatedProj (StatedSp 
   exact (hgraph y (conjSp m K ⟨A, mem_gsp_of_mem_largeEvenGSpSet hA⟩ y)
     (coe_conjSp _ y)).symm
 
-theorem conjAut_mem_matConjImage (A : gsp m K) :
-    conjAut m K A ∈
-      LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSpGroup K m)) (LargeEvenGSpSet K m) := by
-  obtain ⟨μ, hμ⟩ := mem_gsp.mp A.2
-  refine ⟨(A : GL (Fin m ⊕ Fin m) K), ⟨(μ : K), μ.ne_zero, ?_⟩, ?_⟩
-  · simpa [largeEvenSpForm_def, formJ] using hμ
-  · intro h h' hh'
-    have hproj : LargeEvenProjMk (LargeEvenSpGroup K m) h = proj m K h := rfl
-    have hproj' : LargeEvenProjMk (LargeEvenSpGroup K m) h' = proj m K h' := rfl
-    rw [hproj, hproj', conjAut_proj]
-    have hcoe : ((conjSp m K A h : StatedSp m K) : GL (Fin m ⊕ Fin m) K) =
-        (h' : GL (Fin m ⊕ Fin m) K) := by
-      rw [coe_conjSp]
-      exact hh'.symm
-    exact congrArg (proj m K) (Subtype.ext hcoe)
-
 theorem exists_fieldAut_eq_of_mem_matFieldImage {f : MulAut (StatedProj (StatedSp m K))}
     (hf : f ∈ LargeEvenMatFieldImage (LargeEvenProjMk (LargeEvenSpGroup K m))) :
     ∃ σ : K ≃+* K, fieldAut m K σ = f := by
@@ -57,22 +42,6 @@ theorem exists_fieldAut_eq_of_mem_matFieldImage {f : MulAut (StatedProj (StatedS
   have hy : (↑y : StatedProj (StatedSp m K)) = proj m K y := rfl
   rw [hy, fieldAut_proj]
   exact (hgraph y (fieldSp m K σ y) (coe_fieldSp σ y)).symm
-
-theorem ringEquiv_eq_one_of_card_eq_two [Finite K] (hK : Nat.card K = 2) (σ : K ≃+* K) :
-    σ = 1 := by
-  classical
-  let := Fintype.ofFinite K
-  have hcard : ({0, 1} : Finset K).card = Fintype.card K := by
-    rw [Finset.card_insert_of_notMem, Finset.card_singleton, Fintype.card_eq_nat_card, hK]
-    simp
-  have huniv : ({0, 1} : Finset K) = Finset.univ :=
-    Finset.eq_univ_of_card _ hcard
-  have hmem : ∀ x : K, x = 0 ∨ x = 1 := by
-    intro x
-    have hx : x ∈ ({0, 1} : Finset K) := by rw [huniv]; exact Finset.mem_univ x
-    simpa using hx
-  ext x
-  rcases hmem x with rfl | rfl <;> simp
 
 theorem fieldKind_symp_data {S : Type} [Group S] [Finite S] {labK : GLALabel} {α : MulAut S}
     (hcen : Subgroup.center S = ⊥) (hFam : FamSymp labK) (hfld : FieldKind S labK α) :
@@ -96,7 +65,7 @@ theorem fieldKind_symp_data {S : Type} [Group S] [Finite S] {labK : GLALabel} {�
     obtain ⟨K, hK, hKf, hcard, hQ'⟩ := hraw
     obtain ⟨-, -, θ, -, ⟨i, hi, f, hf, hind⟩, hnot⟩ := hQ'
     obtain ⟨σ, hfσ⟩ := hf
-    have hσ1 : σ = 1 := ringEquiv_eq_one_of_card_eq_two hcard σ
+    have hσ1 : σ = 1 := CatB.U42Cat.E81C.ringEquiv_eq_one hcard σ
     let H : Subgroup (GL (Fin 2 ⊕ Fin 2) K) :=
       ⁅LargeEvenSpGroup K 2, LargeEvenSpGroup K 2⁆
     have hfix : ∀ r : LargeEvenProj H, f r = r := by
@@ -145,7 +114,7 @@ theorem fieldKind_symp_data {S : Type} [Group S] [Finite S] {labK : GLALabel} {�
       intro hu
       obtain ⟨B, hB⟩ := mem_spLinearAutGroup_iff.mp hu
       apply hnot
-      refine ⟨conjAut labK.rank K B, conjAut_mem_matConjImage B, ?_⟩
+      refine ⟨conjAut labK.rank K B, StandardType.NbrGraphSymplectic.conjAut_mem B, ?_⟩
       have hBu : conjAut labK.rank K B = i * f := by simpa [u] using hB
       simpa [← hBu] using hind
     have hc : (canonLabel labK).n = labK.n := by simp [canonLabel, ht]

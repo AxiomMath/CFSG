@@ -22,7 +22,7 @@ theorem exists_H_conj_of_frattini {X : Type*} [Group X] {H V : Subgroup X}
     have : g = (g⁻¹)⁻¹ := (inv_inv g).symm
     rw [this, hgky]; group
   rw [e, ← CFSG.CGT.Timmesfeld75.conjSubgroup_conjSubgroup,
-    CFSG.RankThree.GF2n.conjSubgroup_eq_self_iff.mpr ((Subgroup.normalizer _).inv_mem hk)]
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr ((Subgroup.normalizer _).inv_mem hk)]
 
 @[expose] def CentTwoInV (hc : Ctx M Q Z B) (t : G) (Z0 : Subgroup G) : Prop :=
   ∀ k ∈ bar M Q (NormH0 M Z Z0), IsPGroup 2 (Subgroup.zpowers k) →
@@ -69,19 +69,19 @@ theorem Ctx.tiConfigC (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec7Hyp hc n t)
   · intro g x hx hx1 hgx
     obtain ⟨g', rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) g
     obtain ⟨x', rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) x
-    have hx'Z : (x' : G) ∈ Z0 := (mk_mem_bar_iff_sec4 hQZ0 x').mp hx
+    have hx'Z : (x' : G) ∈ Z0 := (mk_mem_bar_iff hQZ0 x').mp hx
     have hx'Q : (x' : G) ∉ Q := fun h => hx1 ((QuotientGroup.eq_one_iff x').mpr h)
-    rw [← map_inv, ← map_mul, ← map_mul, mk_mem_bar_iff_sec4 hQZ0] at hgx
+    rw [← map_inv, ← map_mul, ← map_mul, mk_mem_bar_iff hQZ0] at hgx
     exact mk_mem_normalizer_bar_of_normalizer hQZ0 g' (hTI g' g'.2 x' hx'Z hx'Q hgx)
   · rw [← hKbar]
     exact bar_mono' hNK
   · intro k hk
     rw [← hKbar] at hk
     obtain ⟨k', rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) k
-    have hk' : (k' : G) ∈ NormH0 M Z Z0 := (mk_mem_bar_iff_sec4 hQN k').mp hk
+    have hk' : (k' : G) ∈ NormH0 M Z Z0 := (mk_mem_bar_iff hQN k').mp hk
     have hcn := sec7_conj_CN_eq hZt hZcard hc hs hZ0 hk'
     exact mk_mem_normalizer_bar_of_normalizer (hc.Q_le_CN' ht) k'
-      (conjSubgroup_eq_self_iff.mp hcn)
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hcn)
   · intro k hk hk2 hkc
     rw [← hKbar] at hk
     exact hC k hk hk2 hkc
@@ -128,7 +128,7 @@ theorem Ctx.exists_H0_conj (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec7Hyp hc
   obtain ⟨hb, hbH, hbeq⟩ := exists_H_conj_of_frattini
     (hconf.frattini_conj hHn) (QuotientGroup.mk' (Q.subgroupOf M) ⟨g, hg⟩)
   obtain ⟨h, rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) hb
-  have hhH : (h : G) ∈ H0 M Z := (mk_mem_bar_iff_sec4 hQH h).mp hbH
+  have hhH : (h : G) ∈ H0 M Z := (mk_mem_bar_iff hQH h).mp hbH
   refine ⟨h, hhH, ?_⟩
   rw [conjSubgroup_bar hQZ0 hQM ⟨g, hg⟩, conjSubgroup_bar hQZ0 hQM h] at hbeq
   exact bar_injective_of_ge (Q_le_conjSubgroup hQZ0 hQM ⟨g, hg⟩)

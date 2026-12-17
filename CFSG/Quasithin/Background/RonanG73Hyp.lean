@@ -12,18 +12,6 @@ namespace CFSG.Quasithin.RonanG73
 
 open CFSG.Quasithin CFSG.Quasithin.G11 CFSG.Open
 
-theorem isElemAbelian_subgroupOf {M : Type*} [Group M] {A : Subgroup M} (hA : IsElemAbelian 2 A)
-    (K : Subgroup M) : IsElemAbelian 2 (A.subgroupOf K) := by
-  obtain ⟨hcomm, hpow⟩ := hA
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · apply Subtype.ext
-    apply Subtype.ext
-    have := hcomm.is_comm.comm ⟨(a : ↥K).1, a.2⟩ ⟨(b : ↥K).1, b.2⟩
-    exact congrArg (fun z : ↥A => (z : M)) this
-  · apply Subtype.ext
-    have := hpow (x : M) hx
-    simpa using this
-
 theorem isSQTKCat_of_sup_elemAbelian {X : Type} [Group X] [Finite X] (L A : Subgroup X)
     [L.Normal] (hA : IsElemAbelian 2 A) (hX : L ⊔ A = ⊤)
     (hL : CFSG.SectionRank.IsSQTKCat ↥L) : CFSG.SectionRank.IsSQTKCat X := by
@@ -107,7 +95,7 @@ theorem isQuotientOfSQTKTauCeti_sup {M : Type} [Group M] [Finite M] {L A : Subgr
       Subgroup.map_subgroupOf_eq_of_le hAΓ, Subgroup.map_top, Subgroup.range_subtype]
   have hSQTK : CFSG.SectionRank.IsSQTKCat ↥Γ := by
     refine isSQTKCat_of_sup_elemAbelian (L.subgroupOf Γ) (A.subgroupOf Γ)
-      (isElemAbelian_subgroupOf hA Γ) hsup ?_
+      (CGT.T75I.isElemAbelian_comap_subtype hA Γ) hsup ?_
     exact hL.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLΓ)
   exact ⟨↥Γ, inferInstance, inferInstance, tc_of_isStronglyQuasithin hSQTK.1, hSQTK.2,
     MonoidHom.id _, Function.surjective_id⟩
@@ -120,7 +108,7 @@ theorem exists_g93Hyp {G L : Subgroup (GLV V)} [Finite ↥G] (hLG : L ≤ G)
     (hd : Module.finrank (ZMod 2) V ≤ 2 * (twoRank ↥G + 1)) :
     ∃ Γ A : Subgroup (GLV V), Γ ≤ G ∧ G93Hyp Γ A L L (twoRank ↥G) := by
   have : Finite (GLV V) :=
-    CFSG.Quasithin.Background.Harris.OrdinaryProofs.finite_GLV_of_finite (V := V)
+    SzG11S.M12Vec.finite_glv (V := V)
   obtain ⟨A, hAG, hAel, hAcard⟩ := exists_elemAbelian_twoRank G
   have hΓG : L ⊔ A ≤ G := sup_le hLG hAG
   have hLΓ : L ≤ L ⊔ A := le_sup_left
@@ -137,7 +125,7 @@ theorem exists_g93Hyp {G L : Subgroup (GLV V)} [Finite ↥G] (hLG : L ≤ G)
     (Subgroup.normal_subgroupOf_iff hLΓ).2 fun l γ hl hγ => hΓnorm γ hγ l hl
   have hq' : CFSG.Open.IsQuasisimple ↥L := ⟨hq.1.commutator_eq_top, hq.2.1⟩
   have hA2 : IsPGroup 2 ↥A :=
-    CFSG.Quasithin.Background.Harris.OrdinaryProofs.isPGroup_two_of_isElemAbelian hAel
+    G92.isPGroup_two_of_elem hAel
   refine ⟨L ⊔ A, A, hΓG, ?_⟩
   exact
   { quotient := isQuotientOfSQTKTauCeti_sup hΓnorm hAel hS

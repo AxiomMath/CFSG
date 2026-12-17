@@ -64,7 +64,7 @@ theorem card_center_sylow_B {L : Type} [Group L] [Finite L]
     ∀ Q : Sylow 5 L, Nat.card (Subgroup.center ↥(Q : Subgroup L)) = 5 := by
   have h5L : (Nat.card L).factorization 5 = 6 := by
     rw [Nat.card_congr (e : L ≃* NativeSporadic.Carrier .B).toEquiv]
-    exact factorization_card_B_five
+    exact RankThree.PartTwo.Sec4.Census.Karpilovsky.ComponentPrimary.BScal.factorization_card_B_five
   let q : Fin 4 → L := e.symm ∘ qFive
   have hR : Rel (e.symm xFive) (e.symm hFive) q (e.symm zFive) := bFiveRel.map e.symm
   intro S

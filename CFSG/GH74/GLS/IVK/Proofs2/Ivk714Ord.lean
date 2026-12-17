@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk714Comp
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Seven
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 

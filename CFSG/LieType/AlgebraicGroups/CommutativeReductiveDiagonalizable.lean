@@ -18,7 +18,7 @@ public import TauCeti.Algebra.HopfAlgebra.HopfIdeal.Reduction
 public import TauCeti.Algebra.AlgebraicGroup.Connected.GroupScheme
 public import TauCeti.Algebra.AlgebraicGroup.Connected.ComponentGroup.TrivialIdentity
 public import TauCeti.Algebra.AlgebraicGroup.Smooth.IdentityComponent
-public import TauCeti.Algebra.AlgebraicGroup.Smooth.AlgebraicallyClosed
+public import TauCeti.Algebra.AlgebraicGroup.Smooth.PerfectField
 public import TauCeti.RingTheory.FiniteType.PointSeparation
 public import TauCeti.RingTheory.FiniteType.Tensor.Product
 public import TauCeti.RingTheory.Idempotents.Connected.Spectrum
@@ -381,21 +381,21 @@ def jordanFiberIdeal (u : WithConv (B →ₐ[K] K)) : Ideal B :=
 omit hN in
 theorem jordanFiberIdeal_le_ker_iff (hN : Algebra.adjoin K (N : Set B) = ⊤)
     (g u : WithConv (B →ₐ[K] K)) :
-    jordanFiberIdeal N u ≤ RingHom.ker g.ofConv ↔
+    jordanFiberIdeal N u ≤ RingHom.ker g.ofConv.toRingHom ↔
       HopfAlgebra.Point.unipotentPart K B K g = u := by
   constructor
   · intro hle
     refine point_eq_of_forall_genWeightSpace hN fun χ v hv => ?_
-    have hmem : (v : B) - u.ofConv (v : B) • wtChar N χ ∈ RingHom.ker g.ofConv :=
+    have hmem : (v : B) - u.ofConv (v : B) • wtChar N χ ∈ RingHom.ker g.ofConv.toRingHom :=
       hle (Ideal.subset_span ⟨χ, v, hv, rfl⟩)
-    rw [RingHom.mem_ker, map_sub, map_smul, smul_eq_mul, eval_eq_wtChar_mul N χ g v hv,
-      sub_eq_zero] at hmem
+    rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub, map_smul,
+      smul_eq_mul, eval_eq_wtChar_mul N χ g v hv, sub_eq_zero] at hmem
     exact mul_left_cancel₀ (eval_wtChar_ne_zero N χ g) (hmem.trans (mul_comm _ _))
   · rintro rfl
     rw [jordanFiberIdeal, Ideal.span_le]
     rintro b ⟨χ, v, hv, rfl⟩
-    rw [SetLike.mem_coe, RingHom.mem_ker, map_sub, map_smul, smul_eq_mul,
-      eval_eq_wtChar_mul N χ g v hv, mul_comm, sub_self]
+    rw [SetLike.mem_coe, RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub,
+      map_smul, smul_eq_mul, eval_eq_wtChar_mul N χ g v hv, mul_comm, sub_self]
 
 theorem unipotentPart_eq_one [ConnectedSpace (PrimeSpectrum B)]
     (hfin : (Set.range (HopfAlgebra.Point.unipotentPart K B K)).Finite)
@@ -405,7 +405,7 @@ theorem unipotentPart_eq_one [ConnectedSpace (PrimeSpectrum B)]
   set I₁ := jordanFiberIdeal N 1
   set I' := F.inf (jordanFiberIdeal N)
   have hcover : ∀ h : WithConv (B →ₐ[K] K),
-      I₁ ≤ RingHom.ker h.ofConv ∨ I' ≤ RingHom.ker h.ofConv := by
+      I₁ ≤ RingHom.ker h.ofConv.toRingHom ∨ I' ≤ RingHom.ker h.ofConv.toRingHom := by
     intro h
     by_cases hu : HopfAlgebra.Point.unipotentPart K B K h = 1
     · exact Or.inl ((jordanFiberIdeal_le_ker_iff hN h 1).mpr hu)
@@ -418,8 +418,8 @@ theorem unipotentPart_eq_one [ConnectedSpace (PrimeSpectrum B)]
       hne (Ideal.radical_eq_top.mp ((Ideal.eq_top_iff_one _).mpr h))
     obtain ⟨f, hf, -⟩ :=
       exists_algHom_apply_ne_zero_of_notMem_radical (k := K) (K := K) (I₁ ⊔ I') h1
-    have hI1 : I₁ ≤ RingHom.ker (toConv f).ofConv := le_sup_left.trans hf
-    have hI' : I' ≤ RingHom.ker (toConv f).ofConv := le_sup_right.trans hf
+    have hI1 : I₁ ≤ RingHom.ker (toConv f).ofConv.toRingHom := le_sup_left.trans hf
+    have hI' : I' ≤ RingHom.ker (toConv f).ofConv.toRingHom := le_sup_right.trans hf
     have hu1 := (jordanFiberIdeal_le_ker_iff hN (toConv f) 1).mp hI1
     obtain ⟨w, hw, hwle⟩ := (Ideal.IsPrime.inf_le' (RingHom.ker_isPrime _)).mp hI'
     have hw' := (jordanFiberIdeal_le_ker_iff hN (toConv f) w).mp hwle
@@ -451,7 +451,7 @@ theorem unipotentPart_eq_one [ConnectedSpace (PrimeSpectrum B)]
       exact zero_ne_one this
     · exact h1
   by_contra hg
-  have hI' : I' ≤ RingHom.ker g.ofConv := (hcover g).resolve_left fun h =>
+  have hI' : I' ≤ RingHom.ker g.ofConv.toRingHom := (hcover g).resolve_left fun h =>
     hg ((jordanFiberIdeal_le_ker_iff hN g 1).mp h)
   have h0 := RingHom.mem_ker.mp (hI' he)
   rw [he1, map_one] at h0
@@ -516,7 +516,7 @@ def characterKernel (B : FiniteTypeCommHopfAlgCat.{u, u} K) : HopfIdeal K B :=
 omit [IsAlgClosed K] in
 theorem characterKernel_le_ker_iff (B : FiniteTypeCommHopfAlgCat.{u, u} K)
     (p : WithConv (B →ₐ[K] K)) :
-    (characterKernel B).toIdeal ≤ RingHom.ker p.ofConv ↔
+    (characterKernel B).toIdeal ≤ RingHom.ker p.ofConv.toRingHom ↔
       ∀ x : GroupLike K B, p.ofConv x = 1 := by
   rw [characterKernel, HopfIdeal.map_toIdeal, Ideal.map_le_iff_le_comap]
   constructor
@@ -589,7 +589,7 @@ theorem finite_setOf_forall_groupLike_eq_one (B : FiniteTypeCommHopfAlgCat.{u, u
       (FiniteTypeCommHopfAlgCat.geometricallyConnected_identityComponent Qr)
   have : IsReduced Qr := HopfIdeal.isReduced_quotient_reduction K Q
   have : Algebra.Smooth K Qr := (smoothCommHopfAlgProperty_iff Qr.obj).mp
-    (smoothCommHopfAlgProperty_of_isAlgClosed_of_isReduced K Qr.obj)
+    (smoothCommHopfAlgProperty_of_perfectField_of_isReduced K Qr.obj)
   have hzsm : Algebra.Smooth K (FiniteTypeCommHopfAlgCat.identityComponent Qr) :=
     FiniteTypeCommHopfAlgCat.smooth_identityComponent Qr
   have hIsm : Algebra.Smooth K (FiniteTypeCommHopfAlgCat.quotient B Ic) :=
@@ -696,7 +696,7 @@ theorem multiplicativeType_of_reductive_of_isCocomm (H : FiniteTypeCommHopfAlgCa
   have : Algebra.Smooth (AlgebraicClosure k) B :=
     @Algebra.Smooth.baseChange k _ H (AlgebraicClosure k) _ _ _ _ hH.smooth
   have : IsReduced B :=
-    (smoothCommHopfAlgProperty_iff_isReduced_of_isAlgClosed (AlgebraicClosure k) B.obj).mp
+    (smoothCommHopfAlgProperty_iff_isReduced_of_perfectField (AlgebraicClosure k) B.obj).mp
       ((smoothCommHopfAlgProperty_iff _).mpr inferInstance)
   have : ConnectedSpace (PrimeSpectrum B) :=
     hH.geometricallyConnected.connectedSpace_algebraicClosureBaseChange

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermExt
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermExt
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermIso
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermExtCheck
+import CFSG.Init.Core
 
 public section
 
@@ -21,7 +22,7 @@ theorem yK_sound {n : ℕ} (hn : n ≤ 32) {N d : ℕ} (L A : List (Perm (Fin n)
       A.all (fun g => (elts (RN.enc : Perm (Fin n) → RN n) d L).contains (RN.enc g)) = true := by
   subst hL hA
   unfold yK at h
-  rw [P.andB_iff, P.andB_iff, P.beq_iff, P.allL_map, LK.closedK_iff hn, LK.sizeK_eq hn] at h
+  rw [P.andB_iff, P.andB_iff, beq_eq_true, P.allL_map, LK.closedK_iff hn, LK.sizeK_eq hn] at h
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨h1, h2, ?_⟩
   rw [List.all_eq_true]

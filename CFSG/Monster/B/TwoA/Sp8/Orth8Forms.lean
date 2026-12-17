@@ -5,6 +5,7 @@ public import CFSG.Monster.B.TwoA.Sp8.Orth8FormsBase
 
 public import Certificates.Certificate3112
 public import CFSG.Monster.B.TwoA.Sp8.Orth8Image
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -14,10 +15,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.Monster.B.TwoA.Sp8
 
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.B CFSG.Monster.B.TwoA
-
-theorem card_zeros_one : ∀ v : V8, qPoly v = 1 →
-    (Finset.univ.filter fun w : V8 => qPoly (w + v) + 1 = 0).card = 136 :=
-  Certificates.certificate3112
 
 theorem qv_mem_minusForms
     {v : V8} (hv : qPoly v = 0) : qv v ∈ minusForms := by
@@ -37,7 +34,7 @@ theorem not_mem_minusForms {v : V8} (hv : qPoly v = 1) : qv v ∉
   rintro ⟨-, ⟨e⟩⟩
   have h1 := card_zeros_of_equivalent (e.trans isometryEquivQuadMinus.symm)
   rw [card_zeros_qForm] at h1
-  have h2 := card_zeros_one v hv
+  have h2 := Certificates.certificate3112 v hv
   simp only [qv_apply', hv] at h1
   omega
 

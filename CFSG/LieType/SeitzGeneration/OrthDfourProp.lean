@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.OrthGenLinear
 public import CFSG.LieType.SeitzGeneration.OrthCommutator
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.KE.CTCasesE6Glue
 public import CFSG.RankThree.PartOne.KE.CTCasesCyclo
 public import CFSG.RankThree.Chevalley.SteinbergBNExceptionalCyclotomicExhaustion
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+import CFSG.Shared.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 
 public section
 
@@ -22,25 +24,25 @@ theorem exhaustionPhi_eq_cyclotomic {e : ℕ} (he : e ∈ cycloIdx) :
     simp only [exhaustionPhi]
   · rw [cyclotomic_int_2]
     simp only [exhaustionPhi]
-  · rw [cyclotomic_int_3]
+  · rw [cyclotomic_three_eq]
     simp only [exhaustionPhi]
-  · rw [cyclotomic_int_4]
+  · rw [LieType.SeitzGeneration.cyclotomic_four_eq]
     simp only [exhaustionPhi]
-  · rw [cyclotomic_int_5]
+  · rw [cyclotomic_five_eq]
     simp only [exhaustionPhi]
-  · rw [cyclotomic_int_6]
+  · rw [LieType.SeitzGeneration.cyclotomic_six_eq]
     simp only [exhaustionPhi]
-  · rw [cyclotomic_int_7]
+  · rw [cyclotomic_seven_eq]
     simp only [exhaustionPhi]
   · rw [cyclotomic_int_8]
     simp only [exhaustionPhi]
-  · rw [cyclotomic_int_10]
+  · rw [LieType.SeitzGeneration.cyclotomic_ten_eq]
     simp only [exhaustionPhi]
   · rw [cyclotomic_int_12]
     simp only [exhaustionPhi]
-  · rw [cyclotomic_int_14]
+  · rw [LieType.SeitzGeneration.cyclotomic_fourteen_eq]
     simp only [exhaustionPhi]
-  · rw [cyclotomic_int_15]
+  · rw [LieType.SeitzGeneration.cyclotomic_fifteen_eq]
     simp only [exhaustionPhi]
   · rw [cyclotomic_int_20]
     simp only [exhaustionPhi]

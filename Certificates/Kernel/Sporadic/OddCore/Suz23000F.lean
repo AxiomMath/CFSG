@@ -39,7 +39,7 @@ theorem betaK_parts : (∀ h < 23, cn (GH h) = true) ∧ cn BK = true ∧
   obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
   refine ⟨allN_spec h1, h2, allN_spec h3, notB_beq h4, notB_beq h5, fun k hk => ?_, notB_beq h7⟩
   have e := allN_spec h6 k hk
-  rw [OddCore.strictB_app] at e
+  rw [CFSG.KS.PF.strictB_eqP] at e
   cases e1 : Nat.beq (pc (GH (k + 1)) BK) (pc BK (GH (k + 1)))
   · rw [e1] at e
     simpa using e
@@ -53,12 +53,10 @@ theorem gh_get {h : Nat} (h1 : 1 ≤ h) (h2 : h ≤ 22) :
   change 32 + (h - 1) = 31 + h
   omega
 
-theorem pid_canon : cn (pidn 1782 11) = true := (PP.id (n := 1782) (w := 11) rfl).1
-
 theorem innerWordArr_eq : ∀ w : List Nat, (∀ h ∈ w, 1 ≤ h ∧ h ≤ 22) →
     innerWordArr 0 w = unpack 1782 11 (wordTabK 1782 11 (mask 11) (pidn 1782 11) GH w) ∧
       cn (wordTabK 1782 11 (mask 11) (pidn 1782 11) GH w) = true
-  | [], _ => ⟨idA_eq (n := 1782) (w := 11) rfl, pid_canon⟩
+  | [], _ => ⟨idA_eq (n := 1782) (w := 11) rfl, SuzTwCF.canP⟩
   | h :: rest, hw => by
     obtain ⟨ih1, ih2⟩ := innerWordArr_eq rest fun h' hh' => hw h' (List.mem_cons_of_mem h hh')
     have hh := hw h List.mem_cons_self
@@ -66,7 +64,7 @@ theorem innerWordArr_eq : ∀ w : List Nat, (∀ h ∈ w, 1 ≤ h ∧ h ≤ 22) 
     have e : wordTabK 1782 11 (mask 11) (pidn 1782 11) GH (h :: rest) =
         pc (GH h) (wordTabK 1782 11 (mask 11) (pidn 1782 11) GH rest) := by
       change strictN (wordTabK 1782 11 (mask 11) (pidn 1782 11) GH rest) (fun acc => pc (GH h) acc) = _
-      rw [strictN_app']
+      rw [QMdlK.strictN_q]
     have e2 : innerWordArr 0 (h :: rest) = compA 1782 (invInnerGenArrs 0)[h - 1]! (innerWordArr 0 rest) :=
       rfl
     rw [e, e2, ih1, gh_get hh.1 hh.2]
@@ -75,8 +73,6 @@ theorem innerWordArr_eq : ∀ w : List Nat, (∀ h ∈ w, 1 ≤ h ∧ h ≤ 22) 
 theorem betaWord_ok : ∀ h ∈ betaWord, 1 ≤ h ∧ h ≤ 22 := by decide
 
 theorem betaArr_eq : betaArr = unpack 1782 11 BK := (innerWordArr_eq betaWord betaWord_ok).1
-
-theorem t0_eq : tArr 0 = unpack 1782 11 (SuzTP 0) := (OddCore.rep_facts (i := 0) (by norm_num)).1
 
 theorem t0_canon : cn (SuzTP 0) = true := (OddCore.rep_facts (i := 0) (by norm_num)).2.1
 
@@ -98,18 +94,18 @@ theorem betaOK_true : betaOK = true := by
     have hlt := fix0_facts.2.2 _ hx
     have e := hfix a (by rw [← fix0_facts.1]; exact ha)
     rw [nget_get fix0L ha] at e
-    rw [betaArr_eq, unpack_getElem!, ite_eq_left hlt, beq_iff_eq]
+    rw [betaArr_eq, WordF.getElem!_unpack, ite_eq_left hlt, beq_iff_eq]
     exact Nat.eq_of_beq_eq_true e
-  · rw [betaArr_eq, idA_eq (n := 1782) (w := 11) rfl, eqA_unpack hB pid_canon]
+  · rw [betaArr_eq, idA_eq (n := 1782) (w := 11) rfl, eqA_unpack hB SuzTwCF.canP]
     exact hid
-  · rw [betaArr_eq, t0_eq, eqA_unpack hB t0_canon]
+  · rw [betaArr_eq, S26990.t0_eq, eqA_unpack hB t0_canon]
     exact ht
   · rw [hsz]
     simp only [allBelow, List.all_eq_true, List.mem_range]
     intro k hk
     have hg := hG (k + 1) (by omega)
     unfold betaConjOK tBetaArr
-    rw [gen_get hk, betaArr_eq, t0_eq, compA_unpack hg hB, compA_unpack hB hg,
+    rw [gen_get hk, betaArr_eq, S26990.t0_eq, compA_unpack hg hB, compA_unpack hB hg,
       compA_unpack t0_canon hB, compA_unpack (canonK_pcomp t0_canon hB) hg,
       eqA_unpack (canonK_pcomp hg hB) (canonK_pcomp hB hg),
       eqA_unpack (canonK_pcomp hg hB) (canonK_pcomp (canonK_pcomp t0_canon hB) hg)]
@@ -190,9 +186,9 @@ theorem pinOK_true : pinOK = true := by
   · obtain ⟨hlet, hfix⟩ := (bAnd_iff _ _).1 (hA' w hw)
     have hj := letters_of hlet
     refine ⟨fun j hjw => ?_, ?_⟩
-    · rw [dGens_size', decide_eq_true_eq]
+    · rw [CFSG.Sporadic.SuzOddCore.dGens_size, decide_eq_true_eq]
       exact hj j hjw
-    · rw [(pw_eq hj).1, unpack_getElem!, ite_eq_left hp42]
+    · rw [(pw_eq hj).1, WordF.getElem!_unpack, ite_eq_left hp42]
       exact Nat.eq_of_beq_eq_true hfix
   · have e := allN_spec hB q hq
     by_cases hqp : q = p
@@ -208,7 +204,7 @@ theorem pinOK_true : pinOK = true := by
       right
       rw [List.any_eq_true]
       refine ⟨w, hw, ?_⟩
-      rw [(pw_eq hj).1, unpack_getElem!, ite_eq_left hq, bne_iff_ne, ne_eq]
+      rw [(pw_eq hj).1, WordF.getElem!_unpack, ite_eq_left hq, bne_iff_ne, ne_eq]
       intro he
       rw [he, Nat.beq_refl] at hmv
       exact absurd hmv (by decide)

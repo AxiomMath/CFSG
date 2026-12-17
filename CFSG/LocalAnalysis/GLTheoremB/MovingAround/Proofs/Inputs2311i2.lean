@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311i
 public import CFSG.LieType.SeitzGeneration.ExcHigh.TwE6FiveMain
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -96,7 +98,7 @@ theorem twE6TwoUniNative_even (K : Type) [Field K] [Finite K] (σ : K ≃+* K) {
   have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
   obtain ⟨ψ₁, hk₁, -, hX₁⟩ := TwFive.twE6SU6Cover_five K σ 2 f Nat.prime_two hf hK hσ p hp5 hpq
   obtain ⟨Ψ, hΨker, hΨrange⟩ := exists_psi_d4 Nat.prime_two hf σ' hkcard
-  have := finite_spinPlus_four (RingHom.eqLocusField σ' (RingHom.id K))
+  have := ExcHigh.finite_spinGroup_quadPlus_four (RingHom.eqLocusField σ' (RingHom.id K))
   have hcen := not_dvd_card_center_spinPlus_four hpF.out hp5 hpk1
   have hcomm : ∀ t x, Commute (torusG σ' t) (Ψ x) := fun t x => by
     have hmem : Ψ x ∈ d4Group σ' := by
@@ -251,7 +253,7 @@ theorem uniSeitzPlanes_twE6Two_inner_even :
   have : Fact p.Prime := ⟨hp⟩
   have hZ : Subgroup.center ↥(twistedE6RootGroup K σ) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
-  have hinj := conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot hZ)
+  have hinj := conj_injective_of_mulEquiv e (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ)
   rw [hq2] at hK hσ
   have hpq' : p ∣ 2 ^ q.exponent + 1 := by
     rw [← hq2, ← PrimePower.card_def]
@@ -283,7 +285,7 @@ theorem uniSeitzPlanes_twE6ThreeFour_inner_even :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hZ : Subgroup.center ↥(twistedE6RootGroup K σ) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
-  have hinj := conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot hZ)
+  have hinj := conj_injective_of_mulEquiv e (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ)
   rw [hq2] at hK hσ
   have hf := q.exponent_pos
   have hord' : orderOf (((2 ^ q.exponent : ℕ)) : ZMod p) = 3 ∨
@@ -336,8 +338,8 @@ theorem orderOf_eq_six_of_degCountTw {p q : ℕ} (hp : p.Prime) (hq : 1 ≤ q) (
   have key : ∀ e ≤ 60, 2 ≤ CFSG.LieType.SeitzGeneration.degCountTw e →
       e = 1 ∨ e = 2 ∨ e = 3 ∨ e = 4 ∨ e = 6 := by decide
   rcases key _ h60 hdeg with he | he | he | he | he
-  · exact absurd (Inputs2311h.dvd_sub_one_of_orderOf_eq_one_even hq he) h1
-  · exact absurd (Inputs2311h.dvd_add_one_of_orderOf_eq_two_even hp he) h2
+  · exact absurd (dvd_sub_one_of_orderOf_eq_one' hq he) h1
+  · exact absurd (dvd_add_one_of_orderOf_eq_two hp he) h2
   · exact absurd he h3
   · exact absurd he h4
   · exact he

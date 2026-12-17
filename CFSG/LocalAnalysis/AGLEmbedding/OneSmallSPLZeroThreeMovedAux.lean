@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.AltFiveRankTools
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNFGroup
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualToolsAux
 import CFSG.LocalAnalysis.ComponentInitial.GroupComponents
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 namespace CFSG.AGLEmbedding
@@ -12,13 +15,6 @@ namespace CFSG.AGLEmbedding
 open CFSG.Open
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-theorem one_le_pRank_three_zpowers {y : Y} (hy3 : y ^ 3 = 1) (hy1 : y ≠ 1) :
-    1 ≤ CFSG.Open.pRank 3 (Subgroup.zpowers y) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact le_csSup (CFSG.PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three _)
-    ⟨Subgroup.zpowers y, le_rfl, isElemAbelian_zpowers_three hy3,
-      by rw [Nat.card_zpowers, orderOf_eq_prime hy3 hy1, pow_one]⟩
 
 theorem pRank_succ_of_mem_component {A L : Subgroup Y}
     (hZ3 : ∀ w ∈ L, w ∈ Subgroup.centralizer (L : Set Y) → IsPGroup 3 (Subgroup.zpowers w) →
@@ -29,7 +25,7 @@ theorem pRank_succ_of_mem_component {A L : Subgroup Y}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hord : orderOf y = 3 := orderOf_eq_prime hy3 hy1
   refine CFSG.AGLEmbeddingD2.pRank_succ_le_sup_zpowers A hy3 hy1 hyA
-    (zpowers_inf_eq_bot_of_not_mem' Nat.prime_three hord fun hyA' =>
+    (zpowers_inf_eq_bot_of_notMem Nat.prime_three hord fun hyA' =>
       hy1 (hZ3 y hyL (hAL hyA') ?_))
   exact CFSG.AGLEmbedding.isPGroup_zpowers_of_pow_eq_one (k := 1) (by rwa [pow_one])
 
@@ -189,7 +185,7 @@ theorem eq_mul_mul_of_three_components {L₀ L₁ L₂ B : Subgroup Y}
   have hA₁T : A₁ ≤ T := (hzpT c').mpr hc'T
   have hA₂T : A₂ ≤ T := sup_le hA₁T ((hzpT y₀).mpr hy₀T)
   have hA₃T : A₃ ≤ T := sup_le hA₂T ((hzpT y₁).mpr hy₁T)
-  have r1 : 1 ≤ CFSG.Open.pRank 3 A₁ := one_le_pRank_three_zpowers hc'3 hc'1
+  have r1 : 1 ≤ CFSG.Open.pRank 3 A₁ := LocalAnalysis.UniquenessCase.UC6.uc611_one_le_pRank_zpowers hc'3 hc'1
   have r2 : CFSG.Open.pRank 3 A₁ + 1 ≤ CFSG.Open.pRank 3 A₂ :=
     pRank_succ_of_mem_component (A := A₁) (L := L₀) (hZ3 L₀ hL₀)
       (Subgroup.zpowers_le.mpr hcC0) hy₀ hy₀3 hy₀1 (hCT hA₁T y₀ hy₀T)
@@ -247,7 +243,7 @@ theorem le_sup_zpowers_of_three_components {L₀ L₁ L₂ B X₀ : Subgroup Y}
   have hWB : W ≤ B := sup_le (sup_le (Subgroup.zpowers_le.mpr hy₀B)
     (Subgroup.zpowers_le.mpr hy₁B)) (Subgroup.zpowers_le.mpr hy₂B)
   have hW3 : 3 ≤ CFSG.Open.pRank 3 W := by
-    have r1 : 1 ≤ CFSG.Open.pRank 3 (Subgroup.zpowers y₀) := one_le_pRank_three_zpowers hy₀3 hy₀1
+    have r1 : 1 ≤ CFSG.Open.pRank 3 (Subgroup.zpowers y₀) := LocalAnalysis.UniquenessCase.UC6.uc611_one_le_pRank_zpowers hy₀3 hy₀1
     have r2 : CFSG.Open.pRank 3 (Subgroup.zpowers y₀) + 1 ≤
         CFSG.Open.pRank 3 (Subgroup.zpowers y₀ ⊔ Subgroup.zpowers y₁) :=
       pRank_succ_of_mem_component (L := L₁) (hZ3 L₁ hL₁) (Subgroup.zpowers_le.mpr (hC01 hy₀))
@@ -269,8 +265,8 @@ theorem le_sup_zpowers_of_three_components {L₀ L₁ L₂ B X₀ : Subgroup Y}
     · exact hw1'.eq.symm
     · exact hw2.eq.symm
   have h1 := CFSG.AGLEmbeddingD2.pRank_succ_le_sup_zpowers W (hX₀p w hw) hw1
-    (CFSG.LocalAnalysis.ComponentInitial.mem_centralizer_of_le_centralizer_singleton hWw)
-    (zpowers_inf_eq_bot_of_not_mem' hp3 (orderOf_eq_prime (hX₀p w hw) hw1) hwW)
+    (cKind_mem_centralizer hWw)
+    (zpowers_inf_eq_bot_of_notMem hp3 (orderOf_eq_prime (hX₀p w hw) hw1) hwW)
   have h2 := CFSG.PreuniquenessRankFour.Helpers.pRank_mono 3 hp3
     (sup_le hWB (Subgroup.zpowers_le.mpr (hX₀B hw)))
   omega

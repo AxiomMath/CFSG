@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionSLRepWit
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -105,7 +107,7 @@ theorem card_le_of_frame_of_not_single [Finite F] {p : ℕ} (hp : p.Prime)
       rw [hb x, slConj_eq_self_of_const (hD x) hall]
       simp)
   have hcod : Nat.card (↥Sᶜ → rootsOfUnity p F) = p ^ Sᶜ.card := by
-    rw [Nat.card_fun, TypeA.card_rootsOfUnity_of_dvd hp hpF, Nat.card_eq_fintype_card,
+    rw [Nat.card_fun, card_rootsOfUnity_prime hp hpF, Nat.card_eq_fintype_card,
       Fintype.card_coe]
   have hcardR : Nat.card R.range = Nat.card X := by
     rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]

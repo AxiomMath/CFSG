@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item2113Proof
 public import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -45,7 +48,7 @@ theorem mem_closure_of_normalizes {A : Type*} [CommGroup A] [Finite A] (h3 : ∀
     (htb : (Subgroup.zpowers b).map t.toMonoidHom = Subgroup.zpowers b) :
     b ∈ Subgroup.closure ({c, d} : Set A) := by
   obtain ⟨hFix, -⟩ := fixSub_eq_closure h3 h27 hc hdc htc htd ht1
-  have htbm : t b ∈ Subgroup.zpowers b := apply_mem_of_map_eq htb (Subgroup.mem_zpowers b)
+  have htbm : t b ∈ Subgroup.zpowers b := map_mem_of_map_eq htb (Subgroup.mem_zpowers b)
   have hδb : b⁻¹ * t b ∈ Subgroup.zpowers b :=
     Subgroup.mul_mem _ (Subgroup.inv_mem _ (Subgroup.mem_zpowers b)) htbm
   by_cases hδ : b⁻¹ * t b = 1
@@ -86,19 +89,19 @@ theorem closure_eq_of_normalizer_le [Finite G] (h211 : Item211) {A E U L : Subgr
   have htb : (Subgroup.zpowers (⟨b, hbA⟩ : A)).map t.toMonoidHom =
       Subgroup.zpowers ⟨b, hbA⟩ := by
     obtain ⟨w, rfl⟩ := htS
-    rw [map_eq_iff_mem_normalizer, map_subtype_zpowers]
+    rw [map_eq_iff_mem_normalizer, map_zpowers_subtype]
     exact hWb w.2
   have hbD := mem_closure_of_normalizes h3 h27 hc1' hdc htc htd' ht1 htcomm hb1' htb
   have hbc' : (⟨b, hbA⟩ : A) ∉ Subgroup.zpowers (⟨c, hcA⟩ : A) := by
     intro h
     apply hbc
     have h' := Subgroup.mem_map_of_mem A.subtype h
-    rwa [map_subtype_zpowers] at h'
+    rwa [map_zpowers_subtype] at h'
   have hD9 := (fixSub_eq_closure h3 h27 hc1' hdc htc htd' ht1).2
   have heq := eq_closure_of_card_nine h3 h27 hD9
     (Subgroup.subset_closure (Set.mem_insert _ _)) hbD hc1' hbc'
   have h := congrArg (Subgroup.map A.subtype) heq
-  rwa [map_subtype_closure_pair, map_subtype_closure_pair] at h
+  rwa [CFSG.map_closure_pair, CFSG.map_closure_pair] at h
 
 end Final
 

@@ -129,7 +129,7 @@ theorem DB_ab : ∀ a ∈ DB, ∀ b ∈ DB, a * b = b * a := by
     have h2 := prep_pcomp (by norm_num) (prepD hj) (prepD hi)
     change PRep 276 9 (CFSG.KC.B3S3K.cm 276 9 (DGp i) (DGp j)) _ at h1
     rw [hc] at h1
-    exact CFSG.KC.OrbRow.prep_unique h1 h2
+    exact Suz27216.suzPrep_eq h1 h2
   have hZ : ∀ z ∈ (⊥ : Subgroup (Equiv.Perm (Fin 276))), ∀ g, z * g = g * z := by
     intro z hz g
     rw [(mem_bot).1 hz, one_mul, mul_one]
@@ -270,7 +270,7 @@ theorem conj_mem_DB
     (hn : normK 276 9 511 DGp 5 yp KPB 0 7 DK = true) {j : ℕ} (hj : j < 5)
     (hP : y * dv j * y⁻¹ ∈ co3P) : y * dv j * y⁻¹ ∈ DB := by
   obtain ⟨hp, hk⟩ := normK_sound hn
-  have hyi := prep_inv hp hy
+  have hyi := Suz27216.suzPrep_inv hp hy
   have e := conjKey_tkey hy hyi (prepD hj) hvD
   refine keyD_facts.2 _ hP (mem_ED.2 ?_)
   rw [← e]

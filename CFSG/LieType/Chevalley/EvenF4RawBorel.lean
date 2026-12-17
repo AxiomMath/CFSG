@@ -58,7 +58,7 @@ private theorem f4_xOp_hVec_coeff (i j : Fin Tag.F4.rank) (c d : K) :
         (Sum.inr ⟨Pi.single i 1, isRoot_single Tag.F4 i⟩) =
       (((Tag.F4.cartan j i).natAbs : K) * (d - c)) := by
   rw [LinearMap.sub_apply, xOp_apply_hVec, xOp_apply_hVec]
-  simp [hVec, rootVec_eq_single_of_isRoot (isRoot_single Tag.F4 i),
+  simp [hVec, Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single Tag.F4 i),
     sub_eq_add_neg]
   ring_nf
 
@@ -122,7 +122,7 @@ theorem f4_raw_inner_borel_local
     let d : K := ai⁻¹ * σ c
     let xc : Module.End K (RootModule Tag.F4 K) := xOp Tag.F4 K i c
     have hxU : xUnit Tag.F4 K i c ∈ posUnipotent Tag.F4 K :=
-      xUnit_mem_posUnipotent (τ := Tag.F4) (K := K) i c
+      SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent (τ := Tag.F4) (K := K) i c
     have hXraise : LabelRaises wt w (xc - 1) := by
       simpa [xc, coe_xUnit] using
         (((mem_labelRaisingSubgroup (wt := wt) (ε := w) (hε := hε)).1
@@ -150,7 +150,7 @@ theorem f4_raw_inner_borel_local
         (rootDiagUnit Tag.F4 a⁻¹)⁻¹ = xUnit Tag.F4 K i (ai⁻¹ * σ c) := by
       have := rootDiagUnit_conj_pinnedX (a := a⁻¹) (α := Pi.single i 1)
         (isRoot_single Tag.F4 i) (σ c)
-      simpa [ai, pinnedX_single, rootChar_inv_apply] using this
+      simpa [ai, pinnedX_single, HardMathSupport.C14Torus.rootChar_inv_left] using this
     have htconj : t⁻¹ * xUnit Tag.F4 K i (σ c) * t = xUnit Tag.F4 K i d := by
       rw [ha, rootDiagUnit_inv]
       have hright : rootDiagUnit Tag.F4 a = (rootDiagUnit Tag.F4 a⁻¹)⁻¹ := by
@@ -201,7 +201,7 @@ theorem f4_raw_inner_borel_local
       by_contra hne
       have hle := hD (Sum.inr ⟨Pi.single i 1, isRoot_single Tag.F4 i⟩)
         (Sum.inl j) (by
-          simpa [hVec, rootVec_eq_single_of_isRoot (isRoot_single Tag.F4 i)] using hne)
+          simpa [hVec, CFSG.Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single Tag.F4 i)] using hne)
       have hwh : wt (Sum.inl j) = 0 := by
         simp [wt, latticeGrade, Label.latticeWeight]
       have hwv : wt (Sum.inr ⟨Pi.single i 1, isRoot_single Tag.F4 i⟩) = w := by
@@ -378,7 +378,7 @@ theorem f4_pos_of_coord_of_conj_mem {i : Fin Tag.F4.rank} {w : WeylGroup Tag.F4}
       rootSubgroup Tag.F4 K (Pi.single i 1) ⊓ unipComplement Tag.F4 K i :=
     Subgroup.mem_inf.2 ⟨CFSG.SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_rootSubgroup i c, hxb⟩
   rw [hinf, Subgroup.mem_bot, ← xUnit_zero i] at hx1
-  exact hc (xUnit_injective i hx1)
+  exact hc (Quasithin.SmithCurtis.Chev.xUnit_injective i hx1)
 
 theorem f4_mem_borelGroup_of_fixed_simple {g : ModGL Tag.F4 K}
     (hg : g ∈ adjointGroup Tag.F4 K)

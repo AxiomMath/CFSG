@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4N6F2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,17 +31,12 @@ variable {c : Ctx T L V E z v} {g : G} (hg : c.Cyc g)
 include hg
 
 omit [Finite G] [IsMulCommutative ↥V] hg in
-theorem conj_mem_CE {h k : G} (hh : h ∈ Subgroup.normalizer (E : Set G))
-    (hk : k ∈ Subgroup.centralizer (E : Set G)) : h * k * h⁻¹ ∈ Subgroup.centralizer (E : Set G) :=
-  (Subgroup.mem_normalizer_iff.1 (F7.normalizer_le_normalizer_centralizer E hh) k).1 hk
-
-omit [Finite G] [IsMulCommutative ↥V] hg in
 theorem conjSub_inv_le_CE {h : G} (hh : h ∈ Subgroup.normalizer (E : Set G)) {P : Subgroup G}
     (hPK : P ≤ Subgroup.centralizer (E : Set G)) :
     B6.conjSub h⁻¹ P ≤ Subgroup.centralizer (E : Set G) := by
   intro x hx
   rw [B6.mem_conjSub, inv_inv] at hx
-  have := CFSG.Quasithin.H13.N1246.Ctx.Cyc.conj_mem_CE (Subgroup.inv_mem _ hh) (hPK hx)
+  have := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (Subgroup.inv_mem _ hh) (hPK hx)
   simpa [mul_assoc] using this
 
 omit hg in
@@ -134,7 +130,7 @@ theorem conjL1_le_of_mem {h : G} (hh : h ∈ Subgroup.normalizer (E : Set G)) {N
     intro y hy
     apply mem_normalizer_conjSub
     rw [inv_inv]
-    exact hN (CFSG.Quasithin.H13.N1246.Ctx.Cyc.conj_mem_CE hh hy.2)
+    exact hN (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hh hy.2)
   have hxN' : h⁻¹ * x * h ∈ B6.conjSub h⁻¹ N := by
     rw [B6.mem_conjSub, inv_inv]; simpa [mul_assoc] using hxN
   have hx3' : (h⁻¹ * x * h) * (h⁻¹ * x * h) * (h⁻¹ * x * h) = 1 := by

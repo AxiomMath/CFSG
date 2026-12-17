@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThreeEpsLift
 public import CFSG.HardMathSupport.Solomon.Coordinator.I23_26AutBridge
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -92,7 +93,7 @@ theorem dichotomy (M : LModel L π p f K ν) {g : X} (hg : g ^ 3 = 1) :
   have hτ3 : τ ^ 3 = 1 := by
     rw [hτ, hβ, ← map_pow, ← map_pow, ← map_pow, hg, map_one, map_one, map_one]
   have hτ' : MulAut.congr pkg.η.symm τ = MulAut.congr M.barEquiv.symm β := by
-    rw [hτ, congr_trans', congr_symm_congr]
+    rw [hτ, congr_trans_apply, congr_symm_congr]
   rcases pkg.dich τ hτ3 with hin | ⟨σ, hσ, κ, hκ, hτκ⟩
   · obtain ⟨y, hy, hyeq⟩ := M.exists_conjBy_of_mem_inndiag pkg hin
     rw [hτ'] at hyeq
@@ -188,11 +189,11 @@ theorem isInnDiagThree_of_isLiftAt (M : LModel L π p f K ν) {g : X} {y : GL (F
   cases π
   · refine Or.inr (isInnDiagPSU3_of_model M.piField.unitary
       (M.barEquiv.symm.trans (etaFalse M.piField M.two_lt)) ?_)
-    rw [congr_trans', M.congr_of_isLiftAt hg,
+    rw [congr_trans_apply, M.congr_of_isLiftAt hg,
       congr_eta_false_conj M.piField M.two_lt (M.conjBy hg.mem) hg.mem (M.coe_conjBy hg.mem)]
     exact ⟨_, rfl⟩
   · refine Or.inl (isInnDiagPSL3_of_model (M.barEquiv.symm.trans (etaTrue (p ^ f) K)) ?_)
-    rw [congr_trans', M.congr_of_isLiftAt hg,
+    rw [congr_trans_apply, M.congr_of_isLiftAt hg,
       congr_etaTrue_conj (p ^ f) (M.conjBy hg.mem) (M.coe_conjBy hg.mem)]
     exact conjAut_mem_linearAutGroup y
 
@@ -206,10 +207,10 @@ theorem isFieldAutThree_of_isFieldAt (M : LModel L π p f K ν) {g : X} {σ : K 
       (by rw [hg.order]; decide)
       (psuConj M.piField.unitary ⟨H, CFSG.RankThree.PartTwo.KFacts.mem_unitaryIsom3.2
         ((mem_glPi_false M.piField.unitary).1 hg.mem)⟩) ?_))
-    rw [congr_trans', M.congr_of_isFieldAt hg, congr_etaFalse_fieldBy M σ hg.mem]
+    rw [congr_trans_apply, M.congr_of_isFieldAt hg, congr_etaFalse_fieldBy M σ hg.mem]
   · refine Or.inr (Or.inl (CFSG.HardMathSupport.Solomon.LocalBalance.AutL3.isFieldAutPSL3_of_model
       (M.barEquiv.symm.trans (etaTrue (p ^ f) K)) σ (conjAut 3 K H) ?_))
-    rw [congr_trans', M.congr_of_isFieldAt hg, congr_etaTrue_fieldBy M σ hg.mem]
+    rw [congr_trans_apply, M.congr_of_isFieldAt hg, congr_etaTrue_fieldBy M σ hg.mem]
 
 end LModel
 

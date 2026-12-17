@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeA2ConjDim
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public noncomputable section
 
@@ -15,13 +16,6 @@ section Conj
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 
-theorem pow_apply_of_apply_eq_smul {s : Module.End K V} {c : K} {v : V} (h : s v = c • v)
-    (n : ℕ) : (s ^ n) v = c ^ n • v := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, mul_apply_eq_comp, h, map_smul, ih, smul_smul, pow_succ, mul_comm]
-
 theorem finrank_ker_sub_smul_le_of_conj_pow [FiniteDimensional K V] (s : Module.End K V)
     (m : V ≃ₗ[K] V) (k : ℕ) (hm : ∀ v, m (s v) = (s ^ k) (m v)) (c : K) :
     Module.finrank K (LinearMap.ker (s - c • 1)) ≤
@@ -34,14 +28,14 @@ theorem finrank_ker_sub_smul_le_of_conj_pow [FiniteDimensional K V] (s : Module.
   have h1 : LinearMap.ker (s - c • 1) ≤ LinearMap.ker (s ^ k - c ^ k • 1) := by
     intro v hv
     rw [hker] at hv ⊢
-    exact pow_apply_of_apply_eq_smul hv k
+    exact pow_apply_of_eigen hv k
   have h2 : (LinearMap.ker (s - c ^ k • 1)).map (m : V →ₗ[K] V) =
       LinearMap.ker (s ^ k - c ^ k • 1) := by
     ext w
     constructor
     · rintro ⟨v, hv, rfl⟩
       rw [SetLike.mem_coe, hker] at hv
-      rw [hker, LinearEquiv.coe_coe, ← hm, hv, map_smul]
+      rw [hker, LinearEquiv.coe_toLinearMap, ← hm, hv, map_smul]
     · intro hw
       rw [hker] at hw
       refine ⟨m.symm w, ?_, by simp⟩
@@ -67,9 +61,9 @@ theorem ker_rootDiag_sub_smul (a : Fin τ.rank → Kˣ) (c : K) :
   constructor
   · intro h b hb
     have h1 := congrArg (fun w : RootModule τ K => w b) h
-    simp only [LinearMap.sub_apply, Finsupp.coe_sub, Pi.sub_apply, rootDiag_coord,
-      LinearMap.smul_apply, one_apply_eq_self, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul,
-      Finsupp.coe_zero, Pi.zero_apply] at h1
+    simp only [LinearMap.sub_apply, FunLike.coe_sub, Pi.sub_apply, rootDiag_coord,
+      LinearMap.smul_apply, one_apply_eq_self, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
+      FunLike.coe_zero, Pi.zero_apply] at h1
     have hv : v b ≠ 0 := Finsupp.mem_support_iff.1 hb
     have h2 : (((rootChar a (labelWt τ b) : Kˣ) : K) - c) * v b = 0 := by
       rw [sub_mul]
@@ -79,9 +73,9 @@ theorem ker_rootDiag_sub_smul (a : Fin τ.rank → Kˣ) (c : K) :
     · exact absurd h3 hv
   · intro h
     ext b
-    simp only [LinearMap.sub_apply, Finsupp.coe_sub, Pi.sub_apply, rootDiag_coord,
-      LinearMap.smul_apply, one_apply_eq_self, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul,
-      Finsupp.coe_zero, Pi.zero_apply]
+    simp only [LinearMap.sub_apply, FunLike.coe_sub, Pi.sub_apply, rootDiag_coord,
+      LinearMap.smul_apply, one_apply_eq_self, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
+      FunLike.coe_zero, Pi.zero_apply]
     by_cases hb : v b = 0
     · rw [hb, mul_zero, mul_zero, sub_zero]
     · have : ((rootChar a (labelWt τ b) : Kˣ) : K) = c := h (Finsupp.mem_support_iff.2 hb)

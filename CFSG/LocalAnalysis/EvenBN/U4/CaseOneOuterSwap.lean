@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.CaseOneOuterCosets
 public import CFSG.LocalAnalysis.EvenBN.U4.Prelim.FieldFromTransitive
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -9,40 +13,8 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo card_sup_mul_card_inf_eq
-  mem_normalizer_inf mem_normalizer_sup)
+open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo)
 open scoped MatrixGroups
-
-theorem mem_of_commute_of_transitive {V : Type*} [Group V] {J : Subgroup (MulAut V)}
-    (hJ : ∀ a ∈ J, ∀ b ∈ J, a * b = b * a)
-    (htrans : ∀ v w : V, v ≠ 1 → w ≠ 1 → ∃ a ∈ J, a v = w) {g : MulAut V}
-    (hg : ∀ a ∈ J, g * a = a * g) : g ∈ J := by
-  rcases subsingleton_or_nontrivial V with hV | hV
-  · have : g = 1 := MulEquiv.ext fun v => Subsingleton.elim _ _
-    rw [this]
-    exact one_mem _
-  obtain ⟨v₀, hv₀⟩ := exists_ne (1 : V)
-  have hgv : g v₀ ≠ 1 := fun e => hv₀ (by rw [← map_one g] at e; exact g.injective e)
-  obtain ⟨a, ha, hav⟩ := htrans v₀ (g v₀) hv₀ hgv
-  have hb : a⁻¹ * g = 1 := by
-    ext v
-    rw [MulAut.one_apply]
-    by_cases hv : v = 1
-    · rw [hv, map_one]
-    obtain ⟨c, hc, rfl⟩ := htrans v₀ v hv₀ hv
-    have h1 : (a⁻¹ * g) * c = c * (a⁻¹ * g) := by
-      rw [mul_assoc, hg c hc, ← mul_assoc, ← mul_assoc]
-      congr 1
-      have := hJ a ha c hc
-      calc a⁻¹ * c = a⁻¹ * (c * a) * a⁻¹ := by group
-        _ = a⁻¹ * (a * c) * a⁻¹ := by rw [this]
-        _ = c * a⁻¹ := by group
-    have h2 : (a⁻¹ * g) v₀ = v₀ := by
-      rw [MulAut.mul_apply, ← hav, ← MulAut.mul_apply, inv_mul_cancel, MulAut.one_apply]
-    rw [← MulAut.mul_apply, h1, MulAut.mul_apply, h2]
-  rw [inv_mul_eq_one] at hb
-  rw [← hb]
-  exact ha
 
 namespace Setting
 
@@ -177,7 +149,7 @@ theorem mul_mem_centralizer_E [Fintype k] (hS : Setting h L η t Q T)
     rintro _ ⟨⟨d, hd⟩, rfl⟩
     have hdD : (d : G) ∈ miyamotoDG h L η := hd
     have hdW : (d : G) ∈ normalizer ((W₂ : Subgroup G) : Set G) :=
-      mem_normalizer_inf (hS.DG_le_normalizer_W hdD)
+      mem_normalizer_inf_of_mem (hS.DG_le_normalizer_W hdD)
         (Common.le_normalizer_prodFactorTwo ψ d.2)
     have e : π ⟨d, hd⟩ = (prodFst ψ d)⁻¹ * d := by
       show prodSnd ψ d = _
@@ -233,7 +205,7 @@ theorem mul_mem_centralizer_E [Fintype k] (hS : Setting h L η t Q T)
   have hT2E : T₂ ≤ normalizer (miyamotoEG h L η Q : Set G) := by
     intro x hx
     rw [← hS.centerIn_U_inf_centralizer_W2 (ψ := ψ) hk]
-    exact mem_normalizer_inf (hXA (hT2X hx)) (mem_normalizer_centralizer (hT2N hx))
+    exact mem_normalizer_inf_of_mem (hXA (hT2X hx)) (mem_normalizer_centralizer_of_mem (hT2N hx))
   set E := miyamotoEG h L η Q with hEdef
   have hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a :=
     fun a ha b hb => hS.F1_comm (hS.E_le_F1 ha) (hS.E_le_F1 hb)
@@ -463,7 +435,7 @@ theorem card_lt_card_F1_inf_centralizer [Fintype k] (hS : Setting h L η t Q T)
     rintro _ ⟨he, ⟨z, rfl⟩⟩
     rw [himE z he]
     exact one_mem _
-  have h1 := card_sup_mul_card_inf_eq hIN
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hIN
   rw [hEI, card_bot, mul_one, hS.card_E] at h1
   set r := miyamotoR1G h L η with hr
   set Er := E.map (MulAut.conj r⁻¹).toMonoidHom with hEr
@@ -491,7 +463,7 @@ theorem card_lt_card_F1_inf_centralizer [Fintype k] (hS : Setting h L η t Q T)
   have hErN : Er ≤ normalizer (X : Set G) := fun x hx =>
     mem_normalizer_of_mem_centralizer' (mem_centralizer_iff.2 fun y hy =>
       hS.F1_comm (hFF1 (hXF hy)) (hS.E_r1_le_F1 hx))
-  have h2 := card_sup_mul_card_inf_eq hErN
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hErN
   have hXEr : X ⊓ Er = ⊥ := by
     refine eq_bot_iff.2 fun x hx => ?_
     have := hS.E_r1_inf_F

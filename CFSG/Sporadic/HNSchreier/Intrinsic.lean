@@ -1,19 +1,18 @@
 module
 
 public import CFSG.Sporadic.HNSchreier.Sylow3
-public import CFSG.Sporadic.HNSchreier.IntrinsicCheck
 public import CFSG.Milestones.AT_alternating_automorphism_permutation
 public import Certificates.Certificate2096
 public import Certificates.Certificate2097
-public import Certificates.Certificate2098
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
 public import Certificates.Certificate16041
 public import Certificates.Certificate2107
-public import CFSG.Permutation.AlternatingAutomorphism
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
 
 public noncomputable section
 
@@ -39,7 +38,7 @@ theorem intrinsic_parts : IntrinsicData.wCycles = #[2, 4] ∧
       peq 12 (pcomp 12 (pcomp 12 (natArr IntrinsicData.rho[c]!)
         (tripleArr IntrinsicData.wCycles[c]!)) (pinvCand 12 (natArr IntrinsicData.rho[c]!)))
         (natArr IntrinsicData.wNat[c]!) = true := by
-  have h := intrinsic_cert
+  have h := CertificateChecks.KernelSporSch.HNIntr.intrinsicChecks_arr
   unfold intrinsicChecks at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   rw [← hRegs_eq, ← hStrongArr_eq, ← natStrongArr_eq] at h
@@ -260,7 +259,7 @@ theorem exists_adjust
       exact Subgroup.mem_map_of_mem _ (mem_L1J_iff.2 ⟨τ, rfl⟩)
     exact mem_L1J_iff.1 this
   have hF := restrA9_injective α₁ hβ
-  obtain ⟨π, hπ⟩ := CFSG.Milestones.alternating_automorphism_permutation (n := 9)
+  obtain ⟨π, hπ⟩ := AlternatingAutomorphism.exists_perm_conj_of_degree_eq_five_or_seven_le (n := 9)
     (Or.inr (by norm_num))
     (MulEquiv.ofBijective (restrA9 α₁ hβ) ⟨hF, Finite.injective_iff_surjective.1 hF⟩)
   have hact : ∀ σ : alternatingGroup (Fin 12), σ ∈ alt3 → ∃ σ₁ : alternatingGroup (Fin 12),
@@ -347,12 +346,12 @@ theorem exists_block_fixed {σ : Perm (Fin 12)} (hσ : σ.IsThreeCycle) :
       exact h' ⟨j, hj, hj'⟩⟩
   choose f hf hfj using hall
   have hinj : Function.Injective f := fun a b hab => Fin.ext (by rw [← hf a, ← hf b, hab])
-  have hsub : Finset.univ.map ⟨f, hinj⟩ ⊆ σ.support := by
+  have hsub : Finset.univ.map ⟨f, hinj⟩ ⊆ σ.supportFinset := by
     intro x hx
     obtain ⟨i, -, rfl⟩ := Finset.mem_map.1 hx
-    exact Equiv.Perm.mem_support.2 (hfj i)
+    exact Equiv.Perm.mem_supportFinset_iff.2 (hfj i)
   have := Finset.card_le_card hsub
-  rw [Finset.card_map, Finset.card_univ, Fintype.card_fin, hσ.card_support] at this
+  rw [Finset.card_map, Finset.card_univ, Fintype.card_fin, hσ.card_supportFinset] at this
   omega
 
 theorem top_le_blockAlt : (⊤ : Subgroup (alternatingGroup (Fin 12))) ≤

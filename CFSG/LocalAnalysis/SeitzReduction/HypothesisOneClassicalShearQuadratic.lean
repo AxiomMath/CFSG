@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalShear
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -28,9 +29,6 @@ theorem mem_singularSubspace {Q : QuadraticForm K V} {W : Submodule K V}
     v ∈ singularSubspace Q W hWiso ↔ v ∈ W ∧ Q v = 0 :=
   Iff.rfl
 
-theorem polarBilin_isAlt [CharP K 2] (Q : QuadraticForm K V) : (polarBilin Q).IsAlt := fun x => by
-  rw [polarBilin_apply_apply, polar_self, two_nsmul, CharTwo.add_self_eq_zero]
-
 theorem polarBilin_apply_apply_of_map {F : Type*} [FunLike F V V] [AddMonoidHomClass F V V]
     {Q : QuadraticForm K V} {φ : K ≃+* K} {T : F} (hTQ : ∀ v, Q (T v) = φ (Q v)) (x y : V) :
     polarBilin Q (T x) (T y) = φ (polarBilin Q x y) := by
@@ -51,7 +49,7 @@ theorem semilinear_shear_rigidity_quadratic [CharP K 2] (Q : QuadraticForm K V)
       ∀ x, ∀ w ∈ W₀, polar Q (T x) w = polar Q x w := by
   have hTB := polarBilin_apply_apply_of_map hTQ (T := T)
   obtain ⟨hφ, hW₀1, hLL⟩ := ShearRigidity.semilinear_core (B := polarBilin Q)
-    (polarBilin_isAlt Q) hLW hW₀0 T hT hTB hTL hsh
+    (orthRoot_isAlt Q) hLW hW₀0 T hT hTB hTL hsh
   refine ⟨hφ, hW₀1, fun h hh => (hW₀ _).2 ⟨W.sub_mem (hTW h hh) hh, ?_⟩, hLL, fun x w hw => ?_⟩
   · rw [sub_eq_add_neg, QuadraticMap.map_add Q, QuadraticMap.map_neg, polar_neg_right,
       hWiso _ (hTW h hh) h hh, neg_zero, add_zero, hTQ, hφ, CharTwo.add_self_eq_zero]
@@ -72,7 +70,7 @@ theorem semilinear_shear_rigidity_quadratic_of_fix [CharP K 2] [FiniteDimensiona
     polarBilin_apply_apply_of_map (φ := RingEquiv.refl K) hTQ x y
   obtain ⟨hTL1, h6, hperp⟩ := ShearRigidity.shear_rigidity_of_fix (B := polarBilin Q) hQn hL hW2
     T hTB hTW hsh
-  have hW := ShearRigidity.mem_iff_forall_of_perp (B := polarBilin Q) hQn (polarBilin_isAlt Q) hL
+  have hW := ShearRigidity.mem_iff_forall_of_perp (B := polarBilin Q) hQn (orthRoot_isAlt Q) hL
   exact ⟨hTL1, fun v => (hW _).2 (hperp v),
     apply_apply_eq_of_apply_sub K fun v => hTL1 _ (h6 v)⟩
 

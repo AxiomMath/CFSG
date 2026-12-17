@@ -3,7 +3,15 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SmallJ
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixWSwap
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SmallResidual
-public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -11,28 +19,10 @@ namespace CFSG.SeitzReduction.LinearPilot
 
 open Subgroup CFSG.Blueprint CFSG.LocalAnalysis.ComponentInitial
 open CFSG.SeitzReduction.F4Pilot (centralizerPerfectCore oddCoreLift)
-open CFSG.ComponentClassification.M12Cover.CyclicKernel (exists_mul_of_mem_sup_of_commute)
 
 section TypeFree
 
 variable {Y : Type*} [Group Y]
-
-theorem factor_eq_of_mul_eq_mul_of_inf_eq_bot {A B : Subgroup Y} (hAB : A ⊓ B = ⊥)
-    {a₁ a₂ b₁ b₂ : Y} (ha₁ : a₁ ∈ A) (ha₂ : a₂ ∈ A) (hb₁ : b₁ ∈ B) (hb₂ : b₂ ∈ B)
-    (h : a₁ * b₁ = a₂ * b₂) : a₁ = a₂ ∧ b₁ = b₂ := by
-  have h1 : a₂⁻¹ * a₁ = b₂ * b₁⁻¹ := by
-    calc a₂⁻¹ * a₁ = a₂⁻¹ * (a₁ * b₁) * b₁⁻¹ := by group
-      _ = a₂⁻¹ * (a₂ * b₂) * b₁⁻¹ := by rw [h]
-      _ = b₂ * b₁⁻¹ := by group
-  have hmem : a₂⁻¹ * a₁ ∈ A ⊓ B :=
-    Subgroup.mem_inf.2 ⟨mul_mem (inv_mem ha₂) ha₁, h1 ▸ mul_mem hb₂ (inv_mem hb₁)⟩
-  rw [hAB, Subgroup.mem_bot] at hmem
-  have ha : a₁ = a₂ := by
-    calc a₁ = a₂ * (a₂⁻¹ * a₁) := by group
-      _ = a₂ := by rw [hmem, mul_one]
-  refine ⟨ha, ?_⟩
-  rw [ha] at h
-  exact mul_left_cancel h
 
 theorem eq_or_eq_conj_of_fix_of_swap [Finite Y] {A D : Subgroup Y} {s : Y} (hs2 : s * s = 1)
     (hAs : A.map (MulAut.conj s).toMonoidHom ≤ centralizer (A : Set Y))
@@ -51,7 +41,7 @@ theorem eq_or_eq_conj_of_fix_of_swap [Finite Y] {A D : Subgroup Y} {s : Y} (hs2 
   have hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a := fun a ha b hb =>
     (mem_centralizer_iff.1 (hAs hb)) a ha
   have hdec : ∀ x ∈ P, ∃ a ∈ A, ∃ b ∈ B, x = a * b := fun x hx =>
-    exists_mul_of_mem_sup_of_commute hAB hx
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAB hx
   have hsA : ∀ a ∈ A, s * a * s⁻¹ ∈ B := fun a ha => ⟨a, ha, rfl⟩
   have hsB : ∀ b ∈ B, s * b * s⁻¹ ∈ A := by
     rintro _ ⟨a, ha, rfl⟩
@@ -107,7 +97,7 @@ theorem eq_or_eq_conj_of_fix_of_swap [Finite Y] {A D : Subgroup Y} {s : Y} (hs2 
       obtain ⟨b, hb, hd⟩ := hsurj a ha
       have h1 := hθD _ hd
       rw [map_mul] at h1
-      exact (factor_eq_of_mul_eq_mul_of_inf_eq_bot hinf (hθA a ha) ha (hθB b hb) hb h1).1
+      exact (eq_of_mul_eq_mul hinf (hθA a ha) ha (hθB b hb) hb h1).1
     have hfixB : ∀ b ∈ B, θ b = b := by
       rintro _ ⟨a, ha, rfl⟩
       change θ (s * a * s⁻¹) = s * a * s⁻¹
@@ -227,7 +217,7 @@ theorem commute_of_mem_sup_of_mem_inf {A B O : Subgroup Y}
     (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hAO : A ⊓ O = ⊥) (hBO : B ⊓ O = ⊥)
     (hOA : ∀ a ∈ A, ∀ o ∈ O, a * o * a⁻¹ ∈ O) (hOB : ∀ b ∈ B, ∀ o ∈ O, b * o * b⁻¹ ∈ O)
     {x : Y} (hxP : x ∈ A ⊔ B) (hxO : x ∈ O) {y : Y} (hy : y ∈ A ⊔ B) : x * y = y * x := by
-  obtain ⟨a₀, ha₀, b₀, hb₀, hx⟩ := exists_mul_of_mem_sup_of_commute hAB hxP
+  obtain ⟨a₀, ha₀, b₀, hb₀, hx⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAB hxP
   have hnA : ∀ a ∈ A, x * a * x⁻¹ ∈ A := by
     intro a ha
     have h1 : b₀ * a * b₀⁻¹ = a := by rw [← hAB a ha b₀ hb₀]; group
@@ -264,7 +254,7 @@ theorem commute_of_mem_sup_of_mem_inf {A B O : Subgroup Y}
     rw [hBO, Subgroup.mem_bot] at hc
     calc x * b = (x * b * x⁻¹ * b⁻¹) * (b * x) := by group
       _ = b * x := by rw [hc, one_mul]
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hAB hy
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAB hy
   calc x * (a * b) = (x * a) * b := by group
     _ = (a * x) * b := by rw [hcA a ha]
     _ = a * (x * b) := by group
@@ -276,35 +266,6 @@ end TypeFree
 section Swap
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-omit [Finite G] in
-theorem map_subtype_map_conj_eq_map_conj_coe {H : Subgroup G} (A : Subgroup H) (s : H) :
-    (A.map (MulAut.conj s).toMonoidHom).map H.subtype =
-      (A.map H.subtype).map (MulAut.conj (s : G)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
-theorem card_sup_eq_mul_of_commute_of_inf_eq_bot {Y : Type*} [Group Y] [Finite Y]
-    {A B : Subgroup Y}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hinf : A ⊓ B = ⊥) :
-    Nat.card (A ⊔ B : Subgroup Y) = Nat.card A * Nat.card B := by
-  set f := MonoidHom.noncommCoprod A.subtype B.subtype
-    (fun a b => show Commute (A.subtype a) (B.subtype b) from hc a a.2 b b.2) with hf
-  have hrange : f.range = A ⊔ B := by
-    rw [hf, MonoidHom.noncommCoprod_range, range_subtype, range_subtype]
-  have hinj : Function.Injective f := by
-    rw [injective_iff_map_eq_one]
-    rintro ⟨a, b⟩ hab
-    have h1 : (a : Y) * b = 1 := hab
-    have ha : (a : Y) ∈ A ⊓ B := by
-      refine Subgroup.mem_inf.2 ⟨a.2, ?_⟩
-      have : (a : Y) = (b : Y)⁻¹ := eq_inv_of_mul_eq_one_left h1
-      rw [this]
-      exact inv_mem b.2
-    rw [hinf, Subgroup.mem_bot] at ha
-    have hb : (b : Y) = 1 := by rw [ha, one_mul] at h1; exact h1
-    exact Prod.ext (Subtype.ext ha) (Subtype.ext hb)
-  rw [← hrange, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_prod]
 
 theorem xab_mem_centralizer_of_swap
     (hset : SeitzSetting G L) {n : ℕ} {K : Type} [Field K]
@@ -337,7 +298,7 @@ theorem xab_mem_centralizer_of_swap
   set j : G := ((e.symm (xab hab 1) : L) : G) with hj
   have hEX : centralizerPerfectCore X = AG ⊔ AG.map (MulAut.conj t).toMonoidHom := by
     rw [centralizerPerfectCore_eq_map_perfectCore_top, ← hsup, Subgroup.map_sup,
-      map_subtype_map_conj_eq_map_conj_coe]
+      map_subtype_map_conj]
   have hjL : j ∈ L := (e.symm (xab hab 1)).2
   have hjt : j * t = t * j := (mem_centralizer_iff.1 htC) j hjL
   have hjD : ∀ d ∈ D, j * d = d * j := by
@@ -353,13 +314,13 @@ theorem xab_mem_centralizer_of_swap
     ((mem_centralizer_iff.1 htC) d (modelToG_le e _ hd)).symm
   have hjX : j ∈ normalizer (X : Set G) := map_symm_mem_normalizer e
     (mem_normalizer_of_mem_rootSL2_two hK (by omega) hab hX₀ hX₀c (xab_mem_rootSL2 hab 1))
-  have hjH : j ∈ normalizer (H : Set G) := mem_normalizer_centralizer_of_mem_normalizer hjX
+  have hjH : j ∈ normalizer (H : Set G) := mem_normalizer_centralizer_of_mem hjX
   have hjE : j ∈ normalizer (centralizerPerfectCore X : Set G) :=
     CFSG.Quasithin.normalizer_le_normalizer_perfectCore _ hjH
 
   have hAGt : AG.map (MulAut.conj t).toMonoidHom =
       (A.map (MulAut.conj (⟨t, htX⟩ : H)).toMonoidHom).map H.subtype :=
-    (map_subtype_map_conj_eq_map_conj_coe A ⟨t, htX⟩).symm
+    (map_subtype_map_conj A ⟨t, htX⟩).symm
   have hAs : AG.map (MulAut.conj t).toMonoidHom ≤ centralizer (AG : Set G) := by
     rw [hAGt]
     rintro _ ⟨y, hy, rfl⟩
@@ -453,7 +414,7 @@ theorem xab_mem_centralizer_of_swap
       hB hact
     have hAGtc : Nat.card (AG.map (MulAut.conj t).toMonoidHom) = Nat.card AG :=
       Subgroup.card_map_of_injective (MulAut.conj t).injective
-    rw [hEX, card_sup_eq_mul_of_commute_of_inf_eq_bot hcommG hinfG, hAGtc, hAGc, ← sq] at hdvd
+    rw [hEX, reduce_card_sup hcommG hinfG, hAGtc, hAGc, ← sq] at hdvd
     exact hord hdvd
 
 theorem rootSL2_le_centralizer_of_swap
@@ -475,29 +436,11 @@ theorem rootSL2_le_centralizer_of_swap
   rw [Subgroup.map_map, MonoidHom.map_zpowers, zpowers_le]
   exact hjC
 
-theorem card_specialLinearGroup_fin_three_eq {K : Type} [Field K] (hK : Nat.card K = 2) :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 3) K) = 168 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  have hq : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  classical
-  rw [Matrix.card_SL_field, hq]
-  decide
-
-theorem card_specialLinearGroup_fin_five_eq {K : Type} [Field K] (hK : Nat.card K = 2) :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 5) K) = 9999360 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  have hq : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  classical
-  rw [Matrix.card_SL_field, hq]
-  decide
-
 omit [Finite G] in
 theorem card_eq_of_mulEquiv_projectiveSL_five {K : Type} [Field K] (hK : Nat.card K = 2)
     (e : L ≃* LinearFlag.projectiveSL 5 K) : Nat.card L = 9999360 := by
-  rw [Nat.card_congr e.toEquiv, ← card_specialLinearGroup_fin_five_eq hK]
-  exact (Nat.card_congr (Equiv.ofBijective _ ⟨proj_injective_of_natCard_eq_two hK,
+  rw [Nat.card_congr e.toEquiv, ← RankThree.PartTwo.Sec21.Hering214.card_specialLinearGroup_five hK]
+  exact (Nat.card_congr (Equiv.ofBijective _ ⟨proj_injective_of_card_two hK,
     LinearFlag.proj_surjective 5 K⟩)).symm
 
 theorem rootSL2_le_centralizer_of_swap_five

@@ -49,7 +49,7 @@ theorem ggTBJTorusNoncomm_rowR4
     ggInnerDiagOnLabel_f4Split_of_rowR4 hRig hHyp hL
   obtain ⟨hXc, lab, hlab, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => GGTableBF4Label p lab)
-    (fun lab hlab hs => nbrC_labelAll_guard (ggF4Row_labelAll_adjoint hp hp2 hs))
+    (fun lab hlab hs => tm_labelAll_guard (ggF4Row_labelAll_adjoint hp hp2 hs))
     (fun _ _ _ _ _ _ hP => hP.1) hLF
   obtain ⟨R, _, I, F, -, -, θ, ⟨-, hBsN, h3I⟩, hlift, K, _, _, _, e, hpq, hIinn⟩ :=
     largeEvenRawDatum_exists hraw

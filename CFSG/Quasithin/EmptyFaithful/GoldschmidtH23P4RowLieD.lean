@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4RowLieA
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBXBinaryIndexThreeParabolics
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs_2
 
 public section
 
@@ -10,13 +11,6 @@ namespace CFSG.Quasithin.H23P4
 open Matrix CFSG.QuasithinUnique CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag.BinaryParabolic
-
-theorem isSylowTwoOf_unitriangular_zmod {n : ℕ} (hn : 1 ≤ n) :
-    IsSylowTwoOf (unitriangular n (ZMod 2)) ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hP⟩ := exists_sylow_unitriangular (K := ZMod 2) 2 hn
-  rw [isSylowTwoOf_top_iff, ← hP]
-  exact ⟨P.isPGroup, P.not_dvd_index⟩
 
 theorem eq_zero_of_relIndex_unitriangular {n : ℕ}
     {Y : Subgroup (SpecialLinearGroup (Fin n) (ZMod 2))} (hUY : unitriangular n (ZMod 2) ≤ Y)
@@ -32,7 +26,7 @@ theorem eq_zero_of_relIndex_unitriangular {n : ℕ}
         rw [hg]
         exact hr
     have h3 : 3 ∣ (unitriangular n (ZMod 2)).relIndex Y := by
-      have e := Subgroup.relIndex_mul_relIndex _ _ _ (unitriangular_le_flagStabilizer _) hM
+      have e := Subgroup.relIndex_mul_relIndex _ _ _ (H13.KG1297.unitriangular_le_flag _) hM
       rw [relIndex_parabolic hj hjn] at e
       exact Dvd.intro _ e
     rw [hb] at h3
@@ -52,21 +46,7 @@ theorem eq_zero_of_relIndex_unitriangular {n : ℕ}
 
 theorem noFiveIndex_specialLinear_two {n : ℕ} (hn : 1 ≤ n) :
     NoFiveIndex (SpecialLinearGroup (Fin n) (ZMod 2)) :=
-  NoFiveIndex.of_sylow (isSylowTwoOf_unitriangular_zmod hn) fun _ hU _ hb =>
+  NoFiveIndex.of_sylow (E9P2.FinInst.isSylowTwoOf_unitriangular hn) fun _ hU _ hb =>
     eq_zero_of_relIndex_unitriangular hU hb
-
-theorem center_eq_bot_specialLinear_two {n : ℕ} (hn : 1 ≤ n) :
-    Subgroup.center (SpecialLinearGroup (Fin n) (ZMod 2)) = ⊥ := by
-  refine (Subgroup.eq_bot_iff_forall _).2 fun z hz => ?_
-  rw [Matrix.SpecialLinearGroup.mem_center_iff, Fintype.card_fin] at hz
-  obtain ⟨r, hr, hrz⟩ := hz
-  have hr1 : r = 1 := by
-    rcases (by decide : ∀ r : ZMod 2, r = 0 ∨ r = 1) r with rfl | rfl
-    · rw [zero_pow (by omega)] at hr
-      exact absurd hr zero_ne_one
-    · rfl
-  apply Subtype.ext
-  rw [← hrz, hr1]
-  simp
 
 end CFSG.Quasithin.H23P4

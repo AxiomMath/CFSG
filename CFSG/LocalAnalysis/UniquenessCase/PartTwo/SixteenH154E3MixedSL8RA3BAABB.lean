@@ -65,7 +65,7 @@ theorem s16h_sl28_sylow_two_borel_seven {Ω : Type} [Group Ω] [Finite Ω] {A U 
     exact IsElemAbelian.map hQel A.subtype
   have hcardU'' : Nat.card (U'' : Subgroup (Matrix.SpecialLinearGroup (Fin 2) K)) = 8 := by
     rw [← hg, CFSG.CGT.Timmesfeld75.coe_utriSylow,
-      CFSG.CGT.Timmesfeld75.card_conjSubgroup, CFSG.CGT.Timmesfeld75.card_utri, hK8]
+      RankThree.GF2n.Stroth80.natCard_conjSubgroup, CFSG.CGT.Timmesfeld75.card_utri, hK8]
   have hcardQ : Nat.card (Q : Subgroup ↥A) = 8 := by
     rw [← Subgroup.card_map_of_injective (f := eAK.toMonoidHom) eAK.injective,
       ← hU''coe, hcardU'']

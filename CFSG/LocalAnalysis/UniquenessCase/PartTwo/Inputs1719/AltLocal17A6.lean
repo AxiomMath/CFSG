@@ -88,10 +88,10 @@ theorem k_A6Exp4Noncentral_of_sThreePair (h : K_A6Exp4SThreePair) :
     have hScardY : Nat.card S = 2 ^ (Nat.card P).factorization 2 := hSylP.card_eq
     have hv : (Nat.card P).factorization 2 = k + 1 := by
       rw [hPcard, hk, Nat.factorization_mul (by norm_num) (pow_ne_zero k (by norm_num))]
-      rw [Finsupp.add_apply, Nat.factorization_pow_self Nat.prime_two]
+      rw [add_apply, Nat.factorization_pow_self Nat.prime_two]
       have h6 : (6 : ℕ).factorization 2 = 1 := by
         rw [show (6 : ℕ) = 2 * 3 by norm_num,
-          Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+          Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
           Nat.Prime.factorization_self Nat.prime_two,
           Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3)]
       rw [h6]

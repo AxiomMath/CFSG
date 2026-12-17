@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamLab2Count
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2Label
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -19,7 +20,7 @@ variable {D : Type*} [Group D]
 theorem normalizer_of_le_conjSub [Finite D] {R : Subgroup D} {g : D} (hle : R ≤ conjSub g R) :
     g ∈ Subgroup.normalizer (R : Set D) := by
   have heq : R = conjSub g R :=
-    Subgroup.eq_of_le_of_card_ge hle (le_of_eq (card_conjSub g R))
+    Subgroup.eq_of_le_of_card_ge hle (le_of_eq (Loc442Q.card_conjSub_eq g R))
   refine Subgroup.mem_normalizer_iff''.mpr fun u => ?_
   constructor
   · intro hu
@@ -28,22 +29,6 @@ theorem normalizer_of_le_conjSub [Finite D] {R : Subgroup D} {g : D} (hle : R �
   · intro hu
     have : u ∈ conjSub g R := mem_conjSub.mpr hu
     exact heq ▸ this
-
-theorem two_mul_card_le_of_lt [Finite D] {K R : Subgroup D} (h : K < R) :
-    2 * Nat.card K ≤ Nat.card R := by
-  obtain ⟨m, hm⟩ := Subgroup.card_dvd_of_le h.le
-  have hK : 0 < Nat.card K := Nat.card_pos
-  have hm1 : m ≠ 1 := by
-    rintro rfl
-    rw [mul_one] at hm
-    exact h.ne (Subgroup.eq_of_le_of_card_ge h.le hm.le)
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    have : 0 < Nat.card R := Nat.card_pos
-    omega
-  rw [hm]
-  have : 2 ≤ m := by omega
-  nlinarith
 
 theorem c_facts {x z : D} (hx3 : x * x * x = 1) (hmove : x * z * x⁻¹ ≠ z) (hz1 : z ≠ 1) :
     x * z * x⁻¹ ≠ 1 ∧ x * x * z * (x * x)⁻¹ ≠ 1 ∧ z ≠ x * z * x⁻¹ ∧
@@ -64,10 +49,6 @@ theorem c_facts {x z : D} (hx3 : x * x * x = 1) (hmove : x * z * x⁻¹ ≠ z) (
 theorem conj_mem_conjClosure {B V : Subgroup D} {g v : D} (hg : g ∈ B) (hv : v ∈ V) :
     g * v * g⁻¹ ∈ conjClosure V B :=
   mem_conjClosure hg hv
-
-theorem conj_mem_conjClosure_self {B V : Subgroup D} {g u : D} (hg : g ∈ B)
-    (hu : u ∈ conjClosure V B) : g * u * g⁻¹ ∈ conjClosure V B :=
-  (Subgroup.mem_normalizer_iff.mp (le_normalizer_conjClosure V B hg) u).mp hu
 
 theorem conj_inv_mem_pCoreOf {B : Subgroup D} {x q : D} (hxB : x ∈ B) (hq : q ∈ pCoreOf 2 B) :
     x⁻¹ * q * x ∈ pCoreOf 2 B := by
@@ -104,7 +85,7 @@ theorem exists_test_b {A B : Subgroup D} {x : D} (hxB : x ∈ B)
     by_contra huA
     exact hcon u huB huA hu'.1
   have heq : conjSub x (pCoreOf 2 A ⊓ pCoreOf 2 B) = pCoreOf 2 A ⊓ pCoreOf 2 B :=
-    Subgroup.eq_of_le_of_card_ge hle (le_of_eq (card_conjSub x _).symm)
+    Subgroup.eq_of_le_of_card_ge hle (le_of_eq (Loc442Q.card_conjSub_eq x _).symm)
   exact normalizer_of_le_conjSub heq.symm.le
 
 theorem exists_test_c {A B : Subgroup D} {x : D} (hxB : x ∈ B) (hx3 : x * x * x = 1)
@@ -160,7 +141,7 @@ theorem U_le_Q_A : conjClosure V B ≤ pCoreOf 2 A := by
   intro u hu
   rw [← h.nat.centralizer_eq]
   refine ⟨(h.U_le_T hu).1, Subgroup.mem_centralizer_iff.mpr fun v hv => ?_⟩
-  exact (isElemAbelian_comm h.abel (le_conjClosure V B hv) hu)
+  exact (StandardType.a8nr_comm_of_mem h.abel (le_conjClosure V B hv) hu)
 
 theorem U_le_R : conjClosure V B ≤ pCoreOf 2 A ⊓ pCoreOf 2 B :=
   le_inf h.U_le_Q_A h.U_le_Q_B
@@ -171,7 +152,7 @@ theorem z_mem_center : z ∈ centerOf (pCoreOf 2 B) :=
 
 theorem conj_conj_z {p q : D} (hp : p ∈ B) (hq : q ∈ pCoreOf 2 B) :
     q * (p * z * p⁻¹) * q⁻¹ = p * z * p⁻¹ := by
-  have hc := conj_mem_centerOf' (le_normalizer_pCoreOf 2 B hp) h.z_mem_center
+  have hc := F112R.St84.conj_mem_centerOf_tor (le_normalizer_pCoreOf 2 B hp) h.z_mem_center
   have := Subgroup.mem_centralizer_iff.mp hc.2 q hq
   calc q * (p * z * p⁻¹) * q⁻¹ = (q * (p * z * p⁻¹)) * q⁻¹ := rfl
     _ = ((p * z * p⁻¹) * q) * q⁻¹ := by rw [this]
@@ -206,7 +187,7 @@ theorem card_U_ge_32 {x a : D} (hxB : x ∈ B) (hx3 : x * x * x = 1)
   have hxxB : x * x ∈ B := B.mul_mem hxB hxB
   have hzV : z ∈ V := h.nat.z_mem_V
   have hcomm : ∀ u u' : ↥(conjClosure V B), u * u' = u' * u := fun u u' =>
-    Subtype.ext (isElemAbelian_comm h.abel u.2 u'.2)
+    Subtype.ext (StandardType.a8nr_comm_of_mem h.abel u.2 u'.2)
   have hsq : ∀ u : ↥(conjClosure V B), u * u = 1 := fun u => by
     apply Subtype.ext
     have := isElemAbelian_pow_eq_one h.abel u.2
@@ -225,7 +206,7 @@ theorem card_U_ge_32 {x a : D} (hxB : x ∈ B) (hx3 : x * x * x = 1)
   let d₁ : ↥(conjClosure V B) := ⟨x * a * x⁻¹, conj_mem_conjClosure hxB ha⟩
   let d₂ : ↥(conjClosure V B) := ⟨x * x * a * (x * x)⁻¹, conj_mem_conjClosure hxxB ha⟩
   let τ : (q : D) → q ∈ B → (↥(conjClosure V B) →* ↥(conjClosure V B)) := fun q hq =>
-    MonoidHom.mk' (fun u => ⟨q * u * q⁻¹, conj_mem_conjClosure_self hq u.2⟩) (by
+    MonoidHom.mk' (fun u => ⟨q * u * q⁻¹, GoldAmL3E.conjClosure_conj_mem hq u.2⟩) (by
       intro u u'
       apply Subtype.ext
       simp [mul_assoc])
@@ -276,7 +257,7 @@ theorem card_U_ge_64 {x a : D} (hxB : x ∈ B) (hx3 : x * x * x = 1)
   have hxxB : x * x ∈ B := B.mul_mem hxB hxB
   have hzV : z ∈ V := h.nat.z_mem_V
   have hcomm : ∀ u u' : ↥(conjClosure V B), u * u' = u' * u := fun u u' =>
-    Subtype.ext (isElemAbelian_comm h.abel u.2 u'.2)
+    Subtype.ext (StandardType.a8nr_comm_of_mem h.abel u.2 u'.2)
   have hsq : ∀ u : ↥(conjClosure V B), u * u = 1 := fun u => by
     apply Subtype.ext
     have := isElemAbelian_pow_eq_one h.abel u.2
@@ -294,7 +275,7 @@ theorem card_U_ge_64 {x a : D} (hxB : x ∈ B) (hx3 : x * x * x = 1)
   let d₂ : ↥(conjClosure V B) := ⟨x * x * a * (x * x)⁻¹, conj_mem_conjClosure hxxB ha⟩
   have hqB' : q ∈ B := (h.gold.pCoreOf_right_le hqB).2
   let τ : ↥(conjClosure V B) →* ↥(conjClosure V B) :=
-    MonoidHom.mk' (fun u => ⟨q * u * q⁻¹, conj_mem_conjClosure_self hqB' u.2⟩) (by
+    MonoidHom.mk' (fun u => ⟨q * u * q⁻¹, GoldAmL3E.conjClosure_conj_mem hqB' u.2⟩) (by
       intro u u'
       apply Subtype.ext
       simp [mul_assoc])
@@ -348,7 +329,7 @@ theorem card_R_ge {x a : D} (hxB : x ∈ B) (hx3 : x * x * x = 1)
     have hUx : conjClosure V B ≤ conjSub x (pCoreOf 2 A ⊓ pCoreOf 2 B) := by
       intro u hu
       refine mem_conjSub.mpr (h.U_le_R ?_)
-      have := conj_mem_conjClosure_self (B.inv_mem hxB) hu
+      have := GoldAmL3E.conjClosure_conj_mem (B.inv_mem hxB) hu
       simpa using this
     have hlt : pCoreOf 2 A ⊓ pCoreOf 2 B ⊓ conjSub x (pCoreOf 2 A ⊓ pCoreOf 2 B) <
         pCoreOf 2 A ⊓ pCoreOf 2 B := by

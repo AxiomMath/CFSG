@@ -8,6 +8,8 @@ public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213HatH
 public import CFSG.Quasithin.Vol2.Ch4Sec4L443E17Trans
 public import CFSG.Adapters.LieModelSmallOrders
 public import CFSG.Quasithin.Vol2.Ch4Sec4L443E14Iso
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -49,7 +51,7 @@ theorem M24.isHat_Ls (hperf : ⁅Ls, Ls⁆ = Ls) :
   have hφk : Nat.card φ.ker = 3 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hφs).toEquiv,
-      card_alt6, card_quot_sextet] at h1
+      ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, card_quot_sextet] at h1
     omega
   have hcommL : commutator ↥Ls = ⊤ := by
     apply Subgroup.map_injective Ls.subtype_injective
@@ -60,7 +62,7 @@ theorem M24.isHat_Ls (hperf : ⁅Ls, Ls⁆ = Ls) :
       (QuotientGroup.mk'_surjective ((eSub basis_s).subgroupOf Ls)), ← Subgroup.map_commutator,
       ← commutator_def, hcommL]
   have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  exact isHat_of_surj (H13.alternatingGroup_nonabelian (by norm_num)) hperfQ φ hφs hφk
+  exact isHat_of_surj (alternatingGroup_nonabelian (by norm_num)) hperfQ φ hφs hφk
 
 theorem M24.pCoreOf_Ls (hperf : ⁅Ls, Ls⁆ = Ls) :
     pCoreOf 2 Ls = eSub basis_s := by
@@ -208,7 +210,7 @@ theorem conclK_m24_sextet
   have hFF : IsFFModule (autOn Ls (eSub basis_s)) := isFFModule_sextet hO hblock
   have hFFN : IsFFModule (V := ↥(eSub basis_s))
       (autOn (Subgroup.normalizer (eSub basis_s : Set G₀)) (eSub basis_s)) :=
-    isFFModule_of_le (autOn_mono' Ls_le) hFF
+    B1Red.isFFModule_mono (SBc17.autOn_mono_left Ls_le) hFF
   refine Or.inl ⟨hq, hshape, Or.inl ⟨⟨hcommV, hFFN⟩, ?_, ?_, ?_, ?_⟩⟩
   ·
     intro h3

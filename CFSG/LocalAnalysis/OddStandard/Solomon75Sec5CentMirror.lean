@@ -30,36 +30,6 @@ theorem withPair (h : Sec5Data X n z Z S) {u : X} (hu : u ∈ Z) (hu1 : u ≠ 1)
 
 end Sec5Data
 
-theorem IsSylowTwoIn.exists_conj_eq {W P Q : Subgroup X} (hP : IsSylowTwoIn W P)
-    (hQ : IsSylowTwoIn W Q) : ∃ y ∈ W, Q = P.map (MulAut.conj y).toMonoidHom := by
-  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hPW, hPp, hPidx⟩ := hP
-  obtain ⟨hQW, hQp, hQidx⟩ := hQ
-  let P' : Sylow 2 ↥W := IsPGroup.toSylow (P := P.subgroupOf W)
-    (hPp.of_equiv (Subgroup.subgroupOfEquivOfLe hPW).symm) hPidx
-  let Q' : Sylow 2 ↥W := IsPGroup.toSylow (P := Q.subgroupOf W)
-    (hQp.of_equiv (Subgroup.subgroupOfEquivOfLe hQW).symm) hQidx
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (↥W) P' Q'
-  refine ⟨(g : X), g.2, ?_⟩
-  ext x
-  constructor
-  · intro hx
-    have hxW : x ∈ W := hQW hx
-    have hmem : (⟨x, hxW⟩ : ↥W) ∈ ((g • P' : Sylow 2 ↥W) : Subgroup ↥W) := by
-      rw [hg]; exact hx
-    rw [mem_smul_sylow_iff] at hmem
-    have h2 : (g : X)⁻¹ * x * g ∈ P := hmem
-    exact ⟨(g : X)⁻¹ * x * g, h2, by simp [MulAut.conj_apply, mul_assoc]⟩
-  · rintro ⟨y, hy, rfl⟩
-    have hyW : y ∈ W := hPW hy
-    have hmem : (⟨(g : X) * y * (g : X)⁻¹, mul_mem (mul_mem g.2 hyW) (inv_mem g.2)⟩ : ↥W) ∈
-        ((g • P' : Sylow 2 ↥W) : Subgroup ↥W) := by
-      rw [mem_smul_sylow_iff]
-      show (g : X)⁻¹ * ((g : X) * y * (g : X)⁻¹) * g ∈ P
-      simpa [mul_assoc] using hy
-    rw [hg] at hmem
-    exact hmem
-
 
 theorem exists_isSylowTwoIn_normalized {Y B : Subgroup X} (hB : IsPGroup 2 ↥B)
     (hBY : B ≤ normalizer (Y : Set X)) :
@@ -120,7 +90,7 @@ theorem exists_mirror_sylow_normalized (X : Type) [Group X] [Finite X] (n : ℕ)
       B ≤ normalizer (Zs : Set X) ∧ B ⊓ zStar (K0 X n (centralizer ({s} : Set X))) ≤ Zs := by
   refine exists_isSylowTwoIn_normalized hB (le_normalizer_zStar_of_le_normalizer ?_)
   intro b hb
-  exact mem_normalizer_of_map_conj_eq (map_conj_K0 n (Subgroup.le_normalizer (hBC hb)))
+  exact Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq (map_conj_K0 n (Subgroup.le_normalizer (hBC hb)))
 
 namespace Sec5Data
 

@@ -196,7 +196,7 @@ theorem secA_le_centralizer_normD (hP : MaxPair T T₁) (hS : Sec3Global T) :
         have : z * x * z⁻¹ ∈ conjSubgroup z (secA T T₁) := ⟨x, hx, rfl⟩
         rw [conjSubgroup_secA hz, hzxy] at this
         exact this
-      obtain ⟨v, hvT, hvM⟩ := IsConcreteLE.not_le_iff_exists.1 hs.not_le_cfgM
+      obtain ⟨v, hvT, hvM⟩ := not_le_iff_exists_mem_notMem.1 hs.not_le_cfgM
       have hTA : T ≤ secA T T₁ := by
         intro u hu
         by_cases huM : u ∈ cfgM T T'

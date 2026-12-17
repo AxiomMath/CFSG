@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.ConjMulPowCyclic
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.GroupTheory.SteinbergBKOddNoncyclicRankTwo
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 

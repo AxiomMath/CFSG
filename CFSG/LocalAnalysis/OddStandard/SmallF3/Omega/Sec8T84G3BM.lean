@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G3AG
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G3BIn
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G3BPr
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G3BSi
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -56,6 +58,6 @@ theorem sec8t84g_exists_m (hP : Sec8T84FactP) (hS4 : Sec8T84FactS4) {G : Type} [
   · exact Subgroup.mul_mem _ hz1n (sec8t84g3b_norm_of_cent hz2c)
   · exact Subgroup.mul_mem _ (sec8t84g3b_norm_of_cent hz1c) hz2n
   · exact fun u hu hm => hz1f u hu (sec8t84g3b_comm_cancel_left (hz2c u hu) hm)
-  · exact fun u hu hm => hz2f u hu (sec8t84g3b_comm_cancel_right (hz1c u hu) hm)
+  · exact fun u hu hm => hz2f u hu (comm_of_mul_comm (hz1c u hu) hm)
 
 end CFSG.OddStandard.SmallF3.Omega

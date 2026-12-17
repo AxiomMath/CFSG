@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.A1bGL2
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -16,64 +19,9 @@ section Matrices
 
 variable {F : Type*} [Field F]
 
-theorem eq_smul_one_add_smul_of_commute {e m : Matrix (Fin 2) (Fin 2) F}
-    (he : ∀ c : F, e ≠ c • (1 : Matrix (Fin 2) (Fin 2) F)) (hm : m * e = e * m) :
-    ∃ x y : F, m = x • (1 : Matrix (Fin 2) (Fin 2) F) + y • e := by
-  have h11 := congrFun (congrFun hm 0) 0
-  have h12 := congrFun (congrFun hm 0) 1
-  have h21 := congrFun (congrFun hm 1) 0
-  have h22 := congrFun (congrFun hm 1) 1
-  simp only [Matrix.mul_apply, Fin.sum_univ_two] at h11 h12 h21 h22
-  by_cases hb : e 0 1 = 0
-  · by_cases hc : e 1 0 = 0
-    · have had : e 0 0 - e 1 1 ≠ 0 := by
-        intro h
-        apply he (e 0 0)
-        ext i j
-        fin_cases i <;> fin_cases j <;> simp [hb, hc]
-        linear_combination -h
-      have hq : m 0 1 = 0 := by
-        rw [hb] at h12
-        have : m 0 1 * (e 0 0 - e 1 1) = 0 := by linear_combination -h12
-        exact (mul_eq_zero.mp this).resolve_right had
-      have hr : m 1 0 = 0 := by
-        rw [hc] at h21
-        have : m 1 0 * (e 0 0 - e 1 1) = 0 := by linear_combination h21
-        exact (mul_eq_zero.mp this).resolve_right had
-      refine ⟨m 0 0 - (m 0 0 - m 1 1) / (e 0 0 - e 1 1) * e 0 0,
-        (m 0 0 - m 1 1) / (e 0 0 - e 1 1), ?_⟩
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [hb, hc, hq, hr]
-      field_simp
-      ring
-    · refine ⟨m 1 1 - m 1 0 / e 1 0 * e 1 1, m 1 0 / e 1 0, ?_⟩
-      have hq : m 0 1 = 0 := by
-        rw [hb] at h22
-        have : e 1 0 * m 0 1 = 0 := by linear_combination -h22
-        exact (mul_eq_zero.mp this).resolve_left hc
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [hb, hq]
-      · field_simp
-        linear_combination -h21
-      · field_simp
-  · refine ⟨m 0 0 - m 0 1 / e 0 1 * e 0 0, m 0 1 / e 0 1, ?_⟩
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp
-    · field_simp
-    · field_simp
-      linear_combination -h11
-    · field_simp
-      linear_combination -h12
-
 theorem trace_smul_one_add_smul (x y : F) (e : Matrix (Fin 2) (Fin 2) F) :
     (x • (1 : Matrix (Fin 2) (Fin 2) F) + y • e).trace = 2 * x + y * e.trace := by
   simp [Matrix.trace_fin_two]
-  ring
-
-theorem det_smul_one_add_smul (x y : F) (e : Matrix (Fin 2) (Fin 2) F) :
-    (x • (1 : Matrix (Fin 2) (Fin 2) F) + y • e).det =
-      x ^ 2 + x * y * e.trace + y ^ 2 * e.det := by
-  simp [Matrix.det_fin_two, Matrix.trace_fin_two]
   ring
 
 theorem disc_ne_zero (h2 : (2 : F) ≠ 0) {e : Matrix (Fin 2) (Fin 2) F}
@@ -82,7 +30,7 @@ theorem disc_ne_zero (h2 : (2 : F) ≠ 0) {e : Matrix (Fin 2) (Fin 2) F}
   intro hd
   set l : F := e.trace / 2 with hl
   set N : Matrix (Fin 2) (Fin 2) F := e - l • (1 : Matrix (Fin 2) (Fin 2) F) with hN
-  have hCH := A1b.GL2.cayley_hamilton_two e
+  have hCH := cayley_hamilton_two e
   have h2l : e.trace = 2 * l := by rw [hl]; field_simp
   have hdet : e.det = l ^ 2 := by
     have h4 : (4 : F) ≠ 0 := by
@@ -148,9 +96,9 @@ theorem eq_or_eq_trace_sub_of_commute (h2 : (2 : F) ≠ 0) {e h : Matrix (Fin 2)
     (he : ∀ c : F, e ≠ c • (1 : Matrix (Fin 2) (Fin 2) F)) {k : ℕ} (hk : e ^ (2 ^ k) = 1)
     (hc : h * e = e * h) (ht : h.trace = e.trace) (hd : h.det = e.det) :
     h = e ∨ h = e.trace • (1 : Matrix (Fin 2) (Fin 2) F) - e := by
-  obtain ⟨x, y, rfl⟩ := eq_smul_one_add_smul_of_commute he hc
+  obtain ⟨x, y, rfl⟩ := exists_eq_of_commute he hc
   rw [trace_smul_one_add_smul] at ht
-  rw [det_smul_one_add_smul] at hd
+  rw [HardMathSupport.Seitz.TrialityOdd.Proving.det_smul_one_add_smul] at hd
   have hdisc := disc_ne_zero h2 he hk
   have key : (1 - y ^ 2) * (e.trace ^ 2 - 4 * e.det) = 0 := by
     linear_combination 4 * hd - (2 * x + y * e.trace + e.trace) * ht
@@ -175,19 +123,6 @@ end Matrices
 section Coprime
 
 variable {G : Type*} [Group G]
-
-theorem commute_of_odd_of_sq {g a : G} (hodd : Odd (orderOf g)) (h : g * g * a = a * (g * g)) :
-    g * a = a * g := by
-  obtain ⟨k, hk⟩ := hodd
-  have hgk : g = (g * g) ^ (k + 1) := by
-    have h5 : g ^ (2 * k + 1) = 1 := by rw [← hk]; exact pow_orderOf_eq_one g
-    calc g = g ^ (2 * k + 1) * g := by rw [h5, one_mul]
-      _ = g ^ (2 * k + 2) := by rw [← pow_succ]
-      _ = (g * g) ^ (k + 1) := by rw [← sq, ← pow_mul]; ring_nf
-  have h6 : Commute g a := by
-    rw [hgk]
-    exact Commute.pow_left h (k + 1)
-  exact h6.eq
 
 theorem commute_of_mem_of_commute {N : Subgroup G} (hN2 : IsPGroup 2 N) {g a : G}
     (hgN : ∀ u ∈ N, g * u = u * g) (hodd : Odd (orderOf g))
@@ -445,8 +380,8 @@ theorem commute_of_commute_nonscalar {n x y : GL (Fin 2) F}
     rw [← Units.val_mul, ← Units.val_mul, hx]
   have hy' : (y : Matrix (Fin 2) (Fin 2) F) * n = n * y := by
     rw [← Units.val_mul, ← Units.val_mul, hy]
-  obtain ⟨x₁, x₂, hxm⟩ := eq_smul_one_add_smul_of_commute hn hx'
-  obtain ⟨y₁, y₂, hym⟩ := eq_smul_one_add_smul_of_commute hn hy'
+  obtain ⟨x₁, x₂, hxm⟩ := exists_eq_of_commute hn hx'
+  obtain ⟨y₁, y₂, hym⟩ := exists_eq_of_commute hn hy'
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, hxm, hym]
   have h1 : Commute ((1 : Matrix (Fin 2) (Fin 2) F)) (n : Matrix (Fin 2) (Fin 2) F) :=

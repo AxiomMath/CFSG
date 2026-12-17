@@ -8,6 +8,7 @@ import CFSG.Certificates.Kernel.Spor.VOrbSound
 import all CFSG.Certificates.Kernel.J2Enum.Count
 import Mathlib.Tactic.Monotonicity.Lemmas
 import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -34,7 +35,7 @@ private theorem ksLY_lenN_eq : ∀ l : List Nat, lenN l = l.length
   | _ :: l => by
     rw [show lenN (_ :: l) = Nat.succ (lenN l) from rfl, ksLY_lenN_eq l, List.length_cons]
 
-private theorem ksLY_memN_iff (p : Nat) : ∀ l : List Nat, memN p l = true ↔ p ∈ l
+public theorem ksLY_memN_iff (p : Nat) : ∀ l : List Nat, memN p l = true ↔ p ∈ l
   | [] => by simp only [memN, List.not_mem_nil, Bool.false_eq_true]
   | x :: l => by
     change Bool.rec (motive := fun _ => Bool) (memN p l) true (Nat.beq x p) = true ↔
@@ -186,7 +187,7 @@ private theorem ksLY_wP_cons (x xi y yi : Nat → Nat) (l : Int) (ls : List Int)
       letP x xi y yi (CFSG.KS.Mathieu.icode l) (wP x xi y yi ls p) := by
   change strictN (wP x xi y yi ls p)
     (fun q => letP x xi y yi (CFSG.KS.Mathieu.icode l) q) = _
-  rw [CFSG.KS.Raw.Orb.strictN_eq]
+  rw [QMdlK.strictN_q]
 
 private theorem ksLY_acts_wP {n : Nat} {x xi y yi : Nat → Nat}
     {ξ η : Equiv.Perm (Fin n)} (hx : CntPf.Acts n x ξ) (hxi : CntPf.Acts n xi ξ⁻¹)
@@ -220,7 +221,7 @@ private theorem ksLY_acts_apW {n : Nat} {per : Int → Equiv.Perm (Fin n)}
 
 private theorem ksLY_itP_one (f : Nat → Nat) (p : Nat) : itP f 1 p = f p := by
   change strictN p f = f p
-  rw [CFSG.KS.Raw.Orb.strictN_eq]
+  rw [QMdlK.strictN_q]
 
 private theorem ksLY_idW_eq_fix3 (w m BP : Nat) (x xi y yi : Nat → Nat) (wd : List Int) :
     idW w m BP x xi y yi wd = fix3 w m BP (wP x xi y yi wd) 1 := by
@@ -242,22 +243,6 @@ private theorem ksLY_idW_eq_powFixW {n w BP : Nat} {Γ : Subgroup (Equiv.Perm (F
   rw [CntPf.fix3_eq hbp hsep (ksLY_acts_wP hx hxi hy hyi wd hl)
     (ksLY_wperm_mem hξ hη wd hl)]
   rw [CntPf.powFixW_eq (ksLY_acts_apW htbl wd hl) 1]
-
-private theorem ksLY_all_eq_of_mem {α : Type} {l : List α} {p q : α → Bool}
-    (h : ∀ x ∈ l, p x = q x) : l.all p = l.all q := by
-  induction l with
-  | nil => rfl
-  | cons a as ih =>
-    rw [List.all_cons, List.all_cons, h a (by simp),
-      ih fun x hx => h x (by simp [hx])]
-
-private theorem ksLY_acts_tabP {n w P : Nat} {γ : Equiv.Perm (Fin n)} (hn : n < 2 ^ 32)
-    (h : Raw.Orb.PRep n w P γ) : CntPf.Acts n (ap (tabP n w P)) γ := fun p hp => by
-  have hp' : pg w (mask w) P p < 2 ^ 32 := by
-    rw [h ⟨p, hp⟩]
-    exact lt_of_lt_of_le (γ ⟨p, hp⟩).2 (by omega)
-  rw [ap_tabP hp hp']
-  exact h ⟨p, hp⟩
 
 private theorem ksLY_pairLetW_invT_acts {n w X Y : Nat} {ξ η : Equiv.Perm (Fin n)}
     (hx : CntPf.Acts n (ap (tabP n w X)) ξ)
@@ -325,10 +310,10 @@ private theorem ksLY_relB_eq {n w BP : Nat} {Γ : Subgroup (Equiv.Perm (Fin n))}
       relTestW n R W (tabP n w X) (tabP n w Y) := by
   have hx : CntPf.Acts n (pg w (mask w) X) ξ := CntPf.acts_pg hX
   have hxi : CntPf.Acts n (pg w (mask w) XI) ξ⁻¹ := CntPf.acts_pg hXI
-  have hYtab : CntPf.Acts n (ap (tabP n w Y)) η := ksLY_acts_tabP hn hY
+  have hYtab : CntPf.Acts n (ap (tabP n w Y)) η := CntPf.acts_ap hn hY
   have hIXa : CntPf.Acts n (ap (invT n (tabP n w X))) ξ⁻¹ := fun p hp => hIX.2 p hp
   have hIYa : CntPf.Acts n (ap (invT n (tabP n w Y))) η⁻¹ := fun p hp => hIY.2 p hp
-  have htbl := ksLY_pairLetW_invT_acts (ksLY_acts_tabP hn hX) hIXa hYtab hIYa
+  have htbl := ksLY_pairLetW_invT_acts (CntPf.acts_ap hn hX) hIXa hYtab hIYa
   have hId : ∀ wd : List Int, (∀ l ∈ wd, ksLY_letter l) →
       idW w (mask w) BP (pg w (mask w) X) (pg w (mask w) XI) f g wd =
         powFixW n (wd.map fun l => pairLetW (tabP n w X) (tabP n w Y)
@@ -339,10 +324,10 @@ private theorem ksLY_relB_eq {n w BP : Nat} {Γ : Subgroup (Equiv.Perm (Fin n))}
   rw [hIX.1, hIY.1, ksLY_relB_R_eq, ksLY_relB_W_eq]
   simp only [Bool.true_and, Bool.and_true]
   rw [CFSG.KS.Raw.Orb.bAnd_eq]
-  rw [ksLY_all_eq_of_mem (l := R) fun wd hwd =>
+  rw [all_eq_of (l := R) fun wd hwd =>
       hId wd fun l hl => hR wd hwd l hl]
   congr 1
-  exact ksLY_all_eq_of_mem (l := W) fun wd hwd => by
+  exact all_eq_of (l := W) fun wd hwd => by
     rw [CFSG.KS.Raw.Orb.bIf_eq, hId wd fun l hl => hW wd hwd l hl]
     cases powFixW n (wd.map fun l => pairLetW (tabP n w X) (tabP n w Y)
       (invT n (tabP n w X)) (invT n (tabP n w Y)) l) 1 <;> rfl
@@ -419,11 +404,11 @@ private theorem ksLY_img_rep {n w A B OG : Nat} {α β : Equiv.Perm (Fin n)}
   by_cases h : Nat.beq OG 0 = true
   · refine ⟨α, Subgroup.subset_closure (by simp), ?_⟩
     rw [show Bool.rec (motive := fun _ => Nat) B A (Nat.beq OG 0) = A
-      from by rw [CFSG.KS.Raw.Orb.nIf_eq, ite_eq_left h]]
+      from by rw [SlpM.chk_nIf, ite_eq_left h]]
     exact hA
   · refine ⟨β, Subgroup.subset_closure (by simp), ?_⟩
     rw [show Bool.rec (motive := fun _ => Nat) B A (Nat.beq OG 0) = B
-      from by rw [CFSG.KS.Raw.Orb.nIf_eq, ite_eq_right h]]
+      from by rw [SlpM.chk_nIf, ite_eq_right h]]
     exact hB
 
 private theorem ksLY_img_set_eq {n : Nat} {OS : List (List Nat)} {OP : List Nat} {i : Nat}
@@ -663,7 +648,7 @@ private theorem ksLY_tr_tri_rep {n w kS kO BP NS CH : Nat} {PS PSI LR TR TRI : N
         (unpack n w (TR (roff n (n * w) (LR i) + k)))) := (hspec.2 k hk).1
   have hτi := (hspec.2 k hk).2
   have e : τ = CFSG.Monster.B.Co2.permOfArr n (unpack n w (TR (roff n (n * w) (LR i) + k))) :=
-    CntPf.prep_unique hτ hτ'
+    Suz27216.suzPrep_eq hτ hτ'
   refine ⟨τ, hτmem, hτ, ?_⟩
   rwa [← e] at hτi
 
@@ -785,7 +770,7 @@ private theorem ksLY_code_rep {n w kS kO BP NS CH N : Nat} {PS PSI LR TR TRI : N
       Raw.Orb.PRep n w (codeProd n w LR TR (lget C i)) γ := by
   have hltC : i < C.length := by rw [hlen]; exact hi
   have hget : lget C i = C[i] := by
-    rw [CFSG.KC.Child3.lget_eq]
+    rw [E3.lget_eq3]
     exact (List.getElem_eq_getD (l := C) (i := i) (h := hltC) 0).symm
   have hcodei := hcode (lget C i) (by rw [hget]; exact List.getElem_mem hltC)
   have hbound : lget C i < rcnt (LR 0) * (rcnt (LR 1) * rcnt (LR 2)) := by
@@ -866,7 +851,7 @@ private theorem ksLY_code_data {n w kS kO BP NS CH N : Nat} {PS PSI LR TR TRI : 
         Nat.div (Nat.div (lget C i) (rcnt (LR 0))) (rcnt (LR 1)))) τ2⁻¹ := by
   have hltC : i < C.length := by rw [hlen]; exact hi
   have hget : lget C i = C[i] := by
-    rw [CFSG.KC.Child3.lget_eq]
+    rw [E3.lget_eq3]
     exact (List.getElem_eq_getD (l := C) (i := i) (h := hltC) 0).symm
   have hcodei := hcode (lget C i) (by rw [hget]; exact List.getElem_mem hltC)
   have hbound : lget C i < rcnt (LR 0) * (rcnt (LR 1) * rcnt (LR 2)) := by
@@ -909,7 +894,7 @@ private theorem ksLY_clsKey_codePerm {n w kS kO BP NS CH N : Nat} {PS PSI LR TR 
   have hex := ksLY_code_rep hb hh hl hNS hs hp hcode hlen hi
   have hspec := ksLY_codePerm_spec (w := w) hex
   have e : ksLY_codePerm w LR TR S kO C i = τ0 * τ1 * τ2 :=
-    CntPf.prep_unique hspec.2 hrepτ
+    Suz27216.suzPrep_eq hspec.2 hrepτ
   rw [e]
   simpa using hkey
 
@@ -934,17 +919,6 @@ private theorem ksLY_lt_of_steps {f : Nat → Nat} {N : Nat}
   have hji : j = i + ((j - i - 1) + 1) := by omega
   rw [hji]
   exact aux (j - i - 1) (by omega)
-
-private theorem ksLY_permOK_rep_inv {n w X XI : Nat} {ξ : Equiv.Perm (Fin n)}
-    (hX : Raw.Orb.PRep n w X ξ)
-    (hXI : permOK n w (mask w) (n * w) X XI = true) : Raw.Orb.PRep n w XI ξ⁻¹ := by
-  obtain ⟨-, -, hinv⟩ := Raw.Orb.permOK_facts hXI
-  intro x
-  have hz : pg w (mask w) X (ξ⁻¹ x).val = x := by
-    rw [hX (ξ⁻¹ x)]
-    simp
-  calc pg w (mask w) XI x = pg w (mask w) XI (pg w (mask w) X (ξ⁻¹ x)) := by rw [hz]
-    _ = (ξ⁻¹ x).val := (hinv _ (ξ⁻¹ x).2).2
 
 private theorem ksLY_XI_lt_ap {n w X XI : Nat} {ξ : Equiv.Perm (Fin n)}
     (hX : Raw.Orb.PRep n w X ξ) (hXI : Raw.Orb.PRep n w XI ξ⁻¹) :
@@ -980,7 +954,7 @@ private theorem ksLY_contribY_eq {n w BP : Nat} {Γ : Subgroup (Equiv.Perm (Fin 
     (fun x hx => ⟨by
         rw [ap_tabP (n := n) (w := w) (X := X) hx (lt_trans (hXlt x hx) hn)], hXlt x hx,
       hXIap x hx⟩)
-  have hYtab : CntPf.Acts n (ap (tabP n w Y)) η := ksLY_acts_tabP hn hY
+  have hYtab : CntPf.Acts n (ap (tabP n w Y)) η := CntPf.acts_ap hn hY
   have hYlt : ∀ p < n, pg w (mask w) Y p < n := by
     intro p hp
     rw [hY ⟨p, hp⟩]
@@ -1002,7 +976,7 @@ private theorem ksLY_contribY_eq {n w BP : Nat} {Γ : Subgroup (Equiv.Perm (Fin 
     ⟨hIY.1, fun y hy => (hIY.2 y hy).trans (hyi y hy)⟩ hR hW
   unfold contribY
   rw [h12, h2, hrel]
-  simp only [CFSG.KS.Raw.Orb.nIf_eq]
+  simp only [SlpM.chk_nIf]
   unfold ordTest
   generalize ordW n [tabP n w Y] 12 = a
   generalize relTestW n R W (tabP n w X) (tabP n w Y) = b
@@ -1286,7 +1260,7 @@ theorem blkY_sound {n w kS kO BP NS CH X XI : Nat} {PS PSI LR TR TRI : Nat → N
   have hn32 : n < 2 ^ 32 := by have := C.hn; omega
   obtain ⟨hct, hT⟩ := CFSG.KC.J2Cover.Snd.chainTables_eq_lvTab hb hp hl
   obtain ⟨ξ, hξG, hξP⟩ := (hsift X hX.1).1 hX.2
-  have hXIP : Raw.Orb.PRep n w XI ξ⁻¹ := ksLY_permOK_rep_inv hξP hXI
+  have hXIP : Raw.Orb.PRep n w XI ξ⁻¹ := SporSch.MOC.prep_inv_of_permOK hξP hXI
   have hsum := ksLY_blkY_eq n w LR TR TRI BP X XI R W
   rw [CntPf.tri_congr (ψ := fun a b c =>
       (if (ordTest n 12 (tabP n w (CntPf.prod3 n w LR TR (pidn n w) a b c)) &&

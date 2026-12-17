@@ -26,7 +26,7 @@ theorem le_centralizer_prod₁ (h : EdgeData K K₁ K₂ z₁ z₂) :
   intro y hy
   rw [Subgroup.mem_centralizer_singleton_iff]
   have a1 : y * z₁ = z₁ * y :=
-    Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le h.cls₁.subnormal hy)
+    Subgroup.mem_centralizer_singleton_iff.mp (IsSubnormal.le h.cls₁.subnormal hy)
   have a2 : y * z₂ = z₂ * y := Subgroup.mem_centralizer_singleton_iff.mp (h.le_centralizer₂ hy)
   calc y * (z₁ * z₂) = (y * z₁) * z₂ := by rw [mul_assoc]
     _ = z₁ * (y * z₂) := by rw [a1, mul_assoc]

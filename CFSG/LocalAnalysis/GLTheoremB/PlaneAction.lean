@@ -124,7 +124,7 @@ theorem card_le_mul_card_inf_centralizer {p : ℕ} [Fact p.Prime] {G : Type*} [G
     exact (Subgroup.mem_normalizer_iff.1 (hN g.2) n.1).1 hn⟩
   have hel : IsElemAbelian p U' := by
     refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => ?_⟩
-    · exact elemAbelian_comm hU.1 a.2 b.2
+    · exact StandardType.a8nr_comm_of_mem hU.1 a.2 b.2
     · exact Subtype.ext (hU.1.2 x.1 hx)
   have hcard : Nat.card U' = p ^ 2 := by
     rw [← hU.2, ← Subgroup.card_map_of_injective P.subtype_injective, hU',

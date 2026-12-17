@@ -8,6 +8,9 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection12.PFsection12_7
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection7.PFsection7_8_a
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection7.PFsection7_8_b
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection7.PFsection7_9
+import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection12.PFsection12_14
+import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection2.PFsection2_7_11
+import CFSG.Mathlib.Basic.Complex.Basic
 
 namespace CFSG
 end CFSG
@@ -238,7 +241,7 @@ public theorem section14_coherentFamily_of_puncturedInduced_odd
   have hζchar : Section1.IsCharacter ζ := by
     rcases (hS ζ).mp hζ with ⟨θ, hθirr, _hθne, rfl⟩
     exact Section1.isCharacter_inducedCF_of_isCharacter (H.subgroupOf L) θ
-      (Section12.isCharacter_of_isIrreducibleCharacterOnGroup hθirr)
+      (Section1.isCharacter_of_isIrreducibleCharacterOnGroup hθirr)
   have hnonempty : Section5.integerSpanOnNonempty S Section5.puncturedSet :=
     Section5.integerSpanOnNonempty_of_conjugate_pair hζ hζbar hζne hζchar
   have hsrc : Section5.sourceVirtualCharacters S :=
@@ -304,69 +307,6 @@ public theorem section14_scalarProduct_eq_zero_of_subsetSums_orthogonalFinsets
   intro η _hη
   exact horth (hER χ.property) (hFΩ η.property)
 
-public theorem section14_dadeSupport_eq_tildeA1_of_notation_8_14_source_data
-    {G : Type u} [Group G] [Finite G]
-    (M : Subgroup G)
-    (A A0 A1 D tildeA tildeA0 tildeA1 : Set G)
-    (R : G → Subgroup G)
-    (hnot : Section8.notation_8_14_source_data
-      M A A0 A1 D tildeA tildeA0 tildeA1 R) :
-    Section2.dadeSupport A1 R = tildeA1 := by
-  rcases hnot with
-    ⟨_hA1A, _hAA0, _hD, _hRbot, _hR, _hRsource, _htildeA,
-      _htildeA0, htildeA1⟩
-  ext g
-  constructor
-  · intro hg
-    rcases hg with ⟨a, ha, r, hr, x, hx⟩
-    rw [htildeA1]
-    refine ⟨a, ha, ?_⟩
-    refine ⟨a * r, ?_, x⁻¹, by trivial, ?_⟩
-    · exact ⟨r, hr, rfl⟩
-    · calc
-        g = x⁻¹ * Section2.conjBy x g * x := by
-          simp [Section2.conjBy, mul_assoc]
-        _ = x⁻¹ * (a * r) * x := by rw [hx]
-        _ = x⁻¹ * (a * r) * x⁻¹⁻¹ := by simp
-  · intro hg
-    rw [htildeA1] at hg
-    rcases hg with ⟨a, ha, z, hz, y, _hy, hg⟩
-    rcases hz with ⟨r, hr, hz⟩
-    refine ⟨a, ha, r, hr, y⁻¹, ?_⟩
-    subst g
-    subst z
-    simp [Section2.conjBy, mul_assoc]
-
-public theorem section14_supportedOn_dadeTransform_of_CFon_subset
-    {G : Type u} [Group G]
-    {A A1 : Set G} {L : Subgroup G} {R : G → Subgroup G}
-    (_ : A1 ⊆ A)
-    (hAL : ∀ a : G, a ∈ A → a ∈ L)
-    {α : Section1.ClassFunction L}
-    (hα : Section2.CFOn L A1 α) :
-    Section1.supportedOn
-      (Section2.dadeTransform R hAL α) (Section2.dadeSupport A1 R) := by
-  classical
-  rw [Section1.supportedOn_iff]
-  intro g hg
-  by_cases hgA : ∃ a ∈ A, ∃ h ∈ R a, Section2.conjugateIn g (a * h)
-  · let a : G := Classical.choose hgA
-    have hspec := Classical.choose_spec hgA
-    have ha : a ∈ A := hspec.1
-    let r : G := Classical.choose hspec.2
-    have hrspec := Classical.choose_spec hspec.2
-    have hr : r ∈ R a := hrspec.1
-    have hconj : Section2.conjugateIn g (a * r) := hrspec.2
-    have ha1 : a ∉ A1 := by
-      intro ha1
-      exact hg ⟨a, ha1, r, hr, hconj⟩
-    have hzero : α ⟨a, hAL a ha⟩ = 0 := hα.2 ⟨a, hAL a ha⟩ (by simpa using ha1)
-    unfold Section2.dadeTransform
-    rw [dite_eq_left hgA]
-    simpa [a] using hzero
-  · unfold Section2.dadeTransform
-    rw [dite_eq_right hgA]
-
 public theorem section14_supportedOn_tau_of_CFon_a1Set_tildeA1
     {G : Type u} [Group G] [Finite G]
     {L H : Subgroup G}
@@ -384,66 +324,17 @@ public theorem section14_supportedOn_tau_of_CFon_a1Set_tildeA1
   rcases hDade with ⟨_h22, hτpack⟩
   rcases hτpack with ⟨hAL, hτeq⟩
   have hαtype : Section2.CFOn L (Section12.typeIASet L H) α :=
-    Section12.CFOn_mono hA1type hα
+    Section2.CFOn_mono hA1type hα
   have hτ : τ α = Section2.dadeTransform R hAL α :=
     hτeq α hαtype
   rw [hτ]
   have hsupp :
       Section1.supportedOn (Section2.dadeTransform R hAL α)
         (Section2.dadeSupport (Section8.a1Set H) R) :=
-    section14_supportedOn_dadeTransform_of_CFon_subset hA1type hAL hα
-  simpa [section14_dadeSupport_eq_tildeA1_of_notation_8_14_source_data
+    Section12.supportedOn_dadeTransform_of_CFon_subset hA1type hAL hα
+  simpa [Section12.dadeSupport_eq_tildeA1_of_notation_8_14
       L (Section12.typeIASet L H) (Section12.typeIASet L H) (Section8.a1Set H)
       D tildeA tildeA0 tildeA1 R hnot] using hsupp
-
-public theorem section14_CFon_a1Set_sub_conjugate_of_puncturedInducedFamily
-    {G : Type u} [Group G] [Finite G]
-    {L H : Subgroup G}
-    {S : Finset (Section1.ClassFunction L)}
-    (hMF : section16MFSubgroup L H)
-    (hS : Section7.puncturedInducedFamily (H.subgroupOf L) S)
-    {χ : Section1.ClassFunction L}
-    (hχ : χ ∈ S) :
-    Section2.CFOn L (Section8.a1Set H)
-      (χ - Section1.conjugateCharacter χ) := by
-  classical
-  let : Fintype L := Fintype.ofFinite L
-  have : (H.subgroupOf L).Normal :=
-    Section12.section16MFSubgroup_subgroupOf_normal hMF
-  have hχchar : Section1.IsCharacter χ := by
-    rcases (hS χ).mp hχ with ⟨θ, hθirr, _hθne, rfl⟩
-    exact Section1.isCharacter_inducedCF_of_isCharacter (H.subgroupOf L) θ
-      (Section12.isCharacter_of_isIrreducibleCharacterOnGroup hθirr)
-  have hχclass : Section1.IsClassFunction χ :=
-    Section1.isCharacter_isClassFunction χ hχchar
-  constructor
-  · intro x g
-    simp [Pi.sub_apply, Section1.conjugateCharacter, hχclass x g]
-  · intro l hlA1
-    by_cases hlH : (l : G) ∈ H
-    · have hl1G : (l : G) = 1 := by
-        by_contra hlne
-        exact hlA1 (by
-          show (l : G) ∈ Section8.a1Set H
-          simp [Section8.a1Set, section16NonidentityElements, hlH, hlne])
-      have hl1 : l = 1 := Subtype.ext hl1G
-      subst l
-      have hdeg :
-          Section1.degree (χ - Section1.conjugateCharacter χ) = 0 := by
-        change Section1.degree χ -
-          Section1.degree (Section1.conjugateCharacter χ) = 0
-        rw [Section5.degree_conjugateCharacter_eq_of_isCharacter hχchar]
-        simp
-      simpa [Section1.degree] using hdeg
-    · have hlHsub : l ∉ H.subgroupOf L := by
-        intro hl
-        exact hlH hl
-      have hχzero :
-          χ l = 0 :=
-        Section12.puncturedInducedFamily_eq_zero_of_not_mem
-          (H.subgroupOf L) hS hχ hlHsub
-      rw [Pi.sub_apply, hχzero]
-      simp [Section1.conjugateCharacter, hχzero]
 
 public theorem section14_CFon_a1Set_scaled_combo_of_puncturedInducedFamily
     {G : Type u} [Group G] [Finite G]
@@ -461,11 +352,11 @@ public theorem section14_CFon_a1Set_scaled_combo_of_puncturedInducedFamily
   have hχchar : Section1.IsCharacter χ := by
     rcases (hS χ).mp hχ with ⟨θ, hθirr, _hθne, rfl⟩
     exact Section1.isCharacter_inducedCF_of_isCharacter (H.subgroupOf L) θ
-      (Section12.isCharacter_of_isIrreducibleCharacterOnGroup hθirr)
+      (Section1.isCharacter_of_isIrreducibleCharacterOnGroup hθirr)
   have hψchar : Section1.IsCharacter ψ := by
     rcases (hS ψ).mp hψ with ⟨θ, hθirr, _hθne, rfl⟩
     exact Section1.isCharacter_inducedCF_of_isCharacter (H.subgroupOf L) θ
-      (Section12.isCharacter_of_isIrreducibleCharacterOnGroup hθirr)
+      (Section1.isCharacter_of_isIrreducibleCharacterOnGroup hθirr)
   have hχclass : Section1.IsClassFunction χ :=
     Section1.isCharacter_isClassFunction χ hχchar
   have hψclass : Section1.IsClassFunction ψ :=
@@ -522,11 +413,11 @@ public theorem section14_supportedOn_tau_sub_conjugate_of_puncturedInducedFamily
   have hCFa1 :
       Section2.CFOn L (Section8.a1Set H)
         (χ - Section1.conjugateCharacter χ) :=
-    section14_CFon_a1Set_sub_conjugate_of_puncturedInducedFamily hMF hS hχ
+    Section12.CFOn_a1Set_sub_conjugate_of_puncturedInducedFamily hMF hS hχ
   have hCFtype :
       Section2.CFOn L (Section12.typeIASet L H)
         (χ - Section1.conjugateCharacter χ) :=
-    Section12.CFOn_mono hA1A hCFa1
+    Section2.CFOn_mono hA1A hCFa1
   have hτeq' :
       τ (χ - Section1.conjugateCharacter χ) =
         Section2.dadeTransform R hAL (χ - Section1.conjugateCharacter χ) :=
@@ -536,80 +427,10 @@ public theorem section14_supportedOn_tau_sub_conjugate_of_puncturedInducedFamily
       Section1.supportedOn
         (Section2.dadeTransform R hAL (χ - Section1.conjugateCharacter χ))
         (Section2.dadeSupport (Section8.a1Set H) R) :=
-    section14_supportedOn_dadeTransform_of_CFon_subset hA1A hAL hCFa1
-  simpa [section14_dadeSupport_eq_tildeA1_of_notation_8_14_source_data
+    Section12.supportedOn_dadeTransform_of_CFon_subset hA1A hAL hCFa1
+  simpa [Section12.dadeSupport_eq_tildeA1_of_notation_8_14
       L (Section12.typeIASet L H) (Section12.typeIASet L H) (Section8.a1Set H)
       D tildeA tildeA0 tildeA1 R hnot] using hsupp
-
-public theorem section14_coherentExtension_subsetSum_of_hypothesis52WithRData
-    {G : Type u} [Group G] [Finite G]
-    {L : Subgroup G}
-    {S : Finset (Section1.ClassFunction L)}
-    {τ τ₁ : Section1.ClassFunction L →ₗ[ℂ] Section1.ClassFunction G}
-    {R : S → Finset (Section1.ClassFunction G)}
-    (h52 : Section12.hypothesis52WithRData S τ R)
-    (hExt : Section7.isCoherentExtension S τ τ₁)
-    {χ : Section1.ClassFunction L} (hχ : χ ∈ S) :
-    Section5.isSubsetSumOf (R ⟨χ, hχ⟩) (τ₁ χ) := by
-  classical
-  let : Fintype L := Fintype.ofFinite L
-  rcases h52 with ⟨hsetup, h52a, h52b, h52c, h52d, h52e⟩
-  let X : S := ⟨χ, hχ⟩
-  have hχbar : Section1.conjugateCharacter χ ∈ S := by
-    simpa [X] using (h52a X).1
-  have hpairSub :
-      ({(X : Section1.ClassFunction L),
-        Section1.conjugateCharacter (X : Section1.ClassFunction L)} :
-        Finset (Section1.ClassFunction L)) ⊆ S := by
-    intro ψ hψ
-    have hψ' :
-        ψ = (X : Section1.ClassFunction L) ∨
-          ψ = Section1.conjugateCharacter (X : Section1.ClassFunction L) := by
-      simpa using hψ
-    rcases hψ' with rfl | rfl
-    · exact hχ
-    · exact hχbar
-  have hIsoPair :
-      Section5.isCFLinearIsometryOnSpan
-        ({(X : Section1.ClassFunction L),
-          Section1.conjugateCharacter (X : Section1.ClassFunction L)} :
-          Finset (Section1.ClassFunction L)) τ₁ :=
-    Section5.isCFLinearIsometryOnSpan_mono hpairSub hExt.1
-  have hVirtPair :
-      Section5.mapsIntegerSpanToVirtualCharacters
-        ({(X : Section1.ClassFunction L),
-          Section1.conjugateCharacter (X : Section1.ClassFunction L)} :
-          Finset (Section1.ClassFunction L)) τ₁ :=
-    Section5.mapsIntegerSpanToVirtualCharacters_mono hpairSub hExt.2.1
-  have hdiffOn :
-      Section5.integerSpanOn S Section5.puncturedSet
-        (χ - Section1.conjugateCharacter χ) := by
-    have hspan :
-        Section5.integerSpan S
-          (χ - Section1.conjugateCharacter χ) :=
-      Section5.integerSpan_sub
-        (Section5.integerSpan_of_mem S hχ)
-        (Section5.integerSpan_of_mem S hχbar)
-    have hχchar : Section1.IsCharacter χ := by
-      simpa [X] using hsetup.2 X
-    have hdeg :
-        Section1.degree (χ - Section1.conjugateCharacter χ) = 0 := by
-      change Section1.degree χ -
-        Section1.degree (Section1.conjugateCharacter χ) = 0
-      rw [Section5.degree_conjugateCharacter_eq_of_isCharacter hχchar]
-      simp
-    exact ⟨hspan, (Section5.supportedOn_puncturedSet_iff_degree_eq_zero _).2 hdeg⟩
-  have hagree :
-      τ₁ (χ - Section1.conjugateCharacter χ) =
-        τ (χ - Section1.conjugateCharacter χ) :=
-    hExt.2.2 _ hdiffOn
-  have hsubsetX :
-      Section5.isSubsetSumOf (R X)
-        (τ₁ (X : Section1.ClassFunction L)) :=
-    Section5.theorem_5_5 S τ R
-      hsetup h52a h52b h52c h52d h52e X τ₁
-      hIsoPair hVirtPair hagree
-  simpa [X] using hsubsetX
 
 public theorem section14_coherentExtension_conjugate_of_hypothesis52WithRData
     {G : Type u} [Group G] [Finite G]
@@ -696,7 +517,7 @@ public theorem section14_coherentExtension_conjugate_of_hypothesis52WithRData
       hExt6 hχ (hIrr χ hχ)
   have hτ₁χNorm :
       Section1.scalarProduct G (τ₁ χ) (τ₁ χ) = 1 :=
-    Section12.scalarProduct_self_of_isSignedIrreducibleCharacter hτ₁χSigned
+    Section5.scalarProduct_self_of_signedIrreducible_pf54 hτ₁χSigned
   have hτ₁χ_mem_R : τ₁ χ ∈ R X :=
     section14_subsetSum_mem_of_signedOrthonormal_norm_one
       (h52d X).1 hsubset hτ₁χNorm
@@ -705,11 +526,11 @@ public theorem section14_coherentExtension_conjugate_of_hypothesis52WithRData
           (χ - Section1.conjugateCharacter χ)
           (χ - Section1.conjugateCharacter χ) = 2 := by
     have hχself : Section1.scalarProduct L χ χ = 1 :=
-      Section12.scalarProduct_self_of_isIrreducibleCharacterOnGroup (hIrr χ hχ)
+      Section1.scalarProduct_irreducibleCharacter_self (hIrr χ hχ)
     have hχbarself :
         Section1.scalarProduct L (Section1.conjugateCharacter χ)
           (Section1.conjugateCharacter χ) = 1 :=
-      Section12.scalarProduct_self_of_isIrreducibleCharacterOnGroup
+      Section1.scalarProduct_irreducibleCharacter_self
         (hIrr (Section1.conjugateCharacter χ) hχbar)
     have hχχbar :
         Section1.scalarProduct L χ (Section1.conjugateCharacter χ) = 0 :=
@@ -717,8 +538,8 @@ public theorem section14_coherentExtension_conjugate_of_hypothesis52WithRData
     have hχbarχ :
         Section1.scalarProduct L (Section1.conjugateCharacter χ) χ = 0 :=
       h52c hχbar hχ hχne.symm
-    rw [Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_right,
-      Section5.scalarProduct_sub_right, hχself, hχχbar, hχbarχ, hχbarself]
+    rw [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_right_pf53,
+      Section5.scalarProduct_sub_right_pf53, hχself, hχχbar, hχbarχ, hχbarself]
     norm_num
   have hdiff_target_norm :
       Section1.scalarProduct G
@@ -727,7 +548,7 @@ public theorem section14_coherentExtension_conjugate_of_hypothesis52WithRData
     rw [h52b.1 _ _ hdiffOn hdiffOn, hdiff_source_norm]
   have hRcard : (R X).card = 2 := by
     have hRnorm :=
-      section14_signedOrthonormal_subsetSum_self_eq_card
+      Section5.subsetSum_self_eq_card_pf57
         (G := G) (R := R X) (E := R X) (h52d X).1
         (by intro ψ hψ; exact hψ)
     have hRsum :
@@ -866,7 +687,7 @@ public theorem section14_coherentExtension_sub_conjugate_agree
   have hζchar : Section1.IsCharacter ζ := by
     rcases (hPunct ζ).mp hζmem with ⟨θ, hθirr, _hθne, rfl⟩
     exact Section1.isCharacter_inducedCF_of_isCharacter (H.subgroupOf L) θ
-      (Section12.isCharacter_of_isIrreducibleCharacterOnGroup hθirr)
+      (Section1.isCharacter_of_isIrreducibleCharacterOnGroup hθirr)
   have hdeg :
       Section1.degree (ζ - Section1.conjugateCharacter ζ) = 0 := by
     change Section1.degree ζ -
@@ -902,7 +723,7 @@ public theorem section14_tau_betaInput_conjugate_typeIASet
   have hζchar : Section1.IsCharacter ζ := by
     rcases (hPunct ζ).mp hζmem with ⟨θ, hθirr, _hθne, rfl⟩
     exact Section1.isCharacter_inducedCF_of_isCharacter (H.subgroupOf L) θ
-      (Section12.isCharacter_of_isIrreducibleCharacterOnGroup hθirr)
+      (Section1.isCharacter_of_isIrreducibleCharacterOnGroup hθirr)
   have hζbar_deg :
       Section1.degree (Section1.conjugateCharacter ζ) = (H.relIndex L : ℂ) := by
     rw [Section5.degree_conjugateCharacter_eq_of_isCharacter hζchar, hζdeg]
@@ -1001,7 +822,7 @@ public theorem section14_typeI_correctedDelta_context
     section14_tau1_mem_isVirtualCharacter_of_coherentExtension hExt hζmem
   have hΔVirt : Theory.Character.IsVirtualCharacter Δ := by
     dsimp [Δ]
-    exact Section3.isVirtualCharacter_add
+    exact Section2.isVirtualCharacter_add
       (Section3.isVirtualCharacter_sub hβVirt
         Section3.isVirtualCharacter_principalCharacter) hτ1Virt
   have hτβ_conj :
@@ -1037,7 +858,7 @@ public theorem section14_typeI_correctedDelta_context
   have hΔprincipal :
       Section1.scalarProduct G Δ (Section1.principalCharacter G) = 0 := by
     dsimp [Δ]
-    rw [Section1.scalarProduct_add_left, Section5.scalarProduct_sub_left,
+    rw [Section1.scalarProduct_add_left, Section5.scalarProduct_sub_left_pf53,
       hβ_principal, hprincipal_self, hτ1_principal]
     ring
   exact ⟨hΔVirt, hΔReal, hΔprincipal⟩
@@ -1073,8 +894,8 @@ public theorem section14_delta_odd_equation_of_corrected_even
   have hcorr_expand :
       Section1.scalarProduct G (βM + γM - pG) (βL + γL - pG) =
         Section1.scalarProduct G (βM + γM) (βL + γL) - 1 := by
-    rw [Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_right,
-      Section5.scalarProduct_sub_right]
+    rw [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_right_pf53,
+      Section5.scalarProduct_sub_right_pf53]
     simp [pG, hΔMprincipal, hprincipalΔL, hpGself]
   have hdelta :
       Section1.scalarProduct G (βM + γM) (βL + γL) =
@@ -1095,14 +916,14 @@ public theorem section14_delta_odd_equation_of_corrected_even
       Section1.scalarProduct G γM (βL + γL) +
           Section1.scalarProduct G γL (βM + γM) =
         Section1.scalarProduct G γM βL + Section1.scalarProduct G γL βM := by
-    rw [Section5.scalarProduct_add_right, Section5.scalarProduct_add_right,
+    rw [Section3.sp_add_right, Section3.sp_add_right,
       hγMγL, hγLγM]
     ring
   have hright_expand :
       Section1.scalarProduct G (βM + γM) (βL + γL) =
         Section1.scalarProduct G γL βM + Section1.scalarProduct G γM βL := by
-    rw [Section1.scalarProduct_add_left, Section5.scalarProduct_add_right,
-      Section5.scalarProduct_add_right, hββ, hγMγL, hβMγL_flip]
+    rw [Section1.scalarProduct_add_left, Section3.sp_add_right,
+      Section3.sp_add_right, hββ, hγMγL, hβMγL_flip]
     ring
   calc
     Section1.scalarProduct G γM (βL + γL) +
@@ -1213,11 +1034,11 @@ public theorem section14_theorem_14_14_orthogonality_source_bridge
       horthFor φ hφmem
     have hφsubset :
         Section5.isSubsetSumOf (RfunL ⟨φ, hφmem⟩) (τL₁ φ) :=
-      section14_coherentExtension_subsetSum_of_hypothesis52WithRData
+      Section12.coherentExtension_subsetSum_of_hypothesis52WithRData
         h52pkgL hExtL hφmem
     have hψsubset :
         Section5.isSubsetSumOf (RfunM ⟨ψ, hψmem⟩) (τM₁ ψ) :=
-      section14_coherentExtension_subsetSum_of_hypothesis52WithRData
+      Section12.coherentExtension_subsetSum_of_hypothesis52WithRData
         h52pkgM hExtM hψmem
     have hfirst :
         Section1.scalarProduct G (τL₁ φ) (τM₁ ψ) = 0 :=
@@ -1253,7 +1074,7 @@ public theorem section14_theorem_14_14_orthogonality_source_bridge
         Section5.isSubsetSumOf
           (RfunL ⟨Section1.conjugateCharacter φ, hφbar⟩)
           (τL₁ (Section1.conjugateCharacter φ)) :=
-      section14_coherentExtension_subsetSum_of_hypothesis52WithRData
+      Section12.coherentExtension_subsetSum_of_hypothesis52WithRData
         h52pkgL hExtL hφbar
     have hφconjSubset :
         Section5.isSubsetSumOf
@@ -1370,10 +1191,10 @@ public theorem section14_theorem_14_14_family_orthogonality_source_bridge
       (RfunL ⟨χ, hχmem⟩) (RfunM ⟨η, hηmem⟩) :=
     horthFor χ hχmem η hηmem
   have hχsubset : Section5.isSubsetSumOf (RfunL ⟨χ, hχmem⟩) (τL₁ χ) :=
-    section14_coherentExtension_subsetSum_of_hypothesis52WithRData
+    Section12.coherentExtension_subsetSum_of_hypothesis52WithRData
       h52pkgL hExtL hχmem
   have hηsubset : Section5.isSubsetSumOf (RfunM ⟨η, hηmem⟩) (τM₁ η) :=
-    section14_coherentExtension_subsetSum_of_hypothesis52WithRData
+    Section12.coherentExtension_subsetSum_of_hypothesis52WithRData
       h52pkgM hExtM hηmem
   exact section14_scalarProduct_eq_zero_of_subsetSums_orthogonalFinsets
     hχsubset hηsubset horth
@@ -1496,7 +1317,7 @@ public theorem section14_theorem_14_14_pf79_delta_odd_source_bridge
       (insert (Section1.inducedCF (H.subgroupOf L)
         (Section1.principalCharacter (H.subgroupOf L))) Lfam)
     exact
-      (section14_inducedFamilyNotation_insert_principal_of_punctured
+      (Section13.theorem_13_5_inducedFamilyNotation_insert_principal_of_punctured
         (H := H.subgroupOf L) (S := Lfam) hPunctL)
   have hMfullNotation :
       Section7.inducedFamilyNotation (K.subgroupOf M)
@@ -1505,7 +1326,7 @@ public theorem section14_theorem_14_14_pf79_delta_odd_source_bridge
       (insert (Section1.inducedCF (K.subgroupOf M)
         (Section1.principalCharacter (K.subgroupOf M))) Mfam)
     exact
-      (section14_inducedFamilyNotation_insert_principal_of_punctured
+      (Section13.theorem_13_5_inducedFamilyNotation_insert_principal_of_punctured
         (H := K.subgroupOf M) (S := Mfam) hPunctM)
   have h76L :
       Section7.hypothesis_7_6_statement (Section12.typeIASet L H)
@@ -1617,7 +1438,7 @@ public theorem section14_theorem_14_14_pf79_delta_odd_source_bridge
   have hprincipalΔL :
       Section1.scalarProduct G (Section1.principalCharacter G)
         (τL βL + τL₁ φ) = 1 := by
-    rw [Section5.scalarProduct_add_right, hprincipalβL, hprincipalγL]
+    rw [Section3.sp_add_right, hprincipalβL, hprincipalγL]
     ring
   have hAeqL : Section12.typeIASet L H = Section8.a1Set H := by
     rw [Section12.typeIASet_eq_nonidentity_kernel_of_frobenius L H hfrobL]
@@ -1648,9 +1469,9 @@ public theorem section14_theorem_14_14_pf79_delta_odd_source_bridge
     have hsupp :
         Section1.supportedOn (Section2.dadeTransform RL hALG_L βL)
           (Section2.dadeSupport (Section8.a1Set H) RL) :=
-      section14_supportedOn_dadeTransform_of_CFon_subset hA1subset hALG_L
+      Section12.supportedOn_dadeTransform_of_CFon_subset hA1subset hALG_L
         hβL_CFOn_a1
-    simpa [section14_dadeSupport_eq_tildeA1_of_notation_8_14_source_data
+    simpa [Section12.dadeSupport_eq_tildeA1_of_notation_8_14
         L (Section12.typeIASet L H) (Section12.typeIASet L H) (Section8.a1Set H)
         DL tildeAL tildeA0L tildeA1L RL hnotL] using hsupp
   have hβM_supp :
@@ -1668,9 +1489,9 @@ public theorem section14_theorem_14_14_pf79_delta_odd_source_bridge
     have hsupp :
         Section1.supportedOn (Section2.dadeTransform RM hALG_M βM)
           (Section2.dadeSupport (Section8.a1Set K) RM) :=
-      section14_supportedOn_dadeTransform_of_CFon_subset hA1subset hALG_M
+      Section12.supportedOn_dadeTransform_of_CFon_subset hA1subset hALG_M
         hβM_CFOn_a1
-    simpa [section14_dadeSupport_eq_tildeA1_of_notation_8_14_source_data
+    simpa [Section12.dadeSupport_eq_tildeA1_of_notation_8_14
         M (Section12.typeIASet M K) (Section12.typeIASet M K) (Section8.a1Set K)
         DM tildeAM tildeA0M tildeA1M RM hnotM] using hsupp
   have hnotconjML : ¬ section16ConjugateSubgroupsIn (⊤ : Subgroup G) M L := by
@@ -1715,7 +1536,7 @@ public theorem section14_theorem_14_14_pf79_delta_odd_source_bridge
   have hβMγL_flip :
       Section1.scalarProduct G (τM βM) (τL₁ φ) =
         Section1.scalarProduct G (τL₁ φ) (τM βM) := by
-    rcases Section3.scalarProduct_isVirtualCharacter_eq_int hβMvirt hγLvirt with
+    rcases Section2.scalarProduct_isVirtualCharacter_eq_int hβMvirt hγLvirt with
       ⟨z, hz⟩
     calc
       Section1.scalarProduct G (τM βM) (τL₁ φ) = (z : ℂ) := hz
@@ -1956,20 +1777,20 @@ public theorem section14_theorem_14_14_pf79_nonzero_source_bridge
           (Section7.dadeProjectionSupport (Section8.a1Set K) RM)
           (Section7.dadeProjectionSupport (Section8.a1Set H) RL)
         simpa [Section7.dadeProjectionSupport,
-          section14_dadeSupport_eq_tildeA1_of_notation_8_14_source_data
+          Section12.dadeSupport_eq_tildeA1_of_notation_8_14
             M (Section12.typeIASet M K) (Section12.typeIASet M K) (Section8.a1Set K)
             DM tildeAM tildeA0M tildeA1M RM hnotM,
-          section14_dadeSupport_eq_tildeA1_of_notation_8_14_source_data
+          Section12.dadeSupport_eq_tildeA1_of_notation_8_14
             L (Section12.typeIASet L H) (Section12.typeIASet L H) (Section8.a1Set H)
             DL tildeAL tildeA0L tildeA1L RL hnotL] using htildeDisML
       · change Disjoint
           (Section7.dadeProjectionSupport (Section8.a1Set H) RL)
           (Section7.dadeProjectionSupport (Section8.a1Set K) RM)
         simpa [Section7.dadeProjectionSupport,
-          section14_dadeSupport_eq_tildeA1_of_notation_8_14_source_data
+          Section12.dadeSupport_eq_tildeA1_of_notation_8_14
             L (Section12.typeIASet L H) (Section12.typeIASet L H) (Section8.a1Set H)
             DL tildeAL tildeA0L tildeA1L RL hnotL,
-          section14_dadeSupport_eq_tildeA1_of_notation_8_14_source_data
+          Section12.dadeSupport_eq_tildeA1_of_notation_8_14
             M (Section12.typeIASet M K) (Section12.typeIASet M K) (Section8.a1Set K)
             DM tildeAM tildeA0M tildeA1M RM hnotM] using htildeDisLM
       · exact (hij rfl).elim
@@ -2107,7 +1928,7 @@ public theorem section14_typeI_core_ltr_sideData_of_hypothesis_14_3
       Section7.inducedFamilyNotation (H.subgroupOf L) LfullFam := by
     dsimp [LfullFam]
     simpa [Section7.principalInducedCharacter] using
-      (section14_inducedFamilyNotation_insert_principal_of_punctured
+      (Section13.theorem_13_5_inducedFamilyNotation_insert_principal_of_punctured
         (H := H.subgroupOf L) (S := Lfam) hPunctL)
   have h76L :
       Section7.hypothesis_7_6_statement (Section12.typeIASet L H)
@@ -2158,7 +1979,7 @@ public theorem section14_typeI_core_ltr_sideData_of_hypothesis_14_10
       Section7.inducedFamilyNotation (K.subgroupOf M) MfullFam := by
     dsimp [MfullFam]
     simpa [Section7.principalInducedCharacter] using
-      (section14_inducedFamilyNotation_insert_principal_of_punctured
+      (Section13.theorem_13_5_inducedFamilyNotation_insert_principal_of_punctured
         (H := K.subgroupOf M) (S := Mfam) hPunctM)
   have h76M :
       Section7.hypothesis_7_6_statement (Section12.typeIASet M K)
@@ -2309,12 +2130,12 @@ public theorem section14_typeI_core_ltr_beta_tau_virtual
           exact hlnotH hlHsub
         have hprincipal_zero : Section7.principalInducedCharacter L H l = 0 := by
           unfold Section7.principalInducedCharacter
-          exact Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal
+          exact Section1.inducedClassFunction_eq_zero_of_not_mem
             (H.subgroupOf L) (Section1.principalCharacter (H.subgroupOf L))
             hlnotHsub
         have hζ_zero : ζ l = 0 := by
           rw [hζeq]
-          exact Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal
+          exact Section1.inducedClassFunction_eq_zero_of_not_mem
             (H.subgroupOf L) θζ hlnotHsub
         simp [βinput, Section7.theorem_7_8_betaInput, Pi.sub_apply,
           hprincipal_zero, hζ_zero]
@@ -2354,7 +2175,7 @@ public theorem section14_typeI_core_ltr_cross_scalarProduct_int
     (hLside : section14_typeI_core_ltr_sideData L H Lfam τL τL₁ φ βL)
     (hMside : section14_typeI_core_ltr_sideData M K Mfam τM τM₁ ψ βM) :
     ∃ n : ℤ, Section1.scalarProduct G (τL βL) (τM₁ ψ) = (n : ℂ) := by
-  exact Section3.scalarProduct_isVirtualCharacter_eq_int
+  exact Section2.scalarProduct_isVirtualCharacter_eq_int
     (section14_typeI_core_ltr_beta_tau_virtual hLside)
     (section14_typeI_core_ltr_tau1_mem_virtual hMside)
 
@@ -2391,7 +2212,7 @@ public theorem section14_scalarProduct_finset_sum_right
   refine Finset.induction_on s ?_ ?_
   · simp [Section1.scalarProduct]
   · intro a s ha ih
-    simp [Finset.sum_insert, ha, Section5.scalarProduct_add_right, ih]
+    simp [Finset.sum_insert, ha, Section3.sp_add_right, ih]
 
 public theorem section14_finset_orthogonal_coeff_normSq_div_sum_le_cfNormSq
     {G ι : Type*} [Group G] [Finite G] [DecidableEq ι]
@@ -2437,7 +2258,7 @@ public theorem section14_finset_orthogonal_coeff_normSq_div_sum_le_cfNormSq
   have hRχ : ∀ i ∈ s, Section1.scalarProduct G R (χ i) = 0 := by
     intro i hi
     dsimp [R]
-    rw [Section5.scalarProduct_sub_left, hPχ i hi]
+    rw [Section5.scalarProduct_sub_left_pf53, hPχ i hi]
     dsimp [c]
     simp
   have hχR : ∀ i ∈ s, Section1.scalarProduct G (χ i) R = 0 := by
@@ -2671,7 +2492,7 @@ public theorem section14_coherent_FTtype1_core_ltr_remainder_coeff_eq_beta_coeff
     rw [hβeq]
     dsimp [W] at hWη
     rw [Section1.scalarProduct_add_left, Section1.scalarProduct_add_left,
-      Section5.scalarProduct_sub_left, Section1.scalarProduct_smul_left]
+      Section5.scalarProduct_sub_left_pf53, Section1.scalarProduct_smul_left]
     rw [hprincipalη, hφη, hWη]
     ring
   exact hβpair.symm
@@ -2715,7 +2536,7 @@ public theorem section14_coherent_FTtype1_core_ltr_beta_coeff_of_scaled_combo_ze
   have hzero_expanded :
       A * (K.relIndex M : ℂ) - C * η 1 = 0 := by
     rw [τM₁.map_sub, τM₁.map_smul, τM₁.map_smul] at hzero
-    rw [Section5.scalarProduct_sub_right, Section1.scalarProduct_smul_right,
+    rw [Section5.scalarProduct_sub_right_pf53, Section1.scalarProduct_smul_right,
       Section1.scalarProduct_smul_right] at hzero
     simpa [A, C, hψ_star, hη_star, mul_comm, mul_left_comm, mul_assoc] using hzero
   have hrel_ne : (K.relIndex M : ℂ) ≠ 0 := by
@@ -3458,7 +3279,7 @@ public theorem section14_theorem_14_14_L_branch_estimate_source_bridge
   have hd : d = 1 :=
     Section13.theorem_13_12 Tmax Smax W W2 W1 Q P V U D C
       Tfam Sfam τT τS q p v u d c
-      (section14_hypothesis_13_1_sourceData_swap hctx.1)
+      (Section13.section13_hypothesis_13_1_sourceData_swap hctx.1)
   have hVcard_eq : Nat.card V = v := by
     rw [hVcard, hd, Nat.mul_one]
   have hKcard_eq : Nat.card K = v := by
@@ -3672,7 +3493,7 @@ public theorem section14_theorem_14_14_source_inputs_bridge
     exact Or.inl ⟨by simpa [hβMτ, hφτ] using hsp, hineq⟩
   · rcases hcase with ⟨hsp, hineq⟩
     exact Or.inr ⟨by simpa [hβLτ, hψτ] using hsp,
-      section14_two_lt_q_of_sourceData hctx, hineq⟩
+      section14_theorem_14_7_two_lt_q_of_sourceData hctx, hineq⟩
 
 public theorem section14_theorem_14_14_source_bridge
     {G : Type u} [Group G] [Finite G]

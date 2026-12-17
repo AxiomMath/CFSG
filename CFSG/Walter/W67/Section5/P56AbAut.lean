@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -218,7 +219,7 @@ theorem factorization_card_GL_two (h3 : 3 ∣ v - 1) :
   have h3p : ¬ 3 ∣ w + 1 := by omega
   rw [Nat.factorization_mul (mul_ne_zero hw (by omega)) (mul_ne_zero (by omega) hw),
     Nat.factorization_mul hw (by omega), Nat.factorization_mul (by omega) hw]
-  simp only [Finsupp.coe_add, Pi.add_apply]
+  simp only [FunLike.coe_add, Pi.add_apply]
   rw [Nat.factorization_eq_zero_of_not_dvd h3v, Nat.factorization_eq_zero_of_not_dvd h3p]
   ring
 
@@ -284,7 +285,7 @@ theorem isMulCommutative_and_card_le_of_mulAut {W : Type*} [Group W] [Finite W] 
     exact this _
   have hWZcard : Nat.card (W × Z) = v ^ 2 := by
     rw [Nat.card_prod, hcard, hZcard, ← pow_add, Nat.add_sub_cancel' hr]
-  obtain ⟨e⟩ := SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hWZcomm hWZpow hWZcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hWZcomm hWZpow hWZcard
   let ι : MulAut W →* MulAut (W × Z) :=
     { toFun := fun α => MulEquiv.prodCongr α (MulEquiv.refl Z)
       map_one' := by ext <;> rfl
@@ -326,7 +327,7 @@ theorem eq_one_of_coprime_six {W : Type*} [Group W] [Finite W]
   have hr2 : r ≤ 2 := by
     have := hr ▸ hcard
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp this
-  obtain ⟨e⟩ := SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hcomm hpow hr
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hcomm hpow hr
   have hAut : Nat.card (MulAut W) ∣ 48 := by
     rw [SectionRank.Ccomm.card_mulAut_eq_card_GL e, SectionRank.Ccomm.card_GL_zmod]
     interval_cases r <;> decide

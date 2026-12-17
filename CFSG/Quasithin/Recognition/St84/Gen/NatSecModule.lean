@@ -240,7 +240,7 @@ theorem IsNatSecOf.commutatorElement_mem [CharP F 2] {L E N : Subgroup G}
     (Subgroup.mem_normalizer_iff.mp hcL (ℓ : G)).mp ℓ.2
   refine ⟨⟨c * (ℓ : G) * c⁻¹, hconjL⟩, rfl, ?_⟩
   have hx : ((⟨c * (ℓ : G) * c⁻¹, hconjL⟩ : ↥L) * ℓ⁻¹ : ↥L) ∈ CFSG.pCore 2 ↥L :=
-    (CFSG.mem_openPCoreOf_iff _).mp (hcq (ℓ : G) ℓ.2)
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mp (hcq (ℓ : G) ℓ.2)
   have h1 : α ((⟨c * (ℓ : G) * c⁻¹, hconjL⟩ : ↥L) * ℓ⁻¹) = 1 := by
     rw [← MonoidHom.mem_ker, hker]
     exact hx

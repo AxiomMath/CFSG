@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm6.Glue.A7Sylow
 public import CFSG.GH74.GLS.Stage1.Thm6.Glue.A7Lift
 public import CFSG.GH74.GLS.Stage1.Thm6.Glue.KFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.GH74.GLS.Stage1.Thm6.Glue.Dihedral
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -87,7 +90,7 @@ theorem ip_outer (hIVK : IVKA7Facts) (hT : IsSylow2In T (Cx x))
   let V₂ : Subgroup ↥Kb := (E₄.subgroupOf A₇).map eK.symm.toMonoidHom
   have hV₂ : Dihedral.IsEA V₂ := isEA_map_hom _ (isEA_subgroupOf' hE₄)
   have hc₂ : Nat.card V₂ = 4 := by
-    rw [Subgroup.card_map_of_injective eK.symm.injective, card_subgroupOf hE₄le]
+    rw [Subgroup.card_map_of_injective eK.symm.injective, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hE₄le]
     exact hc₄
   have hmemV₂ : ∀ k ∈ V₂, ((eK k : A₇) : S₇) ∈ E₄ := by
     rintro _ ⟨y, hy, rfl⟩

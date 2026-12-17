@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftPieceDelTools
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDelDecomp
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftPieceNatTools
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,7 +26,7 @@ theorem delGenProp : DelGenProp := by
     normal_Q hcore.normal
   have hVn : V.Normal := Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp hX)
   have hBL : oddOrderSubgroup P ≤ oddOrderSubgroup (⊤ : Subgroup G) :=
-    oddOrderSubgroup_mono le_top
+    Top.oddOrderSubgroup_mono le_top
   have hDL : conjJoin R (oddOrderSubgroup P) ≤ oddOrderSubgroup (⊤ : Subgroup G) := by
     refine iSup_le fun s => ?_
     rintro _ ⟨y, hy, rfl⟩
@@ -34,7 +35,7 @@ theorem delGenProp : DelGenProp := by
     have htop : (⊤ : Subgroup G) ≤ conjJoin R (oddOrderSubgroup P) ⊔ R :=
       hres.gen.symm.le.trans (sup_le_sup_right (self_le_conjJoin R _) R)
     exact oddOrderSubgroup_le_of_pow_mem fun g _ =>
-      C1.exists_pow_mem_of_mem_sup hR2 (le_normalizer_conjJoin_self R _) (htop (Subgroup.mem_top g))
+      exists_pow_mem hR2 (Lin2.S_le_normalizer_conjJoin' R _) (htop (Subgroup.mem_top g))
   have hBV : oddOrderSubgroup P ≤ Subgroup.normalizer (V : Set G) := le_top.trans hX
   have hWB : modComm V Fs = ⁅oddOrderSubgroup P, V⁆ := modComm_eq_commutator hBV hres.image
   have hQB : ⁅pCoreOf 2 (oddOrderSubgroup (⊤ : Subgroup G) ⊔ baum R), oddOrderSubgroup P⁆ ≤
@@ -62,7 +63,7 @@ theorem delGenProp : DelGenProp := by
     have hcard := hloc.W.card
     rw [eq_bot_iff.2 hW, Subgroup.card_bot] at hcard
     omega
-  · exact isElemAbelian_of_le (hQL.trans hVL) hS.reduced.2.2.1
+  · exact LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le (hQL.trans hVL) hS.reduced.2.2.1
   · have := hQn
     have := hLn
     exact Subgroup.commutator_normal _ _

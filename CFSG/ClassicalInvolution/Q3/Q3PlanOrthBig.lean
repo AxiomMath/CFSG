@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3PlanOrthCartan
 public import CFSG.ClassicalInvolution.Q3.Q3PlanSplit
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalOrthBig
 public import CFSG.ClassicalInvolution.SmallOrth.Orth3OddCoreAll
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -80,7 +82,7 @@ theorem false_of_finrank_minus_ge_eight3 [Finite F] [FiniteDimensional F V] (hF 
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun x => map_of_mem (hφn g).1 (x : V)
   have hψE : ∀ g, ψ g ∈ E' := by
     intro g
-    obtain ⟨a, b, c, ha, hb, hc, rfl⟩ := sl2Three_exists_cubes g
+    obtain ⟨a, b, c, ha, hb, hc, rfl⟩ := sl3_three_factors g
     have key : ∀ x : SL(2, ZMod 3), x ^ 3 = 1 → ψ x ∈ E' := fun x hx => by
       rw [← hOE]
       exact mem_commutator_orthogonalGroup_of_pow_three hQ'' (hψO x)
@@ -97,10 +99,10 @@ theorem false_of_finrank_minus_ge_eight3 [Finite F] [FiniteDimensional F V] (hF 
     rintro _ ⟨g, rfl⟩
     exact ⟨ψ g, hψE g, hψext g⟩
   have hsubB : IsSubnormal φ.range (E'.map ext) := by
-    have := CFSG.ClassicalInvolution.ModelFacts.isSubnormal_inf hsub hBT
+    have := IsSubnormal.inf_of_le hsub hBT
     rwa [inf_eq_left.mpr hφB] at this
   have hsub₀ : IsSubnormal ψ.range E' := by
-    have h1 := isSubnormal_comap ext hsubB
+    have h1 := IsSubnormal.comap ext hsubB
     have h2' : (E'.map ext).comap ext = E' := Subgroup.comap_map_eq_self_of_injective hinj E'
     have h3' : φ.range.comap ext = ψ.range := by
       ext x
@@ -111,6 +113,6 @@ theorem false_of_finrank_minus_ge_eight3 [Finite F] [FiniteDimensional F V] (hF 
         exact ⟨g, (hψext g).symm⟩
     rwa [h2', h3'] at h1
   exact not_isQuasisimple_of_member3 (MonoidHom.ofInjective hψinj)
-    (fun x ⟨g, hg⟩ => hg ▸ hψE g) hsub₀ (open_isQuasisimple hqE')
+    (fun x ⟨g, hg⟩ => hg ▸ hψE g) hsub₀ (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hqE')
 
 end CFSG.ClassicalInvolution.Q3

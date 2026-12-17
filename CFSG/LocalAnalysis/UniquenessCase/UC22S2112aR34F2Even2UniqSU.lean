@@ -8,6 +8,7 @@ import CFSG.Timmesfeld.Orders.Distinct
 import CFSG.LocalAnalysis.UniquenessCase.UC22FunCountAmbient
 public import CFSG.ClassicalInvolution.RouteD.TypeULocal
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.Defs
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
 
 public section
 
@@ -84,11 +85,11 @@ private theorem uc22s2112r34_uniqsu_fix_eq_zero_of_mem
       (negBlock K n 0) (-1)
     rw [hmap] at hv'
     obtain ⟨m, hm, rfl⟩ := Submodule.mem_map.mp hv'
-    simpa only [hu, Matrix.toLin'_apply, Matrix.mulVec_mulVec, suMat_inv_mul_suMat,
+    simpa only [hu, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, suMat_inv_mul_suMat,
       Matrix.one_mulVec] using hm
   have hu_range : u ∈ LinearMap.range (Matrix.mulVecLin (blockSel K n 2 0)) := by
     rwa [← eigSpace_negBlock_neg_one (K := K) (n := n)
-      (two_ne_zero_of_charP_ne_two (K := K) hp2) (j := 0) (by omega : 0 + 2 ≤ n)]
+      (RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp2) (j := 0) (by omega : 0 + 2 ≤ n)]
   obtain ⟨w, hw⟩ := LinearMap.mem_range.mp hu_range
   rw [Matrix.mulVecLin_apply] at hw
   have hAw : suMat A *ᵥ w = w := by
@@ -179,7 +180,7 @@ private theorem uc22s2112r34_uniqsu_ord_ne_one {q n : ℕ} (hq : 3 ≤ q) (hodd 
     let d : ℕ := Nat.gcd n (q + 1)
     have hterm : (q ^ 2 - (-1 : ℤ) ^ 2).toNat = q ^ 2 - 1 := by
       simpa using
-        CFSG.Timmesfeld.Orders.toNat_pow_sub_neg_one_pow_of_even (q := q) (i := 2)
+        toNat_even (q := q) (i := 2)
           (by omega) even_two
     have hdvdC : d ∣ C := by
       have h1 : d ∣ q + 1 := Nat.gcd_dvd_right _ _
@@ -222,7 +223,7 @@ private theorem uc22s2112r34_uniqsu_ord_ne_one {q n : ℕ} (hq : 3 ≤ q) (hodd 
     exact Nat.Coprime.dvd_of_dvd_mul_right hcop hdiv
   have hnot : ¬ q ^ 2 ∣ ordA 1 q := by
     have htwo : 2 * ordA 1 q = q * (q ^ 2 - 1) :=
-      CFSG.LocalAnalysis.UniquenessCase.UC6.N588.two_mul_ordA_one hodd
+      ComponentClassification.CatFactsL4U4.two_mul_ordA_one hodd
     intro h
     have h1 : q ^ 2 ∣ q * (q ^ 2 - 1) := by
       have h2 := h.mul_right 2
@@ -284,7 +285,7 @@ private theorem uc22s2112r34_uniqsu_eq_of_mem_inf_psu_aux {X : Type} [Group X] [
         have hq3' : 3 ≤ r ^ f' :=
           hr3.trans (Nat.le_self_pow (by omega : f' ≠ 0) r)
         have htwo : 2 * ordA 1 (r ^ f') = r ^ f' * ((r ^ f') ^ 2 - 1) :=
-          CFSG.LocalAnalysis.UniquenessCase.UC6.N588.two_mul_ordA_one
+          ComponentClassification.CatFactsL4U4.two_mul_ordA_one
             ((hr.odd_of_ne_two hr2).pow)
         have h2 : 2 = r ^ f' * ((r ^ f') ^ 2 - 1) := by
           rw [← htwo, hq1, mul_one]

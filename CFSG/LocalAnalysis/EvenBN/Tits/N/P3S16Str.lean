@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3S16Gen
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P4Cnt
+import CFSG.Mathlib.Algebra.Category.Grp.FiniteGrp
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -71,10 +75,10 @@ namespace Ctx
 variable {U : Subgroup Γ} {x y t : Γ} {Ξ Θ : Subgroup Γ}
 
 theorem x_mem_P (_hC : Ctx U x y t Ξ Θ) : x ∈ IsF20.Pgrp U x y :=
-  mem_sup_right (mem_sup_left (mem_zpowers x))
+  Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers x))
 
 theorem y_mem_P (_hC : Ctx U x y t Ξ Θ) : y ∈ IsF20.Pgrp U x y :=
-  mem_sup_right (mem_sup_right (mem_zpowers y))
+  Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers y))
 
 theorem U_le_P (_hC : Ctx U x y t Ξ Θ) : U ≤ IsF20.Pgrp U x y := le_sup_left
 
@@ -84,14 +88,14 @@ theorem P_le_Ξ (hC : Ctx U x y t Ξ Θ) : IsF20.Pgrp U x y ≤ Ξ := by
 
 theorem t_mem_Ξ (hC : Ctx U x y t Ξ Θ) : t ∈ Ξ := by
   rw [hC.Ξ_eq]
-  exact mem_sup_left (mem_zpowers t)
+  exact Subgroup.mem_sup_left (mem_zpowers t)
 
 theorem t_comm_x (hC : Ctx U x y t Ξ Θ) : t * x = x * t := hC.tP x hC.x_mem_P
 
 theorem mem_Ξ_iff (hC : Ctx U x y t Ξ Θ) {g : Γ} :
     g ∈ Ξ ↔ g ∈ IsF20.Pgrp U x y ∨ ∃ p ∈ IsF20.Pgrp U x y, g = p * t := by
   rw [hC.Ξ_eq, sup_comm]
-  exact mem_sup_zpowers_of_normalizes hC.t2 (fun k hk => by
+  exact mem_sup_zpowers_of_sq_one hC.t2 (fun k hk => by
     have : t * k * t⁻¹ = k := by
       calc t * k * t⁻¹ = k * t * t⁻¹ := by rw [hC.tP k hk]
         _ = k := by group
@@ -117,7 +121,7 @@ theorem card_Ξ (hC : Ctx U x y t Ξ Θ) : Nat.card Ξ = 640 := by
     rw [zpowers_le]
     exact Subgroup.centralizer_le_normalizer _
       (mem_centralizer_iff.2 fun p hp => (hC.tP p hp).symm)
-  rw [hC.Ξ_eq, sup_comm, card_sup_of_inf_eq_bot' hN (by rw [inf_comm]; exact hC.tinf), hP, htz]
+  rw [hC.Ξ_eq, sup_comm, inv_card_sup hN (by rw [inf_comm]; exact hC.tinf), hP, htz]
 
 theorem sylow5 [Finite Γ] (hC : Ctx U x y t Ξ Θ) : fusionIsSylowIn 5 (zpowers x) Ξ := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
@@ -184,7 +188,7 @@ theorem exists_two_part [Finite Γ] (hC : Ctx U x y t Ξ Θ) {θ : Γ} (hθ : θ
   have hθ₂Ξ : ξ * θ ∉ Ξ := fun h => hθΞ (by
     have := mul_mem (inv_mem hξ) h
     simpa using this)
-  obtain ⟨m, hmodd, k, hk⟩ := exists_odd_pow_two_power (ξ * θ)
+  obtain ⟨m, hmodd, k, hk⟩ := exists_odd_pow_two (ξ * θ)
   refine ⟨(ξ * θ) ^ m, pow_mem hθ₂ m, ?_, ?_, k, hk⟩
   · intro hmem
     obtain ⟨r, rfl⟩ := hmodd
@@ -215,7 +219,7 @@ theorem mem_U_iff [Finite Γ] (hC : Ctx U x y t Ξ Θ) {w : Γ} :
       have hFN : (zpowers x ⊔ zpowers y : Subgroup Γ) ≤ normalizer (zpowers x : Set Γ) := by
         rw [← hw₀y]
         exact hw₀.sup_le_normalizer
-      have hxF : x ∈ (zpowers x ⊔ zpowers y : Subgroup Γ) := mem_sup_left (mem_zpowers x)
+      have hxF : x ∈ (zpowers x ⊔ zpowers y : Subgroup Γ) := Subgroup.mem_sup_left (mem_zpowers x)
       have hcF : x * f * x⁻¹ * f⁻¹ ∈ (zpowers x ⊔ zpowers y : Subgroup Γ) :=
         mul_mem (mul_mem (mul_mem hxF hf) (inv_mem hxF)) (inv_mem hf)
       have hcN : (x * f * x⁻¹ * f⁻¹) ∈ normalizer (U : Set Γ) := hF.F_le_normalizer hcF

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.RootStructWTIRadical
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -433,7 +435,7 @@ theorem lineGroupBarAction_injective (hd : d ∈ D) (had : Commute a d) (hadD : 
     intro g
     obtain ⟨g', rfl⟩ := φ.surjective g
     rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hzc g']
-  rw [RankOne.center_SL2_eq_bot, Subgroup.mem_bot] at hφz
+  rw [center_sl_eq_bot, Subgroup.mem_bot] at hφz
   rw [Subgroup.mem_bot]
   exact φ.injective (hφz.trans φ.map_one.symm)
 

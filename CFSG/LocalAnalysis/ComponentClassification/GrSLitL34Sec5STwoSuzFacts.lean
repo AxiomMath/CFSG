@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicSuzCheck
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5STwoSuzPerfect
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoSuz.OuterBConj
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3B0Model
+import Certificates.Kernel.CosetJ.Rho0
+import Certificates.Kernel.CosetJ.RhoJ2
+import Certificates.Kernel.CosetJ.Suz2
 
 public section
 
@@ -31,7 +34,7 @@ theorem twoSuzAutTwoRank_holds :
   have : Finite (MulAut X) :=
     Finite.of_injective (fun f : MulAut X => (f : X → X)) fun f g h => MulEquiv.ext (congrFun h)
   calc pRank 2 (MulAut X) ≤ pRank 2 (MulAut ↥suzM) :=
-        RankThree.OddKernel.pRank_le_of_injective (by norm_num)
+        FooteLit.pRank_le_pRank_of_injective (by norm_num)
           (MulAut.congr e).toMonoidHom (MulAut.congr e).injective
     _ ≤ 6 := by
       rw [SectionRank.pRank_eq_open_pRank_top]
@@ -44,11 +47,11 @@ theorem twoSuzAutTwoRank_holds :
 theorem suzCentralTwoGroupOrderBound_holds :
     CFSG.ComponentClassification.RankTwoSporadic.Suz.SuzCentralTwoGroupOrderBound :=
   CFSG.ComponentClassification.RankTwoSporadic.Suz.suzCentralTwoGroupOrderBound_of_checks
-    CFSG.ComponentClassification.RankTwoSporadic.Suz.suz_tabCheck
-    CFSG.ComponentClassification.RankTwoSporadic.Suz.suz_rho0Check
-    CFSG.ComponentClassification.RankTwoSporadic.Suz.suz_l0Check
-    CFSG.ComponentClassification.RankTwoSporadic.Suz.suz_l1Check
-    CFSG.ComponentClassification.RankTwoSporadic.Suz.suz_l2Check
+    Certificates.certificate15030
+    CertificateChecks.KernelCosetJ.Rho0.check
+    Certificates.certificate15033
+    Certificates.certificate15034
+    CertificateChecks.KernelCosetJ.Suz2.card
 
 end
 
@@ -164,9 +167,9 @@ theorem twoSuzCentralizerFacts_holds :
   rcases EvenSporadicStandard.TwoSuz.sq_class_dichotomy q hqyy hqy1 with ⟨h, hh⟩ | ⟨c, hc, hqc⟩
   · exfalso
     have hsq := Sporadic.Recognition.SuzMultiplier.sq_eq_of_lift_conj_d
-      Certificates.certificate15030 Certificates.certificate15031
-      Certificates.certificate15032 Certificates.certificate15033
-      Certificates.certificate15034 Certificates.certificate15035
+      Certificates.certificate15030 CertificateChecks.KernelCosetJ.Rho0.check
+      CertificateChecks.KernelCosetJ.RhoJ2.check Certificates.certificate15033
+      Certificates.certificate15034 CertificateChecks.KernelCosetJ.Suz2.card
       q hq ht2 hker hcenter.ge hh
     rw [sq, hyy] at hsq
     rw [← hsq, orderOf_one] at ht2

@@ -41,7 +41,6 @@ public import CFSG.Open.MonsterY443Defs
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.A3Structure319
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.C124AsmClassify
 public import CFSG.Quasithin.Background.C124L2PClass
@@ -52,9 +51,7 @@ public import CFSG.Quasithin.Background.C126Defs
 public import CFSG.Quasithin.Background.C1GNC124
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6Amalgams
@@ -95,6 +92,7 @@ public import CFSG.Sporadic.Schreier.TitsOther
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import CFSG.Quasithin.MS93.S4A431G
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -184,7 +182,7 @@ theorem fixN_le_commN_or [Finite F] [CharP F 2] {E P : Subgroup (SL3 F)} (hEP : 
         exact hpH
     · left
       have hI : Module.finrank F ↥(fixN E ⊓ commN P) = 1 :=
-        finrank_inf_planes_eq_one hf h2 hCH
+        finrank_inf_of_ne hf h2 hCH
       have hcI : commN E ≤ fixN E ⊓ commN P := le_inf hcC hcH
       have : commN E = fixN E ⊓ commN P := Submodule.eq_of_le_of_finrank_eq hcI (by
         have := Submodule.finrank_mono hcI
@@ -232,7 +230,7 @@ theorem uloc_inf_centralizer_le_or (hb : 4 < critDist 𝔛) {w z : Vtx 𝔛}
   have hb0 := h.critDist_pos
   have hC := h.centHyp
   obtain ⟨n, hn⟩ := hφ.1
-  have : CharP F 2 := FFC.charP_two_of_card_pow (by rw [Nat.card_eq_fintype_card, hn])
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (by rw [Nat.card_eq_fintype_card, hn])
   have hc' := ms22_iii _ h20 hb0 hC hc
   have hw : IsMVtx 𝔛 w := hc.1
   have hwρ : 𝔄 w (geo 𝔛 w z 1) := adj_geo_one_of_isCritical _ hb0 hc
@@ -277,7 +275,7 @@ theorem isCritical_relIndex_of_not_normalizer (hb : 4 < critDist 𝔛) {x y w : 
   have hb0 := h.critDist_pos
   have hC := h.centHyp
   obtain ⟨n, hn⟩ := hφ.1
-  have : CharP F 2 := FFC.charP_two_of_card_pow (by rw [Nat.card_eq_fintype_card, hn])
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (by rw [Nat.card_eq_fintype_card, hn])
   have hc' := ms22_iii _ h20 hb0 hC hc
   have hy : IsMVtx 𝔛 y := hc'.1
   have hd : (puAmalgam h.le).treeGraph.dist x y = critDist 𝔛 := hc.2.1

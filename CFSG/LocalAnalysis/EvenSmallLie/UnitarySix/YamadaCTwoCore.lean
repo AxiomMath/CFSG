@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaOmega
 public import CFSG.LieType.Simplicity.Classical
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,7 +14,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.EvenSmallLie.UnitarySix.Yamada
 
 open Subgroup CFSG.Quasithin CFSG.Sporadic.Schreier
-open SolomonWong (mul_comm_of_sq_eq_one)
 
 theorem isSimpleGroup_K {Q : Type} [Group Q] (D : ToddParabolic Q) : IsSimpleGroup D.K := by
   rcases D.lieModel_K with ⟨-, hK⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
@@ -24,7 +26,7 @@ variable {G : Type} [Group G] {L : Subgroup G}
 
 theorem toddA_comm (D : ToddParabolic L) {a b : G} (ha : a ∈ toddA D) (hb : b ∈ toddA D) :
     a * b = b * a :=
-  mul_comm_of_sq_eq_one (toddA_sq D) ha hb
+  ComponentClassification.FooteLit.commute_of_sq_eq_one (toddA_sq D) ha hb
 
 theorem le_toddA_of_isPGroup (D : ToddParabolic L) {R : Subgroup G} (hRL : R ≤ L)
     (hR2 : IsPGroup 2 R) (hRN : R ≤ normalizer (toddA D : Set G))
@@ -32,12 +34,12 @@ theorem le_toddA_of_isPGroup (D : ToddParabolic L) {R : Subgroup G} (hRL : R ≤
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set M := R ⊔ toddA D with hM
   have hM2 : IsPGroup 2 M :=
-    IsPGroup.to_sup_of_normal_right' hR2 (isPGroup_of_sq (toddA_sq D)) hRN
+    IsPGroup.to_sup_of_normal_right' hR2 (OddStandard.Solomon75.isPGroup_two_of_sq (toddA_sq D)) hRN
   have hKM : ∀ k ∈ toddK D, ∀ m ∈ M, k * m * k⁻¹ ∈ M := by
     intro k hk m hm
     have hle : M ≤ M.comap (MulAut.conj k).toMonoidHom :=
-      sup_le (fun r hr => mem_sup_left (hRK k hk r hr))
-        (fun a ha => mem_sup_right (conj_mem_toddA D hk ha))
+      sup_le (fun r hr => Subgroup.mem_sup_left (hRK k hk r hr))
+        (fun a ha => Subgroup.mem_sup_right (conj_mem_toddA D hk ha))
     exact hle hm
   set ψ : D.K →* G := L.subtype.comp D.K.subtype with hψ
   set S := M.comap ψ with hS
@@ -69,7 +71,7 @@ theorem le_toddA_of_isPGroup (D : ToddParabolic L) {R : Subgroup G} (hRL : R ≤
   have hkM : (k : G) ∈ M := by
     have e : (k : G) = a⁻¹ * r := by rw [← hak]; group
     rw [e]
-    exact mul_mem (mem_sup_right (inv_mem ha)) (mem_sup_left hr)
+    exact mul_mem (Subgroup.mem_sup_right (inv_mem ha)) (Subgroup.mem_sup_left hr)
   have hkS : (⟨k, hk⟩ : D.K) ∈ S := hkM
   rw [hS1, mem_bot] at hkS
   have hk1 : (k : G) = 1 := by

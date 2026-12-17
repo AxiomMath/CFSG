@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3FinShape
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3FinRadical
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -37,7 +41,7 @@ theorem lemma253Core (h252 : Lemma252) (hF1 : RadicalNormalizerCharTwo)
   have hinn : ∀ L : Subgroup G, IsComponentIn L H → Ch1.InducesInner z L :=
     fun L hL => (hcl L hL).2.1
   obtain ⟨hDS, hDcen, d, hdD, hdact⟩ := dShape hs ht hinn hK
-  have hHD : H ≤ Subgroup.normalizer (conjJoin H K : Set G) := le_normalizer_conjJoin H K
+  have hHD : H ≤ Subgroup.normalizer (conjJoin H K : Set G) := SteinbergBN.le_normalizer_conjJoin' H K
   have hDH : conjJoin H K ≤ H := conjJoin_le_self hK.1
   have hHUH : HU ≤ H := hmaxP.1.2
   have hHUD : HU ≤ Subgroup.normalizer (conjJoin H K : Set G) := hHUH.trans hHD
@@ -49,14 +53,14 @@ theorem lemma253Core (h252 : Lemma252) (hF1 : RadicalNormalizerCharTwo)
   have hQD : pCoreOf 2 HU ≤ Subgroup.normalizer (conjJoin H K : Set G) := hQH.trans hHD
   have hR02 : IsPGroup 2 ↥(pCoreOf 2 HU ⊓ conjJoin H K) := hQ2.to_le inf_le_left
   have hHUR0 : HU ≤ Subgroup.normalizer ((pCoreOf 2 HU ⊓ conjJoin H K : Subgroup G) : Set G) :=
-    CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf HU _ _ hHUN hHUD
+    SignalizerFunctor.Helpers.normalizer_inf_of_le HU _ _ hHUN hHUD
   have hY2 : IsPGroup 2 ↥(conjJoin H K ⊓
       (pCoreOf 2 HU ⊔ Subgroup.centralizer (conjJoin H K : Set G))) :=
     isPGroup_inf_sup_centralizer hQ2 hQD hDcen
   have hHUY : HU ≤ Subgroup.normalizer ((conjJoin H K ⊓
       (pCoreOf 2 HU ⊔ Subgroup.centralizer (conjJoin H K : Set G)) : Subgroup G) : Set G) :=
-    CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf HU _ _ hHUD
-      (le_normalizer_sup hHUN (hHUD.trans (normalizer_le_normalizer_centralizer _)))
+    SignalizerFunctor.Helpers.normalizer_inf_of_le HU _ _ hHUD
+      (le_normalizer_sup' hHUN (hHUD.trans (normalizer_le_normalizer_CE _)))
   have hYQ : conjJoin H K ⊓ (pCoreOf 2 HU ⊔ Subgroup.centralizer (conjJoin H K : Set G)) ≤
       pCoreOf 2 HU := hbang _ (inf_le_left.trans hDH) hY2 hHUY
   have hzc : z * d⁻¹ ∈ Subgroup.centralizer (conjJoin H K : Set G) := by
@@ -95,14 +99,14 @@ theorem lemma253Core (h252 : Lemma252) (hF1 : RadicalNormalizerCharTwo)
       have hHUN0 : HU ≤ Subgroup.normalizer ((conjJoin H K ⊓
           Subgroup.normalizer ((pCoreOf 2 HU ⊓ conjJoin H K : Subgroup G) : Set G) :
             Subgroup G) : Set G) :=
-        CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf HU _ _ hHUD
+        SignalizerFunctor.Helpers.normalizer_inf_of_le HU _ _ hHUD
           (hHUR0.trans Subgroup.le_normalizer)
       have hHUP := hHUN0.trans
         (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_localGroup_le_normalizer_pCoreOf 2 _)
       have hPQ := hbang _ (hPN0.trans (inf_le_left.trans hDH))
         (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 _) hHUP
       exact le_inf hPQ (hPN0.trans inf_le_left)
-    · exact le_pCoreOf_of_normal_pGroup (le_inf inf_le_right Subgroup.le_normalizer) inf_le_right
+    · exact ASVolI.burnsideF4nB_le_pCoreOf (le_inf inf_le_right Subgroup.le_normalizer) inf_le_right
         hR02
   by_cases hM : conjJoin H K ⊓
       Subgroup.normalizer ((pCoreOf 2 HU ⊓ conjJoin H K : Subgroup G) : Set G) ≤ M
@@ -149,16 +153,16 @@ theorem lemma253Core (h252 : Lemma252) (hF1 : RadicalNormalizerCharTwo)
         Subgroup.normalizer ((conjJoin H K ⊓
           Subgroup.normalizer ((pCoreOf 2 HU ⊓ conjJoin H K : Subgroup G) : Set G) :
             Subgroup G) : Set G) :=
-      CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf _ _ _
+      SignalizerFunctor.Helpers.normalizer_inf_of_le _ _ _
         (inf_le_left.trans hDSnorm) (inf_le_right.trans Subgroup.le_normalizer)
     have hcharN0 := hF1 G T M H S z hs ht K hK (hBe K hK) (hcl K hK) _ inf_le_right hR02 hnot
       hN0rad
     have hcharH1 := charTwo_of_normal_of_quotient hN0H1 hH1N0 hcharN0 (fun x hx => by
-      obtain ⟨j, hj⟩ := exists_pow_mem_of_mem_sup ht.sylow.isPGroup hSD hx.1
+      obtain ⟨j, hj⟩ := exists_two_pow_mem_of_mem_sup ht.sylow.isPGroup hSD hx.1
       exact ⟨j, hj, Subgroup.pow_mem _ hx.2 _⟩)
     have hR0ne : pCoreOf 2 HU ⊓ conjJoin H K ≠ ⊥ := by
       intro hbot
-      refine hnot K hK (le_conjJoin_self H K) ?_
+      refine hnot K hK (Setup.Lift.PieceDel.self_le_conjJoin H K) ?_
       rw [hbot]
       exact bot_le
     have hcore : pCoreOf 2 ((conjJoin H K ⊔ S) ⊓
@@ -166,7 +170,7 @@ theorem lemma253Core (h252 : Lemma252) (hF1 : RadicalNormalizerCharTwo)
       intro hbot
       have h : pCoreOf 2 HU ⊓ conjJoin H K ≤ pCoreOf 2 ((conjJoin H K ⊔ S) ⊓
           Subgroup.normalizer ((pCoreOf 2 HU ⊓ conjJoin H K : Subgroup G) : Set G)) :=
-        le_pCoreOf_of_normal_pGroup
+        ASVolI.burnsideF4nB_le_pCoreOf
           (le_inf (inf_le_right.trans le_sup_left) Subgroup.le_normalizer) inf_le_right hR02
       rw [hbot] at h
       exact hR0ne (le_bot_iff.mp h)

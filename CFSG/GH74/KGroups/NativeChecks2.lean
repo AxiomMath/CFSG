@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.KGroups.NativeChecks
 public import Certificates.Data.CFSGNative.KGroups.Enum
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Monster.B.Co2.PermArr_2
 
 public section
 
@@ -14,7 +16,7 @@ variable {n : ℕ}
 
 theorem toA_mul (σ τ : Equiv.Perm (Fin n)) : compA n (toA σ) (toA τ) = toA (σ * τ) := by
   have h : ∀ i : Fin n, (toA σ)[(toA τ)[i.val]!]! = ((σ * τ) i : ℕ) := fun i => by
-    rw [← compA_get i.2]
+    rw [← CertificateChecks.KernelSpor.OddCore.compA_get i.2]
     exact rep_compA (rep_toA σ) (rep_toA τ) i
   rw [compA]
   exact congrArg (Array.ofFn (n := n)) (funext h)
@@ -92,3 +94,19 @@ theorem powInA_sound (QA QP : RawSchreierDatum n) (hQA : ValidSchreier QA)
   exact (mem_elemsT QP hQP σ).1 hσ
 
 end CFSG.GH74.KGroups.NativeChecks
+
+end
+
+namespace CFSG.OddStandard.Seitz77
+open Subgroup
+open CFSG
+open CFSG.GH74.KGroups
+open CFSG.GH74.KGroups.NativeChecks
+open CFSG.Certificates
+
+public theorem toA_mem_enumA' {n : ℕ} (Q : RawSchreierDatum n) (hQ : ValidSchreier Q)
+    {g : Equiv.Perm (Fin n)} (hg : g ∈ Q.originalSubgroup) : toA g ∈ enumA Q := by
+  rw [enumA_eq]
+  exact List.mem_map.2 ⟨g, (mem_elemsT Q hQ g).2 hg, rfl⟩
+
+end CFSG.OddStandard.Seitz77

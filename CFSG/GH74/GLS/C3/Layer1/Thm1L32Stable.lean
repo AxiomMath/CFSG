@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.C3.Layer1.Thm1P31cS
 public import CFSG.GH74.GLS.C3.Layer1.BkL27K
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P31cEnv
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P31cFix
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -71,7 +72,7 @@ theorem YEnv.bar_ne_bot (E : YEnv G x f Λ) : bar f Λ ≠ ⊥ :=
 theorem YEnv.bar_subnormal (E : YEnv G x f Λ) :
     ((bar f Λ).subgroupOf (centralizer ({sbar x E.hxY} : Set _))).IsSubnormal := by
   have hmap2 := isTwoComponent_map_barMk E.hsO E.hΛC E.hΛ2
-  exact Components.mathlib_subnormal_of_chain hmap2.1 Subgroup.IsSubnormal.top
+  exact Open.IsSubnormal.mathlib hmap2.1 Subgroup.IsSubnormal.top
 
 omit [Finite G] in
 theorem YEnv.bar_fixed (E : YEnv G x f Λ) :
@@ -183,7 +184,7 @@ theorem center_isPGroup_of_c2u2 {L : Type} [Group L] [Finite L] (h : InC2 L ∨ 
     exact CFSG.pCore_isPGroup
   · rcases hmod with hL2 | hA7 | ⟨-, hel, -⟩
     · have hcen : center L = ⊥ := Stage1.Thm6.Glue.center_eq_bot_of_isL2Model
-        (Stage1.Thm6.Glue.isL2Model_of_hasL2Model (Bk.B810.hasL2Model_gt_three' hL2))
+        (Stage1.Thm6.Glue.isL2Model_of_hasL2Model (S1.Exo.nb_hasL2Model_gt_three hL2))
       rw [hcen]
       exact IsPGroup.of_card (n := 0) (by simp)
     · have hcen : center L = ⊥ := Stage1.Thm6.Glue.center_eq_bot_of_isA7Model hA7
@@ -196,7 +197,7 @@ theorem injective_of_odd_kernel {L Q : Type} [Group L] [Finite L] [Group Q] [Non
     (hφ : Function.Surjective φ) (hodd : Odd (Nat.card φ.ker)) : Function.Injective φ := by
   rw [← MonoidHom.ker_eq_bot_iff]
   have hN : φ.ker.Normal := MonoidHom.normal_ker φ
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq φ.ker with hle | htop
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq φ.ker with hle | htop
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hker2 : IsPGroup 2 ↥φ.ker := hZ.to_le hle
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hker2
@@ -322,7 +323,7 @@ theorem Stable32.model_of_sigma_one (S : Stable32 E L) (hσ : S.sigma = 1)
   have hinj := injective_of_odd_kernel S.hL.1 hZ φ' hφ's hodd'
   let iso : ↥L ≃* kBar Λ := MulEquiv.ofBijective φ' ⟨hinj, hφ's⟩
   obtain ⟨p, f', hp, hf', hq, hlie⟩ := hr
-  exact ⟨p, f', hp, hf', hq, lieModel_of_mulEquiv iso.symm hlie⟩
+  exact ⟨p, f', hp, hf', hq, Blueprint.LieModel.of_mulEquiv iso.symm hlie⟩
 
 theorem YEnv.equiv_of_simple (E : YEnv G x f Λ) (hs : IsSimpleGroup ↥(bar f Λ)) :
     Nonempty (↥(bar f Λ) ≃* kBar Λ) := by

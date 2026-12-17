@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessBridge
 public import CFSG.RankThree.Classical.SteinbergBJOrthogonalHighWitt
 import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -15,10 +16,6 @@ open CFSG CFSG.RankThree.PartOne.KCOrthogonalD4 CFSG.RankThree.Classical2
 section Layer
 
 variable {G H : Type*} [Group G] [Group H]
-
-theorem layer_map_mulEquiv (e : G ≃* H) :
-    (CFSG.layer G).map e.toMonoidHom = CFSG.layer H :=
-  CFSG.WholeGroup.layer_map_mulEquiv e
 
 theorem map_layerCentralizer {P T' : Type*} [Group P] [Group T'] (ψ : MulAut P ≃* MulAut T')
     (D : Subgroup (MulAut P)) (a : MulAut P) :
@@ -34,7 +31,7 @@ theorem map_layerCentralizer {P T' : Type*} [Group P] [Group T'] (ψ : MulAut P 
       (D.map ψ.toMonoidHom ⊓ Subgroup.centralizer ({ψ a} : Set (MulAut T'))).subtype.comp
         j.toMonoidHom :=
     MonoidHom.ext fun x => (equivOfMap_val ψ hmap x).symm
-  rw [h1, ← Subgroup.map_map, layer_map_mulEquiv j]
+  rw [h1, ← Subgroup.map_map, Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer j]
 
 end Layer
 
@@ -120,7 +117,7 @@ theorem matrix_model_of_intrinsic (hd : 0 < d) (Q : QuadraticForm K (Fin d → K
     have : FiniteDimensional K (Fin d → K) := inferInstance
     exact center_projOrthDerived_eq_bot hQ hT
   have hinj : Function.Injective (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)) :=
-    conj_injective_of_trivial_center hcenter
+    conj_injective_of_center_bot hcenter
   have hinnerT : inner (ProjOrthDerived Q) = (MulAut.conj : ProjOrthDerived Q →*
       MulAut (ProjOrthDerived Q)).range := rfl
   set D' : Subgroup (MulAut (ProjOrthDerived Q)) := D.map ψ.toMonoidHom with hD'

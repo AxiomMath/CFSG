@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenForty
 public import CFSG.Quasithin.Background.SmithD321SzK
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtySixAlt3
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214Sz
+import CFSG.Shared.Adapters.LieModelOrders
 
 public section
 
@@ -125,7 +126,7 @@ theorem s17_45_b_exists {D : Data G} {V₀ V L X : Subgroup G} {p n l r : ℕ}
     subst p
     have hn3 : n = 3 := by
       rcases hshape0 with hN | hN
-      · exact isL2_field_unique hN hL2
+      · exact Inputs1719.Thm14_5.isL2_param_unique hN hL2
       · exact (P2214S.false_of_isSz_of_isL2 hN hL2).elim
     have hr7 : r = 7 := by
       have hdvd7 : r ∣ 7 := by simpa [hn3] using hrdvd'

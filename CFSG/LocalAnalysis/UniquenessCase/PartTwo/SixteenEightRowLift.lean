@@ -51,7 +51,7 @@ theorem s16g_lift_order_p {Y : Type} [Group Y] [Finite Y] (hperf : Group.IsPerfe
     rw [hx] at h1
     exact hp.ne_one h1
   have hRle : R ≤ N := by
-    rcases CFSG.ASVolI.A129Aux.normal_eq_top_or_le_center hX hP2n with htop | hcen
+    rcases GLTheoremB.MovingAround.Claims139.quasisimple_normal hX hP2n with htop | hcen
     · exfalso
       have h2X : IsPGroup 2 X := by
         have htop' : IsPGroup 2 ↥(⊤ : Subgroup X) := htop ▸ hP2

@@ -99,7 +99,7 @@ theorem not_halfSplit_of_markedModel_unit {p : ℕ} {lab : LargeEvenLabel}
     exact hX
   have hL' := lieModel_of_markedModel_two hc' hX'
   obtain ⟨hT, hR, hD⟩ := CFSG.SeitzReduction.UnitaryPilot.sumEvenTypeDetAt (by omega) X lab.n
-    _ _ _ hL (CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hL') hL'
+    _ _ _ hL (LieModel.admissible hL') hL'
   obtain ⟨hU, hDn⟩ := ClNonsplit.unitaryLabel_of_markTag_PSU hT hc'
   intro hHS
   obtain ⟨t', l', n'⟩ := lab'

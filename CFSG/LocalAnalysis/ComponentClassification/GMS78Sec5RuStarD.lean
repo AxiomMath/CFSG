@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuInv
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuStarTI
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -34,7 +38,7 @@ theorem exists_conj_jordanGL32_mem {Q : Subgroup (GL (Fin 3) (ZMod 2))} (hQ : Na
     ∃ g, g * jordanGL32 * g⁻¹ ∈ Q := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcard : ∀ P : Sylow 2 (GL (Fin 3) (ZMod 2)), Nat.card P = 8 := fun P => by
-    simpa using LiteratureLocal.Order504.card_sylow_eq_of_card_eq (p := 2) (a := 3) (m := 21)
+    simpa using sylow_card_of (p := 2) (n := 3) (m := 21)
       (by rw [GHarris.card_GL32_gh]; norm_num) (by norm_num) P
   have hQp : IsPGroup 2 Q := IsPGroup.of_card (n := 3) (by rw [hQ]; norm_num)
   obtain ⟨P, hP⟩ := hQp.exists_le_sylow
@@ -291,58 +295,6 @@ theorem card_mul_card_le_sq {R A : Subgroup G} {x : G} (hAR : A ≤ R)
       _ = Nat.card Rx ^ 2 := by rw [sq, hK]; ring
   exact hii.trans (Nat.pow_le_pow_left hi 2)
 
-omit [Finite G] in
-theorem mem_map_conj_iff_conj_mem {F : Subgroup G} {g y : G} :
-    y ∈ F.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ F := by
-  simp only [mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    simpa [mul_assoc] using ha
-  · intro h
-    exact ⟨_, h, by group⟩
-
-omit [Finite G] in
-theorem isElemAbelian_map_mulAutConj {F : Subgroup G} (hF : IsElemAbelian 2 F) (g : G) :
-    IsElemAbelian 2 (F.map (MulAut.conj g).toMonoidHom) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun y hy => ?_⟩
-  · obtain ⟨a', ha', ha'e⟩ := mem_map.mp a.2
-    obtain ⟨b', hb', hb'e⟩ := mem_map.mp b.2
-    have hc' : a' * b' = b' * a' := congrArg Subtype.val (hF.1.is_comm.comm ⟨a', ha'⟩ ⟨b', hb'⟩)
-    show (a : G) * b = b * a
-    rw [← ha'e, ← hb'e, ← map_mul, ← map_mul, hc']
-  · obtain ⟨a, ha, rfl⟩ := mem_map.mp hy
-    rw [← map_pow, hF.2 a ha, map_one]
-
-omit [Finite G] in
-theorem isElemAbelian_sup_of_forall_commute {A B : Subgroup G} (hA : IsElemAbelian 2 A)
-    (hB : IsElemAbelian 2 B) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    IsElemAbelian 2 (A ⊔ B : Subgroup G) := by
-  have hBN : B ≤ normalizer (A : Set G) := fun b hb =>
-    Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun a ha => hAB a ha b hb)
-  have hdecomp : ∀ z ∈ A ⊔ B, ∃ b ∈ B, ∃ a ∈ A, b * a = z := fun z hz =>
-    CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hBN (by rwa [sup_comm] at hz)
-  have hAc : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a := fun a ha a' ha' =>
-    congrArg Subtype.val (hA.1.is_comm.comm ⟨a, ha⟩ ⟨a', ha'⟩)
-  have hBc : ∀ b ∈ B, ∀ b' ∈ B, b * b' = b' * b := fun b hb b' hb' =>
-    congrArg Subtype.val (hB.1.is_comm.comm ⟨b, hb⟩ ⟨b', hb'⟩)
-  refine ⟨⟨⟨fun z w => Subtype.ext ?_⟩⟩, fun z hz => ?_⟩
-  · obtain ⟨b, hb, a, ha, hz⟩ := hdecomp z z.2
-    obtain ⟨b', hb', a', ha', hw⟩ := hdecomp w w.2
-    show (z : G) * w = w * z
-    rw [← hz, ← hw]
-    calc b * a * (b' * a') = b * (a * b') * a' := by group
-      _ = b * (b' * a) * a' := by rw [hAB a ha b' hb']
-      _ = (b * b') * (a * a') := by group
-      _ = (b' * b) * (a' * a) := by rw [hBc b hb b' hb', hAc a ha a' ha']
-      _ = b' * (b * a') * a := by group
-      _ = b' * (a' * b) * a := by rw [hAB a' ha' b hb]
-      _ = b' * a' * (b * a) := by group
-  · obtain ⟨b, hb, a, ha, rfl⟩ := hdecomp z hz
-    calc (b * a) ^ 2 = b * (a * b) * a := by rw [sq]; group
-      _ = b * (b * a) * a := by rw [hAB a ha b hb]
-      _ = b ^ 2 * a ^ 2 := by rw [sq, sq]; group
-      _ = 1 := by rw [hB.2 b hb, hA.2 a ha, one_mul]
-
 section D
 
 variable {F : Subgroup G}
@@ -384,7 +336,7 @@ theorem false_of_conj_mem_of_mem_normalizer (hFel : IsElemAbelian 2 F) (hF8 : Na
   have hFR : F ≤ R := fun a ha => mem_centralizer_iff.mpr fun a' ha' => hFc a' ha' a ha
   have hRF : ∀ r ∈ R, ∀ a ∈ F, a * r = r * a := fun r hr a ha => mem_centralizer_iff.mp hr a ha
   have hx1 : x ≠ 1 := fun h => hxR (h ▸ one_mem R)
-  have hxB : x ∈ B := mem_map_conj_iff_conj_mem.mpr hxg
+  have hxB : x ∈ B := mem_conj_map.mpr hxg
   have hx2 : x * x = 1 := by
     have h := hBel.2 x hxB
     rwa [sq] at h
@@ -395,7 +347,7 @@ theorem false_of_conj_mem_of_mem_normalizer (hFel : IsElemAbelian 2 F) (hF8 : Na
       hstar a ha ha1 (mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp haB b hb))
     obtain ⟨b, hbB, hb1, hbR⟩ := exists_mem_centralizer_of_le_normalizer hFel hF8 hBN
       (fun p hp => hBel.2 p hp) (by rw [hB8]; norm_num)
-    have hbg : g⁻¹ * b * g ∈ F := mem_map_conj_iff_conj_mem.mp hbB
+    have hbg : g⁻¹ * b * g ∈ F := mem_conj_map.mp hbB
     by_cases hbF : b ∈ F
     · have hgN := mem_normalizer_of_conj_mem_star htrans hstar hbF hbg hb1
       apply hxR
@@ -514,10 +466,10 @@ theorem false_of_conj_mem_of_mem_normalizer (hFel : IsElemAbelian 2 F) (hF8 : Na
     exact mem_bot.mpr (hYF z (mem_inf.mp hz).2 (mem_inf.mp hz).1)
   have hYN : Y ≤ normalizer (F : Set G) := fun y hy =>
     Subgroup.centralizer_le_normalizer _ (hYmem y hy).1
-  have hcard := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer hYN
+  have hcard := GroupTheory.card_sup_mul_card_inf_of_normalizes hYN
   rw [hFY, card_bot, mul_one, hF8] at hcard
   have hle := hE64 (F ⊔ Y) (sup_le hFR fun y hy => (hYmem y hy).1)
-    (isElemAbelian_sup_of_forall_commute hFel hYel fun a ha y hy => hRF y (hYmem y hy).1 a ha)
+    (Quasithin.S151S8.isElemAbelian_sup_of_comm hFel hYel fun a ha y hy => hRF y (hYmem y hy).1 a ha)
   omega
 
 theorem mem_of_conj_mem_of_mem_normalizer (hFel : IsElemAbelian 2 F) (hF8 : Nat.card F = 8)
@@ -549,7 +501,7 @@ theorem exists_sylow_le_normalizer_of_forall (hFp : IsPGroup 2 F)
     refine lt_top_iff_ne_top.mpr fun htop => hSV fun s hs => ?_
     have hs' : (⟨s, hs⟩ : (S : Subgroup G)) ∈ V.subgroupOf S := htop ▸ mem_top _
     exact (mem_inf.mp (mem_subgroupOf.mp hs')).2
-  obtain ⟨u, huN, huV⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨u, huN, huV⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent _ hlt)
   rw [← subgroupOf_normalizer_eq (inf_le_left : V ≤ S)] at huN
   have huN' : (u : G) ∈ normalizer (V : Set G) := mem_subgroupOf.mp huN

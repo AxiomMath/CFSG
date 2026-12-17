@@ -2,6 +2,7 @@ module
 
 public import CFSG.Mathlib.GroupTheory.Perm.TwoSetStabilizer
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveOrthCount
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 noncomputable section
 public section

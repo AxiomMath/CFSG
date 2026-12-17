@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Local.Lemma23e
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,9 +19,6 @@ open scoped commutatorElement
 section Q8
 
 theorem q8_comm_central : ∀ x y g : QuaternionGroup 2, g * ⁅x, y⁆ = ⁅x, y⁆ * g := by decide
-
-theorem q8_center :
-    ∀ x : QuaternionGroup 2, (∀ g, g * x = x * g) → x = 1 ∨ x = QuaternionGroup.a 2 := by decide
 
 variable {Y : Type} [Group Y]
 
@@ -84,15 +86,6 @@ section Ext
 
 variable {Y : Type} [Group Y]
 
-theorem commutator_mul_right_of_commute {a' a b : Y} (h : a' * b = b * a') :
-    ⁅a', a * b⁆ = ⁅a', a⁆ := by
-  have e : Commute a'⁻¹ b := (show Commute a' b from h).inv_left
-  have hb' : b * a'⁻¹ = a'⁻¹ * b := e.eq.symm
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc a' * (a * b) * a'⁻¹ * (b⁻¹ * a⁻¹) = a' * a * (b * a'⁻¹) * b⁻¹ * a⁻¹ := by group
-    _ = a' * a * (a'⁻¹ * b) * b⁻¹ * a⁻¹ := by rw [hb']
-    _ = a' * a * a'⁻¹ * a⁻¹ := by group
-
 theorem q8_central_product {A B W : Subgroup Y} (hprod : IsCentralProd A B W)
     (hA : Nonempty (↥A ≃* QuaternionGroup 2)) (hB : Nonempty (↥B ≃* QuaternionGroup 2)) :
     ∃ ζ : Y, ζ ∈ A ∧ ζ ∈ B ∧ ζ ≠ 1 ∧ ζ ^ 2 = 1 ∧ A ⊓ B = zpowers ζ ∧
@@ -132,7 +125,7 @@ theorem q8_central_product {A B W : Subgroup Y} (hprod : IsCentralProd A B W)
   have hζmem : ζ ∈ zpowers ζ := Subgroup.mem_zpowers ζ
   have h1mem : (1 : Y) ∈ zpowers ζ := Subgroup.one_mem _
   have hAB : ∀ w ∈ W, ∃ a ∈ A, ∃ b ∈ B, w = a * b := fun w hw =>
-    exists_mul_of_mem_sup_of_commute hcomm (hsup ▸ hw)
+    exists_mul_of_mem_sup_of_comm hcomm (hsup ▸ hw)
   have hAW : A ≤ W := hsup ▸ le_sup_left
   have hBW : B ≤ W := hsup ▸ le_sup_right
   have hcomm' : ∀ b ∈ B, ∀ a ∈ A, b * a = a * b := fun b hb a ha => (hcomm a ha b hb).symm
@@ -221,23 +214,13 @@ theorem q8_central_product {A B W : Subgroup Y} (hprod : IsCentralProd A B W)
         apply hne
         exact (commutatorElement_eq_one_iff_mul_comm).mp h
       · refine ⟨a', hAW ha', ?_⟩
-        rw [commutator_mul_right_of_commute (hcomm a' ha' b hb), h]
+        rw [OddStandard.SmallF3.Omega.commutatorElement_mul_right_central (hcomm a' ha' b hb), h]
 
 end Ext
 
 section M12Core
 
 variable {Y : Type} [Group Y]
-
-theorem mem_zpowers_involution {ζ c : Y} (hζ : ζ ^ 2 = 1) (hc : c ∈ zpowers ζ) : c = 1 ∨ c = ζ := by
-  obtain ⟨n, hn⟩ := hc
-  beta_reduce at hn
-  have h2 : ζ ^ (2 : ℤ) = 1 := by rw [zpow_two]; simpa [pow_two] using hζ
-  obtain ⟨k, rfl | rfl⟩ := Int.even_or_odd' n
-  · left
-    rw [← hn, zpow_mul, h2, one_zpow]
-  · right
-    rw [← hn, zpow_add, zpow_one, zpow_mul, h2, one_zpow, one_mul]
 
 theorem m12_core {W : Subgroup Y} (hWn : W.Normal) {U : Subgroup Y} (hU : U ≤ W)
     (hUsq : ∀ u ∈ U, u ^ 2 = 1) {a : Y} (ha3 : a ^ 3 = 1) {ζ : Y} (hζ1 : ζ ≠ 1) (hζsq : ζ ^ 2 = 1)
@@ -282,7 +265,7 @@ theorem m12_core {W : Subgroup Y} (hWn : W.Normal) {U : Subgroup Y} (hU : U ≤ 
     rw [hap]; simp only [commutatorElement_def]; group
   have hσζ : a * ζ * a⁻¹ = ζ := by rw [hζc a]; group
   have hc1 : ⁅p⁻¹, u⁻¹⁆ = 1 := by
-    rcases mem_zpowers_involution hζsq hcp with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq hζsq hcp with h | h
     · exact h
     · exfalso
       rw [h] at hap2
@@ -347,7 +330,7 @@ theorem Stage2Ctx.m12_res (h : Stage2Ctx G z k S) (hM : Stage1M12 G z S) {U : Su
     (hUS : U ≤ S) (h4 : IVK.IsFourSubgroup U) (hnorm : ∀ s ∈ S, ∀ u ∈ U, s * u * s⁻¹ ∈ U) :
     U ≤ ⁅Cen z, U⁆ := by
   have hUL : U ≤ LC z := hM.base.four_le U hUS h4 hnorm
-  have hUC : U ≤ Cen z := hUL.trans (LC_le_Cen z)
+  have hUC : U ≤ Cen z := hUL.trans (Stage1.Main.lc_le_cen z)
   obtain ⟨U₀, -, -, -, hzU₀, hU₀W, huniq, -⟩ := hM.four_group
   have hUU₀ : U = U₀ := huniq U hUS h4 hnorm
   have hzU : z ∈ U := hUU₀ ▸ hzU₀
@@ -375,7 +358,7 @@ theorem Stage2Ctx.m12_res (h : Stage2Ctx G z k S) (hM : Stage1M12 G z S) {U : Su
     omega
   have hzbζ : zb = ζ := by
     have := hcen zb hzbW (fun g _ => Subgroup.mem_center_iff.mp hzbc g)
-    rcases mem_zpowers_involution hζsq this with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq hζsq this with h1 | h1
     · exact absurd h1 hzb1
     · exact h1
   have hζc : ∀ y, y * ζ = ζ * y := fun y => hzbζ ▸ Subgroup.mem_center_iff.mp hzbc y
@@ -501,7 +484,7 @@ theorem Stage1G2.res_three (hg : Stage1G2 G z S) (hnb : ¬ G2Big z S)
     {U : Subgroup G} (hUS : U ≤ S) (h4 : IVK.IsFourSubgroup U)
     (hnorm : ∀ s ∈ S, ∀ u ∈ U, s * u * s⁻¹ ∈ U) : U ≤ ⁅Cen z, U⁆ := by
   have hUL : U ≤ LC z := hg.base.four_le U hUS h4 hnorm
-  have hUC : U ≤ Cen z := hUL.trans (LC_le_Cen z)
+  have hUC : U ≤ Cen z := hUL.trans (Stage1.Main.lc_le_cen z)
   obtain ⟨r₁, r₂, L₁, L₂, hsh⟩ := hg.shape
   have hsh' := hsh
   obtain ⟨hodd₁, hodd₂, hgt₁, hprod, m₁, m₂, -⟩ := hsh
@@ -534,7 +517,7 @@ theorem Stage1G2.res_three (hg : Stage1G2 G z S) (hnb : ¬ G2Big z S)
     exact elemPow_eq_one_of_isElementaryAbelian u hu
   have hUN : barOf z U ≤ ⁅(⊤ : Subgroup (CentralizerBar z)), barOf z U⁆ := by
     intro u hu
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm (hUle hu)
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm (hUle hu)
     have hsq : a ^ 2 * b ^ 2 = 1 := by
       rw [← (show Commute a b from hcomm a ha b hb).mul_pow]
       exact hUsq _ hu
@@ -590,3 +573,15 @@ theorem Stage2Ctx.lemma23e (h : Stage2Ctx G z k S) : Lemma23e z k S := by
 end Final
 
 end CFSG.GH74.GLS.Stage2.Local
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Final.L26
+open CFSG
+open CFSG.GH74.GLS.Stage2.Local (InducedPGL2 SL23 slMapEquiv sl2_model_center_inv)
+open scoped commutatorElement
+
+public theorem q3_mul : ∀ a b : SL23, a ^ 4 = 1 → b ^ 4 = 1 → (a * b) ^ 4 = 1 := by
+  decide +kernel
+
+end CFSG.GH74.GLS.Stage2.Final.L26

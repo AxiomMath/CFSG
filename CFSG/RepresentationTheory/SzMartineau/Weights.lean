@@ -3,6 +3,7 @@ module
 public import CFSG.RepresentationTheory.SzMartineau.TwoPowMod
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Data.Fin.VecNotation
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -66,18 +67,18 @@ private lemma posWt_zero_one (a c : ℕ) :
   simp [posWt, szWt]
   ring
 
-private lemma two_pow_mul_two_pow_succ (a : ℕ) :
+public lemma two_pow_mul_two_pow_succ (a : ℕ) :
     (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ a * 2 ^ (a + 1) = 1 := by
   have h : a + (a + 1) = 2 * a + 1 := by omega
   calc
     (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ a * 2 ^ (a + 1) =
         2 ^ (a + (a + 1)) := (pow_add _ _ _).symm
-    _ = 1 := by rw [h, two_pow_self_eq_one]
+    _ = 1 := by rw [h, two_pow_one]
 
-private lemma one_add_two_pow_mul_inv (a : ℕ) :
+public lemma one_add_two_pow_mul_inv (a : ℕ) :
     (1 + (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ a) * (2 - 2 ^ (a + 1)) = 1 := by
   have hpow : (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ (2 * a + 1) = 1 :=
-    two_pow_self_eq_one (2 * a + 1)
+    two_pow_one (2 * a + 1)
   have hs : (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ (a + 1) =
       (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ a * 2 := pow_succ _ _
   have hsq : (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ (2 * a + 1) =

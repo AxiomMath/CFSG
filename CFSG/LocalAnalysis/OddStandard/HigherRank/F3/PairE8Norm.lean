@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Main
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -22,21 +23,12 @@ theorem rootSL2_thetaE8_injective (hF : ringChar F ≠ 2) :
 theorem dTheta_mem : dTheta F ∈ stdRankOne (e8Datum F) thetaE8 :=
   (mem_stdRankOne_e8_iff _).2 ⟨HSL (-1), rfl⟩
 
-theorem coe_HSL_neg_one : ((HSL (-1 : Fˣ) : SL2 F) : Matrix (Fin 2) (Fin 2) F) = -1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [HSL]
-
-theorem HSL_neg_one_comm (B : SL2 F) : HSL (-1 : Fˣ) * B = B * HSL (-1 : Fˣ) := by
-  ext i j
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_HSL_neg_one]
-  simp
-
 theorem dTheta_comm {r : ↥(adjointGroup .E8 F)} (hr : r ∈ stdRankOne (e8Datum F) thetaE8) :
     dTheta F * r = r * dTheta F := by
   obtain ⟨B, hB⟩ := (mem_stdRankOne_e8_iff r).1 hr
   refine Subtype.ext ?_
   simp only [dTheta, Subgroup.coe_mul, hB]
-  rw [← map_mul, ← map_mul, HSL_neg_one_comm]
+  rw [← map_mul, ← map_mul, E7Model.HSL_neg_one_mul]
 
 theorem dTheta_ne_one (hF : ringChar F ≠ 2) : dTheta F ≠ 1 := by
   intro h

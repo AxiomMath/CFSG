@@ -17,54 +17,6 @@ open scoped commutatorElement Pointwise Matrix
 
 variable {W : Type} [CommGroup W] [Finite W]
 
-omit [Finite W] in
-private theorem w1369_stableUnder_sup {X : Subgroup (MulAut W)} {A B : Subgroup W}
-    (hA : StableUnder X A) (hB : StableUnder X B) : StableUnder X (A ⊔ B) := by
-  intro x hx u hu
-  obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.mp hu
-  rw [map_mul]
-  exact Subgroup.mul_mem_sup (hA x hx a ha) (hB x hx b hb)
-
-omit [Finite W] in
-private theorem w1369_stableUnder_inf {X : Subgroup (MulAut W)} {A B : Subgroup W}
-    (hA : StableUnder X A) (hB : StableUnder X B) : StableUnder X (A ⊓ B) := by
-  intro x hx u hu
-  obtain ⟨huA, huB⟩ := Subgroup.mem_inf.mp hu
-  exact Subgroup.mem_inf.mpr ⟨hA x hx u huA, hB x hx u huB⟩
-
-omit [Finite W] in
-private theorem w1369_commSub_sup (A B : Subgroup W) (X : Subgroup (MulAut W)) :
-    commSub (A ⊔ B) X = commSub A X ⊔ commSub B X := by
-  apply le_antisymm
-  · rw [commSub, Subgroup.closure_le]
-    rintro _ ⟨x, hx, w, hw, rfl⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.mp hw
-    have h1 : x (a * b) * (a * b)⁻¹ = (x a * a⁻¹) * (x b * b⁻¹) := by
-      rw [map_mul, mul_inv_rev]
-      calc x a * x b * (b⁻¹ * a⁻¹)
-          = x a * x b * (a⁻¹ * b⁻¹) := by rw [mul_comm (b⁻¹) (a⁻¹)]
-        _ = x a * (x b * (a⁻¹ * b⁻¹)) := by rw [mul_assoc]
-        _ = x a * (a⁻¹ * (x b * b⁻¹)) := by
-              rw [← mul_assoc (x b) (a⁻¹) (b⁻¹), mul_comm (x b) (a⁻¹), mul_assoc]
-        _ = (x a * a⁻¹) * (x b * b⁻¹) := by rw [← mul_assoc]
-    rw [h1]
-    exact Subgroup.mul_mem_sup (Subgroup.subset_closure ⟨x, hx, a, ha, rfl⟩)
-      (Subgroup.subset_closure ⟨x, hx, b, hb, rfl⟩)
-  · exact sup_le (commSub_mono le_sup_left le_rfl) (commSub_mono le_sup_right le_rfl)
-
-omit [Finite W] in
-private theorem w1369_stableUnder_fixV (X : Subgroup (MulAut W)) : StableUnder X (fixV X) := by
-  intro x hx u hu
-  rw [mem_fixV] at hu ⊢
-  intro z hz
-  calc z (x u) = (z * x) u := rfl
-    _ = u := hu (z * x) (X.mul_mem hz hx)
-    _ = x u := (hu x hx).symm
-
-omit [Finite W] in
-private theorem w1369_commSub_fixV_bot (X : Subgroup (MulAut W)) : commSub (fixV X) X = ⊥ :=
-  commSub_eq_bot_iff.mpr le_rfl
-
 structure Move136 (Y : Subgroup (MulAut W)) (t : MulAut W) (L : Subgroup (MulAut W))
     (I : Subgroup W) : Prop where
   ctx : Ctx136 Y t L
@@ -129,12 +81,6 @@ theorem move_inter (_hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : 
       Subgroup.eq_of_le_of_card_ge hIle (le_of_eq hcard)
     exact S.hmove hEq.symm
 
-omit [Finite W] in
-private theorem w1369_mQuot_eq_rk_sect (I Z : Subgroup W) :
-    E3.mQuot I Z = rk ↥(⊤ : Subgroup (Sect I Z)) := by
-  rw [CFSG.Quasithin.rk_top]
-  rfl
-
 private theorem w1369_mQuot_fixV_zpowers_eq (I : Subgroup W) (t : MulAut W) :
     E3.mQuot I (I ⊓ fixV (Subgroup.zpowers t)) = rk ↥(I.map (commHom t)) := by
   have hker : I ⊓ (commHom t).ker = I ⊓ fixV (Subgroup.zpowers t) := by rw [ker_commHom]
@@ -160,13 +106,6 @@ private theorem w1369_mQuot_fixV_zpowers_le (I : Subgroup W) (t : MulAut W) :
   refine rk_mono ?_
   rw [commSub_zpowers_eq_map (W := ⊤) (fun _ _ w _ => trivial)]
   exact Subgroup.map_mono le_top
-
-private theorem w1369_commutator_eq_self_of_isQuasisimple {G : Type*} [Group G]
-    {L : Subgroup G} (h : CFSG.IsQuasisimple ↥L) : ⁅L, L⁆ = L := by
-  have h1 : (commutator ↥L).map L.subtype = ⁅L, L⁆ := by
-    rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
-  rw [h.1.commutator_eq_top] at h1
-  rw [← h1, Subgroup.map_top, Subgroup.range_subtype]
 
 private theorem w1369_eq_of_le_of_mQuot_eq (hw2 : ∀ w : W, w ^ 2 = 1) {A B I : Subgroup W}
     (hAB : A ≤ B) (hBI : B ≤ I) (h : E3.mQuot I A = E3.mQuot I B) : A = B := by
@@ -245,7 +184,7 @@ theorem move_rank (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : Mu
     have hStabL : StabPair L I Z := fun l hl => ⟨hIstab l hl, hZstab l hl⟩
     have hLq : CFSG.IsQuasisimple ↥L :=
       CFSG.Quasithin.B1Red.isQuasisimple_of_open S.ctx.comp.2.2
-    have hLp : ⁅L, L⁆ = L := w1369_commutator_eq_self_of_isQuasisimple hLq
+    have hLp : ⁅L, L⁆ = L := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hLq
     have hperf : ⁅secSub I Z L, secSub I Z L⁆ = secSub I Z L := by
       rw [secSub_commutator hStabL hStabL, hLp]
     have hne : secSub I Z L ≠ ⊥ := by
@@ -303,19 +242,6 @@ theorem move_rank (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : Mu
     rw [hEq] at himage_le
     exact himage_le
   exact ⟨hmQuot3, hCt_eq, hmap_eq, hjoin⟩
-
-omit [Finite W] in
-private theorem w1369_zpowers_mem_of_mem {U : Subgroup W} {t : MulAut W} (ht2 : t * t = 1)
-    (ht : ∀ u ∈ U, t u ∈ U) : ∀ x ∈ Subgroup.zpowers t, ∀ u ∈ U, x u ∈ U := by
-  intro x hx u hu
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have ht2z : t ^ (2 : ℤ) = 1 := by rw [zpow_two, ht2]
-  rw [zpow_eq_zpow_emod n ht2z]
-  rcases Int.emod_two_eq_zero_or_one n with h | h
-  · rw [h, zpow_zero]
-    simpa using hu
-  · rw [h, zpow_one]
-    exact ht u hu
 
 theorem move_W (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : MulAut W}
     {L : Subgroup (MulAut W)} {I : Subgroup W} (S : Move136 Y t L I) :

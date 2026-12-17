@@ -27,11 +27,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroups
   CFSG.HardMathSupport.C14Exc
 
-private theorem kgLangS1EModelE6EvenAux_nonabelian {A B : Type*} [Group A] [Group B]
-    (e : A ≃* B) (h : ∃ a b : A, a * b ≠ b * a) : ∃ a b : B, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  exact ⟨e a, e b, fun h' => hab (e.injective (by rw [map_mul, map_mul, h']))⟩
-
 theorem kgLangS1E_J0_model_E6_even
     {n : ℕ} (hn : 1 ≤ n) {K₁ : Type} [Field K₁] [Finite K₁] (hK₁ : Nat.card K₁ = 2 ^ n)
     (_heven : Even n)
@@ -91,7 +86,7 @@ theorem kgLangS1E_J0_model_E6_even
     have : IsSimpleGroup (CFSG.Blueprint.AdjointQuotient .E6 K₁) := hq₁.2.1
     exact eQ.isSimpleGroup
   have hRnab : ∃ a b : R, a * b ≠ b * a :=
-    kgLangS1EModelE6EvenAux_nonabelian eQ.symm hq₁.2.2
+    exists_noncomm_of_mulEquiv' eQ.symm hq₁.2.2
   have hinner : RecipeExcLang.InnerFieldTrivial .E6 K₁ :=
     RecipeExcLang.innerFieldTrivial_E6
   have hconj : GGRawFieldConj 3 R I F :=
@@ -183,7 +178,7 @@ theorem kgLangS1E_J0_model_E6_even
         (↥(adjointGroup .E6 k) ⧸ Subgroup.center ↥(adjointGroup .E6 k)) := hq_k.2.1
     exact ebot.symm.isSimpleGroup
   have hTna : ∃ a b : ↥(adjointGroup .E6 k), a * b ≠ b * a :=
-    kgLangS1EModelE6EvenAux_nonabelian ebot hq_k.2.2
+    exists_noncomm_of_mulEquiv' ebot hq_k.2.2
   obtain ⟨g, hgadj, ψ, hψ⟩ :=
     kgLangS1E_J0_model_derived (p := 3) Nat.prime_three hcommI hconj hRsimple hRnab hstab
       ρ Θ hρ hρG' hΘ hI hconjΘ hFj' ι (RecipeExcLang.inndiagGroup .E6 k)

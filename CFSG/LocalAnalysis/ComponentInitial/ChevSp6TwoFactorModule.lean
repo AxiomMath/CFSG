@@ -194,7 +194,7 @@ theorem finrank_of_congr_invariant (V' : Submodule (ZMod 2) Sym3)
 theorem finrank_sym3 : finrank (ZMod 2) Sym3 = 6 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hp := FiniteField.pow_finrank_eq_natCard 2 Sym3
-  rw [card_symThree] at hp
+  rw [SymThreeCosetData.card_sym] at hp
   exact Nat.pow_right_injective le_rfl (hp.trans (by norm_num))
 
 section Main
@@ -235,7 +235,7 @@ theorem finrank_inf_A (U : Submodule (ZMod 2) W) (hU : ∀ (g : S), ∀ u ∈ U,
     rw [hV', Submodule.mem_map]
     constructor
     · rintro ⟨a, ha, rfl⟩
-      rw [LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+      rw [LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
       exact (Submodule.mem_inf.1 ha).1
     · intro hB
       exact ⟨β B, Submodule.mem_inf.2 ⟨hB, (β B).2⟩, by simp⟩

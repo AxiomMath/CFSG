@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.LIT.Foote.Blocks
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -11,19 +12,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem commutator_le_of_le {H A B : Subgroup G} (hA : A ≤ H) (hB : B ≤ H) : ⁅A, B⁆ ≤ H :=
-  Subgroup.commutator_le.2 fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact H.mul_mem (H.mul_mem (H.mul_mem (hA ha) (hB hb)) (H.inv_mem (hA ha)))
-      (H.inv_mem (hB hb))
-
-theorem commutator_subgroupOf {H A B : Subgroup G} (hA : A ≤ H) (hB : B ≤ H) :
-    (⁅A, B⁆).subgroupOf H = ⁅A.subgroupOf H, B.subgroupOf H⁆ := by
-  apply Subgroup.map_injective H.subtype_injective
-  rw [Subgroup.subgroupOf_map_subtype, Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype,
-    Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hA, inf_eq_left.2 hB,
-    inf_eq_left.2 (commutator_le_of_le hA hB)]
-
 theorem commutator_commutator_le_of_rotate {H H₁ H₂ H₃ N : Subgroup G} (h₁ : H₁ ≤ H)
     (h₂ : H₂ ≤ H) (h₃ : H₃ ≤ H) (hN : N ≤ H) (hNn : H ≤ Subgroup.normalizer (N : Set G))
     (hA : ⁅⁅H₂, H₃⁆, H₁⁆ ≤ N) (hB : ⁅⁅H₃, H₁⁆, H₂⁆ ≤ N) : ⁅⁅H₁, H₂⁆, H₃⁆ ≤ N := by
@@ -33,8 +21,8 @@ theorem commutator_commutator_le_of_rotate {H H₁ H₂ H₃ N : Subgroup G} (h�
   have key : ∀ A B C : Subgroup G, A ≤ H → B ≤ H → C ≤ H → ⁅⁅A, B⁆, C⁆ ≤ N →
       (⁅⁅A.subgroupOf H, B.subgroupOf H⁆, C.subgroupOf H⁆).map π = ⊥ := by
     intro A B C hAH hBH hCH hABC
-    rw [← commutator_subgroupOf hAH hBH,
-      ← commutator_subgroupOf (commutator_le_of_le hAH hBH) hCH, Subgroup.map_eq_bot_iff, hker]
+    rw [← commutator_subgroupOf_insp hAH hBH,
+      ← commutator_subgroupOf_insp (commutator_le_M hAH hBH) hCH, Subgroup.map_eq_bot_iff, hker]
     intro x hx
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     exact hABC hx
@@ -50,9 +38,9 @@ theorem commutator_commutator_le_of_rotate {H H₁ H₂ H₃ N : Subgroup G} (h�
   have h3 := Subgroup.commutator_commutator_eq_bot_of_rotate h1 h2
   rw [← e, Subgroup.map_eq_bot_iff, hker] at h3
   intro x hx
-  have hxH : x ∈ H := commutator_le_of_le (commutator_le_of_le h₁ h₂) h₃ hx
+  have hxH : x ∈ H := commutator_le_M (commutator_le_M h₁ h₂) h₃ hx
   have hx' : (⟨x, hxH⟩ : ↥H) ∈ (⁅⁅H₁, H₂⁆, H₃⁆).subgroupOf H := hx
-  rw [commutator_subgroupOf (commutator_le_of_le h₁ h₂) h₃, commutator_subgroupOf h₁ h₂] at hx'
+  rw [commutator_subgroupOf_insp (commutator_le_M h₁ h₂) h₃, commutator_subgroupOf_insp h₁ h₂] at hx'
   exact Subgroup.mem_subgroupOf.1 (h3 hx')
 
 theorem exists_div_apply_of_prod_eq_one {V : Type*} [CommGroup V] (α : V →* V) {m : ℕ}

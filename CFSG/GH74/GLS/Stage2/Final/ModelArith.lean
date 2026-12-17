@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -88,29 +91,6 @@ theorem not_dvd_pow_sub_one {ℓ q m : ℕ} (hℓ : ℓ.Prime) (hq : ℓ ∣ q) 
     have := (Nat.dvd_sub h1 h)
     simpa [Nat.sub_sub_self hpos] using this
   exact hℓ.one_lt.ne' (Nat.dvd_one.mp h2)
-
-theorem not_dvd_pow_add_one {ℓ q m : ℕ} (hℓ : ℓ.Prime) (hq : ℓ ∣ q) (hm : m ≠ 0) :
-    ¬ ℓ ∣ q ^ m + 1 := by
-  intro h
-  have h1 : ℓ ∣ q ^ m := dvd_pow hq hm
-  have h2 : ℓ ∣ 1 := (Nat.dvd_add_right h1).1 h
-  exact hℓ.one_lt.ne' (Nat.dvd_one.mp h2)
-
-theorem not_dvd_two {ℓ : ℕ} (hℓ : ℓ.Prime) (h2 : ℓ ≠ 2) : ¬ ℓ ∣ 2 := by
-  intro h
-  exact h2 ((Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_two).1 h)
-
-theorem not_dvd_of_dvd_four {ℓ d : ℕ} (hℓ : ℓ.Prime) (h2 : ℓ ≠ 2) (hd : d ∣ 4) : ¬ ℓ ∣ d := by
-  intro h
-  have h4 : ℓ ∣ 4 := h.trans hd
-  have : ℓ ∣ 2 ^ 2 := by simpa using h4
-  exact not_dvd_two hℓ h2 (hℓ.dvd_of_dvd_pow this)
-
-theorem three_le_pow {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) : 3 ≤ p ^ f := by
-  have h3 : 3 ≤ p := by have := hp.two_le; omega
-  calc 3 ≤ p := h3
-    _ = p ^ 1 := (pow_one p).symm
-    _ ≤ p ^ f := Nat.pow_le_pow_right hp.pos hf
 
 theorem prime_pow_dvd_mul3 {ℓ k a b c : ℕ} (hℓ : ℓ.Prime) (hab : ¬ (ℓ ∣ a ∧ ℓ ∣ b))
     (hac : ¬ (ℓ ∣ a ∧ ℓ ∣ c)) (hbc : ¬ (ℓ ∣ b ∧ ℓ ∣ c)) (h : ℓ ^ k ∣ a * b * c) :
@@ -219,8 +199,8 @@ theorem not_eq_diff_prime {p p' f f' N d Y : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hp'2 : p' ≠ 2) (hf : 1 ≤ f) (hf' : 1 ≤ f') (hne : p ≠ p') (hd4 : d ∣ 4) (hd2 : 2 ≤ d)
     (H1 : 2 * N = (p ^ f) ^ 4 * (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 4 - 1)))
     (H2 : d * N = (p' ^ f') ^ 6 * Y) (hY : Y < 2 * (p' ^ f') ^ 9) : False := by
-  have hq3 : 3 ≤ p ^ f := three_le_pow hp hp2 hf
-  have hq'3 : 3 ≤ p' ^ f' := three_le_pow hp' hp'2 hf'
+  have hq3 : 3 ≤ p ^ f := three_le_prime_pow hp hp2 hf
+  have hq'3 : 3 ≤ p' ^ f' := three_le_prime_pow hp' hp'2 hf'
   set q := p ^ f with hqdef
   set q' := p' ^ f' with hq'def
   have hp'q : ¬ p' ∣ q := by
@@ -229,7 +209,7 @@ theorem not_eq_diff_prime {p p' f f' N d Y : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hcop : Nat.Coprime (q' ^ 6) (d * q ^ 4) := by
     have h1 : Nat.Coprime p' (d * q ^ 4) := by
       refine Nat.Coprime.mul_right
-        ((Nat.Prime.coprime_iff_not_dvd hp').2 (not_dvd_of_dvd_four hp' hp'2 hd4)) ?_
+        ((Nat.Prime.coprime_iff_not_dvd hp').2 (LocalAnalysis.GLTheoremA.S267.HqRank.not_dvd_of_dvd_four hp' hp'2 hd4)) ?_
       exact Nat.Coprime.pow_right 4 ((Nat.Prime.coprime_iff_not_dvd hp').2 hp'q)
     have := Nat.Coprime.pow (f' * 6) 1 h1
     simpa [hq'def, ← pow_mul, mul_comm] using this
@@ -268,13 +248,13 @@ theorem same_prime_core {p f f' d Y : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 
       2 * ((p ^ f') ^ 6 * Y)) :
     (p ^ f') ^ 3 = (p ^ f) ^ 2 ∧
       d * (((p ^ f') ^ 3 - 1) * ((p ^ f') ^ 6 - 1)) = 2 * Y := by
-  have hq3 : 3 ≤ p ^ f := three_le_pow hp hp2 hf
-  have hq'3 : 3 ≤ p ^ f' := three_le_pow hp hp2 hf'
+  have hq3 : 3 ≤ p ^ f := three_le_prime_pow hp hp2 hf
+  have hq'3 : 3 ≤ p ^ f' := three_le_prime_pow hp hp2 hf'
   set q := p ^ f with hqdef
   set q' := p ^ f' with hq'def
   have hpq : p ∣ q := dvd_pow_self p (by omega)
   have hnd2 := not_dvd_two hp hp2
-  have hndd := not_dvd_of_dvd_four hp hp2 hd4
+  have hndd := LocalAnalysis.GLTheoremA.S267.HqRank.not_dvd_of_dvd_four hp hp2 hd4
   have hW : ¬ p ∣ (q ^ 2 - 1) * (q ^ 4 - 1) := by
     intro h
     rcases (Nat.Prime.dvd_mul hp).1 h with h | h
@@ -371,12 +351,6 @@ theorem final_U {d a : ℕ} (hd4 : d ∣ 4) (hd2 : 2 ≤ d) (ha : 3 ≤ a)
     nlinarith [pow_pos hapos 2, pow_pos hapos 3, pow_pos hapos 4, pow_pos hapos 6,
       mul_pos (pow_pos hapos 3) (pow_pos hapos 3)]
 
-theorem sq_sub_one_eq (a : ℕ) (ha : 1 ≤ a) : a ^ 2 - 1 = (a - 1) * (a + 1) := by
-  obtain ⟨b, rfl⟩ : ∃ b, a = b + 1 := ⟨a - 1, by omega⟩
-  have : (b + 1) ^ 2 - 1 = b * (b + 2) := by
-    apply Nat.sub_eq_of_eq_add; ring
-  rw [this]; simp
-
 theorem not_eq_L {p p' f f' N d : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp' : p'.Prime)
     (hp'2 : p' ≠ 2) (hf : 1 ≤ f) (hf' : 1 ≤ f') (hd4 : d ∣ 4) (hd2 : 2 ≤ d)
     (H1 : 2 * N = (p ^ f) ^ 4 * (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 4 - 1)))
@@ -384,7 +358,7 @@ theorem not_eq_L {p p' f f' N d : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp' : p'.
       (((p' ^ f') ^ 2 - 1) * ((p' ^ f') ^ 3 - 1) * ((p' ^ f') ^ 4 - 1))) : False := by
   by_cases hpp : p = p'
   · subst hpp
-    have hq'3 : 3 ≤ p ^ f' := three_le_pow hp hp2 hf'
+    have hq'3 : 3 ≤ p ^ f' := three_le_prime_pow hp hp2 hf'
     have hpq' : p ∣ p ^ f' := dvd_pow_self p (by omega)
     have hY : ¬ p ∣ ((p ^ f') ^ 2 - 1) * ((p ^ f') ^ 3 - 1) * ((p ^ f') ^ 4 - 1) := by
       intro h
@@ -409,7 +383,7 @@ theorem not_eq_L {p p' f f' N d : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp' : p'.
       _ = 2 * ((q' ^ 2 - 1) * (q' ^ 3 - 1) * (q' ^ 4 - 1)) := h
       _ = (q' ^ 3 - 1) * (2 * ((q' ^ 2 - 1) * (q' ^ 4 - 1))) := by ring
   · refine not_eq_diff_prime hp hp2 hp' hp'2 hf hf' hpp hd4 hd2 H1 H2 (Y_lt_L ?_)
-    have := three_le_pow hp' hp'2 hf'
+    have := three_le_prime_pow hp' hp'2 hf'
     omega
 
 theorem not_eq_U {p p' f f' N d : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp' : p'.Prime)
@@ -419,14 +393,14 @@ theorem not_eq_U {p p' f f' N d : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp' : p'.
       (((p' ^ f') ^ 2 - 1) * ((p' ^ f') ^ 3 + 1) * ((p' ^ f') ^ 4 - 1))) : False := by
   by_cases hpp : p = p'
   · subst hpp
-    have hq'3 : 3 ≤ p ^ f' := three_le_pow hp hp2 hf'
+    have hq'3 : 3 ≤ p ^ f' := three_le_prime_pow hp hp2 hf'
     have hpq' : p ∣ p ^ f' := dvd_pow_self p (by omega)
     have hY : ¬ p ∣ ((p ^ f') ^ 2 - 1) * ((p ^ f') ^ 3 + 1) * ((p ^ f') ^ 4 - 1) := by
       intro h
       rcases (Nat.Prime.dvd_mul hp).1 h with h | h
       · rcases (Nat.Prime.dvd_mul hp).1 h with h | h
         · exact not_dvd_pow_sub_one hp hpq' (by omega) (by norm_num) h
-        · exact not_dvd_pow_add_one hp hpq' (by norm_num) h
+        · exact kcLie_not_dvd_pow_add_one hp hpq' (by norm_num) h
       · exact not_dvd_pow_sub_one hp hpq' (by omega) (by norm_num) h
     have hmain : d * ((p ^ f) ^ 4 * (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 4 - 1))) =
         2 * ((p ^ f') ^ 6 * (((p ^ f') ^ 2 - 1) * ((p ^ f') ^ 3 + 1) * ((p ^ f') ^ 4 - 1))) := by
@@ -438,7 +412,7 @@ theorem not_eq_U {p p' f f' N d : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp' : p'.
     apply Nat.eq_of_mul_eq_mul_left hpos
     have e : q' ^ 6 - 1 = (q' ^ 3 - 1) * (q' ^ 3 + 1) := by
       have h1 : 1 ≤ q' ^ 3 := Nat.one_le_pow _ _ (by omega)
-      have := sq_sub_one_eq (q' ^ 3) h1
+      have := sq_sub_one (q' ^ 3) h1
       rw [← pow_mul] at this
       simpa using this
     calc (q' ^ 3 + 1) * (d * (q' ^ 3 - 1) ^ 2)
@@ -447,7 +421,7 @@ theorem not_eq_U {p p' f f' N d : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp' : p'.
       _ = 2 * ((q' ^ 2 - 1) * (q' ^ 3 + 1) * (q' ^ 4 - 1)) := h
       _ = (q' ^ 3 + 1) * (2 * ((q' ^ 2 - 1) * (q' ^ 4 - 1))) := by ring
   · refine not_eq_diff_prime hp hp2 hp' hp'2 hf hf' hpp hd4 hd2 H1 H2 (Y_lt_U ?_)
-    have := three_le_pow hp' hp'2 hf'
+    have := three_le_prime_pow hp' hp'2 hf'
     omega
 
 theorem lt_of_orders_L {N M d e q : ℕ} (hq : 2 ≤ q) (hd : d ≤ 4) (he : 1 ≤ e)

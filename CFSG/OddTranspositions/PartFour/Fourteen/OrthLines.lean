@@ -3,6 +3,9 @@ module
 public import CFSG.OddTranspositions.PartFour.Fourteen.RootBlockOrth
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotNonsplitSL2
 public import CFSG.LieType.Chevalley.RankOneGaussian
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityOrthSymmetry
 
 public noncomputable section
 
@@ -182,44 +185,12 @@ section Model
 variable {X : Type} [Group X] {K : Type} [Field K] [CharP K 2] {m : ℕ}
   {Q : QuadraticForm K (Fin m → K)}
 
-private theorem polar_self_eq_zero' {V : Type*} [AddCommGroup V] [Module K V]
-    (R : QuadraticForm K V) (x : V) : polar R x x = 0 := by
-  rw [polar_self, two_nsmul, CharTwo.add_self_eq_zero]
-
-omit [CharP K 2] in
-private theorem ne_zero_of_map_eq_one' {V : Type*} [AddCommGroup V] [Module K V]
-    {R : QuadraticForm K V} {x : V} (hx : R x = 1) : x ≠ 0 := fun h => by
-  rw [h, QuadraticMap.map_zero] at hx
-  exact zero_ne_one hx
-
-private theorem commute_symmetryGL_iff (hQ : Q.polarBilin.Nondegenerate) {x y : Fin m → K}
-    (hx : Q x = 1) (hy : Q y = 1) :
-    Commute (symmetryGL Q x) (symmetryGL Q y) ↔ polar Q x y = 0 := by
-  have h1 : Commute (symmetryGL Q x) (symmetryGL Q y) ↔
-      symmetryGL Q x ∈ Subgroup.centralizer {symmetryGL Q y} :=
-    Subgroup.mem_centralizer_singleton_iff.symm
-  rw [h1, mem_centralizer_symmetryGL_iff hQ hy (symmetryGL_mem Q x),
-    symmetryGL_mulVec_of_charTwo hx, add_eq_left, smul_eq_zero]
-  simp [ne_zero_of_map_eq_one' hx]
-
 private theorem commute_iff_of_symmetryGL (hQ : Q.polarBilin.Nondegenerate)
     {ψ : X →* GL (Fin m) K} (hψ : Function.Injective ψ) {t t' : X} {x y : Fin m → K}
     (hx : Q x = 1) (hy : Q y = 1) (ht : ψ t = symmetryGL Q x) (ht' : ψ t' = symmetryGL Q y) :
     Commute t t' ↔ polar Q x y = 0 := by
   rw [← commute_symmetryGL_iff hQ hx hy, ← ht, ← ht']
   exact ⟨fun h => h.map ψ, fun h => hψ (by rw [map_mul, map_mul]; exact h.eq)⟩
-
-omit [CharP K 2] in
-private theorem exists_vec_of_isConj {ψ : X →* GL (Fin m) K}
-    (hrange : ψ.range = matrixIsometries Q) {s : X} {v : Fin m → K} (hv : Q v = 1)
-    (hψs : ψ s = symmetryGL Q v) {t : X} (ht : IsConj s t) :
-    ∃ x, Q x = 1 ∧ ψ t = symmetryGL Q x := by
-  have hψmem : ∀ g, ψ g ∈ matrixIsometries Q := fun g => hrange ▸ ⟨g, rfl⟩
-  obtain ⟨c, rfl⟩ := isConj_iff.mp ht
-  refine ⟨(ψ c : Matrix (Fin m) (Fin m) K) *ᵥ v, ?_, ?_⟩
-  · rw [← hv]
-    exact (mem_matrixIsometries_iff Q _).mp (hψmem c) v
-  · rw [map_mul, map_mul, map_inv, hψs, conj_symmetryGL (hψmem c)]
 
 private theorem exists_map_eq_one_polar_eq [Finite K] (hQ : Q.polarBilin.Nondegenerate)
     (hm : 4 ≤ m) {v : Fin m → K} (hv : Q v = 1) (γ : K) :
@@ -233,19 +204,6 @@ private theorem exists_map_eq_one_polar_eq [Finite K] (hQ : Q.polarBilin.Nondege
       (hQ.1 v fun y => by rw [QuadraticMap.polarBilin_apply_apply]; exact h0 y)
   obtain ⟨c, hcv, -, hc⟩ := exists_polar_eq_map_eq_of_polar_ne_zero hQ hdim hvz γ 0 1
   exact ⟨c, hc, by rw [polar_comm]; exact hcv⟩
-
-private theorem exists_ne_zero_ne_one_of_two_le {F : Type} [Field F] [Finite F] {f : ℕ}
-    (hf : 2 ≤ f) (hcard : Nat.card F = 2 ^ f) : ∃ ω : F, ω ≠ 0 ∧ ω ≠ 1 := by
-  by_contra! h
-  have hsurj : Function.Surjective (![0, 1] : Fin 2 → F) := by
-    intro x
-    by_cases hx : x = 0
-    · exact ⟨0, by simp [hx]⟩
-    · exact ⟨1, by simp [h x hx]⟩
-  have h1 := Nat.card_le_card_of_surjective _ hsurj
-  rw [hcard, Nat.card_eq_fintype_card, Fintype.card_fin] at h1
-  have h2 : 2 ^ 2 ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  omega
 
 end Model
 
@@ -405,13 +363,6 @@ section Order
 
 variable {K : Type} [Field K] [CharP K 2] {m : ℕ} {Q : QuadraticForm K (Fin m → K)}
 
-private theorem mulVec_symmetryGL_mul {a b : Fin m → K} (ha : Q a = 1) (hb : Q b = 1) {γ : K}
-    (hab : polar Q a b = γ) (z : Fin m → K) :
-    ((symmetryGL Q a * symmetryGL Q b : GL (Fin m) K) : Matrix (Fin m) (Fin m) K) *ᵥ z =
-      z + polar Q b z • b + (polar Q a z + polar Q b z * γ) • a := by
-  rw [Units.val_mul, ← Matrix.mulVec_mulVec, symmetryGL_mulVec_of_charTwo hb,
-    symmetryGL_mulVec_of_charTwo ha, polar_add_right, polar_smul_right, hab, smul_eq_mul]
-
 private theorem pow_symmetryGL_mul_eq_one_iff {a b : Fin m → K} (ha : Q a = 1) (hb : Q b = 1)
     {γ : K} (hγ : γ ≠ 0) (hab : polar Q a b = γ) (n : ℕ) :
     (symmetryGL Q a * symmetryGL Q b) ^ n = 1 ↔ planeMat γ ^ n = 1 := by
@@ -556,7 +507,7 @@ theorem exists_hypLine_succ_of_isOrthReflection {X : Type} [Group X]
   have hq : Nat.card K = 2 ^ f := by rw [Nat.card_eq_fintype_card]; exact hcard
   obtain ⟨γ, hγ0, hord⟩ := exists_planeMat_orderOf_succ (K := K)
   obtain ⟨w, hwE, hnc, hordw, hline⟩ := exists_line_of_model hQ hm hψ hrange hv hψs
-    (exists_ne_zero_ne_one_of_two_le hf hq) hrefl hγ0
+    (LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hf hq) hrefl hγ0
   refine ⟨s, IsConj.refl s, w, hwE, hnc, ?_, ?_⟩
   · rw [hordw, hord, hq]
   · calc _ ≤ (planeSet γ).ncard := hline
@@ -580,7 +531,7 @@ theorem exists_hypLine_pred_of_isOrthReflection {X : Type} [Group X]
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
   obtain ⟨γ, t, hγ0, ht, hord⟩ := exists_planeMat_orderOf_pred (K := K) h4
   obtain ⟨w, hwE, hnc, hordw, hline⟩ := exists_line_of_model hQ hm hψ hrange hv hψs
-    (exists_ne_zero_ne_one_of_two_le hf hq) hrefl hγ0
+    (LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hf hq) hrefl hγ0
   refine ⟨s, IsConj.refl s, w, hwE, hnc, ?_, ?_⟩
   · rw [hordw, hord, hq]
   · calc _ ≤ (planeSet γ).ncard := hline

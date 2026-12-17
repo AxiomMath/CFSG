@@ -66,11 +66,9 @@ import CFSG.Sporadic.Schreier.J4SSylow
 import CFSG.Sporadic.Schreier.M11
 import CFSG.Sporadic.Schreier.M22
 import CFSG.Sporadic.Schreier.TitsOther
-import CFSG.Timmesfeld.RankOne
 import CFSG.Timmesfeld.Transvection.Statement
-import CFSG.Walter.J1
 import CFSG.Walter.JRFacts
-import CFSG.Walter.PSL2Facts
+import CFSG.Walter.PSL2Facts.FieldAut
 
 public section
 
@@ -82,7 +80,7 @@ theorem k105SporAt_of_indexThree {s : TauCeti.SporadicName} {Γ : Type} [Group �
   intro X _ _ hX S H hS hSH _ h3
   obtain ⟨e₀⟩ := hX
   let e₁ : X ≃* Γ := e₀.trans e
-  have hT := CFSG.QuasithinUnique.Ch1.SporLat.isSylowTwoOf_map e₁ hS
+  have hT := AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e₁ hS
   have hcH : Nat.card ↥(H.map e₁.toMonoidHom) = Nat.card ↥H :=
     Subgroup.card_map_of_injective e₁.injective
   have hcS : Nat.card ↥(S.map e₁.toMonoidHom) = Nat.card ↥S :=
@@ -105,7 +103,7 @@ theorem k105SporAt_M11 : K105SporAt .M11 := by
     M11Lat.cert.isSylowTwoOf_top (rawIsEnc 11) hck (k := 4) (m := 495) (by decide) (by decide)
       (by omega)
   have hUc : Nat.card ↥M11Lat.Ugrp = 16 :=
-    CFSG.Quasithin.H13.NQCat.T513P.card_of_isSylowTwoOf_top hU (a := 4) (m := 495)
+    Quasithin.ModH.card_eq_pow_of_isSylowTwoOf_top hU (a := 4) (m := 495)
       (M11Lat.cert.card_m (rawIsEnc 11) hcl hsz) (by decide)
   refine k105SporAt_of_index (s := .M11) hU (fun Z hZ _ m hm => ?_)
     (MulEquiv.subgroupCongr M11Lat.mGens_closure).symm
@@ -134,7 +132,7 @@ theorem k105SporAt_M22 : K105SporAt .M22 := by
     M22Lat.cert.isSylowTwoOf_top (rawIsEnc 22) hck (k := 7) (m := 3465) (by decide) (by decide)
       (by omega)
   have hUc : Nat.card ↥M22Lat.Ugrp = 128 :=
-    CFSG.Quasithin.H13.NQCat.T513P.card_of_isSylowTwoOf_top hU (a := 7) (m := 3465)
+    Quasithin.ModH.card_eq_pow_of_isSylowTwoOf_top hU (a := 7) (m := 3465)
       (M22Lat.cert.card_m (rawIsEnc 22) hcl hsz) (by decide)
   refine k105SporAt_of_index (s := .M22) hU (fun Z hZ _ m hm => ?_)
     (MulEquiv.subgroupCongr M22Lat.mGens_closure).symm
@@ -154,7 +152,7 @@ theorem k105SporAt_M23 :
     (fun Z hZ _ m hm => ?_) (MulEquiv.refl _)
   obtain ⟨j, hj, rfl⟩ := m23_complete Z hZ
   have hS : Nat.card ↥m23Ctx.S = 128 :=
-    CFSG.Quasithin.H13.NQCat.T513P.card_of_isSylowTwoOf_top m23_S_sylow (a := 7) (m := 79695)
+    Quasithin.ModH.card_eq_pow_of_isSylowTwoOf_top m23_S_sylow (a := 7) (m := 79695)
       (by rw [CFSG.Sporadic.Schreier.m23_card]; norm_num) (by decide)
   rw [CFSG.Quasithin.H13.NQCat.A314D.card_memberOrTop hj, hS] at hm
   interval_cases j <;> simp at hm <;> omega

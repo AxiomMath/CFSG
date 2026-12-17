@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.C3.Layer1.St1RigTop
 public import CFSG.GH74.GLS.C3.Layer1.Th2BalK10
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P31s
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,12 +46,6 @@ theorem violation_cases {x : G} {K : Subgroup G} (hb1 : 4 ≤ pRank 2 ↥(centra
       · exact (hn hb1 hc).1 h5 hh
       · exact (hn hb1 hc).2 h9 hr
 
-omit [Finite G] in
-theorem mem_centralizer_of_le {x : G} {K : Subgroup G} (hK : K ≤ centralizer ({x} : Set G)) :
-    x ∈ centralizer (K : Set G) :=
-  Subgroup.mem_centralizer_iff.2 fun _ hk =>
-    mem_centralizer_singleton_iff.1 (hK hk)
-
 namespace TermK
 
 variable {K : Subgroup G}
@@ -58,12 +53,12 @@ variable {K : Subgroup G}
 omit [Finite G] in
 theorem lieModel_kBar (hK : TermK K) {p f : ℕ} (hL : LieModel ↥K .PSL 2 p f) :
     LieModel (kBar K) .PSL 2 p f :=
-  CFSG.GH74.lieModel_of_mulEquiv (kBarEquiv hK.pPrimeCore_eq_bot).symm hL
+  LieModel.of_mulEquiv (kBarEquiv hK.pPrimeCore_eq_bot).symm hL
 
 omit [Finite G] in
 theorem lieModel_of_kBar (hK : TermK K) {p f : ℕ} (hL : LieModel (kBar K) .PSL 2 p f) :
     LieModel ↥K .PSL 2 p f :=
-  CFSG.GH74.lieModel_of_mulEquiv (kBarEquiv hK.pPrimeCore_eq_bot) hL
+  LieModel.of_mulEquiv (kBarEquiv hK.pPrimeCore_eq_bot) hL
 
 end TermK
 
@@ -93,7 +88,7 @@ theorem exists_twoTerminal_violating (hG : C3Hyp G) {K : Subgroup G} (hK : GoodK
     have hSN : (S : Subgroup G) ≤ normalizer (K : Set G) := fun s hs =>
       C3.Layer1.U1a.mem_normalizer_of_norm hnorm (hSC hs)
     have hT' : IsSylowOf 2 (S : Subgroup G) (normalizer (K : Set G)) :=
-      (isSylowOf_top' S).of_le hSN le_top
+      (CGT.Higman76.isSylowOf_coe_sylow S).of_le hSN le_top
     exact ⟨x₀, (hK.good_pair hG.kproper h3 hr4 hT' hx₀ hx₀K hxS hxc).1, hv⟩
 
 end Violations
@@ -116,7 +111,7 @@ theorem exists_violating_pair
     by_contra hbad
     obtain ⟨J, hJ, hJK⟩ := Th2.Bal.exists_pCompIn_over hK'
     obtain ⟨e⟩ := Th2.Bal.kBar_equiv_of_over hJ hJK
-    have hLJ : LieModel (kBar J) .PSL 2 p f := CFSG.GH74.lieModel_of_mulEquiv e.symm hL
+    have hLJ : LieModel (kBar J) .PSL 2 p f := LieModel.of_mulEquiv e.symm hL
     have hodd : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
     have hU2 : InU2 (kBar J) :=
       ⟨TwoThin.isQuasisimple_hat hJ, Or.inl (hasL2Model_of_lieModel' hp hp2 hodd hLJ)⟩
@@ -129,13 +124,13 @@ theorem exists_violating_pair
       rintro rfl
       have : Even (2 ^ f₂) := Nat.even_pow.mpr ⟨even_two, by omega⟩
       exact (Nat.not_even_iff_odd.mpr (isFM9_odd hq₂)) this
-    have hpf : p ^ f = p₂ ^ f₂ := pow_eq_of_lieModel hp hp2 hp₂ hp₂2 hLJ hL₂
+    have hpf : p ^ f = p₂ ^ f₂ := GSThmB.Catalog7Std.Om8.pow_eq_of_lieModel_psl_two hp hp2 hp₂ hp₂2 hLJ hL₂
     have hfm : IsFM9 (p ^ f) := hpf ▸ hq₂
     obtain ⟨e₂⟩ := h79 G hG hE x J x₂ K₂ hILo
       (hasL2Model_of_lieModel' hp hp2 ⟨hfm, hbad⟩ hLJ) hlong
     have hTerm : TermK K₂ := termK_of_twoTerminal hG.kproper h3 hE.2.1 h2t
     have hL₃ : LieModel ↥K₂ .PSL 2 p f :=
-      CFSG.GH74.lieModel_of_mulEquiv
+      LieModel.of_mulEquiv
         ((kBarEquiv hTerm.pPrimeCore_eq_bot).symm.trans e₂).symm hLJ
     exact hno x₂ K₂ h2t (Or.inl ⟨p, f, hp, hp2, hL₃, hbad⟩)
   ·
@@ -143,7 +138,7 @@ theorem exists_violating_pair
     have hK : TermK K := termK_of_terminalPair hE.2.1 hterm
     have hKc := isPCompIn_of_terminalPair hterm
     have hx : orderOf x = 2 := hterm.1
-    have hxK : x ∈ centralizer (K : Set G) := mem_centralizer_of_le hKc.1
+    have hxK : x ∈ centralizer (K : Set G) := mem_centralizer_of_le_centralizer hKc.1
     have hgood : GoodK K := goodK_of_lieModel hK hp hp2 hL
     have hodd : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
     have hL' : LieModel (kBar K) .PSL 2 p f := hK.lieModel_kBar hL

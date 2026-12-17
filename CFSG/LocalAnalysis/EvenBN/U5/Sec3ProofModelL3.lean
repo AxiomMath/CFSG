@@ -5,6 +5,14 @@ import CFSG.RankThree.PartOne.AUTSL.Interface
 import CFSG.RankThree.SubgroupLists.SchurCommutant
 public import CFSG.RankThree.Classical2.MatrixFrobeniusLang
 import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLinearField
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.WithConv
+import CFSG.Mathlib.Data.Multiset.Fintype
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_3
 
 public noncomputable section
 
@@ -25,31 +33,6 @@ open scoped commutatorElement
 
 section PartA
 
-theorem l3ao_h1_pow_sub_pow_eq_mul {Q d i : ℕ} (h : i ≤ d) :
-    Q ^ d - Q ^ i = Q ^ i * (Q ^ (d - i) - 1) := by
-  rw [Nat.mul_sub_one, ← pow_add, Nat.add_sub_cancel' h]
-
-theorem l3ao_h1_odd_prod_pow_sub_one {Q : ℕ} (hQ : Even Q) (hQ2 : 2 ≤ Q) (d : ℕ) :
-    Odd (∏ i : Fin d, (Q ^ (d - (i : ℕ)) - 1)) := by
-  refine Finset.prod_induction _ Odd (fun a b ha hb => ha.mul hb) odd_one fun i _ => ?_
-  have hi : d - (i : ℕ) ≠ 0 := by have := i.2; omega
-  have hev : Even (Q ^ (d - (i : ℕ))) := hQ.pow_of_ne_zero hi
-  have hpos : 1 ≤ Q ^ (d - (i : ℕ)) := Nat.one_le_pow _ _ (by omega)
-  exact Nat.Even.sub_odd hpos hev odd_one
-
-theorem l3ao_h1_sum_fin_val (d : ℕ) : ∑ i : Fin d, (i : ℕ) = d * (d - 1) / 2 := by
-  rw [Fin.sum_univ_eq_sum_range (fun i => i) d, ← Finset.sum_range_id_mul_two d,
-    Nat.mul_div_cancel _ two_pos]
-
-theorem l3ao_h1_card_GL_eq_pow_mul_odd {K : Type} [Field K] [Finite K] {Q : ℕ}
-    (hK : Nat.card K = Q) (hQ : Even Q) (hQ2 : 2 ≤ Q) (d : ℕ) :
-    ∃ u, Odd u ∧ Nat.card (GL (Fin d) K) = Q ^ (d * (d - 1) / 2) * u := by
-  have : Fintype K := Fintype.ofFinite K
-  refine ⟨_, l3ao_h1_odd_prod_pow_sub_one hQ hQ2 d, ?_⟩
-  rw [Matrix.card_GL_field, Fintype.card_eq_nat_card, hK, ← l3ao_h1_sum_fin_val,
-    ← Finset.prod_pow_eq_pow_sum, ← Finset.prod_mul_distrib]
-  exact Finset.prod_congr rfl fun i _ => l3ao_h1_pow_sub_pow_eq_mul i.2.le
-
 theorem l3ao_h1_padicValNat_two_card_GL {K : Type} [Field K] [Finite K] {e : ℕ}
     (hK : Nat.card K = 2 ^ e) (he : 1 ≤ e) (d : ℕ) :
     padicValNat 2 (Nat.card (GL (Fin d) K)) = e * (d * (d - 1) / 2) := by
@@ -57,7 +40,7 @@ theorem l3ao_h1_padicValNat_two_card_GL {K : Type} [Field K] [Finite K] {e : ℕ
   have hQ2 : 2 ≤ 2 ^ e := by
     calc 2 = 2 ^ 1 := (pow_one 2).symm
       _ ≤ 2 ^ e := Nat.pow_le_pow_right two_pos he
-  obtain ⟨u, hu, hcard⟩ := l3ao_h1_card_GL_eq_pow_mul_odd hK hQ hQ2 d
+  obtain ⟨u, hu, hcard⟩ := StandardType.SLRest.card_GL_eq_pow_mul_odd hK hQ hQ2 d
   rw [hcard, ← pow_mul, Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) hu.pos.ne',
     Nat.multiplicity_prime_pow,
     multiplicity_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hu) (even_iff_two_dvd.mpr h)),
@@ -113,7 +96,7 @@ theorem l3ao_stab_hom (H : Subgroup (SpecialLinearGroup (Fin 3) K)) (W : Submodu
       refine Submodule.mem_map.mpr ⟨(SpecialLinearGroup.toLin' (g : SpecialLinearGroup (Fin 3) K)).symm w,
         ?_, (SpecialLinearGroup.toLin' (g : SpecialLinearGroup (Fin 3) K)).apply_symm_apply w⟩
       have h1 := hW ((g : SpecialLinearGroup (Fin 3) K)⁻¹) (H.inv_mem g.2) w hw
-      rw [SpecialLinearGroup.toLin'_symm_apply, Matrix.toLin'_apply]
+      rw [SpecialLinearGroup.toLin'_symm_apply]
       exact h1
   obtain ⟨θ₁, hθ₁⟩ : ∃ θ₁ : H →* (W ≃ₗ[K] W), ∀ (g : H) (w : W),
       ((θ₁ g w : W) : Fin 3 → K) =
@@ -208,7 +191,7 @@ theorem l3ao_scalar_eq_one (W : Submodule K (Fin 3 → K)) (hW : W ≠ ⊥)
   obtain ⟨w, hwW, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hW
   have hcw : ((c : K) - 1) • w = 0 := by
     have h := hfix w hwW
-    rw [hc, CFSG.RankThree.SubgroupLists.scalar_mulVec_eq_smul] at h
+    rw [hc, scalar_mulVec] at h
     rw [sub_smul, one_smul, h, sub_self]
   have hc1 : (c : K) = 1 := by
     rcases smul_eq_zero.mp hcw with h | h
@@ -219,10 +202,6 @@ theorem l3ao_scalar_eq_one (W : Submodule K (Fin 3 → K)) (hW : W ≠ ⊥)
   apply Matrix.SpecialLinearGroup.ext
   intro i j
   exact congrFun (congrFun hmat i) j
-
-theorem l3ao_h2_map_subtype_top {G : Type} [Group G] (S : Subgroup G) :
-    Subgroup.map S.subtype (⊤ : Subgroup S) = S := by
-  rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 theorem l3ao_perfect_of_simple {G : Type} [Group G] (S : Subgroup G) (hS : IsSimpleGroup S)
     (hnc : ¬ ∀ a b : S, a * b = b * a) : ⁅S, S⁆ = S := by
@@ -235,7 +214,7 @@ theorem l3ao_perfect_of_simple {G : Type} [Group G] (S : Subgroup G) (hS : IsSim
     rw [hbot, Subgroup.mem_bot] at hab
     exact commutatorElement_eq_one_iff_mul_comm.mp hab
   · have h1 := congrArg (Subgroup.map S.subtype) htop
-    rw [Subgroup.map_commutator, l3ao_h2_map_subtype_top] at h1
+    rw [Subgroup.map_commutator, map_top_subtype] at h1
     exact h1
 
 theorem l3ao_irreducible [Finite K] {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ (2 * f))
@@ -297,7 +276,7 @@ theorem l3ao_irreducible [Finite K] {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 
     have hSne : Nat.card S ≠ 0 := Nat.card_pos.ne'
     have hle := (Nat.factorization_le_iff_dvd hSne (mul_ne_zero hne1 hne2)).2
       (hdvdS.trans hdvdH) 2
-    rw [Nat.factorization_mul hne1 hne2, Finsupp.add_apply,
+    rw [Nat.factorization_mul hne1 hne2, add_apply,
       l3ao_v2_card_linearEquiv hK he W, l3ao_v2_card_linearEquiv hK he] at hle
     have hsum : Module.finrank K ((Fin 3 → K) ⧸ W) + Module.finrank K W = 3 := by
       rw [Submodule.finrank_quotient_add_finrank W]
@@ -392,23 +371,6 @@ theorem l3ao_mem_G {B : GL (Fin 3) K} {τ : K ≃+* K} {S : Subgroup (projective
     apply Subtype.ext
     rw [l3ao_phi_apply, h2, Matrix.mul_assoc, hBinv', Matrix.mul_one]
 
-theorem l3ao_comm_mul_central {G : Type} [Group G] (a b z w : G)
-    (hz : z ∈ Subgroup.center G) (hw : w ∈ Subgroup.center G) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hz' : ∀ x : G, x * z = z * x := Subgroup.mem_center_iff.1 hz
-  have hw' : ∀ x : G, x * w = w * x := Subgroup.mem_center_iff.1 hw
-  have hzc : ∀ y : G, z * y * z⁻¹ = y := fun y => by rw [← hz' y, mul_inv_cancel_right]
-  have h1 : a * z * (b * w) * (a * z)⁻¹ = a * (b * w) * a⁻¹ := by
-    rw [_root_.mul_inv_rev]
-    calc a * z * (b * w) * (z⁻¹ * a⁻¹) = a * (z * (b * w) * z⁻¹) * a⁻¹ := by simp only [mul_assoc]
-      _ = a * (b * w) * a⁻¹ := by rw [hzc]
-  have h2 : a * (b * w) * a⁻¹ = a * b * a⁻¹ * w := by
-    calc a * (b * w) * a⁻¹ = a * b * (w * a⁻¹) := by simp only [mul_assoc]
-      _ = a * b * (a⁻¹ * w) := by rw [← hw' a⁻¹]
-      _ = a * b * a⁻¹ * w := by simp only [mul_assoc]
-  rw [commutatorElement_def, commutatorElement_def, h1, h2, _root_.mul_inv_rev]
-  calc a * b * a⁻¹ * w * (w⁻¹ * b⁻¹) = a * b * a⁻¹ * (w * w⁻¹) * b⁻¹ := by simp only [mul_assoc]
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [mul_inv_cancel, mul_one]
-
 theorem l3ao_G_surj {B : GL (Fin 3) K} {τ : K ≃+* K} {S : Subgroup (projectiveSL 3 K)}
     (hS : ⁅S, S⁆ = S) (hfix : ∀ s ∈ S, (conjAut 3 K B * fieldAut 3 K τ) s = s) :
     ∀ s ∈ S, ∃ g ∈ l3aoG B τ S, proj 3 K g = s := by
@@ -477,11 +439,6 @@ theorem l3ao_twisted_comm (τ : K ≃+* K) (B g : Matrix (Fin 3) (Fin 3) K)
     rw [l3ao_h5_twisted_succ, Matrix.mul_assoc, h1, ← Matrix.mul_assoc B (g.map (⇑τ)), hrel,
       Matrix.mul_assoc]
 
-theorem l3ao_h5_map_smul (τ : K ≃+* K) (c : K) (M : Matrix (Fin 3) (Fin 3) K) :
-    (c • M).map (⇑τ) = τ c • M.map (⇑τ) := by
-  ext i j
-  simp [Matrix.map_apply, smul_eq_mul, map_mul]
-
 theorem l3ao_h5_prod_range_succ (τ : K ≃+* K) (d : K) (j : ℕ) :
     ∏ i ∈ Finset.range (j + 1), (τ ^ i) d = d * τ (∏ i ∈ Finset.range j, (τ ^ i) d) := by
   have e : ∀ i : ℕ, (τ ^ (i + 1)) d = τ ((τ ^ i) d) := fun i => by rw [pow_succ']; rfl
@@ -511,10 +468,6 @@ theorem l3ao_h5_scalar_map (τ : K ≃+* K) (c : K) :
     simp [Matrix.scalar_apply]
   · simp [Matrix.scalar_apply, h]
 
-theorem l3ao_h5_scalar_eq_smul_one (c : K) :
-    Matrix.scalar (Fin 3) c = c • (1 : Matrix (Fin 3) (Fin 3) K) := by
-  rw [Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]
-
 theorem l3ao_twisted_scalar_fixed [Finite K] (τ : K ≃+* K) (B : Matrix (Fin 3) (Fin 3) K)
     (hB : IsUnit B.det) (c : K)
     (hc : twistedProd (⇑τ) B (orderOf τ) = Matrix.scalar (Fin 3) c) :
@@ -531,7 +484,7 @@ theorem l3ao_twisted_scalar_fixed [Finite K] (τ : K ≃+* K) (B : Matrix (Fin 3
   have hB' : twistedProd (⇑τ) B (orderOf τ + 1) = B * Matrix.scalar (Fin 3) (τ c) := by
     rw [l3ao_h5_twisted_succ, hc, l3ao_h5_scalar_map]
   have key : Matrix.scalar (Fin 3) c * B = B * Matrix.scalar (Fin 3) (τ c) := hA.symm.trans hB'
-  rw [l3ao_h5_scalar_eq_smul_one, l3ao_h5_scalar_eq_smul_one, Matrix.smul_mul, Matrix.one_mul,
+  rw [scalar_eq_smul_one, scalar_eq_smul_one, Matrix.smul_mul, Matrix.one_mul,
     Matrix.mul_smul, Matrix.mul_one] at key
   have key2 : (c - τ c) • B = 0 := by
     rw [sub_smul, key, sub_self]
@@ -962,3 +915,22 @@ theorem l3AutOdd : L3AutOddStatement := by
 end CaseBParts
 
 end CFSG.LocalAnalysis.EvenBN.U5
+
+end
+
+namespace CFSG.StandardType.ClassicalBlocks
+
+public theorem ggOmW2_factorization_two_card_GL {E : Type} [Field E] [Fintype E] {m g : ℕ}
+    (hE : Fintype.card E = 2 ^ g) :
+    (Nat.card (GL (Fin m) E)).factorization 2 = g * (m * (m - 1) / 2) := by
+  have hg : 1 ≤ g := by
+    have h2 : 1 < Fintype.card E := Fintype.one_lt_card
+    rw [hE] at h2
+    by_contra hg0
+    have : g = 0 := by omega
+    rw [this] at h2
+    simp at h2
+  exact CFSG.LocalAnalysis.EvenBN.U5.CaseBParts.l3ao_v2_card_GL (F := E) (e := g)
+    (by rw [Nat.card_eq_fintype_card, hE]) hg m
+
+end CFSG.StandardType.ClassicalBlocks

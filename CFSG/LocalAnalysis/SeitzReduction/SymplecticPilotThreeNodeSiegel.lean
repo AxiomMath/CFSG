@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeRecogStandard
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeRecogLift
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

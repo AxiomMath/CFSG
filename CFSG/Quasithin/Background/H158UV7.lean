@@ -31,7 +31,7 @@ theorem vZ_stable {H : Subgroup (MulAut V)} {z : V} {g : MulAut V} (hg : g ∈ H
   have h2 : g ∈ Subgroup.normalizer (radZ H z : Set (MulAut V)) := by
     rw [Subgroup.mem_normalizer_iff_map_conj_eq] at h1 ⊢
     unfold radZ
-    rw [← pCoreOf_map_of_injective 2 (MulAut.conj g : MulAut V →* MulAut V)
+    rw [← LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 (MulAut.conj g : MulAut V →* MulAut V)
       (MulAut.conj g).injective, h1]
   exact le_stabSub_commV (P := Subgroup.normalizer (radZ H z : Set (MulAut V)))
     (N := radZ H z) (fun g' hg' n hn => (Subgroup.mem_normalizer_iff.1 hg' n).1 hn) h2

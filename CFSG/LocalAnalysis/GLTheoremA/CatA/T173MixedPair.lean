@@ -62,7 +62,7 @@ private theorem rho_mem_supportedFixedDerived_aux1 (hM : IsMixedFrame Q p U ρ i
     rw [← CFSG.RankThree.PartOne.KCOrthogonalD4.orthPerp_fixedSpace hx, hfs] at hv
     change v ∈ LinearMap.BilinForm.orthogonal (QuadraticMap.polarBilin Q)
       (LinearMap.BilinForm.orthogonal (QuadraticMap.polarBilin Q) (U i ⊔ U j)) at hv
-    rw [LinearMap.BilinForm.orthogonal_orthogonal hQ (isRefl_polarBilin Q)] at hv
+    rw [LinearMap.BilinForm.orthogonal_orthogonal hQ (QuadraticMap.isRefl_polarBilin Q)] at hv
     obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.1 hv
     rw [map_add]
     congr 1

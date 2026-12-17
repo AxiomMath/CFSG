@@ -53,6 +53,7 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 

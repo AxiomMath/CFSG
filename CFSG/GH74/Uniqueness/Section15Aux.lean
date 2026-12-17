@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.BurnsideNormalComplement
 public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -265,13 +266,6 @@ theorem exists_commute_mem_coset {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {x : X
   calc x * c = x * c * x⁻¹ * x := by group
     _ = c * x := by rw [h']
 
-theorem card_subtype_ne_eq_sub_one {α : Type*} [Finite α] (b : α) :
-    Nat.card {a : α // a ≠ b} = Nat.card α - 1 := by
-  classical
-  have := Fintype.ofFinite α
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_subtype_compl,
-    Fintype.card_subtype_eq]
-
 theorem ncard_conj_TI {H U : Subgroup X}
     (hTI : ∀ g ∈ H, ∀ a ∈ U, a ≠ 1 → g * a * g⁻¹ ∈ U → g ∈ normalizer (U : Set X)) :
     {y : X | ∃ g ∈ H, ∃ a ∈ U, a ≠ 1 ∧ y = g * a * g⁻¹}.ncard =
@@ -342,24 +336,7 @@ theorem ncard_conj_TI {H U : Subgroup X}
     (Nat.card_congr (Equiv.ofBijective Φ hΦ)).symm
   rw [← Nat.card_coe_set_eq]
   change Nat.card Y = _
-  rw [hcard, Nat.card_prod, card_subtype_ne_eq_sub_one, ← Subgroup.index_eq_card]
-
-theorem exists_mem_normalizer_not_mem {p : ℕ} [Fact p.Prime] {P H : Subgroup X}
-    (hP : IsPGroup p P) (hHP : H ≤ P) (hne : H ≠ P) :
-    ∃ g ∈ P, g ∉ H ∧ g ∈ normalizer (H : Set X) := by
-  have : Group.IsNilpotent ↥P := hP.isNilpotent
-  have hnc : NormalizerCondition ↥P := Group.normalizerCondition_of_isNilpotent
-  have hlt : H.subgroupOf P < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro htop
-    rw [Subgroup.subgroupOf_eq_top] at htop
-    exact hne (le_antisymm hHP htop)
-  obtain ⟨g, hg1, hg2⟩ := IsConcreteLE.exists_of_lt (hnc _ hlt)
-  refine ⟨g.1, g.2, hg2, ?_⟩
-  have h2 : g ∈ (normalizer (H : Set X)).subgroupOf P := by
-    rw [Subgroup.subgroupOf_normalizer_eq hHP]
-    exact hg1
-  exact h2
+  rw [hcard, Nat.card_prod, natCard_ne, ← Subgroup.index_eq_card]
 
 omit [Finite X] in
 theorem card_sup_of_normal {N D : Subgroup X} (hN : ∀ d ∈ D, ∀ x ∈ N, d * x * d⁻¹ ∈ N)

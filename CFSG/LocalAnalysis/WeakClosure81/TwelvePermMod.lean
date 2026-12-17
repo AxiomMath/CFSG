@@ -106,13 +106,6 @@ section PermMod
 variable {G : Type} [Group G] [Finite G] {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
   [Finite V] {n : ℕ}
 
-private theorem b12_TwelvePermMod_isElemAbelian_of_le {G : Type} [Group G] {A B : Subgroup G}
-    (h : A ≤ B) (hB : IsElemAbelian 2 B) : IsElemAbelian 2 A := by
-  have hcommB : ∀ a b : ↥B, (a : G) * b = (b : G) * a := fun a b =>
-    congrArg Subtype.val (hB.1.is_comm.comm a b)
-  refine ⟨IsMulCommutative.of_comm fun a b => Subtype.ext ?_, fun x hx => hB.2 x (h hx)⟩
-  exact hcommB ⟨a.1, h a.2⟩ ⟨b.1, h b.2⟩
-
 theorem rankOne_free_off_borel
     (hG : CFSG.Quasithin.IsPSL 2 2 n G ∨ CFSG.Quasithin.IsSz n G) {B A : Subgroup G}
     (hB : CFSG.Quasithin.IsBorelIn (⊤ : Subgroup G) B) (hAB : A ≤ B) (hA : IsElemAbelian 2 A)
@@ -121,7 +114,7 @@ theorem rankOne_free_off_borel
   let A' : Subgroup G := Subgroup.zpowers a
   have hA'B : A' ≤ B := Subgroup.zpowers_le.mpr ha |>.trans hAB
   have hA'elem : IsElemAbelian 2 A' :=
-    b12_TwelvePermMod_isElemAbelian_of_le (Subgroup.zpowers_le.mpr ha) hA
+    b12_TwelveSubgroup_isElemAbelian_of_le (Subgroup.zpowers_le.mpr ha) hA
   have hA'1 : A' ≠ ⊥ := fun h => hne (Subgroup.zpowers_eq_bot.mp h)
   have hg' : g⁻¹ ∉ B := fun h => hg (by simpa using B.inv_mem h)
   refine rankOne_conj_not_le_borel hG hB hA'B hA'elem hA'1 hg' ?_

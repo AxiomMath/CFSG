@@ -8,6 +8,8 @@ public import Mathlib.GroupTheory.SpecificGroups.ZGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
 public import Mathlib.Algebra.Group.Subgroup.Order
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 namespace CFSG
 end CFSG
@@ -878,7 +880,7 @@ private theorem peterfalvi_appendixI_proposition_1_irreducible_noncyclic_centerL
   have hR_nontrivial : Nontrivial R :=
     Finite.one_lt_card_iff_nontrivial.mp (by
       rw [hRcard]
-      exact one_lt_pow' (Fact.out : Nat.Prime p).one_lt two_ne_zero)
+      exact one_lt_pow (Fact.out : Nat.Prime p).one_lt two_ne_zero)
   let : Nontrivial R := hR_nontrivial
   obtain ⟨zR, hzR_ne, hz_center⟩ :=
     exists_nontrivial_center_mem_normal (G := P) (p := p) R
@@ -1336,21 +1338,6 @@ public theorem peterfalvi_appendixI_proposition_1_pGroup
         Subsingleton.elim _ _⟩
     exact isCyclic_of_subsingleton
 
-private theorem peterfalvi_appendixI_proposition_1_sylow_map_le_pCore
-    {H : Type*} [Group H] [Finite H]
-    {N : Subgroup H} (hN : N.Normal) (hnil : Group.IsNilpotent N)
-    (p : ℕ) [Fact p.Prime] (P : Sylow p N) :
-    (P : Subgroup N).map N.subtype ≤ pCore p H := by
-  have hP_normal :=
-    Group.IsNilpotent.sylow_normal hnil p P
-  have hP_char :=
-    Sylow.characteristic_of_normal P hP_normal
-  let : (P : Subgroup N).Characteristic := hP_char
-  have hmap_normal : ((P : Subgroup N).map N.subtype).Normal := by
-    infer_instance
-  have hmap_p := P.isPGroup.map N.subtype
-  exact le_sSup ⟨hmap_normal, hmap_p⟩
-
 private theorem peterfalvi_appendixI_proposition_1_pCore
     {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
     {D E : Type*} [Group D] [Finite D] [Group E] [Finite E]
@@ -1412,7 +1399,7 @@ private theorem peterfalvi_appendixI_proposition_1_fitting_cyclic
       have hle :
           (P : Subgroup (fittingSubgroup D)).map (fittingSubgroup D).subtype ≤
             pCore p D :=
-        peterfalvi_appendixI_proposition_1_sylow_map_le_pCore
+        Sylow.map_le_pCore
           (inferInstance : (fittingSubgroup D).Normal)
           (inferInstance : Group.IsNilpotent (fittingSubgroup D)) p P
       have hmap_cyclic :
@@ -1464,7 +1451,7 @@ private theorem peterfalvi_appendixI_proposition_1_fitting_fixedPointFree
   have hPcore :
       (P : Subgroup (fittingSubgroup D)).map (fittingSubgroup D).subtype ≤
         pCore p D :=
-    peterfalvi_appendixI_proposition_1_sylow_map_le_pCore
+    Sylow.map_le_pCore
       (inferInstance : (fittingSubgroup D).Normal)
       (inferInstance : Group.IsNilpotent (fittingSubgroup D)) p P
   have hyF_mem_P : yF ∈ (P : Subgroup (fittingSubgroup D)) :=
@@ -1485,32 +1472,6 @@ private theorem peterfalvi_appendixI_proposition_1_fitting_fixedPointFree
         (Subgroup.card_subgroup_dvd_card (fittingSubgroup D)))
   exact (peterfalvi_appendixI_proposition_1_pCore (q := q) hDodd htrans hpD).2 yp hyp_ne e hyfix
 
-private theorem peterfalvi_appendixI_proposition_1_conjNormal_ker_eq_centralizer
-    {R : Type*} [Group R] {A : Subgroup R} [A.Normal] :
-    (MulAut.conjNormal (H := A)).ker = Subgroup.centralizer (A : Set R) := by
-  let phi : R →* MulAut A := MulAut.conjNormal (H := A)
-  ext x
-  rw [Subgroup.mem_centralizer_iff, MonoidHom.mem_ker]
-  constructor
-  · intro hx a ha
-    have hx_apply : phi x ⟨a, ha⟩ = ⟨a, ha⟩ := by
-      change (MulAut.conjNormal (H := A) x) ⟨a, ha⟩ = ⟨a, ha⟩
-      rw [hx]
-      rfl
-    have hconj : x * a * x⁻¹ = a := by
-      simpa [phi, MulAut.conjNormal_apply, MulAut.conj_apply] using
-        congrArg Subtype.val hx_apply
-    have h := congrArg (fun t : R => t * x) hconj
-    simpa [mul_assoc] using h.symm
-  · intro hx
-    ext a
-    have hcomm : (a : R) * x = x * a := hx a a.2
-    have hconj : x * (a : R) * x⁻¹ = a := by
-      calc
-        x * (a : R) * x⁻¹ = ((a : R) * x) * x⁻¹ := by rw [hcomm]
-        _ = a := by simp [mul_assoc]
-    simpa [phi, MulAut.conjNormal_apply, MulAut.conj_apply] using hconj
-
 private theorem peterfalvi_appendixI_proposition_1_fitting_quotient_commutative
     {D : Type*} [Group D] [Finite D]
     (hDodd : Odd (Nat.card D))
@@ -1529,7 +1490,7 @@ private theorem peterfalvi_appendixI_proposition_1_fitting_quotient_commutative
   let phi : D →* MulAut (fittingSubgroup D) :=
     MulAut.conjNormal (H := fittingSubgroup D)
   have hker : phi.ker = fittingSubgroup D := by
-    simpa [phi, peterfalvi_appendixI_proposition_1_conjNormal_ker_eq_centralizer] using hcent_eq
+    simpa [phi, External.conjNormal_ker_eq_centralizer] using hcent_eq
   have hAutComm : IsMulCommutative (MulAut (fittingSubgroup D)) := by
     refine ⟨⟨fun alpha beta => ?_⟩⟩
     apply (IsCyclic.mulAutMulEquiv (fittingSubgroup D)).injective
@@ -1573,11 +1534,66 @@ public theorem peterfalvi_appendixI_proposition_1
 end PFAppendixI
 end CFSG.BenderSuzuki
 
+namespace CFSG.BenderSuzuki.PFchapter2
+open CFSG
+open PFchapter1section1
+open PFAppendixIII
 
+public theorem chapter2_K_inf_V_eq_bot
+    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
+    (H D Q K V W Q0 S Q1 : Subgroup G) (t : G)
+    (hsec : (_root_.CFSG.BenderSuzuki.PFchapter1section1.HypothesisA G Ω H D Q t ∧
+      K ≤ D ∧
+      (∀ x : G, x ∈ K ↔ x ∈ D ∧
+        _root_.CFSG.BenderSuzuki.PFAppendixIII.rightConjugateElem x t = x⁻¹) ∧
+      V = _root_.CFSG.BenderSuzuki.PFchapter1section1.peterfalviV D t ∧
+      W ≤ V ∧
+      W = _root_.CFSG.BenderSuzuki.PFchapter1section1.peterfalviW V (K : Set G) ∧
+      Q0 ≤ Q ∧
+      (∀ x : G, x ∈ Q0 ↔ x = 1 ∨
+        (x ∈ H ∧ _root_.CFSG.BenderSuzuki.PFAppendixIII.IsInvolution x)) ∧
+      S ≤ Q ∧ Q1 ≤ Q ∧
+      (∃ P : Sylow 2 Q, S = (P : Subgroup Q).map Q.subtype) ∧
+      Odd (Nat.card Q1) ∧ Disjoint S Q1 ∧
+      (∀ s : G, s ∈ S → ∀ q1 : G, q1 ∈ Q1 → s * q1 = q1 * s) ∧
+      S ⊔ Q1 = Q)) :
+    K ⊓ V = ⊥ := by
+  rw [eq_bot_iff]
+  intro x hx
+  have hxK : x ∈ K := hx.1
+  have hxV : x ∈ V := hx.2
+  have ht_inv : t⁻¹ = t := hsec.hA.A1.involution_t.inv_eq_self
+  have ht_sq : t * t = 1 := by
+    simpa [pow_two] using hsec.hA.A1.involution_t.sq_eq_one
+  have hxInv : t * x * t = x⁻¹ := by
+    have hx := ((hsec.K_def x).mp hxK).2
+    simpa [rightConjugateElem, ht_inv] using hx
+  have hxComm : x * t = t * x := by
+    rw [hsec.V_eq] at hxV
+    exact Subgroup.mem_centralizer_singleton_iff.mp hxV.2
+  have hxFix : t * x * t = x := by
+    rw [← hxComm, mul_assoc, ht_sq, mul_one]
+  have hxSelfInv : x = x⁻¹ := hxFix.symm.trans hxInv
+  have hxSq : x ^ 2 = 1 := by
+    calc
+      x ^ 2 = x * x := by rw [pow_two]
+      _ = x * x⁻¹ := congrArg (fun z : G => x * z) hxSelfInv
+      _ = 1 := mul_inv_cancel x
+  by_contra hxOne
+  let xD : D := ⟨x, hsec.K_le_D hxK⟩
+  have hxDsq : xD ^ 2 = 1 := by
+    apply Subtype.ext
+    exact hxSq
+  have hxDne : xD ≠ 1 := by
+    intro h
+    apply hxOne
+    exact congrArg Subtype.val h
+  have horder : orderOf xD = 2 :=
+    orderOf_eq_prime_iff.mpr ⟨hxDsq, hxDne⟩
+  have htwoDvd : 2 ∣ Nat.card D := by
+    rw [← horder]
+    exact orderOf_dvd_natCard xD
+  exact (Nat.not_even_iff_odd.mpr hsec.hA.A1.D_odd)
+    (even_iff_two_dvd.mpr htwoDvd)
 
-
-
-
-
-
-
+end CFSG.BenderSuzuki.PFchapter2

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.B27ContradictionB
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Quasithin.Recognition.G23TypeDefs
 
 public section
 
@@ -44,15 +46,11 @@ theorem uMat_conj (g h : Matrix (Fin 3) (Fin 3) (ZMod 3)) (hgh : g * h = 1)
 
 end UGroup
 
-theorem zmod3_add_neg : ∀ a : ZMod 3, a + -a = 0 := by decide
-
-theorem zmod3_neg_add : ∀ a : ZMod 3, -a + a = 0 := by decide
-
 theorem uMat_mul_neg (a b : ZMod 3) : uMat a b * uMat (-a) (-b) = 1 := by
-  rw [uMat_mul, zmod3_add_neg a, zmod3_add_neg b, uMat_zero]
+  rw [uMat_mul, zadd_neg a, zadd_neg b, uMat_zero]
 
 theorem neg_mul_uMat (a b : ZMod 3) : uMat (-a) (-b) * uMat a b = 1 := by
-  rw [uMat_mul, zmod3_neg_add a, zmod3_neg_add b, uMat_zero]
+  rw [uMat_mul, zneg_add a, zneg_add b, uMat_zero]
 
 @[expose] def uGL (a b : ZMod 3) : GL (Fin 3) (ZMod 3) :=
   Units.mk (uMat a b) (uMat (-a) (-b)) (uMat_mul_neg a b) (neg_mul_uMat a b)
@@ -108,31 +106,6 @@ theorem U0_conj_mem {g u : GL (Fin 3) (ZMod 3)} (hu : u ∈ U0)
     rw [Units.val_mul, Units.val_mul, hab]
   exact ⟨_, _, hval.trans key⟩
 
-theorem card_sup_mul_card_inf {X : Type*} [Group X] [Finite X] (A B : Subgroup X)
-    (hA : A ≤ Subgroup.normalizer (B : Set X)) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card ↥A * Nat.card ↥B := by
-  have hE := QuotientGroup.quotientInfEquivProdNormalizerQuotient A B hA
-  let := Subgroup.normal_subgroupOf_of_le_normalizer hA
-  let := Subgroup.normal_subgroupOf_sup_of_le_normalizer hA
-  let := Subgroup.normal_subgroupOf_of_le_normalizer hA
-  let := Subgroup.normal_subgroupOf_sup_of_le_normalizer hA
-  have hE' := Nat.card_congr hE.toEquiv
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (B.subgroupOf A)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (B.subgroupOf (A ⊔ B))
-  have h3 := Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_right : B ≤ A ⊔ B)).toEquiv
-  have h4 : Nat.card ↥(B.subgroupOf A) = Nat.card ↥(A ⊓ B) := by
-    apply Nat.card_congr
-    exact
-      { toFun := fun x => ⟨(x : ↥A), Subgroup.mem_inf.mpr ⟨(x : ↥A).2, Subgroup.mem_subgroupOf.mp x.2⟩⟩
-        invFun := fun y => ⟨⟨y.1, (Subgroup.mem_inf.mp y.2).1⟩, Subgroup.mem_subgroupOf.mpr (Subgroup.mem_inf.mp y.2).2⟩
-        left_inv := fun x => Subtype.ext (Subtype.ext rfl)
-        right_inv := fun y => Subtype.ext rfl }
-  rw [hE'] at h1
-  rw [h3] at h2
-  rw [h4] at h1
-  rw [h1, h2]
-  ring
-
 section Yrange
 
 open scoped IsMulCommutative
@@ -171,7 +144,7 @@ theorem rho_t_00 [Finite G] [IsMulCommutative M₁] [Module (ZMod 3) (Additive M
     rw [zpow_neg_one]
     exact e4_conj_e0 hone hlet hF hv
   obtain ⟨-, -, -, -, r00⟩ := rho_block hone hlet hv hst b w d hwM hdM hb0 hb1 hb2 hwD hdD
-    ⟨e 4, e4_mem_normalizer_M₁ hlet hv⟩ (e4_mem_H hlet) (-1) hkt
+    ⟨e 4, e4_mem_normalizer_M₁ hlet hv⟩ (MS.letters_mem_H hlet) (-1) hkt
   rw [r00]
   decide
 

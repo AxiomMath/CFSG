@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryU1Elem
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -32,14 +33,6 @@ structure U3U1Data (G : Type) [Group G] [Finite G] (L : Subgroup G) (f : ℕ) (t
   conj_not_mem : ∀ g : G, g * t * g⁻¹ ∉ U₁
   conj_of_mem : ∀ g : G, g * t * g⁻¹ ∈ U₁ ⊔ zpowers t → ∃ u ∈ U₁, g * t * g⁻¹ = u * t * u⁻¹
 
-theorem exists_mul_eq_of_mem_sup_of_le_normalizer {G : Type*} [Group G] {U T : Subgroup G}
-    (hTU : T ≤ normalizer (U : Set G)) {x : G} (hx : x ∈ U ⊔ T) :
-    ∃ u ∈ U, ∃ s ∈ T, u * s = x := by
-  have hx' : x ∈ ((U ⊔ T : Subgroup G) : Set G) := hx
-  rw [coe_mul_of_right_le_normalizer_left U T hTU] at hx'
-  obtain ⟨u, hu, s, hs, rfl⟩ := Set.mem_mul.mp hx'
-  exact ⟨u, hu, s, hs, rfl⟩
-
 namespace U3U1Data
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {f : ℕ} {t : G} {T R₂ U₁ : Subgroup G}
@@ -50,7 +43,7 @@ theorem isPGroup (hU : U3U1Data G L f t T R₂ U₁) : IsPGroup 2 U₁ :=
 theorem mem_szT₁_of_commute (hU : U3U1Data G L f t T R₂ U₁) (hR : U3R2 G L (szT₁ L T) R₂ t f)
     {x : G} (hx : x ∈ U₁) (hxt : x * t = t * x) : x ∈ szT₁ L T := by
   have hxR : x ∈ normalizer (R₂ : Set G) := centralizer_le_normalizer _ (hU.le_centralizer hx)
-  have hxR₁ := hU.mem_szR x (mem_sup_left hx) (by
+  have hxR₁ := hU.mem_szR x (Subgroup.mem_sup_left hx) (by
     rw [map_conj_sup_zpowers hxR, hxt, mul_inv_cancel_right])
   have hxH : x ∈ szT₁ L T ⊔ R₂ := by rw [← hU.inf_szR]; exact mem_inf.mpr ⟨hx, hxR₁⟩
   obtain ⟨w, hw, r, hr, rfl⟩ := hR.mem_sup_iff.mp hxH
@@ -140,7 +133,7 @@ theorem commutator_le (hU : U3U1Data G L f t T R₂ U₁) (h : U3Start G L f t T
   have hSN : U₁ ⊔ T ≤ normalizer (U₁ : Set G) := sup_le Subgroup.le_normalizer hTU
   have hdec : ∀ x ∈ U₁ ⊔ T, ∃ u ∈ T, ∃ w ∈ U₁, u * w = x := by
     intro x hx
-    obtain ⟨w₀, hw₀, u, hu, rfl⟩ := exists_mul_eq_of_mem_sup_of_le_normalizer hTU hx
+    obtain ⟨w₀, hw₀, u, hu, rfl⟩ := linodd_mem_sup_decomp hTU hx
     exact ⟨u, hu, u⁻¹ * w₀ * u, (mem_normalizer_iff''.mp (hTU hu) w₀).mp hw₀, by group⟩
   have hconj : ∀ c ∈ U₁ ⊔ T, ∀ w ∈ U₁, c * w * c⁻¹ ∈ U₁ :=
     fun c hc w hw => (mem_normalizer_iff.mp (hSN hc) w).mp hw
@@ -150,14 +143,14 @@ theorem commutator_le (hU : U3U1Data G L f t T R₂ U₁) (h : U3Start G L f t T
   intro x hx y hy
   obtain ⟨u, hu, w, hw, rfl⟩ := hdec x hx
   obtain ⟨u', hu', w', hw', rfl⟩ := hdec y hy
-  have huS : u ∈ U₁ ⊔ T := mem_sup_right hu
-  have hu'S : u' ∈ U₁ ⊔ T := mem_sup_right hu'
+  have huS : u ∈ U₁ ⊔ T := Subgroup.mem_sup_right hu
+  have hu'S : u' ∈ U₁ ⊔ T := Subgroup.mem_sup_right hu'
   have hA := hconj' u' hu'S w hw
   have hB : u'⁻¹ * w * u' * w' * w⁻¹ ∈ U₁ := mul_mem (mul_mem hA hw') (inv_mem hw)
   have hC := hconj u huS _ hB
   have hD := hconj u' hu'S _ (mul_mem hC (inv_mem hw'))
   have huu' : ⁅u, u'⁆ ∈ U₁ :=
-    hU.le (mem_sup_left (hTT (commutator_mem_commutator hu hu')))
+    hU.le (Subgroup.mem_sup_left (hTT (commutator_mem_commutator hu hu')))
   have e : ⁅u * w, u' * w'⁆ =
       ⁅u, u'⁆ * (u' * (u * (u'⁻¹ * w * u' * w' * w⁻¹) * u⁻¹ * w'⁻¹) * u'⁻¹) := by
     rw [commutatorElement_def, commutatorElement_def]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.T6AMuB
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 

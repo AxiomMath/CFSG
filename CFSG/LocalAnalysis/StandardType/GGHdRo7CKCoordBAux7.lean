@@ -45,7 +45,7 @@ theorem hdRo7CKCoordAux_zeta_ne_one {G : Type} [Group G] {Bs K : Subgroup G}
   obtain ⟨c', hc'⟩ := F.mem_tor x hxE
   have hx1 : x = 1 := by
     rw [← hc']
-    apply ChoiceTwo.eq_of_spEnd_eq'
+    apply LocalAnalysis.GLTheoremA.T173O.eq_of_spEnd_eq_of_apply
     intro v
     rw [← F.Φ.apply_symm_apply v, F.tor_acts c']
     have hid : ChoiceTwo.torE ζ c' (F.Φ.symm v) = F.Φ.symm v := by
@@ -110,7 +110,7 @@ theorem hdRo7CKCoordAux_s_eq {G : Type} [Group G] {Bs K : Subgroup G}
   have hcardE : Nat.card E = 3 ^ F.s := by
     have hbij : Function.Bijective
         (fun f : Fin F.s → ZMod 3 => (⟨F.tor f, F.tor_mem f⟩ : ↥E)) :=
-      ⟨fun a b h => hdRo7CKCoordAux_tor_injective F hζ (Subtype.ext_iff.mp h),
+      ⟨fun a b h => ChoiceTwo.SpFrame.tor_injective F hζ (Subtype.ext_iff.mp h),
         fun x => by
           obtain ⟨f, hf⟩ := F.mem_tor x.1 x.2
           exact ⟨f, Subtype.ext hf⟩⟩

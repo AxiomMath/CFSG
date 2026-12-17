@@ -4,6 +4,7 @@ public import CFSG.Quasithin.SteinbergCCPrimeWitness
 public import CFSG.Quasithin.SteinbergCCPerfectCentralization
 public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,13 +13,6 @@ namespace CFSG.Quasithin.SteinbergCC
 open Subgroup
 open CFSG.ABGLocalTools (IsSylowOf)
 open scoped commutatorElement
-
-theorem eq_bot_of_isPerfect_of_isPGroup {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {K : Subgroup G} (hK : Group.IsPerfect K) (hKp : IsPGroup p K) : K = ⊥ := by
-  have : Group.IsNilpotent K := hKp.isNilpotent
-  by_contra hne
-  have : Nontrivial K := (nontrivial_iff_ne_bot K).mpr hne
-  exact Group.IsPerfect.not_isNilpotent K ‹_›
 
 variable {H : Type*} [Group H] [Finite H]
 
@@ -105,7 +99,7 @@ theorem sylow_core_normalizer_perfect_residual_retains_original_prime_witness
     have hSn : (((T : Subgroup H) ⊓ (coreQuotConj X).ker).subgroupOf
         (X ⊔ (T : Subgroup H))).Normal :=
       (normal_subgroupOf_iff_le_normalizer hSXT).mpr
-        (sup_le (le_normalizer_of_conj_mem hXS) (le_normalizer_of_conj_mem hTS))
+        (sup_le (le_normalizer_of_forall_conj hXS) (le_normalizer_of_forall_conj hTS))
     have hS2 : IsPGroup 2 (((T : Subgroup H) ⊓ (coreQuotConj X).ker).subgroupOf
         (X ⊔ (T : Subgroup H))) :=
       (T.isPGroup.to_le inf_le_left).of_equiv (subgroupOfEquivOfLe hSXT).symm
@@ -115,7 +109,7 @@ theorem sylow_core_normalizer_perfect_residual_retains_original_prime_witness
   have hXRQ : X ⊓ R ≤ Q := by
     have hn : ((X ⊓ R).subgroupOf X).Normal :=
       (normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
-        (le_normalizer_of_conj_mem fun g hg z hz => mem_inf.mpr
+        (le_normalizer_of_forall_conj fun g hg z hz => mem_inf.mpr
           ⟨mul_mem (mul_mem hg (mem_inf.mp hz).1) (inv_mem hg),
             (mem_normalizer_iff.mp (hXN hg) z).mp (mem_inf.mp hz).2⟩)
     have h2 : IsPGroup 2 ((X ⊓ R).subgroupOf X) :=
@@ -166,7 +160,7 @@ theorem sylow_core_normalizer_perfect_residual_retains_original_prime_witness
     mem_inf.mpr ⟨(inferInstance : L.Normal).conj_mem a (mem_inf.mp ha).1 n,
       mul_mem (mul_mem hn (mem_inf.mp ha).2) (inv_mem hn)⟩
   have hTA : (T : Subgroup H) ≤ normalizer (A : Set H) :=
-    le_normalizer_of_conj_mem fun t ht a ha => hNA t (hTN ht) a ha
+    le_normalizer_of_forall_conj fun t ht a ha => hNA t (hTN ht) a ha
   have hdecomp : ∀ h : H, ∃ c ∈ (coreQuotConj X).ker, ∃ a ∈ A, ∃ t ∈ (T : Subgroup H),
       c * (a * t) = h := by
     intro h
@@ -220,8 +214,8 @@ theorem sylow_core_normalizer_perfect_residual_retains_original_prime_witness
     have := hYperf
     exact Group.IsPerfect.map A.subtype
   have hNY : normalizer (R : Set H) ≤ normalizer (Y : Set H) := by
-    have hNA' : normalizer (R : Set H) ≤ normalizer (A : Set H) := le_normalizer_of_conj_mem hNA
-    refine le_normalizer_of_conj_mem fun n hn y hy => ?_
+    have hNA' : normalizer (R : Set H) ≤ normalizer (A : Set H) := le_normalizer_of_forall_conj hNA
+    refine le_normalizer_of_forall_conj fun n hn y hy => ?_
     obtain ⟨a, ha, rfl⟩ := hy
     have h1 := characteristic_iff_map_eq.mp hYchar (A.normalizerMonoidHom ⟨n, hNA' hn⟩)
     refine ⟨A.normalizerMonoidHom ⟨n, hNA' hn⟩ a, ?_, rfl⟩

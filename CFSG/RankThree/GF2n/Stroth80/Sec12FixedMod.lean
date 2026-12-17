@@ -53,7 +53,7 @@ theorem exists_fixed_mod_of_isPGroup {K V : Type} [Field K] [Finite K] [CharP K 
     have hK : 2 ∣ Nat.card K := by
       have := Fintype.ofFinite K
       rw [Nat.card_eq_fintype_card]
-      exact (CharP.cast_eq_zero_iff K 2 _).mp (FiniteField.cast_card_eq_zero K)
+      exact (CharP.cast_eq_zero_iff K 2 _).mp (Nat.cast_card_eq_zero K)
     have hpos : 0 < Module.finrank K (↥A ⧸ S') := Module.finrank_pos
     exact dvd_pow hK hpos.ne'
   have hF : 2 ∣ Nat.card (MulAction.fixedPoints Λ (↥A ⧸ S')) :=

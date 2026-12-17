@@ -79,8 +79,8 @@ theorem normalizer_eq {D : Subgroup G} (hDB : D ≤ B) (hD1 : D ≠ ⊥)
 omit [Finite G] in
 theorem le_normalizer_omegaOne : M ≤ Subgroup.normalizer (PartTwo.omegaOneSub B : Set G) := by
   intro m hm
-  rw [← conjSubgroup_eq_self_iff, ← omegaOneSub_conj H.comm m,
-    conjSubgroup_eq_self_iff.mpr (H.normal hm)]
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, ← omegaOneSub_conj H.comm m,
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (H.normal hm)]
 
 omit [Finite G] in
 theorem le_normalizer_omegaTwo : M ≤ Subgroup.normalizer (omegaTwoSub B : Set G) := by
@@ -140,7 +140,7 @@ theorem isTI_omegaTwoSub {B : Subgroup G} (hB : ∀ x ∈ B, ∀ y ∈ B, x * y 
       have : z ∈ B ⊓ conjSubgroup g B := Subgroup.mem_inf.mpr ⟨omegaTwoSub_le B hz1,
         mem_conjSubgroup.mpr (omegaTwoSub_le B (mem_conjSubgroup.mp hz2))⟩
       rwa [hbot] at this
-    have hg := conjSubgroup_eq_self_iff.mp hBg
+    have hg := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hBg
     have hc : ∀ y : G, (g⁻¹ * y * g) ^ 4 = g⁻¹ * y ^ 4 * g := fun y => by
       simpa using conj_pow (a := g⁻¹) (b := y) (i := 4)
     have hg2 : conjSubgroup g (omegaTwoSub B) = omegaTwoSub B := by

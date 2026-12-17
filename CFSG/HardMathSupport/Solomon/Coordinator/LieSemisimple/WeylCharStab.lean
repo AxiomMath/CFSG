@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.ToralCentralizerQuotient
 import CFSG.LieType.Chevalley.LangWeylChamberStabilizers
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -57,15 +58,8 @@ theorem mem_stab_closure_of_invariant (f : (Fin τ.rank → ℤ) →+ ℤ) {w : 
   rw [hαν, ← hu] at h
   exact_mod_cast h.symm
 
-private theorem prod_zpow_eq_zpow_sum {G : Type*} [CommGroup G] {ι : Type*} (s : Finset ι)
-    (g : G) (n : ι → ℤ) : ∏ i ∈ s, g ^ n i = g ^ ∑ i ∈ s, n i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert j s hj ih => rw [Finset.prod_insert hj, Finset.sum_insert hj, zpow_add, ih]
-
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley in
-private theorem exists_zpow_form {p : ℕ} (hp : p.Prime) {a : Fin τ.rank → Kˣ}
+public theorem exists_zpow_form {p : ℕ} (hp : p.Prime) {a : Fin τ.rank → Kˣ}
     (ha : ∀ i, a i ^ p = 1) :
     ∃ (g : Kˣ) (f₀ : (Fin τ.rank → ℤ) →+ ℤ), g ^ p = 1 ∧ ∀ v, rootChar a v = g ^ f₀ v := by
   have : NeZero p := ⟨hp.ne_zero⟩
@@ -76,10 +70,10 @@ private theorem exists_zpow_form {p : ℕ} (hp : p.Prime) {a : Fin τ.rank → K
   choose c hc using hc
   refine ⟨g, AddMonoidHom.mk' (fun v => ∑ i, c i * v i) fun x y => by
       simp [mul_add, Finset.sum_add_distrib], (mem_rootsOfUnity p (g : Kˣ)).1 g.2, fun v => ?_⟩
-  simp only [rootChar, AddMonoidHom.mk'_apply, ← hc, ← zpow_mul, prod_zpow_eq_zpow_sum]
+  simp only [rootChar, AddMonoidHom.mk'_apply, ← hc, ← zpow_mul, prod_zpow_eq_zpow_finsetSum]
 
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley in
-private theorem exists_invariant_form_of_coprime {p : ℕ} (hp : p.Prime) {a : Fin τ.rank → Kˣ}
+public theorem exists_invariant_form_of_coprime {p : ℕ} (hp : p.Prime) {a : Fin τ.rank → Kˣ}
     (ha : ∀ i, a i ^ p = 1) {w : WeylGroup τ} (hw : w ∈ rootCharStabilizerSubgroup a)
     (hcop : Nat.Coprime (orderOf w) p) :
     ∃ f : (Fin τ.rank → ℤ) →+ ℤ, (∀ v, f (w • v) = f v) ∧ ∀ v, f v = 0 → rootChar a v = 1 := by

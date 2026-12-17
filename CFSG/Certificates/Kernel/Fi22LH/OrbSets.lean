@@ -5,6 +5,8 @@ public import Mathlib.Logic.Function.Iterate
 import CFSG.Certificates.Kernel.Fi22LH.Prim
 import CFSG.Certificates.Kernel.Fi22LH.Acc
 import Mathlib.Data.Fintype.EquivFin
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
@@ -18,7 +20,7 @@ theorem setK_at (hs : ∀ s < 20, setSl Q al be s = true) {k : Nat} (hk : k < 14
     setK Q masks al be k = true := by
   have h := hs (k / 704) (by omega)
   unfold setSl at h
-  rw [strictB_eq] at h
+  rw [KC.C690.gcSB] at h
   have := allN_iff.1 h (k % 704) (Nat.mod_lt _ (by decide))
   have e : Nat.add (Nat.mul (nat_lit 704) (k / 704)) (k % 704) = k := by
     change 704 * (k / 704) + k % 704 = k
@@ -33,7 +35,7 @@ theorem setK_spec (hs : ∀ s < 20, setSl Q al be s = true) {k : Nat} (hk : k < 
       bsF 351 (fun j => ent be (ent (Q k) j)) 9 0 = sb (Q (fd (Q k) 7736 16383)) := by
   have h := setK_at hs hk
   unfold setK at h
-  simp only [strictB_eq, bAnd_eq, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq] at h
+  simp only [KC.C690.gcSB, KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq] at h
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6⟩
 
@@ -76,10 +78,10 @@ theorem walkStep_spec {c : Nat} (h : walkStep Q c < 14080) :
     c < 14080 ∧ walkStep Q c = fd (Q c) 7766 16383 ∧ sb (Q c) < sb (Q (walkStep Q c)) := by
   unfold walkStep at h ⊢
   by_cases hc : c < 14080
-  · rw [blt_true hc] at h ⊢
+  · rw [blt_t hc] at h ⊢
     change strictN (Q c) _ < 14080 at h
     change c < 14080 ∧ strictN (Q c) _ = _ ∧ _ < sb (Q (strictN (Q c) _))
-    simp only [strictN_eq, nIf_eq, bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at h ⊢
+    simp only [QMdlK.strictN_q, KC.SlpM.chk_nIf, KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq] at h ⊢
     split_ifs at h ⊢ with h2
     · exact ⟨hc, rfl, h2.2⟩
     · omega
@@ -116,7 +118,7 @@ theorem walk_core (g S : Nat → Nat) {M m0 : Nat}
 theorem walk_inj (hw : walkOK Q lb m0 = true) :
     ∀ i < 14080, ∀ j < 14080, sb (Q i) = sb (Q j) → i = j := by
   unfold walkOK at hw
-  rw [bAnd_eq, Bool.and_eq_true, Nat.blt_eq, foldN_eq, foldr_const_iter] at hw
+  rw [KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq, Raw.Orb.foldN_eq, foldr_const_iter] at hw
   obtain ⟨hlt, hmono⟩ := walk_core (walkStep Q) (fun c => sb (Q c))
     (fun c h => ⟨(walkStep_spec h).1, (walkStep_spec h).2.2⟩) _ hw.1
   let w : Nat → Nat := fun i => (walkStep Q)^[i] m0
@@ -157,7 +159,7 @@ theorem sb_inj (hw : walkOK Q lb m0 = true) {i j : Nat} (hi : i < 14080) (hj : j
 theorem walk_rest (hw : walkOK Q lb m0 = true) :
     sb (Q 0) = bs lb ∧ incK lb = true ∧ ent lb 0 = 0 := by
   unfold walkOK at hw
-  simp only [bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at hw
+  simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at hw
   exact ⟨hw.2.1, hw.2.2.1, hw.2.2.2⟩
 
 theorem sb_zero (hw : walkOK Q lb m0 = true) : sb (Q 0) = bs lb := (walk_rest hw).1
@@ -165,7 +167,7 @@ theorem sb_zero (hw : walkOK Q lb m0 = true) : sb (Q 0) = bs lb := (walk_rest hw
 theorem incK_spec {q : Nat} (h : incK q = true) :
     (∀ i j, i < j → j < 351 → ent q i < ent q j) ∧ ∀ j < 351, ent q j < 3510 := by
   unfold incK at h
-  rw [bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at h
+  rw [KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq] at h
   obtain ⟨h1, h2⟩ := h
   have hs : ∀ j < 350, ent q j < ent q (j + 1) := fun j hj => by
     have := allN_iff.1 h1 j hj

@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec6GenAPI2
 public import CFSG.ClassicalInvolution.Asc77.AscT7BSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
 
 public section
 
@@ -116,24 +119,17 @@ namespace Hyp22Core
 
 variable {K K' K₃ : Subgroup G} {z u₁ u₂ u₃ : G}
 
-theorem not_mem_of_orderOf_four (hΩ : HypOmegaGen Ω) {L L' : Subgroup G} (hL : L ∈ Ω)
-    (hL' : L' ∈ Ω) (hne : L' ≠ L) {u : G} (hu4 : orderOf u = 4) (huL : u ∈ L) (huL' : u ∈ L') :
-    False :=
-  hne (Sec6Gen.eq_of_le_of_le hΩ hL hL' (T7A.isPGroup_zpowers_of_orderOf_four hu4)
-    (by rw [Nat.card_zpowers, hu4]) (Subgroup.zpowers_le.mpr huL)
-    (Subgroup.zpowers_le.mpr huL')).symm
-
 omit [Finite G] in
 theorem sq₁ (h : Hyp22Core Ω K K' K₃ z u₁ u₂ u₃) : u₁ * u₁ = z :=
-  T7A.sq_eq_of_orderOf_four h.hz h.hu₁.1 h.hu₁.2
+  Uniform.U4.mul_self_eq_of_orderOf_four h.hz h.hu₁.1 h.hu₁.2
 
 omit [Finite G] in
 theorem sq₂ (h : Hyp22Core Ω K K' K₃ z u₁ u₂ u₃) : u₂ * u₂ = z :=
-  T7A.sq_eq_of_orderOf_four h.hz' h.hu₂.1 h.hu₂.2
+  Uniform.U4.mul_self_eq_of_orderOf_four h.hz' h.hu₂.1 h.hu₂.2
 
 omit [Finite G] in
 theorem sq₃ (h : Hyp22Core Ω K K' K₃ z u₁ u₂ u₃) : u₃ * u₃ = z :=
-  T7A.sq_eq_of_orderOf_four h.hz₃ h.hu₃.1 h.hu₃.2
+  Uniform.U4.mul_self_eq_of_orderOf_four h.hz₃ h.hu₃.1 h.hu₃.2
 
 theorem isElemAbelian2_B (h : Hyp22Core Ω K K' K₃ z u₁ u₂ u₃) :
     IsElemAbelian2 (Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G)) 3 := by
@@ -184,7 +180,7 @@ theorem isElemAbelian2_B (h : Hyp22Core Ω K K' K₃ z u₁ u₂ u₃) :
     · exact q₁₂
     · exact hz2
     · exact q₂₃
-  refine ⟨?_, fun x hx => T7A.sq_closure hsq hcomm x hx⟩
+  refine ⟨?_, fun x hx => sq_closure hsq hcomm x hx⟩
   have hne12 : u₁ * u₂ ≠ z := by
     intro he
     refine not_mem_of_orderOf_four hΩ h.memK h.memK' h.ne₁₂ o₂ ?_ h₂

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenTwelveSolvSigmaDefs
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3SylowKleinTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -56,12 +57,6 @@ private theorem PairFacts.map {K K' : Type} [Group K] [Group K'] (e : K ≃* K')
     · rw [hc, hc, hz, hmem]
       exact k₃
 
-private theorem map_symm_map {K K' : Type} [Group K] [Group K'] (e : K ≃* K') (H : Subgroup K) :
-    (H.map e.toMonoidHom).map e.symm.toMonoidHom = H := by
-  ext x
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_symm, Subgroup.mem_map_equiv,
-    MulEquiv.symm_apply_apply]
-
 theorem SolvSigmaSylowFacts.of_mulEquiv {K K' : Type} [Group K] [Group K'] [Finite K]
     (e : K ≃* K') (h : SolvSigmaSylowFacts K') : SolvSigmaSylowFacts K := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -69,21 +64,7 @@ theorem SolvSigmaSylowFacts.of_mulEquiv {K K' : Type} [Group K] [Group K'] [Fini
   obtain ⟨A', hA'⟩ := h (S.mapSurjective (f := e.toMonoidHom) e.surjective)
   refine ⟨A'.map e.symm.toMonoidHom, ?_⟩
   have h' := PairFacts.map e.symm (S := (S : Subgroup K).map e.toMonoidHom) (A := A') hA'
-  rwa [map_symm_map] at h'
-
-private theorem mem_zpowers_cases {K : Type} [Group K] {u x : K} (hu : u ^ 3 = 1)
-    (hx : x ∈ zpowers u) : x = 1 ∨ x = u ∨ x = u * u := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  have h3 : u ^ (3 : ℤ) = 1 := by rw [zpow_ofNat, hu]
-  have hk : u ^ k = u ^ (k % 3) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 3]
-    rw [zpow_add, zpow_mul, h3, one_zpow, mul_one]
-  have hr : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rw [hk]
-  rcases hr with h | h | h <;> rw [h]
-  · left; simp
-  · right; left; simp
-  · right; right; rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, pow_two]
+  rwa [map_symm_map_equiv] at h'
 
 private theorem zpowers_eq_of_mem {K : Type} [Group K] [Finite K] {x y : K} (hx3 : x ^ 3 = 1)
     (hx1 : x ≠ 1) (hy3 : y ^ 3 = 1) (h : x ∈ zpowers y) : zpowers x = zpowers y := by
@@ -100,7 +81,7 @@ private theorem conj_not_mem_zpowers {K : Type} [Group K] {S₀ : Subgroup K}
     have h := pow_card_eq_one' (G := S₀) (x := ⟨τ, hτ⟩)
     rw [hS₀c] at h
     simpa using congrArg Subtype.val h
-  rcases mem_zpowers_cases hb3 hm with h | h | h
+  rcases l2c_zpowers_cases hb3 hm with h | h | h
   · apply hb1
     have h' : τ * b = τ * 1 := by rw [mul_one]; exact mul_inv_eq_one.mp h
     exact mul_left_cancel h'

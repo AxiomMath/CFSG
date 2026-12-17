@@ -5,6 +5,10 @@ public import CFSG.Sporadic.SmallOddCore.McLLocalCheck
 public import CFSG.Sporadic.SmallOddCore.CompImage
 public import CFSG.Sporadic.SmallOddCore.LocalTransport
 public import CFSG.Sporadic.SuzOddCore.Restrict
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import Certificates.Kernel.Sporadic.OddCore.McLLF
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 public noncomputable section
 
@@ -128,7 +132,7 @@ theorem mclSyl_lt {i j : ℕ} (hj : j < (mclSylGens i).size) :
       rfl
     rw [e0] at hj'
     simp at hj'
-  exact ⟨hi, fun l hl => (mclX_sylow i hi).1 _ (e ▸ List.getElem_mem hj') l hl⟩
+  exact ⟨hi, fun l hl => (CertificateChecks.KernelSpor.McL2287.syl_all i hi).1 _ (e ▸ List.getElem_mem hj') l hl⟩
 
 theorem tabRep_mclSylGens (i : ℕ) :
     ∀ j < (mclSylGens i).size, TabRep (mclSylGens i)[j]! (mclSylPerm i j) := fun j hj => by
@@ -144,11 +148,11 @@ theorem mclSyl_le (i : ℕ) :
 theorem mclSyl_enum {i : ℕ} (hi : i < 4) :
     Enumerates (genGroup 35 (mclSylGens i) (mclSylPerm i)) (mclSylEnum i).tabs.toList :=
   enumerates_closure (genGroup_hA (tabRep_mclSylGens i)) (genGroup_hgens (tabRep_mclSylGens i))
-    (mclX_sylow i hi).2.1
+    (CertificateChecks.KernelSpor.McL2287.syl_all i hi).2.1
 
 theorem mclSyl_card {i : ℕ} (hi : i < 4) :
     Nat.card (genGroup 35 (mclSylGens i) (mclSylPerm i)) = mclSylSizes.getD i 0 := by
-  rw [(mclSyl_enum hi).card, Array.length_toList, (mclX_sylow i hi).2.2.1]
+  rw [(mclSyl_enum hi).card, Array.length_toList, (CertificateChecks.KernelSpor.McL2287.syl_all i hi).2.2.1]
 
 theorem mclSyl_gen {i : ℕ} (hi : i < 4) (x : genGroup 35 mclXGens mclXPerm)
     (hx : (x : Equiv.Perm (Fin 35)) ∈ genGroup 35 (mclSylGens i) (mclSylPerm i))
@@ -159,7 +163,7 @@ theorem mclSyl_gen {i : ℕ} (hi : i < 4) (x : genGroup 35 mclXGens mclXPerm)
     rw [Subgroup.orderOf_coe, hox]
   have hp1 : mclSylPrimes.getD i 0 ≠ 1 := by
     interval_cases i <;> decide
-  rcases (mclX_sylow i hi).2.2.2 q hq with h | h | ⟨cs, W, h⟩
+  rcases (CertificateChecks.KernelSpor.McL2287.syl_all i hi).2.2.2 q hq with h | h | ⟨cs, W, h⟩
   · exfalso
     rw [h] at hrep
     have h1 : (x : Equiv.Perm (Fin 35)) = 1 := hrep.perm_eq TabRep.idTab
@@ -181,16 +185,6 @@ theorem mclSyl_gen {i : ℕ} (hi : i < 4) (x : genGroup 35 mclXGens mclXPerm)
     rw [List.map_replicate, List.prod_replicate, h1] at hw
     exact hw.tab_eq TabRep.idTab
   · exact normalClosure_eq_top_of_nclWordsOK tabRep_mclXGens tabRep_mclXInvs hrep h
-
-theorem factorization_pow_mul_of_not_dvd {p k m : ℕ} (hp : p.Prime) (hm : ¬ p ∣ m) :
-    (p ^ k * m).factorization p = k := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact hm (dvd_zero p)
-  rw [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm0, Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, hp.factorization_self,
-    Nat.factorization_eq_zero_of_not_dvd hm]
-  simp
 
 theorem mclX_simple :
     IsSimpleGroup (genGroup 35 mclXGens mclXPerm) ∧
@@ -221,16 +215,16 @@ theorem mclX_simple :
         rw [hcard]
         rcases key p hp hd with rfl | rfl | rfl | rfl
         · have e : (20160 : ℕ) = 2 ^ 6 * 315 := by norm_num
-          rw [e, factorization_pow_mul_of_not_dvd Nat.prime_two (by norm_num)]
+          rw [e, factorization_pow_mul Nat.prime_two (by norm_num)]
           exact mclSyl_card (i := 0) (by norm_num)
         · have e : (20160 : ℕ) = 3 ^ 2 * 2240 := by norm_num
-          rw [e, factorization_pow_mul_of_not_dvd Nat.prime_three (by norm_num)]
+          rw [e, factorization_pow_mul Nat.prime_three (by norm_num)]
           exact mclSyl_card (i := 1) (by norm_num)
         · have e : (20160 : ℕ) = 5 ^ 1 * 4032 := by norm_num
-          rw [e, factorization_pow_mul_of_not_dvd Nat.prime_five (by norm_num)]
+          rw [e, factorization_pow_mul Nat.prime_five (by norm_num)]
           exact mclSyl_card (i := 2) (by norm_num)
         · have e : (20160 : ℕ) = 7 ^ 1 * 2880 := by norm_num
-          rw [e, factorization_pow_mul_of_not_dvd (by norm_num) (by norm_num)]
+          rw [e, factorization_pow_mul (by norm_num) (by norm_num)]
           exact mclSyl_card (i := 3) (by norm_num))
       (fun p hp hd x hx hox => by
         rcases key p hp hd with rfl | rfl | rfl | rfl
@@ -315,7 +309,7 @@ theorem mclCt_component
   have hnab' : ∃ a b : mclRho.range, a * b ≠ b * a := by
     rw [hrange]
     exact hnab
-  have hcen : center mclRho.range = ⊥ := center_eq_bot_of_simple' hs' hnab'
+  have hcen : center mclRho.range = ⊥ := sd_center_eq_bot_of_simple hs' hnab'
   have hsurj := mclRho.rangeRestrict_surjective
   have hkerS : Group.IsSolvable mclRho.rangeRestrict.ker := by
     rw [MonoidHom.ker_rangeRestrict]
@@ -356,3 +350,25 @@ theorem cti_mcl_involution_local_component_centralizer_order_two
   exact card_local_of_model (e.trans mclPermEquiv) mclP_local_components ht hB
 
 end CFSG.Sporadic.SmallOddCore
+
+end
+
+namespace CFSG.GH74.GLS.IVK
+open Subgroup
+open CFSG
+open CFSG.Sporadic.Schreier
+open CFSG.Sporadic.SmallOddCore
+open scoped commutatorElement
+
+public theorem mclRho_ker_le_center :
+    mclRho.ker ≤ center mclCt := by
+  obtain ⟨-, hker⟩ := mclRho_range
+  have hz : zpowers (⟨mclT0, mclT0_mem_Ct⟩ : mclCt) = mclRho.ker := by
+    apply Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr mclT0_mem_ker)
+    rw [hker, Nat.card_zpowers, Subgroup.orderOf_mk, mclT0_facts.2.1]
+  rw [← hz, zpowers_le, mem_center_iff]
+  intro g
+  apply Subtype.ext
+  exact mem_centralizer_singleton_iff.1 (mem_inf.1 g.2).2
+
+end CFSG.GH74.GLS.IVK

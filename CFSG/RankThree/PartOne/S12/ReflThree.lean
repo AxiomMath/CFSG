@@ -674,7 +674,7 @@ theorem conn_aux (hdim : finrank K V = 3) (h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠
     (hcomm : ∀ x ∈ P, ∀ y ∈ Q, x * y = y * x) {T₁ T₂ : V ≃ₗ[K] V} (hT₁ : T₁ ∈ P) (hT₂ : T₂ ∈ P)
     (hbr : T₁ * T₂ ≠ T₂ * T₁) : Q = ∅ := by
   by_contra hne
-  obtain ⟨w, hwQ⟩ := Finset.nonempty_iff_ne_empty.2 hne
+  obtain ⟨w, hwQ⟩ := Finset.ne_empty_iff_nonempty.1 hne
   have hw𝒟 : w ∈ 𝒟 := hQ hwQ
   have hwT₁ : w ≠ T₁ := fun e => Finset.disjoint_left.1 hdisj hT₁ (e ▸ hwQ)
   have hwT₂ : w ≠ T₂ := fun e => Finset.disjoint_left.1 hdisj hT₂ (e ▸ hwQ)

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,12 +13,6 @@ namespace CFSG.AGLEmbeddingD2.McLaughlin.L5Three
 open Module
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-
-omit [AddCommGroup V] [Module (ZMod 2) V] in
-theorem zmod_two_add_self (a : ZMod 2) : a + a = 0 := by revert a; decide
-
-theorem vec_add_self_aux (a : ZMod 2) (v : V) : a • v + a • v = 0 := by
-  rw [← add_smul, zmod_two_add_self, zero_smul]
 
 @[expose] def tvec (v : V) (f : V →ₗ[ZMod 2] ZMod 2) (hf : f v = 0) : V ≃ₗ[ZMod 2] V where
   toFun u := u + f u • v

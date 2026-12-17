@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.SuzRecog.ModelBase
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -93,14 +95,6 @@ theorem smul_v0_eq_iff (g : ↥suzM) :
     have := (mem_normalizer_iff'' (H := base) (g := (g : Equiv.Perm (Fin 1782)))).mp h a
     rw [this]
 
-theorem orderOf_conj' {G : Type*} [Group G] (g a : G) : orderOf (g * a * g⁻¹) = orderOf a := by
-  have := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective a
-  simpa using this
-
-theorem orderOf_mul_comm' {G : Type*} [Group G] (a b : G) : orderOf (b * a) = orderOf (a * b) := by
-  have : b * a = b * (a * b) * b⁻¹ := by group
-  rw [this, orderOf_conj']
-
 @[expose] def a4Graph : SimpleGraph Vtx where
   Adj x y := x ≠ y ∧ ∃ a ∈ (x : Subgroup (Equiv.Perm (Fin 1782))),
     ∃ b ∈ (y : Subgroup (Equiv.Perm (Fin 1782))), orderOf (a * b) = 2
@@ -123,7 +117,7 @@ theorem a4Graph_adj_smul (g : ↥suzM) {x y : Vtx} (h : a4Graph.Adj x y) :
   · have : (g : Equiv.Perm (Fin 1782)) * a * (g : Equiv.Perm (Fin 1782))⁻¹ *
         ((g : Equiv.Perm (Fin 1782)) * b * (g : Equiv.Perm (Fin 1782))⁻¹) =
         (g : Equiv.Perm (Fin 1782)) * (a * b) * (g : Equiv.Perm (Fin 1782))⁻¹ := by group
-    rw [this, orderOf_conj', hab]
+    rw [this, Monster.GMS.orderOf_conj_aux, hab]
 
 theorem a4Graph_adj_smul_iff (g : ↥suzM) {x y : Vtx} :
     a4Graph.Adj (g • x) (g • y) ↔ a4Graph.Adj x y := by

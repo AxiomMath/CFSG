@@ -5,6 +5,7 @@ public import Certificates.Certificate7773
 public import CFSG.Milestones.ASVolI.F48.Rest.U52eInputs
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
 public import CFSG.Milestones.ASVolI.F48.Rest.EngQE
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -29,15 +30,10 @@ attribute [local irreducible] burnsideF48t_u52LArr burnsideF48t_u52GensArr burns
 section Letters
 
 
-theorem burnsideF48t_u52e_cert : burnsideF48t_u52eInvOK () = true ∧ burnsideF48t_u52eFOK () = true ∧
-    burnsideF48t_u52eRelOK () = true ∧ burnsideF48t_u52eKhOK () = true ∧
-    burnsideF48t_u52eCandOK () = true :=
-  Certificates.certificate7773
-
 theorem burnsideF48t_u52e_inv : (burnsideF48t_u52eLArr ()).size = 5 ∧
     (burnsideF48t_u52eLInv ()).size = 5 ∧
     ∀ i < 5, pisInv 462 (burnsideF48t_u52eLArr ())[i]! (burnsideF48t_u52eLInv ())[i]! = true := by
-  have h := burnsideF48t_u52e_cert.1
+  have h := Certificates.certificate7773.1
   simp only [burnsideF48t_u52eInvOK, Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨h.1.1, h.1.2, fun i hi => allBelowN_spec h.2 hi⟩
 
@@ -81,7 +77,7 @@ theorem burnsideF48t_u52e_fok : pisInv 462 burnsideF48t_u52eF burnsideF48t_u52eF
       burnsideF48t_u52BaseX (pcomp 462 (pcomp 462 burnsideF48t_u52eF g) burnsideF48t_u52eF) = true) ∧
     burnsideF48t_sift 462 (burnsideF48t_u52LevX ()) burnsideF48t_u52BaseX burnsideF48t_u52eF =
       false := by
-  have h := burnsideF48t_u52e_cert.2.1
+  have h := Certificates.certificate7773.2.1
   simp only [burnsideF48t_u52eFOK, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   exact ⟨h1, h2, h3, fun g hg => Array.all_eq_true_iff_forall_mem.1 h4 g hg, h5⟩
@@ -119,7 +115,7 @@ theorem burnsideF48t_u52e_f_conj {g : Equiv.Perm (Fin 462)} (hg : g ∈ burnside
   rwa [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
 
 theorem burnsideF48t_u52e_f_not_mem : burnsideF48t_u52f ∉ burnsideF48t_u52X := fun h => by
-  have := burnsideF48t_sift_of_mem (by norm_num) burnsideF48t_u52_nodupX burnsideF48t_u52_chains.1
+  have := burnsideF48t_sift_of_mem (by norm_num) burnsideF48t_u52_nodupX Certificates.certificate7767.1
     burnsideF48t_u52e_prep_f h
   exact absurd (burnsideF48t_u52e_fok.2.2.2.2.symm.trans this) (by decide)
 
@@ -247,18 +243,6 @@ theorem burnsideF48t_u52e_card_P2 : Nat.card ↥burnsideF48t_u52P2 = 46080 := by
   rw [← Subgroup.card_map_of_injective burnsideF48t_u52X.subtype_injective, burnsideF48t_u52_map_P2,
     burnsideF48t_u52_card_P2']
 
-theorem burnsideF48t_u52e_card_pts : Nat.card {x : Fin 462 | (x : ℕ) < 165} = 165 := by
-  rw [Nat.card_congr (Equiv.mk (fun x : {x : Fin 462 | (x : ℕ) < 165} => (⟨(x.1 : ℕ), x.2⟩ : Fin 165))
-    (fun i => ⟨⟨i.1, by have := i.2; omega⟩, i.2⟩) (fun x => Subtype.ext (Fin.ext rfl))
-    (fun i => Fin.ext rfl)), Nat.card_eq_fintype_card, Fintype.card_fin]
-
-theorem burnsideF48t_u52e_card_lns : Nat.card {x : Fin 462 | 165 ≤ (x : ℕ)} = 297 := by
-  rw [Nat.card_congr (Equiv.mk (fun x : {x : Fin 462 | 165 ≤ (x : ℕ)} =>
-      (⟨(x.1 : ℕ) - 165, by have := x.1.2; omega⟩ : Fin 297))
-    (fun i => ⟨⟨i.1 + 165, by have := i.2; omega⟩, show 165 ≤ i.1 + 165 by omega⟩)
-    (fun x => Subtype.ext (Fin.ext (by have : 165 ≤ (x.1 : ℕ) := x.2; simp only; omega)))
-    (fun i => Fin.ext (by simp only; omega))), Nat.card_eq_fintype_card, Fintype.card_fin]
-
 theorem burnsideF48t_u52e_reach_pt {p : Fin 462} (hp : (p : ℕ) < 165) :
     ∃ g ∈ burnsideF48t_u52X, g burnsideF48t_u52pA = p := by
   have h1 := MulAction.index_stabilizer (↥burnsideF48t_u52X) burnsideF48t_u52pA
@@ -268,7 +252,7 @@ theorem burnsideF48t_u52e_reach_pt {p : Fin 462} (hp : (p : ℕ) < 165) :
   have horb : (MulAction.orbit ↥burnsideF48t_u52X burnsideF48t_u52pA).ncard = 165 := by omega
   have hS : ({x : Fin 462 | (x : ℕ) < 165} : Set (Fin 462)).ncard = 165 := by
     rw [← Nat.card_coe_set_eq]
-    exact burnsideF48t_u52e_card_pts
+    exact burnsideF48t_u52_card_pts
   have hsub : MulAction.orbit ↥burnsideF48t_u52X burnsideF48t_u52pA ⊆
       {x : Fin 462 | (x : ℕ) < 165} := by
     rintro _ ⟨g, rfl⟩

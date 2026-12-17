@@ -20,31 +20,7 @@ namespace CFSG.Section8
 
 universe u v w
 
-private theorem sourceTypeP_complementIn_isComplement_subgroupOf
-    {G : Type u} [Group G] [Finite G]
-    {M H K : Subgroup G}
-    (hcomp : section12ComplementIn M H K)
-    [hHNormal : (H.subgroupOf M).Normal] :
-    (K.subgroupOf M).IsComplement' (H.subgroupOf M) := by
-  rcases hcomp with ⟨hHM, hKM, hsup, hdisj⟩
-  have hsup_local : K.subgroupOf M ⊔ H.subgroupOf M = ⊤ := by
-    calc
-      K.subgroupOf M ⊔ H.subgroupOf M = (K ⊔ H).subgroupOf M := by
-        symm
-        exact Subgroup.subgroupOf_sup (A := K) (A' := H) (B := M) hKM hHM
-      _ = ⊤ := by
-        rw [sup_comm, hsup]
-        simp
-  refine Subgroup.isComplement'_of_disjoint_and_mul_eq_univ ?_ ?_
-  · rw [Subgroup.disjoint_def]
-    intro x hxK hxH
-    apply Subtype.ext
-    exact hdisj.le_bot ⟨by simpa [Subgroup.mem_subgroupOf] using hxH,
-      by simpa [Subgroup.mem_subgroupOf] using hxK⟩
-  · simpa [hsup_local] using
-      (Subgroup.mul_normal (K.subgroupOf M) (H.subgroupOf M)).symm
-
-private theorem sourceTypeP_hallSubgroupIn_of_natCard_eq
+public theorem sourceTypeP_hallSubgroupIn_of_natCard_eq
     {G : Type u} [Group G] [Finite G]
     {π : Set Nat.Primes} {H K M : Subgroup G}
     (hKHall : section12HallSubgroupIn π K M)
@@ -55,9 +31,9 @@ private theorem sourceTypeP_hallSubgroupIn_of_natCard_eq
   rcases hKHall with ⟨hKM, hKHallSub⟩
   refine ⟨hHM, ?_⟩
   have hcardHsub : Nat.card (H.subgroupOf M) = Nat.card H :=
-    natCard_subgroupOf_eq H M hHM
+    rankThree_card_subgroupOf_eq H M hHM
   have hcardKsub : Nat.card (K.subgroupOf M) = Nat.card K :=
-    natCard_subgroupOf_eq K M hKM
+    rankThree_card_subgroupOf_eq K M hKM
   have hcardSub : Nat.card (H.subgroupOf M) = Nat.card (K.subgroupOf M) := by
     rw [hcardHsub, hcardKsub, hcard]
   have hidxEq : (H.subgroupOf M).index = (K.subgroupOf M).index := by
@@ -81,104 +57,7 @@ private theorem sourceTypeP_hallSubgroupIn_of_natCard_eq
     exact (hKHallSub.p_in_pi_of_p_dvd_index p (by
       simpa [hidxEq] using hpidx)) hpπ
 
-private theorem sourceTypeP_exists_primeOrderSubgroup_of_ne_bot
-    {G : Type u} [Group G] [Finite G]
-    {H : Subgroup G}
-    (hHne : H ≠ ⊥) :
-    ∃ X : Subgroup G, X ∈ section12PrimeOrderSubgroups H := by
-  classical
-  have hcard_ne_one : Nat.card H ≠ 1 := by
-    intro hcard
-    exact hHne ((Subgroup.card_eq_one (H := H)).1 hcard)
-  rcases Nat.exists_prime_and_dvd hcard_ne_one with ⟨p, hpprime, hpdiv⟩
-  have : Fact p.Prime := ⟨hpprime⟩
-  rcases exists_prime_orderOf_dvd_card' (G := H) p hpdiv with ⟨zH, hzH_order⟩
-  let z : G := zH
-  refine ⟨Subgroup.zpowers z, ?_⟩
-  have hzH : z ∈ H := zH.property
-  have hz_order : orderOf z = p := by
-    simpa [z, Subgroup.orderOf_coe] using hzH_order
-  refine ⟨Subgroup.zpowers_le.mpr hzH, ⟨⟨p, hpprime⟩, ?_⟩⟩
-  simp [z, Nat.card_zpowers, hz_order]
-
-private theorem sourceTypeP_sylow_map_to_overgroup_sylow
-    {H : Type*} [Group H] [Finite H] {π : Set Nat.Primes} {K : Subgroup H}
-    (hKHall : IsHallSubgroup π K) {p : Nat.Primes} (hpπ : p ∈ π)
-    (P : Sylow p.val K) :
-    ∃ PH : Sylow p.val H, (PH : Subgroup H) = (P : Subgroup K).map K.subtype := by
-  classical
-  have : Fact p.val.Prime := ⟨p.property⟩
-  let Psub : Subgroup H := (P : Subgroup K).map K.subtype
-  have hPsubp : IsPGroup p.val Psub :=
-    IsPGroup.map (p := p.val) (H := (P : Subgroup K)) P.isPGroup K.subtype
-  have hnot_index : ¬ p.val ∣ Psub.index := by
-    intro hpidx
-    have hidx : Psub.index = (P : Subgroup K).index * K.index := by
-      simpa [Psub] using
-        (Subgroup.index_map_subtype (H := K) (K := (P : Subgroup K)))
-    have hp_prod : p.val ∣ (P : Subgroup K).index * K.index := by
-      simpa [hidx] using hpidx
-    rcases p.property.dvd_or_dvd hp_prod with hpPidx | hpKidx
-    · exact P.not_dvd_index hpPidx
-    · exact (hKHall.p_in_pi_of_p_dvd_index p hpKidx) hpπ
-  let PH : Sylow p.val H := hPsubp.toSylow hnot_index
-  exact ⟨PH, by simp [PH, Psub, IsPGroup.toSylow_coe]⟩
-
-private theorem sourceTypeP_primeRank_le_one_of_cyclic_sylow
-    {p : ℕ} {R : Type*} [Group R] [Finite R] [Fact p.Prime]
-    (S : Sylow p R) (hS_cyc : IsCyclic (S : Subgroup R)) :
-    primeRank p R ≤ 1 := by
-  rw [primeRank]
-  refine csSup_le ?_ ?_
-  · let : IsCyclic (S : Subgroup R) := hS_cyc
-    refine ⟨0, ?_⟩
-    exact ⟨(S : Subgroup R), S.isPGroup, inferInstance, by simp⟩
-  · intro n hn
-    rcases hn with ⟨A, hAp, _hAcomm, hnA⟩
-    obtain ⟨T, hA_le_T⟩ := IsPGroup.exists_le_sylow (G := R) (p := p) hAp
-    obtain ⟨g, hg⟩ := MulAction.exists_smul_eq R S T
-    have hT_cyc : IsCyclic (T : Subgroup R) := by
-      let e :
-          (S : Subgroup R) ≃* ((g • S : Sylow p R) : Subgroup R) :=
-        Subgroup.equivMapOfInjective
-          (f := (MulAut.conj g).toMonoidHom) (S : Subgroup R)
-          (EquivLike.injective (MulAut.conj g))
-      have hconj_cyc : IsCyclic (((g • S : Sylow p R) : Subgroup R)) :=
-        e.isCyclic.mp hS_cyc
-      rw [← hg]
-      exact hconj_cyc
-    have hA_cyc : IsCyclic A := Subgroup.isCyclic_of_le hA_le_T
-    exact hnA.trans (generatorRank_le_one_of_isCyclic (G := A) hA_cyc)
-
-private theorem sourceTypeP_primeRank_le_one_of_cyclic_hall_subgroup
-    {R : Type*} [Group R] [Finite R]
-    {π : Set Nat.Primes} {K : Subgroup R} {p : Nat.Primes}
-    (hKHall : IsHallSubgroup π K)
-    (hpπ : p ∈ π)
-    (hKcyc : IsCyclic K) :
-    primeRank p.val R ≤ 1 := by
-  classical
-  have : Fact p.val.Prime := ⟨p.property⟩
-  let PK : Sylow p.val K := Classical.choice (Sylow.nonempty (p := p.val) (G := K))
-  rcases sourceTypeP_sylow_map_to_overgroup_sylow
-      (H := R) (K := K) hKHall hpπ PK with
-    ⟨PR, hPReq⟩
-  have hPKcyclic : IsCyclic (PK : Subgroup K) := by
-    let : IsCyclic K := hKcyc
-    exact Subgroup.isCyclic_of_le (show (PK : Subgroup K) ≤ ⊤ from le_top)
-  let Pmap : Subgroup R := (PK : Subgroup K).map K.subtype
-  have hPmapCyclic : IsCyclic Pmap := by
-    let e :
-        (PK : Subgroup K) ≃* Pmap :=
-      Subgroup.equivMapOfInjective
-        (f := K.subtype) (PK : Subgroup K) K.subtype_injective
-    exact e.isCyclic.mp hPKcyclic
-  have hPRcyclic : IsCyclic (PR : Subgroup R) := by
-    rw [hPReq]
-    simpa [Pmap] using hPmapCyclic
-  exact sourceTypeP_primeRank_le_one_of_cyclic_sylow PR hPRcyclic
-
-private theorem sourceTypeP_natCard_eq_of_complements_same_normal_left
+public theorem sourceTypeP_natCard_eq_of_complements_same_normal_left
     {G : Type u} [Group G] [Finite G]
     {M D H K : Subgroup G}
     (hDnormal : (D.subgroupOf M).Normal)
@@ -192,69 +71,36 @@ private theorem sourceTypeP_natCard_eq_of_complements_same_normal_left
     rw [sup_comm]
     exact hKcomp.2.2.1
   have hHlocal : (H.subgroupOf M).IsComplement' (D.subgroupOf M) :=
-    sourceTypeP_complementIn_isComplement_subgroupOf
-      (M := M) (H := D) (K := H) hHcomp
+    section8ComplementIn_isComplement'_subgroupOf
+      (M := M) (K := D) (L := H) hHcomp
   have hKlocal : (K.subgroupOf M).IsComplement' (D.subgroupOf M) :=
-    sourceTypeP_complementIn_isComplement_subgroupOf
-      (M := M) (H := D) (K := K) hKcompSymm
+    section8ComplementIn_isComplement'_subgroupOf
+      (M := M) (K := D) (L := K) hKcompSymm
   have hDindexH : (D.subgroupOf M).index = Nat.card (H.subgroupOf M) :=
     hHlocal.index_eq_card
   have hDindexK : (D.subgroupOf M).index = Nat.card (K.subgroupOf M) :=
     hKlocal.index_eq_card
   have hHcard : Nat.card (H.subgroupOf M) = Nat.card H :=
-    natCard_subgroupOf_eq H M hHcomp.2.1
+    rankThree_card_subgroupOf_eq H M hHcomp.2.1
   have hKcard : Nat.card (K.subgroupOf M) = Nat.card K :=
-    natCard_subgroupOf_eq K M hKcomp.1
+    rankThree_card_subgroupOf_eq K M hKcomp.1
   calc
     Nat.card H = Nat.card (H.subgroupOf M) := hHcard.symm
     _ = (D.subgroupOf M).index := hDindexH.symm
     _ = Nat.card (K.subgroupOf M) := hDindexK
     _ = Nat.card K := hKcard
 
-private theorem sourceTypeP_left_isHall_of_right_hall
-    {G : Type u} [Group G] [Finite G]
-    {M H K : Subgroup G}
-    (hcomp : section12ComplementIn M H K)
-    (hHnormal : (H.subgroupOf M).Normal)
-    (hKHall : section16HallSubgroupOf K M) :
-    IsHallSubgroup (subgroupPrimeSet H) (H.subgroupOf M) := by
-  classical
-  let : (H.subgroupOf M).Normal := hHnormal
-  have hcomp' : (K.subgroupOf M).IsComplement' (H.subgroupOf M) :=
-    sourceTypeP_complementIn_isComplement_subgroupOf
-      (M := M) (H := H) (K := K) hcomp
-  rcases hcomp with ⟨hHM, _hKM, _hsup, _hdisj⟩
-  rcases hKHall with ⟨_hKM, hKHallSub⟩
-  refine isHallSubgroup_of (G := M) (π := subgroupPrimeSet H)
-    (H := H.subgroupOf M) ?_ ?_
-  · intro p hpH
-    have hcardH : Nat.card (H.subgroupOf M) = Nat.card H :=
-      natCard_subgroupOf_eq H M hHM
-    simpa [subgroupPrimeSet, hcardH] using hpH
-  · intro p hpH hpidxH
-    have hpKcard : p.val ∣ Nat.card (K.subgroupOf M) := by
-      simpa [hcomp'.index_eq_card] using hpidxH
-    have hpKπ : p ∈ subgroupPrimeSet K :=
-      hKHallSub.p_in_pi_of_p_dvd_card p hpKcard
-    have hpHcard : p.val ∣ Nat.card (H.subgroupOf M) := by
-      have hcardH : Nat.card (H.subgroupOf M) = Nat.card H :=
-        natCard_subgroupOf_eq H M hHM
-      simpa [subgroupPrimeSet, hcardH] using hpH
-    have hpKidx : p.val ∣ (K.subgroupOf M).index := by
-      simpa [hcomp'.symm.index_eq_card] using hpHcard
-    exact (hKHallSub.p_in_pi_of_p_dvd_index p hpKidx) hpKπ
-
-private theorem sourceTypeP_complementIn_left_relIndex_eq_card_right
+public theorem sourceTypeP_complementIn_left_relIndex_eq_card_right
     {G : Type u} [Group G] [Finite G]
     {M K L : Subgroup G}
     (hcomp : section12ComplementIn M K L)
     [hKNormal : (K.subgroupOf M).Normal] :
     K.relIndex M = Nat.card L := by
   have hcomp' : (L.subgroupOf M).IsComplement' (K.subgroupOf M) :=
-    sourceTypeP_complementIn_isComplement_subgroupOf
-      (M := M) (H := K) (K := L) hcomp
+    section8ComplementIn_isComplement'_subgroupOf
+      (M := M) (K := K) (L := L) hcomp
   have hLsubcard : Nat.card (L.subgroupOf M) = Nat.card L :=
-    natCard_subgroupOf_eq L M hcomp.2.1
+    rankThree_card_subgroupOf_eq L M hcomp.2.1
   have hidx : (K.subgroupOf M).index = Nat.card (L.subgroupOf M) :=
     hcomp'.index_eq_card
   simpa [Subgroup.relIndex, hLsubcard] using hidx
@@ -287,7 +133,7 @@ private theorem sourceTypeP_card_W1_dvd_card_typeF_complement
     exact sourceTypeP_complementIn_left_relIndex_eq_card_right
       (M := M) (K := MF) (L := UF) hMFcomp
   have hDleM : ambientDerivedSubgroup M ≤ M :=
-    section12_ambientDerivedSubgroup_le (G := G) (E := M)
+    section15_ambientDerived_le (G := G) (M := M)
   have hMFleD : MF ≤ ambientDerivedSubgroup M := hDercomp.1
   have hrel_dvd :
       (ambientDerivedSubgroup M).relIndex M ∣ MF.relIndex M := by
@@ -503,7 +349,7 @@ public theorem sourceTypeP_not_typeFData
   let hFfull : typeFData M MF UF U1 U0 :=
     ⟨_hsolv, _hodd, _hMFsourceF, _hMFneF, _hMFltM, _hUFne, _hMFcomp,
       _hU1le, _hU1comm, _hU1norm, _hCentF, hU0le, _hExp, hfrob⟩
-  rcases sourceTypeP_exists_primeOrderSubgroup_of_ne_bot (G := G) hW1ne with
+  rcases section16_exists_primeOrderSubgroup_of_ne_bot (G := G) hW1ne with
     ⟨X, hXprime⟩
   rcases hXprime with ⟨hXW1, p, hXcard⟩
   have hpW1 : p ∈ subgroupPrimeSet W1 := by
@@ -578,7 +424,7 @@ public theorem sourceTypeP_not_typeFData
     (⟨z, (le_sup_left : MF ≤ (MF ⊔ U0 : Subgroup G)) hzMF⟩ :
       (MF ⊔ U0 : Subgroup G)) = 1 from by simpa using hzBot))
 
-private theorem sourceTypeP_TISubset_of_nonidentityElements
+public theorem sourceTypeP_TISubset_of_nonidentityElements
     {G : Type u} [Group G] [Finite G] {X : Set G}
     (h : section16TISubset (section16NonidentityElements X)) :
     section16TISubset X := by
@@ -666,7 +512,7 @@ public theorem section16TypeCommon_of_source_typeP_with_T6
   have hDnormal : ((ambientDerivedSubgroup M).subgroupOf M).Normal := by
     simpa using (section12_normalIn_ambientDerivedSubgroup (G := G) (E := M)).2
   have hDHall : section16HallSubgroupOf (ambientDerivedSubgroup M) M := by
-    refine ⟨section12_ambientDerivedSubgroup_le (G := G) (E := M), ?_⟩
+    refine ⟨section15_ambientDerived_le (G := G) (M := M), ?_⟩
     exact sourceTypeP_left_isHall_of_right_hall
       (M := M) (H := ambientDerivedSubgroup M) (K := W1)
       hMcomp hDnormal hW1Hall
@@ -674,10 +520,10 @@ public theorem section16TypeCommon_of_source_typeP_with_T6
     let : ((ambientDerivedSubgroup M).subgroupOf M).Normal := hDnormal
     have hcomp' : (W1.subgroupOf M).IsComplement'
         ((ambientDerivedSubgroup M).subgroupOf M) :=
-      sourceTypeP_complementIn_isComplement_subgroupOf
-        (M := M) (H := ambientDerivedSubgroup M) (K := W1) hMcomp
+      section8ComplementIn_isComplement'_subgroupOf
+        (M := M) (K := ambientDerivedSubgroup M) (L := W1) hMcomp
     have hW1subcard : Nat.card (W1.subgroupOf M) = Nat.card W1 :=
-      natCard_subgroupOf_eq W1 M hMcomp.2.1
+      rankThree_card_subgroupOf_eq W1 M hMcomp.2.1
     have hidx : ((ambientDerivedSubgroup M).subgroupOf M).index =
         Nat.card (W1.subgroupOf M) := hcomp'.index_eq_card
     simpa [Subgroup.relIndex, hW1subcard] using hidx.symm
@@ -748,8 +594,8 @@ private theorem sourceTypeP_tau13_of_W1_prime
   let : ((ambientDerivedSubgroup M).subgroupOf M).Normal := hDnormal
   have hCompLocal : (W1.subgroupOf M).IsComplement'
       ((ambientDerivedSubgroup M).subgroupOf M) :=
-    sourceTypeP_complementIn_isComplement_subgroupOf
-      (M := M) (H := ambientDerivedSubgroup M) (K := W1) hMcomp
+    section8ComplementIn_isComplement'_subgroupOf
+      (M := M) (K := ambientDerivedSubgroup M) (L := W1) hMcomp
   have hpNotSigma : p ∉ section10SigmaPrimes M := by
     intro hpSigma
     have hSigmaHallM :
@@ -778,7 +624,7 @@ private theorem sourceTypeP_tau13_of_W1_prime
     have hpSigmaAmb : p.val ∣ Nat.card (section10Msigma M) := by
       have hcard :
           Nat.card ((section10Msigma M).subgroupOf M) = Nat.card (section10Msigma M) :=
-        natCard_subgroupOf_eq (section10Msigma M) M hMsigmaLeM
+        rankThree_card_subgroupOf_eq (section10Msigma M) M hMsigmaLeM
       simpa [hcard] using hpSigmaSubgroupOf
     have hMsigmaLeDer : section10Msigma M ≤ ambientDerivedSubgroup M := by
       intro x hx
@@ -788,12 +634,12 @@ private theorem sourceTypeP_tau13_of_W1_prime
     have hpDcard : p.val ∣ Nat.card (ambientDerivedSubgroup M) :=
       hpSigmaAmb.trans (Subgroup.card_dvd_of_le hMsigmaLeDer)
     have hDleM : ambientDerivedSubgroup M ≤ M :=
-      section12_ambientDerivedSubgroup_le (G := G) (E := M)
+      section15_ambientDerived_le (G := G) (M := M)
     have hpDsub : p.val ∣ Nat.card ((ambientDerivedSubgroup M).subgroupOf M) := by
       have hcard :
           Nat.card ((ambientDerivedSubgroup M).subgroupOf M) =
             Nat.card (ambientDerivedSubgroup M) :=
-        natCard_subgroupOf_eq (ambientDerivedSubgroup M) M hDleM
+        rankThree_card_subgroupOf_eq (ambientDerivedSubgroup M) M hDleM
       simpa [hcard] using hpDcard
     have hpW1idx : p.val ∣ (W1.subgroupOf M).index := by
       simpa [hCompLocal.symm.index_eq_card] using hpDsub
@@ -801,7 +647,7 @@ private theorem sourceTypeP_tau13_of_W1_prime
   have hW1subCyclic : IsCyclic (W1.subgroupOf M) :=
     (Subgroup.subgroupOfEquivOfLe (H := W1) (K := M) hW1M).isCyclic.2 hW1cyc
   have hRankLe : primeRank p.val M ≤ 1 :=
-    sourceTypeP_primeRank_le_one_of_cyclic_hall_subgroup
+    Section13.primeRank_le_one_of_cyclic_hall_subgroup_for_final
       (R := M) (π := subgroupPrimeSet W1) (K := W1.subgroupOf M)
       hW1HallSub hpW1π hW1subCyclic
   have hRankPos : 0 < primeRank p.val M :=
@@ -867,8 +713,8 @@ public theorem sourceTypeP_mFamilyP_of_source_typeP
   have hMF15 : section15MFSubgroup M MF := by
     simpa [section16MFSubgroup, section16NilpotentNormalHallIn,
       section15MFSubgroup, section15NilpotentNormalHallIn] using hMFsource
-  have hMFle : MF ≤ section10Msigma M := (theorem_15_2_chain (G := G) hM hMF15).2.1
-  rcases sourceTypeP_exists_primeOrderSubgroup_of_ne_bot (G := G) hW1ne with
+  have hMFle : MF ≤ section10Msigma M := (section15_theorem15_2_basic_chain (G := G) hM hMF15).2.1
+  rcases section16_exists_primeOrderSubgroup_of_ne_bot (G := G) hW1ne with
     ⟨X, hXprime⟩
   rcases hXprime with ⟨hXW1, p, hXcard⟩
   have hXprimeW1 : X ∈ section10PrimeOrderSubgroupsIn p W1 := by
@@ -1079,7 +925,7 @@ public theorem theorem_8_15_hypothesis_4_6_source_of_typeP_bot_typeV_witness
       theorem_8_15_source_data M MF Ms A A0 A1 A0
         (section8DSet M A0) tildeA tildeA0 tildeA1 R :=
     ⟨hNotation, h14, Or.inl rfl⟩
-  exact theorem_8_15_hypothesis_4_6_source
+  exact theorem_8_15_hypothesis46
     (G := G) (M := M) (MF := MF) (Ms := Ms) (A := A) (A0 := A0)
     (A1 := A1) (D := section8DSet M A0) (tildeA := tildeA)
     (tildeA0 := tildeA0) (tildeA1 := tildeA1) (Achoice := A0)
@@ -1221,7 +1067,7 @@ public theorem subgroupImageSet_section8CyclicA0Set_eq
           y ∈ section8CentralizerUnion (ambientDerivedSubgroup M) Ms := by
         simpa [hAeq] using hy
       rcases hyA with ⟨_c, _hc, hyD, _hyne⟩
-      exact section12_ambientDerivedSubgroup_le (G := G) (E := M) hyD.1
+      exact section15_ambientDerived_le (G := G) (M := M) hyD.1
     have hW1M : W1 ≤ M := hW1hall.1
     have hW2M : W2 ≤ M := by
       intro y hy
@@ -1270,7 +1116,7 @@ public theorem exists_hypothesis2_section4_A_dade_transform_of_typeP_bot_typeV_w
   have hA_subset_M : A ⊆ (M : Set G) := by
     intro x hx
     rw [hAeqA1, hA1] at hx
-    exact section12_ambientDerivedSubgroup_le hx.1
+    exact section15_ambientDerived_le hx.1
   have hAimage :
       Section4Scratch.subgroupImageSet M
           (section8SubgroupSetPreimage M A) = A :=
@@ -1311,7 +1157,7 @@ public theorem notation_8_10_source_typeP_witness_A0_subset_M_of_typeP_bot
   · have hxD :
         x ∈ section16NonidentityElements (ambientDerivedSubgroup M : Set G) := by
       simpa [hAeqA1, hA1] using hxA
-    exact section12_ambientDerivedSubgroup_le hxD.1
+    exact section15_ambientDerived_le hxD.1
   · rcases hxConj with ⟨w, hw, m, hmM, hx_eq⟩
     have hwM : w ∈ M := hWM hw.1
     rw [hx_eq]
@@ -1468,7 +1314,7 @@ public theorem exists_typeP_local_section4_character_data
         (W1.subgroupOf M)
         (W2.subgroupOf M)
         ((W1 ⊔ W2).subgroupOf M) :=
-    theorem_8_15_hypothesis_4_2_of_typeP
+    theorem_8_15_hypothesis42_core
       (G := G) (M := M) (MF := MF) (U := U) (W1 := W1) (W2 := W2)
       (by infer_instance) hP
   have h43a :
@@ -2465,15 +2311,6 @@ public theorem theorem_8_15_typeP_W_ambientInternalDirectProduct
       (G := G) (M := M) (MF := MF) (U := U) (W1 := W1) (W2 := W2)
       hP0)
 
-/-- Section 2's set normalizer and Mathlib's subgroup normalizer are the same
-setwise normalizer. -/
-public theorem section2_setNormalizer_eq_subgroupNormalizer
-    {G : Type u} [Group G] (A : Set G) :
-    Section2.setNormalizer A = Subgroup.normalizer A := by
-  ext g
-  simp [Section2.setNormalizer, Section2.normalizesSet, Section2.conjBy,
-    Subgroup.normalizer, iff_comm]
-
 public theorem section2_setNormalizer_le_of_subgroupNormalizer
     {G : Type u} [Group G] {M : Subgroup G} {A : Set G}
     (h : M ≤ Subgroup.normalizer A) :
@@ -2536,66 +2373,8 @@ public theorem section2_IsTISubsetWithNormalizer_of_section16
   · exact section2_IsTISubset_of_section16TISubset hAne hTI.1
   · calc
       Section2.setNormalizer A = Subgroup.normalizer A :=
-        section2_setNormalizer_eq_subgroupNormalizer A
+        theorem_8_15_setNormalizer_eq_subgroupNormalizer A
       _ = N := hTI.2
-
-/-- The Type-P cyclic-TI carrier `\hat W` is nonempty. -/
-public theorem theorem_8_15_typeP_hatW_nonempty
-    {G : Type u} [Group G] [Finite G]
-    {M MF U W1 W2 : Subgroup G}
-    (hP : typePDefinitionData M MF U W1 W2) :
-    (section16HatW W1 W2).Nonempty := by
-  classical
-  rcases hP with
-    ⟨_hMF, _hW1cyc, hW1ne, _hW1hall, _hcompMW1, _hUleD, _hUnil,
-      _hW1normU, _hcompDU, _hMFnotCyc, _hSecondLe, _hFittingEq,
-      _hFittingLeD, _hW2le, _hW2cyc, hW2ne, _hCent, _hHatW⟩
-  let hP0 : typePDefinitionData M MF U W1 W2 :=
-    ⟨_hMF, _hW1cyc, hW1ne, _hW1hall, _hcompMW1, _hUleD, _hUnil,
-      _hW1normU, _hcompDU, _hMFnotCyc, _hSecondLe, _hFittingEq,
-      _hFittingLeD, _hW2le, _hW2cyc, hW2ne, _hCent, _hHatW⟩
-  have hIP :
-      Section2.IsInternalDirectProduct (W1 ⊔ W2) W1 W2 :=
-    theorem_8_15_typeP_W_ambientInternalDirectProduct hP0
-  obtain ⟨a, haW1, ha1⟩ : ∃ a : G, a ∈ W1 ∧ a ≠ 1 := by
-    by_contra hnone
-    apply hW1ne
-    apply le_antisymm
-    · intro x hx
-      have hx1 : x = 1 := by
-        by_contra hxne
-        exact hnone ⟨x, hx, hxne⟩
-      simp [hx1]
-    · exact bot_le
-  obtain ⟨b, hbW2, hb1⟩ : ∃ b : G, b ∈ W2 ∧ b ≠ 1 := by
-    by_contra hnone
-    apply hW2ne
-    apply le_antisymm
-    · intro x hx
-      have hx1 : x = 1 := by
-        by_contra hxne
-        exact hnone ⟨x, hx, hxne⟩
-      simp [hx1]
-    · exact bot_le
-  refine ⟨a * b, ?_⟩
-  constructor
-  · exact Subgroup.mul_mem_sup haW1 hbW2
-  · intro hab
-    rcases hab with habW1 | habW2
-    · have hbW1 : b ∈ W1 := by
-        have h : a⁻¹ * (a * b) ∈ W1 := W1.mul_mem (W1.inv_mem haW1) habW1
-        simpa [mul_assoc] using h
-      have hbInf : b ∈ W1 ⊓ W2 := ⟨hbW1, hbW2⟩
-      have hbBot : b ∈ (⊥ : Subgroup G) := by
-        simpa [hIP.inf_eq_bot] using hbInf
-      exact hb1 (by simpa using hbBot)
-    · have haW2 : a ∈ W2 := by
-        have h : (a * b) * b⁻¹ ∈ W2 := W2.mul_mem habW2 (W2.inv_mem hbW2)
-        simpa [mul_assoc] using h
-      have haInf : a ∈ W1 ⊓ W2 := ⟨haW1, haW2⟩
-      have haBot : a ∈ (⊥ : Subgroup G) := by
-        simpa [hIP.inf_eq_bot] using haInf
-      exact ha1 (by simpa using haBot)
 
 
 public theorem theorem_8_15_ambient_hypothesis_3_1_of_typeP
@@ -2628,7 +2407,7 @@ public theorem theorem_8_15_ambient_hypothesis_3_1_of_typeP
   have hWcard :
       Nat.card ((W1 ⊔ W2).subgroupOf M) =
         Nat.card (W1 ⊔ W2 : Subgroup G) :=
-    natCard_subgroupOf_eq (W1 ⊔ W2 : Subgroup G) M hWleM
+    rankThree_card_subgroupOf_eq (W1 ⊔ W2 : Subgroup G) M hWleM
   have hWodd : Odd (Nat.card (W1 ⊔ W2 : Subgroup G)) := by
     simpa [hWcard] using hWoddLocal
   have hW1card_ne : Nat.card W1 ≠ 1 := by
@@ -2638,7 +2417,7 @@ public theorem theorem_8_15_ambient_hypothesis_3_1_of_typeP
     intro hcard
     exact hW2ne ((Subgroup.card_eq_one (H := W2)).1 hcard)
   have hHatNonempty : (section16HatW W1 W2).Nonempty :=
-    theorem_8_15_typeP_hatW_nonempty hP0
+    typeP_hatW_nonempty hP0
   have hHat_ne_one : ∀ x : G, x ∈ section16HatW W1 W2 → x ≠ 1 := by
     intro x hx hx1
     exact hx.2 (Or.inl (by simp [hx1]))
@@ -2849,39 +2628,6 @@ public theorem tau_maps_primeDadeA0_to_virtual_of_hypothesis2_dadeTransform
       L H h22 h22.subset_L).2 alpha ⟨hAlphaVirt, hAlphaCF.2⟩
 
 
-private theorem one_not_mem_dadeSupport_of_hypothesis2
-    {G : Type u} [Group G] [Finite G]
-    {A : Set G} {L : Subgroup G} {H : G → Subgroup G}
-    (h22 : Section2.Hypothesis2 A L H) :
-    (1 : G) ∉ Section2.dadeSupport A H := by
-  intro hmem
-  rcases hmem with ⟨a, ha, h0, hh0, hconj⟩
-  rcases hconj with ⟨x, hx⟩
-  have hprod : a * h0 = 1 := by
-    simpa [Section2.conjBy] using hx.symm
-  have haH : a ∈ H a := by
-    have hhInv : h0⁻¹ ∈ H a := (H a).inv_mem hh0
-    have ha_eq : a = h0⁻¹ := by
-      calc
-        a = a * 1 := by simp
-        _ = a * (h0 * h0⁻¹) := by simp
-        _ = (a * h0) * h0⁻¹ := by simp [mul_assoc]
-        _ = 1 * h0⁻¹ := by rw [hprod]
-        _ = h0⁻¹ := by simp
-    simpa [ha_eq] using hhInv
-  have haCent : a ∈ Section2.centralizerIn L a := by
-    refine ⟨h22.subset_L a ha, ?_⟩
-    change a ∈ Subgroup.centralizer ({a} : Set G)
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    rw [Set.mem_singleton_iff] at hy
-    subst y
-    simp
-  have haInf : a ∈ H a ⊓ Section2.centralizerIn L a := ⟨haH, haCent⟩
-  have haBot : a ∈ (⊥ : Subgroup G) := by
-    simpa [(h22.centralizer_eq_product ha).inf_eq_bot] using haInf
-  exact h22.subset_punctured a ha (by simpa using haBot)
-
 
 public theorem dadeTransform_supportedOn_punctured_of_hypothesis2
     {G : Type u} [Group G] [Finite G]
@@ -3019,26 +2765,6 @@ public theorem dadeTransformLinear_apply_of_carrier_eq
     W_eq := hW
     fullHypothesis := hFull }
 
-
-/-- Source-level selected cyclic-TI value agreement for the Section 8
-full `(5.2)` table.
-
-This is the local `cycTIiso_restrict` input before the PF `(3.9)(a)`
-uniqueness step: the selected ambient map `d52.sigma` agrees with the source
-character on the cyclic-TI set of its own carrier. -/
-public theorem section8Hypothesis52FullData_sigma_agrees_on_cyclicTI_source_data
-    {G : Type u} [Group G] [Finite G]
-    {M Ms W1 W2 : Subgroup G}
-    {A : Set G}
-    (d52 : section8Hypothesis52FullData M Ms W1 W2 A) :
-    ∀ α : Section1.ClassFunction d52.W,
-      Section1.IsClassFunction α →
-        ∀ x : M, ∀ hx : x ∈
-          Section3.cyclicTISet (W1.subgroupOf M) (W2.subgroupOf M) d52.W,
-            d52.sigma α (x : G) =
-              α ⟨x, Section3.cyclicTISet_subset
-                (W1.subgroupOf M) (W2.subgroupOf M) d52.W hx⟩ := by
-  exact d52.sigma_agrees_cyclicTI
 
 /-- Two Section `(3.3)` tables on the same ordered pair of cyclic factors
 differ only by independent reindexings of their two axes. -/
@@ -3257,26 +2983,6 @@ public theorem dadeTransform_eq_self_on_carrier_source_data
   simpa using hvalue
 
 
-private theorem scalarProduct_irreducible_self_primeDade_pf8
-    {G : Type*} [Group G] [Finite G]
-    {chi : Section1.ClassFunction G}
-    (hchi : Section1.IsIrreducibleCharacterOnGroup chi) :
-    Section1.scalarProduct G chi chi = 1 := by
-  rcases hchi with ⟨n, rho, hirr, rfl⟩
-  exact Section1.scalarProduct_representation_char_self rho hirr
-
-private theorem scalarProduct_irreducible_ne_primeDade_pf8
-    {G : Type*} [Group G] [Finite G]
-    {phi psi : Section1.ClassFunction G}
-    (hphi : Section1.IsIrreducibleCharacterOnGroup phi)
-    (hpsi : Section1.IsIrreducibleCharacterOnGroup psi)
-    (hne : phi ≠ psi) :
-    Section1.scalarProduct G phi psi = 0 := by
-  rcases hphi with ⟨nphi, rphi, hirrphi, hphiChar⟩
-  rcases hpsi with ⟨npsi, rpsi, hirrpsi, hpsiChar⟩
-  exact Section1.scalarProduct_irreducible_representationCharacter_eq_zero_of_ne
-    phi psi rphi rpsi hphiChar hpsiChar hirrphi hirrpsi hne
-
 
 public theorem theorem_4_8_primeDade
     {G : Type u} [Group G] [Finite G]
@@ -3397,12 +3103,12 @@ public theorem theorem_4_8_primeDade
   have hPiNe' : piChar i k ≠ piChar i j := hPiNe.symm
   have hAlphaNorm : Section1.scalarProduct M alpha alpha = 2 := by
     dsimp [alpha]
-    rw [Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_right,
-      Section5.scalarProduct_sub_right,
-      scalarProduct_irreducible_self_primeDade_pf8 (hirr i j),
-      scalarProduct_irreducible_ne_primeDade_pf8 (hirr i j) (hirr i k) hPiNe,
-      scalarProduct_irreducible_ne_primeDade_pf8 (hirr i k) (hirr i j) hPiNe',
-      scalarProduct_irreducible_self_primeDade_pf8 (hirr i k)]
+    rw [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_right_pf53,
+      Section5.scalarProduct_sub_right_pf53,
+      Section1.scalarProduct_irreducibleCharacter_self (hirr i j),
+      Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j) (hirr i k) hPiNe,
+      Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i k) (hirr i j) hPiNe',
+      Section1.scalarProduct_irreducibleCharacter_self (hirr i k)]
     norm_num
   have hPhiNorm : Section1.scalarProduct G phi phi = 2 := by
     dsimp [phi]
@@ -4006,7 +3712,7 @@ public theorem typeII_section16ASet_subset_cyclicA0_image_source_data
             y ∈ section8CentralizerUnion (ambientDerivedSubgroup M) MF := by
           simpa [hAeq] using hy
         rcases hyA with ⟨c, _hc, hyD, _hyne⟩
-        exact section12_ambientDerivedSubgroup_le (G := G) (E := M) hyD.1
+        exact section15_ambientDerived_le (G := G) (M := M) hyD.1
       have hW1M : W1 ≤ M := hW1hall.1
       have hW2M : W2 ≤ M := by
         intro y hy
@@ -4066,7 +3772,7 @@ public theorem typeII_section16ASet_le_setNormalizer_source_data
     exact hconj_mem hm ha
 
 
-private theorem exactCharacterValueOrder_exists_dvd_of_characterValueOrder
+public theorem exactCharacterValueOrder_exists_dvd_of_characterValueOrder
     {G : Type*} [Group G] [Finite G]
     {χ : Section1.ClassFunction G} {b : ℕ}
     (hb : Section3.characterValueOrder χ b) :
@@ -4095,7 +3801,7 @@ private theorem exactCharacterValueOrder_exists_dvd_of_characterValueOrder
     intro g _hg
     exact orderOf_dvd_of_pow_eq_one (hc.2 g)
 
-private theorem internalDirectProduct_left_subgroupOf_normal
+public theorem internalDirectProduct_left_subgroupOf_normal
     {G : Type u} [Group G] {C H K : Subgroup G}
     (h : Section2.IsInternalDirectProduct C H K) :
     (H.subgroupOf C).Normal := by
@@ -4122,13 +3828,13 @@ private theorem internalDirectProduct_left_subgroupOf_normal
   rw [hcalc]
   exact H.mul_mem (H.mul_mem hh0 hyH) (H.inv_mem hh0)
 
-private theorem internalDirectProduct_right_subgroupOf_normal
+public theorem internalDirectProduct_right_subgroupOf_normal
     {G : Type u} [Group G] {C H K : Subgroup G}
     (h : Section2.IsInternalDirectProduct C H K) :
     (K.subgroupOf C).Normal :=
   internalDirectProduct_left_subgroupOf_normal (Section3.internalDirectProduct_swap h)
 
-private theorem internalDirectProduct_left_relIndex_eq_card_right
+public theorem internalDirectProduct_left_relIndex_eq_card_right
     {G : Type u} [Group G] {C H K : Subgroup G}
     (h : Section2.IsInternalDirectProduct C H K) :
     H.relIndex C = Nat.card K := by
@@ -4145,7 +3851,7 @@ private theorem internalDirectProduct_left_relIndex_eq_card_right
       mul_surjective := h.mul_surjective }
   exact Section2.internalSemidirectProduct_left_relIndex_eq_card_right hsemi
 
-private theorem quotientCharacterInflation_pow_natCard
+public theorem quotientCharacterInflation_pow_natCard
     {G : Type u} [Group G] [Finite G]
     (H T : Subgroup G) [(H.subgroupOf T).Normal]
     (χ : T ⧸ H.subgroupOf T →* ℂˣ) (t : T) :
@@ -4163,7 +3869,7 @@ private theorem quotientCharacterInflation_pow_natCard
   change ((χ q : ℂˣ) : ℂ) ^ Nat.card (T ⧸ H.subgroupOf T) = 1
   simpa using congrArg (fun z : ℂˣ => (z : ℂ)) hpow
 
-private theorem characterValueOrder_of_leftKernel_internalDirectProduct
+public theorem characterValueOrder_of_leftKernel_internalDirectProduct
     {G : Type u} [Group G] [Finite G]
     {W1 W2 W : Subgroup G}
     (hIP : Section2.IsInternalDirectProduct W W1 W2)
@@ -5214,127 +4920,6 @@ public theorem typeP_bot_typeV_primeDade_subcoherence_source_data
       hTauPunctA0, hTauVirtA0, hAmbientPF39, hAmbientPF39BaseRow,
       hAmbientPF39Conjugate⟩
 
-/-- Prime-Dade/subcoherence payload plus the checked Section 2 Dade
-consequences needed by the full Section `(4.6)` record. -/
-public theorem typeP_bot_typeV_primeDade_subcoherence_core
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    {M MF Ms W1 W2 U W1' W2' : Subgroup G}
-    {A A0 A1 : Set G}
-    (hPbot : typePDefinitionData M MF ⊥ W1 W2)
-    (hNotation : notation_8_10_source_data M MF Ms A A0 A1)
-    (hWitness :
-      notation_8_10_source_typeP_witness M MF Ms A A0 A1 U W1' W2')
-    {I J : Type u} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
-    {i0 : I} {j0 : J}
-    {omega : I → J →
-      Section1.ClassFunction ((W1' ⊔ W2').subgroupOf M)}
-    {sigmaM :
-      Section1.ClassFunction ((W1' ⊔ W2').subgroupOf M) →ₗ[ℂ]
-        Section1.ClassFunction M}
-    {piChar : I → J → Section1.ClassFunction M}
-    {xChar : J → Section1.ClassFunction (derivedSubgroup M)}
-    {deltaSign : J → ℂ}
-    (hω :
-      Section3.notation_3_3_statement
-        (W1'.subgroupOf M)
-        (W2'.subgroupOf M)
-        ((W1' ⊔ W2').subgroupOf M)
-        I J i0 j0 omega)
-    (h43b :
-      Section4.theorem_4_3_b_statement
-        (W1'.subgroupOf M)
-        (W2'.subgroupOf M)
-        ((W1' ⊔ W2').subgroupOf M)
-        I J i0 j0 omega sigmaM piChar deltaSign hω)
-    (h43c :
-      Section4.theorem_4_3_c_statement
-        (W2'.subgroupOf M)
-        ((W1' ⊔ W2').subgroupOf M)
-        I J piChar deltaSign omega)
-    (h43d :
-      Section4.theorem_4_3_d_statement
-        (W1'.subgroupOf M) I J piChar deltaSign)
-    (h45a :
-      Section4Scratch.theorem_4_5_a_statement
-        (derivedSubgroup M) piChar xChar)
-    (h45b :
-      Section4Scratch.theorem_4_5_b_statement
-        (derivedSubgroup M) piChar xChar) :
-    ∃ sigma :
-      Section1.ClassFunction ((W1' ⊔ W2').subgroupOf M) →ₗ[ℂ]
-        Section1.ClassFunction G,
-      ∃ H_A0 : G → Subgroup G,
-          ∃ tau : Section1.ClassFunction M →ₗ[ℂ] Section1.ClassFunction G,
-            Section3.IsCFLinearIsometry sigma ∧
-              Section3.MapsVirtualCharacters sigma ∧
-              Section3.MapsClassFunctions sigma ∧
-              sigma
-                (Section1.principalCharacter ((W1' ⊔ W2').subgroupOf M)) =
-                Section1.principalCharacter G ∧
-              (∀ α : Section1.ClassFunction ((W1' ⊔ W2').subgroupOf M),
-                Section1.IsClassFunction α →
-                ∀ x : M,
-                ∀ hx : x ∈ Section3.cyclicTISet
-                    (W1'.subgroupOf M) (W2'.subgroupOf M)
-                    ((W1' ⊔ W2').subgroupOf M),
-                    sigma α (x : G) =
-                      α ⟨x, Section3.cyclicTISet_subset
-                        (W1'.subgroupOf M) (W2'.subgroupOf M)
-                        ((W1' ⊔ W2').subgroupOf M) hx⟩) ∧
-              ∃ hCyclicA0 :
-                Section2.hypothesis_2_2_statement
-                (Section4Scratch.subgroupImageSet M
-                  (section8CyclicA0Set M W1' W2' A)) M H_A0,
-              (∀ α : Section1.ClassFunction M,
-                Section2.CFOn M
-                    (Section4Scratch.subgroupImageSet M
-                      (section8CyclicA0Set M W1' W2' A))
-                    α →
-                  tau α =
-                    Section2.dadeTransform H_A0 hCyclicA0.subset_L α) ∧
-            Section4Scratch.tau_agrees_on_cyclicTI_induced_statement
-              (W1'.subgroupOf M)
-              (W2'.subgroupOf M)
-              ((W1' ⊔ W2').subgroupOf M) sigma tau ∧
-            Section4Scratch.theorem_4_8_statement
-              (W2'.subgroupOf M)
-              ((W1' ⊔ W2').subgroupOf M)
-              (section8SubgroupSetPreimage M A)
-              j0 omega sigma piChar deltaSign tau ∧
-            Section4Scratch.tau_isometry_on_primeDadeA0_statement
-              (W1'.subgroupOf M)
-              (W2'.subgroupOf M)
-              ((W1' ⊔ W2').subgroupOf M)
-              (section8SubgroupSetPreimage M A) tau ∧
-            Section4Scratch.tau_maps_primeDadeA0_to_punctured_statement
-              (W1'.subgroupOf M)
-              (W2'.subgroupOf M)
-              ((W1' ⊔ W2').subgroupOf M)
-              (section8SubgroupSetPreimage M A) tau ∧
-            Section4Scratch.tau_maps_primeDadeA0_to_virtual_statement
-              (W1'.subgroupOf M)
-              (W2'.subgroupOf M)
-              ((W1' ⊔ W2').subgroupOf M)
-              (section8SubgroupSetPreimage M A) tau ∧
-            Section4Scratch.ambientRelativePF39BaseColumnData
-              (Nat.card (W1'.subgroupOf M))
-              ((W1' ⊔ W2').subgroupOf M) i0 j0 omega sigma ∧
-            Section4Scratch.ambientRelativePF39BaseRowConjugateData
-              ((W1' ⊔ W2').subgroupOf M) i0 j0 omega sigma ∧
-            Section4Scratch.ambientRelativePF39ConjugateData
-              ((W1' ⊔ W2').subgroupOf M) sigma := by
-  rcases typeP_bot_typeV_primeDade_subcoherence_source_data
-      hPbot hNotation hWitness hω h43b h43c h43d h45a h45b with
-    ⟨sigma, H_A0, tau, hσIso, hσVirt, hσClass, hσPrin, hσAgreeCyc,
-      hCyclicA0, hτCyclicA0, hTauCyclic, h48, hTauIsoA0,
-      hTauPunctA0, hTauVirtA0, hAmbientPF39, hAmbientPF39BaseRow,
-      hAmbientPF39Conjugate⟩
-  exact
-    ⟨sigma, H_A0, tau, hσIso, hσVirt, hσClass, hσPrin, hσAgreeCyc,
-      hCyclicA0, hτCyclicA0, hTauCyclic, h48, hTauIsoA0,
-      hTauPunctA0, hTauVirtA0, hAmbientPF39, hAmbientPF39BaseRow,
-      hAmbientPF39Conjugate⟩
-
 /-- Assemble the witness-local full Section `(4.6)` record from the checked
 static Type-P fields and the prime-Dade/subcoherence core. -/
 public theorem typeP_bot_typeV_fullFourSixData_core
@@ -5427,7 +5012,7 @@ public theorem typeP_bot_typeV_fullFourSixData_core
   let : Fintype J := instFintypeJ
   let : DecidableEq I := instDecidableEqI
   let : DecidableEq J := instDecidableEqJ
-  rcases typeP_bot_typeV_primeDade_subcoherence_core
+  rcases typeP_bot_typeV_primeDade_subcoherence_source_data
       hPbot hNotation hWitness hω h43b h43c h43d h45a h45b with
     ⟨sigma, H_A0, tau, hσIso, hσVirt, hσClass, hσPrin, hσAgreeCyc,
       hCyclicA0, hτCyclicA0,
@@ -5530,7 +5115,7 @@ private theorem sourceTypeP_MF_eq_msigma_of_not_le_msigma
   rcases theorem_15_2_c (G := G) (M := M) (MF := MF) (K := K)
       hM hMF15 hKU.1 hMFne with
     ⟨q, hq, Q, hQ, hQnormal, hQMF⟩
-  rcases theorem_15_2_d (G := G) (M := M) (MF := MF) (K := K)
+  rcases section15_theorem15_2_nilpotent_complement (G := G) (M := M) (MF := MF) (K := K)
       (Q := Q) hM hMF15 hKU.1 hMFne hq hQ hQnormal hQMF with
     ⟨D0, hD0⟩
   have hUσ : U ≤ section10Msigma M := by
@@ -5654,7 +5239,7 @@ private theorem sourceTypeP_W1_actsRegularlyOn_U
       simpa using hybot
     · exact bot_le
 
-private theorem sourceTypeP_hallSubgroupIn_of_le_overgroup
+public theorem sourceTypeP_hallSubgroupIn_of_le_overgroup
     {G : Type u} [Group G] [Finite G]
     {π : Set Nat.Primes} {K E M : Subgroup G}
     (hHall : section12HallSubgroupIn π K M)
@@ -5666,9 +5251,9 @@ private theorem sourceTypeP_hallSubgroupIn_of_le_overgroup
   refine isHallSubgroup_of (G := E) (π := π) (H := K.subgroupOf E) ?_ ?_
   · intro p hp
     have hcardE : Nat.card (K.subgroupOf E) = Nat.card K :=
-      natCard_subgroupOf_eq K E hKE
+      rankThree_card_subgroupOf_eq K E hKE
     have hcardM : Nat.card (K.subgroupOf M) = Nat.card K :=
-      natCard_subgroupOf_eq K M (hKE.trans hEM)
+      rankThree_card_subgroupOf_eq K M (hKE.trans hEM)
     exact hHallM.p_in_pi_of_p_dvd_card p (by simpa [hcardE, hcardM] using hp)
   · intro p hpπ hpidx
     let EsubM : Subgroup M := E.subgroupOf M
@@ -5688,7 +5273,7 @@ private theorem sourceTypeP_hallSubgroupIn_of_le_overgroup
       simpa [hrel_eq] using hrel_dvd
     exact (hHallM.p_in_pi_of_p_dvd_index p (hpidx.trans hidx_dvd)) hpπ
 
-private theorem sourceTypeP_right_isHall_compl_of_left_hall
+public theorem sourceTypeP_right_isHall_compl_of_left_hall
     {G : Type u} [Group G] [Finite G]
     {π : Set Nat.Primes} {R K U : Subgroup G}
     (hcomp : section12ComplementIn R K U)
@@ -5705,8 +5290,8 @@ private theorem sourceTypeP_right_isHall_compl_of_left_hall
       _ = U ⊔ K := sup_comm K U
   let : (U.subgroupOf R).Normal := hUnormal.2
   have hcompLocal : (K.subgroupOf R).IsComplement' (U.subgroupOf R) :=
-    sourceTypeP_complementIn_isComplement_subgroupOf
-      (M := R) (H := U) (K := K) hcompSymm
+    section8ComplementIn_isComplement'_subgroupOf
+      (M := R) (K := U) (L := K) hcompSymm
   refine ⟨hUR, ?_⟩
   refine isHallSubgroup_of (G := R) (π := πᶜ) (H := U.subgroupOf R) ?_ ?_
   · intro q hqU hqπ
@@ -5765,18 +5350,18 @@ private theorem sourceTypeP_U_hall_from_W1_kappa_hall
     (H := U.subgroupOf M) ?_ ?_
   · intro p hpUsub
     have hcardUM : Nat.card (U.subgroupOf M) = Nat.card U :=
-      natCard_subgroupOf_eq U M hUM
+      rankThree_card_subgroupOf_eq U M hUM
     have hpU : p.val ∣ Nat.card U := by
       simpa [hcardUM] using hpUsub
     have hcardUE : Nat.card (U.subgroupOf E) = Nat.card U :=
-      natCard_subgroupOf_eq U E hUE
+      rankThree_card_subgroupOf_eq U E hUE
     have hpUE : p.val ∣ Nat.card (U.subgroupOf E) := by
       simpa [hcardUE] using hpU
     have hpκc : p ∈ (section14KappaPrimes M)ᶜ :=
       hUHallE.2.p_in_pi_of_p_dvd_card p hpUE
     have hpE : p.val ∣ Nat.card E := hpU.trans (Subgroup.card_dvd_of_le hUE)
     have hcardEM : Nat.card (E.subgroupOf M) = Nat.card E :=
-      natCard_subgroupOf_eq E M hEM
+      rankThree_card_subgroupOf_eq E M hEM
     have hpEM : p.val ∣ Nat.card (E.subgroupOf M) := by
       simpa [hcardEM] using hpE
     have hpσc : p ∈ (section10SigmaPrimes M)ᶜ :=
@@ -5846,7 +5431,7 @@ private theorem sourceTypeP_T6_of_not_le_msigma
   rcases sourceTypeP_exists_KUData_of_not_le_msigma
       hM hMF hUne hUnotσ hsourceP with
     ⟨K, hKU⟩
-  exact section16_typeCommon_T6_of_KUData_ne_bot
+  exact section16_typeCommon_T6_of_caseP2
     (G := G) (M := M) (MF := MF) (K := K) (U := U) hM hMF hKU hUne
 
 private theorem sourceTypeP_T6_of_U_ne_bot
@@ -5867,7 +5452,7 @@ private theorem sourceTypeP_T6_of_U_ne_bot
       ⟨K, U0, hKU15⟩
     have hKU : section16KUData M K U0 := by
       simpa [section16KUData] using hKU15
-    exact section16_typeCommon_T6_of_le_msigma
+    exact section16_typeCommon_T6_of_msigma_subgroup
       (G := G) (M := M) (MF := MF) (K := K) (U := U0) (V := U)
       hM hMF hKU hUσ
   · exact sourceTypeP_T6_of_not_le_msigma hM hMF hUne hUσ hsourceP
@@ -6261,7 +5846,7 @@ public theorem section8Hypothesis52FullData_baseRow_of_late_notation_source_data
       theorem_8_15_source_data M MF Ms A A0 A1 A
         (section8DSet M A0) tildeA tildeA0 tildeA1 R :=
     ⟨hNotation, h14, Or.inr (Or.inl rfl)⟩
-  have h46 := theorem_8_15_hypothesis_4_6_source
+  have h46 := theorem_8_15_hypothesis46
     (G := G) (M := M) (MF := MF) (Ms := Ms) (A := A) (A0 := A0)
     (A1 := A1) (D := section8DSet M A0) (tildeA := tildeA)
     (tildeA0 := tildeA0) (tildeA1 := tildeA1) (Achoice := A0)
@@ -6464,7 +6049,7 @@ public theorem section8Hypothesis52FullData_baseRow_dadeRelative_of_typeII_sourc
   have h46 :
       section8Hypothesis46Source M W1 W2 MF A A0 ∧
         section8Hypothesis46Source M W1 W2 MF A A0 :=
-    theorem_8_15_hypothesis_4_6_source
+    theorem_8_15_hypothesis46
       (G := G) (M := M) (MF := MF) (Ms := MF) (A := A) (A0 := A0)
       (A1 := A1) (D := section8DSet M A0) (tildeA := tildeA)
       (tildeA0 := tildeA0) (tildeA1 := tildeA1) (Achoice := A0)
@@ -6552,7 +6137,7 @@ public theorem section8Hypothesis52FullData_baseRow_dadeRelative_of_typeII_sourc
       exact section2_setNormalizer_le_of_subgroupNormalizer
         (section16_ASet_le_normalizer_public (G := G) _hM hKU)
   have hAMG : Section2.Hypothesis2 (section16ASet M U) M pkg.H_A0 :=
-    Section2.proposition_2_11_hypothesis pkg.h22CyclicA0 hASetSub hASetNorm
+    Section2.hypothesis2_of_subset pkg.h22CyclicA0 hASetSub hASetNorm
   have hTauAMG :
       ∀ α : Section1.ClassFunction M,
         Section2.CFOn M (section16ASet M U) α →

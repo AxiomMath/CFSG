@@ -109,7 +109,7 @@ theorem centralizerResidual_sup_eq_range [Finite G] (K : Subgroup G) {t : G} (ht
   have hRC : (swapDiag K t hc).range ≤ C := by
     rintro _ ⟨k, rfl⟩
     refine ⟨?_, mem_centralizer_singleton_iff.mpr ?_⟩
-    · exact mul_mem (mem_sup_left k.2) (mem_sup_right ⟨k, k.2, rfl⟩)
+    · exact mul_mem (Subgroup.mem_sup_left k.2) (Subgroup.mem_sup_right ⟨k, k.2, rfl⟩)
     · have h1 := conj_swapDiag K ht hc k
       rw [MulAut.conj_apply] at h1
       calc swapDiag K t hc k * t = t * swapDiag K t hc k * t⁻¹ * t := by rw [h1]
@@ -129,7 +129,7 @@ theorem centralizerResidual_sup_eq_range [Finite G] (K : Subgroup G) {t : G} (ht
         (hRC ⟨b, rfl⟩).1
       have hcb : Commute c (swapDiag K t hc b) := (mem_centralizer_iff.mp hcz _ hφb).symm
       have hda : Commute d (swapDiag K t hc a) := (mem_centralizer_iff.mp hdz _ hφa).symm
-      have hcd : Commute c d := mem_centralizer_iff.mp hdz _ (mem_sup_left hc'.1)
+      have hcd : Commute c d := mem_centralizer_iff.mp hdz _ (Subgroup.mem_sup_left hc'.1)
       rw [commutatorElement_mul_mul_of_commute hcb hda hcd]
       exact ⟨⁅a, b⁆, map_commutatorElement _ _ _⟩
     obtain ⟨n, hn, hn1⟩ := (perfect_residual_characterization (G := ↥C)).1

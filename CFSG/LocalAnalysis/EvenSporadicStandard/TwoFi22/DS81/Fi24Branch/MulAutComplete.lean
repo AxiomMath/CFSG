@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.MulAutSimple
 public import Mathlib.GroupTheory.Index
 public import Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -20,7 +24,7 @@ theorem inn_ne_bot [IsSimpleGroup U] (hna : ∃ a b : U, a * b ≠ b * a) : inn 
     intro u
     have hmem : (MulAut.conj u : MulAut U) ∈ inn U := conj_mem_inn u
     rw [h, Subgroup.mem_bot] at hmem
-    exact conj_injective ⟨a, b, hab⟩ (hmem.trans (map_one MulAut.conj).symm)
+    exact conj_injective_of_simple ⟨a, b, hab⟩ (hmem.trans (map_one MulAut.conj).symm)
   exact hab (by rw [h1 a, h1 b])
 
 theorem mulAut_complete [IsSimpleGroup U] (hna : ∃ a b : U, a * b ≠ b * a)
@@ -43,24 +47,24 @@ theorem mulAut_complete [IsSimpleGroup U] (hna : ∃ a b : U, a * b ≠ b * a)
   choose f hf using hmap α
   have hf_mul : ∀ u v, f (u * v) = f u * f v := by
     intro u v
-    apply conj_injective hna
+    apply conj_injective_of_simple hna
     rw [map_mul, ← hf, ← hf, ← hf, map_mul, map_mul]
   have hf_inj : Function.Injective f := by
     intro u v h
-    apply conj_injective hna
+    apply conj_injective_of_simple hna
     apply α.injective
     rw [hf, hf, h]
   have hf_surj : Function.Surjective f := by
     intro v
     obtain ⟨u, hu⟩ := (hmap α.symm v)
-    refine ⟨u, conj_injective hna ?_⟩
+    refine ⟨u, conj_injective_of_simple hna ?_⟩
     rw [← hf, ← hu]
     exact α.apply_symm_apply _
   let a : MulAut U := MulEquiv.ofBijective (MonoidHom.mk' f hf_mul) ⟨hf_inj, hf_surj⟩
   have ha : ∀ u, a u = f u := fun u => rfl
   have hαc : ∀ u : U, α (MulAut.conj u) = a * MulAut.conj u * a⁻¹ := by
     intro u
-    rw [hf, ← ha, mul_conj_mul_inv]
+    rw [hf, ← ha, Fischer.mul_conj_mul_inv]
   refine ⟨a, MulEquiv.ext fun x => ?_⟩
   rw [MulAut.conj_apply]
   have hzc : ∀ u : U, (x⁻¹ * (a⁻¹ * α x * a)) * MulAut.conj u *
@@ -68,9 +72,9 @@ theorem mulAut_complete [IsSimpleGroup U] (hna : ∃ a b : U, a * b ≠ b * a)
     intro u
     have h1 : α x * (a * MulAut.conj u * a⁻¹) * (α x)⁻¹ =
         a * (x * MulAut.conj u * x⁻¹) * a⁻¹ := by
-      have h := congrArg α (mul_conj_mul_inv x u)
+      have h := congrArg α (Fischer.mul_conj_mul_inv x u)
       simp only [map_mul, map_inv, hαc] at h
-      rw [h, mul_conj_mul_inv x u]
+      rw [h, Fischer.mul_conj_mul_inv x u]
     calc (x⁻¹ * (a⁻¹ * α x * a)) * MulAut.conj u * (x⁻¹ * (a⁻¹ * α x * a))⁻¹
         = x⁻¹ * a⁻¹ * (α x * (a * MulAut.conj u * a⁻¹) * (α x)⁻¹) * a * x := by group
       _ = x⁻¹ * a⁻¹ * (a * (x * MulAut.conj u * x⁻¹) * a⁻¹) * a * x := by rw [h1]
@@ -127,7 +131,7 @@ theorem commutator_eq_inn [IsSimpleGroup U] (hna : ∃ a b : U, a * b ≠ b * a)
       MonoidHom.range_eq_map _
     have h3 : inn U ≤ ⁅(inn U), (inn U)⁆ := by
       rw [h1]
-      conv_lhs => rw [← commutator_eq_top hna, commutator_def]
+      conv_lhs => rw [← commutator_eq_top_of_simple hna, commutator_def]
       rw [Subgroup.map_commutator, ← h1]
     exact h3.trans (Subgroup.commutator_mono le_top le_top)
 

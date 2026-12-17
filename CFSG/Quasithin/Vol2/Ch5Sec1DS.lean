@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5StatementsDS
 public import CFSG.Quasithin.EmptyFaithful.S1421Elim
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -31,7 +32,7 @@ theorem f112ListA_of (hF : ListedGroupFacts) {L1 L2 S : Subgroup G}
   have hnq2 : ¬ Group.IsSolvable (oTwoQuot ↥L2) := fun h =>
     hns2 (isSolvable_of_isSolvable_oTwoQuot h)
   have hnS1 : ¬ Group.IsSolvable ↥(L1 ⊔ S) := fun h =>
-    hns1 (isSolvable_of_le_of_isSolvable le_sup_left h)
+    hns1 (RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le le_sup_left h)
   unfold F112List at hl
   unfold F112ListA
   dsimp only at hl ⊢
@@ -95,7 +96,7 @@ theorem f112ListB_unswapped (hF : ListedGroupFacts) {L1 L2 S : Subgroup G}
   have hnq1 : ¬ Group.IsSolvable (oTwoQuot ↥L1) := fun h =>
     hns1 (isSolvable_of_isSolvable_oTwoQuot h)
   have hnS1 : ¬ Group.IsSolvable ↥(L1 ⊔ S) := fun h =>
-    hns1 (isSolvable_of_le_of_isSolvable le_sup_left h)
+    hns1 (RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le le_sup_left h)
   have hblk : ¬ IsBlock2 L2 L2 := not_isBlock2_of_oTwoQuot_perm3 hS3
   unfold F112List at hl
   unfold F112ListB
@@ -157,7 +158,7 @@ theorem f112ListB_swapped (hF : ListedGroupFacts) {L1 L2 S : Subgroup G}
   have hnq1 : ¬ Group.IsSolvable (oTwoQuot ↥L1) := fun h =>
     hns1 (isSolvable_of_isSolvable_oTwoQuot h)
   have hnS1 : ¬ Group.IsSolvable ↥(L1 ⊔ S) := fun h =>
-    hns1 (isSolvable_of_le_of_isSolvable le_sup_left h)
+    hns1 (RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le le_sup_left h)
   have hblk : ¬ IsBlock2 L2 L2 := not_isBlock2_of_oTwoQuot_perm3 hS3
   unfold F112List at hl
   unfold F112ListB

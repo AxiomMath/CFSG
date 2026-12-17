@@ -3,6 +3,9 @@ module
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 public import CFSG.LocalAnalysis.ComponentInitial.RootPairRestriction
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -25,14 +28,6 @@ theorem eq_of_isPGroup_of_not_dvd_relIndex {p : ℕ} [Fact p.Prime] {W R L : Sub
     · exact absurd ((dvd_pow_self p n.succ_ne_zero).trans (hn ▸ hdvd)) hW
   exact le_antisymm (Subgroup.relIndex_eq_one.mp h1) hWR
 
-theorem mem_normalizer_of_conj_mem {W : Subgroup G} {g : G}
-    (hg : ∀ w ∈ W, g * w * g⁻¹ ∈ W) : g ∈ Subgroup.normalizer (W : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨w, hw, rfl⟩
-    exact hg w hw
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
 theorem exists_mul_mem_normalizer_of_sylow {p : ℕ} [Fact p.Prime] {H C W : Subgroup G}
     (hHC : ∀ h ∈ H, ∀ c ∈ C, h * c * h⁻¹ ∈ C) (S : Sylow p C)
     (hS : (S : Subgroup C).map C.subtype = W) {h : G} (hh : h ∈ H) :
@@ -43,11 +38,11 @@ theorem exists_mul_mem_normalizer_of_sylow {p : ℕ} [Fact p.Prime] {H C W : Sub
     rwa [show h⁻¹ * (h * x * h⁻¹) * h⁻¹⁻¹ = x by group] at this
   let φ : MulAut C := C.normalizerMonoidHom ⟨h, hhN⟩
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq C (φ • S) S
-  refine ⟨c, c.2, mem_normalizer_of_conj_mem fun w hw => ?_⟩
+  refine ⟨c, c.2, mem_normalizer_of_forall_conj_mem fun w hw => ?_⟩
   rw [← hS] at hw ⊢
   obtain ⟨s, hs, rfl⟩ := hw
   have hmem : c * φ s * c⁻¹ ∈ (S : Subgroup C) := by
-    rw [← hc, coe_smul_sylow', coe_mulAut_smul_sylow']
+    rw [← hc, Glauberman.sylow_smul_subgroup_eq_map_conj, coe_mulAut_smul_sylow]
     exact ⟨φ s, ⟨s, hs, rfl⟩, rfl⟩
   refine ⟨_, hmem, ?_⟩
   change (c : G) * (h * s * h⁻¹) * (c : G)⁻¹ = (c : G) * h * s * ((c : G) * h)⁻¹
@@ -93,7 +88,7 @@ theorem eq_of_trivial_translation {Q C W J K : Subgroup G} {u : G}
     refine lt_top_iff_ne_top.mpr fun htop => hne (le_antisymm (fun x hx => ?_) hWS)
     have hx' : (⟨x, hx⟩ : S) ∈ W.subgroupOf S := htop ▸ Subgroup.mem_top _
     exact hx'
-  obtain ⟨g, hgN, hgW⟩ := IsConcreteLE.exists_of_lt (p_group_normalizer_condition hS2 hlt)
+  obtain ⟨g, hgN, hgW⟩ := exists_mem_notMem_of_lt (p_group_normalizer_condition hS2 hlt)
   have hgW' : ∀ w ∈ W, (g : G) * w * (g : G)⁻¹ ∈ W := fun w hw =>
     (Subgroup.mem_normalizer_iff.mp hgN ⟨w, hWS hw⟩).mp (Subgroup.mem_subgroupOf.mpr hw)
   have hgC : (g : G) ∈ C := hSC g.2

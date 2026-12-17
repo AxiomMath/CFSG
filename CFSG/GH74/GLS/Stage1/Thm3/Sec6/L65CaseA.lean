@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65P1
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65Base
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -40,7 +41,7 @@ theorem not_isConj_of_order_eight (h : Std4 G z S K₁ K₂) (hII : II4_4_4_cent
     inducesFAut_of_mem_cSec h.simple h.orderOf_z (h.comp_isPCompIn (Or.inl rfl))
       (h.comp_pRank (Or.inl rfl)) hcS
   have hzc : (g * z * g⁻¹) * z = z * (g * z * g⁻¹) := by
-    have hcu : u * z = z * u := (M.centralizer_comm huC).symm ▸ rfl
+    have hcu : u * z = z * u := (commute_t_of_mem_C huC).symm ▸ rfl
     calc g * z * g⁻¹ * z = g * z * g⁻¹ * (g * u * g⁻¹) := by rw [← hzu]
       _ = g * (z * u) * g⁻¹ := by group
       _ = g * (u * z) * g⁻¹ := by rw [← hcu]

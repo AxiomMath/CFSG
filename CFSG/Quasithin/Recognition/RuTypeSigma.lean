@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.RuTypeDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,10 +17,6 @@ theorem frobVec_add (k : Multiplicative (ZMod 2)) (v w : Fin 2 → F4) :
 
 theorem frobVec_one (v : Fin 2 → F4) : frobVec 1 v = v := by
   simp [frobVec]
-
-theorem zmod2_cases (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  revert x
-  decide
 
 theorem slFrobAct_of_eq_zero {k : Multiplicative (ZMod 2)} (hk : Multiplicative.toAdd k = 0) :
     slFrobAct k = 1 := by
@@ -203,9 +200,6 @@ theorem vec_decomp (x : Fin 2 → F4) : x = ![x 0, 0] + ![0, x 1] := by
   funext i
   fin_cases i <;> simp
 
-theorem F4_cases : ∀ x : F4, x = 0 ∨ x = 1 ∨ x = F4.ω ∨ x = 1 + F4.ω := by
-  decide +kernel
-
 theorem exists_formB_eq (f : (Fin 2 → F4) → F4) (hadd : ∀ x y, f (x + y) = f x + f y)
     (hval : ∀ x, f x = 0 ∨ f x = 1) : ∃ w, ∀ x, formB w x = f x := by
   obtain ⟨w, ha, hb, hc, hd⟩ := formB_values_basis (f ![1, 0]) (f ![F4.ω, 0]) (f ![0, 1])
@@ -217,7 +211,7 @@ theorem exists_formB_eq (f : (Fin 2 → F4) → F4) (hadd : ∀ x y, f (x + y) =
     exact (add_eq_left.mp this.symm)
   have hf1 : ∀ a : F4, f ![a, 0] = formB w ![a, 0] := by
     intro a
-    rcases F4_cases a with rfl | rfl | rfl | rfl
+    rcases H13.L14332.f4_cases a with rfl | rfl | rfl | rfl
     · have e : (![0, 0] : Fin 2 → F4) = 0 := by funext i; fin_cases i <;> rfl
       rw [e, h0]
       have := formB_add_right w 0 0
@@ -230,7 +224,7 @@ theorem exists_formB_eq (f : (Fin 2 → F4) → F4) (hadd : ∀ x y, f (x + y) =
       rw [e, hadd, formB_add_right, ha, hb]
   have hf2 : ∀ a : F4, f ![0, a] = formB w ![0, a] := by
     intro a
-    rcases F4_cases a with rfl | rfl | rfl | rfl
+    rcases H13.L14332.f4_cases a with rfl | rfl | rfl | rfl
     · have e : (![0, 0] : Fin 2 → F4) = 0 := by funext i; fin_cases i <;> rfl
       rw [e, h0]
       have := formB_add_right w 0 0
@@ -374,3 +368,35 @@ theorem U0_moves : ∀ x y : Fin 2 → F4, x 1 ≠ 0 → y 1 = 0 →
   decide +kernel
 
 end CFSG.Quasithin.RuType.Sigma
+
+end
+
+namespace CFSG.Quasithin.H13.Sp4Cert
+
+public theorem sigma_ext {x y : RuType.SigmaL2F4}
+    (hxy : ∀ w, RuType.sigmaAct x w = RuType.sigmaAct y w) : x = y := by
+  have : y⁻¹ * x = 1 := RuType.Sigma.eq_one_of_sigmaAct_eq fun w => by
+    rw [RuType.Sigma.sigmaAct_mul, hxy, ← RuType.Sigma.sigmaAct_mul, inv_mul_cancel,
+      RuType.Sigma.sigmaAct_one]
+  exact (inv_mul_eq_one.mp this).symm
+
+end CFSG.Quasithin.H13.Sp4Cert
+
+namespace CFSG.ASVolI
+
+open CFSG.Quasithin.RuType in
+open CFSG.LieType.BorelTits in
+public theorem burnsideJ28_U0_sq : ∀ u : SigmaL2F4, u ∈ Sigma.U0 → u ^ 2 = 1 := by
+  decide +kernel
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+
+open CFSG.Quasithin.RuType in
+open CFSG.LieType.BorelTits in
+public theorem burnsideJ28_sl_inv_conj : ∀ A A' : SigmaL2F4, A ^ 2 = 1 → A.right = 1 → A ≠ 1 →
+    A' ^ 2 = 1 → A'.right = 1 → A' ≠ 1 → ∃ g : SigmaL2F4, g * A * g⁻¹ = A' := by
+  decide +kernel
+
+end CFSG.ASVolI

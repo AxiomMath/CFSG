@@ -6,6 +6,7 @@ public import CFSG.RankThree.Classical.SteinbergBTUnitarySubfield
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEvenPSU
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphTorusLift
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -28,7 +29,7 @@ theorem isCharacteristicP_fixedSubgroup_fieldBar_one (h : UnitaryFieldData 2 f K
     IsCharacteristicP 2 (fixedSubgroup (primeFormFieldHom h (isPrimeFormGram_one (n := n)) σ)) := by
   have : CharP K 2 := h.charP
   have : Finite K := h.finite
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have := fixedField_finite h
   have hC : IsPrimeFormGram (1 : GL (Fin n) K) := isPrimeFormGram_one
   have hCl : ((1 : GL (Fin n) h.fixedField) : Matrix (Fin n) (Fin n) h.fixedField).map
@@ -110,12 +111,12 @@ theorem exists_unitary_normal_form (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ 2 ^ f = 2))
   have hαmk := congr_centerQuotientAut_primeFormP_mk h hn hq β
   have hα2 : α * α = 1 := by rw [hαdef, ← map_mul, hβ2, map_one]
   have hαo : α ∉ inner (primeFormP h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) := by
-    rw [hαdef, FixedFourGroup.congr_mem_inner_iff]
+    rw [hαdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hβo
   have hα1 : α ≠ 1 := fun h1 => hαo (h1 ▸ one_mem _)
   have hαord : orderOf α = 2 := orderOf_eq_prime (by rw [sq]; exact hα2) hα1
   have hαfix : LieModel (fixedSubgroup α) .PSp 3 2 f' :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv E _) hfix
+    LieModel.of_mulEquiv (fixedSubgroupCongrEquiv E _) hfix
   obtain ⟨hcases, -, -, hDinner⟩ := even_unitary_involution_matrix_lifts h hC hn hq α hαord
   have hbar : ∀ x, primeFormFieldFactor h hC hn hq α x = h.bar x := by
     rcases hcases with hid | hbar
@@ -141,7 +142,7 @@ theorem exists_unitary_normal_form (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ 2 ^ f = 2))
       have e1 : fixedSubgroup (primeFormFieldHom h hC₀ h.barEquiv) ≃* fixedSubgroup α :=
         (fixedSubgroupCongrEquiv θ _).trans (MulEquiv.subgroupCongr (congrArg fixedSubgroup hc))
       exact graphNormal_false_of_notSp6Components
-        (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e1.symm hαfix)
+        (LieModel.of_mulEquiv e1.symm hαfix)
         (notSp6Components_of_isCharacteristicP hch)
     · exact Or.inr h2
   · set ψ := gramTransportSU h hHC with hψ
@@ -156,7 +157,7 @@ theorem exists_unitary_normal_form (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ 2 ^ f = 2))
     set γ : MulAut (gramSU h (C₀ : Matrix (Fin n) (Fin n) K)) := (ψ.trans β).trans ψ.symm
       with hγdef
     have hγ : γ = primeFormFieldSU h hC₀ h.barEquiv := by
-      refine graphTorus_mulAut_eq_of_inv_mul_mem_center fun g => ?_
+      refine eq_of_forall_inv_mul_mem_center fun g => ?_
       apply normOneScalars_le_center h _ n
       rw [← QuotientGroup.eq]
       apply θ.injective

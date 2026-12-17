@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQCatT3Red
 public import Certificates.Certificate7157
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -26,10 +27,6 @@ theorem card_a7T0 (hc : A7T3.stmt) : Nat.card ↥(a7T0 hc) = 8 := by
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe,
     List.toFinset_card_of_nodup hc.2.2.1]
   rfl
-
-theorem card_alt7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
 
 @[expose] noncomputable def a7T0Sylow (hc : A7T3.stmt) : Sylow 2 (alternatingGroup (Fin 7)) :=
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -149,25 +146,6 @@ theorem a7_conclusion (hc : A7T3.stmt) {P : Type} [Group P] (ψ : P ≃* alterna
     calc g * tA * g⁻¹ * (g * σ * g⁻¹) * (g * tA * g⁻¹)⁻¹ = g * (tA * σ * tA⁻¹) * g⁻¹ := by group
       _ = (g * σ * g⁻¹)⁻¹ := by rw [h1]; group
 
-theorem oddInner_alt7 (α : MulAut (alternatingGroup (Fin 7))) (hα : Odd (orderOf α)) :
-    ∃ x : alternatingGroup (Fin 7), α = MulAut.conj x := by
-  have hb := CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 7 (by norm_num)
-    (by norm_num)
-  obtain ⟨σ, rfl⟩ := hb.2 α
-  have hσo : Odd (orderOf σ) := by
-    rwa [orderOf_injective _ hb.1 σ] at hα
-  have hσ : σ ∈ alternatingGroup (Fin 7) := by
-    rw [Equiv.Perm.mem_alternatingGroup]
-    have h1 : Perm.sign σ ^ orderOf σ = 1 := by rw [← map_pow, pow_orderOf_eq_one, map_one]
-    rcases Int.units_eq_one_or (Perm.sign σ) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨k, hk⟩ := hσo
-      rw [h, hk, pow_succ, pow_mul, Int.units_sq, one_pow, one_mul] at h1
-      exact absurd h1 (by decide)
-  refine ⟨⟨σ, hσ⟩, MulEquiv.ext fun x => Subtype.ext ?_⟩
-  simp [MulAut.conjNormal_apply]
-
 variable {A : Type} [Group A] [Finite A] {Q R S B D : Subgroup A}
 
 theorem three_a7 (h : Star513 Q R S B D)
@@ -195,7 +173,7 @@ theorem three_a7 (h : Star513 Q R S B D)
   have hinn : ∀ α : MulAut (↥Q ⧸ Subgroup.center ↥Q), Odd (orderOf α) →
       ∃ x, α = MulAut.conj x := by
     intro α hα
-    obtain ⟨y, hy⟩ := oddInner_alt7 (MulAut.congr ψ α) (by rwa [MulEquiv.orderOf_eq])
+    obtain ⟨y, hy⟩ := GorensteinWalter.gw_lemma_3_2_ix_a7_no_outer_automorphisms_odd_order (MulAut.congr ψ α) (by rwa [MulEquiv.orderOf_eq])
     refine ⟨ψ.symm y, MulEquiv.ext fun z => ?_⟩
     have h1 := congrArg (fun f : MulAut (alternatingGroup (Fin 7)) => ψ.symm (f (ψ z))) hy
     simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply,

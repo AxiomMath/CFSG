@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Common.NaturalModule
 public import CFSG.LocalAnalysis.EvenBN.Common.SL2TorusNine
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,24 +12,6 @@ open Subgroup
 open scoped MatrixGroups
 
 variable {G : Type*} [Group G] {k : Type*} [Field k] [Finite k] [CharP k 2]
-
-theorem inf_centralizer_conj_eq_map_of_mem {X : Subgroup G} {x : G} (hx : x ∈ X) (e : G) :
-    X ⊓ centralizer ({x * e * x⁻¹} : Set G) =
-      (X ⊓ centralizer ({e} : Set G)).map (MulAut.conj x).toMonoidHom := by
-  ext y
-  simp only [mem_inf, mem_centralizer_singleton_iff, mem_map, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  constructor
-  · rintro ⟨hyX, hy⟩
-    refine ⟨x⁻¹ * y * x, ⟨mul_mem (mul_mem (inv_mem hx) hyX) hx, ?_⟩, by group⟩
-    calc x⁻¹ * y * x * e = x⁻¹ * (y * (x * e * x⁻¹)) * x := by group
-      _ = x⁻¹ * ((x * e * x⁻¹) * y) * x := by rw [hy]
-      _ = e * (x⁻¹ * y * x) := by group
-  · rintro ⟨z, ⟨hzX, hz⟩, rfl⟩
-    refine ⟨mul_mem (mul_mem hx hzX) (inv_mem hx), ?_⟩
-    calc x * z * x⁻¹ * (x * e * x⁻¹) = x * (z * e) * x⁻¹ := by group
-      _ = x * (e * z) * x⁻¹ := by rw [hz]
-      _ = x * e * x⁻¹ * (x * z * x⁻¹) := by group
 
 theorem eq_of_conj_eq_of_inf_centralizer_eq {X S J : Subgroup G} (hJX : J ≤ X)
     (hJinf : J ⊓ S = ⊥) {a : G} (hstab : X ⊓ centralizer ({a} : Set G) = S) {j j' : G}

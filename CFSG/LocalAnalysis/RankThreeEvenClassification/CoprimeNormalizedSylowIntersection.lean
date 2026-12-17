@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.InvariantSylowContainment
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.NormalizedSylowConjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -28,7 +29,7 @@ theorem coprime_normalized_sylow_intersection {G : Type u} [Group G] [Finite G]
   let sylowImage := (sylow : Subgroup overgroup).map overgroup.subtype
   let intersection := sylowImage ⊓ subgroup
   have hintersectionNormalized : actor ≤ Subgroup.normalizer (intersection : Set G) :=
-    normalizes_inf_of_normalizes_both actor sylowImage subgroup hsylowNormalized hsubgroupNormalized
+    SignalizerFunctor.Helpers.normalizer_inf_of_le actor sylowImage subgroup hsylowNormalized hsubgroupNormalized
   have hintersectionGroup : IsPGroup subgroupPrime intersection :=
     (sylow.isPGroup.map overgroup.subtype).to_le inf_le_left
   have hsubgroupComplement : ¬prime ∣ Nat.card subgroup := fun hdiv =>

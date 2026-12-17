@@ -50,7 +50,7 @@ theorem s16c1G44_oDual_iff (n : ℕ) (M V₀ V : Subgroup G) (g : G) :
   · exact not_congr (s16c1G44_le_conj_iff (A := V) (B := M) g)
   · rw [← E3.mQuot_conjSubgroup (conjSubgroup V g) M g⁻¹, E3.conjSubgroup_conj_inv]
   · refine imp_congr_right fun _ => ?_
-    rw [ne_eq, ne_eq, ← conjSubgroup_eq_bot_iff (g := g⁻¹), E3.conjSubgroup_inf,
+    rw [ne_eq, ne_eq, ← Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff (g := g⁻¹), E3.conjSubgroup_inf,
       E3.conjSubgroup_conj_inv]
 
 theorem s16c1G44_oFirst_iff (n : ℕ) (M V₀ V : Subgroup G) (g : G) :

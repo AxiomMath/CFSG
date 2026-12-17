@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.B3Four2
 public import CFSG.Quasithin.Background.B3Named6
 public import CFSG.Quasithin.Background.B3Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import Certificates.Kernel.B3.Assembly
 
 public section
 
@@ -151,7 +153,7 @@ theorem O2_stab2_eq {b : Bool} {e : ℕ} (hs : StructOK k b e) :
 theorem rAV_lt_iff {n : ℕ} (hn : 5 ≤ n) (k : Mod) {K : List Tab} (hK : subOK n K = true)
     (hoff : IsOffG n k (subOf n K)) :
     rAV ((subOf n K).map (Mod.act n k)) < 1 ↔ cntF n k [idT n] < Fval n k K := by
-  rw [rAV_lt_one_iff (V_sq' k) (IsFFStarOffender.isA2 hoff), ← cntF_id (n := n) k,
+  rw [rAV_lt_one_iff (CFSG.Quasithin.B3.V_sq k) (IsFFStarOffender.isA2 hoff), ← cntF_id (n := n) k,
     ← fval_eq hn k hK (K := subOf n K) (fun x => mem_subOf hK)]
   exact (Nat.mul_lt_mul_right (cN_pos k)).symm
 
@@ -268,12 +270,6 @@ theorem normalizes_spec {n : ℕ} {X J : List Tab} (hX : subOK n X = true) (hJ :
     exact h _ hx _ hj
   rwa [cjT_tab] at h1
 
-theorem normal_subgroupOf_of_conj {G : Type*} [Group G] {J Y : Subgroup G}
-    (h : ∀ x ∈ Y, ∀ j ∈ J, x * j * x⁻¹ ∈ J) : (J.subgroupOf Y).Normal := by
-  refine ⟨fun j hj x => ?_⟩
-  rw [Subgroup.mem_subgroupOf] at hj ⊢
-  simpa using h x x.2 j hj
-
 theorem seteq_id_of_bot {n : ℕ} {J : List Tab} (hJ : subOK n J = true) (h : subOf n J = ⊥) :
     seteqT J [idT n] = true := by
   rw [seteqT_iff]
@@ -364,7 +360,7 @@ theorem strong_Tl6 (hk : k = Mod.u0 ∨ k = Mod.ut0) :
     ∀ A : Subgroup (Gp 6), A ≤ subOf 6 (Tl 6) →
       (IsStrongFFStarOffender ((subOf 6 (Tl 6)).map (Mod.act 6 k)) (A.map (Mod.act 6 k)) ↔
         A = Dsub 6) :=
-  strongTl6_of hk
+  KD.B3MA.strongTl6 hk
 
 theorem G_parts (hchk : chkG6 k = true) :
     chkStruct6 k true 4 = true ∧ chkGenG6 k = true ∧ chkSubG6 k = true ∧ chkWitG6 k = true ∧
@@ -492,7 +488,7 @@ theorem G_core (hchk : chkG6 k = true) {P : Set (Subgroup (MulAut (Mod.V 6 k)))}
     intro hn
     rw [eL₂T, eJ]
     refine ⟨Subgroup.map_mono (subOf_le_of_subsetT hJTok hL2Tok hsubJ), ?_⟩
-    apply normal_subgroupOf_of_conj
+    apply normal_subgroupOf_of_forall_conj
     rintro _ ⟨x, hx, rfl⟩ _ ⟨j, hj, rfl⟩
     refine ⟨x * j * x⁻¹, normalizes_spec hL2Tok hJTok hn x hx j hj, ?_⟩
     simp [map_mul, map_inv]

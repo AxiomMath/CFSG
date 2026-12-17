@@ -38,12 +38,6 @@ theorem B7_2_2 [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {G A H : Subgroup (MulAut 
     exact ⟨x, (Subgroup.zpowers_le.2 ha) hx, v, rfl⟩
   exact hle.trans hquad
 
-theorem B1_5_3 [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {G A X : Subgroup (MulAut V)}
-    (hA : IsFFStarMin G A) (hX : oTwoUpper X = X) (hXA : ⁅X, A⁆ = X)
-    (hCF : AllTwoChiefFactorsCentral X) :
-    ∀ a ∈ A, ∀ I ∈ IrrPlus X (⊤ : Subgroup V), I.map a.toMonoidHom = I :=
-  B7_2_2 hV hA hX hXA hCF
-
 @[expose] def AsB15Part4 : Prop :=
   ∀ (V : Type) [CommGroup V] [Finite V], (∀ v : V, v ^ 2 = 1) →
     ∀ G A : Subgroup (MulAut V), IsFFStarOffender G A →

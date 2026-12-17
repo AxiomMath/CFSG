@@ -9,6 +9,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.GH74.GLS.Stage2.Signalizer.Ivk8YCfgAct
 
 public section
 
@@ -23,9 +24,6 @@ section Comps
 
 variable {G : Type} [Group G]
 
-theorem quasisimple_of_isCompIn {H J : Subgroup G} (hJ : IsCompIn H J) : IsQuasisimple ↥J :=
-  CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hJ.1) hJ.2.1
-
 theorem isCompIn_map_conj_of_mem {H J : Subgroup G} (hJ : IsCompIn H J) {c : G} (hc : c ∈ H) :
     IsCompIn H (J.map (MulAut.conj c).toMonoidHom) := by
   have h := AS16.isCompIn_conj hJ c⁻¹
@@ -35,17 +33,6 @@ theorem isCompIn_map_conj_of_mem {H J : Subgroup G} (hJ : IsCompIn H J) {c : G} 
     simpa [conjugate] using h1
   rw [hH] at h
   simpa [conjugate] using h
-
-theorem comps_le_two [Finite G] (hL : Lemma31Narrow) {z : G} {k : Kind} {S : Subgroup G}
-    (hctx : Stage2Ctx G z k S) {H : Subgroup G} (hH : H ≠ ⊤) (hz : z ∈ H)
-    {K₁ K₂ K₃ : Subgroup ↥H} (h₁ : IsComponent K₁) (h₂ : IsComponent K₂) (h₃ : IsComponent K₃) :
-    K₁ = K₂ ∨ K₁ = K₃ ∨ K₂ = K₃ := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨h12, h13, h23⟩ := hcon
-  have hB : SecOfG G z ↥H (⟨z, hz⟩ : ↥H) :=
-    ⟨H, ⊥, inferInstance, hz, hH, by simp, QuotientGroup.quotientBot, rfl⟩
-  exact sec31_two hL hctx hB h₁ h₂ h₃ h12 h13 h23
 
 theorem mem_normalizer_of_odd [Finite G] {H J : Subgroup G}
     (hc : ∀ K₁ K₂ K₃ : Subgroup ↥H, IsComponent K₁ → IsComponent K₂ → IsComponent K₃ →
@@ -71,24 +58,6 @@ end Comps
 section Swap
 
 variable {G : Type} [Group G]
-
-theorem mem_centralizer_of_comm_central {J : Subgroup G} [Group.IsPerfect ↥J] {g : G}
-    (hg : g ∈ normalizer (J : Set G))
-    (h : ∀ j ∈ J, ∀ k ∈ J, k * (g * j * g⁻¹ * j⁻¹) = (g * j * g⁻¹ * j⁻¹) * k) :
-    g ∈ centralizer (J : Set G) := by
-  have h1 : YCfg.yAct J ⟨g, hg⟩ = 1 := by
-    ext x
-    obtain ⟨j, rfl⟩ := QuotientGroup.mk'_surjective (center ↥J) x
-    show (YCfg.yAct J ⟨g, hg⟩) (QuotientGroup.mk j) = QuotientGroup.mk j
-    rw [YCfg.yAct_apply_mk]
-    show QuotientGroup.mk _ = QuotientGroup.mk j
-    rw [QuotientGroup.eq_iff_div_mem, Subgroup.mem_center_iff]
-    intro k
-    apply Subtype.ext
-    have := h (j : G) j.2 (k : G) k.2
-    simp only [div_eq_mul_inv, Subgroup.coe_mul, Subgroup.coe_inv]
-    exact this
-  exact (YCfg.yAct_eq_one_iff J ⟨g, hg⟩).mp h1
 
 theorem centralizes_of_swap [Finite G] {J P : Subgroup G} {z v : G} {p : ℕ} (hp : p.Prime)
     (hq : IsQuasisimple ↥J) (hz2 : z * z = 1)
@@ -229,14 +198,14 @@ theorem z_mem_normalizer {z : G} {H J V P M : Subgroup G} {p : ℕ} (hp : p.Prim
     intro v hv
     have hvz : v * z = z * v :=
       Subgroup.mem_centralizer_singleton_iff.mp (hM ▸ hPM (hVP hv))
-    exact centralizes_of_swap hp (quasisimple_of_isCompIn hJ) hz2' hcomm hP (hM ▸ hMP) (hVP hv)
+    exact centralizes_of_swap hp (K0.quasisimple_of_isCompIn hJ) hz2' hcomm hP (hM ▸ hMP) (hVP hv)
       (hVN hv) hvz
 
 omit [Finite G] in
 theorem commutator_eq {z : G} {H J M : Subgroup G} (hM : M = centralizer ({z} : Set G))
     (hJ : IsCompIn H J) (hzN : z ∈ normalizer (J : Set G)) (hJM : ¬ J ≤ M) :
     ⁅J, zpowers z⁆ = J := by
-  have hq : IsQuasisimple ↥J := quasisimple_of_isCompIn hJ
+  have hq : IsQuasisimple ↥J := K0.quasisimple_of_isCompIn hJ
   have hperf : Group.IsPerfect ↥J := hq.1
   set L := ⁅J, zpowers z⁆ with hL
   have hLJ : L ≤ J := by

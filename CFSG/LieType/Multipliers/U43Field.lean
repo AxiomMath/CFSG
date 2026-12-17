@@ -71,3 +71,9 @@ theorem card_eq : Fintype.card F9 = 9 := rfl
 end F9
 
 end CFSG.LieType.Multipliers.U43
+
+end
+
+namespace CFSG.StandardType.LieCore.M6c
+
+end CFSG.StandardType.LieCore.M6c

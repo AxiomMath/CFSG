@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str83RqArcRadius
 import CFSG.GroupTheory.CoprimeCosetFixed
 import CFSG.Timmesfeld.RankOne.Basic
 public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 

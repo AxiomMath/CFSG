@@ -29,7 +29,7 @@ theorem s1347_iii_z_F4 (hedge : GoldschmidtEdgeBoundS3) (h1332 : Stmt13_3_2_F4)
   have hred := s1347_reduced S hH₀
   have hP : H₁ ⊔ H₂ ≤ normalizer (v0Of T H₁ H₂ : Set G) := hred.2.1
   have hsyl₀ := A5.isSylowTwoOf_of_le S.h13.sylow hH₀.1
-  have hQT : pCoreOf 2 (H₁ ⊔ H₂) ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsyl₀
+  have hQT : pCoreOf 2 (H₁ ⊔ H₂) ≤ T := F53Push.pCoreOf_le_of_sylow hsyl₀
   have hT4 : Nat.card ↥T = 4 * Nat.card ↥(pCoreOf 2 (H₁ ⊔ H₂)) := by
     have h1 := relIndex_mul_card (pCoreOf 2 (H₁ ⊔ H₂)) T
     rw [inf_eq_left.2 hQT, h4] at h1
@@ -50,8 +50,8 @@ theorem s1347_iii_z_F4 (hedge : GoldschmidtEdgeBoundS3) (h1332 : Stmt13_3_2_F4)
   by_contra hno
   push Not at hno
   have hTX : autOn T (v0Of T H₁ H₂) ≤ autOn (H₁ ⊔ H₂) (v0Of T H₁ H₂) := fun β hβ => by
-    obtain ⟨g, hg, rfl⟩ := Setup.mem_autOn_iff.1 hβ
-    exact Setup.mem_autOn_iff.2 ⟨g, hH₀.1 hg, rfl⟩
+    obtain ⟨g, hg, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hβ
+    exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨g, hH₀.1 hg, rfl⟩
   have hTz : ∀ β ∈ autOn T (v0Of T H₁ H₂), β * z * β⁻¹ = z := fun β hβ =>
     (hzn β (hTX hβ)).resolve_right (hno β hβ)
   set C := autOn (H₁ ⊔ H₂) (v0Of T H₁ H₂) ⊓ centralizer ({z} : Set (MulAut ↥(v0Of T H₁ H₂)))
@@ -66,9 +66,9 @@ theorem s1347_iii_z_F4 (hedge : GoldschmidtEdgeBoundS3) (h1332 : Stmt13_3_2_F4)
     calc β * z = β * z * β⁻¹ * β := by group
       _ = z * β := by rw [h1]⟩
   have hX108 : Nat.card ↥(autOn (H₁ ⊔ H₂) (v0Of T H₁ H₂)) = 108 := by
-    rw [card_autOn_eq_relIndex hP, ← hcent, h108]
+    rw [AutOn.card_autOn_eq_relIndex hP, ← hcent, h108]
   have hT4' : Nat.card ↥(autOn T (v0Of T H₁ H₂)) = 4 := by
-    rw [card_autOn_eq_relIndex (hH₀.1.trans hP), s1347_T_inf_centralizer S h hH₀, h4]
+    rw [AutOn.card_autOn_eq_relIndex (hH₀.1.trans hP), s1347_T_inf_centralizer S h hH₀, h4]
   have hK27 : Nat.card ↥K = 27 := by rw [hK.2.1]; norm_num
   have h27 : 27 ∣ Nat.card ↥C := hK27 ▸ card_dvd_of_le hKC
   have h4C : 4 ∣ Nat.card ↥C := hT4' ▸ card_dvd_of_le hTC
@@ -105,10 +105,10 @@ theorem s1347_iii_z_F4 (hedge : GoldschmidtEdgeBoundS3) (h1332 : Stmt13_3_2_F4)
       mem_centralizer_iff.2 fun g hg => ?_⟩
     · have h1 := hfix ⟨t, hH₀.1 ht⟩ (by
         show t * w * t⁻¹ = w
-        rw [mem_centralizer_iff.1 (s134_Z_le_center T hwZ).2 t ht, mul_inv_cancel_right])
+        rw [mem_centralizer_iff.1 (SzF53B2.B2Base.zb_le_S T hwZ).2 t ht, mul_inv_cancel_right])
       calc t * (w' : G) = t * w' * t⁻¹ * t := by group
         _ = w' * t := by rw [h1]
-    · have h1 := hfix ⟨g, mem_sup_left hg⟩ (by
+    · have h1 := hfix ⟨g, Subgroup.mem_sup_left hg⟩ (by
         show g * w * g⁻¹ = w
         rw [mem_centralizer_iff.1 (mem_inf.1 hw).2 g hg, mul_inv_cancel_right])
       calc g * (w' : G) = g * w' * g⁻¹ * g := by group
@@ -201,7 +201,7 @@ theorem s1347_iii_Y2_F4 (hedge : GoldschmidtEdgeBoundS3) (h1332 : Stmt13_3_2_F4)
     rw [hy₀, map_pow, hg, ← pow_mod_orderOf, orderOf_eq_prime hz3 hz1, Nat.pow_mod]
     norm_num
   have hy₀Y : (y₀ : G) ∈ Y₂ := by
-    refine mem_oTwoRes_of_odd (Setup.mem_rhoPreimage.2 ?_) hm (by
+    refine A6.mem_oTwoRes_of_odd (Setup.mem_rhoPreimage.2 ?_) hm (by
       rw [← Subgroup.coe_pow, hy₀m]; rfl)
     rw [hρy₀]
     exact mem_zpowers z
@@ -240,9 +240,9 @@ theorem s1347_iii_Y2_F4 (hedge : GoldschmidtEdgeBoundS3) (h1332 : Stmt13_3_2_F4)
     refine le_antisymm (le_inf inf_le_left hY₂T) fun y hy => ⟨hy.1, ?_⟩
     have h1 : y ∈ (H₁ ⊔ H₂) ⊓ centralizer (v0Of T H₁ H₂ : Set G) := ⟨hY₂H hy.1, hy.2⟩
     rw [hcent] at h1
-    exact pCoreOf_two_le_of_isSylowTwoOf (A5.isSylowTwoOf_of_le S.h13.sylow hTH) h1
+    exact F53Push.pCoreOf_le_of_sylow (A5.isSylowTwoOf_of_le S.h13.sylow hTH) h1
   have h3 : T.relIndex (Y₂ ⊔ T) = 3 := by
-    rw [relIndex_sup_eq hTY₂, hinf, ← card_autOn_eq_relIndex (hY₂H.trans hP), hautY,
+    rw [burnsideF429_relIndex_sup hTY₂, hinf, ← AutOn.card_autOn_eq_relIndex (hY₂H.trans hP), hautY,
       Nat.card_zpowers, orderOf_eq_prime hz3 hz1]
 
   have hsyl : IsSylowTwoOf T (Y₂ ⊔ T) := A5.isSylowTwoOf_of_le S.h13.sylow le_sup_right
@@ -250,7 +250,7 @@ theorem s1347_iii_Y2_F4 (hedge : GoldschmidtEdgeBoundS3) (h1332 : Stmt13_3_2_F4)
     intro hle
     obtain ⟨t, ht, htβ⟩ := (Setup.mem_autOn_iff_rho hP hTH).1 hβ₀
     have hyT : (y₀ : G) * t * (y₀ : G)⁻¹ ∈ T :=
-      (mem_normalizer_iff.1 (hle (mem_sup_left hy₀Y)) t).1 ht
+      (mem_normalizer_iff.1 (hle (Subgroup.mem_sup_left hy₀Y)) t).1 ht
     have hc : (y₀ : G) * t * (y₀ : G)⁻¹ * (t : G)⁻¹ ∈ T := mul_mem hyT (inv_mem ht)
     set c : ↥(H₁ ⊔ H₂) := y₀ * t * y₀⁻¹ * t⁻¹ with hcdef
     have hρc : ρ c = z * z := by

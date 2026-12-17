@@ -84,7 +84,8 @@ theorem ggQ2OrthPlus_gamma_upper
   obtain ⟨w, hw⟩ := hTor
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exact ggTD_card_range_le_pow (p := 3) (m := 3) (N := m)
-    (C := CartanMatrix.D m) (M := ggCoxeterMatrixD m) (by norm_num) (by norm_num)
+    (C := (CartanMatrix.D m).submatrix Fin.rev Fin.rev) (M := ggCoxeterMatrixD m) (by norm_num)
+        (by norm_num)
     hBsE hSC hBsN w hw
 
 theorem ggQ2Orth_card_of_charSum {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -263,7 +264,7 @@ theorem ggQ2OrthMinus_gamma_upper
   obtain ⟨w, hw⟩ := hTor
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exact ggTD_card_range_le_pow (p := 3) (m := 3) (N := m' + 1)
-    (C := CartanMatrix.D (m' + 1)) (M := ggCoxeterMatrixD (m' + 1))
+    (C := (CartanMatrix.D (m' + 1)).submatrix Fin.rev Fin.rev) (M := ggCoxeterMatrixD (m' + 1))
     (by norm_num) (by norm_num) hBsE hSC hBsN w hw
 
 theorem ggQ2OrthMinus_gamma_lower

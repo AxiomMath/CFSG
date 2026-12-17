@@ -58,7 +58,7 @@ theorem bA_conj
     {g : Dfull} (hg : g ∈ Xgrp) {x y x' y' : A8}
     (hx : (x' : Dfull) = g * x * g⁻¹) (hy : (y' : Dfull) = g * y * g⁻¹) : bA x' y' = bA x y := by
   set n : NA8 := ⟨g, Xgrp_le_normalizer hg⟩
-  have hiso := LinearMap.BilinForm.mem_isometryGroup_iff.1
+  have hiso := LinearMap.mem_isometryGroup_iff.1
     (conjImage_X_le ⟨n, Subgroup.mem_subgroupOf.2 hg, rfl⟩)
   have ex : Multiplicative.toAdd (aEquiv.symm x') =
       conjHom n (Multiplicative.toAdd (aEquiv.symm x)) := by
@@ -83,8 +83,8 @@ theorem short_symplectic_eight_generator_action :
     (∀ g ∈ Xgrp, ∀ x y x' y' : A8, (x' : Dfull) = g * x * g⁻¹ → (y' : Dfull) = g * y * g⁻¹ →
       bA x' y' = bA x y) ∧
     (Xgrp.subgroupOf (Subgroup.normalizer (A8 : Set Dfull))).map conjHom ≤
-      LinearMap.BilinForm.isometryGroup b0 ∧
-    SpX = LinearMap.BilinForm.isometryGroup b0 ⊓
+      LinearMap.isometryGroup b0 ∧
+    SpX = LinearMap.isometryGroup b0 ⊓
       MulAction.stabilizer ((Fin 8 → ZMod 2) ≃ₗ[ZMod 2] (Fin 8 → ZMod 2))
         (Pi.single 0 1 : Fin 8 → ZMod 2) ∧
     (H1.subgroupOf (Subgroup.normalizer (A8 : Set Dfull))).map conjHom = SpX ∧

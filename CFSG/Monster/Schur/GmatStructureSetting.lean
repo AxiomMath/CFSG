@@ -31,7 +31,7 @@ theorem schurSetting_Gmat
     (hE : Evis ⊓ Subgroup.centralizer (Nvis : Set GLV) = ⊥)
     (hG : Nat.card Gmat = 97239461142009186000 * (11707448673375 * (2 ^ 24 * 42305421312000))) :
     SchurSetting Gmat tauB xmat Qmat Hmat where
-  finite := finite_Gmat
+  finite := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   τ_mem := tauB_mem_Gmat
   Qx_le := Qmat_le_Hmat.trans Hmat_le_Gmat
   Cx_le := Hmat_le_Gmat
@@ -47,7 +47,7 @@ theorem schurSetting_Gmat
   xy_ne := xmat_ne_xmatTau
   Z_low := by
     have h1 : Nat.card ↥(Qmat ⊓ conjSub tauB Qmat) = 2 ^ 13 := natCard_ZMat
-    rw [h1, natCard_Qmat]
+    rw [h1, ComponentClassification.RankTwoSporadic.Monster.natCard_Qmat]
     norm_num
   Z_big := by
     have h1 : Nat.card ↥(Qmat ⊓ conjSub tauB Qmat) = 2 ^ 13 := natCard_ZMat

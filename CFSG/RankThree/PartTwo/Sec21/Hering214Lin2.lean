@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec21.Hering214Syl
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherConjAutInner
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.RankThree.PartTwo.Sec21.Hering214L3Std
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -189,7 +193,7 @@ theorem eInvFourFact_of_explicit (ι : S →* Y) (hι : Function.Injective ι)
         rw [← hv']; group
       rw [this]
       exact v.2
-  have hW₀ab : IsElemAbelian 2 W₀ := isElemAbelian_closure_pair hiu₁ hiu₂ hiu
+  have hW₀ab : IsElemAbelian 2 W₀ := LocalAnalysis.WeakClosure81.Sp44.w183finSp44_isElemAbelian_closure_pair hiu₁ hiu₂ hiu
   have hW₀4 : Nat.card W₀ = 4 := card_closure_pair hiu₁ hiu₂ hiu hiu₁1 hiu₂1 hiu₁₂
   refine eInvFourFact_of_sylow hZ hout hsyl hE₀card hE₀exp hW₀ab hW₀4 hinv ?_
   refine ⟨ι a, Subgroup.subset_closure (Set.mem_insert _ _), ι u₁,
@@ -202,31 +206,6 @@ end Explicit
 section Two
 
 variable {K : Type} [Field K] [Finite K]
-
-omit [Finite K] in
-theorem subsingleton_units_of_natCard_eq_two (hK : Nat.card K = 2) : Subsingleton Kˣ :=
-  (Nat.card_eq_one_iff_unique.mp (by rw [Nat.card_units, hK])).1
-
-omit [Finite K] in
-theorem eq_zero_or_eq_one_of_natCard_eq_two (hK : Nat.card K = 2) (x : K) : x = 0 ∨ x = 1 := by
-  have := subsingleton_units_of_natCard_eq_two hK
-  by_cases hx : x = 0
-  · exact Or.inl hx
-  · right
-    have h : Units.mk0 x hx = 1 := Subsingleton.elim _ _
-    simpa using congrArg Units.val h
-
-omit [Finite K] in
-theorem ringEquiv_eq_one_of_natCard_eq_two (hK : Nat.card K = 2) (σ : K ≃+* K) : σ = 1 := by
-  ext x
-  rcases eq_zero_or_eq_one_of_natCard_eq_two hK x with rfl | rfl
-  · simp
-  · simp
-
-theorem charP_two_of_natCard_eq_two (hK : Nat.card K = 2) : CharP K 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := Fintype.ofFinite K
-  exact charP_of_card_eq_prime (by rw [← Nat.card_eq_fintype_card]; exact hK)
 
 omit [Finite K] in
 theorem det_eq_one_of_natCard_eq_two (hK : Nat.card K = 2) {n : ℕ} (A : GL (Fin n) K) :
@@ -260,7 +239,7 @@ theorem inner_of_pow_three_eq_one (hK : Nat.card K = 2) {n : ℕ} (hn : 3 ≤ n)
     {α : MulAut (projectiveSL n K)} (hα : α ^ 3 = 1) :
     ∃ y : projectiveSL n K, α = MulAut.conj y := by
   obtain ⟨A, rfl⟩ :=
-    exists_conjAut_of_pow_three_eq_one (ringEquiv_eq_one_of_natCard_eq_two hK) hn hα
+    exists_conjAut_of_pow_three_eq_one (StandardType.ggOmW6dB_ringEquiv_eq_one hK) hn hα
   obtain ⟨y, hy⟩ := conjAut_mem_range_conj_of_det_eq_pow (A := A) (μ := 1)
     (by rw [det_eq_one_of_natCard_eq_two hK A, one_pow])
   exact ⟨y, hy.symm⟩
@@ -285,18 +264,6 @@ end Two
 section Orders
 
 variable {K : Type} [Field K] [Finite K]
-
-omit [Finite K] in
-theorem card_specialLinearGroup_four (hK : Nat.card K = 2) :
-    Nat.card (SpecialLinearGroup (Fin 4) K) = 20160 := by
-  rw [Nat.card_congr (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 4 K).toEquiv]
-  exact CFSG.Open.StatedAPI.card_statedSL_four_of_card_eq_two hK
-
-omit [Finite K] in
-theorem card_specialLinearGroup_five (hK : Nat.card K = 2) :
-    Nat.card (SpecialLinearGroup (Fin 5) K) = 9999360 := by
-  rw [Nat.card_congr (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 5 K).toEquiv]
-  exact CFSG.Open.StatedAPI.card_statedSL_five_of_card_eq_two hK
 
 theorem card_sylow_three_four (hK : Nat.card K = 2) (P : Sylow 3 (projectiveSL 4 K)) :
     Nat.card P = 9 := by
@@ -341,7 +308,7 @@ theorem eInvFourFact_projectiveSL_two (hK : Nat.card K = 2) {n : ℕ} (hn : 3 �
     (hvb₂ : Four4 u₁ u₂ vb₂) (ha₁ : a * u₁ = va₁ * a) (ha₂ : a * u₂ = va₂ * a)
     (hb₁ : b * u₁ = vb₁ * b) (hb₂ : b * u₂ = vb₂ * b) (hmove : a * u₁ ≠ u₁ * a) :
     EInvFourFact (projectiveSL n K) := by
-  have := charP_two_of_natCard_eq_two hK
+  have := charP_two_of_card_two hK
   exact eInvFourFact_of_explicit (embedTwo K n) (embedTwo_injective hK (by omega))
     (center_projectiveSL_eq_bot hK (by omega)) (fun α hα => inner_of_pow_three_eq_one hK hn hα)
     hsyl ha3 hb3 hab hdist hu₁ hu₂ hu hu₁1 hu₂1 hu₁₂ hva₁ hva₂ hvb₁ hvb₂ ha₁ ha₂ hb₁ hb₂ hmove
@@ -429,22 +396,13 @@ section Model
 
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 
-theorem exists_mulEquiv_projectiveSL_of_psl_two_one {X : Type} [Group X] {n : ℕ}
-    (h : StatedClassicalModel X .PSL n 2 1) :
-    ∃ (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = 2 ∧
-      Nonempty (X ≃* projectiveSL n K) := by
-  obtain ⟨-, K, hF, hfin, hK, ⟨e⟩⟩ := h
-  exact ⟨K, hF, hfin, by rw [hK, pow_one], ⟨e.trans
-    ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj n K).symm.trans
-      (LinearCover.projectiveSpecialLinearEquivProjectiveSL n K))⟩⟩
-
 theorem eInvFourFact_of_psl_two_one {X : Type} [Group X]
     (h : StatedClassicalModel X .PSL 4 2 1 ∨ StatedClassicalModel X .PSL 5 2 1) :
     EInvFourFact X := by
   rcases h with h | h
-  · obtain ⟨K, _, _, hK, ⟨e⟩⟩ := exists_mulEquiv_projectiveSL_of_psl_two_one h
+  · obtain ⟨K, _, _, hK, ⟨e⟩⟩ := Quasithin.H13.OddSyl.exists_projectiveSL_of_psl_two_one h
     exact EInvFourFact.of_mulEquiv e (eInvFourFact_projectiveSL_four hK)
-  · obtain ⟨K, _, _, hK, ⟨e⟩⟩ := exists_mulEquiv_projectiveSL_of_psl_two_one h
+  · obtain ⟨K, _, _, hK, ⟨e⟩⟩ := Quasithin.H13.OddSyl.exists_projectiveSL_of_psl_two_one h
     exact EInvFourFact.of_mulEquiv e (eInvFourFact_projectiveSL_five hK)
 
 end Model

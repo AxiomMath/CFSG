@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AL46
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,53 +11,16 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
-private lemma tau_conj_x1x2_of (h : Ctx t L S x₁ x₂ lam rho tau) :
-    tau * (x₁ * x₂) * tau⁻¹ = (x₁ * x₂)⁻¹ := by
-  have hcomm_inv : x₁⁻¹ * x₂⁻¹ = (x₁ * x₂)⁻¹ := by
-    have := congrArg Inv.inv h.wreath.comm.symm
-    simpa [mul_inv_rev] using this
-  calc tau * (x₁ * x₂) * tau⁻¹
-      = (tau * x₁ * tau⁻¹) * (tau * x₂ * tau⁻¹) := by group
-    _ = x₁⁻¹ * x₂⁻¹ := by rw [h.tau_x₁, h.tau_x₂]
-    _ = (x₁ * x₂)⁻¹ := hcomm_inv
-
-private lemma x1x2_tau_sq (h : Ctx t L S x₁ x₂ lam rho tau) (h44 : tau ^ 2 = 1) :
-    (tau * (x₁ * x₂)) * (tau * (x₁ * x₂)) = 1 := by
-  have hconj := tau_conj_x1x2_of h
-  have hτ2 : tau * tau = 1 := by rw [← pow_two]; exact h44
-  calc (tau * (x₁ * x₂)) * (tau * (x₁ * x₂))
-      = (tau * (x₁ * x₂) * tau⁻¹) * (tau * tau) * (x₁ * x₂) := by group
-    _ = (x₁ * x₂)⁻¹ * 1 * (x₁ * x₂) := by rw [hconj, hτ2]
-    _ = 1 := by group
-
-omit [Finite G] in
-private lemma mem_zpowers_eq_one_or_eq {z g : G} (hz : z * z = 1) (hg : g ∈ zpowers z) :
-    g = 1 ∨ g = z := by
-  let H : Subgroup G :=
-    { carrier := {g : G | g = 1 ∨ g = z}
-      one_mem' := Or.inl rfl
-      mul_mem' := by
-        rintro a b (rfl | rfl) (rfl | rfl)
-        · exact Or.inl (by simp)
-        · exact Or.inr (by simp)
-        · exact Or.inr (by simp)
-        · exact Or.inl (by rw [hz])
-      inv_mem' := by
-        rintro a (rfl | rfl)
-        · exact Or.inl (by simp)
-        · exact Or.inr (by rw [inv_eq_of_mul_eq_one_right hz]) }
-  exact (Subgroup.zpowers_le.mpr (show z ∈ H from Or.inr rfl)) hg
-
 private theorem exists_conj_of_invol_outer (h : Ctx t L S x₁ x₂ lam rho tau)
     (h43 : twoCore t = zpowers t) (htau : ∃ g : G, g * t * g⁻¹ = tau)
     (httau : ∃ g : G, g * t * g⁻¹ = t * tau) {γ : G} (hγ : γ ∈ invCent t)
     (hγout : γ ∉ twoCore t ⊔ L) (hγ2 : γ ^ 2 = 1) :
     ∃ g : G, g * t * g⁻¹ = γ := by
-  have ht2 : t * t = 1 := t_mul_self h.hyp
+  have ht2 : t * t = 1 := S4B.p12a_hyp_t_sq h.hyp
   obtain ⟨k, _hk, p, hp, hkp⟩ :=
     h.invol_outer γ hγ hγout (by rw [hγ2]; exact Subgroup.one_mem _)
   have hpt : p ∈ zpowers t := by rw [← h43]; exact hp
-  rcases mem_zpowers_eq_one_or_eq ht2 hpt with hp1 | hpt'
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 hpt with hp1 | hpt'
   · rw [hp1, one_mul] at hkp
     obtain ⟨g₀, hg₀⟩ := htau
     refine ⟨k⁻¹ * g₀, ?_⟩
@@ -128,7 +92,7 @@ theorem exists_mem_tG_of_normal_E8 (h : Ctx t L S x₁ x₂ lam rho tau)
       have htw : Commute t (tau * (x₁ * x₂)) := ht_tau.mul_right ht_x
       dsimp only [γ]
       rw [show t * tau * (x₁ * x₂) = t * (tau * (x₁ * x₂)) by group, htw.mul_pow 2,
-        show t ^ 2 = 1 by rw [pow_two]; exact t_mul_self h.hyp,
+        show t ^ 2 = 1 by rw [pow_two]; exact S4B.p12a_hyp_t_sq h.hyp,
         show (tau * (x₁ * x₂)) ^ 2 = 1 by rw [pow_two]; exact hww, mul_one]
     obtain ⟨g, hg⟩ := exists_conj_of_invol_outer h h43 htau httau hγinv hγout hγ2
     exact ⟨g, γ, by rw [hE]; exact Subgroup.subset_closure (by simp [γ]), hg⟩

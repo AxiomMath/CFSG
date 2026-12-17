@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFactC31Orb
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 

@@ -195,7 +195,7 @@ theorem excluded433_C (r : ℕ) (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeI
     ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
   have hc : TauCeti.ValidLieTypeIndex.characteristic ⟨.C r q, hv⟩ = q.p :=
     TauCeti.LieTypeIndex.characteristic_C r q
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.C r q, hv⟩
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.C r q, hv⟩
   refine hG.false_of_four_le_localRank
     (p := TauCeti.ValidLieTypeIndex.characteristic ⟨.C r q, hv⟩)
     (e.trans (CFSG.QuasithinUnique.SQTK.typeCGroupEquivStatedProj r q hv)) Fact.out
@@ -226,7 +226,7 @@ theorem excluded433_B2_odd_of_two_le (q : TauCeti.PrimePower)
   intro G _ _ hG e
   have hc : TauCeti.ValidLieTypeIndex.characteristic ⟨.B 2 q, hv⟩ = q.p :=
     TauCeti.LieTypeIndex.characteristic_B 2 q
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.B 2 q, hv⟩
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.B 2 q, hv⟩
   refine hG.false_of_four_le_localRank
     (p := TauCeti.ValidLieTypeIndex.characteristic ⟨.B 2 q, hv⟩)
     (e.trans (CFSG.QuasithinUnique.SQTK.typeB2GroupEquivStatedProj q hv)) Fact.out

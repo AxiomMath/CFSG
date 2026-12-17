@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.FiveThreeAlt.A7Module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.Alt7FourLocal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -18,7 +21,7 @@ theorem trivial_of_quad (ρ : Representation (ZMod 2) G W) {L : Subgroup G}
     (h : ∀ l₁ ∈ L, ∀ l₂ ∈ L, ∀ w ∈ U', ρ l₁ (ρ l₂ w - w) = ρ l₂ w - w) :
     ∀ l ∈ L, ∀ w ∈ U', ρ l w = w := by
   classical
-  have hsimple := isSimpleGroup_alt7
+  have hsimple := alt7_simple
   have hsL : IsSimpleGroup ↥L := eL.isSimpleGroup
   let Φ₀ : ↥L → (↥U' →ₗ[ZMod 2] W) := fun l => (ρ l - LinearMap.id).comp U'.subtype
   let Φ : ↥L →* Multiplicative (↥U' →ₗ[ZMod 2] W) :=
@@ -46,7 +49,7 @@ theorem trivial_of_quad (ρ : Representation (ZMod 2) G W) {L : Subgroup G}
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal Φ.ker with hb | ht
   · exfalso
     have hinj : Function.Injective Φ := (MonoidHom.ker_eq_bot_iff Φ).1 hb
-    obtain ⟨a, b, hab⟩ := exists_ne_comm_alt7
+    obtain ⟨a, b, hab⟩ := alt7_nonab
     apply hab
     have : eL.symm a * eL.symm b = eL.symm b * eL.symm a := by
       apply hinj
@@ -63,7 +66,7 @@ theorem trivial_of_quad (ρ : Representation (ZMod 2) G W) {L : Subgroup G}
 
 theorem finrank_eq_four_of_card_sixteen [Finite W] {M : Submodule (ZMod 2) W} (h : Nat.card M = 16) :
     finrank (ZMod 2) M = 4 := by
-  have h1 := natCard_submodule_zmod2 M
+  have h1 := natCard_submodule_eq M
   rw [h] at h1
   have h' : 2 ^ finrank (ZMod 2) M = 2 ^ 4 := by rw [← h1]; norm_num
   exact Nat.pow_right_injective (le_refl 2) h'

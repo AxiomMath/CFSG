@@ -17,7 +17,7 @@ theorem orderOf_mul_ne_two (hD : IsRootInvolutionSet D) {d a b x : G} (hd : d �
     (hdx : ¬ Commute d x) (hodd : Odd (orderOf (d * x))) : orderOf (x * (a * b)) ≠ 2 := by
   intro h2
   have hu2 := (commute_of_mem_rootSet_pair hD hd ha hb).2
-  have hc : Commute x (a * b) := (commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hx) hu2).2
+  have hc : Commute x (a * b) := (commute_iff_sq_eq_one (hD.mul_self_eq_one hx) hu2).2
     (by rw [← h2, pow_orderOf_eq_one])
   exact not_opposite_of_commute_mul hD hd ha hb hab hx hc ⟨hdx, hodd⟩
 
@@ -148,7 +148,7 @@ theorem commute_of_twoOdd (h : Hyp G D) {d a b x : G} (hd : d ∈ D) (ha : a ∈
       rw [hxu] at hdvd
       have hm1 := eq_one_of_two_mul_dvd_two_pow hm hdvd
       rw [hm1, mul_one] at hxu
-      exact hxu2 ((commute_iff_mul_sq_eq_one hx2 hu2).2 (by rw [← hxu, pow_orderOf_eq_one]))
+      exact hxu2 ((commute_iff_sq_eq_one hx2 hu2).2 (by rw [← hxu, pow_orderOf_eq_one]))
     · exact ⟨hnc, ho⟩
   have hb'x : ¬ Commute b' x := fun hc => hwx.1 ((hb'T.2 x hx).1 hc)
   have hoxb' : Odd (orderOf (x * b')) := by
@@ -159,7 +159,7 @@ theorem commute_of_twoOdd (h : Hyp G D) {d a b x : G} (hd : d ∈ D) (ha : a ∈
   have hz2 : z * z = 1 := by
     rw [hz, ← pow_add, ← two_mul, ← hxu, pow_orderOf_eq_one]
   have heab' : Commute ea b' :=
-    (commute_iff_mul_sq_eq_one hea2 hb'2).2 (by rw [sq, ← hzeb, hz2])
+    (commute_iff_sq_eq_one hea2 hb'2).2 (by rw [sq, ← hzeb, hz2])
   have hzb' : Commute z b' := by rw [hzeb]; exact heab'.mul_left (Commute.refl b')
   have hzxb' : Commute z (x * b') := hzx.mul_right hzb'
   have hxea : x * ea = z * (x * b') := by

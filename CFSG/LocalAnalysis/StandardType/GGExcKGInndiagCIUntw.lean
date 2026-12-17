@@ -30,6 +30,7 @@ public import Certificates.Certificate119
 public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -42,20 +43,7 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Universa
   CFSG.LieType.Steinberg.CentralExt.MinusculeClosed CFSG.LieType.SeitzGeneration
 open CFSG.Open (IsElemAbelian)
 
-private theorem ciaMap {K A : Type*} [Group K] [Group A] (Φ : K →* A)
-    (hΦ : Function.Injective Φ) {p : ℕ} {E : Subgroup K} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.map Φ) ∧ Nat.card (E.map Φ) = Nat.card E := by
-  refine ⟨⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩, Subgroup.card_map_of_injective hΦ⟩
-  · obtain ⟨_, a, ha, rfl⟩ := a
-    obtain ⟨_, b, hb, rfl⟩ := b
-    apply Subtype.ext
-    have h : a * b = b * a := congrArg Subtype.val (hE.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-    show Φ a * Φ b = Φ b * Φ a
-    rw [← map_mul, ← map_mul, h]
-  · obtain ⟨y, hy, rfl⟩ := hx
-    rw [← map_pow, hE.2 y hy, map_one]
-
-private theorem ciaComap {K G : Type*} [Group K] [Group G] (ψ : K →* G)
+public theorem ciaComap {K G : Type*} [Group K] [Group G] (ψ : K →* G)
     (hinj : Function.Injective ψ) {p : ℕ} {E : Subgroup G} (hEr : E ≤ ψ.range)
     (hE : IsElemAbelian p E) :
     IsElemAbelian p (E.comap ψ) ∧ Nat.card (E.comap ψ) = Nat.card E := by
@@ -68,7 +56,7 @@ private theorem ciaComap {K G : Type*} [Group K] [Group G] (ψ : K →* G)
     rw [Subgroup.map_comap_eq_self hEr] at h1
     exact h1
 
-private theorem ciaDvdSq {f p : ℕ} (hreg : GGExcRegime p f) : p ∣ (2 ^ f) ^ 2 - 1 := by
+public theorem ciaDvdSq {f p : ℕ} (hreg : GGExcRegime p f) : p ∣ (2 ^ f) ^ 2 - 1 := by
   have ha : 1 ≤ 2 ^ f := Nat.one_le_two_pow
   have h1 : (2 ^ f) ^ 2 - 1 = (2 ^ f - 1) * (2 ^ f + 1) := by
     have : 1 ≤ (2 ^ f) ^ 2 := Nat.one_le_pow _ _ (by omega)
@@ -78,13 +66,7 @@ private theorem ciaDvdSq {f p : ℕ} (hreg : GGExcRegime p f) : p ∣ (2 ^ f) ^ 
   · exact h.mul_right _
   · exact h.mul_left _
 
-private theorem ciaOrder_dvd_two {p q : ℕ} (hq : 0 < q) (h : p ∣ q ^ 2 - 1) :
-    orderOf ((q : ℕ) : ZMod p) ∣ 2 := by
-  have h0 : (((q ^ 2 - 1 : ℕ)) : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff _ p).2 h
-  rw [Nat.cast_sub (Nat.one_le_pow _ _ hq), Nat.cast_pow, Nat.cast_one, sub_eq_zero] at h0
-  exact orderOf_dvd_of_pow_eq_one h0
-
-private theorem ciaFixCard_one {p : ℕ} (_hp : p.Prime) (R : ℕ) :
+public theorem ciaFixCard_one {p : ℕ} (_hp : p.Prime) (R : ℕ) :
     GGFixCard p (1 : Equiv.Perm (Fin R)) = p ^ R := by
   have : NeZero p := ⟨_hp.ne_zero⟩
   unfold GGFixCard

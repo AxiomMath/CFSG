@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.S1911C7c
 public import CFSG.ClassicalInvolution.AschTight.Hall196Idx2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -20,7 +23,7 @@ theorem le_inf_sup (hd : Sec19DataT p f K z S W L t V) : W ≤ (S : Subgroup G) 
 theorem card_inf_sup (hd : Sec19DataT p f K z S W L t V) :
     Nat.card ↥((S : Subgroup G) ⊓ K ⊔ V) = 2 * Nat.card W := by
   have hd0 := hd.toSec19Data
-  have h := Hall196.card_sup_mul_card_inf' (A := (S : Subgroup G) ⊓ K) (C := V)
+  have h := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := (S : Subgroup G) ⊓ K) (B := V)
     (fun v hv => le_normalizer_inf hd0 (hd.hWS (hd.leW hv)))
   have hbot : (S : Subgroup G) ⊓ K ⊓ V = ⊥ := by
     rw [eq_bot_iff, ← inf_member_eq_bot hd]
@@ -39,7 +42,7 @@ theorem conj_eq_mul_of_mem_inf_sup (hd : Sec19DataT p f K z S W L t V) {x : G}
     have h1 : r * t * r⁻¹ = t := by rw [hcomm r hrW t (mem_W hd)]; group
     rw [h1] at hrt
     exact hI.ne_one (mul_eq_left.mp hrt.symm)
-  have hw : r⁻¹ * x ∈ W := inv_mul_mem_of_not_mem_of_card_two_mul (le_inf_sup hd)
+  have hw : r⁻¹ * x ∈ W := OddStandard.Harada75.inv_mul_mem_of_card (le_inf_sup hd)
     (card_inf_sup hd) (Subgroup.mem_sup_left hr) hx hrW hxW
   have hwt : r⁻¹ * x * t = t * (r⁻¹ * x) := hcomm _ hw t (mem_W hd)
   calc x * t * x⁻¹ = r * (r⁻¹ * x * t) * (r⁻¹ * x)⁻¹ * r⁻¹ := by group
@@ -100,7 +103,7 @@ theorem card_le_four_of_le_inf_sup (hd : Sec19DataT p f K z S W L t V) {E : Subg
     refine hfin {1, z, x, x * z} (fun y hy => ?_) Finset.card_le_four
     by_cases hyW : y ∈ W
     · rcases hsmall y hy hyW with h | h <;> simp [h]
-    · have hw : x⁻¹ * y ∈ W := inv_mul_mem_of_not_mem_of_card_two_mul (le_inf_sup hd)
+    · have hw : x⁻¹ * y ∈ W := OddStandard.Harada75.inv_mul_mem_of_card (le_inf_sup hd)
         (card_inf_sup hd) hxP (hEP hy) hxW hyW
       have hwE : x⁻¹ * y ∈ E := E.mul_mem (E.inv_mem hxE) hy
       have e : y = x * (x⁻¹ * y) := by group

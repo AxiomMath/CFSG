@@ -51,7 +51,7 @@ private theorem cenB_eq (c : ℕ) : cenB c = (wE c).all fun i =>
 private theorem cenI_eq (L : List (List ℕ)) (i : List ℕ) (C Ag : List (List ℕ))
     (hC : L.filter (fun x => mul8 x i == mul8 i x) = C)
     (hA : C.filter (fun x => pow8 x 15 == one8) = Ag) : cenI L i = cenR C Ag i := by
-  rw [cenI, hC, hA]
+  simp only [cenI, hC, hA]
 
 private theorem filter_comm_unpackM (L : List ℕ) (p : ℕ) (CP : List ℕ)
     (h : (L.filter fun x => mulP x p == mulP p x) == CP) :

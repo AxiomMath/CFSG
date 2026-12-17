@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviGen
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviNoInv
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOLayer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4K2L2Nine
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4K2Y
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -29,7 +31,7 @@ theorem kaL2_no_hyp_field (hF : L2Field F) (e : K ≃* L2 F) (σ₀ : F ≃+* F)
       (kaL2Cover_central e) (kaSlMap σ₀) (kaL2Cover_field e σ₀) (kaFix (kaSlMap σ₀)) le_rfl
       (Subgroup.isPerfect_iff.mp hLq.1) (fun g hg => hg) hLq
       (fun p hp hp2 e'' hord _ hfix =>
-        kaL2_field_rigid e σ₀ hσ₀ (kaL2_two_ne_zero hF.1) hp hp2 e'' hord hfix) p hp hp2 P hP
+        kaL2_field_rigid e σ₀ hσ₀ (two_ne_zero_of_odd_card' hF.1) hp hp2 e'' hord hfix) p hp hp2 P hP
 
 theorem kaL2_mem_innDiag_of_hyp (hF : L2Field F) (e : K ≃* L2 F) {α : MulAut K}
     (hα : α * α = 1) (hα1 : α ≠ 1) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -37,7 +39,7 @@ theorem kaL2_mem_innDiag_of_hyp (hF : L2Field F) (e : K ≃* L2 F) {α : MulAut 
   by_contra hαD
   obtain ⟨σ₀, h, hσ₀, hαeq⟩ := kaL2_field_class e α hα hα1 hαD
   have hP' : KAHyp (fieldAutHom e σ₀) p (P.comap (MulAut.congr (h : K ≃* K)).toMonoidHom) :=
-    kaHyp_of_congr (h : K ≃* K) (by rw [kaL2_congr_eq_mul, ← hαeq]; exact hP)
+    kaHyp_of_congr (h : K ≃* K) (by rw [congr_self_eq, ← hαeq]; exact hP)
   exact kaL2_no_hyp_field hF e σ₀ hσ₀ hp hp2 hP'
 
 end Field
@@ -54,7 +56,7 @@ theorem kaL2_hyp_dvd (hF : L2Field F) (e : K ≃* L2 F) {α : MulAut K} (hα : �
   have hinn : ∀ e' ∈ P, e' ∈ innAut K := fun e' he' =>
     kaL2_odd_mem_innAut hF e
       (kaL2_dihedral_mem_innDiag hF e α hdih hp hp2 hPp hcomm hnorm e' he')
-      (ka_odd_of_mem_pGroup hp hp2 hPp he')
+      (odd_orderOf_of_isPGroup hp hp2 hPp he')
   have hinj : Function.Injective (MulAut.conj : K →* MulAut K) := conj_injective_of_L2 e
   have hX0p := kaInner_isPGroup hinj hPp
   have hX0C : kaInner P ≤ fixSub α := kaInner_le_fixSub hinj hcomm
@@ -84,7 +86,7 @@ theorem kaL2_card_fix_inner (hF : L2Field F) (e : K ≃* L2 F) (ε : ℤ) (hε1 
   have hordu : orderOf u = 2 := orderOf_eq_prime (by rw [sq]; exact hu2) hu1
   have hdih := (ivk_1_3a F hF K e ε hε1 hε d hd u hordu).2.1
   rw [← hu, kaL2_fixSub_eq, fixedSubgroup_conj_eq_centralizer]
-  exact card_of_isDihedralOrder hdih
+  exact SP.Local.CtW.card_of_isDihedralOrder hdih
 
 theorem kaL2_card_fix_outer (hF : L2Field F) (e : K ≃* L2 F) (ε : ℤ) (hε1 : ε = 1 ∨ ε = -1)
     (hε : (Nat.card F : ℤ) ≡ ε [ZMOD 4]) (d : ℕ) (hd : (d : ℤ) = Nat.card F + ε)
@@ -93,7 +95,7 @@ theorem kaL2_card_fix_outer (hF : L2Field F) (e : K ≃* L2 F) (ε : ℤ) (hε1 
   have hα2 : orderOf α = 2 := orderOf_eq_prime (by rw [sq]; exact hα) hα1
   have hdih := (ivk_1_3b F hF K e ε hε1 hε d hd α hαD hout hα2).2.1
   rw [kaL2_fixSub_eq]
-  exact card_of_isDihedralOrder hdih
+  exact SP.Local.CtW.card_of_isDihedralOrder hdih
 
 theorem kaTwoY_L2 (hF : L2Field F) (e : K ≃* L2 F) : KATwoY K := by
   intro α β hα2 hα1 hβ2 hβ1 p hp hp2 P Q hP hQ

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Quasithin.Background.A3ComponentsBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -419,25 +420,10 @@ section Image
 
 variable {A B : Type*} [Group A] [Group B]
 
-theorem centralizer_singleton_inf_range {φ : A →* B} (hφ : Function.Injective φ) (a : A) :
-    centralizer ({φ a} : Set B) ⊓ φ.range = (centralizer ({a} : Set A)).map φ := by
-  ext y
-  rw [Subgroup.mem_inf]
-  constructor
-  · rintro ⟨hy, ⟨z, rfl⟩⟩
-    refine ⟨z, ?_, rfl⟩
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-    exact hφ (by rw [map_mul, map_mul]; exact mem_centralizer_singleton_iff.1 hy)
-  · rintro ⟨z, hz, rfl⟩
-    refine ⟨?_, ⟨z, rfl⟩⟩
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hz
-    rw [mem_centralizer_singleton_iff]
-    exact hz.map φ
-
 theorem card_centralizer_singleton_inf_range {φ : A →* B} (hφ : Function.Injective φ) (a : A) :
     Nat.card (centralizer ({φ a} : Set B) ⊓ φ.range : Subgroup B) =
       Nat.card (centralizer ({a} : Set A)) := by
-  rw [centralizer_singleton_inf_range hφ, Subgroup.card_map_of_injective hφ]
+  rw [centralizer_inf_range_eq_map hφ, Subgroup.card_map_of_injective hφ]
 
 end Image
 

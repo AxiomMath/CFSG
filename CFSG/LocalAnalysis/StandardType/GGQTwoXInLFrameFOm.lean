@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoXInLFrameFOmFrame
 public import CFSG.LocalAnalysis.StandardType.GGQTwoXInLFrameFTorus2
 public import CFSG.LocalAnalysis.StandardType.GGQTwoXInLFrameFOm2
 public import CFSG.LieType.SemisimpleCentralizers.HeldCompTrivSU
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 

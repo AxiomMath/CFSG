@@ -4,10 +4,11 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2TableBNbrFrame
 public import CFSG.LocalAnalysis.StandardType.GGQ2TableBNbrUnit
 public import CFSG.LocalAnalysis.StandardType.GGQ2TableBNbrPlaneZero
 public import CFSG.LocalAnalysis.StandardType.GGQ2TableBNbrPlaneExt
-public import CFSG.LocalAnalysis.StandardType.GGQ2TableBNbrExc
 public import CFSG.LocalAnalysis.StandardType.GGQ2NoTwoNodeExc
 public import CFSG.LocalAnalysis.StandardType.GGQ2FrameSmall
 public import CFSG.LocalAnalysis.StandardType.GGQ2ClassicalPlacementHolds
+import Certificates.Kernel.ExcExt.InLNbrAll
+public import CFSG.LocalAnalysis.StandardType.GGQ2TableBNbrExcBase
 
 public section
 
@@ -41,7 +42,7 @@ theorem nbrWeylData_catalogue (kind : FrameKind) :
     exact nbrWeylData_unitHeart N
   | exceptional m =>
     rw [catalogueOf_exceptional _ _ (k := .exceptional m) fun h => h]
-    exact ExcRaw.nbrWeylData_excRaw m
+    exact ExcExtK.nbrWeylData_all m
 
 section
 

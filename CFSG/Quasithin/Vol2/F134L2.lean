@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.Vol2.F134Basic
 public import CFSG.Quasithin.Vol2.F134Orders
 import CFSG.Quasithin.Vol2.GoldschmidtF134OddDickson
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -18,23 +24,11 @@ theorem nonempty_mulEquiv_psl2 {X : Type} [Group X] {p f : ℕ} [Fact p.Prime]
 theorem false_of_card_nine_of_center {X Y : Type*} [Group X] [Group Y] {Q : Subgroup X}
     (hQ : Nat.card Q = 9) (e : Q ≃* Y) (hY : Subgroup.center Y = ⊥) : False := by
   have : IsMulCommutative Q := isMulCommutative_of_card_nine hQ
-  have hc : Subgroup.center Q = ⊥ := CFSG.Quasithin.F420.center_eq_bot_of_mulEquiv' e hY
+  have hc : Subgroup.center Q = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hY
   have htop : (⊤ : Subgroup Q) = ⊥ := Subgroup.center_eq_top.symm.trans hc
   have h1 : Nat.card Q = 1 := by
     rw [← Subgroup.card_top (G := Q), htop, Subgroup.card_bot]
   omega
-
-theorem card_alternating_four : Nat.card (alternatingGroup (Fin 4)) = 12 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.card_eq_fintype_card, Nat.factorial]
-
-theorem card_perm_four : Nat.card (Equiv.Perm (Fin 4)) = 24 := by
-  rw [Nat.card_perm]
-  simp [Nat.card_eq_fintype_card, Nat.factorial]
-
-theorem card_alternating_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.card_eq_fintype_card, Nat.factorial]
 
 theorem noElemNine_psl2
     {p f : ℕ} [hp : Fact p.Prime] (hp3 : p ≠ 3) (hf : 1 ≤ f) :
@@ -58,13 +52,13 @@ theorem noElemNine_psl2
     rw [DihedralGroup.nat_card, hH] at this
     omega
   · have := Nat.card_congr e.toEquiv
-    rw [card_alternating_four, hH] at this
+    rw [card_alternatingGroup_four, hH] at this
     omega
   · have := Nat.card_congr e.toEquiv
     rw [card_perm_four, hH] at this
     omega
   · have := Nat.card_congr e.toEquiv
-    rw [card_alternating_five, hH] at this
+    rw [card_alternatingGroup_fin_five, hH] at this
     omega
   · have hHt : Nat.card H = t * p ^ m := by
       rw [Subgroup.card_eq_card_quotient_mul_card_subgroup P, hQt, hPc]
@@ -88,25 +82,13 @@ theorem noElemNine_of_statedPSL_two
   obtain ⟨e⟩ := nonempty_mulEquiv_psl2 h
   exact NoElemNine.of_mulEquiv e (noElemNine_psl2 hp3 h.1.2.1)
 
-theorem even_of_three_dvd_two_pow_sub_one {n : ℕ} (h : 3 ∣ 2 ^ n - 1) : Even n := by
-  rcases Nat.even_or_odd n with hn | ⟨k, rfl⟩
-  · exact hn
-  · exfalso
-    have hmod : 2 ^ (2 * k + 1) % 3 = 2 := by
-      rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-      norm_num
-    have h1 : 1 ≤ 2 ^ (2 * k + 1) := Nat.one_le_two_pow
-    have h0 := Nat.mod_eq_zero_of_dvd h
-    generalize 2 ^ (2 * k + 1) = x at hmod h1 h0
-    omega
-
 theorem exists_prime_dvd_four_pow_sub_one {m : ℕ} (hm : 2 ≤ m) :
     ∃ r : ℕ, r.Prime ∧ r ∣ 2 ^ m * (2 ^ (2 * m) - 1) ∧ r ≠ 2 ∧ r ≠ 3 := by
   have h4 : 4 ≤ 2 ^ m := by
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
   have hfac : 2 ^ (2 * m) - 1 = (2 ^ m - 1) * (2 ^ m + 1) := by
-    rw [mul_comm 2 m, pow_mul, sq_sub_one_eq]
+    rw [mul_comm 2 m, pow_mul, sq_sub_one']
   have hodd1 : ¬ 2 ∣ 2 ^ m - 1 := by
     intro h
     have : 2 ∣ 2 ^ m := dvd_pow_self 2 (by omega)
@@ -137,10 +119,6 @@ theorem exists_prime_dvd_four_pow_sub_one {m : ℕ} (hm : 2 ≤ m) :
       (Nat.minFac_dvd _).trans hdvd1, fun h => hodd1 ?_, h3⟩
     have := Nat.minFac_dvd (2 ^ m - 1)
     rwa [h] at this
-
-theorem card_psl2_two {m : ℕ} (hm : m ≠ 0) :
-    Nat.card PSL(2, GaloisField 2 m) = 2 ^ m * (2 ^ (2 * m) - 1) :=
-  CFSG.Quasithin.H13.NQCore.card_psl2_two_pow hm
 
 theorem even_of_psl2_two
     {n : ℕ} (hn : 2 ≤ n) (H : Subgroup PSL(2, GaloisField 2 n))
@@ -180,20 +158,20 @@ theorem even_of_psl2_two
     have h2' : 2 ∣ 2 ^ (2 * n) := dvd_pow_self 2 (by omega)
     have : 2 ∣ 2 ^ (2 * n) - 1 := (by norm_num : 2 ∣ 16).trans h16
     omega
-  · exact absurd (by rw [Nat.card_congr e.toEquiv, card_alternating_five]; norm_num) h5
+  · exact absurd (by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]; norm_num) h5
   · have hHt : Nat.card H = t * 2 ^ m := by
       rw [Subgroup.card_eq_card_quotient_mul_card_subgroup P, hQt, hPc]
     rw [hHt] at h3
     have ht3 : 3 ∣ t := ((Nat.Prime.dvd_mul Nat.prime_three).1 h3).resolve_right
       (not_three_dvd_two_pow m)
     rw [hgcd, Nat.div_one] at htq
-    exact even_of_three_dvd_two_pow_sub_one (ht3.trans htq)
+    exact even_of_three_dvd (ht3.trans htq)
   · have hm0 : m ≠ 0 := by
       rintro rfl
       rw [zero_dvd_iff] at hm
       omega
     have hc := Nat.card_congr e.toEquiv
-    rw [card_psl2_two hm0] at hc
+    rw [H13.NQCore.card_psl2_two_pow hm0] at hc
     rcases Nat.lt_or_ge m 2 with hm1 | hm2
     · have : m = 1 := by omega
       subst this

@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.G6Natural
 public import CFSG.Quasithin.Background.G6PGroup
 public import Mathlib.GroupTheory.Perm.Centralizer
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Quasithin.Background.G6Natural
 
 public section
 
@@ -174,15 +177,6 @@ theorem exists_commutator_pair {n : ℕ} (hn : 5 ≤ n) {σ : Equiv.Perm (Fin n)
 theorem indVec_apply {n : ℕ} (S : Finset (Fin n)) (i : Fin n) :
     Multiplicative.toAdd (indVec n S) i = if i ∈ S then 1 else 0 := rfl
 
-theorem permMod_mul_self {n : ℕ} (x : PermMod n) : x * x = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  have : ∀ z : ZMod 2, z + z = 0 := by decide
-  simp [this]
-
-theorem permMod_inv_eq {n : ℕ} (x : PermMod n) : x⁻¹ = x :=
-  inv_eq_of_mul_eq_one_right (permMod_mul_self x)
-
 theorem indVec_mul {n : ℕ} (S T : Finset (Fin n)) :
     indVec n S * indVec n T = indVec n (symmDiff S T) := by
   apply Multiplicative.toAdd.injective
@@ -241,15 +235,6 @@ theorem indVec_mem_coreMod {n : ℕ} {S : Finset (Fin n)} (hS : Even S.card) :
   rw [this]
   exact (ZMod.natCast_eq_zero_iff_even).2 hS
 
-private theorem zpow_eq_one_or_self {G : Type*} [Group G] {g : G} (hg : g * g = 1) (k : ℤ) :
-    g ^ k = 1 ∨ g ^ k = g := by
-  have hg2 : g ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hg
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [← Int.mul_ediv_add_emod k 2, h0, add_zero, zpow_mul, hg2, one_zpow]
-  · right
-    rw [← Int.mul_ediv_add_emod k 2, h1, zpow_add, zpow_mul, hg2, one_zpow, one_mul, zpow_one]
-
 theorem false_of_card_two {G : Type*} [Group G] {A : Subgroup G} (h : Nat.card A = 2)
     {e₁ e₂ : G} (h₁ : e₁ ∈ A) (h₂ : e₂ ∈ A) (h1 : e₁ ≠ 1) (h2 : e₂ ≠ 1) (h12 : e₁ ≠ e₂) :
     False := by
@@ -277,7 +262,7 @@ theorem isSwap_of_card_commV_eq_two {V : Type*} [CommGroup V] {n : ℕ} (hn : 5 
     have ha1 : a = 1 := congrArg Subtype.val h2
     subst ha1
     have : commV (Subgroup.zpowers (1 : MulAut V)) = ⊥ := by
-      rw [eq_bot_iff, commV_le_iff]
+      rw [eq_bot_iff, FixVLat.commV_le_iff]
       intro x hx v
       rw [Subgroup.mem_zpowers_iff] at hx
       obtain ⟨k, rfl⟩ := hx
@@ -292,7 +277,7 @@ theorem isSwap_of_card_commV_eq_two {V : Type*} [CommGroup V] {n : ℕ} (hn : 5 
       show β (coreAct n σ u * u⁻¹) = _
       rw [map_mul, map_inv, hσ, hequiv]
     rw [this]
-    exact mem_commV_of_mem (Subgroup.mem_zpowers a) (β u)
+    exact AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers a) (β u)
   have he₁ : Even S₁.card := by rw [h₁]; exact even_two
   have he₂ : Even S₂.card := by rw [h₂]; exact even_two
   let u₁ : coreMod n := ⟨indVec n S₁, indVec_mem_coreMod he₁⟩
@@ -300,9 +285,9 @@ theorem isSwap_of_card_commV_eq_two {V : Type*} [CommGroup V] {n : ℕ} (hn : 5 
   have hval : ∀ (u : coreMod n), ((c u : coreMod n) : PermMod n) =
       permAct n σ u * (u : PermMod n)⁻¹ := fun u => rfl
   have hval₁ : ((c u₁ : coreMod n) : PermMod n) = indVec n (symmDiff (S₁.image σ) S₁) := by
-    rw [hval, permAct_indVec, permMod_inv_eq, indVec_mul]
+    rw [hval, permAct_indVec, CGT.PushingUpLit.CGT6.fx_inv, indVec_mul]
   have hval₂ : ((c u₂ : coreMod n) : PermMod n) = indVec n (symmDiff (S₂.image σ) S₂) := by
-    rw [hval, permAct_indVec, permMod_inv_eq, indVec_mul]
+    rw [hval, permAct_indVec, CGT.PushingUpLit.CGT6.fx_inv, indVec_mul]
   set D₁ := symmDiff (S₁.image σ) S₁ with hD₁def
   set D₂ := symmDiff (S₂.image σ) S₂ with hD₂def
   have hne : ∀ z : coreMod n, (z : PermMod n) ≠ 1 → (z : PermMod n) ≠ allOnes n → β z ≠ 1 := by
@@ -310,7 +295,7 @@ theorem isSwap_of_card_commV_eq_two {V : Type*} [CommGroup V] {n : ℕ} (hn : 5 
     have hz : z ∈ β.ker := hβ
     have hz' : (z : PermMod n) ∈ Subgroup.zpowers (allOnes n) := hker hz
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hz'
-    rcases zpow_eq_one_or_self (permMod_mul_self (allOnes n)) k with h | h
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq (CGT.PushingUpLit.CGT6.fx_mul_self (allOnes n)) k with h | h
     · exact hz1 (hk.symm.trans h)
     · exact hz2 (hk.symm.trans h)
   have hcard4 : ∀ S : Finset (Fin n), S.card = 2 →
@@ -349,10 +334,10 @@ theorem isSwap_of_card_commV_eq_two {V : Type*} [CommGroup V] {n : ℕ} (hn : 5 
     have hz : β (c u₁ * (c u₂)⁻¹) = 1 := by rw [map_mul, map_inv, h, mul_inv_cancel]
     refine hne (c u₁ * (c u₂)⁻¹) ?_ ?_ hz
     · show ((c u₁ : coreMod n) : PermMod n) * ((c u₂ : coreMod n) : PermMod n)⁻¹ ≠ 1
-      rw [hval₁, hval₂, permMod_inv_eq, indVec_mul]
+      rw [hval₁, hval₂, CGT.PushingUpLit.CGT6.fx_inv, indVec_mul]
       exact hD₁₂ne
     · show ((c u₁ : coreMod n) : PermMod n) * ((c u₂ : coreMod n) : PermMod n)⁻¹ ≠ allOnes n
-      rw [hval₁, hval₂, permMod_inv_eq, indVec_mul]
+      rw [hval₁, hval₂, CGT.PushingUpLit.CGT6.fx_inv, indVec_mul]
       exact hD₁₂u
   exact false_of_card_two hcard (hcomm u₁) (hcomm u₂) e1 e2 e12
 
@@ -361,7 +346,7 @@ private theorem card_centralizer_swap (n : ℕ) {x y : Fin n} (h : x ≠ y) :
     Nat.card (Subgroup.centralizer ({Equiv.swap x y} : Set (Equiv.Perm (Fin n)))) =
       (n - 2)! * 2 := by
   have hc : (Equiv.swap x y).cycleType = {2} := by
-    rw [(Equiv.Perm.isCycle_swap h).cycleType, Equiv.Perm.card_support_swap h]
+    rw [(Equiv.Perm.isCycle_swap h).cycleType, Equiv.Perm.card_supportFinset_swap h]
   rw [Equiv.Perm.nat_card_centralizer, hc]
   simp
 
@@ -418,3 +403,37 @@ theorem not_central_in_sylow_of_isSwap {V : Type*} [CommGroup V] {n : ℕ} (hn :
 end G6
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13.A6.A6L76C
+
+public theorem mem_zpowers_allOnes_iff {n : ℕ} (x : G6.PermMod n) :
+    x ∈ Subgroup.zpowers (G6.allOnes n) ↔ x = 1 ∨ x = G6.allOnes n := by
+  have h2 : G6.allOnes n * G6.allOnes n = 1 := CGT.PushingUpLit.CGT6.fx_mul_self _
+  have hinv : (G6.allOnes n)⁻¹ = G6.allOnes n := inv_eq_of_mul_eq_one_right h2
+  have key : ∀ k : ℤ, G6.allOnes n ^ k = 1 ∨ G6.allOnes n ^ k = G6.allOnes n := by
+    intro k
+    induction k using Int.induction_on with
+    | zero => exact Or.inl (zpow_zero _)
+    | succ i ih =>
+      rw [zpow_add_one]
+      rcases ih with h | h <;> rw [h]
+      · exact Or.inr (one_mul _)
+      · exact Or.inl h2
+    | pred i ih =>
+      rw [zpow_sub_one]
+      rcases ih with h | h <;> rw [h]
+      · right
+        rw [one_mul]
+        exact hinv
+      · exact Or.inl (mul_inv_cancel _)
+  constructor
+  · intro hx
+    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
+    exact key k
+  · rintro (rfl | rfl)
+    · exact Subgroup.one_mem _
+    · exact Subgroup.mem_zpowers _
+
+end CFSG.Quasithin.H13.A6.A6L76C

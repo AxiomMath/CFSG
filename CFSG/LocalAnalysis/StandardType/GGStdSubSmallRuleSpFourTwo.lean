@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRuleSpFourZero
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SympInnerExport
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.SympInner
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieSp6Orb
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
 
 public section
 
@@ -16,8 +19,7 @@ open Module Polynomial CFSG.RankThree.Classical CFSG.RankThree.PartOne
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (proj)
 open CFSG.Open (StatedSp)
 open CFSG.HardMathSupport.Solomon.Coordinator
-open CFSG.LocalAnalysis.GLTheoremA.LevelLieSp6 (solvable_of_card_two_three gu_card_two_three
-  not_solvable_of_quasisimple)
+open CFSG.LocalAnalysis.GLTheoremA.LevelLieSp6 (solvable_of_card_two_three gu_card_two_three)
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ}
 
@@ -42,15 +44,6 @@ theorem primaryFactor_cases_sp (hK : Nat.card K = 2) {x : StatedSp m K} (hx : x 
   · right
     exact eq_of_monic_of_associated hmon SpFin.h3_monic
       (hirr.associated_of_dvd (SpFin.h3_irreducible hK) h2)
-
-theorem not_isQuasisimple_commutator_of_solvable {G : Type*} [Group G] {A : Subgroup G}
-    (hA : Group.IsSolvable ↥A) : ¬ CFSG.IsQuasisimple ↥⁅A, A⁆ := by
-  intro hQ
-  have hle : ⁅A, A⁆ ≤ A := Subgroup.commutator_le_self _
-  have : Group.IsSolvable ↥⁅A, A⁆ :=
-    Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)
-      (Subgroup.inclusion_injective hle)
-  exact not_solvable_of_quasisimple hQ this
 
 omit [CharP K 2] in
 theorem fixedFactor_solvable_of_two (hK : Nat.card K = 2) {x : StatedSp m K}
@@ -130,7 +123,7 @@ theorem not_isComponentOf_of_two (hK : Nat.card K = 2) {x : StatedSp 4 K} (hx3 :
   have hsum : finrank K (LinearMap.ker (spEnd x - 1)) +
       finrank K (LinearMap.range (spEnd x - 1)) = 2 * 4 := by
     have h := Submodule.finrank_add_eq_of_isCompl (SpFin.isCompl_fix_rng hx3')
-    rw [SpFin.finrank_spSpace 4] at h
+    rw [GroupTheory.WeirSylow.finrank_quadPlus_space 4] at h
     exact h
   have hfix : finrank K (LinearMap.ker (spEnd x - 1)) = spFixedDim x := by
     rw [← blocks.fixed_eq]
@@ -156,6 +149,6 @@ theorem not_isComponentOf_of_two (hK : Nat.card K = 2) {x : StatedSp 4 K} (hx3 :
       have h2 : primaryMultiplicity (spEnd x) (SpFin.h3 K) =
           finrank (AdjoinRoot (SpFin.h3 K)) (primaryComponent (spEnd x) (SpFin.h3 K)) := rfl
       exact selfDual_solvable_of_le hK blocks hhm (by omega) (by omega)
-  exact not_isQuasisimple_commutator_of_solvable hsolv hOq
+  exact ggK1Df_solvable_not_quasi hsolv hOq
 
 end CFSG.StandardType.SpFour

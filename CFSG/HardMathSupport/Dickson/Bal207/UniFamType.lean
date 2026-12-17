@@ -56,8 +56,8 @@ theorem uni_isBalSmall_of_block {X : Type} [Group X] {K J : Subgroup X} {S : Typ
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := h.finite
   have := h.charP
-  obtain ⟨eS⟩ := CFSG.ComponentClassification.RankTwoClassical.nonempty_SL2_equiv_statedSU_two
-    (K := E) (f := 3) h.card_eq_sq
+  obtain ⟨eS⟩ := OddTranspositions.PartFour.nonempty_mulEquiv_statedSU_two
+    (F := E) (f := 3) h.card_eq_sq
   let φ : ↥J →* Matrix.SpecialLinearGroup (Fin 2) (CFSG.LieType.Steinberg.fixedSubfield E 2 3) :=
     (eS.symm.toMonoidHom.comp
       (MulEquiv.subgroupCongr (unitarySU_eq_gramSU h 2)).symm.toMonoidHom).comp

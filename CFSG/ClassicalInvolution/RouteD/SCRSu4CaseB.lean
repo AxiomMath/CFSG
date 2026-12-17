@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.SCRSu4Witt
+import CFSG.Mathlib.Data.Matrix.Basis
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -17,15 +19,6 @@ variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p]
 section Roots
 
 variable {F : Type*} [Field F] {n : ℕ}
-
-theorem single_comm_diag (d : Fin n → F) (i j : Fin n) (c : F) (h : d i = d j) :
-    Matrix.single i j c * Matrix.diagonal d = Matrix.diagonal d * Matrix.single i j c := by
-  ext a b
-  rw [Matrix.mul_diagonal, Matrix.diagonal_mul]
-  by_cases hab : i = a ∧ j = b
-  · obtain ⟨rfl, rfl⟩ := hab
-    simp [h, mul_comm]
-  · simp [hab]
 
 theorem rootMatrix_comm_diag (σ : F ≃+* F) (d : Fin n → F) (i j : Fin n) (c : F)
     (h : d i = d j) (h' : d (Fin.rev j) = d (Fin.rev i)) :

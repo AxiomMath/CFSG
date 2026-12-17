@@ -57,41 +57,13 @@ theorem not_isSimpleGroup_quotient_theta {L : Type*} [Group L] [Finite L] {p : �
     obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
     exact hab (QuotientGroup.eq.mpr (hsup ▸ Subgroup.mem_top _))
 
-theorem normalizer_zpowers_le_normalizer_centralizer (c : G) :
-    Subgroup.normalizer (Subgroup.zpowers c : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer ({c} : Set G) : Set G) := by
-  have key : ∀ a ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G),
-      ∀ g ∈ Subgroup.centralizer ({c} : Set G),
-        a * g * a⁻¹ ∈ Subgroup.centralizer ({c} : Set G) := by
-    intro a ha g hg
-    have h1 : a⁻¹ * c * a ∈ Subgroup.zpowers c := by
-      have := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer _).inv_mem ha) c).mp
-        (Subgroup.mem_zpowers c)
-      simpa using this
-    obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp h1
-    have hgc : Commute g c := Subgroup.mem_centralizer_singleton_iff.mp hg
-    have hgj : g * (a⁻¹ * c * a) = (a⁻¹ * c * a) * g := by
-      rw [← hj]
-      exact (Commute.zpow_right hgc j).eq
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc a * g * a⁻¹ * c = a * (g * (a⁻¹ * c * a)) * a⁻¹ := by group
-      _ = a * ((a⁻¹ * c * a) * g) * a⁻¹ := by rw [hgj]
-      _ = c * (a * g * a⁻¹) := by group
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  refine ⟨key a ha g, fun hg => ?_⟩
-  have h2 := key a⁻¹ ((Subgroup.normalizer _).inv_mem ha) _ hg
-  have e : a⁻¹ * (a * g * a⁻¹) * a⁻¹⁻¹ = g := by group
-  rwa [e] at h2
-
 theorem conj_mem_thetaComponentsAt [Finite G] {p : ℕ} (hp : p.Prime) {c x : G}
     (hx : x ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G)) {L : Subgroup G}
     (hL : L ∈ thetaComponentsAt p c) :
     L.map (MulAut.conj x).toMonoidHom ∈ thetaComponentsAt p c := by
   set H := Subgroup.centralizer ({c} : Set G)
   have hxH : x ∈ Subgroup.normalizer (H : Set G) :=
-    normalizer_zpowers_le_normalizer_centralizer c hx
+    Sec9B.normalizer_zpowers_le_normalizer_centralizer c hx
   obtain ⟨hLH, hL0⟩ := mem_thetaComponentsAt_iff.mp hL
   let σ : MulAut H := H.normalizerMonoidHom ⟨x, hxH⟩
   have hσ : ∀ y : H, ((σ y : H) : G) = x * y * x⁻¹ := fun y => by
@@ -122,23 +94,6 @@ theorem conj_mem_thetaComponentsAt [Finite G] {p : ℕ} (hp : p.Prime) {c x : G}
     rw [hconj]
     exact this
 
-theorem commutator_mem_theta_of_ne {H : Type*} [Group H] [Finite H] {p : ℕ} (hp : p.Prime)
-    {L₁ L₂ : Subgroup H} (h₁ : L₁ ∈ thetaComponents p H) (h₂ : L₂ ∈ thetaComponents p H)
-    (hne : L₁ ≠ L₂) {a b : H} (ha : a ∈ L₁) (hb : b ∈ L₂) :
-    ⁅a, b⁆ ∈ aschbacherSolvableCore p H := by
-  set N := aschbacherSolvableCore p H
-  set π := QuotientGroup.mk' N
-  obtain ⟨hbij, -, -⟩ := theta_component_quotient_correspondence (H := H) hp
-  have hK₁ := isComponent_map_of_mem_thetaComponents hp h₁
-  have hK₂ := isComponent_map_of_mem_thetaComponents hp h₂
-  have hKne : L₁.map π ≠ L₂.map π := fun h => hne (hbij.injOn h₁ h₂ h)
-  have hcomm := (LocalCores.distinct_components_commute hK₁ hK₂).resolve_left hKne
-  have h1 : ⁅π a, π b⁆ ∈ ⁅L₁.map π, L₂.map π⁆ :=
-    Subgroup.commutator_mem_commutator (Subgroup.mem_map_of_mem π ha) (Subgroup.mem_map_of_mem π hb)
-  rw [hcomm, Subgroup.mem_bot, ← map_commutatorElement, QuotientGroup.mk'_apply,
-    QuotientGroup.eq_one_iff] at h1
-  exact h1
-
 theorem commutator_le_theta_of_ne [Finite G] {p : ℕ} (hp : p.Prime) {a : G}
     {L₁ L₂ : Subgroup G} (h₁ : L₁ ∈ thetaComponentsAt p a) (h₂ : L₂ ∈ thetaComponentsAt p a)
     (hne : L₁ ≠ L₂) :
@@ -150,7 +105,7 @@ theorem commutator_le_theta_of_ne [Finite G] {p : ℕ} (hp : p.Prime) {a : G}
     rw [← Subgroup.map_subgroupOf_eq_of_le hL₁H, ← Subgroup.map_subgroupOf_eq_of_le hL₂H, h])
   rw [Subgroup.commutator_le]
   intro g₁ hg₁ g₂ hg₂
-  have h := commutator_mem_theta_of_ne hp hL₁ hL₂ hne' (a := ⟨g₁, hL₁H hg₁⟩)
+  have h := S15K.commutator_mem_solvableCore hp hL₁ hL₂ hne' (a := ⟨g₁, hL₁H hg₁⟩)
     (b := ⟨g₂, hL₂H hg₂⟩) (by rwa [Subgroup.mem_subgroupOf]) (by rwa [Subgroup.mem_subgroupOf])
   exact Subgroup.mem_map.mpr ⟨_, h, rfl⟩
 
@@ -185,7 +140,7 @@ variable {G : Type} [Group G] [Finite G] {p : ℕ} {A : Subgroup G} {c : G} {L E
 theorem not_E_le_zpowers (h : Sec12Hyp G p A c L E) : ¬ E ≤ Subgroup.zpowers c := by
   intro hle
   have hdvd : Nat.card E ∣ Nat.card (Subgroup.zpowers c) := Subgroup.card_dvd_of_le hle
-  rw [Nat.card_zpowers, Sec12Two.orderOf_c h] at hdvd
+  rw [Nat.card_zpowers, Sec12Three.orderOf_c h] at hdvd
   have h4 : p ^ 3 ∣ p := h.pow_three_dvd_card_E.trans hdvd
   have h5 := Nat.le_of_dvd h.prime.pos h4
   have h3 := h.three_lt
@@ -260,7 +215,7 @@ theorem node122_of_inputs (hSchreier : SchreierFor InCatalog) (hTwoAction : TwoA
   by_cases hZ : p ∣ Nat.card (Subgroup.center L)
   · right
     have hqs : CFSG.IsQuasisimple L :=
-      h106 hSchreier hTwoAction G p A h.setup L (Sec12Two.L_mem_zeroStar h)
+      h106 hSchreier hTwoAction G p A h.setup L (Sec12Three.L_mem_zeroStar h)
     have hns := Sec12TwoAssembly.not_isSimpleGroup_quotient_theta h.prime hqs hZ
     rcases h108 G p A h.setup c h.c_mem h.c_ne_one L ⟨h.L_mem.1.1, h.L_mem.2⟩ with
       hs | ⟨hp5, hcen, hcard, hmodel, hcont⟩

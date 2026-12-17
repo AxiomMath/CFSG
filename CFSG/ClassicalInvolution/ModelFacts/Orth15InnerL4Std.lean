@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15InnerL4Rig
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterGen
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,12 +13,6 @@ open Matrix CFSG.ClassicalInvolution.WeakCT CFSG.ClassicalInvolution.Asc77
 open scoped MatrixGroups
 
 variable {F : Type} [Field F]
-
-theorem mem_center_of_conj_mem_center {S : Type*} [Group S] {g a : S}
-    (h : g * a * g⁻¹ ∈ Subgroup.center S) : a ∈ Subgroup.center S := by
-  have := Subgroup.Normal.conj_mem (H := Subgroup.center S) _ h g⁻¹
-  have e : g⁻¹ * (g * a * g⁻¹) * g⁻¹⁻¹ = a := by group
-  rwa [e] at this
 
 theorem u0_not_central : u0 F ∉ Subgroup.center SL(4, F) := by
   intro h
@@ -164,16 +159,16 @@ theorem alphaOf_klein_psl4 [Finite F] [Group.IsPerfect SL(4, F)] (h2 : (2 : F) �
   have hne₁ : innerHom ψ (τ (u0 F)) ≠ 1 := fun h => by
     have := hcen _ h
     rw [hτ] at this
-    exact u0_not_central (mem_center_of_conj_mem_center this)
+    exact u0_not_central (mem_center_of_conj this)
   have hne₂ : innerHom ψ (τ (x0 F)) ≠ 1 := fun h => by
     have := hcen _ h
     rw [hτ] at this
-    exact x0_not_central h2 (mem_center_of_conj_mem_center this)
+    exact x0_not_central h2 (mem_center_of_conj this)
   have hne₃ : innerHom ψ (τ (u0 F)) * innerHom ψ (τ (x0 F)) ≠ 1 := fun h => by
     rw [hb12] at h
     have := hcen _ h
     rw [hτ] at this
-    exact t0_not_central (mem_center_of_conj_mem_center this)
+    exact t0_not_central (mem_center_of_conj this)
   have hL₁ := (slayer_x0 h2 h4).map τ
   have hL₂ := hQu.map τ
   have hL₃ := (hQu.map (MulAut.conj g')).map τ

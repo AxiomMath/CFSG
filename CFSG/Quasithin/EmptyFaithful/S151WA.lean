@@ -18,7 +18,7 @@ theorem ordA_one_ne_of_factors {m P : ℕ} (hbig : P * (P ^ 2 - 1) < 2 * m)
     (hfac : ∀ p : ℕ, p.Prime → p ∣ 2 * m → p < P) (p : ℕ) (hp : p.Prime) (hp3 : 3 < p) :
     ordA 1 p ≠ m := by
   intro h
-  have h2 := two_mul_ordA_one_of_odd (hp.odd_of_ne_two (by omega))
+  have h2 := ComponentClassification.CatFactsL4U4.two_mul_ordA_one (hp.odd_of_ne_two (by omega))
   rw [h] at h2
   have hdvd : p ∣ 2 * m := ⟨p ^ 2 - 1, h2⟩
   have hpP := hfac p hp hdvd
@@ -48,14 +48,6 @@ theorem not_a38Order_604800 : ¬ A38Order 604800 :=
 theorem not_a38Order_95040 : ¬ A38Order 95040 :=
   not_a38Order_of (a := 6) (b := 1485) rfl (by decide) (by decide) (by decide) (by decide)
     (by decide) (fun p hp hp3 => ordA_one_ne_of_two_pow (N := 6) hp hp3 ⟨1485, rfl⟩ (by norm_num))
-
-theorem not_a38Order_443520 : ¬ A38Order 443520 :=
-  not_a38Order_of (a := 7) (b := 3465) rfl (by decide) (by decide) (by decide) (by decide)
-    (by decide) (fun p hp hp3 => ordA_one_ne_of_two_pow (N := 7) hp hp3 ⟨3465, rfl⟩ (by norm_num))
-
-theorem not_a38Order_244823040 : ¬ A38Order 244823040 :=
-  not_a38Order_of (a := 10) (b := 239085) rfl (by decide) (by decide) (by decide) (by decide)
-    (by decide) (fun p hp hp3 => ordA_one_ne_of_two_pow (N := 10) hp hp3 ⟨239085, rfl⟩ (by norm_num))
 
 theorem not_a38Order_10200960 : ¬ A38Order 10200960 :=
   not_a38Order_of (a := 7) (b := 79695) rfl (by decide) (by decide) (by decide) (by decide)
@@ -127,16 +119,16 @@ theorem sporadicSixNotA38_holds :
     have hN : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .M22) = 443520 :=
       CFSG.Sporadic.Mathieu.card_M22
     rw [Nat.card_congr e.toEquiv, hN] at hc
-    exact not_a38Order_443520 hc
+    exact Ch1Two.not_a38Order_443520 hc
   · obtain ⟨e⟩ := h
     have hN : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .M23) = 10200960 :=
-      card_nativeM23_1522
+      Sporadic.Schreier.m23_card
     rw [Nat.card_congr e.toEquiv, hN] at hc
     exact not_a38Order_10200960 hc
   · obtain ⟨e⟩ := h
     have hN : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .M24) = 244823040 :=
       CFSG.Sporadic.Mathieu.card_M24
     rw [Nat.card_congr e.toEquiv, hN] at hc
-    exact not_a38Order_244823040 hc
+    exact Ch1Two.not_a38Order_244823040 hc
 
 end CFSG.Quasithin

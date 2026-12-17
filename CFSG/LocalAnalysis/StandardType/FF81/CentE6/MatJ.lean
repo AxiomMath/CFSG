@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FF81.CentE6.MatSStruct
 import CFSG.LinearAlgebra.LinearGroups.Generation
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -9,14 +11,6 @@ namespace CFSG.StandardType.FF81.CentE6
 
 open scoped MatrixGroups
 open scoped Pointwise
-
-private theorem zmod2_eq_zero_or_one (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  have : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-  exact this c
-
-private theorem elem_coe (i j : Fin 6) (h : i ≠ j) :
-    ((elem i j : SL(6, ZMod 2)) : Matrix (Fin 6) (Fin 6) (ZMod 2)) = 1 + Matrix.single i j 1 := by
-  simp [elem, dite_eq_right h, Matrix.SpecialLinearGroup.transvection_coe]
 
 private theorem elem_inv_self (i j : Fin 6) (h : i ≠ j) : (elem i j)⁻¹ = elem i j := by
   simp only [elem, dite_eq_right h]
@@ -120,7 +114,7 @@ private theorem emb_single (i j : Fin 4) :
 private theorem embSL_transvection_one (i j : Fin 4) (hij : i ≠ j) :
     embSL (Matrix.SpecialLinearGroup.transvection hij 1) = elem (embIdx i) (embIdx j) := by
   apply Subtype.ext
-  rw [embSL_apply, elem_coe _ _ (embIdx_ne hij)]
+  rw [embSL_apply, elem_coe_of_ne _ _ (embIdx_ne hij)]
   rw [show ((Matrix.SpecialLinearGroup.transvection hij (1 : ZMod 2) : SL(4, ZMod 2)) :
       Matrix (Fin 4) (Fin 4) (ZMod 2)) = 1 + Matrix.single i j 1 from
     Matrix.SpecialLinearGroup.transvection_coe hij 1]
@@ -132,7 +126,7 @@ private theorem range_embSL_le_Jgrp : embSL.range ≤ Jgrp := by
   rw [Subgroup.closure_le]
   rintro _ ⟨A, hA, rfl⟩
   rcases hA with ⟨i, j, hij, c, rfl⟩
-  rcases zmod2_eq_zero_or_one c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · rw [Matrix.SpecialLinearGroup.transvection_coeff_zero]
     simp
   · rw [embSL_transvection_one i j hij]
@@ -216,17 +210,6 @@ private theorem det_of_firstcol {R : Type*} [CommRing R]
   · rw [Fin.succAbove_zero, h0 0, ite_eq_left rfl]; simp
   · intro i _ hi; rw [h0 i, ite_eq_right hi]; simp
   · intro h; exact absurd (Finset.mem_univ 0) h
-
-private theorem mem_normalizer_closure_of_conj {G : Type*} [Group G] [Finite G] {X : Set G} {g : G}
-    (h : ∀ x ∈ X, g * x * g⁻¹ ∈ Subgroup.closure X) :
-    g ∈ Subgroup.normalizer (Subgroup.closure X) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge
-  · rw [MonoidHom.map_closure, Subgroup.closure_le]
-    rintro y ⟨x, hx, rfl⟩
-    change g * x * g⁻¹ ∈ Subgroup.closure X
-    exact h x hx
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 private theorem elem_conj_zero_eq (i j : Fin 6) (hij : i ≠ j) (hi0 : i ≠ 0) (hj0 : j ≠ 0) :
     elem i j * elem 0 i * (elem i j)⁻¹ = elem 0 i * elem 0 j := by
@@ -313,7 +296,7 @@ private theorem Jgrp_le_normalizer_Sone : Jgrp ≤ Subgroup.normalizer Sone := b
   unfold Jgrp Sone
   rw [Subgroup.closure_le]
   rintro g ⟨i, j, hij, hi1, hi4, hj1, hj4, rfl⟩
-  apply mem_normalizer_closure_of_conj
+  apply mem_normalizer_closure
   rintro x ⟨k, hk1, rfl⟩
   have hi0 : i ≠ 0 := by intro h; subst h; simp at hi1
   have hj0 : j ≠ 0 := by intro h; subst h; simp at hj1
@@ -328,7 +311,7 @@ private theorem Jgrp_le_normalizer_Ssix : Jgrp ≤ Subgroup.normalizer Ssix := b
   unfold Jgrp Ssix
   rw [Subgroup.closure_le]
   rintro g ⟨i, j, hij, hi1, hi4, hj1, hj4, rfl⟩
-  apply mem_normalizer_closure_of_conj
+  apply mem_normalizer_closure
   rintro x ⟨k, hk4, rfl⟩
   have hi5 : i ≠ 5 := by intro h; subst h; simp at hi4
   have hj5 : j ≠ 5 := by intro h; subst h; simp at hj4
@@ -407,7 +390,7 @@ theorem centralizer_stdTransvection_eq :
       rw [g.2] at this
       exact one_ne_zero this
     have hl : g.1 0 0 = 1 := by
-      rcases zmod2_eq_zero_or_one (g.1 0 0) with h | h
+      rcases zmod2_cases (g.1 0 0) with h | h
       · exact absurd h hl_ne
       · exact h
     have hG0 : ∀ i, g.1 i 0 = if i = 0 then 1 else 0 := by

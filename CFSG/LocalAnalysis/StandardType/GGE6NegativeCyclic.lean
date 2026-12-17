@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTwE6HyperplaneTypes
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelAut
 public import CFSG.LieType.AlgebraicGroups.ClosedIdentityComponentFunctorial
 public import Mathlib.Tactic.IntervalCases
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_2
 
 public noncomputable section
 
@@ -532,7 +533,7 @@ theorem negative_mem_connected_of_conj_weyl_cE6
     rw [Subgroup.card_map_of_injective (MulAut.conj a).injective]
     exact hcard
   let φ0 := MulAut.congr γ φ
-  have hφ0 : GGIsReflection 3 φ0 := (F4AutRefl.ggIsReflection_congr_iff γ φ).mpr hφ
+  have hφ0 : GGIsReflection 3 φ0 := (ggIsReflection_congr_iff γ φ).mpr hφ
   let g0 := a * g * a⁻¹
   have hg0 : g0 ∈ adjointGroup .E6 L := (adjointGroup .E6 L).mul_mem
     ((adjointGroup .E6 L).mul_mem ha hg) ((adjointGroup .E6 L).inv_mem ha)

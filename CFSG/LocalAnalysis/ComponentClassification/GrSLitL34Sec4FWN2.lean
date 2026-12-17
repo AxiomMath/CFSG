@@ -12,6 +12,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCoverAutB
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InvCls
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma53
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrOddOrbitWitness
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import Certificates.Kernel.LocalComp.L34FWGlue
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public noncomputable section
 
@@ -43,68 +49,6 @@ theorem commutatorElement_mul_mul_eq {a b c d : X} (hca : Commute c a) (hcb : Co
     exact ((hca.mul_right hcdb).mul_right hca.inv_right).mul_right hcdb.inv_right
   rw [h1, hc1, mul_one, hcadb.eq, mul_inv_cancel_right, h2, had1, one_mul, hdab.eq,
     mul_inv_cancel_right]
-
-omit [Finite X] in
-theorem mem_centralizer_of_commutator_mem {J : Subgroup X} (hJ : ⁅J, J⁆ = J) {n : X}
-    (hnN : n ∈ normalizer (J : Set X))
-    (hc : ∀ j ∈ J, n * j * n⁻¹ * j⁻¹ ∈ centralizer (J : Set X)) :
-    n ∈ centralizer (J : Set X) := by
-  have key : J ≤ centralizer ({n} : Set X) := by
-    rw [← hJ, commutator_le]
-    intro j₁ hj₁ j₂ hj₂
-    rw [mem_centralizer_singleton_iff]
-    have hnj : ∀ j ∈ J, n * j * n⁻¹ ∈ J := fun j hj => (mem_normalizer_iff.mp hnN j).mp hj
-    have hc₁J : n * j₁ * n⁻¹ * j₁⁻¹ ∈ J := mul_mem (hnj j₁ hj₁) (inv_mem hj₁)
-    have hc₂J : n * j₂ * n⁻¹ * j₂⁻¹ ∈ J := mul_mem (hnj j₂ hj₂) (inv_mem hj₂)
-    have hcomm : ∀ c ∈ centralizer (J : Set X), ∀ j ∈ J, Commute c j := fun c hc' j hj =>
-      (mem_centralizer_iff.mp hc' j hj).symm
-    have h := commutatorElement_mul_mul_eq (a := j₁) (b := j₂) (c := n * j₁ * n⁻¹ * j₁⁻¹)
-      (d := n * j₂ * n⁻¹ * j₂⁻¹) (hcomm _ (hc j₁ hj₁) _ hj₁) (hcomm _ (hc j₁ hj₁) _ hj₂)
-      (hcomm _ (hc j₁ hj₁) _ hc₂J) (hcomm _ (hc j₂ hj₂) _ hj₁) (hcomm _ (hc j₂ hj₂) _ hj₂)
-    have e : n * ⁅j₁, j₂⁆ * n⁻¹ = ⁅n * j₁ * n⁻¹ * j₁⁻¹ * j₁, n * j₂ * n⁻¹ * j₂⁻¹ * j₂⁆ := by
-      simp only [commutatorElement_def]
-      group
-    rw [h] at e
-    calc ⁅j₁, j₂⁆ * n = n * ⁅j₁, j₂⁆ * n⁻¹ * n := by rw [e]
-      _ = n * ⁅j₁, j₂⁆ := by group
-  rw [mem_centralizer_iff]
-  intro j hj
-  exact mem_centralizer_singleton_iff.mp (key hj)
-
-theorem exists_twoPart_map {H Q : Type*} [Group H] [Finite H] [Group Q] (φ : H →* Q) (x : H)
-    {k : ℕ} (hk : φ x ^ 2 ^ k = 1) :
-    ∃ y ∈ zpowers x, (∃ m : ℕ, y ^ 2 ^ m = 1) ∧ φ y = φ x := by
-  set n := orderOf x with hn
-  set a := n.factorization 2 with ha
-  set o := n / 2 ^ a with ho
-  have hn0 : n ≠ 0 := (orderOf_pos x).ne'
-  have hno : 2 ^ a * o = n := Nat.ordProj_mul_ordCompl_eq_self n 2
-  have hc2o : Nat.Coprime 2 o := Nat.coprime_ordCompl Nat.prime_two hn0
-  have h1 : (x ^ o) ^ 2 ^ a = 1 := by
-    rw [← pow_mul, mul_comm, hno, hn, pow_orderOf_eq_one]
-  have hcop : Nat.Coprime o (orderOf (φ x)) := by
-    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk)
-    rw [hj]
-    exact Nat.Coprime.pow_right j hc2o.symm
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime hcop
-  refine ⟨(x ^ o) ^ m, pow_mem (pow_mem (mem_zpowers x) _) _, ⟨a, ?_⟩, ?_⟩
-  · rw [← pow_mul, mul_comm, pow_mul, h1, one_pow]
-  · rw [map_pow, map_pow, hm]
-
-theorem eq_one_of_mem_pPrimeCore_of_two_pow {K : Subgroup X} {x : ↥K}
-    (hx : x ∈ pPrimeCore 2 ↥K) {n : ℕ} (hxn : x ^ 2 ^ n = 1) : x = 1 := by
-  have hodd : Odd (Nat.card (pPrimeCore 2 ↥K)) := Nat.coprime_two_left.mp pPrimeCore_coprime_card
-  have h1 : orderOf (⟨x, hx⟩ : ↥(pPrimeCore 2 ↥K)) ∣ 2 ^ n :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using hxn))
-  have h2 : orderOf (⟨x, hx⟩ : ↥(pPrimeCore 2 ↥K)) ∣ Nat.card ↥(pPrimeCore 2 ↥K) :=
-    orderOf_dvd_natCard _
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  rcases j with _ | j
-  · rw [pow_zero, orderOf_eq_one_iff] at hj
-    exact congrArg Subtype.val hj
-  · exfalso
-    rw [hj, pow_succ] at h2
-    exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr (dvd_trans (dvd_mul_left 2 _) h2))
 
 theorem odd_orderOf_of_mem_pPrimeCore {K : Subgroup X} {x : ↥K} (hx : x ∈ pPrimeCore 2 ↥K) :
     Odd (orderOf x) := by
@@ -191,17 +135,6 @@ theorem isKleinFour_fourSubgroup {a v : X} (ha2 : a * a = 1) (hv2 : v * v = 1)
     omega
   · exact h
 
-omit [Finite X] in
-theorem mem_normalizer_sup {A B : Subgroup X} {g : X} (hA : g ∈ normalizer (A : Set X))
-    (hB : g ∈ normalizer (B : Set X)) : g ∈ normalizer ((A ⊔ B : Subgroup X) : Set X) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-omit [Finite X] in
-theorem mem_normalizer_inf' {A B : Subgroup X} {g : X} (hA : g ∈ normalizer (A : Set X))
-    (hB : g ∈ normalizer (B : Set X)) : g ∈ normalizer ((A ⊓ B : Subgroup X) : Set X) :=
-  Subgroup.inf_normalizer_le_normalizer_inf ⟨hA, hB⟩
-
 theorem le_sup_inf_centralizer_of_four {O : Subgroup X} (hO : Odd (Nat.card O)) {a v : X}
     (ha2 : a * a = 1) (hv2 : v * v = 1) (hav : a * v = v * a) (ha1 : a ≠ 1) (hv1 : v ≠ 1)
     (hne : a ≠ v) (haO : a ∈ normalizer (O : Set X)) (hvO : v ∈ normalizer (O : Set X)) :
@@ -225,8 +158,8 @@ theorem le_sup_inf_centralizer_of_four {O : Subgroup X} (hO : Odd (Nat.card O)) 
     intro g _ hgO hgf
     have hpiece : ∀ f ∈ ({a, v, a * v} : Set X),
         g ∈ normalizer ((O ⊓ centralizer {f} : Subgroup X) : Set X) := fun f hf =>
-      mem_normalizer_inf' hgO (le_normalizer (mem_centralizer_singleton_iff.mpr (hgf f hf)))
-    exact mem_normalizer_sup (mem_normalizer_sup (hpiece a (by simp)) (hpiece v (by simp)))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hgO (le_normalizer (mem_centralizer_singleton_iff.mpr (hgf f hf)))
+    exact mem_normalizer_sup_of_mem (mem_normalizer_sup_of_mem (hpiece a (by simp)) (hpiece v (by simp)))
       (hpiece (a * v) (by simp))
   have hTY : fourSubgroup a v ≤ normalizer (Y : Set X) := by
     rw [fourSubgroup, Subgroup.closure_le]
@@ -382,7 +315,7 @@ theorem exists_lift_commute {L : Subgroup X} {Q : Type*} [Group Q] {ψ : ↥L �
     rw [← hker, map_mul, hv, hψz, ht]
   have hvv : (v * v) ^ 2 ^ m = 1 := by
     rw [← pow_two, ← pow_mul, show 2 * 2 ^ m = 2 ^ m * 2 by ring, pow_mul, hm, one_pow]
-  exact eq_one_of_mem_pPrimeCore_of_two_pow hv2 hvv
+  exact HarrisLit.T1.F3L226S.eq_one_of_mem_pPrimeCore hv2 hvv
 
 theorem not_oddIn_le_centralizer
     (hMax : MaximalTwoComponentInput) {a : X} {J W K : Subgroup X}
@@ -412,7 +345,7 @@ theorem not_oddIn_le_centralizer
     exact mem_centralizer_singleton_iff.mp (hgs.le_centralizer hj)
   have step1 : ∀ y ∈ L, y ∈ normalizer (J : Set X) → y ∈ centralizer (J : Set X) := by
     intro y hyL hyN
-    refine mem_centralizer_of_commutator_mem hJperf hyN fun j hj => hcen ?_
+    refine mem_centralizer_of_perfect hJperf hyN fun j hj => hcen ?_
     rw [hOJ]
     refine mem_inf.mpr ⟨mul_mem ((mem_normalizer_iff.mp hyN j).mp hj) (inv_mem hj), hOKM ?_⟩
     have h1 : ⁅y, j⁆ ∈ ⁅L, K⁆ := commutator_mem_commutator hyL (hJK hj)
@@ -423,7 +356,7 @@ theorem not_oddIn_le_centralizer
     intro g hJb
     have hJg : conjugate J g⁻¹ = J := by
       refine conjugate_eq_of_le_centralizer hMax hgs fun x hx => ?_
-      rw [UnbalancedLayer.mem_conjugate_iff, inv_inv] at hx
+      rw [SolAltLit.mem_conjugate_iff_conj, inv_inv] at hx
       have h1 := mem_centralizer_singleton_iff.mp (hJb hx)
       rw [mem_centralizer_singleton_iff]
       calc x * a = g * (g⁻¹ * x * g * (g⁻¹ * a * g)) * g⁻¹ := by group
@@ -433,10 +366,10 @@ theorem not_oddIn_le_centralizer
       intro y
       constructor
       · intro hy
-        rw [← hJg, UnbalancedLayer.mem_conjugate_iff, inv_inv]
+        rw [← hJg, SolAltLit.mem_conjugate_iff_conj, inv_inv]
         rwa [show g⁻¹ * (g * y * g⁻¹) * g = y by group]
       · intro hy
-        rw [← hJg, UnbalancedLayer.mem_conjugate_iff, inv_inv] at hy
+        rw [← hJg, SolAltLit.mem_conjugate_iff_conj, inv_inv] at hy
         rwa [show g⁻¹ * (g * y * g⁻¹) * g = y by group] at hy
     intro c hc
     have hca : g * c * g⁻¹ ∈ centralizer ({a} : Set X) := by
@@ -463,7 +396,7 @@ theorem not_oddIn_le_centralizer
   have hψne : ∀ b : ↥L, b * b = 1 → b ≠ 1 → ψ b ≠ 1 := by
     intro b hb hb1 h
     apply hb1
-    exact eq_one_of_mem_pPrimeCore_of_two_pow ((hψker b).mp h) (n := 1)
+    exact HarrisLit.T1.F3L226S.eq_one_of_mem_pPrimeCore ((hψker b).mp h) (n := 1)
       (by rw [pow_one, pow_two]; exact hb)
   have ha'1 : a' ≠ 1 := fun h => by
     have h1 : a = 1 := congrArg Subtype.val h
@@ -543,7 +476,7 @@ theorem not_oddIn_le_centralizer
     obtain ⟨b₀, hb₀⟩ : ∃ b₀ : ↥L, b₀ ∈ (centralizer (J : Set X)).subgroupOf L ∧
         ψ b₀ = ψ ⟨y, hy⟩ := by
       have hgen : PSL3Four.S ≤ ((centralizer (J : Set X)).subgroupOf L).map ψ := by
-        refine le_of_involutions_S fun s hsS hs2 hs1 => ?_
+        refine CertificateChecks.KernelLC.L34FW.le_of_involutions fun s hsS hs2 hs1 => ?_
         obtain ⟨b, -, hbs, hbJ⟩ := step3 s hsS hs2 hs1
         exact ⟨b, hbJ, hbs⟩
       obtain ⟨b₀, hb₀, he⟩ := hgen (hψS ⟨y, hy⟩)

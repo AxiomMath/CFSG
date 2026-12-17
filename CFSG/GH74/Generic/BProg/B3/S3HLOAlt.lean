@@ -25,10 +25,10 @@ theorem false_of_alt' {Y : Type} [Group Y] [Finite Y] (hgen : Gen4 Y) {n : ℕ} 
       S.σ * (S.π l : Perm (Fin n)) = (S.π l : Perm (Fin n)) * S.σ :=
     fun l hl => S.commute_of_centralizes (hLbc l hl)
   have hcon := S3HLOCard.constraint_of_commuting' S hLbH hZ hqodd hq5 hLbcard S.σ_sq S.σ_ne hc
-  have hsupp : S.σ.support.card = 2 * S.σ.cycleType.card :=
+  have hsupp : S.σ.supportFinset.card = 2 * S.σ.cycleType.card :=
     S3SL2Perm.card_support_involution S.σ_sq
-  have hle : S.σ.support.card ≤ n := by
-    have := Finset.card_le_univ S.σ.support
+  have hle : S.σ.supportFinset.card ≤ n := by
+    have := Finset.card_le_univ S.σ.supportFinset
     simpa using this
   have hk1 : 1 ≤ S.σ.cycleType.card := by
     rw [Nat.one_le_iff_ne_zero]

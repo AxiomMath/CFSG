@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.GeneralizedFitting
 public import CFSG.ClassicalInvolution.SubnormalClosure
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -12,7 +13,7 @@ open CFSG.Open
 theorem normal_eq_bot_or_fstar_le {Y : Type} [Group Y] [Finite Y]
     (hS : IsSimpleGroup ↥(genFittingFStar Y)) {N : Subgroup Y} (hN : N.Normal) :
     N = ⊥ ∨ genFittingFStar Y ≤ N := by
-  have hLn : (genFittingFStar Y).Normal := CFSG.ClassicalInvolution.genFittingFStar_normal Y
+  have hLn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hNL : (N.subgroupOf (genFittingFStar Y)).Normal := hN.subgroupOf _
   have := hS
   have := hNL
@@ -39,15 +40,5 @@ theorem normal_eq_bot_or_fstar_le {Y : Type} [Group Y] [Finite Y]
     rwa [hinf] at this
   · right
     exact Subgroup.subgroupOf_eq_top.mp h
-
-theorem center_eq_bot_of_fstar_simple {Y : Type} [Group Y] [Finite Y]
-    (hS : IsSimpleGroup ↥(genFittingFStar Y))
-    (hnab : ∃ a b : ↥(genFittingFStar Y), a * b ≠ b * a) : Subgroup.center Y = ⊥ := by
-  rcases normal_eq_bot_or_fstar_le hS (inferInstance : (Subgroup.center Y).Normal) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    exact Subtype.ext (Subgroup.mem_center_iff.mp (h b.2) a.1)
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.InductionBridge

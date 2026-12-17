@@ -11,16 +11,10 @@ namespace CFSG.EvenSporadicStandard.McLStd
 open Subgroup CFSG CFSG.GH74.GLS CFSG.Blueprint CFSG.Blueprint.NativeSporadic
 open CFSG.ComponentClassification.GSThmB CFSG.OddStandard.Solomon75
 
-theorem card_eq_of_isSporadic_mcl {T : Type} [Group T]
-    (hT : IsSporadic T .McL) : Nat.card T = 898128000 := by
-  obtain ⟨e⟩ := hT
-  rw [Nat.card_congr e.toEquiv]
-  exact CFSG.Sporadic.McL.card_McL
-
 theorem exists_involution_of_isSporadic_mcl {T : Type} [Group T]
     [Finite T] (hT : IsSporadic T .McL) : ∃ t : T, orderOf t = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : 2 ∣ Nat.card T := by rw [card_eq_of_isSporadic_mcl hT]; norm_num
+  have h2 : 2 ∣ Nat.card T := by rw [HSStd.Zassenhaus.Outer.card_of_mcl hT]; norm_num
   exact exists_prime_orderOf_dvd_card' 2 h2
 
 theorem isDoubleCoverOfAlt_mcl
@@ -43,7 +37,7 @@ theorem mcl_not_standard
     ¬ IsSporadic L .McL := by
   intro hL
   have := h.simple
-  have hLcard : Nat.card L = 898128000 := card_eq_of_isSporadic_mcl hL
+  have hLcard : Nat.card L = 898128000 := HSStd.Zassenhaus.Outer.card_of_mcl hL
   rcases mulEquiv_mcl_or_ly_of_hasIntrinsicAn hS (hI G L h hL) with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
   · have hGcard : Nat.card G = 898128000 := by
       rw [Nat.card_congr e.toEquiv]

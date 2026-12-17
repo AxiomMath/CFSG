@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.ElementCaseBp.Diagonal
 public import CFSG.HardMathSupport.Timmesfeld.Balance.Moved
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

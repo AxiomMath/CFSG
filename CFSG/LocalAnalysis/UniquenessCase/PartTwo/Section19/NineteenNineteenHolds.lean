@@ -17,6 +17,8 @@ public import CFSG.GroupTheory.PCoreOfSubnormal
 public import CFSG.HardMathSupport.RichardWeiss.Proving.PLType.SymCent
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenTwentyNineProof
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.NineteenTwentyTwoP
+import CFSG.Mathlib.Data.Int.ModEq
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -71,7 +73,7 @@ theorem isMulCommutative_bar2_of_subset_pCore_mul {X : Type} [Group X] [Finite X
   obtain ⟨z, hz, a, ha, hza⟩ := Set.mem_mul.mp (h jx.2)
   have hzJ : z ∈ J := (CFSG.LieType.BorelTits.pCoreOf_le 2 J) hz
   have hzQ : (⟨z, hzJ⟩ : ↥J) ∈ Q :=
-    (CFSG.mem_openPCoreOf_iff (H := J) (⟨z, hzJ⟩ : ↥J)).mp hz
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (H := J) (⟨z, hzJ⟩ : ↥J)).mp hz
   have haJ : a ∈ J := by
     have haz : a = z⁻¹ * (jx : X) := by
       rw [← hza]
@@ -92,7 +94,7 @@ theorem isMulCommutative_bar2_of_subset_pCore_mul {X : Type} [Group X] [Finite X
   obtain ⟨w, hw, b, hb, hwb⟩ := Set.mem_mul.mp (h jy.2)
   have hwJ : w ∈ J := (CFSG.LieType.BorelTits.pCoreOf_le 2 J) hw
   have hwQ : (⟨w, hwJ⟩ : ↥J) ∈ Q :=
-    (CFSG.mem_openPCoreOf_iff (H := J) (⟨w, hwJ⟩ : ↥J)).mp hw
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (H := J) (⟨w, hwJ⟩ : ↥J)).mp hw
   have hbJ : b ∈ J := by
     have hbw : b = w⁻¹ * (jy : X) := by
       rw [← hwb]
@@ -172,7 +174,7 @@ theorem nonempty_bar2_oUpperTwo_equiv_of_quot {X : Type} [Group X] [Finite X]
           ⟨((y ^ 2 ^ k : ↥Y) : X), hwJ⟩ : ↥Y) = y ^ 2 ^ k :=
         Subtype.ext rfl
       rw [hincl, map_pow, hφy]
-    exact CFSG.Quasithin.B2F.mem_of_odd_orderOf_of_pow_mem hodd hpow
+    exact mem_of_pow_two_mem hodd hpow
   have hrange_eq : ψ.range = S17.oUpperTwo (⊤ : Subgroup S) :=
     le_antisymm hrange_le hrange_ge
   have hkerψ : ψ.ker = CFSG.pCore 2 ↥J₀ := by
@@ -419,7 +421,7 @@ theorem jzero_simple_of_p19_16_4 (D : Data G) {Dsub : Subgroup G} (h4 : P19_16_4
         obtain ⟨eSp⟩ := nonempty_mulEquiv_statedSp_of_isOmegaEps2
           (X := Bar2 Dsub) (Y := barOfInter D.M Dsub) (Or.inl ⟨rfl, rfl⟩) hΩ hCent
         obtain ⟨eS6⟩ :=
-          nonempty_statedSp_two_mulEquiv_perm_six
+          HardMathSupport.RichardWeiss.Proving.PLType.nonempty_statedSp_two_mulEquiv_perm_six
         obtain ⟨eY⟩ := bar2_oUpperTwo_opp_equiv_alt_of_perm (barOfInter D.M Dsub)
           (k := 6) (Or.inr (by norm_num)) (eSp.trans eS6)
         obtain ⟨hJsimple, hJnc, hJcard⟩ :=
@@ -563,7 +565,7 @@ theorem gap19_19_first (D : Data G) (h61 : UC6.R6_1 D) (hT : K_19_19_torusQS) :
   intro V₀ V p L A t B r Y N Dsub H S h h17 h42 hc hJ hA_norm
   let J0 : Subgroup G := S17.oUpperTwo (Opp 2 (Dsub ⊓ D.M))
   have hOpple : Opp 2 (Dsub ⊓ D.M) ≤ Dsub ⊓ D.M :=
-    CFSG.LocalAnalysis.RankThreeUC.pElementSubgroup_le 2 _
+    s13_Thirteen2_pElementSubgroup_le 2 _
   have hJ0le : J0 ≤ Dsub ⊓ D.M := (S17.oUpperTwo_le _).trans hOpple
   have hJ0M : J0 ≤ D.M := hJ0le.trans inf_le_right
   have hJ0N : J0 ≤ N := (hJ0le.trans inf_le_left).trans h.hD.1.1.le
@@ -810,7 +812,7 @@ theorem gap19_19_second (D : Data G) (h61 : UC6.R6_1 D) (hT : K_19_19_torusQS)
             ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr
               hqs)
         have hncq : ¬ IsMulCommutative (Bar2 (J i)) :=
-          s16h_not_isMulCommutative_of_isQuasisimple hqsOpen
+          GLTheoremA.S265F3.not_comm_of_quasisimple hqsOpen
         have hcomm : IsMulCommutative (Bar2 (J i)) :=
           isMulCommutative_bar2_of_subset_pCore_mul
             (isMulCommutative_of_isZModSq hA2) hi
@@ -836,7 +838,7 @@ theorem gap19_19_second (D : Data G) (h61 : UC6.R6_1 D) (hT : K_19_19_torusQS)
             2 ^ S17.nOf L * ((2 ^ S17.nOf L) ^ 2 - 1) :=
           CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22r_L2_card hL2
         have hdvd : p ∣ 2 ^ S17.nOf L + 1 :=
-          CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22r_dvd_succ hcong
+          dvd_of_cong hcong
         rw [hcard]
         have h2 : (2 ^ S17.nOf L) ^ 2 - 1 =
             (2 ^ S17.nOf L + 1) * (2 ^ S17.nOf L - 1) := by

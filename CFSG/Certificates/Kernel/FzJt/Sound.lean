@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.Kernel.FzJt.Codes
 public import Certificates.Data.FzJtCheck
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -22,9 +25,6 @@ theorem bI_iff {a b : Bool} : bI a b = true ↔ (a = true → b = true) := by
 theorem bN_iff {a : Bool} : bN a = true ↔ a = false := by
   cases a <;> simp [bN]
 
-theorem beq_iff {a b : Nat} : Nat.beq a b = true ↔ a = b := by
-  simp
-
 theorem eqL_iff {l₁ l₂ : List Nat} : eqL l₁ l₂ = true ↔ l₁ = l₂ := by
   induction l₁ generalizing l₂ with
   | nil => cases l₂ <;> simp [eqL]
@@ -33,7 +33,7 @@ theorem eqL_iff {l₁ l₂ : List Nat} : eqL l₁ l₂ = true ↔ l₁ = l₂ :=
     | nil => simp [eqL]
     | cons y ys =>
       have h : eqL (x :: xs) (y :: ys) = bA (Nat.beq x y) (eqL xs ys) := rfl
-      rw [h, bA_iff, beq_iff, ih, List.cons.injEq]
+      rw [h, bA_iff, CFSG.beq_eq_true, ih, List.cons.injEq]
 
 theorem mem_filterR {n : Nat} {p : Nat → Bool} {x : Nat} :
     x ∈ filterR n p ↔ ∃ t < n, rep t = x ∧ p (rep t) = true := by
@@ -119,7 +119,7 @@ theorem memL_iff {x : Nat} {L : List Nat} : memL x L = true ↔ x ∈ L := by
   | nil => simp [memL]
   | cons y ys ih =>
     have h : memL x (y :: ys) = bO (Nat.beq x y) (memL x ys) := rfl
-    rw [h, bO_iff, beq_iff, ih, List.mem_cons]
+    rw [h, bO_iff, CFSG.beq_eq_true, ih, List.mem_cons]
 
 theorem allR_iff {n : Nat} {f : Nat → Bool} : allR n f = true ↔ ∀ t < n, f (rep t) = true := by
   induction n with
@@ -218,10 +218,6 @@ theorem qc_mul_a2 (q : Q8) : qc (q * QuaternionGroup.a 2) = Nat.xor (qc q) 2 := 
   decide
 
 theorem qc_qd : ∀ n, n < 8 → qc (qd n) = n := by
-  decide
-
-theorem zmod2' (e : Multiplicative (ZMod 2)) : e = 1 ∨ e = Multiplicative.ofAdd 1 := by
-  revert e
   decide
 
 theorem ec_lt (e : Multiplicative (ZMod 2)) : ec e < 2 := by
@@ -339,7 +335,7 @@ theorem mulK_rawc (g h : Model) : mulK (rawc g) (rawc h) = nz (rawc (g * h)) := 
   unfold mulK mul5
   rw [a1, a2, a3, a4, b1, b2, b3, b4]
   obtain ⟨⟨q1, q2, q3⟩, e⟩ := g
-  rcases zmod2' e with rfl | rfl
+  rcases CFSG.zmodTwo_cases e with rfl | rfl
   · rw [mul_one_left]
     unfold mul8 rawc
     simp only
@@ -353,7 +349,7 @@ theorem mulK_rawc (g h : Model) : mulK (rawc g) (rawc h) = nz (rawc (g * h)) := 
 theorem rawc_zeta (g : Model) : rawc (g * zeta) = Nat.xor (rawc g) 146 := by
   rw [← (rawc_lanes g).2.2.2.2.2]
   obtain ⟨⟨q1, q2, q3⟩, e⟩ := g
-  rcases zmod2' e with rfl | rfl
+  rcases CFSG.zmodTwo_cases e with rfl | rfl
   · rw [mul_one_left]
     unfold rawc
     simp only [zeta]
@@ -416,7 +412,7 @@ theorem keq_conj_inv_iff {v w : Model} : KEq (w * v * w⁻¹) v⁻¹ ↔ KEq (v 
     simpa [mul_assoc] using h'
 
 theorem commK_code {g h : Model} : commK (code g) (code h) = true ↔ KEq (g * h) (h * g) := by
-  rw [commK, beq_iff, ← code_mul, ← code_mul, code_eq_iff]
+  rw [commK, CFSG.beq_eq_true, ← code_mul, ← code_mul, code_eq_iff]
 
 theorem zList_codes : (zList ()).map code = [2, 16, 18, 512, 537, 530, 523, 564, 573, 550, 559] := by
   decide +kernel
@@ -457,7 +453,7 @@ theorem f2B_sound {u : Nat} {C S : List Nat} {SV : List (List Nat)} (h : f2B u C
   have memS : ∀ x : Model, KEq (x * g) (g * x) → KEq (x * x) (g * g) → code x ∈ S :=
     fun x hx hxx => by
       rw [← hS, mem_filterL]
-      exact ⟨memC x hx, by rw [beq_iff, ← code_mul, ← code_mul, code_eq_iff]; exact hxx⟩
+      exact ⟨memC x hx, by rw [CFSG.beq_eq_true, ← code_mul, ← code_mul, code_eq_iff]; exact hxx⟩
   obtain ⟨Cv, hrow⟩ := mem_heads (hH ▸ memS v hvu hv2 : code v ∈ heads SV)
   have hr := allRows_iff.mp hR _ hrow
   have hr' : f2Row (mulK (code g) (code g)) C S (code v :: Cv) =
@@ -468,14 +464,14 @@ theorem f2B_sound {u : Nat} {C S : List Nat} {SV : List (List Nat)} (h : f2B u C
   have hw := hW _ (memS w hwu hw2)
   rw [f2W, bI_iff] at hw
   have hvwv : Nat.beq (mulK (mulK (code v) (code w)) (code v)) (code w) = true := by
-    rw [beq_iff, ← code_mul, ← code_mul, code_eq_iff]
+    rw [CFSG.beq_eq_true, ← code_mul, ← code_mul, code_eq_iff]
     exact keq_conj_inv_iff.mp hwv
   have hy := allL_iff.mp (hw hvwv) (code y) (by
     rw [← hCv, mem_filterL]
     exact ⟨memC y hyu, commK_code.mpr hyv⟩)
   rw [bI_iff] at hy
   have hs := hy (commK_code.mpr hyw)
-  rw [sqOK, bO_iff, beq_iff, beq_iff, ← code_mul, ← code_mul, ← code_one, code_eq_iff,
+  rw [sqOK, bO_iff, CFSG.beq_eq_true, CFSG.beq_eq_true, ← code_mul, ← code_mul, ← code_one, code_eq_iff,
     code_eq_iff] at hs
   rcases hs with hs | hs
   · exact hy1 hs
@@ -495,11 +491,11 @@ theorem f3B_sound {a : Nat} {L : List Nat} (h : f3B a L = true) (q : Q8)
       rw [← hL, mem_filterR]
       obtain ⟨t, ht, hxt⟩ := exists_rep x
       refine ⟨t, ht, hxt.symm, ?_⟩
-      rw [← hxt, p3, bA_iff, bA_iff, bN_iff, beq_iff, mulK_code_self_eq_zero, commK_code,
-        Bool.eq_false_iff, Ne, beq_iff, code_eq_zero]
+      rw [← hxt, p3, bA_iff, bA_iff, bN_iff, CFSG.beq_eq_true, mulK_code_self_eq_zero, commK_code,
+        Bool.eq_false_iff, Ne, CFSG.beq_eq_true, code_eq_zero]
       exact ⟨hx.1, hx.2, hxa⟩
   have h4 := allL_iff.mp (h3 _ (memL' v hv hva)) _ (memL' w hw hwa)
-  rw [bO_iff, bO_iff, bO_iff, bO_iff, beq_iff, code_eq_iff, bN_iff, ← code_mul, inZK_code,
+  rw [bO_iff, bO_iff, bO_iff, bO_iff, CFSG.beq_eq_true, code_eq_iff, bN_iff, ← code_mul, inZK_code,
     inZK_code, inZK_code] at h4
   rcases h4 with h4 | h4 | h4 | h4 | h4
   · exact absurd h4 hvw
@@ -532,21 +528,21 @@ theorem f4B_sound {W : List Nat} (h : f4B W = true) : F4Fact := by
   obtain ⟨hD, hW⟩ := h
   obtain ⟨t, ht, hn⟩ := exists_rep n
   have hdom : domK (code n) = true := by
-    rw [domK, bA_iff, bA_iff, bN_iff, bO_iff, beq_iff, ← code_mul, code_of_keq h1, code_z3M]
+    rw [domK, bA_iff, bA_iff, bN_iff, bO_iff, CFSG.beq_eq_true, ← code_mul, code_of_keq h1, code_z3M]
     refine ⟨rfl, ?_, ?_⟩
     · rw [Bool.eq_false_iff, Ne, anyN_iff]
       rintro ⟨i, hi, hc⟩
-      rw [beq_iff, r3c_code i hi, code_eq_iff] at hc
+      rw [CFSG.beq_eq_true, r3c_code i hi, code_eq_iff] at hc
       exact h2 _ hc
-    · rcases zmod2' n.right with hr | hr
+    · rcases CFSG.zmodTwo_cases n.right with hr | hr
       · obtain ⟨q, z, hz, hk⟩ := h3 hr
         refine Or.inr (anyN_iff.mpr ⟨qc q, qc_lt q, anyL_iff.mpr ⟨code z, ?_, ?_⟩⟩)
         · rw [← zs4_codes]
           exact List.mem_map_of_mem hz
-        · rw [beq_iff, r3c_qc, ← code_mul, code_eq_iff]
+        · rw [CFSG.beq_eq_true, r3c_qc, ← code_mul, code_eq_iff]
           exact hk
       · left
-        rw [beq_iff, code_shiftRight, hr]
+        rw [CFSG.beq_eq_true, code_shiftRight, hr]
         rfl
   have hm := hD t ht
   rw [bI_iff, ← hn] at hm
@@ -562,9 +558,9 @@ theorem f4B_sound {W : List Nat} (h : f4B W = true) : F4Fact := by
   rw [← hW'] at hwn hww hw0 hwZ
   rw [← hV, ← hW'] at hne hvw hvwZ
   rw [commK_code] at hvn hwn hvw
-  rw [beq_iff, mulK_code_self_eq_zero] at hvv hww
-  rw [Bool.eq_false_iff, Ne, beq_iff, code_eq_zero] at hv0 hw0
-  rw [Bool.eq_false_iff, Ne, beq_iff, code_eq_iff] at hne
+  rw [CFSG.beq_eq_true, mulK_code_self_eq_zero] at hvv hww
+  rw [Bool.eq_false_iff, Ne, CFSG.beq_eq_true, code_eq_zero] at hv0 hw0
+  rw [Bool.eq_false_iff, Ne, CFSG.beq_eq_true, code_eq_iff] at hne
   rw [Bool.eq_false_iff, Ne, inZK_code] at hvZ hwZ
   rw [← code_mul, Bool.eq_false_iff, Ne, inZK_code] at hvwZ
   exact ⟨hvn, hwn, ⟨hvv, hv0⟩, ⟨hww, hw0⟩, hne, hvw, hvZ, hwZ, hvwZ⟩

@@ -42,7 +42,7 @@ theorem conj_mem_rationalComponent (i : KernelComponent (rootCharHom a))
   let φ : ModGL Tag.E6 L →* ModGL Tag.E6 L := (MulAut.conj t).toMonoidHom
   have hφ : ∀ g, φ g = t * g * t⁻¹ := fun g => rfl
   have htM : t ∈ S.D.model :=
-    ⟨torusGroup_le_adjointGroup' ht, hFt⟩
+    ⟨LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup ht, hFt⟩
   have hM : S.D.model.map φ ≤ S.D.model := by
     rintro _ ⟨g, hg, rfl⟩
     rw [hφ]

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneSmallBasic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -13,14 +16,6 @@ open scoped commutatorElement
 section Images
 
 variable {G : Type} [Group G]
-
-theorem ggSubgroupOf_commutator {J V Y : Subgroup G} (hJ : J ≤ Y) (hV : V ≤ Y) :
-    (⁅J, V⁆ : Subgroup G).subgroupOf Y = ⁅J.subgroupOf Y, V.subgroupOf Y⁆ := by
-  have hJV : (⁅J, V⁆ : Subgroup G) ≤ Y := Subgroup.commutator_le.mpr fun a ha b hb =>
-    commutatorElement_mem_of_mem (hJ ha) (hV hb)
-  apply Subgroup.map_injective Y.subtype_injective
-  rw [Subgroup.map_subgroupOf_eq_of_le hJV, Subgroup.map_commutator,
-    Subgroup.map_subgroupOf_eq_of_le hJ, Subgroup.map_subgroupOf_eq_of_le hV]
 
 theorem ggLe_pPrimeCoreOf_of_map_eq_bot (p : ℕ) {S Y : Subgroup G} (hSY : S ≤ Y)
     (h : (S.subgroupOf Y).map (QuotientGroup.mk' (LargeEvenPPrimeCore p ↥Y)) = ⊥) :
@@ -50,7 +45,7 @@ theorem ggIsSubnormal_map_quotient (p : ℕ) {J C Y : Subgroup G} (hJC : IsSubno
       ((C.subgroupOf Y).map (QuotientGroup.mk' (LargeEvenPPrimeCore p ↥Y))) := by
   have h1 := (CFSG.ComponentClassification.AssemblyBPredicates.isSubnormal_iff_open J C).1 hJC
   have h2 := CFSG.ComponentClassification.LBalance.subnormal_subgroupOf h1 Y
-  have h3 := CFSG.ComponentClassification.Components.chain_map
+  have h3 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map
     (QuotientGroup.mk' (LargeEvenPPrimeCore p ↥Y)) h2
   exact (CFSG.ComponentClassification.AssemblyBPredicates.isSubnormal_iff_open _ _).2 h3
 
@@ -88,12 +83,12 @@ theorem ggCommutator_le_pPrimeCoreOf {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
     rw [this]
     exact hw
   have hJC : IsSubnormal J (A ⊓ Subgroup.centralizer {x}) :=
-    (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hJ
+    (IsComponentOf.of_le_of_le hJ
       (le_inf hJA (hJ.1.trans inf_le_right)) (inf_le_inf_right _ hAY)).2.1
   have hJCi := ggIsSubnormal_map_quotient p (Y := Y) hJC
   rw [hCA] at hJCi
   have hJtop : IsSubnormal ((J.subgroupOf Y).map π) ⊤ :=
-    CFSG.LocalAnalysis.ComponentInitial.assembly_isSubnormal_trans hJCi hĀ.2.1
+    IsSubnormal.trans hJCi hĀ.2.1
   have hJĀ : (J.subgroupOf Y).map π ≤ (A.subgroupOf Y).map π :=
     Subgroup.map_mono (Subgroup.subgroupOf_mono Y hJA)
   have hJJ : ⁅J, J⁆ = J := commutator_self_eq_of_isQuasisimple hJ.2.2
@@ -116,7 +111,7 @@ theorem ggCommutator_le_pPrimeCoreOf {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
     hVq
   rw [← Subgroup.map_commutator, ← ggSubgroupOf_commutator hJY hVY] at hc
   exact ggLe_pPrimeCoreOf_of_map_eq_bot p (Subgroup.commutator_le.mpr fun a ha b hb =>
-    commutatorElement_mem_of_mem (hJY ha) (hVY hb)) hc
+    comm_mem_T (hJY ha) (hVY hb)) hc
 
 end Main
 

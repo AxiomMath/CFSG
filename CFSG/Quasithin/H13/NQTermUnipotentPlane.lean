@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.SteinbergCDScalarQuotientCentralCover
 public import CFSG.Quasithin.H13.NQTermClassicalOuterPrime
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -19,12 +23,6 @@ variable {F : Type*} [Field F]
 
 @[expose] def flagNil (V : Submodule F (Fin 3 → F)) : Set (Matrix (Fin 3) (Fin 3) F) :=
   {u | (∀ x, u *ᵥ x ∈ V) ∧ ∀ v ∈ V, u *ᵥ v = 0}
-
-theorem matrix_eq_zero_of_mulVec {M : Matrix (Fin 3) (Fin 3) F} (h : ∀ x, M *ᵥ x = 0) :
-    M = 0 := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  rwa [mulVec_single_one, col_apply] at this
 
 theorem mul_eq_zero_of_mem_flagNil {V : Submodule F (Fin 3 → F)}
     {u w : Matrix (Fin 3) (Fin 3) F} (hu : u ∈ flagNil V) (hw : w ∈ flagNil V) : u * w = 0 :=
@@ -535,11 +533,6 @@ theorem ringEquiv_eq_one_of_card_prime {K : Type*} [Field K] [Fintype K] {p : �
     (RingHom.ext_zmod (σ.toRingHom.comp (ZMod.castHom (dvd_refl p) K))
       (ZMod.castHom (dvd_refl p) K))
 
-theorem mulAut_mul_conj_mul_inv {S : Type*} [Group S] (α : MulAut S) (s : S) :
-    α * MulAut.conj s * α⁻¹ = MulAut.conj (α s) := by
-  ext x
-  simp [MulAut.conj_apply]
-
 section Group
 
 variable {F : Type} [Field F]
@@ -563,25 +556,6 @@ theorem eq_of_proj_eq_of_pow_eq_one {p : ℕ} (hp3 : Nat.Coprime p 3)
   have h1 := pow_gcd_eq_one.mpr ⟨hzp, hz3⟩
   rw [hp3.gcd_eq_one, pow_one] at h1
   rw [hyz, h1, mul_one]
-
-theorem conj_injective_projectiveSL_three [Finite F] :
-    Function.Injective (MulAut.conj : projectiveSL 3 F →* MulAut (projectiveSL 3 F)) := by
-  rw [injective_iff_map_eq_one]
-  intro s hs
-  obtain ⟨g, rfl⟩ := proj_surjective 3 F s
-  rw [← conjAut_toGL] at hs
-  obtain ⟨-, c, hc⟩ := eq_one_of_conjAut_mul_fieldAut_eq_one (by norm_num : 3 ≤ 3)
-    (toGL g) 1 (by rw [map_one, mul_one, hs])
-  have hgu : (g : Matrix (Fin 3) (Fin 3) F) = scalar (Fin 3) (c : F) := by
-    have h1 := congrArg (fun A : GL (Fin 3) F => (A : Matrix (Fin 3) (Fin 3) F)) hc
-    simpa [Matrix.GeneralLinearGroup.coe_scalar] using h1.symm
-  have hun : c ^ 3 = 1 := by
-    apply Units.ext
-    have h1 := g.2
-    rw [hgu, scalar_apply, det_diagonal, Finset.prod_const, Finset.card_univ,
-      Fintype.card_fin] at h1
-    rw [Units.val_pow_eq_pow_val, h1, Units.val_one]
-  exact (QuotientGroup.eq_one_iff g).2 ⟨c, hun, hgu⟩
 
 open CFSG.Assembly.LowTwoRank in
 theorem prime_linear_three_unipotent_plane_normalizes_no_two_subgroup [Finite F] {p : ℕ}
@@ -751,7 +725,7 @@ theorem prime_linear_three_unipotent_plane_normalizes_no_two_subgroup [Finite F]
       rw [mem_centralizer_iff]
       intro y hy
       exact hUcomm y hy x hx
-  have hι := conj_injective_projectiveSL_three (F := F)
+  have hι := conj_injective_projectiveSL_three (K := F)
   set IU := U.map (MulAut.conj : projectiveSL 3 F →* MulAut (projectiveSL 3 F)) with hIU
   have hIUcomm : ∀ x ∈ IU, ∀ y ∈ IU, x * y = y * x := by
     rintro _ ⟨s, hs, rfl⟩ _ ⟨t, ht, rfl⟩
@@ -763,7 +737,7 @@ theorem prime_linear_three_unipotent_plane_normalizes_no_two_subgroup [Finite F]
         intro x hx
         have h1 := mem_centralizer_iff.mp hα (MulAut.conj x) ⟨x, hx, rfl⟩
         apply hι
-        rw [← mulAut_mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
+        rw [← Fischer.mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
       obtain ⟨A, σ, ε, hε, hα'⟩ := (automorphism_generation (K := F) (n := 3) (by norm_num)).2 α
       rw [ringEquiv_eq_one_of_card_prime hF' σ, map_one, mul_one] at hα'
       rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hε with rfl | rfl
@@ -898,7 +872,7 @@ theorem prime_linear_three_unipotent_plane_normalizes_no_two_subgroup [Finite F]
     have hc1 : MulAut.conj x * q * (MulAut.conj x)⁻¹ * q⁻¹ ∈ Q :=
       mul_mem ((mem_normalizer_iff.mp (hQn ⟨x, hx, rfl⟩) q).mp hq) (inv_mem hq)
     have hc2 : MulAut.conj x * q * (MulAut.conj x)⁻¹ * q⁻¹ = MulAut.conj (x * q x⁻¹) := by
-      rw [mul_assoc, mul_assoc, ← mul_assoc q, ← map_inv, mulAut_mul_conj_mul_inv, ← map_mul]
+      rw [mul_assoc, mul_assoc, ← mul_assoc q, ← map_inv, Fischer.mul_conj_mul_inv, ← map_mul]
     rw [hc2] at hc1
     have h2 : MulAut.conj x * q * (MulAut.conj x)⁻¹ * q⁻¹ = 1 := by
       rw [hc2, hQinn _ hc1, map_one]

@@ -23,7 +23,7 @@ private lemma act_pow {P : Type} [CommGroup P] {ρ : P →* (V ≃ₗ[F] V)}
   induction n generalizing w with
   | zero => simp
   | succ n ih =>
-      rw [pow_succ', mul_apply_eq_comp, LinearEquiv.coe_coe,
+      rw [pow_succ', mul_apply_eq_comp, LinearEquiv.coe_toLinearMap,
         fr.act p (((ρ p : Module.End F V) ^ n) w) i, ih w, smul_smul, pow_succ']
 
 omit [Finite F] [Module.Finite F V] in

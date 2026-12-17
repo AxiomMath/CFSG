@@ -18,7 +18,7 @@ theorem famB_parts (h : famB mul2 PT IMW FTW b H S X U HM = true) :
     (∀ i < 4, l16 IMW i < 16384) ∧ b < 16384 ∧ l16 FTW 0 = 0 ∧
       (∀ j < 16, H j < 16384 ∧ bitS HM (H j) = true ∧ bitS HM (Nat.xor (H j) 2) = true) ∧
       ∀ c < 8192, famC mul2 PT IMW FTW b H S X U HM c (l16 FTW c) = true := by
-  simp only [famB, Bool.and_eq_true, allB_eq_true, Nat.blt_eq] at h
+  simp only [famB, Bool.and_eq_true, allB_true_iff, Nat.blt_eq] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   exact ⟨h1, h2, Nat.eq_of_beq_eq_true h3, fun j hj => ⟨(h4 j hj).1.1, (h4 j hj).1.2, (h4 j hj).2⟩,
     h5⟩
@@ -69,7 +69,7 @@ theorem famK_sound {k p : Nat} (h : famK H S X U HM k p = true)
   · rw [hp] at h
     have h' : allB 16 (fun j => eqB (bitS (S j) k)
         (Nat.beq (p ^^^ (2 * xbit (X j) k)) (H j))) = true := h
-    have hj' := allB_eq_true.1 h' j hj
+    have hj' := allB_true_iff.1 h' j hj
     have key : ∀ b c : Bool, eqB b c = true → b = c := by decide
     rw [key _ _ hj']
     exact ⟨Nat.eq_of_beq_eq_true, fun e => by rw [e]; exact Nat.beq_refl _⟩

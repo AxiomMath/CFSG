@@ -2,41 +2,13 @@ module
 
 public import CFSG.RankThree.PartOne.FOCD.RankInner
 public import CFSG.RankThree.PartOne.K1214.SylowShape
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.RankThree.PartOne.FOCD
 
 open Subgroup CFSG CFSG.RankThree.PartOne
-
-theorem card_le_sq_of_exponent {p e : ℕ} (hp : p.Prime)
-    (H : Subgroup (Fin 2 → Multiplicative (ZMod (p ^ e)))) (hH : ∀ h ∈ H, h ^ p = 1) :
-    Nat.card H ≤ p ^ 2 := by
-  classical
-  have : Fact p.Prime := ⟨hp⟩
-  have hpe : p ^ e ≠ 0 := pow_ne_zero e hp.ne_zero
-  have : NeZero (p ^ e) := ⟨hpe⟩
-  let _ : Fintype (Multiplicative (ZMod (p ^ e))) := Fintype.ofFinite _
-  have hcyc : ∀ n : ℕ, 0 < n → Nat.card {a : Multiplicative (ZMod (p ^ e)) // a ^ n = 1} ≤ n := by
-    intro n hn
-    have := IsCyclic.card_pow_eq_one_le (α := Multiplicative (ZMod (p ^ e))) hn
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    exact this
-  let ι : H → (Fin 2 → {a : Multiplicative (ZMod (p ^ e)) // a ^ p = 1}) := fun h i =>
-    ⟨(h : Fin 2 → Multiplicative (ZMod (p ^ e))) i, by
-      have := congrFun (hH h h.2) i
-      simpa using this⟩
-  have hι : Function.Injective ι := by
-    intro x y hxy
-    apply Subtype.ext
-    funext i
-    have := congrFun hxy i
-    exact congrArg Subtype.val this
-  calc Nat.card H ≤ Nat.card (Fin 2 → {a : Multiplicative (ZMod (p ^ e)) // a ^ p = 1}) :=
-        Nat.card_le_card_of_injective ι hι
-    _ = (Nat.card {a : Multiplicative (ZMod (p ^ e)) // a ^ p = 1}) ^ 2 := by
-        rw [Nat.card_fun, Nat.card_eq_fintype_card (α := Fin 2), Fintype.card_fin]
-    _ ≤ p ^ 2 := Nat.pow_le_pow_left (hcyc p hp.pos) 2
 
 variable {T : Type} [Group T] [Finite T]
 

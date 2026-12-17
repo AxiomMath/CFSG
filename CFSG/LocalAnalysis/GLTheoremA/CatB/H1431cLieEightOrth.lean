@@ -34,6 +34,7 @@ import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Stage3Glob
 import CFSG.LocalAnalysis.EvenSporadicStandard.McLStd.Residual
 import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobSetting
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieEightBase
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -183,7 +184,7 @@ theorem lieSEight_d4_inner_noSp (hLO : LieOrderBridge) {S : Type} [Group S] [Fin
     (by norm_num : 0 < 2 * 4) hQ hT3 rfl (le_refl 4) hV ht3
   have : Finite (ProjOrthDerived Q) := Finite.of_equiv S eQ.toEquiv
   have hJ' : GLAPComponent 3 (fixSub (MulAut.conj (eQ s))) (J.map eQ.toMonoidHom) := by
-    rw [← CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj eQ s]
+    rw [← congr_mulAutConj eQ s]
     exact CFSG.LocalAnalysis.GLTheoremA.Y10F.glaPComponent_transport eQ (MulAut.conj s) hJ
   have hle := hlayer _ hJ'.1 (glaPComponent_perfect hJ')
   have hcomp := (CFSG.HardMathSupport.Solomon.Coordinator.glaPComponent_isComponent_of_le_layer
@@ -219,7 +220,7 @@ theorem lieSEightAt_D (hGA : CFSG.Open.GriessAllModelsStatement) (hLO : LieOrder
     have hM' := hM.2.resolve_right (fun h0 => absurd h0.1 (by norm_num))
     rw [hp2, hexp] at hM'
     have : IsSimpleGroup (Y ⧸ Subgroup.center Y) := hY.2
-    have hZ : Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := I1431C2.cl_center_eq_bot_of_simple
+    have hZ : Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := center_eq_bot_of_nonabelian
       (CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Y hY)
     have hβ3 : inducedAut ξ ^ 3 = 1 := by
       rw [show inducedAut ξ = autCenterQuot Y ξ from rfl, ← map_pow, hξ3, map_one]
@@ -229,7 +230,7 @@ theorem lieSEightAt_D (hGA : CFSG.Open.GriessAllModelsStatement) (hLO : LieOrder
     · obtain ⟨s, hs⟩ := hinn
       rw [← hs] at hcomp hβ3 hβ1
       have hs3 : s ^ 3 = 1 := by
-        apply CFSG.mulAutConj_injective_of_center_eq_bot hZ
+        apply conj_injective_of_center_bot hZ
         rw [map_pow, hβ3, map_one]
       have hs1 : s ≠ 1 := fun h => hβ1 (by rw [h, map_one])
       exact lieSEight_d4_inner_noSp hLO hM' hs3 hs1 hcomp

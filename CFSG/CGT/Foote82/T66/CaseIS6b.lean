@@ -17,15 +17,6 @@ section Groups
 
 variable {Γ : Type*} [Group Γ] [Finite Γ]
 
-omit [Finite Γ] in
-theorem mem_map_center_iff {A : Subgroup Γ} {x : Γ} :
-    x ∈ (Subgroup.center ↥A).map A.subtype ↔ x ∈ A ∧ ∀ a ∈ A, a * x = x * a := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, fun a ha => congrArg Subtype.val (Subgroup.mem_center_iff.1 hy ⟨a, ha⟩)⟩
-  · rintro ⟨hxA, hx⟩
-    exact ⟨⟨x, hxA⟩, Subgroup.mem_center_iff.2 fun a => Subtype.ext (hx a a.2), rfl⟩
-
 theorem card_le_two_mul_of_conj_mem {Y Z : Subgroup Γ} (hY : IsPGroup 2 Y)
     (hZ : Nat.card Z = 4) {c : Γ} (_hcZ : c ∈ Z) (hc1 : c ≠ 1)
     (hYZ : ∀ y ∈ Y, y * c * y⁻¹ ∈ Z) :

@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinDisc15E2
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinDiscSecHyp
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12Coprime
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -56,7 +57,7 @@ theorem sec_omegaStarNbr (hr : 4 ≤ r) (h4 : Thm4RTwinBelow r n) (hT : Thm1RTwi
     intro L hL
     obtain ⟨e⟩ := hqΦ L hL L ⟨le_rfl, h2Φ L hL, fun V' hV'J _ hJV' => le_antisymm hV'J hJV'⟩
     rw [Nat.card_congr e.toEquiv]
-    exact card_quaternion_pow (by omega)
+    exact CFSG.card_quat (by omega)
   have hL₁ := secImg_mem_secFam hM₁
   have hL₂ := secImg_mem_secFam hM₂
   obtain ⟨v, hv⟩ := Sec6Gen.exists_uniqueInvolution hΦ hL₁

@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch4Sec3L4316Star
 public import CFSG.LocalAnalysis.ComponentInitial.LinearThreeFourFixedNine
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAlt
 public import CFSG.Quasithin.Background.A3Structure36AQuasi
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Shared.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_13
 
 public section
 
@@ -15,21 +19,6 @@ open CFSG.Assembly.LowTwoRank Vol2.KGNat
 open scoped MatrixGroups Pointwise
 
 namespace L4316
-
-open CFSG.LocalAnalysis.ComponentInitial in
-theorem two_le_pRank_three_of_isPSL {S : Type} [Group S] [Finite S] (h : IsPSL 3 2 2 S) :
-    2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup S) := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-  have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
-  let e' : S ≃* LinearFlag.projectiveSL 3 K := e.trans (Id2519.projectiveSLEquivStatedProj 3 K).symm
-  rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) e']
-  have hcard := LinearThreeFourFixedNine.card_map_proj_qSub hK4
-  have hel := LinearThreeFourFixedNine.isElementaryAbelian_three_of_card hcard fun x hx =>
-    LinearThreeFourFixedNine.pow_three_of_mem_map_proj hK4 hx
-  refine CFSG.SectionRank.le_pRank (by norm_num) le_top
-    ((CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 _).mp hel) ?_
-  rw [hcard]
-  norm_num
 
 end L4316
 
@@ -62,7 +51,7 @@ theorem a318Case2_of_L34 (hF : A318Facts) (h135 : AsC135Three) (hR : L2RankOneSy
     have hM : CFSG.pRank 3 ↥KZ ≤ 1 := by
       rw [CFSG.SectionRank.pRank_eq_open_pRank_top, pRank_top_subtype]
       exact hr
-    have h' := L436.pRank_le_one_of_surjective' Nat.prime_three (by norm_num)
+    have h' := RankThree.OddKernel.pRank_le_one_of_surjective Nat.prime_three (by norm_num)
       (s.starHom s.KZ_le_G₀) (s.starHom_surjective s.KZ_le_G₀) hM
     rw [CFSG.SectionRank.pRank_eq_open_pRank_top] at h'
     have := L4316.two_le_pRank_three_of_isPSL hL
@@ -84,7 +73,7 @@ theorem card_center_modO2 (h135 : AsC135Three) (hR : L2RankOneSylowFact) (hC : L
   obtain ⟨-, -, hcase, -, -⟩ := hstrong.2.1
   rcases hcase with ⟨hF, -⟩ | ⟨hFZ, -, hcard⟩
   · exfalso
-    rw [A36A.generalizedFitting_eq_top hqX] at hF
+    rw [WholeGroup.generalizedFitting_eq_top_of_isQuasisimple hqX] at hF
     have hnil : Group.IsNilpotent ↥(⊤ : Subgroup X) := by
       rw [hF]
       infer_instance
@@ -94,7 +83,7 @@ theorem card_center_modO2 (h135 : AsC135Three) (hR : L2RankOneSylowFact) (hC : L
     have hperf : ⁅(⊤ : Subgroup X), (⊤ : Subgroup X)⁆ = (⊤ : Subgroup X) := by
       rw [← commutator_def]
       exact hqX.1.commutator_eq_top
-    have hbot := CFSG.LieType.SteinbergBR.eq_bot_of_perfect_of_isSolvable hperf
+    have hbot := eq_bot_of_perfect_of_isSolvable hperf
     obtain ⟨-, -, a, b, hab⟩ := hqX
     obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
     obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
@@ -143,7 +132,7 @@ theorem mem_pPrimeCore_of_mem_center
           QuotientGroup.mk_inv, QuotientGroup.mk_inv, ← hz]
         group
       rw [QuotientGroup.eq_one_iff] at h1
-      exact (mem_pCoreOf_iff' _).mpr h1
+      exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h1
     have hmem : (c : G) * k * (c : G)⁻¹ * (k : G)⁻¹ ∈ KZ :=
       mul_mem (mul_mem (mul_mem c.2 k.2) (inv_mem c.2)) (inv_mem k.2)
     have h1 : π ⟨(c : G) * k * (c : G)⁻¹ * (k : G)⁻¹, hKZGZ hmem⟩ = 1 := hO₂3 ⟨_, hmem⟩ hck

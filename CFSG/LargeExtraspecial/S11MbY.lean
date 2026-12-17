@@ -33,7 +33,7 @@ theorem Conf.exists_mem_Qa_commute :
   have hb0 : T.cl (kb * S.z * kb⁻¹) ≠ 0 := by
     rw [Ne, T.cl_eq_zero_iff hbT, hTz]
     rintro (h | h)
-    · exact conj_z_ne_one S kb h
+    · exact Setting.s12_conj_z_ne_one S kb h
     · exact hτQ (h ▸ (mem_inf.mp hb).1)
   have hba : T.cl (kb * S.z * kb⁻¹) ≠ T.cl (g * S.z * g⁻¹) := by
     rw [Ne, T.cl_eq_cl_iff hbT haT, hTz]
@@ -183,7 +183,7 @@ theorem Conf.yData_mul : ∃ u₃ : G,
     have hne3 : (q * h') * S.z * (q * h')⁻¹ ≠ (h' * kb) * S.z * (h' * kb)⁻¹ := by
       rw [← hconj, hkd]
       intro h
-      apply conj_z_ne_one S h'
+      apply Setting.s12_conj_z_ne_one S h'
       calc h' * S.z * h'⁻¹ = y * d * d⁻¹ := by rw [mul_inv_cancel_right]
         _ = 1 := by rw [h, mul_inv_cancel]
     obtain ⟨q', -, hq'y, hle'⟩ := exists_conj_inf_le hy3d hne3

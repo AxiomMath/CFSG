@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec108Std
 public import CFSG.LocalAnalysis.ComponentInitial.ScalarSemilinearNormalizer
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73ClU4Mod
 public import CFSG.Quasithin.Vol2.Ch11SecAKA6
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -946,8 +947,8 @@ theorem Levi108.mem_Yhat_of_pow (hC : Levi108 K L R N Y ρ μ T) {k : GG L}
     have h := hpow1 (2 ^ n)
     rw [h] at hpowT1
     simpa [Pi.smul_apply] using hpowT1
-  have hβ1 : β = 1 := CFSG.Quasithin.Vol2.KGNat.KA.eq_one_of_pow_two_pow hβpow
-  have hα1 : α = 1 := CFSG.Quasithin.Vol2.KGNat.KA.eq_one_of_pow_two_pow hαpow
+  have hβ1 : β = 1 := CFSG.eq_one_of_pow_two_pow hβpow
+  have hα1 : α = 1 := CFSG.eq_one_of_pow_two_pow hαpow
   have hTx1 : T x = 1 := T_eq_one_of_diag hC hx_lin hx_diag hβ1 hα1
   exact mem_Yhat_of_mem_N hC hx_k (hC.T_ker_two x hTx1 n (T_pow_mem_N hC n hxL hTx1))
 

@@ -74,7 +74,7 @@ theorem thm1669_dataOfSetup4_of_theorem1669At (hS : Standing4 G)
     Thm1669 (UC6.dataOfSetup4 hS hU S) := by
   intro V₀ V h125 hcard
   obtain ⟨h123, H₀, hH, h124⟩ := h125
-  have hV : UC22.InCalV S.M V := hyp123_inCalV h123
+  have hV : UC22.InCalV S.M V := inCalV_of_hyp123 h123
   refine mBarGT_of_minCodimGt hV.2.2.1
     (fun a ha b hb => CFSG.Open.IsElemAbelian.comm hV.2.2.2 ha hb) ?_
   exact h V₀ V H₀ ((hyp123_iff S.maxLocal S.T V₀ V).mpr h123) hH h124 hcard

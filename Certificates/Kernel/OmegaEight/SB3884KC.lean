@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.OmegaEight.SB3884
 public import Certificates.Kernel.OmegaEight.SB3884IR
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem kHi_key (a b y : ℕ) :
 
 theorem mulK_div (c d : ℕ) : mulK c d / 128 = kHi (Nat.shiftRight c 7) (Nat.shiftRight d 7) := by
   unfold mulK sMulG
-  simp only [strictN_eq']
+  simp only [CFSG.KS.QMdlK.strictN_q]
   exact kHi_key _ _ _
 
 @[expose] def k4Row (mul : ℕ → ℕ → ℕ) (hi : ℕ → ℕ → ℕ) (x : ℕ) (r : ℕ × List ℕ) : ℕ :=
@@ -92,7 +93,7 @@ theorem mulK_lo (c d : ℕ) : mulK c d =
     Nat.xor (Nat.land c 127) (k5Lo (Nat.shiftRight c 7) d) +
       128 * kHi (Nat.shiftRight c 7) (Nat.shiftRight d 7) := by
   unfold mulK sMulG
-  simp only [strictN_eq']
+  simp only [CFSG.KS.QMdlK.strictN_q]
   rfl
 
 @[expose] noncomputable def k5Row (x ex gx rx : ℕ) (r : ℕ × List ℕ) : ℕ :=
@@ -107,11 +108,11 @@ theorem mulK_lo (c d : ℕ) : mulK c d =
 theorem k5Rows_eq {R : List (ℕ × List ℕ)} (hR : ∀ r ∈ R, ∀ c ∈ r.2, Nat.shiftRight c 7 = r.1)
     (x : ℕ) : k5Rows R x = k4Rows mulK kHi R x := by
   unfold k5Rows k4Rows
-  simp only [strictN_eq']
+  simp only [CFSG.KS.QMdlK.strictN_q]
   congr 1
   refine List.map_congr_left fun r hr => ?_
   unfold k5Row k4Row
-  simp only [strictN_eq']
+  simp only [CFSG.KS.QMdlK.strictN_q]
   cases h : (kHi r.1 (Nat.shiftRight x 7) == kHi (Nat.shiftRight x 7) r.1)
   · rfl
   · rw [Bool.cond_true, Bool.cond_true]
@@ -343,7 +344,7 @@ theorem sInvR_nd : ∀ r ∈ sInvR, (r.2.map fun c => Nat.land c 127).Nodup := b
     decide +kernel
   intro r hr
   have hs := List.all_eq_true.1 (List.all_eq_true.1 h r hr)
-  exact (List.isChain_iff_pairwise.1 (chain_of_zip_tail' fun p hp =>
+  exact (List.isChain_iff_pairwise.1 (CFSG.isChain_of_zip_tail fun p hp =>
     of_decide_eq_true (hs p hp))).imp ne_of_lt
 
 @[expose] noncomputable def k6RowM (x ex gx pre : ℕ) (r : ℕ × ℕ) : ℕ :=
@@ -357,14 +358,14 @@ theorem sInvR_nd : ∀ r ∈ sInvR, (r.2.map fun c => Nat.land c 127).Nodup := b
 
 theorem k6Rows_eq (x : ℕ) : k6Rows sInvM x = k5Rows sInvR x := by
   unfold k6Rows k5Rows
-  simp only [strictN_eq']
+  simp only [CFSG.KS.QMdlK.strictN_q]
   rw [sInvM_eq, List.map_map]
   congr 1
   refine List.map_congr_left fun r hr => ?_
   obtain ⟨g, cs⟩ := r
   simp only [Function.comp_apply]
   unfold k6RowM k5Row
-  simp only [strictN_eq']
+  simp only [CFSG.KS.QMdlK.strictN_q]
   cases h : (kHi g (Nat.shiftRight x 7) == kHi (Nat.shiftRight x 7) g)
   · rw [Bool.cond_false, Bool.cond_false]
   · rw [Bool.cond_true, Bool.cond_true, k6_count (sInvR_nd _ hr)]

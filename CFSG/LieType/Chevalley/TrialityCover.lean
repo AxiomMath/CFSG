@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Chevalley.TrialityCoverLifts
 public import CFSG.LieType.Chevalley.ExceptionalLargeEvenCoverSeries
 public import CFSG.LocalAnalysis.ComponentInitial.CoprimeSeriesCoverCommuting
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public noncomputable section
 
@@ -20,8 +22,8 @@ theorem heightSet_permLattice
     {h : ℤ} :
     ∀ α ∈ heightSet TwistTag.D4.tag h,
       permLattice TwistTag.D4.perm α ∈ heightSet TwistTag.D4.tag h :=
-  fun _ hα => ⟨hα.1.permLattice TwistTag.D4.cartan_perm, by rw [height_permLattice]; exact hα.2.1,
-    by rw [height_permLattice]; exact hα.2.2⟩
+  fun _ hα => ⟨hα.1.permLattice TwistTag.D4.cartan_perm, by rw [ToralSign.height_permLattice]; exact hα.2.1,
+    by rw [ToralSign.height_permLattice]; exact hα.2.2⟩
 
 theorem heightSet_closed {h : ℤ} :
     ∀ α ∈ heightSet TwistTag.D4.tag h, ∀ β ∈ heightSet TwistTag.D4.tag h, ∀ a b : ℕ, 1 ≤ a →
@@ -159,7 +161,7 @@ theorem triality_model
   obtain ⟨σ', hσ', hord, -, -, k, hkset, hkcard, -⟩ :=
     finite_graph_field_parameter_fields TwistTag.D4 Nat.prime_two hf K hcard
   have hσσ' : σ'.toRingHom = σ := RingHom.ext fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', hσ]
   have hK : Nat.card K = 2 ^ (3 * f) := by
     rw [hcard, ← pow_mul, mul_comm]
     rfl

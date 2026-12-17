@@ -6,6 +6,7 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Milestones.ASVolI.F4Polygon
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -36,7 +37,7 @@ theorem burnsideF429a_c7_L3 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgr
     ctr (pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂))) = hyp.toHypF_4_4g.chart.longRoot := by
   obtain ⟨marking, hb, -, -, hl⟩ := burnsideF4f_L3_marking hyp.toHypF_4_4g.chart
   have hK : Nat.card marking.field = 2 ^ f := by simpa using marking.field_card
-  have : CharP marking.field 2 := burnsideF4f_charP_of_card marking.exponent_pos hK
+  have : CharP marking.field 2 := burnsideB49_charP_two marking.exponent_pos hK
   have hbasis : marking.basis = 1 := marking.basis_compatible
   let φ : ↥(StatedSL 3 marking.field) →* E := Gp.subtype.comp marking.transport
   have hker : ∀ g : ↥(StatedSL 3 marking.field),

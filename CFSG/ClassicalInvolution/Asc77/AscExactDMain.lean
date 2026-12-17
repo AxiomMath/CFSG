@@ -15,13 +15,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 variable {G : Type} [Group G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
   {K K' : Subgroup G} {z : G}
 
-omit [Fact p.Prime] in
-theorem commutator_oddCore_centralizer_le_alphaOf {c : G} (hc1 : c ≠ 1) (A₀ : Subgroup G)
-    (hcA : c ∈ A₀) :
-    ⁅oddCoreOf (Subgroup.centralizer ({c} : Set G)), A₀⁆ ≤ alphaOf A₀ := by
-  unfold alphaOf
-  exact le_sup_of_le_left (le_iSup₂_of_le c hcA (le_iSup_of_le hc1 le_rfl))
-
 namespace TwinPair
 
 variable [Finite G] (d : TwinPair p f Ω K K' z)
@@ -50,7 +43,7 @@ theorem oddProd_le_centralizer_of_alphaOf_bot {u : G}
   set A₀ : Subgroup G := Subgroup.closure ({u, z} : Set G) with hA₀
   have hzA : z ∈ A₀ := Subgroup.subset_closure (by simp)
   have huA : u ∈ A₀ := Subgroup.subset_closure (by simp)
-  have hcomm := commutator_oddCore_centralizer_le_alphaOf d.hz.ne_one A₀ hzA
+  have hcomm := commutator_oddCore_le_alphaOf d.hz.ne_one A₀ hzA
   rw [hα] at hcomm
   have hcent : ∀ {L : Subgroup G}, IsSubnormal L (Subgroup.centralizer ({z} : Set G)) →
       oddCoreOf L ≤ Subgroup.centralizer ({u} : Set G) := by
@@ -93,7 +86,7 @@ theorem isQuasisimple_of_oddCoreOf_le_centralizer
   obtain ⟨z₀, hz₀⟩ := d.hyp.classical K d.mem
   obtain ⟨e⟩ := hz₀.nonempty_equiv
   have hKq : CFSG.Open.IsQuasisimple (K ⧸ componentClassificationOddCore K) :=
-    Components.quasisimple_of_equiv e d.isQuasisimple_sl2
+    Open.IsQuasisimple.of_mulEquiv e d.isQuasisimple_sl2
   have : Group.IsPerfect K := hz₀.perfect
   refine CentralExtensions.quasisimple_of_surjective hKq (QuotientGroup.mk' _)
     (QuotientGroup.mk'_surjective _) ?_

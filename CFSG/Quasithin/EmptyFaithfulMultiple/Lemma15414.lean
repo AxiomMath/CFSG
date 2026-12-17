@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Statements
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Input311Solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,9 +17,6 @@ section Helpers
 
 variable {G : Type} [Group G]
 
-private theorem thompsonJ_le' (T : Subgroup G) : thompsonJ T ≤ T :=
-  iSup₂_le fun _ hA => hA.1
-
 private theorem eOf_le_centerOf (T : Subgroup G) : eOf T ≤ centerOf (thompsonJ T) :=
   (Subgroup.closure_le _).mpr fun _ hx => hx.1
 
@@ -24,40 +25,20 @@ private theorem eOf_comm {T : Subgroup G} {a b : G} (ha : a ∈ eOf T) (hb : b �
   (Subgroup.mem_centralizer_iff.mp (eOf_le_centerOf T ha).2 b (eOf_le_centerOf T hb).1).symm
 
 private theorem eOf_le (T : Subgroup G) : eOf T ≤ T :=
-  fun _ hx => thompsonJ_le' T (eOf_le_centerOf T hx).1
-
-private theorem omegaOneCenter_le_center (T : Subgroup G) :
-    quasithinOmegaOneCenter T ≤ T ⊓ Subgroup.centralizer (T : Set G) :=
-  (Subgroup.closure_le _).mpr fun _ hz => hz.1
+  fun _ hx => S152Fin.thompsonJ_le_left T (eOf_le_centerOf T hx).1
 
 private theorem omegaOneCenter_le_eOf [Finite G] (T : Subgroup G) :
     quasithinOmegaOneCenter T ≤ eOf T := by
   rw [eOf, ← (omegaOne_centralizer_thompsonJ T).1]
   refine Subgroup.closure_mono ?_
   rintro z ⟨⟨hzT, hzC⟩, hz2⟩
-  exact ⟨⟨hzT, Subgroup.centralizer_le (thompsonJ_le' T) hzC⟩, hz2⟩
+  exact ⟨⟨hzT, Subgroup.centralizer_le (S152Fin.thompsonJ_le_left T) hzC⟩, hz2⟩
 
 private theorem omegaOneCenter_le_baum (T : Subgroup G) :
     quasithinOmegaOneCenter T ≤ baum T := by
   intro z hz
-  have hz' := omegaOneCenter_le_center T hz
+  have hz' := SzF53B2.B2Base.zb_le_S T hz
   exact ⟨hz'.1, Subgroup.centralizer_le (eOf_le T) hz'.2⟩
-
-private theorem isYFamily_basic {T Y : Subgroup G} (hY : IsYFamily T Y) :
-    Y = oTwoUpper Y ∧ T ≤ Subgroup.normalizer (Y : Set G) ∧ pCoreOf 2 (Y ⊔ T) ≠ ⊥ := by
-  rcases hY.1 with h | h
-  · exact ⟨h.1, h.2.1, h.2.2.1⟩
-  · exact ⟨h.1, h.2.1, h.2.2.1.2⟩
-
-private theorem exists_inM_of_isYFamily [Finite G] {T Y : Subgroup G} (hY : IsYFamily T Y) :
-    ∃ M : Subgroup G, InM T M ∧ Y ≤ M := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, -, hP⟩ := isYFamily_basic hY
-  have h2 : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 (Y ⊔ T) : Set G)) :=
-    ⟨pCoreOf 2 (Y ⊔ T), hP, CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _, rfl⟩
-  obtain ⟨M, hM, hle⟩ := exists_maxTwoLocal_ge h2
-  have hYT := (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (Y ⊔ T)).trans hle
-  exact ⟨M, ⟨hM, le_sup_right.trans hYT⟩, le_sup_left.trans hYT⟩
 
 private theorem not_le_of_isYFamily {T Y : Subgroup G} (hT : IsPGroup 2 T)
     (hY : IsYFamily T Y) : ¬ Y ≤ T := by
@@ -74,9 +55,6 @@ private theorem not_le_of_isYFamily {T Y : Subgroup G} (hT : IsPGroup 2 T)
   · obtain ⟨-, -, -, p, hp, -, hidx⟩ := h
     rw [h1] at hidx
     exact hp.one_lt.ne hidx
-
-private theorem relIndex_ne_zero' [Finite G] (H K : Subgroup G) : H.relIndex K ≠ 0 := fun h =>
-  (Nat.card_pos (α := K)).ne' (Nat.eq_zero_of_zero_dvd (h ▸ Subgroup.relIndex_dvd_card H K))
 
 private theorem exists_ne_one_mem_centralizer [Finite G] {S V : Subgroup G} (hS : IsPGroup 2 S)
     (hSV : S ≤ Subgroup.normalizer (V : Set G)) (hV : 2 ∣ Nat.card V) :
@@ -111,7 +89,7 @@ private theorem oTwoUpper_sup_eq {T Y : Subgroup G} (hT : IsPGroup 2 T)
   obtain ⟨y, hy, t, ht, rfl⟩ := Set.mem_mul.mp hx'
   obtain ⟨j, hj⟩ := hT ⟨t, ht⟩
   have hj' : t ^ 2 ^ j = 1 := congrArg Subtype.val hj
-  obtain ⟨y', hy', hpow⟩ := A4.exists_pow_mul_eq hy (hTY ht) (2 ^ j)
+  obtain ⟨y', hy', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hy (hTY ht) (2 ^ j)
   exact ⟨j, by rw [hpow, hj', mul_one]; exact hy'⟩
 
 end Helpers
@@ -131,18 +109,18 @@ private theorem relIndex_inf_centralizer_eq_two {G : Type} [Group G] [Finite G] 
     · exact not_le_of_isYFamily hT hY ((Subgroup.le_centralizer_iff.mp hZY).trans h8.le)
   have hle2 : (Z ⊓ Subgroup.centralizer (Y : Set G)).relIndex Z ≤ 2 := by
     obtain ⟨-, hTY, -⟩ := isYFamily_basic hY
-    obtain ⟨M, hM, hYM⟩ := exists_inM_of_isYFamily hY
+    obtain ⟨M, hM, hYM⟩ := IsYFamily.exists_inM hY
     obtain ⟨-, -, -, -, -, ⟨-, -, hE, hEinf⟩, h6, -⟩ := (h12 M hM).2 Y hY hYM
     set EY := eCentOf T Y
     have hZE : Z ≤ eOf T := omegaOneCenter_le_eOf T
     have h1 : (Z ⊓ Subgroup.centralizer (Y : Set G)).relIndex Z ≤ (Z ⊓ EY).relIndex Z :=
-      Subgroup.relIndex_le_of_le_left (inf_le_inf_left Z inf_le_right) (relIndex_ne_zero' _ _)
+      Subgroup.relIndex_le_of_le_left (inf_le_inf_left Z inf_le_right) (Stroth.s1_relIndex_ne_zero _ _)
     refine h1.trans ?_
     rcases h6 with ⟨-, -, hidx⟩ |
       ⟨-, -, Y₁, Y₂, hYeq, -, -, -, -, -, hVinf, hc₁, -, -, -, hS₁, -, ⟨t, ht, hYt⟩, hidx, -⟩
     ·
       rw [Subgroup.inf_relIndex_left]
-      exact (Subgroup.relIndex_le_of_le_right hZE (relIndex_ne_zero' _ _)).trans hidx.le
+      exact (Subgroup.relIndex_le_of_le_right hZE (Stroth.s1_relIndex_ne_zero _ _)).trans hidx.le
     ·
       set VM := VZ T M
       set S := baum T
@@ -160,7 +138,7 @@ private theorem relIndex_inf_centralizer_eq_two {G : Type} [Group G] [Finite G] 
       have hV₁V : V₁ ≤ ⁅VM, Y⁆ := Subgroup.commutator_mono le_rfl hY₁Y
       have hV₂V : V₂ ≤ ⁅VM, Y⁆ := Subgroup.commutator_mono le_rfl hY₂Y
       have hSV₁ : S ≤ Subgroup.normalizer (V₁ : Set G) := fun s hs =>
-        A4.mem_normalizer_commutator (hTVM (hST hs)) (hS₁ hs)
+        mem_normalizer_commutator' (hTVM (hST hs)) (hS₁ hs)
       obtain ⟨c, hcV₁, hc1, hcS⟩ :=
         exists_ne_one_mem_centralizer (hT.to_le hST) hSV₁ (by rw [hc₁]; norm_num)
       have hEY_le : EY ≤ eOf T := hE ▸ le_sup_left
@@ -175,7 +153,7 @@ private theorem relIndex_inf_centralizer_eq_two {G : Type} [Group G] [Finite G] 
       have hk1 : EY.relIndex (EY ⊔ C₁) ≠ 1 := by
         rw [Ne, Subgroup.relIndex_eq_one]
         exact fun h => hnot (le_sup_right.trans h)
-      have hk0 := relIndex_ne_zero' EY (EY ⊔ C₁)
+      have hk0 := Stroth.s1_relIndex_ne_zero EY (EY ⊔ C₁)
       have htower := Subgroup.relIndex_mul_relIndex EY (EY ⊔ C₁) (eOf T) le_sup_left hEYC₁
       rw [hidx] at htower
       have hm : (EY ⊔ C₁).relIndex (eOf T) ≤ 2 := by
@@ -184,7 +162,7 @@ private theorem relIndex_inf_centralizer_eq_two {G : Type} [Group G] [Finite G] 
           Nat.mul_le_mul_right _ (by omega)
         omega
       have hV₁₂ : V₁.map (MulAut.conj t).toMonoidHom = V₂ := by
-        rw [hV₁, hV₂, Subgroup.map_commutator, map_conj_eq_of_mem_normalizer (hTVM ht), ← hYt]
+        rw [hV₁, hV₂, Subgroup.map_commutator, map_conj_eq_of_mem_normalizer' (hTVM ht), ← hYt]
       have hkey : Z ⊓ (EY ⊔ C₁) ≤ EY := by
         rintro z ⟨hzZ, hz⟩
         have hC₁N : C₁ ≤ Subgroup.normalizer (EY : Set G) := by
@@ -197,17 +175,17 @@ private theorem relIndex_inf_centralizer_eq_two {G : Type} [Group G] [Finite G] 
         rw [Subgroup.coe_mul_of_right_le_normalizer_left EY C₁ hC₁N] at hz'
         obtain ⟨e, he, c', hc', rfl⟩ := Set.mem_mul.mp hz'
         have htz : t * (e * c') * t⁻¹ = e * c' := by
-          rw [Subgroup.mem_centralizer_iff.mp (omegaOneCenter_le_center T hzZ).2 t ht,
+          rw [Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hzZ).2 t ht,
             mul_inv_cancel_right]
         have htP : t ∈ Subgroup.normalizer (eOf T : Set G) :=
           normalizer_le_normalizer_of_map_mulEquiv omegaOneCenterOf_map_mulEquiv _
             (normalizer_le_normalizer_thompsonJ T (Subgroup.le_normalizer ht))
         have htCY : t ∈ Subgroup.normalizer (Subgroup.centralizer (Y : Set G) : Set G) :=
           normalizer_le_normalizer_of_map_mulEquiv
-            (F := fun X => Subgroup.centralizer (X : Set G)) centralizer_map_mulEquiv Y (hTY ht)
+            (F := fun X => Subgroup.centralizer (X : Set G)) map_centralizer_mulAut Y (hTY ht)
         have htCS : t ∈ Subgroup.normalizer (Subgroup.centralizer (S : Set G) : Set G) :=
           normalizer_le_normalizer_of_map_mulEquiv
-            (F := fun X => Subgroup.centralizer (X : Set G)) centralizer_map_mulEquiv S (hTS ht)
+            (F := fun X => Subgroup.centralizer (X : Set G)) map_centralizer_mulAut S (hTS ht)
         have hte : t * e * t⁻¹ ∈ EY :=
           ⟨(Subgroup.mem_normalizer_iff.mp htP e).mp he.1,
             (Subgroup.mem_normalizer_iff.mp htCY e).mp he.2⟩
@@ -236,8 +214,8 @@ private theorem relIndex_inf_centralizer_eq_two {G : Type} [Group G] [Finite G] 
       have heq : Z ⊓ EY = Z ⊓ (EY ⊔ C₁) :=
         le_antisymm (inf_le_inf_left Z le_sup_left) (le_inf inf_le_left hkey)
       rw [heq, Subgroup.inf_relIndex_left]
-      exact (Subgroup.relIndex_le_of_le_right hZE (relIndex_ne_zero' _ _)).trans hm
-  have := relIndex_ne_zero' (Z ⊓ Subgroup.centralizer (Y : Set G)) Z
+      exact (Subgroup.relIndex_le_of_le_right hZE (Stroth.s1_relIndex_ne_zero _ _)).trans hm
+  have := Stroth.s1_relIndex_ne_zero (Z ⊓ Subgroup.centralizer (Y : Set G)) Z
   omega
 
 theorem stmt15414_of {G : Type} [Group G] [Finite G] {T : Subgroup G}
@@ -266,9 +244,9 @@ theorem stmt15414_of {G : Type} [Group G] [Finite G] {T : Subgroup G}
     by_contra hWne
     set W := (Z ⊓ Subgroup.centralizer (X : Set G)) ⊓ (Z ⊓ Subgroup.centralizer (Y : Set G))
     have hWZ : W ≤ Z := inf_le_left.trans inf_le_left
-    have hZT := omegaOneCenter_le_center T
+    have hZT := SzF53B2.B2Base.zb_le_S T
     have hW2 : IsPGroup 2 W := hT.to_le (hWZ.trans (hZT.trans inf_le_left))
-    obtain ⟨M', hM', hNM'⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hNM'⟩ := H13.U3.exists_maxTwoLocal_le
       (⟨W, hWne, hW2, rfl⟩ : IsTwoLocal (Subgroup.normalizer (W : Set G)))
     have hTW : T ≤ Subgroup.normalizer (W : Set G) :=
       (Subgroup.le_centralizer_iff.mp (hWZ.trans (hZT.trans inf_le_right))).trans
@@ -328,7 +306,7 @@ theorem stmt15416_of (h311 : Input311Solvable) {G : Type} [Group G] [Finite G]
   obtain ⟨R₀, hR₀, hR₀S, hle⟩ := h311 G T hyp.simple hyp.nonabelian hyp.qtke hyp.sylow
     (Subgroup.normalizer (S : Set G)) (Y ⊔ T) S hH₁ hH₂ hsolvYT ⟨N, hN.uniqueMax⟩ hSne hST hSyl'
     le_rfl
-  obtain ⟨M', hM', hNM'⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hNM'⟩ := H13.U3.exists_maxTwoLocal_le
     (⟨R₀, hR₀, hS2.to_le hR₀S, rfl⟩ : IsTwoLocal (Subgroup.normalizer (R₀ : Set G)))
   have hM'M : M' = M := hU.2 M' ⟨hM', (le_sup_right.trans hle).trans hNM'⟩
   rw [← hM'M]

@@ -41,6 +41,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Int.Defs
+import CFSG.Mathlib.RingTheory.Coprime.Basic
 
 public section
 
@@ -88,11 +90,6 @@ section Sep
 
 variable {ι : Type*} {r : ℕ}
 
-theorem odd_isCoprime_two_pow {M : ℕ} (hM : Odd M) (b : ℕ) : IsCoprime (M : ℤ) ((2 : ℤ) ^ b) := by
-  refine IsCoprime.pow_right ?_
-  obtain ⟨k, rfl⟩ := hM
-  exact ⟨1, -(k : ℤ), by push_cast; ring⟩
-
 theorem sep_beta_eq {M : ℕ} (hM : Odd M) {a : ℕ} (ha0 : ¬ (M : ℤ) ∣ a) {X Y : Fin r → ℤ}
     (_hXY : X ≠ Y) (hX : Cont2 (X - Y)) (h : ∀ i, (M : ℤ) ∣ (a : ℤ) * (X i - Y i)) : False :=
   ha0 (dvd_of_cont2 (δ := X - Y) hX hM h)
@@ -126,45 +123,10 @@ theorem class_sep_gcd (X β : ι → Fin r → ℤ) (M a b : ℕ) (hM : Odd M) (
       have h3 : (hh' : ℤ) ∣ 2 ^ b * (β p i - β q i) := by
         have := dvd_sub h2 h1
         rwa [sub_sub_cancel] at this
-      exact (odd_isCoprime_two_pow hhodd b).dvd_of_dvd_mul_left h3
+      exact (odd_coprime_two_pow hhodd b).dvd_of_dvd_mul_left h3
     have := hCB hh' hdb
     have := Nat.le_of_dvd (by norm_num) this
     omega
-
-theorem key_cases (M a b : ℕ) (ν μ : ℤ) (hν : ν = 1 ∨ ν = -1 ∨ ν = 2 ∨ ν = -2)
-    (hμ : μ = 1 ∨ μ = -1 ∨ μ = 2 ∨ μ = -2) (hcop : Int.gcd ν μ = 1)
-    (key : (M : ℤ) ∣ (a : ℤ) * ν - 2 ^ b * μ)
-    (hA1 : ¬ (M : ℤ) ∣ (a : ℤ) - 2 ^ b) (hA2 : ¬ (M : ℤ) ∣ (a : ℤ) + 2 ^ b)
-    (hA3 : ¬ (M : ℤ) ∣ 2 * (a : ℤ) - 2 ^ b) (hA4 : ¬ (M : ℤ) ∣ 2 * (a : ℤ) + 2 ^ b)
-    (hA5 : ¬ (M : ℤ) ∣ (a : ℤ) - 2 ^ (b + 1)) (hA6 : ¬ (M : ℤ) ∣ (a : ℤ) + 2 ^ (b + 1)) : False := by
-  have n1 : ∀ u : ℤ, (M : ℤ) ∣ -u → (M : ℤ) ∣ u := fun u h => by simpa using h
-  rcases hν with rfl | rfl | rfl | rfl <;> rcases hμ with rfl | rfl | rfl | rfl <;>
-    try first
-    | (exfalso; revert hcop; decide)
-  · exact hA1 (by have : (a : ℤ) * 1 - 2 ^ b * 1 = a - 2 ^ b := by ring
-                  rwa [this] at key)
-  · exact hA2 (by have : (a : ℤ) * 1 - 2 ^ b * (-1) = a + 2 ^ b := by ring
-                  rwa [this] at key)
-  · exact hA5 (by have : (a : ℤ) * 1 - 2 ^ b * 2 = a - 2 ^ (b + 1) := by ring
-                  rwa [this] at key)
-  · exact hA6 (by have : (a : ℤ) * 1 - 2 ^ b * (-2) = a + 2 ^ (b + 1) := by ring
-                  rwa [this] at key)
-  · exact hA2 (n1 _ (by have : -((a : ℤ) + 2 ^ b) = (a : ℤ) * (-1) - 2 ^ b * 1 := by ring
-                        rwa [this]))
-  · exact hA1 (n1 _ (by have : -((a : ℤ) - 2 ^ b) = (a : ℤ) * (-1) - 2 ^ b * (-1) := by ring
-                        rwa [this]))
-  · exact hA6 (n1 _ (by have : -((a : ℤ) + 2 ^ (b + 1)) = (a : ℤ) * (-1) - 2 ^ b * 2 := by ring
-                        rwa [this]))
-  · exact hA5 (n1 _ (by have : -((a : ℤ) - 2 ^ (b + 1)) = (a : ℤ) * (-1) - 2 ^ b * (-2) := by ring
-                        rwa [this]))
-  · exact hA3 (by have : (a : ℤ) * 2 - 2 ^ b * 1 = 2 * a - 2 ^ b := by ring
-                  rwa [this] at key)
-  · exact hA4 (by have : (a : ℤ) * 2 - 2 ^ b * (-1) = 2 * a + 2 ^ b := by ring
-                  rwa [this] at key)
-  · exact hA4 (n1 _ (by have : -(2 * (a : ℤ) + 2 ^ b) = (a : ℤ) * (-2) - 2 ^ b * 1 := by ring
-                        rwa [this]))
-  · exact hA3 (n1 _ (by have : -(2 * (a : ℤ) - 2 ^ b) = (a : ℤ) * (-2) - 2 ^ b * (-1) := by ring
-                        rwa [this]))
 
 theorem class_sep_unit (X β : ι → Fin r → ℤ) (M a b : ℕ) (hM : Odd M) (hMbig : 32 < M)
     (hcop : Nat.Coprime a M) (hbdX : ∀ p i, |X p i| ≤ 2) (hbdβ : ∀ p i, |β p i| ≤ 2)
@@ -253,7 +215,7 @@ theorem class_sep_unit (X β : ι → Fin r → ℤ) (M a b : ℕ) (hM : Odd M) 
       rw [hXe, sub_self, mul_zero, zero_sub, dvd_neg] at this
       exact this
     have h2 := dvd_of_cont2 hCB hM hkey
-    have h3 : (M : ℤ) ∣ 1 := (odd_isCoprime_two_pow hM b).dvd_of_dvd_mul_left
+    have h3 : (M : ℤ) ∣ 1 := (odd_coprime_two_pow hM b).dvd_of_dvd_mul_left
       (by simpa using h2 : (M : ℤ) ∣ 2 ^ b * 1)
     have : M = 1 := by exact_mod_cast Int.eq_one_of_dvd_one (by positivity) h3
     omega

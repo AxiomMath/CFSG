@@ -23,7 +23,7 @@ theorem a2l_center_eq_bot_of_row {Y : Type} [Group Y] [Group.IsPerfect Y]
     rw [Nat.card_congr e.toEquiv]
     simp only [generic, exceptional, hg, he, Nat.card_prod, h1, mul_one]
   have hdvd :=
-    ComponentClassification.CatFactsL4U4.Cover82.Mult.card_center_dvd_hopfMultiplier (Q := Y)
+    Quasithin.H13.SLMult.card_center_dvd_multiplier (Q := Y)
       (S := Y ⧸ center Y) (MulEquiv.refl (Y ⧸ center Y))
   rw [hcard] at hdvd
   exact Subgroup.card_eq_one.1 (Nat.dvd_one.1 hdvd)

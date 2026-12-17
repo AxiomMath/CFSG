@@ -84,7 +84,7 @@ theorem pwp_pkw {a b : Equiv.Perm (Fin 22)} {A B I : Nat} (hA : pkw 5 a = A) (hB
     have h : pwp A B I (c :: w) = strictN (pwp A B I w) (fun g =>
         pcomp (nat_lit 22) (nat_lit 5) (nat_lit 31) (Bool.rec (motive := fun _ => Nat) A B c) g) :=
       rfl
-    rw [h, strictN_eq', ← pwp_pkw hA hB hI w, List.foldr_cons]
+    rw [h, CFSG.KS.PK.strictN_eq, ← pwp_pkw hA hB hI w, List.foldr_cons]
     have hm := pkw_mul (n := 22) (w := 5) (by norm_num) (by norm_num) (if c then b else a)
       (w.foldr (fun c g => (if c then b else a) * g) 1)
     rw [mask_five] at hm

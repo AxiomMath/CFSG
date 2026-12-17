@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Loc442Core
+import CFSG.Shared.Open.FusionDefs_3
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -65,13 +67,13 @@ theorem acoreCop {K : Type} [Group K] [Finite K] {X V : Subgroup K} (hX : X ≠ 
     have hcount := card_deltaSet_succ (X := X) (L := L)
     have hZodd : Odd (Nat.card ↥(Subgroup.center ↥L)) := by
       rw [hBQ.2.1]
-      exact odd_card_fusionOddCore ↥L
+      exact CGT.Timmesfeld75.odd_card_fusionOddCore ↥L
     have hLZ := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥L)
     have hm : Nat.card (↥L ⧸ Subgroup.center ↥L) = 60 ∨
         Nat.card (↥L ⧸ Subgroup.center ↥L) = 62400 := by
       rcases hBQ.2.2 with ⟨-, ⟨e⟩⟩ | ⟨-, ⟨e⟩⟩ | ⟨a, ha, hfa, -⟩
       · left
-        rw [Nat.card_congr e.toEquiv, CFSG.Walter.psl2_even_card (by norm_num)]
+        rw [Nat.card_congr e.toEquiv, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by norm_num)]
         norm_num
       · right
         rw [Nat.card_congr e.toEquiv,

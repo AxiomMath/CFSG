@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Asc94.TS39f
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -63,11 +64,6 @@ theorem Frame3.dich (F : Frame3 G z) (i : Fin 7) : F.Δ i ⊆ F.Sz ∨ Disjoint 
     intro a ha haS
     exact h ⟨a, ha, haS⟩
 
-private theorem hcong_of (p : ℕ) (key : ∀ c ∈ Nat.divisors 64, c % p = 64 % p → c = 64) :
-    ∀ c : ℕ, c ∣ 64 → Nat.ModEq p 64 c → c = 64 := by
-  intro c hc hmod
-  exact key c (Nat.mem_divisors.2 ⟨hc, by norm_num⟩) hmod.symm
-
 theorem s39_7 (F : Frame3 G z) (hU1 : ∀ u ∈ F.U, u ≠ 1 → InZG z u)
     (hU2 : ¬ ∀ u ∈ F.U2, u ≠ 1 → InZG z u) :
     Subgroup.normalizer (F.A : Set G) ≤ Subgroup.normalizer (F.U : Set G) ∧
@@ -93,18 +89,18 @@ theorem s39_7 (F : Frame3 G z) (hU1 : ∀ u ∈ F.U, u ≠ 1 → InZG z u)
     rcases hcases with rfl | rfl | rfl | rfl
     · have : Fact (Nat.Prime 19) := ⟨by norm_num⟩
       refine Frame2.not_prime_dvd_card_normalizer F.toFrame2 19 (by norm_num)
-        (hcong_of 19 (by decide)) ?_
+        (hcong_of' 19 (by decide)) ?_
       rw [Frame2.card_normalizer_A F.toFrame2, hn]
       exact dvd_mul_right 19 _
     · exact F.false_of_card_31 hU1 hn hj
     · have : Fact (Nat.Prime 43) := ⟨by norm_num⟩
       refine Frame2.not_prime_dvd_card_normalizer F.toFrame2 43 (by norm_num)
-        (hcong_of 43 (by decide)) ?_
+        (hcong_of' 43 (by decide)) ?_
       rw [Frame2.card_normalizer_A F.toFrame2, hn]
       exact dvd_mul_right 43 _
     · have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
       refine Frame2.not_prime_dvd_card_normalizer F.toFrame2 11 (by norm_num)
-        (hcong_of 11 (by decide)) ?_
+        (hcong_of' 11 (by decide)) ?_
       rw [Frame2.card_normalizer_A F.toFrame2, hn]
       exact Dvd.dvd.mul_right (by norm_num : 11 ∣ 55) _
   by_cases hall : ¬ F.Δ 4 ⊆ F.Sz ∧ ¬ F.Δ 5 ⊆ F.Sz ∧ ¬ F.Δ 6 ⊆ F.Sz

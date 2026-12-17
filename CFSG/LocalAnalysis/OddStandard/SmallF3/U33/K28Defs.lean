@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.WreathOf
 public import CFSG.GH74.KGroups.U33
+import Certificates.Kernel.Misc.KGroups.U33Valid
 
 public section
 
@@ -60,12 +61,6 @@ abbrev Pm := Equiv.Perm (Fin 28)
 
 @[expose] def wordP (w : List (Fin 4)) : Pm := (w.map letterP).prod
 
-theorem QA_closure : QA.originalSubgroup = Subgroup.closure {pa, pb, sg0} := by
-  rw [QA, certificate_originalSubgroup]
-  congr 1
-  ext g
-  simp
-
 theorem wordP_mem (w : List (Fin 4)) : wordP w ∈ QP.originalSubgroup := by
   rw [QP_closure]
   apply Subgroup.list_prod_mem
@@ -77,10 +72,6 @@ theorem wordP_mem (w : List (Fin 4)) : wordP w ∈ QP.originalSubgroup := by
   · exact Subgroup.subset_closure (by simp)
   · exact Subgroup.inv_mem _ (Subgroup.subset_closure (by simp))
   · exact Subgroup.inv_mem _ (Subgroup.subset_closure (by simp))
-
-theorem P_le_A : QP.originalSubgroup ≤ QA.originalSubgroup := by
-  rw [QP_closure, QA_closure]
-  exact Subgroup.closure_mono (by rintro g (rfl | rfl) <;> simp)
 
 theorem fx₁_pow : fx₁ ^ 4 = 1 ∧ fx₁ ^ 2 ≠ 1 := by decide +kernel
 
@@ -152,11 +143,28 @@ theorem fg3_mem : fg3 ∈ QP.originalSubgroup :=
   (mem_iff_sift QP QP_ok _).2 (by decide +kernel)
 
 theorem ftau_mem_A : ftau ∈ QA.originalSubgroup :=
-  (mem_iff_sift QA QA_ok _).2 (by decide +kernel)
+  (mem_iff_sift QA CertificateChecks.KernelMisc.U33AC.valid _).2 (by decide +kernel)
 
 theorem ftau_not_mem_P : ftau ∉ QP.originalSubgroup := fun h =>
   absurd ((mem_iff_sift QP QP_ok _).1 h) (by decide +kernel)
 
 end Membership
+
+end CFSG.OddStandard.SmallF3.HarrisU33.K28
+
+end
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.K28
+
+public theorem fz_ne_one : fz ≠ 1 := by
+  intro h
+  apply fx₁_sq_ne
+  have hx2 : fx₂ ^ 2 * fx₂ ^ 2 = 1 := by
+    rw [← pow_add, show (2 : ℕ) + 2 = 4 by norm_num, fx₂_pow.1]
+  have hprod : fx₁ ^ 2 * fx₂ ^ 2 = 1 := by
+    rw [← fz_eq.1]; exact h
+  calc fx₁ ^ 2 = fx₁ ^ 2 * (fx₂ ^ 2 * fx₂ ^ 2) := by rw [hx2, mul_one]
+    _ = (fx₁ ^ 2 * fx₂ ^ 2) * fx₂ ^ 2 := by group
+    _ = fx₂ ^ 2 := by rw [hprod, one_mul]
 
 end CFSG.OddStandard.SmallF3.HarrisU33.K28

@@ -9,7 +9,6 @@ namespace CFSG.Quasithin
 namespace R3c20
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
-open CFSG.Quasithin.S151S4 (pCoreOf_le_of_isSubnormal center_eq_bot_of_isPSL2)
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]

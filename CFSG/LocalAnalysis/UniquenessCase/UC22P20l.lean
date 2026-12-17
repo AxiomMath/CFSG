@@ -11,7 +11,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -39,7 +38,6 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.EvenOrth
 public import CFSG.LocalAnalysis.SectionRank.QTK.Exc
 public import CFSG.LocalAnalysis.SectionRank.QTK.OddOrth
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.OddKernel.CompleteRankComparison
 public import CFSG.RankThree.PartOne.KF.ClsPSL
@@ -55,6 +53,8 @@ public import CFSG.RankThree.PartOne.S11d.OutUnitary
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -304,7 +304,7 @@ theorem uc22p20l_splitBN_of_centralSquare {X : Type} [Group X] [Finite X]
 
 theorem uc22p20l_splitBN_of_shape (D : Data G) (h20_7 : S20_7 D) (h1930 : H1930 D) {L : Subgroup G}
     (hL : L ∈ calL D.T D.M) : ∃ B N : Subgroup (Bar2 L), IsSplitBNPair 2 B N := by
-  have hX : CFSG.pCore 2 (Bar2 L) = ⊥ := uc22p20c_pCore_quotient_pCore
+  have hX : CFSG.pCore 2 (Bar2 L) = ⊥ := ASVolI.a1b4_pCore_quotient_pCore_eq_bot
   have hodd : ¬ 2 ∣ Nat.card (Subgroup.center (Bar2 L)) :=
     uc22p20l_not_two_dvd_card_center hX (MonoidHom.id _) Function.injective_id fun _ hz => hz
   have key : ∀ {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {m n : ℕ}, t ≠ .Tits →

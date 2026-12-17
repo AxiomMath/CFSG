@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.FIS.WRelation
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -38,7 +40,7 @@ theorem pairwiseComm_of_conj (hD : IsThreeTranspositions D)
   have he' := (mem_localSet_conj hD g d e).1 he
   have hf' := (mem_localSet_conj hD g d f).1 hf
   have h1 := h _ he' _ hf'
-  have := (conj_comm_iff g⁻¹ e f).1 (by simpa using h1)
+  have := (HardMathSupport.Solomon.Coordinator.Fi24PumpProof.conj_comm_iff g⁻¹ e f).1 (by simpa using h1)
   exact this
 
 theorem mem_vSet_of_pairwiseComm [Finite G] (hD : IsThreeTranspositions D)
@@ -170,7 +172,5 @@ end Part3
 
 theorem inFischer42 : Item72 := fun _ _ _ _ hD htr _ hd =>
   ⟨vSet_eq_conjOrbit hD htr hd, wSet_eq_conjOrbit hD hd, item72_part3 hD htr hd⟩
-
-theorem item72_proved : Item72 := inFischer42
 
 end CFSG.RankThree.PartOne.FIS

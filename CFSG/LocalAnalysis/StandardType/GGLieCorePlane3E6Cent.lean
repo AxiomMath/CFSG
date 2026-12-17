@@ -27,8 +27,8 @@ theorem ggLieCentIIPlane3_E6 :
   have hap : ∀ u : Fin 2, ∀ j, (![a₁, a₂] : Fin 2 → Fin Tag.E6.rank → Lˣ) u j ^ 3 = 1 := by
     intro u
     fin_cases u
-    · exact pow_eq_one_of_rootDiagUnit_pow (a := a₁) (by simpa using hp₁)
-    · exact pow_eq_one_of_rootDiagUnit_pow (a := a₂) (by simpa using hp₂)
+    · exact LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit (a := a₁) (by simpa using hp₁)
+    · exact LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit (a := a₂) (by simpa using hp₂)
   have h1 : ∃ u : Fin 2, rootDiagUnit Tag.E6
       ((![a₁, a₂] : Fin 2 → Fin Tag.E6.rank → Lˣ) u) ≠ 1 := by
     by_contra h

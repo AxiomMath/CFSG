@@ -15,6 +15,7 @@ import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofUTyp
 import CFSG.LieType.SemisimpleCentralizers.HeldUCDForm
 import Mathlib.LinearAlgebra.Projection
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofUnitary
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -26,64 +27,6 @@ open CFSG.LieType.SemisimpleCentralizers CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LieType.SemisimpleCentralizers.Held CFSG.LieType.SemisimpleCentralizers.HeldUCD
 open Polynomial Matrix
 
-
-private theorem cuq2b_isComponentOf_map_mulEquiv {G G' : Type*} [Group G] [Group G']
-    (e : G ≃* G') {L K : Subgroup G} (hL : CFSG.Open.IsComponentOf L K) :
-    CFSG.Open.IsComponentOf (L.map e.toMonoidHom) (K.map e.toMonoidHom) := by
-  refine ⟨Subgroup.map_mono hL.1, CFSG.Open.IsSubnormal.map e.toMonoidHom hL.2.1, ?_⟩
-  exact CFSG.Open.IsQuasisimple.of_mulEquiv
-    (Subgroup.equivMapOfInjective L e.toMonoidHom e.injective).symm hL.2.2
-
-private theorem cuq2b_isComponentOf_subgroupOf_top {G : Type*} [Group G] {L K : Subgroup G}
-    (hL : CFSG.Open.IsComponentOf L K) : CFSG.Open.IsComponentOf (L.subgroupOf K) ⊤ := by
-  refine ⟨le_top, ?_, ?_⟩
-  · exact CFSG.Open.IsSubnormal.of_mathlib
-      ((CFSG.Open.IsSubnormal.iff_subgroupOf hL.1).mp hL.2.1)
-  · exact (CFSG.Open.IsQuasisimple.congr (Subgroup.subgroupOfEquivOfLe hL.1)).2 hL.2.2
-
-private theorem cuq2b_component_heldGU_eq_heldSU (hSU : SUComponentsTrivial)
-    {a Q : ℕ} {E : Type} [Field E] [Finite E] {τ : E ≃+* E} {hτ : ∀ x, τ (τ x) = x}
-    (hcard : Nat.card E = Q ^ 2) (hτQ : ∀ x, τ x = x ^ Q)
-    {J : Subgroup (GL (Fin a) E)} (hJ : CFSG.Open.IsComponentOf J (heldGU a E τ hτ)) :
-    J = heldSU a E τ hτ := by
-  have hle : J ≤ heldSU a E τ hτ := by
-    have hperf : Group.IsPerfect ↥J := Group.isPerfect_def.mpr hJ.2.2.1
-    have hcomm : ⁅J, J⁆ ≤ ⁅heldGU a E τ hτ, heldGU a E τ hτ⁆ :=
-      Subgroup.commutator_mono hJ.1 hJ.1
-    have hGU : ⁅heldGU a E τ hτ, heldGU a E τ hτ⁆ ≤ heldSU a E τ hτ :=
-      Subgroup.commutator_le.mpr fun x hx y hy => commutatorElement_mem_heldSU hx hy
-    rw [Subgroup.isPerfect_iff.mp hperf] at hcomm
-    exact hcomm.trans hGU
-  have hsub : CFSG.Open.IsSubnormal J (heldSU a E τ hτ) := by
-    have h := CFSG.Open.IsSubnormal.inf_of_le hJ.2.1
-      (inf_le_left : heldSU a E τ hτ ≤ heldGU a E τ hτ)
-    change CFSG.Open.IsSubnormal (J ⊓ heldSU a E τ hτ) (heldSU a E τ hτ) at h
-    rwa [inf_eq_left.mpr hle] at h
-  have hcomp : CFSG.Open.IsComponentOf J (heldSU a E τ hτ) := ⟨hle, hsub, hJ.2.2⟩
-  have htop : (J.subgroupOf (heldSU a E τ hτ)) = ⊤ :=
-    hSU a Q E τ hτ hcard hτQ _ (cuq2b_isComponentOf_subgroupOf_top hcomp)
-  exact le_antisymm hle (Subgroup.subgroupOf_eq_top.mp htop)
-
-private theorem cuq2b_component_GL_eq_statedSL (hSL : SLComponentsTrivial)
-    {b : ℕ} {E : Type} [Field E] [Finite E]
-    {J : Subgroup (GL (Fin b) E)} (hJ : CFSG.Open.IsComponentOf J ⊤) :
-    J = StatedSL b E := by
-  have hle : J ≤ StatedSL b E := by
-    have hperf : Group.IsPerfect ↥J := Group.isPerfect_def.mpr hJ.2.2.1
-    have hcomm : ⁅J, J⁆ ≤ ⁅(⊤ : Subgroup (GL (Fin b) E)), ⊤⁆ :=
-      Subgroup.commutator_mono hJ.1 hJ.1
-    have hGL : ⁅(⊤ : Subgroup (GL (Fin b) E)), ⊤⁆ ≤ StatedSL b E :=
-      Subgroup.commutator_le.mpr fun x _ y _ => commutatorElement_mem_statedSL x y
-    rw [Subgroup.isPerfect_iff.mp hperf] at hcomm
-    exact hcomm.trans hGL
-  have hsub : CFSG.Open.IsSubnormal J (StatedSL b E) := by
-    have h := CFSG.Open.IsSubnormal.inf_of_le hJ.2.1
-      (le_top : StatedSL b E ≤ ⊤)
-    rwa [inf_eq_left.mpr hle] at h
-  have hcomp : CFSG.Open.IsComponentOf J (StatedSL b E) := ⟨hle, hsub, hJ.2.2⟩
-  have htop : (J.subgroupOf (StatedSL b E)) = ⊤ :=
-    hSL b E _ (cuq2b_isComponentOf_subgroupOf_top hcomp)
-  exact le_antisymm hle (Subgroup.subgroupOf_eq_top.mp htop)
 
 private theorem cuq2b_selfDual_block_iso {L : Type} [Field L] [Finite L] {n m Q : ℕ}
     {τ : L ≃+* L} {s : Matrix (Fin n) (Fin n) L} {F : Finset L[X]} {aa bb : L[X] → L[X]}
@@ -169,32 +112,6 @@ private theorem cuq2b_selfDual_block_iso {L : Type} [Field L] [Finite L] {n m Q 
     simpa [σE, invEquiv] using h
   exact ⟨Module.finrank (AdjoinRoot f) (Vf s bb F f), ρE, hρE, rfl, hcard', hτQ',
     ⟨(MulEquiv.subgroupCongr hsub).trans φ⟩⟩
-
-private theorem cuq2b_projMk_eq_iff {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    (H : Subgroup (GL ι K)) (x y : ↥H) :
-    LargeEvenProjMk H x = LargeEvenProjMk H y ↔
-      ∃ c : Kˣ, Matrix.GeneralLinearGroup.scalar ι c = (x : GL ι K)⁻¹ * (y : GL ι K) := by
-  rw [LargeEvenProjMk, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-    Subgroup.mem_subgroupOf]
-  exact MonoidHom.mem_range
-
-private theorem cuq2b_ker_projMk_le_center {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type}
-    [Field K] (H : Subgroup (GL ι K)) : (LargeEvenProjMk H).ker ≤ Subgroup.center ↥H := by
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  have hx' : LargeEvenProjMk H x = LargeEvenProjMk H 1 := by rw [hx, map_one]
-  obtain ⟨c, hc⟩ := (cuq2b_projMk_eq_iff H x 1).mp hx'
-  have hxG : (x : GL ι K) = Matrix.GeneralLinearGroup.scalar ι c⁻¹ := by
-    have : (x : GL ι K)⁻¹ = Matrix.GeneralLinearGroup.scalar ι c := by simpa using hc.symm
-    rw [map_inv, ← this, inv_inv]
-  have hxZ : (x : GL ι K) ∈ Subgroup.center (GL ι K) := by
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
-    exact ⟨c⁻¹, hxG.symm⟩
-  rw [Subgroup.mem_center_iff]
-  intro y
-  apply Subtype.ext
-  simp only [Subgroup.coe_mul]
-  exact Subgroup.mem_center_iff.1 hxZ (y : GL ι K)
 
 private theorem cuq2b_center_heldSU_eq_scalars {a mD : ℕ} {D : Type} [Field D] [Finite D]
     (hD : UnitaryFieldData 2 mD D) (ha : 2 ≤ a) (hne : ¬ (a = 3 ∧ mD = 1))
@@ -291,7 +208,7 @@ private theorem cuq2b_projC_ker {N m : ℕ} {K : Type} [Field K]
       (LargeEvenProjMk (LargeEvenSUGroup (Fin N) K (2 ^ m))).ker := by
     rw [MonoidHom.mem_ker]
     simpa [cuq2b_projC] using congrArg Subtype.val hc
-  have hcen := cuq2b_ker_projMk_le_center (LargeEvenSUGroup (Fin N) K (2 ^ m)) hc'
+  have hcen := LayerCC.ker_largeEvenProjMk_le_center (LargeEvenSUGroup (Fin N) K (2 ^ m)) hc'
   rw [Subgroup.mem_center_iff] at hcen ⊢
   intro d
   apply Subtype.ext
@@ -501,7 +418,7 @@ theorem q2Uni_block {N m : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.card K
     have : 1 < Nat.card K := by rw [Nat.card_eq_fintype_card]; exact Fintype.one_lt_card
     omega
   have hUFD : UnitaryFieldData 2 m K :=
-    CFSG.ComponentClassification.RankTwoClassical.unitaryFieldData_of_card hK hmpos
+    SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK hmpos
   have : CharP K 2 := hUFD.charP
   have hord : (orderOf s : K) ≠ 0 := by
     intro h
@@ -535,10 +452,10 @@ theorem q2Uni_block {N m : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.card K
   let Φ : ↥H0 ≃* (∀ f : Activ Hp, Hact f) :=
     (centralizerEquivGlin hτ s).trans (glinEquivBlocks Hp)
   let Ctop : Subgroup ↥H0 := C.subgroupOf H0
-  have hCtop : CFSG.Open.IsComponentOf Ctop ⊤ := cuq2b_isComponentOf_subgroupOf_top hM
+  have hCtop : CFSG.Open.IsComponentOf Ctop ⊤ := Held.isComponentOf_subgroupOf_top_of hM
   let C' : Subgroup (∀ f : Activ Hp, Hact f) := Ctop.map Φ.toMonoidHom
   have hC' : CFSG.Open.IsComponentOf C' ⊤ := by
-    have h := isComponentOf_map_of_injective Φ.toMonoidHom Φ.injective
+    have h := E6ThreeModel.isComponentOf_map_of_injective Φ.toMonoidHom Φ.injective
       ((CFSG.Assembly.isComponentOf_iff_open).2 hCtop)
     rw [← MonoidHom.range_eq_map] at h
     exact (CFSG.Assembly.isComponentOf_iff_open).1 (by simpa [C'] using h)
@@ -569,7 +486,7 @@ theorem q2Uni_block {N m : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.card K
     simpa [Fsub] using hf0
   let C'' : Subgroup (Hact f0) := (C'.subgroupOf Fsub).map ρF.toMonoidHom
   have hC'' : CFSG.Open.IsComponentOf C'' ⊤ := by
-    have h := isComponentOf_map_of_injective ρF.toMonoidHom ρF.injective
+    have h := E6ThreeModel.isComponentOf_map_of_injective ρF.toMonoidHom ρF.injective
       ((CFSG.Assembly.isComponentOf_iff_open).2 hC'F)
     rw [Subgroup.map_top, MonoidHom.range_eq_top.mpr ρF.surjective] at h
     exact (CFSG.Assembly.isComponentOf_iff_open).1 (by simpa [C''] using h)
@@ -601,21 +518,21 @@ theorem q2Uni_block {N m : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.card K
       (MulEquiv.subgroupCongr hBl).trans φ0
     let J : Subgroup ↥(heldGU a' (AdjoinRoot f0.1.1) ρE hρE) := C''.map φU.toMonoidHom
     have hJcomp : CFSG.Open.IsComponentOf J ⊤ := by
-      have h := isComponentOf_map_of_injective φU.toMonoidHom φU.injective
+      have h := E6ThreeModel.isComponentOf_map_of_injective φU.toMonoidHom φU.injective
         ((CFSG.Assembly.isComponentOf_iff_open).2 hC'')
       rw [Subgroup.map_top, MonoidHom.range_eq_top.mpr φU.surjective] at h
       exact (CFSG.Assembly.isComponentOf_iff_open).1 (by simpa [J] using h)
     have hJmapcomp : CFSG.Open.IsComponentOf
         (J.map (heldGU a' (AdjoinRoot f0.1.1) ρE hρE).subtype)
         (heldGU a' (AdjoinRoot f0.1.1) ρE hρE) := by
-      have h := isComponentOf_map_of_injective (heldGU a' (AdjoinRoot f0.1.1) ρE hρE).subtype
+      have h := E6ThreeModel.isComponentOf_map_of_injective (heldGU a' (AdjoinRoot f0.1.1) ρE hρE).subtype
         (heldGU a' (AdjoinRoot f0.1.1) ρE hρE).subtype_injective
         ((CFSG.Assembly.isComponentOf_iff_open).2 hJcomp)
       rw [← MonoidHom.range_eq_map] at h
       exact (CFSG.Assembly.isComponentOf_iff_open).1 (by simpa using h)
     have hJeqGL : J.map (heldGU a' (AdjoinRoot f0.1.1) ρE hρE).subtype =
         heldSU a' (AdjoinRoot f0.1.1) ρE hρE :=
-      cuq2b_component_heldGU_eq_heldSU SUComponentsTrivial_holds
+      LocalAnalysis.GLTheoremA.K1419.component_heldGU_eq_heldSU SUComponentsTrivial_holds
         (Q := (2 ^ m) ^ f0.1.1.natDegree) hcardE hτQ' hJmapcomp
     let eJ : ↥J ≃* ↥(heldSU a' (AdjoinRoot f0.1.1) ρE hρE) :=
       (Subgroup.equivMapOfInjective J (heldGU a' (AdjoinRoot f0.1.1) ρE hρE).subtype
@@ -931,12 +848,12 @@ theorem q2Uni_block {N m : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.card K
       have htop : (⊤ : Subgroup (Hact f0)).map φGL.toMonoidHom = ⊤ := by
         rw [Subgroup.map_top, MonoidHom.range_eq_top]
         simpa using φGL.surjective
-      have h := cuq2b_isComponentOf_map_mulEquiv φGL hC''
+      have h := S2MathAs3_1619Final.ltrspb3b_isComponentOf_map φGL hC''
       simpa [J, htop] using h
     let S : Subgroup (GL (Fin bdim) (AdjoinRoot f0.1.1)) :=
       StatedSL bdim (AdjoinRoot f0.1.1)
     have hJeq : J = S := by
-      simpa only [S] using cuq2b_component_GL_eq_statedSL SLComponentsTrivial_holds hJcomp
+      simpa only [S] using LocalAnalysis.GLTheoremA.K1419.component_GL_eq_statedSL SLComponentsTrivial_holds hJcomp
     have e1 : ↥C'' ≃* ↥J :=
       Subgroup.equivMapOfInjective C'' φGL.toMonoidHom φGL.injective
     let eSL : ↥C'' ≃* ↥S := e1.trans (MulEquiv.subgroupCongr hJeq)
@@ -945,7 +862,7 @@ theorem q2Uni_block {N m : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.card K
       by_contra hlt
       have hle1 : bdim ≤ 1 := by omega
       exact absurd hC.2.2 (not_isQuasisimple_of_mulEquiv eC fun x y =>
-        CFSG.LieType.SemisimpleCentralizers.OrderThree.mul_comm_statedSL_of_le_one hle1
+        l02qu4_mul_comm_statedSL_of_le_one hle1
           (show ↥(StatedSL bdim (AdjoinRoot f0.1.1)) from x)
           (show ↥(StatedSL bdim (AdjoinRoot f0.1.1)) from y))
     have hCperf : Group.IsPerfect ↥C := Group.isPerfect_def.mpr hC.2.2.1
@@ -1020,7 +937,7 @@ theorem q2Uni_blockType {N m : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.ca
     have : 1 < Nat.card K := by rw [Nat.card_eq_fintype_card]; exact Fintype.one_lt_card
     omega
   have hUFD : UnitaryFieldData 2 m K :=
-    CFSG.ComponentClassification.RankTwoClassical.unitaryFieldData_of_card hK hmpos
+    SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK hmpos
   have : CharP K 2 := hUFD.charP
   have hord : (orderOf s : K) ≠ 0 := by
     intro h
@@ -1054,10 +971,10 @@ theorem q2Uni_blockType {N m : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.ca
   let Φ : ↥H0 ≃* (∀ f : Activ Hp, Hact f) :=
     (centralizerEquivGlin hτ s).trans (glinEquivBlocks Hp)
   let Ctop : Subgroup ↥H0 := C.subgroupOf H0
-  have hCtop : CFSG.Open.IsComponentOf Ctop ⊤ := cuq2b_isComponentOf_subgroupOf_top hM
+  have hCtop : CFSG.Open.IsComponentOf Ctop ⊤ := Held.isComponentOf_subgroupOf_top_of hM
   let C' : Subgroup (∀ f : Activ Hp, Hact f) := Ctop.map Φ.toMonoidHom
   have hC' : CFSG.Open.IsComponentOf C' ⊤ := by
-    have h := isComponentOf_map_of_injective Φ.toMonoidHom Φ.injective
+    have h := E6ThreeModel.isComponentOf_map_of_injective Φ.toMonoidHom Φ.injective
       ((CFSG.Assembly.isComponentOf_iff_open).2 hCtop)
     rw [← MonoidHom.range_eq_map] at h
     exact (CFSG.Assembly.isComponentOf_iff_open).1 (by simpa [C'] using h)
@@ -1088,7 +1005,7 @@ theorem q2Uni_blockType {N m : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.ca
     simpa [Fsub] using hf0
   let C'' : Subgroup (Hact f0) := (C'.subgroupOf Fsub).map ρF.toMonoidHom
   have hC'' : CFSG.Open.IsComponentOf C'' ⊤ := by
-    have h := isComponentOf_map_of_injective ρF.toMonoidHom ρF.injective
+    have h := E6ThreeModel.isComponentOf_map_of_injective ρF.toMonoidHom ρF.injective
       ((CFSG.Assembly.isComponentOf_iff_open).2 hC'F)
     rw [Subgroup.map_top, MonoidHom.range_eq_top.mpr ρF.surjective] at h
     exact (CFSG.Assembly.isComponentOf_iff_open).1 (by simpa [C''] using h)
@@ -1120,21 +1037,21 @@ theorem q2Uni_blockType {N m : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.ca
       (MulEquiv.subgroupCongr hBl).trans φ0
     let J : Subgroup ↥(heldGU a' (AdjoinRoot f0.1.1) ρE hρE) := C''.map φU.toMonoidHom
     have hJcomp : CFSG.Open.IsComponentOf J ⊤ := by
-      have h := isComponentOf_map_of_injective φU.toMonoidHom φU.injective
+      have h := E6ThreeModel.isComponentOf_map_of_injective φU.toMonoidHom φU.injective
         ((CFSG.Assembly.isComponentOf_iff_open).2 hC'')
       rw [Subgroup.map_top, MonoidHom.range_eq_top.mpr φU.surjective] at h
       exact (CFSG.Assembly.isComponentOf_iff_open).1 (by simpa [J] using h)
     have hJmapcomp : CFSG.Open.IsComponentOf
         (J.map (heldGU a' (AdjoinRoot f0.1.1) ρE hρE).subtype)
         (heldGU a' (AdjoinRoot f0.1.1) ρE hρE) := by
-      have h := isComponentOf_map_of_injective (heldGU a' (AdjoinRoot f0.1.1) ρE hρE).subtype
+      have h := E6ThreeModel.isComponentOf_map_of_injective (heldGU a' (AdjoinRoot f0.1.1) ρE hρE).subtype
         (heldGU a' (AdjoinRoot f0.1.1) ρE hρE).subtype_injective
         ((CFSG.Assembly.isComponentOf_iff_open).2 hJcomp)
       rw [← MonoidHom.range_eq_map] at h
       exact (CFSG.Assembly.isComponentOf_iff_open).1 (by simpa using h)
     have hJeqGL : J.map (heldGU a' (AdjoinRoot f0.1.1) ρE hρE).subtype =
         heldSU a' (AdjoinRoot f0.1.1) ρE hρE :=
-      cuq2b_component_heldGU_eq_heldSU SUComponentsTrivial_holds
+      LocalAnalysis.GLTheoremA.K1419.component_heldGU_eq_heldSU SUComponentsTrivial_holds
         (Q := (2 ^ m) ^ f0.1.1.natDegree) hcardE hτQ' hJmapcomp
     let eJ : ↥J ≃* ↥(heldSU a' (AdjoinRoot f0.1.1) ρE hρE) :=
       (Subgroup.equivMapOfInjective J (heldGU a' (AdjoinRoot f0.1.1) ρE hρE).subtype
@@ -1302,12 +1219,12 @@ theorem q2Uni_blockType {N m : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.ca
       have htop : (⊤ : Subgroup (Hact f0)).map φGL.toMonoidHom = ⊤ := by
         rw [Subgroup.map_top, MonoidHom.range_eq_top]
         simpa using φGL.surjective
-      have h := cuq2b_isComponentOf_map_mulEquiv φGL hC''
+      have h := S2MathAs3_1619Final.ltrspb3b_isComponentOf_map φGL hC''
       simpa [J, htop] using h
     let S : Subgroup (GL (Fin bdim) (AdjoinRoot f0.1.1)) :=
       StatedSL bdim (AdjoinRoot f0.1.1)
     have hJeq : J = S := by
-      simpa only [S] using cuq2b_component_GL_eq_statedSL SLComponentsTrivial_holds hJcomp
+      simpa only [S] using LocalAnalysis.GLTheoremA.K1419.component_GL_eq_statedSL SLComponentsTrivial_holds hJcomp
     have e1 : ↥C'' ≃* ↥J :=
       Subgroup.equivMapOfInjective C'' φGL.toMonoidHom φGL.injective
     let eSL : ↥C'' ≃* ↥S := e1.trans (MulEquiv.subgroupCongr hJeq)
@@ -1316,7 +1233,7 @@ theorem q2Uni_blockType {N m : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.ca
       by_contra hlt
       have hle1 : bdim ≤ 1 := by omega
       exact absurd hC.2.2 (not_isQuasisimple_of_mulEquiv eC fun x y =>
-        CFSG.LieType.SemisimpleCentralizers.OrderThree.mul_comm_statedSL_of_le_one hle1
+        l02qu4_mul_comm_statedSL_of_le_one hle1
           (show ↥(StatedSL bdim (AdjoinRoot f0.1.1)) from x)
           (show ↥(StatedSL bdim (AdjoinRoot f0.1.1)) from y))
     have hCperf : Group.IsPerfect ↥C := Group.isPerfect_def.mpr hC.2.2.1

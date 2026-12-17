@@ -17,7 +17,7 @@ theorem exists_conj_mem_of_sylow {H S : Subgroup G} {t : G}
   have hP : IsPGroup 2 (zpowers t) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht2, pow_one])
   obtain ⟨g, hg, hle⟩ := exists_conjugate_le_of_sylow hS (zpowers_le.mpr ht) hP
-  exact ⟨g, hg, hle (conj_mem_conjugate (mem_zpowers t) g)⟩
+  exact ⟨g, hg, hle (LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc (mem_zpowers t) g)⟩
 
 omit [Finite G] in
 theorem conjugate_map_pPrimeCore_centralizer (x h : G) :

@@ -10,6 +10,7 @@ import CFSG.RankThree.PartOne.CTP.OutEmbed
 import CFSG.LargeExtraspecial.OutSixBasic
 import CFSG.GroupTheory.Commutator.ThreeSubgroupsModNormal
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.SylowConj
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 

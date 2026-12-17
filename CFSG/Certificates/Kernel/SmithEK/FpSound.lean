@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.SmithEKFp
 public import CFSG.Certificates.Kernel.SmithEK.CdSound
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -142,7 +144,7 @@ theorem fpEntries_iff (n : Nat) : ∀ S : List Nat,
 
 theorem fpSpanK_sound {FC : List Nat} {SP : List (List Nat)} (h : fpSpanK FC SP = true) :
     ∀ t < 6, fpComb FC (SP.getD t []) = 4 ^ t ∧ ∀ e ∈ SP.getD t [], e % 64 < FC.length ∧ e / 64 < 4 := by
-  have h1 := (cdRecAll2_iff (fun t => Nat.beq (fpComb FC (SP.getD t [])) (Nat.pow 4 t))
+  have h1 := (recAll2_iff (fun t => Nat.beq (fpComb FC (SP.getD t [])) (Nat.pow 4 t))
     (fun t => List.rec (motive := fun _ => Bool) true
       (fun e _ ih => Nat.blt (Nat.mod e 64) (lenK FC) && Nat.blt (Nat.div e 64) 4 && ih)
       (SP.getD t [])) 6).1 h

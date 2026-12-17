@@ -5,6 +5,10 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62ySetup
 import CFSG.HardMathSupport.Timmesfeld.Proving.ElemAbelianSubgroup
 import CFSG.RankThree.PartOne.HNB.Tools
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeRankTwo
 
 public section
 
@@ -14,18 +18,6 @@ open CFSG.Open Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem k631b_mem_zpowers_two {t z : G} (ht : t ^ 2 = 1) (hz : z ∈ zpowers t) :
-    z = 1 ∨ z = t := by
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hz
-  have h2 : t ^ (2 : ℤ) = 1 := by simpa using ht
-  rcases Int.emod_two_eq_zero_or_one n with h | h
-  · left
-    obtain ⟨m, rfl⟩ : 2 ∣ n := Int.dvd_of_emod_eq_zero h
-    rw [zpow_mul, h2, one_zpow]
-  · right
-    have hn : n = 2 * (n / 2) + 1 := by omega
-    rw [hn, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
 
 theorem k631b_centralizer_eq_normalizer {t : G} (ht : t ^ 2 = 1) (ht1 : t ≠ 1) :
     centralizer ({t} : Set G) = normalizer (zpowers t : Set G) := by
@@ -38,7 +30,7 @@ theorem k631b_centralizer_eq_normalizer {t : G} (ht : t ^ 2 = 1) (ht1 : t ≠ 1)
         n).eq
     exact centralizer_le_normalizer _ hg'
   · have h1 : g * t * g⁻¹ ∈ zpowers t := (mem_normalizer_iff.mp hg t).mp (mem_zpowers t)
-    rcases k631b_mem_zpowers_two ht h1 with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq ht h1 with h | h
     · exact absurd (conj_eq_one_iff.mp h) ht1
     · exact mem_centralizer_singleton_iff.mpr (mul_inv_eq_iff_eq_mul.mp h)
 
@@ -158,8 +150,8 @@ theorem k631b_card_plane {f : ℕ} (hf : f.Prime) (hf2 : f ≠ 2) {F : Subgroup 
         _ = g * (t * x) * g⁻¹ := by rw [hx2]
         _ = (g * t * g⁻¹) * (g * x * g⁻¹) := by group
   obtain ⟨-, hc⟩ := k631b_join_elem (A := Cp) (B := Cm) (fun a ha b hb => hcommF a ha.1 b hb.1) hinf
-    (CFSG.HardMathSupport.Timmesfeld.Proving.isElemAbelian_of_le hFe inf_le_left)
-    (CFSG.HardMathSupport.Timmesfeld.Proving.isElemAbelian_of_le hFe inf_le_left)
+    (IsElemAbelian.mono hFe inf_le_left)
+    (IsElemAbelian.mono hFe inf_le_left)
   have hFeq : Cp ⊔ Cm = F := le_antisymm (sup_le inf_le_left inf_le_left) hdec
   rw [hFeq, hF4, hcard] at hc
   have h1 : Nat.card Cp * Nat.card Cp = f ^ 2 * f ^ 2 := by
@@ -200,7 +192,7 @@ theorem k631b_comm_props {f : ℕ} (hf : f.Prime) (hf2 : f ≠ 2) {R V : Subgrou
     rw [hV2, hj]
     exact Nat.Coprime.pow _ _ ((Nat.coprime_primes hf Nat.prime_two).mpr hf2)
   have : Group.IsNilpotent ↥(R ⊓ centralizer ({u} : Set G)) := hK2.isNilpotent
-  exact CFSG.RankThree.PartOne.HNB.commutator_double_eq_self_of_coprime_solvable V _ hVK hcop
+  exact GL83.commutator_double_eq_self V _ hVK hcop
     inferInstance
 
 theorem k631b_plane_exists (hchar : IsCharTwoType G) {f : ℕ} (hf : f.Prime) (hf2 : f ≠ 2)
@@ -220,8 +212,8 @@ theorem k631b_plane_exists (hchar : IsCharTwoType G) {f : ℕ} (hf : f.Prime) (h
       pCoreOf 2 (centralizer ({t} : Set G)) ⊓ centralizer ({y} : Set G) ≤
         centralizer (V : Set G) :=
     fun y hy hy1 => commutator_eq_bot_iff_le_centralizer.mp (hcon y hy hy1)
-  have hRV := sr629_le_of_forall_inf_centralizer_le_plane hf hVe hV2 hVR
-    (sr629_coprime_card_of_isPGroup_two hf hf2 hR2) hle
+  have hRV := le_of_forall_inf_centralizer_le_plane hf hVe hV2 hVR
+    (coprime_card_of_isPGroup_two hf hf2 hR2) hle
   have hV1 : V ≠ ⊥ := by
     intro h
     rw [h, Subgroup.card_bot] at hV2

@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Steinberg.CentralExt.PSLMultiplier
 public import CFSG.LieType.Multipliers.L34Upper
 public import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -27,7 +28,7 @@ theorem psl_two_hopfMultiplier_of_mulEquiv
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
       map_eq_one_iff e e.injective, ← MonoidHom.mem_ker, QuotientGroup.ker_mk']
   have : Group.IsPerfect (SpecialLinearGroup (Fin 2) k) :=
-    LinearGroups.special_linear_dimension_two_perfect (SL2Closed.exists_four_of_five_le hk')
+    LinearGroups.special_linear_dimension_two_perfect (exists_card_eq_four hk')
   have hperf : Group.IsPerfect X := Group.IsPerfect.ofSurjective hq
   refine ⟨Group.IsPerfect.commutator_eq_top, ?_⟩
   obtain ⟨e1⟩ := SL2Closed.sl2_hopfMultiplier_mulEquiv_ker hk' hk9' q hq hker.le

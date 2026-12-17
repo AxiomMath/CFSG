@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoNbrRecAuxCover
 public import CFSG.GH74.Uniqueness.Section14Primary
 public import CFSG.GroupTheory.PerfectCoverProduct
 public import Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -244,7 +245,7 @@ theorem qTwoFrameL_cover
       have hz1c : z1 ∈ Subgroup.center (L ⧸ Δ) := hZbar_central hz1
       have hz2c : z2 ∈ Subgroup.center (L ⧸ Δ) := hZbar_central hz2
       rw [(Subgroup.mem_center_iff.mp hz1c h1).symm, (Subgroup.mem_center_iff.mp hz2c h2).symm]
-      rw [CFSG.GroupTheory.PerfectCover.commutatorElement_mul_mul_of_mem_center hz1c hz2c]
+      rw [CFSG.commutatorElement_mul_center hz1c hz2c]
       exact Subgroup.commutator_mem_commutator hh1 hh2
     · exact Subgroup.commutator_mono le_sup_right le_sup_right
   have hψ_range_top : ψ.range = ⊤ := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Struct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -58,14 +60,14 @@ theorem secCent_of_gen (h : M4 O FA SD z S K₁ K₂) {c : G} (hc : c ∈ centra
     have e : ⁅x * y, c⁆ = x * ⁅y, c⁆ * x⁻¹ * ⁅x, c⁆ := by
       simp only [commutatorElement_def]; group
     rw [e]
-    exact mul_mem (h.coreK.normal x (mem_sup_left hx) _ (h2 y hy)) (h1 x hx)
+    exact mul_mem (h.coreK.normal x (Subgroup.mem_sup_left hx) _ (h2 y hy)) (h1 x hx)
 
 theorem not_mem_ZsK (h : M4 O FA SD z S K₁ K₂) {t : G} (htS : t ∈ S)
     (ht1 : t ≠ 1) (htz : t ≠ z) : t ∉ ZsM O (K₁ ⊔ K₂) := by
   intro htZ
   have : t ∈ S ⊓ ZsM O (K₁ ⊔ K₂) := ⟨htS, htZ⟩
   rw [h.S_inf_Zs] at this
-  rcases (mem_zpowers_of_sq h.z_sq).1 this with h1 | h1
+  rcases (mem_zpowers_iff_of_mul_self h.z_sq).1 this with h1 | h1
   · exact ht1 h1
   · exact htz h1
 

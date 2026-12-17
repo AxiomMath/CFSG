@@ -30,7 +30,7 @@ theorem not_isoLThreePi_two_two_of_ctx1514 {A : Subgroup G} {c : G} {L Y : Subgr
     have hc'c : Subgroup.zpowers c' = Subgroup.zpowers c := by
       rw [hΩ] at hc'
       exact hc'
-    have hL'c : L' ∈ lA A c := lA_eq_of_zpowers_eq hc'c ▸ hL'
+    have hL'c : L' ∈ lA A c := Sec13.lA_congr hc'c ▸ hL'
     have h9 : Nat.card ↥(A ⊓ L) = 9 :=
       card_inf_eq_nine h.toSec13Data (isPerfect_lBar h.toSec13Data) hprod.some
     obtain ⟨f, hfAL, hfc⟩ : ∃ f ∈ A ⊓ L, f ∉ Subgroup.zpowers c := by

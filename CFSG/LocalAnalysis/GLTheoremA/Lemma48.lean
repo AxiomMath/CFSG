@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.Basic
 public import CFSG.LocalAnalysis.GLTheoremB.PQuotientTools
 public import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.Section2.CoprimeTools
 public import CFSG.LocalAnalysis.GLTheoremB.ComponentTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -150,28 +154,6 @@ theorem card_inf_centModSubgroup (p : ℕ) (L : Subgroup G) :
   exact Nat.eq_of_mul_eq_mul_right hidx this
 
 omit [Finite G] in
-theorem normalizer_le_normalizer_centModSubgroup (p : ℕ) (L : Subgroup G) :
-    Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (centModSubgroup p L : Set G) := by
-  have key : ∀ n ∈ Subgroup.normalizer (L : Set G), ∀ g ∈ centModSubgroup p L,
-      n * g * n⁻¹ ∈ centModSubgroup p L := by
-    intro n hn g hg
-    refine ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hn hg.1) (Subgroup.inv_mem _ hn),
-      fun l hl => ?_⟩
-    have hl' : n⁻¹ * l * n⁻¹⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hn) l).1 hl
-    have h1 := hg.2 _ hl'
-    have h2 := (Subgroup.mem_normalizer_iff.1
-      (normalizer_le_normalizer_glaPPrimeCoreOf p L hn) _).1 h1
-    have h3 : n * ⁅n⁻¹ * l * n⁻¹⁻¹, g⁆ * n⁻¹ = ⁅l, n * g * n⁻¹⁆ := by
-      simp [commutatorElement_def, mul_assoc]
-    rwa [h3] at h2
-  intro n hn
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  refine ⟨key n hn g, fun h => ?_⟩
-  have := key n⁻¹ (Subgroup.inv_mem _ hn) _ h
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
 theorem commutator_le_normalizer_of_stable {T B K : Subgroup G} (𝒦 : Set (Subgroup G))
     (hK : K ∈ 𝒦) (hT : ∀ t ∈ T, ∀ K' ∈ 𝒦, GLBConj t K' ∈ 𝒦)
     (hB : ∀ K' ∈ 𝒦, B ≤ Subgroup.normalizer (K' : Set G)) :
@@ -217,7 +199,7 @@ theorem isElemAbelian_sup_zpowers {p : ℕ} {B : Subgroup G} {z : G} (hB : IsEle
     obtain ⟨b₂, hb₂, k₂, hy⟩ := hdec y y.2
     change (x : G) * y = y * x
     rw [hx, hy]
-    have h12 : b₁ * b₂ = b₂ * b₁ := isElemAbelian_commute hB hb₁ hb₂
+    have h12 : b₁ * b₂ = b₂ * b₁ := RankThreeUC.S15.tiPair_comm hB hb₁ hb₂
     have c1 := hcomm b₂ hb₂ k₁
     have c2 := hcomm b₁ hb₁ k₂
     calc b₁ * z ^ k₁ * (b₂ * z ^ k₂) = b₁ * (z ^ k₁ * b₂) * z ^ k₂ := by group
@@ -258,27 +240,6 @@ theorem mem_cosetStab {p : ℕ} {L : Subgroup G} {z g : G} :
     g ∈ cosetStab p L z ↔
       g ∈ Subgroup.normalizer (L : Set G) ∧ g * z * g⁻¹ * z⁻¹ ∈ GLAPPrimeCoreOf p L :=
   Iff.rfl
-
-omit [Finite G] in
-theorem mem_normalizer_sup {A C : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hC : g ∈ Subgroup.normalizer (C : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ C : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_gLBConj_eq] at *
-  unfold GLBConj at *
-  rw [Subgroup.map_sup, hA, hC]
-
-theorem mem_normalizer_of_conj_mem {H : Subgroup G} {g : G}
-    (h : ∀ y ∈ H, g * y * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : GLBConj g⁻¹ H ≤ H := by
-    intro y hy
-    rw [mem_gLBConj] at hy
-    have := h _ hy
-    simpa [mul_assoc] using this
-  have hcard : Nat.card (GLBConj g⁻¹ H) = Nat.card H :=
-    Subgroup.card_map_of_injective (MulAut.conj g⁻¹⁻¹).injective
-  have heq : GLBConj g⁻¹ H = H := Subgroup.eq_of_le_of_card_ge hle hcard.ge
-  have hmem : g⁻¹ ∈ Subgroup.normalizer (H : Set G) := mem_normalizer_iff_gLBConj_eq.2 heq
-  simpa using Subgroup.inv_mem _ hmem
 
 theorem lemma48 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {B : Subgroup G} {x : G} {L : Subgroup G}
     (hB : GLAIsBmax p B) (hx : IsEssential p B x)
@@ -379,7 +340,7 @@ theorem lemma48 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {B : Subgroup G} {x : G
   have hZ₀eq : Z₀ = O ⊔ Subgroup.zpowers z := by
     symm
     apply Subgroup.eq_of_le_of_card_ge (sup_le hOZ₀ (Subgroup.zpowers_le.2 hzZ₀))
-    have h1 := card_sup_mul_card_inf_of_le_normalizer hzN
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hzN
     rw [hdisj, Subgroup.card_bot, mul_one, Nat.card_zpowers, hzord] at h1
     rw [h1, hcardZ₀]
   set R := ⁅T, B⁆ with hRdef
@@ -476,15 +437,15 @@ theorem lemma48 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {B : Subgroup G} {x : G
   set E := B ⊔ Subgroup.zpowers z with hEdef
   have hzp : z ^ p = 1 := hzord ▸ pow_orderOf_eq_one z
   have hE : IsElemAbelian p E := isElemAbelian_sup_zpowers hB.1 hBcz hzp
-  have hEp : IsPGroup p E := isPGroup_of_isElemAbelian hE
+  have hEp : IsPGroup p E := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE
   have hzCx : z ∈ Cx := hLCx hzL
   have hEH : E ≤ Subgroup.normalizer (H : Set G) := by
     apply sup_le
     · intro b hb
-      exact mem_normalizer_sup (le_normalizer_glaPPrimeCoreOf p Cx (isElemAbelian_le_centralizer
+      exact mem_normalizer_sup_of_mem (le_normalizer_glaPPrimeCoreOf p Cx (isElemAbelian_le_centralizer
         hB.1 hxB hb)) (hBR hb)
     · rw [Subgroup.zpowers_le]
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall_conj_mem
       have hzOC := le_normalizer_glaPPrimeCoreOf p Cx hzCx
       set K' := H.comap (MulAut.conj z).toMonoidHom with hK'
       have hmemK' : ∀ y, y ∈ K' ↔ z * y * z⁻¹ ∈ H := fun y => by

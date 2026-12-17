@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SignalizerFunctor.WeakClosureConjugation
 public import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCubicDifferences
 public import CFSG.LocalAnalysis.SignalizerFunctor.MutuallyNormalizingAbelianProducts
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -56,7 +58,7 @@ theorem normalizer_conjugate_abelian_product_control (target : Subgroup GroupTyp
   exact ⟨sup_le Subgroup.le_normalizer control.1,
     (le_inf le_rfl control.2).trans (Subgroup.inf_normalizer_le_normalizer_sup _ _),
     mutually_normalizing_abelian_product_derived target _ abelian conjugated_abelian target_normalizes control.1,
-    mutually_normalizing_abelian_intersection_central target _ abelian conjugated_abelian⟩
+    abelian_inf_le_centralizer_sup target _ abelian conjugated_abelian⟩
 
 theorem abelian_replacement_difference_le_product (target : Subgroup GroupType) (conjugator : GroupType) :
     abelianReplacementDifferences target conjugator ≤ target ⊔ conjugateSubgroup conjugator target := by
@@ -93,18 +95,10 @@ theorem abelian_replacement_product_generated (target : Subgroup GroupType) (con
   change conjugator * element * conjugator⁻¹ ∈ target ⊔ abelianReplacementDifferences target conjugator
   simpa only [conjugationDifference, ← mul_assoc, mul_inv_cancel, one_mul] using product
 
-theorem abelian_intersection_normalized_of_derived_le (target normal : Subgroup GroupType)
-    (derived_le : ⁅normal, normal⁆ ≤ target) :
-    normal ≤ Subgroup.normalizer ((target ⊓ normal : Subgroup GroupType) : Set GroupType) := by
-  apply Subgroup.le_normalizer_iff_commutator_le_left.mpr
-  apply le_inf
-  · exact (Subgroup.commutator_mono inf_le_right le_rfl).trans derived_le
-  · exact (Subgroup.commutator_mono inf_le_right le_rfl).trans (Subgroup.commutator_le_self normal)
-
 theorem abelian_replacement_intersection_contains_normal (target normal : Subgroup GroupType)
     (derived_le : ⁅normal, normal⁆ ≤ target) (conjugator : GroupType) (member : conjugator ∈ normal) :
     target ⊓ normal ≤ abelianReplacementIntersection target conjugator := by
-  have normalized := abelian_intersection_normalized_of_derived_le target normal derived_le
+  have normalized := intersection_normal_in_normal target normal derived_le
   intro element element_member
   refine ⟨element_member.1, ?_⟩
   have inverse_member := Subgroup.le_normalizer_iff.mp normalized conjugator⁻¹ (normal.inv_mem member)

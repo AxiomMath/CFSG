@@ -100,7 +100,7 @@ theorem claim_13820b
         5515776 := by
     rw [Nat.card_congr e₁.toEquiv]
     rcases hLU with h | h
-    · exact Or.inl (A5.card_of_isPSL34 h)
+    · exact Or.inl (Ch1Four.card_of_isPSL_three_four h)
     · exact Or.inr (A6S20.card_of_isPSU38 h)
   rcases S.center_modO2_cases h36 hH hK hKN hq with hZ | hZ
   ·

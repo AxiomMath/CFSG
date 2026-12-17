@@ -13,7 +13,6 @@ import Certificates.Kernel.Fi23R.Uniq
 import Certificates.Kernel.Sporadic.ON.Gen
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import Mathlib
-public import CFSG.Sporadic.Fi23.InvCertBase
 public import CFSG.Sporadic.Fi23.InvCoverBase
 
 public section
@@ -137,18 +136,18 @@ theorem conj_ap {X : Table} {f : Nat → Nat} (hX : ∀ y < 31671, ap X y = f y 
 
 theorem xEv_C {r y : Nat} (hr : r < 17) : xEv r y = tb H 43 y := by
   unfold xEv
-  rw [nIf_eq, ite_eq_left (Nat.blt_eq.mpr hr)]
+  rw [CFSG.KC.SlpM.chk_nIf, ite_eq_left (Nat.blt_eq.mpr hr)]
 
 theorem xEv_B {r y : Nat} (h1 : 17 ≤ r) (hr : r < 27) : xEv r y = tb H 42 y := by
   have h2 : ¬ r < 17 := by omega
   unfold xEv
-  rw [nIf_eq, ite_eq_right (by rw [Nat.blt_eq]; exact h2), nIf_eq, ite_eq_left (Nat.blt_eq.mpr hr)]
+  rw [CFSG.KC.SlpM.chk_nIf, ite_eq_right (by rw [Nat.blt_eq]; exact h2), CFSG.KC.SlpM.chk_nIf, ite_eq_left (Nat.blt_eq.mpr hr)]
 
 theorem xEv_A {r y : Nat} (h1 : 27 ≤ r) : xEv r y = tb G 43 y := by
   have h2 : ¬ r < 17 := by omega
   have h3 : ¬ r < 27 := by omega
   unfold xEv
-  rw [nIf_eq, ite_eq_right (by rw [Nat.blt_eq]; exact h2), nIf_eq, ite_eq_right (by rw [Nat.blt_eq]; exact h3)]
+  rw [CFSG.KC.SlpM.chk_nIf, ite_eq_right (by rw [Nat.blt_eq]; exact h2), CFSG.KC.SlpM.chk_nIf, ite_eq_right (by rw [Nat.blt_eq]; exact h3)]
 
 theorem D_ap {y : Nat} (hy : y < 31671) : ap (dTab orbLit) y = tb G 43 y ∧ tb G 43 y < 31671 := by
   refine ⟨?_, rng 43 (by norm_num) y hy⟩
@@ -401,7 +400,7 @@ theorem inv_main (chunks : Nat) : invChecks orbLit chunks = true := by
   · exact invOK_all _ _ fun i hi => wA i hi
   · exact invOK_all _ _ fun i hi => wB i hi
   · exact invOK_all _ _ fun i hi => wC i hi
-  · apply parAll_of
+  · apply CFSG.KC.VecK.parAll_of
     intro k hk
     rw [treeTabs_size (by decide)] at hk
     rw [Array.all_eq_true]

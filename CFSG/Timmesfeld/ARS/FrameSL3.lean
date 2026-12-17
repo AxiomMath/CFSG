@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.ARS.FrameSL3Coord
 public import CFSG.Timmesfeld.ARS.FrameSL3Steinberg
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -48,11 +49,6 @@ theorem exists_aligned {F : Type*} [Field F] {xA xB xC yA yB yC yB' : F → G}
     have hβ1 : β 1 ≠ 0 := right_ne_zero_of_mul_eq_one h11
     exact (mul_right_cancel₀ hβ1 (by rw [← h, mul_comm])).symm
   rw [← hr, hyf, ← hα, hαr]
-
-theorem commutatorElement_conj (g a b : G) :
-    ⁅g * a * g⁻¹, g * b * g⁻¹⁆ = g * ⁅a, b⁆ * g⁻¹ := by
-  simp only [commutatorElement_def]
-  group
 
 variable {R : Set (Subgroup G)}
 

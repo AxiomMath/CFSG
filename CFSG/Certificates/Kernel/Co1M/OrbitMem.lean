@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.VecK
 public import Certificates.Data.CFSGNative.HS.Cert
 public import Certificates.Data.CFSGNative.Co1.Odd
 import CFSG.Certificates.Kernel.VecKOrbit
+import CFSG.Init.Prelude
 
 public section
 
@@ -20,23 +21,12 @@ open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.VecK CFSG.KC.M1F2 CFSG.KC.Co1F2
 @[expose] noncomputable def orbMemK (n : Nat) (S : Nat → Nat) (b w : Nat) : Bool :=
   Nat.beq (S (orbBsK n S w b (nat_lit 0))) w
 
-private theorem pw2_eq (w : Nat) : pw2 w = 2 ^ w := by
-  change 1 <<< w = 2 ^ w
-  rw [Nat.one_shiftLeft]
-
-private theorem nIf_eq (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-private theorem andB_eq (a b : Bool) : andB a b = (a && b) := by
-  cases a <;> rfl
-
 theorem orbBsK_succ (n : Nat) (S : Nat → Nat) (w i k : Nat) :
     orbBsK n S w (i + 1) k =
       orbBsK n S w i (if k + 2 ^ i < n ∧ S (k + 2 ^ i) ≤ w then k + 2 ^ i else k) := by
   change orbBsK n S w i (nIf(andB (Nat.blt (Nat.add k (pw2 i)) n)
       (Nat.ble (S (Nat.add k (pw2 i))) w), Nat.add k (pw2 i), k)) = _
-  rw [nIf_eq, andB_eq, pw2_eq]
+  rw [nIf_eq, CertificateChecks.KernelCo1B.andB_eq_and, U20.pw2_eq]
   simp only [Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq, Nat.add_eq]
 
 theorem orbBsK_lt {n : Nat} {S : Nat → Nat} {w : Nat} :
@@ -94,9 +84,9 @@ theorem orbit_twin (D : VecData) {csA csB : List Char} {MA MB NA NB : Nat}
       ∀ w, CFSG.Sporadic.Co1.OddNative.inPts (D.orbit ()).pts (posTable D.d (D.orbit ()).pts)
         D.n w = orbMemK D.n (lk S (nat_lit 32)) b w := by
   have hO := VecK.orbit_eq D _hA _hB _hseed _hn _hP0 _horb _hbfs _hsort
-  simp only [andB_eq, Bool.and_eq_true, Nat.blt_eq, pw2_eq] at _hn
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq, U20.pw2_eq] at _hn
   have hb : D.n ≤ 2 ^ b := by
-    rw [pw2_eq] at _hb
+    rw [U20.pw2_eq] at _hb
     exact Nat.le_of_ble_eq_true _hb
   have hsz : (D.orbit ()).pts.size = D.n := by rw [hO]; simp
   have hget : ∀ i < D.n, (D.orbit ()).pts[i]! = lk P 32 i := by

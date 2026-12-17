@@ -7,6 +7,8 @@ import Certificates.Kernel.J4Q.AllN
 import CFSG.Certificates.Kernel.Common.Harness
 public import Certificates.Kernel.J4Q.Orbits
 public import Certificates.Kernel.J4Q.QTBase
+import CFSG.Init.Data.List.Basic
+import CFSG.Certificates.Kernel.J4Q.RepQT2B
 
 public section
 
@@ -31,9 +33,9 @@ theorem u_chk' : (List.range 11).all (fun i => Nat.beq (mulJ c rm (getN one Us i
 theorem chkU_ok : chkU (locMats ()) (locInvs ()) = true := by
   unfold chkU
   simp only []
-  rw [mkRange_congr fun i hi => by
-    rw [mkEq (mkMul (u_enc hi) (u_enc hi)) mkId, mkRange_congr fun j hj => by
-      rw [mkEq (mkMul (u_enc hi) (u_enc hj)) (mkMul (u_enc hj) (u_enc hi))]]]
+  rw [CFSG.mkRange_congr fun i hi => by
+    rw [CFSG.KC.J4Q.eqRows_of (mkMul (u_enc hi) (u_enc hi)) mkId, CFSG.mkRange_congr fun j hj => by
+      rw [CFSG.KC.J4Q.eqRows_of (mkMul (u_enc hi) (u_enc hj)) (mkMul (u_enc hj) (u_enc hi))]]]
   exact u_chk'
 
 theorem c4017_xR_enc (ℓ : Int) : WfA (xRows (locMats ()) (locInvs ()) ℓ) ∧
@@ -52,14 +54,12 @@ theorem conj_chk' : letters.all (fun ℓ => (List.range 11).all fun j =>
 theorem chkConj_ok : chkConj (locMats ()) (locInvs ()) = true := by
   unfold chkConj
   simp only []
-  rw [mkAll_congr fun ℓ _ => mkRange_congr fun j hj => by
-    rw [mkEq (mkMul (mkMul (c4017_xR_enc ℓ) (u_enc hj)) (xiR_enc ℓ)) (eta_enc _)]]
+  rw [CFSG.mkAll_congr fun ℓ _ => CFSG.mkRange_congr fun j hj => by
+    rw [CFSG.KC.J4Q.eqRows_of (mkMul (mkMul (c4017_xR_enc ℓ) (u_enc hj)) (xiR_enc ℓ)) (eta_enc _)]]
   exact conj_chk'
 
 @[expose] noncomputable def mkVE (c : Nat) : Nat :=
   (List.range 11).foldl (fun a j => if c.testBit j then vecJ rm a (getN one Us j) else a) (v2N w0)
-
-theorem c4017_w0_wf : w0.wf = true := by decide
 
 theorem F_get {j : Nat} (hj : j < 11) :
     ((uTab (locMats ()) (locInvs ())).map frTable)[j]?.getD #[] =
@@ -90,7 +90,7 @@ theorem etaVec_fold (c : Nat) : ∀ (L : List Nat), (∀ j ∈ L, j < 11) → �
 theorem c4017_etaVec_enc (c : Nat) :
     (etaVec ((uTab (locMats ()) (locInvs ())).map frTable) 11 c).wf = true ∧
       v2N (etaVec ((uTab (locMats ()) (locInvs ())).map frTable) 11 c) = mkVE c :=
-  etaVec_fold c (List.range 11) (fun _ hj => List.mem_range.1 hj) w0 _ c4017_w0_wf rfl
+  etaVec_fold c (List.range 11) (fun _ hj => List.mem_range.1 hj) w0 _ w0_wf rfl
 
 @[expose] noncomputable def mkFRc (k : Nat) : Bool :=
   CFSG.KC.Enum.allN 32 fun j => (32 * k + j == 0 || neN (mkVE (32 * k + j)) (v2N w0))
@@ -104,7 +104,7 @@ theorem chkFree_ok : chkFree (locMats ()) (locInvs ()) = true := by
   have hc' : c < 32 * 64 := by simpa using hc
   have h := mkChunk (f := fun k j => (32 * k + j == 0 || neN (mkVE (32 * k + j)) (v2N w0))) FRC.all hc'
   simp only [mkSplit] at h
-  rw [differs_eq (c4017_etaVec_enc c).1 c4017_w0_wf, (c4017_etaVec_enc c).2]
+  rw [differs_eq (c4017_etaVec_enc c).1 w0_wf, (c4017_etaVec_enc c).2]
   exact h
 
 @[expose] noncomputable def mkXPW : List Int := lettersK XPW.s0
@@ -134,7 +134,7 @@ theorem chkOut_ok : chkOut (locMats ()) (locInvs ()) = true := by
   have h := mkChunk (f := fun k j => neN (mkVE (32 * k + j)) mkY) OTC.all hc'
   simp only [mkSplit] at h
   rw [differs_eq (c4017_etaVec_enc c).1 (wf_frApply xp_enc.1 _), (c4017_etaVec_enc c).2,
-    v2N_frApply hK xp_enc.1 c4017_w0_wf, xp_enc.2]
+    v2N_frApply hK xp_enc.1 w0_wf, xp_enc.2]
   exact h
 
 theorem fus_chk' : (Nat.beq (mulJ c rm (wordJ c rm one [L0, L1, L2] [L0i, L1i, L2i] mkXPW)
@@ -146,8 +146,8 @@ theorem fus_chk' : (Nat.beq (mulJ c rm (wordJ c rm one [L0, L1, L2] [L0i, L1i, L
 theorem chkFus_ok : chkFus (locMats ()) (locInvs ()) = true := by
   unfold chkFus
   simp only []
-  rw [mkEq (mkMul xp_enc xp_enc) mkId,
-    mkEq (mkPow (mkMul (mkMul (mkMul rowsA_enc (u_enc (i := 0) (by decide))) rowsA_enc) xp_enc) 33) mkId]
+  rw [CFSG.KC.J4Q.eqRows_of (mkMul xp_enc xp_enc) mkId,
+    CFSG.KC.J4Q.eqRows_of (mkPow (mkMul (mkMul (mkMul rowsA_enc (u_enc (i := 0) (by decide))) rowsA_enc) xp_enc) 33) mkId]
   exact fus_chk'
 
 end CertificateChecks.KernelJ4Q

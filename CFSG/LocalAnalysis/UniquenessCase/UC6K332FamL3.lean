@@ -17,10 +17,6 @@ open CFSG.RankThree.PartTwo.Sec4 (PiField ModThree)
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (projectiveSL)
 open CFSG.RankThree.PartTwo.KFacts.L34 (projSLEquivProjectiveSL)
 
-private theorem pow_three_mod_three (x : ℕ) : x ^ 3 % 3 = x % 3 := by
-  rcases (show x % 3 = 0 ∨ x % 3 = 1 ∨ x % 3 = 2 by omega) with h | h | h <;>
-    simp [Nat.pow_mod, h]
-
 private theorem pow_div_three_mod_three {p f : ℕ} (h3 : 3 ∣ f) : p ^ (f / 3) % 3 = p ^ f % 3 := by
   obtain ⟨k, rfl⟩ := h3
   rw [Nat.mul_div_cancel_left _ (by norm_num), pow_mul', pow_three_mod_three]

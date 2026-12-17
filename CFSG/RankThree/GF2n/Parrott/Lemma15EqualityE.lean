@@ -292,10 +292,10 @@ theorem commutator_J_isExtraspecial2_of_card_eq_five (h : Tim79a.ParrottHyp z)
       have hjq : qH D ⟨j, J_le_H hj⟩ = 1 := (J_mem_iff D _).mp (Subgroup.mem_subgroupOf.mpr hj)
       rw [e1, map_mul, hjq, mul_one, map_mul, qH_uH, qH_vH]
     have hg2 : qH D ⟨w, hwH⟩ * qH D ⟨w, hwH⟩ = 1 := by
-      have huu : (⟨u, u_mem_A⟩ : QA45.originalSubgroup) * ⟨u, u_mem_A⟩ = 1 := Subtype.ext u_sq
-      have hvv : (⟨v, v_mem_A⟩ : QA45.originalSubgroup) * ⟨v, v_mem_A⟩ = 1 := Subtype.ext v_sq
+      have huu : (⟨u, u_mem_A⟩ : QA45.originalSubgroup) * ⟨u, u_mem_A⟩ = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.u_sq
+      have hvv : (⟨v, v_mem_A⟩ : QA45.originalSubgroup) * ⟨v, v_mem_A⟩ = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.v_sq
       have huv : Commute (⟨u, u_mem_A⟩ : QA45.originalSubgroup) ⟨v, v_mem_A⟩ :=
-        Subtype.ext u_commute_v
+        Subtype.ext CertificateChecks.Parrott946.Alg.u_commute_v
       rw [hqw, Commute.mul_mul_mul_comm huv.symm, huu, hvv, one_mul]
     have hgb : qH D ⟨w, hwH⟩ * qH D bH = qH D bH * qH D ⟨w, hwH⟩ := by
       rw [← map_mul, ← map_mul]

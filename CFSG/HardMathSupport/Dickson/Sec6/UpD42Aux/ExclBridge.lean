@@ -30,7 +30,7 @@ theorem upD42_isQuasisimple {X : Type} [Group X] [Finite X] (L : Subgroup X)
 theorem upD42_center_isPGroup {X : Type} [Group X] [Finite X] (L : Subgroup X)
     (hO : GLAPPrimeCore 3 X = ⊥) (hL : GLAPComponent 3 ⊤ L) :
     IsPGroup 3 ↥(Subgroup.center ↥L) :=
-  CFSG.HardMathSupport.Solomon.Coordinator.isPGroup_center_of_pPrimeCore_eq_bot
+  Lemma55Ns.t4_isPGroup_center
     Nat.prime_three (upD42_core_eq_bot L hO hL)
 
 theorem upD42_barOf_equiv {X : Type} [Group X] [Finite X] (L : Subgroup X)
@@ -147,7 +147,7 @@ theorem false_of_upD42Concl_of_weaklyClosed
       IsCatalogLieIso.of_mulEquiv
         ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hOm
     have hLs : IsSimpleGroup ↥L :=
-      CFSG.HardMathSupport.Solomon.UniquenessMaximal.isSimpleGroup_of_isQuasisimple_of_center_eq_bot
+      SeitzReduction.F4Pilot.isSimpleGroup_of_isQuasisimple
         hq hZ
     obtain ⟨s, hsL, hsb⟩ := upD42_exists_mem_conj_of_isOmegaTwoBig L b hbL hb3 hLt
     obtain ⟨ℓ, hℓL, k, hbk⟩ :=

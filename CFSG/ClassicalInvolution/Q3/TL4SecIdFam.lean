@@ -41,7 +41,7 @@ theorem not_tightEdgeless_orbGrp (h4 : Thm4RBelow r n) (h : TypeRFam r Φ)
       M.subgroupOf (Vtx.orbGrp Φ K)
     rw [conjSub_subgroupOf, ← e, hgM]
   obtain ⟨hMΦ, hne, T, hT, hTM, hTN⟩ := hM
-  have hTsyl : IsSylow2In T M := Q3CL.T3.isSylow2In_of_mem_RSet_of_le h.hyp hMΦ hT hTM
+  have hTsyl : IsSylow2In T M := Sec6Gen.isSylow2In_of_mem_RSet_of_le h.hyp hMΦ hT hTM
   have hnbr : M.subgroupOf (Vtx.orbGrp Φ K) ∈
       omegaNbr (CoreAssembly.conjClass (K.subgroupOf (Vtx.orbGrp Φ K)))
         (K.subgroupOf (Vtx.orbGrp Φ K)) :=

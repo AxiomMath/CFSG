@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.
 import CFSG.LocalAnalysis.AGLEmbedding.AscEightFour
 import CFSG.LocalAnalysis.AGLEmbedding.AscEightFive
 import CFSG.LocalAnalysis.AGLEmbedding.AscEightSix
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -103,7 +104,7 @@ theorem PairStrongCtx.isSylowTwoOf_M_of_omega8 (h93 : Asc81bNineThree) (hD2 : D1
   have hfact := aschbacherLocalFactorization_proved
   have h84 : Asc81bEightFour := asc81bEightFour_of_factorization hfact
   have h85 : Asc81bEightFive := asc81bEightFive_of_factorization hfact
-  have h86 : Asc81bEightSix := asc81bEightSix_of_bhs bhsLocalCStar_proved
+  have h86 : Asc81bEightSix := CFSG.AGLEmbedding.asc81bEightSix_of_tenThree bhsLocalCStar_proved
   have hX : NoXBlockFor G := hD2.noXBlockFor hctx.glob.toD1Global
   have hH := hctx.esc.pRank_H
   have hthree : ∀ L : Subgroup G, IsWeakSBlock M (pCoreOf 2 H) L →
@@ -153,7 +154,7 @@ theorem PairStrongCtx.isSylowTwoOf_M_of_omega8 (h93 : Asc81bNineThree) (hD2 : D1
   have hirrb : IrreducibleOn (barM M (H ⊓ M ⊓ Subgroup.normalizer (R : Set G))) (barM M R) :=
     irreducibleOn_barM hirr hRM _ (fun n hn hnM => mem_barM_iff'.mpr ⟨⟨n, hnM⟩, hn, rfl⟩)
   exact hctx.isSylowTwoOf_M_of_swap h84 h86 hD2 hOut hTri hPar hL hk1 h2 hZ1 hΩ hsolv hnot2 hLp
-    h3L (CFSG.AGLEmbeddingD2.isElemAbelian_barM hRel)
+    h3L (AGLEmbedding.isElemAbelian_barM_of_isElemAbelian hRel)
     ((card_barM_of_isPGroup_three hpr.isPGroup_R hRM).trans hR9) hRPL hirrb hT hQT
 
 theorem pairOmega8S6Residue_of_cited (h93 : Asc81bNineThree) (hD2 : D1NoXBlock)

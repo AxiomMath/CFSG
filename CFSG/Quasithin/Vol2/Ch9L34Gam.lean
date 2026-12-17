@@ -9,6 +9,7 @@ public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -90,10 +91,6 @@ abbrev C2 : Type := Multiplicative (ZMod 2)
 
 abbrev C22 : Type := Multiplicative (ZMod 2 × ZMod 2)
 
-theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
 @[expose] def c2Hom {M : Type*} [Monoid M] (t : M) (ht : t * t = 1) : C2 →* M where
   toFun a := if Multiplicative.toAdd a = 0 then 1 else t
   map_one' := by simp
@@ -149,10 +146,6 @@ instance : Finite Gam9 := Finite.of_equiv _ SemidirectProduct.equivProd.symm
 
 instance : Finite Gam := Finite.of_equiv _ SemidirectProduct.equivProd.symm
 
-theorem card_GL : Nat.card (GL (Fin 3) F4) = 181440 := by
-  rw [Matrix.card_GL_field, F4.card]
-  simp [Fin.prod_univ_three]
-
 theorem card_C2 : Nat.card C2 = 2 := by
   rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card]
 
@@ -160,15 +153,15 @@ theorem card_C22 : Nat.card C22 = 4 := by
   rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, Fintype.card_prod, ZMod.card]
 
 theorem card_Gam9 : Nat.card Gam9 = 2 ^ 7 * 2835 := by
-  rw [SemidirectProduct.card, card_GL, card_C2]
+  rw [SemidirectProduct.card, ComponentClassification.WittDesign.card_GL, card_C2]
   norm_num
 
 theorem card_Gam : Nat.card Gam = 2 ^ 8 * 2835 := by
-  rw [SemidirectProduct.card, card_GL, card_C22]
+  rw [SemidirectProduct.card, ComponentClassification.WittDesign.card_GL, card_C22]
   norm_num
 
 theorem factorization_two (k : ℕ) : (2 ^ k * 2835).factorization 2 = k := by
-  rw [Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+  rw [Nat.factorization_mul (by positivity) (by norm_num), add_apply,
     Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
@@ -184,22 +177,15 @@ theorem um_zero : um 0 0 0 = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> rfl
 
-theorem add_self_F4 (x : F4) : x + x = 0 := by
-  obtain ⟨a⟩ := x
-  rw [mk_add_mk, zero_eq]
-  congr 1
-  revert a
-  decide
-
 theorem um_mul_inv (a b c : F4) : um a b c * um a (a * c + b) c = 1 := by
-  rw [um_mul, add_self_F4, add_self_F4, ← um_zero]
+  rw [um_mul, EvenSmallLie.UnitarySix.YamadaN2.add_self_F4, EvenSmallLie.UnitarySix.YamadaN2.add_self_F4, ← um_zero]
   congr 1
-  rw [← add_assoc, add_assoc b, add_self_F4, add_zero, add_self_F4]
+  rw [← add_assoc, add_assoc b, EvenSmallLie.UnitarySix.YamadaN2.add_self_F4, add_zero, EvenSmallLie.UnitarySix.YamadaN2.add_self_F4]
 
 @[expose] def uGL (a b c : F4) : GL (Fin 3) F4 :=
   ⟨um a b c, um a (a * c + b) c, um_mul_inv a b c, by
     have h := um_mul_inv a (a * c + b) c
-    rwa [← add_assoc, add_self_F4, zero_add] at h⟩
+    rwa [← add_assoc, EvenSmallLie.UnitarySix.YamadaN2.add_self_F4, zero_add] at h⟩
 
 theorem coe_uGL (a b c : F4) : (uGL a b c : Matrix (Fin 3) (Fin 3) F4) = um a b c := rfl
 
@@ -308,8 +294,6 @@ theorem card_Sig : Nat.card Sig = 2 ^ 8 := by
       right_inv := fun _ => rfl }
   rw [Nat.card_congr e, Nat.card_prod, card_U, card_C22]
   norm_num
-
-instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
 @[expose] def sylSig9 : Sylow 2 Gam9 :=
   Sylow.ofCard Sig9 (by rw [card_Sig9, card_Gam9, factorization_two])

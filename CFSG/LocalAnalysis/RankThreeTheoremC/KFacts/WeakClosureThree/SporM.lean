@@ -15,38 +15,6 @@ section ClassTwo
 
 variable {G : Type*} [Group G]
 
-private theorem class_two_pow_aux (x y : G) (_hx : Commute ⁅y, x⁆ x) (hy : Commute ⁅y, x⁆ y)
-    (n : ℕ) : y ^ n * x = ⁅y, x⁆ ^ n * (x * y ^ n) := by
-  have hc : y * x = ⁅y, x⁆ * (x * y) := by
-    rw [commutatorElement_def]; group
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have h1 : y * ⁅y, x⁆ ^ n = ⁅y, x⁆ ^ n * y := (hy.symm.pow_right n).eq
-    calc y ^ (n + 1) * x = y * (y ^ n * x) := by rw [pow_succ', mul_assoc]
-      _ = y * (⁅y, x⁆ ^ n * (x * y ^ n)) := by rw [ih]
-      _ = ⁅y, x⁆ ^ n * (y * x) * y ^ n := by rw [← mul_assoc, h1]; group
-      _ = ⁅y, x⁆ ^ n * (⁅y, x⁆ * (x * y)) * y ^ n := by rw [hc]
-      _ = ⁅y, x⁆ ^ (n + 1) * (x * y ^ (n + 1)) := by rw [pow_succ, pow_succ']; group
-
-private theorem class_two_pow (x y : G) (hx : Commute ⁅y, x⁆ x) (hy : Commute ⁅y, x⁆ y) (n : ℕ) :
-    (x * y) ^ n = ⁅y, x⁆ ^ n.choose 2 * (x ^ n * y ^ n) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have h1 : x ^ n * ⁅y, x⁆ ^ n = ⁅y, x⁆ ^ n * x ^ n := ((hx.pow_pow n n).symm).eq
-    have h2 : (x * y) ^ (n + 1) = (x * y) ^ n * (x * y) := pow_succ _ _
-    have h3 : (n + 1).choose 2 = n + n.choose 2 := by
-      rw [Nat.choose_succ_succ', Nat.choose_one_right]
-    calc (x * y) ^ (n + 1) = (x * y) ^ n * (x * y) := h2
-      _ = ⁅y, x⁆ ^ n.choose 2 * (x ^ n * (y ^ n * x) * y) := by rw [ih]; group
-      _ = ⁅y, x⁆ ^ n.choose 2 * (x ^ n * (⁅y, x⁆ ^ n * (x * y ^ n)) * y) := by
-        rw [class_two_pow_aux x y hx hy n]
-      _ = ⁅y, x⁆ ^ n.choose 2 * (⁅y, x⁆ ^ n * (x ^ n * (x * y ^ n)) * y) := by
-        rw [← mul_assoc (x ^ n), h1]; group
-      _ = ⁅y, x⁆ ^ (n + 1).choose 2 * (x ^ (n + 1) * y ^ (n + 1)) := by
-        rw [h3]; group
-
 theorem mul_pow_three_of_commute (x y : G) (hx : Commute ⁅y, x⁆ x) (hy : Commute ⁅y, x⁆ y)
     (hc : ⁅y, x⁆ ^ 3 = 1) : (x * y) ^ 3 = x ^ 3 * y ^ 3 := by
   rw [class_two_pow x y hx hy 3, show Nat.choose 3 2 = 3 from rfl, hc, one_mul]

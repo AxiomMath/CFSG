@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.H81Facts
 import CFSG.GroupTheory.PLayer.CentralQuotient
 import CFSG.LocalAnalysis.GLTheoremA.CatA.H81Iso
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CTrans
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,26 +14,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.H81
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 
 variable {H H' : Type} [Group H] [Group H'] [Finite H] [Finite H']
-
-omit [Finite H] [Finite H'] in
-private theorem centralizer_singleton_map (e : H ≃* H') (x : H) :
-    Subgroup.centralizer ({e x} : Set H') =
-      (Subgroup.centralizer ({x} : Set H)).map e.toMonoidHom := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro hy
-    simpa using hy.map e.symm.toMonoidHom
-  · intro hy
-    simpa using hy.map e.toMonoidHom
-
-omit [Finite H] [Finite H'] in
-private theorem ker_central (e : H ≃* H') (X : Subgroup H) :
-    ∀ y ∈ X ⊓ e.toMonoidHom.ker, ∀ x ∈ X, x * y = y * x := by
-  intro y hy x _
-  have hy1 : y = 1 := e.injective (by simpa using hy.2)
-  rw [hy1, mul_one, one_mul]
 
 omit [Finite H'] [Finite H] in
 private theorem glaPPrimeCoreOf_map_mulEquiv (p : ℕ) (e : H ≃* H') (M : Subgroup H) :
@@ -43,7 +25,7 @@ theorem h81Choice_map_mulEquiv {p : ℕ} (hp : p.Prime) (e : H ≃* H') {P : Sub
     (hJ : ∀ J : Subgroup H, JType J → JType' (J.map e.toMonoidHom)) (h : H81Choice p P JType) :
     H81Choice p (P.map e.toMonoidHom) JType' := by
   obtain ⟨yy, hyy, hy1, JH, hcomp, huniq, hJT, ⟨zz, hzz, hzy, hlay⟩, haut⟩ := h
-  have hc := centralizer_singleton_map e yy
+  have hc := centralizer_map e yy
   have hbij := CFSG.glaPComponent_map_bijective_of_ker_le_center hp e.toMonoidHom
     (ker_central e (Subgroup.centralizer ({yy} : Set H)))
   refine ⟨e yy, ⟨yy, hyy, rfl⟩, fun h1 => hy1 (e.injective (by rw [h1, map_one])),
@@ -59,7 +41,7 @@ theorem h81Choice_map_mulEquiv {p : ℕ} (hp : p.Prime) (e : H ≃* H') {P : Sub
       exact Subgroup.mem_zpowers_iff.2 ⟨k, e.injective (by rw [map_zpow, hk])⟩
     · have hinf : JH.map e.toMonoidHom ⊓ Subgroup.centralizer ({e zz} : Set H') =
           (JH ⊓ Subgroup.centralizer ({zz} : Set H)).map e.toMonoidHom := by
-        rw [centralizer_singleton_map e zz, ← Subgroup.map_inf_eq _ _ _ e.injective]
+        rw [centralizer_map e zz, ← Subgroup.map_inf_eq _ _ _ e.injective]
       rw [hinf, ← CFSG.glaPLayer_map_eq_of_ker_le_center hp e.toMonoidHom
         (ker_central e (JH ⊓ Subgroup.centralizer ({zz} : Set H)))]
       intro hbot

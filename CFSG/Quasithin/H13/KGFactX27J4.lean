@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4Def
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2Lift
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M3Str
 public import CFSG.Quasithin.H13.KGFactT3J4Lat
+import CFSG.Shared.Sporadic.J4_2
 
 public section
 
@@ -26,7 +27,7 @@ theorem not_index27_J
     intro hYH
     rcases KGT3J4.card_of_le_Hj (CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert)
       hPY hYH with h | ⟨j, hj, hc⟩
-    · rw [h, card_Hj hF] at hY
+    · rw [h, J4Facts.cardHj hF] at hY
       norm_num at hY
     · rw [hY] at hc
       have h27 : CFSG.Quasithin.A312M24.memIdx[j]! = 27 :=

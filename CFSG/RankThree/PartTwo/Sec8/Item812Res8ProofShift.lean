@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec8.Item812Res8ProofGammaInner
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res7ProofD4N
 import CFSG.RankThree.PartTwo.Sec8.Item82OneProofCases
 import CFSG.RankThree.PartTwo.Sec21.LangTwisted2ProofD4
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -107,7 +110,7 @@ theorem kF86D4ShiftConj_of
     · rw [conj_pow, inv_pow, hσ₀3]
       group
   have hγc : γ * MulAut.conj y = MulAut.conj y * γ := by
-    have h1 := KFacts.mul_mulAutConj_mul_inv γ y
+    have h1 := Fischer.mul_conj_mul_inv γ y
     rw [hγy] at h1
     calc γ * MulAut.conj y = γ * MulAut.conj y * γ⁻¹ * γ := by group
       _ = MulAut.conj y * γ := by rw [h1]
@@ -126,12 +129,12 @@ theorem kF86D4ShiftConj_of
     rcases Nat.even_or_odd m with hev | hodd
     · obtain ⟨F, hF, _, hFc, hφ⟩ := hEv m hev hm K σ hK hσ α hα3 hαin hnstd
       exact ⟨true, F, hF, ⟨Nat.prime_two, hm, hFc⟩,
-        Item82OneProof.two_pow_mod_three_of_even hev, hφ⟩
+        two_pow_mod_three_even hev, hφ⟩
     · rcases inputs47ClassesD4_of_lang kF82D4LangCoset_holds kF82D4SecondCent_holds m hodd K σ
         hK hσ α hα3 hαin with hs | ⟨-, -, -, -, -, -, F, hF, _, hFc, hφ⟩
       · exact (hnstd hs).elim
       · exact ⟨false, F, hF, ⟨Nat.prime_two, hm, hFc⟩,
-          Item82OneProof.two_pow_mod_three_of_odd hodd, hφ⟩
+          two_pow_mod_three_odd hodd, hφ⟩
   have hαfix : ∀ z, y * z = z * y → γ z = z → α z = z := by
     intro z hyz hγz
     rw [hαdef, MulAut.mul_apply, MulAut.conj_apply, hyz, mul_inv_cancel_right, hγz]

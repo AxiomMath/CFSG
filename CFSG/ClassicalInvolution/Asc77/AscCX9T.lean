@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscCX9S
 public import CFSG.ClassicalInvolution.Asc77.AscCX9R
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,7 +30,7 @@ theorem oddCore_eq_bot_of_simple {T : Type} [Group T] [Finite T] [IsSimpleGroup 
     have htO : t ∈ classicalInvolutionOddCore T := by
       rw [h]
       exact Subgroup.mem_top t
-    exact ht1 (T7H.eq_one_of_mem_odd_of_sq (CFSG.ComponentClassification.OddCore.odd_card T)
+    exact ht1 (eq_one_of_mul_self_of_odd (CFSG.ComponentClassification.OddCore.odd_card T)
       htO ht2)
 
 theorem odd_natCard_ker_toLayer {X H : Subgroup G} (hHX : H ≤ X) :
@@ -46,19 +49,6 @@ theorem odd_natCard_ker_toLayer {X H : Subgroup G} (hHX : H ≤ X) :
     exact CFSG.ComponentClassification.OddCore.odd_card ↥X
   rw [← Subgroup.card_map_of_injective H.subtype_injective]
   exact hO.of_dvd_nat (Subgroup.card_dvd_of_le hle)
-
-theorem exists_equiv_of_ker_eq {H T T' : Type} [Group H] [Group T] [Group T'] (ρ : H →* T)
-    (ρ' : H →* T') (hρ : Function.Surjective ρ) (hρ' : Function.Surjective ρ')
-    (hker : ρ.ker = ρ'.ker) : ∃ φ : T ≃* T', ∀ h, φ (ρ h) = ρ' h := by
-  refine ⟨(QuotientGroup.quotientKerEquivOfSurjective ρ hρ).symm.trans
-    ((QuotientGroup.quotientMulEquivOfEq hker).trans
-      (QuotientGroup.quotientKerEquivOfSurjective ρ' hρ')), fun h => ?_⟩
-  have h1 : (QuotientGroup.quotientKerEquivOfSurjective ρ hρ).symm (ρ h) =
-      (QuotientGroup.mk h : H ⧸ ρ.ker) := by
-    rw [MulEquiv.symm_apply_eq]
-    rfl
-  rw [MulEquiv.trans_apply, MulEquiv.trans_apply, h1]
-  rfl
 
 end Gen
 

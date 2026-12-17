@@ -5,6 +5,7 @@ public import CFSG.Monster.AxisCount.Balance
 public import CFSG.Monster.AxisCount.SetupGroups
 public import CFSG.Monster.AxisCount.Cover
 public import CFSG.Monster.AxisCount.HSIdentBaby
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -64,24 +65,6 @@ theorem wordLin_xW (i : Fin 12) (r : Nat) (ε : Bool) :
       wordLin (Cert.kappaW i r ε) * tpow tauB ε * wordLin (Cert.hW i r) := by
   simp only [xW, wordLin_append, wordLin_tpw, mul_assoc]
 
-theorem mem_Cgen_of_E1 {σ c : SpaceB ≃ₗ[ℚ] SpaceB} (hσ : σ ∈ Gmat) (hσ₁ : σ aStar = aStar)
-    (hc : c ∈ Cgen) (h : σ aStarMinus = c aStarMinus) : σ ∈ Cgen := by
-  have hcG : c ∈ Gmat := Cgen_le_Gmat hc
-  have hc₁ : c aStar = aStar := fix_aStar_of_mem_Cgen hc
-  have hc₁' : c⁻¹ aStar = aStar := by
-    calc c⁻¹ aStar = c⁻¹ (c aStar) := by rw [hc₁]
-      _ = aStar := by simp
-  have h1 : (c⁻¹ * σ) aStar = aStar := by
-    rw [mul_apply_eq_comp, hσ₁, hc₁']
-  have h2 : (c⁻¹ * σ) aStarMinus = aStarMinus := by
-    rw [mul_apply_eq_comp, h]
-    simp
-  have h3 : c⁻¹ * σ ∈ Jstar :=
-    mem_Jstar_of_fix_of_fix (Gmat.mul_mem (Gmat.inv_mem hcG) hσ) h1 h2
-  have : σ = c * (c⁻¹ * σ) := by simp
-  rw [this]
-  exact Cgen.mul_mem hc (Jstar_le_Cgen h3)
-
 theorem wordLin_mem_Jstar_of_fix {w : List Native.Gen} (hw : noTau w = true)
     (h : wordLin w aStar = aStar) : wordLin w ∈ Jstar :=
   mem_Jstar_of_fix (wordLin_mem_Gvis_of_noTau hw) h
@@ -94,8 +77,8 @@ theorem Ui_le_stabilizer
   rw [Cert.Ui_eq]
   refine (Subgroup.closure_le _).2 ?_
   rintro x (rfl | rfl)
-  · exact MulAction.mem_stabilizer_iff.2 (hs_stab i 0 (by norm_num))
-  · exact MulAction.mem_stabilizer_iff.2 (hs_stab i 1 (by norm_num))
+  · exact MulAction.mem_stabilizer_iff.2 (CFSG.Monster.AxisCount.HS.stabAll_ok i 0 (by norm_num))
+  · exact MulAction.mem_stabilizer_iff.2 (CFSG.Monster.AxisCount.HS.stabAll_ok i 1 (by norm_num))
 
 theorem kappa_mem_Gvis (i : Fin 12) (r : Nat) (hr : r < Cert.nW i) (ε : Bool) :
     wordLin (Cert.kappaW i r ε) ∈ Gvis := by
@@ -169,7 +152,7 @@ theorem mem_Cgen_of_words
     (wordLin gt)⁻¹ * wordLin X * wordLin gi ∈ Cgen := by
   have hc : wordLin hpp * wordLin (babyW j) ∈ Cgen :=
     Cgen.mul_mem (Jstar_le_Cgen (wordLin_mem_Jstar_of_fix hnt h2)) (babyW_mem_Cgen hj)
-  refine mem_Cgen_of_E1 (Gmat.mul_mem (Gmat.mul_mem (Gmat.inv_mem (wordLin_mem_Gmat gt))
+  refine mem_Cgen_of_fix_of_apply_eq (Gmat.mul_mem (Gmat.mul_mem (Gmat.inv_mem (wordLin_mem_Gmat gt))
     (wordLin_mem_Gmat X)) (wordLin_mem_Gmat gi)) hfix hc ?_
   calc ((wordLin gt)⁻¹ * wordLin X * wordLin gi) aStarMinus
       = (wordLin gt)⁻¹ (wordLin X (wordLin gi aStarMinus)) := rfl
@@ -204,7 +187,7 @@ theorem schreier_le_Cgen :
   · intro i u hu
     have hgen : ∀ k, k < 2 → (gm i)⁻¹ * wordLin (uW i k) * gm i ∈ Cgen := by
       intro k hk
-      obtain ⟨hb, h1⟩ := hs_e1U i k hk
+      obtain ⟨hb, h1⟩ := e1UAll_ok i k hk
       have hmem : wordLin (uW i k) ∈ hsSetup.U i := by
         show wordLin (uW i k) ∈ Cert.Ui i
         rw [Cert.Ui_eq]
@@ -219,7 +202,7 @@ theorem schreier_le_Cgen :
         have := MulAction.mem_stabilizer_iff.1 hsg
         change ((gm i)⁻¹ * wordLin (uW i k) * gm i) (vv 0) = vv 0 at this
         rwa [vv_zero] at this
-      exact mem_Cgen_of_words hb (hppU_noTau i k hk) (hs_e2U i k hk) h1 hfix
+      exact mem_Cgen_of_words hb (hppU_noTau i k hk) (e2UAll_ok i k hk) h1 hfix
     have hK : Cert.Ui i ≤ Cgen.comap (MulAut.conj (gm i)⁻¹).toMonoidHom := by
       rw [Cert.Ui_eq]
       refine (Subgroup.closure_le _).2 ?_
@@ -253,7 +236,7 @@ theorem gm_zero_mem_Gvis : gm 0 ∈ Gvis := by
 
 theorem orb_injective :
     Function.Injective hsSetup.orb :=
-  hsSetup.orb_injective_of_trA2 (le_refl _) hs_trace_injective
+  hsSetup.orb_injective_of_trA2 (le_refl _) CFSG.Monster.AxisCount.HS.trace_injective
 
 theorem Gmat_inf_stabilizer_eq_closure :
     Gmat ⊓ MulAction.stabilizer (SpaceB ≃ₗ[ℚ] SpaceB) aStar =
@@ -274,14 +257,6 @@ theorem Gmat_inf_stabilizer_eq_Cgen :
     Gmat ⊓ MulAction.stabilizer (SpaceB ≃ₗ[ℚ] SpaceB) aStar = Cgen :=
   le_antisymm Gmat_inf_stabilizer_le_Cgen Cgen_le_inf_stabilizer
 
-theorem list_sum_range_map {M : Type*} [AddCommMonoid M] (f : ℕ → M) (n : ℕ) :
-    ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
-    simp
-
 @[expose] def Mfun (t i : Fin 12) : ℕ :=
   ((List.range (Cert.nW i)).map fun r => Cert.sizeW i r *
     ((if Cert.tW i r true = (t : ℕ) then 1 else 0) +
@@ -294,7 +269,7 @@ theorem M_eq_transM :
   have hk : ∀ (i : Fin 12) (r : Fin (Cert.nW i)), hsSetup.k i r = Cert.sizeW i r :=
     fun i r => hsSetup.k_eq (Cert.natCard_doubleCoset_eq i r)
   funext t i
-  rw [← Mfun_eq t i, Mfun, list_sum_range_map, Setup.M]
+  rw [← Mfun_eq t i, Mfun, sum_map_range, Setup.M]
   rw [← Fin.sum_univ_eq_sum_range (fun r => Cert.sizeW i r *
     ((if Cert.tW i r true = (t : ℕ) then 1 else 0) +
       (if Cert.tW i r false = (t : ℕ) then 1 else 0)))]

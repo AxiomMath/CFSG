@@ -64,7 +64,7 @@ private theorem nonempty_mulEquiv_psu3Model {X : Type} [Group X] {n : ℕ} (hn :
     (h : IsPSUGp X 3 n) : Nonempty (X ≃* ↥(CFSG.Theory.Comparator.PSU3Model n)) := by
   have hcl : CFSG.Open.StatedClassicalModel X .PSU 3 2 n :=
     CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-  obtain ⟨e⟩ := CFSG.CGT.Timmesfeld75.exists_psu3_of_statedClassicalModel hn hcl
+  obtain ⟨e⟩ := ComponentClassification.GMS78.nonempty_mulEquiv_psu3_of_stated hn hcl
   exact ⟨e.trans (MulEquiv.subgroupCongr
     (show CFSG.Open.PSU3 2 n = CFSG.Theory.Comparator.PSU3Model n from rfl))⟩
 

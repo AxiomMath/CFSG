@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4Shape2
 public import CFSG.RankThree.GF2n.Tim81.Sec2.SzFixedPointwise
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -172,7 +173,7 @@ private theorem str83G4_part1_core
       have hmem : (⟨t, htH⟩ : ↥H) ∈ pCore 2 ↥H :=
         (QuotientGroup.eq_one_iff _).mp hq1
       rw [← str83G4_pCoreOf_sup_left hfr]
-      exact (F1.mem_pCore_iff_coe _).mp hmem
+      exact (A38c8.mem_pCore_iff_coe' _).mp hmem
     exact ⟨z, hzZ0, hz1, rfl⟩
   have hcentEq : ∀ ⦃t : G⦄, t ∈ W → t ∉ Q1 L1 L2 S →
       X ⊓ Subgroup.centralizer ({t} : Set G) = P := by
@@ -513,8 +514,8 @@ theorem str83G4_conjugate_conjugate_x_eq
     {L1 L2 S : Subgroup G} {a : ℕ} (hfr : Str83G4Frame L1 L2 S a)
     (d : Str83G4Data L1 L2 S) :
     CFSG.conjugate (CFSG.conjugate (str83X L1 L2 S) d.w) d.w = str83X L1 L2 S := by
-  rw [CFSG.conjugate_conjugate]
-  apply CFSG.conjugate_eq_self_of_mem_normalizer
+  rw [A7.conjugate_conjugate_eq_conjugate_mul]
+  apply SteinbergBS.conjugate_of_mem_normalizer
   have hw2 : d.w * d.w ∈ Q2 L1 L2 S := str83G4_w_mul_self_mem_q2 hfr d
   have hQ2S : Q2 L1 L2 S ≤ S :=
     CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P2 hfr.1)
@@ -527,7 +528,7 @@ theorem str83G4_conjugate_z2_eq
     {L1 L2 S : Subgroup G} {a : ℕ} (_hfr : Str83G4Frame L1 L2 S a)
     (d : Str83G4Data L1 L2 S) :
     CFSG.conjugate (Z2 L1 L2 S) d.w = Z2 L1 L2 S := by
-  apply CFSG.conjugate_eq_self_of_mem_normalizer
+  apply SteinbergBS.conjugate_of_mem_normalizer
   have hwP2 : d.w ∈ P2 L1 L2 S :=
     (sup_le le_sup_left ((le_sup_right : S ≤ bigB L1 L2 S).trans le_sup_right)) d.hwH2
   exact SmithC27.le_normalizer_omegaOneCenterOf_pCoreOf (P2 L1 L2 S) hwP2

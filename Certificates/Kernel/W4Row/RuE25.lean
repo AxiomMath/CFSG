@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.W4Row.RuE25K
 public import CFSG.Certificates.Kernel.W4Row.InvPackKSound
+import CFSG.Shared.Certificates.Kernel.LocalQTTcPSound
 
 public section
 
@@ -17,11 +18,6 @@ theorem parse {s : String} (hs : s.toList ∈ strsC) :
     CFSG.Quasithin.B45Exc.Tab.parseInts s = lineInts s.toList :=
   parseInts_str (List.all_eq_true.1 strs _ hs)
 
-theorem gens_eq : [ruA0P, ruA1P] = unpackP 4060 12 [A0, A1] [A0I, A1I] := by
-  unfold ruA0P ruA1P
-  rw [(inv_of a0_eq pA0).1, (inv_of a1_eq pA1).1, a0_eq, a1_eq]
-  rfl
-
 theorem zt_rr : RR 4060 12 ruZtArr (pcomp 4060 12 (mask 12) A1 A1) := by
   have hp : permOK 4060 12 (mask 12) (4060 * 12) A1 A1I = true := pA1
   have h : RR 4060 12 ruA1A A1 := by
@@ -34,7 +30,7 @@ theorem lines : e25LinesK 5 6 ruE25Conj = true := by decide +kernel
 theorem pack : invSlpK 4060 12 5 [A0, A1] [A0I, A1I] (pcomp 4060 12 (mask 12) A1 A1)
     (pcomp 4060 12 (mask 12) A1 A1) ruE25Prog 68 101 123 ruE25Conj = true := by
   unfold invSlpK
-  rw [ruE25IdOK, ruE25GensOK, ruE25Prog_split, runP_append, runP_append, runP_ckpt ruE25Pack1,
+  rw [CertificateChecks.KernelSporSch.RuG.idOK, ruE25GensOK, ruE25Prog_split, runP_append, runP_append, runP_ckpt ruE25Pack1,
     runP_ckpt ruE25Pack2]
   exact ruE25Pack3
 

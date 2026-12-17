@@ -30,7 +30,7 @@ theorem muOne_exists_conj_of_isExtremalIn (h : U3Start G L f t T) {P : Subgroup 
       _ = g⁻¹ * (t * y) * g := by rw [hyt]
       _ = g⁻¹ * t * g * (g⁻¹ * y * g) := by group
   have hTgp : IsPGroup 2 Tg := h.isPGroup.map _
-  obtain ⟨c, hcK, hc⟩ := exists_conj_mem_of_isSylowOf hsyl hTgC hTgp
+  obtain ⟨c, hcK, hc⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hsyl hTgC hTgp
   have hcx := mem_centralizer_singleton_iff.mp hcK
   refine ⟨(g * c)⁻¹, ?_, fun s hs => ?_⟩
   · calc (g * c)⁻¹ * t * (g * c)⁻¹⁻¹ = c⁻¹ * ((g⁻¹ * t * g) * c) := by group

@@ -99,7 +99,7 @@ theorem false_of_mem_thetaComponentsIn_of_three_dvd
     have hgC := GF2n.mem_normalizer_centralizer hg
     have hJg : J.map (MulAut.conj g).toMonoidHom ∈ thetaComponentsIn C := by
       have := map_mem_thetaComponentsIn (MulAut.conj g) hJ
-      rwa [Late.map_conj_eq_of_mem_normalizer hgC] at this
+      rwa [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hgC] at this
     have h3g : 3 ∣ Nat.card (J.map (MulAut.conj g).toMonoidHom) := by
       rwa [Subgroup.card_map_of_injective (MulAut.conj g).injective]
     exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr

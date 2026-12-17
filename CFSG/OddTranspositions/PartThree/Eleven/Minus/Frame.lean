@@ -14,6 +14,7 @@ public import CFSG.Timmesfeld.Bridge.OddTranspGenL2
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.Sporadic.ThSchreier.GlobalData
 public import CFSG.Sporadic.ThSchreier.LocalOrbitBase1
+import CFSG.Shared.Certificates.Kernel.MinusFrame.SmallFacts
 
 public section
 
@@ -43,47 +44,35 @@ private theorem frameCheck_parts (h : frameCheck () = true) :
     h.1.1.1.1.1.1.2, h.1.1.1.1.1.2, h.1.1.1.1.2, h.1.1.1.2,
     h.1.1.2, h.1.2, h.2⟩
 
-private theorem fc : frameCheck () = true := Certificates.certificate1383012
-
-private theorem t0Check_true : t0Check (t0Cert ()) = true := (frameCheck_parts fc).1
-
 private theorem t0SubCheck_true : t0SubCheck (minusEnum ()) = true :=
-  (frameCheck_parts fc).2.1
-
-private theorem frameMemCheck_true : frameMemCheck (t0Cert ()) = true :=
-  (frameCheck_parts fc).2.2.1
+  (frameCheck_parts Certificates.certificate1383012).2.1
 
 private theorem frameCommuteCheck_true : frameCommuteCheck () = true :=
-  (frameCheck_parts fc).2.2.2.1
+  (frameCheck_parts Certificates.certificate1383012).2.2.2.1
 
 private theorem centCheck_true : centCheck () = true :=
-  (frameCheck_parts fc).2.2.2.2.1
+  (frameCheck_parts Certificates.certificate1383012).2.2.2.2.1
 
 private theorem l0Check_true : l0Check () = true :=
-  (frameCheck_parts fc).2.2.2.2.2.1
-
-private theorem aCheck_true : aCheck () = true :=
-  (frameCheck_parts fc).2.2.2.2.2.2.1
+  (frameCheck_parts Certificates.certificate1383012).2.2.2.2.2.1
 
 private theorem stabCheck_true : stabCheck (minusEnum ()) = true :=
-  (frameCheck_parts fc).2.2.2.2.2.2.2.1
+  (frameCheck_parts Certificates.certificate1383012).2.2.2.2.2.2.2.1
 
 private theorem cardCentralCheck_true : cardCentralCheck (minusEnum ()) = true :=
-  (frameCheck_parts fc).2.2.2.2.2.2.2.2.1
+  (frameCheck_parts Certificates.certificate1383012).2.2.2.2.2.2.2.2.1
 
 private theorem notMemCheck_true : notMemCheck () = true :=
-  (frameCheck_parts fc).2.2.2.2.2.2.2.2.2.1
+  (frameCheck_parts Certificates.certificate1383012).2.2.2.2.2.2.2.2.2.1
 
 private theorem notMulCheck_true : notMulCheck () = true :=
-  (frameCheck_parts fc).2.2.2.2.2.2.2.2.2.2.1
+  (frameCheck_parts Certificates.certificate1383012).2.2.2.2.2.2.2.2.2.2.1
 
 private theorem conjCommuteCheck_true : conjCommuteCheck (minusEnum ()) = true :=
-  (frameCheck_parts fc).2.2.2.2.2.2.2.2.2.2.2
-
-private theorem minusBase_lt : ∀ p ∈ minusBase, p < 65 := by decide
+  (frameCheck_parts Certificates.certificate1383012).2.2.2.2.2.2.2.2.2.2.2
 
 private theorem t0EnumOK : enumOK 65 t0Gens minusBase (t0Cert ()) = true := by
-  have h := t0Check_true
+  have h := CertificateChecks.KernelMinusFrame.t0Chk
   simp only [t0Check, Bool.and_eq_true] at h
   exact h.1
 
@@ -110,11 +99,11 @@ private noncomputable def T0sub : Subgroup (Equiv.Perm (Fin 65)) :=
   Subgroup.closure (permsA 65 t0Gens)
 
 private theorem T0sub_card : Nat.card T0sub = 16 := by
-  have h := t0Check_true
+  have h := CertificateChecks.KernelMinusFrame.t0Chk
   simp only [t0Check, Bool.and_eq_true] at h
   obtain ⟨hok, hsz⟩ := h
   obtain ⟨-, hcard, -⟩ := enumOK_spec (n := 65) (gs := t0Gens) (ps := minusBase)
-    (c := t0Cert ()) minusBase_lt hok
+    (c := t0Cert ()) CertificateChecks.KernelMinusEnum.keysM hok
   unfold T0sub
   rw [hcard, beq_iff_eq.mp hsz]
 
@@ -139,7 +128,7 @@ private theorem T0sub_le : T0sub ≤ minusPerm := by
 private theorem factorization_15600_two : 2 ^ (15600).factorization 2 = 16 := by
   have h : (15600).factorization 2 = 4 := by
     have h2 : 15600 = 2 ^ 4 * 975 := by norm_num
-    rw [h2, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+    rw [h2, Nat.factorization_mul (by positivity) (by norm_num), add_apply,
       Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 975)]
   rw [h]
@@ -158,30 +147,27 @@ private theorem frameR_injective : Function.Injective frameR := by
   intro i j h
   exact frameIdx_injective (minusRefl_injective (Subtype.ext_iff.mp h))
 
-private theorem rep_minusTable (i : Fin 65) : Rep 65 minusTable[(i : ℕ)]! (minusRefl i) :=
-  fun x => (minusRefl_apply i x).symm
-
 private theorem mem_T0sub_iff (k : ℕ) (hk : k < 65) :
     minusRefl ⟨k, hk⟩ ∈ T0sub ↔ isFrame k = true := by
   have hck : ((t0Cert ()).pts.toList.any (eqA 65 minusTable[k]!)) = isFrame k := by
-    have h := List.all_eq_true.mp frameMemCheck_true k (List.mem_range.mpr hk)
+    have h := List.all_eq_true.mp CertificateChecks.KernelMinusFrame.frameMem k (List.mem_range.mpr hk)
     simpa using (beq_iff_eq.mp h :
       (t0Cert ()).pts.toList.any (eqA 65 minusTable[k]!) = isFrame k)
   have hspec := enumOK_spec (n := 65) (gs := t0Gens) (ps := minusBase)
-    (c := t0Cert ()) minusBase_lt t0EnumOK
+    (c := t0Cert ()) CertificateChecks.KernelMinusEnum.keysM t0EnumOK
   have hany : ((t0Cert ()).pts.toList.any (eqA 65 minusTable[k]!)) = true ↔
       minusRefl ⟨k, hk⟩ ∈ T0sub := by
     constructor
     · intro h
       exact enumOK_mem_of_any (n := 65) (gs := t0Gens) (ps := minusBase) (c := t0Cert ())
-        minusBase_lt t0EnumOK (rep_minusTable ⟨k, hk⟩) h
+        CertificateChecks.KernelMinusEnum.keysM t0EnumOK (EightSix.rep_minusTable ⟨k, hk⟩) h
     · intro hmem
       obtain ⟨i, hi, hik⟩ := (hspec.1 (minusRefl ⟨k, hk⟩)).1 hmem
       have hval := hspec.2.2 i hi
       rw [List.any_eq_true]
       exact ⟨(t0Cert ()).pts[i]!,
         by rw [getElem!_pos (t0Cert ()).pts i hi]; exact Array.getElem_mem_toList hi,
-        (eqA_iff (rep_minusTable ⟨k, hk⟩) (rep_of_validA hval)).mpr hik.symm⟩
+        (eqA_iff (EightSix.rep_minusTable ⟨k, hk⟩) (rep_of_validA hval)).mpr hik.symm⟩
   rw [← hany, hck]
 
 private theorem frameR_inter : (T0 : Set minusPerm) ∩ minusClass = Set.range frameR := by
@@ -218,11 +204,11 @@ private noncomputable def t : minusPerm := frameR 0 * frameR 1 * frameR 2
 
 private theorem rep_t : Rep 65 (tArr ()) (t : Equiv.Perm (Fin 65)) := by
   have h0 : Rep 65 minusTable[(frameIdx (0 : Fin 3) : ℕ)]! (minusRefl (frameIdx 0)) :=
-    rep_minusTable _
+    EightSix.rep_minusTable _
   have h1 : Rep 65 minusTable[(frameIdx (1 : Fin 3) : ℕ)]! (minusRefl (frameIdx 1)) :=
-    rep_minusTable _
+    EightSix.rep_minusTable _
   have h2 : Rep 65 minusTable[(frameIdx (2 : Fin 3) : ℕ)]! (minusRefl (frameIdx 2)) :=
-    rep_minusTable _
+    EightSix.rep_minusTable _
   have hprod : Rep 65 (compA 65 (compA 65 minusTable[(frameIdx (0 : Fin 3) : ℕ)]!
       minusTable[(frameIdx (1 : Fin 3) : ℕ)]!) minusTable[(frameIdx (2 : Fin 3) : ℕ)]!)
       (minusRefl (frameIdx 0) * minusRefl (frameIdx 1) * minusRefl (frameIdx 2)) :=
@@ -282,7 +268,7 @@ private theorem mem_centSet_iff {x : minusPerm} :
       rw [hx] at hcomm
       exact hcomm
     have hcommA : commutesA (tArr ()) (minusTable[(i : ℕ)]!) = true := by
-      refine (commute_iff_commutesA rep_t (rep_minusTable i)).mpr ?_
+      refine (commute_iff_commutesA rep_t (EightSix.rep_minusTable i)).mpr ?_
       exact (hcomm'.map minusPerm.subtype).symm
     have hcent : (centArr.toList.any (fun j => j == (i : ℕ))) = true := by
       rw [← commutesA_cent (i : ℕ) i.isLt, hcommA]
@@ -297,7 +283,7 @@ private theorem mem_centSet_iff {x : minusPerm} :
     have hA : commutesA (tArr ()) (minusTable[(centIdx k : ℕ)]!) = true := by
       rw [commutesA_cent (centIdx k : ℕ) (centIdx k).isLt]
       exact hcent
-    have hcomm := (commute_iff_commutesA rep_t (rep_minusTable (centIdx k))).mp hA
+    have hcomm := (commute_iff_commutesA rep_t (EightSix.rep_minusTable (centIdx k))).mp hA
     exact commute_subtype_iff.mpr hcomm.symm
 
 private noncomputable def L0sub : Subgroup (Equiv.Perm (Fin 65)) :=
@@ -355,7 +341,7 @@ private theorem L0sub_card : Nat.card L0sub = 120 := by
   simp only [l0Check, Bool.and_eq_true] at h
   obtain ⟨⟨hok, hsz⟩, -⟩ := h
   have hcard := (enumOK_spec (n := 65) (gs := l0Gens) (ps := minusBase)
-    (c := l0Cert ()) minusBase_lt hok).2.1
+    (c := l0Cert ()) CertificateChecks.KernelMinusEnum.keysM hok).2.1
   rw [L0sub, hcard, beq_iff_eq.mp hsz]
 
 private theorem frameR_not_mem : t ∉ minusClass := by
@@ -364,7 +350,7 @@ private theorem frameR_not_mem : t ∉ minusClass := by
   have hne : eqA 65 (tArr ()) minusTable[(i : ℕ)]! = false := by
     simpa [notMemCheck] using h
   have heq : eqA 65 (tArr ()) minusTable[(i : ℕ)]! = true :=
-    (eqA_iff rep_t (rep_minusTable i)).mpr (by simpa using hi)
+    (eqA_iff rep_t (EightSix.rep_minusTable i)).mpr (by simpa using hi)
   rw [heq] at hne
   exact Bool.noConfusion hne
 
@@ -380,7 +366,7 @@ private theorem frameR_not_mul :
     simpa [notMulCheck, centIdx_val] using h
   have hrep : Rep 65 (compA 65 minusTable[(centIdx ka : ℕ)]! minusTable[(centIdx kb : ℕ)]!)
       (minusRefl (centIdx ka) * minusRefl (centIdx kb)) :=
-    rep_compA (rep_minusTable _) (rep_minusTable _)
+    rep_compA (EightSix.rep_minusTable _) (EightSix.rep_minusTable _)
   have heq : eqA 65 (compA 65 minusTable[(centIdx ka : ℕ)]! minusTable[(centIdx kb : ℕ)]!)
       (tArr ()) = true := by
     refine (eqA_iff hrep rep_t).mpr ?_
@@ -510,10 +496,10 @@ private theorem frameR_transitive :
   have hi' : i < (l0Cert ()).pts.size := by simpa using hi
   have hvalid : validA 65 (l0Cert ()).pts[i]! = true :=
     (enumOK_spec (n := 65) (gs := l0Gens) (ps := minusBase) (c := l0Cert ())
-      minusBase_lt hok).2.2 i hi'
+      CertificateChecks.KernelMinusEnum.keysM hok).2.2 i hi'
   have hgL : permOfArr 65 ((l0Cert ()).pts[i]!) ∈ L0sub :=
     enumOK_mem (n := 65) (gs := l0Gens) (ps := minusBase) (c := l0Cert ())
-      minusBase_lt hok hi' (rep_of_validA hvalid)
+      CertificateChecks.KernelMinusEnum.keysM hok hi' (rep_of_validA hvalid)
   have hgeq' : ((l0Cert ()).pts[i]!)[centArr[(a : ℕ)]!]! = centArr[(b : ℕ)]! := by
     rw [getElem!_pos (l0Cert ()).pts i hi']
     rw [← Array.getElem_toList (xs := (l0Cert ()).pts) (i := i) (by simpa using hi')]
@@ -636,7 +622,7 @@ private theorem aCheck_parts :
       (aCert ()).pts.toList.all (fun g => !(eqA 65 g (tArr ()))) = true ∧
       aGens.toList.all (fun a => (l0Cert ()).pts.toList.any (eqA 65 a)) = true ∧
       conjSimpleOK 65 minusBase (aCert ()) = true := by
-  have h := aCheck_true
+  have h := CertificateChecks.KernelMinusFrame.aChk
   simp only [aCheck, Bool.and_eq_true] at h
   exact ⟨h.1.1.1.1, beq_iff_eq.mp h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
 
@@ -646,13 +632,13 @@ private noncomputable def Asubperm : Subgroup (Equiv.Perm (Fin 65)) :=
 private theorem Asubperm_card : Nat.card Asubperm = 60 := by
   obtain ⟨hok, hsz, -, -, -⟩ := aCheck_parts
   have hcard := (enumOK_spec (n := 65) (gs := aGens) (ps := minusBase) (c := aCert ())
-    minusBase_lt hok).2.1
+    CertificateChecks.KernelMinusEnum.keysM hok).2.1
   rw [Asubperm, hcard, hsz]
 
 private theorem Asubperm_simple : IsSimpleGroup Asubperm := by
   obtain ⟨hok, hsz, -, -, hsimple⟩ := aCheck_parts
   refine isSimpleGroup_of_conjSimpleOK (n := 65) (gs := aGens) (ps := minusBase)
-    (c := aCert ()) minusBase_lt hok ?_ hsimple
+    (c := aCert ()) CertificateChecks.KernelMinusEnum.keysM hok ?_ hsimple
   rw [hsz]; norm_num
 
 private theorem Asubperm_le : Asubperm ≤ L0sub := by
@@ -666,13 +652,13 @@ private theorem Asubperm_le : Asubperm ≤ L0sub := by
   have hany : (l0Cert ()).pts.toList.any (eqA 65 aGens[k]!) = true :=
     List.all_eq_true.mp hsub _ hmem
   exact enumOK_mem_of_any (n := 65) (gs := l0Gens) (ps := minusBase) (c := l0Cert ())
-    minusBase_lt hok_l0 (rep_of_validA hgvalid) hany
+    CertificateChecks.KernelMinusEnum.keysM hok_l0 (rep_of_validA hgvalid) hany
 
 private theorem Asubperm_not_t : ((t : minusPerm) : Equiv.Perm (Fin 65)) ∉ Asubperm := by
   obtain ⟨hok, -, hnotT, -, -⟩ := aCheck_parts
   intro hmem
   obtain ⟨i, hi, hix⟩ := (enumOK_spec (n := 65) (gs := aGens) (ps := minusBase) (c := aCert ())
-    minusBase_lt hok).1 _ |>.1 hmem
+    CertificateChecks.KernelMinusEnum.keysM hok).1 _ |>.1 hmem
   have hval : (aCert ()).pts[i]! ∈ (aCert ()).pts.toList := by
     rw [getElem!_pos (aCert ()).pts i hi]; exact Array.getElem_mem_toList hi
   have hfalse : eqA 65 ((aCert ()).pts[i]!) (tArr ()) = false := by
@@ -680,7 +666,7 @@ private theorem Asubperm_not_t : ((t : minusPerm) : Equiv.Perm (Fin 65)) ∉ Asu
     simpa using h
   have htrue : eqA 65 ((aCert ()).pts[i]!) (tArr ()) = true :=
     (eqA_iff (rep_of_validA ((enumOK_spec (n := 65) (gs := aGens) (ps := minusBase)
-      (c := aCert ()) minusBase_lt hok).2.2 i hi)) rep_t).mpr hix
+      (c := aCert ()) CertificateChecks.KernelMinusEnum.keysM hok).2.2 i hi)) rep_t).mpr hix
   rw [htrue] at hfalse
   exact Bool.noConfusion hfalse
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.A5W1620L32g
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 

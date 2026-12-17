@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch3T326S
 public import CFSG.Quasithin.Vol2.Ch10T326CFsuB
 public import CFSG.Quasithin.Vol2.Ch10SecABasicOrbit
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -13,18 +14,6 @@ namespace CFSG.Quasithin.Vol2.Ch10
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.Quasithin.H13
 open CFSG.Assembly.LowTwoRank (specialLinearGroupEquivStatedSL)
 open scoped IsMulCommutative
-
-private theorem twoResidual_eq_oTwoUpper_c {D : Type*} [Group D] [Finite D]
-    (X : Subgroup D) : twoResidual X = oTwoUpper X := by
-  unfold twoResidual
-  exact le_antisymm (iInf₂_le _ ⟨oTwoUpper_le X, le_normalizer_oTwoUpper X,
-    fun _ hx => exists_pow_mem_oTwoUpper X hx⟩)
-    (le_iInf₂ fun _ hN => oTwoUpper_le_of_pow_mem hN.2.2)
-
-private theorem nonempty_mulEquiv_SL32_of_lieModel_c {X : Type} [Group X]
-    (h : LieModel X .PSL 3 2 1) :
-    Nonempty (X ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=
-  CFSG.Blueprint.LieModel.nonempty_mulEquiv_SL_three_two h
 
 @[expose] def Concl326ThreeV {G : Type} [Group G] [Finite G] (T L I W VM : Subgroup G) : Prop :=
   ∃ _ : IsMulCommutative ↥VM, IsElemAbelian 2 VM ∧
@@ -79,7 +68,7 @@ theorem tmpL6_3_2_6C_of_stmt3_2_6C (h326 : Stmt3_2_6C) :
   refine ⟨⟨hcV, hqV⟩, ⟨hcVM, hqVM⟩, ?_⟩
   rcases hcases with ⟨n, K, _, _, hcard, hlie, hV0, hVVM, hreal⟩ | ⟨-, hV0, hVVM, hreal⟩ | h3
   ·
-    refine Or.inl ⟨hcV, hV0, hVVM, Or.inl ⟨n, hlt, two_le_of_lieModel_psl_two hlie, K,
+    refine Or.inl ⟨hcV, hV0, hVVM, Or.inl ⟨n, hlt, LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psl2 hlie, K,
       inferInstance, inferInstance, hcard, ?_⟩⟩
     rw [← tensorNatModel_eq]
     exact realizesMod_of_eq hVVM _ _ hreal
@@ -104,16 +93,16 @@ theorem tmpL6_3_2_6C_of_stmt3_2_6C (h326 : Stmt3_2_6C) :
       exact ⟨hcVM, isElemAbelian_fsuVM hfsu, fsuVM_le_normalizer_fsuCVM, ha, hb, hb',
         Or.inr (Or.inl ⟨⟨e.trans (MulAut.congr
           (specialLinearGroupEquivStatedSL 3 (ZMod 2))).symm⟩, hVVM,
-          (card_conjugate I x).trans hcard, s, hsT.1, hsT.2, hsn, hU, hUs⟩)⟩
+          (GH74.GLS.Stage1.Thm3.Sec8.conjugate_card I x).trans hcard, s, hsT.1, hsT.2, hsn, hU, hUs⟩)⟩
     ·
       refine Or.inl ⟨1, T.one_mem, ?_⟩
       rw [SecA.conjugate_one]
       obtain ⟨_, hlie, hsum, h5⟩ := hiii
       refine ⟨hcVM, isElemAbelian_fsuVM hfsu, fsuVM_le_normalizer_fsuCVM, ha, hb, hb',
-        Or.inr (Or.inr ⟨nonempty_mulEquiv_SL32_of_lieModel_c hlie, hsum, ?_⟩)⟩
+        Or.inr (Or.inr ⟨LieModel.nonempty_mulEquiv_SL_three_two hlie, hsum, ?_⟩)⟩
       have : Finite (MulAut ↥(fsuVM T L I)) := MulEquiv.finite_left
       have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-      rw [twoResidual_eq_oTwoUpper_c]
+      rw [H13.twoResidual_eq_oTwoUpper_bridge]
       rcases h5 with h5 | ⟨h25, hexp⟩
       · exact Or.inl ⟨mulEquivOfPrimeCardEq h5 (by simp)⟩
       · exact Or.inr (nonempty_mulEquiv_zmod_prod (p := 5) (by rw [h25]; norm_num)

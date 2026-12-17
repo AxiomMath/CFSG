@@ -9,6 +9,10 @@ import CFSG.Certificates.Kernel.Fi22LH.Pop
 import CFSG.Certificates.Kernel.Fi22LH.Prim
 import CFSG.Certificates.Kernel.Fi22LH.Rows
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -18,19 +22,15 @@ open CFSG.Sporadic.Fi22.Native CFSG.Sporadic.Th.Native CFSG.KC.Enum CFSG.KS
 
 variable {D : LHData}
 
-private theorem nland_eq (a b : Nat) : Nat.land a b = a &&& b := rfl
-
-private theorem nsub_eq (a b : Nat) : Nat.sub a b = a - b := rfl
-
 private theorem minFold_testBit (Z : Nat → Nat) (q bB : Nat) : ∀ (l : List Nat) (k : Nat),
     (l.foldr (fun j c => strictN (ent q j) fun a => nIf(memB bB a, Nat.land c (Z a), c))
       (2 ^ 3510 - 1)).testBit k = true ↔
       k < 3510 ∧ ∀ j ∈ l, bB.testBit (ent q j) = true → (Z (ent q j)).testBit k = true
   | [], k => by rw [List.foldr_nil, Nat.testBit_two_pow_sub_one]; simp
   | j :: l, k => by
-    rw [List.foldr_cons, strictN_eq, nIf_eq, memB_eq]
+    rw [List.foldr_cons, QMdlK.strictN_q, KC.SlpM.chk_nIf, memB_eq]
     by_cases hb : bB.testBit (ent q j) = true
-    · rw [ite_eq_left hb, nland_eq, Nat.testBit_and, Bool.and_eq_true, minFold_testBit Z q bB l k]
+    · rw [ite_eq_left hb, raw_land, Nat.testBit_and, Bool.and_eq_true, minFold_testBit Z q bB l k]
       constructor
       · rintro ⟨⟨hk, hl⟩, hz⟩
         refine ⟨hk, fun j' hj' hb' => ?_⟩
@@ -142,18 +142,18 @@ theorem edgeWit_eq_of_edgeK (hO : OrbOK) (h : LHChecks D) {m m' w : Nat} (hm : m
   set bA := sb q with hbA
   set bB := sb (D.QA m') with hbB
   unfold edgeK at he
-  rw [bAnd_eq, Bool.and_eq_true, strictB_eq, allN_iff] at he
+  rw [KC.C690.gcBA, Bool.and_eq_true, KC.C690.gcSB, allN_iff] at he
   obtain ⟨hmin, himg⟩ := he
   unfold minWitK at hmin
-  rw [strictB_eq, foldN_eq] at hmin
+  rw [KC.C690.gcSB, Raw.Orb.foldN_eq] at hmin
   set c := (List.range 351).foldr (fun j c => strictN (ent q j) fun a =>
       nIf(memB bB a, Nat.land c (D.Z a), c))
     (Nat.sub (Nat.shiftLeft (nat_lit 1) (nat_lit 3510)) (nat_lit 1)) with hc
   have hc' : c = (List.range 351).foldr (fun j c => strictN (ent q j) fun a =>
       nIf(memB bB a, Nat.land c (D.Z a), c)) (2 ^ 3510 - 1) := by
-    rw [hc, nsub_eq, shiftLeft_one]
-  simp only [bAnd_eq, Bool.and_eq_true, Nat.blt_eq, memB_eq, notB_eq, Bool.not_eq_true',
-    strictB_eq, Nat.beq_eq] at hmin
+    rw [hc, r_sub, bmS_shl]
+  simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq, memB_eq, notB_eq, Bool.not_eq_true',
+    KC.C690.gcSB, Nat.beq_eq] at hmin
   obtain ⟨hw, hcw, hAw, hmin⟩ := hmin
   have hcbit : ∀ k, c.testBit k = true ↔ k < 3510 ∧
       ∀ j < 351, bB.testBit (ent q j) = true → (D.Z (ent q j)).testBit k = true := by
@@ -164,16 +164,16 @@ theorem edgeWit_eq_of_edgeK (hO : OrbOK) (h : LHChecks D) {m m' w : Nat} (hm : m
     intro k hk hck
     set y := Nat.land c (Nat.sub (Nat.shiftLeft (nat_lit 1) w) (nat_lit 1)) with hy
     have hy1 : y.testBit k = true := by
-      rw [hy, nland_eq, Nat.testBit_and, hck, nsub_eq, shiftLeft_one, Nat.testBit_two_pow_sub_one]
+      rw [hy, raw_land, Nat.testBit_and, hck, r_sub, bmS_shl, Nat.testBit_two_pow_sub_one]
       simp [hk]
     have hle : y ≤ Nat.land y bA := by
       have := hmin
-      rw [nsub_eq] at this
+      rw [r_sub] at this
       omega
-    have hge : Nat.land y bA ≤ y := by rw [nland_eq]; exact Nat.and_le_left
+    have hge : Nat.land y bA ≤ y := by rw [raw_land]; exact Nat.and_le_left
     have he : Nat.land y bA = y := le_antisymm hge hle
     have := congrArg (fun t => t.testBit k) he
-    simp only [nland_eq, Nat.testBit_and, hy1, Bool.true_and] at this
+    simp only [raw_land, Nat.testBit_and, hy1, Bool.true_and] at this
     exact this
   have hA := bitsIs_bitsOfNat bA
   have hB := bitsIs_bitsOfNat bB

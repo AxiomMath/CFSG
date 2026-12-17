@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.ONanE68RankOneModel
 import CFSG.Holt.Bender
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.LocalEmbeddingConsequences
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 

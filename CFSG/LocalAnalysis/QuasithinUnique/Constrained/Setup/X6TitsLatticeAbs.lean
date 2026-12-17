@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.InvariantMerge
 public import CFSG.CharacterTheory.Burnside
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,11 +15,9 @@ section Generic
 
 variable {G Ω : Type*} [Group G]
 
-theorem perm_inv_apply_self {Ω : Type*} (f : Equiv.Perm Ω) (x : Ω) : f⁻¹ (f x) = x := by simp
-
 theorem phi_inv_apply {G Ω : Type*} [Group G] (φ : G →* Equiv.Perm Ω) (g : G) (x : Ω) :
     φ g⁻¹ (φ g x) = x := by
-  rw [map_inv, perm_inv_apply_self]
+  rw [map_inv, pinv_apply_self]
 
 abbrev stabAt (φ : G →* Equiv.Perm Ω) (b : Ω) : Subgroup G :=
   (MulAction.stabilizer (Equiv.Perm Ω) b).comap φ

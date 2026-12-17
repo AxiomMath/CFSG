@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.G24AutFinal
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.G24ModelProved
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.G24Unique
 public import Certificates.Certificate799103
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -81,7 +83,7 @@ theorem card_g24R_ge : 503193600 ≤ Nat.card g24R := by
   rw [hc, card_twoBD]
   omega
 
-theorem g24E0_le_twoBD : g24E0 ≤ twoBD := g24E0_le_DT.trans ((commutator_self_le _).trans inf_le_left)
+theorem g24E0_le_twoBD : g24E0 ≤ twoBD := g24E0_le_DT.trans ((Subgroup.commutator_le_self _).trans inf_le_left)
 
 noncomputable def g24Basis : Asc83Table.E9Basis ↥twoBD :=
   have h := g24_basic
@@ -145,7 +147,7 @@ theorem f3At_g24 {E U : Subgroup (Perm (Fin 1365))} (hED : E ≤ twoBD) (hE : Na
   have hgc : ∀ c ∈ g24E0, MulAut.conj g c ∈ E := fun c hc => hg ▸ ⟨c, hc, rfl⟩
   have hF := (f3At_g24_e0 (U := U.comap (MulAut.conj g).toMonoidHom) ?_ ?_ ?_ ?_).map
     (MulAut.conj g)
-  · rwa [map_conj_eq_self_of_mem hgD, hg, map_centralizer_equiv, hU'm] at hF
+  · rwa [map_conj_self_of_mem hgD, hg, map_centralizer_of_equiv, hU'm] at hF
   · intro x hx
     have hxR : MulAut.conj g x ∈ g24R := hUR hx
     have hgR := twoBD_le_g24R hgD

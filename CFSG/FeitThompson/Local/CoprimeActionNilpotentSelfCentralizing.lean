@@ -3,6 +3,7 @@ module
 public import CFSG.FeitThompson.Foundations.NilpotentNormalizerCondition
 import CFSG.FeitThompson.Local.CoprimeActionSelfCentralizingFixedPGroup
 import CFSG.FeitThompson.Local.PointwiseStabilizerSelfCentralizingPGroup
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
 
 namespace CFSG.FeitThompson
 

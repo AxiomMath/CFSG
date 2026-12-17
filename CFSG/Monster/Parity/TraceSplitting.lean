@@ -217,10 +217,6 @@ theorem trace_Kc_mul_Kc (c : ShortIdx) : trace (Kc c * Kc c) = 72 := by
     trace_Umat, smul_eq_mul]
   norm_num
 
-theorem trace_one_spin : trace (1 : Matrix SpinIdx SpinIdx ℚ) = 4096 := by
-  rw [trace_one, card_spinIdx]
-  norm_num
-
 theorem sum_sum_trace_Rmat (x y : SpaceX) :
     ∑ c, ∑ d, y d / 8 * (x c / 8 * (trace (Rmat c * Rmat d) * trace (Kc d * Kc c))) =
       4608 * (x ⬝ᵥ y) := by

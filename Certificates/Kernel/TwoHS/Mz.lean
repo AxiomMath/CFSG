@@ -9,6 +9,8 @@ import CFSG.Certificates.Kernel.Spor.PackWord
 import CFSG.Certificates.Kernel.Spor.Loops
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.BfsPinAlg
+import CFSG.Init.Prelude
+import CFSG.Shared.Mathlib.Tactic.NormNum.Ineq_2
 
 set_option maxRecDepth 400000
 
@@ -39,17 +41,10 @@ theorem mzPc_idR {n w p : Nat} (hp : canonK n w (mask w) (n * w) p = true) :
   refine PF.eq_of_fields (PF.w_pos hw) (PF.pcomp_shr _ _ hn32 (PF.w_pos hw)) hp0 fun i hi => ?_
   rw [PF.pg_pcomp hn32 hi, PF.pg_pidn hn hw hi]
 
-theorem mzPc_idL {n w p : Nat} (hp : canonK n w (mask w) (n * w) p = true) :
-    pcomp n w (mask w) (pidn n w) p = p := by
-  obtain ⟨hn, hw, hp0, hp4⟩ := PF.canon_facts hp
-  have hn32 : n < 2 ^ 32 := by omega
-  refine PF.eq_of_fields (PF.w_pos hw) (PF.pcomp_shr _ _ hn32 (PF.w_pos hw)) hp0 fun i hi => ?_
-  rw [PF.pg_pcomp hn32 hi, PF.pg_pidn hn hw (hp4 i hi)]
-
 theorem mzFold_cons {n w m : Nat} {S : Nat → Nat} (l : Nat) (rest : List Nat) (acc : Nat) :
     wfoldK n w m S (l :: rest) acc = wfoldK n w m S rest (pcomp n w m acc (S l)) := by
   change strictN (pcomp n w m acc (S l)) (wfoldK n w m S rest) = _
-  rw [CFSG.KS.PEnum.strictN_app']
+  rw [QMdlK.strictN_q]
 
 theorem mzFold_append {n w : Nat} {S : Nat → Nat} (a b : List Nat) (acc : Nat) :
     wfoldK n w (mask w) S (a ++ b) acc = wfoldK n w (mask w) S b (wfoldK n w (mask w) S a acc) := by
@@ -71,11 +66,6 @@ theorem mzBeq_split {n w : Nat} {S : Nat → Nat} (a b : List Nat) {acc V T : Na
   rw [mzFold_split a b h1 h2]
   exact Nat.beq_refl T
 
-theorem mzBeq_mid {A B V : Nat} (h1 : Nat.beq A V = true) (h2 : Nat.beq B V = true) :
-    Nat.beq A B = true := by
-  rw [Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2]
-  exact Nat.beq_refl V
-
 theorem mzFold_pc {n w : Nat} {S : Nat → Nat} (hid : canonK n w (mask w) (n * w) (pidn n w) = true) :
     ∀ wd : List Nat, (∀ l ∈ wd, canonK n w (mask w) (n * w) (S l) = true) →
       ∀ acc, canonK n w (mask w) (n * w) acc = true →
@@ -93,7 +83,7 @@ theorem mzFold_pc {n w : Nat} {S : Nat → Nat} (hid : canonK n w (mask w) (n * 
     have h3 := mzFold_pc hid wd hS' _ hid
     have hc := h1.2
     rw [h1.1, mzPc_assoc ha h3.2] at hc
-    rw [mzFold_cons, mzFold_cons, mzPc_idL hl, h1.1, h2.1, mzPc_assoc ha h3.2]
+    rw [mzFold_cons, mzFold_cons, MulH.pidn_pcomp_canon hl, h1.1, h2.1, mzPc_assoc ha h3.2]
     exact ⟨rfl, hc⟩
 
 theorem mzFold_flatMap {n w : Nat} {S X : Nat → Nat} {sym : Nat → List Nat}
@@ -185,7 +175,7 @@ theorem mzL_cn {l : Nat} (h1 : 1 ≤ l) (h6 : l ≤ 6) :
 theorem mzWK_one (l : Nat) (h1 : 1 ≤ l) (h6 : l ≤ 6) : WK [l] = L l := by
   unfold WK
   rw [mzFold_cons]
-  exact mzPc_idL (mzL_cn h1 h6)
+  exact MulH.pidn_pcomp_canon (mzL_cn h1 h6)
 
 theorem mzWK_sym : ∀ s, WK (mzSymW s) = mzXS s
   | 0 => rfl
@@ -309,7 +299,7 @@ theorem mz_g2 : wEq (gamma2Word ++ sigWord mzAW) (kapW mzEps ++ mzAW ++ sigWord 
     true := by
   rw [mz_wEq [17, 7, 10, 8, 7, 12, 9, 10, 7, 8, 9, 7, 12, 7, 8]
     [19, 19, 20, 20, 14, 12, 11, 7, 10, 9, 8, 9, 10, 7, 8, 7] _ _]
-  · exact mzBeq_mid mz_g2a mz_g2b
+  · exact beq_join mz_g2a mz_g2b
   all_goals rfl
 
 theorem mz_r' : (!wEq mzRW []) = true := by

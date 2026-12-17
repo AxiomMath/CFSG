@@ -91,7 +91,7 @@ theorem mem_centralizer_of_fix (hG16 : ASInputs.AS_G_1_6) (hAS : FactAStarSylow)
     intro w hw
     have h2 := congrArg Subtype.val (congrArg (fun φ : MulAut ↥(VZ T H) => φ ⟨w, hw⟩) h1)
     simp only [MulAut.one_apply] at h2
-    rw [hσ, coe_conjAct_apply] at h2
+    rw [hσ, Ch4.G2Ru.conjAct_apply_coe] at h2
     change d * w * d⁻¹ = w at h2
     calc w * d = d * w * d⁻¹ * d := by rw [h2]
       _ = d * w := by group
@@ -116,11 +116,11 @@ theorem mem_centralizer_of_fix (hG16 : ASInputs.AS_G_1_6) (hAS : FactAStarSylow)
   have key := mem_of_fix_of_sum σ hCσ W hWσ hsup hfpf ⟨v, hv⟩ (by
       have h1 : σ ⟨v, hv⟩ = ⟨v, hv⟩ := by
         apply Subtype.ext
-        rw [hσ, coe_conjAct_apply]
+        rw [hσ, Ch4.G2Ru.conjAct_apply_coe]
         exact hfix
       rw [h1, mul_inv_cancel]
       exact Subgroup.one_mem _)
-  rw [B51.fixV_autOn hKV] at key
+  rw [SecA.fixV_autOn_eq_subgroupOf hKV] at key
   exact key
 
 end Set37

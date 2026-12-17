@@ -13,6 +13,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3NineO
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsTransfer
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Std
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34SuzStdOddSwapAction
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public section
 
@@ -122,17 +126,17 @@ private theorem pairLift_E_facts (hS : L34SuzOddSetting A t) (hD : L34SuzOddData
     refine sup_le ?_ ?_
     · intro v hv
       rw [Subgroup.mem_centralizer_singleton_iff]
-      exact mul_comm_of_mem_of_l34SuzOdd hD hv hu
+      exact mul_comm_of_mem_V_of_l34SuzOdd hD hv hu
     · rw [Subgroup.zpowers_le]
       exact ht
   have hEelem : IsElemTwo (V ⊔ zpowers t) := by
     have hV2 : ∀ x ∈ V, x * x = 1 := hD.mul_self
     have hVcomm : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x :=
-      fun x hx y hy => mul_comm_of_mem_of_l34SuzOdd hD hx hy
+      fun x hx y hy => mul_comm_of_mem_V_of_l34SuzOdd hD hx hy
     have hVt : ∀ y ∈ V, t * y = y * t := by
       intro y hy
       exact (Subgroup.mem_centralizer_iff.mp hS.t_mem y (hD.le_A hy)).symm
-    have htV : t ∉ V := fun htv => not_mem_of_l34SuzOdd hS (hD.le_A htv)
+    have htV : t ∉ V := fun htv => not_mem_A_of_l34SuzOdd hS (hD.le_A htv)
     have hres := GrS5.elemTwo_zpowers_sup (x := t) (H := V)
       (by rw [← pow_two, ← hS.orderOf_t]; exact pow_orderOf_eq_one t)
       ⟨hVcomm, hV2⟩ hVt htV
@@ -509,7 +513,7 @@ private theorem pairLift_R_facts {X : Subgroup G}
     intro h
     obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp h
     have hx₁x₂ : x₁ = x₂ := by
-      rcases CFSG.GroupTheory.zpow_eq_one_or_self_of_mul_self_eq_one hx₂2 i with h1 | h2
+      rcases HarrisLit.Hin.zpow_eq_one_or_eq hx₂2 i with h1 | h2
       · exact False.elim (hx₁ne1 (hi.symm.trans h1))
       · exact hi.symm.trans h2
     exact hx₁x₂ne hx₁x₂
@@ -519,7 +523,7 @@ private theorem pairLift_R_facts {X : Subgroup G}
       (CFSG.ComponentClassification.GrSLit.isElemTwo_zpowers hx₂2)
       (fun y hy => by
         obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp hy
-        rcases CFSG.GroupTheory.zpow_eq_one_or_self_of_mul_self_eq_one hx₂2 j with h1 | h2
+        rcases HarrisLit.Hin.zpow_eq_one_or_eq hx₂2 j with h1 | h2
         · rw [← hj, h1, mul_one, one_mul]
         · rw [← hj, h2, hx₁x₂comm]) hx₁notR2
     rw [hres.2]
@@ -701,8 +705,8 @@ private theorem pairLift_R_mem {X : Subgroup G}
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
       exact (Commute.zpow_right (show Commute x₁ x₂ from hx₁x₂comm) j).eq) hz
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-  rcases CFSG.GroupTheory.zpow_eq_one_or_self_of_mul_self_eq_one hx₁2 i with h1 | h1 <;>
-    rcases CFSG.GroupTheory.zpow_eq_one_or_self_of_mul_self_eq_one hx₂2 j with h2 | h2
+  rcases HarrisLit.Hin.zpow_eq_one_or_eq hx₁2 i with h1 | h1 <;>
+    rcases HarrisLit.Hin.zpow_eq_one_or_eq hx₂2 j with h2 | h2
   · left; rw [hzh, h1, h2, one_mul]
   · right; right; left; rw [hzh, h1, h2, one_mul]
   · right; left; rw [hzh, h1, h2, mul_one]
@@ -771,8 +775,8 @@ private theorem pairLift_Qbar {X : Subgroup G}
         (zpowers x₁ ⊔ zpowers x₂)) := by
   have hQbarCard : Nat.card ↥((S ⊓ Subgroup.centralizer (L : Set _)) ⊔
       (zpowers x₁ ⊔ zpowers x₂)) = 16 := by
-    have h := CFSG.LocalAnalysis.UniquenessCase.UCK.card_sup_eq_mul_of_commute_of_inf_eq_bot
-      (H := S ⊓ Subgroup.centralizer (L : Set _)) (K := zpowers x₁ ⊔ zpowers x₂)
+    have h := card_sup_of_comm
+      (K := S ⊓ Subgroup.centralizer (L : Set _)) (N := zpowers x₁ ⊔ zpowers x₂)
       hKtilRcomm hKtilRbot
     calc Nat.card ↥((S ⊓ Subgroup.centralizer (L : Set _)) ⊔ (zpowers x₁ ⊔ zpowers x₂))
         = Nat.card ↥(S ⊓ Subgroup.centralizer (L : Set _)) *

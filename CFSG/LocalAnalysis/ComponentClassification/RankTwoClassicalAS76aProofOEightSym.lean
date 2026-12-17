@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOEightOut
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOEightMat
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_16
 
 public section
 
@@ -170,12 +173,12 @@ theorem layerCentralizer_eq_oLeviW_five (hK : 4 ≤ Nat.card K) (hker : θ.ker =
     · rw [map_mul, map_mul, hg]
       obtain ⟨w', hw', hw'θ⟩ := exists_mem_levLift hθ (commutator_oBarL (oe := oe) (hQ := hQ)
         hperf) (s := oProj Q (oKappa oe hQ Z)) ⟨Z, rfl⟩
-      have h1 := (mem_centralizer_iff.mp (mem_inf.mp hmM).2 w' (mem_sup_left hw')).symm
+      have h1 := (mem_centralizer_iff.mp (mem_inf.mp hmM).2 w' (Subgroup.mem_sup_left hw')).symm
       rw [← hw'θ, ← map_mul, ← map_mul]
       exact congrArg θ (Subtype.ext h1)
     · rw [map_mul, map_mul, hg, ← hxθ]
       have h1 := (mem_centralizer_iff.mp (mem_inf.mp hmM).2 x
-        (mem_sup_right (mem_zpowers x))).symm
+        (Subgroup.mem_sup_right (mem_zpowers x))).symm
       rw [← map_mul, ← map_mul]
       exact congrArg θ (Subtype.ext h1)
   refine layerCentralizer_eq_levLift hker hθ commutator_oBarTwo (isQuasisimple_oBarTwo hK hinj)
@@ -215,7 +218,7 @@ theorem noInv_oEight_five (hA : commutator ↥A = ⊤) (hker : θ.ker = center �
     (le_sup_left.trans le_sup_left) hfix hα
   have hW := inducedAut_fix_of_levLift hθ commutator_oBarTwo le_sup_right hfix hα
   have hx : α (θ ⟨x, hxA⟩) = θ ⟨x, hxA⟩ := by
-    rw [hα, hfix ⟨x, hxA⟩ (mem_sup_left (mem_sup_right (mem_zpowers x)))]
+    rw [hα, hfix ⟨x, hxA⟩ (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers x)))]
   obtain ⟨σ', A', μ, hμ0, hAQ, hβ⟩ := hsemi α hW hL
   obtain ⟨B, hB⟩ := exists_eq_conj_oRhoOne hinj hcomm hsm hw₀ ht0 ht1 hμ0 hAQ hβ hW hL
   have hconj : ∀ C : SL(2, K), α (oProj Q (oRhoOne oe hQ hSL C)) =

@@ -39,7 +39,7 @@ theorem sec8LemmaD_of (h310chi : Stroth310ChiStatement) (h53a : Stroth53aStateme
   have hxcz : ∀ z ∈ Z, (g * t * g⁻¹) * z * (g * t * g⁻¹)⁻¹ = z := fun z hz => by
     rw [← Subgroup.mem_centralizer_iff.mp hxH.2 z hz, mul_inv_cancel_right]
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVg : conjSubgroup g (Vt M (LB M Q B) B Z t) = Ut Q Z (g * t * g⁻¹) :=
     sec8_conj_V_eq_Ut hc hV hg
   have hVgQ : conjSubgroup g (Vt M (LB M Q B) B Z t) ≤ Q := by
@@ -90,7 +90,7 @@ theorem sec8LemmaD_of (h310chi : Stroth310ChiStatement) (h53a : Stroth53aStateme
     M₀.card_eq hVgQ hZVg
   have hVcard : Nat.card ↥(Vt M (LB M Q B) B Z t) = Nat.card Z ^ (2 * m + 1) := hmsp.card_V
   have hcVg' : Nat.card ↥(conjSubgroup g (Vt M (LB M Q B) B Z t)) = Nat.card Z ^ (2 * m + 1) := by
-    rw [card_conjSubgroup, hVcard]
+    rw [natCard_conjSubgroup, hVcard]
   have hrankR : Module.finrank K ↥(LinearMap.range ψ) = 2 * m := by
     have h1 : Nat.card ↥(LinearMap.range ψ) =
         Nat.card ↥(M₀.img (conjSubgroup g (Vt M (LB M Q B) B Z t))) :=
@@ -160,7 +160,7 @@ theorem sec8Invol_of (h310chi : Stroth310ChiStatement) (h53a : Stroth53aStatemen
   have hQn : ∀ a ∈ M, ∀ y ∈ Q, a * y * a⁻¹ ∈ Q := fun a ha y hy =>
     (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 ha) y).mp hy
   have hZQ : Z ≤ Q := hc.Z_le_Q
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   obtain ⟨K, iF, iFin, hchar, γ, M₀, hD⟩ := stroth_globalModelData hc.hyp
   have : CharP K 2 := hchar
   have hEfin : Module.Finite K M₀.E := M₀.fin

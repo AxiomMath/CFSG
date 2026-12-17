@@ -58,6 +58,6 @@ theorem le_centralizer_of_isPGroup_autOn {V F : Subgroup Γ} (hF : IsBTBlock G T
       have h4 := congrArg Subtype.val hk
       rw [e, map_pow]
       simpa using h4
-    exact (conjAct_eq_one_iff V ⟨y ^ 2 ^ k, hmem⟩).1 h3
+    exact (Quasithin.conjAct_eq_one_iff''' V ⟨y ^ 2 ^ k, hmem⟩).1 h3
 
 end CFSG.CGT.PushingUpLit.BHS7

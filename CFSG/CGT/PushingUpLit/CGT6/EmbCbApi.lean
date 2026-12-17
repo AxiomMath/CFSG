@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.EmbCbDefs
 import CFSG.CGT.PushingUpLit.CGT6.EmbAltCAw
 public import CFSG.CGT.PushingUpLit.CGT6.EmbAltMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -36,65 +39,13 @@ structure CbData (Y : Subgroup (MulAut V)) (t : MulAut V) (m : ℕ) (X : Subgrou
     w p * w q * w p' * w q' ≠ 1
   htw : ∀ p, t (w p) = w (Equiv.swap a b p)
 
-private theorem cba_inv_conj_mem {g : MulAut V} (hg : ∀ x ∈ X, g * x * g⁻¹ ∈ X) :
-    ∀ y ∈ X, g⁻¹ * y * g ∈ X := by
-  let φ : ↥X → ↥X := fun x => ⟨g * x * g⁻¹, hg x x.2⟩
-  have hφ : Function.Injective φ := by
-    intro x y hxy
-    have h : g * (x : MulAut V) * g⁻¹ = g * (y : MulAut V) * g⁻¹ := congrArg Subtype.val hxy
-    exact Subtype.ext (by simpa using h)
-  intro y hy
-  obtain ⟨x, hx⟩ := Finite.surjective_of_injective hφ ⟨y, hy⟩
-  have h : g * (x : MulAut V) * g⁻¹ = y := congrArg Subtype.val hx
-  have h' : g⁻¹ * y * g = x := by rw [← h]; group
-  rw [h']
-  exact x.2
-
-private theorem cba_mem_zpowers_sq {G : Type*} [Group G] {x : G} (hx : x ^ 2 = 1) {z : G}
-    (hz : z ∈ Subgroup.zpowers x) : z = 1 ∨ z = x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  have hd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hx
-  rcases (Nat.dvd_prime Nat.prime_two).mp hd with h1 | h1
-  · left
-    have : x = 1 := orderOf_eq_one_iff.mp h1
-    rw [this, one_zpow]
-  · have hk : k % 2 = 0 ∨ k % 2 = 1 := by omega
-    rw [← zpow_mod_orderOf, h1]
-    rcases hk with hk | hk
-    · left; rw [show ((2 : ℕ) : ℤ) = 2 from rfl, hk, zpow_zero]
-    · right; rw [show ((2 : ℕ) : ℤ) = 2 from rfl, hk, zpow_one]
-
-private theorem cba_card_sup_of_inf_eq_bot {G : Type*} [CommGroup G] {A B : Subgroup G}
-    (h : A ⊓ B = ⊥) : Nat.card ↥(A ⊔ B) = Nat.card ↥A * Nat.card ↥B := by
-  rw [← Nat.card_prod]
-  refine (Nat.card_congr (Equiv.ofBijective
-    (fun p : ↥A × ↥B => (⟨(p.1 : G) * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩ : ↥(A ⊔ B)))
-    ⟨?_, ?_⟩)).symm
-  · rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ ⟨⟨a', ha'⟩, ⟨b', hb'⟩⟩ hab
-    simp only [Subtype.mk.injEq] at hab
-    have h1 : a'⁻¹ * a = b' * b⁻¹ := by
-      calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-        _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [hab]
-        _ = b' * b⁻¹ := by group
-    have h2 : a'⁻¹ * a ∈ A ⊓ B :=
-      Subgroup.mem_inf.mpr ⟨mul_mem (inv_mem ha') ha, h1 ▸ mul_mem hb' (inv_mem hb)⟩
-    rw [h, Subgroup.mem_bot] at h2
-    have h3 : a = a' := (inv_mul_eq_one.mp h2).symm
-    have h4 : b' = b := mul_inv_eq_one.mp (by rw [← h1, h2])
-    subst h3
-    subst h4
-    rfl
-  · rintro ⟨x, hx⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.mp hx
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-
 theorem CbAlg.nonempty_data (hm : 7 ≤ m) (hodd : Odd m) (hX : CbAlg Y t m X) :
     Nonempty (CbData Y t m X) := by
   obtain ⟨θ, a, b, hn, hab, hstab, hnat, hconj⟩ := hX.alt
   obtain ⟨w, hwmem, hwinj, hwact, hwspan, hwuniq, hw4⟩ :=
     exists_wfam (hodd.add_even even_two) (by omega : 7 ≤ m + 2) θ hnat
   have htw : ∀ p, t (w p) = w (Equiv.swap a b p) := fun p =>
-    wfam_apply_normalizer θ hwmem hwact hwuniq hn (cba_inv_conj_mem hn) hconj p
+    wfam_apply_normalizer θ hwmem hwact hwuniq hn (cbo_inv_conj_mem hn) hconj p
   exact ⟨⟨θ, a, b, hn, hab, hstab, hnat, hconj, w, hwmem, hwinj, hwact, hwspan, hwuniq, hw4,
     htw⟩⟩
 
@@ -116,7 +67,7 @@ theorem w_sq (hV : ∀ v : V, v ^ 2 = 1) (p : Fin (m + 2)) : D.w p * D.w p = 1 :
 theorem fixV_invariant {g : MulAut V} (hg : ∀ x ∈ X, g * x * g⁻¹ ∈ X) {u : V} (hu : u ∈ fixV X) :
     g u ∈ fixV X := by
   intro y hy
-  have h1 : (g⁻¹ * y * g) u = u := hu _ (cba_inv_conj_mem hg y hy)
+  have h1 : (g⁻¹ * y * g) u = u := hu _ (cbo_inv_conj_mem hg y hy)
   calc y (g u) = (g * (g⁻¹ * y * g)) u := by rw [show g * (g⁻¹ * y * g) = y * g by group]; rfl
     _ = g ((g⁻¹ * y * g) u) := rfl
     _ = g u := by rw [h1]
@@ -169,7 +120,7 @@ theorem commV_zpowers (hV : ∀ v : V, v ^ 2 = 1) (hm : 7 ≤ m) (hodd : Odd m) 
   refine ⟨le_antisymm ?_ (sup_le (Subgroup.zpowers_le.mpr hgen) inf_le_left), hdisj⟩
   refine (Subgroup.closure_le _).mpr ?_
   rintro _ ⟨z, hz, v, rfl⟩
-  rcases cba_mem_zpowers_sq ht2 hz with h3 | h3
+  rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one ht2 hz with h3 | h3
   · rw [h3]
     simp
   · rw [h3]
@@ -199,7 +150,7 @@ theorem card_commV_zpowers (hV : ∀ v : V, v ^ 2 = 1) (hm : 7 ≤ m) (hodd : Od
     exact D.hab (D.hwinj h)
   have hord : orderOf (D.w D.a * D.w D.b) = 2 := orderOf_eq_prime (hV _) hg1
   conv_lhs => rw [hsplit]
-  rw [cba_card_sup_of_inf_eq_bot hAB, Nat.card_zpowers, hord]
+  rw [card_sup_of_inf hAB, Nat.card_zpowers, hord]
 
 end CbData
 

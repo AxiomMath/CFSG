@@ -16,13 +16,13 @@ public meta import Certificates.Data.CFSGNative.Schreier.Check
 public import CFSG.Sporadic.Co2Schreier.TextCheckInputs
 public meta import CFSG.Sporadic.Co2Schreier.Text
 public import CFSG.Sporadic.Co2Schreier.ThirdCheckInputs
-public meta import CFSG.Sporadic.Co2Schreier.WitCheck
-public meta import CFSG.Sporadic.Co2Schreier.SylowCheck
 public meta import CFSG.Sporadic.Co2Schreier.CoreCheck
-public meta import CFSG.Sporadic.Co2Cert.FaithfulCheck
 public import CFSG.Sporadic.Co2Cert.CheckInputs
 public import CFSG.Sporadic.Co2Cert.OrderCheckInputs
 public import CFSG.Certificates.NativeSchreierLowerBound
+import CFSG.Mathlib.Data.List.Basic
+import Certificates.Kernel.SporSch.Co2M.ThE
+import Certificates.Kernel.SporSch.Co2M.ThirdBound
 
 public noncomputable section
 
@@ -36,7 +36,7 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certifi
   CFSG.Sporadic.SmallF2.Native
 
 theorem eFacts : EFacts := by
-  have h := e_check
+  have h := CertificateChecks.KernelSporSch.Co2M.thirdE_check
   simp only [eCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13⟩
@@ -116,10 +116,10 @@ theorem le_card_locE : 1474560 ≤ Nat.card locE := by
   exact h
 
 theorem card_locE : Nat.card locE = 1474560 :=
-  le_antisymm ((Subgroup.card_le_of_le locE_le_H3).trans card_locH3_le) le_card_locE
+  le_antisymm ((Subgroup.card_le_of_le locE_le_H3).trans CertificateChecks.KernelSporSch.Co2M.card_locH3_leK) le_card_locE
 
 theorem locH3_eq_E : locH3 = locE :=
-  (Subgroup.eq_of_le_of_card_ge locE_le_H3 (by rw [card_locE]; exact card_locH3_le)).symm
+  (Subgroup.eq_of_le_of_card_ge locE_le_H3 (by rw [card_locE]; exact CertificateChecks.KernelSporSch.Co2M.card_locH3_leK)).symm
 
 theorem card_locH3 : Nat.card locH3 = 1474560 := by
   rw [locH3_eq_E, card_locE]
@@ -182,7 +182,7 @@ theorem quPerm_eq {i : ℕ} (hi : i < 10) :
   have hl : ∀ j ∈ (quRecipe.getD i ([], 0)).1, j < gTuple.length := by
     intro j hj
     rw [gTuple_length]
-    exact quRecipe_lt _ (getD_mem (by simpa [quRecipe] using hi)) j hj
+    exact quRecipe_lt _ (getD_mem_listT (by simpa [quRecipe] using hi)) j hj
   have h := rep_quPerm hi
   rw [quA_get hi] at h
   exact Rep.unique h (rep_powA (rep_prodArr repTuple_g hl) _)

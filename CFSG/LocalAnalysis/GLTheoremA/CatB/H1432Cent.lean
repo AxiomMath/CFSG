@@ -2,27 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1420Facts2
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Bridges
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.H1420
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 TauCeti
-
-private theorem lieIndex_isD4of {S : Type} [Group S] {r : ℕ} (h : catalogIs S (S8.isD4of r)) :
-    ∃ (q : PrimePower) (hv : (LieTypeIndex.D 4 q).Valid), q.card = r ∧
-      Nonempty (S ≃* ValidLieTypeIndex.Group ⟨.D 4 q, hv⟩) := by
-  obtain ⟨d, hv, hP, ⟨e⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.exists_lieIndex h
-  cases d with
-  | D r' q =>
-    rcases r' with _ | _ | _ | _ | _ | r'
-    · exact hP.elim
-    · exact hP.elim
-    · exact hP.elim
-    · exact hP.elim
-    · exact ⟨q, hv, hP, ⟨e⟩⟩
-    · exact hP.elim
-  | _ => exact hP.elim
 
 private theorem lieIndex_isG2of {S : Type} [Group S] {r : ℕ} (h : catalogIs S (S8.isG2of r)) :
     ∃ (q : PrimePower) (hv : (LieTypeIndex.G2 q).Valid), q.card = r ∧
@@ -62,7 +48,7 @@ theorem i1432Cent_holds :
   rcases hcat with h | h | h | h
   ·
     obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_isD4of h
-    obtain ⟨h1, h2⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq Nat.prime_three
+    obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_three
       (s := 3) (by norm_num) (hq.trans (by norm_num))
     have hm := CFSG.Models.lieModel_D 4 q hv e
     rw [h1, h2] at hm
@@ -71,7 +57,7 @@ theorem i1432Cent_holds :
     exact card_center_eq_one_of_dvd h3 hdvd (by norm_num)
   ·
     obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_isG2of h
-    obtain ⟨h1, h2⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq Nat.prime_three
+    obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_three
       (s := 3) (by norm_num) (hq.trans (by norm_num))
     have hr := (LieTypeIndex.inStandardRange_iff _).mp ((LieTypeIndex.valid_iff _).mp hv).1
     have hqc : q.card = q.p ^ q.exponent := PrimePower.card_def q
@@ -84,7 +70,7 @@ theorem i1432Cent_holds :
     exact Nat.dvd_one.1 (hdvd.trans (by norm_num))
   ·
     obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_isD4of h
-    obtain ⟨h1, h2⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq Nat.prime_three
+    obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_three
       (s := 1) (by norm_num) (hq.trans (by norm_num))
     have hm := CFSG.Models.lieModel_D 4 q hv e
     rw [h1, h2] at hm

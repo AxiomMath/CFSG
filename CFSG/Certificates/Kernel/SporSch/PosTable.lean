@@ -9,16 +9,6 @@ namespace CFSG.KS.MatRep
 
 open CFSG.RankThree.Native.F2 CFSG.Sporadic.SmallF2.Native
 
-theorem posTable_eq_foldl (d : ℕ) (pts : Array ℕ) :
-    posTable d pts = (List.range pts.size).foldl
-      (fun pos i => pos.set! pts[i]! (UInt32.ofNat i))
-      (Array.replicate (1 <<< d) (CFSG.Sporadic.Th.Native.none32 ())) := by
-  unfold posTable
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', List.forIn_pure_yield_eq_foldl,
-    Std.Legacy.Range.size]
-  simp only [Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, bind_pure, List.range_eq_range']
-  rfl
-
 theorem posTable_get {d : ℕ} {pts : Array ℕ} (hnd : pts.toList.Nodup)
     (hlt : ∀ v ∈ pts, v < 2 ^ d) (hsz : pts.size < 2 ^ 32) {j : ℕ} (hj : j < pts.size) :
     ((posTable d pts)[pts[j]!]!).toNat = j := by
@@ -48,7 +38,7 @@ theorem posTable_get {d : ℕ} {pts : Array ℕ} (hnd : pts.toList.Nodup)
         rw [Array.getElem!_set!_ne _ _ _ _ (Ne.symm hne)]
         exact hi i hil
       · rw [Array.getElem!_set!_self _ _ _ (by rw [hs]; exact hget i (by omega))]
-  rw [posTable_eq_foldl, (key pts.size le_rfl).2 j hj, UInt32.toNat_ofNat',
+  rw [KC.PosTable.posTable_eq_foldl, (key pts.size le_rfl).2 j hj, UInt32.toNat_ofNat',
     Nat.mod_eq_of_lt (by omega)]
 
 theorem foldl_xor_eq (g : ℕ → ℕ) : ∀ (L : List ℕ) (a : ℕ),

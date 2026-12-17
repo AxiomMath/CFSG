@@ -18,8 +18,6 @@ theorem hinv : CFSG.KC.Ord.invsOK RH (CFSG.KC.Ord.mulR 2 6 0x84 0x16 4 L H CM RM
     (CFSG.KC.Ord.validM 2 0xb58 L H) 2 ONE = true := by
   quickRfl
 
-theorem hcnt : Nat.ble 4 4 = true := by quickRfl
-
 theorem hAB : CFSG.KC.Ord.andB
     (CFSG.KC.Ord.andB (CFSG.KC.Ord.regBelow 1 5) (CFSG.KC.Ord.regBelow 2 5))
     (CFSG.KC.Ord.andB (Nat.beq (RH 1) (RW 1)) (Nat.beq (RH 2) (RW 2))) = true := by

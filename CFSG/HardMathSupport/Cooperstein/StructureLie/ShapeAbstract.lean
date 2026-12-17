@@ -16,31 +16,6 @@ section Transvection
 
 variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
 
-theorem isF2Transvection_conj {t : LinearMap.GeneralLinearGroup (ZMod 2) W}
-    (ht : IsF2Transvection t) (g : LinearMap.GeneralLinearGroup (ZMod 2) W) :
-    IsF2Transvection (g * t * g⁻¹) := by
-  obtain ⟨φ, a, h, hφ, ha, rfl⟩ := (isF2Transvection_iff t).mp ht
-  have hgg : ∀ v : W, ((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) W) : W →ₗ[ZMod 2] W)
-      ((g : W →ₗ[ZMod 2] W) v) = v := fun v => by
-    change ((g⁻¹ * g : LinearMap.GeneralLinearGroup (ZMod 2) W) : W →ₗ[ZMod 2] W) v = v
-    rw [inv_mul_cancel]; rfl
-  have h' : (φ ∘ₗ ((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) W) : W →ₗ[ZMod 2] W))
-      ((g : W →ₗ[ZMod 2] W) a) = 0 := by
-    rw [LinearMap.comp_apply, hgg]; exact h
-  rw [conj_tv g φ a h h']
-  refine (isF2Transvection_iff _).mpr ⟨_, _, h', ?_, ?_, rfl⟩
-  · intro h0
-    apply hφ
-    ext v
-    have := LinearMap.congr_fun h0 ((g : W →ₗ[ZMod 2] W) v)
-    rw [LinearMap.comp_apply, hgg] at this
-    simpa using this
-  · intro h0
-    apply ha
-    have := congrArg ((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) W) : W →ₗ[ZMod 2] W) h0
-    rw [hgg] at this
-    simpa using this
-
 theorem isF2Transvection_mul_self {t : LinearMap.GeneralLinearGroup (ZMod 2) W}
     (ht : IsF2Transvection t) : t * t = 1 := by
   obtain ⟨φ, a, h, -, -, rfl⟩ := (isF2Transvection_iff t).mp ht
@@ -149,7 +124,7 @@ theorem shapeOut_map_of_transvection_rep [Nontrivial W]
     ⟨_, ?_, range_eq_closure_conj ρ s hgen⟩ ?_ (Subgroup.map_le_range ρ L)
     (relIndex_map_eq_two ρ L s htr hM hs) ?_ ?_
   · rintro _ ⟨g, -, rfl⟩
-    exact isF2Transvection_conj htr g
+    exact CGT.PushingUpLit.CGT6.isF2Transvection_conj htr g
   · intro P hP
     refine hirr P fun m w hw => hP (ρ m) ⟨m, rfl⟩ w hw
   · apply le_antisymm

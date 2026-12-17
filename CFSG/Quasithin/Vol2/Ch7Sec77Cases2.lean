@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch7Sec77Cases1
 public import CFSG.Quasithin.Vol2.Ch7Sec77ParWeyl
 public import CFSG.Quasithin.EmptyFaithful.SBc17Norm
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -61,13 +62,13 @@ theorem false_of_c27SL3_odd (hC27 : ASC27Statement G) (h443 : Stmt4_4_3Orbit')
   have hKV : K ≤ Subgroup.normalizer (V' : Set G) := le_normalizer_omegaOneCenterOf_sup K Q
   obtain ⟨ys, hysP, ws, hwsX, hord, hwsP, hwy⟩ :=
     sl3ParabolicWeylFact_holds (MulAut ↥V') _ _ F n hFc (by omega) ⟨eF⟩ hP
-  obtain ⟨gy, hgyMK, hgys⟩ := Setup.mem_autOn_iff.mp hysP
-  obtain ⟨gw, hgwK, hgws⟩ := Setup.mem_autOn_iff.mp hwsX
+  obtain ⟨gy, hgyMK, hgys⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hysP
+  obtain ⟨gw, hgwK, hgws⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hwsX
   set y : G := (gy : G) with hydef
   set w : G := (gw : G) with hwdef
   have hyK : y ∈ K := hgyMK.2
   have hyM : y ∈ fsuM T L := hgyMK.1.1
-  obtain ⟨a, ha⟩ := CFSG.Quasithin.H.BlkW.exists_odd_pow y
+  obtain ⟨a, ha⟩ := CFSG.exists_odd_pow y
   set u : G := y ^ 2 ^ a with hudef
   have huK : u ∈ K := K.pow_mem hyK _
   have huM : u ∈ fsuM T L := (fsuM T L).pow_mem hyM _
@@ -226,7 +227,7 @@ theorem false_of_c27SL3_odd (hC27 : ASC27Statement G) (h443 : Stmt4_4_3Orbit')
     have h2 : (⟨w * v * w⁻¹ * (v ^ (i : ℤ))⁻¹, hmemK⟩ : ↥K) ∈ CFSG.pCore 2 ↥K := by
       rw [← QuotientGroup.eq_one_iff]
       exact h1
-    exact coe_mem_pCoreOf h2
+    exact Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 h2
   obtain ⟨o, ho, how⟩ := exists_mem_normalizer_of_conj_le (A := Subgroup.zpowers v) (g := w)
     (by rw [Nat.card_zpowers]; exact hvo) (pCoreOf_isPGroup 2 K)
     ((Subgroup.zpowers_le).mpr (le_normalizer_pCoreOf 2 K hvK)) (le_normalizer_pCoreOf 2 K hwK)
@@ -244,7 +245,7 @@ theorem false_of_c27SL3_odd (hC27 : ASC27Statement G) (h443 : Stmt4_4_3Orbit')
     have h2 : o⁻¹ ∈ fsuM T L := (fsuM T L).inv_mem (C.pCoreOf_le_fsuM hK ho)
     have h3 := (fsuM T L).mul_mem h2 h1
     simpa using h3
-  exact hwsP (Setup.mem_autOn_iff.mpr ⟨gw, ⟨⟨hwM, hKH hwK⟩, hwK⟩, hgws⟩)
+  exact hwsP (CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨gw, ⟨⟨hwM, hKH hwK⟩, hwK⟩, hgws⟩)
 
 theorem c27SL3_card_two (hC27 : ASC27Statement G) (h443 : Stmt4_4_3Orbit')
     (hC24a : ASC24One G) (hC24b : ASC24TwoChar G) (h36 : A36ForSQTK) (hF : CharTwo H)

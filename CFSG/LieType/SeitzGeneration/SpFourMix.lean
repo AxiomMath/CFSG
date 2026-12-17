@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.SpFourData
+import CFSG.Shared.RankThree.PartOne.CTP.SeitzSpClosure
 
 public section
 
@@ -13,12 +14,6 @@ open CFSG.ClassicalInvolution.Models.SymplecticPairs (gram)
 section MixElt
 
 variable {r : ℕ} {K : Type} [Field K]
-
-theorem spTransvection_comm_of_form_eq_zero {w w' : Fin r ⊕ Fin r → K}
-    (h : spForm r K w w' = 0) (t t' : K) :
-    spTransvection w t * spTransvection w' t' = spTransvection w' t' * spTransvection w t := by
-  refine commute_spTransvection (x := spTransvection w' t') (u := w) ?_ t
-  rw [spEnd_spTransvection, h, mul_zero, zero_smul, add_zero]
 
 @[expose] noncomputable def mixElt (z : StatedSp r K) (u : Fin r ⊕ Fin r → K) (c : K) :
     StatedSp r K :=

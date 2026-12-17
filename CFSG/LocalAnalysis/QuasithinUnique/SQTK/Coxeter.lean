@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.Monster
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -120,13 +121,6 @@ theorem exists_isElemAbelian_three_of_separated_edges {V : Type*} (Γ : SimpleGr
     (fun i j hij => hc _ _ (hsep i j hij (a i) (by simp) (b j) (by simp)))
     (fun i j hij => hc _ _ (hsep i j hij (b i) (by simp) (b j) (by simp)))
 
-theorem exists_isElemAbelian_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) {p k : ℕ}
-    (h : ∃ E : Subgroup H, IsElemAbelian p E ∧ Nat.card E = p ^ k) :
-    ∃ E : Subgroup G, IsElemAbelian p E ∧ Nat.card E = p ^ k := by
-  obtain ⟨E, hE, hcard⟩ := h
-  refine ⟨E.map e.symm.toMonoidHom, isElemAbelian_map hE e.symm.toMonoidHom, ?_⟩
-  rw [Subgroup.card_map_of_injective e.symm.injective, hcard]
-
 theorem exists_isElemAbelian_subgroup_of_le {Y : Type*} [Group Y] {K E : Subgroup Y} (hEK : E ≤ K)
     {p k : ℕ} (hE : IsElemAbelian p E) (hcard : Nat.card E = p ^ k) :
     ∃ F : Subgroup K, IsElemAbelian p F ∧ Nat.card F = p ^ k := by
@@ -171,7 +165,7 @@ theorem exists_isElemAbelian_three_of_coxeterRelations {n : ℕ} (edges : List (
     (fun i : Fin r' => a (Fin.castLE hr i)) (fun i => b (Fin.castLE hr i)) (fun i => hab _)
     (fun i j hij => hsep _ _ (fun h => hij (Fin.castLE_injective hr h)))
   obtain ⟨F, hF, hFcard⟩ := exists_isElemAbelian_subgroup_of_le (hEc.trans hK) hE hcard
-  exact exists_isElemAbelian_of_mulEquiv e ⟨F, hF, hFcard⟩
+  exact Quasithin.C41Pf.exists_elemAbelian_of_mulEquiv e ⟨F, hF, hFcard⟩
 
 end Rank
 

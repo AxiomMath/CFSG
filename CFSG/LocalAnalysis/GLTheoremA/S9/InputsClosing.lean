@@ -65,3 +65,27 @@ end S9
         Set (MulAut (CFSG.HardMathSupport.Solomon.LocalBalance.barOf 3 K)))))
 
 end CFSG.LocalAnalysis.GLTheoremA
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.Yardstones.Md0ec50421ce4
+open TauCeti
+open CFSG.LocalAnalysis.GLTheoremA.CatB
+
+public theorem lieIndex_sp8two {S : Type} [Group S] (h : catalogIs S S9.isSp8two) :
+    ∃ (q : PrimePower) (hv : (LieTypeIndex.B 4 q).Valid), q.card = 2 ∧
+      Nonempty (S ≃* ValidLieTypeIndex.Group ⟨.B 4 q, hv⟩) := by
+  obtain ⟨d, hv, hP, ⟨e⟩⟩ := exists_lieIndex h
+  cases d with
+  | B r q =>
+    rcases r with _ | _ | _ | _ | _ | r
+    · exact hP.elim
+    · exact hP.elim
+    · exact hP.elim
+    · exact hP.elim
+    · exact ⟨q, hv, hP, ⟨e⟩⟩
+    · exact hP.elim
+  | _ => exact hP.elim
+
+end CFSG.LocalAnalysis.GLTheoremA

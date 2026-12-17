@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2FinTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -71,15 +73,6 @@ theorem exists_descent_of_center {X A : Type*} [Group X] [Group A] {ρ : X →* 
     ∃ α' : MulAut A, ∀ x, ρ (α x) = α' (ρ x) :=
   exists_descent hρ α (fun x => by rw [hker, hker]; exact mem_center_iff_apply α x)
 
-theorem commutator_mul_central {X : Type*} [Group X] {c d : X} (hc : c ∈ Subgroup.center X)
-    (hd : d ∈ Subgroup.center X) (u v : X) : ⁅u * c, v * d⁆ = ⁅u, v⁆ := by
-  have h1 : ∀ w : X, ⁅c, w⁆ = 1 := fun w =>
-    commutatorElement_eq_one_iff_commute.mpr (Subgroup.mem_center_iff.mp hc w).symm
-  have h2 : ∀ w : X, ⁅w, d⁆ = 1 := fun w =>
-    commutatorElement_eq_one_iff_commute.mpr (Subgroup.mem_center_iff.mp hd w)
-  rw [commutatorElement_mul_left_eq_conj_mul, h1, mul_one, mul_inv_cancel, one_mul,
-    commutatorElement_mul_right_eq_mul_conj, h2, mul_one, mul_inv_cancel_right]
-
 theorem eq_conj_of_descend {X A : Type*} [Group X] [Group A] (ρ : X →* A)
     (hZ : ρ.ker ≤ Subgroup.center X) (hperf : ρ.ker = ⊥ ∨ commutator X = ⊤)
     (α : MulAut X) (l : X) (h : ∀ x, ρ (α x) = ρ (l * x * l⁻¹)) :
@@ -98,7 +91,7 @@ theorem eq_conj_of_descend {X A : Type*} [Group X] [Group A] (ρ : X →* A)
       rw [commutator_def, Subgroup.commutator_le]
       intro x _ y _
       show α ⁅x, y⁆ = l * ⁅x, y⁆ * l⁻¹
-      rw [map_commutatorElement, hex x, hex y, commutator_mul_central (hZ (hf x)) (hZ (hf y)),
+      rw [map_commutatorElement, hex x, hex y, commutator_mul_central_gc (hZ (hf x)) (hZ (hf y)),
         conjugate_commutatorElement]
     intro x
     have : x ∈ commutator X := by rw [hcomm]; trivial
@@ -128,7 +121,7 @@ theorem eq_top_of_map_eq_top {X A : Type*} [Group X] [Group A] (ρ : X →* A)
     have hye : y = hy * (hy⁻¹ * y) := by group
     have : ⁅x, y⁆ = ⁅hx, hy⁆ := by
       conv_lhs => rw [hxe, hye]
-      exact commutator_mul_central (hmemz x hx ex) (hmemz y hy ey) hx hy
+      exact commutator_mul_central_gc (hmemz x hx ex) (hmemz y hy ey) hx hy
     rw [this, commutatorElement_def]
     exact H.mul_mem (H.mul_mem (H.mul_mem hhx hhy) (H.inv_mem hhx)) (H.inv_mem hhy)
 

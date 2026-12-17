@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Uniform.U7Vstar
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -180,7 +181,7 @@ theorem eq_of_commutes_fundamental (hodd : Odd (Nat.card F)) {R : Subgroup ↥(a
   set ι : ↥(adjointGroup Tag.G2 F) →* ModGL Tag.G2 F := (adjointGroup Tag.G2 F).subtype with hι
   have hιinj : Function.Injective ι := Subtype.val_injective
   obtain ⟨a, ha⟩ : ∃ a : Fin Tag.G2.rank → Fˣ, a = ![-1, 1] := ⟨_, rfl⟩
-  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_odd_nat_card hodd)
+  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd)
   have hΨinj : Function.Injective Ψ := by
     rcases hΨ with rfl | rfl
     exacts [g2ChartA_injective hodd, g2ChartB_injective hodd]

@@ -31,7 +31,7 @@ theorem uc22sp207_sup_conj_eq_top {X : Type} [Group X] {B N : Subgroup X} [(cart
     refine (h.mem_and_subset_of_conj_le (Set.empty_subset S) hJ fun x hx => ?_).1
     rw [parabolic_empty] at hx
     rw [← hPJ]
-    exact mem_sup_right ⟨x, hx, rfl⟩
+    exact Subgroup.mem_sup_right ⟨x, hx, rfl⟩
   have hw₀J : (n₀ : WeylGroup B N) ∈ Subgroup.closure J :=
     (h.mem_parabolic_iff_of_mem_dc hJ (coe_mem_dc n₀)).1 hn₀J
   have hJS : J = S := by

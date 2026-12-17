@@ -90,7 +90,7 @@ theorem concl20_3_of_res_pt (hH : Hex20 (CoreAssembly.conjClass K) K J W)
   · have h1 : conjSub c U ≤ V ⊔ K :=
       h.trans ((d.W_le_V_sup_K hH).trans (sup_le_sup_left inf_le_right V))
     have h2 := conjSub_mono (n := c⁻¹) h1
-    rw [conjSub_inv_conjSub, conjSub_sup'] at h2
+    rw [conjSub_inv_conjSub, Sec7.conjSub_sup_eq] at h2
     exact h2.trans (sup_le (hres c⁻¹ hc') ((hKconj c⁻¹ hc').trans hMN))
   · have h2 := conjSub_mono (n := c⁻¹) h
     rw [conjSub_inv_conjSub] at h2

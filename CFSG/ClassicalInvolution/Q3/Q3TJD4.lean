@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3TJD4Fam
 public import CFSG.ClassicalInvolution.Q3.Q3TJD4Out
 public import CFSG.ClassicalInvolution.Q3.Q3TJPSU
 public import CFSG.ClassicalInvolution.Q3.Q3SBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -33,7 +34,7 @@ theorem exists_eq_conj_of_centralizes_d4 {X : Type} [Group X] (hZ : Subgroup.cen
     (hcent : ∀ c ∈ Subgroup.centralizer ({z} : Set X), α c = c) :
     ∃ x : X, α = MulAut.conj x := by
   have hker' : f.ker = Subgroup.center (spinGroup (quadPlus 4 (GaloisField 3 1))) :=
-    le_antisymm hker (ModelFacts.ChevAut.center_le_ker_of_surjective hf hZ)
+    le_antisymm hker (SeitzReduction.E7Pilot.center_le_ker_of_surjective_of_center_eq_bot hf hZ)
   obtain ⟨e, he⟩ := exists_mulEquiv_apply_eq f hf (d4Proj (GaloisField 3 1))
     (spinToStatedProj_quadPlus three_le_four).1
     (hker'.trans (spinToStatedProj_quadPlus three_le_four).2.2.symm)

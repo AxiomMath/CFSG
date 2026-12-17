@@ -9,7 +9,6 @@ namespace CFSG.CGT.PushingUpLit.SolKNA
 set_option linter.unusedSectionVars false
 
 open CFSG.CGT.Timmesfeld75
-open CFSG.RankThree.GF2n (conjSubgroup_eq_self_iff)
 
 variable {X : Type} [Group X] [Finite X]
 
@@ -64,7 +63,7 @@ theorem mem_normalizer_of_image {x : X}
     have h1 := hLle _ (mem_conjSubgroup.mp hy)
     rwa [show x * (x⁻¹ * y * x) * x⁻¹ = y by group] at h1
   have heq : conjSubgroup x L = L :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [CFSG.RankThree.GF2n.card_conjSubgroup])
+    Subgroup.eq_of_le_of_card_ge hle (by rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup])
   have hne : R ⊓ conjSubgroup x R ≠ ⊥ := by
     intro hbot
     apply S.ne_bot
@@ -72,7 +71,7 @@ theorem mem_normalizer_of_image {x : X}
     refine le_inf S.L_le ?_
     calc L = conjSubgroup x L := heq.symm
       _ ≤ conjSubgroup x R := Subgroup.map_mono S.L_le
-  exact conjSubgroup_eq_self_iff.mp (CFSG.RankThree.GF2n.conjSubgroup_eq_of_isTI S.ti hne)
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (CFSG.RankThree.GF2n.conjSubgroup_eq_of_isTI S.ti hne)
 
 theorem comm_mem_L_of_image_centralizes {p : X}
     (hp : ∀ r ∈ R, QuotientGroup.mk' N p * QuotientGroup.mk' N r =

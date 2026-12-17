@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Model.Rho
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HNFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S9Sigma
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -64,7 +65,7 @@ section Simple
 
 theorem HSCtx.isSimpleGroup_quotient (hΛ : HSCtx) : IsSimpleGroup (HSCover ⧸ center HSCover) := by
   obtain ⟨e⟩ := hΛ.quotient
-  exact isSimpleGroup_of_mulEquiv e CFSG.Sporadic.HS.isSimpleGroup_HS
+  exact simple_of_equiv e CFSG.Sporadic.HS.isSimpleGroup_HS
 
 end Simple
 

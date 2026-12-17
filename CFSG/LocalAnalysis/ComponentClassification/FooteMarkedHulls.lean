@@ -6,6 +6,8 @@ public import CFSG.ClassicalInvolution.Balance.FuzzyAdjAxis
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureLocalThetaImage
 public import CFSG.CharacterTheory.Wreathed.PrimewisePerfectLift
 public import CFSG.GroupTheory.ConjTransport
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -54,11 +56,6 @@ omit [Finite G] in
 theorem fixedShadow_le_centralizer (M U : Subgroup G) :
     fixedShadow M U ≤ centralizer (U : Set G) :=
   (Subgroup.map_subtype_le _).trans inf_le_right
-
-theorem odd_card_oddCoreIn (H : Subgroup G) :
-    Odd (Nat.card (FooteLit.oddCoreIn H)) := by
-  rw [← classicalOddCoreIn_eq_oddCoreIn]
-  exact CFSG.ClassicalInvolution.Balance.odd_card_oddCoreIn H
 
 theorem fixedShadow_cover_of_perfect {M U : Subgroup G} (hM : Group.IsPerfect M)
     (hU2 : IsPGroup 2 U) (hU : U ≤ coreActionKernel M) :
@@ -124,24 +121,8 @@ theorem FixedShadowHull.le_of_fixedShadow_le_of_oddCore_le {M J H : Subgroup G} 
     (hOz : oddCoreOfCentralizer z ≤ H) (hSH : fixedShadow M (zpowers z) ≤ H) : J ≤ H := by
   refine h.le_of_fixedShadow_le hSH ?_
   refine h.oddCoreIn_le_centralizer.trans ?_
-  rw [CFSG.GroupTheory.centralizer_zpowers_eq]
+  rw [UnbalancedLayer.centralizer_zpowers_eq]
   exact hOz
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_orderOf_eq_two {z : G} (hz : orderOf z = 2) :
-    IsPGroup 2 (zpowers z) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine IsPGroup.of_card (n := 1) ?_
-  rw [Nat.card_zpowers, hz]
-  norm_num
-
-omit [Finite G] in
-theorem zpowers_ne_bot_of_orderOf_eq_two {z : G} (hz : orderOf z = 2) :
-    zpowers z ≠ ⊥ := by
-  refine Subgroup.zpowers_ne_bot.mpr ?_
-  intro hz1
-  rw [hz1, orderOf_one] at hz
-  omega
 
 theorem exists_fixedShadowHull_le_of_fixedShadow_le_of_oddCore_le
     (hST : MarkedST S T) {M : Subgroup G} (hM : Marked S T M) {z : G}
@@ -149,7 +130,7 @@ theorem exists_fixedShadowHull_le_of_fixedShadow_le_of_oddCore_le
     (hOz : oddCoreOfCentralizer z ≤ H) (hSH : fixedShadow M (zpowers z) ≤ H) :
     ∃ J, FixedShadowHull S T M (zpowers z) J ∧ J ≤ H := by
   obtain ⟨J, hJ⟩ := exists_fixedShadowHull (S := S) (T := T) hST hM
-    (isPGroup_zpowers_of_orderOf_eq_two hz) (Subgroup.zpowers_le.mpr hzK)
+    (isPGroup_zpowers_of_two hz) (Subgroup.zpowers_le.mpr hzK)
     (zpowers_ne_bot_of_orderOf_eq_two hz)
   exact ⟨J, hJ, hJ.le_of_fixedShadow_le_of_oddCore_le hz hOz hSH⟩
 
@@ -166,7 +147,7 @@ theorem B0_le_fixedShadow {M : Subgroup G} (hM : Marked S T M) {v : G} (hv : ord
     B0 ≤ fixedShadow M (zpowers v) := by
   classical
   have hMperf : Group.IsPerfect M := hM.1
-  have hv2 : IsPGroup 2 (zpowers v) := isPGroup_zpowers_of_orderOf_eq_two hv
+  have hv2 : IsPGroup 2 (zpowers v) := isPGroup_zpowers_of_two hv
   have hvZ : zpowers v ≤ coreActionKernel M := Subgroup.zpowers_le.mpr hvK
   have hcov : ∀ x ∈ M, ∃ i ∈ fixedShadow M (zpowers v),
       ∃ n ∈ oddCoreIn M, x = i * n :=
@@ -177,7 +158,7 @@ theorem B0_le_fixedShadow {M : Subgroup G} (hM : Marked S T M) {v : G} (hv : ord
   set I : Subgroup G := fixedShadow M (zpowers v) with hI
   set O : Subgroup G := oddCoreIn M with hO
   have hB0v' : B0 ≤ centralizer (zpowers v) := by
-    rwa [CFSG.GroupTheory.centralizer_zpowers_eq]
+    rwa [UnbalancedLayer.centralizer_zpowers_eq]
   have hB0C : B0 ≤ C := le_inf hB0M hB0v'
   have hIC : I ≤ C := le_inf (fixedShadow_le M (zpowers v)) (fixedShadow_le_centralizer M (zpowers v))
   have hIR : I = CFSG.RankThreeCoreUniqueness.Helpers.perfectResidualOf C := by
@@ -194,7 +175,7 @@ theorem B0_le_fixedShadow {M : Subgroup G} (hM : Marked S T M) {v : G} (hv : ord
       { toFun := fun x => ⟨(x.1 : G), x.2⟩
         map_one' := rfl
         map_mul' := fun _ _ => rfl }
-    refine (odd_card_oddCoreIn M).of_dvd_nat (Subgroup.card_dvd_of_injective f ?_)
+    refine (FooteLit.odd_card_oddCoreIn M).of_dvd_nat (Subgroup.card_dvd_of_injective f ?_)
     intro x y hxy
     apply Subtype.ext
     apply Subtype.ext
@@ -257,7 +238,7 @@ theorem isTwoComponentIn_le_twoLayerIn_centralizer {v : G} {P J : Subgroup G}
   have hbal := (LBalance.l_balance_clauses_of_schreierSections hS 2 Nat.prime_two
     (P.subgroupOf X) hP2').2
   have hmap := Subgroup.map_mono (f := X.subtype) hbal
-  rw [CFSG.centralizer_subgroupOf_eq P X hPX] at hmap
+  rw [l937z_df_centralizer_subgroupOf P X hPX] at hmap
   rw [LBalance.pLayer_nested_map 2 (Subgroup.centralizer (P : Set G)) X hCPX] at hmap
   rw [← Subgroup.subgroupOf_self X] at hmap
   rw [LBalance.pLayer_nested_map 2 X X le_rfl] at hmap

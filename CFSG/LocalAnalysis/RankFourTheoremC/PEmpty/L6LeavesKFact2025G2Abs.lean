@@ -2,6 +2,8 @@ module
 
 public import CFSG.GF2Type.Aschbacher1976Full.HSGL3
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicLeviSubAbstract
+import CFSG.Goldschmidt.Steps.G75Basic
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -27,20 +29,6 @@ section Transport
 
 variable {G H : Type} [Group G] [Group H]
 
-theorem isElemAbelian_map (e : G ≃* H) {E : Subgroup G} (hE : IsElemAbelian 2 E) :
-    IsElemAbelian 2 (E.map e.toMonoidHom) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · rcases a with ⟨_, x, hx, rfl⟩
-    rcases b with ⟨_, y, hy, rfl⟩
-    apply Subtype.ext
-    show e x * e y = e y * e x
-    rw [← map_mul, ← map_mul]
-    congr 1
-    exact congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-  · rintro _ ⟨x, hx, rfl⟩
-    show e x ^ 2 = 1
-    rw [← map_pow, hE.2 x hx, map_one]
-
 theorem NoCentralInvolution.of_mulEquiv (e : G ≃* H) {z : G} (h : NoCentralInvolution (e z)) :
     NoCentralInvolution z := by
   intro t ht hc
@@ -49,7 +37,7 @@ theorem NoCentralInvolution.of_mulEquiv (e : G ≃* H) {z : G} (h : NoCentralInv
 
 theorem TwoRankLeThree.of_mulEquiv (e : G ≃* H) (h : TwoRankLeThree H) : TwoRankLeThree G := by
   intro E hE
-  have := h _ (isElemAbelian_map e hE)
+  have := h _ (Quasithin.H13.K1262Two.isElemAbelian_map_mulEquiv' e hE)
   rwa [Subgroup.card_map_of_injective e.injective] at this
 
 theorem SelfCentralizingEight.of_mulEquiv (e : G ≃* H) (h : SelfCentralizingEight H) :
@@ -57,7 +45,7 @@ theorem SelfCentralizingEight.of_mulEquiv (e : G ≃* H) (h : SelfCentralizingEi
   intro E hE h8 g hg
   have h8' : Nat.card (E.map e.toMonoidHom) = 8 := by
     rwa [Subgroup.card_map_of_injective e.injective]
-  have := h _ (isElemAbelian_map e hE) h8' (e g) (by
+  have := h _ (Quasithin.H13.K1262Two.isElemAbelian_map_mulEquiv' e hE) h8' (e g) (by
     rintro _ ⟨x, hx, rfl⟩
     show e g * e x = e x * e g
     rw [← map_mul, ← map_mul, hg x hx])
@@ -174,11 +162,6 @@ theorem conjPerm_pow_eq_one {S : Subgroup G} {z : G} (hz : z ∈ normalizer (S :
   rw [conjPerm_pow_apply, hzp]
   simp
 
-theorem isPGroup_two_of_isElemAbelian {E : Subgroup G} (hE : IsElemAbelian 2 E) :
-    IsPGroup 2 E := fun g => ⟨1, by
-  apply Subtype.ext
-  simpa using hE.2 g g.2⟩
-
 variable [Finite G]
 
 theorem card_omegaCenter_modEq {S : Subgroup G} {z : G} {p : ℕ} [Fact p.Prime] (hzp : z ^ p = 1)
@@ -189,10 +172,10 @@ theorem card_omegaCenter_modEq {S : Subgroup G} {z : G} {p : ℕ} [Fact p.Prime]
   have hσ : (conjPerm hz) ^ p ^ 1 = 1 := by
     rw [pow_one]
     exact conjPerm_pow_eq_one hz hzp
-  have h := Equiv.Perm.card_compl_support_modEq hσ
-  have hc : (conjPerm hz).supportᶜ = {1} := by
+  have h := Equiv.Perm.card_compl_supportFinset_modEq hσ
+  have hc : (conjPerm hz).supportFinsetᶜ = {1} := by
     ext x
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not, Finset.mem_singleton]
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, Finset.mem_singleton]
     constructor
     · intro hx
       by_contra hx1
@@ -215,7 +198,7 @@ theorem card_omegaCenter_eq_eight {S : Subgroup G} {z : G} {p : ℕ} (hp : p.Pri
     Nat.card (omegaCenter S) = 8 ∧ p = 7 := by
   have : Fact p.Prime := ⟨hp⟩
   have hmod := card_omegaCenter_modEq hzp hz ha
-  obtain ⟨n, hn⟩ := (isPGroup_two_of_isElemAbelian (isElemAbelian_omegaCenter S)).exists_card_eq
+  obtain ⟨n, hn⟩ := (WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian (isElemAbelian_omegaCenter S)).exists_card_eq
   have h8 : 2 ^ n ≤ 8 := hn ▸ hb _ (isElemAbelian_omegaCenter S)
   obtain ⟨x, hxT, hx2⟩ := exists_orderOf_two_mem_omegaCenter hS2 hS1
   have hx1 : (⟨x, hxT⟩ : omegaCenter S) ≠ 1 := fun h => by
@@ -308,7 +291,7 @@ theorem two_dvd_card_range {S : Subgroup G} (hS8 : Nat.card S = 8) (hS2 : IsPGro
     have := Subgroup.card_le_of_le hPS
     omega
   have : Group.IsNilpotent (P : Subgroup G) := P.isPGroup.isNilpotent
-  obtain ⟨n, hnN, hnS⟩ := _root_.IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+  obtain ⟨n, hnN, hnS⟩ := _root_.exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hnS' : (n : G) ∉ S := hnS
   have hnorm : ∀ s : G, s ∈ S ↔ (n : G) * s * (n : G)⁻¹ ∈ S := by
     intro s
@@ -353,19 +336,6 @@ end Index
 
 section Assemble
 
-theorem exists_not_comm_gl32 :
-    ∃ a b : Matrix.GeneralLinearGroup (Fin 3) (ZMod 2), a * b ≠ b * a := by
-  have := CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
-  by_contra hcomm
-  push Not at hcomm
-  let : CommGroup (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2)) :=
-    { (inferInstance : Group (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2))) with
-      mul_comm := hcomm }
-  have hprime := CommGroup.is_simple_iff_prime_card.mp
-    (inferInstance : IsSimpleGroup (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2)))
-  rw [CFSG.ComponentClassification.GHarris.card_GL32_gh] at hprime
-  exact absurd hprime (by norm_num)
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem kxSection_of_facts {S : Subgroup G} {z : G} {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
@@ -394,9 +364,9 @@ theorem kxSection_of_facts {S : Subgroup G} {z : G} {p : ℕ} (hp : p.Prime) (hp
     exact Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num : Nat.Coprime 2 7) h2 h7
   obtain ⟨θ, hθs, hθk⟩ :=
     CFSG.GF2Type.Aschbacher1976Full.HS.exists_GL32_of_dvd_14_index hSelem hS8 h14
-  have := CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+  have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   have hsec := S622IsSimpleSection.of_surjective (A := G) (Y := normalizer (S : Set G)) θ hθs
-    exists_not_comm_gl32
+    exists_mul_ne_mul_GL_three_two
   have hker : θ.ker.map (normalizer (S : Set G)).subtype = S := by
     rw [hθk, hCS]
     exact Subgroup.map_subgroupOf_eq_of_le Subgroup.le_normalizer

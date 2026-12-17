@@ -36,15 +36,15 @@ theorem psi_eq_of_mem_M_F4 (h629 : Stmt6_2_9_F4) (a : ↥(HH T)) (haV : (a : G) 
     rw [(h629 G T M L V h).1] at hxHM
     exact (Subgroup.mem_inf.mp hxHM).2
   have hc := (hNa x).mp hxN
-  exact perm3_centralizer_swap _ _ (Equiv.Perm.card_support_eq_two.mpr hτ) hc
+  exact perm3_centralizer_swap _ _ (Equiv.Perm.card_supportFinset_eq_two.mpr hτ) hc
 
 include P h in
 
 theorem isPGroup_HH_inf_M_F4 (hZ : Nat.card (quasithinOmegaOneCenter T) = 2) (h629 : Stmt6_2_9_F4)
     (h6210 : Stmt6_2_10_F4) (h6212 : Stmt6_2_12_F4) : IsPGroup 2 ↥(HH T ⊓ M) := by
   obtain ⟨a, haV, haC⟩ := exists_a_F4 h hZ h6210
-  have hτ : (P.ψ a).support.card = 2 :=
-    Equiv.Perm.card_support_eq_two.mpr (P.swap_norm a haV haC).1
+  have hτ : (P.ψ a).supportFinset.card = 2 :=
+    Equiv.Perm.card_supportFinset_eq_two.mpr (P.swap_norm a haV haC).1
   have hCHU : CHU T L V = pCoreOf 2 (HH T) := (h6212 G T M L V h).2.2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro ⟨x, hx⟩

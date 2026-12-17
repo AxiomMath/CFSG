@@ -10,6 +10,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Concrete
 public import CFSG.RankThree.PartTwo.Sec14.Item146General
 public import CFSG.RankThree.PartTwo.Sec15.Item153Claims
 public import CFSG.RankThree.PartTwo.Sec15.Item155R2ProofCases
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,42 +20,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
   CFSG.RankThree.PartTwo.Sec14 CFSG.RankThree.LocalRank CFSG.GH74.GLS
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem exists_mul_pow_eq_of_mem_normalizer' {H : Subgroup G} {a b : G} (ha : a ∈ H)
-    (hb : b ∈ Subgroup.normalizer (H : Set G)) (n : ℕ) :
-    ∃ a' ∈ H, (a * b) ^ n = a' * b ^ n := by
-  induction n with
-  | zero => exact ⟨1, H.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨a', ha', h⟩ := ih
-    have hbn : b ^ n ∈ Subgroup.normalizer (H : Set G) := Subgroup.pow_mem _ hb n
-    have h2 : b ^ n * a * (b ^ n)⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.mp hbn a).mp ha
-    refine ⟨a' * (b ^ n * a * (b ^ n)⁻¹), H.mul_mem ha' h2, ?_⟩
-    rw [pow_succ, h]
-    group
-
-omit [Finite G] in
-private theorem mem_of_mem_sup_of_odd_orderOf {H K : Subgroup G} (hK : IsPGroup 2 ↥K)
-    (hKN : K ≤ Subgroup.normalizer (H : Set G)) {y : G} (hy : y ∈ H ⊔ K)
-    (ho : Odd (orderOf y)) : y ∈ H := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left H K hKN] at hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp hy
-  obtain ⟨k, hk⟩ := hK ⟨b, hb⟩
-  have hbk : b ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨a', ha', h⟩ := exists_mul_pow_eq_of_mem_normalizer' ha (hKN hb) (2 ^ k)
-  have hpow : (a * b) ^ 2 ^ k ∈ H := by
-    rw [h, hbk, mul_one]
-    exact ha'
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime
-    (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr ho))
-  rw [← hm]
-  exact H.pow_mem hpow m
-
-omit [Finite G] in
-private theorem odd_orderOf_of_coprime {O : Subgroup G} (hO : Nat.Coprime 2 (Nat.card O))
-    {g : G} (hg : g ∈ O) : Odd (orderOf g) :=
-  Nat.coprime_two_left.mp (Nat.Coprime.coprime_dvd_right (Subgroup.orderOf_dvd_natCard _ hg) hO)
 
 private theorem pPrimeCoreOf_two_eq_bot {M : Subgroup G} (hM : IsCharacteristicP 2 ↥M) :
     pPrimeCoreOf 2 M = ⊥ := by
@@ -73,7 +38,7 @@ theorem pPrimeCoreOf_two_le_centralizer_of_normalizes {M E H₀ : Subgroup G} (h
     exact le_pPrimeCoreOf ((pPrimeCoreOf_le 2 E).trans hEM)
       (hME.trans (normalizer_le_normalizer_pPrimeCoreOf 2 E)) (coprime_card_pPrimeCoreOf 2 E)
   have hDE : pPrimeCoreOf 2 H₀ ⊓ E ≤ pPrimeCoreOf 2 E :=
-    le_pPrimeCoreOf inf_le_right (Late.le_normalizer_inf hEO Subgroup.le_normalizer)
+    le_pPrimeCoreOf inf_le_right (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hEO Subgroup.le_normalizer)
       (Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
         (coprime_card_pPrimeCoreOf 2 H₀))
   intro o ho
@@ -101,8 +66,8 @@ theorem eq_bot_of_le_centralizer_wE {M E O : Subgroup G} (hM : IsCharacteristicP
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hMC : M ≤ Subgroup.normalizer
       ((M ⊓ Subgroup.centralizer (E : Set G) : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf Subgroup.le_normalizer
-      fun m hm => CFSG.GH74.GLS.C3.Layer1.Iv251.mem_normalizer_centralizer (hME hm)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
+      fun m hm => mem_normalizer_centralizer_of_mem_normalizer (hME hm)
   have hCchar : IsCharacteristicP 2 ↥(M ⊓ Subgroup.centralizer (E : Set G)) :=
     Sec15.isCharacteristicP_of_le_normalizer inf_le_left hMC hM
   have hO2C : CFSG.Open.pCoreOf 2 (M ⊓ Subgroup.centralizer (E : Set G)) ≤
@@ -140,7 +105,7 @@ theorem pPrimeCoreOf_two_host_le {A X K Y M T P : Subgroup G} (hE : End155N A X 
   have hg' : g ∈ pPrimeCoreOf 3 (u155 A M X) ⊔ CFSG.Open.pCoreOf 2 Y := by
     rw [sup_comm]
     exact delta_le _ (pPrimeCoreOf_le 2 _ hg)
-  exact mem_of_mem_sup_of_odd_orderOf (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y)
+  exact odd_mem_of_sup (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y)
     ((Sylow155F.r_le_u155 hE hRP).trans (le_normalizer_pPrimeCoreOf 3 _)) hg'
     (odd_orderOf_of_coprime (coprime_card_pPrimeCoreOf 2 _) hg)
 

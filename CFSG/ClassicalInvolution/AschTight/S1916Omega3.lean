@@ -39,7 +39,7 @@ theorem mem_omegaPrime_iff {M : Subgroup G} :
 
 theorem centralizer_le_normalizer_of_tightD (ht : S19R.TightStd p f K z) :
     Subgroup.centralizer ({z} : Set G) ≤ Subgroup.normalizer (K : Set G) :=
-  (normalizer_eq_centralizer_of_tight ht.toTightBranch).ge
+  (S19R.TightStdDelta.normEq ht.toTightBranch).ge
 
 theorem exists_data_of_mem_omegaPrime (ht : S19R.TightStd p f K z) (hY : YPrimeData K z Y' Q)
     {M : Subgroup G} (hM : M ∈ omegaPrime K Y') :

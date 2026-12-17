@@ -9,6 +9,7 @@ import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
 import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44PartOne
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -62,7 +63,7 @@ theorem false_of_pRank_le_two {Y : Type} [Group Y] [Finite Y] (π : Y →* Nativ
   have h1 := (class_two_small_rank_order_bounds hDp hexp hD.commutator_le_center).1 hrank
   have hfc := frattini_eq_commutator hDp hexp
   have h2 : CFSG.pRank p (D ⧸ frattini D) ≤ 2 := by
-    rw [pRank_congr_mulEquiv hp.out.one_lt (QuotientGroup.quotientMulEquivOfEq hfc)]
+    rw [ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv hp.out.one_lt (QuotientGroup.quotientMulEquivOfEq hfc)]
     exact h1
   exact false_of_finrank_le_four π hπ (by omega) ρ fun g hg => hDK (hρ g hg)
 

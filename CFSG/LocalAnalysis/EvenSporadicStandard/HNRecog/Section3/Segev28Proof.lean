@@ -151,7 +151,7 @@ theorem segev28_isSylow (ht : orderOf t = 2) (S : Sylow 2 ↥(Gx t))
     have hA : S'.subgroupOf Q <
         Subgroup.normalizer (((S'.subgroupOf Q : Subgroup ↥Q) : Set ↥Q)) :=
       Group.normalizerCondition_of_isNilpotent (G := ↥Q) (S'.subgroupOf Q) hlt
-    obtain ⟨q, hqN, hqA⟩ := _root_.IsConcreteLE.exists_of_lt hA
+    obtain ⟨q, hqN, hqA⟩ := _root_.exists_mem_notMem_of_lt hA
     have hqN' : q ∈ (normalizer (S' : Set H)).subgroupOf Q := by
       rw [Subgroup.subgroupOf_normalizer_eq hS'Q]
       exact hqN

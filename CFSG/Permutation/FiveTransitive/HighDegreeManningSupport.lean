@@ -17,7 +17,7 @@ theorem degree_le_two_mul_support
     (h5 : MulAction.IsMultiplyPretransitive P X 5)
     (hnotAlt : ¬ alternatingGroup X ≤ P)
     {g : Perm X} (hg : g ∈ P) (hne : g ≠ 1) :
-    Fintype.card X ≤ 2 * g.support.card := by
+    Fintype.card X ≤ 2 * g.supportFinset.card := by
   obtain ⟨p,u,hp,hu,huo,hune,hum,hmin⟩ :=
     PrimeOrderMinimalSupport.exists_prime_order_minimal P hg hne
   have hm := SupportThirteenClosure.fourteen_le_support P hn h5 hnotAlt hu hune

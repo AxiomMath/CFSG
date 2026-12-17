@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SectionRank.QTK.CoverBA134Defs
 public import CFSG.LocalAnalysis.SectionRank.QTK.CoverBRealCheck
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.LocalWitness
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 

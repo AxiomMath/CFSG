@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVStar
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallBZeroChar
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallBOneSetup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -46,7 +47,7 @@ theorem D1OneSmallData.smallData_of_component_iso (hd : D1OneSmallData p P M H R
   have hnc : ¬ IsCyclic ((Rbars : Subgroup (Hs ⧸ primeComplementCore (G := Hs) p)) ⊓ Ls :
       Subgroup (Hs ⧸ primeComplementCore (G := Hs) p)) := by
     obtain ⟨Ts, hTs⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rbars
-      (ComponentClassification.Components.mathlib_subnormal_of_chain hLs.2.1
+      (IsSubnormal.mathlib hLs.2.1
         Subgroup.IsSubnormal.top)
     have e0 : (Ts : Subgroup Ls) ≃* ((Rbars : Subgroup _) ⊓ Ls : Subgroup _) :=
       ((Ts : Subgroup Ls).equivMapOfInjective _ Ls.subtype_injective).trans
@@ -175,17 +176,17 @@ theorem D1OneSmallData.zpowers_normal_of_ia_of_card (hd : D1OneSmallData p P M H
     by_contra hne
     obtain ⟨L, hL⟩ := exists_isComponentOf_of_layer_ne_bot hne
     have hL' : IsComponentOf (L.map D.subtype) ⊤ := by
-      refine ⟨le_top, ?_, ComponentClassification.Components.quasisimple_of_equiv
+      refine ⟨le_top, ?_, Open.IsQuasisimple.of_mulEquiv
         (L.equivMapOfInjective _ D.subtype_injective).symm hL.2.2⟩
       have h1 : L.IsSubnormal :=
-        CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hL.2.1
+        IsSubnormal.mathlib hL.2.1
           Subgroup.IsSubnormal.top
       have h2 : ((L.map D.subtype).subgroupOf D).IsSubnormal := by
         have h3 : (L.map D.subtype).subgroupOf D = L :=
           Subgroup.comap_map_eq_self_of_injective D.subtype_injective L
         rw [h3]
         exact h1
-      exact CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal
+      exact IsSubnormal.of_mathlib
         (Subgroup.IsSubnormal.trans (Subgroup.map_subtype_le _) h2 hDn.isSubnormal)
     have hLK := hIa _ hL'
     obtain ⟨a, b, hab⟩ := hnab

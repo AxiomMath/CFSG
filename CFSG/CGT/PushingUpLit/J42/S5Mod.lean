@@ -4,6 +4,8 @@ public import CFSG.CGT.PushingUpLit.J42.S5Rank
 public import CFSG.GH74.Defs
 public import CFSG.CGT.PushingUpLit.BHS.SymNatBasic
 public import Certificates.Certificate271070
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -87,10 +89,6 @@ theorem card_Dsub : Nat.card Dsub = 8 := by
     simp only [Finset.coe_range, Set.mem_Iio] at hi hj
     exact dElem_inj_aux i hi j hj (fun x => by rw [h])
 
-theorem card_perm_five : Nat.card (Perm (Fin 5)) = 120 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm]
-  simp [Nat.factorial]
-
 theorem exists_conj_le_Dsub (A : Subgroup (Perm (Fin 5))) (hA : IsPGroup 2 A) :
     ∃ g : Perm (Fin 5), ∀ x ∈ A, g⁻¹ * x * g ∈ Dsub := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -130,8 +128,6 @@ theorem coordBit_act_aux : ∀ i < 8, ∀ a < 16, ∀ x : Fin 5,
     coordBit (actD i a) (dElem i x) = coordBit a x := by
   decide
 
-theorem xor_lt_aux : ∀ a < 16, ∀ b < 16, a ^^^ b < 16 := by decide
-
 theorem actD_lt_aux : ∀ i < 8, ∀ a < 16, actD i a < 16 := by decide
 
 theorem coordBit_zero : ∀ x : Fin 5, coordBit 0 x = 0 := by decide
@@ -150,7 +146,7 @@ theorem vecOf_act {i a : Nat} (hi : i < 8) (ha : a < 16) :
   refine vcoord_ext fun y => ?_
   rw [vcoord_vecOf, vcoord_coreAct, vcoord_vecOf]
   have h := coordBit_act_aux i hi a ha ((dElem i)⁻¹ y)
-  rwa [perm_apply_inv_self] at h
+  rwa [evenb_apply_inv_self] at h
 
 theorem vecOf_surj (v : ↥(coreMod 5)) : ∃ a < 16, vecOf a = v := by
   have key : ∀ c0 c1 c2 c3 : ZMod 2, ∃ a < 16, coordBit a 0 = c0 ∧ coordBit a 1 = c1 ∧
@@ -275,7 +271,7 @@ def AltFS : Prop :=
 
 theorem altFS : AltFS := by
   classical
-  have hc : S5ModCheck := Certificates.certificate271070
+  have hc : S5ModCheck := Certificates.s5_mod_check
   intro A hAD W hW
   set hm : Nat := maskOf (fun i => decide (dElem i ∈ A)) 8 with hhm
   set lm : Nat := maskOf (fun a => decide (vecOf a ∈ W)) 16 with hlm

@@ -32,7 +32,7 @@ theorem pCoreOf_eq_of_char {H T R : Subgroup (Gp 6)} (hT : IsSylowTwoOf T H)
     exact pCoreOf_two_le_of_sylowIn hT.1 hT.2.1 hT.2.2 h1
   · refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hRH (fun y hy => ?_)
       (hT.2.1.to_le hRT)
-    refine B6.mem_normalizer_of_forall_mem (fun r hr => ?_) (fun r hr => hRn r hr y hy)
+    refine r5e_mem_normalizer_of_conj (fun r hr => ?_) (fun r hr => hRn r hr y hy)
     have := hRn r hr y⁻¹ (H.inv_mem hy)
     simpa using this
 

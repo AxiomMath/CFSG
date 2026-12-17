@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.LyonsUnitaryFour.FiveColumns.GlobalOrderSums
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.FiveColumns.InvolutionData
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.SylowColumns.OrderFourColumn
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.SylowColumns.OrderFifteenRestriction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -132,7 +133,7 @@ theorem lyons_actual_reciprocal_sums [IsSimpleGroup G] (hnonab : ∃ a b : G, a 
     have h1 := hsum χ hχ
     push_cast at h1
     rw [h1, hdt χ hχ, labelDegree_cast]
-  obtain ⟨w, hwZ, hw1, hwz⟩ := exists_third_mem_four hZcardG z
+  obtain ⟨w, hwZ, hw1, hwz⟩ := exists_mem_ne_ne hZcardG z
   have hcentral' : ∀ v (hv : v ∈ (Subgroup.center (S : Subgroup G)).map
       (S : Subgroup G).subtype), π ⟨v, hSC (hZS hv)⟩ ∈ Subgroup.center L :=
     fun v hv => hL.center_le_center (hcentral v hv)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.S45.AutE8
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.SubnormalPSubgroupLeQCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -35,7 +37,7 @@ theorem not_normal_zpowers_of_fix {H X : Type*} [Group H] [Finite H] [MulAction 
     exact Nat.card_le_card_of_injective (fun a : ↥φ.range => (a : MulAut ↥(zpowers c)))
       Subtype.val_injective
   have hkerc : 12 ≤ Nat.card ↥(centralizer ({c} : Set H)) := by
-    have h1 : Nat.card ↥φ.range * Nat.card ↥φ.ker = 24 := (card_range_mul_card_ker φ).trans hH
+    have h1 : Nat.card ↥φ.range * Nat.card ↥φ.ker = 24 := (StandardType.TableB.card_range_mul_card_ker φ).trans hH
     have h2 : Nat.card ↥φ.ker ≤ Nat.card ↥(centralizer ({c} : Set H)) :=
       Subgroup.card_le_of_le hker
     have hpos : 0 < Nat.card ↥φ.range := Nat.card_pos

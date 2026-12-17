@@ -48,6 +48,7 @@ public import Certificates.Certificate114
 public import Certificates.Certificate115
 public import Certificates.Certificate116
 public import Certificates.Certificate117
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -56,11 +57,6 @@ namespace CFSG.StandardType.TwE6KG7
 open CFSG CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Steinberg.Exceptional CFSG.HardMathSupport.Lang.E6Descent
   CFSG.StandardType.SCFourCover
-
-private theorem kg7lang_card_comap {G H : Type*} [Group G] [Group H] {f : G →* H}
-    (hf : Function.Injective f) {Y : Subgroup H} (hY : Y ≤ f.range) :
-    Nat.card (Y.comap f) = Nat.card Y := by
-  rw [← Subgroup.card_map_of_injective hf, Subgroup.map_comap_eq, inf_eq_right.2 hY]
 
 private theorem kg7lang_recipeConj_range_le_congr
     {K : Type} [Field K] [Finite K] (σ : K ≃+* K)
@@ -90,7 +86,7 @@ private theorem kg7lang_exists_langCube
   have hY'ea : IsElemAbelian 3 (Y.comap (MulAut.congr ε).toMonoidHom) :=
     hY.comap (MulAut.congr ε).injective
   have hY'card : Nat.card (Y.comap (MulAut.congr ε).toMonoidHom) = 3 ^ 6 := by
-    rw [kg7lang_card_comap (f := (MulAut.congr ε).toMonoidHom)
+    rw [card_comap_eq_of_le_range (f := (MulAut.congr ε).toMonoidHom)
       (MulAut.congr ε).injective hYle', hYc]
   have hY'range : Y.comap (MulAut.congr ε).toMonoidHom ≤
       (RecipeExcLang.twConj K σ).range :=

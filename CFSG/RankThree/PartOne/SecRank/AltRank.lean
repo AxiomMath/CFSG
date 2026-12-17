@@ -84,9 +84,9 @@ theorem not_dvd_card_centralizer_alternating {n : ℕ} (hn : n ≤ 12)
   have hsign : Equiv.Perm.sign σ = 1 := (mem_alternatingGroup).1 t.2
   rw [Equiv.Perm.sign_of_cycleType, hsum] at hsign
   have hev : Even (2 * k + k) := (neg_one_pow_eq_one_iff_even (by decide)).1 hsign
-  have hsupp : σ.cycleType.sum = σ.support.card := Equiv.Perm.sum_cycleType σ
-  have hle : σ.support.card ≤ n := by
-    simpa using Finset.card_le_univ σ.support
+  have hsupp : σ.cycleType.sum = σ.supportFinset.card := Equiv.Perm.sum_cycleType σ
+  have hle : σ.supportFinset.card ≤ n := by
+    simpa using Finset.card_le_univ σ.supportFinset
   have h2k : 2 * k ≤ n := by omega
   obtain ⟨j, hj⟩ := hev
   have hk3 : k = 2 ∨ k = 4 ∨ k = 6 := by omega

@@ -31,9 +31,9 @@ theorem r911_of (h63 : CFSG.CGT.PushingUpLit.CGT6.AschbacherSixThreeCore) (D : D
     refine CFSG.CGT.PushingUpLit.ThreeFromEight.oTwoIn_ne_bot_of_isShortGroup hX.1
       (le_bot_iff.1 ?_)
     rw [← h]
-    exact le_pCoreOf_of_le_normalizer 2 ((CFSG.CGT.PushingUpLit.oTwoIn_le _).trans hXY)
-      (hYX.trans (CFSG.CGT.PushingUpLit.normalizer_le_normalizer_oTwoIn _))
-      (CFSG.CGT.PushingUpLit.isPGroup_oTwoIn _)
+    exact le_pCoreOf_of_le_normalizer 2 ((CGT.PushingUpLit.SixThree.oTwoIn_le _).trans hXY)
+      (hYX.trans (CGT.PushingUpLit.ThreeFromEight.normalizer_le_normalizer_oTwoIn _))
+      (CGT.PushingUpLit.SixThree.isPGroup_oTwoIn _)
   obtain ⟨H, hH, hJX, hRC⟩ := exists_mem_calMOf_isSylowOf_centralizerModCore D hY hR
   have hXH : Opp 3 Y ≤ H := hXY.trans hH.2
   have hRJ := CFSG.CGT.PushingUpLit.normalizer_le_normalizer_jIn (pCoreOf 2 Y)

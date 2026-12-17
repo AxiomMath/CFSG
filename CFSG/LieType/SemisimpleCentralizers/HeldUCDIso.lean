@@ -72,7 +72,7 @@ theorem natUnit_eq_of_partner (H : PrimaryHyp τ s m F a b) (f : ↥(Fset s b F)
     ((natUnit H (piI H f) f (adjM_piI H f) u).val y : Fin n → L) =
       (g.val : Vend L n) (y : Fin n → L) := by
   have hgy : (g.val : Vend L n) (y : Fin n → L) ∈ Vf s b F f.1 := by
-    have hc := Pmat_comm_of_comm (Glin_comm hg) (b f.1 * gcF F f.1) (y : Fin n → L)
+    have hc := comm_aeval_of_comm (Glin_comm hg) (b f.1 * gcF F f.1) (y : Fin n → L)
     have hPy : aeval s (b f.1 * gcF F f.1) *ᵥ (y : Fin n → L) = (y : Fin n → L) :=
       mem_Vf.mp y.2
     rw [hPy] at hc
@@ -139,7 +139,7 @@ theorem rhoG_theta (H : PrimaryHyp τ s m F a b) (g : ↥(Glin τ s)) :
   apply Units.ext
   have hcomm : ∀ (f : ↥(Fset s b F)) (x : Fin n → L),
       Pmat s b F f.1 *ᵥ (g.1.val x) = g.1.val (Pmat s b F f.1 *ᵥ x) :=
-    fun f x => (Pmat_comm_of_comm (Glin_comm g.2) (b f.1 * gcF F f.1) x).symm
+    fun f x => (comm_aeval_of_comm (Glin_comm g.2) (b f.1 * gcF F f.1) x).symm
   show rhoU H (fullW H (theta H g)) = g.1.val
   rw [rho_restrict H g.1.val hcomm]
   unfold rhoU

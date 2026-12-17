@@ -3,6 +3,12 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87CF67SBender
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Kind
 public import CFSG.RankThree.PartOne.S10.PlaneTwoGroupLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -55,7 +61,7 @@ theorem core_abstract {P : Type} [Group P] [Finite P] (hP : Nat.card P = 62400) 
     rw [eq_bot_iff, ← hinf]
     exact inf_le_inf_right _ hZ₅J
   have hV₀card : Nat.card ↥(Z₅ ⊔ A₀) = 25 := by
-    have := CFSG.RankThree.PartOne.PlaneCommuting.card_sup_mul_card_inf hZA_comm
+    have := card_sup_mul_card_inf_of_forall_commute hZA_comm
     rw [hZA_inf, Subgroup.card_bot, hZ₅card, hA₀card] at this
     omega
   have hV₀p : IsPGroup 5 ↥(Z₅ ⊔ A₀) := IsPGroup.of_card (n := 2) (by rw [hV₀card]; norm_num)
@@ -94,14 +100,14 @@ theorem core_abstract {P : Type} [Group P] [Finite P] (hP : Nat.card P = 62400) 
   have hk'sup : k' ∈ J₀ ⊔ A₀ :=
     hcent x₀ hx₀A hx₀1' k' (hk'comm x₀ ((le_sup_right : A₀ ≤ Z₅ ⊔ A₀) hx₀A))
   have hJAcard : Nat.card ↥(J₀ ⊔ A₀) = 300 := by
-    have := CFSG.RankThree.PartOne.PlaneCommuting.card_sup_mul_card_inf hcomm_JA
+    have := card_sup_mul_card_inf_of_forall_commute hcomm_JA
     rw [hinf, Subgroup.card_bot, hJ₀card, hA₀card] at this
     omega
   rcases hs with h3 | h13
   ·
     have hk'3 : k' ^ 3 = 1 := by rw [hk'pow, h3]; group
     obtain ⟨j, hjJ, a, haA, hja⟩ :=
-      CFSG.GH74.GLS.Stage2.Signalizer.Odd87.exists_mul_of_mem_sup' hcomm_JA hk'sup
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm_JA hk'sup
     have hacomm : Commute j a := hcomm_JA j hjJ a haA
     have hja3 : j ^ 3 * a ^ 3 = 1 := by rw [← hacomm.mul_pow, ← hja]; exact hk'3
     have ha3 : a ^ 3 = 1 := by
@@ -138,21 +144,6 @@ theorem core_abstract {P : Type} [Group P] [Finite P] (hP : Nat.card P = 62400) 
     have h4 : Nat.gcd 13 300 = 1 := by norm_num
     rw [h4] at h3
     exact hk'1 (orderOf_eq_one_iff.mp (Nat.dvd_one.mp h3))
-
-theorem charP_two_of_card {E : Type} [Field E] [Finite E] {k : ℕ} (h : Nat.card E = 2 ^ k) :
-    CharP E 2 := by
-  have : Fintype E := Fintype.ofFinite E
-  have hp : (ringChar E).Prime := CharP.char_is_prime E _
-  have : CharP E (ringChar E) := ringChar.charP E
-  obtain ⟨n, -, hn⟩ := FiniteField.card E (ringChar E)
-  have hcard : Nat.card E = (ringChar E) ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card]; exact hn
-  have h2 : ringChar E ∣ 2 ^ k := by
-    rw [← h, hcard]
-    exact dvd_pow_self _ n.pos.ne'
-  have hc : ringChar E = 2 :=
-    (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h2)
-  have h3 := ringChar.charP E
-  rwa [hc] at h3
 
 theorem psu34_core {E : Type} [Field E] [Finite E] [CharP E 2]
     (J : HermitianForm 3 E) (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0])
@@ -291,7 +282,7 @@ theorem noN2_U34 (Y : Type) [Group Y] (h : LieModel Y .PSU 3 2 2) :
   let e' : Y ≃* PSU3Model 2 := e.trans (MulEquiv.subgroupCongr hmodel.symm)
   obtain ⟨E, hE, hF, J, hJ, hcard, hfixed, ⟨e₂⟩⟩ := exists_psu3_concrete (n := 2) le_rfl
   have : Finite E := hF
-  have : CharP E 2 := CF67S.charP_two_of_card (k := 4) (by rw [hcard]; norm_num)
+  have : CharP E 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 4) (by rw [hcard]; norm_num)
   have : Finite (Matrix.ProjGenLinGroup (Fin 3) E) :=
     Finite.of_surjective Matrix.ProjGenLinGroup.mk Matrix.ProjGenLinGroup.mk_surjective
   have : Finite (ProjectiveSpecialUnitaryMatrixGroup J) := Finite.of_injective _ Subtype.coe_injective

@@ -333,7 +333,7 @@ theorem exists_original_rational_component
     intro γ hγ
     rw [hρ γ hγ]
     have h := twE6W0_smul (show Fin Tag.E6.rank → ℤ from permLattice TwistTag.E6.perm γ)
-    exact h.trans (congrArg Neg.neg (TwistedDiag.permLattice_permLattice' γ))
+    exact h.trans (congrArg Neg.neg (CFSG.RankThree.E6.permLattice_e6Rho_e6Rho γ))
   exact ⟨K, instF, instFin, σ, hK1, hσ1, Fr, hFr, θ, hN, g, T, ι, b, i,
     hι, hrange, hq, hAlg, hρneg, hb, hb1, hTb, hQ, hi, hιval, hg, hgn,
     hSθ ▸ hSlang, hSθ ▸ hScard⟩

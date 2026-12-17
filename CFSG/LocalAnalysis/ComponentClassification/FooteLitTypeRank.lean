@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma21
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitPSLCover
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankTwoCoverSetup
 public import CFSG.LocalAnalysis.ComponentInitial.CyclicIndexTwoRank
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -11,36 +12,12 @@ namespace CFSG.ComponentClassification.FooteLit
 
 open CFSG Subgroup CFSG.Assembly.LowTwoRank
 
-theorem nonempty_fusionZStar_quotient_equiv (X : Type*) [Group X] :
-    Nonempty (X ⧸ Open.fusionZStar X ≃*
-      (X ⧸ pPrimeCore 2 X) ⧸ center (X ⧸ pPrimeCore 2 X)) := by
-  set Q := X ⧸ pPrimeCore 2 X
-  let ψ : X →* Q ⧸ center Q :=
-    (QuotientGroup.mk' (center Q)).comp (QuotientGroup.mk' (pPrimeCore 2 X))
-  have hs : Function.Surjective ψ :=
-    (QuotientGroup.mk'_surjective _).comp (QuotientGroup.mk'_surjective _)
-  have hk : Open.fusionZStar X = ψ.ker := by
-    ext x
-    rw [MonoidHom.mem_ker, mem_fusionZStar_iff_forall, ← mk_mem_center_iff]
-    change _ ↔ QuotientGroup.mk' (center Q) (QuotientGroup.mk' (pPrimeCore 2 X) x) = 1
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    rfl
-  exact ⟨QuotientGroup.liftEquiv _ hs hk⟩
-
 theorem card_quotient_pPrimeCore_eq (X : Type*) [Group X] [Finite X] :
     Nat.card (X ⧸ pPrimeCore 2 X) =
       Nat.card (center (X ⧸ pPrimeCore 2 X)) * Nat.card (X ⧸ Open.fusionZStar X) := by
-  obtain ⟨e⟩ := nonempty_fusionZStar_quotient_equiv X
+  obtain ⟨e⟩ := CatLeaf.nonempty_fusionZStar_equiv_center X
   rw [Nat.card_congr e.toEquiv, ← (center (X ⧸ pPrimeCore 2 X)).card_mul_index]
   rfl
-
-theorem isPGroup_center_quotient_pPrimeCore (X : Type*) [Group X] [Finite X] :
-    IsPGroup 2 (center (X ⧸ pPrimeCore 2 X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro x
-  obtain ⟨k, hk⟩ := UnbalancedGS.SwappedCentralProduct.pow_two_pow_eq_one_of_mem_center
-    (CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot (G := X) 2) x.2
-  exact ⟨k, Subtype.ext (by simpa using hk)⟩
 
 theorem hasDihedralSylowTwo_of_footeFamilyType {G : Type} [Group G] {L : Subgroup G}
     [Finite L] (h : FooteFamilyType L) :
@@ -85,20 +62,20 @@ theorem footeFamilyType_of_equiv {A B : Subgroup G}
     FooteFamilyType A := by
   rcases h with ⟨⟨e7⟩⟩ | ⟨p, f, hp, hp2, hf, h5, hL⟩
   · exact Or.inl ⟨e.trans e7⟩
-  · exact Or.inr ⟨p, f, hp, hp2, hf, h5, LieType.CurtisTits.lieModel_of_mulEquiv e.symm hL⟩
+  · exact Or.inr ⟨p, f, hp, hp2, hf, h5, Blueprint.LieModel.of_mulEquiv e.symm hL⟩
 
 theorem pRank_eq_two_of_center_eq_bot {A : Subgroup G}
     (hAq : IsQuasisimple (A ⧸ pPrimeCore 2 A)) (hfam : FooteFamilyType A)
     (hZ : center (A ⧸ pPrimeCore 2 A) = ⊥) : CFSG.pRank 2 ↥A = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e⟩ := nonempty_fusionZStar_quotient_equiv ↥A
+  obtain ⟨e⟩ := CatLeaf.nonempty_fusionZStar_equiv_center ↥A
   let e₁ : A ⧸ Open.fusionZStar A ≃* A ⧸ pPrimeCore 2 A :=
     e.trans ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)
   have hge : 2 ≤ CFSG.pRank 2 ↥A := by
     refine two_le_pRank_of_footeType hAq ?_
     rcases hfam with ⟨⟨e7⟩⟩ | ⟨p, f, hp, hp2, hf, h5, hL⟩
     · exact Or.inl ⟨e₁.symm.trans e7⟩
-    · exact Or.inr ⟨p, f, hp, hp2, hf, h5, LieType.CurtisTits.lieModel_of_mulEquiv e₁ hL⟩
+    · exact Or.inr ⟨p, f, hp, hp2, hf, h5, Blueprint.LieModel.of_mulEquiv e₁ hL⟩
   have hle : CFSG.pRank 2 ↥A ≤ 2 := by
     have hnd : ¬ 2 ∣ Nat.card (pPrimeCore 2 A) := fun h =>
       Nat.not_coprime_of_dvd_of_dvd one_lt_two dvd_rfl h (pPrimeCore_coprime_card (p := 2))
@@ -113,7 +90,7 @@ theorem pRank_le_one_of_center_ne_bot {A : Subgroup G}
     (hZ : center (A ⧸ pPrimeCore 2 A) ≠ ⊥) : CFSG.pRank 2 ↥A ≤ 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Q := A ⧸ pPrimeCore 2 A with hQ
-  obtain ⟨e⟩ := nonempty_fusionZStar_quotient_equiv ↥A
+  obtain ⟨e⟩ := CatLeaf.nonempty_fusionZStar_equiv_center ↥A
   have hdih : GorensteinWalter.HasDihedralSylowTwo (Q ⧸ center Q) :=
     OutcomeLocal.hasDihedralSylowTwo_of_mulEquiv e.symm
       (hasDihedralSylowTwo_of_footeFamilyType hfam)

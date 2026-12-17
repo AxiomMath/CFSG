@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152N10
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.EmptyFaithful.S152Stmts
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -78,7 +79,7 @@ theorem stageLemma15210_of_F4 (h1518 : StageLemma1518) (h15201 : StageLemma15201
         have hgy : g * y * g⁻¹ = y := by
           rw [hcomm g hg y (hA2.1 hy)]; group
         rw [hgy]; exact hy) hx
-    exact A4.mem_normalizer_commutator hxV hxP
+    exact mem_normalizer_commutator' hxV hxP
 
 end Final
 

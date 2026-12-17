@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.TwE6UniqA2
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.ExactSU
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.ExactD
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.Bal209TwoSLOBIn
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -35,7 +36,7 @@ theorem class_isLieQuot_of_inner {L : Type} [Field L] [IsAlgClosed L] [CharP L 2
     (hQS : CFSG.IsQuasisimple ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i)) :
     IsLieQuot ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) TwE6TwoInnerCompIndex := by
   classical
-  have h3 : ((3 : ℕ) : L) ≠ 0 := natCast_three_ne_zero_of_charTwo
+  have h3 : ((3 : ℕ) : L) ≠ 0 := ggTw_cast_three_ne_zero
   obtain ⟨ζ, w, m0, m1, m2, m3, m4, m5, hζ, hsum, hchar, hcl⟩ := kac_class_data h3 hap
   obtain ⟨x, hx, hroots, hncard, -, -⟩ := hcl i
   have hB := kc_innerTypes m0 m1 m2 m3 m4 m5 hsum (inner_mod_three hζ hchar hin)

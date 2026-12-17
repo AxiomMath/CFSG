@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTwentyThreeOne
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTenCalV1
 import CFSG.Quasithin.Background.HTransport
 import CFSG.Quasithin.Background.E3CentASet
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Bridge4
 
 public section
 
@@ -102,7 +103,7 @@ theorem twelve_twentyThree_one_of_inCalW (D : Data G) (hx : DataExt D) (h61 : UC
   have hT2 : IsPGroup 2 D.T := hTS.isPGroup
   have hXM : X ≤ D.M := TwelveTwentyThree.conjClosure_le hLM.le
   have hKn : D.M ≤ normalizer ((D.M ⊓ centralizer (V : Set G) : Subgroup G) : Set G) :=
-    A1a.le_normalizer_inf Subgroup.le_normalizer (A1a.le_normalizer_centralizer hMN)
+    A1a.le_normalizer_inf Subgroup.le_normalizer (le_normalizer_centralizer_of hMN)
   have hPK : pCoreOf 2 D.M ≤ D.M ⊓ centralizer (V : Set G) :=
     le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 D.M)
       (TwelveTwentyThree.pCoreOf_le_centralizer_of_twoReduced hMN hred)

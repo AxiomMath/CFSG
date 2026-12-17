@@ -9,6 +9,9 @@ import CFSG.LocalAnalysis.PreuniquenessRankFour.PrimeCore
 import CFSG.RankThree.PartOne.KC.LinearSubfieldPointwise
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Foundations.Catalog
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -19,26 +22,6 @@ open CFSG.Assembly.RankThreeEven (projSL)
 open scoped commutatorElement
 
 namespace Res5
-
-open IsMulCommutative in
-theorem central_eq_one_of_abelian_index {E : Type*} [Group E] [Finite E]
-    (hE : commutator E = ⊤) {P : Subgroup E} [IsMulCommutative P] {z : E}
-    (hzc : z ∈ Subgroup.center E) (hcop : Nat.Coprime (orderOf z) P.index) : z = 1 := by
-  set T : E →* P := (MonoidHom.id P).transfer with hT
-  have hT1 : ∀ g, T g = 1 := fun g => by
-    have h1 : g ∈ commutator E := hE ▸ Subgroup.mem_top g
-    exact Group.Abelianization.commutator_le_ker T h1
-  have hkey : ∀ (k : ℕ) (g₀ : E), g₀⁻¹ * z ^ k * g₀ ∈ P → g₀⁻¹ * z ^ k * g₀ = z ^ k := by
-    intro k g₀ _
-    have hzk : z ^ k ∈ Subgroup.center E := pow_mem hzc k
-    rw [mul_assoc, ← (Subgroup.mem_center_iff.mp hzk g₀), inv_mul_cancel_left]
-  have h1 := MonoidHom.transfer_eq_pow (MonoidHom.id P) z hkey
-  rw [hT1] at h1
-  have h2 : z ^ P.index = 1 := by
-    have := congrArg Subtype.val h1
-    simpa using this.symm
-  have h3 := Nat.Coprime.eq_one_of_dvd hcop (orderOf_dvd_of_pow_eq_one h2)
-  exact orderOf_eq_one_iff.mp h3
 
 section Rank
 
@@ -75,7 +58,7 @@ theorem pRank_top_le_of_mulEquiv {X' : Type*} [Group X'] [Finite X'] (e : X ≃*
 omit [Finite X] in
 theorem isElemAbelian_zpowers {x : X} (hx : orderOf x = 3) :
     CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers x) :=
-  CFSG.Open.isElemAbelian_zpowers (hx ▸ pow_orderOf_eq_one x)
+  Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hx ▸ pow_orderOf_eq_one x)
 
 theorem mem_zpowers_of_commute (hr : CFSG.Open.pRank 3 (⊤ : Subgroup X) ≤ 1) {x y : X}
     (hx : orderOf x = 3) (hy : orderOf y = 3) (hxy : x * y = y * x) :
@@ -486,7 +469,7 @@ theorem eq_one_of_pRank_le_one {Λ : Type} [Group Λ] [Group.IsPerfect Λ]
         exact ⟨a', b', fun h => hab (by rw [← QuotientGroup.mk_mul, h, QuotientGroup.mk_mul])⟩
       have hsol : Group.IsSolvable (CFSG.ComponentClassification.OuterAutomorphisms.Outer ↥E) :=
         hS.outer_solvable E hnab (MonoidHom.id ↥E) Function.surjective_id
-      have hout := CFSG.ComponentClassification.SolvableKernelContainment.hom_eq_one
+      have hout := hom_eq_one
         ((QuotientGroup.mk' (CFSG.ComponentClassification.OuterAutomorphisms.inner ↥E)).comp ρ)
       have hinner : ∀ g : Λ, ρ g ∈ (MulAut.conj : ↥E →* MulAut ↥E).range := by
         intro g
@@ -551,9 +534,6 @@ end Main
 
 end Res5
 
-theorem Res5.openIsKGroup_of_isKGroup {X : Type} [Group X] (h : CFSG.IsKGroup X) :
-    CFSG.Open.IsKGroup X := fun K L _ _ hsimple _ => h K (L.subgroupOf K) hsimple
-
 theorem kF207Theta_of_schreier
     (hSch : CFSG.LocalAnalysis.ComponentInitial.SchreierFor CFSG.Assembly.InCatalog) :
     KF207Theta := by
@@ -574,7 +554,7 @@ theorem kF207Theta_of_schreier
     exact hr
   have hSY : CFSG.ComponentClassification.LBalance.SchreierSections (↥Y ⧸ N) :=
     (CFSG.ComponentClassification.LBalance.SchreierSections.of_isKGroup
-      (fun S _ _ _ hnc hcat => hSch S hnc hcat) (Res5.openIsKGroup_of_isKGroup hK)).quotient N
+      (fun S _ _ _ hnc hcat => hSch S hnc hcat) (CGT.PushingUpLit.CGT6.openIsKGroup_of_isKGroup hK)).quotient N
   have hφ1 := Res5.eq_one_of_pRank_le_one (CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot 3) hrY hSY
     (fun H _ _ hH ψ => Res5.hom_eq_one_of_l34 e hH ψ) φ
   rw [Subgroup.commutator_le]

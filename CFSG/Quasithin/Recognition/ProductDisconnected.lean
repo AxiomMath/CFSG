@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.Section165GapFinal
 public import CFSG.GH74.Bender.Suzuki
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -53,7 +54,7 @@ theorem fusionBenderBorel_of_isBenderGroup [Finite G] (h : CFSG.BenderSuzuki.IsB
   · have : Finite PSL(2, GaloisField 2 n) := Finite.of_equiv G e.toEquiv
     exact ⟨_, _, (CFSG.Open.bender_psl2_borel_full n hn).map_mulEquiv e.symm⟩
   · let e' : G ≃* CFSG.Open.Sz n :=
-      e.trans (MulEquiv.subgroupCongr (CFSG.GH74.Bender.szModel_eq_sz n))
+      e.trans (MulEquiv.subgroupCongr (Models.benderSzModel_eq_sz n))
     have : Finite (CFSG.Open.Sz n) := Finite.of_equiv G e'.toEquiv
     exact ⟨_, _, (CFSG.Open.bender_suzuki_borel_full n hn).map_mulEquiv e'.symm⟩
   · have hm : CFSG.Theory.Comparator.PSU3Model n = CFSG.Open.PSU3 2 n :=
@@ -88,7 +89,7 @@ theorem lieModel_of_isBenderGroup (h : CFSG.BenderSuzuki.IsBenderGroup G) :
       omega
   · refine Or.inr ⟨n, hn, Or.inr (Or.inr (Or.inr ⟨rfl, rfl, ?_⟩))⟩
     exact CFSG.GH74.Bender.suzukiModel_of_mulEquiv_sz hn
-      (e.trans (MulEquiv.subgroupCongr (CFSG.GH74.Bender.szModel_eq_sz n)))
+      (e.trans (MulEquiv.subgroupCongr (Models.benderSzModel_eq_sz n)))
   · exact Or.inl ⟨n, hn, Or.inr (Or.inl ⟨by decide,
       (CFSG.RankTwoShapes.statedClassicalModel_PSU_three_two_iff G n hn).2 ⟨e⟩⟩)⟩
 

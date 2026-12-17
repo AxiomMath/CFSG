@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Tower.Search14O
 public import CFSG.Certificates.Kernel.Tower.Search14Sound
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -69,12 +70,12 @@ theorem e14_complete {n : Nat} (hn : n = 16384) (M : IsModel (⊤ : Subgroup X) 
       (hg 3 (by norm_num)) ht hu2 hv g0.symm g2.symm hdv
   obtain ⟨hk3, hcl3⟩ := s14_cand hc3 hv hK
   have hl3 : e14Lvl3O mul OT LB CZ t HL GS PT f R1 R2 (pvL PV 1) (pvL PV 2) TG nq CL3 c3 (SP r2)
-      r2 = true := allB_eq_true.1 h3 r2 hr2
+      r2 = true := allB_true_iff.1 h3 r2 hr2
   have hv3 : (!Nat.beq (pvOf16 mul OT LB CZ t (l16 R1 (e14P1 R2 r2)) (l16 CL3 (rkL RK3 v)))
         (pvL PV 1) ||
       !Nat.beq (pvOf16 mul OT LB CZ t (e14P2 R2 r2) (l16 CL3 (rkL RK3 v))) (pvL PV 2) ||
       e14Oc mul HL GS PT f TG nq t (l16 R1 (e14P1 R2 r2)) (e14P2 R2 r2) (l16 CL3 (rkL RK3 v))
-        (lane (SP r2) 32 4294967295 (rkL RK3 v))) = true := allB_eq_true.1 hl3 _ hk3
+        (lane (SP r2) 32 4294967295 (rkL RK3 v))) = true := allB_true_iff.1 hl3 _ hk3
   rw [hcl3, hP13, hP23] at hv3
   simp only [Nat.beq_refl, Bool.not_true, Bool.false_or] at hv3
   generalize lane (SP r2) 32 4294967295 (rkL RK3 v) = o at hv3
@@ -92,7 +93,7 @@ theorem e14_complete {n : Nat} (hn : n = 16384) (M : IsModel (⊤ : Subgroup X) 
     obtain ⟨hq, hi, hTG, hc1', hc2', hc3'⟩ := s14_tg hv3
     generalize Nat.land (Nat.shiftRight o 1) 1023 = q at hq hTG hc3'
     generalize Nat.shiftRight (Nat.shiftRight o 1) 10 = i at hi hc1' hc2' hc3'
-    have hw : l16 (TG q) 3 < n := Nat.le_of_ble_eq_true (allB_eq_true.1 htg q hq)
+    have hw : l16 (TG q) 3 < n := Nat.le_of_ble_eq_true (allB_true_iff.1 htg q hq)
     generalize l16 (TG q) 3 = w at hw hTG hc3'
     obtain ⟨hH3, hH3t⟩ := hHL i hi
     have c3 := s14_conj_eq M hH3 hv hw hc3'
@@ -102,8 +103,8 @@ theorem e14_complete {n : Nat} (hn : n = 16384) (M : IsModel (⊤ : Subgroup X) 
     obtain ⟨a0, a1, a2, a3⟩ := s14_e14Im (t := t) (u1 := u1) (u2 := u2) (v := w) (by omega)
       (by omega) (by omega) (by omega)
     refine ⟨dec (l16 HL i) * h, ?_, q, hq, fun k hk => ?_⟩
-    · rw [← mul_inv_eq_iff_eq_mul, s14_conj_mul, hht, mul_inv_cancel_right, ct3]
-    · rw [hTG, s14_conj_mul, ← hγ]
+    · rw [← mul_inv_eq_iff_eq_mul, CFSG.conj_frob_eq, hht, mul_inv_cancel_right, ct3]
+    · rw [hTG, CFSG.conj_frob_eq, ← hγ]
       interval_cases k
       · rw [a0, g0, ct3]
       · rw [a1, g1, cu1]

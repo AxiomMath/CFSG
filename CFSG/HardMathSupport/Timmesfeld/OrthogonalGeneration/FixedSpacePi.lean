@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.FixedSpaceNum
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.OrthJ
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.Simple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -23,19 +24,6 @@ section Perfect
 
 variable {K : Type} [Field K] [IsF2 K] {V : Type*} [AddCommGroup V] [Module K V]
   {Q : QuadraticForm K V}
-
-theorem exists_noncomm_of_perfect {G : Type*} [Group G] [Nontrivial G] (h : commutator G = ⊤) :
-    ∃ a b : G, a * b ≠ b * a := by
-  by_contra hne
-  push Not at hne
-  obtain ⟨x, hx⟩ := exists_ne (1 : G)
-  have hx' : x ∈ commutator G := h ▸ Subgroup.mem_top x
-  have hle : commutator G ≤ ⊥ := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro g _ k _
-    rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-    exact hne g k
-  exact hx (Subgroup.mem_bot.mp (hle hx'))
 
 theorem commutator_elementaryGroup_eq_top_of_isometry_plus {m : ℕ} (hm : 3 ≤ m)
     (φ : V ≃ₗ[K] (Fin m ⊕ Fin m → K)) (hφ : ∀ v, quadPlus m K (φ v) = Q v) :
@@ -96,7 +84,7 @@ theorem isSimpleGroup_of_isStdSpace {ε : Bool} {n : ℕ} (hn : 1 ≤ n) (hε : 
 theorem exists_noncomm_of_isStdSpace {ε : Bool} {n : ℕ} (hn : 1 ≤ n) (hε : ε = true → 2 ≤ n)
     (h : IsStdSpace ε Q' (n + 1)) : ∃ a b : ↥(elementaryGroup Q'), a * b ≠ b * a := by
   have : Nontrivial ↥(elementaryGroup Q') := (isSimpleGroup_of_isStdSpace hn hε h).toNontrivial
-  refine exists_noncomm_of_perfect ?_
+  refine exists_mul_ne_of_perfect ?_
   cases ε
   · obtain ⟨φ, hφ⟩ := h
     exact commutator_elementaryGroup_eq_top_of_isometry_minus (by omega) φ hφ

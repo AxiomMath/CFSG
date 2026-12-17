@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.OrthE1Steps
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaMinusPiecesOrders
 
 public section
 
@@ -10,18 +12,6 @@ open CFSG CFSG.Open CFSG.Open.StatedAPI CFSG.Assembly.LowTwoRank CFSG.RankThree.
   CFSG.RankThree.GF2n.Stroth80 CFSG.RankThree.GF2n.Smith81
 open CFSG.ComponentClassification.RankTwoClassical
 open scoped Matrix
-
-theorem kfs_card_eq_two_pow (K : Type) [Field K] [Finite K] [CharP K 2] :
-    ∃ k : ℕ, 1 ≤ k ∧ Nat.card K = 2 ^ k := by
-  let := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  have hcard : Nat.card K = 2 ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hn]
-  have h1 : 1 < Nat.card K := Finite.one_lt_card
-  refine ⟨(n : ℕ), ?_, hcard⟩
-  rcases Nat.eq_zero_or_pos (n : ℕ) with h0 | h0
-  · rw [h0, pow_zero] at hcard
-    omega
-  · exact h0
 
 theorem kfs_odd_sq_sub_one {q : ℕ} (h2 : 2 ∣ q) (h1 : 1 ≤ q) : Odd (q ^ 2 - 1) := by
   have hd : 2 ∣ q ^ 2 := dvd_pow h2 two_ne_zero
@@ -41,7 +31,7 @@ theorem kfs_sylow_two_card {G : Type*} [Group G] [Finite G] {a m : ℕ} (hm : Od
     (hG : Nat.card G = 2 ^ a * m) (P : Sylow 2 G) : Nat.card P = 2 ^ a := by
   have hm0 : m ≠ 0 := fun h => by simp [h] at hm
   rw [Sylow.card_eq_multiplicity, hG, Nat.factorization_mul (by positivity) hm0,
-    Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply,
+    add_apply, Nat.factorization_pow, smul_apply,
     Nat.Prime.factorization_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd
       (fun h => (Nat.not_even_iff_odd.2 hm) (even_iff_two_dvd.2 h)),
@@ -78,18 +68,6 @@ theorem kfs_natCard_plus {K : Type} [Field K] [Finite K] [CharP K 2] (h4 : 4 ≤
   have hle : 1 ≤ Nat.card K ^ 2 := Nat.one_le_pow _ _ (by omega)
   have key : ((Nat.card ↥(StatedOmega (StatedQuadPlus 2 K)) : ℕ) : ℤ) =
       ((Nat.card K ^ 2 * (Nat.card K ^ 2 - 1) ^ 2 : ℕ) : ℤ) := by
-    rw [h]
-    push_cast [Nat.cast_sub hle]
-    ring
-  exact_mod_cast key
-
-theorem kfs_natCard_minus {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
-    (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
-    Nat.card ↥(StatedOmega (StatedQuadMinus 2 K b c)) = Nat.card K ^ 2 * (Nat.card K ^ 4 - 1) := by
-  have h := orthE2_card_omega_minus_two hirr
-  have hle : 1 ≤ Nat.card K ^ 4 := Nat.one_le_pow _ _ Nat.card_pos
-  have key : ((Nat.card ↥(StatedOmega (StatedQuadMinus 2 K b c)) : ℕ) : ℤ) =
-      ((Nat.card K ^ 2 * (Nat.card K ^ 4 - 1) : ℕ) : ℤ) := by
     rw [h]
     push_cast [Nat.cast_sub hle]
     ring
@@ -162,7 +140,7 @@ theorem kfs_perfect_minus {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
 
 theorem omega4Basic_holds : Omega4BasicStatement := by
   intro K _ _ _ h4
-  obtain ⟨k, hk, hq⟩ := kfs_card_eq_two_pow K
+  obtain ⟨k, hk, hq⟩ := spHomTriv_card K
   have hK2 : 2 ∣ Nat.card K := by
     rw [hq]
     exact dvd_pow_self 2 (by omega)
@@ -171,7 +149,7 @@ theorem omega4Basic_holds : Omega4BasicStatement := by
   · exact kfs_omega4Basic_of_parts (kfs_perfect_plus h4) (kfs_center_plus h4) hq
       ((kfs_odd_sq_sub_one hK2 hK1).pow) (kfs_natCard_plus h4)
   · exact kfs_omega4Basic_of_parts (kfs_perfect_minus hirr) (kfs_center_minus hirr) hq
-      (kfs_odd_pow_four_sub_one hK2 hK1) (kfs_natCard_minus hirr)
+      (kfs_odd_pow_four_sub_one hK2 hK1) (LocalAnalysis.UniquenessCase.UC22.KOrdNat.card_statedOmega_quadMinus_two_eq hirr)
 
 local instance kfsMulAction (K : Type) [Field K] : MulAction ↥(StatedSL 2 K) (Fin 2 → K) where
   smul g v := Matrix.mulVec ((g : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) v
@@ -248,7 +226,7 @@ theorem kfs_exists_fixed {K : Type} [Field K] [Finite K] [CharP K 2]
     ∃ v : Fin 2 → K, v ≠ 0 ∧ ∀ g ∈ P, g • v = v := by
   classical
   have hcard := IsPGroup.card_modEq_card_fixedPoints hP (Fin 2 → K)
-  obtain ⟨k, hk, hq⟩ := kfs_card_eq_two_pow K
+  obtain ⟨k, hk, hq⟩ := spHomTriv_card K
   have hK2 : 2 ∣ Nat.card K := by
     rw [hq]
     exact dvd_pow_self 2 (by omega)

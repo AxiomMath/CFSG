@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item134HoldsTools
 import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.Sec14.Item1417
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -33,7 +35,7 @@ theorem conj_eq_of_mem_normalizer {w : G} (hw : w ∈ Subgroup.normalizer (A : S
       Subtype.ext (by simp)
     rw [he] at h
     exact h
-  rcases eq_of_mem_zpowers_of_pow_three hg3 hmem with h1 | h1 | h1
+  rcases mem_zpowers_cube hg3 hmem with h1 | h1 | h1
   · exfalso
     apply hg1
     have e : g = w⁻¹ * (w * g * w⁻¹) * w := by group
@@ -113,7 +115,7 @@ theorem card_le_ncard_orbitIn {F : Subgroup G}
       mul_mem (inv_mem (hpreN τ)) (hpreN σ)
     have h3 : A.normalizerMonoidHom ⟨(pre τ)⁻¹ * pre σ, hN⟩ = 1 := by
       refine MulEquiv.ext fun y => Subtype.ext ?_
-      rw [MulAut.one_apply, Sec4.normalizerMonoidHom_apply_coe]
+      rw [MulAut.one_apply, StandardType.GGRootNorm.coe_normalizerMonoidHom]
       exact hcent y y.2
     have h4 : (⟨(pre τ)⁻¹ * pre σ, hN⟩ : ↥(Subgroup.normalizer (A : Set G))) =
         (⟨pre τ, hpreN τ⟩)⁻¹ * ⟨pre σ, hpreN σ⟩ := rfl
@@ -161,7 +163,7 @@ theorem not_mem_zpowers_symm (hA : Late.IsE27 A) {c' d : G} (hc'1 : c' ≠ 1)
     (hdA : d ∈ A) (hdc : d ∉ Subgroup.zpowers c') : c' ∉ Subgroup.zpowers d := by
   intro h
   apply hdc
-  rcases eq_of_mem_zpowers_of_pow_three (hA.1.2 d hdA) h with h1 | h1 | h1
+  rcases mem_zpowers_cube (hA.1.2 d hdA) h with h1 | h1 | h1
   · exact absurd h1 hc'1
   · rw [h1]
     exact Subgroup.mem_zpowers d
@@ -240,7 +242,7 @@ theorem omegaA_facts_of_case2 (hA : Late.IsE27 A) {c' d : G} (hc'A : c' ∈ A) (
     intro w₁ h₁ w₂ h₂ y hy
     have hc := congrArg Subtype.val (hab.1.is_comm.comm ⟨_, hρ w₁ h₁⟩ ⟨_, hρ w₂ h₂⟩)
     have hcy := congrArg (fun σ : MulAut ↥A => ((σ ⟨y, hy⟩ : ↥A) : G)) hc
-    simpa [Sec4.normalizerMonoidHom_apply_coe] using hcy
+    simpa [CFSG.StandardType.GGRootNorm.coe_normalizerMonoidHom] using hcy
   have hfin : (omegaA A).Finite := Set.toFinite _
   have hOF : orbitIn P F ⊆ omegaA A := by
     rcases hΩ with ⟨h, -⟩ | ⟨a, -, -, h, -⟩
@@ -355,7 +357,7 @@ theorem omegaA_facts_of_case2 (hA : Late.IsE27 A) {c' d : G} (hc'A : c' ∈ A) (
       rw [← map_pow, show (⟨x, hPN hxP⟩ : ↥(Subgroup.normalizer (A : Set G))) ^ 3 =
         ⟨x ^ 3, pow_mem (hPN hxP) 3⟩ from Subtype.ext (by simp)] at h'
       exact h'
-    refine centralizer_singleton_le_normalizer_zpowers c' ?_
+    refine ggCentralizer_le_normalizer_zpowers c' ?_
     rw [Subgroup.mem_centralizer_singleton_iff]
     calc x ^ 3 * c' = x ^ 3 * c' * (x ^ 3)⁻¹ * x ^ 3 := by group
       _ = c' * x ^ 3 := by rw [hcent]
@@ -404,19 +406,19 @@ theorem omegaA_facts_of_case2 (hA : Late.IsE27 A) {c' d : G} (hc'A : c' ∈ A) (
       rwa [e, Subgroup.map_id] at h'
     have hΩ1 : Subgroup.zpowers (c' * b₁) ∈ omegaA A := hb₁ ▸ hFΩ x hxP
     have hΩ2 : Subgroup.zpowers (c' * b₂) ∈ omegaA A := hb₂ ▸ hFΩ _ (mul_mem hxP hxP)
-    rcases eq_of_mem_zpowers_of_pow_three hd3 hb with rfl | rfl | rfl
+    rcases mem_zpowers_cube hd3 hb with rfl | rfl | rfl
     · rw [mul_one]
       exact hF1
-    · rcases eq_of_mem_zpowers_of_pow_three hd3 hb₁D with h1 | h1 | h1
+    · rcases mem_zpowers_cube hd3 hb₁D with h1 | h1 | h1
       · exact absurd h1 hb₁1
       · rwa [← h1]
-      · rcases eq_of_mem_zpowers_of_pow_three hd3 hb₂D with h2 | h2 | h2
+      · rcases mem_zpowers_cube hd3 hb₂D with h2 | h2 | h2
         · exact absurd h2 hb₂1
         · rwa [← h2]
         · exact absurd (h1.trans h2.symm) hb₁₂
-    · rcases eq_of_mem_zpowers_of_pow_three hd3 hb₁D with h1 | h1 | h1
+    · rcases mem_zpowers_cube hd3 hb₁D with h1 | h1 | h1
       · exact absurd h1 hb₁1
-      · rcases eq_of_mem_zpowers_of_pow_three hd3 hb₂D with h2 | h2 | h2
+      · rcases mem_zpowers_cube hd3 hb₂D with h2 | h2 | h2
         · exact absurd h2 hb₂1
         · exact absurd (h1.trans h2.symm) hb₁₂
         · rwa [← h2]
@@ -514,7 +516,7 @@ theorem omegaA_eq_or_facts (h134 : Item134) (h48 : Sec4.Item4_8) (h415 : Sec4.It
   have hS := center_sylow_eq_zpowers_of_quot_j2 h415 hθ3 hpt.hj hdL hd.ne_d S3 hdS hSd
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({d} : Set G)) :=
     h.toTheoremFourHyp.sectionFourHyp
-      (centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd.ne_d)
+      (AGLEmbedding.centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd.ne_d)
   have hJq := residual_inf_centralizer_quasisimple_of_quot h415 hθ3 hθs hpt.hj hdL hd.ne_d
     ⟨S3, hdS, hSd⟩
   obtain ⟨K, hK, hJK⟩ :=
@@ -590,7 +592,7 @@ theorem step152ConfW_of_Wd
       (Proof152WE.card_zpowers_eq_three hA (hEA he) he1) hne
     exact heΩ (hbe ▸ hpts b hb)
   have hPd : P ≤ Subgroup.centralizer ({d} : Set G) := by
-    rw [← centralizer_singleton_eq_of_zpowers_eq hed]
+    rw [← centralizer_eq_of_zpowers_eq hed]
     exact hPe
   exact hWd Y M X c' L' d p P T K S hpt hd hP hT hK hθ hn hps hfs hfr hΩ hWdd hDΩ hpts hPd
 

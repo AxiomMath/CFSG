@@ -6,6 +6,12 @@ public import CFSG.Monster.AxisCount.DenseShort
 public import CFSG.Monster.B.Rep4371.Raw
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -39,50 +45,25 @@ theorem popcT_eq (k a : ℕ) : popcT k a = Model.popcN k a := by
 theorem selB_eq (b m : ℕ) (hb : b = 0 ∨ b = 1) : selB b m = if b = 1 then m else 0 := by
   rcases hb with rfl | rfl <;> simp [selB]
 
-theorem bitN_le (x i : ℕ) : bitN x i = 0 ∨ bitN x i = 1 := by
-  rw [bitN_eq]
-  cases x.testBit i <;> simp
-
 theorem du_ok : ∀ i < 24, fld(DU, Nat.mul (nat_lit 12) i, nat_lit 4095) = Model.dualN (2 ^ i) := by
   decide +kernel
-
-theorem shl_one (i : ℕ) : Nat.shiftLeft (nat_lit 1) i = 2 ^ i := by
-  change 1 <<< i = _
-  rw [Nat.shiftLeft_eq, Nat.one_mul]
-
-theorem beq_true {a b : ℕ} : Nat.beq a b = true ↔ a = b := by simp
-
-theorem blt_true {a b : ℕ} : Nat.blt a b = true ↔ a < b := by simp [Nat.blt_eq]
-
-theorem bRec_true {c t e : Bool} :
-    Bool.rec (motive := fun _ => Bool) e t c = true ↔ (c = true ∧ t = true) ∨ (c = false ∧ e = true) := by
-  cases c <;> simp
-
-theorem bAnd_true {a b : Bool} : bAnd(a, b) = true ↔ a = true ∧ b = true := by
-  cases a <;> simp
-
-theorem nIf_eq (c : Bool) (t e : ℕ) : nIf(c, t, e) = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem coordOf_pauliQ' (y : Model.Pauli) : coordOf (pauliQ y) = (toC y.a, toD y.d) :=
-  coordOf_spinEquiv _
 
 theorem short_odd {a th wc pc d i : ℕ} (hth : th = Model.thetaN a) (hwc : wc = Model.wordN (cOf a))
     (hpc : pc = pK wc) (h : oddOK a th wc pc d i = true) : IsShortCoord (toC a, toD d) := by
   unfold oddOK at h
-  simp only [bAnd_true, beq_true, blt_true] at h
+  simp only [CFSG.band_true, CFSG.beq_eq_true, CFSG.blt_eq_true] at h
   obtain ⟨hi, ha, hd⟩ := h
   set c := cOf a with hc
   have hc0 : c.testBit 0 = false := by
-    rw [hc, cOf, nIf_eq]
+    rw [hc, cOf, CFSG.nIf_eq]
     by_cases h0 : Nat.beq (Nat.land a (nat_lit 1)) (nat_lit 0) = true
     · simp only [h0, ↓reduceIte]
-      have : a &&& 1 = 0 := beq_true.1 h0
+      have : a &&& 1 = 0 := CFSG.beq_eq_true.1 h0
       rw [Nat.testBit_zero]
       have h2 : a % 2 = 0 := by rw [← Nat.and_one_is_mod]; exact this
       simp [h2]
     · simp only [h0, Bool.false_eq_true, ↓reduceIte]
-      have h1 : a &&& 1 ≠ 0 := fun e => h0 (beq_true.2 e)
+      have h1 : a &&& 1 ≠ 0 := fun e => h0 (CFSG.beq_eq_true.2 e)
       rw [Nat.and_one_is_mod] at h1
       have h2 : a % 2 = 1 := by omega
       change (a ^^^ 63).testBit 0 = false
@@ -106,7 +87,7 @@ theorem short_odd {a th wc pc d i : ℕ} (hth : th = Model.thetaN a) (hwc : wc =
   have h := isShortCoord_labelElt (.inr (.inr (.inl (π₀ (toC c), ⟨i, hi⟩))) : ShortLabel)
   have e := pauliQ_odd' c hc0 ⟨i, hi⟩
   simp only [labelElt] at h
-  rw [← e, coordOf_pauliQ'] at h
+  rw [← e, CFSG.Monster.AxisCount.coordOf_pauliQ] at h
   rw [hoc] at h
   rw [hd']
   exact h
@@ -167,7 +148,7 @@ theorem short_oct {a th d δ a0 w : ℕ} {ok8 : Bool} (hth : th = Model.thetaN a
     (hw : w = Model.wordN a0) (hok : ok8 = true → Model.popcN 24 w = 8)
     (h : octOK a th d δ a0 w ok8 = true) : IsShortCoord (toC a, toD d) := by
   unfold octOK at h
-  simp only [bAnd_true, beq_true] at h
+  simp only [CFSG.band_true, CFSG.beq_eq_true] at h
   obtain ⟨h8, hsub, hc0, ha, hd⟩ := h
   have h8' := hok h8
   rw [hw] at h8' hsub
@@ -180,15 +161,15 @@ theorem short_oct {a th d δ a0 w : ℕ} {ok8 : Bool} (hth : th = Model.thetaN a
     rcases Nat.mod_two_eq_zero_or_one (Model.popcN 24 δ / 2) with h | h <;> simp [h, selB]
   rw [hsel] at ha
   have h := short_octW h8' hsub hev
-  rw [← pauliQ_octW, coordOf_pauliQ'] at h
+  rw [← pauliQ_octW, CFSG.Monster.AxisCount.coordOf_pauliQ] at h
   rw [hd, hth, dualT_eq, ← ha]
   exact h
 
 theorem short_pair {a d i j : ℕ} (h : pairOK a d i j = true) : IsShortCoord (toC a, toD d) := by
   unfold pairOK at h
-  simp only [bRec_true, beq_true, blt_true, Bool.false_eq_true, and_false, or_false] at h
+  simp only [bRec_true, CFSG.beq_eq_true, CFSG.blt_eq_true, Bool.false_eq_true, and_false, or_false] at h
   obtain ⟨hij, hj, ha, hd⟩ := h
-  rw [shl_one, shl_one, dualT_eq] at hd
+  rw [CFSG.bmS_shl, CFSG.bmS_shl, dualT_eq] at hd
   have hi : i < 24 := by omega
   have hne : (⟨i, hi⟩ : Fin 24) ≠ ⟨j, hj⟩ := fun e => by
     have := congrArg Fin.val e
@@ -200,13 +181,13 @@ theorem short_pair {a d i j : ℕ} (h : pairOK a d i j = true) : IsShortCoord (t
     have h := isShortCoord_labelElt (.inl ⟨(⟨i, hi⟩, ⟨j, hj⟩), hlt⟩ : ShortLabel)
     have e := pauliQ_minus hne
     simp only [labelElt] at h
-    rw [← e, coordOf_pauliQ'] at h
+    rw [← e, CFSG.Monster.AxisCount.coordOf_pauliQ] at h
     exact h
   · rw [ha, hd]
     have h := isShortCoord_labelElt (.inr (.inl ⟨(⟨i, hi⟩, ⟨j, hj⟩), hlt⟩) : ShortLabel)
     have e := pauliQ_plus hne
     simp only [labelElt] at h
-    rw [← e, coordOf_pauliQ'] at h
+    rw [← e, CFSG.Monster.AxisCount.coordOf_pauliQ] at h
     exact h
 
 theorem isShortCoord_of_entryOK {a d p : ℕ} (h : entryOK a (ctxOf a) d p = true) :
@@ -218,11 +199,11 @@ theorem isShortCoord_of_entryOK {a d p : ℕ} (h : entryOK a (ctxOf a) d p = tru
   rw [bRec_true, bRec_true, bRec_true] at h
   rcases h with ⟨-, h⟩ | ⟨-, ⟨-, h⟩ | ⟨-, ⟨-, h⟩ | ⟨-, h⟩⟩⟩
   · refine short_odd (thetaT_eq a) ?_ rfl h
-    rw [nIf_eq, cOf, nIf_eq]
+    rw [CFSG.nIf_eq, cOf, CFSG.nIf_eq]
     split_ifs <;> exact wordT_eq _
   · cases f
-    · exact short_oct (thetaT_eq a) (wordT_eq a) (fun h8 => by rw [← popcT_eq]; exact beq_true.1 h8) h
-    · exact short_oct (thetaT_eq _) (wordT_eq _) (fun h8 => by rw [← popcT_eq]; exact beq_true.1 h8) h
+    · exact short_oct (thetaT_eq a) (wordT_eq a) (fun h8 => by rw [← popcT_eq]; exact CFSG.beq_eq_true.1 h8) h
+    · exact short_oct (thetaT_eq _) (wordT_eq _) (fun h8 => by rw [← popcT_eq]; exact CFSG.beq_eq_true.1 h8) h
   · exact short_pair h
   · exact absurd h (by simp)
 

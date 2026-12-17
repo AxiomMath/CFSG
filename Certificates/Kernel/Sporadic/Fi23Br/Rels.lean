@@ -3,7 +3,6 @@ module
 
 public import CFSG.Sporadic.Fi23.SimpleBase
 public import CFSG.Sporadic.Bridge.Common
-public import CFSG.Sporadic.Presentation.Fi23
 public import Certificates.Data.CFSGNative.Bridge.Fi23GPL
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 public import Certificates.Kernel.Sporadic.RelSeg
@@ -31,11 +30,17 @@ import Certificates.Kernel.Sporadic.OrdCommon
 public import CFSG.Blueprint.MatrixSeedIdentification
 public import CFSG.F3.SepSpec
 public import CFSG.Perm.ChainSpec
-public import CFSG.Sporadic.Fi23.CertificateBase
 public import CFSG.Sporadic.Fi23.SlpSpec
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.Sporadic.Th.OrbitSpec
 public import Certificates.Kernel.Sporadic.Fi23Br.RelC
+public meta import CFSG.Certificates.CosetTablePresented
+public import CFSG.Sporadic.Presentation.Common
+public import CFSG.Sporadic.Presentation.Fi23Inputs
+public import Certificates.Certificate9111
+public meta import Certificates.Data.CFSGNative.Fi23.Certificate
+public meta import Mathlib
+public meta import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 
 public section
 

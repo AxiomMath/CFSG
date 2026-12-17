@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.KFacts.AutKinds
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -74,7 +75,7 @@ theorem liftHom_conj (e₁ : K ≃* SpecialLinearGroup (Fin 3) F) (g : K) :
       conjAut 3 F (SpecialLinearGroup.toGL (e₁ g)) := by
   have h : MulAut.congr e₁ (MulAut.conj g) =
       CatalogueBHigherLinearAction.slConjugation 3 F (SpecialLinearGroup.toGL (e₁ g)) := by
-    rw [CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj]
+    rw [congr_mulAutConj]
     refine MulEquiv.ext fun y => ?_
     apply SpecialLinearGroup.toGL_injective
     rw [CatalogueBHigherLinearAction.toGL_slConjugation]

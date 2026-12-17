@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Curtis.Coordinator.FFSL3Diag
 import CFSG.Quasithin.MS93.ML3Split
 import CFSG.Quasithin.MS93.S36SpEType
 public import CFSG.Quasithin.Background.FFC8A
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -136,7 +137,7 @@ private theorem false_of_sl3_of_center_bot {K : Type} [Group K] {F : Type} [Fiel
   obtain ⟨hn, -, hc⟩ := isPSL_quot_of_equiv_statedSL_three hF e'
   have hne : n = e := by
     by_contra hne
-    exact ne_of_two_part (two_part_ordA_two hn) (two_part_ordA_two he1) (N := n * 3) (N' := e * 3)
+    exact ne_of_two_part (H13.L1295B.two_part_ordA_two hn) (H13.L1295B.two_part_ordA_two he1) (N := n * 3) (N' := e * 3)
       (by omega) (hc.symm.trans hcard)
   subst hne
   obtain ⟨z, hz, hz1⟩ := exists_ne_one_mem_center_statedSL_three hF hev
@@ -169,7 +170,7 @@ theorem core_classify
     intro n F _ _ hF e'
     obtain ⟨hn, -, hc⟩ := isPSL_quot_of_equiv_statedSL_three hF e'
     by_contra hne
-    exact ne_of_two_part (two_part_ordA_two hn) (two_part_ordA_two he1) (N := n * 3) (N' := e * 3)
+    exact ne_of_two_part (H13.L1295B.two_part_ordA_two hn) (H13.L1295B.two_part_ordA_two he1) (N := n * 3) (N' := e * 3)
       (by omega) (hc.symm.trans hcard)
   obtain ⟨⟨-, hcases⟩, -⟩ := h51 V hV J K hB
   rcases hcases with hi | hii | ⟨n, hiii⟩ | hiv
@@ -184,22 +185,22 @@ theorem core_classify
       have hne := hsl3 hF (FFC.equivOfRealizes (FFModel.nat_faithful _) hπ)
       subst hne
       exact Or.inl ⟨F, iF, fF, π, hF,
-        ⟨FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ, hπ.1⟩, hπ⟩
+        ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ, hπ.1⟩, hπ⟩
     ·
       let e' := FFC.equivOfRealizes (FFModel.nat_faithful _) hπ
       have hn2 : 2 ≤ n := by
         by_contra hlt
-        have hn1 := R3c2.one_le_of_natCard_eq_two_pow hF
+        have hn1 := one_le_of_card_field hF
         rw [show n = 1 by omega] at hF
         exact R3c2.not_isQuasisimple_statedSp_two (hF.trans (pow_one 2)) e'.symm hq
       exact (S36E.ordA_two_ne_ordBC_two (n := e) hn2
         (hcard.symm.trans (card_quot_of_equiv_statedSp hF hn2 e'))).elim
     ·
-      have : CharP F 2 := FFC.charP_two_of_card_pow hF
+      have : CharP F 2 := Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
       let e' := FFC.equivOfRealizes (FFC.zornQ_faithful _ le_rfl) hπ
       have hn2 : 2 ≤ n := by
         by_contra hlt
-        have hn1 := R3c2.one_le_of_natCard_eq_two_pow hF
+        have hn1 := one_le_of_card_field hF
         rw [show n = 1 by omega] at hF
         exact R3c2.not_isQuasisimple_quasithinG2_two (hF.trans (pow_one 2)) e'.symm hq
       exact (ordA_two_ne_ordG2 he1 hn2
@@ -207,7 +208,7 @@ theorem core_classify
     ·
       obtain ⟨F, iF, fF, hF, π, hπ⟩ := id hG2d
       have hF2 : Nat.card F = 2 := hF.trans (pow_one 2)
-      have : CharP F 2 := FFC.charP_two_of_card_pow hF
+      have : CharP F 2 := Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
       let e' := FFC.equivOfRealizes (FFC.zornQ_faithful _ (Subgroup.commutator_le_self _)) hπ
       obtain ⟨-, hc⟩ := card_quot_of_equiv_g2Derived hF2 e'
       exact (S32.ordA_two_ne_6048 he1 (hcard.symm.trans hc)).elim
@@ -244,7 +245,7 @@ theorem core_classify
     have hne := hsl3 hF (FFC.equivOfRealizes (FFModel.nat_faithful _) (hreal 0))
     subst hne
     exact Or.inr ⟨F, iF, fF, π, I, hF,
-      ⟨FFC.injective_of_faithful_sec (FFModel.nat_faithful _) (hreal 0), (hreal 0).1⟩, hind, hsup,
+      ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) (hreal 0), (hreal 0).1⟩, hind, hsup,
       hreal⟩
   · obtain ⟨-, hn, π, U₁, U₂, -, h1, -⟩ := hiii
     exact (false_of_equiv_statedSL_zmod hR hn

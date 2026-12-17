@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.DeltaPrimePullback
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K63ThreeHolds
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.OUpperTwoSup
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -236,7 +237,7 @@ private theorem deltaB_card {D : Data G} {V₀ V L : Subgroup G} (c : A5Data18 D
     Nat.card ↥(deltaB D) = 5 * Nat.card ↥(CFSG.pCore 2 ↥D.M) := by
   unfold deltaB
   rw [Subgroup.card_map_of_injective D.M.subtype_injective,
-    CFSG.ABGLocalTools.card_comap_mk' (CFSG.pCore 2 ↥D.M) (deltaCyclicR D),
+    HardMathSupport.Timmesfeld.Balance.Alt.card_comap_mk (CFSG.pCore 2 ↥D.M) (deltaCyclicR D),
     deltaR_card c, Nat.mul_comm]
 
 private theorem deltaB_inf_pCoreOf_sup (D : Data G) :
@@ -379,7 +380,7 @@ private theorem deltaB_sup_inFSq_one {D : Data G} {V₀ V L : Subgroup G}
       Subgroup.subgroupOf_self, Subgroup.map_top_of_surjective _
         (QuotientGroup.mk'_surjective _)]
   have hQR : IsPGroup 2 (Bar2 H ⧸ R) :=
-    uc22s21rb_isPGroup_quotient hS0 hRS
+    isPGroup_quotient_of_sup_eq_top hS0 hRS
   have hRq : IsPGroup 5 R := by
     refine IsPGroup.of_card (n := 1) ?_
     change Nat.card ↥(UC22.barImage H (deltaB D)) = 5 ^ 1
@@ -463,7 +464,7 @@ theorem gap_18_4_Delta_of
     norm_num at hle
   have hL2two : IsL2 (Bar2 L) 2 := by
     obtain ⟨e⟩ := c.alt
-    exact CFSG.Quasithin.H13.A5.lieModel_of_alternating_five e
+    exact OddStandard.Seitz77.lieModel_of_alt e
   have hNof : S17.nOf L = 2 := S17.nOf_eq_of_isL2 hL2two
   have hL2 : IsL2 (Bar2 L) (S17.nOf L) ∨ IsSz (Bar2 L) (S17.nOf L) := by
     rw [hNof]

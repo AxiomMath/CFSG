@@ -4,6 +4,10 @@ public import CFSG.RankThree.SteinbergR3ECoprimeRankOne
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LinearAlgebra.LinearGroups.LinearTwo
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSCSubfieldCentralizer
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public section
 
@@ -23,68 +27,13 @@ section Matrices
 
 variable {K : Type*} [Field K]
 
-theorem mul_self_eq_trace_smul_sub_det_smul (M : Matrix (Fin 2) (Fin 2) K) :
-    M * M = M.trace • M - M.det • (1 : Matrix (Fin 2) (Fin 2) K) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two, Matrix.det_fin_two] <;> ring
-
-theorem det_smul_one_add_smul (M : Matrix (Fin 2) (Fin 2) K) (x y : K) :
-    (x • (1 : Matrix (Fin 2) (Fin 2) K) + y • M).det = x ^ 2 + x * y * M.trace + y ^ 2 * M.det := by
-  simp [Matrix.det_fin_two, Matrix.trace_fin_two]
-  ring
-
 theorem smul_one_add_smul_mul (M : Matrix (Fin 2) (Fin 2) K) (x y x' y' : K) :
     (x • (1 : Matrix (Fin 2) (Fin 2) K) + y • M) * (x' • 1 + y' • M) =
       (x * x' - y * y' * M.det) • (1 : Matrix (Fin 2) (Fin 2) K) +
         (x * y' + x' * y + y * y' * M.trace) • M := by
-  have h := mul_self_eq_trace_smul_sub_det_smul M
+  have h := cayley_hamilton_two M
   simp only [add_mul, mul_add, smul_mul_smul_comm, one_mul, mul_one, h, smul_sub, smul_smul]
   module
-
-theorem exists_eq_smul_one_add_smul {M N : Matrix (Fin 2) (Fin 2) K}
-    (hM : ∀ c : K, M ≠ c • (1 : Matrix (Fin 2) (Fin 2) K)) (h : N * M = M * N) :
-    ∃ x y : K, N = x • (1 : Matrix (Fin 2) (Fin 2) K) + y • M := by
-  have e00 := congrFun (congrFun h 0) 0
-  have e01 := congrFun (congrFun h 0) 1
-  have e10 := congrFun (congrFun h 1) 0
-  simp only [Matrix.mul_apply, Fin.sum_univ_two] at e00 e01 e10
-  by_cases hb : M 0 1 = 0
-  · by_cases hc : M 1 0 = 0
-    · have had : M 0 0 - M 1 1 ≠ 0 := by
-        intro h0
-        apply hM (M 0 0)
-        ext i j
-        fin_cases i <;> fin_cases j <;> simp [hb, hc, sub_eq_zero.mp h0]
-      have h01 : N 0 1 = 0 := by
-        have : N 0 1 * (M 0 0 - M 1 1) = 0 := by rw [hb] at e01; linear_combination -e01
-        exact (mul_eq_zero.mp this).resolve_right had
-      have h10 : N 1 0 = 0 := by
-        have : N 1 0 * (M 0 0 - M 1 1) = 0 := by rw [hc] at e10; linear_combination e10
-        exact (mul_eq_zero.mp this).resolve_right had
-      refine ⟨N 0 0 - (N 0 0 - N 1 1) / (M 0 0 - M 1 1) * M 0 0,
-        (N 0 0 - N 1 1) / (M 0 0 - M 1 1), ?_⟩
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [hb, hc, h01, h10]
-      field_simp
-      ring
-    · have h01 : N 0 1 = 0 := by
-        have : N 0 1 * M 1 0 = 0 := by rw [hb] at e00; linear_combination e00
-        exact (mul_eq_zero.mp this).resolve_right hc
-      refine ⟨N 0 0 - N 1 0 / M 1 0 * M 0 0, N 1 0 / M 1 0, ?_⟩
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [hb, h01]
-      · field_simp
-      · field_simp
-        linear_combination e10
-  · refine ⟨N 0 0 - N 0 1 / M 0 1 * M 0 0, N 0 1 / M 0 1, ?_⟩
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp
-    · field_simp
-    · field_simp
-      linear_combination -e00
-    · field_simp
-      linear_combination -e01
 
 theorem eq_of_smul_one_add_smul_eq {M : Matrix (Fin 2) (Fin 2) K}
     (hM : ∀ c : K, M ≠ c • (1 : Matrix (Fin 2) (Fin 2) K)) {x y x' y' : K}
@@ -110,11 +59,6 @@ section Lift
 
 variable {K : Type*} [Field K]
 
-theorem mul_scalar_eq_smul (B : Matrix (Fin 2) (Fin 2) K) (c : K) :
-    B * Matrix.scalar (Fin 2) c = c • B := by
-  ext i j
-  simp [Matrix.scalar_apply, Matrix.mul_diagonal, mul_comm]
-
 theorem commute_of_mk_commute {A N : GL (Fin 2) K}
     (hA2 : ProjGenLinGroup.mk A ^ 2 ≠ 1)
     (h : ProjGenLinGroup.mk N * ProjGenLinGroup.mk A =
@@ -130,7 +74,7 @@ theorem commute_of_mk_commute {A N : GL (Fin 2) K}
   have hmat : (u : K) • (Nm * Am) = Am * Nm := by
     have := congrArg (fun B : GL (Fin 2) K => (B : Matrix (Fin 2) (Fin 2) K)) hu
     simp only [Units.val_mul, GeneralLinearGroup.coe_scalar] at this
-    rw [mul_scalar_eq_smul] at this
+    rw [mul_scalar_two] at this
     exact this
   have hconj : (u : K) • (Nm * Am * Ni) = Am := by
     rw [← Matrix.smul_mul, hmat, Matrix.mul_assoc, hNi, Matrix.mul_one]
@@ -147,7 +91,7 @@ theorem commute_of_mk_commute {A N : GL (Fin 2) K}
     rw [← map_pow, ProjGenLinGroup.mk_eq_one,
       Matrix.GeneralLinearGroup.mem_center_iff_val_mem_range_scalar]
     refine ⟨-Am.det, ?_⟩
-    rw [Units.val_pow_eq_pow_val, sq, ← hAm, mul_self_eq_trace_smul_sub_det_smul, htr0, zero_smul,
+    rw [Units.val_pow_eq_pow_val, sq, ← hAm, cayley_hamilton_two, htr0, zero_smul,
       zero_sub, Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal, neg_smul]
   rw [hu1, map_one, mul_one] at hu
   exact hu
@@ -185,13 +129,6 @@ section Cyclic
 
 variable {K : Type u} [Field K]
 
-theorem not_scalar_of_mk_ne_one {A : GL (Fin 2) K} (hA : ProjGenLinGroup.mk A ≠ 1) :
-    ∀ c : K, (A : Matrix (Fin 2) (Fin 2) K) ≠ c • (1 : Matrix (Fin 2) (Fin 2) K) := by
-  intro c hc
-  apply hA
-  rw [ProjGenLinGroup.mk_eq_one, Matrix.GeneralLinearGroup.mem_center_iff_val_mem_range_scalar]
-  exact ⟨c, by rw [hc, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]⟩
-
 theorem mk_eq_one_of_matL_eq (L : Type*) [Field L] [Algebra K L] {B : GL (Fin 2) K} {s : L}
     (h : matL L (B : Matrix (Fin 2) (Fin 2) K) = s • (1 : Matrix (Fin 2) (Fin 2) L)) :
     ProjGenLinGroup.mk B = 1 := by
@@ -225,7 +162,7 @@ theorem charRoots_ne_of_orderOf [Finite K] (L : Type*) [Field L] [IsAlgClosed L]
   have hdet : algebraMap K L (A : Matrix (Fin 2) (Fin 2) K).det = r ^ 2 := by
     linear_combination hr - r * hrr
   have hN2 : N * N = 0 := by
-    have hch := mul_self_eq_trace_smul_sub_det_smul (matL L (A : Matrix (Fin 2) (Fin 2) K))
+    have hch := cayley_hamilton_two (matL L (A : Matrix (Fin 2) (Fin 2) K))
     rw [trace_matL, det_matL, htr, hdet] at hch
     rw [hN, sub_mul, mul_sub, mul_sub, hch, smul_mul_smul_comm, one_mul, smul_one_mul,
       mul_smul_one]
@@ -259,7 +196,7 @@ theorem exists_coords {A : GL (Fin 2) K}
   have hm : ((N : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) * (A : Matrix (Fin 2) (Fin 2) K) =
       (A : Matrix (Fin 2) (Fin 2) K) * ((N : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) := by
     rw [← Units.val_mul, hcomm, Units.val_mul]
-  obtain ⟨x, y, hxy⟩ := exists_eq_smul_one_add_smul hAns hm
+  obtain ⟨x, y, hxy⟩ := exists_eq_of_commute hAns hm
   exact ⟨(x, y), hxy⟩
 
 @[expose] noncomputable def evRoot (L : Type*) [Field L] [Algebra K L] {A : GL (Fin 2) K}
@@ -339,7 +276,7 @@ theorem isCyclic_centralizer_of_ne_ringChar [Finite K] {A : GL (Fin 2) K} {p : �
     intro h
     rw [h, orderOf_one] at hA
     exact hp.one_lt.ne hA
-  have hAns := not_scalar_of_mk_ne_one hA1
+  have hAns := nonscalar_of_ne_one hA1
   obtain ⟨r, hr⟩ := exists_charRoot L (A : Matrix (Fin 2) (Fin 2) K)
   set s := algebraMap K L (A : Matrix (Fin 2) (Fin 2) K).trace - r with hs
   have hs_root : s ^ 2 - algebraMap K L (A : Matrix (Fin 2) (Fin 2) K).trace * s +
@@ -490,7 +427,7 @@ theorem sq_sub_half_trace_eq_zero (hℓ : ringChar K ≠ 2) (M : Matrix (Fin 2) 
   set N := M - lam • (1 : Matrix (Fin 2) (Fin 2) K) with hN
   set δ := lam ^ 2 - M.det with hδ
   have hN2 : N * N = δ • (1 : Matrix (Fin 2) (Fin 2) K) := by
-    have hch := mul_self_eq_trace_smul_sub_det_smul M
+    have hch := cayley_hamilton_two M
     have htr : M.trace = 2 * lam := by rw [hlam]; field_simp
     rw [hN, sub_mul, mul_sub, mul_sub, hch, smul_mul_smul_comm, one_mul, smul_one_mul,
       mul_smul_one, htr, hδ]
@@ -575,7 +512,7 @@ theorem exists_conj_eq_upperGL_one {A : GL (Fin 2) K} {p : ℕ} (hp : p.Prime) (
     intro h
     rw [h, orderOf_one] at hA
     exact hp.one_lt.ne hA
-  have hAns := not_scalar_of_mk_ne_one hA1
+  have hAns := nonscalar_of_ne_one hA1
   have hℓ2 : ringChar K ≠ 2 := by omega
   have hpow1 : ProjGenLinGroup.mk (A ^ ringChar K) = 1 := by
     rw [map_pow, ← hpℓ, ← hA, pow_orderOf_eq_one]

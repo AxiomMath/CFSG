@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.ARS.CaseHAdj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -214,7 +215,7 @@ theorem comm_mem (s : E) (u : F) : ⁅c.x1 s, c.x6 u⁆ ∈ M R A :=
 
 theorem d_conj_comm [CharP F 2] (l : Fˣ) (s : E) (u : F) :
     c.d l * ⁅c.x1 s, c.x6 u⁆ * (c.d l)⁻¹ = ⁅c.x1 s, c.x6 (l * u)⁆ := by
-  rw [← FrameSL3.commutatorElement_conj, c.d_conj_x1, c.d_conj_x6]
+  rw [← commutatorElement_conj, c.d_conj_x1, c.d_conj_x6]
 
 theorem conjSub_U3_d [CharP F 2] (l : Fˣ) :
     conjSub (shortRoot R P ⁅A₀, P'⁆ A) (c.d l) = shortRoot R P ⁅A₀, P'⁆ A := by
@@ -251,7 +252,7 @@ theorem N_smul [CharP F 2] (e : F →+* E) (he : ∀ s u, c.c5 s u = c.c5 (e u *
   have := S.hyp.finite
   have hinj := c.x2_injective (S.hyp.root.card_eq S.hA S.hP'.2.1)
   have hconj : c.d' l * ⁅c.x1 (e l * s), c.x6 1⁆ * (c.d' l)⁻¹ = ⁅c.x1 s, c.x6 l⁆ := by
-    rw [← FrameSL3.commutatorElement_conj, c.d'_conj_x1 e he, c.d'_conj_x6, mul_one,
+    rw [← commutatorElement_conj, c.d'_conj_x1 e he, c.d'_conj_x6, mul_one,
       ← mul_assoc, ← map_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one, map_one, one_mul]
   have hd := (S.proj_conj_of (conjSub_eq_self_iff.1 (c.conjSub_d' _ c.hψA l))
       (c.conjSub_d' _ c.hψP _) (c.conjSub_U5_d' _) (c.conjSub_U3_d' _) (c.conjSub_d' _ c.hψP' _)

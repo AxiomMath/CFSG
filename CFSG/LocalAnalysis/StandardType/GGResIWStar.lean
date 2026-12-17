@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGResIIWStar
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterForkProofBCDExt
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -72,7 +73,7 @@ inductive GGWTypeI where
   | .A, N => CartanMatrix.A N
   | .B, N => CartanMatrix.B N
   | .C, N => CartanMatrix.C N
-  | .D, N => CartanMatrix.D N
+  | .D, N => (CartanMatrix.D N).submatrix Fin.rev Fin.rev
   | .E, N => CartanMatrix.E N
   | .F, N => if h : N = 4 then CartanMatrix.F₄.submatrix (Fin.cast h) (Fin.cast h)
       else CartanMatrix.A N
@@ -89,23 +90,23 @@ theorem ggWCartanI_spec (typ : GGWTypeI) (N : ℕ) (hok : ggWTypeOk typ N = true
     ∃ M : CoxeterMatrix (Fin N), GGIsWeylMatrix M ∧ GGIntCartan M (ggWCartanI typ N) := by
   cases typ <;> simp only [ggWTypeOk, decide_eq_true_eq] at hok
   · exact ⟨CoxeterMatrix.A N, Or.inl ⟨N, Equiv.refl _, hok, Or.inl
-      (ggCoxeterMatrix_reindex_refl _).symm⟩, ggIntCartan_A N⟩
+      (ggBCDE_reindex_refl _).symm⟩, ggIntCartan_A N⟩
   · exact ⟨CoxeterMatrix.B N, Or.inl ⟨N, Equiv.refl _, by omega, Or.inr (Or.inl
-      ⟨hok, (ggCoxeterMatrix_reindex_refl _).symm⟩)⟩, ggIntCartan_B N⟩
+      ⟨hok, (ggBCDE_reindex_refl _).symm⟩)⟩, ggIntCartan_B N⟩
   · exact ⟨CoxeterMatrix.B N, Or.inl ⟨N, Equiv.refl _, by omega, Or.inr (Or.inl
-      ⟨hok, (ggCoxeterMatrix_reindex_refl _).symm⟩)⟩, ggIntCartan_C N⟩
+      ⟨hok, (ggBCDE_reindex_refl _).symm⟩)⟩, ggIntCartan_C N⟩
   · exact ⟨ggCoxeterMatrixD N, Or.inl ⟨N, Equiv.refl _, by omega, Or.inr (Or.inr
-      ⟨hok, (ggCoxeterMatrix_reindex_refl _).symm⟩)⟩, ggIntCartan_D N⟩
+      ⟨hok, (ggBCDE_reindex_refl _).symm⟩)⟩, ggIntCartan_D N⟩
   · rcases hok with rfl | rfl | rfl
     · exact ⟨CoxeterMatrix.E₆, Or.inr (Or.inl ⟨Equiv.refl _,
-        (ggCoxeterMatrix_reindex_refl _).symm⟩), ggIntCartan_E₆⟩
+        (ggBCDE_reindex_refl _).symm⟩), ggIntCartan_E₆⟩
     · exact ⟨CoxeterMatrix.E₇, Or.inr (Or.inr (Or.inl ⟨Equiv.refl _,
-        (ggCoxeterMatrix_reindex_refl _).symm⟩)), ggIntCartan_E₇⟩
+        (ggBCDE_reindex_refl _).symm⟩)), ggIntCartan_E₇⟩
     · exact ⟨CoxeterMatrix.E₈, Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _,
-        (ggCoxeterMatrix_reindex_refl _).symm⟩))), ggIntCartan_E₈⟩
+        (ggBCDE_reindex_refl _).symm⟩))), ggIntCartan_E₈⟩
   · subst hok
     refine ⟨CoxeterMatrix.F₄, Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _,
-      (ggCoxeterMatrix_reindex_refl _).symm⟩)))), ?_⟩
+      (ggBCDE_reindex_refl _).symm⟩)))), ?_⟩
     have : ggWCartanI .F 4 = CartanMatrix.F₄ := by
       simp only [ggWCartanI]
       rfl

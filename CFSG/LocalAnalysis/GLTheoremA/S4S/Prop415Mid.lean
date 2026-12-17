@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S4S.Prop415Hat
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.RankOneAutomorphisms
 public import CFSG.LocalAnalysis.GLTheoremA.S4S.Prop415Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -13,35 +17,6 @@ open CFSG.HardMathSupport.Solomon.UniquenessMaximal
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem mem_glaPPrimeCore_of_mem {p : ℕ} {L : Subgroup G} {y : G} (hy : y ∈ L)
-    (h : y ∈ GLAPPrimeCoreOf p L) : (⟨y, hy⟩ : ↥L) ∈ GLAPPrimeCore p ↥L := by
-  obtain ⟨z, hz, hzy⟩ := Subgroup.mem_map.1 h
-  have hzeq : z = ⟨y, hy⟩ := Subtype.ext hzy
-  rw [← hzeq]
-  exact hz
-
-omit [Finite G] in
-private theorem centMod_mk_mem_center {p : ℕ} {L : Subgroup G} {a : G} (ha : a ∈ L)
-    (hc : a ∈ centModSubgroup p L) :
-    (QuotientGroup.mk (⟨a, ha⟩ : L) : PQuot p L) ∈ Subgroup.center (PQuot p L) := by
-  have hN : a ∈ Subgroup.normalizer (GLAPPrimeCoreOf p L : Set G) :=
-    normalizer_le_normalizer_glaPPrimeCoreOf p L (mem_centModSubgroup.1 hc).1
-  rw [Subgroup.mem_center_iff]
-  intro g
-  obtain ⟨⟨l, hl⟩, rfl⟩ := QuotientGroup.mk_surjective g
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq]
-  have e : (l * a)⁻¹ * (a * l) = a⁻¹ * ⁅l⁻¹, a⁆ * a := by
-    simp only [commutatorElement_def]
-    group
-  have hcomm : ⁅l⁻¹, a⁆ ∈ GLAPPrimeCoreOf p L := (mem_centModSubgroup.1 hc).2 l⁻¹ (L.inv_mem hl)
-  have hconj := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hN) _).1 hcomm
-  rw [inv_inv] at hconj
-  have hmem : (l * a)⁻¹ * (a * l) ∈ GLAPPrimeCoreOf p L := by
-    rw [e]
-    exact hconj
-  exact mem_glaPPrimeCore_of_mem _ hmem
 
 theorem exists_Bstar {B : Subgroup G} {x : G} {L : Subgroup G} (hBel : IsElemAbelian 3 B)
     (hxB : x ∈ B) (hL : GLAPComponent 3 (Subgroup.centralizer ({x} : Set G)) L)
@@ -55,7 +30,7 @@ theorem exists_Bstar {B : Subgroup G} {x : G} {L : Subgroup G} (hBel : IsElemAbe
   obtain ⟨A, hAdef⟩ : ∃ A : Subgroup G, A = B ⊓ centModSubgroup 3 L := ⟨_, rfl⟩
   have hmemA : ∀ a, a ∈ A ↔ a ∈ B ∧ a ∈ centModSubgroup 3 L := fun a => by
     rw [hAdef, Subgroup.mem_inf]
-  have hAel : IsElemAbelian 3 A := isElemAbelian_mono hBel (fun a ha => ((hmemA a).1 ha).1)
+  have hAel : IsElemAbelian 3 A := MovingAround.l1110_isElemAbelian_of_le hBel (fun a ha => ((hmemA a).1 ha).1)
   have hAN : A ≤ Subgroup.normalizer (L : Set G) := fun a ha => hBL ((hmemA a).1 ha).1
   have hAC : ∀ a ∈ A, CentMod 3 L a := fun a ha => centMod_iff.2 ((hmemA a).1 ha).2
   obtain ⟨hZ, D, hDC, hDel, hDc, U, hUL, hU2, hAD, hUO⟩ :=
@@ -67,18 +42,18 @@ theorem exists_Bstar {B : Subgroup G} {x : G} {L : Subgroup G} (hBel : IsElemAbe
   have hADc : A ≤ Subgroup.centralizer (D : Set G) := fun a ha =>
     Subgroup.mem_centralizer_iff.2 fun d hd =>
       ((Subgroup.mem_centralizer_iff.1 (hDCA hd)) a ha).symm
-  have hAD' : IsElemAbelian 3 (A ⊔ D) := isElemAbelian_sup_of_commute hAel hDel hADc
+  have hAD' : IsElemAbelian 3 (A ⊔ D) := AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hAel hDel hADc
   have hxA : x ∈ A := by
     refine (hmemA x).2 ⟨hxB, ?_⟩
     have hxC : x ∈ Subgroup.centralizer (L : Set G) :=
       Subgroup.mem_centralizer_iff.2 fun l hl => Subgroup.mem_centralizer_singleton_iff.1 (hL.1 hl)
-    exact centMod_iff.1 (centMod_of_mem_centralizer hxC)
+    exact centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hxC)
   have hAD0 : A ⊓ D = ⊥ := by
     rw [eq_bot_iff]
     rintro a ⟨haA, haD⟩
     have haL : a ∈ L := hDL haD
     have h1 : (QuotientGroup.mk (⟨a, haL⟩ : L) : PQuot 3 L) = 1 := by
-      have hc := centMod_mk_mem_center haL ((hmemA a).1 haA).2
+      have hc := mk_mem_center_of_mem_centModSubgroup haL ((hmemA a).1 haA).2
       rw [hZ] at hc
       exact (Subgroup.mem_bot).1 hc
     have hcore : (⟨a, haL⟩ : ↥L) ∈ GLAPPrimeCore 3 ↥L := (QuotientGroup.eq_one_iff _).1 h1
@@ -95,7 +70,7 @@ theorem exists_Bstar {B : Subgroup G} {x : G} {L : Subgroup G} (hBel : IsElemAbe
     exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 hg)
   have hcard : Nat.card (A ⊔ D : Subgroup G) * Nat.card (A ⊓ D : Subgroup G) =
       Nat.card A * Nat.card D :=
-    card_sup_mul_card_inf_of_le_normalizer hADN
+    GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hADN
   rw [hAD0, Subgroup.card_bot, mul_one, hDc] at hcard
   have h71' : Nat.card B ≤ 9 * Nat.card A := by
     have := h71 (Subgroup.centralizer ({x} : Set G)) L B hL hM12 hBel hBL
@@ -112,7 +87,7 @@ theorem exists_Bstar {B : Subgroup G} {x : G} {L : Subgroup G} (hBel : IsElemAbe
 private theorem pCore_ne_top_of_quasisimple {p : ℕ} (hp : p.Prime) {Q : Type} [Group Q] [Finite Q]
     (hQ : CFSG.Open.IsQuasisimple Q) : CFSG.pCore p Q ≠ ⊤ := by
   intro h
-  have : Nontrivial Q := isQuasisimple_nontrivial hQ
+  have : Nontrivial Q := ComponentClassification.Quasisimple.nontrivial hQ
   have : Group.IsPerfect Q := Group.isPerfect_def.2 hQ.1
   have : Fact p.Prime := ⟨hp⟩
   have hpg : IsPGroup p Q := fun g => by
@@ -121,36 +96,16 @@ private theorem pCore_ne_top_of_quasisimple {p : ℕ} (hp : p.Prime) {Q : Type} 
     exact ⟨k, congrArg Subtype.val hk⟩
   exact Group.IsPerfect.not_isNilpotent Q (IsPGroup.isNilpotent hpg)
 
-omit [Finite G] in
-private theorem mem_oPPrimeP_413 {p : ℕ} {X : Subgroup G} {y : G} :
-    y ∈ oPPrimeP p X ↔ ∃ h : y ∈ X,
-      QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨y, h⟩ ∈ CFSG.pCore p (↥X ⧸ GLAPPrimeCore p ↥X) := by
-  unfold oPPrimeP
-  simp [Subgroup.mem_map]
-
-private theorem eq_one_of_mem_glaPPrimeCoreOf {p : ℕ} (hp : p.Prime) {L : Subgroup G} {a : G}
-    (hO : a ∈ GLAPPrimeCoreOf p L) (hap : a ^ p = 1) : a = 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hord : orderOf a ∣ p := orderOf_dvd_of_pow_eq_one hap
-  have hdvd : orderOf a ∣ Nat.card ↥(GLAPPrimeCoreOf p L) := by
-    rw [← Nat.card_zpowers]
-    exact Subgroup.card_dvd_of_le (Subgroup.zpowers_le.2 hO)
-  have hcop : Nat.Coprime p (Nat.card ↥(GLAPPrimeCoreOf p L)) :=
-    CFSG.HardMathSupport.Timmesfeld.Proving.coprime_card_GLAPPrimeCoreOf hp L
-  have hg : orderOf a ∣ Nat.gcd p (Nat.card ↥(GLAPPrimeCoreOf p L)) := Nat.dvd_gcd hord hdvd
-  rw [hcop.gcd_eq_one] at hg
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 hg)
-
 private theorem eq_one_of_mem_oPPrimeP {p : ℕ} (hp : p.Prime) {L : Subgroup G}
     (hQ : CFSG.Open.IsQuasisimple (PQuot p L)) (hZ : Subgroup.center (PQuot p L) = ⊥) {d : G}
     (hd : d ∈ oPPrimeP p L) (hdp : d ^ p = 1) : d = 1 := by
-  obtain ⟨h, hmem⟩ := mem_oPPrimeP_413.1 hd
+  obtain ⟨h, hmem⟩ := P55.mem_oPPrimeP_c2.1 hd
   have hcent : QuotientGroup.mk' (GLAPPrimeCore p ↥L) ⟨d, h⟩ ∈ Subgroup.center (PQuot p L) :=
     le_center_of_normal_of_isQuasisimple hQ (inferInstance : (CFSG.pCore p (PQuot p L)).Normal)
       (pCore_ne_top_of_quasisimple hp hQ) hmem
   rw [hZ] at hcent
   have hcore : (⟨d, h⟩ : ↥L) ∈ GLAPPrimeCore p ↥L := (QuotientGroup.eq_one_iff _).1 (Subgroup.mem_bot.1 hcent)
-  exact eq_one_of_mem_glaPPrimeCoreOf hp (Subgroup.mem_map.2 ⟨⟨d, h⟩, hcore, rfl⟩) hdp
+  exact eq_one_of_mem_glaPPrimeCoreOf' hp (Subgroup.mem_map.2 ⟨⟨d, h⟩, hcore, rfl⟩) hdp
 
 private def conjSubgroupEquiv {R : Subgroup G} {d : G} (hd : d ∈ Subgroup.normalizer (R : Set G)) :
     R ≃* R where
@@ -214,10 +169,10 @@ theorem faithful_D_on_R {X L D R Bs : Subgroup G} (hL : GLAPComponent 3 X L)
       rw [hCD, Subgroup.mem_bot] at hdD
       exact Subtype.ext hdD
     have hcore : IsPGroup 2 (QuaternionGroup 2) := by
-      have := CFSG.ProperTwoGeneratedCore.quaternion_power_two_isPGroup 1
+      have := quaternion_power_two_isPGroup 1
       simpa using this
     have hinj2 := CFSG.LargeEvenClassification.Helpers.frattiniAutAction_odd_injective
-      Nat.prime_two Nat.prime_three (by norm_num) hcore (isPGroup_of_isElemAbelian hDel)
+      Nat.prime_two Nat.prime_three (by norm_num) hcore (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hDel)
       (actD e hDN) hinj
     have htp : Function.Injective
         (MulAut.toPerm (M := QuaternionGroup 2 ⧸ frattini (QuaternionGroup 2))) :=
@@ -251,7 +206,7 @@ theorem m12_adjust {m : ℕ} (hctx : ThmACtx G m) {p : ℕ} (hp : p ∈ Mu G m)
   obtain ⟨Bs, D, U, hBsel, hxBs, hBsL, hcard, hDBs, hDL, hDel, hDc, hZ, hUL, hU2, hBsU, hUO⟩ :=
     exists_Bstar hBel hxB hL hBL hM12 h1016 h71
   have hYK : CFSG.Open.IsKGroup ↥(Subgroup.centralizer ({x} : Set G)) :=
-    hctx.1.kProper.isKGroup _ (centralizer_ne_top_of_ne_one hctx.1.simple hctx.1.nonabelian hx1)
+    hctx.1.kProper.isKGroup _ (asm_centralizer_ne_top hctx.1.simple hctx.1.nonabelian hx1)
   obtain ⟨X, R, hXL, hLX, hXO', hXOx, hBsX, hcopX, hRX, hR2, hRidx, hBsR, hR1, hCR⟩ :=
     exists_R_data hpp hp2 h1810 hBsel hxBs hYK hL hBsL hD3.evenX
   obtain ⟨hRne, hQ8⟩ := faithful_D_on_R hL hM12 hZ hDL hDel hDc hDBs hBsR hR2 hCR
@@ -288,7 +243,7 @@ theorem prop415_pre {m : ℕ} (hctx : ThmACtx G m) {p : ℕ} (hp : p ∈ Mu G m)
   set Cx : Subgroup G := Subgroup.centralizer ({x} : Set G) with hCx
   have hBCx : B ≤ Cx := isElemAbelian_le_centralizer hBel hxB
   have hYK : CFSG.Open.IsKGroup ↥Cx :=
-    hctx.1.kProper.isKGroup Cx (centralizer_ne_top_of_ne_one hctx.1.simple hctx.1.nonabelian hx1)
+    hctx.1.kProper.isKGroup Cx (asm_centralizer_ne_top hctx.1.simple hctx.1.nonabelian hx1)
   obtain ⟨X, R, hXL, hLX, hXO', hXOx, hBX, hcopX, hRX, hR2, hRidx, hBR, hR1, hCR⟩ :=
     exists_R_data hpp hp2 h1810 hBel hxB hYK hL hBL hD3.evenX
   have hall : ∀ E : Subgroup G, E ≤ B → IsElemAbelian 3 E → Nat.card E = 3 ^ 3 →
@@ -308,14 +263,14 @@ theorem prop415_pre {m : ℕ} (hctx : ThmACtx G m) {p : ℕ} (hp : p ∈ Mu G m)
   have hOnL : B ≤ Subgroup.normalizer (GLAPPrimeCoreOf 3 L : Set G) :=
     hBL.trans (normalizer_le_normalizer_glaPPrimeCoreOf 3 L)
   obtain ⟨Rs, hRRs, hRsO, hRs2, hRsidx, hBRs⟩ := exists_invariant_sylow_ge hpp hp2
-    (isPGroup_of_isElemAbelian hBel) hOnL
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBel) hOnL
     (CFSG.HardMathSupport.Timmesfeld.Proving.coprime_card_GLAPPrimeCoreOf hpp L)
     (hRX.trans hXO') hR2 hBR
   have hBCA : B ≤ Subgroup.centralizer (A : Set G) := by
     intro g hg
     rw [Subgroup.mem_centralizer_iff]
     intro a ha
-    exact isElemAbelian_commute hBel (hAB ha) hg
+    exact RankThreeUC.S15.tiPair_comm hBel (hAB ha) hg
   have hJ₁ne : J₁ ≠ ⊥ := glaPComponent_ne_bot' hJ₁comp
   have hZ : GLAPLayer 3 (L ⊓ Subgroup.centralizer (A : Set G)) ≠ ⊥ := by
     rw [← hJ₁eq]
@@ -332,8 +287,8 @@ theorem prop415_pre {m : ℕ} (hctx : ThmACtx G m) {p : ℕ} (hp : p ∈ Mu G m)
   have hJ₁L : J₁ ≤ L := hJ₁comp.1.trans inf_le_left
   have hBJ₁ : B ≤ Subgroup.normalizer (J₁ : Set G) := by
     rw [hJ₁eq]
-    exact fun b hb => mem_normalizer_glaPLayer
-      (le_normalizer_inf hBL (hBCA.trans Subgroup.le_normalizer) hb)
+    exact fun b hb => Sec7.mem_normalizer_glaPLayer
+      (le_normalizer_inf' hBL (hBCA.trans Subgroup.le_normalizer) hb)
   have hJcov' : J₁ ≤ J ⊔ GLAPPrimeCoreOf 3 L := by
     rw [hJ₁eq]
     exact hJcov
@@ -350,9 +305,9 @@ theorem prop415_pre {m : ℕ} (hctx : ThmACtx G m) {p : ℕ} (hp : p ∈ Mu G m)
   have hCA2 : IsPGroup 2 (Rs ⊓ Subgroup.centralizer (A : Set G) : Subgroup G) :=
     hRs2.to_le inf_le_left
   have hBCn : B ≤ Subgroup.normalizer ((Rs ⊓ Subgroup.centralizer (A : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_inf hBRs (hBCA.trans Subgroup.le_normalizer)
+    le_normalizer_inf' hBRs (hBCA.trans Subgroup.le_normalizer)
   have hJCn : J ≤ Subgroup.normalizer ((Rs ⊓ Subgroup.centralizer (A : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_inf hJR (hJA.trans Subgroup.le_normalizer)
+    le_normalizer_inf' hJR (hJA.trans Subgroup.le_normalizer)
   have hACx : Subgroup.centralizer (A : Set G) ≤ Cx := Subgroup.centralizer_le (by
     intro g hg
     rw [Set.mem_singleton_iff] at hg
@@ -372,7 +327,7 @@ theorem prop415_pre {m : ℕ} (hctx : ThmACtx G m) {p : ℕ} (hp : p ∈ Mu G m)
     intro g hg
     have h1 : g ∈ GLAPPrimeCoreOf 3 Cx :=
       CFSG.LocalAnalysis.GLTheoremB.glaPPrimeCoreOf_le_of_isSubnormal hpp hL.2.1 (hRsO hg.1)
-    exact inf_glaPPrimeCoreOf_le hpp hACx (Subgroup.mem_inf.2 ⟨hg.2, h1⟩)
+    exact HardMathSupport.Solomon.LocalBalance.Lemma55Ns.inf_gLAPPrimeCoreOf_le hpp hACx (Subgroup.mem_inf.2 ⟨hg.2, h1⟩)
   have hCΔ : (⁅Rs ⊓ Subgroup.centralizer (A : Set G), J⁆ : Subgroup G) ≤ GLADelta 3 A := by
     refine le_iInf fun a => le_iInf fun haA => le_iInf fun ha1 => ?_
     have hAa : Subgroup.centralizer (A : Set G) ≤ Subgroup.centralizer ({a} : Set G) :=
@@ -382,13 +337,13 @@ theorem prop415_pre {m : ℕ} (hctx : ThmACtx G m) {p : ℕ} (hp : p ∈ Mu G m)
         rw [hg]
         exact haA)
     have hYa : CFSG.Open.IsKGroup ↥(Subgroup.centralizer ({a} : Set G)) :=
-      hctx.1.kProper.isKGroup _ (centralizer_ne_top_of_ne_one hctx.1.simple hctx.1.nonabelian ha1)
+      hctx.1.kProper.isKGroup _ (asm_centralizer_ne_top hctx.1.simple hctx.1.nonabelian ha1)
     have hAle : A ≤ Subgroup.centralizer ({a} : Set G) := by
       intro g hg
       rw [Subgroup.mem_centralizer_singleton_iff]
-      exact isElemAbelian_commute hBel (hAB hg) (hAB haA)
+      exact RankThreeUC.S15.tiPair_comm hBel (hAB hg) (hAB haA)
     have h := h145 hpp hp2 (Subgroup.centralizer ({a} : Set G)) A hYa hAle
-      (isPGroup_of_isElemAbelian hAel)
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hAel)
     rw [inf_eq_right.2 hAa] at h
     calc (⁅Rs ⊓ Subgroup.centralizer (A : Set G), J⁆ : Subgroup G)
         = ⁅J, Rs ⊓ Subgroup.centralizer (A : Set G)⁆ := Subgroup.commutator_comm _ _
@@ -413,9 +368,9 @@ theorem prop415_pre {m : ℕ} (hctx : ThmACtx G m) {p : ℕ} (hp : p ∈ Mu G m)
   obtain ⟨D, S, hDB, hDel, hDc, hST, hBS, hBSS, hSSR, hne, hidx⟩ := abstract_hat hhat
   refine ⟨D, S, S ⊓ Rs, ?_⟩
   exact ⟨hDB, hDel, hDc, hT2.to_le (hST.trans inf_le_left), hBS, hBSS, hST.trans inf_le_right,
-    inf_le_left, le_normalizer_inf hBS hBRs,
+    inf_le_left, le_normalizer_inf' hBS hBRs,
     inf_le_right.trans (hRsO.trans
       (CFSG.LocalAnalysis.GLTheoremB.glaPPrimeCoreOf_le_of_isSubnormal hpp hL.2.1)),
-    hidx, le_inf (commutator_self_le S) hSSR, hne⟩
+    hidx, le_inf (Subgroup.commutator_le_self S) hSSR, hne⟩
 
 end CFSG.LocalAnalysis.GLTheoremA

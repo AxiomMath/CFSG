@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotParam
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNormalizeSp
+import CFSG.Shared.ClassicalGroups.Symplectic.Model
 
 public section
 
@@ -108,7 +109,7 @@ theorem exists_mulEquiv_statedSpMap_eq_comm_of_descent {k : Type} [Field k] [Fin
     rw [hθψ₁]
     exact ψ₁.injective.eq_iff
   have htop : ⁅(⊤ : Subgroup (StatedSp r k)), (⊤ : Subgroup (StatedSp r k))⁆ = ⊤ := by
-    have := isPerfect_statedSp_of_four_le hk r
+    have := SymplecticSixCover.isPerfect_statedSp_of_four_le hk r
     rw [← commutator_def]
     exact Group.IsPerfect.commutator_eq_top
   have hperf : ⁅(statedSpMap ι r).range.map ψ₁.toMonoidHom,

@@ -35,22 +35,6 @@ theorem index_subgroupOf_le_two {G : Type*} [Group G] {H R : Subgroup G} (g : G)
     refine le_of_eq_of_le (Subgroup.index_eq_one.2 ?_) one_le_two
     exact eq_top_iff.2 fun x _ => Subgroup.mem_subgroupOf.2 (hex x x.2)
 
-theorem baseChangeGL_rootDiagUnit
-    {R S : Type} [Field R] [Field S] (f : R →+* S) {τ : Tag}
-    (a : Fin τ.rank → Rˣ) :
-    baseChangeGL f (rootDiagUnit τ a) =
-      rootDiagUnit τ fun i => Units.map f.toMonoidHom (a i) := by
-  refine Units.ext (end_ext_single fun b => ?_)
-  rw [baseChangeGL_apply_single]
-  change Finsupp.mapRange f f.map_zero (rootDiag a (Finsupp.single b 1)) =
-    rootDiag (fun i => Units.map f.toMonoidHom (a i)) (Finsupp.single b 1)
-  rcases b with i | α
-  · rw [rootDiag_single_inl, rootDiag_single_inl, Finsupp.mapRange_single, map_one]
-  · rw [rootDiag_single_inr, rootDiag_single_inr, Finsupp.smul_single_one,
-      Finsupp.smul_single_one, Finsupp.mapRange_single]
-    congr 1
-    simp [map_prod, map_zpow₀]
-
 theorem cartanChar_prod_zpow_eq_of_mul_eq {τ : Tag} {K : Type} [Field K]
     {B E : Matrix (Fin τ.rank) (Fin τ.rank) ℤ} (hB : B * τ.cartan = E) (p : Fin τ.rank → Kˣ) :
     cartanChar (fun i => ∏ j, p j ^ B j i) = fun l => ∏ j, p j ^ E j l := by
@@ -172,7 +156,7 @@ theorem exists_rootDiagUnit_mul_of_frobenius_fixed
     exact ⟨Units.mk0 k hk0, hk⟩
   choose k hk using hK
   refine ⟨k, baseChangeGL E.subtype j, hJ ▸ Subgroup.mem_map_of_mem _ hj, ?_⟩
-  rw [map_mul, baseChangeGL_rootDiagUnit, baseChangeGL_rootDiagUnit]
+  rw [map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   congr 2
   funext i
   exact Units.ext (hk i).symm

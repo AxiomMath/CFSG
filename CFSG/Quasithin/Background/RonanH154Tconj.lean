@@ -48,13 +48,13 @@ theorem Concl154_map {V V' : Type*} [CommGroup V] [CommGroup V'] {Γ : Subgroup 
   · have h := (chief_map e (rImg ρ (MY Γ Q)) ⊥ (fixV (rImg ρ (KY Γ Q)))).mpr h1
     rw [Subgroup.map_bot, hM, ← hF] at h
     exact h
-  · rw [hF, rk_map]
+  · rw [hF, ASVolI.H16.rk_map_mulEquiv]
     exact h2
   · have h := (chief_map e (rImg ρ (MY Γ Q)) (fixV (rImg ρ (KY Γ Q)))
       (fixV (rImg ρ (KY Γ Q ⊓ M22g a b)))).mpr h3
     rw [hM, ← hF, ← hFI] at h
     exact h
-  · rw [hFI, rk_map]
+  · rw [hFI, ASVolI.H16.rk_map_mulEquiv]
     exact h4
   · have h := (chief_map e (rImg ρ (MY Γ Q)) (fixV (rImg ρ (KY Γ Q ⊓ M22g a b))) V₆).mpr h5
     rw [hM, ← hFI] at h
@@ -62,7 +62,7 @@ theorem Concl154_map {V V' : Type*} [CommGroup V] [CommGroup V'] {Γ : Subgroup 
   · have h := (chief_map e (rImg ρ (MY Γ Q)) V₆ ⊤).mpr h6
     rw [hM, hT] at h
     exact h
-  · exact (rk_map e V₆).trans h7
+  · exact (ASVolI.H16.rk_map_mulEquiv e V₆).trans h7
   · have h := (isDualOfConj_map ρ ρ' e he (MY Γ Q) V₆ (fixV (rImg ρ (KY Γ Q))) (KY Γ Q)).mpr h8
     rw [← hF] at h
     exact h
@@ -95,7 +95,7 @@ theorem Concl154_map {V V' : Type*} [CommGroup V] [CommGroup V'] {Γ : Subgroup 
     rw [← rImg_map ρ ρ' e he A]
     refine ⟨?_, ?_⟩
     · rw [xiV_map, hx, hT]
-    · rw [fixV_map, rk_map]
+    · rw [fixV_map, ASVolI.H16.rk_map_mulEquiv]
       exact hr
   · have hFB : ∀ B : Subgroup P24, fixV (rImg ρ' B) = (fixV (rImg ρ B)).map e.toMonoidHom := by
       intro B

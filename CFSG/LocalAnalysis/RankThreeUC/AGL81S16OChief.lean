@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OChiefModel
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16UFix
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -43,7 +44,7 @@ theorem o6ChiefFacts : O6ChiefFacts := by
     rw [d.ε_ker]
     exact CFSG.pCore_isPGroup
   obtain ⟨S'', hS''a, -, hS''map⟩ := exists_elemAbelian_lift_of_ker d.ε hker2 hp hp2
-    (E := Subgroup.zpowers xb) (CFSG.Open.isElemAbelian_zpowers hxp)
+    (E := Subgroup.zpowers xb) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp)
     (fun z _ => MonoidHom.mem_range.mpr (d.ε_surj z))
   obtain ⟨xt, hxtS, hxt⟩ := Subgroup.mem_map.mp (hS''map ▸ Subgroup.mem_zpowers xb)
   have hxt1 : xt ≠ 1 := by

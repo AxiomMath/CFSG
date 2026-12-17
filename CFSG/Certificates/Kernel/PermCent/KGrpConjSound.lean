@@ -131,12 +131,12 @@ theorem solvC_of_conj (QP QA : RawSchreierDatum n) (hP : ValidSchreier QP) (hA :
   · rw [_root_.Bool.cond_true]
     rw [Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not] at hb
     obtain ⟨h2, h1⟩ := hb
-    have h2' : τ ^ 2 = 1 := of_decide_eq_true (by rw [powOneC_eq']; exact h2)
+    have h2' : τ ^ 2 = 1 := of_decide_eq_true (by rw [pow_fast]; exact h2)
     have hτA : ev τ ∈ QA.originalSubgroup := (mem_elemsC QA hA τ).1 hτ
     have hτP : τ ∈ elemsC QP :=
       (mem_elemsC QP hP τ).2 (mem_of_sq_of_index3 hle hN hc hτA (by rw [ev_pow', h2', ← one_eq_ev]))
     have hp1 : powOneC τ 1 = false := by
-      rw [← powOneC_eq', pow_one]
+      rw [← pow_fast, pow_one]
       exact decide_eq_false h1
     have hord : orderIsC τ 2 = true := by
       have hr : List.range 2 = [0, 1] := rfl

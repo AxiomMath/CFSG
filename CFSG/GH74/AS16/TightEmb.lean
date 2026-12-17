@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.AS16.TIBase
 public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalTightCommuting
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -19,17 +23,9 @@ variable {G : Type*} [Group G] [Finite G]
 noncomputable def rightConjugateEquiv (P : Subgroup G) (g : G) : P ≃* rightConjugate P g :=
   P.equivMapOfInjective (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective
 
-omit [Finite G] in
-theorem exists_isSylowOf_ge {N X : Subgroup G} (hXN : X ≤ N) (hX : IsPGroup 2 X) :
-    ∃ P : Subgroup G, IsSylowOf 2 P N ∧ X ≤ P := by
-  have hX' : IsPGroup 2 (X.subgroupOf N) := hX.comap_subtype
-  obtain ⟨P, hP⟩ := hX'.exists_le_sylow
-  refine ⟨(P : Subgroup N).map N.subtype, ⟨P, rfl⟩, fun x hx => ?_⟩
-  exact ⟨⟨x, hXN hx⟩, hP hx, rfl⟩
-
 theorem card_le_of_isSylowOf {N P X : Subgroup G} (hP : IsSylowOf 2 P N) (hXN : X ≤ N)
     (hX : IsPGroup 2 X) : Nat.card X ≤ Nat.card P := by
-  obtain ⟨P', hP', hXP'⟩ := exists_isSylowOf_ge hXN hX
+  obtain ⟨P', hP', hXP'⟩ := EvenSporTransfer.exists_isSylowOf_ge hXN hX
   rw [hP.card_eq, ← hP'.card_eq]
   exact Subgroup.card_le_of_le hXP'
 
@@ -81,7 +77,7 @@ theorem le_N : K' ⊔ R ≤ normalizer (K' : Set G) := sup_le le_normalizer h.R_
 omit [Finite G] in
 theorem tight' : TightlyEmbedded K' := by
   obtain ⟨g, rfl⟩ := h.conj
-  exact tightlyEmbedded_rightConjugate h.tight g
+  exact StandardSubgroupAPI.tightlyEmbedded_rightConjugate h.tight g
 
 omit [Finite G] in
 theorem card_K' : Nat.card K' = Nat.card K := by
@@ -95,7 +91,7 @@ theorem inf_odd : Odd (Nat.card ↥(K ⊓ K')) := by
   exact h.tight.2 g hg
 
 theorem two_inf_K' {X : Subgroup G} (hX : IsPGroup 2 X) (hXK : X ≤ K) : X ⊓ K' = ⊥ :=
-  two_subgroup_of_odd_eq_bot _ _ (hX.to_le inf_le_left) h.inf_odd
+  two_in_odd_eq_bot _ _ (hX.to_le inf_le_left) h.inf_odd
     (inf_le_inf_right K' hXK)
 
 theorem R_inf_K' : R ⊓ K' = ⊥ := h.two_inf_K' h.R_pGroup h.R_le_K
@@ -187,7 +183,7 @@ theorem caseA (hA : S ⊓ K' ≤ normalizer (R : Set G)) :
   have hSR : (S ⊓ K') ⊔ R ≤ S := sup_le inf_le_left h.R_le_S
   have hSR2 : IsPGroup 2 ↥((S ⊓ K') ⊔ R) := h.S_syl.isPGroup.to_le hSR
   have hKS₀ : K ⊔ (S ⊓ K') ≤ normalizer (K : Set G) := sup_le le_normalizer hNK
-  obtain ⟨P, hP, hPge⟩ := exists_isSylowOf_ge (N := K ⊔ (S ⊓ K')) (X := (S ⊓ K') ⊔ R)
+  obtain ⟨P, hP, hPge⟩ := EvenSporTransfer.exists_isSylowOf_ge (K := K ⊔ (S ⊓ K')) (B := (S ⊓ K') ⊔ R)
     (sup_le le_sup_right (h.R_le_K.trans le_sup_left)) hSR2
   have hR₁ : IsSylowOf 2 (P ⊓ K) K := hP.inf_of_le_normalizer le_sup_left hKS₀
   have hRR₁ : R ≤ P ⊓ K := le_inf (le_sup_right.trans hPge) h.R_le_K
@@ -236,7 +232,7 @@ theorem caseA (hA : S ⊓ K' ≤ normalizer (R : Set G)) :
   have hcardR₁ : Nat.card (P ⊓ K : Subgroup G) = Nat.card (S ⊓ K' : Subgroup G) := by
     rw [hR₁.card_eq, hS₀syl.card_eq, h.card_K']
   have hcard : Nat.card ↥((S ⊓ K') ⊔ (P ⊓ K)) ≤ Nat.card (S ⊓ K' : Subgroup G) ^ 2 := by
-    have h1 := card_sup_le_of_le_normalizer hS₀N
+    have h1 := card_sup_le_mul hS₀N
     rw [sup_comm (P ⊓ K) (S ⊓ K'), hcardR₁, ← pow_two] at h1
     exact h1
   have hN₁ := hsetup.le_normalizer_of_card hcard
@@ -258,7 +254,7 @@ theorem caseB (hB : ¬ S ⊓ K' ≤ normalizer (R : Set G)) :
       rw [heq]
       exact hs.1
     exact this.2
-  obtain ⟨x, hxS, hxN, hxNN⟩ := exists_mem_normalizer_not_mem h.S_syl.isPGroup hlt
+  obtain ⟨x, hxS, hxN, hxNN⟩ := LargeExtraspecial.exists_mem_normalizer_not_mem_of_lt h.S_syl.isPGroup hlt
   have hRN : R ≤ S ⊓ normalizer (R : Set G) := le_inf h.R_le_S le_normalizer
   have hconj : rightConjugate (S ⊓ normalizer (R : Set G)) x = S ⊓ normalizer (R : Set G) :=
     (rightConjugate_eq_self_iff _ x).mpr hxNN
@@ -272,7 +268,7 @@ theorem caseB (hB : ¬ S ⊓ K' ≤ normalizer (R : Set G)) :
   obtain ⟨hcomm, hinf⟩ := h.setup.commutes_of_le_normalizer hxH hne (hRx.trans inf_le_left)
     (hRx.trans inf_le_right)
   refine ⟨x, hxS, hne, hRx, hcomm, hinf, ?_⟩
-  have h1 := card_mul_le_card_sup hinf hRN hRx
+  have h1 := RankThree.PartTwo.Sec15.Sylow155T51.card_mul_card_le_of_inf_eq_bot hinf hRN hRx
   rw [rightConjugate_card] at h1
   have h2 : Nat.card ↥(S ⊓ normalizer (R : Set G)) ≤
       Nat.card ↥((S ⊓ K') ⊓ normalizer (R : Set G)) * Nat.card R := by
@@ -299,7 +295,7 @@ theorem star : Nat.card R ≤ Nat.card ↥((S ⊓ K') ⊓ normalizer (R : Set G)
 theorem sylow_S₁ :
     IsSylowOf 2 ((S ⊓ K') ⊓ normalizer (R : Set G)) (K' ⊓ normalizer (K : Set G)) ∧
       Nat.card ↥((S ⊓ K') ⊓ normalizer (R : Set G)) = Nat.card R := by
-  obtain ⟨S₂, hS₂, hS₁S₂⟩ := exists_isSylowOf_ge h.S₁_le h.S₁_pGroup
+  obtain ⟨S₂, hS₂, hS₁S₂⟩ := EvenSporTransfer.exists_isSylowOf_ge h.S₁_le h.S₁_pGroup
   have hstar := h.star
   have hRpos : 1 < Nat.card R := (Subgroup.one_lt_card_iff_ne_bot R).mpr h.R_ne
   have hc12 : Nat.card ↥((S ⊓ K') ⊓ normalizer (R : Set G)) ≤ Nat.card S₂ :=
@@ -309,12 +305,12 @@ theorem sylow_S₁ :
     rw [hbot, Subgroup.card_bot] at hc12
     omega
   obtain ⟨S'', hS'', hS₂S''⟩ :=
-    exists_isSylowOf_ge (N := K ⊔ S₂) (X := S₂) le_sup_right hS₂.isPGroup
+    EvenSporTransfer.exists_isSylowOf_ge (K := K ⊔ S₂) (B := S₂) le_sup_right hS₂.isPGroup
   have hdata : Data77 K' K S₂ S'' :=
     { tight := h.tight'
       conj := by
         obtain ⟨g, hg⟩ := h.conj
-        exact ⟨g⁻¹, by rw [hg, rightConjugate_rightConjugate_inv]⟩
+        exact ⟨g⁻¹, by rw [hg, ComponentClassification.AschbacherTightEmbedding.rightConjugate_inv_cancel]⟩
       ne := h.ne.symm
       R_ne := hS₂ne
       R_syl := hS₂
@@ -392,7 +388,7 @@ theorem decomp_unique {x x' r r' : G} (hx : x ∈ (S ⊓ K') ⊓ normalizer (R :
 theorem conj_inf_K' {x : G} (hx : x ∈ S) : rightConjugate R x ⊓ K' = ⊥ := by
   have hxN : x ∈ normalizer (K' : Set G) := h.le_N (h.S_syl.le hx)
   have hK'x : rightConjugate K' x = K' := (rightConjugate_eq_self_iff K' x).mpr hxN
-  have := rightConjugate_inf R K' x
+  have := ComponentClassification.GoldschmidtFour.rightConjugate_inf R K' x
   rw [h.R_inf_K', hK'x] at this
   rw [← this]
   simp [rightConjugate]

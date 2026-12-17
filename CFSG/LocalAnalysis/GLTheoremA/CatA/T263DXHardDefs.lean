@@ -42,10 +42,6 @@ section Transport
 
 variable {X Y : Type} [Group X] [Group Y]
 
-private theorem selH_nonempty_centerQuot_equiv (e : X ≃* Y) :
-    Nonempty (X ⧸ Subgroup.center X ≃* Y ⧸ Subgroup.center Y) :=
-  ⟨QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)⟩
-
 end Transport
 
 theorem dvd_of_component_of_triv {T : Type} [Group T] [Finite T] (hT : CompTriv p T) {r : T}
@@ -66,7 +62,7 @@ theorem dvd_of_component_of_triv {T : Type} [Group T] [Finite T] (hT : CompTriv 
   have hJ'c := isComponentOf_map_conj_of_mem_normalizer hJc htN
   have hndvd' : ¬ p ∣ Nat.card (↥(J.map (MulAut.conj t⁻¹).toMonoidHom) ⧸
       Subgroup.center ↥(J.map (MulAut.conj t⁻¹).toMonoidHom)) := by
-    obtain ⟨ε⟩ := selH_nonempty_centerQuot_equiv
+    obtain ⟨ε⟩ := psimple_equiv
       (Subgroup.equivMapOfInjective J (MulAut.conj t⁻¹).toMonoidHom (MulAut.conj t⁻¹).injective)
     rw [← Nat.card_congr ε.toEquiv]
     exact hndvd

@@ -4,6 +4,8 @@ public import CFSG.GroupTheory.Permutation.AltLocalClosure
 public import CFSG.RankThree.PartOne.CTP.StrongPGlue
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -112,7 +114,7 @@ theorem exists_e9_le_inf_of_altTwoP {X : Type} [Group X] [Finite X] {p : ℕ} [F
     CFSG.AltLocalClosure.exists_isCycle_mem_of_sylow_le (n := 2 * p) hp2 hpn PA hPAB
   have hcne : c ≠ 1 := by
     intro hc1
-    have h0 : (c : Equiv.Perm (Fin (2 * p))).support.card = 0 := by
+    have h0 : (c : Equiv.Perm (Fin (2 * p))).supportFinset.card = 0 := by
       rw [hc1]
       simp
     rw [hccard] at h0
@@ -138,8 +140,8 @@ theorem exists_e9_le_inf_of_altTwoP {X : Type} [Group X] [Finite X] {p : ℕ} [F
     have h := normalizer_map_le (N := N) (K := K) e hNnorm
     rwa [hUmap] at h
   have hcent : Subgroup.centralizer ({c} : Set (alternatingGroup (Fin (2 * p)))) ≤ B :=
-    (CFSG.RankThree.PartOne.StrongP.centralizer_singleton_le_normalizer_zpowers c).trans hNA
-  have hc6 : 6 ≤ 2 * p - (c : Equiv.Perm (Fin (2 * p))).support.card := by
+    (ggSix_centralizer_le_normalizer_zpowers c).trans hNA
+  have hc6 : 6 ≤ 2 * p - (c : Equiv.Perm (Fin (2 * p))).supportFinset.card := by
     rw [hccard]
     omega
   obtain ⟨E, hEcent, hEE, hEcard⟩ :=

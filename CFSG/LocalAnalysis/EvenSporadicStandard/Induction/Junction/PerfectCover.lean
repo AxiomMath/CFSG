@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Cover
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

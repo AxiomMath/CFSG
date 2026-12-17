@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec13.KF135Chev2ExcBasic
 public import CFSG.Sporadic.Schreier.TitsOuterTwo
 public import CFSG.LocalAnalysis.StandardType.ChevTwoLieModel
 import CFSG.RankThree.PartTwo.Sec13.K135K3Core
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -14,25 +15,6 @@ open CFSG.RankThree.PartTwo.Sec13.KF135Proof
 theorem card_dvd_of_le_inn {S : Type} [Group S] [Finite S] {P : Subgroup (MulAut S)}
     (hP : P ≤ (MulAut.conj : S →* MulAut S).range) : Nat.card P ∣ Nat.card S :=
   (Subgroup.card_dvd_of_le hP).trans (Subgroup.card_range_dvd _)
-
-theorem not_sq_dvd_card_tits {p : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p) : ¬ p ^ 2 ∣ 17971200 := by
-  intro h2
-  have hp1 : p ∣ 2 ^ 11 * 3 ^ 3 * 5 ^ 2 * 13 := by
-    rw [show (2 : ℕ) ^ 11 * 3 ^ 3 * 5 ^ 2 * 13 = 17971200 by norm_num]
-    exact (dvd_pow_self p two_ne_zero).trans h2
-  have hp13 : p = 13 := by
-    rcases (Nat.Prime.dvd_mul hp).1 hp1 with h | h
-    · rcases (Nat.Prime.dvd_mul hp).1 h with h | h
-      · rcases (Nat.Prime.dvd_mul hp).1 h with h | h
-        · have := Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h)
-          omega
-        · have := Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h)
-          omega
-      · have := Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h)
-        omega
-    · exact (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 h
-  subst hp13
-  exact absurd h2 (by norm_num)
 
 
 theorem false_of_kF135Hyp_tits {S : Type} [Group S] [Finite S] {p : ℕ}

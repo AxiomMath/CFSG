@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7P24HPerp
 public import CFSG.ClassicalInvolution.Q3.Q3T7P24H01
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -111,7 +112,7 @@ theorem c23_2_fuse : C23_2_fuse := by
   have hu'mem : m * u * m⁻¹ ∈ R₁ ⊔ R₂ := by
     rw [← hmV]
     exact conj_mem_conjSub (huV (Subgroup.mem_zpowers u))
-  obtain ⟨a, ha, b, hb, hab⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hc hu'mem
+  obtain ⟨a, ha, b, hb, hab⟩ := ModelFacts.TG3.mem_sup_of_commutes hc hu'mem
   have hmz : m * z * m⁻¹ = z := by
     have := Subgroup.mem_centralizer_singleton_iff.mp (hMC hmM)
     calc m * z * m⁻¹ = (z * m) * m⁻¹ := by rw [this]
@@ -172,8 +173,8 @@ theorem c23_2_fuse : C23_2_fuse := by
     have h1 : b * b = z⁻¹ := eq_inv_of_mul_eq_one_right (by rwa [haa] at hsq)
     rw [h1]
     exact inv_eq_of_mul_eq_one_right hzL.sq
-  have hx2 : x * x = z := T7B.mul_self_eq_of_orderOf_four hzL (hR₁.1 hx) ox
-  have hy2 : y * y = z := T7B.mul_self_eq_of_orderOf_four hzL' (hR₂.1 hy) oy
+  have hx2 : x * x = z := Uniform.U4.mul_self_eq_of_orderOf_four hzL (hR₁.1 hx) ox
+  have hy2 : y * y = z := Uniform.U4.mul_self_eq_of_orderOf_four hzL' (hR₂.1 hy) oy
 
   obtain ⟨k, hkL, hk⟩ := T7B.exists_conj_of_sq_eq hΩ hLΩ hzL haL (hR₁.1 hx) haa hx2
   set b₁ := k * b * k⁻¹ with hb₁
@@ -194,7 +195,7 @@ theorem c23_2_fuse : C23_2_fuse := by
   obtain ⟨ℓ, hℓL', hℓ⟩ := T7B.exists_conj_of_sq_eq hΩ hL'Ω hzL' hb₁L' (hR₂.1 hy) hb₁2 hy2
 
   obtain ⟨ℓ', hℓ'L', hℓ'b, hℓ'x⟩ := T7B.exists_centralizing_conj hΩ hLΩ hL'Ω hne hzL hzL'
-    (hR₁.1 hx) (T7B.isPGroup_zpowers_of_orderOf_four ox) hℓL' hxb₁ hxy hℓ
+    (hR₁.1 hx) (isPGroup_zpowers_of_orderOf_four ox) hℓL' hxb₁ hxy hℓ
 
   refine ⟨ℓ' * k * m, Subgroup.mul_mem _ (Subgroup.mul_mem _ (hL'C hℓ'L') (hLC hkL))
     (hMC hmM), ?_⟩

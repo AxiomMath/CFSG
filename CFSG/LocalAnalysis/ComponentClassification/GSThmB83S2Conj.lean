@@ -15,7 +15,7 @@ namespace Eight
 theorem conjugate_centralizer_singleton {G : Type*} [Group G] (u g : G) :
     conjugate (centralizer ({u} : Set G)) g = centralizer ({g⁻¹ * u * g} : Set G) := by
   ext x
-  rw [mem_conjugate_iff, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+  rw [SolAltLit.mem_conjugate_iff_conj, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
   constructor
   · intro hx
     calc x * (g⁻¹ * u * g) = g⁻¹ * ((g * x * g⁻¹) * u) * g := by group
@@ -157,7 +157,7 @@ theorem centralizer_w_eq :
   Eight.conjugate_centralizer_singleton d.b d.xg
 
 theorem K_le_centralizer_b : h.K ≤ centralizer ({d.b} : Set X) := fun _ hk =>
-  mem_centralizer_singleton_iff.mpr (d.b_comm_of_mem_M3 (mem_sup_left hk))
+  mem_centralizer_singleton_iff.mpr (d.b_comm_of_mem_M3 (Subgroup.mem_sup_left hk))
 
 theorem L_le_centralizer_w : d.L ≤ centralizer ({d.w} : Set X) := by
   rw [← d.centralizer_w_eq]

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.E2TwoProofFam
 public import CFSG.Quasithin.Background.E2TwoProofPerm
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Even8
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -100,7 +102,7 @@ theorem card_L {j : ℕ} (hj : j < 8) :
 
 theorem card_P {j : ℕ} (hj : j < 8) :
     Nat.card (P j) = Even8.sizes.getD j 0 := by
-  rw [card_subgroupOf_of_le (L_le_A hj), card_L hj]
+  rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (L_le_A hj), card_L hj]
 
 theorem overgroups (Y : Subgroup ↥A) (hY : U ≤ Y) :
     ∃ j, j < 8 ∧ Y = P j ∧ Nat.card Y = Even8.sizes.getD j 0 := by
@@ -114,7 +116,7 @@ theorem overgroups (Y : Subgroup ↥A) (hY : U ≤ Y) :
   refine ⟨j, hj8, hYj, ?_⟩
   rw [hYj, card_P hj8]
 
-theorem card_A : Nat.card A = 20160 := Even8.card_alt
+theorem card_A : Nat.card A = 20160 := card_alt8
 
 theorem U_le_Q : U ≤ Q :=
   Subgroup.subgroupOf_mono _ ((D_le_L (by norm_num : 4 < 8)).trans (L_le_part (by norm_num)))

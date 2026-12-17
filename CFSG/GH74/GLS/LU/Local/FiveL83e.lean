@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.LU.Local.FiveL83d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,11 +33,11 @@ theorem Cfg2W.W_inf_Cu (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁)
   have htu : t ∈ centralizer ({u} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr c.hs.ut.symm
   have hzP : z ∈ normalizer (P : Set G) :=
-    mem_normalizer_inf (c.TT_le_normalizer_W c.z_mem_TT) (Subgroup.le_normalizer hzu)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (c.TT_le_normalizer_W c.z_mem_TT) (Subgroup.le_normalizer hzu)
   have htP : t ∈ normalizer (P : Set G) :=
-    mem_normalizer_inf (c.TT_le_normalizer_W c.t_mem_TT) (Subgroup.le_normalizer htu)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (c.TT_le_normalizer_W c.t_mem_TT) (Subgroup.le_normalizer htu)
   have hodd : Odd (Nat.card ↥P) :=
-    Odd.of_dvd_nat (odd_card_pPrimeCoreOf (CZ t X₁)) (Subgroup.card_dvd_of_le inf_le_left)
+    Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O (CZ t X₁)) (Subgroup.card_dvd_of_le inf_le_left)
   have hPs : ∀ {s : G} {Xs : Subgroup G}, XsData z t u X₁ s Xs → P ⊓ centralizer ({s} : Set G) = ⊥ := by
     intro s Xs h
     rw [eq_bot_iff]
@@ -51,13 +54,13 @@ theorem Cfg2W.W_inf_Cu (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁)
 theorem Cfg2W.W_inv (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁)
     {Xz Xt Xzt : Subgroup G} (hz : XsData z t u X₁ z Xz) (ht : XsData z t u X₁ t Xt)
     (hzt : XsData z t u X₁ (z * t) Xzt) : ∀ w ∈ WW t X₁, u * w * u⁻¹ = w⁻¹ :=
-  CFSG.Walter.J1.inv_of_inf_centralizer_eq_bot c.hs.u_sq c.u_mem_normalizer_W (c.W_inf_Cu hz ht hzt)
+  inv_of_inf_centralizer_eq_bot c.hs.u_sq c.u_mem_normalizer_W (c.W_inf_Cu hz ht hzt)
 
 theorem Cfg2W.W_comm (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁)
     {Xz Xt Xzt : Subgroup G} (hz : XsData z t u X₁ z Xz) (ht : XsData z t u X₁ t Xt)
     (hzt : XsData z t u X₁ (z * t) Xzt) : ∀ a ∈ WW t X₁, ∀ b ∈ WW t X₁, a * b = b * a := by
   intro a ha b hb
-  have h := CFSG.Walter.J1.le_centralizer_of_inv (c.W_inv hz ht hzt) ha
+  have h := le_centralizer_of_inv (c.W_inv hz ht hzt) ha
   exact (Subgroup.mem_centralizer_iff.mp h b hb).symm
 
 theorem Cfg2W.W_eq_R (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁) (hq : C0Quot (CZ t X₁) (TT z t))
@@ -66,7 +69,7 @@ theorem Cfg2W.W_eq_R (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁) (hq : C0Quo
   have hXX := c.XX_eq_Xz hq hz
   have hRW : Xz ⊔ Xt ⊔ Xzt ≤ WW t X₁ := sup_le (sup_le hz.le_W ht.le_W) hzt.le_W
   have hRodd : Odd (Nat.card ↥(Xz ⊔ Xt ⊔ Xzt)) :=
-    Odd.of_dvd_nat (odd_card_pPrimeCoreOf (CZ t X₁)) (Subgroup.card_dvd_of_le hRW)
+    Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O (CZ t X₁)) (Subgroup.card_dvd_of_le hRW)
   have hnormT : ∀ g ∈ TT z t, g ∈ normalizer ((Xz ⊔ Xt ⊔ Xzt : Subgroup G) : Set G) := by
     intro g hg
     apply mem_normalizer_of_cjL_eq

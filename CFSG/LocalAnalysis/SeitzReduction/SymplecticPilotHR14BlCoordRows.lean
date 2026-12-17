@@ -88,7 +88,7 @@ theorem spGraphStandardClassInput_omegaPlus_of_coord (hU18 : OmegaMinusSpNonembe
     SpGraphStandardClassInput .omegaPlus := by
   intro G _ _ L hset n f K _ _ _ hn hKc hf e t ht hKt hroot hglob htN g hg
   have hty : LieModel (spGlobal e) .POmegaPlus (n + 1) 2 f := hglob.1
-  have hC := CFSG.ComponentClassification.EvenOrthSelector.statedModel_of_lieModel
+  have hC := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical
     (by decide) hty
   obtain ⟨-, K', _, _, hK', ⟨e'⟩⟩ := hC
   have : CharP K' 2 := LinearPilot.charP_two_of_card_eq_two_pow hK'

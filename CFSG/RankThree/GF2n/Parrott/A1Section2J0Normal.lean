@@ -18,15 +18,13 @@ section Model
 
 open CentralizerJoinQA45Aux
 
-private theorem f45_mul_self : f45 * f45 = 1 := by decide +kernel
-
 private theorem f45_conj_mem_QP45
     {w : Equiv.Perm (Fin 45)}
     (hw : w ∈ QP45.originalSubgroup) : f45 * w * f45 ∈ QP45.originalSubgroup := by
   have hnorm : (QP45.originalSubgroup.subgroupOf QA45.originalSubgroup).Normal :=
     Subgroup.normal_of_index_eq_two index_QP45
   have hinv : f45⁻¹ = f45 := inv_eq_of_mul_eq_one_right f45_mul_self
-  have h := hnorm.conj_mem ⟨w, QP45_le_QA45 hw⟩ (Subgroup.mem_subgroupOf.mpr hw) ⟨f45, f45_mem⟩
+  have h := hnorm.conj_mem ⟨w, QP45_le_QA45 hw⟩ (Subgroup.mem_subgroupOf.mpr hw) ⟨f45, CentralizerJoinQA45Aux.f45_mem⟩
   rw [Subgroup.mem_subgroupOf] at h
   simpa [hinv] using h
 
@@ -65,7 +63,7 @@ private theorem sup_centralizer_sigma_QP45 :
   let bP : QP45.originalSubgroup := ⟨_, hbQ⟩
   have hx₁ : xP ∈ C₁ := by
     rw [hC₁, Subgroup.mem_centralizer_singleton_iff]
-    exact Subtype.ext t_commute_sigma1
+    exact Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_sigma1
   have ha₂ : aP ∈ C₂ := by
     rw [hC₂, Subgroup.mem_centralizer_singleton_iff]
     exact Subtype.ext a_comm

@@ -2,14 +2,15 @@ module
 
 public import CFSG.RankThree.Classical.SteinbergBJOrthogonalHighWitt
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupStabilizerFour
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
 namespace CFSG.RankThree.GF2n.Smith81
 
 open Module QuadraticMap CFSG.ClassicalGroups.Orthogonal CFSG.LocalAnalysis.ComponentInitial
-open CFSG.ComponentClassification.UnbalancedCatalog (even_finrank_of_charTwo exists_hypPairs_normal
-  polar_self_charTwo)
+open CFSG.ComponentClassification.UnbalancedCatalog (even_finrank_of_charTwo exists_hypPairs_normal)
 open scoped commutatorElement
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
@@ -52,7 +53,7 @@ private theorem exists_family_four_le [Finite K] [CharP K 2] [FiniteDimensional 
       intro s t hst
       have h1 := congrArg (polar Q u) hst
       rw [polar_add_right, polar_smul_right_eq, polar_smul_right_eq, polar_zero_right,
-        polar_self_charTwo Q u, mul_zero, zero_add] at h1
+        polar_self_char_two Q u, mul_zero, zero_add] at h1
       have ht : t = 0 := (mul_eq_zero.mp h1).resolve_right huv0
       subst ht
       rw [zero_smul, add_zero] at hst
@@ -76,7 +77,7 @@ private theorem exists_family_four_le [Finite K] [CharP K 2] [FiniteDimensional 
     refine ⟨P, m, by omega, hPo, fun x hx hQx => ?_, Or.inr h2⟩
     rw [← hspan] at hx
     obtain ⟨s, t, rfl⟩ := Submodule.mem_span_pair.mp hx
-    rw [QuadraticMap.map_add Q, map_smul_eq_sq, map_smul_eq_sq, hu, polar_smul_left_eq,
+    rw [QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq, hu, polar_smul_left_eq,
       polar_smul_right_eq, mul_one] at hQx
     by_cases ht : t = 0
     · subst ht
@@ -92,29 +93,6 @@ private theorem exists_family_four_le [Finite K] [CharP K 2] [FiniteDimensional 
 
 section Reflections
 
-private theorem reflect_smul_of_ne_zero {c : K} (hc : c ≠ 0) (v : V) :
-    reflect Q (c • v) = reflect Q v := by
-  by_cases hv : Q v = 0
-  · have : Q (c • v) = 0 := by rw [map_smul_eq_sq, hv, mul_zero]
-    rw [reflect_of_map_eq_zero this, reflect_of_map_eq_zero hv]
-  · have hcv : Q (c • v) ≠ 0 := by
-      rw [map_smul_eq_sq]
-      exact mul_ne_zero (pow_ne_zero 2 hc) hv
-    refine LinearEquiv.ext fun x => ?_
-    rw [reflect_apply hcv, reflect_apply hv, polar_smul_left_eq, map_smul_eq_sq, smul_smul]
-    have e : c * polar Q v x / (c ^ 2 * Q v) * c = polar Q v x / Q v := by field_simp
-    rw [e]
-
-private theorem exists_smul_map_eq_one [Finite K] [CharP K 2] {a : V} (ha : Q a ≠ 0) :
-    ∃ c : K, c ≠ 0 ∧ Q (c • a) = 1 := by
-  obtain ⟨μ, hμ⟩ := FiniteField.isSquare_of_char_two (ringChar.eq K 2) (Q a)⁻¹
-  have hμ0 : μ ≠ 0 := by
-    rintro rfl
-    rw [mul_zero] at hμ
-    exact inv_ne_zero ha hμ
-  refine ⟨μ, hμ0, ?_⟩
-  rw [map_smul_eq_sq, pow_two, ← hμ, inv_mul_cancel₀ ha]
-
 private theorem reflect_mul_reflect_mem_elementaryGroup_of_polar_eq_zero (h2 : (2 : K) = 0)
     {a w : V} (ha : Q a = 1) (hw : Q w = 1) (haw : polar Q a w = 0) :
     reflect Q a * reflect Q w ∈ elementaryGroup Q := by
@@ -124,7 +102,7 @@ private theorem reflect_mul_reflect_mem_elementaryGroup_of_polar_eq_zero (h2 : (
     rw [QuadraticMap.map_add Q, ha, hw, haw, add_zero]
     linear_combination h2
   have hua : polar Q (a + w) a = 0 := by
-    rw [polar_add_left, polar_self_eq_two_mul, h2, zero_mul, hwa, add_zero]
+    rw [polar_add_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul, hwa, add_zero]
   have key := eichler_eq_reflect_mul_reflect h2 hu hua ha
   rw [← add_assoc, h2v a, zero_add] at key
   rw [← key]
@@ -174,15 +152,15 @@ private theorem reflect_mul_reflect_mem_elementaryGroup [Finite K] [CharP K 2]
     (hQ : (polarBilin Q).Nondegenerate) (hd : 4 ≤ finrank K V) {a b : V} (ha : Q a ≠ 0)
     (hb : Q b ≠ 0) : reflect Q a * reflect Q b ∈ elementaryGroup Q := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  obtain ⟨c, hc0, hc⟩ := exists_smul_map_eq_one ha
-  obtain ⟨c', hc'0, hc'⟩ := exists_smul_map_eq_one hb
-  rw [← reflect_smul_of_ne_zero hc0 a, ← reflect_smul_of_ne_zero hc'0 b]
+  obtain ⟨c, hc0, hc⟩ := ClassicalGroups.Orthogonal.exists_smul_map_eq_one_of_map_ne_zero ha
+  obtain ⟨c', hc'0, hc'⟩ := ClassicalGroups.Orthogonal.exists_smul_map_eq_one_of_map_ne_zero hb
+  rw [← LieType.Universal.Spin.reflect_smul_of_ne_zero hc0 a, ← LieType.Universal.Spin.reflect_smul_of_ne_zero hc'0 b]
   set a' := c • a
   set b' := c' • b
   by_cases hab : polar Q a' b' = 0
   · exact reflect_mul_reflect_mem_elementaryGroup_of_polar_eq_zero h2 hc hc' hab
   · obtain ⟨w, hw, haw, hbw⟩ := exists_map_ne_zero_polar_eq_zero hQ hd hab
-    obtain ⟨c'', hc''0, hc''⟩ := exists_smul_map_eq_one hw
+    obtain ⟨c'', hc''0, hc''⟩ := ClassicalGroups.Orthogonal.exists_smul_map_eq_one_of_map_ne_zero hw
     have haw' : polar Q a' (c'' • w) = 0 := by rw [polar_smul_right_eq, haw, mul_zero]
     have hbw' : polar Q (c'' • w) b' = 0 := by
       rw [polar_comm, polar_smul_right_eq, hbw, mul_zero]
@@ -215,7 +193,7 @@ theorem omegaGroup_le_elementaryGroup_of_four_le (hQ : (polarBilin Q).Nondegener
     · exact absurd ((Submodule.finrank_eq_zero.1 h0) ▸ hx : x ∈ (⊥ : Submodule K V))
         (by rw [Submodule.mem_bot]; exact hx0)
     · exact eq_smul_of_polar_eq_zero_of_finrank_two h2'' (polarNondegOn_tailSpace hP hQ le_rfl)
-        hx hx0 (by rw [polar_self_eq_two_mul, h2, zero_mul]) hy hxy
+        hx hx0 (by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]) hy hxy
   have hgen := orthogonalGroup_le_closure_of_two_eq_zero hP hQ h2 hA hA' hr
   set O := TauCeti.QuadraticMap.orthogonalGroup Q with hOdef
   set E := elementaryGroup Q with hEdef

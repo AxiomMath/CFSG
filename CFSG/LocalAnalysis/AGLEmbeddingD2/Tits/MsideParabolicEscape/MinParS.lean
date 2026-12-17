@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinParEngine
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinParK
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -22,11 +23,6 @@ theorem map_pElementSubgroup_le_pElementSubgroup_map {G G' : Type*} [Group G] [G
   have hd : orderOf (f x) ∣ 2 ^ k := hk ▸ orderOf_map_dvd f x
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
   exact Subgroup.subset_closure ⟨⟨x, hxA, rfl⟩, j, hj⟩
-
-theorem le_pElementSubgroup_of_isPGroup {G : Type*} [Group G] {A B : Subgroup G} (hBA : B ≤ A)
-    (hB : IsPGroup 2 B) : B ≤ pElementSubgroup 2 A := fun x hx =>
-  Subgroup.subset_closure ⟨hBA hx, (IsPGroup.iff_orderOf.1 hB) ⟨x, hx⟩ |>.imp fun k hk => by
-    rw [← hk, ← Subgroup.orderOf_coe]⟩
 
 end Gen
 
@@ -52,13 +48,13 @@ theorem rankOne_le_pElementSubgroup (h : BorelQuotient D n H π M) {A : Subgroup
     (RootSystem.ofCartan D.isFiniteType D.divisible).single_mem i
   have hα' : (-Pi.single i 1 : Fin D.rank → ℤ) ∈ D.roots :=
     (RootSystem.ofCartan D.isFiniteType D.divisible).neg_mem _ hα
-  exact sup_le (le_pElementSubgroup_of_isPGroup (le_sup_left.trans hA) (h.pGroup _ hα))
-    (le_pElementSubgroup_of_isPGroup (le_sup_right.trans hA) (h.pGroup _ hα'))
+  exact sup_le (GN516.Indep.le_pElementSubgroup_two_of_isPGroup (le_sup_left.trans hA) (h.pGroup _ hα))
+    (GN516.Indep.le_pElementSubgroup_two_of_isPGroup (le_sup_right.trans hA) (h.pGroup _ hα'))
 
 omit [Finite K] [Finite S] in
 theorem posUnipotent_le_pElementSubgroup (h : BorelQuotient D n H π M) {A : Subgroup K}
     (hA : posUnipotent D ≤ A) : posUnipotent D ≤ pElementSubgroup 2 A :=
-  le_pElementSubgroup_of_isPGroup hA (isPGroup_iSup_pos h.extras h.pGroup)
+  GN516.Indep.le_pElementSubgroup_two_of_isPGroup hA (isPGroup_iSup_pos h.extras h.pGroup)
 
 omit [Finite K] [Finite S] in
 theorem unipJ_le_pElementSubgroup (h : BorelQuotient D n H π M) {A : Subgroup K}
@@ -71,7 +67,7 @@ omit [Finite K] [Finite S] in
 theorem two_mem_map_unipJ (h : BorelQuotient D n H π M) (J : Set (Fin D.rank)) {a : S}
     (ha : a ∈ (parJ D H J).map π) {k : ℕ} (hk : a ^ 2 ^ k = 1) : a ∈ (unipJ D J).map π := by
   rw [parJ_eq_sup, Subgroup.map_sup] at ha
-  refine mem_of_pow_two_pow_eq_one_of_mem_sup (M := M) ?_ h.odd ?_ ha hk
+  refine mem_of_two_pow (M := M) ?_ h.odd ?_ ha hk
   · exact (Subgroup.map_mono (torus_le_normalizer_unipJ h.ct J)).trans
       (Subgroup.le_normalizer_map π)
   · rintro _ ⟨t, ht, rfl⟩

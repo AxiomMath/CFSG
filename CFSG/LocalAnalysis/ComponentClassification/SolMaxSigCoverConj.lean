@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxNineH
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxNineE
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -55,12 +56,12 @@ theorem false_of_cover_of_conj_fixedLayer (S : Sig36 X t J n e E D)
   obtain ⟨θL, -⟩ := exists_coreQuot_of_sup hLM hLsup θ
   set N := L.map (MulAut.conj x).toMonoidHom with hNdef
   have hNC : N ≤ centralizer ((T.map (MulAut.conj x).toMonoidHom : Subgroup X) : Set X) := by
-    rw [← map_conj_centralizer]
+    rw [← shapeConj_map_centralizer]
     exact map_mono hLC
   have hNpc : IsPComponent 2 (N.subgroupOf
       (centralizer ((T.map (MulAut.conj x).toMonoidHom : Subgroup X) : Set X))) := by
-    rw [← map_conj_centralizer]
-    exact isPComponent_map_conj hLC hLpc x
+    rw [← shapeConj_map_centralizer]
+    exact isPComponent_subgroupOf_map_conj hLC hLpc x
   let θN : ↥N ⧸ pPrimeCore 2 ↥N ≃* alternatingGroup (Fin n) :=
     (Sol78.coreQuotCongr (L.equivMapOfInjective (MulAut.conj x).toMonoidHom
       (MulAut.conj x).injective)).symm.trans θL
@@ -99,7 +100,7 @@ theorem false_of_conj_of_centralizer_le (S : Sig36 X t J n e E D)
   have hLC : GSLit.fixedLayer M Q ≤ centralizer (Q : Set X) :=
     (GSLit.fixedLayer_le_inf M Q).trans inf_le_right
   have hK'C : (GSLit.fixedLayer M Q).map (MulAut.conj x).toMonoidHom ≤ centralizer (P : Set X) := by
-    rw [hPdef, ← map_conj_centralizer]
+    rw [hPdef, ← shapeConj_map_centralizer]
     exact map_mono hLC
   have hK'H := hK'C.trans hCP
   have hQ1 : Q ≠ ⊥ := by
@@ -109,7 +110,7 @@ theorem false_of_conj_of_centralizer_le (S : Sig36 X t J n e E D)
     have h2 := S.pair.1.1
     rw [h1, orderOf_one] at h2
     exact absurd h2 (by norm_num)
-  obtain ⟨z, hzQ, hzo, hzZ⟩ := Sol78H.exists_central_involution hQ1 hQ2
+  obtain ⟨z, hzQ, hzo, hzZ⟩ := Sol76.RankOneClass.exists_central_involution hQ1 hQ2
   set s := (MulAut.conj x).toMonoidHom z with hsdef
   have hsP : s ∈ P := ⟨z, hzQ, rfl⟩
   have hsC : s ∈ centralizer (P : Set X) := by

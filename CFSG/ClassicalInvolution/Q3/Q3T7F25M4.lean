@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T7F25M3
 public import CFSG.ClassicalInvolution.Asc77.AscT7G2Data
 public import CFSG.ClassicalInvolution.Asc77.AscT7F2Fus
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -74,7 +77,7 @@ theorem exists_nonfused_of_data {g : G} (hg : g * z * g⁻¹ = t) (ht2 : t * t =
       rwa [hg] at this
     have hsN : t * ω ∈ Subgroup.normalizer ((conjSub g K : Subgroup G) : Set G) :=
       mem_normalizer_iff_conjSub_eq.mpr hN
-    obtain ⟨Rt, hRtsyl, hRtinv⟩ := T3.exists_sylow_normalized (T7ER.isPGroup_zpowers_of_sq hs2)
+    obtain ⟨Rt, hRtsyl, hRtinv⟩ := T3.exists_sylow_normalized (isPGroup_zpowers_of_mul_self hs2)
       (Subgroup.zpowers_le.mpr hsN)
     have hRtmem : Rt ∈ RSet Ω := mem_RSet_of_isSylow2In hJt hRtsyl
     have hRtq : IsQuatSub Rt := hΩ.isQuatSub_of_mem_RSet hRtmem
@@ -160,8 +163,8 @@ theorem data_of_swap (ht2 : t * t = 1) (hRt : conjSub t R = R') :
     simp only [MulAut.conj_apply, hti] at h
     rw [hc₂, h, orderOf_inv, hu₁4]
   have hcc : u₁ * c₂ = c₂ * u₁ := hT.hcomm u₁ hu₁R c₂ hc₂R'
-  have hc₁sq : u₁ * u₁ = z := T7A.sq_eq_of_orderOf_four hT.hzR hu₁R hu₁4
-  have hc₂sq : c₂ * c₂ = z := T7A.sq_eq_of_orderOf_four hT.hzR' hc₂R' hc₂4
+  have hc₁sq : u₁ * u₁ = z := Uniform.U4.mul_self_eq_of_orderOf_four hT.hzR hu₁R hu₁4
+  have hc₂sq : c₂ * c₂ = z := Uniform.U4.mul_self_eq_of_orderOf_four hT.hzR' hc₂R' hc₂4
   have hzz : z * z = 1 := hyp.std.setting.hz.sq
   have hω2 : (c₂ * u₁) * (c₂ * u₁) = 1 := by
     calc (c₂ * u₁) * (c₂ * u₁) = c₂ * (u₁ * c₂) * u₁ := by group
@@ -282,7 +285,7 @@ theorem conj_K_of_mem_C {a : G} (ha : a ∈ Csub S R) : conjSub a K = K := by
   rcases hc with hc | hc
   · exact hc
   · exfalso
-    have hRa : conjSub a R = R := conjSub_eq_of_centralizes (mem_Csub.mp ha).2
+    have hRa : conjSub a R = R := Asc77.conjSub_eq_of_forall_commute (mem_Csub.mp ha).2
     have hle : R ≤ (S : Subgroup G) ⊓ K' := by
       refine le_inf h.hRS ?_
       have := conjSub_mono (n := a) h.hRsyl.1
@@ -301,7 +304,7 @@ theorem sq_mem_R' {a : G}
   have haN : a ∈ Nsub S R := h.C_le_N ha
   have haP : a ∈ Psub S R := (le_sup_right : Csub S R ≤ Psub S R) ha
   have h1 : a * a ∈ Psub S R' := by
-    rw [mul_mem_iff_of_relIndex_two d.hPi' haN haN]
+    rw [mul_mem_iff_relIndex_two d.hPi' haN haN]
   have h2 : a * a ∈ Psub S R := (Psub S R).mul_mem haP haP
   have h3 : a * a ∈ R ⊔ R' := h.P_inf_P' h11 ⟨h2, h1⟩
   exact h.mem_R'_of_mem_RR_of_mem_C h11 h3 ((Csub S R).mul_mem ha ha)
@@ -709,7 +712,7 @@ variable (h : Asc77.T7F2.Hyp25T Ω K K' W S R R' z t u₁ u₂ t')
 include h
 theorem conj_mem_RR {x : G} (hx : x ∈ (S : Subgroup G)) {ρ : G} (hρ : ρ ∈ R ⊔ R') :
     x * ρ * x⁻¹ ∈ R ⊔ R' := by
-  obtain ⟨r, hr, r', hr', rfl⟩ := Out.exists_mul_of_mem_sup_of_commute h.hcomm hρ
+  obtain ⟨r, hr, r', hr', rfl⟩ := exists_mul_of_mem_sup_of_comm h.hcomm hρ
   have e : x * (r * r') * x⁻¹ = (x * r * x⁻¹) * (x * r' * x⁻¹) := by group
   rw [e]
   refine (R ⊔ R').mul_mem ?_ ?_
@@ -773,7 +776,7 @@ theorem struct (h4 : Nat.card ↥(S : Subgroup G) = 4 * Nat.card ↥(R ⊔ R')) 
     have h2 : ρ * (i * k) = ρ * 2 := by nlinarith
     exact Nat.eq_of_mul_eq_mul_left hρpos h2
   have hcard : Nat.card ↥(T7F2.Hyp25T.Psub S R) = Nat.card ↥(T7F2.Hyp25T.Psub S R') := by
-    rw [← h.conj_P', AscL62.natCard_conjSub]
+    rw [← h.conj_P', NDB.NDBG.card_conjSub]
   have hk1 : k = 1 := by
     by_contra hk1
     have hk2' : k = 2 := by omega
@@ -787,7 +790,7 @@ theorem struct (h4 : Nat.card ↥(S : Subgroup G) = 4 * Nat.card ↥(R ⊔ R')) 
       intro x hx
       have hxN : x ∈ Nsub S R := h.C'_le_N hx
       have hxP : x ∈ T7F2.Hyp25T.Psub S R := by rw [hPN]; exact hxN
-      obtain ⟨ρ₁, hρ₁, m, hm, hxm⟩ := T7F2.Out.exists_mul_of_mem_sup_of_commute
+      obtain ⟨ρ₁, hρ₁, m, hm, hxm⟩ := exists_mul_of_mem_sup_of_comm
         (A := R) (B := Csub S R) (fun x hx y hy => (mem_Csub.mp hy).2 x hx) hxP
       obtain ⟨hmS, hmR⟩ := mem_Csub.mp hm
       obtain ⟨hxS, hxR'⟩ := mem_Csub.mp hx
@@ -882,7 +885,7 @@ theorem exists_conj_form {y w : G} (hw : w ∈ R ⊔ R') (hy : y = w * t') (hy2 
     ∃ q ∈ R, y = q * t' * q⁻¹ ∨ y = q * t' * q⁻¹ * z := by
   have ht2 := h.ht'2
   have hti := h.ht'inv
-  obtain ⟨q, hq, q', hq', rfl⟩ := Out.exists_mul_of_mem_sup_of_commute h.hcomm hw
+  obtain ⟨q, hq, q', hq', rfl⟩ := exists_mul_of_mem_sup_of_comm h.hcomm hw
   subst hy
   have hq''R : t' * q' * t' ∈ R := by
     have := conj_mem_conjSub (n := t') hq'
@@ -956,7 +959,7 @@ theorem commutator_mem_RR {x : G} (hx : x ∈ (S : Subgroup G)) :
             _ = n := by rw [ht2, hti, ht2]; group
         rw [e] at h2
         exact (R ⊔ R').inv_mem h2
-    have key := (mul_mem_iff_of_relIndex_two hidx hinv hy).mpr hiff
+    have key := (mul_mem_iff_relIndex_two hidx hinv hy).mpr hiff
     have e : n⁻¹ * (t' * n * t'⁻¹) = n⁻¹ * t' * n * t'⁻¹ := by group
     rw [e] at key
     exact key

@@ -17,12 +17,6 @@ theorem comm_toW_mat {n : ℕ} {g : MulAut (Wn n)} {c : List ℕ} (hg : ActsBy g
     g (toW n m) * (toW n m)⁻¹ = toW n (actM c m ^^^ m) := by
   rw [hg m, toW_inv_self, toW_xor]
 
-theorem xorLin_actM_id (c : List ℕ) : XorLin (fun m => actM c m ^^^ m) := by
-  intro a b
-  show actM c (a ^^^ b) ^^^ (a ^^^ b) = (actM c a ^^^ a) ^^^ (actM c b ^^^ b)
-  rw [actM_xor c a b]
-  ac_rfl
-
 theorem actM_id_mem_combos {c : List ℕ} {L : List ℕ} {n : ℕ}
     (h : ∀ j < n, (actM c (2 ^ j) ^^^ 2 ^ j) ∈ combos L) {m : ℕ} (hm : m < 2 ^ n) :
     actM c m ^^^ m ∈ combos L :=
@@ -98,15 +92,6 @@ theorem invariant_of_commV_le_mat {V : Type} [CommGroup V] {P : Subgroup (MulAut
   rw [e]
   exact B.mul_mem h1 hw
 
-theorem mem_combos_of_mem_mat {l : List ℕ} {a : ℕ} (h : a ∈ l) : a ∈ combos l := by
-  induction l with
-  | nil => simp at h
-  | cons x l ih =>
-    rw [combos, List.mem_append, List.mem_map]
-    rcases List.mem_cons.1 h with rfl | h
-    · exact Or.inr ⟨0, zero_mem_combos l, by simp⟩
-    · exact Or.inl (ih h)
-
 theorem maskSub_le_commSub_sup {n : ℕ} {S : Set (MulAut (Wn n))} {L L2 Ub : List ℕ}
     (hL2 : ∀ l ∈ L2, (∃ g ∈ S, ∃ c, ActsBy g c ∧ ∃ b ∈ L, l = actM c b ^^^ b) ∨ l ∈ combos Ub) :
     maskSub n L2 ≤ s828CommSub (Subgroup.closure S) (maskSub n L) ⊔ maskSub n Ub := by
@@ -123,7 +108,7 @@ theorem maskSub_le_commSub_sup {n : ℕ} {S : Set (MulAut (Wn n))} {L L2 Ub : Li
     intro l hl
     rcases hL2 l hl with ⟨g, hg, c, hc, b, hb, rfl⟩ | hU
     · refine Subgroup.mem_sup_left (Subgroup.subset_closure ⟨g, Subgroup.subset_closure hg,
-        toW n b, toW_mem_maskSub (mem_combos_of_mem_mat hb), ?_⟩)
+        toW n b, toW_mem_maskSub (Coc.mem_combos_of_mem hb), ?_⟩)
       exact (comm_toW_mat hc b).symm
     · exact Subgroup.mem_sup_right (toW_mem_maskSub hU)
   rintro _ ⟨m, hm, rfl⟩
@@ -331,10 +316,6 @@ theorem subprods_map_mem_closure {P M : Type*} [Group P] [Group M] (f : P →* M
       exact Subgroup.mul_mem _ (Subgroup.subset_closure ⟨y, List.mem_cons_self, rfl⟩)
         (hmono (ih w hw))
 
-theorem commV_mono_mat {V : Type*} [CommGroup V] {X Y : Subgroup (MulAut V)} (h : X ≤ Y) :
-    commV X ≤ commV Y :=
-  Subgroup.closure_mono fun _ ⟨x, hx, v, hw⟩ => ⟨x, h hx, v, hw⟩
-
 section Transport
 
 variable {V W : Type} [CommGroup V] [CommGroup W] [Finite V] [Finite W]
@@ -361,14 +342,6 @@ theorem s828CommSub_map (e : V ≃* W) (Y : Subgroup (MulAut V)) (B : Subgroup V
   · rintro ⟨_, ⟨y, hy, rfl⟩, _, ⟨w, hw, rfl⟩, rfl⟩
     refine ⟨y w * w⁻¹, ⟨y, hy, w, hw, rfl⟩, ?_⟩
     simp [congrHom]
-
-omit [Finite V] [Finite W] in
-theorem mQuot_top_map (e : V ≃* W) (B : Subgroup V) :
-    mQuot ⊤ (B.map e.toMonoidHom) = mQuot ⊤ B := by
-  unfold mQuot
-  have h := Subgroup.relIndex_map_map_of_injective (f := e.toMonoidHom) B ⊤ e.injective
-  rw [Subgroup.map_top_of_surjective _ e.surjective] at h
-  rw [h]
 
 theorem mQuot_s828BPrime_map (e : V ≃* W) (H X : Subgroup (MulAut V)) :
     mQuot ⊤ (s828BPrime (H.map (congrHom e)) (X.map (congrHom e))) =

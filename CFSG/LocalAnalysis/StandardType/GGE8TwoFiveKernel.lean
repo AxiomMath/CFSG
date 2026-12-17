@@ -14,11 +14,9 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -33,6 +31,9 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.Mathieu.M24
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -535,7 +536,7 @@ private theorem kg_weylLin_apply (w : WeylGroup Tag.E8) (γ : Fin Tag.E8.rank �
     rw [Finset.smul_sum]
     exact Finset.sum_congr rfl fun j _ => smul_comm w (γ j) _
   funext i
-  rw [kg_weylLin, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, hw]
+  rw [kg_weylLin, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, hw]
   simp only [Matrix.of_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Int.cast_sum,
     Int.cast_mul]
   exact Finset.sum_congr rfl fun j _ => mul_comm _ _
@@ -1292,9 +1293,6 @@ private theorem kf_conn_kerB : IsConnIn kerB := by
   · exact Or.inr (Or.inl h)
   · exact Or.inr (Or.inr ⟨z, ⟨hzr, hpz⟩, h1, h2⟩)
 
-private theorem kerB_conn : IsConnIn kerB := by
-  exact kf_conn_kerB
-
 private def kf_castB (i : Fin 6) : Fin Tag.E8.rank :=
   Fin.castLE (by decide +kernel : 7 ≤ Tag.E8.rank) (Fin.succ i)
 
@@ -1771,15 +1769,6 @@ private theorem ks_modEq_two
   rw [show 2 * (2 * (g ⬝ᵥ μ)) = 4 * (g ⬝ᵥ μ) by ring] at h
   exact h
 
-private theorem ks_eqvGen_iff {α : Type*} {R : α → α → Prop} {P : α → Prop}
-    (hstep : ∀ a b, R a b → (P a ↔ P b)) {a b : α} (h : Relation.EqvGen R a b) :
-    P a ↔ P b := by
-  induction h with
-  | rel a b hab => exact hstep a b hab
-  | refl a => rfl
-  | symm a b hab ih => exact ih.symm
-  | trans a b c hab hbc ih₁ ih₂ => exact ih₁.trans ih₂
-
 private theorem kerA_stable (σ : Equiv.Perm (Fin Tag.E8.rank → ℤ))
     (hσ : IsFrobLike σ e8TwoFiveKac5A) : σ '' (kerA1 ∪ kerA2) = kerA1 ∪ kerA2 := by
   have hset : kerA1 ∪ kerA2 =
@@ -1788,18 +1777,6 @@ private theorem kerA_stable (σ : Equiv.Perm (Fin Tag.E8.rank → ℤ))
     exact (kerA_iff γ).symm
   rw [hset]
   exact ks_stable_image σ hσ
-
-private theorem ks_symmCartan (i j : Fin 8) :
-    Tag.E8.symmetrizedCartan i j = Tag.E8.symmetrizedCartan j i := by
-  fin_cases i <;> fin_cases j <;> decide +kernel
-
-private theorem ks_iform_comm_E8 (x y : Fin Tag.E8.rank → ℤ) :
-    iform x y = iform y x := by
-  simp only [iform]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  rw [ks_symmCartan j i]
-  ring
 
 private theorem ks_same_piece
     (σ : Equiv.Perm (Fin Tag.E8.rank → ℤ)) (hσ : IsFrobLike σ e8TwoFiveKac5A)
@@ -1821,7 +1798,7 @@ private theorem ks_same_piece
     exact hne h0
   · exfalso
     have h0 : iform (σ b) (σ a) = 0 := kerA_orth (σ b) hb1 (σ a) ha2
-    rw [hσ.2.1, ks_iform_comm_E8 b a] at h0
+    rw [hσ.2.1, l6m3_iform_comm b a] at h0
     exact hne h0
   · exact Or.inr ⟨ha2, hb2⟩
 
@@ -2238,7 +2215,7 @@ private theorem kernelB_normal
   let χ : Multiplicative (Fin Tag.E8.rank → ℤ) →* Lˣ :=
     rootCharHom (fun i : Fin Tag.E8.rank => ζ ^ e8TwoFiveKac5B i)
   have hK : kernelRoots χ = kerB := kerB_union hζ
-  obtain ⟨i, hall, hP⟩ := one_component χ kerB hK kerB_nonempty kerB_conn
+  obtain ⟨i, hall, hP⟩ := one_component χ kerB hK kerB_nonempty kf_conn_kerB
   unfold E8TwoFiveKernelB
   refine ⟨?_, i, hall, ?_, ?_, ?_⟩
   · rw [hK, kerB_ncard]

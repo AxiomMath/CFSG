@@ -19,7 +19,7 @@ theorem exists_conjSub_eq_of_lineOf {Δ : Set (Subgroup H)} {A D M U V : Subgrou
   · obtain ⟨x, hx, hxB⟩ := hUt B hB hBD
     obtain ⟨y, hy, hyB⟩ := hVt B hB hBA
     refine ⟨y⁻¹ * x, mul_mem (inv_mem (hV hy)) (hU hx), ?_⟩
-    rw [conjSub_mul, hxB, ← hyB, Aux.conjSub_conjSub_inv, hWD]
+    rw [conjSub_mul, hxB, ← hyB, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv', hWD]
   · obtain ⟨x, hx, hxW⟩ := hUt W hW hWD
     exact ⟨x, hU hx, hxW⟩
 
@@ -69,7 +69,7 @@ private theorem exists_conjSub_eq_of_mem_perpSet_step (hΔ : IsTransvectionClass
       rwa [(hfix j hj i hi _ (inv_mem hg)).2] at this
   have hX'P : Commuting (conjSub X g⁻¹) (P ⟨j, hj⟩) := by
     have := hXW.conjSub g⁻¹
-    rwa [Aux.conjSub_conjSub_inv] at this
+    rwa [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at this
   suffices h' : ∃ m ∈ M j, conjSub (P ⟨j, hj⟩) m = conjSub X g⁻¹ by
     obtain ⟨m, hm, hmX⟩ := h'
     refine ⟨g * m, mul_mem hg hm, ?_⟩
@@ -89,13 +89,13 @@ private theorem exists_conjSub_eq_of_mem_perpSet_step (hΔ : IsTransvectionClass
   obtain ⟨m', hm', rfl⟩ := ih (j + 1) (by omega) hj1 W' hW'perp
   have hPa : conjSub (P ⟨j, hj⟩) m'⁻¹ = P ⟨j, hj⟩ := by
     conv_lhs => rw [← (hfix (j + 1) hj1 ⟨j, hj⟩ (by simp only; omega) m' hm').1]
-    exact Aux.conjSub_conjSub_inv _ _
+    exact RankThree.PartOne.SEITZ3.conjSub_conjSub_inv' _ _
   have hline := lineOf_eq_of_mem_of_ne hΔ hpts (hPm _) hX'Δ (Ne.symm hX'a) hX'P.symm hW'l hW'a
   have hX'l : conjSub X g⁻¹ ∈ lineOf Δ (P ⟨j, hj⟩) (conjSub (P ⟨j + 1, hj1⟩) m') := by
     rw [hline]
     exact right_mem_lineOf hX'Δ
   have hX''l := conjSub_mem_lineOf hΔ.root hX'l m'⁻¹
-  rw [hPa, Aux.conjSub_conjSub_inv] at hX''l
+  rw [hPa, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at hX''l
   obtain ⟨g', hg', hg'X⟩ := htrans j hj1 _ hX''l
   refine ⟨m' * g', mul_mem (hmono j hj1 hm') hg', ?_⟩
   rw [conjSub_mul, hg'X, ← conjSub_mul, mul_inv_cancel, conjSub_one]
@@ -156,7 +156,7 @@ private theorem le_of_forall_lineOf_of_base (hr : 1 ≤ r) (hfr : IsFrame Δ P Q
     have hj1 : j + 1 < r := by omega
     obtain ⟨g, hg, hgP⟩ := htrans j hj1 _ (right_mem_lineOf (hfr.memP _))
     have h1 := conjSub_le ((ih (j + 1) hj1 (by omega)).trans (hmono j hj1)) (inv_mem hg)
-    rwa [← hgP, Aux.conjSub_conjSub_inv] at h1
+    rwa [← hgP, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at h1
 
 private theorem le_of_mem_of_forall_lineOf_of_base (hΔ : IsTransvectionClass Δ)
     (hpts : PointsDetermined Δ) (hml : MeetsLines Δ) (hr : 1 ≤ r) (hfr : IsFrame Δ P Q)

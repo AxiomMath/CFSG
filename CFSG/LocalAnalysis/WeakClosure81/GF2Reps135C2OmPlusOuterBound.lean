@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2SpCurtisOrbit
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmPlusTwist
+import CFSG.Mathlib.Algebra.Group.Action.Units
 
 public section
 
@@ -110,12 +111,6 @@ theorem le_finrank_range_sub_one_of_map [Fact p.Prime] [CharP k p] [Module.Finit
     simpa [Tm, w, map_sum, map_smul] using h
   simpa [Tm] using hw.fintype_card_le_finrank
 
-private theorem w135c2_omfPBound_smul_eq_of_inv_mul_smul_eq_self {X : Type*} [MulAction W X]
-    {a b : W} {v : X} (h : (a⁻¹ * b) • v = v) : b • v = a • v := by
-  calc b • v = (a * (a⁻¹ * b)) • v := by rw [mul_inv_cancel_left]
-    _ = a • (a⁻¹ * b) • v := by rw [mul_smul]
-    _ = a • v := by rw [h]
-
 theorem le_finrank_range_sub_one_of_map_orbit [Fact p.Prime] [CharP k p] [Module.Finite k V]
     {X : Type*} [MulAction W X] (hρ : IsSimpleRep ρ) {y : V} {χ : G → k} {μ : B → k}
     (ht : D.IsCurtisType ρ y χ μ) {v : X}
@@ -128,12 +123,12 @@ theorem le_finrank_range_sub_one_of_map_orbit [Fact p.Prime] [CharP k p] [Module
     apply exists_mem_mu_eq_dScalar_of_smul_ne (D := D) hv
     intro hfix0
     have hfix : ((b i)⁻¹ * b j) • v = v := by rw [← hωe]; exact hfix0
-    exact hinj i j hij (w135c2_omfPBound_smul_eq_of_inv_mul_smul_eq_self hfix).symm
+    exact hinj i j hij (smul_eq_of_inv_mul_smul_eq_self hfix).symm
   · intro i j ω _ hωe
     apply exists_mem_mu_eq_dScalar_of_smul_ne (D := D) hv
     intro hfix0
     have hfix : ((b i)⁻¹ * c j) • v = v := by rw [← hωe]; exact hfix0
-    exact hmove i j (w135c2_omfPBound_smul_eq_of_inv_mul_smul_eq_self hfix).symm
+    exact hmove i j (smul_eq_of_inv_mul_smul_eq_self hfix).symm
 
 end Generic
 

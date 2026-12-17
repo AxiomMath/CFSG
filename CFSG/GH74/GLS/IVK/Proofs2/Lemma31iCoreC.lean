@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma31iCoreA
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma31iCoreB
 public import CFSG.GH74.GLS.IVK.Proofs2.SylowCommute
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -85,7 +86,7 @@ theorem y_not_mem (h : Rels n z t d j d' j') :
     have hdiv2 := Lemma31iCoreA.dvd_of_zpow_eq h _ _ hX'
     have h2 : (2 : ℤ) ∣ ((2 ^ (n - 2) : ℕ) : ℤ) := by
       refine ⟨((2 ^ (n - 3) : ℕ) : ℤ), ?_⟩
-      rw [Lemma31iCoreA.pow_n2 hn]
+      rw [pow_n2 hn]
       push_cast
       ring
     have e1 := h2.trans hdiv1
@@ -111,7 +112,7 @@ theorem card_big [Finite G] (h : Rels n z t d j d' j') :
         B₁ d d' j j' t ⊔ B₂ d d' t ⊔ zpowers (j * d' * j')) (le_of_eq hc.symm)
     apply y_not_mem h
     rw [heq]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   obtain ⟨c, hc⟩ := Subgroup.card_dvd_of_le
     (le_sup_left : B₁ d d' j j' t ⊔ B₂ d d' t ≤
       B₁ d d' j j' t ⊔ B₂ d d' t ⊔ zpowers (j * d' * j'))

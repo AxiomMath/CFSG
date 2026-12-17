@@ -3,6 +3,7 @@ module
 
 public import CFSG.Sporadic.SuzRecog.Q3A
 public import CFSG.Sporadic.SuzRecog.Q3ACheck
+import CFSG.Mathlib.Data.Array
 
 @[expose] public noncomputable section
 
@@ -88,9 +89,6 @@ theorem rhoPow_one : rhoPow 1 = rhoArr := by simp [rhoPow]
 
 theorem rhoPow_two : rhoPow 2 = compA 1782 rhoArr rhoArr := by simp [rhoPow]
 
-theorem getElem!_pair {α : Type*} [Inhabited α] (a b : α) :
-    (#[a, b] : Array α)[0]! = a ∧ (#[a, b] : Array α)[1]! = b := ⟨rfl, rfl⟩
-
 theorem xTab_get {s y : ℕ} (hs : s < 2) (hy : y < 22880) : (xTab[s]!)[y]! = actIdx (xA s) y := by
   have h := getElem!_pair ((Array.range 22880).map (actIdx x1)) ((Array.range 22880).map (actIdx x2))
   have e0 : xTab[0]! = (Array.range 22880).map (actIdx x1) := h.1
@@ -152,12 +150,6 @@ theorem cArr_eq (i : ℕ) :
   rw [cArr]
   split_ifs <;> rfl
 
-theorem cArrInv_eq (i : ℕ) :
-    cArrInv i =
-      if 0 < i ∧ tpar[i]! < i then compA 1782 (cArrInv tpar[i]!) (bAi tlab[i]!) else idA 1782 := by
-  rw [cArrInv]
-  split_ifs <;> rfl
-
 def cG (i : ℕ) : ↥suzM := ⟨cPerm i, cPerm_mem i⟩
 
 def vtx (i : ℕ) : Vtx := cG i • v0
@@ -201,7 +193,7 @@ theorem card_vtx_mul :
     Nat.card Vtx * Nat.card ↥(normalizer (base : Set (Equiv.Perm (Fin 1782))) ⊓ suzM) =
       448345497600 := by
   have h1 := (MulAction.stabilizer ↥suzM v0).index_mul_card
-  rwa [card_stabilizer_v0, ← card_vtx_eq, suzM_card_chain] at h1
+  rwa [card_stabilizer_v0, ← card_vtx_eq, CFSG.Sporadic.SuzOddCore.suzM_card] at h1
 
 abbrev NrhoBound : Prop :=
   19595520 ≤ Nat.card ↥(normalizer (base : Set (Equiv.Perm (Fin 1782))) ⊓ suzM)

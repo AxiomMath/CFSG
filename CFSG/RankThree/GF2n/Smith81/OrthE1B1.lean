@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.OrthE1Small
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,27 +14,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
 
 
 section GroupHelpers
-
-theorem mem_sup_of_commute {Γ : Type} [Group Γ] {H K : Subgroup Γ}
-    (hc : ∀ a ∈ H, ∀ b ∈ K, a * b = b * a) {x : Γ} (hx : x ∈ H ⊔ K) :
-    ∃ a ∈ H, ∃ b ∈ K, x = a * b := by
-  let T : Subgroup Γ :=
-    { carrier := {x | ∃ a ∈ H, ∃ b ∈ K, x = a * b}
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', H.mul_mem ha ha', b * b', K.mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [hc a' ha' b hb]
-          _ = a * a' * (b * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, H.inv_mem ha, b⁻¹, K.inv_mem hb, ?_⟩
-        rw [mul_inv_rev]
-        exact (Commute.inv_inv (hc a ha b hb : Commute a b)).symm }
-  have hT : H ⊔ K ≤ T := sup_le
-    (fun a ha => ⟨a, ha, 1, K.one_mem, by simp⟩) (fun b hb => ⟨1, H.one_mem, b, hb, by simp⟩)
-  exact hT hx
 
 theorem exists_mul_of_sup_eq {Γ : Type} [Group Γ] {R N X : Subgroup Γ} (hNR : N ≤ R)
     (hXn : ∀ r ∈ R, ∀ x ∈ X, r * x * r⁻¹ ∈ X) (hsup : N ⊔ X = R) {r : Γ} (hr : r ∈ R) :
@@ -312,7 +292,7 @@ theorem twoFactors_preIm {R X Q : Subgroup Gp} (hQX : Q ≤ X) (hXR : X ≤ R) (
   · apply le_antisymm (sup_le hX₁ hX₂)
     intro x hx
     have hΩx : ρ ⟨x, hXR hx⟩ ∈ F₁ ⊔ F₂ := by rw [hsup]; exact D.mem x hx
-    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commute hcomm hΩx
+    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_comm hcomm hΩx
     obtain ⟨x₁, hx₁, hρ₁⟩ := D.surj a (hle₁ ha)
     have hx₂ : x₁⁻¹ * x ∈ X := X.mul_mem (X.inv_mem hx₁) hx
     have hρ₂ : ρ ⟨x₁⁻¹ * x, hXR hx₂⟩ = b := by
@@ -374,7 +354,7 @@ theorem b1_rep (hH : E1Hyp M Q Z B t) (AM : ActionModel M Q Z)
   have hc := hH.ctx
   obtain ⟨hXst, h1, -, -⟩ := hact
   have hRH : Rt M (LB M Q B) t ≤ H0 M Z := hc.Rt_le_H0 t
-  have hNRt : Nt M (LB M Q B) t ≤ Rt M (LB M Q B) t := orthE1_Nt_le_Rt M (LB M Q B) t
+  have hNRt : Nt M (LB M Q B) t ≤ Rt M (LB M Q B) t := SubCfg.Nt_le_Rt M (LB M Q B) t
   let N' : Subgroup ↥(Rt M (LB M Q B) t) := (Nt M (LB M Q B) t).subgroupOf (Rt M (LB M Q B) t)
   let X' : Subgroup ↥(Rt M (LB M Q B) t) := (E1Xpre M Q B t).subgroupOf (Rt M (LB M Q B) t)
   have hdec' : ∀ r : ↥(Rt M (LB M Q B) t), ∃ n ∈ N', ∃ x ∈ X', r = n * x := by
@@ -522,7 +502,7 @@ theorem b1_line (hH : E1Hyp M Q Z B t) (AM : ActionModel M Q Z)
       have hyR : y ∈ Rt M (LB M Q B) t := hLBRt (hg.2.2.1 hy)
       obtain ⟨n, hn, x, hx, hyx⟩ := hdec y hyR
       have hxH : x ∈ H0 M Z := hRH (hXRt hx)
-      have hnH : n ∈ H0 M Z := hRH (orthE1_Nt_le_Rt M (LB M Q B) t hn)
+      have hnH : n ∈ H0 M Z := hRH (SubCfg.Nt_le_Rt M (LB M Q B) t hn)
       have hyN : (⟨y, hyR⟩ : ↥(Rt M (LB M Q B) t)) ∈ conjNtR g :=
         Subgroup.mem_subgroupOf.mpr hy
       obtain ⟨k, hk⟩ := hline _ hyN
@@ -542,7 +522,7 @@ theorem b1_line (hH : E1Hyp M Q Z B t) (AM : ActionModel M Q Z)
       have hQN : Q ≤ Nt M (LB M Q B) t := smith23E1_Q_le_Nt hc hH.mem
       rw [hyx]
       exact (Nt M (LB M Q B) t).mul_mem hn (hQN hxQ)
-    · exact (card_conjSubgroup g _).ge
+    · exact (Stroth80.natCard_conjSubgroup g _).ge
   exact line_card (phiRt AM hRH) (AM.Vsp hc t) c (StatedOmega f) ρ hΩ hρ (conjNtR g) γ hγV hγγ
     hline hsurj hγne
 
@@ -600,7 +580,7 @@ theorem b1_of (hLine : NtLineStatement) (_hTI : NtTIStatement) (hSplit : RtSplit
   obtain ⟨AM⟩ := ActionModel.nonempty hc.hyp
   obtain ⟨β, hβ, -, hN1, hN2⟩ := hLine G M Q Z B t hH AM
   obtain ⟨-, -, hNX, hXn, -, hLBs, -, -, -⟩ := hSplit G M Q Z B t hH
-  have hNRt : Nt M (LB M Q B) t ≤ Rt M (LB M Q B) t := orthE1_Nt_le_Rt M (LB M Q B) t
+  have hNRt : Nt M (LB M Q B) t ≤ Rt M (LB M Q B) t := SubCfg.Nt_le_Rt M (LB M Q B) t
   have hXRt : E1Xpre M Q B t ≤ Rt M (LB M Q B) t := by
     rw [← hNX]
     exact le_sup_right

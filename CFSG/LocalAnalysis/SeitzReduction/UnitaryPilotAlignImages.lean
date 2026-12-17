@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotNeighbourParam
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCoresMonomial
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotAlignImagesConj
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotAlignImages
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -219,7 +222,7 @@ theorem nonempty_graphFieldNeighbourParam_rootTorus_of_nonempty [Finite G]
     Nonempty (GraphFieldNeighbourParam e t (modelToG e (unitaryRootTorus h hab'))
       ({a', b'}ᶜ : Finset (Fin n))) := by
   obtain ⟨P⟩ := hP
-  obtain ⟨ρ, rfl, rfl⟩ := LinearPilot.exists_perm_apply_eq_apply_eq hab hab'
+  obtain ⟨ρ, rfl, rfl⟩ := exists_perm_pair hab hab'
   have hX : (modelToG e (unitaryRootTorus h hab)).map
       (MulAut.conj ((e.symm (unitaryProj h n (permSU h ρ.symm)) : L) : G)).toMonoidHom =
         modelToG e (unitaryRootTorus h hab') := by

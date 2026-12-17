@@ -22,7 +22,7 @@ theorem odd_core_free_GL2_centralizer_quotient_ker_eq_bot {G : Type} [Group G] [
   obtain ⟨ideal, hmax, hchar⟩ := CFSG.RankTwoShapes.exists_maximal_ideal_residue_two
   obtain ⟨basis⟩ :=
     CFSG.TwoRankLowerBound.Helpers.finiteIrreducibleCharacterBasis_exists (G := G)
-  obtain ⟨principal, hprincipal⟩ := finiteIrreducibleCharacterBasis_exists_principal_label basis
+  obtain ⟨principal, hprincipal⟩ := FiveKernel.exists_principal_label basis
   obtain ⟨⟨β, hβ, hβz⟩, hall⟩ := odd_kernel_GL2_scaled_orders_and_faithful_small_character
     ideal basis principal hprincipal hinv t ht π hπ hN hπt
   have helim := small_faithful_principal_character_eliminates_GL2_odd_kernel ideal basis

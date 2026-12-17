@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115OddL3AutClass
 public import CFSG.RankThree.PartTwo.KFacts.AutKindsCentral
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -71,11 +73,6 @@ theorem det_toGL (s : SpecialLinearGroup (Fin 3) F) :
   apply Units.ext
   simp
 
-theorem det_scalar_three (c : Fˣ) :
-    GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) F) = c ^ 3 := by
-  apply Units.ext
-  simp
-
 theorem exists_toGL_eq_of_det_eq_one {B : GL (Fin 3) F} (h : GeneralLinearGroup.det B = 1) :
     ∃ A : SpecialLinearGroup (Fin 3) F, SpecialLinearGroup.toGL A = B := by
   have h' : (B : Matrix (Fin 3) (Fin 3) F).det = 1 := by
@@ -86,7 +83,7 @@ theorem exists_toGL_eq_of_det_eq_one {B : GL (Fin 3) F} (h : GeneralLinearGroup.
 theorem det_scalar_inv_mul_diagOne_mul (B : GL (Fin 3) F) :
     GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 3) (GeneralLinearGroup.det B)⁻¹ *
       (diagOne (GeneralLinearGroup.det B) * B * diagOne (GeneralLinearGroup.det B))) = 1 := by
-  simp only [map_mul, det_scalar_three, det_diagOne]
+  simp only [map_mul, det_scalar_units, det_diagOne]
   group
 
 end Det
@@ -129,7 +126,7 @@ theorem linear_classify_psl [Finite F] (hF : Nat.card F = p) (θ : MulAut (proje
       LinearFlag.conjAut 3 F x * θ * (LinearFlag.conjAut 3 F x)⁻¹ =
         LinearFlag.conjAut 3 F (SpecialLinearGroup.toGL A) * LinearFlag.dualAut 3 F := by
   have hsub : Subsingleton (F ≃+* F) :=
-    CFSG.QuasithinUnique.Ch1.subsingleton_ringEquiv_of_card_prime hF
+    Background.Harris.KFact2d.subsingleton_ringEquiv_of_card hF
   obtain ⟨B, σ, ε, hε, hθ⟩ := (automorphism_generation (n := 3) (K := F) le_rfl).2 θ
   have hσ : σ = 1 := Subsingleton.elim _ _
   subst hσ
@@ -151,11 +148,11 @@ theorem linear_classify_psl [Finite F] (hF : Nat.card F = p) (θ : MulAut (proje
       group
     have hdet : GeneralLinearGroup.det B ^ 2 = c ^ 3 := by
       have := congrArg GeneralLinearGroup.det hBB
-      rwa [map_mul, map_mul, det_scalar_three, det_toGL, mul_one, ← pow_two] at this
+      rwa [map_mul, map_mul, det_scalar_units, det_toGL, mul_one, ← pow_two] at this
     obtain ⟨m, -, hm⟩ := exists_cube_of_sq_eq (⊤ : Subgroup Fˣ) (Subgroup.mem_top _)
       (Subgroup.mem_top _) hdet
     have hdetB' : GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 3) m⁻¹ * B) = 1 := by
-      rw [map_mul, det_scalar_three, inv_pow, hm]
+      rw [map_mul, det_scalar_units, inv_pow, hm]
       group
     obtain ⟨A', hA'⟩ := exists_toGL_eq_of_det_eq_one hdetB'
     have hconjB : LinearFlag.conjAut 3 F B =
@@ -176,17 +173,6 @@ end Psl
 section Sl
 
 variable {F : Type} [Field F]
-
-theorem descendAut_injective_three : Function.Injective (descendAut 3 F) := by
-  have : Group.IsPerfect (SpecialLinearGroup (Fin 3) F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)
-  rw [injective_iff_map_eq_one]
-  intro τ hτ
-  refine eq_one_of_forall_mul_inv_mem_center fun s => ?_
-  have h := congrArg (fun φ : MulAut (projectiveSL 3 F) => φ (proj 3 F s)) hτ
-  simp only [descendAut_proj, MulAut.one_apply] at h
-  rw [eq_comm, proj_eq_proj_iff] at h
-  exact scalars_le_center 3 F h
 
 theorem linear_classify_sl [Finite F] {p : ℕ} [Fact p.Prime] (hF : Nat.card F = p)
     (φ : MulAut (SpecialLinearGroup (Fin 3) F)) (h1 : ¬ IsInnerAut φ) (h2 : IsInnerAut (φ * φ)) :
@@ -209,19 +195,6 @@ section Stated
 
 variable {F : Type} [Field F]
 
-theorem coe_inv_special (s : SpecialLinearGroup (Fin 3) F) :
-    ((s⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
-      (s : Matrix (Fin 3) (Fin 3) F)⁻¹ := by
-  rw [Matrix.SpecialLinearGroup.coe_inv, Matrix.inv_def, s.det_coe]
-  simp
-
-theorem coe_symm_stated (s : ↥(StatedSL 3 F)) :
-    (((specialLinearGroupEquivStatedSL 3 F).symm s : SpecialLinearGroup (Fin 3) F) :
-      Matrix (Fin 3) (Fin 3) F) = ((s : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) := by
-  have h := specialLinearGroupEquivStatedSL_coe 3 F ((specialLinearGroupEquivStatedSL 3 F).symm s)
-  rw [MulEquiv.apply_symm_apply] at h
-  exact h.symm
-
 theorem coe_congr_graph_apply (A : SpecialLinearGroup (Fin 3) F) (s : ↥(StatedSL 3 F)) :
     ((((MulAut.congr (specialLinearGroupEquivStatedSL 3 F)
         (slConjugation 3 F (SpecialLinearGroup.toGL A) * slGraphAut 3 F)) s : ↥(StatedSL 3 F)) :
@@ -235,7 +208,7 @@ theorem coe_congr_graph_apply (A : SpecialLinearGroup (Fin 3) F) (s : ↥(Stated
   change ((slConjugation 3 F (SpecialLinearGroup.toGL A)
     (slGraphAut 3 F ((specialLinearGroupEquivStatedSL 3 F).symm s)) :
       SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = _
-  rw [slConjugation_matrix, slGraphAut_matrix, coe_inv_special, coe_symm_stated]
+  rw [slConjugation_matrix, slGraphAut_matrix, coe_inv_special, SmithD310U.coe_symm_apply]
   rfl
 
 @[expose] noncomputable def projEquivStated :

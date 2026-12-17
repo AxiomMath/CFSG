@@ -5,6 +5,7 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.E3Z2C269
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.E3Z2C264
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.RonanResE3S3Sec
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.RonanResE3S3F3
+import CFSG.Shared.CGT.PushingUpLit.SolKNA.R4.EdgeFalseT
 
 public section
 
@@ -31,7 +32,7 @@ theorem tightE3Z2Sec163R_of_four_le {r n : ℕ} (hr : 4 ≤ r)
     (hList : SmallListR) (hO : NoDatumOtherR r) (h6 : ∀ m, TightLargeEdgeSR r m)
     (hM : Perp22Rest.Model163R r) : TightE3Z2Sec163R r n := by
   intro Y _ _ R S t J u hF htu ht Sb hex hedge hμ hnE2
-  obtain ⟨Sq, hdq, hcq⟩ := secDatumCls_of_frameR hF htu ht
+  obtain ⟨Sq, hdq, hcq⟩ := E3FrameR.exists_secClsR hF htu ht
   have hdb := hdq.ofSylow Sb
   have hcb : TightClsR r (SecQ R u) (secR R u) Sb (E3.secT htu ht) :=
     ⟨⟨(Sylow.equiv Sb Sq).trans hcq.1.some⟩, hcq.2⟩

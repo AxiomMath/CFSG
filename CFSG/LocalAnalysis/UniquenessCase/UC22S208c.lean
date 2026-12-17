@@ -187,11 +187,11 @@ theorem s208c_X_le_of_fixed (hfix : ∀ C ∈ s208Delta N K, ∀ t ∈ D.T, uc22
     have hcomp : uc22p20bCj g K ∈ CFSG.Quasithin.cComp N :=
       (s208c_delta_subset D h1930 h204 h205 hL hN hK hLK hC).1
     have hle : uc22p20bCj g K ≤ normalizer (L : Set G) :=
-      (CFSG.Quasithin.le_cCompSpan hcomp).trans (s208a_cCompSpan_le_normalizer_of_mem D hTN hLN)
+      (CFSG.Quasithin.le_cCompSpan hcomp).trans (cCompSpan_le_normalizer_of_mem_calLOf D hTN hLN)
     have hmem : uc22p20bCj g K ∈ calLOf D.T D.M (normalizer (L : Set G)) :=
       s208a_mem_calLOf_of_calLStar D h1930 h205 hstar (s208a_normalizer_mem_hSet D hL.1) hle
     exact (s208a_gen_le_cCompSpan D hL.1.1).trans
-      (s208a_cCompSpan_le_normalizer_of_mem D hL.1.1 hmem)
+      (cCompSpan_le_normalizer_of_mem_calLOf D hL.1.1 hmem)
   refine s208c_X_le_of_le_normalizer D h1930 h204 h205 hL hN hK hLK ?_
   exact s208b_le_normalizer_sSup fun x hx C hC => by
     rw [s208a_cj_eq_of_mem_normalizer (hXn C hC hx)]

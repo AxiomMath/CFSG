@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenT3AW3Card
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenT3AW3Cycle
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

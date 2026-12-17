@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Monster.B.Recog.GenericGoldschmidtArith
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -32,7 +36,7 @@ theorem psl2_odd_factorization {p f : ℕ} [hp : Fact p.Prime] (hpo : Odd p) (hf
       Nat.mul_div_cancel_left _ (by norm_num)]
   rw [Nat.card_congr e.toEquiv, show Nat.card (PSL(2, GaloisField p f)) =
     Nat.card (CFSG.GorensteinWalter.PSL2 (GaloisField p f)) from rfl, hcard, e2,
-    factorization_two_pow_mul_odd 2 hodd]
+    two_val_pow_mul_odd 2 hodd]
 
 theorem ree_factorization {m : ℕ} {L : Type} [Group L]
     (h : Nat.card L = ordRee (3 ^ (2 * m + 1))) : (Nat.card L).factorization 2 = 3 := by
@@ -47,7 +51,7 @@ theorem ree_factorization {m : ℕ} {L : Type} [Group L]
     ((Odd.pow (by decide)).pow.mul (odd_two_mul_add_one a)).mul (odd_two_mul_add_one b)
   rw [h, ordRee, ha, hb, show (3 ^ (2 * m + 1)) ^ 3 * (4 * (2 * a + 1)) * (2 * (2 * b + 1)) =
     2 ^ 3 * ((3 ^ (2 * m + 1)) ^ 3 * (2 * a + 1) * (2 * b + 1)) by ring,
-    factorization_two_pow_mul_odd 3 hodd]
+    two_val_pow_mul_odd 3 hodd]
 
 theorem sz_not_three_dvd
     {n : ℕ} {L : Type} [Group L] (e : L ≃* Sz n) : ¬ 3 ∣ Nat.card L := by
@@ -98,11 +102,11 @@ theorem hAr_of_card_omega8 {X : Type} [Group X] [Finite X]
     ⟨m, -, hm⟩ | ⟨⟨e⟩⟩
   ·
     have hcard : Nat.card L = 2 ^ f * ((2 ^ f) ^ 2 - 1) :=
-      (Nat.card_congr e.toEquiv).trans (NearSolvable.card_psl2_even (by omega))
+      (Nat.card_congr e.toEquiv).trans (EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega))
     have hodd : Odd ((2 ^ f) ^ 2 - 1) := by
       rw [← pow_mul]
-      exact odd_two_pow_sub_one (by omega)
-    rw [hcard, factorization_two_pow_mul_odd f hodd] at hlo hhi
+      exact osg_odd_two_pow_sub_one (by omega)
+    rw [hcard, two_val_pow_mul_odd f hodd] at hlo hhi
     rw [hcard] at h3
     interval_cases f <;> norm_num at h3
   · exact sz_not_three_dvd e ((by norm_num : 3 ∣ 3 ^ 5).trans h3)
@@ -112,13 +116,13 @@ theorem hAr_of_card_omega8 {X : Type} [Group X] [Finite X]
     have hg : Odd (Nat.gcd 3 (2 ^ f + 1)) := Odd.of_dvd_nat (by decide) (Nat.gcd_dvd_left _ _)
     have hodd : Odd (((2 ^ f) ^ 2 - 1) * (2 ^ (f * 3) + 1)) := by
       rw [← pow_mul]
-      exact (odd_two_pow_sub_one (by omega)).mul (odd_two_pow_add_one (by omega))
+      exact (osg_odd_two_pow_sub_one (by omega)).mul (odd_two_pow_add_one (by omega))
     have hfac : (Nat.card L * Nat.gcd 3 (2 ^ f + 1)).factorization 2 =
         ((2 ^ f) ^ 3 * (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 + 1))).factorization 2 := by
       rw [h]
-    rw [Nat.factorization_mul Nat.card_pos.ne' hg.pos.ne', Finsupp.add_apply,
+    rw [Nat.factorization_mul Nat.card_pos.ne' hg.pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hg.not_two_dvd_nat, add_zero, ← pow_mul,
-      factorization_two_pow_mul_odd _ hodd] at hfac
+      two_val_pow_mul_odd _ hodd] at hfac
     rw [hfac] at hlo hhi
     have hdvd' : 3 ^ 5 * 5 ^ 2 * 7 ∣ (2 ^ f) ^ 3 * (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 + 1)) := by
       rw [← h]

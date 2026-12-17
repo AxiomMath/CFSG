@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -12,18 +13,10 @@ section SL2
 
 variable {K : Type} [Field K]
 
-theorem sq_eq_trace_smul_sub_one (M : Matrix (Fin 2) (Fin 2) K) (hdet : M.det = 1) :
-    M * M = M.trace • M - 1 := by
-  rw [Matrix.det_fin_two] at hdet
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two] <;>
-    first | ring1 | linear_combination (-1 : K) * hdet
-
 theorem trace_eq_neg_one_of_pow_three {M : Matrix (Fin 2) (Fin 2) K} (hdet : M.det = 1)
     (h3 : M * M * M = 1) (hM : M ≠ 1) : M.trace = -1 := by
   set t := M.trace with ht
-  have hsq : M * M = t • M - 1 := sq_eq_trace_smul_sub_one M hdet
+  have hsq : M * M = t • M - 1 := sq_eq M hdet
   have hcube : M * M * M = (t ^ 2 - 1) • M - t • (1 : Matrix (Fin 2) (Fin 2) K) := by
     calc M * M * M = M * (M * M) := Matrix.mul_assoc _ _ _
       _ = M * (t • M - 1) := by rw [hsq]
@@ -71,7 +64,7 @@ theorem coe_inv_eq_of_det {y : GL (Fin 2) K} (hdet : ((y : Matrix (Fin 2) (Fin 2
     ((y⁻¹ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
       (y : Matrix (Fin 2) (Fin 2) K).trace • (1 : Matrix (Fin 2) (Fin 2) K) -
         (y : Matrix (Fin 2) (Fin 2) K) := by
-  have hsq := sq_eq_trace_smul_sub_one (y : Matrix (Fin 2) (Fin 2) K) hdet
+  have hsq := sq_eq (y : Matrix (Fin 2) (Fin 2) K) hdet
   have : (y : Matrix (Fin 2) (Fin 2) K) *
       ((y : Matrix (Fin 2) (Fin 2) K).trace • (1 : Matrix (Fin 2) (Fin 2) K) -
         (y : Matrix (Fin 2) (Fin 2) K)) = 1 := by

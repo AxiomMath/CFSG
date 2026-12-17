@@ -3,6 +3,10 @@ module
 public import CFSG.CharacterTheory.TwoRankLowerBound.CommutingInvolutions
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Borel
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingTwoOne
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -35,31 +39,11 @@ theorem stronglyEmbedded_index_odd {X : Type*} [Group X] [Finite X] {M : Subgrou
       rw [← Subgroup.orderOf_coe]
       exact (Subgroup.orderOf_coe w).trans hw
     exact (hodd.not_two_dvd_nat) (hworder ▸ orderOf_dvd_natCard _)
-  obtain ⟨P0, hP0⟩ := CFSG.BenderSuzuki.exists_sylow_map_eq_of_normalizer_le D hN
+  obtain ⟨P0, hP0⟩ := exists_sylow_eq_map_of_normalizer_le D hN
   have hP0M : (P0 : Subgroup X) ≤ M := by rw [hP0]; exact hTM
   have hndvd := Sylow.not_dvd_index P0
   have hdvd : M.index ∣ (P0 : Subgroup X).index := Subgroup.index_dvd_of_le hP0M
   exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp fun h => hndvd (h.trans hdvd))
-
-theorem exists_fixed_of_involutive_odd_card {α : Type*} [Finite α] (f : α → α)
-    (hf : ∀ a, f (f a) = a) (hodd : Odd (Nat.card α)) : ∃ a, f a = a := by
-  classical
-  let := Fintype.ofFinite α
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let F : Function.End α := f
-  have hF : F ^ 2 ^ 1 = 1 := by
-    funext a
-    exact hf a
-  have hmod := Equiv.Perm.card_fixedPoints_modEq (p := 2) (n := 1) hF
-  rw [Nat.card_eq_fintype_card, Nat.odd_iff] at hodd
-  have hpos : 0 < Fintype.card (Function.fixedPoints F) := by
-    by_contra h
-    have h0 : Fintype.card (Function.fixedPoints F) = 0 := by omega
-    rw [h0] at hmod
-    simp only [Nat.ModEq, Nat.zero_mod] at hmod
-    omega
-  obtain ⟨⟨a, ha⟩⟩ := Fintype.card_pos_iff.mp hpos
-  exact ⟨a, ha⟩
 
 theorem productUniqueContainment_of_pointHullStrongSplit [Finite G] (hz : orderOf z = 2)
     (huniq : ∀ g : G, z ∈ rightConjugate H g ↔ g ∈ H) (h3 : PointHullStrongSplit H z) :
@@ -134,7 +118,7 @@ theorem productUniqueContainment_of_pointHullStrongSplit [Finite G] (hz : orderO
     change (ℓ : G) • base = ω.1 at hℓ
     rw [hωg] at hℓ
     have hfix : (z * t) • (QuotientGroup.mk g : G ⧸ H) = QuotientGroup.mk g :=
-      (smul_mk_eq_mk_iff _ _).mpr hmem
+      (smul_mk_eq_iff _ _).mpr hmem
     rw [← hℓ, ← mul_smul, ← inv_smul_eq_iff, ← mul_smul] at hfix
     have hconjH : (ℓ : G)⁻¹ * ((z * t) * (ℓ : G)) ∈ H := class_mem_iff_fixes_base.mpr hfix
     let M : Subgroup L' := H.subgroupOf L'

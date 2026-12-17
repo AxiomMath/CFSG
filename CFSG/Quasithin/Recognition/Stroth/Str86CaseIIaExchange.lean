@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str86CaseIIaChief
 public import CFSG.Quasithin.Recognition.Stroth.Str83G3Tools
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,7 +14,7 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem relIndex_cjSub {A B : Subgroup G} (g : G) :
+public theorem relIndex_cjSub {A B : Subgroup G} (g : G) :
     (cjSub g A).relIndex (cjSub g B) = A.relIndex B := by
   unfold cjSub
   exact Subgroup.relIndex_map_map_of_injective A B (MulAut.conj g).injective
@@ -69,7 +70,7 @@ private theorem index_gain {U Z B B1 : Subgroup G}
           · rintro ⟨hxZ, hxC⟩
             exact ⟨⟨hxC, hZU hxZ⟩, hxZ⟩
   have hC0sup : C0.relIndex (Z ⊔ C0) = C0.relIndex Z :=
-    A4.relIndex_sup_eq_of_le_normalizer' hZN
+    relIndex_sup_of_le_normalizer_ctl hZN
   have hC0C1rel : C0.relIndex (Z ⊔ C0) ≤ C0.relIndex C1 :=
     Subgroup.relIndex_le_of_le_right hZsup (Subgroup.index_ne_zero_of_finite)
   calc (Z ⊓ Subgroup.centralizer (B : Set G)).relIndex Z *
@@ -115,7 +116,7 @@ private theorem sq_le_index_gain {U Z B B1 : Subgroup G} {q : ℕ}
           · rintro ⟨hxZ, hxC⟩
             exact ⟨⟨hxC, hZU hxZ⟩, hxZ⟩
   have hC0sup : C0.relIndex (Z ⊔ C0) = C0.relIndex Z :=
-    A4.relIndex_sup_eq_of_le_normalizer' hZN
+    relIndex_sup_of_le_normalizer_ctl hZN
   have hC0C1rel : C0.relIndex (Z ⊔ C0) ≤ C0.relIndex C1 :=
     Subgroup.relIndex_le_of_le_right hZsup (Subgroup.index_ne_zero_of_finite)
   calc q ^ 2 ≤ (Z ⊓ Subgroup.centralizer (B : Set G)).relIndex Z := hZrel
@@ -568,7 +569,7 @@ theorem str86_caseIIa_chief_le_two
       refine ⟨?_, hyU⟩
       have hy2 : y ^ 2 = 1 := by rw [hUe.2 y hyU]
       have hEA : IsElemAbelian 2 (A ⊔ Subgroup.zpowers y) :=
-        IsElemAbelian.sup_of_commute hAe (isElemAbelian_zpowers hy2)
+        IsElemAbelian.sup_of_commute hAe (isElemAbelian_zpowers_of_pow_eq_one hy2)
           (fun a ha b hb =>
             Subgroup.mem_centralizer_iff.mp
               (Subgroup.zpowers_le.mpr hyC hb) a ha)
@@ -614,7 +615,7 @@ theorem str86_caseIIa_chief_le_two
         exact IsElemAbelian.comm hAe hcA (hB0A hb)
       exact hB0C.trans (Subgroup.centralizer_le_normalizer (C : Set G))
     have hsup : C.relIndex (B0 ⊔ C) = C.relIndex B0 :=
-      A4.relIndex_sup_eq_of_le_normalizer' hCN
+      relIndex_sup_of_le_normalizer_ctl hCN
     have hmul : C.relIndex (B0 ⊔ C) * (B0 ⊔ C).relIndex A = C.relIndex A :=
       Subgroup.relIndex_mul_relIndex C (B0 ⊔ C) A hCle hsupA
     have hle : (B0 ⊔ C).relIndex A ≤ B0.relIndex A :=

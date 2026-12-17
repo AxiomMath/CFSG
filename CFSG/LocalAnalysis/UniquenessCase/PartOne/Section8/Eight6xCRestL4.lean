@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight6xCRestDefs
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight6xCRestL1
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,36 +14,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
 open CFSG.Open Subgroup
 
 open scoped Pointwise
-
-private theorem k1566l4a_mulAut_conj_injective {Y : Type*} [Group Y]
-    (hZ : Subgroup.center Y = ⊥) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  rw [injective_iff_map_eq_one]
-  intro a ha
-  have hc : a ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h := congrArg (fun σ : MulAut Y => σ g) ha
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    calc g * a = a * g * a⁻¹ * a := by rw [h]
-      _ = a * g := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact hc
-
-private theorem k1566l4a_conj_mul_conj {Y : Type*} [Group Y] (φ : MulAut Y) (q : Y) :
-    φ * MulAut.conj q * φ⁻¹ = MulAut.conj (φ q) := by
-  ext z
-  simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
-
-private theorem k1566l4a_zpow_mod_three {G : Type*} [Group G] {φ : G}
-    (hφ3 : φ ^ 3 = 1) (m : ℤ) : ∃ j : ℕ, j < 3 ∧ φ ^ m = φ ^ j := by
-  refine ⟨(m % 3).toNat, ?_, ?_⟩
-  · have h1 : 0 ≤ m % 3 := Int.emod_nonneg m (by norm_num)
-    have h2 : m % 3 < 3 := Int.emod_lt_of_pos m (by norm_num)
-    omega
-  · rw [zpow_eq_zpow_emod' m hφ3, ← Int.toNat_of_nonneg (Int.emod_nonneg m (by norm_num))]
-    exact zpow_natCast φ _
 
 private theorem k1566l4a_mem_sup_map_conj_zpowers {Y : Type*} [Group Y] [Finite Y]
     {Q : Subgroup Y} {φ : MulAut Y} (hφQ : ∀ q ∈ Q, φ q ∈ Q) (hφ3 : φ ^ 3 = 1)
@@ -51,7 +25,7 @@ private theorem k1566l4a_mem_sup_map_conj_zpowers {Y : Type*} [Group Y] [Finite 
     rintro _ ⟨y, hy, rfl⟩
     obtain ⟨q, hq, rfl⟩ := hy
     change (MulAut.conj φ) (MulAut.conj q) ∈ Q.map (MulAut.conj : Y →* MulAut Y)
-    rw [MulAut.conj_apply, k1566l4a_conj_mul_conj]
+    rw [MulAut.conj_apply, Fischer.mul_conj_mul_inv]
     exact Subgroup.mem_map.mpr ⟨φ q, hφQ q hq, rfl⟩
   have hcard : Nat.card (Q.map (MulAut.conj : Y →* MulAut Y)) ≤
       Nat.card ((Q.map (MulAut.conj : Y →* MulAut Y)).map
@@ -71,7 +45,7 @@ private theorem k1566l4a_mem_sup_map_conj_zpowers {Y : Type*} [Group Y] [Finite 
   constructor
   · rintro ⟨y, ⟨q, hq, rfl⟩, z, hz, hz_eq⟩
     obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hz
-    obtain ⟨j, hj, hjm⟩ := k1566l4a_zpow_mod_three hφ3 m
+    obtain ⟨j, hj, hjm⟩ := exists_pow_eq_zpow hφ3 m
     exact ⟨q, hq, j, hj, by rw [← hz_eq, ← hm, hjm]⟩
   · rintro ⟨t, ht, j, hj, rfl⟩
     exact ⟨MulAut.conj t, Subgroup.mem_map.mpr ⟨t, ht, rfl⟩, φ ^ j,
@@ -96,10 +70,6 @@ private theorem k1566l4a_relIndex_sup_eq_inf {G : Type*} [Group G] [Finite G]
   have hthis : (N ⊓ K).relIndex K = N.relIndex (K ⊔ N) := Nat.eq_of_mul_eq_mul_right hpos h1
   rw [inf_comm] at hthis
   exact hthis.symm
-
-private theorem k1566l4b_mul_comm_of_mem {H : Type} [Group H] {T : Subgroup H}
-    (hT : IsMulCommutative ↥T) {a b : H} (ha : a ∈ T) (hb : b ∈ T) : a * b = b * a :=
-  congrArg Subtype.val (hT.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
 
 private theorem k1566l4b_zpow_eq_self_of_pow_three {G : Type} [Group G] {v : G} {k : ℤ}
     (hv : v ^ 3 = 1) (hk3 : (k : ZMod 3) = 1) : v ^ k = v := by
@@ -133,7 +103,7 @@ private theorem k1566l4b_beta_apply_of_mem {Y : Type} [Group Y] {T : Subgroup Y}
   have hphi := k1566l4b_phi_pow_apply hsc hsT j
   have hmem : s ^ (k ^ j) ∈ T := T.zpow_mem hsT _
   rw [MulAut.mul_apply, hphi, MulAut.conj_apply,
-    k1566l4b_mul_comm_of_mem hTcomm htT hmem]
+    v_comm hTcomm htT hmem]
   group
 
 private theorem k1566l4b_isCoprime_three_add {k : ℤ} (hk3 : (k : ZMod 3) = 1) :
@@ -244,7 +214,7 @@ private theorem k1566l4b_quadratic_subgroup_of_abelian
       show T₀.subtype (v' ^ i * c' ^ j) = v ^ i * c ^ j
       rw [map_mul, map_zpow, map_zpow]
       rfl
-    have hcv : Commute c v := k1566l4b_mul_comm_of_mem hcomm hcT hvT
+    have hcv : Commute c v := v_comm hcomm hcT hvT
     calc β (T₀.subtype x) = β (v ^ i * c ^ j) := by rw [hxy]
       _ = (β v) ^ i * (β c) ^ j := by rw [map_mul, map_zpow, map_zpow]
       _ = (c * v) ^ i * c ^ j := by rw [hβv, hβc]
@@ -337,7 +307,7 @@ private theorem k1566l4b_transport_quadratic
   obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.mp a.2
   obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.mp b.2
   show a.1 * b.1 = b.1 * a.1
-  rw [← hxa, ← hyb, ← map_mul, ← map_mul, k1566l4b_mul_comm_of_mem hR0c hx hy]
+  rw [← hxa, ← hyb, ← map_mul, ← map_mul, v_comm hR0c hx hy]
 
 theorem exists_conj_into_sylow_of_outer {Y : Type} [Group Y] [Finite Y]
     (hZ : Subgroup.center Y = ⊥)
@@ -355,13 +325,13 @@ theorem exists_conj_into_sylow_of_outer {Y : Type} [Group Y] [Finite Y]
     rw [hInn]
     exact CFSG.ComponentClassification.OuterAutomorphisms.inner_normal Y
   have hconj_inj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
-    k1566l4a_mulAut_conj_injective hZ
+    conj_injective_of_center_bot hZ
   have hInnQle : InnQ.map (MulAut.conj φ : MulAut Y →* MulAut Y) ≤ InnQ := by
     rw [hInnQ]
     rintro _ ⟨y, hy, rfl⟩
     obtain ⟨q, hq, rfl⟩ := hy
     change (MulAut.conj φ) (MulAut.conj q) ∈ Q.map (MulAut.conj : Y →* MulAut Y)
-    rw [MulAut.conj_apply, k1566l4a_conj_mul_conj]
+    rw [MulAut.conj_apply, Fischer.mul_conj_mul_inv]
     exact Subgroup.mem_map.mpr ⟨φ q, hφQ q hq, rfl⟩
   have hInnQ_eq : InnQ.map (MulAut.conj φ : MulAut Y →* MulAut Y) = InnQ := by
     refine Subgroup.eq_of_le_of_card_ge hInnQle ?_
@@ -477,7 +447,7 @@ theorem exists_quadratic_subgroup_of_outerTorusDatum {Y : Type} [Group Y] [Finit
     rw [Subgroup.le_normalizer_iff]
     intro a ha b hb
     have hab : a * b * a⁻¹ = b := by
-      rw [k1566l4b_mul_comm_of_mem hTcomm ha (hVT hb)]
+      rw [v_comm hTcomm ha (hVT hb)]
       group
     rw [hab]
     exact hb

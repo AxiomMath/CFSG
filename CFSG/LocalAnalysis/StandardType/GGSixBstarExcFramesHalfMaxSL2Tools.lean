@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.Chevalley.SteinbergBIRootSL2Tools
 public import CFSG.RankThree.PartOne.KE.CTTorusFixed
 public import CFSG.HardMathSupport.Timmesfeld.Torality.LangAssembly
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -19,20 +21,14 @@ open scoped Matrix
 section SL2Tools
 
 
-theorem eq_one_of_mul_self_eq_one_charTwo {L : Type} [Field L] [CharP L 2] {ε : L}
-    (h : ε * ε = 1) : ε = 1 := by
-  have h2 : (2 : L) = 0 := CharTwo.two_eq_zero
-  have : (ε - 1) ^ 2 = 0 := by linear_combination h + (1 - ε) * h2
-  exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 this)
-
 theorem canonicalRep_conj_rootSL2_of_fixed {τ : Tag} {L : Type} [Field L] [CharP L 2]
     (w : WeylGroup τ) {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (hw : w • β = β) (A : SL2 L) :
     canonicalRep (coxeterSystem τ) L w * rootSL2 τ L β A *
         (canonicalRep (coxeterSystem τ) L w)⁻¹ = rootSL2 τ L β A := by
   obtain ⟨ε, hε, hX⟩ := exists_canonicalRep_mul_pinnedX_mul_inv L w hβ
   obtain ⟨ε', hε', hX'⟩ := exists_canonicalRep_mul_pinnedX_mul_inv L w (IsRoot.neg hβ)
-  have hε1 : ε = 1 := eq_one_of_mul_self_eq_one_charTwo hε
-  have hε1' : ε' = 1 := eq_one_of_mul_self_eq_one_charTwo hε'
+  have hε1 : ε = 1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hε
+  have hε1' : ε' = 1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hε'
   obtain ⟨e, -, hv⟩ := exists_rootSL2_vSL_eq (K := L) hβ
   have h : (MulAut.conj (canonicalRep (coxeterSystem τ) L w)).toMonoidHom.comp
       (rootSL2 τ L β) = rootSL2 τ L β :=

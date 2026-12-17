@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3CorrCaseThree
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3CorrCaseEleven
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,15 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem s16c167_padic_le_two_of_le_four {n : ℕ} (hpos : 0 < n) (h4 : n ≤ 4) :
-    padicValNat 2 n ≤ 2 := by
-  by_contra h
-  have h3 : 3 ≤ padicValNat 2 n := not_le.1 h
-  have h3' : 3 ≤ multiplicity 2 n := by rwa [Nat.padicValNat_def] at h3
-  have hdvd : 2 ^ 3 ∣ n := (multiplicity_dvd_iff_le (p := 2) hpos.ne').mpr h3'
-  have h8 : 8 ≤ n := by simpa using Nat.le_of_dvd hpos hdvd
-  omega
 
 omit [Finite G] in
 theorem s16c167_vtil_mul_self {V : Subgroup G} (hV : IsElemAbelian 2 V) :
@@ -50,7 +43,7 @@ theorem s16c167_card_le_four_of_le_normalizer_lbar {W : Type} [CommGroup W] [Fin
     intro t x
     simp only [ρ, MonoidHom.comp_apply, MulAut.characteristic_apply_apply_coe]
   have hdich : ∀ t : ↥X, ρ t = 1 ∨ ∀ x : ↥(Subgroup.center ↥L), (ρ t) x = x⁻¹ :=
-    fun t => CFSG.GorensteinWalter.mulAut_eq_one_or_apply_eq_inv_of_card_eq_three hZcard (ρ t)
+    fun t => mulAut_eq_one_or_apply_eq_inv_of_card_eq_three hZcard (ρ t)
   have hmul : ∀ s t : ↥X, s ∉ ρ.ker → t ∉ ρ.ker → s * t ∈ ρ.ker := by
     intro s t hs ht
     rw [MonoidHom.mem_ker] at hs ht ⊢
@@ -163,7 +156,7 @@ theorem s16c167_rk_le_two_of_case168_3 (D : Data G) {V L : Subgroup G}
     rw [hn, h6]
   have h4 := s16c167_card_le_four_of_le_normalizer_lbar hWsq hWcard h3.1 hEn hX
   rw [rk]
-  exact s16c167_padic_le_two_of_le_four Nat.card_pos h4
+  exact s16c167_padicValNat_two_le_two Nat.card_pos h4
 
 theorem s16c167_rk_le_two_of_case168_11 (D : Data G) {V L : Subgroup G}
     (hV : IsElemAbelian 2 V) (hc : Counterex16 D ⊥ V L hV) (h : Case168_11 D ⊥ V hV L)

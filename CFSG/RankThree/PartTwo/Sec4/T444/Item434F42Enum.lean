@@ -39,10 +39,6 @@ theorem wordElt_reverse {g : ℕ → G} {r : ℕ} (hg : ∀ l < r, g l * g l = 1
       _ hl')), hinv, List.reverse_cons, wordElt_append]
     simp [wordElt]
 
-theorem isElemAbelian_closure {S : Set G} (hc : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x)
-    (h3 : ∀ x ∈ S, x ^ 3 = 1) : IsElemAbelian 3 (Subgroup.closure S) :=
-  CFSG.Open.IsElemAbelian.closure_of_commute hc h3
-
 theorem enum_spec [Finite G] {g : ℕ → G} {r : ℕ} {L : List (List ℕ)}
     (hL : ∀ w ∈ L, ∀ l ∈ w, l < r) (h1 : ([] : List ℕ) ∈ L)
     (hcl : ∀ w ∈ L, ∀ k < r, ∃ w' ∈ L, wordElt g w' = wordElt g w * g k)

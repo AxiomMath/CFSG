@@ -6,6 +6,7 @@ public import Certificates.Kernel.SporSch.HN.G3K
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.SporSch.HNF5KronSound
 import CFSG.Certificates.Kernel.PackSetSound
+import CFSG.Init.Core
 
 public section
 
@@ -36,7 +37,7 @@ theorem mulG {K l r : Nat} (hK : K < 86) (ho : HNG.OP K = 0) (hl : HNG.L K = l)
     (hr : HNG.R K = r) : ∀ i < 133, vm5 (sg r) (sg l i) = sg K i := by
   subst hl hr
   have hs := CFSG.KC.Pack.allN_spec specLt K hK
-  rw [CFSG.KC.Pack.band_iff, Nat.blt_eq, Nat.blt_eq] at hs
+  rw [CFSG.band_true, Nat.blt_eq, Nat.blt_eq] at hs
   exact (entK hK).2.1 ho (canon _ hs.1) (canon _ hs.2)
 
 theorem copyG {K l : Nat} (hK : K < 86) (ho : HNG.OP K = 1) (hl : HNG.L K = l) :

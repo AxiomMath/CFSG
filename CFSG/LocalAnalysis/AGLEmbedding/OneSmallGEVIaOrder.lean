@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalAltSplit
 import CFSG.Assembly.ComponentTypeDefs
 import CFSG.Assembly.RankThreeEvenDefs
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveOddCore
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,22 +13,6 @@ namespace CFSG.AGLEmbedding
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.RankThreeCoreUniqueness.Helpers
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem three_mul_card_le_of_lt {A B : Subgroup G} (hB : IsPGroup 3 B) (hAB : A ≤ B)
-    (hne : A ≠ B) : 3 * Nat.card A ≤ Nat.card B := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨b, hb⟩ := hB.exists_card_eq
-  have hdvd : Nat.card A ∣ 3 ^ b := hb ▸ Subgroup.card_dvd_of_le hAB
-  obtain ⟨a, ha, hacard⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hdvd
-  have hab : a < b := by
-    rcases lt_or_eq_of_le ha with h | h
-    · exact h
-    · exfalso
-      apply hne
-      exact Subgroup.eq_of_le_of_card_ge hAB (by rw [hb, hacard, h])
-  rw [hacard, hb]
-  calc 3 * 3 ^ a = 3 ^ (a + 1) := by ring
-    _ ≤ 3 ^ b := Nat.pow_le_pow_right (by norm_num) hab
 
 theorem card_le_mul_card_rPart {M P R : Subgroup G} (hPM : P ≤ M) (hP : IsPGroup 3 P)
     (hRM : R ≤ M) (hR : IsPGroup 3 R) {z : G} (hzP : z ∈ P)

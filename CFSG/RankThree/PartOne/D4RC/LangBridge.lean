@@ -21,7 +21,7 @@ variable {X : Type} [Field X]
 
 theorem rcg_pinnedX_highRoot [CharP X 2] (c : X) :
     pinnedX d4 X (highRoot d4) c = ((xd 22 c : adjointGroup d4 X) : ModGL d4 X) := by
-  have hroot : IsRoot d4 (d4Root 22) := isRoot_d4 (by norm_num)
+  have hroot : IsRoot d4 (d4Root 22) := SEITZ8.isRoot_d4 (by norm_num)
   have e : highRoot d4 = d4Root 22 := by decide +kernel
   have hs : (((rootOperatorFamily d4).pinnedFamilySign (d4Root 22) : ℤ) : X) = 1 := by
     rcases (rootOperatorFamily d4).pinnedFamilySign_eq (d4Root 22) with h | h <;> rw [h] <;>

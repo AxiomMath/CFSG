@@ -10,38 +10,11 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
-private theorem f4lm_holds_of_eq_subgroup {m N : ℕ} {L' : Type} [Group L']
-    {C : Matrix (Fin N) (Fin N) ℤ} {M : CoxeterMatrix (Fin N)}
-    {A A' : Subgroup (MulAut L')} (h : A = A') (w : GGTorusTorWit m N L' A')
-    (hw : w.Holds C M) : (h.symm ▸ w).Holds C M := by
-  cases h
-  exact hw
-
-private theorem f4lm_n_of_eq_subgroup {m N : ℕ} {L' : Type} [Group L']
-    {A A' : Subgroup (MulAut L')} (h : A = A') (w : GGTorusTorWit m N L' A') (k : Fin N) :
-    (h.symm ▸ w).n k = w.n k := by
-  cases h
-  rfl
-
 private theorem f4lm_congr_conj {R R' : Type} [Group R] [Group R'] (φ : R ≃* R') :
     (MulAut.congr φ).toMonoidHom.comp (MulAut.conj : R →* MulAut R) =
       (MulAut.conj : R' →* MulAut R').comp φ.toMonoidHom := by
   refine MonoidHom.ext fun r => MulEquiv.ext fun x => ?_
   simp [MulAut.congr_apply, MulAut.conj_apply]
-
-private theorem f4lm_map_centralizer {R R' : Type} [Group R] [Group R'] (φ : R ≃* R') (x : R) :
-    (Subgroup.centralizer ({φ x} : Set R')).map φ.symm.toMonoidHom =
-      Subgroup.centralizer ({x} : Set R) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_iff, Set.mem_singleton_iff, forall_eq,
-    MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨y', hy', rfl⟩
-    apply φ.injective
-    simpa using hy'
-  · intro h
-    refine ⟨φ y, ?_, by simp⟩
-    simpa using congrArg φ h
 
 theorem GGF4LeviFrame.of_mulEquiv {p : ℕ} [NeZero p] {R R' : Type}
     [Group R] [Group R'] (φ : R ≃* R') {E : Subgroup R} (hF : GGF4LeviFrame p E) :
@@ -58,10 +31,10 @@ theorem GGF4LeviFrame.of_mulEquiv {p : ℕ} [NeZero p] {R R' : Type}
   let w' : GGTorusTorWit m 4 R' ((E.map φ.toMonoidHom).map (MulAut.conj : R' →* MulAut R')) :=
     hA' ▸ w''
   have hw' : w'.Holds CartanMatrix.F₄ CoxeterMatrix.F₄ :=
-    f4lm_holds_of_eq_subgroup hA'.symm w'' hw''
+    holds_of_eq_subgroup hA'.symm w'' hw''
   have hwn' : ∀ k, w'.n k = φ (nk k) := by
     intro k
-    have h1 : w'.n k = w''.n k := f4lm_n_of_eq_subgroup hA'.symm w'' k
+    have h1 : w'.n k = w''.n k := n_of_eq_subgroup hA'.symm w'' k
     rw [h1, GGTorusTorWit.transport_n, hwn]
   refine ⟨Lf, hLf, ζ, hζ, φ.toMonoidHom.comp ι₀, fun k => φ (nk k), m, w', hζo,
     φ.injective.comp hinj, ?_, ?_, hwn', hw', ?_⟩
@@ -77,8 +50,8 @@ theorem GGF4LeviFrame.of_mulEquiv {p : ℕ} [NeZero p] {R R' : Type}
         (Subgroup.centralizer ({ι₀ (Multiplicative.ofAdd t)} : Set R)) := by
       rw [← f4lm_map_centralizer φ (ι₀ (Multiplicative.ofAdd t))]
       exact CFSG.Assembly.isComponentOf_iff_open.2 ⟨Subgroup.map_mono hYo.1,
-        CFSG.ComponentClassification.Components.chain_map _ hYo.2.1,
-        CFSG.ComponentClassification.Components.quasisimple_of_equiv
+        LocalAnalysis.GLTheoremA.I142N.isSubnormal_map _ hYo.2.1,
+        Open.IsQuasisimple.of_mulEquiv
           (Y'.equivMapOfInjective φ.symm.toMonoidHom φ.symm.injective).symm hYo.2.2⟩
     obtain ⟨i, hcen, hreal⟩ := hcl t ht1 _ hY
     refine ⟨i, ?_, ?_⟩

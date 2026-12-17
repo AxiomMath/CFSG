@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.ARS.Sec3Plane
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -17,15 +19,6 @@ namespace Plane
   (∀ t ∈ T, conjSub N t = N) ∧ (∀ t ∈ T, ∀ n ∈ N, ⁅n, t⁆ ∈ X) ∧ Commuting L T ∧
     ∀ P ∈ R, P ≤ N → ¬ P ≤ L → ∀ P' ∈ R, P' ≤ P ⊔ X → P' ≠ X → ∃ t ∈ T, conjSub P t = P'
 
-theorem commutatorElement_mul_left_of_commute {u v t : G} (h : Commute u ⁅v, t⁆) :
-    ⁅u * v, t⁆ = ⁅v, t⁆ * ⁅u, t⁆ := by
-  calc ⁅u * v, t⁆ = u * ⁅v, t⁆ * u⁻¹ * ⁅u, t⁆ := by simp only [commutatorElement_def]; group
-    _ = ⁅v, t⁆ * ⁅u, t⁆ := by rw [h.eq, mul_inv_cancel_right]
-
-theorem conjSub_conjSub_inv (H : Subgroup G) (g : G) :
-    conjSub (conjSub H g) g⁻¹ = H := by
-  rw [← conjSub_mul, inv_mul_cancel, conjSub_one]
-
 theorem conjSub_inv_conjSub (H : Subgroup G) (g : G) :
     conjSub (conjSub H g⁻¹) g = H := by
   rw [← conjSub_mul, mul_inv_cancel, conjSub_one]
@@ -36,7 +29,7 @@ theorem IsElationGroup.conj (hR : IsRootClass R) {N X L T : Subgroup G}
   obtain ⟨h1, h2, h3, h4⟩ := h
   have hg' : conjSub N g⁻¹ = N := by
     calc conjSub N g⁻¹ = conjSub (conjSub N g) g⁻¹ := by rw [hg]
-      _ = N := conjSub_conjSub_inv N g
+      _ = N := RankThree.PartOne.SEITZ3.conjSub_conjSub_inv' N g
   refine ⟨?_, ?_, h3.conjSub g, ?_⟩
   · rintro _ ⟨t, ht, rfl⟩
     change conjSub N (g * t * g⁻¹) = N
@@ -58,7 +51,7 @@ theorem IsElationGroup.conj (hR : IsRootClass R) {N X L T : Subgroup G}
       rwa [← conjSub, conjSub_inv_conjSub] at this)
     have hP₀'le : conjSub P' g⁻¹ ≤ conjSub P g⁻¹ ⊔ X := by
       have := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hP'le
-      rwa [Subgroup.map_sup, ← conjSub, ← conjSub, ← conjSub, conjSub_conjSub_inv] at this
+      rwa [Subgroup.map_sup, ← conjSub, ← conjSub, ← conjSub, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at this
     have hP₀'X : conjSub P' g⁻¹ ≠ X := fun e => hP'X (by rw [← e, conjSub_inv_conjSub])
     obtain ⟨t, ht, hPt⟩ := h4 _ (hR.conjSub_mem hP _) hP₀le hP₀L _ (hR.conjSub_mem hP' _)
       hP₀'le hP₀'X
@@ -153,9 +146,9 @@ theorem exists_isElationGroup_commutator {F X Y : Subgroup G} (hF : F ∈ R)
       Sec3.commutatorElement_mem_of_mem_commutator hR hiso hA hF hAF hXA hXF ha ht
     have h3 : ⁅x, t⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2 (hXT x hx t ht).eq
     have hyx : ⁅y * x, t⁆ = ⁅y, t⁆ := by
-      rw [commutatorElement_mul_left_of_commute (u := y) (v := x) (t := t)
+      rw [Quasithin.F112R.St84.commutatorElement_mul_left_eq (x := y) (y := x) (z := t)
         (by rw [h3]; exact Commute.one_right y), h3, one_mul]
-    rw [commutatorElement_mul_left_of_commute (u := a) (v := y * x) (t := t)
+    rw [Quasithin.F112R.St84.commutatorElement_mul_left_eq (x := a) (y := y * x) (z := t)
       (by rw [hyx]; exact hN a (hAN ha) _ (hXN h1)), hyx]
     exact X.mul_mem h1 h2
   ·

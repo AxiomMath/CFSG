@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWModel
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotOrthFusion
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFivePModel
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -67,14 +68,10 @@ theorem xab_mul_proj_pointRadElem {c i j : Fin n} (hij : i ≠ j) (hic : i ≠ c
       LinearFlag.proj n K (pointRadElem c (r - Pi.single j (a * r i))) * xab hij a := by
   rw [xab, ← map_mul, ← map_mul, transvection_mul_pointRadElem hij hic hjc]
 
-theorem pointRadElem_inv (c : Fin n) (r : Fin n → K) :
-    (pointRadElem c r)⁻¹ = pointRadElem c (-r) :=
-  inv_eq_of_mul_eq_one_right (by rw [pointRadElem_mul, add_neg_cancel, pointRadElem_zero])
-
 theorem apply_eq_of_proj_pointRadElem_eq (hK : Nat.card K = 2) {c : Fin n} {r s : Fin n → K}
     (h : LinearFlag.proj n K (pointRadElem c r) = LinearFlag.proj n K (pointRadElem c s))
     {m : Fin n} (hm : m ≠ c) : r m = s m := by
-  have h1 := proj_injective_of_natCard_eq_two hK h
+  have h1 := proj_injective_of_card_two hK h
   have h2 : pointRadMat c r c m = pointRadMat c s c m := by
     rw [← coe_pointRadElem, ← coe_pointRadElem, h1]
   rwa [pointRadMat_apply, pointRadMat_apply, ite_eq_left ⟨rfl, hm⟩, ite_eq_left ⟨rfl, hm⟩,
@@ -147,7 +144,7 @@ theorem blockSL_compl_inf_centralizer_pointRadical (hK : Nat.card K = 2) (c : Fi
     intro m l hm
     have h1 := (mem_centralizer_iff.1 hgC) _ (proj_pointRadElem_single_mem_pointRadical hm (1 : K))
     rw [← map_mul, ← map_mul] at h1
-    have h2 := proj_injective_of_natCard_eq_two hK h1
+    have h2 := proj_injective_of_card_two hK h1
     have h3 : pointRadMat c (Pi.single m 1) * (A : Matrix (Fin n) (Fin n) K) =
         (A : Matrix (Fin n) (Fin n) K) * pointRadMat c (Pi.single m 1) :=
       congrArg Subtype.val h2

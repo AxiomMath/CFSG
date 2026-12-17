@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.SteinbergCDBinaryLinearAutIndexThree
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3316J
 public import CFSG.Quasithin.EmptyFaithful.S146xB2Cmp
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -27,7 +30,7 @@ theorem exists_conj_of_pow_three (φ : MulAut SL4) (h3 : φ ^ 3 = 1) :
     have hγγ : γ * γ = 1 := MulEquiv.ext fun x => BinaryParabolic.graphFun_graphFun x
     have hc : ∀ k : SL4, γ * MulAut.conj k = MulAut.conj (γ k) * γ := by
       intro k
-      have h1 := SteinbergCD.mulAut_mul_conj_mul_inv γ k
+      have h1 := Fischer.mul_conj_mul_inv γ k
       calc γ * MulAut.conj k = γ * MulAut.conj k * γ⁻¹ * γ := by group
         _ = MulAut.conj (γ k) * γ := by rw [h1]
     have h2 : (MulAut.conj g * γ) ^ 2 = MulAut.conj (g * γ g) := by
@@ -95,15 +98,6 @@ theorem W0_pow {x : SL4} (hx : x ∈ W0) : x ^ 3 = 1 := by
   rw [this, map_one]
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem eq_one_of_pow_two_pow_three {X : Type*} [Group X] {g : X} {a b : ℕ}
-    (h2 : g ^ 2 ^ a = 1) (h3 : g ^ 3 ^ b = 1) : g = 1 := by
-  have hd := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one h3)
-  have hc : Nat.gcd (2 ^ a) (3 ^ b) = 1 :=
-    Nat.Coprime.pow a b (by norm_num : Nat.Coprime 2 3)
-  rw [hc, Nat.dvd_one, orderOf_eq_one_iff] at hd
-  exact hd
 
 omit [Finite G] in
 theorem map_conj_pow_eq {L : Subgroup G} {α : ↥L →* SL4} {c : G}
@@ -346,7 +340,7 @@ theorem mem_of_orderOf_three {L H : Subgroup G} {α : ↥L →* SL4} (hα : Func
     obtain ⟨n, hn⟩ := hfk p hfp
     obtain ⟨m, hm⟩ := P.isPGroup ⟨p, hp⟩
     have hm' : p ^ 3 ^ m = 1 := by simpa using congrArg Subtype.val hm
-    exact eq_one_of_pow_two_pow_three hn hm'
+    exact He9.WrH.eq_one_of_pow_two_three hn hm'
   have hPe : IsElemAbelian 3 (P : Subgroup ↥K₁) := by
     refine ⟨⟨⟨fun p q => Subtype.ext ?_⟩⟩, fun p hp => ?_⟩
     · show (p : ↥K₁) * q = q * p
@@ -417,7 +411,7 @@ theorem mem_of_orderOf_three {L H : Subgroup G} {α : ↥L →* SL4} (hα : Func
     exact (h1.zpow_right m).symm.eq
   have hrk := le_pRank_of_commute_of_inf_eq_bot' Nat.prime_three hQe hEe hcomm hdisj hQc hEc
     ((Subgroup.zpowers_le).2 hc'H) (hEL.trans hLH)
-  have hle := A1b.pRank_le_evenRank Nat.prime_three (by norm_num) hH
+  have hle := RankThree.PartOne.Sec12Two.pRank_le_evenRank_of_isTwoLocal Nat.prime_three (by norm_num) hH
   omega
 
 end CFSG.Quasithin.H13.L3321

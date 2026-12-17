@@ -37,7 +37,7 @@ theorem oddCoreFact_five_suzukiGroup_two {K : Type} [Field K]
     [Finite K] (hK : Nat.card K = 2 ^ (2 * 2 + 1)) :
     OddCoreFact 5 (suzukiGroup 2 K) := by
   have hZ : Subgroup.center (suzukiGroup 2 K) = ⊥ :=
-    suzuki_center_eq_bot (by norm_num) hK
+    Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot (by norm_num) hK
   constructor
   ·
     have hdvd := (CFSG.LieType.Suzuki.suzukiGroup_outer_isCyclic_card_dvd
@@ -58,7 +58,7 @@ theorem oddCoreFact_five_suzukiGroup_two {K : Type} [Field K]
     ·
       obtain ⟨x, rfl, hx5, hx1⟩ :=
         exists_eq_conj_of_mem_range hZ hin hα5 hα1
-      rw [fixSubgroup_conj]
+      rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj]
       have hxord : orderOf x = 5 := orderOf_eq_prime hx5 hx1
       have hxodd : Odd (orderOf x) := by rw [hxord]; norm_num
       exact odd_card_gLAPPrimeCoreOf_of_odd_card 5

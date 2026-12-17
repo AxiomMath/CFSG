@@ -32,19 +32,12 @@ private theorem p9uLift_phi_injective (m : ℕ) : Function.Injective (p9uLift_ph
   (LinearMap.GeneralLinearGroup.generalLinearEquiv K (Fin m → K)).injective.comp
     (Matrix.GeneralLinearGroup.toLin (n := Fin m) (R := K)).injective
 
-private theorem p9uLift_unit_pow_three (h : UnitaryFieldData 2 1 K) (c : Kˣ) :
-    c ^ 3 = 1 := by
-  have hK4 : Nat.card K = 4 := by rw [h.card]; norm_num
-  have hcard : Nat.card Kˣ = 3 := by rw [Nat.card_units, hK4]
-  have := pow_card_eq_one' (G := Kˣ) (x := c)
-  rwa [hcard] at this
-
 private theorem p9uLift_scalar_mem (h : UnitaryFieldData 2 1 K) {m : ℕ}
     (C : Matrix (Fin m) (Fin m) K) (c : Kˣ) :
     Matrix.GeneralLinearGroup.scalar (Fin m) c ∈ primeFormUnitary h C := by
   rw [mem_primeFormUnitary, Matrix.GeneralLinearGroup.coe_scalar,
     scalar_barTranspose_mul_mul, h.norm_eq_pow, show 2 ^ 1 + 1 = 3 by norm_num,
-    ← Units.val_pow_eq_pow_val, p9uLift_unit_pow_three h c, Units.val_one, one_smul]
+    ← Units.val_pow_eq_pow_val, HardMathSupport.Foote.E27.Uni.unit_cube h c, Units.val_one, one_smul]
 
 private theorem p9uLift_mem_scalars_of_mem_ker (h : UnitaryFieldData 2 1 K) {m : ℕ}
     (C : Matrix (Fin m) (Fin m) K) {x : ↥(primeFormUnitary h C)}

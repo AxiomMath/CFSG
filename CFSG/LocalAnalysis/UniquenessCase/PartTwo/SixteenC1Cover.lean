@@ -84,7 +84,7 @@ theorem isU4_of_isOmegaMinus_six {X : Type} [Group X] (h : IsOmegaMinus X 6 1) :
   have hmodel : CFSG.Blueprint.LieModel (X ⧸ Subgroup.center X) .PSU 4 2 1 :=
     (CFSG.Blueprint.LieModel.classical_iff (t := .PSU) (by decide)).2
       (s16c1_statedClassicalModel_psu_four_one hcard hirr e')
-  exact CFSG.Blueprint.LieModel.of_quotient_center hZ hmodel
+  exact GH74.E2.lieModel_of_center_bot hZ hmodel
 
 theorem isU4_bar2_of_covers (hSchur : RSchurOm6) {M K : Subgroup G} (hK : K ∈ calC M)
     {Y : Type} [Group Y] (hY : IsOmegaMinus Y 6 1) (e : (Bar2 K ⧸ Subgroup.center (Bar2 K)) ≃* Y) :
@@ -99,7 +99,7 @@ theorem isU4_bar2_of_covers (hSchur : RSchurOm6) {M K : Subgroup G} (hK : K ∈ 
     le_sSup (s := {N : Subgroup (Bar2 K) | N.Normal ∧ IsPGroup 2 N}) ⟨inferInstance, hZpg⟩
   rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.pCore_bar2_eq_bot K] at hZle
   have hZ : Subgroup.center (Bar2 K) = ⊥ := le_bot_iff.1 hZle
-  exact CFSG.Blueprint.LieModel.of_quotient_center hZ hU4bar
+  exact GH74.E2.lieModel_of_center_bot hZ hU4bar
 
 theorem sect16_of_barSub_eq (D : Data G) {V₀ V L K : Subgroup G} {hV : IsElemAbelian 2 V}
     (hS : Sect16 D V₀ V L hV) (hc : Case167_1 D V₀ V hV L) (hKM : K ≤ D.M) (hKperf : ⁅K, K⁆ = K)

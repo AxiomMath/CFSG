@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step37Syl
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -116,7 +119,7 @@ theorem mem_normalizer_sec3B_of_conj
       mem_subgroupOf.mpr ((hmem w).mpr ⟨hwB, by rw [hwh]; exact hwB⟩)
     rw [← map_center_eq_centerIn]
     exact ⟨_, hc hwN, rfl⟩
-  · refine AS76b.mem_normalizer_of_map_conj_le ?_
+  · refine mem_normalizer_of_map_le ?_
     rintro _ ⟨b, hb, rfl⟩
     have hb' : (⟨b, hb⟩ : B) ∈ N₀.subgroupOf B := by
       rw [ht]

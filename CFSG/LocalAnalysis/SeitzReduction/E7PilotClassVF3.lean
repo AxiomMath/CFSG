@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCentralizerZCore
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotWeakF3
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPositionRouteBAut
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCores
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.FeitThompson.Local.CriticalRegularComplementFixedPoints
 
 public section
 
@@ -26,19 +28,6 @@ theorem perfectCore_subgroupOf [Finite G] {C X : Subgroup G} (hX : X ≤ C) :
   apply map_injective C.subtype_injective
   rw [map_perfectCore, map_subgroupOf_eq_of_le hX,
     map_subgroupOf_eq_of_le ((perfectCore_le X).trans hX)]
-
-theorem map_centralizer_singleton_mulAut (κ : MulAut G) (x : G) :
-    (centralizer ({x} : Set G)).map κ.toMonoidHom = centralizer ({κ x} : Set G) := by
-  ext y
-  rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
-    commute_iff_eq, commute_iff_eq]
-  constructor
-  · intro h
-    have := congrArg κ h
-    simpa using this
-  · intro h
-    have := congrArg κ.symm h
-    simpa using this
 
 theorem exists_mul_ne_mul_of_perfect {M : Subgroup G} [Nontrivial M] (hM : ⁅M, M⁆ = M) :
     ∃ a b : M, a * b ≠ b * a := by
@@ -63,19 +52,6 @@ end General
 
 variable {K : Type} [Field K]
 
-theorem parabolicLevi_vNodes_le_rootSpan_sup_torusGroup :
-    parabolicLevi .E7 K vNodes ≤
-      rootSpan .E7 K (parabolicRoots .E7 vNodes) ⊔ torusGroup .E7 K := by
-  refine sup_le le_sup_right ((Subgroup.closure_le _).2 ?_)
-  rintro _ ⟨j, hj, c, rfl | rfl⟩
-  · rw [SetLike.mem_coe, ← pinnedX_single]
-    refine mem_sup_left (pinnedX_mem_rootSpan (S := parabolicRoots .E7 vNodes) ⟨isRoot_single .E7 j, fun i hi => ?_⟩ c)
-    exact Pi.single_eq_of_ne (by rintro rfl; exact hi hj) _
-  · rw [SetLike.mem_coe, ← pinnedX_neg_single]
-    refine mem_sup_left (pinnedX_mem_rootSpan (S := parabolicRoots .E7 vNodes)
-      ⟨isRoot_neg_single .E7 j, fun i hi => ?_⟩ c)
-    rw [Pi.neg_apply, Pi.single_eq_of_ne (by rintro rfl; exact hi hj), neg_zero]
-
 theorem perfectCore_torusGroup_eq_bot : perfectCore (torusGroup .E7 K) = ⊥ := by
   refine eq_bot_iff.2 ((CFSG.Quasithin.perfectCore_le_derivedSeriesOf _ 1).trans (le_of_eq ?_))
   rw [CFSG.Quasithin.derivedSeriesOf_succ, CFSG.Quasithin.derivedSeriesOf_zero,
@@ -86,14 +62,6 @@ theorem perfectCore_torusGroup_eq_bot : perfectCore (torusGroup .E7 K) = ⊥ := 
   exact mul_comm_of_mem_diagonalGroup (torusGroup_le_diagonalGroup hk)
     (torusGroup_le_diagonalGroup hh)
 
-theorem commutator_range_spToAdjointE7 [Finite K] [CharP K 2] :
-    ⁅(spToAdjointE7 K).range, (spToAdjointE7 K).range⁆ = (spToAdjointE7 K).range := by
-  have hperf : Group.IsPerfect (CFSG.Assembly.LowTwoRank.StatedSp 3 K) :=
-    (CFSG.LieType.Universal.Symplectic.isQuasisimple 3 K (by norm_num)
-      F4Pilot.sp6_field_condition).1
-  rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← commutator_def,
-    hperf.commutator_eq_top]
-
 theorem perfectCore_parabolicLevi_inf_centralizer_vAS [Finite K] [CharP K 2] :
     perfectCore (parabolicLevi .E7 K vNodes ⊓ centralizer ({vAS K} : Set (ModGL .E7 K))) =
       (spToAdjointE7 K).range.map (adjointGroup .E7 K).subtype := by
@@ -102,7 +70,7 @@ theorem perfectCore_parabolicLevi_inf_centralizer_vAS [Finite K] [CharP K 2] :
     rootSpan_inf_centralizer_le_range_spToAdjointE7) (le_perfectCore_of_perfect (le_inf ?_ ?_) ?_)
   · calc perfectCore (parabolicLevi .E7 K vNodes ⊓ centralizer ({vAS K} : Set (ModGL .E7 K)))
         ≤ perfectCore (rootSpan .E7 K (parabolicRoots .E7 vNodes) ⊔ torusGroup .E7 K) :=
-          perfectCore_mono (inf_le_left.trans parabolicLevi_vNodes_le_rootSpan_sup_torusGroup)
+          perfectCore_mono (inf_le_left.trans ComponentClassification.RankTwoExceptional.E7Sec8.parabolicLevi_vNodes_le_sup)
       _ ≤ rootSpan .E7 K (parabolicRoots .E7 vNodes) ⊔ perfectCore (torusGroup .E7 K) :=
           E6Pilot.perfectCore_sup_le (torusGroup_le_normalizer_rootSpan fun _ hα => hα.1)
       _ = rootSpan .E7 K (parabolicRoots .E7 vNodes) := by
@@ -117,7 +85,7 @@ theorem centralizer_e7Rep_four_eq_map [CharP K 2] :
       ((centralizer ({vAS K} : Set (ModGL .E7 K))).subgroupOf (adjointGroup .E7 K)).map
         (MulAut.conj (e7RepConj K 4)).toMonoidHom := by
   rw [← e7RepConj_mul_e7ASRep_mul_inv (K := K) 4, ← MulAut.conj_apply,
-    ← map_centralizer_singleton_mulAut, F4Pilot.centralizer_eq_subgroupOf, coe_e7ASRep_four,
+    ← map_centralizer_singleton_apply, F4Pilot.centralizer_eq_subgroupOf, coe_e7ASRep_four,
     inf_subgroupOf_right]
 
 theorem leviV_inf_centralizer_e7Rep_four_eq_map [CharP K 2] :
@@ -172,7 +140,7 @@ theorem isPGroup_radicalV [Finite K] [CharP K 2] : IsPGroup 2 (radicalV K) := by
     (parabolicRadical_le_posUnipotent _).trans posUnipotent_le_adjointGroup
   obtain ⟨-, hQp, -⟩ :=
     (parabolic_root_radical_Levi_factors .E7 K vNodes).2.2.2.2.2.2.2.2.2.2.2.2 2
-  exact (F4Pilot.isPGroup_subgroupOf_of_le hQC hQp).map _
+  exact (FeitThompson.isPGroup_subgroupOf hQC hQp).map _
 
 theorem centralizer_e7Rep_four_eq_sup [CharP K 2] :
     centralizer ({e7Rep K 4} : Set (adjointGroup .E7 K)) =
@@ -180,7 +148,7 @@ theorem centralizer_e7Rep_four_eq_sup [CharP K 2] :
         (leviV K ⊓ centralizer ({e7Rep K 4} : Set (adjointGroup .E7 K))) := by
   refine le_antisymm (fun g hg => ?_) (sup_le inf_le_right inf_le_right)
   obtain ⟨q, hq, m, hm, hqc, hmc, rfl⟩ := exists_mul_eq_of_mem_centralizer_e7Rep_four hg
-  exact mul_mem (mem_sup_left (mem_inf.2 ⟨hq, hqc⟩)) (mem_sup_right (mem_inf.2 ⟨hm, hmc⟩))
+  exact mul_mem (Subgroup.mem_sup_left (mem_inf.2 ⟨hq, hqc⟩)) (Subgroup.mem_sup_right (mem_inf.2 ⟨hm, hmc⟩))
 
 section Finite
 
@@ -277,7 +245,7 @@ theorem nonempty_centralizer_map_conj_highRootSL2_mulEquiv (hq : 4 ≤ Nat.card 
   have hcen : centralizer ((((EPilot.highRootSL2 .E7 K).subgroupOf (adjointGroup .E7 K)).map
       (MulAut.conj c).toMonoidHom : Subgroup (adjointGroup .E7 K)) : Set (adjointGroup .E7 K)) =
         (EPilot.perpLevi .E7 K).map (MulAut.conj c).toMonoidHom := by
-    rw [← F4Pilot.map_centralizer_mulEquiv (MulAut.conj c),
+    rw [← map_centralizer_tri (MulAut.conj c),
       EPilot.centralizer_highRootSL2_subgroupOf (Or.inr (Or.inl rfl)) hq]
     rfl
   exact ⟨(MulEquiv.subgroupCongr hcen).trans

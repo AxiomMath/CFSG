@@ -30,7 +30,7 @@ theorem psu_fieldBar_cases (h : UnitaryFieldData 2 f K) (hn : 3 ≤ n)
       IsCharacteristicP 2 (fixedSubgroup (primeFormFieldHom h hC σ)) := by
   have : CharP K 2 := h.charP
   have : Finite K := h.finite
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have := fixedField_finite h
   obtain ⟨Cl, hCl⟩ : ∃ Cl : GL (Fin n) h.fixedField,
       (Cl : Matrix (Fin n) (Fin n) h.fixedField).map h.fixedField.subtype = C := by
@@ -98,7 +98,7 @@ theorem psu_outer_fixed {J : Type} [Group J] {n e : ℕ} (hadm : StatedLieAdmiss
     (orderOf_injective (MulAut.congr ψ).toMonoidHom (MulAut.congr ψ).injective α).trans hα
   have hβo : MulAut.congr ψ α ∉
       inner (primeFormP h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) := by
-    rw [FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨hcases, -, -, hDinner⟩ := even_unitary_involution_matrix_lifts h hC hn hq _ hβ
   rcases hcases with hid | hbar

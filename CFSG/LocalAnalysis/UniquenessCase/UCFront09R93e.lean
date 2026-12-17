@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.ASimple
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoDefs
 import CFSG.LocalAnalysis.UniquenessCase.UCFront09R93d
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -197,7 +198,7 @@ theorem eq_map_quot_of_mem {S K Z W : Subgroup G} [(W.subgroupOf S).Normal] (hKS
       exact (Subgroup.mem_normalizer_iff.mp (hAB hbA) (πS y)).mp hyB
     exact Subgroup.mem_map.mpr ⟨_, hmem, rfl⟩
   have hZB₁ : Z ≤ B₁ := by
-    rw [(eq_zpowers_of_card_eq_three hZ3 hzZ hz1).1]
+    rw [(Quasithin.Vol2.Ch11.SecS.C11AmS.S12.eq_zpowers_of_card_three hZ3 hzZ hz1).1]
     exact Subgroup.zpowers_le.mpr hzB₁
   have heq : B₁ = K := hKgen B₁ hB₁K hKB₁ hZB₁
   refine le_antisymm hBA ?_
@@ -210,18 +211,6 @@ theorem eq_map_quot_of_mem {S K Z W : Subgroup G} [(W.subgroupOf S).Normal] (hKS
   have hyb' : y = b := Subtype.ext hyb
   subst hyb'
   exact Subgroup.mem_comap.mp hy.1
-
-omit [Finite G] in
-theorem commutator_map_quot {S K W : Subgroup G} [(W.subgroupOf S).Normal] (hKS : K ≤ S)
-    (hKperf : ⁅K, K⁆ = K) :
-    ⁅(K.subgroupOf S).map (QuotientGroup.mk' (W.subgroupOf S)),
-      (K.subgroupOf S).map (QuotientGroup.mk' (W.subgroupOf S))⁆ =
-      (K.subgroupOf S).map (QuotientGroup.mk' (W.subgroupOf S)) := by
-  have hsub : ⁅K.subgroupOf S, K.subgroupOf S⁆ = (⁅K, K⁆).subgroupOf S := by
-    refine Subgroup.map_injective S.subtype_injective ?_
-    rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hKS,
-      Subgroup.map_subgroupOf_eq_of_le (by rw [hKperf]; exact hKS), hKperf]
-  rw [← Subgroup.map_commutator, hsub, hKperf]
 
 omit [Finite G] in
 theorem not_three_dvd_card_map_quot {S U W : Subgroup G} [(W.subgroupOf S).Normal]

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec17.Item17Res7ProofL3S
 import CFSG.RankThree.PartTwo.Sec17.Item17Res3ProofMeet
 import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 public import CFSG.RankThree.PartTwo.Sec17.Item17Res7ProofL3Quot
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -49,7 +51,7 @@ theorem le_sup_cQuot_of_j2
   set e := e₀.trans f with he
   obtain ⟨-, -, -, hJ2z⟩ := Sec13.sporadicModels131
   exact Proof17Res6.le_sup_cQuot_of_inner h h142 (Proof17Res6.exists_mem_L_mk_eq hs.le_y0 hY)
-    hAnorm hSM (Proof17Res6.center_eq_bot_of_equiv' e hJ2z)
+    hAnorm hSM (GorensteinWalter.center_eq_bot_of_mulEquiv e hJ2z)
     (Proof17Res6.actQ_le_range_of h hSM fun Q hQ3 hQN => hJ _ ⟨e⟩ _ hB9 Q hQ3 hQN)
 
 end Proof17Res7

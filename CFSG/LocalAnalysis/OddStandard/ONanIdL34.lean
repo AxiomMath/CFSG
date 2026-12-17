@@ -11,7 +11,12 @@ public import CFSG.LocalAnalysis.OddStandard.ThmCTSub
 public import CFSG.LocalAnalysis.OddStandard.ThmCTWr
 import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
-import CFSG.ClassicalGroups
+import Certificates.Kernel.ONanF2K.Glue
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.ClassicalGroups.Symplectic.Model
+import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -19,14 +24,6 @@ namespace CFSG.OddStandard.ONanRec
 
 open Subgroup F2 F2.AlpE Model CFSG.ABGLocalTools CFSG.ComponentClassification.GHarris
 open scoped commutatorElement
-
-theorem lieModel_PSL_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {n p f : ℕ}
-    (h : CFSG.Blueprint.LieModel X .PSL n p f) : CFSG.Blueprint.LieModel Y .PSL n p f :=
-  CFSG.Blueprint.LieModel.of_mulEquiv e h
-
-theorem isSimpleGroup_of_lieModel_PSL {X : Type} [Group X] {n p f : ℕ}
-    (h : CFSG.Blueprint.LieModel X .PSL n p f) : IsSimpleGroup X :=
-  (CFSG.LieType.Simplicity.fam_PSL_simplicity _ _ _ _ (h.statedClassicalModel (by decide))).2
 
 theorem v1sqE_notMem : gen 0 ^ 2 ≠ 1 ∧ gen 0 ^ 2 ≠ xE ∧ gen 0 ^ 2 ≠ zc ∧ gen 0 ^ 2 ≠ xE⁻¹ := by
   decide
@@ -119,7 +116,7 @@ theorem pPrimeCore_Cx_eq_bot (hone : OneClass G) (hbal : Balanced G) :
   have hbot := le_sSup (s := {K : Subgroup (centralizer ({𝔷} : Set G)) |
     K.Normal ∧ Nat.Coprime 2 (Nat.card K)}) ⟨hn, hcop⟩
   have hO : pPrimeCore 2 (centralizer ({𝔷} : Set G)) = ⊥ := by
-    rw [← oddCore_eq_pPrimeCore_two']
+    rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact hbal _ (D.orderOf_rep 0)
   change _ ≤ pPrimeCore 2 (centralizer ({𝔷} : Set G)) at hbot
   rw [hO] at hbot
@@ -227,7 +224,7 @@ theorem lieModel_quot
     (hF : ThmC.ThmCFull) (hone : OneClass G) (hbal : Balanced G) :
     CFSG.Blueprint.LieModel (KQ 𝔵) .PSL 3 2 2 := by
   have hO := D.pPrimeCore_quot_eq_bot hone hbal
-  obtain ⟨T, hT⟩ := D.exists_sylow_quot f2QuotCheck_cert
+  obtain ⟨T, hT⟩ := D.exists_sylow_quot KC.ONanF2K.f2QuotCheck_true
   obtain ⟨K, hKn, hKL, -, hidx⟩ :=
     ThmC.onan_use_of_full hF ThmC.conclTwoClasses hO T hT (D.oneClass_quot hone)
   have hK := eq_top_of_not_isConj_order_four_cert hO hKn hKL hidx D.orderOf_v1_quot

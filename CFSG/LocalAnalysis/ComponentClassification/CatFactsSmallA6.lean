@@ -6,8 +6,8 @@ public import CFSG.GH74.KGroups.A6
 public meta import CFSG.GH74.KGroups.Checks
 public meta import CFSG.GH74.KGroups.A6
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallA6Inputs
-public import Certificates.Certificate2006
 public import Certificates.Certificate5108
+import Certificates.Kernel.Census.CatFacts.C2006
 
 public section
 
@@ -34,13 +34,6 @@ theorem P_le_A : QP.originalSubgroup ≤ QA.originalSubgroup := by
     rw [QA, certificate_originalSubgroup]
   rintro g (rfl | rfl) <;> rw [hA] <;> exact subset_closure (by simp)
 
-theorem cent_triv : ∀ g ∈ QA.originalSubgroup,
-    (∀ x ∈ QP.originalSubgroup, g * x = x * g) → g = 1 := by
-  intro g hg hc
-  by_contra hne
-  have h1 := List.all_eq_true.1 cent_ok g ((mem_elemsT QA QA_ok g).2 hg)
-  simp [hc pa pa_mem_P, hc pb pb_mem_P, hne] at h1
-
 theorem exists_model {J₀ : Type} [Group J₀] (hJ : IsSec8JType J₀ 3 1) :
     ∃ M : AutModel J₀ P10, M.P = QP.originalSubgroup ∧ M.A = QA.originalSubgroup := by
   obtain ⟨e⟩ : Nonempty (J₀ ≃* QP.originalSubgroup) := by
@@ -50,16 +43,16 @@ theorem exists_model {J₀ : Type} [Group J₀] (hJ : IsSec8JType J₀ 3 1) :
   exact autModel e
 
 theorem exp_ok : expCheck (elemsT QA) = true :=
-  Certificates.certificate2006.1
+  CertificateChecks.KernelCatFacts.facts2006.1
 
 theorem diag_ok : diagCheck (elemsT QA) (elemsT QP) = true :=
-  Certificates.certificate2006.2.1
+  CertificateChecks.KernelCatFacts.facts2006.2.1
 
 theorem inner_ok : innerCheck (elemsT QA) (elemsT QP) = true :=
-  Certificates.certificate2006.2.2.1
+  CertificateChecks.KernelCatFacts.facts2006.2.2.1
 
 theorem noComm_ok : noCommCheck (elemsT QA) (elemsT QP) = true :=
-  Certificates.certificate2006.2.2.2
+  CertificateChecks.KernelCatFacts.facts2006.2.2.2
 
 theorem card_fix_eq (s : P10) :
     Nat.card ↥(QP.originalSubgroup ⊓ centralizer ({s} : Set P10)) = fixCount (elemsT QP) s :=
@@ -154,7 +147,7 @@ theorem cfA6Diag : CFA6Diag := by
   obtain ⟨M, hP, hA⟩ := exists_model hJ
   have hPA : M.P ≤ M.A := by rw [hP, hA]; exact P_le_A
   have hcent : ∀ g ∈ M.A, (∀ x ∈ M.P, g * x = x * g) → g = 1 := by
-    rw [hP, hA]; exact cent_triv
+    rw [hP, hA]; exact GH74.GLS.C3.Layer1.P89.centA
   by_contra hne
   have hodd15 : ∀ w ∈ O, (M.Φ w : P10) ^ 15 = 1 := by
     intro w hw
@@ -197,7 +190,7 @@ theorem cfA6InnerInv : CFA6InnerInv := by
   obtain ⟨M, hP, hA⟩ := exists_model hJ
   have hPA : M.P ≤ M.A := by rw [hP, hA]; exact P_le_A
   have hcent : ∀ g ∈ M.A, (∀ x ∈ M.P, g * x = x * g) → g = 1 := by
-    rw [hP, hA]; exact cent_triv
+    rw [hP, hA]; exact GH74.GLS.C3.Layer1.P89.centA
   have hxP : modelEmb M j ∈ QP.originalSubgroup := hP ▸ modelEmb_mem M j
   have hx2 : modelEmb M j * modelEmb M j = 1 := by rw [← map_mul, hj2, map_one]
   have hx1 : modelEmb M j ≠ 1 := fun h => hj1 (modelEmb_injective M (by rw [h, map_one]))
@@ -215,7 +208,7 @@ theorem cfA6SylowCent : CFA6SylowCent := by
   obtain ⟨M, hP, hA⟩ := exists_model hJ
   have hPA : M.P ≤ M.A := by rw [hP, hA]; exact P_le_A
   have hcent : ∀ g ∈ M.A, (∀ x ∈ M.P, g * x = x * g) → g = 1 := by
-    rw [hP, hA]; exact cent_triv
+    rw [hP, hA]; exact GH74.GLS.C3.Layer1.P89.centA
   have hE : Nat.card (D.map (modelEmb M)) = 8 := by
     rw [card_map_of_injective (modelEmb_injective M), hD]
   have hEP : D.map (modelEmb M) ≤ QP.originalSubgroup := by
@@ -238,7 +231,7 @@ theorem cfA6NoComm : CFA6NoComm := by
   obtain ⟨M, hP, hA⟩ := exists_model hJ
   have hPA : M.P ≤ M.A := by rw [hP, hA]; exact P_le_A
   have hcent : ∀ g ∈ M.A, (∀ x ∈ M.P, g * x = x * g) → g = 1 := by
-    rw [hP, hA]; exact cent_triv
+    rw [hP, hA]; exact GH74.GLS.C3.Layer1.P89.centA
   have hs₁ : (M.Φ θ₁ : P10) ∈ QA.originalSubgroup := hA ▸ (M.Φ θ₁).2
   have hs₂ : (M.Φ θ₂ : P10) ∈ QA.originalSubgroup := hA ▸ (M.Φ θ₂).2
   have hs₁2 : (M.Φ θ₁ : P10) * (M.Φ θ₁ : P10) = 1 := by rw [← M.Φ_mul, h1, M.Φ_one]

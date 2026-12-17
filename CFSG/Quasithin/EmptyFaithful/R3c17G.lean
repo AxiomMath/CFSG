@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.R3c17B
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.ExceptionalCatG2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6ResidualG2
 public import CFSG.LieType.Chevalley.RankOneCentralImage
+import CFSG.Shared.LinearAlgebra.LinearGroups.Perfect_3
 
 public section
 
@@ -14,14 +15,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.LieType.Chevalley CFSG.B
   CFSG.ComponentClassification.UnbalancedCatalog CFSG.QuasithinUnique.K1
   CFSG.Quasithin.R3c16
 open scoped commutatorElement Pointwise
-
-theorem g2_height_le_five {α : Fin Tag.G2.rank → ℤ}
-    (hα : IsRoot Tag.G2 α) : height α ≤ 5 := by
-  obtain ⟨k, hk, rfl⟩ := (RootCertificate.isRoot_iff (Tag.rootCertificate_check _)).1 hα
-  have h : (List.range Tag.G2.rootCertificate.roots.length).all fun k =>
-      decide (height (Tag.G2.rootCertificate.root k) ≤ 5) := by decide
-  simp only [List.all_eq_true, List.mem_range, decide_eq_true_eq] at h
-  exact h k hk
 
 section G2
 
@@ -60,7 +53,7 @@ theorem commute_pinnedX_g2c
     rw [Commute, SemiconjBy, ← pinnedX_add, ← pinnedX_add, add_comm]
   · refine CFSG.LieType.Ree.commute_pinnedX_of_not_isRoot K hβ isRoot_g2c hβp
       (by rw [height_g2c]; norm_num) hβc (fun a' b' ha' hb' hroot => ?_) a b
-    have h1 := g2_height_le_five hroot
+    have h1 := HardMathSupport.Dickson.Sec6.I923.R2Aux.G2Part1.height_le_five hroot
     rw [height_nsmul_add_nsmul, height_g2c] at h1
     have ha'' : (1 : ℤ) ≤ a' := by exact_mod_cast ha'
     have hb'' : (1 : ℤ) ≤ b' := by exact_mod_cast hb'
@@ -118,7 +111,7 @@ theorem g2_overgroup_shape
     rw [hJe, parabolicSubgroup_empty] at hle
     exact hle
   · right
-    obtain ⟨i₀, hi₀⟩ := Set.nonempty_iff_ne_empty.2 hJe
+    obtain ⟨i₀, hi₀⟩ := Set.ne_empty_iff_nonempty.1 hJe
     have hJsub : J ⊆ {i₀} := by
       intro k hk
       by_contra hne
@@ -136,7 +129,7 @@ theorem g2_overgroup_shape
       exceptional_ordinary_rank_one_central_image Tag.G2 K i₀
     have hnL : weylElt Tag.G2 K i₀ 1 ∈ ρ.range := ⟨WSL, hρW⟩
     have hperf : Group.IsPerfect ↥ρ.range := by
-      have := isPerfect_SL2_of_four_le hK
+      have := ComponentClassification.RankTwoL3Even.isPerfect_SL2 hK
       exact Group.IsPerfect.range ρ
     have hNle : posWeylGroup Tag.G2 K i₀ ≤ posUnipotent Tag.G2 K ⊔ ρ.range :=
       sup_le_sup_left ((Subgroup.closure_le _).2 (Set.singleton_subset_iff.2 hnL)) _
@@ -144,7 +137,7 @@ theorem g2_overgroup_shape
       rw [hrange]
       refine (Subgroup.closure_le _).2 ?_
       rintro _ (⟨c, rfl⟩ | ⟨c, rfl⟩)
-      · exact posUnipotent_le_posWeylGroup i₀ (xUnit_mem_posUnipotent i₀ c)
+      · exact posUnipotent_le_posWeylGroup i₀ (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent i₀ c)
       · exact yUnit_mem_posWeylGroup i₀ c
     have hNM : posWeylGroup Tag.G2 K i₀ ≤ M :=
       sup_le hUM ((Subgroup.closure_le _).2 (Set.singleton_subset_iff.2 hi₀))

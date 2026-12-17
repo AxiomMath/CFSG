@@ -2,6 +2,10 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -57,9 +61,6 @@ theorem card_cmOn_conj (f g : MulAut W) (S : Subgroup W) :
     Nat.card (cmOn (g * f * g⁻¹) (S.map g.toMonoidHom)) = Nat.card (cmOn f S) := by
   rw [cmOn_conj, Subgroup.card_map_of_injective (f := g.toMonoidHom) g.injective]
 
-theorem map_top_mulAut (g : MulAut W) : (⊤ : Subgroup W).map g.toMonoidHom = ⊤ :=
-  Subgroup.map_top_of_surjective _ g.surjective
-
 theorem card_cm_conj (f g : MulAut W) : Nat.card (cm (g * f * g⁻¹)) = Nat.card (cm f) := by
   have := card_cmOn_conj f g ⊤
   rwa [map_top_mulAut] at this
@@ -70,17 +71,6 @@ theorem mem_fx {f : MulAut W} {w : W} : w ∈ fx f ↔ f w = w := by
   rw [fx, MonoidHom.mem_ker, cmHom_apply, mul_inv_eq_one]
 
 variable [Finite W]
-
-theorem card_sup_le (A B : Subgroup W) : Nat.card ↥(A ⊔ B) ≤ Nat.card A * Nat.card B := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_surjective (fun p : ↥A × ↥B => (⟨p.1 * p.2,
-    Subgroup.mul_mem_sup p.1.2 p.2.2⟩ : ↥(A ⊔ B))) ?_
-  rintro ⟨x, hx⟩
-  obtain ⟨y, hy, z, hz, rfl⟩ := Subgroup.mem_sup.1 hx
-  exact ⟨(⟨y, hy⟩, ⟨z, hz⟩), rfl⟩
-
-theorem factorial_dvd_24 {k : ℕ} (hk : k ≤ 4) : k.factorial ∣ 24 := by
-  interval_cases k <;> decide
 
 theorem pow_apply_eq_of_card_le (hW : ∀ w : W, w ^ 2 = 1) {f g : MulAut W} {S : Subgroup W}
     (hfS : ∀ s ∈ S, f s ∈ S) (hgS : ∀ s ∈ S, g s ∈ S) (hf : Nat.card (cmOn f S) ≤ 2)

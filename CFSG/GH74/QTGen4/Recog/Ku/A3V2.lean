@@ -86,7 +86,7 @@ theorem mem_kuV2_iff_fix (h : KuHyp G T M H P z) (v : ↥(pCoreOf 2 M)) :
     have hcomm : (g : G) * (v : G) = (v : G) * (g : G) :=
       Subgroup.mem_centralizer_iff.mp hc (g : G) hg
     have hconj : conjAct (pCoreOf 2 M) g v = v := Subtype.ext (by
-      rw [conjAct_apply_coe, hcomm, mul_inv_cancel_right])
+      rw [Ch4.G2Ru.conjAct_apply_coe, hcomm, mul_inv_cancel_right])
     rw [h.mNat.data.conj_apply, hconj]
   · intro hfix
     have hE := mem_kuFix.mp hfix
@@ -102,7 +102,7 @@ theorem mem_kuV2_iff_fix (h : KuHyp G T M H P z) (v : ↥(pCoreOf 2 M)) :
     have h2 : conjAct (pCoreOf 2 M) ⟨r, hgN⟩ v = v :=
       h.mNat.data.E.injective (Multiplicative.toAdd.injective h1)
     have h3 := congrArg Subtype.val h2
-    rw [conjAct_apply_coe] at h3
+    rw [Ch4.G2Ru.conjAct_apply_coe] at h3
     exact mul_inv_eq_iff_eq_mul.mp h3
 
 theorem kuFix_ne_top (h : KuHyp G T M H P z) : kuFix h.mNat.data (kuR_le (T := T) (M := M)) ≠ ⊤ := by
@@ -123,7 +123,7 @@ theorem kuFix_ne_top (h : KuHyp G T M H P z) : kuFix h.mNat.data (kuR_le (T := T
       have h2 : conjAct (pCoreOf 2 M) ⟨r, hgN⟩ ⟨v, hv⟩ = ⟨v, hv⟩ :=
         h.mNat.data.E.injective (Multiplicative.toAdd.injective h1)
       have h3 := congrArg Subtype.val h2
-      rw [conjAct_apply_coe] at h3
+      rw [Ch4.G2Ru.conjAct_apply_coe] at h3
       exact (mul_inv_eq_iff_eq_mul.mp h3).symm
     have hrV : r ∈ M ⊓ Subgroup.centralizer (pCoreOf 2 M : Set G) := ⟨hrM, hc⟩
     rw [h.mCent] at hrV
@@ -188,7 +188,7 @@ theorem fixOne_ne_top (h : KuHyp G T M H P z) {a : G}
     have h2 : conjAct (pCoreOf 2 M) ⟨a, haN⟩ ⟨v, hv⟩ = ⟨v, hv⟩ :=
       h.mNat.data.E.injective (Multiplicative.toAdd.injective h1)
     have h3 := congrArg Subtype.val h2
-    rw [conjAct_apply_coe] at h3
+    rw [Ch4.G2Ru.conjAct_apply_coe] at h3
     exact (mul_inv_eq_iff_eq_mul.mp h3).symm
   have haV' : a ∈ M ⊓ Subgroup.centralizer (pCoreOf 2 M : Set G) :=
     ⟨oTwoUpper_le M haL, haC⟩
@@ -221,7 +221,7 @@ theorem centralizer_pCore_eq_kuV2 (h : KuHyp G T M H P z) {a : G} (ha : a ∈ ku
     have hav : a * v = v * a := Subgroup.mem_centralizer_iff.mp hvc a (Set.mem_singleton a)
     have hconj : conjAct (pCoreOf 2 M) ⟨a, haN⟩ ⟨v, hvV⟩ = ⟨v, hvV⟩ := by
       apply Subtype.ext
-      rw [conjAct_apply_coe]
+      rw [Ch4.G2Ru.conjAct_apply_coe]
       show a * v * a⁻¹ = v
       rw [hav, mul_inv_cancel_right]
     have hfix : Multiplicative.toAdd (h.mNat.data.E ⟨v, hvV⟩) ∈

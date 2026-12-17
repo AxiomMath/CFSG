@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Co3Std.CentT.FixLarge
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -20,24 +21,12 @@ structure ExcQuot (Q : Type) [Group Q] : Prop where
         ¬ 7 ∣ Nat.card (centralizer ({q} : Set Q)) ∧
         ¬ 11 ∣ Nat.card (centralizer ({q} : Set Q)))
 
-theorem fixedSubgroup_conj_eq_centralizer {G : Type*} [Group G] (s : G) :
-    fixedSubgroup (MulAut.conj s) = Subgroup.centralizer ({s} : Set G) := by
-  ext x
-  change MulAut.conj s x = x ↔ _
-  rw [MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc x * s = s * x * s⁻¹ * s := by rw [h]
-      _ = s * x := by group
-  · intro h
-    rw [← h, mul_inv_cancel_right]
-
 theorem card_centralizer_quotient_dvd {K : Type} [Group K] [Finite K] (k : K) :
     Nat.card (centralizer ({(k : K ⧸ center K)} : Set (K ⧸ center K))) ∣
       Nat.card (centralizer ({k} : Set K)) := by
   have h := card_fixed_centerQuotAut_dvd (MulAut.conj k)
-  rwa [centerQuotAut_conj, fixedSubgroup_conj_eq_centralizer,
-    fixedSubgroup_conj_eq_centralizer] at h
+  rwa [centerQuotAut_conj, ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer,
+    ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at h
 
 theorem fixLarge_of_excQuot {K : Type} [Group K] [Finite K] (h : ExcQuot (K ⧸ center K)) :
     FixLarge K := by
@@ -50,22 +39,6 @@ theorem fixLarge_of_excQuot {K : Type} [Group K] [Finite K] (h : ExcQuot (K ⧸ 
   have hpos : 0 < Nat.card (fixedSubgroup ζ) :=
     Nat.card_pos_iff.mpr ⟨⟨1, Subgroup.one_mem _⟩, inferInstance⟩
   exact lt_of_lt_of_le hlarge (Nat.le_of_dvd hpos hdvd)
-
-theorem card_centralizer_mulEquiv {K L : Type*} [Group K] [Group L] (e : K ≃* L) (u : K) :
-    Nat.card (Subgroup.centralizer ({e u} : Set L)) =
-      Nat.card (Subgroup.centralizer ({u} : Set K)) := by
-  have h : (Subgroup.centralizer ({u} : Set K)).map e.toMonoidHom =
-      Subgroup.centralizer ({e u} : Set L) := by
-    ext y
-    simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff,
-      MulEquiv.coe_toMonoidHom]
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      exact hz.map e.toMonoidHom
-    · intro hy
-      refine ⟨e.symm y, e.injective ?_, e.apply_symm_apply y⟩
-      rw [map_mul, map_mul, e.apply_symm_apply, hy]
-  rw [← h, Subgroup.card_map_of_injective e.injective]
 
 theorem ExcQuot.of_mulEquiv {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q') (h : ExcQuot Q) :
     ExcQuot Q' where
@@ -82,23 +55,8 @@ theorem ExcQuot.of_mulEquiv {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q') (
     obtain ⟨q, rfl⟩ := e.surjective q'
     have hq2' : q * q = 1 := e.injective (by rw [map_mul, hq2, map_one])
     have hq1' : q ≠ 1 := fun h1 => hq1 (by rw [h1, map_one])
-    rw [card_centralizer_mulEquiv e q]
+    rw [card_centralizer_equiv e q]
     exact h.involution_centralizer q hq2' hq1'
-
-theorem card_centralizer_subtype_eq_card_inf {G : Type*} [Group G] (K : Subgroup G) (x : K) :
-    Nat.card (centralizer ({x} : Set K)) =
-      Nat.card ↥(K ⊓ Subgroup.centralizer ({(x : G)} : Set G)) := by
-  have h : (centralizer ({x} : Set K)).map K.subtype =
-      K ⊓ Subgroup.centralizer ({(x : G)} : Set G) := by
-    ext y
-    simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.coe_subtype]
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      exact ⟨z.2, congrArg Subtype.val hz⟩
-    · rintro ⟨hy, hyc⟩
-      exact ⟨⟨y, hy⟩, Subtype.ext hyc, rfl⟩
-  rw [← h, Subgroup.card_map_of_injective K.subtype_injective]
 
 theorem card_mulAut_eq_of_card_outer {Q : Type} [Group Q] (hc : center Q = ⊥) {m : ℕ}
     (hout : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer Q) = m) :

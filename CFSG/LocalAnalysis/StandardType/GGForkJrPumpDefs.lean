@@ -120,3 +120,25 @@ end TorusForms
   p = 7 ∧ lab = ⟨.E6, 0, 1⟩
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem ggTorusRootSL2_of_mulEquiv {p r : ℕ} {R R' : Type} [Group R] [Group R']
+    (e : R ≃* R') {I : Set (MulAut R)} {I' : Set (MulAut R')}
+    (hI : ∀ φ ∈ I, MulAut.congr e φ ∈ I') (h : GGTorusRootSL2 p r R' I') :
+    GGTorusRootSL2 p r R I := by
+  intro L' _ _ ψ A hTB
+  obtain ⟨hψ, hker, hperf, hA, hAI, hr, h3, hsc⟩ := hTB
+  have hTB' : GGTorusTBGroup p r R' I' L' (e.toMonoidHom.comp ψ) A := by
+    unfold GGTorusTBGroup
+    refine ⟨e.surjective.comp hψ, ?_, hperf, hA, ?_, hr, h3, hsc⟩
+    · intro l hl
+      exact hker (by simpa [MonoidHom.mem_ker] using hl)
+    · intro a ha
+      obtain ⟨φ, hφ, hφa⟩ := hAI a ha
+      exact ⟨MulAut.congr e φ, hI φ hφ, fun l => by simp [MulAut.congr_apply, hφa]⟩
+  exact h L' (e.toMonoidHom.comp ψ) A hTB'
+
+end CFSG.StandardType

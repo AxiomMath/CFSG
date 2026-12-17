@@ -4,6 +4,10 @@ public import Certificates.Data.Kernel.TwistDce3.CoverNet
 public import CFSG.Certificates.Kernel.TwistDce3.CoverSound
 public import CFSG.Certificates.Kernel.YModel.NetSem
 import CFSG.Certificates.Kernel.KDense.SortSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib.Data.Rat.Cast.Order
 
 public section
 
@@ -16,21 +20,16 @@ open CFSG.KC.TwDce2 hiding evP isOne tStep posStep walkRun walkOK recOK foldStep
   lettersOK coverK coverRange relsOK fixAll stabRange
 open CFSG.KC.TwDce3 CFSG.KC.YModel
 open CFSG.Certificates.TwDce.Words (sB_eq sN_eq)
-open CFSG.Certificates.TwDce3.Words (evP_eq lst_eq digs_succ land15 shr4)
-
-theorem shlK (K : ℕ) : Nat.shiftLeft (nat_lit 1) K = 2 ^ K := Nat.one_shiftLeft K
-
-theorem andB_two {a b : Bool} (h : (Bool.rec false b a : Bool) = true) : a = true ∧ b = true :=
-  CFSG.KC.Benes.andB_true h
+open CFSG.Certificates.TwDce3.Words (evP_eq)
 
 theorem testBit_tabPlaneN {K NP RAW b a : ℕ} (hK : 0 < K) (hNP : NP ≤ 2 ^ K) (ha : a < NP) :
     (tabPlaneN K NP RAW b).testBit a = RAW.testBit (K * a + b) := by
-  have h1 : a < Nat.shiftLeft (nat_lit 1) K := by rw [shlK]; omega
+  have h1 : a < Nat.shiftLeft (nat_lit 1) K := by rw [bmS_shl]; omega
   unfold tabPlaneN
   simp only [CFSG.KC.Benes.nlor, CFSG.KC.Benes.nland, CFSG.KC.Benes.nxor, Nat.testBit_or,
-    Nat.testBit_and, Nat.testBit_xor, CFSG.KC.KDense.SortAux.testBit_ones]
+    Nat.testBit_and, Nat.testBit_xor, KC.KDense.InitAux.testBit_ones']
   rw [CFSG.KC.KDense.SortAux.testBit_rawPlane (rec := K) (n := Nat.shiftLeft (nat_lit 1) K) (h := K)
-    hK (shlK K)]
+    hK (bmS_shl K)]
   have h1' : a < 1 <<< K := h1
   simp [ha, h1']
 
@@ -39,10 +38,10 @@ theorem tabPlaneN_lt (K NP RAW b : ℕ) (hNP : NP ≤ 2 ^ K) :
   apply Nat.lt_pow_two_of_testBit
   intro i hi
   have h2 : ¬ i < Nat.shiftLeft (nat_lit 1) K := by omega
-  have h1 : ¬ i < NP := by rw [shlK] at hi; omega
+  have h1 : ¬ i < NP := by rw [bmS_shl] at hi; omega
   unfold tabPlaneN
   simp only [CFSG.KC.Benes.nlor, CFSG.KC.Benes.nland, CFSG.KC.Benes.nxor, Nat.testBit_or,
-    Nat.testBit_and, Nat.testBit_xor, CFSG.KC.KDense.SortAux.testBit_ones]
+    Nat.testBit_and, Nat.testBit_xor, KC.KDense.InitAux.testBit_ones']
   have h3 : 1 <<< K ≤ i := hi
   have h2' : ¬ i < 1 <<< K := h2
   simp [h1, h2']
@@ -51,31 +50,25 @@ theorem testBit_tabPlanesN {K NP RAW u a : ℕ} (hK : 0 < K) (hNP : NP ≤ 2 ^ K
     (ha : a < NP) : (tabPlanesN K NP RAW).testBit (2 ^ K * u + a) = RAW.testBit (K * a + u) := by
   have hP := (CFSG.KC.YModel.Sem.testBit_planes (S := Nat.shiftLeft (nat_lit 1) K)
     (fun b => tabPlaneN K NP RAW b) K (fun b _ => tabPlaneN_lt K NP RAW b hNP)).1 u hu a
-    (by rw [shlK]; omega)
-  rw [← shlK K]
+    (by rw [bmS_shl]; omega)
+  rw [← bmS_shl K]
   exact hP.trans (testBit_tabPlaneN hK hNP ha)
 
 theorem testBit_fieldAt (K RAW a u : ℕ) :
     (fieldAt K RAW a).testBit u = (RAW.testBit (K * a + u) && decide (u < K)) := by
   unfold fieldAt
   change ((RAW >>> (K * a)) &&& (Nat.shiftLeft (nat_lit 1) K - 1)).testBit u = _
-  rw [shlK, Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one]
-
-theorem fieldAt_lt (K RAW a : ℕ) : fieldAt K RAW a < 2 ^ K := by
-  unfold fieldAt
-  change (RAW >>> (K * a)) &&& (Nat.shiftLeft (nat_lit 1) K - 1) < _
-  rw [shlK, Nat.and_two_pow_sub_one_eq_mod]
-  exact Nat.mod_lt _ (Nat.two_pow_pos K)
+  rw [bmS_shl, Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one]
 
 theorem bindN_sound {K NP RAW N : ℕ} (hK : 0 < K) (hNP : NP ≤ 2 ^ K) (h : bindN K NP RAW N = true) :
     CFSG.KC.Benes.StagesValid K N ∧ ∀ a < NP, CFSG.KC.Benes.benesPerm K N a = fieldAt K RAW a := by
-  obtain ⟨h1, h2⟩ := andB_two h
+  obtain ⟨h1, h2⟩ := KC.Benes.andB_true h
   have hv := CFSG.KC.Benes.stagesValid_of_netValid h1
   refine ⟨hv, fun a ha => ?_⟩
   have e := Nat.eq_of_beq_eq_true h2
-  rw [shlK] at e
+  rw [bmS_shl] at e
   have ha' : a < 2 ^ K := by omega
-  apply CFSG.KC.YModel.Sem.eq_of_bits (CFSG.KC.Benes.benesPerm_lt hv ha') (fieldAt_lt K RAW a)
+  apply eq_of_testBit_lt (CFSG.KC.Benes.benesPerm_lt hv ha') (Sch.fieldAt_lt K RAW a)
   intro u hu
   have e1 : (CFSG.KC.MonsterConv.Perm.netApply K (2 ^ K) (CFSG.KC.MonsterConv.Perm.repU (2 ^ K) K)
       N (CFSG.KC.MonsterConv.Perm.idP K)).testBit (2 ^ K * u + a) =
@@ -108,7 +101,7 @@ theorem wsLoop_succ (n s X : ℕ) : wsLoop INVM NS K (n + 1) s X = wsLoop INVM N
     (CFSG.KC.MonsterConv.Perm.netApply K (2 ^ K) (CFSG.KC.MonsterConv.Perm.repU (2 ^ K) 2)
       (NS (ivL INVM (s % 16))) X) := by
   simp only [wsLoop, sN_eq]
-  rw [land15, shr4, shlK]
+  rw [TwDce.Words.land15, TwDce.Words.shr4, bmS_shl]
 
 structure NetFacts (PB : ℕ) (F : ℕ → ℕ) (INVM : ℕ) (NS : ℕ → ℕ) (K NL NP : ℕ) : Prop where
   np : NP ≤ 2 ^ K
@@ -151,14 +144,14 @@ theorem testBit_hi {K q : ℕ} (hq : q < 2 ^ K) :
   unfold ones
   change ((Nat.shiftLeft (nat_lit 1) (Nat.shiftLeft (nat_lit 1) K) - 1) <<<
     Nat.shiftLeft (nat_lit 1) K).testBit _ = true
-  rw [shlK, shlK, Nat.testBit_shiftLeft, Nat.testBit_two_pow_sub_one]
+  rw [bmS_shl, bmS_shl, Nat.testBit_shiftLeft, Nat.testBit_two_pow_sub_one]
   have h2 : q < 2 ^ 2 ^ K := lt_trans hq Nat.lt_two_pow_self
   simp [hq]
 
 theorem testBit_ones_iff {N q : ℕ} : (ones N).testBit q = decide (q < N) := by
   unfold ones
   change (Nat.shiftLeft (nat_lit 1) N - 1).testBit q = _
-  rw [shlK, Nat.testBit_two_pow_sub_one]
+  rw [bmS_shl, Nat.testBit_two_pow_sub_one]
 
 theorem appsN_sound (hN : NetFacts PB F INVM NS K NL NP) {k : ℕ} : ∀ (AL : List ℕ) (X : ℕ),
     appsN INVM RD RW NS K NL NP n k AL X = true →
@@ -171,7 +164,7 @@ theorem appsN_sound (hN : NetFacts PB F INVM NS K NL NP) {k : ℕ} : ∀ (AL : L
     simp only at hb
     change ((X >>> Nat.shiftLeft (nat_lit 1) K) &&& ones NP).testBit p = _ at hb
     rw [Nat.testBit_and, Nat.testBit_shiftRight, testBit_ones_iff, decide_eq_true hp,
-      Bool.and_true, shlK] at hb
+      Bool.and_true, bmS_shl] at hb
     exact hb
   | c :: AL, X, h, hinit => by
     change sB (gWord INVM RW c) (fun w => andB (andB (isStabOf RD n k (Nat.shiftRight c 1))
@@ -179,8 +172,8 @@ theorem appsN_sound (hN : NetFacts PB F INVM NS K NL NP) {k : ℕ} : ∀ (AL : L
         (Nat.shiftLeft (ones (Nat.shiftLeft (nat_lit 1) K)) (Nat.shiftLeft (nat_lit 1) K))))
           (appsN INVM RD RW NS K NL NP n k AL)))) = true at h
     rw [sB_eq] at h
-    obtain ⟨h1, h⟩ := andB_two h
-    obtain ⟨hst, hwb⟩ := andB_two h1
+    obtain ⟨h1, h⟩ := KC.Benes.andB_true h
+    obtain ⟨hst, hwb⟩ := KC.Benes.andB_true h1
     rw [sB_eq, sB_eq] at h
     refine appsN_sound hN AL _ h (fun q hq hb => ?_)
     have hqW : q < 2 ^ K := lt_of_lt_of_le hq hN.np
@@ -189,7 +182,7 @@ theorem appsN_sound (hN : NetFacts PB F INVM NS K NL NP) {k : ℕ} : ∀ (AL : L
       Bool.and_true, Bool.or_eq_true] at hb
     rcases hb with hb | hb
     · have hlt := (CFSG.Certificates.TwDce2.Words.wBelow_spec hwb).2
-      rw [lst_eq] at hlt
+      rw [TwDce.Words.lst_eq] at hlt
       have hs : ∀ i < wLen (gWord INVM RW c), wStr (gWord INVM RW c) / 16 ^ i % 16 < NL :=
         fun i hi => hlt _ (List.mem_map.2 ⟨i, List.mem_range.2 hi, rfl⟩)
       obtain ⟨y, hy, hby, hf⟩ := wsLoop_sound hN _ _ X hs q hq
@@ -206,7 +199,7 @@ theorem appsN_sound (hN : NetFacts PB F INVM NS K NL NP) {k : ℕ} : ∀ (AL : L
             rw [Nat.shiftRight_eq_div_pow, pow_one]
           rw [e2]
           exact hst
-      · rw [List.foldl_append, List.foldl_cons, List.foldl_nil, ← hy0, evP_eq, lst_eq]
+      · rw [List.foldl_append, List.foldl_cons, List.foldl_nil, ← hy0, evP_eq, TwDce.Words.lst_eq]
         exact hf.symm
     · exact hinit q hq hb
 
@@ -223,15 +216,15 @@ theorem rootsN_sound (hN : NetFacts PB F INVM NS K NL NP) {k : ℕ} {AL : List �
           sB (Nat.lor X (Nat.shiftLeft (nat_lit 1) (Nat.add (Nat.shiftLeft (nat_lit 1) K) x)))
             (rootsN PB F INVM RD RW NS K NL NP n DS k RL AL)))) = true at h
     rw [sB_eq] at h
-    obtain ⟨h1, h⟩ := andB_two h
-    obtain ⟨hf, h1⟩ := andB_two h1
-    obtain ⟨hfa, h1⟩ := andB_two h1
-    obtain ⟨hk, hnd⟩ := andB_two h1
+    obtain ⟨h1, h⟩ := KC.Benes.andB_true h
+    obtain ⟨hf, h1⟩ := KC.Benes.andB_true h1
+    obtain ⟨hfa, h1⟩ := KC.Benes.andB_true h1
+    obtain ⟨hk, hnd⟩ := KC.Benes.andB_true h1
     rw [sB_eq, sB_eq] at h
     refine rootsN_sound hN RL _ h (fun q hq hb => ?_)
     change (X ||| (1 <<< (Nat.shiftLeft (nat_lit 1) K + evP PB F (wInv INVM (RW f)) 0))).testBit
       _ = true at hb
-    rw [shlK, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow, Bool.or_eq_true,
+    rw [bmS_shl, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow, Bool.or_eq_true,
       decide_eq_true_iff] at hb
     rcases hb with hb | hb
     · exact hinit q hq hb
@@ -246,7 +239,7 @@ theorem coverNK_sound (hN : NetFacts PB F INVM NS K NL NP) {k : ℕ} {RL AL : Li
   have hs : saltN K < 2 ^ (2 ^ K) := by
     unfold saltN
     change _ % Nat.shiftLeft (nat_lit 1) (Nat.shiftLeft (nat_lit 1) K) < _
-    rw [shlK, shlK]
+    rw [bmS_shl, bmS_shl]
     exact Nat.mod_lt _ (Nat.two_pow_pos _)
   rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le hs (Nat.pow_le_pow_right (by decide) (by omega)))]
   exact Bool.false_ne_true

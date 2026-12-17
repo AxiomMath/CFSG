@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L310B
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L310Dec
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L310Z
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L33F
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -13,16 +15,11 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem mul_self_eq_one_of_orderOf_eq_two {x : G} (hx : orderOf x = 2) : x * x = 1 := by
-  have h := pow_orderOf_eq_one x
-  rw [hx, pow_two] at h
-  exact h
-
 theorem false_of_conjugate_mem [Finite G] (h34c : Asc82Lemma34c) (h36 : Asc82Lemma36)
     (h39 : Asc82Lemma39) (hInner : Asc82OmegaPlusInner) {t : G} {L : Subgroup G}
     (hS : Sec3SettingLB G t L) (hΩ : LieModel (↥L ⧸ oddCore ↥L) .POmegaPlus 4 3 1) {g : G}
     (hsL : g⁻¹ * t * g ∈ L) : False := by
-  have hs2 : orderOf (g⁻¹ * t * g) = 2 := by rw [orderOf_conjugate_eq]; exact hS.involution
+  have hs2 : orderOf (g⁻¹ * t * g) = 2 := by rw [GF2Type.CenterFour.orderOf_conj_eq']; exact hS.involution
   have hS' := hS.conjugate g
   have hL'F : InFStar (CFSG.conjugate L g) := Or.inl hS'.inF
   by_cases hp : IsI4PlusIn L (g⁻¹ * t * g)
@@ -49,7 +46,7 @@ theorem isConj_of_commuting_conjugate [Finite G] (h33 : Asc82Lemma33F) (h34c : A
   have hcomm : ∀ l ∈ L, l * t = t * l := fun l hl =>
     Subgroup.mem_centralizer_singleton_iff.mp (hLt hl)
   have ht2 := hS.involution
-  have hs2 : orderOf (g⁻¹ * t * g) = 2 := by rw [orderOf_conjugate_eq]; exact ht2
+  have hs2 : orderOf (g⁻¹ * t * g) = 2 := by rw [GF2Type.CenterFour.orderOf_conj_eq']; exact ht2
   have hΩL : IsOmegaPlusIn L := ⟨hS.inF, hΩ⟩
   have hcyc : ∀ P : Sylow 2 (centralizer (L : Set G)),
       IsCyclic ↥(P : Subgroup (centralizer (L : Set G))) :=
@@ -92,7 +89,7 @@ theorem isConj_of_commuting_conjugate [Finite G] (h33 : Asc82Lemma33F) (h34c : A
         exact isConj_of_inner_partner h36 hInner hPC hPL hS hΩ hz ha'2 ha' g
           (by rw [hs', hc't])
   · have hsn : g⁻¹ * t * g ∈ normalizer (L : Set G) :=
-      mem_normalizer_of_conjugate_eq (conjugate_eq_self_of_lemma36 h36 hS _ hsC)
+      CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (conjugate_eq_self_of_lemma36 h36 hS _ hsC)
     obtain ⟨u, hu, hu2, a, haL, ha⟩ := hOuter G L hΩL _ hs2 hsn hin
     have hF : ∀ J : Subgroup G, IsComponentIn J (L ⊓ centralizer ({g⁻¹ * t * g} : Set G)) →
         InFStar J := fun J hJ => hCl G L hΩL _ hs2 hsn J hJ
@@ -116,7 +113,7 @@ theorem isConj_of_omegaPlus [Finite G] (h33 : Asc82Lemma33F) (h34c : Asc82Lemma3
     (hΩ : LieModel (↥L ⧸ oddCore ↥L) .POmegaPlus 4 3 1) {z : G} (hz : IsI4PlusIn L z) :
     IsConj (t * z) t := by
   have hnc : ∃ a b : G, a * b ≠ b * a := by
-    obtain ⟨x, hxL, hx⟩ := IsConcreteLE.not_le_iff_exists.mp hS.component.not_le_centralizer
+    obtain ⟨x, hxL, hx⟩ := not_le_iff_exists_mem_notMem.mp hS.component.not_le_centralizer
     rw [Subgroup.mem_centralizer_iff] at hx
     push Not at hx
     obtain ⟨y, -, hy⟩ := hx

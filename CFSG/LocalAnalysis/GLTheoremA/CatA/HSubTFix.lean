@@ -233,7 +233,7 @@ theorem comp_fix {H : Type} [Group H] {J : Subgroup H} {d : H} {Q : TauCeti.CFSG
         = (c x * x⁻¹) * (x * y * x⁻¹) * (c x * x⁻¹)⁻¹ := by group
       _ = (x * y * x⁻¹) * (c x * x⁻¹) * (c x * x⁻¹)⁻¹ := by rw [hcen (x * y * x⁻¹)]
       _ = x * y * x⁻¹ := by group
-  have hK'C' : CFSG.Open.IsComponentOf (K.subgroupOf J) C' := isComponentOf_subgroupOf hKJ hK
+  have hK'C' : CFSG.Open.IsComponentOf (K.subgroupOf J) C' := StandardType.pjb_isComponentOf_subgroupOf hKJ hK
   have hK'X : CFSG.Open.IsSubnormal (K.subgroupOf J) X :=
     CFSG.Open.IsSubnormal.trans hK'C'.2.1
       (CFSG.Open.IsSubnormal.step hC'X hC'norm (CFSG.Open.IsSubnormal.refl X))
@@ -265,7 +265,7 @@ theorem comp_fix {H : Type} [Group H] {J : Subgroup H} {d : H} {Q : TauCeti.CFSG
   let eQ1 : (↥K ⧸ Subgroup.center ↥K) ≃* (↥(K.subgroupOf J) ⧸ Subgroup.center ↥(K.subgroupOf J)) :=
     QuotientGroup.congr (Subgroup.center ↥K) (Subgroup.center ↥(K.subgroupOf J)) eKK'
       (Subgroup.map_center_eq eKK')
-  exact catalogIs_of_mulEquiv (eQ1.trans eQ2).symm hres
+  exact I2018.catalogIs_congr' (eQ1.trans eQ2).symm hres
 
 end CFSG.LocalAnalysis.GLTheoremA.HSubT
 

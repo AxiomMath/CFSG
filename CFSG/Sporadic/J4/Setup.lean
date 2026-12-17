@@ -93,9 +93,6 @@ structure MatFacts : Prop where
   formA : eqRows (mulRows (mulRows rowsA formRows) (transposeRows rowsA)) formRows = true
   formB : eqRows (mulRows (mulRows rowsB formRows) (transposeRows rowsB)) formRows = true
 
-private theorem false_of_not {b : Bool} (h : (!b) = true) : b = false := by
-  cases b <;> simp_all
-
 theorem matFacts_of (h : matChecks = true) : MatFacts := by
   unfold matChecks at h
   obtain ⟨h, h16⟩ := Bool.and_eq_true_iff.mp h
@@ -113,8 +110,8 @@ theorem matFacts_of (h : matChecks = true) : MatFacts := by
   obtain ⟨h, h4⟩ := Bool.and_eq_true_iff.mp h
   obtain ⟨h, h3⟩ := Bool.and_eq_true_iff.mp h
   obtain ⟨h1, h2⟩ := Bool.and_eq_true_iff.mp h
-  exact ⟨h1, h2, beq_iff_eq.mp h3, beq_iff_eq.mp h4, h5, h6, false_of_not h7, h8,
-    false_of_not h9, h10, false_of_not h11, h12, h13, false_of_not h14, h15, h16⟩
+  exact ⟨h1, h2, beq_iff_eq.mp h3, beq_iff_eq.mp h4, h5, h6, Lean.Grind.Bool.eq_false_of_not_eq_true h7, h8,
+    Lean.Grind.Bool.eq_false_of_not_eq_true h9, h10, Lean.Grind.Bool.eq_false_of_not_eq_true h11, h12, h13, Lean.Grind.Bool.eq_false_of_not_eq_true h14, h15, h16⟩
 
 theorem rowsMatrix_ne_of_eqRows_false {X Y : Array V2} (hX : X.size = 112) (hY : Y.size = 112)
     (hXw : ∀ x ∈ X, x.wf = true) (hYw : ∀ y ∈ Y, y.wf = true) (h : eqRows X Y = false) :
@@ -130,3 +127,15 @@ theorem rowsMatrix_ne_of_eqRows_false {X Y : Array V2} (hX : X.size = 112) (hY :
     Array.getElem?_eq_getElem h2, Option.getD_some, Option.getD_some] at this
 
 end CFSG.Sporadic.J4
+
+end
+
+namespace CFSG.KC.J4TreeN
+open CFSG.Sporadic.J4
+
+public theorem wordProd_append {G : Type*} [Group G] (gs : ℕ → G) (l₁ l₂ : List ℤ) :
+    wordProd gs (l₁ ++ l₂) = wordProd gs l₁ * wordProd gs l₂ := by
+  unfold wordProd
+  rw [List.map_append, List.prod_append]
+
+end CFSG.KC.J4TreeN

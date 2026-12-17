@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,11 +13,6 @@ namespace CFSG.AGLEmbeddingD2.McLaughlin.OddIndex
 section Frob
 
 variable {I : Type} [CommGroup I]
-
-theorem pow_apply_eq_self {γ : MulAut I} {x : I} (h : γ x = x) (n : ℕ) : (γ ^ n) x = x := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ', MulAut.mul_apply, ih, h]
 
 theorem pow_apply_mem {γ : MulAut I} {D : Subgroup I} (hD : ∀ x ∈ D, γ x ∈ D) {x : I} (hx : x ∈ D)
     (n : ℕ) : (γ ^ n) x ∈ D := by
@@ -125,7 +121,7 @@ theorem frob_core (D : Subgroup I) (hsq : ∀ x : I, x * x = 1) {α β : MulAut 
   have hγfpf : ∀ x ∈ D, (β ^ 3) x = x → x = 1 := by
     intro x hxD hx
     apply hfpf x hxD
-    have h5 : ((β ^ 3) ^ 5) x = x := pow_apply_eq_self hx 5
+    have h5 : ((β ^ 3) ^ 5) x = x := pow_apply_of_apply_eq hx 5
     have e : (β ^ 3) ^ 5 = β := by
       rw [← pow_mul, show 3 * 5 = 7 * 2 + 1 by norm_num, pow_add, pow_mul, hβ7, one_pow, one_mul,
         pow_one]
@@ -189,7 +185,7 @@ theorem frob_fixed (hsq : ∀ x : I, x * x = 1) {α β : MulAut I}
       rw [Finset.prod_mul_distrib, Finset.prod_inv_distrib, prod_shift hG7, mul_inv_cancel]
     have h2 : ∏ j ∈ Finset.range 7, (β ^ j) (β x * x⁻¹) = (β x * x⁻¹) ^ 7 := by
       rw [← Finset.card_range 7, ← Finset.prod_const]
-      exact Finset.prod_congr rfl fun j _ => pow_apply_eq_self hd j
+      exact Finset.prod_congr rfl fun j _ => pow_apply_of_apply_eq hd j
     have h3 : (β x * x⁻¹) ^ 7 = β x * x⁻¹ := by
       have hdd : (β x * x⁻¹) * (β x * x⁻¹) = 1 := by
         calc (β x * x⁻¹) * (β x * x⁻¹) = (β x * β x) * (x⁻¹ * x⁻¹) := by ac_rfl

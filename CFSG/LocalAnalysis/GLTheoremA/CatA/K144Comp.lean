@@ -36,7 +36,7 @@ theorem exists_label_component (hLSC : LieSemisimpleCent) {S : Type} [Group S] [
     CanonSubcomp.markedModel_of_hasLabel hlab
   unfold CFSG.StandardType.MarkedModel at hLM
   rw [hc] at hLM
-  have hLM' := CFSG.StandardType.lieModel_of_mulEquiv'
+  have hLM' := Blueprint.LieModel.of_mulEquiv
     (CanonInn.quotCenterEquivOfBot hcen) hLM
   rcases CanonSubcomp.exists_index_or_small_of_lieModel_two hLM' with
     ⟨d, hd2, ⟨e⟩⟩ | h60 | h1

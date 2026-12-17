@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec21.Item2110Res2ProofTwelve
 public import CFSG.RankThree.PartTwo.Sec21.Item2113Res3ProofHJ
 public import CFSG.RankThree.PartTwo.Sec21.Item2113Res3ProofExc
 public import CFSG.RankThree.PartTwo.Sec21.Item2113Res2ProofNormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,10 +15,8 @@ namespace CFSG.RankThree.PartTwo.Sec21.Item2110Res2Proof
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.Blueprint
 open Subgroup
-open Item2113Proof (commGroupOf map_subtype_zpowers map_subtype_closure_pair
-  map_eq_iff_mem_normalizer normalizer_le_of_forall transvection_data data_of_choice
-  inv_apply_mem_of_map_eq apply_mem_of_map_eq fixSub_eq_closure apply_eq_mul_of_ne
-  conj_comm_mem)
+open Item2113Proof (commGroupOf map_eq_iff_mem_normalizer normalizer_le_of_forall transvection_data
+  data_of_choice inv_apply_mem_of_map_eq fixSub_eq_closure apply_eq_mul_of_ne conj_comm_mem)
 
 variable {G : Type} [Group G]
 
@@ -39,7 +40,7 @@ theorem map_closure_eq_of_twoGroupW [Finite G] {A : Subgroup G}
   set t' := σ * t * σ⁻¹ with ht'
   have ht'S : t' ∈ wStar A := mul_mem (mul_mem hσ htS) (inv_mem hσ)
   have hσinvd : σ⁻¹ dA ∈ zpowers dA := inv_apply_mem_of_map_eq hσd (mem_zpowers dA)
-  have hσdA : σ dA ∈ zpowers dA := apply_mem_of_map_eq hσd (mem_zpowers dA)
+  have hσdA : σ dA ∈ zpowers dA := map_mem_of_map_eq hσd (mem_zpowers dA)
   have htz : ∀ y ∈ zpowers dA, t y = y := by
     intro y hy
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
@@ -151,13 +152,13 @@ theorem item218Normal_of_ndW (h211 : Item211) (hch : Item2113Choice) (h2111 : It
         closure ({⟨c, hcA⟩, ⟨d, hdA⟩} : Set A) →
       (zpowers (⟨c, hcA⟩ : A)).map σ.toMonoidHom = zpowers ⟨c, hcA⟩ := by
     rintro _ ⟨w, rfl⟩ h
-    rw [map_eq_iff_mem_normalizer, map_subtype_closure_pair] at h
-    rw [map_eq_iff_mem_normalizer, map_subtype_zpowers]
+    rw [map_eq_iff_mem_normalizer, map_closure_pair] at h
+    rw [map_eq_iff_mem_normalizer, map_zpowers_subtype]
     exact hND G A E U c L hpair hL d hdA hd1 hdcen ⟨w.2, h⟩
   have hall := Item2113Proof.normalizes_of_reducible h3 h27 hc1' hdc htS htc htd' ht1 htcomm hred
     hdD hDc
   have h := normalizer_le_of_forall hall
-  rwa [map_subtype_zpowers] at h
+  rwa [map_zpowers_subtype] at h
 
 theorem item218Normal_of_two
     (h211 : Item211) (h45 : Sec4.Item4_5) (h2 : Item2110Two)

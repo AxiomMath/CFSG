@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434CharThreeL3Tools
 import CFSG.RankThree.PartTwo.Sec5.Tools
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434Kit
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -343,7 +347,7 @@ theorem mem_heis_of_forall_commute [CharP K 3] {a₀ b₀ : K} (hab : a₀ ≠ 0
       exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left hb)
   have hdet : W.det = 1 := w.2
   rw [Matrix.det_fin_three, h10, h20, h21, h11, ← h0022] at hdet
-  have h00 : W 0 0 = 1 := eq_one_of_pow_three_eq_one (by linear_combination hdet)
+  have h00 : W 0 0 = 1 := eq_one_of_pow_three_eq_one_of_charP (by linear_combination hdet)
   exact mem_heis_of_coe_eq (eq_u3Mat_of_entries h00 h10 h20 (h11.trans h00) h21
     (h0022.symm.trans h00))
 
@@ -481,12 +485,6 @@ theorem false_of_dual_fix {K : Type} [Field K] (h2 : (2 : K) ≠ 0) {A : Matrix 
   · exact h ha
   · exact h hb
 
-theorem ringAut_galois_three_eq_one (σ : GaloisField 3 1 ≃+* GaloisField 3 1) : σ = 1 := by
-  have hcard := (CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic Nat.prime_three
-    (GaloisField 3 1) (GaloisField.card 3 1 one_ne_zero)).1
-  have : Subsingleton (RingAut (GaloisField 3 1)) := (Nat.card_eq_one_iff_unique.mp hcard).1
-  exact Subsingleton.elim _ _
-
 theorem sq_eq_one_galois_three (d : (GaloisField 3 1)ˣ) : (d : GaloisField 3 1) ^ 2 = 1 := by
   have : Fintype (GaloisField 3 1) := Fintype.ofFinite _
   have hcard : Fintype.card (GaloisField 3 1) = 3 := by
@@ -598,18 +596,12 @@ end Three
 
 section KillThree
 
-theorem mulAut_mul_conj_mul_inv {X : Type*} [Group X] (φ : MulAut X) (x : X) :
-    φ * MulAut.conj x * φ⁻¹ = MulAut.conj (φ x) := by
-  ext y
-  change φ (x * φ.symm y * x⁻¹) = φ x * y * (φ x)⁻¹
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
 theorem eq_bot_of_le_normalizer_three {a₀ b₀ : GaloisField 3 1} (hab : a₀ ≠ 0 ∨ b₀ ≠ 0)
     {Y : Subgroup (MulAut SL(3, GaloisField 3 1))} (hY3 : ¬ 3 ∣ Nat.card Y)
     (hRY : (lineSub a₀ b₀).map (MulAut.conj : SL(3, GaloisField 3 1) →* _) ≤
       Subgroup.normalizer (Y : Set (MulAut SL(3, GaloisField 3 1)))) : Y = ⊥ := by
   set I := inner SL(3, GaloisField 3 1) with hI
-  have hinj := Item434Kit.conj_injective_of_center_eq_bot (center_SL_three_eq_bot (GaloisField 3 1))
+  have hinj := conj_injective_of_center_bot (center_SL_three_eq_bot (GaloisField 3 1))
   set W : Subgroup SL(3, GaloisField 3 1) := (Y ⊓ I).comap MulAut.conj with hW
   have hWmap : W.map MulAut.conj = Y ⊓ I := Subgroup.map_comap_eq_self inf_le_right
   have hWcard : Nat.card W = Nat.card (Y ⊓ I : Subgroup _) := by
@@ -643,7 +635,7 @@ theorem eq_bot_of_le_normalizer_three {a₀ b₀ : GaloisField 3 1} (hab : a₀ 
     have hmemI : MulAut.conj r * y * (MulAut.conj r)⁻¹ * y⁻¹ ∈ I := by
       have e : MulAut.conj r * y * (MulAut.conj r)⁻¹ * y⁻¹ =
           MulAut.conj r * (y * MulAut.conj r⁻¹ * y⁻¹) := by rw [map_inv]; group
-      rw [e, mulAut_mul_conj_mul_inv]
+      rw [e, Fischer.mul_conj_mul_inv]
       exact I.mul_mem ⟨r, rfl⟩ ⟨y r⁻¹, rfl⟩
     have h1 : MulAut.conj r * y * (MulAut.conj r)⁻¹ * y⁻¹ = 1 := by
       have hmem : MulAut.conj r * y * (MulAut.conj r)⁻¹ * y⁻¹ ∈ Y ⊓ I := ⟨hmemY, hmemI⟩
@@ -652,7 +644,7 @@ theorem eq_bot_of_le_normalizer_three {a₀ b₀ : GaloisField 3 1} (hab : a₀ 
       have e : y * MulAut.conj r * y⁻¹ =
           (MulAut.conj r * y * (MulAut.conj r)⁻¹ * y⁻¹)⁻¹ * MulAut.conj r := by group
       rw [e, h1, inv_one, one_mul]
-    rw [mulAut_mul_conj_mul_inv] at h2
+    rw [Fischer.mul_conj_mul_inv] at h2
     exact hinj h2
   have hyI : y ∈ I := mem_inner_of_fix_three (c := 0) hab
     (hfix _ ⟨0, 1, by rw [zero_mul, zero_mul]⟩) (hfix _ ⟨1, 0, by rw [one_mul, one_mul]⟩)

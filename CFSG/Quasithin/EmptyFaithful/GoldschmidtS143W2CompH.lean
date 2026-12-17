@@ -75,25 +75,25 @@ theorem inf_centralizer_eq_pCoreOf (h : Ctx T M g A t d x) (hf : LocalFacts T d 
     exact (Subgroup.map_eq_bot_iff_of_injective _ (Gw d x).subtype_injective).mp this
   have hno : ∀ K : Subgroup ↥(Gw d x), CFSG.IsComponent K → ¬ K ≤ Z.subgroupOf (Gw d x) := by
     intro K hK hKZ
-    refine not_component_le h hf.wp0 hZGw hZn hz hwZ (isComponentIn_map hK) ?_
+    refine not_component_le h hf.wp0 hZGw hZn hz hwZ (ComponentEmbedding.isComponentIn_map_subtype hK) ?_
     calc K.map (Gw d x).subtype ≤ (Z.subgroupOf (Gw d x)).map (Gw d x).subtype :=
           Subgroup.map_mono hKZ
       _ = Z := Subgroup.map_subgroupOf_eq_of_le hZGw
   have hwP : (⟨wOfX d x, h.w_mem_Gw⟩ : ↥(Gw d x)) ∈ CFSG.pCore 2 ↥(Gw d x) := by
     have := hf.wp1.w_mem_P (Subgroup.mem_zpowers (wOfX d x))
-    rw [pCoreOf_eq_map_pCore] at this
+    rw [S153M.pCoreTwo_pCoreOf_eq] at this
     obtain ⟨p, hp, hpw⟩ := this
     have : p = ⟨wOfX d x, h.w_mem_Gw⟩ := Subtype.ext hpw
     rwa [← this]
   have hPcard : Nat.card (CFSG.pCore 2 ↥(Gw d x)) ≤ 4 := by
     have := hf.wp1.card_P
-    rw [pCoreOf_eq_map_pCore, Subgroup.card_map_of_injective (Gw d x).subtype_injective] at this
+    rw [S153M.pCoreTwo_pCoreOf_eq, Subgroup.card_map_of_injective (Gw d x).subtype_injective] at this
     exact this
   have hle := le_pCore_of_no_component (Z := Z.subgroupOf (Gw d x)) hO hno
     (w := ⟨wOfX d x, h.w_mem_Gw⟩) (fun g' => Subtype.ext (mem_Gw_iff.mp g'.2))
     (fun h1 => h.w_ne (congrArg Subtype.val h1)) hwP hPcard
   intro k hk
-  rw [pCoreOf_eq_map_pCore]
+  rw [S153M.pCoreTwo_pCoreOf_eq]
   exact ⟨⟨k, hZGw hk⟩, hle (Subgroup.mem_subgroupOf.mpr hk), rfl⟩
 
 end Gw

@@ -1,39 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankOneEmbed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
 namespace CFSG.ProperTwoGeneratedCore.Lemma37
 
 open CFSG.Open CFSG.ProperTwoGeneratedCore.Assembly
-
-theorem inv_mul_mem_normalizer_of_map_eq {X : Type*} [Group X] {J : Subgroup X} {m m' : X}
-    (hmm : J.map (MulAut.conj m).toMonoidHom = J.map (MulAut.conj m').toMonoidHom) :
-    m'⁻¹ * m ∈ Subgroup.normalizer (J : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have h1 : m * x * m⁻¹ ∈ J.map (MulAut.conj m').toMonoidHom :=
-      hmm ▸ Subgroup.mem_map_of_mem _ hx
-    obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp h1
-    have : m'⁻¹ * m * x * (m'⁻¹ * m)⁻¹ = y := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-      rw [show y = m'⁻¹ * (m' * y * m'⁻¹) * m' by group, hyx]
-      group
-    rw [this]
-    exact hy
-  · intro hx
-    have h1 : m' * (m'⁻¹ * m * x * (m'⁻¹ * m)⁻¹) * m'⁻¹ ∈ J.map (MulAut.conj m).toMonoidHom :=
-      hmm.symm ▸ Subgroup.mem_map_of_mem (MulAut.conj m').toMonoidHom hx
-    obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp h1
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-    have : x = y := by
-      have h2 : m * y * m⁻¹ = m * x * m⁻¹ := by rw [hyx]; group
-      exact (mul_left_cancel (mul_right_cancel h2)).symm
-    rw [this]
-    exact hy
 
 variable {G : Type} [Group G] [Finite G] {S : Sylow 2 G} {H : Subgroup G} {z : G}
   {J : Subgroup (EscapingQuotient z)}

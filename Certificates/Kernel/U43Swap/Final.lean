@@ -34,7 +34,7 @@ theorem exists_of_mem_H4 {x : Equiv.Perm (Fin 820)} (hx : x ∈ H4) : ∃ s ∈ 
   exact ⟨f i, hm, (hf i hi).unique hri⟩
 
 theorem psi_pow9 {s : X₀} : psi s ^ 9 = 1 ↔ s ^ 9 = 1 := by
-  rw [← map_pow, ← map_one psi, psi_inj.eq_iff]
+  rw [← map_pow, ← map_one psi, CFSG.LieType.Multipliers.U43.psi_injective.eq_iff]
 
 theorem odd_iff {s : X₀} (hs : s ∈ SwC) : Odd (orderOf s) ↔ psi s ^ 9 = 1 := by
   rw [psi_pow9]
@@ -49,22 +49,22 @@ theorem swCen_iff {g h : X₀} : h ∈ SwCen g ↔ psi h ∈ PCen H4 (psi g) := 
     simpa only [map_mul, map_inv] using this
   · rintro ⟨hh, hc⟩
     obtain ⟨h', hh', he⟩ := exists_of_mem_H4 hh
-    rw [psi_inj he] at hh'
-    refine ⟨hh', fun o ho hodd => psi_inj ?_⟩
+    rw [CFSG.LieType.Multipliers.U43.psi_injective he] at hh'
+    refine ⟨hh', fun o ho hodd => CFSG.LieType.Multipliers.U43.psi_injective ?_⟩
     have := hc (psi o) (psi_mem_H4 ho) ((odd_iff ho).1 hodd)
     simpa only [map_mul, map_inv] using this
 
 theorem swTables : SwTables := by
   intro g₁ hg₁ g₂ hg₂ ho₁ ho₂ hn₁ hn₂ hm₁ hm₂
-  have hne : ∀ {g : X₀}, g ≠ 1 → psi g ≠ 1 := fun hg e => hg (psi_inj (e.trans (map_one psi).symm))
+  have hne : ∀ {g : X₀}, g ≠ 1 → psi g ≠ 1 := fun hg e => hg (CFSG.LieType.Multipliers.U43.psi_injective (e.trans (map_one psi).symm))
   obtain ⟨hT1, c, hc, hX1, hX2⟩ := swFacts.tables (psi_mem_H4 hg₁) (psi_mem_H4 hg₂)
     ((odd_iff hg₁).1 ho₁) ((odd_iff hg₂).1 ho₂) (hne hn₁) (hne hn₂) (swCen_iff.1 hm₁)
     (swCen_iff.1 hm₂)
   obtain ⟨c', hc', rfl⟩ := exists_of_mem_H4 hc
   refine ⟨fun h h1 h2 => ?_, c', hc', fun o ho hodd hoC => ?_, fun o ho hodd hoC => ?_⟩
   · rcases hT1 (psi h) (swCen_iff.1 h1) (swCen_iff.1 h2) with e | e
-    · exact Or.inl (psi_inj (e.trans (map_one psi).symm))
-    · exact Or.inr (psi_inj (e.trans CP_zero))
+    · exact Or.inl (CFSG.LieType.Multipliers.U43.psi_injective (e.trans (map_one psi).symm))
+    · exact Or.inr (CFSG.LieType.Multipliers.U43.psi_injective (e.trans CP_zero))
   · have := hX1 (psi o) (psi_mem_H4 ho) ((odd_iff ho).1 hodd) (swCen_iff.1 hoC)
     rw [swCen_iff, map_mul, map_mul, map_inv]
     exact this
@@ -84,7 +84,7 @@ theorem map_cent (y : X₀) : (SwC ⊓ Subgroup.centralizer ({y} : Set X₀)).ma
   · intro hx
     obtain ⟨hxH, hxy⟩ := Subgroup.mem_inf.1 hx
     obtain ⟨z, hz, rfl⟩ := exists_of_mem_H4 hxH
-    refine ⟨z, Subgroup.mem_inf.2 ⟨hz, Subgroup.mem_centralizer_singleton_iff.2 (psi_inj ?_)⟩, rfl⟩
+    refine ⟨z, Subgroup.mem_inf.2 ⟨hz, Subgroup.mem_centralizer_singleton_iff.2 (CFSG.LieType.Multipliers.U43.psi_injective ?_)⟩, rfl⟩
     rw [map_mul, map_mul]
     exact Subgroup.mem_centralizer_singleton_iff.1 hxy
 
@@ -92,8 +92,8 @@ theorem oddCentFact : ∀ y ∈ SwC, Odd (orderOf y) → y ≠ 1 →
     Nat.card ↥(SwC ⊓ Subgroup.centralizer ({y} : Set X₀)) % 16 ≠ 0 := by
   intro y hy hodd hn
   have h := swFacts.oddCard (psi_mem_H4 hy) ((odd_iff hy).1 hodd)
-    (fun e => hn (psi_inj (e.trans (map_one psi).symm)))
-  rw [← Subgroup.card_map_of_injective psi_inj, map_cent]
+    (fun e => hn (CFSG.LieType.Multipliers.U43.psi_injective (e.trans (map_one psi).symm)))
+  rw [← Subgroup.card_map_of_injective CFSG.LieType.Multipliers.U43.psi_injective, map_cent]
   exact h
 
 end CertificateChecks.KernelU43Swap

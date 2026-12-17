@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4NXCoord
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step41
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step46
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Shared.Mathlib.Data.ZMod.Defs_2
 
 public section
 
@@ -105,11 +107,6 @@ section Plane
 
 variable {G : Type} [Group G] [Finite G] {A R : Subgroup G} {g : G} {X Y : Subgroup G}
 
-theorem injective_vec_three {α : Type*} {a b c : α} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    Function.Injective ![a, b, c] := by
-  intro i j h
-  fin_cases i <;> fin_cases j <;> simp_all [eq_comm]
-
 namespace PlaneData
 
 theorem inf_sup_eq_bot (hX : PlaneData G A R g X Y) (hY : PlaneData G A R g Y X)
@@ -128,11 +125,11 @@ theorem inf_sup_eq_bot (hX : PlaneData G A R g X Y) (hY : PlaneData G A R g Y X)
     rw [hbot, card_bot] at hQ4
     omega
   have hf : Function.Injective ![(⟨R, hX.R_mem⟩ : ↥(pointsIn R X)), ⟨rightConjugate R g, hX.Rg_mem⟩,
-      ⟨Q, hQ⟩] := injective_vec_three (fun h => hX.Rg_ne (congrArg Subtype.val h).symm)
+      ⟨Q, hQ⟩] := vec3_injective (fun h => hX.Rg_ne (congrArg Subtype.val h).symm)
     (fun h => hQne le_sup_left (congrArg Subtype.val h).symm)
     (fun h => hQne le_sup_right (congrArg Subtype.val h).symm)
   have hf' : Function.Injective ![(⟨P, hP⟩ : ↥(pointsIn R X)), ⟨P', hP'⟩, ⟨P'', hP''⟩] :=
-    injective_vec_three (fun h => h1 (congrArg Subtype.val h))
+    vec3_injective (fun h => h1 (congrArg Subtype.val h))
       (fun h => h2 (congrArg Subtype.val h)) (fun h => h3 (congrArg Subtype.val h))
   obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair _ _ hf hf'
   obtain ⟨n, -, hn⟩ := hY.inducesSym hX σ
@@ -152,7 +149,7 @@ theorem inf_sup_eq_bot (hX : PlaneData G A R g X Y) (hY : PlaneData G A R g Y X)
   intro x hx
   obtain ⟨hx1, hx2⟩ := mem_inf.mp hx
   rw [← e₂] at hx1
-  rw [← e₀, ← e₁, ← rightConjugate_sup'] at hx2
+  rw [← e₀, ← e₁, ← rightConjugate_sup] at hx2
   have hm : n * x * n⁻¹ ∈ Q ⊓ (R ⊔ rightConjugate R g) :=
     mem_inf.mpr ⟨(mem_rightConjugate_iff Q n x).mp hx1, (mem_rightConjugate_iff _ n x).mp hx2⟩
   rw [hQV, mem_bot, conj_eq_one_iff] at hm
@@ -288,7 +285,7 @@ theorem nxModel (hc15 : hexaCheck = true) (hS : hexaStabCheck = true)
       obtain ⟨n, rfl⟩ := hm
       obtain ⟨k, c, hcodd, hk⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos (n : G)).ne'
       have hn' : (n : G) ^ (c * c) ∈ AS76b.oUpperTwoPrime (normalizer (X : Set G)) := by
-        refine mem_oUpper' (pow_mem n.2 _) (n := k) ?_
+        refine AS76b.mem_oUpperTwoPrime (pow_mem n.2 _) (n := k) ?_
         rw [← pow_mul, show c * c * 2 ^ k = 2 ^ k * c * c by ring, pow_mul, ← hk,
           pow_orderOf_eq_one, one_pow]
       refine ⟨⟨_, hn'⟩, ?_⟩

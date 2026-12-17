@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureNoncen
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowConsequences
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionNormalizedIntersection
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionPrimeNormalizerProper
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -37,10 +38,10 @@ theorem noncentralSylow_odd_core_normalizing_pair_flip
   let B := pairPointStabilizer H beta
   let J := pairOddCore H beta
   let V := (CFSG.oddCore E).map E.subtype
-  obtain ⟨t₀, ht₀⟩ := original_pair_flip_exists h beta hbeta
+  obtain ⟨t₀, ht₀⟩ := localPointHull_pair_flip_nonempty h beta hbeta
   have hBJ : B ≤ Subgroup.normalizer (J : Set G) :=
     Subgroup.le_normalizer.trans
-      (generatedPairGrowth_normalizer_le_characteristic_image B (CFSG.oddCore B)
+      (normalizer_le_normalizer_characteristic_map B (CFSG.oddCore B)
         (CFSG.ComponentClassification.OddCore.characteristic B))
   have hclosure : Subgroup.closure ((B : Set G) ∪ {t₀}) ≤
       Subgroup.normalizer (J : Set G) := by

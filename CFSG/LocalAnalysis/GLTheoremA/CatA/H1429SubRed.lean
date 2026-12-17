@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.PCompNoncomm
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H1419Trans
 public import CFSG.HardMathSupport.Dickson.I271.Support.OuterTransport
 public import CFSG.LieType.SemisimpleCentralizers.HeldLangCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,7 +31,7 @@ theorem eq_of_central_displacement {G H : Type} [Group G] [Group H] (hG : commut
     intro a _ b _
     show f ⁅a, b⁆ = g ⁅a, b⁆
     rw [map_commutatorElement, map_commutatorElement, hfg a, hfg b]
-    exact CFSG.LieType.SemisimpleCentralizers.HeldLang.commutatorElement_mul_central_mul_central (h a) (h b)
+    exact commutatorElement_mul_center (h a) (h b)
   rw [hG] at hle
   ext x
   exact hle (Subgroup.mem_top x)
@@ -69,16 +70,6 @@ theorem i1429SubfieldOut_of_simple (h : I1429SubSimple) : I1429SubfieldOut := by
   obtain ⟨i, hi, ⟨f⟩⟩ := hU
   exact h _ hQ.2 hnc hChev _ (H1419.centerBar_pow_three β hβ) hout' _ hI' ⟨i, hi, ⟨e.symm.trans f⟩⟩
 
-theorem H1429Sub.false_of_solvable {G : Type} [Group G] [Finite G] {X I : Subgroup G}
-    (hX : Group.IsSolvable ↥X) (hI : GLAPComponent 3 X I) : False := by
-  have hIX : I ≤ X := hI.1
-  have : Group.IsPerfect ↥I := Subgroup.isPerfect_iff.mpr (glaPComponent_perfect hI)
-  have : Group.IsSolvable ↥I :=
-    Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hIX)
-      (Subgroup.inclusion_injective hIX)
-  have : Nontrivial ↥I := (Subgroup.nontrivial_iff_ne_bot I).2 (glaPComponent_ne_bot' hI)
-  exact Group.IsPerfect.not_isSolvable (G := ↥I) inferInstance
-
 theorem H1429Sub.false_of_ambiguous (hamb : KDAmbSolv 3) {S : Type} [Group S] [Finite S]
     (hS : catalogIs S (ambiguousChev 3)) {β : MulAut S} (hβ : β ^ 3 = 1)
     (hout : β ∉ (MulAut.conj : S →* MulAut S).range) {I : Subgroup S}
@@ -90,7 +81,7 @@ theorem H1429Sub.false_of_ambiguous (hamb : KDAmbSolv 3) {S : Type} [Group S] [F
       rw [map_one]
       exact ((MulAut.congr e).injective (h.trans (map_one _).symm)).symm⟩
   have hsol : Group.IsSolvable ↥(fixSubgroup (MulAut.congr e β)) := hamb i hi _ hβ' hβ1
-  rw [CFSG.HardMathSupport.Dickson.I271.fixSubgroup_congr] at hsol
+  rw [kdc_fixSubgroup_congr] at hsol
   have := hsol
   let φ : ↥(fixSubgroup β) ≃* ↥((fixSubgroup β).map e.toMonoidHom) :=
     Subgroup.equivMapOfInjective (fixSubgroup β) e.toMonoidHom e.injective

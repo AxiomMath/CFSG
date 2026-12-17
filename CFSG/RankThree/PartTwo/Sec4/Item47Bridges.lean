@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LieType.Ree.LargeReeModelSchreier
 public import CFSG.Open.PGLModelStated
 public import CFSG.Adapters.RankTwoModelTransports
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -42,21 +43,6 @@ theorem center_specialLinearGroup_eq_bot {n : ℕ} {K : Type} [Field K]
   rw [h r hr, map_one] at hrA
   rw [Subgroup.mem_bot]
   exact Subtype.ext hrA.symm
-
-theorem eq_one_of_pow_three_eq_one {K : Type} [Field K] [Finite K]
-    (h3 : ¬ 3 ∣ Nat.card K - 1) {r : K} (hr : r ^ 3 = 1) : r = 1 := by
-  have hr0 : r ≠ 0 := by
-    rintro rfl
-    norm_num at hr
-  set u : Kˣ := Units.mk0 r hr0
-  have hu : u ^ 3 = 1 := Units.ext (by simp [u, hr])
-  have hord : orderOf u ∣ 3 := orderOf_dvd_of_pow_eq_one hu
-  have hord' : orderOf u ∣ Nat.card Kˣ := orderOf_dvd_natCard u
-  rw [Nat.card_units] at hord'
-  rcases (Nat.dvd_prime Nat.prime_three).1 hord with h1 | h1
-  · have : u = 1 := orderOf_eq_one_iff.mp h1
-    exact congrArg Units.val this
-  · exact absurd (h1 ▸ hord') h3
 
 theorem nonempty_statedSL_mulEquiv_projSL {K : Type} [Field K] [Finite K] {p f : ℕ}
     [Fact p.Prime] (hf : 1 ≤ f) (hK : Nat.card K = p ^ f) (h3 : ¬ 3 ∣ p ^ f - 1) :
@@ -122,7 +108,7 @@ theorem exists_mulEquiv_graphFixedRootGroup_D4 {X : Type} [Group X] {p f : ℕ}
   obtain ⟨K, _, _, hcard, σ, hσ, ⟨e⟩⟩ := hm
   obtain ⟨σ', hσ', -⟩ := finite_graph_field_parameter_fields TwistTag.D4 hp hf K hcard
   have hσσ' : σ'.toRingHom = σ := RingHom.ext fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', hσ]
   have hperf := (finite_fixed_root_group_perfect TwistTag.D4 hp hf K hcard σ hσ).2.2.1
   have hZ := exceptional_fixed_center_trivial TwistTag.D4 K σ'
   rw [hσσ'] at hZ
@@ -174,18 +160,6 @@ end Exceptional
 section Center
 
 variable {X Y : Type*} [Group X] [Group Y]
-
-theorem center_eq_bot_of_mulEquiv (e : X ≃* Y) (hY : Subgroup.center Y = ⊥) :
-    Subgroup.center X = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hex : e x ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨z, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.mp hx z)]
-  rw [hY, Subgroup.mem_bot] at hex
-  exact Subgroup.mem_bot.mpr (e.injective (hex.trans (map_one e).symm))
 
 theorem center_eq_bot_of_mulEquiv_isSimpleGroup (hX : CFSG.IsQuasisimple X) (e : X ≃* Y)
     [IsSimpleGroup Y] : Subgroup.center X = ⊥ := by

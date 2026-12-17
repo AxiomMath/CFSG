@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Co1Hyp31A
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.FamilyArith
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Co1RowAtlas
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -21,7 +24,7 @@ theorem co1R_iso : GroupClass.IsoInv Co1R := by
   rcases h with hX | ⟨n, hn, hX⟩
   · obtain ⟨f⟩ := hX
     exact Or.inl ⟨e.symm.trans f⟩
-  · exact Or.inr ⟨n, hn, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hX⟩
+  · exact Or.inr ⟨n, hn, LieModel.of_mulEquiv e hX⟩
 
 
 theorem card_of_lieModel_g_two (n : ℕ) {X : Type} [Group X] (h : LieModel X .G2 0 2 n) :
@@ -39,8 +42,8 @@ theorem isKCo1O_facts {X : Type} [Group X] (hX : IsKCo1O X) :
   have hs : IsSimpleGroup X := @MulEquiv.isSimpleGroup _ _ _ _ isSimpleGroup_twoBD e
   have hc : Nat.card X = 251596800 := by rw [Nat.card_congr e.toEquiv]; exact card_twoBD
   have hnc : ∃ a b : X, a * b ≠ b * a :=
-    nonabelian_of_isSimpleGroup_of_not_prime (by rw [hc]; norm_num)
-  have hZ : center X = ⊥ := center_eq_bot_of_isSimpleGroup_nonabelian hnc
+    exists_noncomm_of_simple_not_prime (by rw [hc]; norm_num)
+  have hZ : center X = ⊥ := center_eq_bot_of_nonabelian hnc
   refine ⟨hfin, hs, hc, hZ, ?_⟩
   have := hfin
   exact le_bot_iff.1 ((oddCore_le_center
@@ -83,7 +86,7 @@ theorem co1_K_reach (g24 : LieModel ↥twoBD .G2 0 2 2) {X : Type} [Group X] (hX
   obtain ⟨-, -, -, hZ, -⟩ := isKCo1O_facts ⟨e⟩
   have f : (X ⧸ center X) ≃* ↥twoBD :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e
-  exact Or.inr ⟨2, le_rfl, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv f.symm g24⟩
+  exact Or.inr ⟨2, le_rfl, LieModel.of_mulEquiv f.symm g24⟩
 
 theorem co1_not_exc : ∀ (X : Type) [Group X], Co1R X → NotExc X := by
   intro X _ h

@@ -35,6 +35,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.PartTwo.Sec4.Census.RankOmegaF4
 public import Certificates.Certificate8171
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -42,17 +43,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.D4XF
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA.S9
   CFSG.ComponentClassification.OuterAutomorphisms
-
-theorem subsingleton_ringEquiv_of_card_two {K₀ : Type} [Field K₀] (hK₀ : Nat.card K₀ = 2) :
-    Subsingleton (K₀ ≃+* K₀) := by
-  obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (0 : K₀)).mp hK₀
-  have hx : ∀ x : K₀, x = 0 ∨ x = 1 := by
-    intro x
-    by_cases hx0 : x = 0
-    · exact Or.inl hx0
-    · exact Or.inr ((hy x hx0).trans (hy 1 one_ne_zero).symm)
-  refine ⟨fun f g => RingEquiv.ext fun x => ?_⟩
-  rcases hx x with rfl | rfl <;> simp
 
 theorem d4two_aut_le {K : Type} [Group K] [Finite K] (h : catalogIs K S9.isD4two) :
     ∀ P : Subgroup (MulAut K), CFSG.Open.IsElemAbelian 3 P → ¬ P ≤ inner K → Nat.card P ≤ 3 ^ 3 := by

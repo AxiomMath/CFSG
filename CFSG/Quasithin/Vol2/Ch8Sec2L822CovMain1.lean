@@ -113,19 +113,6 @@ theorem cov_P9 {G : Type} [Group G] [Finite G] (L : Subgroup G)
   have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
   omega
 
-theorem cov_inf_pCoreOf_le {G : Type} [Group G] [Finite G] {Lz L : Subgroup G} (hLzL : Lz ≤ L) :
-    Lz ⊓ pCoreOf 2 L ≤ pCoreOf 2 Lz := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine CFSG.LieType.BorelTits.le_pCoreOf 2 inf_le_left ?_ ?_
-  · refine ⟨fun n hn g => ?_⟩
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    obtain ⟨hnY, hnO⟩ := hn
-    refine ⟨Lz.mul_mem (Lz.mul_mem g.2 hnY) (Lz.inv_mem g.2), ?_⟩
-    have hgN := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L (hLzL g.2)
-    have key := (Subgroup.mem_normalizer_iff.mp hgN (n : G)).mp hnO
-    simpa using key
-  · exact (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L).to_le inf_le_right
-
 theorem cov_comm_pCoreOf {G : Type} [Group G] [Finite G] {Lz L : Subgroup G} {y : G}
     (hLzL : Lz ≤ L) (hyP : y ∈ res822P L) (hyLz : y ∈ Lz) :
     ∀ l ∈ Lz, y⁻¹ * l⁻¹ * y * l ∈ pCoreOf 2 Lz := by
@@ -134,6 +121,6 @@ theorem cov_comm_pCoreOf {G : Type} [Group G] [Finite G] {Lz L : Subgroup G} {y 
   have h1 := (res822_mk_mem_center_iff_G L hyL).mp ((res822_mem_P_iff L y).mp hyP).2 l (hLzL hl)
   have h2 : y⁻¹ * l⁻¹ * y * l ∈ Lz :=
     Lz.mul_mem (Lz.mul_mem (Lz.mul_mem (Lz.inv_mem hyLz) (Lz.inv_mem hl)) hyLz) hl
-  exact cov_inf_pCoreOf_le hLzL ⟨h2, h1⟩
+  exact U3.inf_pCoreOf_le_pCoreOf_of_le hLzL ⟨h2, h1⟩
 
 end CFSG.Quasithin.H13

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Lemma84AuxGroup
 public import CFSG.LocalAnalysis.GLTheoremB.ComponentTools
 public import CFSG.LocalAnalysis.GLTheoremB.PQuotientTools
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma23Proof
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

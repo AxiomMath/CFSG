@@ -1,26 +1,13 @@
 module
 
 public import Mathlib.LinearAlgebra.SpecialLinearGroup
+import CFSG.Mathlib.LinearAlgebra.Determinant
 
 public section
 
 namespace CFSG.LinearAlgebra.RootGroupSL
 
 variable {k V : Type} [Field k] [Finite k] [AddCommGroup V] [Module k V] [Module.Finite k V]
-
-private theorem det_smulOfUnit {k V : Type} [Field k] [AddCommGroup V] [Module k V]
-    (ν : kˣ) :
-    LinearEquiv.det (LinearEquiv.smulOfUnit ν : V ≃ₗ[k] V) =
-      ν ^ Module.finrank k V := by
-  apply Units.ext
-  rw [LinearEquiv.coe_det]
-  change LinearMap.det ((LinearEquiv.smulOfUnit ν : V ≃ₗ[k] V) : V →ₗ[k] V) =
-    (ν : k) ^ Module.finrank k V
-  have hsmul : ((LinearEquiv.smulOfUnit ν : V ≃ₗ[k] V) : V →ₗ[k] V) =
-      (ν : k) • (LinearMap.id : V →ₗ[k] V) := by
-    ext v
-    rfl
-  rw [hsmul, LinearMap.det_smul, LinearMap.det_id, mul_one]
 
 private theorem pow_bijective_of_coprime {k : Type} [Field k] [Finite k] {n : ℕ}
     (h : Nat.Coprime n (Nat.card k - 1)) : Function.Bijective (fun μ : kˣ => μ ^ n) := by

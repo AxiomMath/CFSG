@@ -98,7 +98,7 @@ theorem indClassFun_mem_span_indFam_nonprincipalIrr (hNM : N ≤ M)
   have htrans : indClassFun M (indClassFun (N.subgroupOf M) lam') = indClassFun N lam :=
     AbelianInertiaBlock.indClassFun_indClassFun (H := N) M hNM lam
   rw [← htrans, indClassFun_eq_sum_centralIrrFinset hcent hlam'irr,
-    AbelianInertiaBlock.indClassFun_sum]
+    NormalInducedSupportBasis.indClassFun_sum]
   refine Submodule.sum_mem _ fun θ hθ => ?_
   obtain ⟨d, -, hd⟩ := NormalInducedFamily.exists_apply_one_eq_of_mem_Irr
     (mem_nonprincipalIrr.1 (mem_nonprincipalIrr_of_mem_centralIrrFinset hlam'1 hθ)).1

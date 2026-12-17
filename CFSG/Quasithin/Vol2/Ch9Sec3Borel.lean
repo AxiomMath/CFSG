@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch9Prop927
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -13,25 +15,6 @@ open CFSG.Quasithin.Vol2.Ch10.SecB CFSG.Quasithin.Vol2.Ch10.SecB.C11AmS
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem le_of_isSylowTwoOf_of_le {Y : Type*} [Group Y] [Finite Y] {K S P : Subgroup Y}
-    (hS : IsSylowTwoOf S K) (hP : IsPGroup 2 P) (hSP : S ≤ P) (hPK : P ≤ K) : P ≤ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 := Subgroup.relIndex_mul_relIndex S P K hSP hPK
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hP
-  have h2 : S.relIndex P ∣ 2 ^ k := by
-    rw [← hk]
-    exact Subgroup.relIndex_dvd_card S P
-  have h3 : ¬ 2 ∣ S.relIndex K := hS.2.2
-  have h4 : S.relIndex P = 1 := by
-    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2
-    rcases j with _ | j
-    · simpa using hj
-    · exfalso
-      apply h3
-      rw [← h1, hj, pow_succ]
-      exact dvd_mul_of_dvd_left (dvd_mul_left 2 _) _
-  exact Subgroup.relIndex_eq_one.mp h4
-
 theorem le_normalizer_inf_of_isBorelIn {H T X K B : Subgroup G} (hXH : X ≤ H) (hTX : T ≤ X)
     (hT : IsSylowTwoOf T H) (hKH : K ≤ H) (hHK : H ≤ Subgroup.normalizer (K : Set G))
     (hJ : IsPGroup 2 (kerIn X H))
@@ -42,9 +25,9 @@ theorem le_normalizer_inf_of_isBorelIn {H T X K B : Subgroup G} (hXH : X ≤ H) 
   set φ := QuotientGroup.mk' ((kerIn X H).subgroupOf H) with hφ
   have hTK : IsSylowTwoOf (T ⊓ K) K := CFSG.Quasithin.A4.isSylowTwoOf_inf_normal hT hKH hHK
   have hTKS : E2.star X H (T ⊓ K) ≤ S := by
-    refine le_of_isPGroup_of_le_normalizer hS ?_ (star_mono inf_le_right) ?_
+    refine le_of_isPGroup_of_le_normalizer hS ?_ (E2.E22N.plumb_star_mono inf_le_right) ?_
     · exact ((hTK.2.1.comap_of_injective H.subtype H.subtype_injective).map φ)
-    · refine (star_mono (inf_le_inf_right K hTX)).trans ?_
+    · refine (E2.E22N.plumb_star_mono (inf_le_inf_right K hTX)).trans ?_
       rw [hSeq]
       exact inf_le_right
   set Sh : Subgroup G := (S.comap φ).map H.subtype ⊓ K with hSh
@@ -70,7 +53,7 @@ theorem le_normalizer_inf_of_isBorelIn {H T X K B : Subgroup G} (hXH : X ≤ H) 
     intro t ht
     refine ⟨⟨⟨t, hKH ht.2⟩, ?_, rfl⟩, ht.2⟩
     exact hTKS ⟨⟨t, hKH ht.2⟩, Subgroup.mem_subgroupOf.mpr ht, rfl⟩
-  have hShTK : Sh ≤ T ⊓ K := le_of_isSylowTwoOf_of_le hTK hSh2 hTKSh inf_le_right
+  have hShTK : Sh ≤ T ⊓ K := HardMathSupport.Meierfrankenfeld.AGL81.I56.eq_of_isSylowTwoOf_le hTK hSh2 hTKSh inf_le_right
   intro b hb
   have hbH : b ∈ H := hXH (hBX hb).1
   have hbN : φ ⟨b, hbH⟩ ∈ Subgroup.normalizer (S : Set (E2.StarQuot X H)) := by
@@ -128,7 +111,7 @@ theorem nonempty_modO2_equiv_alt_five {H X K : Subgroup G}
     refine ⟨m, Subtype.ext (Subtype.ext ?_)⟩
     simpa using congrArg Subtype.val hm
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  exact ⟨Vol2Native.A312L.modO2EquivOfHom Vol2Native.A312L.Seven.alt5_nonabelian g hg hker⟩
+  exact ⟨Vol2Native.A312L.modO2EquivOfHom RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian g hg hker⟩
 
 end KStar
 

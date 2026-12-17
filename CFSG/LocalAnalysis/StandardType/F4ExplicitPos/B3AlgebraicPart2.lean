@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.C3AlgebraicPart2
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.B3AlgebraicPart1
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal_2
 
 @[expose] public section
 
@@ -43,7 +44,7 @@ theorem exists_sq_eq_charTwo_algebraic (c : Ω) : ∃ d : Ω, d ^ 2 = c := by
   have : CharP ↥(TauCeti.frobeniusFixedSubfield Ω 2 k) 2 :=
     Subfield.charP (TauCeti.frobeniusFixedSubfield Ω 2 k) 2
   obtain ⟨d, hd⟩ :=
-    CFSG.StandardType.F4ExplicitPos.B3Exact.Narrow.exists_sq_eq_charTwo_narrow
+    exists_sq_eq
       (K := ↥(TauCeti.frobeniusFixedSubfield Ω 2 k)) ⟨c, hc⟩
   refine ⟨(TauCeti.frobeniusFixedSubfield Ω 2 k).subtype d, ?_⟩
   rw [← map_pow, hd]

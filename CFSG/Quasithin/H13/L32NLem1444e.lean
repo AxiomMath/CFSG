@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.L32NLem1444d
 public import CFSG.Quasithin.H13.L32NThm1443
 public import CFSG.Quasithin.H13.GoldschmidtQ8SqE9Odd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -311,7 +314,7 @@ theorem rho_mem_hat {A : Subgroup G} {x : G}
     {w : D.V} (hw : w ∈ D.hat A) : D.ρ ⟨x, hxN⟩ w ∈ D.hat A := by
   obtain ⟨a, ha, haU, rfl⟩ := (L128A.HatU.mem_hat D).mp hw
   rw [D.ρ_π ⟨x, hxN⟩ a haU]
-  exact L128A.HatU.π_mem_hat D (hxA a ha) (L128A.HatU.conj_mem hxN haU)
+  exact L128A.HatU.π_mem_hat D (hxA a ha) (conj_mem_of_mem_normalizer' hxN haU)
 
 theorem K_norm : oTwoUpper (l32nH T V) ≤
     Subgroup.normalizer (Q₁ : Set G) ⊓ Subgroup.normalizer (Q₂ : Set G) := by
@@ -330,7 +333,7 @@ theorem Wg_norm_V {x : G} (hx : x ∈ CFSG.conjugate (l32nW T V V₂) g) :
   rw [S.eq_E] at hv ⊢
   obtain ⟨⟨hvU, hvc⟩, hvWg⟩ := hv
   have hvc' : v ∈ Subgroup.centralizer (V₂ : Set G) := hvc
-  refine ⟨⟨L128A.HatU.conj_mem hxU hvU, ?_⟩, ?_⟩
+  refine ⟨⟨conj_mem_of_mem_normalizer' hxU hvU, ?_⟩, ?_⟩
   · show x * v * x⁻¹ ∈ Subgroup.centralizer (V₂ : Set G)
     rw [Subgroup.mem_centralizer_iff] at hvc' hxc ⊢
     intro a ha
@@ -485,7 +488,7 @@ theorem inv_of_normalizes {k : G} (hk : k ∈ oTwoUpper (l32nH T V)) :
     obtain ⟨p, hp, q, hq, rfl⟩ := Submodule.mem_sup.mp hw
     have e1 := h₁ p hp
     have e2 := h₂ q hq
-    simp only [LinearEquiv.coe_coe] at e1 e2
+    simp only [LinearEquiv.coe_toLinearMap] at e1 e2
     simp only [mul_apply_eq_comp, map_add, e1, e2]
     rfl
   have hcH : x * k * x⁻¹ * k ∈ l32nH T V :=
@@ -546,7 +549,7 @@ theorem card_of_normalizes :
   obtain ⟨p₂, hp₂, hp₂0, hp₂r, w₂, hw₂, hw₂p⟩ := range_of_involution S.basis₂
     (f := σ.toLinearMap) (fun _ hw => S.rho_x_Q₂ hxW hx₂ hw) (fun w _ => hxx w)
     (S.nontriv₂ hxW hxQ hx₁)
-  simp only [LinearEquiv.coe_coe] at hp₁r hw₁p hp₂r hw₂p
+  simp only [LinearEquiv.coe_toLinearMap] at hp₁r hw₁p hp₂r hw₂p
   obtain ⟨q₁, hq₁, -, hq₁p⟩ := (L128A.HatU.mem_hat D).mp hp₁
   obtain ⟨q₂, hq₂, -, hq₂p⟩ := (L128A.HatU.mem_hat D).mp hp₂
   have hq₁U := S.Q₁_le hq₁
@@ -593,7 +596,7 @@ theorem card_of_normalizes :
     have hq₂R : q₂ ∈ R := Subgroup.mem_sup_right (Subgroup.mem_zpowers q₂)
     have hc' : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
     rcases hc' c₁ with rfl | rfl <;> rcases hc' c₂ with rfl | rfl
-    · exact key 1 R.one_mem (one_mem _) (by rw [L128A.HatU.π_one, ← hc]; simp)
+    · exact key 1 R.one_mem (one_mem _) (by rw [HatModelU.π_one, ← hc]; simp)
     · exact key q₂ hq₂R hq₂U (by rw [hq₂p, ← hc]; simp)
     · exact key q₁ hq₁R hq₁U (by rw [hq₁p, ← hc]; simp)
     · exact key (q₁ * q₂) (R.mul_mem hq₁R hq₂R) ((fsuU T V).mul_mem hq₁U hq₂U)
@@ -622,7 +625,7 @@ theorem card_of_normalizes :
     intro u hu y hy
     have hyN : y ∈ Subgroup.normalizer (fsuU T V : Set G) :=
       Subgroup.zpowers_le.mpr (S.xN hxW) hy
-    have hyu : y * u⁻¹ * y⁻¹ ∈ fsuU T V := L128A.HatU.conj_mem hyN ((fsuU T V).inv_mem hu)
+    have hyu : y * u⁻¹ * y⁻¹ ∈ fsuU T V := conj_mem_of_mem_normalizer' hyN ((fsuU T V).inv_mem hu)
     have hcU : ⁅u, y⁆ ∈ fsuU T V := by
       rw [commutatorElement_def, mul_assoc u y, mul_assoc u]
       exact (fsuU T V).mul_mem hu (by simpa [mul_assoc] using hyu)
@@ -653,7 +656,7 @@ theorem card_of_normalizes :
         rw [this]
         exact Subgroup.inv_mem _ (Subgroup.commutator_mem_commutator hu (Subgroup.mem_zpowers x))
       have hcU : x * u * x⁻¹ * u⁻¹ ∈ fsuU T V :=
-        (fsuU T V).mul_mem (L128A.HatU.conj_mem (S.xN hxW) hu) ((fsuU T V).inv_mem hu)
+        (fsuU T V).mul_mem (conj_mem_of_mem_normalizer' (S.xN hxW) hu) ((fsuU T V).inv_mem hu)
       have h1 : D.π (x * u * x⁻¹ * u⁻¹) = D.π q := by
         rw [hqw, ← L128A.HatU.rho_sub_π D (S.xN hxW) hu]
       have h2 : (x * u * x⁻¹ * u⁻¹)⁻¹ * q ∈ centerOf (fsuU T V) :=
@@ -688,7 +691,7 @@ theorem card_of_normalizes :
           exact Subgroup.mul_mem _ (Subgroup.mem_zpowers q₁) (Subgroup.mem_zpowers q₁)
         · rw [← hq₂z]
           exact Subgroup.mul_mem _ (Subgroup.mem_zpowers q₂) (Subgroup.mem_zpowers q₂)
-  have hcard := RankThree.PartOne.PlaneCommuting.card_sup_mul_card_inf hcomm
+  have hcard := card_sup_mul_card_inf_of_forall_commute hcomm
   rw [hinf, S.zU, S.card2, Nat.card_zpowers, Nat.card_zpowers, hq₁4, hq₂4] at hcard
   have hR8 : Nat.card ↥R = 8 := by rw [hR]; omega
   refine ⟨by rw [hNeq]; exact hR8, q₁, ?_, by rw [pow_two]; exact hq₁2⟩

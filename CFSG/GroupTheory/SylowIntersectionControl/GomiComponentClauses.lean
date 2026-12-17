@@ -41,7 +41,7 @@ private theorem coord_mem_inf_centralizer {S : Set (Subgroup G)} {N M : Subgroup
   obtain ⟨_, h⟩ := (Near.Thm210.mem_sSup_image_iff hN (T := (M ⊓ ·)) fun _ _ => inf_le_right).mp
     (hM.le hy.1)
   refine ⟨h B hB, mem_centralizer_iff.mpr fun o ho => ?_⟩
-  have hoB : o ∈ B := (ASVolI.ChH.pCoreOf_le_self 2 _ ho).2
+  have hoB : o ∈ B := (LieType.BorelTits.pCoreOf_le 2 _ ho).2
   have hoN : o ∈ pCoreOf 2 (M ⊓ N) := pCoreOf_le_pCoreOf_of_le_normalizer 2
     (inf_le_inf_left M (hN.le hB)) (fun x hx => inf_normalizer_le_normalizer_inf
       ⟨le_normalizer hx.1, hN.le_normalizer hB hx.2⟩) ho
@@ -79,7 +79,7 @@ theorem twoResidual_inf_centralizer_le_sSup {S : Set (Subgroup G)} {N M : Subgro
       exact ⟨k, (le_sSup ⟨B, hB, rfl⟩ : _ ≤ W) hk⟩
   have hCW : twoResidual C ≤ W := by
     refine (twoResidual_le_of_isTwoQuotient (N := C ⊓ W) inf_le_left (fun c hc =>
-      inf_normalizer_le_normalizer_inf ⟨le_normalizer hc, B6.mem_normalizer_of_forall_mem
+      inf_normalizer_le_normalizer_inf ⟨le_normalizer hc, r5e_mem_normalizer_of_conj
         (hconj c hc) fun w hw => by simpa using hconj c⁻¹ (inv_mem hc) w hw⟩)
       fun y hy => ⟨k, pow_mem hy _, ?_⟩).trans inf_le_right
     refine hN.mem_of_coord_mem (pow_mem hy.1.2 _) fun B hB => ?_
@@ -110,7 +110,7 @@ theorem charTwo_iff_twoResidual_eq_bot (X : Subgroup G) :
     CharTwo X ↔ twoResidual (X ⊓ centralizer (pCoreOf 2 X : Set G)) = ⊥ := by
   refine ⟨fun h => eq_bot_iff.mpr (twoResidual_le_of_isTwoQuotient bot_le
     (fun c _ => by rw [normalizer_eq_top]; exact mem_top c) fun y hy => ?_), fun h => ?_⟩
-  · obtain ⟨k, hk⟩ := ASVolI.ChH.isPGroup_pCoreOf 2 X ⟨y, h hy⟩
+  · obtain ⟨k, hk⟩ := RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 X ⟨y, h hy⟩
     exact ⟨k, (mem_bot).mpr (by simpa using congrArg Subtype.val hk)⟩
   · refine ASVolI.ChH.le_pCoreOf_of_isPGroup_normal inf_le_left (fun s hs k hk => ?_) fun y => ?_
     · have hkX : k ∈ X := hk.1

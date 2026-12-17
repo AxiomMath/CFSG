@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeR1NCentralizer
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeR1NDickson
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeR1NLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -38,23 +40,6 @@ theorem torus_le_of_le {F : Type} [Field F] [Finite F]
       ← hbez, zpow_one]
   rw [ht']
   exact K.mul_mem (K.zpow_mem h1 _) (K.zpow_mem h2 _)
-
-theorem mem_normalizer_of_forall_conj_eq {G : Type*} [Group G] {X : Subgroup G} {t : G}
-    (h : ∀ x ∈ X, t * x * t⁻¹ = x) : t ∈ Subgroup.normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [h x hx]
-    exact hx
-  · intro hx
-    have h1 := h _ hx
-    have h2 : t * x * t⁻¹ = x := by
-      have h3 := congrArg (fun z => t⁻¹ * z * t) h1
-      simp only [mul_assoc, inv_mul_cancel_left, inv_mul_cancel, mul_one] at h3
-      simpa only [mul_assoc] using h3
-    rw [← h2]
-    exact hx
 
 variable {F : Type} [Field F] [Fintype F] {b : Fˣ} {m : ℕ} {hm : 0 < m} {heven : Even m}
   {Sigma : Subgroup (F ≃+* F)} {hSigma : ∀ σ ∈ Sigma, σ (b : F) = b}
@@ -123,7 +108,7 @@ theorem exists_conj_mem_range_inr {p f : ℕ} (hp : p.Prime) (hpodd : Odd p) (hf
   have hS₀card : Nat.card S₀ = p ^ (Nat.card (W ⋊[φ] Sigma)).factorization p := by
     rw [Subgroup.card_map_of_injective SemidirectProduct.inr_injective,
       Sylow.card_eq_multiplicity, SemidirectProduct.card,
-      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hWp, zero_add]
   let S : Sylow p (W ⋊[φ] Sigma) := Sylow.ofCard S₀ hS₀card
   obtain ⟨P, hXtP⟩ := hXt.exists_le_sylow

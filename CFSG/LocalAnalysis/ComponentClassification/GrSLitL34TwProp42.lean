@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34TwConjB
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34TwQ8
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34TwSmall
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34TwTrans
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,24 +19,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 
 variable {G : Type} [Group G] [Finite G] {a x : G} {J S' W K T : Subgroup G} {t : G}
   {ρ : ↥(normalizer (W : Set G)) →* WrE}
-
-omit [Finite G] in
-private theorem mem_conjugate_iff_p42 {H : Subgroup G} {g x : G} :
-    x ∈ conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro hx
-    exact ⟨g * x * g⁻¹, hx, by simp [mul_assoc]⟩
-
-omit [Finite G] in
-private theorem oddIn_conjugate_p42 (K : Subgroup G) (c : G) :
-    oddIn (conjugate K c) = conjugate (oddIn K) c := by
-  have h := pPrimeCore_map_iso 2 (K.equivMapOfInjective (MulAut.conj c⁻¹).toMonoidHom
-    (MulAut.conj c⁻¹).injective)
-  unfold conjugate oddIn
-  rw [← h, map_map, map_map]
-  rfl
 
 omit [Finite G] in
 private theorem zStarIn_conjugate_p42 (K : Subgroup G) (c : G) :
@@ -51,44 +35,17 @@ private theorem isL34Type_conjugate_p42 {K : Subgroup G} (g : G)
     IsL34Type (↥(conjugate K g) ⧸ Open.fusionZStar ↥(conjugate K g)) := by
   let e : ↥K ≃* ↥(conjugate K g) :=
     K.equivMapOfInjective (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective
-  exact LieType.CurtisTits.lieModel_of_mulEquiv
+  exact Blueprint.LieModel.of_mulEquiv
     (CFSG.ComponentClassification.FooteLit.nonempty_quotient_fusionZStar_equiv e).some h
-
-omit [Finite G] in
-private theorem isPGroup_zpowers_of_pow_p42 {u : G} {n : ℕ} (hu : u ^ 2 ^ n = 1) :
-    IsPGroup 2 (zpowers u) :=
-  IsPGroup.of_card_dvd_pow (n := n) (by rw [Nat.card_zpowers]; exact orderOf_dvd_of_pow_eq_one hu)
-
-omit [Finite G] in
-private theorem mem_normalizer_zpowers_of_comm_p42 (u v : G) (huv : u * v = v * u) :
-    u ∈ normalizer ((zpowers v : Subgroup G) : Set G) := by
-  have h1 : Commute u v := huv
-  rw [mem_normalizer_iff]
-  intro z
-  constructor
-  · intro hz
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hz
-    have h2 : u * v ^ k * u⁻¹ = v ^ k := by
-      rw [(h1.zpow_right k).eq]; group
-    rw [h2]; exact zpow_mem (mem_zpowers v) k
-  · intro hz
-    obtain ⟨k, hk⟩ := mem_zpowers_iff.mp hz
-    have h2 : u⁻¹ * v ^ k * u = v ^ k := by
-      rw [((h1.inv_left).zpow_right k).eq]; group
-    have : z = v ^ k := by
-      calc z = u⁻¹ * (u * z * u⁻¹) * u := by group
-        _ = u⁻¹ * (v ^ k) * u := by rw [hk]
-        _ = v ^ k := h2
-    rw [this]; exact zpow_mem (mem_zpowers v) k
 
 omit [Finite G] in
 private theorem isPGroup_sup_three_p42 {u a y : G} (hu : u ^ 2 ^ 2 = 1) (ha : a ^ 2 ^ 1 = 1)
     (hy : y ^ 2 ^ 1 = 1) (hua : u * a = a * u) (huy : u * y = y * u) (hay : a * y = y * a) :
     IsPGroup 2 ↥(zpowers u ⊔ zpowers a ⊔ zpowers y) := by
   have h1 : IsPGroup 2 ↥(zpowers u ⊔ zpowers a) :=
-    (isPGroup_zpowers_of_pow_p42 hu).to_sup_of_normal_right' (isPGroup_zpowers_of_pow_p42 ha)
-      (zpowers_le.mpr (mem_normalizer_zpowers_of_comm_p42 u a hua))
-  refine h1.to_sup_of_normal_right' (isPGroup_zpowers_of_pow_p42 hy) ?_
+    (HSFLit.Sec8.isPGroup_zpowers_of_pow hu).to_sup_of_normal_right' (HSFLit.Sec8.isPGroup_zpowers_of_pow ha)
+      (zpowers_le.mpr (mem_normalizer_zpowers_of_comm u a hua))
+  refine h1.to_sup_of_normal_right' (HSFLit.Sec8.isPGroup_zpowers_of_pow hy) ?_
   have hle : zpowers u ⊔ zpowers a ≤ centralizer ({y} : Set G) := by
     refine sup_le ?_ ?_
     · rw [zpowers_le]
@@ -96,7 +53,7 @@ private theorem isPGroup_sup_three_p42 {u a y : G} (hu : u ^ 2 ^ 2 = 1) (ha : a 
     · rw [zpowers_le]
       exact mem_centralizer_singleton_iff.mpr hay
   intro w hw
-  exact mem_normalizer_zpowers_of_comm_p42 w y (mem_centralizer_singleton_iff.mp (hle hw))
+  exact mem_normalizer_zpowers_of_comm w y (mem_centralizer_singleton_iff.mp (hle hw))
 
 private theorem eq_one_of_mem_oddIn_p42 {M : Subgroup G} {o : G} (ho : o ∈ oddIn M)
     (h2 : o * o = 1) : o = 1 := by
@@ -105,17 +62,11 @@ private theorem eq_one_of_mem_oddIn_p42 {M : Subgroup G} {o : G} (ho : o ∈ odd
     rw [oddIn, card_map_of_injective (subtype_injective _)]
     exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
   have hP : IsPGroup 2 (zpowers o) :=
-    isPGroup_zpowers_of_pow_p42 (n := 1) (by rw [pow_one, pow_two]; exact h2)
+    HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1) (by rw [pow_one, pow_two]; exact h2)
   have hbot : zpowers o = ⊥ :=
     eq_bot_of_le_two_group_of_le_odd hP hodd le_rfl (zpowers_le.mpr ho)
   have := mem_zpowers o
   rwa [hbot, mem_bot] at this
-
-private theorem conj_comm_p42 {H : Type*} [Group H] (c : H) {p q : H} (h : p * q = q * p) :
-    c⁻¹ * p * c * (c⁻¹ * q * c) = c⁻¹ * q * c * (c⁻¹ * p * c) := by
-  calc c⁻¹ * p * c * (c⁻¹ * q * c) = c⁻¹ * (p * q) * c := by group
-    _ = c⁻¹ * (q * p) * c := by rw [h]
-    _ = c⁻¹ * q * c * (c⁻¹ * p * c) := by group
 
 theorem prop42
     (hMax : MaximalTwoComponentInput)
@@ -138,7 +89,7 @@ theorem prop42
   have hJyy : conjugate J g ≤ centralizer ({(y : G)} : Set G) := by
     intro k hk
     rw [mem_centralizer_singleton_iff]
-    have hk' : g * k * g⁻¹ ∈ J := mem_conjugate_iff_p42.mp hk
+    have hk' : g * k * g⁻¹ ∈ J := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hk
     have hka : g * k * g⁻¹ * a = a * (g * k * g⁻¹) := mem_centralizer_singleton_iff.mp (hJa hk')
     have h1 : g * (k * (y : G)) * g⁻¹ = g * ((y : G) * k) * g⁻¹ := by
       calc g * (k * (y : G)) * g⁻¹ = g * k * g⁻¹ * (g * (y : G) * g⁻¹) := by group
@@ -156,7 +107,7 @@ theorem prop42
     have ha₁N : g * a * g⁻¹ ∈ normalizer (J : Set G) := hCa ha₁
     rw [mem_normalizer_iff]
     intro k
-    rw [mem_conjugate_iff_p42, mem_conjugate_iff_p42]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have h1 := mem_normalizer_iff.mp ha₁N (g * k * g⁻¹)
     have h2 : g * a * g⁻¹ * (g * k * g⁻¹) * (g * a * g⁻¹)⁻¹ = g * (a * k * a⁻¹) * g⁻¹ := by group
     rw [h2] at h1
@@ -167,7 +118,7 @@ theorem prop42
   have hLJy : IsL34Type (↥(conjugate J g) ⧸ Open.fusionZStar ↥(conjugate J g)) :=
     isL34Type_conjugate_p42 g h.hset.2.2.1
   have hZJy : zStarIn (conjugate J g) = oddIn (conjugate J g) := by
-    rw [zStarIn_conjugate_p42, oddIn_conjugate_p42, zStarIn_eq_oddIn_J h]
+    rw [zStarIn_conjugate_p42, GrS5.oddIn_conjugate_eq, zStarIn_eq_oddIn_J h]
   obtain ⟨-, hrank, hperf⟩ := cent_bounds hMax h hρ hC hy2 hyU hya
   obtain ⟨haJy, z, hzJy, q, -, u, huJy, hz2, hz1, huz, hza, hqa⟩ :=
     exists_q8_step (J' := conjugate J g) (a := a) hperfJy hLJy hZJy haNJy ha2
@@ -184,7 +135,7 @@ theorem prop42
   have hua : u * a = a * u := mem_centralizer_singleton_iff.mp huC
   have huy : u * (y : G) = (y : G) * u := mem_centralizer_singleton_iff.mp (hJyy huJ)
   have hay : a * (y : G) = (y : G) * a := hya.symm
-  have hjJ : g * z * g⁻¹ ∈ J := mem_conjugate_iff_p42.mp hzJy
+  have hjJ : g * z * g⁻¹ ∈ J := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hzJy
   have hjM : g * z * g⁻¹ ∈ normalizer (W : Set G) := h.hNJ (le_normalizer hjJ)
   set aM : ↥(normalizer (W : Set G)) := ⟨a, haM⟩ with haMdef
   set zM : ↥(normalizer (W : Set G)) := ⟨z, hzM⟩ with hzMdef
@@ -237,9 +188,9 @@ theorem prop42
   have hconj : ∀ w : ↥(normalizer (W : Set G)), (w : G) ∈ P0 →
       c⁻¹ * ρ w * c ∈ imgT T (normalizer (W : Set G)) ρ := fun w hw =>
     hm _ (Subgroup.mem_map.mpr ⟨w, mem_subgroupOf.mpr hw, rfl⟩)
-  have haP : a ∈ P0 := mem_sup_left (mem_sup_right (mem_zpowers a))
-  have huP : u ∈ P0 := mem_sup_left (mem_sup_left (mem_zpowers u))
-  have hyP : (y : G) ∈ P0 := mem_sup_right (mem_zpowers _)
+  have haP : a ∈ P0 := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers a))
+  have huP : u ∈ P0 := Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers u))
+  have hyP : (y : G) ∈ P0 := Subgroup.mem_sup_right (mem_zpowers _)
   have ha'X : c⁻¹ * ρ aM * c ∈ imgT T (normalizer (W : Set G)) ρ := hconj aM haP
   have hy'X : c⁻¹ * ρ y * c ∈ imgT T (normalizer (W : Set G)) ρ := hconj y hyP
   have hx'X : c⁻¹ * ρ uM * c ∈ imgT T (normalizer (W : Set G)) ρ := hconj uM huP

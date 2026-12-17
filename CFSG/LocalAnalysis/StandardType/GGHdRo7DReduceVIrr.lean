@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.StandardType.GGHdRo7SUReduceVIrrB
 import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylBFrame
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -15,22 +17,9 @@ open CFSG.RankThree.PartOne.ReflF
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma hdRo7DIrrAux_two_ne_zero : (2 : ZMod 3) ≠ 0 := by decide
-
 private lemma hdRo7DIrrAux_four_ne_zero : (4 : ZMod 3) ≠ 0 := by decide
 
 private lemma hdRo7DIrrAux_one_ne_neg_one : (1 : ZMod 3) ≠ -1 := by decide
-
-private lemma hdRo7DIrrAux_eq_one_or_neg_one (x : ZMod 3) (hx : x ≠ 0) :
-    x = 1 ∨ x = -1 := by
-  revert hx
-  decide +revert
-
-private lemma hdRo7DIrrAux_dsp_apply_zero {p : ℕ} {W : Type} [AddCommGroup W]
-    [Module (ZMod p) W] {m : ℕ} {b : Module.Basis (Fin (m + 1)) (ZMod p) W}
-    {a : W ≃ₗ[ZMod p] W} (ha : DSP p b a) : a (b 0) = b 0 := by
-  obtain ⟨σ, c, hσ0, hc0, -, -, happly⟩ := ha
-  rw [happly 0, hσ0, hc0, one_smul]
 
 private theorem hdRo7DIrrAux_dsp_mul {p : ℕ} {W : Type} [AddCommGroup W]
     [Module (ZMod p) W] {m : ℕ} {b : Module.Basis (Fin (m + 1)) (ZMod p) W}
@@ -329,7 +318,7 @@ private theorem hdRo7DIrrAux_fixed (b : Module.Basis (Fin (n + 1)) (ZMod 3) V)
     rw [ite_eq_left hiT] at hcoord
     have h2 : (2 : ZMod 3) * b.coord i v = 0 := by
       linear_combination -hcoord
-    exact (mul_eq_zero.mp h2).resolve_left hdRo7DIrrAux_two_ne_zero
+    exact (mul_eq_zero.mp h2).resolve_left two_ne_zero_z3
   have hv_eq : v = b.coord 0 v • b 0 := by
     apply b.ext_elem
     intro l
@@ -559,7 +548,7 @@ private theorem hdRo7DIrrAux_refl_root_mem_z
       exact h2' 
     have h2' : (2 : ZMod 3) * b.coord i0 u = 0 := by
       rw [two_mul]; exact h3
-    exact (mul_eq_zero.mp h2').resolve_left hdRo7DIrrAux_two_ne_zero
+    exact (mul_eq_zero.mp h2').resolve_left two_ne_zero_z3
   have hzero : ∀ i, i ≠ 0 → b.coord i u = 0 := by
     intro i hi
     by_cases hii0 : i = i0
@@ -636,7 +625,7 @@ private theorem hdRo7DIrrAux_refl_phi_kills
       linear_combination hd' + hs'
     have h2' : (2 : ZMod 3) * φ (b i) = 0 := by
       rw [two_mul]; exact h2
-    exact (mul_eq_zero.mp h2').resolve_left hdRo7DIrrAux_two_ne_zero
+    exact (mul_eq_zero.mp h2').resolve_left two_ne_zero_z3
   intro w hw
   have hw0 : b.coord 0 w = 0 := by
     rwa [hdRo7DIrrAux_U, LinearMap.mem_ker] at hw
@@ -672,7 +661,7 @@ private theorem hdRo7DIrrAux_refl_cz_actions
   have hphiz : φ (b 0) ≠ 0 := by
     intro h0
     rw [h0, mul_zero] at hpairab
-    exact hdRo7DIrrAux_two_ne_zero hpairab.symm
+    exact two_ne_zero_z3 hpairab.symm
   constructor
   · have hcoef : φ (b 0) * c = 2 := by
       rw [mul_comm]; exact hpairab
@@ -773,7 +762,7 @@ private theorem hdRo7DIrrAux_cz_of_moves
     rw [h0, mul_zero] at hc2
     exact zero_ne_one hc2
   have hcneg : c = -1 :=
-    (hdRo7DIrrAux_eq_one_or_neg_one c hcne0).resolve_left hcne1
+    (omm_sign_eq c hcne0).resolve_left hcne1
   have htz : t (b 0) = -b 0 := by
     rw [← hc, hcneg, neg_one_smul]
   have hphi_u : φ (b 0) • u = (2 : ZMod 3) • b 0 := by
@@ -789,7 +778,7 @@ private theorem hdRo7DIrrAux_cz_of_moves
     intro h0
     rw [h0, zero_smul] at hphi_u
     have h2z : (2 : ZMod 3) • b 0 = 0 := hphi_u.symm
-    exact (b.ne_zero 0) ((smul_eq_zero.mp h2z).resolve_left hdRo7DIrrAux_two_ne_zero)
+    exact (b.ne_zero 0) ((smul_eq_zero.mp h2z).resolve_left two_ne_zero_z3)
   have hu_mem : u ∈ Submodule.span (ZMod 3) {b 0} := by
     rw [Submodule.mem_span_singleton]
     refine ⟨(φ (b 0))⁻¹ * 2, ?_⟩
@@ -1237,7 +1226,7 @@ private theorem hdRo7DIrrAux_commutant
     rw [ite_eq_right hlT, one_mul] at hcoord
     have h2 : (2 : ZMod 3) * b.coord l (T (b i)) = 0 := by
       linear_combination -hcoord
-    exact (mul_eq_zero.mp h2).resolve_left hdRo7DIrrAux_two_ne_zero
+    exact (mul_eq_zero.mp h2).resolve_left two_ne_zero_z3
   have hTbasis : ∀ i, i ≠ 0 → ∃ a c : ZMod 3,
       T (b i) = a • b 0 + c • b i := by
     intro i hi
@@ -1305,7 +1294,7 @@ private theorem hdRo7DIrrAux_commutant
         Ne.symm hi0] using h
     have h2 : (2 : ZMod 3) * γ = 0 := by
       linear_combination -hcoord
-    exact (mul_eq_zero.mp h2).resolve_left hdRo7DIrrAux_two_ne_zero
+    exact (mul_eq_zero.mp h2).resolve_left two_ne_zero_z3
   have hTb : ∀ i, i ≠ 0 → T (b i) = δ • b i := by
     intro i hi
     rw [hγδ i hi, hγ0, zero_smul, zero_add]

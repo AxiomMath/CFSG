@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneLiePerfect
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbCover
 import CFSG.Quasithin.Background.A3ComponentsBasic
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoDataAt
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -124,7 +125,7 @@ theorem D1CaseTwoDataAt.perfect_le_component (hAut : KFactCycAut) (hS : KFactSei
       (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hc))
   have hLN : L₂ ≤ Subgroup.normalizer (Subgroup.centralizer
       (L₂ : Set (H ⧸ primeComplementCore (G := H) p)) : Set (H ⧸ primeComplementCore (G := H) p)) :=
-    fun l hl => mem_normalizer_centralizer (Subgroup.le_normalizer hl)
+    fun l hl => mem_normalizer_centralizer_of_mem (Subgroup.le_normalizer hl)
   have hdec : ∀ u ∈ W, ∃ l ∈ L₂, ∃ c, u = l * c ∧
       c ∈ Subgroup.centralizer (CFSG.pCore p (H ⧸ primeComplementCore (G := H) p) : Set _) ∧
       ∀ K : Subgroup (H ⧸ primeComplementCore (G := H) p), IsComponentOf K ⊤ →

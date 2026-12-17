@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.Uniqueness.Section171Invol
 public import CFSG.GH74.Uniqueness.Section17Count
 public import CFSG.GH74.Uniqueness.Section12BenderDict
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -21,12 +24,12 @@ theorem ZDSetup.mul_inv_mem_D_of_conj_eq (S : ZDSetup X Z M) (c : Conf16 Z M) {v
   have hβ : conjugate M c.t ∈ omega M := ⟨c.t, rfl⟩
   refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
   · have h1 : conjugate M (v * c.t⁻¹) = M := by
-      rw [← conjugate_conjugate, hv, conjugate_conjugate, mul_inv_cancel, conjugate_one]
+      rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hv, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
     exact (S.prodDisc.conjugate_eq_iff_mem (self_mem_omega M)).mp h1
   · have h1 : conjugate (conjugate M c.t) v = M := by
-      rw [← hv, conjugate_conjugate, hv2, conjugate_one]
+      rw [← hv, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hv2, ComponentClassification.LiteratureLocal.conjugate_one']
     have h2 : conjugate (conjugate M c.t) (v * c.t⁻¹) = conjugate M c.t := by
-      rw [← conjugate_conjugate, h1, hti]
+      rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, h1, hti]
     exact (S.prodDisc.conjugate_eq_iff_mem hβ).mp h2
 
 theorem ZDSetup.ncard_pi_mul (S : ZDSetup X Z M) (h166 : Cor166Stmt Z M) (c : Conf16 Z M)
@@ -40,8 +43,8 @@ theorem ZDSetup.ncard_pi_mul (S : ZDSetup X Z M) (h166 : Cor166Stmt Z M) (c : Co
     · rintro ⟨hvU, hv⟩
       have hvU' : IsConj c.u v := hvU
       obtain ⟨g, hg⟩ := isConj_iff.mp hvU'
-      have hv2 : orderOf v = 2 := by rw [← hg]; exact orderOf_conj_eq c.hu2 g
-      have hvv : v * v = 1 := mul_self_of_orderOf_eq_two hv2
+      have hv2 : orderOf v = 2 := by rw [← hg]; exact orderOf_conj_two c.hu2 g
+      have hvv : v * v = 1 := mul_self_eq_one_of_orderOf_eq_two hv2
       obtain ⟨d, hd, hvd⟩ := S.exists_conj_of_involution_dt h166 c hv2
         (S.mul_inv_mem_D_of_conj_eq c hvv hv) hvU'
       exact ⟨d⁻¹, c.D.inv_mem hd, by rw [hvd, inv_inv]⟩
@@ -59,10 +62,10 @@ theorem ZDSetup.ncard_pi_mul (S : ZDSetup X Z M) (h166 : Cor166Stmt Z M) (c : Co
           (S.prodDisc.conjugate_eq_iff_mem hβ).mpr (Subgroup.inv_mem _ haβ)
         calc conjugate M (a * (c.t * c.u) * a⁻¹)
             = conjugate (conjugate (conjugate (conjugate M a) c.t) c.u) a⁻¹ := by
-              simp only [conjugate_conjugate, mul_assoc]
+              simp only [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_assoc]
           _ = conjugate M c.t := by rw [h1, h2, h3]
   rw [hset]
-  exact ncard_conjOrbit_mul_card_cent c.D (c.t * c.u)
+  exact ncard_uClass_mul_card c.D (c.t * c.u)
 
 theorem ZDSetup.ncard_pi'_mul (S : ZDSetup X Z M) (h166 : Cor166Stmt Z M) (c : Conf16 Z M) :
     {v | v ∈ c.uClass ∧ conjugate M v = M ∧
@@ -77,7 +80,7 @@ theorem ZDSetup.ncard_pi'_mul (S : ZDSetup X Z M) (h166 : Cor166Stmt Z M) (c : C
     · rintro ⟨hvU, hv1, hv2⟩
       have hvU' : IsConj c.u v := hvU
       obtain ⟨g, hg⟩ := isConj_iff.mp hvU'
-      have hv2' : orderOf v = 2 := by rw [← hg]; exact orderOf_conj_eq c.hu2 g
+      have hv2' : orderOf v = 2 := by rw [← hg]; exact orderOf_conj_two c.hu2 g
       have hvD : v ∈ c.D := Subgroup.mem_inf.mpr
         ⟨(S.prodDisc.conjugate_eq_iff_mem (self_mem_omega M)).mp hv1,
           (S.prodDisc.conjugate_eq_iff_mem hβ).mp hv2⟩
@@ -90,7 +93,7 @@ theorem ZDSetup.ncard_pi'_mul (S : ZDSetup X Z M) (h166 : Cor166Stmt Z M) (c : C
       · exact (S.prodDisc.conjugate_eq_iff_mem (self_mem_omega M)).mpr (Subgroup.mem_inf.mp hx).1
       · exact (S.prodDisc.conjugate_eq_iff_mem hβ).mpr (Subgroup.mem_inf.mp hx).2
   rw [hset]
-  exact ncard_conjOrbit_mul_card_cent c.D c.u
+  exact ncard_uClass_mul_card c.D c.u
 
 theorem ncard_pairs_moved {u : X} (hΩsub : omegaFix M ({u} : Set X) ⊆ omega M) :
     {p : Subgroup X × Subgroup X | p.1 ∈ omega M ∧ p.2 ∈ omega M ∧ p.1 ≠ p.2 ∧
@@ -143,7 +146,7 @@ theorem ZDSetup.lemma171
   have hαβ : M ≠ conjugate M c.t := by
     intro h
     apply c.htM
-    have := conjugate_eq_iff_mem_normalizer.mp h.symm
+    have := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h.symm
     rwa [S.prodDisc.normalizer_eq_self] at this
   have huM : c.u ∈ M := (Subgroup.mem_inf.mp c.hu).1
   have hΩu : (omegaFix M ({c.u} : Set X)).ncard = (2 ^ n) ^ i + 1 :=
@@ -164,11 +167,11 @@ theorem ZDSetup.lemma171
       (conjugate (conjugate δ g) (g⁻¹ * v * g) = conjugate δ' g) ↔ conjugate δ v = δ' := by
     intro v δ δ' g
     have e : conjugate (conjugate δ g) (g⁻¹ * v * g) = conjugate (conjugate δ v) g := by
-      rw [conjugate_conjugate, conjugate_conjugate]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
       congr 1
       group
     rw [e]
-    exact ⟨fun h => conjugate_injective g h, fun h => by rw [h]⟩
+    exact ⟨fun h => OddStandard.SmallF3.Omega.s888_conjugate_injective g h, fun h => by rw [h]⟩
   have hQ₂ : ∀ (v : X) (δ δ' : Subgroup X) (g : X),
       (conjugate (conjugate δ g) (g⁻¹ * v * g) = conjugate δ g ∧
         conjugate (conjugate δ' g) (g⁻¹ * v * g) = conjugate δ' g) ↔
@@ -177,12 +180,12 @@ theorem ZDSetup.lemma171
     have e : ∀ ε : Subgroup X, conjugate (conjugate ε g) (g⁻¹ * v * g) =
         conjugate (conjugate ε v) g := by
       intro ε
-      rw [conjugate_conjugate, conjugate_conjugate]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
       congr 1
       group
     rw [e, e]
-    exact and_congr ⟨fun h => conjugate_injective g h, fun h => by rw [h]⟩
-      ⟨fun h => conjugate_injective g h, fun h => by rw [h]⟩
+    exact and_congr ⟨fun h => OddStandard.SmallF3.Omega.s888_conjugate_injective g h, fun h => by rw [h]⟩
+      ⟨fun h => OddStandard.SmallF3.Omega.s888_conjugate_injective g h, fun h => by rw [h]⟩
   have hA := ncard_pairs_identity hdt c.uClass
     (fun v δ δ' => conjugate δ v = δ') (fun v δ δ' g => hQ₁ v δ δ' g) hU huU hUu hαΩ hβΩ hαβ
   have hB' := ncard_pairs_identity hdt c.uClass

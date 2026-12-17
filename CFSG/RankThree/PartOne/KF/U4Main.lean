@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.KF.U4Single
 public import CFSG.RankThree.PartOne.KF.U4Model
 public import CFSG.RankThree.PartOne.KF.U4Su3
 public import CFSG.RankThree.PartOne.S12.InputsCT
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -53,7 +55,7 @@ theorem refl_conclusions (R : C.Refl) :
   have hmodG : StatedClassicalModel ↥(C.blkG R.hab) .PSL 2 2 f :=
     CFSG.SectionRank.statedClassicalModel_of_mulEquiv (C.blkGEquiv R.hab) hmod
   have hzG : Subgroup.center ↥(C.blkG R.hab) = ⊥ :=
-    Refl.center_eq_bot_of_mulEquiv (C.blkGEquiv R.hab) hz
+    GorensteinWalter.center_eq_bot_of_mulEquiv (C.blkGEquiv R.hab) hz
   refine ⟨?_, ?_, R.inf_centralizer_eq hK, ?_, ?_⟩
   · rintro ⟨f', -, -, hf'⟩
     rw [hK] at hf'

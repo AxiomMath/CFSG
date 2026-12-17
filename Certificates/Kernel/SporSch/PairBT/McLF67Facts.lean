@@ -5,6 +5,10 @@ public import Certificates.Kernel.SporSch.PairBT.McLSyl5Chk
 public import Certificates.Kernel.SporSch.PairBT.McLSyl5E
 public import Certificates.Kernel.SporSch.PairBT.McLSylFactsK
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67SporAbs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,41 +21,6 @@ open Finset
 section Abstract
 
 variable {G : Type*} [Group G]
-
-theorem mem_cent_conj (c x u : G) :
-    u ∈ Subgroup.centralizer ({c * x * c⁻¹} : Set G) ↔
-      c⁻¹ * u * c ∈ Subgroup.centralizer ({x} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc c⁻¹ * u * c * x = c⁻¹ * (u * (c * x * c⁻¹)) * c := by group
-      _ = c⁻¹ * (c * x * c⁻¹ * u) * c := by rw [h]
-      _ = x * (c⁻¹ * u * c) := by group
-  · intro h
-    calc u * (c * x * c⁻¹) = c * (c⁻¹ * u * c * x) * c⁻¹ := by group
-      _ = c * (x * (c⁻¹ * u * c)) * c⁻¹ := by rw [h]
-      _ = c * x * c⁻¹ * u := by group
-
-theorem card_cent_conj (c x : G) :
-    Nat.card (Subgroup.centralizer ({c * x * c⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-  refine Nat.card_congr
-    { toFun := fun u => ⟨c⁻¹ * u * c, (mem_cent_conj c x u).1 u.2⟩
-      invFun := fun v => ⟨c * v * c⁻¹, (mem_cent_conj c x _).2 ?_⟩
-      left_inv := fun u => Subtype.ext ?_
-      right_inv := fun v => Subtype.ext ?_ }
-  · have e : c⁻¹ * (c * (v : G) * c⁻¹) * c = v := by group
-    rw [e]
-    exact v.2
-  · change c * (c⁻¹ * (u : G) * c) * c⁻¹ = u
-    group
-  · change c⁻¹ * (c * (v : G) * c⁻¹) * c = v
-    group
-
-theorem card_cent_eq {_ : Fintype G} (x : G) {_ : DecidablePred fun g : G => g * x = x * g} :
-    Nat.card (Subgroup.centralizer ({x} : Set G)) = #(univ.filter fun g : G => g * x = x * g) := by
-  rw [← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
-  exact Nat.card_congr (Equiv.subtypeEquivRight fun g => Subgroup.mem_centralizer_singleton_iff)
 
 theorem sq_dvd_cent [Finite G] {p : ℕ} (hp : p.Prime) {a b y : G} (ha : a ^ p = 1)
     (hb : b ^ p = 1) (hab : a * b = b * a) (ha1 : a ≠ 1) (hb1 : b ∉ Subgroup.zpowers a)
@@ -66,27 +35,6 @@ theorem sq_dvd_cent [Finite G] {p : ℕ} (hp : p.Prime) {a b y : G} (ha : a ^ p 
   · exact Subgroup.mem_centralizer_singleton_iff.2 hay
   · exact Subgroup.mem_centralizer_singleton_iff.2 hby
 
-theorem sylow_eq_zpowers [Finite G] {p : ℕ} [Fact p.Prime] (hN : ¬p ^ 2 ∣ Nat.card G) {x : G}
-    (hx : orderOf x = p) (P : Sylow p G) (hP : Subgroup.zpowers x ≤ P) :
-    (P : Subgroup G) = Subgroup.zpowers x := by
-  have hzc : Nat.card (Subgroup.zpowers x) = p := by rw [Nat.card_zpowers, hx]
-  have hPc := Sylow.card_eq_multiplicity P
-  have hdvd : p ∣ Nat.card P := by
-    have h := Subgroup.card_dvd_of_le hP
-    rwa [hzc] at h
-  have hk : Nat.factorization (Nat.card G) p ≤ 1 := by
-    by_contra h
-    apply hN
-    have h2 : p ^ 2 ∣ Nat.card P := by
-      rw [hPc]
-      exact pow_dvd_pow p (by omega)
-    exact h2.trans (Subgroup.card_subgroup_dvd_card _)
-  have hPp : Nat.card P ∣ p := by
-    rw [hPc]
-    exact (pow_dvd_pow p hk).trans (by rw [pow_one])
-  have hPeq : Nat.card P = p := Nat.dvd_antisymm hPp hdvd
-  exact (Subgroup.eq_of_le_of_card_ge hP (by rw [hPeq, hzc])).symm
-
 theorem exists_conj_comm [Finite G] {p : ℕ} (hp : p.Prime) (hN : ¬p ^ 2 ∣ Nat.card G) {x y : G}
     (hx : orderOf x = p) (hy : orderOf y = p) :
     ∃ g : G, ∀ u : G, u * (g * x * g⁻¹) = g * x * g⁻¹ * u → u * y = y * u := by
@@ -97,7 +45,7 @@ theorem exists_conj_comm [Finite G] {p : ℕ} (hp : p.Prime) (hN : ¬p ^ 2 ∣ N
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hy, pow_one])
   obtain ⟨P, hP⟩ := hxp.exists_le_sylow
   obtain ⟨Q, hQ⟩ := hyp.exists_le_sylow
-  have eP := sylow_eq_zpowers hN hx P hP
+  have eP := CFSG.sylow_eq_zpowers hN hx P hP
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G P Q
   have hmem : ∀ z : G, z ∈ (Q : Subgroup G) ↔ g⁻¹ * z * g ∈ (P : Subgroup G) := by
     intro z
@@ -120,12 +68,9 @@ theorem cent_dvd [Finite G] {p : ℕ} (hp : p.Prime) (hN : ¬p ^ 2 ∣ Nat.card 
     Nat.card (Subgroup.centralizer ({y} : Set G)) ∣
       Nat.card (Subgroup.centralizer ({z} : Set G)) := by
   obtain ⟨g, hg⟩ := exists_conj_comm hp hN hy hz
-  rw [← card_cent_conj g y]
+  rw [← CFSG.natCard_centralizer_conj g y]
   exact Subgroup.card_dvd_of_le fun u hu =>
     Subgroup.mem_centralizer_singleton_iff.2 (hg u (Subgroup.mem_centralizer_singleton_iff.1 hu))
-
-theorem orderOf_conj_eq (c x : G) : orderOf (c * x * c⁻¹) = orderOf x :=
-  orderOf_injective (MulAut.conj c).toMonoidHom (MulAut.conj c).injective x
 
 theorem triples_three [Finite G] {r₁ r₂ x : G}
     (hcov : ∀ y : G, orderOf y = 5 → IsConj r₁ y ∨ IsConj r₂ y)
@@ -146,7 +91,7 @@ theorem triples_three [Finite G] {r₁ r₂ x : G}
       have hm : u ∈ Subgroup.centralizer ({c * r₂ * c⁻¹} : Set G) :=
         Subgroup.mem_centralizer_singleton_iff.2 htu
       have hd := Subgroup.orderOf_dvd_natCard _ hm
-      rw [hu, card_cent_conj, h₂] at hd
+      rw [hu, CFSG.natCard_centralizer_conj, h₂] at hd
       norm_num at hd
   obtain ⟨c₁, hc₁⟩ := hto a y ha5 hy3 hay.symm
   have hx6 : orderOf (x ^ 6) = 5 := by
@@ -167,11 +112,11 @@ theorem triples_three [Finite G] {r₁ r₂ x : G}
     rw [hXd, conj_pow, hx15]
     group
   have hY3 : orderOf (X ^ 10) = 3 := by
-    rw [hXd, conj_pow, orderOf_conj_eq, hx10]
+    rw [hXd, conj_pow, CFSG.Monster.GMS.orderOf_conj_aux, hx10]
   have hXc : Nat.card (Subgroup.centralizer ({X} : Set G)) = 30 := by
-    rw [hXd, card_cent_conj, hx]
+    rw [hXd, CFSG.natCard_centralizer_conj, hx]
   have hH : Nat.card (Subgroup.centralizer ({a} : Set G)) = 750 := by
-    rw [← hc₁, card_cent_conj, h₁]
+    rw [← hc₁, CFSG.natCard_centralizer_conj, h₁]
   have hyH : y ∈ Subgroup.centralizer ({a} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.2 hay.symm
   have hYH : X ^ 10 ∈ Subgroup.centralizer ({a} : Set G) := by
@@ -276,10 +221,10 @@ theorem triples_of_facts [Finite G] (hG : Nat.card G = 898128000) {r₁ r₂ z�
   · obtain rfl : r = 3 := hr35.resolve_right hrs
     rcases hcov y hys with hc | hc
     · obtain ⟨c, rfl⟩ := isConj_iff.1 hc
-      rw [card_cent_conj, h₁] at hsq
+      rw [CFSG.natCard_centralizer_conj, h₁] at hsq
       norm_num at hsq
     · obtain ⟨c, rfl⟩ := isConj_iff.1 hc
-      rw [card_cent_conj, h₂] at hsq
+      rw [CFSG.natCard_centralizer_conj, h₂] at hsq
       norm_num at hsq
   · have hd := hsq.trans (cent_dvd (by norm_num) (by rw [hG]; norm_num) hys ho₇)
     rw [h₇] at hd
@@ -307,7 +252,7 @@ theorem img1 : imageList (mclGen 1) = (unpack 275 9 (PMcL.S 1)).toList := by
     (Orb.isInvA_unpack (allN_spec PMcLCheck.perm 1 (by decide)))).1)
 
 theorem card_gen : Nat.card (gen2 (mclGen 0) (mclGen 1)) = 898128000 := by
-  rw [chainS_card_proved McLSylFacts.chainS img0 img1 McLSylK.base_nodup, McLSylChk.ord]
+  rw [chainS_card_proved CertificateChecks.KernelSporSch.McLCent.mclChainS img0 img1 CertificateChecks.KernelSporSch.McLCent.mcl_base_nodup, McLSylChk.ord]
 
 open scoped Classical in
 theorem mcl_facts : ∃ r₁ r₂ z₇ z₁₁ x : gen2 (mclGen 0) (mclGen 1),
@@ -320,8 +265,8 @@ theorem mcl_facts : ∃ r₁ r₂ z₇ z₁₁ x : gen2 (mclGen 0) (mclGen 1),
     Nat.card (Subgroup.centralizer ({z₁₁} : Set (gen2 (mclGen 0) (mclGen 1)))) = 11 ∧
     orderOf x = 15 ∧
     Nat.card (Subgroup.centralizer ({x} : Set (gen2 (mclGen 0) (mclGen 1)))) = 30 := by
-  have hQ := McLSylFacts.chainS
-  have hnd := McLSylK.base_nodup
+  have hQ := CertificateChecks.KernelSporSch.McLCent.mclChainS
+  have hnd := CertificateChecks.KernelSporSch.McLCent.mcl_base_nodup
   obtain ⟨r₁, hr₁⟩ := chainS_elem_proved hQ img0 img1 hnd McLSyl5Chk.c1 McLSyl5Chk.s1
   obtain ⟨r₂, hr₂⟩ := chainS_elem_proved hQ img0 img1 hnd McLSyl5Chk.c2 McLSyl5Chk.s2
   obtain ⟨z₇, hz₇⟩ := chainS_elem_proved hQ img0 img1 hnd McLF67Chk.c7 McLF67Chk.s7
@@ -333,7 +278,7 @@ theorem mcl_facts : ∃ r₁ r₂ z₇ z₁₁ x : gen2 (mclGen 0) (mclGen 1),
       Nat.card (Subgroup.centralizer ({g} : Set (gen2 (mclGen 0) (mclGen 1)))) = C :=
     fun g R C h1 h2 => by
       rw [← h2, btK_proved hQ img0 img1 hnd (by decide) g g h1 h1]
-      exact card_cent_eq g
+      exact J2F67F.card_cent_eq g
   have ho : ∀ (g : gen2 (mclGen 0) (mclGen 1)) (R e : Nat),
       imageList (g : Equiv.Perm (Fin 275)) = (unpack 275 9 R).toList →
       canonK 275 9 (mask 9) (275 * 9) R = true →

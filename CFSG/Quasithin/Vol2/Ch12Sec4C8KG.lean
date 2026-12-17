@@ -5,6 +5,9 @@ public import CFSG.Quasithin.EmptyFaithful.T1515eC
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem8Excl
 public import CFSG.Quasithin.Background.FFC4Rank
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdOrders
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.ClassicalInvolution.Q3.TL4MFMuZ2Ord
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -20,7 +23,7 @@ theorem card_psl3_mul_gcd {X : Type} [Group X] {p f : ℕ}
       (p ^ f) ^ 3 * (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 - 1)) := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
   rw [Nat.card_congr e.toEquiv, ← hK]
-  exact card_statedProj_statedSL_three_mul_gcd K
+  exact ClassicalInvolution.Q3.TL4.MFMuZ2.card_psl3_mul K
 
 theorem lt_card_carrier
     {s : TauCeti.SporadicName} (hs : Ch1.IsLemma115SporadicName s) :
@@ -92,11 +95,11 @@ theorem l32ListFact1248 :
     omega
   · exfalso
     have h1 : (Subgroup.center ↥K).index = 360 :=
-      (Nat.card_congr φ.toEquiv).trans Id2519.card_alternatingGroup_six
+      (Nat.card_congr φ.toEquiv).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
     omega
   · exfalso
     have h1 : (Subgroup.center ↥K).index = 2520 :=
-      (Nat.card_congr φ.toEquiv).trans Id2519.card_alternatingGroup_seven
+      (Nat.card_congr φ.toEquiv).trans card_alt7
     omega
   · rcases hE with hL | ⟨p, -, hL⟩
     · exact hsimple (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 3 1 hL).2
@@ -134,9 +137,9 @@ theorem hatA67Fact1248 : HatA67Fact1248 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center X), hc]
     rcases hA with hA | hA <;> obtain ⟨e⟩ := hA
     · left
-      rw [Nat.card_congr e.toEquiv, Id2519.card_alternatingGroup_six]
+      rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     · right
-      rw [Nat.card_congr e.toEquiv, Id2519.card_alternatingGroup_seven]
+      rw [Nat.card_congr e.toEquiv, card_alt7]
   refine ⟨?_, fun s q => ⟨fun h => ?_, fun h => H13.L34.not_isSLEps3_of_card_hat hcard s q h⟩⟩
   · apply FFC.ThreeRank2.pRank_two_le
     refine FFC.ThreeRank2.of_surjective_pgroup_ker (QuotientGroup.mk' (Subgroup.center X))

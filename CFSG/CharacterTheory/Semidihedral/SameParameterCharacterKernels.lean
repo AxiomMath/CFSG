@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.ActualLayerCharacteristicValuation
 public import CFSG.CharacterTheory.Semidihedral.SameParameterSections
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -69,7 +70,7 @@ theorem involution_not_mem_kernel [Finite G] (n : ℕ) (hn : 4 ≤ n)
     (x : G) (hx : orderOf x = 2) : x ∉ MonoidHom.ker data.representation := by
   intro hmem
   apply htrace
-  have hconj := SameParameterSections.character_eq_of_isConj data
+  have hconj := RotationCongruence.character_eq_of_isConj data
     (involution_isConj_supplied n hn S fS hG t ht x hx)
   calc
     data.character t = data.character x := hconj.symm
@@ -79,22 +80,12 @@ theorem involution_not_mem_kernel [Finite G] (n : ℕ) (hn : 4 ≤ n)
       rw [MonoidHom.mem_ker.mp hmem, data.representation.map_one]
 
 omit [Fintype G] in
-theorem odd_card_of_no_involution [Finite G] (N : Subgroup G)
-    (hN : ∀ x : G, x ∈ N → orderOf x ≠ 2) : Odd (Nat.card N) := by
-  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  apply Nat.coprime_two_left.mp
-  apply Nat.prime_two.coprime_iff_not_dvd.mpr
-  intro hdiv
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := N) 2 hdiv
-  exact hN x x.property (by simpa only [Subgroup.orderOf_coe] using hx)
-
-omit [Fintype G] in
 theorem kernel_odd_card [Finite G] (n : ℕ) (hn : 4 ≤ n)
     (S : Sylow 2 G) (fS : SemidihedralGroup n ≃* S)
     (hG : ∀ U : Subgroup G, U.index ≠ 2) (t : G) (ht : orderOf t = 2)
     (data : FiniteComplexRepresentation G) (htrace : data.character t ≠ data.character 1) :
     Odd (Nat.card (MonoidHom.ker data.representation)) := by
-  apply odd_card_of_no_involution
+  apply odd_card_of_no_order_two
   intro x hx hord
   exact involution_not_mem_kernel n hn S fS hG t ht data htrace x hord hx
 

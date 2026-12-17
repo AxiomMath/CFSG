@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Semidihedral.SemilinearOddExtensions
 public import CFSG.CharacterTheory.Semidihedral.FixedFieldData
 public import CFSG.CharacterTheory.Semidihedral.ProjectiveSL2Cover
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,19 +16,10 @@ open Matrix
 
 universe u v w
 
-theorem transvection_pow_nsmul {F : Type u} [Field F]
-    {i j : Fin 2} (hij : i ≠ j) (a : F) (n : ℕ) :
-    (SpecialLinearGroup.transvection hij a) ^ n =
-      SpecialLinearGroup.transvection hij (n • a) := by
-  induction n with
-  | zero => simp [SpecialLinearGroup.transvection_coeff_zero]
-  | succ n ih =>
-    rw [pow_succ, ih, ← SpecialLinearGroup.transvection_add, succ_nsmul]
-
 theorem transvection_pow_char {F : Type u} [Field F]
     (p : ℕ) [CharP F p] {i j : Fin 2} (hij : i ≠ j) (a : F) :
     (SpecialLinearGroup.transvection hij a) ^ p = 1 := by
-  rw [transvection_pow_nsmul]
+  rw [transvection_pow_eq]
   simp [nsmul_eq_mul, SpecialLinearGroup.transvection_coeff_zero]
 
 theorem hom_to_exponent_two_trivial {F : Type u} [Field F]

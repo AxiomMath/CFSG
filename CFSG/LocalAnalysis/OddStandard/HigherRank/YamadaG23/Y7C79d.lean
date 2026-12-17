@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7C79s
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7C79b
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7C79e
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7C79g
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -52,7 +54,7 @@ theorem y7c_step1 {M L1 L2 P V : Subgroup G} (h : Gl3Pair M L1 L2)
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
     exact hMcomm w (hWleM hw) m hm
-  have Welem : IsElemAbelian 2 W := y7c_isElemAbelian_of_le h.elem inf_le_left
+  have Welem : IsElemAbelian 2 W := LocalAnalysis.RankThreeTheoremC.a7r_isElemAbelian_of_le h.elem inf_le_left
   have Wfix : centIn W L2 = ⊥ := by
     apply le_bot_iff.mp
     exact h2 ▸ le_inf (le_trans inf_le_left hWleM) inf_le_right
@@ -74,7 +76,7 @@ theorem y7c_step1 {M L1 L2 P V : Subgroup G} (h : Gl3Pair M L1 L2)
     intro a ha b hb
     exact hMcomm a (hWleM ha) b (hconjW_le_M hb)
   have hsupcard : Nat.card ↥(W ⊔ conjSub x W) = Nat.card W * Nat.card (conjSub x W) :=
-    y7c_card_sup_of_commute hcommW hWconj
+    card_sup_eq_mul hcommW hWconj
   have hconjcard : Nat.card (conjSub x W) = Nat.card W := by
     rw [conjSub, Subgroup.card_map_of_injective (MulAut.conj x).injective]
   have hle : W ⊔ conjSub x W ≤ M := sup_le hWleM hconjW_le_M

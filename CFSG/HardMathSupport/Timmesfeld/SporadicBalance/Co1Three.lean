@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1ThreeBase
 
 public import Certificates.Certificate13665
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.OuterTrivial
+import CFSG.Shared.Certificates.Kernel.Co1ThreeK.GlueQ
 
 public section
 
@@ -23,13 +24,9 @@ theorem q_facts : (∀ w, MRep (Native.wordL w) (wG w : GL24)) ∧ Nat.card Qg =
       ∃ j, (j = 0 ∨ j = 1 ∨ j = 2) ∧ ∃ g : ↥GA, t = g * root j * g⁻¹ :=
   Certificates.certificate13665.1
 
-theorem wordL_rep (w : List ℕ) : MRep (Native.wordL w) (wG w : GL24) := q_facts.1 w
-
 end Rep
 
 section Fusion
-
-theorem card_Qg : Nat.card Qg = 3 ^ 9 := q_facts.2.1
 
 theorem fusion_root {t : ↥GA} (ht : t ∈ Qg) (hto : orderOf t = 3) :
     t ∈ eSplit.T ∨ ∃ j, (j = 0 ∨ j = 1 ∨ j = 2) ∧ ∃ g : ↥GA, t = g * root j * g⁻¹ := by
@@ -66,3 +63,14 @@ theorem sporadicOnePairHolds_Co1_three :
 end CFSG.HardMathSupport.Timmesfeld.SporadicBalance
 
 end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.KD264Gen.Co13
+open CFSG.Sporadic.Co1Schreier
+open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T
+
+public theorem card_Qg_full : Nat.card Qg = 3 ^ (Nat.card ↥GA).factorization 3 := by
+  have h := factorization_card_GA
+  rw [Subgroup.card_top] at h
+  rw [CertificateChecks.KernelCo1ThreeK.card_QgK, h]
+
+end CFSG.LocalAnalysis.GLTheoremA.KD264Gen.Co13

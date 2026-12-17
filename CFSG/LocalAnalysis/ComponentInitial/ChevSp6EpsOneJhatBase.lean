@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneJhatFinite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -93,28 +95,12 @@ theorem conj_inv_mem_E (h : JBase τ lev z ν A D C E Dh) {t x : G} (ht : t ∈ 
 theorem ν_one (h : JBase τ lev z ν A D C E Dh) : ν 1 = 0 :=
   (h.ν_A 1 (one_mem C)).2 (one_mem A)
 
-theorem sym_add_self (X : 𝕊) : X + X = 0 := by
-  apply Subtype.ext
-  change (X : M₃) + (X : M₃) = 0
-  ext i j
-  change (X : M₃) i j + (X : M₃) i j = 0
-  generalize (X : M₃) i j = a
-  revert a
-  decide
-
 theorem ν_inv (h : JBase τ lev z ν A D C E Dh) {c : G} (hc : c ∈ C) : ν c⁻¹ = ν c := by
   have h1 := h.ν_mul c hc c⁻¹ (inv_mem hc)
   rw [mul_inv_cancel, h.ν_one] at h1
   have h2 : ν c⁻¹ = ν c + (ν c + ν c⁻¹) := by
-    rw [← add_assoc, sym_add_self, zero_add]
+    rw [← add_assoc, symThree_add_self, zero_add]
   rw [h2, ← h1, add_zero]
-
-theorem vec_add_self (v : Fin 3 → ZMod 2) : v + v = 0 := by
-  funext i
-  change v i + v i = 0
-  generalize v i = a
-  revert a
-  decide
 
 theorem dν_mul (h : JBase τ lev z ν A D C E Dh) {c c' : G} (hc : c ∈ C) (hc' : c' ∈ C) :
     symThreeDiag (ν (c * c') : M₃) = symThreeDiag (ν c : M₃) + symThreeDiag (ν c' : M₃) := by
@@ -138,7 +124,7 @@ theorem dν_eq_of_inv_mul_mem (h : JBase τ lev z ν A D C E Dh) {x y : G} (hy :
 theorem mul_inv_mem_E_of_dν_eq (h : JBase τ lev z ν A D C E Dh) {x y : G} (hx : x ∈ C)
     (hy : y ∈ C) (hxy : symThreeDiag (ν x : M₃) = symThreeDiag (ν y : M₃)) : x * y⁻¹ ∈ E := by
   refine (h.ν_E _ (mul_mem hx (inv_mem hy))).1 ?_
-  rw [h.dν_mul hx (inv_mem hy), h.ν_inv hy, hxy, vec_add_self]
+  rw [h.dν_mul hx (inv_mem hy), h.ν_inv hy, hxy, add_self_v]
 
 end JBase
 
@@ -172,13 +158,13 @@ theorem wvec_inv (h : JBase τ lev z ν A D C E Dh) {t : G} (ht : t ∈ Dh) :
   have e := h.wvec_mul ht (inv_mem ht)
   rw [mul_inv_cancel, h.wvec_one] at e
   calc wvec z ν t⁻¹ = wvec z ν t + (wvec z ν t + wvec z ν t⁻¹) := by
-        rw [← add_assoc, vec_add_self, zero_add]
+        rw [← add_assoc, add_self_v, zero_add]
     _ = wvec z ν t := by rw [← e, add_zero]
 
 theorem mul_inv_mem_D (h : JBase τ lev z ν A D C E Dh) {t s : G} (ht : t ∈ Dh) (hs : s ∈ Dh)
     (hts : wvec z ν t = wvec z ν s) : t * s⁻¹ ∈ D := by
   rw [← h.wvec_eq_zero_iff (mul_mem ht (inv_mem hs)), h.wvec_mul ht (inv_mem hs), h.wvec_inv hs,
-    hts, vec_add_self]
+    hts, add_self_v]
 
 theorem exists_wvec (h : JBase τ lev z ν A D C E Dh) (v : Fin 3 → ZMod 2) :
     ∃ t ∈ Dh, wvec z ν t = v := by
@@ -360,7 +346,7 @@ theorem conj_eq_ealt (h : JBase τ lev z ν A D C E Dh) {t x : G} (ht : t ∈ Dh
   have haA : x * (ealt E ν c)⁻¹ ∈ A := by
     refine (h.ν_A _ (h.E_C haE)).1 ?_
     rw [h.ν_mul x (h.E_C hx) _ (inv_mem (h.E_C he)), h.ν_inv (h.E_C he), hxc, hec,
-      sym_add_self]
+      symThree_add_self]
   have e1 := h.conj_mul_inv_mul ht haE he
   rwa [inv_mul_cancel_right, h.conj_mul_inv_A ht haA, one_mul] at e1
 
@@ -389,11 +375,6 @@ theorem Ft_smul (h : JBase τ lev z ν A D C E Dh) {t : G} (ht : t ∈ Dh) (a : 
   · rw [zero_smul, sym_zero_smul]
     exact h.Ft_zero ht
   · rw [one_smul, sym_one_smul]
-
-theorem single_sum (c : Fin 3 → ZMod 2) :
-    c = c 0 • Pi.single 0 1 + c 1 • Pi.single 1 1 + c 2 • Pi.single 2 1 := by
-  funext k
-  fin_cases k <;> simp
 
 theorem Ft_eq_lin3 (h : JBase τ lev z ν A D C E Dh) {t : G} (ht : t ∈ Dh) (c : Fin 3 → ZMod 2) :
     Ft τ E ν t c = lin3 c (yt τ E ν t) := by

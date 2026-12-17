@@ -4,16 +4,13 @@ public import CFSG.GF2Type.SmithTypeE.E7.UwFlag
 public import CFSG.GF2Type.SmithTypeE.E7.UwLead
 public import CFSG.GF2Type.SmithTypeE.E7.UwRootBound
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
 namespace CFSG.GF2Type.SmithTypeE.E7
 
 open scoped Matrix
-
-theorem wp7_add_self : ∀ x : ZMod 2, x + x = 0 := by decide
-
-theorem wp7_neg_zmod2 : ∀ x : ZMod 2, -x = x := by decide
 
 theorem wp7_sum_sum_alt : ∀ (n : ℕ) (f : Fin n → Fin n → ZMod 2),
     (∀ k j, f k j = f j k) → (∀ k, f k k = 0) → ∑ k, ∑ j, f k j = 0
@@ -24,7 +21,7 @@ theorem wp7_sum_sum_alt : ∀ (n : ℕ) (f : Fin n → Fin n → ZMod 2),
     have hcol : ∑ k : Fin n, f k.succ 0 = ∑ j : Fin n, f 0 j.succ :=
       Finset.sum_congr rfl (fun k _ => hs _ _)
     simp only [Fin.sum_univ_succ, hd, zero_add, Finset.sum_add_distrib]
-    rw [hcol, ← add_assoc, wp7_add_self, zero_add]
+    rw [hcol, ← add_assoc, zmod2_add_self, zero_add]
     exact ih
 
 theorem wp7_diag_conj (P N : M6) (hs : Nᵀ = N) (hd : ∀ i, N i i = 0) (i : Fin 6) :
@@ -86,7 +83,7 @@ theorem wp7_conj_sandwich (P Q X N : M6) (hQP : Q * P = 1) (hPQ : Pᵀ * Qᵀ = 
   neg_mem' := by
     rintro _ ⟨e, he, rfl⟩
     refine ⟨e, he, ?_⟩
-    exact Matrix.ext fun i j => by rw [Matrix.neg_apply, wp7_neg_zmod2]
+    exact Matrix.ext fun i j => by rw [Matrix.neg_apply, ZMod.neg_eq_self_mod_two]
 
 theorem wp7_mem_kerImage {E : Type} [Group E] (a : E →* GL6) (n : E → M6)
     (hadd : ∀ e e', a e = 1 → a e' = 1 → n (e * e') = n e + n e') (N : M6) :

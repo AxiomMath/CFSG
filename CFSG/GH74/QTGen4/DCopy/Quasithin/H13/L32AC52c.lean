@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32AC52c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC52b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NModule
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -43,12 +44,12 @@ theorem eq_g1_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4) (h37 : A37Fo
 
   obtain ⟨K₁, hK₁, hKK₁⟩ := CFSG.Quasithin.lemma_1_2_4_exists S.hyp.fsu.qtke S.hyp.fsu.simple
     S.hyp.fsu.nonabelian h37 h39 S₁.hz.1.2
-    (isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTG) (hKH.trans hHG)
+    (isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTG) (hKH.trans hHG)
     (cComp_subset_lFamily hTH hK)
 
   obtain ⟨hdvd, heq⟩ := card_dvd_of_le hKK₁
   have hc : ∀ {X : Type} [Group X], IsAlt 5 X ∨ IsPSU 3 3 1 X → Nat.card X = 60 ∨
-      Nat.card X = 6048 := fun h => h.imp card_of_isAlt_five SBc11.card_of_isPSU_three_three
+      Nat.card X = 6048 := fun h => h.imp card_of_isAlt_five Vol2.Ch11.SecA.card_of_isPSU_three
   have hK₁le : K₁ ≤ K ⊔ pCoreOf 2 K₁ := by
     refine heq ?_
     rcases hc (kstar_cases_F4 h47 h49 h50 h51 S hK) with h | h <;>

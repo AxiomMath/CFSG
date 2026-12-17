@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.DisconnectedA2
 public import CFSG.ClassicalInvolution.SmallCases.DisconnectedTight
 public import CFSG.ClassicalInvolution.TwoGroupCase.TightPair
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -53,7 +54,7 @@ theorem a2_pair_torus (hK : UniqueInvolutionNormal K z) (hT : SingleMemberContro
   have hzK : z ∈ K := hK.2.1
   have hg : g ∉ Subgroup.normalizer (K : Set G) := fun h => hne (conjSubgroup_eq_self_iff.mpr h)
   have hzo : orderOf z = 2 := hK.1
-  have hP : IsPGroup 2 (Subgroup.zpowers z) := isPGroup_two_zpowers_of_orderOf_two hzo
+  have hP : IsPGroup 2 (Subgroup.zpowers z) := isPGroup_zpowers_of_two hzo
   have hPA : Subgroup.zpowers z ≤ K ⊓ Subgroup.normalizer (conjSubgroup g K : Set G) :=
     (Subgroup.zpowers_le).mpr ⟨hzK, hzN⟩
   obtain ⟨R, S, hPR, d⟩ := exists_pairData hK.tightlyEmbedded hg hP hPA
@@ -112,7 +113,7 @@ theorem UniqueInvolutionNormal.conj_eq_of_commuting (hK : UniqueInvolutionNormal
     rintro rfl
     simpa using hK.1
   apply hne
-  refine hT z hz1 (isPGroup_two_zpowers_of_orderOf_two hK.1) _
+  refine hT z hz1 (isPGroup_zpowers_of_two hK.1) _
     (conjSubgroup_mem_conjugateSet g (self_mem_conjugateSet K)) _ (self_mem_conjugateSet K) ?_
     hK.2.2.2.1
   intro b hb

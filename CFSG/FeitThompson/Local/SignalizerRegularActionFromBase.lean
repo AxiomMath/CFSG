@@ -7,6 +7,8 @@ import CFSG.FeitThompson.Local.SigmaCoreNormalHallDerived
 import CFSG.FeitThompson.OddOrder.MaximalSubgroupsSelfNormalizing
 import CFSG.FeitThompson.Foundations.NormalHallIntersectionHall
 import CFSG.FeitThompson.Local.SigmaCoreConjugation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -24,7 +26,7 @@ universe u
 variable {G : Type*} [Group G]
 
 theorem conjSub_eq_self_of_mem {M : Subgroup G} {g : G} (hg : g ∈ M) : conjSub g M = M := by
-  rw [conjSub_def]; exact map_conj_eq_self (inv_mem hg)
+  rw [conjSub_def]; exact map_conj_eq_self_of_mem_k (inv_mem hg)
 
 theorem mem_normalizer_of_conjSub_eq {M : Subgroup G} {a b : G}
     (h : conjSub a M = conjSub b M) : b * a⁻¹ ∈ normalizer (M : Set G) := by

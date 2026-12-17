@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig33O
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -46,7 +49,7 @@ theorem dagger (hbal : Sol78.BalanceTwoComponentInput) (hPO : S.PumpOracle) {a b
   obtain ⟨Lf, hLfL, hLfC, hLfpc, hLfsup, hcoreL, hLfX⟩ :=
     S.exists_fixedLayer_unbalanced hbal hPO ha ha1 hb hb1 hLC hLpc hLX hfJ hfB hfo hfD
   have hEf : ∀ (e : X) (he : e ∈ E),
-      (coreImage θ (S.le he)).support ⊆ (coreImage θ hfJ).supportᶜ := by
+      (coreImage θ (S.le he)).supportFinset ⊆ (coreImage θ hfJ).supportFinsetᶜ := by
     intro e he z hz
     rw [Finset.mem_compl]
     intro hz'
@@ -55,7 +58,7 @@ theorem dagger (hbal : Sol78.BalanceTwoComponentInput) (hPO : S.PumpOracle) {a b
       coreImage θ hfJ * coreImage θ (S.le he) := by
     intro e he
     have hd : (coreImage θ (S.le he)).Disjoint (coreImage θ hfJ) := by
-      rw [Perm.disjoint_iff_disjoint_support]
+      rw [Perm.disjoint_iff_disjoint_supportFinset]
       exact Finset.disjoint_of_subset_left (hEf e he) disjoint_compl_left
     exact hd.commute.eq
   have hcef : f * f⁻¹ ∈ UnbalancedLayer.coreActionKernel J := by
@@ -92,10 +95,10 @@ theorem dagger (hbal : Sol78.BalanceTwoComponentInput) (hPO : S.PumpOracle) {a b
       rcases hpair with h | h
       · rw [h]
         exact Or.inr rfl
-      · rw [h, map_conj_map_conj_of_mul_self S.t_mul_self]
+      · rw [h, map_conj_conj_of_sq S.t_mul_self]
         exact Or.inl rfl
   have hbb : ∀ N : Subgroup X, (N.map (MulAut.conj b).toMonoidHom).map
-      (MulAut.conj b).toMonoidHom = N := fun N => map_conj_map_conj_of_mul_self hb2 N
+      (MulAut.conj b).toMonoidHom = N := fun N => map_conj_conj_of_sq hb2 N
   have hLfC' : Lf ≤ Cf ⊓ centralizer ({b} : Set X) := by
     rw [inf_comm]
     exact hLfC
@@ -105,7 +108,7 @@ theorem dagger (hbal : Sol78.BalanceTwoComponentInput) (hPO : S.PumpOracle) {a b
   obtain ⟨N, hNC, hNpc, hLfN⟩ := orbit_location_in hbCf hbo hLfC' hLfpc'
   set Nb := N.map (MulAut.conj b).toMonoidHom with hNbdef
   obtain ⟨hNbC, hNbpc⟩ := isPComponent_conj hNC hNpc hbCf
-  have hCfN : Cf ≤ normalizer (Of : Set X) := Sol78.le_normalizer_map_subtype (pPrimeCore 2 ↥Cf)
+  have hCfN : Cf ≤ normalizer (Of : Set X) := LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 ↥Cf)
   have hXfle : (Oa ⊓ centralizer ({b} : Set X)) ⊓ Cf ≤ Oa ⊓ Cf :=
     inf_le_inf_right _ inf_le_left
   have hbalpair : ∀ K : Subgroup X, (K = Mf ∨ K = Mft) →
@@ -128,7 +131,7 @@ theorem dagger (hbal : Sol78.BalanceTwoComponentInput) (hPO : S.PumpOracle) {a b
     have h1 := hpairb Nb hNb
     rwa [hNbdef, hbb] at h1
   have hEJf : ∀ e ∈ E, e ∈ Jf := fun e he =>
-    hinvf e (S.le he) (mem_centralizer_iff.mp hfB e (mem_sup_left he))
+    hinvf e (S.le he) (mem_centralizer_iff.mp hfB e (Subgroup.mem_sup_left he))
       ⟨1, by rw [pow_one, sq]; exact S.mul_self_of_mem_E he⟩ (hEf e he)
   have hEK : ∀ K : Subgroup X, K ≤ Cf → IsPComponent 2 (K.subgroupOf Cf) →
       ¬ (K = Mf ∨ K = Mft) → E ≤ UnbalancedLayer.coreActionKernel K := by
@@ -157,17 +160,17 @@ theorem dagger (hbal : Sol78.BalanceTwoComponentInput) (hPO : S.PumpOracle) {a b
         (centralizer ({b} : Set X) ⊓ Cf).subtype := by
     refine le_pPrimeCore_map (le_inf inf_le_right (inf_le_left.trans (map_subtype_le _))) ?_ ?_
     · intro g hg
-      exact inf_mem_normalizer' (hCfN hg.2) (le_normalizer hg.1)
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hCfN hg.2) (le_normalizer hg.1)
     · have h1 : Nat.card ↥(Of ⊓ centralizer ({b} : Set X)) ∣ Nat.card Of :=
         card_dvd_of_le inf_le_left
       rw [hOfdef, card_map_of_injective Cf.subtype_injective] at h1
       exact Nat.Coprime.coprime_dvd_right h1 pPrimeCore_coprime_card
-  have hLfperf : ⁅Lf, Lf⁆ = Lf := UnbalancedCorr.commutator_eq_of_isPComponent hLfC hLfpc
+  have hLfperf : ⁅Lf, Lf⁆ = Lf := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hLfC hLfpc
   have hLfq : Nontrivial (↥Lf ⧸ pPrimeCore 2 ↥Lf) :=
     LocalCores.isQuasisimple_nontrivial
       ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 Lf _ hLfC).mp hLfpc).2.2
   intro e he
-  have heB : e ∈ E ⊔ zpowers y := mem_sup_left he
+  have heB : e ∈ E ⊔ zpowers y := Subgroup.mem_sup_left he
   have heb : e ∈ centralizer ({b} : Set X) :=
     mem_centralizer_singleton_iff.mpr (S.comm_of_mem heB hb)
   have hef : e ∈ Cf := mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hfB e heB)

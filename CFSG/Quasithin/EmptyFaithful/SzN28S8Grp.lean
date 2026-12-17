@@ -9,29 +9,6 @@ namespace CFSG.Quasithin.SzN28
 open Equiv
 open scoped commutatorElement
 
-theorem isQuasisimple_of_simple {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hnc : ∃ a b : Q, a * b ≠ b * a) : CFSG.Open.IsQuasisimple Q := by
-  have hcen : Subgroup.center Q = ⊥ := by
-    rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center Q) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnc
-      apply hab
-      have : a ∈ Subgroup.center Q := by rw [h]; exact Subgroup.mem_top a
-      exact (Subgroup.mem_center_iff.mp this b).symm
-  refine ⟨?_, ?_⟩
-  · rcases Subgroup.Normal.eq_bot_or_eq_top (commutator Q) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnc
-      apply hab
-      have h1 : ⁅a, b⁆ ∈ commutator Q := Subgroup.commutator_mem_commutator
-        (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_def] at h1
-      calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
-        _ = b * a := by rw [h1, one_mul]
-    · exact h
-  · exact ((QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot).isSimpleGroup
-
 theorem perm8_normal_data {Γ : Type*} [Group Γ] (e : Γ ≃* Perm (Fin 8)) :
     ∃ A : Subgroup Γ, A.Normal ∧ Nat.card A = 20160 ∧ IsSimpleGroup ↥A ∧
       (∀ N : Subgroup Γ, N.Normal → N ≠ ⊥ → A ≤ N) ∧ CFSG.Open.IsComponentOf A ⊤ ∧
@@ -80,7 +57,7 @@ theorem perm8_normal_data {Γ : Type*} [Group Γ] (e : Γ ≃* Perm (Fin 8)) :
     rw [hid, Subgroup.map_id] at hmap
     exact hmap
   · refine ⟨le_top, CFSG.Open.IsSubnormal.step le_top ?_ (CFSG.Open.IsSubnormal.refl _),
-      isQuasisimple_of_simple hAnc⟩
+      HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hAnc⟩
     exact hAnormal.subgroupOf ⊤
   · intro g h hg hh
     rw [hAmem] at hg hh ⊢

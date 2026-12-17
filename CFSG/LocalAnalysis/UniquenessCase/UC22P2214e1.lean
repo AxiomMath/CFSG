@@ -5,19 +5,13 @@ import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 import CFSG.LocalAnalysis.EvenBN.GMSK.U3Facts
 import CFSG.Holt.General.DLineTools
 import CFSG.Milestones.ASVolI.A3Aut.SBSp4
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 
 open CFSG.Open Subgroup
-
-theorem uc22p2214_bor_sylow {X : Type} [Group X] [Finite X] {S : Subgroup X}
-    (hS : CFSG.ABGLocalTools.IsSylowOf 2 S ⊤) : ∃ Q : Sylow 2 X, (Q : Subgroup X) = S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, hp, hidx⟩ := CFSG.ABGLocalTools.isSylowOf_iff.mp hS
-  rw [Subgroup.relIndex_top_right] at hidx
-  exact ⟨hp.toSylow hidx, rfl⟩
 
 theorem uc22p2214_bor_bender_L2 {X : Type} [Group X] {n : ℕ} (hX : IsL2 X n) : fusionIsBenderGroup X :=
   CFSG.QuasithinUnique.A5.C25.fusionIsBenderGroup_of_isPSL
@@ -28,7 +22,7 @@ theorem uc22p2214_bor_bender_Sz {X : Type} [Group X] {n : ℕ} (hX : IsSz X n) :
   exact Or.inr (Or.inr ⟨a, ha, he⟩)
 
 theorem uc22p2214_bor_bender_U3 {X : Type} [Group X] {n : ℕ} (hX : IsU3 X n) : fusionIsBenderGroup X :=
-  Or.inr (Or.inl ⟨n, CFSG.LocalAnalysis.EvenBN.GMSK.two_le_of_lieModel_PSU3 hX,
+  Or.inr (Or.inl ⟨n, InS3.two_le_of_lieModel_psu3 hX,
     CFSG.LocalAnalysis.EvenBN.GMSK.exists_mulEquiv_psu3_of_lieModel_PSU3 hX⟩)
 
 theorem uc22p2214_bor_not_isSolvable {X : Type} [Group X] [Finite X] (hB : fusionIsBenderGroup X) :
@@ -42,7 +36,7 @@ theorem uc22p2214_bor_not_isSolvable {X : Type} [Group X] [Finite X] (hB : fusio
     exact h
   obtain ⟨E, -, hE⟩ := CFSG.LocalAnalysis.EvenBN.GMSK.exists_four_of_fusionBenderBorel hBor h4f
   have h4 : 4 ∣ Nat.card X := hE ▸ Subgroup.card_subgroup_dvd_card E
-  obtain ⟨a, b, hab⟩ := CFSG.LocalAnalysis.EvenBN.GMSK.exists_mul_ne_of_four_dvd_card h4
+  obtain ⟨a, b, hab⟩ := exists_noncomm_of_simple h4
   exact hab (IsSimpleGroup.comm_iff_isSolvable.mpr hsolv a b)
 
 theorem uc22p2214_bor_ne_top_of_bender {X : Type} [Group X] [Finite X] (hB : fusionIsBenderGroup X)
@@ -55,7 +49,7 @@ theorem uc22p2214_bor_solvBorel_of_bender {X : Type} [Group X] [Finite X] (hB : 
     {S : Subgroup X} (hS : CFSG.ABGLocalTools.IsSylowOf 2 S ⊤) {Y : Subgroup X} (hSY : S ≤ Y)
     (hY : Group.IsSolvable ↥Y) : Y ≤ normalizer (S : Set X) := by
   have : IsSimpleGroup X := CFSG.QuasithinUnique.RankOneRecog.isSimpleGroup_of_fusionIsBenderGroup hB
-  obtain ⟨Q, rfl⟩ := uc22p2214_bor_sylow hS
+  obtain ⟨Q, rfl⟩ := RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hS
   exact CFSG.QuasithinUnique.Bridge.Over.le_normalizer_of_bender hB Q hSY (uc22p2214_bor_ne_top_of_bender hB hY)
 
 theorem uc22p2214_bor_sp4_model {X : Type} [Group X] {n : ℕ} (hX : IsSp4 X n) :

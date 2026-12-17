@@ -4,6 +4,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ClassicalInvolution.Balance.BootstrapAlphaConst
 public import CFSG.ClassicalInvolution.Balance.LocalBalance.Faithful
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,35 +21,6 @@ namespace Lemma54Proof
 section Normalizers
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_of_forall_commute {H : Subgroup G} {x : G}
-    (hx : ∀ h ∈ H, x * h = h * x) : x ∈ Subgroup.normalizer (H : Set G) := by
-  refine Subgroup.centralizer_le_normalizer (H : Set G) ?_
-  rw [Subgroup.mem_centralizer_iff]
-  intro h hh
-  exact (hx h hh).symm
-
-theorem mem_normalizer_sup {x : G} {H K : Subgroup G} (hH : x ∈ Subgroup.normalizer (H : Set G))
-    (hK : x ∈ Subgroup.normalizer (K : Set G)) :
-    x ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  have h1 : conjSub x H = H := conjSub_eq_of_mem_normalizer hH
-  have h2 : conjSub x K = K := conjSub_eq_of_mem_normalizer hK
-  apply mem_normalizer_of_conjSub_eq
-  unfold conjSub at h1 h2 ⊢
-  rw [Subgroup.map_sup, h1, h2]
-
-theorem mem_normalizer_commutator {x : G} {H K : Subgroup G}
-    (hH : x ∈ Subgroup.normalizer (H : Set G)) (hK : x ∈ Subgroup.normalizer (K : Set G)) :
-    x ∈ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  have h1 : conjSub x H = H := conjSub_eq_of_mem_normalizer hH
-  have h2 : conjSub x K = K := conjSub_eq_of_mem_normalizer hK
-  apply mem_normalizer_of_conjSub_eq
-  unfold conjSub at h1 h2 ⊢
-  rw [Subgroup.map_commutator, h1, h2]
-
-theorem le_normalizer_of_le {B A : Subgroup G} (hB : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x)
-    (hAB : A ≤ B) : B ≤ Subgroup.normalizer (A : Set G) := fun x hx =>
-  mem_normalizer_of_forall_commute fun a ha => hB x hx a (hAB ha)
 
 end Normalizers
 
@@ -77,15 +50,6 @@ theorem commutator_commutator_eq {P Y : Subgroup G} (hP : IsPGroup 2 P)
     (hPY : P ≤ Subgroup.normalizer (Y : Set G)) (hY : Odd (Nat.card Y)) :
     ⁅⁅Y, P⁆, P⁆ = ⁅Y, P⁆ :=
   commutator_commutator_eq_of_isPGroup hP hY hPY
-
-omit [Finite G] in
-theorem commutator_le_self {P Y : Subgroup G} (hPY : P ≤ Subgroup.normalizer (Y : Set G)) :
-    ⁅Y, P⁆ ≤ Y :=
-  CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing Y P hPY
-
-omit [Finite G] in
-theorem isPGroup_two {A : Subgroup G} (hA : IsElemAbelian 2 A) : IsPGroup 2 A :=
-  CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup 2 A hA
 
 end Coprime
 
@@ -149,7 +113,7 @@ theorem commutator_involutionOddCore_le_uCore (hB : IsElemAbelian 2 B) (h8 : 8 �
   rw [Subgroup.commutator_le]
   intro h hh a ha
   obtain ⟨u, hu, t, ht, rfl⟩ :=
-    (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing _ _ hT h).mp hh
+    (mem_sup_of_normalizing _ _ hT h).mp hh
   have hta : t * a = a * t :=
     (Subgroup.mem_centralizer_iff.mp (centralOddCore_le_centralizer B ht) a (hAB ha)).symm
   have hta' : t * a * t⁻¹ = a := by rw [hta]; group

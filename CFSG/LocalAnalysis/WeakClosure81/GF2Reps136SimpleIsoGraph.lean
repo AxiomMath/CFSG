@@ -46,25 +46,6 @@ lemma w1369_ta_exists_mulEquiv_of_secIsoOn {Q : Type} [CommGroup Q] {Λ : Subgro
   rw [he_val, he_val]
   exact h1
 
-lemma w1369_ta_SecIsoOn_symm {Q : Type} [CommGroup Q] {Λ : Subgroup (MulAut Q)}
-    {A B : Subgroup Q} (h : SecIsoOn Λ A ⊥ B ⊥) : SecIsoOn Λ B ⊥ A ⊥ := by
-  obtain ⟨e, he⟩ := w1369_ta_exists_mulEquiv_of_secIsoOn h
-  have hSA : StableUnder Λ A := h.2.2.1
-  have hSB : StableUnder Λ B := h.2.2.2.2.1
-  refine w1369_ta_SecIsoOn_of_mulEquiv hSB hSA e.symm ?_
-  intro g hg y
-  let z : ↥A := e.symm y
-  have hz : e z = y := e.apply_symm_apply y
-  have h1 : e (e.symm ⟨g (y : Q), hSB g hg (y : Q) y.2⟩) =
-      e ⟨g (z : Q), hSA g hg (z : Q) z.2⟩ := by
-    rw [e.apply_symm_apply]
-    apply Subtype.ext
-    rw [he g hg z]
-    exact congrArg g (congrArg Subtype.val hz.symm)
-  have h2 := e.injective h1
-  change ((e.symm ⟨g (y : Q), hSB g hg (y : Q) y.2⟩ : ↥A) : Q) = g ((z : ↥A) : Q)
-  rw [h2]
-
 lemma w1369_ta_SecIsoOn_I_of_mem_supp {Q : Type} [CommGroup Q] {Λ : Subgroup (MulAut Q)}
     {k : ℕ} {I : Fin k → Subgroup Q} (P : w1369_ta_Proj I Λ)
     (hstab : ∀ i, StableUnder Λ (I i))
@@ -113,7 +94,7 @@ lemma w1369_ta_eq_I_of_SecIsoOn_I {Q : Type} [CommGroup Q] {Λ : Subgroup (MulAu
   refine w1369_ta_eq_I_of_supp_subset P hsimple hS (fun j hj => ?_)
   by_contra hjc
   have h1 : SecIsoOn Λ (I j) ⊥ S ⊥ := w1369_ta_SecIsoOn_I_of_mem_supp P hstab hsimple hS hj
-  have h2 : SecIsoOn Λ S ⊥ (I c) ⊥ := w1369_ta_SecIsoOn_symm hSc
+  have h2 : SecIsoOn Λ S ⊥ (I c) ⊥ := w16g_secIsoOn_symm hSc
   exact hnon j hjc (secIsoOn_trans h1 h2)
 
 lemma w1369_ta_le_sup_pair {Q : Type} [CommGroup Q] {Λ : Subgroup (MulAut Q)}

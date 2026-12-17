@@ -13,14 +13,10 @@ public import CFSG.Certificates.FusionF2
 public import CFSG.Certificates.WordSubgroupHom
 public import CFSG.ClassicalGroups.SpecialLinear.InvariantForms
 public import CFSG.ClassicalGroups.SpecialLinear.NaturalDualSum
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Rank1
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Generic
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.GroupTheory.HuppertProduct.Quotient
 public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalClassical
 public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalRows
@@ -91,8 +87,6 @@ public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -167,17 +161,18 @@ public import CFSG.SignalizerFunctorTheorem.CatalogBridge.StabilizerLift
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Gaschutz
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate9530
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
 
 public section
 
@@ -233,17 +228,6 @@ lemma quad_add_KF3p [CharP K 2] (b c0 : K) (v w : Fin (2 - 1) ⊕ Fin (2 - 1) �
     StatedQuadMinus 2 K b c0 (v + w) = StatedQuadMinus 2 K b c0 v +
       StatedQuadMinus 2 K b c0 w + minusFormKF3p b v w := by
   simpa using quad_add_smul_KF3p b c0 v w 1
-
-lemma aniso_KF3p {b c0 : K} (hirr : ∀ s : K, s ^ 2 + b * s + c0 ≠ 0) {p r : K}
-    (h : p ^ 2 + b * p * r + c0 * r ^ 2 = 0) : p = 0 ∧ r = 0 := by
-  by_cases hr : r = 0
-  · subst hr
-    exact ⟨by simpa using h, rfl⟩
-  · exfalso
-    apply hirr (p / r)
-    have e : (p / r) ^ 2 + b * (p / r) + c0 = (p ^ 2 + b * p * r + c0 * r ^ 2) / r ^ 2 := by
-      field_simp
-    rw [e, h, zero_div]
 
 lemma eq_zero_of_coords_KF3p (z : Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2 → K)
     (hX : cX z = 0) (hY : cY z = 0) (hP : cP z = 0) (hR : cR z = 0) : z = 0 := by
@@ -323,7 +307,7 @@ lemma minus_witt_KF3p [CharP K 2] {b c0 : K} (hirr : ∀ s : K, s ^ 2 + b * s + 
   set z := α • w₁ + β • w₂ with hz
   have hzP : cP z = 0 ∧ cR z = 0 := by
     rw [quad_minus_eq, hzX] at hQz
-    exact aniso_KF3p hirr (by linear_combination hQz)
+    exact binary_eq_zero hirr (by linear_combination hQz)
   have hzY : cY z ≠ 0 := fun hY =>
     hz0 (eq_zero_of_coords_KF3p z hzX hY hzP.1 hzP.2)
   have hexp : ∀ w, minusFormKF3p b z w = α * minusFormKF3p b w₁ w + β * minusFormKF3p b w₂ w := by
@@ -352,10 +336,10 @@ lemma minus_witt_KF3p [CharP K 2] {b c0 : K} (hirr : ∀ s : K, s ^ 2 + b * s + 
     exact (mul_eq_zero.mp h).resolve_right hzY
   have hPR₁ : cP w₁ = 0 ∧ cR w₁ = 0 := by
     rw [quad_minus_eq, hXw₁] at h₁
-    exact aniso_KF3p hirr (by linear_combination h₁)
+    exact binary_eq_zero hirr (by linear_combination h₁)
   have hPR₂ : cP w₂ = 0 ∧ cR w₂ = 0 := by
     rw [quad_minus_eq, hXw₂] at h₂
-    exact aniso_KF3p hirr (by linear_combination h₂)
+    exact binary_eq_zero hirr (by linear_combination h₂)
   have hsum : cY w₂ • w₁ + cY w₁ • w₂ = 0 := by
     apply eq_zero_of_coords_KF3p
     · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, hXw₁, hXw₂]
@@ -613,27 +597,15 @@ lemma statedQuadPlus_eq_det (v : Fin 2 ⊕ Fin 2 → K) :
     Matrix.empty_val', Matrix.cons_val_fin_one]
   linear_combination (v (.inl 1) * v (.inr 1)) * h2
 
-omit [Finite K] [CharP K 2] in
-lemma sl_mul_inv_KF3p (A : Matrix.SpecialLinearGroup (Fin 2) K) :
-    (A : Matrix (Fin 2) (Fin 2) K) * ((A⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) :
-      Matrix (Fin 2) (Fin 2) K) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one]
-
-omit [Finite K] [CharP K 2] in
-lemma inv_sl_mul_KF3p (A : Matrix.SpecialLinearGroup (Fin 2) K) :
-    ((A⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) *
-      (A : Matrix (Fin 2) (Fin 2) K) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one]
-
 @[expose] def glLmKF3p (A : Matrix.SpecialLinearGroup (Fin 2) K) : GL (Fin 2 ⊕ Fin 2) K where
   val := LinearMap.toMatrix' (lmKF3p (A : Matrix (Fin 2) (Fin 2) K))
   inv := LinearMap.toMatrix' (lmKF3p ((A⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) :
     Matrix (Fin 2) (Fin 2) K))
   val_inv := by
-    rw [← LinearMap.toMatrix'_mul, lmKF3p_mul, sl_mul_inv_KF3p, lmKF3p_one,
+    rw [← LinearMap.toMatrix'_mul, lmKF3p_mul, coe_mul_inv_SL, lmKF3p_one,
       LinearMap.toMatrix'_one]
   inv_val := by
-    rw [← LinearMap.toMatrix'_mul, lmKF3p_mul, inv_sl_mul_KF3p, lmKF3p_one,
+    rw [← LinearMap.toMatrix'_mul, lmKF3p_mul, coe_inv_mul_SL, lmKF3p_one,
       LinearMap.toMatrix'_one]
 
 @[expose] def glRmKF3p (C : Matrix.SpecialLinearGroup (Fin 2) K) : GL (Fin 2 ⊕ Fin 2) K where
@@ -641,10 +613,10 @@ lemma inv_sl_mul_KF3p (A : Matrix.SpecialLinearGroup (Fin 2) K) :
   inv := LinearMap.toMatrix' (rmKF3p ((C⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) :
     Matrix (Fin 2) (Fin 2) K))
   val_inv := by
-    rw [← LinearMap.toMatrix'_mul, rmKF3p_mul, inv_sl_mul_KF3p, rmKF3p_one,
+    rw [← LinearMap.toMatrix'_mul, rmKF3p_mul, coe_inv_mul_SL, rmKF3p_one,
       LinearMap.toMatrix'_one]
   inv_val := by
-    rw [← LinearMap.toMatrix'_mul, rmKF3p_mul, sl_mul_inv_KF3p, rmKF3p_one,
+    rw [← LinearMap.toMatrix'_mul, rmKF3p_mul, coe_mul_inv_SL, rmKF3p_one,
       LinearMap.toMatrix'_one]
 
 omit [Finite K] [CharP K 2] in
@@ -852,12 +824,6 @@ lemma factorTwo_isSL :
   ⟨K, inferInstance, inferInstance, rfl, ⟨(MonoidHom.ofInjective rhoRKF3p_injective).symm.trans
     (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K)⟩⟩
 
-omit [CharP K 2] in
-lemma card_SL_KF3p :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) = Nat.card K * (Nat.card K ^ 2 - 1) :=
-  (Nat.card_congr (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K).toEquiv).trans
-    (CFSG.Open.StatedAPI.card_statedSL_two K)
-
 lemma card_omega_plus_nat (h4 : 4 ≤ Nat.card K) :
     Nat.card ↥(StatedOmega (StatedQuadPlus 2 K)) = Nat.card K ^ 2 * (Nat.card K ^ 2 - 1) ^ 2 := by
   have h := orthE2_card_omega_plus_two h4
@@ -900,7 +866,7 @@ lemma psiKF3p_injective : Function.Injective (psiKF3p (K := K)) := by
 lemma card_range_psi :
     Nat.card (psiKF3p (K := K)).range = Nat.card K ^ 2 * (Nat.card K ^ 2 - 1) ^ 2 := by
   rw [← Nat.card_congr (MonoidHom.ofInjective psiKF3p_injective).toEquiv, Nat.card_prod,
-    card_SL_KF3p]
+    card_specialLinearGroup_two]
   ring
 
 lemma range_psi_eq_omega (h4 : 4 ≤ Nat.card K) :
@@ -1014,19 +980,13 @@ lemma uLo_eq_one {y : K} (h : uLoKF3p y = 1) : y = 0 := by
 @[expose] def thetaKF3p (x y : K) : GL (Fin 2 ⊕ Fin 2) K :=
   rhoLKF3p (uUpKF3p x) * rhoRKF3p (uLoKF3p (-y))
 
-lemma theta_mul_aux {G : Type*} [Group G] (L L' R R' : G) (h : L' * R = R * L') :
-    L * L' * (R * R') = L * R * (L' * R') := by
-  simp only [mul_assoc]
-  rw [← mul_assoc L' R, h]
-  simp only [mul_assoc]
-
 omit [Finite K] [CharP K 2] in
 lemma theta_add (x x' y y' : K) :
     thetaKF3p (x + x') (y + y') = thetaKF3p x y * thetaKF3p x' y' := by
   unfold thetaKF3p
   rw [uUp_add, neg_add, uLo_add]
   simp only [map_mul]
-  exact theta_mul_aux _ _ _ _ (rho_commute _ _)
+  exact swap_middle _ _ _ _ (rho_commute _ _)
 
 @[expose] def thetaHomKF3p : Multiplicative (K × K) →* GL (Fin 2 ⊕ Fin 2) K :=
   MonoidHom.mk' (fun p => thetaKF3p (Multiplicative.toAdd p).1 (Multiplicative.toAdd p).2)
@@ -1064,18 +1024,6 @@ lemma sylowP0_mem_param {g : GL (Fin 2 ⊕ Fin 2) K} (hg : g ∈ sylowP0KF3p (K 
     ∃ x y : K, g = thetaKF3p x y := by
   obtain ⟨p, rfl⟩ := hg
   exact ⟨(Multiplicative.toAdd p).1, (Multiplicative.toAdd p).2, rfl⟩
-
-lemma factorization_two_pow_mul_odd {a m : ℕ} (hm : Odd m) :
-    (2 ^ a * m).factorization 2 = a := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact (Nat.not_even_iff_odd.mpr hm) ⟨0, rfl⟩
-  have hndvd : ¬ 2 ∣ m := by
-    intro h
-    exact (Nat.not_even_iff_odd.mpr hm) (even_iff_two_dvd.mpr h)
-  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hndvd, add_zero]
 
 lemma sylow_conj_KF3p (h4 : 4 ≤ Nat.card K) (A : Subgroup (GL (Fin 2 ⊕ Fin 2) K))
     (hA : A ≤ StatedOmega (StatedQuadPlus 2 K)) (hcard : Nat.card A = Nat.card K) :

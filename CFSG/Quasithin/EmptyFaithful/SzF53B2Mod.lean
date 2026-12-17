@@ -236,7 +236,7 @@ theorem card_eq_sq_centralizer {M S Y : Subgroup G} (hY : IsElemAbelian 2 Y)
     intro a b
     apply Subtype.ext
     apply Subtype.ext
-    exact F7.isElemAbelian_comm hY a.2 b.2
+    exact StandardType.a8nr_comm_of_mem hY a.2 b.2
   have hsq : ∀ y : ↥(Y.subgroupOf M), y * y = 1 := by
     intro y
     apply Subtype.ext

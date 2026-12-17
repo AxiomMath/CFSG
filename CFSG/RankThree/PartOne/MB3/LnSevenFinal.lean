@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.MB3.FieldTail
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Adapters.StatedSLTwoField
 
 public section
 
@@ -28,19 +29,6 @@ theorem isSimpleGroup_sl_two {m : ℕ} (hm : 3 ≤ m) :
   exact ((CFSG.RankThree.PartOne.Sec109.projectiveSLEquivSL_two (K := ZMod 2) (by simp)
     (by omega)).trans (LinearCover.projectiveSpecialLinearEquivProjectiveSL m (ZMod 2)).symm
     ).isSimpleGroup
-
-theorem statedModel_two {m : ℕ} (hm : 3 ≤ m) {H : Type} [Group H]
-    (e : H ≃* SpecialLinearGroup (Fin m) (ZMod 2)) : StatedClassicalModel H .PSL m 2 1 := by
-  refine ⟨⟨Nat.prime_two, le_rfl, by omega, ?_, ?_⟩, ZMod 2, inferInstance, inferInstance,
-    by simp, ⟨e.trans (slEquivStatedProj m (by omega))⟩⟩
-  · intro h
-    have := congrArg Prod.fst h
-    simp at this
-    omega
-  · intro h
-    have := congrArg Prod.fst h
-    simp at this
-    omega
 
 theorem statedModel_F8 {H : Type} [Group H] (e : H ≃* SpecialLinearGroup (Fin 2) F8) :
     StatedClassicalModel H .PSL 2 2 3 := by
@@ -104,7 +92,7 @@ theorem compModel_inf_centralizer {k : ℕ} (hk : k ≤ 1) {G : Type} [Group G] 
 
 theorem fieldComponentsLn2_holds : FieldComponentsLn2 := by
   intro G _ _ L n hn hL b hb hb7 E hE hcomp
-  obtain ⟨θ⟩ := CFSG.RankThree.PartOne.Sec109.exists_mulEquiv_sl_two hL
+  obtain ⟨θ⟩ := Open.StatedAPI.nonempty_mulEquiv_specialLinear_zmod_two_of_psl hL
   obtain ⟨k, hk, rfl⟩ : ∃ k : ℕ, k ≤ 1 ∧ n = 6 + k := by
     rcases hn with rfl | rfl
     · exact ⟨0, by norm_num, rfl⟩
@@ -116,7 +104,7 @@ theorem fieldComponentsLn2_holds : FieldComponentsLn2 := by
   · left
     have h3 : 6 + k - 3 = 3 + k := by omega
     rw [h3]
-    exact statedModel_two (by omega) ((e.trans f).trans (slReEquiv finSumFinEquiv))
+    exact StandardType.FF81.PropOne.statedClassicalModel_of_mulEquiv_SL (by omega) ((e.trans f).trans (slReEquiv finSumFinEquiv))
   · right
     exact statedModel_F8 (e.trans f)
 

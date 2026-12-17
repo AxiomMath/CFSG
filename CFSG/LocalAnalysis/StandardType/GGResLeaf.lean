@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGWeylCasePrime
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyDichotomy
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyUDefs
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -164,7 +165,7 @@ theorem GGResHyp.Bs_le_normalizer_J {G : Type} [Group G] [Finite G] {p : ℕ} {B
   have hBsB : GGBstar p B Bs := hcfg.2.1
   have hDJ : LargeEvenStdSubPre p B x L D J := hcfg.2.2.1
   have hN : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hH.2.2.1.1
+    ggInnerDiagOn_le_normalizer hH.2.2.1.1
   exact GGDichotomy.le_normalizer_stdSub
     (fun a ha b hb => congrArg Subtype.val (hBsB.2.1.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩))
     hBsB.1 hDJ hN
@@ -298,3 +299,89 @@ theorem GGResHyp.pow_le_card_range_gamma_J_of_torusLift {G : Type} [Group G] [Fi
   hH.1.pow_le_card_range_gamma_J_of_torusLift hH.Bs_le_normalizer_J θ hT
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem l6aF_x_ne_one {G : Type} [Group G] [Finite G] {p : ℕ}
+    {B Bs L D J : Subgroup G} {x : G} {y : G} {K : Subgroup G}
+    (hH : GGResHyp p B Bs x L D J y K) : x ≠ 1 := by
+  intro hx1
+  have hp : p.Prime := hH.1.tableB_facts.1
+  have hpre := hH.1.2.2.1
+  have hDcard : Nat.card D = p ^ 2 := hpre.2.2.1
+  have hDea := hpre.2.1
+  have hDgen : D = Subgroup.closure ({x, y} : Set G) := hH.2.2.2.2.1.2.1
+  have hyD : y ∈ D := by rw [hDgen]; exact Subgroup.subset_closure (by simp)
+  have hyp : y ^ p = 1 := hDea.2 y hyD
+  have hDle : D ≤ Subgroup.zpowers y := by
+    rw [hDgen, hx1, Subgroup.closure_le]
+    intro a ha
+    have ha' : a = 1 ∨ a = y := by simpa using ha
+    rcases ha' with h | h
+    · rw [h]; exact Subgroup.one_mem _
+    · rw [h]; exact Subgroup.mem_zpowers y
+  have hyle : Nat.card (Subgroup.zpowers y) ≤ p := by
+    rw [Nat.card_zpowers]
+    exact orderOf_le_of_pow_eq_one hp.pos hyp
+  have hcon : p ^ 2 ≤ p := by
+    calc p ^ 2 = Nat.card D := hDcard.symm
+      _ ≤ Nat.card (Subgroup.zpowers y) := Subgroup.card_le_of_le hDle
+      _ ≤ p := hyle
+  nlinarith [hcon, hp.two_le]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem ggRC_y_ne_one {G : Type} [Group G] [Finite G] {p : ℕ}
+    {B Bs L D J : Subgroup G} {x : G} {y : G} {K : Subgroup G}
+    (hH : GGResHyp p B Bs x L D J y K) : y ≠ 1 := by
+  intro hy1
+  have hp : p.Prime := hH.1.tableB_facts.1
+  have hpre := hH.1.2.2.1
+  have hDcard : Nat.card D = p ^ 2 := hpre.2.2.1
+  have hDea := hpre.2.1
+  have hxD : x ∈ D := hpre.2.2.2.1
+  have hDgen : D = Subgroup.closure ({x, y} : Set G) := hH.2.2.2.2.1.2.1
+  have hxp : x ^ p = 1 := hDea.2 x hxD
+  have hDle : D ≤ Subgroup.zpowers x := by
+    rw [hDgen, hy1, Subgroup.closure_le]
+    intro a ha
+    have ha' : a = x ∨ a = 1 := by simpa using ha
+    rcases ha' with h | h
+    · rw [h]; exact Subgroup.mem_zpowers x
+    · rw [h]; exact Subgroup.one_mem _
+  have hxle : Nat.card (Subgroup.zpowers x) ≤ p := by
+    rw [Nat.card_zpowers]
+    exact orderOf_le_of_pow_eq_one hp.pos hxp
+  have hcon : p ^ 2 ≤ p := by
+    calc p ^ 2 = Nat.card D := hDcard.symm
+      _ ≤ Nat.card (Subgroup.zpowers x) := Subgroup.card_le_of_le hDle
+      _ ≤ p := hxle
+  nlinarith [hcon, hp.two_le]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.SympMinus
+open CFSG
+open CFSG.Assembly
+
+public theorem sympMinus_J_ne_K {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {B Bs : Subgroup G}
+    {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
+    (hH : GGResHyp p B Bs x L D J y K) : J ≠ K := by
+  have hp : p.Prime := Fact.out
+  have hBs : IsElemAbelian p Bs := hH.1.2.1.2.1
+  have hnb : GGNbr p B x D J y K := hH.2.2.2.2.1
+  have hyBs : y ∈ Bs := hH.1.2.1.1 hnb.1.2.1
+  have hy1 : y ≠ 1 := hnb.1.2.2.1
+  intro hJK
+  have hD : D = B ⊓ Subgroup.centralizer (J : Set G) := hH.1.2.2.1.2.2.2.2.2.2
+  have hDcard : Nat.card D = p ^ 2 := hH.1.2.2.1.2.2.1
+  rw [hJK, inf_centralizer_eq_zpowers_of_sHat hnb.1] at hD
+  rw [hD, Nat.card_zpowers, orderOf_eq_prime (hBs.2 y hyBs) hy1] at hDcard
+  have : 1 < p := hp.one_lt
+  nlinarith
+
+end CFSG.StandardType.SympMinus

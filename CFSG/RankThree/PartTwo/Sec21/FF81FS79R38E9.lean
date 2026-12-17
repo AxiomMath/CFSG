@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79R38Gen
 public import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79R1KBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 @[expose] public section
 
@@ -13,12 +16,6 @@ open CFSG.RankThree.PartTwo.Sec21.FF79 Equiv
 namespace R38K
 
 variable {H : Type} [Group H] [Finite H]
-
-omit [Finite H] in
-theorem pow_three_of_mem_zpowers {b y : H} (hb3 : b ^ 3 = 1) (hy : y ∈ Subgroup.zpowers b) :
-    y ^ 3 = 1 := by
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hb3, one_zpow]
 
 omit [Finite H] in
 theorem cen_of_ctl {b β : H} (hb3 : b ^ 3 = 1) (hbβ : b * β = β * b) (hC : CtlEq b β)
@@ -62,14 +59,14 @@ theorem cen_of_ctl {b β : H} (hb3 : b ^ 3 = 1) (hbβ : b * β = β * b) (hC : C
   set e : H := b' * b⁻¹ with he
   have hq₂mem : q₂ ∈ Opp 3 (Nor (Subgroup.zpowers β)) :=
     (Opp 3 (Nor (Subgroup.zpowers β))).mul_mem hq
-      (L14.Opp_conj_mem hb'N ((Opp 3 (Nor (Subgroup.zpowers β))).inv_mem hq))
+      (FF79.m42_Opp_conj_mem hb'N ((Opp 3 (Nor (Subgroup.zpowers β))).inv_mem hq))
   have hdqe : d = q₂ * e := by
     rw [hd, hq₂, he, hxqm, hb']
     group
   have hcube : d ^ 3 ∈ Opp 3 (Nor (Subgroup.zpowers β)) := by
-    have h1 : e * q₂ * e⁻¹ ∈ Opp 3 (Nor (Subgroup.zpowers β)) := L14.Opp_conj_mem heN hq₂mem
+    have h1 : e * q₂ * e⁻¹ ∈ Opp 3 (Nor (Subgroup.zpowers β)) := FF79.m42_Opp_conj_mem heN hq₂mem
     have h2 : e * (e * q₂ * e⁻¹) * e⁻¹ ∈ Opp 3 (Nor (Subgroup.zpowers β)) :=
-      L14.Opp_conj_mem heN h1
+      FF79.m42_Opp_conj_mem heN h1
     have e3 : d ^ 3 = q₂ * (e * q₂ * e⁻¹) * (e * (e * q₂ * e⁻¹) * e⁻¹) * e ^ 3 := by
       rw [hdqe, pow_three', pow_three']
       group
@@ -140,7 +137,7 @@ theorem exists_beta {b c : H} (hb : orderOf b = 3) (hc : orderOf c = 3) (hbc : b
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     exact Commute.zpow_zpow hbc' i j
-  rw [CFSG.RankThree.PartTwo.Sec21.FF81.closure_pair_eq_sup] at ha
+  rw [ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers] at ha
   obtain ⟨x, hx, y, hy, hxy⟩ := (CFSG.mem_sup_of_commute hcomm).mp ha
   subst hxy
   rcases hbcases x hx with h1 | h1 | h1 <;> rcases hccases y hy with h2 | h2 | h2 <;>
@@ -158,43 +155,6 @@ theorem exists_beta {b c : H} (hb : orderOf b = 3) (hc : orderOf c = 3) (hbc : b
       (by rw [(Commute.pow_pow hbc' 2 2).mul_pow 2, hb2, hc2]))))
 
 omit [Finite H] in
-theorem B_comm_gen {b c : H} (hbc : b * c = c * b) {u v : H}
-    (hu : u ∈ Subgroup.closure ({b, c} : Set H)) (hv : v ∈ Subgroup.closure ({b, c} : Set H)) :
-    u * v = v * u := by
-  have hcomm : ∀ a ∈ Subgroup.zpowers b, ∀ x ∈ Subgroup.zpowers c, Commute a x := by
-    intro a ha x hx
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-    obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    exact Commute.zpow_zpow hbc i j
-  rw [closure_pair_eq_sup] at hu hv
-  obtain ⟨a, ha, x, hx, rfl⟩ := (CFSG.mem_sup_of_commute hcomm).mp hu
-  obtain ⟨a', ha', x', hx', rfl⟩ := (CFSG.mem_sup_of_commute hcomm).mp hv
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  obtain ⟨i', rfl⟩ := Subgroup.mem_zpowers_iff.mp ha'
-  obtain ⟨j', rfl⟩ := Subgroup.mem_zpowers_iff.mp hx'
-  have h1 : Commute (b ^ i * c ^ j) (b ^ i' * c ^ j') := by
-    refine Commute.mul_left (Commute.mul_right ?_ ?_) (Commute.mul_right ?_ ?_)
-    · exact Commute.zpow_zpow_self b i i'
-    · exact Commute.zpow_zpow (show Commute b c from hbc) i j'
-    · exact (Commute.zpow_zpow (show Commute b c from hbc) i' j).symm
-    · exact Commute.zpow_zpow_self c j j'
-  exact h1.eq
-
-omit [Finite H] in
-theorem B_pow_three_gen {b c : H} (hb3 : b ^ 3 = 1) (hc3 : c ^ 3 = 1) (hbc : b * c = c * b)
-    {u : H} (hu : u ∈ Subgroup.closure ({b, c} : Set H)) : u ^ 3 = 1 := by
-  have hcomm : ∀ a ∈ Subgroup.zpowers b, ∀ x ∈ Subgroup.zpowers c, Commute a x := by
-    intro a ha x hx
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-    obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    exact Commute.zpow_zpow hbc i j
-  rw [closure_pair_eq_sup] at hu
-  obtain ⟨a, ha, x, hx, rfl⟩ := (CFSG.mem_sup_of_commute hcomm).mp hu
-  rw [(hcomm a ha x hx).mul_pow, pow_three_of_mem_zpowers hb3 ha, pow_three_of_mem_zpowers hc3 hx,
-    mul_one]
-
-omit [Finite H] in
 theorem card_B_gen {b c : H} (hb : orderOf b = 3) (hc : orderOf c = 3) (hbc : b * c = c * b)
     (hdisj : Subgroup.zpowers b ⊓ Subgroup.zpowers c = ⊥) :
     Nat.card (Subgroup.closure ({b, c} : Set H)) = 9 := by
@@ -203,7 +163,7 @@ theorem card_B_gen {b c : H} (hb : orderOf b = 3) (hc : orderOf c = 3) (hbc : b 
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     exact Commute.zpow_zpow hbc i j
-  rw [closure_pair_eq_sup, CFSG.card_sup_eq_mul_of_commute _ _ hcomm hdisj, Nat.card_zpowers,
+  rw [ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers, CFSG.card_sup_eq_mul_of_commute _ _ hcomm hdisj, Nat.card_zpowers,
     Nat.card_zpowers, hb, hc]
 
 theorem le_cen_of_e9 {b c : H} (hb : orderOf b = 3) (hc : orderOf c = 3) (hbc : b * c = c * b)
@@ -225,7 +185,7 @@ theorem le_cen_of_e9 {b c : H} (hb : orderOf b = 3) (hc : orderOf c = 3) (hbc : 
     · exact hbS
     · exact hcS
   have : IsElementaryAbelian 3 ↥B₀ :=
-    { toIsMulCommutative := ⟨⟨fun x y => Subtype.ext (B_comm_gen hbc x.2 y.2)⟩⟩
+    { toIsMulCommutative := ⟨⟨fun x y => Subtype.ext (closure_pair_mul_comm hbc x.2 y.2)⟩⟩
       exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.2
         (fun x => Subtype.ext (B_pow_three_gen hb3 hc3 hbc x.2)) }
   have hcard : Nat.card ↥B₀ = 9 := card_B_gen hb hc hbc hdisj

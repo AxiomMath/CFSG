@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.BabyMonster.E35Cyc
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.Elem3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -298,11 +301,6 @@ theorem cj_add (x g : G) (a k : ℕ) : cj x g (a + k) = (g ^ k)⁻¹ * cj x g a 
 theorem cj_zero (x g : G) : cj x g 0 = x := by
   simp [cj]
 
-theorem commute_conj {a b : G} (h : Commute a b) (u : G) :
-    Commute (u⁻¹ * a * u) (u⁻¹ * b * u) := by
-  have e := h.map (MulAut.conj u⁻¹).toMonoidHom
-  simpa [MulAut.conj_apply] using e
-
 theorem cj_shift (x g : G) {a b : ℕ} (h : Commute (cj x g a) (cj x g b)) (k : ℕ) :
     Commute (cj x g (a + k)) (cj x g (b + k)) := by
   rw [cj_add, cj_add]
@@ -312,31 +310,6 @@ theorem cj_pow (x g : G) (k n : ℕ) : cj x g k ^ n = cj (x ^ n) g k := by
   have e := conj_pow (a := (g ^ k)⁻¹) (b := x) (i := n)
   rw [inv_inv] at e
   exact e
-
-theorem isElemAbelian_map_subtype' {p : ℕ} {C : Subgroup G} {E : Subgroup C}
-    (hE : IsElemAbelian p E) : IsElemAbelian p (E.map C.subtype) := by
-  obtain ⟨hc, hp⟩ := hE
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, ?_⟩
-  · obtain ⟨_, x, hx, rfl⟩ := a
-    obtain ⟨_, y, hy, rfl⟩ := b
-    exact congrArg (fun t : E => ((t : C) : G)) (hc.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-  · rintro _ ⟨x, hx, rfl⟩
-    exact congrArg Subtype.val (hp x hx)
-
-theorem mem_normalizer_zpowers {e z : G} (h : Commute e z) :
-    e ∈ Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro t
-  rw [Subgroup.mem_zpowers_iff, Subgroup.mem_zpowers_iff]
-  constructor
-  · rintro ⟨k, rfl⟩
-    exact ⟨k, by rw [(h.zpow_right k).eq, mul_inv_cancel_right]⟩
-  · rintro ⟨k, hk⟩
-    refine ⟨k, ?_⟩
-    calc z ^ k = e⁻¹ * z ^ k * e := by
-          rw [((h.zpow_right k).inv_left).eq, inv_mul_cancel_right]
-      _ = e⁻¹ * (e * t * e⁻¹) * e := by rw [hk]
-      _ = t := by group
 
 open scoped IsMulCommutative in
 theorem attained_of_cyc {x g : G} (h : CycFacts x g) :
@@ -540,7 +513,7 @@ theorem attained_of_cyc {x g : G} (h : CycFacts x g) :
   have hz2 : (g ^ 5) ^ 2 = 1 := by
     rw [← pow_mul]
     exact hg10
-  refine ⟨E'.map H.subtype, Subgroup.zpowers (g ^ 5), isElemAbelian_map_subtype' hE', ?_, ?_, ?_,
+  refine ⟨E'.map H.subtype, Subgroup.zpowers (g ^ 5), QuasithinUnique.A5.C25.isElemAbelian_map_subtype_gen hE', ?_, ?_, ?_,
     ?_⟩
   · rw [Subgroup.card_map_of_injective H.subtype_injective, hc]
   · exact fun e => hz1 (Subgroup.zpowers_eq_bot.1 e)
@@ -549,7 +522,7 @@ theorem attained_of_cyc {x g : G} (h : CycFacts x g) :
   · rintro _ ⟨e, he, rfl⟩
     have hce := e.2
     rw [Subgroup.mem_centralizer_iff] at hce
-    exact mem_normalizer_zpowers (hce _ rfl).symm
+    exact zElement_mem_normalizer_zpowers_of_commute (hce _ rfl).symm
 
 theorem cycFacts_of_injective {M N : Type*} [Monoid M] [Monoid N] (f : M →* N)
     (hf : Function.Injective f) {x g : M} (h : CycFacts (f x) (f g)) : CycFacts x g := by

@@ -173,7 +173,7 @@ theorem card_UZ_eq_four {K : Subgroup X} (h : IsAltType K 3) : Nat.card (UZ K) =
     (QuotientGroup.quotientMulEquivOfEq hβker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective β hβsurj)
   rw [Nat.card_congr eA.toEquiv]
-  exact CFSG.Quasithin.EmptyFaithfulMultiple.L1547.card_evenWeight_three
+  exact Quasithin.C116Two.alt3_card_mult
 
 theorem a3_final {K : Subgroup X} (h : IsAltType K 3)
     {L : Type*} [Group L] (hperf : Group.IsPerfect L)

@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiFrob
 import CFSG.RankThree.PartTwo.KFacts.KS12ClassExp
 import CFSG.RankThree.PartTwo.KFacts.K72SLPiElems
 import CFSG.RankThree.PartTwo.Sec4.LThreePiFieldFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -61,19 +64,6 @@ theorem swapNegTwo_commute_diagE (e : Kˣ) : swapNegTwo * diagE e = diagE e * sw
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Matrix.diagonal_apply]
 
-theorem diagTau_commute_diagE {τ : K} (hτ : τ ^ 3 = 1) (e : Kˣ) :
-    diagTau hτ * diagE e = diagE e * diagTau hτ := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, coe_diagTau_eq_diagonal hτ, coe_diagE,
-    diagonal_mul_diagonal, diagonal_mul_diagonal]
-  congr 1
-  funext i
-  exact mul_comm _ _
-
-theorem diagTau_not_mem_scalars {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) :
-    diagTau hτ ∉ StatedScalars (Fin 3) K :=
-  CFSG.RankThree.PartTwo.Sec4.diagTau_not_mem_statedScalars hτ hτ1
-
 theorem exists_commute_of_orderOf_eq_nine (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     {v : GL (Fin 3) K} (hv : v ∈ slPi π 3 (p ^ f) K) (hv9 : orderOf v = 9)
     (hv3 : v ^ 3 ∈ StatedScalars (Fin 3) K) :
@@ -113,7 +103,7 @@ theorem exists_commute_of_orderOf_eq_nine (hK : PiField π p f K) (hq : ModThree
   have hvs : v ∉ StatedScalars (Fin 3) K := by
     rintro ⟨s, rfl⟩
     apply hv3ne
-    have hs3 : (s : K) ^ 3 = 1 := by rw [← det_scalar_three]; exact hdet
+    have hs3 : (s : K) ^ 3 = 1 := by rw [← det_scalar_val]; exact hdet
     have hs3' : s ^ 3 = 1 := Units.ext (by rw [Units.val_pow_eq_pow_val, hs3, Units.val_one])
     rw [← map_pow, hs3', map_one]
   obtain ⟨y, ⟨z, hzZ, rfl⟩, g, hg, hD⟩ := exists_diag_normal_form hK hq hτ hτ1 hvH hvs hvμ
@@ -139,7 +129,7 @@ theorem exists_commute_of_orderOf_eq_nine (hK : PiField π p f K) (hq : ModThree
     have hζ3 : (ζ : K) ^ 3 = 1 := by
       have h1 := congrArg (fun A : GL (Fin 3) K => (A : Matrix (Fin 3) (Fin 3) K).det) hy
       simp only [Units.val_mul, det_mul, hdet, one_mul] at h1
-      rw [det_scalar_three] at h1
+      rw [det_scalar_val] at h1
       rw [h1, mul_right_comm, hdetD, mul_one, ← det_mul, ← Units.val_mul, mul_inv_cancel,
         Units.val_one, det_one]
     have hζ3' : ζ ^ 3 = 1 := Units.ext (by rw [Units.val_pow_eq_pow_val, hζ3, Units.val_one])
@@ -162,18 +152,18 @@ theorem exists_commute_of_orderOf_eq_nine (hK : PiField π p f K) (hq : ModThree
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     refine ⟨⟨g * diagTau hτ * g⁻¹, conj_mem_slPi hπ hg (diagTau_mem_slPi hπ hq' hτ), ?_, ?_,
-      hconj _ (diagTau_commute_diagE hτ e)⟩, g * swapNegTwo * g⁻¹,
+      hconj _ (Sec4.diagTau_mul_diagE hτ e)⟩, g * swapNegTwo * g⁻¹,
       conj_mem_slPi hπ hg (swapNegTwo_mem_slPi hπ), ?_, hconj _ (swapNegTwo_commute_diagE e)⟩
     · refine orderOf_eq_prime (by rw [conj_pow, diagTau_pow_three, mul_one, mul_inv_cancel]) ?_
       intro h1
-      apply diagTau_not_mem_scalars hτ hτ1
+      apply Sec15.Sylow155R3.diagTau_notMem_statedScalars' hτ hτ1
       have : diagTau hτ = 1 := by
         calc diagTau hτ = g⁻¹ * (g * diagTau hτ * g⁻¹) * g := by group
           _ = 1 := by rw [h1]; group
       rw [this]
       exact Subgroup.one_mem _
     · rintro ⟨s, hs⟩
-      apply diagTau_not_mem_scalars hτ hτ1
+      apply Sec15.Sylow155R3.diagTau_notMem_statedScalars' hτ hτ1
       refine ⟨s, ?_⟩
       have hsc := commute_of_mem_statedScalars ⟨s, rfl⟩ g⁻¹
       calc GeneralLinearGroup.scalar (Fin 3) s
@@ -229,7 +219,7 @@ theorem orderNine_of_isSLThreePi {X : Type} [Group X] (hX : Sec4.IsSLThreePi X) 
   have hv'9 : orderOf ((e v : S) : GL (Fin 3) K) = 9 := by
     rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq, hv9]
   have hv'3 : ((e v : S) : GL (Fin 3) K) ^ 3 ∈ StatedScalars (Fin 3) K := by
-    have hc := mem_center_of_mulEquiv e hv3
+    have hc := mem_center_map e hv3
     rw [map_pow] at hc
     have h1 := hscal _ hc
     rwa [Subgroup.coe_pow] at h1
@@ -245,7 +235,7 @@ theorem orderNine_of_isSLThreePi {X : Type} [Group X] (hX : Sec4.IsSLThreePi X) 
   · rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hw3]
   · intro hwZ
     apply hws
-    have h1 := mem_center_of_mulEquiv e hwZ
+    have h1 := mem_center_map e hwZ
     rw [MulEquiv.apply_symm_apply] at h1
     exact hscal _ h1
   · rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, ht2]

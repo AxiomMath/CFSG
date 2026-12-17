@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.KlingenSpFour
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineEightTwoCriteria
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineEightTwoEntriesThree
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.KlingenSp4LocalAutCent
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -83,14 +85,14 @@ theorem centralizer_xS_le_normalizer_xS (hp2 : p ≠ 2) {a b c : ZMod p}
   have h4 : (4 : ZMod p) ≠ 0 := by
     have : (4 : ZMod p) = 2 * 2 := by norm_num
     rw [this]
-    exact mul_ne_zero (two_ne_zero_zmod p hp2) (two_ne_zero_zmod p hp2)
+    exact mul_ne_zero (e7Lift_two_ne_zero p hp2) (e7Lift_two_ne_zero p hp2)
   have h3 : ((g * xEl a b c : StatedSp 2 (ZMod p)) : GL (Fin 2 ⊕ Fin 2) (ZMod p)) =
       ((xEl a b c * g : StatedSp 2 (ZMod p)) : GL (Fin 2 ⊕ Fin 2) (ZMod p)) *
         GeneralLinearGroup.scalar (Fin 2 ⊕ Fin 2) t := by
     rw [ht, ← Subgroup.coe_mul, mul_inv_cancel_left]
   have h5 := congrArg (fun u : GL (Fin 2 ⊕ Fin 2) (ZMod p) =>
     (u : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) (ZMod p))) h3
-  simp only [Subgroup.coe_mul, Units.val_mul, coe_xEl, ac_coe_scalar, Matrix.mul_smul,
+  simp only [Subgroup.coe_mul, Units.val_mul, coe_xEl, scalar_val, Matrix.mul_smul,
     Matrix.mul_one] at h5
   have hcomm := ac_comm_of_scalar _ _ (Units.mul_inv _) (Units.inv_mul _) h4 _ _ h5
   refine mem_stabilizer_flag_two_of_commute_xEl hdet (Subtype.ext (Units.ext ?_))

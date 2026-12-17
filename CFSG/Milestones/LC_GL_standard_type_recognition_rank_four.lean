@@ -3,7 +3,6 @@ module
 public import CFSG.Assembly.StandardTypeRecognitionDefs
 public import CFSG.Yardstones.M3f9567aba59d.Reduction
 public import Certificates.Certificate3184
-public import Certificates.Certificate3185
 public import Certificates.Certificate3600
 public import Certificates.Certificate3920
 public import Certificates.Certificate4162
@@ -12,9 +11,6 @@ public import Certificates.Certificate5124
 public import Certificates.Certificate5150
 public import Certificates.Certificate5153
 public import Certificates.Certificate8100
-public import Certificates.Certificate8101
-public import Certificates.Certificate8102
-public import Certificates.Certificate8103
 public import Certificates.Certificate8104
 public import Certificates.Certificate8105
 public import Certificates.Certificate8106
@@ -23,8 +19,6 @@ public import Certificates.Certificate8108
 public import Certificates.Certificate8109
 public import Certificates.Certificate8110
 public import Certificates.Certificate8111
-public import Certificates.Certificate8112
-public import Certificates.Certificate8113
 public import Certificates.Certificate9415
 public import Certificates.Certificate10003
 public import Certificates.Certificate10081
@@ -44,51 +38,13 @@ public import Certificates.Certificate21100
 public import Certificates.Certificate21101
 public import Certificates.Certificate21102
 public import Certificates.Certificate21103
-public import Certificates.Certificate21104
-public import Certificates.Certificate21105
-public import Certificates.Certificate21106
 public import Certificates.Certificate21107
 public import Certificates.Certificate21110
-public import Certificates.Certificate21113
-public import Certificates.Certificate21114
-public import Certificates.Certificate21115
-public import Certificates.Certificate21126
-public import Certificates.Certificate21127
-public import Certificates.Certificate21128
-public import Certificates.Certificate21140
-public import Certificates.Certificate21141
-public import Certificates.Certificate21142
-public import Certificates.Certificate21150
-public import Certificates.Certificate21151
-public import Certificates.Certificate21152
-public import Certificates.Certificate21153
-public import Certificates.Certificate21154
-public import Certificates.Certificate21155
-public import Certificates.Certificate21156
-public import Certificates.Certificate21157
-public import Certificates.Certificate21158
-public import Certificates.Certificate21159
-public import Certificates.Certificate21166
-public import Certificates.Certificate21167
-public import Certificates.Certificate21168
-public import Certificates.Certificate21169
-public import Certificates.Certificate21170
-public import Certificates.Certificate21171
-public import Certificates.Certificate21172
-public import Certificates.Certificate21173
 public import Certificates.Certificate21180
-public import Certificates.Certificate21185
-public import Certificates.Certificate21186
-public import Certificates.Certificate21187
-public import Certificates.Certificate21188
 public import Certificates.Certificate21190
 public import Certificates.Certificate21191
-public import Certificates.Certificate21192
-public import Certificates.Certificate21193
 public import Certificates.Certificate21194
 public import Certificates.Certificate21195
-public import Certificates.Certificate21196
-public import Certificates.Certificate21197
 public import Certificates.Certificate21198
 public import Certificates.Certificate21199
 public import Certificates.Certificate21200
@@ -97,18 +53,10 @@ public import Certificates.Certificate21202
 public import Certificates.Certificate21205
 public import Certificates.Certificate21230
 public import Certificates.Certificate21231
-public import Certificates.Certificate21235
-public import Certificates.Certificate21245
-public import Certificates.Certificate21246
-public import Certificates.Certificate21247
-public import Certificates.Certificate21248
 public import Certificates.Certificate21260
 public import Certificates.Certificate21261
 public import Certificates.Certificate21262
-public import Certificates.Certificate21263
-public import Certificates.Certificate21264
 public import Certificates.Certificate21265
-public import Certificates.Certificate21266
 public import Certificates.Certificate21267
 public import Certificates.Certificate21275
 public import Certificates.Certificate21276
@@ -128,20 +76,12 @@ public import Certificates.Certificate271031
 public import Certificates.Certificate271032
 public import Certificates.Certificate271033
 public import Certificates.Certificate452201
-public import Certificates.Certificate707002
-public import Certificates.Certificate708601
-public import Certificates.Certificate708602
-public import Certificates.Certificate708603
 public import Certificates.Certificate708604
 public import Certificates.Certificate708605
 public import Certificates.Certificate708606
 public import Certificates.Certificate708607
 public import Certificates.Certificate708608
 public import Certificates.Certificate715501
-public import Certificates.Certificate715502
-public import Certificates.Certificate715503
-public import Certificates.Certificate830101
-public import Certificates.Certificate799602
 import CFSG.Assembly.E6FourCentHolds
 import CFSG.Assembly.E6FourFieldRigid
 import CFSG.Assembly.E6FourLabelArith
@@ -244,7 +184,7 @@ theorem _root_.CFSG.Milestones.lc_gl_standard_type_lie_char_two_recognition_rank
     (L : Subgroup G) (hS : LargeEvenSStar p B x L) (hst : LargeEvenStandardType p B x L) :
     InLieTypeCharTwoCatalog G :=
   CFSG.Yardstones.M3f9567aba59d.lc_gl_standard_type_lie_char_two_of_yardstones
-    CFSG.Yardstones.M3f9567aba59d.ggRemainderStdSubTableB_holds
+    CFSG.StandardType.ggRemainderStdSubTableB_proved
     CFSG.Yardstones.M3f9567aba59d.ggRemainderTableBL_holds
     CFSG.Yardstones.M3f9567aba59d.ggRemainderCoxeterLabel_holds
     CFSG.Yardstones.M3f9567aba59d.ggRemainderSecFiveWeyl_holds
@@ -256,7 +196,7 @@ theorem _root_.CFSG.Milestones.lc_gl_standard_type_lie_char_two_recognition_rank
     CFSG.Yardstones.M3f9567aba59d.ggRemainderStepTwo_holds
     CFSG.Yardstones.M3f9567aba59d.ggRemainderRootCentralizer_holds
     CFSG.Yardstones.M3f9567aba59d.ggRemainderStepThreeExc_holds
-    CFSG.Yardstones.M3f9567aba59d.kFactSeitzRankTwo_holds
+    CFSG.LieType.SeitzGeneration.kFactSeitzRankTwo_holds
     CFSG.Yardstones.M3f9567aba59d.holtUniqueFixedPointSimple_holds
     G hnonab hK hchar he p hp B x L hS hst
 

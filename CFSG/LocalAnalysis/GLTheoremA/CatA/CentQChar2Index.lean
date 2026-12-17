@@ -9,7 +9,6 @@ public import CFSG.GH74.Exceptional.LinearFourTwo
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.Char3Bridge
 public import CFSG.LocalAnalysis.StandardType.MarkingDict
 public import CFSG.LocalAnalysis.StandardType.Marking
-public import Certificates.Certificate8064
 import CFSG.Adapters.TauCetiExceptional.EvenAll
 import CFSG.Adapters.TauCetiExceptional.ReeBridge
 import CFSG.StronglyEmbedded.Catalog.Suzuki
@@ -26,6 +25,7 @@ import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 import CFSG.StronglyEmbedded.ParityCriterion
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -92,14 +92,14 @@ theorem index_of_reeTits_two {G : Type} [Group G] {t : StatedLieTag} {f : ℕ}
       refine (LieTypeIndex.valid_iff _).2 ⟨?_, ?_⟩
       · simpa [LieTypeIndex.inStandardRange_iff] using ha
       · simp [LieTypeIndex.isDuplicateRepresentative_iff]
-    have := charP_two_of_card_eq_two_pow hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have hhalf : (ReeF4LieIndex.of a hv).toSuzukiReeIndex.halfExponent = a :=
       SuzukiReeIndex.halfExponent_reeF4 a hv
     have hcard : Nat.card K =
         2 ^ (2 * (ReeF4LieIndex.of a hv).toSuzukiReeIndex.halfExponent + 1) := by
       rw [hhalf, ← hfa]
       exact hK
-    obtain ⟨e₁⟩ := reeF4_candidate_equiv_of_card (ReeF4LieIndex.of a hv) hcard
+    obtain ⟨e₁⟩ := RankThree.PartOne.KF132.nonempty_candidate_equiv_reeF4_of_card (ReeF4LieIndex.of a hv) hcard
     rw [hhalf] at e₁
     have e₂ : G ≃* ValidLieTypeIndex.Group ⟨.reeF4 a, hv⟩ :=
       (e.trans (ReeF4.nativeModelEquiv a)).trans e₁.symm
@@ -108,7 +108,7 @@ theorem index_of_reeTits_two {G : Type} [Group G] {t : StatedLieTag} {f : ℕ}
     obtain ⟨K, _, _, hK, ⟨e⟩⟩ := hm
     have ha : a = 0 := by omega
     subst ha
-    have := charP_two_of_card_eq_two_pow hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨e₁⟩ := tits_candidate_equiv_of_card TitsLieIndex.of (by rw [hK, hf1.2]; norm_num)
     have hv : LieTypeIndex.tits.Valid := by simp
     have e₂ : G ≃* ValidLieTypeIndex.Group ⟨.tits, hv⟩ :=
@@ -137,12 +137,6 @@ end Exceptional
 
 section Classical
 
-private theorem f_eq_two_of_pow_eq_four {f : ℕ} (h : 2 ^ f = 4) : f = 2 :=
-  Nat.pow_right_injective (le_refl 2) (h.trans (by norm_num : (4 : ℕ) = 2 ^ 2))
-
-private theorem f_eq_one_of_pow_eq_two {f : ℕ} (h : 2 ^ f = 2) : f = 1 :=
-  Nat.pow_right_injective (le_refl 2) (h.trans (by norm_num : (2 : ℕ) = 2 ^ 1))
-
 private theorem two_pow_ne_odd {f m : ℕ} (hm : m % 2 = 1) (h1 : 2 ≤ m) : 2 ^ f ≠ m := by
   intro h
   rcases f with _ | f
@@ -158,11 +152,11 @@ theorem classical_two_cases {R : Type} [Group R] {t : StatedLieTag} {n f : ℕ}
   by_cases hdup : CFSG.HardMathSupport.Dickson.Sec6.I1431.TauCetiDuplicate t n 2 f
   · right
     rcases hdup with ⟨rfl, ⟨rfl, h4 | h5 | h9⟩ | ⟨rfl, h2⟩ | ⟨rfl, h2⟩⟩ | ⟨-, -, h3⟩
-    · exact Or.inl ⟨rfl, rfl, f_eq_two_of_pow_eq_four h4⟩
+    · exact Or.inl ⟨rfl, rfl, two_pow_eq_four h4⟩
     · exact absurd h5 (two_pow_ne_odd (by norm_num) (by norm_num))
     · exact absurd h9 (two_pow_ne_odd (by norm_num) (by norm_num))
-    · exact Or.inr (Or.inl ⟨rfl, rfl, f_eq_one_of_pow_eq_two h2⟩)
-    · exact Or.inr (Or.inr ⟨rfl, rfl, f_eq_one_of_pow_eq_two h2⟩)
+    · exact Or.inr (Or.inl ⟨rfl, rfl, pow_two_eq_two h2⟩)
+    · exact Or.inr (Or.inr ⟨rfl, rfl, pow_two_eq_two h2⟩)
     · exact absurd h3 (two_pow_ne_odd (by norm_num) (by norm_num))
   · left
     exact CFSG.HardMathSupport.Dickson.Sec6.I1431.exists_tauCeti_index_of_statedClassicalModel hm hdup

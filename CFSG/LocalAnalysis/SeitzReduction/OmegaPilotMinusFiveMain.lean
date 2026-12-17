@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapGenFinal
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusFiveGlobal
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSetup
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotParamMain
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -64,7 +65,7 @@ theorem false_of_omegaMinus_of_five_le_of_inputs {r : ℕ} (hcat : OmegaCatalogu
     (ht : orderOf t = 2) (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t) :
     False := by
   have : IsSimpleGroup G := hset.1
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hcat' : OmegaCatalogueClausesAt (r + 2 - 1) := hcat
   have hnn := fun k : Fin (r + 1) =>
     not_normal_neighbour_minusPairTorus_of_five_le hset hKc hq (by omega : 5 ≤ r + 2) hirr e htC

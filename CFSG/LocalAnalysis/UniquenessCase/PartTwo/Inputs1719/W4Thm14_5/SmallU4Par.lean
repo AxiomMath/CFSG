@@ -13,6 +13,7 @@ import CFSG.Quasithin.H13.U4ParPointQuot
 import CFSG.Quasithin.Vol2.GoldschmidtF431UnModel
 public import CFSG.LocalAnalysis.ComponentInitial.LinearUnitaryField
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S20
 
 public section
 
@@ -25,7 +26,7 @@ open scoped Pointwise
 theorem isSUn_four_of_isU4 {X : Type} [Group X] {e : ℕ} (hS : IsU4 X e) : IsSUn X 4 e := by
   obtain ⟨-, K, _, _, hK, ⟨φ⟩⟩ := hS.statedClassicalModel (by decide)
   have hK' : Nat.card K = 2 ^ (2 * e) := by rw [hK, ← pow_mul, mul_comm]
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK'
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK'
   have hbot := CFSG.Quasithin.H13.F431.Un.statedScalars_inf_eq_bot (f := e) hK
   exact ⟨K, inferInstance, inferInstance, hK,
     ⟨φ.trans ((QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot)⟩⟩

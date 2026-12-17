@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Engine
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicJ1Model
 public import CFSG.Walter.Models
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -67,7 +68,7 @@ theorem j1_weight_le
   have h := exclusion_of_autInner_le hW hperf hirr hE hEne hEel e' walterJ1_autInner
     (r := 3) (ρ := 9) (by norm_num) walterJ1_elemAbelian_le
     (rank_of_dihedral hW hirr e' (ρ := 9) (p := 19) (by norm_num)
-      (by norm_num [orderOf_two_zmod_19]) walterJ1_dihedral)
+      (by norm_num [orderOf_two_zmod_nineteen]) walterJ1_dihedral)
   simpa using h
 
 theorem j1ExclusionProp : J1ExclusionProp := by

@@ -42,10 +42,6 @@ theorem card_closure_of_list {Γ : Type} [Group Γ] (gens els : List Γ) (h1 : (
   rw [← SetLike.coe_sort_coe, hset, Nat.card_coe_set_eq, Set.ncard_coe_finset,
     List.toFinset_card_of_nodup hnd]
 
-theorem good_congr {n : ℕ} {t : Array ℕ} {f g : ℕ → ℕ} (h : Good n t f) (e : ∀ p < n, f p = g p) :
-    Good n t g :=
-  ⟨h.1, fun p hp => by rw [← e p hp]; exact h.2 p hp⟩
-
 theorem act_of_good {x : G} {f : ℕ → ℕ} (hx : Good 1540 (tab 1540 x).toArray f) {p : ℕ}
     (hp : p < 1540) : act 1540 x p = f p ∧ f p < 1540 := by
   rw [← img_tab, img]
@@ -146,7 +142,7 @@ theorem sgK_tabs : genTabs 1540 sgK = j1STabs := by
 
 theorem good_sg {i : ℕ} (hi : i < 3) : Good 1540 (tab 1540 (sgK.getD i 1)).toArray (L2 i) := by
   rw [sgK_get hi]
-  refine good_congr (good_wordElt fun l hl => j1Words_lt _ ?_ l hl) fun p hp =>
+  refine KC.DcK.chkAll_of_chkAllK_good_congr (good_wordElt fun l hl => j1Words_lt _ ?_ l hl) fun p hp =>
     ((tab_ok hp).2.2 i hi).symm
   have : i < j1Words.length := by simpa [j1Words] using hi
   rw [List.getD_eq_getElem _ _ this]
@@ -281,7 +277,7 @@ theorem hL : ∀ l < 2 + C.ns,
       exact good_sg h3
     · rw [List.getD_append_right _ _ _ _ (by rw [sgK_len]; exact h3), sgK_len]
       have hi : l - 3 < 3 := by omega
-      refine good_congr (good_sg hi) fun p hp => ?_
+      refine KC.DcK.chkAll_of_chkAllK_good_congr (good_sg hi) fun p hp => ?_
       have e := (inv_ok hi hp).2
       rw [show Nat.add 5 (l - 3) = l + 2 by change 5 + (l - 3) = l + 2; omega] at e
       exact e.symm

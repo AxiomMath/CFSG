@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6T2Ctx
 public import CFSG.Quasithin.Vol2.Ch12Sec6L23d
 public import CFSG.Quasithin.Vol2.Ch12Sec6L20a
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -114,11 +116,11 @@ theorem exists_TL_of_Q8 (F : Frame126 T L V) (hH : Hyp126 G T L V) :
       exact ⟨σ, by simp [f, hσ]⟩
   have hsylTL : CFSG.QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
     A4.isSylowTwoOf_inf_normal
-      (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow (le_sup_right : T ≤ L ⊔ T)) le_sup_left
+      (isSylowTwoOf_of_isSylowTwo hyp.sylow (le_sup_right : T ≤ L ⊔ T)) le_sup_left
       (sup_le Subgroup.le_normalizer hTL)
-  have hS := CFSG.QuasithinUnique.Setup.isSylowTwoOf_autOn hsylTL hLV
+  have hS := AutOn.isSylowTwoOf_autOn hsylTL hLV
   have hS64 : Nat.card ↥(autOn (T ⊓ L) V) = 2 ^ 6 :=
-    S126L1c.card_of_isSylowTwoOf hS (m := 315) (by rw [hcardA, card_A8]; norm_num) (by decide)
+    S126L1c.card_of_isSylowTwoOf hS (m := 315) (by rw [hcardA, card_alt8]; norm_num) (by decide)
   let P₀ : Subgroup ↥(alternatingGroup (Fin 8)) := (autOn (T ⊓ L) V).comap f
   have hP₀ : Nat.card P₀ = 64 := by
     have h1 : P₀.map f = autOn (T ⊓ L) V := by
@@ -134,7 +136,7 @@ theorem exists_TL_of_Q8 (F : Frame126 T L V) (hH : Hyp126 G T L V) :
     exact Nat.card_congr (Subgroup.equivMapOfInjective P₀ _ Subtype.val_injective).toEquiv.symm
   have hact : ∀ σ ∈ P₀, ∃ t ∈ T ⊓ L, ActsAs F t σ := by
     intro σ hσ
-    obtain ⟨t, ht, htTL, hta⟩ := mem_autOn_iff_exists.mp (show f σ ∈ autOn (T ⊓ L) V from hσ)
+    obtain ⟨t, ht, htTL, hta⟩ := FLc.mem_autOn_iff.mp (show f σ ∈ autOn (T ⊓ L) V from hσ)
     exact ⟨t, htTL, actsAs_of_pi F ht σ hta⟩
   have hPQ : P ≤ S126L1c.Q8 := by
     rintro _ ⟨σ, hσ, rfl⟩
@@ -166,7 +168,7 @@ theorem partner_comm_mul {σ τ : Equiv.Perm (Fin 8)} (hσ : ∀ i, σ (partner 
   intro i
   have hσ' : ∀ j, σ⁻¹ (partner j) = partner (σ⁻¹ j) := fun j => by
     apply σ.injective
-    rw [S126Ex.perm_apply_inv, hσ, S126Ex.perm_apply_inv]
+    rw [CFSG.perm_apply_inv, hσ, CFSG.perm_apply_inv]
   rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hτ, hσ']
 
 theorem pair_cases : ∀ a : Fin 8, (a = 0 ∨ a = 1) ∨ (S126L1c.g2⁻¹ a = 0 ∨ S126L1c.g2⁻¹ a = 1) ∨

@@ -30,8 +30,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KC.Misc.ArrEnum CFSG.Monster.B.Co2.Na
 
 @[expose] noncomputable def SIC (k : Nat) : Nat := pinvS 1782 11 (mask 11) (SC k)
 
-theorem kSz : szOK 1782 11 = true := by decide +kernel
-
 theorem kPermY1 : permB 1782 11 (Suz786001T.F 0) = true := by decide +kernel
 
 theorem kPermY2 : permB 1782 11 (Suz786001T.F 1) = true := by decide +kernel

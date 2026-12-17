@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartOne.N143.GroupLemmas
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
 import CFSG.RankThree.PartOne.S9.Planes.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -18,7 +22,7 @@ theorem card_le_three_mul_inf_centralizer (V : Subgroup X) (hcomm : ∀ a ∈ V,
     (hexp : ∀ a ∈ V, a ^ 3 = 1) (hV : Nat.card V = 9) (S : Subgroup X) (hS : IsPGroup 3 S)
     (hnorm : ∀ y ∈ S, ∀ v ∈ V, y * v * y⁻¹ ∈ V) :
     Nat.card S ≤ 3 * Nat.card (S ⊓ Subgroup.centralizer (V : Set X) : Subgroup X) := by
-  have hel : CFSG.IsElementaryAbelian 3 V := Torsion37.isElementaryAbelian_of_forall hcomm hexp
+  have hel : CFSG.IsElementaryAbelian 3 V := IsElementaryAbelian.of_forall hcomm hexp
   have hle : S ≤ Subgroup.normalizer (V : Set X) := fun y hy =>
     Subgroup.mem_normalizer_fintype fun n hn => hnorm y hy n hn
   let ρ : S →* MulAut V := V.normalizerMonoidHom.comp (Subgroup.inclusion hle)
@@ -68,7 +72,7 @@ theorem mem_Pst_of_threePow {H : Type} [Group H] [Finite H] (hH : Nat.card H = 5
 
 theorem factorization_three_fifty_four_mul (m : ℕ) (hm : m ≠ 0) :
     (54 * m).factorization 3 = 3 + m.factorization 3 := by
-  rw [Nat.factorization_mul (by norm_num) hm, Finsupp.add_apply]
+  rw [Nat.factorization_mul (by norm_num) hm, add_apply]
   have : (Nat.factorization 54) 3 = 3 := by decide +kernel
   rw [this]
 
@@ -136,7 +140,7 @@ theorem caseA_false {X H : Type} [Group X] [Finite X] [Group H] [Finite H] (π :
     simpa using congrArg Subtype.val hn
   have hmapLe : Nat.card (P'.map π) ≤ 27 := hPcard ▸ Subgroup.card_le_of_le hmapPst
   have hcnt : Nat.card P' = Nat.card (P'.map π) * Nat.card (P' ⊓ K : Subgroup X) :=
-    card_eq_map_mul_inf_ker π P'
+    LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker π P'
   rw [hPcard'] at hcnt
   have h3v : 0 < 3 ^ v := by positivity
   have hQeq : Nat.card (P' ⊓ K : Subgroup X) = 3 ^ v := by
@@ -178,7 +182,7 @@ theorem caseA_false {X H : Type} [Group X] [Finite X] [Group H] [Finite H] (π :
       exact ⟨z, hzR0, hzπ⟩
   have hR0card : Nat.card R0 = 3 * 3 ^ v := by
     have this : Nat.card R0 = Nat.card (R0.map π) * Nat.card (R0 ⊓ K : Subgroup X) :=
-      card_eq_map_mul_inf_ker π R0
+      LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker π R0
     rw [hR0map, hZcard, hR0K, hQeq] at this
     exact this
   have hPi_card : ∀ i, Nat.card (P' ⊓ (A i).comap π : Subgroup X) = 9 * 3 ^ v := by
@@ -203,7 +207,7 @@ theorem caseA_false {X H : Type} [Group X] [Finite X] [Group H] [Finite H] (π :
     have this : Nat.card (P' ⊓ (A i).comap π : Subgroup X) =
         Nat.card ((P' ⊓ (A i).comap π).map π) *
           Nat.card ((P' ⊓ (A i).comap π) ⊓ K : Subgroup X) :=
-      card_eq_map_mul_inf_ker π (P' ⊓ (A i).comap π)
+      LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker π (P' ⊓ (A i).comap π)
     rw [hmapi, hAcard i, hKi, hQeq] at this
     exact this
   have hVP : ∀ i, V i ≤ P' := fun i => by
@@ -275,7 +279,7 @@ theorem caseA_false {X H : Type} [Group X] [Finite X] [Group H] [Finite H] (π :
     intro a ha
     obtain ⟨i, hai⟩ := hmemS a ha
     exact hVexp i a hai
-  obtain ⟨hVccomm, hVcexp⟩ := closure_comm_exp' (p := 3) S hScomm hSexp
+  obtain ⟨hVccomm, hVcexp⟩ := closure_comm_exp (p := 3) S hScomm hSexp
   have hSsub : S ⊆ (Vc : Set X) := Subgroup.subset_closure
   have hViLe : ∀ i, V i ≤ Vc := fun i x hx =>
     Subgroup.subset_closure (Set.mem_iUnion.2 ⟨i, hx⟩)
@@ -315,7 +319,7 @@ theorem caseA_false {X H : Type} [Group X] [Finite X] [Group H] [Finite H] (π :
     · rw [Set.mem_singleton_iff] at ha
       rw [ha]
       exact hz3
-  obtain ⟨hEcomm, hEexp⟩ := closure_comm_exp' (p := 3) S' hS'comm hS'exp
+  obtain ⟨hEcomm, hEexp⟩ := closure_comm_exp (p := 3) S' hS'comm hS'exp
   set E : Subgroup X := Subgroup.closure S' with hE
   have hEπ : ∀ e ∈ E, π e ∈ Z := by
     have hle : E ≤ Z.comap π := (Subgroup.closure_le _).2 fun a ha => by
@@ -353,7 +357,7 @@ theorem caseA_false {X H : Type} [Group X] [Finite X] [Group H] [Finite H] (π :
     rw [hPcard'] at hKP
     omega
   have hKPcnt : Nat.card KP = Nat.card (KP.map π) * Nat.card (KP ⊓ K : Subgroup X) :=
-    card_eq_map_mul_inf_ker π KP
+    LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker π KP
   have hKPK : Nat.card (KP ⊓ K : Subgroup X) ≤ 3 ^ v := by
     have : KP ⊓ K ≤ P' ⊓ K := inf_le_inf_right _ inf_le_left
     exact (Subgroup.card_le_of_le this).trans hQeq.le
@@ -421,7 +425,7 @@ theorem caseA_false_range {X H : Type} [Group X] [Finite X] [Group H] (π : X �
       exact ⟨i, Subtype.ext (by simpa using hi)⟩
   refine caseA_false π' hπ' hR (Pst.subgroupOf R) ?_ ?_ ⟨zH, hzR⟩ ?_ ?_ z hz3 ?_
     (fun i => (A i).subgroupOf R) ?_ ?_ V ?_ hVcomm hVexp hVcard ?_ ?_ ?_ ?_ ?_ ?_
-  · rw [card_subgroupOf_of_le hPR]
+  · rw [natCard_subgroupOf hPR]
     exact hPcard
   · intro y
     rw [Subgroup.mem_subgroupOf, hPmem y y.2]
@@ -435,7 +439,7 @@ theorem caseA_false_range {X H : Type} [Group X] [Finite X] [Group H] (π : X �
     exact hzH1 (congrArg Subtype.val h)
   · exact Subtype.ext hzπ
   · intro i
-    rw [card_subgroupOf_of_le ((hAP i).trans hPR)]
+    rw [natCard_subgroupOf ((hAP i).trans hPR)]
     exact hAcard i
   · intro i y hy
     exact (hAP i) hy

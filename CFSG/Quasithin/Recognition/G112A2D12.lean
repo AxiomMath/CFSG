@@ -38,13 +38,13 @@ theorem card_range_of_actsAs {ψ : V ≃+ (Fin 6 → FieldFour)} {γ : V ≃ₗ[
   constructor
   · rintro ⟨v, rfl⟩
     refine ⟨ψ v, ?_⟩
-    simp [Matrix.toLin'_apply, ← h v]
+    simp [Matrix.toLin'_apply', ← h v]
   · rintro ⟨x, hx⟩
     refine ⟨ψ.symm x, ψ.injective ?_⟩
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, map_sub,
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, map_sub,
       AddEquiv.toEquiv_eq_coe, EquivLike.coe_coe] at hx ⊢
     rw [h, AddEquiv.apply_symm_apply, ← hx]
-    simp [Matrix.toLin'_apply]
+    simp [Matrix.toLin'_apply']
 
 theorem finrank_ne_two_of_actsAs {ψ : V ≃+ (Fin 6 → FieldFour)} {γ : V ≃ₗ[ZMod 2] V}
     {g : ↥hatM22Γ₀} (h : ActsAs ψ γ (mat g)) :
@@ -110,7 +110,7 @@ theorem six_le_finrank_of_semilinear (hV : Module.finrank (ZMod 2) V = 12)
   have hker : Nat.card (LinearMap.ker (γ.toLinearMap - LinearMap.id)) = Nat.card {x // t x = x} := by
     apply Nat.card_congr
     refine ψ.toEquiv.subtypeEquiv fun v => ?_
-    simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+    simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
       sub_eq_zero, ht, AddEquiv.toEquiv_eq_coe, EquivLike.coe_coe, AddEquiv.symm_apply_apply]
     exact ⟨fun hv => by rw [hv], fun hv => ψ.injective hv⟩
   have hrn := LinearMap.finrank_range_add_finrank_ker (γ.toLinearMap - LinearMap.id)

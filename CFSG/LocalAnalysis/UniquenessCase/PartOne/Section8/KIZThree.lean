@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.KIZDihedral
 import CFSG.RankThree.PartOne.S12.Sec1511SPEFStar
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K89SOdd
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryTorus
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -19,12 +20,6 @@ open CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree
 open CFSG.LocalAnalysis.RankThreeUC.S15.K89SProof
 
 variable {X : Type} [Group X] [Finite X]
-
-private theorem le_of_not_dvd_index {K : Subgroup X} [K.Normal]
-    (P : Sylow 3 X) (h : ¬ 3 ∣ K.index) : (P : Subgroup X) ≤ K := by
-  rw [Subgroup.index_eq_card] at h
-  exact CFSG.RankThree.PartOne.CTP.le_of_isPGroup_of_not_dvd_card_quotient
-    P.isPGroup h
 
 private theorem eq_one_of_le_of_elemAbelian {K : Subgroup X} [K.Normal]
     [IsSimpleGroup ↥K] (hKnab : ∃ a b : ↥K, a * b ≠ b * a) (P : Sylow 3 X)
@@ -85,9 +80,9 @@ theorem eq_one_of_three_of_gls3
       ⟨_, ⟨k, hk⟩, _, hEA, _, _, _, _, _, _, _, _⟩ |
       ⟨_, hKtop, hEA, _, _, _, _, _, _, _, _, _⟩
     ·
-      exact eq_one_of_le_of_elemAbelian hKnab P₀ (le_of_not_dvd_index P₀ hind) hEA hyP₀ hy
+      exact eq_one_of_le_of_elemAbelian hKnab P₀ (sylow_le_of_index P₀ hind) hEA hyP₀ hy
     ·
-      have hPK : (P₀ : Subgroup X) ≤ K := le_of_not_dvd_index P₀ hind
+      have hPK : (P₀ : Subgroup X) ≤ K := sylow_le_of_index P₀ hind
       obtain ⟨hv, ⟨e⟩⟩ := hIso
       let d : TauCeti.ValidLieTypeIndex := ⟨.twistedA 2 q, hv⟩
       have hU : CFSG.AGLEmbedding.IsUnitaryIndex 3 d := ⟨q, hq, rfl⟩
@@ -108,7 +103,7 @@ theorem eq_one_of_three_of_gls3
         norm_num
       simpa using Ring.neg_one_ne_one_of_char_ne_two hchar
     ·
-      have hPK : (P₀ : Subgroup X) ≤ K := le_of_not_dvd_index P₀ hind
+      have hPK : (P₀ : Subgroup X) ≤ K := sylow_le_of_index P₀ hind
       obtain ⟨hv, ⟨e⟩⟩ := hIso
       let d : TauCeti.ValidLieTypeIndex := ⟨.reeG2 m, hv⟩
       have hd : CFSG.AGLEmbedding.IsReeGTwoIndex 3 d := ⟨rfl, m, rfl⟩
@@ -134,10 +129,10 @@ theorem eq_one_of_three_of_gls3
         exact hD
       exact eq_one_of_dihedral_eighteen hKi P₀ hQc hQ9 hD' hP27 hPnab hyP₀ hy
     ·
-      exact eq_one_of_le_of_elemAbelian hKnab P₀ (le_of_not_dvd_index P₀ hind) hEA hyP₀ hy
+      exact eq_one_of_le_of_elemAbelian hKnab P₀ (sylow_le_of_index P₀ hind) hEA hyP₀ hy
     ·
       have hind : ¬ 3 ∣ K.index := not_dvd_index_of_eq_two_pow hk
-      exact eq_one_of_le_of_elemAbelian hKnab P₀ (le_of_not_dvd_index P₀ hind) hEA hyP₀ hy
+      exact eq_one_of_le_of_elemAbelian hKnab P₀ (sylow_le_of_index P₀ hind) hEA hyP₀ hy
     ·
       have hPK : (P₀ : Subgroup X) ≤ K := by rw [hKtop]; exact le_top
       exact eq_one_of_le_of_elemAbelian hKnab P₀ hPK hEA hyP₀ hy

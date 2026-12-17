@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec19.Step1917StepsOrders
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.Sec21.Item229Orders
 import CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -17,14 +19,6 @@ open CFSG.Open (ordTrialityD4 ordG2)
 open CFSG.Assembly.RankThreeEven (projSL projSU)
 
 namespace KSListsProof
-
-theorem mul_sq_sub_one {x : ℕ} (hx : 1 ≤ x) : x * (x ^ 2 - 1) = (x - 1) * x * (x + 1) := by
-  have h2 : 1 ≤ x ^ 2 := Nat.one_le_pow _ _ (by omega)
-  zify [hx, h2]
-  ring
-
-theorem pow_six_dvd_ordG2 (q : ℕ) : q ^ 6 ∣ ordG2 q :=
-  ⟨(q ^ 6 - 1) * (q ^ 2 - 1), by unfold ordG2; ring⟩
 
 theorem pow_le_of_dvd_psl2 {s g k x m d : ℕ} (hs : s.Prime) (hx : 3 ≤ x)
     (hd : (Odd x ∧ d = 2) ∨ (Even x ∧ d = 1)) (hdvd : (s ^ g) ^ k ∣ m)
@@ -50,14 +44,14 @@ theorem pow_le_of_dvd_psl2 {s g k x m d : ℕ} (hs : s.Prime) (hx : 3 ≤ x)
 theorem false_G2_psl2 {s g x d : ℕ} (hs : s.Prime) (hq3 : 3 ≤ s ^ g) (hx : 4 ≤ x)
     (hd : (Odd x ∧ d = 2) ∨ (Even x ∧ d = 1)) (h : ordG2 (s ^ g) * d = x * (x ^ 2 - 1)) :
     False := by
-  have hle := pow_le_of_dvd_psl2 hs (by omega) hd (pow_six_dvd_ordG2 _) h
+  have hle := pow_le_of_dvd_psl2 hs (by omega) hd (AGLEmbedding.pow_dvd_ordG2 _) h
   have := lt_psl2_g2 hq3 hle
   rcases hd with ⟨-, rfl⟩ | ⟨-, rfl⟩ <;> omega
 
 theorem false_D4_psl2 {f x d : ℕ} (hf : 1 ≤ f) (hx : 4 ≤ x)
     (hd : (Odd x ∧ d = 2) ∨ (Even x ∧ d = 1))
     (h : ordTrialityD4 (2 ^ f) * d = x * (x ^ 2 - 1)) : False := by
-  have hle := pow_le_of_dvd_psl2 Nat.prime_two (by omega) hd (pow_twelve_dvd_ordTrialityD4 _) h
+  have hle := pow_le_of_dvd_psl2 Nat.prime_two (by omega) hd (GH74.Generic.S3.L3Ord.pow_dvd_ordTrialityD4 _) h
   have := lt_psl2 (le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hf)) hle
   rcases hd with ⟨-, rfl⟩ | ⟨-, rfl⟩ <;> omega
 
@@ -85,14 +79,6 @@ theorem false_L3_psl2 {s g x d m : ℕ} (hs : s.Prime) (hg : 1 ≤ g) (hy3 : ¬ 
     omega
   · have : 3 * (x * (x ^ 2 - 1)) = 3 * m := by rw [← h, mul_one]
     omega
-
-theorem odd_sl3_part {a : ℕ} (ha : 1 ≤ a) :
-    Odd (((2 ^ a) ^ 2 - 1) * ((2 ^ a) ^ 3 - 1)) ∧
-      Odd (((2 ^ a) ^ 2 - 1) * ((2 ^ a) ^ 3 + 1)) :=
-  ⟨(CFSG.Timmesfeld.Orders.odd_pow_sub_one ha two_pos).mul
-      (CFSG.Timmesfeld.Orders.odd_pow_sub_one ha three_pos),
-    (CFSG.Timmesfeld.Orders.odd_pow_sub_one ha two_pos).mul
-      (CFSG.Timmesfeld.Orders.odd_pow_add_one ha three_pos)⟩
 
 theorem dvd_cube_of_dvd_sl3 {a k m : ℕ} (ha : 1 ≤ a)
     (hm : m = (2 ^ a) ^ 3 * (((2 ^ a) ^ 2 - 1) * ((2 ^ a) ^ 3 - 1)) ∨
@@ -137,7 +123,7 @@ theorem false_G2_sl3 {s g n : ℕ} (hs : s.Prime) (hq3 : 3 ≤ s ^ g) (hn : 1 �
   have ha : 1 ≤ 3 * n := by omega
   by_cases hs2 : s = 2
   · subst hs2
-    have hdvd := dvd_cube_of_dvd_sl3 ha h (by rw [pow_mul]; exact pow_six_dvd_ordG2 _)
+    have hdvd := dvd_cube_of_dvd_sl3 ha h (by rw [pow_mul]; exact AGLEmbedding.pow_dvd_ordG2 _)
     have hle : ((2 ^ g) ^ 2) ^ 3 ≤ (2 ^ (3 * n)) ^ 3 := Nat.le_of_dvd (by positivity) (by
       rw [show ((2 ^ g) ^ 2) ^ 3 = 2 ^ (g * 6) by rw [← pow_mul, ← pow_mul]]
       exact hdvd)
@@ -159,7 +145,7 @@ theorem false_D4_sl3 {f n : ℕ} (hf : 1 ≤ f) (hn : 1 ≤ n)
         (2 ^ (3 * n)) ^ 3 * (((2 ^ (3 * n)) ^ 2 - 1) * ((2 ^ (3 * n)) ^ 3 + 1))) :
     False := by
   have hdvd := dvd_cube_of_dvd_sl3 (by omega) h
-    (by rw [pow_mul]; exact pow_twelve_dvd_ordTrialityD4 _)
+    (by rw [pow_mul]; exact GH74.Generic.S3.L3Ord.pow_dvd_ordTrialityD4 _)
   have hle : ((2 ^ f) ^ 4) ^ 3 ≤ (2 ^ (3 * n)) ^ 3 := Nat.le_of_dvd (by positivity) (by
     rw [show ((2 ^ f) ^ 4) ^ 3 = 2 ^ (f * 12) by rw [← pow_mul, ← pow_mul]]
     exact hdvd)
@@ -187,7 +173,7 @@ theorem false_L3_sl3 {s g n m : ℕ} (hs : s.Prime) (hg : 1 ≤ g) (hn : 1 ≤ n
   by_cases hs2 : s = 2
   · subst hs2
     obtain ⟨ho1, ho2⟩ := odd_sl3_part hg
-    obtain ⟨hx1, hx2'⟩ := odd_sl3_part (a := 3 * n) (by omega)
+    obtain ⟨hx1, hx2'⟩ := odd_sl3_part (e := 3 * n) (by omega)
     have h3 : ∃ r, Odd r ∧ 3 * m = 2 ^ (g * 3) * r := by
       rcases hm with ⟨-, h⟩ | ⟨-, h⟩
       · exact ⟨_, ho1, by rw [← h, pow_mul]; ring⟩
@@ -199,7 +185,7 @@ theorem false_L3_sl3 {s g n m : ℕ} (hs : s.Prime) (hg : 1 ≤ g) (hn : 1 ≤ n
     obtain ⟨r, hr, hr'⟩ := h3
     obtain ⟨r', hr2, hr2'⟩ := h3'
     have hgn : g * 3 = 3 * n * 3 :=
-      CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hr hr2 (hr'.symm.trans hr2')
+      eq_of_pow_mul_odd hr hr2 (hr'.symm.trans hr2')
     have hy : 2 ^ g = x := by rw [hxdef]; congr 1; omega
     rw [hy] at hm
     rcases hx with ⟨hx3, h⟩ | ⟨hx3, h⟩ <;> rcases hm with ⟨hy3, hm⟩ | ⟨hy3, hm⟩

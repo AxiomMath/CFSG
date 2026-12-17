@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Balance.Bender.L55Red
 public import CFSG.GH74.GLS.Balance.Bender.L55Local
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
 public import CFSG.GH74.GLS.Balance.Bender.L55Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -108,7 +111,7 @@ theorem l55_case_nonab {p : ℕ} [Fact p.Prime] (h54 : BenderL54 p) (hq326 : Ben
   have hX₀P : P ≤ normalizer (X₀ : Set G) := by
     apply l55_le_normalizer_oResOf
     intro g hg
-    exact l55_normalizer_inf (hPX hg) (l55_mem_normalizer_centralizer (hPQ hg))
+    exact mem_normalizer_inf_of_mem (hPX hg) (mem_normalizer_centralizer_of_mem (hPQ hg))
   have hX₀X : X₀ ≤ X := (oResOf_le p C).trans inf_le_left
   have hlt : X₀ < X := by
     refine lt_of_le_of_ne hX₀X ?_

@@ -5,6 +5,7 @@ public import CFSG.Adapters.StatedClassicalUnitaryOrders
 public import CFSG.Adapters.LieModelSimple
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.StandardType.GGPRankBoundsSU
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -32,14 +33,6 @@ theorem exists_noncomm_of_simple {M : Type} [Group M]
     rw [h1, card_top, hx] at this
     exact this
 
-theorem center_eq_bot_of_noncomm {M : Type} [Group M]
-    [IsSimpleGroup M] (h : ∃ a b : M, a * b ≠ b * a) :
-    center M = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center M) with h1 | h1
-  · exact h1
-  · obtain ⟨a, b, hab⟩ := h
-    exact absurd (mem_center_iff.1 (h1 ▸ mem_top b) a) hab
-
 theorem model_SU (K : Type) [Field K] [Finite K] (n : ℕ) (hn : 4 ≤ n)
     (hK : Nat.card K = (2 ^ 1) ^ 2) :
     StatedClassicalModel (StatedProj (StatedSU n (2 ^ 1) K)) .PSU n 2 1 :=
@@ -58,8 +51,8 @@ theorem u52_center (K : Type) [Field K] [Finite K] (hK : Nat.card K = (2 ^ 1) ^ 
   have hmod := model_SU K 5 (by norm_num) hK
   have hcard := CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_five_two hmod
   have := u52_finite K hK
-  have := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hmod
-  exact center_eq_bot_of_noncomm
+  have := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hmod
+  exact center_eq_bot_of_nonabelian
     (exists_noncomm_of_simple Nat.prime_two (by rw [hcard]; norm_num) (by rw [hcard]; norm_num))
 
 theorem u52OrderThreeAutInner : U52OrderThreeAutInner := by

@@ -70,7 +70,7 @@ theorem g28_inner_of_fix
 
 theorem factorization_ordG2_eight : (ordG2 8).factorization 3 = 5 := by
   rw [G28Rank.ordG2_eq, show (4329310519296 : ℕ) = 3 ^ 5 * 17816092672 by norm_num,
-    Nat.factorization_mul (pow_ne_zero _ (by norm_num)) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (pow_ne_zero _ (by norm_num)) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 

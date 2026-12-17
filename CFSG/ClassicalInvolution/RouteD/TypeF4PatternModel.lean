@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.RouteD.TypeF4PatternPlane
 public import CFSG.ClassicalInvolution.SmallCases.EndpointsOrthPatternSpLift
 public import CFSG.ClassicalInvolution.RouteD.GapsAut
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -163,14 +165,6 @@ theorem exists_semilinear_lift3 [Finite F] (hodd : ringChar F ≠ 2) (h4 : 4 ≤
   have := congrArg Subtype.val (hβ α hα x)
   exact this.symm
 
-theorem form_mulVec_of_sim {n : ℕ} {M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F} {m : F}
-    (h : Mᵀ * gram F n * M = m • gram F n) (u v : Fin n ⊕ Fin n → F) :
-    form (M *ᵥ u) (M *ᵥ v) = m * form u v := by
-  unfold form
-  rw [Matrix.mulVec_mulVec, ← Matrix.vecMul_transpose, ← Matrix.dotProduct_mulVec,
-    Matrix.mulVec_mulVec, ← Matrix.mul_assoc, h, Matrix.smul_mulVec, dotProduct_smul]
-  rfl
-
 theorem mat_conjSp_fieldSp {r : ℕ} (A : gsp r F) (σ : F ≃+* F) (x : StatedSp r F) :
     mat r F (conjSp r F A (fieldSp r F σ x)) =
       ((A : GL (Fin r ⊕ Fin r) F) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) F) * (mat r F x).map σ *
@@ -184,14 +178,6 @@ theorem map_blockMat {r : ℕ} (σ : F ≃+* F) (k : Fin r) (S : Matrix (Fin 2) 
   ext a b
   simp only [Matrix.map_apply, blockMat, Matrix.of_apply, Matrix.one_apply]
   split_ifs <;> simp [*]
-
-theorem range_le_commutator_aux {L H : Type*} [Group L] [Group H] [Group.IsPerfect L]
-    (f : L →* H) : f.range ≤ ⁅f.range, f.range⁆ := by
-  have htop : ⁅(⊤ : Subgroup L), (⊤ : Subgroup L)⁆ = ⊤ := by
-    rw [← commutator_def]; exact Group.IsPerfect.commutator_eq_top
-  have h : ⁅f.range, f.range⁆ = f.range := by
-    rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, htop]
-  exact h.ge
 
 theorem eq_top_of_normal_of_not_le_center3 (h4 : 4 ≤ Nat.card F)
     {N : Subgroup (StatedSp 3 F)} [N.Normal] (hN : ¬ N ≤ Subgroup.center (StatedSp 3 F)) :
@@ -269,7 +255,7 @@ theorem stab_of_normal [Finite F] (h4 : 4 ≤ Nat.card F) {X : Type} [Group X]
       (by simp [mem_coords])
     have h2' := longBlock_injective (K := F) (n := 3) (2 : Fin 3) (h1.trans (map_one _).symm)
     have := congrArg (fun s : SL(2, F) => (s : Matrix (Fin 2) (Fin 2) F) 0 1) h2'
-    simp [CFSG.LieType.Steinberg.coe_sl2Upper] at this
+    simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe] at this
   have hNtop := eq_top_of_normal_of_not_le_center3 h4 hN
   intro x
   have : x ∈ N := by rw [hNtop]; trivial
@@ -313,7 +299,7 @@ theorem rho_mem_longBlock [Finite F] (h4 : 4 ≤ Nat.card F) {X : Type} [Group X
   have hAperf : (ρ.toMonoidHom.comp (longBlock F 3 2)).range ≤
       ⁅(ρ.toMonoidHom.comp (longBlock F 3 2)).range,
         (ρ.toMonoidHom.comp (longBlock F 3 2)).range⁆ :=
-    range_le_commutator_aux _
+    range_le_commutator_of_perfect _
   have hsup : (ρ.toMonoidHom.comp (longBlock F 3 2)).range ≤
       (longBlock F 3 2).range ⊔ ψ.ker := by
     rintro _ ⟨s, rfl⟩
@@ -378,7 +364,7 @@ theorem rho_longInv (h2 : (2 : F) ≠ 0) (ρ : StatedSp 3 F ≃* StatedSp 3 F)
       have : ((-1 : SL(2, F)) * (-1)) = 1 := by ext; simp
       rw [this, map_one, map_one]
     rw [map_mul, hs₀, h1, map_one]
-  rcases CFSG.ClassicalInvolution.Generic.sl2_sq_eq_one h2 hsq' with h | h
+  rcases sl2_eq_one_or_neg_one_of_mul_self h2 hsq' with h | h
   · exfalso
     subst h
     have h1 : ρ (longBlock F 3 2 (-1)) = ρ 1 := by rw [← hs₀, map_one, map_one]
@@ -474,7 +460,7 @@ theorem exists_fixed_shortRoots [Finite F] (hodd : ringChar F ≠ 2) (h5 : 5 ≤
   have hBA : Bm * Am = 1 := by
     rw [hAm, hBm, ← Units.val_mul, inv_mul_cancel, Units.val_one]
   have hsim : ∀ u v, form (Am *ᵥ u) (Am *ᵥ v) = ((multiplier 3 F A : Fˣ) : F) * form u v :=
-    form_mulVec_of_sim (multiplier_spec A)
+    HardMathSupport.Meierfrankenfeld.LieOdd.form_similitude (multiplier_spec A)
   have hγm : ∀ s : SL(2, F), Am * blockMat (Sum.inl (2 : Fin 3)) (Sum.inr (2 : Fin 3))
       (((γ s : SL(2, F)) : Matrix (Fin 2) (Fin 2) F).map σ) * Bm =
       blockMat (Sum.inl (2 : Fin 3)) (Sum.inr (2 : Fin 3))

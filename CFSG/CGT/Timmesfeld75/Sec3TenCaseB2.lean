@@ -94,7 +94,7 @@ theorem Sec3.false_of_conj_eq [Finite G] (hS : Sec3 T T₁) {n : ℕ} (hn : Odd 
     le_sup_right.trans hS.cfg.le_normalizer_cfgM
   have hcard₁ : Nat.card T₁ = Nat.card (normIn T₁ T) * 2 := by
     obtain ⟨x₀, -, hx₀⟩ := hS.conj
-    have h1 : Nat.card T₁ = Nat.card T := by rw [hx₀, card_conjSubgroup]
+    have h1 : Nat.card T₁ = Nat.card T := by rw [hx₀, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
     have h2 : Nat.card (normIn T₁ T) = Nat.card (normIn T T₁) := hS.card_normIn_swap
     rw [h1, h2, hS.card_eq_two_mul_dihedral hn e]
   have hT : ∀ x ∈ T, a * x * a⁻¹ * x⁻¹ ∈ cfgM T T₁ := by

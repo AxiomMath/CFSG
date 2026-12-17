@@ -10,7 +10,7 @@ namespace CFSG.Sporadic.Bridge.M24
 
 open CFSG.Sporadic.Th.Native CFSG.Sporadic.Bridge.TwoGen
   CFSG.Sporadic.Bridge.TwoGen.Native TauCeti
-open CFSG.Sporadic.Mathieu (m24a m24b rep_m24a rep_m24b m24_eq card_M24 closure_pair_eq_top)
+open CFSG.Sporadic.Mathieu (m24a m24b rep_m24a rep_m24b m24_eq card_M24)
 open CFSG.Sporadic.Mathieu.Native (m24Data)
 
 @[expose] def tabBi : Table :=

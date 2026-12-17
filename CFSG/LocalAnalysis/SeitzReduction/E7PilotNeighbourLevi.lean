@@ -130,13 +130,13 @@ theorem lieModel_perpLevi_E7 {f : ℕ} (hK : Nat.card K = 2 ^ f) :
   have e : spinGroup (quadPlus 6 K) ⧸ center (spinGroup (quadPlus 6 K)) ≃* perpLevi .E7 K :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans
       (spinEquivPerpLevi K)
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e
+  exact LieModel.of_mulEquiv e
     (Or.inl ⟨by decide, CFSG.LieType.Universal.Spin.statedClassicalModel_spin_quadPlus
       ⟨Nat.prime_two, hf, by norm_num⟩ hK⟩)
 
 theorem lieModel_perpLevi_E7_quotient_center {f : ℕ} (hK : Nat.card K = 2 ^ f) :
     LieModel (perpLevi .E7 K ⧸ center (perpLevi .E7 K)) .POmegaPlus 6 2 f :=
-  CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  LieModel.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq center_perpLevi_E7_eq_bot).trans
       QuotientGroup.quotientBot).symm (lieModel_perpLevi_E7 hK)
 

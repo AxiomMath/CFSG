@@ -13,22 +13,6 @@ open Subgroup
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
   {x₁ x₂ lam rho tau om : G} {𝒮 : Subgroup G}
 
-omit [Finite G] in
-private lemma isPGroup_of_isElemAbelian' {p : ℕ} {A : Subgroup G}
-    (hA : CFSG.Open.IsElemAbelian p A) : IsPGroup p A := by
-  intro x
-  exact ⟨1, by rw [pow_one]; exact Subtype.ext (by simpa using hA.2 (x : G) x.2)⟩
-
-omit [Finite G] in
-private lemma isElemAbelian_of_le' {p : ℕ} {E E₀ : Subgroup G}
-    (hE₀ : CFSG.Open.IsElemAbelian p E₀) (hEE₀ : E ≤ E₀) :
-    CFSG.Open.IsElemAbelian p E := by
-  refine ⟨IsMulCommutative.of_comm fun x y => Subtype.ext ?_,
-    fun x hx => hE₀.2 x (hEE₀ hx)⟩
-  have : IsMulCommutative ↥E₀ := hE₀.1
-  exact congrArg (Subtype.val : ↥E₀ → G) (mul_comm' (⟨(x : G), hEE₀ x.2⟩ : ↥E₀)
-    (⟨(y : G), hEE₀ y.2⟩ : ↥E₀))
-
 private lemma tau_mul_base_not_mem_P (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
     tau * (x₁ * x₂) ∉ ctxP t tau x₁ x₂ rho := by
   intro h
@@ -58,7 +42,7 @@ theorem l17_card_W_le (hc : Ctx13 t L S x₁ x₂ lam rho tau om) {W : Subgroup 
     (hWS : NormalIn W S) : Nat.card W ≤ 4 := by
   by_contra hle
   have hlt : 4 < Nat.card W := Nat.lt_of_not_le hle
-  have hW2 : IsPGroup 2 W := isPGroup_of_isElemAbelian' hWe
+  have hW2 : IsPGroup 2 W := LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hWe
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := hW2.exists_card_eq
   have hk3 : 3 ≤ k := by
@@ -118,7 +102,7 @@ private lemma OmegaP_eq_ctxYq (hc : Ctx17 t L S x₁ x₂ lam rho tau om 𝒮) :
       exact hPcomm a.1 ((hmem a.1).mp a.2).1 b.1 ((hmem b.1).mp b.2).1
     · intro a ha
       exact ((hmem a).mp ha).2
-  have ht2 : t * t = 1 := S4A.t_mul_self hc.hyp
+  have ht2 : t * t = 1 := p12a_hyp_t_sq hc.hyp
   have htΩ : ∀ a ∈ OmegaP t tau x₁ x₂ rho,
       t * a * t⁻¹ ∈ OmegaP t tau x₁ x₂ rho := by
     intro a ha
@@ -135,7 +119,7 @@ private lemma OmegaP_eq_ctxYq (hc : Ctx17 t L S x₁ x₂ lam rho tau om 𝒮) :
       refine l17_card_W_le hc.toCtx13 ?_ ?_ ?_
       · intro w hw
         exact ((hmem w).mp (Subgroup.mem_inf.mp hw).1).1
-      · exact isElemAbelian_of_le' hΩe inf_le_left
+      · exact Quasithin.S153D.isElemAbelian_mono_152 hΩe inf_le_left
       · refine ⟨?_, ?_⟩
         · have hle : OmegaP t tau x₁ x₂ rho ⊓ centralizer ({t} : Set G) ≤
               𝒮 ⊓ centralizer ({t} : Set G) := by

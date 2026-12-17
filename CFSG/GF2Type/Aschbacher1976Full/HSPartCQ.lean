@@ -2,6 +2,8 @@ module
 
 public import CFSG.GF2Type.Aschbacher1976Full.HSPartCKlein
 public import CFSG.GF2Type.Aschbacher1976Full.HSPartCTwo
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -29,7 +31,7 @@ theorem hsQ_hypotheses (hEmb : EmbedStmt) (hAut : AutStmt) {G : Type} [Group G] 
     klein_four hD hz hF2 hti hV ht₁ ht₂ n1 nz1 n2 nz2 d12 d12'
   have hD1 : t₁ ∈ Dinv z := mem_Dinv_of_mem_V hV ht₁ n1 nz1
   have hnotz : ∀ t : G, t ≠ 1 → t ≠ z → t ∉ Subgroup.zpowers z := fun t h1 h2 h =>
-    (Width.mem_zpowers_involution hz h).elim h1 h2
+    (ProperTwoGeneratedCore.involution_zpowers_elements hz h).elim h1 h2
   have hAut' := hAut hset hV
   obtain ⟨m₂, hm₂H, -, hm₂⟩ := hAut'.2.2 t₁ t₂ ht₁ ht₂ (hnotz _ n1 nz1) (hnotz _ n2 nz2)
   obtain ⟨m₃, hm₃H, -, hm₃⟩ := hAut'.2.2 t₁ (t₁ * t₂) ht₁ (V.mul_mem ht₁ ht₂)

@@ -4,6 +4,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
 public import CFSG.LocalAnalysis.AGLEmbedding.J3MSideDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.PhaseThreeConfig
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualToolsAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -105,29 +107,6 @@ theorem coprime_three_card_center (hY : CFSG.pCore 3 Y = ⊥) {K : Subgroup Y}
   rw [← Subgroup.card_map_of_injective K.subtype_injective, he]
   exact coprime_three_card_inf_centralizer hY hK
 
-omit [Finite Y] in
-private theorem card_sup_mul_card_inf {A B : Subgroup Y}
-    (hB : B ≤ Subgroup.normalizer (A : Set Y)) :
-    Nat.card (A ⊔ B : Subgroup Y) * Nat.card (A ⊓ B : Subgroup Y) = Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set Y)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have hc : ∀ X : Subgroup Y, X ≤ N → Nat.card (X.subgroupOf N) = Nat.card X := fun X hX =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX).toEquiv
-  have h1 := Subgroup.relIndex_mul_card (H := A.subgroupOf N)
-    (K := B.subgroupOf N ⊔ A.subgroupOf N)
-  have h2 := Subgroup.relIndex_mul_card (H := A.subgroupOf N) (K := B.subgroupOf N)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : A.subgroupOf N ≤ _)] at h1
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (Subgroup.subgroupOf_sup hAN hB).symm
-  have hinf : A.subgroupOf N ⊓ B.subgroupOf N = (A ⊓ B).subgroupOf N :=
-    Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hc _ (sup_le hAN hB), hc A hAN] at h1
-  rw [hinf, hc _ (inf_le_left.trans hAN), hc B hB] at h2
-  rw [← h1, ← h2]
-  ring
-
 end Centre
 
 section Embedding
@@ -220,11 +199,11 @@ theorem D1PhaseThree.exists_mulEquiv_le_barM {p : ℕ} {P : Sylow p G} {M H R : 
     exact h.mk_mem_barM_of_mul_inv_mem h84 h86 hD2 hL (hQK (Subgroup.mem_subgroupOf.mp hx))
       (Subgroup.mem_subgroupOf.mp hl) hxl
   have hWcard : Nat.card W = Nat.card Qb * Nat.card C := by
-    have h1 := card_sup_mul_card_inf hQbN
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hQbN
     rw [inf_comm, hQbC, Subgroup.card_bot, mul_one, sup_comm] at h1
     rw [h1, mul_comm]
   have hVcard : Nat.card V = Nat.card Qb * Nat.card (C ⊓ V : Subgroup _) := by
-    have h1 := card_sup_mul_card_inf hVN
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hVN
     rw [hVC, hWcard] at h1
     refine Nat.eq_of_mul_eq_mul_left (Nat.card_pos (α := C)) ?_
     rw [← h1]
@@ -242,7 +221,7 @@ theorem D1PhaseThree.exists_mulEquiv_le_barM {p : ℕ} {P : Sylow p G} {M H R : 
   have hUcard : Nat.card U = Nat.card Qb := by
     have hfac : (Nat.card V).factorization 3 = a := by
       rw [hVcard, ha, Nat.factorization_mul (pow_ne_zero _ (by norm_num)) Nat.card_pos.ne',
-        Finsupp.add_apply, Nat.prime_three.factorization_pow, Finsupp.single_eq_same,
+        add_apply, Nat.prime_three.factorization_pow, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd
           ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hCV), add_zero]
     rw [hU, Subgroup.card_map_of_injective V.subtype_injective, Sylow.card_eq_multiplicity, hfac,

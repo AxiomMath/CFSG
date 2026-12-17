@@ -33,7 +33,7 @@ private theorem exists_mulEquiv
     by_contra hnot
     have hfive : 5 ≤ Module.finrank (ZMod 2) A := by omega
     have hpows : 2 ^ 5 ≤ 2 ^ Module.finrank (ZMod 2) A :=
-      pow_le_pow_right' (by norm_num) hfive
+      pow_le_pow_right (by norm_num) hfive
     omega
   have hfinrank : Module.finrank (ZMod 2) A = 4 := by
     interval_cases Module.finrank (ZMod 2) A <;> norm_num at hpow

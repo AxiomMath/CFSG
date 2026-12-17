@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.SingerUCayley
 public import CFSG.LieType.SeitzGeneration.SingerUNorms
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -14,16 +15,8 @@ section Basic
 
 variable {f : ℕ} {K : Type} [Field K]
 
-theorem singerUF_two_eq_zero (h : UnitaryFieldData 2 f K) : (2 : K) = 0 := by
-  have := h.charP
-  exact_mod_cast CharP.cast_eq_zero K 2
-
 theorem singerUF_neg_one_eq (h : UnitaryFieldData 2 f K) : (-1 : K) = 1 := by
-  linear_combination -singerUF_two_eq_zero h
-
-theorem singerUF_bar_eq_inv (h : UnitaryFieldData 2 f K) {c : K} (hcu : h.bar c * c = 1) :
-    h.bar c = c⁻¹ :=
-  eq_inv_of_mul_eq_one_left hcu
+  linear_combination -CGT.PushingUpLit.CGT6.two_eq_zero_of_h h
 
 theorem singerUF_norm_one_of_pow (h : UnitaryFieldData 2 f K) {p : ℕ} (hpq : 2 ^ f + 1 = p)
     {x : K} (hx : x ^ p = 1) : h.bar x * x = 1 := by
@@ -35,7 +28,7 @@ theorem singerUF_pow_p (h : UnitaryFieldData 2 f K) {p : ℕ} (hpq : 2 ^ f + 1 =
 
 theorem singerUF_exists_eps (h : UnitaryFieldData 2 f K) {c : K} (hcu : h.bar c * c = 1) :
     ∃ ε : K, ε ^ 2 = (c + c⁻¹)⁻¹ ∧ h.bar ε = ε := by
-  have h2 := singerUF_two_eq_zero h
+  have h2 := CGT.PushingUpLit.CGT6.two_eq_zero_of_h h
   have hbc := singerUF_bar_eq_inv h hcu
   have hbρ : h.bar (c + c⁻¹) = c + c⁻¹ := by
     rw [map_add, map_inv₀, hbc, inv_inv, add_comm]
@@ -60,7 +53,7 @@ theorem singerUF_exists_eps (h : UnitaryFieldData 2 f K) {c : K} (hcu : h.bar c 
 theorem singerUF_rho_ne_zero (h : UnitaryFieldData 2 f K) {c : K} (hc : c ≠ 0) (hc1 : c ≠ 1) :
     c + c⁻¹ ≠ 0 := by
   intro hs
-  have h2 := singerUF_two_eq_zero h
+  have h2 := CGT.PushingUpLit.CGT6.two_eq_zero_of_h h
   have hcc : c * c⁻¹ = 1 := mul_inv_cancel₀ hc
   have hsq : (c + 1) ^ 2 = 0 := by linear_combination c * hs - hcc + c * h2
   have h1 : c + 1 = 0 := (pow_eq_zero_iff two_ne_zero).mp hsq
@@ -69,7 +62,7 @@ theorem singerUF_rho_ne_zero (h : UnitaryFieldData 2 f K) {c : K} (hc : c ≠ 0)
 theorem singerUF_rho_ne_one (h : UnitaryFieldData 2 f K) {p : ℕ} [Fact p.Prime] (hp3 : p ≠ 3)
     {c : K} (hc : c ≠ 0) (hpc : c ^ p = 1) (hc1 : c ≠ 1) : c + c⁻¹ ≠ 1 := by
   intro hs
-  have h2 := singerUF_two_eq_zero h
+  have h2 := CGT.PushingUpLit.CGT6.two_eq_zero_of_h h
   have hcc : c * c⁻¹ = 1 := mul_inv_cancel₀ hc
   have hq : c ^ 2 + c + 1 = 0 := by linear_combination c * hs - hcc + c * h2
   have h3 : c ^ 3 = 1 := by linear_combination (c - 1) * hq
@@ -86,7 +79,7 @@ theorem singerUF_rel {c ε : K} (hc : c ≠ 0) (hρ : c + c⁻¹ ≠ 0) (hε : �
 theorem singerUF_E0_ne (h : UnitaryFieldData 2 f K) {c ε : K} (hc : c ≠ 0) (hρ : c + c⁻¹ ≠ 0)
     (hε : ε ^ 2 = (c + c⁻¹)⁻¹) : ε ^ 2 + c ≠ 0 := by
   intro h0
-  have h2 := singerUF_two_eq_zero h
+  have h2 := CGT.PushingUpLit.CGT6.two_eq_zero_of_h h
   have h1 : (c + c⁻¹) * ε ^ 2 = 1 := by rw [hε, mul_inv_cancel₀ hρ]
   have hcc : c * c⁻¹ = 1 := mul_inv_cancel₀ hc
   have hεc : ε ^ 2 = c := by linear_combination h0 - c * h2
@@ -110,16 +103,13 @@ theorem singerUF_three_le (h : UnitaryFieldData 2 f K) {p : ℕ} (hpq : 2 ^ f + 
   have : 2 ^ 1 ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
   omega
 
-theorem singerUF_norm_bar (h : UnitaryFieldData 2 f K) (x : K) : h.norm (h.bar x) = h.norm x := by
-  simp only [UnitaryFieldData.norm, h.bar_bar, mul_comm]
-
 section Cayley
 
 theorem singerUF_cayley_zero_zero (h : UnitaryFieldData 2 f K) {p : ℕ} [hp : Fact p.Prime]
     (hpq : 2 ^ f + 1 = p) {c ε : K} (hc : c ≠ 0) (hεb : h.bar ε = ε) (hE : ε ^ 2 + c ≠ 0) :
     thmU_cayleyMat h p c ε 0 0 = c * ((1 + ε ^ 2) / (ε ^ 2 + c)) := by
   have : NeZero p := ⟨hp.out.ne_zero⟩
-  have h2 := singerUF_two_eq_zero h
+  have h2 := CGT.PushingUpLit.CGT6.two_eq_zero_of_h h
   have hodd := singerUF_odd h hpq
   have hp3 := singerUF_three_le h hpq
   have hE' : h.bar ε ^ p + c ≠ 0 := by
@@ -135,7 +125,7 @@ theorem singerUF_cayley_hi (h : UnitaryFieldData 2 f K) {p : ℕ} [hp : Fact p.P
     (k : Fin p) (hk : 2 ≤ (k : ℕ)) :
     thmU_cayleyMat h p c ε k 0 = ε ^ (p - (k : ℕ)) * ((1 + ε ^ 2) / (ε ^ 2 + c)) := by
   have : NeZero p := ⟨hp.out.ne_zero⟩
-  have h2 := singerUF_two_eq_zero h
+  have h2 := CGT.PushingUpLit.CGT6.two_eq_zero_of_h h
   have hodd := singerUF_odd h hpq
   have hp3 := singerUF_three_le h hpq
   have hE' : h.bar ε ^ p + c ≠ 0 := by
@@ -182,7 +172,7 @@ theorem singerUF_norm_entry (h : UnitaryFieldData 2 f K) {p : ℕ} [NeZero p] {c
   rw [key, hcol]
   split_ifs
   · rfl
-  · rw [singerU_norm_mul, hnc, one_mul]
+  · rw [ClassicalGroups.UnitaryFlag.norm_mul_eq, hnc, one_mul]
 
 end Basic
 
@@ -257,7 +247,7 @@ theorem singerUF_reflection_of_monomial (h : UnitaryFieldData 2 f K) {p : ℕ} [
   have hrel : ∀ i, h.norm (b i a) = h.norm ((y⁻¹ a 0)⁻¹) * h.norm (b 0 i) := by
     intro i
     have e := congrArg h.norm (hsa i)
-    rw [singerU_norm_mul, singerU_norm_mul, hNs i, one_mul, hbt, singerUF_norm_bar] at e
+    rw [ClassicalGroups.UnitaryFlag.norm_mul_eq, ClassicalGroups.UnitaryFlag.norm_mul_eq, hNs i, one_mul, hbt, singerUF_norm_bar] at e
     exact e
   have hsum1 : ∑ i, h.norm (b i a) = 1 := by
     have e1 := congrFun (congrFun hbu a) a
@@ -298,7 +288,7 @@ theorem singerUF_no_reflection (h : UnitaryFieldData 2 f K) {p : ℕ} [hp : Fact
     rw [UnitaryFieldData.norm, mul_comm]
     exact hcu
   have hnD : h.norm D ≠ 0 := singerU_norm_ne_zero h hD
-  have hn₀ : h.norm (b 0 0) = h.norm D := by rw [h0, singerU_norm_mul, hnc, one_mul]
+  have hn₀ : h.norm (b 0 0) = h.norm D := by rw [h0, ClassicalGroups.UnitaryFlag.norm_mul_eq, hnc, one_mul]
   have hn₀ne : h.norm (b 0 0) ≠ 0 := by
     rw [hn₀]
     exact hnD
@@ -309,7 +299,7 @@ theorem singerUF_no_reflection (h : UnitaryFieldData 2 f K) {p : ℕ} [hp : Fact
   have hkN : ∀ k : ℕ, 2 ≤ k → k < p →
       h.norm (b (e.symm (k : ZMod p)) 0) = (ε ^ 2) ^ (p - k) * h.norm (b 0 0) := by
     intro k hk2 hkp
-    rw [map_natCast, hk k hk2 hkp, singerU_norm_mul, singerU_norm_pow, hnε, hn₀]
+    rw [map_natCast, hk k hk2 hkp, ClassicalGroups.UnitaryFlag.norm_mul_eq, RankThree.PartTwo.Sec4.WitnessU4.unitaryNorm_pow, hnε, hn₀]
   refine singer_seq_no_reflection (N := fun x : ZMod p => h.norm (b (e.symm x) 0)) hp5 hn hn2
     hn₀ne h0N hkN ⟨e r, fun x => ?_⟩
   show h.norm (b (e.symm x) 0) = h.norm (b (e.symm (e r - x)) 0)
@@ -321,10 +311,6 @@ end Reflection
 section Helpers
 
 variable {f : ℕ} {K : Type} [Field K]
-
-theorem singerUF_mulVec_e0 {p : ℕ} [NeZero p] (M : Matrix (Fin p) (Fin p) K) (j : Fin p) :
-    (M *ᵥ Pi.single 0 1) j = M j 0 := by
-  rw [mulVec_single_one, col_apply]
 
 theorem singerUF_bar_rho (h : UnitaryFieldData 2 f K) {c : K} (hcu : h.bar c * c = 1) :
     h.bar (c + c⁻¹) = c + c⁻¹ := by
@@ -338,7 +324,7 @@ theorem singerUF_diag_unitary (h : UnitaryFieldData 2 f K) {p : ℕ} (s : Fin p 
   simpa using hs i
 
 theorem singerUF_eq_one_of_sq (h : UnitaryFieldData 2 f K) {x : K} (hx : x ^ 2 = 1) : x = 1 := by
-  have h2 := singerUF_two_eq_zero h
+  have h2 := CGT.PushingUpLit.CGT6.two_eq_zero_of_h h
   have h1 : (x + 1) ^ 2 = 0 := by linear_combination hx + (x + 1) * h2
   have h3 : x + 1 = 0 := (pow_eq_zero_iff two_ne_zero).mp h1
   linear_combination h3 - h2
@@ -385,7 +371,7 @@ theorem exists_outer_fixer_five_four {ℓ f : ℕ} {K : Type} [Field K] (h : Uni
       ¬ IsMonomialMat (g : Matrix (Fin p) (Fin p) K) := by
   subst hℓ hf hp
   have hpq : 2 ^ 2 + 1 = 5 := by norm_num
-  have h2 := singerUF_two_eq_zero h
+  have h2 := CGT.PushingUpLit.CGT6.two_eq_zero_of_h h
   have hc0 : c ≠ 0 := by
     rintro rfl
     rw [mul_zero] at hcu
@@ -1001,7 +987,7 @@ theorem exists_outer_fixer_fermat {ℓ f : ℕ} {K : Type} [Field K] (h : Unitar
     have h2d : 2 ∣ ℓ := Nat.Prime.dvd_of_dvd_pow Nat.prime_two (even_iff_two_dvd.mp hev)
     exact ((Nat.prime_dvd_prime_iff_eq Nat.prime_two h.prime).mp h2d).symm
   subst hℓ
-  have h2 := singerUF_two_eq_zero h
+  have h2 := CGT.PushingUpLit.CGT6.two_eq_zero_of_h h
   have hc0 : c ≠ 0 := by
     rintro rfl
     rw [mul_zero] at hcu

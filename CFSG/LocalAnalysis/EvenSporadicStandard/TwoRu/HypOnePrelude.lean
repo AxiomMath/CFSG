@@ -2,9 +2,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoRu.HypOneBaseRu
-public import Certificates.Certificate24370
-public import Certificates.Certificate24371
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Generic
+import Certificates.Kernel.Misc.RuBase.C
+import Certificates.Kernel.Misc.RuBase.L
 
 @[expose] public section
 
@@ -60,10 +60,10 @@ theorem getElem!_map_tblOfArr {A : Array (Array ℕ)} {l : ℕ} (hl : l < A.size
 
 theorem fourClassesLarge_ruC :
     FourClassesLarge ruC :=
-  fourClassesLarge_ruC_of_base Certificates.certificate24370
+  fourClassesLarge_ruC_of_base CertificateChecks.KernelMisc.RuBase.fourBaseC_true
 
 theorem fourClassesLarge_ruL :
     FourClassesLarge ruL :=
-  fourClassesLarge_ruL_of_base Certificates.certificate24371
+  fourClassesLarge_ruL_of_base CertificateChecks.KernelMisc.RuBase.fourBaseL_true
 
 end CFSG.EvenSporadicStandard.TwoRu.HypOne

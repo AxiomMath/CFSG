@@ -44,7 +44,7 @@ theorem s23_5_3_of (D : Data G) (Ch : Choice2011 G) (hline : S23_5_line D Ch) (h
       rw [hpi]
       simp only [etaSet, Set.mem_ofPred_eq]
       refine ⟨hp.1, ?_⟩
-      rw [hcn, CFSG.Timmesfeld.IsPrimitivePrimeDivisor.two_pow_two_mul_sub_one]
+      rw [hcn, two_pow_double_sub_one]
       exact dvd_mul_of_dvd_right hp.2 _
   · have hcn : c.n = CFSG.Open.pRank 2 D.Z :=
       hK G c.L0 c.n (CFSG.Open.pRank 2 D.Z) c.hn (Or.inr hsq)

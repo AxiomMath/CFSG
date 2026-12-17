@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixTrialityL613KGLayer
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -146,47 +148,6 @@ namespace L613KG
 
 variable {K : Type} [Field K]
 
-theorem centralizer_conj_eq {G : Type} [Group G] (g x : G) :
-    Subgroup.centralizer {g * x * g⁻¹} =
-      (Subgroup.centralizer {x}).map (MulAut.conj g).toMonoidHom := by
-  ext y
-  constructor
-  · intro hy
-    refine ⟨g⁻¹ * y * g, ?_, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩
-    rw [SetLike.mem_coe]
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    calc g⁻¹ * y * g * x = g⁻¹ * (y * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * y) * g := by rw [hy]
-      _ = x * (g⁻¹ * y * g) := by group
-  · rintro ⟨s, hs, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hs
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc g * s * g⁻¹ * (g * x * g⁻¹) = g * (s * x) * g⁻¹ := by group
-      _ = g * (x * s) * g⁻¹ := by rw [hs]
-      _ = g * x * g⁻¹ * (g * s * g⁻¹) := by group
-
-theorem centralizer_mulAut_eq {G : Type} [Group G] (β : MulAut G) (x : G) :
-    Subgroup.centralizer {β x} = (Subgroup.centralizer {x}).map β.toMonoidHom := by
-  ext y
-  constructor
-  · intro hy
-    refine ⟨β.symm y, ?_, by simp⟩
-    rw [SetLike.mem_coe]
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    have h := congrArg β.symm hy
-    rw [map_mul, map_mul, MulEquiv.symm_apply_apply] at h
-    exact h
-  · rintro ⟨s, hs, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hs
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa only [MulEquiv.coe_toMonoidHom] using hs.map β.toMonoidHom
-
-theorem index_map_mulAut {G : Type} [Group G] (β : MulAut G) (H : Subgroup G) :
-    (H.map β.toMonoidHom).index = H.index :=
-  Subgroup.index_map_eq (f := β.toMonoidHom) H β.surjective
-    (by rw [(MonoidHom.ker_eq_bot_iff _).mpr β.injective]; exact bot_le)
-
 end L613KG
 
 section Reductions
@@ -234,7 +195,7 @@ theorem ggD4ClassThreeCentralInput_of_std (hconj : GGD4ClassThreeConjInput)
   have hω3 : ω ^ 3 = 1 := by rw [← hω]; exact pow_orderOf_eq_one ω
   obtain ⟨g, hg⟩ := hconj K hK3 (zStd ω) z (zStd_pow_three hω3) hz3 (omFixDim_zStd hω) hz2
   have hidx : ¬ 3 ∣ (Subgroup.centralizer {z}).index := by
-    rw [hg, centralizer_conj_eq, index_map_mulAut]
+    rw [hg, centralizer_conj_eq, index_map_aut]
     exact hsyl K hK3 ω hω
   refine ⟨hidx, fun β => ?_⟩
   have hz1 : z ≠ 1 := by
@@ -243,7 +204,7 @@ theorem ggD4ClassThreeCentralInput_of_std (hconj : GGD4ClassThreeConjInput)
     exact absurd hz2 (by norm_num)
   have hβ3 : (β z) ^ 3 = 1 := by rw [← map_pow, hz3, map_one]
   have hβidx : ¬ 3 ∣ (Subgroup.centralizer {β z}).index := by
-    rw [centralizer_mulAut_eq, index_map_mulAut]
+    rw [centralizer_mulAut_eq, index_map_aut]
     exact hidx
   have hβ2 : omFixDim (β z) = 2 :=
     (omFixDim_two_four_aut β hz3 hz1 (Or.inl hz2)).resolve_right

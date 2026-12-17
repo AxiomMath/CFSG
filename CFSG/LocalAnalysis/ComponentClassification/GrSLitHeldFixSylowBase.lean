@@ -1,7 +1,6 @@
 
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeldFixSylowCheckBase
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeldFixPermTools
 public import CFSG.Sporadic.HeldB.InnerRestrict
 public import CFSG.Sporadic.HeldB.OuterCentRestrict
@@ -26,6 +25,7 @@ public import CFSG.Sporadic.SuzOddCore.RestrictDefs
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeldFixSylowCheckInputs
 public import CFSG.Sporadic.He
 public import CFSG.Sporadic.Th.F2Spec
+public meta import CFSG.Sporadic.HeldB.InnerCheck
 
 @[expose] public noncomputable section
 

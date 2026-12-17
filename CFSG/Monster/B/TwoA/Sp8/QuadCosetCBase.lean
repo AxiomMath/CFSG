@@ -53,8 +53,6 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.Griess CFSG.Monster.Visible CFSG.Monster.Generated CFSG.Monster.B.Short
   CFSG.Monster.B CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Co2Inv CFSG.Monster.B.Rep4371
 
-theorem qPoly_zero' : qPoly 0 = 0 := by decide
-
 theorem cImg_triality : cImg 44 = 0 := by decide
 
 end CFSG.Monster.B.TwoA.Sp8

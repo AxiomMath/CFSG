@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Item44Quasisimple
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res5ProofTwoLocal
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res5ProofL34
 public import CFSG.RankThree.PartTwo.KFacts.L34Sections
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -68,29 +71,6 @@ theorem exists_mul_mem_normalizer_of_sylow {p : ℕ} [Fact p.Prime] (W : Subgrou
       group
     rw [this]
     exact hy
-
-omit [Finite G] in
-theorem inf_eq_bot_of_not_dvd {p : ℕ} [Fact p.Prime] {P H : Subgroup G} (hP : IsPGroup p P)
-    (hH : ¬ p ∣ Nat.card H) : P ⊓ H = ⊥ := by
-  have hPH : IsPGroup p (P ⊓ H : Subgroup G) := hP.to_le inf_le_left
-  rcases hPH.card_eq_or_dvd with h | h
-  · exact Subgroup.eq_bot_of_card_eq _ h
-  · exact absurd (h.trans (Subgroup.card_dvd_of_le inf_le_right)) hH
-
-theorem card_comap_of_surjective {G' : Type*} [Group G'] {f : G →* G'}
-    (hf : Function.Surjective f) (H : Subgroup G') :
-    Nat.card (H.comap f) = Nat.card f.ker * Nat.card H := by
-  have : Finite G' := Finite.of_surjective f hf
-  have h1 := Subgroup.card_mul_index (H.comap f)
-  have h2 := Subgroup.card_mul_index H
-  have h3 : Nat.card f.ker * Nat.card f.range = Nat.card G := by
-    rw [← Subgroup.index_ker, Subgroup.card_mul_index]
-  rw [MonoidHom.range_eq_top.mpr hf, Subgroup.card_top] at h3
-  rw [Subgroup.index_comap_of_surjective H hf] at h1
-  have hpos : 0 < H.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  have : Nat.card (H.comap f) * H.index = Nat.card f.ker * Nat.card H * H.index := by
-    rw [h1, mul_assoc, h2, h3]
-  exact Nat.eq_of_mul_eq_mul_right hpos this
 
 end GroupTheory
 
@@ -165,12 +145,12 @@ theorem false_of_not_three_dvd [IsAlgClosed K] [FiniteDimensional K V] (h3 : (3 
   have hcardR : Nat.card R₀ = 3 ^ 2 := by
     have hk0 : Nat.card ψ.ker ≠ 0 := Nat.card_pos.ne'
     rw [hR₀, Subgroup.card_map_of_injective W.subtype_injective, Sylow.card_eq_multiplicity,
-      hcardW, Nat.factorization_mul hk0 (by norm_num), Finsupp.add_apply,
+      hcardW, Nat.factorization_mul hk0 (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hker3, zero_add,
       show (9 : ℕ) = 3 ^ 2 by norm_num, Nat.Prime.factorization_pow Nat.prime_three]
     simp
   have hRp : IsPGroup 3 R₀ := IsPGroup.of_card hcardR
-  have hRker : R₀ ⊓ ψ.ker = ⊥ := inf_eq_bot_of_not_dvd hRp hker3
+  have hRker : R₀ ⊓ ψ.ker = ⊥ := KFacts.inf_eq_bot_of_coprime hRp hker3
   have hinj : ∀ x ∈ R₀, ∀ y ∈ R₀, ψ x = ψ y → x = y := by
     intro x hx y hy hxy
     have hm : x⁻¹ * y ∈ R₀ ⊓ ψ.ker := Subgroup.mem_inf.mpr ⟨R₀.mul_mem (R₀.inv_mem hx) hy,
@@ -284,13 +264,13 @@ theorem false_of_rep [IsAlgClosed K] (h2 : (2 : K) ≠ 0) (hC : IsCore σ π φ)
     have hk0 : Nat.card π.ker ≠ 0 := Nat.card_pos.ne'
     rw [hFdef, Subgroup.card_map_of_injective W₁.subtype_injective, Sylow.card_eq_multiplicity,
       hcardW, hψdef, hC.card_ker_comp, Nat.factorization_mul (mul_ne_zero hk0 (by norm_num))
-        (by norm_num), Nat.factorization_mul hk0 (by norm_num), Finsupp.add_apply,
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hNodd, zero_add,
+        (by norm_num), Nat.factorization_mul hk0 (by norm_num), add_apply,
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hNodd, zero_add,
       show (4 : ℕ) = 2 ^ 2 by norm_num, show (16 : ℕ) = 2 ^ 4 by norm_num,
       Nat.Prime.factorization_pow Nat.prime_two, Nat.Prime.factorization_pow Nat.prime_two]
     simp
   have hFp : IsPGroup 2 F := IsPGroup.of_card hcardF
-  have hFN : F ⊓ π.ker = ⊥ := inf_eq_bot_of_not_dvd hFp hNodd
+  have hFN : F ⊓ π.ker = ⊥ := KFacts.inf_eq_bot_of_coprime hFp hNodd
   have hπinj : ∀ x ∈ F, ∀ y ∈ F, π x = π y → x = y := by
     intro x hx y hy hxy
     have hm : x⁻¹ * y ∈ F ⊓ π.ker := Subgroup.mem_inf.mpr ⟨F.mul_mem (F.inv_mem hx) hy,
@@ -601,7 +581,7 @@ theorem false_of_central [IsAlgClosed K] [FiniteDimensional K V] (h2 : (2 : K) �
     rw [hzμ, LinearMap.det_smul, map_one, mul_one, hC.finrank_eq] at hdet
     have : Nontrivial V := Module.nontrivial_of_finrank_eq_succ (n := 3) hC.finrank_eq
     obtain ⟨v, hv⟩ := exists_ne (0 : V)
-    have h3v := pow_apply_of_apply_eq_smul (show σ z v = μ • v by rw [hzμ]; simp) 3
+    have h3v := pow_apply_of_eq_smul (show σ z v = μ • v by rw [hzμ]; simp) 3
     rw [← map_pow, hz3, map_one, one_apply_eq_self] at h3v
     have hμ3 : μ ^ 3 = 1 := by
       have h' : (μ ^ 3 - 1) • v = 0 := by rw [sub_smul, ← h3v, one_smul, sub_self]
@@ -688,7 +668,7 @@ theorem fourL34NotSLFourOdd_holds : FourL34NotSLFourOdd := by
     intro g
     show LinearMap.det (Matrix.toLin' ((algebraMap (ZMod p) K).mapMatrix
       (g : Matrix (Fin 4) (Fin 4) (ZMod p)))) = 1
-    rw [LinearMap.det_toLin', ← RingHom.map_det, g.2, map_one]
+    rw [Matrix.toLin'_apply', Matrix.det_mulVecLin, ← RingHom.map_det, g.2, map_one]
   let σ' : (X ⧸ ρ.ker) →* Module.End K (Fin 4 → K) := ι.comp (QuotientGroup.kerLift ρ)
   have hσ' : Function.Injective σ' := hι.comp (QuotientGroup.kerLift_injective ρ)
   let π' : (X ⧸ ρ.ker) →* X ⧸ N := QuotientGroup.lift ρ.ker (QuotientGroup.mk' N) (by

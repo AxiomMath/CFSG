@@ -75,7 +75,7 @@ theorem projective_linear_kernel {K : Type*} [Field K] {n : ℕ} (A : GL (Fin n)
       apply Matrix.toLin'.injective
       rw [ha]
       ext v i
-      simp [Matrix.toLin'_apply, Matrix.scalar_apply, Pi.single_apply]
+      simp [Matrix.toLin'_apply', Matrix.scalar_apply, Pi.single_apply]
     rcases isEmpty_or_nonempty (Fin n) with hn | hn
     · exact ⟨1, Subsingleton.elim _ _⟩
     have ha0 : a ≠ 0 := by
@@ -91,9 +91,9 @@ theorem projective_linear_kernel {K : Type*} [Field K] {n : ℕ} (A : GL (Fin n)
     simp only [Submodule.mem_map, Matrix.GeneralLinearGroup.coe_scalar]
     constructor
     · rintro ⟨y, hy, rfl⟩
-      simpa [Matrix.toLin'_apply, Matrix.scalar_apply] using L.smul_mem (c : K) hy
+      simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.scalar_apply] using L.smul_mem (c : K) hy
     · intro hx
       refine ⟨(c⁻¹ : Kˣ) • x, L.smul_mem _ hx, ?_⟩
-      simp [Matrix.toLin'_apply, Matrix.scalar_apply, Units.smul_def, smul_smul]
+      simp [Matrix.toLin'_apply', Matrix.scalar_apply, Units.smul_def, smul_smul]
 
 end CFSG.LinearAlgebra

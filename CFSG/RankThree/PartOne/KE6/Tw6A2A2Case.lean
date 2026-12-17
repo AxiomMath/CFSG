@@ -83,7 +83,7 @@ theorem tw6_A2_layer_gen₂ {K : Type} [Field K] [Finite K] [Algebra K Ω]
       exact ⟨y, hy, rfl⟩
   have hfinP : Finite ↥P := Finite.of_equiv _ e.symm.toEquiv
   have hqsP : CFSG.IsQuasisimple ↥P :=
-    CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv e.symm (hq (by omega)).1
+    LocalCores.isQuasisimple_of_mulEquiv e.symm (hq (by omega)).1
   have hA2 := isA2Layer_a2Inv₂ (Ω := Ω)
   have hconj : ((P.map (MulAut.conj n).toMonoidHom : Subgroup (ModGL Tag.E6 Ω)) :
       Set (ModGL Tag.E6 Ω)) =

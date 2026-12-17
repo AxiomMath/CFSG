@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Basic
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Sylow
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10L107bAux
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Statements
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -113,35 +114,16 @@ theorem sec10_two_elem_cases {z t x : G} (hzt : z * t = t * z) (hz : orderOf z =
   · right; right
     simpa [hj, hi] using hzt
 
-theorem sec10_normalizer_grows [Finite G] {S T : Subgroup G} (hT : IsPGroup 2 T) (hlt : S < T) :
-    ∃ n ∈ T, n ∈ normalizer (S : Set G) ∧ n ∉ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent ↥T := hT.isNilpotent
-  let H : Subgroup ↥T := S.subgroupOf T
-  have hHlt : H < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro htop
-    exact hlt.ne (le_antisymm hlt.le (Subgroup.subgroupOf_eq_top.mp htop))
-  have hnc := Group.normalizerCondition_of_isNilpotent (G := ↥T)
-  obtain ⟨x, hxnorm, hxH⟩ := _root_.IsConcreteLE.exists_of_lt (hnc H hHlt)
-  have hxT : (x : G) ∈ T := x.2
-  have hxnormS : (x : G) ∈ normalizer (S : Set G) := by
-    have hmap := Subgroup.le_normalizer_map (f := T.subtype) (H := H)
-    have hxmem : (x : G) ∈ (Subgroup.normalizer H).map T.subtype := ⟨x, hxnorm, rfl⟩
-    have hthis := hmap hxmem
-    rwa [Subgroup.map_subgroupOf_eq_of_le hlt.le] at hthis
-  exact ⟨(x : G), hxT, hxnormS, fun hxS => hxH ((Subgroup.mem_subgroupOf).mpr hxS)⟩
-
 theorem asc82Step105S_of (h37 : Asc82Lemma37) (h103 : Asc82Lemma103) (hb : Asc82Basic10) :
     Asc82Step105S := by
   intro G _ _ t L S z K1 K2 hctx hnot
   obtain ⟨hpsp, htC, htnotL, htS, hSN, hsylL⟩ := hb G t L S z hctx.toSec10Z
   have hsyl : IsSylow2Of S (centralizer ({t} : Set G)) := hctx.sylow
-  obtain ⟨T, hT, hST⟩ := exists_isSylow2Of_ge hsyl.2.1 (le_top : S ≤ ⊤)
+  obtain ⟨T, hT, hST⟩ := sec68_exists_sylow_ge hsyl.2.1 (le_top : S ≤ ⊤)
   have hTS : T = S := by
     by_contra hne
     have hlt : S < T := lt_of_le_of_ne hST (Ne.symm hne)
-    obtain ⟨n, hnT, hnN, hnS⟩ := sec10_normalizer_grows hT.2.1 hlt
+    obtain ⟨n, hnT, hnN, hnS⟩ := exists_mem_normalizer_not_mem_of_lt_isPGroup_two hT.2.1 hlt
     have ht_omega : t ∈ omega1 (centerIn S) := by
       rw [h103 G t L S z hctx.toSec10Z]
       exact Subgroup.mem_sup_right (Subgroup.mem_zpowers t)

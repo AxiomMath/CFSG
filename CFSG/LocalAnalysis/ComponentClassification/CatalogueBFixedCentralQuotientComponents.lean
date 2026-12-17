@@ -17,7 +17,7 @@ theorem pComponent_restrict_normal (p : ℕ) [Fact p.Prime]
   have hnative := (CatalogueBAlternating.pComponent_iff_minimal_image p L).mp hL
   refine ⟨?_, ?_, ?_⟩
   · apply (LBalance.subnormal_subgroupOf_iff hle).mp
-    exact Components.chain_of_mathlib_subnormal (hL.choose_spec.2.1.subgroupOf)
+    exact Open.IsSubnormal.of_mathlib (hL.choose_spec.2.1.subgroupOf)
   · let q := QuotientGroup.mk' (CFSG.pPrimeCore p G)
     let I := N.map q
     have hI : CFSG.Open.IsComponentOf ((L.map q).subgroupOf I) ⊤ :=
@@ -36,8 +36,8 @@ theorem pComponent_restrict_normal (p : ℕ) [Fact p.Prime]
       (LBalance.quotientImage p N L)).mp hI
   · intro J hJL hJ hmap
     have hJtop : CFSG.Open.IsSubnormal J ⊤ :=
-      Components.chain_of_mathlib_subnormal
-        (Components.mathlib_subnormal_of_chain hJ (inferInstance : N.Normal).isSubnormal)
+      Open.IsSubnormal.of_mathlib
+        (Open.IsSubnormal.mathlib hJ (inferInstance : N.Normal).isSubnormal)
     exact hnative.2.2 J hJL hJtop
       ((LBalance.normal_quotientImage_eq_iff p N J L (hJL.trans hle) hle).mp hmap)
 
@@ -73,7 +73,16 @@ theorem pComponent_quasisimple_of_normal_solvable_quotient
     (L : Subgroup G) (hL : CFSG.IsPComponent p L) : CFSG.IsQuasisimple L := by
   obtain ⟨hle, hrestricted⟩ := pComponent_in_normal_of_solvable_quotient p N L hL
   exact CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv (Subgroup.subgroupOfEquivOfLe hle).symm
+    (Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hle).symm
       (CatalogueBAlternating.quasisimple_iff_native.mp (hN _ hrestricted)))
 
 end CFSG.ComponentClassification.CatalogueBFixedCentralQuotient
+
+end
+
+namespace CFSG.GH74.GLS.SP.Local
+open Subgroup
+open CFSG
+open scoped Pointwise commutatorElement
+
+end CFSG.GH74.GLS.SP.Local

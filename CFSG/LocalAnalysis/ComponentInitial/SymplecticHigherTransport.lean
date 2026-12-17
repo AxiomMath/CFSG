@@ -92,7 +92,7 @@ theorem spCoordImage_map (σ : K ≃+* K) (M : Matrix (Fin r ⊕ Fin r) (Fin r �
     have h := RingHom.map_mulVec σ.toRingHom M w i
     have hw' : (M *ᵥ w) i = σ.symm (v i) := congrFun hwv i
     rw [hw'] at h
-    simp only [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
+    simp only [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, Function.comp_def,
       RingEquiv.apply_symm_apply] at h
     rw [mulVecLin_apply]
     exact h.symm
@@ -101,7 +101,7 @@ theorem spCoordImage_map (σ : K ≃+* K) (M : Matrix (Fin r ⊕ Fin r) (Fin r �
     ext i
     rw [mulVecLin_apply, mulVecLin_apply]
     have h := RingHom.map_mulVec σ.symm.toRingHom (M.map σ) u i
-    simp only [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom] at h
+    simp only [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, Function.comp_def] at h
     rw [h]
     congr 2
     ext a b
@@ -229,3 +229,38 @@ theorem standard_automorphism_transport :
     map_projStabilizer_fieldAut⟩
 
 end CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
+
+end
+
+namespace CFSG.GH74.Generic
+open CFSG
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
+open CFSG.ComponentClassification.CatalogueBHigherLinearField (glFieldEquiv)
+variable {F : Type} [Field F]
+
+public theorem fieldSp_mul_conjSp (σ : F ≃+* F) (A : gsp 2 F) :
+    fieldSp 2 F σ * conjSp 2 F A = conjSp 2 F (gspFieldMap σ A) * fieldSp 2 F σ := by
+  refine MulEquiv.ext fun g => ?_
+  apply Subtype.ext
+  change glFieldEquiv (Fin 2 ⊕ Fin 2) σ ((A : GL (Fin 2 ⊕ Fin 2) F) * g *
+      (A : GL (Fin 2 ⊕ Fin 2) F)⁻¹) =
+    glFieldEquiv (Fin 2 ⊕ Fin 2) σ A * glFieldEquiv (Fin 2 ⊕ Fin 2) σ g *
+      (glFieldEquiv (Fin 2 ⊕ Fin 2) σ A)⁻¹
+  rw [map_mul, map_mul, map_inv]
+
+end CFSG.GH74.Generic
+
+namespace CFSG.StandardType.AutPSp
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
+open Matrix
+variable {n : ℕ} {K : Type} [Field K]
+
+public theorem _root_.CFSG.RankThree.PartTwo.KFacts.dotProduct_formJ_mulVec_self (v : Fin n ⊕ Fin n → K) : v ⬝ᵥ (formJ n K *ᵥ v) = 0 := by
+  simp only [formJ, Matrix.fromBlocks_mulVec, dotProduct, Fintype.sum_sum_type, Sum.elim_inl,
+    Sum.elim_inr]
+  simp [Matrix.neg_mulVec, mul_comm]
+
+end CFSG.StandardType.AutPSp

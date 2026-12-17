@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.TwoThin.G.Section
 public import CFSG.GH74.Orders.LieType
 public import CFSG.GH74.Orders.Sporadic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -10,24 +11,6 @@ namespace CFSG.GH74.GLS.TwoThin
 
 open Subgroup Blueprint Assembly.LowTwoRank
 open CFSG.Open (ordA ordSuzuki)
-
-theorem card_statedSL_two (F : Type) [Field F] [Finite F] :
-    Nat.card (StatedSL 2 F) = Nat.card F * (Nat.card F ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_statedSL_two F
-
-theorem three_dvd_mul_sq_sub_one (q : ℕ) : 3 ∣ q * (q ^ 2 - 1) := by
-  rcases Nat.eq_zero_or_pos q with rfl | hq
-  · simp
-  obtain ⟨m, rfl⟩ : ∃ m, q = m + 1 := ⟨q - 1, by omega⟩
-  have h : (m + 1) ^ 2 - 1 = m * (m + 2) := by
-    have : (m + 1) ^ 2 = m * (m + 2) + 1 := by ring
-    omega
-  rw [h]
-  have h3 : 3 ∣ m ∨ 3 ∣ m + 1 ∨ 3 ∣ m + 2 := by omega
-  rcases h3 with h3 | h3 | h3
-  · exact Dvd.dvd.mul_left (Dvd.dvd.mul_right h3 _) _
-  · exact Dvd.dvd.mul_right h3 _
-  · exact Dvd.dvd.mul_left (Dvd.dvd.mul_left h3 _) _
 
 theorem ordA_two_four : ordA 2 4 = 20160 := by
   decide +kernel
@@ -38,7 +21,7 @@ theorem inB2_card_cases
       ∃ q : ℕ, Odd q ∧ Nat.card K = q * (q ^ 2 - 1)) := by
   rcases inB2_cases h with ⟨F, _, _, hodd, ⟨e⟩⟩ | ⟨n, hn7, -, hq, hc2, ⟨e⟩⟩ | ⟨hL34, -⟩
   · have hK : Nat.card K = Nat.card F * (Nat.card F ^ 2 - 1) := by
-      rw [Nat.card_congr e.toEquiv, card_statedSL_two]
+      rw [Nat.card_congr e.toEquiv, Open.StatedAPI.card_statedSL_two]
     exact ⟨hK ▸ three_dvd_mul_sq_sub_one _, Or.inr ⟨Nat.card F, hodd, hK⟩⟩
   · have hcard : Nat.card K = Nat.factorial n := by
       have h1 : Nat.card K = Nat.card (K ⧸ center K) * Nat.card ↥(center K) :=

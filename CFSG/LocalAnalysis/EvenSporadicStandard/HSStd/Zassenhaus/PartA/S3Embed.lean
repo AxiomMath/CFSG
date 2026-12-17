@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S3Shape
 import CFSG.RankThree.PartOne.S12.TerminalWeylPerm
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -15,9 +21,6 @@ set_option synthInstance.maxHeartbeats 400000 in
 theorem s3e_swap_iff_aux : ∀ s : Perm (Fin 5), (s * s = 1 ∧ s ≠ 1 ∧
     (Finset.univ.filter (fun g : Perm (Fin 5) => g * s = s * g)).card = 12) ↔
     ∃ x y : Fin 5, x ≠ y ∧ s = swap x y := by
-  decide +kernel
-
-theorem s3e_nonab_aux : ∃ x y : alternatingGroup (Fin 5), x * y ≠ y * x := by
   decide +kernel
 
 theorem s3e_isSwap_map (ψ : Perm (Fin 5) ≃* Perm (Fin 5)) {s : Perm (Fin 5)} (hs : s.IsSwap) :
@@ -51,7 +54,7 @@ variable {A : Type*} [Group A]
 
 theorem s3e_swapHom_diag (g : Multiplicative (ZMod 2)) (x : A) :
     swapHom A g (x, x) = (x, x) := by
-  rcases zmod2_cases g with rfl | rfl
+  rcases zmodTwo_cases g with rfl | rfl
   · simp
   · rw [swapHom_one']; rfl
 
@@ -185,7 +188,7 @@ def s3e_Swp (c : CaseAData D t) (d : D) : Prop :=
   (∀ a ∈ c.Y₁, d * a * d⁻¹ ∈ c.Y₂) ∧ (∀ b ∈ c.Y₂, d * b * d⁻¹ ∈ c.Y₁)
 
 theorem s3e_nonab (c : CaseAData D t) : ∃ a ∈ c.Y₁, ∃ a' ∈ c.Y₁, a * a' ≠ a' * a := by
-  obtain ⟨x, y, hxy⟩ := s3e_nonab_aux
+  obtain ⟨x, y, hxy⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
   refine ⟨(c.e₁.symm x : D), (c.e₁.symm x).2, (c.e₁.symm y : D), (c.e₁.symm y).2, fun h => hxy ?_⟩
   have h' : c.e₁.symm x * c.e₁.symm y = c.e₁.symm y * c.e₁.symm x := Subtype.ext h
   have := congrArg c.e₁ h'
@@ -233,15 +236,13 @@ theorem s3e_Y₁_le (c : CaseAData D t) : c.Y₁ ≤ s3e_Gam c := fun y hy =>
 variable (c : CaseAData D t) (hsq : t * t = 1)
 include hsq
 
-theorem s3e_inv_t : t⁻¹ = t := inv_eq_of_mul_eq_one_right hsq
-
 theorem s3e_swap1 {a : D} (ha : a ∈ c.Y₁) : t * a * t ∈ c.Y₂ := by
   have := c.swap₁ a ha
-  rwa [s3e_inv_t hsq] at this
+  rwa [CGT.PushingUpLit.T2KR.Model613.Struct613Rel.inv_eq_self hsq] at this
 
 theorem s3e_swap2 {b : D} (hb : b ∈ c.Y₂) : t * b * t ∈ c.Y₁ := by
   have := c.swap₂ b hb
-  rwa [s3e_inv_t hsq] at this
+  rwa [CGT.PushingUpLit.T2KR.Model613.Struct613Rel.inv_eq_self hsq] at this
 
 omit hsq in
 theorem s3e_t_swp : s3e_Swp c t :=
@@ -252,7 +253,7 @@ theorem s3e_t_not_mem : t ∉ s3e_Gam c := fun h => s3e_not_pres_swp c h (s3e_t_
 
 theorem s3e_conj_t_mem {g : D} (hg : g ∈ s3e_Gam c) : t * g * t ∈ s3e_Gam c := by
   have hinv : (t * g * t)⁻¹ = t * g⁻¹ * t := by
-    simp [mul_inv_rev, s3e_inv_t hsq, mul_assoc]
+    simp [mul_inv_rev, CGT.PushingUpLit.T2KR.Model613.Struct613Rel.inv_eq_self hsq, mul_assoc]
   refine ⟨fun a ha => ?_, fun b hb => ?_⟩
   · rw [hinv]
     have h1 := s3e_swap1 c hsq ha
@@ -272,7 +273,7 @@ theorem s3e_dich (d : D) : d ∈ s3e_Gam c ∨ d * t ∈ s3e_Gam c := by
   · exact Or.inl h
   · right
     have hinv : (d * t)⁻¹ = t * d⁻¹ := by
-      rw [mul_inv_rev, s3e_inv_t hsq]
+      rw [mul_inv_rev, CGT.PushingUpLit.T2KR.Model613.Struct613Rel.inv_eq_self hsq]
     refine ⟨fun a ha => ?_, fun b hb => ?_⟩
     · rw [hinv]
       have e : d * t * a * (t * d⁻¹) = d * (t * a * t) * d⁻¹ := by group
@@ -310,7 +311,7 @@ theorem s3e_exists_iota {D : Type} [Group D] {t : D} (c : CaseAData D t) (hsq : 
     ∃ ι : D →* Wr2 (Perm (Fin 5)), Function.Injective ι ∧ ι t = tau ∧
       ∀ a b : alternatingGroup (Fin 5),
         base (a : Perm (Fin 5)) (b : Perm (Fin 5)) ∈ ι.range := by
-  obtain ⟨π, hπY, hπK⟩ := CFSG.RankThree.PartOne.TerminalPerm.exists_pi_of_equiv
+  obtain ⟨π, hπY, hπK⟩ := OddStandard.Seitz77.exists_perm_hom_of_equiv_alt
     (Γ := s3e_Gam c) c.e₁ (s3e_Y₁_le c) (fun g hg y hy => hg.1 y hy)
   obtain ⟨ι, hι1, hιt, hιo⟩ := s3e_exists_wreath_hom (s3e_Gam c) t hsq
     (fun g hg => s3e_conj_t_mem c hsq hg) (s3e_dich c hsq) (s3e_t_not_mem c) π

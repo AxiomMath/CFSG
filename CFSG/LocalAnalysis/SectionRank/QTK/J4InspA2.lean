@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Background.H47WW9
 public import CFSG.Quasithin.Background.H47WW16
 public import CFSG.Quasithin.Background.H47WW64
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Lemma19
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -24,9 +25,9 @@ theorem two_pow_nine_le_of_irreducible (hFM : CFSG.Quasithin.H13.Ch9.FactL34Modu
     (X : Subgroup (MulAut V)) (hX : CFSG.Quasithin.IsPSL 3 2 2 ↥X)
     (hirr : CFSG.Quasithin.XMod.IsIrrSec ↥X (⊥ : Subgroup V) ⊤) : 2 ^ 9 ≤ Nat.card V := by
   have hs : IsSimpleGroup ↥X := CFSG.Quasithin.H13.A5.isSimpleGroup_of_isPSL34 hX
-  have hcard : Nat.card ↥X = 20160 := CFSG.Quasithin.H13.A5.card_of_isPSL34 hX
+  have hcard : Nat.card ↥X = 20160 := Quasithin.Ch1Four.card_of_isPSL_three_four hX
   obtain ⟨a, b, hab⟩ :=
-    CFSG.Quasithin.A314.exists_noncomm_of_simple hs (by rw [hcard]; norm_num)
+    nonab_of_simple hs (by rw [hcard]; norm_num)
   have hz : Subgroup.center ↥X = ⊥ := by
     have := hs
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center ↥X) with h | h
@@ -59,11 +60,6 @@ theorem two_pow_nine_le_of_irreducible'
     (hirr : CFSG.Quasithin.XMod.IsIrrSec ↥X (⊥ : Subgroup V) ⊤) : 2 ^ 9 ≤ Nat.card V :=
   two_pow_nine_le_of_irreducible CFSG.Quasithin.H13.Ch9.L34B.factL34Modules_holds V hV X hX hirr
 
-theorem isPSL_of_mulEquiv {X Y : Type} [Group X] [Group Y] {n p e : ℕ} (f : X ≃* Y)
-    (h : CFSG.Quasithin.IsPSL n p e X) : CFSG.Quasithin.IsPSL n p e Y := by
-  obtain ⟨hadm, K, hK, hfin, hcard, ⟨g⟩⟩ := h
-  exact ⟨hadm, K, hK, hfin, hcard, ⟨f.symm.trans g⟩⟩
-
 theorem two_pow_nine_le_card (hFM : FaithfulL34ModDim) {L : Type} [Group L] [Finite L]
     (Q : Subgroup L) [Q.Normal] (hQ : IsPGroup 2 ↥Q)
     (hperf : ⁅(⊤ : Subgroup L), (⊤ : Subgroup L)⁆ = ⊤)
@@ -88,7 +84,7 @@ theorem two_pow_nine_le_card (hFM : FaithfulL34ModDim) {L : Type} [Group L] [Fin
     have hx : x ∈ Q := frattini_kernel_le Q hQ hperf hsimp hnt x ha
     exact (QuotientGroup.eq_one_iff x).mpr hx
   have hPSLX : CFSG.Quasithin.IsPSL 3 2 2 ↥ψ.range :=
-    isPSL_of_mulEquiv (MonoidHom.ofInjective hinj) hPSL
+    Quasithin.IsPSL.of_mulEquiv (MonoidHom.ofInjective hinj) hPSL
   have hdim : 2 ^ 9 ≤ Nat.card (↥Q ⧸ frattini ↥Q) :=
     hFM (↥Q ⧸ frattini ↥Q) hexp ψ.range hPSLX
   have hmul := Subgroup.card_mul_index (frattini ↥Q)
@@ -113,7 +109,7 @@ theorem two_pow_fifteen_dvd_card (hFM : FaithfulL34ModDim) {L S : Type} [Group L
   have hQdvd : 2 ^ 9 ∣ Nat.card ↥Q := by
     rw [hn]
     exact pow_dvd_pow 2 h9n
-  have hquot : Nat.card (L ⧸ Q) = 20160 := CFSG.Quasithin.H13.A5.card_of_isPSL34 hPSL
+  have hquot : Nat.card (L ⧸ Q) = 20160 := Quasithin.Ch1Four.card_of_isPSL_three_four hPSL
   have hLcard : Nat.card L = Nat.card ↥Q * 20160 := by
     rw [← hquot]
     have := Subgroup.card_mul_index Q

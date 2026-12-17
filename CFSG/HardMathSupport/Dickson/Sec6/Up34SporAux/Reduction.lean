@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Dickson.Sec6.Up34SporAux.Config
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Aux.Descent
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporGen
 public import CFSG.RankThree.PartOne.CTP.StrongPGlue
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -24,7 +26,7 @@ theorem up34SporLeaf_of_free (hOut : SporadicOuterLeTwo) (h : ∀ name, SporL34F
   intro S _ _ hS hnab name he α hpump
   obtain ⟨hα3, hα1, I, hI, hI34⟩ := hpump
   have := hS
-  have hcen : Subgroup.center S = ⊥ := up34_center_eq_bot_of_simple hnab
+  have hcen : Subgroup.center S = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hout : Nat.card (Outer S) ≤ 2 := hOut S hS hnab name he
   obtain ⟨s, rfl, hs3⟩ := exists_conj_of_pow Nat.prime_three (by norm_num) hcen hout α hα3
   have hs1 : s ≠ 1 := by

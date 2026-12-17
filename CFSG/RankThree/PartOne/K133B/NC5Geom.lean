@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.Q1327T.Pair
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -22,7 +24,7 @@ theorem single_geometry (hd : RefFacts.ElemData p E) (hcard : Nat.card E = p ^ 3
     fun _ _ k _ l _ => hd.comm k l
   have hC : Nat.card (autFixed E t) = p ^ 2 := card_autFixed hd hcard h
   have hFM : autFixed E t ⊓ autMoved E t = ⊥ :=
-    Sec13Base.fixed_inf_moved hd.comm t hp hd.ne_two hd.pow (RefFacts.mul_self_eq_one h)
+    Sec13Base.fixed_inf_moved hd.comm t hp hd.ne_two hd.pow (S15K.ReflCtx.mul_self_eq_one_of h)
   have hvF : v ∈ autFixed E t := hvt
   have hvord : orderOf v = p := orderOf_eq_of_ne_one hd hv1
   have hzv : Nat.card ↥(Subgroup.zpowers v) = p := by rw [Nat.card_zpowers, hvord]
@@ -60,7 +62,7 @@ theorem single_geometry (hd : RefFacts.ElemData p E) (hcard : Nat.card E = p ^ 3
     exact (Subgroup.eq_of_le_of_card_ge hle (by rw [hcs, hC])).symm
   have hvP : v ∉ Subgroup.zpowers c₀ ⊔ Subgroup.zpowers x := by
     intro hvP
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_commute (hcomm _ _) hvP
+    obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (hcomm _ _) hvP
     have haF : a ∈ autFixed E t := Subgroup.zpowers_le.2 hc₀F ha
     have hbF : b ∈ autFixed E t := by
       have : b = a⁻¹ * v := by rw [hab]; group

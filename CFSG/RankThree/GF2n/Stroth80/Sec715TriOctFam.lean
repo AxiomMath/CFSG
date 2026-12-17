@@ -333,13 +333,6 @@ variable {K : Type*} [Field K]
 theorem octConj_smul (c : K) (x : Oct K) : octConj (c • x) = c • octConj x :=
   oct_ext (by simp) (funext fun i => by simp) (funext fun i => by simp) (by simp)
 
-theorem octConj_ne_zero_of_ne_zero {y : Oct K} (hy : y ≠ 0) : octConj y ≠ 0 := by
-  intro h
-  apply hy
-  have h0 : octConj (0 : Oct K) = 0 :=
-    oct_ext (by simp) (funext fun i => by simp) (funext fun i => by simp) (by simp)
-  rw [← octConj_conj y, h, h0]
-
 theorem exists_octNorm_eq_zero_not_mem {W : Submodule K (Oct K)} (hW : W ≠ ⊤) :
     ∃ z : Oct K, octNorm z = 0 ∧ z ∉ W := by
   by_contra hcon
@@ -426,8 +419,8 @@ theorem exists_smul_eq_of_ker_mulRight_eq {y y' : Oct K} (hy0 : y ≠ 0) (hy : o
     ∃ c : K, y' = c • y := by
   rw [ker_mulRight_eq_range_mulRight_conj hy0 hy,
     ker_mulRight_eq_range_mulRight_conj hy0' hy'] at h
-  obtain ⟨c, hc⟩ := exists_smul_eq_of_range_mulRight_eq (octConj_ne_zero_of_ne_zero hy0)
-    (by rwa [octNorm_conj]) (octConj_ne_zero_of_ne_zero hy0') (by rwa [octNorm_conj]) h
+  obtain ⟨c, hc⟩ := exists_smul_eq_of_range_mulRight_eq (octConj_ne_zero hy0)
+    (by rwa [octNorm_conj]) (octConj_ne_zero hy0') (by rwa [octNorm_conj]) h
   refine ⟨c, ?_⟩
   have := congrArg octConj hc
   rwa [octConj_conj, octConj_smul, octConj_conj] at this
@@ -459,8 +452,8 @@ theorem exists_smul_eq_of_range_mulLeft_eq {x x' : Oct K} (hx0 : x ≠ 0) (hx : 
     (hx0' : x' ≠ 0) (hx' : octNorm x' = 0)
     (h : LinearMap.range (octMulBil x) = LinearMap.range (octMulBil x')) :
     ∃ c : K, x' = c • x := by
-  obtain ⟨c, hc⟩ := exists_smul_eq_of_range_mulRight_eq (octConj_ne_zero_of_ne_zero hx0)
-    (by rwa [octNorm_conj]) (octConj_ne_zero_of_ne_zero hx0') (by rwa [octNorm_conj])
+  obtain ⟨c, hc⟩ := exists_smul_eq_of_range_mulRight_eq (octConj_ne_zero hx0)
+    (by rwa [octNorm_conj]) (octConj_ne_zero hx0') (by rwa [octNorm_conj])
     (le_antisymm (range_mulRight_conj_le_of_range_mulLeft_le h.le)
       (range_mulRight_conj_le_of_range_mulLeft_le h.ge))
   refine ⟨c, ?_⟩
@@ -473,8 +466,8 @@ theorem exists_smul_eq_of_ker_mulLeft_eq {x x' : Oct K} (hx0 : x ≠ 0) (hx : oc
     ∃ c : K, x' = c • x := by
   rw [ker_mulLeft_eq_range_mulLeft_conj hx0 hx,
     ker_mulLeft_eq_range_mulLeft_conj hx0' hx'] at h
-  obtain ⟨c, hc⟩ := exists_smul_eq_of_range_mulLeft_eq (octConj_ne_zero_of_ne_zero hx0)
-    (by rwa [octNorm_conj]) (octConj_ne_zero_of_ne_zero hx0') (by rwa [octNorm_conj]) h
+  obtain ⟨c, hc⟩ := exists_smul_eq_of_range_mulLeft_eq (octConj_ne_zero hx0)
+    (by rwa [octNorm_conj]) (octConj_ne_zero hx0') (by rwa [octNorm_conj]) h
   refine ⟨c, ?_⟩
   have := congrArg octConj hc
   rwa [octConj_conj, octConj_smul, octConj_conj] at this

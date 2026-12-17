@@ -4,6 +4,10 @@ public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4TypeTwo
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
+public import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
 
 public noncomputable section
 
@@ -23,42 +27,6 @@ theorem blk_neg_one_neg_one : blk (-1 : Matrix (Fin 2) (Fin 2) K) (-1) = -1 := b
 theorem blk_neg (g h : Matrix (Fin 2) (Fin 2) K) : -blk g h = blk (-g) (-h) := by
   simp only [blk, fromBlocks_neg]
   congr 1 <;> ext i j <;> fin_cases i <;> fin_cases j <;> simp [diag2]
-
-theorem det_neg_one_two : (-1 : Matrix (Fin 2) (Fin 2) K).det = 1 := by
-  rw [det_neg, det_one, Fintype.card_fin]
-  norm_num
-
-theorem eq_one_or_neg_one_of_sq (h2 : (2 : K) ≠ 0) {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det = 1)
-    (hgg : g * g = 1) : g = 1 ∨ g = -1 := by
-  have e : ∀ i j, (g * g) i j = (1 : Matrix (Fin 2) (Fin 2) K) i j := fun i j => by rw [hgg]
-  have e00 := e 0 0
-  have e01 := e 0 1
-  have e10 := e 1 0
-  have e11 := e 1 1
-  rw [det_fin_two] at hg
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at e00 e01 e10 e11
-  by_cases htr : g 0 0 + g 1 1 = 0
-  · exfalso
-    have h1 : g 1 1 = -g 0 0 := by linear_combination htr
-    rw [h1] at hg
-    exact h2 (by linear_combination -hg - e00)
-  · have hb : g 0 1 = 0 := by
-      have : g 0 1 * (g 0 0 + g 1 1) = 0 := by linear_combination e01
-      exact (mul_eq_zero.mp this).resolve_right htr
-    have hc : g 1 0 = 0 := by
-      have : g 1 0 * (g 0 0 + g 1 1) = 0 := by linear_combination e10
-      exact (mul_eq_zero.mp this).resolve_right htr
-    rw [hb] at e00 e11 hg
-    have ha : g 0 0 * g 0 0 = 1 := by simpa using e00
-    rcases mul_self_eq_one_iff.mp ha with ha1 | ha1
-    · left
-      have hd : g 1 1 = 1 := by rw [ha1] at hg; simpa [hc] using hg
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [ha1, hb, hc, hd]
-    · right
-      have hd : g 1 1 = -1 := by rw [ha1] at hg; simp [hc] at hg; linear_combination -hg
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [ha1, hb, hc, hd]
 
 theorem blk_symplectic_of_det {g h : Matrix (Fin 2) (Fin 2) K} (hg : g.det = 1)
     (hh : h.det = 1) : (blk g h)ᵀ * formJ 2 K * blk g h = formJ 2 K :=
@@ -269,12 +237,6 @@ theorem proj_blkSL_neg_left (h : Matrix.SpecialLinearGroup (Fin 2) K) :
       Matrix.mul_one, Matrix.one_mul]
   rw [hm, map_mul, proj_blkSL_negOne_one, mul_one]
 
-theorem one_ne_neg_one_mat (h2 : (2 : K) ≠ 0) : (1 : Matrix (Fin 2) (Fin 2) K) ≠ -1 := by
-  intro h
-  have := congrFun (congrFun h 0) 0
-  simp only [one_apply_eq, Matrix.neg_apply] at this
-  exact h2 (by linear_combination this)
-
 theorem eq_one_or_neg_of_mem_center {h : Matrix.SpecialLinearGroup (Fin 2) K}
     (hz : h ∈ center (Matrix.SpecialLinearGroup (Fin 2) K)) :
     (h : Matrix (Fin 2) (Fin 2) K) = 1 ∨ (h : Matrix (Fin 2) (Fin 2) K) = -1 := by
@@ -373,16 +335,9 @@ theorem injective_E2 (h2 : (2 : K) ≠ 0) :
 @[expose] def E2Equiv (h2 : (2 : K) ≠ 0) : Matrix.SpecialLinearGroup (Fin 2) K ≃* E2 K :=
   (MonoidHom.ofInjective (injective_E2 h2)).trans (MulEquiv.subgroupCongr E2_eq_range.symm)
 
-omit [Field K] in
-theorem exists_finset_card_four [Finite K] (h4 : 4 ≤ Nat.card K) : ∃ s : Finset K, s.card = 4 := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset K)) (n := 4)
-    (by simpa [Finset.card_univ, Nat.card_eq_fintype_card] using h4)
-  exact ⟨s, hs⟩
-
 theorem isQuasisimple_SL2' [Finite K] (h4 : 4 ≤ Nat.card K) :
     CFSG.IsQuasisimple (Matrix.SpecialLinearGroup (Fin 2) K) := by
-  have h4' := exists_finset_card_four h4
+  have h4' := exists_finset_four h4
   have hperf := CFSG.LinearGroups.special_linear_isPerfect (K := K) (n := 2) le_rfl (Or.inr h4')
   obtain ⟨-, hsimple, -⟩ := CFSG.LinearGroups.linear_projective_simple (K := K) (n := 2) le_rfl
     (Or.inr h4')
@@ -426,7 +381,7 @@ theorem pPrimeCore_SL2 [Finite K] (h2 : (2 : K) ≠ 0) (h4 : 4 ≤ Nat.card K) :
     have hdvd := Subgroup.orderOf_dvd_natCard N hz
     rw [hzn, orderOf_negOneSL h2] at hdvd
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp hcop hdvd
-  rcases LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups (isQuasisimple_SL2' h4) hN
+  rcases LocalCores.quasisimple_normal_subgroups (isQuasisimple_SL2' h4) hN
     with htop | hcen
   · exact absurd rfl (hodd negOneSL (htop ▸ mem_top _))
   · rw [eq_bot_iff]
@@ -536,22 +491,6 @@ theorem conj_mem_map_centralizer (T : StatedSp 2 K) {y x : StatedProj (StatedSp 
   calc (B * A * B⁻¹) * T = ((B * A * B⁻¹) * T * (B * A * B⁻¹)⁻¹) * (B * A * B⁻¹) := by group
     _ = T * (B * A * B⁻¹) := by rw [h4]
 
-theorem isSolvable_SL2_of_card_three [Finite K] (hK : Nat.card K = 3) :
-    Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) K) := by
-  have : Fintype K := Fintype.ofFinite K
-  have hFcard : Fintype.card K = 3 := by
-    simpa [Nat.card_eq_fintype_card] using hK
-  let eK : ZMod 3 ≃+* K := ZMod.ringEquivOfPrime K Nat.prime_three hFcard
-  let eP : Matrix.ProjectiveSpecialLinearGroup (Fin 2) K ≃* alternatingGroup (Fin 4) :=
-    (CFSG.GorensteinWalter.psl2RingEquiv eK).symm.trans
-      CFSG.GorensteinWalter.psl2_three_equiv_alternatingGroup
-  have : Group.IsSolvable (alternatingGroup (Fin 4)) := alternatingGroup.isSolvable (by simp)
-  have : Group.IsSolvable (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K) :=
-    Group.isSolvable_of_isSolvable_injective (f := eP.toMonoidHom) eP.injective
-  exact Group.isSolvable_of_ker_le_range (center (Matrix.SpecialLinearGroup (Fin 2) K)).subtype
-    (QuotientGroup.mk' (center (Matrix.SpecialLinearGroup (Fin 2) K)))
-    (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
-
 theorem isSolvable_X0_of_card_three [Finite K] (h2 : (2 : K) ≠ 0) (hK : Nat.card K = 3) :
     Group.IsSolvable (X0 K) := by
   have := isSolvable_SL2_of_card_three hK
@@ -565,5 +504,136 @@ theorem isSolvable_X0_of_card_three [Finite K] (h2 : (2 : K) ≠ 0) (hK : Nat.ca
     Group.isSolvable_of_surjective hf
   rw [hrange] at this
   exact this
+
+end CFSG.ComponentClassification.CatFactsSp4
+
+end
+
+namespace CFSG.ComponentClassification.CatFactsSp4
+open Matrix
+open Subgroup
+variable {K : Type} [Field K]
+
+public theorem E2_le_centralizer_u1 (h2 : (2 : K) ≠ 0) : E2 K ≤ centralizer {u1 K} :=
+  (E2_le_X0 h2).trans X0_le_centralizer
+
+end CFSG.ComponentClassification.CatFactsSp4
+
+namespace CFSG.ComponentClassification.GSThmB.X10
+open CFSG
+open Subgroup
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CatFactsSp4
+variable {K : Type} [Field K]
+
+public theorem isComponent_E2 [Finite K] (h2 : (2 : K) ≠ 0) (h4 : 4 ≤ Nat.card K) :
+    IsComponent ((E2 K).subgroupOf (centralizer {u1 K})) := by
+  have hE : E2 K ≤ centralizer {u1 K} := (E2_le_X0 h2).trans X0_le_centralizer
+  have hX : X0 K ≤ centralizer {u1 K} := X0_le_centralizer
+  refine ⟨(isQuasisimple_congr (subgroupOfEquivOfLe hE)).mpr (isQuasisimple_E2 h2 h4), ?_⟩
+  have hXn : ((X0 K).subgroupOf (centralizer {u1 K})).Normal := by
+    rw [normal_subgroupOf_iff hX]
+    intro x c hx hc
+    exact conj_mem_map_centralizer (T1 K) hc hx
+  have hEX : (E2 K).subgroupOf (centralizer {u1 K}) ≤ (X0 K).subgroupOf (centralizer {u1 K}) :=
+    fun x hx => E2_le_X0 h2 hx
+  refine IsSubnormal.trans hEX ?_ hXn.isSubnormal
+  apply Normal.isSubnormal
+  rw [normal_subgroupOf_iff hEX]
+  intro x c hx hc
+  exact conj_mem_E2 h2 hc hx
+
+end CFSG.ComponentClassification.GSThmB.X10
+
+namespace CFSG.ClassicalInvolution.Q3.TA3.Q5Sp4
+open CFSG
+open CFSG.ComponentClassification.CatFactsSp4
+open scoped MatrixGroups
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem X0_eq_sup (h2 : (2 : K) ≠ 0) : X0 K = E1 K ⊔ E2 K := by
+  refine le_antisymm (fun x hx => ?_) (sup_le (E1_le_X0 h2) (E2_le_X0 h2))
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_X0 h2 hx
+  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
+
+end CFSG.ClassicalInvolution.Q3.TA3.Q5Sp4
+
+namespace CFSG.ClassicalInvolution.Q3.TA3.Q5Sp4
+open CFSG
+open CFSG.ComponentClassification.CatFactsSp4
+open scoped MatrixGroups
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem T1_mul_self : T1 K * T1 K = 1 :=
+  sp_ext (by rw [Subgroup.coe_mul, Units.val_mul, coe_T1, blk_mul]; simp [blk_one_one])
+
+end CFSG.ClassicalInvolution.Q3.TA3.Q5Sp4
+
+namespace CFSG.ComponentClassification.CatFactsSp4
+open Matrix
+open CFSG.Assembly.LowTwoRank
+open CFSG.LocalAnalysis.ComponentInitial
+open SymplecticHigher
+open SymplecticFlag
+open Subgroup
+open scoped commutatorElement
+variable {K : Type} [Field K]
+
+public theorem eq_one_or_u1_of_central_E2 (h2 : (2 : K) ≠ 0) {x : StatedProj (StatedSp 2 K)}
+    (hx : x ∈ E2 K) (hc : ∀ y ∈ E2 K, x * y = y * x) : x = 1 ∨ x = u1 K := by
+  obtain ⟨g, rfl⟩ := mem_E2.mp hx
+  have hg : g ∈ center (Matrix.SpecialLinearGroup (Fin 2) K) := by
+    rw [mem_center_iff]
+    intro h
+    apply injective_E2 h2
+    have := hc (proj 2 K (blkSL K (1, h))) (mem_E2.mpr ⟨h, rfl⟩)
+    rw [← map_mul, ← map_mul, ← map_mul, ← map_mul, Prod.mk_mul_mk, Prod.mk_mul_mk,
+      mul_one] at this
+    simp only [MonoidHom.comp_apply, MonoidHom.inr_apply]
+    exact this.symm
+  rcases eq_one_or_neg_of_mem_center hg with h | h
+  · left
+    have : g = 1 := Subtype.ext h
+    rw [this, show ((1 : Matrix.SpecialLinearGroup (Fin 2) K), (1 : Matrix.SpecialLinearGroup
+      (Fin 2) K)) = 1 from rfl, map_one, map_one]
+  · right
+    have : g = negOneSL := Subtype.ext h
+    rw [this, u1_eq_proj_blkSL]
+
+end CFSG.ComponentClassification.CatFactsSp4
+
+namespace CFSG.ComponentClassification.CatFactsSp4
+open Matrix
+open CFSG.Assembly.LowTwoRank
+open CFSG.LocalAnalysis.ComponentInitial
+open SymplecticHigher
+open SymplecticFlag
+open Subgroup
+open scoped commutatorElement
+variable {K : Type} [Field K]
+
+public theorem eq_one_or_u1_of_central_E1 (h2 : (2 : K) ≠ 0) {x : StatedProj (StatedSp 2 K)}
+    (hx : x ∈ E1 K) (hc : ∀ y ∈ E1 K, x * y = y * x) : x = 1 ∨ x = u1 K := by
+  obtain ⟨g, rfl⟩ := mem_E1.mp hx
+  have hg : g ∈ center (Matrix.SpecialLinearGroup (Fin 2) K) := by
+    rw [mem_center_iff]
+    intro h
+    apply injective_E1 h2
+    have := hc (proj 2 K (blkSL K (h, 1))) (mem_E1.mpr ⟨h, rfl⟩)
+    rw [← map_mul, ← map_mul, ← map_mul, ← map_mul, Prod.mk_mul_mk, Prod.mk_mul_mk,
+      mul_one] at this
+    simp only [MonoidHom.comp_apply, MonoidHom.inl_apply]
+    exact this.symm
+  rcases eq_one_or_neg_of_mem_center hg with h | h
+  · left
+    have : g = 1 := Subtype.ext h
+    rw [this, show ((1 : Matrix.SpecialLinearGroup (Fin 2) K), (1 : Matrix.SpecialLinearGroup
+      (Fin 2) K)) = 1 from rfl, map_one, map_one]
+  · right
+    have : g = negOneSL := Subtype.ext h
+    rw [this, u1_eq_proj_blkSL']
 
 end CFSG.ComponentClassification.CatFactsSp4

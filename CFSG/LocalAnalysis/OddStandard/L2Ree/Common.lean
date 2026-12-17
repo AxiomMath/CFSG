@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Glue
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupFix
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitReduction
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -24,14 +26,8 @@ theorem isComponent_of_standard {G : Type} [Group G] [Finite G] {L : Subgroup G}
   have e : (L.subgroupOf C) ≃* L := Subgroup.subgroupOfEquivOfLe hLT
   have hq : IsQuasisimple (L.subgroupOf C) :=
     (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).1
-      (ComponentClassification.Components.quasisimple_of_equiv e hL.1)
+      (Open.IsQuasisimple.of_mulEquiv e hL.1)
   exact ⟨hq, hnorm.isSubnormal⟩
-
-theorem nonempty_quotient_center_subgroupOf {G : Type*} [Group G] {C L : Subgroup G}
-    (hLC : L ≤ C) :
-    Nonempty (↥(L.subgroupOf C) ⧸ center ↥(L.subgroupOf C) ≃* ↥L ⧸ center ↥L) :=
-  let e : ↥(L.subgroupOf C) ≃* ↥L := Subgroup.subgroupOfEquivOfLe hLC
-  ⟨QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)⟩
 
 theorem config_of_standard_psl_two {G : Type} [Group G] [Finite G] {L : Subgroup G}
     (hL : standardComponentIsStandard L) {t : G} (ht : t ∈ centralizer (L : Set G))
@@ -46,7 +42,7 @@ theorem config_of_standard_psl_two {G : Type} [Group G] [Finite G] {L : Subgroup
   have hpc : pPrimeCore 2 L = center L := pPrimeCore_eq_center_of_odd_center hq hodd hev
   obtain ⟨hLt, hcomp⟩ := isPComponent_two_of_standard hL ht ht2 hev
   have hmBar : LieModel (ComponentClassification.HarrisLit.Bar L) .PSL 2 p f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hpc.symm) hm
+    LieModel.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hpc.symm) hm
   obtain ⟨hp, hf, -, -, h3⟩ := hm.admissible
   have hpodd : Odd (p ^ f) := (hp.eq_two_or_odd'.resolve_left hp2).pow
   have h3p : 3 ≤ p ^ f := by
@@ -64,7 +60,7 @@ theorem config_of_standard_psl_two {G : Type} [Group G] [Finite G] {L : Subgroup
 theorem orderOf_mulAut_conj_of_simple {S : Type} [Group S] [IsSimpleGroup S]
     (hna : ∃ a b : S, a * b ≠ b * a) {t : S} (ht : orderOf t = 2) :
     orderOf (MulAut.conj t : MulAut S) = 2 :=
-  (orderOf_injective _ (ComponentClassification.CatLeaf.mulAut_conj_injective_of_simple hna)
+  (orderOf_injective _ (conj_injective_of_simple hna)
     t).trans ht
 
 theorem exists_fixed_component_of_standard {G : Type} [Group G] [Finite G] {L : Subgroup G}
@@ -79,7 +75,7 @@ theorem exists_fixed_component_of_standard {G : Type} [Group G] [Finite G] {L : 
     MulEquiv.subgroupCongr hfix.symm
   let e1 := (L.subgroupOf (centralizer ({t} : Set G))).equivMapOfInjective φ.toMonoidHom
     φ.injective
-  obtain ⟨e2⟩ := nonempty_quotient_center_subgroupOf hLt
+  obtain ⟨e2⟩ := centralQuot_equiv hLt
   exact ⟨(L.subgroupOf (centralizer ({t} : Set G))).map φ.toMonoidHom,
     LocalCores.isComponent_map_mulEquiv φ hcomp,
     ⟨(QuotientGroup.congr _ _ e1.symm (Subgroup.map_center_eq e1.symm)).trans e2⟩⟩

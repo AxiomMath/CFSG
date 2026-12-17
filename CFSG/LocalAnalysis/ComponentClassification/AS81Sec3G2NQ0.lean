@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3G2V
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -31,9 +33,9 @@ theorem g2ShortParabolicRadical_inf_normalizer_g2Q0_le
     g2ShortParabolicRadical K ⊓ normalizer (g2Q0 K l : Set (ModGL .G2 K)) ≤
       g2Q0 K l ⊔ g2BCGroup K := by
   rintro _ ⟨⟨A, C, D, E, F, rfl⟩, hN⟩
-  obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_ne_one hK
+  obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_one_of_card_four hK
   have hω2 := sq_add_self_add_one_of_ne hK hω0 hω1
-  have hω3 := pow_three_eq_one_of_ne hK hω0
+  have hω3 := StandardType.QTwoFrameTorus.frame_pow_three_eq_one hK hω0
   have key : ∀ c f : K, f ^ 2 + l * f + l ^ 2 * c ^ 3 = 0 →
       c * A ^ 2 + l * c ^ 2 * A = 0 ∧
         (f + (c * D + c ^ 2 * A + l * c ^ 2 * C)) ^ 2 +
@@ -82,7 +84,7 @@ theorem g2ShortParabolicRadical_inf_normalizer_g2Q0_le
     by_cases hC0 : C = 0
     · exact ⟨0, by rw [hC0]; ring⟩
     · refine ⟨l * ω, ?_⟩
-      rw [pow_three_eq_one_of_ne hK hC0]
+      rw [StandardType.QTwoFrameTorus.frame_pow_three_eq_one hK hC0]
       linear_combination l ^ 2 * hω2
   have hq₀ : g2N 0 0 C (l * C ^ 2) 0 F₀ ∈ g2Q0 K l := ⟨C, F₀, pow_four_eq_self hK C, hF₀, rfl⟩
   have hw : g2N 0 0 0 0 E (F + F₀) ∈ g2BCGroup K := ⟨E, F + F₀, rfl⟩

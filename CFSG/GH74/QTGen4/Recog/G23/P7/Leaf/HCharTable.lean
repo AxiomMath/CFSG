@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.Recog.G23.P7.HModel
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.HCharTableC
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.HCharTableModel
+import Certificates.Kernel.HcReplay.FactsGlue
 
 public section
 
@@ -22,7 +23,7 @@ theorem leafHCharTable :
     intro i
     apply Subtype.ext
     rw [hφ i]
-    exact hc_f5_eq i
+    exact KC.HcPack.f5Eq i
   have h0 : e 0 ∈ H := hL.mem_castSucc 0
   have h1 : e 1 ∈ H := hL.mem_castSucc 1
   have hz : zOf e ∈ H := H.pow_mem (H.mul_mem h0 h1) 2

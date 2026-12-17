@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.WeakCT.Defs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.ClassicalInvolution.Phan.Blocks
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -144,8 +145,8 @@ theorem linearBlockStandardPair_shortBlock (hij : i ≠ j) (hjk : j ≠ k) (hik 
   refine ⟨leviSL3 K hij hjk hik, 1, rfl, ?_, Or.inl ⟨?_, ?_⟩⟩
   · rw [(MonoidHom.ker_eq_bot_iff _).2 (leviSL3_injective hij hjk hik)]
     exact bot_le
-  · rw [map_conj_one, B12, ← MonoidHom.range_comp, leviSL3_comp_blockSL_zero]
-  · rw [map_conj_one, B23, ← MonoidHom.range_comp, leviSL3_comp_blockSL_one]
+  · rw [conjg_one, B12, ← MonoidHom.range_comp, leviSL3_comp_blockSL_zero]
+  · rw [conjg_one, B23, ← MonoidHom.range_comp, leviSL3_comp_blockSL_one]
 
 end Triple
 

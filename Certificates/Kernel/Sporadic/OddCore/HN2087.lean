@@ -7,6 +7,7 @@ import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum
 public import Mathlib.Data.Vector.Basic
 public import Mathlib.GroupTheory.Perm.Basic
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -56,7 +57,7 @@ theorem nS_get : nS.size = 17 ∧ ∀ j < 17, nS[j]! = Array.ofFn (n := 12) fun 
 theorem natLetters : LettersOK 12 17 nS (pinvs 12 nS) natF natFI := by
   intro j hj x hx
   have e := nS_get.2 j hj
-  refine ⟨by rw [e, ofFn_get' hx], ?_, (hinv j hj x hx).1, (hinv j hj x hx).2.1⟩
+  refine ⟨by rw [e, CFSG.ofFnGet hx], ?_, (hinv j hj x hx).1, (hinv j hj x hx).2.1⟩
   unfold pinvs
   rw [getElem!_pos _ j (by simpa [nS_get.1] using hj), Array.getElem_map,
     ← getElem!_pos nS j (by simpa [nS_get.1] using hj), e]

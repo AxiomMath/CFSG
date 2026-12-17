@@ -169,7 +169,7 @@ theorem b₀SU_mem_A₁sub : b₀SU ∈ A₁sub :=
   mul_mem (X₃sub_le_A₁sub (x₃SU_mem 1)) (X₄sub_le_A₁sub' (ZX₄sub_le_X₄sub zSU_mem))
 
 theorem b₀SU_mem_Fsub : b₀SU ∈ Fsub :=
-  mul_mem (mem_sup_left (mem_sup_right (x₃SU_mem 1))) (mem_sup_right zSU_mem)
+  mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_right (x₃SU_mem 1))) (Subgroup.mem_sup_right zSU_mem)
 
 theorem b₀SU_eq : b₀SU = conjX₁ 0 * conjX₁ 1 :=
   ext_mat (by rw [mat_mul, mat_conjX₁, mat_conjX₁, mat_b₀SU]; decide)

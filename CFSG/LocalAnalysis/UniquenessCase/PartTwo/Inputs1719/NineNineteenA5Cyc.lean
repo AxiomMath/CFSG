@@ -9,8 +9,7 @@ public section
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.NineNineteenA5
 
 open CFSG.Open Subgroup
-open CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9 (pRank_map_subtype_eq
-  isSylowOf_subgroupOf_top)
+open CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9 (pRank_map_subtype_eq)
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -59,7 +58,7 @@ theorem pRank_iSup_map_conj_eq_one (hK : UCK.K332Cyc) {H P Z : Subgroup G}
     have hy : φ (Subgroup.subgroupOfEquivOfLe hP.le x) = 1 := hψx
     have hy1 := hφ (Subgroup.subgroupOfEquivOfLe hP.le x) hxZ hy
     exact (MulEquiv.map_eq_one_iff _).1 hy1
-  have hcl := hK ↥H hHK (P.subgroupOf H) (isSylowOf_subgroupOf_top hP) hrank (Z.subgroupOf H)
+  have hcl := hK ↥H hHK (P.subgroupOf H) (RankThreeTheoremC.GL83P3L28Cl.isSylowOf_subgroupOf hP) hrank (Z.subgroupOf H)
     (fun x hx => Subgroup.mem_subgroupOf.2 (hZP (Subgroup.mem_subgroupOf.1 hx)))
     (by rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZH).toEquiv]; exact hZ) hwc' Q hQ ψ hdisj
   set N' : Subgroup ↥H := Subgroup.normalClosure ((Z.subgroupOf H : Subgroup ↥H) : Set ↥H)

@@ -11,6 +11,7 @@ import CFSG.ClassicalGroups.Orthogonal.PlaneSignChangeSylow
 public import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
 public import CFSG.LocalAnalysis.ComponentInitial.CLSFourGroupScalarSquareOrthogonalModel
 import CFSG.LocalAnalysis.ComponentInitial.CLSFourGroupOddOrthogonal
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -23,21 +24,9 @@ variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U
 private lemma zstqb_reflect_self {Q : QuadraticForm (ZMod p) U} {a : U} (ha : Q a ≠ 0) :
     CFSG.ClassicalGroups.Orthogonal.reflect Q a a = -a := by
   rw [CFSG.ClassicalGroups.Orthogonal.reflect_apply ha,
-    CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul,
+    HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq,
     mul_div_cancel_right₀ (2 : ZMod p) ha]
   module
-
-private lemma zstqb_reflect_mul_apply {Q : QuadraticForm (ZMod p) U} {a b x : U}
-    (ha : Q a ≠ 0) (hb : Q b ≠ 0) (hab : QuadraticMap.polar Q a b = 0) :
-    (CFSG.ClassicalGroups.Orthogonal.reflect Q a *
-      CFSG.ClassicalGroups.Orthogonal.reflect Q b) x =
-      x - (QuadraticMap.polar Q a x / Q a) • a -
-        (QuadraticMap.polar Q b x / Q b) • b := by
-  rw [mul_apply_eq_comp, CFSG.ClassicalGroups.Orthogonal.reflect_apply hb,
-    CFSG.ClassicalGroups.Orthogonal.reflect_apply ha,
-    QuadraticMap.polar_sub_right, CFSG.ClassicalGroups.Orthogonal.polar_smul_right_eq,
-    hab, mul_zero, sub_zero]
-  abel
 
 private lemma zstqb_isSquare_mul_of_not_isSquare {a b : ZMod p} (ha : a ≠ 0) (hb : b ≠ 0)
     (hsa : ¬ IsSquare a) (hsb : ¬ IsSquare b) : IsSquare (a * b) := by
@@ -149,9 +138,9 @@ private lemma zstqb_plane_props {Q : QuadraticForm (ZMod p) U} {c α β s t : ZM
     simp only [QuadraticMap.polar_add_left, QuadraticMap.polar_add_right,
       QuadraticMap.polar_smul_left, QuadraticMap.polar_smul_right]
     rw [show QuadraticMap.polar Q u u = 2 * Q u from
-        CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul Q u,
+        HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq Q u,
       show QuadraticMap.polar Q v v = 2 * Q v from
-        CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul Q v,
+        HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq Q v,
       show QuadraticMap.polar Q v u = 0 by rw [QuadraticMap.polar_comm]; exact huv,
       huv, hQu, hQv]
     simp only [smul_eq_mul]

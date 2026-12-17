@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.BkS4Prelim
 public import CFSG.GH74.GLS.C3.Layer1.BkA6K
 public import CFSG.GH74.GLS.IVK.L2.Lemma14j
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -95,7 +96,7 @@ theorem a6_sylow_package
   have hX0C : centralizer (X0 : Set (MulAut H)) = centralizer (N.P : Set (MulAut H)) := by
     rw [hXN]
   rw [hX0C, hcent]
-  calc Nat.card ↥(A ⊔ E) ≤ Nat.card ↥A * Nat.card ↥E := card_sup_le_of_commute hAE
+  calc Nat.card ↥(A ⊔ E) ≤ Nat.card ↥A * Nat.card ↥E := OddStandard.SmallF3.HarrisU33.card_sup_le_mul_of_comm hAE
     _ ≤ 2 * 2 := Nat.mul_le_mul hAle hE2
 
 end CFSG.GH74.GLS.C3.Layer1.Bk

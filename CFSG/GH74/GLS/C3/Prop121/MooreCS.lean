@@ -4,6 +4,8 @@ public import CFSG.Sporadic.SchreierLemmas.MoorePresentation
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -33,7 +35,7 @@ theorem cs_comm (n : ℕ) {k l : ℕ} (h : k + 2 ≤ l) : cs n k * cs n l = cs n
   by_cases hl : l < n
   · have hk : k < n := by omega
     rw [cs_of_lt hl, cs_of_lt hk]
-    refine (swap_mul_swap_comm ?_ ?_ ?_ ?_).symm <;> simp [Fin.ext_iff] <;> omega
+    refine (Permutation.SymmetricCoxeter.swap_mul_swap_comm ?_ ?_ ?_ ?_).symm <;> simp [Fin.ext_iff] <;> omega
   · rw [cs_of_ge (Nat.not_lt.1 hl)]; simp
 
 theorem cs_braid (n : ℕ) {k : ℕ} (h : k + 1 < n) : (cs n k * cs n (k + 1)) ^ 3 = 1 := by

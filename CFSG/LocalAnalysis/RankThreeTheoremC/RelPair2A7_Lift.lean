@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2_Coprime
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,20 +14,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools Subgroup
 
 variable {Y X : Type} [Group Y] [Finite Y] [Group X]
 
-theorem card_comap_eq_card_ker_mul (π : Y →* X) (hπ : Function.Surjective π) (W : Subgroup X) :
-    Nat.card (W.comap π) = Nat.card π.ker * Nat.card W := by
-  have hfin : Finite X := Finite.of_surjective π hπ
-  have h1 := Subgroup.card_mul_index (W.comap π)
-  have h2 := Subgroup.card_mul_index W
-  have h3 := Subgroup.card_ker_mul_card_of_surjective hπ
-  rw [Subgroup.index_comap_of_surjective W hπ] at h1
-  have hpos : 0 < W.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  apply Nat.eq_of_mul_eq_mul_right hpos
-  calc Nat.card (W.comap π) * W.index = Nat.card Y := h1
-    _ = Nat.card π.ker * Nat.card X := h3.symm
-    _ = Nat.card π.ker * (Nat.card W * W.index) := by rw [h2]
-    _ = (Nat.card π.ker * Nat.card W) * W.index := by ring
-
 theorem isSylowOf_map_hom {A B : Type} [Group A] [Finite A] [Group B] {p : ℕ} [Fact p.Prime]
     (f : A →* B) {P K : Subgroup A} (h : IsSylowOf p P K) :
     IsSylowOf p (P.map f) (K.map f) := by
@@ -32,35 +21,6 @@ theorem isSylowOf_map_hom {A B : Type} [Group A] [Finite A] [Group B] {p : ℕ} 
   refine ⟨Q.mapSurjective (f.subgroupMap_surjective K), ?_⟩
   rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
   rfl
-
-omit [Finite Y] in
-theorem card_eq_card_map_mul_card_inf_ker (π : Y →* X) (V : Subgroup Y) :
-    Nat.card V = Nat.card (V.map π) * Nat.card (V ⊓ π.ker : Subgroup Y) := by
-  have h := Subgroup.card_ker_mul_card_range (π.domRestrict V)
-  rw [MonoidHom.domRestrict_range] at h
-  have hker : Nat.card (π.domRestrict V).ker = Nat.card (V ⊓ π.ker : Subgroup Y) := by
-    rw [MonoidHom.ker_domRestrict]
-    have h1 : (V ⊓ π.ker).subgroupOf V = π.ker.subgroupOf V := by
-      ext x
-      simp [Subgroup.mem_subgroupOf]
-    rw [← h1]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
-  rw [← h, hker, mul_comm]
-
-omit [Finite Y] in
-theorem inf_eq_bot_of_isPGroup_of_coprime {q : ℕ} (hq : q.Prime) {P N : Subgroup Y}
-    (hP : IsPGroup q P) (hN : q.Coprime (Nat.card N)) : P ⊓ N = ⊥ := by
-  have : Fact q.Prime := ⟨hq⟩
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  obtain ⟨hxP, hxN⟩ := hx
-  have h1 : orderOf x ∣ Nat.card N := Subgroup.orderOf_dvd_natCard N hxN
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hP) ⟨x, hxP⟩
-  have h2 : orderOf x = q ^ k := by simpa using hk
-  have h3 : (q ^ k).Coprime (Nat.card N) := Nat.Coprime.pow_left k hN
-  have : orderOf x = 1 := Nat.Coprime.eq_one_of_dvd (h2 ▸ h3) h1
-  exact orderOf_eq_one_iff.mp this
 
 theorem rankTwoMaximalInvariantTwoSubgroup_map_of_ker {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
     (π : Y →* X) (hπ : Function.Surjective π) (hker : q.Coprime (Nat.card π.ker))
@@ -94,16 +54,6 @@ theorem rankTwoMaximalInvariantTwoSubgroup_map_of_ker {q : ℕ} (hq : q.Prime) (
   rw [hWt, Subgroup.map_comap_eq_self_of_surjective hπ] at hS
   exact hS.eq_of_le hVW le_rfl hW2
 
-omit [Finite Y] in
-theorem mem_map_conj_iff_implicit {K : Subgroup Y} {g x : Y} :
-    x ∈ K.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ K := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, hx, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
 theorem exists_mem_normalizer_map_eq_mul {q : ℕ} (hq : q.Prime) (π : Y →* X)
     (hπ : Function.Surjective π) (hker : q.Coprime (Nat.card π.ker)) {Dy : Subgroup Y}
     (hD : IsPGroup q Dy) {n : X} (hn : n ∈ normalizer ((Dy.map π : Subgroup X) : Set X)) :
@@ -113,9 +63,9 @@ theorem exists_mem_normalizer_map_eq_mul {q : ℕ} (hq : q.Prime) (π : Y →* X
   obtain ⟨h, rfl⟩ := hπ n
   set Dt : Subgroup Y := (Dy.map π).comap π with hDt
   have hDyDt : Dy ≤ Dt := Subgroup.le_comap_map π Dy
-  have hinf : Dy ⊓ π.ker = ⊥ := inf_eq_bot_of_isPGroup_of_coprime hq hD hker
+  have hinf : Dy ⊓ π.ker = ⊥ := l93_inter_eq_bot hq hD hker
   have hcardmap : Nat.card (Dy.map π) = Nat.card Dy := by
-    have := card_eq_card_map_mul_card_inf_ker π Dy
+    have := GH74.GLS.Stage2.Signalizer.Odd87.card_eq_card_map_mul π Dy
     rw [hinf, Subgroup.card_bot, mul_one] at this
     exact this.symm
   have hDtcard : Nat.card Dt = Nat.card π.ker * Nat.card Dy := by
@@ -136,7 +86,7 @@ theorem exists_mem_normalizer_map_eq_mul {q : ℕ} (hq : q.Prime) (π : Y →* X
   set D' : Subgroup Y := Dy.map (MulAut.conj h⁻¹).toMonoidHom with hD'
   have hD'mem : ∀ x : Y, x ∈ D' ↔ h * x * h⁻¹ ∈ Dy := by
     intro x
-    rw [hD', mem_map_conj_iff_implicit]
+    rw [hD', mem_conj_map]
     simp
   have hD'le : D' ≤ Dt := by
     intro x hx
@@ -179,9 +129,9 @@ theorem exists_isElemAbelian_card_eq_of_map {q : ℕ} (hq : q.Prime) (π : Y →
     have h1 := isSylowOf_map_hom (p := q) π hP
     rw [Subgroup.map_comap_eq_self_of_surjective hπ E] at h1
     exact (h1.eq_of_le h1.le le_rfl hEp).symm
-  have hinf : P ⊓ π.ker = ⊥ := inf_eq_bot_of_isPGroup_of_coprime hq hP.isPGroup hker
+  have hinf : P ⊓ π.ker = ⊥ := l93_inter_eq_bot hq hP.isPGroup hker
   have hcard : Nat.card P = Nat.card E := by
-    have := card_eq_card_map_mul_card_inf_ker π P
+    have := GH74.GLS.Stage2.Signalizer.Odd87.card_eq_card_map_mul π P
     rw [hinf, Subgroup.card_bot, mul_one, hPE] at this
     exact this
   have hmem : ∀ x ∈ P, π x ∈ E := fun x hx => hPE ▸ ⟨x, hx, rfl⟩

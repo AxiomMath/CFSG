@@ -155,7 +155,7 @@ theorem exists_cc_ne (E : Subgroup A7) (hE : Nat.card E = 9) :
   have hfac : (Nat.card A7).factorization 3 = 2 := by
     rw [card_A7]
     have h : (2520:ℕ) = 3 ^ 2 * 280 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 280),
       Nat.Prime.factorization_pow Nat.prime_three]
     simp

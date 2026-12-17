@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteMarkedBalanced
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -34,10 +37,10 @@ private theorem exists_actual_hull_of_kernel_involution
   have hU0 : zpowers w ≠ ⊥ := zpowers_ne_bot_of_orderOf_eq_two hw2
   obtain ⟨J, hJcomp, hJmarked, -, hJcover⟩ := hST K hK (zpowers w) hU hUK hU0
   have hJcomp' : IsTwoComponentIn J (centralizer ({w} : Set G)) := by
-    rwa [CFSG.ComponentClassification.Sol76.Sig.centralizer_zpowers_eq] at hJcomp
+    rwa [centralizer_zpowers'] at hJcomp
   have hshadow := fixedShadow_eq_twoLayer hqK hU hUK
   have hcover : twoLayerIn (K ⊓ centralizer ({w} : Set G)) ⊔ oddCoreIn J = J := by
-    simpa only [hshadow, CFSG.ComponentClassification.Sol76.Sig.centralizer_zpowers_eq] using hJcover
+    simpa only [hshadow, centralizer_zpowers'] using hJcover
   exact ⟨J, hJcomp', hJmarked, hJcover, hcover⟩
 
 private theorem hullFamilies_of_isomorphicFamily
@@ -56,8 +59,8 @@ private theorem hullFamilies_of_isomorphicFamily
     (∀ u ∈ F, u ≠ 1 → ∃ I : Subgroup G,
       IsTwoComponentIn I (centralizer ({u} : Set G)) ∧
         E ≤ I ∧ ⁅I, F⁆ ≤ oddCoreIn (centralizer ({u} : Set G))) := by
-  obtain ⟨f₀, hf₀F, hf₀1⟩ := exists_mem_ne_one_of_isKleinFour hF
-  obtain ⟨e₀, he₀E, he₀1⟩ := exists_mem_ne_one_of_isKleinFour hE
+  obtain ⟨f₀, hf₀F, hf₀1⟩ := exists_ne_one_of_isKleinFour hF
+  obtain ⟨e₀, he₀E, he₀1⟩ := exists_ne_one_of_isKleinFour hE
   have hqKi : IsQuasisimple (Ki ⧸ pPrimeCore 2 Ki) := hKi.quotient_quasisimple hfamily
   have hqKj : IsQuasisimple (Kj ⧸ pPrimeCore 2 Kj) := hKj.quotient_quasisimple hfamily
   constructor
@@ -74,7 +77,7 @@ private theorem hullFamilies_of_isomorphicFamily
     have hpump := mem_cover_and_commutator_le_oddCoreIn_of_fixed_pump
       (K := Ki) (J := J) (V := B) (w := a) (f := f₀)
       hqKi haK ha2 hBKi hBa (hFKi hf₀F)
-      (orderOf_eq_two_of_isKleinFour hF hf₀F hf₀1) hf₀a hJcomp' hcover
+      (Walter.Bender44.orderOf_eq_two_of_isKleinFour hF hf₀F hf₀1) hf₀a hJcomp' hcover
     have hBJ : B ≤ coreActionKernel J :=
       CFSG.ComponentClassification.Sol76T13.R12.le_coreActionKernel_of_commutator_le_oddCoreIn hJcomp' hBa hpump.2
     have hFJ : F ≤ J := by
@@ -85,7 +88,7 @@ private theorem hullFamilies_of_isomorphicFamily
       · exact (mem_cover_and_commutator_le_oddCoreIn_of_fixed_pump
           (K := Ki) (J := J) (V := B) (w := a) (f := f)
           hqKi haK ha2 hBKi hBa (hFKi hf)
-          (orderOf_eq_two_of_isKleinFour hF hf hf1)
+          (Walter.Bender44.orderOf_eq_two_of_isKleinFour hF hf hf1)
           (mem_centralizer_singleton_iff.mpr
             ((mem_centralizer_iff.mp (hBF haB)) f hf))
           hJcomp' hcover).1
@@ -94,7 +97,7 @@ private theorem hullFamilies_of_isomorphicFamily
     exact ⟨J, hJcomp', hFJ, hBJ, hJsimple⟩
   · intro u huF hu1
     have huK : u ∈ coreActionKernel Kj := hFKj huF
-    have hu2 : orderOf u = 2 := orderOf_eq_two_of_isKleinFour hF huF hu1
+    have hu2 : orderOf u = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hF huF hu1
     obtain ⟨I, hIcomp', -, -, hcover⟩ :=
       exists_actual_hull_of_kernel_involution hfamily hKj hu2 huK
     have hFu : F ≤ centralizer ({u} : Set G) := fun f hf =>
@@ -104,7 +107,7 @@ private theorem hullFamilies_of_isomorphicFamily
     have hpump := mem_cover_and_commutator_le_oddCoreIn_of_fixed_pump
       (K := Kj) (J := I) (V := F) (w := u) (f := e₀)
       hqKj huK hu2 hFKj hFu (hEKj he₀E)
-      (orderOf_eq_two_of_isKleinFour hE he₀E he₀1) he₀u hIcomp' hcover
+      (Walter.Bender44.orderOf_eq_two_of_isKleinFour hE he₀E he₀1) he₀u hIcomp' hcover
     have hEI : E ≤ I := by
       intro e heE
       by_cases he1 : e = 1
@@ -113,7 +116,7 @@ private theorem hullFamilies_of_isomorphicFamily
       · exact (mem_cover_and_commutator_le_oddCoreIn_of_fixed_pump
           (K := Kj) (J := I) (V := F) (w := u) (f := e)
           hqKj huK hu2 hFKj hFu (hEKj heE)
-          (orderOf_eq_two_of_isKleinFour hE heE he1)
+          (Walter.Bender44.orderOf_eq_two_of_isKleinFour hE heE he1)
           (mem_centralizer_singleton_iff.mpr
             ((mem_centralizer_iff.mp (hBF (hEB heE))) u huF).symm)
           hIcomp' hcover).1
@@ -250,7 +253,7 @@ theorem theta_inf_le_oddCoreIn_of_isomorphicFamily
       IsTwoComponentIn J (centralizer ({w} : Set G)) ∧ f ∈ J ∧
         ⁅J, A⁆ ≤ oddCoreIn (centralizer ({w} : Set G)) := by
     intro w hw hw1
-    have hw2 : orderOf w = 2 := orderOf_eq_two_of_isKleinFour hA hw hw1
+    have hw2 : orderOf w = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hA hw hw1
     have hwK : w ∈ coreActionKernel K := hAK hw
     obtain ⟨J, hJcomp, -, -, hcover⟩ :=
       exists_actual_hull_of_kernel_involution hfamily hK hw2 hwK
@@ -291,12 +294,12 @@ theorem theta_eq_theta_zpowers_of_kernel_involution
     norm_num at hz2
   by_cases hzA : z ∈ A
   · exact theta_eq_theta_zpowers_of_isomorphicFamily hfamily hK hA hAK hfK hf2 hfA hzA hz1
-  · obtain ⟨a, ha, ha1⟩ := exists_mem_ne_one_of_isKleinFour hA
-    have ha2 : orderOf a = 2 := orderOf_eq_two_of_isKleinFour hA ha ha1
+  · obtain ⟨a, ha, ha1⟩ := exists_ne_one_of_isKleinFour hA
+    have ha2 : orderOf a = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hA ha ha1
     let D : Subgroup G := zpowers a ⊔ zpowers z
     have hD : IsKleinFour D :=
       CFSG.ComponentClassification.FooteLit.isKleinFour_sup_zpowers
-        (sq_eq_one_of_orderOf_eq_two ha2) (sq_eq_one_of_orderOf_eq_two hz2) ha1 hz1
+        (OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf ha2) (OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hz2) ha1 hz1
         (fun h => hzA (h ▸ ha)) (mem_centralizer_singleton_iff.mp (hAz ha))
     have hDK : D ≤ coreActionKernel K :=
       sup_le (zpowers_le.mpr (hAK ha)) (zpowers_le.mpr hzK)
@@ -310,11 +313,11 @@ theorem theta_eq_theta_zpowers_of_kernel_involution
     have hPa : theta D f = theta (zpowers a) f :=
       theta_eq_theta_zpowers_of_isomorphicFamily (hfamily := hfamily) (hK := hK)
         (hA := hD) (hAK := hDK) (hfK := hfK) (hf2 := hf2) (hfA := hDf)
-        (hu := show a ∈ D from mem_sup_left (Subgroup.mem_zpowers a)) (hu1 := ha1)
+        (hu := show a ∈ D from Subgroup.mem_sup_left (Subgroup.mem_zpowers a)) (hu1 := ha1)
     have hPz : theta D f = theta (zpowers z) f :=
       theta_eq_theta_zpowers_of_isomorphicFamily (hfamily := hfamily) (hK := hK)
         (hA := hD) (hAK := hDK) (hfK := hfK) (hf2 := hf2) (hfA := hDf)
-        (hu := show z ∈ D from mem_sup_right (Subgroup.mem_zpowers z)) (hu1 := hz1)
+        (hu := show z ∈ D from Subgroup.mem_sup_right (Subgroup.mem_zpowers z)) (hu1 := hz1)
     exact hAa.trans (hPa.symm.trans hPz)
 
 theorem wGroup_eq_cyclic_of_kernel_involution
@@ -336,7 +339,7 @@ theorem wGroup_eq_cyclic_of_kernel_involution
   have hEFfix : ∀ b ∈ E, b ≠ 1 → ∀ v ∈ F, v ≠ 1 →
       theta F b ⊓ centralizer ({v} : Set G) ≤ oddCoreIn (centralizer ({v} : Set G)) := by
     intro b hb hb1 v hv hv1
-    have hb2 : orderOf b = 2 := orderOf_eq_two_of_isKleinFour hE hb hb1
+    have hb2 : orderOf b = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hE hb hb1
     have hFb : F ≤ centralizer ({b} : Set G) := fun w hw =>
       mem_centralizer_singleton_iff.mpr ((mem_centralizer_iff.mp (hBF (hEB hb))) w hw)
     exact theta_inf_le_oddCoreIn_of_isomorphicFamily (hfamily := hfamily) (hK := hKj)
@@ -345,7 +348,7 @@ theorem wGroup_eq_cyclic_of_kernel_involution
   have hFEfix : ∀ v ∈ F, v ≠ 1 → ∀ b ∈ E, b ≠ 1 →
       theta E v ⊓ centralizer ({b} : Set G) ≤ oddCoreIn (centralizer ({b} : Set G)) := by
     intro v hv hv1 b hb hb1
-    have hv2 : orderOf v = 2 := orderOf_eq_two_of_isKleinFour hF hv hv1
+    have hv2 : orderOf v = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hF hv hv1
     have hEv : E ≤ centralizer ({v} : Set G) := fun e he =>
       mem_centralizer_singleton_iff.mpr ((mem_centralizer_iff.mp (hBF (hEB he))) v hv).symm
     exact theta_inf_le_oddCoreIn_of_isomorphicFamily (hfamily := hfamily) (hK := hKi)
@@ -355,7 +358,7 @@ theorem wGroup_eq_cyclic_of_kernel_involution
     wGroup_eq_swap_of_fixed_bounds hE hF hEF hEFfix hFEfix
   have hthetaF : ∀ e ∈ E, e ≠ 1 → theta F e = theta (zpowers z) e := by
     intro e he he1
-    have he2 : orderOf e = 2 := orderOf_eq_two_of_isKleinFour hE he he1
+    have he2 : orderOf e = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hE he he1
     have hFe : F ≤ centralizer ({e} : Set G) := fun w hw =>
       mem_centralizer_singleton_iff.mpr ((mem_centralizer_iff.mp (hBF (hEB he))) w hw)
     exact theta_eq_theta_zpowers_of_kernel_involution (hfamily := hfamily) (hK := hKj)
@@ -364,7 +367,7 @@ theorem wGroup_eq_cyclic_of_kernel_involution
       (hfz := mem_centralizer_singleton_iff.mp (hEz he))
   have hthetaE : ∀ v ∈ F, v ≠ 1 → theta E v = theta (zpowers z) v := by
     intro v hv hv1
-    have hv2 : orderOf v = 2 := orderOf_eq_two_of_isKleinFour hF hv hv1
+    have hv2 : orderOf v = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hF hv hv1
     have hEv : E ≤ centralizer ({v} : Set G) := fun e he =>
       mem_centralizer_singleton_iff.mpr ((mem_centralizer_iff.mp (hBF (hEB he))) v hv).symm
     exact theta_eq_theta_zpowers_of_kernel_involution (hfamily := hfamily) (hK := hKi)
@@ -412,15 +415,15 @@ theorem components_le_normalizer_wGroup_of_kernel_involution
       (hEN.trans (CFSG.ComponentClassification.Sol76.le_normalizer_oddCoreIn N))
       (hFN.trans (CFSG.ComponentClassification.Sol76.le_normalizer_oddCoreIn N))
   have hOKi : oddCoreIn Ki ≤ normalizer (wGroup B F : Set G) :=
-    (CFSG.ComponentClassification.Sol76.Sig.oddCoreIn_le_of_isTwoComponentIn hKiN).trans hON
+    (FooteLit.oddCoreIn_le_of_isTwoComponentIn hKiN).trans hON
   have hOKj : oddCoreIn Kj ≤ normalizer (wGroup B F : Set G) :=
-    (CFSG.ComponentClassification.Sol76.Sig.oddCoreIn_le_of_isTwoComponentIn hKjN).trans hON
+    (FooteLit.oddCoreIn_le_of_isTwoComponentIn hKjN).trans hON
   have hzP : IsPGroup 2 (zpowers z) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz2, pow_one])
   have hEzC : E ≤ centralizer ((zpowers z : Subgroup G) : Set G) := by
-    rwa [CFSG.ComponentClassification.Sol76.Sig.centralizer_zpowers_eq z]
+    rwa [centralizer_zpowers' z]
   have hFzC : F ≤ centralizer ((zpowers z : Subgroup G) : Set G) := by
-    rwa [CFSG.ComponentClassification.Sol76.Sig.centralizer_zpowers_eq z]
+    rwa [centralizer_zpowers' z]
   have hS2 : IsPGroup 2 (E ⊔ zpowers z : Subgroup G) :=
     IsPGroup.to_sup_of_normal_right' (isPGroup_of_isKleinFour hE) hzP
       (hEzC.trans (Subgroup.centralizer_le_normalizer _))

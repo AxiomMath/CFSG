@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.AutECore
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.AutETableDefs
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -123,20 +124,6 @@ theorem gensOk_spec {gens : List ℕ} {W : Array (List ℕ)} (h : gensOk n M gen
     beq_iff_eq] at h
   exact h
 
-theorem getD_lt {l : List ℕ} (hl : ∀ g ∈ l, g < n) (hn : 0 < n) (i : ℕ) : l.getD i 0 < n := by
-  rw [List.getD_eq_getElem?_getD]
-  cases h : l[i]? with
-  | none => simpa using hn
-  | some x => simpa using hl x (List.mem_of_getElem? h)
-
-theorem map_getD (σ : ℕ → ℕ) (hσ0 : σ 0 = 0) (l : List ℕ) (i : ℕ) :
-    (l.map σ).getD i 0 = σ (l.getD i 0) := by
-  simp only [List.getD_eq_getElem?_getD, List.getElem?_map]
-  cases l[i]? <;> simp [hσ0]
-
-theorem take_getD (l : List ℕ) {d i : ℕ} (hi : i < d) : (l.take d).getD i 0 = l.getD i 0 := by
-  simp only [List.getD_eq_getElem?_getD, List.getElem?_take, hi, ↓reduceIte]
-
 
 theorem inLv_iff {W : Array (List ℕ)} {d k : ℕ} :
     inLv W d k = true ↔ ∀ i ∈ wd W k, i ≤ d := by
@@ -146,12 +133,12 @@ theorem lvlOk_complete (R : Realizes H n M elt) {gens : List ℕ} {W : Array (Li
     (hg : gensOk n M gens W = true) (a : MulAut H) (d : ℕ) :
     lvlOk n M gens W d ((gens.map (sg R a)).take (d + 1)) = true := by
   obtain ⟨hgl, hW⟩ := gensOk_spec hg
-  have hgv : ∀ i, gens.getD i 0 < n := getD_lt hgl R.pos
+  have hgv : ∀ i, gens.getD i 0 < n := twlk_getD_lt hgl R.pos
   set σ := sg R a with hσ
   set q := (gens.map σ).take (d + 1) with hq
   have hqi : ∀ i, i ≤ d → q.getD i 0 = σ (gens.getD i 0) := by
     intro i hi
-    rw [hq, take_getD _ (Nat.lt_succ_of_le hi), map_getD σ (sg_zero R a)]
+    rw [hq, take_getD _ (Nat.lt_succ_of_le hi), getD_map_zero σ (sg_zero R a)]
   have hX : ∀ k, k < n → inLv W d k = true →
       ev M (fun i => q.getD i 0) (wd W k) = σ k := by
     intro k hk hlv
@@ -217,7 +204,7 @@ theorem aut_mem (R : Realizes H n M elt) {gens : List ℕ} {W : Array (List ℕ)
     (hg : gensOk n M gens W = true) (a : MulAut H) :
     ∃ A ∈ autArrs n M gens W, ∀ k, k < n → ix A k = sg R a k := by
   obtain ⟨hgl, hW⟩ := gensOk_spec hg
-  have hgv : ∀ i, gens.getD i 0 < n := getD_lt hgl R.pos
+  have hgv : ∀ i, gens.getD i 0 < n := twlk_getD_lt hgl R.pos
   have hq : gens.map (sg R a) ∈ tuples n M gens W := by
     have := take_mem_levels R hg a gens.length le_rfl
     rwa [List.take_of_length_le (by simp)] at this
@@ -225,7 +212,7 @@ theorem aut_mem (R : Realizes H n M elt) {gens : List ℕ} {W : Array (List ℕ)
   rw [ix_tab _ hk]
   have h1 : ev M (fun i => (gens.map (sg R a)).getD i 0) (wd W k) =
       ev M (fun i => sg R a (gens.getD i 0)) (wd W k) :=
-    ev_congr fun i _ => map_getD _ (sg_zero R a) gens i
+    ev_congr fun i _ => getD_map_zero _ (sg_zero R a) gens i
   have h2 := sigma_ev R.lt R.pos (σ := sg R a) (fun k l hk hl => sg_mt R a hk hl)
     (sg_zero R a) hgv (wd W k)
   rw [h1, ← h2, hW k hk]

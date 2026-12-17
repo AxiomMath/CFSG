@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFD4OM
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Data.ZMod.Defs_2
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -11,11 +15,6 @@ open QuadraticMap CFSG.ClassicalGroups.Orthogonal CFSG.ClassicalGroups.Orthogona
 variable {F : Type} [Field F] [Finite F] [Fact (Nat.card F = 3)] {V : Type} [AddCommGroup V]
   [Module F V] [FiniteDimensional F V] [Module (GaussField F) V]
   [IsScalarTower F (GaussField F) V] {Q : QuadraticForm F V} {a : V ≃ₗ[F] V}
-
-theorem vec3_injective {α : Type*} {x y z : α} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
-    Function.Injective ![x, y, z] := by
-  intro k l hkl
-  fin_cases k <;> fin_cases l <;> simp_all
 
 theorem exists_plane_of_three (hω : ∀ v, (QuadraticAlgebra.omega : GaussField F) • v = a v)
     (hg : ∀ v, Q (a v) = (-1 : F) * Q v) {U : Submodule F V}
@@ -81,7 +80,7 @@ theorem exists_ts_plane (hF : Nat.card F = 3) (hQ : (polarBilin Q).Nondegenerate
     ∃ S : Submodule (GaussField F) V, Module.finrank (GaussField F) S = 2 ∧
       ∀ x ∈ S, gaussQuad Q hω hg x = 0 := by
   classical
-  have h2 : (2 : F) ≠ 0 := Q3MFOD.two_ne_zero_of_card_three hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_three hF
   let _ : Invertible (2 : F) := invertibleOfNonzero h2
   have hUp : ∀ x ∈ U, ∀ y ∈ U, polar Q x y = 0 := fun x hx y hy => by
     rw [polar, hU0 _ (U.add_mem hx hy), hU0 x hx, hU0 y hy]
@@ -118,7 +117,7 @@ theorem exists_ts_plane (hF : Nat.card F = 3) (hQ : (polarBilin Q).Nondegenerate
       intro x hx
       obtain ⟨u, hu, y, hy, rfl⟩ := Submodule.mem_sup.mp hx
       obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hy
-      rw [QuadraticMap.map_add Q, hU0 u hu, map_smul_eq_sq, hsing, polar_smul_right_eq,
+      rw [QuadraticMap.map_add Q, hU0 u hu, ClassicalGroups.Orthogonal.map_smul_eq_sq, hsing, polar_smul_right_eq,
         hperp u hu]
       ring
     have hle := Trip.two_mul_finrank_le hQ hts

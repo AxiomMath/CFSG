@@ -110,16 +110,16 @@ theorem hfx_sound (i : Fin 4) (h : hfxCheck i = true) : HfxSound i := by
         (FreeGroup.lift harXPerm (FreeGroup.mk (hfxW i j))) :=
       rep_evalW hn38 (g := harX) (gi := harXI) (f := harXPerm) (fun j => (rep_harX j).1)
         (fun j => (rep_harX j).2) (hfxW i j)
-    exact (tblEq_iff_eq hπ (Rep.compT (Rep.compT hρR (rep_harX j).1) hρI)).1 (hpi j)
-  · exact ((tblEq_iff_eq (hE l) (hEa l)).1 (hfix l)).symm
-  · exact (tblEq_iff_eq (Rep.compT (hE l) (hE l)) (Rep.idT hn11)).1 (hsq l)
-  · exact (tblEq_iff_eq (Rep.compT (hE l) (hE l')) (Rep.compT (hE l') (hE l))).1 (hcomm l l')
+    exact (KS.Tbl.tblEq_iff_eq hπ (Rep.compT (Rep.compT hρR (rep_harX j).1) hρI)).1 (hpi j)
+  · exact ((KS.Tbl.tblEq_iff_eq (hE l) (hEa l)).1 (hfix l)).symm
+  · exact (KS.Tbl.tblEq_iff_eq (Rep.compT (hE l) (hE l)) (Rep.idT hn11)).1 (hsq l)
+  · exact (KS.Tbl.tblEq_iff_eq (Rep.compT (hE l) (hE l')) (Rep.compT (hE l') (hE l))).1 (hcomm l l')
   · have hd := hdist a b
     have hne : (a == b) = false := beq_eq_false_iff_ne.2 hab
     rw [hne, Bool.false_or, Bool.not_eq_true'] at hd
     have hra := rep_hfxProd hE a.val
     have hrb := rep_hfxProd hE b.val
-    have := (tblEq_iff_eq hra hrb).2 hprod
+    have := (KS.Tbl.tblEq_iff_eq hra hrb).2 hprod
     rw [this] at hd
     exact Bool.noConfusion hd
 

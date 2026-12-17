@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.Local.QuaternionEightSubgroupsSupport
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -23,7 +24,7 @@ theorem eq_closure_of_quaternionEight {S : Type*} [Group S] (n : ℕ) (hn : 4 �
   have hnoncomm : ¬ ∀ g h : Q, g * h = h * g := fun h => by
     have h1 := h (e₀.symm (a 1)) (e₀.symm (xa 0))
     rw [← map_mul, ← map_mul, e₀.symm.injective.eq_iff] at h1
-    exact quaternionGroup_two_not_comm h1
+    exact q8_noncomm h1
   have hQA : ¬ Q ≤ Subgroup.zpowers r := fun hle => hnoncomm fun g h => by
     apply Subtype.ext
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (hle g.2)

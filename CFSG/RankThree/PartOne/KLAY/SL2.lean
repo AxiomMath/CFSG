@@ -13,34 +13,10 @@ section Elementary
 
 variable {k : Type} [Field k]
 
-theorem uSL_mul_uSL (a b : k) : (uSL a : SL2 k) * uSL b = uSL (a + b) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_uSL, Matrix.mul_apply, Fin.sum_univ_two]
-  ring
-
-theorem uSL_zero' : (uSL (0 : k) : SL2 k) = 1 := by
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_uSL]
-
-theorem HSL_mul_HSL (s t : kˣ) : (HSL s : SL2 k) * HSL t = HSL (s * t) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_HSL, Matrix.mul_apply, Fin.sum_univ_two]
-  ring
-
-theorem HSL_one' : (HSL (1 : kˣ) : SL2 k) = 1 := by
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_HSL]
-
 @[expose] def HSLhom : kˣ →* SL2 k where
   toFun := HSL
-  map_one' := HSL_one'
-  map_mul' s t := (HSL_mul_HSL s t).symm
+  map_one' := LieType.Chevalley.HSL_one
+  map_mul' s t := (HSL_mul_HSL' s t).symm
 
 theorem HSLhom_apply (t : kˣ) : (HSLhom t : SL2 k) = HSL t := rfl
 
@@ -52,8 +28,8 @@ theorem HSLhom_injective : Function.Injective (HSLhom (k := k)) := by
 
 @[expose] def uHom : Multiplicative k →* SL2 k where
   toFun c := uSL (Multiplicative.toAdd c)
-  map_one' := uSL_zero'
-  map_mul' _ _ := (uSL_mul_uSL _ _).symm
+  map_one' := ClassicalInvolution.G2D4Models.uSL_zero_tt
+  map_mul' _ _ := (ClassicalInvolution.G2D4Models.uSL_mul_uSL_tt _ _).symm
 
 theorem conjSL_diagUnitOne_uSL (a : kˣ) (c : k) :
     conjSL (diagUnitOne a) (uSL c) = uSL ((a : k) * c) := by
@@ -192,7 +168,7 @@ theorem exists_upper [CharP k 2] (h : SL2Torus p φ T₀) :
     obtain ⟨c, rfl⟩ := (hmem g).1 hg
     refine ⟨1, Subtype.ext ?_⟩
     change φ (uSL c) ^ 2 = 1
-    rw [sq, ← map_mul, uSL_mul_uSL, CharTwo.add_self_eq_zero, uSL_zero', map_one]
+    rw [sq, ← map_mul, ClassicalInvolution.G2D4Models.uSL_mul_uSL_tt, CharTwo.add_self_eq_zero, ClassicalInvolution.G2D4Models.uSL_zero_tt, map_one]
   · intro t ht
     rw [Subgroup.mem_normalizer_iff]
     intro g

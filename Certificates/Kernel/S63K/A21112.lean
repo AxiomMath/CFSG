@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.S63K.EnumSound
 public import CFSG.Certificates.Kernel.S63K.PickSound
 import CFSG.Monster.B.Co2.PermArr
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Certificates.Kernel.S63K.Pack
 
 public section
 
@@ -21,10 +22,6 @@ open CFSG.LargeExtraspecial.S63 CFSG.KC.S63K CFSG.KC.Co1F2 CFSG.KS.SporSch.M24 C
 noncomputable abbrev DQ : EnumData := DkG QP QPar QLab 512
 
 noncomputable abbrev DL : EnumData := DkG LP LPar LLab 504
-
-theorem qg_size : qGens.size = 8 := by decide +kernel
-
-theorem lg_size : lGens.size = 6 := by decide +kernel
 
 theorem qg_chk : ((List.range 8).all fun l => qGens[l]! == unpackR 24 (QG l)) = true := by
   decide +kernel
@@ -42,24 +39,22 @@ theorem lg_eq : ∀ l < 6, lGens[l]! = unpackR 24 (LG l) := fun l hl => by
 
 theorem z_eq : z0R = unpackR 24 Zp := by decide +kernel
 
-theorem dq_eq : mkEnum qGens = DQ := mkEnum_of_K qg_size qg_eq repQ
+theorem dq_eq : mkEnum qGens = DQ := mkEnum_of_K CFSG.LargeExtraspecial.S63.qGens_size qg_eq repQ
 
-theorem dl_eq : mkEnum lGens = DL := mkEnum_of_K lg_size lg_eq repL
+theorem dl_eq : mkEnum lGens = DL := mkEnum_of_K CFSG.LargeExtraspecial.S63.lGens_size lg_eq repL
 
 theorem q_el {i : ℕ} (hi : i < 512) : DQ.El[i]! = unpackR 24 (QP i) := elG_get hi
 
 theorem l_el {i : ℕ} (hi : i < 504) : DL.El[i]! = unpackR 24 (LP i) := elG_get hi
 
 theorem q_inv {i : ℕ} (hi : i < 512) : DQ.inv[i]! = QInv i ∧ QInv i < 512 :=
-  ⟨(inv_of_K qg_size qg_eq repQ invQ hi).1, (inv_of_K qg_size qg_eq repQ invQ hi).2.1⟩
+  ⟨(inv_of_K CFSG.LargeExtraspecial.S63.qGens_size qg_eq repQ invQ hi).1, (inv_of_K CFSG.LargeExtraspecial.S63.qGens_size qg_eq repQ invQ hi).2.1⟩
 
 theorem l_inv {i : ℕ} (hi : i < 504) : DL.inv[i]! = LInv i ∧ LInv i < 504 :=
-  ⟨(inv_of_K lg_size lg_eq repL invL hi).1, (inv_of_K lg_size lg_eq repL invL hi).2.1⟩
+  ⟨(inv_of_K CFSG.LargeExtraspecial.S63.lGens_size lg_eq repL invL hi).1, (inv_of_K CFSG.LargeExtraspecial.S63.lGens_size lg_eq repL invL hi).2.1⟩
 
 theorem memQ_eq (Y : ℕ) : memR DQ.El DQ.idx (unpackR 24 Y) = memQ Y :=
-  memR_eq qg_size qg_eq repQ Y
-
-theorem beqM (A B : ℕ) : (unpackR 24 A == unpackR 24 B) = eqM A B := beq_unpackR A B
+  memR_eq CFSG.LargeExtraspecial.S63.qGens_size qg_eq repQ Y
 
 theorem any_congr {p q : ℕ → Bool} : ∀ {l : List ℕ}, (∀ x ∈ l, p x = q x) → l.any p = l.any q
   | [], _ => rfl
@@ -73,7 +68,9 @@ theorem subProds_map : ∀ L : List ℕ, subProds (L.map (unpackR 24)) = (subPro
     rw [oneR_eq]
   | y :: ys => by
     change subProds (unpackR 24 y :: ys.map (unpackR 24)) = _
-    rw [subProds, subProds_map ys, subProdsK, List.map_append, List.map_map, List.map_map]
+    rw [subProds, subProds_map ys, subProdsK, List.map_append]
+    dsimp only
+    rw [List.map_map, List.map_map]
     refine congrArg (fun t => List.map (unpackR 24) (subProdsK ys) ++ t) ?_
     apply List.map_congr_left
     intro e _
@@ -143,7 +140,7 @@ theorem cover_of {ps : List ℕ} {R : ℕ} (h : covK ps R = true) :
     intro s hs
     obtain ⟨h1, h2⟩ := hzip s hs
     rw [← eqM_iff.1 h2]
-    exact idx_of_K qg_size qg_eq repQ h1
+    exact idx_of_K CFSG.LargeExtraspecial.S63.qGens_size qg_eq repQ h1
   unfold coverOK
   simp only [Bool.and_eq_true, List.all_eq_true]
   refine ⟨fun x hx => ?_, ?_⟩
@@ -173,36 +170,36 @@ theorem cover_of {ps : List ℕ} {R : ℕ} (h : covK ps R = true) :
 
 theorem gens_q : gensOK qGens = true := by
   unfold gensOK
-  rw [qg_size]
+  rw [CFSG.LargeExtraspecial.S63.qGens_size]
   refine allLt_iff.2 fun k hk => ?_
   have h := MatL.allN_iff.1 gq k hk
-  simp only [MatL.bAnd_eq, Bool.and_eq_true] at h
-  rw [qg_eq k hk, mulR_unpackR, oneR_eq, beqM]
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
+  rw [qg_eq k hk, mulR_unpackR, oneR_eq, CFSG.KC.D4QK.beq_eqM]
   exact h.1
 
 theorem gens_l : gensOK lGens = true := by
   unfold gensOK
-  rw [lg_size]
+  rw [CFSG.LargeExtraspecial.S63.lGens_size]
   refine allLt_iff.2 fun k hk => ?_
   have h := MatL.allN_iff.1 gl k hk
-  simp only [MatL.bAnd_eq, Bool.and_eq_true] at h
-  rw [lg_eq k hk, mulR_unpackR, oneR_eq, beqM]
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
+  rw [lg_eq k hk, mulR_unpackR, oneR_eq, CFSG.KC.D4QK.beq_eqM]
   exact h.1
 
 theorem comm_q : (allLt qGens.size fun k => mulR qGens[k]! z0R == mulR z0R qGens[k]!) = true := by
-  rw [qg_size]
+  rw [CFSG.LargeExtraspecial.S63.qGens_size]
   refine allLt_iff.2 fun k hk => ?_
   have h := MatL.allN_iff.1 gq k hk
-  simp only [MatL.bAnd_eq, Bool.and_eq_true] at h
-  rw [qg_eq k hk, z_eq, mulR_unpackR, mulR_unpackR, beqM]
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
+  rw [qg_eq k hk, z_eq, mulR_unpackR, mulR_unpackR, CFSG.KC.D4QK.beq_eqM]
   exact h.2
 
 theorem comm_l : (allLt lGens.size fun k => mulR lGens[k]! z0R == mulR z0R lGens[k]!) = true := by
-  rw [lg_size]
+  rw [CFSG.LargeExtraspecial.S63.lGens_size]
   refine allLt_iff.2 fun k hk => ?_
   have h := MatL.allN_iff.1 gl k hk
-  simp only [MatL.bAnd_eq, Bool.and_eq_true] at h
-  rw [lg_eq k hk, z_eq, mulR_unpackR, mulR_unpackR, beqM]
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
+  rw [lg_eq k hk, z_eq, mulR_unpackR, mulR_unpackR, CFSG.KC.D4QK.beq_eqM]
   exact h.2
 
 theorem mem_z : memR DQ.El DQ.idx z0R = true := by
@@ -211,12 +208,12 @@ theorem mem_z : memR DQ.El DQ.idx z0R = true := by
 
 theorem a10 : (allLt 504 fun i => DL.El[i]! == oneR || !memR DQ.El DQ.idx DL.El[i]!) = true := by
   refine allLt_iff.2 fun i hi => ?_
-  rw [l_el hi, oneR_eq, beqM, memQ_eq]
+  rw [l_el hi, oneR_eq, CFSG.KC.D4QK.beq_eqM, memQ_eq]
   exact MatL.allN_iff.1 t10 i hi
 
 theorem a11 : (allLt lGens.size fun k => allLt 512 fun i =>
     memR DQ.El DQ.idx (conjR lGens[k]! DQ.El[i]!)) = true := by
-  rw [lg_size]
+  rw [CFSG.LargeExtraspecial.S63.lGens_size]
   refine allLt_iff.2 fun k hk => allLt_iff.2 fun i hi => ?_
   rw [q_el hi, lg_eq k hk, conjR, mulR_unpackR, mulR_unpackR, memQ_eq]
   exact MatL.allN_iff.1 (MatL.allN_iff.1 t11 k hk) i hi
@@ -227,7 +224,7 @@ theorem a12 : (allLt 504 fun i => !(mulR DL.El[i]! DL.El[i]! == oneR) || DL.El[i
       !(m == oneR) && powRows 24 m 63 == oneR) = true := by
   refine allLt_iff.2 fun i hi => ?_
   have h := MatL.allN_iff.1 t12 i hi
-  rw [l_el hi, mulR_unpackR, oneR_eq, beqM, beqM]
+  rw [l_el hi, mulR_unpackR, oneR_eq, CFSG.KC.D4QK.beq_eqM, CFSG.KC.D4QK.beq_eqM]
   rw [any_congr (q := fun c => !eqM (mw (LP i) (cjL' i c)) idP &&
       eqM (powK (mw (LP i) (cjL' i c)) 63) idP)]
   · exact h
@@ -235,7 +232,7 @@ theorem a12 : (allLt 504 fun i => !(mulR DL.El[i]! DL.El[i]! == oneR) || DL.El[i
     have hc' := List.mem_range.1 hc
     simp only []
     rw [(l_inv hc').1, l_el hc', l_el (l_inv hc').2, conjI, mulR_unpackR, mulR_unpackR,
-      mulR_unpackR, powRows_unpackR, beqM, beqM]
+      mulR_unpackR, powRows_unpackR, CFSG.KC.D4QK.beq_eqM, CFSG.KC.D4QK.beq_eqM]
     rfl
 
 theorem irr_eq {j : ℕ} (hj : j < 512) : irrChoice DQ DL j = irK j := by
@@ -267,7 +264,7 @@ theorem a13 : (allLt 512 fun j => DQ.El[j]! == oneR || DQ.El[j]! == z0R ||
   refine allLt_iff.2 fun j hj => ?_
   have h := t13_all j hj
   unfold t13K at h
-  rw [irr_eq hj, q_el hj, oneR_eq, z_eq, beqM, beqM]
+  rw [irr_eq hj, q_el hj, oneR_eq, z_eq, CFSG.KC.D4QK.beq_eqM, CFSG.KC.D4QK.beq_eqM]
   simp only [Bool.or_eq_true, Bool.and_eq_true] at h ⊢
   rcases h with h | ⟨ha, hc⟩
   · exact Or.inl h
@@ -324,10 +321,10 @@ theorem a14 : ((commChoice DQ DL).all (fun p => decide (p.1 < 512) && decide (p.
 theorem a15 : (allLt 512 fun i => allLt qGens.size fun k =>
     conjI DQ.El[i]! DQ.El[DQ.inv[i]!]! qGens[k]! == qGens[k]! ||
       conjI DQ.El[i]! DQ.El[DQ.inv[i]!]! qGens[k]! == mulR qGens[k]! z0R) = true := by
-  rw [qg_size]
+  rw [CFSG.LargeExtraspecial.S63.qGens_size]
   refine allLt_iff.2 fun i hi => allLt_iff.2 fun k hk => ?_
   rw [(q_inv hi).1, q_el hi, q_el (q_inv hi).2, qg_eq k hk, z_eq, conjI, mulR_unpackR,
-    mulR_unpackR, mulR_unpackR, beqM, beqM]
+    mulR_unpackR, mulR_unpackR, CFSG.KC.D4QK.beq_eqM, CFSG.KC.D4QK.beq_eqM]
   exact MatL.allN_iff.1 (MatL.allN_iff.1 t15 i hi) k hk
 
 theorem a16 : (allLt 504 fun i => DL.El[i]! == oneR || (List.range qGens.size).any fun k =>
@@ -335,14 +332,14 @@ theorem a16 : (allLt 504 fun i => DL.El[i]! == oneR || (List.range qGens.size).a
       !(conjI DL.El[i]! DL.El[DL.inv[i]!]! qGens[k]! == mulR qGens[k]! z0R)) = true := by
   refine allLt_iff.2 fun i hi => ?_
   have h := MatL.allN_iff.1 t16 i hi
-  rw [qg_size, l_el hi, oneR_eq, beqM]
+  rw [CFSG.LargeExtraspecial.S63.qGens_size, l_el hi, oneR_eq, CFSG.KC.D4QK.beq_eqM]
   rw [any_congr (q := fun k => !eqM (mw (mw (LP i) (QG k)) (LP (LInv i))) (QG k) &&
       !eqM (mw (mw (LP i) (QG k)) (LP (LInv i))) (mw (QG k) Zp))]
   · exact h
   · intro k hk
     have hk' := List.mem_range.1 hk
     rw [(l_inv hi).1, l_el (l_inv hi).2, qg_eq k hk', z_eq, conjI, mulR_unpackR,
-      mulR_unpackR, mulR_unpackR, beqM, beqM]
+      mulR_unpackR, mulR_unpackR, CFSG.KC.D4QK.beq_eqM, CFSG.KC.D4QK.beq_eqM]
     rfl
 
 open CFSG.LargeExtraspecial.S63 in
@@ -351,9 +348,9 @@ theorem c21112 : d4ACheck = true := by
   rw [dq_eq, dl_eq]
   unfold d4ACheckOn
   simp only [Bool.and_eq_true]
-  exact ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨gens_q, gens_l⟩, ok_of_K qg_size qg_eq repQ closQ⟩,
-    invOK_of_K qg_size qg_eq repQ invQ⟩, ok_of_K lg_size lg_eq repL closL⟩,
-    invOK_of_K lg_size lg_eq repL invL⟩, comm_q⟩, comm_l⟩, mem_z⟩, a10⟩, a11⟩, a12⟩, a13⟩,
+  exact ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨gens_q, gens_l⟩, ok_of_K CFSG.LargeExtraspecial.S63.qGens_size qg_eq repQ closQ⟩,
+    invOK_of_K CFSG.LargeExtraspecial.S63.qGens_size qg_eq repQ invQ⟩, ok_of_K CFSG.LargeExtraspecial.S63.lGens_size lg_eq repL closL⟩,
+    invOK_of_K CFSG.LargeExtraspecial.S63.lGens_size lg_eq repL invL⟩, comm_q⟩, comm_l⟩, mem_z⟩, a10⟩, a11⟩, a12⟩, a13⟩,
     by simpa only [Bool.and_eq_true] using a14⟩, a15⟩, a16⟩
 
 end CertificateChecks.KernelS63.A21112

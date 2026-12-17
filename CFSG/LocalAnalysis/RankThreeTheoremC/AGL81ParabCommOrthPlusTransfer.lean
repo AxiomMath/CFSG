@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommLinTransferS3
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockLinData
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommOrthPlusTwo
 public import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -101,7 +103,7 @@ theorem toHat_mem_wSup_aux (N : Subgroup ↥(plusFlagStab K r D)) [N.Normal] {S 
     (hker : ∀ x : ↥N, ℓ x = 1 → (x : ↥(plusFlagStab K r D)) ∈ leviKer hD ht htm)
     (hS : CFSG.Open.IsQuasisimple S ∨ Nonempty (S ≃* Equiv.Perm (Fin 3))) :
     ∀ x ∈ N, toHat ρ hρ x ∈ wSup (↥P ⧸ CFSG.pCore 2 ↥P) := by
-  have hH := CFSG.AGLEmbedding.pCore_quotient_pCore_eq_bot' (X := ↥P) 2
+  have hH := Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot (G := ↥P) 2
   have hrange : ((toHat ρ hρ).comp N.subtype).range = N.map (toHat ρ hρ) := by
     rw [MonoidHom.range_comp, Subgroup.range_subtype]
   have hnormal : ((toHat ρ hρ).comp N.subtype).range.Normal := by
@@ -409,7 +411,7 @@ theorem exists_block_of_nonabelian (hD : ∀ d ∈ D, d ≤ r) (ht : t = 0 ∨ t
   have hc : ⁅x', y'⁆ ∈ leviKer hD ht htm := by
     refine mem_leviKer.2 ⟨fun b hb => ?_, ?_⟩
     · rw [map_commutatorElement]
-      exact commutatorElement_eq_one_iff_mul_comm.2 (gl_mul_comm_of_lt_two (hlt b hb) _ _)
+      exact commutatorElement_eq_one_iff_mul_comm.2 (commute_of_lt_two (hlt b hb) _ _)
     · have := gl_subsingleton_zero (K := K)
       exact Subsingleton.elim _ _
   have h1 : toHat ρ hρ ⁅x', y'⁆ = 1 := toHat_eq_one_of_mem_leviKer hPY hD1 hDt hc

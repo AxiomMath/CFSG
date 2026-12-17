@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43Cover
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.U43ConfigSig
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -13,46 +15,6 @@ section General
 
 variable {Γ : Type*} [Group Γ]
 
-theorem card_sup_mul_card_inf [Finite Γ] {A B : Subgroup Γ}
-    (h : A ≤ Subgroup.normalizer (B : Set Γ)) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card ↥A * Nat.card ↥B := by
-  set N := Subgroup.normalizer (B : Set Γ) with hN
-  have hB : B ≤ N := Subgroup.le_normalizer
-  have hAB : A ⊔ B ≤ N := sup_le h hB
-  have h1 := Subgroup.relIndex_sup_right (H := A.subgroupOf N) (K := B.subgroupOf N)
-  have h2 := Subgroup.relIndex_mul_card (H := B.subgroupOf N)
-    (K := A.subgroupOf N ⊔ B.subgroupOf N)
-  have h3 := Subgroup.relIndex_mul_card (H := B.subgroupOf N) (K := A.subgroupOf N)
-  rw [inf_eq_left.2 le_sup_right, h1] at h2
-  have eA : Nat.card ↥(A.subgroupOf N) = Nat.card ↥A :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-  have eB : Nat.card ↥(B.subgroupOf N) = Nat.card ↥B :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hB).toEquiv
-  have eAB : Nat.card ↥(A.subgroupOf N ⊔ B.subgroupOf N) = Nat.card ↥(A ⊔ B) := by
-    rw [← Subgroup.subgroupOf_sup h hB]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAB).toEquiv
-  have eI : Nat.card ↥(B.subgroupOf N ⊓ A.subgroupOf N) = Nat.card ↥(A ⊓ B) := by
-    have : B.subgroupOf N ⊓ A.subgroupOf N = (A ⊓ B).subgroupOf N := by
-      ext x
-      simp only [Subgroup.mem_inf, Subgroup.mem_subgroupOf]
-      exact and_comm
-    rw [this]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans h)).toEquiv
-  rw [eAB, eB] at h2
-  rw [eI, eA] at h3
-  rw [← h2, ← h3]
-  ring
-
-theorem pow_mod_three {u : Γ} (hu : u ^ 3 = 1) (a : ℕ) : u ^ a = u ^ (a % 3) := by
-  conv_lhs => rw [← Nat.mod_add_div a 3, pow_add, pow_mul, hu, one_pow, mul_one]
-
-theorem pair_mul {u v : Γ} (huv : Commute u v) (a b c d : ℕ) :
-    u ^ a * v ^ b * (u ^ c * v ^ d) = u ^ (a + c) * v ^ (b + d) := by
-  have h1 : Commute (v ^ b) (u ^ c) := huv.symm.pow_pow b c
-  calc u ^ a * v ^ b * (u ^ c * v ^ d) = u ^ a * (v ^ b * u ^ c) * v ^ d := by group
-    _ = u ^ a * (u ^ c * v ^ b) * v ^ d := by rw [h1.eq]
-    _ = u ^ (a + c) * v ^ (b + d) := by rw [pow_add, pow_add]; group
-
 theorem mem_closure_pair {u v : Γ} (hu : u ^ 3 = 1) (hv : v ^ 3 = 1) (huv : Commute u v) {x : Γ}
     (hx : x ∈ closure ({u, v} : Set Γ)) : ∃ a < 3, ∃ b < 3, x = u ^ a * v ^ b := by
   let K : Subgroup Γ :=
@@ -60,7 +22,7 @@ theorem mem_closure_pair {u v : Γ} (hu : u ^ 3 = 1) (hv : v ^ 3 = 1) (huv : Com
       one_mem' := ⟨0, 0, by simp⟩
       mul_mem' := by
         rintro _ _ ⟨i, j, rfl⟩ ⟨i', j', rfl⟩
-        exact ⟨i + i', j + j', pair_mul huv i j i' j'⟩
+        exact ⟨i + i', j + j', CFSG.pow_pair_mul huv i j i' j'⟩
       inv_mem' := by
         rintro _ ⟨i, j, rfl⟩
         refine ⟨2 * i, 2 * j, ?_⟩
@@ -81,7 +43,7 @@ theorem mem_closure_pair {u v : Γ} (hu : u ^ 3 = 1) (hv : v ^ 3 = 1) (huv : Com
       exact ⟨0, 1, by simp [hx]⟩
   obtain ⟨i, j, rfl⟩ := hle hx
   exact ⟨i % 3, Nat.mod_lt _ (by norm_num), j % 3, Nat.mod_lt _ (by norm_num), by
-    rw [← pow_mod_three hu, ← pow_mod_three hv]⟩
+    rw [← CFSG.pow_mod_three hu, ← CFSG.pow_mod_three hv]⟩
 
 theorem card_sylow3 [Finite Γ] (hΓ : Nat.card Γ = 2880) (Q : Sylow 3 Γ) :
     Nat.card ↥(Q : Subgroup Γ) = 9 := by
@@ -109,16 +71,16 @@ theorem conj_of_sylow [Finite Γ] (hΓ : Nat.card Γ = 2880) {s₁ s₂ y₀ : �
       a = c ∧ b = d := by
     intro a ha b hb c hc d hd he
     have h3 : (s₁ ^ c * s₂ ^ d) * (s₁ ^ c * s₂ ^ d) * (s₁ ^ c * s₂ ^ d) = 1 := by
-      rw [pair_mul h₁₂, pair_mul h₁₂, pow_mod_three h₁, pow_mod_three h₂ (d + d + d)]
+      rw [CFSG.pow_pair_mul h₁₂, CFSG.pow_pair_mul h₁₂, CFSG.pow_mod_three h₁, CFSG.pow_mod_three h₂ (d + d + d)]
       have e1 : (c + c + c) % 3 = 0 := by omega
       have e2 : (d + d + d) % 3 = 0 := by omega
       rw [e1, e2]
       simp
     have h4 : s₁ ^ ((a + 2 * c) % 3) * s₂ ^ ((b + 2 * d) % 3) = 1 := by
       calc s₁ ^ ((a + 2 * c) % 3) * s₂ ^ ((b + 2 * d) % 3) = s₁ ^ (a + 2 * c) * s₂ ^ (b + 2 * d) := by
-            rw [← pow_mod_three h₁, ← pow_mod_three h₂]
+            rw [← CFSG.pow_mod_three h₁, ← CFSG.pow_mod_three h₂]
         _ = (s₁ ^ a * s₂ ^ b) * (s₁ ^ c * s₂ ^ d) * (s₁ ^ c * s₂ ^ d) := by
-            rw [pair_mul h₁₂, pair_mul h₁₂, show a + c + c = a + 2 * c by ring,
+            rw [CFSG.pow_pair_mul h₁₂, CFSG.pow_pair_mul h₁₂, show a + c + c = a + 2 * c by ring,
               show b + d + d = b + 2 * d by ring]
         _ = (s₁ ^ c * s₂ ^ d) * (s₁ ^ c * s₂ ^ d) * (s₁ ^ c * s₂ ^ d) := by rw [he]
         _ = 1 := h3
@@ -219,7 +181,7 @@ theorem card_R_cent_le (x : Equiv.Perm (Fin 820)) :
       8 * Nat.card ↥(P ⊓ centralizer ({x} : Set (Equiv.Perm (Fin 820)))) := by
   have hA : R ⊓ centralizer ({x} : Set (Equiv.Perm (Fin 820))) ≤
       normalizer (P : Set (Equiv.Perm (Fin 820))) := inf_le_left.trans R_le_normalizer_P
-  have h := card_sup_mul_card_inf hA
+  have h := CFSG.EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hA
   rw [inf_centralizer_inf_P] at h
   have hle := Subgroup.card_le_of_le (sup_le (inf_le_left (b := centralizer
     ({x} : Set (Equiv.Perm (Fin 820))))) P_le_R)
@@ -254,7 +216,7 @@ theorem card_cent_rP4_le {u : Equiv.Perm (Fin 820)} (hu : u ∈ R)
   by_contra hlt
   rw [not_le] at hlt
   have hA : C ≤ normalizer (P : Set (Equiv.Perm (Fin 820))) := inf_le_left.trans R_le_normalizer_P
-  have h := card_sup_mul_card_inf hA
+  have h := CFSG.EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hA
   rw [hCdef, inf_centralizer_inf_P, card_inf_centralizer_rP (j := 4) (by norm_num), card_P,
     show repCent[4]! = 720 by decide] at h
   have hHR : C ⊔ P ≤ R := sup_le inf_le_left P_le_R

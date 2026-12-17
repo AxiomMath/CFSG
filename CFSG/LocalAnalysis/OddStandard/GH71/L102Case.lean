@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.OddStandard.GH71.HBarCent2
 public import CFSG.LocalAnalysis.OddStandard.GH71.Thompson
 public import CFSG.LocalAnalysis.OddStandard.GH71.TwoOnThree
 public import CFSG.LocalAnalysis.OddStandard.GH71.CUFacts
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,7 +23,7 @@ theorem bar_mem_zpowers {H : Subgroup G} {z : G} (hzH : z ∈ H) {w : G}
     QuotientGroup.mk' (pPrimeCore 2 ↥H) ⟨w, hwH⟩ ∈
       zpowers (QuotientGroup.mk' (pPrimeCore 2 ↥H) ⟨z, hzH⟩) := by
   have hzN : zpowers z ≤ normalizer (pPrimeCoreOf 2 H : Set G) :=
-    (zpowers_le.mpr hzH).trans (le_normalizer_pPrimeCoreOf' H)
+    (zpowers_le.mpr hzH).trans (Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' H)
   have hw' : w ∈ ((pPrimeCoreOf 2 H ⊔ zpowers z : Subgroup G) : Set G) := hw
   rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _ hzN] at hw'
   obtain ⟨o, ⟨o', ho', rfl⟩, t, ht, rfl⟩ := hw'
@@ -68,12 +71,12 @@ theorem case_split_102 (h : Ctx71 G z S U u) (hB5 : SpecB5)
       Covers L H (pPrimeCoreOf 2 H) → S ≤ L := by
     intro L hHL hc
     have hc' : H ≤ (L ⊓ H) ⊔ pPrimeCoreOf 2 H := hc
-    exact le_of_isPGroup_two_of_odd_index h.S2 (hSH.trans hHL) ((pPrimeCoreOf_le' H).trans hHL)
-      (hSH.trans (hc'.trans (sup_le_sup_right inf_le_left _))) (odd_card_pPrimeCoreOf' H)
+    exact le_of_isPGroup_two_of_odd_index h.S2 (hSH.trans hHL) ((L128.pPrimeCoreOf_le H).trans hHL)
+      (hSH.trans (hc'.trans (sup_le_sup_right inf_le_left _))) (L52Two.odd_card_O H)
   have hCQ : H ⊓ centralizer (Q : Set G) ≤ pPrimeCoreOf 2 H ⊔ zpowers z := by
     have hHn : H ≤ normalizer ((H ⊓ centralizer (Q : Set G) : Subgroup G) : Set G) := fun x hx =>
       inf_normalizer_le_normalizer_inf
-        ⟨le_normalizer hx, normalizer_le_normalizer_centralizer Q (hHQ hx)⟩
+        ⟨le_normalizer hx, normalizer_le_normalizer_CE Q (hHQ hx)⟩
     rcases h.normal_dichotomy hB5 hSH hbar inf_le_left hHn with hle | hc
     · exact hle
     · exact absurd ((hS_of_cov _ hHn hc).trans (inf_le_right.trans (centralizer_le hP₁Q))) hP₁S
@@ -88,19 +91,19 @@ theorem case_split_102 (h : Ctx71 G z S U u) (hB5 : SpecB5)
   have hHE : H ≤ normalizer (zIn Q : Set G) := hHQ.trans (normalizer_le_normalizer_zIn Q)
   have hHL : H ≤ normalizer ((H ⊓ centralizer (zIn Q : Set G) : Subgroup G) : Set G) :=
     fun x hx => inf_normalizer_le_normalizer_inf
-      ⟨le_normalizer hx, normalizer_le_normalizer_centralizer _ (hHE hx)⟩
+      ⟨le_normalizer hx, normalizer_le_normalizer_CE _ (hHE hx)⟩
   rcases h.normal_dichotomy hB5 hSH hbar inf_le_left hHL with hle | hc
   · exact Or.inr hle
   · left
     have hSL := hS_of_cov _ hHL hc
     have hz2 : IsPGroup 2 ↥(zpowers z) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h.orderOf_z, pow_one])
-    have hNz := normalizer_zpowers_eq_centralizer h.orderOf_z
+    have hNz := normalizer_zpowers_eq h.orderOf_z
     have hcovL := covers_transfer hz2 (zpowers_le.mpr hzH) (zpowers_le.mpr (hSL h.ctx.z_mem))
       (by rw [hNz]; exact hcov) hc
     rw [hNz] at hcovL
     refine covers_mono ?_ hcovL
-    exact inf_le_right.trans ((centralizer_le hZE).trans (Ctx71.centralizer_le_normalizer' _))
+    exact inf_le_right.trans ((centralizer_le hZE).trans (centralizer_le_normalizer' _))
 
 end Ctx71
 

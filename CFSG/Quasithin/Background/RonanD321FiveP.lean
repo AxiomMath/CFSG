@@ -94,7 +94,7 @@ theorem eq_one_of_fix_commV (hB : D321Base M Mp T L V t) {x : MulAut W}
   have hle : commV L ⊔ commV (conjAutSub t L) ≤
       MonoidHom.eqLocus x.toMonoidHom (MonoidHom.id W) :=
     sup_le (fun u hu => h1 u hu) (fun u hu => h2 u hu)
-  rw [← map_commV_conjAutSub, hB.commV_sup_map] at hle
+  rw [← map_commV_conj, hB.commV_sup_map] at hle
   ext w
   exact hle (Subgroup.mem_top w)
 

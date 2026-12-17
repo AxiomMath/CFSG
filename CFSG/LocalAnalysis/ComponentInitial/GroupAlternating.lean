@@ -55,7 +55,7 @@ theorem cycleType_eq_of_orderOf_eq [Fact p.Prime] (hΩ : Fintype.card Ω = p + 1
   rw [hσ] at hn
   have hsum := sum_cycleType σ
   rw [hn, Multiset.sum_replicate, smul_eq_mul] at hsum
-  have hle : σ.support.card ≤ p + 1 := hΩ ▸ Finset.card_le_univ _
+  have hle : σ.supportFinset.card ≤ p + 1 := hΩ ▸ Finset.card_le_univ _
   have hp2 : 2 ≤ p := (Fact.out : p.Prime).two_le
   have hn0 : n = 0 := by
     by_contra hne
@@ -82,18 +82,18 @@ theorem sign_eq_neg_one_of_conj_eq_inv [Fact p.Prime] (hp4 : p % 4 = 3)
   have hp : p.Prime := Fact.out
   have hct := cycleType_eq_of_orderOf_eq hΩ hσ
   have hcyc : σ.IsCycle := card_cycleType_eq_one.mp (by rw [hct]; rfl)
-  have hsupp : σ.support.card = p := by
+  have hsupp : σ.supportFinset.card = p := by
     rw [← sum_cycleType, hct, Multiset.sum_singleton]
   have hsign : sign σ = 1 := by
     rw [hcyc.sign, hsupp, (hp.eq_two_or_odd'.resolve_left (by omega)).neg_one_pow, neg_neg]
-  have hcompl : σ.supportᶜ.card = 1 := by
+  have hcompl : σ.supportFinsetᶜ.card = 1 := by
     rw [Finset.card_compl, hsupp, hΩ, Nat.add_sub_cancel_left]
   obtain ⟨ω, hω⟩ := Finset.card_eq_one.mp hcompl
   have hfixed : ∀ y, σ y = y → y = ω := fun y hy => by
-    have : y ∈ σ.supportᶜ := Finset.mem_compl.mpr (notMem_support.mpr hy)
+    have : y ∈ σ.supportFinsetᶜ := Finset.mem_compl.mpr (notMem_supportFinset_iff.mpr hy)
     rwa [hω, Finset.mem_singleton] at this
-  obtain ⟨x, hx⟩ := hcyc.nonempty_support
-  have hσx : σ x ≠ x := mem_support.mp hx
+  obtain ⟨x, hx⟩ := hcyc.nonempty_supportFinset
+  have hσx : σ x ≠ x := mem_supportFinset_iff.mp hx
   have hrel : ∀ y, σ⁻¹ (h y) = h (σ y) := fun y => by
     rw [← hh]
     simp [Perm.mul_apply]
@@ -137,9 +137,9 @@ theorem sign_eq_neg_one_of_conj_eq_inv [Fact p.Prime] (hp4 : p % 4 = 3)
     · rw [hkfix y hy, hkfix y hy]
     · obtain ⟨i, rfl⟩ := hcover y hy
       rw [← zpow_natCast, hkpow, hkpow, neg_neg]
-  have hsuppk : k.support = σ.support.erase x := by
+  have hsuppk : k.supportFinset = σ.supportFinset.erase x := by
     ext y
-    rw [mem_support, Finset.mem_erase, mem_support]
+    rw [mem_supportFinset_iff, Finset.mem_erase, mem_supportFinset_iff]
     constructor
     · intro hky
       refine ⟨fun hyx => hky (hyx ▸ hkx), fun hy => hky (hkfix y hy)⟩
@@ -160,11 +160,11 @@ theorem sign_eq_neg_one_of_conj_eq_inv [Fact p.Prime] (hp4 : p % 4 = 3)
         ((Nat.coprime_primes hp Nat.prime_two).mpr (by omega))).mp h5
       rw [← hσ] at h6
       rw [orderOf_dvd_iff_pow_eq_one.mp h6, Perm.one_apply]
-  have hcardk : k.support.card = p - 1 := by
+  have hcardk : k.supportFinset.card = p - 1 := by
     rw [hsuppk, Finset.card_erase_of_mem hx, hsupp]
   have hk1 : k ≠ 1 := by
     intro h1
-    rw [h1, support_one, Finset.card_empty] at hcardk
+    rw [h1, supportFinset_one, Finset.card_empty] at hcardk
     omega
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hok : orderOf k = 2 := orderOf_eq_prime hk2 hk1

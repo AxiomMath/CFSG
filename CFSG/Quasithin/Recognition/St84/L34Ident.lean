@@ -29,20 +29,6 @@ structure L34LocalData (L1 L2 S : Subgroup G) : Prop where
   nat_right : NatSec L2 ⊥ (pCoreOf 2 L2)
   card_inf : Nat.card ↥(pCoreOf 2 L1 ⊓ pCoreOf 2 L2) = 2 ^ 2
 
-private theorem exists_orderOf_eq_three_of_isL2Quot [Finite G] {L : Subgroup G}
-    (h : IsL2Quot 2 (oTwoQuot ↥L)) : ∃ x ∈ L, orderOf x = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h60 : Nat.card (oTwoQuot ↥L) = 60 := by
-    rw [CFSG.Quasithin.IsL2Quot.card (by norm_num : 1 ≤ 2) h]
-    norm_num
-  have hcard : Nat.card ↥L = Nat.card (oTwoQuot ↥L) * Nat.card (pCore 2 ↥L) :=
-    Subgroup.card_eq_card_quotient_mul_card_subgroup (pCore 2 ↥L)
-  have h3dvd : 3 ∣ Nat.card ↥L := by
-    rw [hcard, h60]
-    exact (show (3 : ℕ) ∣ 60 by norm_num).trans (dvd_mul_right 60 _)
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 3 h3dvd
-  exact ⟨(x : G), x.2, by rw [Subgroup.orderOf_coe]; exact hx⟩
-
 theorem isAmalgamOfGroup_psl3_of_l34LocalData [Finite G]
     {L1 L2 S : Subgroup G} (hF : F112HypW L1 L2 S) (h1 : VA5 L1) (h2 : VA5 L2)
     (hD : L34LocalData L1 L2 S) :
@@ -81,10 +67,10 @@ theorem isAmalgamOfGroup_psl3_of_l34LocalData [Finite G]
     intro heq
     rw [heq, inf_idem, hQ2c] at hEcard
     norm_num at hEcard
-  obtain ⟨x1, hx1L, hx1_3⟩ := exists_orderOf_eq_three_of_isL2Quot h1
+  obtain ⟨x1, hx1L, hx1_3⟩ := GroupTheory.AlternatingFive.exists_orderOf_eq_three_of_isL2Quot h1
   have hnt1 : ∃ l ∈ L1, ∃ e ∈ pCoreOf 2 L1, ⁅l, e⁆ ∉ (⊥ : Subgroup G) :=
     L34Loc.nontriv_of_natSec hD.nat_left hQ1c hx1L hx1_3
-  obtain ⟨x2, hx2L, hx2_3⟩ := exists_orderOf_eq_three_of_isL2Quot h2
+  obtain ⟨x2, hx2L, hx2_3⟩ := GroupTheory.AlternatingFive.exists_orderOf_eq_three_of_isL2Quot h2
   have hnt2 : ∃ l ∈ L2, ∃ e ∈ pCoreOf 2 L2, ⁅l, e⁆ ∉ (⊥ : Subgroup G) :=
     L34Loc.nontriv_of_natSec hD.nat_right hQ2c hx2L hx2_3
   let Mdl : L34Model := L34.mdlPSL

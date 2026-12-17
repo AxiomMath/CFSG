@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.WeakCT.SpModel
 public import CFSG.LieType.Universal.Spin.Chevalley.Odd
 public import CFSG.LieType.Universal.Spin.Twisted.Frame
+import CFSG.Shared.Timmesfeld.RankTwo.SimplyLaced
 
 public section
 
@@ -216,12 +217,6 @@ end Injective
 
 section Compat
 
-theorem tv01_eq_upperSL2 (c : F) : (tv 0 1 c : SL(2, F)) = upperSL2 c :=
-  (tv01_eq_sl2Upper c).trans rfl
-
-theorem tv10_eq_lowerSL2 (c : F) : (tv 1 0 c : SL(2, F)) = lowerSL2 c :=
-  (tv10_eq_sl2Lower c).trans rfl
-
 theorem spinGroupMap_oddToMinus_longRoot (n : ℕ) (b c : F) {i j : Fin (n - 1)} (hij : i ≠ j)
     (s t : Bool) (x : F) :
     (oddToMinus n b c).spinGroupMap ((oddFrame (n - 1) F).longRoot hij s t (.ofAdd x)) =
@@ -236,9 +231,9 @@ theorem spinGroupMap_oddToMinus_longSL2 (n : ℕ) (b c : F) {i j : Fin (n - 1)} 
     (oddToMinus n b c).spinGroupMap.comp ((oddFrame (n - 1) F).longSL2 hij s t) =
       (minusFrame n b c).longSL2 hij s t := by
   refine hom_ext_sl2 (fun x => ?_) (fun x => ?_)
-  · rw [MonoidHom.comp_apply, tv01_eq_upperSL2, HypFrame.longSL2_upperSL2,
+  · rw [MonoidHom.comp_apply, LocalAnalysis.WeakClosure81.tv_zero_one_eq_upperSL2, HypFrame.longSL2_upperSL2,
       HypFrame.longSL2_upperSL2, spinGroupMap_oddToMinus_longRoot]
-  · rw [MonoidHom.comp_apply, tv10_eq_lowerSL2, HypFrame.longSL2_lowerSL2,
+  · rw [MonoidHom.comp_apply, LocalAnalysis.WeakClosure81.tv_one_zero_eq_lowerSL2, HypFrame.longSL2_lowerSL2,
       HypFrame.longSL2_lowerSL2, spinGroupMap_oddToMinus_longRoot]
 
 theorem spinGroupMap_minusShift_longRoot (n : ℕ) (hn : 3 ≤ n) (b c : F) {i j : Fin (3 - 1)}
@@ -255,9 +250,9 @@ theorem spinGroupMap_minusShift_longSL2 (n : ℕ) (hn : 3 ≤ n) (b c : F) {i j 
     (minusShift n hn b c).spinGroupMap.comp ((minusFrame 3 b c).longSL2 hij s t) =
       (minusFrame n b c).longSL2 ((pairShift_injective n hn).ne hij) s t := by
   refine hom_ext_sl2 (fun x => ?_) (fun x => ?_)
-  · rw [MonoidHom.comp_apply, tv01_eq_upperSL2, HypFrame.longSL2_upperSL2,
+  · rw [MonoidHom.comp_apply, LocalAnalysis.WeakClosure81.tv_zero_one_eq_upperSL2, HypFrame.longSL2_upperSL2,
       HypFrame.longSL2_upperSL2, spinGroupMap_minusShift_longRoot]
-  · rw [MonoidHom.comp_apply, tv10_eq_lowerSL2, HypFrame.longSL2_lowerSL2,
+  · rw [MonoidHom.comp_apply, LocalAnalysis.WeakClosure81.tv_one_zero_eq_lowerSL2, HypFrame.longSL2_lowerSL2,
       HypFrame.longSL2_lowerSL2, spinGroupMap_minusShift_longRoot]
 
 theorem spinGroupMap_minusShift_twShortRoot (n : ℕ) (hn : 3 ≤ n) {b c : F}

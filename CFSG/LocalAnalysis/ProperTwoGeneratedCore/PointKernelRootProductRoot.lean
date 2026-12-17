@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CosetNormalizerSolvableOrSevenLocal
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.PointKernelRootProductBasic
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.RootCenterAutomorphismData
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 

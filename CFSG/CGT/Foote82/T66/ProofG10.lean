@@ -18,6 +18,8 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -30,10 +32,6 @@ open scoped commutatorElement
 
 local notation "DD" => DihedralGroup 4 × DihedralGroup 4
 
-theorem comm_dih (a b : DihedralGroup 4) : ⁅a, b⁆ = 1 ∨ ⁅a, b⁆ = r 2 := by
-  revert a b
-  decide
-
 theorem comm_mem_center (g h : DD) : ⁅g, h⁆ ∈ Subgroup.center DD := by
   rw [Subgroup.center_prod, Subgroup.mem_prod]
   have hmem : ∀ a b : DihedralGroup 4, ⁅a, b⁆ ∈ Subgroup.center (DihedralGroup 4) := by
@@ -43,21 +41,9 @@ theorem comm_mem_center (g h : DD) : ⁅g, h⁆ ∈ Subgroup.center DD := by
     · exact CaseIS6D8.r_two_mem_center
   exact ⟨hmem g.1 h.1, hmem g.2 h.2⟩
 
-theorem mem_center_iff_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G) :
-    e g ∈ Subgroup.center H ↔ g ∈ Subgroup.center G := by
-  simp only [Subgroup.mem_center_iff]
-  constructor
-  · intro h k
-    apply e.injective
-    rw [map_mul, map_mul]
-    exact h (e k)
-  · intro h k
-    obtain ⟨k, rfl⟩ := e.surjective k
-    rw [← map_mul, ← map_mul, h k]
-
 theorem card_center_equiv {G : Type*} [Group G] (e : G ≃* DD) :
     Nat.card (Subgroup.center G) = 4 := by
-  rw [← CaseIS6D8.card_center_prod]
+  rw [← card_center_prod]
   exact Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun g => (mem_center_iff_equiv e g).symm)
 
 theorem card_sq_aut (σ : DD ≃* DD) (y : DD) :

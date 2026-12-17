@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.RankThree.PartTwo.Sec10.Sec10XProofSym
 public import CFSG.RankThree.PartTwo.Sec4.Item413Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -105,9 +107,9 @@ theorem inf_centralizer_d_eq_bot (h97 : Sec9.Item97) (h : Sec10Std G A c L a R) 
   have hdA := h.d_mem_A hdL
   have hAcl : A = Subgroup.closure {c, a, d} := (h97 G A c L a R h.toHyp91).2 d hdL
   obtain ⟨⟨⟨-, -, hUA⟩, -, hU4⟩, hUeq⟩ := hU
-  have hd3 : IsPGroup 3 (Subgroup.zpowers d) := (Sec4.isPGroup_of_isElemAbelian
+  have hd3 : IsPGroup 3 (Subgroup.zpowers d) := (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3'
     (isElemAbelian_of_le h (Subgroup.zpowers_le.mpr hdA)))
-  have hmod := Sec6.card_inf_centralizer_modEq hd3 ((Subgroup.zpowers_le.mpr hdA).trans hUA)
+  have hmod := LocalAnalysis.UniquenessCase.PartTwo.Sixteen24.card_inf_centralizer_modEq hd3 ((Subgroup.zpowers_le.mpr hdA).trans hUA)
   rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure, hU4] at hmod
   have hdvd : Nat.card (sec10U L a ⊓ Subgroup.centralizer ({d} : Set G) : Subgroup G) ∣ 4 :=
     hU4 ▸ Subgroup.card_dvd_of_le inf_le_left
@@ -159,7 +161,7 @@ theorem inf_centralizer_c_eq (h : Sec10Std G A c L a R) {S : Subgroup G}
     h.le_centralizer_c (hUL hu).1
   have hCH : Subgroup.centralizer ({c} : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers c : Set G) := fun g hg =>
-    Sec10.mem_normalizer_zpowers_of_conj_mem (by
+    mem_normalizer_zpowers (by
       rw [Subgroup.mem_centralizer_singleton_iff.mp hg, mul_inv_cancel_right]
       exact Subgroup.mem_zpowers c)
   have hmem : S ⊓ Subgroup.centralizer ({c} : Set G) ∈

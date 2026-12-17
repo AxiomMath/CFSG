@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Solomon75LPlusLemma24
 public import CFSG.LocalAnalysis.SignalizerFunctor.TwoPrimeOrderSolvability
 public import CFSG.Assembly.OrderReductions.PermutationReduction
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -35,7 +36,7 @@ theorem aux_isSolvable_of_isCommProd_sup {G : Type} [Group G] (S : Finset (Subgr
     let φ : ↥F × ↥(S.sup id) →* ↥(F ⊔ S.sup id) :=
       (prodHom hcomm).codRestrict (F ⊔ S.sup id) (fun p => by
         rw [prodHom_apply]
-        exact (F ⊔ S.sup id).mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2))
+        exact (F ⊔ S.sup id).mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2))
     have hφ : Function.Surjective φ := by
       rintro ⟨z, hz⟩
       obtain ⟨f, hf, n, hn, rfl⟩ := (mem_sup_of_commutator_eq_bot hcomm).mp hz

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyClassical
 public import CFSG.ClassicalInvolution.RouteD.TypeCThreeBridgeQuot
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

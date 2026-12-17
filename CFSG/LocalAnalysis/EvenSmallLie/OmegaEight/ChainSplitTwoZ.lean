@@ -37,7 +37,7 @@ theorem eq_of_rep_X₂ [Finite G] {k k' : G} (hk : k ∈ X₂) (hk' : k' ∈ X�
     rw [Matrix.map_one _ (map_zero _) (map_one _), one_mulVec] at this
     calc k⁻¹ * k' * ψ v = k⁻¹ * k' * ψ v * (k⁻¹ * k')⁻¹ * (k⁻¹ * k') := by group
       _ = ψ v * (k⁻¹ * k') := by rw [this]
-  have := hX₂E _ hr (mem_sup_left hrQ)
+  have := hX₂E _ hr (Subgroup.mem_sup_left hrQ)
   calc k = k * (k⁻¹ * k') := by rw [this, mul_one]
     _ = k' := by group
 
@@ -64,7 +64,7 @@ theorem exists_rep_X₂ [Finite G]
     apply hS.t_not_mem_Urho hρ
     have : t = (q * k)⁻¹ * y := by rw [hyk]; group
     rw [this]
-    exact mul_mem (inv_mem (mul_mem (mem_sup_left (hS.rad.Q_le_U hq)) (hX₂U hk))) hy
+    exact mul_mem (inv_mem (mul_mem (Subgroup.mem_sup_left (hS.rad.Q_le_U hq)) (hX₂U hk))) hy
 
 omit hS hC hρ hX₂U hX₂E in
 theorem test_of_commX {m h₀ : G} {F M : Matrix (Fin 6) (Fin 6) (ZMod 4)} (hm : Rep Φ m F)

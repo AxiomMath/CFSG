@@ -7,7 +7,7 @@ import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.GroupTheory.CoprimeActionSupport.CentralizerKernel
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81RankOneCentPQ
 import CFSG.CharacterTheory.Semidihedral.PrimeOrderCyclicConfinementLift
-import TauCeti.GroupTheory.PGroup
+import TauCeti.GroupTheory.PGroup.Basic
 
 public section
 

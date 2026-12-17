@@ -6,6 +6,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.NormalizerSubgroupCyc
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614HBasic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.InPStarCriteria
 public import CFSG.Quasithin.EmptyFaithful.S153QPC1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -230,7 +231,7 @@ theorem exists_orderOf_eq_prime_mem_normalizer_sup_of_dihedral
   have hbzp : IsPGroup p ↥(Subgroup.zpowers b) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hbord, pow_one])
   obtain ⟨k, hkK, hkS⟩ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC6.exists_conj_le_of_isSylowOf hS
+    RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hS
       (Subgroup.zpowers_le.mpr hbK) hbzp
   let s : G := k⁻¹ * b * k
   have hsS : s ∈ S := hkS b (Subgroup.mem_zpowers b)
@@ -1035,7 +1036,7 @@ theorem exists_orderOf_eq_prime_mem_normalizer_inf_of_dihedral
     simpa [MulAut.conj_apply] using h.trans hbord
   have hyTN_G : ((k * b * k⁻¹ : ↥M) : G) ∈
       Subgroup.normalizer ((T ⊓ N : Subgroup G) : Set G) := by
-    have h := CFSG.GroupTheory.WielandtProduct.mem_normalizer_map_subtype hy_norm
+    have h := coe_mem_normalizer_map hy_norm
     simpa [Q0, Subgroup.map_subgroupOf_eq_of_le (inf_le_left.trans hT.le)] using h
   refine ⟨((k * b * k⁻¹ : ↥M) : G), (k * b * k⁻¹).2, ?_, ?_, ?_⟩
   · intro hN

@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102Syl3U4Order
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102Syl3U4Type
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102Syl3U4Fix
 import CFSG.Quasithin.H13.U4ParModel
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -32,7 +34,7 @@ theorem sylow_three_hypSU_two_zero (h : UnitaryFieldData 2 n K) (hn : Even n) :
   refine ⟨(Sylow.ofCard _ hcard).isPGroup, (Sylow.ofCard _ hcard).not_dvd_index,
     ⟨torusPow h 2 0 3, hle, isElemAbelian_torusPow h 2 0 3, ?_,
       fun s hs hs3 => mem_torusPow_of_pow_eq_one hs hs3⟩, ?_⟩
-  · rw [card_torusPow h 2 0 (three_dvd_two_pow_sub_one hn)]
+  · rw [card_torusPow h 2 0 (three_dvd_two_pow_sub_one_of_even hn)]
     norm_num
   intro α hα hS s hs hs3
   have hT : ∀ t ∈ torusPow h 2 0 3, α t ∈ torusPow h 2 0 3 := fun t ht =>

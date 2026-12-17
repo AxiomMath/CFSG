@@ -162,13 +162,6 @@ section Opposite
 
 variable {H : Type*} [Group H] [Finite H] (ρ : H →* Module.End K V) {F : ReflForm K V}
 
-theorem exists_β_eq_one {x : V} (hx : x ≠ 0) : ∃ v, F.β x v = 1 := by
-  by_contra h
-  apply hx
-  refine F.nondeg x fun v => ?_
-  by_contra hv
-  exact h ⟨(F.β x v)⁻¹ • v, by rw [F.smul_right, inv_mul_cancel₀ hv]⟩
-
 theorem exists_isCompl_of_inf_eq_bot [FiniteDimensional K V]
     (htv : ∀ x : V, ∃ h : H, ∀ v, ρ h v = v + F.β x v • x)
     (hsg : ∀ x y : V, F.β x y = 0 → ∃ h : H, ∀ v, ρ h v = v + F.β x v • y + F.β y v • x)
@@ -207,7 +200,7 @@ theorem exists_isCompl_of_inf_eq_bot [FiniteDimensional K V]
       rw [ht, smul_zero, add_zero]
     have htK : t ∈ flagKernel ρ F' :=
       mem_flagKernel_of_apply ρ hF' hjN hxF (zero_mem _) hxF' hxF' ht'
-    obtain ⟨w, hw⟩ := exists_β_eq_one (F := F) hx0
+    obtain ⟨w, hw⟩ := QuasithinUnique.B113Lie.Sp.exists_β_eq_one (F := F) hx0
     have ht1 : t ≠ 1 := ne_one_of_apply ρ ht' (v := w)
       (by rw [hw, one_smul, smul_zero, add_zero]; exact hx0)
     have htA : x ∈ A (N - k) → ∀ i, ∀ v ∈ A i, ρ t v ∈ A i := by

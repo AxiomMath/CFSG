@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.ExceptionalLargeEvenCoverTorus
 public import CFSG.LieType.Chevalley.EvenRootCommutatorG2
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -93,16 +94,9 @@ theorem torusX_mul_comm
 @[expose] def torusPow (ω : Kˣ) (e : Fin Tag.G2.rank → ℤ) : Fin Tag.G2.rank → Kˣ :=
   fun k => ω ^ e k
 
-theorem zpow_sum_eq_prod {G : Type*} [CommGroup G] (g : G) {ι : Type*} (s : Finset ι)
-    (f : ι → ℤ) : g ^ (∑ i ∈ s, f i) = ∏ i ∈ s, g ^ f i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih => rw [Finset.sum_insert hi, Finset.prod_insert hi, zpow_add, ih]
-
 theorem rootChar_torusPow (ω : Kˣ) (d e : Fin Tag.G2.rank → ℤ) :
     rootChar K d (torusPow ω e) = ω ^ (∑ k, e k * cartanCoord d k) := by
-  rw [rootChar_apply, zpow_sum_eq_prod]
+  rw [rootChar_apply, zpow_finset_sum]
   simp only [torusPow, zpow_mul]
 
 variable {ω : Kˣ}

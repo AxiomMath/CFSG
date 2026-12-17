@@ -78,7 +78,7 @@ theorem lemma22_core {K R L : Subgroup G} (hKs : Group.IsSolvable ↥K) (hK : Ti
           (f := Subgroup.inclusion hAK) (Subgroup.inclusion_injective hAK)
         have : Group.IsPerfect ↥A := ⟨hAq.1⟩
         have : Nontrivial ↥A := by
-          obtain ⟨a, ha, b, hb, hab⟩ := exists_not_commute hAq
+          obtain ⟨a, ha, b, hb, hab⟩ := LocalAnalysis.WeakClosure81.W183K3.quasi_exists_noncomm hAq
           refine ⟨⟨⟨a, ha⟩, 1, fun h => hab ?_⟩⟩
           have : a = 1 := congrArg Subtype.val h
           rw [this, one_mul, mul_one]

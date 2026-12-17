@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGNatSL3Lev
+import CFSG.Mathlib.CategoryTheory.Preadditive.Mat
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -15,10 +17,6 @@ open scoped MatrixGroups
 section Row
 
 variable {K : Type} [Field K]
-
-theorem vecMul_e2 (B : Matrix (Fin 3) (Fin 3) K) (j : Fin 3) :
-    (![0, 0, 1] ᵥ* B) j = B 2 j := by
-  simp [Matrix.vecMul, dotProduct, Fin.sum_univ_three]
 
 variable (K) in
 @[expose] def stabRow2 : Subgroup (SpecialLinearGroup (Fin 3) K) where
@@ -49,7 +47,7 @@ theorem mem_stabRow2 {B : SpecialLinearGroup (Fin 3) K} :
     rw [vecMul_e2] at h0 h1 h2
     exact ⟨by simpa using h0, by simpa using h1, by simpa using h2⟩
   · rintro ⟨h0, h1, h2⟩
-    refine vec3_eq ?_ ?_ ?_ <;> rw [vecMul_e2] <;> simp [h0, h1, h2]
+    refine vec3_ext ?_ ?_ ?_ <;> rw [vecMul_e2] <;> simp [h0, h1, h2]
 
 @[expose] def lev2 (B : Matrix (Fin 3) (Fin 3) K) : Matrix (Fin 2) (Fin 2) K :=
   Matrix.of fun i j => B (Fin.castSucc i) (Fin.castSucc j)
@@ -132,10 +130,10 @@ theorem fix_of_leviHom2_eq_one {B : ↥(stabRow2 K)} (hB : leviHom2 K B = 1) :
     Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by decide),
     Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide)] at h00 h01 h10 h11
   constructor
-  · exact vec3_eq (by simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, h00])
+  · exact vec3_ext (by simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, h00])
       (by simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, h10])
       (by simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, h20])
-  · exact vec3_eq (by simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, h01])
+  · exact vec3_ext (by simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, h01])
       (by simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, h11])
       (by simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, h21])
 
@@ -186,7 +184,7 @@ theorem mem_perfectCore_HU2_iff [Finite K]
     x ∈ perfectCore (H ⊓ Ch11.SecA.stabW (hf.pre (gmap g (flagSpace 3 K 2)).toAddSubgroup)) ↔
       ∃ B : SpecialLinearGroup (Fin 3) K, B ∈ stabRow2 K ∧
         x = ((rho3 π (g * B * g⁻¹) : ↥H) : MulAut W) := by
-  rw [← map_parQ_psiPar hf g h21, perfectCore_map _ (psiPar_injective hf g h21),
+  rw [← map_parQ_psiPar hf g h21, H13.F431.perfectCore_map_of_injective _ (psiPar_injective hf g h21),
     perfectCore_parQ21 hSL]
   constructor
   · rintro ⟨M, hM, rfl⟩

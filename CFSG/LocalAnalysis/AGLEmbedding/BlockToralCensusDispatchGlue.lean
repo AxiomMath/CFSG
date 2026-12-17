@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralCensusDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoDefs
 import CFSG.LocalAnalysis.AGLEmbedding.A15ComponentsAux
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -31,21 +34,6 @@ theorem perfect_le_sup_centralizer_of_comp (hSch : KFactCatalogSchreier) {Y : Ty
 
 variable {Y : Type} [Group Y]
 
-theorem le_normalizer_of_commute {J C : Subgroup Y} (hcomm : ∀ j ∈ J, ∀ c ∈ C, j * c = c * j) :
-    J ≤ Subgroup.normalizer (C : Set Y) := by
-  intro j hj
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  constructor
-  · intro hc
-    have : j * c * j⁻¹ = c := by rw [hcomm j hj c hc]; group
-    rw [this]; exact hc
-  · intro hc
-    have hjc := hcomm j hj _ hc
-    have h3 : j * (j * c * j⁻¹) = j * c := by rw [hjc]; group
-    have : j * c * j⁻¹ = c := mul_left_cancel h3
-    rw [← this]; exact hc
-
 theorem perfect_le_perfectJoin_sup {J C V : Subgroup Y}
     (hcomm : ∀ j ∈ J, ∀ c ∈ C, j * c = c * j) (hV : ⁅V, V⁆ = V) (hVJC : V ≤ J ⊔ C) :
     V ≤ perfectJoin J ⊔ C := by
@@ -55,7 +43,7 @@ theorem perfect_le_perfectJoin_sup {J C V : Subgroup Y}
     intro v hv
     have hv' := hVJC hv
     rw [← SetLike.mem_coe,
-      Subgroup.coe_mul_of_left_le_normalizer_right _ _ (le_normalizer_of_commute hcomm)] at hv'
+      Subgroup.coe_mul_of_left_le_normalizer_right _ _ (q_normalizes_of_comm hcomm)] at hv'
     obtain ⟨j, hj, c, hc, rfl⟩ := hv'
     exact ⟨(⟨j, hj⟩, ⟨c, hc⟩), rfl⟩
   have hker : φ.ker ≤ Subgroup.center (↥J × ↥C) := by
@@ -85,24 +73,6 @@ theorem perfect_le_perfectJoin_sup {J C V : Subgroup Y}
   have hj : (j : Y) ∈ W₁ := ⟨j, ⟨(j, c), hjc, rfl⟩, rfl⟩
   exact Subgroup.mul_mem_sup (hW₁P hj) c.2
 
-theorem le_normalizer_centralizer (L : Subgroup Y) :
-    L ≤ Subgroup.normalizer (Subgroup.centralizer (L : Set Y) : Set Y) := by
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  simp only [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hc x hx
-    have h1 := hc (l⁻¹ * x * l) (L.mul_mem (L.mul_mem (L.inv_mem hl) hx) hl)
-    calc x * (l * c * l⁻¹) = l * ((l⁻¹ * x * l) * c) * l⁻¹ := by group
-      _ = l * (c * (l⁻¹ * x * l)) * l⁻¹ := by rw [h1]
-      _ = l * c * l⁻¹ * x := by group
-  · intro hc x hx
-    have h1 := hc (l * x * l⁻¹) (L.mul_mem (L.mul_mem hl hx) (L.inv_mem hl))
-    calc x * c = l⁻¹ * ((l * x * l⁻¹) * (l * c * l⁻¹)) * l := by group
-      _ = l⁻¹ * ((l * c * l⁻¹) * (l * x * l⁻¹)) * l := by rw [h1]
-      _ = c * x := by group
-
 end ToralCensus
 
 open ToralCensus in
@@ -114,7 +84,7 @@ theorem glueVhyp_of (hSch : KFactCatalogSchreier) (hBT : ParabRadicalSelfNorm) :
     intro v hv
     have hv' := hVLC hv
     rw [← SetLike.mem_coe,
-      Subgroup.coe_mul_of_left_le_normalizer_right _ _ (le_normalizer_centralizer L)] at hv'
+      Subgroup.coe_mul_of_left_le_normalizer_right _ _ (le_normalizer_cent L)] at hv'
     obtain ⟨l, hl, c, hc, rfl⟩ := hv'
     have hOL : ((pCoreOf 2 J : Subgroup Y) : Set Y) ⊆ L := fun x hx =>
       hJL (Subgroup.map_subtype_le _ hx)

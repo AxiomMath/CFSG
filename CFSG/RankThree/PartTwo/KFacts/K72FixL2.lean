@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.KFacts.K72List
 import CFSG.RankThree.PartTwo.KFacts.K72L3Group
 import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
 import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 

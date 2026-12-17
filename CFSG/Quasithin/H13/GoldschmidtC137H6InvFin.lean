@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Background.B3Tab
 public import CFSG.Quasithin.H13.GoldschmidtC137Concl
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -65,7 +66,7 @@ theorem E9_le_alt : E9 ≤ alternatingGroup (Fin 6) := by
 
 theorem relIndex_E9 : E9.relIndex (alternatingGroup (Fin 6)) = 40 := by
   have h1 := Subgroup.relIndex_mul_card E9 (alternatingGroup (Fin 6))
-  rw [inf_eq_left.2 E9_le_alt, card_E9, card_alt6] at h1
+  rw [inf_eq_left.2 E9_le_alt, card_E9, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
   omega
 
 end CFSG.Quasithin.H13.U3.GC137

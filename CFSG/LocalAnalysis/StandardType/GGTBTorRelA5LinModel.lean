@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTBTorRelA5Model
 public import CFSG.LocalAnalysis.StandardType.GGSlNsRootGenWeyl
 public import CFSG.LocalAnalysis.StandardType.GGStdPosC24SlNsNorm
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public section
 
@@ -16,19 +17,6 @@ noncomputable abbrev muPlus {K : Type} [Field K] (g : K[X]) : Subgroup (AdjoinRo
 section Arith
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-theorem odd_card_add_one : Odd (Nat.card K + 1) := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hK⟩ := FiniteField.card K 2
-  have hcard : Nat.card K = 2 ^ (n : ℕ) := by
-    rw [Nat.card_eq_fintype_card, hK]
-  have hn0 : (n : ℕ) ≠ 0 := by
-    have := n.pos
-    omega
-  rw [hcard]
-  obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero hn0
-  rw [hm, pow_succ]
-  exact ⟨2 ^ m, by ring⟩
 
 theorem coprime_card_add_one_card_sub_one : Nat.Coprime (Nat.card K + 1) (Nat.card K - 1) := by
   have hodd : Odd (Nat.card K + 1) := odd_card_add_one
@@ -166,7 +154,7 @@ theorem thetaMat_injective (ε : Fin n ≃ (Fin (rootPB g).dim × Fin 3) ⊕ Fin
   apply Matrix.toLin'.injective
   refine LinearMap.ext fun y => ?_
   have h2 := congrArg (fun φ => (φ (y, (0 : Fin 0 → K))).1) h1
-  simpa [blockAct_apply, Matrix.toLin'_apply] using h2
+  simpa [blockAct_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h2
 
 omit [Finite K] [CharP K 2] in
 theorem thetaMat_diagonal_algebraMap (ε : Fin n ≃ (Fin (rootPB g).dim × Fin 3) ⊕ Fin 0) (c : K) :

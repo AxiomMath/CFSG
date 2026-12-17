@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ComponentCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma22FullBasic
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512
 public import CFSG.RankThree.GroupTheory.SteinbergCDCyclicNormalHall
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,7 +23,7 @@ theorem eq_bot_of_normal_isPGroup_two_of_isWBlock {X : Type} [Group X] [Finite X
   rcases hX with ⟨hq, hodd⟩ | hsym
   · have hcen : N ≤ Subgroup.center X :=
       CFSG.AGLEmbedding.le_center_of_normal_of_isPGroup_two hq hN h2
-    exact CFSG.RankThree.GroupTheory.eq_bot_of_isPGroup_two_of_odd h2
+    exact ASVolI.burnsideKB_eq_bot_of_isPGroup_two_of_odd h2
       (hodd.of_dvd_nat (Subgroup.card_dvd_of_le hcen))
   · have h3 : ¬ 3 ∣ Nat.card N := by
       intro h3dvd
@@ -118,7 +119,7 @@ theorem le_sup_pCore_two_of_central_odd_quotient_two {Q : Type*} [Group Q] [Fini
   have hquotNil : Group.IsNilpotent (↥H ⧸ Z.subgroupOf H) := hquot.isNilpotent
   have hHnil : Group.IsNilpotent ↥H :=
     Subgroup.isNilpotent_of_ker_le_center f hfker
-  have htop := CFSG.nilpotent_top_le_pCore_sup_pPrimeCore (Q := ↥H) (p := 2) hHnil
+  have htop := GorensteinWalter.top_le_pCore_sup_pPrimeCore (Q := ↥H) (p := 2) hHnil
   have hZ'card : Nat.card ↥(Z.subgroupOf H) = Nat.card Z :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZH).toEquiv
   have hleZ : Z.subgroupOf H ≤ CFSG.pPrimeCore 2 ↥H := by
@@ -372,7 +373,7 @@ theorem HasLeviCensus.not_two_dvd_index_wSup (h : HasLeviCensus R IsWBlock) :
             obtain ⟨x, hx, rfl⟩ := hy
             exact ⟨⟨x, hx⟩, rfl⟩
           have hqimg : CFSG.Open.IsQuasisimple ↥((B j).map ψN) :=
-            Lemma512Ns.isQuasisimple_of_surjective_of_nontrivial hqB f hf
+            UniquenessCase.UC22.uc22br4_isQuasisimple_of_surjective hqB f hf
           exact le_wSup_of_subnormal_of_isQuasisimple (hBsub j) hqimg
       · rcases hW with ⟨hq', -⟩ | hsym
         · exact absurd hq' hq

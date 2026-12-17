@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Item14Res2ProofLBalComp
 public import CFSG.RankThree.PartTwo.Sec14.Notation
 public import CFSG.RankThree.PartTwo.Sec6.Item612Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,33 +21,16 @@ variable {X : Type} [Group X] [Finite X]
 section Conj
 
 omit [Finite X] in
-theorem map_conj_eq_iff {J : Subgroup X} {y : X} :
-    J.map (MulAut.conj y).toMonoidHom = J ↔ y ∈ Subgroup.normalizer (J : Set X) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  rfl
-
-omit [Finite X] in
 theorem map_conj_eq_map_conj_iff {J : Subgroup X} {y y' : X} :
     J.map (MulAut.conj y).toMonoidHom = J.map (MulAut.conj y').toMonoidHom ↔
       y⁻¹ * y' ∈ Subgroup.normalizer (J : Set X) := by
-  rw [← map_conj_eq_iff]
+  rw [← dcm_map_conj_eq_iff]
   constructor
   · intro h
-    rw [← map_conj_map_conj, ← h, map_conj_map_conj, inv_mul_cancel, map_conj_one]
+    rw [← LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, ← h, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, inv_mul_cancel, conj_map_one]
   · intro h
     conv_rhs => rw [show y' = y * (y⁻¹ * y') by group]
-    rw [← map_conj_map_conj, h]
-
-omit [Finite X] in
-theorem mem_normalizer_map_conj_iff {J : Subgroup X} {x g : X} :
-    g ∈ Subgroup.normalizer (J.map (MulAut.conj x).toMonoidHom : Set X) ↔
-      x⁻¹ * g * x ∈ Subgroup.normalizer (J : Set X) := by
-  rw [← map_conj_eq_iff, map_conj_map_conj, eq_comm, map_conj_eq_map_conj_iff, mul_assoc]
-
-omit [Finite X] in
-theorem card_map_conj (J : Subgroup X) (x : X) :
-    Nat.card (J.map (MulAut.conj x).toMonoidHom) = Nat.card J :=
-  Subgroup.card_map_of_injective (MulAut.conj x).injective
+    rw [← LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, h]
 
 end Conj
 
@@ -63,13 +49,13 @@ theorem conj_mem_normalizer_of_component_e (hJ : IsComponent J) (h3 : 3 ∣ Nat.
     Subgroup.centralizer_le_normalizer (J : Set X) heJ
   set J₁ := J.map (MulAut.conj x).toMonoidHom with hJ₁
   have hmove : e ∉ Subgroup.normalizer (J₁ : Set X) := fun h =>
-    hn (mem_normalizer_map_conj_iff.mp h)
+    hn (Quasithin.Vol2.Ch11.SecA.mem_normalizer_map_conj.mp h)
   obtain ⟨h01, h02, h12⟩ := orbit_ne he3 hmove
   set J₂ := J₁.map (MulAut.conj (e ^ 1)).toMonoidHom with hJ₂
   set J₃ := J₁.map (MulAut.conj (e ^ 2)).toMonoidHom with hJ₃
-  have hc₁ : IsComponent J₁ := isComponent_conj hJ x
-  have hc₂ : IsComponent J₂ := isComponent_conj hc₁ _
-  have hc₃ : IsComponent J₃ := isComponent_conj hc₁ _
+  have hc₁ : IsComponent J₁ := Sec4.dmr_conj_isComponent hJ x
+  have hc₂ : IsComponent J₂ := Sec4.dmr_conj_isComponent hc₁ _
+  have hc₃ : IsComponent J₃ := Sec4.dmr_conj_isComponent hc₁ _
   have hxN : x ∉ Subgroup.normalizer (J : Set X) := by
     intro hx
     apply hn
@@ -78,7 +64,7 @@ theorem conj_mem_normalizer_of_component_e (hJ : IsComponent J) (h3 : 3 ∣ Nat.
       J.map (MulAut.conj (y * x)).toMonoidHom ≠ J := by
     intro y hy h
     apply hxN
-    have h1 := map_conj_eq_iff.mp h
+    have h1 := dcm_map_conj_eq_iff.mp h
     have : x = y⁻¹ * (y * x) := by group
     rw [this]
     exact mul_mem (inv_mem hy) h1
@@ -86,10 +72,10 @@ theorem conj_mem_normalizer_of_component_e (hJ : IsComponent J) (h3 : 3 ∣ Nat.
     have := hne 1 (one_mem _)
     rwa [one_mul] at this
   have hJ₂J : J₂ ≠ J := by
-    rw [hJ₂, hJ₁, map_conj_map_conj]
+    rw [hJ₂, hJ₁, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul]
     exact hne _ (pow_mem heN 1)
   have hJ₃J : J₃ ≠ J := by
-    rw [hJ₃, hJ₁, map_conj_map_conj]
+    rw [hJ₃, hJ₁, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul]
     exact hne _ (pow_mem heN 2)
   set D := J₁ ⊔ J₂ ⊔ J₃ with hD
   have hDC : D ≤ Subgroup.centralizer (J : Set X) := by
@@ -108,18 +94,18 @@ theorem conj_mem_normalizer_of_component_e (hJ : IsComponent J) (h3 : 3 ∣ Nat.
     change D.map (MulAut.conj e).toMonoidHom = D
     have e1 : J₁.map (MulAut.conj e).toMonoidHom = J₂ := by rw [hJ₂, pow_one]
     have e2 : J₂.map (MulAut.conj e).toMonoidHom = J₃ := by
-      rw [hJ₂, hJ₃, map_conj_map_conj, pow_one, ← pow_two]
+      rw [hJ₂, hJ₃, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, pow_one, ← pow_two]
     have e3 : J₃.map (MulAut.conj e).toMonoidHom = J₁ := by
-      rw [hJ₃, map_conj_map_conj, ← pow_succ', he3, map_conj_one]
+      rw [hJ₃, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, ← pow_succ', he3, conj_map_one]
     rw [hD, Subgroup.map_sup, Subgroup.map_sup, e1, e2, e3]
     exact (sup_comm _ _).trans (sup_assoc _ _ _).symm
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hP : IsPGroup 3 (Subgroup.zpowers e) := isPGroup_zpowers he3
+  have hP : IsPGroup 3 (Subgroup.zpowers e) := isPGroup_three_zpowers he3
   have hPD : Subgroup.zpowers e ≤ Subgroup.normalizer (D : Set X) :=
     (Subgroup.zpowers_le).mpr heD
-  have hmod := Sec6.card_inf_centralizer_modEq hP hPD
+  have hmod := LocalAnalysis.UniquenessCase.PartTwo.Sixteen24.card_inf_centralizer_modEq hP hPD
   have h3D : 3 ∣ Nat.card D := by
-    have h1 : 3 ∣ Nat.card J₁ := by rw [card_map_conj]; exact h3
+    have h1 : 3 ∣ Nat.card J₁ := by rw [card_map_mulAutConj]; exact h3
     exact h1.trans (Subgroup.card_dvd_of_le (le_sup_left.trans le_sup_left))
   have h3C : 3 ∣ Nat.card
       ↥(D ⊓ Subgroup.centralizer (Subgroup.zpowers e : Set X)) :=
@@ -161,15 +147,15 @@ theorem conj_mem_normalizer_of_component (hJ : IsComponent J) (h3 : 3 ∣ Nat.ca
   have hsub : A ≤ Subgroup.normalizer (J.map (MulAut.conj x).toMonoidHom : Set X) := by
     rw [hA]
     refine sup_le ?_ ?_
-    · rw [Subgroup.zpowers_le, mem_normalizer_map_conj_iff]
+    · rw [Subgroup.zpowers_le, Quasithin.Vol2.Ch11.SecA.mem_normalizer_map_conj]
       exact conj_mem_normalizer_of_component_e hJ h3 he3 heJ hB₀J hA hF3 hAJ x
     · intro b hb
       by_cases hx : J.map (MulAut.conj x).toMonoidHom = J
       · rw [hx]
         exact Subgroup.le_normalizer (hB₀J hb)
       · exact Subgroup.centralizer_le_normalizer _
-          (mem_centralizer_of_mem_of_ne (isComponent_conj hJ x) hJ hx (hB₀J hb))
-  exact mem_normalizer_map_conj_iff.mp (hsub ha)
+          (mem_centralizer_of_mem_of_ne (Sec4.dmr_conj_isComponent hJ x) hJ hx (hB₀J hb))
+  exact Quasithin.Vol2.Ch11.SecA.mem_normalizer_map_conj.mp (hsub ha)
 
 theorem commutator_le_normalizer_of_component (hJ : IsComponent J) (h3 : 3 ∣ Nat.card J)
     (he3 : e ^ 3 = 1) (heJ : e ∈ Subgroup.centralizer (J : Set X)) (hB₀J : B₀ ≤ J)
@@ -293,7 +279,7 @@ theorem le_centralizer_conj_of_normal (hJ : IsComponent J) (h3 : 3 ∣ Nat.card 
     exact hFC.trans inf_le_right
   set C := Y ⊓ Subgroup.centralizer (J : Set X) with hC
   set L := J.map (MulAut.conj g).toMonoidHom with hLdef
-  have hL : IsComponent L := isComponent_conj hJ g
+  have hL : IsComponent L := Sec4.dmr_conj_isComponent hJ g
   have hLY : L ≤ Y := by
     rintro _ ⟨j, hj, rfl⟩
     exact Y.mul_mem (Y.mul_mem hg (hJY hj)) (Y.inv_mem hg)
@@ -311,7 +297,7 @@ theorem le_centralizer_conj_of_normal (hJ : IsComponent J) (h3 : 3 ∣ Nat.card 
       have : (⟨y, hLC hy⟩ : ↥C) ∈ F' := h (Subgroup.mem_subgroupOf.mpr hy)
       exact Subgroup.mem_subgroupOf.mp this
     apply hF3
-    have h1 : 3 ∣ Nat.card L := by rw [hLdef, card_map_conj]; exact h3
+    have h1 : 3 ∣ Nat.card L := by rw [hLdef, card_map_mulAutConj]; exact h3
     exact h1.trans (Subgroup.card_dvd_of_le hLF)
   · intro f hf
     rw [Subgroup.mem_centralizer_iff]
@@ -336,7 +322,7 @@ theorem eq_bot_of_normal_centralizer_component (hJ : IsComponent J) (h3 : 3 ∣ 
     rw [Subgroup.mem_centralizer_iff]
     rintro _ ⟨g, hg, j, hj, rfl⟩
     have h1 := le_centralizer_conj_of_normal hJ h3 hJY hFC hFn hF3 hg hf
-    exact Subgroup.mem_centralizer_iff.mp h1 _ (conj_mem_map hj g)
+    exact Subgroup.mem_centralizer_iff.mp h1 _ (conj_mem_conjMap hj g)
   have hChC : Ch ≤ Y ⊓ Subgroup.centralizer (J : Set X) := by
     refine le_inf inf_le_left ?_
     intro c hc

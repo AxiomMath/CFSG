@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerOrth
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4Split
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -162,7 +166,7 @@ theorem eq_bot_or_eq_top_of_reflF4 (hp : p.Prime) (hp2 : p ≠ 2)
       Multiplicative.ofAdd (b • (Pi.single i 1 : Fin Tag.F4.rank → ZMod p)) ∈ F →
       ∀ a : ZMod p, Multiplicative.ofAdd (a • (Pi.single i 1 : Fin Tag.F4.rank → ZMod p)) ∈ F := by
     intro i b hb hbF a
-    obtain ⟨n, hn⟩ := NbrOrth.exists_pow_eq_of_ne_one hp (a := Multiplicative.ofAdd b)
+    obtain ⟨n, hn⟩ := gen_of_ne_one hp (a := Multiplicative.ofAdd b)
       (fun h => hb (by simpa using congrArg Multiplicative.toAdd h)) (Multiplicative.ofAdd a)
     have hnb : n • b = a := by simpa using congrArg Multiplicative.toAdd hn
     have h := F.pow_mem hbF n
@@ -255,11 +259,11 @@ theorem range_chevTorus_eq_torusPow_of_prime [Finite K] {p : ℕ} [NeZero p] (hp
   have hle : (chevTorus .F4 ζ hζ).range ≤ TableBF4.torusPow K p := by
     rintro _ ⟨x, rfl⟩
     refine ⟨(torusCoordHom .F4 K (chevTorusExp .F4 ζ hζ x)).2, ?_⟩
-    rw [← map_pow, pow_eq_one_of_zmod, map_one]
+    rw [← map_pow, pow_eq_one_zmod, map_one]
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   rw [TableBF4.card_torusPow hp hpq,
     ← Nat.card_congr (MonoidHom.ofInjective (chevTorus_injective hζo hζ hdet)).toEquiv,
-    card_multiplicative_fin_zmod]
+    SectionRank.OddCover.card_multiplicative_zmod]
   rfl
 
 theorem ggTorusReflElt_adjointF4 [Finite K] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)

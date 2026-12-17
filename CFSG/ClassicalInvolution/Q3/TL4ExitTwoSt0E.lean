@@ -8,6 +8,8 @@ public import CFSG.ClassicalInvolution.Q3.TL4E3Norm
 public import CFSG.ClassicalInvolution.Q3.TL4ExitTwoSt0A
 public import CFSG.ClassicalInvolution.Q3.TL4ExitTwoSt0B
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -23,59 +25,7 @@ section Lift
 variable {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
   {N : Subgroup Y} [N.Normal]
 
-theorem acts3_of_map (hd : TightDatum R S t) (hNc : N ≤ Subgroup.center Y)
-    (hN2 : IsPGroup 2 ↥N) (htN : t ∉ N) (hnt : ∀ y : Y, ∀ n ∈ N, y * t * y⁻¹ = t * n → n = 1)
-    (h : TightActs3 (R.map (QuotientGroup.mk' N)) (QuotientGroup.mk' N t)) :
-    TightActs3 R t := by
-  classical
-  have hRN := TwistQ.inf_eq_bot hd hN2 htN
-  have hCbar := TwistQ.centralizer_mk_eq (N := N) hnt
-  obtain ⟨xb, k, hxbC, hxb3, rb, hrb, hxr⟩ := h
-  rw [hCbar] at hxbC
-  obtain ⟨x, hxC, rfl⟩ := hxbC
-  have hxN : x ^ 3 ^ k ∈ N := by
-    rw [← QuotientGroup.eq_one_iff]
-    rw [← map_pow] at hxb3
-    exact hxb3
-  obtain ⟨n, hnN, hn⟩ : ∃ n ∈ N, n ^ 3 ^ k = (x ^ 3 ^ k)⁻¹ := by
-    have hcop : (Nat.card ↥N).Coprime (3 ^ k) := by
-      obtain ⟨a, ha⟩ := hN2.exists_card_eq
-      rw [ha]
-      exact Nat.Coprime.pow _ _ (by norm_num)
-    obtain ⟨m, hm⟩ := (powCoprime hcop).surjective ⟨(x ^ 3 ^ k)⁻¹, N.inv_mem hxN⟩
-    exact ⟨m, m.2, congrArg Subtype.val hm⟩
-  have hnZ : ∀ a : Y, a * n = n * a := Subgroup.mem_center_iff.mp (hNc hnN)
-  set C : Subgroup Y := Subgroup.centralizer ({t} : Set Y) with hCdef
-  have hNC : N ≤ C := fun m hm =>
-    Subgroup.mem_centralizer_singleton_iff.mpr ((Subgroup.mem_center_iff.mp (hNc hm)) t).symm
-  set x' := x * n with hx'
-  have hx'C : x' ∈ C := C.mul_mem hxC (hNC hnN)
-  have hx'3 : x' ^ 3 ^ k = 1 := by
-    rw [hx', (show Commute x n from hnZ x).mul_pow, hn, mul_inv_cancel]
-  have hn1 : QuotientGroup.mk' N n = 1 := (QuotientGroup.eq_one_iff n).mpr hnN
-  have hmk : QuotientGroup.mk' N x' = QuotientGroup.mk' N x := by
-    rw [hx', map_mul, hn1, mul_one]
-  refine ⟨x', k, hx'C, hx'3, ?_⟩
-  obtain ⟨r, hr, rfl⟩ := hrb
-  refine ⟨r, hr, fun hmem => hxr ?_⟩
-  have h1 := Subgroup.mem_map_of_mem (QuotientGroup.mk' N) hmem
-  rwa [TwistQ.oddCoreImg_map hRN, map_commutatorElement, hmk] at h1
-
 end Lift
-
-theorem isQuasisimple_open_of_simple {F : Type} [Group F] [IsSimpleGroup F]
-    (hnab : ∃ a b : F, a * b ≠ b * a) : CFSG.Open.IsQuasisimple F := by
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator F) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      have hc : ⁅a, b⁆ ∈ commutator F :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-      exact hab hc
-    · exact h
-  · have hZ := center_eq_bot_of_isSimpleGroup hnab
-    exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).isSimpleGroup
 
 noncomputable def centerQuotEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) :
     A ⧸ Subgroup.center A ≃* B ⧸ Subgroup.center B :=
@@ -129,7 +79,7 @@ theorem socleType_of_e3a {n : ℕ} (h6 : Thm6RBelow 3 n) (hG : Nat.card G < n)
     obtain ⟨a, b, hab⟩ := hMbnab
     refine ⟨(MulEquiv.subgroupCongr hF).symm a, (MulEquiv.subgroupCongr hF).symm b, fun h => ?_⟩
     exact hab (by simpa using congrArg (MulEquiv.subgroupCongr hF) h)
-  have hq : TightFStarQuasisimple (↥W ⧸ N) := isQuasisimple_open_of_simple hFnab
+  have hq : TightFStarQuasisimple (↥W ⧸ N) := LocalAnalysis.UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hFnab
   have hlt : Nat.card (↥W ⧸ N) < n :=
     lt_of_le_of_lt (Nat.card_le_card_of_surjective _ (QuotientGroup.mk'_surjective N))
       (lt_of_le_of_lt (Subgroup.card_le_card_group W) hG)
@@ -140,7 +90,7 @@ theorem socleType_of_e3a {n : ℕ} (h6 : Thm6RBelow 3 n) (hG : Nat.card G < n)
     (Thm6.fstarQuotEquiv hFnab).trans ((MulEquiv.subgroupCongr hF).trans
       ((barEquiv hNc hCM).trans (centerQuotEquiv (Subgroup.subgroupOfEquivOfLe hLW))))
   rcases hx with ⟨p, f, hp, hp2, ⟨hfe, hl, -⟩ | ⟨hl, -⟩⟩ | ⟨hm, -⟩
-  · exact Or.inl ⟨p, f, hp, hp2, hfe, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eFS hl⟩
+  · exact Or.inl ⟨p, f, hp, hp2, hfe, LieModel.of_mulEquiv eFS hl⟩
   · have hf : 0 < f := by
       rcases hl with hl | hl
       · exact pos_of_lieModel (Or.inl rfl) hl
@@ -154,11 +104,11 @@ theorem socleType_of_e3a {n : ℕ} (h6 : Thm6RBelow 3 n) (hG : Nat.card G < n)
             Set (↥W ⧸ N)) = ⊥ := by
           rw [hF]
           exact hMbC
-        have := genFittingFStar_normal (↥W ⧸ N)
-        exact h3 (acts3_of_map hd hNc hN2 htN hnt (MF163.tightActs3_of_l33 hCF
+        have := Quasithin.G11.SzG11S.B5b.fstar_normal (↥W ⧸ N)
+        exact h3 (E3S3Z.acts3_of_map hd hNc hN2 htN hnt (MF163.tightActs3_of_l33 hCF
           ((Thm6.fstarQuotEquiv hFnab).symm.trans eQ) hd' hc'))
       · exact Or.inr (Or.inr (Or.inr (Or.inl
-          (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eFS hl))))
+          (LieModel.of_mulEquiv eFS hl))))
     · have h5 : 5 ≤ p ^ f := by
         have hodd : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
         have hp3 : 3 ≤ p := by have := hp.two_le; omega
@@ -167,9 +117,9 @@ theorem socleType_of_e3a {n : ℕ} (h6 : Thm6RBelow 3 n) (hG : Nat.card G < n)
         omega
       rcases hl with hl | hl
       · exact Or.inr (Or.inl ⟨p, f, hp, hp2, h5,
-          CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eFS hl⟩)
+          LieModel.of_mulEquiv eFS hl⟩)
       · exact Or.inr (Or.inr (Or.inl ⟨p, f, hp, hp2, h5,
-          CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eFS hl⟩))
+          LieModel.of_mulEquiv eFS hl⟩))
   · obtain ⟨e⟩ := hm
     exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨eFS.symm.trans e⟩))))
 

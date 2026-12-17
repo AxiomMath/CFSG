@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.E6TwentyTwoA
 public import CFSG.Quasithin.Background.E6ElevenStrong
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,10 +22,6 @@ open CFSG.Open CFSG.QuasithinUnique
 section Tools
 
 variable {W : Type*} [CommGroup W]
-
-theorem mem_fixV_zpowers_of_apply_eq {t : MulAut W} {v : W} (h : t v = v) :
-    v ∈ fixV (Subgroup.zpowers t) :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply.2 h
 
 end Tools
 
@@ -112,7 +110,7 @@ theorem e625NotTwo_of (hlist : Lemma115_3_List) (h621 : E621Stmt) (hCent : E68Ce
         have hc := hYcomm i₀ j₀ (Ne.symm hj₀) y hy z hz
         show y * z * y⁻¹ = z
         rw [hc, mul_inv_cancel_right]
-    have h1 := Asc81c.commSub_map_conj (Y j₀) y
+    have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Infra_commSub_top_map_conj (Y j₀) y
     rw [hYj, (hVi j₀).1] at h1
     have h2 : y v ∈ (Vs j₀).map y.toMonoidHom := ⟨v, hv, rfl⟩
     rw [← h1] at h2
@@ -166,7 +164,7 @@ theorem e625NotTwo_of (hlist : Lemma115_3_List) (h621 : E621Stmt) (hCent : E68Ce
       have hSN : S ≤ Subgroup.normalizer (V : Set G) := hS.1.trans hKN
       have hA1 : autI hV S ≠ ⊥ := (autI_eq_bot_iff hV hSN).not.2 hSC
       have hA2 : IsPGroup 2 (autI hV S) := B6.isPGroup_autOn hS.2.1 V
-      obtain ⟨t, htS, ht2⟩ := E3.exists_orderOf_two_of_isPGroup hA2 hA1
+      obtain ⟨t, htS, ht2⟩ := ABGTheoremB.exists_orderOf_eq_two hA2 hA1
       have htM : t ∈ autI hV M := autI_mono hV (hS.1.trans inf_le_left) htS
       have htj : ∀ v ∈ Vs j₀, t v = v := by
         intro v hv
@@ -189,7 +187,7 @@ theorem e625NotTwo_of (hlist : Lemma115_3_List) (h621 : E621Stmt) (hCent : E68Ce
       have hj' : j = j₀ := by
         rcases hj₀all j with hji | hjj
         · exfalso
-          have h1 := Asc81c.commSub_map_conj (Y j₀) t
+          have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Infra_commSub_top_map_conj (Y j₀) t
           rw [hj, (hVi j).1, (hVi j₀).1, hmapj, hji] at h1
           apply hVne j₀
           rw [← hVdisj, h1, inf_idem]
@@ -208,7 +206,7 @@ theorem e625NotTwo_of (hlist : Lemma115_3_List) (h621 : E621Stmt) (hCent : E68Ce
       rw [hk'] at hk
       have hti : ∀ v ∈ Vs i₀, t v ∈ Vs i₀ := by
         intro v hv
-        have h1 := Asc81c.commSub_map_conj (Y i₀) t
+        have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Infra_commSub_top_map_conj (Y i₀) t
         rw [hk, (hVi i₀).1] at h1
         have h2 : t v ∈ (Vs i₀).map t.toMonoidHom := ⟨v, hv, rfl⟩
         rw [← h1] at h2
@@ -274,14 +272,14 @@ theorem e625NotTwo_of (hlist : Lemma115_3_List) (h621 : E621Stmt) (hCent : E68Ce
         (hA2.to_le (Subgroup.zpowers_le.2 htS)) (Subgroup.zpowers_ne_bot.2 ht1)
       omega
     refine (iInf₂_le (K ⊓ Subgroup.centralizer (V : Set G))
-      ⟨inf_le_left, B2F.le_normalizer_inf Subgroup.le_normalizer
-        (B2F.le_normalizer_centralizer hKN), fun h2 => ?_⟩).trans (inf_le_inf_right _ inf_le_left)
+      ⟨inf_le_left, LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
+        (B6.le_normalizer_centralizer hKN), fun h2 => ?_⟩).trans (inf_le_inf_right _ inf_le_left)
     exact hS.2.2 (h2.trans (Subgroup.relIndex_dvd_of_le_left K (le_inf hS.1 hSC)))
   have hXodd : Odd (Nat.card (autI hV X)) := by
     rw [hX3]
     decide
   have hjX : Vs j₀ ⊓ commSub ⊤ (autI hV X) = ⊥ := by
-    have h1 := Asc81c.fixV_inf_commSub_eq_bot' hW hXodd
+    have h1 := EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hXodd
     rw [eq_bot_iff] at h1 ⊢
     exact (inf_le_inf_right _ hjfix).trans h1
   have hcommX := map_valHom_commSub_eq hV hXN
@@ -328,7 +326,7 @@ theorem e625NotTwo_of (hlist : Lemma115_3_List) (h621 : E621Stmt) (hCent : E68Ce
   set Q := T ⊓ Subgroup.centralizer (V : Set G) with hQdef
   have hO₂ : oddCoreIn H₂ = ⊥ := h621 G T M V V₂ hV h (Or.inr hm) hV₂V hV₂1
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm h.isElemAbelian ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian ha hb
   have huV : u ∈ V := hU.1 huU
   have huH₂ : u ∈ H₂ := Subgroup.mem_centralizer_iff.2 fun w hw => hVc _ (hV₂V hw) _ huV
   have hu1 : u ≠ 1 := fun h1 => huV₂ (h1 ▸ V₂.one_mem)
@@ -344,11 +342,11 @@ theorem e625NotTwo_of (hlist : Lemma115_3_List) (h621 : E621Stmt) (hCent : E68Ce
   have hLq : CFSG.IsQuasisimple ↥L := BenderBranch.isQuasisimple_of_isComponentIn hLc
   have hL2 : Id2519.IsTwoComponentIn L (H₂ ⊓ Subgroup.centralizer ({u} : Set G)) := by
     rw [← hCU]
-    exact Id2519.isTwoComponentIn_of_isComponentIn hLc (two_dvd_card_of_isQuasisimple hLq)
+    exact Id2519.isTwoComponentIn_of_isComponentIn hLc (E68Proof.two_dvd_card_of_quasisimple hLq)
   have hQH₂ : IsSylowTwoOf Q H₂ := e6_5_one h hV₂Γ
   have hVQ : V ≤ Q := h.le_inf_centralizer
   have hQV : Q ≤ Subgroup.centralizer (V : Set G) := inf_le_right
-  have hcore : CFSG.pPrimeCore 2 ↥H₂ = ⊥ := pPrimeCore_eq_bot_of_oddCoreIn' hO₂
+  have hcore : CFSG.pPrimeCore 2 ↥H₂ = ⊥ := c2aux_pPrimeCore_eq_bot hO₂
   have hQ2' : IsPGroup 2 (Q.subgroupOf H₂) :=
     hQH₂.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hQH₂.1).symm
   set P : Sylow 2 ↥H₂ := hQ2'.toSylow hQH₂.2.2 with hPdef
@@ -367,19 +365,19 @@ theorem e625NotTwo_of (hlist : Lemma115_3_List) (h621 : E621Stmt) (hCent : E68Ce
     exact h2.2
   rcases I32.lemmaI32 G H₂ hKG u huH₂ hu1 hu2 L hL2 with ⟨hKt, -⟩ | ⟨J, hJ, hJne, -, -⟩
   swap
-  · exact absurd ((BenderBranch.conjugate_eq_iff_mem_normalizer.2
+  · exact absurd ((OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.2
       (hnormJ J (isComponentIn_of_isTwoComponentIn hJ hO₂))).symm) hJne
   set K := ⨆ g ∈ Id2519.oddLayer H₂, CFSG.conjugate L g with hKdef
   have hKc : IsComponentIn K H₂ := isComponentIn_of_isTwoComponentIn hKt hO₂
   have hLK : L ≤ K := by
-    refine le_trans (le_of_eq (BenderBranch.conjugate_one L).symm) ?_
+    refine le_trans (le_of_eq (ComponentClassification.LiteratureLocal.conjugate_one' L).symm) ?_
     exact le_iSup₂_of_le 1 (Subgroup.one_mem _) le_rfl
   have hKnorm : ∀ g ∈ M, g ∈ H₂ → g ∈ Subgroup.normalizer (K : Set G) := by
     intro g hgM hgH
     have hgN : g ∈ Subgroup.normalizer (H₂ : Set G) := Subgroup.le_normalizer hgH
     have hKg := isComponentIn_conjugate_of_mem_normalizer' hKc hgN
     rcases BenderBranch.eq_or_commute_of_isComponentIn hKc hKg with he | hc
-    · exact BenderBranch.conjugate_eq_iff_mem_normalizer.1 he.symm
+    · exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.1 he.symm
     · exfalso
       apply hLM
       have hKgW : CFSG.conjugate K g ≤ Subgroup.centralizer (W' : Set G) := by
@@ -391,7 +389,7 @@ theorem e625NotTwo_of (hlist : Lemma115_3_List) (h621 : E621Stmt) (hCent : E68Ce
         exact Subgroup.le_centralizer_iff.1 (h1.trans (Subgroup.centralizer_le (hVXL.trans hLK)))
       intro l hl
       have hl' : g⁻¹ * l * g ∈ CFSG.conjugate K g :=
-        BenderBranch.mem_conjugate_iff.2
+        ComponentClassification.SolAltLit.mem_conjugate_iff_conj.2
           (by rw [show g * (g⁻¹ * l * g) * g⁻¹ = l by group]; exact hLK hl)
       have he : l = g * (g⁻¹ * l * g) * g⁻¹ := by group
       rw [he]

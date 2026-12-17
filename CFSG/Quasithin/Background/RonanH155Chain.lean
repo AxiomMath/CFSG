@@ -102,15 +102,10 @@ theorem isChainSub_rImg {A : Subgroup P24} {l : List PG2}
     exact Subgroup.mem_map.2 ⟨toPermMog s,
       Subgroup.mem_subgroupOf.2 ((hAeq _).2 ⟨s, hs, rfl⟩), rfl⟩
 
-theorem rk_eq_of_card {G : Type*} [Group G] {k : ℕ} (h : Nat.card G = 2 ^ k) :
-    CFSG.Quasithin.rk G = k := by
-  unfold CFSG.Quasithin.rk
-  rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
-
 theorem rk_fixV_chain {A : Subgroup P24} {l : List PG2}
     (hAeq : ∀ x : P24, x ∈ A ↔ ∃ s ∈ subprods l, x = PG2.toPerm s) {r : ℕ}
     (h : (fixMasks 10 actP2 l).length = 2 ^ r) : CFSG.Quasithin.rk ↥(fixV (rImg Rc A)) = r :=
-  rk_eq_of_card ((card_fixV chainAct_P2 (isChainSub_rImg hAeq)).trans h)
+  LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow ((card_fixV chainAct_P2 (isChainSub_rImg hAeq)).trans h)
 
 theorem card_of_chain (F : List PG2) (hnd : F.Nodup) (B : Subgroup P24)
     (hB : ∀ x : P24, x ∈ B ↔ ∃ s ∈ F, x = PG2.toPerm s) : Nat.card B = F.length := by

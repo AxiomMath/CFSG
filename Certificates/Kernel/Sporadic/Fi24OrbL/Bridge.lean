@@ -4,6 +4,7 @@ module
 public import Certificates.Kernel.Sporadic.Fi24OrbL.Lv
 public import Certificates.Kernel.Sporadic.Fi24ThreeO.Facts
 public import Certificates.Data.Fi24Core
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -68,16 +69,8 @@ theorem LN_lt_N {l : ℕ} (hl : l < 26) {x : ℕ} (hx : x < 306936) : LN NW l x 
     rw [e, LN_odd]
     exact (nets hj hx).2.1
 
-theorem xor_one_even (j : ℕ) : (2 * j) ^^^ 1 = 2 * j + 1 := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_xor]
-  rcases i with _ | i
-  · simp [Nat.testBit_zero]
-  · simp [Nat.testBit_succ, Nat.mul_add_div (by norm_num : 0 < 2)]
-
 theorem xor_one_odd (j : ℕ) : (2 * j + 1) ^^^ 1 = 2 * j := by
-  have := congrArg (· ^^^ 1) (xor_one_even j)
+  have := congrArg (· ^^^ 1) (CFSG.xor_one_even j)
   simp only [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero] at this
   exact this.symm
 
@@ -85,7 +78,7 @@ theorem LN_xor {l : ℕ} (hl : l < 26) {x : ℕ} (hx : x < 306936) :
     LN NW (l ^^^ 1) (LN NW l x) = x := by
   obtain ⟨j, rfl | rfl⟩ : ∃ j, l = 2 * j ∨ l = 2 * j + 1 :=
     ⟨l / 2, by rcases Nat.mod_two_eq_zero_or_one l with h | h <;> omega⟩
-  · rw [xor_one_even, LN_odd, LN_even]
+  · rw [CFSG.xor_one_even, LN_odd, LN_even]
     exact (nets (by omega) hx).2.2.1
   · rw [xor_one_odd, LN_even, LN_odd]
     exact (nets (by omega) hx).2.2.2

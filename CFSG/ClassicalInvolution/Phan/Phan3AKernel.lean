@@ -1,9 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Phan.Phan3ASound
-public import CFSG.ClassicalInvolution.Phan.Phan3ACover
 public import CFSG.ClassicalInvolution.Phan.Phan3ACentral
 public import CFSG.ClassicalInvolution.Phan.Phan3AOrder
+public import Certificates.Certificate270005
 
 public section
 
@@ -47,7 +47,7 @@ theorem kerA_zpow_mul_kerB_zpow_ne_one {s t : Int}
   intro h1
   have hw : (powWord phanA3U1 s ++ powWord phanA3U2 t, 3) ∈ phanA3KernelWords :=
     List.mem_map.mpr ⟨(s, t), mem_phanA3Exps hs ht h, rfl⟩
-  have h3 := three_dvd_orderOf_phanA3 hw
+  have h3 := CertificateChecks.Batch270005.three_dvd hw
   rw [mk_append, mk_powWord, mk_powWord] at h3
   change 3 ∣ orderOf (kerA ^ s * kerB ^ t) at h3
   rw [h1, orderOf_one] at h3
@@ -58,7 +58,7 @@ theorem phanP_kerA : phanP kerA = 1 := phanP_mk_u1
 theorem phanP_kerB : phanP kerB = 1 := phanP_mk_u2
 
 theorem nine_le_card_ker : 9 ≤ Nat.card phanP.ker := by
-  have : Finite PhanA3Group := card_phanA3Group_le.1
+  have : Finite PhanA3Group := CertificateChecks.Batch270005.card_le.1
   let f : Fin 3 × Fin 3 → phanP.ker := fun ij =>
     ⟨kerA ^ (ij.1.val : ℤ) * kerB ^ (ij.2.val : ℤ), by
       rw [MonoidHom.mem_ker, map_mul, map_zpow, map_zpow, phanP_kerA, phanP_kerB, one_zpow,
@@ -98,7 +98,7 @@ theorem card_eq_mul_ker : Nat.card PhanA3Group = Nat.card (Su K9 3 1 4) * Nat.ca
     Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective phanP phanP_surjective).toEquiv]
 
 theorem card_ker_le : Nat.card phanP.ker ≤ 9 := by
-  have h1 := card_phanA3Group_le.2
+  have h1 := CertificateChecks.Batch270005.card_le.2
   rw [card_eq_mul_ker, card_su4] at h1
   omega
 
@@ -115,7 +115,7 @@ theorem ker_comm :
 
 theorem phanP_ker :
     ∀ e ∈ phanP.ker, e ∈ Subgroup.center PhanA3Group ∧ ∃ k : ℕ, e ^ 3 ^ k = 1 := by
-  have : Finite PhanA3Group := card_phanA3Group_le.1
+  have : Finite PhanA3Group := CertificateChecks.Batch270005.card_le.1
   let eS : Su K9 3 1 4 ≃* StatedSU 4 (3 ^ 1) K9 :=
     MulEquiv.subgroupCongr (SUid_eq_statedSU card_K9 4)
   have hK9 : Nat.card K9 = 9 := card_K9.trans (by norm_num)

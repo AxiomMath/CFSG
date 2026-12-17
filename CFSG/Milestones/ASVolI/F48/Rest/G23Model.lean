@@ -8,7 +8,6 @@ public import CFSG.Milestones.ASVolI.F48.Rest.G23ModelBase
 public import CFSG.Milestones.ASVolI.F48.Rest.G23Facts
 public import CFSG.RankThree.PartTwo.Census.Carrier.G2Three
 public import CFSG.Quasithin.H13.ModelsG2
-public import Certificates.Certificate7760
 
 public section
 
@@ -30,7 +29,7 @@ theorem burnsideF48t_g23_ρ_injective : Function.Injective burnsideF48t_g23ρ :=
   have hsurj : Function.Surjective burnsideF48t_g23ρ.rangeRestrict :=
     MonoidHom.rangeRestrict_surjective _
   have hcard : Nat.card ↥burnsideF48t_g23R ≤ Nat.card ↥burnsideF48t_g23ρ.range := by
-    rw [burnsideF48t_g23_ρ_range, burnsideF48t_g23_card_X, burnsideF48t_g23_card_R]
+    rw [burnsideF48t_g23_ρ_range, Certificates.certificate7761_card_X, burnsideF48t_g23_card_R]
   have hbij := hsurj.bijective_of_nat_card_le hcard
   intro x y hxy
   exact hbij.1 (Subtype.ext hxy)

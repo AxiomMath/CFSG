@@ -14,7 +14,8 @@ open CFSG CFSG.Assembly Module
 
 @[expose] def InLSelD6Raw (R : RawFrameData) (j k : R.Code) : Prop :=
   ∃ (e : Fin 6 → R.Root) (ε : Fin 6 → ℤˣ) (b : Fin 6), (b = 4 ∨ b = 5) ∧
-    (∀ i i', ((ε i : ℤ) * ε i') * R.pairing (e i) (e i') = CartanMatrix.D 6 i i') ∧
+    (∀ i i', ((ε i : ℤ) * ε i') * R.pairing (e i) (e i') =
+      (CartanMatrix.D 6).submatrix Fin.rev Fin.rev i i') ∧
     R.normalizerGroup k = Subgroup.closure (R.reflection '' Set.range e) ∧
     R.normalizerGroup j = Subgroup.closure (R.reflection '' (e '' {i | i ≠ b}))
 

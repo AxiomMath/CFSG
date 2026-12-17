@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.SporSch.Co1GenB
 public import CFSG.Certificates.Kernel.SporSch.Co1ActLemmas
+import CFSG.Init.Prelude
 
 public section
 
@@ -78,7 +79,7 @@ theorem actS_eq {M B : Nat → Nat} (h : allN 93 (fun g => tabOK (M g) (B g)) = 
     actS M B = fun g v => actK (M g) v := by
   funext g v
   unfold actS
-  rw [MatL.nIf_eq]
+  rw [nIf_eq]
   by_cases hg : g < 93
   · rw [ite_eq_left (by simpa [Nat.blt_eq] using hg)]
     exact actN_eq ((MatL.allN_iff.1 h) g hg) v
@@ -100,7 +101,7 @@ theorem hl_of_tab {M B : Nat → Nat} (htb : allN 93 (fun g => tabOK (M g) (B g)
 theorem canonK_zero (v : Nat) : canonK 0 v = v := by
   have e : Nat.xor v 0 = v := Nat.xor_zero v
   unfold canonK
-  rw [MatL.strictN_eq, e]
+  rw [QMdlK.strictN_q, e]
   cases Nat.ble v v <;> rfl
 
 theorem lvlGensA_tab {M B T E : Nat → Nat} {G h v : Nat} : ∀ (gs : List Nat),

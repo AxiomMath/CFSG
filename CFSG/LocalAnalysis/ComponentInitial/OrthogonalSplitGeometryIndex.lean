@@ -85,7 +85,7 @@ theorem orthogonal_geometry_split_geometric_stabilizer_indices {K : Type*} [Fiel
       constructor
       · intro hL
         obtain ⟨a, ha, rfl⟩ := mem_orbit_elementary.1 hL
-        exact map_mem_singularSubspaces (orthElementaryGroup_le _ ha) hWs
+        exact ComponentClassification.UnbalancedCatalog.map_mem_singularSubspaces (orthElementaryGroup_le _ ha) hWs
       · intro hL
         have htrans := orthogonal_geometry_split_partial_flag_transitivity (K := K) (r := r)
           (k := finrank K W) (by omega) (by omega)

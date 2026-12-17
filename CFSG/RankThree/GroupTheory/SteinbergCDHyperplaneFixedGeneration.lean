@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.Coprime.SolvableFixedCommutator
 public import CFSG.RankThree.GroupTheory.SteinbergCDCentralizerCoreIntersection
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -113,33 +115,6 @@ variable {H : Type*} [Group H]
 
 open scoped commutatorElement
 
-theorem commutatorElement_mul_left_of_mem_center {y y' h : H} (hc : ⁅y', h⁆ ∈ center H) :
-    ⁅y * y', h⁆ = ⁅y', h⁆ * ⁅y, h⁆ := by
-  have e : ⁅y * y', h⁆ = y * ⁅y', h⁆ * (h * y⁻¹ * h⁻¹) := by
-    simp only [commutatorElement_def]; group
-  rw [e, (mem_center_iff.mp hc y), commutatorElement_def, commutatorElement_def]
-  group
-
-theorem commutatorElement_mul_right_of_mem_center {y h h' : H} (hc : ⁅y, h'⁆ ∈ center H) :
-    ⁅y, h * h'⁆ = ⁅y, h⁆ * ⁅y, h'⁆ := by
-  have e : ⁅y, h * h'⁆ = y * h * y⁻¹ * ⁅y, h'⁆ * h⁻¹ := by
-    simp only [commutatorElement_def]; group
-  rw [e, mul_assoc (y * h * y⁻¹), (mem_center_iff.mp hc h⁻¹).symm, commutatorElement_def,
-    commutatorElement_def]
-  group
-
-theorem commutatorElement_inv_left_of_mem_center {y h : H} (hc : ⁅y, h⁆ ∈ center H) :
-    ⁅y⁻¹, h⁆ = ⁅y, h⁆⁻¹ := by
-  have h1 := commutatorElement_mul_left_of_mem_center (y := y⁻¹) (y' := y) (h := h) hc
-  rw [inv_mul_cancel, commutatorElement_one_left] at h1
-  exact eq_inv_of_mul_eq_one_right h1.symm
-
-theorem commutatorElement_inv_right_of_mem_center {y h : H} (hc : ⁅y, h⁆ ∈ center H) :
-    ⁅y, h⁻¹⁆ = ⁅y, h⁆⁻¹ := by
-  have h1 := commutatorElement_mul_right_of_mem_center (y := y) (h := h⁻¹) (h' := h) hc
-  rw [inv_mul_cancel, commutatorElement_one_right] at h1
-  exact eq_inv_of_mul_eq_one_left h1.symm
-
 theorem smul_commutatorElement {B : Type*} [Group B] [MulDistribMulAction B H] (b : B)
     (y h : H) : b • ⁅y, h⁆ = ⁅b • y, b • h⁆ := by
   simp only [commutatorElement_def, smul_mul', smul_inv']
@@ -167,25 +142,6 @@ omit [Fact p.Prime] [Finite B] [IsElementaryAbelian p B] in
 theorem actionCommutator_mono {S S' : Subgroup H} (h : S ≤ S') :
     actionCommutator B S ≤ actionCommutator B S' :=
   closure_mono fun _ ⟨x, hx, a, hxa⟩ => ⟨x, h hx, a, hxa⟩
-
-omit [Fact p.Prime] [Finite B] [IsElementaryAbelian p B] in
-theorem actionCommutator_le_of_invariant {S : Subgroup H} (hS : ∀ b : B, ∀ x ∈ S, b • x ∈ S) :
-    actionCommutator B S ≤ S :=
-  (closure_le _).mpr fun _ ⟨x, hx, a, hxa⟩ => hxa ▸ mul_mem (inv_mem hx) (hS a x hx)
-
-omit [Fact p.Prime] [Finite B] [IsElementaryAbelian p B] in
-theorem smul_mem_actionCommutator {S : Subgroup H} (hS : ∀ b : B, ∀ x ∈ S, b • x ∈ S) (b : B)
-    {x : H} (hx : x ∈ actionCommutator B S) : b • x ∈ actionCommutator B S := by
-  have hle : actionCommutator B S ≤
-      (actionCommutator B S).comap (MulDistribMulAction.toMonoidHom H b) := by
-    refine (closure_le _).mpr ?_
-    rintro _ ⟨q, hq, a, rfl⟩
-    change b • (q⁻¹ * (a • q)) ∈ actionCommutator B S
-    have h : b • (q⁻¹ * (a • q)) = (b • q)⁻¹ * ((b * a * b⁻¹) • (b • q)) := by
-      rw [smul_mul', smul_inv', ← mul_smul, ← mul_smul, inv_mul_cancel_right]
-    rw [h]
-    exact gen_mem_actionCommutator (hS b q hq) _
-  exact hle hx
 
 omit [Fact p.Prime] [Finite B] [IsElementaryAbelian p B] in
 theorem map_actionCommutator_top_le (Q : Subgroup H) [CFSG.IsInvariant B H Q] :
@@ -290,7 +246,7 @@ theorem commutator_inf_fixed_le_hyperplane_join [Nontrivial B] [Finite H]
   have hYDinv : ∀ D : Subgroup B, ∀ b : B, ∀ x ∈ Y ⊓ fixedPointSubgroup D H,
       b • x ∈ Y ⊓ fixedPointSubgroup D H := fun D b x hx => ⟨hY b x hx.1, hCinv D b x hx.2⟩
   have hYD : ∀ D : Subgroup B, actionCommutator B (Y ⊓ fixedPointSubgroup D H) ≤ Y := fun D =>
-    (actionCommutator_le_of_invariant (hYDinv D)).trans inf_le_left
+    (SteinbergBM.actionCommutator_le_of_invariant (hYDinv D)).trans inf_le_left
   have stepA : ∀ y ∈ Y, (∀ b : B, b • y = y) → ∀ h : H, centralNorm B ⁅y, h⁆ = 1 := by
     intro y hy hyfix h
     have hh : h ∈ actionCommutator B (⊤ : Subgroup H) := by rw [htop]; exact mem_top h
@@ -320,14 +276,14 @@ theorem commutator_inf_fixed_le_hyperplane_join [Nontrivial B] [Finite H]
       have hge : (d * e) • g = e • g := by
         rw [mul_smul, (mem_fixedPointSubgroup_subgroup_iff D _).mp
           (smul_mem_fixedPointSubgroup D e hg.2) d hd]
-      rw [hge, commutatorElement_mul_left_of_mem_center (hc _ (hY e g hg.1) h),
+      rw [hge, LocalAnalysis.GLTheoremA.H301.commutatorElement_mul_left_of_central (hc _ (hY e g hg.1) h),
         commutatorElement_inv_left_of_mem_center (hc g hg.1 h)]
       have hgh : ⁅e • g, h⁆ = e • ⁅g, h⁆ := by rw [smul_commutatorElement, hh e he]
       rw [hgh]
       exact centralNorm_smul_mul_inv e (hc g hg.1 h)
     | one => rw [commutatorElement_one_left, centralNorm_one]
     | mul x x' hx hx' ihx ihx' =>
-      rw [commutatorElement_mul_left_of_mem_center (hc x' (hYD D hx') h),
+      rw [LocalAnalysis.GLTheoremA.H301.commutatorElement_mul_left_of_central (hc x' (hYD D hx') h),
         centralNorm_mul (hc x' (hYD D hx') h) (hc x (hYD D hx) h), ihx, ihx', mul_one]
     | inv x hx ihx =>
       rw [commutatorElement_inv_left_of_mem_center (hc x (hYD D hx) h),
@@ -343,7 +299,7 @@ theorem commutator_inf_fixed_le_hyperplane_join [Nontrivial B] [Finite H]
       exact mul_mem (mul_mem (mul_mem hyK hh) (inv_mem hyK)) (inv_mem hh)
     have hmem : centralNorm B ⁅y, h⁆ ∈
         actionCommutator B (fixedPointSubgroup D H) ⊓ fixedPointSubgroup B H :=
-      ⟨centralNorm_mem (fun b x hx => smul_mem_actionCommutator (hCinv D) b hx) hcK,
+      ⟨centralNorm_mem (fun b x hx => SteinbergBM.smul_mem_actionCommutator_of_invariant (hCinv D) b hx) hcK,
         fun b => smul_centralNorm b _⟩
     exact le_iSup₂ (f := fun (D : Subgroup B) (_ : D.index = p) =>
       actionCommutator B (fixedPointSubgroup D H) ⊓ fixedPointSubgroup B H) D hD hmem
@@ -365,7 +321,7 @@ theorem commutator_inf_fixed_le_hyperplane_join [Nontrivial B] [Finite H]
           exact stepD E hD y hy x hxE
         · have hxfix : ∀ e ∈ E, e • x = x :=
             (mem_fixedPointSubgroup_subgroup_iff E x).mp
-              (actionCommutator_le_of_invariant (hCinv E) hxE)
+              (SteinbergBM.actionCommutator_le_of_invariant (hCinv E) hxE)
           rw [stepBC D E (exists_mul_eq_of_index_eq_of_ne hD hE (Ne.symm hED)) x hxfix y hy]
           exact one_mem T
     | one => rw [commutatorElement_one_right, centralNorm_one]; exact one_mem T
@@ -397,7 +353,7 @@ theorem commutator_inf_fixed_le_hyperplane_join [Nontrivial B] [Finite H]
     | one => intro h; rw [commutatorElement_one_left, centralNorm_one]; exact one_mem T
     | mul x x' hx hx' ihx ihx' =>
       intro h
-      rw [commutatorElement_mul_left_of_mem_center (hc x' (hclY hx') h),
+      rw [LocalAnalysis.GLTheoremA.H301.commutatorElement_mul_left_of_central (hc x' (hclY hx') h),
         centralNorm_mul (hc x' (hclY hx') h) (hc x (hclY hx) h)]
       exact mul_mem (ihx' h) (ihx h)
     | inv x hx ihx =>
@@ -598,7 +554,7 @@ theorem fixedPointSubgroup_le_hyperplane_join_aux [Nontrivial B] :
     obtain ⟨x, hxK, rfl⟩ := hqK'
     have hKinv : ∀ (b : B) (y : H), y ∈ actionCommutator B (fixedPointSubgroup D H) →
         b • y ∈ actionCommutator B (fixedPointSubgroup D H) := fun b y hy =>
-      smul_mem_actionCommutator (fun b' z hz => smul_mem_fixedPointSubgroup D b' hz) b hy
+      SteinbergBM.smul_mem_actionCommutator_of_invariant (fun b' z hz => smul_mem_fixedPointSubgroup D b' hz) b hy
     have hx : ∀ b : B, x⁻¹ * (b • x) ∈ actionCommutator B (fixedPointSubgroup D H) ⊓ Z := by
       intro b
       refine Subgroup.mem_inf.mpr ⟨mul_mem (inv_mem hxK) (hKinv b x hxK), ?_⟩

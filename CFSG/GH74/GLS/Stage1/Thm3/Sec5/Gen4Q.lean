@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Gen4A
 public import CFSG.GH74.Generic.QuaternionCentral
 public import CFSG.GH74.GLS.IVK.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -47,63 +50,23 @@ theorem exists_frattini_hom {G : Type} [Group G] {Y : Subgroup G} {n : ℕ}
       rw [h]
       exact qgenFrattini_z hj
 
-theorem mem_sup_of_commute' {G : Type} [Group G] {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {y : G} (hy : y ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, y = a * b := by
-  have hnorm : A ≤ Subgroup.normalizer (B : Set G) := by
-    intro a ha
-    rw [Subgroup.mem_normalizer_iff]
-    intro b
-    constructor
-    · intro hb
-      have : a * b * a⁻¹ = b := by rw [hc a ha b hb]; group
-      rwa [this]
-    · intro hb
-      have h1 := hc a ha _ hb
-      have : a * b * a⁻¹ = b := by
-        calc a * b * a⁻¹ = a⁻¹ * (a * (a * b * a⁻¹)) := by group
-          _ = a⁻¹ * ((a * b * a⁻¹) * a) := by rw [h1]
-          _ = b := by group
-      rwa [this] at hb
-  have hset := Subgroup.coe_mul_of_left_le_normalizer_right A B hnorm
-  have hy' : y ∈ (↑(A ⊔ B) : Set G) := hy
-  rw [hset] at hy'
-  obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.1 hy'
-  exact ⟨a, ha, b, hb, rfl⟩
-
-theorem mem_normalizer_of_comm {G : Type} [Group G] {Y : Subgroup G} {g : G}
-    (h : ∀ y ∈ Y, g * y = y * g) : g ∈ Subgroup.normalizer (Y : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have : g * y * g⁻¹ = y := by rw [h y hy]; group
-    rwa [this]
-  · intro hy
-    have h1 := h _ hy
-    have : g * y * g⁻¹ = y := by
-      calc g * y * g⁻¹ = g⁻¹ * (g * (g * y * g⁻¹)) := by group
-        _ = g⁻¹ * ((g * y * g⁻¹) * g) := by rw [h1]
-        _ = y := by group
-    rwa [this] at hy
-
 theorem exists_combined_hom {G : Type} [Group G] {Y₁ Y₂ : Subgroup G}
     (hc : ∀ x ∈ Y₁, ∀ y ∈ Y₂, x * y = y * x)
     {β₁ : ↥Y₁ →* V4} {β₂ : ↥Y₂ →* V4}
     (hz₁ : ∀ g : ↥Y₁, (∀ h : ↥Y₁, g * h = h * g) → β₁ g = 1)
     (hz₂ : ∀ g : ↥Y₂, (∀ h : ↥Y₂, g * h = h * g) → β₂ g = 1) :
     ∃ β : ↥(Y₁ ⊔ Y₂) →* V4 × V4, ∀ (x : G) (hx : x ∈ Y₁) (y : G) (hy : y ∈ Y₂),
-      β ⟨x * y, mul_mem (mem_sup_left hx) (mem_sup_right hy)⟩ = (β₁ ⟨x, hx⟩, β₂ ⟨y, hy⟩) := by
+      β ⟨x * y, mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hy)⟩ = (β₁ ⟨x, hx⟩, β₂ ⟨y, hy⟩) := by
   let i₁ : ↥Y₁ →* ↥(Y₁ ⊔ Y₂) := Subgroup.inclusion le_sup_left
   let i₂ : ↥Y₂ →* ↥(Y₁ ⊔ Y₂) := Subgroup.inclusion le_sup_right
   have hcomm : ∀ (m : ↥Y₁) (n : ↥Y₂), Commute (i₁ m) (i₂ n) := fun m n =>
     Subtype.ext (hc m m.2 n n.2)
   let μ : ↥Y₁ × ↥Y₂ →* ↥(Y₁ ⊔ Y₂) := MonoidHom.noncommCoprod i₁ i₂ hcomm
-  have hμ : ∀ m n, μ (m, n) = ⟨(m : G) * (n : G), mul_mem (mem_sup_left m.2) (mem_sup_right n.2)⟩ :=
+  have hμ : ∀ m n, μ (m, n) = ⟨(m : G) * (n : G), mul_mem (Subgroup.mem_sup_left m.2) (Subgroup.mem_sup_right n.2)⟩ :=
     fun m n => rfl
   have hsurj : Function.Surjective μ := by
     rintro ⟨g, hg⟩
-    obtain ⟨x, hx, y, hy, rfl⟩ := mem_sup_of_commute' hc hg
+    obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_comm hc hg
     exact ⟨(⟨x, hx⟩, ⟨y, hy⟩), rfl⟩
   let β₀ : ↥Y₁ × ↥Y₂ →* V4 × V4 := β₁.prodMap β₂
   have hker : μ.ker ≤ β₀.ker := by
@@ -124,7 +87,7 @@ theorem exists_combined_hom {G : Type} [Group G] {Y₁ Y₂ : Subgroup G}
     show β₀ (m, n) = 1
     simp [β₀, hm1, hn1]
   refine ⟨(MonoidHom.liftOfSurjective μ hsurj) ⟨β₀, hker⟩, fun x hx y hy => ?_⟩
-  have : (⟨x * y, mul_mem (mem_sup_left hx) (mem_sup_right hy)⟩ : ↥(Y₁ ⊔ Y₂)) =
+  have : (⟨x * y, mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hy)⟩ : ↥(Y₁ ⊔ Y₂)) =
       μ (⟨x, hx⟩, ⟨y, hy⟩) := rfl
   rw [this]
   simp [β₀]
@@ -192,14 +155,14 @@ theorem false_of_quat_pair {G : Type} [Group G] [Finite G] (hgen4 : CFSG.GH74.Ge
   obtain ⟨β₁, hβ₁s, hβ₁k, hβ₁z⟩ := exists_frattini_hom hq₁
   obtain ⟨β₂, hβ₂s, hβ₂k, hβ₂z⟩ := exists_frattini_hom hq₂
   obtain ⟨β, hβ⟩ := exists_combined_hom hc hβ₁z hβ₂z
-  obtain ⟨p₁, hp₁, p₂, hp₂, hpp⟩ := mem_sup_of_commute' hc hp
+  obtain ⟨p₁, hp₁, p₂, hp₂, hpp⟩ := exists_mul_of_mem_sup_of_comm hc hp
   have hpn₁ : p ∈ Subgroup.normalizer (Y₁ : Set G) := by
     rw [hpp]
     exact mul_mem (Subgroup.le_normalizer hp₁)
-      (mem_normalizer_of_comm fun y hy => (hc y hy p₂ hp₂).symm)
+      (normalizer_of_commute fun y hy => (hc y hy p₂ hp₂).symm)
   have hpn₂ : p ∈ Subgroup.normalizer (Y₂ : Set G) := by
     rw [hpp]
-    exact mul_mem (mem_normalizer_of_comm fun y hy => hc p₁ hp₁ y hy)
+    exact mul_mem (normalizer_of_commute fun y hy => hc p₁ hp₁ y hy)
       (Subgroup.le_normalizer hp₂)
   have ha₁ : d * d * p ∈ Subgroup.normalizer (Y₁ : Set G) := mul_mem (mul_mem hd₁ hd₁) hpn₁
   have ha₂ : d * d * p ∈ Subgroup.normalizer (Y₂ : Set G) := mul_mem (mul_mem hd₂ hd₂) hpn₂
@@ -214,17 +177,17 @@ theorem false_of_quat_pair {G : Type} [Group G] [Finite G] (hgen4 : CFSG.GH74.Ge
   have hactP : ∀ g : ↥(Y₁ ⊔ Y₂),
       β ((Subgroup.normalizerMonoidHom (Y₁ ⊔ Y₂) ⟨d * d * p, haN⟩) g) = β g := by
     rintro ⟨g, hg⟩
-    obtain ⟨x, hx, y, hy, rfl⟩ := mem_sup_of_commute' hc hg
+    obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_comm hc hg
     have hax : d * d * p * x * (d * d * p)⁻¹ ∈ Y₁ := (Subgroup.mem_normalizer_iff.1 ha₁ x).1 hx
     have hay : d * d * p * y * (d * d * p)⁻¹ ∈ Y₂ := (Subgroup.mem_normalizer_iff.1 ha₂ y).1 hy
     have e1 : ((Subgroup.normalizerMonoidHom (Y₁ ⊔ Y₂) ⟨d * d * p, haN⟩) ⟨x * y, hg⟩ :
         ↥(Y₁ ⊔ Y₂)) = ⟨(d * d * p * x * (d * d * p)⁻¹) * (d * d * p * y * (d * d * p)⁻¹),
-          mul_mem (mem_sup_left hax) (mem_sup_right hay)⟩ :=
+          mul_mem (Subgroup.mem_sup_left hax) (Subgroup.mem_sup_right hay)⟩ :=
       Subtype.ext (by show d * d * p * (x * y) * (d * d * p)⁻¹ = _; group)
     rw [e1, hβ _ hax _ hay]
     have h1 : β₁ ⟨d * d * p * x * (d * d * p)⁻¹, hax⟩ = β₁ ⟨x, hx⟩ := hact₁ ⟨x, hx⟩
     have h2 : β₂ ⟨d * d * p * y * (d * d * p)⁻¹, hay⟩ = β₂ ⟨y, hy⟩ := hact₂ ⟨y, hy⟩
-    have h3 : β ⟨x * y, mul_mem (mem_sup_left hx) (mem_sup_right hy)⟩ = (β₁ ⟨x, hx⟩, β₂ ⟨y, hy⟩) :=
+    have h3 : β ⟨x * y, mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hy)⟩ = (β₁ ⟨x, hx⟩, β₂ ⟨y, hy⟩) :=
       hβ x hx y hy
     rw [h1, h2]
     exact h3.symm
@@ -232,7 +195,7 @@ theorem false_of_quat_pair {G : Type} [Group G] [Finite G] (hgen4 : CFSG.GH74.Ge
     rintro ⟨u, v⟩
     obtain ⟨x, hx⟩ := hβ₁s u
     obtain ⟨y, hy⟩ := hβ₂s v
-    refine ⟨⟨(x : G) * (y : G), mul_mem (mem_sup_left x.2) (mem_sup_right y.2)⟩, ?_⟩
+    refine ⟨⟨(x : G) * (y : G), mul_mem (Subgroup.mem_sup_left x.2) (Subgroup.mem_sup_right y.2)⟩, ?_⟩
     rw [hβ _ x.2 _ y.2]
     simp [hx, hy]
   have he : ∀ i, β (Classical.choose (hβs (v4Basis i))) = v4Basis i := fun i =>

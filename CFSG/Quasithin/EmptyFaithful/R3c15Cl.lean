@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.R3c15Gen
 public import CFSG.Quasithin.EmptyFaithful.R3c14Lin
 public import CFSG.Quasithin.EmptyFaithful.R3c11Cl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -178,7 +179,7 @@ theorem quot_klein {L V : Subgroup G} (hVL : V ≤ L) (hV4 : Nat.card V = 4)
     have hkZ : (k : ↥L) ∈ Subgroup.center ↥L := by
       rw [← hker]
       exact hk'
-    have hkc : ((k : ↥L) : G) ∈ centerOf L := SBc2.mem_centerOf_iff_center.mpr hkZ
+    have hkc : ((k : ↥L) : G) ∈ centerOf L := C35Pf.mem_centerOf_iff.mpr hkZ
     have hkV : ((k : ↥L) : G) ∈ V := Subgroup.mem_subgroupOf.mp k.2
     exact Subtype.ext (Subtype.ext (hVz _ hkV hkc))
   refine ⟨?_, ?_⟩
@@ -212,7 +213,7 @@ theorem no_two_klein_psl {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 3 ≤ n
     rw [Subgroup.index_map_of_bijective (f := ψ.toMonoidHom) ψ.bijective]
     exact hi
   have : Finite (SLn n) := Finite.of_equiv X ψ.toEquiv
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top hT' (isSylow_U n (by omega))
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hT' (isSylow_U n (by omega))
   set Φ : X ≃* SLn n := ψ.trans (MulAut.conj g) with hΦ
   have hΦT : T.map Φ.toMonoidHom = unitriangular n (ZMod 2) := by
     rw [← hg, Subgroup.map_map]
@@ -226,7 +227,7 @@ theorem no_two_klein_psl {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 3 ≤ n
     · rw [← hΦT]
       intro t ht
       obtain ⟨t₀, ht₀, rfl⟩ := ht
-      exact (R3c11.mem_normalizer_map_equiv_iff Φ V t₀).mpr (hNV ht₀)
+      exact (mem_normalizer_map_mulEquiv Φ V t₀).mpr (hNV ht₀)
   have hz : z0 hn ∈ V₁.map Φ.toMonoidHom ⊓ V₂.map Φ.toMonoidHom :=
     ⟨key V₁ hV₁T h4₁ h2₁ hN₁, key V₂ hV₂T h4₂ h2₂ hN₂⟩
   rw [← Subgroup.map_inf _ _ _ Φ.injective, hinf, Subgroup.map_bot] at hz
@@ -353,7 +354,7 @@ theorem l_cl_case1 {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G} (h113 : StageL
   have hZ' : a⁻¹ * b ∈ Subgroup.center ↥L := by
     have := (QuotientGroup.eq (a := a) (b := b)).mp hab'
     exact this
-  have hz : ((a : G))⁻¹ * (b : G) ∈ centerOf L := SBc2.mem_centerOf_iff_center.mpr hZ'
+  have hz : ((a : G))⁻¹ * (b : G) ∈ centerOf L := C35Pf.mem_centerOf_iff.mpr hZ'
   have hb1 : (b : G) = 1 :=
     eq_one_of_central_quot hh.decomp.inf hYN₁ hYN₂ hfix₂ hYL (Subgroup.mem_subgroupOf.mp ha)
       (Subgroup.mem_subgroupOf.mp hb) hz

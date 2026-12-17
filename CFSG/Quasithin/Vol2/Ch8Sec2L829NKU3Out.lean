@@ -925,7 +925,7 @@ theorem uout_P (h : UnitaryFieldData p 1 K) (hp : p.Prime) (hp13 : 13 ≤ p) (hp
   obtain ⟨S', hQS', hS'⟩ := CFSG.QuasithinUnique.exists_isSylowTwoOf_of_le
     (le_top : Subgroup.closure ({unitaryProj h 3 (iSU h), unitaryProj h 3 (wSU h)} :
       Set (unitaryPSU h 3)) ≤ ⊤) hQ
-  obtain ⟨k, hk⟩ := CFSG.Quasithin.H13.exists_conj_of_isSylowTwoOf_top_cs5 hS hS'
+  obtain ⟨k, hk⟩ := L32_sylow_conj hS hS'
   have haS' : unitaryProj h 3 (iSU h) ∈ S' :=
     hQS' (Subgroup.subset_closure (by simp))
   have hbS' : unitaryProj h 3 (wSU h) ∈ S' :=

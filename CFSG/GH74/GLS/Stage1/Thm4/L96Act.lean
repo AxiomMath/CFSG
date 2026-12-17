@@ -42,16 +42,6 @@ theorem twoCover_comp_mulEquiv {H H' : Type} [Group H] [Group H'] (e : H ≃* H'
     exact hπ.card_ker
   perfect := hperf
 
-theorem sign_eq_one_of_odd_orderOf {α : Type} [Fintype α] [DecidableEq α] {σ : Equiv.Perm α}
-    (h : Odd (orderOf σ)) : Equiv.Perm.sign σ = 1 := by
-  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h1 | h1
-  · exact h1
-  · exfalso
-    have h2 : Equiv.Perm.sign σ ^ orderOf σ = 1 := by
-      rw [← map_pow, pow_orderOf_eq_one, map_one]
-    rw [h1, h.neg_one_pow] at h2
-    exact absurd h2 (by decide)
-
 variable {G : Type} [Group G] [Finite G] {Lh : Type} [Group Lh] {z t : G} {S K : Subgroup G}
 
 omit [Finite G] in
@@ -118,7 +108,7 @@ structure Act (h : Ctx98 G Lh z t S K) (n : ℕ) where
 theorem isDoubleCoverOfAlt_hat (h : Ctx98 G Lh z t S K) {n : ℕ} (hcov : IsDoubleCoverOfAlt Lh n) :
     IsDoubleCoverOfAlt (HatT K) n := by
   obtain ⟨e⟩ := h.std.K_rigid.2
-  exact isDoubleCoverOfAlt_congr e.symm hcov
+  exact IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv e.symm hcov
 
 theorem Act.exists (h : Ctx98 G Lh z t S K) {n : ℕ} (hn8 : 8 ≤ n) (hn11 : n ≤ 11)
     (hcov : IsDoubleCoverOfAlt Lh n) : Nonempty (Act h n) := by
@@ -130,7 +120,7 @@ theorem Act.exists (h : Ctx98 G Lh z t S K) {n : ℕ} (hn8 : 8 ≤ n) (hn11 : n 
   have hzC : z ∈ Cz z := Subgroup.mem_centralizer_singleton_iff.mpr rfl
   have hzbar : toBar z ⟨z, hzC⟩ ∈ barOf z K := mem_barOf_iff.2 ⟨⟨z, hzC⟩, h.z_mem, rfl⟩
   have hz1 : toBar z ⟨z, hzC⟩ ≠ 1 :=
-    mk'_ne_one_of_orderOf_two (N := pPrimeCore 2 ↥(Cz z)) odd_card_pPrimeCore
+    mk'_ne_one_of_orderOf_two (N := pPrimeCore 2 ↥(Cz z)) ComponentClassification.Burgoyne.C.odd_card_pPrimeCore
       (by rw [Subgroup.orderOf_mk]; exact h.z_ord)
   have hzker : (⟨toBar z ⟨z, hzC⟩, hzbar⟩ : ↥(barOf z K)) ∈ R.π.ker := by
     rw [MonoidHom.mem_ker]
@@ -226,7 +216,7 @@ theorem Act.mem_zpowers_of_ker {c : ↥(Cz z)} (hc : A.ρ c = 1) {m : ℕ}
     (hcm : (c : G) ^ (2 ^ m) = 1) : (c : G) ∈ zpowers z := by
   have hc2 : c ^ (2 ^ m) = 1 := Subtype.ext (by simpa using hcm)
   have := zpowers_subgroupOf_normal z
-  exact mem_of_mem_sup_odd (K := (zpowers z).subgroupOf (Cz z)) odd_card_pPrimeCore hc2
+  exact mem_of_mem_sup_odd (K := (zpowers z).subgroupOf (Cz z)) ComponentClassification.Burgoyne.C.odd_card_pPrimeCore hc2
     (A.mem_sup_subgroupOf hc)
 
 theorem Act.toBar_cases {c : ↥(Cz z)} (hc : A.ρ c = 1) :
@@ -270,7 +260,7 @@ theorem Act.mem_Oz_of_ker {c : ↥(Cz z)} (hc : A.ρ c = 1) {m : ℕ} (hm : Odd 
       simp only [Subgroup.coe_pow]
       rw [pow_succ, pow_mul, h3, one_pow, one_mul]
     rw [h1, ← map_pow, hzm] at h2
-    exact mk'_ne_one_of_orderOf_two (N := pPrimeCore 2 ↥(Cz z)) odd_card_pPrimeCore
+    exact mk'_ne_one_of_orderOf_two (N := pPrimeCore 2 ↥(Cz z)) ComponentClassification.Burgoyne.C.odd_card_pPrimeCore
       (by rw [Subgroup.orderOf_mk]; exact h.z_ord) h2
 
 theorem Act.mem_K_of_sign {c : ↥(Cz z)} (hc : Equiv.Perm.sign (A.ρ c) = 1) {m : ℕ}
@@ -292,7 +282,7 @@ theorem Act.mem_K_of_sign {c : ↥(Cz z)} (hc : Equiv.Perm.sign (A.ρ c) = 1) {m
   have h4 := mem_sup_subgroupOf_of_mem h.K_le (c := c) hcK
   have hc3 : c ^ (2 ^ m) = 1 := Subtype.ext (by simpa using hcm)
   exact mem_of_mem_sup_odd (K := K.subgroupOf (Cz z)) (N := pPrimeCore 2 ↥(Cz z))
-    odd_card_pPrimeCore hc3 h4
+    ComponentClassification.Burgoyne.C.odd_card_pPrimeCore hc3 h4
 
 end Basic
 

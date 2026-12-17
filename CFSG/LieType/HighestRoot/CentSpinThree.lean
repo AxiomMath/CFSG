@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.HighestRoot.CentSpinBasic
 public import CFSG.LieType.HighestRoot.CentLinear
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -280,7 +282,7 @@ theorem longSL2_neg_one_notMem_planeFixer (h2 : (2 : K) ≠ 0) :
     rw [two_smul]
     nth_rewrite 1 [← h1]
     exact neg_add_cancel _
-  exact hypFrame_vec_ne_zero F₀ i s ((smul_eq_zero.mp h0).resolve_left h2)
+  exact OrthAut.polar_vec_ne_zero F₀ i s ((smul_eq_zero.mp h0).resolve_left h2)
 
 theorem polar_eq_zero_of_mem_perp {x : V} (hx : x ∈ (F₀.toFrame hij s t).perp) :
     polar Q x (F₀.vec i s) = 0 ∧ polar Q x (F₀.vec i (!s)) = 0 ∧
@@ -322,11 +324,6 @@ theorem rootElt_mem_planeFixer {u w : V} (hu : Q u = 0) (huw : polar Q u w = 0)
     rw [spinAction_apply_of_coe_eq Q hu huw hy, h1, h2, zero_smul, zero_smul, mul_zero,
       zero_smul, add_zero, sub_zero, sub_zero]
 
-theorem swap_La_incl (fr : Frame Q) (A : SL(2, K)) (X : Matrix (Fin 2) (Fin 2) K) :
-    fr.swap.La A (fr.incl X) = fr.incl (X * sigmaLin (A : Matrix (Fin 2) (Fin 2) K)) := by
-  rw [Frame.La_swap_apply, Frame.embLin_apply_eq, Frame.coords_incl, sub_self, add_zero]
-  rfl
-
 theorem mem_range_longSL2_of_orderOf_eq_three [FiniteDimensional K V] (hK : Nat.card K = 3)
     (hQ : Q.Nondegenerate) {l : Fin m} (hli : l ≠ i) (hlj : l ≠ j) {w₀ : V}
     (hw₀ : ∀ r, polar Q (F₀.vec i r) w₀ = 0 ∧ polar Q (F₀.vec j r) w₀ = 0 ∧
@@ -335,9 +332,9 @@ theorem mem_range_longSL2_of_orderOf_eq_three [FiniteDimensional K V] (hK : Nat.
     (h3 : orderOf x = 3) (hc₁ : ∀ y ∈ (F₀.longSL2 hij s (!t)).range, Commute x y)
     (hc₂ : ∀ y ∈ planeFixer F₀ hij s t, Commute x y) : x ∈ (F₀.longSL2 hij s t).range := by
   have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq_three hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_three hK
   have : Invertible (2 : K) := invertibleOfNonzero h2
-  have : Nontrivial V := ⟨⟨F₀.vec i s, 0, hypFrame_vec_ne_zero F₀ i s⟩⟩
+  have : Nontrivial V := ⟨⟨F₀.vec i s, 0, OrthAut.polar_vec_ne_zero F₀ i s⟩⟩
   have hgO : spinAction Q x ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr (map_spinAction Q x)
   have hg := commute_La_of_mem_centralizer F₀ hij s t hx
@@ -395,18 +392,18 @@ theorem mem_range_longSL2_of_orderOf_eq_three [FiniteDimensional K V] (hK : Nat.
       simp only [map_mul, mul_apply_eq_comp] at hcomm
       rw [spinAction_apply_of_coe_eq Q hu0 huw' hcoe, spinAction_apply_of_coe_eq Q hu0 huw' hcoe]
         at hcomm
-      simpa only [LinearEquiv.coe_coe] using hcomm)
+      simpa only [LinearEquiv.coe_toLinearMap] using hcomm)
   have hμ1 : μ = 1 := by
     have he := hμ _ (hlP true)
-    simp only [LinearEquiv.coe_coe] at he
+    simp only [LinearEquiv.coe_toLinearMap] at he
     have h3e : spinAction Q (x ^ 3) (F₀.vec l true) = μ ^ 3 • F₀.vec l true := by
       simp only [pow_three, map_mul, mul_apply_eq_comp, he, map_smul, smul_smul, mul_assoc]
     rw [hx3, map_one] at h3e
     have h3e' : F₀.vec l true = μ ^ 3 • F₀.vec l true := h3e
     have h0 : (μ ^ 3 - 1) • F₀.vec l true = 0 := by
       rw [sub_smul, one_smul, ← h3e', sub_self]
-    exact eq_one_of_pow_three_eq_one hK
-      (sub_eq_zero.mp ((smul_eq_zero.mp h0).resolve_right (hypFrame_vec_ne_zero F₀ l true)))
+    exact eq_one_of_pow_three_eq_one_of_natCard_three hK
+      (sub_eq_zero.mp ((smul_eq_zero.mp h0).resolve_right (OrthAut.polar_vec_ne_zero F₀ l true)))
   have hTB : ∀ (X : Matrix (Fin 2) (Fin 2) K) (B : SL(2, K)),
       (F₀.toFrame hij s t).transport (spinAction Q x) (X * B) =
         (F₀.toFrame hij s t).transport (spinAction Q x) X * B := by
@@ -434,7 +431,7 @@ theorem mem_range_longSL2_of_orderOf_eq_three [FiniteDimensional K V] (hK : Nat.
     have hv : v = (F₀.toFrame hij s t).incl ((F₀.toFrame hij s t).coords v) +
         (v - (F₀.toFrame hij s t).incl ((F₀.toFrame hij s t).coords v)) := by abel
     have hμr := hμ _ hr
-    simp only [LinearEquiv.coe_coe] at hμr
+    simp only [LinearEquiv.coe_toLinearMap] at hμr
     rw [Frame.La_apply]
     conv_lhs => rw [hv]
     rw [map_add, ← Frame.incl_transport h2 hg, hTX, hμr, hμ1, one_smul, map_sub]

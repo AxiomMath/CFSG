@@ -4,6 +4,7 @@ public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,11 +15,6 @@ open Matrix
 variable {K : Type*} [Field K] {w : K} (hw3 : w ^ 3 = 1) (hw1 : w ≠ 1)
 
 @[expose] def chi (w : K) (f b : Fin 6 → ZMod 3) : K := w ^ (f ⬝ᵥ b).val
-
-include hw3 in
-theorem w_pow_val_add (m n : ZMod 3) : w ^ (m + n).val = w ^ m.val * w ^ n.val := by
-  rw [← pow_add, ZMod.val_add]
-  conv_rhs => rw [← Nat.div_add_mod (m.val + n.val) 3, pow_add, pow_mul, hw3, one_pow, one_mul]
 
 include hw3 in
 theorem chi_add (f b b' : Fin 6 → ZMod 3) : chi w f (b + b') = chi w f b * chi w f b' := by

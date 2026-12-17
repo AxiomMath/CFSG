@@ -187,7 +187,7 @@ theorem center_eq_bot_of_inner_L4 {Y : Type} [Group Y] [Finite Y] [Group.IsPerfe
       map_one, map_one])
     (by rw [hk, ← map_mul, ← map_mul, ← map_mul, ← map_mul, hyℓ])
   have hl1 : (l : F) = -1 :=
-    (sq_eq_neg_one_of_det_eq_one k l hl hns (det_eq_one_of_mem_statedSL (ψ ℓ).2)).1
+    (sq_eq_neg_one_of_det_eq_one k l hl hns (Quasithin.H13.det_eq_one_of_mem_statedSL_ch615 (ψ ℓ).2)).1
   have hJk : J.map φ₁ ≤ Subgroup.centralizer {k} := by
     rintro _ ⟨x, hx, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff, hk]

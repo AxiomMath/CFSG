@@ -3,7 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FSpor
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87F3Model
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87F3Spec
-public import Certificates.Certificate5164
+import Certificates.Kernel.SporSch.Mathieu.M12DWFacts
+public import Certificates.Data.Odd87F3M12
+public meta import Certificates.Data.Odd87F3M12
 
 public section
 
@@ -12,20 +14,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
 open Subgroup CFSG CFSG.Blueprint CFSG.ComponentClassification.OuterAutomorphisms
   CFSG.Sporadic.Schreier CFSG.Certificates CFSG.Sporadic.Mathieu
 
-theorem m12_outer_cover' :
-    ∀ u : Equiv.Perm (Fin 24), m12Sigma⁻¹ * u ∈ m12D.originalSubgroup → orderOf u = 2 →
-      ∃ r ∈ [m12Sigma], ∃ c ∈ m12D.originalSubgroup, u = c * r * c⁻¹ := by
-  have hn : (24 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨hok, -, hord⟩ := m12_sigma_cover
-  exact (exists_conj_of_repsOK hn m12D m12D_check.1 (pairTables_spec hn (m12_gens_memD _ (by simp))
-    (m12_gens_memD _ (by simp))) m12Sigma
-    (inv_conj_mem _ m12D_sigma_normalizes m12D_sigma_sq) (by norm_num) [m12Sigma]
-    (fun r hr => by
-      simp only [List.mem_singleton] at hr
-      subst hr
-      exact ⟨by simp, (ordTest_iff perm_faithful (rep_toTable hn _) (by norm_num)).1 hord⟩)
-    1000 hok).1
-
 theorem m12_F3S :
     (∀ r ∈ Certificates.Odd87F3.M12.innerReps, ∀ p ∈ [3, 5, 11], F3S m12D.originalSubgroup r p) ∧
     (∀ p ∈ [3, 5, 11], F3S m12D.originalSubgroup m12Sigma p) ∧
@@ -33,7 +21,7 @@ theorem m12_F3S :
       ∃ r ∈ Certificates.Odd87F3.M12.innerReps, ∃ c ∈ m12D.originalSubgroup, u = c * r * c⁻¹) := by
   have hn : (24 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m12D := m12D_check.1
-  have hall : Certificates.Odd87F3.M12.m12F3OK = true := Certificates.certificate5164
+  have hall : Certificates.Odd87F3.M12.m12F3OK = true := CertificateChecks.KernelSporSch.M12DW.f3OK
   simp only [Certificates.Odd87F3.M12.m12F3OK, Bool.and_eq_true] at hall
   obtain ⟨⟨⟨hcov, h1⟩, h2⟩, h3⟩ := hall
   have hpr : ∀ p ∈ [3, 5, 11], p.Prime := by
@@ -69,7 +57,7 @@ theorem sporKL_M12 :
   obtain ⟨hFinn, hFout, hcov⟩ := m12_F3S
   refine false_of_F3_model m12D.originalSubgroup e' m12D_center m12Sigma m12D_sigma_normalizes
     m12D_sigma_sq m12D_sigma_outer m12D_mulAut_card Certificates.Odd87F3.M12.innerReps [m12Sigma]
-    hcov m12_outer_cover' (ps := [3, 5, 11]) ?_ ?_ hFinn ?_ h
+    hcov CertificateChecks.KernelSporSch.M12DW.hcovS (ps := [3, 5, 11]) ?_ ?_ hFinn ?_ h
   · intro q hq
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
     rcases hq with rfl | rfl | rfl <;> norm_num

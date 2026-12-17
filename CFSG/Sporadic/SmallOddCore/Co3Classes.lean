@@ -1,9 +1,12 @@
 module
 
-public import CFSG.Sporadic.SmallOddCore.Co3FusionCheck
 public import CFSG.Sporadic.SmallOddCore.CentSpec
 public import CFSG.Sporadic.SmallOddCore.TableFacts
 public import CFSG.Sporadic.Schreier.Co3Centralizers
+import CFSG.Mathlib.GroupTheory.Exponent
+import Certificates.Kernel.Sporadic.OddCore.Co3FusF
+public import CFSG.Sporadic.SmallOddCore.Co3FusionCheckInputs
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -29,13 +32,13 @@ theorem co3TTbls_get {k : ℕ} (hk : k < 8) : co3TTbls[k]! = co3TArrs[k]!.map UI
 theorem rep_co3TTbl
     {k : ℕ} (hk : k < 8) : Rep 276 co3TTbls[k]! (co3TGen k) := by
   rw [co3TTbls_get hk]
-  exact rep_arrayMap_ofNat (by norm_num) (rep_co3TGen (by omega))
+  exact EvenSmallLie.Child3.SelK3.rep_ofNatArr (by norm_num) (rep_co3TGen (by omega))
 
 theorem rep_co3ZTbl :
-    Rep 276 co3ZTbl co3Z := rep_arrayMap_ofNat (by norm_num) rep_co3Z
+    Rep 276 co3ZTbl co3Z := EvenSmallLie.Child3.SelK3.rep_ofNatArr (by norm_num) rep_co3Z
 
 theorem rep_co3TtTbl :
-    Rep 276 co3TtTbl co3Tt := rep_arrayMap_ofNat (by norm_num) rep_co3Tt
+    Rep 276 co3TtTbl co3Tt := EvenSmallLie.Child3.SelK3.rep_ofNatArr (by norm_num) rep_co3Tt
 
 theorem mem_co3P_of_co3Sift
     {T : Table} {g : Equiv.Perm (Fin 276)} (hT : Rep 276 T g)
@@ -59,7 +62,7 @@ theorem co3_fusion_parts :
         co3FusionWits.any fun w => w.2 && co3FusesTo s w).size = 55 ∧
       (((mulClosureH 276 co3TTbls 2000).1.filter (involOK 276)).filter fun s =>
         co3FusionWits.any fun w => !w.2 && co3FusesTo s w).size = 136 := by
-  have h := co3_fusionOK
+  have h := CertificateChecks.KernelSpor.Co3Fus.facts2271
   simp only [co3FusionOK, Bool.and_eq_true, beq_iff_eq, Array.all_eq_true', List.all_eq_true,
     List.any_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨hg, htree⟩, hclosed⟩, hdist⟩, hsize⟩, hw⟩, hI⟩, hcov⟩, hz⟩, ht⟩ := h
@@ -79,12 +82,12 @@ theorem co3_closure_TTbls :
     have hr := rep_co3TTbl hk
     rw [getElem!_pos _ k (by rw [co3TTbls_size]; exact hk)] at hr
     have hp := co3_fusion_parts.1 _ (Array.getElem_mem (by rw [co3TTbls_size]; exact hk))
-    exact ⟨⟨k, hk⟩, rep_unique hr (rep_tp hp)⟩
+    exact ⟨⟨k, hk⟩, EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hr (rep_tp hp)⟩
   · rintro ⟨k, rfl⟩
     have hk := k.2
     have hr := rep_co3TTbl hk
     have hmem := getElem!_mem_array (A := co3TTbls) (l := k) (by rw [co3TTbls_size]; exact hk)
-    exact ⟨_, hmem, rep_unique (rep_tp (co3_fusion_parts.1 _ hmem)) hr⟩
+    exact ⟨_, hmem, EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp (co3_fusion_parts.1 _ hmem)) hr⟩
 
 theorem co3_T_enum :
     (∀ k < (mulClosureH 276 co3TTbls 2000).1.size,
@@ -97,14 +100,6 @@ theorem co3_T_enum :
   have h := enum_spec (by norm_num) hp hinv htree hclosed hdist
   rw [co3_closure_TTbls] at h
   exact ⟨h.1, h.2.1⟩
-
-theorem ncard_eq_length_of_nodup {α : Type*} {S : Set α} {L : List α} (hL : L.Nodup)
-    (h : ∀ x, x ∈ S ↔ x ∈ L) : S.ncard = L.length := by
-  classical
-  have : S = (L.toFinset : Set α) := by
-    ext x
-    rw [h x, Finset.mem_coe, List.mem_toFinset]
-  rw [this, Set.ncard_coe_finset, List.toFinset_card_of_nodup hL]
 
 theorem co3_count_filter
     (p : Table → Bool) (Q : Equiv.Perm (Fin 276) → Prop)
@@ -155,7 +150,7 @@ theorem co3_fusesTo_spec
     cases w.2
     · rw [ite_eq_right Bool.false_ne_true, ite_eq_right Bool.false_ne_true]; exact rep_co3TtTbl
     · rw [ite_eq_left rfl, ite_eq_left rfl]; exact rep_co3ZTbl
-  have he := (tblEq_iff_eq hc htarget).1 h
+  have he := (KS.Tbl.tblEq_iff_eq hc htarget).1 h
   refine ⟨(tp 276 w.1)⁻¹, co3P.inv_mem hP, ?_⟩
   rw [← he]
   group
@@ -260,9 +255,9 @@ theorem ctuc_co3_complete_inner_involution_classes :
     refine ⟨hzt u, fun hnt => ?_⟩
     have hT : Nat.card co3T = 2 ^ (Nat.card co3P).factorization 2 := by
       rw [card_co3T, card_co3P, show (495766656000 : ℕ) = 2 ^ 10 * 484147125 by norm_num,
-        factorization_two_pow_mul (by norm_num)]
+        factorization_two_pow_mul_of_not_dvd (by norm_num)]
       norm_num
-    obtain ⟨x, hx, hxT⟩ := exists_conj_mem_of_card co3T_le_P hT hu hu2
+    obtain ⟨x, hx, hxT⟩ := exists_conj_mem_of_le co3T_le_P hT hu hu2
     obtain ⟨k, hk, hkx⟩ := hall _ hxT
     have hkx' : tablePerm 276 E[k]! = x⁻¹ * u * x := tablePerm_eq hkx
     have h2 : orderOf (tablePerm 276 E[k]!) = 2 := by

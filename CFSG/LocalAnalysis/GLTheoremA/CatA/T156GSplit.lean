@@ -71,7 +71,7 @@ theorem centralMarking {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Subgroup Ω
     CFSG.Assembly.LargeEvenMarking (PQuot p S) fun _ R _ I _ θ =>
       ∀ φ : MulAut R, LargeEvenInduces θ (indRel p S c) φ → FP.CentralMod I φ := by
   rcases h with hInn | hF | ⟨rfl, hTD4⟩
-  · have hM := FP.canon_marking_and_labelAll_simple' (P' := CentFacts p)
+  · have hM := I2015.largeEvenMarking_and_all (P' := CentFacts p)
       (fun lab hlab => hall_centFacts hp hp2 lab hlab) hInn.2
     refine Canonical.largeEvenMarking_mono ?_ hM
     rintro lab R _ I F θ ⟨hP, hC, -, -⟩ φ hφ
@@ -80,7 +80,7 @@ theorem centralMarking {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Subgroup Ω
     have e2 := (induces_indRel_iff hcN θ).1 hφ
     rw [e2, ← e1]
     exact centralMod_of_mem hC hφ₁
-  · have hM := FP.canon_marking_and_labelAll_simple' (P' := CentFacts p)
+  · have hM := I2015.largeEvenMarking_and_all (P' := CentFacts p)
       (fun lab hlab => hall_centFacts hp hp2 lab hlab) hF.2
     refine Canonical.largeEvenMarking_mono ?_ hM
     rintro lab R _ I F θ ⟨hP, hC, ⟨hmul, hinv, -, -⟩, -⟩ φ hφ
@@ -91,7 +91,7 @@ theorem centralMarking {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Subgroup Ω
     exact centralMod_of_field hC hmul hinv hu hf
   · have hM₀ := Canonical.largeEvenMarking_markedModel
       (CFSG.StandardType.ChevTwo.ys08_holds (PQuot 3 S) hq hchev)
-    have hM := FP.canon_marking_and_labelAll_simple' (P' := CentFacts 3)
+    have hM := I2015.largeEvenMarking_and_all (P' := CentFacts 3)
       (fun lab hlab => hall_centFacts hp hp2 lab hlab) hM₀
     refine Canonical.largeEvenMarking_mono ?_ hM
     rintro lab R _ I F θ ⟨⟨-, hMM⟩, hC, -, hOdd⟩ φ hφ
@@ -145,7 +145,7 @@ theorem t156_split {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S A : Subgroup Ω}
     (CFSG.StandardType.ChevTwo.ys08_holds (PQuot p S) hq hchev)
   have hMc := OutCyc.marking_transport_central_family (fun a : Ω => indRel p S a) (A : Set Ω)
     (Set.toFinite _) hcent M₀
-  have hMs := FP.canon_marking_and_labelAll_simple' (P' := SplitFacts p)
+  have hMs := I2015.largeEvenMarking_and_all (P' := SplitFacts p)
     (fun lab hlab => hall_splitFacts hp hp2 lab hlab) hMc
   obtain ⟨hX, lab₁, hlab₁, hraw₁⟩ := hMs
   obtain ⟨R₁, _, I₁, F₁, hQ⟩ := CFSG.StandardType.Canonical.largeEvenRawDatum_exists hraw₁

@@ -26,6 +26,7 @@ public meta import CFSG.Sporadic.Schreier.PairF2Sep
 public meta import Certificates.Data.CFSGNative.HS.Data
 public meta import Certificates.Data.CFSGNative.HS.SmallF2
 public import Certificates.Data.CFSGNative.HS.Data
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public noncomputable section
 
@@ -84,7 +85,7 @@ theorem AT_HS_Schreier :
     isSimpleGroup_of_mulEquiv_perm CFSG.Sporadic.HS.fam_hs_simplicity.2.2 hsPermEquiv
   have : Finite Blueprint.NativeSporadic.HS := CFSG.Sporadic.HS.fam_hs_simplicity.1
   have hgen : Subgroup.closure ({hsa0, hsa1} : Set hsP) = ⊤ :=
-    CFSG.Sporadic.Mathieu.closure_pair_eq_top rfl _ _
+    closure_pair_top rfl _ _
   have ha' : orderOf hsa0 = 2 := by rw [← Subgroup.orderOf_coe]; exact ha
   have hb' : orderOf hsa1 = 5 := by rw [← Subgroup.orderOf_coe]; exact hb
   have hab' : orderOf (hsa0 * hsa1) = 11 := by rw [← Subgroup.orderOf_coe]; exact hab

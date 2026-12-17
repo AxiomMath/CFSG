@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2421Cfg3
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2421Cfg2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -59,8 +61,8 @@ theorem not_commutative_of_mem_S (hc : centerOf L = ⊥) (hRlt : thompsonJ S < S
     Nat.pow_lt_pow_right (by norm_num) (by omega)
   have hAel : IsElemAbelian 2 ((blockU L ⊓ Subgroup.centralizer ({a} : Set G)) ⊔
       (conjR (blockU L) x ⊓ Subgroup.centralizer ({a} : Set G))) :=
-    isElemAbelian_sup_commute (IsElemAbelian.mono inf_le_left hUe)
-      (IsElemAbelian.mono inf_le_left hVe)
+    isElemAbelian_sup_commute (Fan86.Sigma3.elem_mono inf_le_left hUe)
+      (Fan86.Sigma3.elem_mono inf_le_left hVe)
       (fun a' ha' b' hb' => hcomm a' ⟨hUR ha'.1, ha'.2⟩ b' ⟨hVR hb'.1, hb'.2⟩)
   have hAR : (blockU L ⊓ Subgroup.centralizer ({a} : Set G)) ⊔
       (conjR (blockU L) x ⊓ Subgroup.centralizer ({a} : Set G)) ≤ thompsonJ S :=
@@ -107,7 +109,7 @@ theorem commutator_centralizes_conjR_Z (hc : centerOf L = ⊥) {Z : Subgroup G}
   have hTM : T ≤ Subgroup.normalizer (Z : Set G) := hNZ ▸ hcfg.T_le_M
   have hTN : T ≤ Subgroup.normalizer
       ((T ⊓ Subgroup.centralizer (Z : Set G) : Subgroup G) : Set G) := by
-    apply le_normalizer_of_conj_mem
+    apply le_normalizer_of_forall_conj
     intro u hu y hy
     refine ⟨T.mul_mem (T.mul_mem hu hy.1) (T.inv_mem hu), ?_⟩
     show u * y * u⁻¹ ∈ Subgroup.centralizer (Z : Set G)

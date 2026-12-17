@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73C
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73A
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410RZ
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73F
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -58,13 +62,6 @@ theorem isSolvableTwoComponentIn_map_mulEquiv {J A : Subgroup G}
       exact Or.inl ⟨ψ.trans ε⟩
     · obtain ⟨ε⟩ := h
       exact Or.inr ⟨ψ.trans ε⟩
-
-theorem map_symm_map_mulEquiv (J : Subgroup G) :
-    (J.map e.toMonoidHom).map e.symm.toMonoidHom = J := by
-  rw [Subgroup.map_map]
-  convert Subgroup.map_id J
-  ext x
-  exact e.symm_apply_apply x
 
 end Transport
 
@@ -158,7 +155,7 @@ theorem lemma410f_three {X : Type} [Group X] [Finite X] {p f : ℕ} (h3 : p ^ f 
   obtain ⟨K, _, _, e, hK, het⟩ := exists_mulEquiv_spinSeven_three h3 hX ht htZ
   have hK' : Nat.card K = 3 ^ 1 := by rw [hK, pow_one]
   have hT := isSylowIn_map_mulEquiv e hT₀
-  rw [map_centralizer_singleton_mulEquiv e t, het] at hT
+  rw [lmap_centralizer e t, het] at hT
   have h := closure_involutions_eq_of_isSylowIn_odd Nat.prime_three (by norm_num) hK' hT
   apply map_injective (f := e.toMonoidHom) e.injective
   rw [MonoidHom.map_closure, ← h]
@@ -192,7 +189,7 @@ theorem lemma410c_three {X : Type} [Group X] [Finite X] {p f : ℕ} (h3 : p ^ f 
     ((mem_center_mulEquiv_iff φ z).mpr hz) (fun h => hz1 (φ.injective (h.trans (map_one φ).symm)))
   obtain ⟨c0, c1, c2, c3⟩ := spinSeven_lemma410c_three hK
   have hC : (centralizer ({t} : Set X)).map φ.toMonoidHom = centralizer {tSeven K} := by
-    rw [map_centralizer_singleton_mulEquiv φ t, hφt]
+    rw [lmap_centralizer φ t, hφt]
   have hCs : (centralizer ({tSeven K} : Set (spinGroup (quadOdd 3 K)))).map φ.symm.toMonoidHom =
       centralizer {t} := by
     rw [← hC, map_symm_map_mulEquiv]

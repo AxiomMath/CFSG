@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointInvTwo
 public import CFSG.LocalAnalysis.AGLEmbedding.Signalizer
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.RelativePairGeometry
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,50 +15,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC
 open CFSG.Open CFSG.AGLEmbedding CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem card_sup_dvd_mul_of_le_normalizer {A B : Subgroup G} (hBA : B ≤ normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) ∣ Nat.card A * Nat.card B := by
-  set X : Subgroup G := A ⊔ B with hX
-  have hAX : A ≤ X := le_sup_left
-  have hBX : B ≤ X := le_sup_right
-  have hXA : X ≤ normalizer (A : Set G) := sup_le Subgroup.le_normalizer hBA
-  set A' : Subgroup X := A.subgroupOf X with hA'def
-  set B' : Subgroup X := B.subgroupOf X with hB'def
-  have : A'.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hAX).mpr hXA
-  have htop : B' ⊔ A' = ⊤ := by
-    apply Subgroup.map_injective X.subtype_injective
-    rw [Subgroup.map_sup, hB'def, hA'def, Subgroup.subgroupOf_map_subtype,
-      Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hBX, inf_eq_left.mpr hAX, Subgroup.map_top,
-      Subgroup.range_subtype, sup_comm]
-  have h1 : A'.relIndex (B' ⊔ A') = A'.relIndex B' := Subgroup.relIndex_sup_right B' A'
-  rw [htop, Subgroup.relIndex_top_right] at h1
-  have hcard : Nat.card A' * A'.index = Nat.card X := Subgroup.card_mul_index A'
-  have hA'card : Nat.card A' = Nat.card A := by
-    rw [hA'def]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAX).toEquiv
-  have hB'card : Nat.card B' = Nat.card B := by
-    rw [hB'def]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBX).toEquiv
-  rw [← hcard, hA'card, h1, ← hB'card]
-  exact Nat.mul_dvd_mul_left _ (Subgroup.relIndex_dvd_card A' B')
-
-theorem isPGroup_sup_of_le_normalizer {p : ℕ} [Fact p.Prime] {A B : Subgroup G}
-    (hA : IsPGroup p A) (hB : IsPGroup p B) (hBA : B ≤ normalizer (A : Set G)) :
-    IsPGroup p ↥(A ⊔ B) := by
-  obtain ⟨a, ha⟩ := hA.exists_card_eq
-  obtain ⟨b, hb⟩ := hB.exists_card_eq
-  have hdvd := card_sup_dvd_mul_of_le_normalizer hBA
-  rw [ha, hb, ← pow_add] at hdvd
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow (Fact.out : p.Prime)).mp hdvd
-  exact IsPGroup.of_card hk
-
-omit [Finite G] in
-theorem le_normalizer_sup {U A B : Subgroup G} (hA : U ≤ normalizer (A : Set G))
-    (hB : U ≤ normalizer (B : Set G)) : U ≤ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  intro u hu
-  rw [mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    mem_normalizer_iff_map_conj_eq.mp (hA hu), mem_normalizer_iff_map_conj_eq.mp (hB hu)]
 
 theorem rankTwoMaximal_of_invariantTwoMaximalWithin {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {U M N T : Subgroup G} (hU : IsPGroup p U) (hUM : U ≤ M) (hNM : N ≤ M)
@@ -88,7 +48,7 @@ theorem exists_maximal_escaping_pair (hchar : IsCharTwoType G) {p : ℕ} (hp : p
   have hS₀ne : S₁₀ ⊓ M ≠ ⊥ :=
     inf_ne_bot_of_centralizer_le hchar hp hp2 hU hUcard hS₁₀ hS₁₀ne hxU hC
   have hinv : U ≤ normalizer ((S₁₀ ⊓ M : Subgroup G) : Set G) :=
-    common_normalizer_le_normalizer_inf U S₁₀ M hS₁₀.2.1 (hUM.trans Subgroup.le_normalizer)
+    SignalizerFunctor.Helpers.normalizer_inf_of_le U S₁₀ M hS₁₀.2.1 (hUM.trans Subgroup.le_normalizer)
   obtain ⟨T₀, hST₀, hT₀⟩ := exists_invariantTwoMaximalWithin_containing U M (S₁₀ ⊓ M)
     inf_le_right hS₁₀.1.to_inf_left hinv
   have hT₀g := hglob T₀ hT₀
@@ -107,7 +67,7 @@ theorem exists_maximal_escaping_pair (hchar : IsCharTwoType G) {p : ℕ} (hp : p
     fun larger _ h2 hinv' hle => hsecond.2.2 larger h2 hinv' hle⟩, hint, hne, ?_⟩
   intro S₁' hS₁' hS₁'M
   have hinv' : U ≤ normalizer ((S₁' ⊓ M : Subgroup G) : Set G) :=
-    common_normalizer_le_normalizer_inf U S₁' M hS₁'.2.1 (hUM.trans Subgroup.le_normalizer)
+    SignalizerFunctor.Helpers.normalizer_inf_of_le U S₁' M hS₁'.2.1 (hUM.trans Subgroup.le_normalizer)
   obtain ⟨T', hST', hT'⟩ := exists_invariantTwoMaximalWithin_containing U M (S₁' ⊓ M)
     inf_le_right hS₁'.1.to_inf_left hinv'
   exact (Subgroup.card_le_of_le (le_inf inf_le_left hST' : S₁' ⊓ M ≤ S₁' ⊓ T')).trans
@@ -128,7 +88,7 @@ theorem isSylowOf_two_glbPrimeCore_of_maximal {p : ℕ} (hp : p.Prime) (hp2 : p 
   set O : Subgroup G := GLBPrimeCore p H with hO
   have hS2 : IsPGroup 2 S := hS₁.1.to_inf_left
   have hUS : U ≤ normalizer (S : Set G) :=
-    common_normalizer_le_normalizer_inf U S₁ T hS₁.2.1 hT.2.1
+    SignalizerFunctor.Helpers.normalizer_inf_of_le U S₁ T hS₁.2.1 hT.2.1
   have hUH : U ≤ H := hUS
   have hUO : U ≤ normalizer (O : Set G) := hUH.trans (le_normalizer_glbPrimeCore p H)
   have hHO : H ≤ normalizer (O : Set G) := le_normalizer_glbPrimeCore p H
@@ -144,14 +104,14 @@ theorem isSylowOf_two_glbPrimeCore_of_maximal {p : ℕ} (hp : p.Prime) (hp2 : p 
   have hSS₁ : S < S₁ := lt_of_le_of_ne inf_le_left fun h => by
     have hS₁T : S₁ ≤ T := inf_eq_left.mp h
     exact hS₁M (hS₁T.trans hTM)
-  have hT₀ : S < T ⊓ H := pGroup_proper_subgroup_lt_internal_normalizer 2 Nat.prime_two T S
+  have hT₀ : S < T ⊓ H := pgroup_normalizer_strict_growth 2 Nat.prime_two T S
     hT.1 hST
-  have hS₀ : S < S₁ ⊓ H := pGroup_proper_subgroup_lt_internal_normalizer 2 Nat.prime_two S₁ S
+  have hS₀ : S < S₁ ⊓ H := pgroup_normalizer_strict_growth 2 Nat.prime_two S₁ S
     hS₁.1 hSS₁
   have hUT₀ : U ≤ normalizer ((T ⊓ H : Subgroup G) : Set G) :=
-    common_normalizer_le_normalizer_inf U T H hT.2.1 (hUH.trans Subgroup.le_normalizer)
+    SignalizerFunctor.Helpers.normalizer_inf_of_le U T H hT.2.1 (hUH.trans Subgroup.le_normalizer)
   have hUS₀ : U ≤ normalizer ((S₁ ⊓ H : Subgroup G) : Set G) :=
-    common_normalizer_le_normalizer_inf U S₁ H hS₁.2.1 (hUH.trans Subgroup.le_normalizer)
+    SignalizerFunctor.Helpers.normalizer_inf_of_le U S₁ H hS₁.2.1 (hUH.trans Subgroup.le_normalizer)
   have key : ∀ A : Subgroup G, IsPGroup 2 A → A ≤ H → U ≤ normalizer (A : Set G) →
       ∀ Y₀ : Subgroup G, IsSylowOf 2 Y₀ O → U ≤ normalizer (Y₀ : Set G) →
       ∃ c ∈ O ⊓ centralizer (U : Set G),
@@ -191,7 +151,7 @@ theorem isSylowOf_two_glbPrimeCore_of_maximal {p : ℕ} (hp : p.Prime) (hp2 : p 
     set Y₁' : Subgroup G := Y₀.map (MulAut.conj c).toMonoidHom with hY₁'
     have hZ2 : IsPGroup 2 ↥(Y₁' ⊔ (T ⊓ H)) :=
       isPGroup_sup_of_le_normalizer hY₁.isPGroup hT.1.to_inf_left hT₀Y₁
-    have hZM := hmaxM (T ⊓ H) (Y₁' ⊔ (T ⊓ H)) hZ2 (le_normalizer_sup hY₁U hUT₀) le_sup_right
+    have hZM := hmaxM (T ⊓ H) (Y₁' ⊔ (T ⊓ H)) hZ2 (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hY₁U hUT₀) le_sup_right
       (inf_le_left.trans hTM) hT₀
     exact le_sup_left.trans hZM
   obtain ⟨c', hc', hY₂, hY₂U, hS₀Y₂⟩ := key (S₁ ⊓ H) hS₁.1.to_inf_left inf_le_right hUS₀ Y₀ hY₀
@@ -202,7 +162,7 @@ theorem isSylowOf_two_glbPrimeCore_of_maximal {p : ℕ} (hp : p.Prime) (hp2 : p 
   have hZ2 : IsPGroup 2 ↥(Y₀.map (MulAut.conj c').toMonoidHom ⊔ (S₁ ⊓ H)) :=
     isPGroup_sup_of_le_normalizer hY₂.isPGroup hS₁.1.to_inf_left hS₀Y₂
   obtain ⟨S₁'', hZS, hS₁''⟩ := exists_maximal_invariant_two_subgroup_containing U _ hZ2
-    (le_normalizer_sup hY₂U hUS₀)
+    (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hY₂U hUS₀)
   by_cases h'' : S₁'' ≤ M
   · have hS₀M : S₁ ⊓ H ≤ M := (le_sup_right.trans hZS).trans h''
     have : S₁ ⊓ H ≤ S := by
@@ -235,13 +195,13 @@ theorem exists_R₀_of_maximal {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U M N S
   have hR2 : IsPGroup 2 R := hT.2.1.to_inf_left
   have hUN : U ≤ normalizer (N : Set G) := hUM.trans hMN
   have hUS : U ≤ normalizer (S : Set G) :=
-    common_normalizer_le_normalizer_inf U S₁ T hS₁.2.1 hT.2.2.1
+    SignalizerFunctor.Helpers.normalizer_inf_of_le U S₁ T hS₁.2.1 hT.2.2.1
   have hUR : U ≤ normalizer (R : Set G) :=
-    common_normalizer_le_normalizer_inf U T N hT.2.2.1 hUN
+    SignalizerFunctor.Helpers.normalizer_inf_of_le U T N hT.2.2.1 hUN
   have hSTn : S ≤ T := inf_le_right
   have hTM : T ≤ M := hT.1
   have hTR : T ≤ normalizer (R : Set G) :=
-    common_normalizer_le_normalizer_inf T T N Subgroup.le_normalizer (hTM.trans hMN)
+    SignalizerFunctor.Helpers.normalizer_inf_of_le T T N Subgroup.le_normalizer (hTM.trans hMN)
   have hSR : S ≤ normalizer (R : Set G) := hSTn.trans hTR
   have hSyl := isSylowOf_inf_of_invariantTwoMaximalWithin hp hp2 hU hUM hNM hMN hNp hT
   have hesc : ¬ normalizer (S : Set G) ≤ M :=
@@ -255,7 +215,7 @@ theorem exists_R₀_of_maximal {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U M N S
     have hSupg : IsPGroup 2 ↥(R ⊔ S) := isPGroup_sup_of_le_normalizer hR2 hS2 hSR
     rw [sup_comm] at hSupg
     have hlt : S < S ⊔ R := lt_of_le_of_ne le_sup_left fun h => hRS (h ▸ le_sup_right)
-    have hgrow := pGroup_proper_subgroup_lt_internal_normalizer 2 Nat.prime_two (S ⊔ R) S hSupg
+    have hgrow := pgroup_normalizer_strict_growth 2 Nat.prime_two (S ⊔ R) S hSupg
       hlt
     obtain ⟨g, hg, hgS⟩ := Set.not_subset.mp hgrow.not_ge
     have hgSR : g ∈ (↑(S ⊔ R) : Set G) := hg.1
@@ -269,7 +229,7 @@ theorem exists_R₀_of_maximal {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U M N S
     exact hgS (S.mul_mem hs (hR₀S ⟨hr, hrN⟩))
   refine ⟨R ⊓ normalizer (S : Set G), inf_le_left.trans inf_le_right,
     inf_le_left.trans inf_le_left, hR2.to_inf_left, inf_le_right,
-    common_normalizer_le_normalizer_inf U R _ hUR (hUS.trans Subgroup.le_normalizer), hR₀S, ?_⟩
+    SignalizerFunctor.Helpers.normalizer_inf_of_le U R _ hUR (hUS.trans Subgroup.le_normalizer), hR₀S, ?_⟩
   intro hR₀O
   have hpg : IsPGroup 2 ↥(S ⊔ (R ⊓ normalizer (S : Set G))) :=
     isPGroup_sup_of_le_normalizer hS2 hR2.to_inf_left inf_le_right

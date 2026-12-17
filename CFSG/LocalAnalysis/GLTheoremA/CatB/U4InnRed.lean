@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U4InnAPI
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U4OutQuot
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -79,7 +80,7 @@ theorem map_u4Fix_conjQuot {Q : Type} [Group Q] (v : MulAut Q) :
     refine ⟨by rw [← range_conjQuot]; exact ⟨_, rfl⟩, ?_⟩
     intro h hh
     rw [Set.mem_singleton_iff.1 hh]
-    have hcj := mulAut_mul_conj_mul_inv v g
+    have hcj := mul_conj_mul_inv v g
     rw [conjQuot_mk, hc] at *
     calc v * MulAut.conj g = (v * MulAut.conj g * v⁻¹) * v := by group
       _ = MulAut.conj g * v := by rw [hcj]
@@ -90,7 +91,7 @@ theorem map_u4Fix_conjQuot {Q : Type} [Group Q] (v : MulAut Q) :
     refine ⟨QuotientGroup.mk g, ?_, rfl⟩
     have h1 := hcomm v (Set.mem_singleton v)
     rw [conjQuot_mk] at h1
-    have hcj := mulAut_mul_conj_mul_inv v g
+    have hcj := mul_conj_mul_inv v g
     have hc : MulAut.conj (v g) = MulAut.conj g := by
       rw [← hcj]
       calc v * MulAut.conj g * v⁻¹ = (MulAut.conj g * v) * v⁻¹ := by rw [h1]
@@ -121,7 +122,7 @@ theorem hasU4Quot_of_u4Hyp {Q : Type} [Group Q] [Finite Q] (v : MulAut Q) (hU : 
     HasU4Quot (u4Fix (u4AutQuot Q v)) := by
   obtain ⟨J, hJsub, hJq, hJcat⟩ := hU
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  have hPn : Nat.card (PSimple 3 J) = 25920 := card_of_catalogIs_u4two hJcat
+  have hPn : Nat.card (PSimple 3 J) = 25920 := U48.card_of_isU4two hJcat
   have : IsSimpleGroup (PSimple 3 J) := hJq.2
   let Φ : ↥J →* (Q ⧸ Subgroup.center Q) :=
     (QuotientGroup.mk' (Subgroup.center Q)).comp J.subtype

@@ -14,6 +14,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3WAEDict
 public import CFSG.ClassicalInvolution.Q3.Q3WMain
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieDefs
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoStandardDefs
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -62,7 +63,7 @@ theorem m11_twin_collapse {X : Type} [Group X] {c : CompData} (ψ : c.G →* X)
   subst hc
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    exact hker.trans (center_m11_eq_bot m11Facts).le
+    exact hker.trans (center_m11_eq_bot MilestoneAssembly.m11Facts).le
   obtain ⟨u, huR, hu⟩ := h₁
   obtain ⟨v, -, hv⟩ := h₂
   have huv : u = v := hinj (hu.trans hv.symm)

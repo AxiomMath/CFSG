@@ -21,7 +21,7 @@ theorem s15k_table_alt_red {V : Type} [CommGroup V] [Finite V] {n : ℕ} (hn : 5
       CFSG.Open.pRank 3 (K ⊓ MulAction.stabilizer (MulAut V) z) := by
   obtain ⟨π, hπ⟩ := h
   have hinj : Function.Injective π :=
-    FFModel.RealizesVia.injective_of_faithful_on (G64.altDn_faithful hn) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (H13.altDn_faithful_of_five_le hn) hπ
   obtain ⟨-, -, -, hKU, -, hsec, -, β, -, hβk, hβe⟩ := hπ
   have hβinj : Function.Injective β := by
     rw [injective_iff_map_eq_one]

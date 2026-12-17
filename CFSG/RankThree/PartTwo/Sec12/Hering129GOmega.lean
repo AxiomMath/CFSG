@@ -208,11 +208,6 @@ theorem mem_normalizer_of_centralizes {A L K S : Subgroup G}
     (y := ⟨a, haK⟩) (Subtype.ext (by simpa using ha3)) hcentral))
 
 
-theorem card_map_eq_of_injOn' {Y Z : Type} [Group Y] [Group Z] (f : Y →* Z) {S : Subgroup Y}
-    (h : Set.InjOn f (S : Set Y)) : Nat.card (S.map f) = Nat.card S := by
-  rw [← SetLike.coe_sort_coe, Subgroup.coe_map, Nat.card_image_of_injOn h]
-  rfl
-
 theorem exists_normal_two_subgroup (h415 : Sec4.Item4_15)
     {A L K S : Subgroup G} {c b a : G} (cfg : Cfg129 G A c L b a K S) (hHJ : HJType129 L K) :
     ∃ T : Subgroup G, IsPGroup 2 T ∧ S ≤ T ∧ T ≤ K ∧ T ≤ Subgroup.centralizer ({a} : Set G) ∧
@@ -243,7 +238,7 @@ theorem exists_normal_two_subgroup (h415 : Sec4.Item4_15)
   have hQ3Kcard : Nat.card Q3K = 27 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQ3K).toEquiv]
     exact hQ3card
-  have hP0card : Nat.card P0 = 27 := (card_map_eq_of_injOn' π hinj).trans hQ3Kcard
+  have hP0card : Nat.card P0 = 27 := (LocalAnalysis.GLTheoremA.S8.L84.card_map_of_injOn π hinj).trans hQ3Kcard
   have hP0p : IsPGroup 3 P0 := hQ3Kp.map π
   obtain ⟨Pq, hP0Pq⟩ := hP0p.exists_le_sylow
   obtain ⟨⟨hHeis, -⟩, -⟩ := h415 X hX Pq _ rfl _ rfl
@@ -290,7 +285,7 @@ theorem exists_normal_two_subgroup (h415 : Sec4.Item4_15)
     exact Subgroup.map_mono hALQ'
   have hAL9 : Nat.card (A ⊓ L : Subgroup G) = 9 := card_inf_eq_nine_of_list cfg.std cfg.list
   have hA9card : Nat.card A9 = 9 := by
-    rw [card_map_eq_of_injOn' π (hinj.mono hALQ'),
+    rw [LocalAnalysis.GLTheoremA.S8.L84.card_map_of_injOn π (hinj.mono hALQ'),
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hALK).toEquiv]
     exact hAL9
   have haA9 : π aK ∈ A9 := Subgroup.mem_map_of_mem π (Subgroup.mem_subgroupOf.mpr ⟨haA, haL⟩)

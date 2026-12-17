@@ -11,6 +11,17 @@ public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.Vol2.Ch3Sec2Lem328Basic
 public import CFSG.Quasithin.Vol2.Ch3Sec3Comp
 public import CFSG.Quasithin.Vol2.Ch3Sec3Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -23,19 +34,6 @@ open scoped commutatorElement
 namespace Lem3328
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_of_pow_odd {N : Subgroup G} {x : G} {b e : ℕ} (hb : Odd b) (hxb : x ^ b ∈ N)
-    (hxe : x ^ 2 ^ e ∈ N) : x ∈ N := by
-  have hcop : Nat.Coprime b (2 ^ e) :=
-    Nat.Coprime.pow_right e (Nat.coprime_two_right.mpr hb)
-  have hgcd := Nat.gcd_eq_gcd_ab b (2 ^ e)
-  rw [hcop, Nat.cast_one] at hgcd
-  have hx1 : x = (x ^ b) ^ (Nat.gcdA b (2 ^ e)) * (x ^ 2 ^ e) ^ (Nat.gcdB b (2 ^ e)) := by
-    rw [← zpow_natCast, ← zpow_natCast (x) (2 ^ e), ← zpow_mul, ← zpow_mul, ← zpow_add,
-      ← hgcd, zpow_one]
-  rw [hx1]
-  exact N.mul_mem (N.zpow_mem hxb _) (N.zpow_mem hxe _)
 
 theorem le_of_two_mod_of_isShort2 {L K N : Subgroup G} (hL : IsShort2 L)
     (hLN : L ≤ Subgroup.normalizer (N : Set G)) (hO : pCoreOf 2 L ≤ N) (hKL : K ≤ L)
@@ -51,8 +49,8 @@ theorem le_of_two_mod_of_isShort2 {L K N : Subgroup G} (hL : IsShort2 L)
       (Subgroup.normal_subgroupOf_iff_le_normalizer hKL).mpr hLK
     have hKn' : ((K.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L))).Normal :=
       hKn.map _ (QuotientGroup.mk'_surjective _)
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top
-        (B1Red.isQuasisimple_to_open hq)
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple
+        (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq)
         ((K.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L))) with hc | ht
     · intro k hk
       set kL : ↥L := ⟨k, hKL hk⟩ with hkL
@@ -63,8 +61,8 @@ theorem le_of_two_mod_of_isShort2 {L K N : Subgroup G} (hL : IsShort2 L)
       have hyb : (y ^ b) ^ 2 ^ a = 1 := by
         rw [← pow_mul, mul_comm, ← hab, pow_orderOf_eq_one]
       have hzb : Subgroup.zpowers (y ^ b) ≤ CFSG.pCore 2 (↥L ⧸ CFSG.pCore 2 ↥L) := by
-        refine CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup ⟨fun n hn g => ?_⟩
-          (isPGroup_zpowers_of_pow hyb)
+        refine SteinbergCC.le_pCore_of_normal_of_isPGroup ⟨fun n hn g => ?_⟩
+          (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hyb)
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
         have hcz : (y ^ b) ^ i ∈ Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L) :=
           Subgroup.zpow_mem _ (Subgroup.pow_mem _ hz b) i
@@ -82,7 +80,7 @@ theorem le_of_two_mod_of_isShort2 {L K N : Subgroup G} (hL : IsShort2 L)
       exact mem_of_pow_odd hb hkb he
     · have hn : (N.subgroupOf L).Normal :=
         (Subgroup.normal_subgroupOf_iff_le_normalizer_inf).mpr fun l hl =>
-          mem_normalizer_inf (hLN hl) (Subgroup.le_normalizer hl)
+          LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLN hl) (Subgroup.le_normalizer hl)
       have hp : IsPGroup 2 (↥L ⧸ N.subgroupOf L) := by
         intro q
         obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective q
@@ -122,9 +120,9 @@ theorem not_hasNoncentralTwoChief_two_of_isShort2 {L : Subgroup G} (hL : IsShort
   have hLQ : L ≤ Subgroup.normalizer (blockQ L : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L
   have hLU : L ≤ Subgroup.normalizer (blockU L : Set G) := fun x hx =>
-    mem_normalizer_commutator (hLQ hx) (Subgroup.le_normalizer hx)
+    mem_normalizer_commutator_of_mem (hLQ hx) (Subgroup.le_normalizer hx)
   have hLZ : L ≤ Subgroup.normalizer (blockZ L : Set G) := fun x hx =>
-    mem_normalizer_inf (hLU hx)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLU hx)
       (B2F.normalizer_le_normalizer_centralizer L (Subgroup.le_normalizer hx))
   have hUL : blockU L ≤ L := commutator_le_right_of_le_normalizer
     (hQL.trans Subgroup.le_normalizer)
@@ -141,7 +139,7 @@ theorem not_hasNoncentralTwoChief_two_of_isShort2 {L : Subgroup G} (hL : IsShort
       set Y := A ⊓ (B ⊔ blockZ L) with hY
       have hBY : B ≤ Y := le_inf hBA.le le_sup_left
       have hLY : L ≤ Subgroup.normalizer (Y : Set G) := fun x hx =>
-        mem_normalizer_inf (hLA hx) (mem_normalizer_sup (hLB hx) (hLZ hx))
+        LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLA hx) (mem_normalizer_sup_of_mem (hLB hx) (hLZ hx))
       by_cases hYB : Y = B
       · apply hnc
         have : ⁅A, L⁆ ≤ Y := le_inf (commutator_le_left_of_le_normalizer hLA) hle'
@@ -153,7 +151,7 @@ theorem not_hasNoncentralTwoChief_two_of_isShort2 {L : Subgroup G} (hL : IsShort
           have haY : a ∈ B ⊔ blockZ L := by
             have : a ∈ Y := hYA ▸ ha
             exact this.2
-          obtain ⟨b, hb, z, hz, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hZB).mp haY
+          obtain ⟨b, hb, z, hz, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hZB).mp haY
           have hzl : z * l = l * z := (Subgroup.mem_centralizer_iff.mp (hZC hz) l hl).symm
           have e : ⁅b * z, l⁆ = b * (l * b⁻¹ * l⁻¹) := by
             rw [commutatorElement_def]
@@ -164,7 +162,7 @@ theorem not_hasNoncentralTwoChief_two_of_isShort2 {L : Subgroup G} (hL : IsShort
           exact B.mul_mem hb ((Subgroup.mem_normalizer_iff.mp (hLB hl) _).mp (B.inv_mem hb))
         · exact hmin Y (lt_of_le_of_ne hBY (Ne.symm hYB)) (lt_of_le_of_ne inf_le_left hYA) hLY
     have hAQ : A ≤ B ⊔ blockQ L :=
-      le_of_two_mod_of_isShort2 hL (fun x hx => mem_normalizer_sup (hLB hx) (hLQ hx))
+      le_of_two_mod_of_isShort2 hL (fun x hx => mem_normalizer_sup_of_mem (hLB hx) (hLQ hx))
         le_sup_right hAL hLA fun a ha => by
           obtain ⟨k, hk⟩ := h2 a ha
           exact ⟨k, Subgroup.mem_sup_left hk⟩
@@ -172,7 +170,7 @@ theorem not_hasNoncentralTwoChief_two_of_isShort2 {L : Subgroup G} (hL : IsShort
       rw [Subgroup.commutator_le]
       intro a ha l hl
       obtain ⟨b, hb, q, hq, rfl⟩ :=
-        (B19Aux.mem_sup_iff_of_le_normalizer (hQL.trans hLB)).mp (hAQ ha)
+        (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (hQL.trans hLB)).mp (hAQ ha)
       have e : ⁅b * q, l⁆ = b * ⁅q, l⁆ * (l * b⁻¹ * l⁻¹) := by
         simp only [commutatorElement_def]
         group
@@ -183,7 +181,7 @@ theorem not_hasNoncentralTwoChief_two_of_isShort2 {L : Subgroup G} (hL : IsShort
       exact (Subgroup.mem_normalizer_iff.mp (hLB hl) _).mp (B.inv_mem hb)
     refine ⟨?_, ?_⟩
     · rcases hirr ((B ⊓ blockU L) ⊔ blockZ L) le_sup_right (sup_le inf_le_right hZU)
-          (fun x hx => mem_normalizer_sup (mem_normalizer_inf (hLB hx) (hLU hx)) (hLZ hx))
+          (fun x hx => mem_normalizer_sup_of_mem (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLB hx) (hLU hx)) (hLZ hx))
         with h | h
       · exact le_sup_left.trans h.le
       · exfalso
@@ -192,14 +190,14 @@ theorem not_hasNoncentralTwoChief_two_of_isShort2 {L : Subgroup G} (hL : IsShort
         rw [← h]
         exact sup_le (inf_le_left.trans le_sup_left) le_sup_right
     · rcases hirr ((A ⊓ blockU L) ⊔ blockZ L) le_sup_right (sup_le inf_le_right hZU)
-          (fun x hx => mem_normalizer_sup (mem_normalizer_inf (hLA hx) (hLU hx)) (hLZ hx))
+          (fun x hx => mem_normalizer_sup_of_mem (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLA hx) (hLU hx)) (hLZ hx))
         with h | h
       · exfalso
         apply hBZ
         intro x hx
         have hxA : x ∈ A := commutator_le_left_of_le_normalizer hLA hx
         obtain ⟨b, hb, u, hu, rfl⟩ :=
-          (B19Aux.mem_sup_iff_of_le_normalizer (hUL.trans hLB)).mp (hAU hx)
+          (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (hUL.trans hLB)).mp (hAU hx)
         have huA : u ∈ A := by
           have := A.mul_mem (A.inv_mem (hBA.le hb)) hxA
           simpa using this
@@ -252,12 +250,12 @@ theorem inf_centralizer_le_of_isLnBlock {L V : Subgroup G} (hL : IsLnBlock L 3)
     L ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 L := by
   obtain ⟨-, α, hαs, hαk, -⟩ := hL
   have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=
-    CFSG.QuasithinUnique.Vol2Native.A312L.Seven.slThree_isSimple
+    ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have : IsSimpleGroup ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2)) :=
     (specialLinearGroupEquivStatedSL 3 (ZMod 2)).symm.isSimpleGroup
   set N := (L ⊓ Subgroup.centralizer (V : Set G)).subgroupOf L with hN
   have hNn : N.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
-    fun l hl => mem_normalizer_inf (Subgroup.le_normalizer hl)
+    fun l hl => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hl)
       (B2F.normalizer_le_normalizer_centralizer V (hLV hl))
   have hNn' : (N.map α).Normal := hNn.map _ hαs
   have hPO : ∀ p : ↥L, p ∈ CFSG.pCore 2 ↥L → (p : G) ∈ pCoreOf 2 L := by
@@ -288,20 +286,6 @@ theorem inf_centralizer_le_of_isLnBlock {L V : Subgroup G} (hL : IsLnBlock L 3)
     simpa using this
 
 omit [Finite G] in
-theorem exists_pow_mul {L : Subgroup G} {t : G} (ht : t ∈ Subgroup.normalizer (L : Set G))
-    {l : G} (hl : l ∈ L) : ∀ n : ℕ, ∃ l' ∈ L, (l * t) ^ n = l' * t ^ n := by
-  intro n
-  induction n with
-  | zero => exact ⟨1, L.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨l', hl', he⟩ := ih
-    refine ⟨l' * (t ^ n * l * (t ^ n)⁻¹), L.mul_mem hl' ?_, ?_⟩
-    · have htn : t ^ n ∈ Subgroup.normalizer (L : Set G) := Subgroup.pow_mem _ ht n
-      exact (Subgroup.mem_normalizer_iff.mp htn l).mp hl
-    · rw [pow_succ, he, pow_succ]
-      group
-
-omit [Finite G] in
 theorem sup_inf_centralizer_le_pCoreOf {L T V : Subgroup G} (hT : IsPGroup 2 ↥T)
     (hTL : T ≤ Subgroup.normalizer (L : Set G))
     (hV : L ⊔ T ≤ Subgroup.normalizer (V : Set G))
@@ -309,16 +293,16 @@ theorem sup_inf_centralizer_le_pCoreOf {L T V : Subgroup G} (hT : IsPGroup 2 ↥
     (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 (L ⊔ T) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-    (fun x hx => mem_normalizer_inf (Subgroup.le_normalizer hx)
+    (fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx)
       (B2F.normalizer_le_normalizer_centralizer V (hV hx))) ?_
   intro x
   obtain ⟨l, hl, t, ht, hx⟩ :=
-    (B19Aux.mem_sup_iff_of_le_normalizer hTL).mp (Subgroup.mem_inf.mp x.2).1
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTL).mp (Subgroup.mem_inf.mp x.2).1
   obtain ⟨k, hk⟩ := hT ⟨t, ht⟩
   have htk : t ^ 2 ^ k = 1 := by
     have := congrArg Subtype.val hk
     simpa using this
-  obtain ⟨l', hl', he⟩ := exists_pow_mul (hTL ht) hl (2 ^ k)
+  obtain ⟨l', hl', he⟩ := pow_mul_mem_coset (hTL ht) hl (2 ^ k)
   rw [htk, mul_one] at he
   have hxL : (x : G) ^ 2 ^ k ∈ L := by rw [hx, he]; exact hl'
   have hxC : (x : G) ^ 2 ^ k ∈ Subgroup.centralizer (V : Set G) :=
@@ -329,22 +313,6 @@ theorem sup_inf_centralizer_le_pCoreOf {L T V : Subgroup G} (hT : IsPGroup 2 ↥
   simp only [Subgroup.coe_pow, Subgroup.coe_one] at this ⊢
   rw [pow_add, pow_mul]
   exact this
-
-theorem isElemAbelian_of_frattini_eq_bot {T : Subgroup G} (hT : IsPGroup 2 ↥T)
-    (h : frattini ↥T = ⊥) : IsElemAbelian 2 T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fact (IsPGroup 2 ↥T) := ⟨hT⟩
-  have hF := CFSG.frattini_eq_closure_commutator_union_powers (R := ↥T) (p := 2)
-  rw [h] at hF
-  have hsq : ∀ y : ↥T, y ^ 2 = 1 := fun y => by
-    have : y ^ 2 ∈ (⊥ : Subgroup ↥T) := hF ▸ Subgroup.subset_closure (Or.inr ⟨y, rfl⟩)
-    rwa [Subgroup.mem_bot] at this
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => by simpa using congrArg Subtype.val (hsq ⟨x, hx⟩)⟩
-  have hc : ⁅a, b⁆ ∈ (⊥ : Subgroup ↥T) :=
-    hF ▸ Subgroup.subset_closure (Or.inl (Subgroup.commutator_mem_commutator
-      (Subgroup.mem_top a) (Subgroup.mem_top b)))
-  rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-  exact hc
 
 theorem frattini_eq_bot_of_isElemAbelian {T : Subgroup G} (hT : IsElemAbelian 2 T) :
     frattini ↥T = ⊥ := by

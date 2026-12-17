@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeOddFourA
 public import TauCeti.GroupTheory.SpecificGroups.Dihedral.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -11,42 +14,6 @@ open CFSG.Quasithin CFSG.Open CFSG.ClassicalInvolution.Asc77 Subgroup
 open scoped Pointwise commutatorElement
 
 variable {Γ : Type} [Group Γ] [Finite Γ] {p m : ℕ} {π : Γ →* Equiv.Perm (ZMod p)} {D : Set Γ}
-
-private lemma nine3_B_two_ne_zero (hp : p.Prime) (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro hzero
-  have hdvd : p ∣ 2 := (CharP.cast_eq_zero_iff (ZMod p) p 2).mp hzero
-  have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-  exact hp2 (le_antisymm hle hp.two_le)
-
-private lemma nine3_B_zmodRefl_sq (c : ZMod p) :
-    zmodRefl p c * zmodRefl p c = 1 := by
-  ext i
-  simp only [zmodRefl, Equiv.Perm.mul_apply, Equiv.subLeft_apply, Equiv.Perm.coe_one, id_eq]
-  ring
-
-private lemma nine3_B_zmodRefl_inv (c : ZMod p) :
-    (zmodRefl p c)⁻¹ = zmodRefl p c :=
-  inv_eq_of_mul_eq_one_right (nine3_B_zmodRefl_sq c)
-
-private lemma nine3_B_zmodRefl_conj (c a : ZMod p) :
-    zmodRefl p c * zmodRefl p a * zmodRefl p c = zmodRefl p (2 * c - a) := by
-  ext i
-  simp only [zmodRefl, Equiv.Perm.mul_apply, Equiv.subLeft_apply]
-  ring
-
-private lemma nine3_B_zmodRefl_ne_one (hp : p.Prime) (hp2 : p ≠ 2) (c : ZMod p) :
-    zmodRefl p c ≠ 1 := by
-  intro h
-  have h0 : (2 : ZMod p) * c = 0 := by
-    have hc := congrArg (fun e : Equiv.Perm (ZMod p) => e 0) h
-    simpa [zmodRefl, Equiv.subLeft] using hc
-  have h1 : (2 : ZMod p) * c = 2 := by
-    have hc := congrArg (fun e : Equiv.Perm (ZMod p) => e 1) h
-    have h1' : (2 : ZMod p) * c - 1 = 1 := by simpa [zmodRefl, Equiv.subLeft] using hc
-    calc (2 : ZMod p) * c = ((2 : ZMod p) * c - 1) + 1 := (sub_add_cancel _ _).symm
-      _ = 1 + 1 := by rw [h1']
-      _ = 2 := by norm_num
-  exact nine3_B_two_ne_zero hp hp2 (by rw [← h1, h0])
 
 private lemma nine3_B_zmodRefl_mul_ne_one (hp : p.Prime) (hp2 : p ≠ 2) {r s : ZMod p}
     (hrs : r ≠ s) : zmodRefl p r * zmodRefl p s ≠ 1 := by
@@ -58,15 +25,15 @@ private lemma nine3_B_zmodRefl_mul_ne_one (hp : p.Prime) (hp2 : p ≠ 2) {r s : 
     have hkey : (2 : ZMod p) * (r - s) = 2 * r - (2 * s - 0) := by ring
     rw [hkey]
     exact h0
-  exact mul_ne_zero (nine3_B_two_ne_zero hp hp2) (sub_ne_zero.mpr hrs) h2
+  exact mul_ne_zero (two_ne_zero_zmod hp hp2) (sub_ne_zero.mpr hrs) h2
 
 omit [Finite Γ] in
 private lemma nine3_B_conj_mem_fibre {m : ℕ} (h : Nine3OddFrame p m π D) {a c : ZMod p}
     {d e : Γ} (hd : d ∈ nine3FibreSet π D a) (he : e ∈ nine3FibreSet π D c) :
     e * d * e⁻¹ ∈ nine3FibreSet π D (2 * c - a) := by
   refine ⟨h.conj d hd.1 e, ?_⟩
-  rw [map_mul, map_mul, map_inv, hd.2, he.2, nine3_B_zmodRefl_inv]
-  exact nine3_B_zmodRefl_conj c a
+  rw [map_mul, map_mul, map_inv, hd.2, he.2, nine3_zmodRefl_inv]
+  exact nine3_zmodRefl_conj c a
 
 omit [Finite Γ] in
 private lemma nine3_B_image_conj_fibre {m : ℕ} (h : Nine3OddFrame p m π D) {a c : ZMod p}
@@ -80,7 +47,7 @@ private lemma nine3_B_image_conj_fibre {m : ℕ} (h : Nine3OddFrame p m π D) {a
   · intro hx
     have he' : e⁻¹ ∈ nine3FibreSet π D c := by
       have heq : e⁻¹ = e := inv_eq_of_mul_eq_one_right (h.sq e he.1)
-      exact ⟨by simpa [heq] using he.1, by rw [map_inv, he.2, nine3_B_zmodRefl_inv]⟩
+      exact ⟨by simpa [heq] using he.1, by rw [map_inv, he.2, nine3_zmodRefl_inv]⟩
     have h2 : e⁻¹ * x * (e⁻¹)⁻¹ ∈ nine3FibreSet π D a := by
       have h2' := nine3_B_conj_mem_fibre h hx he'
       rwa [show 2 * c - (2 * c - a) = a by ring] at h2'
@@ -94,44 +61,6 @@ private lemma nine3_B_map_conj_closure {m : ℕ} (h : Nine3OddFrame p m π D) {a
     Subgroup.map (MulAut.conj e).toMonoidHom (Subgroup.closure (nine3FibreSet π D a)) =
       Subgroup.closure (nine3FibreSet π D (2 * c - a)) := by
   rw [MonoidHom.map_closure, nine3_B_image_conj_fibre h he]
-
-private lemma nine3_B_card_sup_mul_card_inf_of_le_normalizer {G : Type*} [Group G] [Finite G]
-    (A B : Subgroup G) (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) =
-      Nat.card A * Nat.card B := by
-  let G' : Subgroup G := A ⊔ B
-  have hAG' : A ≤ G' := le_sup_left
-  have hBG' : B ≤ G' := le_sup_right
-  have hG'N : G' ≤ Subgroup.normalizer (A : Set G) := sup_le Subgroup.le_normalizer hB
-  have : (A.subgroupOf G').Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hAG').mpr hG'N
-  have hsup : A.subgroupOf G' ⊔ B.subgroupOf G' = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hAG' hBG']
-    exact Subgroup.subgroupOf_self (H := A ⊔ B)
-  have hidx : (A.subgroupOf G').index = (A.subgroupOf G').relIndex (B.subgroupOf G') := by
-    rw [← Subgroup.relIndex_top_right (H := A.subgroupOf G'), ← hsup]
-    exact Subgroup.relIndex_sup_left (H := B.subgroupOf G') (K := A.subgroupOf G')
-  have hcardA : Nat.card ↥(A.subgroupOf G') = Nat.card A :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAG').toEquiv
-  have hcardB : Nat.card ↥(B.subgroupOf G') = Nat.card B :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBG').toEquiv
-  have hcardI : Nat.card ↥(A.subgroupOf G' ⊓ B.subgroupOf G') = Nat.card ↥(A ⊓ B) := by
-    have heq : A.subgroupOf G' ⊓ B.subgroupOf G' = (A ⊓ B).subgroupOf G' := by
-      ext x; simp [Subgroup.mem_subgroupOf, Subgroup.mem_inf]
-    rw [heq]
-    exact Nat.card_congr
-      (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans le_sup_left)).toEquiv
-  have h1 : Nat.card ↥(A.subgroupOf G') * (A.subgroupOf G').index = Nat.card ↥G' :=
-    Subgroup.card_mul_index (H := A.subgroupOf G')
-  have h2 : (A.subgroupOf G').relIndex (B.subgroupOf G') *
-      Nat.card ↥(A.subgroupOf G' ⊓ B.subgroupOf G') = Nat.card ↥(B.subgroupOf G') :=
-    Subgroup.relIndex_mul_card (H := A.subgroupOf G') (K := B.subgroupOf G')
-  rw [hidx, hcardA] at h1
-  rw [hcardI, hcardB] at h2
-  have h1' : Nat.card (A ⊔ B : Subgroup G) =
-      Nat.card A * (A.subgroupOf G').relIndex (B.subgroupOf G') := h1.symm
-  rw [h1', ← h2]
-  ring
 
 private def nine3_B_gen (π : Γ →* Equiv.Perm (ZMod p)) (D : Set Γ) : Set Γ :=
   {x | ∃ d ∈ D, ∃ e ∈ D, π d = π e ∧ x = d * e}
@@ -174,7 +103,7 @@ private lemma nine3_B_Q0_le_ker (_hp : p.Prime) (_hp2 : p ≠ 2) {m : ℕ}
   rw [map_mul]
   obtain ⟨c, hc⟩ := h.refl d hd
   have hec : π e = zmodRefl p c := by rw [← hde]; exact hc
-  rw [hc, hec, nine3_B_zmodRefl_sq]
+  rw [hc, hec, nine3_zmodRefl_mul_self]
 
 private noncomputable def nine3_B_repSub {m : ℕ} (h : Nine3OddFrame p m π D) (hm : 0 < m)
     (c : ZMod p) : ↥(nine3FibreSet π D c) :=
@@ -267,7 +196,7 @@ private lemma nine3_B_quotient_card (hp : p.Prime) (hp2 : p ≠ 2) {m : ℕ}
       exact hh
     have hpi : π (nine3_B_repSub h hm r : Γ) = 1 := MonoidHom.mem_ker.mp (hNker hmem)
     rw [(nine3_B_repSub h hm r).2.2] at hpi
-    exact nine3_B_zmodRefl_ne_one hp hp2 r hpi
+    exact nine3_zmodRefl_ne_one hp hp2 r hpi
   have hB1 : (QuotientGroup.mk' N) (nine3_B_repSub h hm s : Γ) ≠ 1 := by
     intro hh
     have hmem : (nine3_B_repSub h hm s : Γ) ∈ N := by
@@ -275,7 +204,7 @@ private lemma nine3_B_quotient_card (hp : p.Prime) (hp2 : p ≠ 2) {m : ℕ}
       exact hh
     have hpi : π (nine3_B_repSub h hm s : Γ) = 1 := MonoidHom.mem_ker.mp (hNker hmem)
     rw [(nine3_B_repSub h hm s).2.2] at hpi
-    exact nine3_B_zmodRefl_ne_one hp hp2 s hpi
+    exact nine3_zmodRefl_ne_one hp hp2 s hpi
   have hAB1 : (QuotientGroup.mk' N) (nine3_B_repSub h hm r : Γ) *
       (QuotientGroup.mk' N) (nine3_B_repSub h hm s : Γ) ≠ 1 := by
     intro hh
@@ -335,7 +264,7 @@ theorem nine3OddFrame_ker_eq (hp : p.Prime) (hp2 : p ≠ 2) (h : Nine3OddFrame p
     exact heq.symm
 
 omit [Finite Γ] in
-private lemma nine3_B_closure_comm {m : ℕ} (h : Nine3OddFrame p m π D) {c : ZMod p}
+public lemma nine3_B_closure_comm {m : ℕ} (h : Nine3OddFrame p m π D) {c : ZMod p}
     {x y : Γ} (hx : x ∈ Subgroup.closure (nine3FibreSet π D c))
     (hy : y ∈ Subgroup.closure (nine3FibreSet π D c)) : x * y = y * x := by
   have hcomm : (nine3FibreSet π D c).Pairwise Commute := fun a ha b hb _ =>
@@ -348,7 +277,7 @@ private lemma nine3_B_closure_comm {m : ℕ} (h : Nine3OddFrame p m π D) {c : Z
   simpa using congrArg Subtype.val hxy
 
 omit [Finite Γ] in
-private lemma nine3_B_E_sq {m : ℕ} (h : Nine3OddFrame p m π D) {c : ZMod p} {x : Γ}
+public lemma nine3_B_E_sq {m : ℕ} (h : Nine3OddFrame p m π D) {c : ZMod p} {x : Γ}
     (hx : x ∈ Subgroup.closure (nine3FibreSet π D c)) : x * x = 1 := by
   induction hx using Subgroup.closure_induction with
   | mem y hy => exact h.sq y hy.1
@@ -408,7 +337,7 @@ private lemma nine3_B_map_conj_Z_le {m : ℕ} (h : Nine3OddFrame p m π D) {r s 
   have h1 : d * (y * d * y⁻¹) ∈ Subgroup.closure (nine3FibreSet π D r) ⊓ π.ker := by
     refine ⟨Subgroup.mul_mem _ (Subgroup.subset_closure hd) (Subgroup.subset_closure hyconj), ?_⟩
     change π (d * (y * d * y⁻¹)) = 1
-    rw [map_mul, hd.2, hyconj.2, nine3_B_zmodRefl_sq]
+    rw [map_mul, hd.2, hyconj.2, nine3_zmodRefl_mul_self]
   have hkey : d * y * d⁻¹ = (d * (y * d * y⁻¹)) * y := by
     rw [inv_eq_of_mul_eq_one_right (h.sq d hd.1)]
     group
@@ -526,7 +455,7 @@ private lemma nine3_B_exists_conj_Z {m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
         (Subgroup.closure (nine3FibreSet π D 0) ⊓ π.ker) =
       Subgroup.closure (nine3FibreSet π D c) ⊓ π.ker := by
   have : Fact p.Prime := ⟨hp⟩
-  have h2 : (2 : ZMod p) ≠ 0 := nine3_B_two_ne_zero hp hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp hp2
   let t : ZMod p := c * (2 : ZMod p)⁻¹
   have ht : 2 * t - 0 = c := by
     have h22 : (2 : ZMod p) * 2⁻¹ = 1 := mul_inv_cancel₀ h2
@@ -535,14 +464,6 @@ private lemma nine3_B_exists_conj_Z {m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       _ = c := by rw [h22, one_mul]
   exact ⟨(nine3_B_repSub h hm t : Γ), by
     rw [nine3_B_map_conj_Z_inf h (a := 0) (c := t) (nine3_B_repSub h hm t).2, ht]⟩
-
-private lemma nine3_B_mem_normalizer_conj {G : Type*} [Group G] {H : Subgroup G} {g x : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) (hx : x ∈ H) : g * x * g⁻¹ ∈ H := by
-  have hmap := Subgroup.mem_normalizer_iff_map_conj_eq.mp hg
-  have : (MulAut.conj g).toMonoidHom x ∈ H := by
-    rw [← hmap]
-    exact ⟨x, hx, rfl⟩
-  simpa using this
 
 omit [Finite Γ] in
 private lemma nine3_B_map_conj_Y_le {m : ℕ} (h : Nine3OddFrame p m π D) {r s : ZMod p}
@@ -601,8 +522,8 @@ theorem nine3OddFrame_ker_eq_sup (hp : p.Prime) (hp2 : p ≠ 2) (h : Nine3OddFra
     have hde_mem : d * e ∈ Subgroup.closure (nine3FibreSet π D c) ⊓ π.ker :=
       ⟨Subgroup.mul_mem _ (Subgroup.subset_closure ⟨hd, hc⟩)
           (Subgroup.subset_closure ⟨he, hec⟩),
-        by change π (d * e) = 1; rw [map_mul, hc, hec, nine3_B_zmodRefl_sq]⟩
-    have h2 : (2 : ZMod p) ≠ 0 := nine3_B_two_ne_zero hp hp2
+        by change π (d * e) = 1; rw [map_mul, hc, hec, nine3_zmodRefl_mul_self]⟩
+    have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp hp2
     let t : ZMod p := (r + c) * (2 : ZMod p)⁻¹
     have ht : 2 * t - r = c := by
       have h22 : (2 : ZMod p) * 2⁻¹ = 1 := mul_inv_cancel₀ h2
@@ -852,12 +773,12 @@ theorem nine3OddFrame_card_ker (hp : p.Prime) (hp2 : p ≠ 2) (h : Nine3OddFrame
           rw [commutatorElement_def]
           rw [show x * y * x⁻¹ * y⁻¹ = x * (y * x⁻¹ * y⁻¹) by group]
           exact Subgroup.mul_mem _ hx
-            (nine3_B_mem_normalizer_conj (hQN0 hy.2) (Subgroup.inv_mem _ hx))
+            (uq_conj_mem (hQN0 hy.2) (Subgroup.inv_mem _ hx))
         have h2 : ⁅x, y⁆ ∈ Z 1 := by
           rw [commutatorElement_def]
           rw [show x * y * x⁻¹ * y⁻¹ = (x * y * x⁻¹) * y⁻¹ by group]
           exact Subgroup.mul_mem _
-            (nine3_B_mem_normalizer_conj (hQN1 hx.2) hy) (Subgroup.inv_mem _ hy)
+            (uq_conj_mem (hQN1 hx.2) hy) (Subgroup.inv_mem _ hy)
         have hmem : ⁅x, y⁆ ∈ Z 0 ⊓ Z 1 := ⟨h1, h2⟩
         rw [hCbot, Subgroup.mem_bot] at hmem
         exact hmem
@@ -866,12 +787,12 @@ theorem nine3OddFrame_card_ker (hp : p.Prime) (hp2 : p ≠ 2) (h : Nine3OddFrame
           rw [commutatorElement_def]
           rw [show x * y * x⁻¹ * y⁻¹ = (x * y * x⁻¹) * y⁻¹ by group]
           exact Subgroup.mul_mem _
-            (nine3_B_mem_normalizer_conj (hQN0 hx.2) hy) (Subgroup.inv_mem _ hy)
+            (uq_conj_mem (hQN0 hx.2) hy) (Subgroup.inv_mem _ hy)
         have h2 : ⁅x, y⁆ ∈ Z 1 := by
           rw [commutatorElement_def]
           rw [show x * y * x⁻¹ * y⁻¹ = x * (y * x⁻¹ * y⁻¹) by group]
           exact Subgroup.mul_mem _ hx
-            (nine3_B_mem_normalizer_conj (hQN1 hy.2) (Subgroup.inv_mem _ hx))
+            (uq_conj_mem (hQN1 hy.2) (Subgroup.inv_mem _ hx))
         have hmem : ⁅x, y⁆ ∈ Z 0 ⊓ Z 1 := ⟨h1, h2⟩
         rw [hCbot, Subgroup.mem_bot] at hmem
         exact hmem

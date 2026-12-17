@@ -75,13 +75,6 @@ theorem card_le_two_of_le_normal (hk : ∀ j : ℕ, k ≠ 2 ^ j) {N V : Subgroup
     ((ZMod.natCast_eq_zero_iff _ k).mp h0)
   exact hk m hm
 
-theorem exists_eq_r_of_odd {g : DihedralGroup k} (hg : Odd (orderOf g)) : ∃ i, g = r i := by
-  cases g with
-  | r i => exact ⟨i, rfl⟩
-  | sr i =>
-    rw [orderOf_sr] at hg
-    exact absurd hg (by decide)
-
 theorem orderOf_r_two_pow {a m : ℕ} (hk : k = 2 ^ a * m) (hm : 2 ≤ m) :
     orderOf (r ((2 ^ a : ℕ) : ZMod k)) = m := by
   have hpos : 0 < 2 ^ a := pow_pos two_pos a

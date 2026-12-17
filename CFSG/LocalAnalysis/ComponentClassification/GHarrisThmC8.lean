@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisThmC7
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public noncomputable section
 
@@ -13,16 +14,6 @@ open Matrix Subgroup
 theorem card_GL4 : Nat.card GL4 = 20160 := by
   rw [Matrix.card_GL_field, ZMod.card]
   decide
-
-theorem card_A5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
-theorem card_mulAut_A5 : Nat.card (MulAut (alternatingGroup (Fin 5))) = 120 := by
-  rw [← Nat.card_congr (Equiv.ofBijective _
-    (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 5 (by norm_num)
-      (by norm_num))), Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
 
 theorem toMat_ofMat (M : M4) : (M4c.ofMat M).toMat = M := by
   ext i j
@@ -75,7 +66,7 @@ theorem iso_a5
   have hLn : L.Normal := P.a5_normal hk hC hmem
   have hιinj : Function.Injective ι := P.a5Hom_injective _ hmem
   let eL : alternatingGroup (Fin 5) ≃* L := ι.ofInjective hιinj
-  have hcardL : Nat.card L = 60 := by rw [← Nat.card_congr eL.toEquiv, card_A5]
+  have hcardL : Nat.card L = 60 := by rw [← Nat.card_congr eL.toEquiv, card_alternatingGroup_fin_five]
   have hZL : ∀ l ∈ L, (∀ l' ∈ L, l * l' = l' * l) → l = 1 := by
     rintro _ ⟨p, rfl⟩ hc
     have hp : p ∈ center (alternatingGroup (Fin 5)) := mem_center_iff.mpr fun q =>
@@ -99,7 +90,7 @@ theorem iso_a5
   have hcard : Nat.card G = Nat.card κ.ker * Nat.card κ.range := by
     rw [← index_ker κ, card_mul_index]
   have hrange120 : Nat.card κ.range ∣ 120 := by
-    rw [← card_mulAut_A5, Nat.card_congr (MulAut.congr eL).toEquiv]
+    rw [← RankThree.PartTwo.Sec15.Proof15Res8Diag.card_mulAut_five, Nat.card_congr (MulAut.congr eL).toEquiv]
     exact card_subgroup_dvd_card _
   have hrange60 : 60 ∣ Nat.card κ.range := by
     have hinj : Function.Injective (κ.comp L.subtype) := by

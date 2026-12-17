@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.Setup
 public import CFSG.HardMathSupport.RichardWeiss.Proving.A5PairCarmichaelTriple
 public import CFSG.HardMathSupport.RichardWeiss.Proving.ConjugateGeneration
 public import CFSG.HardMathSupport.RichardWeiss.Proving.ConjugateGenerator
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -15,14 +17,6 @@ open CFSG.CGT.PushingUpLit.CGT6 CFSG.HardMathSupport.RichardWeiss.RecognitionPre
 open CFSG.HardMathSupport.RichardWeiss.Proving
 
 variable {S : Type} [Group S]
-
-theorem map_conj_conj_aux (Y : Subgroup S) (k g1 : S) :
-    (Y.map (MulAut.conj g1).toMonoidHom).map (MulAut.conj k).toMonoidHom =
-      Y.map (MulAut.conj (k * g1)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext y
-  simp [MulAut.conj_apply, mul_assoc]
 
 theorem orderOf_three_of_dGen {Y : Subgroup S} (hY : Nat.card Y = 3) {p : S} (hp : IsDGen Y p) :
     orderOf p = 3 := by
@@ -68,10 +62,10 @@ theorem no_tri_of_noA5 [Finite S] {Y : Subgroup S} (hY : Nat.card Y = 3)
     fin_cases i <;> fin_cases j <;> try exact absurd rfl hij
     · exact hxy
     · exact hxz
-    · exact NoA5.sq_comm hxy
+    · exact sq_swap_eq_one hxy
     · exact hyz
-    · exact NoA5.sq_comm hxz
-    · exact NoA5.sq_comm hyz
+    · exact sq_swap_eq_one hxz
+    · exact sq_swap_eq_one hyz
   have hne := hx.ne_one hY
   obtain ⟨g, hg⟩ := hx
   exact hno (hasA5Pair_of_carmichael_triple Y a h3 h2 hne ⟨g, hg⟩)
@@ -98,7 +92,7 @@ theorem noA5Branch : NoA5Branch := by
               Subgroup.zpowers (k * p * k⁻¹) := by
             rw [MonoidHom.map_zpowers]; simp [MulAut.conj_apply]
           have hkg : k * g1 = g2 := by simp [hk]
-          rw [← e1, h1, map_conj_conj_aux, hkg, ← h2]
+          rw [← e1, h1, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, hkg, ← h2]
         have := (zpowers_eq_zpowers_iff_of_orderOf_three (orderOf_three_of_dGen hY hkD)
           (orderOf_three_of_dGen hY hqD)).mp hz.symm
         refine ⟨g1 * g2⁻¹, ?_⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.FiveActionRedAbstract
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.FiveActionRedRealize
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.LiftingStructure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -63,7 +64,7 @@ theorem false_of_trivial_atom (hFV : FiveAction.FixedVector) (hq2 : q ≠ 2)
       exact inf_le_right.trans (frattini_le_liftSub T)
     have hLY : R ⊔ A ≤ Subgroup.normalizer (Y : Set G) := by
       have hLT := le_normalizer_liftSub hLD T hT
-      refine le_normalizer_of_conj_mem fun c hc g hg => ?_
+      refine le_normalizer_of_forall_conj fun c hc g hg => ?_
       exact ⟨(Subgroup.mem_normalizer_iff.mp (hLX hc) g).mp hg.1,
         (Subgroup.mem_normalizer_iff.mp (hLT hc) g).mp hg.2⟩
     rcases hd.irr.2.2 Y hΦY inf_le_left hLY with hY | hY

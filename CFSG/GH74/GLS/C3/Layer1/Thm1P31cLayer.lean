@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.C3.Layer1.Thm1P31cFix
 public import CFSG.GH74.GLS.C3.Layer1.Thm1Layer
 public import CFSG.ClassicalInvolution.PerfectCase.Basic
 public import CFSG.GroupTheory.QuasiDihedralFusion.CharPowerSL2
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -24,7 +25,7 @@ theorem le_ker_of_odd_normal {A B : Type} [Group A] [Group B] (ρ : A →* B)
     Subgroup.card_dvd_of_surjective (f := ρ.subgroupMap N) (ρ.subgroupMap_surjective N)
   have hcop : Nat.Coprime 2 (Nat.card (N.map ρ)) :=
     Nat.coprime_two_left.2 (Odd.of_dvd_nat hodd hdvd)
-  have hle := GroupTheory.le_pPrimeCore_of_normal hNB hcop
+  have hle := LocalAnalysis.ComponentInitial.le_pPrimeCore hNB hcop
   rw [hB] at hle
   have h1 : ρ a ∈ (⊥ : Subgroup B) := hle ⟨a, ha, rfl⟩
   exact Subgroup.mem_bot.1 h1
@@ -37,20 +38,7 @@ theorem pPrimeCore_eq_ker_of_odd {A B : Type} [Group A] [Finite A] [Group B] (ρ
   · have hodd' : Odd (Nat.card (pPrimeCore 2 A)) :=
       Nat.coprime_two_left.1 (pPrimeCore_coprime_card (p := 2) (G := A))
     exact le_ker_of_odd_normal ρ hρ hB pPrimeCore_normal hodd'
-  · exact GroupTheory.le_pPrimeCore_of_normal (MonoidHom.normal_ker ρ) (Nat.coprime_two_left.2 hodd)
-
-theorem pPrimeCore_eq_bot_of_simple {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
-    (hna : ∃ a b : S, a * b ≠ b * a) : pPrimeCore 2 S = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases hS.eq_bot_or_eq_top_of_normal (pPrimeCore 2 S) with h | h
-  · exact h
-  · exfalso
-    have hodd : Odd (Nat.card S) := by
-      have h1 := Nat.coprime_two_left.1 (pPrimeCore_coprime_card (p := 2) (G := S))
-      rwa [h, Subgroup.card_top] at h1
-    have hsolv : Group.IsSolvable S := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-    have hq : CFSG.IsQuasisimple S := (LocalCores.isQuasisimple_of_isSimpleGroup hna).1
-    exact not_isSolvable_of_open_isQuasisimple (CatalogueBAlternating.quasisimple_iff_native.1 hq) hsolv
+  · exact LocalAnalysis.ComponentInitial.le_pPrimeCore (MonoidHom.normal_ker ρ) (Nat.coprime_two_left.2 hodd)
 
 theorem exists_twoComponent_of_surj {A Y₁ : Type} [Group A] [Finite A] [Group Y₁] (ρ : A →* Y₁)
     (hρ : Function.Surjective ρ) (hodd : Odd (Nat.card ρ.ker))
@@ -64,7 +52,7 @@ theorem exists_twoComponent_of_surj {A Y₁ : Type} [Group A] [Finite A] [Group 
   set M : Subgroup A := S.comap ρ with hMdef
   have hMn : M.Normal := inferInstance
   have hMsub : Open.IsSubnormal M ⊤ :=
-    Components.chain_of_mathlib_subnormal (Subgroup.Normal.isSubnormal hMn)
+    Open.IsSubnormal.of_mathlib (Subgroup.Normal.isSubnormal hMn)
   let ρM : ↥M →* ↥S := (ρ.comp M.subtype).codRestrict S (fun m => m.2)
   have hρM : Function.Surjective ρM := by
     intro s
@@ -81,7 +69,7 @@ theorem exists_twoComponent_of_surj {A Y₁ : Type} [Group A] [Finite A] [Group 
   have hkerModd : Odd (Nat.card ρM.ker) :=
     Odd.of_dvd_nat hodd (Subgroup.card_dvd_of_injective ι hι)
   have hMcore : pPrimeCore 2 ↥M = ρM.ker :=
-    pPrimeCore_eq_ker_of_odd ρM hρM hkerModd (pPrimeCore_eq_bot_of_simple hS hSna)
+    pPrimeCore_eq_ker_of_odd ρM hρM hkerModd (Stage2.Bender.Thm2.L102.pPrimeCore_eq_bot_of_simple hS hSna)
   let eM : (↥M ⧸ pPrimeCore 2 ↥M) ≃* ↥S :=
     (QuotientGroup.quotientMulEquivOfEq hMcore).trans
       (QuotientGroup.quotientKerEquivOfSurjective ρM hρM)
@@ -89,7 +77,7 @@ theorem exists_twoComponent_of_surj {A Y₁ : Type} [Group A] [Finite A] [Group 
   let eM₀ : (↥M ⧸ Open.componentClassificationOddCore ↥M) ≃* ↥S :=
     (QuotientGroup.quotientMulEquivOfEq (CatalogueBAlternating.primeCore_two_eq_oddCore ↥M).symm).trans eM
   have hq : Open.IsQuasisimple (↥M ⧸ Open.componentClassificationOddCore ↥M) :=
-    Components.quasisimple_of_equiv eM₀ (CatalogueBAlternating.quasisimple_iff_native.1 hqS)
+    Open.IsQuasisimple.of_mulEquiv eM₀ (CatalogueBAlternating.quasisimple_iff_native.1 hqS)
   obtain ⟨L, hLM, hL, hmap⟩ := exists_isTwoComponent_le M hMsub hq
   refine ⟨L, hL, hLM, fun m hm hm2 => ?_, ?_⟩
   · exact mem_of_orderOf_eq_two_of_map_eq hLM hL.1 hMsub hmap hm hm2
@@ -102,23 +90,6 @@ end LayerLift
 section LayerComp
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_noncomm_of_quasisimple {Q : Type} [Group Q] (hK : CFSG.IsQuasisimple Q) :
-    ∃ a b : Q, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := hK.2.2
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨a', b', fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
-
-theorem center_eq_bot_of_simple' {S : Type} [Group S] (hs : IsSimpleGroup S)
-    (hna : ∃ a b : S, a * b ≠ b * a) : Subgroup.center S = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    apply hab
-    exact (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a
 
 theorem exists_layer_comp {x w z u : G} {K : Subgroup G}
     (hKC : K ≤ centralizer ({x} : Set G))
@@ -146,7 +117,7 @@ theorem exists_layer_comp {x w z u : G} {K : Subgroup G}
     (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F₀)).range
   have hSn : S.Normal := Glauberman.Dickson.MaxSubfield.toPGL_range_normal hoddpp h3
   have hSq : CFSG.IsQuasisimple ↥S := ComponentClassification.CatalogueBLinearTwo.pglPSLRange_quasisimple F₀ h3
-  have hSna : ∃ a b : ↥S, a * b ≠ b * a := exists_noncomm_of_quasisimple hSq
+  have hSna : ∃ a b : ↥S, a * b ≠ b * a := PumpCalc.exists_noncomm_of_isQuasisimple' hSq
   let eS : GorensteinWalter.PSL2 F₀ ≃* ↥S :=
     MonoidHom.ofInjective Matrix.ProjectiveSpecialLinearGroup.toPGL_injective
   have hSs : IsSimpleGroup ↥S := by

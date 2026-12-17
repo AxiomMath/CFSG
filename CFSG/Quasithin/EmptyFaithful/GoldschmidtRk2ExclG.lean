@@ -203,7 +203,7 @@ theorem levUp_modO2 (h : RkData L SL ρ U P) (j : Fin 2) :
 
 theorem not_isShort2_levUp (h : RkData L SL ρ U P) (hch : CharTwo L) (j : Fin 2) :
     ¬ IsShort2 (levUp L ρ (P j)) := fun hshort =>
-  not_blockIrred_lev h.surj h.q_le (charTwo_iff_internal.1 hch) h.pkg j (h.kerTwo j)
+  not_blockIrred_lev h.surj h.q_le (F6.charTwo_iff_centralizer_le.1 hch) h.pkg j (h.kerTwo j)
     (BlockIrred.of_map L.subtype L.subtype_injective (IsShort2.blockIrred hshort))
 
 end Data

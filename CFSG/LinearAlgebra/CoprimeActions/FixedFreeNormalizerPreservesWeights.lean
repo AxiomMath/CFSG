@@ -135,7 +135,7 @@ theorem commutes_if_weights_span {F V E : Type*} [Field F] [AddCommGroup V] [Mod
       have := DFunLike.congr_fun hfix (α⁻¹ h)
       simpa using this.symm
     rw [e] at hs
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [hs g, hv g, map_smul]
 
 end CFSG.LinearAlgebra.CoprimeActions.FixedFreeNormalizerPreservesWeights

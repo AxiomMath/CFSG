@@ -7,8 +7,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 public meta import CFSG.Sporadic.SuzOddCore.CTICheck
 public import Certificates.Certificate2289
 public import Certificates.Certificate2293
-public import Certificates.Certificate2296
-public import Certificates.Certificate2306
 public meta import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.Open.LocalVocabulary

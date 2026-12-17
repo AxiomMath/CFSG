@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.K1510R.Syl
 public import CFSG.RankThree.PartOne.N143.Sec159FiveList
 import CFSG.RankThree.PartOne.S10.EmbeddingFixedResidual
 import CFSG.RankThree.PartOne.S10.SelectedPrimeNormalizeThetaComponents
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -51,7 +52,7 @@ theorem core_reg
     (by rw [Nat.card_zpowers, hordx]; exact dvd_pow_self p (by norm_num))
     (by rw [hEcard]; exact pow_dvd_pow p (by norm_num)) (Subgroup.zpowers_le.2 hxE)
   have hxA₃' : x ∈ A₃ := hxA₃ (Subgroup.mem_zpowers x)
-  have hA₃el : IsElementaryAbelian p ↥A₃ := Sec159.isElementaryAbelian_of_le hEel hA₃E
+  have hA₃el : IsElementaryAbelian p ↥A₃ := AlphaTheory.isElementaryAbelian_of_le_alpha hEel hA₃E
   have hNA : ∀ B : Subgroup G, B ≤ A₃ → ¬ IsCyclic ↥B →
       Subgroup.normalizer (B : Set G) ≤ lieNormalizer p E := fun B hBA hBcyc =>
     hNn B (hBA.trans hA₃E) hBcyc
@@ -62,7 +63,7 @@ theorem core_reg
     (Subgroup.mem_centralizer_singleton_iff.1 (hXC hy)).symm
   have hXtop : X ≠ ⊤ := by
     intro htop
-    exact EmbeddingFixedResidual.centralizer_ne_top_of_simple hnonab hx1
+    exact HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hnonab hx1
       (eq_top_iff.2 (htop ▸ hXC))
   have hKX : CFSG.IsKGroup ↥X := hKP X hXtop
   obtain ⟨V, hVdef⟩ : ∃ V : Subgroup G, V = inSubgroup (aschbacherSolvableCore p) X := ⟨_, rfl⟩
@@ -148,9 +149,9 @@ theorem core_reg
       p5 := hp5
       sup := by rw [← Subgroup.subgroupOf_sup hXM hEM, ← hM₀, Subgroup.subgroupOf_self]
       Eel := Sec159Tr.isElementaryAbelian_subgroupOf hEel
-      Ecard := (Sec159Tr.card_subgroupOf hEM).trans hEcard
+      Ecard := (LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hEM).trans hEcard
       AE := fun y hy => Subgroup.mem_subgroupOf.2 (hA₃E (Subgroup.mem_subgroupOf.1 hy))
-      Acard := (Sec159Tr.card_subgroupOf hAM).trans hA₃card
+      Acard := (LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hAM).trans hA₃card
       θp := (solvable_prime_complement_core_characterization hp).2.2.1
       quasi := CFSG.LocalCores.isQuasisimple_of_mulEquiv ε
         (isQuasisimple_thetaQuotient_of_mem_thetaComponentsAt hp hXx)
@@ -203,7 +204,7 @@ theorem core_reg
       XN := fun hle => hXN (fun y hy =>
         Subgroup.mem_subgroupOf.1 (hle (show (⟨y, hXM hy⟩ : ↥M₀) ∈ X.subgroupOf M₀ from hy))) }
   have hKX' : CFSG.IsKGroup ↥(X.subgroupOf M₀) :=
-    Sec159Cfg.isKGroup_of_surjective hKX e.symm.toMonoidHom e.symm.surjective
+    IsKGroup.of_surjective hKX e.symm.toMonoidHom e.symm.surjective
   have hrk' : Census3.TheoremThreeList
       ((↥(X.subgroupOf M₀) ⧸ aschbacherSolvableCore p ↥(X.subgroupOf M₀)) ⧸
         Subgroup.center (↥(X.subgroupOf M₀) ⧸ aschbacherSolvableCore p ↥(X.subgroupOf M₀))) :=

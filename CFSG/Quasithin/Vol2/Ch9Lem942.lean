@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch9Prop941
 public import CFSG.Quasithin.Vol2.Ch3Sec2Prop3210Six
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -121,7 +123,7 @@ theorem centralizer_pair_le (h36 : A36ForSQTK) (h312 : A312ForSQTK)
     hv1).2 hxv
   have h3 := (hc.prop941 h36 h312 h314 h37 h38 h39 h37c h38c h3104 h3108 hFa hFb h2 hX₁ hu
     hu1).2 hxu
-  have h4 := Xi.mem_normalizer_sup h1 h3
+  have h4 := mem_normalizer_sup_of_mem h1 h3
   rwa [hc.sup_lPt_eq h37c h38c hK4 hX₀ hX₁ hne] at h4
 
 end IsCoord

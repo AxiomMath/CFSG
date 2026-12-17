@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.KS21FusionCore
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -75,28 +76,9 @@ theorem AutThree.of_mulEquiv {M M' : Type} [Group M] [Group M'] {n : ℕ} (e : M
     change e (p * e.symm x * p⁻¹) = e p * x * (e p)⁻¹
     rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
 
-theorem center_eq_bot_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : Subgroup.center X = ⊥) : Subgroup.center Y = ⊥ := by
-  rw [eq_bot_iff]
-  intro y hy
-  have hx : e.symm y ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff] at hy ⊢
-    intro x
-    have := hy (e x)
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, this]
-  rw [h, Subgroup.mem_bot] at hx
-  rw [Subgroup.mem_bot, ← MulEquiv.apply_symm_apply e y, hx, map_one]
-
-theorem mulAut_mul_conj_mul_inv {M : Type} [Group M] (φ : MulAut M) (g : M) :
-    φ * MulAut.conj g * φ⁻¹ = MulAut.conj (φ g) := by
-  ext x
-  rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul,
-    map_inv, MulAut.apply_inv_self]
-
 theorem conj_range_normal {M : Type} [Group M] :
     (MulAut.conj : M →* MulAut M).range.Normal :=
-  ⟨fun _ ⟨g, hg⟩ φ => ⟨φ g, by rw [← hg, mulAut_mul_conj_mul_inv]⟩⟩
+  ⟨fun _ ⟨g, hg⟩ φ => ⟨φ g, by rw [← hg, mul_conj_mul_inv]⟩⟩
 
 theorem mem_range_conj_of_sq_mem {M : Type} [Group M] {α : MulAut M}
     (h2 : α ^ 2 ∈ (MulAut.conj : M →* MulAut M).range) (h3 : ∃ k : ℕ, α ^ 3 ^ k = 1) :

@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.TA3SmallTwinOutL4
 public import CFSG.ClassicalInvolution.Q3.TA3SmallTwinDefs
 public import CFSG.RankThree.PartOne.AUTSL.Interface
+import CFSG.Mathlib.LinearAlgebra.Matrix.Trace
+import CFSG.Mathlib.Tactic.Matrix.Swaps
 
 public section
 
@@ -137,7 +139,7 @@ theorem sl4_aut_dichotomy [Finite F] (h2 : (2 : F) ≠ 0) (β : MulAut SL(4, F))
 
 theorem sl4FrameOuterQ8Free_holds : SL4FrameOuterQ8Free := by
   intro F _ _ hF
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card (Nat.odd_iff.2 (by omega))
+  have h2 : (2 : F) ≠ 0 := Models.two_ne_zero_of_odd_natCard (Nat.odd_iff.2 (by omega))
   set M := ModelData.lin F with hM
   let e : SL(4, F) ≃* ↥M.K4 := Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 4 F
   have he : ∀ g : SL(4, F), (((e g : ↥M.K4) : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) =

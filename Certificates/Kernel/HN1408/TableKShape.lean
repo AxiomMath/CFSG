@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.HN1408.TableKGrp
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.CheckSpec
 
 public section
 
@@ -168,7 +169,7 @@ theorem n_triv : ∀ p : Fin 1408,
   have hw : specWord classz.centGens (nSpec1.getD 3 []) ∈ nWords1 := by
     change _ ∈ nSpec1.map (specWord classz.centGens)
     exact List.mem_map.2 ⟨_, (by decide : nSpec1.getD 3 [] ∈ nSpec1), rfl⟩
-  exact blkTrivOK_spec (repWM (lettersOK_specWord lU _)) (List.all_eq_true.1 htriv _ hw)
+  exact blkTrivOK_spec (repW (lettersOK_specWord lU _)) (List.all_eq_true.1 htriv _ hw)
 
 theorem blkC : ∃ φ : ↥czC →* Equiv.Perm (Fin 5), Nat.card ↥φ.range = 120 ∧
     ∀ x : ↥czC, φ x = 1 ↔

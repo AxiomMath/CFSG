@@ -19,7 +19,7 @@ theorem s900_oTwoRes_even [Finite G] {X P : Subgroup G} (hP : IsSylow2Of P X)
   have hodd : Odd (Nat.card (oTwoRes X)) :=
     Nat.not_even_iff_odd.mp fun he => h2 (even_iff_two_dvd.mp he)
   have hle : oTwoRes X ≤ oddCoreIn X :=
-    sec11KB_le_oddCore (sec11c_oTwoRes_le X)
+    sec11KB_le_oddCore (PspFrame.oTwoRes_le X)
       (fun x hx y hy =>
         sec11c_conj_mem_oTwoRes (fun z hz => X.mul_mem (X.mul_mem hx hz) (X.inv_mem hx)) hy)
       hodd

@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.IVK.L2.Lemma13
 public import CFSG.GH74.GLS.IVK.A7.Core
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -10,9 +14,6 @@ namespace CFSG.GH74.GLS.IVK.Proofs2
 open CFSG.GH74.GLS.IVK
 
 namespace Lemma118
-
-theorem odd_dvd_two_pow {c a : ℕ} (hc : Odd c) (h : c ∣ 2 ^ a) : c = 1 :=
-  Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_right a (Nat.coprime_two_right.mpr hc)) h
 
 theorem pow_odd_decomp {P n : ℕ} (hP : 2 ≤ P) (hn : Odd n) (hn3 : 3 ≤ n) :
     ∃ w, 1 ≤ w ∧ (P + 1) ^ n = (P + 1) + P * (P + 2) * w := by
@@ -46,7 +47,7 @@ theorem no_odd_pow_add_one {P n a : ℕ} (hP : 2 ≤ P) (hPe : Even P) (hn : Odd
   have hodd : Odd (1 + P * w) := by
     obtain ⟨t, ht⟩ := hPe
     exact ⟨t * w, by rw [ht]; ring⟩
-  have h2 := odd_dvd_two_pow hodd (Dvd.intro_left _ h1)
+  have h2 := Quasithin.SBc15.L3.odd_dvd_two_pow hodd (Dvd.intro_left _ h1)
   have h3 : P * w = 0 := by omega
   rcases Nat.mul_eq_zero.mp h3 with h | h <;> omega
 
@@ -59,7 +60,7 @@ theorem no_odd_pow_sub_one {P n a : ℕ} (hP : 2 ≤ P) (hPe : Even P) (hn : Odd
   have hodd : Odd (1 + (P + 2) * w) := by
     obtain ⟨t, ht⟩ := hPe
     exact ⟨(t + 1) * w, by rw [ht]; ring⟩
-  have h2 := odd_dvd_two_pow hodd (Dvd.intro_left _ h1)
+  have h2 := Quasithin.SBc15.L3.odd_dvd_two_pow hodd (Dvd.intro_left _ h1)
   have h3 : (P + 2) * w = 0 := by omega
   rcases Nat.mul_eq_zero.mp h3 with h | h <;> omega
 
@@ -168,19 +169,6 @@ theorem conj_r {k : ℕ} (g : DihedralGroup k) (b : ZMod k) :
     congr 1
     ring
 
-theorem exists_r_of_odd_orderOf {k : ℕ} {g : DihedralGroup k} (h : Odd (orderOf g)) :
-    ∃ i, g = r i := by
-  rcases g with i | i
-  · exact ⟨i, rfl⟩
-  · rw [orderOf_sr] at h
-    exact absurd h (by decide)
-
-theorem r_mem_zpowers {k : ℕ} [NeZero k] (i : ZMod k) :
-    r i ∈ Subgroup.zpowers (r (1 : ZMod k)) := by
-  refine Subgroup.mem_zpowers_iff.mpr ⟨(i.val : ℤ), ?_⟩
-  rw [r_one_zpow]
-  simp
-
 variable {C : Type*} [Group C] {k : ℕ}
 
 theorem odd_orderOf_pPrimeCore [Finite C] (c : pPrimeCore 2 C) : Odd (orderOf (c : C)) := by
@@ -196,9 +184,9 @@ theorem isCyclic_pPrimeCore_dihedral [Finite C] [NeZero k] (φ : C ≃* Dihedral
     have hodd : Odd (orderOf (φ (c : C))) := by
       rw [MulEquiv.orderOf_eq]
       exact odd_orderOf_pPrimeCore c
-    obtain ⟨i, hi⟩ := exists_r_of_odd_orderOf hodd
+    obtain ⟨i, hi⟩ := exists_r_of_odd hodd
     rw [hi]
-    exact r_mem_zpowers i
+    exact GorensteinWalter.r_mem_zpowers_r_one i
   let ρ : pPrimeCore 2 C →* Subgroup.zpowers (r (1 : ZMod k)) :=
     ((φ.toMonoidHom).comp (pPrimeCore 2 C).subtype).codRestrict _ hrot
   refine isCyclic_of_injective ρ ?_
@@ -251,13 +239,6 @@ section Xu
 
 variable {K : Type} [Group K]
 
-theorem fixedSubgroup_conj (u : K) :
-    fixedSubgroup K (MulAut.conj u) = Subgroup.centralizer {u} := by
-  ext y
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  show u * y * u⁻¹ = y ↔ y * u = u * y
-  rw [mul_inv_eq_iff_eq_mul, eq_comm]
-
 theorem xu_of_dihedral [Finite K] (x : MulAut K) {k m : ℕ} (hk : 2 ≤ k) (hm : Odd m)
     (hm1 : m ≠ 1) (hmk : m ∣ k) (φ : ↥(fixedSubgroup K x) ≃* DihedralGroup k) :
     xu x ≠ ⊥ ∧ IsCyclic ↥(xu x) := by
@@ -297,7 +278,7 @@ theorem exists_dihedral_data (hF : L2Field F) (hnfm : ¬ IsFM9 (Nat.card F)) (e 
       ⟨(Nat.card F - ε).toNat, Int.toNat_of_nonneg (by omega)⟩
     obtain ⟨k, hkd, hk2, ⟨ψ⟩⟩ := (ivk_1_3a F hF K e ε hε1 hε d hd u hu2).2.1
     have φ' : ↥(fixedSubgroup K (MulAut.conj u)) ≃* DihedralGroup k :=
-      (MulEquiv.subgroupCongr (fixedSubgroup_conj u)).trans ψ
+      (MulEquiv.subgroupCongr (Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer u)).trans ψ
     obtain ⟨j, m, hm, hkjm⟩ := Nat.exists_eq_two_pow_mul_odd (show k ≠ 0 by omega)
     refine ⟨k, m, hk2, hm, ?_, ⟨2 ^ j, by rw [hkjm]; ring⟩, ⟨φ'⟩⟩
     intro hm1
@@ -336,7 +317,7 @@ theorem zpowers_le_xu [Finite K] (x k₀ : K) (h3 : orderOf k₀ = 3) (hc : k₀
     Subgroup.zpowers k₀ ≤ xu (MulAut.conj x) := by
   set C := fixedSubgroup K (MulAut.conj x) with hCdef
   have hmemC : ∀ g : K, g ∈ C ↔ g * x = x * g := fun g => by
-    rw [hCdef, fixedSubgroup_conj, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+    rw [hCdef, Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hMC : Subgroup.zpowers k₀ ≤ C := Subgroup.zpowers_le.mpr ((hmemC k₀).mpr hc)
   have hnorm : ((Subgroup.zpowers k₀).subgroupOf C).Normal := by
     refine ⟨fun n hn' g => ?_⟩
@@ -470,7 +451,7 @@ theorem xu_A7 [Finite K] (φ : K ≃* alternatingGroup (Fin 7)) (x : K) (hx : or
     constructor
     · rintro ⟨k, hk, rfl⟩
       have hk' : k * x = x * k := by
-        rw [fixedSubgroup_conj] at hk
+        rw [Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer] at hk
         exact Subgroup.mem_centralizer_singleton_iff.mp hk
       exact ⟨Subgroup.mem_centralizer_singleton_iff.mpr
           (by rw [commute_iff_eq, ← map_mul, ← map_mul, hk']), hψmem k⟩
@@ -478,7 +459,7 @@ theorem xu_A7 [Finite K] (φ : K ≃* alternatingGroup (Fin 7)) (x : K) (hx : or
       obtain ⟨hs1, hs2⟩ := Subgroup.mem_inf.mp hs
       have hψs : ψ (φ.symm ⟨s, hs2⟩) = s := by simp [hψx]
       refine ⟨φ.symm ⟨s, hs2⟩, ?_, hψs⟩
-      rw [SetLike.mem_coe, fixedSubgroup_conj, Subgroup.mem_centralizer_singleton_iff]
+      rw [SetLike.mem_coe, Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer, Subgroup.mem_centralizer_singleton_iff]
       apply hψ
       rw [map_mul, map_mul, hψs]
       exact Subgroup.mem_centralizer_singleton_iff.mp hs1

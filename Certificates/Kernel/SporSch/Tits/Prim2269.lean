@@ -11,6 +11,9 @@ public import Certificates.Kernel.SporSch.Tits.Prim2269M7
 public import Certificates.Kernel.SporSch.Tits.Prim2269M8
 public import Certificates.Kernel.SporSch.Tits.Stab2270
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -30,16 +33,11 @@ theorem toArray_map_get {f : Nat → Array Nat} {m i : Nat} (hi : i < m) :
   rw [getElem!_pos _ i (by simpa using hi)]
   simp
 
-theorem toArray_map_get' {f : List Int → Array Nat} {L : List (List Int)} {i : Nat}
-    (hi : i < L.length) : (L.map f).toArray[i]! = f L[i]! := by
-  rw [getElem!_pos _ i (by simpa using hi), getElem!_pos L i hi]
-  simp
-
 theorem h0_eq : titsH0Idx = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] := by
   unfold titsH0Idx
   rw [← kH0]
   refine List.filter_congr fun j hj => ?_
-  rw [der_eq (List.mem_range.1 hj), unpack_get (by norm_num), nat_beq]
+  rw [der_eq (List.mem_range.1 hj), SporSch.unpack_getT (by norm_num), CFSG.KC.NatBuckets.beqN]
 
 theorem h0_range : [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] = (List.range 11).map (· + 2) := rfl
 
@@ -56,7 +54,7 @@ theorem nW_len : titsNWords.length = 4 := rfl
 theorem nGens : titsNStarArrs.size = 4 ∧ ∀ i < 4, titsNStarArrs[i]! = unpack 2925 12 (TitsNW.W i) := by
   unfold titsNStarArrs
   refine ⟨by simp [nW_len], fun i hi => ?_⟩
-  rw [toArray_map_get' (by rw [nW_len]; exact hi)]
+  rw [CFSG.toArray_map_get' (by rw [nW_len]; exact hi)]
   have hS : titsTStarArrs.size = 13 ∧ ∀ j < 13, titsTStarArrs[j]! = unpack 2925 12 (TitsSS.T j) :=
     ⟨tS_size, fun _ hj => tS_get hj⟩
   match i, hi with
@@ -65,17 +63,13 @@ theorem nGens : titsNStarArrs.size = 4 ∧ ∀ i < 4, titsNStarArrs[i]! = unpack
   | 2, _ => exact wordW_sound hw12 hS aTp' nW2
   | 3, _ => exact wordW_sound hw12 hS aTp' nW3
 
-theorem gen_size : titsGenArrs.size = 4 := by
-  unfold titsGenArrs titsField1755
-  simp
-
 theorem dG' : allN 4 (fun j => permOK 1755 11 (mask 11) (1755 * 11) (TitsText.F j) (TitsSD.GI j)) =
     true := by
   simpa only [permW_eq] using dG
 
 theorem wD {wd : List Int} {r : Nat} (h : wordW 1755 11 TitsText.F TitsSD.GI 4 wd r = true) :
     wordArr 1755 titsGenArrs wd = unpack 1755 11 r :=
-  wordW_sound hw11 ⟨gen_size, fun _ hi => gen_eq hi⟩ dG' h
+  wordW_sound hw11 ⟨CFSG.Sporadic.Schreier.Tits.titsGenArrs_size, fun _ hi => gen_eq hi⟩ dG' h
 
 theorem dD_size : titsDArrs.size = 2 := by
   unfold titsDArrs
@@ -105,11 +99,11 @@ theorem dD_get {j : Nat} (hj : j < 2) : titsDArrs[j]! = unpack 1755 11 (TitsSD.T
 
 theorem repsH_bind : (#[0, 1, 6, 24, 87] : Array Nat).size = 5 ∧
     ∀ c < 5, (#[0, 1, 6, 24, 87] : Array Nat)[c]! = pg 11 (mask 11) TitsFH.REP c :=
-  ⟨rfl, fun _ hc => by rw [rHe, unpackW_get hc]⟩
+  ⟨rfl, fun _ hc => by rw [rHe, CFSG.KS.SporSch.unpack_getT hc]⟩
 
 theorem repsN_bind : (#[0, 1, 7, 27, 107, 141] : Array Nat).size = 6 ∧
     ∀ c < 6, (#[0, 1, 7, 27, 107, 141] : Array Nat)[c]! = pg 12 (mask 12) TitsFN.REP c :=
-  ⟨rfl, fun _ hc => by rw [rNe, unpackW_get hc]⟩
+  ⟨rfl, fun _ hc => by rw [rNe, CFSG.KS.SporSch.unpack_getT hc]⟩
 
 theorem forH : titsH0Forest = (unpack 1755 11 TitsFH.LAB, unpack 1755 11 TitsFH.DEP,
     unpack 1755 11 TitsFH.PAR, unpack 1755 11 TitsFH.GL) := by
@@ -129,7 +123,7 @@ theorem repLe {n w REP LAB : Nat} {reps : Array Nat} (m : Nat)
   intro x hx
   have hk := allN_spec h x hx
   rw [pgW_eq, pgW_eq, Nat.ble_eq] at hk
-  rw [unpackW_get hx, he, unpackW_get0 h0]
+  rw [CFSG.KS.SporSch.unpack_getT hx, he, TitsCommon.unpack_get0 h0]
   exact decide_eq_true hk
 
 theorem bytes_eq : titsMergesBytes = titsMergesText.toUTF8 := rfl
@@ -144,7 +138,7 @@ theorem dig_eq {o : Nat} (ho : o < 623 * 243) : hexAt titsMergesBytes o 1 = digK
     rw [getElem!_ofFn_of_lt _ hm, bytes_eq]
     dsimp only
     rw [Nat.one_mul, Nat.div_add_mod]
-  rw [← h1, h, unpackW_get hm]
+  rw [← h1, h, CFSG.KS.SporSch.unpack_getT hm]
   rfl
 
 theorem mergeAt_eq {k : Nat} (hk : 7 * k + 7 ≤ 623 * 243) :

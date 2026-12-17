@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabInvol
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeSL
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockInvThreeBasic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -23,7 +24,7 @@ theorem sl2Upper_one_mul_self {F : Type*} [Field F] [CharP F 2] :
     sl2Upper (1 : F) * sl2Upper 1 = 1 := by
   have h2 : (1 : F) + 1 = 0 := by simpa [one_add_one_eq_two] using CharP.cast_eq_zero F 2
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper, Matrix.SpecialLinearGroup.coe_one]
+  rw [Matrix.SpecialLinearGroup.coe_mul, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, Matrix.SpecialLinearGroup.coe_one]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, h2]
 
@@ -31,7 +32,7 @@ theorem sl2Lower_one_mul_self {F : Type*} [Field F] [CharP F 2] :
     sl2Lower (1 : F) * sl2Lower 1 = 1 := by
   have h2 : (1 : F) + 1 = 0 := by simpa [one_add_one_eq_two] using CharP.cast_eq_zero F 2
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Lower, Matrix.SpecialLinearGroup.coe_one]
+  rw [Matrix.SpecialLinearGroup.coe_mul, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, Matrix.SpecialLinearGroup.coe_one]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, h2]
 
@@ -49,7 +50,7 @@ theorem HasInvolThree.of_involutions {D : UniversalRootDatum K} {n : Fin D.rank 
     (hx : x ∈ D.rootGroup (Pi.single i 1)) (hy : y ∈ D.rootGroup (-Pi.single i 1))
     (hx1 : x ≠ 1) (hx2 : x * x = 1) (hy2 : y * y = 1) (hbraid : x * y * x = y * x * y) :
     HasInvolThree D i := by
-  exact ⟨x, hx, y, hy, hx2, hy2, cube_eq_one_of_braid hx2 hy2 hbraid, x, by
+  exact ⟨x, hx, y, hy, hx2, hy2, pow_three_of_braid hx2 hy2 hbraid, x, by
     intro h
     have h1 : x * y * x = y := by rw [h, ← mul_assoc, hx2, one_mul]
     have h2 : y * x * y = y := hbraid ▸ h1

@@ -219,7 +219,7 @@ theorem exists_nine_of_twistedE6 {ℓ f : ℕ} {X : Type} [Group X]
   obtain ⟨K, _, _, hcard, σ, hσ, ⟨e⟩⟩ := hm'
   obtain ⟨σ', hσ', -⟩ := finite_graph_field_parameter_fields .E6 hℓ hf1 K hcard
   have hσσ' : σ'.toRingHom = σ := RingHom.ext fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', hσ]
   subst hσσ'
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, ⟨E⟩, -⟩ :=
     twisted_E6_all_characteristic_exact_automorphism_normal_form hℓ hf1 K hcard σ' hσ'

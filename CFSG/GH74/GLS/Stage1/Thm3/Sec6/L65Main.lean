@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65Final
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65AStr
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65Syl
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65Ext5
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -56,7 +57,7 @@ theorem caseB_false {t : G} (h : Cfg65 G z S K₁ K₂ t)
       GHList (↥L ⧸ center ↥L) := fun L hL =>
     Generic.ghList_of_quasisimple h.std.simple.1 h.std.simple.2.1 hkgh (h.orderOf_tz hII) hL.1
   have hs : sBar z (t * z) hzw * sBar z (t * z) hzw = 1 :=
-    mul_self_eq_one_of_orderOf_eq_two (orderOf_sBar h.std.orderOf_z hzw)
+    mul_self_of_orderOf_eq_two (orderOf_sBar h.std.orderOf_z hzw)
   exact abstract_final h714 hX4 hGH hs (CFSG.GH74.L5U5.xbar_mem_center (t * z))
     (CFSG.GH74.L5U5.orderOf_xbar (h.orderOf_tz hII)) h8 hAle hAc
     (fun B hBle hB => h.ABar_unique hII hFS h327 hBle hB) hA7 hZodd hL hcases hT φ hC

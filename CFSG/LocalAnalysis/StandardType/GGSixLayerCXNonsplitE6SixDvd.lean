@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KE6.Phi6Solvable
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitE6SixCard
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitE6Gen
 public import CFSG.RankThree.PartOne.KE6.Phi3Solvable
+import CFSG.Mathlib.FieldTheory.KummerExtension
 
 public noncomputable section
 
@@ -44,7 +45,7 @@ theorem e6_six_components_dvd (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fac
   have hpq' : (p : ℤ) ∣ ((ℓ ^ f : ℕ) : ℤ) ^ 2 - ((ℓ ^ f : ℕ) : ℤ) + 1 := by
     rw [hK] at hpq
     exact hpq
-  obtain ⟨hpL, ⟨ζ, hζ⟩, hr⟩ := phi6_prime_setup hq0 hp hpq'
+  obtain ⟨hpL, ⟨ζ, hζ⟩, hr⟩ := tw6_prime_setup hq0 hp hpq'
   have hp7 : 7 ≤ p := (e6Six_data hp hp3 hpq').2.2.2.2.1
   have hordW : ¬ p ∣ Nat.card (WeylGroup Tag.E6) := by
     have : Fintype (WeylGroup Tag.E6) := Fintype.ofFinite _
@@ -99,7 +100,7 @@ theorem e6_six_components_dvd (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fac
   have hnC : phi6N L ∈ adjointGroup .E6 L := canonicalRep_mem_adjointGroup _ L _
   have hNorm : torusGroup .E6 L ⊔ rootSpan .E6 L (torusRootKernel h) ≤
       Subgroup.normalizer (rootSpan .E6 L (torusRootKernel h) : Set (ModGL .E6 L)) :=
-    torusGroup_sup_rootSpan_le_normalizer fun α hα => hα.1
+    torusGroup_sup_rootSpan_le_normalizer' fun α hα => hα.1
   have finish : ∀ (S : Set (Fin Tag.E6.rank → ℤ)) (hS : ∀ α ∈ S, IsRoot Tag.E6 α)
       (hSn : ∀ α ∈ S, -α ∈ S) (hSeq : S = torusRootKernel h) {ι' : Type}
       (P : ι' → Subgroup (ModGL .E6 L)) (hPfin : ∀ i, Finite (P i))
@@ -157,7 +158,7 @@ theorem e6_six_components_dvd (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fac
   ·
     have hrootneg : ∀ α ∈ torusRootKernel h, -α ∈ torusRootKernel h := fun α hα => by
       rw [hb, torusRootKernel_rootDiagUnit] at hα ⊢
-      exact ⟨CFSG.LieType.Chevalley.IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩
+      exact ⟨CFSG.LieType.Chevalley.IsRoot.neg hα.1, by rw [ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, hα.2, inv_one]⟩
     obtain ⟨hfin, hqs, -, hC6, hcentQ⟩ := phi6_A2_case (K := K) hℓ hf hK hFr hp hp3 hpq' hh hordh
       hA2
     refine finish (torusRootKernel h) (fun α hα => hα.1) hrootneg rfl (ι' := Unit)
@@ -174,7 +175,7 @@ theorem e6_six_components_dvd (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fac
   ·
     have hrootneg : ∀ α ∈ torusRootKernel h, -α ∈ torusRootKernel h := fun α hα => by
       rw [hb, torusRootKernel_rootDiagUnit] at hα ⊢
-      exact ⟨CFSG.LieType.Chevalley.IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩
+      exact ⟨CFSG.LieType.Chevalley.IsRoot.neg hα.1, by rw [ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, hα.2, inv_one]⟩
     obtain ⟨hfin, hqs, -, -, -, hC6, hcentQ⟩ := phi6_A2A2_case (K := K) hℓ hf hK hFr hp hp3 hpq'
       hh hordh hA2A2
     refine finish (torusRootKernel h) (fun α hα => hα.1) hrootneg rfl (ι' := Unit)

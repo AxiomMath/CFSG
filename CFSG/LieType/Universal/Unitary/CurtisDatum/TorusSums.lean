@@ -7,6 +7,7 @@ public import CFSG.LieType.Universal.Unitary.Extras.RankOneLast
 public import CFSG.LieType.Steinberg.CurtisDatum.TorusSums
 import all CFSG.LieType.Universal.Unitary.Roots
 public import Mathlib.RingTheory.IntegralDomain
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -316,7 +317,7 @@ theorem rootGroup_last_odd_eq_heisenberg {σ : F ≃+* F} {n : ℕ}
     have hw' : weight n i = weight n (lowIdx (n := n) k) := by
       rw [hw, toStd_last_odd hk hn]
     have hi' : i = lowIdx (n := n) k := weight_injective hw'
-    have hk'' : k' = midIdx n hn := middle_unique hk' (rev_midIdx hn)
+    have hk'' : k' = midIdx n hn := eq_of_rev_eq hk' (rev_midIdx hn)
     subst hi'
     subst hk''
     exact le_rfl
@@ -366,16 +367,6 @@ theorem eq_of_mem_levelTorus_last_odd_of_apply_eq {σ : F ≃+* F} {n : ℕ}
   apply mat_injective
   rw [mat_eq_diagonal_heisTorusFun_of_mem_levelTorus_last_odd hn hk hg,
     mat_eq_diagonal_heisTorusFun_of_mem_levelTorus_last_odd hn hk hg', h]
-
-omit [Finite F] [CharP F 2] in
-theorem heisenbergMatrix_apply_self_rev {σ : F ≃+* F} {n : ℕ} {i k : Fin n}
-    (hi : i ≠ Fin.rev i) (hik : i ≠ k) (hk : Fin.rev k = k) (a b : F) :
-    heisenbergMatrix σ i k a b i (Fin.rev i) = b := by
-  have hki : k ≠ i := hik.symm
-  have hkrev : k ≠ Fin.rev i := by
-    intro h
-    exact hik (by rw [← Fin.rev_rev i, ← h, hk])
-  simp [heisenbergMatrix, hki, hkrev, hi]
 
 theorem phi_apply_last_odd_eq_diagonal (hF : Nat.card F = (2 ^ f) ^ 2) {n : ℕ} (hn : 2 ≤ n)
     (ζ : traceZero (unitaryInvolution F 2 f)) (hζ : (ζ : F) ≠ 0)
@@ -468,7 +459,7 @@ theorem phi_apply_last_odd_eq_diagonal (hF : Nat.card F = (2 ^ f) ^ 2) {n : ℕ}
       simp [heisenbergMatrix, h1, h2, h3, h4]
   have hxpp : mat σU n x p (Fin.rev p) = b := by
     rw [hxmat']
-    exact heisenbergMatrix_apply_self_rev hpp hne.1 (by rw [hmid]; exact rev_midIdx hodd) a b
+    exact heisenbergMatrix_apply_i_rev hpp hne.1 (by rw [hmid]; exact rev_midIdx hodd) a b
   have hcolp : ∀ r, mat σU n ((curtisDatum hF n hn ζ hζ).n s) r p =
       if r = Fin.rev p then -(ζ : F)⁻¹ else 0 := by
     intro r
@@ -629,7 +620,7 @@ theorem curtisDatum_dScalar_eq_zero_last_odd (hF : Nat.card F = (2 ^ f) ^ 2) (n 
     have hb : β x = b := by
       change mat σU n x p (Fin.rev p) = b
       rw [hx]
-      exact heisenbergMatrix_apply_self_rev hpp hpm hmr a b
+      exact heisenbergMatrix_apply_i_rev hpp hpm hmr a b
     exact ⟨a, by rw [hb]; exact hab, by rw [hb]; exact hx⟩
   have hβ0 : ∀ x : (curtisDatum hF n hn ζ hζ).X s, x ≠ 1 → β x ≠ 0 := by
     intro x hx1 hb
@@ -693,7 +684,7 @@ theorem curtisDatum_dScalar_eq_zero_last_odd (hF : Nat.card F = (2 ^ f) ^ 2) (n 
       have hxb : β x = b := by
         change mat σU n (heisenbergElt hσ hpp hpm hmr hab) p (Fin.rev p) = b
         rw [mat_heisenbergElt]
-        exact heisenbergMatrix_apply_self_rev hpp hpm hmr a b
+        exact heisenbergMatrix_apply_i_rev hpp hpm hmr a b
       have hx1 : x ≠ 1 := by
         intro h
         apply hb

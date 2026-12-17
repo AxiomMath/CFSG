@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15412Setup
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -25,7 +28,7 @@ theorem card_sup_zpowers (hb : IsTransvectionBlocks J 𝓗) {L₁ L₂ : Subgrou
   have hZ₂ : Subgroup.zpowers f₂ ≤ L₂ := Subgroup.zpowers_le.mpr hf₂
   have c12 : ∀ a ∈ Subgroup.zpowers f₁, ∀ b ∈ Subgroup.zpowers f₂, a * b = b * a :=
     fun a ha b hb' => hb.comm L₁ h₁ L₂ h₂ hne a (hZ₁ ha) b (hZ₂ hb')
-  have h := card_sup_mul_card_inf_of_commute c12
+  have h := card_sup_mul_card_inf_of_comm c12
   have hinf : Subgroup.zpowers f₁ ⊓ Subgroup.zpowers f₂ = ⊥ :=
     le_bot_iff.1 ((inf_le_inf hZ₁ hZ₂).trans (inf_eq_bot_of_ne hb h₁ h₂ hne).le)
   rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, h3₁, h3₂] at h
@@ -38,7 +41,7 @@ theorem comm_of_mem_sup_zpowers (hb : IsTransvectionBlocks J 𝓗) {L₁ L₂ : 
   have hp : ∀ {f : MulAut W}, orderOf f = 3 → f ^ 3 = 1 := fun hf => by
     rw [← hf]
     exact pow_orderOf_eq_one _
-  exact isElemAbelian_sup (isElemAbelian_zpowers (hp h3₁)) (isElemAbelian_zpowers (hp h3₂))
+  exact IsElemAbelian.sup_of_commute (isElemAbelian_zpowers_of_pow_eq_one (hp h3₁)) (isElemAbelian_zpowers_of_pow_eq_one (hp h3₂))
     fun a ha b hb' => hb.comm L₁ h₁ L₂ h₂ hne a (Subgroup.zpowers_le.mpr hf₁ ha) b
       (Subgroup.zpowers_le.mpr hf₂ hb')
 
@@ -135,7 +138,7 @@ theorem classify (B : E2.Blocks h.elem M 𝓗 I) (hI2 : I.card ≤ 2) {Y : Subgr
     have hTP : T ≤ Subgroup.normalizer (P : Set G) := h.le_normalizer_preI fun x hx =>
       conjAut_zpowers_eq B.hb (B.sub hL₁) (hfix x hx) hf₁ hf₁ h3₁ h3₁
     have hTY' : T ≤ Subgroup.normalizer ((Y ⊓ P : Subgroup G) : Set G) :=
-      B2F.le_normalizer_inf (basic hY).2.1 hTP
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (isYFamily_basic hY).2.1 hTP
     have hsup : ⁅Y, Y⁆ ⊔ pCoreOf 2 Y = pCoreOf 2 Y := sup_eq_right.mpr hcomm
     rcases hirr (Y ⊓ P) (hsup.symm ▸ hO2Y') inf_le_left hTY' with he | he
     · rw [hsup, hO2] at he

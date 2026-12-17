@@ -133,8 +133,8 @@ theorem lemma36eDataQ_co1 (hmult : OddMultTrivial .Co1) (hsol : Co1AutCentralize
       rw [hK₂K] at hmem
       exact hmem
     · have hqK : CFSG.Open.IsQuasisimple ↥K :=
-        isQuasisimple_of_mulEquiv' eK.symm
-          (isQuasisimple_of_simple isSimpleGroup_twoBD ⟨xD, yD, xD_yD_ne⟩)
+        RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eK.symm
+          (HardMathSupport.Solomon.LocalBalance.Lemma43Rest.b1_isQuasisimple_of_simple isSimpleGroup_twoBD ⟨xD, yD, xD_yD_ne⟩)
       exact ((CFSG.Foundations.SteinbergCA.quasisimple_iff _).2.2.1).2 hqK
     · intro α _
       exact TwoCo1.HypOne.allInner_of_isSporadic hL α

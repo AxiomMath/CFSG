@@ -95,17 +95,10 @@ theorem exists_automizer_tau (hK : StepK t L) (θ₀ : L ≃* omega1T) {x : G}
       MulAut.conj_apply, coe_mul, coe_inv]
     exact mul_inv_gen9_mem ha
 
-theorem rep_res0_of {g : Equiv.Perm (Fin 360)} (hg : g ∈ stab0) {t : Array ℕ}
-    (h : CFSG.Monster.B.Co2.Rep 360 t g) :
-    CFSG.Monster.B.Co2.Rep 120 (OmegaEight.copy0Arr t) (res0 ⟨g, hg⟩) := by
-  intro j
-  rw [OmegaEight.copy0Arr_getElem! _ j.2, OmegaEight.res0_apply_val]
-  exact h ⟨j, by omega⟩
-
 @[expose] noncomputable def sigP : Equiv.Perm (Fin 120) := sig .plus
 
 theorem res0_gen9 : res0 ⟨gen 9, gen9_mem_stab0⟩ = sigP :=
-  (rep_res0_of gen9_mem_stab0 (OmegaEight.rep_gen (by norm_num))).unique (rep_sig (ε := .plus)).1
+  (CFSG.EvenSmallLie.OmegaEight.CPrimeModel.rep_res0 gen9_mem_stab0 (OmegaEight.rep_gen (by norm_num))).unique (rep_sig (ε := .plus)).1
 
 theorem inv_mul_gen9_mem {y : Equiv.Perm (Fin 360)} (h : y * (gen 9)⁻¹ ∈ omegaT) :
     y⁻¹ * gen 9 ∈ omegaT := by
@@ -160,7 +153,7 @@ theorem exists_rechoice_plus (hK : StepK t L) {θ : L ≃* omega1T}
   obtain ⟨m, hm, hsq, hact⟩ := exists_rechoice θ (hK.le_normalizer hx) hg hgσ hσ
   refine ⟨m, hm, hsq, ?_, hact⟩
   have hmΩ : (Θ ⟨m, hK.le_centralizer hm⟩ : Equiv.Perm (Fin 360)) ∈ omegaT :=
-    (h3 _).2 (mem_sup_left hm)
+    (h3 _).2 (Subgroup.mem_sup_left hm)
   have e : (Θ ⟨x * m, mul_mem hx (hK.le_centralizer hm)⟩ : Equiv.Perm (Fin 360)) =
       y * Θ ⟨m, hK.le_centralizer hm⟩ := by
     rw [show (⟨x * m, mul_mem hx (hK.le_centralizer hm)⟩ : centralizer ({t} : Set G)) =
@@ -219,7 +212,7 @@ theorem exists_outerLink_plus (hK : StepK t L) (hZ : center L = ⊥)
   have h9A : gen 9 ∈ autT := OmegaEight.gen_mem_autT (by norm_num)
   refine ⟨m, hm, _, _, _, _, _, _, _, hF, hA, hxm, fun h => hxN ?_, hsq, fun v => ?_,
     fun y hy => ?_, fun h hh hhQ => ?_, ?_⟩
-  · simpa using mul_mem h (mem_sup_left (inv_mem hm) : m⁻¹ ∈ L ⊔ zpowers t)
+  · simpa using mul_mem h (Subgroup.mem_sup_left (inv_mem hm) : m⁻¹ ∈ L ⊔ zpowers t)
   · have e := sig_act (ε := .plus) v
     rw [conj_pullE hxmL hact (hM.ψ_mem_L v) (by rw [e]; exact hM.ψ_mem_L _)]
     exact pullE_congr e _ _
@@ -327,7 +320,7 @@ theorem exists_outerLink_minus (hK : StepK t L)
   have hxm : x * m ∈ centralizer ({t} : Set G) := mul_mem hx (hK.le_centralizer hm)
   have hxmL : x * m ∈ normalizer (L : Set G) := hK.le_normalizer hxm
   have hxmN : x * m ∉ L ⊔ zpowers t := fun h => hxN (by
-    simpa using mul_mem h (mem_sup_left (inv_mem hm) : m⁻¹ ∈ L ⊔ zpowers t))
+    simpa using mul_mem h (Subgroup.mem_sup_left (inv_mem hm) : m⁻¹ ∈ L ⊔ zpowers t))
   set r : Equiv.Perm (Fin 136) := OmegaEightMinus.gen 10 with hr
   have h10 : r ∈ OmegaEightMinus.autT := OmegaEightMinus.gen_mem_autT (by norm_num)
   refine ⟨m, hm, _, _, _, _, _, _, _, hF, hA, hxm, hxmN, hsq, fun v => ?_,

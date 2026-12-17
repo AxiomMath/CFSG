@@ -51,7 +51,7 @@ theorem d3_exists_invariant_two_subgroup {G : Type} [Group G] [Finite G] (T112 :
   have hconj : ∀ s ∈ X, ∀ b ∈ B, s * b * s⁻¹ ∈ Subgroup.normalizer (J : Set G) := by
     intro s hs b hb
     set B' : Subgroup G := B.map (MulAut.conj s).toMonoidHom with hB'
-    have hB'el : IsElemAbelian 3 B' := isElemAbelian_map_equiv (MulAut.conj s) hB.1
+    have hB'el : IsElemAbelian 3 B' := T123CB.isElemAbelian_map (MulAut.conj s) hB.1
     have hB'X : B' ≤ X := by
       rintro _ ⟨c, hc, rfl⟩
       exact X.mul_mem (X.mul_mem hs (hBX hc)) (X.inv_mem hs)

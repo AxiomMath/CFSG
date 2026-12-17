@@ -7,6 +7,7 @@ import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.TableGeneric
 import CFSG.Blueprint.LieModelAPI
 public import CFSG.LieType.Chevalley.OddF4CosetDescent
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291OuterLieDefs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -42,7 +43,7 @@ theorem pRank_adjoint_le_fixed_entrywise {p : ℕ} (hp1 : 1 < p) (τ : Tag) {M :
       CFSG.Open.pRank p (⊤ : Subgroup ↥J) :=
     (CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp1 eJ).symm
   have h2 : CFSG.Open.pRank p J = CFSG.Open.pRank p (⊤ : Subgroup ↥J) :=
-    CFSG.HardMathSupport.Timmesfeld.ComponentBalance.open_pRank_eq_pRank_top J
+    SectionRank.pRank_eq_pRank_top_subgroup J
   have h3 := CFSG.SectionRank.pRank_mono (p := p) hp1 hJC
   omega
 
@@ -88,7 +89,7 @@ theorem two_le_pRank_fixed_of_model {τ : Tag} {S : Type} [Group S] [Finite S] {
       QuotientGroup.quotientBot)
   have hβp : MulAut.congr θ α ^ p = 1 := by rw [← map_pow, hαp, map_one]
   have hβin : MulAut.congr θ α ∉ inner (adjointGroup τ M) := fun hin =>
-    hαin ((CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff θ α).mp hin)
+    hαin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).mp hin)
   have h1 := hdesc M hM (MulAut.congr θ α) hβp hβin
   have h2 : CFSG.Open.pRank p (fixedSubgroup (MulAut.congr θ α)) ≤
       CFSG.Open.pRank p (fixedSubgroup α) :=
@@ -98,11 +99,6 @@ theorem two_le_pRank_fixed_of_model {τ : Tag} {S : Type} [Group S] [Finite S] {
 
 open CFSG.HardMathSupport.Lang.E6Descent (G2_form_odd exists_conj_eq_entrywiseAdjointAut_of_form
   exists_conj_entrywise_of_not_innerDiag prime_dvd_of_diag_noninner)
-
-theorem intertwine_of_conj {G : Type*} [Group G] {α β δ : MulAut G} (h : δ * α * δ⁻¹ = β)
-    (x : G) : β (δ x) = δ (α x) := by
-  rw [← h]
-  simp [MulAut.mul_apply]
 
 theorem two_le_pRank_fixed_adjoint_G2 {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hp : p.Prime)
     (hpℓ : p = ℓ) (hp5 : 5 ≤ p) (K : Type) [Field K] [Finite K] (hK : Nat.card K = ℓ ^ f)
@@ -137,15 +133,6 @@ theorem two_le_pRank_fixed_adjoint_F4 {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf : 1
     (intertwine_of_conj hδ)
   omega
 
-theorem fixedSubgroup_le_pow {G : Type*} [Group G] (β : MulAut G) (n : ℕ) :
-    fixedSubgroup β ≤ fixedSubgroup (β ^ n) := by
-  intro x hx
-  have hx' : β x = x := hx
-  change (β ^ n) x = x
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, MulAut.mul_apply, hx']; exact ih
-
 theorem two_le_pRank_fixed_adjoint_E {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {ℓ f p : ℕ}
     (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hp : p.Prime) (hpℓ : p = ℓ) (hp5 : 5 ≤ p) (K : Type) [Field K]
     [Finite K] (hK : Nat.card K = ℓ ^ f) (α : MulAut (adjointGroup τ K)) (hαp : α ^ p = 1)
@@ -171,7 +158,7 @@ theorem two_le_pRank_fixed_adjoint_E {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨
   have h2 := pRank_fixed_le_of_intertwine hp.one_lt ψ (α ^ r) (entrywiseAdjointAut τ T)
     (intertwine_of_conj hψ)
   have h3 : fixedSubgroup (α ^ r) ≤ fixedSubgroup α := by
-    have := fixedSubgroup_le_pow (α ^ r) j
+    have := fixedSubgroup_le_pow' (α ^ r) j
     rwa [hαβ] at this
   have h4 := CFSG.SectionRank.pRank_mono (p := p) hp.one_lt h3
   omega

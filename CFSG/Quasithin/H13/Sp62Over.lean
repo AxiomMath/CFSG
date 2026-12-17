@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,19 +14,6 @@ open Matrix
 section General
 
 variable {K : Type*} [Group K]
-
-theorem le_or_le_of_subset_union {Y X₁ X₂ : Subgroup K}
-    (h : ∀ y ∈ Y, y ∈ X₁ ∨ y ∈ X₂) : Y ≤ X₁ ∨ Y ≤ X₂ := by
-  by_contra hc
-  push Not at hc
-  obtain ⟨h₁, h₂⟩ := hc
-  obtain ⟨a, haY, ha⟩ := IsConcreteLE.not_le_iff_exists.1 h₁
-  obtain ⟨b, hbY, hb⟩ := IsConcreteLE.not_le_iff_exists.1 h₂
-  have ha2 : a ∈ X₂ := (h a haY).resolve_left ha
-  have hb1 : b ∈ X₁ := (h b hbY).resolve_right hb
-  rcases h (a * b) (Y.mul_mem haY hbY) with hab | hab
-  · exact ha (by simpa using X₁.mul_mem hab (X₁.inv_mem hb1))
-  · exact hb (by simpa using X₂.mul_mem (X₂.inv_mem ha2) hab)
 
 theorem eq_or_eq_of_index_three [Finite K] {A B Y : Subgroup K}
     (hAY : A ≤ Y) (hYB : Y ≤ B) (hcard : Nat.card B = 3 * Nat.card A) : Y = A ∨ Y = B := by
@@ -51,7 +39,7 @@ theorem overgroups_four [Finite K] {P₀ X₁ X₂ : Subgroup K} (_h₁ : P₀ �
   by_cases hout : ∃ y ∈ Y, y ∉ X₁ ∧ y ∉ X₂
   · exact Or.inr (Or.inr (Or.inr (hgen Y hY hout)))
   push Not at hout
-  rcases le_or_le_of_subset_union (fun y hy => by
+  rcases le_or_le_of_forall_mem_or (fun y hy => by
       by_cases h : y ∈ X₁
       · exact Or.inl h
       · exact Or.inr (hout y hy h)) with h | h

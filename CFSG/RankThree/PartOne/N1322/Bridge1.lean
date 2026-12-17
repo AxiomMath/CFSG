@@ -36,12 +36,6 @@ theorem coordGL_conj_mem {x t : MulAut E} (hx : x ∈ reflectionGroup p E)
   obtain ⟨w, hw, rfl⟩ := Sec1322.exists_lift (Sec1322.reflectionGroup_le E hx)
   exact conj_mem_reflectionSet (Fact.out : p.Prime) ht hw
 
-omit [Fact p.Prime] in
-theorem torusImage_le_reflectionGroup (hF12 : Sec12Facts G p A c L E) :
-    torusImage E L ≤ reflectionGroup p E := by
-  rw [hF12.three.1]
-  exact Subgroup.closure_mono Set.inter_subset_left
-
 theorem map_closure_inter (hF12 : Sec12Facts G p A c L E) :
     Subgroup.closure (LinAlg.coordGL f '' reflectionSet p E ∩
         (((torusImage E L).map (LinAlg.coordGL f) : Subgroup (GL (Fin 3) (ZMod p))) :

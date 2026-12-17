@@ -13,7 +13,7 @@ theorem exists_four_dvd_of_hasL2Model_pm_one {L : Type} [Group L]
     (h : HasL2Model L (fun q => q % 8 = 1 ∨ q % 8 = 7)) (hinv : ∃ v : L, orderOf v = 2) :
     ∃ x : L, 4 ∣ orderOf x := by
   obtain ⟨p, f, hp, hf, hq, hL⟩ := h
-  obtain ⟨-, F, hFfield, hFfin, hF, ⟨e⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSL hL
+  obtain ⟨-, F, hFfield, hFfin, hF, ⟨e⟩⟩ := BProg.B2.T4.T4OutCore.stated_PSL hL
   have : Fact p.Prime := ⟨hp⟩
   let e' : L ≃* PSL(2, F) := e.trans (projectiveSpecialLinearGroupEquivStatedProj 2 F).symm
   have hodd : Odd p := by

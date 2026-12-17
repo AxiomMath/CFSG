@@ -7,8 +7,7 @@ public section
 
 namespace CFSG.StandardType.TableCRes
 
-open CFSG.StandardType.KGCentE6 (iform_comm_E6 iform_add_left_E6 iform_smul_left_E6
-  iform_sub_left_E6 iform_right_neg_E6)
+open CFSG.StandardType.KGCentE6 (iform_add_left_E6 iform_sub_left_E6)
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint
 
@@ -18,7 +17,7 @@ theorem a2Set_eq_of_mem {α β α' β' : Fin Tag.E6.rank → ℤ}
     tcA2Set α' β' = tcA2Set α β := by
   have n1 : iform α α = 2 := e6_iform_self α (mem_rootFinset.2 hα)
   have n2 : iform β β = 2 := e6_iform_self β (mem_rootFinset.2 hβ)
-  have hba : iform β α = -1 := by rw [iform_comm_E6]; exact hab
+  have hba : iform β α = -1 := by rw [TablePThreeKG.lib_iform_comm]; exact hab
   simp only [tcA2Set, Set.mem_insert_iff, Set.mem_singleton_iff] at h1 h2
   rcases h1 with h1 | h1 | h1 | h1 | h1 | h1 <;>
     rcases h2 with h2 | h2 | h2 | h2 | h2 | h2 <;>
@@ -26,7 +25,7 @@ theorem a2Set_eq_of_mem {α β α' β' : Fin Tag.E6.rank → ℤ}
     first
     | (exfalso
        simp only [iform_add_left_E6, iform_add_right_E6, iform_neg_left_E6,
-         iform_right_neg_E6, n1, n2, hab, hba] at h'; omega)
+         HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.iform_neg_right_E6, n1, n2, hab, hba] at h'; omega)
     | (ext x
        simp only [tcA2Set, Set.mem_insert_iff, Set.mem_singleton_iff]
        constructor <;> intro h <;> rcases h with h | h | h | h | h | h <;> rw [h] <;>

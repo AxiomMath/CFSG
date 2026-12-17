@@ -2,7 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.Harris.R1.D4Q2Tab
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4Model
-public import Certificates.Certificate300206
+import Certificates.Kernel.D4QK.C300206
 
 public section
 
@@ -210,56 +210,20 @@ theorem conj_mem_Q2_of (hz : zeD ^ 7 = 1) {q : D} (hq : q ∈ Q2) : zeD * q * ze
 section Cert
 
 theorem cert_y1inv : mulR y1A y1iA = oneR := by
-  obtain ⟨h, -⟩ := Certificates.certificate300206
+  obtain ⟨h, -⟩ := CertificateChecks.KernelD4Q.C300206.cert
   simpa using h
 
 theorem cert_y2sq : mulR y2A y2A = oneR := by
-  obtain ⟨-, h, -⟩ := Certificates.certificate300206
+  obtain ⟨-, h, -⟩ := CertificateChecks.KernelD4Q.C300206.cert
   simpa using h
 
 theorem cert_z7 : powRows 24 zA 7 = oneR := by
-  obtain ⟨-, -, h, -⟩ := Certificates.certificate300206
+  obtain ⟨-, -, h, -⟩ := CertificateChecks.KernelD4Q.C300206.cert
   simpa using h
 
 theorem cert_y1sq : ¬ mulR y1A y1A = oneR := by
-  obtain ⟨-, -, -, h, -⟩ := Certificates.certificate300206
+  obtain ⟨-, -, -, h, -⟩ := CertificateChecks.KernelD4Q.C300206.cert
   simpa using h
-
-theorem cert_rel1 : relsOK (phiArr y1A oneR) (phiArr y1iA oneR) qR1 = true := by
-  obtain ⟨-, -, -, -, h, -⟩ := Certificates.certificate300206
-  exact h
-
-theorem cert_rel2 : relsOK (phiArr oneR y2A) (phiArr oneR y2A) qR2 = true := by
-  obtain ⟨-, -, -, -, -, h, -⟩ := Certificates.certificate300206
-  exact h
-
-theorem cert_rel12 : relsOK qGensA qGensInvA qR12 = true := by
-  obtain ⟨-, -, -, -, -, -, h, -⟩ := Certificates.certificate300206
-  exact h
-
-theorem cert_tabQ : tabOK qGensA qGensInvA tabQ2 2048 = true := by
-  obtain ⟨-, -, -, -, -, -, -, h, -⟩ := Certificates.certificate300206
-  exact h
-
-theorem cert_tabK : tabOK kGens kGensInv tabKc 42 = true := by
-  obtain ⟨-, -, -, -, -, -, -, -, h, -⟩ := Certificates.certificate300206
-  exact h
-
-theorem cert_invQ : invOKT tQ = true := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, h, -⟩ := Certificates.certificate300206
-  exact h
-
-theorem cert_pair : pairCheck tQ tK = true := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, h, -⟩ := Certificates.certificate300206
-  exact h
-
-theorem cert_comm : commCheck tK = true := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, h, -⟩ := Certificates.certificate300206
-  exact h
-
-theorem cert_cube : cubeCheck tK = true := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, h⟩ := Certificates.certificate300206
-  exact h
 
 theorem zeD_pow_seven : zeD ^ 7 = 1 := by
   have g := gd_z.pow 7
@@ -284,7 +248,7 @@ theorem qGens_good : ∀ x ∈ qGensA, ∃ σ ∈ Q2, Gd x σ := by
 
 theorem tQ_good : ∀ x ∈ tQ, ∃ σ ∈ Q2, Gd x σ := good_buildTabR qGens_good tabQ2
 
-theorem tabQ_on : tabOKOn qGensA qGensInvA tQ (lookup (mkIdx tQ)) 2048 = true := cert_tabQ
+theorem tabQ_on : tabOKOn qGensA qGensInvA tQ (lookup (mkIdx tQ)) 2048 = true := CertificateChecks.KernelD4Q.C300206.c8
 
 theorem tQ_complete_rep : ∀ τ ∈ Q2, ∃ x ∈ tQ, RepE d4E x τ := by
   refine tab_complete_R (gi := qGensInvA) (idx := lookup (mkIdx tQ)) (N := 2048) ?_
@@ -311,7 +275,7 @@ theorem kGens_good : ∀ x ∈ kGens, ∃ σ ∈ Kc, Gd x σ := by
 
 theorem tK_good : ∀ x ∈ tK, ∃ σ ∈ Kc, Gd x σ := good_buildTabR kGens_good tabKc
 
-theorem tabK_on : tabOKOn kGens kGensInv tK (lookup (mkIdx tK)) 42 = true := cert_tabK
+theorem tabK_on : tabOKOn kGens kGensInv tK (lookup (mkIdx tK)) 42 = true := CertificateChecks.KernelD4Q.C300206.c9
 
 theorem tK_complete_rep : ∀ τ ∈ Kc, ∃ x ∈ tK, RepE d4E x τ := by
   refine tab_complete_R (gi := kGensInv) (idx := lookup (mkIdx tK)) (N := 42) ?_
@@ -331,7 +295,7 @@ theorem tK_complete {k : D} (hk : k ∈ Kc) : ∃ x ∈ tK, Gd x k := by
 theorem Kc_comm_zeD {k : D} (hk : k ∈ Kc) : k * zeD = zeD * k := by
   obtain ⟨x, hx, hxk⟩ := tK_complete hk
   obtain ⟨j, hj, rfl⟩ := Array.mem_iff_getElem.1 hx
-  have h := cert_comm
+  have h := CertificateChecks.KernelD4Q.C300206.c12
   unfold commCheck at h
   have := allLt_spec h hj
   rw [getElem!_pos tK j hj, beq_iff_eq] at this
@@ -349,7 +313,7 @@ theorem Kc_eq_s0D_of_cube {k : D} (hk : k ∈ Kc) (h3 : k * k * k = 1) (h1 : k �
   obtain ⟨j, hj, rfl⟩ := Array.mem_iff_getElem.1 hx
   have hcube : mulR (mulR tK[j] tK[j]) tK[j] = oneR :=
     (Gd.eq_iff ((hxk.mul hxk).mul hxk) gd_one).2 h3
-  have h := cert_cube
+  have h := CertificateChecks.KernelD4Q.C300206.c13
   unfold cubeCheck at h
   have := allLt_spec h hj
   rw [getElem!_pos tK j hj] at this
@@ -371,7 +335,7 @@ theorem invOKT_mem {T : Array (Array ℕ)} (h : invOKT T = true) {x : Array ℕ}
 
 theorem inv_of_mem_tQ {x : Array ℕ} (hx : x ∈ tQ) :
     validR (invPow x) = true ∧ mulR x (invPow x) = oneR :=
-  invOKT_mem cert_invQ hx
+  invOKT_mem CertificateChecks.KernelD4Q.C300206.c10 hx
 
 theorem rel_transfer (α : ↥Q2 ≃* ↥Q2) (f : Fin 14 → ↥Q2) (g0 g1 : Fin 14 → D)
     (h0 : ∀ j, (f j : D) = g0 j) (h1 : ∀ j, (α (f j) : D) = g1 j) (r : List (Fin 14 × Bool))
@@ -417,17 +381,17 @@ theorem phi_conj {κ : D} (hc : κ * zeD = zeD * κ) (u v : D) (j : Fin 14) :
 theorem rel1_gens : ∀ r ∈ qR1, relVal (phi y1D 1) r = 1 :=
   rel_of_relsOK (F := phiArr y1A oneR) (Fi := phiArr y1iA oneR)
     (gd_phiArr zeD_pow_seven gd_y1 gd_one)
-    (gd_phiArr_inv zeD_pow_seven gd_y1i gd_one_inv) cert_rel1
+    (gd_phiArr_inv zeD_pow_seven gd_y1i gd_one_inv) CertificateChecks.KernelD4Q.C300206.c5
 
 theorem rel2_gens : ∀ r ∈ qR2, relVal (phi 1 y2D) r = 1 :=
   rel_of_relsOK (F := phiArr oneR y2A) (Fi := phiArr oneR y2A)
     (gd_phiArr zeD_pow_seven gd_one gd_y2)
-    (gd_phiArr_inv zeD_pow_seven gd_one_inv gd_y2i) cert_rel2
+    (gd_phiArr_inv zeD_pow_seven gd_one_inv gd_y2i) CertificateChecks.KernelD4Q.C300206.c6
 
 theorem rel12_gens : ∀ r ∈ qR12, relVal (phi y1D y2D) r = 1 :=
   rel_of_relsOK (F := qGensA) (Fi := qGensInvA)
     (gd_phiArr zeD_pow_seven gd_y1 gd_y2)
-    (gd_phiArr_inv zeD_pow_seven gd_y1i gd_y2i) cert_rel12
+    (gd_phiArr_inv zeD_pow_seven gd_y1i gd_y2i) CertificateChecks.KernelD4Q.C300206.c7
 
 theorem aut_cj (α : ↥Q2 ≃* ↥Q2)
     (hα : ∀ (q : D) (hq : q ∈ Q2),
@@ -543,7 +507,7 @@ theorem exists_Kc_of_aut (α : ↥Q2 ≃* ↥Q2)
   have h12 : relsOK (phiArr x y) (phiArr (invPow x) (invPow y)) qR12 = true :=
     relsOK_of (gd_phiArr hz hxa hyb) (gd_phiArr_inv hz hxi hyi) hrel12
   have hP : pairOK tK x y = true := by
-    have h := cert_pair
+    have h := CertificateChecks.KernelD4Q.C300206.c11
     simp only [pairCheck, Array.all_eq_true', Array.mem_filter, and_imp] at h
     exact h x hx hpr1 y hy hpr2
   unfold pairOK at hP

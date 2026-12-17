@@ -84,16 +84,16 @@ theorem lArrs_get {j : ℕ} (hj : j < 8) : (lArrs ())[j]! = arr (2 + j) := by
   simp only [CFSG.HardMathSupport.Dickson.I271.TabFi22Cent.lArrs, Array.getElem_ofFn]
 
 theorem lArrs_eq {j : ℕ} (hj : j < 8) : (lArrs ())[j]! = unpack 3510 12 (Fi22L17.S j) := by
-  rw [lArrs_get hj, arr_eq (by omega), Nat.eq_of_beq_eq_true (allN_spec' okB'.1 hj)]
+  rw [lArrs_get hj, arr_eq (by omega), Nat.eq_of_beq_eq_true (Q3AG.allN_get okB'.1 hj)]
   rfl
 
 theorem binds : Binds 3510 12 Fi22L17.S 8 7 Fi22L17.BP (lArrs ()) LB :=
   ⟨by norm_num, by norm_num, by norm_num, lArrs_size, fun j hj => lArrs_eq hj, rfl,
-    fun t ht => Nat.eq_of_beq_eq_true (allN_spec' okB'.2 ht)⟩
+    fun t ht => Nat.eq_of_beq_eq_true (Q3AG.allN_get okB'.2 ht)⟩
 
 theorem okP' {j : ℕ} (hj : j < 8) : isP (Fi22L17.S j) = true ∧ Fi22X.siftP (Fi22L17.S j) = true := by
-  have h := allN_spec' okP hj
-  rw [Fv8124.strictB_eq, Bool.and_eq_true] at h
+  have h := Q3AG.allN_get okP hj
+  rw [CFSG.KS.PF.strictB_eqP, Bool.and_eq_true] at h
   exact h
 
 theorem pS {j : ℕ} (hj : j < 8) : PP 3510 12 (Fi22L17.S j) := PP_of_isP (okP' hj).1
@@ -157,7 +157,7 @@ theorem okA' : isP X = true ∧ Nat.beq (ev A 0) 0 = true ∧ Nat.beq (ev A 1) 1
     Nat.beq (ev B 0) 0 = true ∧ Nat.beq (ev B 1) 1 = true ∧
     Nat.beq (Fi22X.c A X) (Fi22X.c X A) = true ∧ Nat.beq (Fi22X.c B X) (Fi22X.c X B) = true := by
   have h := okA
-  simp only [Fv8124.strictB_eq, chkA, Bool.and_eq_true] at h
+  simp only [CFSG.KS.PF.strictB_eqP, chkA, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
 
@@ -180,7 +180,7 @@ theorem comm_x {x : Equiv.Perm (Fin 3510)} (hx : ∀ v : Fin 3510, (xArr ())[(v 
 
 theorem okR' : chkR A B (Fi22X.inv A) (Fi22X.inv B) = true := by
   have h := okR
-  simp only [Fv8124.strictB_eq] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   exact h
 
 theorem rels :

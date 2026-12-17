@@ -45,7 +45,7 @@ theorem PR.one : PR idK 1 := by
 
 theorem PR.pg (hp : PR p x) {i : Nat} (hi : i < 275) :
     pg 9 (mask 9) p i = (x ⟨i, hi⟩ : Nat) := by
-  rw [← CFSG.KC.Misc.PairCount.unpack_get hi]
+  rw [← SporSch.unpack_getT hi]
   exact hp.2.apply ⟨i, hi⟩
 
 theorem PR.eq_iff (hp : PR p x) (hq : PR q y) : p = q ↔ x = y := by
@@ -53,7 +53,7 @@ theorem PR.eq_iff (hp : PR p x) (hq : PR q y) : p = q ↔ x = y := by
   · rintro rfl
     exact hp.2.perm_eq hq.2
   · rintro rfl
-    exact CFSG.KS.MulH.unpack_injH hp.1 hq.1 (hp.2.tab_eq hq.2)
+    exact KC.L34KSnd.unpack_inj' hp.1 hq.1 (hp.2.tab_eq hq.2)
 
 theorem PR.beq (hp : PR p x) (hq : PR q y) : Nat.beq p q = true ↔ x = y := by
   rw [← hp.eq_iff hq]
@@ -68,7 +68,7 @@ theorem PR.pow (hp : PR p x) : ∀ e : Nat, PR (pwK e p) (x ^ e)
     exact PR.one
   | e + 1 => by
     change PR (strictN (pwK e p) (fun a => pcK p a)) (x ^ (e + 1))
-    rw [strictN_app', pow_succ']
+    rw [QMdlK.strictN_q, pow_succ']
     exact hp.mul (PR.pow hp e)
 
 @[expose] def Letters (w : List Nat) : Prop := ∀ l ∈ w, l = 1 ∨ l = 2
@@ -87,7 +87,7 @@ theorem PR.word (hF : ∀ k, 4 ≤ k → k ≤ 6 → PR (F k) (g k)) :
   | l :: w, h => by
     have ih := PR.word hF w fun l' hl' => h l' (List.mem_cons_of_mem _ hl')
     change PR (strictN (wK F w) (fun acc => pcK (ltK F l) acc)) (wP g (l :: w))
-    rw [strictN_app']
+    rw [QMdlK.strictN_q]
     simp only [wP, List.map_cons, List.prod_cons]
     exact (PR.letter hF (h l List.mem_cons_self)).mul ih
 
@@ -97,7 +97,7 @@ theorem walk_eq (hF : ∀ k, 4 ≤ k → k ≤ 6 → PR (F k) (g k)) :
   | l :: w, h, a, ha => by
     have ih := walk_eq hF w (fun l' hl' => h l' (List.mem_cons_of_mem _ hl')) ha
     change strictN (walkK F w a) (fun q => pg 9 (mask 9) (ltK F l) q) = _
-    rw [strictN_app', ih, (PR.letter hF (h l List.mem_cons_self)).pg (Fin.isLt _)]
+    rw [QMdlK.strictN_q, ih, (PR.letter hF (h l List.mem_cons_self)).pg (Fin.isLt _)]
     simp [wP, Equiv.Perm.mul_apply]
 
 theorem wordsK_spec {G : Nat → Nat} :
@@ -245,7 +245,7 @@ theorem mcl9K_sound {G T PL POS SRT SRI : Nat → Nat} {cnt : Nat} {CW : List Na
       exact (hG j hj').2
   have hlen : (penumRec 275 9 cnt T PL).tabs.toList.length = cnt := by simp [penumRec]
   have hTc : ∀ i < cnt, canonK 275 9 (mask 9) (275 * 9) (T i) = true :=
-    fun i hi => (CFSG.KS.MulH.penumPt_specH (hp i hi)).1
+    fun i hi => (PEnum.penumPt_spec (hp i hi)).1
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hEn.card, hlen, hcnt128]
   ·
@@ -280,7 +280,7 @@ theorem mcl9K_sound {G T PL POS SRT SRI : Nat → Nat} {cnt : Nat} {CW : List Na
         · intro e
           change Nat.beq (pcomp 275 9 (mask 9) (T i) (G j)) (pcomp 275 9 (mask 9) (G j) (T i)) =
             true
-          rw [CFSG.KS.MulH.unpack_injH (CFSG.KC.BfsPin.canonK_pcomp (hTc i hi) (hG j hj).1)
+          rw [KC.L34KSnd.unpack_inj' (CFSG.KC.BfsPin.canonK_pcomp (hTc i hi) (hG j hj).1)
             (CFSG.KC.BfsPin.canonK_pcomp (hG j hj).1 (hTc i hi)) e]
           exact Nat.beq_refl _
         · intro e
@@ -332,7 +332,7 @@ theorem mcl9K_sound {G T PL POS SRT SRI : Nat → Nat} {cnt : Nat} {CW : List Na
     rw [hall] at hm
     exact absurd hm (by decide)
   ·
-    rw [CFSG.KS.MulH.strictB_eq'', CFSG.KS.MulH.strictB_eq''] at hxy
+    rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at hxy
     have pX := PR.word hF wx hx
     have pY := PR.word hF wy hy
     have p4 := hF 4 (by norm_num) (by norm_num)

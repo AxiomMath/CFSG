@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E55F
 public import CFSG.Quasithin.EmptyFaithful.S153E55E
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -17,22 +19,6 @@ open CFSG.Quasithin.S153E
 section Final
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ : Subgroup G} {t : G}
-
-omit [Finite G] in
-theorem eq_of_card_two {K : Subgroup G} (hK : Nat.card K = 2) {x y : G} (hx : x ∈ K) (hy : y ∈ K)
-    (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  obtain ⟨y₀, -, hu⟩ := (Nat.card_eq_two_iff' (1 : ↥K)).mp hK
-  have h1 : (⟨x, hx⟩ : ↥K) = y₀ := hu _ (fun e => hx1 (congrArg Subtype.val e))
-  have h2 : (⟨y, hy⟩ : ↥K) = y₀ := hu _ (fun e => hy1 (congrArg Subtype.val e))
-  exact congrArg Subtype.val (h1.trans h2.symm)
-
-theorem card_conj_Z (cx : Ctx15350 T Mc M V₁ V₂ t) (g : G) :
-    Nat.card ↥(conjSubgroup (quasithinOmegaOneCenter T) g) = 2 := by
-  have h : Nat.card ↥(conjSubgroup (quasithinOmegaOneCenter T) g) =
-      Nat.card ↥(quasithinOmegaOneCenter T) :=
-    Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-  rw [h]
-  exact cx.c.hyp.lemma_15_3_2_two.2
 
 theorem conj_centerOf_U_inf_U (cx : Ctx15350 T Mc M V₁ V₂ t)
     {N₁ N₂ : Subgroup (MulAut ↥(VZ T M))} {g : G} {s : ℕ} (c : Chain15354 cx N₁ N₂ g s) :
@@ -61,7 +47,7 @@ theorem conj_centerOf_U_inf_U (cx : Ctx15350 T Mc M V₁ V₂ t)
   have hzV : z ∈ VZ T M := cx.c.hyp.Z_le_VZ hz
   by_cases hz'1 : z' = 1
   · subst hz'1
-    exact ⟨hzV, (VZ T M).one_mem, quadPolar_one_right (qW_spec cx).1 (IntMod.mk hV ⟨z, hzV⟩)⟩
+    exact ⟨hzV, (VZ T M).one_mem, S153.polar_one_right (qW_spec cx).1 (IntMod.mk hV ⟨z, hzV⟩)⟩
   · have := eq_of_card_two (card_conj_Z cx g) hz' hxZg hz'1 hx1
     rw [this]
     exact hxorth z hz

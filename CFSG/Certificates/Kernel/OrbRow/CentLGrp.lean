@@ -10,6 +10,7 @@ public import Mathlib.Tactic.Linarith.Frontend
 public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -42,16 +43,6 @@ theorem prod_le_card_chain {α : Type*} [Finite α] (b : ℕ → α) (L : ℕ)
     rw [hs] at hc
     exact (Nat.mul_le_mul_left _ (ih (i + 1) (by omega))).trans hc
 
-theorem commutator_eq_top_of_simple {L : Type*} [Group L] [IsSimpleGroup L]
-    (hnab : ∃ a b : L, a * b ≠ b * a) : commutator L = ⊤ := by
-  obtain ⟨a, b, hab⟩ := hnab
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator L) with h | h
-  · exfalso
-    rw [commutator_def] at h
-    have ha := (commutator_eq_bot_iff_le_centralizer.1 h) (mem_top a)
-    exact hab ((mem_centralizer_iff.1 ha) b (mem_top b)).symm
-  · exact h
-
 variable {G : Type*} [Group G]
 
 theorem not_mem_of_simple (L : Subgroup G) [IsSimpleGroup L] (hnab : ∃ a b : L, a * b ≠ b * a)
@@ -67,11 +58,6 @@ theorem not_mem_of_simple (L : Subgroup G) [IsSimpleGroup L] (hnab : ∃ a b : L
   · obtain ⟨a, b, hab⟩ := hnab
     have hb : b ∈ center L := h ▸ mem_top b
     exact hab ((mem_center_iff.1 hb) a)
-
-theorem pow_two_mul {x : G} (hx3 : x ^ 3 = 1) : x * x * (x * x) = x := by
-  have h4 : x * x * (x * x) = x ^ 3 * x := by
-    simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-  rw [h4, hx3, one_mul]
 
 theorem conj_mem_of_card (C L : Subgroup G) [Finite C] {x : G} (hxC : x ∈ C) (hLC : L ≤ C)
     (hc : ∀ l ∈ L, l * x = x * l) (hx3 : x ^ 3 = 1) (hxL : x ∉ L) (hperf : commutator L = ⊤)

@@ -11,6 +11,7 @@ public import CFSG.Certificates.Kernel.Misc.HexFlatSound
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.Misc.ArrBind
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -31,7 +32,7 @@ local notation "⟪" p "⟫" => tabT (unpack 275 9 p)
 theorem ord6K_sound {X : Nat} (hX : Cn X) {g : Equiv.Perm (Fin 275)} (hg : Rep 275 ⟪X⟫ g)
     (h : ord6K X = true) : g ^ 4 = 1 ∨ g ^ 6 = 1 ∨ g ^ 5 = 1 := by
   unfold ord6K at h
-  simp only [CFSG.KS.PEnum.strictB_app'] at h
+  simp only [CFSG.KC.C690.gcSB] at h
   have c2 := canonK_pcomp hX hX
   have c4 := canonK_pcomp c2 c2
   have c3 := canonK_pcomp c2 hX
@@ -102,11 +103,11 @@ theorem invProd_ok :
     hR.2.2⟩, ?_⟩, ?_⟩
   · rw [ht0, ordTest_eq hF4 2]
     decide +kernel
-  · rw [allIn_eq_true]
+  · rw [PK.mth_allIn_iff]
     intro l _ hl
     exact pgInv_ok hl
   · rw [hRec_size, CertificateChecks.KernelSpor.MNd.sizes.1]
-  · refine all_hRec fun i hi => ?_
+  · refine KernelSpor.McLTK.all_rec fun i hi => ?_
     have hc := penumPt_canon (CertificateChecks.KernelSpor.MNd.r1_pe i hi)
     obtain ⟨c, -, hcr⟩ := conjTreeOK_spec mclP hgP hrep0' hR.2.1 i (by rw [hRec_size]; exact hi)
     rw [hRec_get hi] at hcr
@@ -185,16 +186,6 @@ theorem siftA_eq {X : Nat} (hX : Cn X) :
   rw [natArr_tabT hX] at h
   exact h
 
-theorem any_range_congr {m : ℕ} {f g : ℕ → Bool} (h : ∀ k < m, f k = g k) :
-    (List.range m).any f = (List.range m).any g := by
-  apply Bool.eq_iff_iff.2
-  simp only [List.any_eq_true, List.mem_range]
-  constructor
-  · rintro ⟨k, hk, hk'⟩
-    exact ⟨k, hk, by rw [← h k hk]; exact hk'⟩
-  · rintro ⟨k, hk, hk'⟩
-    exact ⟨k, hk, by rw [h k hk]; exact hk'⟩
-
 theorem fv_canon : allN 71 (fun k => canonK 275 9 (mask 9) (275 * 9) (FV.F k)) = true := by
   quickRfl
 
@@ -206,7 +197,7 @@ theorem fiveOuter_ok : fiveOuterCheck = true := by
         PairMcL.baseArr 0 CFSG.RankThree.Native.mcl275FiveC0Gens[k]!) =
       (List.range 3).any (fun k => !sK (FV.F (64 + k))) := by
     rw [show CFSG.RankThree.Native.mcl275FiveC0Gens.size = 3 from rfl]
-    refine any_range_congr fun k hk => ?_
+    refine KernelS63.P4237.any_congr' fun k hk => ?_
     have e : CFSG.RankThree.Native.mcl275FiveC0Gens[k]! =
         CFSG.RankThree.Native.mcl275FiveArr (64 + k) := by
       interval_cases k <;> rfl
@@ -216,7 +207,7 @@ theorem fiveOuter_ok : fiveOuterCheck = true := by
         PairMcL.baseArr 0 CFSG.RankThree.Native.mcl275FiveC1Gens[k]!) =
       (List.range 4).any (fun k => !sK (FV.F (67 + k))) := by
     rw [show CFSG.RankThree.Native.mcl275FiveC1Gens.size = 4 from rfl]
-    refine any_range_congr fun k hk => ?_
+    refine KernelS63.P4237.any_congr' fun k hk => ?_
     have e : CFSG.RankThree.Native.mcl275FiveC1Gens[k]! =
         CFSG.RankThree.Native.mcl275FiveArr (67 + k) := by
       interval_cases k <;> rfl

@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.WeakClosure81.W183Br1Comp2
 import CFSG.Holt.PointHullTwoGroupBasic
 public import CFSG.Adapters.LieModelSimple
 public import CFSG.LocalAnalysis.WeakClosure81.W183Cited
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -18,7 +21,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem w183fourside_two_le_pRank_five_sp4 (hSp5 : FinSp44Noncyclic5) {X : Type} [Group X]
     [Finite X] (h : IsSp4 X 2) : 2 ≤ CFSG.Open.pRank 5 (⊤ : Subgroup X) := by
   obtain ⟨P, hP5, hncyc⟩ := hSp5 X h
-  exact (CFSG.AGLEmbedding.two_le_pRank_of_isPGroup_not_isCyclic Nat.prime_five (by norm_num)
+  exact (RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic Nat.prime_five (by norm_num)
     hP5 hncyc).trans (CFSG.SectionRank.pRank_mono (p := 5) (by norm_num) le_top)
 
 theorem w183fourside_nonab_of_simple_of_noncyclic {X : Type} [Group X] [Finite X]
@@ -34,35 +37,6 @@ theorem w183fourside_nonab_of_simple_of_noncyclic {X : Type} [Group X] [Finite X
   have : IsCyclic X := isCyclic_of_prime_card (p := Nat.card X) rfl
   exact hnc (Subgroup.isCyclic P)
 
-private theorem w183fourside_inf_eq_bot_of_commute {Y : Type} [Group Y] {A₁ A₂ : Subgroup Y}
-    [IsSimpleGroup ↥A₁] (hnab : ∃ a b : ↥A₁, a * b ≠ b * a)
-    (hcomm : ∀ a ∈ A₁, ∀ b ∈ A₂, a * b = b * a) : A₁ ⊓ A₂ = ⊥ := by
-  let N : Subgroup ↥A₁ := (A₁ ⊓ A₂).subgroupOf A₁
-  have hNnormal : N.Normal := ⟨fun n hn g => by
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf] at hn ⊢
-    refine ⟨?_, ?_⟩
-    · exact A₁.mul_mem (A₁.mul_mem g.2 hn.1) (A₁.inv_mem g.2)
-    · have hgn : (g : Y) * (n : Y) = (n : Y) * (g : Y) := hcomm g g.2 n hn.2
-      have he : ((g * n * g⁻¹ : ↥A₁) : Y) = (n : Y) := by
-        simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-        rw [hgn]; group
-      rw [he]; exact hn.2⟩
-  have := hNnormal
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with hbot | htop
-  · rw [eq_bot_iff]
-    intro x hx
-    rw [Subgroup.mem_inf] at hx
-    have hxN : (⟨x, hx.1⟩ : ↥A₁) ∈ N := by
-      rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf]; exact hx
-    rw [hbot, Subgroup.mem_bot] at hxN
-    exact Subgroup.mem_bot.mpr (by simpa using congrArg Subtype.val hxN)
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have haN : a ∈ N := by rw [htop]; trivial
-    have hbN : b ∈ N := by rw [htop]; trivial
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf] at haN hbN
-    exact hab (Subtype.ext (hcomm (a : Y) a.2 (b : Y) hbN.2))
-
 theorem w183fourside_prod_layer_rank (hSp5 : FinSp44Noncyclic5) {S : Type} [Group S] [Finite S]
     {A₁ A₂ : Subgroup S} (h₁ : IsSp4 ↥A₁ 2) (h₂ : IsSp4 ↥A₂ 2) (hn₁ : A₁.Normal)
     (hn₂ : A₂.Normal) (hcomm : ∀ a ∈ A₁, ∀ b ∈ A₂, a * b = b * a) (hgen : A₁ ⊔ A₂ = ⊤) :
@@ -77,15 +51,15 @@ theorem w183fourside_prod_layer_rank (hSp5 : FinSp44Noncyclic5) {S : Type} [Grou
     w183fourside_nonab_of_simple_of_noncyclic hsimple₁ hP₁ hnc₁
   have hnab₂ : ∃ a b : ↥A₂, a * b ≠ b * a :=
     w183fourside_nonab_of_simple_of_noncyclic hsimple₂ hP₂ hnc₂
-  have hinf : A₁ ⊓ A₂ = ⊥ := w183fourside_inf_eq_bot_of_commute hnab₁ hcomm
+  have hinf : A₁ ⊓ A₂ = ⊥ := w183fu_inf_eq_bot_of_commute hnab₁ hcomm
   have hcomp₁ : CFSG.IsComponent A₁ :=
     CFSG.Quasithin.A3.isComponentOf_top_iff.mp
       ⟨le_top, CFSG.Open.IsSubnormal.of_mathlib hn₁.isSubnormal,
-        CFSG.Holt.PointHull.isQuasisimple_of_isSimpleGroup hnab₁⟩
+        HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnab₁⟩
   have hcomp₂ : CFSG.IsComponent A₂ :=
     CFSG.Quasithin.A3.isComponentOf_top_iff.mp
       ⟨le_top, CFSG.Open.IsSubnormal.of_mathlib hn₂.isSubnormal,
-        CFSG.Holt.PointHull.isQuasisimple_of_isSimpleGroup hnab₂⟩
+        HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnab₂⟩
   have hle₁ : A₁ ≤ CFSG.layer S := by
     rw [CFSG.layer.eq_sSup S]
     exact le_sSup hcomp₁
@@ -158,12 +132,6 @@ theorem w183fourside_prod_layer_rank (hSp5 : FinSp44Noncyclic5) {S : Type} [Grou
     CFSG.SectionRank.le_pRank_of_injective (p := 5) (A := (↥E₁) × (↥E₂)) (H := ⊤)
       (by norm_num) hcomm' hpow' hcard f hf le_top
   exact ⟨hlayer, by omega⟩
-
-omit [Finite G] in
-theorem w183fourside_normal_subgroupOf {K H M : Subgroup G} (hK : (K.subgroupOf H).Normal)
-    (hKM : K ≤ M) (hMH : M ≤ H) : (K.subgroupOf M).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff_le_normalizer hKM]
-  exact hMH.trans ((Subgroup.normal_subgroupOf_iff_le_normalizer (hKM.trans hMH)).mp hK)
 
 omit [Finite G] in
 theorem w183fourside_isSp4_image_quotient {K H L : Subgroup G}
@@ -274,7 +242,7 @@ theorem w183fourside_pRank_five_gt (h22 : Asch2_2One) (hSp5 : FinSp44Noncyclic5)
   by_contra hle
   have hKM : K ≤ L₁ ⊔ L₂ := h₁.2.1.trans le_sup_left
   have hMH : L₁ ⊔ L₂ ≤ H := sup_le h₁.2.2.1 h₂.2.2.1
-  have hN : (K.subgroupOf (L₁ ⊔ L₂)).Normal := w183fourside_normal_subgroupOf h₁.1 hKM hMH
+  have hN : (K.subgroupOf (L₁ ⊔ L₂)).Normal := w183fu_normal_subgroupOf h₁.1 hKM hMH
   obtain ⟨hlayer, hrank⟩ := w183fourside_section hSp5 h₁ h₂ hne hQ₁ hQ₂
   have h3 := h22 G H 5 Nat.prime_five (by norm_num) hH (not_lt.mp hle) (L₁ ⊔ L₂) K hKM hMH
     hlayer

@@ -3,6 +3,8 @@ module
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import Mathlib.GroupTheory.Transfer
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,24 +14,6 @@ open Subgroup CFSG CFSG.ABGLocalTools
 open scoped commutatorElement
 
 variable {C : Type} [Group C]
-
-omit [Group C] in
-theorem mem_zpowers_iff_of_mul_self' {C : Type} [Group C] {v a : C} (hv : v * v = 1) :
-    a ∈ zpowers v ↔ a = 1 ∨ a = v := by
-  constructor
-  · intro ha
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 ha
-    have h2 : v ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hv
-    have hk : k = 2 * (k / 2) + k % 2 := (Int.mul_ediv_add_emod k 2).symm
-    have hv1 : v ^ k = v ^ (k % 2) := by
-      conv_lhs => rw [hk]
-      rw [zpow_add, zpow_mul, h2, one_zpow, one_mul]
-    rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-    · left; rw [hv1, h0, zpow_zero]
-    · right; rw [hv1, h1, zpow_one]
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact mem_zpowers _
 
 theorem exists_mem_ne_one_ne {C : Type} [Group C] {E : Subgroup C} {v : C}
     (hE : 2 < Nat.card E) : ∃ e ∈ E, e ≠ 1 ∧ e ≠ v := by
@@ -120,7 +104,7 @@ theorem no_perfect_extension [Finite C] {v : C} {S E L : Subgroup C} [L.Normal]
       have : e ∈ K ⊔ zpowers v := hperf heL
       rw [Subgroup.mem_sup_of_normal_left] at this
       obtain ⟨k, hk, w, hw, hkw⟩ := this
-      rcases (mem_zpowers_iff_of_mul_self' hv2).1 hw with hw1 | hw1
+      rcases (mem_zpowers_sq hv2).1 hw with hw1 | hw1
       · rw [hw1, mul_one] at hkw
         exact ⟨e, heE, he1, hkw ▸ hk⟩
       · rw [hw1] at hkw

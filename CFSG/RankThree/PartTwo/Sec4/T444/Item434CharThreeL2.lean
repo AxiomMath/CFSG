@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.NearPSL2
 import CFSG.Foundations.SteinbergCADefinitionNodes
 import CFSG.RankThree.PartTwo.Source.GammaTwoSubgroups
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful
 
 public section
 
@@ -24,22 +26,12 @@ namespace Item434CharThree
 
 variable {G : Type} [Group G] [Finite G] {A M Q : Subgroup G}
 
-theorem false_of_isQuasisimple_of_isSolvable {X : Type} [Group X] (hq : IsQuasisimple X)
-    (hs : Group.IsSolvable (X ⧸ Subgroup.center X)) : False := by
-  have : Group.IsPerfect X := hq.1
-  have : Group.IsPerfect (X ⧸ Subgroup.center X) :=
-    Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (Subgroup.center X))
-      (QuotientGroup.mk'_surjective _)
-  have : IsSimpleGroup (X ⧸ Subgroup.center X) := hq.2.1
-  have : Nontrivial (X ⧸ Subgroup.center X) := IsSimpleGroup.toNontrivial
-  exact Group.IsPerfect.not_isSolvable (X ⧸ Subgroup.center X) hs
-
 theorem false_of_projSL_two_three (h : Ctx434Core G A M Q)
     (e₀ : layer G ⧸ Subgroup.center (layer G) ≃* projSL 2 (GaloisField 3 1)) : False := by
   have hs : Group.IsSolvable (ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 3 1)) :=
     CFSG.SignalizerFunctorTheorem.CatalogBridge.isSolvable_psl2_galoisField_three_one
   set θ := e₀.trans (projSLEquivPSL (GaloisField 3 1))
-  exact false_of_isQuasisimple_of_isSolvable h.isQuasisimple
+  exact false_of_isQuasisimple_of_isSolvable_quotient h.isQuasisimple
     (Group.isSolvable_of_surjective (f := θ.symm.toMonoidHom) θ.symm.surjective)
 
 theorem false_of_projSL_two_nine (h : Ctx434Core G A M Q)
@@ -64,7 +56,7 @@ theorem isElemAbelian_comap_map_conj_unipPGL {e : ℕ} (he : e ≠ 0) (h₀ : PG
   have hW'e : CFSG.Assembly.IsElemAbelian 3 W' :=
     ⟨⟨⟨fun a b => Subtype.ext (map_conj_unipPGL_commute a.2 b.2)⟩⟩,
       fun x hx => pow_three_eq_one_of_mem_map_conj hx⟩
-  refine ⟨Item434Kit.isElemAbelian_of_map_injective
+  refine ⟨HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective'
     ProjectiveSpecialLinearGroup.toPGL_injective (by rw [hmap]; exact hW'e), ?_⟩
   rw [← Subgroup.card_map_of_injective ProjectiveSpecialLinearGroup.toPGL_injective, hmap, hW',
     Subgroup.card_map_of_injective (MulAut.conj h₀).injective, card_unipPGL_galois he]
@@ -85,7 +77,7 @@ theorem false_of_projSL_two_large (h : Ctx434Core G A M Q) {e : ℕ} (he : 3 ≤
   obtain ⟨D₀, hD₀⟩ := Sylow.exists_subgroup_card_pow_prime 3 (G := (U : Subgroup (PSL2 K)))
     (n := 3) (by rw [hUc]; exact pow_dvd_pow 3 he)
   have hD : CFSG.Assembly.IsElemAbelian 3 (D₀.map (U : Subgroup (PSL2 K)).subtype) :=
-    Source.isElemAbelian_of_le ⟨hUe.1, hUe.2⟩ (Subgroup.map_subtype_le D₀)
+    Open.IsElemAbelian.mono ⟨hUe.1, hUe.2⟩ (Subgroup.map_subtype_le D₀)
   have hD27 : Nat.card (D₀.map (U : Subgroup (PSL2 K)).subtype) = 27 := by
     rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _), hD₀]
     norm_num

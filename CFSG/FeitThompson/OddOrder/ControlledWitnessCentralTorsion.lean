@@ -4,6 +4,8 @@ public import CFSG.FeitThompson.Local.CyclicCentralizerFactorRestriction
 public import CFSG.FeitThompson.OddOrder.SharedSylowNormalizedByIntersection
 import CFSG.FeitThompson.Foundations.NilpotentSylowNormalCharacteristic
 import CFSG.FeitThompson.Local.AbelianSylowNormalPrimeCentralizerFitting
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson
 
@@ -16,14 +18,6 @@ open Subgroup
 
 variable {G : Type*} [Group G] {p : ℕ} {M L H P Q : Subgroup G} {x : G}
 
-theorem mem_normalizer_zpowers_of_commute {z x : G} (h : Commute z x) :
-    z ∈ normalizer ((zpowers x : Subgroup G) : Set G) := by
-  refine centralizer_le_normalizer _ ?_
-  rw [mem_centralizer_iff]
-  rintro y hy
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hy
-  exact (h.zpow_right n).symm.eq
-
 theorem map_center_subtype_le_inf (hxQ : x ∈ Q)
     (hxM : normalizer ((zpowers x : Subgroup G) : Set G) ≤ M) :
     (center ↥Q).map Q.subtype ≤ Q ⊓ M := by
@@ -32,7 +26,7 @@ theorem map_center_subtype_le_inf (hxQ : x ∈ Q)
   have hcomm : Commute ((w : ↥Q) : G) x := by
     have h := congrArg (fun t : ↥Q => (t : G)) (mem_center_iff.1 hw ⟨x, hxQ⟩)
     simpa [Commute, SemiconjBy] using h.symm
-  exact mem_inf.2 ⟨w.2, hxM (mem_normalizer_zpowers_of_commute hcomm)⟩
+  exact mem_inf.2 ⟨w.2, hxM (zElement_mem_normalizer_zpowers_of_commute hcomm)⟩
 
 theorem subgroupCenterTorsionBy_le_map_center (Q : Subgroup G) (n : ℕ) :
     subgroupCenterTorsionBy Q n ≤ (center ↥Q).map Q.subtype := by

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveTau
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveJ2Gens
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -48,7 +51,7 @@ theorem exists_not_commute_of_eps_one (hGold : Asc76X.GoldschmidtTheoremA)
     S hPS fun s hs w hw => ?_
   by_cases hsP : s ∈ P
   · exact P_comm_V₀ hP hw hsP
-  · have hk := CFSG.ThompsonIndexTwo.inv_mul_mem_of_not_mem hrelPS hxS hs hxP hsP
+  · have hk := inv_mul_mem_of_not_mem hrelPS hxS hs hxP hsP
     calc s * w = x * ((x⁻¹ * s) * w) := by group
       _ = x * (w * (x⁻¹ * s)) := by rw [P_comm_V₀ hP hw hk]
       _ = (x * w) * (x⁻¹ * s) := by group
@@ -79,7 +82,7 @@ theorem exists_j2Gens_of_eps_one (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsS
   have hV₀V' : V₀ ≤ V' := hinf ▸ inf_le_right
   have hxV₀ : ∀ v ∈ V₀, x * v * x⁻¹ ∈ V₀ := fun v hv =>
     hinf ▸ mem_inf.mpr ⟨hxV' v (hV₀V' hv), hxV v (h.V₀_le hv)⟩
-  have hR2 : ∀ y ∈ R, y * y = 1 := fun y hy => h.mul_self (mem_sup_left hy)
+  have hR2 : ∀ y ∈ R, y * y = 1 := fun y hy => h.mul_self (Subgroup.mem_sup_left hy)
   have hV₀2 : ∀ w ∈ V₀, w * w = 1 := fun w hw => h.mul_self (h.V₀_le hw)
   obtain ⟨p, hp, hp1, -⟩ := exists_ne_one_ne h.cardR hR2 (one_mem R)
   obtain ⟨q, hq, hq1, hqp⟩ := exists_ne_one_ne h.cardR hR2 hp
@@ -87,22 +90,22 @@ theorem exists_j2Gens_of_eps_one (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsS
     have h1 := mem_inf.mpr ⟨hr, hr0⟩
     rw [h.inf_R_V₀] at h1
     exact (mem_bot.mp h1)
-  have hRP : ∀ r ∈ R, r ∈ P := fun r hr => hVP (mem_sup_left hr)
-  have hxRP : ∀ r ∈ R, x * r * x⁻¹ ∈ P := fun r hr => hV'P (hxV r (mem_sup_left hr))
+  have hRP : ∀ r ∈ R, r ∈ P := fun r hr => hVP (Subgroup.mem_sup_left hr)
+  have hxRP : ∀ r ∈ R, x * r * x⁻¹ ∈ P := fun r hr => hV'P (hxV r (Subgroup.mem_sup_left hr))
   have hδV₀ : ∀ r ∈ R, ∀ r' ∈ R, ⁅x * r * x⁻¹, r'⁆ ∈ V₀ := fun r hr r' hr' =>
     h.P_comm_mem_V₀ hP hPC hIIa (hxRP r hr) (hRP r' hr')
   have hnd : ∀ r ∈ R, ∀ r' ∈ R, r ≠ 1 → r' ≠ 1 → ⁅x * r * x⁻¹, r'⁆ ≠ 1 := by
     intro r hr r' hr' hr1 hr'1 he
     have hrV : x * r * x⁻¹ ∉ R ⊔ T := by
       intro hrV
-      have h0 : x * r * x⁻¹ ∈ V₀ := hinf ▸ mem_inf.mpr ⟨hrV, hxV r (mem_sup_left hr)⟩
+      have h0 : x * r * x⁻¹ ∈ V₀ := hinf ▸ mem_inf.mpr ⟨hrV, hxV r (Subgroup.mem_sup_left hr)⟩
       have h1 := hxV₀ _ h0
       rw [hxx] at h1
       exact hr1 (hRV₀ r hr h1)
     have hfix : x * r * x⁻¹ * r' * (x * r * x⁻¹)⁻¹ = r' := by
       rw [commutatorElement_eq_one_iff_mul_comm.mp he]
       group
-    exact hr'1 (hRV₀ r' hr' (h.P_fixed hP hPC (hxRP r hr) hrV (mem_sup_left hr') hfix))
+    exact hr'1 (hRV₀ r' hr' (h.P_fixed hP hPC (hxRP r hr) hrV (Subgroup.mem_sup_left hr') hfix))
   have hsym : ∀ r ∈ R, ∀ r' ∈ R, x * ⁅x * r * x⁻¹, r'⁆ * x⁻¹ = ⁅x * r' * x⁻¹, r⁆ := by
     intro r hr r' hr'
     rw [conjugate_commutatorElement, hxx, ← commutatorElement_inv]
@@ -134,7 +137,7 @@ theorem exists_j2Gens_of_eps_one (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsS
       calc q = p * (p * q) := by rw [← mul_assoc, hR2 p hp, one_mul]
         _ = p := by rw [h1, mul_one])
     apply hnd p hp (p * q) (mul_mem hp hq) hp1 hpq1
-    rw [commutatorElement_mul_right' (P_comm_V₀ hP (hδV₀ p hp q hq) (hRP p hp)).symm, he,
+    rw [mul_right_eq (P_comm_V₀ hP (hδV₀ p hp q hq) (hRP p hp)).symm, he,
       hV₀2 _ (hδV₀ p hp p hp)]
   have hqp_eq : ⁅x * q * x⁻¹, p⁆ = ⁅x * p * x⁻¹, p⁆ * ⁅x * p * x⁻¹, q⁆ := by
     have hu := hsym p hp q hq
@@ -148,7 +151,7 @@ theorem exists_j2Gens_of_eps_one (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsS
     · exact absurd (hfix _ (hδV₀ p hp q hq) _ (hδV₀ p hp p hp) (hnd p hp q hq hp1 hq1) hpp1
         (hu.trans h1) hpp_fix) hpq_ne
     · exact h1
-  exact ⟨⟨x, p, q, P, V₀, hx2, hR2 p hp, hR2 q hq, h.comm (mem_sup_left hp) (mem_sup_left hq),
+  exact ⟨⟨x, p, q, P, V₀, hx2, hR2 p hp, hR2 q hq, h.comm (Subgroup.mem_sup_left hp) (Subgroup.mem_sup_left hq),
     hRP p hp, hRP q hq, hxRP p hp, hxRP q hq, h.V₀_le.trans hVP,
     fun c hc y hy => (P_comm_V₀ hP hc hy).symm, hV₀2, hδV₀ p hp p hp, hδV₀ p hp q hq, hqq,
     hqp_eq⟩, rfl, rfl, hpp1⟩

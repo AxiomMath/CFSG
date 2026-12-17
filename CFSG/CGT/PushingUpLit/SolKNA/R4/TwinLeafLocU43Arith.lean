@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafLocU43Check
 public import CFSG.LieType.Multipliers.U43Field
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -175,14 +176,6 @@ theorem matC_inj {a b : Array ℕ} (ha : a.size = 16) (hb : b.size = 16)
   rw [e] at h1
   have h2 := uncode9_inj (ha9 k hk) (hb9 k hk) h1
   rwa [getElem!_pos a k hka, getElem!_pos b k hkb] at h2
-
-theorem arr_ext {a b : Array ℕ} {n : ℕ} (ha : a.size = n) (hb : b.size = n)
-    (h : ∀ k < n, a[k]! = b[k]!) : a = b := by
-  apply Array.ext (by rw [ha, hb])
-  intro k hka hkb
-  have hk : k < n := ha ▸ hka
-  have h1 := h k hk
-  rwa [getElem!_pos a k hka, getElem!_pos b k hkb] at h1
 
 theorem getElem_eq_of_matC_eq {a b : Array ℕ} (ha9 : ∀ k < 16, a[k]! < 9)
     (hb9 : ∀ k < 16, b[k]! < 9) (h : matC a = matC b) {k : ℕ} (hk : k < 16) : a[k]! = b[k]! := by

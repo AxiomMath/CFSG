@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporThMat
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporE81Table2
 public import CFSG.Monster.B.Fischer.ArrCert
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -120,10 +121,6 @@ theorem arrCertOK_of' {act : ℕ → Array ℕ → Array ℕ} {ngen : ℕ} {vali
 @[expose] def orbitOK (tabs : Array (Array V4)) (v : Array ℕ) (c : ArrCert) (N : ℕ) : Bool :=
   validV v && arrCertOK' (actV tabs) tabs.size validV keyV v c && (c.pts.size == N)
 
-theorem getElem!_map_of_lt {α β : Type*} [Inhabited α] [Inhabited β] (A : Array α) (f : α → β)
-    {k : ℕ} (hk : k < A.size) : (A.map f)[k]! = f A[k]! := by
-  rw [getElem!_pos _ k (by simpa using hk), Array.getElem_map, getElem!_pos A k hk]
-
 theorem orbit_table {n N : ℕ} {P : Array Mat} {v : Array ℕ} {c : ArrCert}
     {g : ℕ → GL (Fin 248) (ZMod 2)} (hPn : P.size = n) (hg : ∀ l < n, Rp P[l]! (g l))
     (hQ : Nat.card (Subgroup.closure (g '' {k | k < n})) ≤ N)
@@ -146,7 +143,7 @@ theorem orbit_table {n N : ℕ} {P : Array Mat} {v : Array ℕ} {c : ArrCert}
     have hk' : rowsMatrix P[k]! =
         ((g k : GL (Fin 248) (ZMod 2)) : Matrix (Fin 248) (Fin 248) (ZMod 2)) := hg k hk
     have htab : (tabsOf P)[k]! = frTable (transposeRows P[k]!) :=
-      getElem!_map_of_lt P _ (by omega)
+      getElem!_map_arr P _ (by omega)
     rw [actV, decV_encV, htab, frApply_transposeRows_toVec, hk']
   have hkey : ∀ a b, validV a = true → validV b = true →
       (decV a).toVec = (decV b).toVec → keyV a = keyV b := fun a b ha hb e => by
@@ -303,7 +300,7 @@ theorem thE81_sound (X : ThE81Data) {A B : Mat} {a b : GL (Fin 248) (ZMod 2)} (h
   have hg : ∀ l < 10, Rp P[l]! (g l) := by
     intro l hl
     have hP : P[l]! = evalWord gs X.pW[l]! := by
-      rw [hPdef, getElem!_map_of_lt X.pW (evalWord gs) (by omega)]
+      rw [hPdef, getElem!_map_arr X.pW (evalWord gs) (by omega)]
     rw [hP]
     exact rowsMatrix_evalWord_eq fun x hx => hgs1 x.1 (hletters l hl x hx)
   have hgJ : ∀ k, g k ∈ J := fun k => wordG_mem fun x _ => hcd1J x.1

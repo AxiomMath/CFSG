@@ -3,6 +3,9 @@ module
 public import CFSG.GroupTheory.FrattiniQuotient
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -11,16 +14,6 @@ namespace CFSG.LocalAnalysis.GorensteinLyons
 open Subgroup
 
 universe u
-
-theorem map_subtype_normal_of_characteristic {G : Type*} [Group G] (N : Subgroup G) [N.Normal]
-    (K : Subgroup N) [hK : K.Characteristic] : (K.map N.subtype).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  obtain ⟨k, hk, rfl⟩ := hx
-  have hmap := characteristic_iff_map_eq.mp hK (MulAut.conjNormal g)
-  have hk' : MulAut.conjNormal g k ∈ K := by
-    rw [← hmap]
-    exact ⟨k, hk, rfl⟩
-  exact ⟨_, hk', MulAut.conjNormal_apply g k⟩
 
 theorem frattini_eq_pow_sup_commutator {p : ℕ} [Fact p.Prime] {X : Type*} [Group X] [Finite X]
     (hX : IsPGroup p X) :
@@ -59,7 +52,7 @@ theorem p_group_Frattini_coinvariant_generator_bound {p : ℕ} [Fact p.Prime] {P
   have hNp : IsPGroup p N := hP.to_subgroup N
   have hNf : Fact (IsPGroup p N) := ⟨hNp⟩
   set D := (frattini N).map N.subtype ⊔ ⁅N, ⊤⁆ with hDdef
-  have hD1n : ((frattini N).map N.subtype).Normal := map_subtype_normal_of_characteristic N _
+  have hD1n : ((frattini N).map N.subtype).Normal := normal_map_subtype_of_characteristic N _
   have hDn : D.Normal := Subgroup.sup_normal _ _
   have hDN : D ≤ N := sup_le (map_subtype_le _) (commutator_le_left N ⊤)
   have hDΦ : D ≤ frattini P := by
@@ -79,7 +72,7 @@ theorem p_group_Frattini_coinvariant_generator_bound {p : ℕ} [Fact p.Prime] {P
       rw [Subgroup.Normal.quotient_commutative_iff_commutator_le]
       intro x hx
       rw [mem_subgroupOf]
-      refine mem_sup_right ?_
+      refine Subgroup.mem_sup_right ?_
       have : (x : P) ∈ ⁅N, N⁆ := by
         rw [← map_subtype_commutator]
         exact ⟨x, hx, rfl⟩
@@ -89,7 +82,7 @@ theorem p_group_Frattini_coinvariant_generator_bound {p : ℕ} [Fact p.Prime] {P
     induction q using QuotientGroup.induction_on with
     | H n =>
       rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, mem_subgroupOf]
-      exact mem_sup_left ⟨n ^ p, CFSG.pth_power_mem_frattini_of_isPGroup (p := p) n, rfl⟩
+      exact Subgroup.mem_sup_left ⟨n ^ p, CFSG.pth_power_mem_frattini_of_isPGroup (p := p) n, rfl⟩
   obtain ⟨-, -, -, -, dP, hdP, ⟨e⟩⟩ := CFSG.GroupTheory.frattini_elementary_quotient hP
   obtain ⟨-, -, -, -, dQ, hdQ, -⟩ :=
     CFSG.GroupTheory.frattini_elementary_quotient (hP.to_quotient N)
@@ -144,7 +137,7 @@ theorem p_group_Frattini_coinvariant_generator_bound {p : ℕ} [Fact p.Prime] {P
   set S : Finset P := Finset.univ.image fun i : Fin dP => (g i).out with hS
   refine ⟨S, (Finset.card_image_le.trans (by rw [Finset.card_univ, Fintype.card_fin])).trans
     hdPle, ?_⟩
-  apply CFSG.LocalAnalysis.ComponentInitial.frattini_generator_lifting
+  apply frattini_generators_lift
   convert hgen
   ext q
   simp only [hS, Finset.coe_image, Finset.coe_univ, Set.image_univ, Set.mem_image,

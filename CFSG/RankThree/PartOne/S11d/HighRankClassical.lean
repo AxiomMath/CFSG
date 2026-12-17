@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KF.ClsPSp
 public import CFSG.RankThree.PartOne.KF.ClsPOmegaPlus
 public import CFSG.RankThree.PartOne.KF.ClsPOmegaMinus
 public import CFSG.RankThree.PartOne.CTP.SpinRankFour
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -73,7 +74,7 @@ theorem TCX.highRankFalse_PSp : TCX.HighRankFalse .PSp := by
     have h2 := (hrZ.trans hdvd).trans (card_multiplier_psp_dvd_two (n := n) (by omega))
     exact hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 h2)
   obtain ⟨r, hr, hr2, -, hrd⟩ :=
-    exists_odd_prime_dvd_two_pow_sub_one_ne_five (by omega : 2 ≤ p * f₀)
+    exists_prime_ne_five_dvd_two_pow_sub_one (by omega : 2 ≤ p * f₀)
   have hrK : r ∣ Nat.card Kˣ := by
     rw [Nat.card_units, hK]
     exact hrd

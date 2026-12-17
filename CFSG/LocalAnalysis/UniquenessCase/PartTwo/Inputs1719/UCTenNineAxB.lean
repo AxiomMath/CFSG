@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Main1
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22so
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22v
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Assembly
+import CFSG.Shared.LieType.BorelTits.Basic_2
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -27,25 +31,25 @@ theorem le_centralizer_conjClosure_of_commutator_le {N H T B W : Subgroup G} {p 
   set Z : Subgroup G := CFSG.RankThree.PartOne.omegaOneCenterIn T with hZ
   set V : Subgroup G := UC22.conjClosure H Z with hV
   have hT2 : IsPGroup 2 T := hTN.isPGroup
-  have hO2T : CFSG.Open.pCoreOf 2 N ≤ T := UC22.P22so.pCoreOf_le_of_isSylowOf hTN
+  have hO2T : CFSG.Open.pCoreOf 2 N ≤ T := CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf hTN
   have hZT : Z ≤ T := CFSG.RankThree.PartOne.Sec15Final.omegaOneCenterIn_le T
   have hZcent : Z ≤ centralizer (CFSG.Open.pCoreOf 2 N : Set G) := by
     intro z hz
     rw [mem_centralizer_iff]
     intro x hx
-    exact (CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp hz).2.1 x (hO2T hx)
+    exact (CGT.PushingUp.mem_omegaOneCenterIn_iff.mp hz).2.1 x (hO2T hx)
   have hZO : Z ≤ CFSG.Open.pCoreOf 2 N :=
     (le_inf (hZT.trans hTN.le) hZcent).trans hchar
   set F : Subgroup G :=
     CFSG.RankThree.PartOne.omegaOneCenterIn (CFSG.Open.pCoreOf 2 N) with hF
   have hconjF : ∀ g ∈ H, ∀ y ∈ F, g * y * g⁻¹ ∈ F := by
     intro g hg y hy
-    rw [hF, CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff] at hy ⊢
+    rw [hF, CGT.PushingUp.mem_omegaOneCenterIn_iff] at hy ⊢
     obtain ⟨hyO, hyC, hy2⟩ := hy
-    refine ⟨UC22.uc22main1_conj_mem_pCoreOf_self (hHN hg) hyO, ?_, ?_⟩
+    refine ⟨Quasithin.H13.kzPCoreOfConj_kz3 (hHN hg) hyO, ?_, ?_⟩
     · intro k hk
       have hk' : g⁻¹ * k * g ∈ CFSG.Open.pCoreOf 2 N := by
-        simpa using UC22.uc22main1_conj_mem_pCoreOf_self (hHN (H.inv_mem hg)) hk
+        simpa using Quasithin.H13.kzPCoreOfConj_kz3 (hHN (H.inv_mem hg)) hk
       have hfk := hyC _ hk'
       calc k * (g * y * g⁻¹) = g * ((g⁻¹ * k * g) * y) * g⁻¹ := by group
         _ = g * (y * (g⁻¹ * k * g)) * g⁻¹ := by rw [hfk]
@@ -63,19 +67,19 @@ theorem le_centralizer_conjClosure_of_commutator_le {N H T B W : Subgroup G} {p 
       rwa [he] at h1⟩
   have hZF : Z ≤ F := by
     intro z hz
-    rw [hF, CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff]
+    rw [hF, CGT.PushingUp.mem_omegaOneCenterIn_iff]
     refine ⟨hZO hz, ?_,
-      (CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp hz).2.2⟩
+      (CGT.PushingUp.mem_omegaOneCenterIn_iff.mp hz).2.2⟩
     intro x hx
-    exact (CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp hz).2.1 x (hO2T hx)
+    exact (CGT.PushingUp.mem_omegaOneCenterIn_iff.mp hz).2.1 x (hO2T hx)
   have hVF : V ≤ F := UC22.uc22p22v_conjClosure_le hHF hZF
   have hVT : V ≤ T :=
     (hVF.trans (CFSG.RankThree.PartOne.Sec15Final.omegaOneCenterIn_le _)).trans hO2T
   have hV2 : IsPGroup 2 V := hT2.to_le hVT
   have hCVT : ∀ v ∈ V, (∀ t ∈ T, t * v * t⁻¹ = v) → v ∈ Z := by
     intro v hv hfixT
-    rw [hZ, CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff]
-    refine ⟨hVT hv, ?_, (CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp
+    rw [hZ, CGT.PushingUp.mem_omegaOneCenterIn_iff]
+    refine ⟨hVT hv, ?_, (CGT.PushingUp.mem_omegaOneCenterIn_iff.mp
       (hVF hv)).2.2⟩
     intro k hk
     calc k * v = (k * v * k⁻¹) * k := by group
@@ -84,9 +88,9 @@ theorem le_centralizer_conjClosure_of_commutator_le {N H T B W : Subgroup G} {p 
     intro z hz
     rw [mem_centralizer_iff]
     intro w hw
-    exact (CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp hz).2.1 w (hWT hw)
+    exact (CGT.PushingUp.mem_omegaOneCenterIn_iff.mp hz).2.1 w (hWT hw)
   have hHNC : H ≤ normalizer (centralizer (W : Set G) : Set G) :=
-    fun h hh => UC22.P22so.mem_normalizer_centralizer_of (hWH hh)
+    fun h hh => mem_normalizer_centralizer_of_mem_normalizer (hWH hh)
   have hVCW : V ≤ centralizer (W : Set G) := UC22.uc22p22v_conjClosure_le hHNC hZCW
   have hWV : W ≤ centralizer (V : Set G) :=
     (Subgroup.le_centralizer_iff (H := W) (K := V)).mpr hVCW

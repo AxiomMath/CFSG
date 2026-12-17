@@ -24,7 +24,7 @@ private def binv (k : Fin 3) : Perm (Fin 10) := swap (blockPt k 1) (blockPt k 2)
 private def pat (i j k : Fin 3) : Perm (Fin 10) :=
   (if i = 2 then binv 0 else 1) * (if j = 2 then binv 1 else 1) * (if k = 2 then binv 2 else 1)
 
-private theorem mem_normalizer_atilde_of_conj_gens {g : Perm (Fin 10)}
+public theorem mem_normalizer_atilde_of_conj_gens {g : Perm (Fin 10)}
     (ha : g * pa * g⁻¹ ∈ atilde) (hb : g * pb * g⁻¹ ∈ atilde)
     (hc : g * pc * g⁻¹ ∈ atilde) :
     g ∈ normalizer (atilde : Set (Perm (Fin 10))) := by
@@ -88,7 +88,7 @@ private theorem pw_notin_atilde : pw ∉ atilde := by
   revert hijk
   fin_cases i <;> fin_cases j <;> fin_cases k <;> decide +kernel
 
-private theorem support_toP_ne_zero (i j k : Fin 3) (h : (toP i j k).support.card = 9) :
+private theorem support_toP_ne_zero (i j k : Fin 3) (h : (toP i j k).supportFinset.card = 9) :
     i ≠ 0 ∧ j ≠ 0 ∧ k ≠ 0 := by
   refine ⟨?_, ?_, ?_⟩
   · rintro rfl
@@ -163,7 +163,7 @@ private theorem exists_commute_toP {i j k : Fin 3} (hi : i ≠ 0) (hj : j ≠ 0)
     simpa [hx_eq, hpinv] using hconj
 
 theorem exists_mem_normalizer_commute {x : Perm (Fin 10)} (hx : x ∈ atilde)
-    (hsupp : x.support.card = 9) :
+    (hsupp : x.supportFinset.card = 9) :
     ∃ t : Perm (Fin 10), t ∈ normalizer (atilde : Set (Perm (Fin 10))) ∧ t ∉ atilde ∧
       t ^ 3 = 1 ∧ Commute t x := by
   obtain ⟨i, j, k, rfl⟩ := mem_atilde_iff.mp hx
@@ -178,19 +178,6 @@ open scoped commutatorElement
 open CFSG.GH74.Uniqueness.SU.SU13.TA.L10
 
 variable {c : Ctx82E3 D}
-
-private theorem factorization_card_alternatingGroup :
-    (Nat.card (alternatingGroup (Fin 10))).factorization 3 = 4 := by
-  obtain ⟨m, hm, hcard⟩ :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.A6.I1435.card_alt_eq (n := 10)
-      (by norm_num) (by norm_num)
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact hm (dvd_zero 3)
-  rw [hcard, Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply,
-    show (81 : ℕ) = 3 ^ 4 by norm_num, Nat.Prime.factorization_pow Nat.prime_three,
-    Nat.factorization_eq_zero_of_not_dvd hm]
-  simp
 
 private theorem factorization_card_M (F : A10Frame c) :
     (Nat.card ↥D.M).factorization 3 = 4 := by
@@ -223,7 +210,7 @@ private theorem factorization_card_M (F : A10Frame c) :
   have hrfact : (Nat.card F.phiA.range).factorization 3 = 4 := by omega
   have hMcard := Subgroup.card_ker_mul_card_range F.phiA
   rw [← hMcard, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-    Finsupp.add_apply, hkerfact, hrfact]
+    add_apply, hkerfact, hrfact]
 
 private noncomputable def phiQ (F : A10Frame c) {Q : Subgroup G}
     (hQ : CFSG.ABGLocalTools.IsSylowOf 3 Q D.M) : ↥Q →* Equiv.Perm (Fin 10) :=
@@ -295,7 +282,7 @@ theorem nonempty_mulEquiv_zwr (F : A10Frame c) {Q : Subgroup G}
     (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRle).toEquiv).trans
       (phiQ_card_range F hQ)
   let S : Sylow 3 (alternatingGroup (Fin 10)) :=
-    Sylow.ofCard R' (by rw [hcardR', factorization_card_alternatingGroup]; norm_num)
+    Sylow.ofCard R' (by rw [hcardR', factorization_alternatingGroup_fin_ten]; norm_num)
   have hScoe : (S : Subgroup (alternatingGroup (Fin 10))) = R' := Sylow.coe_ofCard _ _
   obtain ⟨e⟩ := CFSG.LocalAnalysis.RankThreeTheoremC.A6.I1435.sylow_alt_W3 (n := 10)
     (by norm_num) (by norm_num) S
@@ -334,7 +321,7 @@ private theorem mem_atilde_of_mem_A (F : A10Frame c) {a : G} (ha : a ∈ F.A) :
 
 private theorem support_phiA_of_deg_nine (F : A10Frame c) {a : G} (ha : a ∈ F.A)
     (hdeg : F.deg (Subgroup.zpowers a) = 9) :
-    (F.phiA ⟨a, F.A_le_M ha⟩).support.card = 9 := by
+    (F.phiA ⟨a, F.A_le_M ha⟩).supportFinset.card = 9 := by
   have h := F.deg_zpowers_eq (b := a) (F.P_le_L (F.A_le ha))
   rw [hdeg] at h
   simpa using h.symm
@@ -456,7 +443,7 @@ private theorem exists_sylow_comap (F : A10Frame c) {S' : Subgroup (Equiv.Perm (
       Nat.factorization_pow_self Nat.prime_three]
   have hNfact : (Nat.card ↥N).factorization 3 = 4 := by
     rw [hNcard, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-      Finsupp.add_apply, hkerfact, hS'fact]
+      add_apply, hkerfact, hS'fact]
   have hS81 : Nat.card (S : Subgroup ↥N) = 81 := by
     rw [Sylow.card_eq_multiplicity, hNfact]
     norm_num
@@ -563,34 +550,12 @@ theorem exists_isSylowOf_le_centralizer (F : A10Frame c) {B : Subgroup G} (hBA :
   exact ⟨Q.map D.M.subtype, isSylowOf_map_of_card_81 F hQ81, A_le_map_of_le F hAQ,
     map_subtype_le_centralizer hbz (F.A_le_M hbA) hQcent⟩
 
-private lemma exists_mem_A_phiA_eq (F : A10Frame c) {g : Equiv.Perm (Fin 10)}
-    (hg : g ∈ A10Perm.atilde) :
-    ∃ a : G, ∃ ha : a ∈ F.A, F.phiA ⟨a, F.A_le_M ha⟩ = g := by
-  rw [← F.map_A_phiA] at hg
-  obtain ⟨x, hx, hxg⟩ := Subgroup.mem_map.mp hg
-  exact ⟨(x : G), Subgroup.mem_subgroupOf.mp hx, by simpa using hxg⟩
-
 private lemma deg_zpowers_of_phiA_eq (F : A10Frame c) {a : G} (ha : a ∈ F.A)
     {g : Equiv.Perm (Fin 10)} (hg : F.phiA ⟨a, F.A_le_M ha⟩ = g) :
-    F.deg (Subgroup.zpowers a) = g.support.card := by
+    F.deg (Subgroup.zpowers a) = g.supportFinset.card := by
   have h := F.deg_zpowers_eq (b := a) (F.P_le_L (F.A_le ha))
   rw [h]
-  exact congrArg (fun t : Equiv.Perm (Fin 10) => t.support.card) hg
-
-private theorem inf_ker_phiA_eq_bot (F : A10Frame c) :
-    F.A.subgroupOf D.M ⊓ F.phiA.ker = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨hxA, hxK⟩ := Subgroup.mem_inf.mp hx
-  have hx3G : (x : G) ^ 3 = 1 :=
-    F.elemAbelian.2 (x : G) (Subgroup.mem_subgroupOf.mp hxA)
-  have hx3 : x ^ 3 = 1 := Subtype.ext (by simpa using hx3G)
-  have hord3 : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one hx3
-  have hordK : orderOf x ∣ Nat.card F.phiA.ker :=
-    Subgroup.orderOf_dvd_natCard F.phiA.ker hxK
-  have hone : orderOf x = 1 :=
-    Nat.eq_one_of_dvd_coprimes F.coprime_card_ker_phiA.symm hord3 hordK
-  exact Subgroup.mem_bot.mpr (orderOf_eq_one_iff.mp hone)
+  exact congrArg (fun t : Equiv.Perm (Fin 10) => t.supportFinset.card) hg
 
 private theorem map_subgroupOf_closure_eq_atilde (F : A10Frame c) {C : Subgroup G}
     (hC_le_A : C ≤ F.A) {a1 a2 a3 : G}

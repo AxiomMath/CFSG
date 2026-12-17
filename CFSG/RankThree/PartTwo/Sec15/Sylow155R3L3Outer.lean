@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec15.Sylow155R3L3BT
 import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
 import CFSG.RankThree.PartTwo.Sec12.ONanKS128Diag
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -28,33 +30,6 @@ private theorem conj_cycThree_mem_slPi' (hK : PiField π 2 f K) {H : GL (Fin 3) 
     (hH : H ∈ glPi π 3 (2 ^ f) K) : H * cycThree * H⁻¹ ∈ slPi π 3 (2 ^ f) K :=
   conj_mem_slPi (fun h => by subst h; exact hK.unitary) hH
     (cycThree_mem_slPi (fun h => by subst h; exact hK.unitary))
-
-private theorem frobGL_diagTau_of_fix {τ : K} (hτ : τ ^ 3 = 1) {σ : K ≃+* K} (hστ : σ τ = τ) :
-    frobGL σ (diagTau hτ) = diagTau hτ := by
-  apply Units.ext
-  rw [coe_frobGL, coe_diagTau]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [hστ]
-
-private theorem diagTau_notMem_statedScalars' {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) :
-    diagTau hτ ∉ StatedScalars (Fin 3) K := by
-  rintro ⟨t, ht⟩
-  have h00 := congrArg (fun M : GL (Fin 3) K => (M : Matrix (Fin 3) (Fin 3) K) 0 0) ht
-  have h22 := congrArg (fun M : GL (Fin 3) K => (M : Matrix (Fin 3) (Fin 3) K) 2 2) ht
-  simp only [coe_diagTau, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
-    Matrix.diagonal_apply_eq] at h00 h22
-  simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_two,
-    Matrix.tail_cons, Matrix.head_cons, Matrix.empty_val', Matrix.cons_val_fin_one] at h00 h22
-  exact hτ1 (h00.symm.trans h22)
-
-private theorem diagE_mul_diagTau_comm (e : Kˣ) {τ : K} (hτ : τ ^ 3 = 1) :
-    diagE e * diagTau hτ = diagTau hτ * diagE e := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, coe_diagE, coe_diagTau_eq_diagonal,
-    Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
-  congr 1
-  funext i
-  exact mul_comm _ _
 
 variable {c g : MulAut (slPi π 3 (2 ^ f) K)} {V U : Subgroup (MulAut (slPi π 3 (2 ^ f) K))}
 
@@ -92,13 +67,13 @@ theorem false_of_field_aut_datum (hK : PiField π 2 f K) (hq : ModThree π (2 ^ 
     rw [hc]
     show H * frobGL σ (H⁻¹ * (H * cycThree * H⁻¹) * H) * H⁻¹ = H * cycThree * H⁻¹
     rw [show H⁻¹ * (H * cycThree * H⁻¹) * H = cycThree by group,
-      Sec12.KS128Move.frobGL_cycThree σ])
+      LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.frobGL_cycThree σ])
   have hx₁3 : x₁ ^ 3 = 1 := Subtype.ext (by
     show (H * diagTau hτ * H⁻¹) ^ 3 = 1
     rw [conj_pow, diagTau_pow_three hτ, mul_one, mul_inv_cancel])
   have hx₂3 : x₂ ^ 3 = 1 := Subtype.ext (by
     show (H * cycThree * H⁻¹) ^ 3 = 1
-    rw [conj_pow, cycThree_pow_three, mul_one, mul_inv_cancel])
+    rw [conj_pow, Sec13.RonanItem137PGL.cycThree_cube, mul_one, mul_inv_cancel])
   have hxy : x₁ * x₂ ≠ x₂ * x₁ := by
     intro hcomm
     have h1 : (H * diagTau hτ * H⁻¹) * (H * cycThree * H⁻¹) =
@@ -165,7 +140,7 @@ theorem false_of_semiAct_cube_outer (hK : PiField π 2 f K) (hq : ModThree π (2
       calc g' * diagE e * g'⁻¹ * (g' * diagTau hτ * g'⁻¹) * (g' * diagE e * g'⁻¹)⁻¹
           = g' * (diagE e * diagTau hτ * (diagE e)⁻¹) * g'⁻¹ := by group
         _ = g' * (diagTau hτ * diagE e * (diagE e)⁻¹) * g'⁻¹ := by
-          rw [diagE_mul_diagTau_comm e hτ]
+          rw [Ronan148L.diagE_mul_diagTau e hτ]
         _ = g' * diagTau hτ * g'⁻¹ := by group
     have hj₀3 : j₀ ^ 3 = 1 := Subtype.ext (by
       show (j₀ : GL (Fin 3) K) ^ 3 = 1

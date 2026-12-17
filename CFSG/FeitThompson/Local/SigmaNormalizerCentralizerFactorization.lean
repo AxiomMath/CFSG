@@ -8,6 +8,7 @@ import Mathlib.Analysis.Complex.Order
 import Mathlib.CategoryTheory.Category.Init
 import Mathlib.Tactic.ContinuousFunctionalCalculus
 import Mathlib.Tactic.Positivity.Finset
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 namespace CFSG.FeitThompson
 

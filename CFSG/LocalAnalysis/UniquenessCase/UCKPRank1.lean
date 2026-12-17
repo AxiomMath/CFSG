@@ -45,7 +45,7 @@ theorem isCyclic_sylow_statedPSU3 {K : Type} [Field K] [Finite K] {n p : ℕ}
   have hfact : (Nat.card (StatedSU 3 (2 ^ n) K)).factorization p =
       (Nat.card (CFSG.Quasithin.StatedGU 3 (2 ^ n) K)).factorization p := by
     rw [famU_card_GU Nat.prime_two hK (by norm_num), Nat.factorization_mul Nat.card_pos.ne'
-      (Nat.succ_ne_zero _), Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hpn, add_zero]
+      (Nat.succ_ne_zero _), add_apply, Nat.factorization_eq_zero_of_not_dvd hpn, add_zero]
   have hSU := sylowShape_of_injective
     (Subgroup.inclusion Stroth.WeakClosure.statedSU_le_statedGU)
     (Subgroup.inclusion_injective _) hfact hGU
@@ -79,13 +79,13 @@ theorem card_le_of_sylow_isCyclic {Y : Type*} [Group Y] [Finite Y] {p : ℕ} [Fa
     (MulAut.conj : X →* MulAut X).range ≃* X ⧸ center X :=
   (QuotientGroup.quotientKerEquivRange (MulAut.conj : X →* MulAut X)).symm.trans
     (QuotientGroup.quotientMulEquivOfEq
-      (CFSG.EvenSporadicStandard.Induction.AutInner.ker_conj_eq_center X))
+      (conj_ker_eq_center X))
 
 theorem u3RankOne : U3RankOne := by
   intro X _ _ n hX p hp hp2 hpn R hRinn hRel
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨-, K, _, _, hK, ⟨ψ⟩⟩ :=
-    CFSG.SeitzReduction.RankOne.statedClassicalModel_of_lieModel_psu3 hX.2
+    EvenBN.GMSK.statedClassicalModel_of_lieModel_PSU3 hX.2
   let ι : (MulAut.conj : X →* MulAut X).range ≃* StatedProj (StatedSU 3 (2 ^ n) K) :=
     (innerEquivQuot X).trans ψ
   let A : Subgroup (StatedProj (StatedSU 3 (2 ^ n) K)) :=

@@ -23,7 +23,7 @@ theorem s16k_hat_of_tripleA6 {Q : Type} [CommGroup Q] {L' : Subgroup (MulAut Q)}
   obtain ⟨K, hK, hKf, Γ₀, hK4, -, hhat, -, hreal⟩ := h
   obtain ⟨π, hπ⟩ := hreal
   have hinj : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFModel.nat_faithful Γ₀) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful Γ₀) hπ
   have hL : IsHat ↥L' ↥(alternatingGroup (Fin 6)) :=
     IsHat.of_mulEquiv (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩) hhat
   refine ⟨hL, ?_⟩

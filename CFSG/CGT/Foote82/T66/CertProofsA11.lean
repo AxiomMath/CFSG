@@ -93,7 +93,7 @@ theorem range_conj (t g : GLV W) :
     LinearMap.range (((t * g * t⁻¹ : GLV W) : W →ₗ[ZMod 2] W) - LinearMap.id) =
       (LinearMap.range ((g : W →ₗ[ZMod 2] W) - LinearMap.id)).map (t : W →ₗ[ZMod 2] W) := by
   ext w
-  simp only [LinearMap.mem_range, Submodule.mem_map, LinearMap.sub_apply, LinearEquiv.coe_coe,
+  simp only [LinearMap.mem_range, Submodule.mem_map, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap,
     LinearMap.id_apply]
   constructor
   · rintro ⟨u, rfl⟩

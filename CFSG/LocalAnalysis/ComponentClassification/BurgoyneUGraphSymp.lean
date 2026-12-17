@@ -11,8 +11,7 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Uni
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LinearGroups
 open CFSG.ComponentClassification.Burgoyne.Proj
 open CFSG.ComponentClassification.Burgoyne.PSL (exists_eigen_of_commute_vecMulVec
-  vecMul_dotProduct_self_of_alt symTransv_mem unipSL coe_unipSL exists_vecMul_ne_zero
-  commutator_eq_self_of_isQuasisimple)
+  vecMul_dotProduct_self_of_alt symTransv_mem unipSL coe_unipSL exists_vecMul_ne_zero)
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {n : ℕ}
 
@@ -108,8 +107,8 @@ theorem graphSymp_oddCoreIn_eq_bot (hp2 : p ≠ 2) (hn : 4 ≤ n)
         (CatalogueBLinearHigherB.matrixForm_isAlt hF2 R hRalt)
         (CatalogueBLinearHigherB.matrixForm_nondegenerate R)
         (by rwa [Module.finrank_fin_fun])
-        (CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two h.fixedField hF2))
-  have hperf : ⁅Ω, Ω⁆ = Ω := commutator_eq_self_of_isQuasisimple hI
+        (Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic h.fixedField hF2))
+  have hperf : ⁅Ω, Ω⁆ = Ω := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hI
   have hΩ1 : Ω ≤ iso1 h R := by
     intro X hX
     refine Subgroup.mem_inf.2 ⟨hX, ?_⟩

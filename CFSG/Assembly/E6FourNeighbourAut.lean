@@ -26,7 +26,7 @@ private theorem e6FourOutInner_five_adjoint {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2 ^ 2) :
     E6FourInnerFive (adjointGroup Tag.E6 K) := by
   intro α hα
-  have hE : IsElemAbelian 5 (Subgroup.zpowers α) := CFSG.Open.isElemAbelian_zpowers hα
+  have hE : IsElemAbelian 5 (Subgroup.zpowers α) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hα
   have hle := CFSG.LocalAnalysis.GLTheoremA.le_conj_range_of_isElemAbelian_E6
     (K := K) (f := 2) hK Nat.prime_five (by norm_num) (by norm_num) (by norm_num) hE
   exact hle (Subgroup.mem_zpowers α)
@@ -39,7 +39,7 @@ private theorem e6FourOutInner_perfect_adjoint {K : Type} [Field K] [Finite K]
     ordinary_E_field_graph_quotient_and_involutions .E6 (Or.inl rfl) K
   let Inn : Subgroup (MulAut (adjointGroup Tag.E6 K)) :=
     (MulAut.conj : adjointGroup Tag.E6 K →* MulAut (adjointGroup Tag.E6 K)).range
-  have hInnNormal : Inn.Normal := CFSG.StandardType.AutSt.normal_range_conj
+  have hInnNormal : Inn.Normal := LocalAnalysis.RankThreeTheoremC.Hyp111.normal_range_conj
   have : Inn.Normal := hInnNormal
   have hcyc : IsCyclic (RingAut K) :=
     (CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic Nat.prime_two K hK).2
@@ -69,7 +69,7 @@ private theorem e6FourOutInner_perfect_adjoint {K : Type} [Field K] [Finite K]
     refine ⟨a, ?_⟩
     have hαeq : α = MulAut.conj g * exactNormalAut Tag.E6 K a 1 0 :=
       eq_conj_mul_exactNormalAut_of_apply (σ := 1) (ε := 0) fun h => by
-        rw [hga h, exactQ_zero, CFSG.StandardType.AutSt.units_map_entrywiseHom_one,
+        rw [hga h, exactQ_zero, LieType.Chevalley.units_map_entrywiseHom_one_ringEquiv,
           inv_one, mul_one, mul_one]
     rw [hαeq, map_mul]
     have hconj : QuotientGroup.mk' Inn (MulAut.conj g) = 1 := by

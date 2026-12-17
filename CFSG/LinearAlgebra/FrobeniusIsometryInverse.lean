@@ -255,7 +255,7 @@ theorem exists_isometry_inv_of_pair [Finite K] [FiniteDimensional K V]
   let Φ : W →ₗ[K] Module.Dual K W :=
     (Algebra.traceForm K F).compl₁₂ (eK : W →ₗ[K] F) (eK : W →ₗ[K] F)
   have hΦ : ∀ a a' : W, Φ a a' = Algebra.trace K F (eK a * eK a') := fun a a' => by
-    simp only [Φ, LinearMap.compl₁₂_apply, LinearEquiv.coe_coe, Algebra.traceForm_apply]
+    simp only [Φ, LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, Algebra.traceForm_apply]
   have hΦinj : Function.Injective Φ := by
     intro a₁ a₂ h
     have hnd' := traceForm_nondegenerate K F
@@ -355,7 +355,7 @@ theorem exists_isometry_inv_of_pair [Finite K] [FiniteDimensional K V]
       apply Subtype.ext
       simp [e, Submodule.coe_prodEquivOfIsCompl', hW1, hW2]
     rw [hab]
-    simp only [gU, sw, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
+    simp only [gU, sw, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply,
       LinearMap.prod_apply]
     simp [e, Submodule.coe_prodEquivOfIsCompl', hW1, hW2]
   have hUc : IsCompl U (B.orthogonal U) :=

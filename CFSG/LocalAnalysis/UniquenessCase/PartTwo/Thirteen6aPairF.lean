@@ -37,17 +37,17 @@ private theorem s136a_pairF_not_dvd_sylow {M : Subgroup G} {Y : Subgroup (Bar2 M
     ¬ p ∣ Nat.card (Sylow r ↥(barPreimage M Y)) := by
   have hHcard := uc22p22u_card_barPreimage M Y
   have hpO : ¬ p ∣ Nat.card (pCoreOf 2 M) := by
-    obtain ⟨k, hk⟩ := (uc22p21c_isPGroup_pCoreOf M).exists_card_eq
+    obtain ⟨k, hk⟩ := (Quasithin.H13.I1277.pcore_isPGroup M).exists_card_eq
     rw [hk]
     exact fun h => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h))
   have hrO : ¬ r ∣ Nat.card (pCoreOf 2 M) := by
-    obtain ⟨k, hk⟩ := (uc22p21c_isPGroup_pCoreOf M).exists_card_eq
+    obtain ⟨k, hk⟩ := (Quasithin.H13.I1277.pcore_isPGroup M).exists_card_eq
     rw [hk]
     exact fun h => hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 (hr.dvd_of_dvd_pow h))
   have hfac : (Nat.card ↥(barPreimage M Y)).factorization r = 2 := by
     rw [hHcard, hYcard,
       Nat.factorization_mul (Nat.card_pos.ne') (pow_ne_zero 2 hr.ne_zero),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hrO, zero_add,
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hrO, zero_add,
       Nat.Prime.factorization_pow hr, Finsupp.single_eq_same]
   obtain ⟨P⟩ : Nonempty (Sylow r ↥(barPreimage M Y)) := inferInstance
   have hPcard : Nat.card P = r ^ 2 := by
@@ -76,7 +76,7 @@ private theorem s136a_pairF_exists_lift {M A₀ : Subgroup G} {Y : Subgroup (Bar
   obtain ⟨S, hS⟩ := @uc22ine229_exists_sylow_le_normalizer G _ p r hp hfact
     (barPreimage M Y) A₀ hA₀ hA₀Y hnotdvd
   let E : Subgroup G := (S : Subgroup ↥(barPreimage M Y)).map (barPreimage M Y).subtype
-  have hEM : E ≤ M := (Subgroup.map_subtype_le _).trans (uc22p21c_barPreimage_le M Y)
+  have hEM : E ≤ M := (Subgroup.map_subtype_le _).trans (s13_barPreimage_le M Y)
   have hEr : IsPGroup r E := S.isPGroup.map _
   have hbar : barImage M E = Y :=
     @uc22ine229_barImage_map_sylow G _ _ M r hfact Y hYr S
@@ -84,9 +84,9 @@ private theorem s136a_pairF_exists_lift {M A₀ : Subgroup G} {Y : Subgroup (Bar
     rw [QuotientGroup.ker_mk']
     refine Subgroup.disjoint_def.2 fun {x} hxE hxO => Subtype.ext ?_
     exact UC6S846.eq_one_of_mem_isPGroup_of_mem_isPGroup hr hr2 hEr
-      (uc22p21c_isPGroup_pCoreOf M) (Subgroup.mem_subgroupOf.1 hxE) ⟨x, hxO, rfl⟩
+      (Quasithin.H13.I1277.pcore_isPGroup M) (Subgroup.mem_subgroupOf.1 hxE) ⟨x, hxO, rfl⟩
   have hcardE : Nat.card E = r ^ 2 := by
-    rw [← hYcard, ← hbar, barImage, UC6S846.card_map_of_disjoint_ker _ _ hdisj]
+    rw [← hYcard, ← hbar, barImage, RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint _ _ hdisj]
     exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEM).toEquiv).symm
   have hEel : IsElemAbelian r E := by
     have h1 : IsElemAbelian r (barImage M E) := by rw [hbar]; exact hYel
@@ -108,7 +108,7 @@ private theorem s136a_pairF_exists_lift {M A₀ : Subgroup G} {Y : Subgroup (Bar
       mul_mem ((mem_normalizer_iff.1 (hS ha) e).1 he) (inv_mem he)
     exact (mul_inv_eq_iff_eq_mul.1 (mul_inv_eq_one.1
       (UC6S846.eq_one_of_mem_isPGroup_of_mem_isPGroup hr hr2 hEr
-        (uc22p21c_isPGroup_pCoreOf M) haeE hae))).symm
+        (Quasithin.H13.I1277.pcore_isPGroup M) haeE hae))).symm
   exact ⟨E, hEM, hEel, hcardE, hAcE, hbar⟩
 
 private theorem s136a_pairF_centralizes {M : Subgroup G} {W₁ W₂ : Subgroup (Bar2 M)} {r : ℕ}
@@ -128,9 +128,9 @@ private theorem s136a_pairF_centralizes {M : Subgroup G} {W₁ W₂ : Subgroup (
     uc22p21c_mem_barImage.2 ⟨_, hx, rfl⟩
   have hEbR : (zpowers y₁ ⊔ zpowers y₂ : Subgroup (Bar2 M)) ≤ barImage M R := by
     rw [← hbar]
-    exact uc22p22u_barImage_mono hER
-  have hy₁R : y₁ ∈ barImage M R := hEbR (mem_sup_left (mem_zpowers y₁))
-  have hy₂R : y₂ ∈ barImage M R := hEbR (mem_sup_right (mem_zpowers y₂))
+    exact UC22.barImage_mono hER
+  have hy₁R : y₁ ∈ barImage M R := hEbR (Subgroup.mem_sup_left (mem_zpowers y₁))
+  have hy₂R : y₂ ∈ barImage M R := hEbR (Subgroup.mem_sup_right (mem_zpowers y₂))
   have hcN : uc22p21cPi M ⟨x, hxM⟩ ∈
       normalizer (W₁ : Set (Bar2 M)) ⊓ normalizer (W₂ : Set (Bar2 M)) :=
     mem_inf.2 ⟨by rw [Subgroup.normalizer_eq_top_iff.2 hN₁]; exact mem_top _,
@@ -154,7 +154,7 @@ private theorem s136a_pairF_centralizes {M : Subgroup G} {W₁ W₂ : Subgroup (
     mul_mem (mul_mem (mul_mem hx (hER he)) (inv_mem hx)) (inv_mem (hER he))
   exact mul_inv_eq_iff_eq_mul.1 (mul_inv_eq_one.1
     (UC6S846.eq_one_of_mem_isPGroup_of_mem_isPGroup hr hr2 hRr
-      (uc22p21c_isPGroup_pCoreOf M) hxeR hxe))
+      (Quasithin.H13.I1277.pcore_isPGroup M) hxeR hxe))
 
 theorem s136a_exists_elemAbelian_pair_of_mem {M A₀ : Subgroup G} {W₁ W₂ : Subgroup (Bar2 M)}
     {p r : ℕ} (hp : p.Prime) (hr : r.Prime) (hp2 : p ≠ 2) (hr2 : r ≠ 2)

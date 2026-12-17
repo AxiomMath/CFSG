@@ -45,14 +45,14 @@ theorem decF_ne_zero {c : ℕ} (hc : c < 4) (h0 : c ≠ 0) : decF c ≠ 0 := by
   exact h0 this
 
 theorem eq_decF (x : F4) : x = decF x.code.val := by
-  apply f4_ext
+  apply F112R.St84.Heis.F4.ext_code
   apply Fin.ext
   rw [code_decF, Nat.mod_eq_of_lt x.code.isLt]
 
 theorem code_ne_zero {x : F4} (hx : x ≠ 0) : x.code.val ≠ 0 := by
   intro h
   apply hx
-  apply f4_ext
+  apply F112R.St84.Heis.F4.ext_code
   apply Fin.ext
   rw [h]
   rfl

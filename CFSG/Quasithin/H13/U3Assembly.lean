@@ -64,7 +64,7 @@ variable {G : Type*} [Group G]
 theorem conjSub_eq_conjugate (g : G) (V : Subgroup G) :
     SteinbergBQ.conjSub g V = CFSG.conjugate V g⁻¹ := by
   ext x
-  rw [SteinbergBQ.mem_conjSub, mem_conjugate_iff', inv_inv]
+  rw [SteinbergBQ.mem_conjSub, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv]
 
 theorem stmt13_3_16_of_producers (h1 : U3InternalFrameProducer)
     (h2 : U3SixActionProfileProducer) (h3 : U3LocalUniquenessEscapeProducer)

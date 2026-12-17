@@ -68,20 +68,20 @@ theorem exists_eq_torus_of_commute (hp : p.Prime) (hp2 : p ≠ 2)
   have hdiag : (g : Matrix (Fin N ⊕ Fin N) (Fin N ⊕ Fin N) K).IsDiag :=
     fun x y hxy => ggKGOmR_centralizer_diag hp hp2 hζ hζo hcomm x y hxy
   choose d hd using fun x => TauCeti.isUnit_apply_of_isDiag hdiag x
-  have hgd : g = TauCeti.diagGL d := by
+  have hgd : g = Matrix.GeneralLinearGroup.diagonal d := by
     apply Units.ext
     ext x y
     by_cases hxy : x = y
     · subst y
-      simp only [TauCeti.diagGL_coe, Matrix.diagonal_apply_eq]
+      simp only [Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_apply_eq]
       exact (hd x).symm
-    · simp only [TauCeti.diagGL_coe, Matrix.diagonal_apply_ne _ hxy]
+    · simp only [Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_apply_ne _ hxy]
       exact hdiag hxy
   have hpair : ∀ i, d (Sum.inr i) = (d (Sum.inl i))⁻¹ := by
     intro i
     have h := isometry_of_mem_orthGroup hg
       (Pi.single (Sum.inl i) 1 + Pi.single (Sum.inr i) 1)
-    rw [hgd, TauCeti.diagGL_coe] at h
+    rw [hgd, Matrix.GeneralLinearGroup.coe_diagonal_apply] at h
     have hm : (d (Sum.inl i) : K) * d (Sum.inr i) = 1 := by
       simpa [LargeEvenQPlus, StatedQuadPlus, Matrix.mulVec_diagonal,
         Pi.add_apply, Pi.single_apply] using h
@@ -89,7 +89,7 @@ theorem exists_eq_torus_of_commute (hp : p.Prime) (hp2 : p ≠ 2)
     simpa only [Units.val_inv_eq_inv_val] using eq_inv_of_mul_eq_one_right hm
   refine ⟨fun i => d (Sum.inl i), ?_⟩
   rw [hgd]
-  change TauCeti.diagGL d = TauCeti.diagGL (pairedUnits fun i => d (Sum.inl i))
+  change Matrix.GeneralLinearGroup.diagonal d = Matrix.GeneralLinearGroup.diagonal (pairedUnits fun i => d (Sum.inl i))
   congr 1
   funext x
   rcases x with i | i

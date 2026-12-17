@@ -42,21 +42,6 @@ theorem pr_commute_iff {β : G} (g x : ↥(cen β)) :
     rw [mul_assoc, hc, inv_mul_cancel_left]
     exact h
 
-private theorem commutatorElement_mul_central {T : Type} [Group T] {a b z w : T}
-    (hz : z ∈ center T) (hw : w ∈ center T) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hz1 : ∀ g : T, g * z = z * g := fun g => mem_center_iff.1 hz g
-  have hw1 : ∀ g : T, g * w = w * g := fun g => mem_center_iff.1 hw g
-  have hz2 : ∀ g : T, g * z⁻¹ = z⁻¹ * g := fun g => mem_center_iff.1 (inv_mem hz) g
-  have hw2 : ∀ g : T, g * w⁻¹ = w⁻¹ * g := fun g => mem_center_iff.1 (inv_mem hw) g
-  have hconj : z⁻¹ * w * z = w := by rw [mul_assoc, hz1 w, inv_mul_cancel_left]
-  have key : ∀ X : T, w⁻¹ * (z⁻¹ * (w * (z * X))) = X := by
-    intro X
-    have : w⁻¹ * (z⁻¹ * (w * (z * X))) = w⁻¹ * ((z⁻¹ * w * z) * X) := by simp only [mul_assoc]
-    rw [this, hconj, inv_mul_cancel_left]
-  simp only [commutatorElement_def, mul_inv_rev, ← mul_assoc]
-  simp only [hz1, hw1, hz2, hw2, mul_assoc]
-  exact key _
-
 theorem mem_centralizer_of_pr_mem_centralizer_img {β : G} {M : Subgroup G} (hM : M ≤ cen β)
     (hperf : M ≤ ⁅M, M⁆) {g : ↥(cen β)}
     (hg : pr β g ∈ centralizer (img β M : Set (Q β))) : (g : G) ∈ centralizer (M : Set G) := by
@@ -75,7 +60,7 @@ theorem mem_centralizer_of_pr_mem_centralizer_img {β : G} {M : Subgroup G} (hM 
     rw [mem_centralizer_singleton_iff]
     have hmap := map_commutatorElement (MulAut.conj g) (⟨x₁, hM h₁⟩ : ↥(cen β)) ⟨x₂, hM h₂⟩
     simp only [MulAut.conj_apply] at hmap
-    rw [he x₁ h₁, he x₂ h₂, commutatorElement_mul_central (hc x₁ h₁) (hc x₂ h₂)] at hmap
+    rw [he x₁ h₁, he x₂ h₂, sd_commutator_mul_central (hc x₁ h₁) (hc x₂ h₂)] at hmap
     have h := congrArg Subtype.val hmap
     simp only [commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_inv] at h
     simp only [commutatorElement_def]

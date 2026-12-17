@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.SemilinearConj
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.CentralizerScalars
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

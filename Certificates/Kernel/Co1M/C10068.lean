@@ -11,7 +11,6 @@ import all Certificates.Data.CFSGNative.Co1.CoTwoNorton
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Monster.GMS.Leech.Linear
 public import CFSG.Sporadic.Co1.Module.OddFacts
-public import Certificates.Certificate10073Base
 
 public section
 

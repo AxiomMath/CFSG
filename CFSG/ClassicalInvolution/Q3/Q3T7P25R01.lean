@@ -339,7 +339,7 @@ theorem reflWit_std (hsq : ¬ IsSquare (-1 : GaloisField 3 1))
   have hM' : (M' : Matrix (Fin 4) (Fin 4) (GaloisField 3 1)) = spForm (-m) n := by
     rw [hM'def, Units.val_mul, hM, Matrix.SpecialLinearGroup.coe_GL_coe_matrix, hr,
       coe_rootInv_four]
-    exact spForm_mul_z m n
+    exact MF2U.spForm_z m n
   have hβθ' : ∀ s, (β * MulAut.conj (θ r)) (θ s) =
       θ (slConjugation 4 (GaloisField 3 1) M' ((s⁻¹).transpose)) := by
     intro s

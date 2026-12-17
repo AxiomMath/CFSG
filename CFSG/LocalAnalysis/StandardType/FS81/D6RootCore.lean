@@ -74,7 +74,7 @@ theorem d6RootCoreAt_holds : D6RootCoreAt := by
     · exact hAmaxK.1.trans (Subgroup.le_centralizer_iff.mp hRcentK)
   have hRE : R ≤ Subgroup.centralizer (E : Set G) := Subgroup.le_centralizer_iff.mpr hER
   obtain ⟨R₀, _hR₀C, _hR₀n, _hR₀3, _hR₀sup, hR₀K, h3elt, h3'elt⟩ :=
-    exists_cent_D6 hstd.toLoc hB hrec
+    exists_cent_D6_aux hstd.toLoc hB hrec
   let x : G := g * b₀ * g⁻¹
   have hxK : x ∈ K := hx
   have hxord : orderOf x = 3 := by
@@ -102,7 +102,7 @@ theorem d6RootCoreAt_holds : D6RootCoreAt := by
       Finset.univ.filter (fun M => M ≤ K ∧ IsElemAbelian 3 M ∧ x ∈ M)
     rw [Finset.mem_filter]
     exact ⟨Finset.mem_univ _, Subgroup.zpowers_le.mpr hxK,
-      isElemAbelian_zpowers (p := 3) hx3, Subgroup.mem_zpowers x⟩
+      LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers (p := 3) hx3, Subgroup.mem_zpowers x⟩
   obtain ⟨M, hMT, hmax⟩ := Finset.exists_max_image T (fun M => Nat.card M) hTne
   have hMT' : M ∈ Finset.univ.filter (fun M => M ≤ K ∧ IsElemAbelian 3 M ∧ x ∈ M) := hMT
   rw [Finset.mem_filter] at hMT'

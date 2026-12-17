@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3WAM11b3
 public import CFSG.ClassicalInvolution.Q3.Q3WASTAsm
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -24,10 +25,10 @@ theorem dvd_card_linear_pair {W U V : Subgroup X}
     (h : LinearBlockStandardPair (GaloisField 3 1) W U V) : 27 ∣ Nat.card W := by
   obtain ⟨θ, hrange, hker, -, -⟩ := WeakCT.pair_normalize h
   have hker' : θ.ker = ⊥ :=
-    le_bot_iff.mp (hker.trans (Asc77.T3CII.center_sl3_eq_bot card_gf3).le)
+    le_bot_iff.mp (hker.trans (center_sl3_eq_bot card_gf3).le)
   have h1 := Gaps.card_eq_range_mul_ker θ
   rw [hker', Subgroup.card_bot, mul_one, hrange] at h1
-  rw [← h1, Gaps.card_SL_three, card_gf3]
+  rw [← h1, card_SL_three, card_gf3]
   exact ⟨8 * 26, by norm_num⟩
 
 theorem dvd_card_unitary_pair {W U V : Subgroup X}
@@ -112,7 +113,7 @@ theorem M11Pic.not_dvd_sup (c : LocOK Ω x) (P : M11Pic Ω x) {K β : Subgroup G
     rw [hk] at h27
     exact hcop.dvd_of_dvd_mul_right h27
   have hle : locImg Ω x (K ⊔ β) ≤ (P.D.hom P.i₁).range := by
-    rw [locImg_sup3 (le_centralizingLayer hK.1) (le_centralizingLayer hβ.1)]
+    rw [RouteD.locImg_sup (le_centralizingLayer hK.1) (le_centralizingLayer hβ.1)]
     exact sup_le hK.2 hβ.2
   have h7920 : Nat.card ↥(locImg Ω x (K ⊔ β)) ∣ 7920 := by
     have h1 := Subgroup.card_dvd_of_le hle
@@ -129,7 +130,7 @@ theorem M11Pic.false_of_std_pair (c : LocOK Ω x) (P : M11Pic Ω x) {K β : Subg
       ∃ W, UnitaryBlockStandardPair (GaloisField 3 2) 3 1 W (locImg Ω y K) (locImg Ω y β)) :
     False := by
   have h27 := dvd_card_sup_of_pair h
-  rw [← locImg_sup3 (le_centralizingLayer hKy) (le_centralizingLayer hβy)] at h27
+  rw [← RouteD.locImg_sup (le_centralizingLayer hKy) (le_centralizingLayer hβy)] at h27
   obtain ⟨k, hk, -⟩ := card_eq_locImg_mul (Ω := Ω) (x := y)
     (sup_le (le_centralizingLayer hKy) (le_centralizingLayer hβy))
   exact P.not_dvd_sup c hK hβ (h27.trans (Dvd.intro _ hk.symm))

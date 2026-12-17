@@ -156,7 +156,7 @@ theorem posKernel_perm (a : Fin TwistTag.D4.tag.rank → Kˣ)
 
 theorem rootChar_nsmul (a : Fin TwistTag.D4.tag.rank → Kˣ) (m : ℕ)
     (v : Fin TwistTag.D4.tag.rank → ℤ) : rootChar a (m • v) = rootChar a v ^ m := by
-  rw [← natCast_zsmul, rootChar_zsmul, zpow_natCast]
+  rw [← natCast_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_natCast]
 
 theorem height_add_nsmul (m n : ℕ) (α β : Fin TwistTag.D4.tag.rank → ℤ) :
     height (m • α + n • β) = m * height α + n * height β := by

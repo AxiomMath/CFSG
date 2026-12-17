@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeBridge
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,14 +19,6 @@ theorem blk_val (p : Fin 360) : (blk p : ℕ) = (p : ℕ) / 120 := rfl
 theorem blk_surjective : Function.Surjective blk := fun k =>
   ⟨⟨120 * k, by omega⟩, Fin.ext (by simp [blk_val])⟩
 
-theorem perm_apply_inv {α : Type*} (g : Equiv.Perm α) (p : α) : g (g⁻¹ p) = p := by
-  rw [Equiv.Perm.coe_inv]
-  exact g.apply_symm_apply p
-
-theorem perm_inv_apply {α : Type*} (g : Equiv.Perm α) (p : α) : g⁻¹ (g p) = p := by
-  rw [Equiv.Perm.coe_inv]
-  exact g.symm_apply_apply p
-
 @[expose] def K0 : Subgroup (Equiv.Perm (Fin 360)) where
   carrier := {g | ∀ p, blk (g p) = blk p}
   mul_mem' {g h} hg hh p := by
@@ -35,18 +28,14 @@ theorem perm_inv_apply {α : Type*} (g : Equiv.Perm α) (p : α) : g⁻¹ (g p) 
   inv_mem' {g} hg p := by
     simp only [Set.mem_ofPred_eq] at hg ⊢
     have h := hg (g⁻¹ p)
-    rw [perm_apply_inv] at h
+    rw [perm_apply_inv_self] at h
     exact h.symm
-
-theorem rho_apply (p : Fin 360) : ((gen 8 p : Fin 360) : ℕ) = ((p : ℕ) + 120) % 360 := by
-  rw [← rep_gen (by norm_num : 8 < 10) p]
-  exact structure_ok.2 p p.2
 
 theorem rho_inv_apply (p : Fin 360) :
     (((gen 8)⁻¹ p : Fin 360) : ℕ) = ((p : ℕ) + 240) % 360 := by
   have h : gen 8 ⟨((p : ℕ) + 240) % 360, by omega⟩ = p := by
     apply Fin.ext
-    rw [rho_apply]
+    rw [EvenSmallLie.OmegaEight.gen8_val]
     simp only
     omega
   rw [Equiv.Perm.inv_eq_iff_eq.mpr h.symm]
@@ -70,8 +59,8 @@ theorem omegaT_le_K0 : omegaT ≤ K0 := by
     have hq : (((gen 8)⁻¹ p : Fin 360) : ℕ) < 120 := by rw [rho_inv_apply]; omega
     have h1 := (h0 g₁ hg₁m _).1 hq
     have hgp : g p = gen 8 (g₁ ((gen 8)⁻¹ p)) := by
-      rw [hg₁, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, perm_apply_inv, perm_apply_inv]
-    rw [hgp, rho_apply]
+      rw [hg₁, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, perm_apply_inv_self, perm_apply_inv_self]
+    rw [hgp, EvenSmallLie.OmegaEight.gen8_val]
     omega
   · set g₂ := (gen 8)⁻¹ * ((gen 8)⁻¹ * g * gen 8) * gen 8 with hg₂
     have hg₂m : g₂ ∈ omegaT := hconj _ (hconj g hg)
@@ -80,8 +69,8 @@ theorem omegaT_le_K0 : omegaT ≤ K0 := by
     have h1 := (h0 g₂ hg₂m _).1 hq
     have hgp : g p = gen 8 (gen 8 (g₂ ((gen 8)⁻¹ ((gen 8)⁻¹ p)))) := by
       rw [hg₂, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply,
-        Equiv.Perm.mul_apply, perm_apply_inv, perm_apply_inv, perm_apply_inv, perm_apply_inv]
-    rw [hgp, rho_apply, rho_apply]
+        Equiv.Perm.mul_apply, perm_apply_inv_self, perm_apply_inv_self, perm_apply_inv_self, perm_apply_inv_self]
+    rw [hgp, EvenSmallLie.OmegaEight.gen8_val, EvenSmallLie.OmegaEight.gen8_val]
     omega
 
 @[expose] def Blk : Subgroup (Equiv.Perm (Fin 360)) where
@@ -94,8 +83,8 @@ theorem omegaT_le_K0 : omegaT ≤ K0 := by
     rintro g ⟨f, hf⟩
     refine ⟨f⁻¹, fun p => ?_⟩
     have h := hf (g⁻¹ p)
-    rw [perm_apply_inv] at h
-    rw [h, perm_inv_apply]
+    rw [perm_apply_inv_self] at h
+    rw [h, pinv_apply_self]
 
 theorem genArrs_nine : genArrs[9]! = tauArr := by
   have hlen : rootPairs.length = 8 := rfl
@@ -125,7 +114,7 @@ theorem tau_blk (p : Fin 360) : blk (gen 9 p) = Equiv.swap 1 2 (blk p) := by
 theorem rho_blk (p : Fin 360) : blk (gen 8 p) = finRotate 3 (blk p) := by
   have hrot : ∀ k : Fin 3, ((finRotate 3 k : Fin 3) : ℕ) = ((k : ℕ) + 1) % 3 := by decide +kernel
   apply Fin.ext
-  rw [hrot, blk_val, blk_val, rho_apply]
+  rw [hrot, blk_val, blk_val, EvenSmallLie.OmegaEight.gen8_val]
   omega
 
 theorem omegaT_le_Blk : omegaT ≤ Blk := fun g hg =>

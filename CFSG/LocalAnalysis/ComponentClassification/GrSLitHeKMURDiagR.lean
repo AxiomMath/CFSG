@@ -39,7 +39,7 @@ theorem false_of_le_centralizer_conjugate (hS : SchreierFor Blueprint.Catalog)
     UnbalancedCorr.isPComponent_conjugate_subgroupOf haCu hMp
   have hMa2 : IsPComponent 2 ((conjugate M a).subgroupOf
       (centralizer ({u} : Set X) ⊓ centralizer ({w} : Set X))) :=
-    UnbalancedCorr.isPComponent_subgroupOf_of_le (le_inf hMau hMaw) inf_le_left hMap
+    GSThmB.B5a.isPComponent_subgroupOf_of_le (le_inf hMau hMaw) inf_le_left hMap
   have hwZ : w ∉ center X := GSLit.not_mem_center_of_orderOf_eq_two hnab hw2
   have htop : centralizer ({w} : Set X) ≠ ⊤ := fun h => hwZ (mem_center_iff.mpr fun g =>
     mem_centralizer_singleton_iff.mp (h ▸ mem_top g : g ∈ centralizer ({w} : Set X)))
@@ -64,7 +64,7 @@ theorem false_of_le_centralizer_conjugate (hS : SchreierFor Blueprint.Catalog)
   have huN : u ∈ normalizer (N : Set X) := sup_le hMN' hMaN huMM
   apply hNu
   ext y
-  rw [UnbalancedLayer.mem_conjugate_iff]
+  rw [SolAltLit.mem_conjugate_iff_conj]
   exact (mem_normalizer_iff.mp huN y).symm
 
 end HeKMUR

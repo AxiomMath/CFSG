@@ -56,7 +56,7 @@ private lemma mem_primaryFactors_iff_exists_isPrimitiveRoot_pow {p N : ℕ} {K :
 private lemma primaryMultiplicity_X_sub_C_eq_finrank {N : ℕ} {K : Type} [Field K]
     (x : Module.End K (Fin N → K)) (μ : K) :
     primaryMultiplicity x (X - C μ) = Module.finrank K (x.eigenspace μ) := by
-  rw [CFSG.RankThree.PartOne.KCSpIsotypic.primaryMultiplicity_X_sub_C_eq]
+  rw [RankThree.PartOne.KCUnitaryScalar.primaryMultiplicity_X_sub_C]
   rw [Module.End.eigenspace_def, primaryComponent, map_sub, aeval_X, aeval_C,
     Algebra.algebraMap_eq_smul_one]
 
@@ -263,7 +263,7 @@ private lemma exists_mult_of_isPrimitiveRoot {p nf mcard N : ℕ} {K : Type} [Fi
   have : CharP K 2 := charP_two_of_card hcard
   have hsq : Squarefree (minpoly K (ggK1A_glEnd g)) :=
     CFSG.RankThree.PartOne.KCLinComm.squarefree_minpoly_of_pow_eq_one
-      (TableBSymp.natCast_ne_zero_of_charTwo hp hp2) hxpow
+      (natCast_ne_zero_of_odd hp hp2) hxpow
   set x : Module.End K (Fin N → K) := ggK1A_glEnd g with hxdef
   let f : ℕ → ℕ := fun j => primaryMultiplicity x (X - C (ζ ^ j))
   let m : List ℕ := (List.range p).map f
@@ -302,7 +302,7 @@ theorem ggK1A_mult_exists {p nf N : ℕ} {K : Type} [Field K] [Finite K]
   have : CharP K 2 := charP_two_of_card hK
   have hsq : Squarefree (minpoly K (ggK1A_glEnd (xhat : GL (Fin N) K))) :=
     CFSG.RankThree.PartOne.KCLinComm.squarefree_minpoly_of_pow_eq_one
-      (TableBSymp.natCast_ne_zero_of_charTwo hp hp2) hxpow
+      (natCast_ne_zero_of_odd hp hp2) hxpow
   rcases hdvd with h1 | h2
   · have hord : ggMultOrd p nf = 1 := by rw [ggMultOrd, ite_eq_left h1]
     obtain ⟨ζ, hζ⟩ :=
@@ -341,7 +341,7 @@ theorem ggK1A_uni_mult_exists {p nf N : ℕ} {K : Type} [Field K] [Finite K]
   have : CharP K 2 := charP_two_of_card hcard
   have hsq : Squarefree (minpoly K (ggK1A_glEnd (xhat : GL (Fin N) K))) :=
     CFSG.RankThree.PartOne.KCLinComm.squarefree_minpoly_of_pow_eq_one
-      (TableBSymp.natCast_ne_zero_of_charTwo hp hp2) hxpow
+      (natCast_ne_zero_of_odd hp hp2) hxpow
   have hfac : (2 ^ nf) ^ 2 - 1 = (2 ^ nf + 1) * (2 ^ nf - 1) := by
     obtain ⟨t, ht⟩ : ∃ t, 2 ^ nf = t + 1 :=
       ⟨2 ^ nf - 1, by have := Nat.one_le_two_pow (n := nf); omega⟩

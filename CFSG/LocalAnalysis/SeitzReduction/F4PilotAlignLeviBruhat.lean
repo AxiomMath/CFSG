@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.ParabolicRadicalLevi
 public import CFSG.Quasithin.Background.A3ComponentsBasic
 public import CFSG.LieType.Chevalley.ToralCentralizerBruhat
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -146,28 +147,6 @@ theorem mem_parabolicLevi_of_forall_conj_eq (𝒜 : Set (Fin τ.rank → Kˣ)) (
 
 end Full
 
-theorem commutator_sup_le_of_comm_of_le_normalizer {G : Type*} [Group G] {H Q : Subgroup G}
-    (hH : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x) (hN : H ≤ Subgroup.normalizer (Q : Set G)) :
-    ⁅H ⊔ Q, H ⊔ Q⁆ ≤ Q := by
-  have hset : ((H ⊔ Q : Subgroup G) : Set G) = (H : Set G) * (Q : Set G) :=
-    Subgroup.coe_mul_of_left_le_normalizer_right _ _ hN
-  have hconj : ∀ h ∈ H, ∀ q ∈ Q, h * q * h⁻¹ ∈ Q := fun h hh q hq =>
-    (Subgroup.mem_normalizer_iff.1 (hN hh) q).1 hq
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  rw [← SetLike.mem_coe, hset] at hx hy
-  obtain ⟨h, hh, q, hq, rfl⟩ := hx
-  obtain ⟨h', hh', q', hq', rfl⟩ := hy
-  have e1 : ⁅h * q, h' * q'⁆ = (h * h') * (h'⁻¹ * q * h' * (q' * q⁻¹)) * (h' * h)⁻¹ *
-      (h' * q'⁻¹ * h'⁻¹) := by
-    rw [commutatorElement_def]
-    group
-  rw [e1, ← hH h hh h' hh']
-  have hq1 : h'⁻¹ * q * h'⁻¹⁻¹ ∈ Q := hconj _ (inv_mem hh') q hq
-  rw [inv_inv] at hq1
-  exact mul_mem (hconj _ (mul_mem hh hh') _ (mul_mem hq1 (mul_mem hq' (inv_mem hq))))
-    (hconj _ hh' _ (inv_mem hq'))
-
 section Levi
 
 
@@ -198,7 +177,7 @@ theorem parabolicLevi_eq_sup_rootSpan (J : Set (Fin τ.rank)) :
 theorem commutator_parabolicLevi_le_rootSpan (J : Set (Fin τ.rank)) :
     ⁅parabolicLevi τ K J, parabolicLevi τ K J⁆ ≤ rootSpan τ K (signedSimpleRoots J) := by
   rw [parabolicLevi_eq_sup_rootSpan]
-  exact commutator_sup_le_of_comm_of_le_normalizer
+  exact shift_commutator_sup_le
     (fun x hx y hy => (triangular_borel_structure.{0, 0} τ K).1 x hx y hy)
     (torusGroup_le_normalizer_rootSpan fun α hα => isRoot_of_mem_signedSimpleRoots hα)
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.BabyMonster.F2Four
 public import CFSG.Certificates.Kernel.BabyMonster.StripLib
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -12,10 +14,6 @@ open CFSG.KC.BM CFSG.KC.BM.SL
 theorem forceBB_eq (v : Nat) (k : Nat → Bool) : forceBB v k = k v := by
   unfold forceBB
   cases Nat.beq v 0 <;> rfl
-
-theorem mulW_cons (B : List Nat) (Ws : List (List Nat)) (A : Nat) :
-    mulW (B :: Ws) A = mulW Ws (mulS B A) :=
-  mulWn_cons 4370 B Ws A
 
 @[expose] noncomputable def inner4 (t SMa SMb : Nat) (G : Nat → Nat → Nat → Nat → Bool)
     (Bs : List Nat) (E0 E1 E2 E3 x0 y0 x1 y1 x2 y2 x3 y3 : Nat) : Bool :=
@@ -282,7 +280,7 @@ theorem rIn_bit (q : Nat) : ∀ (blk : List Nat) (B acc : Nat),
   | R :: blk, B, acc => by
     change bz ((rIn blk (Nat.shiftRight B 64) (Nat.xor acc (Nat.mul (Nat.land B LM) R))).testBit q) = _
     rw [rIn_bit q blk, List.length_cons, Finset.sum_range_succ']
-    simp only [nxor, nshr, nland, nmul, Nat.testBit_xor, bz_xor, List.getD_cons_succ,
+    simp only [CFSG.KC.Benes.nxor, CFSG.KC.Benes.nshr, CFSG.KC.Benes.nland, CFSG.r_mul, Nat.testBit_xor, bz_xor, List.getD_cons_succ,
       List.getD_cons_zero, Nat.mul_zero, Nat.shiftRight_zero]
     have e : ∀ t, B >>> 64 >>> (64 * t) = B >>> (64 * (t + 1)) := by
       intro t
@@ -301,7 +299,7 @@ theorem rOut_bit (q : Nat) : ∀ (Rb : List (List Nat)) (E acc : Nat),
     simp
   | blk :: Rb, E, acc => by
     rw [rOut_cons, rOut_bit q Rb, rIn_bit, List.length_cons, Finset.sum_range_succ']
-    simp only [nshr, nland, List.getD_cons_succ, List.getD_cons_zero, Nat.mul_zero,
+    simp only [CFSG.KC.Benes.nshr, CFSG.KC.Benes.nland, List.getD_cons_succ, List.getD_cons_zero, Nat.mul_zero,
       Nat.shiftRight_zero]
     have e : ∀ s, E >>> 4096 >>> (4096 * s) = E >>> (4096 * (s + 1)) := by
       intro s
@@ -314,11 +312,12 @@ theorem rOut_bit (q : Nat) : ∀ (Rb : List (List Nat)) (E acc : Nat),
 set_option exponentiation.threshold 4096 in
 theorem LMB_eq : LMB = 2 ^ 4096 - 1 := by
   unfold LMB
-  rw [nsub, nshl, Nat.one_shiftLeft]
+  rw [CFSG.KC.Benes.nsub, CFSG.KC.Benes.nshl, Nat.one_shiftLeft]
 
 theorem spread_sparse (T t : Nat) : ∀ p, ((T >>> t) &&& SM).testBit p = true → p % 64 = 0 := by
   intro p hp
   rw [Nat.testBit_and, Bool.and_eq_true] at hp
+  rw [SM_eq] at hp
   exact SMn_sparse 4370 p hp.2
 
 theorem rOut_spread {Rb : List (List Nat)} {Bs : List Nat} (h : spreadOK Rb Bs = true) (A : Nat) :

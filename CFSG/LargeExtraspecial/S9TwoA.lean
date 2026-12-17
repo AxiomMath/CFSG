@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.S8Dim4
 public import CFSG.LargeExtraspecial.S6TwoD
 public import CFSG.LargeExtraspecial.S8DimB
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -30,7 +32,7 @@ theorem not_isTypeA_of_minus (hq : q.polarBilin.Nondegenerate)
   obtain ⟨u', hu'K, hu'0, hxu⟩ := S8.exists_eichler_of_mem_pointRadical hq hp0 hp hpp₁ hx hx1
   obtain ⟨-, hpu', hp₁u'⟩ := mem_perp_sup_span_pair.mp hu'K
   have hqu' : q u' = 0 := by
-    rcases zmod2_eq_zero_or_eq_one (q u') with h | h
+    rcases A2Mod.zmodTwo_eq_zero_or_one (q u') with h | h
     · exact h
     · rw [hxu] at hxa
       exact absurd hxa (not_isTypeA_eichler hq hp0 hp hpu' h)
@@ -203,7 +205,7 @@ theorem finrank_WV_eq_two_mul_commWV_a6 {τ : S.O} (hτL : τ ∈ S.Lbar g)
   have hpol : polar Q (aV ht) (bV (mem_Lbar_of_pair H ht hh)) = 1 := by
     rw [← polarBilin_apply_apply, hpolβ]
     exact beta_aV_bV H C ht ht1 hVQ hh hb
-  have hτR0 : τ ∈ R0bar S g h := mem_sup_left hτL
+  have hτR0 : τ ∈ R0bar S g h := Subgroup.mem_sup_left hτL
   have heΩ : resV H.conj_mem t ⟨τ, Lbar_le_Rbar ht hτL⟩ ∈ omegaGroup Q hQ := by
     rw [← hR0]; exact ⟨⟨τ, Lbar_le_Rbar ht hτL⟩, mem_subgroupOf.mpr hτR0, rfl⟩
   set e : omegaGroup Q hQ := ⟨_, heΩ⟩ with he
@@ -272,7 +274,7 @@ omit hNo in
 theorem finrank_commSpace_le_seven_a6 {α : S.O} (hα : α ∈ S.Lbar g ⊓ Nbar S g t) :
     finrank (ZMod 2) (commSpace (α : S.Qt ≃ₗ[ZMod 2] S.Qt)) ≤ 7 := by
   obtain ⟨hαL, hαN⟩ := mem_inf.mp hα
-  have hαR0 : α ∈ R0bar S g h ⊓ Nbar S g t := mem_inf.mpr ⟨mem_sup_left hαL, hαN⟩
+  have hαR0 : α ∈ R0bar S g h ⊓ Nbar S g t := mem_inf.mpr ⟨Subgroup.mem_sup_left hαL, hαN⟩
   obtain ⟨-, h1⟩ := timmesfeld_6_2_one hCE H C ht ht1 hVQ hA6 hh hb
   set f := (α : S.Qt ≃ₗ[ZMod 2] S.Qt).toLinearMap - 1 with hf
   have hfW : (Wt S g t).map f ≤ Vt S g t ⊓ S.clSub (S.QG ⊓ S.Qa g) := by

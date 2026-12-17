@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.SL2Facts
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,10 +19,6 @@ variable {G X : Type*} [Group G] [Group X]
   ∀ z ∈ θ.ker, z * z = 1 → z = 1
 
 variable (θ : G →* X)
-
-theorem commutator_mem_ker {a b : G} (h : Commute (θ a) (θ b)) : ⁅a, b⁆ ∈ θ.ker := by
-  rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_commute]
-  exact h
 
 theorem sq_eq_one_of_mul_sq_eq_one {i z : G} (hi : i * i = 1) (hz : z ∈ Subgroup.center G)
     (h : (z * i) * (z * i) = 1) : z * z = 1 := by
@@ -110,21 +108,6 @@ theorem centralizer_map_eq (hsurj : Function.Surjective θ) {d : G} (hd : KerCon
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact hg.map θ
 
-theorem map_mem_normalizer {J : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (J : Set G)) :
-    θ g ∈ Subgroup.normalizer ((J.map θ : Subgroup X) : Set X) := by
-  have hg' : g⁻¹ ∈ Subgroup.normalizer (J : Set G) := Subgroup.inv_mem _ hg
-  rw [Subgroup.mem_normalizer_iff] at hg hg' ⊢
-  intro x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨g * y * g⁻¹, (hg y).mp hy, by simp⟩
-  · rintro ⟨w, hw, hwx⟩
-    have hx : x = θ (g⁻¹ * w * g) := by
-      rw [map_mul, map_mul, map_inv, hwx]
-      group
-    refine ⟨g⁻¹ * w * g, ?_, hx.symm⟩
-    simpa using (hg' w).mp hw
-
 theorem isClassicalSL2_map {F : Type*} [Field F] (hsurj : Function.Surjective θ)
     {J : Subgroup G} {d : G} (h : IsClassicalSL2 F J d)
     (hJ : ∀ z ∈ J, z ∈ θ.ker → z = 1) (hd : KerConjFree θ d) :
@@ -141,7 +124,7 @@ theorem isClassicalSL2_map {F : Type*} [Field F] (hsurj : Function.Surjective θ
   centralizer_le_normalizer := by
     rw [centralizer_map_eq θ hsurj hd]
     rintro _ ⟨g, hg, rfl⟩
-    exact map_mem_normalizer θ (h.centralizer_le_normalizer hg)
+    exact StandardType.mem_normalizer_map_aux θ (h.centralizer_le_normalizer hg)
 
 theorem eq_one_of_mem_ker_of_equiv_sl2 {F : Type*} [Field F] [Finite F]
     (hodd : Odd (Nat.card F)) (hker : θ.ker ≤ Subgroup.center G) {J : Subgroup G} {d : G}
@@ -177,22 +160,6 @@ section Perfect
 
 variable {θ}
 
-theorem commutatorElement_mul_center_left {z : G} (hz : z ∈ Subgroup.center G) (a b : G) :
-    ⁅z * a, b⁆ = ⁅a, b⁆ := by
-  have hz'' : ∀ x, z⁻¹ * x = x * z⁻¹ := fun x =>
-    (Subgroup.mem_center_iff.mp ((Subgroup.center G).inv_mem hz) x).symm
-  have h1 : (a * b * a⁻¹) * z⁻¹ = z⁻¹ * (a * b * a⁻¹) := (hz'' _).symm
-  calc ⁅z * a, b⁆ = z * ((a * b * a⁻¹) * z⁻¹) * b⁻¹ := by
-        simp only [commutatorElement_def, mul_inv_rev, mul_assoc]
-    _ = z * (z⁻¹ * (a * b * a⁻¹)) * b⁻¹ := by rw [h1]
-    _ = ⁅a, b⁆ := by simp only [commutatorElement_def, mul_assoc, mul_inv_cancel_left]
-
-theorem commutatorElement_mul_center_right {z : G} (hz : z ∈ Subgroup.center G) (a b : G) :
-    ⁅a, z * b⁆ = ⁅a, b⁆ := by
-  calc ⁅a, z * b⁆ = ⁅z * b, a⁆⁻¹ := (commutatorElement_inv _ _).symm
-    _ = ⁅b, a⁆⁻¹ := by rw [commutatorElement_mul_center_left hz]
-    _ = ⁅a, b⁆ := commutatorElement_inv _ _
-
 theorem commutatorElement_eq_of_map_eq (hker : θ.ker ≤ Subgroup.center G) {x y m m' : G}
     (hx : θ x = θ m) (hy : θ y = θ m') : ⁅x, y⁆ = ⁅m, m'⁆ := by
   have hxz : x * m⁻¹ ∈ Subgroup.center G :=
@@ -200,13 +167,8 @@ theorem commutatorElement_eq_of_map_eq (hker : θ.ker ≤ Subgroup.center G) {x 
   have hyz : y * m'⁻¹ ∈ Subgroup.center G :=
     hker (MonoidHom.mem_ker.mpr (by rw [map_mul, map_inv, hy, mul_inv_cancel]))
   calc ⁅x, y⁆ = ⁅(x * m⁻¹) * m, (y * m'⁻¹) * m'⁆ := by congr 1 <;> group
-    _ = ⁅m, (y * m'⁻¹) * m'⁆ := commutatorElement_mul_center_left hxz _ _
-    _ = ⁅m, m'⁆ := commutatorElement_mul_center_right hyz _ _
-
-theorem commutatorElement_mem_subgroup (M : Subgroup G) {a b : G} (ha : a ∈ M) (hb : b ∈ M) :
-    ⁅a, b⁆ ∈ M := by
-  rw [commutatorElement_def]
-  exact M.mul_mem (M.mul_mem (M.mul_mem ha hb) (M.inv_mem ha)) (M.inv_mem hb)
+    _ = ⁅m, (y * m'⁻¹) * m'⁆ := commutatorElement_central_mul_left hxz _ _
+    _ = ⁅m, m'⁆ := comm_central_mul_right hyz _ _
 
 theorem le_of_map_le_map (hker : θ.ker ≤ Subgroup.center G) {L M : Subgroup G}
     (hperf : ⁅L, L⁆ = L) (h : L.map θ ≤ M.map θ) : L ≤ M := by
@@ -215,7 +177,7 @@ theorem le_of_map_le_map (hker : θ.ker ≤ Subgroup.center G) {L M : Subgroup G
   obtain ⟨m, hm, hxm⟩ := h ⟨x, hx, rfl⟩
   obtain ⟨m', hm', hym⟩ := h ⟨y, hy, rfl⟩
   rw [commutatorElement_eq_of_map_eq hker hxm.symm hym.symm]
-  exact commutatorElement_mem_subgroup M hm hm'
+  exact commutator_mem_of_mem M hm hm'
 
 theorem eq_of_map_eq_map (hker : θ.ker ≤ Subgroup.center G) {L M : Subgroup G}
     (hL : ⁅L, L⁆ = L) (hM : ⁅M, M⁆ = M) (h : L.map θ = M.map θ) : L = M :=
@@ -241,8 +203,8 @@ theorem mem_centralizer_of_map (hker : θ.ker ≤ Subgroup.center G) {L : Subgro
     have h1 : g * ⁅a, b⁆ * g⁻¹ = ⁅a, b⁆ := by
       have := map_commutatorElement (MulAut.conj g).toMonoidHom a b
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
-      rw [this, hga, hgb, commutatorElement_mul_center_left hca,
-        commutatorElement_mul_center_right hcb]
+      rw [this, hga, hgb, commutatorElement_central_mul_left hca,
+        comm_central_mul_right hcb]
     calc ⁅a, b⁆ * g = (g * ⁅a, b⁆ * g⁻¹) * g := by rw [h1]
       _ = g * ⁅a, b⁆ := by group
   rw [Subgroup.mem_centralizer_iff]
@@ -269,7 +231,7 @@ theorem mem_normalizer_of_map (hker : θ.ker ≤ Subgroup.center G) {L : Subgrou
       have h1 := map_commutatorElement (MulAut.conj g).toMonoidHom a b
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h1 ⊢
       rw [h1, commutatorElement_eq_of_map_eq hker hya' hyb']
-      exact commutatorElement_mem_subgroup L hya hyb
+      exact commutator_mem_of_mem L hya hyb
     exact fun x hx => hle hx
   rw [Subgroup.mem_normalizer_iff]
   intro x
@@ -344,31 +306,6 @@ theorem isSubnormal_subgroupOf_congr {A B L : Subgroup X} (h : A = B)
 section SubgroupOf
 
 variable {G' : Type*} [Group G'] {Ω L L₁ L₂ : Subgroup G'}
-
-theorem mem_centralizer_subgroupOf_iff (hL : L ≤ Ω) {g : Ω} :
-    g ∈ Subgroup.centralizer ((L.subgroupOf Ω : Subgroup Ω) : Set Ω) ↔
-      (g : G') ∈ Subgroup.centralizer (L : Set G') := by
-  simp only [Subgroup.mem_centralizer_iff, SetLike.mem_coe, Subgroup.mem_subgroupOf]
-  constructor
-  · intro h x hx
-    exact congrArg Subtype.val (h ⟨x, hL hx⟩ hx)
-  · intro h x hx
-    exact Subtype.ext (h x hx)
-
-theorem mem_normalizer_subgroupOf_iff (hL : L ≤ Ω) {g : Ω} :
-    g ∈ Subgroup.normalizer ((L.subgroupOf Ω : Subgroup Ω) : Set Ω) ↔
-      (g : G') ∈ Subgroup.normalizer (L : Set G') := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h x
-    by_cases hx : x ∈ Ω
-    · simpa [Subgroup.mem_subgroupOf] using h ⟨x, hx⟩
-    · have hgx : (g : G') * x * (g : G')⁻¹ ∉ Ω := fun hmem => hx (by
-        have := Ω.mul_mem (Ω.mul_mem (Ω.inv_mem g.2) hmem) g.2
-        simpa [mul_assoc] using this)
-      exact ⟨fun hxL => absurd (hL hxL) hx, fun hgL => absurd (hL hgL) hgx⟩
-  · intro h x
-    simpa [Subgroup.mem_subgroupOf] using h (x : G')
 
 theorem forall_comm_subgroupOf_iff (hL₁ : L₁ ≤ Ω) (hL₂ : L₂ ≤ Ω) :
     (∀ x ∈ L₁.subgroupOf Ω, ∀ y ∈ L₂.subgroupOf Ω, x * y = y * x) ↔

@@ -14,6 +14,8 @@ public meta import CFSG.Sporadic.HeldB.OuterArithCheckInputs
 public meta import CFSG.Sporadic.HeldB.HeBlocks
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import Certificates.Kernel.SporSch.PairHe.Check2223
+import Certificates.Kernel.Sporadic.He.Order2112
 
 public section
 
@@ -127,14 +129,9 @@ theorem pow_unpack {p : Nat} (hp : canonK 8330 14 (mask 14) (8330 * 14) p = true
   | e + 1 => by
     obtain ⟨ih1, ih2⟩ := pow_unpack hp e
     have e1 : pp p (e + 1) = pc p (pp p e) :=
-      CFSG.KS.PEnum.strictN_app' (pp p e) (fun q => pcomp 8330 14 (mask 14) p q)
+      QMdlK.strictN_q (pp p e) (fun q => pcomp 8330 14 (mask 14) p q)
     rw [hePowA, ih1, e1]
     exact ⟨compA_unpack hp ih2, canonK_pcomp hp ih2⟩
-
-theorem gen_eq (l : Nat) (hl : l < 2) : heGen l = unpack 8330 14 (HeC.S l) := by
-  have h := He2112.gen_eq l hl
-  rw [heGenArrs, getElem!_pos _ l (by simpa using hl), Array.getElem_ofFn] at h
-  exact h
 
 theorem R_eq : heAutRArr = unpack 8330 14 R := by
   have h := CFSG.KC.Misc.HexFlat.hexTable_sound HeAR.all 0 (by norm_num)
@@ -149,7 +146,7 @@ theorem E_rep {F : Nat} (hF : nfValidK 5 HeC.LR F = true) : RepF 8330 (HeTc.nfp 
 
 theorem E_mem {F : Nat} (hF : nfValidK 5 HeC.LR F = true) :
     E F ∈ heChain.originalSubgroup :=
-  nfElt_mem heChainArrays (chainCheckFacts heChain_check.1) heChain_valid.1
+  nfElt_mem heChainArrays (chainCheckFacts He2112.facts.1) heChain_valid.1
     (nfPtT_sound HeTc.tc hF).1
 
 theorem rep_of_repF {p : Nat} {g : Equiv.Perm (Fin 8330)} (h : RepF 8330 (pg 14 (mask 14) p) g) :
@@ -194,6 +191,7 @@ theorem R_not_mem : permOfArr 8330 (unpack 8330 14 R) ∉ heChain.originalSubgro
   rw [h1, Nat.beq_refl] at k
   exact absurd k (by decide)
 
+set_option shiftLeft.threshold 120000 in
 theorem facts :
     isInvA 8330 heAutRArr (invCand 8330 heAutRArr) = true ∧
     eqA 8330 (hePowA heAutRArr 10) (idA 8330) = true ∧
@@ -214,7 +212,7 @@ theorem facts :
   have pS1 := pow_unpack hS1 2
   have hA := pow_unpack (canonK_pcomp hS0 pS1.2) 2
   have eW : heW2Arr = unpack 8330 14 W2 := by
-    rw [heW2Arr, gen_eq 0 (by norm_num), gen_eq 1 (by norm_num), pS1.1, compA_unpack hS0 pS1.2]
+    rw [heW2Arr, PHeCheck.gen_eq 0 (by norm_num), PHeCheck.gen_eq 1 (by norm_num), pS1.1, compA_unpack hS0 pS1.2]
     exact hA.1
   have hW : canonK 8330 14 (mask 14) (8330 * 14) W2 = true := hA.2
   rw [R_eq]
@@ -227,9 +225,9 @@ theorem facts :
     exact neIdK_sound kPow2
   · rw [p5.1]
     exact neIdK_sound kPow5
-  · rw [gen_eq 0 (by norm_num)]
+  · rw [PHeCheck.gen_eq 0 (by norm_num)]
     exact commK_sound kComm0
-  · rw [gen_eq 1 (by norm_num), eW, compA_unpack kCanon hS1, compA_unpack hW (canonK_pcomp kCanon hS1),
+  · rw [PHeCheck.gen_eq 1 (by norm_num), eW, compA_unpack kCanon hS1, compA_unpack hW (canonK_pcomp kCanon hS1),
       compA_unpack hW kCanon, compA_unpack hS1 (canonK_pcomp hW kCanon)]
     exact eqK_sound kComm1
   · rw [Bool.eq_false_iff]

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A57Orb
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A57M5Vec
 public import Mathlib.Tactic.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,8 +16,6 @@ section Bp
 variable {S : Type} [CommGroup S]
 
 @[expose] def bp (t : S) (z : ZMod 2) : S := if z = 0 then 1 else t
-
-theorem zmod2_cases (z : ZMod 2) : z = 0 ∨ z = 1 := by revert z; decide
 
 theorem bp_add {t : S} (ht : t * t = 1) (z z' : ZMod 2) : bp t (z + z') = bp t z * bp t z' := by
   rcases zmod2_cases z with rfl | rfl <;> rcases zmod2_cases z' with rfl | rfl <;>
@@ -148,7 +147,7 @@ theorem exists_cols (θ : S ≃* Multiplicative V4) (g : MulAut S) :
   let M : Matrix (Fin 4) (Fin 4) (ZMod 2) := LinearMap.toMatrix' fl
   refine ⟨fun j i => M i j, fun s => ?_⟩
   have h1 : fl (toAdd (θ s)) = M.mulVec (toAdd (θ s)) := by
-    rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+    rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
   have h2 : f (toAdd (θ s)) = toAdd (θ (g s)) := by
     show toAdd (θ (g (θ.symm (ofAdd (toAdd (θ s)))))) = _
     simp

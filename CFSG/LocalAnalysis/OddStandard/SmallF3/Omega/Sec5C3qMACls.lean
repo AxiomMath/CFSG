@@ -25,7 +25,7 @@ theorem sec5c3qma_A₂_conj (hS : Asc82SchurU43) (c : Sec5HCtx G t L S z r B A K
   have hhz : h * z = z * h := Subgroup.mem_centralizer_singleton_iff.mp c.h_z
   have hyK : h * x * h⁻¹ ∈ K₁ ⊔ K₂ := by
     rw [← sec5b_conjugate_sup] at hxK
-    exact sec5b_mem_conjugate_iff.mp hxK
+    exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hxK
   have hyA : h * x * h⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp c.h_mem x).mp hxA
   have hy1 : h * x * h⁻¹ ≠ 1 := by
     intro hy

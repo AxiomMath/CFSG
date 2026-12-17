@@ -58,7 +58,7 @@ private theorem mem_normalizer_pair [Finite G] {a b g wa wb : G}
     (hwa : wa ∈ Subgroup.closure ({a, b} : Set G)) (hwb : wb ∈ Subgroup.closure ({a, b} : Set G))
     (ha : g * a = wa * g) (hb : g * b = wb * g) :
     g ∈ Subgroup.normalizer (Subgroup.closure ({a, b} : Set G) : Set G) := by
-  refine RankOneCent.mem_normalizer_of_forall_conj_mem fun s hs => ?_
+  refine Quasithin.A4.mem_normalizer_of_conj_mem fun s hs => ?_
   induction hs using Subgroup.closure_induction with
   | mem x hx =>
     rcases hx with rfl | rfl
@@ -106,13 +106,8 @@ private noncomputable def zmodEquivProjSL (hn : 1 ≤ n) :
   (slEquiv galoisFieldTwoOneEquiv.symm).trans
     (CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther.slEquivProjSL hn)
 
-private theorem det_eq_one_of_mul_eq_one {M M' : Matrix (Fin n) (Fin n) (ZMod 2)}
-    (h : M * M' = 1) : M.det = 1 := by
-  have key : ∀ x y : ZMod 2, x * y = 1 → x = 1 := by decide
-  exact key _ M'.det (by rw [← Matrix.det_mul, h, Matrix.det_one])
-
 private def mkSL (M M' : Matrix (Fin n) (Fin n) (ZMod 2)) (h : M * M' = 1) : SL(n, ZMod 2) :=
-  ⟨M, det_eq_one_of_mul_eq_one h⟩
+  ⟨M, detOne_of_mul_eq_one h⟩
 
 private def blkN (a b : Fin n) : Matrix (Fin n) (Fin n) (ZMod 2) :=
   single a b 1 + single b a 1 + single a a 1

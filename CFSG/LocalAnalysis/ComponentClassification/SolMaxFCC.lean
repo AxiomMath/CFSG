@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxNineI
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -31,7 +32,7 @@ theorem false_of_support_le_four_of_commute (S : Sig36 X t J 9 e E D)
     (hzH : z ∈ normalizer (Sol78.signalizerCompletion E E : Set X)) (hzo : orderOf z = 2)
     (hzK : z ∈ UnbalancedLayer.coreActionKernel M) (hzs : z * s = s * z)
     (hCz : centralizer ({z} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X))
-    (hs1 : ρ ⟨s, hHN hsH⟩ ≠ 1) (hs4 : (ρ ⟨s, hHN hsH⟩).support.card ≤ 4) : False := by
+    (hs1 : ρ ⟨s, hHN hsH⟩ ≠ 1) (hs4 : (ρ ⟨s, hHN hsH⟩).supportFinset.card ≤ 4) : False := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set H := normalizer (Sol78.signalizerCompletion E E : Set X) with hHdef
@@ -87,10 +88,10 @@ theorem false_of_support_le_four_of_commute (S : Sig36 X t J 9 e E D)
     rw [mem_inf, mem_inf] at hy
     exact hCe y hy.1.2 hy.2
   have hY₁ : ∀ x : ↥N, (x : X) ∈ centralizer ({z} : Set X) → (x : X) ∈ Y :=
-    fun x hx => mem_sup_left (mem_inf.mpr ⟨x.2, hx⟩)
+    fun x hx => Subgroup.mem_sup_left (mem_inf.mpr ⟨x.2, hx⟩)
   have hY₂ : ∀ x : ↥N, (x : X) ∈ centralizer ({e₁} : Set X) →
       (x : X) ∈ centralizer ({e₂} : Set X) → (x : X) ∈ Y :=
-    fun x hx₁ hx₂ => mem_sup_right (mem_inf.mpr ⟨mem_inf.mpr ⟨x.2, hx₁⟩, hx₂⟩)
+    fun x hx₁ hx₂ => Subgroup.mem_sup_right (mem_inf.mpr ⟨mem_inf.mpr ⟨x.2, hx₁⟩, hx₂⟩)
   have hcov : ∀ b : alternatingGroup (Fin 9), ∃ x : ↥N, (x : X) ∈ Y ∧
       θN (x : ↥N ⧸ pPrimeCore 2 ↥N) = b := by
     by_cases hζ1 : ζ = 1
@@ -98,31 +99,31 @@ theorem false_of_support_le_four_of_commute (S : Sig36 X t J 9 e E D)
       obtain ⟨x, hxz, hxb⟩ := hρN.exists_lift hzN hz2 (b := b)
         (by rw [show ρN ⟨z, hzN⟩ = 1 from hζ1, mul_one, one_mul])
       exact ⟨x, hY₁ x hxz, hxb⟩
-    by_cases hF5 : ζ.supportᶜ.card < 5
+    by_cases hF5 : ζ.supportFinsetᶜ.card < 5
     · have hv : ∀ y ∈ fiveClosure M s z, ∀ hy : y ∈ normalizer (N : Set X), ρN ⟨y, hy⟩ = 1 :=
         fun y hy hyN => mem_bot.mp (hfive ⊥ (fun π h5 hc =>
           mem_bot.mpr (eq_one_of_pow_five_of_commute hζ2 h5 hc hF5)) y hy hyN)
       intro b
       obtain ⟨x, hx₁, hx₂, hxb⟩ := hρN.exists_lift_of_two_two he₁N
-        (isPGroup_zpowers_of_mul_self he₁2) he₂N he₂2 he12 (b := b)
+        (isPGroup_two_zpowers_of_mul_self he₁2) he₂N he₂2 he12 (b := b)
         (by rw [hv e₁ he₁ he₁N, mul_one, one_mul]) (by rw [hv e₂ he₂ he₂N, mul_one, one_mul])
       exact ⟨x, hY₂ x hx₁ hx₂, hxb⟩
     push Not at hF5
-    have hG2 : 2 ≤ ζ.support.card := by
-      have h1 : ζ.support.card ≠ 0 := fun h => hζ1 (Perm.card_support_eq_zero.mp h)
-      have h2 := Perm.card_support_ne_one ζ
+    have hG2 : 2 ≤ ζ.supportFinset.card := by
+      have h1 : ζ.supportFinset.card ≠ 0 := fun h => hζ1 (Perm.card_supportFinset_eq_zero.mp h)
+      have h2 := Perm.card_supportFinset_ne_one ζ
       omega
     have hfix : ∀ y ∈ fiveClosure M s z, ∀ hy : y ∈ normalizer (N : Set X),
-        ∀ w ∈ ζ.support, ρN ⟨y, hy⟩ w = w := by
+        ∀ w ∈ ζ.supportFinset, ρN ⟨y, hy⟩ w = w := by
       intro y hy hyN w hw
-      have h1 := hfive (fixingSubgroup (Perm (Fin 9)) (ζ.support : Set (Fin 9)))
+      have h1 := hfive (fixingSubgroup (Perm (Fin 9)) (ζ.supportFinset : Set (Fin 9)))
         (fun π h5 hc => by
           rw [mem_fixingSubgroup_iff]
           intro v hv
           rw [Perm.smul_def]
           by_contra hne
           exact Finset.mem_compl.mp
-            (support_subset_of_pow_five_of_commute hζ2 h5 hc (Perm.mem_support.mpr hne)) hv)
+            (support_subset_of_pow_five_of_commute hζ2 h5 hc (Perm.mem_supportFinset_iff.mpr hne)) hv)
         y hy hyN
       rw [mem_fixingSubgroup_iff] at h1
       have h2 := h1 w hw
@@ -141,8 +142,8 @@ theorem false_of_support_le_four_of_commute (S : Sig36 X t J 9 e E D)
       rw [hv₁def, hv₂def, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext he12
-    have hpres : ∀ v : Perm (Fin 9), v * v = 1 → (∀ w ∈ ζ.support, v w = w) →
-        ∀ x, v x ∈ ζ.supportᶜ ↔ x ∈ ζ.supportᶜ := by
+    have hpres : ∀ v : Perm (Fin 9), v * v = 1 → (∀ w ∈ ζ.supportFinset, v w = w) →
+        ∀ x, v x ∈ ζ.supportFinsetᶜ ↔ x ∈ ζ.supportFinsetᶜ := by
       intro v hv hvf x
       rw [Finset.mem_compl, Finset.mem_compl, not_iff_not]
       constructor
@@ -154,11 +155,11 @@ theorem false_of_support_le_four_of_commute (S : Sig36 X t J 9 e E D)
       · intro hx
         rw [hvf x hx]
         exact hx
-    have hodd : Odd ζ.supportᶜ.card := by
+    have hodd : Odd ζ.supportFinsetᶜ.card := by
       have h1 : ζ ^ 2 ^ 1 = 1 := by rw [pow_one, sq, hζ2]
-      have h2 := Perm.card_compl_support_modEq h1
+      have h2 := Perm.card_compl_supportFinset_modEq h1
       rw [Fintype.card_fin] at h2
-      have h3 : ζ.supportᶜ.card % 2 = 9 % 2 := h2
+      have h3 : ζ.supportFinsetᶜ.card % 2 = 9 % 2 := h2
       rw [Nat.odd_iff]
       omega
     have hfix₁ := hfix e₁ he₁ he₁N
@@ -173,16 +174,16 @@ theorem false_of_support_le_four_of_commute (S : Sig36 X t J 9 e E D)
         (x : X) ∈ Y → θN (x : ↥N ⧸ pPrimeCore 2 ↥N) = ⟨c, hc⟩ → c ∈ B :=
       fun c hc x hxY hxc => ⟨⟨c, hc⟩, ⟨x, mem_subgroupOf.mpr hxY, hxc⟩, rfl⟩
     have hAB : alternatingGroup (Fin 9) ≤ B := by
-      refine alternatingGroup_le_of_fix_and_point (G := ζ.support) hG2 (by omega)
+      refine alternatingGroup_le_of_fix_and_point (G := ζ.supportFinset) hG2 (by omega)
         (Finset.mem_compl.mp hpF) ?_ ?_
       · intro u v w huv hvw huw hu hv hw
         obtain ⟨x, hxz, hxb⟩ := hρN.exists_lift hzN hz2
           (b := ⟨_, swap_mul_swap_mem_alternatingGroup huv hvw⟩)
-          (swap_mul_swap_commute (Perm.notMem_support.mp hu) (Perm.notMem_support.mp hv)
-            (Perm.notMem_support.mp hw))
+          (swap_mul_swap_commute (Perm.notMem_supportFinset_iff.mp hu) (Perm.notMem_supportFinset_iff.mp hv)
+            (Perm.notMem_supportFinset_iff.mp hw))
         exact hmemB _ _ x (hY₁ x hxz) hxb
       · intro u v w huv hvw huw hu hv hw
-        have hf : ∀ y, (y ∈ ζ.support ∨ y = p) → v₁ y = y ∧ v₂ y = y := by
+        have hf : ∀ y, (y ∈ ζ.supportFinset ∨ y = p) → v₁ y = y ∧ v₂ y = y := by
           rintro y (hy | rfl)
           · exact ⟨hfix₁ y hy, hfix₂ y hy⟩
           · exact ⟨hp₁, hp₂⟩
@@ -190,7 +191,7 @@ theorem false_of_support_le_four_of_commute (S : Sig36 X t J 9 e E D)
         obtain ⟨hv₁', hv₂'⟩ := hf v hv
         obtain ⟨hw₁, hw₂⟩ := hf w hw
         obtain ⟨x, hx₁, hx₂, hxb⟩ := hρN.exists_lift_of_two_two he₁N
-          (isPGroup_zpowers_of_mul_self he₁2) he₂N he₂2 he12
+          (isPGroup_two_zpowers_of_mul_self he₁2) he₂N he₂2 he12
           (b := ⟨_, swap_mul_swap_mem_alternatingGroup huv hvw⟩)
           (swap_mul_swap_commute hu₁ hv₁' hw₁) (swap_mul_swap_commute hu₂ hv₂' hw₂)
         exact hmemB _ _ x (hY₂ x hx₁ hx₂) hxb

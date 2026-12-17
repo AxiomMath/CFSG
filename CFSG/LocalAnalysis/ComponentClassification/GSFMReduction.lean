@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitReduction
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitThmBReach
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitWeakMaximal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -39,7 +40,7 @@ theorem false_of_footeMaximal_small
         obtain ⟨S⟩ : Nonempty (Sylow 2 (L ⧸ pPrimeCore 2 L)) := inferInstance
         have hS8 : Nat.card (S : Subgroup (L ⧸ pPrimeCore 2 L)) = 8 :=
           card_sylow_two_of_card_eq_2520
-            (by rw [Nat.card_congr e7.toEquiv, card_alternating_seven]) S
+            (by rw [Nat.card_congr e7.toEquiv, card_alt7]) S
         rcases hHSF X hnonab x hx L hLx hLc hs (pRank_two_of_mulEquiv_alternating_seven e7)
             ⟨S, hS8⟩ hall with hlie | ⟨⟨e6⟩, -⟩
         · exact hU (uOutcome_of_oddLieType hlie)

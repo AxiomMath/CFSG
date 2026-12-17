@@ -75,7 +75,7 @@ theorem data1519_map_conj {A L : Subgroup G} {p : ℕ} {P : Subgroup G}
   · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
     exact hcard
   · have h := CFSG.RankThree.PartTwo.Sec17.HeadProof.map_conj_mem_scriptQPi hgA hPq
-    rwa [CFSG.RankThree.PartTwo.Late.map_conj_eq_of_mem_normalizer hgL] at h
+    rwa [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hgL] at h
 
 end Proof1521
 

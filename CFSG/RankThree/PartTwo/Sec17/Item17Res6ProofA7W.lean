@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec17.Item17Res6ProofA7S
 public import CFSG.RankThree.PartTwo.Sec17.Item17Res4ProofItem1717
 import CFSG.RankThree.PartTwo.Sec16.Item163StepsAltProofTools
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -94,12 +95,12 @@ theorem three_dvd_of_a7 [(kerAO2 A Y₀).Normal] {Y₁ S : Subgroup G} {p : ℕ}
     rintro _ ⟨x, hx, rfl⟩
     exact mul_mem (mul_mem hwY (hTY hx)) (inv_mem hwY)
   have hS2 : IsPGroup 2 S := (isPiSubgroup_piOf_iff Nat.prime_two S).mp h.mem_qStar_two.prop.2
-  have hT3 : ¬ 3 ∣ Nat.card T := Proof171.not_three_dvd_of_isPGroup_two (hS2.to_le inf_le_left)
+  have hT3 : ¬ 3 ∣ Nat.card T := Sec21.FF84.S4.not_three_dvd_of_isPGroup_two (hS2.to_le inf_le_left)
   have hT'3 : ¬ 3 ∣ Nat.card T' := by
     rw [hT', Subgroup.card_map_of_injective (MulAut.conj w).injective]
     exact hT3
   have hAT : A ≤ Subgroup.normalizer (T : Set G) :=
-    Late.le_normalizer_inf h.mem_qStar_two.prop.1.1.1.2.2 h.le_normalizer_y0
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf h.mem_qStar_two.prop.1.1.1.2.2 h.le_normalizer_y0
   have hAT' : A ≤ Subgroup.normalizer (T' : Set G) := by
     intro a ha
     refine Subgroup.mem_normalizer_fintype fun x hx => ?_

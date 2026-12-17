@@ -2,23 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08CoreSwaps
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLDType
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
 namespace CFSG.StandardType
-
-private theorem ggQ2s08k6_isSwap_mul_self {m : ℕ} {σ : Equiv.Perm (Fin m)} (h : σ.IsSwap) :
-    σ * σ = 1 := by
-  rcases h with ⟨x, y, hxy, rfl⟩
-  exact Equiv.swap_mul_self x y
-
-private theorem ggQ2s08k6_commute_of_sq_eq_one {G : Type*} [Group G] {x y : G}
-    (hx : x * x = 1) (hy : y * y = 1) (h : (x * y) ^ 2 = 1) : x * y = y * x := by
-  rw [pow_two] at h
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_left hx
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_left hy
-  have h' : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_left h
-  rw [← h', mul_inv_rev, hx', hy']
 
 theorem ggQ2s08core_swap_coxeter {m ℓ : ℕ} (hℓ : 9 ≤ ℓ) (τ : Fin ℓ → Equiv.Perm (Fin m))
     (hsw : ∀ i, (τ i).IsSwap) (hne : ∀ i j, i ≠ j → τ i ≠ τ j) (M : CoxeterMatrix (Fin ℓ))
@@ -52,8 +41,8 @@ theorem ggQ2s08core_swap_coxeter {m ℓ : ℕ} (hℓ : 9 ≤ ℓ) (τ : Fin ℓ 
           ite_eq_right (by omega : ¬ ((j : ℕ) + 1 = i ∨ (i : ℕ) + 1 = j))]
       have h2 : (τ i * τ j) ^ 2 = 1 := by
         rwa [hMij] at hrelij
-      exact ggQ2s08k6_commute_of_sq_eq_one (ggQ2s08k6_isSwap_mul_self (hsw i))
-        (ggQ2s08k6_isSwap_mul_self (hsw j)) h2
+      exact vtri_comm_of_sq (isSwap_mul_self (hsw i))
+        (isSwap_mul_self (hsw j)) h2
     obtain ⟨a, ha_inj, ha_swap⟩ := ggQ2s08core_swap_path (by omega) τ hsw hne hadj hcomm
     exact ⟨rfl, a, ha_inj, ha_swap⟩
   ·
@@ -114,23 +103,23 @@ theorem ggQ2s08core_swap_coxeter {m ℓ : ℕ} (hℓ : 9 ≤ ℓ) (τ : Fin ℓ 
       have hv : (b : ℕ) = (c : ℕ) := by rw [h]
       simp [b, c] at hv
       omega
-    have hDza : CartanMatrix.D ℓ z a ≠ 0 := by
-      simp only [CartanMatrix.D, Matrix.of_apply, z, a]
+    have hDza : CartanMatrix.D ℓ z.rev a.rev ≠ 0 := by
+      simp only [CartanMatrix.D, Matrix.of_apply, Fin.rev_inj, Fin.val_rev, z, a]
       split_ifs with h1 h2 h3 h4 h5 h6 <;> omega
-    have hDzb : CartanMatrix.D ℓ z b ≠ 0 := by
-      simp only [CartanMatrix.D, Matrix.of_apply, z, b]
+    have hDzb : CartanMatrix.D ℓ z.rev b.rev ≠ 0 := by
+      simp only [CartanMatrix.D, Matrix.of_apply, Fin.rev_inj, Fin.val_rev, z, b]
       split_ifs with h1 h2 h3 h4 h5 h6 <;> omega
-    have hDzc : CartanMatrix.D ℓ z c ≠ 0 := by
-      simp only [CartanMatrix.D, Matrix.of_apply, z, c]
+    have hDzc : CartanMatrix.D ℓ z.rev c.rev ≠ 0 := by
+      simp only [CartanMatrix.D, Matrix.of_apply, Fin.rev_inj, Fin.val_rev, z, c]
       split_ifs with h1 h2 h3 h4 h5 h6 <;> omega
-    have hDab : CartanMatrix.D ℓ a b = 0 := by
-      simp only [CartanMatrix.D, Matrix.of_apply, a, b]
+    have hDab : CartanMatrix.D ℓ a.rev b.rev = 0 := by
+      simp only [CartanMatrix.D, Matrix.of_apply, Fin.rev_inj, Fin.val_rev, a, b]
       split_ifs with h1 h2 h3 h4 h5 h6 <;> omega
-    have hDac : CartanMatrix.D ℓ a c = 0 := by
-      simp only [CartanMatrix.D, Matrix.of_apply, a, c]
+    have hDac : CartanMatrix.D ℓ a.rev c.rev = 0 := by
+      simp only [CartanMatrix.D, Matrix.of_apply, Fin.rev_inj, Fin.val_rev, a, c]
       split_ifs with h1 h2 h3 h4 h5 h6 <;> omega
-    have hDbc : CartanMatrix.D ℓ b c = 0 := by
-      simp only [CartanMatrix.D, Matrix.of_apply, b, c]
+    have hDbc : CartanMatrix.D ℓ b.rev c.rev = 0 := by
+      simp only [CartanMatrix.D, Matrix.of_apply, Fin.rev_inj, Fin.val_rev, b, c]
       split_ifs with h1 h2 h3 h4 h5 h6 <;> omega
     have hMza : ggCoxeterMatrixD ℓ z a = 3 := by
       simp only [ggCoxeterMatrixD_apply, ite_eq_right hzne, ite_eq_right hDza]
@@ -157,20 +146,20 @@ theorem ggQ2s08core_swap_coxeter {m ℓ : ℕ} (hℓ : 9 ≤ ℓ) (τ : Fin ℓ 
       have h := hrel a b habne
       have h2 : (τ a * τ b) ^ 2 = 1 := by
         rwa [hMab] at h
-      exact ggQ2s08k6_commute_of_sq_eq_one (ggQ2s08k6_isSwap_mul_self (hsw a))
-        (ggQ2s08k6_isSwap_mul_self (hsw b)) h2
+      exact vtri_comm_of_sq (isSwap_mul_self (hsw a))
+        (isSwap_mul_self (hsw b)) h2
     have hac' : τ a * τ c = τ c * τ a := by
       have h := hrel a c hacne
       have h2 : (τ a * τ c) ^ 2 = 1 := by
         rwa [hMac] at h
-      exact ggQ2s08k6_commute_of_sq_eq_one (ggQ2s08k6_isSwap_mul_self (hsw a))
-        (ggQ2s08k6_isSwap_mul_self (hsw c)) h2
+      exact vtri_comm_of_sq (isSwap_mul_self (hsw a))
+        (isSwap_mul_self (hsw c)) h2
     have hbc' : τ b * τ c = τ c * τ b := by
       have h := hrel b c hbcne
       have h2 : (τ b * τ c) ^ 2 = 1 := by
         rwa [hMbc] at h
-      exact ggQ2s08k6_commute_of_sq_eq_one (ggQ2s08k6_isSwap_mul_self (hsw b))
-        (ggQ2s08k6_isSwap_mul_self (hsw c)) h2
+      exact vtri_comm_of_sq (isSwap_mul_self (hsw b))
+        (isSwap_mul_self (hsw c)) h2
     exact ggQ2s08core_no_fork (hsw z) (hsw a) (hsw b) (hsw c)
       (hne z a hzne) (hne z b hzbe) (hne z c hzce)
       (hne a b habne) (hne a c hacne) (hne b c hbcne)

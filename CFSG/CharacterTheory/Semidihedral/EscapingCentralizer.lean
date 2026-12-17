@@ -296,41 +296,11 @@ theorem escaping_centralizer_conclusion_at
   · exact (htriv hF).2
   · exact hnontriv hF
 
-theorem escaping_eigensubgroup_centralizer_involution_is_central_modulo_odd_core
-    [Finite G] [IsSimpleGroup G]
-    (hGnonab : ∃ a b : G, a * b ≠ b * a)
-    (hrecognition : PerfectLayerNormalization.OriginalSmallerSimpleRecognition G)
-    (n : ℕ) (hn : 4 ≤ n) (S0 : Sylow 2 G) (f0 : SemidihedralGroup n ≃* S0)
-    (t s : G) (ht : orderOf t = 2) (hs : orderOf s = 2) (hsC : s ∈ C t) (hts : t ≠ s)
-    [IsSimpleGroup (CFSG.generalizedFitting (Gamma t))]
-    (hnonab : ∃ a b : CFSG.generalizedFitting (Gamma t), a * b ≠ b * a)
-    (hcentral : Subgroup.centralizer (CFSG.generalizedFitting (Gamma t) : Set (Gamma t)) = ⊥)
-    (hnc : ∀ P : Sylow 2 (CFSG.generalizedFitting (Gamma t)), ¬ IsCyclic P)
-    (p f : ℕ) (hp : p.Prime) (hpodd : Odd p) (hf : 1 ≤ f) (hq : 5 < p ^ f)
-    (hmodel : CFSG.Assembly.LowTwoRank.StatedLieAdmissible .PSL 2 p f ∧
-      ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = p ^ f ∧
-        Nonempty (CFSG.generalizedFitting (Gamma t) ≃*
-          CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSL 2 F)))
-    (hcov : allLocalPrimeStationaryCovers t s)
-    (H : Subgroup G) (hVH : Subgroup.closure ({t, s} : Set G) ≤ H)
-    (hJH : (localCentralizingLayer t).map (C t).subtype ≤ H)
-    (hR : CFSG.pPrimeCore 2 H ≠ ⊥) {ell : ℕ} (hell : ell.Prime)
-    (hdiv : ell ∣ Nat.card (CFSG.pPrimeCore 2 H))
-    (W : Sylow ell (CFSG.pPrimeCore 2 H))
-    (hVW : Subgroup.closure ({t, s} : Set G) ≤
-      Subgroup.normalizer (coveringOddSylowAmbient H W : Set G))
-    (hescape : ¬ coveringOddSylowAmbient H W ≤ C t) :
-    ∀ i : G, i = s ∨ i = t * s →
-      EscapingCentralizerConclusion t i (coveringOddSylowAmbient H W) ell p f :=
-  fun i hi => escaping_centralizer_conclusion_at hGnonab hrecognition n hn S0 f0
-    t s ht hs hsC hts hnonab hcentral hnc p f hp hpodd hf hq hmodel hcov
-    H hVH hJH hR hell hdiv W hVW hescape i hi
-
 theorem escapingCentralizerStatement_holds
     : EscapingCentralizerStatement.{u} := by
   intro G _ _ _ hGnonab hrecognition n hn S0 f0 t s ht hs hsC hts _ hnonab hcentral hnc
     p f hp hpodd hf hq hmodel hcov H hVH hJH hR ell hell hdiv W hVW hescape
-  exact escaping_eigensubgroup_centralizer_involution_is_central_modulo_odd_core
+  exact escaping_centralizer_conclusion_at
     hGnonab hrecognition n hn S0 f0 t s ht hs hsC hts hnonab hcentral hnc
     p f hp hpodd hf hq hmodel hcov H hVH hJH hR hell hdiv W hVW hescape
 

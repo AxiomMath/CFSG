@@ -1,21 +1,14 @@
 module
 
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec13.K135SF
 
 open CFSG
-
-private theorem sf_center_normal_map_of_characteristic {N : Type*} [Group N] (Q : Subgroup N) [Q.Normal]
-    (P : Subgroup Q) [P.Characteristic] : (P.map Q.subtype).Normal := by
-  refine ⟨?_⟩
-  rintro _ ⟨r, hr, rfl⟩ g
-  have hchar : P.Characteristic := inferInstance
-  refine ⟨MulAut.conjNormal g r, ?_, ?_⟩
-  · exact (Subgroup.characteristic_iff_le_comap.mp hchar (MulAut.conjNormal g)) hr
-  · simp [MulAut.conjNormal_apply]
 
 theorem eq_bot_of_normal_two_group {M : Type*} [Group M] [Finite M] {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (R : Subgroup M) [R.Normal] (hRp : Nat.Coprime p (Nat.card R))
@@ -111,7 +104,7 @@ theorem not_two_dvd_card_map_center {N : Type*} [Group N] [Finite N] (W : Subgro
     (hN2 : ∀ T : Subgroup N, T.Normal → (∃ k : ℕ, Nat.card T = 2 ^ k) → T = ⊥) :
     ¬ 2 ∣ Nat.card ((Subgroup.center W).map W.subtype) := by
   set Q : Subgroup N := (Subgroup.center W).map W.subtype with hQdef
-  have hQn : Q.Normal := sf_center_normal_map_of_characteristic W (Subgroup.center W)
+  have hQn : Q.Normal := normal_map_subtype_of_characteristic W (Subgroup.center W)
   have hQc : IsMulCommutative Q :=
     ⟨⟨fun a b => Subtype.ext (comm_of_mem_map_center W a.2 b.2)⟩⟩
   have hfin : Finite (Sylow 2 Q) :=
@@ -120,7 +113,7 @@ theorem not_two_dvd_card_map_center {N : Type*} [Group N] [Finite N] (W : Subgro
   have hSn : (S : Subgroup Q).Normal := inferInstance
   have hSc : (S : Subgroup Q).Characteristic := Sylow.characteristic_of_normal S hSn
   have hPn : ((S : Subgroup Q).map Q.subtype).Normal :=
-    sf_center_normal_map_of_characteristic Q (S : Subgroup Q)
+    normal_map_subtype_of_characteristic Q (S : Subgroup Q)
   have hP2 : ∃ k : ℕ, Nat.card ((S : Subgroup Q).map Q.subtype) = 2 ^ k := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp S.isPGroup
     exact ⟨k, by rw [Subgroup.card_subtype Q (S : Subgroup Q)]; exact hk⟩

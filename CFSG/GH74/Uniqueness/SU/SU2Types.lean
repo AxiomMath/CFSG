@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU2Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
 
 public section
 
@@ -26,11 +28,6 @@ theorem smul_mem_omega {Y : Subgroup X} {A : Subgroup V} (hA : A ∈ omega V Y) 
     x • A ∈ omega V Y := by
   obtain ⟨g, rfl⟩ := mem_omega_iff.1 hA
   exact mem_omega_iff.2 ⟨x * g, mul_smul x g _⟩
-
-theorem exists_ne_one_of_ne_bot {G : Type*} [Group G] {H : Subgroup G} (h : H ≠ ⊥) :
-    ∃ w ∈ H, w ≠ 1 := by
-  by_contra hcon
-  exact h ((Subgroup.eq_bot_iff_forall _).2 fun w hw => by_contra fun h' => hcon ⟨w, hw, h'⟩)
 
 @[expose] noncomputable def pr (Y : Subgroup X) (v : V) : V :=
   Classical.epsilon fun c => c ∈ fixSub V Y ∧ v * c⁻¹ ∈ commSub V Y
@@ -126,7 +123,7 @@ theorem typeB_card_eq [Finite X] [Finite V] (hGO : GOPair V Y) {W : Subgroup V} 
     (hne : W ≠ fixSub V Y) (hWV : ¬ W ≤ commSub V Y) :
     Nat.card ↥(Y ⊓ MulAction.stabilizer X W) = Nat.card ↥(W ⊓ commSub V Y) := by
   have hW0 := hGO.inf_fixSub_eq_bot hW hne
-  obtain ⟨w₀, hw₀W, hw₀V⟩ := IsConcreteLE.not_le_iff_exists.1 hWV
+  obtain ⟨w₀, hw₀W, hw₀V⟩ := not_le_iff_exists_mem_notMem.1 hWV
   obtain ⟨c₀, hc₀, hp₀'⟩ := hGO.exists_decomp w₀
   obtain ⟨p₀, hp₀def⟩ : ∃ p₀ : V, p₀ = w₀ * c₀⁻¹ := ⟨_, rfl⟩
   have hp₀ : p₀ ∈ commSub V Y := hp₀def ▸ hp₀'

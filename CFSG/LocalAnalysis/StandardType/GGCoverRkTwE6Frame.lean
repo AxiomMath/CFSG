@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGWPlusTwE6Quot
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelFrame
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelHoldsT
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6DeltaOutdiag
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,18 +17,6 @@ open CFSG.LieType.Steinberg.Exceptional CFSG.LieType.Universal
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.HardMathSupport.Lang.E6Descent CFSG.StandardType.TableBExc.E6Three
 open CFSG.RankThree.Classical2 CFSG.StandardType.NoOffTwE6Three
-
-private lemma orderOf_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G) :
-    orderOf (e g) = orderOf g := by
-  apply Nat.dvd_antisymm
-  · rw [orderOf_dvd_iff_pow_eq_one, ← map_pow, pow_orderOf_eq_one, map_one]
-  · rw [orderOf_dvd_iff_pow_eq_one]
-    have h : g ^ orderOf (e g) = e.symm ((e g) ^ orderOf (e g)) := by
-      rw [map_pow, MulEquiv.symm_apply_apply]
-    rw [h, pow_orderOf_eq_one, map_one]
-
-private lemma frameMap_congr_apply {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (f : MulAut G) (x : H) : MulAut.congr e f x = e (f (e.symm x)) := rfl
 
 private def frameMap {R R' : Type} [Group R] [Group R'] (e : R ≃* R')
     (D : FrameData R) : FrameData R' where
@@ -43,7 +32,7 @@ private lemma frameMap_ad {R R' : Type} [Group R] [Group R'] (e : R ≃* R')
 private lemma frameMap_ad_apply {R R' : Type} [Group R] [Group R'] (e : R ≃* R')
     (D : FrameData R) (x : Fin Tag.E6.rank → ZMod 3) (r : R') :
     (frameMap e D).ad x r = e (D.ad x (e.symm r)) := by
-  rw [frameMap_ad, frameMap_congr_apply]
+  rw [frameMap_ad, congr_apply']
 
 private lemma frameMap_nb {R R' : Type} [Group R] [Group R'] (e : R ≃* R')
     (D : FrameData R) (i : Fin 6) : (frameMap e D).nb i = e (D.nb i) := rfl
@@ -57,11 +46,11 @@ private lemma frameMap_V0 {R R' : Type} [Group R] [Group R'] (e : R ≃* R')
     change MulAut.conj (e t) = (frameMap e D).ad v at hconj
     refine Subgroup.mem_map.2 ⟨t, ⟨ht, v, hv, ?_⟩, rfl⟩
     apply (MulAut.congr e).injective
-    rw [mulAut_congr_conj, hconj, ← frameMap_ad e D v]
+    rw [congr_conj_eq, hconj, ← frameMap_ad e D v]
   · rintro ⟨t, ⟨htTor, v, hv, hconj⟩, rfl⟩
     refine ⟨Subgroup.mem_map.2 ⟨t, htTor, rfl⟩, v, hv, ?_⟩
     have := congrArg (MulAut.congr e) hconj
-    rw [mulAut_congr_conj, ← frameMap_ad e D v] at this
+    rw [congr_conj_eq, ← frameMap_ad e D v] at this
     exact this
 
 private lemma GGNoInvFunc_map {L R R' : Type} [Group L] [Group R] [Group R']
@@ -213,7 +202,7 @@ private theorem frameMap_good {R R' : Type} [Group R] [Group R'] (e : R ≃* R')
     · intro t ht
       obtain ⟨t', ht', rfl⟩ := Subgroup.mem_map.1 ht
       change Odd (orderOf (e t'))
-      rw [orderOf_mulEquiv e t']
+      rw [equiv_orderOf e t']
       exact hD.torus.2.1 t' ht'
     · intro x t ht
       obtain ⟨t', ht', rfl⟩ := Subgroup.mem_map.1 ht
@@ -239,7 +228,7 @@ private theorem frameMap_good {R R' : Type} [Group R] [Group R'] (e : R ≃* R')
     refine ⟨e r, Subgroup.mem_map.2 ⟨r, hr, rfl⟩, ?_, ?_⟩
     · rw [← map_pow, hr3, map_one]
     · have := congrArg (MulAut.congr e) hrc
-      rw [mulAut_congr_conj, ← frameMap_ad e D v] at this
+      rw [congr_conj_eq, ← frameMap_ad e D v] at this
       exact this
   · refine ⟨?_, ?_, ?_, ?_⟩
     · intro i
@@ -253,7 +242,7 @@ private theorem frameMap_good {R R' : Type} [Group R] [Group R'] (e : R ≃* R')
     · intro i x
       rw [frameMap_nb]
       rw [frameMap_ad e D x]
-      rw [← mulAut_congr_conj e (D.nb i), ← map_inv, ← map_mul, ← map_mul]
+      rw [← congr_conj_eq e (D.nb i), ← map_inv, ← map_mul, ← map_mul]
       rw [hD.weyl.2.2.1 (i : Fin Tag.E6.rank) x]
       rfl
     · intro i x
@@ -264,7 +253,7 @@ private theorem frameMap_good {R R' : Type} [Group R] [Group R'] (e : R ≃* R')
           e (D.nb i) * ((frameMap e D).ad x (e (D.nb i)))⁻¹
         rw [map_mul, map_inv, frameMap_ad_apply, MulEquiv.symm_apply_apply]
       · have := congrArg (MulAut.congr e) hvw
-        rw [mulAut_congr_conj, ← frameMap_ad e D v] at this
+        rw [congr_conj_eq, ← frameMap_ad e D v] at this
         simpa only [frameMap_nb, frameMap_ad_apply, MulEquiv.symm_apply_apply, map_mul, map_inv]
           using this
   · intro L _ ψ N hN
@@ -291,14 +280,14 @@ private theorem frameMap_good {R R' : Type} [Group R] [Group R'] (e : R ≃* R')
       obtain ⟨y, hy, hy'⟩ := h x hx
       refine ⟨y, hy, ?_⟩
       apply hφinj
-      rw [map_mul, map_mul, map_inv, mulAut_congr_conj, MulEquiv.apply_symm_apply,
+      rw [map_mul, map_mul, map_inv, congr_conj_eq, MulEquiv.apply_symm_apply,
         ← frameMap_ad e D x, ← frameMap_ad e D y]
       exact hy'
     obtain ⟨u, hu⟩ := hD.norm (e.symm r) S hS h'
     refine ⟨u, ?_⟩
     intro x hx
     have := congrArg (MulAut.congr e) (hu x hx)
-    rw [map_mul, map_mul, map_inv, mulAut_congr_conj, MulEquiv.apply_symm_apply,
+    rw [map_mul, map_mul, map_inv, congr_conj_eq, MulEquiv.apply_symm_apply,
       ← frameMap_ad e D x, ← frameMap_ad e D (adAct .E6 3 u x)] at this
     exact this
   · intro α S hS h
@@ -572,10 +561,10 @@ theorem exists_langFrame_recipeR
     · rintro _ ⟨r, rfl⟩
       refine Subgroup.mem_map.2 ⟨MulAut.conj (ε.symm r), ⟨ε.symm r, rfl⟩, ?_⟩
       change MulAut.congr ε (MulAut.conj (ε.symm r)) = MulAut.conj r
-      rw [mulAut_congr_conj, MulEquiv.apply_symm_apply]
+      rw [congr_conj_eq, MulEquiv.apply_symm_apply]
     · rintro _ ⟨b, hb, rfl⟩
       obtain ⟨c, rfl⟩ := hb
-      exact ⟨ε c, (mulAut_congr_conj ε c).symm⟩
+      exact ⟨ε c, (congr_conj_eq ε c).symm⟩
   have hXnotinn : ¬ X ≤
       (MulAut.conj : TwE6Delta.RecipeR K n →* MulAut (TwE6Delta.RecipeR K n)).range := by
     intro hle

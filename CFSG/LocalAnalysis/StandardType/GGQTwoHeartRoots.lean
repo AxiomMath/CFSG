@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoHeartDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoE6HeartRoots
 public import CFSG.LocalAnalysis.StandardType.GGQTwoE6HeartCount
 public import Certificates.Certificate712501
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -28,17 +29,6 @@ private theorem ggQ2hR_rootsOk_parts (h : Certificates.E6Heart.rootsOk () = true
     fun i hi => h.1.2 i hi,
     fun a ha k hk => List.contains_iff_mem.mp (h.2 a ha k hk)⟩
 
-private theorem ggQ2hR_getD_eq_getElem {α : Type*} (l : List α) (n : ℕ)
-    (h : n < l.length) (d : α) : l.getD n d = l[n] := by
-  induction l generalizing n with
-  | nil => simp at h
-  | cons x xs ih =>
-    cases n with
-    | zero => rfl
-    | succ n =>
-      simp only [List.getD_cons_succ, List.getElem_cons_succ]
-      exact ih _ (by simpa using h)
-
 private theorem ggQ2hR_mem_idx6 (m : ℕ) : m ∈ Certificates.E6Heart.idx6 ↔ m < 6 := by
   simp only [Certificates.E6Heart.idx6, List.mem_cons, List.mem_nil_iff, or_false]
   constructor <;> intro h <;> omega
@@ -57,7 +47,7 @@ private theorem ggQ2hR_unitV_toVec (i : Fin 6) :
   change (Certificates.E6Heart.unitV i.val).getD k.val 0 =
     (Pi.single i (1 : ℤ) : Fin 6 → ℤ) k
   rw [Certificates.E6Heart.unitV,
-    ggQ2hR_getD_eq_getElem (Certificates.E6Heart.idx6.map
+    ggE6t_getD_eq_getElem (Certificates.E6Heart.idx6.map
       (fun j => if j == i.val then (1 : ℤ) else 0)) k.val
       (by simp [Certificates.E6Heart.idx6]) 0,
     List.getElem_map]
@@ -84,11 +74,11 @@ private theorem ggQ2hR_pairZ_unitV (a : List ℤ) (ha : a.length = 6) (i : Fin 6
     · intro b _ hb; simp [hb]
     · intro h; exact absurd (Finset.mem_univ i) h
   · apply Finset.sum_congr rfl; intro x _
-    rw [C_symm x i]; ring
+    rw [E6Heart.ggE6d_C_symm x i]; ring
 
 private theorem ggQ2hR_reflV_getD (g : ℕ → ℤ) (k : Fin 6) :
     (Certificates.E6Heart.idx6.map g).getD k.val 0 = g k.val := by
-  rw [ggQ2hR_getD_eq_getElem (Certificates.E6Heart.idx6.map g) k.val
+  rw [ggE6t_getD_eq_getElem (Certificates.E6Heart.idx6.map g) k.val
       (by simp [Certificates.E6Heart.idx6]) 0,
     List.getElem_map]
   exact congrArg g (ggQ2hR_idx6_getElem k)
@@ -116,11 +106,6 @@ private theorem ggQ2hR_toVec_reflV (a : List ℤ) (ha : a.length = 6) (i : Fin 6
       exact fun h => hki (Fin.ext h)
     simp [hbeq, hki]
 
-private theorem ggQ2hR_rootAt_eq_getElem (k : ℕ) (hk : k < Certificates.E6Heart.roots.length) :
-    Certificates.E6Heart.rootAt k = Certificates.E6Heart.roots[k] := by
-  unfold Certificates.E6Heart.rootAt
-  exact ggQ2hR_getD_eq_getElem _ _ hk []
-
 private theorem ggQ2hR_rootAt_eq_unitV (h : Certificates.E6Heart.rootsOk () = true) (k : ℕ)
     (hk : k < 6) : Certificates.E6Heart.rootAt k = Certificates.E6Heart.unitV k := by
   have htake : Certificates.E6Heart.roots.take 6 =
@@ -130,14 +115,10 @@ private theorem ggQ2hR_rootAt_eq_unitV (h : Certificates.E6Heart.rootsOk () = tr
       Certificates.E6Heart.roots.getD k [] := by
     rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_take_of_lt hk]
   rw [← htake_get, htake]
-  rw [ggQ2hR_getD_eq_getElem (Certificates.E6Heart.idx6.map Certificates.E6Heart.unitV) k
+  rw [ggE6t_getD_eq_getElem (Certificates.E6Heart.idx6.map Certificates.E6Heart.unitV) k
     (by simp [Certificates.E6Heart.idx6]; omega) []]
   rw [List.getElem_map]
   exact congrArg Certificates.E6Heart.unitV (ggQ2hR_idx6_getElemNat k hk)
-
-private theorem ggQ2hR_rootAt_length (h : Certificates.E6Heart.rootsOk () = true) (k : ℕ)
-    (hk : k < 72) : (Certificates.E6Heart.rootAt k).length = 6 :=
-  rootAt_length h k hk
 
 private theorem ggQ2hR_simple_mem (h : Certificates.E6Heart.rootsOk () = true) (i : Fin 6) :
     Pi.single i 1 ∈ roots := by
@@ -157,14 +138,14 @@ private theorem ggQ2hR_roots_reflect (h : Certificates.E6Heart.rootsOk () = true
   obtain ⟨k, hk, hk_eq⟩ := (mem_roots_iff h b).mp hb
   have hclo := (ggQ2hR_rootsOk_parts h).2.2.2.2
   have hmem : Certificates.E6Heart.rootAt k ∈ Certificates.E6Heart.roots := by
-    rw [ggQ2hR_rootAt_eq_getElem k (by rw [hlen]; exact hk)]
+    rw [E6Heart.ggE6t_rootAt_getElem k (by rw [hlen]; exact hk)]
     exact List.getElem_mem (by rw [hlen]; exact hk)
   have hr : Certificates.E6Heart.reflV i.val (Certificates.E6Heart.rootAt k) ∈
       Certificates.E6Heart.roots :=
     hclo _ hmem _ ((ggQ2hR_mem_idx6 i.val).2 i.isLt)
   rw [roots, List.mem_toFinset, List.mem_map]
   refine ⟨_, hr, ?_⟩
-  rw [ggQ2hR_toVec_reflV (Certificates.E6Heart.rootAt k) (ggQ2hR_rootAt_length h k hk) i,
+  rw [ggQ2hR_toVec_reflV (Certificates.E6Heart.rootAt k) (E6Heart.rootAt_length h k hk) i,
     hk_eq]
 
 private theorem ggQ2hR_rootAt_rroot (h : Certificates.E6Heart.rootsOk () = true) :
@@ -188,7 +169,7 @@ private theorem ggQ2hR_rootAt_rroot (h : Certificates.E6Heart.rootsOk () = true)
               (toVec (Certificates.E6Heart.rootAt j)) := by
           rw [← hm_eq]
           exact ggQ2hR_toVec_reflV (Certificates.E6Heart.rootAt j)
-            (ggQ2hR_rootAt_length h j (by omega)) ⟨m, hm6⟩
+            (E6Heart.rootAt_length h j (by omega)) ⟨m, hm6⟩
         have hstep : CFSG.ClassicalInvolution.RouteD.RRoot C
             (CFSG.LieType.RootSystem.reflection C ⟨m, hm6⟩
               (toVec (Certificates.E6Heart.rootAt j))) :=
@@ -215,7 +196,7 @@ theorem GGHeartDict.rootOf_iff {G : Type} [Group G]
     CFSG.ClassicalInvolution.RouteD.RRoot M.cartan a ↔
       (fun i => a (D.e i)) ∈ E6Heart.roots := by
   have h : Certificates.E6Heart.rootsOk () = true :=
-    (E6Heart.check_spec Certificates.certificate712501).1
+    (E6Heart.check_spec CertificateChecks.Batch712501.e6_heart_check_0).1
   constructor
   · intro ha
     have h1 : CFSG.ClassicalInvolution.RouteD.RRoot E6Heart.C (a ∘ D.e) :=

@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.StandardType.GGHalfFiveCommutant
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviModel
 import CFSG.Quasithin.EmptyFaithful.S146zXGIdent
 import CFSG.ClassicalGroups.SpecialLinear.CyclicRootGroups
-import CFSG.StronglyEmbedded.MatrixGroups.PSL2
 
 public section
 
@@ -16,14 +15,14 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Open CF
 
 section JFacts
 
-private lemma finProdFinEquiv_blk (k : Fin 3) (j : Fin 2) :
+public lemma finProdFinEquiv_blk (k : Fin 3) (j : Fin 2) :
     finProdFinEquiv (k, j) = blk k j := by
   apply Fin.ext
   rw [finProdFinEquiv_apply_val]
   show (j : ℕ) + 2 * (k : ℕ) = 2 * (k : ℕ) + (j : ℕ)
   omega
 
-private lemma blk_eq_blk_iff {k l : Fin 3} {j j' : Fin 2} :
+public lemma blk_eq_blk_iff {k l : Fin 3} {j j' : Fin 2} :
     blk k j = blk l j' ↔ k = l ∧ j = j' := by
   constructor
   · intro h
@@ -35,14 +34,14 @@ private lemma blk_eq_blk_iff {k l : Fin 3} {j j' : Fin 2} :
   · rintro ⟨rfl, rfl⟩
     rfl
 
-private lemma blk_ne_of_ne {k l : Fin 3} (h : k ≠ l) (j : Fin 2) : blk k j ≠ blk l j :=
+public lemma blk_ne_of_ne {k l : Fin 3} (h : k ≠ l) (j : Fin 2) : blk k j ≠ blk l j :=
   fun hh => h (blk_eq_blk_iff.mp hh).1
 
-private lemma blk_ne_of_ne' {k l : Fin 3} (h : k ≠ l) (j j' : Fin 2) :
+public lemma blk_ne_of_ne' {k l : Fin 3} (h : k ≠ l) (j j' : Fin 2) :
     blk k j ≠ blk l j' :=
   fun hh => h (blk_eq_blk_iff.mp hh).1
 
-private lemma resMat_single (k l : Fin 3) (c : F4) :
+public lemma resMat_single (k l : Fin 3) (c : F4) :
     resMat 3 (Matrix.single k l c) =
       Matrix.single (blk k 0) (blk l 0) (f4Eps c 0 0) +
       Matrix.single (blk k 0) (blk l 1) (f4Eps c 0 1) +
@@ -59,7 +58,7 @@ private lemma resMat_single (k l : Fin 3) (c : F4) :
   · simp [hk, hl]
   · simp [hk, hl]
 
-private lemma resMat_single_one (k l : Fin 3) :
+public lemma resMat_single_one (k l : Fin 3) :
     resMat 3 (Matrix.single k l (1 : F4)) =
       Matrix.single (blk k 0) (blk l 0) (1 : F2) +
       Matrix.single (blk k 1) (blk l 1) (1 : F2) := by
@@ -75,7 +74,7 @@ private lemma resMat_single_one (k l : Fin 3) :
   rw [h00, h01, h10, h11, Matrix.single_zero, Matrix.single_zero]
   abel
 
-private lemma resMat_single_omega (k l : Fin 3) :
+public lemma resMat_single_omega (k l : Fin 3) :
     resMat 3 (Matrix.single k l f4Omega) =
       Matrix.single (blk k 0) (blk l 1) (1 : F2) +
       Matrix.single (blk k 1) (blk l 0) (1 : F2) +
@@ -88,12 +87,12 @@ private lemma resMat_single_omega (k l : Fin 3) :
   rw [h00, h01, h10, h11, Matrix.single_zero]
   abel
 
-private lemma one_add_mul_one_add {A B : Matrix (Fin 6) (Fin 6) F2} (h : A * B = 0) :
+public lemma one_add_mul_one_add {A B : Matrix (Fin 6) (Fin 6) F2} (h : A * B = 0) :
     ((1 : Matrix (Fin 6) (Fin 6) F2) + A) * (1 + B) = 1 + (A + B) := by
   simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, Matrix.one_mul, h, add_zero]
   abel
 
-private lemma one_add_single_mul_three {a b c d e f : Fin 6}
+public lemma one_add_single_mul_three {a b c d e f : Fin 6}
     (hbc : b ≠ c) (hbe : b ≠ e) (hde : d ≠ e) :
     ((1 + Matrix.single a b (1 : F2)) * (1 + Matrix.single c d (1 : F2))) *
         (1 + Matrix.single e f (1 : F2)) =
@@ -139,20 +138,14 @@ private theorem resSL_transvection_omega (k l : Fin 3) (hkl : k ≠ l) :
     (blk_ne_of_ne hkl.symm 1) (blk_ne_of_ne hkl.symm 1)
     (blk_ne_of_ne' hkl.symm 0 1)).symm
 
-private lemma slToAdjointE6_transvection_one (a b : Fin 6) (hab : a ≠ b) :
+public lemma slToAdjointE6_transvection_one (a b : Fin 6) (hab : a ≠ b) :
     E6Pilot.slToAdjointE6 F2 (Matrix.SpecialLinearGroup.transvection hab (1 : F2)) =
       xr (a5Root a b) := by
   apply Subtype.ext
   rw [E6Pilot.coe_slToAdjointE6_transvection]
   rfl
 
-private lemma f4Omega_sq_add_one : f4Omega ^ 2 = f4Omega + 1 := by
-  have h : f4Omega ^ 2 + (f4Omega + 1) = 0 := by
-    rw [← add_assoc]; exact f4Omega_sq
-  have h2 : f4Omega ^ 2 = -(f4Omega + 1) := add_eq_zero_iff_eq_neg.mp h
-  rw [h2, neg_add, CharTwo.neg_eq, CharTwo.neg_eq]
-
-private lemma Phi_transvection_one (k l : Fin 3) (hkl : k ≠ l) :
+public lemma Phi_transvection_one (k l : Fin 3) (hkl : k ≠ l) :
     (E6Pilot.slToAdjointE6 F2).comp (resSL 3)
         (Matrix.SpecialLinearGroup.transvection hkl (1 : F4)) = rOne k l := by
   rw [MonoidHom.comp_apply, resSL_transvection_one k l hkl, map_mul,
@@ -160,7 +153,7 @@ private lemma Phi_transvection_one (k l : Fin 3) (hkl : k ≠ l) :
       slToAdjointE6_transvection_one (blk k 1) (blk l 1) (blk_ne_of_ne hkl 1)]
   rfl
 
-private lemma Phi_transvection_omega (k l : Fin 3) (hkl : k ≠ l) :
+public lemma Phi_transvection_omega (k l : Fin 3) (hkl : k ≠ l) :
     (E6Pilot.slToAdjointE6 F2).comp (resSL 3)
         (Matrix.SpecialLinearGroup.transvection hkl f4Omega) = rOmega k l := by
   rw [MonoidHom.comp_apply, resSL_transvection_omega k l hkl, map_mul, map_mul,
@@ -205,7 +198,7 @@ theorem jE_eq : jE = sl3four.map (E6Pilot.slToAdjointE6 F2) := by
       exact Subgroup.subset_closure ⟨i, j, hij, Or.inl rfl⟩
     · rw [Phi_transvection_omega i j hij]
       exact Subgroup.subset_closure ⟨i, j, hij, Or.inr rfl⟩
-    · rw [f4Omega_sq_add_one, Matrix.SpecialLinearGroup.transvection_add, map_mul,
+    · rw [GGHalf.f4Omega_sq_eq, Matrix.SpecialLinearGroup.transvection_add, map_mul,
         Phi_transvection_omega i j hij, Phi_transvection_one i j hij]
       exact jE.mul_mem (Subgroup.subset_closure ⟨i, j, hij, Or.inr rfl⟩)
         (Subgroup.subset_closure ⟨i, j, hij, Or.inl rfl⟩)

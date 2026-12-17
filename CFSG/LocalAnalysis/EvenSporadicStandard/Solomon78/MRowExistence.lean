@@ -4,21 +4,15 @@ public import CFSG.Monster.Existence.Defs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Data
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.General
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Out1SlimSylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Solomon78
 
 open Subgroup CFSG.Monster.Existence
-
-theorem eq_one_or_eq_of_card_eq_two {A : Type*} [Group A] (hc : Nat.card A = 2) {x : A}
-    (hx : x ≠ 1) (y : A) : y = 1 ∨ y = x := by
-  obtain ⟨u, v, huv, hU⟩ := Nat.card_eq_two_iff.1 hc
-  have hm : ∀ w : A, w = u ∨ w = v := fun w => by
-    have : w ∈ ({u, v} : Set A) := hU ▸ Set.mem_univ w
-    simpa using this
-  rcases hm 1 with h1 | h1 <;> rcases hm x with h2 | h2 <;> rcases hm y with h3 | h3 <;>
-    simp_all
 
 variable {G : Type} [Group G]
 
@@ -81,10 +75,10 @@ theorem centerInvolutionsAt_of_isTwoBCentralizer {a : G} (ha : orderOf a = 2)
   have hx1 : (⟨⟨qa, hqa⟩, hxc⟩ : center Q) ≠ 1 := by
     intro h1
     have h2 : qa = 1 := congrArg (fun w : center Q => ((w : Q) : cent a)) h1
-    apply ne_one_of_orderOf_eq_two ha
+    apply OddStandard.Solomon75.sca_ne_one ha
     rw [← hqaa', h2]
     rfl
-  rcases eq_one_or_eq_of_card_eq_two hcard hx1 ⟨⟨qz, hqz⟩, hyc⟩ with h1 | h1
+  rcases two_elems_of_card_two hcard hx1 ⟨⟨qz, hqz⟩, hyc⟩ with h1 | h1
   · left
     have h2 : qz = 1 := congrArg (fun w : center Q => ((w : Q) : cent a)) h1
     rw [← hqzz', h2]

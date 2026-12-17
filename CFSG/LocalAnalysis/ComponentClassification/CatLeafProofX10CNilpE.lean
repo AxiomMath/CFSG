@@ -60,7 +60,7 @@ theorem comm_of_odd_of_le_Y9 {v : H} (hst : d.Stage7 v) {Q : Subgroup H} (hQ : I
   have hy'N : g⁻¹ * y * g ∈ normalizer ((conjugate Q g : Subgroup H) : Set H) := by
     rw [mem_normalizer_iff]
     intro w
-    rw [mem_conjugate_iff, mem_conjugate_iff,
+    rw [SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj,
       show g * (g⁻¹ * y * g * w * (g⁻¹ * y * g)⁻¹) * g⁻¹ = y * (g * w * g⁻¹) * y⁻¹ by group]
     exact mem_normalizer_iff.mp hyN _
   have hy'o : Odd (orderOf (g⁻¹ * y * g)) := by
@@ -78,7 +78,7 @@ theorem comm_of_odd_of_le_Y9 {v : H} (hst : d.Stage7 v) {Q : Subgroup H} (hQ : I
       _ = (g⁻¹ * h.a) * y * g := by group
       _ = h.a * (g⁻¹ * y * g) := by rw [hga']; group
   have hx' : g⁻¹ * x * g ∈ conjugate Q g := by
-    rw [mem_conjugate_iff, show g * (g⁻¹ * x * g) * g⁻¹ = x by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show g * (g⁻¹ * x * g) * g⁻¹ = x by group]
     exact hx
   have h1 := D.comm_of_odd_of_le hgQ hy'N hy'o hy'a hx'
   calc y * x * y⁻¹ = g * ((g⁻¹ * y * g) * (g⁻¹ * x * g) * (g⁻¹ * y * g)⁻¹) * g⁻¹ := by group

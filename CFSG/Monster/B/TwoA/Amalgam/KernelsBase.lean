@@ -5,6 +5,7 @@ public import CFSG.Monster.B.TwoA.Par2.MainBase
 public import CFSG.Monster.B.TwoA.Base.GeomNativeBase
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.Monster.B.TwoA.Par3.CosetBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 @[expose] public noncomputable section
 
@@ -16,15 +17,6 @@ namespace CFSG.Monster.B.TwoA.Amalgam
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.Griess CFSG.Monster.Visible CFSG.Monster.B CFSG.Monster.B.TwoA
   CFSG.Monster.B.TwoA.Sp8
-
-theorem mem_normalizer_of_conj {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (h1 : ∀ x ∈ H, g * x * g⁻¹ ∈ H) (h2 : ∀ x ∈ H, g⁻¹ * x * g ∈ H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have h := h2 _ hx
-  rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at h
 
 theorem map_pCore_le_of_sylow {G : Type*} [Group G] {K H : Subgroup G} {p : ℕ} [Fact p.Prime]
     (hP : ∃ P : Sylow p K, ∀ g ∈ (P : Subgroup K), (g : G) ∈ H) :
@@ -55,11 +47,6 @@ theorem Ctwo_le_Jhat : Ctwo ≤ Jhat := by
   rw [← centralizer_xhat]
   exact Subgroup.centralizer_le (Set.singleton_subset_iff.2 xhat_mem_Vhat)
 
-theorem C3_le_Jhat :
-    C3 ≤ Jhat := by
-  rw [← centralizer_xhat]
-  exact Subgroup.centralizer_le (Set.singleton_subset_iff.2 xhat_mem_E3)
-
 theorem C3_le_Ntwo : C3 ≤ Ntwo :=
   (Subgroup.centralizer_le fun _ h => Vhat_le_E3 h).trans Ctwo_le_Ntwo
 
@@ -77,7 +64,7 @@ theorem R2_le_Jhat :
     R2 ≤ Jhat := R2_le_Ctwo.trans Ctwo_le_Jhat
 
 theorem R3_le_Jhat :
-    R3 ≤ Jhat := Par3.R3_le_C3.trans C3_le_Jhat
+    R3 ≤ Jhat := Par3.R3_le_C3.trans CFSG.Monster.B.TwoA.C3_le_Jhat
 
 theorem R3_le_Ntwo :
     R3 ≤ Ntwo := Par3.R3_le_C3.trans C3_le_Ntwo
@@ -109,7 +96,7 @@ theorem conj_E3_of_mem
 
 theorem R2c_le_K3 :
     R2 ⊓ Subgroup.centralizer {cQ} ≤ K3 := fun r hr =>
-  mem_normalizer_of_conj (conj_E3_of_mem hr) fun x hx => by
+  mem_normalizer_of_both (conj_E3_of_mem hr) fun x hx => by
     simpa using conj_E3_of_mem (inv_mem hr) x hx
 
 end CFSG.Monster.B.TwoA.Amalgam

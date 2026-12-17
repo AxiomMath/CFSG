@@ -6,6 +6,8 @@ import CFSG.Timmesfeld.Bridge.OddRootSplit
 import CFSG.Timmesfeld.Bridge.OddTranspSecondKind
 public import CFSG.StronglyEmbedded.PSL2Facts
 public import CFSG.Timmesfeld.Bridge.OddRootBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -93,7 +95,7 @@ theorem involution_mem_D_of_psl2 (h : Hyp G D) {Y : Subgroup G} {n : ℕ} (hn : 
   have ha1 : aY ≠ 1 := by
     intro h1
     exact h.setup.oddT.ne_one haD (by simpa [aY] using congrArg Subtype.val h1)
-  obtain ⟨S, haS⟩ := IsPGroup.exists_le_sylow (isPGroup_two_zpowers_of_mul_self_eq_one ha2)
+  obtain ⟨S, haS⟩ := IsPGroup.exists_le_sylow (isPGroup_two_zpowers_of_mul_self ha2)
   have hn0 : n ≠ 0 := Nat.ne_of_gt (by have := hn; omega)
   have hL2 : IsL2Pair Y (S : Subgroup Y) (2 ^ n) :=
     IsL2Pair.of_psl_sylow (f := n) hn0 ⟨e⟩ S
@@ -115,7 +117,7 @@ private theorem exists_sylow_rootSet (h : Hyp G D) {Y : Subgroup G} {n : ℕ} (h
   have ha1 : aY ≠ 1 := by
     intro h1
     exact h.setup.oddT.ne_one haD (by simpa [aY] using congrArg Subtype.val h1)
-  obtain ⟨S, haS⟩ := IsPGroup.exists_le_sylow (isPGroup_two_zpowers_of_mul_self_eq_one ha2)
+  obtain ⟨S, haS⟩ := IsPGroup.exists_le_sylow (isPGroup_two_zpowers_of_mul_self ha2)
   have hL2 : IsL2Pair Y (S : Subgroup Y) (2 ^ n) :=
     IsL2Pair.of_psl_sylow (f := n) (by omega) ⟨e⟩ S
   have hel : IsElemAbelian 2 (S : Subgroup Y) := hL2.isElemAbelian
@@ -203,7 +205,7 @@ private theorem exists_third_quot (h : Hyp G D) {d x v : G}
     hnotcommX ((OddLocal.commute_iff_of_mem_pCore (C := ((↑) : X → G) ⁻¹' D) hpre
       (CFSG.pCore_isPGroup (p := 2) (G := X)) (a := dX) hd (b := xX) hx).mp hc)
   obtain ⟨S, hdS⟩ := IsPGroup.exists_le_sylow
-    (isPGroup_two_zpowers_of_mul_self_eq_one (show π dX * π dX = 1 by rw [← map_mul, hd2, map_one]))
+    (isPGroup_two_zpowers_of_mul_self (show π dX * π dX = 1 by rw [← map_mul, hd2, map_one]))
   have hL2 : IsL2Pair (X ⧸ Q) (S : Subgroup (X ⧸ Q)) (2 ^ n) :=
     IsL2Pair.of_psl_sylow (f := n) (by omega) ⟨e⟩ S
   have hel : IsElemAbelian 2 (S : Subgroup (X ⧸ Q)) := hL2.isElemAbelian
@@ -627,7 +629,7 @@ private theorem exists_compl_of_third (h : Hyp G D) {d x v y : G}
     have h2 := hc.map X.subtype
     simpa [yX, dX, vX] using h2)
   have hgen : Subgroup.closure ({yX0, dX0, vX0} : Set ↥X₀) = ⊤ := by
-    apply OddLocal.eq_top_of_le_map
+    apply eq_top_of_le_map
     have hmeq : Subgroup.map X₀.subtype (Subgroup.closure ({yX0, dX0, vX0} : Set ↥X₀)) = X₀ := by
       rw [MonoidHom.map_closure]
       congr 1
@@ -969,7 +971,7 @@ theorem IsRootCompl.conj (h : Hyp G D) {d x : G} {C S : Subgroup G}
     conj_sylow_basic h rfl hz hzd hC.S_le hC.S_root hC.S_sylow
   exact IsRootCompl.mk h1 h2 h3 hSzCz hSzroot hSzSylow
 
-private theorem exists_goodCompl_aux
+public theorem exists_goodCompl_aux
     (h : Hyp G D) {d x : G} (hd : d ∈ D) (hx : x ∈ D) (hdx : ¬ Commute d x)
     (hpx : PSL2Pair D d x) : ∃ C S : Subgroup G, GoodCompl D d x C S := by
   obtain ⟨v, y, hv, hdv, hy, hyX, hsup, hyd, hyv, hydv⟩ :=
@@ -990,12 +992,6 @@ private theorem exists_goodCompl_aux
   exact ⟨conjSubgroup z C, conjSubgroup z S,
     GoodCompl.mk (IsRootCompl.conj h (IsRootCompl.mk hCX hinfC hsupC hSC hSroot hSsylow)
       hzQ hzd) hxz⟩
-
-theorem exists_goodCompl
-    {G : Type} [Group G] [Finite G] {D : Set G} (h : Hyp G D) {d x : G} (hd : d ∈ D)
-    (hx : x ∈ D) (hdx : ¬ Commute d x) (hpx : PSL2Pair D d x) :
-    ∃ C S, GoodCompl D d x C S :=
-  exists_goodCompl_aux h hd hx hdx hpx
 
 omit [Finite G] in
 theorem IsRootCompl.isPGroup (h : Hyp G D) {C S : Subgroup G} {d x : G}
@@ -1063,7 +1059,7 @@ private theorem exists_nonidentity_sylow (h : Hyp G D)
       · intro g hg
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
         exact Subgroup.zpow_mem C hC.x_mem k
-      · exact isPGroup_two_zpowers_of_mul_self_eq_one (h.setup.oddT.mul_self_eq_one hx)
+      · exact isPGroup_two_zpowers_of_mul_self (h.setup.oddT.mul_self_eq_one hx)
     have hxS : x ∈ S := by rw [← hEq]; exact Subgroup.mem_zpowers x
     exact h.setup.oddT.ne_one hx (Subgroup.mem_bot.mp (hbot ▸ hxS))
   have : Nontrivial ↥S := (Subgroup.nontrivial_iff_ne_bot S).mpr hSne
@@ -1140,7 +1136,7 @@ private theorem exists_conj_sylow (h : Hyp G D)
 theorem rootSet_subset_rootGen
     (h : Hyp G D) {d x : G} (hd : d ∈ D) (hx : x ∈ D) (hdx : ¬ Commute d x)
     (hpx : PSL2Pair D d x) : rootSet D x ⊆ rootGen D d x := by
-  obtain ⟨C, S, hC⟩ := exists_goodCompl h hd hx hdx hpx
+  obtain ⟨C, S, hC⟩ := exists_goodCompl_aux h hd hx hdx hpx
   obtain ⟨m, -, hEx⟩ := exists_conj_sylow h hx hpx hC
   intro e he
   rw [hEx] at he
@@ -1285,7 +1281,7 @@ theorem rootSet_subset_Wof_mul_sylow
       ⟨d, mem_rootGen_of_mem (mem_rootSet_self hd)⟩ = 1 from
       Subtype.ext (by simpa using h.setup.oddT.mul_self_eq_one hd), map_one]
   obtain ⟨Sbar, hdbarSbar⟩ := IsPGroup.exists_le_sylow
-    (isPGroup_two_zpowers_of_mul_self_eq_one hdbar2)
+    (isPGroup_two_zpowers_of_mul_self hdbar2)
   have hdbarSbar' : π ⟨d, mem_rootGen_of_mem (mem_rootSet_self hd)⟩ ∈ Sbar :=
     hdbarSbar (Subgroup.mem_zpowers _)
   have hsC : (s : G) ∈ C := hC.S_le hsS

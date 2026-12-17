@@ -19,8 +19,6 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma28
 public import CFSG.LieType.Chevalley.EvenRootCommutatorF4
 public import CFSG.LieType.Ree.SmallReeModelSchreier
 public import CFSG.LieType.Seitz.Defs
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.SpinOmega
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.JStarReducedDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieMSideDefsAux
@@ -74,6 +72,7 @@ import CFSG.LieType.Ree.SuzukiSimple
 import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelSchreier
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 import CFSG.StronglyEmbedded.ParityCriterion
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -120,7 +119,7 @@ theorem szAux_center_eq_bot (hGA : GriessAllModelsStatement) {K : Type} [Group K
     Subgroup.center K = ⊥ := by
   obtain ⟨d, hd, ⟨e⟩⟩ := hK
   obtain ⟨hv, rfl⟩ := szAux_index hd
-  have hL := lieModel_lie (t := .twistedB2) (p := 2) (f := 2 * 2 + 1)
+  have hL := RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .twistedB2) (p := 2) (f := 2 * 2 + 1)
     ⟨Nat.prime_two, by omega, rfl, rfl, ⟨2, rfl⟩, by omega⟩ ⟨.suzuki 2, hv⟩ ⟨rfl, rfl⟩
   apply szAux_eq_bot_of_coprime
   intro r hr
@@ -186,7 +185,7 @@ theorem bal207SzAut_of_norm (hGA : GriessAllModelsStatement)
   obtain ⟨k, rfl⟩ := hin
   have hk5 : k ^ 5 = 1 := by
     have h1 : MulAut.conj (k ^ 5) = 1 := by rw [map_pow]; exact hα
-    have h2 := rankAux_mem_center_of_conj_eq_one h1
+    have h2 := mem_center_of_conj_eq_one h1
     rw [hZ, Subgroup.mem_bot] at h2
     exact h2
   have hk1 : k ≠ 1 := by
@@ -201,7 +200,7 @@ theorem bal207SzAut_of_norm (hGA : GriessAllModelsStatement)
   have hinj : Function.Injective (MulAut.conj : K →* MulAut K) := by
     rw [injective_iff_map_eq_one]
     intro a ha
-    have h1 := rankAux_mem_center_of_conj_eq_one ha
+    have h1 := mem_center_of_conj_eq_one ha
     rw [hZ, Subgroup.mem_bot] at h1
     exact h1
   set S : Subgroup K := T.comap (MulAut.conj : K →* MulAut K) with hS

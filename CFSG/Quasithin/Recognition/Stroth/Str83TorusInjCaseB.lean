@@ -286,7 +286,7 @@ theorem str83G4_eq_one_of_mem_d2_of_trivial_l1
   have hcentZ1 : ∀ z ∈ Z1 L1 L2 S, h * z = z * h := by
     intro z hz
     have hzw : d.w⁻¹ * z * d.w ∈ CFSG.conjugate (Z1 L1 L2 S) d.w := by
-      rw [CFSG.mem_conjugate_iff]
+      rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff']
       have heq : d.w * (d.w⁻¹ * z * d.w) * d.w⁻¹ = z := by group
       rw [heq]
       exact hz

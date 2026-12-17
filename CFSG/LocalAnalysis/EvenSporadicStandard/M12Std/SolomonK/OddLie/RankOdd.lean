@@ -3,20 +3,13 @@ module
 public import CFSG.GH74.Filter.Small.Eigenbasis
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd.Basic
 public import CFSG.Open.StatedAPI
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.EvenSporadicStandard.M12Std.SolomonK.OddLie
 
 open Matrix CFSG.Open
-
-theorem two_ne_zero_of_card_eq_odd_prime_pow {K : Type} [Field K] [Finite K] {p m : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = p ^ m) : (2 : K) ≠ 0 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hchar : CharP K p := CFSG.SectionRank.ClassicalOdd.charP_of_card hK
-  intro h
-  have h' : ((2 : ℕ) : K) = 0 := by exact_mod_cast h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 ((CharP.cast_eq_zero_iff K p 2).1 h'))
 
 theorem twoRank_statedProj_le_of_odd {K : Type} [Field K] [Finite K] (h2 : (2 : K) ≠ 0) {n : ℕ}
     (hn : Odd (n + 1)) (H : Subgroup (GL (Fin (n + 1)) K))
@@ -65,7 +58,7 @@ theorem twoRank_le_of_PSL_odd {G : Type} [Group G] [Finite G] {n p f : ℕ} (hp2
   have : Finite (StatedProj (StatedSL (m + 1) K)) := Finite.of_equiv G e.toEquiv
   rw [show twoRank G = twoRank (StatedProj (StatedSL (m + 1) K)) from
     CFSG.SectionRank.pRank_top_eq_of_mulEquiv Nat.one_lt_two e]
-  exact twoRank_statedProj_le_of_odd (two_ne_zero_of_card_eq_odd_prime_pow hp hp2 hK) hn _
+  exact twoRank_statedProj_le_of_odd (two_ne_zero_of_card_eq hp hp2 hK) hn _
     (fun x hx => CFSG.Open.StatedAPI.det_of_mem_statedSL hx)
 
 theorem twoRank_le_of_PSU_odd {G : Type} [Group G] [Finite G] {n p f : ℕ} (hp2 : p ≠ 2)
@@ -76,7 +69,7 @@ theorem twoRank_le_of_PSU_odd {G : Type} [Group G] [Finite G] {n p f : ℕ} (hp2
   rw [show twoRank G = twoRank (StatedProj (StatedSU (m + 1) (p ^ f) K)) from
     CFSG.SectionRank.pRank_top_eq_of_mulEquiv Nat.one_lt_two e]
   exact twoRank_statedProj_le_of_odd
-    (two_ne_zero_of_card_eq_odd_prime_pow hp hp2 (m := f * 2) (by rw [hK, pow_mul])) hn _
+    (two_ne_zero_of_card_eq hp hp2 (f := f * 2) (by rw [hK, pow_mul])) hn _
     (fun x hx => CFSG.Open.StatedAPI.det_of_mem_statedSU hx)
 
 theorem twoRank_le_four_of_PSL_five {G : Type} [Group G] [Finite G] {p f : ℕ} (hp2 : p ≠ 2)

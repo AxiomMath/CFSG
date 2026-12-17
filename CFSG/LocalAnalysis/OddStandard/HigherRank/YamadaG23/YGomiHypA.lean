@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YGomiBasic
 public import CFSG.Goldschmidt.Steps.G37Proj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,22 +14,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private lemma commutatorElement_mul_of_commute {x y k l : G}
-    (hky : k * y = y * k) (hkl : k * l = l * k) (hlx : l * x = x * l) :
-    ⁅x * k, y * l⁆ = ⁅x, y⁆ := by
-  have hkyl : ⁅k, y * l⁆ = 1 := by
-    rw [commutatorElement_mul_right_eq_mul_conj,
-      commutatorElement_eq_one_iff_mul_comm.mpr hky,
-      commutatorElement_eq_one_iff_mul_comm.mpr hkl]
-    group
-  have hxyl : ⁅x, y * l⁆ = ⁅x, y⁆ := by
-    rw [commutatorElement_mul_right_eq_mul_conj,
-      commutatorElement_eq_one_iff_mul_comm.mpr hlx.symm]
-    group
-  rw [commutatorElement_mul_left_eq_conj_mul, hkyl, hxyl]
-  group
 
 omit [Finite G] in
 private lemma sq_mul_of_commute {x k : G} (hkx : k * x = x * k) :
@@ -59,12 +45,12 @@ theorem hyp_relIndex : V.relIndex (A ⊔ V) = 16 := by
 omit [Finite G] in
 theorem hyp_comm : ∀ a ∈ A ⊔ V, ∀ b ∈ A ⊔ V, ⁅a, b⁆ ∈ V := by
   intro a ha b hb
-  obtain ⟨a1, ha1, v1, hv1, rfl⟩ := mem_sup_of_commute h.V_cent_A ha
-  obtain ⟨a2, ha2, v2, hv2, rfl⟩ := mem_sup_of_commute h.V_cent_A hb
+  obtain ⟨a1, ha1, v1, hv1, rfl⟩ := exists_mul_of_mem_sup_of_comm h.V_cent_A ha
+  obtain ⟨a2, ha2, v2, hv2, rfl⟩ := exists_mul_of_mem_sup_of_comm h.V_cent_A hb
   have hu : u ∈ V := by rw [h.V_eq]; exact Subgroup.mem_zpowers u
   have hzV : zpowers (u ^ 2) ≤ V := Subgroup.zpowers_le.mpr (V.pow_mem hu 2)
   have hcomm : ⁅a1 * v1, a2 * v2⁆ = ⁅a1, a2⁆ :=
-    commutatorElement_mul_of_commute (h.V_cent_A a2 ha2 v1 hv1).symm
+    commutator_mul_commuting (h.V_cent_A a2 ha2 v1 hv1).symm
       (h.V_comm v1 hv1 v2 hv2) (h.V_cent_A a1 ha1 v2 hv2).symm
   rw [hcomm]
   exact hzV (h.A_comm a1 ha1 a2 ha2)
@@ -72,7 +58,7 @@ theorem hyp_comm : ∀ a ∈ A ⊔ V, ∀ b ∈ A ⊔ V, ⁅a, b⁆ ∈ V := by
 omit [Finite G] in
 theorem hyp_sq : ∀ a ∈ A ⊔ V, a ^ 2 ∈ V := by
   intro a ha
-  obtain ⟨a1, ha1, v1, hv1, rfl⟩ := mem_sup_of_commute h.V_cent_A ha
+  obtain ⟨a1, ha1, v1, hv1, rfl⟩ := exists_mul_of_mem_sup_of_comm h.V_cent_A ha
   have hu : u ∈ V := by rw [h.V_eq]; exact Subgroup.mem_zpowers u
   have hzV : zpowers (u ^ 2) ≤ V := Subgroup.zpowers_le.mpr (V.pow_mem hu 2)
   rw [sq_mul_of_commute (h.V_cent_A a1 ha1 v1 hv1).symm]
@@ -86,7 +72,7 @@ theorem hyp_nonab : ¬ ∀ a ∈ A ⊔ V, ∀ b ∈ A ⊔ V, a * b = b * a := by
 
 omit [Finite G] in
 theorem hyp_t_norm_Gh : t ∈ normalizer ((centralizer (V : Set G) : Subgroup G) : Set G) :=
-  CFSG.Goldschmidt.G37.normalizer_le_normalizer_centralizer' V h.t_mem_normalizer_V
+  normalizer_le_centralizer_normalizer V h.t_mem_normalizer_V
 
 omit [Finite G] in
 theorem hyp_AV_le :

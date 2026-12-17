@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -30,7 +34,7 @@ theorem exists_complement_elemAb2 [Finite G] {E F : Subgroup G} (hE : ElemAb2 E)
   have hC'F : (C ⊔ zpowers e) ⊓ F = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hx1, hx2⟩
-    obtain ⟨c, hc, b, hb, rfl⟩ := mem_sup_of_commute hcomm' hx1
+    obtain ⟨c, hc, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm' hx1
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     rcases Int.even_or_odd' k with ⟨n, rfl | rfl⟩
     · have h1 : e ^ (2 * n) = 1 := by
@@ -50,13 +54,13 @@ theorem exists_complement_elemAb2 [Finite G] {E F : Subgroup G} (hE : ElemAb2 E)
       apply heCF
       have : e = c⁻¹ * (c * e) := by group
       rw [this]
-      exact Subgroup.mul_mem _ (Subgroup.inv_mem _ (mem_sup_left hc)) (mem_sup_right hx2)
+      exact Subgroup.mul_mem _ (Subgroup.inv_mem _ (Subgroup.mem_sup_left hc)) (Subgroup.mem_sup_right hx2)
   have hcard : Nat.card (C ⊔ zpowers e : Subgroup G) ≤ Nat.card C := hmax _ ⟨hC'E, hC'F⟩
   have hEq : C = C ⊔ zpowers e := Subgroup.eq_of_le_of_card_ge le_sup_left hcard
   apply heCF
-  have hmem : e ∈ C ⊔ zpowers e := mem_sup_right (Subgroup.mem_zpowers e)
+  have hmem : e ∈ C ⊔ zpowers e := Subgroup.mem_sup_right (Subgroup.mem_zpowers e)
   rw [← hEq] at hmem
-  exact mem_sup_left hmem
+  exact Subgroup.mem_sup_left hmem
 
 theorem exists_complement_of_sylow_split [Finite G] {Q X P C : Subgroup G} (hQX : Q ≤ X)
     (hXQ : X ≤ normalizer (Q : Set G)) (hQab : ∀ a ∈ Q, ∀ b ∈ Q, a * b = b * a)
@@ -92,15 +96,15 @@ theorem blockQ_le_blockU_of_split [Finite G] {L Q X₀ : Subgroup G} (hL : IsSho
     (hQL : ∀ q ∈ Q, ∀ l ∈ L, q * l * q⁻¹ * l⁻¹ ∈ blockU L) (hLQ' : blockQ L ≤ Q)
     (hinf : Q ⊓ X₀ = ⊥) (hsup : Q ⊔ X₀ = L ⊔ Q) : blockQ L ≤ blockU L := by
   set U := blockU L with hU
-  have hUQ : U ≤ Q := (C1.blockU_le_blockQ hL).trans hLQ'
+  have hUQ : U ≤ Q := (H13.Ch4.G2Ru.blockU_le_blockQ hL).trans hLQ'
   have hX₀X : X₀ ≤ L ⊔ Q := hsup ▸ le_sup_right
   have hX₁Q : L ⊔ Q ≤ normalizer (Q : Set G) := sup_le hLQ Subgroup.le_normalizer
-  have hQN : Q ≤ normalizer (U : Set G) := le_normalizer_of_commute fun q hq u hu =>
+  have hQN : Q ≤ normalizer (U : Set G) := shift_le_normalizer_of_comm fun q hq u hu =>
     (hQc q hq u hu).symm
   have hX₁U : L ⊔ Q ≤ normalizer (U : Set G) := sup_le (C1.le_normalizer_blockU L) hQN
   have key : ∀ q ∈ Q, ∀ g ∈ L ⊔ Q, q * g * q⁻¹ * g⁻¹ ∈ U := by
     intro q hq g hg
-    obtain ⟨l, hl, q', hq', rfl⟩ := mem_sup_of_le_normalizer hLQ hg
+    obtain ⟨l, hl, q', hq', rfl⟩ := mem_sup_of_normalizer hLQ hg
     have hcomm : q' * q⁻¹ = q⁻¹ * q' := hQab q' hq' q⁻¹ (inv_mem hq)
     have e : q * (l * q') * q⁻¹ * (l * q')⁻¹ = q * l * q⁻¹ * l⁻¹ := by
       calc q * (l * q') * q⁻¹ * (l * q')⁻¹ = q * l * (q' * q⁻¹) * q'⁻¹ * l⁻¹ := by group
@@ -112,7 +116,7 @@ theorem blockQ_le_blockU_of_split [Finite G] {L Q X₀ : Subgroup G} (hL : IsSho
   have hN₁Q : ∀ q ∈ Q, ∀ n ∈ U ⊔ X₀, q * n * q⁻¹ ∈ U ⊔ X₀ := by
     intro q hq n hn
     rw [sup_comm] at hn
-    obtain ⟨x₀, hx₀, u, hu, rfl⟩ := mem_sup_of_le_normalizer hX₀U hn
+    obtain ⟨x₀, hx₀, u, hu, rfl⟩ := mem_sup_of_normalizer hX₀U hn
     have hc : q * x₀ * q⁻¹ * x₀⁻¹ ∈ U := key q hq x₀ (hX₀X hx₀)
     have hqu : q * u * q⁻¹ = u := by
       have := hQc q hq u hu
@@ -126,8 +130,8 @@ theorem blockQ_le_blockU_of_split [Finite G] {L Q X₀ : Subgroup G} (hL : IsSho
       calc q * (x₀ * u) * q⁻¹ = (q * x₀ * q⁻¹) * (q * u * q⁻¹) := by group
         _ = (q * x₀ * q⁻¹ * x₀⁻¹) * x₀ * u := by rw [hqu]; group
     rw [e]
-    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (mem_sup_left hc) (mem_sup_right hx₀))
-      (mem_sup_left hu)
+    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right hx₀))
+      (Subgroup.mem_sup_left hu)
   have hQN₁ : Q ≤ normalizer ((U ⊔ X₀ : Subgroup G) : Set G) := by
     intro q hq
     rw [Subgroup.mem_normalizer_iff]
@@ -136,20 +140,20 @@ theorem blockQ_le_blockU_of_split [Finite G] {L Q X₀ : Subgroup G} (hL : IsSho
     have := hN₁Q q⁻¹ (inv_mem hq) _ h
     simpa [mul_assoc] using this
   have hX₀N₁ : X₀ ≤ normalizer ((U ⊔ X₀ : Subgroup G) : Set G) :=
-    fun g hg => C1.mem_normalizer_sup (hX₀U hg) (Subgroup.le_normalizer hg)
+    fun g hg => mem_normalizer_sup' (hX₀U hg) (Subgroup.le_normalizer hg)
   have hX₁N₁ : L ⊔ Q ≤ normalizer ((U ⊔ X₀ : Subgroup G) : Set G) := by
     rw [← hsup]
     exact sup_le hQN₁ hX₀N₁
   have hsq : ∀ g ∈ L ⊔ Q, g * g ∈ U ⊔ X₀ := by
     intro g hg
     have hg' : g ∈ X₀ ⊔ Q := by rw [sup_comm, hsup]; exact hg
-    obtain ⟨x₀, hx₀, q, hq, rfl⟩ := mem_sup_of_le_normalizer (fun y hy => hX₁Q (hX₀X hy)) hg'
+    obtain ⟨x₀, hx₀, q, hq, rfl⟩ := mem_sup_of_normalizer (fun y hy => hX₁Q (hX₀X hy)) hg'
     have hc : q * x₀ * q⁻¹ * x₀⁻¹ ∈ U := key q hq x₀ (hX₀X hx₀)
     have hqq : q * q = 1 := by rw [← pow_two]; exact hQ2 q hq
     have e : x₀ * q * (x₀ * q) = x₀ * (q * x₀ * q⁻¹ * x₀⁻¹) * x₀ * (q * q) := by group
     rw [e, hqq, mul_one]
-    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (mem_sup_right hx₀) (mem_sup_left hc))
-      (mem_sup_right hx₀)
+    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mem_sup_right hx₀) (Subgroup.mem_sup_left hc))
+      (Subgroup.mem_sup_right hx₀)
   have hLN₁ : L ≤ U ⊔ X₀ := by
     let N' : Subgroup L := (U ⊔ X₀).subgroupOf L
     have hN'n : N'.Normal := ⟨fun n hn g => by
@@ -167,9 +171,9 @@ theorem blockQ_le_blockU_of_split [Finite G] {L Q X₀ : Subgroup G} (hL : IsSho
     have : (⟨l, hl⟩ : L) ∈ N' := by rw [htop]; trivial
     exact this
   intro q₀ hq₀
-  have hq₀N : q₀ ∈ U ⊔ X₀ := hLN₁ (C1.blockQ_le L hq₀)
+  have hq₀N : q₀ ∈ U ⊔ X₀ := hLN₁ (Setup.Campbell.blockQ_le_self L hq₀)
   rw [sup_comm] at hq₀N
-  obtain ⟨x₀, hx₀, u, hu, hxu⟩ := mem_sup_of_le_normalizer hX₀U hq₀N
+  obtain ⟨x₀, hx₀, u, hu, hxu⟩ := mem_sup_of_normalizer hX₀U hq₀N
   have hxQ : x₀ ∈ Q := by
     have : x₀ = q₀ * u⁻¹ := by rw [hxu]; group
     rw [this]

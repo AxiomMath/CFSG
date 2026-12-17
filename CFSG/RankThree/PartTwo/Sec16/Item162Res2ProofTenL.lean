@@ -7,6 +7,9 @@ import CFSG.RankThree.PartTwo.Sec16.Item162StepsProofTools
 import CFSG.RankThree.PartTwo.Sec17.Item171GenProofPerm
 import CFSG.RankThree.PartTwo.Sec17.Item171ProofTools
 public import CFSG.RankThree.PartTwo.Sec16.Item162Res2ProofAct
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -30,7 +33,7 @@ theorem le_eSeven_of_perfect {H : Subgroup (Perm (Fin 10))}
     (Subgroup.mem_centralizer_singleton_iff.mp (hH hu).1) (hH hu).2
   obtain ⟨j, τ, hτ, rfl⟩ := exists_eq_of_commute_dThree_of_mem
     (Subgroup.mem_centralizer_singleton_iff.mp (hH hv).1) (hH hv).2
-  rw [commutatorElement_mul_of_commute ((hc σ).pow_right _).symm ((hc τ).pow_right _).symm
+  rw [commutatorElement_mul_mul_of_commute ((hc σ).pow_right _).symm ((hc τ).pow_right _).symm
     ((hc σ).pow_right _).symm ((hc τ).pow_right _).symm (Commute.pow_pow_self dThree _ _),
     ← map_commutatorElement]
   refine ⟨⁅σ, τ⁆, ?_, rfl⟩
@@ -39,7 +42,7 @@ theorem le_eSeven_of_perfect {H : Subgroup (Perm (Fin 10))}
 
 theorem exists_conj_eq_dThree {x : Perm (Fin 10)} (hx : x.IsThreeCycle) :
     ∃ h : Perm (Fin 10), h * x * h⁻¹ = dThree :=
-  isConj_iff.mp (isConj_iff_cycleType_eq.mpr (hx.trans isThreeCycle_dThree.symm))
+  isConj_iff.mp (isConj_iff_cycleType_eq.mpr (hx.trans Sec4.RonanK429.isThreeCycle_dThree.symm))
 
 theorem card_le_of_perfect_of_isThreeCycle {x : Perm (Fin 10)} (hx : x.IsThreeCycle)
     {H : Subgroup (Perm (Fin 10))}
@@ -61,7 +64,7 @@ theorem card_le_of_perfect_of_isThreeCycle {x : Perm (Fin 10)} (hx : x.IsThreeCy
   have h1 := Subgroup.card_le_of_le hle
   rwa [card_map_embedSeven, Subgroup.card_map_of_injective (MulAut.conj h).injective] at h1
 
-theorem axisElt_support_card : ∀ e : Fin 6, (axisElt e).support.card = 3 := by
+theorem axisElt_support_card : ∀ e : Fin 6, (axisElt e).supportFinset.card = 3 := by
   decide +kernel
 
 noncomputable def eSevenEquiv :
@@ -113,7 +116,7 @@ theorem theta_le_pCoreOf_of_ten {Y L : Subgroup G} {c : G} (hLY : L ≤ Y) (hcY 
   have hkerθ : f.ker ≤ θ := by
     have := hker2.isNilpotent
     exact (solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three).2.2.2.1
-      f.ker inferInstance inferInstance (Sec17.Proof171.not_three_dvd_of_isPGroup_two hker2)
+      f.ker inferInstance inferInstance (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hker2)
   have hcardθ : Nat.card ↥L = 2520 * Nat.card θ := by
     have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup θ
     rw [Nat.card_congr φL.toEquiv, KFacts.KS14.card_alternatingGroup_five_seven_ten.2.1] at h2
@@ -150,7 +153,7 @@ theorem theta_le_pCoreOf_of_ten {Y L : Subgroup G} {c : G} (hLY : L ≤ Y) (hcY 
     have hcO := mem_pCoreOf_of_projTen_eq_one h0
     obtain ⟨n, hn⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) Y) ⟨c, hcO⟩
     have h2 : c ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-    exact hc1 (Step163Alt.eq_one_of_two_three h2 (by rw [pow_one]; exact hc3))
+    exact hc1 (Quasithin.He9.WrH.eq_one_of_pow_two_three h2 (by rw [pow_one]; exact hc3))
   have hx3c : x.IsThreeCycle := isThreeCycle_of_card_centralizer hx3 hx1
     (hge.trans (Subgroup.card_le_of_le (hLx.trans inf_le_left)))
   have hle := card_le_of_perfect_of_isThreeCycle hx3c hLx hperf
@@ -188,7 +191,7 @@ theorem le_normalizer_of_ten {A : Subgroup G} {c : G} {L Y : Subgroup G} (h : Se
   set c' : ↥Y := ⟨c, hcY⟩ with hc'
   obtain ⟨e, he⟩ := exists_axisElt_of_mem_omegaA hAY φ hΩ3 hinjA hgA hlift hD.zpowers_mem_omegaA
   have hx3c : (π c').IsThreeCycle := by
-    have h1 : (axisElt e).IsThreeCycle := card_support_eq_three_iff.mp (axisElt_support_card e)
+    have h1 : (axisElt e).IsThreeCycle := card_supportFinset_eq_three_iff.mp (axisElt_support_card e)
     rw [← he, IsThreeCycle, cycleType_conj] at h1
     exact h1
   obtain ⟨k₀, hk₀⟩ := exists_conj_eq_dThree hx3c
@@ -246,7 +249,7 @@ theorem le_normalizer_of_ten {A : Subgroup G} {c : G} {L Y : Subgroup G} (h : Se
     obtain ⟨hm, hm'⟩ := hconjc 1 ⟨y, hy⟩ hyc
     have h1 := hmemYh ⟨_, hm⟩ (by rw [hm']; exact hyc)
     simpa using h1
-  have hc3g : IsPGroup 3 (Subgroup.zpowers c) := Sec17.Proof171.isPGroup_zpowers_of_pow_three hc3
+  have hc3g : IsPGroup 3 (Subgroup.zpowers c) := isPGroup_three_zpowers hc3
   set fh : ↥Yh →* Perm (Fin 10) := π'.comp (Subgroup.inclusion hYhY) with hfh
   have hfhker : ¬ 3 ∣ Nat.card fh.ker := by
     have hp : IsPGroup 2 fh.ker := by
@@ -255,7 +258,7 @@ theorem le_normalizer_of_ten {A : Subgroup G} {c : G} {L Y : Subgroup G} (h : Se
       refine ⟨n, Subtype.ext (Subtype.ext ?_)⟩
       have := congrArg (fun z : ↥π'.ker => ((z : ↥Y) : G)) hn
       simpa using this
-    exact Sec17.Proof171.not_three_dvd_of_isPGroup_two hp
+    exact Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hp
   have hliftc : ∀ y : ↥Yh, ∃ k : ↥Yh, (k : G) ∈ Subgroup.centralizer
       ((Subgroup.zpowers c : Subgroup G) : Set G) ∧ fh k = fh y := by
     intro y
@@ -276,7 +279,7 @@ theorem le_normalizer_of_ten {A : Subgroup G} {c : G} {L Y : Subgroup G} (h : Se
       ((Subgroup.zpowers c : Subgroup G) : Set G) → k ∈ Subgroup.normalizer (L : Set G) := by
     intro k hk
     apply hNL
-    apply centralizer_singleton_le_normalizer_zpowers c
+    apply ggCentralizer_le_normalizer_zpowers c
     exact Subgroup.mem_centralizer_singleton_iff.mpr
       (Subgroup.mem_centralizer_iff.mp hk c (Subgroup.mem_zpowers c)).symm
   set Dd := L ⊓ Y with hDd
@@ -344,7 +347,7 @@ theorem le_normalizer_of_ten {A : Subgroup G} {c : G} {L Y : Subgroup G} (h : Se
       have hcE7 : ⁅π' (Subgroup.inclusion hXY x), π' (Subgroup.inclusion hXY x')⁆ ∈ E7 := by
         have hc : ∀ σ : Perm (Fin 7), Commute (embedSeven σ) dThree := embedSeven_commute
         change ⁅π' ⟨x, _⟩, π' ⟨x', _⟩⁆ ∈ E7
-        rw [hiσ, hjτ, commutatorElement_mul_of_commute ((hc σ).pow_right _).symm
+        rw [hiσ, hjτ, commutatorElement_mul_mul_of_commute ((hc σ).pow_right _).symm
           ((hc τ).pow_right _).symm ((hc σ).pow_right _).symm ((hc τ).pow_right _).symm
           (Commute.pow_pow_self dThree _ _), ← map_commutatorElement]
         refine ⟨⁅σ, τ⁆, ?_, rfl⟩
@@ -443,7 +446,7 @@ theorem img_facts_of_ten {Y L : Subgroup G} {d : G} (hLY : L ≤ Y) (hdY : d ∈
   have hkerθ : f.ker ≤ θ := by
     have := hker2.isNilpotent
     exact (solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three).2.2.2.1
-      f.ker inferInstance inferInstance (Sec17.Proof171.not_three_dvd_of_isPGroup_two hker2)
+      f.ker inferInstance inferInstance (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hker2)
   have hcardθ : Nat.card ↥L = 2520 * Nat.card θ := by
     have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup θ
     rw [Nat.card_congr φL.toEquiv, KFacts.KS14.card_alternatingGroup_five_seven_ten.2.1] at h2
@@ -478,7 +481,7 @@ theorem img_facts_of_ten {Y L : Subgroup G} {d : G} (hLY : L ≤ Y) (hdY : d ∈
     have hcO := mem_pCoreOf_of_projTen_eq_one h0
     obtain ⟨n, hn⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) Y) ⟨d, hcO⟩
     have h2 : d ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-    exact hd1 (Step163Alt.eq_one_of_two_three h2 (by rw [pow_one]; exact hd3))
+    exact hd1 (Quasithin.He9.WrH.eq_one_of_pow_two_three h2 (by rw [pow_one]; exact hd3))
   rw [himg]
   exact ⟨hge, hperf, hLx, isThreeCycle_of_card_centralizer hx3 hx1
     (hge.trans (Subgroup.card_le_of_le (hLx.trans inf_le_left)))⟩
@@ -519,7 +522,7 @@ theorem le_sup_of_ten {A : Subgroup G} {c c' : G} {L L' Y : Subgroup G} (h : Sec
   have haxis : ∀ x : Perm (Fin 10), x ∈ eTwentySeven → x.IsThreeCycle → ∃ e : Fin 6,
       x = axisElt e := by
     rintro _ ⟨i, j, k, rfl⟩ hx
-    exact axisElt_of_support_card i j k hx.card_support
+    exact axisElt_of_support_card i j k hx.card_supportFinset
   obtain ⟨ea, hea⟩ := haxis _ (hgA c₁ hcA) (by
     rw [IsThreeCycle, cycleType_conj]
     exact hc3c)
@@ -557,7 +560,7 @@ theorem le_sup_of_ten {A : Subgroup G} {c c' : G} {L L' Y : Subgroup G} (h : Sec
     intro M y hMc hMp hM7 hy3 R hR hR3
     refine le_of_le_centralizer_of_isThreeCycle (x := g * π y * g⁻¹)
       (by rw [IsThreeCycle, cycleType_conj]; exact hy3) ?_
-      (commutator_map_conj_self hMp g)
+      (CFSG.RankThree.PartTwo.Sec17.Proof171Gen.commutator_map_conj_self hMp g)
       (by rwa [Subgroup.card_map_of_injective (MulAut.conj g).injective]) hR hR3
     rintro _ ⟨z, hz, rfl⟩
     have hz' := hMc hz

@@ -172,7 +172,7 @@ theorem noconj_Y (φ : MulAut (hypPSU h 2 1)) : φ (z5Y h) ≠ t5Y h := by
   have h1 := congrFun (congrFun hX ιe₁) ιf₂
   have h2 := congrFun (congrFun hX ιe₂) ιf₁
   simp [hN₂, ιe₁, ιe₂, ιf₁, ιf₂] at h1 h2
-  exact one_ne_zero (h1.trans h2.symm)
+  exact one_ne_zero (h1.trans (mul_eq_zero.2 h2))
 
 end Noconj
 

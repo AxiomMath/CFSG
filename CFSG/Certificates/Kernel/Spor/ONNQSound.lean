@@ -3,6 +3,10 @@ module
 public import Certificates.Data.Kernel.Spor.ONNQK
 public import CFSG.Certificates.Kernel.Spor.TabWords
 import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -38,14 +42,6 @@ private theorem sB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases 
 
 private theorem sN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
 
-private theorem rN (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by cases c <;> rfl
-
-private theorem land1 (c : Nat) : Nat.land c 1 = c % 2 := Nat.and_one_is_mod c
-
-private theorem shr1 (c : Nat) : Nat.shiftRight c 1 = c / 2 := by
-  simp [Nat.shiftRight_eq_div_pow]
-
 private theorem fld15 (W k : Nat) : Nat.land (Nat.shiftRight W (Nat.mul 4 k)) 15 = (W >>> (4 * k)) % 16 := by
   have h15 : (15 : Nat) = 2 ^ 4 - 1 := rfl
   rw [h15]
@@ -63,7 +59,7 @@ private theorem stepR (T U : Nat → Nat → Nat) (c v : Nat) :
     nIf(Nat.beq (Nat.land c (nat_lit 1)) (nat_lit 0), U (Nat.shiftRight c (nat_lit 1)) v,
       T (Nat.shiftRight c (nat_lit 1)) v) = GZ T U (-letterOfCode c) v := by
   unfold GZ letterOfCode
-  rw [land1, shr1]
+  rw [KC.SlpM.chk_land, KC.SlpM.chk_shr]
   rcases Nat.mod_two_eq_zero_or_one c with h | h
   · rw [h]
     have hn : ¬ (0 : Int) < -((c / 2 + 1 : Nat) : Int) := by omega
@@ -110,7 +106,7 @@ theorem wLet_eq (D : Nat → Nat) (a i b c x : Nat) :
     wLet TT UU (nSel (D 36) (D 37) (D 38) (D 39)) (D (a + 1)) (D (40 + i)) b c x =
       ev TT UU b (wlw D a i c) x := by
   unfold wLet wlw
-  simp only [sN, rN, shr1, land1, Nat.blt_eq, Nat.beq_eq, trV_eq, trVR_eq]
+  simp only [sN, nIf_eq, KC.SlpM.chk_shr, KC.SlpM.chk_land, Nat.blt_eq, Nat.beq_eq, trV_eq, trVR_eq]
   by_cases h4 : c / 2 < 4
   · rw [nSel_lt D h4]
     by_cases h2 : c % 2 = 0 <;> simp [h4, h2]

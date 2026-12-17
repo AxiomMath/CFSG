@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.T6W.T6Count
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -28,7 +29,7 @@ theorem X₂_u_fix {N : T2N3 G} {u : G} {p : ℕ} (h : T6CtxW N u p) {x : G} (hx
     have : x = x⁻¹ := by rw [← h1, h2]
     calc x * x = x * x⁻¹ := by rw [← this]
       _ = 1 := by group
-  have hodd := t6_odd_of_pGroup h.prime h.p_ne_two hpg (X₂_le_R₂ h hx)
+  have hodd := odd_orderOf_of_isPGroup h.prime h.p_ne_two hpg (X₂_le_R₂ h hx)
   have hdvd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h3)
   rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h4 | h4
   · exact orderOf_eq_one_iff.1 h4

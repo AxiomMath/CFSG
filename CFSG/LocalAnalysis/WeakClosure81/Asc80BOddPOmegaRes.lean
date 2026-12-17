@@ -46,14 +46,14 @@ theorem exists_singular_of_central (hc : IsOrthogonalCover Q π) (h2K : (2 : K) 
     have h1 : x ∈ Submodule.span K {x, G x} := Submodule.subset_span (by simp)
     have h2 : G x ∈ Submodule.span K {x, G x} := Submodule.subset_span (by simp)
     have hT1 : (T : V →ₗ[K] V) x ∈ Submodule.span K {x, G x} := by
-      rw [LinearEquiv.coe_coe, hTx]
+      rw [LinearEquiv.coe_toLinearMap, hTx]
       exact Submodule.smul_mem _ _ h1
     have hT2 : (T : V →ₗ[K] V) (G x) ∈ Submodule.span K {x, G x} := by
-      rw [LinearEquiv.coe_coe, hcomm, hTx, map_smul]
+      rw [LinearEquiv.coe_toLinearMap, hcomm, hTx, map_smul]
       exact Submodule.smul_mem _ _ h2
     have hG1 : (G : V →ₗ[K] V) x ∈ Submodule.span K {x, G x} := h2
     have hG2 : (G : V →ₗ[K] V) (G x) ∈ Submodule.span K {x, G x} := by
-      rw [LinearEquiv.coe_coe, hgg]
+      rw [LinearEquiv.coe_toLinearMap, hgg]
       exact Submodule.neg_mem _ h1
     refine ⟨Submodule.span K {x, G x}, fun h => hx0 ?_, fun z hz => ?_,
       stab_of_ab hc hE h4 ht hg ht1 hg1 htg (span_pair_stable (T : V →ₗ[K] V) hT1 hT2)
@@ -78,7 +78,7 @@ theorem exists_singular_of_central (hc : IsOrthogonalCover Q π) (h2K : (2 : K) 
     · rw [hU, LinearMap.mem_ker]
       simp [htt, add_comm]
     · rw [hU', LinearMap.mem_ker]
-      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, map_smul, map_sub, htt,
+      simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, map_smul, map_sub, htt,
         LinearMap.smul_apply, LinearMap.id_apply]
       module
   have h1 := Submodule.finrank_add_le_finrank_add_finrank U U'
@@ -748,8 +748,5 @@ theorem seitzFourInner_orthogonal_of_res7 :
   · refine hR ↥L hfam K V Q π hc hdim h2K E' hE' h4' (Or.inl fun W hWQ hWs => ?_)
     by_contra hne
     exact hW ⟨W, hne, hWQ, hWs⟩
-
-theorem seitzFourInner_orthogonal : SeitzFourInner fun X _ => IsOddOrthogonal X :=
-  seitzFourInner_orthogonal_of_res7
 
 end CFSG.LocalAnalysis.WeakClosure81.OSeitz

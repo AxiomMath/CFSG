@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.SzN15Nat
 public import CFSG.LargeExtraspecial.S45QLin
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatAlt
 public import CFSG.Quasithin.Background.HSL3Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -17,16 +18,6 @@ open scoped TensorProduct commutatorElement
 section LinearAlgebra
 
 variable {Y : Type*} [AddCommGroup Y] [Module (ZMod 2) Y] [Module.Finite (ZMod 2) Y]
-
-theorem s16c1610_end_eq_zero_or_id (hd : 2 ≤ Module.finrank (ZMod 2) Y)
-    {φ : Y →ₗ[ZMod 2] Y}
-    (hφ : ∀ τ : Y ≃ₗ[ZMod 2] Y, ∀ y, φ (τ y) = τ (φ y)) : φ = 0 ∨ φ = LinearMap.id :=
-  CFSG.Quasithin.H13.Mult.eq_zero_or_eq_id_of_commute hd hφ
-
-omit [Module.Finite (ZMod 2) Y] in
-theorem s16c1610_exists_linearEquiv_apply_eq {y₀ y : Y} (hy₀ : y₀ ≠ 0) (hy : y ≠ 0) :
-    ∃ τ : Y ≃ₗ[ZMod 2] Y, τ y₀ = y :=
-  CFSG.Quasithin.H13.Mult.exists_linearEquiv_apply_eq hy₀ hy
 
 end LinearAlgebra
 
@@ -41,13 +32,6 @@ private theorem s16c1610_iSup_ne_zero (I : Fin 2 → Subgroup W) :
     · exact absurd rfl hj
     · exact le_rfl
   · exact le_iSup₂ (f := fun j (_ : j ≠ 0) => I j) 1 (by decide)
-
-private theorem s16c1610_iSup_two (I : Fin 2 → Subgroup W) :
-    (⨆ i : Fin 2, I i) = I 0 ⊔ I 1 := by
-  refine le_antisymm (iSup_le fun i => ?_) (sup_le (le_iSup I 0) (le_iSup I 1))
-  fin_cases i
-  · exact le_sup_left
-  · exact le_sup_right
 
 theorem s16c1610_sum_two_of_sumOfNat
     (hsum : SumOfNat (fun H U Z => BinaryNaturalSL H U Z m 1) Lb ⊤ ⊥ 2) :
@@ -73,31 +57,6 @@ theorem s16c1610_commute_of_commutator_eq_bot (hdir : IsInternalDirect Kb Lb Mb)
     Subgroup.commutator_eq_bot_iff_le_centralizer.1 hdir.1
   intro k hk l hl
   exact (Subgroup.mem_centralizer_iff.1 (hle hk) l hl).symm
-
-theorem s16c1610_mem_sup_of_commute {G : Type*} [Group G] {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, Commute a b) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  rw [← Subgroup.closure_eq A, ← Subgroup.closure_eq B, ← Subgroup.closure_union] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact ⟨y, hy, 1, B.one_mem, (mul_one y).symm⟩
-    · exact ⟨1, A.one_mem, y, hy, (one_mul y).symm⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-  | mul y z _ _ hy hz =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hy
-    obtain ⟨a', ha', b', hb', rfl⟩ := hz
-    refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-    have hba : b * a' = a' * b := (hc a' ha' b hb).eq.symm
-    calc a * b * (a' * b') = a * (b * a') * b' := by group
-      _ = a * (a' * b) * b' := by rw [hba]
-      _ = a * a' * (b * b') := by group
-  | inv y _ hy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hy
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    have hba : b * a = a * b := (hc a ha b hb).eq.symm
-    calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-      _ = a⁻¹ * b⁻¹ := by rw [← mul_inv_rev, ← mul_inv_rev, hba]
 
 theorem s16c1610_mem_sup_prod (hdir : IsInternalDirect Kb Lb Mb) {x : MulAut W}
     (hx : x ∈ Mb) : ∃ k ∈ Kb, ∃ l ∈ Lb, x = k * l := by
@@ -224,21 +183,11 @@ noncomputable def s16c1610_prodEquiv (hdir : IsInternalDirect Kb Lb Mb) :
       (heq.trans (s16c1610_prodFst_mul_prodSnd hdir (x * y)).symm)
     exact Prod.ext (Subtype.ext huniq.1.symm) (Subtype.ext huniq.2.symm)
 
-theorem s16c1610_card_IsSym_three {X : Type} [Group X] (h : IsSym X 3) : Nat.card X = 6 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_perm, Nat.card_fin]
-  norm_num
-
 end Direct
 
 section Natural
 
 variable {W : Type} [CommGroup W] {H : Subgroup (MulAut W)} {U Z : Subgroup W} {n a : ℕ}
-
-theorem s16c1610_stable_of_binaryNaturalSL (h : BinaryNaturalSL H U Z n a) :
-    ∀ x : ↥H, ∀ u ∈ U, (x : MulAut W) u ∈ U := by
-  obtain ⟨K, hK, hKf, hK2, π, hπ⟩ := h
-  exact (CFSG.Quasithin.SzN15.NatReal.of_realizesVia hπ).U_inv
 
 theorem s16c1610_sq_eq_one_of_binaryNaturalSL (h : BinaryNaturalSL H U ⊥ n 1) {u : W}
     (hu : u ∈ U) : u ^ 2 = 1 := by
@@ -863,7 +812,7 @@ private theorem s16c1610_exists_offdiag {ρ0 ρ1 : ↥Lb ≃* GL (Fin m) (ZMod 2
     rw [Subgroup.mem_bot]
     exact htriv ⟨κ, hκ⟩
   have hcard : Nat.card ↥Kb = 1 := by rw [hbot]; simp
-  have h6 := s16c1610_card_IsSym_three hK
+  have h6 := s16c11_card_isSym_three hK
   omega
 
 end StepThree
@@ -1138,7 +1087,7 @@ private theorem s16c1610_exists_permEquiv {ρ0 : ↥Lb ≃* GL (Fin m) (ZMod 2)}
     norm_num
   have hbij : Function.Bijective fgl :=
     (Nat.bijective_iff_injective_and_card fgl).mpr
-      ⟨hinj, by rw [s16c1610_card_IsSym_three hK, hcardGL]⟩
+      ⟨hinj, by rw [s16c11_card_isSym_three hK, hcardGL]⟩
   refine ⟨(MulEquiv.ofBijective fgl hbij).trans (s16c1610_permGL).symm, fun κ => ?_⟩
   show s16c1610_matA (_ρ0 := ρ0) (_ρ1 := ρ0) (c := c) (κ : MulAut W) =
     s16c1610_permMat ((MulEquiv.ofBijective fgl hbij).trans
@@ -1275,9 +1224,9 @@ theorem s16c1610_isTensorS3L2_of_sum_natural {W : Type} [CommGroup W] [Finite W]
   obtain ⟨b0, ρ0, hb0⟩ := s16c1610_coords_of_binaryNaturalSL (U := I 0) hm hLbig (hnat 0)
   obtain ⟨b1, ρ1, hb1⟩ := s16c1610_coords_of_binaryNaturalSL (U := I 1) hm hLbig (hnat 1)
   have hstab0 : ∀ (x : ↥Lb) (u : ↥(I 0)), (x : MulAut W) (u : W) ∈ I 0 :=
-    fun x u => s16c1610_stable_of_binaryNaturalSL (hnat 0) x u u.2
+    fun x u => stable_of_binaryNaturalSL (hnat 0) x u u.2
   have hstab1 : ∀ (x : ↥Lb) (u : ↥(I 1)), (x : MulAut W) (u : W) ∈ I 1 :=
-    fun x u => s16c1610_stable_of_binaryNaturalSL (hnat 1) x u u.2
+    fun x u => stable_of_binaryNaturalSL (hnat 1) x u u.2
   let c : Additive W ≃ₗ[ZMod 2] ((Fin m → ZMod 2) × (Fin m → ZMod 2)) :=
     s16c1610_coordEquiv hinf hsup b0 b1
   have hNat : ∀ (l : ↥Lb) (x : Additive W),

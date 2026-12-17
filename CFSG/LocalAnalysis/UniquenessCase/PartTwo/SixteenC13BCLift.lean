@@ -69,7 +69,7 @@ theorem s16c13bc_insp_of_stable (D : Data G) {V : Subgroup G} (h : Hyp125 D ⊥ 
   · refine le_inf (hXpre.trans inf_le_left) ?_
     intro x hx
     obtain ⟨-, hxst, hxXb⟩ := (mem_preBarSub D.M ⊥ V hV Xb).1 (hXpre hx)
-    refine s16c1G_mem_normalizer_of_forall_actTil_mem_imgTil hV (preTil_le ⊥ V hV Ut) hxst ?_
+    refine mem_normalizer_of_forall_actTil_mem_imgTil hV (preTil_le ⊥ V hV Ut) hxst ?_
     rw [imgTil_preTil]
     exact fun w hw => hstab _ hxXb w hw
 
@@ -215,7 +215,7 @@ theorem s16c13bc_insp_of_central_pair (D : Data G) {V : Subgroup G} (h : Hyp125 
     have hle : Ut ≤ fixV (Subgroup.zpowers ψ) := by
       rw [hUt, Subgroup.closure_le]
       rintro _ ⟨g, hg, rfl⟩
-      rw [SetLike.mem_coe, mem_fixV_zpowers_iff]
+      rw [SetLike.mem_coe, Quasithin.mem_fixV_zpowers_iff_apply]
       have hψg : ψ * g = g * ψ := by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
         exact (Commute.zpow_right (show Commute ψ z from hψz) k).eq
@@ -224,7 +224,7 @@ theorem s16c13bc_insp_of_central_pair (D : Data G) {V : Subgroup G} (h : Hyp125 
         _ = (g * ψ) n := by rw [hψg]
         _ = g (ψ n) := rfl
         _ = g n := by rw [hψfix]
-    exact mem_fixV_zpowers_iff.1 (hle hu)
+    exact Quasithin.mem_fixV_zpowers_iff_apply.1 (hle hu)
   have hstab : StableUnder Xb Ut := by
     have hle : Xb ≤ stabSub Ut := by
       rw [hXb, Subgroup.closure_le]
@@ -298,7 +298,7 @@ theorem s16c13bc_exists_fixed_in (D : Data G) {V : Subgroup G} (h : Hyp125 D ⊥
     rw [this, map_one]
   have hPnorm : E3.wClos V D.k D.T ≤ normalizer (preTil ⊥ V hV S : Set G) := by
     intro x hx
-    refine s16c1G_mem_normalizer_of_forall_actTil_mem_imgTil hV (preTil_le ⊥ V hV S) (hWst hx) ?_
+    refine mem_normalizer_of_forall_actTil_mem_imgTil hV (preTil_le ⊥ V hV S) (hWst hx) ?_
     rw [imgTil_preTil]
     intro w hw
     exact (hst (actTil_mem_barSub ⊥ V hV hx (hWst hx)) w).2 hw

@@ -325,14 +325,4 @@ lemma w1369_ta_eq_of_supp_eq {Λ : Subgroup (MulAut Q)} {k : ℕ} {I : Fin k →
     exact (ηT (ηS.symm ⟨s, hs⟩)).2
   exact (hT.2.2 S hS.2.1 hle).resolve_left hS.1
 
-lemma w1369_ta_map_injective (n : MulAut Q) :
-    Function.Injective (fun S : Subgroup Q => S.map n.toMonoidHom) := by
-  intro S T h
-  have h1 := congrArg (fun U : Subgroup Q => U.map (n⁻¹ : MulAut Q).toMonoidHom) h
-  rw [Subgroup.map_map, Subgroup.map_map] at h1
-  have hid : ((n⁻¹ : MulAut Q).toMonoidHom.comp n.toMonoidHom) = MonoidHom.id Q := by
-    ext z
-    exact MulEquiv.symm_apply_apply n z
-  rwa [hid, Subgroup.map_id, Subgroup.map_id] at h1
-
 end CFSG.LocalAnalysis.WeakClosure81.GF2Reps136

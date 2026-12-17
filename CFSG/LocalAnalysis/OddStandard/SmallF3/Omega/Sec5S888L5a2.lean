@@ -15,15 +15,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {z r : G}
   {B A K₁ K₂ : Subgroup G} {h : G}
 
-omit [Finite G] in
-private theorem s888l5a2_twoCoreIn_le_self (X : Subgroup G) : twoCoreIn X ≤ X := by
-  unfold twoCoreIn CFSG.inSubgroup
-  exact Subgroup.map_subtype_le _
-
-private theorem s888l5a2_sup_le_L (c : Sec5HCtx G t L S z r B A K₁ K₂ h) :
-    K₁ ⊔ K₂ ≤ L :=
-  sup_le (fun _ hx => (c.pocket₁.2.1 hx).1) (fun _ hx => (c.pocket₂.2.1 hx).1)
-
 theorem qsub_inf_centralizer_le_C6 (h514 : Asc82Lemma514) (h52a : Asc82Lemma52a)
     (c : Sec5HCtx G t L S z r B A K₁ K₂ h) :
     Qsub K₁ K₂ h ⊓ centralizer ({t} : Set G) ≤ Sec5C6 L K₁ K₂ := by
@@ -44,7 +35,7 @@ theorem qsub_inf_centralizer_le_C6 (h514 : Asc82Lemma514) (h52a : Asc82Lemma52a)
     rw [Sec5C6]
     exact Subgroup.mem_sup_left ha_core
   have haCt : a ∈ centralizer ({t} : Set G) :=
-    c.component.le (s888l5a2_sup_le_L c (s888l5a2_twoCoreIn_le_self _ ha_core))
+    c.component.le (l16a_sup_le_L c (twoCoreIn_le _ ha_core))
   have hbCt : b ∈ centralizer ({t} : Set G) := by
     have hb_eq : b = a⁻¹ * q := by rw [hqab]; group
     rw [hb_eq]
@@ -59,7 +50,7 @@ theorem qsub_inf_centralizer_le_C6 (h514 : Asc82Lemma514) (h52a : Asc82Lemma52a)
     rw [h14.1] at hmem
     exact commutatorElement_eq_one_iff_mul_comm.mp (Subgroup.mem_bot.mp hmem)
   have hbN : b ∈ normalizer (L : Set G) :=
-    mem_normalizer_of_conjugate_eq (sec5_conj_L h52a c hbCt)
+    CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (sec5_conj_L h52a c hbCt)
   have hbC6 : b ∈ Sec5C6 L K₁ K₂ := by
     rw [Sec5C6]
     exact Subgroup.mem_sup_right ⟨hbN, hb_cent⟩

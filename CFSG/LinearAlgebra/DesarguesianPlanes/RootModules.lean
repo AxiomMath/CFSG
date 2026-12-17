@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LinearAlgebra.DesarguesianPlanes.RootRelations
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -96,7 +97,7 @@ theorem commute_J_of_mem_rootX₂ {x : G} (hx : x ∈ rootX₂ φ) : J * x = x *
 theorem commute_conj_of_mem_map {H : Subgroup G} {a : G} (hH : ∀ x ∈ H, a * x = x * a) (g : G) :
     ∀ x ∈ H.map (conjHom g), (g * a * g⁻¹) * x = x * (g * a * g⁻¹) := by
   rintro _ ⟨x, hx, rfl⟩
-  exact commute_conj g (hH x hx)
+  exact conj_mul_conj_comm g (hH x hx)
 
 section Inter
 

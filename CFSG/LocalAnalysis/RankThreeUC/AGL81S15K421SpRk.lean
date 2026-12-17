@@ -16,9 +16,9 @@ theorem two_le_pRank_of_prod_aux1 {A B : Type} [Group A] [Group B] {p : ℕ} {a 
   have hpa : a ^ p = 1 := by rw [← ha]; exact pow_orderOf_eq_one a
   have hpb : b ^ p = 1 := by rw [← hb]; exact pow_orderOf_eq_one b
   have hexpA : ∀ x ∈ Subgroup.zpowers a, x ^ p = 1 :=
-    (K421GrpProof.isElemAbelian_zpowers hpa).2
+    (GLTheoremA.idiag_elemAbelian_zpowers hpa).2
   have hexpB : ∀ y ∈ Subgroup.zpowers b, y ^ p = 1 :=
-    (K421GrpProof.isElemAbelian_zpowers hpb).2
+    (GLTheoremA.idiag_elemAbelian_zpowers hpb).2
   have hcomm : IsMulCommutative (↥((Subgroup.zpowers a).prod (Subgroup.zpowers b))) := by
     refine ⟨⟨fun x y => Subtype.ext (Prod.ext ?_ ?_)⟩⟩
     · exact congrArg Subtype.val

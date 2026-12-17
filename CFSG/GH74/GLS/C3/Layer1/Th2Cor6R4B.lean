@@ -29,7 +29,7 @@ theorem Obstr52.exists_isUnbalancingTriple {B : Subgroup G} {b : G} {J : Subgrou
   obtain ⟨c, hcX, hcmove⟩ := hD.X_move
   have hcY : c ∈ AG D ⊓ centralizer ({b} : Set G) :=
     commutator_le_Y hB hD.D_le h.mem hcX
-  exact hcmove (hle ⟨AG_le_pPrimeCoreOf hdD hd1 hcY.1, hcY.2⟩)
+  exact hcmove (hle ⟨Th2Sig6.AG_le_pPrimeCoreOf hdD hd1 hcY.1, hcY.2⟩)
 
 end CFSG.GH74.GLS.Th2.Obs
 

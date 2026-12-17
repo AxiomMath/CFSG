@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Harada80.Setting
 public import CFSG.CGT.Hall82.Cocycle
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -489,8 +490,8 @@ private theorem exists_ne_one_mem_blockU_centralizer_zpowers (hZ : blockZ J = �
     rw [hZ] at hlt
     exact bot_lt_iff_ne_bot.mp hlt
   have hA2 : IsPGroup 2 (blockU J) :=
-    CFSG.CGT.PushingUpLit.SolK.isPGroup_of_le
-      (CFSG.CGT.PushingUpLit.SolK.isPGroup_pCoreOf' J) (blockU_le_blockQ S)
+    S36_isPGroup_mono
+      (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf J) (blockU_le_blockQ S)
   have hX2 : IsPGroup 2 (Subgroup.zpowers x) := by
     obtain ⟨k, hk⟩ := h2
     refine IsPGroup.of_card_dvd_pow (n := k) ?_

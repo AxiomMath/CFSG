@@ -62,7 +62,7 @@ theorem on_u42Free :
           (CFSG.Sporadic.ONOddCore.cti_on_involution_local_components_projective_linear_quotient_order
             hs t ht B hB))
   · obtain ⟨e⟩ := hs
-    have hα2 : α * α = 1 := mul_self_eq_one_of_orderOf_eq_two h.1
+    have hα2 : α * α = 1 := Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf h.1
     have hS : S ≤ CFSG.Sporadic.Schreier.fixSub α := by
       rw [← eqLocus_eq_fixSub α]
       exact h.2.1

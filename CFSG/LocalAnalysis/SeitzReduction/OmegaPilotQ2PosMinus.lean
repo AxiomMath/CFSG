@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotHR7iii
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusTenHR5
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2Minus
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourStandard
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 

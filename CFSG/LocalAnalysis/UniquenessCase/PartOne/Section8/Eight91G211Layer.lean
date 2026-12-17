@@ -5,6 +5,11 @@ public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.LocalComponents
 import CFSG.GroupTheory.CommutingProductFixedSubgroup
 import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.Mathlib.Tactic.Group
+import CFSG.Shared.Open.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_3
 
 public section
 
@@ -12,18 +17,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
 
 open CFSG.Open Subgroup
 open CFSG.ABGLocalTools (IsSylowOf)
-
-private theorem g211_isComponentOf_top_of_isComponent {J0 : Type} [Group J0] {K : Subgroup J0}
-    (hK : CFSG.IsComponent K) : IsComponentOf K ⊤ :=
-  ⟨le_top, CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal hK.2,
-    hK.1.1.commutator_eq_top, hK.1.2.1⟩
-
-private theorem g211_isComponent_of_isComponentOf_top {G : Type*} [Group G] {L : Subgroup G}
-    (h : IsComponentOf L ⊤) : CFSG.IsComponent L :=
-  ⟨⟨⟨h.2.2.1⟩, h.2.2.2,
-      CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian L h.2.2⟩,
-    CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain h.2.1
-      Subgroup.IsSubnormal.top⟩
 
 private theorem mem_centralizer_layer_of_forall_component {J0 : Type} [Group J0]
     {x : J0} (hx : ∀ K : Subgroup J0, IsComponentOf K ⊤ → x ∈ centralizer (K : Set J0)) :
@@ -51,7 +44,7 @@ private theorem le_centralizer_of_component_le_of_solvable {J0 : Type} [Group J0
       (Subgroup.subgroupOfEquivOfLe hXM).injective
   have : (X0.subgroupOf M0).Normal := hXn
   have hsub : IsSubnormal (X0.subgroupOf M0) ⊤ :=
-    CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal hXn.isSubnormal
+    IsSubnormal.of_mathlib hXn.isSubnormal
   have hcomm : ⁅J.subgroupOf M0, X0.subgroupOf M0⁆ = ⊥ :=
     CFSG.ComponentClassification.LocalComponents.commutes_with_solvable_subnormal
       (J.subgroupOf M0) (X0.subgroupOf M0) hcomp hsub
@@ -138,22 +131,13 @@ private theorem not_le_centralizer_map_conj_of_mem_normalizer {J0 : Type} [Group
     _ = g⁻¹ * (g * (e * j) * g⁻¹) * g := by rw [hy']
     _ = e * j := by group
 
-private theorem g211_pCore_le_of_isSylowOf {J0 : Type} [Group J0] [Finite J0]
-    {P : Subgroup J0} (hP : IsSylowOf 3 P ⊤) : CFSG.pCore 3 J0 ≤ P := by
-  have : Fact (Nat.Prime 3) := Nat.fact_prime_three
-  have : (CFSG.pCore 3 J0).Normal := CFSG.pCore_normal
-  have hP3 : IsPGroup 3 ↥(P ⊔ CFSG.pCore 3 J0) :=
-    IsPGroup.to_sup_of_normal_right (H := P) (K := CFSG.pCore 3 J0)
-      hP.isPGroup CFSG.pCore_isPGroup
-  exact le_sup_right.trans (hP.eq_of_le le_sup_left le_top hP3).le
-
 theorem centralizes_pCore_of_inf_eq_bot {J0 : Type} [Group J0] [Finite J0]
     {P M0 X0 E : Subgroup J0} (hP : IsSylowOf 3 P ⊤) (hPM : P ≤ M0) (hXM : X0 ≤ M0)
     (hXn : (X0.subgroupOf M0).Normal) (hE : E = P ⊓ X0)
     (hEF : E ⊓ CFSG.pCore 3 J0 = ⊥) :
     X0 ≤ centralizer (CFSG.pCore 3 J0 : Set J0) := by
   have : (CFSG.pCore 3 J0).Normal := CFSG.pCore_normal
-  have hFP : CFSG.pCore 3 J0 ≤ P := g211_pCore_le_of_isSylowOf hP
+  have hFP : CFSG.pCore 3 J0 ≤ P := UC22.InS3.UC326.pCore_le_sylow hP
   have hFM : CFSG.pCore 3 J0 ≤ M0 := hFP.trans hPM
   have h1 : ⁅X0, CFSG.pCore 3 J0⁆ ≤ CFSG.pCore 3 J0 :=
     Subgroup.commutator_le_right _ _
@@ -308,7 +292,7 @@ theorem layer_decomp_of_isSylow {J0 : Type} [Group J0] [Finite J0] {P J : Subgro
   classical
   let K : Subgroup J0 := CFSG.layer J0
   let C : Subgroup J0 := K ⊓ Subgroup.centralizer (J : Set J0)
-  have hJc : CFSG.IsComponent J := g211_isComponent_of_isComponentOf_top hJ
+  have hJc : CFSG.IsComponent J := RankThreeTheoremC.fstar_isComponent_of_open hJ
   have hJK : J ≤ K := (CFSG.LocalCores.components_normal_in_layer hJc).1
   have hJnorm : K ≤ Subgroup.normalizer (J : Set J0) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hJK).mp
@@ -461,7 +445,7 @@ private theorem g211_mem_pCore_of_mem_component_of_centralizes {J0 : Type} [Grou
     {J : Subgroup J0} (hJ : IsComponentOf J ⊤) {z : J0} (hz : z ∈ J)
     (hc : z ∈ centralizer (J : Set J0)) (hO : CFSG.pPrimeCore 3 J0 = ⊥) :
     z ∈ CFSG.pCore 3 J0 := by
-  have hJc : CFSG.IsComponent J := g211_isComponent_of_isComponentOf_top hJ
+  have hJc : CFSG.IsComponent J := RankThreeTheoremC.fstar_isComponent_of_open hJ
   have hzcenter : (⟨z, hz⟩ : J) ∈ Subgroup.center J := by
     rw [Subgroup.mem_center_iff]
     intro w
@@ -587,7 +571,7 @@ private theorem g211_key_conjP {J0 : Type} [Group J0] [Finite J0]
   have hJ' : IsComponentOf (J.map (MulAut.conj t).toMonoidHom) ⊤ :=
     (CFSG.ComponentClassification.LocalComponents.equiv_iff (MulAut.conj t) J).mpr hJ
   have hzP : z ∈ P :=
-    (g211_pCore_le_of_isSylowOf hP)
+    (UC22.InS3.UC326.pCore_le_sylow hP)
       (g211_mem_pCore_of_mem_component_of_centralizes hJ' hzJ' hzC hO)
   have hconj : t * q * t⁻¹ = q₂⁻¹ * z := by
     rw [hzdef]
@@ -800,14 +784,6 @@ private theorem g211_active_eq_J_or_conj {J0 : Type} [Group J0] [Finite J0]
     rw [hbot] at hmem
     exact Subgroup.mem_bot.mp hmem
 
-private theorem g211_map_conj_mul_eq {G : Type*} [Group G] (A : Subgroup G) (x y : G) :
-    A.map (MulAut.conj (x * y)).toMonoidHom =
-      (A.map (MulAut.conj y).toMonoidHom).map (MulAut.conj x).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext z
-  simp [MulAut.conj_apply, mul_assoc]
-
 private theorem g211_map_conj_pair_actions {G : Type*} [Group G]
     {T A B : Subgroup G} (hAB : A ≠ B)
     (hB : ∀ s ∈ T, B.map (MulAut.conj s).toMonoidHom = A ∨
@@ -840,7 +816,7 @@ private theorem g211_map_conj_pair_actions {G : Type*} [Group G]
     · exact hbA
     · exact absurd (hmapinj x (hxa.trans hbB.symm)) hAB
   · intro x hx hxa
-    have h := g211_map_conj_mul_eq A x x⁻¹
+    have h := map_conj_mul_eq A x x⁻¹
     rw [mul_inv_cancel] at h
     have hleft : (A.map (MulAut.conj x⁻¹).toMonoidHom).map
         (MulAut.conj x).toMonoidHom = A.map (MulAut.conj x).toMonoidHom := by
@@ -850,7 +826,7 @@ private theorem g211_map_conj_pair_actions {G : Type*} [Group G]
         _ = A := hone
     exact Subgroup.map_injective (MulAut.conj x).injective hleft
   · intro x hx hxa
-    have h := g211_map_conj_mul_eq A x x⁻¹
+    have h := map_conj_mul_eq A x x⁻¹
     rw [mul_inv_cancel] at h
     have hleft : (A.map (MulAut.conj x⁻¹).toMonoidHom).map
         (MulAut.conj x).toMonoidHom = A := by
@@ -882,9 +858,9 @@ private theorem map_conj_eq_of_mem_commutator_of_pair {G : Type*} [Group G]
         A.map (MulAut.conj (a * b * a⁻¹ * b⁻¹)).toMonoidHom =
           ((((A.map (MulAut.conj b⁻¹).toMonoidHom).map (MulAut.conj a⁻¹).toMonoidHom).map
             (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom) := by
-      rw [g211_map_conj_mul_eq A (a * b * a⁻¹) b⁻¹,
-        g211_map_conj_mul_eq (A.map (MulAut.conj b⁻¹).toMonoidHom) (a * b) a⁻¹,
-        g211_map_conj_mul_eq ((A.map (MulAut.conj b⁻¹).toMonoidHom).map
+      rw [map_conj_mul_eq A (a * b * a⁻¹) b⁻¹,
+        map_conj_mul_eq (A.map (MulAut.conj b⁻¹).toMonoidHom) (a * b) a⁻¹,
+        map_conj_mul_eq ((A.map (MulAut.conj b⁻¹).toMonoidHom).map
           (MulAut.conj a⁻¹).toMonoidHom) a b]
     change A.map (MulAut.conj (a * b * a⁻¹ * b⁻¹)).toMonoidHom = A
     rw [htelescope]
@@ -1022,7 +998,7 @@ theorem le_component_of_unique_active {J0 : Type} [Group J0] [Finite J0]
       intro a ha b hb
       exact (Subgroup.mem_centralizer_iff.mp
         (CFSG.WholeGroup.pCore_le_centralizer_layer (p := 3) ha) b
-        (CFSG.LocalCores.component_le_layer (g211_isComponent_of_isComponentOf_top hJ) hb)).symm
+        (CFSG.LocalCores.component_le_layer (RankThreeTheoremC.fstar_isComponent_of_open hJ) hb)).symm
     have htN : ∀ b ∈ J, t * b * t⁻¹ ∈ J := by
       intro b hb
       have hb' : (MulAut.conj t) b ∈ J.map (MulAut.conj t).toMonoidHom :=

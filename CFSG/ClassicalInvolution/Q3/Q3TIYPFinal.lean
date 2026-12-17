@@ -22,7 +22,7 @@ theorem twinYSp2Small3_true : TwinYSp2Small3 := by
   have hone : ∀ j : ι, j = i := fun j => (hx₀ j).trans (hx₀ i).symm
   rcases hsmall with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · exact false_of_small_component3 h3 hnab hR hshape hT clsT e hP1 hO3 D i hone hk
-      Q3Z.statedLieAdmissible_psp2 (Or.inl ⟨rfl, rfl⟩)
+      Q3Z.admissible_psp_two_three (Or.inl ⟨rfl, rfl⟩)
   · exact false_of_small_component3 h3 hnab hR hshape hT clsT e hP1 hO3 D i hone hk
       ⟨Nat.prime_three, Nat.one_pos, by norm_num, by decide, by decide⟩
       (Or.inr (Or.inl ⟨rfl, rfl⟩))

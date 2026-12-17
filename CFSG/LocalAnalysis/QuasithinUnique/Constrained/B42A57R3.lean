@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A57FamArg
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A57FamData
 public import Certificates.Certificate17023
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Init.Data.String.Bootstrap
 
 public section
 
@@ -28,13 +30,6 @@ theorem conj_mem_conjE {σ x : Perm (Fin 7)} (h : x ∈ E₀) : σ * x * σ⁻¹
   have : σ⁻¹ * (σ * x * σ⁻¹) * σ = x := by group
   rw [this]
   exact h
-
-theorem conj_swap_mul_swap (σ : Perm (Fin 7)) (a b c d : Fin 7) :
-    σ * (swap a b * swap c d) * σ⁻¹ = swap (σ a) (σ b) * swap (σ c) (σ d) := by
-  have hsw : ∀ a b : Fin 7, σ * swap a b * σ⁻¹ = swap (σ a) (σ b) := fun a b => by
-    rw [Equiv.swap_apply_apply]
-  rw [← hsw, ← hsw]
-  group
 
 theorem card_swap_pair {a b c d : Fin 7} (h : [a, b, c, d].Nodup) :
     Nat.card (Subgroup.closure ({swap a b, swap c d} : Set (Perm (Fin 7)))) = 4 := by
@@ -102,11 +97,6 @@ theorem K_eq (D : MinOffData ρ E₀) (hcard : Nat.card E₀ = 8) {a b c d e f :
   obtain ⟨σ, hσ1, hσ2⟩ := triple_cs D hcard hnd h1 h2 h3 h
   rw [hσ1, hσ2]
 
-theorem chain3 : ∀ i j : Fin 7, 2 ≤ i.val → i < j →
-    (i = 2 ∧ j = 3) ∨ [0, 1, 2, 3, i, j].Nodup ∨
-      ∃ k l : Fin 7, [0, 1, 2, 3, k, l].Nodup ∧ [0, 1, i, j, k, l].Nodup :=
-  Certificates.certificate17023
-
 theorem R3_false
     (D : MinOffData ρ E₀) (hcard : Nat.card E₀ = 8) {a b c d e f : Fin 7}
     (hnd : [a, b, c, d, e, f].Nodup) (h1 : swap a b ∈ E₀) (h2 : swap c d ∈ E₀)
@@ -118,7 +108,7 @@ theorem R3_false
   have Kij : ∀ i j : Fin 7, 2 ≤ i.val → i < j →
       F₀ = Cs ρ (Subgroup.closure ({swap 0 1, swap i j} : Set (Perm (Fin 7)))) := by
     intro i j hi hij
-    rcases chain3 i j hi hij with ⟨rfl, rfl⟩ | hn | ⟨k, l, hk, hk'⟩
+    rcases certificate17023 i j hi hij with ⟨rfl, rfl⟩ | hn | ⟨k, l, hk, hk'⟩
     · exact hF₀
     · rw [hF₀]
       exact K_eq D hcard hnd h1 h2 h3 hn

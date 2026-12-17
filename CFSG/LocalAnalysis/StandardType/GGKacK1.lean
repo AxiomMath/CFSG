@@ -26,18 +26,6 @@ open CFSG CFSG.Assembly
 @[expose] def GGKacGenericClD (lab : LargeEvenLabel) (p : ℕ) : Prop :=
   GGKacGenericCl lab p ∧ (lab.tag = .D ∨ lab.tag = .twD) ∧ 4 ≤ lab.rank
 
-theorem ggKacLambda2_D_rank {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
-    (h : lab.tag = .D) : 3 ≤ lab.rank := by
-  have := hlab.2
-  simp only [h] at this
-  exact this
-
-theorem ggKacLambda2_twD_rank {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
-    (h : lab.tag = .twD) : 2 ≤ lab.rank := by
-  have := hlab.2
-  simp only [h] at this
-  exact this
-
 theorem ggKacGenericCl_lanes {lab : LargeEvenLabel} {p : ℕ} (hlab : LargeEvenInLambda2 lab)
     (hgen : GGKacGenericCl lab p) :
     GGKacGenericClA lab p ∨ GGKacGenericClC lab p ∨ GGKacGenericClD lab p := by
@@ -50,7 +38,7 @@ theorem ggKacGenericCl_lanes {lab : LargeEvenLabel} {p : ℕ} (hlab : LargeEvenI
     by_cases h3 : lab.rank = 3
     · exact Or.inl ⟨hgen, Or.inr (Or.inr (Or.inl ⟨h, h3⟩))⟩
     · exact Or.inr (Or.inr ⟨hgen, Or.inl h, by omega⟩)
-  · have hr := ggKacLambda2_twD_rank hlab h
+  · have hr := LocalAnalysis.GLTheoremA.T263.DX.two_le_rank_of_twD hlab h
     by_cases h4 : 4 ≤ lab.rank
     · exact Or.inr (Or.inr ⟨hgen, Or.inr h, h4⟩)
     · exact Or.inl ⟨hgen, Or.inr (Or.inr (Or.inr ⟨h, by omega⟩))⟩

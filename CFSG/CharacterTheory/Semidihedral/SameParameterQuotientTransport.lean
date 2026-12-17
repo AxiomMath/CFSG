@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Semidihedral.SameParameterRegularity
 public import CFSG.CharacterTheory.Semidihedral.Local.OddKernelLocalParameterSupport
 public import CFSG.CharacterTheory.Semidihedral.Local.OddIndexLocalLayer
 public import CFSG.CharacterTheory.Semidihedral.Local.OddCoreQuotientSimpleSupport
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -60,15 +61,6 @@ theorem subgroupGammaEquiv_kappa {G : Type u} [Group G]
           (Z (t : G)).subgroupOf (U.subgroupOf (C (t : G))))
         (subgroupCentralizerEquiv U t x) :=
   QuotientGroup.congr_mk' _ _ _ _ x
-
-theorem even_card_of_noncyclic_sylow {G : Type u} [Group G] [Finite G]
-    (hnc : ∀ U : Sylow 2 G, ¬ IsCyclic U) : Even (Nat.card G) := by
-  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let P : Sylow 2 G := Classical.choice Sylow.nonempty
-  rcases P.isPGroup.card_eq_or_dvd with hone | htwo
-  · have : Subsingleton P := (Nat.card_eq_one_iff_unique.mp hone).1
-    exact (hnc P (inferInstance : IsCyclic P)).elim
-  · exact even_iff_two_dvd.mpr (htwo.trans (Subgroup.card_subgroup_dvd_card P.toSubgroup))
 
 theorem normal_odd_index_sylow_presentation {G : Type u} [Group G] [Finite G]
     (U : Subgroup G) [U.Normal] (hodd : Odd U.index) (n : ℕ) (S : Sylow 2 G)
@@ -139,7 +131,7 @@ theorem normal_odd_index_subgroup_preserves_intrinsic_local_layer {G : Type} [Gr
   have hLUnc : ∀ W : Sylow 2 LU, ¬ IsCyclic W :=
     not_isCyclic_sylow_of_mulEquiv eU.symm (hJnc hnc)
   have hLUmodel : CFSG.Assembly.LowTwoRank.StatedClassicalModel LU .PSL 2 p f :=
-    statedClassicalModel_PSL_of_mulEquiv eU.symm (hJmodel p f hp hpodd hf hmodel)
+    QuasithinUnique.Unc25Small.statedClassicalModel_psl_of_mulEquiv eU.symm (hJmodel p f hp hpodd hf hmodel)
   let iota := iotaB.comp theta.toMonoidHom
   have hthetaLU : LU.map theta.toMonoidHom = J := by
     rw [← hJmap, Subgroup.map_map]

@@ -5,14 +5,16 @@ public import CFSG.Quasithin.EmptyFaithful.E22PTr
 public import CFSG.Quasithin.Vol2.Ch11SecBNPAut
 public import CFSG.Adapters.SpecialLinearPerfect
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2PGL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_4
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch11.SecU1.L3I
 
 open CFSG.GorensteinWalter
-open CFSG.Quasithin.Vol2.Ch11.SecB (rangeConjEquiv centralizer_range_conj_eq_bot
-  normal_range_conj conj_injective)
+open CFSG.Quasithin.Vol2.Ch11.SecB (rangeConjEquiv)
 open CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2 (pslRange)
 open scoped MatrixGroups commutatorElement
 
@@ -139,10 +141,10 @@ theorem exists_hom_pgl2_of_normal_sl2 [Subsingleton (F ≃+* F)]
     rw [psl2_center_eq_bot] at h
     exact (Subgroup.map_eq_bot_iff_of_injective _ (quotCenterEquiv e).injective).mp h
   set N := (MulAut.conj : Q →* MulAut Q).range with hN
-  have : N.Normal := normal_range_conj Q
+  have : N.Normal := ggInn_normal Q
   let eN : N ≃* PSL2 F := (rangeConjEquiv hZ).symm.trans (quotCenterEquiv e)
   obtain ⟨ι, hι, hPSL, hcore⟩ := CFSG.ABGDGroups.exists_embedding_of_normal_psl2 hF hcard eN
-    (centralizer_range_conj_eq_bot hZ)
+    (LocalAnalysis.RankThreeTheoremC.RankOneCent.centralizer_conj_range_eq_bot hZ)
   have hperf : commutator ↥Y = ⊤ := by
     have h4 : 4 ≤ Nat.card F := by omega
     have hSL := (CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card F h4)

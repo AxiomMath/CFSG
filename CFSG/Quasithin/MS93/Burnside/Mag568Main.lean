@@ -5,6 +5,10 @@ public import CFSG.Quasithin.MS93.Burnside.Mag568P17
 public import CFSG.Quasithin.MS93.Burnside.Mag568RG
 public import CFSG.Quasithin.MS93.Burnside.SL3GMin
 public import CFSG.Quasithin.MS93.S4XKey
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.Background.B6Basic
 
 public section
 
@@ -20,34 +24,6 @@ section Conj
 
 variable {Γ : Type*} [Group Γ]
 
-theorem burnsideMag568_map_conj_map_conj (H : Subgroup Γ) (a b : Γ) :
-    (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      H.map (MulAut.conj (a * b)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem burnsideMag568_map_conj_centralizer (E : Subgroup Γ) (k : Γ) :
-    (Subgroup.centralizer (E : Set Γ)).map (MulAut.conj k).toMonoidHom =
-      Subgroup.centralizer ((E.map (MulAut.conj k).toMonoidHom : Subgroup Γ) : Set Γ) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨e, he, rfl⟩
-    have := Subgroup.mem_centralizer_iff.mp hy e he
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc k * e * k⁻¹ * (k * y * k⁻¹) = k * (e * y) * k⁻¹ := by group
-      _ = k * (y * e) * k⁻¹ := by rw [this]
-      _ = k * y * k⁻¹ * (k * e * k⁻¹) := by group
-  · intro hx
-    refine ⟨k⁻¹ * x * k, Subgroup.mem_centralizer_iff.mpr fun e he => ?_, by simp [mul_assoc]⟩
-    have := Subgroup.mem_centralizer_iff.mp hx (k * e * k⁻¹) ⟨e, he, rfl⟩
-    calc e * (k⁻¹ * x * k) = k⁻¹ * ((k * e * k⁻¹) * x) * k := by group
-      _ = k⁻¹ * (x * (k * e * k⁻¹)) * k := by rw [this]
-      _ = k⁻¹ * x * k * e := by group
-
 end Conj
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
@@ -60,7 +36,7 @@ theorem burnsideMag568_zE_eq (h : PUHyp M T L) (E : Subgroup (puAmalgam h.le).Un
   rw [burnsideMag568_zE_def, Subgroup.map_inf _ _ _ (MulAut.conj k).injective,
     burnsideMag568_map_conj_centralizer]
   congr 1
-  exact (puTrans_smul h.le (S4A.Uq_normal h) k _).symm
+  exact (puTrans_smul h.le (S36.Uq_normal h) k _).symm
 
 theorem burnsideMag568_zE_le_uloc (h : PUHyp M T L) (E : Subgroup (puAmalgam h.le).Universal)
     (k : (puAmalgam h.le).Universal) :
@@ -77,7 +53,7 @@ theorem burnsideMag568_qv_le_normalizer_zE (h : PUHyp M T L)
   have hβU : Qv (puAmalgam h.le) (baseB _) ≤
       Subgroup.normalizer (Uloc h.le L (baseA (puAmalgam h.le)) : Set _) :=
     (qv_le_stab_of_adj _ (adj_baseA_baseB _).symm).trans (S4A.stab_le_normalizer_uloc h _)
-  have hZ₀T := burnsideSL3G_le_normalizer_inf_centralizer hβU hET
+  have hZ₀T := le_normalizer_inf_centralizer_of_le hβU hET
   rw [qv_smul]
   rintro _ ⟨y, hy, rfl⟩
   rw [burnsideMag568_zE_def]
@@ -91,14 +67,14 @@ theorem burnsideMag568_isLine_zE (h : PUHyp M T L) (hU : IsSL3U M T L)
     (k : (puAmalgam h.le).Universal) :
     mag568_IsLine h (k • baseA _) (mag568_zE h E k) := by
   rw [burnsideMag568_zE_eq h E k]
-  refine burnsideMag568_isLine h hU ((isMVtx_smul _ k _).mpr (PU.isMVtx_baseA _)) ?_ ?_
+  refine burnsideMag568_isLine h hU ((PU.isMVtx_smul _ k _).mpr (PU.isMVtx_baseA _)) ?_ ?_
   · rw [S34F.flat, puTrans_smul h.le (flat_subgroupOf_normal h)]
     exact Subgroup.map_mono hEf
   · rw [← burnsideMag568_zE_eq h E k, burnsideMag568_zE_def,
       Subgroup.card_map_of_injective (MulAut.conj k).injective,
       show Uloc h.le L (k • baseA (puAmalgam h.le)) =
         (Uloc h.le L (baseA (puAmalgam h.le))).map (MulAut.conj k).toMonoidHom from
-          puTrans_smul h.le (S4A.Uq_normal h) k _,
+          puTrans_smul h.le (S36.Uq_normal h) k _,
       Subgroup.card_map_of_injective (MulAut.conj k).injective]
     exact hcard
 
@@ -127,7 +103,7 @@ theorem burnsideMag568_commutator_qv_ne_bot (h : PUHyp M T L) (hU : IsSL3U M T L
     (dloc_le_qv h hα).trans ((Subgroup.le_centralizer_iff.mp (zm_le_centralizer_qv _ h20 hα)).trans
       (Subgroup.centralizer_le (S34F.uloc_le_zm' h hα)))
   refine (Subgroup.commutator_mono hZD le_rfl).trans ?_
-  rw [S34F.commutator_sup_eq_of_le_centralizer hDU (dloc_le_centralizer_ltil h hα)]
+  rw [commutator_sup_left_eq hDU (dloc_le_centralizer_ltil h hα)]
   exact (Subgroup.le_normalizer_iff_commutator_le_left.mp ((puTrans_le_stab h.le L α).trans
     (S4A.stab_le_normalizer_uloc h α))).trans (S34F.uloc_le_zm' h hα)
 
@@ -171,7 +147,7 @@ theorem burnsideMag568_le_commutator_qv_zE (h : PUHyp M T L) (hU : IsSL3U M T L)
   have hβU : Qv (puAmalgam h.le) (baseB _) ≤
       Subgroup.normalizer (Uloc h.le L (baseA (puAmalgam h.le)) : Set _) :=
     (qv_le_stab_of_adj _ (adj_baseA_baseB _).symm).trans (S4A.stab_le_normalizer_uloc h _)
-  have hZ₀T := burnsideSL3G_le_normalizer_inf_centralizer hβU hET
+  have hZ₀T := le_normalizer_inf_centralizer_of_le hβU hET
   have hk' : (puAmalgam h.le).treeGraph.Adj (baseB _) (k⁻¹ • α₁) := by
     have := (adj_smul _ k⁻¹ (k • baseB _) α₁).mpr hk
     rwa [inv_smul_smul] at this
@@ -180,7 +156,7 @@ theorem burnsideMag568_le_commutator_qv_zE (h : PUHyp M T L) (hU : IsSL3U M T L)
     rw [← qv_smul, smul_inv_smul]
   have hU' : Uloc h.le L (k • baseA (puAmalgam h.le)) =
       (Uloc h.le L (baseA (puAmalgam h.le))).map (MulAut.conj k).toMonoidHom :=
-    puTrans_smul h.le (S4A.Uq_normal h) _ _
+    puTrans_smul h.le (S36.Uq_normal h) _ _
   rw [hQ, burnsideMag568_zE_def, ← Subgroup.map_commutator] at hne
   rw [hQ, hU', burnsideMag568_zE_def, ← Subgroup.map_commutator]
   refine Subgroup.map_mono
@@ -221,7 +197,7 @@ theorem burnsideMag568_false_of_config (h : PUHyp M T L)
   have hγ₂δ₂ : (puAmalgam h.le).treeGraph.Adj γ₂ δ₂ := by
     rw [← hγ₂, ← hδ₂]
     exact (adj_smul _ g₂ _ _).mpr (adj_baseA_baseB _).symm
-  have hδ₂M : IsMVtx _ δ₂ := hδ₂ ▸ (isMVtx_smul _ g₂ _).mpr hα₀
+  have hδ₂M : IsMVtx _ δ₂ := hδ₂ ▸ (PU.isMVtx_smul _ g₂ _).mpr hα₀
   have hZ₂U : mag568_zE h E g₂ ≤ Uloc h.le L δ₂ := hδ₂ ▸ burnsideMag568_zE_le_uloc h E g₂
   have hZ₂n : Qv (puAmalgam h.le) γ₂ ≤
       Subgroup.normalizer (mag568_zE h E g₂ : Set (puAmalgam h.le).Universal) :=
@@ -317,7 +293,7 @@ theorem burnsideMag568_commutator_zE_ltil_le (h : PUHyp M T L)
   have hγδ : (puAmalgam h.le).treeGraph.Adj (g • baseB _) (g • baseA _) :=
     (adj_smul _ g _ _).mpr hα₀β.symm
   have hδM : IsMVtx _ (g • baseA (puAmalgam h.le)) :=
-    (isMVtx_smul _ g _).mpr (PU.isMVtx_baseA _)
+    (PU.isMVtx_smul _ g _).mpr (PU.isMVtx_baseA _)
   have hZZδ : mag568_zE h E g ≤ ZM _ (g • baseA _) :=
     (burnsideMag568_zE_le_uloc h E g).trans (S34F.uloc_le_zm' h hδM)
   have hδα : g • baseA (puAmalgam h.le) ≠ α := by
@@ -339,12 +315,12 @@ theorem burnsideMag568_commutator_zE_ltil_le (h : PUHyp M T L)
   have h₁ : Qv (puAmalgam h.le) (g • baseB _) ≤ Subgroup.normalizer
       ((ZM (puAmalgam h.le) (g • baseA _) ⊔ ZM _ α : Subgroup (puAmalgam h.le).Universal) :
         Set (puAmalgam h.le).Universal) :=
-    le_normalizer_sup (hγsδ.trans (stab_le_normalizer_zm _ _))
+    A1a.le_normalizer_sup (hγsδ.trans (stab_le_normalizer_zm _ _))
       (hγs.trans (stab_le_normalizer_zm _ α))
   have h₂ : Qv (puAmalgam h.le) (g • baseB _) ≤ Subgroup.normalizer
       ((mag568_zE h E g ⊔ ZM _ α : Subgroup (puAmalgam h.le).Universal) :
         Set (puAmalgam h.le).Universal) :=
-    le_normalizer_sup (burnsideMag568_qv_le_normalizer_zE h hET g)
+    A1a.le_normalizer_sup (burnsideMag568_qv_le_normalizer_zE h hET g)
       (hγs.trans (stab_le_normalizer_zm _ α))
   have h₁' : ¬ stab (puAmalgam h.le) α ≤ Subgroup.normalizer
       ((ZM (puAmalgam h.le) (g • baseA _) ⊔ ZM _ α : Subgroup (puAmalgam h.le).Universal) :
@@ -365,9 +341,9 @@ theorem burnsideMag568_commutator_zE_ltil_le (h : PUHyp M T L)
   obtain ⟨g', hg', hn₁, hn₂⟩ := ms21_vii _ hgen h₁ h₁' h₂ h₂'
   have hg'α : g' • α = α := (mem_stab _).mp hg'
   have hZαg : (ZM (puAmalgam h.le) α).map (MulAut.conj g').toMonoidHom = ZM _ α :=
-    map_conj_eq_of_mem_normalizer (stab_le_normalizer_zm _ α hg')
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_zm _ α hg')
   have hZg : (mag568_zE h E g).map (MulAut.conj g').toMonoidHom = mag568_zE h E (g' * g) := by
-    rw [burnsideMag568_zE_def, burnsideMag568_zE_def, burnsideMag568_map_conj_map_conj]
+    rw [burnsideMag568_zE_def, burnsideMag568_zE_def, szz_map_conj_mul]
   rw [Subgroup.map_sup, hZαg, ← zm_smul, ← mul_smul] at hn₁
   rw [Subgroup.map_sup, hZαg, hZg] at hn₂
   have hαγ₂ : (puAmalgam h.le).treeGraph.Adj α ((g' * g) • baseB _) := by
@@ -383,7 +359,7 @@ theorem burnsideMag568_commutator_zE_ltil_le (h : PUHyp M T L)
     intro hle
     apply hne
     have hL : (Ltil h.le L α).map (MulAut.conj g').toMonoidHom = Ltil h.le L α :=
-      map_conj_eq_of_mem_normalizer (stab_le_normalizer_puTrans h.le (S4A.L_normal h) α hg')
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_puTrans h.le (S36.L_normal h) α hg')
     rw [← hZg, ← hL, ← Subgroup.map_commutator, ← hZαg] at hle
     exact (Subgroup.map_le_map_iff_of_injective (MulAut.conj g').injective).mp hle
   exact burnsideMag568_false_of_config h hb hU hbad hEf hET hcard hRG hα hc (g' * g) rfl rfl
@@ -400,7 +376,7 @@ theorem burnsideMag568_key_of_bad (h : PUHyp M T L) (hb : 4 < critDist (puAmalga
   refine ⟨E, hEf, hne, fun δ hδ => ?_⟩
   have hδM : IsMVtx (puAmalgam h.le) δ := by
     have h1 := isMVtx_iff_of_adj _ hδ
-    have h2 := not_isMVtx_baseB (puAmalgam h.le)
+    have h2 := PU.not_isMVtx_baseB (puAmalgam h.le)
     tauto
   have h1 := burnsideMag568_commutator_zE_ltil_le h hb hU hbad hEf hET hcard hRG 1 hδM
     (by rwa [one_smul])
@@ -414,7 +390,7 @@ theorem burnsideMag568_centerOf_vb_smul (h : PUHyp M T L) (k : (puAmalgam h.le).
     (x : Vtx (puAmalgam h.le)) :
     centerOf (burnsideSL3G_vb (puAmalgam h.le) (k • x)) =
       (centerOf (burnsideSL3G_vb (puAmalgam h.le) x)).map (MulAut.conj k).toMonoidHom := by
-  rw [burnsideSL3G_vb, burnsideSL3G_vb, vi_smul, PU.centerOf_map (MulAut.conj k).injective]
+  rw [burnsideSL3G_vb, burnsideSL3G_vb, vi_smul, AGLEmbedding.KFactProofs.Sp48.centerOf_map (MulAut.conj k).injective]
 
 theorem burnsideMag568_good_all (h : PUHyp M T L) (hgood : ¬ mag568_Bad h)
     (y : Vtx (puAmalgam h.le)) (hy : IsMVtx _ y) :
@@ -424,7 +400,7 @@ theorem burnsideMag568_good_all (h : PUHyp M T L) (hgood : ¬ mag568_Bad h)
   obtain ⟨x, hx, hxg⟩ := hgood
   obtain ⟨k, rfl⟩ := exists_smul_eq_of_isMVtx _ hx hy
   have hL : Ltil h.le L (k • x) = (Ltil h.le L x).map (MulAut.conj k).toMonoidHom :=
-    puTrans_smul h.le (S4A.L_normal h) k x
+    puTrans_smul h.le (S36.L_normal h) k x
   rw [burnsideMag568_centerOf_vb_smul h k x, hL, ← Subgroup.map_commutator, zm_smul]
   exact Subgroup.map_mono hxg
 
@@ -441,7 +417,7 @@ theorem burnsideMag568_key_of_good (h : PUHyp M T L) (hb : 4 < critDist (puAmalg
     burnsideSL3G_uloc_inf_centralizer_wStar_ne_bot h, fun δ hβδ => ?_⟩
   have hδM : IsMVtx (puAmalgam h.le) δ := by
     have h1 := isMVtx_iff_of_adj _ hβδ
-    have h2 := not_isMVtx_baseB (puAmalgam h.le)
+    have h2 := PU.not_isMVtx_baseB (puAmalgam h.le)
     tauto
   exact (Subgroup.commutator_mono (burnsideSL3G_uloc_inf_centralizer_le_centerOf h hb
     (PU.isMVtx_baseA _) (adj_baseA_baseB _) hβδ hδM) le_rfl).trans (hall δ hδM)

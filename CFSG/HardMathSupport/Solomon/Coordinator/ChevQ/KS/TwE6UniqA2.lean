@@ -92,7 +92,7 @@ theorem orbit_ne_of_A2_quasisimple {L : Type} [Field L] [IsAlgClosed L] {p₀ : 
         exact hδ
       rw [rootReflection_smul (hψ.frameRoots_isRoot δ hδ) x,
         CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootChar_sub,
-        CFSG.LieType.Chevalley.rootChar_zsmul, hker δ hδΨ, one_zpow, inv_one, mul_one]
+        E6ThreeInner.fd_rootChar_zsmul, hker δ hδΨ, one_zpow, inv_one, mul_one]
     have hwinv : ∀ x, rootChar a (w⁻¹ • x) = rootChar a x := hgen (Subgroup.inv_mem _ hw)
     obtain ⟨⟨γ, hγ, hγ1⟩, hG2⟩ := hG
     have hργ : IsRoot Tag.E6 (S.ρ γ) := (S.frob.isRoot_iff γ).2 hγ
@@ -114,7 +114,7 @@ theorem orbit_ne_of_A2_quasisimple {L : Type} [Field L] [IsAlgClosed L] {p₀ : 
     have hQ : ((3 : ℕ), S.D.q ^ s) = (3, 2) := by
       rw [hs1, hq2]
       norm_num
-    exact not_isSolvable_of_isQuasisimple hQS (isSolvable_of_card_dvd_216 (h2 hQ))
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hQS (isSolvable_of_card_dvd_216 (h2 hQ))
 
 end A2
 

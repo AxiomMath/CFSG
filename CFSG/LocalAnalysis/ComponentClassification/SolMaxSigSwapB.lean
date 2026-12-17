@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigSwapA
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78HMaxComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -101,10 +104,10 @@ theorem centralizer_le_of_kernel (h33 : Sol78.BalanceLemmaInput) (h35 : Signaliz
   have htz : z * t = t * z := mem_centralizer_singleton_iff.mp hzt
   have hT2 : IsPGroup 2 (zpowers t ⊔ zpowers z : Subgroup X) :=
     IsPGroup.to_sup_of_normal_right' ht2 hz2
-      (zpowers_le.mpr (mem_normalizer_zpowers_of_commute htz))
+      (zpowers_le.mpr (mem_normalizer_zpowers_of_mul_eq_mul htz))
   have hT : (zpowers t ⊔ zpowers z : Subgroup X) ≠ ⊥ := by
     intro h
-    have ht : t ∈ zpowers t ⊔ zpowers z := mem_sup_left (mem_zpowers t)
+    have ht : t ∈ zpowers t ⊔ zpowers z := Subgroup.mem_sup_left (mem_zpowers t)
     rw [h, mem_bot] at ht
     have := S.pair.1.1
     rw [ht, orderOf_one] at this
@@ -161,7 +164,7 @@ theorem centralizer_le_of_kernel (h33 : Sol78.BalanceLemmaInput) (h35 : Signaliz
   have hxg : x⁻¹ * g ∈ normalizer (E' : Set X) := by
     rw [mem_normalizer_iff_map_conj_eq]
     change E'.map (MulAut.conj (x⁻¹ * g)).toMonoidHom = E'
-    rw [map_conj_mul, ← hxE, ← map_conj_mul, inv_mul_cancel]
+    rw [LieType.Chevalley.map_conj_mul, ← hxE, ← LieType.Chevalley.map_conj_mul, inv_mul_cancel]
     ext y
     simp
   have : g = x * (x⁻¹ * g) := by group

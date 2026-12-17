@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec11.Item1117Proof
 import CFSG.RankThree.PartTwo.Sec11.Item119Used
 import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.RankThree.PartTwo.Sec13.Item13Models
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -36,7 +37,7 @@ theorem charTwo_of_trialityD4 (h46 : Sec4.Item4_6) (hD4 : KFact1118Triality46)
   set C := Subgroup.centralizer ({a} : Set G) with hC
   obtain ⟨hYC, hY'⟩ := mem_thetaComponentsIn_iff.mp h.mem_thetaComponentsAt_Y
   have hC4 : SectionFourHyp C := hG.sectionFourHyp
-    (PartOne.EmbeddingFixedResidual.centralizer_ne_top_of_simple hG.nonabelian h.a_ne_one)
+    (HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hG.nonabelian h.a_ne_one)
   have haC : a ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr rfl
   have ha3 : orderOf (⟨a, haC⟩ : C) = 3 := by
     rw [Subgroup.orderOf_mk]
@@ -109,7 +110,7 @@ theorem isList_of_not_field (h45 : Sec4.Item4_5) (h46 : Sec4.Item4_6) (h119 : It
         have h2 : p ^ f = 2 := by
           have : 2 ≤ p ^ f := hp.out.two_le.trans (Nat.le_self_pow (by omega) p)
           omega
-        obtain ⟨rfl, rfl⟩ := Sec13.eq_two_one_of_pow_eq_two hp.out h2
+        obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hp.out h2
         have hs : Group.IsSolvable (projSU 3 2 1) := Sec13.isSolvable_projSU_two
         exact hsolv _ hs e
   ·
@@ -127,7 +128,7 @@ theorem isList_of_not_field (h45 : Sec4.Item4_5) (h46 : Sec4.Item4_6) (h119 : It
     obtain ⟨φ⟩ := hbar _ e
     have hSP : projImage (Sec4.slPi π 3 (p ^ f) K) ≤ projImage (Sec4.glPi π 3 (p ^ f) K) :=
       Subgroup.map_mono (Sec4.slPi_le_glPi fun hπ => by subst hπ; exact hK.unitary)
-    exact Or.inr (Or.inr (Sec13.isLThreePi_of_mulEquiv
+    exact Or.inr (Or.inr (Sec14.isLThreePi_of_mulEquiv148
       (φ.trans ((MulEquiv.subgroupCongr (Sec13.commutator_projImage_glPi hK hq2)).trans
         (Subgroup.subgroupOfEquivOfLe hSP)))
       (Sec13.isLThreePi_projImage_slPi hK hmod)))

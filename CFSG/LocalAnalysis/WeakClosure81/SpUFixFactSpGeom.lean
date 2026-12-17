@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.WeakClosure81.SpUFixFactSpAut
 import CFSG.LocalAnalysis.WeakClosure81.SpUFixFactCore
 import CFSG.LocalAnalysis.WeakClosure81.SevenTwelveConfField
 public import CFSG.RankThree.PartOne.CTP.SeitzSpClosure
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,12 +18,6 @@ open CFSG.Open CFSG.RankThree.PartOne.KCSpFull CFSG.RankThree.Classical
 open CFSG.LocalAnalysis.WeakClosure81.SevenK
 
 variable {k : ℕ} {F : Type} [Field F]
-
-private theorem spUFixSp_spEnd_injective (x : ↥(StatedSp k F)) : Function.Injective (spEnd x) := by
-  intro u v h
-  have h1 := congrArg (spEnd x⁻¹) h
-  rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one,
-    one_apply_eq_self, one_apply_eq_self] at h1
 
 noncomputable def spUFixGeomSp [Finite F] [CharP F 2] (hk : 2 ≤ k) {a : Fin k ⊕ Fin k → F}
     (ha : a ≠ 0) : SpUFixGeom ↥(StatedSp k F) (spUFixRootSp a) F (Fin k ⊕ Fin k → F) where
@@ -38,7 +33,7 @@ noncomputable def spUFixGeomSp [Finite F] [CharP F 2] (hk : 2 ≤ k) {a : Fin k 
   X_invol _ _ _ hx := mul_self_of_mem_spUFixRootSp hx
   X_comm _ _ _ _ hvw _ hx _ hy := commute_of_mem_spUFixRootSp hvw hx hy
   X_order_three _ _ _ _ _ _ hvw := exists_mul_pow_three_spUFixRootSp hvw
-  conj x := ⟨spEnd x, spUFixSp_spEnd_injective x,
+  conj x := ⟨spEnd x, spUCited_spEnd_injective x,
     fun v w => CFSG.RankThree.PartOne.CTP.spEnd_isometry x v w,
     fun v _ => map_conj_spUFixRootSp x v, fun hx => ⟨1, fun v => by
       rw [one_smul, ← mul_apply_eq_comp, ← spEnd_mul, hx, spEnd_one, one_apply_eq_self]⟩⟩
@@ -60,7 +55,7 @@ theorem spUFixConclusion_statedSp [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n)
     (hSy : ∃ P : Sylow 2 ↥(StatedSp k F), (P : Subgroup ↥(StatedSp k F)) = Sy) (hRSy : R ≤ Sy)
     (hSyR : Sy ≤ Subgroup.normalizer (R : Set ↥(StatedSp k F))) :
     SpUFixConclusion ↥(StatedSp k F) R Sy := by
-  have : CharP F 2 := charP_two_of_card_eq_two_pow hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   obtain ⟨a, ha, rfl⟩ := exists_eq_spUFixRootSp hF R hR hRt
   exact (spUFixGeomSp hk ha).spUFixConclusion hSy hRSy hSyR
 

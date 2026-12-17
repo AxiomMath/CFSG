@@ -5,6 +5,13 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIIISL28
 public import CFSG.RankThree.PartTwo.KFacts.K71Sp48Index
 import CFSG.RankThree.PartTwo.Sec4.Steps439
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -21,12 +28,8 @@ namespace Item434SmallTwoIII
 
 section Cent
 
-theorem card_gf8 : Nat.card (GaloisField 2 3) = 8 := by
-  rw [GaloisField.card 2 3 (by norm_num)]
-  norm_num
-
 theorem three_ne_zero_gf8 : (3 : GaloisField 2 3) ≠ 0 :=
-  three_ne_zero_of_charTwo
+  three_ne_zero_char_two
 
 theorem ordThreeMat_pow_three {F : Type} [Field F] : ordThreeMat F ^ 3 = 1 := by
   rw [← coe_ordThreeSL, ← coe_sl_pow, ordThreeSL_pow_three, coe_sl_one]
@@ -44,7 +47,7 @@ theorem block0_eq_one_of_coprime {y : StatedSp 2 (GaloisField 2 3)}
     Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) (GaloisField 2 3)) with hB
   have hBD := block0_mul_ordThreeMat three_ne_zero_gf8 (mul_planeBlock_eq_of_mem_centralizer hy)
   have hdet := det_block0_of_mem_centralizer hy
-  have h9 : B ^ 9 = 1 := mat2_pow_nine_eq_one_of_commute card_gf8 (det_ordThreeMat _)
+  have h9 : B ^ 9 = 1 := mat2_pow_nine_eq_one_of_commute card_galoisField_two_three (det_ordThreeMat _)
     ordThreeMat_pow_three ordThreeMat_ne_one hdet hBD
   have hn : B ^ orderOf y = 1 := by
     have h1 := congrArg (block0Hom (GaloisField 2 3) three_ne_zero_gf8)
@@ -64,15 +67,6 @@ theorem block0_sp4T {F : Type} [Field F] :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [block0, planeBlock, CFSG.LieType.SteinbergBR.EvenSp.planeMat, ordThreeMat]
-
-theorem exists_mem_not_mem_zpowers {H : Type*} [Group H] [Finite H] {E : Subgroup H}
-    (hE9 : Nat.card E = 9) (t : H) (ht3 : t ^ 3 = 1) : ∃ f ∈ E, f ∉ Subgroup.zpowers t := by
-  by_contra hc
-  push Not at hc
-  have h1 := Subgroup.card_le_of_le (show E ≤ Subgroup.zpowers t from hc)
-  rw [hE9, Nat.card_zpowers] at h1
-  have h2 : orderOf t ≤ 3 := Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one ht3)
-  omega
 
 theorem eq_bot_of_le_centralizer_sp4T {W E : Subgroup (StatedSp 2 (GaloisField 2 3))}
     (hWt : W ≤ Subgroup.centralizer {sp4T (GaloisField 2 3)}) (hW3 : ¬ 3 ∣ Nat.card W)
@@ -279,7 +273,7 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 theorem ringAut_gf8_pow_three (σ : GaloisField 2 3 ≃+* GaloisField 2 3) : σ ^ 3 = 1 := by
   have h : Nat.card (GaloisField 2 3 ≃+* GaloisField 2 3) = 3 :=
     (CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic Nat.prime_two (GaloisField 2 3)
-      (by rw [card_gf8]; norm_num : Nat.card (GaloisField 2 3) = 2 ^ 3)).1
+      (by rw [card_galoisField_two_three]; norm_num : Nat.card (GaloisField 2 3) = 2 ^ 3)).1
   have : Finite (GaloisField 2 3 ≃+* GaloisField 2 3) :=
     Nat.finite_of_card_ne_zero (by rw [h]; norm_num)
   have h1 := pow_card_eq_one' (G := GaloisField 2 3 ≃+* GaloisField 2 3) (x := σ)
@@ -309,7 +303,7 @@ theorem mem_range_conj_of_fixed
   · exfalso
     rw [pow_one, MulAut.mul_apply, MulAut.mul_apply, tauAut_proj, fieldAut_proj, conjAut_proj]
       at hφe
-    have he' := proj_injective_of_charTwo hφe
+    have he' := Quasithin.Sp4.proj_injective hφe
     have hm := congrArg (fun x : StatedSp 2 (GaloisField 2 3) =>
       ordN ((x : GL (Fin 2 ⊕ Fin 2) (GaloisField 2 3)) :
         Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) (GaloisField 2 3))) he'
@@ -336,12 +330,6 @@ section K3
 open CFSG.QuasithinUnique.Lin2.Five (projEquiv center_statedProj_eq_bot)
 open Item434Kit Item434Alt
 
-theorem conj_apply_mulAut {H : Type*} [Group H] (φ : MulAut H) (x : H) :
-    MulAut.conj (φ x) = φ * MulAut.conj x * φ⁻¹ := by
-  refine MulEquiv.ext fun y => ?_
-  rw [MulAut.conj_apply, MulAut.mul_apply, MulAut.mul_apply, MulAut.conj_apply, map_mul, map_mul,
-    map_inv, MulAut.inv_apply, MulEquiv.apply_symm_apply]
-
 theorem eq_bot_of_inn_le_normalizer {E : Subgroup (StatedProj (StatedSp 2 (GaloisField 2 3)))}
     (hE : CFSG.Assembly.IsElemAbelian 3 E) (hE9 : Nat.card E = 9)
     {Y : Subgroup (MulAut (StatedProj (StatedSp 2 (GaloisField 2 3))))} (hY : ¬ 3 ∣ Nat.card Y)
@@ -350,7 +338,7 @@ theorem eq_bot_of_inn_le_normalizer {E : Subgroup (StatedProj (StatedSp 2 (Galoi
         Subgroup.normalizer (Y : Set (MulAut (StatedProj (StatedSp 2 (GaloisField 2 3)))))) :
     Y = ⊥ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hinj := conj_injective_of_center_eq_bot (center_statedProj_eq_bot (GaloisField 2 3))
+  have hinj := conj_injective_of_center_bot (center_statedProj_eq_bot (GaloisField 2 3))
   set c := (MulAut.conj : StatedProj (StatedSp 2 (GaloisField 2 3)) →*
     MulAut (StatedProj (StatedSp 2 (GaloisField 2 3)))) with hc
   have hVe : CFSG.Assembly.IsElemAbelian 3 (E.map c) :=
@@ -368,7 +356,7 @@ theorem eq_bot_of_inn_le_normalizer {E : Subgroup (StatedProj (StatedSp 2 (Galoi
   set Yv := Y ⊓ Subgroup.centralizer {c e} with hYv
   obtain ⟨e₀, rfl⟩ := proj_surjective (r := 2) (K := GaloisField 2 3) e
   have he₀3 : e₀ ^ 3 = 1 :=
-    proj_injective_of_charTwo (by rw [map_pow, hE.2 _ heE, map_one])
+    Quasithin.Sp4.proj_injective (by rw [map_pow, hE.2 _ heE, map_one])
   have he₀1 : e₀ ≠ 1 := fun h => he1 (by rw [h, map_one])
   have hYin : Yv ≤ c.range := by
     intro φ hφ
@@ -377,7 +365,7 @@ theorem eq_bot_of_inn_le_normalizer {E : Subgroup (StatedProj (StatedSp 2 (Galoi
     have hφe : φ (proj 2 _ e₀) = proj 2 _ e₀ := by
       apply hinj
       change MulAut.conj (φ (proj 2 _ e₀)) = MulAut.conj (proj 2 _ e₀)
-      rw [conj_apply_mulAut]
+      rw [conj_apply_eq]
       change φ * c (proj 2 _ e₀) * φ⁻¹ = c (proj 2 _ e₀)
       rw [hφc, mul_inv_cancel_right]
     have hn : φ ^ Nat.card Y = 1 := by
@@ -437,23 +425,12 @@ variable {G : Type} [Group G] [Finite G] {A M Q : Subgroup G}
 open CFSG.QuasithinUnique.Lin2.Five (center_statedProj_eq_bot)
 open Item434Kit Item434Alt
 
-theorem quotConj_mem_range_conj (h : Ctx434Core G A M Q) {X : Type*} [Group X]
-    (e : layer G ⧸ Subgroup.center (layer G) ≃* X) {a : G} (ha : ¬ InducesOuter a (layer G)) :
-    quotConj e a ∈ (MulAut.conj : X →* MulAut X).range := by
-  have : (layer G).Characteristic := layer_characteristic
-  obtain ⟨l, hl, hc⟩ := exists_mem_centralizer_of_not_inducesOuter ha
-  have h1 : quotConj e (l⁻¹ * a) = 1 := (quotConj_eq_one_iff h.isQuasisimple e).mpr hc
-  have h2 : quotConj e a = quotConj e l * quotConj e (l⁻¹ * a) := by
-    rw [← map_mul, mul_inv_cancel_left]
-  rw [h2, h1, mul_one, quotConj_of_mem e hl]
-  exact ⟨_, rfl⟩
-
 theorem false_of_sp48_inner (h : Ctx434Core G A M Q)
     (e₀ : layer G ⧸ Subgroup.center (layer G) ≃* projSp 2 (GaloisField 2 3))
     (h9 : Nat.card (A.map (layerConj G)) = 9) (hin : ∀ a ∈ A, ¬ InducesOuter a (layer G)) :
     False := by
   set θ := e₀.trans (projSpEquivStatedProj 2 (GaloisField 2 3)) with hθ
-  have hinj := conj_injective_of_center_eq_bot (center_statedProj_eq_bot (GaloisField 2 3))
+  have hinj := conj_injective_of_center_bot (center_statedProj_eq_bot (GaloisField 2 3))
   have hAin : A.map (quotConj θ) ≤ (MulAut.conj : StatedProj (StatedSp 2 (GaloisField 2 3)) →*
       MulAut (StatedProj (StatedSp 2 (GaloisField 2 3)))).range := by
     rintro _ ⟨a, ha, rfl⟩
@@ -468,7 +445,7 @@ theorem false_of_sp48_inner (h : Ctx434Core G A M Q)
   have hE9 : Nat.card E = 9 := by
     rw [← Subgroup.card_map_of_injective hinj, hEmap, hA9]
   have hEe : CFSG.Assembly.IsElemAbelian 3 E :=
-    isElemAbelian_of_map_injective hinj (hEmap ▸ isElemAbelian_map_quotConj h θ)
+    HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' hinj (hEmap ▸ isElemAbelian_map_quotConj h θ)
   exact false_of_normalizer h θ fun Y hY3 hYN =>
     eq_bot_of_inn_le_normalizer hEe hE9 hY3 (hEmap ▸ hYN)
 

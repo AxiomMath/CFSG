@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltOpenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoFoundationFinal
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltSmallCover
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -31,7 +32,7 @@ theorem exists_sq_eq_one_notMem_center {G : Type} [Group G] [Finite G] {A R T : 
       rw [AS76b.normalizer_centralizer_eq hc.hyp.standard]
       exact hc.not_mem
     have hTK : T ⊓ centralizer (A : Set G) = ⊥ :=
-      two_subgroup_inf_conjugate_eq_bot _ T (AS76b.tightlyEmbedded_centralizer hc.hyp.standard)
+      two_subgroup_inf_conjugate_eq_bot _ T (Open.standardComponentIsStandard.tightlyEmbedded_centralizer hc.hyp.standard)
         hc.sylowT.isPGroup g hgK hc.sylowT.le
     have hmem : p * r ∈ T ⊓ centralizer (A : Set G) := ⟨htT, mul_mem hpC hrC⟩
     rwa [hTK, mem_bot] at hmem

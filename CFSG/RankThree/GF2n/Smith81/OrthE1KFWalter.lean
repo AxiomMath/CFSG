@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.OrthE1KFacts2
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8C12Ree
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -113,39 +114,6 @@ theorem w2_sq_eq_one {K : Type} [Field K] [CharP K 2]
   apply Units.ext
   simpa [Units.val_mul] using key
 
-theorem w1_statedScalars_subgroupOf_sl_two {K : Type} [Field K] [CharP K 2] :
-    (StatedScalars (Fin 2) K).subgroupOf (StatedSL 2 K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' := hx
-  rw [Subgroup.mem_subgroupOf, StatedScalars, MonoidHom.mem_range] at hx'
-  obtain ⟨c, hc⟩ := hx'
-  have hdetx : Matrix.GeneralLinearGroup.det (x : GL (Fin 2) K) = 1 := by
-    apply Units.ext
-    rw [Matrix.GeneralLinearGroup.val_det_apply, Units.val_one]
-    exact mem_statedSL_iff.1 x.2
-  rw [← hc, Matrix.GeneralLinearGroup.det_scalar] at hdetx
-  have hsq : (c : K) ^ 2 = 1 := by
-    have := congrArg Units.val hdetx
-    simpa using this
-  have h2 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
-  have hc1 : (c : K) = 1 := by
-    have h0 : ((c : K) - 1) * ((c : K) - 1) = 0 := by
-      linear_combination hsq + (1 - (c : K)) * h2
-    exact sub_eq_zero.mp (mul_self_eq_zero.mp h0)
-  have hc' : c = 1 := Units.ext hc1
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  simp [← hc, hc']
-
-theorem w1_three_pow_odd_mod_eight (a : ℕ) : 3 ^ (2 * a + 1) % 8 = 3 := by
-  induction a with
-  | zero => norm_num
-  | succ n ih =>
-    have h : 3 ^ (2 * (n + 1) + 1) = 9 * 3 ^ (2 * n + 1) := by ring
-    rw [h]
-    omega
-
 theorem w1_ree_not_sixteen_dvd {q : ℕ} (hq : q % 16 = 3 ∨ q % 16 = 11) :
     ¬ 16 ∣ q ^ 3 * (q - 1) * (q ^ 3 + 1) := by
   intro h
@@ -216,7 +184,7 @@ theorem walterListLargeSylow_holds :
       CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two
         (by omega) hK
     have hbot : (StatedScalars (Fin 2) K).subgroupOf (StatedSL 2 K) = ⊥ :=
-      w1_statedScalars_subgroupOf_sl_two
+      StatedAPI.statedScalars_subgroupOf_statedSL_two_eq_bot
     let φ : D ≃* ↥(StatedSL 2 K) :=
       e.trans ((QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot)
     have key : ∀ g : D, g * i = i * g → g * g = 1 := by
@@ -247,7 +215,7 @@ theorem walterListLargeSylow_holds :
     obtain ⟨a, -, hfa, -, hcard⟩ := CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.card_ree_model hR
     have h8 : 3 ^ f % 8 = 3 := by
       obtain ⟨a', rfl⟩ : ∃ a', f = 2 * a' + 1 := ⟨a, hfa⟩
-      exact w1_three_pow_odd_mod_eight a'
+      exact three_pow_odd_mod_eight a'
     rw [hcard] at h16
     exact w1_ree_not_sixteen_dvd (by omega) h16
   ·

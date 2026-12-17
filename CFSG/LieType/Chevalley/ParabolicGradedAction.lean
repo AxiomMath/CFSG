@@ -25,7 +25,7 @@ theorem parabolicGraded_eq_supported (J : Set (Fin τ.rank)) (d : ℤ) :
   apply le_antisymm
   · rw [parabolicGraded, Submodule.span_le]
     rintro x (⟨α, hα, hd, rfl⟩ | ⟨hd, i, rfl⟩)
-    · rw [rootVec_eq_single_of_isRoot hα]
+    · rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα]
       exact Finsupp.single_mem_supported K 1 (by simpa [gradedLabels, labelWt] using hd)
     · exact Finsupp.single_mem_supported K 1
         (by simp [gradedLabels, labelWt, parabolicDegree_zero, hd])
@@ -37,7 +37,7 @@ theorem parabolicGraded_eq_supported (J : Set (Fin τ.rank)) (d : ℤ) :
       refine ⟨?_, i, rfl⟩
       simpa [gradedLabels, labelWt, parabolicDegree_zero] using hb.symm
     · left
-      exact ⟨α, hα, hb, (rootVec_eq_single_of_isRoot hα).symm⟩
+      exact ⟨α, hα, hb, (Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα).symm⟩
 
 theorem parabolicFiltration_eq_supported (J : Set (Fin τ.rank)) (d : ℤ) :
     parabolicFiltration τ K J d = Finsupp.supported K K (filtrationLabels τ J d) := by
@@ -78,8 +78,8 @@ theorem mapsLabelWt_torusElt
       rfl
     · exact absurd rfl hab
   · have h := torusElt_rootVec (τ := τ) (R := K) i t hα
-    rw [rootVec_eq_single_of_isRoot hα] at h
-    rw [h, Finsupp.smul_apply, Finsupp.single_apply] at hab
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα] at h
+    rw [h, smul_apply, Finsupp.single_apply] at hab
     split_ifs at hab with hαa
     · rw [← hαa]
       rfl
@@ -285,3 +285,109 @@ theorem parabolicRadical_inf_parabolicLevi
   rw [h3, Units.val_one, one_apply_eq_self]
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped Pointwise
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem eq_one_of_mem_parabolicRadical_of_preserves
+    {J : Set (Fin τ.rank)} {g : ModGL τ K}
+    (hgQ : g ∈ parabolicRadical τ K J)
+    (hgV : ∀ (d : ℤ) (x : RootModule τ K), x ∈ parabolicGraded τ K J d →
+      (g : Module.End K (RootModule τ K)) x ∈ parabolicGraded τ K J d) : g = 1 := by
+  refine Units.ext (end_ext_single fun b => ?_)
+  set d := parabolicDegree τ J (labelWt τ b)
+  have hbV : (Finsupp.single b 1 : RootModule τ K) ∈ parabolicGraded τ K J d := by
+    rw [parabolicGraded_eq_supported]
+    exact Finsupp.single_mem_supported K 1 rfl
+  have hbF : (Finsupp.single b 1 : RootModule τ K) ∈ parabolicFiltration τ K J d := by
+    rw [parabolicFiltration_eq_supported]
+    exact Finsupp.single_mem_supported K 1 (show d ≤ d from le_rfl)
+  have h1 := hgV d _ hbV
+  have h2 := (parabolicRadical_unipotent hgQ d hbF).2
+  have h3 : (g : Module.End K (RootModule τ K)) (Finsupp.single b 1) - Finsupp.single b 1 ∈
+      parabolicGraded τ K J d ⊓ parabolicFiltration τ K J (d + 1) :=
+    Submodule.mem_inf.2 ⟨Submodule.sub_mem _ h1 hbV, h2⟩
+  rw [parabolicGraded_inf_filtration_succ, Submodule.mem_bot, sub_eq_zero] at h3
+  rw [h3, Units.val_one, one_apply_eq_self]
+
+end CFSG.LieType.Chevalley
+
+namespace CFSG.HardMathSupport.Lang.TwE6Step3
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+set_option linter.unusedSectionVars false
+variable {Ω : Type} [Field Ω]
+
+public theorem _root_.CFSG.StandardType.E6ThreeModel.rootChar_single_E6 (b : Fin Tag.E6.rank → Ωˣ) (i : Fin Tag.E6.rank) :
+    rootChar b (Pi.single i 1) = b i := by
+  simp [rootChar, Pi.single_apply]
+
+end CFSG.HardMathSupport.Lang.TwE6Step3
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+set_option linter.unusedSectionVars false
+
+public theorem rootChar_neg_aux {K : Type} [Field K] (a : Fin Tag.E6.rank → Kˣ)
+    (v : Fin Tag.E6.rank → ℤ) : rootChar a (-v) = (rootChar a v)⁻¹ := by
+  rw [← zero_sub, rootChar_sub, rootChar_zero, one_mul]
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsMisc7f
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem _root_.CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.rootChar_cartan_zpow (ω : Kˣ) (j : Fin τ.rank) (α : Fin τ.rank → ℤ) :
+    rootChar (fun k => ω ^ τ.cartan j k) α = ω ^ (∑ k, τ.cartan j k * α k) := by
+  unfold rootChar
+  rw [← prod_zpow_eq_zpow_finsetSum]
+  refine Finset.prod_congr rfl fun k _ => ?_
+  rw [← zpow_mul]
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsMisc7f
+
+namespace CFSG.Assembly
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped Matrix
+
+public lemma rootChar_zeta {L : Type} [Field L] (ζ : Lˣ) (n : Fin Tag.E6.rank → ℕ)
+    (γ : Fin Tag.E6.rank → ℤ) :
+    rootChar (fun j => ζ ^ (n j)) γ = ζ ^ (∑ i, (n i : ℤ) * γ i) := by
+  change (∏ i, (ζ ^ n i) ^ γ i) = ζ ^ (∑ i, (n i : ℤ) * γ i)
+  calc (∏ i, (ζ ^ n i) ^ γ i)
+      = ∏ i, ζ ^ ((n i : ℤ) * γ i) :=
+        Finset.prod_congr rfl fun i _ => by rw [← zpow_natCast, ← zpow_mul]
+    _ = ζ ^ (∑ i, (n i : ℤ) * γ i) :=
+        prod_zpow_eq_zpow_finsetSum Finset.univ ζ (fun i => (n i : ℤ) * γ i)
+
+end CFSG.Assembly
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsMisc7f
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped Pointwise
+open CFSG.LocalAnalysis.ComponentInitial
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.HardMathSupport.Malle.E27Lie.ExcCross.rootChar_zpow_exps {τ : Tag} (ω : Kˣ) (v α : Fin τ.rank → ℤ) :
+    rootChar (fun k => ω ^ v k) α = ω ^ (∑ k, v k * α k) := by
+  unfold rootChar
+  rw [← prod_zpow_eq_zpow_finsetSum]
+  refine Finset.prod_congr rfl fun k _ => ?_
+  rw [← zpow_mul]
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsMisc7f

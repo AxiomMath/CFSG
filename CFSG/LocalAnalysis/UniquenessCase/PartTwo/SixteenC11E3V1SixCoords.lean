@@ -19,37 +19,12 @@ private theorem s1611e3_act6_ne_one :
     ∃ a : ↥(alternatingGroup (Fin 6)), CFSG.Quasithin.H13.VolI.act6 a ≠ 1 := by
   decide +kernel
 
-private theorem s1611e3_sixZ_ne_one : sixZ ≠ (1 : SixE6) := by
-  intro h
-  have h1 : (allOnes 6 : PermMod 6) = 1 := by simpa [sixZ] using congrArg Subtype.val h
-  have h2 := congrFun (congrArg Multiplicative.toAdd h1) 0
-  have h3 : (1 : ZMod 2) = 0 := by simp [allOnes] at h2
-  exact one_ne_zero h3
-
 private theorem s1611e3_sixZ_sq : sixZ ^ 2 = (1 : SixE6) := by
   apply Subtype.ext
   apply Multiplicative.toAdd.injective
   funext i
   show (1 : ZMod 2) + 1 = 0
   decide +kernel
-
-private theorem s1611e3_permAct_allOnes (n : ℕ) (σ : Equiv.Perm (Fin n)) :
-    permAct n σ (allOnes n) = allOnes n := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  rw [permAct_apply]
-  rfl
-
-private theorem s1611e3_coreAct_sixZ (σ : Equiv.Perm (Fin 6)) :
-    coreAct 6 σ sixZ = sixZ := by
-  apply Subtype.ext
-  rw [coreAct_coe]
-  exact s1611e3_permAct_allOnes 6 σ
-
-private theorem s1611e3_coreAct_zpowers_sixZ (σ : Equiv.Perm (Fin 6)) {x : SixE6}
-    (hx : x ∈ Subgroup.zpowers sixZ) : coreAct 6 σ x = x := by
-  obtain ⟨z, hz⟩ := Subgroup.mem_zpowers_iff.1 hx
-  rw [← hz, map_zpow, s1611e3_coreAct_sixZ]
 
 private theorem s1611e3_resHom_injective (h : SixHyp M L L' κ e)
     {U : Subgroup W} (hU : ∀ ℓ ∈ L, ∀ w ∈ U, (ℓ : MulAut W) w ∈ U)

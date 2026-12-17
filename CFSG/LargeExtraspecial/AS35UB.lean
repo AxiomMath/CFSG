@@ -75,7 +75,7 @@ theorem ι_mem (g : SUid frob m) : ι m g ∈ sesqSpecialUnitaryGroup (hermB m) 
   · rw [ι_apply, ι_apply, hermB_apply, hermB_apply, herm_smul_smul]
   · change LinearMap.det (GeneralLinearGroup.toLin (g : GL (Fin m) K) :
       (Fin m → K) →ₗ[K] (Fin m → K)) = 1
-    rw [GeneralLinearGroup.coe_toLin, ← Matrix.toLin'_apply', LinearMap.det_toLin']
+    rw [GeneralLinearGroup.coe_toLin, Matrix.det_mulVecLin]
     exact ((mem_SUid_iff frob).mp g.2).1
 
 theorem exists_ι_eq {g : LinearMap.GeneralLinearGroup K (Fin m → K)}
@@ -86,7 +86,7 @@ theorem exists_ι_eq {g : LinearMap.GeneralLinearGroup K (Fin m → K)}
   have hAx : ∀ x, (A : Matrix (Fin m) (Fin m) K) *ᵥ x = (g : (Fin m → K) →ₗ[K] _) x := fun x => by
     rw [← hA, GeneralLinearGroup.toLin_apply, Matrix.mulVecLin_apply]
   refine ⟨⟨A, (mem_SUid_iff frob).mpr ⟨?_, fun x y => ?_⟩⟩, hA⟩
-  · rw [← hdet, ← hA, GeneralLinearGroup.coe_toLin, ← Matrix.toLin'_apply', LinearMap.det_toLin']
+  · rw [← hdet, ← hA, GeneralLinearGroup.coe_toLin, Matrix.det_mulVecLin]
   · rw [hAx, hAx]
     exact hU x y
 

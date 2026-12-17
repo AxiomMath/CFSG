@@ -45,7 +45,9 @@ public import CFSG.Monster.B.TwoA.Census.PermBFS
 public import CFSG.Monster.B.TwoA.Co2Inv.Data
 public import CFSG.Monster.B.TwoA.Co2Inv.RowsInputs
 public import Certificates.Certificate3055Base
-public import Certificates.Certificate3078Base
+import Certificates.Kernel.MonsterB.Quad3078.Glue
+import Certificates.Kernel.MonsterB.Quad3078.Main
+import Certificates.Kernel.MonsterB.Quad3078.Twin
 
 public noncomputable section
 
@@ -58,13 +60,6 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.Griess CFSG.Monster.Visible CFSG.Monster.Generated CFSG.Monster.B.Short
   CFSG.Monster.B CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Co2Inv CFSG.Monster.B.Rep4371
 
-theorem cImg_checks : ∀ k < 44,
-    (h1ConjN k (false, 0, 127) = Model.Pauli.mul (false, 0, 127) (foldP (cImg k)) ∨
-      h1ConjN k (false, 0, 127) = Model.Pauli.mul (false, 0, 127)
-        (foldP (cImg k + Pi.single 7 1))) ∧
-    cImg k 7 = 0 :=
-  Certificates.certificate3078.1
-
 theorem PhiD_eq_Psi_of
     {v : Fin 8 → ZMod 2} (h7 : v 7 = 0) : PhiD v =
     Psi v := by
@@ -74,7 +69,7 @@ theorem h1LiftD_conj_cQ
     (k : Fin 44) : h1LiftD k * cQ *
     (h1LiftD k)⁻¹
     = cQ * Psi (cImg k) := by
-  obtain ⟨hc, h7⟩ := cImg_checks k k.2
+  obtain ⟨hc, h7⟩ := CertificateChecks.KernelMonB.Quad3078.cImg_ok k k.2
   have key : ∃ u : Fin 8 → ZMod 2, conjQ (h1Lift k) cP = cP * PhiQ u ∧ PhiD u = Psi (cImg k) := by
     rcases hc with h | h
     · refine ⟨cImg k, ?_, PhiD_eq_Psi_of h7⟩
@@ -89,7 +84,7 @@ theorem h1LiftD_conj_cQ
     apply Subtype.ext
     show thetaEquiv (h1Lift k) * rhoEquiv cP * (thetaEquiv (h1Lift k))⁻¹ =
       rhoEquiv (PhiQ u) * rhoEquiv cP
-    rw [Short.thetaEquiv_conj_rhoEquiv, hu, rhoEquiv_mul]
+    rw [Visible.thetaEquiv_conj_rhoEquiv, hu, rhoEquiv_mul]
   calc h1LiftD k * cQ * (h1LiftD k)⁻¹ = iotaD (kappa (PhiC u * cC)) := by
         rw [h1LiftD, cQ_eq, conj_iotaD_kappa, hC]
     _ = PhiD u * cQ := by rw [map_mul, map_mul, cQ_eq]; rfl
@@ -106,10 +101,6 @@ theorem affN_spec : ∀ k < 45, ∀ n < 256,
     bvec 8 (affN k n) = affM k (bvec 8 n) ∧ affN k n < 256 :=
   Certificates.certificate3078.2.1
 
-theorem qPoly_bvec :
-    ∀ n < 256, qPoly (bvec 8 n) = if qN n then 1 else 0 :=
-  Certificates.certificate3078.2.2.1
-
 theorem qN_affN : ∀ k < 45, ∀ n < 256, qN (affN k n) = qN n :=
   Certificates.certificate3078.2.2.2.1
 
@@ -118,7 +109,7 @@ theorem qPoly_affM {k : ℕ}
     (affM k v) = qPoly v := by
   obtain ⟨n, hn, rfl⟩ := exists_bvec8 v
   obtain ⟨h1, h2⟩ := affN_spec k hk n hn
-  rw [← h1, qPoly_bvec _ h2, qPoly_bvec n hn, qN_affN k hk n hn]
+  rw [← h1, CertificateChecks.KernelMonB.Quad3078.qPoly_ok _ h2, CertificateChecks.KernelMonB.Quad3078.qPoly_ok n hn, qN_affN k hk n hn]
 
 theorem genM_qPoly (k : Fin 44)
     (v : Fin 8 → ZMod 2) :
@@ -208,13 +199,6 @@ theorem affTab_get :
 theorem zeroTab_get : ∀ n < 256, zeroTab[n]! = !qN n :=
   Certificates.certificate3078.2.2.2.2.2.1
 
-theorem affTab_size : affTab.size = 45 :=
-  Certificates.certificate3078.2.2.2.2.2.2.1
-
-theorem pairCheck_eq_true :
-    CFSG.Monster.B.Sp8.Native.pairCheck affTab zeroTab 1 = true :=
-  Certificates.certificate3078.2.2.2.2.2.2.2
-
 @[expose] def Reach
     (p : ℕ) : Prop :=
   ∃ x ∈ Xgrp, x * cQ * x⁻¹ = cQ * Psi (bvec 8 (p / 256)) ∧
@@ -268,14 +252,14 @@ theorem reach_pair :
     by_cases h1 : p = 1
     · subst h1
       exact reach_root
-    · have hc := pairCheck_eq_true
+    · have hc := CertificateChecks.KernelMonB.Quad3078.pairCheck_ok
       simp only [CFSG.Monster.B.Sp8.Native.pairCheck, Bool.and_eq_true, beq_iff_eq,
         List.all_eq_true, List.mem_range] at hc
       have hcp := hc.2 p hp
       rw [zeroTab_get _ (by omega), zeroTab_get _ (by omega), hza, hzb] at hcp
       rw [ite_eq_left (by simp [hab, h1])] at hcp
       simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, bne_iff_ne, ne_eq,
-        affTab_size, and_assoc] at hcp
+        CertificateChecks.KernelMonB.Quad3078.affTab_size', and_assoc] at hcp
       obtain ⟨hk, hdep, hq, hzqa, hzqb, hqab⟩ := hcp
       have hqlt : (CFSG.Monster.B.Sp8.Native.pairBFS affTab 1).1[p]! % 65536 < 65536 :=
         Nat.mod_lt _ (by norm_num)
@@ -292,7 +276,7 @@ theorem reach_pair :
 
 theorem qN_of_qPoly {n : ℕ} (hn : n < 256) (h : qPoly (bvec 8 n) = 0)
     : qN n = false := by
-  rw [qPoly_bvec n hn] at h
+  rw [CertificateChecks.KernelMonB.Quad3078.qPoly_ok n hn] at h
   cases hq : qN n
   · rfl
   · rw [hq, ite_eq_left rfl] at h
@@ -320,7 +304,7 @@ theorem mem_orbit_of_qPoly
   by_cases h0 : v = 0
   · subst h0
     exact ⟨1, Xgrp.one_mem, by rw [Psi_zero', mul_one, one_mul, inv_one, mul_one]⟩
-  · obtain ⟨x, hx, h1, -⟩ := reach_of_vec hv qPoly_zero' h0
+  · obtain ⟨x, hx, h1, -⟩ := reach_of_vec hv qPoly_zero h0
     exact ⟨x, hx, h1⟩
 
 theorem orbit_cQ :

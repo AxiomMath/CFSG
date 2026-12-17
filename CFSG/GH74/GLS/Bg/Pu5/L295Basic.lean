@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Bg.Pu5.L295Statements
 public import CFSG.GH74.GLS.Bg.Pu5.ZStruct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -97,7 +98,7 @@ theorem p0_of (hLP : L292LP) (h44 : II4_44) (hquat : II4_4_quat) : P0S := by
   have hG := h.cfg.simple
   have hgen := h.cfg.gen4
   have h3 := h.cfg.rank
-  have hz2 : ∃ n : ℕ, z ^ (2 ^ n) = 1 := exists_two_pow_eq_one_of_orderOf h.cfg.hz
+  have hz2 : ∃ n : ℕ, z ^ (2 ^ n) = 1 := two_power_of_orderOf h.cfg.hz
   have hzu : z ∈ centralizer ({u} : Set G) := by
     have := Subgroup.mem_centralizer_singleton_iff.1 (h.mem_cent_z hu)
     exact Subgroup.mem_centralizer_singleton_iff.2 this.symm
@@ -123,7 +124,7 @@ theorem p0_of (hLP : L292LP) (h44 : II4_44) (hquat : II4_4_quat) : P0S := by
         by_cases hKK : K = K''
         · rw [← hKK]
           exact rr_inv_mem_cSec h44 hG h.hK hwSK.2 hw2
-        · exact le_cSec_of_ne (rr_pcomp h.hK) (rr_pcomp hK'') hKK hwSK.2
+        · exact le_cSec_of_ne (IVK.Lifted.rigid_isPCompIn h.hK) (IVK.Lifted.rigid_isPCompIn hK'') hKK hwSK.2
       rcases h.hU.eq_enum h.hzU hwU hz1 hw1 hzw u hu with h1 | h1 | h1 | h1
       · rw [h1]; exact one_mem _
       · rw [h1]; exact hz''

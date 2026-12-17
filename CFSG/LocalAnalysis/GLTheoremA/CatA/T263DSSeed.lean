@@ -13,15 +13,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.T263
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.S10
 
-theorem t263_catalogIs_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {Q : TauCeti.CFSGIndex → Prop}
-    (h : catalogIs X Q) : catalogIs Y Q := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h
-  exact ⟨i, hi, ⟨e.symm.trans f⟩⟩
-
-theorem t263_isChevSimple_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (h : IsChevSimple 2 X) :
-    IsChevSimple 2 Y :=
-  h.elim (fun h' => Or.inl (t263_catalogIs_congr e h')) (fun h' => Or.inr (t263_catalogIs_congr e h'))
-
 theorem t263_marking_n1_congr {L L' : Type} [Group L] [Group L'] (hL' : commutator L' = ⊤)
     (e : L ⧸ Subgroup.center L ≃* L' ⧸ Subgroup.center L')
     (h : GLAMarking L (fun lab _ _ _ _ _ => lab.n = 1)) :

@@ -3,8 +3,11 @@ module
 
 public import CFSG.Monster.B.Fischer.Fi22FaithfulBase
 
-public import CFSG.Monster.B.Fischer.Fi22FaithfulCheck
 public import CFSG.Certificates.InvariantQuadratic
+import CFSG.Mathlib.Data.Bool.Basic
+import Certificates.Kernel.Sporadic.Fi22.C3152
+public import CFSG.Monster.B.Fischer.Fi22Cert
+public meta import CFSG.Monster.B.Fischer.Fi22Cert
 
 public section
 
@@ -19,9 +22,9 @@ attribute [local irreducible] fi22Quad
 
 theorem fi22Form_ne
     {a b : ℕ} (ha : a < 3510) (hb : b < a) : fi22Form a ≠ fi22Form b := by
-  have h1 := parLt_spec (by norm_num) fi22Faithful_check.1 a ha
-  obtain ⟨i, hi, h2⟩ := nat_any_iff.1 (allLt_spec h1 hb)
-  obtain ⟨j, hj, h3⟩ := nat_any_iff.1 h2
+  have h1 := parLt_spec (by norm_num) CertificateChecks.KernelSpor.F3152.facts3152.1 a ha
+  obtain ⟨i, hi, h2⟩ := nat_any_iff'.1 (allLt_spec h1 hb)
+  obtain ⟨j, hj, h3⟩ := nat_any_iff'.1 h2
   simp only [Bool.and_eq_true, decide_eq_true_eq, bne_iff_ne, ne_eq] at h3
   exact fi22Quad_ne (fun k => fi22FormCoeff_lt a k) (fun k => fi22FormCoeff_lt b k)
     (i := ⟨i, hi⟩) (j := ⟨j, hj⟩) h3.1 h3.2
@@ -51,18 +54,18 @@ theorem fi22Form_seed
     fi22Form r v = fi22Form (fi22GenPerm k r) ((if k = 0 then mA else mB) *ᵥ v) := by
   rcases (by omega : k = 0 ∨ k = 1) with rfl | rfl
   · rw [ite_eq_left rfl, ← toMat_matA]
-    exact fi22Form_seed_aux (by norm_num) rowsWF_matA fi22Faithful_check.2.1 r v
+    exact fi22Form_seed_aux (by norm_num) rowsWF_matA CertificateChecks.KernelSpor.F3152.facts3152.2.1 r v
   · rw [ite_eq_right one_ne_zero, ← toMat_matB]
-    exact fi22Form_seed_aux (by norm_num) rowsWF_matB fi22Faithful_check.2.2.1 r v
+    exact fi22Form_seed_aux (by norm_num) rowsWF_matB CertificateChecks.KernelSpor.F3152.facts3152.2.2.1 r v
 
 theorem fi22InvForm_seed {k : ℕ} (hk : k < 2) (v : Fi22V) :
     fi22InvForm v = fi22InvForm ((if k = 0 then mA else mB) *ᵥ v) := by
   rw [fi22InvForm_eq]
   rcases (by omega : k = 0 ∨ k = 1) with rfl | rfl
   · rw [ite_eq_left rfl, ← toMat_matA]
-    exact pullbackOK_spec rowsWF_matA fi22Faithful_check.2.2.2.1 v
+    exact pullbackOK_spec rowsWF_matA CertificateChecks.KernelSpor.F3152.facts3152.2.2.2.1 v
   · rw [ite_eq_right one_ne_zero, ← toMat_matB]
-    exact pullbackOK_spec rowsWF_matB fi22Faithful_check.2.2.2.2.1 v
+    exact pullbackOK_spec rowsWF_matB CertificateChecks.KernelSpor.F3152.facts3152.2.2.2.2.1 v
 
 theorem fi22Form_seed_inv
     {k : ℕ} (hk : k < 2) (r : Fin 3510) (v : Fi22V) :
@@ -77,12 +80,12 @@ theorem fi22InvForm_seed_inv
   rw [fi22InvForm_seed hk, ← fi22SeedGL_val, seedGL_mulVec_inv]
 
 theorem rowsWF_fi22Bi :
-    RowsWF fi22Bi := rowsWF_of_wfM fi22Faithful_check.2.2.2.2.2.1
+    RowsWF fi22Bi := rowsWF_of_wfM CertificateChecks.KernelSpor.F3152.facts3152.2.2.2.2.2.1
 
 theorem fi22B_mul_Bi : fi22B * toMat 77 fi22Bi = 1 := by
-  rw [fi22B_eq, ← toMat_mul (polarRows_size _ _) (rowsWF_polarRows _ _) rowsWF_fi22Bi,
+  rw [fi22B_eq, ← toMat_mul (KS.F3152.polarRows_size _ _) (KS.F3152.polarRows_wf _ _) rowsWF_fi22Bi,
     ← toMat_idM 77]
-  exact toMat_eq_of_eqM fi22Faithful_check.2.2.2.2.2.2.2.1
+  exact toMat_eq_of_eqM CertificateChecks.KernelSpor.F3152.facts3152.2.2.2.2.2.2.2.1
 
 theorem fi22B_inv :
     fi22B⁻¹ = toMat 77 fi22Bi := Matrix.inv_eq_right_inv fi22B_mul_Bi
@@ -99,13 +102,13 @@ theorem fi22B_mul_inv :
 theorem toMat_fi22SepMats {i : ℕ} (hi : i < 6) :
     toMat 77 fi22SepMats[i]! = fi22T fi22CentralizerIdx[i]! := by
   rw [fi22SepMats, getElem!_map_toArray (by rw [fi22CentralizerIdx_length]; exact hi),
-    toMat_mul fi22Faithful_check.2.2.2.2.2.2.1 rowsWF_fi22Bi (rowsWF_polarRows _ _),
+    toMat_mul CertificateChecks.KernelSpor.F3152.facts3152.2.2.2.2.2.2.1 rowsWF_fi22Bi (KS.F3152.polarRows_wf _ _),
     toMat_polarRows, fi22T, fi22B_inv, fi22Form, polarMatrix_fi22Quad]
   rfl
 
 theorem fi22_commutant (g : Matrix (Fin 77) (Fin 77) (ZMod 3))
     (hg : ∀ r ∈ fi22CentralizerIdx, g * fi22T r = fi22T r * g) : ∃ c : ZMod 3, g = c • 1 := by
-  refine scalar_of_sepOK fi22Faithful_check.2.2.2.2.2.2.2.2 g fun i hi => ?_
+  refine scalar_of_sepOK CertificateChecks.KernelSpor.F3152.facts3152.2.2.2.2.2.2.2.2 g fun i hi => ?_
   rw [fi22SepMats_size] at hi
   rw [toMat_fi22SepMats hi]
   apply hg
@@ -193,9 +196,10 @@ theorem fi22_centralizer :
     obtain ⟨c, hc⟩ := fi22_commutant (LinearMap.toMatrix' M) fun r hr => by
       have := congrArg LinearMap.toMatrix' (h (fi22Form r) ⟨r, hr, rfl⟩)
       rwa [LinearMap.toMatrix'_mul, LinearMap.toMatrix'_mul, fi22TLin,
-        LinearMap.toMatrix'_toLin'] at this
+        Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin] at this
     refine ⟨c, ?_⟩
-    rw [← Matrix.toLin'_toMatrix' M, hc, map_smul, Matrix.toLin'_one]
+    rw [← LinearMap.mulVecLin_toMatrix' M, hc]
+    simp
   · rintro ⟨c, rfl⟩ q _
     rw [smul_mul_assoc, mul_smul_comm, ← Module.End.one_eq_id, one_mul, mul_one]
 

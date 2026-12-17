@@ -8,6 +8,10 @@ import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.RankThree.PartTwo.Sec4.LThreePiProjFieldTwo
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -23,14 +27,6 @@ section Diag
 
 variable {K : Type} [Field K]
 
-theorem diagUnits_comm (a b c a' b' c' : Kˣ) :
-    diagUnits a b c * diagUnits a' b' c' = diagUnits a' b' c' * diagUnits a b c := by
-  rw [Sec4.diagUnits_mul, Sec4.diagUnits_mul, mul_comm a, mul_comm b, mul_comm c]
-
-theorem scalar_conj (l : Kˣ) (X : GL (Fin 3) K) :
-    GeneralLinearGroup.scalar (Fin 3) l * X * (GeneralLinearGroup.scalar (Fin 3) l)⁻¹ = X := by
-  rw [← (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar l X).eq, mul_inv_cancel_right]
-
 theorem conj_diag_comm {g y : GL (Fin 3) K} {l s t : Kˣ}
     (hy : g⁻¹ * y * g = GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t) (a b c : Kˣ) :
     y * (g * diagUnits a b c * g⁻¹) * y⁻¹ = g * diagUnits a b c * g⁻¹ := by
@@ -44,7 +40,7 @@ theorem conj_diag_comm {g y : GL (Fin 3) K} {l s t : Kˣ}
       g * (GeneralLinearGroup.scalar (Fin 3) l * (diagUnits 1 s t * diagUnits a b c *
         (diagUnits 1 s t)⁻¹) * (GeneralLinearGroup.scalar (Fin 3) l)⁻¹) * g⁻¹ := by group
     _ = g * diagUnits a b c * g⁻¹ := by
-      rw [diagUnits_comm 1 s t a b c, mul_inv_cancel_right, scalar_conj]
+      rw [Sec12.KS128Move.diagUnits_comm 1 s t a b c, mul_inv_cancel_right, scalar_conj]
 
 theorem comm_cycThree_conj {g y : GL (Fin 3) K} {l s t : Kˣ}
     (hy : g⁻¹ * y * g = GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t) :
@@ -58,7 +54,7 @@ theorem comm_cycThree_conj {g y : GL (Fin 3) K} {l s t : Kˣ}
     (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar l cycThree).eq
   have h1 := Sec4.cycThree_conj_diagUnits (K := K) 1 s t
   have h2 : diagUnits t 1 s * (diagUnits 1 s t)⁻¹ = diagUnits t s⁻¹ (s * t⁻¹) := by
-    rw [Sec4.diagUnits_inv, Sec4.diagUnits_mul, inv_one, mul_one, one_mul]
+    rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv, Sec4.diagUnits_mul, inv_one, mul_one, one_mul]
   rw [hy']
   calc g * cycThree * g⁻¹ * (g * (GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t) * g⁻¹) *
         (g * cycThree * g⁻¹)⁻¹ *
@@ -71,26 +67,10 @@ theorem comm_cycThree_conj {g y : GL (Fin 3) K} {l s t : Kˣ}
       group
     _ = g * diagUnits t s⁻¹ (s * t⁻¹) * g⁻¹ := by rw [h1, h2, scalar_conj]
 
-theorem zpow_pow_three {M : Type*} [Group M] {a : M} (h : a ^ 3 = 1) (i : ℤ) : (a ^ i) ^ 3 = 1 := by
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]
-
 theorem diagUnits_pow_three {a b c : Kˣ} (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) (hc : c ^ 3 = 1) :
     diagUnits a b c ^ 3 = 1 := by
   rw [pow_succ, pow_succ, pow_one, Sec4.diagUnits_mul, Sec4.diagUnits_mul, ← pow_two, ← pow_two,
-    ← pow_two, ← pow_succ, ← pow_succ, ← pow_succ, ha, hb, hc, Sec4.diagUnits_one]
-
-theorem mk_diagTau_ne_one {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) :
-    ProjGenLinGroup.mk (diagTau hτ) ≠ 1 := by
-  intro h2
-  rw [ProjGenLinGroup.mk_eq_one, GeneralLinearGroup.center_eq_range_scalar] at h2
-  obtain ⟨t, ht⟩ := h2
-  have e0 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 0 0) ht
-  have e2 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 2 2) ht
-  simp only [Sec4.coe_scalar_eq_smul, Sec4.coe_diagTau] at e0 e2
-  simp at e0 e2
-  rw [e2] at e0
-  simp at e0
-  exact hτ1 e0.symm
+    ← pow_two, ← pow_succ, ← pow_succ, ← pow_succ, ha, hb, hc, Sec12.KS128Move.diagUnits_one]
 
 theorem mk_cycThree_not_mem_zpowers {τ : K} (hτ : τ ^ 3 = 1) :
     ProjGenLinGroup.mk (cycThree : GL (Fin 3) K) ∉
@@ -111,7 +91,7 @@ theorem mk_cycThree_not_mem_zpowers {τ : K} (hτ : τ ^ 3 = 1) :
     rw [Sec4.diagTau_eq_diagUnits hτ hτ0]
     rfl
   have e11 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 1 1) ht
-  rw [hdiag, ← map_zpow, ← map_inv, Units.val_mul, Sec4.coe_diagHom, Sec4.coe_scalar_eq_smul,
+  rw [hdiag, ← map_zpow, ← map_inv, Units.val_mul, Sec4.coe_diagHom, coe_scalar_eq_smul,
     Sec4.coe_cycThree] at e11
   simp [Matrix.mul_apply, Matrix.diagonal] at e11
 
@@ -162,7 +142,7 @@ theorem exists_isF138N {A : Subgroup G} {c : G} {L E : Subgroup G} (hH : Hyp138 
   have hq2 := two_lt_of_mulEquiv
     (Sec6.isQuasisimple_of_mem_thetaComponentsAt h.mem_thetaComponentsAt) hK hq e
   have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-    Sec13.center_eq_bot_of_mulEquiv e (Sec13.center_projImage_slPi hK hq hq2)
+    GorensteinWalter.center_eq_bot_of_mulEquiv e (Sec13.center_projImage_slPi hK hq hq2)
   have hcL : c ∉ L := Sec13.not_mem_of_center_eq_bot h hZ
   have hc3 : c ^ 3 = 1 := h.isElemAbelian.2 c h.mem_A
   have hLc : ∀ l ∈ L, l * c = c * l := fun l hl =>
@@ -215,7 +195,7 @@ theorem exists_isF138N {A : Subgroup G} {c : G} {L E : Subgroup G} (hH : Hyp138 
     apply e.injective
     apply Subtype.ext
     rw [map_pow, map_one, Subgroup.coe_pow, Subgroup.coe_one, he₂, ← map_pow, conj_pow,
-      Sec4.cycThree_pow_three, mul_one, mul_inv_cancel, map_one]
+      RonanItem137PGL.cycThree_cube, mul_one, mul_inv_cancel, map_one]
   have hy12 : y₁ * y₂ = y₂ * y₁ := by
     apply e.injective
     apply Subtype.ext
@@ -234,7 +214,7 @@ theorem exists_isF138N {A : Subgroup G} {c : G} {L E : Subgroup G} (hH : Hyp138 
     have h2 : ((e y₁ : projImage (slPi π 3 (p ^ f) K)) : ProjGenLinGroup (Fin 3) K) = 1 := by
       rw [h1, map_one, Subgroup.coe_one]
     rw [he₁, map_mul, map_mul, map_inv] at h2
-    apply mk_diagTau_ne_one hτ hτ1
+    apply Sec14.L3PGL.mk_d_ne_one hτ hτ1
     calc ProjGenLinGroup.mk (diagTau hτ) = (ProjGenLinGroup.mk g)⁻¹ *
           (ProjGenLinGroup.mk g * ProjGenLinGroup.mk (diagTau hτ) * (ProjGenLinGroup.mk g)⁻¹) *
           ProjGenLinGroup.mk g := by group
@@ -334,7 +314,7 @@ theorem exists_isF138N {A : Subgroup G} {c : G} {L E : Subgroup G} (hH : Hyp138 
   set Y : Subgroup G := S.map L.subtype with hYdef
   have hYL : Y ≤ L := Subgroup.map_subtype_le S
   have hYN : Y ≤ Subgroup.normalizer (E : Set G) := Subgroup.map_le_iff_le_comap.mpr hSM
-  have hYab' : CFSG.Assembly.IsElemAbelian 3 Y := Sec13.isElemAbelian_map hSab L.subtype
+  have hYab' : CFSG.Assembly.IsElemAbelian 3 Y := Quasithin.H.ZTrans.isElemAbelian_map_hom hSab L.subtype
   have hYcard : Nat.card Y = 9 := by
     rw [hYdef, Subgroup.card_map_of_injective L.subtype_injective, hS9, hY9]
   have hcY : c ∉ Y := fun hc => hcL (hYL hc)

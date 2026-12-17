@@ -29,14 +29,6 @@ noncomputable def centralQuotientEquiv (hQ : CFSG.IsQuasisimple Q) {A : Subgroup
       QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   exact QuotientGroup.liftEquiv _ hφ hφker.symm
 
-theorem statedClassicalModel_psp_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    {n p f : ℕ} (h : StatedClassicalModel Y .PSp n p f) : StatedClassicalModel X .PSp n p f :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm h
-
-theorem statedClassicalModel_psl_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    {n p f : ℕ} (h : StatedClassicalModel Y .PSL n p f) : StatedClassicalModel X .PSL n p f :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm h
-
 theorem odd_card_center_quotient_twoPart [Finite Q] {A : Subgroup Q} [A.Normal]
     (hA : A = twoPart (center Q) le_rfl) (hQ : CFSG.IsQuasisimple Q) :
     Odd (Nat.card (center (Q ⧸ A))) := by
@@ -103,13 +95,13 @@ theorem perfect_full_central_covers_trivial
   have hperfo : Group.IsPerfect (Q ⧸ Z2) := hQo.1
   have hcen : center (Q ⧸ Z2) = ⊥ := by
     rcases h with ⟨f, hf, hmodel⟩ | ⟨n, hn, hmodel⟩
-    · have hm := CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel
+    · have hm := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical
         (by decide : StatedLieTag.PSp ∈ classicalTags) hmodel
-      have hm' := statedClassicalModel_psp_of_mulEquiv e.symm hm
+      have hm' := Unc25Small.statedClassicalModel_psp_of_mulEquiv e.symm hm
       exact (even_symplectic_odd_cover_catalog_step hQo hodd hm').1
-    · have hm := CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel
+    · have hm := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical
         (by decide : StatedLieTag.PSL ∈ classicalTags) hmodel
-      obtain ⟨-, K, hK, hfin, hcard, ⟨e'⟩⟩ := statedClassicalModel_psl_of_mulEquiv e.symm hm
+      obtain ⟨-, K, hK, hfin, hcard, ⟨e'⟩⟩ := Unc25Small.statedClassicalModel_psl_of_mulEquiv e.symm hm
       have hK2 : Nat.card K = 2 := by rw [hcard, pow_one]
       have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two (le_refl 1) hcard
       obtain ⟨φ, -, -, hD⟩ := even_linear_perfect_odd_cover_map (K := K) (n := n) (by omega) hodd e'

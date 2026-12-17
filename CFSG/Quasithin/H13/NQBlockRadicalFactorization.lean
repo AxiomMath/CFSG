@@ -15,32 +15,6 @@ variable {G : Type} [Group G]
 
 section Transport
 
-theorem coe_mem_normalizer_map {V : Subgroup G} {J : Subgroup ↥V} {a : ↥V}
-    (ha : a ∈ normalizer (J : Set ↥V)) : (a : G) ∈ normalizer (J.map V.subtype : Set G) := by
-  rw [mem_normalizer_iff]
-  intro g
-  constructor
-  · rintro ⟨j, hj, rfl⟩
-    exact ⟨a * j * a⁻¹, (mem_normalizer_iff.mp ha j).mp hj, rfl⟩
-  · rintro ⟨j', hj', hjg⟩
-    have hgV : g ∈ V := by
-      have e : g = (a : G)⁻¹ * j' * a := by
-        change (j' : G) = a * g * (a : G)⁻¹ at hjg
-        rw [hjg]
-        group
-      rw [e]
-      exact mul_mem (mul_mem (inv_mem a.2) j'.2) a.2
-    refine ⟨⟨g, hgV⟩, (mem_normalizer_iff.mp ha ⟨g, hgV⟩).mpr ?_, rfl⟩
-    have e : a * ⟨g, hgV⟩ * a⁻¹ = j' := Subtype.ext hjg.symm
-    rw [e]
-    exact hj'
-
-theorem coe_mem_centralizer_map {V : Subgroup G} {U : Subgroup ↥V} {b : ↥V}
-    (hb : b ∈ centralizer (U : Set ↥V)) : (b : G) ∈ centralizer (U.map V.subtype : Set G) := by
-  rw [mem_centralizer_iff]
-  rintro _ ⟨u, hu, rfl⟩
-  exact congrArg Subtype.val ((mem_centralizer_iff.mp hb) u hu)
-
 theorem map_quasithinOmegaOneCenter_subgroupOf {V R : Subgroup G} (hRV : R ≤ V) :
     (quasithinOmegaOneCenter (R.subgroupOf V)).map V.subtype = quasithinOmegaOneCenter R := by
   rw [quasithinOmegaOneCenter, quasithinOmegaOneCenter, MonoidHom.map_closure]

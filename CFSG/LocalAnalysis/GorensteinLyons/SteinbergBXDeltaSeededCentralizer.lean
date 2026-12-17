@@ -6,6 +6,9 @@ public import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.LocalAnalysis.LargeEvenClassification.Helpers
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -24,78 +27,9 @@ variable {G : Type*} [Group G]
   {R | IsPGroup 2 R ∧ S₀ ≤ R ∧ B ≤ normalizer (R : Set G) ∧
     2 ≤ CFSG.Open.pRank p (B ⊓ centralizer (R : Set G))}
 
-theorem isElemAbelian_of_le_elem {p : ℕ} {B E : Subgroup G} (hEB : E ≤ B)
-    (hB : IsElemAbelian p B) : IsElemAbelian p E := CFSG.Open.IsElemAbelian.mono hB hEB
-
-theorem isPGroup_of_isElemAbelian' {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) :
-    IsPGroup p E := CFSG.Open.IsElemAbelian.isPGroup hE
-
 theorem two_le_pRank_of_plane [Finite G] {p : ℕ} (hp : 1 < p) {C E : Subgroup G} (hEC : E ≤ C)
     (hE : IsElemAbelian p E) (hEcard : Nat.card E = p ^ 2) : 2 ≤ CFSG.Open.pRank p C :=
   CFSG.SectionRank.le_pRank hp hEC hE hEcard
-
-theorem mem_normalizer_sup_of_mem {S T : Subgroup G} {g : G} (hS : g ∈ normalizer (S : Set G))
-    (hT : g ∈ normalizer (T : Set G)) : g ∈ normalizer ((S ⊔ T : Subgroup G) : Set G) := by
-  have key : ∀ h : G, h ∈ normalizer (S : Set G) → h ∈ normalizer (T : Set G) →
-      ∀ y ∈ S ⊔ T, h * y * h⁻¹ ∈ S ⊔ T := by
-    intro h hhS hhT y hy
-    have hle : S ⊔ T ≤ (S ⊔ T).comap (MulAut.conj h).toMonoidHom := by
-      refine sup_le (fun s hs => ?_) (fun t ht => ?_)
-      · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-        exact mem_sup_left ((mem_normalizer_iff.mp hhS s).mp hs)
-      · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-        exact mem_sup_right ((mem_normalizer_iff.mp hhT t).mp ht)
-    have := hle hy
-    rwa [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
-  rw [mem_normalizer_iff]
-  intro y
-  refine ⟨key g hS hT y, fun hy => ?_⟩
-  have := key g⁻¹ (inv_mem hS) (inv_mem hT) _ hy
-  simpa [mul_assoc] using this
-
-theorem mem_normalizer_centralizer_of_mem' {L : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (L : Set G)) : g ∈ normalizer (centralizer (L : Set G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  rw [mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro hy l hl
-    have hl' : g⁻¹ * l * g ∈ L := by
-      simpa using (mem_normalizer_iff.mp (inv_mem hg) l).mp hl
-    have := hy _ hl'
-    calc l * (g * y * g⁻¹) = g * ((g⁻¹ * l * g) * y) * g⁻¹ := by group
-      _ = g * (y * (g⁻¹ * l * g)) * g⁻¹ := by rw [this]
-      _ = g * y * g⁻¹ * l := by group
-  · intro hy l hl
-    have hl' : g * l * g⁻¹ ∈ L := (mem_normalizer_iff.mp hg l).mp hl
-    have := hy _ hl'
-    calc l * y = g⁻¹ * ((g * l * g⁻¹) * (g * y * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * y * g⁻¹) * (g * l * g⁻¹)) * g := by rw [this]
-      _ = y * l := by group
-
-theorem mem_normalizer_inf_of_mem' {S T : Subgroup G} {g : G} (hS : g ∈ normalizer (S : Set G))
-    (hT : g ∈ normalizer (T : Set G)) : g ∈ normalizer ((S ⊓ T : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hS hT ⊢
-  intro x
-  rw [mem_inf, mem_inf, hS x, hT x]
-
-theorem isPGroup_inSubgroup_pCore (p : ℕ) (Y : Subgroup G) :
-    IsPGroup p (CFSG.inSubgroup (CFSG.pCore p) Y) :=
-  CFSG.pCore_isPGroup.map Y.subtype
-
-theorem le_normalizer_inSubgroup_pCore (p : ℕ) (Y : Subgroup G) :
-    Y ≤ normalizer (CFSG.inSubgroup (CFSG.pCore p) Y : Set G) := by
-  have h := le_normalizer_map (H := CFSG.pCore p Y) Y.subtype
-  rw [normalizer_eq_top, ← MonoidHom.range_eq_map, range_subtype] at h
-  exact h
-
-theorem le_inSubgroup_pCore_of_normal {p : ℕ} {Y T : Subgroup G} (hTY : T ≤ Y)
-    (hTn : (T.subgroupOf Y).Normal) (hT : IsPGroup p T) :
-    T ≤ CFSG.inSubgroup (CFSG.pCore p) Y := by
-  have hle : T.subgroupOf Y ≤ CFSG.pCore p Y :=
-    le_sSup ⟨hTn, hT.comap_of_injective Y.subtype Y.subtype_injective⟩
-  have h := map_mono (f := Y.subtype) hle
-  rwa [subgroupOf_map_subtype, inf_of_le_left hTY] at h
 
 theorem le_inSubgroup_pCore_of_le_centralizer {p : ℕ} {Y X : Subgroup G}
     (hY : IsCharacteristicP p Y) (hXY : X ≤ Y)
@@ -112,7 +46,7 @@ theorem inSubgroup_pCore_ne_bot_of_isPLocal {Y : Subgroup G} (hY : IsPLocal 2 Y)
     CFSG.inSubgroup (CFSG.pCore 2) Y ≠ ⊥ := by
   obtain ⟨T, hT1, hT2, rfl⟩ := hY
   intro h
-  have hle := le_inSubgroup_pCore_of_normal le_normalizer normal_in_normalizer hT2
+  have hle := RankThree.PartTwo.Sec21.Item211Lie2Proof.le_inSubgroup_pCore_of_normal' le_normalizer normal_in_normalizer hT2
   rw [h, le_bot_iff] at hle
   exact hT1 hle
 
@@ -236,7 +170,7 @@ theorem delta_seeded_maximal_local_rank_two_centralizer [Finite G] [IsSimpleGrou
     have hES : E ≤ centralizer (S : Set G) := hEA.trans hAS
     have hSE : S ≤ centralizer (E : Set G) := le_centralizer_iff.mp hES
     have hST : S ≤ normalizer (T : Set G) := fun s hs =>
-      mem_normalizer_inf_of_mem' (hYQ (hHY (le_normalizer hs)))
+      mem_normalizer_inf_of_mem (hYQ (hHY (le_normalizer hs)))
         (le_normalizer (hSE hs))
     have hR2 : IsPGroup 2 (S ⊔ T : Subgroup G) :=
       hS2.to_sup_of_normal_right' (hQ2.to_le inf_le_left) hST
@@ -246,8 +180,8 @@ theorem delta_seeded_maximal_local_rank_two_centralizer [Finite G] [IsSimpleGrou
       intro e he
       exact congrArg Subtype.val (hBel.1.is_comm.comm ⟨e, hEA.trans hAB he⟩ ⟨b, hb⟩)
     have hBR : B ≤ normalizer ((S ⊔ T : Subgroup G) : Set G) := fun b hb =>
-      mem_normalizer_sup_of_mem (hBS hb)
-        (mem_normalizer_inf_of_mem' (hYQ (hHY (hBS hb))) (le_normalizer (hBE hb)))
+      mem_normalizer_sup' (hBS hb)
+        (mem_normalizer_inf_of_mem (hYQ (hHY (hBS hb))) (le_normalizer (hBE hb)))
     have hER : E ≤ B ⊓ centralizer ((S ⊔ T : Subgroup G) : Set G) := by
       refine le_inf (hEA.trans hAB) (le_centralizer_iff.mpr (sup_le ?_ ?_))
       · exact hSE
@@ -255,10 +189,10 @@ theorem delta_seeded_maximal_local_rank_two_centralizer [Finite G] [IsSimpleGrou
     have hRfam : S ⊔ T ∈ deltaSeededFamily p B S₀ :=
       ⟨hR2, hS₀S.trans le_sup_left, hBR, two_le_pRank_of_plane hpp.one_lt hER hE hEcard⟩
     exact le_sup_right.trans (hSmax hRfam le_sup_left)
-  have hAp : IsPGroup p A := isPGroup_of_isElemAbelian' hAel
+  have hAp : IsPGroup p A := IsElemAbelian.isPGroup hAel
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp hAp
   have ha2 : 2 ≤ a := by
-    obtain ⟨E, hEA, -, hEcard⟩ := CFSG.LargeEvenClassification.Helpers.pRank_witness hpp.one_lt A
+    obtain ⟨E, hEA, -, hEcard⟩ := GH74.Uniqueness.SU.SU1.exists_pRank hpp.one_lt A
     have hdvd := card_dvd_of_le hEA
     rw [hEcard, ha] at hdvd
     have := (Nat.pow_dvd_pow_iff_le_right hpp.one_lt).mp hdvd
@@ -316,7 +250,7 @@ theorem delta_seeded_maximal_local_rank_two_centralizer [Finite G] [IsSimpleGrou
     · exact le_inf (hkey Y hY hHY A le_rfl hAel hAcard) inf_le_left
     · exact le_inf inf_le_right (inf_le_left.trans hSA)
   have hSQH : S ≤ CFSG.inSubgroup (CFSG.pCore 2) H :=
-    le_inSubgroup_pCore_of_normal le_normalizer normal_in_normalizer hS2
+    RankThree.PartTwo.Sec21.Item211Lie2Proof.le_inSubgroup_pCore_of_normal' le_normalizer normal_in_normalizer hS2
   have hCH : CFSG.inSubgroup (CFSG.pCore 2) H ⊓ centralizer (A : Set G) = S := by
     rw [hCY H hHloc le_rfl, inf_of_le_left hSQH]
   have hMex : ∃ M : Subgroup G, M ∈ maximalTwoLocalsContaining (H : Set G) := by

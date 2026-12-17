@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.EscapingBlockQuotient
 public import CFSG.LocalAnalysis.ComponentInitial.AlternatingLocalComponents
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -10,19 +11,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial
 open Subgroup CFSG.ComponentClassification
 
 universe u
-
-theorem map_centralizer_singleton_of_injective {G H : Type*} [Group G] [Group H] {f : G →* H}
-    (hf : Function.Injective f) (u : G) :
-    (centralizer ({u} : Set G)).map f = f.range ⊓ centralizer ({f u} : Set H) := by
-  ext y
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    refine ⟨⟨g, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    exact (Subgroup.mem_centralizer_singleton_iff.1 hg).map f
-  · rintro ⟨⟨g, rfl⟩, hy⟩
-    refine ⟨g, Subgroup.mem_centralizer_singleton_iff.2 (hf ?_), rfl⟩
-    rw [map_mul, map_mul]
-    exact Subgroup.mem_centralizer_singleton_iff.1 hy
 
 theorem isQuasisimple_map_of_injective {G H : Type*} [Group G] [Group H] {f : G →* H}
     (hf : Function.Injective f) {Q : Subgroup G} (hQ : CFSG.Assembly.IsQuasisimple Q) :

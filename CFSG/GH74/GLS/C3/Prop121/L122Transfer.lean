@@ -42,12 +42,12 @@ theorem extP_inj : Function.Injective extP := by
 theorem sign_extP (e : Perm (Fin 7)) : sign (extP e) = sign e := by
   simp [extP, Equiv.Perm.decomposeFin.symm_sign]
 
-theorem card_support_extP (e : Perm (Fin 7)) : (extP e).support.card = e.support.card := by
-  have : (extP e).support = e.support.map ⟨Fin.succ, Fin.succ_injective _⟩ := by
+theorem card_support_extP (e : Perm (Fin 7)) : (extP e).supportFinset.card = e.supportFinset.card := by
+  have : (extP e).supportFinset = e.supportFinset.map ⟨Fin.succ, Fin.succ_injective _⟩ := by
     ext i
     refine Fin.cases ?_ (fun j => ?_) i
     · simp [extP_zero]
-    · simp [extP_succ, Equiv.Perm.mem_support]
+    · simp [extP_succ, Equiv.Perm.mem_supportFinset_iff]
   rw [this, Finset.card_map]
 
 theorem exists_extP (σ : Perm (Fin 8)) (h0 : σ 0 = 0) :
@@ -108,10 +108,10 @@ theorem threeCycle_stab_seven {G : Type} [Group G] {K L : Subgroup G} (hKL : K �
     simpa [φ, μ'] using this
   have h2 : lk k = extP π * extP ((ε k : alternatingGroup (Fin 7)) : Perm (Fin 7)) * (extP π)⁻¹ := by
     rw [← hμ, h1, extP_mul, extP_mul, extP_inv]
-  have h3 : (lk k).support.card = 3 := by
-    rw [h2, Equiv.Perm.support_conj, Finset.card_map, card_support_extP]
-    exact Equiv.Perm.IsThreeCycle.card_support hk
-  exact card_support_eq_three_iff.1 h3
+  have h3 : (lk k).supportFinset.card = 3 := by
+    rw [h2, Equiv.Perm.supportFinset_conj, Finset.card_map, card_support_extP]
+    exact Equiv.Perm.IsThreeCycle.card_supportFinset hk
+  exact card_supportFinset_eq_three_iff.1 h3
 
 theorem aut_alt_seven (α : MulAut (alternatingGroup (Fin 7))) :
     ∃ π : Perm (Fin 7), ∀ a : alternatingGroup (Fin 7),

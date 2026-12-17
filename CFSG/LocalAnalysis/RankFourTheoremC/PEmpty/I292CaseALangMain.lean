@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseALinRed
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseALangField
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseALangGraph
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLinearField
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -69,14 +72,6 @@ theorem exists_conj_standard_of_pow {K : Type} [Field K] [Finite K] {n : ℕ} (h
           (conjAut n K H')⁻¹) * (conjAut n K M₁)⁻¹ := by rw [hform, hH']
       _ = _ := by rw [map_mul, _root_.mul_inv_rev]; group
 
-theorem isCyclic_ringEquiv (K : Type) [Field K] [Finite K] : IsCyclic (K ≃+* K) := by
-  obtain ⟨p, f, hp, hf, hK⟩ := exists_card_eq_prime_pow K
-  obtain ⟨σ, -, -, hσ, -⟩ :=
-    CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality hp hf hK
-  refine ⟨⟨σ, fun x => Subgroup.mem_zpowers_iff.1 ?_⟩⟩
-  rw [hσ]
-  exact Subgroup.mem_top x
-
 end I292CaseALang
 
 open Matrix CFSG.LocalAnalysis.ComponentInitial LinearFlag
@@ -84,7 +79,7 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial LinearFlag
 theorem kd292LangConjInput_holds : KD292LangConjInput := by
   intro K _ _ n hn T hT hTD
   classical
-  have : IsCyclic (K ≃+* K) := I292CaseALang.isCyclic_ringEquiv K
+  have : IsCyclic (K ≃+* K) := isCyclic_ringEquiv K
   set φ := ProjectivePlane.linearFieldPart K hn with hφ
   have hφT : ∀ t ∈ T, φ t = 1 → t = 1 := by
     intro t htT h1

@@ -123,7 +123,7 @@ theorem mulVecK_beq_par (k : ℕ) {w : ℕ} (hw : w < 4096) :
     by_cases hp : p < 144 ∧ p % 12 = 0
     · obtain ⟨i, rfl⟩ : ∃ i, p = 12 * i := ⟨p / 12, by omega⟩
       have hi : i < 12 := by omega
-      apply bz_injective
+      apply EvenSmallLie.OmegaEight.NSplit.bz_injective
       rw [bz_parRow12_row k hw hi, h]
       cases w.testBit i <;> decide
     · rw [parRow12, Nat.testBit_and, low12_testBit, decide_eq_false hp, Bool.and_false]
@@ -160,11 +160,11 @@ theorem sumN_congr_lt : ∀ (n : ℕ) {f g : ℕ → ℕ}, (∀ v < n, f v = g v
 
 theorem fixCount_eq_P (k : ℕ) : fixCount k = CFSG.KLie.CT.sumN 4096 fun v =>
     nIf(Nat.beq (parRow12 ((k ^^^ idDiagK) &&& (v * low12))) 0, 1, 0) := by
-  rw [fixCount_eq]
+  rw [fixCount_eq_proved]
   refine sumN_congr_lt 4096 fun v hv => ?_
   have e : Nat.beq (mulVec12K k v) v = Nat.beq (parRow12 ((k ^^^ idDiagK) &&& (v * low12))) 0 := by
     have h := mulVecK_beq_par k hv
-    rw [mulVecK_eq] at h
+    rw [CFSG.KC.O8.mulVecK_eq_proved] at h
     exact h
   rw [e]
 
@@ -306,7 +306,7 @@ theorem mulK_sq_ne_of_sqPreK {j k : ℕ} (hj : j < 12) (h : sqPreK j k = true) :
 
 theorem mulK_sq_bne {j : ℕ} (hj : j < 12) (k : ℕ) :
     (mulK k k != idK) = (sqPreK j k || mul12K k k != ID12) := by
-  rw [← mulK_eq, ← idK_eq]
+  rw [← mulK_eq_proved, ← idK_eq]
   cases hp : sqPreK j k
   · rw [Bool.false_or]
   · rw [Bool.true_or]

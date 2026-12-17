@@ -146,36 +146,6 @@ section DispAuxTits
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Ree
 
 
-private theorem dispAux_titsThreeRank :
-    TableBExcSmallRest.GGTitsThreeRankInput := by
-  have : Fact (Nat.card (ZMod 2) = 2) := ⟨Nat.card_zmod 2⟩
-  have : Finite (reeFixed ReeTag.F4 (ZMod 2) 0) := by
-    have : Finite (ModGL ReeTag.F4.tag (ZMod 2)) := finite_modGL
-    have : Finite (adjointGroup ReeTag.F4.tag (ZMod 2)) := Subtype.finite
-    exact Subtype.finite
-  intro E hE
-  by_contra hle
-  have hle' : 3 ^ 3 ≤ Nat.card ↥E := not_lt.mp hle
-  have hEpg : IsPGroup 3 ↥E := isPGroup_of_isElemAbelian hE
-  obtain ⟨k, hk⟩ := hEpg.exists_card_eq
-  have hk3 : 3 ≤ k := by
-    rw [hk] at hle'
-    exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 3)).mp hle'
-  let e := CFSG.Sporadic.Schreier.Tits.titsDerivedIso (K := ZMod 2)
-  let f : ↥CFSG.Sporadic.Schreier.Tits.titsD →* ↥(reeFixed ReeTag.F4 (ZMod 2) 0) :=
-    (Subgroup.subtype (commutator (reeFixed ReeTag.F4 (ZMod 2) 0))).comp e.symm.toMonoidHom
-  have hf : Function.Injective f :=
-    (Subgroup.subtype_injective (commutator (reeFixed ReeTag.F4 (ZMod 2) 0))).comp
-      e.symm.injective
-  have hmap : IsElemAbelian 3 (E.map f) := CFSG.SectionRank.isElemAbelian_map hE f
-  have hcard : Nat.card ↥(E.map f) = 3 ^ k := by
-    rw [Subgroup.card_map_of_injective hf, hk]
-  have hle2 : k ≤ CFSG.Open.pRank 3 (⊤ : Subgroup ↥(reeFixed ReeTag.F4 (ZMod 2) 0)) :=
-    CFSG.SectionRank.le_pRank (by norm_num) le_top hmap hcard
-  have hpr := CFSG.RankThree.PartTwo.Census.Carrier.Tits.pRank_three_reeFixed (K := ZMod 2)
-    (by norm_num)
-  omega
-
 end DispAuxTits
 
 theorem lup8g_dispatch_label
@@ -347,7 +317,7 @@ theorem lup8g_dispatch_label
   case twF4der =>
     have hs : LargeEvenSplit 3 lab := Or.inr (Or.inr (Or.inr ⟨hlabn, rfl⟩))
     exact (lup8g_rank_contra hS hperf hraw
-      (TableBExcSmallRest.largeEvenLabelAll_card_lt_twF4der dispAux_titsThreeRank
+      (TableBExcSmallRest.largeEvenLabelAll_card_lt_twF4der TableBExcSmallRest.ggTitsThreeRankInput_holds
         Nat.prime_three hlab htag hs)).elim
 
 theorem lup8g_dispatch

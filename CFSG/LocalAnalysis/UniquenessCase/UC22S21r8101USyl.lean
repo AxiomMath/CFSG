@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22S21r8101UBar
 import CFSG.LocalAnalysis.UniquenessCase.UC22S21rU4XI
 import CFSG.LocalAnalysis.UniquenessCase.UC22BarLemmas
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -28,7 +29,7 @@ theorem u81_dvd_card_centralizer {M B : Subgroup G} (hBM : B ≤ M) {r : ℕ} (h
   obtain ⟨Q, hQp, hQmap, hQdisj⟩ := UC6S846.exists_lift_pGroup (uc22p21cPi M)
     (uc22p21c_pi_surjective M) hker hp hp2 (zpowers z) hzp
   have hMO : M ≤ normalizer (pCoreOf 2 M : Set G) :=
-    Subgroup.le_normalizer.trans (UC6S846.normalizer_le_normalizer_pCoreOf M)
+    Subgroup.le_normalizer.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf M)
   have hcomm : ∀ e ∈ B, ∀ a ∈ Q.map M.subtype, e * a * e⁻¹ * a⁻¹ ∈ pCoreOf 2 M := by
     intro e he a ha
     obtain ⟨q, hq, rfl⟩ := Subgroup.mem_map.1 ha
@@ -46,7 +47,7 @@ theorem u81_dvd_card_centralizer {M B : Subgroup G} (hBM : B ≤ M) {r : ℕ} (h
     (hBM.trans hMO) (hQp.map _) hB hcomm
   have hA'c : Nat.card A' = p := by
     rw [Nat.card_congr eA.toEquiv, Subgroup.card_map_of_injective M.subtype_injective,
-      ← UC6S846.card_map_of_disjoint_ker _ Q hQdisj, hQmap, Nat.card_zpowers, hz]
+      ← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint _ Q hQdisj, hQmap, Nat.card_zpowers, hz]
   rw [← hA'c]
   exact Subgroup.card_dvd_of_le hA'C
 

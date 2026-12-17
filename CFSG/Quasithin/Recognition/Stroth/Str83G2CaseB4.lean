@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83G2CaseB3
 public import CFSG.Quasithin.Vol2.Ch10SecA1012P5Core
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -59,7 +60,7 @@ theorem false_of_natural_chief_of_conj_generated
       Odd.of_dvd_nat hDodd (Subgroup.orderOf_dvd_natCard D hd0D)
     have hd0Q : (d0 : G) ∉ pCoreOf 2 H := by
       intro hmem
-      exact hd0neG (CFSG.Quasithin.Vol2.Ch10.SecA.eq_one_of_isPGroup_of_odd
+      exact hd0neG (F53Push.eq_one_of_odd_of_mem
         (pCoreOf_isPGroup 2 H) hmem hodd)
     have hnatstep := hnat L M hstep hXH hncstep
       (CFSG.Quasithin.isElemAbelian_chiefMod hstep hXH hXe.isPGroup)
@@ -131,7 +132,7 @@ theorem str83_partTwo_caseB_false
     intro hbot
     have hB2eq : borelOf L2 S = S ⊓ L2 := by
       rw [hB2D, hbot, sup_bot_eq]
-    refine not_isPGroup_borelOf_of_l2_local hF.1.h2.sylow (by omega) hL2 ?_
+    refine not_isPGroup_borelOf_of_l2 hF.1.h2.sylow (by omega) hL2 ?_
     rw [hB2eq]
     exact hF.1.h2.pgroup.to_le inf_le_left
   set V : Subgroup G := Z1 L1 L2 S with hV

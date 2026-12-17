@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.GMS.S31Two
 public import CFSG.Monster.GMS.Facts.TableIV
 import CFSG.Monster.GMS.NotConj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,16 +12,6 @@ namespace CFSG.Monster.GMS
 open CFSG.Blueprint.NativeSporadic
 
 variable {G : Type} [Group G]
-
-private theorem exists_mem_notMem_finset (E : Subgroup G) (S : Finset G)
-    (h : S.card < Nat.card E) : ∃ x ∈ E, x ∉ S := by
-  by_contra hall
-  push Not at hall
-  have hsub : (E : Set G) ⊆ (S : Set G) := fun x hx => by exact_mod_cast hall x hx
-  have h1 := Set.ncard_le_ncard hsub S.finite_toSet
-  rw [Set.ncard_coe_finset] at h1
-  have h2 : Nat.card E = (E : Set G).ncard := Nat.card_coe_set_eq (E : Set G)
-  omega
 
 private theorem isTwoACls_of_isConj {a b z u z₀ w : G} (hTV : TableV a b z u) (haa : a * a = 1)
     (hnc : ¬ IsConj a z₀) (hz : IsConj z₀ z) (hu : IsConj z₀ u)
@@ -67,7 +58,7 @@ private theorem false_of_subgroup {a b z u z₀ : G} (hTV : TableV a b z u)
       apply hwa
       rw [eq_inv_of_mul_eq_one_right h1]
       exact inv_eq_of_mul_eq_one_right haa
-    exact isTwoACls_of_isConj hTV haa hnc hz hu hwC (orderOf_eq_two_of_mul_self (hE2 w hwE) hw1)
+    exact isTwoACls_of_isConj hTV haa hnc hz hu hwC (orderOf_eq_two' (hE2 w hwE) hw1)
       hwa (hA w hwE hw1) (hA _ (E.mul_mem haE hwE) haw1)
   have hxy1 : x * y ≠ 1 := by
     intro h1

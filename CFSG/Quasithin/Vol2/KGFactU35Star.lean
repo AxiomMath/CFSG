@@ -14,10 +14,6 @@ open HNUnitaryBridge CFSG.RankThree.PartOne.HNB CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.LocalAnalysis.ComponentInitial CFSG.Assembly.LowTwoRank CFSG.RankThree.Classical
 open Matrix
 
-theorem star_of_block (y : unitarySU 5 1 F25 3) (hy5 : y ^ 5 = 1)
-    (hy1 : y ≠ 1) (hyt : y * unitaryInvT f25Data = unitaryInvT f25Data * y) : Star5 y :=
-  Certificates.certificate7153 y hy5 hy1 hyt
-
 theorem star_psu {x t : unitaryPSU f25Data 3}
     (hx : orderOf x = 5) (ht : orderOf t = 2) (htx : t * x = x * t) : Star5 x := by
   set π := unitaryProj f25Data 3 with hπ
@@ -73,7 +69,7 @@ theorem star_psu {x t : unitaryPSU f25Data 3}
     rw [← hy, orderOf_one] at hx'5
     exact absurd hx'5 (by norm_num)
   have hyt : y₀ ^ 6 * t₀ = t₀ * y₀ ^ 6 := ((Commute.pow_left hyt₀ 6)).eq
-  have := (star_of_block (y₀ ^ 6) hy5 hy1 hyt).map π
+  have := (Certificates.certificate7153 (y₀ ^ 6) hy5 hy1 hyt).map π
   rwa [hy] at this
 
 theorem star_of_model {Q : Type} [Group Q]

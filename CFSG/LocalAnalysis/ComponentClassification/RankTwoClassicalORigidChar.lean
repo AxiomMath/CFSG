@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidTheta
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -110,15 +112,6 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem le_normalizer_of_conj_mem {H X : Subgroup G}
-    (h : ∀ x ∈ X, ∀ g ∈ H, x * g * x⁻¹ ∈ H) : X ≤ normalizer (H : Set G) := by
-  intro x hx
-  rw [mem_normalizer_iff]
-  intro g
-  refine ⟨h x hx g, fun hg => ?_⟩
-  have h1 := h x⁻¹ (inv_mem hx) _ hg
-  rwa [inv_inv, show x⁻¹ * (x * g * x⁻¹) * x = g by group] at h1
-
 theorem commutatorElement_mem_of_mem_coset {N X : Subgroup G} (hNX : N ≤ X)
     (hXN : X ≤ normalizer (N : Set G)) {g₁ g₂ l₁ l₂ : G} (hg₁ : g₁ ∈ X) (hg₂ : g₂ ∈ X)
     (hl₁ : l₁ ∈ X) (hl₂ : l₂ ∈ X) (h₁ : l₁⁻¹ * g₁ ∈ N) (h₂ : l₂⁻¹ * g₂ ∈ N)
@@ -211,11 +204,11 @@ theorem le_oQE_of_normal (hle : oXt oe Q₂ ≤ StatedOmega ⇑Q)
     (mem_normalizer_iff.mp (hRN hx) r).mp hr
   set φU := (uBlkHom K oe).toHomUnits
   have hU : (R.subgroupOf (cenM₀ K oe)).map φU = ⊥ := by
-    refine hO₂ _ ?_ (hR2'.map φU) (le_normalizer_of_conj_mem fun Y hY g hg => ?_)
+    refine hO₂ _ ?_ (hR2'.map φU) (HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun Y hY g hg => ?_)
     · rintro _ ⟨r, hr, rfl⟩
       exact uBlk_mem_statedOmega_of_mem_oXt hQ (hR hr) r.2
     · obtain ⟨r, hr, rfl⟩ := hg
-      have hk : oKappaGL oe Y ∈ oXt oe Q₂ := mem_sup_right (mem_sup_right ⟨Y, hY, rfl⟩)
+      have hk : oKappaGL oe Y ∈ oXt oe Q₂ := Subgroup.mem_sup_right (Subgroup.mem_sup_right ⟨Y, hY, rfl⟩)
       have hkC := oKappaGL_mem_cenM₀ (oe := oe) Y
       refine ⟨⟨_, hkC⟩ * r * ⟨_, hkC⟩⁻¹, ?_, ?_⟩
       · rw [SetLike.mem_coe, mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_mul,
@@ -231,9 +224,9 @@ theorem le_oQE_of_normal (hle : oXt oe Q₂ ≤ StatedOmega ⇑Q)
   have hE : ((R.subgroupOf (cenM₀ K oe)).map φE).comap
       (Matrix.SpecialLinearGroup.toGL : SL(2, K) →* GL (Fin 2) K) = ⊥ := by
     refine hSL₂ _ le_top ((hR2'.map φE).comap_of_injective _
-      Matrix.SpecialLinearGroup.toGL_injective) (le_normalizer_of_conj_mem fun A _ B hB => ?_)
+      Matrix.SpecialLinearGroup.toGL_injective) (HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun A _ B hB => ?_)
     obtain ⟨r, hr, hrB⟩ := hB
-    have hk : oRhoTwoGL oe A ∈ oXt oe Q₂ := mem_sup_right (mem_sup_left ⟨A, rfl⟩)
+    have hk : oRhoTwoGL oe A ∈ oXt oe Q₂ := Subgroup.mem_sup_right (Subgroup.mem_sup_left ⟨A, rfl⟩)
     have hkC := oRhoTwoGL_mem_cenM₀ (oe := oe) A
     refine ⟨⟨_, hkC⟩ * r * ⟨_, hkC⟩⁻¹, ?_, ?_⟩
     · rw [SetLike.mem_coe, mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_mul,
@@ -286,7 +279,7 @@ theorem map_oQE [Finite K] (hle : oXt oe Q₂ ≤ StatedOmega ⇑Q)
   have hβn : (N.map β.toMonoidHom).Normal := hNn.map _ β.surjective
   have hR : (N.map β.toMonoidHom).map (oXt oe Q₂).subtype ≤ oQE oe Q₂ := by
     refine le_oQE_of_normal hQ hle hSL₂ hO₂ (map_subtype_le _) ((hN2.map _).map _) ?_
-    refine le_normalizer_of_conj_mem fun x hx g hg => ?_
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun x hx g hg => ?_
     obtain ⟨g', hg', rfl⟩ := hg
     have h1 := hβn.conj_mem g' hg' ⟨x, hx⟩
     refine ⟨_, h1, ?_⟩

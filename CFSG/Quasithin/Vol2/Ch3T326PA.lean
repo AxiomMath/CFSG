@@ -51,7 +51,6 @@ public import CFSG.Quasithin.Background.HSL3Inner
 public import CFSG.Quasithin.Background.SmithB42L2Nat
 public import CFSG.Quasithin.Background.SmithB42Sp4Real
 public import CFSG.Quasithin.Background.SmithB51LnRealB
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecBFacts22
 public import CFSG.Quasithin.Vol2.Ch11SecBK5Base3
 public import CFSG.Quasithin.Vol2.Ch11SecBK5Base4
@@ -65,6 +64,8 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsH
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputs
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+public import Certificates.Certificate7014
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -82,7 +83,7 @@ theorem nat_of_ffSide {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W} {t : Mul
   rcases type_of_ffSide hS hVt hff with ⟨n, hn, hnat⟩ | ⟨-, hnat⟩ | ⟨hA5, -⟩
   · exfalso
     obtain ⟨K, hKf, hKfin, hK, e, -⟩ := exists_equiv_of_binaryNaturalSL hnat
-    have : CharP K 2 := FFC.charP_two_of_card_pow hK
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have : Fintype K := Fintype.ofFinite K
     exact not_isPSL_two_of_isPSL32 hL3 (SmithD37.isPSL_of_mulEquiv hn hK e.symm)
   · exact hnat
@@ -115,7 +116,7 @@ theorem exists_natSide_of_d36 (hA21 : AsA21SQTKSection) (hB42 : AsB42) (h9 : A38
   · have hVt' := D321Base.swapV_fix hS.toD321Base hVt
     have hL3' := isPSL32_conjAutSub t hL3
     exact ⟨conjAutSub t L, V.map t.toMonoidHom, t⁻¹, hS.swapV, hVt',
-      D321Base.swapV_caseIIa hS.toD321Base hU, le_normalizer_Lt hS hAL, hL3',
+      D321Base.swapV_caseIIa hS.toD321Base hU, D321Sit.le_normalizer_Lt hS hAL, hL3',
       nat_of_ffSide hS.swapV hVt' hff hL3'⟩
 
 theorem exists_natSide (hA21 : AsA21SQTKSection) (hB42 : AsB42)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A756e
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -199,7 +200,7 @@ theorem exists_g0
     rw [M755.projOQ_eq_one_iff]
     constructor
     · intro hy
-      exact M755.eq_one_or_eq_of_card_two hcD M755.ptO_129_mem M755.ptO_129_ne hy
+      exact eq_one_or_eq_of_mem_of_card_eq_two hcD M755.ptO_129_mem M755.ptO_129_ne hy
     · rintro (rfl | rfl)
       · exact Subgroup.one_mem _
       · exact M755.ptO_129_mem

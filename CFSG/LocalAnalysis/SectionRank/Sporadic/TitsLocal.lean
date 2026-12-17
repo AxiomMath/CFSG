@@ -39,6 +39,7 @@ public import Certificates.Certificate74
 public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
+import Certificates.Kernel.LocalComp.Tits.Local
 
 public section
 
@@ -51,12 +52,6 @@ open CFSG.Sporadic.Th.Native (ap invT invOK idT compT powT Table allIn wordT)
 open scoped commutatorElement
 
 attribute [local instance] idxAction
-
-theorem tits_sylow3_check : cubicOK titsSylow3 = true :=
-  Certificates.certificate8032.1
-
-theorem tits_sylow5_check : squareOK titsSylow5 = true :=
-  Certificates.certificate8032.2
 
 namespace TitsLocal
 
@@ -71,23 +66,6 @@ theorem letterG_neg
     by_cases h2 : l < 0 ∧ -l ≤ 4
     · rw [ite_eq_left (by omega), ite_eq_left h2, inv_inv]
     · rw [ite_eq_right h2, ite_eq_right (by omega), ite_eq_right (by omega), inv_one]
-
-theorem g0_mem :
-    g0 K ∈ commutator (reeFixed ReeTag.F4 K 0) := by
-  refine mem_commutator_of_conj_mem (x := z1 K) ?_
-  have h : z1 K * g0 K * (z1 K)⁻¹ = ⁅(z1 K * z2 K) * g1 K * (z1 K * z2 K)⁻¹, g1 K⁆ :=
-    Subtype.ext tits_R2.symm
-  rw [h]
-  exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
-
-theorem g1_sq_mem :
-    g1 K ^ 2 ∈ commutator (reeFixed ReeTag.F4 K 0) := by
-  refine mem_commutator_of_conj_mem (x := z2 K) ?_
-  have h : z2 K * g1 K ^ 2 * (z2 K)⁻¹ =
-      ⁅z1 K * g1 K * (z1 K)⁻¹, (z2 K * z1 K) * g0 K * (z2 K * z1 K)⁻¹⁆ :=
-    Subtype.ext tits_R1.symm
-  rw [h]
-  exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
 
 theorem wordG_append
     (w w' : List ℤ) :
@@ -148,7 +126,7 @@ theorem tword_mem
   refine list_prod_mem fun g hg => ?_
   obtain ⟨k, hk, rfl⟩ := List.mem_map.1 hg
   have hk' : k < tLetters.size := by simpa using List.all_eq_true.1 hw k hk
-  exact mem_of_isManifest ((allIn_eq_true.1 hT) k (Nat.zero_le _) hk')
+  exact mem_of_isManifest ((KS.PK.mth_allIn_iff.1 hT) k (Nat.zero_le _) hk')
 
 section Tables
 
@@ -169,7 +147,7 @@ theorem eq_of_eqOn
     apply sep
     intro t ht
     have hlt := checkPts_lt t ht
-    have := (allIn_eq_true.1 he) t (Nat.zero_le _) ht
+    have := (KS.PK.mth_allIn_iff.1 he) t (Nat.zero_le _) ht
     rw [beq_iff_eq, hP _ hlt, hQ _ hlt] at this
     rw [idx_mul, this, idx_inv_idx]
   rw [inv_mul_eq_one] at h1
@@ -181,7 +159,7 @@ theorem ne_of_eqOn_eq_false
     (hQ : Rep nPts Q h) (he : eqOn P Q = false) : g ≠ h := by
   rintro rfl
   have : eqOn P Q = true := by
-    refine allIn_eq_true.2 fun t _ ht => ?_
+    refine KS.PK.mth_allIn_iff.2 fun t _ ht => ?_
     have hlt := checkPts_lt t ht
     rw [beq_iff_eq, hP _ hlt, hQ _ hlt]
   rw [this] at he
@@ -287,7 +265,7 @@ theorem injective_cube
     have h2 : (j : ℕ) = j' := by omega
     have h3 : (m : ℕ) = m' := by omega
     rw [Fin.ext h1, Fin.ext h2, Fin.ext h3]
-  have hc := (allIn_eq_true.1 ((allIn_eq_true.1 hnf) _ (Nat.zero_le _) hu)) _ (Nat.zero_le _) hv
+  have hc := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 hnf) _ (Nat.zero_le _) hu)) _ (Nat.zero_le _) hv
   beta_reduce at hc
   rw [Bool.or_eq_true, beq_iff_eq, Bool.not_eq_true'] at hc
   rcases hc with hc | hc
@@ -318,7 +296,7 @@ theorem injective_sq
     have h1 : (i : ℕ) = i' := by omega
     have h2 : (j : ℕ) = j' := by omega
     rw [Fin.ext h1, Fin.ext h2]
-  have hc := (allIn_eq_true.1 ((allIn_eq_true.1 hnf) _ (Nat.zero_le _) hu)) _ (Nat.zero_le _) hv
+  have hc := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 hnf) _ (Nat.zero_le _) hu)) _ (Nat.zero_le _) hv
   beta_reduce at hc
   rw [Bool.or_eq_true, beq_iff_eq, Bool.not_eq_true'] at hc
   rcases hc with hc | hc
@@ -459,7 +437,7 @@ theorem Tits_sylow3_cubic_witness
       h * x * h⁻¹ = x ^ 1 * y ^ 2 * ⁅x, y⁆ ^ 0 ∧
       h * y * h⁻¹ = x ^ 2 * y ^ 2 * ⁅x, y⁆ ^ 0 ∧
       h * ⁅x, y⁆ * h⁻¹ = ⁅x, y⁆ ^ 1 :=
-  TitsLocal.cubic_of_cubicOK hK titsSylow3 tits_sylow3_check rfl
+  TitsLocal.cubic_of_cubicOK hK titsSylow3 CertificateChecks.KernelLC.Tits.sylow3 rfl
 
 theorem Tits_sylow5_square_witness
     (hK : Nat.card K = 2) :
@@ -468,6 +446,6 @@ theorem Tits_sylow5_square_witness
       Nat.card (Subgroup.closure ({x, y} : Set (commutator (reeFixed ReeTag.F4 K 0)))) =
         5 ^ 2 ∧
       h * x * h⁻¹ = x ^ 3 * y ^ 3 ∧ h * y * h⁻¹ = x ^ 4 * y ^ 2 :=
-  TitsLocal.square_of_squareOK hK titsSylow5 tits_sylow5_check rfl
+  TitsLocal.square_of_squareOK hK titsSylow5 CertificateChecks.KernelLC.Tits.sylow5 rfl
 
 end CFSG.SectionRank

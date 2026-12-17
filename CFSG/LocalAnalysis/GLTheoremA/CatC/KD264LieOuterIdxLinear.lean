@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieOuterIdx
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieOuterLinear
 public import CFSG.Adapters.CatalogueFieldBridges.Linear
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_4
 
 public section
 
@@ -53,7 +54,7 @@ private theorem exists_quotient_center_catalogue_projectiveSL {n : ℕ} (hn : 2 
     have : IsSimpleGroup ↥T := eProj.isSimpleGroup
     have hnaT : ∃ x y : ↥T, x * y ≠ y * x :=
       ⟨eProj.symm a, eProj.symm b, fun h => hb (by simpa using congrArg eProj h)⟩
-    exact CFSG.CGT.Timmesfeld75.center_eq_bot_of_simple_nonabelian ↥T hnaT
+    exact RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.center_eq_bot_of_simple_nonabelian ↥T hnaT
   by_cases h2 : n = 2 ∧ Nat.card ↥k = 2
   · obtain ⟨rfl, hk2⟩ := h2
     obtain ⟨q, hv, hq7, ⟨ePi⟩⟩ := nonempty_projectiveSL_three_mulEquiv_catalogue hk2
@@ -124,7 +125,7 @@ private theorem exists_quotient_center_catalogue_psl2 {F : Type} [Field F] [Fini
     have : IsSimpleGroup ↥T := eT.isSimpleGroup
     have hnaT : ∃ x y : ↥T, x * y ≠ y * x :=
       ⟨eT.symm a, eT.symm b, fun h => hb (by simpa using congrArg eT h)⟩
-    exact CFSG.CGT.Timmesfeld75.center_eq_bot_of_simple_nonabelian ↥T hnaT
+    exact RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.center_eq_bot_of_simple_nonabelian ↥T hnaT
   by_cases h45 : Nat.card ↥k = 4 ∨ Nat.card ↥k = 5
   · obtain ⟨ePi⟩ := nonempty_psl2_mulEquiv_alternating_five h45
     let i : TauCeti.CFSGIndex := .alternating 5 (by norm_num)

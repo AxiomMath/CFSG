@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2HFacts
 public import CFSG.Quasithin.Vol2.Ch8Sec3InputZ
 public import CFSG.Quasithin.Vol2.Ch7Lem761End
 public import CFSG.Quasithin.Vol2.Ch8Sec2Statements
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,26 +28,6 @@ theorem le_normalizer_of_case82 (h711n : Stmt7_1_1_normal) (hyp : Hyp7_0_2 G T L
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
       (Or.inl h))))))))))
 
-theorem inf_center_ne_bot_of_82 {N : Subgroup G} (hT : IsPGroup 2 T) (hNT : N ≤ T)
-    (hTN : T ≤ Subgroup.normalizer (N : Set G)) (hN : N ≠ ⊥) :
-    N ⊓ (T ⊓ Subgroup.centralizer (T : Set G)) ≠ ⊥ := by
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hnormal : (N.subgroupOf T).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hTN
-  have hne : N.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hN
-    rw [← Subgroup.map_subgroupOf_eq_of_le hNT, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  have hyC : (y : G) ∈ Subgroup.centralizer (T : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩)
-  intro h
-  have hmem : (y : G) ∈ N ⊓ (T ⊓ Subgroup.centralizer (T : Set G)) := ⟨hy.1, y.2, hyC⟩
-  rw [h, Subgroup.mem_bot] at hmem
-  exact hy1 (Subtype.ext (Subtype.ext hmem))
-
 theorem inf_centralizer_eq_bot_of_82 (h3109 : Stmt3_2_10_nine) (h37 : A37ForSQTK)
     (h38 : A38ForSQTK) (h39 : A39ForSQTK) (hyp : Hyp7_0_2 G T L I)
     (hV : IsElemAbelian 2 (fsuV T I))
@@ -54,7 +35,7 @@ theorem inf_centralizer_eq_bot_of_82 (h3109 : Stmt3_2_10_nine) (h37 : A37ForSQTK
     (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
     T ⊓ Subgroup.centralizer (L : Set G) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hL0 : fsuL0 T L = L := fsuL0_eq_of_le_normalizer hTL
+  have hL0 : fsuL0 T L = L := Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer hTL
   have hJ := thompsonJ_le_centralizer_fsuV h37 h38 h39 hyp hV hN
   have hVp : IsVplus T L I (fsuV T I) := Or.inr ⟨fun h => h.1 hL0.symm, rfl⟩
   obtain ⟨h1, -⟩ := h3109 G T L I (fsuV T I) hyp.fsu hVp hJ
@@ -91,7 +72,7 @@ theorem inf_centralizer_eq_bot_of_82 (h3109 : Stmt3_2_10_nine) (h37 : A37ForSQTK
         calc l * x = t⁻¹ * ((t * l * t⁻¹) * (t * x * t⁻¹)) * t := by group
           _ = t⁻¹ * ((t * x * t⁻¹) * (t * l * t⁻¹)) * t := by rw [h2]
           _ = x * l := by group
-  have h2 := inf_center_ne_bot_of_82 hT inf_le_left hTN hne
+  have h2 := inf_center_ne_bot' hT inf_le_left hTN hne
   set N := T ⊓ Subgroup.centralizer (L : Set G) ⊓ (T ⊓ Subgroup.centralizer (T : Set G)) with hNdef
   have hNp : IsPGroup 2 ↥N := hT.to_le (inf_le_left.trans inf_le_left)
   have hNc : 2 ∣ Nat.card ↥N := by
@@ -145,7 +126,7 @@ theorem exists_fixT_eq_zpowers_of_82 (hfix : HFixSylow82) (hyp : Hyp7_0_2 G T L 
     (hfsu.sylow.1.of_equiv (Subgroup.subgroupOfEquivOfLe hTV).symm).map _
   have hcong := hA2.card_modEq_card_fixedPoints ↥(fsuV T I)
   have hVeven : 2 ∣ Nat.card ↥(fsuV T I) := by
-    rcases (isPGroup_of_isElemAbelian_two hV).card_eq_or_dvd with h | h
+    rcases (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hV).card_eq_or_dvd with h | h
     · exact absurd (Subgroup.card_eq_one.mp h) (fsuV_ne_bot hfsu)
     · exact h
   have hfixeq : Nat.card ↑(MulAction.fixedPoints ↥(autOn T (fsuV T I)) ↥(fsuV T I)) =
@@ -168,14 +149,14 @@ theorem exists_fixT_eq_zpowers_of_82 (hfix : HFixSylow82) (hyp : Hyp7_0_2 G T L 
       refine ⟨⟨x, hxV⟩, ?_, rfl⟩
       rintro _ ⟨⟨t, htN⟩, htT, rfl⟩
       apply Subtype.ext
-      rw [CFSG.QuasithinUnique.Setup.coe_conjAct_apply]
+      rw [F95gens_conjAct_apply]
       change t * x * t⁻¹ = x
       rw [Subgroup.mem_centralizer_iff.mp hxC t htT, mul_inv_cancel_right]
     · rintro ⟨⟨x, hxV⟩, hfx, rfl⟩
       refine ⟨hxV, Subgroup.mem_centralizer_iff.mpr fun t ht => ?_⟩
       have h1 := hfx (conjAct (fsuV T I) ⟨t, hTV ht⟩) ⟨⟨t, hTV ht⟩, ht, rfl⟩
       have h2 := congrArg Subtype.val h1
-      rw [CFSG.QuasithinUnique.Setup.coe_conjAct_apply] at h2
+      rw [F95gens_conjAct_apply] at h2
       change t * x * t⁻¹ = x at h2
       calc t * x = t * x * t⁻¹ * t := by group
         _ = x * t := by rw [h2]

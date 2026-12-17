@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.F112Crit.PermBound.Basic
 import Mathlib.Tactic.Abel
 public import CFSG.Quasithin.Recognition.F112Crit.GaloisDescent
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -61,24 +62,6 @@ private theorem smul_mem_avgSub [Fintype Ω] {h2 : ∀ m : M, m + m = 0} {d : Ω
       rw [← e2, sub_sub_cancel]
     rw [e4]
     exact X.sub_mem (hXL l hl _ hf2) e3
-
-private theorem exists_smul_eq_self_ne_zero {G V : Type*} [Group G] [MulAction G V]
-    [AddCommGroup V] [Finite V] (hG : IsPGroup 2 G) (h2 : ∀ a : V, a + a = 0) (A : AddSubgroup V)
-    (hA : ∀ g : G, ∀ a ∈ A, g • a ∈ A) (h0 : ∀ g : G, g • (0 : V) = 0) {a₀ : V}
-    (ha₀ : a₀ ∈ A) (ha₀' : a₀ ≠ 0) : ∃ a ∈ A, a ≠ 0 ∧ ∀ g : G, g • a = a := by
-  let S : SubMulAction G V := ⟨(A : Set V), fun g a ha => hA g a ha⟩
-  have hdvd : 2 ∣ Nat.card S := by
-    have h1 : addOrderOf (⟨a₀, ha₀⟩ : A) = 2 := by
-      rw [AddSubgroup.addOrderOf_mk]
-      exact addOrderOf_eq_prime (by rw [two_nsmul]; exact h2 a₀) ha₀'
-    have h3 : Nat.card S = Nat.card A := Nat.card_congr (Equiv.refl _)
-    rw [h3, ← h1]
-    exact addOrderOf_dvd_natCard _
-  have hfix0 : (⟨0, A.zero_mem⟩ : S) ∈ MulAction.fixedPoints G S := fun g =>
-    Subtype.ext (h0 g)
-  obtain ⟨b, hb, hne⟩ := hG.exists_fixed_point_of_prime_dvd_card_of_fixed_point S hdvd hfix0
-  refine ⟨b.1, b.2, fun h => hne (Subtype.ext h.symm), fun g => ?_⟩
-  exact congrArg Subtype.val (hb g)
 
 private theorem eq_zero_of_mem_avgSub [Fintype Ω] [DecidableEq Ω] {h2 : ∀ m : M, m + m = 0}
     {L : Subgroup H} (htrans : ∀ μ ν : Ω, ∃ l ∈ L, l • μ = ν) (hodd : Odd (Fintype.card Ω))
@@ -360,7 +343,7 @@ theorem two_pow_le_of_avg [Finite Ω] [Finite M] (h2 : ∀ m : M, m + m = 0) {L 
     have hD₂T : D₂ ⊆ T := Finset.mem_powerset.mp hD₂
     by_contra hne
     have hsd : (symmDiff D₁ D₂).Nonempty := by
-      rw [Finset.nonempty_iff_ne_empty]
+      rw [← Finset.ne_empty_iff_nonempty]
       exact fun h => hne (Finset.symmDiff_eq_empty.mp h)
     have hsdT : symmDiff D₁ D₂ ⊆ T := by
       intro μ hμ

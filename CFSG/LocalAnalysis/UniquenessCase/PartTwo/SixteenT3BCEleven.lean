@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC13BCOdd
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Close
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -55,7 +56,7 @@ theorem s16t_oddNcCore_of_case168_11 (D : Data G) {V₀ V L : Subgroup G}
     (CFSG.pCore_isPGroup (p := 7) (G := ↥(Mbar D.M V₀ V hV))).map (Mbar D.M V₀ V hV).subtype
   refine s16c13bc_oddNcCore_of_le_pCoreOf D hV h7σ le_rfl hpg ?_
   intro hcycl
-  exact hxy (UC6.eq_of_card_eq_of_isCyclic hcycl (hcore x hxmem).1 (hcore y hymem).1
+  exact hxy (eq_of_le_of_isCyclic hcycl (hcore x hxmem).1 (hcore y hymem).1
     ((hcore x hxmem).2.trans (hcore y hymem).2.symm))
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

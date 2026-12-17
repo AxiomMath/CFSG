@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.EmbTight
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceAssemblyCentralizers
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76LayerFix
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Foundations.Catalog
 
 public section
 
@@ -19,7 +21,7 @@ theorem le_of_perfect_of_isPGroup_quotient {N P : Subgroup X} [N.Normal]
     (hN : IsPGroup 2 (X ⧸ N)) (hP : ⁅P, P⁆ = P) : P ≤ N := by
   have : Group.IsPerfect ↥P := Subgroup.isPerfect_iff.mpr hP
   have h : N.subgroupOf P = ⊤ := by
-    refine eq_top_of_perfect_two_quotient (E := ↥P) (N.subgroupOf P) fun e => ?_
+    refine eq_top_of_perfect_of_pow_mem (Γ := ↥P) (N.subgroupOf P) fun e => ?_
     obtain ⟨n, hn⟩ := hN ((e : X) : X ⧸ N)
     refine ⟨n, ?_⟩
     rw [Subgroup.mem_subgroupOf, Subgroup.coe_pow, ← QuotientGroup.eq_one_iff,
@@ -234,29 +236,10 @@ open CFSG.LocalAnalysis.ComponentInitial (SchreierFor)
           X ≤ Subgroup.centralizer (Y : Set (MulAut V))
 
 omit [CommGroup V] [Finite V] in
-theorem openIsKGroup_of_isKGroup {X : Type} [Group X] (h : CFSG.IsKGroup X) :
-    CFSG.Open.IsKGroup X := fun K L _ _ hsimple _ => h K (L.subgroupOf K) hsimple
-
-omit [CommGroup V] [Finite V] in
 theorem schreierSections_of_isKGroup (hS : SchreierFor Assembly.InCatalog) {X : Type} [Group X]
     [Finite X] (h : CFSG.IsKGroup X) : LBalance.SchreierSections X :=
   LBalance.SchreierSections.of_isKGroup (fun S _ _ _ hnc hcat => hS S hnc hcat)
     (openIsKGroup_of_isKGroup h)
-
-omit [CommGroup V] [Finite V] in
-theorem isPGroup_quotient_of_sup_eq_top {X : Type} [Group X] {Lx Tx : Subgroup X} [Lx.Normal]
-    (hT : IsPGroup 2 Tx) (hLT : Lx ⊔ Tx = ⊤) : IsPGroup 2 (X ⧸ Lx) := by
-  intro xb
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective xb
-  have hx : x ∈ Lx ⊔ Tx := hLT ▸ Subgroup.mem_top x
-  rw [← SetLike.mem_coe, Subgroup.normal_mul] at hx
-  obtain ⟨l, hl, t, ht, rfl⟩ := hx
-  obtain ⟨k, hk⟩ := hT ⟨t, ht⟩
-  refine ⟨k, ?_⟩
-  rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff l).mpr hl, one_mul, ← QuotientGroup.mk_pow]
-  have : t ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  rw [this]
-  rfl
 
 omit [Finite V] in
 theorem centralizer_subgroupOf_eq {G T : Subgroup (MulAut V)} (hTG : T ≤ G) :
@@ -402,7 +385,7 @@ theorem layerOut_of_cfg (hS : SchreierFor Assembly.InCatalog) (h47 : FourSeven)
     have hQL : CFSG.Open.IsQuasisimple ↥((conjClosure Y G).subgroupOf G) := by
       rw [heq]
       exact hQK
-    exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    exact Open.IsQuasisimple.of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hLG).symm hQL
 
 end Cfg

@@ -1,6 +1,10 @@
 module
 
 public import Mathlib.Algebra.Polynomial.FieldDivision
+import CFSG.Mathlib.Algebra.Polynomial.Degree.TrailingDegree
+import CFSG.Mathlib.Algebra.Polynomial.Reverse
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Shared.Mathlib.Algebra.Polynomial.Reverse
 
 public section
 
@@ -12,29 +16,12 @@ section Reverse
 
 variable {K : Type*} [Field K]
 
-theorem natTrailingDegree_eq_zero_of_coeff_zero_ne {p : K[X]} (h0 : p.coeff 0 ≠ 0) :
-    p.natTrailingDegree = 0 :=
-  natTrailingDegree_eq_zero.mpr (Or.inr h0)
-
-theorem natDegree_reverse_of_coeff_zero_ne {p : K[X]} (h0 : p.coeff 0 ≠ 0) :
-    p.reverse.natDegree = p.natDegree := by
-  rw [reverse_natDegree, natTrailingDegree_eq_zero_of_coeff_zero_ne h0, Nat.sub_zero]
-
 theorem reverse_reverse_of_coeff_zero_ne {p : K[X]} (h0 : p.coeff 0 ≠ 0) :
     p.reverse.reverse = p := by
   calc p.reverse.reverse = reflect p.reverse.natDegree p.reverse := rfl
     _ = reflect p.natDegree (reflect p.natDegree p) := by
       rw [natDegree_reverse_of_coeff_zero_ne h0]; rfl
     _ = p := reflect_reflect
-
-theorem coeff_zero_reverse_ne {p : K[X]} (hp : p ≠ 0) : p.reverse.coeff 0 ≠ 0 := by
-  rw [coeff_zero_reverse]
-  exact leadingCoeff_ne_zero.mpr hp
-
-theorem isUnit_of_natDegree_eq_zero_of_ne_zero {g : K[X]} (hg : g ≠ 0)
-    (hdeg : g.natDegree = 0) : IsUnit g := by
-  rw [isUnit_iff_degree_eq_zero, degree_eq_natDegree hg, hdeg]
-  rfl
 
 theorem irreducible_reverse {p : K[X]} (hp : Irreducible p) (h0 : p.coeff 0 ≠ 0) :
     Irreducible p.reverse := by
@@ -58,10 +45,6 @@ theorem irreducible_reverse {p : K[X]} (hp : Irreducible p) (h0 : p.coeff 0 ≠ 
       have hdeg := natDegree_eq_zero_of_isUnit hu
       rw [natDegree_reverse_of_coeff_zero_ne hh0] at hdeg
       exact isUnit_of_natDegree_eq_zero_of_ne_zero (fun h' => hh0 (by rw [h']; rfl)) hdeg
-
-theorem reverse_C_mul (c : K) (f : K[X]) (hc : c ≠ 0) :
-    (C c * f).reverse = C c * f.reverse := by
-  rw [reverse, reverse, natDegree_C_mul hc, reflect_C_mul]
 
 @[expose] noncomputable def reciprocalPolynomial (h : K[X]) : K[X] :=
   C (h.coeff 0)⁻¹ * h.reverse
@@ -128,3 +111,20 @@ theorem aeval_reciprocalPolynomial_of_unit {A : Type*} [Ring A] [Algebra K A] (u
 end Reverse
 
 end CFSG.RankThree.PartOne.KCOrthogonal
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S172C.Cent
+open Polynomial
+variable {F : Type} [Field F] [Finite F] [CharP F 2]
+
+omit [Finite F] [CharP F 2] in
+public theorem IsPlaneFrame.primary_of_apply_eq_aux1 {h : F[X]} (hirr : Irreducible h)
+    (hmon : h.Monic) (hne : h ≠ X - 1) : h.eval 1 ≠ 0 := by
+  intro h0
+  have h3 : (X - C 1 : F[X]) ∣ h := Polynomial.dvd_iff_isRoot.2 h0
+  have h4 := (irreducible_X_sub_C (1 : F)).associated_of_dvd hirr h3
+  exact hne (by simpa using
+    (Polynomial.eq_of_monic_of_associated (monic_X_sub_C (1 : F)) hmon h4).symm)
+
+end CFSG.LocalAnalysis.GLTheoremA.S172C.Cent

@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.CoprimeCe
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.ExcE6CWCard
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.ExcE6Torus
 public import CFSG.HardMathSupport.Malle.E27Lie.ExcCross.E6TwoPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public noncomputable section
 
@@ -14,7 +16,7 @@ namespace CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.PartOne.KE
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.LieType.SeitzGeneration (e6TwoWord)
-open CFSG.HardMathSupport.Curtis.UnitaryLevi (wordW wordW_append wordW_eq_of_matrix card_centralizer_conj)
+open CFSG.HardMathSupport.Curtis.UnitaryLevi (wordW wordW_append wordW_eq_of_matrix)
 open CFSG.HardMathSupport.Malle.E27Lie.ExcCross (R6 bK6 Lk6 ATw6 mp6 e6A_a_data e6A_b_data
   e6_hQ_a e6_hQ_b nine_dvd_card_closure_words wordW_pow_three_of_mp6 e6XAB e6XAB2 e6ZsAB e6ZsAB2
   e6L2AB e6L2AB2 e6ZsAB_W e6ZsAB2_W e6ZsAB_mem e6ZsAB2_mem e6ZsAB_comm_w e6ZsAB2_comm_w e6Z_ab_D
@@ -23,13 +25,6 @@ open scoped Matrix
 
 section Matrix6
 
-
-theorem weylMat_mul' {τ : Tag} (u v : WeylGroup τ) : weylMat (u * v) = weylMat u * weylMat v :=
-  weylMat_eq_of_smul fun x => by
-    rw [mul_smul, ← weylMat_mulVec v x, ← weylMat_mulVec u, Matrix.mulVec_mulVec]
-
-theorem Atw_mul' {τ : Tag} (u v : WeylGroup τ) : Atw (u * v) = Atw u * Atw v := by
-  simp only [Atw, mul_inv_rev, weylMat_mul', Matrix.transpose_mul]
 
 @[expose] def A6 (x : WeylGroup Tag.E6) : Matrix (Fin 4) (Fin 4) ℤ := E6Bp * Atw x * E6B
 
@@ -42,7 +37,7 @@ theorem Atw_mul_E6B {u : WeylGroup Tag.E6}
     Atw u * E6B = E6B * A6 u := by
   have hc : E6A * Atw u = Atw u * E6A := by
     have := congrArg Atw (Subgroup.mem_centralizer_singleton_iff.1 hu)
-    rw [Atw_mul', Atw_mul', Atw_wE6] at this
+    rw [StandardType.ggKGW5_Atw_mul, StandardType.ggKGW5_Atw_mul, Atw_wE6] at this
     exact this.symm
   have hX : (E6A + 1) * (Atw u * E6B) = 0 := by
     rw [Matrix.add_mul, Matrix.one_mul, ← Matrix.mul_assoc, hc, Matrix.mul_assoc, E6A_mul_B,
@@ -199,7 +194,7 @@ theorem exists_hom_lift (Q : Subgroup (WeylGroup Tag.E6)) (hQ : IsPGroup 3 Q)
 
 theorem isPGroup_closure_pair6 {a b : WeylGroup Tag.E6} (hab : a * b = b * a) (ha : a ^ 3 = 1)
     (hb : b ^ 3 = 1) : IsPGroup 3 (Subgroup.closure ({a, b} : Set (WeylGroup Tag.E6))) := by
-  have hcomm := pair_comm_of_closure6 a b hab
+  have hcomm := pair_comm_of_closure a b hab
   have hcube : ∀ x ∈ Subgroup.closure ({a, b} : Set (WeylGroup Tag.E6)), x ^ 3 = 1 := by
     intro x hx
     induction hx using Subgroup.closure_induction with
@@ -468,7 +463,7 @@ theorem nfixE6TwoNLevel : ∀ (F : Type) [Field F] [Finite F] (L : Type) [Field 
       have h' := mul_inv_eq_one.1 h
       exact mul_left_cancel (h'.trans (mul_one g).symm)
     have hQ := bd6_of_Q6 hFr h3 hg hne _ hconj (by rw [conj_pow, hsb3]; simp)
-    rwa [card_centralizer_conj] at hQ
+    rwa [natCard_centralizer_conj] at hQ
 
 end Final
 

@@ -57,8 +57,8 @@ theorem A2BranchLeft3.a2Branch3 {t : StatedLieTag} {n e : ℕ} (h : A2BranchLeft
   by_cases h₂₁ : ∀ r ∈ R₁, c₂ * r = r * c₂
   · have h₁₂ : ¬ ∀ r ∈ R₂, c₁ * r = r * c₁ := fun h' => hn ⟨h₂₁, h'⟩
     rcases h h3 R₂ h₂ R₁ h₁ c₂ c₁ hc₂ hc₁ ho₂ ho₁ hcomm.symm h₁₂ with ⟨W, hW⟩ | ⟨W, hW⟩
-    · exact Or.inl ⟨W, linearBlockStandardPair_symm hW⟩
-    · exact Or.inr ⟨W, unitaryBlockStandardPair_symm hW⟩
+    · exact Or.inl ⟨W, Generic.linearBlockStandardPair_symm hW⟩
+    · exact Or.inr ⟨W, Generic.unitaryBlockStandardPair_symm hW⟩
   · exact h h3 R₁ h₁ R₂ h₂ c₁ c₂ hc₁ hc₂ ho₁ ho₂ hcomm h₂₁
 
 theorem stdDich3Gen_of_branches {t : StatedLieTag} {n e : ℕ} (hO : OrthBranch3 p t n e)

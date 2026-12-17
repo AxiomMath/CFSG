@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YLemma42T1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -25,13 +30,13 @@ theorem imgOf_mono {X A B : Subgroup G} (h : A ≤ B) : imgOf X A ≤ imgOf X B 
 omit [Finite G] in
 theorem card_imgOf_dvd {X J : Subgroup G} (hJX : J ≤ X) :
     Nat.card (imgOf X J) ∣ Nat.card J := by
-  rw [imgOf, ← card_subgroupOf_of_le hJX]
+  rw [imgOf, ← LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hJX]
   exact Subgroup.card_map_dvd (H := J.subgroupOf X)
     (QuotientGroup.mk' (CFSG.Assembly.oddCore X))
 
 theorem card_imgOf_of_isPGroup {X T : Subgroup G} (hT : IsPGroup 2 T) (hTX : T ≤ X) :
     Nat.card (imgOf X T) = Nat.card T := by
-  rw [imgOf, card_map_of_injOn _ (mk_injOn hT), card_subgroupOf_of_le hTX]
+  rw [imgOf, card_map_of_ker _ (mk_injOn hT), LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hTX]
 
 theorem factorization_card_imgOf {X J : Subgroup G} (hJX : J ≤ X) :
     (Nat.card (imgOf X J)).factorization 2 = (Nat.card J).factorization 2 := by
@@ -57,25 +62,11 @@ theorem isSylowOf_imgOf {X T J : Subgroup G} (hT : IsSylowOf 2 T J) (hJX : J ≤
     factorization_card_imgOf hJX]
 
 omit [Finite G] in
-theorem map_rightConjugate {A B : Type*} [Group A] [Group B] (f : A →* B) (H : Subgroup A)
-    (g : A) : (AschbacherTightEmbedding.rightConjugate H g).map f =
-      AschbacherTightEmbedding.rightConjugate (H.map f) (f g) := by
-  ext y
-  simp only [mem_map, mem_rightConjugate_iff]
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    exact ⟨g * h * g⁻¹, hh, by simp [map_mul, map_inv]⟩
-  · rintro ⟨h, hh, hy⟩
-    refine ⟨g⁻¹ * h * g, by simpa [mul_assoc] using hh, ?_⟩
-    rw [map_mul, map_mul, map_inv, hy]
-    group
-
-omit [Finite G] in
 theorem imgOf_rightConjugate (X J : Subgroup G) (x : X) :
     imgOf X (AschbacherTightEmbedding.rightConjugate J x) =
       AschbacherTightEmbedding.rightConjugate (imgOf X J)
         (QuotientGroup.mk' (CFSG.Assembly.oddCore X) x) := by
-  rw [imgOf, imgOf, rightConjugate_subgroupOf, map_rightConjugate]
+  rw [imgOf, imgOf, rightConjugate_subgroupOf, AschbacherTightEmbedding.right_conjugate_map]
 
 omit [Finite G] in
 theorem sSup_imgΩ {X : Subgroup G} {ΩX : Set (Subgroup G)} (hgen : sSup ΩX = X) :
@@ -101,7 +92,7 @@ theorem sSup_imgΩ {X : Subgroup G} {ΩX : Set (Subgroup G)} (hgen : sSup ΩX = 
 omit [Finite G] in
 theorem oUpperTwoPrime_imgOf {X J : Subgroup G} (hJX : J ≤ X) (hJ : oUpperTwoPrime J = J) :
     oUpperTwoPrime (imgOf X J) = imgOf X J := by
-  apply le_antisymm (oUpperTwoPrime_le _)
+  apply le_antisymm (AS81.oUpper_le' _)
   have h1 : J.subgroupOf X = oUpperTwoPrime (J.subgroupOf X) := by
     rw [oUpperTwoPrime_subgroupOf hJX, hJ]
   intro y hy
@@ -167,14 +158,14 @@ theorem exists_sylow_imgOf_le {X J : Subgroup G} (hJX : J ≤ X)
     {P : Subgroup (X ⧸ CFSG.Assembly.oddCore X)} (hP : IsPGroup 2 P) (hPJ : P ≤ imgOf X J) :
     ∃ T : Subgroup G, IsSylowOf 2 T J ∧ P ≤ imgOf X T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ, hPQ⟩ := exists_isSylowOf_le hP hPJ
+  obtain ⟨Q, hQ, hPQ⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hP hPJ
   obtain ⟨T, hT⟩ := exists_isSylowOf 2 J
-  obtain ⟨k, hk, hkQ⟩ := CFSG.ComponentClassification.Asc76.L26.IsSylowOf.exists_conj_mem
+  obtain ⟨k, hk, hkQ⟩ := ABGTheoremB.V56.exists_mem_conj_of_isSylowOf
     (isSylowOf_imgOf hT hJX) hQ
   obtain ⟨j, hj, rfl⟩ := hk
   have hjJ : (j : G) ∈ J := hj
   refine ⟨AschbacherTightEmbedding.rightConjugate T (j : G)⁻¹, ?_, ?_⟩
-  · have h1 := isSylowOf_rightConjugate hT (j : G)⁻¹
+  · have h1 := FourEight.isSylowOf_rightConjugate' hT (j : G)⁻¹
     rwa [(rightConjugate_eq_self_iff J _).mpr (le_normalizer (inv_mem hjJ))] at h1
   · intro x hx
     have h2 := (hkQ x).mp (hPQ hx)
@@ -210,7 +201,7 @@ theorem comap_eq_oddCore_sup {X : Subgroup G} {P : Subgroup (X ⧸ CFSG.Assembly
       simpa [mul_assoc] using this
     have : x = (x * q⁻¹) * q := by group
     rw [this]
-    exact mul_mem (mem_sup_left h2) (mem_sup_right hq)
+    exact mul_mem (Subgroup.mem_sup_left h2) (Subgroup.mem_sup_right hq)
   · refine sup_le (fun o ho => ?_) (fun q hq => ?_)
     · rw [mem_comap, QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff o).mpr ho]
       exact one_mem _
@@ -247,7 +238,7 @@ theorem odd_card_inf_imgOf (hΩ : Assumption41 Ω) {X J L : Subgroup G} (hJ : J 
   have hsup : O ⊔ P₁ = O ⊔ P₂ := by
     rw [← comap_eq_oddCore_sup hP₁, ← comap_eq_oddCore_sup hP₂]
   have hS₁ : IsSylowOf 2 P₁ (O ⊔ P₂) := hsup ▸ isSylowOf_oddCore_sup hP₁2
-  obtain ⟨c, hc, hcP⟩ := CFSG.ComponentClassification.Asc76.L26.IsSylowOf.exists_conj_mem
+  obtain ⟨c, hc, hcP⟩ := ABGTheoremB.V56.exists_mem_conj_of_isSylowOf
     (isSylowOf_oddCore_sup hP₂2) hS₁
   have hc' : c ∈ ((O ⊔ P₂ : Subgroup X) : Set X) := hc
   rw [normal_mul] at hc'
@@ -307,10 +298,10 @@ theorem dihedral_imgOf (hΩ : Assumption41 Ω) {X J : Subgroup G} (hJ : J ∈ Ω
 
 theorem imgOf_oddCoreIn_le {X J : Subgroup G} (hJX : J ≤ X) :
     imgOf X (oddCoreIn J) ≤ oddCoreIn (imgOf X J) := by
-  apply le_oddCoreIn_of_le_normalizer (imgOf_mono (oddCoreIn_le J))
+  apply AS81.Sec3SHat.le_oddCoreIn_of_odd (imgOf_mono (Asc76X.oddCoreIn_le J))
   · intro y hy
     obtain ⟨x, hx, rfl⟩ := hy
-    apply mem_normalizer_of_map_conj_le
+    apply mem_normalizer_of_map_le
     rintro _ ⟨z, ⟨w, hw, rfl⟩, rfl⟩
     refine ⟨x * w * x⁻¹, ?_, by simp [MulAut.conj_apply]⟩
     have := (mem_normalizer_iff.mp (le_normalizer_oddCoreIn J (show (x : G) ∈ J from hx)) w).mp hw
@@ -318,7 +309,7 @@ theorem imgOf_oddCoreIn_le {X J : Subgroup G} (hJX : J ≤ X) :
     rw [mem_subgroupOf]
     simpa using this
   · exact (odd_card_oddCoreIn J).of_dvd_nat
-      (card_imgOf_dvd ((oddCoreIn_le J).trans hJX))
+      (card_imgOf_dvd ((Asc76X.oddCoreIn_le J).trans hJX))
 
 theorem isTwoNil_imgOf {X J : Subgroup G} (hJX : J ≤ X)
     (hnil : ∀ T, IsSylowOf 2 T J → IsTwoNil J T) {R : Subgroup (X ⧸ CFSG.Assembly.oddCore X)}
@@ -329,7 +320,7 @@ theorem isTwoNil_imgOf {X J : Subgroup G} (hJX : J ≤ X)
     intro k hk
     obtain ⟨x, hx, rfl⟩ := hk
     obtain ⟨o, ho, r, hr, hor⟩ := hnil T hT x hx
-    have hoX : o ∈ X := ((oddCoreIn_le J).trans hJX) ho
+    have hoX : o ∈ X := ((Asc76X.oddCoreIn_le J).trans hJX) ho
     have hrX : r ∈ X := hJX (hT.le hr)
     refine ⟨QuotientGroup.mk' _ ⟨o, hoX⟩, imgOf_oddCoreIn_le hJX
       (Subgroup.mem_map.mpr ⟨⟨o, hoX⟩, ho, rfl⟩), QuotientGroup.mk' _ ⟨r, hrX⟩,
@@ -337,7 +328,7 @@ theorem isTwoNil_imgOf {X J : Subgroup G} (hJX : J ≤ X)
     rw [← map_mul]
     congr 1
     exact Subtype.ext hor
-  obtain ⟨k, hk, hkR⟩ := CFSG.ComponentClassification.Asc76.L26.IsSylowOf.exists_conj_mem
+  obtain ⟨k, hk, hkR⟩ := ABGTheoremB.V56.exists_mem_conj_of_isSylowOf
     (isSylowOf_imgOf hT hJX) hR
   have hReq : R = AschbacherTightEmbedding.rightConjugate (imgOf X T) k⁻¹ := by
     ext x

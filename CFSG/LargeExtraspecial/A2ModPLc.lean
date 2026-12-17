@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.A2ModPLb
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -100,14 +101,14 @@ theorem exists_pointMaps_of_centreMaps (hA : A2Action (transvectionSet n (ZMod 2
     { toFun := c
       map_add' := hc.map_add hA hn hd
       map_smul' := fun a x => by
-        rcases zmod2_eq_zero_or_eq_one a with rfl | rfl
+        rcases zmodTwo_eq_zero_or_one a with rfl | rfl
         · simp only [zero_smul, RingHom.id_apply, hc.1]
         · simp only [one_smul, RingHom.id_apply] }
   let Pd : (Fin n → ZMod 2) →ₗ[ZMod 2] V :=
     { toFun := d
       map_add' := hd.map_add hA hn hc
       map_smul' := fun a φ => by
-        rcases zmod2_eq_zero_or_eq_one a with rfl | rfl
+        rcases zmodTwo_eq_zero_or_one a with rfl | rfl
         · simp only [zero_smul, RingHom.id_apply, hd.1]
         · simp only [one_smul, RingHom.id_apply] }
   have hP : Function.Injective P := hc.injective hA hn3

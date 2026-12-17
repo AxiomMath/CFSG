@@ -39,9 +39,6 @@ theorem le_normalizer_conjClosure_of_le' {Z H K : Subgroup G}
   have := key k⁻¹ (K.inv_mem hk) _ hx
   simpa [mul_assoc] using this
 
-theorem open_pCore_eq (p : ℕ) (X : Type*) [Group X] : CFSG.Open.pCore p X = CFSG.pCore p X :=
-  (CFSG.pCore_eq_open X p).symm
-
 variable [Finite G]
 
 theorem reducedAggregate_props (X : Subgroup G) :
@@ -161,3 +158,53 @@ theorem kind_cases (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n) :
   · exact Or.inr (Or.inr ⟨K, hF, hK, hc, he⟩)
 
 end CFSG.Quasithin.Vol2.Ch11.SecA
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch11.O10
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.Quasithin.H13
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G}
+
+public theorem fsuV_le_reducedAggregate_of_fsu {K I' : Subgroup G} (hfsu : FSU G T K I') :
+    fsuV T I' ≤ reducedAggregate (K ⊔ T) := by
+  have hN := (SecA.reducedAggregate_props (K ⊔ T)).2.2.2
+  refine conjClosure_le fun t ht x hx => ?_
+  exact (Subgroup.mem_normalizer_iff.mp (hN (Subgroup.mem_sup_right ht)) x).mp
+    (hfsu.irrPlus.1 hx)
+
+end CFSG.Quasithin.Vol2.Ch11.O10
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecA
+open CFSG.Open
+open CFSG.Quasithin.H13
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem reducedAggregate_le_centralizer (X : Subgroup G) :
+    reducedAggregate X ≤ Subgroup.centralizer (pCoreOf 2 X : Set G) := by
+  obtain ⟨-, -, hZ⟩ := primeReducedAggregate_normal_elementaryAbelian (E := ↥X) 2
+  rintro _ ⟨x', hx', rfl⟩
+  obtain ⟨-, h2, -⟩ := BlueprintB2.mem_centerTorsion_iff.mp (hZ hx')
+  rw [Subgroup.mem_centralizer_iff]
+  rintro _ ⟨k, hk, rfl⟩
+  exact congrArg Subtype.val (h2 k hk)
+
+end CFSG.Quasithin.Vol2.Ch11.SecA
+
+namespace CFSG.Quasithin.Vol2.Ch11.O10
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.Quasithin.H13
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G}
+
+public theorem isElemAbelian_fsuV_of_fsu {K I' : Subgroup G} (hfsu : FSU G T K I') :
+    IsElemAbelian 2 (fsuV T I') := by
+  obtain ⟨hsq, hcomm, -⟩ := SecA.reducedAggregate_props (K ⊔ T)
+  have hV := fsuV_le_reducedAggregate_of_fsu hfsu
+  exact ⟨⟨⟨fun a b => Subtype.ext (hcomm _ (hV a.2) _ (hV b.2))⟩⟩, fun x hx => hsq x (hV hx)⟩
+
+end CFSG.Quasithin.Vol2.Ch11.O10

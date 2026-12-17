@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22S218Center
 import CFSG.LocalAnalysis.UniquenessCase.UC22S218CenL
 import CFSG.LocalAnalysis.UniquenessCase.UC22S218L3
 import CFSG.LocalAnalysis.UniquenessCase.UC22S218L3Cov
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -40,7 +41,7 @@ theorem uc22s218n_pRank_le_three_L3_exc (hGA : GriessAllModelsStatement) (D : Da
     subst hp3
     have := hN
     have hLM : L ≤ D.M := hL.1.le
-    have hr3 : r ≠ 3 := fun h => uc22s218_l3_not_three_dvd hs (by rw [← h]; exact hrs)
+    have hr3 : r ≠ 3 := fun h => not_three_dvd_two_pow_sub_one hs (by rw [← h]; exact hrs)
     have hr2 : r ≠ 2 := uc22p218c_ne_two_of_dvd hs.pos hrs
     have : (CFSG.pCore 2 ↥L).Characteristic := CFSG.pCore_characteristic
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

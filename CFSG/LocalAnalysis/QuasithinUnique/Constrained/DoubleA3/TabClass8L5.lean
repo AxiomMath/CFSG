@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabClass8Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabL5Key
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -90,7 +92,7 @@ theorem tabClass8L5 : TabClass8L5 := by
     rw [h3]
     exact h2
   exact Class8.eight_le_relIndex C hP (orthHom κ horth) (orthHom_injective κ hκ horth)
-    (e := 6) (u := 315) (by norm_num) (by rw [card_GL_four]; norm_num) (m := 10) (v := 9765)
+    (e := 6) (u := 315) (by norm_num) (by rw [card_GL_four_two]; norm_num) (m := 10) (v := 9765)
     (by rw [Nat.card_congr φ.toEquiv, card_S]; norm_num) (by norm_num)
 
 end CFSG.QuasithinUnique.DoubleA3

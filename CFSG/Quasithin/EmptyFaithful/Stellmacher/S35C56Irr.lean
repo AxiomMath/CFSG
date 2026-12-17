@@ -66,7 +66,7 @@ theorem exists_arc (hS : Sit H M S) {δ : Geo H M} (hδ : vtype δ = false) :
     ∃ l ∈ nbrs δ, ∃ δ' ∈ nbrs l, δ' ≠ δ := by
   obtain ⟨l, hl⟩ := CosetGeom.exists_adj δ
   have hl' : l ∈ nbrs δ := hl
-  have hlt : vtype l = true := Std.vtype_nbr_S5 hδ hl'
+  have hlt : vtype l = true := S34.cii_vtype_true hδ hl'
   obtain ⟨β, δ₁, δ₂, h, h1, h2, h3⟩ := Std.nbrs_S3 hS hlt
   have hδl : δ ∈ nbrs l := Std.mem_nbrs_symm.mp hl'
   rw [h] at hδl

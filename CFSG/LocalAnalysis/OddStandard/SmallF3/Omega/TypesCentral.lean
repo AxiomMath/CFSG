@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesDecomp
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,12 +15,6 @@ open QuadraticMap
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-private lemma aux_conj_mul_self {G : Type*} [Group G] {g s : G} (hs : s * s = 1) :
-    (g * s * g⁻¹) * (g * s * g⁻¹) = 1 := by
-  simp only [mul_assoc]
-  rw [← mul_assoc g⁻¹ g (s * g⁻¹), inv_mul_cancel, one_mul]
-  rw [← mul_assoc s s g⁻¹, hs, one_mul, mul_inv_cancel]
-
 theorem mem_centralizer_iff_map_commSp (hQ : Q.Nondegenerate) {s : OGroup Q} (hs : s * s = 1)
     (g : OGroup Q) :
     g ∈ Subgroup.centralizer ({s} : Set (OGroup Q)) ↔
@@ -32,7 +27,7 @@ theorem mem_centralizer_iff_map_commSp (hQ : Q.Nondegenerate) {s : OGroup Q} (hs
     rw [hconj] at hc
     exact hc.symm
   · intro hmap
-    have hgg : (g * s * g⁻¹) * (g * s * g⁻¹) = 1 := aux_conj_mul_self hs
+    have hgg : (g * s * g⁻¹) * (g * s * g⁻¹) = 1 := CFSG.conj_mul_self_eq_one hs
     have hcomm : commSp (g * s * g⁻¹) = commSp s := by rw [commSp_conj, hmap]
     have heq : g * s * g⁻¹ = s := eq_of_commSp_eq hQ hgg hs hcomm
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_

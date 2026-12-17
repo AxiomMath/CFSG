@@ -27,7 +27,7 @@ theorem linearSuzukiPointKernelRootProduct_holds
   have key := fun (R : Sylow 2 ↥(localInvolutionPointHull z w ⊓ H))
       (T₁ : Sylow 2 ↥(H ⊓ Subgroup.centralizer ({w} : Set G))) =>
     RankOnePair.linear_Suzuki_pair_centralizer_point_kernel_is_root_product h
-      (properStrongEmbeddingCommutingImages_holds G) (smallerR1Full G)
+      (ShultStronglyClosedTI.properStrongEmbeddingCommutingImages G) (smallerR1Full G)
       (pairCommutatorGenerationTheorem G) beta hbeta ht hrank hwE hw hwz hwt hi hfix R Rv T₁
   obtain ⟨-, -, -, -, -, -, -, -, hK, -⟩ := key R₀ T₀
   refine ⟨fun R => ?_, hK, fun R T₁ => ?_⟩

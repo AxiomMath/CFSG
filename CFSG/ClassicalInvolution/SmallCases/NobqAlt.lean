@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.NobqOut
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BenderGroupFactsAlternating
 public import Certificates.Certificate9301
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -191,13 +192,6 @@ theorem exists_witness_of_ne_sameCycle [Fintype α] (hγ : γ * γ = τ) (hτ : 
 theorem sign_of_fixedPointFree (d : Perm (Fin 4)) (h : ∀ i, (d * d) i ≠ i) : sign d = -1 := by
   revert d
   decide +revert
-
-theorem exists_commuting_odd (d : Perm (Fin 4))
-    (h : ∀ i, (d * d) i ≠ i) (ε : ℤˣ) :
-    ∃ u : Perm (Fin 4), sign u = ε ∧ u * (d * d) = (d * d) * u ∧
-      (d * (u * d * u⁻¹)) * (d * (u * d * u⁻¹)) = 1 := by
-  revert d ε
-  exact Certificates.certificate9301.1
 
 theorem exists_conj_involution (m : ℕ)
     (hm : m = 4 ∨ m = 5 ∨ m = 6 ∨ m = 7) (r : Perm (Fin m)) (hr : r * r = 1) (hr1 : r ≠ 1) :

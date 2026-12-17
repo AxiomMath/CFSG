@@ -101,45 +101,6 @@ theorem normalizes_of_perfect_le_LPlusIn {H Y B : Subgroup X} (hY : ⁅Y, Y⁆ =
   rw [hKeq]
   exact hyN
 
-theorem eq_one_of_forall_comm_alt {n : ℕ} (hn : 4 ≤ n) (τ : Perm (Fin n))
-    (hτ : ∀ g ∈ alternatingGroup (Fin n), τ * g = g * τ) : τ = 1 := by
-  classical
-  by_contra hτ1
-  obtain ⟨a, ha⟩ : ∃ a, τ a ≠ a := by
-    by_contra hcon
-    push Not at hcon
-    exact hτ1 (Equiv.ext hcon)
-  obtain ⟨b, hb⟩ : ∃ b, b = τ a := ⟨_, rfl⟩
-  have hba : b ≠ a := by rw [hb]; exact ha
-  have hcard : 1 < ((Finset.univ : Finset (Fin n)) \ {a, b}).card := by
-    have h1 := Finset.le_card_sdiff ({a, b} : Finset (Fin n)) (Finset.univ : Finset (Fin n))
-    have h2 : ({a, b} : Finset (Fin n)).card ≤ 2 := Finset.card_le_two
-    simp only [Finset.card_univ, Fintype.card_fin] at h1
-    omega
-  obtain ⟨c, hc, d, hd, hcd⟩ := Finset.one_lt_card.1 hcard
-  simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_and,
-    not_or] at hc hd
-  have hac : a ≠ c := fun e => hc.1 e.symm
-  have had : a ≠ d := fun e => hd.1 e.symm
-  have hbc : b ≠ c := fun e => hc.2 e.symm
-  have hbd : b ≠ d := fun e => hd.2 e.symm
-  obtain ⟨γ, hγ⟩ : ∃ γ : Perm (Fin n), γ = Equiv.swap a c * Equiv.swap a d := ⟨_, rfl⟩
-  have hγA : γ ∈ alternatingGroup (Fin n) := by
-    rw [hγ, Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hac,
-      Equiv.Perm.sign_swap had]
-    decide
-  have h2 : γ a = d := by
-    rw [hγ, Equiv.Perm.mul_apply, Equiv.swap_apply_left,
-      Equiv.swap_apply_of_ne_of_ne (Ne.symm had) (Ne.symm hcd)]
-  have h3 : γ b = b := by
-    rw [hγ, Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne hba hbd,
-      Equiv.swap_apply_of_ne_of_ne hba hbc]
-  have h1 : τ (γ a) = γ (τ a) := by
-    have := congrArg (fun f : Perm (Fin n) => f a) (hτ γ hγA)
-    simpa only [Equiv.Perm.mul_apply] using this
-  rw [h2, ← hb, h3] at h1
-  exact had (τ.injective (h1.trans hb)).symm
-
 theorem alternatingGroup_le_of_card {n : ℕ} (hn : 5 ≤ n) (H : Subgroup (Perm (Fin n)))
     (hH : (Nat.card (Perm (Fin n))) ≤ 2 * Nat.card H) : alternatingGroup (Fin n) ≤ H := by
   classical
@@ -250,7 +211,7 @@ theorem perm_eq_one_of_commute {G : Type} [Group G] [Finite G] {n : ℕ} (hn : 5
     have h4 := two_mul_nat_card_alternatingGroup (α := Fin n)
     omega
   have hA : alternatingGroup (Fin n) ≤ θ.range := alternatingGroup_le_of_card hn _ hcard
-  refine eq_one_of_forall_comm_alt (by omega) τ fun g hg => ?_
+  refine LocalAnalysis.GLTheoremB.Prop95Iv.perm_eq_one_of_comm_alt (by omega) τ fun g hg => ?_
   obtain ⟨x, rfl⟩ := hA hg
   exact hτ x
 
@@ -272,7 +233,7 @@ theorem exists_moved_of_diag (h : Sec5Data X n z Z S) (hs : IsSec5Inv X Z s) (hz
   have hz2 : z ^ 2 = 1 := by
     have := pow_orderOf_eq_one z
     rwa [h.orderOf_z] at this
-  have hzN : z ∈ normalizer (B : Set X) := mem_normalizer_of_map_conj_eq hzB
+  have hzN : z ∈ normalizer (B : Set X) := Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq hzB
   have hΔL : Δ ≤ LPlusIn (centralizer ({s} : Set X)) :=
     le_LPlusIn_of_isPCompIn_inf hz2 hzs hD.isPComp
   have hΔN : Δ ≤ normalizer (B : Set X) :=

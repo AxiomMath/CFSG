@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GF2Type.Smith1979.GammaU.CensusC
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -153,10 +154,6 @@ theorem mem_colPts {s : Array ℕ} {e : ℕ} :
   · rintro ⟨hS, h0, hq, ha, ht, hat, m, hm, hme⟩
     exact ⟨hS, ⟨⟨⟨⟨⟨h0, hq⟩, ha⟩, ht⟩, hat⟩, m, hm, hme⟩⟩
 
-theorem theta0_theta0_eq (x : V12) : theta0 (theta0 x) = x + theta0 x :=
-  ext_lo_hi (fun i => by simp only [theta0_lo, theta0_hi, Pi.add_apply])
-    (fun i => by simp only [theta0_lo, theta0_hi, Pi.add_apply])
-
 theorem a0_lt : a0 < 4096 := by norm_num [a0]
 
 theorem vecOf_theta0N_a0 : vecOf (theta0N a0) = theta0 (vecOf a0) := vecOf_theta0N a0_lt
@@ -211,17 +208,17 @@ theorem colPts_conj {i : ℕ} {h : V12 ≃ₗ[ZMod 2] V12} (hh : NLMem i h) {s s
     · rw [h1, ← vecOf_theta0N_a0] at this
       exact ht (vecOf_inj he4 (theta0N_lt a0_lt) this)
     · rw [h1, ← vecOf_xor_a0] at this
-      exact hat (vecOf_inj he4 (xor_lt a0_lt (theta0N_lt a0_lt)) this)
+      exact hat (vecOf_inj he4 (xor_lt_4096 a0_lt (theta0N_lt a0_lt)) this)
   · intro hc
-    have := hcode _ (xor_lt a0_lt (theta0N_lt a0_lt)) hc
+    have := hcode _ (xor_lt_4096 a0_lt (theta0N_lt a0_lt)) hc
     rw [vecOf_xor_a0] at this
     rcases point_a0_conj hh.mem hh.fix with ⟨-, h2⟩ | ⟨-, h2⟩
     · rw [h2, ← vecOf_xor_a0] at this
-      exact hat (vecOf_inj he4 (xor_lt a0_lt (theta0N_lt a0_lt)) this)
+      exact hat (vecOf_inj he4 (xor_lt_4096 a0_lt (theta0N_lt a0_lt)) this)
     · rw [h2, ← vecOf_theta0N_a0] at this
       exact ht (vecOf_inj he4 (theta0N_lt a0_lt) this)
   · refine ⟨codeOf (h⁻¹ (vecOf m)), codeOf_lt _, vecOf_inj
-      (xor_lt (appN_lt hs0c.2 _) (codeOf_lt _)) hlt' ?_⟩
+      (xor_lt_4096 (appN_lt hs0c.2 _) (codeOf_lt _)) hlt' ?_⟩
     rw [vecOf_xor, vecOf_appN, vecOf_codeOf, hve', hs0, apply_inv_apply, ← map_add, ← hme,
       vecOf_xor, vecOf_appN]
 

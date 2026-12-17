@@ -15,6 +15,7 @@ import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
 import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 import Mathlib
+import CFSG.Shared.FeitThompson.Statements.NonconjugateOutsideSigmaStatements
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -29,9 +30,6 @@ open Subgroup
 universe u
 
 variable {G : Type*} [Group G] [Finite G] {p : ℕ} {M N A : Subgroup G}
-
-theorem sigmaPrimes_conjSubgroup (N : Subgroup G) (g : G) :
-    sigmaPrimes (Prep08.conjSubgroup N g) = sigmaPrimes N := sigmaPrimes_conj_smul N g⁻¹
 
 theorem le_sigmaCore_of_isPlaneAt [IsSimpleGroup G] (hna : ¬ IsMulCommutative G)
     (hodd : Odd (Nat.card G)) (hsolv : ∀ Y : Subgroup G, Y ≠ ⊤ → Group.IsSolvable ↥Y)

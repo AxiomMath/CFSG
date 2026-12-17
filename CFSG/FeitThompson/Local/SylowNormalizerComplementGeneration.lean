@@ -21,6 +21,9 @@ import CFSG.FeitThompson.Foundations.NilpotenceEquivalentDefinitions
 import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
 import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -32,12 +35,6 @@ set_option maxSynthPendingDepth 3
 open Subgroup CFSG.FeitThompson
 
 universe u
-
-private theorem natCard_subgroupOf_eq_of_le' {G : Type*} [Group G] {M P : Subgroup G}
-    (h : P ≤ M) : Nat.card (P.subgroupOf M) = Nat.card P := by
-  have e := Subgroup.equivMapOfInjective (P.subgroupOf M) M.subtype M.subtype_injective
-  rw [Subgroup.map_subgroupOf_eq_of_le h] at e
-  exact Nat.card_congr e.toEquiv
 
 theorem FPL_global_sylow_complement_generation
     (h₁ : Statements.FTS_proper_subgroup_p_length_one.{u}) :
@@ -57,7 +54,7 @@ theorem FPL_global_sylow_complement_generation
   have hPLn : (P.subgroupOf (normalizer (P : Set G))).Normal := Subgroup.normal_in_normalizer
   have hPLcard : Nat.card (P.subgroupOf (normalizer (P : Set G)))
       = p ^ (Nat.card ↥(normalizer (P : Set G))).factorization p := by
-    rw [natCard_subgroupOf_eq_of_le' hPL]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hPL]
     exact natCard_eq_pow_factorization_of_le hp hPL hPcard
   set SP : Sylow p ↥(normalizer (P : Set G)) := Sylow.ofCard _ hPLcard with hSP
   have hSPcoe : (SP : Subgroup ↥(normalizer (P : Set G))) = P.subgroupOf (normalizer (P : Set G)) :=
@@ -85,7 +82,7 @@ theorem FPL_global_sylow_complement_generation
       simpa using hH.index
   · intro V hVL hVp ⟨k, hVk⟩
     have hVsub : Nat.card (V.subgroupOf (normalizer (P : Set G))) = Nat.card V :=
-      natCard_subgroupOf_eq_of_le' hVL
+      LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hVL
     have hidx : (V.subgroupOf (normalizer (P : Set G))).index = p ^ k := by
       rw [← hVk]; rfl
     have hcompl := isComplement'_sylow_of_index_eq_pow hp (by rw [hVsub]; exact hVp) hidx SP

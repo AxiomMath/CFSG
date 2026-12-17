@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma412Inner
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4HDRank
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4HDTarget
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -28,18 +31,6 @@ theorem eight_le_card_of_not_mem {G H : Subgroup X} (h4 : 4 ≤ Nat.card ↥(G �
   rw [hm]
   calc 8 = 4 * 2 := by norm_num
     _ ≤ Nat.card ↥(G ⊓ H) * m := Nat.mul_le_mul h4 (by omega)
-
-omit [Finite X] in
-theorem inf_normalizer_inf (T K : Subgroup X) : T ⊓ normalizer (K : Set X) ⊓ K = T ⊓ K := by
-  rw [inf_assoc, inf_of_le_right (le_normalizer : K ≤ normalizer (K : Set X))]
-
-omit [Finite X] in
-theorem conj_mem_coreActionKernel_of_mem {K : Subgroup X} {n x : X}
-    (hn : n ∈ normalizer (K : Set X)) (hx : x ∈ coreActionKernel K) :
-    n * x * n⁻¹ ∈ coreActionKernel K := by
-  apply FooteLit.mem_coreActionKernel_conjugate_iff.mp
-  rw [conjugate_eq_of_mem_normalizer hn]
-  exact hx
 
 theorem exists_chain_outer
     {K₀ T : Subgroup X}
@@ -75,7 +66,7 @@ theorem exists_chain_outer
     omega
   have hbS : b ∈ S := hFS hbF
   have hPR : S ⊓ coreActionKernel K₀ ≤ normalizer ((S ⊓ K₀ : Subgroup X) : Set X) :=
-    fun p hp => mem_normalizer_inf (le_normalizer (mem_inf.mp hp).1)
+    fun p hp => mem_normalizer_inf_of_mem (le_normalizer (mem_inf.mp hp).1)
       (mem_coreActionKernel.mp (mem_inf.mp hp).2).1
   have hbset : b ∈ ((S ⊓ K₀ : Subgroup X) : Set X) *
       ((S ⊓ coreActionKernel K₀ : Subgroup X) : Set X) := by
@@ -102,13 +93,13 @@ theorem exists_chain_outer
   have hxS : x ∈ S := hFS hxF
   have hxN : x ∈ normalizer (K₀ : Set X) := (mem_inf.mp hxS).2
   have hxR : x ∈ normalizer ((S ⊓ K₀ : Subgroup X) : Set X) :=
-    mem_normalizer_inf (le_normalizer hxS) hxN
+    mem_normalizer_inf_of_mem (le_normalizer hxS) hxN
   have hab : x * b = b * x := hF.1 x hxF b hbF
   have hatb : tb * x = x * tb := by
     have h1 : x * tb * x⁻¹ ∈ S ⊓ K₀ := (mem_normalizer_iff.mp hxR tb).mp htb
     have h2 : x * pb * x⁻¹ ∈ S ⊓ coreActionKernel K₀ :=
       mem_inf.mpr ⟨mul_mem (mul_mem hxS (mem_inf.mp hpb).1) (inv_mem hxS),
-        conj_mem_coreActionKernel_of_mem hxN (mem_inf.mp hpb).2⟩
+        FooteLit.conj_mem_coreActionKernel hxN (mem_inf.mp hpb).2⟩
     have h3 : (x * tb * x⁻¹) * (x * pb * x⁻¹) = tb * pb := by
       calc (x * tb * x⁻¹) * (x * pb * x⁻¹) = x * (tb * pb) * x⁻¹ := by group
         _ = tb * pb := by rw [hbeq, hab]; group
@@ -154,7 +145,7 @@ theorem exists_chain_outer
   have hG8 : 8 ≤ Nat.card G := by
     refine eight_le_card_of_not_mem (H := K₀ ⊔ coreActionKernel K₀) (hD4.trans (card_le_of_le
       (le_inf le_sup_right (sup_le (zpowers_le.mpr hbLK) (zpowers_le.mpr hζK))))) ?_ hxK
-    exact mem_sup_left (mem_zpowers x)
+    exact Subgroup.mem_sup_left (mem_zpowers x)
   have hGr : IsAbelianTwoOfRank 3 G := hGe.isAbelianTwoOfRank hG8
   have hFr : IsAbelianTwoOfRank 3 F := hF.isAbelianTwoOfRank (by omega)
   have hF₂r : IsAbelianTwoOfRank 3 F₂ := hF₂.isAbelianTwoOfRank (by omega)
@@ -171,8 +162,8 @@ theorem exists_chain_outer
     · obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hv
       exact (Commute.zpow_right (show Commute u b from hF.1 u hu b hbF) k).eq
   have hGF₂ : ∀ u ∈ G, ∀ v ∈ F₂, u * v = v * u := by
-    refine commute_sup_left (commute_zpowers_left fun v hv => ?_)
-      (commute_sup_left (commute_zpowers_left fun v hv => ?_)
+    refine sup_mul_comm (commute_zpowers_left fun v hv => ?_)
+      (sup_mul_comm (commute_zpowers_left fun v hv => ?_)
         (fun u hu v hv => (hcz v ((hF₂R.trans inf_le_left).trans inf_le_left hv) u hu).symm))
     · exact (mem_centralizer_singleton_iff.mp (hF₂x hv)).symm
     · have h1 := mem_centralizer_singleton_iff.mp (hF₂tb hv)

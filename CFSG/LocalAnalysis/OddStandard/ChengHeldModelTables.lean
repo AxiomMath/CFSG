@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldModelFrame
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldModelSimple
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -96,7 +97,7 @@ theorem tabImgs_get (R : Rep M H) (x : Fin 7 → H) (hx : ∀ j : Fin 7, R.pt (x
   rw [natFam_fin] at h1
   have h2 : (M.tabImgs α k)[j.val]! = M.evalT τ := by
     unfold RegModel.tabImgs
-    rw [getElem!_range_map_of_lt _ j.2]
+    rw [getElem!_map_range _ j.2]
     show (match (tableRels α k).find? (fun e => e.1 == j.val) with
       | some e => M.evalT e.2 | none => 0) = _
     rw [hfind]
@@ -112,7 +113,7 @@ theorem gImgs_get (R : Rep M H) (x : Fin 7 → H) (hx : ∀ j : Fin 7, R.pt (x j
   rw [natFam_fin] at h1
   have h2 : (M.gImgs α)[j.val]! = M.evalT τ := by
     unfold RegModel.gImgs
-    rw [getElem!_range_map_of_lt _ j.2, hfind]
+    rw [getElem!_map_range _ j.2, hfind]
   rw [h1, h2, R.evalT_spec x hx hτ]
 
 end Rep

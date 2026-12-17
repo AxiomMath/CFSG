@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222OrthTwoA
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222OrthPairC
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofResidual
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -45,7 +47,8 @@ omit [DecidableEq ι] in
 theorem exists_basis_of_rank_two {N : Matrix ι ι K} (hrk : N.rank = 2) :
     ∃ n : Fin 2 → ι → K, LinearIndependent K n ∧ (∀ i, ∃ u, N *ᵥ u = n i) ∧
       ∀ v, ∃ s t : K, N *ᵥ v = s • n 0 + t • n 1 := by
-  have hR : finrank K (LinearMap.range N.mulVecLin) = 2 := hrk
+  have hR : finrank K (LinearMap.range N.mulVecLin) = 2 :=
+    (Matrix.finrank_range_mulVecLin N).trans hrk
   obtain ⟨b⟩ : Nonempty (Basis (Fin 2) K (LinearMap.range N.mulVecLin)) :=
     ⟨Module.finBasisOfFinrankEq K _ hR⟩
   refine ⟨fun i => (b i : ι → K), b.linearIndependent.map' _ (Submodule.ker_subtype _),
@@ -213,21 +216,14 @@ section Span
 variable {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K] [Finite K] [CharP K 2]
   {Q : QuadraticForm K (ι → K)}
 
-omit [DecidableEq ι] [CharP K 2] in
-private theorem two_cases (hK : Nat.card K = 2) (t : K) : t = 0 ∨ t = 1 := by
-  by_cases ht : t = 0
-  · exact Or.inl ht
-  · have h := congrArg Units.val (eq_one_of_units_of_card_eq_two hK (Units.mk0 t ht))
-    exact Or.inr (by simpa using h)
-
 omit [Fintype ι] [DecidableEq ι] in
 private theorem exists_nonsingular_of_pair (hK : Nat.card K = 2) {c c' : ι → K}
     (hcc : Q.polarBilin c c' = 1) :
     ∃ a x : ι → K, Q a = 1 ∧ Q.polarBilin a x = 1 ∧
       ∀ y, Q.polarBilin c y = 0 → Q.polarBilin c' y = 0 →
         Q.polarBilin a y = 0 ∧ Q.polarBilin x y = 0 := by
-  rcases two_cases hK (Q c) with hc | hc
-  · rcases two_cases hK (Q c') with hc' | hc'
+  rcases eq_zero_or_one_of_card_two hK (Q c) with hc | hc
+  · rcases eq_zero_or_one_of_card_two hK (Q c') with hc' | hc'
     · refine ⟨c + c', c, ?_, ?_, fun y h1 h2 => ⟨?_, h1⟩⟩
       · rw [quad_add, hc, hc', hcc, zero_add, zero_add]
       · rw [map_add, LinearMap.add_apply, TypeCData.pol_self, polarBilin_comm Q c' c, hcc,
@@ -279,9 +275,9 @@ theorem mulVec_eq_zero_of_anisotropic (hK : Nat.card K = 2) (hQ : Q.polarBilin.N
       (by simpa only [Fin.cons_succ] using hc' (Fin.succ 1))
     have hac : Q.polarBilin a c = 0 := by rw [hBs]; exact hca
     have hac' : Q.polarBilin a c' = 0 := by rw [hBs]; exact hc'a
-    rcases two_cases hK (Q x) with hQx | hQx
-    · rcases two_cases hK (Q (x + c)) with h1 | h1
-      · rcases two_cases hK (Q (x + c')) with h2 | h2
+    rcases eq_zero_or_one_of_card_two hK (Q x) with hQx | hQx
+    · rcases eq_zero_or_one_of_card_two hK (Q (x + c)) with h1 | h1
+      · rcases eq_zero_or_one_of_card_two hK (Q (x + c')) with h2 | h2
         · refine hD a (x + c + c') ha (by rw [mulVec_add, mulVec_add, hx, hcN, hc'N, add_zero,
             add_zero]) hQa ?_ (by rw [map_add, map_add, hac, hac', hax, add_zero, add_zero])
           rw [quad_add, h1, map_add, LinearMap.add_apply, hcc']
@@ -304,7 +300,7 @@ theorem mulVec_eq_zero_of_anisotropic (hK : Nat.card K = 2) (hQ : Q.polarBilin.N
     have hx₀N : N *ᵥ x₀ = 0 :=
       hker x₀ (hp₀ (n 0) (hc 0) (hc' 0)).2 (hp₀ (n 1) (hc 1) (hc' 1)).2
     have hDa₀ := hH3 a₀ x₀ ha₀N hx₀N hQa₀ ha₀x₀
-    rcases two_cases hK (Q k) with hQk | hQk
+    rcases eq_zero_or_one_of_card_two hK (Q k) with hQk | hQk
     · have h1 := hH3 (k + a₀) x₀ (by rw [mulVec_add, hk, ha₀N, add_zero]) hx₀N
         (by rw [quad_add, hQk, hQa₀, hkx a₀ ha₀N, zero_add, add_zero])
         (by rw [map_add, LinearMap.add_apply, hkx x₀ hx₀N, ha₀x₀, zero_add])
@@ -381,7 +377,7 @@ theorem mulVec_eq_zero_of_anisotropic (hK : Nat.card K = 2) (hQ : Q.polarBilin.N
     have hwN : N *ᵥ w 0 = 0 := hker _
       (by rw [hBs]; simpa only [Fin.cons_succ, Fin.succ_ne_zero, ite_false] using hw (Fin.succ 0) 0)
       (by rw [hBs]; simpa only [Fin.cons_succ, Fin.succ_ne_zero, ite_false] using hw (Fin.succ 1) 0)
-    rcases two_cases hK (Q k) with hQk | hQk
+    rcases eq_zero_or_one_of_card_two hK (Q k) with hQk | hQk
     · obtain ⟨c, c', hc, hc', hcc'⟩ := exists_polar_pair_perp hQ (m := 3) (by omega) hli
       obtain ⟨a₀, x₀, hQa₀, ha₀x₀, hp₀⟩ := exists_nonsingular_of_pair hK hcc'
       have hp : ∀ i, Q.polarBilin a₀ ((Fin.cons k n : Fin 3 → ι → K) i) = 0 ∧
@@ -420,7 +416,7 @@ theorem exists_eq_of_rank_two {N : Matrix ι ι K} (hrk : N.rank = 2) {x y : ι 
       · exact ⟨x, rfl⟩
       · exact ⟨y, rfl⟩
     · rw [finrank_span_eq_card hli, Fintype.card_fin]
-      exact hrk.symm
+      exact ((Matrix.finrank_range_mulVecLin N).trans hrk).symm
   have hv : N *ᵥ v ∈ Submodule.span K (Set.range ![N *ᵥ x, N *ᵥ y]) := by
     rw [hrange]
     exact ⟨v, rfl⟩
@@ -686,7 +682,7 @@ theorem noPairOrbit_rankTwo_orth_two (Q : QuadraticForm K (ι → K)) (q : (ι �
     have h1 := hU.pow 2
     rw [hu2] at h1
     obtain ⟨c, hc⟩ := (represents_one (e := e)).exists_scalar h1
-    rw [hc, eq_one_of_units_of_card_eq_two hK c, map_one, one_mul]
+    rw [hc, unit_eq_one_of_card_two hK c, map_one, one_mul]
   have hU2' : (U : Matrix ι ι K) * U = 1 := by
     have h1 := congrArg (fun Y : GL ι K => (Y : Matrix ι ι K)) hU2
     simpa [_root_.sq] using h1

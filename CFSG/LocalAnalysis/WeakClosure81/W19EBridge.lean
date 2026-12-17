@@ -16,67 +16,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem le_pCore_of_normal_isPGroup {G : Type*} [Group G] {p : ℕ} {N : Subgroup G}
-    (hN : N.Normal) (h : IsPGroup p N) : N ≤ pCore p G := by
-  change N ≤ sSup {K : Subgroup G | K.Normal ∧ IsPGroup p K}
-  exact le_sSup ⟨hN, h⟩
-
-private theorem pCore_range_eq_bot_of_irreducible_aux {V : Type*} [AddCommGroup V]
-    [Module (ZMod 2) V] [Finite V] {G : Type*} [Group G]
-    (ρ : G →* (V ≃ₗ[ZMod 2] V)) {d : ℕ}
-    (hV : Nat.card V = 2 ^ d) (hd : 1 ≤ d)
-    (hirr : ∀ W : Submodule (ZMod 2) V,
-      (∀ g : G, ∀ w ∈ W, ρ g w ∈ W) → W = ⊥ ∨ W = ⊤) :
-    pCore 2 ρ.range = ⊥ := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set P := pCore 2 ρ.range with hPdef
-  let W : Submodule (ZMod 2) V :=
-    { carrier := {v | ∀ g ∈ P, ((g : ρ.range) : V ≃ₗ[ZMod 2] V) v = v}
-      add_mem' := fun {a b} ha hb g hg => by rw [map_add, ha g hg, hb g hg]
-      zero_mem' := fun g _ => map_zero _
-      smul_mem' := fun c v hv g hg => by rw [map_smul, hv g hg] }
-  have hWinv : ∀ g : G, ∀ w ∈ W, ρ g w ∈ W := by
-    intro g' w hw g hg
-    have hconj : (⟨ρ g', g', rfl⟩ : ρ.range)⁻¹ * g * ⟨ρ g', g', rfl⟩ ∈ P := by
-      have := (CFSG.pCore_normal (p := 2) (G := ρ.range)).conj_mem g hg
-        (⟨ρ g', g', rfl⟩ : ρ.range)⁻¹
-      simpa using this
-    have h := hw _ hconj
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp] at h
-    have h' := congrArg (ρ g') h
-    rw [← mul_apply_eq_comp, mul_inv_cancel] at h'
-    exact h'
-  have hWne : W ≠ ⊥ := by
-    have hmod := IsPGroup.card_modEq_card_fixedPoints
-      (CFSG.pCore_isPGroup (p := 2) (G := ρ.range)) V
-    rw [hV] at hmod
-    have h0 : (0 : V) ∈ MulAction.fixedPoints P V := fun g => smul_zero _
-    have hpos : 0 < Nat.card (MulAction.fixedPoints P V) :=
-      Nat.card_pos_iff.2 ⟨⟨_, h0⟩, inferInstance⟩
-    have heven : 2 ∣ Nat.card (MulAction.fixedPoints P V) := by
-      have h1 : 2 ∣ 2 ^ d := dvd_pow_self 2 (by omega)
-      exact (Nat.modEq_zero_iff_dvd.1 (hmod.symm.trans (Nat.modEq_zero_iff_dvd.2 h1)))
-    have h2 : 1 < Nat.card (MulAction.fixedPoints P V) := by
-      obtain ⟨k, hk⟩ := heven
-      omega
-    have := Finite.one_lt_card_iff_nontrivial.1 h2
-    obtain ⟨⟨v, hv⟩, hv0⟩ := exists_ne (⟨0, h0⟩ : ↥(MulAction.fixedPoints P V))
-    intro hbot
-    have hvW : v ∈ W := fun g hg => hv ⟨g, hg⟩
-    rw [hbot, Submodule.mem_bot] at hvW
-    exact hv0 (Subtype.ext hvW)
-  rcases hirr W hWinv with h | h
-  · exact absurd h hWne
-  rw [eq_bot_iff]
-  intro g hg
-  rw [mem_bot]
-  apply Subtype.ext
-  apply LinearEquiv.ext
-  intro v
-  have hv : v ∈ W := h ▸ Submodule.mem_top
-  exact hv g hg
-
 @[instance_reducible] private noncomputable def commGroupOfComm' {A : Type*} [Group A]
     (hc : ∀ a b : A, a * b = b * a) : CommGroup A :=
   { (inferInstance : Group A) with mul_comm := hc }
@@ -411,7 +350,7 @@ theorem exists_rep {H E F : Subgroup G} (hH : Group.IsSolvable ↥H) (hEH : E �
     have hPp : IsPGroup 2 ((pCore 2 ↥H).map ρ.rangeRestrict) :=
       (CFSG.pCore_isPGroup (p := 2) (G := ↥H)).map ρ.rangeRestrict
     have hle : (pCore 2 ↥H).map ρ.rangeRestrict ≤ pCore 2 ρ.range :=
-      le_pCore_of_normal_isPGroup hPnorm hPp
+      SteinbergCC.le_pCore_of_normal_of_isPGroup hPnorm hPp
     have hbot : pCore 2 ρ.range = ⊥ :=
       pCore_range_eq_bot_of_irreducible_aux ρ hcard hd hι_irr
     have hmem : ρ.rangeRestrict n ∈ (pCore 2 ↥H).map ρ.rangeRestrict := ⟨n, hnP, rfl⟩

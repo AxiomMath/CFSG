@@ -53,7 +53,7 @@ theorem card_mul_card_fixV_eq_of_max (hC0 : T ⊓ Subgroup.centralizer (fsuL0 T 
     have hel : IsElemAbelian 2 (fsuVM T L I ⊓ Subgroup.centralizer (A : Set G)) :=
       ⟨IsMulCommutative.of_setLike_mul_comm fun x hx y hy => setLike_mul_comm hx.1 hy.1,
         fun x hx => (SecA.isElemAbelian_fsuVM hyp).2 x hx.1⟩
-    have hB := isElemAbelian_sup_of_commute' hA.2.1 hel fun a ha b hb =>
+    have hB := B2F.isElemAbelian_sup_of_commute hA.2.1 hel fun a ha b hb =>
       Subgroup.mem_centralizer_iff.mp hb.2 a ha
     have hBT : A ⊔ (fsuVM T L I ⊓ Subgroup.centralizer (A : Set G)) ≤ T :=
       sup_le hA.1 (inf_le_left.trans (SecA.fsuVM_le_T hyp))

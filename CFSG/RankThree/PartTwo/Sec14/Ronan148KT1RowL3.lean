@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec6.BThreeCensusU3
 import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherConjAutInner
 import CFSG.RankThree.PartTwo.KFacts.AutPSUInner
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -585,7 +587,6 @@ open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (projectiveSL)
 open CFSG.ClassicalGroups.UnitaryFlag (unitaryPSU unitarySU)
 open CFSG.RankThree.PartTwo.KFacts
-open CFSG.RankThree.PartTwo.Sec6.BThreeCensus (three_ne_zero_of_charP)
 
 theorem rowOf143_l3 (p e : ℕ) [Fact p.Prime] (hp3 : p ≠ 3)
     (_he : 1 ≤ e) : RowOf143 (projSL 3 (GaloisField p e)) := by
@@ -633,7 +634,7 @@ theorem rowOf143_projSU_three_two_one : RowOf143 (projSU 3 2 1) := by
     ⟨Nat.prime_two, le_rfl, GaloisField.card 2 (2 * 1) (by norm_num)⟩
   obtain ⟨ψ⟩ := nonempty_unitaryPSU_mulEquiv_projSU h
   have h216 : Nat.card (unitarySU 2 1 (GaloisField 2 (2 * 1)) 3) = 216 := by
-    rw [card_unitarySU_three h]
+    rw [GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three h]
     norm_num
   have hdvd : Nat.card S ∣ 2 ^ 3 * 3 ^ 3 := by
     rw [Nat.card_congr (φ.trans ψ.symm).toEquiv, show (2 : ℕ) ^ 3 * 3 ^ 3 = 216 by norm_num,

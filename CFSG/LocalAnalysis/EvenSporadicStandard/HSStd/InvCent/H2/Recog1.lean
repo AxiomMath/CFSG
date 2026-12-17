@@ -26,7 +26,7 @@ theorem centralizer_le_normalizer (cfg : H2Cfg G t v J) (hF : fittingSubgroup G 
     (hs : H2Two G t v J S₁) {c : G} (hc : c ∈ centralizer ({t} : Set G)) :
     c ∈ normalizer (S₁ : Set G) := by
   have hcomp : IsComponent (S₁.map (MulAut.conj c).toMonoidHom) :=
-    isComponent_conj hs.comp₁ c
+    CGT.PushingUpLit.CGT6.isComponent_map_conj hs.comp₁ c
   rcases hs.comps (S₁.map (MulAut.conj c).toMonoidHom) hcomp with h | h
   · exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr (by simpa using h)
   · exfalso

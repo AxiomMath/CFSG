@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294ODTransport
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294ODMatrix
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma212InputsProofBSU
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.ClassicalGroups.Unitary.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -47,20 +50,13 @@ theorem mem_odUZ {B : Uid (unitaryInvolution K r f) n} :
     B ∈ odUZ K n r f ↔ ∃ c : Kˣ, GeneralLinearGroup.scalar (Fin n) c = (B : GL (Fin n) K) :=
   Iff.rfl
 
-theorem od_sq_sub_one (q : ℕ) (hq : 1 ≤ q) : q ^ 2 - 1 = (q + 1) * (q - 1) := by
-  obtain ⟨m, rfl⟩ : ∃ m, q = m + 1 := ⟨q - 1, by omega⟩
-  have h : (m + 1) ^ 2 = (m + 1 + 1) * (m + 1 - 1) + 1 := by
-    rw [Nat.add_sub_cancel]
-    ring
-  omega
-
 omit [Finite K] [CharP K r] in
 theorem od_unitary_pow_eq_one {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hK : Nat.card K = (r ^ f) ^ 2) (hpq : p ∣ r ^ f + 1) {b c : Kˣ} (hbc : b ^ p = c)
     (hc : c ^ (r ^ f + 1) = 1) : b ^ (r ^ f + 1) = 1 := by
   have hq1 : 1 ≤ r ^ f := Nat.one_le_pow _ _ (Fact.out : r.Prime).pos
   have hb : b ^ ((r ^ f + 1) * (r ^ f - 1)) = 1 := by
-    rw [← od_sq_sub_one _ hq1, ← hK, ← Nat.card_units]
+    rw [← ClassicalGroups.Unitary.sq_sub_one_eq _ hq1, ← hK, ← Nat.card_units]
     exact pow_card_eq_one'
   have hd1 : (b ^ (r ^ f + 1)) ^ p = 1 := by
     rw [← pow_mul, mul_comm, pow_mul, hbc, hc]
@@ -126,7 +122,7 @@ theorem odFamily_unitary_of_inputs {p : ℕ} (hT : I294ODUnitaryTorus)
   have hp2 : p ≠ 2 := by omega
   have hpK : p ∣ Nat.card K - 1 := by
     have hq1 : 1 ≤ r ^ f := Nat.one_le_pow _ _ (Fact.out : r.Prime).pos
-    rw [hK, od_sq_sub_one _ hq1]
+    rw [hK, ClassicalGroups.Unitary.sq_sub_one_eq _ hq1]
     exact Dvd.dvd.mul_right hpq _
   have : Fact p.Prime := ⟨hp⟩
   have : NeZero p := ⟨hp.ne_zero⟩
@@ -175,7 +171,7 @@ theorem odFamily_unitary_of_inputs {p : ℕ} (hT : I294ODUnitaryTorus)
       refine ⟨⟨c, (mem_rootsOfUnity _ _).2 hcu⟩, ?_⟩
       apply Subtype.ext
       show GeneralLinearGroup.det (z : GL (Fin n) K) = c ^ n
-      rw [← hc, l212in_det_scalar]
+      rw [← hc, det_scalar_GL]
     · rintro ⟨c, rfl⟩
       have hcu : (c : Kˣ) ^ (r ^ f + 1) = 1 := (mem_rootsOfUnity _ _).1 c.2
       have hsc : GeneralLinearGroup.scalar (Fin n) (c : Kˣ) ∈ Uid (unitaryInvolution K r f) n :=
@@ -183,12 +179,12 @@ theorem odFamily_unitary_of_inputs {p : ℕ} (hT : I294ODUnitaryTorus)
       refine ⟨⟨_, hsc⟩, mem_odUZ.2 ⟨c, rfl⟩, ?_⟩
       apply Subtype.ext
       show GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin n) (c : Kˣ)) = (c : Kˣ) ^ n
-      rw [l212in_det_scalar]
+      rw [det_scalar_GL]
   ·
     intro x y
     set γ := x * y * x⁻¹ * y⁻¹ with hγ
     have h1 : ψ γ = 1 := by
-      rw [hγ, map_mul, map_mul, map_mul, map_inv, map_inv, l212in_ringAut_comm (ψ x) (ψ y),
+      rw [hγ, map_mul, map_mul, map_mul, map_inv, map_inv, GLTheoremA.commute_ringEquiv (ψ x) (ψ y),
         mul_inv_cancel_right, mul_inv_cancel]
     obtain ⟨B, hB, hrep⟩ := (hψ γ).1
     refine ⟨⟨B, (mem_Uid_iff _ _ _).2 hB⟩, ?_⟩
@@ -213,7 +209,7 @@ theorem odFamily_unitary_of_inputs {p : ℕ} (hT : I294ODUnitaryTorus)
       refine mem_SUid.2 ⟨?_, (mem_Uid_iff _ _ _).1 hB'U⟩
       have hdet : GeneralLinearGroup.det ((B : GL (Fin n) K) *
           (GeneralLinearGroup.scalar (Fin n) (c : Kˣ))⁻¹) = 1 := by
-        rw [map_mul, map_inv, l212in_det_scalar, hc', mul_inv_cancel]
+        rw [map_mul, map_inv, det_scalar_GL, hc', mul_inv_cancel]
       rw [← GeneralLinearGroup.val_det_apply, hdet, Units.val_one]
     refine ⟨QuotientGroup.mk ⟨_, hB'S⟩, ?_⟩
     ext z
@@ -372,7 +368,7 @@ theorem od_unitary_false {p n q : ℕ} [hpp : Fact p.Prime] (hT : I294ODUnitaryT
         QuotientGroup.mk_surjective.subsingleton
       exact absurd e.injective.subsingleton (not_subsingleton _)
     · exact hn0
-  obtain ⟨r, m, hr, hchar, -, hKr⟩ := exists_char_pow_card K
+  obtain ⟨r, m, hr, hchar, -, hKr⟩ := exists_charP_card K
   have : Fact r.Prime := ⟨hr⟩
   have := hchar
   obtain ⟨f, -, hqf⟩ : ∃ f ≤ m, q = r ^ f := by

@@ -11,13 +11,6 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.LieType.Universal
 
-theorem markLabel_eq_D4 {lab : LargeEvenLabel} {f : ℕ} (h1 : markTag lab = .POmegaPlus)
-    (h2 : markRank lab = 4) (h3 : markDeg lab = f) : lab = ⟨.D, 4, f⟩ := by
-  obtain ⟨tg, rk, m⟩ := lab
-  subst h3
-  cases tg <;> simp_all [markTag, markRank, markDeg]
-  split_ifs at *
-
 theorem eq_D4_of_ggLabelIso {lab : LargeEvenLabel} {f : ℕ} (h : GGLabelIso lab ⟨.D, 4, f⟩) :
     lab = ⟨.D, 4, f⟩ := by
   rcases h with h | ⟨-, h, -⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨h, -⟩
@@ -44,12 +37,12 @@ theorem ggSplitPresentation_label
   obtain ⟨hq, hm⟩ := key _ heq
   have hperf : commutator (ggU t n f).K = ⊤ := hq.1
   subst hrange
-  obtain ⟨e⟩ := nonempty_centerQuotEquiv_aux (Group.isPerfect_def.mpr hperf) ψ.rangeRestrict
+  obtain ⟨e⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv (Group.isPerfect_def.mpr hperf) ψ.rangeRestrict
     ψ.rangeRestrict_surjective (by rwa [MonoidHom.ker_rangeRestrict])
   obtain ⟨lab, hlab, hhas, R, _, I, F, θ, h1, h2, -, h3⟩ :=
     largeEvenMarking_exists_hasLabel
       (CFSG.StandardType.largeEvenMarking_of_lieModel_centerQuot hperf hm)
-  exact ⟨lab, hlab, ggHasLabel_congr_aux hhas e, h1, h2, h3⟩
+  exact ⟨lab, hlab, LocalAnalysis.GLTheoremA.Y10GField.ggHasLabel_congr hhas e, h1, h2, h3⟩
 
 theorem ggTBJD4_presentation_eq
     {G : Type} [Group G] {L : Subgroup G} {t : StatedLieTag} {n f₀ : ℕ}
@@ -63,7 +56,7 @@ theorem ggTBJD4_presentation_eq
   obtain ⟨lab₁, hl₁, hh₁, ht₁, hn₁, hf₁⟩ :=
     ggSplitPresentation_label (Or.inr (Or.inl rfl)) ψ hadm hker hrange
   have hiso := ggLabelRigidInput_holds lab₀ lab₁ _ hl₀ hl₁ hh₀ hh₁
-  rw [markLabel_eq_D4 ht₁ hn₁ hf₁] at hiso
+  rw [SCFourCover.eq_D4_of_dict ht₁ hn₁ hf₁] at hiso
   obtain rfl := eq_D4_of_ggLabelIso hiso
   simp only [markTag, markRank, markDeg] at ht₀ hn₀ hf₀
   exact ⟨by simpa using ht₀.symm, by simpa using hn₀.symm, hf₀.symm⟩

@@ -11,18 +11,6 @@ namespace CFSG.ComponentClassification.Sol76T13.Hq4
 
 open CFSG Subgroup
 
-theorem three_le_card_of_ne {G : Type*} [Group G] [Finite G] {H : Subgroup G} {a b : G}
-    (ha : a ∈ H) (hb : b ∈ H) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b) : 3 ≤ Nat.card H := by
-  classical
-  have := Fintype.ofFinite H
-  have hcard : ({⟨1, one_mem H⟩, ⟨a, ha⟩, ⟨b, hb⟩} : Finset H).card = 3 := by
-    refine Finset.card_eq_three.mpr ⟨_, _, _, ?_, ?_, ?_, rfl⟩
-    · exact fun h => ha1 (congrArg Subtype.val h).symm
-    · exact fun h => hb1 (congrArg Subtype.val h).symm
-    · exact fun h => hab (congrArg Subtype.val h)
-  rw [Nat.card_eq_fintype_card, ← hcard]
-  exact Finset.card_le_univ _
-
 theorem exists_twoCover_quotient {Q : Type} [Group Q] [Finite Q] (hQ : IsQuasisimple Q)
     {u v : Q} (hu : u ∈ center Q) (hv : v ∈ center Q) (hu2 : u * u = 1) (hv2 : v * v = 1)
     (hu1 : u ≠ 1) (hv1 : v ≠ 1) (huv : u ≠ v) :

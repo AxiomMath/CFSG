@@ -36,15 +36,15 @@ theorem e6_26_ofC {T V M H S : Subgroup G} {j : ℕ} (hT : IsPGroup 2 T) (hV1 : 
     have hNQ : Subgroup.normalizer (Q : Set G) ≤ Subgroup.normalizer (thompsonJ S : Set G) := by
       intro g hg
       rw [hJeq]
-      exact E5.mem_normalizer_of_cjSub_eq (cjSub_thompsonJ hg)
+      exact S152S.mem_normalizer_of_cjSub_eq_self (cjSub_thompsonJ hg)
     have h2 : IsPGroup 2 (thompsonJ S) := (hT.to_le hST).to_le (thompsonJ_le_self S)
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hle⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨thompsonJ S, thompsonJ_ne_bot hVS hV hV1, h2, rfl⟩ :
         IsTwoLocal (Subgroup.normalizer (thompsonJ S : Set G)))
     have hM'eq : M' = M := hM.2 M' ⟨hM', hNQ.trans hle⟩
     rw [← hM'eq]
     exact hle
-  refine ⟨?_, fun g hg => hNJ (E5.mem_normalizer_of_cjSub_eq (cjSub_thompsonJ hg))⟩
+  refine ⟨?_, fun g hg => hNJ (S152S.mem_normalizer_of_cjSub_eq_self (cjSub_thompsonJ hg))⟩
   rw [← hG]
   refine sup_le (inf_le_right.trans hNJ) (iSup₂_le fun D₁ hD₁ => ?_)
   set D := omegaOneCenterOf (H13.thompsonJk j S) with hDdef

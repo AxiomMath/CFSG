@@ -3,6 +3,10 @@ module
 public import CFSG.GroupTheory.SteinbergBKMinimalCoprimeClassTwo
 public import CFSG.GroupTheory.FrattiniQuotient
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.CoprimeAction
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Frattini
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -67,31 +71,6 @@ theorem fixedPointSubgroup_quotient_eq_bot (hcop : Nat.Coprime (Nat.card A) (Nat
   rw [hV] at hcompl
   simpa using hcompl.inf_eq_bot
 
-theorem frattini_ne_top_of_nontrivial [Nontrivial P] : frattini P ≠ ⊤ := by
-  rcases eq_top_or_exists_le_coatom (⊥ : Subgroup P) with h | ⟨M, hM, -⟩
-  · exact absurd h bot_ne_top
-  · intro h
-    exact hM.1 (top_le_iff.mp (h ▸ frattini_le_coatom hM))
-
-omit [Finite P] in
-theorem commutatorElement_mul_right_eq (x a b : P) : ⁅x, a * b⁆ = ⁅x, a⁆ * (a * ⁅x, b⁆ * a⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
-omit [Finite P] in
-theorem commutatorElement_pow_right_of_le_center (hc : commutator P ≤ Subgroup.center P)
-    (x y : P) (n : ℕ) : ⁅x, y ^ n⁆ = ⁅x, y⁆ ^ n := by
-  induction n with
-  | zero => simp [commutatorElement_def]
-  | succ n ih =>
-    have hmem : ⁅x, y⁆ ∈ commutator P := by
-      rw [commutator_eq_closure]
-      exact Subgroup.subset_closure (commutator_mem_commutatorSet x y)
-    have hcen : ⁅x, y⁆ ∈ Subgroup.center P := hc hmem
-    rw [pow_succ, commutatorElement_mul_right_eq, ih, pow_succ]
-    congr 1
-    rw [Subgroup.mem_center_iff.mp hcen (y ^ n), mul_inv_cancel_right]
-
 theorem minimal_coprime_action_elementary_or_special {l : ℕ} [hl : Fact l.Prime]
     (hP : IsPGroup l P) (hA : ¬ l ∣ Nat.card A) (hnt : ∃ (a : A) (q : P), a • q ≠ q)
     (hmin : ∀ R : Subgroup P, R ≠ ⊤ → (∀ (a : A), ∀ r ∈ R, a • r ∈ R) →
@@ -128,7 +107,7 @@ theorem minimal_coprime_action_elementary_or_special {l : ℕ} [hl : Fact l.Prim
     obtain ⟨a, q, h⟩ := hnt
     refine ⟨⟨q, 1, fun hq => h ?_⟩⟩
     rw [hq, smul_one]
-  have hFtop : frattini P ≠ ⊤ := frattini_ne_top_of_nontrivial
+  have hFtop : frattini P ≠ ⊤ := LocalAnalysis.GLTheoremA.S2019.Three.frattini_ne_top
   have hFinv : IsInvariant A P (frattini P) := isInvariant_of_characteristic _
   have hFfix : ∀ (a : A), ∀ r ∈ frattini P, a • r = r :=
     hmin _ hFtop fun a r hr => (hFinv.invariant a r).mp hr

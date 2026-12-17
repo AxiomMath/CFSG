@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec21.Item2129Res2ProofLin
 import CFSG.RankThree.PartTwo.Sec21.Item2119End6ProofQTools
 import CFSG.RankThree.PartTwo.Sec21.Item2119End8ProofCommon
 import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -41,7 +44,7 @@ theorem le_R (hL : Loc2129 F H Q Y e d) (hR : IsR2129 H Y R) {X : Subgroup G}
 
 theorem mem_R (hL : Loc2129 F H Q Y e d) (hR : IsR2129 H Y R) {x : G} {n : ℕ}
     (hx : x ^ 3 ^ n = 1) (hxY : x ∈ Y) (hxH : x ∈ Subgroup.centralizer (H : Set G)) : x ∈ R :=
-  hR.le_R hL (Loc2129.isPGroup_zpowers hx) (Subgroup.zpowers_le.mpr hxY)
+  hR.le_R hL (a6vi_isPGroup_zpowers hx) (Subgroup.zpowers_le.mpr hxY)
     (Subgroup.zpowers_le.mpr hxH) (Subgroup.mem_zpowers x)
 
 theorem le_F_R (hL : Loc2129 F H Q Y e d) (hR : IsR2129 H Y R) : F ≤ R :=
@@ -55,7 +58,7 @@ theorem mem_F_of_mem (hL : Loc2129 F H Q Y e d) (hR : IsR2129 H Y R) {x : G} (hx
 
 theorem exists_kap_eq (hL : Loc2129 F H Q Y e d) (hR : IsR2129 H Y R) {h : G} (hh : h ∈ H) :
     ∃ x ∈ R, e⁻¹ * (x * e * x⁻¹) = h := by
-  have h1 := Item2119End6Proof.card_eq_card_ker_mul_card_range
+  have h1 := card_eq_ker_mul_range
     (hL.kapHom R hR.le hR.le_centralizer)
   have h2 := hL.card_ker_le hR.isPGroup hR.le hR.le_centralizer
   rw [hR.card] at h1
@@ -102,9 +105,9 @@ theorem card_inf_Q (hL : Loc2129 F H Q Y e d) (hR : IsR2129 H Y R) :
     Nat.card (R ⊓ Q : Subgroup G) = 81 := by
   have hQN : Q ≤ Subgroup.normalizer (R : Set G) := hL.le_Q.trans hR.le_normalizer
   have hRQ3 : IsPGroup 3 (R ⊔ Q : Subgroup G) :=
-    IsPGroup.to_sup_of_normal_left' hR.isPGroup (Loc2129.isPGroup_of_pow hL.pow_Q) hQN
+    IsPGroup.to_sup_of_normal_left' hR.isPGroup (isPGroup_three_of_pow_three hL.pow_Q) hQN
   have h729 := hL.card_le_729 _ hRQ3 (sup_le hR.le hL.le_Q)
-  have hm := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hQN
+  have hm := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hQN
   rw [hR.card, hL.card_Q] at hm
   have h81 : 81 ≤ Nat.card (R ⊓ Q : Subgroup G) := by
     by_contra hlt
@@ -125,7 +128,7 @@ theorem card_inf_Q (hL : Loc2129 F H Q Y e d) (hR : IsR2129 H Y R) :
 theorem card_sup_Q (hL : Loc2129 F H Q Y e d) (hR : IsR2129 H Y R) :
     Nat.card (R ⊔ Q : Subgroup G) = 729 := by
   have hQN : Q ≤ Subgroup.normalizer (R : Set G) := hL.le_Q.trans hR.le_normalizer
-  have hm := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hQN
+  have hm := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hQN
   rw [hR.card, hL.card_Q, hR.card_inf_Q hL] at hm
   omega
 
@@ -133,7 +136,7 @@ theorem le_normalizer_Q (hL : Loc2129 F H Q Y e d) (hR : IsR2129 H Y R) :
     R ≤ Subgroup.normalizer (Q : Set G) := by
   have hQN : Q ≤ Subgroup.normalizer (R : Set G) := hL.le_Q.trans hR.le_normalizer
   have hRQ3 : IsPGroup 3 (R ⊔ Q : Subgroup G) :=
-    IsPGroup.to_sup_of_normal_left' hR.isPGroup (Loc2129.isPGroup_of_pow hL.pow_Q) hQN
+    IsPGroup.to_sup_of_normal_left' hR.isPGroup (isPGroup_three_of_pow_three hL.pow_Q) hQN
   have h := Item2119End8Proof.le_normalizer_of_card (le_sup_right : Q ≤ R ⊔ Q) hRQ3
     (by rw [hR.card_sup_Q hL, hL.card_Q])
   exact le_sup_left.trans h
@@ -351,7 +354,7 @@ theorem exists_y (hL : Loc2129 F H Q Y e d) (hR : IsR2129 H Y R) {r : G} (hr : r
       hL.comm_F _ (F.inv_mem hL.mem_e) _ hreF
     rw [e1]
     exact he
-  · obtain ⟨y, hyX, hyF⟩ := IsConcreteLE.not_le_iff_exists.mp hXF
+  · obtain ⟨y, hyX, hyF⟩ := not_le_iff_exists_mem_notMem.mp hXF
     have hyQ := hXQ hyX
     exact ⟨y, ⟨hR.mem_R_of_comm hL hr hrQ hyQ (hX y hyX), hyQ⟩, hyF, hX y hyX⟩
 
@@ -708,7 +711,7 @@ theorem exists_S (hL : Loc2129 F H Q Y e d) (hR : IsR2129 H Y R) :
       exact H.mul_mem hcomm hg
     · rw [hL.kap_mul hxY hxH (hR.le hfR), hxh, hkf, mul_one]
   have hS81 : Nat.card S = 81 := by
-    have h1 := Item2119End6Proof.card_eq_card_ker_mul_card_range (hL.kapHom S hSY hSH)
+    have h1 := card_eq_ker_mul_range (hL.kapHom S hSY hSH)
     have hrange : (hL.kapHom S hSY hSH).range = ⊤ := by
       rw [MonoidHom.range_eq_top]
       intro h
@@ -765,9 +768,9 @@ theorem exists_S (hL : Loc2129 F H Q Y e d) (hR : IsR2129 H Y R) :
   have hSQ27 : 27 ≤ Nat.card (S ⊓ Q : Subgroup G) := by
     have hQN : Q ≤ Subgroup.normalizer (S : Set G) := hL.le_Q.trans hYS
     have hSQ3 : IsPGroup 3 (S ⊔ Q : Subgroup G) :=
-      IsPGroup.to_sup_of_normal_left' hS3 (Loc2129.isPGroup_of_pow hL.pow_Q) hQN
+      IsPGroup.to_sup_of_normal_left' hS3 (isPGroup_three_of_pow_three hL.pow_Q) hQN
     have h729 := hL.card_le_729 _ hSQ3 (sup_le hSY hL.le_Q)
-    have hm := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hQN
+    have hm := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hQN
     rw [hS81, hL.card_Q] at hm
     by_contra hlt
     push Not at hlt

@@ -18,9 +18,6 @@ noncomputable instance vecAction :
   one_smul v := Matrix.one_mulVec v
   mul_smul g h v := (Matrix.mulVec_mulVec v (mat g) (mat h)).symm
 
-theorem smul_vec
-    (g : J) (v : Fin 21 → ZMod 3) : g • v = (mat g).mulVec v := rfl
-
 theorem vecFacts :
     VecFacts 21 matA matB orb := vecOrbitOK_facts certificate_parts.2.1
 
@@ -58,7 +55,7 @@ theorem actionChecks_parts :
   refine ⟨h1, h2, h3, h4, h5, h6, fun r hr => ?_, h8, h9, h10, h11, h12, fun p hp => ?_⟩
   · obtain ⟨i, hi, rfl⟩ := Array.mem_iff_getElem.1 hr
     exact h7 i hi
-  · have := (allIn_eq_true.1 h13) p (Nat.zero_le _) hp
+  · have := (KS.PK.mth_allIn_iff.1 h13) p (Nat.zero_le _) hp
     simpa only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, or_assoc]
       using this
 
@@ -181,3 +178,19 @@ instance faithful : FaithfulSMul J (Fin 275) := by
   exact this.symm
 
 end CFSG.Sporadic.McL
+
+end
+
+namespace CFSG.Sporadic.Recognition.JankoWong
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+open CFSG.Sporadic.McL
+
+public theorem eq_of_rep_eq {g h : J} {X : Table} (hg : Rep 275 X g)
+    (hh : Rep 275 X h) : g = h := by
+  refine FaithfulSMul.eq_of_smul_eq_smul (M := J) (α := Fin 275) fun i => ?_
+  apply Fin.ext
+  have e := (hg i.val i.isLt).symm.trans (hh i.val i.isLt)
+  rwa [idx_of_lt g i.isLt, idx_of_lt h i.isLt] at e
+
+end CFSG.Sporadic.Recognition.JankoWong

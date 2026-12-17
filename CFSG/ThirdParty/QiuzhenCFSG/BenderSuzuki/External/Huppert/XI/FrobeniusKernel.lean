@@ -250,7 +250,7 @@ public theorem huppert_blackburn_XI_frobeniusKernel_nilpotent
     Group.IsNilpotent F := by
   let : F.Normal := hFrob.normal
   apply
-    huppert_V_8_14_thompson_fixedPointFree_conjugation_nilpotent_subgroup
+    thompson_fixedPointFree_conjugation_nilpotent_subgroup
       (G := H) F D
   · exact Subgroup.le_normalizer_of_normal
   · let : Nontrivial D :=
@@ -687,3 +687,143 @@ public theorem huppert_blackburn_XI_sharpTriple_degree_primePower
 
 end External
 end CFSG.BenderSuzuki
+
+namespace CFSG.BenderSuzuki.External
+
+/-- A nonidentity element of the point-stabilizer Frobenius kernel fixes
+exactly the base point. -/
+public theorem huppert_XI_6_4_frobeniusKernel_uniqueFixedPoint
+    {G Omega : Type*} [Group G] [MulAction G Omega]
+    (htwo : MulAction.IsMultiplyPretransitive G Omega 2)
+    (a b : Omega) (hab : a ≠ b)
+    (F : Subgroup (MulAction.stabilizer G a))
+    (hFrob :
+      IsFrobeniusGroupWithKernelComplement F
+        (MulAction.stabilizer (MulAction.stabilizer G a)
+          (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)))
+    (z : F) (hzne : z ≠ 1) :
+    ∀ c : Omega,
+      ((((z : MulAction.stabilizer G a) : G) • c = c) ↔ c = a) := by
+  intro c
+  constructor
+  · intro hzc
+    by_contra hca
+    let cSub : SubMulAction.ofStabilizer G a := ⟨c, hca⟩
+    have hzcSub :
+        (z : MulAction.stabilizer G a) • cSub = cSub := by
+      exact Subtype.ext hzc
+    let : MulAction.IsMultiplyPretransitive G Omega 2 := htwo
+    let : MulAction.IsPretransitive G Omega :=
+      MulAction.isPretransitive_of_is_two_pretransitive
+    have hstab_multi :
+        MulAction.IsMultiplyPretransitive
+            (MulAction.stabilizer G a)
+            (SubMulAction.ofStabilizer G a) 1 :=
+      (SubMulAction.ofStabilizer.isMultiplyPretransitive
+        (G := G) (a := a)).mp htwo
+    have hpretrans :
+        MulAction.IsPretransitive
+          (MulAction.stabilizer G a)
+          (SubMulAction.ofStabilizer G a) :=
+      (MulAction.is_one_pretransitive_iff
+        (G := MulAction.stabilizer G a)
+        (α := SubMulAction.ofStabilizer G a)).mp hstab_multi
+    have hregular :
+        ∀ x y : SubMulAction.ofStabilizer G a,
+          ∃! f : F, (f : MulAction.stabilizer G a) • x = y :=
+      huppert_blackburn_XI_regular_of_isComplement_stabilizer
+        hFrob.isComplement' hpretrans
+    obtain ⟨k, _hk, hunique⟩ := hregular cSub cSub
+    have hzk : z = k := hunique z hzcSub
+    have honek : (1 : F) = k := hunique 1 (by simp)
+    exact hzne (hzk.trans honek.symm)
+  · intro hca
+    rw [hca]
+    exact (z : MulAction.stabilizer G a).property
+
+end CFSG.BenderSuzuki.External
+
+namespace CFSG.BenderSuzuki.External
+universe u v
+
+public theorem xi1115_action_parameters_core
+    {G : Type u} {Omega : Type v}
+    [Group G] [Finite G] [MulAction G Omega] [Fintype Omega]
+    (htwo : MulAction.IsMultiplyPretransitive G Omega 2)
+    (a b : Omega) (hab : a ≠ b)
+    (F : Subgroup (MulAction.stabilizer G a))
+    (hFrob : IsFrobeniusGroupWithKernelComplement F
+      (MulAction.stabilizer (MulAction.stabilizer G a)
+        (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a))) :
+    Fintype.card Omega = Nat.card F + 1 ∧
+      Nat.card (MulAction.stabilizer G a) =
+        Nat.card F * Nat.card
+          (MulAction.stabilizer (MulAction.stabilizer G a)
+            (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)) ∧
+      Nat.card G = Fintype.card Omega * Nat.card F * Nat.card
+        (MulAction.stabilizer (MulAction.stabilizer G a)
+          (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)) ∧
+      Nat.card
+          (MulAction.stabilizer (MulAction.stabilizer G a)
+            (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)) ∣
+        Nat.card F - 1 := by
+  classical
+  let H := MulAction.stabilizer G a
+  let b' : SubMulAction.ofStabilizer G a := ⟨b, hab.symm⟩
+  let D := MulAction.stabilizer H b'
+  change Fintype.card Omega = Nat.card F + 1 ∧
+    Nat.card H = Nat.card F * Nat.card D ∧
+    Nat.card G = Fintype.card Omega * Nat.card F * Nat.card D ∧
+    Nat.card D ∣ Nat.card F - 1
+  have hOmegaCard : 1 < Fintype.card Omega :=
+    Fintype.one_lt_card_iff.mpr ⟨a, b, hab⟩
+  let n := Fintype.card Omega - 1
+  have hdegree : Fintype.card Omega = n + 1 := by
+    dsimp [n]
+    omega
+  have hFcard : Nat.card F = n :=
+    huppert_blackburn_XI_pointStabilizer_frobeniusKernel_card
+      n hdegree htwo a b hab F hFrob
+  have hOmegaEq : Fintype.card Omega = Nat.card F + 1 := by
+    rw [hFcard, ← hdegree]
+  have hHcard : Nat.card H = Nat.card F * Nat.card D :=
+    hFrob.isComplement'.card_mul_card.symm
+  have hGcard : Nat.card G = Fintype.card Omega * Nat.card F * Nat.card D := by
+    let : MulAction.IsMultiplyPretransitive G Omega 2 := htwo
+    let : MulAction.IsPretransitive G Omega :=
+      MulAction.isPretransitive_of_is_two_pretransitive
+    have hindex : H.index = Fintype.card Omega := by
+      calc
+        H.index = Nat.card Omega := MulAction.index_stabilizer_of_transitive G a
+        _ = Fintype.card Omega := Nat.card_eq_fintype_card
+    have hmul := H.card_mul_index
+    rw [hindex] at hmul
+    calc
+      Nat.card G = Nat.card H * Fintype.card Omega := hmul.symm
+      _ = Fintype.card Omega * Nat.card F * Nat.card D := by
+        rw [hHcard]
+        ac_rfl
+  have hdiv : Nat.card D ∣ Nat.card F - 1 := by
+    let : F.Normal := hFrob.normal
+    let : MulDistribMulAction D F :=
+      Subgroup.conjMulDistribMulActionOfLeNormalizer D F
+        (Subgroup.le_normalizer_of_normal (H := F))
+    apply Glauberman.Dickson.h826_card_actor_dvd_group_card_sub_one
+    intro d hd f hfix
+    have hconj : (d : H) * (f : H) * (d : H)⁻¹ = (f : H) := by
+      simpa [Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe] using
+        congrArg Subtype.val hfix
+    have hcomm : (d : H) * (f : H) = (f : H) * (d : H) := by
+      have h := congrArg (fun x : H => x * (d : H)) hconj
+      simpa [mul_assoc] using h
+    have hfcent : (f : H) ∈ elementCentralizerIn F (d : H) :=
+      ⟨f.property, Subgroup.mem_centralizer_singleton_iff.mpr hcomm.symm⟩
+    have hcent : elementCentralizerIn F (d : H) = ⊥ :=
+      (lemma_3_1 F D hFrob.kernel_ne_bot hFrob.complement_ne_bot
+        hFrob.normal hFrob.isComplement').mp hFrob d hd
+    have hfbot : (f : H) ∈ (⊥ : Subgroup H) := by
+      simpa [hcent] using hfcent
+    exact Subtype.ext (by simpa using hfbot)
+  exact ⟨hOmegaEq, hHcard, hGcard, hdiv⟩
+
+end CFSG.BenderSuzuki.External

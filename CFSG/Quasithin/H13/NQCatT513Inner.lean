@@ -8,6 +8,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.A3Structure312Quotient
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -66,35 +68,6 @@ theorem actQ_eq_one_iff (Q : Subgroup A) (n : ↥(Subgroup.normalizer (Q : Set A
 theorem actQ_of_mem (Q : Subgroup A) (q : ↥Q) :
     actQ Q ⟨q, Subgroup.le_normalizer q.2⟩ = MulAut.conj q := by
   ext r
-  rfl
-
-theorem coe_sup_eq_mul {G : Type*} [Group G] (H K : Subgroup G)
-    (h : (H : Set G) * (K : Set G) = (K : Set G) * (H : Set G)) :
-    ((H ⊔ K : Subgroup G) : Set G) = (H : Set G) * (K : Set G) := by
-  let T : Subgroup G :=
-    { carrier := (H : Set G) * K
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, one_mul 1⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨c, hc, d, hd, rfl⟩
-        have hbc : b * c ∈ (K : Set G) * H := ⟨b, hb, c, hc, rfl⟩
-        rw [← h] at hbc
-        obtain ⟨c', hc', b', hb', hcb⟩ := hbc
-        have hcb : c' * b' = b * c := hcb
-        refine ⟨a * c', H.mul_mem ha hc', b' * d, K.mul_mem hb' hd, ?_⟩
-        calc a * c' * (b' * d) = a * (c' * b') * d := by group
-          _ = a * (b * c) * d := by rw [hcb]
-          _ = a * b * (c * d) := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        have hba : b⁻¹ * a⁻¹ ∈ (K : Set G) * H := ⟨b⁻¹, K.inv_mem hb, a⁻¹, H.inv_mem ha, rfl⟩
-        rw [← h] at hba
-        rw [mul_inv_rev]
-        exact hba }
-  have hT : H ⊔ K = T := le_antisymm
-    (sup_le (fun x hx => ⟨x, hx, 1, K.one_mem, mul_one x⟩)
-      (fun x hx => ⟨1, H.one_mem, x, hx, one_mul x⟩))
-    (fun x ⟨a, ha, b, hb, hab⟩ => hab ▸ Subgroup.mul_mem_sup ha hb)
-  rw [hT]
   rfl
 
 @[expose] def OddAutThreeInner (X : Type) [Group X] : Prop :=
@@ -164,7 +137,7 @@ theorem mem_inner_of_descZ_mem_inner {X : Type} [Group X] (hX : Group.IsPerfect 
   obtain ⟨x, hx⟩ := h
   induction x using QuotientGroup.induction_on with
   | H g =>
-    refine ⟨g, (CFSG.GorensteinWalter.perfect_central_automorphism_eq hX σ (MulAut.conj g)
+    refine ⟨g, (perfect_central_automorphism_eq hX σ (MulAut.conj g)
       fun s => ?_).symm⟩
     have h1 := congrArg (fun φ : MulAut (X ⧸ Subgroup.center X) =>
       φ (s : X ⧸ Subgroup.center X)) hx
@@ -187,25 +160,9 @@ theorem oddAutThreeInner_of_center {X : Type} [Group X] (hX : Group.IsPerfect X)
   rw [map_pow]
   exact hk
 
-theorem ker_conj_eq_center (X : Type) [Group X] :
-    (MulAut.conj : X →* MulAut X).ker = Subgroup.center X := by
-  ext g
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h x
-    have h1 := congrArg (fun φ : MulAut X => φ x) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc x * g = g * x * g⁻¹ * g := by rw [h1]
-      _ = g * x := by group
-  · intro h
-    ext x
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    rw [← h x]
-    group
-
 @[expose] noncomputable def innerEquivQuot (X : Type) [Group X] :
     ↥(inner X) ≃* X ⧸ Subgroup.center X :=
-  ((QuotientGroup.quotientMulEquivOfEq (ker_conj_eq_center X).symm).trans
+  ((QuotientGroup.quotientMulEquivOfEq (qtwoDB40_ker_conj X).symm).trans
     (QuotientGroup.quotientKerEquivRange (MulAut.conj : X →* MulAut X))).symm
 
 @[expose] noncomputable def quotCenterEquivOfBot {X : Type} [Group X]
@@ -256,25 +213,6 @@ theorem mem_of_mul_mem_of_coprime {Γ : Type} [Group Γ] {I : Subgroup Γ} [I.No
   have : d = s⁻¹ * (s * d) := by group
   rw [this]
   exact I.mul_mem (I.inv_mem hsI) h
-
-theorem subgroupOf_mul_comm {G : Type*} [Group G] {I H K : Subgroup G} (hH : H ≤ I) (hK : K ≤ I)
-    (h : (H : Set G) * (K : Set G) = (K : Set G) * (H : Set G)) :
-    ((H.subgroupOf I : Set ↥I) * (K.subgroupOf I : Set ↥I)) =
-      (K.subgroupOf I : Set ↥I) * (H.subgroupOf I : Set ↥I) := by
-  ext x
-  constructor
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    have h1 : (a : G) * b ∈ (K : Set G) * (H : Set G) :=
-      h ▸ ⟨a, Subgroup.mem_subgroupOf.mp ha, b, Subgroup.mem_subgroupOf.mp hb, rfl⟩
-    obtain ⟨k, hk, h', hh', he⟩ := h1
-    exact ⟨⟨k, hK hk⟩, Subgroup.mem_subgroupOf.mpr hk, ⟨h', hH hh'⟩,
-      Subgroup.mem_subgroupOf.mpr hh', Subtype.ext he⟩
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    have h1 : (a : G) * b ∈ (H : Set G) * (K : Set G) :=
-      h.symm ▸ ⟨a, Subgroup.mem_subgroupOf.mp ha, b, Subgroup.mem_subgroupOf.mp hb, rfl⟩
-    obtain ⟨h', hh', k, hk, he⟩ := h1
-    exact ⟨⟨h', hH hh'⟩, Subgroup.mem_subgroupOf.mpr hh', ⟨k, hK hk⟩,
-      Subgroup.mem_subgroupOf.mpr hk, Subtype.ext he⟩
 
 theorem three_or_of_inner [Finite A] {Q S D : Subgroup A}
     (hSN : S ≤ Subgroup.normalizer (Q : Set A)) (hDN : D ≤ Subgroup.normalizer (Q : Set A))
@@ -368,7 +306,7 @@ theorem three_or_of_inner [Finite A] {Q S D : Subgroup A}
     rintro ⟨_, ⟨q, rfl⟩⟩
     exact ⟨q, rfl⟩
   have hT₁ : IsSylowTwoOf (((S ⊓ Q).subgroupOf Q).map ρ) ⊤ :=
-    A312.isSylowTwoOf_top_map ρ hρ (A314D.isSylowTwoOf_top_subgroupOf hsyl)
+    A312.isSylowTwoOf_top_map ρ hρ (isSylowTwoOf_top_subgroupOf hsyl)
   have hT₁le : ((S ⊓ Q).subgroupOf Q).map ρ ≤ T₀.subgroupOf I := by
     rintro _ ⟨q, hq, rfl⟩
     rw [Subgroup.mem_subgroupOf]

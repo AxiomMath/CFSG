@@ -117,3 +117,60 @@ theorem exists_normalized5 (hf : f = 2) {K' : Subgroup (MulAut (hypPSU h 2 1))}
   exact IsSylowTwoOf.map_equiv (MulAut.conj g) hT
 
 end CFSG.Quasithin.H13.F431.Un.OL5
+
+end
+
+namespace CFSG.Quasithin.H13.F431.Un.OL5
+open Matrix
+open Subgroup
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.RankThree.PartOne.U5K.Hyp
+open CFSG.Quasithin.H13.Sec53F.Unit
+open CFSG.LocalAnalysis.EvenBN.U5
+open CFSG.Quasithin.H13.F431.Un
+open CFSG.Quasithin
+open CFSG.Quasithin.H13.F431
+set_option linter.unusedSectionVars false
+variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
+
+include h in
+public theorem burnsideF4m_center_T5 {K₀ : Subgroup (MulAut (hypPSU h 2 1))} (hinn : Pi h ≤ K₀)
+    {F₂ : Subgroup (K ≃+* K)}
+    (hT2 : IsPGroup 2 ↥(Ssd5 h (hypProjUnitriangular h 2 1) (fStab5_U h) F₂))
+    {w : MulAut (hypPSU h 2 1)} (hw : w ∈ Ssd5 h (hypProjUnitriangular h 2 1) (fStab5_U h) F₂)
+    (hc : ∀ y ∈ Ssd5 h (hypProjUnitriangular h 2 1) (fStab5_U h) F₂, y * w = w * y)
+    (hw1 : w ≠ 1) :
+    ∃ m ∈ K₀ ⊓ autStab (u5PtP h), m * cj5 h (z5Y h) * m⁻¹ = w := by
+  have hZ := u5_center_eq_bot h
+  have hinj := CFSG.RankThree.PartOne.U5K.Hyp.conj_injective hZ
+  obtain ⟨k, hk⟩ := hT2 ⟨w, hw⟩
+  have hk' : w ^ 2 ^ k = 1 := congrArg Subtype.val hk
+  have hVT : ∀ v ∈ Vh h, v ∈ Ssd5 h (hypProjUnitriangular h 2 1) (fStab5_U h) F₂ := by
+    intro v hv
+    have : v ∈ Ssd5 h (hypProjUnitriangular h 2 1) (fStab5_U h) ⊥ := by
+      rw [Ssd5_bot_eq_Uh]
+      exact Sh_le_Uh (Vh_le_Sh hv)
+    exact Ssd5_mono h le_rfl bot_le this
+  have hwS : w ∈ Sh h :=
+    burnsideF4m_twoCentralizerV h hZ w ⟨k, hk'⟩ (fun v hv => (hc v (hVT v hv)).symm)
+  obtain ⟨g, hg, rfl⟩ := hwS
+  set y : hypPSU h 2 1 := hypProj h 2 1 g with hy
+  have hyU : y ∈ hypProjUnitriangular h 2 1 := ⟨g, Ssub_le_Usub hg, rfl⟩
+  have hcomm : ∀ u ∈ hypProjUnitriangular h 2 1, u * y = y * u := by
+    intro u hu
+    have hcu : cj5 h u ∈ Ssd5 h (hypProjUnitriangular h 2 1) (fStab5_U h) F₂ :=
+      cj5_mem_Ssd5 h hu
+    have := hc _ hcu
+    apply hinj
+    rw [map_mul, map_mul]
+    exact this
+  have hy1 : y ≠ 1 := fun e => hw1 (by
+    change MulAut.conj y = 1
+    rw [e, map_one])
+  obtain ⟨b, hb, e⟩ := center_Y hyU hcomm hy1
+  refine ⟨cj5 h b, ⟨hinn ⟨b, rfl⟩, cj5_mem_autStab h hb.1⟩, ?_⟩
+  rw [← cj5_inv, ← cj5_mul, ← cj5_mul, e]
+  rfl
+
+end CFSG.Quasithin.H13.F431.Un.OL5

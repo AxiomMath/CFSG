@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Orders
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful
 import CFSG.RankThree.PartTwo.Sec20.SimsAsc1412L2Cent
 import CFSG.RankThree.PartTwo.Sec20.SimsAscBridgeL2OddGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -24,59 +25,20 @@ theorem s1667_kg_inf_centralizer_equiv {Q : Type} [Group Q] (J : Subgroup Q) {x 
     exact ⟨fun hh => Subtype.ext hh.2, fun hh => ⟨y.2, congrArg Subtype.val hh⟩⟩
   exact ⟨(Subgroup.subgroupOfEquivOfLe inf_le_left).symm.trans (MulEquiv.subgroupCongr heq)⟩
 
-theorem s1667_kgl2_ringChar_eq {F : Type} [Field F] [Finite F] {p f : ℕ} (hp : p.Prime)
-    (hcard : Nat.card F = p ^ f) : ringChar F = p := by
-  let : Fintype F := Fintype.ofFinite F
-  have : Fact p.Prime := ⟨hp⟩
-  have : CharP F p := charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, hcard])
-  exact ringChar.eq F p
-
-theorem s1667_kgl2_card_le_two_of_forall_eq {G : Type*} [Group G] [Finite G]
-    (h : ∀ a b : G, a ≠ 1 → b ≠ 1 → a = b) : Nat.card G ≤ 2 := by
-  by_cases hG : ∃ a : G, a ≠ 1
-  · obtain ⟨a₀, ha₀⟩ := hG
-    have hsurj : Function.Surjective (fun i : Fin 2 => if i = 0 then (1 : G) else a₀) := by
-      intro b
-      by_cases hb : b = 1
-      · exact ⟨0, by simp [hb]⟩
-      · exact ⟨1, by simp [h b a₀ hb ha₀]⟩
-    calc Nat.card G ≤ Nat.card (Fin 2) := Nat.card_le_card_of_surjective _ hsurj
-      _ = 2 := by simp
-  · have hG' : ∀ a : G, a = 1 := fun a => by
-      by_contra hne
-      exact hG ⟨a, hne⟩
-    have : Subsingleton G := ⟨fun a b => by rw [hG' a, hG' b]⟩
-    exact (Finite.card_le_one_iff_subsingleton.mpr this).trans (by norm_num)
-
-theorem s1667_kgl2_exists_pglAction {K : Type} [Field K] [Finite K] {x : PSL2 K}
-    {α : MulAut (PSL2 K)} (hα2 : α * α = 1) (hαx : α x = x)
-    (hφ : CFSG.Quasithin.autFieldPart K α = 1) :
-    ∃ g : PGL2 K, pglAction K g = α ∧ g * g = 1 ∧
-      g * Matrix.ProjectiveSpecialLinearGroup.toPGL x =
-        Matrix.ProjectiveSpecialLinearGroup.toPGL x * g := by
-  obtain ⟨g, hg⟩ := CFSG.Quasithin.mem_range_pglAction_of_autFieldPart_eq_one hφ
-  refine ⟨g, hg, pglAction_injective K ?_, ?_⟩
-  · rw [map_mul, hg, map_one]
-    exact hα2
-  · rw [← hg] at hαx
-    have h2 := toPGL_pglAction K g x
-    rw [hαx] at h2
-    exact mul_inv_eq_iff_eq_mul.mp h2.symm
-
 theorem s1667_kgl2_ker_card_le_two {K : Type} [Field K] [Finite K] (hK2 : ringChar K ≠ 2)
     (hK3 : ringChar K ≠ 3) {x : PSL2 K} (hx : orderOf x = 3)
     (E : Subgroup (MulAut (PSL2 K))) (hE2 : ∀ α ∈ E, α * α = 1) (hEx : ∀ α ∈ E, α x = x) :
     Nat.card ↥(E ⊓ (CFSG.Quasithin.autFieldPart K).ker) ≤ 2 := by
-  apply s1667_kgl2_card_le_two_of_forall_eq
+  apply card_le_two_of_forall_eq
   rintro ⟨a, haE, hak⟩ ⟨b, hbE, hbk⟩ hna hnb
   have hne : ∀ (c : MulAut (PSL2 K)) (hc : c ∈ E ⊓ (CFSG.Quasithin.autFieldPart K).ker)
       (g : PGL2 K), pglAction K g = c → (⟨c, hc⟩ : ↥(E ⊓ (CFSG.Quasithin.autFieldPart K).ker)) ≠ 1 →
       g ≠ 1 := by
     rintro c hc g hg hne rfl
     exact hne (Subtype.ext (hg.symm.trans (map_one _)))
-  obtain ⟨g₁, hg₁, hg₁2, hg₁c⟩ := s1667_kgl2_exists_pglAction (hE2 a haE) (hEx a haE)
+  obtain ⟨g₁, hg₁, hg₁2, hg₁c⟩ := RankThree.PartTwo.Sec20.exists_pglAction_of_autFieldPart_eq_one (hE2 a haE) (hEx a haE)
     (MonoidHom.mem_ker.mp hak)
-  obtain ⟨g₂, hg₂, hg₂2, hg₂c⟩ := s1667_kgl2_exists_pglAction (hE2 b hbE) (hEx b hbE)
+  obtain ⟨g₂, hg₂, hg₂2, hg₂c⟩ := RankThree.PartTwo.Sec20.exists_pglAction_of_autFieldPart_eq_one (hE2 b hbE) (hEx b hbE)
     (MonoidHom.mem_ker.mp hbk)
   have := CFSG.RankThree.PartTwo.Sec20.eq_of_commute_toPGL hK2 hK3 hx hg₁2
     (hne a ⟨haE, hak⟩ g₁ hg₁ hna) hg₁c hg₂2 (hne b ⟨hbE, hbk⟩ g₂ hg₂ hnb) hg₂c

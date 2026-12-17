@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm35Aux1
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm33aAux3
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm33aAux2
+import CFSG.GroupTheory.Fitting.MulEquiv
 
 public section
 
@@ -65,7 +66,7 @@ theorem qimg_fittingPre {M D D₂ : Subgroup Γ} [(D₂.subgroupOf D).Normal]
   have hF : ∀ z, z ∈ CFSG.fittingSubgroup (↥D ⧸ K) ↔
       e z ∈ CFSG.fittingSubgroup (↥(AChief.qimg M D) ⧸ K') := by
     intro z
-    rw [← fittingSubgroup_map_equiv e]
+    rw [← WholeGroup.fittingSubgroup_map_mulEquiv e]
     constructor
     · intro hz
       exact ⟨z, hz, rfl⟩

@@ -7,7 +7,7 @@ public import Std.Data.HashSet
 public import CFSG.Sporadic.HNOddCore.SixB
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.SylowReduce
 public import CFSG.Sporadic.HNOddCore.SixD
-public import Certificates.Certificate25550
+import Certificates.Kernel.HN25550.Sign
 
 public noncomputable section
 
@@ -16,8 +16,6 @@ namespace CFSG.EvenSporadicStandard.TwoHS
 open CFSG.Sporadic.HNSchreier CFSG.Sporadic.HNOddCore
   CFSG.Sporadic.HNOddCore.Native CFSG.ONSchreier CFSG.ONSchreier.Native
   CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
-
-theorem coe_t6C : ((t6C : C6) : JH) = aJ := rfl
 
 section Pure
 
@@ -36,12 +34,7 @@ theorem sign_core_aux (t : C6) (htJ : (t : JH) = aJ)
       ∃ x : C6, x ∈ Dsub.comap phi6 ∧ x ^ 2 = t := by
   have ht : t = t6C := Subtype.ext htJ
   subst ht
-  exact Certificates.certificate25550
-
-theorem sign_core :
-    (∀ g : C6, g ∉ Dsub.comap phi6 → g ^ 2 = t6C → False) ∧
-      ∃ x : C6, x ∈ Dsub.comap phi6 ∧ x ^ 2 = t6C :=
-  sign_core_aux t6C coe_t6C (MonoidHom.mem_ker.1 t6C_mem_ker) t6C_central
+  exact CertificateChecks.KernelHN25550.sign_facts
 
 end Abstract
 

@@ -21,7 +21,7 @@ theorem component_eq_of_central_ker
     K = G₀ := by
   have hG₀q : CFSG.IsQuasisimple G₀ := by
     rw [← hrange]
-    exact CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_range_of_ker_le_center hU ψ hker
+    exact GH74.Generic.S1.isQuasisimple_range_of_ker hU ψ hker
   have hG₀A : CFSG.Assembly.IsQuasisimple G₀ :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native G₀).2 hG₀q
   have hG₀cent : G₀ ≤ Subgroup.centralizer ({e} : Set X) := by
@@ -32,7 +32,7 @@ theorem component_eq_of_central_ker
     subst hy
     exact (Subgroup.mem_centralizer_iff.mp he z hz).symm
   have hKcomp : CFSG.Assembly.IsComponentOf K G₀ :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hK hKG hG₀cent
+    IsComponentOf.of_le_of_le hK hKG hG₀cent
   exact CFSG.StandardType.GGHalf.eq_of_isComponentOf_isQuasisimple hG₀A hKcomp
 
 end CFSG.StandardType.F4ExplicitPos.Quasisimple

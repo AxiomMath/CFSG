@@ -88,12 +88,6 @@ theorem isSolvable_quotient_ker {G H : Type*} [Group G] [Group H] (f : G →* H)
   exact Group.isSolvable_of_isSolvable_injective
     (f := (QuotientGroup.quotientKerEquivRange f).toMonoidHom) (MulEquiv.injective _)
 
-theorem isPerfect_subgroupOf {G : Type*} [Group G] {J Q : Subgroup G} (hJQ : J ≤ Q)
-    (hJ : ⁅J, J⁆ = J) : Group.IsPerfect (J.subgroupOf Q) := by
-  rw [Subgroup.isPerfect_iff]
-  apply Subgroup.map_injective Q.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_of_le_left hJQ, hJ]
-
 theorem perfectResidual_parQ_eq_parJR [Finite F] [Subsingleton a] [Nontrivial b]
     (hSL : commutator (SpecialLinearGroup b F) = ⊤) :
     CFSG.perfectResidual (parQ : Subgroup (SpecialLinearGroup (a ⊕ b) F)) =

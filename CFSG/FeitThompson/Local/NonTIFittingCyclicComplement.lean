@@ -21,6 +21,9 @@ public import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
 public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG.FeitThompson
 
@@ -46,7 +49,7 @@ theorem eq_bot_of_isHallPiSubgroup_empty [Finite G] {A : Subgroup G} (hle : A �
     rcases Nat.primeFactors_eq_empty.1 hempty with h | h
     · exact absurd h Nat.card_pos.ne'
     · exact h
-  rw [natCard_subgroupOf_eq hle] at hcard
+  rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hle] at hcard
   exact Subgroup.card_eq_one.1 hcard
 
 theorem disjoint_tauTwoPrimes_tau1Primes (M : Subgroup G) :
@@ -178,15 +181,15 @@ theorem sigmaComplement_tau_hall_structure [Finite G]
     ·
       have hcard₁ : Nat.card ↥(E₁.subgroupOf E) = Nat.card ↥E₁s := by
         rw [CFSG.FeitThompson.Proofs.natCard_eq_of_isHallPiSubgroup hE₁Hall hsplit.isHall_E₁,
-          natCard_subgroupOf_eq hsplit.le_E₁]
+          LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hsplit.le_E₁]
       have hprod : Nat.card ↥(E₂.subgroupOf E) * Nat.card ↥(E₁.subgroupOf E) = Nat.card ↥E := by
-        rw [natCard_subgroupOf_eq hE₂, hcard₁, hinner.natCard_eq_mul]
+        rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hE₂, hcard₁, hinner.natCard_eq_mul]
       have hcop : (Nat.card ↥(E₂.subgroupOf E)).Coprime (Nat.card ↥(E₁.subgroupOf E)) :=
         coprime_natCard_of_isPiSubgroup (disjoint_tauTwoPrimes_tau1Primes M)
           hE₂Hall.isPiSubgroup hE₁Hall.isPiSubgroup
       have hcompl : (E₂.subgroupOf E).IsComplement' (E₁.subgroupOf E) :=
         Subgroup.isComplement'_of_coprime hprod hcop
-      refine ⟨⟨?_, le_normalizer_of_normal_subgroupOf hE₂ hnormal, ?_⟩, hnormal,
+      refine ⟨⟨?_, le_normalizer_of_subgroupOf_normal hE₂ hnormal, ?_⟩, hnormal,
         ⟨hcompl.symm.QuotientMulEquiv.trans (Subgroup.subgroupOfEquivOfLe hE₁)⟩⟩
       · have h := congrArg (Subgroup.map E.subtype) hcompl.sup_eq_top
         rwa [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hE₂,

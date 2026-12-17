@@ -39,10 +39,6 @@ theorem repCheck_E7 : ∀ r ∈ repsOf .E7, RepCheck .E7 r := by
 theorem repCheck_E8 : ∀ r ∈ repsOf .E8, RepCheck .E8 r := by
   decide +kernel
 
-theorem simplyLaced_of_tag (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) :
-    ∀ i, τ.symmetrizer i i = 1 := by
-  rcases hτ with rfl | rfl | rfl <;> intro i <;> simp [Tag.symmetrizer]
-
 theorem DecompAt.smul
     {α β : Fin τ.rank → ℤ} (h : DecompAt τ α β) (w : WeylGroup τ) :
     DecompAt τ (w • α) (w • β) := by
@@ -60,10 +56,10 @@ theorem decompAt_self_of
     (hγ : IsRoot τ γ) (hδ : IsRoot τ δ) (hsum : γ + δ = α) (hγδ : iform γ δ = -1) :
     DecompAt τ α α := by
   have hγα : iform γ α = 1 := by
-    rw [← hsum, iform_add_right, iform_self_eq_two hτ hγ, hγδ]
+    rw [← hsum, iform_add_right, StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hτ hγ, hγδ]
     norm_num
   have hδα : iform δ α = 1 := by
-    rw [← hsum, iform_add_right, iform_self_eq_two hτ hδ, iform_comm, hγδ]
+    rw [← hsum, iform_add_right, StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hτ hδ, iform_comm, hγδ]
     norm_num
   have hα : IsRoot τ α := hsum ▸ isRoot_add hτ hγ hδ hγδ
   refine ⟨γ, δ, hγ, hδ, hsum, hγδ, ne_neg_of_iform hτ hα (by omega), by omega,
@@ -72,7 +68,7 @@ theorem decompAt_self_of
 theorem decompAt_self
     (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {α : Fin τ.rank → ℤ}
     (hα : IsRoot τ α) : DecompAt τ α α := by
-  have hsl := simplyLaced_of_tag hτ
+  have hsl := StandardType.GGK0LQ.lqKindA_symm_one hτ
   obtain ⟨w, j, rfl⟩ := isRoot_iff_exists_smul_single.1 hα
   have hτ' : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8 := Or.inr hτ
   obtain ⟨k, hkj, hjk⟩ := ExceptionalCover.exists_single_edge hτ' j
@@ -84,14 +80,14 @@ theorem decompAt_self
     isRoot_add hsl (isRoot_single τ j) (isRoot_single τ k) hjk'
   have hδ : IsRoot τ (-Pi.single k 1) := IsRoot.neg (isRoot_single τ k)
   have hγδ : iform (Pi.single j 1 + Pi.single k 1 : Fin τ.rank → ℤ) (-Pi.single k 1) = -1 := by
-    rw [iform_neg_right, iform_add_left, hjk', iform_self_eq_two hsl (isRoot_single τ k)]
+    rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, iform_add_left, hjk', StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl (isRoot_single τ k)]
     norm_num
   have h := decompAt_self_of hsl hγ hδ (by abel) hγδ
   exact h.smul w
 
 theorem hasDecomp
     (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) : HasDecomp τ := by
-  have hsl := simplyLaced_of_tag hτ
+  have hsl := StandardType.GGK0LQ.lqKindA_symm_one hτ
   intro α β hα hβ hne h0
   by_cases hab : α = β
   · subst hab

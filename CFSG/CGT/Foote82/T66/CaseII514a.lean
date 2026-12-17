@@ -5,6 +5,8 @@ import CFSG.CGT.Foote82.T66.Overgroup
 public import CFSG.CGT.Foote82.T66.CaseII513G10
 public import CFSG.CGT.Foote82.T66.CaseII513Syl
 public import CFSG.CGT.Foote82.T66.CaseIIOmega
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -15,20 +17,7 @@ open scoped commutatorElement
 
 namespace CaseII
 
-theorem factorization_25920 : (25920 : ℕ).factorization 2 = 6 := by
-  rw [show (25920 : ℕ) = 2 ^ 6 * 405 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.factorization_pow_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
-
-omit [Finite V] in
-theorem conj_mem_layerIn' {G : Subgroup (GLV V)} {g e : GLV V} (hg : g ∈ G)
-    (he : e ∈ layerIn G) : g * e * g⁻¹ ∈ layerIn G := by
-  have : (CFSG.layer ↥G).Characteristic := CFSG.LocalCores.layer_characteristic
-  obtain ⟨e₀, he₀, rfl⟩ := he
-  have hn : (CFSG.layer ↥G).Normal := inferInstance
-  exact ⟨⟨g, hg⟩ * e₀ * ⟨g, hg⟩⁻¹, hn.conj_mem e₀ he₀ ⟨g, hg⟩, rfl⟩
 
 theorem conj_mem_of_isComponentOf {G K : Subgroup (GLV V)} (hK : IsComponentOf K G)
     {e k : GLV V} (he : e ∈ layerIn G) (hk : k ∈ K) : e * k * e⁻¹ ∈ K := by
@@ -47,7 +36,7 @@ theorem layerIn_le_of_commutator_le {G N : Subgroup (GLV V)} (hN : ⁅G, G⁆ �
   rw [layerIn_eq_sSup]
   refine sSup_le fun K hK => ?_
   have hK' : IsComponentOf K G := hK
-  calc K = ⁅K, K⁆ := (commutator_eq_self_of_isQuasisimple hK'.2.2).symm
+  calc K = ⁅K, K⁆ := (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hK'.2.2).symm
     _ ≤ ⁅G, G⁆ := Subgroup.commutator_mono hK'.1 hK'.1
     _ ≤ N := hN
 
@@ -174,11 +163,11 @@ theorem card_G_eq (hzE : z ∉ layerIn G) : Nat.card ↥G = 2 * Nat.card ↥(lay
     refine ⟨conj_mem_layerIn' c.z_mem_G, fun he => ?_⟩
     have := conj_mem_layerIn' (G.inv_mem c.z_mem_G) he
     simpa [mul_assoc] using this
-  have h1 := card_sup_mul_card_inf hnorm
+  have h1 := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hnorm
   have hinf : Subgroup.zpowers z ⊓ layerIn G = ⊥ := by
     rw [eq_bot_iff]
     rintro y ⟨hy1, hy2⟩
-    rcases eq_one_or_eq_of_mem_zpowers c.z_mul_z hy1 with h | h
+    rcases mem_zpowers_involution c.z_mul_z hy1 with h | h
     · exact h
     · exact absurd (h ▸ hy2) hzE
   rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, c.orderOf_z, sup_comm,
@@ -187,7 +176,7 @@ theorem card_G_eq (hzE : z ∉ layerIn G) : Nat.card ↥G = 2 * Nat.card ↥(lay
 
 theorem index_layerIn (hzE : z ∉ layerIn G) : ((layerIn G).subgroupOf G).index = 2 := by
   have h := ((layerIn G).subgroupOf G).card_mul_index
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (layerIn_le G)).toEquiv, c.card_G_eq hzE] at h
+  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (BranchB.layerIn_le G)).toEquiv, c.card_G_eq hzE] at h
   have hpos : 0 < Nat.card ↥(layerIn G) := Nat.card_pos
   have : Nat.card ↥(layerIn G) * ((layerIn G).subgroupOf G).index = Nat.card ↥(layerIn G) * 2 := by
     rw [h]
@@ -218,7 +207,7 @@ theorem odd_card_center_layerIn : Odd (Nat.card ↥(Subgroup.center ↥(layerIn 
   have hle : (Subgroup.center ↥(layerIn G)).map (layerIn G).subtype ≤
       G ⊓ Subgroup.centralizer (layerIn G : Set (GLV V)) := by
     rintro _ ⟨c', hc', rfl⟩
-    refine ⟨layerIn_le G c'.2, Subgroup.mem_centralizer_iff.2 fun g hg => ?_⟩
+    refine ⟨BranchB.layerIn_le G c'.2, Subgroup.mem_centralizer_iff.2 fun g hg => ?_⟩
     have := Subgroup.mem_center_iff.1 hc' ⟨g, hg⟩
     exact congrArg Subtype.val this
   rw [← Subgroup.card_map_of_injective (layerIn G).subtype_injective]

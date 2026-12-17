@@ -94,7 +94,7 @@ theorem ConfigA.false_of_three_le (hA : ConfigA G₀ G₁ G₂ T L E) (hL : Loca
       rw [hNdef]; exact inf_le_left
     have hstabN : stab α' ≤ Subgroup.normalizer (N : Set G) := by
       rw [hNdef]
-      refine le_normalizer_inf Subgroup.le_normalizer ?_
+      refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer ?_
       exact (stab_le_normalizer_Vv hA.hypV.normalizes α').trans
         (normalizer_le_normalizer_centralizer (Vv E α' : Subgroup G))
     obtain ⟨e, heE, heQ⟩ := Set.not_subset.mp hQα'
@@ -118,10 +118,10 @@ theorem ConfigA.false_of_three_le (hA : ConfigA G₀ G₁ G₂ T L E) (hL : Loca
           ((Subgroup.centralizer_le hWle) hnN'.2)
       calc Vv E l = Vv E (n • l₀) := by rw [hnl]
         _ = conjSub (n : G) (Vv E l₀) := Vv_smul hA.hypV.normalizes n l₀
-        _ = Vv E l₀ := conjSub_eq_of_mem_normalizer hnW
+        _ = Vv E l₀ := SzVB.OddAux.conjSub_eq_of_mem_normalizer' hnW
     have hstabNW : stab α' ≤ Subgroup.normalizer (Vv E l₀ : Set G) := by
       intro x hx
-      apply mem_normalizer_of_conjSub_eq
+      apply SBc13.mem_normalizer_of_conjSub_eq_self
       have hxG0 : x ∈ G₀ := stab_le α' hx
       have hxsmul : (⟨x, hxG0⟩ : ↥G₀) • α' = α' := smul_eq_of_mem_stab hx
       have hxlmem : (⟨x, hxG0⟩ : ↥G₀) • l₀ ∈ nbrs α' := by
@@ -142,7 +142,7 @@ theorem ConfigA.false_of_three_le (hA : ConfigA G₀ G₁ G₂ T L E) (hL : Loca
       have h := hL.le_stab l₀ hl₀type l₀ (by rw [CosetGeom.dist_self]; exact Nat.zero_le b)
       exact h.trans (stab_le l₀)
     have hW2 : IsPGroup 2 (Vv E l₀) :=
-      isPGroup_of_isElemAbelian (hL.elemAbelian l₀ hl₀type)
+      G92.isPGroup_two_of_elem (hL.elemAbelian l₀ hl₀type)
     have hWbot : Vv E l₀ ≤ pCoreOf 2 G₀ :=
       le_pCoreOf_of_le_normalizer 2 hWleG0 hG0NW hW2
     have hWbot' : Vv E l₀ = ⊥ := by
@@ -219,7 +219,7 @@ theorem ConfigA.false_of_three_le (hA : ConfigA G₀ G₁ G₂ T L E) (hL : Loca
         rw [CosetGeom.dist_comm]; exact dist_eq_one_iff_adj.mpr hμ
       omega
   have hVβ2 : IsPGroup 2 (Vv E β) :=
-    isPGroup_of_isElemAbelian (hL.elemAbelian_δ (by omega) β hβtype)
+    G92.isPGroup_two_of_elem (hL.elemAbelian_δ (by omega) β hβtype)
   have hW'idx : (Vv E β ⊓ pCoreOf 2 (stab α')).relIndex (Vv E β) ≤ 2 :=
     (hL.point α' hα'type).relIndex_le_two α'' hα'α'' (Vv E β) hVβle hVβ2
   have hfstabβ : f ∈ stab β := by
@@ -305,7 +305,7 @@ theorem ConfigA.false_of_three_le (hA : ConfigA G₀ G₁ G₂ T L E) (hL : Loca
       Nat.card (pCoreOf 2 (stab (γ₀ G₀ G₁ G₂))) := by
     have hstab : stab α2' = conjSub (fG : G) (stab (γ₀ G₀ G₁ G₂)) := by
       rw [← hfα, stab_smul]
-    rw [hstab, pCoreOf_conjSub, card_conjSub]
+    rw [hstab, pCoreOf_conjSub, Loc442Q.card_conjSub_eq]
   have hrelα : (pCoreOf 2 (stab (γ₀ G₀ G₁ G₂)) ⊓ pCoreOf 2 (stab β)).relIndex
       (pCoreOf 2 (stab (γ₀ G₀ G₁ G₂))) = 2 :=
     hL.relIndex_inf (γ₀ G₀ G₁ G₂) β vtype_γ₀ hβadj
@@ -373,7 +373,7 @@ theorem ConfigA.false_of_three_le (hA : ConfigA G₀ G₁ G₂ T L E) (hL : Loca
     · rw [h]
     · rw [h]; exact hQα2_inf
     · rw [h]; exact hReq
-  apply mem_normalizer_of_conjSub_eq
+  apply SBc13.mem_normalizer_of_conjSub_eq_self
   calc conjSub x (pCoreOf 2 (stab (γ₀ G₀ G₁ G₂)) ⊓ pCoreOf 2 (stab β))
       = conjSub x (pCoreOf 2 (stab (γ₀ G₀ G₁ G₂))) ⊓ conjSub x (pCoreOf 2 (stab β)) :=
           conjSub_inf x _ _

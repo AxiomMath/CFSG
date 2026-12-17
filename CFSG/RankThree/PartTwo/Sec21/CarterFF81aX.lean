@@ -25,7 +25,7 @@ theorem FF81Hyp.tau_mem_normalizer (_h : FF81Hyp b L)
     (hb : τ * b * τ⁻¹ = b)
     (hinv : τ * b₁ * τ⁻¹ = b₁⁻¹ ∧ τ * b₂ * τ⁻¹ = b₂⁻¹ ∧ τ * b₃ * τ⁻¹ = b₃⁻¹) :
     τ ∈ Nor (Subgroup.closure ({b, b₁, b₂, b₃} : Set G)) := by
-  refine mem_nor_of_gen ?_
+  refine StandardType.GGFF.mem_nor_of_closure ?_
   intro x hx
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
   rcases hx with _h | _h | _h | _h

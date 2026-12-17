@@ -2,9 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77V1Act
 public import CFSG.LocalAnalysis.OddStandard.Seitz77PlaneMain
-public import Certificates.Certificate5183
-public import Certificates.Certificate6126
-public import Certificates.Certificate6127
+import Certificates.Kernel.LocalComp.L34FCent.Glue
+import Certificates.Kernel.LocalComp.L34Syl.Glue
+import Certificates.Kernel.LocalComp.L34V1.Final
+public meta import Certificates.Data.Seitz77L34FCent
+public meta import Certificates.Data.Seitz77L34V1Act
 
 public section
 
@@ -20,8 +22,8 @@ theorem centralizer_V₁_le_of_certificate
     (e : ↥A ⧸ center ↥A ≃* ↥PSL3Four.S) (hV : IsSylowOf 2 V A) (hR : Radicals V V₁ V₂)
     (hW : W = V₁ ∨ W = V₂) :
     normalizer (A : Set G) ⊓ centralizer (W : Set G) ≤ W ⊔ centralizer (A : Set G) :=
-  centralizer_V₁_le hA hZ e hV hR hW Certificates.certificate5183
-    Certificates.certificate6126
+  centralizer_V₁_le hA hZ e hV hR hW CertificateChecks.KernelLC.L34Syl.syl_true
+    CertificateChecks.KernelLC.L34FCent.fcent_true
 
 theorem card_fixed_le_four_of_certificate
     {G : Type*} [Group G] [Finite G] {A V V₁ V₂ W : Subgroup G} (hA : commutator ↥A = ⊤)
@@ -29,8 +31,8 @@ theorem card_fixed_le_four_of_certificate
     (hV : IsSylowOf 2 V A) (hR : Radicals V V₁ V₂) (hW : W = V₁ ∨ W = V₂) :
     ∀ x ∈ normalizer (A : Set G) ⊓ normalizer (W : Set G), x ∉ W ⊔ centralizer (A : Set G) →
       Nat.card ↥(W ⊓ centralizer ({x} : Set G)) ≤ 4 :=
-  card_fixed_le_four hA hZ e hV hR hW Certificates.certificate5183
-    Certificates.certificate6126 Certificates.certificate6127
+  card_fixed_le_four hA hZ e hV hR hW CertificateChecks.KernelLC.L34Syl.syl_true
+    CertificateChecks.KernelLC.L34FCent.fcent_true CertificateChecks.KernelLC.L34V1.v1Act_true
 
 theorem relIndex_le_four_of_certificate
     {G : Type*} [Group G] [Finite G] {A V V₁ V₂ W : Subgroup G} (hA : commutator ↥A = ⊤)
@@ -39,8 +41,8 @@ theorem relIndex_le_four_of_certificate
     ∀ E : Subgroup G, E ≤ normalizer (A : Set G) ⊓ normalizer (W : Set G) →
       (∀ x ∈ E, ∀ y ∈ E, ⁅x, y⁆ ∈ centralizer (W : Set G) ∧ x * x ∈ centralizer (W : Set G)) →
       (centralizer (W : Set G)).relIndex E ≤ 4 :=
-  relIndex_le_four hA hZ e hV hR hW Certificates.certificate5183
-    Certificates.certificate6126 Certificates.certificate6127
+  relIndex_le_four hA hZ e hV hR hW CertificateChecks.KernelLC.L34Syl.syl_true
+    CertificateChecks.KernelLC.L34FCent.fcent_true CertificateChecks.KernelLC.L34V1.v1Act_true
 
 section Hyp
 

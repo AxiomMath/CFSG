@@ -139,27 +139,6 @@ theorem nonempty_pquot_equiv_ON
   exact ⟨(((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.trans
     e).trans b.symm⟩
 
-theorem cfsgQuasisimple_of_open {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  obtain ⟨h1, h2⟩ := h
-  refine ⟨⟨h1⟩, h2, ?_⟩
-  by_contra hc
-  push Not at hc
-  have hZ : commutator Q ≤ Subgroup.center Q := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff]
-    change QuotientGroup.mk' (Subgroup.center Q) ⁅x, y⁆ = 1
-    rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hc _ _
-  rw [h1] at hZ
-  obtain ⟨a, b, hab⟩ := h2.exists_pair_ne
-  apply hab
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center Q) a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center Q) b
-  rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
-  exact hZ (Subgroup.mem_top _)
-
 omit [Finite G] in
 theorem nonempty_psimple_equiv_ON
     {p : ℕ} {L : Subgroup G}
@@ -176,7 +155,7 @@ theorem card_center_pquot_dvd_three_ON
     (hL : GLAPComponent p X L) (hcat : catalogIs (PSimple p L) (sporIs .ONan)) :
     Nat.card (Subgroup.center (PQuot p L)) ∣ 3 := by
   obtain ⟨e⟩ := nonempty_psimple_equiv_ON hcat
-  have hq := cfsgQuasisimple_of_open (isQuasisimple_pQuot_of_glaPComponent hp hL)
+  have hq := ClassicalInvolution.ModelFacts.native_isQuasisimple (isQuasisimple_pQuot_of_glaPComponent hp hL)
   have h := CFSG.GH74.Generic.card_center_dvd_hopfMultiplier hq
     (X := CFSG.Blueprint.NativeSporadic.Carrier .ONan) e
   rwa [CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.ONCover.nativeRow_ONan] at h
@@ -213,7 +192,7 @@ theorem i1016ONAt_holds
     exact i1016_ON_native e hp hp2 hEb hTb hTb1 hEbTb
   · have : Fact p.Prime := ⟨hp⟩
     have hp3 : p = 3 := by
-      obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (I2611.isPGroup_center_pQuot' hp L)
+      obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (l227_isPGroup_center_pQuot hp L)
       rw [h3] at hk
       have hk0 : k ≠ 0 := by rintro rfl; norm_num at hk
       exact ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp

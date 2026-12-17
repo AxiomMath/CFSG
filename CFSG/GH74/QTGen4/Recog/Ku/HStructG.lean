@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.QTGen4.Recog.Ku.HStruct
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -14,12 +15,6 @@ namespace KuHyp
 
 variable [Finite G] {T M H P : Subgroup G} {z : G}
 
-omit [Finite G] in
-theorem card_P_eq (h : KuHyp G T M H P z) : Nat.card P = 32 := by
-  have hP := h.pExtra.2.1
-  rw [hP]
-  norm_num
-
 theorem card_pCore_sub_P (h : KuHyp G T M H P z) :
     Nat.card {g : ↥(pCoreOf 2 H) // (g : G) ∉ P} = 32 := by
   classical
@@ -32,13 +27,13 @@ theorem card_pCore_sub_P (h : KuHyp G T M H P z) :
   have hin : Nat.card {g : ↥(pCoreOf 2 H) // (g : G) ∈ P} = Nat.card P :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPQ).toEquiv
   have hQ : Nat.card ↥(pCoreOf 2 H) = 64 := card_pCore_H h
-  have hP := card_P_eq h
+  have hP := card_P h
   omega
 
 omit [Finite G] in
 theorem conj_mem_pCore_of_mem (_h : KuHyp G T M H P z) {k : G} (hk : k ∈ H)
     {g : G} (hg : g ∈ pCoreOf 2 H) : k * g * k⁻¹ ∈ pCoreOf 2 H :=
-  (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf_self H hk) g).mp hg
+  (Subgroup.mem_normalizer_iff.mp (AGLEmbeddingD2.le_normalizer_twoCore H hk) g).mp hg
 
 omit [Finite G] in
 theorem conj_mem_P_iff (h : KuHyp G T M H P z) {k : G} (hk : k ∈ H) {g : G} :

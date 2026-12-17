@@ -16,13 +16,6 @@ variable {G : Type} [Group G] {Ω : Set (Subgroup G)}
 
 theorem self_mem_dComp' (K : Subgroup G) : K ∈ dComp Ω K := Relation.ReflTransGen.refl
 
-theorem mem_of_mem_dComp' {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ dComp Ω K) : J ∈ Ω := by
-  have hJ' : Relation.ReflTransGen (fun M N : Subgroup G => N ∈ Ω ∧ Disconnected.dAdj Ω M N) K J :=
-    hJ
-  induction hJ' with
-  | refl => exact hK
-  | tail _ hbc _ => exact hbc.1
-
 theorem dComp_trans' {K₁ K J : Subgroup G} (h₁ : K₁ ∈ dComp Ω K) (hJ : J ∈ dComp Ω K₁) :
     J ∈ dComp Ω K :=
   Relation.ReflTransGen.trans h₁ hJ
@@ -67,7 +60,7 @@ theorem exists_boundary_of_dComp_ne (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : Hyp
       · refine ⟨b, hbd, c, ?_, hc⟩
         obtain ⟨hcΩ, h | h⟩ := hbc
         · exact h
-        · exact T3.omegaStarNbr_symm (l6_2 p f) hp hq hΩ hcΩ (mem_of_mem_dComp' hK hbd) h
+        · exact T3.omegaStarNbr_symm (l6_2 p f) hp hq hΩ hcΩ (T7A.mem_of_mem_dComp hK hbd) h
       · exact ih hbd
   exact key J hJ hJn
 
@@ -76,22 +69,6 @@ end Boundary
 section GroupW
 
 variable {G : Type} [Group G]
-
-theorem conjSub_biSup_le_of_acts {η : Set (Subgroup G)} {x : G} (h : ∀ U ∈ η, conjSub x U ∈ η) :
-    conjSub x (⨆ U ∈ η, U) ≤ ⨆ U ∈ η, U := by
-  rw [conjSub, Subgroup.map_le_iff_le_comap]
-  refine iSup₂_le fun U hU => ?_
-  rw [← Subgroup.map_le_iff_le_comap]
-  exact le_iSup₂ (f := fun (V : Subgroup G) (_ : V ∈ η) => V) _ (h U hU)
-
-theorem le_normalizer_biSup_of_acts {η : Set (Subgroup G)} {R : Subgroup G}
-    (h : ∀ r ∈ R, ∀ U ∈ η, conjSub r U ∈ η) :
-    R ≤ Subgroup.normalizer ((⨆ U ∈ η, U : Subgroup G) : Set G) := by
-  intro r hr
-  rw [mem_normalizer_iff_conjSub_eq]
-  refine le_antisymm (conjSub_biSup_le_of_acts (h r hr)) ?_
-  have h1 := conjSub_mono (n := r) (conjSub_biSup_le_of_acts (h r⁻¹ (R.inv_mem hr)))
-  rwa [conjSub_conjSub_inv] at h1
 
 end GroupW
 
@@ -118,7 +95,7 @@ theorem exists_W_of_mem_omegaStarNbr (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : Hy
   have hW : (⨆ V ∈ η, V : Subgroup G) ∈ WSet Ω := ⟨η, hηG, rfl⟩
   set W : Subgroup G := ⨆ V ∈ η, V with hWdef
   have hRD : R ∈ DSet Ω W :=
-    ⟨hRmem, le_normalizer_biSup_of_acts
+    ⟨hRmem, RouteD.TWT4.le_normalizer_iSup_of_forall
       ((l6_10_proved p f hp hq G Ω hΩ S η hηG hηS).1 R hRmem hRS)⟩
   have hJS : 2 < Nat.card ↥(J ⊓ (S : Subgroup G)) :=
     lt_of_lt_of_le (by omega) (hU4.trans (Subgroup.card_le_of_le (le_inf hUJ hUS)))
@@ -157,7 +134,7 @@ theorem exists_W_of_mem_omegaStarNbr (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : Hy
     (le_iSup₂ (f := fun U (_ : U ∈ η) => U) V hV).trans hWS'
   have hTmem : T ∈ RSet Ω := mem_RSet_of_isSylow2In hJΩ hTJ
   have hTD : T ∈ DSet Ω W :=
-    ⟨hTmem, le_normalizer_biSup_of_acts
+    ⟨hTmem, RouteD.TWT4.le_normalizer_iSup_of_forall
       ((l6_10_proved p f hp hq G Ω hΩ S' η hηG hηS').1 T hTmem hTS')⟩
   exact ⟨W, hW, R, hRD, T, hTD, hRK, hTJ⟩
 
@@ -192,7 +169,7 @@ theorem mem_dComp_of_connected (hconn : DbarConnected Ω W) {K₁ J₁ R T : Sub
     | refl => exact ⟨hR, K₁, self_mem_dComp' K₁, hRK⟩
     | @tail b d _ hbd ih =>
       obtain ⟨hbD, K', hK'd, hbK'⟩ := ih
-      have hK'Ω : K' ∈ Ω := mem_of_mem_dComp' hK₁ hK'd
+      have hK'Ω : K' ∈ Ω := T7A.mem_of_mem_dComp hK₁ hK'd
       obtain ⟨hdD, hadj⟩ := hbd
       obtain ⟨K'', hK''Ω, hdK''⟩ := exists_isSylow2In_of_mem_RSet hdD.1
       refine ⟨hdD, ?_⟩
@@ -210,7 +187,7 @@ theorem mem_dComp_of_connected (hconn : DbarConnected Ω W) {K₁ J₁ R T : Sub
         · exact absurd (c.K_eq_of_img_eq σ ρ
             (piG_eq_of_le_sup c.hp c.hq c.hΩ c.hW hbD hdD hle hrb hrd hrbW hrdW)) hKeq
   obtain ⟨-, K'', hK''d, hTK''⟩ := key T (hconn R hR T hT)
-  have hK''Ω : K'' ∈ Ω := mem_of_mem_dComp' hK₁ hK''d
+  have hK''Ω : K'' ∈ Ω := T7A.mem_of_mem_dComp hK₁ hK''d
   have hT8 : 8 ≤ Nat.card T := c.hΩ.eight_le_of_mem_RSet c.hp hT.1
   have hKJ : K'' = J₁ := c.hΩ.eq_of_le_of_le hK''Ω hJ₁ hTK''.2.1 (by omega) hTK''.1 hTJ.1
   exact hKJ ▸ hK''d

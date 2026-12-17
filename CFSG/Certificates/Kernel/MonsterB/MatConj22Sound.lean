@@ -3,14 +3,13 @@ module
 
 public import Certificates.Data.Kernel.MatConj22
 public import CFSG.Monster.B.TwoA.Co2Inv.ConjCertInputs
+import CFSG.Shared.Mathlib.RingTheory.AdjoinRoot
 
 public section
 
 namespace CFSG.KC.MatConj
 
 open CFSG.KLie.CT CFSG.Monster.B.TwoA.Co2Inv CFSG.Monster.B.Co2
-
-theorem rowOf_lt22 (x t : ℕ) : rowOf x t < 2 ^ 22 := Nat.mod_lt _ (by positivity)
 
 theorem rowOf_zero (x : ℕ) : rowOf x 0 = x % 2 ^ 22 := by
   simp [rowOf]
@@ -167,11 +166,6 @@ theorem ones22_testBit (j : ℕ) :
     rw [Nat.testBit_lt_two_pow hlt]
     simp [hj]
 
-theorem testBit_one_ne {i : ℕ} (hi : 0 < i) : Nat.testBit 1 i = false :=
-  Bool.eq_false_iff.2 fun e => by
-    have := Nat.testBit_one_eq_true_iff_self_eq_zero.1 e
-    omega
-
 theorem rowOf_land_ones (x t : ℕ) :
     rowOf (x &&& ones22) t = if t < 22 ∧ x.testBit (22 * t) = true then 1 else 0 := by
   apply Nat.eq_of_testBit_eq
@@ -183,7 +177,7 @@ theorem rowOf_land_ones (x t : ℕ) :
     obtain ⟨ht, hb⟩ := h
     rcases Nat.eq_zero_or_pos i with rfl | hi
     · simp [hb, Nat.mul_mod_right, show 22 * t < 484 by omega]
-    · rw [testBit_one_ne hi]
+    · rw [Certificates.Fi22Kill.testBit_one_pos hi]
       by_cases hi22 : i < 22
       · have h1 : ¬ (i + 22 * t) % 22 = 0 := by omega
         have h2 : ¬ i % 22 = 0 := by omega
@@ -231,7 +225,7 @@ theorem rowOf_mulR {g : ℕ} {G : Array ℕ} (hg : ∀ b < 22, rowOf g b = G[b]!
   refine xorN_congr fun b hb => ?_
   have hgb : fget g b 22 < 2 ^ 22 := by
     rw [fget_eq_rowOf]
-    exact rowOf_lt22 g b
+    exact Monster.B.TwoA.Co2Inv.rowOf_lt g b
   rw [mul_rowOf hgb a _ (rowOf_land_le _), rowOf_shift_ones hb ha, fget_eq_rowOf, hg b hb]
   split <;> simp
 
@@ -247,7 +241,7 @@ theorem mulL_lt {c : ℕ} (hc : ∀ a < 22, fget c a 484 &&& ones22 = fget c a 4
         exact Nat.and_le_right
       have h2 : fget u a 22 ≤ 2 ^ 22 - 1 := by
         rw [fget_eq_rowOf]
-        have := rowOf_lt22 u a
+        have := Monster.B.TwoA.Co2Inv.rowOf_lt u a
         omega
       calc fget c a 484 * fget u a 22 ≤ ones22 * (2 ^ 22 - 1) := Nat.mul_le_mul h1 h2
         _ < 2 ^ 484 := by decide +kernel
@@ -303,7 +297,7 @@ theorem conjM_eq {g c : ℕ} {G GI : Array ℕ} (hg : ∀ b < 22, rowOf g b = G[
   refine xorN_congr fun a ha => ?_
   have hu : fget (mulR g n) a 22 < 2 ^ 22 := by
     rw [fget_eq_rowOf]
-    exact rowOf_lt22 _ _
+    exact Monster.B.TwoA.Co2Inv.rowOf_lt _ _
   have hm : ∀ s, rowOf (fget c a 484) s ≤ 1 := fun s => by
     rw [← hcl a ha]
     exact rowOf_land_le _ _

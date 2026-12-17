@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.NoTransvCube
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -327,7 +328,7 @@ theorem exists_B2 (h : TransvSetup b₀ K E) (hP : TransvP1 b₀ K E P₁) {n : 
     intro x hx
     have hTxE := hTE hx
     rw [← h.sup] at hTxE
-    obtain ⟨y, hy, a, ha, hya⟩ := fs81Sp_mem_sup_of_commute (A := Subgroup.zpowers b₀)
+    obtain ⟨y, hy, a, ha, hya⟩ := exists_mul_of_mem_sup_of_comm (A := Subgroup.zpowers b₀)
       (B := E ⊓ K) (fun y hy z hz => h.comm (h.sup ▸ Subgroup.mem_sup_left hy) hz.1) hTxE
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     refine ⟨-i, P₁.mul_mem hx (P₁.zpow_mem hb0P _), ?_⟩

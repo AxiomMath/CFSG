@@ -2,6 +2,12 @@ module
 
 public import CFSG.Walter.W67.Section5.Prop56A2a
 public import CFSG.Walter.W67.Section6.Util
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -64,7 +70,7 @@ theorem factorization_three_card_E_lt (h26i : S_lemma_2_6_i) :
   rw [heX] at hediv
   have h1 : 3 ^ (Nat.card s.fr.E).factorization 3 ∣ s.f :=
     (Nat.ordProj_dvd _ _).trans hediv
-  have h2 := (Frame5.three_mul_le_three_pow ((Nat.card s.fr.E).factorization 3)).trans
+  have h2 := (three_mul_le_three_pow ((Nat.card s.fr.E).factorization 3)).trans
     (Nat.le_of_dvd s.f_pos h1)
   have := s.f_pos
   omega
@@ -74,7 +80,7 @@ theorem centralizer_involution
     {u : G} (hu : orderOf u = 2) :
     (Nat.card (Subgroup.centralizer ({u} : Set G))).factorization 3 < 2 * s.f := by
   have hidx : ∀ N : Subgroup G, N.Normal → N.index ≠ 2 :=
-    fun N hN => index_ne_two_of_perfect_std s.perfect N hN
+    fun N hN => index_ne_two_of_perfect s.perfect N hN
   obtain ⟨g, hg⟩ := isConj_iff.mp ((h22 G s.toHyp s.fr hidx).2.2 s.J u s.orderOf_J hu)
   have hcard : Nat.card (Subgroup.centralizer ({u} : Set G)) = Nat.card s.H := by
     rw [← hg, ← Sec6.cj_centralizer_singleton, Sec6.card_cj]
@@ -103,7 +109,7 @@ theorem centralizer_involution
   have hfac := (Nat.factorization_le_iff_dvd Nat.card_pos.ne'
     (by positivity : Nat.card s.K * Nat.card s.fr.E * 2 ≠ 0)).mpr hdvd 3
   rw [Nat.factorization_mul (by positivity) (by norm_num), Nat.factorization_mul hK0 hE0,
-    Finsupp.add_apply, Finsupp.add_apply,
+    add_apply, add_apply,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2)] at hfac
   have h1 := s.factorization_three_card_K_le hp
   have h2 := s.factorization_three_card_E_lt h26i
@@ -135,7 +141,7 @@ theorem centralizer_B (h26i : S_lemma_2_6_i) (hp : s.p = 3) (f5 : Frame5 s) {y :
     rw [h, mul_zero] at hfm
     exact s.f_pos.ne' hfm
   have hbKX : b ∈ s.KX X := Subgroup.mem_inf.mpr ⟨f5.B_le hb, by
-    rw [hXdef, Sec52.centralizer_zpowers_eq, Subgroup.mem_centralizer_singleton_iff]
+    rw [hXdef, centralizer_zpowers', Subgroup.mem_centralizer_singleton_iff]
     exact hyb.symm⟩
   have hFcard' : Nat.card (GaloisField s.p m) = s.p ^ m := GaloisField.card _ _ hm0
   have hFcard : Nat.card (GaloisField s.p m) = 3 ^ m := by
@@ -200,13 +206,13 @@ theorem exists_decomp
   have hmH : m ∈ s.H := sup_le s.K_le_H s.fr.E_le_H hm
   have hmP : m ∈ Subgroup.normalizer (f5.P₁ : Set G) := by
     rw [← hR.inf_H h22 h26i hp]
-    exact Sec54.mem_normalizer_inf hmN (Subgroup.le_normalizer hmH)
+    exact mem_normalizer_inf_C hmN (Subgroup.le_normalizer hmH)
   have hk : m ∈ Subgroup.normalizer (f5.P₁ : Set G) ⊓ (s.K ⊔ s.fr.E) :=
     Subgroup.mem_inf.mpr ⟨hmP, hm⟩
   rw [f5.normalizer_eq] at hk
   have hBN := f5.B_le_normalizer_P₁
   have hEN : s.fr.E ≤ Subgroup.normalizer ((f5.P₁ ⊔ f5.B : Subgroup G) : Set G) :=
-    fun e he => Sec52.mem_normalizer_sup (f5.E_le_normalizer_P₁ he) (f5.E_le_normalizer_B he)
+    fun e he => mem_normalizer_sup_of (f5.E_le_normalizer_P₁ he) (f5.E_le_normalizer_B he)
   obtain ⟨y, hy, e, he, rfl⟩ := (mem_sup_iff_of_le_normalizer hEN).mp hk
   obtain ⟨u, hu, b, hb, rfl⟩ := (mem_sup_iff_of_le_normalizer hBN).mp hy
   exact ⟨j, hj, u, hu, b, hb, e, he, rfl⟩
@@ -284,7 +290,7 @@ theorem H_inf_centralizer_le
   obtain ⟨j, hj, m, hm, hjm⟩ := s.fr.exists_decomp_H_JM htH
   have hjc : j * m = m * j := s.fr.commute_of_mem_KE hj hm
   have hjj : j * j = 1 := by
-    rcases eq_one_or_eq_of_mem_zpowers s.orderOf_J hj with rfl | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements s.orderOf_J hj with rfl | rfl
     · exact mul_one 1
     · exact s.J_mul_J
   have hmm : m * m = 1 := by
@@ -309,7 +315,7 @@ theorem H_inf_centralizer_le
     · rw [h] at h4
       exact absurd h4 (by decide)
   rw [hm1, mul_one] at hjm
-  rcases eq_one_or_eq_of_mem_zpowers s.orderOf_J hj with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements s.orderOf_J hj with h | h
   · rw [hjm, h, orderOf_one] at hot
     norm_num at hot
   · rw [hjm, h] at htC

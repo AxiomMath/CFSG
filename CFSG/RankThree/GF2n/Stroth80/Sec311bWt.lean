@@ -23,7 +23,7 @@ theorem Ctx.comm_T_Wt_mem_Z (hc : Ctx M Q Z B)
   have hxH : x ∈ H0 M Z := hc.LB_le_H0 hxL
   have hZQB : Z ≤ Q ⊓ QB B := le_inf hc.Z_le_Q (hc.Z_le_QB).1
   have hBV : B ≤ V := by
-    have h := sec39_conjB_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) (t := t)
+    have h := aux_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) (t := t)
       M.one_mem (show t ∈ conjSubgroup (1 : G) (LB M Q B) by rw [conjSubgroup_one]; exact ht)
     rwa [conjSubgroup_one] at h
   obtain ⟨n, γ, M₀, -, h⟩ := stroth_globalModelDataGF hc.hyp

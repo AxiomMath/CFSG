@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma212InputsProofCoverLie
 import CFSG.ClassicalGroups.Unitary.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -54,16 +55,6 @@ theorem scalar_mem_statedSU_iff (hK : Nat.card K = (r ^ f) ^ 2) (hn : 1 ≤ n) (
     rw [hm]
     exact key _
   rw [hdet, hconj]
-
-omit [Finite K] in
-theorem scalar_injective_of_pos (hn : 1 ≤ n) :
-    Function.Injective (GeneralLinearGroup.scalar (Fin n) : Kˣ → GL (Fin n) K) := by
-  intro c c' h
-  have h1 := congrArg (fun g : GL (Fin n) K =>
-    (g : Matrix (Fin n) (Fin n) K) ⟨0, hn⟩ ⟨0, hn⟩) h
-  simp only [GeneralLinearGroup.coe_scalar, scalar_apply] at h1
-  rw [diagonal_apply_eq, diagonal_apply_eq] at h1
-  exact Units.ext h1
 
 theorem nonempty_mulEquiv_scalars_statedSU (hK : Nat.card K = (r ^ f) ^ 2) (hn : 1 ≤ n) :
     Nonempty (rootsOfUnity (Nat.gcd n (r ^ f + 1)) K ≃*

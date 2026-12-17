@@ -71,7 +71,7 @@ theorem amalgamIso_psu4_of_mulEquiv (hf : 2 ≤ f) (hH : Hyp111 L1 L2 S)
     exact h
   have hN : Subgroup.normalizer (hypUnitriangular hU 2 0 : Set Y) = parP hU ⊓ parP2 hU := by
     rw [CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.normalizer_hypUnitriangular hU
-      (by norm_num) (by norm_num), parP_inf_parP2_eq_u4 hU]
+      (by norm_num) (by norm_num), Sec53F.Unit.parP_inf_parP2 hU]
   have hcore2 : pCoreOf 2 (parP2 hU) = radQ2 hU := U4qModel.pCoreOf_parP2_eq hU hf
   have hB1 : ∀ x : ↥P2, (x : G) ∈ P1 ↔ ((ψ₂ x : ↥(parP2 hU)) : Y) ∈ parP hU := by
     intro x

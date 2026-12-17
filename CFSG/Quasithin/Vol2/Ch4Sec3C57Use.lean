@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3C57
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -10,28 +11,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem not_isPerfect_of_card_eq_six {Q : Type*} [Group Q] (h : Nat.card Q = 6) :
-    ¬ Group.IsPerfect Q := by
-  intro hperf
-  have : Finite Q := Nat.finite_of_card_ne_zero (by omega)
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := Q) 3 (by rw [h]; norm_num)
-  have hN : Nat.card (Subgroup.zpowers x) = 3 := by rw [Nat.card_zpowers, hx]
-  have hidx : (Subgroup.zpowers x).index = 2 := by
-    have := Subgroup.card_mul_index (Subgroup.zpowers x)
-    rw [hN, h] at this
-    omega
-  have hle : commutator Q ≤ Subgroup.zpowers x := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    have key : ⁅a, b⁆ = a * b * (a⁻¹ * b⁻¹) := by simp [commutatorElement_def, mul_assoc]
-    rw [key, Subgroup.mul_mem_iff_of_index_two hidx, Subgroup.mul_mem_iff_of_index_two hidx,
-      Subgroup.mul_mem_iff_of_index_two hidx, inv_mem_iff, inv_mem_iff]
-  have htop : Subgroup.zpowers x = ⊤ := top_le_iff.mp (hperf.commutator_eq_top ▸ hle)
-  have hcard := congrArg (fun H : Subgroup Q => Nat.card H) htop
-  simp only [Subgroup.card_top, hN, h] at hcard
-  omega
 
 omit [Finite G] in
 theorem one_lt_of_isLin2Type {L : Subgroup G} (hL : IsShort2 L) {n : ℕ} (h : IsLin2Type L n) :

@@ -104,10 +104,6 @@ theorem tw_mul_even (hK : ∀ j, 1 ≤ K j) {n : ℤ} (hn : Even n) (x y z : ℤ
   rw [← tw_zero]
   exact tw_congr hK ⟨-(w * x), by ring⟩ ⟨-(w * y), by ring⟩ ⟨-(w * z), by ring⟩
 
-theorem eq_tw_of_two_zsmul (hK : ∀ j, 1 ≤ K j) {w : Torus K} (hw : (2 : ℤ) • w = 0) :
-    ∃ x y z : ℤ, w = tw K x y z :=
-  exists_tw hK hw
-
 end TwoTorsion
 
 section SmallDev

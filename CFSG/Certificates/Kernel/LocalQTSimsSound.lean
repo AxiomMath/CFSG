@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.LocalQTTleTSound
 public import CFSG.Certificates.Kernel.LocalQTContainsCSound
 import all CFSG.Certificates.Kernel.LocalQTChainGSound
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -31,30 +33,14 @@ abbrev Gen (n : ℕ) (S : List ℕ) (prev : List ℕ) : Set (Perm (Fin n)) :=
 
 theorem memU {U : List ℕ} {j : ℕ} (e : getK U j ≠ 0) :
     getK U j ∈ filtL U fun u => CFSG.KC.Ord.notB (Nat.beq u 0) := by
-  rw [filtL_eq', List.mem_filter]
-  refine ⟨?_, P.notB_iff.2 fun h0 => e (P.beq_iff.1 h0)⟩
+  rw [PHSnd.filtL_eq_filter, List.mem_filter]
+  refine ⟨?_, P.notB_iff.2 fun h0 => e (beq_eq_true.1 h0)⟩
   rw [getK_getD'] at e ⊢
   by_cases hjl : j < U.length
   · rw [List.getD_eq_getElem _ _ hjl]
     exact List.getElem_mem hjl
   · rw [List.getD_eq_default _ _ (by omega)] at e
     exact absurd rfl e
-
-theorem inv_pow_closed {X : Perm (Fin n) → Prop} {x : Perm (Fin n)}
-    (h : ∀ σ, X σ → X (x * σ)) : ∀ σ, X σ → X (x⁻¹ * σ) := by
-  intro σ hσ
-  have hpow : ∀ m : ℕ, X (x ^ m * σ) := by
-    intro m
-    induction m with
-    | zero => rwa [pow_zero, one_mul]
-    | succ m ihm =>
-      rw [pow_succ', mul_assoc]
-      exact h _ ihm
-  have e : x⁻¹ = x ^ (orderOf x - 1) := by
-    rw [inv_eq_iff_mul_eq_one, ← pow_succ', Nat.sub_add_cancel (orderOf_pos x),
-      pow_orderOf_eq_one]
-  rw [e]
-  exact hpow _
 
 theorem sims_sound (hn : n ≤ 32) (S : List ℕ) : ∀ {prev : List ℕ} {C : List Lvl},
     ChainP n prev C → simsGo n S C prev = true →
@@ -68,8 +54,8 @@ theorem sims_sound (hn : n ≤ 32) (S : List ℕ) : ∀ {prev : List ℕ} {C : L
       rw [eq_bot_iff, Subgroup.closure_le]
       rintro τ ⟨hτS, hτF⟩
       have := h _ hτS
-      rw [P.impB_iff, P.allL_iff, P.beq_iff] at this
-      have e := this fun b hb => P.beq_iff.2 (hτF b hb)
+      rw [P.impB_iff, P.allL_iff, beq_eq_true] at this
+      have e := this fun b hb => beq_eq_true.2 (hτF b hb)
       rw [P.code_one] at e
       rw [SetLike.mem_coe, Subgroup.mem_bot]
       exact P.code_inj hn e
@@ -111,7 +97,7 @@ theorem sims_sound (hn : n ≤ 32) (S : List ℕ) : ∀ {prev : List ℕ} {C : L
       obtain ⟨j, hj, τ, hτ, e, -, k', h', -⟩ := sift_cons_code hn hC.1.1 σ hk
       have ht := htest _ hsS
       rw [P.impB_iff, P.allL_iff] at ht
-      have ht2 := ht fun b hb => P.beq_iff.2 (hsF b hb)
+      have ht2 := ht fun b hb => beq_eq_true.2 (hsF b hb)
       rw [P.allL_iff] at ht2
       have hsτ := ht2 _ (memU e)
       rw [← hτ, P.code_mul hn, inC_iff hn hCl] at hsτ

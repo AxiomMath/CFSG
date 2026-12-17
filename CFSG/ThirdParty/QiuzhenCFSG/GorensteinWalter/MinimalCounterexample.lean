@@ -14,6 +14,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThree
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.MinimalNormalKleinFour
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGroupExtension
+import CFSG.Mathlib.GroupTheory.PGroup
 
 namespace CFSG
 end CFSG
@@ -223,7 +224,7 @@ public theorem minimalCounterexample_isSimple
               rw [hcard, hm1]
               norm_num
             have hAutModel : IsPGroup 2 (MulAut (DihedralGroup (2 ^ m))) :=
-              gw_prop9_aut_dihedral_is_twoGroup hm2
+              CFSG.GorensteinWalter.dihedral_mulAut_is_twoGroup hm2
             have hAut : IsPGroup 2 (MulAut (↥H')) :=
               hAutModel.of_equiv (MulAut.congr eH.some).symm
             have hCcore :
@@ -238,7 +239,7 @@ public theorem minimalCounterexample_isSimple
             have hQtwo : IsPGroup 2 (G ⧸ Subgroup.centralizer (H' : Set G)) :=
               hAut.of_injective φ hφ
             have hGtwo : IsPGroup 2 G :=
-              isPGroup_of_normal_subgroup_of_quotient
+              hkt_isPGroup_of_normal_quotient
                 (Subgroup.centralizer (H' : Set G)) hCtwo hQtwo
             have hDG' : IsDGroup G :=
               isDGroup_of_isPGroup_of_minimalCounterexample hmin hGtwo

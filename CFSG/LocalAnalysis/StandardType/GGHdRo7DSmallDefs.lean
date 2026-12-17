@@ -154,3 +154,15 @@ instance {n : ℕ} (ε : ZMod 3) (h : DV n) : Decidable (dIsS ε h) := by unfold
     ZS.LinWeyl 3 (dGroup 1 (dPhiE8 1)) ∧ ZS.LinWeyl 3 (dGroup 1 (dPhiE8 (-1)))
 
 end CFSG.StandardType.HdRo7D.Small
+
+end
+
+namespace CFSG.StandardType.HdRo7D.Small
+
+public theorem dRefl_unique {n : ℕ} {ρ : ZMod 3} {r r' : DGL n} {h : DV n} (hr : DRefl ρ r h)
+    (hr' : DRefl ρ r' h) : r = r' := by
+  apply LinearEquiv.ext
+  intro v
+  rw [hr.2 v, hr'.2 v]
+
+end CFSG.StandardType.HdRo7D.Small

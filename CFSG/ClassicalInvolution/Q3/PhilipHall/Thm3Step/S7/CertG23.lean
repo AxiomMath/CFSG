@@ -2,7 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7.CertQ8
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S5.RowG23
-public import Certificates.Certificate517003
+import Certificates.Kernel.G2Three.Final
+import Certificates.Kernel.G2Three.S7Final
+public import Certificates.Data.S7G23
 
 public section
 
@@ -210,12 +212,12 @@ theorem mem_normalizer_of_normVC {cz cw ca : List ℕ} {z w a : H3} (hz : Rep cz
 theorem exists_rep_S2 {s : H3} (hs : s ∈ S2H) : ∃ c ∈ elemsS.toList, Rep c s := by
   obtain ⟨k, hk, hcode⟩ := exists_code_S2 (Subgroup.mem_subgroupOf.mp hs)
   exact ⟨_, Array.mem_toList_iff.mpr (getD_mem_of_lt hk),
-    allCheck_spec certS.2.2.2 hk, hcode.symm⟩
+    allCheck_spec KD.G2Three.okS.2.2.2 hk, hcode.symm⟩
 
 theorem exists_rep_X0 {s : H3} (hs : s ∈ X0H) : ∃ c ∈ elemsX.toList, Rep c s := by
   obtain ⟨k, hk, hcode⟩ := exists_code_X0 (Subgroup.mem_subgroupOf.mp hs)
   exact ⟨_, Array.mem_toList_iff.mpr (getD_mem_of_lt hk),
-    allCheck_spec certX.2.2.2.1 hk, hcode.symm⟩
+    allCheck_spec KD.G2Three.okX.2.2.2.1 hk, hcode.symm⟩
 
 theorem exists_of_mem_forall₂ {L : List (List ℕ)} {G : List H3} (h : List.Forall₂ Rep L G)
     {c : List ℕ} (hc : c ∈ L) : ∃ g ∈ G, Rep c g := by
@@ -341,19 +343,6 @@ theorem q8InCheckC_sound {ci₁ cj₁ ci₂ cj₂ : List ℕ} {i₁ j₁ i₂ j�
 section Model
 
 
-theorem centralizer_tH : Subgroup.centralizer ({tH} : Set H3) = X0H := by
-  have : Finite H3 := Nat.finite_of_card_ne_zero (by rw [card_R3]; norm_num)
-  refine (Subgroup.eq_of_le_of_card_ge X0H_le_centralizer ?_).symm
-  have h := card_centralizer_mul_le (H := H3) (t := tH) orbitElt orbitElt_injective
-    orbitElt_conj
-  rw [show Nat.card H3 = 4245696 from card_R3] at h
-  rw [card_X0H]
-  by_contra hlt
-  push Not at hlt
-  have : 577 * 7371 ≤ Nat.card (Subgroup.centralizer ({tH} : Set H3)) * 7371 :=
-    Nat.mul_le_mul_right _ hlt
-  omega
-
 theorem rep_tc : Rep tc tH := by
   refine ⟨?_, by rw [coe_tH, coe_tU]⟩
   rw [tc]
@@ -379,7 +368,7 @@ noncomputable abbrev Q1 : Subgroup H3 := Subgroup.closure {i1H, j1H}
 noncomputable abbrev Q2 : Subgroup H3 := Subgroup.closure {i2H, j2H}
 
 theorem basic_spec : Q8Rel i1H j1H ∧ Q8Rel i2H j2H ∧ i1H * i1H = tH ∧ i2H * i2H = tH := by
-  have h := (Certificates.certificate517003).1
+  have h := (KD.G2Three.ok517003).1
   simp only [g23S7Basic, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, -⟩ := h
   exact ⟨(q8RelC_iff (rep_wordC _) (rep_wordC _)).mp h1,
@@ -401,7 +390,7 @@ theorem aEmpty_of_checks {ci cj : List ℕ} {i j : H3} (hi : Rep ci i) (hj : Rep
     exact normAllC_sound hi hj h hnS hc hr
   · rw [hz] at hc'
     have hcX : c ∈ X0H := by
-      rw [← centralizer_tH, Subgroup.mem_centralizer_singleton_iff]
+      rw [← S7G23.centralizer_tH_eq_X0H, Subgroup.mem_centralizer_singleton_iff]
       exact hc'
     obtain ⟨cc, hcc, hr⟩ := exists_rep_X0 hcX
     exact normAllC_sound hi hj h hnX hcc hr
@@ -412,7 +401,7 @@ theorem classes : ∀ T ∈ q8Fam H3, ∃ g : H3, T = conjSub g Q1 ∨ T = conjS
   have : Finite H3 := Nat.finite_of_card_ne_zero (by rw [card_R3]; norm_num)
   intro T hT
   obtain ⟨h1, h2, -, -⟩ := basic_spec
-  have hq := (Certificates.certificate517003).2.2.2.2
+  have hq := (KD.G2Three.ok517003).2.2.2.2
   rw [g23S7Q8] at hq
   obtain ⟨g, hg⟩ := g23_conj_mem_S2H T (isPGroup_of_q8 hT)
   have hT' : conjSub g⁻¹ T ∈ q8Fam H3 := nonempty_conjSub_mulEquiv hT g⁻¹
@@ -434,9 +423,9 @@ theorem classes : ∀ T ∈ q8Fam H3, ∃ g : H3, T = conjSub g Q1 ∨ T = conjS
 theorem aEmpty_q8 : ∀ T ∈ q8Fam H3, AEmpty (CoreAssembly.conjClass T) T := by
   have : Finite H3 := Nat.finite_of_card_ne_zero (by rw [card_R3]; norm_num)
   obtain ⟨h1, h2, hz1, hz2⟩ := basic_spec
-  have hc1 := (Certificates.certificate517003).2.1
-  have hc2 := (Certificates.certificate517003).2.2.1
-  have hn := (Certificates.certificate517003).2.2.2.1
+  have hc1 := (KD.G2Three.ok517003).2.1
+  have hc2 := (KD.G2Three.ok517003).2.2.1
+  have hn := (KD.G2Three.ok517003).2.2.2.1
   rw [g23S7Class1] at hc1
   rw [g23S7Class2] at hc2
   simp only [g23S7Norm, Bool.and_eq_true] at hn

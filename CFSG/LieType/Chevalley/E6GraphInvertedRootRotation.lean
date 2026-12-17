@@ -256,3 +256,61 @@ theorem E6_graph_inverted_root_SL2_rotation
     rw [hsplit, map_mul, map_mul, map_inv, hdπ, hrπ, one_mul, rootReflection_inv hβ]
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem diagramMap_conj_pinnedX_fixed {K : Type} [Field K]
+    {β : Fin TwistTag.D4.tag.rank → ℤ}
+    (hβ : IsRoot TwistTag.D4.tag β) (hfix : permLattice TwistTag.D4.perm β = β) (c : K) :
+    diagramMap TwistTag.D4 K * pinnedX TwistTag.D4.tag K β c * (diagramMap TwistTag.D4 K)⁻¹ =
+      pinnedX TwistTag.D4.tag K β c := by
+  obtain ⟨ε, hε, hP⟩ := diagramMap_conj_pinnedX (K := K) TwistTag.D4 hβ
+  rw [hfix] at hP
+  have hP3 : diagramMap TwistTag.D4 K ^ 3 = 1 := diagramMap_pow_order TwistTag.D4 K
+  have e : ∀ k : ℕ, ∀ d : K, diagramMap TwistTag.D4 K ^ k * pinnedX TwistTag.D4.tag K β d *
+      (diagramMap TwistTag.D4 K ^ k)⁻¹ = pinnedX TwistTag.D4.tag K β (ε ^ k * d) := by
+    intro k d
+    induction k generalizing d with
+    | zero => simp
+    | succ k ih =>
+      have hstep : diagramMap TwistTag.D4 K ^ (k + 1) * pinnedX TwistTag.D4.tag K β d *
+          (diagramMap TwistTag.D4 K ^ (k + 1))⁻¹ =
+          diagramMap TwistTag.D4 K * (diagramMap TwistTag.D4 K ^ k * pinnedX TwistTag.D4.tag K β d *
+            (diagramMap TwistTag.D4 K ^ k)⁻¹) * (diagramMap TwistTag.D4 K)⁻¹ := by
+        rw [pow_succ', mul_inv_rev]
+        group
+      rw [hstep, ih, hP]
+      congr 1
+      ring
+  have h1 := e 3 1
+  simp only [hP3, inv_one, one_mul, mul_one] at h1
+  have h2 := pinnedX_injective TwistTag.D4.tag K β h1
+  have h3 : ε ^ 3 = ε := by linear_combination ε * hε
+  have hε1 : ε = 1 := by
+    rw [h3] at h2
+    exact h2.symm
+  rw [hP, hε1, one_mul]
+
+end CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3
+
+namespace CFSG.SignalizerFunctorTheorem.NonLocal
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped commutatorElement
+variable {k : Type} [Field k] (σ : k →+* k)
+
+public theorem twist_pinnedX {α : Fin TwistTag.E6.tag.rank → ℤ} (hα : IsRoot TwistTag.E6.tag α) :
+    ∃ ε : k, ε * ε = 1 ∧ ∀ c : k, twistHom TwistTag.E6 k σ (pinnedX TwistTag.E6.tag k α c) =
+      pinnedX TwistTag.E6.tag k (permLattice TwistTag.E6.perm α) (ε * σ c) := by
+  obtain ⟨ε, hε, h⟩ := diagramMap_conj_pinnedX (K := k) TwistTag.E6 hα
+  refine ⟨ε, hε, fun c => ?_⟩
+  rw [twistHom_apply, show Units.map (entrywiseHom σ) (pinnedX TwistTag.E6.tag k α c) =
+    pinnedX TwistTag.E6.tag k α (σ c) from Units.ext (entrywise_pinnedX σ α c), h (σ c)]
+
+end CFSG.SignalizerFunctorTheorem.NonLocal

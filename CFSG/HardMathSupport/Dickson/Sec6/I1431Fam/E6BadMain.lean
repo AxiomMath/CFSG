@@ -30,7 +30,7 @@ theorem y1431_noCfg_e6Bad : Y1431NoCfgAt FamE6Bad := by
     · exact absurd ht' (by decide)
     · exact absurd ht' (by decide)
   obtain ⟨rfl, hU⟩ := hn0
-  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
   have hX : LieModel ↥(adjointGroup Tag.E6 F) .E6 0 p f := LieModel.of_mulEquiv θ hm
   let π : Y →* adjointGroup Tag.E6 F :=
     θ.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center Y))

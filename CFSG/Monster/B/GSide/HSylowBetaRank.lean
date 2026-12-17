@@ -40,25 +40,18 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate120
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3013
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3059
@@ -66,7 +59,6 @@ public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -75,22 +67,13 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3078
 public import Certificates.Certificate3079
 public import Certificates.Certificate3080
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate3121
 public import Certificates.Certificate3122
@@ -120,22 +103,18 @@ public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import Certificates.Certificate3951
 public import Certificates.Certificate16042
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
 public import Certificates.Certificate16003
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
 public import Certificates.Certificate3032
-public import Certificates.Certificate3068
 public import Certificates.Certificate3069
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public noncomputable section
 
@@ -196,45 +175,9 @@ theorem eq_of_natCard_le_four {K : Subgroup G} [Finite K] (hK : Nat.card K ≤ 4
   have : Nat.card (K : Set G) = Nat.card K := rfl
   omega
 
-theorem mem_closure_pair_cases {c β : G} (hc : c * c = 1) (hβ : β * β = 1) (hcβ : c * β = β * c)
-    {v : G} (hv : v ∈ Subgroup.closure ({c, β} : Set G)) :
-    v = 1 ∨ v = c ∨ v = β ∨ v = c * β := by
-  have hcinv : c⁻¹ = c := inv_eq_of_mul_eq_one_right hc
-  have hβinv : β⁻¹ = β := inv_eq_of_mul_eq_one_right hβ
-  have key : ∀ x y : G, (x = 1 ∨ x = c ∨ x = β ∨ x = c * β) →
-      (y = 1 ∨ y = c ∨ y = β ∨ y = c * β) → (x * y = 1 ∨ x * y = c ∨ x * y = β ∨
-        x * y = c * β) := by
-    have e1 : c * (c * β) = β := by rw [← mul_assoc, hc, one_mul]
-    have e2 : β * (c * β) = c := by rw [← mul_assoc, ← hcβ, mul_assoc, hβ, mul_one]
-    have e3 : c * β * c = β := by rw [hcβ, mul_assoc, hc, mul_one]
-    have e4 : c * β * β = c := by rw [mul_assoc, hβ, mul_one]
-    have e5 : c * β * (c * β) = 1 := by rw [← mul_assoc, e3, hβ]
-    intro x y hx hy
-    rcases hx with hx | hx | hx | hx <;> rcases hy with hy | hy | hy | hy <;> rw [hx, hy] <;>
-      simp only [one_mul, mul_one, hc, hβ, e1, e2, e3, e4, e5, hcβ.symm, true_or, or_true]
-  induction hv using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | rfl
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inr (Or.inr (Or.inl rfl))
-  | one => exact Or.inl rfl
-  | mul x y _ _ hx hy => exact key x y hx hy
-  | inv x _ hx =>
-    rcases hx with rfl | rfl | rfl | rfl
-    · exact Or.inl inv_one
-    · exact Or.inr (Or.inl hcinv)
-    · exact Or.inr (Or.inr (Or.inl hβinv))
-    · right; right; right
-      rw [mul_inv_rev, hcinv, hβinv, hcβ]
-
 end Generic
 
 section Ranks
-
-theorem rank_isConj_eq
-    {s t : Shat} (h : IsConj s t) :
-    ((βr (sEquiv.symm s)) - 1).rank = ((βr (sEquiv.symm t)) - 1).rank :=
-  CTIB.rank_conj_shat h
 
 theorem rkH_eq_of_coe
     {y : vStab cv0} {s : Shat} (h : (y : Shat) = s) :
@@ -254,7 +197,7 @@ theorem rkH_label
 theorem rkH_adj
     {y : vStab cv0} {p q : CVert} (hpq : cgraph.Adj p q)
     (h : (y : Shat) = clabelS p * clabelS q) : rkH y = 2048 := by
-  rw [rkH_eq_of_coe h, rank_isConj_eq (CTIB.isConj_clabelS_mul_of_adj hpq)]
+  rw [rkH_eq_of_coe h, CTIB.rank_conj_shat (CTIB.isConj_clabelS_mul_of_adj hpq)]
   exact CTIB.rank_xhatS
 
 end Ranks
@@ -277,7 +220,7 @@ theorem exists_hc5_ab
   refine ⟨w, w', a, b, hw, hdw, hcw, hw', hdw', hcw', ha, hae, hb, hbe, rkH_adj hw hae, ?_,
     rkH_adj hw' hbe, ?_⟩
   · refine rkH_label (p := w) ?_
-    rw [Subgroup.coe_mul, hae, coe_cV0, ← mul_assoc, clabelS_mul_clabelS, one_mul]
+    rw [Subgroup.coe_mul, hae, coe_cV0, ← mul_assoc, HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS, one_mul]
   · have huv : cgraph.dist u cv0 = 3 := by rw [SimpleGraph.dist_comm]; exact hvu
     rw [rkH_eq_of_coe (show ((cV0 * b : vStab cv0) : Shat) =
       clabelS cv0 * (clabelS u * clabelS w') by rw [Subgroup.coe_mul, hbe, coe_cV0])]
@@ -312,7 +255,7 @@ theorem hc5Iota_injective (g : Shat) : Function.Injective (hc5Iota g) :=
 theorem rank_hc5Iota
     (g : Shat) (s : Sbp) :
     ((βr (sEquiv.symm (hc5Iota g s))) - 1).rank = ((βr s) - 1).rank := by
-  rw [hc5Iota_apply, ← rank_isConj_eq (isConj_iff.2 ⟨g, rfl⟩), MulEquiv.symm_apply_apply]
+  rw [hc5Iota_apply, ← CTIB.rank_conj_shat (isConj_iff.2 ⟨g, rfl⟩), MulEquiv.symm_apply_apply]
 
 theorem hc5Iota_commute_iff (g : Shat) {s t : Sbp} :
     hc5Iota g s * hc5Iota g t = hc5Iota g t * hc5Iota g s ↔ s * t = t * s := by
@@ -421,7 +364,7 @@ theorem exists_elem_of_mem_hc5T
     subst hsn
     simp only [map_mul, map_inv, hιr]
   have hm : hc5Iota g n ∈ vStab cv0 := by
-    refine (commute_clabelS_iff' cv0 _).1 ?_
+    refine (commute_clabelS_iff_mem cv0 _).1 ?_
     have h : hc5Iota g (n * e2158) = hc5Iota g (e2158 * n) := by rw [hne]
     simp only [map_mul, hιe, coe_cV0] at h
     exact h
@@ -521,7 +464,7 @@ theorem rkH_mul_eq
     have h1 := (commutator (vStab cv0)).mul_mem ((commutator (vStab cv0)).inv_mem hfc) hzc
     rwa [hzfv, inv_mul_cancel_left] at h1
   have hβc := beta_not_mem_commutator hvu hβ
-  have hv' := mem_closure_pair_cases cV0_mul_self (beta_mul_self hβ) hcβ hv
+  have hv' := closure_pair_subset cV0_mul_self (beta_mul_self hβ) hcβ hv
   have hf' := hZP f hf
   rcases hv' with hv1 | hv1 | hv1 | hv1
   · rw [hv1, mul_one] at hzfv

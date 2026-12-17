@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.GH71.Covers
 public import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -16,7 +17,7 @@ theorem fusionIsSylowIn_two_of_sup {N R R' : Subgroup G} (hR : IsPGroup 2 ↥R)
     (hR'le : R' ≤ N ⊔ R) (hR'card : Nat.card R' = Nat.card R) :
     Open.fusionIsSylowIn 2 R' (N ⊔ R) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcard := RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hRN
+  have hcard := Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hRN
   have hinf : Nat.card (N ⊓ R : Subgroup G) = 1 := by
     obtain ⟨k, hk⟩ := (hR.to_le (inf_le_right : N ⊓ R ≤ R)).exists_card_eq
     have hdvd : Nat.card (N ⊓ R : Subgroup G) ∣ Nat.card N := card_dvd_of_le inf_le_left
@@ -46,9 +47,9 @@ theorem covers_transfer {R H H₁ : Subgroup G} (hR : IsPGroup 2 ↥R) (hRH : R 
   set X := normalizer (R : Set G) with hXdef
   set OX := pPrimeCoreOf 2 X
   set OH := pPrimeCoreOf 2 H
-  have hOHH : OH ≤ H := pPrimeCoreOf_le' H
-  have hHOH : H ≤ normalizer (OH : Set G) := le_normalizer_pPrimeCoreOf' H
-  have hOHodd : Odd (Nat.card OH) := odd_card_pPrimeCoreOf' H
+  have hOHH : OH ≤ H := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le H
+  have hHOH : H ≤ normalizer (OH : Set G) := Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' H
+  have hOHodd : Odd (Nat.card OH) := L52Two.odd_card_O H
   set N := OH ⊓ H₁ with hNdef
   have hNodd : Odd (Nat.card N) := odd_card_of_le inf_le_left hOHodd
   have hRN : R ≤ normalizer (N : Set G) := fun r hr =>
@@ -78,7 +79,7 @@ theorem covers_transfer {R H H₁ : Subgroup G} (hR : IsPGroup 2 ↥R) (hRH : R 
       have hqN : q ∈ N := ⟨hqOH, hqH₁⟩
       have hq' : r' * q * r'⁻¹ ∈ N := (mem_normalizer_iff.mp (hRN hr'R) q).mp hqN
       rw [hdec, show r' * q = (r' * q * r'⁻¹) * r' by group]
-      exact mul_mem (mem_sup_left hq') (mem_sup_right hr'R)
+      exact mul_mem (Subgroup.mem_sup_left hq') (Subgroup.mem_sup_right hr'R)
     have hR'card : Nat.card R' = Nat.card R :=
       Subgroup.card_map_of_injective (MulAut.conj h₁).injective
     have hsylR : Open.fusionIsSylowIn 2 R (N ⊔ R) :=
@@ -133,11 +134,11 @@ theorem covers_transfer {R H H₁ : Subgroup G} (hR : IsPGroup 2 ↥R) (hRH : R 
     refine le_pPrimeCoreOf_of_covers hX inf_le_left (odd_card_of_le inf_le_right hOHodd) ?_
     intro y hy
     exact inf_normalizer_le_normalizer_inf ⟨le_normalizer hy.2, hHOH hy.1⟩
-  have hXOX : X ≤ normalizer (OX : Set G) := le_normalizer_pPrimeCoreOf' X
+  have hXOX : X ≤ normalizer (OX : Set G) := Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' X
   intro x hx
   obtain ⟨h, hh, oX, hoX, rfl⟩ := (covers_iff (fun y hy => hXOX hy.2)).mp hX x hx
   obtain ⟨x₁, hx₁, o, ho, rfl⟩ := step1 h hh
   rw [mul_assoc]
-  exact mul_mem (mem_sup_left hx₁) (mem_sup_right (OX.mul_mem (step2 ho) hoX))
+  exact mul_mem (Subgroup.mem_sup_left hx₁) (Subgroup.mem_sup_right (OX.mul_mem (step2 ho) hoX))
 
 end CFSG.OddStandard.GH71

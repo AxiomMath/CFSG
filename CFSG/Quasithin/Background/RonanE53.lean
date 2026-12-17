@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.E3Defs
 import CFSG.Quasithin.Background.VolIE54
 import CFSG.Quasithin.Background.B6Basic
 public import CFSG.Quasithin.Background.E1Solv
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,9 +21,9 @@ theorem le_normalizer_sup_thompsonJ {P C : Subgroup G} (hP : IsSylowTwoOf P ⊤)
     fun hA hAX => ⟨hAX, hA.2.1, fun B _ hB => (B6.isMaxElemAbelian_of_sylow hP hA).2.2 B le_top hB⟩
   have hJle : ∀ {X : Subgroup G}, thompsonJ P ≤ X → thompsonJ P ≤ thompsonJ X := fun hX =>
     iSup₂_le fun _ hA => B6.le_thompsonJ (hmax hA ((B6.le_thompsonJ hA).trans hX))
-  obtain ⟨S, hS, hJS⟩ := A4.exists_isSylowTwoOf_ge (hJle hJC) (hP.2.1.to_le (B6.thompsonJ_le P))
+  obtain ⟨S, hS, hJS⟩ := Loc442Q.exists_sylowTwo_ge (hJle hJC) (hP.2.1.to_le (B6.thompsonJ_le P))
   have hJS' : thompsonJ S = thompsonJ P := by
-    obtain ⟨R, hR, hSR⟩ := A4.exists_isSylowTwoOf_ge (le_top : S ≤ ⊤) hS.2.1
+    obtain ⟨R, hR, hSR⟩ := Loc442Q.exists_sylowTwo_ge (le_top : S ≤ ⊤) hS.2.1
     obtain ⟨g, -, hRg⟩ := B6.isSylowTwoOf_exists_conj hP hR
     obtain ⟨A₀, hA₀⟩ := exists_isMaxElemAbelian P
     have h2 : thompsonJ S ≤ thompsonJ R := iSup₂_le fun B hB => B6.le_thompsonJ
@@ -59,11 +60,6 @@ theorem mQuot_le_one_of_card_le {D D₁ : Subgroup G} (hle : D₁ ≤ D)
   have h0 : 0 < D₁.relIndex D := Nat.pos_of_ne_zero (E3.relIndex_ne_zero' D D₁)
   unfold E3.mQuot
   interval_cases (D₁.relIndex D) <;> simp [Nat.padicValNat_def]
-
-omit [Finite G] in
-theorem centralizer_bot_eq_top : Subgroup.centralizer ((⊥ : Subgroup G) : Set G) = ⊤ :=
-  eq_top_iff.2 fun _ _ => Subgroup.mem_centralizer_iff.2 fun x hx => by
-    rw [Subgroup.mem_bot.1 (SetLike.mem_coe.1 hx), one_mul, mul_one]
 
 theorem e5_3 {P : Subgroup G} (hP : IsSylowIn 2 P ⊤) (hG : Group.IsSolvable G) :
     Subgroup.normalizer (thompsonJ P : Set G) ⊔

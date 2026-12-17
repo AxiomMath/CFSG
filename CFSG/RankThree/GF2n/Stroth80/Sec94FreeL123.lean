@@ -106,13 +106,13 @@ theorem step94ZExists_holds (h34 : Stroth34Statement) (h311a : Stroth311aStateme
   have hQZ0 : Q ≤ Z0 := hc.Q_le_centre ht hZ0
   have hgi : g⁻¹ ∈ M := M.inv_mem hgM
   have hq' : g⁻¹ * x * g * s⁻¹ ∈ Q := by
-    have h := HS9.conj_mem_Q91 hc hgi hgq
+    have h := HS93.norm_Q hc hgi hgq
     rwa [inv_inv, show g⁻¹ * (x * (g * s * g⁻¹)⁻¹) * g = g⁻¹ * x * g * s⁻¹ by group] at h
   have hsQ : s ∉ Q := by
     intro hsQ
     apply hxN
-    refine sec9_Q_le_CN hc ht ?_
-    have h := HS9.conj_mem_Q91 hc hgM (Q.mul_mem hq' hsQ)
+    refine endgO_Q_le_CN hc ht ?_
+    have h := HS93.norm_Q hc hgM (Q.mul_mem hq' hsQ)
     rwa [show g * (g⁻¹ * x * g * s⁻¹ * s) * g⁻¹ = x by group] at h
   have hxZ : g⁻¹ * x * g ∈ Z0 := by
     rw [show g⁻¹ * x * g = (g⁻¹ * x * g * s⁻¹) * s by group]
@@ -123,14 +123,14 @@ theorem step94ZExists_holds (h34 : Stroth34Statement) (h311a : Stroth311aStateme
     exact (LB M Q B).mul_mem (sec39_Q_le_LB (Q.inv_mem hgq)) hxL
   have hLD : LB M Q (conjSubgroup g⁻¹ B) ≤ Rt M (LB M Q B) t := by
     rw [hc.LB_conj hgi, ← HS9.Rt_eq_of_mem_Z091 h34 h311a h311bComm h312b hs hr hZ0 hs0 hsQ]
-    exact conjSubgroup_le_Rt hgi hsLD
+    exact aux_le_Rt hgi hsLD
   obtain ⟨ρ, hρR, hρ⟩ := step94Point_holds h34 G M Q Z B hc n t hs g⁻¹ hgi hLD
   have hZL : Z0 ≤ LB M Q B := by
     obtain ⟨hprod, hcomm, -⟩ := sec9_N51 h34 h311a hNC hs hr
     rw [HS9.isCentrePre_eq_inf91 hs hr hprod hcomm hZ0]
     exact inf_le_left
-  have hZρ : conjSubgroup ρ Z0 = Z0 := conjSubgroup_eq_self_iff.mpr
-    (hZ0.mem_normalizer (fun σ hσ y hy => HS9.conj_mem_Q91 hc (hc.Rt_le_M t hσ) hy) hρR)
+  have hZρ : conjSubgroup ρ Z0 = Z0 := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr
+    (hZ0.mem_normalizer (fun σ hσ y hy => HS93.norm_Q hc (hc.Rt_le_M t hσ) hy) hρR)
   have hZD : Z0 ≤ conjSubgroup g⁻¹ (LB M Q B) := by
     rw [hρ, ← hZρ]
     exact Subgroup.map_mono hZL

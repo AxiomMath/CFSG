@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec3Lem8314
 public import CFSG.Quasithin.Vol2.Ch3T326H2
 public import CFSG.Quasithin.Vol2.Ch7Lem761End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,76 +23,6 @@ variable {G : Type} [Group G]
         fsuV T I ≤ pCoreOf 2 (Subgroup.centralizer ({z} : Set G))
 
 namespace Ch8313
-
-theorem normalizer_zpowers_eq {x : G} (hx : orderOf x = 2) :
-    Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G) =
-      Subgroup.centralizer ({x} : Set G) := by
-  have hx1 : x ≠ 1 := fun h => by
-    rw [h, orderOf_one] at hx
-    exact absurd hx (by norm_num)
-  ext g
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro hg
-    have h1 := (Subgroup.mem_normalizer_iff.mp hg x).mp (Subgroup.mem_zpowers x)
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h1
-    have hk' : x ^ (k % 2) = g * x * g⁻¹ := by
-      have h2 := zpow_mod_orderOf x k
-      rw [hx] at h2
-      push_cast at h2
-      rw [h2, hk]
-    have hcases : k % 2 = 0 ∨ k % 2 = 1 := by omega
-    rcases hcases with h0 | h0
-    · rw [h0, zpow_zero] at hk'
-      exfalso
-      apply hx1
-      have e : x = g⁻¹ * (g * x * g⁻¹) * g := by group
-      rw [e, ← hk']
-      group
-    · rw [h0, zpow_one] at hk'
-      calc g * x = (g * x * g⁻¹) * g := by group
-        _ = x * g := by rw [← hk']
-  · intro hg
-    rw [Subgroup.mem_normalizer_iff]
-    have hc : ∀ n : ℤ, g * x ^ n * g⁻¹ = x ^ n := fun n => by
-      have h1 : Commute g x := hg
-      rw [(h1.zpow_right n).eq, mul_inv_cancel_right]
-    intro y
-    constructor
-    · intro hy
-      obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-      rw [hc]
-      exact Subgroup.zpow_mem_zpowers x n
-    · intro hy
-      obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hy
-      have e : y = x ^ n := by
-        have h2 : g * y * g⁻¹ = g * x ^ n * g⁻¹ := by rw [← hn, hc]
-        exact mul_left_cancel (mul_right_cancel h2)
-      rw [e]
-      exact Subgroup.zpow_mem_zpowers x n
-
-theorem card_centralizer_conj (z h : G) :
-    Nat.card (Subgroup.centralizer ({h * z * h⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({z} : Set G)) := by
-  have e : Subgroup.centralizer ({h * z * h⁻¹} : Set G) =
-      (Subgroup.centralizer ({z} : Set G)).map (MulAut.conj h).toMonoidHom := by
-    ext c
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_map]
-    constructor
-    · intro hc
-      refine ⟨h⁻¹ * c * h, ?_, ?_⟩
-      · rw [Subgroup.mem_centralizer_singleton_iff]
-        have e1 : h⁻¹ * c * h * z = h⁻¹ * (c * (h * z * h⁻¹)) * h := by group
-        rw [commute_iff_eq, e1, hc.eq]
-        group
-      · simp [MulAut.conj_apply, mul_assoc]
-    · rintro ⟨d, hd, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff] at hd
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      calc h * d * h⁻¹ * (h * z * h⁻¹) = h * (d * z) * h⁻¹ := by group
-        _ = h * (z * d) * h⁻¹ := by rw [hd]
-        _ = h * z * h⁻¹ * (h * d * h⁻¹) := by group
-  rw [e, Subgroup.card_map_of_injective (MulAut.conj h).injective]
 
 theorem fsuV_eq_fsuVM [Finite G] {T L I : Subgroup G} [IsMulCommutative ↥(fsuV T I)]
     (h326 : Stmt3_2_6C) (hyp : Hyp7_0_2 G T L I) (hrow : Row711L3Wreath T L I) :
@@ -135,7 +67,7 @@ theorem stmt8_3_13_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
   have hx1 : x ≠ 1 := fun h1 => by
     rw [h1, orderOf_one] at hx2
     exact absurd hx2 (by norm_num)
-  have hNx := Ch8313.normalizer_zpowers_eq hx2
+  have hNx := normalizer_zpowers_eq hx2
   have hodd := h3104 G T L I (fsuV T I) hyp.fsu hVp hJ (Subgroup.zpowers x)
     (Subgroup.zpowers_le.mpr hxV)
   rw [hNx] at hodd
@@ -153,7 +85,7 @@ theorem stmt8_3_13_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
     · exact hP.not_dvd_relIndex h3
     · exact hodd h3
   have hPcard : Nat.card P = Nat.card T := by
-    rw [hPx.card_eq, (hTsyl _ hTz).card_eq, hxz, Ch8313.card_centralizer_conj]
+    rw [hPx.card_eq, (hTsyl _ hTz).card_eq, hxz, card_centralizer_conj']
   obtain ⟨m, hmM, hmP⟩ := B3.exists_conj_le_sylow_sub hTM hyp.fsu.sylow.1
     (hTsyl _ hTM).not_dvd_relIndex (hP.le.trans inf_le_left) hP.isPGroup
   have hmPT : B3.cj m P = T := by

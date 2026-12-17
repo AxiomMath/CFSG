@@ -84,11 +84,11 @@ private lemma theta_mem_familyGroup {Ω : Type} [Field Ω] [IsAlgClosed Ω] {n :
         exact IsRoot.neg hα
       · dsimp only
         rw [SmallQ3.twE6W0_smul_permLattice]
-        exact (SmallQ3.rootChar_neg_vec_E6Four (τ := Tag.E6) b α).trans
+        exact (ClassicalInvolution.G2D4Models.rootChar_neg_inv (τ := Tag.E6) b α).trans
           (by have h : rootChar b α = 1 := hαa i; rw [h, inv_one])
     · rintro ⟨hβ, hβa⟩
       refine ⟨-β, ⟨IsRoot.neg hβ, fun i => ?_⟩, ?_⟩
-      · exact (SmallQ3.rootChar_neg_vec_E6Four (τ := Tag.E6) b β).trans
+      · exact (ClassicalInvolution.G2D4Models.rootChar_neg_inv (τ := Tag.E6) b β).trans
           (by have h : rootChar b β = 1 := hβa i; rw [h, inv_one])
       · simp only
         rw [SmallQ3.twE6W0_smul_permLattice, neg_neg]
@@ -144,7 +144,7 @@ theorem exists_weylAct_eq_of_mem_thetaFixed
     rcases (Nat.dvd_prime hr).mp hordr with h1 | h1
     · exact orderOf_eq_one_iff.mp h1
     · exfalso
-      rw [h1, CFSG.RankThree.E6.card_weylGroup_E6] at hordW
+      rw [h1, HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6] at hordW
       exact CFSG.RankThree.E6.not_dvd_51840 hr hr5 hordW
   have hyT : y ∈ torusGroup Tag.E6 Ω :=
     mem_torusGroup_of_weylQuotientHom_eq_one hyM (by simpa [wimg] using hw1)
@@ -280,7 +280,7 @@ theorem exists_weylAct_eq_of_mem_thetaFixed
   have hc_pow : ∀ i, c i ^ r = 1 := by
     have hcr : c ^ r = 1 := by
       apply DiagTorus.rootDiagUnit_injective
-      rw [rootDiagUnit_pow' (L := Ω) c r, rootDiagUnit_one, hdcr]
+      rw [SmallExcC12.rootDiagUnit_pow_eq (K := Ω) c r, rootDiagUnit_one, hdcr]
     intro i
     simpa using congrFun hcr i
   have hc_ne : c ≠ 1 := by

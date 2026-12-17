@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.U3S1348I
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3S135Gen
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Statements
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -41,7 +43,7 @@ theorem s134_mem_L1_of_three_F4 (h1332 : Stmt13_3_2_F4) (h1228 : Stmt12_2_8_F4)
         alternatingGroup.isSimpleGroup (by simp)
       have hsQ : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := (MulEquiv.isSimpleGroup_congr e6).2 hs
       have hna : ∃ a b : ↥L ⧸ CFSG.pCore 2 ↥L, a * b ≠ b * a := by
-        obtain ⟨a, b, hab⟩ := alt6_nonabelian
+        obtain ⟨a, b, hab⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
         exact ⟨e6.symm a, e6.symm b, fun h => hab (by simpa using congrArg e6 h)⟩
       rcases (inferInstance : (center (↥L ⧸ CFSG.pCore 2 ↥L)).Normal).eq_bot_or_eq_top with
         h | h
@@ -93,7 +95,7 @@ theorem s134_mem_L1_of_three_F4 (h1332 : Stmt13_3_2_F4) (h1228 : Stmt12_2_8_F4)
         _ = (x * z) * S.zV := by rw [hxz']
         _ = x * (z * S.zV) := by group
   obtain ⟨k, hk⟩ := hx3
-  exact mem_oTwoRes_of_odd (mem_inf.2 ⟨hxL, centralizer_le_normalizer _ hxV1⟩)
+  exact A6.mem_oTwoRes_of_odd (mem_inf.2 ⟨hxL, centralizer_le_normalizer _ hxV1⟩)
     (Odd.pow (by decide)) hk
 
 theorem s134_I_not_le_M_F4 (h1332 : Stmt13_3_2_F4) (h1228 : Stmt12_2_8_F4)

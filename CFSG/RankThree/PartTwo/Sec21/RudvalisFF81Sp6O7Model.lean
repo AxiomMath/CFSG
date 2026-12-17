@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.RudvalisFF81Sp6Over
 import CFSG.RankThree.PartTwo.Sec21.HeringFFLKE9
 import CFSG.Quasithin.AppendixH.H14.H141Octad
 import CFSG.RankThree.PartTwo.Sec4.RonanK429RowFSp8
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -169,29 +170,6 @@ section Setting
 
 
 open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two (H6)
-
-theorem commutator_eq_of_comm {X : Type} [Group X] {u u' l l' : X} (h1 : u * l = l * u)
-    (h2 : u * l' = l' * u) (h3 : u' * l = l * u') (h4 : u' * l' = l' * u') (h5 : u * u' = u' * u) :
-    ⁅u * l, u' * l'⁆ = ⁅l, l'⁆ := by
-  have e1 : u * l * (u' * l') = l * l' * (u * u') := by
-    calc u * l * (u' * l') = l * (u * u') * l' := by rw [h1]; group
-      _ = l * (u * (u' * l')) := by group
-      _ = l * (u * (l' * u')) := by rw [h4]
-      _ = l * ((u * l') * u') := by group
-      _ = l * ((l' * u) * u') := by rw [h2]
-      _ = l * l' * (u * u') := by group
-  have e2 : u' * l' * (u * l) = l' * l * (u * u') := by
-    calc u' * l' * (u * l) = l' * (u' * u) * l := by rw [h4]; group
-      _ = l' * (u' * (u * l)) := by group
-      _ = l' * (u' * (l * u)) := by rw [h1]
-      _ = l' * ((u' * l) * u) := by group
-      _ = l' * ((l * u') * u) := by rw [h3]
-      _ = l' * l * (u' * u) := by group
-      _ = l' * l * (u * u') := by rw [h5]
-  rw [commutatorElement_def, commutatorElement_def,
-    show u * l * (u' * l') * (u * l)⁻¹ * (u' * l')⁻¹ =
-      (u * l * (u' * l')) * (u' * l' * (u * l))⁻¹ by group, e1, e2]
-  group
 
 theorem exists_coords {X : Type} [Group X] [Finite X] {L : Subgroup X} {t₀ : X}
     (ht₀ : orderOf t₀ = 2) (hLC : L ≤ Cen t₀)

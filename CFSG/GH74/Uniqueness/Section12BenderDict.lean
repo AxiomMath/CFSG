@@ -118,8 +118,8 @@ theorem ZDSetup.omegaFix_eq_alphaOrbit (S : ZDSetup X Z M) {u : X} (hu2 : orderO
     exact hmem
   · rintro ⟨l, hl, rfl⟩
     refine ⟨conjugate_mem_omega (self_mem_omega M) l, fun g hg => ?_⟩
-    rw [Set.mem_singleton_iff.mp hg, conjugate_conjugate,
-      (Subgroup.mem_centralizer_singleton_iff.mp (hLC hl)), ← conjugate_conjugate, hMu]
+    rw [Set.mem_singleton_iff.mp hg, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul,
+      (Subgroup.mem_centralizer_singleton_iff.mp (hLC hl)), ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hMu]
 
 theorem ZDSetup.ncard_omegaFix_of_benderSub
     (S : ZDSetup X Z M) {u : X} (hu2 : orderOf u = 2)

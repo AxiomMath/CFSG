@@ -30,7 +30,7 @@ theorem mem_partTwoE_of_even {E : Subgroup G} {c : G} (hE : CFSG.Assembly.IsElem
     · exact absurd ho hev
   obtain ⟨T, hET, hT1⟩ :=
     CFSG.SignalizerFunctor.Helpers.normalized_subgroup_invariant_sylow_nontrivial
-      3 2 Nat.prime_three Nat.prime_two E X (isPGroup_three_of_isElemAbelian hE) hEN
+      3 2 Nat.prime_three Nat.prime_two E X (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hE) hEN
       (coprime_card_pPrimeCoreOf 3 _) h2
   exact ⟨hE, hE27, _, hT1, T.isPGroup.map _, hET⟩
 

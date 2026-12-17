@@ -6,6 +6,10 @@ import CFSG.FeitThompson.Local.OddFrobeniusComplementPrimeSubgroupsNormal
 import CFSG.FeitThompson.Local.CentralSylowFixedFreeCycle
 import CFSG.FeitThompson.Local.PrimeFixedSectionExtension
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -17,19 +21,6 @@ set_option maxSynthPendingDepth 3
 open Subgroup CFSG.FeitThompson CFSG.FeitThompson.Prep08
 
 universe u
-
-theorem eq_of_isPGroup_of_natCard_eq_pow_factorization {G : Type*} [Group G] [Finite G] {p : ℕ}
-    (hp : p.Prime) {K T W : Subgroup G}
-    (hT : Nat.card ↥T = p ^ (Nat.card ↥K).factorization p)
-    (hTW : T ≤ W) (hWK : W ≤ K) (hWp : IsPGroup p ↥W) : W = T := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hWp
-  have hdvd : p ^ k ∣ Nat.card ↥K := hk ▸ Subgroup.card_dvd_of_le hWK
-  have hKne : Nat.card ↥K ≠ 0 := Nat.card_pos.ne'
-  have hle : k ≤ (Nat.card ↥K).factorization p := (hp.pow_dvd_iff_le_factorization hKne).1 hdvd
-  refine (Subgroup.eq_of_le_of_card_ge hTW ?_).symm
-  rw [hk, hT]
-  exact Nat.pow_le_pow_right hp.pos hle
 
 theorem FTS_normalizer_intersection_sylow
     (h₁ : Statements.FTS_plane_maximal_overgroups.{u}) :
@@ -50,7 +41,7 @@ theorem FTS_normalizer_intersection_sylow
       have : IsCyclic ↥T := hcyc
       have : (Q.subgroupOf T).Characteristic := characteristic_of_isCyclic _
       have hNTN : normalizer ((T : Subgroup G) : Set G) ≤ N := by
-        have h := normalizer_le_normalizer_map_subtype T (Q.subgroupOf T)
+        have h := normalizer_le_normalizer_map_characteristic T (Q.subgroupOf T)
         rw [Subgroup.map_subgroupOf_eq_of_le hQT] at h
         exact h.trans hQN
       obtain ⟨S, hS⟩ := IsPGroup.exists_le_sylow (P := T.subgroupOf M)
@@ -60,7 +51,7 @@ theorem FTS_normalizer_intersection_sylow
         rw [← Subgroup.map_subgroupOf_eq_of_le hTM]; exact Subgroup.map_mono hS
       have hPp : IsPGroup p ↥P := S.isPGroup.map M.subtype
       have hW : P ⊓ normalizer ((T : Subgroup G) : Set G) = T :=
-        eq_of_isPGroup_of_natCard_eq_pow_factorization hp hTcard
+        eq_of_isPGroup_of_le_of_natCard_eq hp hTcard
           (le_inf hTP Subgroup.le_normalizer)
           (le_inf (inf_le_left.trans (Subgroup.map_subtype_le _)) (inf_le_right.trans hNTN))
           (hPp.to_le inf_le_left)
@@ -85,7 +76,7 @@ theorem FTS_normalizer_intersection_sylow
   · exact h.symm
   · exfalso
     have hW : map N.subtype (U : Subgroup ↥N) ⊓ normalizer ((T : Subgroup G) : Set G) = T :=
-      eq_of_isPGroup_of_natCard_eq_pow_factorization hp hTcard
+      eq_of_isPGroup_of_le_of_natCard_eq hp hTcard
         (le_inf hTU Subgroup.le_normalizer)
         (le_inf (inf_le_right.trans hNTM) (inf_le_left.trans (Subgroup.map_subtype_le _)))
         (hUp.to_le inf_le_left)

@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 public import CFSG.RankThree.PartOne.S9.OddCore.TorsionModule
 public import CFSG.RankThree.PartTwo.Sec3.TwoGroupPrimeFiveAction
 public import CFSG.RankThree.PartOne.S9.Defs
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -15,14 +17,6 @@ open CFSG CFSG.RankThree.GroupTheory CFSG.RankThree.PartOne.FixedRank36
 open scoped commutatorElement
 
 namespace CFSG.RankThree.PartTwo.Sec11
-
-theorem h6_mem_center_equiv {S : Type*} [Group S] (φ : S ≃* S) {x : S}
-    (hx : x ∈ Subgroup.center S) : φ x ∈ Subgroup.center S := by
-  rw [Subgroup.mem_center_iff] at hx ⊢
-  intro g
-  have h := congrArg φ (hx (φ.symm g))
-  rw [map_mul, map_mul, MulEquiv.apply_symm_apply] at h
-  exact h
 
 theorem h6_scalar {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
     {S : Type*} [Group S] (ρ : Representation K S V) {Y : Submodule K V} (hY : IsMinInv ρ Y)
@@ -86,7 +80,7 @@ theorem h6_fix_plus {K : Type*} [Field K] (h2 : (2 : K) ≠ 0) {V : Type*} [AddC
     constructor
     · intro h
       apply hs₀c
-      have h' := h6_mem_center_equiv φ.symm h
+      have h' := mulEquiv_mem_center φ.symm h
       rwa [MulEquiv.symm_apply_apply] at h'
     · rw [MulEquiv.orderOf_eq]
       exact hs₀o
@@ -170,10 +164,10 @@ theorem finrank_eq_four_of_fixed_two {K : Type*} [Field K] (h2 : (2 : K) ≠ 0) 
   have hcen : ∀ c ∈ Subgroup.center S, c = 1 ∨ c = z := fun c hc =>
     CFSG.RankThree.PartOne.FixedRank36.eq_one_or_eq_of_mem_center hzc_eq hz1 hzz hc
   have hcomm : ∀ a b : S, ⁅a, b⁆ ∈ Subgroup.center S := fun a b =>
-    CFSG.RankThree.PartOne.FixedRank36.commutator_mem_center hS a b
+    LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center hS a b
   have hsq : ∀ a : S, a * a ∈ Subgroup.center S := fun a => by
     rw [← pow_two]
-    exact CFSG.RankThree.PartOne.FixedRank36.sq_mem_center hS a
+    exact LocalAnalysis.GorensteinLyons.extraspecial_two_sq_mem_center hS a
   have hT1 : ρ z ≠ 1 := fun h => hz1 (hρ (h.trans (map_one ρ).symm))
   have hTsq : ∀ v, ρ z (ρ z v) = v := by
     intro v
@@ -495,7 +489,7 @@ theorem ext32_module_data {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {D : Typ
       (CFSG.RankThree.PartOne.Torsion37.isPGroup_zpowers_map hS.1 ρ s) (hfix s hs1)
   have hfin : Module.finrank (ZMod p) (Additive (D ⧸ frattini D)) = 4 :=
     finrank_eq_four_of_fixed_two (K := ZMod p)
-      (CFSG.RankThree.PartOne.Torsion37.two_ne_zero_zmod hp.out hp2) hS hcard γ hγ5 hγfix
+      (two_ne_zero_zmod hp.out hp2) hS hcard γ hγ5 hγfix
       (frattiniRep p ρ) hinj hfixV
   have hcardV : Nat.card (D ⧸ frattini D) = p ^ 4 := by
     have h2 : Nat.card (Additive (D ⧸ frattini D)) = p ^ 4 := by

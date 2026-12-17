@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.C1PackSolvP
 public import CFSG.Quasithin.Background.C1PackA4
 public import CFSG.Quasithin.Background.C1PackC126B
 public import CFSG.Quasithin.Background.C1PackSubnormal
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -68,7 +70,7 @@ theorem isSubnormal_twoResidual_lift {U T M P : Subgroup G} (h : MinParabolic U 
         Subgroup.normalizer (pCoreOf 2 (twoResidual U) : Set G) :=
       hY.trans (hUN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _))
     exact (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hQY hYN
-      (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)).trans (pCoreOf_two_le_of_isSylowTwoOf hSyl)
+      (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)).trans (pCoreOf_le_of_isSylowTwoOf hSyl)
   have hQ₀N : pCoreOf 2 (twoResidual U) ≤ Subgroup.normalizer (twoResidual P : Set G) :=
     (hQ₀S.trans hSP).trans (le_normalizer_twoResidual P)
   have hsub1 : ((twoResidual P).subgroupOf (pCoreOf 2 (twoResidual U) ⊔ twoResidual P)).IsSubnormal :=
@@ -180,14 +182,14 @@ theorem exists_a3Block_of_not_le {C₁ C₂ : Subgroup G → Subgroup G} (hC : I
   have hKU : twoResidual P ≤ U := hKP.trans hPU
   have hKblockU : IsBlock2 U (twoResidual P) :=
     ⟨hKblock.1, hKU, isSubnormal_twoResidual_lift hmin hsolvU hSyl hSP hPY⟩
-  have hJT : thompsonJ T ≤ P := (B6.thompsonJ_le_baum T).trans hSP
+  have hJT : thompsonJ T ≤ P := (C5.thompsonJ_le_baum' T).trans hSP
   have hKJ : ⁅twoResidual P, thompsonJ T⁆ = twoResidual P := by
     obtain ⟨-, hVel, hredP⟩ := conjClosure_isTwoReducedIn_of_charTwo hMinP.isSylow hFP (le_refl _)
     obtain ⟨L, hL, hnat⟩ :=
       exists_single_block hVel hMinP hsolvP (pRank_le_two_of_isSQTKTC hSQP) hredP hJP hbb
     obtain ⟨-, hKf, hcomm⟩ := isNatL2Section_fstarPre hVel hredP.2.1 hL hnat
     have hJS : thompsonJ (baum T) = thompsonJ T :=
-      B6.thompsonJ_eq_of_le (B6.thompsonJ_le_baum T) inf_le_left
+      GammaExtra.thompsonJ_eq_of_le (C5.thompsonJ_le_baum' T) inf_le_left
     have hPV : ¬ P ≤ Subgroup.centralizer (VZ (baum T) P : Set G) := fun hle =>
       hJP ((B6.thompsonJ_le _).trans (hMinP.isSylow.1.trans hle))
     have hKC : ¬ twoResidual P ≤ Subgroup.centralizer (VZ (baum T) P : Set G) :=
@@ -201,7 +203,7 @@ theorem exists_a3Block_of_not_le {C₁ C₂ : Subgroup G → Subgroup G} (hC : I
         ((le_normalizer_twoResidual P).trans
           (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _))
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)).trans
-        (MinParabolic.pCoreOf_le_centralizer hredP)
+        (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hredP)
     have hNC' : ¬ ⁅twoResidual P, thompsonJ T⁆ ≤ pCoreOf 2 (twoResidual P) := fun hle =>
       hNC (hle.trans hQK)
     have hJN : thompsonJ T ≤ Subgroup.normalizer (twoResidual P : Set G) :=
@@ -210,10 +212,10 @@ theorem exists_a3Block_of_not_le {C₁ C₂ : Subgroup G → Subgroup G} (hC : I
       Subgroup.le_normalizer_iff_commutator_le_left.mp hJN
     have hLN : twoResidual P ≤ Subgroup.normalizer
         ((⁅twoResidual P, thompsonJ T⁆ : Subgroup G) : Set G) :=
-      A3.le_normalizer_commutator_left _ _
+      Subgroup.normalizer_commutator_ge_left _ _
     have hq : IsAltQuotient (twoResidual P) (pCoreOf 2 (twoResidual P)) 3 := by
       obtain ⟨α, hαs, hαk, -⟩ := hKalt
-      exact ⟨α, hαs, by rw [hαk, pCoreOf_subgroupOf_self]⟩
+      exact ⟨α, hαs, by rw [hαk, subgroupOf_pCoreOf_eq]⟩
     exact C1GN.isShort2_eq_of_isAltQuotient hKblock.1 (by decide) le_rfl hq hNL hLN hNC'
   have hUeq : U = T ⊔ conjClosure (twoResidual P) T := by
     apply le_antisymm
@@ -232,3 +234,10 @@ theorem exists_a3Block_of_not_le {C₁ C₂ : Subgroup G → Subgroup G} (hC : I
   exact ⟨twoResidual P, ⟨hKblockU, Or.inr (Or.inl hKalt)⟩, hKalt, hKJ, hUeq, hKM'⟩
 
 end CFSG.Quasithin.C1Pack
+
+end
+
+namespace CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.Quasithin

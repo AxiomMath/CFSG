@@ -77,12 +77,12 @@ theorem weight_basis_repr_apply {ι : Type*} (E : Subgroup M) (ρ : Representati
     (b : Module.Basis ι F V) (w : ι → (E →* Fˣ)) (hb : ∀ i, b i ∈ weightSpace E ρ (w i)) (e : E)
     (v : V) (i : ι) : b.repr (ρ e v) i = ((w i e : Fˣ) : F) * b.repr v i := by
   classical
-  have key : (Finsupp.lapply i ∘ₗ (b.repr : V →ₗ[F] ι →₀ F) ∘ₗ ρ e) =
-      ((w i e : Fˣ) : F) • (Finsupp.lapply i ∘ₗ (b.repr : V →ₗ[F] ι →₀ F)) := by
+  have key : (FunLike.evalLinearMap F (ι →₀ F) i ∘ₗ (b.repr : V →ₗ[F] ι →₀ F) ∘ₗ ρ e) =
+      ((w i e : Fˣ) : F) • (FunLike.evalLinearMap F (ι →₀ F) i ∘ₗ (b.repr : V →ₗ[F] ι →₀ F)) := by
     refine b.ext fun j => ?_
-    simp only [LinearMap.comp_apply, LinearMap.smul_apply, Finsupp.lapply_apply,
-      LinearEquiv.coe_coe]
-    rw [hb j e, map_smul, b.repr_self, Finsupp.smul_apply, Finsupp.single_apply]
+    simp only [LinearMap.comp_apply, LinearMap.smul_apply, FunLike.evalLinearMap_apply,
+      LinearEquiv.coe_toLinearMap]
+    rw [hb j e, map_smul, b.repr_self, _root_.smul_apply, Finsupp.single_apply]
     split_ifs with h
     · rw [h]
     · rw [smul_zero, smul_zero]
@@ -102,9 +102,9 @@ theorem eq_repr_smul_of_mem_weightSpace {ι : Type*} (E : Subgroup M) (ρ : Repr
     · obtain ⟨e, he⟩ : ∃ e, w κ e ≠ w i e := by
         by_contra hall
         push Not at hall
-        exact h (hw (MonoidHom.ext hall)).symm
+        exact h (hw (MonoidHom.ext hall))
       have h1 := weight_basis_repr_apply E ρ b w hb e v κ
-      rw [hv e, map_smul, Finsupp.smul_apply, smul_eq_mul] at h1
+      rw [hv e, map_smul, _root_.smul_apply, smul_eq_mul] at h1
       have h2 : (((w i e : Fˣ) : F) - ((w κ e : Fˣ) : F)) * b.repr v κ = 0 := by
         rw [sub_mul, h1, sub_self]
       rcases mul_eq_zero.1 h2 with h3 | h3
@@ -141,7 +141,7 @@ theorem exists_basis_mem_of_invariant {ι : Type*} (E : Subgroup M) (ρ : Repres
         split_ifs with h
         · rw [h]
         · by_contra hκ
-          exact h (hsing κ (Finsupp.mem_support_iff.2 hκ)).symm
+          exact h (hsing κ (Finsupp.mem_support_iff.2 hκ))
       have hv : v = b.repr v i • b i := by
         conv_lhs => rw [← b.repr.symm_apply_apply v, hrepr]
         rw [b.repr_symm_single]
@@ -162,7 +162,7 @@ theorem exists_basis_mem_of_invariant {ι : Type*} (E : Subgroup M) (ρ : Repres
       have hv'S : v' ∈ S := S.sub_mem (hS e v hvS) (S.smul_mem _ hvS)
       have hrepr' : ∀ κ, b.repr v' κ = (((w κ e : Fˣ) : F) - ((w i e : Fˣ) : F)) * b.repr v κ := by
         intro κ
-        rw [hv', map_sub, map_smul, Finsupp.sub_apply, Finsupp.smul_apply,
+        rw [hv', map_sub, map_smul, _root_.sub_apply, smul_apply,
           weight_basis_repr_apply E ρ b w hb, smul_eq_mul, sub_mul]
       have hsub : (b.repr v').support ⊂ (b.repr v).support := by
         rw [Finset.ssubset_iff_of_subset]
@@ -176,7 +176,7 @@ theorem exists_basis_mem_of_invariant {ι : Type*} (E : Subgroup M) (ρ : Repres
       have hv'0 : v' ≠ 0 := by
         intro h0
         have h1 := hrepr' j
-        rw [h0, map_zero, Finsupp.zero_apply] at h1
+        rw [h0, map_zero, _root_.zero_apply] at h1
         rcases mul_eq_zero.1 h1.symm with h2 | h2
         · exact he (Units.ext (sub_eq_zero.1 h2))
         · exact Finsupp.mem_support_iff.1 hj h2
@@ -257,7 +257,7 @@ theorem stab_fixes_base (hH : Group.IsPerfect (charStab E C χ₀)) (ρ : Repres
     intro h h'
     change b.repr (ρ ((h : M) * h') v₀) (orbitBase E C χ₀) = s h * s h'
     rw [map_mul, mul_apply_eq_comp, hscal h' h'.2, map_smul, hscal h h.2, smul_smul,
-      map_smul, hv₀, b.repr_self, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul,
+      map_smul, hv₀, b.repr_self, _root_.smul_apply, Finsupp.single_eq_same, smul_eq_mul,
       mul_one, mul_comm]
   let sHom : charStab E C χ₀ →* F := { toFun := s, map_one' := hs1, map_mul' := hsmul }
   have hker : ∀ h : charStab E C χ₀, sHom.toHomUnits h = 1 := by
@@ -385,7 +385,7 @@ theorem perfect_weight_stabilizer_monomial_module_uniqueness [Finite M]
   refine ⟨f, fun m v => ?_⟩
   have hlin : f.toLinearMap ∘ₗ ρV m = ρW m ∘ₗ f.toLinearMap := by
     refine BV.ext fun μ => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     obtain ⟨e, he, c, hc, rfl⟩ : ∃ e ∈ E, ∃ c ∈ C, e * c = m := by
       have hm : m ∈ ((E ⊔ C : Subgroup M) : Set M) := by
         rw [hEC]

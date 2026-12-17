@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwInnerLineSplit
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeBlock
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -12,7 +14,7 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThr
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.HardMathSupport.Lang.SeitzPlane
   CFSG.HardMathSupport.Lang.TwE6Step3 CFSG.RankThree.PartOne.KE6 CFSG.RankThree.Classical2
   CFSG.RankThree.PartOne.KF4 CFSG.RankThree.PartOne.KE CFSG.RankThree.PartOne.TCX.E
-  CFSG.RankThree.PartOne.KD4T CFSG.HardMathSupport.Timmesfeld.CrossChar
+  CFSG.HardMathSupport.Timmesfeld.CrossChar
 open CFSG.RankThree.Lattice (e6T3W)
 
 open CFSG.RankThree.SL3RootPermuting (sl3_root_permuting_frobenius_fixed_unitary)
@@ -48,7 +50,7 @@ theorem twFrame_map (i : Fin 3) :
 theorem twFrame_range (i : Fin 3) :
     (twFrame Ω i).range = rootSpan Tag.E6 Ω (twE6FrameS i) := by
   rw [twFrame, MonoidHom.range_comp, e6rhoA2₁_range, ← twFrame_map i]
-  exact twLine_map_conj_inv_map _ _
+  exact conj_conj_inv _ _
 
 theorem twFrame_mem_rootSpan (i : Fin 3) (X : SL(3, Ω)) :
     twFrame Ω i X ∈ rootSpan Tag.E6 Ω (twE6FrameS i) :=

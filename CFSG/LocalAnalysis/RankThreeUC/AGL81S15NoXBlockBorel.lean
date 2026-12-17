@@ -197,7 +197,7 @@ theorem noXBlock_borelPre {X : Type} [Group X] [Finite X] {T : Subgroup X}
     have hcommP : ⁅Y, Y⁆ ≤ pCoreOf 2 Y :=
       (le_inf (Subgroup.commutator_le_self Y) hcommC).trans hYCinf
     have hcommSub : _root_.commutator ↥Y ≤ CFSG.pCore 2 ↥Y := by
-      rw [← CFSG.Quasithin.C1Pack.pCoreOf_subgroupOf_self Y]
+      rw [← Quasithin.subgroupOf_pCoreOf_eq Y]
       change _root_.commutator ↥Y ≤ (pCoreOf 2 Y).comap Y.subtype
       rw [← Subgroup.map_le_iff_le_comap (f := Y.subtype)
         (K := _root_.commutator ↥Y) (H := pCoreOf 2 Y)]

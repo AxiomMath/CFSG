@@ -74,7 +74,7 @@ theorem mem_fixV_P16 {m : ℕ} (hm : m ∈ [0, 4, 8, 12]) : toW 16 m ∈ fixV P1
   have hlt : m < 2 ^ 16 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
     rcases hm with rfl | rfl | rfl | rfl <;> norm_num
-  apply mem_fixV_closure
+  apply CGT.PushingUpLit.BHS.ModId.mem_fixV_closure_of_forall
   rintro _ (rfl | rfl | rfl | rfl)
   · exact (h₁ m hlt).trans (congrArg _ e₁)
   · exact (h₂ m hlt).trans (congrArg _ e₂)

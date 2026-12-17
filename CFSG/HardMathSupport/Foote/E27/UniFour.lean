@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Foote.E27.UniFusion
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -165,7 +167,7 @@ theorem card_A_inf_C_le_three (c : ↥(prodKer 4 E)) (σ : Equiv.Perm (Fin 4)) (
         centralizer ({piU hU 4 (dgG hU 4 c * pmG hU 4 σ)} :
           Set (primeFormP hU (1 : Matrix (Fin 4) (Fin 4) E))) := y.2.2
     exact (Subgroup.mem_centralizer_singleton_iff.mp hy2).symm
-  rw [← card_units_three hU]
+  rw [← Dickson.Bal207.u62lb_card_units hU]
   refine Nat.card_le_card_of_injective (fun y => (eOf y).1 a) ?_
   intro y y' hyy
   have h1 : (eOf y).1 = (eOf y').1 :=
@@ -200,7 +202,7 @@ theorem le_Amono_four (P : Subgroup (Equiv.Perm (Fin 4))) (hP : IsPGroup 3 P)
     rw [Zsc_eq_bot_of_coprime hU (by norm_num), Subgroup.card_bot]
   obtain ⟨-, -, hAS, hnorm, -, -, -⟩ := monomial_data_of_pgroup hU (by norm_num) P hP 1 hZ
   by_contra hnot
-  obtain ⟨x, hxR, hxA⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨x, hxR, hxA⟩ := not_le_iff_exists_mem_notMem.mp hnot
   obtain ⟨c, σ, hσP, rfl⟩ := exists_mono_of_mem_Smono hU P (hR hxR)
   have hσ1 : σ ≠ 1 := by
     rintro rfl
@@ -301,7 +303,7 @@ theorem good_rj (P : Subgroup (Equiv.Perm (Fin 4))) (hS81 : Nat.card (Smono hU 4
         have : τ i = τ j := by rw [h, hτ, Equiv.swap_apply_left]
         exact τ.injective this
       simp [hi, this]
-  rw [hconj, card_centralizer_conj']
+  rw [hconj, natCard_centralizer_conj]
   exact h0
 
 theorem no_plane (g : Eˣ) (hg : g ^ 3 = 1) (hgo : orderOf g = 3)
@@ -390,7 +392,7 @@ theorem hgen_four (P : Subgroup (Equiv.Perm (Fin 4))) (hP : IsPGroup 3 P) (hPc :
     rw [this]
     exact Equiv.Perm.zpow_apply_eq_self_of_apply_eq_self hbfix k
   obtain ⟨g, hgo'⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := Eˣ)
-  have hgo : orderOf g = 3 := by rw [hgo', card_units_three hU]
+  have hgo : orderOf g = 3 := by rw [hgo', Dickson.Bal207.u62lb_card_units hU]
   have hg : g ^ 3 = 1 := unit_cube hU g
   have hgood := good_rj hU P hS81 g hg b hfix
   by_contra hno

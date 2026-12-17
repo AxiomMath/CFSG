@@ -7,6 +7,8 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.HeSeven
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.ON7Model
 public import CFSG.Sporadic.Schreier.SteinbergBIONOuterTwo
 public import CFSG.Sporadic.Schreier.Fi24Schreier
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

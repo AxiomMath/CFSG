@@ -4,6 +4,9 @@ public import Mathlib.Algebra.CharP.Two
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.Tactic.NoncommRing
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_2
 
 public section
 
@@ -11,17 +14,11 @@ namespace CFSG.ClassicalGroups.SpecialLinear
 
 open scoped Matrix
 
-private theorem matrix_add_self_eq_zero_of_charTwo {K : Type*} [Field K] [CharP K 2] {n : ℕ}
-    (M : Matrix (Fin n) (Fin n) K) : M + M = 0 := by
-  ext i j
-  simp only [Matrix.add_apply, Matrix.zero_apply]
-  exact CharTwo.add_self_eq_zero _
-
 private theorem sub_one_mul_sub_one_eq_zero_of_involution {K : Type*} [Field K] [CharP K 2] {n : ℕ}
     (t : Matrix (Fin n) (Fin n) K) (ht2 : t * t = 1) : (t - 1) * (t - 1) = 0 := by
   have h : (t - 1) * (t - 1) = t * t + 1 - (t + t) := by noncomm_ring
-  rw [h, ht2, matrix_add_self_eq_zero_of_charTwo t, sub_zero]
-  exact matrix_add_self_eq_zero_of_charTwo 1
+  rw [h, ht2, matrix_add_self_eq_zero t, sub_zero]
+  exact matrix_add_self_eq_zero 1
 
 private theorem involution_mulVec_sub_one_mulVec {K : Type*} [Field K] [CharP K 2] {n : ℕ}
     (t : Matrix (Fin n) (Fin n) K) (ht2 : t * t = 1) (x : Fin n → K) :
@@ -30,13 +27,6 @@ private theorem involution_mulVec_sub_one_mulVec {K : Type*} [Field K] [CharP K 
     rw [Matrix.mulVec_mulVec, sub_one_mul_sub_one_eq_zero_of_involution t ht2, Matrix.zero_mulVec]
   rw [Matrix.sub_mulVec, Matrix.one_mulVec] at hz
   exact sub_eq_zero.mp hz
-
-private theorem vecMulVec_mulVec_eq_smul {K : Type*} [Field K] {n : ℕ} (c γ x : Fin n → K) :
-    Matrix.vecMulVec c γ *ᵥ x = (γ ⬝ᵥ x) • c := by
-  ext i
-  simp only [Matrix.mulVec, dotProduct, Matrix.vecMulVec_apply, Pi.smul_apply, smul_eq_mul,
-    Finset.sum_mul]
-  exact Finset.sum_congr rfl fun j _ => by ring
 
 private theorem eq_vecMulVec_of_mulVec_eq_smul {K : Type*} [Field K] {n : ℕ}
     {c : Fin n → K} {A : Matrix (Fin n) (Fin n) K} (hA : ∀ x, ∃ s : K, A *ᵥ x = s • c) :
@@ -142,7 +132,7 @@ theorem exists_transvection_comm_of_involution {K : Type*} [Field K] [CharP K 2]
     obtain ⟨γ, hγ⟩ := eq_vecMulVec_of_mulVec_eq_smul h
     have hmv : ∀ x, (t - 1) *ᵥ x = (γ ⬝ᵥ x) • (t - 1) *ᵥ x0 := fun x => by
       conv_lhs => rw [hγ]
-      exact vecMulVec_mulVec_eq_smul _ _ _
+      exact vecMulVec_mulVec_smul _ _ _
     have hc0 : (t - 1) *ᵥ ((t - 1) *ᵥ x0) = 0 := by
       rw [Matrix.mulVec_mulVec, hNN, Matrix.zero_mulVec]
     have hγc : γ ⬝ᵥ (t - 1) *ᵥ x0 = 0 := by

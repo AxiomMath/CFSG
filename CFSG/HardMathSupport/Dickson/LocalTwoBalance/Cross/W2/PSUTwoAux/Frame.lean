@@ -471,7 +471,7 @@ theorem exists_gramSU_with_columns
     rwa [hQadjdet, hQmatdet] at hdet
   let j₀ : Fin (r + s) := ⟨r, by omega⟩
   let t : Fin (r + s) → Kˣ := Pi.mulSingle j₀ (δ⁻¹)
-  let D : GL (Fin (r + s)) K := TauCeti.diagGL t
+  let D : GL (Fin (r + s)) K := Matrix.GeneralLinearGroup.diagonal t
   have htdiag : ∀ i : Fin (r + s), h.bar (t i : K) * (t i : K) = 1 := by
     intro i
     by_cases hi : i = j₀
@@ -484,7 +484,7 @@ theorem exists_gramSU_with_columns
       simp
   have hDadj : adj h (D : Matrix (Fin (r + s)) (Fin (r + s)) K) *
       (D : Matrix (Fin (r + s)) (Fin (r + s)) K) = 1 := by
-    rw [TauCeti.diagGL_coe, adj, Matrix.diagonal_map (map_zero h.bar),
+    rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, adj, Matrix.diagonal_map (map_zero h.bar),
       Matrix.diagonal_transpose, Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
     congr 1
     funext i
@@ -536,7 +536,7 @@ theorem exists_gramSU_with_columns
   have hDdiag : ∀ j, (D : Matrix (Fin (r + s)) (Fin (r + s)) K) j (Fin.castAdd s i) =
       if j = Fin.castAdd s i then 1 else 0 := by
     intro j
-    rw [TauCeti.diagGL_coe, Matrix.diagonal_apply]
+    rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_apply]
     by_cases hj : j = Fin.castAdd s i
     · subst hj
       have ht : t (Fin.castAdd s i) = 1 :=

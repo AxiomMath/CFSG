@@ -2,9 +2,6 @@ module
 
 public import Certificates.Kernel.Ivk8Norm.Final
 public import CFSG.Certificates.Kernel.Ivk8NormPAb
-public import Certificates.Certificate5244
-public import Certificates.Certificate5245
-public import Certificates.Certificate5247
 
 public section
 
@@ -49,14 +46,14 @@ theorem m12_noP
       P ≤ Subgroup.normalizer (W : Set (Equiv.Perm (Fin 12))) → W = ⊥ := by
   by_cases hp3 : p = 3
   · subst hp3
-    exact Certificates.certificate5244
+    exact m12_noThree
   have hw : A :: B :: cs = (wA :: wB :: wcs).map (evV gens) :=
     eq_of_vals (by rw [List.map_map]; exact ch5244_words)
   rw [List.map_cons, List.map_cons, List.cons.injEq, List.cons.injEq] at hw
   obtain ⟨hA, hB, hcs⟩ := hw
   have hev : ∀ w, pkp (evV gens w) ∈ CFSG.Blueprint.NativeSporadic.M12 := fun w => by
     rw [pkp_evV, m12_gens]
-    exact evalCodes_mem _ m12_gens_mem'' w
+    exact evalCodes_mem _ CFSG.ComponentClassification.M12Cover.m12_gens_mem' w
   have hr : pkp (gens.getD 0 (oneV 12)) = m12gA := by
     rw [eq_of_vals (l₂ := [codeV m12gA, codeV m12gB]) ch5244_gens]
     simp [pkp_codeV]
@@ -75,7 +72,7 @@ theorem m12_noP
     rw [hcs] at hc'
     obtain ⟨w, -, rfl⟩ := List.mem_map.1 hc'
     exact hev w
-  · rw [m12_card]
+  · rw [CFSG.Sporadic.Mathieu.card_M12]
     norm_num
 
 end M12
@@ -92,14 +89,14 @@ theorem m22_noP
       P ≤ Subgroup.normalizer (W : Set (Equiv.Perm (Fin 22))) → W = ⊥ := by
   by_cases hp3 : p = 3
   · subst hp3
-    exact Certificates.certificate5245
+    exact m22_noThree
   have hw : A :: B :: cs = (wA :: wB :: wcs).map (evV gens) :=
     eq_of_vals (by rw [List.map_map]; exact ch5245_words)
   rw [List.map_cons, List.map_cons, List.cons.injEq, List.cons.injEq] at hw
   obtain ⟨hA, hB, hcs⟩ := hw
   have hev : ∀ w, pkp (evV gens w) ∈ CFSG.Blueprint.NativeSporadic.M22 := fun w => by
     rw [pkp_evV, m22_gens]
-    exact evalCodes_mem _ m22_gens_mem'' w
+    exact evalCodes_mem _ CFSG.QuasithinUnique.Setup.X1.m22_gens_mem_M22 w
   have hr : pkp (gens.getD 0 (oneV 22)) = m22gA := by
     rw [eq_of_vals (l₂ := [codeV m22gA, codeV m22gB]) ch5245_gens]
     simp [pkp_codeV]
@@ -118,7 +115,7 @@ theorem m22_noP
     rw [hcs] at hc'
     obtain ⟨w, -, rfl⟩ := List.mem_map.1 hc'
     exact hev w
-  · rw [m22_card]
+  · rw [CFSG.Sporadic.Mathieu.card_M22]
     norm_num
 
 end M22
@@ -135,7 +132,7 @@ theorem l34_noP {p : ℕ}
       P ≤ Subgroup.normalizer (W : Set (Equiv.Perm (Fin 42))) → W = ⊥ := by
   by_cases hp3 : p = 3
   · subst hp3
-    exact fun P W h1 h2 h3 h4 h5 => Certificates.certificate5247.2.2 P W h1 h2 h3 h4 h5
+    exact fun P W h1 h2 h3 h4 h5 => l34_facts.2.2 P W h1 h2 h3 h4 h5
   have hw : A :: B :: cs = (wordA :: wordB :: wcs).map (evV gens) :=
     eq_of_vals (by rw [List.map_map]; exact ch5247_words)
   rw [List.map_cons, List.map_cons, List.cons.injEq, List.cons.injEq] at hw

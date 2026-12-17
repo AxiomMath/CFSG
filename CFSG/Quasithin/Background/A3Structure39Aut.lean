@@ -148,7 +148,7 @@ theorem perfectCore_le_layer {Q : Type} [Group Q] [Finite Q] (hQ : CFSG.solvable
   have hF : CFSG.fittingSubgroup Q = ⊥ := by
     refine le_bot_iff.mp ?_
     rw [← hQ]
-    exact A3.le_solvableRadical inferInstance inferInstance
+    exact Timmesfeld.Bridge.le_solvableRadical' inferInstance inferInstance
   have hgf : CFSG.generalizedFitting Q = CFSG.layer Q := by
     rw [CFSG.generalizedFitting, hF, bot_sup_eq]
   have hcL : e⁻¹ * t ∈ CFSG.layer Q := by

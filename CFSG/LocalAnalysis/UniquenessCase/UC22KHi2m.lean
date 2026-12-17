@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22sq
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ye
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -313,14 +315,14 @@ theorem uc22k_klein_exists (D : Data G) (Ch : Choice2011 G) (h2 : S22_3_2 D Ch) 
     interval_cases h : Nat.card F
     · rfl
     all_goals (exfalso; norm_num at hq)
-  have : CharP F 2 := P22y.charP_two_of_card (n := 1) (by rw [hF2, pow_one])
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hF2, pow_one])
   have hZ : Subgroup.center ↥Y = ⊥ := P22y.center_eq_bot_of_isL2Ev hS3
   have hcom3 : Nat.card ↥⁅Y, Y⁆ = 3 := P22y.card_commutator_factor Y hY6 hZ
   obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' 3 (show 3 ∣ Nat.card ↥⁅Y, Y⁆ by rw [hcom3])
   set k : MBar D.M D.U := (g : MBar D.M D.U) with hkdef
   have hk3 : orderOf k = 3 := by rw [hkdef, Subgroup.orderOf_coe, hg]
   have hkYY : k ∈ ⁅Y, Y⁆ := g.2
-  have hkY : k ∈ Y := P22y.commutator_self_le Y hkYY
+  have hkY : k ∈ Y := sd_commutator_self_le Y hkYY
   have hkkk : k ^ 3 = 1 := hk3 ▸ pow_orderOf_eq_one k
   set K₃ : Subgroup (MBar D.M D.U) := Subgroup.zpowers k with hK₃
   have hK₃Y : K₃ ≤ Y := Subgroup.zpowers_le.2 hkY
@@ -395,10 +397,10 @@ theorem uc22k_klein_exists (D : Data G) (Ch : Choice2011 G) (h2 : S22_3_2 D Ch) 
     intro L hLM hLK hLV ⟨l₃, hl₃L, hl₃nc, hl₃c⟩
     let : Fintype F := Fintype.ofFinite F
     have hF2' : Fintype.card F = 2 := by rw [← Nat.card_eq_fintype_card, hF2]
-    have hVL : ⁅V₀, L⁆ ≤ V₀ := commutator_le_of_normalizer le_rfl hLV
+    have hVL : ⁅V₀, L⁆ ≤ V₀ := commutator_le_of_le_of_normalizer le_rfl hLV
     have hVLU : ⁅V₀, L⁆ ≤ D.U := hVL.trans hV₀U
     have hLnorm : L ≤ normalizer ((⁅V₀, L⁆ : Subgroup G) : Set G) := fun l hl =>
-      mem_normalizer_commutator (hLV hl) (Subgroup.le_normalizer hl)
+      mem_normalizer_commutator_of_mem (hLV hl) (Subgroup.le_normalizer hl)
     have hπmem : ∀ l : ↥L,
         ((QuotientGroup.mk' (kerAct D.M D.U).normalCore).comp (Subgroup.inclusion hLM)) l ∈ Y := by
       intro l

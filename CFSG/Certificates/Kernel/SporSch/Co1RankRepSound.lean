@@ -2,6 +2,10 @@ module
 
 public import CFSG.Certificates.Kernel.SporSch.Co1RankGrpSound
 public import CFSG.Certificates.Kernel.SporSch.Co1RankCandSound
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -23,26 +27,6 @@ open CFSG.KC CFSG.KC.Loop CFSG.KC.Co1RankCoord CFSG.KC.Co1RankRec CFSG.KC.Co1Ran
 @[expose] noncomputable def repSt (Dr : Co1RankRec.Dat) (r a : ℕ) : List ℕ :=
   repS (getD [] Dr.S (r - 1)) a
 
-theorem chkR_brec {e t c : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true) :
-    (c = true ∧ t = true) ∨ (c = false ∧ e = true) := by
-  cases c <;> simp_all
-
-theorem chkR_testBit_lor (a b i : ℕ) : (Nat.lor a b).testBit i = (a.testBit i || b.testBit i) :=
-  Nat.testBit_lor a b i
-
-theorem chkR_testBit_land (a b i : ℕ) : (Nat.land a b).testBit i = (a.testBit i && b.testBit i) :=
-  Nat.testBit_land a b i
-
-theorem chkR_testBit_shr (a i j : ℕ) : (Nat.shiftRight a i).testBit j = a.testBit (i + j) :=
-  Nat.testBit_shiftRight a
-
-theorem chkR_bit1 (a i : ℕ) : a.testBit i = Nat.beq (Nat.land (Nat.shiftRight a i) 1) 1 := by
-  have e : Nat.land (Nat.shiftRight a i) 1 = a / 2 ^ i % 2 := by
-    rw [← Nat.shiftRight_eq_div_pow]
-    exact Nat.and_one_is_mod _
-  rw [e, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (a / 2 ^ i) with h | h <;> rw [h] <;> rfl
-
 theorem chkR_uDist (T : Co1RankTab.Dat) : ∀ m acc, Nat.rec (motive := fun _ => Nat → Bool)
     (fun _ => true)
     (fun u ih acc => strictB (uC T u) fun x =>
@@ -56,12 +40,12 @@ theorem chkR_uDist (T : Co1RankTab.Dat) : ∀ m acc, Nat.rec (motive := fun _ =>
     rcases chkR_brec h with ⟨-, h⟩ | ⟨hb, h⟩
     · exact absurd h Bool.false_ne_true
     rw [strictB_ck] at h
-    have hm : acc.testBit (uC T m) = false := by rw [chkR_bit1]; exact hb
+    have hm : acc.testBit (uC T m) = false := by rw [testBit_eq_beq]; exact hb
     obtain ⟨h1, h2⟩ := chkR_uDist T m _ h
     have h1' : ∀ u < m, acc.testBit (uC T u) = false ∧ uC T m ≠ uC T u := by
       intro u hu
       have := h1 u hu
-      rw [chkR_testBit_lor, shl1, Nat.testBit_two_pow, Bool.or_eq_false_iff] at this
+      rw [tb_lor, shl_one, Nat.testBit_two_pow, Bool.or_eq_false_iff] at this
       exact ⟨this.1, of_decide_eq_false this.2⟩
     refine ⟨fun u hu => ?_, fun u hu v hv e => ?_⟩
     · rcases Nat.lt_succ_iff_lt_or_eq.1 hu with hu | rfl
@@ -73,16 +57,6 @@ theorem chkR_uDist (T : Co1RankTab.Dat) : ∀ m acc, Nat.rec (motive := fun _ =>
       · exact absurd e.symm (h1' u hu).2
       · exact absurd e (h1' v hv).2
       · rfl
-
-theorem chkR_loop4 (f : ℕ → Bool) : ∀ m,
-    Nat.rec (motive := fun _ => Bool) true (fun n ih => bAnd(f n, ih)) m = true →
-    ∀ n < m, f n = true
-  | 0, _, n, hn => absurd hn (Nat.not_lt_zero _)
-  | m + 1, h, n, hn => by
-    obtain ⟨h1, h2⟩ := bAnd_ck h
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hn with hn | rfl
-    · exact chkR_loop4 f m h2 n hn
-    · exact h1
 
 theorem chkR_rank {T : Co1RankTab.Dat} {r : ℕ} {S Sn : List (List (List ℕ))} {nN : ℕ} :
     ∀ (R : Reps) (i : ℕ) (X : List (List (ℕ × ℕ))),
@@ -97,7 +71,7 @@ theorem chkR_rank {T : Co1RankTab.Dat} {r : ℕ} {S Sn : List (List (List ℕ))}
   | [], _, _, _, j, hj => absurd hj (Nat.not_lt_zero _)
   | _ :: _, _, [], h, _, _ => absurd h Bool.false_ne_true
   | (gs, Ts, es) :: R, i, xs :: X, h, j, hj => by
-    obtain ⟨h1, h2⟩ := bAnd_ck h
+    obtain ⟨h1, h2⟩ := Pf.band_t h
     cases j with
     | zero => exact h1
     | succ j =>
@@ -112,7 +86,7 @@ theorem chkR_inner (C : Co1RankCoord.Dat) (g : ℕ) : ∀ L : List ℕ,
     ∀ h ∈ L, mulC C g h = mulC C h g
   | [], _, _, hh => by cases hh
   | x :: L, h, y, hy => by
-    obtain ⟨h1, h2⟩ := bAnd_ck h
+    obtain ⟨h1, h2⟩ := Pf.band_t h
     rcases List.mem_cons.1 hy with rfl | hy
     · exact Nat.eq_of_beq_eq_true h1
     · exact chkR_inner C g L h2 y hy
@@ -125,8 +99,8 @@ theorem chkR_gens (C : Co1RankCoord.Dat) (gs : List ℕ) : ∀ L : List ℕ,
     ∀ g ∈ L, mulC C g g = 0 ∧ ∀ h ∈ gs, mulC C g h = mulC C h g
   | [], _, _, hg => by cases hg
   | x :: L, h, y, hy => by
-    obtain ⟨h1, h⟩ := bAnd_ck h
-    obtain ⟨h2, h3⟩ := bAnd_ck h
+    obtain ⟨h1, h⟩ := Pf.band_t h
+    obtain ⟨h2, h3⟩ := Pf.band_t h
     rcases List.mem_cons.1 hy with rfl | hy
     · exact ⟨Nat.eq_of_beq_eq_true h1, chkR_inner C y gs h2⟩
     · exact chkR_gens C gs L h3 y hy
@@ -147,9 +121,9 @@ theorem chkR_set (T : Co1RankTab.Dat) (El : List ℕ) : ∀ (s : List ℕ) (lo :
     (∀ k ∈ s, lo ≤ k ∧ k < T.nU ∧ uC T k ∈ El) ∧ s.Pairwise (· < ·)
   | [], _, _ => ⟨fun _ hk => (by cases hk), List.Pairwise.nil⟩
   | k :: s, lo, h => by
-    obtain ⟨h1, h⟩ := bAnd_ck h
-    obtain ⟨h2, h⟩ := bAnd_ck h
-    obtain ⟨h3, h4⟩ := bAnd_ck h
+    obtain ⟨h1, h⟩ := Pf.band_t h
+    obtain ⟨h2, h⟩ := Pf.band_t h
+    obtain ⟨h3, h4⟩ := Pf.band_t h
     obtain ⟨ih1, ih2⟩ := chkR_set T El s (k + 1) h4
     have hk : lo ≤ k ∧ k < T.nU ∧ uC T k ∈ El :=
       ⟨Nat.le_of_ble_eq_true h1, by simpa [Nat.blt_eq] using h2, chkR_memL El h3⟩
@@ -170,15 +144,15 @@ theorem chkR_repOK {T : Co1RankTab.Dat} {r : ℕ} {Sn : List (List (List ℕ))} 
       Co1RankRec.setOK T (spanL (Co1RankTab.toC T) gs) s = true ∧
       Co1RankRec.recsOK T Sn nN (Co1RankRec.bitsL s) Ts X = true := by
   unfold Co1RankRec.repOK at h
-  obtain ⟨h1, h⟩ := bAnd_ck h
-  obtain ⟨h2, h⟩ := bAnd_ck h
-  obtain ⟨h3, h⟩ := bAnd_ck h
-  obtain ⟨h4, h⟩ := bAnd_ck h
-  obtain ⟨h5, h6⟩ := bAnd_ck h
+  obtain ⟨h1, h⟩ := Pf.band_t h
+  obtain ⟨h2, h⟩ := Pf.band_t h
+  obtain ⟨h3, h⟩ := Pf.band_t h
+  obtain ⟨h4, h⟩ := Pf.band_t h
+  obtain ⟨h5, h6⟩ := Pf.band_t h
   refine ⟨?_, chkR_gens _ gs gs h2, ?_, Nat.eq_of_beq_eq_true h4, h5, h6⟩
   · rw [← lenL_eq]
     exact Nat.eq_of_beq_eq_true h1
-  · rw [← lenL_eq, ← shl1]
+  · rw [← lenL_eq, ← shl_one]
     exact Nat.eq_of_beq_eq_true h3
 
 theorem chkR_recs (T : Co1RankTab.Dat) (Sn : List (List (List ℕ))) (nN sb Ts : ℕ) :
@@ -194,15 +168,15 @@ theorem chkR_recs (T : Co1RankTab.Dat) (Sn : List (List (List ℕ))) (nN sb Ts :
       (Co1RankRec.imgB T.P w (repS Sn a)).testBit (q % T.nU) = true
   | [], t, h, q, hq, hle => by
     have h0 := Nat.eq_of_beq_eq_true h
-    have := chkR_testBit_shr Ts (Nat.mul T.nU t) (q - T.nU * t)
+    have := CertificateChecks.KernelCo2Smith.tb_shr Ts (Nat.mul T.nU t) (q - T.nU * t)
     rw [h0, Nat.zero_testBit, Nat.mul_eq, Nat.add_sub_of_le hle, hq] at this
     exact absurd this Bool.false_ne_true
   | (a, w) :: X, t, h, q, hq, hle => by
-    obtain ⟨h1, h⟩ := bAnd_ck h
-    obtain ⟨h2, h⟩ := bAnd_ck h
+    obtain ⟨h1, h⟩ := Pf.band_t h
+    obtain ⟨h2, h⟩ := Pf.band_t h
     rw [strictB_ck] at h
-    obtain ⟨h3, h⟩ := bAnd_ck h
-    obtain ⟨h4, h5⟩ := bAnd_ck h
+    obtain ⟨h3, h⟩ := Pf.band_t h
+    obtain ⟨h4, h5⟩ := Pf.band_t h
     by_cases hq' : T.nU * (t + 1) ≤ q
     · exact chkR_recs T Sn nN sb Ts X (t + 1) h5 q hq hq'
     · rw [Nat.mul_succ] at hq'
@@ -223,7 +197,7 @@ theorem chkR_imgB (P : List ℕ) (w : ℕ) : ∀ (L : List ℕ) (j : ℕ),
   | k :: L, j, h => by
     change (Nat.lor (Nat.shiftLeft 1 (Co1RankRec.walkP P w k)) (Co1RankRec.imgB P w L)).testBit j
       = true at h
-    rw [chkR_testBit_lor, shl1, Nat.testBit_two_pow, Bool.or_eq_true] at h
+    rw [tb_lor, shl_one, Nat.testBit_two_pow, Bool.or_eq_true] at h
     rcases h with h | h
     · exact ⟨k, List.mem_cons_self, by rw [← walkP_eq]; exact of_decide_eq_true h⟩
     · obtain ⟨k', hk', e⟩ := chkR_imgB P w L j h
@@ -233,7 +207,7 @@ theorem chkR_bitsL : ∀ (L : List ℕ) (k : ℕ), k ∈ L → (Co1RankRec.bitsL
   | [], _, h => by cases h
   | a :: L, k, h => by
     change (Nat.lor (Nat.shiftLeft 1 a) (Co1RankRec.bitsL L)).testBit k = true
-    rw [chkR_testBit_lor, shl1, Nat.testBit_two_pow, Bool.or_eq_true]
+    rw [tb_lor, shl_one, Nat.testBit_two_pow, Bool.or_eq_true]
     rcases List.mem_cons.1 h with rfl | h
     · exact Or.inl (decide_eq_true rfl)
     · exact Or.inr (chkR_bitsL L k h)
@@ -257,19 +231,19 @@ theorem chkR_sound {T : Co1RankTab.Dat} {R : List Reps} {Dr : Co1RankRec.Dat}
             walkPn T.P 8 wd k' = k) ∧
           ∃ k' ∈ repS (getD [] Dr.S (n + 1)) a', walkPn T.P 8 wd k' = q % T.nU := by
   unfold Co1RankRec.chkR at h
-  obtain ⟨hu, h⟩ := bAnd_ck h
-  obtain ⟨-, h⟩ := bAnd_ck h
-  obtain ⟨hl4, h⟩ := bAnd_ck h
-  obtain ⟨-, h⟩ := bAnd_ck h
-  obtain ⟨-, h⟩ := bAnd_ck h
-  obtain ⟨hpos, h⟩ := bAnd_ck h
+  obtain ⟨hu, h⟩ := Pf.band_t h
+  obtain ⟨-, h⟩ := Pf.band_t h
+  obtain ⟨hl4, h⟩ := Pf.band_t h
+  obtain ⟨-, h⟩ := Pf.band_t h
+  obtain ⟨-, h⟩ := Pf.band_t h
+  obtain ⟨hpos, h⟩ := Pf.band_t h
   have hU := chkR_uDist T T.nU 1 hu
   refine ⟨fun u hu' e => ?_, hU.2, Nat.eq_of_beq_eq_true hl4, by simpa [Nat.blt_eq] using hpos, ?_⟩
   · have := hU.1 u hu'
     rw [e] at this
     exact absurd this (by decide)
   intro n hn i hi
-  have hr := chkR_loop4 (fun n => Co1RankRec.rankOK T (Nat.succ n) (getD [] Dr.S n)
+  have hr := recAnd (fun n => Co1RankRec.rankOK T (Nat.succ n) (getD [] Dr.S n)
     (getD [] Dr.S (Nat.succ n)) (lenA (getD [] R (Nat.succ n))) (getD [] R n) (getD [] Dr.X n)) 4 h
     n hn
   have hrep := chkR_rank (getD [] R n) 0 (getD [] Dr.X n) hr i hi
@@ -300,7 +274,7 @@ theorem chkR_sound {T : Co1RankTab.Dat} {R : List Reps} {Dr : Co1RankRec.Dat}
         (Co1RankRec.imgB T.P w (repS (getD [] Dr.S (n + 1)) a))).testBit k = true := by
       rw [hsub]
       exact chkR_bitsL _ _ hk
-    rw [chkR_testBit_land, Bool.and_eq_true] at hk'
+    rw [tb_land, Bool.and_eq_true] at hk'
     exact chkR_imgB _ _ _ _ hk'.2
 
 theorem sameTab_sound {C : Co1RankCand.Dat} {T : Co1RankTab.Dat} (h : sameTab C T = true) :

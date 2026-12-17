@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Smith81.InspLinArith
 public import CFSG.RankThree.GF2n.Smith81.InspPpd
 public import CFSG.RankThree.GF2n.Smith81.TiRecognition
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMismatchTables
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -18,17 +19,6 @@ theorem pow_sub_one_dvd_ordSL {n e q : ℕ} (he : 2 ≤ e) (hen : e ≤ n) : q ^
   Dvd.dvd.mul_left (Finset.dvd_prod_of_mem (fun i => q ^ i - 1) (Finset.mem_Icc.mpr ⟨he, hen⟩)) _
 
 theorem pow_dvd_ordSL (n q : ℕ) : q ^ (n * (n - 1) / 2) ∣ ordSL n q := Dvd.intro _ rfl
-
-theorem le_of_two_pow_dvd_of_profile {m N a : ℕ} {Z : ℕ → Prop} (h : Profile m N Z)
-    (hd : 2 ^ a ∣ m) : a ≤ N := by
-  obtain ⟨r, hr, rfl⟩ := h.two
-  have hcop : Nat.Coprime (2 ^ a) r := Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hr)
-  exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).mp (hcop.dvd_of_dvd_mul_right hd)
-
-theorem factorization_two_of_profile {m N : ℕ} {Z : ℕ → Prop} (h : Profile m N Z) :
-    m.factorization 2 = N := by
-  obtain ⟨r, hr, hm⟩ := h.two
-  exact factorization_two_eq_of_odd hm hr
 
 theorem exists_ppd_dvd_ordSL {n e f : ℕ} (hf : 1 ≤ f) (he : 2 ≤ e) (hen : e ≤ n)
     (h6 : e * f ≠ 6) : ∃ p, IsPrimitivePrimeDivisor p (e * f) ∧ p ∣ ordSL n (2 ^ f) := by
@@ -86,7 +76,7 @@ theorem linCore (hK2L : K2PSLStatement2) (hK2S : K2PSpStatement2) (hKCO : KCOmeg
     intro N Zp hpr
     have hlo := le_of_two_pow_dvd_of_profile hpr h2lo
     have hhi := hup
-    rw [factorization_two_of_profile hpr] at hhi
+    rw [StandardType.l05nL4h_factorization_two_of_profile hpr] at hhi
     have h1 : 2 * n + 1 + n * (n - 1) / 2 ≤ N := by
       rw [← mul_add] at hlo
       exact Nat.le_of_mul_le_mul_left hlo hf0

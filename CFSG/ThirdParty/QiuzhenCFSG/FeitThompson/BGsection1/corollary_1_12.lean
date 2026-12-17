@@ -103,7 +103,7 @@ public theorem CFSG.corollary_1_12 {G A : Type*} [Group G] [Finite G] [Group A] 
   have hDcop : Nat.Coprime (Nat.card A) (Nat.card D) :=
     hcoprime.of_dvd_right (Subgroup.card_subgroup_dvd_card D)
   have htrivD : ActsTrivially (A := A) (G := D) :=
-    theorem_1_11 (G := D) (A := A) hpodd hDcop hΩD
+    CFSG.theorem_1_11_direct (G := D) (A := A) hpodd hDcop hΩD
   have hD_le_C : D ≤ C := by
     intro x hx
     change x ∈ fixedPointSubgroup A G
@@ -111,7 +111,7 @@ public theorem CFSG.corollary_1_12 {G A : Type*} [Group G] [Finite G] [Group A] 
     intro a
     exact congrArg Subtype.val (htrivD a ⟨x, hx⟩)
   have hnil : Group.IsNilpotent G := (Fact.out : IsPGroup p G).isNilpotent
-  exact proposition_1_10 (G := G) (A := A) hnil hcoprime hD_le_C
+  exact CFSG.actsTrivially_of_nilpotent_coprime_and_centralizer_fixedPointSubgroup (G := G) (A := A) hnil hcoprime hD_le_C
 
 
 end

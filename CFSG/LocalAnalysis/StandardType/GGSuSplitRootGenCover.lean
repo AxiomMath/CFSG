@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSuSplitRootGenDefs
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRootGenKGDefs
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyWeylGenLift
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142NBase
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,15 +13,6 @@ namespace CFSG.StandardType.SuSplitRootGen
 open CFSG.Assembly TableB Multiplicative
 
 variable {p s : ℕ} {H L' : Type} [Group H] [Group L']
-
-private theorem mem_center_of_conj_eq_one {G : Type} [Group G] {x : G}
-    (h : MulAut.conj x = 1) : x ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff]
-  intro y
-  have h1 : MulAut.conj x y = y := by rw [h]; rfl
-  rw [MulAut.conj_apply] at h1
-  calc y * x = x * y * x⁻¹ * x := by rw [h1]
-    _ = x * y := by group
 
 private theorem torus_pow_p (τ : Multiplicative (Fin s → ZMod p) →* H)
     (t : Fin s → ZMod p) : τ (ofAdd t) ^ p = 1 := by
@@ -46,7 +38,7 @@ private theorem injective_conj_torus {φ : H →* L'}
   have h1 : MulAut.conj (φ (τ (t * u⁻¹))) = 1 := by
     rw [map_mul τ t u⁻¹, map_inv τ u, map_mul φ, map_inv φ, map_mul (MulAut.conj),
       map_inv (MulAut.conj), h', mul_inv_cancel]
-  exact mul_inv_eq_one.mp (hτc _ (mem_center_of_conj_eq_one h1))
+  exact mul_inv_eq_one.mp (hτc _ (ii4_mem_center_of_conj_eq_one h1))
 
 private noncomputable def coverTorusEquiv {φ : H →* L'}
     {τ : Multiplicative (Fin s → ZMod p) →* H} {A : Subgroup (MulAut L')}
@@ -372,21 +364,6 @@ private theorem orderOf_map_eq_of_ker {G K : Type} [Group G] [Group K] (hp : p.P
   · exact absurd h hne
   · exact h
 
-private theorem dvd_card_map_of_dvd [Finite H] {φ : H →* L'} (hp : p.Prime)
-    (hkerp : ∀ z ∈ φ.ker, z ^ p = 1 → z = 1) {S : Subgroup H}
-    (hdvd : p ∣ Nat.card S) : p ∣ Nat.card (S.map φ) := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : Finite S := Finite.of_injective (fun x : S => (x : H)) Subtype.val_injective
-  have : Fintype S := Fintype.ofFinite S
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card p (by simpa using hdvd)
-  have hxH : orderOf (x : H) = p := by
-    rw [Subgroup.orderOf_coe]
-    exact hx
-  have hφx : orderOf (φ (x : H)) = p := orderOf_map_eq_of_ker hp φ hkerp hxH
-  have hmem : φ (x : H) ∈ S.map φ := Subgroup.mem_map_of_mem φ x.2
-  rw [← hφx]
-  exact Subgroup.orderOf_dvd_natCard (S.map φ) hmem
-
 theorem ggTorusRootGenAvoid_of_cover (hp : p.Prime) [Finite H] {φ : H →* L'}
     (hφs : Function.Surjective φ) (hker : φ.ker ≤ Subgroup.center H)
     (hkerp : ∀ z ∈ φ.ker, z ^ p = 1 → z = 1)
@@ -422,7 +399,7 @@ theorem ggTorusRootGenAvoid_of_cover (hp : p.Prime) [Finite H] {φ : H →* L'}
         (fun g hg => hker (MonoidHom.mem_ker.mpr hg))
         (isComponentOf_iff_open.mp (hcomp i)))
   have hdvd' : ∀ i, p ∣ Nat.card ((S i).map φ) :=
-    fun i => dvd_card_map_of_dvd hp hkerp (hdvd i)
+    fun i => dvd_card_map hp hkerp (hdvd i)
   have hmem : ∀ i, n i ∈ (S i).map φ :=
     fun i => Subgroup.mem_map_of_mem φ (hwS i)
   have hle : ∀ i, ggConjAut A (hn i) ≠ ρ → (S i).map φ ≤

@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.PartOne
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.Yardstones.Mf4cdcdf2e013.Definitions
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -105,7 +107,7 @@ theorem isSylowOf_barImage_of_isSylowOf {M L R : Subgroup G} (hLM : L ≤ M)
     have h1 := CFSG.RankThree.PartTwo.Sec15.Proof157.factorization_three_card_quotient
       (Q := ↥L) (CFSG.pCore 2 ↥L) hO
     rwa [Nat.card_congr e.toEquiv] at h1
-  refine CFSG.ABGLocalTools.isSylowOf_of_card (uc22p22u_barImage_mono hR.le) ?_
+  refine CFSG.ABGLocalTools.isSylowOf_of_card (UC22.barImage_mono hR.le) ?_
   rw [hcardRbar, hR.card_eq, hfac]
 
 theorem exists_elemAbelian_nine_of_isExtraspecial_of_pow_three {A : Subgroup G}
@@ -196,7 +198,7 @@ theorem exists_elemAbelian_nine_of_isExtraspecial_of_pow_three {A : Subgroup G}
           exact Subgroup.mem_zpowers _
         obtain ⟨c, hc, hcw⟩ := Subgroup.mem_map.mp hwmem.1
         exact hw_notin (Subtype.ext hcw ▸ hc)
-    have h := CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.card_sup_mul_card_inf_of_commute hcommZ
+    have h := card_sup_mul_card_inf_of_comm hcommZ
     rw [hinf, Subgroup.card_bot, hZcard, Nat.card_zpowers, hword] at h
     change Nat.card ↥(Z ⊔ Subgroup.zpowers (w : G)) = 9
     omega

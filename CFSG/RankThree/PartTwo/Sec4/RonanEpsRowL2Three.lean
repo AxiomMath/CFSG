@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanEpsOrders
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowVL2
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -98,7 +99,7 @@ theorem noCfgSEps_psl2_char_three {F : Type} [Field F] [Finite F] [CharP F 3]
     {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S) (hna : ∃ a b : S, a * b ≠ b * a)
     (φ : S ≃* CFSG.GorensteinWalter.PSL2 F) : NoCfgSEps S := by
   intro A σ K hc
-  have hZ := RowV.center_eq_bot_of_simple hs hna
+  have hZ := sd_center_eq_bot_of_simple hs hna
   have h3 : σ ^ 3 = 1 := hc.isE27.1.2 σ hc.mem
   have : Group.IsPerfect K := hc.isPerfect
   have hX : ¬ Nat.card K ∣ 12 := fun h => by
@@ -179,7 +180,7 @@ theorem noCfgSEps_psl2_char_three {F : Type} [Field F] [Finite F] [CharP F 3]
         rw [not_nontrivial_iff_subsingleton] at hnt
         exact hX (by rw [Nat.card_unique]; exact one_dvd _)
       have hKeq : K = autFix σ :=
-        Res429.eq_of_le_of_isSubnormal_of_isQuasisimple hc.le_autFix hQ hc.isPerfect hK1
+        Sec14.Main148.eq_of_le_of_isSubnormal_of_isQuasisimple hc.le_autFix hQ hc.isPerfect hK1
           hc.isSubnormal
       let EK : K ≃* PSL2 (GH74.GLS.IVK.fixedField σ') := (MulEquiv.subgroupCongr hKeq).trans E
       have hKq : IsQuasisimple K := CFSG.LocalCores.isQuasisimple_of_mulEquiv EK.symm
@@ -196,7 +197,7 @@ theorem noCfgSEps_psl2_char_three {F : Type} [Field F] [Finite F] [CharP F 3]
         rw [CFSG.GorensteinWalter.psl2_center_eq_bot, Subgroup.mem_bot] at hy
         exact EK.injective (by rw [hy, map_one])
       have hO2 : CFSG.pCore 2 K = ⊥ :=
-        eq_bot_iff.mpr (hZK ▸ RowV.pCore_two_le_center_of_quasisimple hKq)
+        eq_bot_iff.mpr (hZK ▸ GH74.GLS.Stage2.Signalizer.Odd87.SubAbs.pCore_le_center_of_quasisimple hKq)
       have hcardX : Nat.card (K ⧸ CFSG.pCore 2 K) = Nat.card K := by
         have h := (CFSG.pCore 2 K).card_eq_card_quotient_mul_card_subgroup
         have h1 : Nat.card (CFSG.pCore 2 K) = 1 := by rw [hO2]; exact Subgroup.card_bot

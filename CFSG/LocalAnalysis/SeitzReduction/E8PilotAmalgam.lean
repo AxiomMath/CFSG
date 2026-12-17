@@ -33,9 +33,6 @@ theorem amalgamRoots_mono {I J : Finset (Fin (Tag.rank .E8))} (h : I ⊆ J) :
   rintro γ ⟨j, hj, hγ⟩
   exact ⟨j, h hj, hγ⟩
 
-theorem iform_neg_right_E8 (θ v : Fin (Tag.rank .E8) → ℤ) : iform θ (-v) = -iform θ v := by
-  simp only [iform, Pi.neg_apply, mul_neg, Finset.sum_neg_distrib]
-
 theorem amalgamRoots_subset_orthRoots_iff {J : Finset (Fin (Tag.rank .E8))}
     {θ : Fin (Tag.rank .E8) → ℤ} :
     amalgamRoots J ⊆ orthRoots θ ↔ ∀ j ∈ J, iform θ (Pi.single j 1) = 0 := by
@@ -212,11 +209,6 @@ section Placement
 
 
 variable {K : Type} [Field K]
-
-theorem rootSpan_mono_E8 {S T : Set (Fin (Tag.rank .E8) → ℤ)} (h : S ⊆ T) :
-    rootSpan .E8 K S ≤ rootSpan .E8 K T :=
-  iSup₂_le fun α hα => le_iSup₂_of_le (f := fun α (_ : α ∈ T) => rootSubgroup .E8 K α) α (h hα)
-    le_rfl
 
 
 variable (K) in

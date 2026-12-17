@@ -66,7 +66,7 @@ theorem planeLocalCoreOdd_of_conjWitness {T A : Type} [Group T] [Finite T] [IsSi
     [Group A] (hnab : ∃ a b : T, a * b ≠ b * a) (e : T ≃* A) {p : ℕ} (hp : p.Prime)
     (hout : ¬ p ∣ Nat.card (Outer T)) (h : ConjWitness A p) : PlaneLocalCoreOdd p T :=
   planeLocalCoreOdd_of_conjugate_witnesses hp (isPGroup_le_inner_of_not_dvd_card_outer hp hout)
-    (conj_injective_of_center_eq_bot (center_eq_bot_of_simple hnab)) (h.of_mulEquiv e)
+    (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot (HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab)) (h.of_mulEquiv e)
 
 theorem sporadicPlaneOdd_of_conjWitness {A : Type} [Group A] (S : Finset ℕ)
     (hW : ∀ q ∈ S, q.Prime → ConjWitness A q)

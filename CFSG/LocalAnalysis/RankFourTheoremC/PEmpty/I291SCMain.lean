@@ -15,12 +15,6 @@ open CFSG CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 open CFSG.LocalAnalysis.RankFourTheoremC (IsLinearOrUnitaryAt)
 open CFSG.AGLEmbedding (CatalogSimpleSections)
 
-theorem isLinearOrUnitaryAt_of_mulEquiv {p : ℕ} {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : IsLinearOrUnitaryAt p A) : IsLinearOrUnitaryAt p B := by
-  rcases h with ⟨n, K, _, _, h1, h2, ⟨e'⟩⟩ | ⟨n, q, K, _, _, h0, h1, h2, ⟨e'⟩⟩
-  · exact Or.inl ⟨n, K, inferInstance, inferInstance, h1, h2, ⟨e.symm.trans e'⟩⟩
-  · exact Or.inr ⟨n, q, K, inferInstance, inferInstance, h0, h1, h2, ⟨e.symm.trans e'⟩⟩
-
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291
 
 namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
@@ -52,7 +46,7 @@ theorem kFactSingleComponent_of_kdata (hMult : KDMultP5) (hFld : KDFieldP5) (h29
   have hcat : CatalogSimpleSections (X ⧸ D) := hcfg.catalog
   have hcore : primeComplementCore (G := X ⧸ D) p = ⊥ := hcfg.core
   obtain ⟨L, hL, hLu⟩ := hU
-  have hLn : L.Normal := normal_of_unique hL hLu
+  have hLn : L.Normal := RankThreeTheoremC.Generic41Spor.nf5_normal_of_unique hL hLu
   have hq : CFSG.Open.IsQuasisimple ↥L := hL.2.2
   have hcatQ : IsCatalogGroup (↥L ⧸ center ↥L) := hcat.isCatalogGroup_center_quotient hL
   by_cases hlu : IsLinearOrUnitaryAt p (↥L ⧸ center ↥L)
@@ -115,7 +109,7 @@ theorem kFactSingleComponent_of_kdata (hMult : KDMultP5) (hFld : KDFieldP5) (h29
       (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p _).1
         (CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one hcfg.z_pow)
     have hBe : IsElemAbelian p (zpowers (x : X ⧸ D) ⊔ zpowers (z : X ⧸ D) : Subgroup (X ⧸ D)) :=
-      K62B.isElemAbelian_sup hXe hZe (fun a ha b hb =>
+      GLTheoremB.MovingAround.Inputs2711e.isElemAbelian_sup_of_forall_commute hXe hZe (fun a ha b hb =>
         hcfg.zpowers_central hb (zpowers_le.2 hcfg.x_mem ha))
     have hC29 : ∀ d ∈ (zpowers (x : X ⧸ D) ⊔ zpowers (z : X ⧸ D) : Subgroup (X ⧸ D)), d ≠ 1 →
         GLAPLayer p (centralizer ({d} : Set (X ⧸ D))) = ⊥ ∧

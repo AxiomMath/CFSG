@@ -7,6 +7,9 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalCommutatorFix
 public import CFSG.GroupTheory.MulAutCongr
 public import CFSG.RankThree.PartOne.KC.LinearCommutantFactors
 public import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldFixed
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -41,14 +44,14 @@ theorem exists_conj_pow_eq_one_of_mem_innSet {R Γ : Type} [Group R] [Group Γ]
     (hZ : Subgroup.center Γ = ⊥) {p : ℕ} (hhp : h ^ p = 1) :
     ∃ γ : Γ, MulAut.congr Θ h = MulAut.conj γ ∧ γ ^ p = 1 := by
   obtain ⟨r, rfl⟩ := hh
-  refine ⟨Θ r, CFSG.mulAut_congr_conj Θ r, ?_⟩
+  refine ⟨Θ r, congr_conj_eq Θ r, ?_⟩
   have hconj : (MulAut.conj (Θ r)) ^ p = 1 := by
-    rw [← CFSG.mulAut_congr_conj]
+    rw [← congr_conj_eq]
     rw [← map_pow, hhp, map_one]
   have hpow : MulAut.conj ((Θ r) ^ p) = 1 := by
     rw [map_pow]
     exact hconj
-  exact OrthRest.conj_injective (R := Γ) hZ (by
+  exact conj_inj_of_center_bot (K := Γ) hZ (by
     rw [hpow, map_one])
 
 theorem conj_eq_self_of_commute_conj {Γ : Type} [Group Γ] {F : MulAut Γ} {γ : Γ}
@@ -59,9 +62,9 @@ theorem conj_eq_self_of_commute_conj {Γ : Type} [Group Γ] {F : MulAut Γ} {γ 
   have hconj : MulAut.conj (F γ) = MulAut.conj γ := by
     calc
       MulAut.conj (F γ) = F * MulAut.conj γ * F⁻¹ :=
-        (OrthRestOdd.conj_map_mulAut F γ).symm
+        (Fischer.mul_conj_mul_inv F γ).symm
       _ = MulAut.conj γ := hFH
-  exact OrthRest.conj_injective (R := Γ) hZ hconj
+  exact conj_inj_of_center_bot (K := Γ) hZ hconj
 
 
 theorem kappa_mk_eq_of_matrixDerivedConjugation_eq
@@ -332,7 +335,7 @@ theorem primaryFactors_map_right_eq_self
     ∀ a ∈ primaryFactors (matrixLinearEquiv data.gamma.val : Module.End K (Fin d → K)),
       a.map (data.g.val.right : K →+* K) = a := by
   classical
-  have hpK : (p : K) ≠ 0 := OrthRestOdd.natCast_ne_zero_of_odd hp hp2
+  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_odd hp hp2
   have hσp : data.g.val.right ^ p = 1 := by
     simpa [data.field_order] using pow_orderOf_eq_one data.g.val.right
   have hxp : (matrixLinearEquiv data.gamma.val : Module.End K (Fin d → K)) ^ p = 1 := by

@@ -40,7 +40,7 @@ structure FusR (n : ℕ) (hn : 8 ≤ n) (Nbar Rbar : Subgroup (Perm (Fin n))) (k
 @[expose] def mBar : Perm (Fin 9) := swap 1 2 * swap 5 6
 
 @[expose] def cc9 (X : Subgroup (Perm (Fin 9))) : Prop :=
-  ∀ y ∈ X, y ∈ bBar → y ≠ 1 → y ≠ tr le89 1 → y.support.card = 4
+  ∀ y ∈ X, y ∈ bBar → y ≠ 1 → y ≠ tr le89 1 → y.supportFinset.card = 4
 
 structure FusJ : Prop where
   bBar_le : bBar ≤ rBar9
@@ -68,7 +68,7 @@ end Group
     ∀ x ∈ normalizer (vSub θ z : Set G), x * z * x⁻¹ = z * w θ le89 →
     ∀ g ∈ normalizer (vSub θ z : Set G), ∀ l : L,
       ((θ l : alternatingGroup (Fin 9)) : Perm (Fin 9)) ∈ bBar →
-      ((θ l : alternatingGroup (Fin 9)) : Perm (Fin 9)).support.card = 4 →
+      ((θ l : alternatingGroup (Fin 9)) : Perm (Fin 9)).supportFinset.card = 4 →
         g * w θ le89 * g⁻¹ ≠ l
 
 end CFSG.OddStandard.AltStdSmall4.Fus

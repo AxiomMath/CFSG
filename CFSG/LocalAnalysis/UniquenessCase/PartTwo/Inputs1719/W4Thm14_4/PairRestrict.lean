@@ -22,7 +22,7 @@ theorem exists_matModel_of_pair_irr {W : Type} [CommGroup W] [Finite W] (hW : �
       (∀ g ∈ autSub L₁ I, ∀ x ∈ autSub L₂ I, g * x = x * g) ∧
       HasMatModel (autSub L₁ I) (autSub L₂ I) := by
   classical
-  have hXstab : X ≤ stabSub I := B1.le_stabSub_of_invariant hI.2.1
+  have hXstab : X ≤ stabSub I := Quasithin.le_stabSub_of_forall hI.2.1
   have hL₁X : L₁ ≤ X := hX ▸ le_sup_left
   have hL₂X : L₂ ≤ X := hX ▸ le_sup_right
   have hL₁stab : L₁ ≤ stabSub I := hL₁X.trans hXstab

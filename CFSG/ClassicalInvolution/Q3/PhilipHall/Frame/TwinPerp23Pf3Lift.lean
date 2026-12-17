@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL3SecOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,13 +12,6 @@ namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77
-
-theorem subset_closure_pair_left {H : Type} [Group H] (a b : H) :
-    a ∈ Subgroup.closure ({a, b} : Set H) := Subgroup.subset_closure (Set.mem_insert _ _)
-
-theorem subset_closure_pair_right {H : Type} [Group H] (a b : H) :
-    b ∈ Subgroup.closure ({a, b} : Set H) :=
-  Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _))
 
 section Lift
 
@@ -47,7 +42,7 @@ theorem exists_odd_conj (hN : Odd (Nat.card N)) {A B : Subgroup H} (hA : IsPGrou
   have hBs : IsSylow2In B (A ⊔ N) := by
     have := isSylow2In_sup_of_odd hN hB
     rwa [hsup] at this
-  obtain ⟨m, hm, hmA⟩ := Disconnected.AschTight.Sec6Gen.exists_conjSub_eq_of_isSylow2In hAs hBs
+  obtain ⟨m, hm, hmA⟩ := Thompson.exists_conj_of_isSylow2In hAs hBs
   obtain ⟨a, ha, n, hn, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hm
   have hn' : a * n * a⁻¹ ∈ N := (inferInstance : N.Normal).conj_mem n hn a
   refine ⟨a * n * a⁻¹, hn', ?_⟩
@@ -138,7 +133,7 @@ theorem exists_fixed_conj (hN : Odd (Nat.card N)) {A B : Subgroup H} (hA : IsPGr
             rw [show (t ^ j)⁻¹ * b * t ^ j = b by rw [mul_assoc, ← hvb]; group]
         _ = y := by rw [hcb, hvy]; group
   obtain ⟨c, ⟨hcN, hca, hcb⟩, hfix⟩ :=
-    Thompson.exists_fixed_mem_of_odd ht2' hinv hCodd
+    exists_fixed_mem_of_odd ht2' hinv hCodd
   refine ⟨c, hcN, hca, hcb, ?_⟩
   exact (mul_inv_eq_iff_eq_mul.mp (hfix t (Subgroup.mem_zpowers t))).symm
 
@@ -193,8 +188,8 @@ theorem exists_lift_fusion (hN : Odd (Nat.card N)) {A B : Subgroup H} (hA : IsPG
             _ = (t * c₁) * w * c₁⁻¹ := by rw [hc₁t']
             _ = t * (c₁ * w * c₁⁻¹) := by group
   obtain ⟨n, hnN, hna, hnb, hnt⟩ := exists_fixed_conj N hN hA'2 hB'2 hmap ht2
-    (subset_closure_pair_left a' b') (subset_closure_pair_right a' b')
-    (subset_closure_pair_left x y) (subset_closure_pair_right x y) hax hby (hcomm hat)
+    (b_mem_B a' b') (t_mem_Y a' b')
+    (b_mem_B x y) (t_mem_Y x y) hax hby (hcomm hat)
     (hcomm hbt) hxt hyt
   refine ⟨n * c₁, ?_, ?_, ?_⟩
   · rw [Subgroup.mem_centralizer_singleton_iff]

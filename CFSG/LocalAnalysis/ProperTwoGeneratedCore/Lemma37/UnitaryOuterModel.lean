@@ -40,15 +40,4 @@ theorem eq_of_card_le_two {Z : Type*} [Finite Z] (h : Nat.card Z ≤ 2) {o a b :
   rw [h3, ← Nat.card_eq_fintype_card] at h4
   omega
 
-theorem two_pow_dvd_two_of_dvd_two_mul_odd {k m : ℕ} (hm : Odd m) (h : 2 ^ k ∣ 2 * m) :
-    2 ^ k ≤ 2 := by
-  rcases k with _ | _ | k
-  · simp
-  · simp
-  · exfalso
-    obtain ⟨c, hc⟩ := h
-    have h4 : 4 ∣ 2 * m := ⟨2 ^ k * c, by rw [hc]; ring⟩
-    obtain ⟨j, rfl⟩ := hm
-    omega
-
 end CFSG.ProperTwoGeneratedCore.Lemma37.UnitaryOuter

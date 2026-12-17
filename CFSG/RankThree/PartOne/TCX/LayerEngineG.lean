@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KLCE.EngineG
 public import CFSG.RankThree.PartOne.KE.E6TwFourFamily
 public import CFSG.RankThree.PartOne.TCX.LayerEngine
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 

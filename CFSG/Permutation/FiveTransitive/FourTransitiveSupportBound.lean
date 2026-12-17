@@ -16,14 +16,14 @@ open Equiv
 private theorem exists_conjugate_fixing_moving
     {X : Type*} [Fintype X] [DecidableEq X]
     (P : Subgroup (Perm X)) (h2 : MulAction.IsMultiplyPretransitive P X 2)
-    (g : Perm X) (hg : g ∈ P) (hmpos : 0 < g.support.card)
-    (hmproper : g.support.card < Fintype.card X)
+    (g : Perm X) (hg : g ∈ P) (hmpos : 0 < g.supportFinset.card)
+    (hmproper : g.supportFinset.card < Fintype.card X)
     {α β : X} (hαβ : α ≠ β) :
-    ∃ v : Perm X, v ∈ P ∧ v.support.card = g.support.card ∧
+    ∃ v : Perm X, v ∈ P ∧ v.supportFinset.card = g.supportFinset.card ∧
       v α = α ∧ v β ≠ β := by
   classical
   obtain ⟨b, hb⟩ := Finset.card_pos.mp hmpos
-  obtain ⟨a, ha⟩ : ∃ a, a ∉ g.support := by
+  obtain ⟨a, ha⟩ : ∃ a, a ∉ g.supportFinset := by
     by_contra h
     push Not at h
     have huniv := Finset.eq_univ_of_forall h
@@ -37,30 +37,30 @@ private theorem exists_conjugate_fixing_moving
   have hiβ : (h : Perm X)⁻¹ β = b := by
     rw [← hhb]
     exact (h : Perm X).symm_apply_apply b
-  have hga : g a = a := by simpa only [Perm.mem_support, not_not] using ha
+  have hga : g a = a := by simpa only [Perm.mem_supportFinset_iff, not_not] using ha
   refine ⟨v, P.mul_mem (P.mul_mem h.property hg) (P.inv_mem h.property), ?_, ?_, ?_⟩
-  · simp only [v, Perm.support_conj, Finset.card_map]
+  · simp only [v, Perm.supportFinset_conj, Finset.card_map]
   · simp only [v, Perm.mul_apply, hiα, hga]
     exact hha
   · intro heq
     change (h : Perm X) (g ((h : Perm X)⁻¹ β)) = β at heq
     rw [hiβ] at heq
     have hgb : g b = b := (h : Perm X).injective (heq.trans hhb.symm)
-    exact (Perm.mem_support.mp hb) hgb
+    exact (Perm.mem_supportFinset_iff.mp hb) hgb
 
 theorem bound_of_four_transitive
     {X : Type*} [Fintype X] [DecidableEq X]
     (P : Subgroup (Perm X)) (h4 : MulAction.IsMultiplyPretransitive P X 4)
     (g : Perm X) (hg : g ∈ P)
-    (hminimal : ∀ u : Perm X, u ∈ P → u ≠ 1 → g.support.card ≤ u.support.card)
-    (hm : 9 ≤ g.support.card) : Fintype.card X ≤ 2 * g.support.card + 3 := by
+    (hminimal : ∀ u : Perm X, u ∈ P → u ≠ 1 → g.supportFinset.card ≤ u.supportFinset.card)
+    (hm : 9 ≤ g.supportFinset.card) : Fintype.card X ≤ 2 * g.supportFinset.card + 3 := by
   classical
-  have hmn : g.support.card ≤ Fintype.card X := Finset.card_le_univ _
-  by_cases heq : g.support.card = Fintype.card X
+  have hmn : g.supportFinset.card ≤ Fintype.card X := Finset.card_le_univ _
+  by_cases heq : g.supportFinset.card = Fintype.card X
   · omega
-  have hlt : g.support.card < Fintype.card X := by omega
-  obtain ⟨α, hα⟩ := Finset.card_pos.mp (show 0 < g.support.card by omega)
-  have hαβ : α ≠ g α := Ne.symm (Perm.mem_support.mp hα)
+  have hlt : g.supportFinset.card < Fintype.card X := by omega
+  obtain ⟨α, hα⟩ := Finset.card_pos.mp (show 0 < g.supportFinset.card by omega)
+  have hαβ : α ≠ g α := Ne.symm (Perm.mem_supportFinset_iff.mp hα)
   let _ : MulAction.IsMultiplyPretransitive P X 4 := h4
   have h2 : MulAction.IsMultiplyPretransitive P X 2 :=
     MulAction.isMultiplyPretransitive_of_le (G := P) (α := X) (m := 2) (n := 4)

@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.PushingUpLit.A78One.OneStmts
 import CFSG.CGT.PushingUpLit.A78.OppSL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -32,7 +35,7 @@ private theorem exists_map_conj_eq_of_rankOne {X : Type*} [Group X] {A B : Subgr
   obtain ⟨a₁, ha₁, e₁⟩ := h.exists_eq_of_map_conj_ne (hne y₁ h₁)
   obtain ⟨a₂, ha₂, e₂⟩ := h.exists_eq_of_map_conj_ne (hne y₂ h₂)
   refine ⟨x * (a₂ * a₁⁻¹) * x⁻¹,
-    RankOne.conj_mem_map_conj x (A.mul_mem ha₂ (A.inv_mem ha₁)), ?_⟩
+    LargeExtraspecial.DW.Sm77.conj_mem_map_conj x (A.mul_mem ha₂ (A.inv_mem ha₁)), ?_⟩
   rw [k e₁, k e₂, ← RankOne.map_conj_mul,
     show x * (a₂ * a₁⁻¹) * x⁻¹ * (x * a₁) = x * a₂ by group]
 
@@ -71,7 +74,7 @@ theorem eq_one_of_forall_smul_sylow_sl2 {n : ℕ} (hn : 2 ≤ n) {y : SL(2, Galo
   have e : SL(2, GaloisField 2 n) ≃*
       Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 n) :=
     QuotientGroup.quotientBot.symm.trans
-      (QuotientGroup.quotientMulEquivOfEq T2K.sl2_center_eq_bot.symm)
+      (QuotientGroup.quotientMulEquivOfEq ShultStronglyClosedTI.linearCover_sl_center_eq_bot.symm)
   have : IsSimpleGroup SL(2, GaloisField 2 n) := e.isSimpleGroup
   let ρ := MulAction.toPermHom SL(2, GaloisField 2 n) (Sylow 2 SL(2, GaloisField 2 n))
   have hyK : y ∈ ρ.ker := MonoidHom.mem_ker.2 (Equiv.Perm.ext hy)
@@ -88,12 +91,6 @@ theorem eq_one_of_forall_smul_sylow_sl2 {n : ℕ} (hn : 2 ≤ n) {y : SL(2, Galo
     exact h.ne (hg.trans h2).symm
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {n : ℕ}
-
-theorem oTwoIn_le_of_isSylowOf {S : Subgroup G} (hS : CFSG.ABGLocalTools.IsSylowOf 2 S L) :
-    oTwoIn L ≤ S :=
-  le_of_isPGroup_normal hS (oTwoIn_le L)
-    (fun _ hm => normalizer_le_normalizer_oTwoIn L (Subgroup.le_normalizer hm))
-    (isPGroup_oTwoIn L)
 
 theorem isSylowOf_cj_of_mem {S : Subgroup G} (hS : CFSG.ABGLocalTools.IsSylowOf 2 S L) {s : G}
     (hs : s ∈ L) : CFSG.ABGLocalTools.IsSylowOf 2 (cj s S) L := by

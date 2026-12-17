@@ -97,6 +97,11 @@ import CFSG.Quasithin.Vol2.Ch5Sec2LocalProp526Z
 import CFSG.Quasithin.Vol2.Ch6Sec1G22
 import CFSG.Quasithin.Vol2.Ch6Sec1Lem11
 import CFSG.Quasithin.Vol2.Ch6Sec1Lem12
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -162,7 +167,7 @@ theorem ggF4N2J_Bs_le_normalizer
   have hBsB : GGBstar 5 B Bs := hcfg.2.1
   have hpre : LargeEvenStdSubPre 5 B x L D J := hcfg.2.2.1
   have hN : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hR.2.2.1.1
+    ggInnerDiagOn_le_normalizer hR.2.2.1.1
   exact GGDichotomy.le_normalizer_stdSub
     (fun a ha b hb => congrArg Subtype.val (hBsB.2.1.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩))
     hBsB.1 hpre hN
@@ -262,7 +267,7 @@ theorem ggPComponentRootKernelInA_eq_center_of_quasisimple
     CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoInAux.pPrimeCore_le_center_of_quasisimple
       hAQ hp hpA
   rw [ggPComponentRootKernelInA,
-    CFSG.Quasithin.SteinbergBT.center_quotient_eq_map_center _ hcore,
+    center_quotient_eq_map_center _ hcore,
     Subgroup.comap_map_eq, QuotientGroup.ker_mk']
   exact sup_eq_left.mpr hcore
 
@@ -350,7 +355,7 @@ theorem ggF4N2J_singleton_centralizer
   have hcfg : GGConfig 5 B Bs x L D J := hR.1
   obtain ⟨_, _, _, _, _, _, hS, _⟩ := hcfg.1
   obtain ⟨hDB, hDe, hDcard, hxD, hJdef, hJcomp, _⟩ := hcfg.2.2.1
-  have hBsN : Bs ≤ Subgroup.normalizer (L : Set G) := GGDichotomy.le_normalizer_of_innerDiagOn hR.2.2.1.1
+  have hBsN : Bs ≤ Subgroup.normalizer (L : Set G) := ggInnerDiagOn_le_normalizer hR.2.2.1.1
   have hBN : B ≤ Subgroup.normalizer (L : Set G) := hcfg.2.1.1.trans hBsN
   have hLx : L ≤ Subgroup.centralizer ({x} : Set G) := hS.2.2.2.1.1
   obtain ⟨d, hdD, hdx⟩ := exists_mem_not_mem_zpowers Nat.prime_five hDcard
@@ -1243,8 +1248,8 @@ theorem ggF4N2_residual_actor_mem_parameter_line
   let W : Subgroup G := Subgroup.zpowers c ⊔ Subgroup.zpowers y
   have hyPow : y ^ 5 = 1 := by rw [← hy5]; exact pow_orderOf_eq_one y
   have hW : IsElemAbelian 5 W :=
-    TableB.isElemAbelian_sup (CFSG.Open.isElemAbelian_zpowers hc5)
-      (CFSG.Open.isElemAbelian_zpowers hyPow) (by
+    HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hc5)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hyPow) (by
         intro a ha b hb
         obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
@@ -1666,17 +1671,17 @@ theorem coordinateTorus_eq_blocks :
           Subgroup.zpowers (coordBlock45 coordA2)) := rfl
 
 theorem coordT01_isElemAbelian : IsElemAbelian 5 coordT01 := by
-  apply CFSG.Open.isElemAbelian_zpowers
+  apply Quasithin.isElemAbelian_zpowers_of_pow_eq_one
   rw [← coordBlock01_order]
   exact pow_orderOf_eq_one _
 
 theorem coordT23_isElemAbelian : IsElemAbelian 5 coordT23 := by
-  apply CFSG.Open.isElemAbelian_zpowers
+  apply Quasithin.isElemAbelian_zpowers_of_pow_eq_one
   rw [← coordBlock23_order]
   exact pow_orderOf_eq_one _
 
 theorem coordT45_isElemAbelian : IsElemAbelian 5 coordT45 := by
-  apply CFSG.Open.isElemAbelian_zpowers
+  apply Quasithin.isElemAbelian_zpowers_of_pow_eq_one
   rw [← coordBlock45_order]
   exact pow_orderOf_eq_one _
 
@@ -3375,33 +3380,6 @@ private theorem blockScalar_mul_inv (c : F4) (hc : c ^ 3 = 1) (hc0 : c ≠ 0) :
   rw [hbc, hone]
 
 
-private theorem commutatorElement_mul_eq_of_commute {G : Type*} [Group G] {z d z' d' : G}
-    (hzd : Commute z d) (hzz' : Commute z z') (hzd' : Commute z d')
-    (hz'd : Commute z' d) (hz'd' : Commute z' d') :
-    ⁅z * d, z' * d'⁆ = ⁅d, d'⁆ := by
-  have hzcomm : Commute z ⁅d, d'⁆ := by
-    rw [commutatorElement_def]
-    exact ((hzd.mul_right hzd').mul_right hzd.inv_right).mul_right hzd'.inv_right
-  have hz'comm : Commute z' ⁅d, d'⁆ := by
-    rw [commutatorElement_def]
-    exact ((hz'd.mul_right hz'd').mul_right hz'd.inv_right).mul_right hz'd'.inv_right
-  have hzdz' : ⁅d, z'⁆ = 1 := by
-    rw [commutatorElement_eq_one_iff_commute]
-    exact hz'd.symm
-  have hzz'd' : ⁅z, z' * d'⁆ = 1 := by
-    rw [commutatorElement_eq_one_iff_commute]
-    exact hzz'.mul_right hzd'
-  rw [commutatorElement_mul_left_eq_conj_mul, commutatorElement_mul_right_eq_mul_conj]
-  rw [hzdz', hzz'd']
-  simp only [one_mul]
-  rw [show z' * ⁅d, d'⁆ * z'⁻¹ = ⁅d, d'⁆ by
-    rw [hz'comm.eq]
-    simp]
-  rw [show z * ⁅d, d'⁆ * z⁻¹ = ⁅d, d'⁆ by
-    rw [hzcomm.eq]
-    simp]
-  simp
-
 private theorem blockScalar_commute (c c' : F4) (hc : c ^ 3 = 1) (hc' : c' ^ 3 = 1) :
     Commute (blockScalar c hc) (blockScalar c' hc') := by
   change blockEmbed letterI (blockScalarI c hc) *
@@ -3503,7 +3481,7 @@ theorem commutator_centralizer_blockM_eq_blockM' :
       exists_blockScalar_mul_blockM'_of_mem_centralizer hg
     obtain ⟨c', hc3', hz'M, d', hd'M', rfl⟩ :=
       exists_blockScalar_mul_blockM'_of_mem_centralizer hh
-    rw [commutatorElement_mul_eq_of_commute
+    rw [y7c_commutator_mul_of_central
       (blockScalar_commute_blockM' c hc3 hdM')
       (blockScalar_commute c c' hc3 hc3')
       (blockScalar_commute_blockM' c hc3 hd'M')
@@ -3877,7 +3855,7 @@ public theorem ggF4N2J_SL4_native_position
   let Ω := AlgebraicClosure K
   let : Algebra (ZMod 2) Ω := ZMod.algebra Ω 2
   let : Algebra.IsAlgebraic (ZMod 2) Ω :=
-    isAlgebraic_zmod_algebraicClosure_of_finite K 2
+    OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2
   obtain ⟨D, hΦ, hq, hT⟩ := CFSG.StandardType.f4_langDatum_through
     hf hK (by norm_num : Nat.Prime 5) (by norm_num) u hu5
   let Fr : Ω →+* Ω := iterateFrobenius Ω 2 f
@@ -3941,7 +3919,7 @@ theorem false_of_F4_fieldFixedComponent
         ∑ᶠ w : WeylGroup Tag.F4,
           Nat.card ↥K0 ^ (coxeterSystem Tag.F4).length w := by
     simpa [H0, CFSG.Timmesfeld.ExceptionalOrders.ncard_posRoots_F4] using
-      CFSG.StandardType.F4ExplicitPos.FiniteCounts.f4_card_adjointGroup (K := ↥K0)
+      BruhatUnique.f4_card_adjointGroup (K := ↥K0)
   have hK0pow : 2 ^ 24 ∣ Nat.card ↥K0 ^ 24 := by
     rw [hK0card]
     have h24 : 24 ≤ (e : ℕ) * 24 := by
@@ -3995,7 +3973,7 @@ theorem false_of_F4_centralCover
     have hmap := Subgroup.map_center_eq eJ
     have hSL : Subgroup.center
         (Matrix.SpecialLinearGroup (Fin 4) F) = ⊥ :=
-      CFSG.ClassicalInvolution.ModelFacts.L6C.center_eq_bot_char2
+      RankThree.PartOne.K159.Klein.center_sl4_eq_bot
     rw [hSL] at hmap
     exact (Subgroup.map_eq_bot_iff_of_injective
       (H := Subgroup.center ↥J) (f := eJ.toMonoidHom) eJ.injective).mp hmap

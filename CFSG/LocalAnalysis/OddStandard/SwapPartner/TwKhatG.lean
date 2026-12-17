@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.TwKhat
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTwoRoot
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -10,12 +11,6 @@ namespace CFSG.OddStandard.AltStdSec.SwapPartner
 open Subgroup
 
 open scoped commutatorElement
-
-private theorem tw_subgroupOf_map_subtype {G : Type*} [Group G] (C : Subgroup G)
-    (K : Subgroup ↥C) : (K.map C.subtype).subgroupOf C = K :=
-  Subgroup.map_injective C.subtype_injective (by
-    rw [Subgroup.subgroupOf_map_subtype, inf_eq_left]
-    exact Subgroup.map_subtype_le K)
 
 theorem exists_khat_map {G : Type} [Group G] {x : G} {A : Subgroup G}
     (hAx : A ≤ centralizer ({x} : Set G)) (hA : ⁅A, A⁆ = A)
@@ -32,7 +27,7 @@ theorem exists_khat_map {G : Type} [Group G] {x : G} {A : Subgroup G}
   let C : Subgroup G := centralizer ({x} : Set G)
   let Khat : Subgroup ↥C := hatSub (selfC x) K
   let Kh : Subgroup G := Khat.map C.subtype
-  have hsub : Kh.subgroupOf C = Khat := tw_subgroupOf_map_subtype C Khat
+  have hsub : Kh.subgroupOf C = Khat := subgroupOf_subtype_map C Khat
   have hKhat_perfect : ⁅Khat, Khat⁆ = Khat := hatSub_perfect (x := selfC x) hxc hK
   have hPmap : (A.subgroupOf C).map C.subtype = A := by
     rw [Subgroup.subgroupOf_map_subtype, inf_eq_left]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLiePSLGrTools
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLGraph
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
 
 public section
 
@@ -24,51 +25,7 @@ theorem fixedGroup_graphLiftAut (A : GL (Fin n) K) :
   ext g
   rw [ClassicalInvolution.Balance.mem_fixedGroup, graphLiftAut_apply, graphLift_eq_iff]
 
-theorem odd_orderOf_of_mem {G : Type*} [Group G] {R : Subgroup G} [Finite R]
-    (hR : Odd (Nat.card R)) {r : G} (hr : r ∈ R) : Odd (orderOf r) := by
-  have h := orderOf_dvd_natCard (⟨r, hr⟩ : R)
-  rw [Subgroup.orderOf_mk] at h
-  exact Odd.of_dvd_nat hR h
-
 variable [Finite K]
-
-theorem isQuasisimple_isometrySL_alt' (hK : ringChar K ≠ 2) (hn : 4 ≤ n) {R : GL (Fin n) K}
-    (hR : (R : Matrix (Fin n) (Fin n) K)ᵀ = -(R : Matrix (Fin n) (Fin n) K)) :
-    IsQuasisimple (isometrySL n R) := by
-  have hI : IsQuasisimple (CatalogueBGraphForm.isometryGroup n K R) :=
-    LocalCores.isQuasisimple_of_mulEquiv (CatalogueBLinearHigherB.isometryGroupEquiv R)
-      (CatalogueBAlternatingIsometry.isometry_quasisimple_of_four_le _
-        (CatalogueBLinearHigherB.matrixForm_isAlt hK R hR)
-        (CatalogueBLinearHigherB.matrixForm_nondegenerate R)
-        (by rwa [Module.finrank_fin_fun])
-        (CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK))
-  have hdet : ∀ G ∈ CatalogueBGraphForm.isometryGroup n K R,
-      (G : Matrix (Fin n) (Fin n) K).det = 1 := by
-    intro G hG
-    have hperf : commutator (CatalogueBGraphForm.isometryGroup n K R) = ⊤ :=
-      hI.1.commutator_eq_top
-    have hle : commutator (CatalogueBGraphForm.isometryGroup n K R) ≤
-        (GeneralLinearGroup.det.comp (CatalogueBGraphForm.isometryGroup n K R).subtype).ker :=
-      Group.Abelianization.commutator_le_ker _
-    have h1 := hle (hperf ▸ mem_top (⟨G, hG⟩ : CatalogueBGraphForm.isometryGroup n K R))
-    rw [MonoidHom.mem_ker, MonoidHom.comp_apply, Units.ext_iff,
-      GeneralLinearGroup.val_det_apply, Units.val_one] at h1
-    exact h1
-  have hmap : (isometrySL n R).map SpecialLinearGroup.toGL =
-      CatalogueBGraphForm.isometryGroup n K R := by
-    ext G
-    constructor
-    · rintro ⟨g, hg, rfl⟩
-      exact hg
-    · intro hG
-      have hGe : SpecialLinearGroup.toGL
-          (⟨(G : Matrix (Fin n) (Fin n) K), hdet G hG⟩ : SpecialLinearGroup (Fin n) K) = G :=
-        Units.ext rfl
-      refine ⟨_, ?_, hGe⟩
-      show _ ∈ isometrySL n R
-      exact Subgroup.mem_comap.2 (by rw [hGe]; exact hG)
-  exact LocalCores.isQuasisimple_of_mulEquiv (((isometrySL n R).equivMapOfInjective _
-    SpecialLinearGroup.toGL_injective).trans (MulEquiv.subgroupCongr hmap)).symm hI
 
 theorem eq_one_symplectic (hK : ringChar K ≠ 2) (hn : 3 ≤ n)
     (hinj : Function.Injective (MulAut.conj : projectiveSL n K →* MulAut (projectiveSL n K)))
@@ -85,7 +42,7 @@ theorem eq_one_symplectic (hK : ringChar K ≠ 2) (hn : 3 ≤ n)
   have hF : (F : Matrix (Fin n) (Fin n) K)ᵀ = -(F : Matrix (Fin n) (Fin n) K) :=
     inv_transpose_of_transpose_eq_neg A hA
   have hn4 : 4 ≤ n := by
-    have hev := CatalogueBAlternatingIsometry.even_finrank _
+    have hev := even_finrank_of_alt_nondegenerate _
       (CatalogueBLinearHigherB.matrixForm_isAlt hK F hF)
       (CatalogueBLinearHigherB.matrixForm_nondegenerate F)
     rw [Module.finrank_fin_fun] at hev
@@ -99,7 +56,7 @@ theorem eq_one_symplectic (hK : ringChar K ≠ 2) (hn : 3 ≤ n)
       (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open _).mp
         ((ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr hq)⟩
   intro r hr
-  obtain ⟨D, τ, rfl⟩ := Burgoyne.PSL.exists_semilinear_of_odd hn (odd_orderOf_of_mem hRodd hr)
+  obtain ⟨D, τ, rfl⟩ := Burgoyne.PSL.exists_semilinear_of_odd hn (SectionRank.OddCover.odd_orderOf_of_mem hRodd hr)
   have hfix : ∀ g ∈ isometrySL n F,
       (conjAut n K D * fieldAut n K τ) (proj n K g) = proj n K g :=
     fun g hg => fix_of_component hinj (graphLiftAut A) (conjAut_mul_dualAut_proj A) hQ₀ hRodd hRi

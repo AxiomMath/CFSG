@@ -99,7 +99,7 @@ theorem centralizes_of_rank_three {B : Subgroup G} {b : G} {D J : Subgroup G} (h
       have : m = 1 := Subtype.ext h1
       rw [this, map_one]
     have hd2 : (m : G) * (m : G) = 1 := hDsq _ hmD
-    exact map_mem_involutionOddCore φ hφ m.2 hd2 hcM (AG_le_pPrimeCoreOf hmD hm1 hc.1)
+    exact map_mem_involutionOddCore φ hφ m.2 hd2 hcM (Th2Sig6.AG_le_pPrimeCoreOf hmD hm1 hc.1)
   have h8 : 2 ^ 3 ≤ Nat.card F := by
     rw [hFcard, C3.Layer1.Back.card_eq_two_pow_pRank hDel]
     exact Nat.pow_le_pow_right (by norm_num) hD3

@@ -2,16 +2,13 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.AmalgamKernel
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.AmalgamShapes
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster
 
 open CFSG.Monster.GMS CFSG.AGLEmbedding
-
-theorem relIndex_ne_zero_of_finite {G : Type} [Group G] [Finite G] (K H : Subgroup G) :
-    K.relIndex H ≠ 0 :=
-  Subgroup.index_ne_zero_of_finite (H := K.subgroupOf H)
 
 theorem coprime_of_lt {n p : ℕ} (hp : p.Prime) (hn : n ≠ 0) (hnp : n < p) : Nat.Coprime n p :=
   Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd hp).2 fun h => by
@@ -43,7 +40,7 @@ theorem kernelTrivialAt_of_asegAmalgam {V : Type*} {Γ : SimpleGraph V} {G : Typ
     (hXv ▸ hCa) hCz (hK_eq ▸ hK) (by rw [hXv]; exact hJ) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
   · rw [hK_eq]; exact edge_normal hXe
   · rw [hK_eq]
-    exact coprime_of_lt hpp.out (relIndex_ne_zero_of_finite _ _) (by
+    exact coprime_of_lt hpp.out (Quasithin.Stroth.s1_relIndex_ne_zero _ _) (by
       have := edge_relIndex_le hne hXe
       omega)
   · rw [hK_eq, hXt0]; exact cent₂_le_normalizer_triple

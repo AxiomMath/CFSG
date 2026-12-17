@@ -73,7 +73,7 @@ theorem wS₂_e8Twelve (α : Fin Tag.E8.rank → ℤ) (hα : IsRoot Tag.E8 α)
 theorem twClassData_e8Twelve : TwClassData TwClass.e8Twelve := by
   refine ⟨?_, ?_, ?_⟩
   · have h : (coxeterSystem Tag.E8).wordProd TwClass.wordE8Twelve • highRoot Tag.E8 = highRoot Tag.E8 := by
-      rw [wordProd_smul_foldr]
+      rw [Cooperstein.Coordinator.CurtisExc.wordProd_smul']
       exact DataE8Twelve.hwθ
     exact h
   · intro α hα

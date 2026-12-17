@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Dihedral.OriginalCosetModel
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public noncomputable section
 
@@ -30,13 +31,13 @@ theorem C_card_of_aSeven_model (hR : d.R ≠ ⊥)
 theorem N_index_of_aligned_aSeven_model (hR : d.R ≠ ⊥)
     (e : G ≃* alternatingGroup (Fin 7)) (ht : e d.t = a7t) : d.N.index = 35 := by
   have h := d.N.card_mul_index
-  rw [d.N_card_of_aligned_aSeven_model hR e ht, group_card_of_aSeven_model e] at h
+  rw [d.N_card_of_aligned_aSeven_model hR e ht, card_of_iso e] at h
   omega
 
 theorem C_index_of_aSeven_model (hR : d.R ≠ ⊥)
     (e : G ≃* alternatingGroup (Fin 7)) : d.C.index = 105 := by
   have h := d.C.card_mul_index
-  rw [d.C_card_of_aSeven_model hR e, group_card_of_aSeven_model e] at h
+  rw [d.C_card_of_aSeven_model hR e, card_of_iso e] at h
   omega
 
 theorem commonE_index_of_aSeven_model (hR : d.R ≠ ⊥)

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKG2024Aff
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKG2024Basic
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKG2024Cycle
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -43,7 +45,7 @@ theorem hol_exists (T : Subgroup (Perm Ω)) (z : Perm Ω) (o : Ω)
     apply Additive.toMul.injective
     have hab : ((Additive.toMul v : ↥T) : Perm Ω) o = ((Additive.toMul w : ↥T) : Perm Ω) o := hvw
     have h1 : (((Additive.toMul w : ↥T)⁻¹ * Additive.toMul v : ↥T) : Perm Ω) o = o := by
-      rw [Subgroup.coe_mul, Subgroup.coe_inv, Perm.mul_apply, hab, perm_inv_apply_self]
+      rw [Subgroup.coe_mul, Subgroup.coe_inv, Perm.mul_apply, hab, sylInvApply]
     have h3 : ((Additive.toMul w : ↥T)⁻¹ * Additive.toMul v : ↥T) = 1 :=
       Subtype.ext (hfree _ (((Additive.toMul w : ↥T)⁻¹ * Additive.toMul v : ↥T)).2 h1)
     exact (inv_mul_eq_one.1 h3).symm
@@ -138,7 +140,7 @@ theorem hol_exists (T : Subgroup (Perm Ω)) (z : Perm Ω) (o : Ω)
     obtain ⟨g, -, rfl⟩ := ht'
     exact ⟨g, rfl⟩
   · rintro _ ⟨f, rfl⟩
-    refine mem_normalizer_of_forward (hnorm f) fun t ht => ?_
+    refine mem_normalizer_of_both (hnorm f) fun t ht => ?_
     have := hnorm f⁻¹ t ht
     rwa [map_inv, inv_inv] at this
   · have := L6LeavesNS.s622IsSimpleSection_map ρ hρinj (aff_section (Additive ↥T) hrank)

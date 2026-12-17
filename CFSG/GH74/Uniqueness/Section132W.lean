@@ -11,38 +11,6 @@ open Subgroup
 
 variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X}
 
-omit [Finite X] in
-theorem A6.mem_normalizer_zHull (hZ : IsInvariantInvolutionSet Z) {H : Subgroup X} {g : X}
-    (hg : g ∈ normalizer (H : Set X)) : g ∈ normalizer (zHull Z H : Set X) := by
-  have himg : (MulAut.conj g).toMonoidHom '' (Z ∩ (H : Set X)) = Z ∩ (H : Set X) := by
-    ext x
-    constructor
-    · rintro ⟨z, ⟨hzZ, hzH⟩, rfl⟩
-      refine ⟨?_, (mem_normalizer_iff.mp hg z).mp hzH⟩
-      have := hZ.2 z hzZ g⁻¹
-      simpa using this
-    · rintro ⟨hxZ, hxH⟩
-      refine ⟨g⁻¹ * x * g, ⟨hZ.2 x hxZ g, ?_⟩, ?_⟩
-      · have := (mem_normalizer_iff.mp (inv_mem hg) x).mp hxH
-        simpa using this
-      · simp [mul_assoc]
-  have hmap : (zHull Z H).map (MulAut.conj g).toMonoidHom = zHull Z H := by
-    unfold zHull
-    rw [MonoidHom.map_closure, himg]
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    rw [← hmap]
-    exact ⟨h, hh, by simp⟩
-  · intro hh
-    rw [← hmap] at hh
-    obtain ⟨h', hh', heq⟩ := hh
-    have : h' = h := by
-      have h2 : g * h' * g⁻¹ = g * h * g⁻¹ := by simpa using heq
-      simpa using h2
-    rwa [← this]
-
 theorem A6.even_card_psl2 {n : ℕ} (hn : 2 ≤ n) : Even (Nat.card (Theory.Comparator.PSL2Model n)) := by
   rw [show Nat.card (Theory.Comparator.PSL2Model n) = 2 ^ n * ((2 ^ n) ^ 2 - 1) from
     Bender.card_psl2_even n (by omega)]
@@ -158,7 +126,7 @@ theorem A6.exists_W
     rintro _ ⟨a, ha, rfl⟩ _ ⟨m, hm, rfl⟩
     rw [← map_mul, ← map_mul, hAL a ha m (hL.m_le hm)]
   obtain ⟨W', hW'F, hEW', hYW', ⟨φ⟩⟩ := A6.exists_psl2_centralized hBu.bender
-    (A2.odd_card_center_of_benderSub hBu) hYN hYodd hEF hEsq hEcard hYE
+    (Cor166.benderSub_odd_card_center hBu) hYN hYodd hEF hEsq hEcard hYE
   set c'' : X →* X := (MulAut.conj g).toMonoidHom with hc''
   have hc''v : ∀ w, c'' w = g * w * g⁻¹ := fun w => by simp [hc'']
   have hc''inj : Function.Injective c'' := (MulAut.conj g).injective

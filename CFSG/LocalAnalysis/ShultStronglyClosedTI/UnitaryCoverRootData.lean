@@ -33,7 +33,7 @@ variable {K : Type u} [Field K]
     hermitianUnipotentCoord J ≃* unitaryCoverRoot J hJ :=
   MulEquiv.ofBijective (hermitianUnipotentPSU J hJ).rangeRestrict
     ⟨MonoidHom.rangeRestrict_injective_iff.mpr
-      (CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ),
+      (BenderSuzuki.Converse.hUPSU_injective J hJ),
       (hermitianUnipotentPSU J hJ).rangeRestrict_surjective⟩
 
 @[simp]

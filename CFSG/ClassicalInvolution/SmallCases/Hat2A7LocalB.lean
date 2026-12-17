@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7Reduction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -23,7 +24,7 @@ theorem normalClosureIn2A7_subgroupOf_normal {C S : Subgroup F} (hS : S ≤ C) :
     refine iSup_le fun c => ?_
     rw [Subgroup.map_iSup]
     refine iSup_le fun hc => ?_
-    rw [map_map_conj]
+    rw [Subgroup.map_conj_map_conj]
     exact le_iSup₂_of_le (k * c) (C.mul_mem hk hc) le_rfl
   rw [Subgroup.normal_subgroupOf_iff (normalClosureIn2A7_le hS)]
   intro h k hh hk
@@ -74,7 +75,7 @@ theorem IsClassical2A7.commute_oddCore_of_component {C N : Subgroup F} {w : F}
   have hsolv : Group.IsSolvable ↥(componentClassificationOddCore ↥C) :=
     CFSG.FeitThompson.isSolvable_of_odd_natCard _ (OddCore.odd_card _)
   have hOsub : IsSubnormal (componentClassificationOddCore ↥C) ⊤ :=
-    isSubnormal_of_normal_subgroupOf le_top inferInstance
+    Quasithin.A3.subnormal_of_normal le_top inferInstance
   have hcomm := LocalComponents.commutes_with_solvable_subnormal K _ hcomp hOsub
   have hnK : n ∈ K := hNK (Subgroup.mem_subgroupOf.mpr hn)
   have hmem := Subgroup.commutator_mem_commutator hnK hd
@@ -86,7 +87,7 @@ theorem oddCore_normalClosure_le {C S : Subgroup F} (hS : S ≤ C)
     (he : e ∈ componentClassificationOddCore ↥(normalClosureIn2A7 C S)) :
     ∃ h : (e : F) ∈ C, (⟨(e : F), h⟩ : ↥C) ∈ componentClassificationOddCore ↥C := by
   have hsub : IsSubnormal (normalClosureIn2A7 C S) C :=
-    isSubnormal_of_normal_subgroupOf (normalClosureIn2A7_le hS)
+    Quasithin.A3.subnormal_of_normal (normalClosureIn2A7_le hS)
       (normalClosureIn2A7_subgroupOf_normal hS)
   exact (OddCore.subnormal_mem_iff hsub (e : F) e.2).mp he
 
@@ -106,7 +107,7 @@ theorem oddCore_normalClosure_le_center {C L M : Subgroup F} {u v : F}
         N.map (MulAut.conj c).toMonoidHom ≤ Subgroup.centralizer ({(e : F)} : Set F) := by
       intro N w hN n hn
       have h1 := hN.conj c
-      rw [map_conj_eq_of_mem hc] at h1
+      rw [ggRCS_map_conj_eq_of_mem hc] at h1
       rw [Subgroup.mem_centralizer_singleton_iff]
       have := h _ _ h1 ⟨(e : F), heC⟩ ⟨n, h1.le hn⟩ heO hn
       exact congrArg Subtype.val this

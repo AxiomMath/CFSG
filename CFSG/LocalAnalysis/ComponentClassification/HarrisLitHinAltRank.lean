@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinAltPerm
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,19 +11,11 @@ open Equiv Equiv.Perm Subgroup
 
 variable {α : Type*} [DecidableEq α] [Fintype α] {σ : Perm α}
 
-omit [Fintype α] in
-theorem commute_swap_of_fix {g : Perm α} {u v : α} (hu : g u = u) (hv : g v = v) :
-    g * swap u v = swap u v * g := by
-  have h := swap_apply_apply g u v
-  rw [hu, hv] at h
-  calc g * swap u v = g * swap u v * g⁻¹ * g := by group
-    _ = swap u v * g := by rw [← h]
-
 omit [DecidableEq α] [Fintype α] in
 theorem two_mul_card_le_sup [Finite α] {H : Subgroup (Perm α)} {g : Perm α} {z : α}
     (hH : ∀ h ∈ H, h z = z) (hg : g z ≠ z) : 2 * Nat.card H ≤ Nat.card ↥(H ⊔ zpowers g) := by
   have hlt : H < H ⊔ zpowers g :=
-    lt_of_le_of_ne le_sup_left fun heq => hg (hH g (heq ▸ mem_sup_right (mem_zpowers g)))
+    lt_of_le_of_ne le_sup_left fun heq => hg (hH g (heq ▸ Subgroup.mem_sup_right (mem_zpowers g)))
   obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le (le_sup_left : H ≤ H ⊔ zpowers g)
   have hlt' := Subgroup.card_lt_of_lt hlt
   rw [hk] at hlt' ⊢
@@ -91,7 +84,7 @@ theorem exists_elemAbelian_of_points (f : Fin 6 → α) (hf : Function.Injective
   have hxA : ∀ i, x i ∈ alternatingGroup α := fun i => by
     rw [mem_alternatingGroup, Perm.sign_mul, hsA, htA]
     decide
-  have hsσ : ∀ i, σ * s i = s i * σ := fun i => commute_swap_of_fix (hfσ _) (hfσ _)
+  have hsσ : ∀ i, σ * s i = s i * σ := fun i => swap_comm_of_fixed (hfσ _) (hfσ _)
   have htσ : σ * t = t * σ := by
     have h := swap_apply_apply σ a (σ a)
     rw [apply_apply_of_mul_self hσ, swap_comm] at h
@@ -100,12 +93,12 @@ theorem exists_elemAbelian_of_points (f : Fin 6 → α) (hf : Function.Injective
   have hxσ : ∀ i, x i * σ = σ * x i := fun i => by
     simp only [x]
     rw [mul_assoc, ← htσ, ← mul_assoc, ← hsσ, mul_assoc]
-  have hst : ∀ i, s i * t = t * s i := fun i => (commute_swap_of_fix (hft _) (hft _)).symm
+  have hst : ∀ i, s i * t = t * s i := fun i => (swap_comm_of_fixed (hft _) (hft _)).symm
   have hss : ∀ i j, s i * s j = s j * s i := by
     intro i j
     by_cases hij : i = j
     · rw [hij]
-    · refine (commute_swap_of_fix ?_ ?_).symm <;> refine swap_apply_of_ne_of_ne ?_ ?_ <;>
+    · refine (swap_comm_of_fixed ?_ ?_).symm <;> refine swap_apply_of_ne_of_ne ?_ ?_ <;>
         refine hne _ _ ?_ <;> intro h <;> simp [Fin.ext_iff] at h <;> omega
   have hxx : ∀ i j, x i * x j = x j * x i := by
     intro i j

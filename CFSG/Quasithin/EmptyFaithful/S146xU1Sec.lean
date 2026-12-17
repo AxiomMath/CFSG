@@ -60,7 +60,7 @@ theorem mem_tZero_iff {u x : G} (hu : u ∈ mcOf T) (hxT : x ∈ T) :
     exact h.2.2 u (Subgroup.mem_zpowers u)
   · intro h
     exact mem_centralizerMod_zpowers hxT
-      (Subgroup.centralizer_le_normalizer _ (le_centralizer_quasithinOmegaOneCenter T hxT))
+      (Subgroup.centralizer_le_normalizer _ (H13.A5.T_le_centralizer_omegaOneCenter T hxT))
       (fun z hz => S146T.comm_Z hu hz) h
 
 omit [Finite G] in

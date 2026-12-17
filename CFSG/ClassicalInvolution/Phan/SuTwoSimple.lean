@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Phan.Defs
 public import CFSG.RankThree.SubgroupLists.UnitaryThreeFamily
 public import CFSG.RankThree.PartTwo.Sec21.Item228Census4ProofCore
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -17,7 +18,7 @@ theorem isSimpleGroup_Su_two {K : Type} [Field K] [Finite K] [CharP K 2] {f : â„
   have hF : Nat.card (fixedSubfield K 2 f) = 2 ^ f := card_fixedSubfield hK
   have hs : IsSimpleGroup
       (Matrix.SpecialLinearGroup (Fin 2) (fixedSubfield K 2 f)) :=
-    CFSG.RankThree.PartTwo.Sec21.Item228Census4Proof.isSimpleGroup_SL_two_of_charTwo
+    isSimpleGroup_SL_two_of_charTwo
       (by rw [hF]; exact hq)
   have hsSU : IsSimpleGroup (StatedSU 2 (2 ^ f) K) := e.symm.isSimpleGroup
   exact (MulEquiv.subgroupCongr (SUid_eq_statedSU (F := K) (p := 2) (f := f) hK 2)).isSimpleGroup

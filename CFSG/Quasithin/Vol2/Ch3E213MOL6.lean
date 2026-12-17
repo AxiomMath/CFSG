@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch3E213MOL5
 public import CFSG.Quasithin.Vol2.Ch3E213MOL3
 public import CFSG.Quasithin.Vol2.Ch3E213MOL4
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -22,14 +25,6 @@ theorem conj_mem_zOf' {X : Type} [Group X] {S : Subgroup X} {t w : X}
     _ = t * (w * (t⁻¹ * x * t)) * t⁻¹ := by rw [h]
     _ = t * w * t⁻¹ * x := by group
 
-theorem not_isPGroup_of_simple {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
-    (hnab : ∃ a b : X, a * b ≠ b * a) : ¬ IsPGroup 2 X := by
-  intro h2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnt := h2.center_nontrivial
-  rw [center_eq_bot_of_simple hnab] at hnt
-  exact (Subgroup.nontrivial_iff_ne_bot _).mp hnt rfl
-
 variable {G : Type} [Group G] [Finite G] {H T M V K : Subgroup G}
 
 theorem false_of_three (hB : KFactL33NoQuadFour) (hS : Setting H T M V K)
@@ -40,7 +35,7 @@ theorem false_of_three (hB : KFactL33NoQuadFour) (hS : Setting H T M V K)
   have hsimp : IsSimpleGroup ↥(E2.star M H K) :=
     isSimpleGroup_of_L3U3 Nat.prime_three le_rfl (Or.inr hL)
   have hnab := nonab_star hS
-  have hZK := center_eq_bot_of_simple hnab
+  have hZK := center_eq_bot_of_nonabelian hnab
   have hX := OS.asHyp_star hS hC2 hsimp hZK hnab
   have := hX.normal
   obtain ⟨z, hz, hzS, hquad⟩ := hB _ _ hX.normal hL hX.cent (toSylow2 hX.isSylow_inf)
@@ -91,7 +86,7 @@ theorem false_of_three (hB : KFactL33NoQuadFour) (hS : Setting H T M V K)
     have hKn : E2.star M H T ≤ Subgroup.normalizer (E2.star M H K : Set (E2.StarQuot M H)) :=
       fun t _ => hX.mem_normalizer_K t
     have hm' : m ∈ E2.star M H K ⊔ E2.star M H T := by rw [hX.sup]; trivial
-    obtain ⟨k, hk, t, ht, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer' hKn hm'
+    obtain ⟨k, hk, t, ht, rfl⟩ := sixK_mem_sup_factor hKn hm'
     have hkM : k ∈ E2.star M H M := by
       have h1 := (E2.star M H M).mul_mem hm ((E2.star M H M).inv_mem (hX.minPar.le ht))
       simpa using h1
@@ -134,7 +129,7 @@ theorem false_of_three (hB : KFactL33NoQuadFour) (hS : Setting H T M V K)
       fun x hx => by rw [pow_two]; exact hsq x hx⟩
   have hV4 : 4 ≤ Nat.card (E2.star M H V) := hS.four_le.trans (OS.relIndex_le_card_star hS.hyp)
   obtain ⟨W, _, _, hc, he, ρ, hnt, hq⟩ :=
-    exists_quadratic_module hS (kerIn_le_pCoreOf hS hC2 hL) (not_isPGroup_of_simple hnab)
+    exists_quadratic_module hS (kerIn_le_pCoreOf hS hC2 hL) (LocalAnalysis.WeakClosure81.kbr_not_isPGroup_of_simple hnab)
   obtain ⟨v, hv, v', hv', w, hw⟩ := hquad _ hEA hV4 hVz W hc he ρ hnt
   exact hw (hq v hv v' hv' w)
 

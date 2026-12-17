@@ -3,7 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.D42Exit
 public import CFSG.ClassicalInvolution.Q3.Q3TLTO8
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeMain
-public import Certificates.Certificate118001
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.D42.Glue
+public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.D42Inputs
 
 public section
 
@@ -19,36 +21,6 @@ open CFSG.EvenSmallLie.OmegaEight CFSG.Certificates CFSG.Certificates.Native
   CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.D42Data
 
 section Sylow
-
-theorem exists_conj_mem_of_index {G : Type*} [Group G] [Finite G] {C P : Subgroup G}
-    (hPC : P ≤ C) {e : ℕ} (hPcard : Nat.card P = 3 ^ e)
-    (hidx : ¬ 3 ∣ Nat.card C / Nat.card P) {x : G} (hx : x ∈ C)
-    (hx3 : ∃ k : ℕ, x ^ 3 ^ k = 1) : ∃ c ∈ C, c * x * c⁻¹ ∈ P := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  set P' : Subgroup C := P.subgroupOf C with hP'
-  have hP'card : Nat.card P' = Nat.card P :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPC).toEquiv
-  have hP'p : IsPGroup 3 P' := IsPGroup.of_card (by rw [hP'card, hPcard])
-  have hindex : P'.index = Nat.card C / Nat.card P := by
-    have h := P'.card_mul_index
-    rw [hP'card] at h
-    have hpos : 0 < Nat.card P := Nat.card_pos
-    rw [← h, Nat.mul_div_cancel_left _ hpos]
-  have hnd : ¬ 3 ∣ P'.index := hindex ▸ hidx
-  let x' : C := ⟨x, hx⟩
-  have hX : IsPGroup 3 (Subgroup.zpowers x') := by
-    obtain ⟨k, hk⟩ := hx3
-    have hk' : x' ^ 3 ^ k = 1 := Subtype.ext (by simpa [x'] using hk)
-    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one hk')
-    exact IsPGroup.of_card (by rw [Nat.card_zpowers, hj])
-  obtain ⟨Q, hQ⟩ := hX.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq C (hP'p.toSylow hnd) Q
-  have h1 : x' ∈ (Q : Subgroup C) := hQ (Subgroup.mem_zpowers x')
-  rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem,
-    MulAut.smul_def, MulAut.inv_def, MulAut.conj_symm_apply, IsPGroup.toSylow_coe, hP',
-    Subgroup.mem_subgroupOf] at h1
-  refine ⟨((g⁻¹ : C) : G), (g⁻¹ : C).2, ?_⟩
-  simpa [x'] using h1
 
 end Sylow
 
@@ -89,7 +61,7 @@ section Outer
 theorem classC2_le : 11340 ≤ (CFSG.Sporadic.Schreier.conjClass autT (mainPerm 1)).ncard := by
   have h3 := CFSG.Sporadic.Schreier.ncard_conjClass_mul_card omegaT (mainPerm 1)
   rw [Certificates.certificate272020.2.2.1, card_omegaT] at h3
-  have h := Certificates.certificate118001.1
+  have h := KD.D42.proof118001.1
   omega
 
 theorem mem_omegaT_of_c2 {x : Equiv.Perm (Fin 360)} (hx : x ∈ centralizerIn autT (mainPerm 1))
@@ -132,7 +104,7 @@ theorem exists_conj_mem_sylow {j : ℕ} (hj : j < 2) {P : Subgroup (Equiv.Perm (
     rw [hmi] at hx hPC ⊢
     obtain ⟨K, hKC, -, hKcard⟩ := exists_cent_le hc0
     have hbound := card_centralizerIn_mul_le (class_le_of_card (m := 1575) hc0 (by norm_num))
-    refine exists_conj_mem_of_index hPC (e := 4) (by rw [hPcard]; rfl) ?_ hx hx3
+    refine p0_conj_mem_of_three_index hPC (e := 4) (by rw [hPcard]; rfl) ?_ hx hx3
     have hKd : Nat.card K ∣ Nat.card (centralizerIn autT (mainPerm 0)) :=
       Subgroup.card_dvd_of_le hKC
     have hPd : Nat.card P ∣ Nat.card (centralizerIn autT (mainPerm 0)) :=
@@ -149,7 +121,7 @@ theorem exists_conj_mem_sylow {j : ℕ} (hj : j < 2) {P : Subgroup (Equiv.Perm (
     rw [hmi] at hx hPC ⊢
     obtain ⟨K, hKC, -, hKcard⟩ := exists_cent_le hc2
     have hbound := card_centralizerIn_mul_le (class_le_of_card (m := 56700) hc2 (by norm_num))
-    refine exists_conj_mem_of_index hPC (e := 2) (by rw [hPcard]; rfl) ?_ hx hx3
+    refine p0_conj_mem_of_three_index hPC (e := 2) (by rw [hPcard]; rfl) ?_ hx hx3
     have hKd : Nat.card K ∣ Nat.card (centralizerIn autT (mainPerm 2)) :=
       Subgroup.card_dvd_of_le hKC
     have hPd : Nat.card P ∣ Nat.card (centralizerIn autT (mainPerm 2)) :=
@@ -202,7 +174,7 @@ theorem outer_criterion {z x : Equiv.Perm (Fin 360)} (hz : z ∈ omegaT) (hz2 : 
     · exact absurd (mem_omegaT_of_c2 hx₁C hx₁3) hx₁O
     · exact ⟨1, by norm_num, rfl⟩
   subst hji
-  obtain ⟨P, U, hPC, hPcard, hU2, hUO, hUC, hPN, h9P⟩ := Certificates.certificate118001.2 j hj
+  obtain ⟨P, U, hPC, hPcard, hU2, hUO, hUC, hPN, h9P⟩ := KD.D42.proof118001.2 j hj
   obtain ⟨c, hcC, hcP⟩ := exists_conj_mem_sylow hj hPC hPcard hx₁C hx₁3
   obtain ⟨hcA, hcz⟩ := mem_centralizerIn.1 hcC
   have hyO : c * x₁ * c⁻¹ ∉ omegaT := fun h => hx₁O ((conj_mem_omegaT hcA).2 h)

@@ -7,6 +7,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ASk5
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NModule
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3L134
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3L134W
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -25,7 +26,7 @@ theorem exists_normal_of_cComp_le_F4 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hTH : T ≤ H := le_sup_right.trans S.hz.1.1
   have hTM : T ≤ Subgroup.normalizer (L : Set G) := h.normalizes_F4 h13322
   have hpc : pCoreOf 2 H ≠ ⊥ := S.hz.1.2
-  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow hTH
+  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo h.fsu.sylow hTH
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hKp : ⁅K, K⁆ = K := hK.2.1
   by_cases hKT : ∀ t ∈ T, t ∈ Subgroup.normalizer (K : Set G)
@@ -39,7 +40,7 @@ theorem exists_normal_of_cComp_le_F4 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     hKn | ⟨hcard, -⟩
   · exact ⟨K, le_rfl, le_inf hKM hKH,
       (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).mp hKn, hKp⟩
-  · have hne : conjSub t K ≠ K := fun h' => htn (conjSub_eq_self_iff.mp h')
+  · have hne : conjSub t K ≠ K := fun h' => htn (ASVolI.burnsideF437_conjSub_eq_iff.mp h')
     have hK₁ : K ∈ conjSubgroupsBy H K := ⟨1, H.one_mem, (conjSub_one K).symm⟩
     have hK₂ : conjSub t K ∈ conjSubgroupsBy H K := ⟨t, hTH ht, rfl⟩
     have hpair : ({K, conjSub t K} : Set (Subgroup G)) = conjSubgroupsBy H K := by
@@ -62,7 +63,7 @@ theorem exists_normal_of_cComp_le_F4 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
       exact X.mul_mem (X.mul_mem (hTX ht) (hKX h1)) (X.inv_mem (hTX ht))
     refine ⟨K ⊔ conjSub t K, le_sup_left, ?_, ?_, ?_⟩
     · exact le_inf (sup_le hKM (hKt_le hTM hKM)) (sup_le hKH (hKt_le hTH hKH))
-    · refine le_normalizer_of_forall_conjSub_le' fun g hg => ?_
+    · refine F53.Stellmacher.S43.Odd.Three.le_normalizer_of_conjSub_le fun g hg => ?_
       rw [conjSub_sup]
       refine sup_le ?_ ?_
       · have : conjSub g K ∈ ({K, conjSub t K} : Set (Subgroup G)) := by

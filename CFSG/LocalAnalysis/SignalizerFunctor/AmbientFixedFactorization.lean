@@ -36,8 +36,8 @@ theorem ambient_order_fixed_factorization
   have exponent : ∀ element : actor, element ^ prime = 1 := by
     intro element
     exact Subtype.ext (elementary.2 element.val element.property)
-  have left_invariant := normalized_subgroup_invariant_subgroup actor parent first parent_normalized first_normalized
-  have right_invariant := normalized_subgroup_invariant_subgroup actor parent second parent_normalized second_normalized
+  have left_invariant := normalized_subgroupOf_invariant actor parent first parent_normalized first_normalized
+  have right_invariant := normalized_subgroupOf_invariant actor parent second parent_normalized second_normalized
   have internal_fixed_normalized : FixedPoints.subgroup actor parent ≤
       Subgroup.normalizer (first.subgroupOf parent : Set parent) := by
     apply Subgroup.le_normalizer_iff.mpr

@@ -3,6 +3,11 @@ module
 public import Certificates.Data.Kernel.LocalQT.RankF
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKRank
 public import CFSG.Certificates.Kernel.LocalQTBaseWProved
+import CFSG.Init.Prelude
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -11,10 +16,7 @@ namespace CFSG.KC.LQT.RW.Pf
 open CFSG.KC.Ord CFSG.KC.LQT.S CFSG.KC.LQT.L CFSG.KC.LQT.PW CFSG.KC.LQT.BC
 open CFSG.KC.LQT.PP CFSG.KC.LQT.BW CFSG.KC.LQT.RW CFSG.KC.LQT.RF CFSG.KC.LQT.BW.Pf
 open CFSG.QuasithinUnique.Lin2.RankCert
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
-
-theorem nbeq_eq (a b : Nat) : Nat.beq a b = (a == b) :=
-  Bool.eq_iff_iff.2 (by rw [P.beq_iff, beq_iff_eq])
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 theorem findW_go {f f' : Nat → Bool} : ∀ (m j : Nat), (∀ x, j ≤ x → x < j + m → f x = f' x) →
     Nat.rec (motive := fun _ => Nat → Nat) (fun _ => 0)
@@ -34,12 +36,6 @@ theorem findW_eq {g : Nat} {f f' : Nat → Bool} (h : ∀ j < g, f j = f' j) :
     findW g f = ((List.range g).find? f').getD 0 := by
   rw [findW, List.range_eq_range']
   exact findW_go g 0 fun x _ hx => h x (by omega)
-
-theorem find_getD_lt {g : Nat} (hg : 0 < g) (f : Nat → Bool) :
-    ((List.range g).find? f).getD 0 < g := by
-  cases hf : (List.range g).find? f with
-  | none => exact hg
-  | some j => exact List.mem_range.1 (List.mem_of_find?_eq_some hf)
 
 theorem filterN_go (f : Nat → Bool) : ∀ (m i : Nat),
     Nat.rec (motive := fun _ => Nat → List Nat) (fun _ => [])
@@ -63,7 +59,7 @@ theorem allR_true {lo len : Nat} {f : Nat → Bool} (h : allR lo len f = true) :
   | zero => intro j hj; omega
   | succ m ih =>
     have e : allR lo (m + 1) f = CFSG.KC.Ord.andB (f (Nat.add lo m)) (allR lo m f) := rfl
-    rw [e, andB_eq, Bool.and_eq_true] at h
+    rw [e, Misc.E6Std.andB_eq', Bool.and_eq_true] at h
     intro j hj
     rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
     · exact ih h.2 j hj
@@ -135,7 +131,7 @@ theorem mulG_spec {N g gi : Nat} {par cl : Array Nat} {fP fC : Nat → Nat}
       have e : mulG fP fC g (g + gi) (f + 1) i k =
           fC (mulG fP fC g (g + gi) f (fP i) k * (g + gi) + genG fP fC g (g + gi) i) := by
         change Bool.rec (motive := fun _ => Nat) _ k (Nat.beq i 0) = _
-        rw [beq_false hi0]
+        rw [nbeqF hi0]
         rfl
       have e2 : mulIdx g gi par cl (f + 1) i k =
           cl[mulIdx g gi par cl f par[i]! k * (g + gi) + genIdx g gi par cl i]! := by
@@ -149,33 +145,17 @@ theorem hasW_eq (S : List Nat) (c : Nat) : hasW S c = S.contains c := by
   rw [List.any_eq_true, List.contains_iff_mem]
   constructor
   · rintro ⟨x, hx, e⟩
-    rw [P.beq_iff] at e
+    rw [beq_eq_true] at e
     rw [e]
     exact hx
   · intro h
-    exact ⟨c, h, P.beq_iff.2 rfl⟩
+    exact ⟨c, h, beq_eq_true.2 rfl⟩
 
 theorem mapW_eq (f : Nat → Nat) : ∀ l : List Nat, mapW f l = l.map f
   | [] => rfl
   | x :: t => by
     change f x :: mapW f t = _
     rw [mapW_eq f t, List.map_cons]
-
-theorem any_congr_mem {l : List Nat} {p q : Nat → Bool} (h : ∀ a ∈ l, p a = q a) :
-    l.any p = l.any q := by
-  induction l with
-  | nil => rfl
-  | cons x t ih =>
-    rw [List.any_cons, List.any_cons, h x (List.mem_cons_self ..),
-      ih fun a ha => h a (List.mem_cons_of_mem _ ha)]
-
-theorem all_congr_mem {l : List Nat} {p q : Nat → Bool} (h : ∀ a ∈ l, p a = q a) :
-    l.all p = l.all q := by
-  induction l with
-  | nil => rfl
-  | cons x t ih =>
-    rw [List.all_cons, List.all_cons, h x (List.mem_cons_self ..),
-      ih fun a ha => h a (List.mem_cons_of_mem _ ha)]
 
 theorem dfsW_eq (mul : Nat → Nat → Nat) (invs : List Nat) :
     ∀ (d : Nat) (L S : List Nat), dfsW mul invs d L S = dfs mul invs d L S
@@ -184,9 +164,9 @@ theorem dfsW_eq (mul : Nat → Nat → Nat) (invs : List Nat) :
     change anyL invs (fun c => CFSG.KC.Ord.andB (CFSG.KC.Ord.andB (CFSG.KC.Ord.notB (hasW S c))
       (allL L fun l => Nat.beq (mul c l) (mul l c))) (dfsW mul invs d (c :: L) (appK S (mapW (mul c) S)))) = _
     rw [anyL_eq, dfs]
-    apply any_congr_mem
+    apply any_mem
     intro c _
-    rw [andB_eq, andB_eq, notB_eq, hasW_eq, allL_eq, appK_eq, mapW_eq, dfsW_eq mul invs d]
+    rw [Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Cov.Parse.notB_eq', hasW_eq, allL_eq, appK_eq, mapW_eq, dfsW_eq mul invs d]
     congr 2
 
 theorem dfs_congr {N : Nat} {mul mul' : Nat → Nat → Nat}
@@ -196,7 +176,7 @@ theorem dfs_congr {N : Nat} {mul mul' : Nat → Nat → Nat}
   | 0, _, _, _, _ => rfl
   | d + 1, L, S, hL, hS => by
     rw [dfs, dfs]
-    apply any_congr_mem
+    apply any_mem
     intro c hc
     have hcN := hinv c hc
     have hS' : ∀ s ∈ S ++ S.map (mul c), s < N := by
@@ -231,7 +211,7 @@ theorem rankCheck_of_parts {N g gi d zi K L : Nat} {par cl : Array Nat} {mul : N
     apply List.filter_congr
     intro i hi
     rw [List.mem_range] at hi
-    rw [andB_eq, notB_eq, nbeq_eq, nbeq_eq, (hmul i hi i hi).1]
+    rw [Misc.E6Std.andB_eq', Cov.Parse.notB_eq', nbeq_eq, nbeq_eq, (hmul i hi i hi).1]
     rfl
   have hinvN : ∀ c ∈ invs, c < N := by
     intro c hc
@@ -257,7 +237,7 @@ theorem rankCheck_of_parts {N g gi d zi K L : Nat} {par cl : Array Nat} {mul : N
     rw [allL_eq, List.all_eq_true] at hb
     have hbc := hb c hjs
     have hcN := hinvN c hcm
-    rw [branchF, notB_eq, Bool.not_eq_true', andB_eq, andB_eq, notB_eq, hasW_eq, nbeq_eq,
+    rw [branchF, Cov.Parse.notB_eq', Bool.not_eq_true', Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Cov.Parse.notB_eq', hasW_eq, nbeq_eq,
       appK_eq, mapW_eq, dfsW_eq] at hbc
     have hS : ∀ s ∈ [0, zi] ++ [0, zi].map (mul c), s < N := by
       intro s hs

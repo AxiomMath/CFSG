@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherBruhat
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherReducedWord
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -37,7 +39,7 @@ theorem not_isSolvable_sl2_ch615 (hK : ∃ s : Finset K, s.card = 4) :
   have hnt : Nontrivial SL(2, K) := ⟨⟨1, SpecialLinearGroup.transvection
     (show (0 : Fin 2) ≠ 1 by decide) 1, fun h => by
       have := congrArg (fun A : SL(2, K) => (A : Matrix (Fin 2) (Fin 2) K) 0 1) h
-      simp [SpecialLinearGroup.transvection_coe] at this⟩⟩
+      simp at this⟩⟩
   exact (Group.IsSolvable.commutator_lt_top_of_nontrivial (G := SL(2, K))).ne
     (Group.isPerfect_def.mp hperf)
 
@@ -113,22 +115,6 @@ theorem conj_mem_unipSub_ch615 {g : SL(2, K)} (hg : (g : Matrix (Fin 2) (Fin 2) 
       | linear_combination t * (g : Matrix (Fin 2) (Fin 2) K) 0 0 * hdet
       | ring
 
-theorem card_sl2_field_ch615 [Finite K] :
-    Nat.card SL(2, K) = Nat.card K * (Nat.card K ^ 2 - 1) := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, ← Nat.card_eq_fintype_card]
-  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-  set q := Nat.card K with hq
-  have hq2 : 2 ≤ q := by
-    have := Fintype.one_lt_card (α := K)
-    rw [← Nat.card_eq_fintype_card] at this
-    omega
-  have h1 : q ^ 2 - q = q * (q - 1) := by
-    rw [Nat.mul_sub_one, sq]
-  rw [h1, show (q ^ 2 - 1) * (q * (q - 1)) = q * (q ^ 2 - 1) * (q - 1) by ring,
-    Nat.mul_div_cancel _ (by omega)]
-
 theorem isSylowTwoOf_unipSub_ch615 [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) :
     IsSylowTwoOf (unipSub_ch615 K) ⊤ := by
   have hinj : Function.Injective fun t : K =>
@@ -149,7 +135,7 @@ theorem isSylowTwoOf_unipSub_ch615 [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n
   change 2 ∣ (unipSub_ch615 K).relIndex ⊤ at h2
   rw [Subgroup.relIndex_top_right] at h2
   have hidx := (unipSub_ch615 K).card_mul_index
-  rw [hcU, card_sl2_field_ch615] at hidx
+  rw [hcU, card_specialLinear_two] at hidx
   have hpos : 0 < Nat.card K := Nat.card_pos
   have heq : (unipSub_ch615 K).index = Nat.card K ^ 2 - 1 :=
     Nat.eq_of_mul_eq_mul_left hpos hidx
@@ -285,23 +271,6 @@ theorem false_of_blk_ch615 (hK : ∃ s : Finset K, s.card = 4) {φ : SL(2, K) �
   have hf : Function.Injective f := fun a b h => hφ (congrArg Subtype.val h)
   exact not_isSolvable_sl2_ch615 hK (Group.isSolvable_of_isSolvable_injective hf)
 
-theorem conj_mem_unitriangular_ch615 {n : ℕ} {b u : SpecialLinearGroup (Fin n) K}
-    (hb : b ∈ upperTriangular n K) (hu : u ∈ unitriangular n K) :
-    b * u * b⁻¹ ∈ unitriangular n K := by
-  have hb' := mem_upperTriangular_iff_isUpperTriangular.mp hb
-  have huB := unitriangular_le_upperTriangular n K hu
-  have hu' := mem_upperTriangular_iff_isUpperTriangular.mp huB
-  have hbi := coe_inv_isUpperTriangular hb'
-  refine ⟨(upperTriangular n K).mul_mem ((upperTriangular n K).mul_mem hb huB)
-    ((upperTriangular n K).inv_mem hb), fun i => ?_⟩
-  have e : ((b * u * b⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) =
-      (b : Matrix (Fin n) (Fin n) K) * (u : Matrix (Fin n) (Fin n) K) *
-        ((b⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) := rfl
-  refine (congrFun (congrFun e i) i).trans ?_
-  rw [mul_apply_self_of_isUpperTriangular (hb'.mul hu') hbi,
-    mul_apply_self_of_isUpperTriangular hb' hu', hu.2 i, mul_one]
-  exact coe_inv_apply_self_of_isUpperTriangular hb' i
-
 theorem signedPermutation_one_ch615 {n : ℕ} : signedPermutation n K 1 = 1 := by
   ext a b
   by_cases h : a = b <;>
@@ -343,34 +312,34 @@ theorem le_upperTriangular_of_isSolvable_ch615 (hK : ∃ s : Finset K, s.card = 
   · exfalso
     have hL : ∀ s : K, SpecialLinearGroup.transvection (show (1 : Fin 3) ≠ 0 by decide) s ∈ S := by
       intro s
-      have h1 := hconj _ (transvection_mem_unitriangular h01
+      have h1 := hconj _ (K1.transvection_mem_unitriangular h01
         ((c (w⁻¹ 0) : K) * (c (w⁻¹ 1) : K)⁻¹ * s))
       rw [monomial_conj_transvection (M := signedPermutation 3 K w) hc h01.ne] at h1
       convert h1 using 1
       apply Subtype.ext
-      simp only [SpecialLinearGroup.transvection_coe, perm_apply_inv]
+      simp only [SpecialLinearGroup.transvection_coe, evenb_apply_inv_self]
       congr 1
       field_simp [(c (w⁻¹ 0)).ne_zero, (c (w⁻¹ 1)).ne_zero]
     exact false_of_blk_ch615 hK blkLo_injective_ch615 hSsolv
       (fun t => by
         rw [blkLo_up_ch615]
-        exact hUS _ (transvection_mem_unitriangular (by decide) t))
+        exact hUS _ (K1.transvection_mem_unitriangular (by decide) t))
       (fun t => by rw [blkLo_low_ch615]; exact hL t)
   · exfalso
     have hL : ∀ s : K, SpecialLinearGroup.transvection (show (2 : Fin 3) ≠ 1 by decide) s ∈ S := by
       intro s
-      have h1 := hconj _ (transvection_mem_unitriangular h12
+      have h1 := hconj _ (K1.transvection_mem_unitriangular h12
         ((c (w⁻¹ 1) : K) * (c (w⁻¹ 2) : K)⁻¹ * s))
       rw [monomial_conj_transvection (M := signedPermutation 3 K w) hc h12.ne] at h1
       convert h1 using 1
       apply Subtype.ext
-      simp only [SpecialLinearGroup.transvection_coe, perm_apply_inv]
+      simp only [SpecialLinearGroup.transvection_coe, evenb_apply_inv_self]
       congr 1
       field_simp [(c (w⁻¹ 1)).ne_zero, (c (w⁻¹ 2)).ne_zero]
     exact false_of_blk_ch615 hK blkHi_injective_ch615 hSsolv
       (fun t => by
         rw [blkHi_up_ch615]
-        exact hUS _ (transvection_mem_unitriangular (by decide) t))
+        exact hUS _ (K1.transvection_mem_unitriangular (by decide) t))
       (fun t => by rw [blkHi_low_ch615]; exact hL t)
 
 theorem borel_unitriangular_ch615 (hK : ∃ s : Finset K, s.card = 4) {R : Subgroup SL(3, K)}

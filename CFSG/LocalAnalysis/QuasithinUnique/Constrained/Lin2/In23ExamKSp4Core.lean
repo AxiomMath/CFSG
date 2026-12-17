@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticCoverFourModel
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal_2
 
 public section
 
@@ -51,17 +53,10 @@ theorem exists_sq_add_sq (h4 : 4 ≤ Nat.card F) (w : F) :
   rw [hz, ← huv]
   linear_combination (-(u * v)) * h2
 
-theorem exists_sq (w : F) : ∃ z : F, z ^ 2 = w := by
-  obtain ⟨z, hz⟩ := FiniteField.isSquare_of_char_two (F := F) (ringChar.eq F 2) w
-  exact ⟨z, by rw [hz, sq]⟩
-
 omit [Finite F] in
 theorem tauS_mul_tauS_inv (b c d b' c' d' : F) :
     tauS b c d * (tauS b' c' d')⁻¹ = tauS (b + b') (c + c') (d + d') := by
   rw [tauS_inv, tauS_mul_tauS, CharTwo.neg_eq, CharTwo.neg_eq, CharTwo.neg_eq]
-
-omit [Finite F] [CharP F 2] in
-theorem lam_mul_lam (a a' : F) : lam a * lam a' = lam (a + a') := lam_mul a a'
 
 omit [Finite F] in
 theorem D0_mul (b c a b' c' a' : F) :
@@ -71,7 +66,7 @@ theorem D0_mul (b c a b' c' a' : F) :
     _ = tauS b c 0 * (tauS b' c' 0 * lam a) * lam a' := by rw [lam_mul_tauS_zero]
     _ = (tauS b c 0 * tauS b' c' 0) * (lam a * lam a') := by group
     _ = tauS (b + b') (c + c') 0 * lam (a + a') := by
-      rw [tauS_mul_tauS, lam_mul_lam, add_zero]
+      rw [tauS_mul_tauS, SymplecticFour.lam_mul, add_zero]
 
 omit [Finite F] in
 theorem isElemAbelian_of_D0 {R₀ : Subgroup (StatedSp 2 F)}
@@ -219,7 +214,7 @@ theorem eq_unipotent_of_normalized (h4 : 4 ≤ Nat.card F) {R₀ : Subgroup (Sta
     intro x
     by_cases hx : x = 0
     · rw [hx, tauS_zero]; exact R₀.one_mem
-    · obtain ⟨z, hz⟩ := exists_sq x
+    · obtain ⟨z, hz⟩ := exists_sq_eq x
       have hz0 : z ≠ 0 := fun h => hx (by rw [← hz, h]; ring)
       have h := hT ![Units.mk0 z hz0, 1] _ hZb1
       rw [torus_conj_tauS] at h

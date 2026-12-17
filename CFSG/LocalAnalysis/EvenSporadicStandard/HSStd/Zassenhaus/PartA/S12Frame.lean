@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S12A6
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PairAction
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -45,12 +46,6 @@ section Transport
 
 variable {N : Type*} [Group N]
 
-theorem map_center_mem (φ : MulAut N) {z : N} (hz : z ∈ center N) : φ z ∈ center N := by
-  rw [mem_center_iff] at hz ⊢
-  intro g
-  have := congrArg φ (hz (φ.symm g))
-  simpa using this
-
 theorem exists_alpha (π : N →* alternatingGroup (Fin 6)) (hs : Function.Surjective π)
     (hk : π.ker = center N) (φ : MulAut N) :
     ∃ α : MulAut (alternatingGroup (Fin 6)), ∀ n, α (π n) = π (φ n) := by
@@ -58,7 +53,7 @@ theorem exists_alpha (π : N →* alternatingGroup (Fin 6)) (hs : Function.Surje
     intro ψ n hn
     rw [hk] at hn
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply]
-    have : ψ n ∈ center N := map_center_mem ψ hn
+    have : ψ n ∈ center N := mulAut_mem_center ψ hn
     rw [← hk] at this
     exact this
   let ri := Function.surjInv hs

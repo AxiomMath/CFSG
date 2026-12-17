@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.H13.L32NSet14
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -94,29 +95,13 @@ theorem card_map_of_simple {N : Subgroup X} [N.Normal] (hN : Nat.Coprime 3 (Nat.
   rw [h3', ← mul_assoc] at h2
   exact (Nat.eq_of_mul_eq_mul_right (pow_pos two_pos c) h2).symm
 
-theorem odd_mul_two_pow_eq {r m d c : ℕ} (hr : Odd r) (hm : Odd m) (h : r * 2 ^ d = m * 2 ^ c) :
-    r = m := by
-  have key : ∀ {r m d c : ℕ}, Odd r → d ≤ c → r * 2 ^ d = m * 2 ^ c → r = m := by
-    intro r m d c hr hdc h
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hdc
-    have h' : r * 2 ^ d = 2 ^ k * m * 2 ^ d := by rw [h, pow_add]; ring
-    have h1 : r = 2 ^ k * m := Nat.eq_of_mul_eq_mul_right (pow_pos two_pos d) h'
-    rcases k with _ | k
-    · simpa using h1
-    · exfalso
-      rw [h1, pow_succ, mul_comm (2 ^ k) 2, mul_assoc] at hr
-      exact (Nat.not_even_iff_odd.mpr hr) (even_two_mul _)
-  rcases le_total d c with hdc | hcd
-  · exact key hr hdc h
-  · exact (key hm hcd h.symm).symm
-
 theorem card_eq_odd_mul {M S : Subgroup X} (hM : M.Normal) (hS2 : IsPGroup 2 ↥S)
     (hSi : ¬ 2 ∣ S.index) (hMS : M ⊔ S = ⊤) {m c : ℕ} (hm : Odd m)
     (hMc : Nat.card ↥M = m * 2 ^ c) : Nat.card X = m * Nat.card ↥S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hSM : S ≤ Subgroup.normalizer (M : Set X) :=
     le_top.trans (Subgroup.normalizer_eq_top_iff.mpr hM).ge
-  have h1 := L32NSet14.card_sup_mul_card_inf hSM
+  have h1 := L32A.TJ1.card_sup_mul_card_inf hSM
   rw [sup_comm, hMS, Subgroup.card_top] at h1
   obtain ⟨d, hd⟩ := (hS2.to_le (inf_le_left : S ⊓ M ≤ S)).exists_card_eq
   have h2 := S.card_mul_index

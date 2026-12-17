@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecHHall
 public import CFSG.Quasithin.Vol2.Ch11SecHInputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,38 +50,6 @@ structure Data (T L I : Subgroup G) (n : ℕ) (V₁ H : Subgroup G) (g h y : G) 
   yodd : Odd (orderOf y)
   yne : y ≠ 1
 
-omit [Finite G] in
-theorem conj_mem_centralizer {W : Subgroup G} {x z : G}
-    (hx : x ∈ Subgroup.normalizer (W : Set G)) (hz : z ∈ Subgroup.centralizer (W : Set G)) :
-    x * z * x⁻¹ ∈ Subgroup.centralizer (W : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hz ⊢
-  intro w hw
-  have hw' : x⁻¹ * w * x ∈ W := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hx) w).mp hw
-    simpa using this
-  have := hz _ hw'
-  calc w * (x * z * x⁻¹) = x * ((x⁻¹ * w * x) * z) * x⁻¹ := by group
-    _ = x * (z * (x⁻¹ * w * x)) * x⁻¹ := by rw [this]
-    _ = x * z * x⁻¹ * w := by group
-
-omit [Finite G] in
-theorem le_normalizer_inf_centralizer {X W : Subgroup G}
-    (hX : X ≤ Subgroup.normalizer (W : Set G)) :
-    X ≤ Subgroup.normalizer ((X ⊓ Subgroup.centralizer (W : Set G) : Subgroup G) : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · intro hz
-    exact ⟨X.mul_mem (X.mul_mem hx hz.1) (X.inv_mem hx), conj_mem_centralizer (hX hx) hz.2⟩
-  · intro hz
-    have h1 := conj_mem_centralizer (Subgroup.inv_mem _ (hX hx)) hz.2
-    have h2 : x⁻¹ * (x * z * x⁻¹) * x⁻¹⁻¹ = z := by group
-    rw [h2] at h1
-    have h3 := X.mul_mem (X.mul_mem (X.inv_mem hx) hz.1) (X.inv_mem (X.inv_mem hx))
-    rw [h2] at h3
-    exact ⟨h3, h1⟩
-
 namespace Cfg
 
 variable {T L I : Subgroup G} {n : ℕ} {V₁ H : Subgroup G} {g h : G}
@@ -98,7 +67,7 @@ theorem centralizer_VZ_le (h1135 : Stmt11_3_5) (h1136 : Stmt11_3_6) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hKC := SecC.inf_centralizer_VZ_eq h1135 h1136 c.s.hyp c.s.hV₁ c.s.h31 c.s.hnot
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-    (le_normalizer_inf_centralizer (SecC.le_normalizer_VZ T H)) ?_
+    (normalizer_inf_centralizer (le_normalizer_VZ T H)) ?_
   rintro ⟨x, hx⟩
   obtain ⟨e, he⟩ := two_of_sup c.s.hyp.fsu.sylow.1
     (c.s.T_le.trans (le_normalizer_oTwoUpper H)) x (c.s.sup_eq.ge hx.1)

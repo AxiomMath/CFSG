@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1TwoCommonB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,15 +12,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 section Outer
 
 variable {W : Type} [CommGroup W] [Finite W] {X H : Subgroup (MulAut W)} {J₀ J₁ : Subgroup W}
-
-private lemma s16e_twoO_two_mul_le {Γ : Type} [Group Γ] [Finite Γ] {H N : Subgroup Γ}
-    (hlt : H < N) : 2 * Nat.card H ≤ Nat.card N := by
-  have h1 : Nat.card H ∣ Nat.card N := Subgroup.card_dvd_of_le hlt.le
-  have h2 : Nat.card H < Nat.card N := Subgroup.card_lt_of_lt hlt
-  by_contra hcon
-  have h3 : Nat.card N < 2 * Nat.card H := not_le.1 hcon
-  have := Nat.eq_of_dvd_of_lt_two_mul (Nat.card_pos.ne') h1 h3
-  omega
 
 private lemma s16e_twoO_mul_injective {Γ : Type} [Group Γ] {K N : Subgroup Γ}
     (h : K ⊓ N = ⊥) :
@@ -54,26 +46,6 @@ private lemma s16e_twoO_sup_of_card {Γ : Type} [Group Γ] [Finite Γ] {X K N : 
   rw [← this]
   exact Subgroup.mul_mem_sup k.2 n.2
 
-omit [Finite W] in
-private lemma s16e_twoO_map_mul (x y : MulAut W) (I : Subgroup W) :
-    I.map (x * y).toMonoidHom = (I.map y.toMonoidHom).map x.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-omit [Finite W] in
-private lemma s16e_twoO_mem_stabSub {U : Subgroup W} {g : MulAut W}
-    (hg : U.map g.toMonoidHom = U) : g ∈ stabSub U := by
-  rw [mem_stabSub]
-  intro u
-  constructor
-  · intro hu
-    obtain ⟨v, hv, hvu⟩ := Subgroup.mem_map.1 (hg.ge hu)
-    have : v = u := g.injective hvu
-    rw [← this]
-    exact hv
-  · intro hu
-    exact hg.le (Subgroup.mem_map_of_mem g.toMonoidHom hu)
-
 private lemma s16e_twoO_mem_cent_of_fix (F : Cfg2Setting X H J₀ J₁) {c : MulAut W}
     (hcX : c ∈ X) (hfix : ∀ u ∈ J₀, c u = u) : c ∈ s16e_two_cent X H := by
   refine ⟨hcX, ?_⟩
@@ -92,11 +64,11 @@ private lemma s16e_twoO_exists_stab (F : Cfg2Setting X H J₀ J₁)
   have hI := s16e_two_map_mem_irrSet F hx F.irr₀
   obtain ⟨k, hk, hkI⟩ := s16e_two_transitive_of_three_dvd F hE₀ hE₁ h3 _ hI J₀ F.irr₀
   refine ⟨k, hk, ?_⟩
-  rw [s16e_twoO_map_mul]
+  rw [yc_map_mul]
   exact hkI.symm
 
 omit [Finite W] in
-private lemma s16e_twoO_autSub_le_normalizer (F : Cfg2Setting X H J₀ J₁) :
+public lemma s16e_twoO_autSub_le_normalizer (F : Cfg2Setting X H J₀ J₁) :
     autSub X J₀ ≤ Subgroup.normalizer (autSub H J₀ : Set (MulAut ↥J₀)) := by
   have hnorm : ∀ y ∈ X, ∀ h ∈ H, y * h * y⁻¹ ∈ H := fun y hy h hh => by
     have := Subgroup.mem_map_of_mem (MulAut.conj y).toMonoidHom hh
@@ -157,7 +129,7 @@ theorem s16e_two_sup_of_outer (F : Cfg2Setting X H J₀ J₁) (hHX : H ≤ X)
     omega
   have hlt : H < s16e_two_fixIrr X H :=
     lt_of_le_of_ne (s16e_two_le_fixIrr hHX) (fun h => htH (h.ge htN))
-  have h2 : 2 * Nat.card H ≤ Nat.card (s16e_two_fixIrr X H) := s16e_twoO_two_mul_le hlt
+  have h2 : 2 * Nat.card H ≤ Nat.card (s16e_two_fixIrr X H) := card_ge_of_lt hlt
   refine ⟨s16e_twoO_sup_of_card (inf_le_left : s16e_two_cent X H ≤ X) (fun x hx => hx.1)
     (s16e_two_cent_inf_fixIrr F hE₀ hE₁) ?_, hlt⟩
   calc Nat.card ↥X ≤ 2 * Nat.card ↥(s16e_two_cent X H) * Nat.card ↥H := hcard
@@ -182,7 +154,7 @@ theorem s16e_two_equiv_aut_of_outer (F : Cfg2Setting X H J₀ J₁)
     rw [s16e_two_cent_inf_fixIrr F hE₀ hE₁, Subgroup.mem_bot] at h1
     exact Subtype.ext h1
   have hbij : Function.Bijective φ :=
-    hφ.bijective_of_nat_card_le (hAut.trans (s16e_twoO_two_mul_le hlt))
+    hφ.bijective_of_nat_card_le (hAut.trans (card_ge_of_lt hlt))
   exact ⟨MulEquiv.ofBijective φ hbij⟩
 
 theorem s16e_two_sup_H_of_inner {Γ : Type*} [Group Γ] {X H : Subgroup Γ} (hHX : H ≤ X)
@@ -366,7 +338,7 @@ theorem s16e_two_equiv_normalizer_of_outer (F : Cfg2Setting X H J₀ J₁) (_hHX
     rw [s16e_two_cent_inf_fixIrr F hE₀ hE₁, Subgroup.mem_bot] at h2
     exact Subtype.ext h2
   have hbij : Function.Bijective ρ' :=
-    hρ'inj.bijective_of_nat_card_le (hN.trans (s16e_twoO_two_mul_le hlt))
+    hρ'inj.bijective_of_nat_card_le (hN.trans (card_ge_of_lt hlt))
   exact ⟨MulEquiv.ofBijective ρ' hbij⟩
 
 end Outer

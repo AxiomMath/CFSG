@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GH74.GLS.C3.Layer1.St1PumpCalc
 public import CFSG.GH74.Generic.BProg.Stability
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -27,10 +28,10 @@ theorem barMk_eq_one_of_incl {X Y : Subgroup G} (hle : Y ≤ X) (w : ↥Y)
     have h1 : Nat.card (N.map (Subgroup.inclusion hle)) = Nat.card N :=
       Subgroup.card_map_of_injective (Subgroup.inclusion_injective hle)
     rw [← h1]
-    exact Odd.of_dvd_nat (odd_card_pPrimeCore ↥X)
+    exact Odd.of_dvd_nat (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥X)
       (Subgroup.card_dvd_of_le (Subgroup.map_comap_le _ _))
   have hle2 : N ≤ pPrimeCore 2 ↥Y :=
-    CFSG.GroupTheory.le_pPrimeCore_of_normal hNn (Nat.coprime_two_left.2 hodd)
+    LocalAnalysis.ComponentInitial.le_pPrimeCore hNn (Nat.coprime_two_left.2 hodd)
   exact (QuotientGroup.eq_one_iff w).mpr
     (hle2 ((QuotientGroup.eq_one_iff (Subgroup.inclusion hle w)).mp hw))
 
@@ -69,7 +70,7 @@ theorem mem_normalizer_of_normalizes_Lam {b u g : G} {J Λ : Subgroup G}
   obtain ⟨hJC, hJ2⟩ := isPCompIn_two_iff.mp hJ
   have hΛJ : Λ ≤ J := hΛ.le.trans inf_le_left
   have hsub : (J.subgroupOf (centralizer ({b} : Set G))).IsSubnormal :=
-    Components.mathlib_subnormal_of_chain hJ2.1 Subgroup.IsSubnormal.top
+    Open.IsSubnormal.mathlib hJ2.1 Subgroup.IsSubnormal.top
   have himg : (J.subgroupOf (centralizer ({b} : Set G))).map
         (barMk ↥(centralizer ({b} : Set G))) =
       (Λ.subgroupOf (centralizer ({b} : Set G))).map (barMk ↥(centralizer ({b} : Set G))) := by
@@ -77,7 +78,7 @@ theorem mem_normalizer_of_normalizes_Lam {b u g : G} {J Λ : Subgroup G}
     · rintro _ ⟨m, hm, rfl⟩
       obtain ⟨l, hl, o, ho, hlo⟩ := hΛ.cover (m : G) (Subgroup.mem_subgroupOf.mp hm)
       have hlC : l ∈ centralizer ({b} : Set G) := hJC (hΛJ hl)
-      have hoC : o ∈ centralizer ({b} : Set G) := hJC (TwoThin.pPrimeCoreOf_le J ho)
+      have hoC : o ∈ centralizer ({b} : Set G) := hJC (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le J ho)
       have ho1 := barMk_eq_one_of_mem_pPrimeCoreOf hJC hsub ho hoC
       refine ⟨⟨l, hlC⟩, Subgroup.mem_subgroupOf.mpr hl, ?_⟩
       have hm : m = ⟨l, hlC⟩ * ⟨o, hoC⟩ := Subtype.ext hlo
@@ -98,7 +99,7 @@ theorem cSec_J_of_act_trivial' {z u : G} {J Λ : Subgroup G} (hΛ : IsLam z u J 
   have hΛY : Λ ≤ centralizer ({u} : Set G) := hΛ.le.trans inf_le_right
   obtain ⟨φ, hφs, hφo, hφρ⟩ := exists_phi hΛJ hΛY hΛ.cover
   have hcX : c ∈ normalizer ((J ⊓ centralizer ({u} : Set G) : Subgroup G) : Set G) :=
-    TwoThin.mem_normalizer_inf hcJ (Subgroup.le_normalizer hcu)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hcJ (Subgroup.le_normalizer hcu)
   have hcO : c ∈ normalizer (pPrimeCoreOf 2 J : Set G) := mem_normalizer_pPrimeCoreOf hcJ
   refine ⟨hcJ, hcO, fun k hk => ?_⟩
   obtain ⟨l, hl, o', ho', rfl⟩ := hΛ.cover k hk

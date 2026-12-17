@@ -9,6 +9,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL4
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL4Cases
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL4Kill
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedGraphSymm
+import CFSG.TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.InverseTranspose
 
 public section
 
@@ -45,13 +46,6 @@ theorem ka_outc_det_sq {F : Type} [Field F] {A : GL (Fin 4) F} {c : Fˣ}
     (hA : A * A = GeneralLinearGroup.scalar (Fin 4) c) :
     Matrix.GeneralLinearGroup.det A * Matrix.GeneralLinearGroup.det A = c ^ 4 := by
   rw [← map_mul, hA, Matrix.GeneralLinearGroup.det_scalar, Fintype.card_fin]
-
-theorem ka_outc_det_inverseTranspose {F : Type} [Field F] (A : GL (Fin 4) F) :
-    Matrix.GeneralLinearGroup.det (Matrix.GeneralLinearGroup.inverseTranspose A) =
-      (Matrix.GeneralLinearGroup.det A)⁻¹ := by
-  apply Units.ext
-  rw [Matrix.GeneralLinearGroup.val_det_apply, Matrix.GeneralLinearGroup.coe_inverseTranspose,
-    Matrix.det_transpose, ← Matrix.GeneralLinearGroup.val_det_apply, map_inv]
 
 theorem ka_outc_conjAut_inner_of_det {F : Type} [Field F] [Finite F] (M : GL (Fin 4) F) (μ : Fˣ)
     (h : Matrix.GeneralLinearGroup.det M = μ ^ 4) :

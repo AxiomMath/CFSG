@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.E8PilotSwapCT
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotMainLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotSwapBLift
 public import CFSG.LieType.Steinberg.CentralExt.FieldFourMultiplier
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,7 +20,7 @@ open CFSG.Quasithin (perfectCore)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.SeitzReduction.F4Pilot (centralizerPerfectCore OddSchurTrivial SwapComponentData
   swapDiagHom swapDiagHom_injective range_swapDiagHom swapLift_decomposition
-  oddCore_quotient_oddCore_eq_bot_of_finite map_subtype_map_conj)
+  oddCore_quotient_oddCore_eq_bot_of_finite)
 open E6Pilot (modelToG mem_modelToG symm_mem_modelToG)
 open CFSG.LieType.Steinberg.Minuscule (e7Data_valid)
 
@@ -142,8 +145,8 @@ theorem exists_swapDecomposition_high {t : G} {f : ℕ} (hw : E8Work L K t f) (h
       Kc ⊔ Kc.map (MulAut.conj t).toMonoidHom = neighbourCore e .high ∧
       neighbourCore e .high ⊓ centralizer ({t} : Set G) =
         modelToG e ((E8Neighbour.high.levi K).map (adjointGroup .E8 K).subtype) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hw.card_eq
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have htC := hw.mem_centralizer
   have htt : t * t = 1 := by rw [← sq, ← hw.orderOf_eq, pow_orderOf_eq_one]
   have hKt := hw.inf_eq e
@@ -182,9 +185,9 @@ theorem exists_swapDecomposition_high {t : G} {f : ℕ} (hw : E8Work L K t f) (h
       (((e7Levi K).map e.symm.toMonoidHom).equivMapOfInjective L.subtype L.subtype_injective)
   let eD' : e7Levi K ≃* D.subgroupOf H := eD.trans (subgroupOfEquivOfLe hDH).symm
   have hD'q : CFSG.Open.IsQuasisimple (D.subgroupOf H) :=
-    F4Pilot.isQuasisimple_open_of_mulEquiv eD' isQuasisimple_open_e7Levi
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eD' isQuasisimple_open_e7Levi
   have hD'Z : center (D.subgroupOf H) = ⊥ :=
-    F4Pilot.center_eq_bot_congr eD' center_e7Levi_eq_bot
+    center_eq_bot_congr eD' center_e7Levi_eq_bot
   let eDb : D.subgroupOf H ≃* Db :=
     F4Pilot.mapMkEquivOfInfEqBot (oddCore H) (D.subgroupOf H)
       (F4Pilot.inf_oddCore_eq_bot hD'q hD'Z)
@@ -199,7 +202,7 @@ theorem exists_swapDecomposition_high {t : G} {f : ℕ} (hw : E8Work L K t f) (h
   set Kh := F4Pilot.oddCoreLift Kb with hKhdef
   have hKct : (Kh.map H.subtype).map (MulAut.conj t).toMonoidHom =
       (Kh.map (MulAut.conj t').toMonoidHom).map H.subtype :=
-    (map_subtype_map_conj Kh t').symm
+    (map_subtype_conj Kh t').symm
   have hc1 : (Kh.map H.subtype).map (MulAut.conj t).toMonoidHom ≤
       centralizer ((Kh.map H.subtype : Subgroup G) : Set G) := by
     rw [hKct]

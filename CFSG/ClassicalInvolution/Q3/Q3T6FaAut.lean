@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T6AutConj
 public import CFSG.ClassicalInvolution.AschTight.S19KUni
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,11 +15,6 @@ open scoped MatrixGroups
 section Aut
 
 variable {F : Type} [Field F] [Finite F]
-
-theorem Fa.nonempty_ringEquiv_zmod_three (hF : Nat.card F = 3) : Nonempty (F ≃+* ZMod 3) := by
-  have := Fintype.ofFinite F
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact ⟨FiniteField.ringEquivOfCardEq (by rw [← Nat.card_eq_fintype_card, hF, ZMod.card])⟩
 
 omit [Finite F] in
 private theorem sl2_aut_eq_conj_of_ringEquiv (ρ : F ≃+* ZMod 3) (α : MulAut SL(2, F)) :
@@ -53,7 +49,7 @@ private theorem sl2_aut_eq_conj_of_ringEquiv (ρ : F ≃+* ZMod 3) (α : MulAut 
 
 theorem Fa.sl2_aut_eq_conj_of_card_three (hF : Nat.card F = 3) (α : MulAut SL(2, F)) :
     ∃ G : GL (Fin 2) F, ∀ b : SL(2, F), α b = conjSL G b := by
-  obtain ⟨ρ⟩ := Fa.nonempty_ringEquiv_zmod_three hF
+  obtain ⟨ρ⟩ := nonempty_ringEquiv_zmod_three hF
   exact sl2_aut_eq_conj_of_ringEquiv ρ α
 
 omit [Finite F] in

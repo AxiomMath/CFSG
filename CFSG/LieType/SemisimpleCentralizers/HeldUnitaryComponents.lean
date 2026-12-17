@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.SemisimpleCentralizers.HeldLinearComponents
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -62,34 +64,18 @@ theorem commutatorElement_mem_heldSU {a : ℕ} {M : Type} [Field M] {τ : M ≃+
   rw [commutatorElement_def]
   exact mul_mem (mul_mem (mul_mem hx hy) (inv_mem hx)) (inv_mem hy)
 
-theorem mul_comm_GL_of_le_one {M : Type} [Field M] {a : ℕ} (ha : a ≤ 1) (x y : GL (Fin a) M) :
-    x * y = y * x := by
-  interval_cases a
-  · exact Units.ext (Subsingleton.elim _ _)
-  · apply Units.ext
-    ext i j
-    fin_cases i
-    fin_cases j
-    simp [Matrix.mul_apply, mul_comm]
-
 end Unitary
 
 theorem not_isQuasisimple_of_mulEquiv {Γ Γ' : Type*} [Group Γ] [Group Γ'] (e : Γ ≃* Γ')
     (h : ∀ x y : Γ', x * y = y * x) : ¬ CFSG.Open.IsQuasisimple Γ :=
-  not_isQuasisimple_of_comm fun x y => e.injective (by rw [map_mul, map_mul]; exact h _ _)
-
-theorem comap_equiv_of_injective_le_range {G G' : Type*} [Group G] [Group G'] (f : G →* G')
-    (hf : Function.Injective f) (T : Subgroup G') (hT : T ≤ f.range) :
-    Nonempty (↥(T.comap f) ≃* ↥T) :=
-  ⟨(Subgroup.equivMapOfInjective (T.comap f) f hf).trans
-    (MulEquiv.subgroupCongr (by rw [Subgroup.map_comap_eq, inf_eq_right.mpr hT]))⟩
+  Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp.TensorAux.not_isQuasisimple_of_comm fun x y => e.injective (by rw [map_mul, map_mul]; exact h _ _)
 
 theorem triv_comap {G G' : Type*} [Group G] [Group G'] (f : G →* G')
     (hf : Function.Injective f) (T : Subgroup G') (hT : T ≤ f.range)
     (hTt : ∀ X : Subgroup T, CFSG.Open.IsComponentOf X ⊤ → X = ⊤) :
     ∀ X : Subgroup (T.comap f), CFSG.Open.IsComponentOf X ⊤ → X = ⊤ := by
   intro X hX
-  obtain ⟨e⟩ := comap_equiv_of_injective_le_range f hf T hT
+  obtain ⟨e⟩ := nonempty_comap_mulEquiv f hf T hT
   have hXe := (CFSG.ComponentClassification.LocalComponents.equiv_iff e X).2 hX
   exact eq_top_of_map_equiv_eq_top e X (hTt _ hXe)
 
@@ -128,7 +114,7 @@ theorem component_eq_factor_image {ι : Type} [Fintype ι] [DecidableEq ι] {H :
   obtain ⟨i, hi⟩ := exists_factor_of_isComponentOf_top (H := H) hJ
   refine ⟨i, ?_⟩
   have hle : J ≤ (S i).map (MonoidHom.mulSingle H i) := by
-    have h1 := commutator_eq_self_of_isComponentOf_top hJ
+    have h1 := AGLEmbedding.commutator_eq_self_of_component hJ
     have h2 := Subgroup.commutator_mono hi hi
     rw [h1] at h2
     exact h2.trans (commutator_factorSub_le (H := H) (S i) (hS i))
@@ -168,7 +154,7 @@ theorem exists_blockSub {Γ : Type} [Group Γ] {Q : ℕ} (hSU0 : SUComponentsTri
       rw [Subgroup.mem_comap, map_commutatorElement]
       exact commutatorElement_mem_heldSU (ε x).2 (ε y).2
     · exact triv_comap f hf _ hle (fun X hX => hSU a (Q ^ d) M τ hτ hcard hτQ X hX)
-    · obtain ⟨eS⟩ := comap_equiv_of_injective_le_range f hf _ hle
+    · obtain ⟨eS⟩ := nonempty_comap_mulEquiv f hf _ hle
       exact ⟨eS⟩
   ·
     let f : Γ →* GL (Fin b) M := ε.toMonoidHom
@@ -181,7 +167,7 @@ theorem exists_blockSub {Γ : Type} [Group Γ] {Q : ℕ} (hSU0 : SUComponentsTri
       rw [Subgroup.mem_comap, map_commutatorElement]
       exact commutatorElement_mem_statedSL _ _
     · exact triv_comap f hf _ hle (fun X hX => hSL b M X hX)
-    · obtain ⟨eS⟩ := comap_equiv_of_injective_le_range f hf _ hle
+    · obtain ⟨eS⟩ := nonempty_comap_mulEquiv f hf _ hle
       exact ⟨eS⟩
 
 theorem held_unitary_components (hSU : SUComponentsTrivial) (hSL : SLComponentsTrivial)
@@ -252,3 +238,64 @@ theorem held_unitary_components (hSU : SUComponentsTrivial) (hSL : SLComponentsT
 end CFSG.LieType.SemisimpleCentralizers.Held
 
 end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.K1419
+open CFSG.Open
+open Matrix
+open CFSG.LieType.SemisimpleCentralizers.Held
+
+public theorem component_heldGU_eq_heldSU (hSU : SUComponentsTrivial)
+    {a Q : ℕ} {E : Type} [Field E] [Finite E] {τ : E ≃+* E} {hτ : ∀ x, τ (τ x) = x}
+    (hcard : Nat.card E = Q ^ 2) (hτQ : ∀ x, τ x = x ^ Q)
+    {J : Subgroup (GL (Fin a) E)} (hJ : IsComponentOf J (heldGU a E τ hτ)) :
+    J = heldSU a E τ hτ := by
+  have hle : J ≤ heldSU a E τ hτ := by
+    have hperf : Group.IsPerfect ↥J := Group.isPerfect_def.mpr hJ.2.2.1
+    have hcomm : ⁅J, J⁆ ≤ ⁅heldGU a E τ hτ, heldGU a E τ hτ⁆ :=
+      Subgroup.commutator_mono hJ.1 hJ.1
+    have hGU : ⁅heldGU a E τ hτ, heldGU a E τ hτ⁆ ≤ heldSU a E τ hτ :=
+      Subgroup.commutator_le.mpr fun x hx y hy => commutatorElement_mem_heldSU hx hy
+    rw [Subgroup.isPerfect_iff.mp hperf] at hcomm
+    exact hcomm.trans hGU
+  have hsub : CFSG.Open.IsSubnormal J (heldSU a E τ hτ) := by
+    have h := CFSG.Open.IsSubnormal.inf_of_le hJ.2.1
+      (inf_le_left : heldSU a E τ hτ ≤ heldGU a E τ hτ)
+    change CFSG.Open.IsSubnormal (J ⊓ heldSU a E τ hτ) (heldSU a E τ hτ) at h
+    rwa [inf_eq_left.mpr hle] at h
+  have hcomp : IsComponentOf J (heldSU a E τ hτ) := ⟨hle, hsub, hJ.2.2⟩
+  have htop : (J.subgroupOf (heldSU a E τ hτ)) = ⊤ :=
+    hSU a Q E τ hτ hcard hτQ _ (LieType.SemisimpleCentralizers.Held.isComponentOf_subgroupOf_top_of hcomp)
+  exact le_antisymm hle (Subgroup.subgroupOf_eq_top.mp htop)
+
+end CFSG.LocalAnalysis.GLTheoremA.K1419
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.LieType.SemisimpleCentralizers.Held (heldGU heldSU)
+
+public theorem typeGU_commutator_le_heldSU {r : ℕ} {E : Type} [Field E] {τ : E ≃+* E}
+    {hτ : ∀ y, τ (τ y) = y} :
+    ⁅(heldGU r E τ hτ : Subgroup (GL (Fin r) E)), heldGU r E τ hτ⁆ ≤ heldSU r E τ hτ := by
+  rw [Subgroup.commutator_le]
+  intro x hx y hy
+  exact CFSG.LieType.SemisimpleCentralizers.Held.commutatorElement_mem_heldSU hx hy
+
+end CFSG.StandardType
+
+namespace CFSG.LocalAnalysis.GLTheoremA.K1419
+open CFSG.Open
+open CFSG.LieType.SemisimpleCentralizers.Held (heldGU heldSU)
+
+public theorem commutator_heldGU_eq_of_perfect {r : ℕ} {E : Type} [Field E]
+    {τ : E ≃+* E} {hτ : ∀ y, τ (τ y) = y}
+    (hperf : Group.IsPerfect ↥(heldSU r E τ hτ)) :
+    ⁅(heldGU r E τ hτ : Subgroup (GL (Fin r) E)), heldGU r E τ hτ⁆ =
+      heldSU r E τ hτ := by
+  refine le_antisymm ?_ ?_
+  · rw [Subgroup.commutator_le]
+    intro x hx y hy
+    exact CFSG.LieType.SemisimpleCentralizers.Held.commutatorElement_mem_heldSU hx hy
+  · rw [← Subgroup.isPerfect_iff.mp hperf]
+    exact Subgroup.commutator_mono inf_le_left inf_le_left
+
+end CFSG.LocalAnalysis.GLTheoremA.K1419

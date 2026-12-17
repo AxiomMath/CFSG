@@ -39,16 +39,6 @@ private theorem qTwoChartTwoThree_diag_inv (c : Fin m → F0ˣ) :
     rw [← qTwoChartTwoThree_diag_mul, mul_inv_cancel, qTwoChartTwoThree_diag_one]
   exact eq_inv_of_mul_eq_one_right h
 
-omit [Finite F0] [CharP F0 2] in
-private theorem qTwoChartTwoThree_diag_const_comm (t : F0ˣ) (u : GL (Fin m) F0) :
-    qTwoChartTwoThree_diag (fun _ : Fin m => t) * u =
-      u * qTwoChartTwoThree_diag (fun _ : Fin m => t) := by
-  apply Units.ext
-  simp only [Units.val_mul, qTwoChartTwoThree_diag]
-  ext i j
-  simp only [Matrix.diagonal_mul, Matrix.mul_diagonal]
-  ring
-
 private def qTwoChartTwoThree_graph (hF0 : Nat.card F0 = 4) (Bs : Subgroup G)
     (ψ : Su F0 2 1 m →* G) : Subgroup (↥Bs × (Fin m → F0ˣ)) where
   carrier := {p | qTwoChartTwoThree_induces ψ (p.1 : G) p.2}

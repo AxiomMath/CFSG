@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M24Clos
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M24Gens
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermExt
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M24Tab
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -25,7 +26,7 @@ theorem sq_of_gen_tabs {gens : List G24}
     ∀ x ∈ Subgroup.closure {g | g ∈ gens}, x * x = 1 :=
   sq_of_gens _ (fun _ hg _ hh =>
     comm_of_tab (n := 24) (hc _ (List.mem_map_of_mem hg) _ (List.mem_map_of_mem hh)))
-    fun g hg => eq_of_tab_eq (n := 24) (by
+    fun g hg => KC.ConjCount.eq_of_tab (n := 24) (by
       rw [tab_mul, tab_one_L]
       exact hsq _ (List.mem_map_of_mem hg))
 
@@ -35,7 +36,7 @@ theorem isE2_of_enum {k : ℕ} {gens : List G24} {L : List (List ℕ)} {par : Li
     (hsq : ∀ g ∈ gens.map (tab 24), compTab g g = List.range 24) (hlen : L.length = 2 ^ k) :
     IsE2 k ↥(Subgroup.closure {x | x ∈ gens}) := by
   obtain ⟨-, hcard, -⟩ := enum_closure (tab 24) tab_one_L tab_mul tab_injective gens h
-  exact PermLat.isElemAbelianOfRank_of_card
+  exact LocalAnalysis.UniquenessCase.PartTwo.sixteenC8SpinStabS_isElemAbelianOfRank_of_card
     (fun x y => Subtype.ext (comm_of_gen_tabs hc x.1 x.2 y.1 y.2))
     (fun x => Subtype.ext (sq_of_gen_tabs hc hsq x.1 x.2)) (hcard.trans hlen)
 
@@ -67,7 +68,7 @@ theorem isExtraspecial2_of_enum {gens : List G24} {L : List (List ℕ)} {par : L
     rw [hzT]
     exact hzc _ ((hmem y.1).mp y.2)
   · apply Subtype.ext
-    apply eq_of_tab_eq (n := 24)
+    apply KC.ConjCount.eq_of_tab (n := 24)
     show tab 24 (z * z) = tab 24 1
     rw [tab_mul, hzT, tab_one_L]
     exact hzz
@@ -77,11 +78,11 @@ theorem isExtraspecial2_of_enum {gens : List G24} {L : List (List ℕ)} {par : L
     rcases hgc _ hgT _ hhT with e | e
     · left
       apply Subtype.ext
-      exact eq_of_tab_eq (n := 24)
+      exact KC.ConjCount.eq_of_tab (n := 24)
         (by rw [Subgroup.coe_mul, Subgroup.coe_mul, tab_mul, tab_mul]; exact e)
     · right
       apply Subtype.ext
-      apply eq_of_tab_eq (n := 24)
+      apply KC.ConjCount.eq_of_tab (n := 24)
       show tab 24 (g.1 * h.1) = tab 24 (z * (h.1 * g.1))
       rw [tab_mul, tab_mul, tab_mul, hzT]
       exact e
@@ -90,13 +91,13 @@ theorem isExtraspecial2_of_enum {gens : List G24} {L : List (List ℕ)} {par : L
     rcases hgsq _ hgT with e | e
     · left
       apply Subtype.ext
-      apply eq_of_tab_eq (n := 24)
+      apply KC.ConjCount.eq_of_tab (n := 24)
       show tab 24 (g.1 * g.1) = tab 24 1
       rw [tab_mul, tab_one_L]
       exact e
     · right
       apply Subtype.ext
-      apply eq_of_tab_eq (n := 24)
+      apply KC.ConjCount.eq_of_tab (n := 24)
       show tab 24 (g.1 * g.1) = tab 24 z
       rw [tab_mul, hzT]
       exact e
@@ -111,10 +112,10 @@ theorem isExtraspecial2_of_enum {gens : List G24} {L : List (List ℕ)} {par : L
     rcases hcen _ hxT hcT with e | e
     · left
       apply Subtype.ext
-      exact eq_of_tab_eq (n := 24) (by rw [e, Subgroup.coe_one, tab_one_L])
+      exact KC.ConjCount.eq_of_tab (n := 24) (by rw [e, Subgroup.coe_one, tab_one_L])
     · right
       apply Subtype.ext
-      exact eq_of_tab_eq (n := 24) (by rw [e, hzT])
+      exact KC.ConjCount.eq_of_tab (n := 24) (by rw [e, hzT])
 
 theorem mem_normalizer_of_enum {gens : List G24} {L : List (List ℕ)} {par : List (ℕ × ℕ)}
     (h : EnumOK 24 (gens.map (tab 24)) L par) {g : G24}
@@ -129,14 +130,14 @@ theorem mem_normalizer_of_enum {gens : List G24} {L : List (List ℕ)} {par : Li
     obtain ⟨s, hs, hsc⟩ := h1 _ ((hmem x).mp hx)
     obtain ⟨y, hy, rfl⟩ := hreach s hs
     have h3 : g * x = y * g :=
-      eq_of_tab_eq (n := 24) (by rw [tab_mul g x, tab_mul y g]; exact hsc)
+      KC.ConjCount.eq_of_tab (n := 24) (by rw [tab_mul g x, tab_mul y g]; exact hsc)
     have h4 : g * x * g⁻¹ = y := by rw [h3]; group
     rwa [h4]
   · intro hx
     obtain ⟨s, hs, hsc⟩ := h2 _ ((hmem (g * x * g⁻¹)).mp hx)
     obtain ⟨y, hy, rfl⟩ := hreach s hs
     have h3 : g * x * g⁻¹ * g = g * y :=
-      eq_of_tab_eq (n := 24) (by rw [tab_mul (g * x * g⁻¹) g, tab_mul g y]; exact hsc)
+      KC.ConjCount.eq_of_tab (n := 24) (by rw [tab_mul (g * x * g⁻¹) g, tab_mul g y]; exact hsc)
     have h4 : g * x = g * y := by simpa [mul_assoc] using h3
     rwa [mul_left_cancel h4]
 

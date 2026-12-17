@@ -37,6 +37,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -71,9 +73,6 @@ structure A2Data {X A : Type*} [Group X] [Group A] (π : X →* A) (c : X) (τ :
   red : ∀ k ∈ K, k * k = 1 → ∃ k' ∈ K, π (k' * k * k'⁻¹) ∈ U
   wit : ∀ a ∈ U, r * a = a * r → ∃ x ∈ U, r * x * r⁻¹ * x = a
 
-theorem inv_eq_self_of_sq {M : Type*} [Group M] {v : M} (hv : v * v = 1) : v⁻¹ = v :=
-  inv_eq_of_mul_eq_one_right hv
-
 @[expose] def conjBy {M : Type*} [Group M] (g v : M) : M := g * v * g⁻¹
 
 theorem conjBy_mul {M : Type*} [Group M] (g a b : M) :
@@ -88,17 +87,6 @@ theorem conjBy_cube {M : Type*} [Group M] {g : M} (h3 : g * g * g = 1) (v : M) :
     group
   rw [this, h3]
   group
-
-theorem six_comm {M : Type*} [Group M] {a b c d e f : M} (hbc : b * c = c * b)
-    (hbe : b * e = e * b) (hde : d * e = e * d) :
-    a * b * (c * d) * (e * f) = a * c * e * (b * d * f) := by
-  calc a * b * (c * d) * (e * f) = a * (b * c) * d * e * f := by simp only [mul_assoc]
-    _ = a * (c * b) * d * e * f := by rw [hbc]
-    _ = a * c * (b * (d * e)) * f := by simp only [mul_assoc]
-    _ = a * c * (b * (e * d)) * f := by rw [hde]
-    _ = a * c * ((b * e) * d) * f := by simp only [mul_assoc]
-    _ = a * c * ((e * b) * d) * f := by rw [hbe]
-    _ = a * c * e * (b * d * f) := by simp only [mul_assoc]
 
 namespace A2Data
 
@@ -158,8 +146,8 @@ theorem sq_of_mem {v : X} (hv : π v ∈ U) : v * v = 1 := by
 theorem comm_of_mem {v w : X} (hv : π v ∈ U) (hw : π w ∈ U) : v * w = w * v := by
   have hvw : π (v * w) ∈ U := by rw [map_mul]; exact h.Um _ hv _ hw
   have h1 := h.sq_of_mem hvw
-  have hv' := inv_eq_self_of_sq (h.sq_of_mem hv)
-  have hw' := inv_eq_self_of_sq (h.sq_of_mem hw)
+  have hv' := inv_eq_of_sq (h.sq_of_mem hv)
+  have hw' := inv_eq_of_sq (h.sq_of_mem hw)
   have h2 : v * w = (v * w)⁻¹ := (inv_eq_of_mul_eq_one_right h1).symm
   rw [h2, mul_inv_rev, hv', hw']
 
@@ -275,7 +263,7 @@ theorem main : ∀ u ∈ K, u * u = 1 → ∃ x : X, (τ x)⁻¹ * x = u := by
     have hτ1U : π (τ (conjBy zt x)) ∈ U := by rw [hτ1]; exact hTmem _ hτxU
     have hτ2U : π (τ (conjBy zt (conjBy zt x))) ∈ U := by
       rw [hτ2]; exact hTmem _ (hTmem _ hτxU)
-    rw [six_comm (h.comm_of_mem hxU hτ1U) (h.comm_of_mem hxU hτ2U) (h.comm_of_mem h1 hτ2U)]
+    rw [tri_comm (h.comm_of_mem hxU hτ1U) (h.comm_of_mem hxU hτ2U) (h.comm_of_mem h1 hτ2U)]
     have e4 : τ x * τ (conjBy zt x) * τ (conjBy zt (conjBy zt x)) =
         τ (x * conjBy zt x * conjBy zt (conjBy zt x)) := by
       rw [map_mul, map_mul]
@@ -297,7 +285,7 @@ theorem main : ∀ u ∈ K, u * u = 1 → ∃ x : X, (τ x)⁻¹ * x = u := by
       rw [h.mul_c3, hn_u', one_mul, hcc3] at hns
       exact h.c1 hns
   refine ⟨k'⁻¹ * x * k', ?_⟩
-  have hτx2 : (τ x)⁻¹ = τ x := inv_eq_self_of_sq (h.sq_of_mem hτxU)
+  have hτx2 : (τ x)⁻¹ = τ x := inv_eq_of_sq (h.sq_of_mem hτxU)
   have hτk : τ k' = k' := h.Kτ k' hk'K
   calc (τ (k'⁻¹ * x * k'))⁻¹ * (k'⁻¹ * x * k') =
       k'⁻¹ * ((τ x)⁻¹ * x) * k' := by

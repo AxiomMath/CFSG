@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtSpecialForm
 public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtSpecialData
 import CFSG.LocalAnalysis.StandardType.ZS.ReflQuotient
 public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtBadRefl
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -354,7 +355,7 @@ private theorem Q2_y_ne_zero (hp : p ≠ 2) [Module.Finite (ZMod p) U]
           rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_comm]; exact hy2)
       · exact LinearMap.mem_ker.mpr (by
           rw [QuadraticMap.polarBilin_apply_apply,
-            CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul, h0, mul_zero])
+            HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h0, mul_zero])
     intro v hv
     rw [← hspan] at hv
     exact LinearMap.mem_ker.mp (hsub hv)
@@ -390,7 +391,7 @@ private theorem polar_e2_coord {Q₂ : QuadraticForm (ZMod p) U} {y : U}
     ClassicalGroups.Orthogonal.polar_smul_right_eq,
     ClassicalGroups.Orthogonal.polar_smul_right_eq,
     ClassicalGroups.Orthogonal.polar_smul_right_eq, h21, h2y,
-    ClassicalGroups.Orthogonal.polar_self_eq_two_mul]
+    HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
   ring
 
 private theorem polar_e1_coord {Q₂ : QuadraticForm (ZMod p) U} {y : U}
@@ -401,7 +402,7 @@ private theorem polar_e1_coord {Q₂ : QuadraticForm (ZMod p) U} {y : U}
     ClassicalGroups.Orthogonal.polar_smul_right_eq,
     ClassicalGroups.Orthogonal.polar_smul_right_eq,
     ClassicalGroups.Orthogonal.polar_smul_right_eq, h12, h1y,
-    ClassicalGroups.Orthogonal.polar_self_eq_two_mul]
+    HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
   ring
 
 private theorem mem_span_e1_y_or_e2_y (hp : p ≠ 2) {Q₂ : QuadraticForm (ZMod p) U} {y : U}
@@ -434,15 +435,6 @@ private theorem mem_span_e1_y_or_e2_y (hp : p ≠ 2) {Q₂ : QuadraticForm (ZMod
     refine Submodule.mem_span_pair.mpr ⟨a, c, ?_⟩
     rw [zero_smul, add_zero]
 
-private theorem apply_mem_movedSpace_conj {g t : U ≃ₗ[ZMod p] U} {w : U}
-    (hw : w ∈ HardMathSupport.Kantor79.movedSpace t) :
-    g w ∈ HardMathSupport.Kantor79.movedSpace (g * t * g⁻¹) := by
-  obtain ⟨v, hv⟩ := hw
-  refine ⟨g v, ?_⟩
-  change (g * t * g⁻¹) (g v) - g v = g w
-  rw [mul_apply_eq_comp, mul_apply_eq_comp, show g⁻¹ (g v) = v from by simp, ← map_sub,
-    show t v - v = w from hv]
-
 private theorem polar_pair_coord {Q₂ : QuadraticForm (ZMod p) U} {y : U}
     (h12 : QuadraticMap.polar Q₂ (e 1) (e 2) = 0)
     (h1y : QuadraticMap.polar Q₂ (e 1) y = 0)
@@ -453,7 +445,7 @@ private theorem polar_pair_coord {Q₂ : QuadraticForm (ZMod p) U} {y : U}
   simp only [QuadraticMap.polar_add_left, QuadraticMap.polar_add_right,
     ClassicalGroups.Orthogonal.polar_smul_left_eq,
     ClassicalGroups.Orthogonal.polar_smul_right_eq, h12, h1y, hy2,
-    ClassicalGroups.Orthogonal.polar_self_eq_two_mul, mul_zero, add_zero]
+    HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, mul_zero, add_zero]
   ring
 
 private theorem polar_e2_eq_zero_of_mem_span_e1_y {Q₂ : QuadraticForm (ZMod p) U} {y : U}

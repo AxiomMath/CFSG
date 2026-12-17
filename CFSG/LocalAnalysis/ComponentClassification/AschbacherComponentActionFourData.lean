@@ -177,3 +177,14 @@ theorem moved_component_diagonal (L : Subgroup G) (u : G)
   exact Subgroup.mul_mem_sup hx hpartner
 
 end CFSG.ComponentClassification.AschbacherComponentAction
+
+end
+
+namespace CFSG.ComponentClassification.AschbacherComponentAction
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem rightComponent_one (L : Subgroup G) : rightComponent L 1 = L := by
+  simp only [rightComponent, inv_one, UniversalOrbitBlock.conjugate_one]
+
+end CFSG.ComponentClassification.AschbacherComponentAction

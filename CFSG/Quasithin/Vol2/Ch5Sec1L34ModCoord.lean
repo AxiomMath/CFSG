@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.Ch6NatRho
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Vol2.Ch10SecAFactsOrthCoord
 public import CFSG.Quasithin.Vol2.Ch10SecALiftSyl
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,28 +16,23 @@ namespace CFSG.Quasithin.H13
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin CFSG.Assembly.LowTwoRank
 open scoped IsMulCommutative MatrixGroups Matrix
 open CFSG.Quasithin.Vol2.Ch10.SecA (unipSL coe_unipSL diagSL coe_diagSL lower_left_eq_zero
-  exists_conj_unip twist_conj twistTensor_faithful coe_inv_mul_SL coe_mul_inv_SL)
+  exists_conj_unip twist_conj twistTensor_faithful)
 
 variable {G : Type} [Group G]
 
 section Glue
 
-theorem conjAct_mem_normalizer_autOn {K W : Subgroup G} (t : Subgroup.normalizer (W : Set G))
-    (htK : (t : G) ∈ Subgroup.normalizer (K : Set G)) :
-    conjAct W t ∈ Subgroup.normalizer (autOn K W : Set (MulAut ↥W)) :=
-  CFSG.Quasithin.AutOn.conjAct_mem_normalizer_autOn t htK
-
 theorem mem_of_conjAct_mem_autOn {L T W : Subgroup G}
     (hC : (L ⊔ T) ⊓ Subgroup.centralizer (W : Set G) ≤ T) (c : Subgroup.normalizer (W : Set G))
     (hcLT : (c : G) ∈ L ⊔ T) (hc : conjAct W c ∈ autOn (T ⊓ L) W) : (c : G) ∈ T := by
-  obtain ⟨p, hp, hpc⟩ := mem_autOn_iff.mp hc
+  obtain ⟨p, hp, hpc⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp hc
   have hpT : (p : G) ∈ T := hp.1
   have hcent : ((p⁻¹ * c : Subgroup.normalizer (W : Set G)) : G) ∈
       Subgroup.centralizer (W : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
     have h1 := congrArg (fun φ : MulAut ↥W => ((φ ⟨w, hw⟩ : ↥W) : G)) hpc
-    simp only [conjAct_apply_coe] at h1
+    simp only [Ch4.G2Ru.conjAct_apply_coe] at h1
     have h2 : (c : G) * w = (p : G) * w * (p : G)⁻¹ * c := by
       rw [h1]
       group
@@ -57,67 +54,16 @@ theorem mem_of_conjAct_mem_autOn {L T W : Subgroup G}
   rw [this]
   exact mul_mem hpT hmem
 
-theorem mem_normalizer_of_conj_mem [Finite G] {T : Subgroup G} {d : G}
-    (h : ∀ t ∈ T, d * t * d⁻¹ ∈ T) : d ∈ Subgroup.normalizer (T : Set G) := by
-  have hle : T.map (MulAut.conj d).toMonoidHom ≤ T := by
-    rintro _ ⟨t, ht, rfl⟩
-    exact h t ht
-  have heq : T.map (MulAut.conj d).toMonoidHom = T :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj d).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro t
-  refine ⟨h t, fun ht => ?_⟩
-  rw [← heq] at ht
-  obtain ⟨s, hs, hst⟩ := ht
-  have hst' : (MulAut.conj d) s = (MulAut.conj d) t := hst
-  rw [(MulAut.conj d).injective hst'] at hs
-  exact hs
-
-theorem inf_centralizer_ne_bot_of_two [Finite G] {A B : Subgroup G} (hA : IsPGroup 2 A)
-    (hB : IsPGroup 2 B) (hAB : A ≤ Subgroup.normalizer (B : Set G)) (hB1 : B ≠ ⊥) :
-    B ⊓ Subgroup.centralizer (A : Set G) ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set X := A ⊔ B with hX
-  have hXp : IsPGroup 2 X := hA.to_sup_of_normal_right' hB hAB
-  have hBX : B ≤ X := le_sup_right
-  have hXN : X ≤ Subgroup.normalizer (B : Set G) := sup_le hAB Subgroup.le_normalizer
-  have hBn : (B.subgroupOf X).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hBX).mpr hXN
-  have : Group.IsNilpotent X := hXp.isNilpotent
-  have hB1' : B.subgroupOf X ≠ ⊥ := by
-    intro h
-    apply hB1
-    rw [eq_bot_iff]
-    intro b hb
-    have : (⟨b, hBX hb⟩ : X) ∈ B.subgroupOf X := Subgroup.mem_subgroupOf.mpr hb
-    rw [h, Subgroup.mem_bot] at this
-    exact Subgroup.mem_bot.mpr (congrArg Subtype.val this)
-  have h := Group.IsNilpotent.inf_center_ne_bot_of_normal hB1'
-  obtain ⟨y, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp h
-  obtain ⟨hyB, hyZ⟩ := Subgroup.mem_inf.mp y.2
-  intro h'
-  apply hy1
-  have hyZ' : (y : X) ∈ Subgroup.center X := hyZ
-  have hmem : ((y : X) : G) ∈ B ⊓ Subgroup.centralizer (A : Set G) := by
-    refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_subgroupOf.mp hyB, ?_⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro a ha
-    exact congrArg Subtype.val ((Subgroup.mem_center_iff.mp hyZ')
-      ⟨a, (le_sup_left : A ≤ A ⊔ B) ha⟩)
-  rw [h', Subgroup.mem_bot] at hmem
-  exact Subtype.ext (Subtype.ext hmem)
-
 @[expose] noncomputable def autHom {L W : Subgroup G}
     (hLW : L ≤ Subgroup.normalizer (W : Set G)) : ↥L →* ↥(autOn L W) where
-  toFun ℓ := ⟨conjAct W ⟨ℓ, hLW ℓ.2⟩, mem_autOn_iff.mpr ⟨_, ℓ.2, rfl⟩⟩
+  toFun ℓ := ⟨conjAct W ⟨ℓ, hLW ℓ.2⟩, Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨_, ℓ.2, rfl⟩⟩
   map_one' := Subtype.ext (map_one (conjAct W))
   map_mul' ℓ ℓ' := Subtype.ext (map_mul (conjAct W) ⟨ℓ, hLW ℓ.2⟩ ⟨ℓ', hLW ℓ'.2⟩)
 
 theorem autHom_apply_coe {L W : Subgroup G} (hLW : L ≤ Subgroup.normalizer (W : Set G))
     (ℓ : ↥L) (w : ↥W) :
     ((((autHom hLW ℓ : ↥(autOn L W)) : MulAut ↥W) w : ↥W) : G) = (ℓ : G) * w * (ℓ : G)⁻¹ :=
-  conjAct_apply_coe _ w
+  Ch4.G2Ru.conjAct_apply_coe _ w
 
 theorem mem_centralizer_of_autHom_eq_one {L W : Subgroup G}
     (hLW : L ≤ Subgroup.normalizer (W : Set G)) {ℓ : ↥L} (h : autHom hLW ℓ = 1) :
@@ -130,17 +76,13 @@ theorem mem_centralizer_of_autHom_eq_one {L W : Subgroup G}
   calc w * (ℓ : G) = ((ℓ : G) * w * (ℓ : G)⁻¹) * ℓ := by rw [← h2]
     _ = ℓ * w := by group
 
-theorem mat2_ext {α : Type*} {A B : Matrix (Fin 2) (Fin 2) α} (h00 : A 0 0 = B 0 0)
-    (h01 : A 0 1 = B 0 1) (h10 : A 1 0 = B 1 0) (h11 : A 1 1 = B 1 1) : A = B := by
-  rw [Matrix.eta_fin_two A, Matrix.eta_fin_two B, h00, h01, h10, h11]
-
 theorem inv_mul_mem_centralizer {W : Subgroup G} {p c : Subgroup.normalizer (W : Set G)}
     (h : conjAct W p = conjAct W c) :
     ((p⁻¹ * c : Subgroup.normalizer (W : Set G)) : G) ∈ Subgroup.centralizer (W : Set G) := by
   rw [Subgroup.mem_centralizer_iff]
   intro w hw
   have h1 := congrArg (fun φ : MulAut ↥W => ((φ ⟨w, hw⟩ : ↥W) : G)) h
-  simp only [conjAct_apply_coe] at h1
+  simp only [Ch4.G2Ru.conjAct_apply_coe] at h1
   have h2 : (c : G) * w = (p : G) * w * (p : G)⁻¹ * c := by
     rw [h1]
     group
@@ -153,13 +95,13 @@ theorem mem_centralizer_iff_autOn {S W : Subgroup G} (hSW : S ≤ Subgroup.norma
   rw [Subgroup.mem_centralizer_iff]
   constructor
   · intro h x hx
-    obtain ⟨s, hs, rfl⟩ := mem_autOn_iff.mp hx
+    obtain ⟨s, hs, rfl⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp hx
     apply Subtype.ext
-    rw [conjAct_apply_coe, h s hs]
+    rw [Ch4.G2Ru.conjAct_apply_coe, h s hs]
     group
   · intro h s hs
-    have h1 := congrArg Subtype.val (h _ (mem_autOn_iff.mpr ⟨⟨s, hSW hs⟩, hs, rfl⟩))
-    rw [conjAct_apply_coe] at h1
+    have h1 := congrArg Subtype.val (h _ (Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨s, hSW hs⟩, hs, rfl⟩))
+    rw [Ch4.G2Ru.conjAct_apply_coe] at h1
     have h1' : s * (w : G) * s⁻¹ = w := h1
     calc s * (w : G) = (s * w * s⁻¹) * s := by group
       _ = w * s := by rw [h1']
@@ -279,7 +221,7 @@ theorem IsOrthCh5.exists_sylowCoord [Finite G] {L W S : Subgroup G} {m : ℕ}
   have hLN : L ≤ Subgroup.normalizer (W : Set G) := h.le_normalizer
   obtain ⟨F, _, _, _, hF, eρ, E, hE⟩ := h.exists_equiv
   set P : Subgroup (MulAut ↥W) := autOn S W with hPdef
-  have hP : IsSylowTwoOf P (autOn L W) := Vol2.Ch10.SecD.isSylowTwoOf_autOn hS hLN
+  have hP : IsSylowTwoOf P (autOn L W) := EmptyFaithfulMultiple.L15420.isSylowTwoOf_autOn hS hLN
   set P' : Subgroup SL(2, F) := (P.subgroupOf (autOn L W)).comap eρ.toMonoidHom with hP'def
   have hP'mem : ∀ γ, γ ∈ P' ↔ ((eρ γ : ↥(autOn L W)) : MulAut ↥W) ∈ P := fun γ => Iff.rfl
   have hP'2 : IsPGroup 2 P' :=
@@ -398,7 +340,7 @@ theorem IsNatModCh5.exists_sylowCoord [Finite G] {L W S : Subgroup G} {n : ℕ}
   have hLN : L ≤ Subgroup.normalizer (W : Set G) := h.1
   let D := h.data
   have : CharP D.K 2 :=
-    CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField.char_two_of_card D.card
+    char_two_of_card D.card
   set eρ : SL(2, D.K) ≃* ↥(autOn L W) :=
     (specialLinearGroupEquivStatedSL 2 D.K).trans
       (MulEquiv.ofBijective D.π ⟨D.π_injective, D.surj⟩) with heρ
@@ -407,7 +349,7 @@ theorem IsNatModCh5.exists_sylowCoord [Finite G] {L W S : Subgroup G} {n : ℕ}
         (γ : Matrix (Fin 2) (Fin 2) D.K).mulVec (Multiplicative.toAdd (D.E w)) :=
     fun γ w => D.inter (specialLinearGroupEquivStatedSL 2 D.K γ) w
   set P : Subgroup (MulAut ↥W) := autOn S W with hPdef
-  have hP : IsSylowTwoOf P (autOn L W) := Vol2.Ch10.SecD.isSylowTwoOf_autOn hS hLN
+  have hP : IsSylowTwoOf P (autOn L W) := EmptyFaithfulMultiple.L15420.isSylowTwoOf_autOn hS hLN
   set P' : Subgroup SL(2, D.K) := (P.subgroupOf (autOn L W)).comap eρ.toMonoidHom with hP'def
   have hP'mem : ∀ γ, γ ∈ P' ↔ ((eρ γ : ↥(autOn L W)) : MulAut ↥W) ∈ P := fun γ => Iff.rfl
   have hP'2 : IsPGroup 2 P' :=
@@ -423,9 +365,9 @@ theorem IsNatModCh5.exists_sylowCoord [Finite G] {L W S : Subgroup G} {n : ℕ}
       invFun := fun v => Multiplicative.ofAdd
         (((g⁻¹ : SL(2, D.K)) : Matrix (Fin 2) (Fin 2) D.K).mulVec (Multiplicative.toAdd v))
       left_inv := fun v => by
-        simp only [toAdd_ofAdd, inv_mulVec_mulVec, ofAdd_toAdd]
+        simp only [toAdd_ofAdd, sl2_inv_mulVec_mulVec, ofAdd_toAdd]
       right_inv := fun v => by
-        simp only [toAdd_ofAdd, mulVec_inv_mulVec, ofAdd_toAdd]
+        simp only [toAdd_ofAdd, orthPlus_sl_mulVec_inv_mulVec, ofAdd_toAdd]
       map_mul' := fun v v' => by
         simp only [toAdd_mul, Matrix.mulVec_add, ofAdd_add] }
   have hMv : ∀ v, Multiplicative.toAdd (M v) =

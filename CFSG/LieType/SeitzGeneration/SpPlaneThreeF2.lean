@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.SpPlaneThree
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -12,15 +15,6 @@ open CFSG.RankThree.PartOne.CTP CFSG.RankThree.PartOne.KCSpFull CFSG.RankThree.C
 variable {r : ℕ} {K : Type} [Field K]
 
 namespace SpPlaneThreeF2
-
-theorem eq_one_of_card_two (hK : Nat.card K = 2) {a : K} (ha : a ≠ 0) : a = 1 := by
-  obtain ⟨c, -, hc⟩ := (Nat.card_eq_two_iff' (0 : K)).1 hK
-  exact (hc a ha).trans (hc 1 one_ne_zero).symm
-
-theorem one_add_one_of_card_two (hK : Nat.card K = 2) : (1 : K) + 1 = 0 := by
-  by_contra h
-  have h1 := eq_one_of_card_two hK h
-  exact one_ne_zero (by linear_combination h1 : (1 : K) = 0)
 
 abbrev LineIdx (E : Subgroup (StatedSp r K)) : Type :=
   Option {M : Subgroup ↥E // Nat.card M = 3}
@@ -140,7 +134,7 @@ theorem exists_pair_of_big {U : Submodule K (Fin r ⊕ Fin r → K)}
   have hnot : ¬ U ≤ Submodule.span K {y, spEnd g y} := fun h => by
     have := Submodule.finrank_mono h
     omega
-  obtain ⟨w, hwU, hwP⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨w, hwU, hwP⟩ := not_le_iff_exists_mem_notMem.1 hnot
   have hw : w ∈ Submodule.span K {y, spEnd g y} ⊔
       LinearMap.BilinForm.orthogonal (spForm r K) (Submodule.span K {y, spEnd g y}) := by
     rw [hcompl.sup_eq_top]
@@ -232,9 +226,9 @@ theorem mixed_transCenter_F2 [Finite K] (hK : Nat.card K = 2) {E : Subgroup (Sta
   classical
   have : Finite E := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have h2 := one_add_one_of_card_two hK
-  obtain ⟨a, haL, ha1⟩ := exists_ne_one_of_one_lt_card (M := L) (by rw [hL]; norm_num)
-  obtain ⟨b, hbN, hb1⟩ := exists_ne_one_of_one_lt_card (M := N) (by rw [hN]; norm_num)
-  have hbot : L ⊓ N = ⊥ := inf_eq_bot_of_card_prime Nat.prime_three hL hN hLN
+  obtain ⟨a, haL, ha1⟩ := CGT.T75JM.exists_ne_one_of_one_lt_card (E := L) (by rw [hL]; norm_num)
+  obtain ⟨b, hbN, hb1⟩ := CGT.T75JM.exists_ne_one_of_one_lt_card (E := N) (by rw [hN]; norm_num)
+  have hbot : L ⊓ N = ⊥ := inf_eq_bot_of_card_prime' Nat.prime_three hL hN hLN
   have hzL : a * b ∉ L := by
     intro hz
     have hb' : b ∈ L := by simpa using L.mul_mem (L.inv_mem haL) hz

@@ -5,6 +5,7 @@ public import CFSG.GH74.Generic.Front.DataStatement
 public import CFSG.GH74.Generic.Front.FrontShapes
 public import CFSG.GH74.Generic.Front.OuterThree
 public import CFSG.GH74.Generic.Shapes
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -59,7 +60,7 @@ theorem false_of_goodFixed {x : G} (hx : orderOf x = 2) {K : Subgroup (Centraliz
         _ = (x2 * x2)⁻¹ * (xH x * xH x) := by group
         _ = 1 := by rw [hx2sq, xH_mul_self hx]; group
     have hP : IsPGroup 2 (zpowers (x2⁻¹ * xH x)) :=
-      isPGroup_zpowers_of_pow_two_pow_eq_one (n := 1) (by simpa [pow_two] using hsq)
+      GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by simpa [pow_two] using hsq)
     have h1 := eq_one_of_isPGroup_of_mem_pPrimeCore hP (Subgroup.mem_zpowers _) hn'
     have h2 : x2 = xH x := by
       have := congrArg (fun z => x2 * z) h1

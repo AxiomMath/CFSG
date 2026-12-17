@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.FourPointCentralFourierGram
 public import CFSG.CharacterTheory.Wreathed.FourPointGaussianColumns
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -132,7 +133,7 @@ theorem four_point_central_section_integral_fourier_columns
     rw [hk, map_intCast]
   have hdreal : ∀ χ, starRingEnd ℂ (d χ) = d χ := fun χ => conj_character_one basis χ
   have hnc : ¬ IsConj a x := fun h => by
-    have := FourPointOrderFour.orderOf_eq_of_isConj h
+    have := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h
     rw [ha4, hx2] at this
     norm_num at this
   have horth : ∀ p q : G, (p = 1 ∨ p = z) → (q = 1 ∨ q = z) →

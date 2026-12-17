@@ -2,6 +2,8 @@ module
 
 public import CFSG.Fischer.Classification.PartII.O3.Fibre
 public import CFSG.Fischer.Uniq.Counting
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -19,10 +21,6 @@ structure Setting (X : Type) [Group X] (E : Set X) : Prop where
   move : ∃ d ∈ E, ∃ g ∈ core E d, ∃ x ∈ LocalClass E d, g * x * g⁻¹ ≠ x
 
 @[expose] def IsWit (E : Set X) (e a b : X) : Prop := e ∈ muSet E a b ∧ a * b ∈ core E e
-
-theorem mem_localClass_symm {e x : X} (he : e ∈ E) (hx : x ∈ LocalClass E e) :
-    e ∈ LocalClass E x :=
-  ⟨he, fun h => hx.2.1 h.symm, hx.2.2.symm⟩
 
 namespace Setting
 
@@ -55,8 +53,8 @@ theorem exists_isWit {a b : X} (ha : a ∈ E) (hb : b ∈ E) (hab : a * b ≠ b 
     hS.nab hx.1 hy.1 ha hb hxy hab
   have hyd : y ∈ LocalClass E d := Pair.mem_localClass_of_mem_fib hP hx hy
   refine ⟨h * d * h⁻¹, ⟨?_, ?_⟩, ?_⟩
-  · exact (Pair.conj_mem_localClass_iff hP h).2 (mem_localClass_symm hd hx)
-  · exact (Pair.conj_mem_localClass_iff hP h).2 (mem_localClass_symm hd hyd)
+  · exact (Pair.conj_mem_localClass_iff hP h).2 (LocalR3.mem_localClass_symm hd hx)
+  · exact (Pair.conj_mem_localClass_iff hP h).2 (LocalR3.mem_localClass_symm hd hyd)
   · have h' := Pair.conj_mem_core_conj hP h hy.2
     rwa [show h * (x * y) * h⁻¹ = h * x * h⁻¹ * (h * y * h⁻¹) by group] at h'
 
@@ -146,7 +144,7 @@ theorem ncard_far_mul_ncard_wit {x a b e₀ x₀ : X} (hx : x ∈ E) (ha : a ∈
     congr 1
     ext e
     exact ⟨fun h => h.2, fun h => ⟨h.1.1, h⟩⟩
-  · have hxe : x ∈ LocalClass E e := mem_localClass_symm hx he
+  · have hxe : x ∈ LocalClass E e := LocalR3.mem_localClass_symm hx he
     have hset : {c | c ∈ {c | c ∈ E ∧ c * x ≠ x * c} ∧ IsWit E e x c} = fib E e x \ {x} := by
       ext c
       constructor
@@ -156,7 +154,7 @@ theorem ncard_far_mul_ncard_wit {x a b e₀ x₀ : X} (hx : x ∈ E) (ha : a ∈
         have hcx' : c ≠ x := hcx
         have hnc := Pair.not_commute_of_mem_fib hP hx hc hcx'
         have hce : c ∈ LocalClass E e := Pair.mem_localClass_of_mem_fib hP hxe hc
-        exact ⟨⟨hc.1, fun h => hnc h.symm⟩, ⟨he, mem_localClass_symm he.1 hce⟩, hc.2⟩
+        exact ⟨⟨hc.1, fun h => hnc h.symm⟩, ⟨he, LocalR3.mem_localClass_symm he.1 hce⟩, hc.2⟩
     rw [hset, Set.ncard_sdiff_singleton_of_mem (Pair.mem_fib_self hP hx),
       Pair.ncard_fib_eq hP hS.hyp.center hS.hyp.simple he₀ hx₀ he.1 hxe]
 

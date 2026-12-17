@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdOrders
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdGen
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.Adapters.StatedClassicalOrders
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -12,16 +16,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Blueprint
 section Aux
 
 variable {X : Type} [Group X]
-
-theorem center_eq_bot_of_isSimple_of_isQuasisimple (hq : CFSG.IsQuasisimple X)
-    (hs : IsSimpleGroup X) : Subgroup.center X = ⊥ := by
-  rcases (Subgroup.center X).normal_of_characteristic.eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    have hnt : Nontrivial (X ⧸ Subgroup.center X) := hq.2.1.toNontrivial
-    obtain ⟨q, hq1⟩ := exists_ne (1 : X ⧸ Subgroup.center X)
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-    exact hq1 ((QuotientGroup.eq_one_iff x).mpr (by rw [h]; exact Subgroup.mem_top x))
 
 theorem nonempty_mulEquiv_of_center_eq_bot {K : Type} [Group K] (hc : Subgroup.center X = ⊥)
     (e : (X ⧸ Subgroup.center X) ≃* K) : Nonempty (X ≃* K) :=
@@ -65,31 +59,31 @@ theorem tabCover
   rcases hz with ⟨hs, -, -⟩ | ⟨-, hZ, hM, -⟩ | hC | hD | ⟨hE, -⟩ | ⟨⟨s, hs, ⟨f⟩⟩, -⟩
   ·
     exact nonempty_mulEquiv_of_center_eq_bot
-      (center_eq_bot_of_isSimple_of_isQuasisimple hXq hs) e
+      (RankThree.PartTwo.Sec15.ThmC.thmc_center_eq_bot hXq hs) e
   ·
     exfalso
     have hcard : Nat.card ↥K = Nat.card (↥X ⧸ CFSG.pCore 2 ↥X) :=
       hcardK.trans (Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hZ).toEquiv)
     rcases hM with hm | hm
-    · exact not_card_isL2pType hK (Or.inl rfl) (hcard.trans (card_of_psl_three_four hm))
+    · exact not_card_isL2pType hK (Or.inl rfl) (hcard.trans (StatedAPI.card_of_statedClassicalModel_psl_three_four hm))
     · exact not_card_isL2pType hK (Or.inr (Or.inl rfl)) (hcard.trans (card_of_g2_four hm))
   ·
     exfalso
     obtain ⟨φ, -⟩ := hC
     exact not_card_isL2pType hK (Or.inr (Or.inr (Or.inl rfl)))
-      (hcardK.trans ((Nat.card_congr φ.toEquiv).trans card_alternatingGroup_six))
+      (hcardK.trans ((Nat.card_congr φ.toEquiv).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six))
   ·
     exfalso
     obtain ⟨φ, -⟩ := hD
     exact not_card_isL2pType hK (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
-      (hcardK.trans ((Nat.card_congr φ.toEquiv).trans card_alternatingGroup_seven))
+      (hcardK.trans ((Nat.card_congr φ.toEquiv).trans card_alt7))
   ·
     have hsimple : IsSimpleGroup ↥X := by
       rcases hE with hm | ⟨p, -, hm⟩
       · exact (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 3 1 hm).2
       · exact (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 2 p 1 hm).2
     exact nonempty_mulEquiv_of_center_eq_bot
-      (center_eq_bot_of_isSimple_of_isQuasisimple hXq hsimple) e
+      (RankThree.PartTwo.Sec15.ThmC.thmc_center_eq_bot hXq hsimple) e
   ·
     exfalso
     obtain ⟨hpc, N, hN, hlist⟩ := center_eq_pCore_of_sporadic hXq hs f

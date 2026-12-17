@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.C126A5Core1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 set_option linter.unusedSectionVars false
 
@@ -68,7 +70,7 @@ theorem P₁_le_normalizer : Y ⊔ R₁ X R ≤ Subgroup.normalizer (Y : Set G) 
   sup_le Subgroup.le_normalizer s.R₁_le_normalizer
 
 theorem thompsonJ_R₁ : thompsonJ (R₁ X R) = thompsonJ R :=
-  B6.thompsonJ_eq_of_le ((B6.thompsonJ_le_baum R).trans s.S_le_R₁) s.R₁_le_R
+  GammaExtra.thompsonJ_eq_of_le ((C5.thompsonJ_le_baum' R).trans s.S_le_R₁) s.R₁_le_R
 
 theorem baum_R₁ : baum (R₁ X R) = baum R := by
   ext x
@@ -103,7 +105,7 @@ theorem sandwich_Y {K : Subgroup G} (h1 : Y ⊓ pCoreOf 2 X ≤ K) (h2 : K ≤ Y
 theorem relIndex_R₁_P₁ : (R₁ X R).relIndex (Y ⊔ R₁ X R) = 3 := by
   have h1 := Subgroup.relIndex_mul_card (R₁ X R) (Y ⊔ R₁ X R)
   rw [inf_eq_left.2 (le_sup_right : R₁ X R ≤ Y ⊔ R₁ X R)] at h1
-  have h2 := card_sup_mul_card_inf_of_le_normalizer s.R₁_le_normalizer
+  have h2 := GroupTheory.card_sup_mul_card_inf_of_normalizes s.R₁_le_normalizer
   rw [s.Y_inf_R₁] at h2
   have h3 := s.card_Y
   have hpos : 0 < Nat.card ↥(Y ⊓ pCoreOf 2 X) := Nat.card_pos

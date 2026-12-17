@@ -5,6 +5,7 @@ public import CFSG.Fischer.UnitaryTransport
 public import CFSG.Sporadic.Fi22.Classes
 import all CFSG.Fischer.F4
 public import CFSG.Fischer.T46Unitary
+import CFSG.Shared.Fischer.UnitaryPerm
 
 public section
 
@@ -51,24 +52,6 @@ theorem localIso_star
     rw [suQuotEquiv_mk, piSU_tvSU]
   rw [h3, psuEquiv_mk]
 
-theorem ψV_add_smul (x w : W) (c : F4) : ψV (x + c • w) = ψV x + ψ c • ψV w := by
-  funext i
-  simp only [ψV, Pi.add_apply, Pi.smul_apply, smul_eq_mul, map_add, map_mul]
-
-theorem ψGL_tv_mulVec (w : W) (hw : hermStd w w = 0) (x : Blueprint.Fischer.V) :
-    ((ψGL (tvGL w hw) : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K).mulVec x =
-      x + hermitian 1 x (ψV w) • ψV w := by
-  obtain ⟨x0, rfl⟩ := ψV_surjective x
-  rw [ψGL_val, tvGL_val, mulVec_ψ, tvM_mulVec, ψV_add_smul, hermitian_ψ, herm_eq_std]
-
-theorem ψV_ne_zero {w : W} (hw : w ≠ 0) : ψV w ≠ 0 := by
-  intro h
-  apply hw
-  apply ψV_injective
-  rw [h]
-  funext i
-  simp [ψV]
-
 theorem hermitian_ψV_self (w : W) : hermitian 1 (ψV w) (ψV w) = ψ (hermStd w w) := by
   rw [hermitian_ψ, herm_eq_std]
 
@@ -80,16 +63,6 @@ theorem tvSU_mem (u : Fin 693) :
   · intro x
     rw [suEquiv_val]
     exact ψGL_tv_mulVec _ (uVec_iso ptsFacts u.2) x
-
-private theorem cube_one : ∀ c : F4, c ≠ 0 → c ^ 2 * c = 1 := by decide
-
-theorem tvM_smul {c : F4} (hc : c ≠ 0) (w : W) : tvM (c • w) = tvM w := by
-  rw [Matrix.ext_iff_mulVec]
-  intro x
-  rw [tvM_mulVec, tvM_mulVec, hermStd_smul_right, smul_smul]
-  congr 2
-  calc c ^ 2 * hermStd x w * c = (c ^ 2 * c) * hermStd x w := by ring
-    _ = hermStd x w := by rw [cube_one c hc, one_mul]
 
 theorem transvection_preimage
     (q : PSU (1 : Matrix (Fin 6) (Fin 6) K))

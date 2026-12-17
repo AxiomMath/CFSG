@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenTriCentral
 public import CFSG.LocalAnalysis.WeakClosure81.OddCentral.Main
 public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenTriBundle
 public import CFSG.LocalAnalysis.WeakClosure81.SevenNine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

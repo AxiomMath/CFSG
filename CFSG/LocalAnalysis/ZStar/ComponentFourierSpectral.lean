@@ -187,8 +187,8 @@ private theorem mapped_componentFourierProjectorMatrix_eigen
     rw [← Matrix.map_mul, h0]
     ext j k
     simp [Matrix.map_apply, Matrix.smul_apply, smul_eq_mul, map_mul]
-  rw [← Matrix.toLin'_mul_apply, hmap]
-  simp [Matrix.toLin'_apply]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+  rw [Matrix.mulVec_mulVec, hmap, Matrix.smul_mulVec]
 
 private theorem selectedComponentOrbitLatticeSpectralDataAvailable
     (D : Decomposition G) :

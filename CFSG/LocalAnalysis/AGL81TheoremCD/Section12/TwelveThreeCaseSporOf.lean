@@ -24,11 +24,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.CentralTwoONan
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.Induction
 public import CFSG.RankThree.PartOne.Mult.Sec68
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.OrderCheckF
-public import CFSG.Sporadic.Fi24
 public import CFSG.Sporadic.Recognition.HNMultiplier
 public import CFSG.Sporadic.Recognition.LyonsAmalgamModelYAut
 public import CFSG.Sporadic.Recognition.LyonsFinalDist2
-public import CFSG.Sporadic.Suz
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.ThreeTenConstrained
 
 public section
@@ -39,7 +37,7 @@ open CFSG.Open
 open CFSG.LocalAnalysis.RankThreeUC.AGL81C
 open CFSG.AGLEmbedding
 open CFSG.RankThreeCoreUniqueness.Helpers
-open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer congr_mem_inner_iff)
+open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer)
 open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {p : ℕ} {Q H : Subgroup G}
@@ -102,7 +100,7 @@ private theorem mem_inner_of_card_outer_le_two_of_odd {T : Type} [Group T] [Fini
 private theorem mem_inner_of_mulEquiv_of_odd {K T : Type} [Group K] [Group T] [Finite T]
     (e : K ≃* T) (hT : Nat.card (Outer T) ≤ 2) {n : ℕ} (hn : Odd n) {α : MulAut K}
     (hα : α ^ n = 1) : α ∈ inner K :=
-  (congr_mem_inner_iff e α).mp
+  (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).mp
     (mem_inner_of_card_outer_le_two_of_odd hn hT (by rw [← map_pow, hα, map_one]))
 
 private theorem socle_of_threeNineSocleCase (hI : NineNineOneInput)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Exceptional.DeepQ
 public import CFSG.Timmesfeld.Exceptional.DeepHData
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,9 +11,6 @@ namespace CFSG.Timmesfeld.Moufang.Deep
 open CFSG.Certificates CFSG.Certificates.CosetEnumeration
 
 variable {G : Type*} [Group G]
-
-theorem self_mem_centralizer (z : G) : z ∈ Subgroup.centralizer ({z} : Set G) :=
-  Subgroup.mem_centralizer_iff.2 fun h hh => by rw [Set.mem_singleton_iff.1 hh]
 
 theorem mem_centralizer_of_commute {z g : G} (h : Commute z g) :
     g ∈ Subgroup.centralizer ({z} : Set G) :=
@@ -58,7 +56,7 @@ theorem eq_one_of_relations {p c q : G} {x : Fin 2 → G} (hcfg : LineConfig p c
     intro u v k hw
     have h := signedProd_eq_one_of_walk (y := yC) (fun r hr => Subtype.ext (by
       rw [hyCw]; exact hrel r hr)) hw
-    rw [signedProd_append, signedProd_append, signedProd_zInv, signedProd_invRev, hzCw] at h
+    rw [signedProd_append, signedProd_append, signedProd_zInv, KC.Misc.RuCover.signedProd_invRev, hzCw] at h
     have h' := congrArg π h
     rw [map_mul, map_mul, map_inv, map_pow, map_inv, hπz, inv_one, one_pow, mul_one,
       map_one] at h'
@@ -106,7 +104,7 @@ theorem eq_one_of_relations {p c q : G} {x : Fin 2 → G} (hcfg : LineConfig p c
       exact hπ1 _ hq
     ·
       subst hr
-      rw [signedProd_append, signedProd_append, signedProd_append, signedProd_invRev, hP]
+      rw [signedProd_append, signedProd_append, signedProd_append, KC.Misc.RuCover.signedProd_invRev, hP]
       simp only [signedProd_cons, signedProd_nil, mul_one, ite_true, Bool.false_eq_true,
         ite_false, hq2]
       rw [← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul]
@@ -116,7 +114,7 @@ theorem eq_one_of_relations {p c q : G} {x : Fin 2 → G} (hcfg : LineConfig p c
       group
     ·
       rw [signedProd_append, signedProd_append, signedProd_append, signedProd_append,
-        signedProd_invRev, hP, hYb]
+        KC.Misc.RuCover.signedProd_invRev, hP, hYb]
       simp only [signedProd_cons, signedProd_nil, mul_one, ite_true, hq2]
       rw [← map_inv, ← map_mul, ← map_mul, ← map_mul, ← map_mul]
       refine hπ1 _ ?_

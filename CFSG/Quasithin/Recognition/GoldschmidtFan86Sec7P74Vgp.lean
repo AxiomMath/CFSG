@@ -16,12 +16,9 @@ open SimpleGraph CFSG.Quasithin.F6.GoldAmL3T
 variable {V G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V}
 variable {F : FanTree Γ G} {L : ZLab Γ G}
 
-theorem z_mem_cinv (L : ZLab Γ G) {α : V} (hα : valence Γ α = 5) : L.z α ∈ Cinv G α :=
-  P62.cinv_iff.2 (L.isCentral α hα)
-
 theorem zGroup_comm (h40 : Fan40 F) (h64 : Fan64 F) {α : V} (hα : valence Γ α = 5) {u v : G}
     (hu : u ∈ L.zGroup 2 α) (hv : v ∈ L.zGroup 2 α) : u * v = v * u := by
-  have h := (h64 h40 α (L.z α) (z_mem_cinv L hα)).1
+  have h := (h64 h40 α (L.z α) (AsmL.cinv_lab L hα)).1
   rw [zGroup_eq_closure_zBall F L hα] at hu hv
   exact h u hu v hv
 
@@ -51,7 +48,7 @@ theorem zGroup_inf_centralizer (h40 : Fan40 F) (h64 : Fan64 F) (h71a : Fan71a F 
     {v : G} (hv : v ∈ L.zGroup 2 (P.vert 4)) (hc : xe L P * v = v * xe L P) :
     v = 1 ∨ v = L.z (P.vert 4) := by
   set α := P.vert 4 with hαdef
-  have hrel := (h64 h40 α (L.z α) (z_mem_cinv L h5)).2.2 (xe L P) (xe_mem_stabilizer h71c h5)
+  have hrel := (h64 h40 α (L.z α) (AsmL.cinv_lab L h5)).2.2 (xe L P) (xe_mem_stabilizer h71c h5)
     (by rw [orderOf_xe h71a h71c h5, h5])
   rw [← zGroup_eq_closure_zBall F L h5] at hrel
   set C0 : Subgroup (L.zGroup 2 α) :=

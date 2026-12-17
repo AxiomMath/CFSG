@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP3
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP4Mod
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -30,7 +31,7 @@ theorem relIndex_sOf [Finite G]
   have hS64 : Nat.card (sOf M₁ M₂) = 64 := by
     rw [sOf_eq_imgG iso, iso.card_imgG TAh_le_Bh, card_TAh]
   have hT128 : Nat.card T = 128 := by
-    rw [hT.card_eq, twoPart_eq_of_card_eq (k := 7) (m := 3) (by norm_num)
+    rw [hT.card_eq, Un.OL.tfc_twoPart_eq_of_card (n := 7) (m := 3) (by norm_num)
       (by rw [iso.card_B]; norm_num)]
     norm_num
   have h := Subgroup.relIndex_mul_card (H := sOf M₁ M₂) (K := T)

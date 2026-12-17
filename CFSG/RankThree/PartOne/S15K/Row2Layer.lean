@@ -7,6 +7,7 @@ import CFSG.RankThree.PartOne.S15K.LayerFactor
 import CFSG.RankThree.PartOne.S15K.ProjComm
 import CFSG.RankThree.PartOne.S15K.SpLayer
 import CFSG.RankThree.PartOne.S15K.LayerTransport
+import CFSG.Shared.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 

@@ -22,7 +22,7 @@ import CFSG.Quasithin.Recognition.St84.AppTreeL2
 import CFSG.Quasithin.Recognition.St84.AppTreeSAP2
 import CFSG.Quasithin.Vol2.Ch1Sec3A5Gen
 import CFSG.Quasithin.Vol2.KGFact3312A5
-import CFSG.StronglyEmbedded.MatrixGroups.PSL2
+import CFSG.Shared.Quasithin.Recognition.St84.Gen.TreeSLB
 
 public section
 
@@ -152,7 +152,7 @@ theorem f112sa_L2_eq_oTwoPrime_of_pCoreOf_le {L1 L2 S : Subgroup H} {n k : ℕ}
     L2 = oTwoPrime (f112saP2' L1 L2 S) := by
   refine le_antisymm ?_ (f112sa_oTwoPrime_P2'_le_L2_of_isL2Quot hF hR hn h2 hk hq hindec)
   have hsup : oTwoRes L2 ⊔ pCoreOf 2 L2 ≤ oTwoPrime (f112saP2' L1 L2 S) :=
-    sup_le (f112sa_oTwoRes_le_oTwoPrime_P2'_of_isL2Quot hn h2)
+    sup_le (f112sl_oTwoRes_le_oTwoPrime_P2' hn h2)
       (hO.trans (f112sa_T_le_oTwoPrime_P2'_of_hyp111R hF hR))
   exact (f112sl_oTwoRes_sup_pCoreOf hn h2).ge.trans hsup
 

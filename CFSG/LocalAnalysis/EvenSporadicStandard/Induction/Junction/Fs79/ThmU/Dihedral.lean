@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Fs79.ThmU.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -14,8 +16,8 @@ variable {G : Type} [Group G]
 theorem exists_commuting_good_bad [Finite G] {A : Subgroup G} {t₀ b : G} (ht : GoodInv A t₀)
     (hb : BadInv A b) :
     ∃ t a : G, GoodInv A t ∧ BadInv A a ∧ t * a = a * t := by
-  have ht2 : t₀ * t₀ = 1 := mul_self_eq_one_of_orderOf ht.1
-  have hb2 : b * b = 1 := mul_self_eq_one_of_orderOf hb.1
+  have ht2 : t₀ * t₀ = 1 := mul_self_eq_one_of_orderOf_eq_two ht.1
+  have hb2 : b * b = 1 := mul_self_eq_one_of_orderOf_eq_two hb.1
   have ht_inv : t₀⁻¹ = t₀ := inv_eq_of_mul_eq_one_right ht2
   have hb_inv : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb2
   have hAt : ∀ a ∈ A, t₀ * a = a * t₀ :=
@@ -72,7 +74,7 @@ theorem exists_commuting_good_bad [Finite G] {A : Subgroup G} {t₀ b : G} (ht :
       have hdvd : m ∣ orderOf ρ := ⟨2, by rw [hm, mul_two]⟩
       rw [orderOf_pow_of_dvd hm0 hdvd, hm, ← two_mul m]
       exact Nat.mul_div_cancel 2 hmpos
-    have hz2 : ρ ^ m * ρ ^ m = 1 := mul_self_eq_one_of_orderOf hz_order
+    have hz2 : ρ ^ m * ρ ^ m = 1 := mul_self_eq_one_of_orderOf_eq_two hz_order
     have hz_inv : (ρ ^ m)⁻¹ = ρ ^ m := inv_eq_of_mul_eq_one_right hz2
     have hzA_comm : ∀ a ∈ A, ρ ^ m * a = a * ρ ^ m :=
       fun a ha => Commute.pow_left (hρA a ha) m

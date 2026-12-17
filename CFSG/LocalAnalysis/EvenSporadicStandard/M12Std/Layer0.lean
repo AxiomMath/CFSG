@@ -2,10 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.M12
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Aut
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Center
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.SylowTwo
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Entry
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -28,13 +28,13 @@ section Certified
 theorem center_eq_bot_of_isSporadic_m12 {Y : Type} [Group Y] (h : IsSporadic Y .M12) :
     center Y = ⊥ := by
   obtain ⟨e⟩ := h
-  exact HypOne.center_eq_bot_of_mulEquiv e.symm m12_center
+  exact center_eq_bot_congr e.symm CFSG.Sporadic.Schreier.m12_center_eq_bot'
 
 theorem index_dvd_two_of_isSporadic_m12 {Y : Type} [Group Y] [Finite Y] (h : IsSporadic Y .M12) :
     (innAut Y).index ∣ 2 := by
   have hY : center Y = ⊥ := center_eq_bot_of_isSporadic_m12 h
   obtain ⟨e⟩ := h
-  have hinj := HypOne.conj_injective_of_center_eq_bot hY
+  have hinj := conj_injective_of_center_bot hY
   have h1 : Nat.card (MulAut Y) = Nat.card (MulAut NativeSporadic.M12) :=
     Nat.card_congr (MulAut.congr e).toEquiv
   have h2 : Nat.card Y = Nat.card NativeSporadic.M12 := Nat.card_congr e.toEquiv

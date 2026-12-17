@@ -4,6 +4,10 @@ public import CFSG.Quasithin.H13.U3C137
 public import CFSG.Quasithin.H13.U3P33
 public import CFSG.Quasithin.Background.C1GNBlockLemmas
 public import CFSG.Quasithin.Background.C1PackS15212A
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -167,7 +171,7 @@ theorem L₁T_max
     have hlN : l ∈ normalizer (S.V₁ : Set G) := by
       rw [S.normalizer_V₁]
       exact (S.mem_H_iff (S.hLV hl) (S.rho_spec ⟨l, S.hLV hl⟩)).2 hfix
-    exact mul_mem (S.inf_normalizer_V₁_le ⟨hl, hlN⟩) (mem_sup_right ht)
+    exact mul_mem (S.inf_normalizer_V₁_le ⟨hl, hlN⟩) (Subgroup.mem_sup_right ht)
   ·
     exfalso
     have hAB : u33Data.A ≤ u33Data.A ⊓ u33Data.B := le_inf le_rfl (h ▸ hAK)
@@ -220,7 +224,7 @@ theorem not_line
   have hle : l = S.V₂ := (S.V2_eq hV2).trans S.V₂_eq_pullSub.symm
   have h3 : conjClosure S.V₂ (L₁Of L S.V₁) ≤ S.V₂ := conjClosure_le fun h hh v hv => by
     rw [← hle] at hv ⊢
-    exact (mem_normalizer_iff.1 (hN (mem_sup_left hh)) v).1 hv
+    exact (mem_normalizer_iff.1 (hN (Subgroup.mem_sup_left hh)) v).1 hv
   rw [S.gen3] at h3
   have h4 := Subgroup.card_le_of_le h3
   rw [S.card_V₃, S.card_V₂] at h4
@@ -243,11 +247,11 @@ theorem c137
   have hVL : ⁅V, L⁆ ≠ ⊥ := by
     rw [hirr.2.2.2.1]
     exact hirr.2.1
-  have hcU : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 6048 := card_of_lieModel_PSU_three_three S.hU3
+  have hcU : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 6048 := LieModel.card_psu_three_three S.hU3
   have hL32 : ¬ LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSL 3 2 1 := fun h => by
-    obtain ⟨e⟩ := nonempty_equiv_SL32_of_lieModel h
+    obtain ⟨e⟩ := LieModel.nonempty_mulEquiv_SL_three_two h
     have := Nat.card_congr e.toEquiv
-    rw [hcU, HSType.card_SL_three_two] at this
+    rw [hcU, E9P2.FinL3.card_sl3] at this
     omega
   rcases hC137 G (L ⊔ T) T V L (L₁Of L S.V₁ ⊔ T) (L₁Of L S.V₁ ⊔ T)
       (charTwo_sup_of_normalizes S.hH.sylow.1 S.hTL hcharL)
@@ -265,7 +269,7 @@ theorem c137
       have := Nat.card_congr e.toEquiv
       rw [hcU, nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin] at this
       norm_num [Nat.factorial] at this
-    · exact not_isHatA6_of_psu S.hU3 h
+    · exact not_isHatA6_of_U3 S.hU3 h
 
 end HullSetting
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
 public import CFSG.RankThree.PartTwo.Sec19.Step1914MoreProofMat
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -69,10 +70,10 @@ theorem one_mulVec_sl (w : Fin 2 → ZMod 3) :
 theorem matAut_injective : Function.Injective matAut := by
   intro γ δ h
   apply Subtype.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro v
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   exact congrArg (fun σ : MulAut (Multiplicative (Fin 2 → ZMod 3)) =>
     Multiplicative.toAdd (σ (Multiplicative.ofAdd v))) h
 
@@ -80,7 +81,7 @@ variable {G : Type} [Group G] {x₁ x₂ : G}
 
 theorem zpow_val_intCast {x : G} (h : x ^ 3 = 1) (k : ℤ) :
     x ^ (((k : ZMod 3).val : ℕ) : ℤ) = x ^ k := by
-  rw [ZMod.val_intCast, Nat.cast_ofNat, ← Sec4.zpow_emod_three h k]
+  rw [ZMod.val_intCast, Nat.cast_ofNat, ← zpow_emod_three h k]
 
 @[expose] def pt (x₁ x₂ : G) (v : Fin 2 → ZMod 3) : G := x₁ ^ ((v 0).val : ℤ) * x₂ ^ ((v 1).val : ℤ)
 
@@ -195,7 +196,7 @@ theorem normalizerMonoidHom_eq_theta (h12 : x₁ * x₂ = x₂ * x₁) (h1 : x�
       theta h12 h1 h2 hcard γ := by
   ext u
   obtain ⟨v, rfl⟩ := (coordEquiv h12 h1 h2 hcard).surjective u
-  rw [Sec4.normalizerMonoidHom_apply_coe, theta_apply_coord, coordEquiv_apply_coe, hγ]
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, theta_apply_coord, coordEquiv_apply_coe, hγ]
   exact conj_pt h12 h1 h2 hm1 hm2 v.toAdd
 
 theorem mem_normalizer_of_conj (h12 : x₁ * x₂ = x₂ * x₁)

@@ -52,7 +52,7 @@ theorem exists_sign_frame (hK : ringChar K ≠ 2) {R : GL (Fin d) K}
   have hθ1 : oTransport S 1 hS (projH _ ⟨T, hT⟩) ≠ 1 := fun h1 =>
     hT1 ((oTransport S 1 hS).injective (by rw [h1, map_one]))
   refine ⟨_, hw, famJ hab, hJ, oTransport S 1 hS, ?_, ?_, ?_, hθt⟩
-  · rw [Finset.nonempty_iff_ne_empty]
+  · rw [← Finset.ne_empty_iff_nonempty]
     intro hJe
     apply hθ1
     rw [hθt]
@@ -64,7 +64,7 @@ theorem exists_sign_frame (hK : ringChar K ≠ 2) {R : GL (Fin d) K}
       ext i j
       simp [signMat, Matrix.diagonal_apply, Matrix.one_apply]
     rw [e, map_one]
-  · rw [Finset.nonempty_iff_ne_empty]
+  · rw [← Finset.ne_empty_iff_nonempty]
     intro hJe
     apply hθ1
     rw [hθt]

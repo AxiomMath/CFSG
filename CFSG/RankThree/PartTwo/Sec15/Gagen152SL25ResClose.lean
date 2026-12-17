@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.J2Residue.Beta
 import CFSG.RankThree.PartTwo.Sec16.Item166CtrLB
 import CFSG.RankThree.PartTwo.Sec15.Liebeck156Theta
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -33,7 +34,7 @@ private theorem theta_facts (C : Subgroup G) :
     solvable_prime_complement_core_characterization (H := ↥C) Nat.prime_three
   have hN : Subgroup.normalizer (C : Set G) ≤
       Subgroup.normalizer (inSubgroup (aschbacherSolvableCore 3) C : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
+    Holt.General.NoRelevant.normalizer_le_normalizer_map _
   have hle : inSubgroup (aschbacherSolvableCore 3) C ≤ C := Subgroup.map_subtype_le _
   refine ⟨Group.isSolvable_of_surjective
       (f := ((aschbacherSolvableCore 3 ↥C).equivMapOfInjective C.subtype C.subtype_injective
@@ -111,7 +112,7 @@ theorem ResCtx.false_of_eq_bot
     refine J2Residue.false_of_beta hG1 hfix hsplit hcover hrk hJ hU1 hΘs hΘ3 hΘ1 hUΘ
       (hΘe.trans hCed.le) (inf_le_right.trans ?_)
     rw [← hzp]
-    refine (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup _).trans ?_
+    refine (normalizer_le_centralizer_normalizer _).trans ?_
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
     exact hNΘ
   ·

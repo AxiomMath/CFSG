@@ -5,6 +5,7 @@ public import CFSG.Sporadic.HN.Local.AltAbstract
 public import CFSG.Sporadic.HN.Local.AltInvolutions
 public import TauCeti.GroupTheory.Perm.Jordan
 import CFSG.Sporadic.HN.Local.LabelsK
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -110,9 +111,9 @@ theorem labP_pi3 (k : Fin 462) : labP (pi3 k) = pTwo • labP k := Subtype.ext (
   right_inv := by decide
 
 theorem cycleType_of_support {σ : Equiv.Perm (Fin 12)} (h : σ ^ 2 = 1) {k : ℕ}
-    (hk : σ.support.card = 2 * k) : σ.cycleType = Multiset.replicate k 2 := by
-  have h1 := involution_cycleType h
-  have h2 : σ.cycleType.sum = σ.support.card := Equiv.Perm.sum_cycleType σ
+    (hk : σ.supportFinset.card = 2 * k) : σ.cycleType = Multiset.replicate k 2 := by
+  have h1 := cycleType_eq_replicate_two_of_sq_eq_one h
+  have h2 : σ.cycleType.sum = σ.supportFinset.card := Equiv.Perm.sum_cycleType σ
   rw [h1] at h2
   simp only [Multiset.sum_replicate, smul_eq_mul] at h2
   rw [h1]
@@ -223,8 +224,8 @@ theorem seven_order : orderOf ((pOne * pTwo) ^ 5) = 7 := by
   exact orderOf_eq_prime (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 100000 in
-theorem seven_cycle : ((pOne * pTwo) ^ 5).IsCycle ∧ ((pOne * pTwo) ^ 5).support.card = 7 := by
-  have hs : ((pOne * pTwo) ^ 5).support.card = 7 := by decide +kernel
+theorem seven_cycle : ((pOne * pTwo) ^ 5).IsCycle ∧ ((pOne * pTwo) ^ 5).supportFinset.card = 7 := by
+  have hs : ((pOne * pTwo) ^ 5).supportFinset.card = 7 := by decide +kernel
   refine ⟨Equiv.Perm.isCycle_of_prime_order (by rw [seven_order]; norm_num)
     (by rw [seven_order, hs]; norm_num), hs⟩
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeReeF4LargeRFInner
 public import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.LinUnitBasic
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofReeConj
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentNotExcLiftY
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -18,7 +19,7 @@ theorem isComponentOf_of_glaPComponent_reeF4 (m : ℕ) (hv : (TauCeti.LieTypeInd
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (x : S) (hx : orderOf x = p) {J : Subgroup S}
     (hJ : GLAPComponent p (Subgroup.centralizer ({x} : Set S)) J) :
     CFSG.Open.IsComponentOf J (Subgroup.centralizer ({x} : Set S)) := by
-  have hfix := CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.fixSubgroup_conj_eq x
+  have hfix := HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj x
   have hβp : (MulAut.conj x) ^ p = 1 := by
     rw [← map_pow, ← hx, pow_orderOf_eq_one, map_one]
   have hβ1 : MulAut.conj x ≠ 1 := by
@@ -57,7 +58,7 @@ theorem inner_of_glaPComponent_reeF4_of_three_lt (m : ℕ)
     ∃ n ∈ J, ∀ y ∈ J, c * y * c⁻¹ = n * y * n⁻¹ := by
   have hD0 := isComponentOf_of_glaPComponent_reeF4 m hv hnc eS hp (by omega) x hx hJ
   have hD : CFSG.RankThree.PartOne.IsComponentOf (Subgroup.centralizer ({x} : Set S)) J :=
-    ⟨hD0.1, CFSG.HardMathSupport.Solomon.Coordinator.i183v_isQuasisimple hD0.2.2,
+    ⟨hD0.1, ClassicalInvolution.ModelFacts.native_isQuasisimple hD0.2.2,
       (CFSG.Open.IsSubnormal.iff_subgroupOf hD0.1).1 hD0.2.1⟩
   have hm1 : 1 ≤ m :=
     (TauCeti.LieTypeIndex.inStandardRange_iff _).1
@@ -77,7 +78,7 @@ theorem inner_of_glaPComponent_reeF4_of_three_lt (m : ℕ)
   have hD' : CFSG.RankThree.PartOne.IsComponentOf
       (Subgroup.centralizer ({e x} : Set ↥(ReeTag.F4.reeGamma K m))) (J.map e.toMonoidHom) := by
     have h := CFSG.RankThree.PartOne.isComponentOf_map_mulEquiv e hD
-    rwa [CFSG.Fischer.Classification.Recognition.map_centralizer_singleton e x] at h
+    rwa [Walter.map_centralizer_singleton_mulEquiv e x] at h
   have hJN : J.map e.toMonoidHom = N := huniq _ hD'
   have hc' : e c ∈ Subgroup.centralizer ({e x} : Set ↥(ReeTag.F4.reeGamma K m)) := by
     rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
@@ -119,12 +120,12 @@ theorem inner_of_glaPComponent_reeF4_three (m : ℕ) (hv : (TauCeti.LieTypeIndex
     rw [GaloisField.card 2 _ (by omega), ← pow_mul, mul_comm]
   have hq := (CFSG.RankThree.PartTwo.Sec8.Item87Proof.isQuasisimple_statedSU_three
     (F := GaloisField 2 (2 * (2 * m + 1))) (f := 2 * m + 1) hK' (by omega)).1
-  have hmap := CFSG.Fischer.Classification.Recognition.map_centralizer_singleton e x
+  have hmap := Walter.map_centralizer_singleton_mulEquiv e x
   let eC : Subgroup.centralizer ({x} : Set S) ≃*
       Subgroup.centralizer ({e x} : Set ↥(ReeTag.F4.reeGamma K m)) :=
     (Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).trans (MulEquiv.subgroupCongr hmap)
   have hqC : CFSG.Open.IsQuasisimple ↥(Subgroup.centralizer ({x} : Set S)) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.isQuasisimple_open
+    T263.DX.open_of_native
       (CFSG.LocalCores.isQuasisimple_of_mulEquiv (eC.trans eU).symm hq)
   have hsub := CFSG.StandardType.ggRCS_isComponentOf_subgroupOf hD0 hD0.1 le_rfl
   have htop :=

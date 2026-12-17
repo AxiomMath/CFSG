@@ -3,6 +3,13 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65P1
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R6Prop66b
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Gen5
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -26,11 +33,6 @@ structure Cfg65 (G : Type) [Group G] [Finite G] (z : G) (S K₁ K₂ : Subgroup 
 
 variable {G : Type} [Group G] [Finite G] {z : G} {S K₁ K₂ : Subgroup G} {t : G}
 
-omit [Finite G] in
-theorem orderOf_conj_eq'' (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-  simpa using this
-
 namespace Cfg65
 
 variable (h : Cfg65 G z S K₁ K₂ t)
@@ -40,23 +42,23 @@ include h
 theorem m4 (hII : II4_4_4_center) : M.M4 (pPrimeCoreOf 2) InducesFAut SDp z S K₁ K₂ :=
   m4_of_std hII h.std
 
-theorem z_sq : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two h.std.orderOf_z
+theorem z_sq : z * z = 1 := mul_self_of_orderOf_eq_two h.std.orderOf_z
 
-theorem z_ne : z ≠ 1 := ne_one_of_orderOf_eq_two h.std.orderOf_z
+theorem z_ne : z ≠ 1 := fendel_ne_one h.std.orderOf_z
 
 theorem orderOf_t : orderOf t = 2 := by
   obtain ⟨g, hg⟩ := M.exists_conj_inv h.t_conj
-  have h1 := orderOf_conj_eq'' g⁻¹ z
+  have h1 := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g⁻¹ z
   rw [inv_inv, hg] at h1
   rw [h1]
   exact h.std.orderOf_z
 
-theorem t_sq : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two h.orderOf_t
+theorem t_sq : t * t = 1 := mul_self_of_orderOf_eq_two h.orderOf_t
 
 theorem t_inv : t⁻¹ = t := inv_eq_of_mul_eq_one_right h.t_sq
 
 theorem t_comm (hII : II4_4_4_center) : t * z = z * t :=
-  M.centralizer_comm ((h.m4 hII).S_syl.1 h.t_mem)
+  commute_t_of_mem_C ((h.m4 hII).S_syl.1 h.t_mem)
 
 theorem tz_sq (hII : II4_4_4_center) : (t * z) * (t * z) = 1 := by
   calc (t * z) * (t * z) = t * (z * t) * z := by group
@@ -123,7 +125,7 @@ theorem Q_comm_P {K : Subgroup G} (hII : II4_4_4_center) (hK : K = K₁ ∨ K = 
     rw [commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem hp.1 hq.1) (inv_mem hp.1)) (inv_mem hq.1)
   have h3 : ⁅p, q⁆ ∈ S ⊓ pPrimeCoreOf 2 K := ⟨h2, h1⟩
-  rw [M.inf_eq_bot_of_pgroup_odd hM.S_pgroup (hM.core K hK).odd, Subgroup.mem_bot,
+  rw [RankThree.OddKernel.inf_eq_bot_of_odd hM.S_pgroup (hM.core K hK).odd, Subgroup.mem_bot,
     commutatorElement_def] at h3
   have h4 : p * q = q * p := by
     have h5 : p * q * p⁻¹ * q⁻¹ = 1 := h3
@@ -196,7 +198,7 @@ theorem S1_le_P₂Q₂ (hII : II4_4_4_center) (h4hij : IVK_1_4hij_outer) {s : G}
   obtain ⟨-, h7, -⟩ := h4hij G z S hstd6 K₁ (h.std.comp_rigid (Or.inl rfl)) hcond
   have hS1 : S1 S K₁ = Pof S K₁ ⊔ Qof S K₁ := h7 h.d₁
   have hts : t * s * t⁻¹ ∈ Pof S K₁ ⊔ Qof S K₁ := by rw [← hS1]; exact h.S1_t_inv hII hs
-  obtain ⟨p, hp, q, hq, hpq⟩ := M.mem_sup_of_commute (fun a ha b hb => (h.Q_comm_P hII (Or.inl rfl) b hb a ha).symm) hts
+  obtain ⟨p, hp, q, hq, hpq⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun a ha b hb => (h.Q_comm_P hII (Or.inl rfl) b hb a ha).symm) hts
   refine ⟨t * p * t⁻¹, h.t_conj_P₁ hp, t * q * t⁻¹, h.t_conj_Q₁ hq, ?_⟩
   calc s = t⁻¹ * (t * s * t⁻¹) * t := by group
     _ = t⁻¹ * (p * q) * t := by rw [hpq]

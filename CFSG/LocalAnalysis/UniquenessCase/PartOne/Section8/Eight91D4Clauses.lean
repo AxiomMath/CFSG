@@ -17,7 +17,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -58,7 +57,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6S846d
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 public import CFSG.LocalAnalysis.UniquenessCase.UCR638
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.OddKernel.CentralCoverComponentModels
 public import CFSG.RankThree.OddKernel.CompleteRankComparison
@@ -75,6 +73,9 @@ public import CFSG.RankThree.PartOne.S11d.OutUnitary
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -218,8 +219,8 @@ private theorem r891_extraspecial_conj (h : R891D4Setup n S B) {P : Subgroup X}
     rw [show E = E₀.map R.subtype from rfl,
       Subgroup.card_map_of_injective R.subtype_injective, hE₀card]
   have hEp : IsPGroup 3 E := IsPGroup.of_card (n := 3) hEcard
-  obtain ⟨c, hcC, hcP⟩ := CFSG.LocalAnalysis.UniquenessCase.UC6.exists_conj_le_of_isSylowOf
-    (p := 3) (G := X) (K := Subgroup.centralizer ({s} : Set X)) (R := P) (Q := E)
+  obtain ⟨c, hcC, hcP⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup
+    (p := 3) (G := X) (H := Subgroup.centralizer ({s} : Set X)) (R := P) (T := E)
     hPsyl hEcent hEp
   let R' : Subgroup X := E.map (MulAut.conj c⁻¹).toMonoidHom
   have hcC' : c⁻¹ ∈ Subgroup.centralizer ({s} : Set X) := Subgroup.inv_mem _ hcC
@@ -288,7 +289,7 @@ theorem sylow_clauses (h : R891D4Setup n S B) {P : Subgroup X} (hP : IsSylowOf 3
       simpa only [s'] using h1
     have hSL3Pi : CFSG.RankThree.PartTwo.Sec4.IsSLThreePi ↥R := ⟨2 ^ n, hR.slThreePi⟩
     have hZcenter : Nat.card (Subgroup.center ↥R) = 3 :=
-      CFSG.RankThree.PartTwo.Sec12.card_center_eq_three_of_isSLThreePi hSL3Pi
+      RankThree.PartTwo.Sec13.card_center_of_isSLThreePi hSL3Pi
     have hcenter_eq : Subgroup.center ↥R = Subgroup.zpowers (⟨s, hR.mem⟩ : ↥R) :=
       r891_center_eq_zpowers hR.mem hs3 hs1 hR.le_centralizer hZcenter
     by_cases hcentral : (⟨s', hs'R⟩ : ↥R) ∈ Subgroup.center ↥R

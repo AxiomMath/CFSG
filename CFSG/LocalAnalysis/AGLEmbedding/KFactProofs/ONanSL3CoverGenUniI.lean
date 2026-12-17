@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3CoverGenBase
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftUnitaryInner
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -190,9 +192,9 @@ theorem closure_fixSet_eq_top_unitary_of_conj (h : UnitaryFieldData p f F) (h3 :
   have hNinv : ∀ u : Fˣ, h.norm (u : F) = 1 → h.norm ((u⁻¹ : Fˣ) : F) = 1 := fun u hu => by
     rw [Units.val_inv_eq_inv_val, norm_inv_eq h, hu, inv_one]
   let t₁ : unitaryIsom3 h :=
-    ⟨GeneralLinearGroup.scalar (Fin 3) ηu⁻¹, scalar_mem_unitaryIsom3 h (hNinv ηu hNη)⟩ * B₁
+    ⟨GeneralLinearGroup.scalar (Fin 3) ηu⁻¹, ClassicalInvolution.Q3.TL4.MF163.U3.scalar_mem_unitaryIsom3 h (hNinv ηu hNη)⟩ * B₁
   let t₂ : unitaryIsom3 h :=
-    ⟨GeneralLinearGroup.scalar (Fin 3) bu⁻¹, scalar_mem_unitaryIsom3 h (hNinv bu hNb)⟩ * B₂
+    ⟨GeneralLinearGroup.scalar (Fin 3) bu⁻¹, ClassicalInvolution.Q3.TL4.MF163.U3.scalar_mem_unitaryIsom3 h (hNinv bu hNb)⟩ * B₂
   have ht₁ : suConj h t₁ = suConj h B₁ := by
     rw [map_mul, suConj_scalar h (hNinv ηu hNη), one_mul]
   have ht₂ : suConj h t₂ = suConj h B₂ := by
@@ -214,7 +216,7 @@ theorem closure_fixSet_eq_top_unitary_of_conj (h : UnitaryFieldData p f F) (h3 :
   have hT := closure_centralizers_unitarySU_pair (n := 2) h h3 hq2 (mem_primeFormUnitary_one t₁.2)
     (mem_primeFormUnitary_one t₂.2) hcomm₁₂ ht₁3 ht₂3
   have he₂1 : e₂ ≠ 1 := fun hh => he₂not (hh ▸ one_mem _)
-  obtain ⟨hne1, hne2⟩ := mul_ne_one_of_not_mem_zpowers (a := e₁) he₂3 he₂not
+  obtain ⟨hne1, hne2⟩ := mul_ne_one_of_not_mem_zpowers (u₁ := e₁) he₂3 he₂not
   rw [eq_top_iff, ← hT]
   refine Subgroup.closure_mono ?_
   rintro x ⟨M, hM, hMx⟩

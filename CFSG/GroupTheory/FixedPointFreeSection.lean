@@ -3,6 +3,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.PushingUpLemmas
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.CentralizerCondition
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -75,7 +76,7 @@ private lemma le_sup_closure_commutator_of_coprime {B X C Y : Subgroup G} {b : G
         simp
     | succ n ih =>
         intro y hy
-        rw [pow_succ, CFSG.commutator_mul_right]
+        rw [pow_succ, commutatorElement_mul_right_eq_mul_conj]
         have hbpow : b ^ n ∈ Subgroup.normalizer (Yb : Set G) :=
           (Subgroup.zpowers_le.mpr (hB_Yb hb))
             (Subgroup.pow_mem (Subgroup.zpowers b) (Subgroup.mem_zpowers b) n)
@@ -98,7 +99,7 @@ private lemma le_sup_closure_commutator_of_coprime {B X C Y : Subgroup G} {b : G
     cases n with
     | ofNat n => simpa using hpow_nat n y hy
     | negSucc n =>
-        rw [zpow_negSucc, CFSG.commutator_inv_right]
+        rw [zpow_negSucc, commutatorElement_inv_right']
         exact hpow_neg (n + 1) _ (Yb.inv_mem (hpow_nat (n + 1) y hy))
   calc Y ≤ ⁅Y, Subgroup.zpowers b⁆ ⊔
         (Y ⊓ Subgroup.centralizer (Subgroup.zpowers b : Set G)) := hcopAction
@@ -254,7 +255,7 @@ theorem commutator_mem_of_minimal_of_isPGroup {p : ℕ} [Fact p.Prime]
         rintro x y ⟨hxX, hx⟩ ⟨hyX, hy⟩
         refine ⟨X.mul_mem hxX hyX, ?_⟩
         intro s hs
-        rw [CFSG.commutator_mul_right]
+        rw [commutatorElement_mul_right_eq_mul_conj]
         have hconj : x * ⁅s, y⁆ * x⁻¹ ∈ C :=
           (Subgroup.mem_normalizer_iff.mp (hXC hxX) ⁅s, y⁆).mp (hy s hs)
         rw [show ⁅s, x⁆ * x * ⁅s, y⁆ * x⁻¹ = ⁅s, x⁆ * (x * ⁅s, y⁆ * x⁻¹) by group]
@@ -263,7 +264,7 @@ theorem commutator_mem_of_minimal_of_isPGroup {p : ℕ} [Fact p.Prime]
         rintro x ⟨hxX, hx⟩
         refine ⟨X.inv_mem hxX, ?_⟩
         intro s hs
-        rw [CFSG.commutator_inv_right]
+        rw [commutatorElement_inv_right']
         simpa using (Subgroup.mem_normalizer_iff.mp (hXC (X.inv_mem hxX)) ⁅s, x⁆⁻¹).mp
           (C.inv_mem (hx s hs)) }
   have hCY : C ≤ Y := by

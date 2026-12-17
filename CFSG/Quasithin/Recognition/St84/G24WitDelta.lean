@@ -149,7 +149,7 @@ private structure WitFacts where
     (wImg ()).getD (8 + s) #[] = ((wImg ()).getD (4 + s) #[]).map frobArr
 
 private theorem witFacts : WitFacts := by
-  have h := CFSG.Quasithin.St84.wit_check
+  have h := Certificates.certificate733006
   simp only [G24Wit.witCheck, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, and_assoc] at h
   obtain ⟨hA, hB, hC, hD, hE, hF, hG, hH, hI, hJ, hK, hL, _⟩ := h
   exact ⟨hA, hB, hC, hD, hE, hF, hG, hH, hI, hJ, hK, hL⟩

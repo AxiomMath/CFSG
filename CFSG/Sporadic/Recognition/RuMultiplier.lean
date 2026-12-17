@@ -7,6 +7,8 @@ public import CFSG.Certificates.Kernel.CosetJ.GenSub
 public import CFSG.Sporadic.Recognition.RuMultiplierIndex
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Rudvalis
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.Ru.Bridge
 
 public section
 
@@ -21,7 +23,7 @@ theorem card_PG_W0_le :
     Finite (PG gc W0) ∧ Nat.card (PG gc W0) ≤ 145926144000 := by
   have h : Finite TauCeti.SporadicName.Ru.presentation.Group ∧
       Nat.card TauCeti.SporadicName.Ru.presentation.Group ≤ 145926144000 :=
-    CFSG.Sporadic.Presentation.Ru.finite_card_le
+    CertificateChecks.KernelRu.ru
   rw [TauCeti.GroupPresentation.Group, CFSG.Sporadic.Presentation.relatorSet_eq] at h
   exact h
 
@@ -31,7 +33,7 @@ theorem lift_ruGen_W0 :
   obtain ⟨w, hw, rfl⟩ := List.mem_map.1 hr
   rw [show ruGen = fun i : Fin gc => img ruSpec (seedG ruVec) i.val from rfl,
     lift_mk_eq_wordProd]
-  refine CFSG.Sporadic.Bridge.Ru.bridge_facts.1 _ ?_
+  refine Certificates.certificate9218.1 _ ?_
   rw [TauCeti.GroupPresentation.relatorLetters_def]
   exact List.mem_map_of_mem hw
 
@@ -50,7 +52,7 @@ theorem isPresentation_ruGen :
   obtain ⟨hfin, hle⟩ := card_PG_W0_le
   have : Finite (PresentedGroup (wordSet W0)) := hfin
   exact IsPresentation.of_card_le lift_ruGen_W0 closure_ruGen
-    (by rw [CFSG.Sporadic.Bridge.Ru.card_J]; exact hle)
+    (by rw [Quasithin.H13.LocDbl.RuCert.ru_card]; exact hle)
 
 @[expose] def ruCommW (i : Fin gc) : FreeGroup (Fin gc) := FreeGroup.mk (ruCommWord i)
 
@@ -251,7 +253,7 @@ theorem card_griessHopfMultiplier_J_le
       Nat.card (griessHopfMultiplier (J ruVec)) ≤ 2 := by
   obtain ⟨hfin, hle⟩ := card_ruCover_le hTab hL0
   have hc := card_presentedCover isPresentation_ruGen ruCommW_mem_commutator (lift_ruCommW hTab)
-  rw [CFSG.Sporadic.Bridge.Ru.card_J] at hc
+  rw [Quasithin.H13.LocDbl.RuCert.ru_card] at hc
   have hpos : 0 < Nat.card RuCover := Nat.card_pos
   rw [hc] at hle hpos
   exact ⟨Nat.pos_of_mul_pos_left hpos, by omega⟩
@@ -380,7 +382,7 @@ theorem sq_eq_of_lift_conj_a
   have hcardL : Nat.card L = 291852288000 := by
     rw [q.ker.card_eq_card_quotient_mul_card_subgroup,
       Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective _ hq).toEquiv,
-      CFSG.Sporadic.Bridge.Ru.card_J, hker, Nat.card_zpowers, ht]
+      Quasithin.H13.LocDbl.RuCert.ru_card, hker, Nat.card_zpowers, ht]
   obtain ⟨φ, hφ, hcomp⟩ := exists_bijective_of_card_le isPresentation_ruGen ruCommW_mem_commutator
     (lift_ruCommW hTab) q hq hkerc (hcardL ▸ hle)
   have hqφ : q (φ ruP0E) = a ruVec := by

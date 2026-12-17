@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KASp4II
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KASp4Field
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KASp4Q3U1
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KASp4Q3I
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,7 +18,7 @@ theorem kay_Sp4 : KAY FSp4 := by
   intro Y _ _ hY _ α hα2 hα1 p hp hp2 P hPp hP1 hcomm hnorm
   obtain ⟨p0, f0, hp0, hf0, hp02, hlie⟩ := hY
   obtain ⟨-, F, iF, fF, hcard, ⟨e⟩⟩ := CFSG.GH74.GLS.Stage2.Final.lieModel_psp_unpack hlie
-  have hodd : ringChar F ≠ 2 := ringChar_ne_two_of_card_psp4 hp0 hp02 hcard
+  have hodd : ringChar F ≠ 2 := ringChar_ne_two_of_card hp0 hp02 hcard
   have hα'2 : MulAut.congr e α * MulAut.congr e α = 1 := by rw [← map_mul, hα2, map_one]
   have hα'1 : MulAut.congr e α ≠ 1 := fun h =>
     hα1 ((MulAut.congr e).injective (by rw [h, map_one]))

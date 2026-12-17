@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.Stage2Frozen
 public import CFSG.GH74.Generic.S1.RZD
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 

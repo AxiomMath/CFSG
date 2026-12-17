@@ -132,7 +132,7 @@ theorem ggE0AtOn_of_modelData
     ggIsComponentOf_subgroupOf hC₀ hKN
   let X : Subgroup (MulAut C) := (C₀.subgroupOf N).map Φ
   have hXcomp_map : IsComponentOf X ((K.subgroupOf N).map Φ) :=
-    isComponentOf_map_of_injective Φ hΦinj hC₀N
+    E6ThreeModel.isComponentOf_map_of_injective Φ hΦinj hC₀N
   have hKmap : (K.subgroupOf N).map Φ =
       (MulAut.conj : C →* MulAut C).range ⊓ Subgroup.centralizer {β} := by
     ext φ

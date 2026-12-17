@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7NDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -161,7 +163,7 @@ theorem TightSettingN.memb_le_centralizer_iff (S : TightSettingN F K z) {e : F}
   constructor
   · intro h
     have hK : memb K z z ≤ Subgroup.centralizer ({e} : Set F) :=
-      le_centralizer_singleton_of_mem_centralizer
+      le_centralizer_singleton_of_mem
         (S.closure_Zset_le_centralizer S.self_mem_Zset he)
     have := S.commOrEq_of_le_centralizer
       (orderOf_eq_prime (by rw [pow_two]; exact S.E_sq he) he1)
@@ -169,7 +171,7 @@ theorem TightSettingN.memb_le_centralizer_iff (S : TightSettingN F K z) {e : F}
     rw [memb_self S.tight] at this
     exact ⟨hw, this⟩
   · intro hwZ
-    exact le_centralizer_singleton_of_mem_centralizer (S.closure_Zset_le_centralizer hwZ he)
+    exact le_centralizer_singleton_of_mem (S.closure_Zset_le_centralizer hwZ he)
 
 omit [Finite F] in
 theorem TightSettingN.conj_mem_Zset (S : TightSettingN F K z) {e : F}

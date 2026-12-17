@@ -23,9 +23,9 @@ namespace S29Step7
 theorem thompsonJ_eq_of_le {R T : Subgroup G} (hJ : thompsonJ T ≤ R) (hRT : R ≤ T) :
     thompsonJ R = thompsonJ T := by
   apply le_antisymm
-  · refine iSup₂_le fun A hA => le_thompsonJ_of_isMax ?_
+  · refine iSup₂_le fun A hA => B6.le_thompsonJ ?_
     exact (isMaxElemAbelian_iff_of_thompsonJ_le hJ hRT).mp hA
-  · refine iSup₂_le fun A hA => le_thompsonJ_of_isMax ?_
+  · refine iSup₂_le fun A hA => B6.le_thompsonJ ?_
     exact (isMaxElemAbelian_iff_of_thompsonJ_le hJ hRT).mpr hA
 
 theorem normalizes_of_le_core {X T : Subgroup G} (hT : IsSylowTwoOf T X)
@@ -36,23 +36,6 @@ theorem normalizes_of_le_core {X T : Subgroup G} (hT : IsSylowTwoOf T X)
   refine ⟨?_, ?_⟩
   · rw [← hJeq]; exact le_normalizer_thompsonJ_core X
   · rw [← hJeq]; exact le_normalizer_omegaOneCenter_core X
-
-theorem oTwoRes_eq_pResidualOf (X : Subgroup G) : oTwoRes X = pResidualOf 2 X := by
-  rw [← oTwoUpper_eq_pResidualOf]
-  unfold oTwoRes oTwoUpper
-  congr 1
-  ext x
-  constructor
-  · rintro ⟨hx, m, hm, hxm⟩
-    exact ⟨hx, Odd.of_dvd_nat hm (orderOf_dvd_of_pow_eq_one hxm)⟩
-  · rintro ⟨hx, ho⟩
-    exact ⟨hx, orderOf x, ho, pow_orderOf_eq_one x⟩
-
-omit [Finite G] in
-theorem mul_mul_inv_mem_conjSub {g x : G} {Y : Subgroup G} (hx : x ∈ Y) :
-    g * x * g⁻¹ ∈ conjSub g Y := by
-  rw [mem_conjSub]
-  simpa [mul_assoc] using hx
 
 theorem inf_le_Qv (hs : Sit29 H M S α a₂ a₃ β) (hR : Zv α ⊓ Zv a₂ = Zv β)
     (hcard : 4 ≤ Nat.card ↥(Zv α ⊓ Subgroup.centralizer

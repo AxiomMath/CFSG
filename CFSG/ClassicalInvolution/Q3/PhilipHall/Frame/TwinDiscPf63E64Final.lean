@@ -1,7 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf63E64Slot
-public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf63E64Aut
+import Certificates.Kernel.E64Aut.Glue
+public import Certificates.Certificate393003
+public import Certificates.Data.E64Aut
 
 public section
 
@@ -14,7 +16,7 @@ namespace TwinDisc
 namespace E64
 
 theorem e64AutModel_of_cert : E64AutModel :=
-  ⟨E64Aut.center_e64Sub_eq_bot, fun θ _ hα h hT hF => E64Aut.e64_aut_eq_conj θ hα h hT hF⟩
+  ⟨KD.E64Aut.e64Center_k, fun θ _ hα h hT hF => KD.E64Aut.e64Aut_k θ hα h hT hF⟩
 
 end E64
 

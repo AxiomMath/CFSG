@@ -117,7 +117,7 @@ theorem free_commutator_of_qH_eq_t (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
     have hq1 : qH D (g * g) = 1 := by
       rw [map_mul, hg]
       apply Subtype.ext
-      simp [t_sq]
+      simp [CertificateChecks.Parrott946.Alg.t_sq]
     exact Subgroup.mem_subgroupOf.mp ((J_mem_iff D _).mpr hq1)
   have hτ2 : ∀ v ∈ W, τ (τ v) = v := by
     intro v _
@@ -196,7 +196,7 @@ theorem free_commutator_of_qH_eq_t (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
     have hgJ := mem_J_of_conjZ_eq_one_of_conjV_eq_one h hZg hall
     have hq1 : qH D g = 1 := (J_mem_iff D g).mp (Subgroup.mem_subgroupOf.mpr hgJ)
     rw [hg] at hq1
-    exact t_ne_one (congrArg Subtype.val hq1)
+    exact CertificateChecks.Parrott946.Alg.t_ne_one (congrArg Subtype.val hq1)
   have hcard : Nat.card F ^ 2 ≤ Nat.card W := by
     rw [hWcard]
     have hdvd' : Nat.card F ∣ 2 ^ 4 := by norm_num; exact hdvd
@@ -263,7 +263,7 @@ theorem reduce_tJ_tCJ_of_equalityBranch (h : Tim79a.ParrottHyp z)
     have hq1 : qH D (t * t) = 1 := by
       rw [map_mul, hqt]
       apply Subtype.ext
-      simp [t_sq]
+      simp [CertificateChecks.Parrott946.Alg.t_sq]
     have htt : ((t * t : ↥(H z)) : G) ∈ J z := Subgroup.mem_subgroupOf.mp ((J_mem_iff D _).mpr hq1)
     refine mem_CJ.mpr ⟨Subgroup.mem_centralizer_singleton_iff.mpr ?_, by simpa using htt⟩
     calc (t : G) * (t : G) * ((sigma1Nine (z := z) D * σ₂⁻¹ : ↥(H z)) : G)

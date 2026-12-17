@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Certificate9950
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -49,11 +51,6 @@ theorem exponent_P0 : Monoid.exponent P0 = 3 := by
     rw [hx1, commutatorElement_one_left]
   · exact h
 
-theorem center_tables :
-    ∀ t ∈ P0T, tmul t xT = tmul xT t → tmul t yT = tmul yT t →
-    t = tid ∨ t = zT ∨ t = tmul zT zT := by
-  exact Certificates.certificate9950.1
-
 theorem z_mem_center : (⟨⁅x, y⁆, z_mem_P0⟩ : P0) ∈ center P0 := by
   rw [mem_center_iff]
   intro g
@@ -79,7 +76,7 @@ theorem center_P0 : (center P0).map P0.subtype = zpowers ⁅x, y⁆ := by
       rw [Subgroup.coe_mul, Subgroup.coe_mul] at h1
       rw [← tbl_y, ← tblG_mul, ← tblG_mul]
       exact congrArg (fun g : G12 => tbl g.1) h1.symm
-    rcases center_tables _ ((mem_P0_iff _).1 c.2) hx' hy' with h | h | h
+    rcases CertificateChecks.Batch9950.center_tables _ ((mem_P0_iff _).1 c.2) hx' hy' with h | h | h
     · have : c.1 = 1 := by rw [eq_iff_tbl, h, tblG_one]
       rw [Subgroup.subtype_apply, this]
       exact one_mem _
@@ -121,10 +118,6 @@ theorem A_le : A ≤ P0 := sub_le_P0 _ z_mem_P0 (P0.mul_mem x_mem_P0 y_mem_P0)
 theorem A'_le : A' ≤ P0 :=
   sub_le_P0 _ z_mem_P0 (P0.mul_mem x_mem_P0 (P0.pow_mem y_mem_P0 2))
 
-theorem distinct_tables :
-    xT ∉ FT ∧ xT ∉ AT ∧ xT ∉ A'T ∧ yT ∉ AT ∧ yT ∉ A'T ∧ aT ∉ A'T := by
-  exact Certificates.certificate9950.2.1
-
 theorem x_mem_E : x ∈ E := subset_closure (Or.inr basisE_b.symm)
 
 theorem y_mem_F : y ∈ F := subset_closure (Or.inr basisF_b.symm)
@@ -141,39 +134,39 @@ theorem E_ne_F : E ≠ F := by
   intro h
   have := (mem_F_iff x).1 (h ▸ x_mem_E)
   rw [tbl_x] at this
-  exact distinct_tables.1 this
+  exact CertificateChecks.Batch9950.distinct_tables.1 this
 
 theorem E_ne_A : E ≠ A := by
   intro h
   have hx : x ∈ A := h ▸ x_mem_E
   have := (mem_A_iff x).1 hx
   rw [tbl_x] at this
-  exact distinct_tables.2.1 this
+  exact CertificateChecks.Batch9950.distinct_tables.2.1 this
 
 theorem E_ne_A' : E ≠ A' := by
   intro h
   have := (mem_A'_iff x).1 (h ▸ x_mem_E)
   rw [tbl_x] at this
-  exact distinct_tables.2.2.1 this
+  exact CertificateChecks.Batch9950.distinct_tables.2.2.1 this
 
 theorem F_ne_A : F ≠ A := by
   intro h
   have hy : y ∈ A := h ▸ y_mem_F
   have := (mem_A_iff y).1 hy
   rw [tbl_y] at this
-  exact distinct_tables.2.2.2.1 this
+  exact CertificateChecks.Batch9950.distinct_tables.2.2.2.1 this
 
 theorem F_ne_A' : F ≠ A' := by
   intro h
   have := (mem_A'_iff y).1 (h ▸ y_mem_F)
   rw [tbl_y] at this
-  exact distinct_tables.2.2.2.2.1 this
+  exact CertificateChecks.Batch9950.distinct_tables.2.2.2.2.1 this
 
 theorem A_ne_A' : A ≠ A' := by
   intro h
   have := (mem_A'_iff (x * y)).1 (h ▸ a_mem_A)
   rw [tbl_a] at this
-  exact distinct_tables.2.2.2.2.2 this
+  exact CertificateChecks.Batch9950.distinct_tables.2.2.2.2.2 this
 
 theorem nine_eq : {B : Subgroup G12 | B ≤ P0 ∧ Nat.card B = 9} = {E, F, A, A'} := by
   ext B
@@ -205,10 +198,6 @@ theorem nine_props
   · exact ⟨basisA'.isElementaryAbelian, z_mem_sub 3⟩
 
 
-theorem card_NP :
-    Nat.card (normalizer (P0 : Set G12)) = 108 :=
-  card_normalizer_P0_eq
-
 theorem P0_le_NP : P0 ≤ normalizer (P0 : Set G12) := le_normalizer
 
 theorem NP_le_NE :
@@ -229,7 +218,7 @@ theorem card_QP :
   have h : Nat.card (normalizer (P0 : Set G12)) =
       Nat.card QP * Nat.card (P0.subgroupOf (normalizer (P0 : Set G12))) :=
     (P0.subgroupOf (normalizer (P0 : Set G12))).card_eq_card_quotient_mul_card_subgroup
-  rw [card_NP, Nat.card_congr (subgroupOfEquivOfLe P0_le_NP).toEquiv, card_P0] at h
+  rw [CFSG.RankThree.PartTwo.Toolkit.M12.card_normalizer_P0_eq, Nat.card_congr (subgroupOfEquivOfLe P0_le_NP).toEquiv, card_P0] at h
   omega
 
 theorem isElementaryAbelian_QP :
@@ -244,24 +233,18 @@ theorem isElementaryAbelian_QP :
 
 @[expose] def g0 : G12 := wE wG0
 
-theorem g0_tables :
-    predN [xT, yT] P0T (wordT wG0) = true ∧ tconj (wordT wG0) zT = tmul zT zT ∧
-    A'T.contains (tconj (wordT wG0) aT) = true ∧ AT.contains (tconj (wordT wG0) a'T) = true ∧
-    predN [zT, aT] AT (wordT wG0) = false := by
-  exact Certificates.certificate9950.2.2.1
-
 theorem g0_mem_NP : g0 ∈ normalizer (P0 : Set G12) :=
-  (mem_normalizer_pair_iff tbl_x tbl_y mem_P0_iff g0).2 (by rw [g0, tbl_wE]; exact g0_tables.1)
+  (mem_normalizer_pair_iff tbl_x tbl_y mem_P0_iff g0).2 (by rw [g0, tbl_wE]; exact CertificateChecks.Batch9950.g0_tables.1)
 
 theorem g0_conj_z : g0 * ⁅x, y⁆ * g0⁻¹ = ⁅x, y⁆ ^ 2 := by
-  rw [eq_iff_tbl, tblG_conj, tblG_pow, g0, tbl_wE, tbl_z, g0_tables.2.1]
+  rw [eq_iff_tbl, tblG_conj, tblG_pow, g0, tbl_wE, tbl_z, CertificateChecks.Batch9950.g0_tables.2.1]
   rfl
 
 theorem g0_not_mem_NA : g0 ∉ normalizer (A : Set G12) := by
   intro h
   have h1 := (mem_normalizer_pair_iff tbl_z tbl_a mem_A_iff g0).1 h
   rw [g0, tbl_wE] at h1
-  have h2 := g0_tables.2.2.2.2
+  have h2 := CertificateChecks.Batch9950.g0_tables.2.2.2.2
   rw [predN, h1] at h2
   exact Bool.noConfusion h2
 
@@ -279,8 +262,8 @@ theorem map_g0_A : A.map (MulAut.conj g0).toMonoidHom = A' := by
       rw [g0_conj_z]
       exact basisA'.sub.pow_mem (z_mem_sub 3) 2
     · rw [SetLike.mem_coe, mem_A'_iff, tblG_conj, basisA_b, tbl_a, g0, tbl_wE]
-      exact List.contains_iff_mem.1 g0_tables.2.2.1
-  · rw [card_map_conj, basisA.card, basisA'.card]
+      exact List.contains_iff_mem.1 CertificateChecks.Batch9950.g0_tables.2.2.1
+  · rw [LocalAnalysis.GLTheoremA.H1017.card_map_conj, basisA.card, basisA'.card]
 
 theorem map_g0_A' : A'.map (MulAut.conj g0).toMonoidHom = A := by
   apply Subgroup.eq_of_le_of_card_ge
@@ -290,8 +273,8 @@ theorem map_g0_A' : A'.map (MulAut.conj g0).toMonoidHom = A := by
       rw [g0_conj_z]
       exact basisA.sub.pow_mem (z_mem_sub 2) 2
     · rw [SetLike.mem_coe, mem_A_iff, tblG_conj, basisA'_b, tbl_a', g0, tbl_wE]
-      exact List.contains_iff_mem.1 g0_tables.2.2.2.1
-  · rw [card_map_conj, basisA'.card, basisA.card]
+      exact List.contains_iff_mem.1 CertificateChecks.Batch9950.g0_tables.2.2.2.1
+  · rw [LocalAnalysis.GLTheoremA.H1017.card_map_conj, basisA'.card, basisA.card]
 
 theorem eq_of_mem_normalizer {B : Subgroup G12} {g : G12} (hg : g ∈ normalizer (B : Set G12)) :
     B.map (MulAut.conj g).toMonoidHom = B := by
@@ -317,21 +300,6 @@ theorem not_NP_le_NA' :
   rw [map_g0_A'] at this
   exact A_ne_A' this
 
-theorem gl_tables :
-    tconj (wordT wER) zT = tmul (tpow zT 2) (tpow xT 0) ∧
-      tconj (wordT wER) xT = tmul (tpow zT 2) (tpow xT 2) ∧
-    tconj (wordT wES) zT = tmul (tpow zT 2) (tpow xT 0) ∧
-      tconj (wordT wES) xT = tmul (tpow zT 0) (tpow xT 1) ∧
-    tconj (wordT wEW) zT = tmul (tpow zT 0) (tpow xT 1) ∧
-      tconj (wordT wEW) xT = tmul (tpow zT 1) (tpow xT 0) ∧
-    tconj (wordT wFR) zT = tmul (tpow zT 2) (tpow yT 0) ∧
-      tconj (wordT wFR) yT = tmul (tpow zT 2) (tpow yT 2) ∧
-    tconj (wordT wFS) zT = tmul (tpow zT 2) (tpow yT 0) ∧
-      tconj (wordT wFS) yT = tmul (tpow zT 0) (tpow yT 1) ∧
-    tconj (wordT wFW) zT = tmul (tpow zT 0) (tpow yT 1) ∧
-      tconj (wordT wFW) yT = tmul (tpow zT 1) (tpow yT 0) := by
-  exact Certificates.certificate9950.2.2.2.1
-
 theorem conj_eq_of_tbl {g u a b : G12} {p r : ℕ} {gT uT aT' bT : List ℕ} (hg : tbl g.1 = gT)
     (hu : tbl u.1 = uT) (ha : tbl a.1 = aT') (hb : tbl b.1 = bT)
     (h : tconj gT uT = tmul (tpow aT' p) (tpow bT r)) : g * u * g⁻¹ = a ^ p * b ^ r := by
@@ -340,7 +308,7 @@ theorem conj_eq_of_tbl {g u a b : G12} {p r : ℕ} {gT uT aT' bT : List ℕ} (hg
 theorem automizer_E :
     Nonempty (Automizer E ≃* GL (Fin 2) (ZMod 3)) := by
   have hg : ∀ w, tbl (wE w).1 = wordT w := tbl_wE
-  obtain ⟨h1, h2, h3, h4, h5, h6, -⟩ := gl_tables
+  obtain ⟨h1, h2, h3, h4, h5, h6, -⟩ := CertificateChecks.Batch9950.gl_tables
   exact basisE.nonempty_gl
     (basisE.mem_range_of_conj (g := wE wER) 2 2 0 2 (conj_eq_of_tbl (hg _) tbl_z tbl_z tbl_x h1)
       (conj_eq_of_tbl (hg _) tbl_x tbl_z tbl_x h2) (by decide))
@@ -352,7 +320,7 @@ theorem automizer_E :
 theorem automizer_F :
     Nonempty (Automizer F ≃* GL (Fin 2) (ZMod 3)) := by
   have hg : ∀ w, tbl (wE w).1 = wordT w := tbl_wE
-  obtain ⟨-, -, -, -, -, -, h1, h2, h3, h4, h5, h6⟩ := gl_tables
+  obtain ⟨-, -, -, -, -, -, h1, h2, h3, h4, h5, h6⟩ := CertificateChecks.Batch9950.gl_tables
   exact basisF.nonempty_gl
     (basisF.mem_range_of_conj (g := wE wFR) 2 2 0 2 (conj_eq_of_tbl (hg _) tbl_z tbl_z tbl_y h1)
       (conj_eq_of_tbl (hg _) tbl_y tbl_z tbl_y h2) (by decide))
@@ -365,7 +333,7 @@ theorem le_centralizer_sub (B : E9Basis G12) : B.sub ≤ centralizer (B.sub : Se
   intro g hg
   rw [mem_centralizer_iff]
   intro h hh
-  exact ((isElementaryAbelian_iff.1 B.isElementaryAbelian).1 h hh g hg)
+  exact ((PartOne.Sec9B.isElementaryAbelian_iff_forall.1 B.isElementaryAbelian).1 h hh g hg)
 
 theorem centralizer_E :
     centralizer (E : Set G12) = E :=
@@ -376,11 +344,6 @@ theorem centralizer_F :
     centralizer (F : Set G12) = F :=
   (Subgroup.eq_of_le_of_card_ge (le_centralizer_sub basisF)
     (card_centralizer_basisF.trans basisF.card.symm).le).symm
-
-theorem us_tables :
-    predN [zT, aT] AT (wordT wU) = true ∧ predN [zT, aT] AT (wordT wS) = true ∧
-    (tmul (tcomm (wordT wU) (wordT wS)) aT == tmul aT (tcomm (wordT wU) (wordT wS))) = false := by
-  exact Certificates.certificate9950.2.2.2.2.1
 
 theorem card_automizer_A :
     Nat.card (Automizer A) = 6 := by
@@ -394,7 +357,7 @@ theorem card_automizer_A :
 
 theorem automizer_A :
     Nonempty (Automizer A ≃* Equiv.Perm (Fin 3)) := by
-  obtain ⟨hu, hs, hne⟩ := us_tables
+  obtain ⟨hu, hs, hne⟩ := CertificateChecks.Batch9950.us_tables
   have huN : wE wU ∈ normalizer (A : Set G12) :=
     (mem_normalizer_pair_iff tbl_z tbl_a mem_A_iff _).2 (by rw [tbl_wE]; exact hu)
   have hsN : wE wS ∈ normalizer (A : Set G12) :=
@@ -472,17 +435,10 @@ theorem normalizer_zpowers_equiv {u v c : G12} (h : c * u * c⁻¹ = v) :
     rfl
   exact ⟨(MulEquiv.subgroupCongr (by rw [hmap])).trans (normalizerCongr (MulAut.conj c) _).symm⟩
 
-theorem conj_tables :
-    tconj (wordT wC1) aT = tmul zT aT ∧ tconj (wordT wC2) aT = tmul (tmul zT zT) aT ∧
-    tinv (tmul (tpow zT 0) (tpow aT 2)) = tmul (tpow zT 0) (tpow aT 1) ∧
-    tinv (tmul (tpow zT 1) (tpow aT 2)) = tmul (tpow zT 2) (tpow aT 1) ∧
-    tinv (tmul (tpow zT 2) (tpow aT 2)) = tmul (tpow zT 1) (tpow aT 1) := by
-  exact Certificates.certificate9950.2.2.2.2.2
-
 theorem na_equiv_one (i : ℕ) (hi : i < 3) :
     Nonempty (normalizer ((zpowers (⁅x, y⁆ ^ i * (x * y) ^ 1) : Subgroup G12) : Set G12) ≃*
       Na) := by
-  obtain ⟨h1, h2, -⟩ := conj_tables
+  obtain ⟨h1, h2, -⟩ := CertificateChecks.Batch9950.conj_tables
   interval_cases i
   · rw [pow_zero, one_mul, pow_one]
     exact ⟨MulEquiv.refl _⟩
@@ -501,7 +457,7 @@ theorem na_A
   obtain ⟨i, j, hi, hj, rfl⟩ := basisA.exists_pow_mul_pow ha
   have hAa : basisA.a = ⁅x, y⁆ := rfl
   rw [hAa, basisA_b] at hZ ⊢
-  obtain ⟨-, -, h0, h1, h2⟩ := conj_tables
+  obtain ⟨-, -, h0, h1, h2⟩ := CertificateChecks.Batch9950.conj_tables
   have key : ∀ i' < 3, Nonempty (normalizer ((zpowers (⁅x, y⁆ ^ i' * (x * y) ^ 1) :
       Subgroup G12) : Set G12) ≃* Equiv.Perm (Fin 3) × alternatingGroup (Fin 4)) :=
     fun i' hi' => let ⟨e⟩ := na_equiv_one i' hi'; ⟨e.trans naEquiv⟩

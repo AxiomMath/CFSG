@@ -102,11 +102,6 @@ theorem sq_mod_sixteen {p f : ℕ} (hp : Odd p) (hf : Even f) :
   have h2 : (p ^ k) % 16 % 2 = 1 := by omega
   interval_cases (p ^ k) % 16 <;> simp_all
 
-theorem catalog_of_oddLieType {Y : Type} [Group Y] (h : Blueprint.OddLieType Y) :
-    Blueprint.Catalog Y := by
-  obtain ⟨t, n, p, f, -, -, -, hm⟩ := h
-  exact Blueprint.lieModel_catalog Y t n p f hm
-
 theorem catalog_of_HS {Y : Type} [Group Y] (e : Y ≃* Blueprint.NativeSporadic.HS) :
     Blueprint.Catalog Y :=
   .inr (.inr (.inr (.inr ⟨.HS, ⟨e⟩⟩)))

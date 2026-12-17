@@ -4,6 +4,10 @@ public import CFSG.GH74.Generic.BProg.B3.S3Ctx29wDefs
 public import CFSG.GH74.Generic.BProg.B3.S3Ctx29Layer
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29A
 public import CFSG.GH74.Generic.BProg.B3.S3Ctx29
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.Generic.BProg.B3.S3Ctx29wDefs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -13,36 +17,6 @@ open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.Generic CFSG.GH74.Generic.BProg CFSG
   CFSG.Assembly.LowTwoRank CFSG.LocalCores CFSG.ClassicalInvolution.Balance Subgroup
   CFSG.ABGLocalTools
 open scoped commutatorElement
-
-theorem Ctx29w.exists_E {G : Type} [Group G] [Finite G] {x y b : G} {K A B Q D J : Subgroup G}
-    (h : Ctx29w G x K A B Q y b D J) :
-    ∃ E : Subgroup G, E ≤ K ∧ A = E ⊔ zpowers x ∧ x ∉ E ∧ CFSG.IsElementaryAbelian 2 ↥E ∧
-      Nat.card ↥E = 4 ∧ y ∈ E := by
-  have hx : orderOf x = 2 := h.circ.1.1.1.1
-  have hK : IsPCompIn 2 (centralizer ({x} : Set G)) K := h.circ.1.1.1.2.2
-  have hZ := B1.PilotS3.center_trivial_of_shape3 hK h.shape.qShape3
-  obtain ⟨E, hEK, hAE, hxE, hEel, hE4⟩ := S3Theta52.exists_E_of_src h.src hZ
-  have hxK : x ∉ K := B1.PilotS5.not_mem_of_center_trivial hx hK.1 hZ
-  refine ⟨E, hEK, hAE, hxE, hEel, hE4, ?_⟩
-  obtain ⟨hyA, hyK⟩ := Subgroup.mem_inf.1 h.y_mem
-  have hc : ∀ e ∈ E, ∀ k ∈ zpowers x, e * k = k * e := by
-    intro e he k hk
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
-    exact (Commute.zpow_right (show Commute e x from
-      Subgroup.mem_centralizer_singleton_iff.1 (hK.1 (hEK he))) n).eq
-  rw [hAE] at hyA
-  obtain ⟨e, he, k, hk, rfl⟩ := S3Theta52.exists_mul_of_mem_sup hc hyA
-  have hkK : k ∈ K := by
-    have := K.mul_mem (K.inv_mem (hEK he)) hyK
-    simpa using this
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
-  have hmod : x ^ (n % 2) = x ^ n := by
-    have := zpow_mod_orderOf x n
-    rwa [hx, Nat.cast_ofNat] at this
-  rcases Int.emod_two_eq_zero_or_one n with h0 | h1
-  · rw [← hmod, h0, zpow_zero, mul_one]
-    exact he
-  · exact absurd (by rw [← hmod, h1, zpow_one] at hkK; exact hkK) hxK
 
 theorem Ctx29w.B_decomp {G : Type} [Group G] [Finite G] {x y b : G}
     {K A B Q D J E : Subgroup G} (h : Ctx29w G x K A B Q y b D J)
@@ -77,9 +51,9 @@ theorem Ctx29w.B_decomp {G : Type} [Group G] [Finite G] {x y b : G}
     rw [h2, h.rankB]
     norm_num
   have hB0el : CFSG.IsElementaryAbelian 2 ↥(B ⊓ cSec K) :=
-    Th2Sig6.isElementaryAbelian_of_le hBel inf_le_left
+    RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hBel inf_le_left
   have hcard : Nat.card ↥(B ⊓ cSec K) = 2 ^ 2 := by
-    have h1 := S3Theta52.card_sup_of_commute hcomm hEB0
+    have h1 := card_sup_eq_mul hcomm hEB0
     rw [← hBsup, hBcard, hE4] at h1
     omega
   refine ⟨hxB0, hBsup, hEB0, ?_⟩
@@ -126,7 +100,7 @@ theorem Ctx29w.layer {G : Type} [Group G] [Finite G] (hK : K26 G) {x y b : G}
     · intro b hb
       obtain ⟨hbB, hbL⟩ := Subgroup.mem_inf.1 hb
       rw [hBsup] at hbB
-      obtain ⟨e, he, k, hk, rfl⟩ := S3Theta52.exists_mul_of_mem_sup hcomm hbB
+      obtain ⟨e, he, k, hk, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hbB
       have hkL : k ∈ cSec (Ly29 K y) := hB0L hk
       have heL : e ∈ cSec (Ly29 K y) := by
         have := (cSec (Ly29 K y)).mul_mem hbL ((cSec (Ly29 K y)).inv_mem hkL)
@@ -148,9 +122,9 @@ theorem Ctx29w.layer {G : Type} [Group G] [Finite G] (hK : K26 G) {x y b : G}
     exact (inf_le_inf_right _ hy_le).trans hEB0.le
   have hc' : ∀ a ∈ zpowers y, ∀ c ∈ B ⊓ cSec K, a * c = c * a := fun a ha c hc =>
     hcomm a (hy_le ha) c hc
-  have h1 := S3Theta52.card_sup_of_commute hcomm hEB0
+  have h1 := card_sup_eq_mul hcomm hEB0
   rw [← hBsup, hE4] at h1
-  rw [S3Theta52.card_sup_of_commute hc' hi, Nat.card_zpowers, h.y_ord, h1]
+  rw [card_sup_eq_mul hc' hi, Nat.card_zpowers, h.y_ord, h1]
   ring
 
 theorem Ctx29w.rank_quot {G : Type} [Group G] [Finite G] {x y b : G}

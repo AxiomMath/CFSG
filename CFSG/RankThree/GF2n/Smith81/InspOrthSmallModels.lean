@@ -27,7 +27,7 @@ theorem card_statedOmega_minus_eq_ordTwistedD {K : Type} [Field K] [Finite K] [C
     obtain ⟨n, -, h⟩ := FiniteField.card K 2
     rw [Nat.card_eq_fintype_card, h]
     exact (Nat.even_pow' n.ne_zero).mpr even_two
-  have h := card_statedOmega_minus_eq_of_two_le (K := K) hm hirr
+  have h := Stroth80.endgK_card (K := K) hm hirr
   rw [ordTwistedD_eq_of_even (by omega) hev]
   have h1 : ∀ i, 1 ≤ Nat.card K ^ (2 * i) := fun i => Nat.one_le_pow _ _ Nat.card_pos
   have hcast : ((Nat.card K ^ (m * (m - 1)) * (Nat.card K ^ m + 1) *

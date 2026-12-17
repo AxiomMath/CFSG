@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterL4
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15InnerAbs
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15InnerL4Mat
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -33,7 +34,7 @@ theorem coe_x0 : ((x0 F : SL(4, F)) : Matrix (Fin 4) (Fin 4) F) =
 
 theorem coe_u0 : ((u0 F : SL(4, F)) : Matrix (Fin 4) (Fin 4) F) =
     !![0, 1, 0, 0; -1, 0, 0, 0; 0, 0, 0, 1; 0, 0, -1, 0] := by
-  rw [u0, Matrix.SpecialLinearGroup.coe_mul, coe_blockSL, coe_blockSL, coe_r0, blockMat_four_zero,
+  rw [u0, Matrix.SpecialLinearGroup.coe_mul, coe_blockSL, coe_blockSL, coe_r0, L6C.blockMat_four_zero,
     blockMat_four_two]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four]
@@ -80,7 +81,7 @@ theorem blockSL_comm (A B : SL(2, F)) :
       blockSL F 4 2 2 (by norm_num) B * blockSL F 4 2 0 (by norm_num) A := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_blockSL,
-    coe_blockSL, blockMat_four_zero, blockMat_four_two]
+    coe_blockSL, L6C.blockMat_four_zero, blockMat_four_two]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four]
 
@@ -93,7 +94,7 @@ theorem blockSL_zero_comm_x0 (A : SL(2, F)) :
     blockSL F 4 2 0 (by norm_num) A * x0 F = x0 F * blockSL F 4 2 0 (by norm_num) A := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_x0, coe_blockSL,
-    blockMat_four_zero]
+    L6C.blockMat_four_zero]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four]
 
@@ -191,39 +192,19 @@ theorem map_conj_swap (h2 : (2 : F) ≠ 0) {g : SL(4, F)} (hg : g * x0 F * g⁻�
   · rw [R0', range_blockSL_eq_longRootGroup h2 (by norm_num : 2 + 2 ≤ 4), ← longRootGroup_conj, hm']
     exact (range_blockSL_eq_longRootGroup h2 (by norm_num : 0 + 2 ≤ 4)).symm
 
-theorem sup_le_normalizer_of_comm {G : Type*} [Group G] {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : A ⊔ B ≤ Subgroup.normalizer (A : Set G) := by
-  refine sup_le Subgroup.le_normalizer fun b hb => ?_
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  constructor
-  · intro ha
-    have e : b * a * b⁻¹ = a := by
-      rw [← h a ha b hb]
-      group
-    rw [e]
-    exact ha
-  · intro ha'
-    have e : b * a * b⁻¹ = a := by
-      have h1 := h _ ha' b⁻¹ (B.inv_mem hb)
-      calc b * a * b⁻¹ = (b * a * b⁻¹ * b⁻¹) * b := by group
-        _ = (b⁻¹ * (b * a * b⁻¹)) * b := by rw [h1]
-        _ = a := by group
-    rwa [e] at ha'
-
 theorem slayer_x0 (h2 : (2 : F) ≠ 0) [Finite F] (h4 : 4 ≤ Nat.card F) :
     SLayer (x0 F) (R0 F ⊔ R0' F) := by
-  have hq : CFSG.IsQuasisimple SL(2, F) := isQuasisimple_sl2 h4
+  have hq : CFSG.IsQuasisimple SL(2, F) := LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4
   have : Group.IsPerfect SL(2, F) := hq.1
   have hperf0 : Group.IsPerfect (R0 F) := Group.IsPerfect.range (blockSL F 4 2 0 (by norm_num))
   have hperf2 : Group.IsPerfect (R0' F) := Group.IsPerfect.range (blockSL F 4 2 2 (by norm_num))
   have hq0 : CFSG.IsQuasisimple ↥(R0 F) :=
-    isQuasisimple_of_equiv (MonoidHom.ofInjective (blockSL_injective (by norm_num))) hq
+    LocalCores.isQuasisimple_of_mulEquiv (MonoidHom.ofInjective (blockSL_injective (by norm_num))) hq
   have hq2 : CFSG.IsQuasisimple ↥(R0' F) :=
-    isQuasisimple_of_equiv (MonoidHom.ofInjective (blockSL_injective (by norm_num))) hq
-  have hn0 := sup_le_normalizer_of_comm (A := R0 F) (B := R0' F) fun a ha b hb =>
+    LocalCores.isQuasisimple_of_mulEquiv (MonoidHom.ofInjective (blockSL_injective (by norm_num))) hq
+  have hn0 := sup_le_normalizer_of_commute (L := R0 F) (M := R0' F) fun a ha b hb =>
     R0_comm_R0' ha hb
-  have hn2 := sup_le_normalizer_of_comm (A := R0' F) (B := R0 F) fun a ha b hb =>
+  have hn2 := sup_le_normalizer_of_commute (L := R0' F) (M := R0 F) fun a ha b hb =>
     (R0_comm_R0' hb ha).symm
   rw [sup_comm] at hn2
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -260,7 +241,7 @@ theorem slayer_x0 (h2 : (2 : F) ≠ 0) [Finite F] (h4 : 4 ≤ Nat.card F) :
 
 theorem coe_blk (A B : SL(2, F)) : ((blk A B : SL(4, F)) : Matrix (Fin 4) (Fin 4) F) =
     !![A 0 0, A 0 1, 0, 0; A 1 0, A 1 1, 0, 0; 0, 0, B 0 0, B 0 1; 0, 0, B 1 0, B 1 1] := by
-  rw [blk, Matrix.SpecialLinearGroup.coe_mul, coe_blockSL, coe_blockSL, blockMat_four_zero,
+  rw [blk, Matrix.SpecialLinearGroup.coe_mul, coe_blockSL, coe_blockSL, L6C.blockMat_four_zero,
     blockMat_four_two]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four]

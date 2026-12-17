@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29I1
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29C1
+import CFSG.LocalAnalysis.ComponentClassification.AS76bSec3Config
 
 public section
 
@@ -35,7 +36,7 @@ theorem exists_invol_comm {J Λ : Subgroup G} (hJ : IsA7Bar J) (hΛJ : Λ ≤ J)
   have hlo : orderOf l = 2 := orderOf_eq_prime (by rw [pow_two]; exact hl2) hl1
   have hlP : IsPGroup 2 ↥(zpowers l) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hlo, pow_one])
-  obtain ⟨T, hT, hlT⟩ := S3Theta52.exists_isSylowOf_ge (zpowers_le.2 hl) hlP
+  obtain ⟨T, hT, hlT⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge (zpowers_le.2 hl) hlP
   have hlT' : l ∈ T := hlT (mem_zpowers l)
   obtain ⟨s, hsT, t, htT, hs1, ht1, hst, hs2, ht2⟩ :=
     S3Sec29I1.two_invol_of_A7 hJ hΛJ hperf hne hT
@@ -111,17 +112,6 @@ theorem exists_invol_centralizer {Λ : Subgroup G} (heven : 2 ∣ Nat.card ↥Λ
     have h1 : g = 1 := Subtype.ext h
     rw [h1, orderOf_one] at hg
     omega
-
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers {v g : G} (hv : v * v = 1) (hg : g ∈ zpowers v) :
-    g = 1 ∨ g = v := by
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-  have hv2 : v ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hv
-  obtain ⟨j, hj | hj⟩ := Int.even_or_odd' i
-  · left
-    rw [hj, zpow_mul, hv2, one_zpow]
-  · right
-    rw [hj, zpow_add, zpow_mul, hv2, one_zpow, one_mul, zpow_one]
 
 end S3T3
 

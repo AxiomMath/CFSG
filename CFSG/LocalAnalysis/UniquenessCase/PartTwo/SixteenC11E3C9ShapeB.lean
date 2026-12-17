@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC7SixtyTwoComp
 public import CFSG.GroupTheory.ComponentDirectProduct
 public import CFSG.Goldschmidt.Steps.G310Comp
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
 
 public section
 
@@ -100,7 +101,7 @@ theorem s1611e3_components_of_iso_l3_or_sq {P : Type} [Group P] [Finite P]
     ∀ L0 : Subgroup P, CFSG.Open.IsComponentOf L0 X → IsL3 ↥L0 1 := by
   rcases h with h | h
   · obtain ⟨e⟩ := h
-    have hXsimple : IsSimpleGroup ↥X := e.isSimpleGroup_congr.mpr (isSimpleGroup_of_isL3 hL)
+    have hXsimple : IsSimpleGroup ↥X := e.isSimpleGroup_congr.mpr (s168e3_isSimpleGroup_of_isL3 hL)
     intro L0 hL0
     have hKc : CFSG.IsComponent (L0.subgroupOf X) :=
       (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hL0.1).mp
@@ -160,8 +161,8 @@ theorem s1611e3_components_of_iso_l3_or_sq {P : Type} [Group P] [Finite P]
       intro A hA
       simp only [𝒜, Finset.mem_insert, Finset.mem_singleton] at hA
       rcases hA with rfl | rfl
-      · exact isSimpleGroup_of_isL3 hL3₁
-      · exact isSimpleGroup_of_isL3 hL3₂
+      · exact s168e3_isSimpleGroup_of_isL3 hL3₁
+      · exact s168e3_isSimpleGroup_of_isL3 hL3₂
     have hAnab : ∀ A ∈ 𝒜, ¬ IsMulCommutative ↥A := by
       intro A hA
       simp only [𝒜, Finset.mem_insert, Finset.mem_singleton] at hA

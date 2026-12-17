@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.A9MSideBlocksAux
 public import CFSG.LocalAnalysis.AGLEmbedding.LemmaBGlue
 public import CFSG.LocalAnalysis.AGLEmbedding.LemmaBGroup
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieMSideBlocksThree
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.J3MSideDefs
 
 public section
 namespace CFSG.AGLEmbedding
@@ -22,13 +23,6 @@ open CFSG.RankThreeCoreUniqueness.Helpers
 section Helpers
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isElemAbelian_barM_of {M X : Subgroup G} {p : ℕ} (hX : IsElemAbelian p X) :
-    IsElemAbelian p (barM M X) := by
-  have : IsMulCommutative X := hX.1
-  refine CFSG.SectionRank.isElemAbelian_map ⟨inferInstance, fun x hx => Subtype.ext ?_⟩ _
-  simpa using hX.2 x (Subgroup.mem_subgroupOf.mp hx)
 
 theorem card_barM_of_elem {M X : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hXM : X ≤ M) (hX : IsElemAbelian p X) : Nat.card (barM M X) = Nat.card X :=
@@ -180,7 +174,7 @@ theorem D1PhaseThree.barM_le_centralizer_of_irr (h : D1PhaseThree p P M H R)
     set Q : Subgroup (↥M ⧸ CFSG.pCore 2 ↥M) := Lb ⊔ Cb with hQ
     have hyQ : mk ⟨y, hyM⟩ ∈ Subgroup.normalizer (Q : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
       have hyLb : mk ⟨y, hyM⟩ ∈ Subgroup.normalizer (Lb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
-        mem_normalizer_barM hyM hyL
+        LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hyM hyL
       have hyCb : mk ⟨y, hyM⟩ ∈ Subgroup.normalizer (Cb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
         (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.centralizer_le_normalizer _)).mp
           (Subgroup.normal_subgroupOf_centralizer_normalizer _) hyLb
@@ -207,7 +201,7 @@ theorem D1PhaseThree.barM_le_centralizer_of_irr (h : D1PhaseThree p P M H R)
         subst hmeq
         have hxS : x ∈ Subgroup.normalizer (S : Set G) :=
           (hXK' (Subgroup.mem_subgroupOf.mp hxX)).2
-        exact h.mem_sup_barM_of_mem_sup h84 h86 hD2 hL hm (mem_normalizer_barM hxM hxS)
+        exact h.mem_sup_barM_of_mem_sup h84 h86 hD2 hL hm (LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hxM hxS)
     have hEC : barM M X ⊓ Cb = ⊥ := by
       rw [eq_bot_iff]
       rintro _ ⟨⟨⟨x, hxM⟩, hxX, rfl⟩, hxC⟩
@@ -220,7 +214,7 @@ theorem D1PhaseThree.barM_le_centralizer_of_irr (h : D1PhaseThree p P M H R)
       (h.barM_ne_of_isWeakSBlock hL) (ne_inf_normalizer_of_nineThreeTwo h2 (hn1.2 h2)) p hp hp5
       D hDp hDsup hDcyc hDpart zb hzD hzp hzC
       (fun W _ hWp hWz => hZ W hWp hWz) (barM M X) (barM_le_normalizer_barM hXL) hXD
-      (isElemAbelian_barM_of hXel) ((card_barM_of_elem hp hp2 hXM hXel).trans hXcard)
+      (isElemAbelian_barM_of_isElemAbelian hXel) ((card_barM_of_elem hp hp2 hXM hXel).trans hXcard)
       hdisj hEC
   ·
     obtain ⟨u, hu, hcov⟩ := hK3 G M S L p h.isKGroup.1 h.asc81bHyp hL hn1.1
@@ -238,12 +232,12 @@ theorem D1PhaseThree.barM_le_centralizer_of_irr (h : D1PhaseThree p P M H R)
     omega
   ·
     have hle := hK2 _ Lb (barM M X) p hL.component (Or.inl h4.2.2.1) hp hp5
-      (barM_le_normalizer_barM hXL) (isPGroup_barM hXp)
+      (barM_le_normalizer_barM hXL) (HardMathSupport.RichardWeiss.Coordinator.isPGroup_barM_of hXp)
     rw [← relIndex_blockCentralizer_eq hXM, ← hC] at hle
     omega
   ·
     have hle := hK2 _ Lb (barM M X) p hL.component (Or.inr h5.2.1) hp hp5
-      (barM_le_normalizer_barM hXL) (isPGroup_barM hXp)
+      (barM_le_normalizer_barM hXL) (HardMathSupport.RichardWeiss.Coordinator.isPGroup_barM_of hXp)
     rw [← relIndex_blockCentralizer_eq hXM, ← hC] at hle
     omega
   all_goals

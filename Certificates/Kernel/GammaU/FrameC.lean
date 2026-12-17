@@ -6,6 +6,9 @@ public import Certificates.Kernel.GammaU.Triple
 public import Certificates.Kernel.GammaU.Orb16963OK
 public import CFSG.Certificates.Kernel.GammaUFrameCSound
 public import CFSG.GF2Type.Smith1979.GammaU.FrameCensusDefs
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 set_option maxRecDepth 100000
 
@@ -91,7 +94,7 @@ theorem n2_letters {i : Nat} {N2 : List Nat} {NA NN : Nat}
     have hU' := hU
     rw [he, hN2, nthD_map _ _ _ #[] hql] at hU'
     have hm : (ResPair.n2Gens i).getD q #[] ∈ ResPair.n2Gens i := by
-      rw [getD_of_lt _ hql]
+      rw [KC.Mtx.getD_of_lt _ hql]
       exact List.getElem_mem hql
     refine ⟨U, ?_, hU⟩
     rw [ResPair.n2, Viol.genGrp]
@@ -114,7 +117,7 @@ theorem n2_le_gammaU {i : Nat} {N2 : List Nat} {NA NN : Nat}
   have hq' : q < NN := by rw [← hlen, hN2, List.length_map]; exact hql
   obtain ⟨he, hgu, -⟩ := hq q hq'
   have hP : IsP V (look NA q) := by
-    rw [he, hN2, nthD_map _ _ _ #[] hql, getD_of_lt _ hql]
+    rw [he, hN2, nthD_map _ _ _ #[] hql, KC.Mtx.getD_of_lt _ hql]
     exact (isP_packR (List.all_eq_true.1 hrows _ hr) V).2 hVr
   exact guOK_spec CFSG.KD.GUTB.linP_TH hgu hP
 
@@ -202,7 +205,7 @@ theorem facts_of {i : Nat} (hi : i < 32) {PG : List Nat} {NA NN NN2 LT RW RWi : 
       have e := Nat.eq_of_beq_eq_true h
       cases hb : Nat.beq (codeOf x) 0
       · rw [hb, hqk] at e
-        exact CFSG.KC.GUO.testBit_of_land e
+        exact bit_of_fld1 e
       · exact absurd (Nat.eq_of_beq_eq_true hb) hn0
     obtain ⟨g, hg, V, hV, e⟩ := treeN_spec hNN
       (S := fun y => ∃ g ∈ PG.map autP, ∃ V ∈ ResPair.n2 i, y = V (g (vecOf a0))) hS TR
@@ -212,7 +215,7 @@ theorem facts_of {i : Nat} (hi : i < 32) {PG : List Nat} {NA NN NN2 LT RW RWi : 
   ·
     obtain ⟨x, hx, rfl⟩ := List.mem_map.1 hg
     obtain ⟨p, hp, hpx⟩ := List.getElem_of_mem hx
-    have hxp : nthD 0 PG p = x := by rw [nthD_eq, getD_of_lt _ hp, hpx]
+    have hxp : nthD 0 PG p = x := by rw [nthD_eq, KC.Mtx.getD_of_lt _ hp, hpx]
     obtain ⟨rec, hr, hrp, hw, hcvAt⟩ := cvOK_spec (hcv p hp) j hj
     obtain ⟨hj', -, hRW, hrep⟩ := repOK_spec (hfr _ hr (by rw [hrp]; exact hp))
     rw [hrp, hxp] at hRW
@@ -253,7 +256,7 @@ theorem frameCensusFacts0 : FrameCensusFacts 0 := by
   obtain ⟨⟨⟨⟨hPG, -⟩, -⟩, -⟩, hHM⟩ := hl
   refine CFSG.KD.GUFB.facts_of (RJ := RJ) (RWi := RWi) (SR := SR) (by norm_num) rfl
     CFSG.KD.GUT0.ct16966a_n2
-    CFSG.KD.GUS0.cs16981a_rows CFSG.KD.GUT0.hm_eq cf16982a_h10r cf16982a_n2 cf16982a_pg cf16982a_lt
+    CFSG.KD.GUS0.cs16981a_rows CFSG.KD.GUT0.ct16966a_h10 cf16982a_h10r cf16982a_n2 cf16982a_pg cf16982a_lt
     cf16982a_tree hHM (fun p hp => cf16982a_cvall p (by rw [hPG] at hp; exact hp))
     (fun r hr hp => ?_)
   have h := (allBelow_iff _ _).1 (cf16982a_frall (nthD 0 RP r) (by rw [hPG] at hp; exact hp)) r
@@ -278,7 +281,7 @@ theorem frameCensusFacts1 : FrameCensusFacts 1 := by
   obtain ⟨⟨⟨⟨hPG, -⟩, -⟩, -⟩, hHM⟩ := hl
   have hm : CFSG.KD.GUT1.HM.map (subQ (CFSG.KC.GUC.five CFSG.KD.GUC0.CG 1)) =
       (ResPair.hyp10 1).map CFSG.KC.IF4R.packR := by
-    have := CFSG.KD.GUT1.hm_eq
+    have := CFSG.KD.GUT1.ct16966b_h10
     unfold CFSG.KD.GUT1.L at this
     rw [CFSG.KD.GUC1.cg_eq.1] at this
     exact this

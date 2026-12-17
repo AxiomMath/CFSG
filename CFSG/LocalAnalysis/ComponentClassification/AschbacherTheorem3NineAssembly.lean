@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3NineOdd
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -22,24 +23,13 @@ theorem le_normalizer_of_isComponentOf {G A : Subgroup X} (hG : Layer.subgroup G
   obtain ⟨hAG, hsub, hq⟩ := hA
   have hcomp : IsComponentOf (A.subgroupOf G) ⊤ :=
     ⟨le_top, (isSubnormal_subgroupOf hsub).2,
-      Components.quasisimple_of_equiv (Subgroup.subgroupOfEquivOfLe hAG) hq⟩
+      Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hAG) hq⟩
   have hn := Layer.normal_component hcomp
   rw [hG] at hn
   have hn' : (A.subgroupOf G).Normal :=
     Subgroup.normalizer_eq_top_iff.mp
       (top_le_iff.mp ((Subgroup.normal_subgroupOf_iff_le_normalizer le_top).mp hn))
   exact (Subgroup.normal_subgroupOf_iff_le_normalizer hAG).mp hn'
-
-theorem pRank_le_of_isSylowOf {T Q : Subgroup X} (h : IsSylowOf 2 T Q) :
-    pRank 2 Q ≤ pRank 2 T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨E, hEQ, hE, hcard⟩ := CFSG.SectionRank.exists_pRank one_lt_two Q
-  have hE2 : IsPGroup 2 E := fun x => ⟨1, Subtype.ext (by
-    rw [Subgroup.coe_pow, pow_one, Subgroup.coe_one]; exact hE.2 _ x.2)⟩
-  obtain ⟨c, -, hle⟩ := exists_rightConjugate_le_of_isSylowOf h hE2 hEQ
-  refine CFSG.SectionRank.le_pRank one_lt_two hle
-    (CFSG.SectionRank.isElemAbelian_map hE (MulAut.conj c⁻¹).toMonoidHom) ?_
-  rw [rightConjugate_card, hcard]
 
 theorem pre49_subgroupOf {A T S Q H : Subgroup X} (hS : SylowFrame A T S)
     (h43 : Hyp43 A T Q H) (hq : IsQuasisimple A) (hm : 1 < pRank 2 T) (hAH : ¬ A ≤ H)
@@ -58,8 +48,8 @@ theorem pre49_subgroupOf {A T S Q H : Subgroup X} (hS : SylowFrame A T S)
   refine
     { sylowFrame := hS.subgroupOf
       hyp43 := h43.subgroupOf
-      top := sup_subgroupOf_eq_top A T
-      quasisimple := Components.quasisimple_of_equiv (Subgroup.subgroupOfEquivOfLe hAL) hq
+      top := subgroupOf_sup_eq_top A T
+      quasisimple := Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hAL) hq
       pRank_lt := hT ▸ hm
       not_le := fun hle => hAH fun a ha =>
         hle (show (⟨a, hAL ha⟩ : L) ∈ A.subgroupOf L from ha)

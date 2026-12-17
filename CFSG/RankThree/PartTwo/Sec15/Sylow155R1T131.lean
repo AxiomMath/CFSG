@@ -56,8 +56,8 @@ theorem commutator_deltaZero_le_delta_of_le_normalizer {A : Subgroup G}
     have hS : V ⊓ Subgroup.centralizer {v} ∈
         invariantPiSubgroups (Subgroup.centralizer {v}) (A ⊔ Q) (piCompl 3) :=
       ⟨inf_le_right, isPiSubgroup_piCompl_of_le hV.2.1 inf_le_left,
-        sup_le (le_normalizer_inf hV.2.2 hAv)
-          (le_normalizer_inf (hQK.trans hKV) (hQv.2.trans Subgroup.le_normalizer))⟩
+        sup_le (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hV.2.2 hAv)
+          (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hQK.trans hKV) (hQv.2.trans Subgroup.le_normalizer))⟩
     have hmem := h444 v hvA hv1 Q hQv _ hS
     have hle : ⁅Q, V ⊓ Subgroup.centralizer {v}⁆ ≤ V := by
       refine (Subgroup.commutator_mono le_rfl inf_le_left).trans ?_

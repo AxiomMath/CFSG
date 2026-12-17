@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L26k
 public import CFSG.Quasithin.Vol2.Ch12Sec6L26o
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -74,7 +76,7 @@ theorem comm_Q_le_U (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
       have : ((c : ↥H) : ↥H ⧸ CFSG.pCore 2 ↥H) = ((⟨k, hKH hk⟩ : ↥H) : ↥H ⧸ CFSG.pCore 2 ↥H) :=
         hce
       rw [this, inv_mul_cancel]
-    exact (S126L26.mk_eq_one_iff _).mp h1
+    exact (He16.mk_eq_one_iff_mem_pCoreOf' _).mp h1
   have hQC : Q ≤ Subgroup.normalizer (C : Set G) := fun q hq => by
     rw [Subgroup.mem_normalizer_iff]
     intro c
@@ -90,7 +92,7 @@ theorem comm_Q_le_U (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
   have hpow : ∀ x ∈ C ⊔ Q, ∃ m : ℕ, x ^ 2 ^ m ∈ C := fun x hx =>
     S126L24.exists_pow_mem_of_mem_sup hQC (pCoreOf_isPGroup 2 H) hx
   have hKperf : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr (perfect_of_mem_cComp hK)
-  have hKC' : K ≤ C := (CFSG.Quasithin.perfect_le_oTwoUpper hKX hKperf).trans
+  have hKC' : K ≤ C := (B1Red.perfect_le_oTwoUpper' hKX hKperf).trans
     (oTwoUpper_le_of_pow_mem hpow)
   intro q hq k hk
   have h1 := (hKC' hk).2.2 q hq
@@ -118,7 +120,7 @@ theorem mem_of_mk_mem {K : Subgroup G} (hK : K ∈ cComp H) {p : G} (hpH : p ∈
       rw [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
       have : ((k : ↥H) : ↥H ⧸ CFSG.pCore 2 ↥H) = ((⟨p, hpH⟩ : ↥H) : ↥H ⧸ CFSG.pCore 2 ↥H) := hke
       rw [this, inv_mul_cancel]
-    exact (S126L26.mk_eq_one_iff _).mp h1
+    exact (He16.mk_eq_one_iff_mem_pCoreOf' _).mp h1
   have hpX : p ∈ K ⊔ pCoreOf 2 H := by
     have e : p = (k : G) * ((k : G)⁻¹ * p) := by group
     rw [e]
@@ -150,7 +152,7 @@ theorem comm_le_Q {R : Subgroup G} (hRH : R ≤ H) {p : G} (hpH : p ∈ H)
       ((⁅(⟨r, hrH⟩ : ↥H), (⟨p, hpH⟩ : ↥H) ^ n⁆ : ↥H) : ↥H ⧸ CFSG.pCore 2 ↥H) := by
     simp [commutatorElement_def]
   rw [e] at h1
-  have h2 := (S126L26.mk_eq_one_iff _).mp h1
+  have h2 := (He16.mk_eq_one_iff_mem_pCoreOf' _).mp h1
   simpa [commutatorElement_def] using h2
 
 theorem comm_le_comm_U {R K : Subgroup G} (hR2 : IsPGroup 2 R) {p : G}
@@ -164,22 +166,13 @@ theorem comm_le_comm_U {R K : Subgroup G} (hR2 : IsPGroup 2 R) {p : G}
     rw [hn, Nat.card_zpowers]
     exact Nat.Coprime.pow_right n (Nat.Coprime.coprime_dvd_left (orderOf_dvd_of_pow_eq_one hp3)
       (by norm_num))
-  have hidem := S126Cop.comm_comm_eq hXN hcop
+  have hidem := coprime_commutator_commutator_eq hXN hcop
   have hU : ⁅R, Subgroup.zpowers p⁆ ≤ conjClosure Vp H := by
     rw [← hidem, Subgroup.commutator_le]
     intro q hq x hx
     exact hQK q (hRQ hq) x ((Subgroup.zpowers_le.mpr hpK) hx)
   rw [← hidem]
   exact Subgroup.commutator_mono hU le_rfl
-
-omit [Finite G] in
-theorem card_sup_le_mul {X Y : Subgroup G} (hXY : X ≤ Subgroup.normalizer (Y : Set G)) :
-    Nat.card ↥(X ⊔ Y) ≤ Nat.card X * Nat.card Y := by
-  have h := Subgroup.coe_mul_of_left_le_normalizer_right X Y hXY
-  calc Nat.card ↥(X ⊔ Y) = Nat.card ((X : Set G) * (Y : Set G)) := by
-        rw [← h]; rfl
-    _ ≤ Nat.card (X : Set G) * Nat.card (Y : Set G) := Set.natCard_mul_le
-    _ = Nat.card X * Nat.card Y := rfl
 
 theorem card_comm_U_le (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
     (hV : ¬ V ≤ pCoreOf 2 H) (hcard : Nat.card Vp = 32) {v : G} (hv : v ∈ V) {p g : G}
@@ -204,7 +197,7 @@ theorem card_comm_U_le (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
     set X := π ⟨p, hpH⟩ with hX
     have hpa : a * p * a⁻¹ * p ∈ H := H.mul_mem (H.mul_mem (H.mul_mem haH hpH) (H.inv_mem haH)) hpH
     have h1 : A * X * A⁻¹ * X = 1 := by
-      have := (S126L26.mk_eq_one_iff (⟨a * p * a⁻¹ * p, hpa⟩ : ↥H)).mpr hinv
+      have := (He16.mk_eq_one_iff_mem_pCoreOf' (⟨a * p * a⁻¹ * p, hpa⟩ : ↥H)).mpr hinv
       rw [hA, hX, ← map_inv, ← map_mul, ← map_mul, ← map_mul]
       exact this
     have h2 : A * A = 1 := by
@@ -228,7 +221,7 @@ theorem card_comm_U_le (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
       rw [mul_assoc]
       exact this
     have hab : (a * b)⁻¹ * p ∈ H := H.mul_mem (H.inv_mem (H.mul_mem haH hbH)) hpH
-    apply (S126L26.mk_eq_one_iff (⟨(a * b)⁻¹ * p, hab⟩ : ↥H)).mp
+    apply (He16.mk_eq_one_iff_mem_pCoreOf' (⟨(a * b)⁻¹ * p, hab⟩ : ↥H)).mp
     have e : (⟨(a * b)⁻¹ * p, hab⟩ : ↥H) =
         (⟨p, hpH⟩ : ↥H) * (⟨a, haH⟩ : ↥H)⁻¹ * (⟨p, hpH⟩ : ↥H)⁻¹ * (⟨a, haH⟩ : ↥H)⁻¹ *
           (⟨p, hpH⟩ : ↥H) := by
@@ -328,11 +321,11 @@ theorem card_comm_U_le (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
   have hAN : A₅ ≤ Subgroup.normalizer (V₁ : Set G) := hAU.trans hN₁
   have hBN : B₅ ≤ Subgroup.normalizer (V₁ : Set G) := hBU.trans hN₁
   have hsupN : A₅ ⊔ B₅ ≤ Subgroup.normalizer (V₁ : Set G) := sup_le hAN hBN
-  have h1 := S126L26.card_tildeOf_mul h.card_V₁ (hV₁B.trans le_sup_right) hsupN
+  have h1 := S153E59.card_tilde_mul h.card_V₁ (hV₁B.trans le_sup_right) hsupN
   have hAc : Nat.card ↥(tildeOf V₁ A₅) * 2 = Nat.card A₅ :=
-    S126L26.card_tildeOf_mul h.card_V₁ (hV₁conj hgH) hAN
+    S153E59.card_tilde_mul h.card_V₁ (hV₁conj hgH) hAN
   have hBc : Nat.card ↥(tildeOf V₁ B₅) * 2 = Nat.card B₅ :=
-    S126L26.card_tildeOf_mul h.card_V₁ hV₁B hBN
+    S153E59.card_tilde_mul h.card_V₁ hV₁B hBN
   have hA32 : Nat.card A₅ = 32 := hcardconj g
   have hB32 : Nat.card B₅ = 32 := hcardconj (a * p * g)
   rw [hA32] at hAc
@@ -364,7 +357,7 @@ theorem card_comm_U_le (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
           ((tildeOf V₁ U).inv_mem (hAt hx)) h2) (hAt hx)
       rw [← hxy y hyU]
       exact hy
-  have h2 := card_sup_le_mul hcommt
+  have h2 := card_sup_le_mul_of_le_normalizer_count33 hcommt
   have hA16 : Nat.card ↥(tildeOf V₁ A₅) = 16 := by omega
   have hB16 : Nat.card ↥(tildeOf V₁ B₅) = 16 := by omega
   rw [hA16, hB16] at h2

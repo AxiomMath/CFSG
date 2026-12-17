@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.NoTransvB2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,17 +12,6 @@ open scoped Matrix
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem fs81Nt_pRank_le_card (H : Subgroup G) : CFSG.Open.pRank 3 H ≤ Nat.card G := by
-  refine csSup_le' fun k ⟨F, _, _, hF⟩ => ?_
-  have h1 : 3 ^ k ≤ Nat.card G := hF ▸ Subgroup.card_le_card_group F
-  exact (Nat.lt_pow_self (by norm_num)).le.trans h1
-
-theorem fs81Nt_le_pRank {H F : Subgroup G} (hFH : F ≤ H) (hF : IsElemAbelian 3 F) {k : ℕ}
-    (hk : Nat.card F = 3 ^ k) : k ≤ CFSG.Open.pRank 3 H := by
-  refine le_csSup ⟨Nat.card G, fun k' ⟨F', _, _, hF'⟩ => ?_⟩ ⟨F, hFH, hF, hk⟩
-  have h1 : 3 ^ k' ≤ Nat.card G := hF' ▸ Subgroup.card_le_card_group F'
-  exact (Nat.lt_pow_self (by norm_num)).le.trans h1
-
 theorem fs81Nt_pRank_le {H : Subgroup G} {m : ℕ}
     (h : ∀ F : Subgroup G, F ≤ H → IsElemAbelian 3 F → Nat.card F ≤ 3 ^ m) :
     CFSG.Open.pRank 3 H ≤ m :=
@@ -30,7 +20,7 @@ theorem fs81Nt_pRank_le {H : Subgroup G} {m : ℕ}
 
 theorem fs81Nt_le_twoLocalPrimeRank {H : Subgroup G} (hH : CFSG.Open.IsTwoLocal H) {k : ℕ}
     (hk : k ≤ CFSG.Open.pRank 3 H) : k ≤ CFSG.Open.twoLocalPrimeRank 3 G :=
-  le_csSup_of_le ⟨Nat.card G, fun _ ⟨H', _, hH'⟩ => hH' ▸ fs81Nt_pRank_le_card H'⟩ ⟨H, hH, rfl⟩ hk
+  le_csSup_of_le ⟨Nat.card G, fun _ ⟨H', _, hH'⟩ => hH' ▸ RankThree.PartTwo.Sec21.FF79.ff79_pRank_le_card H'⟩ ⟨H, hH, rfl⟩ hk
 
 theorem fs81Nt_twoLocalPrimeRank_le {m : ℕ}
     (h : ∀ H : Subgroup G, CFSG.Open.IsTwoLocal H → CFSG.Open.pRank 3 H ≤ m) :
@@ -53,7 +43,7 @@ theorem card_elemAb_le_of_C {b₀ : G} {K : Subgroup G} {n : ℕ} (hb₀ : order
     have : a * b₀ = b₀ * a := (Subgroup.mem_centralizer_iff.mp ha b₀ rfl).symm
     exact ((Commute.zpow_right this i)).eq
   have hF' : IsElemAbelian 3 (F ⊔ Subgroup.zpowers b₀) :=
-    IsElemAbelian.sup_of_commute hF (isElemAbelian_zpowers hb3) fun a ha => hcommC a (hFC ha)
+    IsElemAbelian.sup_of_commute hF (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hb3) fun a ha => hcommC a (hFC ha)
   have hb0C : b₀ ∈ Subgroup.centralizer ({b₀} : Set G) := Subgroup.mem_centralizer_iff.mpr
     fun y hy => by rw [Set.mem_singleton_iff] at hy; rw [hy]
   have hF'C : F ⊔ Subgroup.zpowers b₀ ≤ Subgroup.centralizer ({b₀} : Set G) :=
@@ -75,7 +65,7 @@ theorem card_elemAb_le_of_C {b₀ : G} {K : Subgroup G} {n : ℕ} (hb₀ : order
   have h1 : Nat.card F ≤ Nat.card ↥(F ⊔ Subgroup.zpowers b₀) :=
     Subgroup.card_le_of_le le_sup_left
   have h2 : Nat.card ↥(FK ⊔ Subgroup.zpowers b₀) ≤ Nat.card FK * Nat.card (Subgroup.zpowers b₀) :=
-    fs81Fus_card_sup_le fun a ha => hcommC a (hF'C ha.1)
+    OddStandard.SmallF3.HarrisU33.card_sup_le_mul_of_comm fun a ha => hcommC a (hF'C ha.1)
   rw [Nat.card_zpowers, hb₀] at h2
   calc Nat.card F ≤ Nat.card ↥(FK ⊔ Subgroup.zpowers b₀) := h1.trans (Subgroup.card_le_of_le hle)
     _ ≤ Nat.card FK * 3 := h2
@@ -337,7 +327,7 @@ theorem le_twoLocalPrimeRank_of_cent_2pow {d : G} {j : ℕ} (hd1 : d ≠ 1)
       have : y = x⁻¹ * d ^ i * x := by rw [hi]; group
       rw [this, mul_assoc, ← (Commute.zpow_right hxd i).eq, ← mul_assoc, inv_mul_cancel, one_mul]
       exact Subgroup.zpow_mem_zpowers d i
-  exact fs81Nt_le_twoLocalPrimeRank h2loc (fs81Nt_le_pRank hFN hFel hFcard)
+  exact fs81Nt_le_twoLocalPrimeRank h2loc (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.rk5_le_pRank hFN hFel hFcard)
 
 theorem not_exp_three (h : TransvSetup b₀ K E) (hP : TransvP1 b₀ K E P₁) {n : ℕ}
     (B : Basis3 G (n + 1)) (hB : Adapted B b₀ K E) (hsc : SignChanges B.b b₀ E)

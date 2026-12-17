@@ -53,13 +53,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeMax
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSteps
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C4Props
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitFrontier46
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLit39b
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalOddCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCriticalStandard
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFourPresentation
 public import CFSG.Open.GorensteinHaradaSectionalRankFourMilestoneDefs
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 
@@ -101,7 +99,7 @@ theorem concl_E7sc (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {t : M₇} (ht : t ∈ cen
     omega
   have hQ1 : IsQuasisimple ↥(stdRankOne D₇ thetaE7) :=
     LocalCores.isQuasisimple_of_mulEquiv e.symm
-      (LieType.HighestRoot.isQuasisimple_SL2_of_four_le h4)
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4)
   have hZ1 : IsPGroup 2 (center ↥(stdRankOne D₇ thetaE7)) := fun g => ⟨1, by
     rw [pow_one, pow_two]
     exact Subtype.ext (LieType.HighestRoot.mul_self_eq_one_of_mem_center e g.2)⟩
@@ -128,7 +126,7 @@ theorem concl_E7sc (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {t : M₇} (ht : t ∈ cen
     isTwoComponentIn_of_normalizes (HJ_le_centralizer hp2 hq hu) hn2
       (isTwoQuasisimple_of_quasisimple hQ2 hZ2 ht2'), ?_, hu, ?_, ⟨.POmegaPlus, 6, ?_⟩,
     Or.inl htJ⟩
-  · rw [fusionZStar_eq_center_of_pPrimeCore_eq_bot hO7]
+  · rw [N36.fusionZStar_eq_center hO7]
     intro hc
     rw [no_central_fund hp2 hq hRθF hu hc, orderOf_one] at hu2
     exact absurd hu2 (by norm_num)
@@ -147,8 +145,8 @@ theorem concl_E7sc (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {t : M₇} (ht : t ∈ cen
   · refine ⟨GaloisField p f, inferInstance, Fintype.ofFinite _, ?_,
       ⟨(quotientPPrimeCoreEquiv hO1).trans e⟩⟩
     rw [Fintype.card_eq_nat_card, GaloisField.card p f hf]
-  · exact lieModel_of_mulEquiv
-      (QuotientGroup.quotientMulEquivOfEq (fusionZStar_eq_center_of_pPrimeCore_eq_bot hO2).symm)
+  · exact Blueprint.LieModel.of_mulEquiv
+      (QuotientGroup.quotientMulEquivOfEq (N36.fusionZStar_eq_center hO2).symm)
       hL2
 
 end CFSG.ComponentClassification.HarrisLit.T1.P54.E7Row

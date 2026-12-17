@@ -7,6 +7,9 @@ import CFSG.GH74.Generic.BProg.B2.GenLocU4OutFrDa
 import CFSG.GH74.Generic.BProg.B2.GenLocU4OutFrSplit
 import CFSG.GH74.Generic.BProg.B2.GenLocU4OutFrDb
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4ExtAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 
@@ -155,19 +158,11 @@ theorem isInnerAut_mul (h : UnitaryFieldData p f K) {φ ψ : MulAut ↥(StatedSU
     {y z : Matrix (Fin 4) (Fin 4) K} (hy : IsInnerAut (p ^ f) y φ) (hz : IsInnerAut (p ^ f) z ψ) :
     IsInnerAut (p ^ f) (y * z) (φ * ψ) := by
   have hbar : (⇑h.bar : K → K) = fun c => c ^ (p ^ f) := bar_eq_pow h
-  refine ⟨isUnitaryU_mul h hy.1 hz.1, fun g => ?_⟩
+  refine ⟨GenLocU4QLift.isUnitaryU_mul h hy.1 hz.1, fun g => ?_⟩
   rw [MulAut.mul_apply, hy.2, hz.2 g]
   unfold cstar
   rw [← hbar, Matrix.map_mul, Matrix.transpose_mul]
   simp only [Matrix.mul_assoc]
-
-omit [Finite K] in
-theorem real_neg (hq : Odd (p ^ f)) {N : Matrix (Fin 4) (Fin 4) K} (hN : N.map (· ^ (p ^ f)) = N) :
-    (-N).map (· ^ (p ^ f)) = -N := by
-  ext i j
-  have := congrFun (congrFun hN i) j
-  simp only [Matrix.map_apply, Matrix.neg_apply] at this ⊢
-  rw [hq.neg_pow, this]
 
 omit [Finite K] in
 theorem GFrame.mulI (h : UnitaryFieldData p f K) (hq : Odd (p ^ f)) {U : Matrix (Fin 4) (Fin 4) K}
@@ -218,7 +213,7 @@ theorem graphAut_mul_graphAut (h : UnitaryFieldData p f K) {φ ψ : MulAut ↥(S
   have hbar : (⇑h.bar : K → K) = fun c => c ^ (p ^ f) := bar_eq_pow h
   refine ⟨?_, fun g => ?_⟩
   · rw [← hbar]
-    exact isUnitaryU_mul h hB.1 (isUnitaryU_map h hM.1)
+    exact GenLocU4QLift.isUnitaryU_mul h hB.1 (isUnitaryU_map h hM.1)
   · rw [MulAut.mul_apply, hB.2, hM.2 g]
     unfold cstar
     rw [← hbar]
@@ -266,7 +261,7 @@ theorem card_le_two_mul_innerSubU (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card 
     (h : UnitaryFieldData p f K) {A : Type} [Group A] [Finite A] (hA : CFSG.IsElementaryAbelian 2 A)
     (α : A →* MulAut ↥(StatedSU 4 (p ^ f) K)) {u : A} (hu : ¬ IsInnerDiagU4 (α u)) :
     Nat.card A ≤ 2 * Nat.card ↥(innerSubU hp hA α h) := by
-  have hidx := GenLocL4Ext.index_le_two_of_cover (innerSubU hp hA α h) u (inner_cover hp hp2 hK h hA α hu)
+  have hidx := index_le_two_of_cover (innerSubU hp hA α h) u (inner_cover hp hp2 hK h hA α hu)
   have h1 := Subgroup.card_mul_index (innerSubU hp hA α h)
   have : Nat.card ↥(innerSubU hp hA α h) * (innerSubU hp hA α h).index ≤ Nat.card ↥(innerSubU hp hA α h) * 2 :=
     Nat.mul_le_mul_left _ hidx
@@ -296,10 +291,6 @@ theorem mem_gamma_pair' {J : Type} [Group J] {A : Type} [Group A] [Finite A] (hA
     · exact hxb
 
 omit [Finite K] in
-theorem isReal_neg (hq : Odd (p ^ f)) {N : Matrix (Fin 4) (Fin 4) K} (hN : N.map (· ^ (p ^ f)) = N) :
-    (-N).map (· ^ (p ^ f)) = -N := real_neg hq hN
-
-omit [Finite K] in
 theorem isReal_of_entries (hq : Odd (p ^ f)) (N : Matrix (Fin 4) (Fin 4) K)
     (hN : ∀ i j, N i j = 0 ∨ N i j = 1 ∨ N i j = -1) : N.map (· ^ (p ^ f)) = N := by
   have hp0 : p ^ f ≠ 0 := by
@@ -318,10 +309,6 @@ theorem tT_real (hq : Odd (p ^ f)) : (tT : Matrix (Fin 4) (Fin 4) K).map (· ^ (
 omit [Finite K] in
 theorem tS_real (hq : Odd (p ^ f)) : (tS : Matrix (Fin 4) (Fin 4) K).map (· ^ (p ^ f)) = tS :=
   isReal_of_entries hq _ (fun i j => by fin_cases i <;> fin_cases j <;> simp [tS, Matrix.diagonal])
-
-omit [Finite K] in
-theorem xi_real (hq : Odd (p ^ f)) : (xi : Matrix (Fin 4) (Fin 4) K).map (· ^ (p ^ f)) = xi :=
-  isReal_of_entries hq _ (fun i j => by fin_cases i <;> fin_cases j <;> simp [xi])
 
 theorem top_of_comap (h : UnitaryFieldData p f K) {U : Matrix (Fin 4) (Fin 4) K} (hU : IsUnitaryU (p ^ f) U)
     {A : Type} [Group A] (α : A →* MulAut ↥(StatedSU 4 (p ^ f) K))
@@ -367,7 +354,7 @@ theorem top_ext (hExt : OutExtGen K p f) (hp : p.Prime) (hp2 : p ≠ 2) (hK : Na
     exact mem_gamma_single' hA hcard α ht1 (cj h hU g) (hFt.fix h hU hg)
   · intro g hg
     have hF : GFrame (p ^ f) U (α (u * t)) (B' * (xi : Matrix (Fin 4) (Fin 4) K)) := by
-      rw [map_mul]; exact hFu.mulI h hodd hFt (xi_real hodd)
+      rw [map_mul]; exact hFu.mulI h hodd hFt (GenLocU4Out.xi_map_pow hodd)
     exact mem_gamma_single' hA hcard α hut1 (cj h hU g) (hF.fix h hU hg)
 
 theorem rank3_pkg {A : Type} [Group A] (hA : CFSG.IsElementaryAbelian 2 A) {u a b : A} (hab : a ≠ b)
@@ -453,7 +440,7 @@ theorem top_Da (hDa : OutDaGen K p f) (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.c
   have hFux : GFrame (p ^ f) U (α (u * x)) (B' * (tT : Matrix (Fin 4) (Fin 4) K)) := by
     rw [map_mul]; exact hFu.mulI h hodd hFx (tT_real hodd)
   have hFui : GFrame (p ^ f) U (α (u * i)) (B' * (xi : Matrix (Fin 4) (Fin 4) K)) := by
-    rw [map_mul]; exact hFu.mulI h hodd hFi (xi_real hodd)
+    rw [map_mul]; exact hFu.mulI h hodd hFi (GenLocU4Out.xi_map_pow hodd)
   refine top_of_comap h hU α ?_
   refine hDa hp hp2 hK hq B' hB'U hB'M hB'x hB'i _ ?_ ?_ ?_ ?_ ?_ ?_ ?_
   · intro g h1 h2
@@ -492,7 +479,7 @@ theorem conj_minus (h : UnitaryFieldData p f K)
       IsMinusU (p ^ f) (cstar (p ^ f) U * B * U.map (· ^ (p ^ f))) := by
   have hbar : (⇑h.bar : K → K) = fun c => c ^ (p ^ f) := bar_eq_pow h
   have hUb : IsUnitaryU (p ^ f) (U.map (· ^ (p ^ f))) := by rw [← hbar]; exact isUnitaryU_map h hU
-  refine ⟨isUnitaryU_mul h (isUnitaryU_mul h (isUnitaryU_cstar h hU) hB) hUb, ?_, ?_⟩
+  refine ⟨GenLocU4QLift.isUnitaryU_mul h (GenLocU4QLift.isUnitaryU_mul h (isUnitaryU_cstar h hU) hB) hUb, ?_, ?_⟩
   · have e1 : (U.map (· ^ (p ^ f)))ᵀ = cstar (p ^ f) U := rfl
     have e2 : (cstar (p ^ f) U)ᵀ = U.map (· ^ (p ^ f)) := by unfold cstar; rw [Matrix.transpose_transpose]
     rw [Matrix.transpose_mul, Matrix.transpose_mul, e1, e2, hBm.1, Matrix.mul_assoc]
@@ -567,7 +554,7 @@ theorem frame_ext (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = (p ^ f) ^ 2)
   obtain ⟨U, hU, hyU⟩ := GenLocU4OutFrExt.exists_ext_frame hp hp2 hK hq hy.1 hy2
   obtain ⟨hB'U, hB'M⟩ := conj_minus h hU hB.1 hBm
   refine ⟨U, _, hU, hB'U, hB'M, ?_, ⟨B, hB, Or.inl (B_conj_rel hU)⟩, ⟨y, hy, Or.inl hyU⟩⟩
-  have := rel_transport h (-1) hU hyU (xi_real hodd) (by rw [neg_one_smul]; exact hyB)
+  have := rel_transport h (-1) hU hyU (GenLocU4Out.xi_map_pow hodd) (by rw [neg_one_smul]; exact hyB)
   rwa [neg_one_smul] at this
 
 theorem frame_SE (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = (p ^ f) ^ 2) (hq : p ^ f % 4 = 1)
@@ -586,10 +573,10 @@ theorem frame_SE (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = (p ^ f) ^ 2) 
   · rcases hyU with hyU | hyU
     · have := rel_transport h 1 hU hyU (tT_real hodd) (by rw [one_smul]; exact hyB)
       rwa [one_smul] at this
-    · have := rel_transport h 1 hU hyU (isReal_neg hodd (tT_real hodd)) (by rw [one_smul]; exact hyB)
+    · have := rel_transport h 1 hU hyU (real_neg hodd (tT_real hodd)) (by rw [one_smul]; exact hyB)
       rw [one_smul, Matrix.neg_mul, Matrix.mul_neg, neg_inj] at this
       exact this
-  · have := rel_transport h (-1) hU hzU (xi_real hodd) (by rw [neg_one_smul]; exact hzB)
+  · have := rel_transport h (-1) hU hzU (GenLocU4Out.xi_map_pow hodd) (by rw [neg_one_smul]; exact hzB)
     rwa [neg_one_smul] at this
 
 theorem frame_Db (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = (p ^ f) ^ 2) (hq : p ^ f % 4 = 1)
@@ -691,17 +678,9 @@ theorem lifts_commute (h : UnitaryFieldData p f K) {A : Type} [Group A] (α : A 
 
 end NLift
 
-theorem exists_ne_one_of_one_lt' {A : Type} [Group A] [Finite A] (H : Subgroup A) (h : 1 < Nat.card H) :
-    ∃ a : A, a ∈ H ∧ a ≠ 1 := by
-  have h1 : H ≠ ⊥ := fun hb => by
-    rw [hb] at h
-    simp at h
-  obtain ⟨a, ha⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 h1
-  exact ⟨a, a.2, fun h => ha (Subtype.ext h)⟩
-
 theorem exists_two_ne_one' {A : Type} [Group A] [Finite A] (H : Subgroup A) (h : 2 < Nat.card H) :
     ∃ a b : A, a ∈ H ∧ b ∈ H ∧ a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
-  obtain ⟨a, ha, ha1⟩ := exists_ne_one_of_one_lt' H (by omega)
+  obtain ⟨a, ha, ha1⟩ := exists_ne_one_of_one_lt H (by omega)
   have hlt : ({1, a} : Set A).ncard < (H : Set A).ncard := by
     rw [Set.ncard_pair (Ne.symm ha1)]
     have : (H : Set A).ncard = Nat.card ↥H := (Nat.card_coe_set_eq _).symm
@@ -743,7 +722,7 @@ theorem rank2_data (hp : p.Prime) (hp2 : p ≠ 2)
     fun a' M hM => outer_survivors hp hp2 hK hq α hR ⟨u, hu⟩ hsect a' (unitaryGL M hM.1) (isGraphU4_of_isGraphAut hM)
   have hu1 : u ≠ 1 := fun h1 => hu (by rw [h1, map_one]; exact ⟨1, isUnitaryU_one (pow_ne_zero f hp.ne_zero), fun g => by simp⟩)
   have hin := card_le_two_mul_innerSubU hp hp2 hK h hA α hu
-  obtain ⟨t, htI, ht1⟩ := exists_ne_one_of_one_lt' (innerSubU hp hA α h) (by omega)
+  obtain ⟨t, htI, ht1⟩ := exists_ne_one_of_one_lt (innerSubU hp hA α h) (by omega)
   have htin : IsInnerDiagU4 (α t) := htI
   have hut : u ≠ t := fun h1 => hu (h1 ▸ htin)
   have hut1 : u * t ≠ 1 := by

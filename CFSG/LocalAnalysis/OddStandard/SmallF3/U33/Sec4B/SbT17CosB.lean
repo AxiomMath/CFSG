@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17Cos
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,14 +13,6 @@ open Subgroup
 variable {G : Type*} [Group G]
 
 variable [Finite G] {P Q : Subgroup G} {ρ : G}
-
-private lemma mul_comm_of_sq_eq_one {M : Type*} [Group M] {x y : M}
-    (hx : x ^ 2 = 1) (hy : y ^ 2 = 1) (hxy : (x * y) ^ 2 = 1) : x * y = y * x := by
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right (by rwa [pow_two] at hx)
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right (by rwa [pow_two] at hy)
-  calc x * y = (x * y)⁻¹ := (inv_eq_of_mul_eq_one_right (by rwa [pow_two] at hxy)).symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [hx', hy']
 
 private lemma commutator_mem_Q (h : FpfSetting P Q ρ) {a b : G} (ha : a ∈ P) (hb : b ∈ P) :
     a * b * a⁻¹ * b⁻¹ ∈ Q := by
@@ -43,7 +37,7 @@ private lemma commutator_mem_Q (h : FpfSetting P Q ρ) {a b : G} (ha : a ∈ P) 
     simp only [map_mul, map_inv]
     have hcomm : QuotientGroup.mk' H (⟨a, ha⟩ : ↥P) * QuotientGroup.mk' H (⟨b, hb⟩ : ↥P)
         = QuotientGroup.mk' H (⟨b, hb⟩ : ↥P) * QuotientGroup.mk' H (⟨a, ha⟩ : ↥P) :=
-      mul_comm_of_sq_eq_one (hβ _) (hβ _) (hβ _)
+      mul_comm_of_sq (hβ _) (hβ _) (hβ _)
     rw [hcomm]
     group
   have hmem : u ∈ H := (QuotientGroup.eq_one_iff u).mp htu
@@ -178,26 +172,10 @@ theorem FpfSetting.comm (h : FpfSetting P Q ρ) : ∀ a ∈ P, ∀ b ∈ P, a * 
     exact mul_coset_comm h (rho2_normalizes_P h a ha) hqQ ha (comm_rho2_self h ha haQ)
 
 omit [Finite G] in
-private lemma gconj_cancel {g a : G} (hg2 : g * g = 1) : g * (g * a * g⁻¹) * g⁻¹ = a := by
-  have heq : g * (g * a * g⁻¹) * g⁻¹ = (g * g) * a * (g * g)⁻¹ := by group
-  rw [heq, hg2]
-  group
-
-omit [Finite G] in
-private lemma gconj_rho {g ρ t : G} (hg : g * ρ = ρ * g) :
-    g * (ρ * t * ρ⁻¹) * g⁻¹ = ρ * (g * t * g⁻¹) * ρ⁻¹ := by
-  have hginv : ρ⁻¹ * g⁻¹ = g⁻¹ * ρ⁻¹ := by rw [← mul_inv_rev, hg, mul_inv_rev]
-  calc g * (ρ * t * ρ⁻¹) * g⁻¹ = g * ρ * t * ρ⁻¹ * g⁻¹ := by group
-    _ = ρ * g * t * ρ⁻¹ * g⁻¹ := by rw [hg]
-    _ = ρ * g * t * (ρ⁻¹ * g⁻¹) := by group
-    _ = ρ * g * t * (g⁻¹ * ρ⁻¹) := by rw [hginv]
-    _ = ρ * (g * t * g⁻¹) * ρ⁻¹ := by group
-
-omit [Finite G] in
 private lemma gconj_rho2 {g ρ t : G} (hg : g * ρ = ρ * g) :
     g * (ρ * (ρ * t * ρ⁻¹) * ρ⁻¹) * g⁻¹ = ρ * (ρ * (g * t * g⁻¹) * ρ⁻¹) * ρ⁻¹ := by
-  have h1 := gconj_rho (g := g) (ρ := ρ) (t := ρ * t * ρ⁻¹) hg
-  have h2 := gconj_rho (g := g) (ρ := ρ) (t := t) hg
+  have h1 := gconj_rho (a := g) (b := ρ) (x := ρ * t * ρ⁻¹) hg
+  have h2 := gconj_rho (a := g) (b := ρ) (x := t) hg
   rw [h2] at h1
   exact h1
 
@@ -286,7 +264,7 @@ theorem FpfSetting.sup_eq (h : FpfSetting P Q ρ) {C : Subgroup G} (hCP : C ≤ 
   by_cases hCQ : C ≤ Q
   · exact Or.inl hCQ
   · right
-    rw [_root_.IsConcreteLE.le_iff] at hCQ
+    rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hCQ
     push Not at hCQ
     obtain ⟨c, hcC, hcQ⟩ := hCQ
     have hcP : c ∈ P := hCP hcC

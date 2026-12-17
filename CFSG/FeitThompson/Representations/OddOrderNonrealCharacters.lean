@@ -144,10 +144,10 @@ theorem even_natCard_nonprincipalIrr [Finite G] (hodd : Odd (Nat.card G)) :
     Even (Nat.card (nonprincipalIrr G)) := by
   classical
   have : Fintype (nonprincipalIrr G) := Fintype.ofFinite _
-  have hsupp : (conjNonprincipalIrr G).support = Finset.univ := by
+  have hsupp : (conjNonprincipalIrr G).supportFinset = Finset.univ := by
     ext χ
-    simp [Equiv.Perm.mem_support, conjNonprincipalIrr_ne_self hodd χ]
-  have h2 := Equiv.Perm.two_dvd_card_support (sq_conjNonprincipalIrr (G := G))
+    simp [Equiv.Perm.mem_supportFinset_iff, conjNonprincipalIrr_ne_self hodd χ]
+  have h2 := Equiv.Perm.two_dvd_card_supportFinset (sq_conjNonprincipalIrr (G := G))
   rw [hsupp, Finset.card_univ] at h2
   rw [Nat.card_eq_fintype_card]
   exact even_iff_two_dvd.2 h2

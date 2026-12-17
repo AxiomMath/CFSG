@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKFactsBar
 public import CFSG.LocalAnalysis.WeakClosure81.SevenThreeTI
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -18,21 +21,12 @@ private theorem seven_eleven_bar_sq_eq_one (h : Hyp73 V H E J) {X : Type} [Group
     {φ : ↥(kSub V H E) →* X} (_hφ : IsBarMap (kSub V H E) J φ)
     {k : ↥(kSub V H E)} (hk : (k : G) ∈ dSet V H E) : (φ k) ^ 2 = 1 := by
   obtain ⟨U, hU, hkU, -⟩ := mem_dSet.mp hk
-  have hUab : IsElemAbelian 2 U := isElemAbelian_of_mem_omegaSet h.elemAbelian hU
+  have hUab : IsElemAbelian 2 U := nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hU
   have hkk : (k : ↥(kSub V H E)) ^ 2 = 1 := by
     apply Subtype.ext
     rw [Subgroup.coe_pow, Subgroup.coe_one]
-    simpa [pow_two] using elemAbelian_mul_self hUab hkU
+    simpa [pow_two] using Sporadic.Co2Heavy.mul_self_of_isElemAbelian hUab hkU
   rw [← map_pow, hkk, map_one]
-
-private theorem seven_eleven_bar_mul_sq_eq_one {X : Type} [Group X] {a b : X}
-    (hcomm : a * b = b * a) (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) : (a * b) ^ 2 = 1 := by
-  rw [pow_two]
-  have h' : b * a = a * b := hcomm.symm
-  calc a * b * (a * b) = a * (b * a) * b := by group
-    _ = a * (a * b) * b := by rw [h']
-    _ = (a * a) * (b * b) := by group
-    _ = 1 := by rw [← pow_two a, ← pow_two b, ha, hb, one_mul]
 
 private theorem seven_eleven_bar_dvd_two {m : ℕ} (hm : m ∣ 2) : m = 2 ∨ Odd m := by
   have hm' : m ∣ 2 ^ 1 := by simpa using hm
@@ -49,7 +43,7 @@ private theorem seven_eleven_bar_dvd_four {m : ℕ} (hm : m ∣ 4) : m = 2 ∨ m
   · exact Or.inl (by norm_num)
   · exact Or.inr (Or.inl (by norm_num))
 
-private theorem seven_eleven_bar_card_conj {X : Type} [Group X] (g : X) (A : Subgroup X) :
+public theorem seven_eleven_bar_card_conj {X : Type} [Group X] (g : X) (A : Subgroup X) :
     Nat.card (conjSubgroup A g) = Nat.card A :=
   Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
 
@@ -64,8 +58,8 @@ private theorem seven_eleven_bar_cases {V H E : Subgroup G}
     ((d * e) ^ 2 = ⁅d, e⁆ ∧ ⁅d, e⁆ ∈ U ∧ d ∉ normalizer (U' : Set G) ∧
       e ∈ normalizer (U : Set G)) := by
   obtain ⟨a, b, rfl, rfl, hN⟩ := nVSub_conj_ne_bot_of_mem_omegaSet hTI hE hU hU'
-  have hVa : IsElemAbelian 2 (conjSubgroup V a) := isElemAbelian_conjSubgroup' hV a
-  have hVb : IsElemAbelian 2 (conjSubgroup V b) := isElemAbelian_conjSubgroup' hV b
+  have hVa : IsElemAbelian 2 (conjSubgroup V a) := Quasithin.conjSubgroup_isElemAbelian hV a
+  have hVb : IsElemAbelian 2 (conjSubgroup V b) := Quasithin.conjSubgroup_isElemAbelian hV b
   by_cases hdN : d ∈ normalizer (conjSubgroup V b : Set G)
   · by_cases heN : e ∈ normalizer (conjSubgroup V a : Set G)
     · right; left
@@ -118,23 +112,23 @@ private theorem seven_eleven_bar_root_pair (h : Hyp73 V H E J) {X : Type} [Group
         Subtype.ext (by simpa only [Subgroup.coe_mul] using hcomm)
       have hcommX : φ k * φ l = φ l * φ k := by rw [← map_mul, ← map_mul, hkl]
       have h2 : (φ k * φ l) ^ 2 = 1 :=
-        seven_eleven_bar_mul_sq_eq_one hcommX hk2 hl2
+        nineThree_sq_mul hcommX hk2 hl2
       rcases seven_eleven_bar_dvd_two (orderOf_dvd_of_pow_eq_one h2) with h2eq | hodd
       · exact Or.inl h2eq
       · exact Or.inr (Or.inr hodd)
-    · have hUab : IsElemAbelian 2 U' := isElemAbelian_of_mem_omegaSet h.elemAbelian hU'
+    · have hUab : IsElemAbelian 2 U' := nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hU'
       have h4G : ((k : G) * (l : G)) ^ 4 = 1 := by
         have hmul : ((k : G) * (l : G)) ^ 4 = (((k : G) * (l : G)) ^ 2) ^ 2 := by
           rw [show (4 : ℕ) = 2 * 2 by norm_num, pow_mul]
         rw [hmul, hsq, pow_two]
-        exact elemAbelian_mul_self hUab ((U').inv_mem hcU')
+        exact Sporadic.Co2Heavy.mul_self_of_isElemAbelian hUab ((U').inv_mem hcU')
       exact seven_eleven_bar_dvd_four (hdvdG.trans (orderOf_dvd_of_pow_eq_one h4G))
-    · have hUab : IsElemAbelian 2 U := isElemAbelian_of_mem_omegaSet h.elemAbelian hU
+    · have hUab : IsElemAbelian 2 U := nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hU
       have h4G : ((k : G) * (l : G)) ^ 4 = 1 := by
         have hmul : ((k : G) * (l : G)) ^ 4 = (((k : G) * (l : G)) ^ 2) ^ 2 := by
           rw [show (4 : ℕ) = 2 * 2 by norm_num, pow_mul]
         rw [hmul, hsq, pow_two]
-        exact elemAbelian_mul_self hUab hcU
+        exact Sporadic.Co2Heavy.mul_self_of_isElemAbelian hUab hcU
       exact seven_eleven_bar_dvd_four (hdvdG.trans (orderOf_dvd_of_pow_eq_one h4G))
   · rcases seven_eleven_bar_cases h.elemAbelian h.ti h.abelian hU hU' hkU hlU with
       ⟨hodd, -, -⟩ | ⟨hcomm, -, -⟩ | ⟨hsq, hcU', hdN, heN⟩ | ⟨hsq, hcU, hdN, heN⟩
@@ -149,7 +143,7 @@ private theorem seven_eleven_bar_root_pair (h : Hyp73 V H E J) {X : Type} [Group
         Subtype.ext (by simpa only [Subgroup.coe_mul] using hcomm)
       have hcommX : φ k * φ l = φ l * φ k := by rw [← map_mul, ← map_mul, hkl]
       have h2 : (φ k * φ l) ^ 2 = 1 :=
-        seven_eleven_bar_mul_sq_eq_one hcommX hk2 hl2
+        nineThree_sq_mul hcommX hk2 hl2
       have hdiv : orderOf (φ k * φ l) ∣ 2 := orderOf_dvd_of_pow_eq_one h2
       rw [h4] at hdiv
       norm_num at hdiv
@@ -229,13 +223,13 @@ private theorem seven_eleven_bar_odd_pair (h : Hyp73 V H E J)
   · have hkl : k * l = l * k :=
       Subtype.ext (by simpa only [Subgroup.coe_mul] using hcomm)
     have hcommX : φ k * φ l = φ l * φ k := by rw [← map_mul, ← map_mul, hkl]
-    exact Or.inl (orderOf_dvd_of_pow_eq_one (seven_eleven_bar_mul_sq_eq_one hcommX hk2 hl2))
+    exact Or.inl (orderOf_dvd_of_pow_eq_one (nineThree_sq_mul hcommX hk2 hl2))
   · obtain ⟨k', hk'K, hUk'⟩ := htr U' hU'
     let k'K : ↥(kSub V H E) := ⟨k', hk'K⟩
     have hU'bar : barSub (kSub V H E) φ U' =
         conjSubgroup (barSub (kSub V H E) φ V) (φ k'K) := by
       rw [hUk']
-      exact barSub_conjSubgroup φ V k'K
+      exact DichCfg.w16q_barSub_conjSubgroup φ V k'K
     have hcard : Nat.card (barSub (kSub V H E) φ U') = 2 := by
       rw [hU'bar, seven_eleven_bar_card_conj (φ k'K) (barSub (kSub V H E) φ V), hS]
     have hy1 : φ l ∈ barSub (kSub V H E) φ U' := mem_barSub.mpr ⟨l, hlU, rfl⟩
@@ -265,13 +259,13 @@ private theorem seven_eleven_bar_odd_pair (h : Hyp73 V H E J)
     have hcommX : φ k * φ l = φ l * φ k := by
       calc φ k * φ l = φ k * φ l * (φ k)⁻¹ * φ k := by group
         _ = φ l * φ k := by rw [heq]
-    exact Or.inl (orderOf_dvd_of_pow_eq_one (seven_eleven_bar_mul_sq_eq_one hcommX hk2 hl2))
+    exact Or.inl (orderOf_dvd_of_pow_eq_one (nineThree_sq_mul hcommX hk2 hl2))
   · obtain ⟨k', hk'K, hUk'⟩ := htr U hU
     let k'K : ↥(kSub V H E) := ⟨k', hk'K⟩
     have hUbar : barSub (kSub V H E) φ U =
         conjSubgroup (barSub (kSub V H E) φ V) (φ k'K) := by
       rw [hUk']
-      exact barSub_conjSubgroup φ V k'K
+      exact DichCfg.w16q_barSub_conjSubgroup φ V k'K
     have hcard : Nat.card (barSub (kSub V H E) φ U) = 2 := by
       rw [hUbar, seven_eleven_bar_card_conj (φ k'K) (barSub (kSub V H E) φ V), hS]
     have hy1 : φ k ∈ barSub (kSub V H E) φ U := mem_barSub.mpr ⟨k, hkU, rfl⟩
@@ -303,7 +297,7 @@ private theorem seven_eleven_bar_odd_pair (h : Hyp73 V H E J)
         calc φ l * φ k = φ l * φ k * (φ l)⁻¹ * φ l := by group
           _ = φ k * φ l := by rw [heq]
       exact h2.symm
-    exact Or.inl (orderOf_dvd_of_pow_eq_one (seven_eleven_bar_mul_sq_eq_one hcommX hk2 hl2))
+    exact Or.inl (orderOf_dvd_of_pow_eq_one (nineThree_sq_mul hcommX hk2 hl2))
 
 omit [Finite G] in
 theorem conj_mem_dSet (h : Hyp73 V H E J) {u x : G} (hu : u ∈ dSet V H E) (hx : x ∈ H) :
@@ -341,7 +335,7 @@ theorem barSet_dSet_eq (h : Hyp73 V H E J)
       have h1 : barSub (kSub V H E) φ U =
           conjSubgroup (barSub (kSub V H E) φ V) (φ k'K) := by
         rw [hUk']
-        exact barSub_conjSubgroup φ V k'K
+        exact DichCfg.w16q_barSub_conjSubgroup φ V k'K
       rwa [h1] at hmem
     refine Group.mem_conjugatesOfSet_iff.mpr
       ⟨φ k'K * φ k * (φ k'K)⁻¹, ⟨mem_conjSubgroup_iff.mp hmem', ?_⟩, ?_⟩

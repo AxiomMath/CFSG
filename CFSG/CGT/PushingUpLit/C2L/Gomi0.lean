@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.T2KSW.Defs
 public import CFSG.CGT.PushingUpLit.T2KSW.StrongEmb
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -61,22 +62,6 @@ section Elementary
 theorem classLETwo_of_le {R S : Subgroup G} (h : ClassLETwo R) (hS : S ≤ R) : ClassLETwo S :=
   fun a ha b hb c hc => h a (hS ha) b (hS hb) c (hS hc)
 
-theorem assembly_pCoreOf_two_eq_oTwoIn (N : Subgroup G) :
-    CFSG.Assembly.pCoreOf 2 N = oTwoIn N := by
-  simp only [CFSG.Assembly.pCoreOf, oTwoIn, inSubgroup]
-
-theorem le_oTwoIn_of_normal {N K : Subgroup G} (hKN : K ≤ N)
-    (hn : N ≤ Subgroup.normalizer (K : Set G)) (hK : IsPGroup 2 K) : K ≤ oTwoIn N := by
-  have hnorm : (K.subgroupOf N).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hKN).2 hn
-  have hp : IsPGroup 2 (K.subgroupOf N) := hK.comap_subtype
-  have hle : K.subgroupOf N ≤ CFSG.pCore 2 ↥N := le_sSup ⟨hnorm, hp⟩
-  intro x hx
-  exact ⟨⟨x, hKN hx⟩, hle hx, rfl⟩
-
-theorem le_normalizer_oTwoIn (N : Subgroup G) :
-    N ≤ Subgroup.normalizer (oTwoIn N : Set G) :=
-  Subgroup.le_normalizer.trans (normalizer_le_normalizer_oTwoIn N)
-
 variable {H : Subgroup G}
 
 theorem GomiH.ne_bot (h : GomiH H) : H ≠ ⊥ := h.1
@@ -86,7 +71,7 @@ theorem GomiH.not_twoClosed (h : GomiH H) : ¬ TwoClosed (Subgroup.normalizer (H
 
 theorem GomiH.oTwoIn_eq (h : GomiH H) : oTwoIn (Subgroup.normalizer (H : Set G)) = H := h.2.2
 
-theorem GomiH.isPGroup (h : GomiH H) : IsPGroup 2 H := h.oTwoIn_eq ▸ isPGroup_oTwoIn _
+theorem GomiH.isPGroup (h : GomiH H) : IsPGroup 2 H := h.oTwoIn_eq ▸ SixThree.isPGroup_oTwoIn _
 
 theorem GomiH.isTwoLocal (h : GomiH H) :
     CFSG.Assembly.IsTwoLocal (Subgroup.normalizer (H : Set G)) :=
@@ -96,7 +81,7 @@ theorem GomiH.centralizer_le (hc : CFSG.Assembly.IsCharTwoType G) (h : GomiH H) 
     Subgroup.centralizer (H : Set G) ≤ H := by
   intro x hx
   have h1 := hc _ h.isTwoLocal
-  rw [assembly_pCoreOf_two_eq_oTwoIn, h.oTwoIn_eq] at h1
+  rw [T2K.assembly_pCoreOf_eq_oTwoIn, h.oTwoIn_eq] at h1
   exact h1 (Subgroup.mem_inf.2 ⟨Subgroup.centralizer_le_normalizer _ hx, hx⟩)
 
 theorem GomiH.le_normalizer_of_classLETwo (hc : CFSG.Assembly.IsCharTwoType G) (h : GomiH H)
@@ -125,23 +110,6 @@ theorem GomiH.center_le (hc : CFSG.Assembly.IsCharTwoType G) (h : GomiH H) {R : 
   inf_le_right.trans ((Subgroup.centralizer_le (fun _ hx => hHR hx)).trans
     (h.centralizer_le hc))
 
-theorem conj_comp_conj_inv (g : G) :
-    (MulAut.conj g).toMonoidHom.comp (MulAut.conj g⁻¹).toMonoidHom = MonoidHom.id G := by
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem conj_inv_comp_conj (g : G) :
-    (MulAut.conj g⁻¹).toMonoidHom.comp (MulAut.conj g).toMonoidHom = MonoidHom.id G := by
-  simpa using conj_comp_conj_inv g⁻¹
-
-theorem map_conj_map_conj_inv (g : G) (H : Subgroup G) :
-    (H.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = H := by
-  rw [Subgroup.map_map, conj_comp_conj_inv, Subgroup.map_id]
-
-theorem map_conj_inv_map_conj (g : G) (H : Subgroup G) :
-    (H.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = H := by
-  rw [Subgroup.map_map, conj_inv_comp_conj, Subgroup.map_id]
-
 end Elementary
 
 section TwoClosedLemmas
@@ -168,7 +136,7 @@ theorem twoClosed_iff_forall_eq {N : Subgroup G} :
   · rintro ⟨S, hS, hN⟩ S₁ S₂ h₁ h₂
     have hle : ∀ S' : Subgroup G, IsSylowOf 2 S' N → S' = S := by
       intro S' hS'
-      obtain ⟨m, hm, hmS⟩ := exists_mem_conj_mem_of_isSylowOf hS hS'.le hS'.isPGroup
+      obtain ⟨m, hm, hmS⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hS hS'.le hS'.isPGroup
       have hSS : S' ≤ S := by
         intro y hy
         have h1 := (Subgroup.mem_normalizer_iff.1 (hN hm) (m⁻¹ * y * m)).1 (hmS y hy)
@@ -187,17 +155,11 @@ theorem twoClosed_iff_forall_eq {N : Subgroup G} :
     have h2 := h _ _ h1 hS
     exact Subgroup.mem_normalizer_iff_map_conj_eq.2 h2
 
-omit [Finite G] in
-theorem exists_isSylowOf_ge {N T : Subgroup G} (hTN : T ≤ N) (hT : IsPGroup 2 T) :
-    ∃ S : Subgroup G, IsSylowOf 2 S N ∧ T ≤ S := by
-  obtain ⟨Q, hQ⟩ := (hT.comap_subtype (K := N)).exists_le_sylow
-  refine ⟨(Q : Subgroup N).map N.subtype, ⟨Q, rfl⟩, fun x hx => ⟨⟨x, hTN hx⟩, hQ hx, rfl⟩⟩
-
 theorem TwoClosed.mono {N K : Subgroup G} (h : TwoClosed N) (hK : K ≤ N) : TwoClosed K := by
   have h' := twoClosed_iff_forall_eq.1 h
   refine twoClosed_iff_forall_eq.2 fun T₁ T₂ h₁ h₂ => ?_
-  obtain ⟨S₁, hS₁, hT₁⟩ := exists_isSylowOf_ge (h₁.le.trans hK) h₁.isPGroup
-  obtain ⟨S₂, hS₂, hT₂⟩ := exists_isSylowOf_ge (h₂.le.trans hK) h₂.isPGroup
+  obtain ⟨S₁, hS₁, hT₁⟩ := GH74.GLS.Stage2.Local.P27.exists_isSylowOf_ge_of_le' (h₁.le.trans hK) h₁.isPGroup
+  obtain ⟨S₂, hS₂, hT₂⟩ := GH74.GLS.Stage2.Local.P27.exists_isSylowOf_ge_of_le' (h₂.le.trans hK) h₂.isPGroup
   have hS : S₁ = S₂ := h' _ _ hS₁ hS₂
   subst hS
   have hp : IsPGroup 2 ↥(S₁ ⊓ K : Subgroup G) := hS₁.isPGroup.to_inf_left
@@ -216,7 +178,7 @@ theorem twoClosed_map_conj_iff {N : Subgroup G} (g : G) :
     TwoClosed (N.map (MulAut.conj g).toMonoidHom) ↔ TwoClosed N := by
   refine ⟨fun h => ?_, fun h => h.map_conj g⟩
   have := h.map_conj g⁻¹
-  rwa [map_conj_inv_map_conj] at this
+  rwa [wj_map_conj_map_conj_inv] at this
 
 end TwoClosedLemmas
 
@@ -244,13 +206,34 @@ theorem GomiD.map_conj {P D : Subgroup G} (h : GomiD P D) (g : G) :
   refine ⟨h.1.map_conj g, fun y hy hDy => ?_⟩
   have hy' : GomiHIn P (y.map (MulAut.conj g⁻¹).toMonoidHom) := by
     have := hy.map_conj g⁻¹
-    rwa [map_conj_inv_map_conj] at this
+    rwa [wj_map_conj_map_conj_inv] at this
   have hDy' : D ≤ y.map (MulAut.conj g⁻¹).toMonoidHom := by
     have := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hDy
-    rwa [map_conj_inv_map_conj] at this
+    rwa [wj_map_conj_map_conj_inv] at this
   have := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) (h.2 hy' hDy')
-  rwa [map_conj_map_conj_inv] at this
+  rwa [pairMap_conj_conj_inv] at this
 
 end Conj
 
 end CFSG.CGT.PushingUpLit.C2L
+
+end
+
+namespace CFSG.CGT.PushingUpLit.C2L.Gomi47
+open CFSG
+open CFSG.ABGLocalTools
+open CFSG.CGT.PushingUpLit
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem exists_isOtherSylow {P D : Subgroup G} (hD : GomiD P D) :
+    ∃ R : Subgroup G, IsOtherSylow P D R := by
+  have hnc := hD.1.1.not_twoClosed
+  rw [twoClosed_iff_forall_eq] at hnc
+  push Not at hnc
+  obtain ⟨S₁, S₂, h₁, h₂, hne⟩ := hnc
+  by_cases h : S₁ = P ⊓ Subgroup.normalizer (D : Set G)
+  · exact ⟨S₂, h₂, fun h' => hne (h.trans h'.symm)⟩
+  · exact ⟨S₁, h₁, h⟩
+
+end CFSG.CGT.PushingUpLit.C2L.Gomi47

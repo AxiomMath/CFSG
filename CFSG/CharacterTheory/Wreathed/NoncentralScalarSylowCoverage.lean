@@ -19,7 +19,7 @@ theorem noncentral_normal_contains_quasisimple
   let : Group.IsPerfect M := hM.1
   have hquasi : CFSG.Open.IsQuasisimple M :=
     ⟨Group.IsPerfect.commutator_eq_top, hM.2.1⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple
       hquasi (U.subgroupOf M) with hcenter | htop
   · have hintersection : M ⊓ U ≤ Subgroup.centralizer (M : Set H) := by
       intro a ha

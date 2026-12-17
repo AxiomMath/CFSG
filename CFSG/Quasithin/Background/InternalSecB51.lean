@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.BlueprintB2Bridge
 public import CFSG.Quasithin.Background.B1MoreTenD
 public import CFSG.Quasithin.Background.InternalSecAutOn
 public import CFSG.Quasithin.Background.InternalSecISec
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -23,17 +24,17 @@ theorem autOn_le_autOn_of_le (hLY : L ≤ Y) : autOn L U ≤ autOn Y U :=
 theorem autOn_normal_of (hYL : Y ≤ Subgroup.normalizer (L : Set G)) :
     ∀ x ∈ autOn Y U, ∀ k ∈ autOn L U, x * k * x⁻¹ ∈ autOn L U := by
   intro x hx k hk
-  obtain ⟨g, hgY, rfl⟩ := Setup.mem_autOn_iff.1 hx
-  obtain ⟨l, hlL, rfl⟩ := Setup.mem_autOn_iff.1 hk
+  obtain ⟨g, hgY, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
+  obtain ⟨l, hlL, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hk
   rw [← map_inv, ← map_mul, ← map_mul]
-  refine Setup.mem_autOn_iff.2 ⟨g * l * g⁻¹, ?_, rfl⟩
+  refine CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨g * l * g⁻¹, ?_, rfl⟩
   exact (Subgroup.mem_normalizer_iff.1 (hYL hgY) l).1 hlL
 
 theorem autOn_two_of (hLU : L ≤ Subgroup.normalizer (U : Set G))
     (h2 : ∀ y ∈ Y, ∃ e : ℕ, y ^ 2 ^ e ∈ L ⊔ Subgroup.centralizer (U : Set G)) :
     ∀ x ∈ autOn Y U, ∃ e : ℕ, x ^ 2 ^ e ∈ autOn L U := by
   intro x hx
-  obtain ⟨g, hgY, rfl⟩ := Setup.mem_autOn_iff.1 hx
+  obtain ⟨g, hgY, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
   obtain ⟨e, he⟩ := h2 _ hgY
   refine ⟨e, ?_⟩
   rw [← map_pow]
@@ -44,29 +45,6 @@ theorem pCoreOf_autOn_eq_bot_of_isPrimeReduced {V M : Subgroup G} (hVM : V ≤ M
   Setup.pCoreOf_autOn_eq_bot (isTwoReducedIn_iff_isPrimeReduced_subgroupOf.2 ⟨hVM, hR⟩)
 
 end AutOn
-
-theorem sqtkGroup_subgroup {X : Type} [Group X] [Finite X] (hS : SQTKGroup X)
-    (H : Subgroup X) : SQTKGroup ↥H := by
-  refine ⟨fun p hp hp2 => ?_, hS.2.subgroup H⟩
-  have h1 : CFSG.Open.pRank p (⊤ : Subgroup ↥H) ≤ CFSG.Open.pRank p (⊤ : Subgroup X) :=
-    CFSG.SectionRank.pRank_top_le_of_injective hp.one_lt H.subtype H.subtype_injective
-  have h2 : CFSG.Open.pRank p (⊤ : Subgroup X) ≤ 2 := hS.1 p hp hp2
-  show CFSG.Open.pRank p (⊤ : Subgroup ↥H) ≤ 2
-  omega
-
-theorem centerOf_le_quasithinGenFitting {Ω : Type} [Group Ω] (J : Subgroup Ω) :
-    centerOf J ≤ quasithinGenFitting J := by
-  refine le_sup_of_le_left (le_sSup ⟨fun x hx => hx.1, ⟨fun n hn g => ?_⟩, ?_⟩)
-  · rw [Subgroup.mem_subgroupOf] at hn ⊢
-    have h1 := Subgroup.mem_centralizer_iff.mp hn.2 (g : Ω) g.2
-    refine ⟨J.mul_mem (J.mul_mem g.2 hn.1) (J.inv_mem g.2), ?_⟩
-    have e : (g : Ω) * (n : Ω) * (g : Ω)⁻¹ = n := by rw [h1, mul_inv_cancel_right]
-    simpa [e] using hn.2
-  · let _ : CommGroup ↥(centerOf J) :=
-      { (inferInstance : Group ↥(centerOf J)) with
-        mul_comm := fun a b => Subtype.ext
-          ((Subgroup.mem_centralizer_iff.mp b.2.2 (a : Ω) a.2.1)) }
-    exact CommGroup.isNilpotent
 
 section B51
 
@@ -95,9 +73,9 @@ theorem b51Hyp_ffJ_autOn (hYW : Y ≤ Subgroup.normalizer (W : Set G)) (hLY : L 
     exact le_bot_iff.1 this
   have hF : quasithinGenFitting J = K :=
     quasithinGenFitting_eq_of_two_pow hKJ (fun y hy l hl => hKn y (hJX hy) l hl)
-      (B1Red.isQuasisimple_to_open hq) (fun y hy => hX2 y (hJX hy)) hQ
+      (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq) (fun y hy => hX2 y (hJX hy)) hQ
   have hZ : centerOf J ≤ K := hF ▸ centerOf_le_quasithinGenFitting J
-  exact ⟨⟨by rw [hF, sup_eq_left.2 hZ], hq, hS, hKJ, hQ, (ffJ_ffJ _).symm⟩, B6.le_ffJ hA⟩
+  exact ⟨⟨by rw [hF, sup_eq_left.2 hZ], hq, hS, hKJ, hQ, (EmptyFaithfulMultiple.FFL.ffJ_ffJ _).symm⟩, B19.le_ffJ hA⟩
 
 theorem b53Hyp_ffJ_autOn (hYW : Y ≤ Subgroup.normalizer (W : Set G)) (hS : SQTKGroup ↥Y)
     (hO2 : pCoreOf 2 (autOn Y W) = ⊥) : B53Hyp (ffJ (autOn Y W)) := by
@@ -130,8 +108,8 @@ theorem b53Hyp_ffJ_autOn (hYW : Y ≤ Subgroup.normalizer (W : Set G)) (hS : SQT
     · apply Subtype.ext
       show ((ρ y : ↥X) : MulAut ↥W) = j
       rw [hy]
-  refine ⟨hQ, (ffJ_ffJ _).symm, ↥H, inferInstance, inferInstance, f.ker, inferInstance,
-    sqtkGroup_subgroup hS H, ⟨(QuotientGroup.quotientKerEquivOfSurjective f hf).symm⟩⟩
+  refine ⟨hQ, (EmptyFaithfulMultiple.FFL.ffJ_ffJ _).symm, ↥H, inferInstance, inferInstance, f.ker, inferInstance,
+    SBd19F.sqtkGroup_subgroup hS H, ⟨(QuotientGroup.quotientKerEquivOfSurjective f hf).symm⟩⟩
 
 theorem b56Cases_of_isFFModule (h56 : AsB56) (hW2 : ∀ w ∈ W, w ^ 2 = 1)
     (hYW : Y ≤ Subgroup.normalizer (W : Set G)) (hS : SQTKGroup ↥Y)

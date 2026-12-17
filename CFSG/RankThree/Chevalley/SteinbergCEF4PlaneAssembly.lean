@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.GroupTheory.SteinbergBYAlphaMixedCommutator
 public import CFSG.LinearAlgebra.OddSolvableUnitary.HomologySaturation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,10 +20,6 @@ namespace PlaneAssembly
 section Generic
 
 variable {H : Type*} [Group H]
-
-theorem thetaT_le_core {p : ℕ} {E : Subgroup H} {b : H} (hb : b ∈ E) (hb1 : b ≠ 1) :
-    thetaT p E ≤ inSubgroup (aschbacherSolvableCore p) (Subgroup.centralizer ({b} : Set H)) :=
-  fun _ hx => Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 hx b) hb) hb1
 
 theorem plane_local_core_product_le {p : ℕ} {E : Subgroup H}
     (hEab : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) {t : H} (ht : t ∈ E) (ht1 : t ≠ 1) :
@@ -48,7 +48,7 @@ theorem thetaT_le_normalizer_commutator {p : ℕ} {E : Subgroup H} {t : H} (ht :
   intro g hg
   have hgC : g ∈ Subgroup.centralizer ({t} : Set H) :=
     Subgroup.map_subtype_le _ (thetaT_le_core ht ht1 hg)
-  exact mem_normalizer_commutator
+  exact mem_normalizer_commutator'
     (normalizer_le_normalizer_inSubgroup_aschbacherSolvableCore p _ (Subgroup.le_normalizer hgC))
     (Subgroup.centralizer_le_normalizer _ (thetaT_le_centralizer p E hg))
 
@@ -90,7 +90,7 @@ theorem plane_local_core_product_odd (hinj : Function.Injective (MulAut.conj : C
   set S := inSubgroup (aschbacherSolvableCore p) (Subgroup.centralizer ({t} : Set B)) with hS
   have hset := (section_nine_residual_to_intersection hp hp2 E).1 t ht ht1
   have hEab : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
-    mul_comm_of_isMulCommutative ha hb
+    suzPlane_mul_comm_of_mem ha hb
   have hWS : ⁅S, E⁆ ⊔ thetaT p E ≤ S := plane_local_core_product_le hEab ht ht1
   have hord : orderOf t = p := orderOf_eq_of_isElementaryAbelian hp ht ht1
   set Inn := (MulAut.conj : C →* MulAut C).range with hInn
@@ -176,7 +176,7 @@ theorem plane_local_core_product_odd (hinj : Function.Injective (MulAut.conj : C
       rw [hI, Subgroup.card_bot]
       exact odd_one
   rw [sup_comm]
-  exact CFSG.OddSolvableUnitary.odd_card_sup_of_le_normalizer
+  exact Goldschmidt.Sec82.odd_card_sup_of_le_normalizer
     (thetaT_le_normalizer_commutator ht ht1) hIodd hcommodd
 
 end Aut

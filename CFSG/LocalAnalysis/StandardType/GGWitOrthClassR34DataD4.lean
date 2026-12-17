@@ -20,7 +20,8 @@ theorem owR34_normD4 : ∀ i : Fin 4,
 
 theorem owR34_cartanD4 : ∀ i j : Fin 4,
     (2 * (1 : ZMod 3)⁻¹) * ∑ k, owR34_wD4 k * (owR34_aD4 j k * owR34_aD4 i k) =
-      (CartanMatrix.D 4 i j : ZMod 3) := by
+      (CartanMatrix.D 4 i.rev j.rev : ZMod 3) := by
+  simp only [inv_one, mul_one]
   decide +kernel
 
 theorem owR34_diagD4 : ∀ i : Fin 4, (CartanMatrix.D 4 i i : ZMod 3) = 2 := fun i => by

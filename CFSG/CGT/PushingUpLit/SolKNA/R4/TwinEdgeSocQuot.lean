@@ -30,10 +30,6 @@ variable {G A : Type} [Group G] [Group A]
       exact mul_inv_eq_one.mp (hφ _ (P.mul_mem x.2 (P.inv_mem y.2)) h2))).trans
     (MulEquiv.subgroupCongr (by rw [MonoidHom.range_comp, Subgroup.range_subtype]))
 
-theorem soc_natCard_map (φ : G →* A) {P : Subgroup G} (hφ : ∀ x ∈ P, φ x = 1 → x = 1) :
-    Nat.card ↥(P.map φ) = Nat.card ↥P :=
-  (Nat.card_congr (soc_mapEquiv φ hφ).toEquiv).symm
-
 theorem soc_isCyclic_map (φ : G →* A) {P : Subgroup G} (hφ : ∀ x ∈ P, φ x = 1 → x = 1) :
     IsCyclic ↥(P.map φ) ↔ IsCyclic ↥P :=
   (soc_mapEquiv φ hφ).isCyclic.symm

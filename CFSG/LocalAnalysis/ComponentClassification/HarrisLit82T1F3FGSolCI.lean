@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1NoSLTwoSolv
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -22,7 +23,7 @@ theorem oddLieType_or_m11_of_slTwoThree_fstar (hCI : GSLit.ClassicalInvolutionIn
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set C := centralizer ({u} : Set X)
   have hsub : Open.IsSubnormal J C := by
-    have h := Components.chain_of_mathlib_subnormal hJs
+    have h := Open.IsSubnormal.of_mathlib hJs
     have hmap : ∀ {H K : Subgroup ↥C}, Open.IsSubnormal H K →
         Open.IsSubnormal (H.map C.subtype) (K.map C.subtype) := by
       intro H K hHK
@@ -67,16 +68,16 @@ theorem oddLieType_or_m11_of_slTwoThree_fstar (hCI : GSLit.ClassicalInvolutionIn
     MulEquiv.ofBijective ρ ⟨hρi, π.subgroupMap_surjective _⟩
   have hcardJ : Nat.card ↥J = Nat.card ↥(pPrimeCore 2 ↥J) * 24 := by
     rw [card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥J), Nat.card_congr e₃.toEquiv,
-      card_specialLinearGroup_two_zmod_three, mul_comm]
+      sl23_card, mul_comm]
   have hS8 : Nat.card ↥(S : Subgroup ↥J) = 8 := by
     rw [Sylow.card_eq_multiplicity, hcardJ]
     have hodd : ¬ 2 ∣ Nat.card ↥(pPrimeCore 2 ↥J) :=
       (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp pPrimeCore_coprime_card
     have hpos : Nat.card ↥(pPrimeCore 2 ↥J) ≠ 0 := Nat.card_pos.ne'
-    rw [Nat.factorization_mul hpos (by norm_num), Finsupp.add_apply,
+    rw [Nat.factorization_mul hpos (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hodd, zero_add,
       show (24 : ℕ) = 2 ^ 3 * 3 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3)]
     simp
   have hP8 : Nat.card ↥P = 8 := by rw [← Nat.card_congr eSP.toEquiv, hS8]
@@ -109,7 +110,7 @@ theorem nonempty_quot_of_odd_index {J : Type} [Group J] [Finite J]
       ((QuotientGroup.quotientKerEquivRange φ).trans (MulEquiv.subgroupCongr hr))
   have hidx : Odd (R.map π).index := Odd.of_dvd_nat hR (Subgroup.index_map_dvd _ hπs)
   have hcard : Nat.card ↥(R.map π) * (R.map π).index = 24 := by
-    rw [Subgroup.card_mul_index, card_specialLinearGroup_two_zmod_three]
+    rw [Subgroup.card_mul_index, sl23_card]
   have hcases : Nat.card ↥(R.map π) = 8 ∨ Nat.card ↥(R.map π) = 24 := by
     have hdvd : (R.map π).index ∣ 24 := Dvd.intro_left _ hcard
     have hle : (R.map π).index ≤ 24 := Nat.le_of_dvd (by norm_num) hdvd
@@ -121,7 +122,7 @@ theorem nonempty_quot_of_odd_index {J : Type} [Group J] [Finite J]
   · obtain ⟨eQ⟩ := nonempty_quaternion_of_card_eq_eight h8
     exact .inl ⟨eR.trans eQ⟩
   · have htop : R.map π = ⊤ := Subgroup.eq_top_of_card_eq _ (by
-      rw [h24, card_specialLinearGroup_two_zmod_three])
+      rw [h24, sl23_card])
     exact .inr ⟨eR.trans ((MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv)⟩
 
 end CFSG.ComponentClassification.HarrisLit.T1.F3FG

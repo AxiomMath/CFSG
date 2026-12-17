@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.HNSchreier.FALocal
 public import CFSG.Sporadic.HNSchreier.SplitExt
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public noncomputable section
 
@@ -183,7 +184,7 @@ theorem card_alt3 : Nat.card alt3 = 181440 := by
 
 theorem commutator_alt3 : commutator alt3 = ⊤ := by
   have := alt3_simple
-  exact commutator_eq_top_of_simple (by rw [card_alt3]; norm_num)
+  exact commutator_eq_top_of_simple_card (by rw [card_alt3]; norm_num)
 
 @[expose] def tri012A : alternatingGroup (Fin 12) :=
   ⟨tri 0 1 2, (isThreeCycle_tri (by decide) (by decide) (by decide)).mem_alternatingGroup⟩

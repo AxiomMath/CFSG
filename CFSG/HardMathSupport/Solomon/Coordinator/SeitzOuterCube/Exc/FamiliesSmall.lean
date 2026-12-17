@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.FixPla
 public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.FixPlaneSmall
 public import CFSG.RankThree.PartTwo.Sec4.E27.ReeEight
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.G2
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -14,18 +15,9 @@ open CFSG.Open CFSG.LieType.SeitzGeneration CFSG.AGLEmbedding CFSG.AGLEmbeddingD
   CFSG.RankThree.PartOne CFSG.RankThree.PartOne.CTP CFSG.Blueprint CFSG.Blueprint.Chevalley
   CFSG.LieType.Chevalley CFSG.TauCetiBridge TauCeti
 
-theorem eq_two_three_of_card_eight {q : PrimePower} (h : q.card = 8) :
-    q.p = 2 ∧ q.exponent = 3 := by
-  have h8 : q.p ^ q.exponent = 2 ^ 3 := by rw [← PrimePower.card_def, h]; norm_num
-  have hdvd : q.p ∣ 2 ^ 3 := h8 ▸ dvd_pow_self q.p q.exponent_pos.ne'
-  have hp2 : q.p = 2 :=
-    (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 (q.prime_p.dvd_of_dvd_pow hdvd)
-  rw [hp2] at h8
-  exact ⟨hp2, Nat.pow_right_injective (le_refl 2) h8⟩
-
 theorem p1ThreeLieList_G2_eight {q : PrimePower} (hv : (LieTypeIndex.G2 q).Valid)
     (h : q.card = 8) : P1ThreeLieList 3 ⟨.G2 q, hv⟩ := by
-  obtain ⟨h2, h3⟩ := eq_two_three_of_card_eight h
+  obtain ⟨h2, h3⟩ := primePower_eq_two_three h
   exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, q, h2, h3, Or.inr (Or.inl rfl)⟩)))))
 
 section G2Pair
@@ -63,11 +55,11 @@ theorem excOuterPair_G2 (hLow : ExcInnerLowPlanes) {q : PrimePower}
           CFSG.RankThree.PartTwo.Sec19.subfieldPairG2EvenThree_holds hf
           hK2
       · exact SEITZ2.fieldAutData_G2 (SEITZ2.subfieldPairG2_of_f2 SEITZ2.subfieldPairG2F2) hp
-          (five_le_of_prime_ne_two_three hp hp2 hp3) hf hK2
+          (Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3) hf hK2
     · by_cases h3 : q.p = 3
       · exact CFSG.HardMathSupport.Seitz.G2Noninner.fieldAutData_G2_three
           CFSG.HardMathSupport.Seitz.G2Noninner.subfieldPairG2Odd q.exponent_pos
-          (by rw [hK', h3]) hp (five_le_of_prime_ne_two_three hp hp2 (by rw [h3] at hpq; exact hpq))
+          (by rw [hK', h3]) hp (Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 (by rw [h3] at hpq; exact hpq))
       · exact ExcWideThree.fieldAutData_G2_odd_ne_three_ge3 q.prime_p h2 h3 q.exponent_pos hK' hp
           (ExcWideThree.subfieldPairG2AtGe3 (by rw [ringChar.eq K q.p]; exact h2))
           (by have := hp.two_le; omega)
@@ -95,7 +87,7 @@ theorem excOuterPair_reeF4 (hLow : ExcInnerLowPlanes) {m : ℕ}
       exact (CFSG.RankThree.PartTwo.Sec4.E27.reeF4EightFixPlaneGen_of_certs X hX).of_mulEquiv e hp
     · exact (CFSG.RankThree.PartTwo.Sec4.E27.fixPlaneGen_reeF4_three (by omega) hX).of_mulEquiv
         e hp
-  · have hp5 := five_le_of_prime_ne_two_three hp hp2 hp3
+  · have hp5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
     have hexc : ¬ (p = 5 ∧ m = 2) := fun ⟨h5, h2⟩ => by
       subst h5
       subst h2

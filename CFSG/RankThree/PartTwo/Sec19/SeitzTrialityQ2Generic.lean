@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevOuterElem
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -67,7 +68,7 @@ theorem exists_gen_pair [Finite G] {E : Subgroup G} (hE : CFSG.IsElementaryAbeli
     have h2 : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one hx3
     have h3 : orderOf x ≤ 3 := Nat.le_of_dvd (by norm_num) h2
     omega
-  obtain ⟨y, hyE, hyx⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨y, hyE, hyx⟩ := not_le_iff_exists_mem_notMem.mp hnle
   have hy3 : y ^ 3 = 1 := hpow y hyE
   have hyset : y ∉ ({1, x, x * x} : Set G) := by
     intro h

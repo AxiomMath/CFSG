@@ -4,13 +4,14 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432CoverIndex
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Transport
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Rows
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabSuzFuse
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec4.RonanK432
 
 open CFSG CFSG.Blueprint
-open CFSG.Sporadic.SuzOddCore (suzM suzM_card_chain suzEquivM outer_carrier_suz)
+open CFSG.Sporadic.SuzOddCore (suzM suzEquivM outer_carrier_suz)
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzT
 open CFSG.HardMathSupport.Dickson.I271 CFSG.HardMathSupport.Dickson.I271.TabSuzFuse
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certificates.Native
@@ -70,11 +71,6 @@ theorem suz_phi_notMem_zpowers {a b : Fin 5 → ZMod 3}
   simp only [Pi.smul_apply, hb, smul_zero] at h3
   exact ha h3.symm
 
-theorem suz_yPerm_ne_one : yPerm ≠ 1 := fun h => by
-  have h1 := (eqA_iff rep_y rep_idA).2 h
-  rw [cCheck_parts.2.2.2.1] at h1
-  exact Bool.false_ne_true h1
-
 theorem suz_phi_mem
     (a : Fin 5 → ZMod 3) : φ (Multiplicative.ofAdd a) ∈ suzM :=
   Dg_le (MonoidHom.mem_range.mpr ⟨_, rfl⟩)
@@ -82,7 +78,7 @@ theorem suz_phi_mem
 theorem suz_three_dvd_index_y
     (y : ↥suzM) (hy : (y : Equiv.Perm (Fin 1782)) = yPerm) :
     3 ∣ (Subgroup.centralizer ({y} : Set ↥suzM)).index := by
-  have hc := CFSG.HardMathSupport.Timmesfeld.Coordinator.map_inf_centralizer_of_injective
+  have hc := map_inf_centralizer_singleton
     suzM.subtype suzM.subtype_injective ⊤ y
   have hsub : suzM.subtype y = (y : Equiv.Perm (Fin 1782)) := rfl
   rw [top_inf_eq, ← MonoidHom.range_eq_map, Subgroup.range_subtype, hsub, hy] at hc
@@ -93,7 +89,7 @@ theorem suz_three_dvd_index_y
     rw [← h]
     exact Cy_eq.2
   have hmul := Subgroup.card_mul_index (Subgroup.centralizer ({y} : Set ↥suzM))
-  rw [hcard, suzM_card_chain] at hmul
+  rw [hcard, CFSG.Sporadic.SuzOddCore.suzM_card] at hmul
   have hidx : (Subgroup.centralizer ({y} : Set ↥suzM)).index = 138378240 := by
     omega
   rw [hidx]

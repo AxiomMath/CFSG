@@ -11,7 +11,7 @@ open Matrix CFSG.Open CFSG.AGLEmbedding CFSG.AGLEmbedding.LeviBlock
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.AGLEmbedding.ParabPrime (perfectJoin)
-open CFSG.RankThree.PartOne.OutStructure (exists_pow_eq_of_pow_eq ringAut_comm)
+open CFSG.RankThree.PartOne.OutStructure (exists_pow_eq_of_pow_eq)
 open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.FieldIndex
 open scoped Pointwise commutatorElement
 

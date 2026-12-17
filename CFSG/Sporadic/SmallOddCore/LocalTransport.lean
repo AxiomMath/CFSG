@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.SmallOddCore.J2Local
 public import CFSG.Sporadic.SuzOddCore.CompQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -17,23 +18,13 @@ theorem map_conj_centralizer (g : M) (S : Set M) :
   rw [map_centralizer_eq_inf (MulAut.conj g).injective,
     MonoidHom.range_eq_top.mpr (MulAut.conj g).surjective, top_inf_eq]
 
-theorem map_conj_self {H : Subgroup M} {g : M} (hg : g ∈ H) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  apply le_antisymm
-  · rintro _ ⟨x, hx, rfl⟩
-    exact H.mul_mem (H.mul_mem hg hx) (H.inv_mem hg)
-  · intro x hx
-    refine ⟨g⁻¹ * x * g, H.mul_mem (H.mul_mem (H.inv_mem hg) hx) hg, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
 theorem map_conj_inf_inf_centralizer {P : Subgroup M} {g : M} (hg : g ∈ P) (τ : M)
     (B : Subgroup M) :
     (P ⊓ centralizer ({τ} : Set M) ⊓ centralizer (B : Set M)).map (MulAut.conj g).toMonoidHom =
       P ⊓ centralizer ({g * τ * g⁻¹} : Set M) ⊓
         centralizer ((B.map (MulAut.conj g).toMonoidHom : Subgroup M) : Set M) := by
   rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
-    Subgroup.map_inf _ _ _ (MulAut.conj g).injective, map_conj_self hg, map_conj_centralizer,
+    Subgroup.map_inf _ _ _ (MulAut.conj g).injective, map_conj_self_of_mem hg, map_conj_centralizer,
     map_conj_centralizer, Set.image_singleton, Subgroup.coe_map]
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
 
@@ -47,26 +38,11 @@ theorem map_inf_centralizer_of_injective {T : Type*} [Group T] {f : T →* M}
   simp only [mem_inf]
   tauto
 
-theorem map_subtype_center (H : Subgroup M) :
-    (center H).map H.subtype = H ⊓ centralizer (H : Set M) := by
-  ext x
-  simp only [mem_map, mem_inf, mem_center_iff, mem_centralizer_iff, coe_subtype]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y.2, fun h hh => ?_⟩
-    exact congrArg Subtype.val (hy ⟨h, hh⟩)
-  · rintro ⟨hx, hc⟩
-    exact ⟨⟨x, hx⟩, fun g => Subtype.ext (hc g g.2), rfl⟩
-
-theorem card_inf_centralizer_self (H : Subgroup M) :
-    Nat.card ↥(H ⊓ centralizer (H : Set M)) = Nat.card (center H) := by
-  rw [← map_subtype_center, Subgroup.card_map_of_injective H.subtype_injective]
-
 theorem isComponentOf_eq_of_isQuasisimple [Finite M] {B H : Subgroup M}
     (hB : CFSG.Assembly.IsComponentOf B H) (hH : CFSG.IsQuasisimple H) {p : ℕ} [Fact p.Prime]
     (hZ : IsPGroup p (center H)) : B = H := by
   have hc := (isComponentOf_iff_isComponent_subgroupOf hB.1).1 hB
-  rcases quasisimple_subnormal_subgroups hH hc.2 with htop | hcen
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hH hc.2 with htop | hcen
   · apply le_antisymm hB.1
     intro x hx
     have : (⟨x, hx⟩ : ↥H) ∈ B.subgroupOf H := by rw [htop]; trivial
@@ -88,7 +64,7 @@ theorem card_local_of_reps {P : Subgroup M} (reps : Set M) {k : ℕ}
   have hBr : CFSG.Assembly.IsComponentOf (B.map (MulAut.conj g⁻¹).toMonoidHom)
       (P ⊓ centralizer ({r} : Set M)) := by
     have h := (isComponentOf_map_iff hfinj).2 hB
-    rwa [Subgroup.map_inf _ _ _ hfinj, map_conj_self (P.inv_mem hg), map_conj_centralizer,
+    rwa [Subgroup.map_inf _ _ _ hfinj, map_conj_self_of_mem (P.inv_mem hg), map_conj_centralizer,
       Set.image_singleton, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hgr] at h
   have hmap := map_conj_inf_inf_centralizer (P.inv_mem hg) (g * r * g⁻¹) B
   rw [hgr] at hmap

@@ -261,7 +261,7 @@ theorem co1_twoB_lift
       have hpos : 0 < Nat.card Blueprint.NativeSporadic.Co1 := Nat.card_pos
       exact Nat.eq_of_mul_eq_mul_left hpos h1
     have htop : K = ⊤ := by
-      have h1 : commutator L ≤ K := Cert.commutator_le_of_index_two hK2
+      have h1 : commutator L ≤ K := Sporadic.FischerOddCore.commutator_le_of_index_two' hK2
       rw [hL] at h1
       exact eq_top_iff.mpr h1
     rw [htop, index_top] at hK2

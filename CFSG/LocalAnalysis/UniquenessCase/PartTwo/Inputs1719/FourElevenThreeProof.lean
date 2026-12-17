@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.FourElevenFrameSD
 public import CFSG.LocalAnalysis.WeakClosure81.FourElevenCentralizerThree
 public import CFSG.GroupTheory.PCore.InfPCoreOf
 public import CFSG.GroupTheory.ElementaryAbelianBasis
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -195,7 +196,7 @@ theorem FourElevenSetting.exists_member_of_conj_three [L.Normal] {T A : Subgroup
       rw [hbsq]; exact Subgroup.one_mem _
     have hg : b ∉ Subgroup.zpowers (c * z * c⁻¹) := fun hmem =>
       hbL (Subgroup.zpowers_le.mpr hzcL hmem)
-    have h := CFSG.GroupTheory.card_sup_zpowers_of_sq_mem hbNormalizer hsq hg
+    have h := card_sup_zpowers_of_sq_mem hbNormalizer hsq hg
     rw [h, Nat.card_zpowers, hzc2]
   have hAcard : Nat.card ↥(conjSubgroup A c⁻¹) = 4 := by
     unfold CFSG.Quasithin.conjSubgroup

@@ -32,7 +32,7 @@ theorem hasCleanFullClassBMember_of_lieModel_e6
     exact Subgroup.mem_bot.1 hz'
   have hnorm := normal_range_theta_e6 hrange (e6Eps_theta_negOneSix hker hblk)
   exact hasCleanFullClassBMember_of_block α hα hαk Θ (hαinj.comp hΘinj)
-    (orderOf_negOneSix CFSG.ClassicalInvolution.Q3.Q3W.two_ne_zero_gf3)
+    (orderOf_negOneSix two_ne_zero_gf3)
     (negOneSix_mem_center _) hnorm (blockData_specialLinear hGA hK3 (Or.inr rfl))
 
 end CFSG.OddStandard.HigherRank.F3

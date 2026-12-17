@@ -11,6 +11,7 @@ import CFSG.RankThree.Literature.FSmithOrthogonal
 import CFSG.ClassicalGroups.Orthogonal.SixPlane.FrameGeometry
 import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltPlusD.NMPoly
 import CFSG.LocalAnalysis.StandardType.PhanEBridgeGeom
+import CFSG.Shared.LocalAnalysis.StandardType.GGQTwoSU34Aux7
 
 public section
 
@@ -339,7 +340,7 @@ theorem map_coordBlockSU_le_signedTripleJoin (hK : Nat.card K = 4) (hω : ω ^ 2
     · exact Finset.mem_union_left _ (Finset.mem_erase.mpr ⟨hx1, hx⟩)
   have hsup : coordBlockSU K 2 1 S =
       coordBlockSU K 2 1 (S.erase s₁) ⊔ coordBlockSU K 2 1 (S.erase s₄) := by
-    have h := coordBlockSU_sup_three (K := K) hK hA hB (by rw [hAB, hS])
+    have h := qTwoS34_sup_eq (K := K) hK hA hB (by rw [hAB, hS])
     rw [hAB] at h
     exact h.symm
   rw [hsup, Subgroup.map_sup]

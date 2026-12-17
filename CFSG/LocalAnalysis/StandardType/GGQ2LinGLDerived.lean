@@ -48,6 +48,7 @@ import CFSG.Walter.PSL2Facts.Even
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Shared.LieType.Universal.SpecialLinear
 
 public section
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec7.FinalAux4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -22,7 +23,7 @@ theorem not_mem_sup_zpowers {E B : Subgroup G} (hEB : E ⊓ B = ⊥) {f₁ f₂ 
     hcomm x hx y (by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
       exact zpow_mem hf₁ k)
-  obtain ⟨e, he, c, hc, hec⟩ := (mem_sup_iff_of_commute hz).mp hmem
+  obtain ⟨e, he, c, hc, hec⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hz).mp hmem
   have hcB : c ∈ B := by
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
     exact zpow_mem hf₁ k
@@ -50,7 +51,7 @@ theorem key_pair
   have hA := hθ.elemAbelian
   have hE := D.hE
   have hcomm : ∀ x ∈ E, ∀ y ∈ B, Commute x y := fun x hx y hy =>
-    commute_of_mem hA.1 (hE.1 hx) (hBA hy)
+    commute_of_mem_comm hA.1 (hE.1 hx) (hBA hy)
   have hb'1 : b' ≠ 1 := fun e => hb'ne (e ▸ one_mem _)
   have hbE : b ∉ E := fun hbE => hb1 (by
     have : b ∈ E ⊓ B := ⟨hbE, hb⟩
@@ -132,7 +133,7 @@ theorem false_of_thm71
   have hM3 : ∀ a ∈ A, a ≠ 1 → wsub p A θ ⊓ Subgroup.centralizer ({a} : Set G) ≤ θ a := by
     intro a ha ha1
     have hBa : B ≤ Subgroup.centralizer ({a} : Set G) := fun β hβ =>
-      Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_mem hA.1 (hBA hβ) ha).eq
+      Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_mem_comm hA.1 (hBA hβ) ha).eq
     have hXA : Admits B (wsub p A θ ⊓ Subgroup.centralizer ({a} : Set G)) :=
       ((Thm51d.admits_wsub (p := p) (θ := θ)).mono_left hBA).inf (admits_centralizer_singleton hBa)
     have hcopX : Nat.Coprime p (Nat.card ↥(wsub p A θ ⊓ Subgroup.centralizer ({a} : Set G))) :=

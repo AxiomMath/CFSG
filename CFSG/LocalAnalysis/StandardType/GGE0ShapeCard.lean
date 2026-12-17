@@ -131,11 +131,11 @@ theorem a2_centralizer_card_of_root_zero
     · exact key (charHom β) (charHom_pow_three β hT3) (fun t ht => ⟨hγ1' t, ht⟩)
     · refine key (charHom β) (charHom_pow_three β hT3) (fun t ht => ⟨?_, ht⟩)
       have h := hγ1' t
-      rwa [rootChar_neg_left, inv_eq_one] at h
+      rwa [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.rootChar_neg_aux, inv_eq_one] at h
     · exact key (charHom α) (charHom_pow_three α hT3) (fun t ht => ⟨ht, hγ1' t⟩)
     · refine key (charHom α) (charHom_pow_three α hT3) (fun t ht => ⟨ht, ?_⟩)
       have h := hγ1' t
-      rwa [rootChar_neg_left, inv_eq_one] at h
+      rwa [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.rootChar_neg_aux, inv_eq_one] at h
     · refine key (charHom β) (charHom_pow_three β hT3) (fun t ht => ⟨?_, ht⟩)
       have htβ : rootChar (t : Fin Tag.E6.rank → Lˣ) β = 1 := ht
       have h := hγ1' t
@@ -144,7 +144,7 @@ theorem a2_centralizer_card_of_root_zero
     · refine key (charHom β) (charHom_pow_three β hT3) (fun t ht => ⟨?_, ht⟩)
       have htβ : rootChar (t : Fin Tag.E6.rank → Lˣ) β = 1 := ht
       have h := hγ1' t
-      rw [rootChar_neg_left, inv_eq_one] at h
+      rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.rootChar_neg_aux, inv_eq_one] at h
       rw [rootChar_add, htβ, mul_one] at h
       exact h
   have hcent : Subgroup.centralizer

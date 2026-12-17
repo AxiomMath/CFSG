@@ -4,6 +4,8 @@ import CFSG.Assembly.OrderReductions.LinearOrders
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Sporadic.He.Setup
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -12,20 +14,6 @@ namespace CFSG.Quasithin.Stellmacher.CD.L3YC
 open CFSG.Quasithin CFSG.QuasithinUnique
 
 section Count
-
-private theorem relIndex_sup_eq_of_le_normalizer' {G : Type*} [Group G] {H N : Subgroup G}
-    (h : H ≤ Subgroup.normalizer (N : Set G)) : N.relIndex (H ⊔ N) = N.relIndex H := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient H N h).toEquiv.symm
-
-theorem relIndex_mul_card_inf' {G : Type*} [Group G] (S A : Subgroup G) :
-    S.relIndex A * Nat.card ↥(S ⊓ A) = Nat.card A := by
-  have h1 : Nat.card (S.subgroupOf A) = Nat.card ↥(S ⊓ A) := by
-    rw [← Subgroup.inf_subgroupOf_right]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
-  rw [← h1]
-  exact (S.subgroupOf A).index_mul_card
 
 theorem card_sylow_two_pow {Hb : Type*} [Group Hb] [Finite Hb] {N X : Subgroup Hb}
     (hX : IsSylowTwoOf X N) {k o : ℕ} (ho : Odd o) (hN : Nat.card ↥N = 2 ^ k * o) :
@@ -194,7 +182,7 @@ theorem false_row9_core {S Lb L1b : Subgroup Hb} (hS : IsSylowTwoOf S ⊤) (hN :
       rw [h1]; exact hh
   have hB'cardLe : ∀ x : ℕ, True := fun _ => trivial
   have hr : C'.relIndex B' ∣ 168 := by
-    have h4 := relIndex_mul_card_inf' C' B'
+    have h4 := Subgroup.relIndex_mul_card C' B'
     have h5 : 2 ∣ Nat.card ↥(C' ⊓ B') := by
       have hzC : z ∈ C' := by
         rw [hC', Subgroup.mem_centralizer_iff]
@@ -221,8 +209,8 @@ theorem false_row9_core {S Lb L1b : Subgroup Hb} (hS : IsSylowTwoOf S ⊤) (hN :
   have ho' : Odd (Nat.card ↥C' / 2 ^ (Nat.card ↥C').factorization 2) :=
     Nat.coprime_two_left.mp (Nat.coprime_ordCompl Nat.prime_two Nat.card_pos.ne')
   have hD : Nat.card ↥(B' ⊔ C') = C'.relIndex B' * Nat.card ↥C' := by
-    have h1 := relIndex_mul_card_inf' C' (B' ⊔ C')
-    rw [inf_eq_left.mpr le_sup_right, relIndex_sup_eq_of_le_normalizer' hBN] at h1
+    have h1 := Subgroup.relIndex_mul_card C' (B' ⊔ C')
+    rw [inf_eq_left.mpr le_sup_right, C5.relIndex_sup_eq_of_le_normalizer hBN] at h1
     exact h1.symm
   have hdvd : 2 ^ k ∣ C'.relIndex B' * Nat.card ↥C' := by
     rw [← hD, ← hP'c]

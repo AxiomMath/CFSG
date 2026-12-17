@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem15C
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem6B
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -35,7 +37,7 @@ theorem normalizer_inf_ch616 (h6210 : Stmt6_2_10) (h6211 : Stmt6_2_11)
   set VUg := conjSubgroup VU g with hVUg
   set X := V ⊔ Vg with hX
   have hV := h.toHyp611.isElemAbelian
-  have hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb => B2F.isElemAbelian_comm hV ha hb
+  have hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hV ha hb
   have hV16 : Nat.card V = 16 := by rw [h.natural.card_eq]; norm_num
   have hVU8 : Nat.card VU = 8 := by
     have := (stmt6_2_14_of h6210 h6211 h6212 G T M L V h hlt).2
@@ -69,19 +71,19 @@ theorem normalizer_inf_ch616 (h6210 : Stmt6_2_10) (h6211 : Stmt6_2_11)
     exact hy.1
   have hN1 : VU ≤ Subgroup.normalizer (Vg : Set G) := by
     intro x hx
-    refine mem_normalizer_of_forall_conj_mem_of_le fun y hy => ?_
+    refine od_mem_normalizer_of_conj_subset fun y hy => ?_
     have h1 := hcommVUg y hy x hx.2
     have h2 : x * y * x⁻¹ = (y * x * y⁻¹ * x⁻¹)⁻¹ * y := by group
     rw [h2]
     exact Vg.mul_mem (Vg.inv_mem (hVUgVg h1)) hy
   have hN2 : VUg ≤ Subgroup.normalizer (V : Set G) := by
     intro y hy
-    refine mem_normalizer_of_forall_conj_mem_of_le fun x hx => ?_
+    refine od_mem_normalizer_of_conj_subset fun x hx => ?_
     have h1 := hcommVU x hx y (hVUgU hy)
     have h2 : y * x * y⁻¹ = (x * y * x⁻¹ * y⁻¹)⁻¹ * x := by group
     rw [h2]
     exact V.mul_mem (V.inv_mem h1.1) hx
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   have hVg2 : IsPGroup 2 Vg := by
     rw [hVg]
     exact hV2.map _
@@ -93,8 +95,8 @@ theorem normalizer_inf_ch616 (h6210 : Stmt6_2_10) (h6211 : Stmt6_2_11)
     have : (v * (g⁻¹ * v * g)) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     rw [this]
     exact C.one_mem
-  have hVgcard : Nat.card Vg = 16 := by rw [hVg, card_conjSubgroup, hV16]
-  have hVUgcard : Nat.card VUg = 8 := by rw [hVUg, card_conjSubgroup, hVU8]
+  have hVgcard : Nat.card Vg = 16 := by rw [hVg, S153E.card_conjSubgroup153, hV16]
+  have hVUgcard : Nat.card VUg = 8 := by rw [hVUg, S153E.card_conjSubgroup153, hVU8]
   refine ⟨?_, ?_, hnot2⟩
   · symm
     apply Subgroup.eq_of_le_of_card_ge (le_inf inf_le_left hN1)
@@ -149,8 +151,8 @@ theorem pair_data_ch616 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stmt5_1_2)
   have hVU8 : Nat.card VU = 8 := by
     have := (stmt6_2_14_of h6210 h6211 h6212 G T M L V h hlt).2
     rw [this]; norm_num
-  have hVgcard : Nat.card (conjSubgroup V g) = 16 := by rw [card_conjSubgroup, hV16]
-  have hVUgcard : Nat.card (conjSubgroup VU g) = 8 := by rw [card_conjSubgroup, hVU8]
+  have hVgcard : Nat.card (conjSubgroup V g) = 16 := by rw [S153E.card_conjSubgroup153, hV16]
+  have hVUgcard : Nat.card (conjSubgroup VU g) = 8 := by rw [S153E.card_conjSubgroup153, hVU8]
   have hU2 : (V ⊓ Subgroup.normalizer (conjSubgroup V g : Set G)).relIndex V = 2 := by
     rw [hU']
     have h1 := Subgroup.relIndex_mul_card VU V
@@ -230,7 +232,7 @@ theorem mem_centralizer_of_comm_mem_ch616 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2)
           have h1 := Subgroup.relIndex_mul_card (V ⊓ U) V
           rw [inf_of_le_left inf_le_left, hVU8, hV16] at h1
           omega
-        exact mul_mem_of_relIndex_two_ch626 hidx (V.inv_mem hv) hx
+        exact index_two_mul_mem hidx (V.inv_mem hv) hx
           (fun h' => hvU (by simpa using (V ⊓ U).inv_mem h' |>.2))
           (fun h' => hxU h'.2)
       have h1 := h.comm_mem_ch615 h331 h432 h512 h614 h615 hw.2 hu
@@ -247,7 +249,7 @@ theorem mem_centralizer_of_comm_mem_ch616 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2)
   have hZV : Z ≤ V := (h.omega_le_ZS h331 h432 h512 h614 h615).trans inf_le_left
   have h8 := card_le_mul_card_centralizer_ch626 (K := V) (B := Z) (a := u) hall
     (fun k hk b hb => hZc b hb k (h.V_le_hCh611 hk))
-    (fun b hb b' hb' => B2F.isElemAbelian_comm hV (hZV hb) (hZV hb'))
+    (fun b hb b' hb' => LocalAnalysis.RankThreeTheoremC.parity_comm hV (hZV hb) (hZV hb'))
   have h4' := h.card_fix_le_four h432 huN huC
   rw [hV16, hZ2] at h8
   omega
@@ -268,7 +270,7 @@ theorem inf_centralizer_eq_ch616 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : S
   have hVU8 : Nat.card ↥(V ⊓ U) = 8 := by
     have := (stmt6_2_14_of h6210 h6211 h6212 G T M L V h hlt).2
     rw [this]; norm_num
-  have hA8 : Nat.card A = 8 := by rw [hAdef, card_conjSubgroup, hVU8]
+  have hA8 : Nat.card A = 8 := by rw [hAdef, S153E.card_conjSubgroup153, hVU8]
   have hZc : ∀ z ∈ Z, ∀ x : G, x ∈ hCh611 T → x * z = z * x := fun z hz x hx =>
     (Subgroup.mem_centralizer_iff.mp hx z hz).symm
   have hZA : Z ≤ A ⊓ Subgroup.centralizer (V : Set G) := by

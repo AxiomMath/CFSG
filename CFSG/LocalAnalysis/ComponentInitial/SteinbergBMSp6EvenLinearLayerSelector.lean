@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalSmallSo
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public noncomputable section
 
@@ -22,18 +23,6 @@ open Subgroup Module Matrix SymplecticFlag CFSG.Assembly.LowTwoRank RadicalLabel
 open LinearFlag GL3TwoFixedModel
 open LinearMap (BilinForm)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
-
-theorem SteinbergBM.exists_mul_ne_mul_GL_three_two :
-    ∃ a b : GL (Fin 3) (ZMod 2), a * b ≠ b * a := by
-  have := isSimpleGroup_GL_three_two
-  by_contra h
-  have h' : ∀ a b : GL (Fin 3) (ZMod 2), a * b = b * a := fun a b => by
-    by_contra hab
-    exact h ⟨a, b, hab⟩
-  let _ : CommGroup (GL (Fin 3) (ZMod 2)) := { mul_comm := h' }
-  have hp := IsSimpleGroup.prime_card (α := GL (Fin 3) (ZMod 2))
-  rw [GL3TwoFixedModel.card_GL_three_two] at hp
-  norm_num at hp
 
 section Sector
 
@@ -100,10 +89,10 @@ theorem sp6_even_linear_psl_sector [Finite G] {V₁ : Subgroup G}
   set κ : S ≃* GL (Fin 3) (ZMod 2) :=
     ((MonoidHom.ofInjective hψinj).trans (MulEquiv.subgroupCongr hψrange)).symm with hκ
   have hκsymm : ∀ g, ((κ.symm g : S) : Sp6Y φ he z) = sp6θ φ he z (ι g) := fun _ => rfl
-  have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := isSimpleGroup_GL_three_two
+  have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   have : IsSimpleGroup S := κ.isSimpleGroup
   have hSnab : ∃ x y : S, x * y ≠ y * x := by
-    obtain ⟨x, y, hxy⟩ := SteinbergBM.exists_mul_ne_mul_GL_three_two
+    obtain ⟨x, y, hxy⟩ := exists_mul_ne_mul_GL_three_two
     refine ⟨κ.symm x, κ.symm y, fun h => hxy (κ.symm.injective ?_)⟩
     rw [map_mul, map_mul, h]
   have hSn : (S.subgroupOf (centralizer {ā})).Normal := by

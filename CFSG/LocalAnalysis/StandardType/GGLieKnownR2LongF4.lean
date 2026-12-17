@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2LongF4Datum
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2LongF4C2
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2HighestRootLong
 public import CFSG.LocalAnalysis.StandardType.GGInterfaceDefs
+import CFSG.Shared.Blueprint.Chevalley
 
 public section
 
@@ -14,11 +15,6 @@ open CFSG.Open CFSG.StandardType CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.LieType.HighestRoot CFSG.LieType.TitsSimplicity CFSG.Blueprint.Chevalley
   CFSG.SeitzReduction
 open scoped commutatorElement
-
-open CFSG.ClassicalInvolution.ModelFacts in
-private theorem longF4_isIrreducible_cartan : IsIrreducible (Tag.cartan .F4) :=
-  @isIrreducible_of_parent (Fin 4) _ (Tag.cartan .F4) (0 : Fin 4) ![0, 0, 1, 2] ![0, 1, 2, 3]
-    (by decide)
 
 theorem rootGroup_isPGroup_F4
     {n f : ℕ}
@@ -41,9 +37,9 @@ theorem coreOne_F4_long
     (hQ : Q = pCoreOf 2 (Subgroup.normalizer (Rr : Set (ggU .F4 n f).K))) :
     Q ⊔ (Rr ⊔ Rm) = ⊤ := by
   exact coreOne_long_of
-    (f4_isCTGroupDatum_exact (GaloisField 2 f))
-    (f4_steinbergExtras_exact (GaloisField 2 f))
-    rfl longF4_isIrreducible_cartan
+    (Adjoint.f4_isCTGroupDatum (GaloisField 2 f))
+    (Adjoint.f4_steinbergExtras (GaloisField 2 f))
+    rfl isIrreducible_cartan_F4
     (fun γ hγ => isPGroup_two_rootGroup_F4 (GaloisField 2 f) hγ)
     (isHighestRoot_F4 (GaloisField 2 f))
     (fun γ₀ hγ₀ hmax => eq_highRoot_of_maxHeight_F4 (GaloisField 2 f) hγ₀ hmax)
@@ -58,9 +54,9 @@ theorem coreFour_F4_long
     (hQ : Q = pCoreOf 2 (Subgroup.normalizer (Rr : Set (ggU .F4 n f).K))) :
     ⁅Q, Q⁆ ≤ Rr ∧ Q ≤ Subgroup.centralizer (Rr : Set (ggU .F4 n f).K) := by
   exact coreFour_long_of
-    (f4_isCTGroupDatum_exact (GaloisField 2 f))
-    (f4_steinbergExtras_exact (GaloisField 2 f))
-    (f4_rootGroupCommutators_exact (GaloisField 2 f))
+    (Adjoint.f4_isCTGroupDatum (GaloisField 2 f))
+    (Adjoint.f4_steinbergExtras (GaloisField 2 f))
+    (Adjoint.rootGroupCommutators_f4 (GaloisField 2 f))
     rfl
     (isHighestRoot_F4 (GaloisField 2 f))
     (fun γ₀ hγ₀ hmax => eq_highRoot_of_maxHeight_F4 (GaloisField 2 f) hγ₀ hmax)

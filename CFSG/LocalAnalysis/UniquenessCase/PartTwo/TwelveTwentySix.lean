@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTwentyFive
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsBridge
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKbar
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTwentyThreeOne
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -39,7 +40,7 @@ theorem commutator_ne_bot_of_barSub_ne_bot (D : Data G) {V L : Subgroup G}
     rintro _ ⟨l, hl, rfl⟩
     have e : (MulAut.conj g).toMonoidHom l = g * l * g⁻¹ := by simp [MulAut.conj_apply]
     rw [e]
-    exact (Subgroup.mem_normalizer_iff.1 (A1a.le_normalizer_centralizer hMV hg) l).1 (hLC hl)
+    exact (Subgroup.mem_normalizer_iff.1 (le_normalizer_centralizer_of hMV hg) l).1 (hLC hl)
   rw [eq_bot_iff]
   intro φ hφ
   obtain ⟨g, hgX, rfl⟩ := (mem_barSub _ _ _ _ φ).1 hφ
@@ -77,11 +78,11 @@ theorem centralizer_Z_le (D : Data G) {V L : Subgroup G} (hV : InCalV D.M V)
       _ = x.val * g := by rw [h1, one_mul]
   set H := UC22.conjClosure D.M L with hHdef
   set Y : Subgroup G := V ⊓ centralizer (H : Set G) with hYdef
-  have hVT : V ≤ D.T := uc22p22p_le_T_of_inCalV D hV
+  have hVT : V ≤ D.T := UC22.uc22p22na_le_T_of_inCalV D hV
   have hYT : Y ≤ D.T := inf_le_left.trans hVT
   have hTY : D.T ≤ normalizer (Y : Set G) :=
     A1a.le_normalizer_inf (D.sylowM.le.trans hMV)
-      (A1a.le_normalizer_centralizer
+      (le_normalizer_centralizer_of
         (D.sylowM.le.trans (TwelveTwentyThree.le_normalizer_conjClosure D.M L)))
   have hYn : (Y.subgroupOf D.T).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hYT).2 hTY
@@ -100,16 +101,16 @@ theorem centralizer_Z_le (D : Data G) {V L : Subgroup G} (hV : InCalV D.M V)
     congrArg Subtype.val (Subgroup.mem_center_iff.1 ht.2 ⟨k, hk⟩)
   have ht1' : (t : G) ≠ 1 := fun h => ht1 (Subtype.ext (Subtype.ext h))
   have htZ : (t : G) ∈ D.Z :=
-    CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.2
+    CGT.PushingUp.mem_omegaOneCenterIn_iff.2
       ⟨t.2, htc, hVe.2 (t : G) htY.1⟩
   have hLc : L ≤ centralizer ((zpowers (t : G) : Subgroup G) : Set G) :=
     Subgroup.le_centralizer_iff.2 (Subgroup.zpowers_le.2
-      (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 (TwelveTwentyThree.le_conjClosure D.M L))
+      (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 (InS3.Campbell340.le_conjClosure_self D.M L))
         htY.2))
   have hTc : D.T ≤ centralizer ((zpowers (t : G) : Subgroup G) : Set G) :=
     Subgroup.le_centralizer_iff.2 (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_iff.2 htc))
   have hp : IsPGroup 2 ↥(zpowers (t : G)) :=
-    (uc22p22e_isPGroup_of_elem hVe).to_le (Subgroup.zpowers_le.2 htY.1)
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hVe).to_le (Subgroup.zpowers_le.2 htY.1)
   have hNM : normalizer ((zpowers (t : G) : Subgroup G) : Set G) ≤ D.M :=
     uc22p22p_le_of_uniqueMax hU ⟨zpowers (t : G), Subgroup.zpowers_ne_bot.2 ht1', hp, rfl⟩
       ((sup_le hLc hTc).trans (Subgroup.centralizer_le_normalizer _))
@@ -146,7 +147,7 @@ theorem twelve_twentySix (D : Data G) (h640 : UC6.R6_40_2 D) (hFF : W4Thm12McClu
     refine ⟨rfl, hcls, fun hJL' => h2a ?_⟩
     have hPV := TwelveTwentyThree.pCoreOf_le_centralizer_of_twoReduced hMV hW.2.2
     have hKn : D.M ≤ normalizer ((D.M ⊓ centralizer (V : Set G) : Subgroup G) : Set G) :=
-      A1a.le_normalizer_inf Subgroup.le_normalizer (A1a.le_normalizer_centralizer hMV)
+      A1a.le_normalizer_inf Subgroup.le_normalizer (le_normalizer_centralizer_of hMV)
     have hPK : pCoreOf 2 D.M ≤ D.M ⊓ centralizer (V : Set G) :=
       le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 D.M) hPV
     have hLK : ¬ L ≤ D.M ⊓ centralizer (V : Set G) := fun hle =>

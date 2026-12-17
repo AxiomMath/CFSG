@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGIOneExcRootAs
 public import CFSG.LocalAnalysis.StandardType.GGIOneRestFiveRoot
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -53,7 +54,7 @@ theorem ggEndNodeRootEltBigAs_of_mulEquiv {p r : ℕ} {R R' : Type} [Group R] [G
   rw [hA'] at hend'
   have hC : Subgroup.centralizer ({φ t} : Set R') =
       (Subgroup.centralizer ({t} : Set R)).map φ.toMonoidHom :=
-    (TableBSymp.map_centralizer_singleton φ t).symm
+    (map_centralizer_singleton_eq φ t).symm
   have hlay : LargeEvenLayer (Subgroup.centralizer ({φ t} : Set R')) =
       (LargeEvenLayer (Subgroup.centralizer ({t} : Set R))).map φ.toMonoidHom := by
     rw [hC, largeEvenLayer_map_of_injective _ φ.injective]
@@ -216,7 +217,7 @@ theorem ggEndNodeRootAs_of_eltBigAs {p r : ℕ} {R : Type} [Group R] {I : Set (M
   rw [← ht'] at hcomp hcent hVK hbig
   obtain ⟨hlayer, hcompL⟩ := layer_centralizer_lift hψ hker hcomp
   set Kb := LargeEvenLayer (Subgroup.centralizer ({ψ t'} : Set R)) with hKb
-  have hKbq : CFSG.IsQuasisimple Kb := (isQuasisimple_iff _).mp hcomp.2.2
+  have hKbq : CFSG.IsQuasisimple Kb := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hcomp.2.2
   have hKbperf : ⁅Kb, Kb⁆ = Kb := Subgroup.isPerfect_iff.1 hKbq.1
   have hmapK : (⁅Kb.comap ψ, Kb.comap ψ⁆ : Subgroup L').map ψ = Kb := by
     rw [Subgroup.map_commutator, Subgroup.map_comap_eq_self_of_surjective hψ, hKbperf]

@@ -2,13 +2,16 @@ module
 
 public import CFSG.Quasithin.Background.C41PfCorr
 public import CFSG.Quasithin.Background.SevenL4Model
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
 namespace CFSG.Quasithin.C134Case4Kappa
 
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.Quasithin.CubicCount CFSG.Quasithin.C134CorrLocal
-open CFSG.Quasithin.OperatorJH (mem_normalizer_of_conj_mem_of mem_normalizer_inf_of)
 open scoped Matrix commutatorElement Pointwise
 
 variable {G : Type} [Group G]
@@ -148,35 +151,15 @@ theorem exists_cubic {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 2)
       refine hback _ ?_
       simpa [map_add, map_pow, midExp, hTf] using hb
 
-theorem mem_normalizer_centralizer {S : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (S : Set G)) :
-    x ∈ Subgroup.normalizer (Subgroup.centralizer (S : Set G) : Set G) := by
-  have key : ∀ y ∈ Subgroup.normalizer (S : Set G), ∀ c ∈ Subgroup.centralizer (S : Set G),
-      y * c * y⁻¹ ∈ Subgroup.centralizer (S : Set G) := by
-    intro y hy c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro s hs
-    have hs' : y⁻¹ * s * y⁻¹⁻¹ ∈ S :=
-      (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (S : Set G)).inv_mem hy) s).mp hs
-    have h1 := hc _ hs'
-    have e1 : s * (y * c * y⁻¹) = y * ((y⁻¹ * s * y⁻¹⁻¹) * c) * y⁻¹ := by group
-    have e2 : y * c * y⁻¹ * s = y * (c * (y⁻¹ * s * y⁻¹⁻¹)) * y⁻¹ := by group
-    rw [e1, e2, h1]
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨key x hx c, fun hc => ?_⟩
-  have := key x⁻¹ ((Subgroup.normalizer (S : Set G)).inv_mem hx) _ hc
-  simpa [mul_assoc] using this
-
 theorem mem_normalizer_centerOf {S : Subgroup G} {x : G}
     (hx : x ∈ Subgroup.normalizer (S : Set G)) :
     x ∈ Subgroup.normalizer (centerOf S : Set G) :=
-  mem_normalizer_inf_of hx (mem_normalizer_centralizer hx)
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hx (mem_normalizer_centralizer_of_mem_normalizer hx)
 
 theorem mem_normalizer_frattiniIn [Finite G] {P : Subgroup G} {m : G}
     (hm : m ∈ Subgroup.normalizer (P : Set G)) :
     m ∈ Subgroup.normalizer (frattiniIn P : Set G) := by
-  refine mem_normalizer_of_conj_mem_of fun x hx => ?_
+  refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
   obtain ⟨y, hy, rfl⟩ := hx
   have hmP : ∀ z : ↥P, m * (z : G) * m⁻¹ ∈ P := fun z =>
     (Subgroup.mem_normalizer_iff.1 hm z).1 z.2
@@ -194,12 +177,6 @@ theorem mem_normalizer_frattiniIn [Finite G] {P : Subgroup G} {m : G}
     rw [← hσ]
     exact ⟨y, hy, rfl⟩
   exact ⟨σ y, hmem, rfl⟩
-
-theorem mem_normalizer_commutator {H₁ H₂ : Subgroup G} {x : G}
-    (h₁ : x ∈ Subgroup.normalizer (H₁ : Set G)) (h₂ : x ∈ Subgroup.normalizer (H₂ : Set G)) :
-    x ∈ Subgroup.normalizer ((⁅H₁, H₂⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at h₁ h₂ ⊢
-  rw [Subgroup.map_commutator, h₁, h₂]
 
 theorem kappa_eq_of_case4Corr [Finite G] {G₀ R L : Subgroup G} (h4 : IsC134Case4Corr G₀ R L)
     {α₂ : ↥L →* ↥(StatedSL 3 (ZMod 2))} (hα₂ : IsModO2Surj L α₂)
@@ -256,13 +233,13 @@ theorem kappa_eq_of_case4Corr [Finite G] {G₀ R L : Subgroup G} (h4 : IsC134Cas
     Subgroup.le_normalizer_of_normal
   have hhB : h ∈ Subgroup.normalizer ((⊥ : Subgroup G) : Set G) := hNbot ⊤ (Subgroup.mem_top h)
   have hhQ : h ∈ Subgroup.normalizer (Q : Set G) :=
-    mem_normalizer_commutator (hLN hhL) (Subgroup.le_normalizer hhL)
+    mem_normalizer_commutator_of_mem (hLN hhL) (Subgroup.le_normalizer hhL)
   have hhZ : h ∈ Subgroup.normalizer (ZQ : Set G) := mem_normalizer_centerOf hhQ
   have hhU : h ∈ Subgroup.normalizer (U : Set G) :=
-    mem_normalizer_commutator hhZ (Subgroup.le_normalizer hhL)
+    mem_normalizer_commutator_of_mem hhZ (Subgroup.le_normalizer hhL)
   have hhΦ : h ∈ Subgroup.normalizer (Φ : Set G) := mem_normalizer_frattiniIn hhQ
   have hhC : h ∈ Subgroup.normalizer (CΦ : Set G) :=
-    mem_normalizer_inf_of hhQ (mem_normalizer_centralizer hhΦ)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hhQ (mem_normalizer_centralizer_of_mem_normalizer hhΦ)
   have hZU : ZQ ≤ Subgroup.normalizer (U : Set G) := fun z hz =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun u hu =>
       Subgroup.mem_centralizer_iff.mp hz.2 u (hZQQ (hUZ hu)))
@@ -271,8 +248,8 @@ theorem kappa_eq_of_case4Corr [Finite G] {G₀ R L : Subgroup G} (h4 : IsC134Cas
   have hCΦN : CΦ ≤ Subgroup.normalizer (Φ : Set G) := fun x hx =>
     mem_normalizer_frattiniIn (Subgroup.le_normalizer (hCQ hx))
   have hQC : Q ≤ Subgroup.normalizer (CΦ : Set G) := fun x hx =>
-    mem_normalizer_inf_of (Subgroup.le_normalizer hx)
-      (mem_normalizer_centralizer (mem_normalizer_frattiniIn (Subgroup.le_normalizer hx)))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx)
+      (mem_normalizer_centralizer_of_mem_normalizer (mem_normalizer_frattiniIn (Subgroup.le_normalizer hx)))
   have hfix : Fixes h U ZQ := by
     intro z hz
     have hCUN : c134CQ G₀ L ≤ Subgroup.normalizer (U : Set G) := hCZ.trans hZU

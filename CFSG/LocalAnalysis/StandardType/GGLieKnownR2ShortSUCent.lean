@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2ShortSUDefs
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneCompDefs
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -9,14 +10,6 @@ namespace CFSG.StandardType.LieKnownR2.Short
 
 open CFSG.StandardType CFSG.StandardType.GGOppRadSpU CFSG.LieType.BorelTits
   CFSG.LieType.Universal.Unitary CFSG.QuasithinUnique.B113Lie.Sp
-
-private lemma mem_ggCenterOf_iff' {G : Type} [Group G] (Y : Subgroup G) (x : G) :
-    x ∈ ggCenterOf Y ↔ x ∈ Y ∧ ∀ y ∈ Y, y * x = x * y := by
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact ⟨z.2, fun y hy => congrArg Subtype.val ((Subgroup.mem_center_iff.mp hz) ⟨y, hy⟩)⟩
-  · rintro ⟨hx, h⟩
-    exact ⟨⟨x, hx⟩, Subgroup.mem_center_iff.mpr fun y => Subtype.ext (h y y.2), rfl⟩
 
 private lemma mem_suStabFix_iff {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
     {hc : Nat.card F = (2 ^ f) ^ 2} {n : ℕ} {v w v' w' : Fin n → F}
@@ -69,7 +62,7 @@ theorem ggCenterOf_suStabRad_eq {F : Type} [Field F] [Finite F] [CharP F 2] {f :
   apply le_antisymm
   ·
     intro g hg
-    rw [mem_ggCenterOf_iff'] at hg
+    rw [mem_ggCenterOf_iff] at hg
     obtain ⟨hgR, hgcent⟩ := hg
     have hgR' : g ∈ rad (suH hc n) (natRep (SU (unitaryInvolution F 2 f) n)) A hA := hgR
     have hgfixA : ∀ a ∈ A, ρ g a = a := (mem_rad.mp hgR').1
@@ -146,7 +139,7 @@ theorem ggCenterOf_suStabRad_eq {F : Type} [Field F] [Finite F] [CharP F 2] {f :
     intro g hg
     rw [mem_suStabFix_iff hfr] at hg
     obtain ⟨hgR, hgFix⟩ := hg
-    rw [mem_ggCenterOf_iff']
+    rw [mem_ggCenterOf_iff]
     refine ⟨hgR, ?_⟩
     intro q hq
     have hgR' : g ∈ rad (suH hc n) (natRep (SU (unitaryInvolution F 2 f) n)) A hA := hgR
@@ -179,7 +172,7 @@ theorem ggCenterOf_suStabRad_eq {F : Type} [Field F] [Finite F] [CharP F 2] {f :
         inv_mem hqR'
       have hqa : ρ q⁻¹ a = a := (mem_rad.mp hqinv).1 a ha
       have hiso := hρS q (ρ q⁻¹ a) v
-      rw [rep_apply_inv_apply, hqa] at hiso
+      rw [rep_apply_rep_inv, hqa] at hiso
       rw [hY_apply v, (suH hc n).β_sub_right, hiso, sub_self]
     have hX_A : ∀ v, X v ∈ A := by
       intro v
@@ -187,7 +180,7 @@ theorem ggCenterOf_suStabRad_eq {F : Type} [Field F] [Finite F] [CharP F 2] {f :
       rw [(suH hc n).mem_perp]
       intro z hz
       have hiso := hρS g v (ρ g⁻¹ z)
-      rw [rep_apply_inv_apply, hgFixinv z hz] at hiso
+      rw [rep_apply_rep_inv, hgFixinv z hz] at hiso
       exact (suH hc n).refl _ _
         (by rw [hX_apply v, (suH hc n).β_sub_left, hiso, sub_self])
     have hXY : X * Y = 0 := by

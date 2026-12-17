@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.S1.TDualCore
 public import CFSG.GH74.Generic.S1.SymNbhd
 public import CFSG.GH74.Generic.S1.RQ3Lin
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -55,8 +57,8 @@ theorem exists_q8_blkLin [Finite F] (hF : Nat.card F % 4 = 3) {c d : Fin 4} (hcd
     ∃ q8 : QuaternionGroup 2 →* ↥(StatedSL 4 F), Function.Injective q8 ∧
       ∀ g, q8 g ∈ blkLin (F := F) c d := by
   have hodd : Odd (Nat.card F) := Nat.odd_iff.2 (by omega)
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
-  have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_two_ne_zero h2
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
+  have hF2 : ringChar F ≠ 2 := LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2
   obtain ⟨a, b, hab⟩ := (odd_field_two_dimensional_quaternion_matrices hF2).1
   obtain ⟨eb⟩ := blkLin_equiv (F := F) c d hcd
   let qh : QuaternionGroup 2 →* SL(2, F) := quatHom hab
@@ -74,7 +76,7 @@ theorem not_exotic_lin_of_frame (hExact : S1LiftExactProp) {x : G} {K : Subgroup
     ¬ IsExoticLin (StatedSL 4 F) (MulAut.congr e' (MulAut.conjNormal (barOf hv) : MulAut ↥K')) := by
   classical
   have hodd : Odd (Nat.card F) := Nat.odd_iff.2 (by omega)
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨c, d, hcd, hci, hcj, hdi, hdj⟩ := choose_coords i j
   set D := layerDataOf hExact hset hfront e with hD
   have hactD : ∀ k, ActsAsReflOn D.iso (barOf (hu k)) (reflDiag F k) := hact
@@ -120,7 +122,7 @@ theorem outer_reflection_lin_of_noExotic {y : G} {K : Subgroup (CentralizerBar y
     apply hnotA
     have h1 := (hA.of_mulEquiv e.symm).mono (T' := ThreeModel ↥K) (fun h => ⟨F, inferInstance,
       inferInstance, h, Or.inl ⟨e⟩⟩)
-    rwa [congr_symm_congr] at h1
+    rwa [mulAut_congr_symm_congr] at h1
   rcases linClassify F hF (MulAut.congr e (MulAut.conjNormal (barOf hv) : MulAut ↥K))
     (congr_mul_self_eq_one e hα2) (congr_not_inner e hout) with hA | hR | hG
   · exact (hback hA).elim
@@ -169,7 +171,7 @@ theorem s1_symFrame_lin_dual (hExact : S1LiftExactProp) {x : G} {K : Subgroup (C
     {F : Type} [Field F] [Finite F] (hF : Nat.card F % 4 = 3) (e : ↥K ≃* ↥(StatedSL 4 F))
     (hact : ∀ k, ActsAsReflOn e (barOf (hu k)) (reflDiag F k)) : S1SymFrameLin x u F := by
   have hodd : Odd (Nat.card F) := Nat.odd_iff.2 (by omega)
-  have h2 : (2 : F) ≠ 0 := CFSG.GH74.L5U5.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   intro i
   obtain ⟨hy, hw, hw2, hwc, hwconj, hwne, hind2, hind3, hprod⟩ :=
     sym_hyps hset.shape.2 hset.inv hf i

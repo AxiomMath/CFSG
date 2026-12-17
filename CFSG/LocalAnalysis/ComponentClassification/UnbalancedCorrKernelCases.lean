@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrKernelFactors
 public import CFSG.LocalAnalysis.SectionRank.NativeKGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,36 +13,13 @@ open scoped Pointwise
 
 variable {F : Type*} [Group F]
 
-theorem mem_normalizer_sup_of_mem_of_mem {A B : Subgroup F} {g : F}
-    (hA : g ∈ normalizer (A : Set F)) (hB : g ∈ normalizer (B : Set F)) :
-    g ∈ normalizer ((A ⊔ B : Subgroup F) : Set F) := by
-  have hle : ∀ {h : F}, h ∈ normalizer (A : Set F) → h ∈ normalizer (B : Set F) →
-      (A ⊔ B).map (MulAut.conj h).toMonoidHom ≤ A ⊔ B := by
-    intro h hA hB
-    rw [Subgroup.map_sup]
-    refine sup_le_sup ?_ ?_
-    · rintro _ ⟨x, hx, rfl⟩
-      exact (mem_normalizer_iff.mp hA x).mp hx
-    · rintro _ ⟨x, hx, rfl⟩
-      exact (mem_normalizer_iff.mp hB x).mp hx
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact hle hA hB ⟨x, hx, rfl⟩
-  · intro hx
-    have h1 := hle (inv_mem hA) (inv_mem hB) ⟨_, hx, rfl⟩
-    rwa [show (MulAut.conj g⁻¹).toMonoidHom (g * x * g⁻¹) = x by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group] at h1
-
 theorem exists_mulEquiv_prod_of_commute {K₁ K₂ W : Subgroup F} (hW : K₁ ⊔ K₂ = W)
     (hdisj : K₁ ⊓ K₂ = ⊥) (hc : ∀ x ∈ K₁, ∀ y ∈ K₂, x * y = y * x) :
     ∃ μ : ↥K₁ × ↥K₂ ≃* ↥W, ∀ (k : ↥K₁) (l : ↥K₂), (μ (k, l) : F) = k * l := by
   have hcm : ∀ (k : ↥K₁) (l : ↥K₂), Commute (K₁.subtype k) (K₂.subtype l) :=
     fun k l => hc k k.2 l l.2
   let f := MonoidHom.noncommCoprod K₁.subtype K₂.subtype hcm
-  have hf : ∀ x, f x ∈ W := fun x => hW ▸ mul_mem (mem_sup_left x.1.2) (mem_sup_right x.2.2)
+  have hf : ∀ x, f x ∈ W := fun x => hW ▸ mul_mem (Subgroup.mem_sup_left x.1.2) (Subgroup.mem_sup_right x.2.2)
   let f' := f.codRestrict W hf
   have hbij : Function.Bijective f' := by
     refine ⟨fun x y hxy => ?_, fun ⟨z, hz⟩ => ?_⟩
@@ -148,11 +126,11 @@ theorem swapped_layer_facts {W L S₁ S₂ : Subgroup F} {t : F} (ht : orderOf t
     rw [hlayer, hZW, le_bot_iff, Subgroup.map_eq_bot_iff_of_injective _ K.subtype_injective] at h1
     exact h1
   have hK₁s : IsSimpleGroup ↥K₁ :=
-    isSimpleGroup_of_isQuasisimple_of_center_eq_bot hK₁.1 (hZK hK₁)
+    Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center hK₁.1 (hZK hK₁)
   have hconj : ∀ {X : Subgroup F} {e : F}, L ≤ X → e ∈ normalizer (X : Set F) →
       conjugate L e ≤ X := by
     intro X e hLX he y hy
-    rw [UnbalancedLayer.mem_conjugate_iff] at hy
+    rw [SolAltLit.mem_conjugate_iff_conj] at hy
     have h1 := (mem_normalizer_iff.mp (inv_mem he) _).mp (hLX hy)
     rwa [show e⁻¹ * (e * y * e⁻¹) * e⁻¹⁻¹ = y by group] at h1
   rcases hcase with ⟨-, hLK⟩ | ⟨hsw, hLset, ⟨δ₀, hδ₀, hδs, hδk⟩, -, ⟨Z, hZle, hZset⟩, -⟩
@@ -183,15 +161,15 @@ theorem swapped_layer_facts {W L S₁ S₂ : Subgroup F} {t : F} (ht : orderOf t
       rw [hLset] at hg'
       obtain ⟨x, hx, rfl⟩ := hg'
       have hxt : t⁻¹ * x * t ∈ K₂ := by
-        rw [hK₂def, UnbalancedLayer.mem_conjugate_iff]
+        rw [hK₂def, SolAltLit.mem_conjugate_iff_conj]
         rw [show t * (t⁻¹ * x * t) * t⁻¹ = x by group]
         exact hx
-      exact mul_mem (mem_sup_left hx) (mem_sup_right hxt)
+      exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hxt)
     have hsup : K₁ ⊔ K₂ = W := by
       refine le_antisymm (sup_le hK₁W hK₂W) ?_
       rw [← hLcl]
       exact iSup₂_le fun e he => hconj hLsup
-        (mem_normalizer_sup_of_mem_of_mem (hWK₁ (hlayer ▸ he)) (hWK₂ (hlayer ▸ he)))
+        (mem_normalizer_sup' (hWK₁ (hlayer ▸ he)) (hWK₂ (hlayer ▸ he)))
     have hdisj : K₁ ⊓ K₂ = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
@@ -242,12 +220,12 @@ theorem swapped_layer_facts {W L S₁ S₂ : Subgroup F} {t : F} (ht : orderOf t
         rw [← he₀, ← hμ]
         exact (μ (k, e₀ l)).2
       have hw2 : (l : F) * (t⁻¹ * k * t) ∈ W :=
-        hsup ▸ mul_mem (mem_sup_left l.2) (mem_sup_right (by
-          rw [hK₂def, UnbalancedLayer.mem_conjugate_iff,
+        hsup ▸ mul_mem (Subgroup.mem_sup_left l.2) (Subgroup.mem_sup_right (by
+          rw [hK₂def, SolAltLit.mem_conjugate_iff_conj,
             show t * (t⁻¹ * (k : F) * t) * t⁻¹ = k by group]
           exact k.2))
       have hkt : t⁻¹ * (k : F) * t ∈ K₂ := by
-        rw [hK₂def, UnbalancedLayer.mem_conjugate_iff,
+        rw [hK₂def, SolAltLit.mem_conjugate_iff_conj,
           show t * (t⁻¹ * (k : F) * t) * t⁻¹ = k by group]
         exact k.2
       have htt' : t⁻¹ * t⁻¹ = 1 := by rw [ht', htt]

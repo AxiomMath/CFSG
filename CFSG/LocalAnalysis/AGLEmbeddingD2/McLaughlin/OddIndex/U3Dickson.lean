@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3DicksonPrep
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.PSL2Dichotomy
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.OvergroupPSL2Strong
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -117,7 +118,7 @@ theorem psl2_normalizer_three_dichotomy
     (hAH : Subgroup.normalizer (A : Set (PSL2MatrixGroup K)) ≤ H) :
     H = Subgroup.normalizer (A : Set (PSL2MatrixGroup K)) ∨ ¬ 2 ∣ H.index := by
   have hp : p.Prime := Fact.out
-  have hf0 : f ≠ 0 := CFSG.BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hK
+  have hf0 : f ≠ 0 := Glauberman.Dickson.huppert_II_8_27_field_exponent_ne_zero hK
   have hq7 : 7 ≤ Nat.card K := by omega
   have hp3 : p ≠ 3 := by
     rintro rfl

@@ -2,17 +2,13 @@ module
 
 public import Mathlib.GroupTheory.Perm.Centralizer
 public import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
 namespace CFSG.ASVolI.ChH
 
 open Equiv Equiv.Perm
-
-private theorem cycleType_eq_replicate_two_of_sq_eq_one {α : Type*} [Fintype α] [DecidableEq α]
-    {x : Perm α} (hx : x ^ 2 = 1) :
-    x.cycleType = Multiset.replicate (Multiset.card x.cycleType) 2 :=
-  Multiset.eq_replicate_card.2 ((pow_prime_eq_one_iff (σ := x) (p := 2)).1 hx)
 
 private theorem cycleType_eq_two_two_or_two_two_two_two {x : Perm (Fin 8)} (hx : x ^ 2 = 1)
     (hne : x ≠ 1) (hsign : Perm.sign x = 1) :

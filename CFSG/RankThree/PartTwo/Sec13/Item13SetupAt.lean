@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec13.AlphaMonotone
 import CFSG.RankThree.PartTwo.Sec13.Naturality
 import CFSG.RankThree.PartTwo.Sec13.Item13Theta
 import CFSG.RankThree.PartTwo.Sec6.Item612
+import CFSG.Shared.RankThree.LocalRank.ThetaPlaneAlpha
+import CFSG.Shared.RankThree.PartTwo.Sec13.AlphaMonotone
 
 public section
 
@@ -142,26 +144,6 @@ end Kernel
 section Alpha
 
 variable {M : Type*} [Group M] [Finite M]
-
-theorem thetaAlpha_ne_bot_of_le {B N X : Subgroup M} (hBN : B ≤ N) (hNX : N ≤ X)
-    (hN : (N.subgroupOf X).Normal) (h : thetaAlpha 3 (B.subgroupOf N) ≠ ⊥) :
-    thetaAlpha 3 (B.subgroupOf X) ≠ ⊥ := by
-  refine thetaAlpha_ne_bot_of_subgroupOf hN (fun x hx => Subgroup.mem_subgroupOf.mpr
-    (hBN (Subgroup.mem_subgroupOf.mp hx))) ?_
-  let e : (N.subgroupOf X) ≃* N := Subgroup.subgroupOfEquivOfLe hNX
-  have he : ((B.subgroupOf X).subgroupOf (N.subgroupOf X)).map e.toMonoidHom =
-      B.subgroupOf N := by
-    ext y
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      exact Subgroup.mem_subgroupOf.mpr (Subgroup.mem_subgroupOf.mp
-        (Subgroup.mem_subgroupOf.mp hz))
-    · intro hy
-      refine ⟨e.symm y, Subgroup.mem_subgroupOf.mpr (Subgroup.mem_subgroupOf.mpr ?_), by simp⟩
-      exact Subgroup.mem_subgroupOf.mp hy
-  intro hbot
-  apply h
-  rw [← he, ← thetaAlpha_map_equiv Nat.prime_three, hbot, Subgroup.map_bot]
 
 end Alpha
 

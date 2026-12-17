@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5InvolutionFiveBar
 public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Conj
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.FeitThompson.OddOrderTheorem_9
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,20 +19,6 @@ open scoped Pointwise
 namespace RankOne
 
 section Solvable
-
-theorem isSolvable_of_isCyclic_sylow {X : Type*} [Group X] [Finite X] (P : Sylow 2 X)
-    (hP : IsCyclic P) : Group.IsSolvable X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, -, -, ⟨hnormal, hodd, hindex, -⟩, -⟩ := CFSG.cyclic_sylow_normal_odd_complement P hP
-  have hs1 : Group.IsSolvable (CFSG.pPrimeCore 2 X) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  have : (CFSG.pPrimeCore 2 X).Normal := hnormal
-  have hs2 : Group.IsSolvable (X ⧸ CFSG.pPrimeCore 2 X) := by
-    obtain ⟨n, hn⟩ := P.isPGroup.exists_card_eq
-    have hq : IsPGroup 2 (X ⧸ CFSG.pPrimeCore 2 X) :=
-      IsPGroup.of_card (n := n) (by rw [← Subgroup.index_eq_card, hindex, hn])
-    have := hq.isNilpotent
-    infer_instance
-  exact Group.isSolvable_of_subgroup_quotient (CFSG.pPrimeCore 2 X)
 
 variable {G : Type*} [Group G]
 
@@ -115,7 +104,7 @@ theorem hasFourGroup_of_isSylowOf {G : Type} [Group G] [Finite G] {P L : Subgrou
     (hP : IsSylowOf 2 P L) (h4 : HasFourGroup L) : HasFourGroup P := by
   obtain ⟨E, hEL, hE, hE4⟩ := h4
   obtain ⟨c, -, hc⟩ :=
-    AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hP (isPGroup_of_sq_eq_one hE) hEL
+    AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hP (AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hE) hEL
   exact (hasFourGroup_rightConjugate_iff.mpr ⟨E, le_rfl, hE, hE4⟩).mono hc
 
 section Bar
@@ -157,40 +146,6 @@ end Bar
 section Elementary
 
 variable {G : Type*} [Group G]
-
-theorem two_dvd_card_of_ne_bot [Finite G] {P : Subgroup G} (hP : IsPGroup 2 P) (hP1 : P ≠ ⊥) :
-    2 ∣ Nat.card P := by
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hP
-  rcases n with _ | n
-  · exact absurd (Subgroup.eq_bot_of_card_eq P (by rw [hn, pow_zero])) hP1
-  · rw [hn, pow_succ]
-    exact dvd_mul_left 2 _
-
-theorem eq_one_of_mem_of_mem [Finite G] {P O : Subgroup G} (hP : IsPGroup 2 P)
-    (hO : Odd (Nat.card O)) {x : G} (hxP : x ∈ P) (hxO : x ∈ O) : x = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨x, hxP⟩
-  have h1 : orderOf x ∣ 2 ^ k :=
-    orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hk)
-  have h2 : orderOf x ∣ Nat.card O := by
-    rw [← Subgroup.orderOf_mk x hxO]
-    exact orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card O) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hO)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
-
-theorem commute_of_inf_eq_bot {X Y : Subgroup G} (hXY : X ≤ normalizer (Y : Set G))
-    (hYX : Y ≤ normalizer (X : Set G)) (h : X ⊓ Y = ⊥) {x y : G} (hx : x ∈ X) (hy : y ∈ Y) :
-    x * y = y * x := by
-  have h1 : x * y * x⁻¹ * y⁻¹ ∈ X := by
-    have : y * x⁻¹ * y⁻¹ ∈ X := (mem_normalizer_iff.mp (hYX hy) x⁻¹).mp (inv_mem hx)
-    simpa [mul_assoc] using mul_mem hx this
-  have h2 : x * y * x⁻¹ * y⁻¹ ∈ Y :=
-    mul_mem ((mem_normalizer_iff.mp (hXY hx) y).mp hy) (inv_mem hy)
-  have h3 : x * y * x⁻¹ * y⁻¹ = 1 := by
-    rw [← mem_bot, ← h]
-    exact mem_inf.mpr ⟨h1, h2⟩
-  calc x * y = x * y * x⁻¹ * y⁻¹ * (y * x) := by group
-    _ = y * x := by rw [h3, one_mul]
 
 end Elementary
 

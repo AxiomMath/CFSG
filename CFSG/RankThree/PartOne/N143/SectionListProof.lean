@@ -135,7 +135,7 @@ theorem lowTwoRankSectionListFor_of_rank {P : CFSGIndex → Prop} (hT : ThreeCat
   have hMK : CFSG.IsKGroup M := isKGroup_of_section hK H π hπ
   have : IsSimpleGroup (M ⧸ center M) := hM.2.1
   exact ⟨list_of_evenRank_le hT hM.2.1 hM.2.2
-    (CFSG.RankThree.PartOne.EmbeddingTransport.isKGroup_quotient hMK _) hrank, hcen⟩
+    (IsKGroup.quotient hMK _) hrank, hcen⟩
 
 theorem lowTwoRankSectionList_of_split (hAlt : LowTwoRankSectionListFor IsAlternatingIndex)
     (hSpor : LowTwoRankSectionListFor IsSporadicIndex) (hLie : LowTwoRankSectionListFor IsLieIndex) :

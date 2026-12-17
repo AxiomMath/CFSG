@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Principal.LocalParameterFiveTrivialCore
 public import CFSG.CharacterTheory.Semidihedral.Principal.LocalParameterFiveSeventeen
 public import CFSG.CharacterTheory.Semidihedral.Principal.LocalParameterFiveNineteenCore
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -34,7 +36,7 @@ theorem simple_local_parameter_five_is_regular_with_exact_order
       (padicValNat 5 (Nat.card G) : ℤ) = 3 * (padicValNat 5 (Nat.card (C t)) : ℤ) -
         2 * (padicValNat 5 (Nat.card ↥(C t ⊓ Subgroup.centralizer {(fS (s n) : G)})) : ℤ) := by
   intro CN a₀ b₀
-  have : Group.IsPerfect G := isPerfect_of_isSimpleGroup hGnonab
+  have : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hGnonab
   have hG : ∀ U : Subgroup G, U.index ≠ 2 := RotationCongruence.index_ne_two_of_isPerfect
   obtain ⟨-, ht2, hcent, -, -, -⟩ := supplied_t_s_facts hn fS ht
   obtain ⟨basis⟩ := finiteIrreducibleCharacterBasis_exists (G := G)

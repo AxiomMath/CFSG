@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec14.Item142L3ResProofListMat
 public import CFSG.RankThree.PartTwo.Sec14.Item142L3ResProofNormal
 import CFSG.RankThree.PartTwo.Sec12.KS128NotHJPGL
 import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -123,12 +126,6 @@ theorem mk_conj (g x : GL (Fin 3) K) :
       ProjGenLinGroup.mk (g⁻¹ * x * g) := by
   rw [map_mul, map_mul, map_inv]
 
-theorem comm_conj {G : Type*} [Group G] {x z : G} (g : G) (h : x * z = z * x) :
-    g⁻¹ * x * g * (g⁻¹ * z * g) = g⁻¹ * z * g * (g⁻¹ * x * g) := by
-  calc g⁻¹ * x * g * (g⁻¹ * z * g) = g⁻¹ * (x * z) * g := by group
-    _ = g⁻¹ * (z * x) * g := by rw [h]
-    _ = g⁻¹ * z * g * (g⁻¹ * x * g) := by group
-
 theorem eq_one_of_comm_ys (hπ : π = false → UnitaryFieldData p f K) (hK : PiField π p f K)
     (hq : ModThree π (p ^ f)) {y s : GL (Fin 3) K} (hy : y ∈ glPi π 3 (p ^ f) K)
     (hy3 : Type123 π (p ^ f) K y 3) (hsSL : s ∈ slPi π 3 (p ^ f) K)
@@ -143,15 +140,15 @@ theorem eq_one_of_comm_ys (hπ : π = false → UnitaryFieldData p f K) (hK : Pi
   have hd : G⁻¹ * x * G * ProjGenLinGroup.mk (diagTau hτ) =
       ProjGenLinGroup.mk (diagTau hτ) * (G⁻¹ * x * G) := by
     rw [← hsd, ← mk_conj]
-    exact comm_conj G hxs
+    exact conj_inv_comm G hxs
   have hc : G⁻¹ * x * G * ProjGenLinGroup.mk cβ = ProjGenLinGroup.mk cβ * (G⁻¹ * x * G) := by
     rcases hyc with h | h
     · rw [← h, ← mk_conj]
-      exact comm_conj G hxy
+      exact conj_inv_comm G hxy
     · rw [← h, ← mk_conj, map_inv]
-      exact comm_conj G ((comm_iff_comm_inv _ x).mp hxy)
+      exact conj_inv_comm G ((comm_iff_comm_inv _ x).mp hxy)
   have h3 : Nat.Coprime 3 (orderOf (G⁻¹ * x * G)) := by
-    rw [show G⁻¹ * x * G = G⁻¹ * x * G⁻¹⁻¹ by rw [inv_inv], Res8Hess.orderOf_conj_eq]
+    rw [show G⁻¹ * x * G = G⁻¹ * x * G⁻¹⁻¹ by rw [inv_inv], Monster.GMS.orderOf_conj_aux]
     exact hx3
   have h1 := eq_one_of_comm_d_c hτ hτ1 hcβm hd hc h3
   calc x = G * (G⁻¹ * x * G) * G⁻¹ := by group
@@ -298,18 +295,18 @@ theorem thetaP_facts_ys (hπ : π = false → UnitaryFieldData p f K) (hK : PiFi
   refine thetaP_facts fun x hx z hz => ?_
   have hx' : G⁻¹ * x * G ∈ thetaSet b₀ := by
     refine ⟨?_, by
-      rw [show G⁻¹ * x * G = G⁻¹ * x * G⁻¹⁻¹ by rw [inv_inv], Res8Hess.orderOf_conj_eq]
+      rw [show G⁻¹ * x * G = G⁻¹ * x * G⁻¹⁻¹ by rw [inv_inv], Monster.GMS.orderOf_conj_aux]
       exact hx.2⟩
     have e : b₀ = G⁻¹ * b * G := by rw [hbb₀]; group
     rw [e]
-    exact comm_conj G hx.1
+    exact conj_inv_comm G hx.1
   have hz' : G⁻¹ * z * G ∈ thetaSet b₀ := by
     refine ⟨?_, by
-      rw [show G⁻¹ * z * G = G⁻¹ * z * G⁻¹⁻¹ by rw [inv_inv], Res8Hess.orderOf_conj_eq]
+      rw [show G⁻¹ * z * G = G⁻¹ * z * G⁻¹⁻¹ by rw [inv_inv], Monster.GMS.orderOf_conj_aux]
       exact hz.2⟩
     have e : b₀ = G⁻¹ * b * G := by rw [hbb₀]; group
     rw [e]
-    exact comm_conj G hz.1
+    exact conj_inv_comm G hz.1
   have h1 := hcomm _ hx' _ hz'
   calc x * z = G * (G⁻¹ * x * G * (G⁻¹ * z * G)) * G⁻¹ := by group
     _ = G * (G⁻¹ * z * G * (G⁻¹ * x * G)) * G⁻¹ := by rw [h1]

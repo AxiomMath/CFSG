@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO7j
 public import CFSG.Quasithin.Vol2.Ch11SecO7c
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -109,18 +110,13 @@ theorem card_mul_two_of_psl2 {L : Type} [Group L] {r : ℕ} (hr : r.Prime) (hr2 
       (Nat.Odd.sub_odd ((hr.odd_of_ne_two hr2).pow) odd_one)) r
   rw [hc, Nat.div_mul_cancel hev]
 
-theorem prime_dvd_card_psl2 {L : Type} [Group L] {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
-    (h : IsPSL 2 r 1 L) : r ∣ Nat.card L := by
-  have h1 : r ∣ Nat.card L * 2 := card_mul_two_of_psl2 hr hr2 h ▸ dvd_mul_right r _
-  exact Nat.Coprime.dvd_of_dvd_mul_right ((Nat.coprime_primes hr Nat.prime_two).mpr hr2) h1
-
 theorem not_T_of_psl2 {L : Type} [Group L] {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
     (h : IsPSL 2 r 1 L) : ∀ p, p.Prime → 7 ≤ p → ¬ InT p L := by
   intro p hp hp7 hT
   have hN := card_mul_two_of_psl2 hr hr2 h
   rcases card_T hp hp7 hT with h1 | h1 | h1 | h1 | h1
   · have hrp : r = p ^ 2 :=
-      eq_of_cube_sub hr.one_lt.le (Nat.one_le_pow _ _ hp.pos) (hN.symm.trans h1.symm)
+      eq_of_mul_sq_sub_one_eq hr.one_lt.le (Nat.one_le_pow _ _ hp.pos) (hN.symm.trans h1.symm)
     exact Nat.Prime.not_prime_pow le_rfl (hrp ▸ hr)
   · exact psl2_ne_rank2 hp hp7 hr hr2 hN (Nat.gcd_dvd_left 3 _) (Or.inl rfl) h1
   · exact psl2_ne_rank2 hp hp7 hr hr2 hN (one_dvd 3) (Or.inl rfl) (by rw [h1, mul_one])

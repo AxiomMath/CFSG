@@ -11,6 +11,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCore
 public import CFSG.RankThree.GroupTheory.ComponentCubeObstruction
 public import CFSG.RankThree.PartTwo.KFacts.KSListsProofCard
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KRes
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -77,7 +81,7 @@ theorem card_of_isSLThreePiAt {D : Type} [Group D] {q : ℕ} (h : Sec4.IsSLThree
   · right
     refine ⟨hq, ?_⟩
     rw [Nat.card_congr e.toEquiv,
-      CFSG.HardMathSupport.Solomon.Coordinator.card_statedSU_three_of' hK, mul_assoc]
+      SectionRank.OddCover.card_statedSU_three_of_card_eq_sq hK, mul_assoc]
 
 theorem no_surjection_slThreePi_psl2 {D : Type} [Group D] [Finite D] {n : ℕ} (hn : 2 ≤ n)
     (hD : Sec4.IsSLThreePiAt D (2 ^ n)) {p m : ℕ} [Fact p.Prime] (h4 : 4 ≤ p ^ m)
@@ -86,7 +90,7 @@ theorem no_surjection_slThreePi_psl2 {D : Type} [Group D] [Finite D] {n : ℕ} (
     calc 2 < 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   have hQ := Hering129KRes.isQuasisimple_of_isSLThreePiAt hD hq2
-  have hZ3 : Nat.card (Subgroup.center D) = 3 := card_center_eq_three_of_isSLThreePi ⟨_, hD⟩
+  have hZ3 : Nat.card (Subgroup.center D) = 3 := Sec13.card_center_of_isSLThreePi ⟨_, hD⟩
   have hSs : IsSimpleGroup (projSL 2 (GaloisField p m)) := isSimpleGroup_projSL_two h4
   have hDp : Group.IsPerfect D := hQ.1
   have hSp : Group.IsPerfect (projSL 2 (GaloisField p m)) :=
@@ -98,7 +102,7 @@ theorem no_surjection_slThreePi_psl2 {D : Type} [Group D] [Finite D] {n : ℕ} (
       { (inferInstance : Group (projSL 2 (GaloisField p m))) with mul_comm := hcon }
     exact Group.IsPerfect.not_isSolvable (projSL 2 (GaloisField p m)) inferInstance
   have hZS : Subgroup.center (projSL 2 (GaloisField p m)) = ⊥ :=
-    Hering129HLift.center_eq_bot_of_simple hSs hnc
+    center_eq_bot_of_simple' hSs hnc
   have hZle : Subgroup.center D ≤ φ.ker := by
     intro z hz
     rw [MonoidHom.mem_ker]
@@ -178,7 +182,7 @@ theorem d4_resCent_threeB' (P : D4Par n X σ) {t : C0 σ} (htB : t ∈ Bsub σ)
   · show inSubgroup perfectResidual ((⊤ : Subgroup (C0 σ)) ⊓
       Subgroup.centralizer ({t} : Set (C0 σ))) ≤ _
     rw [top_inf_eq]
-    exact (inSubgroup_perfectResidual_le_commutator' _).trans
+    exact (Sec21.U4Lines.inSubgroup_perfectResidual_le_commutator _).trans
       (centralizer_comm_le_asub σ n P.one_le P.card P.frob htB ht3 ht1)
   · have hperf : Group.IsPerfect ↥(Asub σ) := (isQuasisimple_d4ShortSL2 P.sigma_pow_three hX4).1
     have hle : Asub σ ≤ (⊤ : Subgroup (C0 σ)) ⊓ Subgroup.centralizer ({t} : Set (C0 σ)) := by
@@ -248,7 +252,7 @@ theorem threeAExcl_of_two_le (P : D4Par n X σ) (hn : 2 ≤ n) : ThreeAExcl σ :
       rw [h0, Subgroup.mem_bot] at this
       exact Subtype.ext (by simpa using congrArg Subtype.val this)
     rw [hx, hy]
-  have htop := Sec11.FieldCentRigid82.eq_top_of_isSubnormal_of_isQuasisimple hQ hsub hP' hne
+  have htop := PartOne.eq_top_of_isSubnormal_perfect_of_quasisimple hQ hsub hP' hne
   have hDX : D ≤ Xm := by
     intro d hd
     have : (⟨d, hd⟩ : ↥D) ∈ Xm.subgroupOf D := by rw [htop]; trivial
@@ -269,9 +273,9 @@ theorem exists_conj_std (P : D4Par n X σ) (hex : ThreeAExcl σ) {c y : C0 σ}
   obtain ⟨g, hg⟩ := KS11Lie6Proof.d4ThreeConj_holds X (2 ^ n) σ P.card P.frob h3 y hpd.y3 hpd.y1
   obtain ⟨Xk, hXC, hXp, hXs, hcX, p, m, hp, h4, φ, hφ⟩ := hpd.X
   let cg : C0 σ ≃* C0 σ := MulAut.conj g
-  have hy1o : orderOf (g * y * g⁻¹) = 3 := by rw [orderOf_conj_eq]; exact hy3
+  have hy1o : orderOf (g * y * g⁻¹) = 3 := by rw [Monster.GMS.orderOf_conj_aux]; exact hy3
   have hXg : Xk.map cg.toMonoidHom ≤ Subgroup.centralizer ({g * y * g⁻¹} : Set (C0 σ)) := by
-    rw [centralizer_conj_eq_map]
+    rw [centralizer_conj_eq]
     exact Subgroup.map_mono hXC
   have hperf : Group.IsPerfect (Xk.map cg.toMonoidHom) := by
     have := hXp
@@ -294,7 +298,7 @@ theorem exists_conj_std (P : D4Par n X σ) (hex : ThreeAExcl σ) {c y : C0 σ}
         Subgroup.centralizer ({g * y * g⁻¹} : Set (C0 σ))) (le_inf le_top hXg) hperf
     have hc1A : g * c * g⁻¹ ∈ Asub σ := hXA (Subgroup.mem_map.mpr ⟨c, hcX, rfl⟩)
     have hc1o : orderOf (g * c * g⁻¹) = 3 := by
-      rw [orderOf_conj_eq]
+      rw [Monster.GMS.orderOf_conj_aux]
       exact orderOf_eq_prime hpd.c3 hpd.c1
     have : CharP ↥(fixSubfield σ) 2 := inferInstance
     set b := (bsubEquiv P).symm ⟨g * y * g⁻¹, hB⟩ with hb
@@ -389,7 +393,7 @@ theorem PairData.map (e : K ≃* K') {c y : K} (h : PairData c y) : PairData (e 
     refine ⟨Xk.map e.toMonoidHom, ?_, ?_, ?_, Subgroup.mem_map_of_mem _ hcX, p, m, hp, h4,
       φ.comp (Xk.equivMapOfInjective e.toMonoidHom e.injective).symm.toMonoidHom,
       hφ.comp (Xk.equivMapOfInjective e.toMonoidHom e.injective).symm.surjective⟩
-    · rw [Hering129L.centralizer_map_equiv_eq e y]
+    · rw [centralizer_map e y]
       exact Subgroup.map_mono hXC
     · have := hXp
       exact Group.IsPerfect.ofSurjective

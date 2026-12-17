@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenFourteenTwoListGammaR
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.McLCentOver
 import CFSG.LocalAnalysis.GL83PartI.I_24_3.InnerPGroup
 import CFSG.LocalAnalysis.EvenBN.Common.Diagonal
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
 
 public section
 
@@ -50,7 +51,7 @@ theorem kFactTenFourteenTwoA5GammaRest_of_uThreeJFour
       rw [hg, hH.1] at hdvd
       norm_num at hdvd
     obtain ⟨E, hET, hE, hEc⟩ :=
-      GL83.I243.Inner.exists_isElemAbelian_card_sq_of_not_isCyclic hp2 T.isPGroup hTnc
+      Quasithin.A1c.exists_isElemAbelian_card_sq hp2 T.isPGroup hTnc
     have h2 := CFSG.SectionRank.le_pRank (by norm_num) (le_inf hET (hET.trans hTz)) hE hEc
     have hCK₁ := (RankOneCent.centralizer_le_narrowGamma hzT hoz h2).trans hΓ
     rcases hY K₁ hCK₁ with h | h
@@ -59,7 +60,7 @@ theorem kFactTenFourteenTwoA5GammaRest_of_uThreeJFour
       have : Group.IsSolvable J :=
         Group.isSolvable_of_isSolvable_injective (inclusion_injective (hJs.le.trans h))
       have : Group.IsPerfect J :=
-        (CFSG.LocalAnalysis.EvenBN.Common.isPerfect_subgroup_iff_commutator_eq J).mpr hJp
+        (isPerfect_iff_commutator_eq J).mpr hJp
       obtain ⟨n, hn⟩ := (inferInstance : Group.IsSolvable J).solvable
       have htop : ∀ k, Subgroup.derivedSeries J k = ⊤ := by
         intro k

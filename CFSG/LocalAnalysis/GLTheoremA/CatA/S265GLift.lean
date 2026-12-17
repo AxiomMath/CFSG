@@ -18,18 +18,6 @@ section Model
 
 variable {C H : Type*} [Group C] [Group H]
 
-private theorem conj_injective_of_center (hZ : Subgroup.center C = ⊥) :
-    Function.Injective (MulAut.conj : C →* MulAut C) := by
-  rw [injective_iff_map_eq_one]
-  intro c hc
-  have hcZ : c ∈ Subgroup.center C := Subgroup.mem_center_iff.2 fun g => by
-    have h := congrArg (fun φ : MulAut C => φ g) hc
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    calc g * c = c * g * c⁻¹ * c := by rw [h]
-      _ = c * g := by group
-  rw [hZ] at hcZ
-  exact Subgroup.mem_bot.1 hcZ
-
 theorem map_fixSubgroup_congr_symm (ε : C ≃* H) (α : MulAut H) :
     (fixSubgroup (MulAut.congr ε.symm α)).map ε.toMonoidHom = fixSubgroup α := by
   ext h
@@ -53,7 +41,7 @@ theorem eq_one_of_conj_mem_zpowers [Finite C] {p : ℕ} (hp : p.Prime)
   have := Fact.mk hp
   by_contra hc1
   have hconj1 : MulAut.conj c ≠ 1 := fun h =>
-    hc1 (conj_injective_of_center hZ (h.trans (map_one _).symm))
+    hc1 (conj_injective_of_center_bot hZ (h.trans (map_one _).symm))
   have hδ1 : δ ≠ 1 := fun h => hδ ⟨1, by rw [map_one, h]⟩
   have hδord : orderOf δ = p := orderOf_eq_prime hδp hδ1
   have hdvd : orderOf (MulAut.conj c) ∣ p := by
@@ -78,42 +66,6 @@ end Model
 section Sup
 
 variable {G : Type*} [Group G] {p : ℕ}
-
-theorem isElemAbelian_sup_of_commute {H F : Subgroup G} (hH : IsElemAbelian p H)
-    (hF : IsElemAbelian p F) (hc : ∀ h ∈ H, ∀ f ∈ F, h * f = f * h) :
-    IsElemAbelian p (H ⊔ F) := by
-  have hsup : H ⊔ F = Subgroup.closure ((H : Set G) ∪ F) := by
-    rw [Subgroup.closure_union, Subgroup.closure_eq, Subgroup.closure_eq]
-  rw [hsup]
-  refine IsElemAbelian.closure_of_commute ?_ ?_
-  · rintro a (ha | ha) b (hb | hb)
-    · exact hH.comm ha hb
-    · exact hc a ha b hb
-    · exact (hc b hb a ha).symm
-    · exact hF.comm ha hb
-  · rintro a (ha | ha)
-    · exact hH.2 a ha
-    · exact hF.2 a ha
-
-theorem card_sup_of_commute {H F : Subgroup G} (hc : ∀ h ∈ H, ∀ f ∈ F, h * f = f * h)
-    (hi : H ⊓ F = ⊥) : Nat.card ↥(H ⊔ F) = Nat.card H * Nat.card F := by
-  refine CFSG.CGT.Foote81L6.card_sup_of_le_normalizer (fun f hf => ?_) hi
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have e : f * h * f⁻¹ = h := by rw [← hc h hh f hf]; group
-    rw [e]
-    exact hh
-  · intro hh
-    have e : f * h * f⁻¹ = h := by
-      have h' := hc _ hh f hf
-      have h'' : f * h = f * (f * h * f⁻¹) := by
-        calc f * h = f * h * f⁻¹ * f := by group
-          _ = f * (f * h * f⁻¹) := h'
-      exact (mul_left_cancel h'').symm
-    rw [e] at hh
-    exact hh
 
 end Sup
 

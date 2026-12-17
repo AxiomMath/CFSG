@@ -11,6 +11,9 @@ public import CFSG.RankThree.PartTwo.Sec21.Item229Gen
 public import CFSG.RankThree.PartTwo.Sec21.Item229Orders
 public import CFSG.RankThree.PartTwo.Sec21.Item22Tools
 public import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -74,7 +77,7 @@ theorem mem_of_central_of_SL3 [Finite G] {A E U L : Subgroup G} {c : G}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hAe : IsElemAbelian 3 A := hpair.mem_S.1.1
   have hZ3 : Nat.card (Subgroup.center X) = 3 := by
-    rw [CFSG.RankThree.PartOne.KFU.card_center_mulEquiv e]
+    rw [card_center_congr e]
     exact Item222Proof.card_center_SL3 hm0 hme
   set z' : X := ⟨z, hzX⟩ with hz'
   have hz'c : z' ∈ Subgroup.center X := by
@@ -183,7 +186,7 @@ theorem card_inf_eq_nine_of_SL3 [Finite G] (h222 : Item222) {A E U L : Subgroup 
     intro h
     have h1 := inv_of_mem_commOf hAc hφφ h
     rw [hfix] at h1
-    exact hz₀1 (congrArg Subtype.val (eq_one_of_eq_inv (fun a : A => Subtype.ext (by
+    exact hz₀1 (congrArg Subtype.val (Item222Proof.eq_one_of_eq_inv (fun a : A => Subtype.ext (by
       simpa using hAe.2 a a.2)) h1))
   set C : Subgroup A := commOf φ ⊔ Subgroup.zpowers ⟨z₀, hz₀A⟩ with hCdef
   have hlt : commOf φ < C := lt_of_le_of_ne le_sup_left fun h =>

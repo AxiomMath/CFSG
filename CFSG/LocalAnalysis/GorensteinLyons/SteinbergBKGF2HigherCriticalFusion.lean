@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBKGF2CriticalCenterExponentFour
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCCExponentObstruction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,34 +18,19 @@ namespace SteinbergBK
 
 variable {G : Type*} [Group G]
 
-theorem map_center_map_subtype_eq {Q : Subgroup G} (D : Subgroup Q) :
-    ((center D).map D.subtype).map Q.subtype =
-      (center (D.map Q.subtype)).map (D.map Q.subtype).subtype := by
-  rw [CFSG.SectionRank.Ccomm.map_center_subtype, CFSG.SectionRank.Ccomm.map_center_subtype]
-  ext x
-  constructor
-  · rintro ⟨q, ⟨hqD, hqc⟩, rfl⟩
-    exact ⟨mem_map_of_mem _ hqD, (coe_mem_centralizer_map_iff (Z₀ := D) q).mpr hqc⟩
-  · rintro ⟨⟨q, hqD, rfl⟩, hqc⟩
-    exact ⟨q, ⟨hqD, (coe_mem_centralizer_map_iff (Z₀ := D) q).mp hqc⟩, rfl⟩
-
-theorem conjugate_one_eq (H : Subgroup G) : conjugate H 1 = H := by
-  ext x
-  rw [mem_conjugate_iff_conj_mem, one_mul, inv_one, mul_one]
-
 theorem mem_normalizer_conjugate_iff {H : Subgroup G} (g x : G) :
     x ∈ normalizer ((conjugate H g : Subgroup G) : Set G) ↔
       g * x * g⁻¹ ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff_conjugate_eq, mem_normalizer_iff_conjugate_eq, conjugate_conjugate]
+  rw [mem_normalizer_iff_conjugate_eq, mem_normalizer_iff_conjugate_eq, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
   constructor
   · intro h
     calc conjugate H (g * x * g⁻¹) = conjugate (conjugate H (g * x)) g⁻¹ := by
-          rw [conjugate_conjugate]
+          rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
       _ = conjugate (conjugate H g) g⁻¹ := by rw [h]
-      _ = H := by rw [conjugate_conjugate, mul_inv_cancel, conjugate_one_eq]
+      _ = H := by rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
   · intro h
     calc conjugate H (g * x) = conjugate (conjugate H (g * x * g⁻¹)) g := by
-          rw [conjugate_conjugate, inv_mul_cancel_right]
+          rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel_right]
       _ = conjugate H g := by rw [h]
 
 theorem normalizer_conjugate_eq_centralizer {Y : Subgroup G} {z : G}
@@ -61,28 +49,9 @@ theorem normalizer_conjugate_eq_centralizer {Y : Subgroup G} {z : G}
       _ = g * ((g⁻¹ * z * g) * x) * g⁻¹ := by rw [hx]
       _ = z * (g * x * g⁻¹) := by group
 
-theorem commutator_zpowers_eq_of_noncentral {L : Subgroup G} {z : G}
-    (hLz : ⁅L, L⁆ = zpowers z) (hz : orderOf z = 2) {a : G} (haL : a ∈ L)
-    (hnc : ∃ y ∈ L, a * y ≠ y * a) : ⁅zpowers a, L⁆ = zpowers z := by
-  refine le_antisymm ?_ ?_
-  · rw [← hLz]
-    exact commutator_mono (zpowers_le.mpr haL) le_rfl
-  · obtain ⟨y, hyL, hay⟩ := hnc
-    have h1 : ⁅a, y⁆ ∈ ⁅zpowers a, L⁆ := commutator_mem_commutator (mem_zpowers a) hyL
-    have h2 : ⁅a, y⁆ ∈ zpowers z := by
-      rw [← hLz]
-      exact commutator_mem_commutator haL hyL
-    rcases eq_one_or_eq_of_mem_zpowers hz h2 with h3 | h3
-    · exfalso
-      apply hay
-      rw [commutatorElement_eq_one_iff_mul_comm] at h3
-      exact h3
-    · rw [zpowers_le, ← h3]
-      exact h1
-
 end SteinbergBK
 
-open SteinbergBK
+open _root_.CFSG.LocalAnalysis.GorensteinLyons.SteinbergBK
 
 theorem gf2_higher_critical_center_involution_fusion_exclusion
     {G : Type*} [Group G] [Finite G]
@@ -131,7 +100,7 @@ theorem gf2_higher_critical_center_involution_fusion_exclusion
         _ = 4 := by norm_num
     omega
   have hMND : M ≤ normalizer (D' : Set G) :=
-    hMNQ.le.trans (normalizer_le_normalizer_map_of_characteristic hD.1)
+    hMNQ.le.trans (normalizer_le_normalizer_map_subtype_of_char hD.1)
   have hfus : ∀ g : G, g⁻¹ * z * g ∈ D' → g⁻¹ * z * g = z := by
     intro g hgD
     by_contra hne
@@ -148,7 +117,7 @@ theorem gf2_higher_critical_center_involution_fusion_exclusion
       have hED : E ≤ D := le_sup_left.trans hEZ.le
       have hE'D' : E' ≤ D' := map_mono hED
       have hE'x : IsExtraspecialPGroup 2 E' :=
-        isExtraspecialPGroup_congr_mulEquiv (E.equivMapOfInjective _ Q.subtype_injective) hEx
+        RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv (E.equivMapOfInjective _ Q.subtype_injective) hEx
       have hDEY : D' = E' ⊔ Y := by
         rw [hD'def, hY, ← Subgroup.map_sup, hEZ]
       have hEY : E' ⊓ Y = zpowers z := by

@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.StandardType.GGQTwoSU34
 import CFSG.LocalAnalysis.StandardType.GGQTwoNativeGen
 import CFSG.LocalAnalysis.StandardType.GGQTwoSixGensWindows
 public import CFSG.LocalAnalysis.StandardType.GGQTwoSixDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
+import CFSG.Shared.LocalAnalysis.StandardType.GGQTwoSU34Aux7
 
 public section
 
@@ -16,18 +18,13 @@ open CFSG.ClassicalGroups.Unitary CFSG.LieType.Universal.Unitary CFSG.LieType.Bo
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-omit [Finite K] [CharP K 2] in
-private theorem bsgen_permMatrix_apply {n : ℕ} (σ : Equiv.Perm (Fin n)) (a b : Fin n) :
-    (σ.permMatrix K) a b = if σ a = b then (1 : K) else 0 := by
-  simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply]
-
 private theorem bsgen_permMatrix_swap_mem_coordBlockSU {N : ℕ} {i j : Fin N}
     {J : Finset (Fin N)} (hi : i ∈ J) (hj : j ∈ J) {g : Su K 2 1 N}
     (hg : ((g : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) = (Equiv.swap i j).permMatrix K) :
     g ∈ coordBlockSU K 2 1 J := by
   rw [mem_coordBlockSU_iff]
   intro a b hab
-  rw [hg, bsgen_permMatrix_apply]
+  rw [hg, permMatrix_apply]
   rcases hab with ha | hb
   · have hai : a ≠ i := fun h => ha (h ▸ hi)
     have haj : a ≠ j := fun h => ha (h ▸ hj)
@@ -169,7 +166,7 @@ private theorem bsgen_sup_swapAt (hK : Nat.card K = 4) :
         _ = y := by rw [hPP, one_mul, mul_one]
     rwa [hy'] at hconj'
   have htop : coordBlockSU K 2 1 I ⊔ coordBlockSU K 2 1 J = ⊤ := by
-    rw [coordBlockSU_sup_three hK (A := I) (B := J) (by decide) (by decide) (by decide)]
+    rw [qTwoS34_sup_eq hK (A := I) (B := J) (by decide) (by decide) (by decide)]
     rw [show I ∪ J = (Finset.univ : Finset (Fin 4)) by ext x; fin_cases x <;> simp [I, J]]
     exact SixPoint.qTwoSixWin_coordBlockSU_univ 4
   rw [eq_top_iff, ← htop]
@@ -209,7 +206,7 @@ private theorem bsgen_fourBlock_le (hK : Nat.card K = 4) {k : ℕ} (h4 : 4 ≤ k
         ({⟨1, hk1⟩, ⟨2, hk2⟩, ⟨3, hk3⟩} : Finset (Fin k)) =
       coordBlockSU K 2 1
         ({⟨0, hk0⟩, ⟨1, hk1⟩, ⟨2, hk2⟩, ⟨3, hk3⟩} : Finset (Fin k)) := by
-    have h := coordBlockSU_sup_three (K := K) hK
+    have h := qTwoS34_sup_eq (K := K) hK
       (A := ({⟨0, hk0⟩, ⟨1, hk1⟩, ⟨2, hk2⟩} : Finset (Fin k)))
       (B := ({⟨1, hk1⟩, ⟨2, hk2⟩, ⟨3, hk3⟩} : Finset (Fin k)))
       (by simp [Finset.card_insert_of_notMem]) (by simp [Finset.card_insert_of_notMem])
@@ -266,7 +263,7 @@ private theorem bsgen_swap_mem {k : ℕ} (hk : 3 ≤ k) (i j : Fin k) (hij : i.v
     · exact hj_mem
   have hmem' : g ∈ coordBlockSU K 2 1
       (Finset.univ.map (SixPoint.qTwoSixWinEmb hs3) : Finset (Fin k)) :=
-    qTwoS34_coordBlockSU_mono hsub hmem
+    ggQTwoDUnitSix_coordBlockSU_mono hsub hmem
   rw [← SixPoint.qTwoSixWin_range hs3] at hmem'
   exact Subgroup.mem_iSup_of_mem s (Subgroup.mem_iSup_of_mem hs3 hmem')
 

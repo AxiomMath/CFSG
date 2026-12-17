@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainBasic
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Setup
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Orbit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -11,26 +14,6 @@ namespace CFSG.EvenSmallLie.OmegaEight.Chain
 open Subgroup Matrix Stage1 CFSG.EvenSmallLie.UnitarySix.YamadaPar
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_of_conj_mem [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : H.map (MulAut.conj g).toMonoidHom = H :=
-    eq_of_le_of_card_ge hle (by
-      rw [card_map_of_injective (MulAut.conj g).injective])
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · exact fun hx => h x hx
-  · intro hx
-    rw [← heq] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-      exact mul_left_cancel (mul_right_cancel hyx)
-    exact this ▸ hy
 
 @[expose] def EndF2 (ε : Eps) : Prop :=
   ∀ f : V6 → V6, (∀ v w, f (v + w) = f v + f w) →
@@ -106,7 +89,7 @@ theorem eq_of_le_of_ne_bot (hR : RadicalData ε L U Q P a ψ p) {S : Subgroup G}
           _ = 64 := by norm_num
       exact Nat.xor_lt_two_pow (n := 6) (by simpa using h2j) (by simpa using hy)
     have e : (Pi.single j 1 : V6) = toVec 6 y + toVec 6 (2 ^ (j : ℕ) ^^^ y) := by
-      rw [← toVec_xor, ← Nat.xor_assoc, Nat.xor_comm y, Nat.xor_assoc, Nat.xor_self,
+      rw [← KC.O8.DickPf.dtoVec_xor, ← Nat.xor_assoc, Nat.xor_comm y, Nat.xor_assoc, Nat.xor_self,
         Nat.xor_zero, toVec_two_pow']
     change ψ (Pi.single j 1) ∈ S
     rw [e, hR.ψ_add]
@@ -311,10 +294,10 @@ theorem mul_self_eq_of_cm_eq [Finite G] {w w' : G} (hw : w ∈ W) (hw' : w' ∈ 
 theorem le_normalizer_E [Finite G] :
     W ≤ normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G) := by
   intro w hw
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   obtain ⟨v, rfl | rfl⟩ := hS.mem_E_iff.1 hx
   · rw [hW.comm w hw _ (hW.Q_le (hS.rad.ψ_mem v)), mul_inv_cancel_right]
-    exact mem_sup_left (hS.rad.ψ_mem v)
+    exact Subgroup.mem_sup_left (hS.rad.ψ_mem v)
   · have e : w * (t * ψ v) * w⁻¹ = cm t w * t * ψ v := by
       have := hW.comm w hw _ (hW.Q_le (hS.rad.ψ_mem v))
       simp only [cm]
@@ -324,8 +307,8 @@ theorem le_normalizer_E [Finite G] :
             rw [mul_inv_eq_iff_eq_mul, mul_assoc, ← this, inv_mul_cancel_left]]
         _ = w * t * w⁻¹ * t⁻¹ * t * ψ v := by group
     rw [e]
-    exact mul_mem (mul_mem (mem_sup_left (hW.cm_mem_Q hS hw)) t_mem_sup)
-      (mem_sup_left (hS.rad.ψ_mem v))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (hW.cm_mem_Q hS hw)) t_mem_sup)
+      (Subgroup.mem_sup_left (hS.rad.ψ_mem v))
 
 theorem normalizer_E_eq [Finite G] :
     normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G) = W ⊔ (P ⊔ zpowers t) := by
@@ -335,7 +318,7 @@ theorem normalizer_E_eq [Finite G] :
   have hle : W ⊔ X ≤ normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G) :=
     sup_le (hW.le_normalizer_E hS) hXle
   have hXW : X ≤ normalizer (W : Set G) := fun x hx =>
-    mem_normalizer_of_conj_mem fun w hw => hW.norm x (hXle hx) w hw
+    mem_normalizer_of_forall fun w hw => hW.norm x (hXle hx) w hw
   have hinf : X ⊓ W = Q := by
     refine le_antisymm (fun x hx => hW.mem_Q_of_commute hS hx.2 ?_) (le_inf ?_ hW.Q_le)
     · have hxC : x ∈ centralizer ({t} : Set G) := by
@@ -344,7 +327,7 @@ theorem normalizer_E_eq [Finite G] :
         exact mem_centralizer_singleton_iff.2 rfl
       exact mem_centralizer_singleton_iff.1 hxC
     · exact (hS.rad.Q_le_U.trans hS.rad.U_le_P).trans le_sup_left
-  have h1 := card_sup_mul_card_inf hXW
+  have h1 := card_sup_mul_card_inf_of_normalizes hXW
   rw [hinf, hS.rad.card_Q, hS.shape.card_sup hS.rad.P_le_L, hW.card_eq, sup_comm] at h1
   have h2 := hS.card_normalizer_E
   have h3 : Nat.card (Zset t Q ψ) ≤ 64 := by

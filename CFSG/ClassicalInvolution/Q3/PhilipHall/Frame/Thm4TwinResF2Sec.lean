@@ -46,7 +46,7 @@ theorem exists_section (K : Subgroup G) :
     ⟨fun h hh k => by
       rw [Subgroup.mem_subgroupOf] at hh ⊢
       exact hnorm k k.2 h hh⟩
-  have hYsub : IsSubnormal Y ⊤ := isSubnormal_trans (isSubnormal_of_normal_subgroupOf hYW hYn) hW
+  have hYsub : IsSubnormal Y ⊤ := IsSubnormal.trans (Quasithin.A3.subnormal_of_normal hYW hYn) hW
   have hcard : Nat.card W ≤ Nat.card Y := hmin Y ⟨hKY.trans le_rfl, hYsub⟩
   exact Subgroup.eq_of_le_of_card_ge hYW hcard
 
@@ -114,37 +114,6 @@ theorem tightInO2_of_subnormal {W : Subgroup G} (hW : IsSubnormal W ⊤) {z : G}
 theorem isSubnormal_map_hom {G' : Type*} [Group G'] (f : G →* G') {H K : Subgroup G}
     (h : IsSubnormal H K) : IsSubnormal (H.map f) (K.map f) :=
   h.map f
-
-theorem isClassicalMember3_map_subtype {W : Subgroup G} (hW : IsSubnormal W ⊤)
-    {M : Subgroup ↥W} {z : ↥W} (h : IsClassicalMember3 M z) :
-    IsClassicalMember3 (M.map W.subtype) (z : G) where
-  orderOf_eq_two := by rw [Subgroup.orderOf_coe]; exact h.orderOf_eq_two
-  mem := Subgroup.mem_map_of_mem _ h.mem
-  subnormal := by
-    have h1 := isSubnormal_map_hom W.subtype h.subnormal
-    have h2 : (Subgroup.centralizer ({z} : Set ↥W)).map W.subtype =
-        W ⊓ Subgroup.centralizer ({(z : G)} : Set G) := by
-      ext x
-      simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_inf]
-      constructor
-      · rintro ⟨y, hy, rfl⟩
-        refine ⟨y.2, ?_⟩
-        have := congrArg Subtype.val hy
-        exact this
-      · rintro ⟨hxW, hx⟩
-        refine ⟨⟨x, hxW⟩, Subtype.ext ?_, rfl⟩
-        exact hx.eq
-    rw [h2] at h1
-    have h3 := isSubnormal_inf hW (Subgroup.centralizer ({(z : G)} : Set G))
-    rw [top_inf_eq] at h3
-    exact isSubnormal_trans h1 h3
-  nonempty_equiv := by
-    obtain ⟨e'⟩ := h.nonempty_equiv
-    let e : M ≃* M.map W.subtype := M.equivMapOfInjective W.subtype W.subtype_injective
-    have hO : (classicalInvolutionOddCore M).map e.toMonoidHom =
-        classicalInvolutionOddCore (M.map W.subtype) :=
-      CFSG.ComponentClassification.OddCore.equiv_invariant e
-    exact ⟨(QuotientGroup.congr _ _ e hO).symm.trans e'⟩
 
 end F2
 

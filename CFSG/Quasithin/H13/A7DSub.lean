@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.A7XElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -14,35 +17,12 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-private theorem le_normalizer_of_conj_mem {H J : Subgroup G}
-    (h : ∀ g ∈ J, ∀ x ∈ H, g * x * g⁻¹ ∈ H) : J ≤ normalizer (H : Set G) := by
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · exact h g hg x
-  · intro hx
-    have h1 := h g⁻¹ (inv_mem hg) _ hx
-    rwa [show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x by group] at h1
-
-theorem map_conj_eq_of_mem_normalizer {H : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (H : Set G)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  ext y
-  rw [mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact (mem_normalizer_iff.1 hg x).1 hx
-  · intro hy
-    refine ⟨g⁻¹ * y * g, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    have h1 := (mem_normalizer_iff.1 (inv_mem hg) y).1 hy
-    rwa [inv_inv] at h1
-
 theorem commutator_props {A J : Subgroup G} (hJA : J ≤ normalizer (A : Set G)) :
     J ≤ normalizer ((⁅A, J⁆ : Subgroup G) : Set G) ∧ ⁅A, J⁆ ≤ A := by
-  refine ⟨le_normalizer_of_conj_mem fun g hg x hx => ?_, ?_⟩
+  refine ⟨W_le_normalizer_of fun g hg x hx => ?_, ?_⟩
   · have h1 : (⁅A, J⁆ : Subgroup G).map (MulAut.conj g).toMonoidHom = ⁅A, J⁆ := by
-      rw [map_commutator, map_conj_eq_of_mem_normalizer (hJA hg),
-        map_conj_eq_of_mem_normalizer (le_normalizer hg)]
+      rw [map_commutator, map_conj_eq_self (hJA hg),
+        map_conj_eq_self (le_normalizer hg)]
     rw [← h1]
     exact ⟨x, hx, rfl⟩
   · rw [commutator_le]

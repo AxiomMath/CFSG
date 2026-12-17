@@ -78,7 +78,7 @@ theorem cnt_two_pow_index (hS : IsSylowOf 2 S (Cen z)) (hP : Stage1Pair G z S q 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := LBar_normal z
   obtain ⟨hR, -, -⟩ := bar_sylow_structure hS hP
-  have hSB := sylow_barS hS
+  have hSB := Final.isSylowOf_barOf hS
   have hS2 := S_isPGroup hS
   have hSC := S_le_Cen hS
   have hc1 : Nat.card ↥(barOf z S) = 2 ^ (Nat.card (CentralizerBar z)).factorization 2 := by
@@ -96,7 +96,7 @@ theorem cnt_two_pow_index (hS : IsSylowOf 2 S (Cen z)) (hP : Stage1Pair G z S q 
   have hf : (Nat.card (CentralizerBar z)).factorization 2 =
       (Nat.card ↥(LBar z)).factorization 2 + ((LBar z).index).factorization 2 := by
     rw [hCbar, Nat.factorization_mul Nat.card_pos.ne' Subgroup.FiniteIndex.index_ne_zero,
-      Finsupp.add_apply]
+      add_apply]
   have hpos : 0 < Nat.card ↥(RC S z) := Nat.card_pos
   apply Nat.eq_of_mul_eq_mul_right hpos
   rw [hm, hc1, hf, pow_add, hc2, mul_comm]
@@ -164,7 +164,7 @@ theorem card_le_two_pow_mul_relIndex (hz : IsCentralInvolution z) (hS : IsSylowO
     rw [h0, zero_mul] at hYb
     exact Nat.card_pos.ne' hYb.symm
   have hf2 : (Nat.card ↥Yb).factorization 2 ≤ a + ((LBar z).index).factorization 2 := by
-    rw [← hYb, Nat.factorization_mul hrel0 Nat.card_pos.ne', Finsupp.add_apply,
+    rw [← hYb, Nat.factorization_mul hrel0 Nat.card_pos.ne', add_apply,
       factorization_card_CL hS hP hsw ht2 hP₁ hPc]
     have h3 := (Nat.factorization_le_iff_dvd hrel0 Subgroup.FiniteIndex.index_ne_zero).2 hrel
     have h4 := h3 2

@@ -8,6 +8,11 @@ public import CFSG.RankThree.PartTwo.Sec8.Item84KFacts4ProofSp4Tensor
 public import CFSG.RankThree.PartTwo.KFacts.K71Sp48Graph
 public import CFSG.LieType.SeitzGeneration.SpFourThree
 public import CFSG.RankThree.PartTwo.Sec8.Item86Res2ProofIndep
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -16,13 +21,11 @@ namespace CFSG.RankThree.PartTwo.Sec4.RonanK423
 open CFSG CFSG.Assembly.LowTwoRank
 open CFSG.RankThree.PartTwo.Sec8.Item84KFacts4
 open CFSG.RankThree.PartTwo.KFacts (sp4T sp4TT sp4Graph exists_conj_eq_sp4TT
-  exists_mulAut_apply_sp4T_eq exists_conj_sp4Graph_sp4T center_statedSp_eq_bot
-  sp4Graph_sp4T_sq_add_add_one)
+  exists_mulAut_apply_sp4T_eq exists_conj_sp4Graph_sp4T sp4Graph_sp4T_sq_add_add_one)
 open CFSG.Assembly.RankThreeEven (projSp)
 open CFSG.LieType.SeitzGeneration (closure_centralizers_spFour_three)
 open CFSG.AGLEmbeddingD2.Wilson.Census423Three (census423_of_equiv_alpha)
 open CFSG.GH74.GLS.IVK.GHInv (isQuasisimple_sl2)
-open CFSG.RankThree.PartTwo.Sec8.Item86ResProof (center_specialLinearGroup_two_eq_bot)
 open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_injective)
 open CFSG.ClassicalInvolution.Models.SymplecticPairs (leviEmbedSL leviEmbedSL_injective)
 open scoped MatrixGroups commutatorElement
@@ -98,7 +101,7 @@ theorem centralProductData_centralizer_yT (hF : 4 ≤ Nat.card F) :
     intro z hz
     refine ⟨0, ?_⟩
     have hcen := Subgroup.map_center_eq eL
-    rw [center_specialLinearGroup_two_eq_bot, Subgroup.map_bot] at hcen
+    rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.map_bot] at hcen
     rw [← hcen, Subgroup.mem_bot] at hz
     simp [hz]
   · refine ⟨(Subgroup.center ↥C).map C.subtype, ?_, ?_, ?_⟩
@@ -106,7 +109,7 @@ theorem centralProductData_centralizer_yT (hF : 4 ≤ Nat.card F) :
       have := congrArg Subtype.val (Subgroup.mem_center_iff.mp ha' a)
       simpa using this
     · rintro _ ⟨a, ha, rfl⟩ r hr
-      have hrC : r ∈ C := derived_le C hr
+      have hrC : r ∈ C := sd_commutator_self_le C hr
       have := congrArg Subtype.val (Subgroup.mem_center_iff.mp ha ⟨r, hrC⟩)
       simpa using this.symm
     · intro x hx
@@ -135,21 +138,6 @@ theorem centralProductData_centralizer_yT (hF : 4 ≤ Nat.card F) :
       rw [hRL, sup_comm, hxt]
       exact Subgroup.mul_mem_sup htA hsL
 
-theorem exists_ne_zero_ne_one {K : Type} [Field K] [Finite K] (h : 4 ≤ Nat.card K) :
-    ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  have : Fintype K := Fintype.ofFinite K
-  have hsub : (Finset.univ : Finset K) ⊆ {0, 1} := fun c _ => by
-    by_cases hc : c = 0
-    · simp [hc]
-    · simp [hcon c hc]
-  have h1 := Finset.card_le_card hsub
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at h1
-  have h2 : ({0, 1} : Finset K).card ≤ 2 := Finset.card_le_two
-  omega
-
 theorem census423_of_sp4 {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 1 ≤ n)
     (e : X ≃* projSp 2 (GaloisField 2 n)) (hq : CFSG.IsQuasisimple X) : Census423 X := by
   rcases Nat.lt_or_ge n 2 with hn1 | hn2
@@ -173,9 +161,9 @@ theorem census423_of_sp4 {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 1 ≤ n
     intro D hDc hDexp hD9
     have hq' : CFSG.IsQuasisimple (StatedSp 2 (GaloisField 2 n)) :=
       (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr e').1 hq
-    refine alphaVanishes_of_centralProduct hq' center_statedSp_eq_bot hDc hDexp hD9
+    refine alphaVanishes_of_centralProduct hq' LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.sp6_center_sp2 hDc hDexp hD9
       (fun b hbD hb1 => ?_)
-      (closure_centralizers_spFour_three h3 (exists_ne_zero_ne_one hF4) hDc hDexp hD9).ge
+      (closure_centralizers_spFour_three h3 (LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hF4) hDc hDexp hD9).ge
     obtain ⟨φ, hφ⟩ := exists_mulAut_apply_yT_eq (hDexp b hbD) hb1
     rw [← hφ]
     exact (centralProductData_centralizer_yT hF4).of_map φ

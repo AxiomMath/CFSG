@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListBasic
 public import CFSG.Quasithin.Background.A3Structure321
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -20,31 +21,15 @@ theorem isSolvable_map_hom {G G' : Type*} [Group G] [Group G'] (f : G →* G') (
   have := Group.isSolvable_of_surjective hs
   rwa [MonoidHom.range_comp, Subgroup.range_subtype] at this
 
-theorem exists_conj_of_isSylowTwoOf {X : Type} [Group X] [Finite X] {S₁ S₂ : Subgroup X}
-    (h₁ : CFSG.QuasithinUnique.IsSylowTwoOf S₁ ⊤) (h₂ : CFSG.QuasithinUnique.IsSylowTwoOf S₂ ⊤) :
-    ∃ g : X, S₁.map (MulAut.conj g).toMonoidHom = S₂ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hidx : ∀ S : Subgroup X, CFSG.QuasithinUnique.IsSylowTwoOf S ⊤ → ¬ 2 ∣ S.index := by
-    intro S hS
-    have := hS.2.2
-    rwa [show (S.subgroupOf ⊤).index = S.index from Subgroup.relIndex_top_right S] at this
-  let P₁ : Sylow 2 X := h₁.2.1.toSylow (hidx S₁ h₁)
-  let P₂ : Sylow 2 X := h₂.2.1.toSylow (hidx S₂ h₂)
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X P₁ P₂
-  refine ⟨g, ?_⟩
-  have h := congrArg (fun T : Sylow 2 X => (T : Subgroup X)) hg
-  rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def] at h
-  exact h
-
 theorem A312For.of_sylow {X : Type} [Group X] [Finite X] (T₀ : Subgroup X)
     (hT₀ : CFSG.QuasithinUnique.IsSylowTwoOf T₀ ⊤)
     (h : ∀ B ∈ lFamily T₀, B ≠ ⊤ → A312Case B ⊤) : A312For X := by
   intro T hT B hB hBtop
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf hT₀ hT
+  obtain ⟨g, hg⟩ := Quasithin.H13.L32A.C.SkPf.exists_map_conj_eq hT₀ hT
   let e : X ≃* X := (MulAut.conj g).symm
   have hT' : T.map e.toMonoidHom = T₀ := by
     rw [← hg]
-    exact map_map_symm (MulAut.conj g) T₀
+    exact map_symm_map_equiv (MulAut.conj g) T₀
   have hB' : B.map e.toMonoidHom ∈ lFamily T₀ := by
     have h1 := cComp_map_mulEquiv e (show B ∈ cComp (B ⊔ T) from hB)
     rw [Subgroup.map_sup, hT'] at h1
@@ -53,7 +38,7 @@ theorem A312For.of_sylow {X : Type} [Group X] [Finite X] (T₀ : Subgroup X)
     intro htop
     apply hBtop
     have := congrArg (Subgroup.map e.symm.toMonoidHom) htop
-    rw [map_map_symm, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
+    rw [map_symm_map_equiv, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
     exact this
   exact A312Case.of_mulEquiv e (h _ hB' hne)
 

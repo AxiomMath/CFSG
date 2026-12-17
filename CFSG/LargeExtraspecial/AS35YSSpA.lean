@@ -27,7 +27,7 @@ theorem false_of_small_YS (hS : S.SixHyp)
   obtain ⟨Φ, hΦ⟩ := AS35QCo.exists_retraction S hst θ hZ
   have htD : S.ρ ⟨_, htM⟩ ∈ S.DbarAsc := ⟨_, ht, htM, rfl⟩
   have hτL : S.ρ ⟨_, htM⟩ ∈ S.LbarAsc := subset_closure htD
-  have hτA := AS35QCo.isTypeA_of_mem_dbar S hS htD
+  have hτA := typeA_of_mem_DbarAsc_ZM S hS htD
   obtain ⟨Y, hYP, hτY, hYnot, hYcard, hYnorm⟩ :=
     S14.asc512SymStmt G S hS g ht htM W' hW' hWfix hWc
   obtain ⟨-, hext, -, hcent, -, -, -⟩ := S14.asc512PbarStmt G S hS g ht htM

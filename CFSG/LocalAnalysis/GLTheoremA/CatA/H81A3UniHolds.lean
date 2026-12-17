@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.H81A3UniType
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CTrans
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 import CFSG.RankThree.PartOne.KF.UnitaryDiag
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,11 +17,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.H81
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.ClassicalGroups.UnitaryFlag
   CFSG.RankThree.PartOne.KCUnitaryModel LinA3 UniA3
-
-private theorem map_map_symm {A B : Type*} [Group A] [Group B] (e : A ≃* B) (P : Subgroup A) :
-    (P.map e.toMonoidHom).map e.symm.toMonoidHom = P := by
-  ext x
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_symm, Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
 
 private theorem h81Choice_torusU {ℓ f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData ℓ f K}
     [Finite K] [Fact ℓ.Prime] [CharP K ℓ] {p : ℕ} {μ : K} (hK : Nat.card K = (ℓ ^ f) ^ 2)
@@ -73,7 +70,7 @@ theorem h81FactTwA3_holds : H81FactTwA3 := by
     omega
   obtain ⟨μ, hμ⟩ := CFSG.RankThree.PartOne.KFU.exists_isPrimitiveRoot h hp hpq
   have hP'el : IsElemAbelian p (P.map e.toMonoidHom) :=
-    (CFSG.LocalAnalysis.GLTheoremA.T123C.isElemAbelian_map_iff e.injective p P).2 hPel
+    (ASVolI.burnsideC56_tr_isElemAbelian e.injective p P).2 hPel
   have hP'card : Nat.card (P.map e.toMonoidHom) = p ^ 3 := by
     rw [Subgroup.card_map_of_injective e.injective, hPcard]
   obtain ⟨A, hA⟩ := exists_conj_diagU_mem hp hp2 hpq hP'el hP'card
@@ -81,8 +78,8 @@ theorem h81FactTwA3_holds : H81FactTwA3 := by
   have hch := h81Choice_torusU hK hq5 hQ2 hp hp2 hμ hpq
     (isSL3Type_JU hK hq5 hp hp2 hμ hpq) (P := (P.map e.toMonoidHom).map c.toMonoidHom) hA
   have h1 := h81Choice_map_mulEquiv hp c.symm (fun J hJ => isSL3Type_map_mulEquiv c.symm hJ) hch
-  rw [map_map_symm] at h1
+  rw [map_symm_map_mulEquiv] at h1
   have h2 := h81Choice_map_mulEquiv hp e.symm (fun J hJ => isSL3Type_map_mulEquiv e.symm hJ) h1
-  rwa [map_map_symm] at h2
+  rwa [map_symm_map_mulEquiv] at h2
 
 end CFSG.LocalAnalysis.GLTheoremA.H81

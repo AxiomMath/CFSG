@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Sp6Spin.CaseC
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -190,7 +191,7 @@ private theorem frameVec_eq_of_polar_eq (R : S.SpinRoots) {σ : Fin 3 → Bool} 
     (h : polar S.Q u (frameVec R (fun i => !σ i)) =
       polar S.Q u' (frameVec R (fun i => !σ i))) : u = u' := by
   have hx := R.pattern.ne_zero
-  have hN := odd_natCard_units (K := K)
+  have hN := CGT.PushingUpLit.A78Sp4.odd_card_units (K := K)
   have hw : u - u' ∈ S.X (spinWt R.x σ) := (S.X (spinWt R.x σ)).sub_mem hu hu'
   have hwz : polar S.Q (u - u') (frameVec R (fun i => !σ i)) = 0 := by
     rw [QuadraticMap.polar_sub_left, h, sub_self]
@@ -359,7 +360,7 @@ theorem SpinRoots.nonempty_spinFrame {S : SpinSetting K V} (R : S.SpinRoots) :
     · rw [ite_eq_right h]
       refine S.polar_eq_zero ?_ (frameVec_mem R σ) (frameVec_mem R τ)
       intro hzero
-      exact h ((spinWt_add_spinWt_eq_zero_iff (odd_natCard_units (K := K))
+      exact h ((spinWt_add_spinWt_eq_zero_iff (CGT.PushingUpLit.A78Sp4.odd_card_units (K := K))
         R.pattern.ne_zero).mp hzero)
   · simpa only [frameLong] using frameLong_frameVec R σ h2
 

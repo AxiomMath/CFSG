@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.Layer
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerCriterion
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
 
 public section
 
@@ -48,7 +49,7 @@ theorem noL34Layer_of_fixed_equiv {P : Type} [Group P] [Finite P] (ψ : MulAut P
   · obtain ⟨a, b, hab⟩ := hnab
     exact ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by simpa using h))⟩
   · intro h
-    exact hL34 (IsLThreeFour.of_mulEquiv e h)
+    exact hL34 (I28_8.isLThreeFour_of_equiv e h)
 
 theorem noL34Layer_of_simple_commutator {P : Type} [Group P] [Finite P] (ψ : MulAut P)
     (S : Subgroup P) (hSD : S = ⁅fixSubgroup ψ, fixSubgroup ψ⁆) (hs : IsSimpleGroup ↥S)
@@ -65,19 +66,19 @@ theorem noL34Layer_of_normal_simple {P : Type} [Group P] [Finite P] (δ : MulAut
     (hs : IsSimpleGroup ↥J) (hnab : ∃ a b : ↥J, a * b ≠ b * a)
     (hL34 : ¬ IsLThreeFour ↥J) : NoL34Layer δ := by
   intro A hA hT
-  have hq : CFSG.Open.IsQuasisimple ↥J := isQuasisimple_of_simple_up34 hnab
+  have hq : CFSG.Open.IsQuasisimple ↥J := Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnab
   have hAD : A ≤ fixSubgroup δ := hA.1
   have hAJ : A ≤ J :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.perfect_le_of_solvable_quotient hJC hsol
       hAD (glaPComponent_perfect hA)
-  have hsn : IsSubnormal A J := isSubnormal_of_le_of_le hA.2.1 hAJ hJC
+  have hsn : IsSubnormal A J := Quasithin.A3.subnormal_of_le_of_le hA.2.1 hAJ hJC
   have hAeq : A = J :=
     Lemma510Ns.eq_of_isSubnormal_of_quasisimple hq hsn (glaPComponent_perfect hA)
-      (glaPComponent_ne_bot hA)
-  have hAq := isQuasisimple_barOf_of_glaPComponent Nat.prime_three hA
+      (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hA)
+  have hAq := Timmesfeld.Coordinator.isQuasisimple_barOf Nat.prime_three hA
   subst hAeq
   obtain ⟨e⟩ := barOf_equiv_of_simple hs hAq
-  exact hL34 (IsLThreeFour.of_mulEquiv e hT)
+  exact hL34 (I28_8.isLThreeFour_of_equiv e hT)
 
 theorem noL34Layer_of_fixed_normal_simple {P : Type} [Group P] [Finite P] (δ : MulAut P)
     (N J : Subgroup P) (hfix : fixSubgroup δ = N) (hJN : J ≤ N) [(J.subgroupOf N).Normal]

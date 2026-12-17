@@ -44,6 +44,8 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.ZMod.Defs
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -93,18 +95,6 @@ theorem zmod_add_self_eq_zero_iff (hn : 1 ≤ n) (x : ZMod (2 ^ n)) :
       rw [this]
       exact_mod_cast ZMod.natCast_self (2 ^ n)
 
-theorem zmod_half_ne_zero (hn : 1 ≤ n) : (2 : ZMod (2 ^ n)) ^ (n - 1) ≠ 0 := by
-  intro h
-  have h' : ((2 ^ (n - 1) : ℕ) : ZMod (2 ^ n)) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff (ZMod (2 ^ n)) (2 ^ n)] at h'
-  have hle := Nat.le_of_dvd (by positivity) h'
-  have hlt : 2 ^ (n - 1) < 2 ^ n := Nat.pow_lt_pow_right (by norm_num) (by omega)
-  omega
-
-theorem zmod_half_add_self (hn : 1 ≤ n) :
-    (2 : ZMod (2 ^ n)) ^ (n - 1) + 2 ^ (n - 1) = 0 :=
-  (zmod_add_self_eq_zero_iff hn _).mpr (Or.inr rfl)
-
 theorem vector_add_self_eq_zero_iff (hn : 1 ≤ n) (v : HomocyclicVector n) :
     v + v = 0 ↔ v = 0 ∨ v = (2 ^ (n - 1), 0) ∨ v = (0, 2 ^ (n - 1)) ∨
       v = (2 ^ (n - 1), 2 ^ (n - 1)) := by
@@ -117,7 +107,7 @@ theorem vector_add_self_eq_zero_iff (hn : 1 ≤ n) (v : HomocyclicVector n) :
 theorem vector_klein (hn : 1 ≤ n) (x w u : HomocyclicVector n) (hx : x + x = 0) (hw : w + w = 0)
     (hu : u + u = 0) (hw0 : w ≠ 0) (hu0 : u ≠ 0) (huw : u ≠ w) (hx0 : x ≠ 0) (hxw : x ≠ w) :
     x = u ∨ x = u + w := by
-  have hh := zmod_half_ne_zero hn
+  have hh := two_pow_pred_ne_zero hn
   have hhh := zmod_half_add_self hn
   rcases (vector_add_self_eq_zero_iff hn x).mp hx with rfl | rfl | rfl | rfl <;>
   rcases (vector_add_self_eq_zero_iff hn w).mp hw with rfl | rfl | rfl | rfl <;>
@@ -267,7 +257,7 @@ theorem vector_odd_endomorphism_cube (hn : 1 ≤ n)
   have ha2 : a + a = 0 := (vector_add_self_eq_zero_iff hn a).mpr (Or.inr (Or.inl rfl))
   have ha0 : a ≠ 0 := by
     intro h
-    exact zmod_half_ne_zero hn (congrArg Prod.fst h)
+    exact two_pow_pred_ne_zero hn (congrArg Prod.fst h)
   have hTa0 : T a ≠ 0 := by
     intro h
     apply ha0
@@ -382,15 +372,10 @@ theorem homocyclic_card : Nat.card S = 4 ^ n := by
     rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
   rw [h, ← pow_two, ← pow_mul, show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_mul, mul_comm]
 
-theorem conj_mem_of_mem_normalizer {g : G} (hg : g ∈ Subgroup.normalizer (S : Set G)) {s : G}
-    (hs : s ∈ S) :
-    g * s * g⁻¹ ∈ S :=
-  (Subgroup.mem_normalizer_iff.mp hg s).mp hs
-
 @[expose] noncomputable def homocyclicConj (g : G) (hg : g ∈ Subgroup.normalizer (S : Set G)) :
     HomocyclicVector n →+ HomocyclicVector n where
   toFun v := homocyclicCoord e ⟨g * homocyclicEmbed e v * g⁻¹,
-    conj_mem_of_mem_normalizer hg (homocyclicEmbed_mem e v)⟩
+    conj_mem_of_norm hg (homocyclicEmbed_mem e v)⟩
   map_zero' := by
     apply homocyclicEmbed_injective e
     simp only [homocyclicEmbed_coord, homocyclicEmbed_zero]
@@ -494,7 +479,7 @@ theorem homocyclic_half_vector (hn : 1 ≤ n) :
     ((2 ^ (n - 1), 0) : HomocyclicVector n) + (2 ^ (n - 1), 0) = 0 ∧
       ((2 ^ (n - 1), 0) : HomocyclicVector n) ≠ 0 :=
   ⟨(vector_add_self_eq_zero_iff hn _).mpr (Or.inr (Or.inl rfl)),
-    fun h => zmod_half_ne_zero hn (congrArg Prod.fst h)⟩
+    fun h => two_pow_pred_ne_zero hn (congrArg Prod.fst h)⟩
 
 include e in
 theorem homocyclic_normalizer_trichotomy (hn : 1 ≤ n) {g₀ : G}
@@ -929,7 +914,7 @@ theorem homocyclic_sylow_normalizer_local_complements (hn : 1 ≤ n)
       obtain ⟨g, hg, hgt⟩ := (homocyclic_isConj_iff_normalizer S e hs ht).mp hconj
       exact ⟨g, hg, hgt.symm⟩
     · rintro ⟨g, hg, rfl⟩
-      exact ⟨conj_mem_of_mem_normalizer hg hs, isConj_iff.mpr ⟨g, rfl⟩⟩
+      exact ⟨conj_mem_of_norm hg hs, isConj_iff.mpr ⟨g, rfl⟩⟩
   have hthree : (S : Set G) ∩ {t | IsConj s t} =
       {s, g₀ * s * g₀⁻¹, g₀ * (g₀ * s * g₀⁻¹) * g₀⁻¹} := by
     ext t
@@ -942,8 +927,8 @@ theorem homocyclic_sylow_normalizer_local_complements (hn : 1 ≤ n)
       have htS : t ∈ (S : Subgroup G) := by
         rcases ht with rfl | rfl | rfl
         · exact hs
-        · exact conj_mem_of_mem_normalizer hg₀ hs
-        · exact conj_mem_of_mem_normalizer hg₀ (conj_mem_of_mem_normalizer hg₀ hs)
+        · exact conj_mem_of_norm hg₀ hs
+        · exact conj_mem_of_norm hg₀ (conj_mem_of_norm hg₀ hs)
       exact ⟨htS, (homocyclic_isConj_iff S e hn hg₀ hg₀C hs htS).mpr ht⟩
   obtain ⟨hd1, hd2, hd3⟩ := homocyclic_orbit_distinct S e hn hg₀ hg₀C hs hs1
   have hcard : ((S : Set G) ∩ {t | IsConj s t}).ncard = 3 := by

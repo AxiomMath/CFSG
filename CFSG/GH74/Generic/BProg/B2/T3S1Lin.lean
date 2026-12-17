@@ -6,6 +6,8 @@ public import CFSG.GH74.Generic.BProg.B2.GenLocL4OutGraph
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4OutAbs
 public import CFSG.GH74.Generic.S1.LinDiag
 public import CFSG.GH74.Generic.S1.LinGraph
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -27,13 +29,6 @@ omit [Finite F] in
 theorem det_inv_mul (P : GL (Fin 4) F) :
     (P : Matrix (Fin 4) (Fin 4) F).det * ((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F).det = 1 := by
   rw [← det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, det_one]
-
-omit [Finite F] in
-theorem det_conj (P g : GL (Fin 4) F) :
-    ((P * g * P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F).det = (g : Matrix (Fin 4) (Fin 4) F).det := by
-  have h := det_inv_mul P
-  rw [Units.val_mul, Units.val_mul, det_mul, det_mul]
-  linear_combination ((g : Matrix (Fin 4) (Fin 4) F).det) * h
 
 theorem center_lin (hF : Nat.card F % 4 = 3) :
     ∃ z : ↥(StatedSL 4 F), z ≠ 1 ∧
@@ -71,7 +66,7 @@ theorem conj_mem_range (P : GL (Fin 4) F) :
     ∀ d ∈ signDiag4 F, P * d * P⁻¹ ∈ (StatedSL 4 F).subtype.range := by
   intro d hd
   refine ⟨⟨P * d * P⁻¹, (mem_statedSL_iff' _).2 ?_⟩, rfl⟩
-  rw [det_conj, det_of_mem_signDiag4 hd]
+  rw [nbfus_det_conj, det_of_mem_signDiag4 hd]
 
 theorem conj (h2 : (2 : F) ≠ 0) (E E' : Subgroup ↥(StatedSL 4 F)) (hE : IsE8 E) (hE' : IsE8 E') :
     ∃ k : ↥(StatedSL 4 F), E' = E.map (MulAut.conj k).toMonoidHom := by
@@ -131,7 +126,7 @@ theorem fix_of_conj {α : MulAut ↥(StatedSL 4 F)} {ρ P : GL (Fin 4) F} {μ : 
   intro k hk
   obtain ⟨s, ⟨ε, -, hs⟩, hsk⟩ := hk
   have hsk' : (k : GL (Fin 4) F) = P * s * P⁻¹ := hsk.symm
-  have hc : (P⁻¹ * ρ * P) * s = s * (P⁻¹ * ρ * P) := comm_of_diag hP hs
+  have hc : (P⁻¹ * ρ * P) * s = s * (P⁻¹ * ρ * P) := mul_comm_of_diag hP hs
   apply Subtype.ext
   rw [hα, hsk']
   calc ρ * (P * s * P⁻¹) * ρ⁻¹ = P * ((P⁻¹ * ρ * P) * s) * (P⁻¹ * ρ * P)⁻¹ * P⁻¹ := by group
@@ -216,8 +211,8 @@ theorem goodFixedQ8_of_phiP (hF : Nat.card F % 4 = 3) (α : MulAut ↥(StatedSL 
       ((α (S1.phiP P X) : ↥(StatedSL 4 F)) : GL (Fin 4) F) = P * S1.kronGL X * P⁻¹) :
     GoodFixedQ8 (ThreeModel ↥(StatedSL 4 F)) α := by
   have hodd : Odd (Nat.card F) := Nat.odd_iff.2 (by omega)
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
-  have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_two_ne_zero h2
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
+  have hF2 : ringChar F ≠ 2 := LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2
   obtain ⟨⟨a, b, hab⟩, H⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices.odd_field_two_dimensional_quaternion_matrices hF2
   obtain ⟨hdI, hdJ, hII, hJJ, hIJ, -⟩ := H a b hab
@@ -270,7 +265,7 @@ theorem dich (hF : Nat.card F % 4 = 3) (α : MulAut ↥(StatedSL 4 F)) (hα : α
       GoodFixedQ8 (ThreeModel ↥(StatedSL 4 F)) α := by
   classical
   have hodd : Odd (Nat.card F) := Nat.odd_iff.2 (by omega)
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   let φ : ↥(StatedSL 4 F) ≃* SL(4, F) := (specialLinearGroupEquivStatedSL 4 F).symm
   have hφι : ∀ k : ↥(StatedSL 4 F), ((φ k : SL(4, F)) : Matrix (Fin 4) (Fin 4) F) =
       ((k : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) := by
@@ -407,7 +402,7 @@ end Lin
 
 theorem s1Facts_lin {F : Type} [Field F] [Finite F] (hF : Nat.card F % 4 = 3) :
     S1Facts ↥(StatedSL 4 F) := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card (Nat.odd_iff.2 (by omega))
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (Nat.odd_iff.2 (by omega))
   exact ⟨Lin.center_lin hF, Lin.conj h2, Lin.invol h2, Lin.dich hF⟩
 
 end CFSG.GH74.Generic.BProg.B2.T3S1

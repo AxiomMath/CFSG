@@ -89,7 +89,7 @@ theorem twFamily_hypOmega (hΩ : HM Ω) (t : G) :
       (QuotientGroup.quotientKerEquivOfSurjective ψ hψs).symm.trans
         (QuotientGroup.quotientMulEquivOfEq hψker)
     have hq : CFSG.Open.IsQuasisimple ↥(twImage t M) :=
-      CFSG.ComponentClassification.Components.quasisimple_of_equiv e' hz.witness.1
+      Open.IsQuasisimple.of_mulEquiv e' hz.witness.1
     have hZ : Nat.card (Subgroup.center ↥(twImage t M)) = 2 := by
       rw [← hz.natCard_center_eq_two, ← Subgroup.map_center_eq e',
         Subgroup.card_map_of_injective e'.injective]
@@ -187,17 +187,17 @@ omit [Finite G] in
 
 theorem map_ne_of_ne [Finite G] {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ Ω) (hne : J ≠ K) :
     J.map (QuotientGroup.mk' N) ≠ K.map (QuotientGroup.mk' N) :=
-  T7FU.Asc77.AscE186.CentQuot.map_ne_of_ne c.toU (fun _ hJ => perfect_of_mem c.hyp hJ) hK hJ hne
+  T7FU.Asc77.AscE186.CentQuot.map_ne_of_ne c.toU (fun _ hJ => HM.oddGen c.hyp hJ) hK hJ hne
 
 theorem exists_lift_dstarComp {K : Subgroup G} (hK : K ∈ Ω) {Mb : Subgroup (G ⧸ N)}
     (hMb : Mb ∈ dstarComp (quotFamily Ω N) (K.map (QuotientGroup.mk' N))) :
     ∃ M ∈ dstarComp Ω K, M.map (QuotientGroup.mk' N) = Mb :=
-  T7FU.Asc77.AscE186.CentQuot.exists_lift_dstarComp c.toU (fun _ hJ => perfect_of_mem c.hyp hJ) hK
+  T7FU.Asc77.AscE186.CentQuot.exists_lift_dstarComp c.toU (fun _ hJ => HM.oddGen c.hyp hJ) hK
     hMb
 
 theorem aEmpty_quotFamily (hA : ∀ J ∈ Ω, AEmpty Ω J) :
     ∀ M ∈ quotFamily Ω N, AEmpty (quotFamily Ω N) M :=
-  T7FU.Asc77.AscE186.CentQuot.aEmpty_quotFamily c.toU (fun _ hJ => perfect_of_mem c.hyp hJ) hA
+  T7FU.Asc77.AscE186.CentQuot.aEmpty_quotFamily c.toU (fun _ hJ => HM.oddGen c.hyp hJ) hA
 
 end CentQuot
 end Asc77.AscE186
@@ -207,11 +207,6 @@ namespace Asc77
 open CFSG.ClassicalInvolution.Asc77
 open CFSG.Open CFSG.ClassicalInvolution.Generic
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_W_of_hypOmega {Ω : Set (Subgroup G)}
-    (hΩ : HM Ω) (S : Sylow 2 G) :
-    ∃ W ∈ WSet Ω, W ≤ (S : Subgroup G) ∧ ∀ s ∈ (S : Subgroup G), conjSub s W = W :=
-  CFSG.ClassicalInvolution.T7FU.Asc77.exists_W_of_hypOmega (⟨hΩ, hΩ.toGen⟩) S
 
 theorem E186Cent2.quot_odd {Ω : Set (Subgroup G)} (hΩ : HM Ω) {N : Subgroup G} [N.Normal]
     (hΩ' : HM (quotFamily Ω N))
@@ -243,7 +238,7 @@ theorem MinCex.odd_quot_stand (c : MinCex Ω K S R W H) {N : Subgroup G} [N.Norm
     Sylow.mapSurjective (f := QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N) S with hSbdef
   have hSb : (Sb : Subgroup (G ⧸ N)) = (S : Subgroup G).map (QuotientGroup.mk' N) :=
     Sylow.coe_mapSurjective (f := QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N) S
-  obtain ⟨Wb, hWb, hWbS, hWbn⟩ := exists_W_of_hypOmega hΩ' Sb
+  obtain ⟨Wb, hWb, hWbS, hWbn⟩ := WSet.exists_normalized_sylow hΩ' Sb
   have hRsyl : IsSylow2In R K := hΩ.isSylow2In_of_mem_RSet_of_le hK hRR hRK
   obtain ⟨hK'Ω, z, hzK, hzK'⟩ := hK'tw
   have hR'syl : IsSylow2In R' K' := hΩ.isSylow2In_of_mem_RSet_of_le hK'Ω hR' hR'K'
@@ -296,13 +291,13 @@ theorem endgame_one (hΩ : HypOmega Ω) {H : Subgroup G} {t : G}
     (g₀ : GoodInv H t δ₀) (g₁ : GoodInv H t δ₁) (g₂ : GoodInv H t (δ₀ * δ₁))
     (hc : δ₀ * δ₁ = δ₁ * δ₀) (n₀ : conjSub δ₀ K₁ = K₁) (m₁ : conjSub δ₁ K₁ ≠ K₁) : False := by
   exact E187C.endgame_one_of hΩ.toMod.conjInvariant
-    (fun hM h => Hat2A7E.le_of_sq_mem_of_oddGen (hΩ.toMod.oddGen hM) h)
+    (fun hM h => Q3.Q3T7M.le_of_sq_mem_of_oddGen (hΩ.toMod.oddGen hM) h)
     (fun hM => hΩ.toMod.exists_orderOf_four_of_mem hM)
     (fun hK hJ hKJ hzK hzJ => hΩ.commutes_of_twin hK hJ hKJ hzK hzJ)
     (fun hK ht hw hwc => hΩ.mul_self_eq_one_of_central hK hw hwc)
     (fun hM E hN => by
       have hqs := hΩ.isQuasisimple hM
-      rcases normal_eq_top_or_le_center hqs hN with h | h
+      rcases LocalAnalysis.GLTheoremB.MovingAround.Claims139.quasisimple_normal hqs hN with h | h
       · obtain ⟨u, hu, hu4⟩ := hΩ.toMod.exists_orderOf_four_of_mem hM
         exact Or.inr ⟨⟨u, hu⟩, h ▸ Subgroup.mem_top _, by rw [Subgroup.orderOf_mk]; exact hu4⟩
       · exact Or.inl h)

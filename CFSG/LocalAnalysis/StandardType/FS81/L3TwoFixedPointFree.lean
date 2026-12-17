@@ -364,7 +364,7 @@ private theorem l3Two_exists_elementaryAbelian {X : Type*} [Group X]
   have hAcomm : IsMulCommutative A := Subgroup.commutator_self_eq_bot_iff.mp hAab
   let : CommGroup A := IsMulCommutative.instCommGroup
   let K : Subgroup A := (powMonoidHom p : A →* A).ker
-  have hKchar : K.Characteristic := CFSG.Wielandt.powMonoidHom_ker_characteristic p
+  have hKchar : K.Characteristic := power_kernel_characteristic p
   let V : Subgroup X := K.map A.subtype
   have : A.Characteristic := hAchar
   have : K.Characteristic := hKchar

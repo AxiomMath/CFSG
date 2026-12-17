@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8R95Two
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8SylowK
 import CFSG.LocalAnalysis.UniquenessCase.UC22Bridge4
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8KP0B
+import CFSG.Shared.Foundations.Catalog
 
 public section
 
@@ -102,7 +103,7 @@ theorem c8_kconf (D : Data G) (hg : C8Glob D) {V₀ V L : Subgroup G}
   refine ⟨⟨d, h1.dK⟩, ?_⟩
   exact
     { ctx :=
-        { kgroup := uc22br4_isKGroup_catalog_of_open (D.standing.kProper.isKGroup K h1.ne_top)
+        { kgroup := AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open (D.standing.kProper.isKGroup K h1.ne_top)
           l3 := c8k_l3_of_prod inf_le_left hCY hprod h1.c3 h1.p0
           ne_top := fun h => hs.setUp.mem.2.2.1 (le_inf_iff.mp (Subgroup.subgroupOf_eq_top.mp h)).2
           prod := c8k_prod_of_alt hprod

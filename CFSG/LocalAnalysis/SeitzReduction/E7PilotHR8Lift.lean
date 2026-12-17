@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourParamLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotSwapBLiftSchur
 public import CFSG.LieType.Steinberg.CentralExt.SpinPlusCentrallyClosed
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotHR8
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -36,8 +39,8 @@ theorem exists_spinGroup_mulEquiv_of_lieModel {Y : Type} [Group Y] {Kc : Subgrou
     (hm : LieModel (Kc ⧸ center Kc) .POmegaPlus 6 2 (2 * f)) :
     ∃ (F : Type) (_ : Field F) (_ : Finite F) (_ : CharP F 2), Nat.card F = 2 ^ (2 * f) ∧
       Nonempty (Kc ≃* spinGroup (quadPlus 6 F)) := by
-  obtain ⟨-, F, _, _, hF, ⟨eF⟩⟩ := statedClassicalModel_of_lieModel_POmegaPlus_E7 hm
-  have : CharP F 2 := F4Pilot.charP_two_of_natCard_eq_two_pow hF
+  obtain ⟨-, F, _, _, hF, ⟨eF⟩⟩ := ComponentClassification.RankTwoExceptional.E7Sec8.statedClassicalModel_of_lieModel_POmegaPlus hm
+  have : CharP F 2 := charTwo_of_natCard_eq_two_pow hF
   have hF4 : 4 ≤ Nat.card F := by
     rw [hF]
     calc 4 = 2 ^ 2 := by norm_num
@@ -108,7 +111,7 @@ theorem nonempty_spinGroup_mulEquiv_centralizerPerfectCore_of_omegaOvergroup {X 
     congr 1
     exact Subtype.ext (mem_centralizer_singleton_iff.1 (hDt (mem_subgroupOf.1 hd)))
   have hlist : LieModel (Kb ⧸ center Kb) .POmegaPlus 6 2 (2 * f) :=
-    hov.2.2.resolve_right (OmegaPilot.not_omegaSmall_of_ne (six_ne_four_pair f))
+    hov.2.2.resolve_right (OmegaPilot.not_omegaSmall_of_ne (six_ne_four_one f))
   obtain ⟨F, _, _, _, hF, ⟨eK⟩⟩ := exists_spinGroup_mulEquiv_of_lieModel hKb.1 hf hlist
   have hF4 : 4 ≤ Nat.card F := by
     rw [hF]
@@ -164,8 +167,8 @@ theorem nonempty_spinGroup_mulEquiv_centralizerPerfectCore_E7
     (hov : OmegaOvergroup Kb (Kb.normalizerMonoidHom ⟨_, hsN⟩) 6 f) :
     ∃ (F : Type) (_ : Field F) (_ : Finite F) (_ : CharP F 2), Nat.card F = 2 ^ (2 * f) ∧
       Nonempty (spinGroup (quadPlus 6 F) ≃* centralizerPerfectCore X) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hKc
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   have hq : 4 ≤ Nat.card K := by
     rw [hKc]
     calc 4 = 2 ^ 2 := by norm_num

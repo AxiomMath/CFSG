@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.StandardType.ZS.PrimExtBond
 import CFSG.LocalAnalysis.StandardType.ZS.PrimExtModelJ34
 import CFSG.LocalAnalysis.StandardType.ZS.ReflProductOrder
 import CFSG.LocalAnalysis.StandardType.ZS.RootMatrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.ToLin
 
 public section
 
@@ -119,7 +120,7 @@ private theorem rj34_repr_smul_sub {n : ℕ} (f : Module.Basis (Fin n) K V) {i j
     (c : K) : (fun k => f.repr (c • (f i - f j)) k) =
       c • (Pi.single i 1 - Pi.single j 1) := by
   funext k
-  rw [map_smul, map_sub, Finsupp.smul_apply, Finsupp.sub_apply, smul_eq_mul,
+  rw [map_smul, map_sub, smul_apply, sub_apply, smul_eq_mul,
     congrFun (rj34_repr_self f i) k, congrFun (rj34_repr_self f j) k]
   simp [Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
 
@@ -877,7 +878,7 @@ private theorem rj34_conclude (hp : p ≠ 2) {X : Subgroup (W ≃ₗ[ZMod p] W)}
   exact ⟨β, f, hβ, rj34_final hp hcard h2ne hβ hs0X hs1X hs2X haX hψ haeq hs0mat hs1mat hs2mat
     hr hκ hy0ne hβ0⟩
 
-private theorem rj34_exists (hp : p ≠ 2) (hW : Module.finrank (ZMod p) W = 4)
+public theorem rj34_exists (hp : p ≠ 2) (hW : Module.finrank (ZMod p) W = 4)
     {X : Subgroup (W ≃ₗ[ZMod p] W)} (hX : SplitSupport X 3) (hcard : Nat.card X = 336)
     (hF : J34Frame p X) :
     ∃ (β : ZMod p) (f : Module.Basis (Fin 4) (ZMod p) W),
@@ -921,12 +922,6 @@ private theorem rj34_exists (hp : p ≠ 2) (hW : Module.finrank (ZMod p) W = 4)
   exact rj34_conclude hp hcard h2ne hs0X hs1X hs2X haX hφ0 hφ1 hψ haeq hs0eq hs1eq h0a h1a
     h12 hcomm hs0r hs1r hs2r ha10ne hre1 hf0 hf1 hψw hr_last hs0mat hs1mat hs2mat hκ0 hκ1
 
-theorem exists_basis_eq_j34Mats_of_j34Frame (hp : p ≠ 2)
-    (hW : Module.finrank (ZMod p) W = 4) {X : Subgroup (W ≃ₗ[ZMod p] W)} (hX : SplitSupport X 3)
-    (hcard : Nat.card X = 336) (hF : J34Frame p X) :
-    ∃ (β : ZMod p) (f : Module.Basis (Fin 4) (ZMod p) W),
-      2 * β ^ 2 + β + 1 = 0 ∧ X = basisClosure f (j34Mats β) := by
-  exact rj34_exists hp hW hX hcard hF
 end CFSG.StandardType.ZS
 
 end

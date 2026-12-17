@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,7 +13,7 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 theorem lookup_orderOf_eq_two_of_conj {S : Type} [Group S] [IsSimpleGroup S]
     (hna : ∃ x y : S, x * y ≠ y * x) {σ : MulAut S} (hσ2 : σ * σ = 1) (hσ1 : σ ≠ 1) {t : S}
     (ht : σ = MulAut.conj t) : orderOf t = 2 := by
-  have hinj := mulAut_conj_injective_of_simple hna
+  have hinj := conj_injective_of_simple hna
   have ht2 : t ^ 2 = 1 := by
     apply hinj
     rw [map_pow, map_one, ← ht, sq]
@@ -22,14 +23,6 @@ theorem lookup_orderOf_eq_two_of_conj {S : Type} [Group S] [IsSimpleGroup S]
     apply hσ1
     rw [ht, map_one]
   exact orderOf_eq_prime ht2 ht1
-
-theorem lookup_fixedSubgroup_conj {S : Type} [Group S] (t : S) :
-    fixedSubgroup (MulAut.conj t : MulAut S) = centralizer ({t} : Set S) := by
-  ext x
-  rw [mem_centralizer_singleton_iff]
-  change t * x * t⁻¹ = x ↔ x * t = t * x
-  rw [mul_inv_eq_iff_eq_mul]
-  exact eq_comm
 
 theorem isComponent_map_fixedSubgroup_conj {S : Type} [Group S] {t : S} {σ : MulAut S}
     (ht : σ = MulAut.conj t) {B : Subgroup (fixedSubgroup σ)} (hB : IsComponent B) :

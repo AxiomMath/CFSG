@@ -69,7 +69,7 @@ theorem false_of_ff_nstar (h11 : C25_11 p f) (hN : NStar p f) {G : Type} [Group 
   have hδa : diagChar hp hq e ⟨a, haK⟩ = 1 := diagChar_eq_one_of_involution hp hq e haK ha2 hσ
   obtain ⟨y, hyR', hy4, hya⟩ := exists_order_four_of_isFAut hFa'
   have hy4' : y ^ 4 = 1 := by rw [← hy4]; exact pow_orderOf_eq_one y
-  have hyz : y * z = z * y := comm_z_of_mem h.hzR' hyR'
+  have hyz : y * z = z * y := Q3.Sec13.comm_uniqueInvolution h.hzR' hyR'
   have hnc4 : ∀ g : G, (g * z * g⁻¹) * y = y * (g * z * g⁻¹) → g * z * g⁻¹ = z := by
     intro g hg
     have := eq_conj_z_of_commute_order_four h (c := 1) (g := g) (y₀ := y)

@@ -6,6 +6,8 @@ import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co2Three
 import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3Three
 import CFSG.RankThree.PartTwo.Sec21.Item21Res9ProofMcL
 import CFSG.Sporadic.HNSchreier.SplitExt
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -33,7 +35,7 @@ theorem wcOn_McL_three : WCOn 3 (Carrier .McL) := by
   have : IsSimpleGroup CFSG.Blueprint.NativeSporadic.McL :=
     CFSG.Sporadic.McL.isSimpleGroup_McL
   have hcen : Subgroup.center CFSG.Blueprint.NativeSporadic.McL = ⊥ :=
-    CFSG.Sporadic.HNSchreier.center_eq_bot_of_simple
+    EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card
       (by rw [CFSG.Sporadic.McL.card_McL]; norm_num)
   exact wcOn_McL_three_of_equiv (X := CFSG.Blueprint.NativeSporadic.McL)
     ((QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot)
@@ -101,7 +103,7 @@ theorem wcOn_co3P_three :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine WCOn.of_small_centralizer (y := ⟨yPerm, yPerm_mem⟩) (Subtype.ext yPerm_pow) (f := 7)
     factorization_card_co3P_three (m := 4536) ?_ (by norm_num)
-  rw [card_centralizer_subgroup co3P ⟨yPerm, yPerm_mem⟩]
+  rw [card_centralizer_subgroup_eq co3P ⟨yPerm, yPerm_mem⟩]
   exact Cy_eq.1 ▸ Cy_eq.2
 
 /-- `Finite (Carrier .Co3)`; see `wcSporCo_finite_McL` for the reason. -/

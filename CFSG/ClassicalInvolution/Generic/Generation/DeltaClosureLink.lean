@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Generic.Generation.DeltaClosureMain
 import CFSG.ClassicalInvolution.Generic.InductionLocal
 import CFSG.ClassicalInvolution.Generic.StepMember
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -22,14 +23,6 @@ theorem SingleClassComponents.of_tags {X : Type} [Group X] {Φ : Set (Subgroup X
       t ≠ .trialityD4 → FundamentalSingleClass t (modelUniv t n p e Fact.out).D) :
     SingleClassComponents p f D :=
   fun i => hmodel (D.tag i) (D.rank i) (D.exp i) (D.isFundTag i) (hD i).1 (hD i).2
-
-theorem odd_card_galoisField (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) :
-    Odd (Nat.card (GaloisField p f)) := by
-  have hf : f ≠ 0 := by
-    rintro rfl
-    simp at hq
-  rw [GaloisField.card p f hf]
-  exact ((Fact.out : p.Prime).odd_of_ne_two hp2).pow
 
 omit [Finite G] in
 theorem exists_conj_modOddIn {a : G} (D : LieSystemData p f (LocalQuot Ω a) (localFamily Ω a))
@@ -96,7 +89,7 @@ theorem involutionLink_of_lie (hL : LocalHypotheses p f Ω A) {a : G} (haA : a �
     le_centralizingLayer (conjSub_mem_centralizingMembers hΩ hwC hMmem)
   have hU := mul_mem_oddCoreIn_of_modOddIn_eq hodd hK'z' hK'' (le_centralizingLayer hK'mem)
     hK''Y hmod
-  obtain ⟨o, ho, hoz⟩ := exists_conj_of_mul_mem (sq_eq_one hK'') (sq_eq_one hK'z')
+  obtain ⟨o, ho, hoz⟩ := exists_conj_of_mul_mem (RouteD.mul_self_of_isClassicalMember hK'') (RouteD.mul_self_of_isClassicalMember hK'z')
     (odd_card_oddCoreIn _) hU
   have hoY : o ∈ centralizingLayer Ω {a} := oddCoreIn_le _ ho
   refine ⟨K', hK'S, z', hz'A, hK'z', w⁻¹ * o⁻¹, mul_mem (inv_mem hwY) (inv_mem hoY), ?_⟩

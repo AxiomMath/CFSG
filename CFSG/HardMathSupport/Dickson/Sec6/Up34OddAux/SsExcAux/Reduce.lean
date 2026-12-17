@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.Component
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcLang.Family
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -18,44 +19,6 @@ open scoped commutatorElement
 section Embedding
 
 variable {S G : Type*} [Group S] [Group G]
-
-theorem up34_isComponentOf_comap (ι : S →* G) (hι : Function.Injective ι) {F : Subgroup S}
-    {L : Subgroup G} (hL : IsComponentOf L (F.map ι)) : IsComponentOf (L.comap ι) F := by
-  obtain ⟨hLK, hsub, hq⟩ := hL
-  have hFr : F.map ι ≤ ι.range := Subgroup.map_le_range ι F
-  have hLr : L ≤ ι.range := hLK.trans hFr
-  have hLmap : (L.comap ι).map ι = L := Subgroup.map_comap_eq_self hLr
-  have hcomapF : (F.map ι).comap ι = F := Subgroup.comap_map_eq_self_of_injective hι F
-  have hLF : L.comap ι ≤ F := by
-    have h1 : L.comap ι ≤ (F.map ι).comap ι := Subgroup.comap_mono hLK
-    rwa [hcomapF] at h1
-  have hsubF : CFSG.Open.IsSubnormal (L.comap ι) F := by
-    have h1 := isSubnormal_comap_of_injective ι hι hFr hsub
-    rwa [hcomapF] at h1
-  have e : ↥(L.comap ι) ≃* ↥L :=
-    (Subgroup.equivMapOfInjective (L.comap ι) ι hι).trans (MulEquiv.subgroupCongr hLmap)
-  exact ⟨hLF, hsubF, CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e.symm hq⟩
-
-theorem up34_map_fixSubgroup_eq (ι : S →* G) (hι : Function.Injective ι) (β : MulAut S) (y : G)
-    (hy : ∀ s, ι (β s) = y * ι s * y⁻¹) :
-    (fixSubgroup β).map ι = ι.range ⊓ Subgroup.centralizer {y} := by
-  apply le_antisymm
-  · rintro _ ⟨s, hs, rfl⟩
-    have hβs : β s = s := mem_fixSubgroup.1 hs
-    have h1 : ι s = y * ι s * y⁻¹ := by rw [← hy s, hβs]
-    have hcomm : ι s * y = y * ι s := by
-      calc ι s * y = (y * ι s * y⁻¹) * y := by rw [← h1]
-        _ = y * ι s := inv_mul_cancel_right _ _
-    exact Subgroup.mem_inf.2
-      ⟨MonoidHom.mem_range.2 ⟨s, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 hcomm⟩
-  · intro x hx
-    obtain ⟨hr, hc⟩ := Subgroup.mem_inf.1 hx
-    obtain ⟨s, rfl⟩ := MonoidHom.mem_range.1 hr
-    have hcomm : ι s * y = y * ι s := Subgroup.mem_centralizer_singleton_iff.1 hc
-    refine Subgroup.mem_map.2 ⟨s, ?_, rfl⟩
-    rw [mem_fixSubgroup]
-    apply hι
-    rw [hy s, ← hcomm, mul_inv_cancel_right]
 
 end Embedding
 
@@ -136,18 +99,6 @@ theorem perfect_le_iSup_rationalComponent
   obtain ⟨_, i, rfl⟩ := O
   exact le_iSup_of_le i (le_iSup_of_le hO le_rfl)
 
-theorem isComponentOf_rationalComponent
-    {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
-    (S : LangSetup τ L p₀) {a : Fin τ.rank → Lˣ} (hT : rootDiagUnit τ a ∈ S.D.torus)
-    (i : KernelComponent (rootCharHom a))
-    (hq : CFSG.IsQuasisimple (rationalComponent S.ρ S.Γ (rootCharHom a) i)) :
-    IsComponentOf (rationalComponent S.ρ S.Γ (rootCharHom a) i)
-      (S.Γ ⊓ Subgroup.centralizer {rootDiagUnit τ a}) := by
-  obtain ⟨hle, hsub⟩ := langSubnormal_of_mem_torus S hT i
-  obtain ⟨hperfO, hsimpO, -⟩ := hq
-  exact ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub,
-    ⟨hperfO.commutator_eq_top, hsimpO⟩⟩
-
 theorem noL34Layer_of_langSetup
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ p : ℕ}
     (S : LangSetup τ L p₀) (hp : p.Prime) {C : Type} [Group C] [Finite C]
@@ -170,15 +121,15 @@ theorem noL34Layer_of_langSetup
   intro K hK hKT
   have hfix : (fixSubgroup β).map ι =
       S.Γ ⊓ Subgroup.centralizer {rootDiagUnit τ a} := by
-    rw [up34_map_fixSubgroup_eq ι hι β _ hβ, hrange]
+    rw [LocalAnalysis.GLTheoremA.S267.Gen.map_fixSubgroup_eq_of_embedding ι hι β _ hβ, hrange]
   have hRC : ∀ i, rationalComponent S.ρ S.Γ (rootCharHom a) i ≤ ι.range := fun i =>
     hrange ▸ ((langSubnormal_of_mem_torus S hT i).1.trans inf_le_left)
   have hcomp : ∀ i, CFSG.IsQuasisimple (rationalComponent S.ρ S.Γ (rootCharHom a) i) →
       IsComponentOf ((rationalComponent S.ρ S.Γ (rootCharHom a) i).comap ι)
         (fixSubgroup β) := fun i hi => by
-    apply up34_isComponentOf_comap ι hι
+    apply StandardType.dictTr_isComponentOf_comap ι hι
     rw [hfix]
-    exact isComponentOf_rationalComponent S hT i hi
+    exact Up34Exc.isComponentOf_rationalComponent S hT i hi
   have hKd : K.map ι ≤ S.Γ ⊓ Subgroup.centralizer {rootDiagUnit τ a} := by
     rw [← hfix]
     exact Subgroup.map_mono hK.1
@@ -221,7 +172,7 @@ theorem noL34Layer_of_langSetup
     have hKc : K ≤ Subgroup.centralizer (K : Set C) := hKle.trans hM
     have hab : ∀ a ∈ K, ∀ b ∈ K, a * b = b * a := fun a ha b hb =>
       (Subgroup.mem_centralizer_iff.1 (hKc hb)) a ha
-    obtain ⟨-, -, a, b, hab'⟩ := isQuasisimple_of_open_up34 hK.2.2
+    obtain ⟨-, -, a, b, hab'⟩ := Quasithin.E2.isQuasisimple_of_open hK.2.2
     obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
     obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
     refine hab' ?_
@@ -230,7 +181,7 @@ theorem noL34Layer_of_langSetup
     exact Subtype.ext (hab a a.2 b b.2)
   obtain ⟨i, hQi, hiK⟩ := hex
   have hGsn : IsSubnormal ((rationalComponent S.ρ S.Γ (rootCharHom a) i).comap ι) K :=
-    isSubnormal_of_le_of_le (hcomp i hQi).2.1 hiK hK.1
+    Quasithin.A3.subnormal_of_le_of_le (hcomp i hQi).2.1 hiK hK.1
   have hGq : CFSG.Open.IsQuasisimple ↥((rationalComponent S.ρ S.Γ (rootCharHom a) i).comap ι) :=
     (hcomp i hQi).2.2
   have hGp : ⁅(rationalComponent S.ρ S.Γ (rootCharHom a) i).comap ι,
@@ -238,7 +189,7 @@ theorem noL34Layer_of_langSetup
         (rationalComponent S.ρ S.Γ (rootCharHom a) i).comap ι :=
     Subgroup.isPerfect_iff.1 ⟨hGq.1⟩
   have hGne : (rationalComponent S.ρ S.Γ (rootCharHom a) i).comap ι ≠ ⊥ := by
-    have := CFSG.LocalCores.isQuasisimple_nontrivial (isQuasisimple_of_open_up34 hGq)
+    have := CFSG.LocalCores.isQuasisimple_nontrivial (Quasithin.E2.isQuasisimple_of_open hGq)
     exact (Subgroup.nontrivial_iff_ne_bot _).1 this
   have hGeq : (rationalComponent S.ρ S.Γ (rootCharHom a) i).comap ι = K :=
     Lemma510Ns.eq_of_isSubnormal_of_quasisimple hK.2.2 hGsn hGp hGne
@@ -254,7 +205,7 @@ theorem noL34Layer_of_langSetup
       have : x = 1 := e.injective (by simpa using hx)
       rw [this]
       exact one_mem _)
-  exact hno i hQi (IsLThreeFour.of_mulEquiv e' hKT)
+  exact hno i hQi (I28_8.isLThreeFour_of_equiv e' hKT)
 
 end Rational
 

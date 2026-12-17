@@ -41,17 +41,6 @@ private theorem eqCov_coord_ofMul {G : Type} [Group G] {E : Subgroup G}
     eqCov_coord ρ hρ mf' (Additive.ofMul a) =
       mf'.coord (Additive.ofMul (eqCov_rho_equiv ρ hρ a)) := rfl
 
-private theorem eqCov_mulAut_congr_apply {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (φ : MulAut X) (y : Y) : (MulAut.congr e φ) y = e (φ (e.symm y)) := by
-  rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply]
-
-private theorem eqCov_mulAut_congr_symm {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (ψ : MulAut Y) (x : X) : ((MulAut.congr e).symm ψ) x = e.symm (ψ (e x)) := by
-  have h := congrArg (fun f : MulAut Y => f (e x)) (MulEquiv.apply_symm_apply (MulAut.congr e) ψ)
-  rw [eqCov_mulAut_congr_apply] at h
-  rw [← h]
-  simp
-
 private theorem eqCov_ggLin_coord {G : Type} [Group G] {E : Subgroup G} {M : Type} [Group M]
     {R : RawFrameData} {H' : Subgroup M} (ρ : ↥E →* M) (hρ : Function.Injective ρ)
     (mf' : ModelFrame H' ρ.range R) (φ : MulAut ↥E) :
@@ -65,7 +54,7 @@ private theorem eqCov_ggLin_coord {G : Type} [Group G] {E : Subgroup G} {M : Typ
       (MulAut.congr (eqCov_rho_equiv ρ hρ) φ) = φ from ?_] at h
   · exact h
   · ext a
-    rw [eqCov_mulAut_congr_apply, eqCov_mulAut_congr_apply]
+    rw [EvenSporadicStandard.Co2Std.Exclusion.mulAut_congr_apply, EvenSporadicStandard.Co2Std.Exclusion.mulAut_congr_apply]
     simp
 
 private theorem eqCov_ggLin_coord_comp {G : Type} [Group G] {E : Subgroup G} {M : Type}
@@ -158,7 +147,7 @@ private theorem eqCov_derived_comap_perfect {X R : Type*} [Group X] [Group R] (�
     refine Subgroup.commutator_le.mpr fun g₁ hg₁ g₂ hg₂ => ?_
     obtain ⟨d₁, hd₁, hz₁⟩ := hlift g₁ hg₁
     obtain ⟨d₂, hd₂, hz₂⟩ := hlift g₂ hg₂
-    have hc := CFSG.GroupTheory.commutatorElement_mul_center (x := d₁) (y := d₂) hz₁ hz₂
+    have hc := CFSG.commutatorElement_mul_center (d := d₁) (d' := d₂) hz₁ hz₂
     rw [mul_inv_cancel_left, mul_inv_cancel_left] at hc
     rw [hc]
     exact Subgroup.commutator_mem_commutator hd₁ hd₂
@@ -184,7 +173,7 @@ private theorem eqCov_mapCentralizerEq {G : Type} [Group G] [Finite G] {H E A : 
       Subgroup.mem_centralizer_iff.mp hhA a a.2
     have hconj : H.normalizerMonoidHom ⟨(a : G), (hAE.trans hEN) a.2⟩ h = h := by
       apply Subtype.ext
-      rw [normalizerMonoidHom_coe, hacomm]
+      rw [nmh_coe, hacomm]
       group
     have h1 : π (H.normalizerMonoidHom ⟨(a : G), (hAE.trans hEN) a.2⟩ h) =
         ρ (Subgroup.inclusion hAE a) * π h * (ρ (Subgroup.inclusion hAE a))⁻¹ :=
@@ -201,7 +190,7 @@ private theorem eqCov_mapCentralizerEq {G : Type} [Group G] [Finite G] {H E A : 
     have hφ_coe : ∀ (a : ↥A) (h : ↥H),
         ((φ a h : ↥H) : G) = (a : G) * (h : G) * (a : G)⁻¹ := by
       intro a h
-      rw [hφ_apply a h, normalizerMonoidHom_coe]
+      rw [hφ_apply a h, nmh_coe]
     have hramem : ∀ a : ↥A, (eqCov_restrict ρ hAE) a ∈ (eqCov_restrict ρ hAE).range := by
       intro a
       rw [MonoidHom.range_eq_map]
@@ -388,7 +377,7 @@ private theorem eqCov_isComponentOf_commutator_comap {G : Type} [Group G] [Finit
       (hYle.trans inf_le_right) a hz
     have hc : ((H.normalizerMonoidHom ⟨(a : G), (hAE.trans hEN) a.2⟩ z : ↥H) : G)
         = (a : G) * (z : G) * (a : G)⁻¹ := by
-      rw [normalizerMonoidHom_coe]
+      rw [nmh_coe]
     have hcoe : (a : G) * (z : G) * (a : G)⁻¹ = (z : G) := by rw [← hc, hfix]
     exact mul_inv_eq_iff_eq_mul.mp hcoe
   have hXq : CFSG.Open.IsQuasisimple ↥(Z.map H.subtype) :=
@@ -643,7 +632,7 @@ private theorem eqCov_rho_conj {G : Type} [Group G] {H E : Subgroup G} {M : Type
       (Subgroup.mem_normalizer_iff.mp hx (a : G)).1 a.2⟩
   have haxH : (a : G) * (x : G) * (a : G)⁻¹ ∈ H := by
     have h := (H.normalizerMonoidHom ⟨(a : G), hEN a.2⟩ x).2
-    simpa only [normalizerMonoidHom_coe] using h
+    simpa only [CFSG.nmh_coe] using h
   have hcommH : (x : G) * (a : G) * (x : G)⁻¹ * (a : G)⁻¹ ∈ H := by
     have h1 : (x : G) * (a : G) * (x : G)⁻¹ * (a : G)⁻¹ =
         (x : G) * ((a : G) * (x : G) * (a : G)⁻¹)⁻¹ := by group
@@ -751,7 +740,7 @@ private theorem eqCov_kernel_normalized_by_E {G : Type} [Group G] {H E : Subgrou
     · exact eqCov_conj_mem_kernel hEN π ρ hEq ⟨e, he⟩ hk
     · show ((H.normalizerMonoidHom ⟨(e : G), hEN he⟩ k : ↥H) : G) =
         e * (k : G) * e⁻¹
-      rw [normalizerMonoidHom_coe]
+      rw [nmh_coe]
   · intro hx
     obtain ⟨k, hk, hkx⟩ := Subgroup.mem_map.mp hx
     have hkγ := eqCov_conj_mem_kernel hEN π ρ hEq
@@ -759,7 +748,7 @@ private theorem eqCov_kernel_normalized_by_E {G : Type} [Group G] {H E : Subgrou
     have hxH : (x : G) ∈ H := by
       have h1 : ((H.normalizerMonoidHom ⟨(e : G)⁻¹, hEN (E.inv_mem he)⟩ k : ↥H) : G) ∈ H :=
         (H.normalizerMonoidHom ⟨(e : G)⁻¹, hEN (E.inv_mem he)⟩ k).2
-      rw [normalizerMonoidHom_coe] at h1
+      rw [nmh_coe] at h1
       have hkG : (k : G) = e * x * e⁻¹ := hkx
       have h2 : (e : G)⁻¹ * (k : G) * (e : G) = x := by
         rw [hkG]
@@ -767,7 +756,7 @@ private theorem eqCov_kernel_normalized_by_E {G : Type} [Group G] {H E : Subgrou
       simpa [h2] using h1
     have hkconj : H.normalizerMonoidHom ⟨(e : G)⁻¹, hEN (E.inv_mem he)⟩ k = ⟨x, hxH⟩ := by
       apply Subtype.ext
-      rw [normalizerMonoidHom_coe]
+      rw [nmh_coe]
       have hkG : (k : G) = e * x * e⁻¹ := hkx
       rw [hkG]
       group
@@ -788,7 +777,7 @@ private theorem eqCov_conj_mem_sup {G : Type} [Group G] {H E : Subgroup G} {M : 
   obtain ⟨e', he'⟩ := hmemr
   have hxeH : (e : G) * (x₀ : G) * (e : G)⁻¹ ∈ H := by
     have h := (H.normalizerMonoidHom ⟨(e : G), hEN e.2⟩ x₀).2
-    simpa only [normalizerMonoidHom_coe] using h
+    simpa only [nmh_coe] using h
   have hcH : (x₀ : G) * (e : G) * (x₀ : G)⁻¹ * (e : G)⁻¹ ∈ H := by
     have h1 : (x₀ : G) * (e : G) * (x₀ : G)⁻¹ * (e : G)⁻¹ =
         (x₀ : G) * ((e : G) * (x₀ : G) * (e : G)⁻¹)⁻¹ := by group
@@ -833,7 +822,7 @@ private theorem eqCov_conj_mem_sup {G : Type} [Group G] {H E : Subgroup G} {M : 
     have hn'' : (n'' : G) = (e : G)⁻¹ * (((e' : G) * (e : G)⁻¹)⁻¹ *
         ((x₀ : G) * (e : G) * (x₀ : G)⁻¹ * (e : G)⁻¹)) * (e : G) := by
       show ((H.normalizerMonoidHom ⟨(e : G)⁻¹, hEN (E.inv_mem e.2)⟩ k : ↥H) : G) = _
-      rw [normalizerMonoidHom_coe]
+      rw [nmh_coe]
       dsimp only [k, c]
       group
     rw [hn'']
@@ -1134,7 +1123,7 @@ private theorem eqCov_congr_ggConjAut {G : Type} [Group G] {H E : Subgroup G} {M
     MulAut.congr (eqCov_rho_equiv ρ hρ) (ggConjAut E hxN) = ggConjAut ρ.range hπxN := by
   ext b
   obtain ⟨a, rfl⟩ := (eqCov_rho_equiv ρ hρ).surjective b
-  rw [eqCov_mulAut_congr_apply]
+  rw [EvenSporadicStandard.Co2Std.Exclusion.mulAut_congr_apply]
   simp only [MulEquiv.symm_apply_apply]
   rw [show ((eqCov_rho_equiv ρ hρ) ((ggConjAut E hxN) a) : M) =
       ρ ((ggConjAut E hxN) a) from rfl]
@@ -1173,7 +1162,7 @@ private theorem eqCov_automizer_eq {G : Type} [Group G] [Finite G] {H E : Subgro
     have hcongr : MulAut.congr (eqCov_rho_equiv ρ hρ) φ = ggConjAut ρ.range hπxN := by
       ext b
       obtain ⟨a, rfl⟩ := (eqCov_rho_equiv ρ hρ).surjective b
-      rw [eqCov_mulAut_congr_apply]
+      rw [EvenSporadicStandard.Co2Std.Exclusion.mulAut_congr_apply]
       simp only [MulEquiv.symm_apply_apply]
       rw [show ((eqCov_rho_equiv ρ hρ) (φ a) : M) = ρ (φ a) from rfl]
       rw [show ((ggConjAut ρ.range hπxN) ((eqCov_rho_equiv ρ hρ) a) : M) =
@@ -1199,7 +1188,7 @@ private theorem eqCov_automizer_eq {G : Type} [Group G] [Finite G] {H E : Subgro
     have hcongr : MulAut.congr (eqCov_rho_equiv ρ hρ) (ggConjAut E hxN) = ψ := by
       ext b
       obtain ⟨a, rfl⟩ := (eqCov_rho_equiv ρ hρ).surjective b
-      rw [eqCov_mulAut_congr_apply]
+      rw [EvenSporadicStandard.Co2Std.Exclusion.mulAut_congr_apply]
       simp only [MulEquiv.symm_apply_apply]
       rw [show ((eqCov_rho_equiv ρ hρ) ((ggConjAut E hxN) a) : M) =
           ρ ((ggConjAut E hxN) a) from rfl]
@@ -1236,7 +1225,7 @@ private theorem eqCov_component_normalized {G : Type} [Group G] [Finite G] {H E 
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     apply Subgroup.eq_of_le_of_card_ge (hPmap_le e he)
     rw [Subgroup.card_map_of_injective (f := (MulAut.conj e).toMonoidHom) (MulAut.conj e).injective]
-  have hcomm := CFSG.GorensteinWalter.le_normalizer_commutator_of_le_normalizer E P P hPnorm hPnorm
+  have hcomm := normalizes_commutator_pair E P P hPnorm hPnorm
   rw [Subgroup.map_commutator]
   exact hcomm
 theorem modelFrameOfEquivCover_holds : ModelFrameOfEquivCover := by

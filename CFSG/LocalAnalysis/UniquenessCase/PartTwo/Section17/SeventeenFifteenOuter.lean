@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFifte
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFifteenSwap
 public import CFSG.GroupTheory.PCore.QuotMulAut
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.Defs
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -125,7 +126,7 @@ theorem exists_bar2_data {L N : Subgroup G} (_hLN : L ≤ N)
     QuotientGroup.mk'_surjective _, ?_, ?_⟩
   · intro x
     exact CFSG.Quasithin.mk_eq_one_iff_mem_pCoreOf x
-  · exact PartTwo.s13_barImage_isComponent (M := N) (L := L) ⟨hsub, hperf, hq⟩
+  · exact UC22.uc22p22l_barImage_isComponent (L := N) (K := L) ⟨hsub, hperf, hq⟩
 
 theorem exists_bar2_data_l3 {L N : Subgroup G} (hLN : L ≤ N)
     (hsub : CFSG.Open.IsSubnormal L N) (hperf : ⁅L, L⁆ = L)
@@ -138,7 +139,7 @@ theorem exists_bar2_data_l3 {L N : Subgroup G} (hLN : L ≤ N)
     QuotientGroup.mk'_surjective _, ?_, ?_, ?_⟩
   · intro x
     exact CFSG.Quasithin.mk_eq_one_iff_mem_pCoreOf x
-  · exact PartTwo.s13_barImage_isComponent (M := N) (L := L) ⟨hsub, hperf, hq⟩
+  · exact UC22.uc22p22l_barImage_isComponent (L := N) (K := L) ⟨hsub, hperf, hq⟩
   · exact isL3_image_bar2 hLN hsub h7
 
 @[expose] def Gap17_15_threeConj (D : Data G) (V₀ V L : Subgroup G) (r q : ℕ)

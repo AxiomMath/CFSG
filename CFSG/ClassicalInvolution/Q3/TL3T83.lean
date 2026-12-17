@@ -295,7 +295,7 @@ theorem disj_five (hS : CSetting 3 IH Ω K J) (hn : 5 ≤ n)
     · show (altExt ctx.E.emb₂ τ⁻¹ : Equiv.Perm (Fin (n + 4))) _ = _
       rw [altExt_coe, extPerm_apply_mem]
       show ctx.E.emb₂ ((τ : Equiv.Perm (Fin (n + 2)))⁻¹ ((τ : Equiv.Perm (Fin (n + 2))) y)) = _
-      rw [perm_inv_apply]
+      rw [pinv_apply_self]
   have hTT₂ : missing₁ n ⊆ (ctx.D.γ.map ctx.D.ι).map ctx.E.emb₂ := by
     intro x hx
     simp only [missing₁, Finset.mem_insert, Finset.mem_singleton] at hx

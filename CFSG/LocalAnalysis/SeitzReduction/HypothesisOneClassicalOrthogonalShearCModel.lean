@@ -45,6 +45,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfi
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -173,7 +175,7 @@ theorem kappa_sq_eq_one_of_commute_odd [Finite K] [CharP K 2] (hQ : Q.polarBilin
       have e1 : matrixProjectiveConjugationHom Q (matrixIsometryInclusion Q ⟨A, hAiso⟩) =
           MulAut.conj c := kappa_derived_eq_conj ⟨A, hAD⟩
       rw [e1]
-      have e2 := mul_conj_mul_inv_eq_conj (matrixProjectiveConjugationHom Q S) c
+      have e2 := Fischer.mul_conj_mul_inv (matrixProjectiveConjugationHom Q S) c
       rw [hβc', mul_inv_eq_iff_eq_mul] at e2
       exact e2
     have h := semilinear_commute_of_conj_eq

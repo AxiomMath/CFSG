@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3ZBLoc
 public import CFSG.ClassicalInvolution.Q3.Q3ZBModelQ
 public import CFSG.ClassicalInvolution.Q3.WeakBalance
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,16 +21,11 @@ section Hub
 
 variable {G : Type} [Group G] {K : Subgroup G} {M : Subgroup G} {Λ : StatedSp 2 F3 →* G}
 
-theorem odd_orderOf_of_cube {H : Type*} [Group H] {x : H} (h : x * x * x = 1) :
-    Odd (orderOf x) := by
-  have h1 : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one (by rw [pow_three']; exact h)
-  rcases (Nat.dvd_prime Nat.prime_three).1 h1 with h2 | h2 <;> rw [h2] <;> decide
-
 theorem IsHubLayer.mem_plane1 (hΛ : IsHubLayer (conjClass3 K) M Λ) :
     (planeGroup (stdPlane F3 2 1)).map Λ ∈ conjClass3 K := by
   obtain ⟨y, -, hy⟩ := map_planeGroup_eq_conj Λ (isHyperbolicPlane_stdPlane (K := F3) (n := 2) 1)
   rw [hy]
-  exact conjInvariant_conjClass3 K y _ hΛ.mem_plane
+  exact Q3V.Chain3.conjInvariant_conjClass3 K y _ hΛ.mem_plane
 
 theorem IsHubLayer.map_Qexp_le_locN (hΛ : IsHubLayer (conjClass3 K) M Λ) :
     Qexp.map Λ ≤ locN K (Λ tHub) := by

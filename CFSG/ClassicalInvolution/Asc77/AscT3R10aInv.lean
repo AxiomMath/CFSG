@@ -5,6 +5,14 @@ public import CFSG.ClassicalInvolution.Asc77.AscT3R10bQ8
 public import CFSG.ClassicalInvolution.Asc77.AscT3R9Main
 public import CFSG.ClassicalInvolution.Asc77.AscT3RInvA
 public import CFSG.ClassicalInvolution.Asc77.AscT3R10bSwap
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.ClassicalInvolution.Asc77.AscT3CLateCfgEng
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -22,11 +30,6 @@ open scoped MatrixGroups commutatorElement Pointwise
 
 section Pure
 
-theorem mulAut_mul_conj_mul_inv {M : Type*} [Group M] (φ : MulAut M) (x : M) :
-    φ * MulAut.conj x * φ⁻¹ = MulAut.conj (φ x) := by
-  ext y
-  simp [MulAut.conj_apply]
-
 variable {F : Type} [Field F] [Finite F]
 
 theorem mulAut_neg_one (hF : Odd (Nat.card F)) (φ : MulAut SL(2, F)) : φ (-1) = -1 := by
@@ -37,7 +40,7 @@ theorem mulAut_neg_one (hF : Odd (Nat.card F)) (φ : MulAut SL(2, F)) : φ (-1) 
       calc (-1 : SL(2, F)) * -1 = -1 * (-1)⁻¹ := by rw [neg_one_inv]
         _ = 1 := mul_inv_cancel _
     rw [this, map_one]
-  rcases sl2_sq_eq_one h2 hsq with h | h
+  rcases sl2_eq_one_or_neg_one_of_mul_self h2 hsq with h | h
   · exfalso
     have : φ (-1) = φ 1 := by rw [h, map_one]
     exact sl2_neg_one_ne_one hF (φ.injective this)
@@ -105,7 +108,7 @@ theorem Std20.r10a_RR'_le_z (d : Std20 p f K K' J S R R' W V z t) {y : G} (hyR :
       (by rw [Nat.card_zpowers, hzord]; exact hcard)
   have hy : y ∈ Subgroup.zpowers z := hzeq ▸ (⟨hyR, hyR'⟩ : y ∈ R ⊓ R')
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  exact z_zpow_cases d.viol.hzK.sq k
+  exact zpow_eq_one_or_eq d.viol.hzK.sq k
 
 end Std
 
@@ -119,7 +122,7 @@ theorem res10aInv : Res10aInv p f := by
   have hf : f ≠ 0 := by
     rintro rfl
     simp at hq
-  have hFodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField hp hq
+  have hFodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField hp hq
   have h3 : ∀ w ∈ (S : Subgroup G), w * w ∈ sec20X (CoreAssembly.conjClass K) z K K' →
       w ∈ Subgroup.normalizer (K : Set G) := (c9 h8).2.2
   obtain ⟨-, eK, u, a₂, γ, γ', σ, hu, huK, ha₂S, ha₂X, hNa₂, hNb₂, hσ2, hσ1, hphi₁, hphi₂,
@@ -137,7 +140,7 @@ theorem res10aInv : Res10aInv p f := by
     have e : u * (u⁻¹ * a₂ * u) * u⁻¹ = a₂ := by group
     rwa [huK, hK'u.2.1, e] at h
   have hR'conj : conjSub u R' = R := by
-    rw [d.late_R'_eq, late_conjSub_inf, hK'u.1, hK'u.2.2.2, d.late_R_eq]
+    rw [d.late_R'_eq, late_conjSub_infE, hK'u.1, hK'u.2.2.2, d.late_R_eq]
   have hb₂S : u⁻¹ * a₂ * u ∈ (S : Subgroup G) := S.mul_mem (S.mul_mem (S.inv_mem hu) ha₂S) hu
   have ha₂sq' : a₂ * a₂ ∈ R' := d.r9_cStar_S c8 hu huK (S.mul_mem ha₂S ha₂S) hsq₁
   have hb₂sq' : (u⁻¹ * a₂ * u) * (u⁻¹ * a₂ * u) ∈ R' :=
@@ -184,7 +187,7 @@ theorem res10aInv : Res10aInv p f := by
       rw [← map_mul, ← map_one (eta K eK)]
       congr 1
       exact Subtype.ext hz2
-    rcases sl2_sq_eq_one h2 hz1 with h | h
+    rcases sl2_eq_one_or_neg_one_of_mul_self h2 hz1 with h | h
     · exfalso
       have hmem := (eta_eq_one_iff K eK ⟨z, hzK⟩).mp h
       have hzG : z ∈ oddCoreOf K := ⟨⟨z, hzK⟩, hmem, rfl⟩
@@ -214,10 +217,10 @@ theorem res10aInv : Res10aInv p f := by
       (γ * γh) * slFieldAut (GaloisField p f) σ * (γ * γh)⁻¹ := by
     rw [phiG_mul hNa₂ hu₁N, hphi₁, phiG_of_mem_L hu₁K, ← hsb]
     have e1 : MulAut.conj sb = γ * MulAut.conj (γ⁻¹ sb) * γ⁻¹ := by
-      rw [mulAut_mul_conj_mul_inv, MulAut.apply_inv_self]
+      rw [Fischer.mul_conj_mul_inv, MulAut.apply_inv_self]
     have e2 : slFieldAut (GaloisField p f) σ * MulAut.conj (γ⁻¹ sb) =
         MulAut.conj (γ⁻¹ sb) * slFieldAut (GaloisField p f) σ := by
-      have h := mulAut_mul_conj_mul_inv (slFieldAut (GaloisField p f) σ) (γ⁻¹ sb)
+      have h := Fischer.mul_conj_mul_inv (slFieldAut (GaloisField p f) σ) (γ⁻¹ sb)
       rw [hsσ] at h
       calc slFieldAut (GaloisField p f) σ * MulAut.conj (γ⁻¹ sb)
           = (slFieldAut (GaloisField p f) σ * MulAut.conj (γ⁻¹ sb) *
@@ -271,7 +274,7 @@ theorem res10aInv : Res10aInv p f := by
   have ha₃4 : (a₂ * u₁) ^ 4 = 1 := by
     rw [show (a₂ * u₁) ^ 4 = ((a₂ * u₁) * (a₂ * u₁)) * ((a₂ * u₁) * (a₂ * u₁)) by
       simp only [pow_succ, pow_zero, one_mul, mul_assoc], ha₃sq, one_mul]
-  obtain ⟨y, hyC, hyS⟩ := d.exists_conj_into_S ha₃C (isPGroup_zpowers_of_pow_four ha₃4)
+  obtain ⟨y, hyC, hyS⟩ := d.exists_conj_into_S ha₃C (burnsideA315y_isPGroup_zpowers ha₃4)
   refine ⟨y * (a₂ * u₁) * y⁻¹, hyS, ?_, ?_, ?_⟩
   · calc y * (a₂ * u₁) * y⁻¹ * (y * (a₂ * u₁) * y⁻¹) = y * ((a₂ * u₁) * (a₂ * u₁)) * y⁻¹ := by
           group
@@ -292,16 +295,16 @@ theorem res10aInv : Res10aInv p f := by
     · have h' : conjSub y K' = K' := (d.late_conj_iff hyC).mp h
       rw [h] at hK1
       rw [h'] at hK2
-      exact ⟨hK1.congr_card (late_natCard_conjSub y R),
-        hK2.congr_card (late_natCard_conjSub y R')⟩
+      exact ⟨hK1.congr_card (NDB.NDBG.card_conjSub y R),
+        hK2.congr_card (NDB.NDBG.card_conjSub y R')⟩
     · have h' : conjSub y K' = K := by
         rcases d.late_conj_K' hyC with h'' | h''
         · exact h''
         · exact absurd (conjSub_injective y (h.trans h''.symm)) d.ne.symm
       rw [h] at hK1
       rw [h'] at hK2
-      exact ⟨hK2.congr_card ((late_natCard_conjSub y R').trans hcardRR'.symm),
-        hK1.congr_card ((late_natCard_conjSub y R).trans hcardRR')⟩
+      exact ⟨hK2.congr_card ((NDB.NDBG.card_conjSub y R').trans hcardRR'.symm),
+        hK1.congr_card ((NDB.NDBG.card_conjSub y R).trans hcardRR')⟩
 
 theorem c20_10a_of_Y (hY : Res10aY p f) : C20_10a p f :=
   c20_10a_of_res p f (res10aInv p f) hY

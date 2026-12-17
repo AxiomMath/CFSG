@@ -66,18 +66,6 @@ theorem TwE6PlusRootGen.ggTorusModelAt_twE6Plus_of_frame
   · intro j
     exact iSup_ggKGTwJ_ne hGen hp2 hn hK hσ F hv j
 
-private theorem selfCentralizing_map_mulEquiv_twE6Plus {p : ℕ} {G G' : Type} [Group G]
-    [Group G'] (e : G ≃* G') {E : Subgroup G}
-    (h : ∀ x : G, (∀ a ∈ E, x * a = a * x) → x ^ p = 1 → x ∈ E) :
-    ∀ x : G', (∀ b ∈ E.map e.toMonoidHom, x * b = b * x) → x ^ p = 1 →
-      x ∈ E.map e.toMonoidHom := by
-  intro x hx hxp
-  obtain ⟨y, rfl⟩ : ∃ y, e y = x := ⟨e.symm x, e.apply_symm_apply x⟩
-  refine Subgroup.mem_map_of_mem e.toMonoidHom (h y (fun a ha => ?_) ?_)
-  · have h1 := hx (e a) (Subgroup.mem_map_of_mem e.toMonoidHom ha)
-    exact e.injective (by rw [map_mul, map_mul]; exact h1)
-  · exact e.injective (by rw [map_pow, hxp, map_one])
-
 theorem TwE6PlusRootGen.ggTorusModelAt_recipeR_twE6Plus
     (hGen : PhiTwoTwE6GenInput) {K : Type} [Field K] [Finite K] {n p : ℕ} (hn : 2 ≤ n)
     (hK : Nat.card K = (2 ^ n) ^ 2) (hp : p.Prime) (hp5 : 5 ≤ p) (hpn : p ∣ 2 ^ n + 1)
@@ -102,7 +90,7 @@ theorem TwE6PlusRootGen.ggTorusModelAt_recipeR_twE6Plus
   have hsc' : ∀ x : graphFixedRootGroup TwistTag.E6 K σ.toRingHom,
       (∀ b ∈ E.map e.toMonoidHom, x * b = b * x) → x ^ p = 1 →
         x ∈ E.map e.toMonoidHom :=
-    selfCentralizing_map_mulEquiv_twE6Plus e hsc
+    selfCent_map_mulEquiv e hsc
   obtain ⟨F, -, hv⟩ := ExcTwE6Nons.twE6SCTorusInput_nonsplit σ hp hp5 hK hσ hpn
     (E.map e.toMonoidHom) hE' h3 hcard' hsc'
   have hmodel : GGTorusModelAt p (E.map e.toMonoidHom) :=

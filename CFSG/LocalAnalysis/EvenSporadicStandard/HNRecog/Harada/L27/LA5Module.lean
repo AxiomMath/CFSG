@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.A5Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.LA5Cyclic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -321,7 +322,7 @@ theorem no_order_five_commuting_a5_pair {W : Type*} [AddCommGroup W] [Module (ZM
       exact hFUstab f hf u huU
     have hFfix : ∀ f ∈ F, ∀ x ∈ M, (f : W ≃ₗ[ZMod 2] W) x = x :=
       perfect_trivial_on_orbit_span σ F (commutator_eq_self_of_equiv_a5 F eF) hcommF u hFU
-    obtain ⟨y, hy5⟩ := exists_orderOf_eq_five_a5
+    obtain ⟨y, hy5⟩ := exists_orderOf_five_alternatingGroup_five
     let f5 : F := eF.symm y
     have hf5ord : orderOf (f5 : W ≃ₗ[ZMod 2] W) = 5 := by
       rw [Subgroup.orderOf_coe]
@@ -567,7 +568,7 @@ theorem no_order_five_commuting_a5_pair {W : Type*} [AddCommGroup W] [Module (ZM
       calc (p : W ≃ₗ[ZMod 2] W) ((p : W ≃ₗ[ZMod 2] W) x)
           = -x := eq_neg_of_add_eq_zero_left hsum
         _ = x := hneg
-    obtain ⟨y3, hy3⟩ := exists_orderOf_eq_three_a5
+    obtain ⟨y3, hy3⟩ := exists_order_three_alt5
     let p3 : P' := eP.symm y3
     have hp3ord : orderOf (p3 : W ≃ₗ[ZMod 2] W) = 3 := by
       rw [Subgroup.orderOf_coe]

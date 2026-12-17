@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S34Ext
 public import CFSG.Quasithin.MS93.PUBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -33,7 +35,7 @@ theorem exists_isCoordAct (hβ : Function.Surjective β) (hβker : β.ker = Z.su
     (hgZ : g ∈ Subgroup.normalizer (Z : Set G)) :
     ∃ f : (ι → F) →+ (ι → F), IsCoordAct β g f := by
   choose s hs using exists_coord_eq hβ
-  let c : ↥V → ↥V := fun u => ⟨g * u * g⁻¹, conj_mem_of_mem_normalizer hgV u⟩
+  let c : ↥V → ↥V := fun u => ⟨g * u * g⁻¹, mem_normalizer_conj hgV u⟩
   have hwd : ∀ u u' : ↥V, Multiplicative.toAdd (β u) 0 = Multiplicative.toAdd (β u') 0 →
       Multiplicative.toAdd (β (c u)) 0 = Multiplicative.toAdd (β (c u')) 0 := by
     intro u u' huu'
@@ -155,7 +157,7 @@ section CharCore
 
 theorem charCore_subgroupOf (T K : Subgroup G) :
     (charCore T K).subgroupOf T = ⨅ φ : MulAut ↥T, (K.subgroupOf T).map φ.toMonoidHom :=
-  PU.map_subtype_subgroupOf _
+  map_subtype_subgroupOf_eq _
 
 theorem charCore_le_self (T K : Subgroup G) : charCore T K ≤ T := Subgroup.map_subtype_le _
 

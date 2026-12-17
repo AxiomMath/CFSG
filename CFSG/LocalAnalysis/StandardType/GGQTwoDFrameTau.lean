@@ -20,7 +20,7 @@ open CFSG.StandardType CFSG.Assembly
 
 theorem dNeg_basis (m : ℕ) (a i : Fin m) :
     dNeg m a (dBasis m i) = (if i = a then (-1 : ZMod 3) else 1) • dBasis m i := by
-  rw [dNeg, ZS.diagMap_apply_basis]
+  rw [dNeg, ZS.wMon_diagMap_apply]
   by_cases h : i = a <;> simp [h, Units.val_neg]
 
 theorem dNeg_apply_vec (m : ℕ) (a : Fin m) (v : DVec m) :

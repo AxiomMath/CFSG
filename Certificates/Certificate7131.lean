@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115AltSixInputs
+import CFSG.Mathlib.Data.Fintype.Perm
 
 public section
 
@@ -74,13 +75,10 @@ theorem foldl_set_mem (f : Perm (Fin 6) → Perm (Fin 6)) :
 
 theorem flat_apply (p : Perm (Fin 6)) (i : Fin 6) : flat p i = p i := tabOf_getD p i
 
-theorem mem_perms6 (a : Perm (Fin 6)) : a ∈ permsOfList (List.finRange 6) :=
-  mem_permsOfList_of_mem fun x _ => List.mem_finRange x
-
 theorem epsTable_get (a : Perm (Fin 6)) :
     ((permsOfList (List.finRange 6)).foldl (fun t a => t.set! (permKey a) (flat (epsPerm a)))
       (Array.replicate 46656 1))[permKey a]? = some (flat (epsPerm a)) :=
-  foldl_set_mem (fun a => flat (epsPerm a)) _ _ Array.size_replicate a (mem_perms6 a)
+  foldl_set_mem (fun a => flat (epsPerm a)) _ _ Array.size_replicate a (CFSG.mem_perms6 a)
 
 theorem epsFast_eq (a : Perm (Fin 6)) :
     epsFast a = ((permsOfList (List.finRange 6)).foldl
@@ -88,14 +86,10 @@ theorem epsFast_eq (a : Perm (Fin 6)) :
         (permKey a) 1 := by
   rw [epsFast, epsTable]
 
-theorem epsPerm_apply (a : Perm (Fin 6)) (i : Fin 6) :
-    epsPerm a i = epsFun a i := by
-  rw [epsPerm, MonoidHom.coe_mk, OneHom.coe_mk, epsEquiv_apply]
-
 theorem epsFast_apply (a : Perm (Fin 6)) (i : Fin 6) :
     epsFast a i = epsFun a i := by
   rw [epsFast_eq, Array.getD_eq_getD_getElem?, epsTable_get, Option.getD_some, flat_apply,
-    epsPerm_apply]
+    CFSG.KD.LQT.Six4099.epsPerm_apply]
 
 theorem conj_apply {σ a b : Perm (Fin 6)} (h : σ * a * σ⁻¹ = b) (j : Fin 6) :
     σ (a j) = b (σ j) := by
@@ -216,16 +210,5 @@ end CertificateChecks.Batch7131
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.QuasithinUnique.Ch1.AltSix in
-open Equiv Equiv.Perm in
-theorem certificate7131 :
-    ∀ (σ : Perm (Fin 6)) (b : Bool),
-      phi σ b (swap 0 1 * swap 1 2 * swap 2 3 * swap 4 5) =
-          swap 0 1 * swap 1 2 * swap 2 3 * swap 4 5 →
-        phi σ b (swap 0 1 * swap 2 3) = swap 0 1 * swap 2 3 →
-          b = false ∧ (σ = 1 ∨ σ = swap 0 2 * swap 1 3 ∨ σ = swap 4 5 ∨
-            σ = swap 0 2 * swap 1 3 * swap 4 5) := by
-  exact CertificateChecks.Batch7131.fix_check
 
 end Certificates

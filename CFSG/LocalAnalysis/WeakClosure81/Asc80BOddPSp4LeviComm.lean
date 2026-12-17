@@ -3,6 +3,8 @@ module
 import CFSG.RankThree.Classical.SpIsometry
 public import CFSG.RankThree.PartOne.KC.SymplecticFullCentralizerTransvection
 import CFSG.LocalAnalysis.WeakClosure81.Asc80BOddPSp4Q8
+import CFSG.LieType.SeitzGeneration.SpFourMix
+import CFSG.Shared.RankThree.PartOne.CTP.SeitzSpClosure
 
 public section
 
@@ -20,7 +22,7 @@ variable {r : ℕ} {F : Type} [Field F]
 
 private lemma spForm_sub_add_eq_zero {w v : Fin r ⊕ Fin r → F} (hwv : spForm r F w v = 0) :
     spForm r F (w - v) (w + v) = 0 := by
-  have hvw : spForm r F v w = 0 := by rw [SpSeitz.spForm_swap, hwv, neg_zero]
+  have hvw : spForm r F v w = 0 := by rw [RootPair.spForm_antisymm, hwv, neg_zero]
   have h1 : spForm r F (w - v) (w + v) =
       spForm r F w w + spForm r F w v - spForm r F v w - spForm r F v v := by
     simp only [map_add, map_sub, LinearMap.sub_apply]
@@ -33,7 +35,7 @@ theorem spEnd_shortRoot {w v : Fin r ⊕ Fin r → F} (hwv : spForm r F w v = 0)
     (y : Fin r ⊕ Fin r → F) :
     spEnd (spTransvection (w + v) s * spTransvection (w - v) (-s)) y =
       y + (2 * s) • (spForm r F y w • v + spForm r F y v • w) := by
-  have hvw : spForm r F v w = 0 := by rw [SpSeitz.spForm_swap, hwv, neg_zero]
+  have hvw : spForm r F v w = 0 := by rw [RootPair.spForm_antisymm, hwv, neg_zero]
   rw [spEnd_mul, mul_apply_eq_comp, spEnd_spTransvection, spEnd_spTransvection]
   simp only [map_add, map_sub, map_smul, LinearMap.add_apply, LinearMap.sub_apply,
     LinearMap.smul_apply, smul_eq_mul, hwv, hvw,
@@ -44,7 +46,7 @@ theorem shortRoot_inv {w v : Fin r ⊕ Fin r → F} (hwv : spForm r F w v = 0) (
     (spTransvection (w + v) s * spTransvection (w - v) (-s))⁻¹ =
       spTransvection (w + v) (-s) * spTransvection (w - v) s := by
   rw [_root_.mul_inv_rev, spTransvection_inv, spTransvection_inv, neg_neg]
-  exact SpSeitz.commute_spTransvection_of_orth (spForm_sub_add_eq_zero hwv) s (-s)
+  exact LieType.SeitzGeneration.spTransvection_comm_of_form_eq_zero (spForm_sub_add_eq_zero hwv) s (-s)
 
 theorem shortRoot_commutator {w v v' : Fin r ⊕ Fin r → F} (hwv : spForm r F w v = 0)
     (hwv' : spForm r F w v' = 0) (s t : F) :
@@ -60,9 +62,9 @@ theorem shortRoot_commutator {w v v' : Fin r ⊕ Fin r → F} (hwv : spForm r F 
         (spTransvection (w + v) s * spTransvection (w - v) (-s))⁻¹ *
         (spTransvection (w + v') t * spTransvection (w - v') (-t))⁻¹) y =
       spEnd (spTransvection w (-8 * s * t * spForm r F v v')) y
-  have hvw : spForm r F v w = 0 := by rw [SpSeitz.spForm_swap, hwv, neg_zero]
-  have hvw' : spForm r F v' w = 0 := by rw [SpSeitz.spForm_swap, hwv', neg_zero]
-  have hvv : spForm r F v' v = -spForm r F v v' := by rw [SpSeitz.spForm_swap]
+  have hvw : spForm r F v w = 0 := by rw [RootPair.spForm_antisymm, hwv, neg_zero]
+  have hvw' : spForm r F v' w = 0 := by rw [RootPair.spForm_antisymm, hwv', neg_zero]
+  have hvv : spForm r F v' v = -spForm r F v v' := by rw [RootPair.spForm_antisymm]
   have hself : ∀ x : Fin r ⊕ Fin r → F, spForm r F x x = 0 :=
     CFSG.RankThree.Classical.spForm_isAlt.self_eq_zero
   have hA1 : ∀ z, spEnd (spTransvection (w + v) s * spTransvection (w - v) (-s)) z =
@@ -112,7 +114,7 @@ theorem exists_sp_fix_of_skew {Y : Module.End F (Fin r ⊕ Fin r → F)}
   have hYuYu : spForm r F Yu Yu = 0 :=
     CFSG.RankThree.Classical.spForm_isAlt.self_eq_zero Yu
   have hYu_u : spForm r F Yu u = -κ := by
-    have h := SpSeitz.spForm_swap (r := r) (K := F) u Yu
+    have h := RootPair.spForm_antisymm (k := r) (F := F) u Yu
     rwa [← hκ] at h
   let π : Module.End F (Fin r ⊕ Fin r → F) :=
     (κ⁻¹ : F) • ((LinearMap.flip (spForm r F) Yu).smulRight u -
@@ -129,8 +131,8 @@ theorem exists_sp_fix_of_skew {Y : Module.End F (Fin r ⊕ Fin r → F)}
       inv_mul_cancel₀ hκ0, one_smul]
   have hπadj : ∀ y z, spForm r F (π y) z = spForm r F y (π z) := by
     intro y z
-    have h1 : spForm r F Yu z = -spForm r F z Yu := SpSeitz.spForm_swap (r := r) (K := F) z Yu
-    have h2 : spForm r F u z = -spForm r F z u := SpSeitz.spForm_swap (r := r) (K := F) z u
+    have h1 : spForm r F Yu z = -spForm r F z Yu := RootPair.spForm_antisymm (k := r) (F := F) z Yu
+    have h2 : spForm r F u z = -spForm r F z u := RootPair.spForm_antisymm (k := r) (F := F) z u
     rw [hπ y, hπ z]
     simp only [map_smul, map_sub, LinearMap.smul_apply, LinearMap.sub_apply, smul_eq_mul,
       smul_sub, h1, h2]
@@ -170,7 +172,7 @@ theorem exists_sp_fix_of_skew {Y : Module.End F (Fin r ⊕ Fin r → F)}
     exact hcross y (Y z)
   have hcross2 : ∀ y z, spForm r F ((1 - π) y) (π z) = 0 := by
     intro y z
-    rw [SpSeitz.spForm_swap (x := π z) (y := (1 - π) y), hcross z y, neg_zero]
+    rw [RootPair.spForm_antisymm (u := π z) (v := (1 - π) y), hcross z y, neg_zero]
   have hcrossY2 : ∀ y z, spForm r F (Y ((1 - π) y)) (π z) = 0 := by
     intro y z
     rw [hYadj, ← hπY z, hcross2 y (Y z), neg_zero]

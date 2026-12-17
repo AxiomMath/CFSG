@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.T1521SU3Zc
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -53,7 +55,7 @@ theorem exists_goodElt9 {n : ℕ} (hn3 : 3 ≤ n) (hX : IsPSU 3 2 n X)
     exact ⟨h1, h2⟩
   have hβ'2 : β' ^ 2 = 1 := by
     set y : X := (β r * r)⁻¹ with hy
-    have hc : β * MulAut.conj r * β⁻¹ = MulAut.conj (β r) := mul_conj_mul_inv β r
+    have hc : β * MulAut.conj r * β⁻¹ = MulAut.conj (β r) := Fischer.mul_conj_mul_inv β r
     have hc' : β * (MulAut.conj r)⁻¹ * β⁻¹ = (MulAut.conj (β r))⁻¹ := by
       rw [← hc]
       group

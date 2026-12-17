@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec4C8X
 public import CFSG.Quasithin.Background.S1549DL3N
 public import CFSG.Quasithin.Vol2.Ch12Sec4G2NormZorn
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -201,7 +203,7 @@ theorem false_of_derived
   have hcardB : Nat.card B₁ = Nat.card B := by
     rw [hB₁def, Subgroup.card_map_of_injective hcinj]
   have hfix : Nat.card (fixV (B₁.map ρ)) = Nat.card (fixV (B.map ρ)) := by
-    rw [hmap, fixV_map_congr,
+    rw [hmap, H11P.fixV_map_congr,
       Subgroup.card_map_of_injective (f := (ρ g).toMonoidHom) (ρ g).injective]
   exact false_of_sylow hB₁S hB₁D hB₁ne hB₁c hB₁2
     (by rw [← card_eq_idx hB₁S, hcardB, hfix]; exact hff)
@@ -222,7 +224,7 @@ theorem exists_weylEquiv
   · rw [hZ, Subgroup.card_bot] at hfix
     norm_num at hfix
   · obtain ⟨K, _, _, hK2, hR⟩ := hWeyl
-    have := charP_two_of_natCard_two hK2
+    have := charP_two_of_card_two hK2
     obtain ⟨π, β, hβ⟩ := (realizes_iff _ Lb ⊤ ⊥).1 hR
     let e₁ : V ≃* (zornO0Model (quasithinG2 K)).Mod :=
       realizeEquiv (D := zornO0Model ⁅quasithinG2 K, quasithinG2 K⁆) hβ
@@ -273,7 +275,7 @@ theorem g2DerivedNoOffender1248 :
     rw [← Subgroup.card_map_of_injective (K := B₀) g2OAct_injective, hB₀map,
       Subgroup.card_map_of_injective hφinj]
   have hfixeq : Nat.card (fixV (B₀.map (g2OAct (ZMod 2)))) = Nat.card (fixV B) := by
-    rw [hB₀map, hB'def, fixV_map_congr,
+    rw [hB₀map, hB'def, H11P.fixV_map_congr,
       Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective]
   have hV : Nat.card V = 128 := by rw [Nat.card_congr e.toEquiv, card_ModO]
   exact false_of_derived hB₀D hB₀ne hB₀c hB₀2 (by rw [hcard, hfixeq, ← hV]; exact hff)

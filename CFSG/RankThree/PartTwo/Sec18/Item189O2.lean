@@ -23,7 +23,7 @@ theorem statedClassicalModel_psl189 {X : Type} [Group X] {n p f : ℕ} [Fact p.P
   ⟨⟨Fact.out, hf, hn, h2, h3⟩, GaloisField p f, inferInstance, inferInstance,
     GaloisField.card p f (by omega),
     ⟨e.trans ((CFSG.Adapters.RankTwoModelTransports.statedProjEquivMapMk (StatedSL n _)).trans
-      (MulEquiv.subgroupCongr (PartOne.projImage_statedSL_eq_projSL n _))).symm⟩⟩
+      (MulEquiv.subgroupCongr (PGLModel.projImage_statedSL n _))).symm⟩⟩
 
 theorem statedClassicalModel_psu189 {X : Type} [Group X] {p f : ℕ} [Fact p.Prime]
     (hf : 1 ≤ f) (hq : p ^ f ≠ 2) (e : X ≃* projSU 3 p f) :

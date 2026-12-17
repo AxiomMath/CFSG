@@ -2,29 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisVQ
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisP313a
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.GHarris
 
 open CFSG Subgroup SCert CFSG.ABGLocalTools
-
-theorem mem_of_index_two_of_odd {X : Type*} [Group X] {H : Subgroup X} (hH : H.index = 2)
-    {g : X} (hg : Odd (orderOf g)) : g ∈ H := by
-  obtain ⟨k, hk⟩ := hg
-  have h : g = (g * g) ^ (k + 1) := by
-    rw [← pow_two, ← pow_mul, show 2 * (k + 1) = orderOf g + 1 by omega, pow_succ,
-      pow_orderOf_eq_one, one_mul]
-  rw [h]
-  exact pow_mem (mul_self_mem_of_index_two hH g) _
-
-theorem eq_one_of_odd_of_pow_two_pow {X : Type*} [Monoid X] {g : X} (hg : Odd (orderOf g))
-    {k : ℕ} (h : g ^ 2 ^ k = 1) : g = 1 := by
-  obtain ⟨b, -, hb⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h)
-  rcases b with _ | b
-  · rwa [pow_zero, orderOf_eq_one_iff] at hb
-  · rw [hb] at hg
-    exact absurd hg (Nat.not_odd_iff_even.mpr (Nat.even_pow.mpr ⟨even_two, b.succ_ne_zero⟩))
 
 theorem SCert.SE.d_eq_zero_of_comm : ∀ s : SE, s * invRep 1 = invRep 1 * s →
     s * invRep 2 = invRep 2 * s → s.d = 0 := by
@@ -41,7 +25,7 @@ variable (D : GHSylow Y)
 theorem eq_one_of_odd_comm_Y (hC : GorensteinHaradaThmCInput) (hO : pPrimeCore 2 Y = ⊥)
     (hz : ∀ y : Y, y * D.z = D.z * y) {c : Y} (hodd : Odd (orderOf c))
     (ht : c * D.t = D.t * c) (ha : c * D.a1l = D.a1l * c) : c = 1 := by
-  have hcY : c ∈ D.Y1 := mem_of_index_two_of_odd (D.index_centralizer_l hO hz) hodd
+  have hcY : c ∈ D.Y1 := mem_of_odd_of_index_two (D.index_centralizer_l hO hz) hodd
   set w := D.piX ⟨c, hcY⟩ with hw
   have hwodd : Odd (orderOf w) := by
     have h1 : orderOf w ∣ orderOf (⟨c, hcY⟩ : D.Y1) := orderOf_map_dvd _ _
@@ -67,7 +51,7 @@ theorem eq_one_of_odd_comm_Y (hC : GorensteinHaradaThmCInput) (hO : pPrimeCore 2
       have hwE := D.centralizes_Et hwodd hZ fun e he => hEn.conj_mem e he w
       have hwmem : w ∈ D.Et := hCE (mem_centralizer_iff.mpr fun e he => (hwE e he).symm)
       obtain ⟨k, hk⟩ := ((D.sylowXt hO hz).isPGroup.to_le (D.Et_le hO hz)) ⟨w, hwmem⟩
-      exact eq_one_of_odd_of_pow_two_pow hwodd (k := k) (congrArg Subtype.val hk)
+      exact eq_one_of_odd_of_pow hwodd (k := k) (congrArg Subtype.val hk)
   have hcl : (⟨c, hcY⟩ : D.Y1) ∈ zpowers D.lY := by
     rw [← QuotientGroup.ker_mk' (zpowers D.lY)]
     exact hw1
@@ -75,7 +59,7 @@ theorem eq_one_of_odd_comm_Y (hC : GorensteinHaradaThmCInput) (hO : pPrimeCore 2
   have h4 : (⟨c, hcY⟩ : D.Y1) ^ 2 ^ 2 = 1 := by
     rw [← hk, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← D.orderOf_lY,
       pow_orderOf_eq_one, one_zpow]
-  exact eq_one_of_odd_of_pow_two_pow hodd (k := 2) (congrArg Subtype.val h4)
+  exact eq_one_of_odd_of_pow hodd (k := 2) (congrArg Subtype.val h4)
 
 end GHSylow
 
@@ -153,7 +137,7 @@ theorem centralizer_V_eq_Q (hC : GorensteinHaradaThmCInput) (hOM : pPrimeCore 2 
     D.S.maximal_isPGroup.eq_of_ge
       (hP.to_sup_of_normal_left' D.S.isPGroup D.S_le_normalizer_centralizer_V) le_sup_right
   intro g hg
-  have hgS : g ∈ (D.S : Subgroup G) := hle ▸ mem_sup_left hg
+  have hgS : g ∈ (D.S : Subgroup G) := hle ▸ Subgroup.mem_sup_left hg
   obtain ⟨s, rfl⟩ := D.exists_toG hgS
   have hgV := mem_centralizer_iff.mp hg
   refine (D.toG_mem_Q_iff).mpr (SE.d_eq_zero_of_comm s ?_ ?_)

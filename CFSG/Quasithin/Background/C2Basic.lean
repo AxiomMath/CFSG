@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Background.B6Defs
 public import CFSG.Quasithin.Background.A3StructureKGroup
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,17 +21,12 @@ variable {G : Type} [Group G]
 
 namespace C2Basic
 
-theorem kGroup_of_injective {A B : Type} [Group A] [Group B] (f : A →* B)
-    (hf : Function.Injective f) (hB : CFSG.SectionRank.IsKGroupCat B) :
-    CFSG.SectionRank.IsKGroupCat A :=
-  (hB.subgroup f.range).of_mulEquiv (MonoidHom.ofInjective hf)
-
 end C2Basic
 
 theorem IsSQTKIn.mono [Finite G] {H M : Subgroup G} (h : IsSQTKIn H) (hM : M ≤ H) :
     IsSQTKIn M := by
   refine ⟨sqt_iff.mpr fun q hq hq2 => ?_,
-    C2Basic.kGroup_of_injective (Subgroup.inclusion hM) (Subgroup.inclusion_injective hM) h.2⟩
+    C1GN.kGroup_of_injective (Subgroup.inclusion hM) (Subgroup.inclusion_injective hM) h.2⟩
   exact (pRank_top_le_of_injective hq.one_lt (Subgroup.inclusion hM)
     (Subgroup.inclusion_injective hM)).trans (sqt_iff.mp h.1 q hq hq2)
 
@@ -57,7 +53,7 @@ theorem le_of_isSignalizer_of_isTwoRadicalIn {H R S : Subgroup G} (hR : IsTwoRad
   have hPR : P ≤ R := by
     by_contra hnot
     have hlt : R < P := lt_of_le_of_ne le_sup_right (fun h => hnot (h ▸ le_rfl))
-    obtain ⟨x, hxP, hxN, hxR⟩ := A4.exists_mem_normalizer_not_mem hPp hlt
+    obtain ⟨x, hxP, hxN, hxR⟩ := exists_mem_normalizer_ssub_twoGroup hPp hlt
     have hQ : (P ⊓ (H ⊓ Subgroup.normalizer (R : Set G))) ≤ R := by
       have hle : P ⊓ (H ⊓ Subgroup.normalizer (R : Set G)) ≤
           pCoreOf 2 (H ⊓ Subgroup.normalizer (R : Set G)) :=
@@ -129,7 +125,7 @@ theorem c1_2_four {M L R : Subgroup G} (hL : L = oTwoUpper L) (hLM : L ≤ M)
     refine ⟨hRM, hR1, le_antisymm (le_pCoreOf_inf_normalizer hRM hRp) ?_⟩
     set Q := pCoreOf 2 (M ⊓ Subgroup.normalizer (R : Set G)) with hQ
     have hRmax : IsMaxSignalizer M L R :=
-      (a4_2_4 hL (A4.subnormal_of_normal hLM hLn) R).mpr hR
+      (a4_2_4 hL (A3.subnormal_of_normal hLM hLn) R).mpr hR
     have hLR : L ≤ Subgroup.normalizer (R : Set G) := hRmax.1.2.2
     have hLNM : L ≤ M ⊓ Subgroup.normalizer (R : Set G) := le_inf hLM hLR
     have hLQ : L ≤ Subgroup.normalizer (Q : Set G) := hLNM.trans (le_normalizer_pCoreOf 2 _)
@@ -155,39 +151,14 @@ section Glue
 
 variable {G : Type*} [Group G]
 
-theorem isSubnormal_iff_subgroupOf {L X : Subgroup G} (hLX : L ≤ X) :
-    IsSubnormal L X ↔ (L.subgroupOf X).IsSubnormal := by
-  constructor
-  · intro h
-    have := A4.subnormal_subgroupOf X h
-    rw [Subgroup.subgroupOf_self] at this
-    exact A3.subnormal_top_iff.mp this
-  · intro h
-    have h1 := A3.subnormal_top_iff.mpr h
-    have h2 := A3.subnormal_map X.subtype h1
-    rwa [Subgroup.map_subgroupOf_eq_of_le hLX, Subgroup.map_top, Subgroup.range_subtype] at h2
-
 theorem IsBlock2.isSubnormal {X L : Subgroup G} (h : IsBlock2 X L) : IsSubnormal L X :=
-  (isSubnormal_iff_subgroupOf h.2.1).mpr h.2.2
+  (IsSubnormal.iff_subgroupOf h.2.1).mpr h.2.2
 
 theorem conjByElt_le_conjClosure {L M : Subgroup G} {m : G} (hm : m ∈ M) :
     conjByElt m L ≤ conjClosure L M := by
   intro x hx
   obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.mp hx
   exact mem_conjClosure hm hz
-
-theorem perfect_conjClosure {L M : Subgroup G} (hL : ⁅L, L⁆ = L) :
-    ⁅conjClosure L M, conjClosure L M⁆ = conjClosure L M := by
-  refine le_antisymm (Subgroup.commutator_le.mpr fun a ha b hb => ?_) ?_
-  · exact (conjClosure L M).mul_mem ((conjClosure L M).mul_mem
-      ((conjClosure L M).mul_mem ha hb) ((conjClosure L M).inv_mem ha)) ((conjClosure L M).inv_mem hb)
-  · refine conjClosure_le fun m hm z hz => ?_
-    have hz' : z ∈ ⁅L, L⁆ := by rw [hL]; exact hz
-    have h1 : conjByElt m ⁅L, L⁆ ≤ ⁅conjClosure L M, conjClosure L M⁆ := by
-      unfold conjByElt
-      rw [Subgroup.map_commutator]
-      exact Subgroup.commutator_mono (conjByElt_le_conjClosure hm) (conjByElt_le_conjClosure hm)
-    exact h1 ⟨z, hz', rfl⟩
 
 end Glue
 

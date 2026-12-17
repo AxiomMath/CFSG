@@ -4,6 +4,7 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.GroupTheory.Rank
 public import Mathlib.Algebra.Group.ConjFinite
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -95,14 +96,6 @@ theorem cfInner_eq_zero_of_disjoint_support {f h : α → ℂ}
 
 end Inner
 
-theorem card_setOf_isConj_mul_card_centralizer (a : G) :
-    Nat.card {g : G | IsConj g a} * Nat.card (Subgroup.centralizer ({a} : Set G)) = Nat.card G := by
-  have hsub : {g : G | IsConj g a} = MulAction.orbit (ConjAct G) a := by
-    ext g; simp [ConjAct.mem_orbit_conjAct]
-  rw [hsub, Subgroup.nat_card_centralizer_nat_card_stabilizer, Nat.card_coe_set_eq,
-    ← MulAction.index_stabilizer, mul_comm, Subgroup.card_mul_index]
-  exact Nat.card_congr ConjAct.ofConjAct.toEquiv
-
 variable [Fintype G]
 
 theorem cfInner_self_eq_sum_over_reps {A : Set G} {f : G → ℂ} (hf : f ∈ classFun G)
@@ -149,5 +142,34 @@ theorem cfInner_self_eq_sum_over_reps {A : Set G} {f : G → ℂ} (hf : f ∈ cl
     exact_mod_cast congrArg (Nat.cast : ℕ → ℂ) (card_setOf_isConj_mul_card_centralizer a)
   field_simp
   linear_combination F a * hcC
+
+end CFSG.FeitThompson
+
+end
+
+namespace CFSG.FeitThompson
+open scoped ComplexConjugate
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {G : Type*} [Group G] [Fintype G]
+
+omit [Group G] in
+public theorem cfInner_one_right (f : G → ℂ) :
+    cfInner f (1 : G → ℂ) = (Nat.card G : ℂ)⁻¹ * ∑ g : G, f g := by
+  simp [cfInner_def]
+
+end CFSG.FeitThompson
+
+namespace CFSG.FeitThompson
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {G : Type*} [Group G] [Fintype G]
+
+public theorem sum_norm_sq_of_cfInner_self_eq_one {χ : G → ℂ} (hχ : cfInner χ χ = 1) :
+    ∑ g : G, ‖χ g‖ ^ 2 = (Nat.card G : ℝ) := by
+  have hcard : (Nat.card G : ℂ) ≠ 0 := by simp
+  rw [cfInner_self_eq_sum_norm_sq, inv_mul_eq_one₀ hcard] at hχ
+  have h : ((∑ g : G, ‖χ g‖ ^ 2 : ℝ) : ℂ) = ((Nat.card G : ℝ) : ℂ) := by push_cast; exact hχ.symm
+  exact_mod_cast h
 
 end CFSG.FeitThompson

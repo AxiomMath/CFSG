@@ -54,7 +54,7 @@ theorem exists_sylow_complement [Finite G] {c : NatCoord T H z} {W : Subgroup G}
     sup_le hW₀H (sup_le (Subgroup.zpowers_le.2 hrK.1) (Subgroup.zpowers_le.2 haK.1))
   set Q : Subgroup G := span3 w ⊔ (Subgroup.zpowers (a * b) ⊔ Subgroup.zpowers a) with hQ
   have hQle : Nat.card Q ≤ 64 :=
-    (card_sup_le_of_le_normalizer hDN).trans
+    (RankThree.PartTwo.Sec21.FF81.S57.card_sup_le hDN).trans
       (Nat.mul_le_mul (card_span3_le' hS) (card_dihedral_le ha2 hb2 hr4))
   choose u hu hut using exists_mem_span3_top_eq hS
   have hdQ : ∀ p : Fin 4 × Fin 2, (a * b) ^ (p.1 : ℕ) * a ^ (p.2 : ℕ) ∈ Q := fun p =>

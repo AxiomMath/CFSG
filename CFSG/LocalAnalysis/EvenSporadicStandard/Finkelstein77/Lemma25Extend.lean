@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Finkelstein77.Lemma25Dihedral
 public import Mathlib.RingTheory.Int.Basic
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -100,19 +101,15 @@ theorem exists_dvd_mul_add {m : ℤ} (hm : Odd m) (n : ℕ) (b : ℤ) :
   obtain ⟨u, v, huv⟩ := hc
   exact ⟨-b * u, b * v, by linear_combination (-b) * huv⟩
 
-theorem conj_involution_cancel {s : G} (hs2 : s * s = 1) (g : G) : s * (s * g * s) * s = g := by
-  calc s * (s * g * s) * s = (s * s) * g * (s * s) := by group
-    _ = g := by rw [hs2, one_mul, mul_one]
-
 theorem conj_rot_mem {e : ℕ} {w t s : G} (hd : BareDatum e w t) (hs2 : s * s = 1)
     (hsn : ∀ d ∈ dsub w t, s * d * s ∈ dsub w t) (he : 1 ≤ e) : s * w * s ∈ zpowers w := by
-  have hmemD : s * w * s ∈ dsub w t := hsn w (mem_sup_left (mem_zpowers w))
+  have hmemD : s * w * s ∈ dsub w t := hsn w (Subgroup.mem_sup_left (mem_zpowers w))
   obtain ⟨i, h | h⟩ := (hd.mem_dsub_iff).mp hmemD
   · rw [h]; exact zpow_mem_zpowers w i
   · exfalso
     have h1 : (s * w * s) * (s * w * s) = 1 := by rw [h]; exact hd.refl_sq i
     have h2 : w * w = 1 := by
-      have hc := conj_involution_cancel hs2 (w * w)
+      have hc := invol_conj_invol hs2 (w * w)
       have e1 : s * (w * w) * s = (s * w * s) * (s * w * s) := by
         calc s * (w * w) * s = s * w * (s * s) * w * s := by rw [hs2]; group
           _ = (s * w * s) * (s * w * s) := by group
@@ -139,11 +136,11 @@ theorem conj_zpow_rot {w s : G} (hs2 : s * s = 1) {κ : ℤ} (hκ : w ^ κ = s *
 theorem conj_refl_eq {e : ℕ} {w t s : G} (hd : BareDatum e w t) (hs2 : s * s = 1)
     (hsn : ∀ d ∈ dsub w t, s * d * s ∈ dsub w t) {κ : ℤ} (hκ : w ^ κ = s * w * s) :
     ∃ a : ℤ, s * t * s = w ^ a * t := by
-  obtain ⟨i, h | h⟩ := (hd.mem_dsub_iff).mp (hsn t (mem_sup_right (mem_zpowers t)))
+  obtain ⟨i, h | h⟩ := (hd.mem_dsub_iff).mp (hsn t (Subgroup.mem_sup_right (mem_zpowers t)))
   · exfalso
     apply hd.t_not_mem
     have ht : t = w ^ (κ * i) :=
-      calc t = s * (s * t * s) * s := (conj_involution_cancel hs2 t).symm
+      calc t = s * (s * t * s) * s := (invol_conj_invol hs2 t).symm
         _ = s * w ^ i * s := by rw [h]
         _ = w ^ (κ * i) := conj_zpow_rot hs2 hκ i
     rw [ht]
@@ -161,7 +158,7 @@ theorem kappa_odd {e : ℕ} {w t s : G} (hd : BareDatum e w t) (hs2 : s * s = 1)
       have e1 : (2 * m * ((2 ^ e : ℕ) : ℤ)) = ((2 ^ (e + 1) : ℕ) : ℤ) * m := by push_cast; ring
       rw [e1, zpow_mul, zpow_natCast, hd.w_pow_order, one_zpow]
     apply hd.center_ne_one
-    calc w ^ (2 ^ e) = s * (s * w ^ (2 ^ e) * s) * s := (conj_involution_cancel hs2 _).symm
+    calc w ^ (2 ^ e) = s * (s * w ^ (2 ^ e) * s) * s := (invol_conj_invol hs2 _).symm
       _ = 1 := by rw [h1, mul_one, hs2]
   · exact ⟨m, hm⟩
 
@@ -189,7 +186,7 @@ theorem a_odd {e : ℕ} {w t s : G} (hd : BareDatum e w t) (hs2 : s * s = 1)
   obtain ⟨e₀, rfl⟩ : ∃ e₀, e = e₀ + 1 := ⟨e - 1, by omega⟩
   have h1D : (1 : G) ∈ dsub w t := one_mem _
   have h1fix : s * 1 * s = 1 := by rw [mul_one]; exact hs2
-  have hcD : w ^ (2 ^ (e₀ + 1)) ∈ dsub w t := mem_sup_left (pow_mem (mem_zpowers w) _)
+  have hcD : w ^ (2 ^ (e₀ + 1)) ∈ dsub w t := Subgroup.mem_sup_left (pow_mem (mem_zpowers w) _)
   have hc_fix : s * w ^ (2 ^ (e₀ + 1)) * s = w ^ (2 ^ (e₀ + 1)) := by
     have := (fixed_zpow_iff hd hs2 hκ ((2 ^ (e₀ + 1) : ℕ) : ℤ)).mpr
       ⟨m, by rw [hm]; push_cast; ring⟩
@@ -197,7 +194,7 @@ theorem a_odd {e : ℕ} {w t s : G} (hd : BareDatum e w t) (hs2 : s * s = 1)
   have hm_odd : Odd m := by
     by_contra hnodd
     obtain ⟨n, hn⟩ := Int.not_odd_iff_even.mp hnodd
-    have hrD : w ^ (2 ^ e₀) ∈ dsub w t := mem_sup_left (pow_mem (mem_zpowers w) _)
+    have hrD : w ^ (2 ^ e₀) ∈ dsub w t := Subgroup.mem_sup_left (pow_mem (mem_zpowers w) _)
     have hr_fix : s * w ^ (2 ^ e₀) * s = w ^ (2 ^ e₀) := by
       have := (fixed_zpow_iff hd hs2 hκ ((2 ^ e₀ : ℕ) : ℤ)).mpr
         ⟨n, by rw [hm, hn]; push_cast; ring⟩
@@ -273,8 +270,8 @@ theorem exists_reflection_order_zero {w t s : G} (hd : BareDatum 0 w t) (hs2 : s
     ∃ t₀ ∈ dsub w t, t₀ * t₀ = 1 ∧ orderOf (t₀ * s) = 2 ^ (0 + 2) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hw2 : w * w = 1 := by simpa [sq] using hd.w_pow_order
-  have hwD : w ∈ dsub w t := mem_sup_left (mem_zpowers w)
-  have htD : t ∈ dsub w t := mem_sup_right (mem_zpowers t)
+  have hwD : w ∈ dsub w t := Subgroup.mem_sup_left (mem_zpowers w)
+  have htD : t ∈ dsub w t := Subgroup.mem_sup_right (mem_zpowers t)
   have hw1 : w ≠ 1 := by
     intro h
     have := hd.order_w
@@ -321,7 +318,7 @@ theorem exists_datum_succ (hconj : ∀ g u, u ∈ 𝒞 → g * u * g⁻¹ ∈ �
   · obtain ⟨t₀, ht₀, ht₀2, hord⟩ := exists_reflection_order_zero hd.toBareDatum hs2 hsn hfix
     exact ⟨_, _, datum_extend hconj hd hs𝒞 hs2 hsn ht₀ ht₀2 hord⟩
   · have hord := orderOf_mul_refl hd.toBareDatum hs2 hsn hfix he
-    exact ⟨_, _, datum_extend hconj hd hs𝒞 hs2 hsn (mem_sup_right (mem_zpowers t))
+    exact ⟨_, _, datum_extend hconj hd hs𝒞 hs2 hsn (Subgroup.mem_sup_right (mem_zpowers t))
       hd.t_sq hord⟩
 
 end CFSG.EvenSporadicStandard.Finkelstein77.Lemma25Proof

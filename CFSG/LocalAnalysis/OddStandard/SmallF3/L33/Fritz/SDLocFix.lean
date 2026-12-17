@@ -26,7 +26,7 @@ private theorem actX_gen_xy :
   rw [h, ctx.actX_of_mem_L]
 
 private theorem actX_gen_t : ctx.actX t = 1 :=
-  (ctx.actX_eq_one_iff SD.t_mem_C).mpr (Or.inr rfl)
+  (ctx.actX_eq_one_iff t_mem_C).mpr (Or.inr rfl)
 
 private theorem actX_mem_closure_iff {gens : Set X} {T : Set (MulAut ↥L)}
     (hgens : ∀ g ∈ gens, g ∈ centralizer ({t} : Set X))
@@ -121,7 +121,7 @@ theorem actX_mem_normalizer_E1 {n : X}
     rcases hg with rfl | rfl | rfl | rfl
     · exact ctx.L_le_centralizer (ctx.A.R_le_L ctx.S.z_mem)
     · exact ctx.L_le_centralizer (ctx.A.R_le_L ctx.S.y₀_mem)
-    · exact SD.t_mem_C
+    · exact t_mem_C
     · exact ctx.k_mem_centralizer
   · intro g hg
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
@@ -154,7 +154,7 @@ theorem actX_mem_normalizer_E2 {n : X}
     rcases hg with rfl | rfl | rfl | rfl
     · exact ctx.L_le_centralizer (ctx.A.R_le_L ctx.S.z_mem)
     · exact ctx.L_le_centralizer (ctx.A.R_le_L (mul_mem ctx.S.x₀_mem ctx.S.y₀_mem))
-    · exact SD.t_mem_C
+    · exact t_mem_C
     · exact ctx.k_mem_centralizer
   · intro g hg
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg

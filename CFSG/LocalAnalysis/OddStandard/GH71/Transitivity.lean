@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Proofs12
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L121Coprime
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Conj
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Stmt12
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -47,20 +49,20 @@ theorem transitivity {z : G} {S : Subgroup G} (h812 : IVK_8_12_ly) (ctx : Stage2
     refine lt_of_le_of_ne inf_le_left (fun h => ?_)
     have hAB' : A ≤ B := inf_eq_left.mp h
     have : B = A := hA.2.2.2 B le_top hBpg hB.2.2.1 hAB'
-    exact hnc ⟨1, one_mem _, by rw [conjugate_one]; exact this⟩
+    exact hnc ⟨1, one_mem _, by rw [SmallF3.Omega.sec5b517_conjugate_one]; exact this⟩
   have hYB : A ⊓ B < B := by
     refine lt_of_le_of_ne inf_le_right (fun h => ?_)
     have hBA : B ≤ A := inf_eq_right.mp h
     have : A = B := hB.2.2.2 A le_top hApg hA.2.2.1 hBA
-    exact hnc ⟨1, one_mem _, by rw [conjugate_one]; exact this.symm⟩
+    exact hnc ⟨1, one_mem _, by rw [SmallF3.Omega.sec5b517_conjugate_one]; exact this.symm⟩
   have hSY : S ≤ normalizer ((A ⊓ B : Subgroup G) : Set G) := fun s hs =>
     inf_normalizer_le_normalizer_inf ⟨hA.2.2.1 hs, hB.2.2.1 hs⟩
   have hSN : S ≤ normalizer ((normalizer ((A ⊓ B : Subgroup G) : Set G) : Subgroup G) : Set G) :=
     fun s hs => Subgroup.le_normalizer (hSY hs)
   have hVA : A ⊓ B < A ⊓ normalizer ((A ⊓ B : Subgroup G) : Set G) :=
-    lt_inf_normalizer_of_lt h3 hApg hYA
+    lt_inf_normalizer_of_lt' h3 hApg hYA
   have hVB : A ⊓ B < B ⊓ normalizer ((A ⊓ B : Subgroup G) : Set G) :=
-    lt_inf_normalizer_of_lt h3 hBpg hYB
+    lt_inf_normalizer_of_lt' h3 hBpg hYB
   obtain ⟨D_A, hDA, hVAD⟩ := exists_maxSInv_above (r := 3) (S := S)
     (H := normalizer ((A ⊓ B : Subgroup G) : Set G))
     (W := A ⊓ normalizer ((A ⊓ B : Subgroup G) : Set G)) inf_le_right (hApg.to_le inf_le_left)
@@ -74,9 +76,9 @@ theorem transitivity {z : G} {S : Subgroup G} (h812 : IVK_8_12_ly) (ctx : Stage2
   obtain ⟨E_B, hEB, hDBE⟩ :=
     exists_maxSInv_above (r := 3) (S := S) (H := ⊤) (W := D_B) le_top hDB.2.1 hDB.2.2.1
   have hltA : Nat.card ↥(A ⊓ B) < Nat.card ↥(A ⊓ E_A) :=
-    card_lt_of_lt' (lt_of_lt_of_le hVA (le_inf inf_le_left (hVAD.trans hDAE)))
+    r889_card_lt_of_lt (lt_of_lt_of_le hVA (le_inf inf_le_left (hVAD.trans hDAE)))
   have hltB : Nat.card ↥(A ⊓ B) < Nat.card ↥(B ⊓ E_B) :=
-    card_lt_of_lt' (lt_of_lt_of_le hVB (le_inf inf_le_left (hVBD.trans hDBE)))
+    r889_card_lt_of_lt (lt_of_lt_of_le hVB (le_inf inf_le_left (hVBD.trans hDBE)))
   obtain ⟨cA, hcA, hEAeq⟩ := key A E_A hA hEA hltA
   obtain ⟨cB, hcB, hEBeq⟩ := key B E_B hB hEB hltB
   have hHne : normalizer ((A ⊓ B : Subgroup G) : Set G) ≠ ⊤ :=
@@ -86,20 +88,20 @@ theorem transitivity {z : G} {S : Subgroup G} (h812 : IVK_8_12_ly) (ctx : Stage2
   have hEAc : MaxSInv 3 S ⊤ (conjugate E_A c) := maxSInv_top_conjugate hcC hEA
   have hDBle : D_B ≤ conjugate E_A c := by
     rw [hDBeq]
-    exact conjugate_mono hDAE c
+    exact C3.Layer1.Back.conjugate_le_conjugate' hDAE c
   have hltC : Nat.card ↥(A ⊓ B) < Nat.card ↥(E_B ⊓ conjugate E_A c) :=
-    card_lt_of_lt' (lt_of_lt_of_le hVB (le_inf (hVBD.trans hDBE) (hVBD.trans hDBle)))
+    r889_card_lt_of_lt (lt_of_lt_of_le hVB (le_inf (hVBD.trans hDBE) (hVBD.trans hDBle)))
   obtain ⟨c₂, hc₂, hc₂eq⟩ := key E_B (conjugate E_A c) hEB hEAc hltC
   apply hnc
   refine ⟨cA * c * (cB * c₂)⁻¹, mul_mem (mul_mem hcA hcC) (inv_mem (mul_mem hcB hc₂)), ?_⟩
   have h1 : conjugate A (cA * c) = conjugate B (cB * c₂) := by
-    calc conjugate A (cA * c) = conjugate (conjugate A cA) c := (conjugate_conjugate A cA c).symm
+    calc conjugate A (cA * c) = conjugate (conjugate A cA) c := (GF2Type.CenterFour.cj_conj_conj A cA c).symm
       _ = conjugate E_A c := by rw [← hEAeq]
       _ = conjugate E_B c₂ := hc₂eq
       _ = conjugate (conjugate B cB) c₂ := by rw [← hEBeq]
-      _ = conjugate B (cB * c₂) := conjugate_conjugate B cB c₂
-  calc B = conjugate (conjugate B (cB * c₂)) (cB * c₂)⁻¹ := (conjugate_inv_conjugate B _).symm
+      _ = conjugate B (cB * c₂) := GF2Type.CenterFour.cj_conj_conj B cB c₂
+  calc B = conjugate (conjugate B (cB * c₂)) (cB * c₂)⁻¹ := (Quasithin.H13.conjugate_conjugate_inv' B _).symm
     _ = conjugate (conjugate A (cA * c)) (cB * c₂)⁻¹ := by rw [h1]
-    _ = conjugate A (cA * c * (cB * c₂)⁻¹) := conjugate_conjugate _ _ _
+    _ = conjugate A (cA * c * (cB * c₂)⁻¹) := GF2Type.CenterFour.cj_conj_conj _ _ _
 
 end CFSG.OddStandard.GH71

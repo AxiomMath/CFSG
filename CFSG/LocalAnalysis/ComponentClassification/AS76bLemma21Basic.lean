@@ -5,6 +5,15 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Basic
 public import CFSG.LocalAnalysis.ComponentClassification.SolvableKernelContainment
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,51 +34,11 @@ theorem assemblyOddCore_characteristic (H : Type*) [Group H] [Finite H] :
     (CFSG.Assembly.oddCore H).Characteristic :=
   CFSG.DisconnectedInvolutionGraph.Helpers.oddCore_characteristic
 
-theorem le_assemblyOddCore {H : Type*} [Group H] {N : Subgroup H} (hN : N.Normal)
-    (hodd : Odd (Nat.card N)) : N ≤ CFSG.Assembly.oddCore H :=
-  CFSG.DisconnectedInvolutionGraph.Helpers.normal_odd_le_oddCore N hN hodd
-
-theorem assemblyOddCore_eq_pPrimeCore (H : Type*) [Group H] :
-    CFSG.Assembly.oddCore H = CFSG.pPrimeCore 2 H := by
-  unfold CFSG.Assembly.oddCore CFSG.pPrimeCore
-  congr 1
-  ext N
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
-
 variable {G : Type} [Group G]
-
-theorem oddCoreIn_le (K : Subgroup G) : oddCoreIn K ≤ K :=
-  map_subtype_le _
 
 theorem odd_card_oddCoreIn [Finite G] (K : Subgroup G) : Odd (Nat.card (oddCoreIn K)) := by
   rw [oddCoreIn, card_map_of_injective K.subtype_injective]
   exact odd_card_assemblyOddCore K
-
-theorem le_normalizer_map_subtype_of_normal (K : Subgroup G) (N : Subgroup K) [N.Normal] :
-    K ≤ normalizer ((N.map K.subtype : Subgroup G) : Set G) := by
-  have h := Subgroup.le_normalizer_map (H := N) K.subtype
-  rw [Subgroup.normalizer_eq_top, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
-  exact h
-
-theorem mem_normalizer_of_map_conj_eq {X : Subgroup G} {w : G}
-    (h : X.map (MulAut.conj w).toMonoidHom = X) : w ∈ normalizer (X : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have hyx' : w * y * w⁻¹ = w * x * w⁻¹ := hyx
-    have : y = x := by simpa using hyx'
-    exact this ▸ hy
-
-theorem mem_normalizer_of_map_conj_le [Finite G] {X : Subgroup G} {w : G}
-    (h : X.map (MulAut.conj w).toMonoidHom ≤ X) : w ∈ normalizer (X : Set G) :=
-  mem_normalizer_of_map_conj_eq (eq_of_le_of_card_ge h
-    (le_of_eq (card_map_of_injective (MulAut.conj w).injective).symm))
 
 theorem map_conj_map_subtype_of_characteristic {K : Subgroup G} (C : Subgroup K)
     [hC : C.Characteristic] {w : G} (hw : w ∈ normalizer (K : Set G)) :
@@ -89,24 +58,11 @@ theorem map_conj_map_subtype_of_characteristic {K : Subgroup G} (C : Subgroup K)
 theorem normalizer_le_normalizer_oddCoreIn [Finite G] (K : Subgroup G) :
     normalizer (K : Set G) ≤ normalizer (oddCoreIn K : Set G) := fun w hw => by
   have := assemblyOddCore_characteristic K
-  exact mem_normalizer_of_map_conj_eq (map_conj_map_subtype_of_characteristic _ hw)
-
-theorem le_normalizer_oddCoreIn (K : Subgroup G) :
-    K ≤ normalizer (oddCoreIn K : Set G) :=
-  le_normalizer_map_subtype_of_normal K _
-
-theorem eq_bot_of_isPGroup_of_odd [Finite G] {H : Subgroup G} (hH : IsPGroup 2 H)
-    (hodd : Odd (Nat.card H)) : H = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hH
-  rcases n with _ | n
-  · exact card_eq_one.mp (by simpa using hn)
-  · rw [hn, pow_succ] at hodd
-    exact absurd hodd (by simp [Nat.not_odd_iff_even, parity_simps])
+  exact mem_normalizer_of_map_conj_eq_self (map_conj_map_subtype_of_characteristic _ hw)
 
 theorem oddCoreIn_inf_eq_bot [Finite G] {K R : Subgroup G} (hR : IsPGroup 2 R) :
     oddCoreIn K ⊓ R = ⊥ :=
-  eq_bot_of_isPGroup_of_odd (hR.to_le inf_le_right)
+  eq_bot_of_two_group_odd (hR.to_le inf_le_right)
     ((odd_card_oddCoreIn K).of_dvd_nat (card_dvd_of_le inf_le_left))
 
 end OddCore
@@ -115,19 +71,12 @@ section Sylow
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isPGroup_zpowers_of_pow_eq_one {H : Type*} [Group H] {x : H} {n : ℕ}
-    (hx : x ^ 2 ^ n = 1) : IsPGroup 2 (zpowers x) := by
-  rintro ⟨y, m, rfl⟩
-  refine ⟨n, Subtype.ext ?_⟩
-  change (x ^ m) ^ 2 ^ n = 1
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
 theorem exists_conj_mem_of_isSylowOf {P K : Subgroup G} (hP : IsSylowOf 2 P K) {q : G}
     (hqK : q ∈ K) {n : ℕ} (hq : q ^ 2 ^ n = 1) : ∃ a ∈ K, a * q * a⁻¹ ∈ P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨Q, hQ⟩ := hP.exists_sylow_eq_subgroupOf
   have hq' : (⟨q, hqK⟩ : K) ^ 2 ^ n = 1 := Subtype.ext (by simpa using hq)
-  obtain ⟨Q', hQ'⟩ := (isPGroup_zpowers_of_pow_eq_one hq').exists_le_sylow
+  obtain ⟨Q', hQ'⟩ := (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hq').exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq K Q' Q
   have h1 : (⟨q, hqK⟩ : K) ∈ (Q' : Subgroup K) := hQ' (mem_zpowers _)
   have h2 : MulAut.conj g • (⟨q, hqK⟩ : K) ∈ ((g • Q' : Sylow 2 K) : Subgroup K) := by
@@ -176,7 +125,7 @@ theorem tightlyEmbedded_of_conj_mem {K X R : Subgroup G} (hK : TightlyEmbedded K
       exact pow_orderOf_eq_one q
     obtain ⟨a, haX, haR⟩ := exists_conj_mem_of_isSylowOf hRX' hq.1 hqpow
     obtain ⟨b, hbX, hbR⟩ := exists_conj_mem_of_isSylowOf
-      (AschbacherTheorem3.isSylowOf_rightConjugate hRX' x) hq.2 hqpow
+      (RankTwoSporadic.J2End.isSylowOf_conj hRX' x) hq.2 hqpow
     rw [mem_rightConjugate_iff] at hbR hbX
     have hbK : b ∈ K := by
       have h := (mem_normalizer_iff.mp (inv_mem hxK) _).mp (hXK hbX)
@@ -208,7 +157,7 @@ theorem map_conj_le_of_map_conj_le {K R : Subgroup G} {w : G} (hw : w ∈ normal
   rw [Subgroup.map_sup]
   refine sup_le ?_ hR
   rintro _ ⟨o, ho, rfl⟩
-  exact mem_sup_left ((mem_normalizer_iff.mp (normalizer_le_normalizer_oddCoreIn K hw) o).mp ho)
+  exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp (normalizer_le_normalizer_oddCoreIn K hw) o).mp ho)
 
 theorem tightlyEmbedded_and_isSolvable_of_twoElements {K R : Subgroup G}
     (hK : TightlyEmbedded K) (hR : IsSylowOf 2 R K)
@@ -217,10 +166,10 @@ theorem tightlyEmbedded_and_isSolvable_of_twoElements {K R : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set O := oddCoreIn K with hOdef
   set X := O ⊔ R with hX
-  have hXK : X ≤ K := sup_le (oddCoreIn_le K) hR.le
+  have hXK : X ≤ K := sup_le (Asc76X.oddCoreIn_le K) hR.le
   have hNX : normalizer (K : Set G) ≤ normalizer (X : Set G) := by
     intro w hw
-    refine mem_normalizer_of_map_conj_le (map_conj_le_of_map_conj_le hw ?_)
+    refine mem_normalizer_of_map_le (map_conj_le_of_map_conj_le hw ?_)
     rintro _ ⟨r, hr, rfl⟩
     obtain ⟨n, hn⟩ := hR.isPGroup ⟨r, hr⟩
     refine h2 _ ((mem_normalizer_iff.mp hw r).mp (hR.le hr)) n ?_
@@ -238,7 +187,7 @@ theorem tightlyEmbedded_and_isSolvable_of_twoElements {K R : Subgroup G}
     exact odd_card_oddCoreIn K
   have hXOsolv : Group.IsSolvable (↥X ⧸ O.subgroupOf X) := by
     have hidx : O.relIndex X = O.relIndex R :=
-      AschbacherTheorem3.relIndex_sup_of_le_normalizer
+      zb_relIndex_sup
         (hR.le.trans ((le_normalizer).trans (normalizer_le_normalizer_oddCoreIn K)))
     obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp hR.isPGroup
     have hdvd : Nat.card (↥X ⧸ O.subgroupOf X) ∣ 2 ^ m := by
@@ -298,7 +247,7 @@ theorem four_dvd_card_of_isPerfect {Q : Type*} [Group Q] [Finite Q] [Nontrivial 
   have : Group.IsSolvable (P : Subgroup Q) := by
     have := P.isPGroup.isNilpotent
     infer_instance
-  rw [CFSG.ComponentClassification.SolvableKernelContainment.hom_eq_one
+  rw [hom_eq_one
     (MonoidHom.transferSylow P (hPcyc.normalizer_le_centralizer hmin)), MonoidHom.ker_one]
     at hcomp
   have h := hcomp.card_mul_card
@@ -307,3 +256,85 @@ theorem four_dvd_card_of_isPerfect {Q : Type*} [Group Q] [Finite Q] [Nontrivial 
   omega
 
 end CFSG.ComponentClassification.AS76b
+
+end
+
+namespace CFSG.ComponentClassification.AS81
+open Subgroup
+open CFSG.ComponentClassification.AS76b
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem le_oddCoreIn_of_odd_normal {K N : Subgroup G} (hNK : N ≤ K)
+    (hKN : K ≤ normalizer (N : Set G)) (hodd : Odd (Nat.card N)) : N ≤ oddCoreIn K := by
+  have hnormal : (N.subgroupOf K).Normal := (normal_subgroupOf_iff_le_normalizer hNK).mpr hKN
+  have hodd' : Odd (Nat.card (N.subgroupOf K)) := by
+    rwa [Nat.card_congr (subgroupOfEquivOfLe hNK).toEquiv]
+  have hle := le_assemblyOddCore hnormal hodd'
+  intro x hx
+  exact ⟨⟨x, hNK hx⟩, hle hx, rfl⟩
+
+end CFSG.ComponentClassification.AS81
+
+namespace CFSG.ComponentClassification.Asc76.Sec5
+open Subgroup
+open CFSG.ComponentClassification.AS76b
+open scoped MatrixGroups
+
+public theorem not_isCyclic_of_isPerfect {Q : Type*} [Group Q] [Finite Q] [Nontrivial Q]
+    [Group.IsPerfect Q] (P : Sylow 2 Q) : ¬ IsCyclic P := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  intro hPcyc
+  have h2 : 2 ∣ Nat.card Q := by
+    have h4 := four_dvd_card_of_isPerfect (Q := Q)
+    exact (show 2 ∣ 4 by norm_num).trans h4
+  have hmin : (Nat.card Q).minFac = 2 := (Nat.minFac_eq_two_iff _).mpr h2
+  have hcomp := IsCyclic.isComplement' hmin hPcyc
+  have : Group.IsSolvable (P : Subgroup Q) := by
+    have := P.isPGroup.isNilpotent
+    infer_instance
+  rw [hom_eq_one
+    (MonoidHom.transferSylow P (hPcyc.normalizer_le_centralizer hmin)), MonoidHom.ker_one]
+    at hcomp
+  have h := hcomp.card_mul_card
+  rw [card_top] at h
+  have hP1 : Nat.card (P : Subgroup Q) = 1 := by
+    have hpos : 0 < Nat.card Q := Nat.card_pos
+    have : Nat.card Q * Nat.card (P : Subgroup Q) = Nat.card Q * 1 := by rw [h, mul_one]
+    exact Nat.eq_of_mul_eq_mul_left hpos this
+  exact Sylow.ne_bot_of_dvd_card P h2 (card_eq_one.mp hP1)
+
+end CFSG.ComponentClassification.Asc76.Sec5
+
+namespace CFSG.ComponentClassification.Asc76.Sec5
+open Subgroup
+open CFSG.ComponentClassification.AS76b
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.ComponentClassification.AS81.Sec3SHat.le_oddCoreIn_of_odd {N L : Subgroup G} (hNL : N ≤ L) (hLN : L ≤ normalizer (N : Set G))
+    (hodd : Odd (Nat.card N)) : N ≤ oddCoreIn L := by
+  have hn : (N.subgroupOf L).Normal := (normal_subgroupOf_iff_le_normalizer hNL).mpr hLN
+  have hodd' : Odd (Nat.card (N.subgroupOf L)) := by
+    rwa [Nat.card_congr (subgroupOfEquivOfLe hNL).toEquiv]
+  have h := le_assemblyOddCore hn hodd'
+  intro x hx
+  exact ⟨⟨x, hNL hx⟩, h hx, rfl⟩
+
+end CFSG.ComponentClassification.Asc76.Sec5
+
+namespace CFSG.ComponentClassification.RankTwoAltFive
+open Subgroup
+open CFSG.ComponentClassification.AS76b
+variable {G : Type} [Group G] [Finite G]
+
+public theorem oddCoreIn_le_of_le_of_le_normalizer {L H : Subgroup G} (hLH : L ≤ H)
+    (hHL : H ≤ normalizer (L : Set G)) : oddCoreIn L ≤ oddCoreIn H := by
+  have hOH : oddCoreIn L ≤ H := (Asc76X.oddCoreIn_le L).trans hLH
+  have hle := le_assemblyOddCore ((normal_subgroupOf_iff_le_normalizer hOH).mpr
+    (hHL.trans (normalizer_le_normalizer_oddCoreIn L)))
+    (by rw [Nat.card_congr (subgroupOfEquivOfLe hOH).toEquiv]; exact odd_card_oddCoreIn L)
+  intro x hx
+  exact ⟨⟨x, hOH hx⟩, hle (mem_subgroupOf.mpr hx), rfl⟩
+
+end CFSG.ComponentClassification.RankTwoAltFive

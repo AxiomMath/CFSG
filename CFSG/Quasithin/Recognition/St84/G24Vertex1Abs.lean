@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.St84.G24Vertex1Model
 public import CFSG.Quasithin.Recognition.St84.G24Vertex1Action
 public import CFSG.Quasithin.Recognition.J2RecAmalgam
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -47,7 +48,7 @@ theorem G24Vertex1.card_A_inf_L1 [Finite G]
     · exact le_sup_right
   have hnorm : A ≤ Subgroup.normalizer (L1 : Set G) :=
     inf_le_left.trans (G24LocalData.normal_L_left hR)
-  have hcard := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := L1) (B := A) hnorm
   rw [hsup, G24LocalData.card_vertex_left hF h1 hD, G24LocalData.card_L_left hF h1 hD,
     hD.card_dsQ_left] at hcard

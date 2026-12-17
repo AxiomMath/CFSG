@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item424Res2ProofAlt
 public import CFSG.RankThree.PartTwo.Sec4.Item424Res2ProofU54
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherL52
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -51,23 +53,12 @@ theorem l52_facts : l52T1 ^ 3 = 1 ∧ l52T1 ≠ 1 ∧ l52T2 ^ 3 = 1 ∧ l52T1 * 
     l52R ^ 2 * l52T1 * (l52R ^ 2)⁻¹ ≠ l52T1 := by
   refine ⟨?_, ?_, ?_, ?_, ⟨?_, ?_, ?_⟩, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
 
-theorem eq_of_mem_zpowers_of_pow_three {H : Type*} [Group H] {p x : H} (hp : p ^ 3 = 1)
-    (hx : x ∈ Subgroup.zpowers p) : x = 1 ∨ x = p ∨ x = p ^ 2 := by
-  obtain ⟨k, rfl⟩ := hx
-  change p ^ k = 1 ∨ p ^ k = p ∨ p ^ k = p ^ 2
-  rw [zpow_eq_zpow_emod' k hp]
-  have hk : k % ((3 : ℕ) : ℤ) = 0 ∨ k % ((3 : ℕ) : ℤ) = 1 ∨ k % ((3 : ℕ) : ℤ) = 2 := by omega
-  rcases hk with h | h | h <;> rw [h]
-  · exact Or.inl (zpow_zero p)
-  · exact Or.inr (Or.inl (zpow_one p))
-  · exact Or.inr (Or.inr (by rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast]))
-
 @[expose] def l52F : Subgroup SL(5, ZMod 2) := Subgroup.zpowers l52T1 ⊔ Subgroup.zpowers l52T2
 
 theorem l52F_card : Nat.card l52F = 9 := by
   obtain ⟨h1, h2, h3, h4, ⟨h5, h6, h7⟩, -⟩ := l52_facts
   refine (Item434SmallTwoOther.isElemAbelian_zpowers_sup h1 h2 h3 (fun hm => ?_) h4).2
-  rcases eq_of_mem_zpowers_of_pow_three h1 hm with h | h | h
+  rcases mem_zpowers_cube h1 hm with h | h | h
   · exact h5 h
   · exact h6 h
   · exact h7 h

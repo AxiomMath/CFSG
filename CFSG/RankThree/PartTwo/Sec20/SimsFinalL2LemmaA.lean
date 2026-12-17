@@ -16,13 +16,9 @@ namespace SimsFinalL2
 open CFSG.Certificates CFSG.Sporadic.Schreier CFSG.GH74.KGroups CFSG.GH74.KGroups.L34
 open CFSG.RankThree.PartTwo.KFacts.L34Max Certificates.Data.L34QEight
 
-theorem l34QEight_check :
-    qClosed = true ∧ closureCheck = true :=
-  Certificates.certificate642001
-
 theorem qClosed_spec :
     qList.Nodup ∧ (∀ a ∈ qList, ∀ b ∈ qList, a * b ∈ qList) ∧ ∀ a ∈ qList, a⁻¹ ∈ qList := by
-  have h := l34QEight_check.1
+  have h := Certificates.certificate642001.1
   simp only [qClosed, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
     List.contains_iff_mem] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
@@ -73,7 +69,7 @@ theorem exists_orderOf_eq_three_mem_closure
     (hx57 : orderOf x = 5 ∨ orderOf x = 7) :
     ∃ w ∈ Subgroup.closure {y | ∃ q ∈ qList, y = q * x * q⁻¹}, orderOf w = 3 := by
   set S := {y | ∃ q ∈ qList, y = q * x * q⁻¹} with hSdef
-  have hall := l34QEight_check.2
+  have hall := Certificates.certificate642001.2
   rw [closureCheck] at hall
   have h := forall_of_all QP21 QP21_ok hall x hx
   have h57 : (orderIs x 5 || orderIs x 7) = true := by
@@ -126,7 +122,7 @@ theorem kFactL34QEightClosure_holds :
     rw [hQ0', Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQ0P).toEquiv, SimsFinalL2.card_Q0]
   have h8 : 2 ^ (Nat.card N0').factorization 2 = 8 := by
     rw [card_N0', show (72 : ℕ) = 2 ^ 3 * 9 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     norm_num

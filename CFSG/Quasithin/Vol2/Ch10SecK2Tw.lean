@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecK2Tt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -15,11 +17,6 @@ section Proj
 
 variable {V W₁ W₂ U : Subgroup Γ} [IsMulCommutative ↥V]
 
-omit [IsMulCommutative ↥V] in
-theorem mul_comm_of_mem (hV : IsMulCommutative ↥V) {x y : Γ} (hx : x ∈ V) (hy : y ∈ V) :
-    x * y = y * x :=
-  congrArg Subtype.val (mul_comm (⟨x, hx⟩ : ↥V) ⟨y, hy⟩)
-
 theorem exists_mul_of_mem_sup (h₁ : W₁ ≤ V) (h₂ : W₂ ≤ V) {x : Γ} (hx : x ∈ W₁ ⊔ W₂) :
     ∃ a ∈ W₁, ∃ b ∈ W₂, a * b = x := by
   have e : W₁ ⊔ W₂ = (W₁.subgroupOf V ⊔ W₂.subgroupOf V).map V.subtype := by
@@ -29,22 +26,6 @@ theorem exists_mul_of_mem_sup (h₁ : W₁ ≤ V) (h₂ : W₂ ≤ V) {x : Γ} (
   obtain ⟨y, hy, rfl⟩ := hx
   obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.mp hy
   exact ⟨a, ha, b, hb, rfl⟩
-
-omit [IsMulCommutative ↥V] in
-theorem eq_of_mul_eq (h : W₁ ⊓ W₂ = ⊥) {a a' b b' : Γ} (ha : a ∈ W₁) (ha' : a' ∈ W₁)
-    (hb : b ∈ W₂) (hb' : b' ∈ W₂) (hab : a * b = a' * b') : a = a' ∧ b = b' := by
-  have h1 : a'⁻¹ * a = b' * b⁻¹ := by
-    calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-      _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [hab]
-      _ = b' * b⁻¹ := by group
-  have h2 : a'⁻¹ * a ∈ W₁ ⊓ W₂ :=
-    ⟨W₁.mul_mem (W₁.inv_mem ha') ha, h1 ▸ W₂.mul_mem hb' (W₂.inv_mem hb)⟩
-  rw [h, Subgroup.mem_bot] at h2
-  have e1 : a = a' := by
-    calc a = a' * (a'⁻¹ * a) := by group
-      _ = a' := by rw [h2, mul_one]
-  subst e1
-  exact ⟨rfl, mul_left_cancel hab⟩
 
 variable (h₁ : W₁ ≤ V) (h₂ : W₂ ≤ V) (hU : U ≤ W₁ ⊔ W₂)
 
@@ -60,7 +41,7 @@ variable {h₁ h₂ hU}
 theorem projFun_eq (h : W₁ ⊓ W₂ = ⊥) {x : ↥U} {a b : Γ} (ha : a ∈ W₁) (hb : b ∈ W₂)
     (hx : a * b = x) : ((projFun h₁ h₂ hU x : ↥W₁) : Γ) = a := by
   obtain ⟨b', hb', hx'⟩ := projFun_spec h₁ h₂ hU x
-  exact (eq_of_mul_eq h (projFun h₁ h₂ hU x).2 ha hb' hb (hx'.trans hx.symm)).1
+  exact (CFSG.eq_of_mul_eq_of_inf_eq_bot h (projFun h₁ h₂ hU x).2 ha hb' hb (hx'.trans hx.symm)).1
 
 variable (h₁ h₂ hU) in
 @[expose] noncomputable def proj (h : W₁ ⊓ W₂ = ⊥) : ↥U →* ↥W₁ where
@@ -72,7 +53,7 @@ variable (h₁ h₂ hU) in
     apply Subtype.ext
     refine projFun_eq h (W₁.mul_mem (projFun h₁ h₂ hU x).2 (projFun h₁ h₂ hU y).2)
       (W₂.mul_mem hb hc) ?_
-    have hc' := mul_comm_of_mem (V := V) inferInstance (h₂ hb) (h₁ (projFun h₁ h₂ hU y).2)
+    have hc' := v_comm (H := V) inferInstance (h₂ hb) (h₁ (projFun h₁ h₂ hU y).2)
     rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hx, ← hy]
     calc ((projFun h₁ h₂ hU x : ↥W₁) : Γ) * (projFun h₁ h₂ hU y : ↥W₁) * (b * c)
         = (projFun h₁ h₂ hU x : ↥W₁) * ((projFun h₁ h₂ hU y : ↥W₁) * b) * c := by group

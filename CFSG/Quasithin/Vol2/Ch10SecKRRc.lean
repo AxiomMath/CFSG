@@ -56,7 +56,7 @@ theorem two_le_pRank_3D4_of_dvd {S : Type} [Group S] [Finite S] {f r : ℕ} (hf 
     (hr : r.Prime) (hrd : r ∣ 2 ^ f - 1) (h : TwistedChevalleyModel S .D4 (2 ^ f)) :
     2 ≤ CFSG.pRank r S := by
   obtain ⟨K, _, _, σ, hK, hσ, ⟨e⟩⟩ := exists_mulEquiv_graphFixedRootGroup_of_twisted (by omega) h
-  have : CharP K 2 := charP_two_of_natCard (by rw [hK, ← pow_mul])
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (by rw [hK, ← pow_mul])
   have h3 : ∀ c, σ (σ (σ c)) = c := fun c => by
     have := Fintype.ofFinite K
     have hord : TwistTag.D4.order = 3 := rfl

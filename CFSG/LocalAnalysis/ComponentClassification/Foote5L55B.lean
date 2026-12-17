@@ -92,19 +92,19 @@ theorem false_of_isSylowOf_top (hD : Foote5AutData 𝕊 Lin) (h𝕊 : FooteSimpl
     hST.of_le (fun s hs => mem_centralizer_singleton_iff.mpr (h.tZ s hs)) le_top
   have hQc : conjugate Q g⁻¹ ≤ centralizer ({t} : Set G) := by
     intro x hx
-    rw [mem_conjugate_iff, inv_inv] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj, inv_inv] at hx
     refine mem_centralizer_singleton_iff.mpr ?_
     have h1 := hcQ _ hx
     calc x * t = g * ((g⁻¹ * x * g) * (g⁻¹ * t * g)) * g⁻¹ := by group
       _ = g * ((g⁻¹ * t * g) * (g⁻¹ * x * g)) * g⁻¹ := by rw [h1]
       _ = t * x := by group
-  obtain ⟨y₁, hy₁C, hy₁⟩ := exists_conj_le_of_isSylowOf hSt hQc (h.isPGroup_Q.map _)
+  obtain ⟨y₁, hy₁C, hy₁⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hSt hQc (h.isPGroup_Q.map _)
   obtain ⟨d, hd⟩ : ∃ d, g⁻¹ * y₁ = d := ⟨_, rfl⟩
   have hQdS : conjugate Q d ≤ S := by
     intro x hx
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     have h1 : y₁ * x * y₁⁻¹ ∈ conjugate Q g⁻¹ := by
-      rw [mem_conjugate_iff, inv_inv,
+      rw [SolAltLit.mem_conjugate_iff_conj, inv_inv,
         show g⁻¹ * (y₁ * x * y₁⁻¹) * g = d * x * d⁻¹ by rw [← hd]; group]
       exact hx
     have h2 := hy₁ _ h1
@@ -117,16 +117,16 @@ theorem false_of_isSylowOf_top (hD : Foote5AutData 𝕊 Lin) (h𝕊 : FooteSimpl
   obtain ⟨E, hEQ, hE, hEc⟩ := CFSG.SectionRank.exists_isElemAbelian_card_of_le_pRank
     (p := 2) (H := Q) (k := 2) (by rw [h.open_pRank_Q])
   have hVS : conjugate E d ≤ S := le_trans (map_mono hEQ) hQdS
-  have hV4 : Nat.card (conjugate E d) = 4 := by rw [card_conjugate_eq_card, hEc]; norm_num
+  have hV4 : Nat.card (conjugate E d) = 4 := by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hEc]; norm_num
   have hV2 : ∀ v ∈ conjugate E d, v * v = 1 := by
     intro v hv
-    rw [mem_conjugate_iff] at hv
+    rw [SolAltLit.mem_conjugate_iff_conj] at hv
     have h1 := hE.2 _ hv
     have h2 : d * (v * v) * d⁻¹ = 1 := by rw [← h1, sq]; group
     calc v * v = d⁻¹ * (d * (v * v) * d⁻¹) * d := by group
       _ = 1 := by rw [h2]; group
   obtain ⟨v, hvV, hv1, q, hq, r, hr, hvqr⟩ := h.exists_mem_QR_of_four ε h𝕊 hVS hV4 hV2
-  rw [mem_conjugate_iff] at hvV
+  rw [SolAltLit.mem_conjugate_iff_conj] at hvV
   obtain ⟨w, hw⟩ : ∃ w, d * v * d⁻¹ = w := ⟨_, rfl⟩
   rw [hw] at hvV
   have hwQ : w ∈ Q := hEQ hvV

@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P4Alt2D
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P4Syl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -16,17 +21,6 @@ section Step17
 
 variable {G : Type} [Group G] [Finite G] {d : Data G} {z₀ : G}
 
-
-theorem E_eq_V_inf_centralizer (h49 : d.Thm49Statement) (hd : d.Hyp) :
-    d.E = d.s56V ⊓ centralizer ({d.t} : Set G) := by
-  apply le_antisymm
-  · intro e he
-    exact Subgroup.mem_inf.2 ⟨hd.s56_E_le_V h49 he,
-      Subgroup.mem_centralizer_singleton_iff.2 (hd.L_comm_t (d.s56_E_le_L he))⟩
-  · intro v hv
-    obtain ⟨hvV, hvt⟩ := Subgroup.mem_inf.1 hv
-    have hε : d.s56Eps v = 1 := hd.s56_eps_of_comm (Subgroup.mem_centralizer_singleton_iff.1 hvt)
-    exact (hd.s56_V_eps_eq_one_iff h49 hvV).1 hε
 
 theorem CHt_eq_CMt (h49 : d.Thm49Statement) (hd : d.Hyp) :
     Hg d ⊓ centralizer ({d.t} : Set G) = CMt d := by
@@ -54,9 +48,9 @@ theorem CHt_eq_CMt (h49 : d.Thm49Statement) (hd : d.Hyp) :
       exact (Commute.zpow_left (show Commute d.t h from hcomm.symm) n).eq.symm.symm
     have hEn : h ∈ normalizer (d.E : Set G) := by
       rw [E_eq_V_inf_centralizer h49 hd]
-      refine mem_normalizer_inf' hhH ?_
+      refine mem_normalizer_inf_of_mem hhH ?_
       rw [hcz]
-      exact mem_normalizer_centralizer hTn
+      exact mem_normalizer_centralizer_of_mem hTn
     have hAn : h ∈ normalizer ((d.E ⊔ zpowers d.t : Subgroup G) : Set G) :=
       mem_normalizer_sup' hEn hTn
     exact Subgroup.mem_inf.2 ⟨hAn, hht⟩
@@ -64,7 +58,7 @@ theorem CHt_eq_CMt (h49 : d.Thm49Statement) (hd : d.Hyp) :
 
 theorem exists_tInv_sylow_Cv (h49 : d.Thm49Statement) (hd : d.Hyp) :
     ∃ S : Subgroup G, fusionIsSylowIn 2 S (Cv d) ∧ ∀ s ∈ S, d.t * s * d.t⁻¹ ∈ S :=
-  exists_tInv_sylow hd.t_mul_self (mem_normalizer_centralizer (t_mem_Hg h49 hd))
+  exists_tInv_sylow hd.t_mul_self (mem_normalizer_centralizer_of_mem (t_mem_Hg h49 hd))
 
 theorem alt1_of_node16 (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h09 : Node09 d z₀)
     (h10 : Node10 d z₀) (h14 : Node14 d) (h16 : Node16 d z₀) (h17s : Node17s d z₀)
@@ -145,7 +139,7 @@ theorem node17_6 (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h09 
     exact hkc
   obtain ⟨a, ha, q, hq, hkaq⟩ := hk'
   have htt : star d d.t * star d d.t = 1 := star_t_mul_self h49 hd
-  have haq : a = 1 ∨ a = star d d.t := eq_one_or_eq_of_mem_zpowers htt ha
+  have haq : a = 1 ∨ a = star d d.t := mem_zpowers_involution htt ha
   have hkq : k * k = q * q := by
     have hkaq' : k = a * q := hkaq.symm
     rcases haq with h1 | h1

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A6S13820AutL3b
 public import CFSG.Quasithin.H13.A6S13820AutT
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -30,7 +31,7 @@ theorem autBorelU20 [Finite F] [CharP F 2] {n : ℕ} (hn : 2 ≤ n) (hF : Nat.ca
       rw [normalizer_projUnitriangular (K := F) (n := 3) 2]
       exact ⟨_, diagSL20_mem_upperTriangular w hw, rfl⟩
     rw [← proj_diagSL20_pow w hw]
-    exact hcomm _ (pow_three_mem20 hCn hidx hmem)
+    exact hcomm _ (pow_three_mem hCn hidx hmem)
   have hwa : ∀ a : Fˣ, ![(a : F), (a : F)⁻¹, 1] 0 * ![(a : F), (a : F)⁻¹, 1] 1 *
       ![(a : F), (a : F)⁻¹, 1] 2 = 1 := fun a => by
     show (a : F) * (a : F)⁻¹ * 1 = 1

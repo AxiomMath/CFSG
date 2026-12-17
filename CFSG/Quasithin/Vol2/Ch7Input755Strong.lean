@@ -24,7 +24,7 @@ theorem input7_5_5_of_stmt3_2
   have hmod : StmtFSUModule := stmtFSUModule_of_eight h3228
   have hTI : IsTISetUnder (fsuV T I) (fsuM T L) := by
     rcases eq_or_lt_of_le (le_fsuL0 T L) with hL0 | hL0
-    · exact isTISetUnder_of_stmt3_2_5 h325 hyp.fsu hL0
+    · exact TI325.of_stmt3_2_5 h325 hyp.fsu hL0
     · rcases stmt3_2_6Lt_of_C h326 G T L I hyp.fsu hL0 with ⟨-, -, hVM, -⟩ | h3
       · intro g hg hgn
         exfalso

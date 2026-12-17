@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4K2AltPerm
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4K2Y
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
 
 public section
 

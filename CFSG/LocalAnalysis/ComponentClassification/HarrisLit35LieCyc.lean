@@ -19,7 +19,6 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKG
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitPSL
@@ -29,7 +28,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.TBLitCover
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionFixedInvolution
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionInvariantSylow
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
@@ -46,27 +44,15 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
 public import Certificates.Certificate116
 public import Certificates.Certificate119
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -78,38 +64,23 @@ public import Certificates.Certificate3083
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
 public import Certificates.Certificate9130
+import CFSG.Models.Blueprint
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TBLitInputs
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.HarrisLit.L35
 
 open CFSG Subgroup CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.Blueprint.Multiplier
-
-theorem map_perfectResidual_of_isPerfect {Y : Type} [Group Y] [Finite Y] {H : Subgroup Y}
-    (hH : Group.IsPerfect ↥H) : (perfectResidual ↥H).map H.subtype = H := by
-  have htop : Group.IsPerfect ↥(⊤ : Subgroup ↥H) :=
-    Group.IsPerfect.ofSurjective (f := (Subgroup.topEquiv (G := ↥H)).symm.toMonoidHom)
-      (Subgroup.topEquiv (G := ↥H)).symm.surjective
-  have h1 : perfectResidual ↥H = ⊤ :=
-    top_unique (RankThreeCoreUniqueness.Helpers.perfect_subgroup_le_perfectResidual ⊤ htop)
-  rw [h1, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
-theorem exists_perfect_map_eq {S Y : Type} [Group S] [Group Y] [Finite S] [Finite Y]
-    (π : S →* Y) (hπ : Function.Surjective π) {Lt : Subgroup Y} (hLt : Group.IsPerfect ↥Lt) :
-    ∃ P : Subgroup S, Group.IsPerfect ↥P ∧ P.map π = Lt := by
-  set T := Lt.comap π with hT
-  set f : ↥T →* Y := π.comp T.subtype with hf
-  have hr : f.range = Lt := by
-    rw [hf, MonoidHom.range_comp, Subgroup.range_subtype, hT,
-      Subgroup.map_comap_eq_self_of_surjective hπ]
-  have hrp : Group.IsPerfect ↥f.range := by
-    rw [hr]
-    exact hLt
-  have hPT : Group.IsPerfect ↥(perfectResidual ↥T) :=
-    (perfect_residual_characterization (G := ↥T)).2.2.1
-  refine ⟨(perfectResidual ↥T).map T.subtype, Group.IsPerfect.map T.subtype, ?_⟩
-  rw [Subgroup.map_map, ← hf, (perfect_residual_transport f).1,
-    map_perfectResidual_of_isPerfect hrp, hr]
 
 theorem false_of_cyclicCover {S Y : Type} [Group S] [Group Y] [Finite S] [Finite Y]
     (π : S →* Y) (hπ : Function.Surjective π) {N : Subgroup S}
@@ -119,7 +90,7 @@ theorem false_of_cyclicCover {S Y : Type} [Group S] [Group Y] [Finite S] [Finite
     {z : Y} (hz : z ∈ center Y) (hzL : z ∈ Lt) (hz1 : z ≠ 1)
     (hsmall : ∀ P : Subgroup S, Group.IsPerfect ↥P → P.map π = Lt →
       ¬ 4 ∣ Nat.card ↥(center ↥P)) : False := by
-  obtain ⟨P, hP, hPm⟩ := exists_perfect_map_eq π hπ hLt
+  obtain ⟨P, hP, hPm⟩ := GS82PumpInputs.P4.exists_perfect_map_eq π hπ hLt
   rw [← hPm] at hzL
   obtain ⟨t, htP, htz⟩ := hzL
   have htN : t ∈ N := (hN t).mpr (htz ▸ hz)
@@ -191,7 +162,7 @@ theorem not_four_dvd_card_center (hGA : TBLit.GriessMultipliersAllModels) {X : T
     (QuotientGroup.mk'_surjective _) (by rw [QuotientGroup.ker_mk'])
   rw [QuotientGroup.ker_mk',
     GH74.Generic.card_hopfMultiplier_of_griess hGA
-      (GH74.Generic.models_of_blueprint_of_ne_zero (by norm_num) hm), hgen] at hd
+      (Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm), hgen] at hd
   intro h4
   have h2 : 4 ∣ 2 * ((exceptionalOrders .PSL 2 p f).1 * (exceptionalOrders .PSL 2 p f).2) := by
     have := h4.trans hd
@@ -224,28 +195,6 @@ theorem not_four_dvd_card_center_of_map (hGA : TBLit.GriessMultipliersAllModels)
       exact h1
     exact mem_center_iff.mpr fun g => Subtype.ext (mem_center_iff.mp (hNc ((hN _).mpr h2)) g)
   obtain ⟨e, -⟩ := UnbalancedCorr.exists_centerQuotient_equiv_of_surjective hP δ hδ hker
-  exact not_four_dvd_card_center hGA hP hp hp2 (GSThmB.OddQuot.lieModel_of_equiv e.symm hm)
-
-theorem eq_of_mem_statedScalars {n : ℕ} [NeZero n] {F : Type} [Field F]
-    {H : Subgroup (GL (Fin n) F)} {x y : ↥H} (hx : x ∈ (StatedScalars (Fin n) F).subgroupOf H)
-    (hy : y ∈ (StatedScalars (Fin n) F).subgroupOf H) (hxx : x * x = 1) (hyy : y * y = 1)
-    (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  have key : ∀ u : ↥H, u ∈ (StatedScalars (Fin n) F).subgroupOf H → u * u = 1 → u ≠ 1 →
-      (u : GL (Fin n) F) = Matrix.GeneralLinearGroup.scalar (Fin n) (-1) := by
-    intro u hu huu hu1
-    obtain ⟨c, hc⟩ := Subgroup.mem_subgroupOf.mp hu
-    have hc' : (c : F) * (c : F) = 1 := by
-      have h1 : ((Matrix.GeneralLinearGroup.scalar (Fin n) (c * c) : GL (Fin n) F) :
-          Matrix (Fin n) (Fin n) F) 0 0 = 1 := by
-        rw [map_mul, hc, ← Subgroup.coe_mul, huu, Subgroup.coe_one, Units.val_one,
-          Matrix.one_apply_eq]
-      simpa [Matrix.GeneralLinearGroup.coe_scalar] using h1
-    rcases mul_self_eq_one_iff.mp hc' with h1 | h1
-    · exfalso
-      apply hu1
-      apply Subtype.ext
-      rw [← hc, Subgroup.coe_one, show c = 1 from Units.ext h1, map_one]
-    · rw [← hc, show c = -1 from Units.ext (by simpa using h1)]
-  exact Subtype.ext ((key x hx hxx hx1).trans (key y hy hyy hy1).symm)
+  exact not_four_dvd_card_center hGA hP hp hp2 (LieModel.of_mulEquiv e.symm hm)
 
 end CFSG.ComponentClassification.HarrisLit.L35

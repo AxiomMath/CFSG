@@ -64,7 +64,7 @@ private theorem factorization_five_of_mulEquiv_B {L : Type} [Group L] [Finite L]
     (e : L ≃* Carrier .B) : (Nat.card L).factorization 5 = 6 := by
   rw [Nat.card_congr e.toEquiv]
   change (Nat.card CFSG.Blueprint.NativeSporadic.B).factorization 5 = 6
-  exact CFSG.RankThree.Native.factorization_card_B_five
+  exact RankThree.PartTwo.Sec4.Census.Karpilovsky.ComponentPrimary.BScal.factorization_card_B_five
 
 private theorem not_pow_dvd_card_mul_card_centralizer_B {L : Type} [Group L] [Finite L]
     (e : L ≃* Carrier .B) {d : ℕ} {Y : Subgroup L} (h : SporOvergroupData L 5 d Y)

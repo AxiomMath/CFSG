@@ -19,15 +19,6 @@ variable {W : Type} [CommGroup W] (S : OmegaModel W)
 private theorem finite_W (S : OmegaModel W) : Finite W :=
   Finite.of_injective (S.e : W → Multiplicative (OmI → S.K)) S.e.injective
 
-private theorem finite_mulAut (S : OmegaModel W) : Finite (MulAut W) := by
-  have := finite_W S
-  exact Finite.of_injective (fun g : MulAut W => (g : W → W)) DFunLike.coe_injective
-
-private theorem eq_of_smul_eq_smul {a b : S.K} (h : ∀ w : W, S.smul a w = S.smul b w) :
-    a = b := by
-  have h1 := congrFun (congrArg S.vec (h (S.ofVec (Pi.single (Sum.inl 0) 1)))) (Sum.inl 0)
-  simpa [S.vec_smul, S.vec_ofVec] using h1
-
 private noncomputable def twistFun (g : ↥(omegaNorm S)) : S.K ≃+* S.K :=
   Classical.choose (exists_ringEquiv_of_mem_normalizer S g.2)
 
@@ -212,7 +203,7 @@ theorem le_linSub_of_isPGroup (hK : Nat.card S.K = 8) {p : ℕ} (hp : p.Prime) (
     {P : Subgroup (MulAut W)} (hP : IsPGroup p P) (hPN : P ≤ omegaNorm S) : P ≤ linSub S := by
   have : Fact p.Prime := ⟨hp⟩
   have : Finite ↥P := by
-    have := finite_mulAut S
+    have := finite_mulAut_theta S
     exact Finite.of_injective (Subtype.val) Subtype.coe_injective
   have hrel3 : (P ⊓ linSub S).relIndex P ∣ 3 := relIndex_inf_linSub_dvd_three S hK hPN
   obtain ⟨k, hk⟩ := hP.exists_card_eq
@@ -312,7 +303,7 @@ theorem scalarSub_le_of_isPGroup_seven (hK : Nat.card S.K = 8) {X : Subgroup (Mu
   let N : Subgroup (MulAut W) := omegaNorm S
   have hXN' : X ≤ N := hXN
   have : Finite ↥X := by
-    have := finite_mulAut S
+    have := finite_mulAut_theta S
     exact Finite.of_injective (Subtype.val) Subtype.coe_injective
   obtain ⟨k, hk⟩ := hX.exists_card_eq
   have hk3 : 3 ≤ k := by
@@ -341,7 +332,7 @@ theorem scalarSub_le_of_isPGroup_seven (hK : Nat.card S.K = 8) {X : Subgroup (Mu
     hX.of_injective (Subgroup.subgroupOfEquivOfLe hXN').toMonoidHom
       (Subgroup.subgroupOfEquivOfLe hXN').injective
   have : Finite ↥N := by
-    have := finite_mulAut S
+    have := finite_mulAut_theta S
     exact Finite.of_injective (Subtype.val) Subtype.coe_injective
   obtain ⟨Q, hX'Q⟩ := hX'P.exists_le_sylow
   have : Finite ↥Q := Finite.of_injective (Subtype.val) Subtype.coe_injective
@@ -387,7 +378,7 @@ theorem scalarSub_le_of_seven_pow_three_dvd (hK : Nat.card S.K = 8) {B : Subgrou
   classical
   have : Fact (Nat.Prime 7) := ⟨Nat.prime_seven⟩
   have : Finite ↥B := by
-    have := finite_mulAut S
+    have := finite_mulAut_theta S
     exact Finite.of_injective (Subtype.val) Subtype.coe_injective
   let P : Sylow 7 ↥B := default
   have hB0 : Nat.card B ≠ 0 := Nat.card_pos.ne'

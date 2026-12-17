@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.GMS78RuSimCheck
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuCode
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -13,21 +16,14 @@ local instance : Std.Associative (α := Fin 8) (· ^^^ ·) := ⟨by decide⟩
 
 local instance : Std.Commutative (α := Fin 8) (· ^^^ ·) := ⟨by decide⟩
 
-theorem fin8_xor_zero (a : Fin 8) : a ^^^ 0 = a := by revert a; decide
-theorem fin8_zero_xor (a : Fin 8) : 0 ^^^ a = a := by revert a; decide
-theorem fin8_xor_self (a : Fin 8) : a ^^^ a = 0 := by revert a; decide
-
-theorem val_xor (a b : Fin 8) : (a ^^^ b).val = a.val ^^^ b.val := by
-  rw [Fin.xor_val, Nat.mod_eq_of_lt (Nat.xor_lt_two_pow (n := 3) a.isLt b.isLt)]
-
 theorem testBit_xor (a b : Fin 8) (i : Nat) :
     (a ^^^ b).val.testBit i = (a.val.testBit i ^^ b.val.testBit i) := by
-  rw [val_xor, Nat.testBit_xor]
+  rw [fin8_xor_val, Nat.testBit_xor]
 
 theorem ite_xor (x y : Bool) (c : Fin 8) :
     (if (x ^^ y) = true then c else 0) =
       (if x = true then c else 0) ^^^ (if y = true then c else 0) := by
-  cases x <;> cases y <;> simp [fin8_xor_zero, fin8_zero_xor, fin8_xor_self]
+  cases x <;> cases y <;> simp [fin8_zero_xor]
 
 theorem linApply_xor (r : Lin8) (a b : Fin 8) :
     linApply r (a ^^^ b) = linApply r a ^^^ linApply r b := by
@@ -102,32 +98,23 @@ theorem addV_mem_wList {p q : Fin 8} (hpq : canon p q = true) {w w' : V3}
     (hw : w ∈ wList p q) (hw' : w' ∈ wList p q) : addV w w' ∈ wList p q :=
   RuCode.mem_wList.mpr (lamList_xor p q _ _ hpq (RuCode.mem_wList.mp hw) (RuCode.mem_wList.mp hw'))
 
-theorem xor_lt {a b : Nat} (ha : a < 256) (hb : b < 256) : a ^^^ b < 256 :=
-  Nat.xor_lt_two_pow (n := 8) ha hb
-
 theorem selB_lt (b : Bool) {c : Nat} (hc : c < 256) : selB b c < 256 := by
   cases b <;> simp [selB, hc]
 
 theorem sel_lt (m k : Nat) {c : Nat} (hc : c < 256) : sel m k c < 256 := by
   unfold sel; split <;> omega
 
-theorem getD_lt {l : List Nat} (hl : ∀ x ∈ l, x < 256) (i : Nat) : l.getD i 0 < 256 := by
-  rw [List.getD_eq_getElem?_getD]
-  cases h : l[i]? with
-  | none => simp
-  | some x => simpa using hl x (List.mem_of_getElem? h)
-
 theorem xApply_lt {X : List Nat} (hX : ∀ x ∈ X, x < 256) (p q : Fin 8) (w : V3) :
     xApply X p q w < 256 := by
-  have h := getD_lt hX
+  have h := getD_lt_256 hX
   unfold xApply
-  repeat' first | apply xor_lt | exact selB_lt _ (h _)
+  repeat' first | apply xor_lt_256 | exact selB_lt _ (h _)
 
 theorem maskApply_lt {cols : List Nat} (hc : ∀ x ∈ cols, x < 256) (m : Nat) :
     maskApply cols m < 256 := by
-  have h := getD_lt hc
+  have h := getD_lt_256 hc
   unfold maskApply
-  repeat' first | apply xor_lt | exact sel_lt _ _ (h _)
+  repeat' first | apply xor_lt_256 | exact sel_lt _ _ (h _)
 
 theorem bitVal_le (b : Bool) (k : Nat) : bitVal b k ≤ 2 ^ k := by
   cases b <;> simp [bitVal]
@@ -376,3 +363,13 @@ theorem indep3_of_injective {r : Lin8}
   simp [indep3, e10, e20, e21, e40, e41, e42, e43]
 
 end CFSG.ComponentClassification.GMS78.RuSimCode
+
+end
+
+namespace CFSG.ComponentClassification.GMS78.RuN
+open CFSG.GMS78RuSim
+
+public theorem maskApply_zero (cols : List Nat) : maskApply cols 0 = 0 := by
+  simp [maskApply, sel]
+
+end CFSG.ComponentClassification.GMS78.RuN

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS.ThreeFiveB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -123,7 +124,7 @@ include h
 
 theorem mem_fixV_A_of_mod [Finite V] {x : Γ} (hx : x ∉ M) {w : V} (hw : w ∈ wMod ρ T)
     (hA : ∀ a ∈ A, ρ a w * w⁻¹ ∈ fixV ρ.range) : w ∈ fixV (A.map ρ) := by
-  exact mem_fixV_of_mod_sup ρ (wMod ρ T) (h.gen x hx) ⟨x⁻¹, (map_conj_inv_map_conj x A).symm⟩
+  exact mem_fixV_of_mod_sup ρ (wMod ρ T) (h.gen x hx) ⟨x⁻¹, (map_conj_inv_map_conj_eq x A).symm⟩
     (h.wMod_le_sup hx) hw hA
 
 theorem mem_fixV_B_of_mod [Finite V] {x : Γ} (hx : x ∉ M) {w : V} (hw : w ∈ wMod ρ T)

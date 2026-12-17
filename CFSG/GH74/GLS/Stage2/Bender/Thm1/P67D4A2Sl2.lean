@@ -18,18 +18,6 @@ section Elementary
 
 variable {K : Type} [Field K]
 
-theorem a2sl_map_upper (k : Subfield K) (c : k) :
-    Matrix.SpecialLinearGroup.map k.subtype (sl2Upper c) = sl2Upper (c : K) :=
-  Subtype.ext (by
-    ext p q
-    fin_cases p <;> fin_cases q <;> simp [coe_sl2Upper])
-
-theorem a2sl_map_lower (k : Subfield K) (c : k) :
-    Matrix.SpecialLinearGroup.map k.subtype (sl2Lower c) = sl2Lower (c : K) :=
-  Subtype.ext (by
-    ext p q
-    fin_cases p <;> fin_cases q <;> simp [coe_sl2Lower])
-
 theorem a2sl_char_outer (d : Kˣ) {s : ℤ} {a : Fin d4.rank} (ha : a ≠ nd 2) :
     a2Char d (s • Pi.single a 1) = 1 := by
   have h0 : (s • Pi.single a 1 : Fin d4.rank → ℤ) (nd 2) = 0 := by
@@ -52,14 +40,9 @@ def a2slFix (σ : K ≃+* K) (d : Kˣ) : Subgroup (ModGL TwistTag.D4.tag K) wher
 theorem a2sl_mem_fix {σ : K ≃+* K} {d : Kˣ} {g : ModGL TwistTag.D4.tag K} :
     g ∈ a2slFix σ d ↔ a2Conj σ d g = g := Iff.rfl
 
-theorem A2Core.a2sl_sigma_three [Finite K] {σ : K ≃+* K} {d : Kˣ} {q : ℕ} (h : A2Core σ d q)
-    (c : K) :
-    σ.toRingHom (σ.toRingHom (σ.toRingHom c)) = c :=
-  sigma_three_of_card h.card h.frob c
-
 theorem a2sl_sigma_three [Finite K] {σ : K ≃+* K} {d : Kˣ} {q : ℕ} (h : A2Std σ d q) (c : K) :
     σ.toRingHom (σ.toRingHom (σ.toRingHom c)) = c :=
-  A2Core.a2sl_sigma_three h.toCore c
+  A2Core.a2Fix_sigma_cube h.toCore c
 
 end Elementary
 
@@ -87,9 +70,9 @@ section Short
 variable {K : Type} [Field K] [Finite K] {σ : K ≃+* K} {d : Kˣ} {q : ℕ}
 
 theorem A2Core.a2sl_upper_fixed (h : A2Core σ d q) {c : K} (hc : σ c = c) :
-    a2Conj σ d (((slShort σ.toRingHom (a2sl_sigma_three h) (sl2Upper c) :
+    a2Conj σ d (((slShort σ.toRingHom (A2Core.a2Fix_sigma_cube h) (sl2Upper c) :
       twistedGroup σ.toRingHom) : adjointGroup d4 K) : ModGL TwistTag.D4.tag K) =
-      (((slShort σ.toRingHom (a2sl_sigma_three h) (sl2Upper c) :
+      (((slShort σ.toRingHom (A2Core.a2Fix_sigma_cube h) (sl2Upper c) :
         twistedGroup σ.toRingHom) : adjointGroup d4 K) : ModGL TwistTag.D4.tag K) := by
   have hc' : σ.toRingHom c = c := hc
   rw [slShort_upper]
@@ -104,9 +87,9 @@ theorem a2sl_upper_fixed (h : A2Std σ d q) {c : K} (hc : σ c = c) :
   A2Core.a2sl_upper_fixed h.toCore hc
 
 theorem A2Core.a2sl_lower_fixed (h : A2Core σ d q) {c : K} (hc : σ c = c) :
-    a2Conj σ d (((slShort σ.toRingHom (a2sl_sigma_three h) (sl2Lower c) :
+    a2Conj σ d (((slShort σ.toRingHom (A2Core.a2Fix_sigma_cube h) (sl2Lower c) :
       twistedGroup σ.toRingHom) : adjointGroup d4 K) : ModGL TwistTag.D4.tag K) =
-      (((slShort σ.toRingHom (a2sl_sigma_three h) (sl2Lower c) :
+      (((slShort σ.toRingHom (A2Core.a2Fix_sigma_cube h) (sl2Lower c) :
         twistedGroup σ.toRingHom) : adjointGroup d4 K) : ModGL TwistTag.D4.tag K) := by
   have hc' : σ.toRingHom c = c := hc
   rw [slShort_lower]
@@ -125,7 +108,7 @@ theorem A2Core.a2_not_solvable (h : A2Core σ d q) :
       ∀ x ∈ S, a2Conj σ d (((x : twistedGroup σ.toRingHom) : adjointGroup d4 K) :
         ModGL TwistTag.D4.tag K) =
         (((x : twistedGroup σ.toRingHom) : adjointGroup d4 K) : ModGL TwistTag.D4.tag K) := by
-  have hσ := a2sl_sigma_three h
+  have hσ := A2Core.a2Fix_sigma_cube h
   let k : Subfield K := fixedField σ.toRingHom
   let φ : Matrix.SpecialLinearGroup (Fin 2) k →* twistedGroup σ.toRingHom :=
     (slShort σ.toRingHom hσ).comp (Matrix.SpecialLinearGroup.map k.subtype)
@@ -167,7 +150,7 @@ theorem A2Core.a2_not_solvable (h : A2Core σ d q) :
         have h2 := slShort_injective hσ h1
         have h3 := congrArg (fun M : Matrix.SpecialLinearGroup (Fin 2) K =>
           (M : Matrix (Fin 2) (Fin 2) K) 0 1) h2
-        simp [coe_sl2Upper] at h3
+        simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe] at h3
       exact ⟨⟨⟨φ (sl2Upper (1 : k)), _, rfl⟩, 1, fun h1 => hne (congrArg Subtype.val h1)⟩⟩
     exact Group.IsPerfect.not_isSolvable φ.range
   · rintro x ⟨y, rfl⟩

@@ -10,7 +10,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.OddKernelInvolutions
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityQDickson
 public import CFSG.GH74.KGroups.L3EpsBlockLin
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.Dihedral.GorensteinWalter.GLSemilinearDescent
 public import CFSG.GH74.GLS.IVK.L2.F1
@@ -61,7 +60,6 @@ public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -74,7 +72,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -83,7 +80,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -96,21 +92,20 @@ public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.McL
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.Walter.ReeOrder.JT.Section7C
 public import CFSG.Walter.ReeOrder.JT.Section7D
-public import Certificates.Certificate3085Base
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
+public import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -201,20 +196,6 @@ theorem card_quot_center_dvd_range {A S : Type} [Group A] [Group S] [Finite A] (
   rw [← Nat.card_congr (QuotientGroup.quotientKerEquivRange g).toEquiv]
   exact Subgroup.card_dvd_of_surjective hq
 
-theorem commutator_mul_central {M : Type} [Group M] (a b z₁ z₂ : M) (h₁ : z₁ ∈ center M)
-    (h₂ : z₂ ∈ center M) : ⁅a * z₁, b * z₂⁆ = ⁅a, b⁆ := by
-  have e1 : ∀ x : M, z₁ * x = x * z₁ := fun x => (Subgroup.mem_center_iff.1 h₁ x).symm
-  have e2 : ∀ x : M, z₂ * x = x * z₂ := fun x => (Subgroup.mem_center_iff.1 h₂ x).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z₁ * (b * z₂) * (a * z₁)⁻¹ * (b * z₂)⁻¹
-      = a * (z₁ * b) * z₂ * z₁⁻¹ * a⁻¹ * z₂⁻¹ * b⁻¹ := by group
-    _ = a * (b * z₁) * z₂ * z₁⁻¹ * a⁻¹ * z₂⁻¹ * b⁻¹ := by rw [e1 b]
-    _ = a * b * (z₁ * z₂ * z₁⁻¹) * a⁻¹ * z₂⁻¹ * b⁻¹ := by group
-    _ = a * b * (z₂ * z₁ * z₁⁻¹) * a⁻¹ * z₂⁻¹ * b⁻¹ := by rw [e1 z₂]
-    _ = a * b * (z₂ * a⁻¹) * z₂⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * z₂) * z₂⁻¹ * b⁻¹ := by rw [e2 a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 theorem exists_q8_of_hasSL2Model {X : Type} [Group X] {V : Subgroup X} {q : ℕ} (hq : Odd q)
     (hV : CFSG.GH74.GLS.HasSL2Model ↥V (fun q' => q' = q)) :
     ∃ ψ : Q8 →* X, Function.Injective ψ ∧ ∀ g, ψ g ∈ V := by
@@ -289,7 +270,7 @@ theorem component_eq_of_sl3_pair
       rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
       exact Subgroup.mem_center_iff.1 hv (e' x)
     have hw2 : e'.symm v ^ 2 = 1 := by
-      rcases CFSG.GH74.KGroups.L3Eps.sl2c_center_eq hw with h | h
+      rcases GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center hw with h | h
       · rw [h]; simp
       · rw [h]; ext i j; fin_cases i <;> fin_cases j <;> simp [pow_two]
     have := congrArg e' hw2
@@ -332,7 +313,7 @@ theorem component_eq_of_sl3_pair
   obtain ⟨t, htV, ht2, hty, hVn'⟩ : ∃ t : H, t ∈ V ∧ orderOf t = 2 ∧ (y = 1 ∨ y = t) ∧
       (∀ g : H, g * t = t * g → ∀ v ∈ V, g * v * g⁻¹ ∈ V) := by
     have hneg : (-1 : SL(2, F₂)) * (-1) = 1 := by ext i j; fin_cases i <;> fin_cases j <;> simp
-    have hne : (-1 : SL(2, F₂)) ≠ 1 := CFSG.GH74.KGroups.L3Eps.neg_one_ne_one h2F₂
+    have hne : (-1 : SL(2, F₂)) ≠ 1 := neg_one_ne_one_sl2 h2F₂
     have hord : orderOf (e' (-1) : H) = 2 := by
       rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq e']
       exact orderOf_eq_prime (by rw [sq]; exact hneg) hne
@@ -341,7 +322,7 @@ theorem component_eq_of_sl3_pair
         rw [← map_mul]
         have : (⟨y, hyV⟩ : ↥V) * ⟨y, hyV⟩ = 1 := Subtype.ext hy2
         rw [this, map_one]
-      rcases CFSG.GH74.KGroups.L3Eps.sl2c_sq_eq_one hF₂2 hw with h | h
+      rcases S3.sl2_sq_eq_one hF₂2 hw with h | h
       · left
         have : (⟨y, hyV⟩ : ↥V) = 1 := by
           have := congrArg e' h
@@ -419,7 +400,7 @@ theorem component_eq_of_sl3_pair
         QuotientGroup.eq.1 ha₂
       have e₁ : m₁ = Subgroup.inclusion hAM a₁ * ((Subgroup.inclusion hAM a₁)⁻¹ * m₁) := by group
       have e₂ : m₂ = Subgroup.inclusion hAM a₂ * ((Subgroup.inclusion hAM a₂)⁻¹ * m₂) := by group
-      rw [e₁, e₂, commutator_mul_central _ _ _ _ hz₁ hz₂, ← map_commutatorElement]
+      rw [e₁, e₂, l3ao_comm_mul_central _ _ _ _ hz₁ hz₂, ← map_commutatorElement]
       refine (Subgroup.mem_subgroupOf).2 ?_
       exact (⁅a₁, a₂⁆ : ↥A).2
     have : Group.IsPerfect ↥M := hM.1

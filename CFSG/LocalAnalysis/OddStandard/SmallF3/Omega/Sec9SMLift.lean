@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6L68a
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6L66In
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Facts2
+import CFSG.Mathlib.Data.Finset.Sum
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,17 +21,6 @@ open Subgroup CFSG.Blueprint
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {t t₀ z g : G} {L S B : Subgroup G}
-
-omit [Finite G] in
-private theorem sec9m_conj_centralizer {H : Subgroup G} {s c : G}
-    (hs : s ∈ normalizer (H : Set G)) (hc : c ∈ centralizer (H : Set G)) :
-    s * c * s⁻¹ ∈ centralizer (H : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro l hl
-  have hl' : s⁻¹ * l * s ∈ H := (Subgroup.mem_normalizer_iff''.mp hs l).mp hl
-  calc l * (s * c * s⁻¹) = s * ((s⁻¹ * l * s) * c) * s⁻¹ := by group
-    _ = s * (c * (s⁻¹ * l * s)) * s⁻¹ := by rw [hc (s⁻¹ * l * s) hl']
-    _ = (s * c * s⁻¹) * l := by group
 
 theorem sec9m_conj_t0 (hT : Asc82Tab9M) (hctx : Sec9Ctx G t L S z g B t₀) {x : G}
     (hxL : x ∈ L) (hxB : x ∈ normalizer (B : Set G)) :
@@ -83,7 +74,7 @@ theorem sec9m_conj_t0 (hT : Asc82Tab9M) (hctx : Sec9Ctx G t L S z g B t₀) {x :
         rw [ht0c]; group
       rw [hd_eq]
       exact L.mul_mem (L.mul_mem (L.inv_mem (hBL hb₁)) hxL) hxinvL
-    · exact sec9m_conj_centralizer ht0N hc
+    · exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer ht0N hc
     · rw [hbc]; group
 
 theorem sec9m_commutator_mem_B (hctx : Sec9Ctx G t L S z g B t₀) {x : G}
@@ -224,7 +215,7 @@ theorem sec9m_autIn_le (hT : Asc82Tab9M) (h6 : Asc82Tab6M) (hctx : Sec9Ctx G t L
     have hm' : (ρ xK) ^ (2 ^ m) = 1 := by
       rw [hρx]
       simpa [Subgroup.coe_pow] using congrArg Subtype.val hm
-    obtain ⟨y, hy2, hyρ⟩ := sec9m_exists_twoPart ρ xK hm'
+    obtain ⟨y, hy2, hyρ⟩ := exists_two_elem_lift ρ xK hm'
     obtain ⟨r, hyr⟩ := hy2
     have hyr' : (y : G) ^ (2 ^ r) = 1 := by
       have h := congrArg Subtype.val hyr

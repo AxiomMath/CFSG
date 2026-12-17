@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6N588E6
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Star36a
 public import CFSG.LocalAnalysis.UniquenessCase.UC6C632c
 public import CFSG.RankThree.PartOne.CTP.StrongPQuotient
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -23,7 +24,7 @@ theorem exists_elemAbelian_le_of_twoLocalPrimeRank {G : Type} [Group G] [Finite 
     have h0 : twoLocalPrimeRank q ↥H = 0 := by
       unfold twoLocalPrimeRank
       rw [hset]
-      exact csSup_empty
+      exact sSup_empty
     omega
   obtain ⟨N, -, hNk⟩ :=
     Nat.sSup_mem hne (CFSG.PreuniquenessRankFour.Helpers.twoLocalRank_bddAbove q hq)
@@ -118,9 +119,9 @@ theorem Mz614.not_alt_fi22_of_inputs {G : Type} [Group G] [Finite G] (m : Mz614 
     intro h
     rw [h, Subgroup.card_bot] at hF
     norm_num at hF
-  obtain ⟨Q, hQ, hFQ⟩ := exists_isSylowOf_ge hFL hFel.isPGroup
+  obtain ⟨Q, hQ, hFQ⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge hFL hFel.isPGroup
   have hQne : Q ≠ ⊥ := fun h => hFne (eq_bot_iff.2 (h ▸ hFQ))
-  obtain ⟨P, hP, hQP⟩ := exists_isSylowOf_ge (le_top : Q ≤ ⊤) hQ.isPGroup
+  obtain ⟨P, hP, hQP⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge (le_top : Q ≤ ⊤) hQ.isPGroup
   obtain ⟨g, hPg⟩ := hMs.exists_conj_ge (isSylowOf_iff.1 hP)
   set M' := CFSG.RankThree.PartOne.StrongP.conjSub g m.M with hM'
   have hM's : IsStronglyPEmbedded 3 M' := hMs.conj g

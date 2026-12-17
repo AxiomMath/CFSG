@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3PlaneCount
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3M11P34Defs
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34e
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,11 +13,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conj_fixes_of_mem_centralizer {x n : G} (hn : n ∈ centralizer ({x} : Set G)) :
-    n * x * n⁻¹ = x :=
-  mul_inv_eq_iff_eq_mul.mpr (mem_centralizer_singleton_iff.mp hn)
 
 theorem GL83GenericPrimeThreeM11Lemma42.of_planes (hS : Setting G) (hU0 : FullCoreLocal G)
     (hD1 : TheoremD1 G) (K1 : StronglyEmbeddedRankTwoKFactNoBM)
@@ -42,7 +38,7 @@ theorem GL83GenericPrimeThreeM11Lemma42.of_planes (hS : Setting G) (hU0 : FullCo
       ∃ n ∈ M, n * x * n⁻¹ = x ∧ n * a * n⁻¹ = b := by
     intro a ha b hb ha1 hb1
     obtain ⟨n, hnC, hnN, hnab⟩ := htr a ha b hb ha1 hb1
-    exact ⟨n, hK₀N hnN, conj_fixes_of_mem_centralizer hnC, hnab⟩
+    exact ⟨n, hK₀N hnN, t_conj_of_mem_C hnC, hnab⟩
   have hx3 : x ^ 3 = 1 := hxLO.2.2.1
   have hPc : ∀ a ∈ (P : Subgroup G), ∀ b ∈ (P : Subgroup G), a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hprop.1.is_comm.comm (⟨a, ha⟩ : (P : Subgroup G)) ⟨b, hb⟩)
@@ -58,7 +54,7 @@ theorem GL83GenericPrimeThreeM11Lemma42.of_planes (hS : Setting G) (hU0 : FullCo
     exact ((Commute.zpow_right (show Commute k x from hcomm k hk) j).eq).symm
   have hEel : IsElemAbelian 3 (K₀ ⊔ zpowers x) :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting 3 hK₀el
-      (CFSG.AGLEmbedding.isElemAbelian_zpowers hx3) hKz
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3) hKz
   have hEcard : Nat.card ↥(K₀ ⊔ zpowers x) = 3 ^ 3 := by
     rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers Nat.prime_three K₀ hx3 hxK₀ hcomm, hK₀c]
     norm_num
@@ -105,7 +101,7 @@ theorem GL83GenericPrimeThreeL34Lemma42.of_planes (hS : Setting G) (hU0 : FullCo
       ∃ n ∈ M, n * x * n⁻¹ = x ∧ n * a * n⁻¹ = b := by
     intro a ha b hb ha1 hb1
     obtain ⟨n, hnC, hnN, hnab⟩ := htr a ha b hb ha1 hb1
-    exact ⟨n, hK₀N hnN, conj_fixes_of_mem_centralizer hnC, hnab⟩
+    exact ⟨n, hK₀N hnN, t_conj_of_mem_C hnC, hnab⟩
   intro U hUP hU hUc hxU u huU hux
   exact lemma42_of_transitive_plane hS hU0 hD1 K1 K2 K3 K4 hno hKM hKA hL hA1 hA3 hE1 hE3 hp hM
     hxLO hK₀M hK₀el hK₀c hxK₀ hcomm htr' (hΩ u (hUP huU) (hU.2 u huU)) hux

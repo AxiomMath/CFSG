@@ -19,7 +19,7 @@ private theorem dict_q8Omega {Ω : Set (Subgroup G)} (h : EndHyp Ω) : Q8Omega �
   ⟨h.thmD.hyp, h.thmD.two, fun _J hJ => h.card_eq_eight hJ, h.thmD.aEmpty⟩
 
 omit [Finite G] in
-private theorem dict_twinSet_conj_image {Ω : Set (Subgroup G)} (hΩ : ConjInvariant Ω) (g : G)
+public theorem dict_twinSet_conj_image {Ω : Set (Subgroup G)} (hΩ : ConjInvariant Ω) (g : G)
     (L : Subgroup G) : twinSet Ω (conjSub g L) = conjSub g '' twinSet Ω L := by
   refine Set.Subset.antisymm ?_ ?_
   · intro M hM
@@ -28,15 +28,6 @@ private theorem dict_twinSet_conj_image {Ω : Set (Subgroup G)} (hΩ : ConjInvar
     rwa [conjSub_inv_conjSub] at hM'
   · rintro _ ⟨J, hJ, rfl⟩
     exact twinSet_conj hΩ hJ g
-
-private theorem dict_involution_mem {Ω : Set (Subgroup G)} (h : EndHyp Ω) {W : Subgroup G}
-    (hW : W ∈ WSet Ω) {K : Subgroup G} (hK : K ∈ DSet Ω W) {z : G}
-    (hz : IsUniqueInvolution K z) : z ∈ W := by
-  have hKΩ : K ∈ Ω := (h.mem_dSet_iff.mp hK).1
-  have hKK : IsSylow2In K K :=
-    ⟨le_rfl, h.thmD.two K hKΩ, fun _ hV' _ hKV' => le_antisymm hV' hKV'⟩
-  obtain ⟨-, -, -, h4, -⟩ := Q3CL.Thompson.inf_W_of_mem_D h.thmD.hyp hW hK hKΩ hKK
-  exact (hz.mem_of_le inf_le_left ((h.thmD.two K hKΩ).to_le inf_le_left) (by omega)).2
 
 namespace EndHyp
 
@@ -52,11 +43,6 @@ theorem exists_mem_dSet (h : EndHyp Ω) {W : Subgroup G} (hW : W ∈ WSet Ω) :
     exact le_top
   · obtain ⟨J, hJ, -⟩ := (dict_q8Omega h).exists_mem_DSet_of_mem_eta hη hU
     exact ⟨J, (h.mem_dSet_iff.mp hJ).1, hJ⟩
-
-theorem twinSet_subset_dSet (h : EndHyp Ω) {W : Subgroup G} (hW : W ∈ WSet Ω) {R : Subgroup G}
-    (hR : R ∈ DSet Ω W) : twinSet Ω R ⊆ DSet Ω W := by
-  rintro M ⟨hM, z, hzR, hzM⟩
-  exact h.mem_dSet_of_mem hW hM hzM (dict_involution_mem h hW hR hzR)
 
 theorem ncard_twinSet_of_mem_dSet (h : EndHyp Ω)
     (h9' : ∀ K ∈ Ω, KPerp Ω K = twinSet Ω K) {W : Subgroup G} (hW : W ∈ WSet Ω)

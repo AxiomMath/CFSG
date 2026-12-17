@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ9G30
 public import CFSG.Quasithin.Vol2.Ch10SecQ9G27
 public import CFSG.Quasithin.Vol2.Ch10SecQ9G29
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -16,7 +21,7 @@ variable {G : Type} [Group G] [Finite G] {T L I J : Subgroup G} {t w : G}
 omit [Finite G] in
 theorem conjAct_eq_of_mul_inv_mem {V : Subgroup G} {a b : ↥(Subgroup.normalizer (V : Set G))}
     (h : (a : G) * (b : G)⁻¹ ∈ Subgroup.centralizer (V : Set G)) : conjAct V a = conjAct V b := by
-  have h1 : conjAct V (a * b⁻¹) = 1 := (conjAct_eq_one_iff' V (a * b⁻¹)).mpr h
+  have h1 : conjAct V (a * b⁻¹) = 1 := (U3.GC137.conjAct_eq_one_iff_gc V (a * b⁻¹)).mpr h
   rw [map_mul, map_inv] at h1
   exact mul_inv_eq_one.mp h1
 
@@ -37,7 +42,7 @@ theorem Conf.false_of_L5_cv (c : Conf T L I t w J)
     le_sup_left.trans (le_normalizer_VI T L I J w)
   obtain ⟨eJ⟩ := nonempty_quotient_equiv hVe hJN hCJ e
   have hyJ : y ∈ J := Conf.mem_J_of_orderOf_three' c h38 h318 h36' hE eJ
-    (CFSG.LocalCores.isQuasisimple_of_mulEquiv e (isQuasisimple_of_open' hq))
+    (CFSG.LocalCores.isQuasisimple_of_mulEquiv e (B1Red.isQuasisimple_of_open hq))
     (center_SL_eq_bot 5) three_dvd_card_SL5 two_le_pRank_SL5 hK7L5 hyw hy3
   have hyN : y ∈ Subgroup.normalizer (L : Set G) := conjugate_le_normalizer hyp c.ht hyLt
   have hyc : ∀ l ∈ L, y * l * y⁻¹ * l⁻¹ ∈ pCoreOf 2 L := by
@@ -90,7 +95,7 @@ theorem Conf.false_of_L5_cv (c : Conf T L I t w J)
   have : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := SecA.isSimpleGroup_of_not_normal h37 h38
     hyp.fsu.simple hyp.fsu.nonabelian hyp.fsu.qtke hyp.fsu.faithful hyp.not_normal
   have hQ : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 168 :=
-    (Nat.card_congr eL.toEquiv).trans card_SL_three_two
+    (Nat.card_congr eL.toEquiv).trans E9P2.FinL3.card_sl3
   have hyNV : y ∈ Subgroup.normalizer (fsuVM T L I : Set G) :=
     ((SecA.conjugate_le_fsuL0 c.ht).trans (SecA.fsuL0_le_normalizer_fsuVM T L I)) hyLt
   have hyL0 : y ∈ fsuL0 T L ⊔ T := Subgroup.mem_sup_left (SecA.conjugate_le_fsuL0 c.ht hyLt)
@@ -109,7 +114,7 @@ theorem Conf.false_of_L5_cv (c : Conf T L I t w J)
     intro h
     rw [hyb, autW_eq_one_iff] at h
     have hty : t * y * t⁻¹ ∈ L := by
-      rw [SecA.mem_conjugate_iff] at hyLt
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hyLt
       exact hyLt
     have htN := Subgroup.inv_mem _ (SecA.le_normalizer_fsuVM T L I c.ht)
     have htyC : t * y * t⁻¹ ∈ Subgroup.centralizer (fsuUL T L I : Set G) := by

@@ -6,9 +6,7 @@ public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamK
 public meta import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicHS
 import all CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicHS
 import all CFSG.Blueprint.NativeSporadic
-public import Certificates.Certificate4060
 public import Certificates.Certificate4140
-public import Certificates.Certificate3167
 public meta import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticTwoKernel
@@ -43,8 +41,6 @@ public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public meta import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public meta import CFSG.Quasithin.Background.A1cModuleCoprime
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
-public meta import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public meta import CFSG.Quasithin.Background.A3Structure312
 public meta import CFSG.Quasithin.Background.OrderingMax
@@ -61,8 +57,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public meta import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.Walter.Defs
 public meta import CFSG.Walter.Defs
-public import Certificates.Certificate8026Base
-public meta import Certificates.Certificate8026Base
+import Certificates.Kernel.LocalQT.Base.C4060
+import Certificates.Kernel.LocalQT.Base.C4140
 
 public section
 
@@ -71,11 +67,6 @@ namespace CFSG.QuasithinUnique.Lin2
 open CFSG.Open CFSG.QuasithinUnique.K1.SporadicPerm CFSG.Sporadic.SmallF2
 open CFSG.Blueprint.NativeSporadic (Carrier)
 open CFSG.Sporadic.HS.Native (hsData)
-
-theorem hs_rankCert :
-    RankCert.RankCertS hsData.n hsB (slpTabsA hsTa hsTb hsProg) hsQp 4 hsEnum.1 hsEnum.2.1
-      hsEnum.2.2 9 :=
-  Certificates.certificate4060
 
 theorem hs_group_rank : RankCert.ElemAbelianLt (J hsData) 32 := by
   have hF : Facts hsData 3 := CFSG.Sporadic.HS.hsFacts
@@ -90,10 +81,10 @@ theorem hs_group_rank : RankCert.ElemAbelianLt (J hsData) 32 := by
   have hcard : Nat.card (J hsData) = 2 ^ 9 * 86625 := by
     rw [hcard0]; norm_num
   have h := RankCert.card_lt_of_baseEnumS (n := hsData.n) (Γ := J hsData) (B := hsB)
-    (base_lt hF) (base_property hF) (a hsData) (b hsData) hsProg hs_valid hsQp 4 hsEnum.1
+    (base_lt hF) (base_property hF) (a hsData) (b hsData) hsProg KD.LQT.C4140.valid hsQp 4 hsEnum.1
     hsEnum.2.1 hsEnum.2.2 9 86625 hcard (by decide) (by
       rw [ha, hb, Array.toArray_toList, Array.toArray_toList]
-      exact hs_rankCert)
+      exact KD.LQT.C4060.cert)
   intro E hE
   have := h E hE
   norm_num at this

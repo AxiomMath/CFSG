@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscE187EndA
 public import CFSG.ClassicalInvolution.Asc77.AscE187Sq
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -17,8 +18,6 @@ theorem twin_conj (hΩ : HypOmegaMod p f Ω) {M : Subgroup G} {t δ : G} (hM : M
   refine ⟨hΩ.conjInvariant δ M hM, ?_⟩
   have := hMt.conj δ
   rwa [show δ * t * δ⁻¹ = t by rw [hδ]; group] at this
-
-theorem inv_eq_self_of_sq {δ : G} (h : δ * δ = 1) : δ⁻¹ = δ := inv_eq_of_mul_eq_one_right h
 
 theorem mul_mem_centralizer_of_swap {δ a b : G} (hδ : δ * δ = 1) (hab : δ * a * δ⁻¹ = b)
     (hc : a * b = b * a) : a * b ∈ Subgroup.centralizer ({δ} : Set G) := by

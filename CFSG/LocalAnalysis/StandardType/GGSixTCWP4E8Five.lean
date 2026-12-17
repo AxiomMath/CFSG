@@ -8,7 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4RDual
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4RConj
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4RDualFrob
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4RFive
-public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4C2
+public import Certificates.Certificate715751
 
 public section
 
@@ -153,7 +153,7 @@ theorem false_E8_four_five_of_inputs
       · exact Or.inl hf1
       · exact Or.inr ⟨h1, by omega⟩
     · exact Or.inr ⟨hr3, h3, by omega⟩
-  exact tcC2_of_certificate (tcrWEnd Tag.E8 NoOffRest.weylE8W)
+  exact Certificates.certificate715751 (tcrWEnd Tag.E8 NoOffRest.weylE8W)
     (tcrWEnd_iform _) (fun γ hγ => IsRoot.smul hγ _) tcrWEnd_sq_E8 S₁.ρ hρ hfl P hP2 hfrob iJ hJ2
     hxP hx0 ix hJx hne hsplit hoth
 

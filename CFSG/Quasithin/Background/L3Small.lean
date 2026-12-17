@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.L3SmallFin
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -81,12 +82,8 @@ theorem closure_conj (h : Γ) :
 
 @[expose] def pw (b : W) (t : ZMod 2) : W := if t = 0 then 1 else b
 
-theorem zmod_two_cases (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  revert x
-  decide
-
 theorem pw_add {b : W} (hb : b * b = 1) (s t : ZMod 2) : pw b (s + t) = pw b s * pw b t := by
-  rcases zmod_two_cases s with rfl | rfl <;> rcases zmod_two_cases t with rfl | rfl
+  rcases zmod2_cases s with rfl | rfl <;> rcases zmod2_cases t with rfl | rfl
   · simp [pw]
   · simp [pw]
   · simp [pw]
@@ -159,7 +156,7 @@ theorem false_of_sixteen (hW2 : ∀ w : W, w * w = 1) (ρ : Γ →* MulAut W)
   have hpair : ∀ {x y : W}, x ≠ 1 → y ≠ 1 → x ≠ y → x * x = 1 → ∀ s t : ZMod 2,
       pw x s * pw y t = 1 → s = 0 ∧ t = 0 := by
     intro x y hx hy hxy hxx s t h0
-    rcases zmod_two_cases s with rfl | rfl <;> rcases zmod_two_cases t with rfl | rfl
+    rcases zmod2_cases s with rfl | rfl <;> rcases zmod2_cases t with rfl | rfl
     · exact ⟨rfl, rfl⟩
     · exact absurd (by simpa [pw] using h0) hy
     · exact absurd (by simpa [pw] using h0) hx
@@ -460,7 +457,7 @@ theorem exists_natural (hW2 : ∀ w : W, w * w = 1) (ρ : Γ →* MulAut W)
   ·
     exfalso
     rw [hk] at hcard
-    obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (W := W) (p := 2)
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (W := W) (p := 2)
       (fun x y => mul_comm x y) (fun w => by rw [pow_two]; exact hW2 w) (n := 2)
       (by rw [hcard]; norm_num)
     have h1 : Nat.card (MulAut W) = 6 := by
@@ -472,7 +469,7 @@ theorem exists_natural (hW2 : ∀ w : W, w * w = 1) (ρ : Γ →* MulAut W)
     norm_num at h2
   ·
     rw [hk] at hcard
-    obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (W := W) (p := 2)
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (W := W) (p := 2)
       (fun x y => mul_comm x y) (fun w => by rw [pow_two]; exact hW2 w) (n := 3)
       (by rw [hcard]; norm_num)
     set φ : Γ →* GL (Fin 3) (ZMod 2) :=
@@ -512,7 +509,7 @@ theorem exists_natural (hW2 : ∀ w : W, w * w = 1) (ρ : Γ →* MulAut W)
         exact orderOf_eq_prime (by rw [pow_two]; exact hW2 f₁) hf₁1'
       rw [h0, hF'4] at h1
       norm_num at h1
-    obtain ⟨f₂, hf₂, hf₂z⟩ := IsConcreteLE.exists_of_lt hz
+    obtain ⟨f₂, hf₂, hf₂z⟩ := exists_mem_notMem_of_lt hz
     have hf₂1 : f₂ ≠ 1 := fun h0 => hf₂z (h0 ▸ Subgroup.one_mem _)
     have hf₁₂ : f₁ ≠ f₂ := fun h0 => hf₂z (h0 ▸ Subgroup.mem_zpowers f₁)
     exact false_of_sixteen hW2 ρ hirr ha2 hc3 h7 h4 hgen hFF hf₁ hf₂ hf₁1' hf₂1 hf₁₂

@@ -1,63 +1,13 @@
 module
 
 public import CFSG.Open.StatedAPI
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open CFSG.Open
-
-theorem eq_one_or_eq_neg_one_of_mul_self_eq_one {K : Type} [Field K] (h2 : (2 : K) ≠ 0)
-    {A : Matrix (Fin 2) (Fin 2) K} (hA : A * A = 1) (hd : A.det = 1) : A = 1 ∨ A = -1 := by
-  have h00 : A 0 0 * A 0 0 + A 0 1 * A 1 0 = 1 := by
-    have h := congrFun (congrFun hA 0) 0
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using h
-  have h01 : A 0 0 * A 0 1 + A 0 1 * A 1 1 = 0 := by
-    have h := congrFun (congrFun hA 0) 1
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using h
-  have h10 : A 1 0 * A 0 0 + A 1 1 * A 1 0 = 0 := by
-    have h := congrFun (congrFun hA 1) 0
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using h
-  have h11 : A 1 0 * A 0 1 + A 1 1 * A 1 1 = 1 := by
-    have h := congrFun (congrFun hA 1) 1
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using h
-  have hdet : A 0 0 * A 1 1 - A 0 1 * A 1 0 = 1 := by
-    rw [Matrix.det_fin_two A] at hd
-    exact hd
-  by_cases hsum : A 0 0 + A 1 1 = 0
-  · exfalso
-    have hzero : (0 : K) = 2 := by
-      linear_combination h00 + hdet - (A 0 0) * hsum
-    exact h2 hzero.symm
-  · have hb : A 0 1 = 0 := by
-      have h : A 0 1 * (A 0 0 + A 1 1) = 0 := by linear_combination h01
-      exact (mul_eq_zero.mp h).resolve_right hsum
-    have hc : A 1 0 = 0 := by
-      have h : A 1 0 * (A 0 0 + A 1 1) = 0 := by linear_combination h10
-      exact (mul_eq_zero.mp h).resolve_right hsum
-    have haa : A 0 0 * A 0 0 = 1 := by
-      have h := h00
-      rw [hb, hc, mul_zero, add_zero] at h
-      exact h
-    have had : A 0 0 * A 1 1 = 1 := by
-      have h := hdet
-      rw [hb, zero_mul, sub_zero] at h
-      exact h
-    have hane : A 0 0 ≠ 0 := by
-      intro h
-      rw [h, mul_zero] at haa
-      exact one_ne_zero haa.symm
-    have hda : A 1 1 = A 0 0 := by
-      have h : A 0 0 * A 0 0 = A 0 0 * A 1 1 := by rw [haa, had]
-      exact (mul_left_cancel₀ hane h).symm
-    rcases mul_self_eq_one_iff.mp haa with ha | ha
-    · left
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [ha, hda, hb, hc]
-    · right
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [ha, hda, hb, hc]
 
 private theorem mul_self_eq_one_of_relations {G : Type} [Group G] {q r z1 z2 : G}
     (hz1 : ∀ y, z1 * y = y * z1) (hz2 : ∀ y, z2 * y = y * z2) (hz2sq : z2 * z2 = 1)
@@ -199,7 +149,7 @@ theorem not_injective_quaternion_statedProj {K : Type} [Field K] (h2 : (2 : K) �
     simpa using h
   have hs_pm : ((((q * q : H) : GL (Fin 2) K)) : Matrix (Fin 2) (Fin 2) K) = 1 ∨
       ((((q * q : H) : GL (Fin 2) K)) : Matrix (Fin 2) (Fin 2) K) = -1 :=
-    eq_one_or_eq_neg_one_of_mul_self_eq_one h2 hs_mat_sq hdet_s
+    eq_one_or_neg_of_sq h2 hs_mat_sq hdet_s
   have hsZ : ((q * q : H) : GL (Fin 2) K) ∈ StatedScalars (Fin 2) K := by
     rw [StatedScalars, MonoidHom.mem_range]
     rcases hs_pm with hm | hm

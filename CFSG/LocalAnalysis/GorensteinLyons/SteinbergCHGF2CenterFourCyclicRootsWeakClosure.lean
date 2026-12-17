@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCHGF2CenterFourWidthThreeRankFour
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCCCyclicFourExclusion
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBMLocalConjugate
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -60,7 +62,7 @@ theorem conjugate_center_facts {M Z : Subgroup G} {z : G}
       rw [orderOf_pow' t (by norm_num), h4]
       rfl
     have hmem : g * t ^ 2 * g⁻¹ ∈ Z := by
-      rw [← mem_conjugate_iff_conj_mem, ← ht]
+      rw [← GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, ← ht]
       exact pow_mem (mem_zpowers t) 2
     have hord : orderOf (g * t ^ 2 * g⁻¹) = 2 := by
       rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, h2]
@@ -131,7 +133,7 @@ theorem sq_mem_of_order_four_root [Finite G] {M Q : Subgroup G}
       apply map_injective Q.subtype_injective
       rw [map_subtype_commutator, hQ', MonoidHom.map_zpowers]
       rfl
-    rw [← map_commutator_mulEquiv e.symm, h1, MonoidHom.map_zpowers]
+    rw [← sk_map_commutator e.symm, h1, MonoidHom.map_zpowers]
     rfl
   have hfrat₀ : frattini (CFSG.pCore 2 M) = zpowers (e.symm ⟨z, hzQ⟩) := by
     have h1 : frattini Q = zpowers (⟨z, hzQ⟩ : Q) := by
@@ -640,59 +642,5 @@ theorem all_cyclic_roots_aux
 end SteinbergCH
 
 open SteinbergCH
-
-theorem gf2_center_four_all_cyclic_root_images_and_weak_closure_obstruction
-    {G : Type} [Group G]
-    [Finite G] (hchar : IsCharacteristicPType G 2) (he : 3 ≤ CFSG.twoLocalOddRank G)
-    {M B : Subgroup G} (hM : GLAIsMaxTwoLocal M) (hsym : GLASymplecticType (pCoreOf 2 M))
-    (hB : GLAIsBmax 3 B) (hBM : B ≤ M) {Q : Subgroup G}
-    (hQ : Q = CFSG.inSubgroup (CFSG.pCore 2) M) (hnex : ¬ IsExtraspecialPGroup 2 Q)
-    (hexp : ∀ x ∈ Q, x ^ 4 = 1) :
-    ∀ Z : Subgroup G, Z = (center Q).map Q.subtype →
-    ∃ z ∈ Z, orderOf z = 2 ∧ (∀ y ∈ Z, orderOf y = 2 → y = z) ∧
-      ∃ (_ : CFSG.IsElementaryAbelian 2 (CFSG.pCore 2 M ⧸ center (CFSG.pCore 2 M))),
-      ∃ b : LinearMap.BilinForm (ZMod 2) (Additive (CFSG.pCore 2 M ⧸ center (CFSG.pCore 2 M))),
-        (∀ x y : CFSG.pCore 2 M, (((⁅x, y⁆ : CFSG.pCore 2 M) : M) : G) =
-          z ^ (b (Additive.ofMul (x : CFSG.pCore 2 M ⧸ center (CFSG.pCore 2 M)))
-            (Additive.ofMul (y : CFSG.pCore 2 M ⧸ center (CFSG.pCore 2 M)))).val) ∧
-        b.IsAlt ∧ b.Nondegenerate ∧
-        ∃ ι : M ⧸ CFSG.pCore 2 M →* bilinIsometryGroup b, Function.Injective ι ∧
-          (∀ (h : M) (x y : CFSG.pCore 2 M), (y : M) = h * x * h⁻¹ →
-              (((ι (h : M ⧸ CFSG.pCore 2 M) : bilinIsometryGroup b) :
-                  LinearMap.GeneralLinearGroup (ZMod 2)
-                    (Additive (CFSG.pCore 2 M ⧸ center (CFSG.pCore 2 M)))) :
-                Module.End (ZMod 2) (Additive (CFSG.pCore 2 M ⧸ center (CFSG.pCore 2 M))))
-                  (Additive.ofMul (x : CFSG.pCore 2 M ⧸ center (CFSG.pCore 2 M))) =
-                Additive.ofMul (y : CFSG.pCore 2 M ⧸ center (CFSG.pCore 2 M))) ∧
-          ∀ F : Set G, F = ({w | ∃ g : G, g⁻¹ * z * g = w} ∩ (Q : Set G)) \ {z} →
-            (∀ g : G, CFSG.conjugate Z g ≤ M ↔ g⁻¹ * z * g ∈ Q) ∧
-            {w | ∃ g : G, g⁻¹ * z * g = w} ∩ ((M ⊓ centralizer (Z : Set G) : Subgroup G) : Set G) =
-              {w | ∃ g : G, g⁻¹ * z * g = w} ∩ (Q : Set G) ∧
-            (∀ g : G, CFSG.conjugate Z g ≤ M → CFSG.conjugate Z g ≠ Z → g⁻¹ * z * g ∈ F) ∧
-            (∀ a ∈ F, ∀ g : G, g⁻¹ * z * g = a →
-              CFSG.conjugate Z g ≤ M ∧ CFSG.conjugate Z g ≠ Z ∧ CFSG.conjugate Z g ⊓ Q = zpowers a ∧
-              ∀ t : G, zpowers t = CFSG.conjugate Z g → ∀ htM : t ∈ M,
-                ∃ m : ℕ, (m = 1 ∨ m = 2) ∧ Module.finrank (ZMod 2) (LinearMap.range
-                  ((((ι ((⟨t, htM⟩ : M) : M ⧸ CFSG.pCore 2 M) : bilinIsometryGroup b) :
-                    LinearMap.GeneralLinearGroup (ZMod 2)
-                      (Additive (CFSG.pCore 2 M ⧸ center (CFSG.pCore 2 M)))) :
-                    Module.End (ZMod 2)
-                      (Additive (CFSG.pCore 2 M ⧸ center (CFSG.pCore 2 M)))) - 1)) = m) ∧
-            (∀ g : G, CFSG.conjugate Z g ≤ M → ∀ t : G, zpowers t = CFSG.conjugate Z g →
-              ∀ htM : t ∈ M, orderOf ((⟨t, htM⟩ : M) : M ⧸ CFSG.pCore 2 M) ≠ 4) ∧
-            (F = ∅ ↔ ∀ g : G, CFSG.conjugate Z g ≤ M → CFSG.conjugate Z g = Z) ∧
-            (F = ∅ ↔ {w | ∃ g : G, g⁻¹ * z * g = w} ∩
-              ((M ⊓ centralizer (Z : Set G) : Subgroup G) : Set G) = {z}) ∧
-            (F = ∅ → ∀ a ∈ ({w | ∃ g : G, g⁻¹ * z * g = w} ∩ (M : Set G)) \ {z},
-              a ∉ M ⊓ centralizer (Z : Set G) ∧ ∀ c ∈ Z, a * c * a⁻¹ = c⁻¹) ∧
-            (F = ∅ → IsSimpleGroup G → (∃ x y : G, x * y ≠ y * x) →
-              ∀ S : Subgroup G, IsSylowOf 2 S M →
-                (S ⊓ centralizer (Z : Set G)).relIndex S = 2 ∧ Q ≤ S ⊓ centralizer (Z : Set G) ∧
-                Z ≤ (center ↥(S ⊓ centralizer (Z : Set G))).map
-                  (S ⊓ centralizer (Z : Set G)).subtype ∧
-                {w | ∃ g : G, g⁻¹ * z * g = w} ∩
-                  ((S ⊓ centralizer (Z : Set G) : Subgroup G) : Set G) = {z} ∧
-                ∃ a ∈ S, (∃ g : G, g⁻¹ * z * g = a) ∧ a ∉ S ⊓ centralizer (Z : Set G)) :=
-  all_cyclic_roots_aux hchar he hM hsym hB hBM hQ hnex hexp
 
 end CFSG.LocalAnalysis.GorensteinLyons

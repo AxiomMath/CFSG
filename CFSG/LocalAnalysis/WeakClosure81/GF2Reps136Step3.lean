@@ -27,7 +27,7 @@ private theorem w1369_comm_eq_self_or_bot {W : Type} [CommGroup W]
     (Subgroup.normal_subgroupOf_iff_le_normalizer hNL).mpr
       (Subgroup.normalizer_commutator_ge_left L (Subgroup.zpowers t))
   have : (⁅L, Subgroup.zpowers t⁆.subgroupOf L).Normal := hnorm
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hL.2.2
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hL.2.2
       (⁅L, Subgroup.zpowers t⁆.subgroupOf L) with hcenter | htop
   · right
     have hdouble : ⁅⁅L, Subgroup.zpowers t⁆, L⁆ = ⊥ := by

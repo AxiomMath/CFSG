@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTypeAEndInputsBlock
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeACover
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -108,11 +109,11 @@ theorem slCompat_commute_blocks (h2 : (2 : F) = 0) (hn : 3 ≤ n)
   ·
     obtain rfl : a = pen := Fin.ext (by simp [pen]; omega)
     obtain rfl : b = Fin.last n := Fin.ext (by simp; omega)
-    exact commute_commutatorElement_of_commute (F1 c) (F4 1)
+    exact LieType.Chevalley.G2FieldFour.commute_commutatorElement (F1 c) (F4 1)
   ·
     obtain rfl : a = Fin.last n := Fin.ext (by simp; omega)
     obtain rfl : b = pen := Fin.ext (by simp [pen]; omega)
-    exact commute_commutatorElement_of_commute (F3 c) (F2 1)
+    exact LieType.Chevalley.G2FieldFour.commute_commutatorElement (F3 c) (F2 1)
 
 end Key
 
@@ -150,7 +151,7 @@ theorem slCompat_far_of_far [Finite F] (h2 : (2 : F) = 0) (hn : 3 ≤ n)
     rw [MonoidHom.ofInjective_apply] at e'
     exact e'.trans (by rw [MulEquiv.subgroupCongr_apply, MonoidHom.ofInjective_apply]; rfl)
   have hperf : commutator (SpecialLinearGroup (Fin (m + 1)) F) = ⊤ := by
-    have := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := F)
+    have := ClassicalModels.specialLinear_isPerfect_of_three_le (K := F)
       (by omega : 3 ≤ m + 1)
     exact Group.IsPerfect.commutator_eq_top
   have hL : ∀ g, α₁ (slLowerBlockHom (m + 1) F g) = slLowerBlockHom (m + 1) F (β g) := by

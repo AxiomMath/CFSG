@@ -24,3 +24,13 @@ namespace CFSG.StandardType
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType.SCFourCover
+variable {C : Type} {R : Type} [Group C] [Group R] (ε : C ≃* R)
+
+public theorem congr_symm_apply_symm (b : MulAut R) (m : R) :
+    (MulAut.congr ε).symm b (ε.symm m) = ε.symm (b m) := by
+  rw [MulAut.congr_symm_apply, MulEquiv.trans_apply, MulEquiv.trans_apply,
+    MulEquiv.apply_symm_apply]
+
+end CFSG.StandardType.SCFourCover

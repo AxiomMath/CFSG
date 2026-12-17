@@ -16,6 +16,9 @@ import CFSG.RankThree.PartTwo.Sec11.Item116H3Rank
 import CFSG.RankThree.PartTwo.Sec14.Item143StepsProofBalTools
 import CFSG.RankThree.PartTwo.Sec4.Item424ProofInner
 public import CFSG.RankThree.PartTwo.KFacts.AutKindsUnique
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.RankThree.PartTwo.Sec14.Item14Res4ProofL34
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -140,16 +143,9 @@ theorem mk_eq_mk_iff {L : Subgroup G} (u v : L) :
     have : u⁻¹ * v = t := Subtype.ext (by simpa using hte.symm)
     rwa [this]
 
-theorem isSolvable_inSubgroup_theta (L : Subgroup G) :
-    Group.IsSolvable (inSubgroup (aschbacherSolvableCore 3) L) := by
-  have hθs : Group.IsSolvable (aschbacherSolvableCore 3 L) :=
-    (solvable_prime_complement_core_characterization (H := L) Nat.prime_three).1
-  exact Group.isSolvable_of_surjective (f := L.subtype.subgroupMap (aschbacherSolvableCore 3 L))
-    (L.subtype.subgroupMap_surjective _)
-
 theorem isSolvable_of_le_theta {L W : Subgroup G}
     (hW : W ≤ inSubgroup (aschbacherSolvableCore 3) L) : Group.IsSolvable W := by
-  have := isSolvable_inSubgroup_theta L
+  have := Sec11.isSolvable_inSubgroup_theta L
   exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hW)
 
 omit [Finite G] in
@@ -244,7 +240,7 @@ theorem mem_normalizer_of_forall_mul {c y : G} {L J W : Subgroup G} (hc3 : c ^ 3
     exact Subgroup.mem_zpowers c
   have hLy := Sec11.map_conj_mem_thetaComponentsAt hc3 hL hyc'
   have hne : L.map (MulAut.conj y).toMonoidHom ≠ L := fun heq =>
-    hyL (Sec13.map_conj_eq_iff_mem_normalizer.mp heq)
+    hyL (dcm_map_conj_eq_iff.mp heq)
   have hle := Sec14.BalTools.le_thetaQuotCentralizer_of_ne_in hLy hL hne
   set NL := Subgroup.normalizer (L : Set G) with hNL
   have hJN : J ≤ NL := hJL.trans Subgroup.le_normalizer
@@ -289,7 +285,7 @@ theorem mem_normalizer_of_forall_mul {c y : G} {L J W : Subgroup G} (hc3 : c ^ 3
         ⟨Subgroup.inclusion hJN (k : J), MonoidHom.mem_ker.mpr h1, rfl⟩
       exact Sec4.Item424Proof.mem_theta_of_mem_thetaQuotCentralizer hZ (hJL (k : J).2) h2
     have hker : Group.IsSolvable ρJ.ker := by
-      have := isSolvable_inSubgroup_theta L
+      have := Sec11.isSolvable_inSubgroup_theta L
       set ι : ρJ.ker →* inSubgroup (aschbacherSolvableCore 3) L :=
         { toFun := fun k => ⟨((k : J) : G), hmem k⟩
           map_one' := rfl
@@ -354,20 +350,20 @@ theorem step13PZeroEFLift_of_cover (hC : Sec4.K419UnitaryCensusCover) (h46 : Sec
   set J := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({x} : Set G)) with hJdef
   set θL := inSubgroup (aschbacherSolvableCore 3) L with hθL
   set θx := inSubgroup (aschbacherSolvableCore 3) Lx with hθx
-  have hJL : J ≤ L := (Sec6.inSubgroup_perfectResidual_le _).trans inf_le_left
+  have hJL : J ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hJc : J ≤ Subgroup.centralizer ({c} : Set G) := hJL.trans hLc
   have hxL : Subgroup.zpowers x ≤ Sec4.thetaQuotCentralizer L :=
     Subgroup.zpowers_le.mpr (hU.le hxP)
   have hcov : L ≤ J ⊔ θL := by
     have := Sec6.le_residual_inf_centralizer_sup_theta hLp
-      (Sec6.isPGroup_zpowers_of_pow_three hx3) hxL
-    rwa [Sec6.centralizer_zpowers_eq] at this
-  have hJperf : Group.IsPerfect J := Sec6.isPerfect_inSubgroup_perfectResidual _
+      (isPGroup_three_zpowers hx3) hxL
+    rwa [centralizer_zpowers'] at this
+  have hJperf : Group.IsPerfect J := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
   have hJθ : J ∈ thetaComponentsIn
       (Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer ({c} : Set G)) := by
     have := Sec6.residual_inf_centralizer_mem_thetaComponentsIn hL
-      (Sec6.isPGroup_zpowers_of_pow_three hx3) hxL
-    rwa [Sec6.centralizer_zpowers_eq] at this
+      (isPGroup_three_zpowers hx3) hxL
+    rwa [centralizer_zpowers'] at this
   set ρx := rho Lx ⟨c, hcN⟩ with hρx
   set χ : J →* Lx ⧸ aschbacherSolvableCore 3 Lx :=
     (QuotientGroup.mk' (aschbacherSolvableCore 3 Lx)).comp (Subgroup.inclusion hJLx) with hχ
@@ -391,7 +387,7 @@ theorem step13PZeroEFLift_of_cover (hC : Sec4.K419UnitaryCensusCover) (h46 : Sec
     have hjθ : (j : G) ∈ θx := ⟨_, (QuotientGroup.eq_one_iff _).mp hj1, rfl⟩
     have hjθL : (j : G) ∈ θL :=
       le_theta_of_le_thetaQuotCentralizer (S₀ := J ⊓ θx) hLq hZ hJL hcov hJLx inf_le_left
-        (inf_le_right.trans (theta_le_thetaQuotCentralizer Lx)) ⟨j.2, hjθ⟩
+        (inf_le_right.trans (RonanStep131b.s1gen_theta_le_quot Lx)) ⟨j.2, hjθ⟩
     obtain ⟨t, ht, hte⟩ := hjθL
     have : Subgroup.inclusion hJL j = t := Subtype.ext hte.symm
     rw [MonoidHom.mem_ker, hπL₀, MonoidHom.comp_apply, this, QuotientGroup.mk'_apply,

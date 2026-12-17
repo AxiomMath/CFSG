@@ -9,6 +9,9 @@ import CFSG.RankThree.PartOne.S10.EmbeddingFixedResidual
 import CFSG.RankThree.PartOne.S10.SelectedPrimeNormalizeThetaComponents
 import CFSG.RankThree.PartOne.S12.Sec12FusMax
 public import CFSG.RankThree.PartOne.K133.ParA
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -160,7 +163,7 @@ theorem D_le_fixed {p : ℕ} (hp : p.Prime) {A : Subgroup G} {c : G} {L E : Subg
     congrArg Subtype.val (h.E_elem.is_comm.comm ⟨x, hx⟩ ⟨z, hz⟩)
   have hy' : y ∈ autFixedInG E t ⊔ autMovedInG E t := hsup ▸ hyE
   obtain ⟨s, hs, m, hm, hsm⟩ :=
-    Sec12Fus.mem_sup_of_commute' (fun x hx z hz => hcommE x (hCE hx) z (hME hz)) hy'
+    exists_mul_of_mem_sup' (fun x hx z hz => hcommE x (hCE hx) z (hME hz)) hy'
   have hsK : s ∈ Subgroup.centralizer (K : Set G) := autFixedInG_le_centralizer_of_isKt hK hs
   have hmK : m ∈ K := hmov hm
   have hmc : ∀ k ∈ K, k * m = m * k := by
@@ -193,7 +196,7 @@ theorem card_autFixedInG_three {p : ℕ} {E : Subgroup G} {t : MulAut E} (hp : p
   have hME : autMovedInG E t ≤ E := Subgroup.map_subtype_le _
   have hcomm : ∀ x ∈ autFixedInG E t, ∀ y ∈ autMovedInG E t, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hE.is_comm.comm ⟨x, hCE hx⟩ ⟨y, hME hy⟩)
-  have h1 := card_sup_of_commute_disjoint hcomm hdisj
+  have h1 := card_sup_eq_mul hcomm hdisj
   rw [← hsup, hcard, hM] at h1
   have hp0 : 0 < p := hp.pos
   have : p ^ 2 * p = Nat.card ↥(autFixedInG E t) * p := by
@@ -329,7 +332,7 @@ theorem kf133One_clause_one_of_split (hS : SchreierFor InCatalog) {p : ℕ} {A :
     have hDsub : ∀ d ∈ thetaQuotientCentralizer p E I, d ∈ Subgroup.zpowers e := by
       intro d hd
       have hdC : d ∈ Subgroup.zpowers c ⊔ Subgroup.zpowers e := hCeq ▸ hDle hd
-      obtain ⟨s, hs, u, hu, hsu⟩ := Sec12Fus.mem_sup_of_commute'
+      obtain ⟨s, hs, u, hu, hsu⟩ := exists_mul_of_mem_sup'
         (fun x hx z hz => hcommE x ((Subgroup.zpowers_le.2 hcE) hx) z
           ((Subgroup.zpowers_le.2 heE) hz)) hdC
       have huD : u ∈ thetaQuotientCentralizer p E I := (Subgroup.zpowers_le.2 heD) hu

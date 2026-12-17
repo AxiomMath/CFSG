@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.FFModules.ClassificationSL3
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15InnerCliff
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -124,7 +125,7 @@ theorem rhoY_coe (e : ↥L ≃* SL(3, F)) (κ : Representation (ZMod 2) K Z)
 
 theorem rhoY_irreducible (e : ↥L ≃* SL(3, F)) {κ : Representation (ZMod 2) K Z}
     {Y : Submodule (ZMod 2) Z} (hY : LMin L κ Y) : (rhoY e κ Y hY.inv).IsIrreducible := by
-  rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
+  rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff]
   refine ⟨Submodule.nontrivial_iff_ne_bot.mpr hY.ne_bot, fun W hW => ?_⟩
   have hinv : ∀ l ∈ L, ∀ w ∈ W.map Y.subtype, κ l w ∈ W.map Y.subtype := by
     rintro l hl _ ⟨w, hw, rfl⟩

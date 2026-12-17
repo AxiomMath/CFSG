@@ -16,6 +16,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267RankAut
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Basic
 public import CFSG.LocalAnalysis.GLTheoremA.S3.ChevTools
 public import CFSG.LocalAnalysis.GLTheoremB.CentralizerLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -50,7 +51,7 @@ private theorem actT_ne_one (H : GenHyp Q p q S B) {b : Ω} (hb : b ∉ centModS
     actT H b ≠ 1 := by
   intro h
   have h1 := (CFSG.normalizerToCenterQuotientAut_eq_one_iff
-    ⟨S267.perfect_of_commutator_self_eq H.perfect⟩ (top_le_normalizer H) _).1 h
+    ⟨commutator_top_of_perfect H.perfect⟩ (top_le_normalizer H) _).1 h
   refine hb ⟨top_le_normalizer H (Subgroup.mem_top b), fun l hl => ?_⟩
   have h2 : ⁅l, b⁆ = 1 := by
     rw [commutatorElement_eq_one_iff_mul_comm]
@@ -116,7 +117,7 @@ theorem isQuasisimple_of_genCompQuasiOn (h2 : GenCompQuasiOn Q) (H : GenHyp Q p 
   obtain ⟨d, J, hodd, hQd, -, hJ, f, hf, hker⟩ := exists_comp_T H hL
   have hc := h2 p _ d hodd hQd (actT H b) (actT_pow H hbp) (actT_ne_one H hbS) J hJ
   exact I142.isQuasisimple_of_surj_central f hf hker
-    (S267.perfect_of_commutator_self_eq (glaPComponent_perfect hL)) hc.2.2
+    (commutator_top_of_perfect (glaPComponent_perfect hL)) hc.2.2
 
 private theorem isChevSimple_of_genCompChevOn (h3 : GenCompChevOn Q) (H : GenHyp Q p q S B)
     {b : Ω} (hbp : b ^ p = 1) (hbS : b ∉ centModSubgroup p S) {L : Subgroup Ω}
@@ -125,7 +126,7 @@ private theorem isChevSimple_of_genCompChevOn (h3 : GenCompChevOn Q) (H : GenHyp
   obtain ⟨d, J, hodd, hQd, hdq, hJ, f, hf, hker⟩ := exists_comp_T H hL
   have hc := h3 p _ d hodd hQd (actT H b) (actT_pow H hbp) (actT_ne_one H hbS) J hJ
   rw [hdq] at hc
-  have : Group.IsPerfect ↥L := ⟨S267.perfect_of_commutator_self_eq (glaPComponent_perfect hL)⟩
+  have : Group.IsPerfect ↥L := ⟨commutator_top_of_perfect (glaPComponent_perfect hL)⟩
   rcases hc with ⟨i, hi, ⟨g⟩⟩ | ⟨i, hi, ⟨g⟩⟩
   · exact Or.inl ⟨i, hi, ⟨(CFSG.ComponentClassification.PerfectCentralQuotient.equivalence
       f hf hker).trans g⟩⟩
@@ -163,7 +164,7 @@ private theorem twoLocalRank_le_of_genHyp (H : GenHyp Q p q S B) {B' : Subgroup 
     GLATwoLocalRank p ↥X ≤ CFSG.Open.pRank p B' := by
   have hp := H.pPrime
   obtain ⟨k, hk⟩ :=
-    CFSG.HardMathSupport.Timmesfeld.ComponentBalance.exists_card_eq_of_isElemAbelian hp hB'
+    HardMathSupport.Timmesfeld.ComponentBalance.isElemAbelian_exists_card_eq_pow hp hB'
   rw [CFSG.HardMathSupport.Timmesfeld.ComponentBalance.pRank_eq_of_card hp.one_lt hB' hk]
   have h2 : p ^ GLATwoLocalRank p ↥X ≤ p ^ k :=
     (Nat.pow_le_pow_right hp.pos (S11.twoLocalRank_le_top hp X)).trans
@@ -173,16 +174,6 @@ private theorem twoLocalRank_le_of_genHyp (H : GenHyp Q p q S B) {B' : Subgroup 
 end Transport
 
 section Helpers
-
-private theorem glaPPrimeCore_ne_top {p : ℕ} (hp : p.Prime) {X L : Subgroup Ω}
-    (hL : GLAPComponent p X L) : GLAPPrimeCore p ↥L ≠ ⊤ := by
-  intro htop
-  have : Nontrivial (PQuot p L) :=
-    isQuasisimple_nontrivial (isQuasisimple_pQuot_of_glaPComponent hp hL)
-  have : Subsingleton (↥L ⧸ GLAPPrimeCore p ↥L) := by
-    rw [htop]
-    exact QuotientGroup.subsingleton_quotient_top
-  exact not_subsingleton (PQuot p L) inferInstance
 
 omit [Finite Ω] in
 private theorem mem_centralizer_of_centMod {p : ℕ} {L : Subgroup Ω}
@@ -310,18 +301,6 @@ private theorem exists_two_subgroup_lift {K : Type} [Group K] [Finite K]
     simpa [mul_assoc] using this
 
 omit [Finite Ω] in
-private theorem closureIn_eq_iSup (L B' : Subgroup Ω) :
-    closureIn L B' = ⨆ g ∈ B', GLBConj g L := by
-  apply le_antisymm
-  · refine iSup₂_le fun a ha => ?_
-    refine le_iSup₂_of_le (f := fun g (_ : g ∈ B') => GLBConj g L) a⁻¹ (B'.inv_mem ha) ?_
-    show L.map (MulAut.conj a).toMonoidHom ≤ L.map (MulAut.conj a⁻¹⁻¹).toMonoidHom
-    rw [inv_inv]
-  · refine iSup₂_le fun g hg => ?_
-    exact le_iSup₂_of_le (f := fun a (_ : a ∈ B') => L.map (MulAut.conj a).toMonoidHom) g⁻¹
-      (B'.inv_mem hg) le_rfl
-
-omit [Finite Ω] in
 private theorem barX_le_centralizer {p : ℕ} {X E J : Subgroup Ω}
     (hc : ∀ e ∈ E, ∀ j ∈ J, e * j = j * e) :
     barX p X E ≤ Subgroup.centralizer
@@ -443,12 +422,12 @@ theorem genStepI112On_of_leaves {Q : TauCeti.LieTypeIndex → Prop} (h2 : GenCom
   have hB'X : B' ≤ X := fun g hg => Subgroup.mem_centralizer_singleton_iff.2 (hB'el.comm hg hbB')
   have hLX : GLAPComponent p X L := glaPComponent_centralizer H hL
   have hXK : CFSG.Open.IsKGroup ↥X :=
-    CFSG.HardMathSupport.Timmesfeld.ComponentBalance.isKGroup_of_le H.kGroup X
+    Open.IsKGroup.subgroup H.kGroup X
   have hr : GLATwoLocalRank p ↥X ≤ CFSG.Open.pRank p B' := twoLocalRank_le_of_genHyp H hB'el hBB' X
   set N : Subgroup ↥X := GLAPPrimeCore p ↥X with hNdef
   have hNc : ¬ p ∣ Nat.card N :=
     (Nat.Prime.coprime_iff_not_dvd hp).1 CFSG.pPrimeCore_coprime_card
-  have hQK : CFSG.Open.IsKGroup (↥X ⧸ N) := isKGroup_quotient' hXK N
+  have hQK : CFSG.Open.IsKGroup (↥X ⧸ N) := Open.IsKGroup.quotient hXK N
   have hQcore : GLAPPrimeCore p (↥X ⧸ N) = ⊥ := glaPPrimeCore_quotient_eq_bot hp
   have hBp : IsPGroup p B' := fun g => ⟨1, by rw [pow_one]; exact Subtype.ext (hB'el.2 g.1 g.2)⟩
   have hBel : IsElemAbelian p (barX p X B') := isElemAbelian_barX hB'el
@@ -482,7 +461,7 @@ theorem genStepI112On_of_leaves {Q : TauCeti.LieTypeIndex → Prop} (h2 : GenCom
     ext x
     rw [MonoidHom.mem_ker, hρ, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
       map_eq_one_iff _ eLb.injective, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  have hOne : GLAPPrimeCore 3 ↥L ≠ ⊤ := glaPPrimeCore_ne_top hp hLX
+  have hOne : GLAPPrimeCore 3 ↥L ≠ ⊤ := Y10F.glaPPrimeCore_ne_top hp hLX
   have hOZ : GLAPPrimeCore 3 ↥L ≤ Subgroup.center ↥L :=
     le_center_of_normal_of_isQuasisimple hLq inferInstance hOne
   have : Group.IsPerfect ↥L := ⟨hLq.1⟩
@@ -490,7 +469,7 @@ theorem genStepI112On_of_leaves {Q : TauCeti.LieTypeIndex → Prop} (h2 : GenCom
     CFSG.ComponentClassification.PerfectCentralQuotient.equivalence ρ hρs (hρker ▸ hOZ)
   have hqLb : CFSG.Open.IsQuasisimple ↥Lb := i116e_isQuasisimple hQcore hLbar
   have hKLb : CFSG.Open.IsKGroup ↥Lb :=
-    CFSG.HardMathSupport.Timmesfeld.ComponentBalance.isKGroup_of_le hQK Lb
+    Open.IsKGroup.subgroup hQK Lb
   rcases hz with ⟨hZ1, -, -, hw0⟩ | ⟨-, hZ3⟩
   ·
     exfalso
@@ -542,7 +521,7 @@ theorem genStepI112On_of_leaves {Q : TauCeti.LieTypeIndex → Prop} (h2 : GenCom
         rw [← map_pow]
         have : x ^ 3 = 1 := Subtype.ext (hB'el.2 x x.2.1)
         rw [this, map_one]
-    obtain ⟨k, hk⟩ := exists_card_eq_of_isElemAbelian hp hrangeE
+    obtain ⟨k, hk⟩ := HardMathSupport.Timmesfeld.ComponentBalance.isElemAbelian_exists_card_eq_pow hp hrangeE
     have hk2 : k ≤ 2 := by
       refine (CFSG.SectionRank.le_pRank hp.one_lt le_top hrangeE hk).trans ?_
       rw [CFSG.HardMathSupport.Solomon.Coordinator.i112f_pRank_mulAut_of_mulEquiv eLb]
@@ -595,7 +574,7 @@ theorem genStepI112On_of_leaves {Q : TauCeti.LieTypeIndex → Prop} (h2 : GenCom
       intro g hg
       have hgM : g ∈ Subgroup.normalizer
           ((S ⊓ Subgroup.centralizer ({b} : Set Ω) : Subgroup Ω) : Set Ω) :=
-        mem_normalizer_inf (top_le_normalizer H (Subgroup.mem_top g))
+        i183_mem_normalizer_inf (top_le_normalizer H (Subgroup.mem_top g))
           (Subgroup.le_normalizer (hB'X hg))
       have hJ' : GLAPComponent 3 (S ⊓ Subgroup.centralizer ({b} : Set Ω)) (GLBConj g L) := by
         have := glaPComponent_gLBConj hL g
@@ -617,7 +596,7 @@ theorem genStepI112On_of_leaves {Q : TauCeti.LieTypeIndex → Prop} (h2 : GenCom
       · exact absurd h (gLBConj_lbp_ne hp hy3 hyn hij)
       · exact h _ (hmem i x) _ (hmem j x')
     have hJ : closureIn L B' = (lPsi hc).range := by
-      rw [closureIn_eq_iSup]
+      rw [closureIn_eq_iSup_gLBConj]
       exact J_eq_range hp hyB hy3 hyn hrel hc
     have hKle := le_range_lN hy3 hc hJ hK
     obtain ⟨z, hzC, hz1, hz3⟩ : ∃ z ∈ Subgroup.center ↥L, z ≠ 1 ∧ z ^ 3 = 1 := by
@@ -672,7 +651,7 @@ theorem genStepI112On_of_leaves {Q : TauCeti.LieTypeIndex → Prop} (h2 : GenCom
             rw [← hn, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hz3,
               one_zpow]
           rw [this, map_one]
-      obtain ⟨k, hk⟩ := exists_card_eq_of_isElemAbelian hp hEel
+      obtain ⟨k, hk⟩ := HardMathSupport.Timmesfeld.ComponentBalance.isElemAbelian_exists_card_eq_pow hp hEel
       have hk3 : 3 ≤ k := by
         rw [hk] at hge
         by_contra hlt
@@ -680,7 +659,7 @@ theorem genStepI112On_of_leaves {Q : TauCeti.LieTypeIndex → Prop} (h2 : GenCom
         have : 3 ^ k ≤ 3 ^ 2 := Nat.pow_le_pow_right (by norm_num) (by omega)
         omega
       have hJX : closureIn L B' ≤ X := by
-        rw [closureIn_eq_iSup]
+        rw [closureIn_eq_iSup_gLBConj]
         refine iSup₂_le fun g hg => ?_
         rw [← mem_normalizer_iff_gLBConj_eq.1 (Subgroup.le_normalizer (hB'X hg))]
         exact CFSG.LocalAnalysis.GLTheoremB.gLBConj_mono g hLX.1
@@ -693,7 +672,7 @@ theorem genStepI112On_of_leaves {Q : TauCeti.LieTypeIndex → Prop} (h2 : GenCom
         rw [rank_barX_of_isPGroup hp (IsPGroup.of_card hk) hEX]
         exact pRank_eq_of_card hp.one_lt hEel hk
       have hJbar : barX 3 X (closureIn L B') = i112J (barX 3 X B') (barX 3 X L) := by
-        rw [closureIn_eq_iSup]
+        rw [closureIn_eq_iSup_gLBConj]
         exact CFSG.HardMathSupport.Solomon.Coordinator.i112f_barX_bClosure hB'X hLX.1
       have hbarle : barX 3 X E ≤ i112J (barX 3 X B') (barX 3 X L) ⊓
           Subgroup.centralizer (i112J (barX 3 X B') (barX 3 X L) : Set (↥X ⧸ N)) := by

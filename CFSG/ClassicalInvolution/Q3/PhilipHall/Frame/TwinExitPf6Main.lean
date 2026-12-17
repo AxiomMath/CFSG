@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinCentResComp
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf9Lie
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinFrameTgtLift
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.InductionBridge.FStarNormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -59,7 +61,7 @@ theorem card_sec_lt (h : TwinCoreHyp n G R S t₀) {c : G} (hc1 : c ≠ 1) :
     Nat.card (↥(coreHull (CoreAssembly.conjClass (tightCore R)) c) ⧸
       classicalInvolutionOddCore ↥(coreHull (CoreAssembly.conjClass (tightCore R)) c)) < n := by
   have hZ : Subgroup.center G = ⊥ :=
-    InductionBridge.center_eq_bot_of_fstar_simple h.simple h.nonab
+    TL4.center_eq_bot_of_fstar_simple h.simple h.nonab
   have hne : Subgroup.centralizer ({c} : Set G) ≠ ⊤ := by
     intro htop
     apply hc1
@@ -105,36 +107,12 @@ theorem mem_modOdd_iff_of_lift (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subgrou
     obtain ⟨h, hhK, rfl⟩ := hK2 l hl
     exact ⟨(h : ↥(Subgroup.centralizer ({c} : Set G))), hhK, rfl⟩
 
-theorem isPGroup_zpowers_conj {y : G} (hy : IsPGroup 2 (Subgroup.zpowers y)) (g : G) :
-    IsPGroup 2 (Subgroup.zpowers (g * y * g⁻¹)) := by
-  obtain ⟨k, hk⟩ := hy ⟨y, Subgroup.mem_zpowers y⟩
-  have hk' : y ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
-  have hc : (g * y * g⁻¹) ^ (2 ^ k) = 1 := by rw [conj_pow, hk']; group
-  intro w
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp w.2
-  refine ⟨k, Subtype.ext ?_⟩
-  show (w : G) ^ (2 ^ k) = 1
-  rw [← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hc, one_zpow]
-
 theorem conj_mem_tightCore {A : Subgroup G} {g : G} (hg : ∀ a ∈ A, g * a * g⁻¹ ∈ A) {y : G}
     (hy : y ∈ tightCore A) : g * y * g⁻¹ ∈ tightCore A := by
   have h1 : tightCore A ≤ (tightCore A).comap (MulAut.conj g).toMonoidHom := by
     refine (Subgroup.closure_le _).mpr fun y hy => ?_
     exact Subgroup.subset_closure ⟨hg y hy.1, isPGroup_zpowers_conj hy.2 g⟩
   exact h1 hy
-
-theorem eq_one_of_odd_orderOf {X : Type*} [Group X] {P : Subgroup X} (hP : IsPGroup 2 P) {a : X}
-    (ha : a ∈ P) (hodd : Odd (orderOf a)) : a = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨a, ha⟩
-  have hk' : a ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
-  have hdvd : orderOf a ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
-  have hm0 : m = 0 := by
-    by_contra hne
-    rw [hm] at hodd
-    exact (Nat.not_even_iff_odd.mpr hodd) (Nat.even_pow.mpr ⟨even_two, hne⟩)
-  rw [hm0, pow_zero] at hm
-  exact orderOf_eq_one_iff.mp hm
 
 theorem secAut_fix_secImg (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subgroup.zpowers c))
     {J : Subgroup G} (hJ2 : IsPGroup 2 (secImg Ω c J)) {x : G}
@@ -174,7 +152,7 @@ theorem secAut_fix_secImg (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subgroup.zpo
   have hmd : QuotientGroup.mk' (classicalInvolutionOddCore ↥(coreHull Ω c)) d ∈ secImg Ω c J := by
     rw [hd, map_mul, map_inv]
     exact Subgroup.mul_mem _ hmem' (Subgroup.inv_mem _ hmem)
-  have h1 := eq_one_of_odd_orderOf hJ2 hmd
+  have h1 := eq_one_of_odd_of_mem hJ2 hmd
     (Odd.of_dvd_nat hodd (orderOf_map_dvd _ _))
   rw [hd, map_mul, map_inv, mul_inv_eq_one] at h1
   exact h1

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GF2Type.Smith1979.CaseIIExclU43Orb
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -95,18 +96,10 @@ variable (D : LiftSetup G X)
 theorem psi_beta (x x' : X) : D.ψ (D.beta x x') = cmG x x' := by
   simp only [beta, cmG, map_mul, map_inv, D.hlift]
 
-theorem comm_of_mem {S : Subgroup X} (hS2 : ∀ s ∈ S, s * s = 1) {a b : X} (ha : a ∈ S)
-    (hb : b ∈ S) : a * b = b * a := by
-  have hab := hS2 _ (S.mul_mem ha hb)
-  calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right hab).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [inv_eq_of_mul_eq_one_right (hS2 b hb),
-        inv_eq_of_mul_eq_one_right (hS2 a ha)]
-
 theorem beta_ker {S : Subgroup X} (hS2 : ∀ s ∈ S, s * s = 1) {x x' : X} (hx : x ∈ S)
     (hx' : x' ∈ S) : D.ψ (D.beta x x') = 1 := by
   rw [psi_beta]
-  have h := comm_of_mem hS2 hx hx'
+  have h := four_comm hS2 hx hx'
   simp only [cmG]
   calc x * x' * x⁻¹ * x'⁻¹ = x' * x * x⁻¹ * x'⁻¹ := by rw [h]
     _ = 1 := by group
@@ -132,7 +125,7 @@ theorem beta_val {S : Subgroup X} (hS2 : ∀ s ∈ S, s * s = 1) {x x' : X} (hx 
 
 theorem beta_mul_left {S : Subgroup X} (hS2 : ∀ s ∈ S, s * s = 1) {x x' z : X} (_hx : x ∈ S)
     (hx' : x' ∈ S) (hz : z ∈ S) : D.beta (x * x') z = D.beta x z * D.beta x' z := by
-  have hcomm : x' * z = z * x' := comm_of_mem hS2 hx' hz
+  have hcomm : x' * z = z * x' := four_comm hS2 hx' hz
   set k := (D.lift x * D.lift x')⁻¹ * D.lift (x * x') with hk
   have hkψ : D.ψ k = 1 := by
     rw [hk, map_mul, map_inv, map_mul, D.hlift, D.hlift, D.hlift]
@@ -152,7 +145,7 @@ theorem beta_mul_left {S : Subgroup X} (hS2 : ∀ s ∈ S, s * s = 1) {x x' z : 
 
 theorem beta_mul_right {S : Subgroup X} (hS2 : ∀ s ∈ S, s * s = 1) {x z z' : X} (hx : x ∈ S)
     (_hz : z ∈ S) (hz' : z' ∈ S) : D.beta x (z * z') = D.beta x z * D.beta x z' := by
-  have hcomm : x * z' = z' * x := comm_of_mem hS2 hx hz'
+  have hcomm : x * z' = z' * x := four_comm hS2 hx hz'
   set k := (D.lift z * D.lift z')⁻¹ * D.lift (z * z') with hk
   have hkψ : D.ψ k = 1 := by
     rw [hk, map_mul, map_inv, map_mul, D.hlift, D.hlift, D.hlift]
@@ -172,7 +165,7 @@ theorem beta_mul_right {S : Subgroup X} (hS2 : ∀ s ∈ S, s * s = 1) {x z z' :
 theorem beta_symm {S : Subgroup X} (hS2 : ∀ s ∈ S, s * s = 1) {x x' : X} (hx : x ∈ S)
     (hx' : x' ∈ S) : D.beta x' x = D.beta x x' := by
   have hu : x * x' ∈ S := S.mul_mem hx hx'
-  have hcomm := comm_of_mem hS2 hx hx'
+  have hcomm := four_comm hS2 hx hx'
   have h0 : D.beta (x * x') (x * x') = 1 := beta_self D _
   have h1 : D.beta (x * x') (x * x') = D.beta x (x * x') * D.beta x' (x * x') :=
     D.beta_mul_left hS2 hx hx' hu

@@ -302,3 +302,30 @@ theorem planeBlockHom_isometry {n : ℕ} (Y : GL (Fin 2) K)
   rfl
 
 end CFSG.ClassicalGroups.Orthogonal
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328
+open CFSG.Open
+open Matrix
+open CFSG.ClassicalGroups.Orthogonal
+open CFSG.LieType.Universal.Spin.Twisted
+open scoped commutatorElement
+
+public theorem k328r3p_blocks_iso {F : Type} [Field F] {b c : F}
+    {Mm Nm : Matrix (Fin 3) (Fin 3) F} {Pm : Matrix (Fin 2) (Fin 2) F}
+    (h : ∀ v, StatedQuadMinus 4 F b c
+      ((fromBlocks Mm 0 0 (fromBlocks Nm 0 0 Pm) : Matrix (Fin 3 ⊕ Fin 3 ⊕ Fin 2)
+        (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F) *ᵥ v) = StatedQuadMinus 4 F b c v) :
+    Mmᵀ * Nm = 1 ∧ ∀ p : Fin 2 → F, planeNorm b c (Pm *ᵥ p) = planeNorm b c p := by
+  refine ⟨?_, fun p => ?_⟩
+  · refine Matrix.ext fun i j => ?_
+    have := h (Sum.elim (Pi.single i 1) (Sum.elim (Pi.single j 1) 0))
+    simp [statedQuadMinus_eq_sum_planeNorm (n := 4), fromBlocks_mulVec, Matrix.mul_apply,
+      Matrix.one_apply, Pi.single_apply] at this ⊢
+    rw [this]
+    exact if_congr eq_comm rfl rfl
+  · have := h (Sum.elim 0 (Sum.elim 0 p))
+    simpa [statedQuadMinus_eq_sum_planeNorm (n := 4), fromBlocks_mulVec] using this
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328

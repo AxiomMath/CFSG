@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35L192Base
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Quasithin.EmptyFaithful.Stellmacher.S35Std4
 
 public section
 
@@ -45,8 +48,8 @@ theorem lem192_II (hS : Sit H M S) (h7 : 7 ≤ bMin H M) (h16 : Claim16a H M)
   have hβ : vtype β = false := hL.1.vδ
   have hα' : vtype α' = false := hL.1.vδ'
   obtain ⟨hm, hγ, h1, h2⟩ := hB
-  have hmS : vtype m = true := vtype_nbr_S5 hα' hm
-  have hγS : vtype γ' = false := vtype_nbr_S3 hmS hγ
+  have hmS : vtype m = true := S34.cii_vtype_true hα' hm
+  have hγS : vtype γ' = false := Kleidman.F204.vtype_nbr_false hmS hγ
   have hmγ : m ∈ nbrs γ' := mem_nbrs_symm.mp hγ
   have hb := hL.1.dist_eq
   have hab := Std.Wb_comm_of_b7 hS h7 β
@@ -54,14 +57,14 @@ theorem lem192_II (hS : Sit H M S) (h7 : 7 ≤ bMin H M) (h16 : Claim16a H M)
     rw [Std.Wb_eq_iSup_Wl hS hβ]
     exact le_iSup₂_of_le (f := fun (l : Geo H M) (_ : l ∈ nbrs β) => Wl l) l hl.1 le_rfl
   have hnQ : ¬ Wl l ≤ Qv γ' := fun hQ => hnot fun w hw =>
-    mem_stab_of_cent hS hmS (mem_nbrs_symm.mp hm) (Std.Qv_le_stab hS hmγ (hQ hw)) fun z hz =>
+    TB4.mem_stab_of_comm_Zv hS hmS (mem_nbrs_symm.mp hm) (Std.Qv_le_stab hS hmγ (hQ hw)) fun z hz =>
       hab w (hWlW hw) z (hZW hz)
   obtain ⟨δ, hδl, hδQ⟩ : ∃ δ ∈ nbrs l, ¬ Vn δ ≤ Qv γ' := by
     by_contra hh
     push Not at hh
     exact hnQ (Std.Wl_le hh)
-  have hlS : vtype l = true := vtype_nbr_S5 hβ hl.1
-  have hδS : vtype δ = false := vtype_nbr_S3 hlS hδl
+  have hlS : vtype l = true := S34.cii_vtype_true hβ hl.1
+  have hδS : vtype δ = false := Kleidman.F204.vtype_nbr_false hlS hδl
   have hδβ : δ ≠ β := by
     rintro rfl
     exact hδQ ((Std.geodesic_facts hS hb h1 h2).1.trans inf_le_right)
@@ -91,14 +94,14 @@ theorem lem192_II (hS : Sit H M S) (h7 : 7 ≤ bMin H M) (h16 : Claim16a H M)
           intro g hg
           rw [Set.mem_singleton_iff] at hg
           subst hg
-          exact comm_of_mem_Zv hS hβ hy hxs
+          exact Lp.central_comm hS hβ hy hxs
         · rw [Subgroup.mem_centralizer_iff]
           intro g hg
           rw [Set.mem_singleton_iff] at hg
           subst hg
           exact hcon g hx y hy
       exact Subgroup.mem_centralizer_iff.mp (hle hz) x rfl
-    exact mem_normalizer_of_comm hcent
+    exact normalizer_of_commute hcent
   have hd2 : dist γ' α' ≤ 2 := by
     have := CosetGeom.dist_triangle rfl γ' m α'
     have e1 : dist γ' m = 1 := dist_eq_one_iff_adj.mpr hmγ
@@ -110,7 +113,7 @@ theorem lem192_II (hS : Sit H M S) (h7 : 7 ≤ bMin H M) (h16 : Claim16a H M)
     exact hne (Std.Vn_commute_dist hS (by omega) z (hle hz) x hx).symm
   have hLam : Lam δ γ' := ⟨hPD, hZδV⟩
   have hLam' : Lam γ' δ := hSym δ γ' hLam
-  obtain ⟨m2, γ2, hB2⟩ := back_of_PD hS hLam'.1
+  obtain ⟨m2, γ2, hB2⟩ := II.back_of_PD hS hLam'.1
   have hZW2 : Zv δ ≤ Wb γ' := (first_two h16 hTT h9 h3 h8b hLam' hB2).1
   have hne : α' ≠ γ' := by
     rintro rfl

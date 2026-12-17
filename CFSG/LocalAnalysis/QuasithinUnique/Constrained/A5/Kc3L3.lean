@@ -90,8 +90,8 @@ theorem finrank_mat_le_two (𝒲 : Submodule F (Matrix (Fin 3) (Fin 3) F))
     (𝒲.map (Matrix.toLin' : Matrix (Fin 3) (Fin 3) F ≃ₗ[F] _).toLinearMap) (by
       rintro _ ⟨A, hA, rfl⟩ _ ⟨B, hB, rfl⟩
       show Matrix.toLin' A ∘ₗ Matrix.toLin' B = 0
-      rw [← Matrix.toLin'_mul, h0 A hA B hB]
-      exact map_zero _)
+      rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, h0 A hA B hB,
+        Matrix.mulVecLin_zero])
   have h2 := LinearEquiv.finrank_eq ((Matrix.toLin' : Matrix (Fin 3) (Fin 3) F ≃ₗ[F] _).submoduleMap 𝒲)
   omega
 
@@ -111,11 +111,6 @@ theorem pt_add (w w' : ↥(evenWeight 5)) : pt β (w + w') = pt β w * pt β w' 
   simp [pt, ofAdd_add]
 
 theorem pt_zero : pt β 0 = 1 := by simp [pt]
-
-theorem add_self_evenWeight (w : ↥(evenWeight 5)) : w + w = 0 := by
-  apply Subtype.ext
-  funext i
-  exact CharTwo.add_self_eq_zero (w.1 i)
 
 theorem pt_sq (w : ↥(evenWeight 5)) : pt β w * pt β w = 1 := by
   rw [← pt_add, add_self_evenWeight, pt_zero]

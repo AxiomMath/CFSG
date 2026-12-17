@@ -176,7 +176,7 @@ theorem FF81Hyp.card_elem_le (h : FF81Hyp b L)
   set X := E ⊔ Z with hX
   have hEab : IsElemAbelian 3 E := ⟨⟨⟨fun x y => Subtype.ext (hc x x.2 y y.2)⟩⟩, h3⟩
   have hXab : IsElemAbelian 3 X :=
-    CFSG.Open.IsElemAbelian.sup_of_commute hEab (CFSG.Open.isElemAbelian_zpowers h.b_cube)
+    CFSG.Open.IsElemAbelian.sup_of_commute hEab (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h.b_cube)
       (fun x hx y hy => by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
         exact comm_zpow_of_mem_cen (hEC hx) k)
@@ -266,7 +266,7 @@ theorem FF81Hyp.le_localRank (h : FF81Hyp b L)
     exact Subgroup.mem_normalizer_iff.mp (hET (Subgroup.mem_subgroupOf.mp hx)) y
   have hH2 : IsTwoLocal (Subgroup.normalizer (T' : Set ↥(Cen b))) := ⟨T', hT'1, hT'2, rfl⟩
   have hpk : k ≤ CFSG.Open.pRank 3 (Subgroup.normalizer (T' : Set ↥(Cen b))) :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three _)
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three _)
       ⟨_, hE'N, isElemAbelian_subgroupOf_of_forall hc h3,
         by rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEC).toEquiv, hk]⟩
   exact hpk.trans (le_csSup (h.bddAbove_localRank hrk) ⟨_, hH2, rfl⟩)
@@ -371,7 +371,7 @@ theorem FF81Hyp.localRank_cen (h : FF81Hyp b L) (hTF : KF_Sp6TorusFree)
       (by rintro x (rfl | rfl); exacts [h1, h3])
     set K := K₀ ⊔ Subgroup.zpowers b
     have hKab : IsElemAbelian 3 K :=
-      CFSG.Open.IsElemAbelian.sup_of_commute hK₀ab (CFSG.Open.isElemAbelian_zpowers h.b_cube)
+      CFSG.Open.IsElemAbelian.sup_of_commute hK₀ab (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h.b_cube)
         (fun x hx y hy => by
           obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
           exact comm_zpow_of_mem_cen (h.hLC (hK₀L hx)) k)

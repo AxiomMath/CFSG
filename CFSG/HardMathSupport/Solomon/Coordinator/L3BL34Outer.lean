@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BL34Inner
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -29,13 +31,6 @@ theorem apply_eq_of_fix_pair {G : Type*} [Group G] (α : MulAut G) {a b : G} (ha
   intro y hy
   exact hle hy
 
-theorem apply_eq_of_commute_conj {G : Type*} [Group G] (hZ : Function.Injective
-    (MulAut.conj : G →* MulAut G)) {x : G} {g : MulAut G}
-    (h : g * MulAut.conj x = MulAut.conj x * g) : g x = x := by
-  apply hZ
-  rw [← CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv, h]
-  group
-
 variable {k : Type} [Field k]
 
 theorem exists_pair_of_pow_three (hk : Nat.card k = 4) {x : projectiveSL 3 k} (hx3 : x ^ 3 = 1)
@@ -57,7 +52,7 @@ theorem exists_pair_of_pow_three (hk : Nat.card k = 4) {x : projectiveSL 3 k} (h
     intro h
     have := Subgroup.card_le_of_le h
     omega
-  obtain ⟨f, hfQ, hfz⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨f, hfQ, hfz⟩ := not_le_iff_exists_mem_notMem.1 hnot
   refine ⟨f, ?_, ?_, hfz⟩
   · have hel := isElementaryAbelian_of_card_eq_nine hk hQ9
     have h3 := hel.exponent_dvd_p
@@ -104,7 +99,7 @@ theorem not_forall_apply_eq_of_not_mem_range (hk : Nat.card k = 4) [Finite k]
     rw [hεα, h, hd, ← map_inv, ← map_mul, ← map_mul]
   · have hβ : betaAut (frobeniusEquiv k 2) * MulAut.conj e' *
         (betaAut (frobeniusEquiv k 2))⁻¹ = MulAut.conj e' := by
-      rw [CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv,
+      rw [Fischer.mul_conj_mul_inv,
         betaAut_fixed hk hσ he']
     have hcomm : Commute (MulAut.conj e') (betaAut (frobeniusEquiv k 2)) := by
       show MulAut.conj e' * betaAut (frobeniusEquiv k 2) =
@@ -140,7 +135,7 @@ theorem fix_of_unipotent {G : Type*} [Group G]
     ⟨MulAut.conj x, MulAut.conj f, hax, hbf, habc, card_closure_pair_eq_nine hax hbf habc ha1 hnot⟩
   have hconj : ∀ (α : MulAut G) (y : G),
       α * MulAut.conj y * α⁻¹ = MulAut.conj (α y) :=
-    CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv
+    Fischer.mul_conj_mul_inv
   have hN : ∀ (α : MulAut G) (p q r t : ℕ), α x = x ^ p * f ^ r → α f = x ^ q * f ^ t →
       α ∈ Subgroup.normalizer (Subgroup.closure (Set.range E.vec) : Set (MulAut G)) := by
     intro α p q r t h1 h2
@@ -242,7 +237,7 @@ theorem outer_core (hk : Nat.card k = 4) {E S : Subgroup (MulAut (projectiveSL 3
     have h3 : e⁻¹ * (e * h * e⁻¹) * e = h := by group
     rw [← h3, h2]
     exact hh
-  · rw [IsConcreteLE.le_iff] at hinn
+  · rw [IsMemLE.le_iff_mem_imp_mem] at hinn
     push Not at hinn
     obtain ⟨ε, hεE, hεnot⟩ := hinn
     have hx3 : x ^ 3 = 1 := by
@@ -256,7 +251,7 @@ theorem outer_core (hk : Nat.card k = 4) {E S : Subgroup (MulAut (projectiveSL 3
     have hcent : Subgroup.centralizer ({x} : Set (projectiveSL 3 k)) = B.sub :=
       centralizer_eq_of_card_eq_nine hk hcard hxF hx1
     have hfix : ∀ g : MulAut (projectiveSL 3 k), g * MulAut.conj x = MulAut.conj x * g → g x = x :=
-      fun g hg => apply_eq_of_commute_conj hZ hg
+      fun g hg => apply_eq_of_mul_conj_comm hZ hg
     have hdecomp : ∀ g : MulAut (projectiveSL 3 k), g x = x →
         ∃ i j : ℕ, i < 3 ∧ j < 3 ∧ g f = x ^ i * f ^ j := by
       intro g hg

@@ -11,7 +11,6 @@ public import CFSG.LieType.BorelTits.Basic
 public import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Fischer.Classification.Unitary.Model
 public import CFSG.GH74.GLS.Basic
 public import CFSG.Fischer.Classification.Unitary.Coords

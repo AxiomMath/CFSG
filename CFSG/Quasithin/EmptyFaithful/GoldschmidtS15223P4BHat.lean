@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4BZ15
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4BBase
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,7 +22,7 @@ theorem not_Hat6 (c : P4Ctx T Mc M H B₀ I X) (f : P4Fact T Mc M H B₀ I X)
     (hHat : IsHatA6Block X) (hidx : (M ⊓ I).relIndex X = 15) : False := by
   have hh := hHat.2.1
   obtain ⟨h1080, -⟩ := card_quot_of_isHat hh
-  obtain ⟨b, hb⟩ := exists_card_pCoreOf_eq_pow X
+  obtain ⟨b, hb⟩ := H13.L32A.card_pCoreOf_pow X
   have hX : Nat.card X = Nat.card (pCoreOf 2 X) * (2 ^ 3 * 135) := by
     rw [card_eq_pCoreOf_mul_quot, h1080]
     norm_num

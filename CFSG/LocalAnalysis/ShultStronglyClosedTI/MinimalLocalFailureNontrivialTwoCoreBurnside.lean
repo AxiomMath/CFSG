@@ -2,20 +2,15 @@ module
 
 public import CFSG.GroupTheory.BurnsideNormalComplement
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public noncomputable section
 
 namespace CFSG.ShultStronglyClosedTI.LinearChain.NontrivialTwoCore
 
-theorem factorization_two_pow_mul_of_odd {a n : ℕ} (hn : Odd n) :
-    (2 ^ a * n).factorization 2 = a := by
-  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hn.pos.ne',
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hn.not_two_dvd_nat, add_zero]
-
 theorem factorization_two_pow_mul_of_ne {a n p : ℕ} (hn : n ≠ 0) (hp2 : p ≠ 2) :
     (2 ^ a * n).factorization p = n.factorization p := by
-  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hn, Finsupp.add_apply,
+  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hn, add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_of_ne hp2, zero_add]
 
 variable {F : Type*} [Group F] [Finite F]
@@ -65,7 +60,7 @@ theorem card_pCore_two_eq_of_odd_hall {W : Subgroup F} (hWodd : Odd (Nat.card W)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨S⟩ : Nonempty (Sylow 2 F) := inferInstance
   have hScard : Nat.card (S : Subgroup F) = 2 ^ a := by
-    rw [Sylow.card_eq_multiplicity, hcard, factorization_two_pow_mul_of_odd hWodd]
+    rw [Sylow.card_eq_multiplicity, hcard, factorization_two_pow_mul_odd hWodd]
   choose N hNn hNp hSN using fun (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) =>
     exists_normal_complement_of_odd_hall hcard hN S hp hp2
   set T : Subgroup F := ⨅ (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2), N p hp hp2 with hTdef

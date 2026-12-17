@@ -5,6 +5,7 @@ public import CFSG.Quasithin.MS93.M15G2
 public import CFSG.Quasithin.MS93.M15Sp4
 public import CFSG.Quasithin.MS93.FFMain
 public import CFSG.Quasithin.H13.VolIAltCoverSix
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderGlauberman.Lemma19
 
 public section
 
@@ -16,17 +17,11 @@ section Aux
 
 variable {V : Type} [CommGroup V] [Finite V] {X K : Subgroup (MulAut V)}
 
-omit [Finite V] in
-theorem xmodFixed_top_eq (K : Subgroup (MulAut V)) : XMod.fixed ↥K (⊤ : Subgroup V) = fixV K := by
-  ext v
-  simp only [XMod.mem_fixed, Subgroup.mem_top, true_and, mem_fixV]
-  exact ⟨fun hv x hx => hv ⟨x, hx⟩, fun hv a => hv a a.2⟩
-
 theorem MS15Hyp.irrPlus (h : MS15Hyp X K) : commV K ∈ IrrPlus K ⊤ := by
   refine ⟨le_top, ?_⟩
   rw [h.comm]
   exact ⟨XMod.isInv_top, (xmodCommOf_top_eq K).trans h.comm,
-    (xmodFixed_top_eq K).symm ▸ h.irr⟩
+    (LRed4.fixed_top_eq_fixV K).symm ▸ h.irr⟩
 
 theorem ne_bot_of_realizesVia_nat {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
     {I : Subgroup W} {F : Type} [Field F] {π : ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F) →* ↥L}

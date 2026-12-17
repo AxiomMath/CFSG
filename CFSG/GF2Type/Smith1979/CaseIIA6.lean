@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Smith1979.CaseIIA6Sp
 public import CFSG.GF2Type.Smith1979.CaseIIA1
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -58,7 +59,7 @@ theorem exists_goodSec : ∃ σ : commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt) →�
           omegaU t u (Θ u) := rfl
       rw [e1, D.omegaU_symm, hΘ u u, hBu]
     rw [h1, h2, add_zero]
-    exact Sp.zmod2_add_self _
+    exact two_add_self _
 
 theorem resCt_t : resCt t (⟨t, mem_centralizer_singleton_iff.mpr rfl⟩ :
     ↥(centralizer ({t} : Set S.O))) = 1 := by

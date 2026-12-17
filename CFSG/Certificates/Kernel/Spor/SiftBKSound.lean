@@ -2,7 +2,9 @@ module
 
 public import Certificates.Data.CFSGNative.MonsterB.Co2Data
 public import Certificates.Data.Kernel.Spor.Chain
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Tactic.Finiteness.Attr
 public import Mathlib.Tactic.SetLike
 

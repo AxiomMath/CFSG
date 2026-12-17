@@ -66,6 +66,7 @@ public import CFSG.RankThree.PartOne.KE.NativeCyclicMain
 public import CFSG.RankThree.PartOne.KE.PlaneToral
 public import CFSG.RankThree.PartOne.KGD.D4QA1
 public import CFSG.RankThree.PartOne.KLCE.Sector
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -89,16 +90,10 @@ private lemma m6c_rootParams_cube {k K₁ : Type} [Field k] [Field K₁] (ι : k
   refine ⟨fun l => ∏ i, v i ^ e6CartanAdj i l, funext fun j => ?_⟩
   simp only [e6RootParams, ← Finset.prod_zpow, ← zpow_mul]
   rw [Finset.prod_comm]
-  simp_rw [← CFSG.LieType.Steinberg.CentralExt.AdjointClosed.zpow_sum_eq_prod, e6CartanAdj_mul]
+  simp_rw [← zpow_finset_sum, e6CartanAdj_mul]
   rw [Finset.prod_eq_single j (fun i _ hij => by rw [ite_eq_right hij, zpow_zero])
     (fun h => absurd (Finset.mem_univ j) h), ite_eq_left rfl, ← hv j]
   rfl
-
-private lemma m6c_minTorus_mul_comm
-    {K : Type} [Field K] (a b : Fin Tag.E6.rank → Kˣ) :
-    minTorus e6Data_valid K a * minTorus e6Data_valid K b =
-      minTorus e6Data_valid K b * minTorus e6Data_valid K a := by
-  rw [← (minTorus e6Data_valid K).map_mul, ← (minTorus e6Data_valid K).map_mul, mul_comm]
 
 private lemma m6c_commutator_formula
     {K : Type} [Field K] (u' vv : Fin Tag.E6.rank → Kˣ) (ω : List (Fin Tag.E6.rank))
@@ -110,7 +105,7 @@ private lemma m6c_commutator_formula
       minTorus e6Data_valid K (ω.foldr e6StarS vv * vv⁻¹) := by
   have hcommT : minTorus e6Data_valid K u' * minTorus e6Data_valid K (ω.foldr e6StarS vv) =
       minTorus e6Data_valid K (ω.foldr e6StarS vv) * minTorus e6Data_valid K u' :=
-    m6c_minTorus_mul_comm u' (ω.foldr e6StarS vv)
+    LieType.SeitzGeneration.CubeCoverE6.minTorus_mul_comm u' (ω.foldr e6StarS vv)
   have e1 : (minTorus e6Data_valid K u' * n₁) * minTorus e6Data_valid K vv *
         (minTorus e6Data_valid K u' * n₁)⁻¹ * (minTorus e6Data_valid K vv)⁻¹ =
       minTorus e6Data_valid K u' * (n₁ * minTorus e6Data_valid K vv * n₁⁻¹) *
@@ -229,7 +224,7 @@ private lemma m6c_commutator
   have hπx : ((e6Isogeny K₁ x₁ : adjointGroup Tag.E6 K₁) : ModGL Tag.E6 K₁) =
       rootDiagUnit Tag.E6 (fun l => Units.map ι.toMonoidHom (b l)) *
         canonicalRep (coxeterSystem Tag.E6) K₁ w := by
-    rw [hx₁, e6Isogeny_minBC, hx, map_mul, baseChangeGL_rootDiagUnit,
+    rw [hx₁, e6Isogeny_minBC, hx, map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map,
       baseChangeGL_canonicalRep]
   have hπS : ((e6Isogeny K₁ S : adjointGroup Tag.E6 K₁) : ModGL Tag.E6 K₁) =
       rootDiagUnit Tag.E6 (fun l => Units.map ι.toMonoidHom (b l)) *
@@ -272,7 +267,7 @@ private lemma m6c_commutator
   have hfold : ω.foldr e6StarS vv = fun l => ζ ^ ((w • m) l) := by
     rw [foldr_e6StarS_zpow (k := K₁) ζ ω m]
     funext l
-    rw [hw, wordProd_smul_eq_foldr]
+    rw [hw, LieType.SeitzGeneration.ExcWideThree.rf_wordProd_smul_eq_foldr]
   exact m6c_contradiction ζ vv m ω w hprod hv hfold
     (m6c_orderOf_eq_nine ι hιinj η hη hζ) hm
 

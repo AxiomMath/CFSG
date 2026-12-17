@@ -3,6 +3,7 @@ module
 public import CFSG.Blueprint.ChevalleyInfinitesimals
 public import Certificates.Certificate113
 public import Certificates.Certificate114
+import CFSG.Mathlib.Data.List.Basic
 
 public noncomputable section
 
@@ -87,10 +88,6 @@ variable (R : Type*) [CommRing R]
     toVec hC R (some (a, c)) = (c : R) • Finsupp.single (toLabel hC a) 1 :=
   rfl
 
-theorem rootVec_eq_single {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
-    rootVec τ R β = Finsupp.single (Sum.inr ⟨β, hβ⟩) 1 :=
-  dite_eq_left hβ
-
 theorem rootVec_eq_zero {β : Fin τ.rank → ℤ} (hβ : ¬IsRoot τ β) : rootVec τ R β = 0 :=
   dite_eq_right hβ
 
@@ -129,7 +126,7 @@ theorem lt_of_mem_bucket (hS : S.check C = true) {v : Fin τ.rank → ℤ} {n : 
   simp only [StringData.checkBucketBounds, List.all_eq_true, decide_eq_true_eq] at hbb
   simp only [StringData.bucket] at hn
   split_ifs at hn
-  · obtain ⟨x, hx, hnx⟩ := StringData.mem_of_mem_getD hn
+  · obtain ⟨x, hx, hnx⟩ := mem_of_getD hn
     exact hbb x hx n hnx
   · simp at hn
 

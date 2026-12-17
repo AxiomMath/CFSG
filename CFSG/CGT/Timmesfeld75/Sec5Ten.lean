@@ -26,7 +26,7 @@ theorem card_center_dvd_three_of_ident59 (hAlt : AltCoverInput) {Y : Type} [Grou
   obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hE1
   have hy1' : y ≠ 1 := fun h => hy1 (Subtype.ext h)
   refine hAlt k hk Y hO.perfect (Subgroup.center Y) le_rfl hK ⟨y, fun hyZ => hy1' ?_,
-    elemAbelian_mul_self hO.wc.1 hy⟩
+    Sporadic.Co2Heavy.mul_self_of_isElemAbelian hO.wc.1 hy⟩
   have : y ∈ E ⊓ Subgroup.center Y := ⟨hy, hyZ⟩
   rw [hO.inf_center, Subgroup.mem_bot] at this
   exact this

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.Twelve
 public import CFSG.LocalAnalysis.WeakClosure81.TenFive
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
 
 public section
 
@@ -10,21 +13,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open CFSG.SignalizerFunctorTheorem.Quadratic CFSG.Quasithin.G11 CFSG.Open Subgroup
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
-
-omit [Finite V] in
-private theorem b12_TwelveCore_add_self_eq_zero (x : V) : x + x = 0 := by
-  have h := two_smul (ZMod 2) x
-  rw [show (2 : ZMod 2) = 0 by decide, zero_smul] at h
-  exact h.symm
-
-omit [Finite V] in
-private theorem b12_TwelveCore_neg_eq_self (x : V) : -x = x := by
-  have hx := b12_TwelveCore_add_self_eq_zero x
-  calc -x = -x + 0 := by rw [add_zero]
-    _ = -x + (x + x) := by rw [hx]
-    _ = (-x + x) + x := by abel
-    _ = 0 + x := by rw [neg_add_cancel]
-    _ = x := by rw [zero_add]
 
 omit [Finite V] in
 theorem isElemAbelian_of_quadratic {A : Subgroup (LGL 2 V)}
@@ -46,7 +34,7 @@ theorem isElemAbelian_of_quadratic {A : Subgroup (LGL 2 V)}
     intro a ha
     ext v
     rw [mul_apply_eq_comp, hstep a ha a ha v,
-      b12_TwelveCore_add_self_eq_zero, zero_sub, b12_TwelveCore_neg_eq_self]
+      add_self_V, zero_sub, neg_V]
     rfl
   refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
   · exact hcomm a.1 a.2 b.1 b.2
@@ -83,7 +71,7 @@ theorem fixMod_of_closure {G : Subgroup (LGL 2 V)} {S : Set (LGL 2 V)}
             _ = s⁻¹ v + f := by rw [hsf]
         have h2 : s⁻¹ v = v + f := by
           conv_rhs => rw [h1]
-          rw [add_assoc, b12_TwelveCore_add_self_eq_zero, add_zero]
+          rw [add_assoc, add_self_V, add_zero]
         have h3 : s⁻¹ v - v = f := by rw [h2]; abel
         rw [h3]; exact hfv }
   have hclK : Subgroup.closure S ≤ K := by

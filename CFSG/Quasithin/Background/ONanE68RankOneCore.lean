@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.ONanE68LieFacts
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.BorelFacts
 public import CFSG.Open.BenderStronglyEmbeddedMilestoneDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -46,18 +49,6 @@ theorem exists_gen_pow [Finite S] {D : Subgroup S} (hD : IsCyclic D) :
   obtain ⟨j, hj⟩ := (Submonoid.mem_powers_iff _ _).mp h1
   exact ⟨j, by simpa using congrArg Subtype.val hj⟩
 
-theorem commute_of_cyclic {D : Subgroup S} (hD : IsCyclic D) {a b : S} (ha : a ∈ D)
-    (hb : b ∈ D) : a * b = b * a := by
-  have := hD
-  exact congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : D) ⟨b, hb⟩)
-
-theorem exists_mul_of_mem_sup {Q D : Subgroup S} (hD : D ≤ Subgroup.normalizer (Q : Set S))
-    {a : S} (ha : a ∈ Q ⊔ D) : ∃ p ∈ Q, ∃ d ∈ D, a = p * d := by
-  have h := Subgroup.coe_mul_of_right_le_normalizer_left Q D hD
-  have ha' : a ∈ (Q : Set S) * (D : Set S) := h ▸ ha
-  obtain ⟨p, hp, d, hd, rfl⟩ := ha'
-  exact ⟨p, hp, d, hd, rfl⟩
-
 theorem exists_cyclic_torus {q k : ℕ} (hB : fusionBenderBorel S q k) (Q : Sylow 2 S)
     (hF : BenderBorelFacts S (Q : Subgroup S)) :
     ∃ D : Subgroup S, IsCyclic D ∧ Odd (Nat.card D) ∧ (Q : Subgroup S) ⊓ D = ⊥ ∧
@@ -69,7 +60,7 @@ theorem exists_cyclic_torus {q k : ℕ} (hB : fusionBenderBorel S q k) (Q : Sylo
   refine ⟨D, hDcyc, hDodd, hQD, hsup, fun w w' hw hw1 hw' hw'1 => ?_⟩
   obtain ⟨d, hd, hdw⟩ := htrans w w' hw hw1 hw' hw'1
   have hDN : D ≤ Subgroup.normalizer ((Q : Subgroup S) : Set S) := hsup ▸ le_sup_right
-  obtain ⟨p, hp, e, he, rfl⟩ := exists_mul_of_mem_sup hDN (by rw [hsup]; exact hD'N hd)
+  obtain ⟨p, hp, e, he, rfl⟩ := SBd8.mem_sup_of_le_normalizer hDN (by rw [hsup]; exact hD'N hd)
   refine ⟨e, he, ?_⟩
   have hpw : p⁻¹ * w * p = w := by
     have := (hw.2 p⁻¹ ((Q : Subgroup S).inv_mem hp)).eq
@@ -85,9 +76,9 @@ theorem quot_comm_of_sup {Q D : Subgroup S} (hD : IsCyclic D)
       a * b * a⁻¹ * b⁻¹ ∈ Q := by
   have hDN : D ≤ Subgroup.normalizer (Q : Set S) := hsup ▸ le_sup_right
   intro a ha b hb
-  obtain ⟨p1, hp1, d1, hd1, rfl⟩ := exists_mul_of_mem_sup hDN (by rw [hsup]; exact ha)
-  obtain ⟨p2, hp2, d2, hd2, rfl⟩ := exists_mul_of_mem_sup hDN (by rw [hsup]; exact hb)
-  have hcomm := commute_of_cyclic hD hd1 hd2
+  obtain ⟨p1, hp1, d1, hd1, rfl⟩ := SBd8.mem_sup_of_le_normalizer hDN (by rw [hsup]; exact ha)
+  obtain ⟨p2, hp2, d2, hd2, rfl⟩ := SBd8.mem_sup_of_le_normalizer hDN (by rw [hsup]; exact hb)
+  have hcomm := mul_comm_of_isCyclic hD hd1 hd2
   have hconj : ∀ x ∈ Subgroup.normalizer (Q : Set S), ∀ p ∈ Q, x * p * x⁻¹ ∈ Q := fun x hx p hp =>
     (Subgroup.mem_normalizer_iff.mp hx p).mp hp
   have key : p1 * d1 * (p2 * d2) * (p1 * d1)⁻¹ * (p2 * d2)⁻¹ =
@@ -143,7 +134,7 @@ theorem inf_centralizer_eq_bot_of_abelian {Q : Sylow 2 S} {D : Subgroup S} (hD :
     {c : S} (hc : c ∈ Subgroup.normalizer ((Q : Subgroup S) : Set S)) (hc3 : orderOf c = 3) :
     (Q : Subgroup S) ⊓ Subgroup.centralizer ({c} : Set S) = ⊥ := by
   have hDN : D ≤ Subgroup.normalizer ((Q : Subgroup S) : Set S) := hsup ▸ le_sup_right
-  obtain ⟨p0, hp0, d0, hd0, rfl⟩ := exists_mul_of_mem_sup hDN (by rw [hsup]; exact hc)
+  obtain ⟨p0, hp0, d0, hd0, rfl⟩ := SBd8.mem_sup_of_le_normalizer hDN (by rw [hsup]; exact hc)
   rw [eq_bot_iff]
   intro x hx
   obtain ⟨hxQ, hxc⟩ := Subgroup.mem_inf.mp hx
@@ -163,12 +154,12 @@ theorem inf_centralizer_eq_bot_of_abelian {Q : Sylow 2 S} {D : Subgroup S} (hD :
     · rw [hy1]; simp
     · obtain ⟨d, hd, rfl⟩ := htrans x y ⟨hxQ, fun q hq => (hab x hxQ q hq).symm⟩ hx1
         ⟨hy, fun q hq => (hab y hy q hq).symm⟩ hy1
-      have hdd : d0 * d⁻¹ = d⁻¹ * d0 := commute_of_cyclic hD hd0 (D.inv_mem hd)
+      have hdd : d0 * d⁻¹ = d⁻¹ * d0 := mul_comm_of_isCyclic hD hd0 (D.inv_mem hd)
       calc d0 * (d⁻¹ * x * d) = d0 * d⁻¹ * x * d := by group
         _ = d⁻¹ * d0 * x * d := by rw [hdd]
         _ = d⁻¹ * (d0 * x * d0⁻¹) * d0 * d := by group
         _ = d⁻¹ * x * (d0 * d) := by rw [hfix]; group
-        _ = d⁻¹ * x * (d * d0) := by rw [commute_of_cyclic hD hd0 hd]
+        _ = d⁻¹ * x * (d * d0) := by rw [mul_comm_of_isCyclic hD hd0 hd]
         _ = (d⁻¹ * x * d) * d0 := by group
   have hd0Q : d0 ∈ (Q : Subgroup S) := hcent d0 hcomm0
   have hd01 : d0 = 1 := by

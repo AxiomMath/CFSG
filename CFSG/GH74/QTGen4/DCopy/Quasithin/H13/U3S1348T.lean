@@ -6,6 +6,8 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3S1348N
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3S1348P
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3S1348R
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3S134Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,7 +32,7 @@ theorem stmt13_4_8_of_F4 (hC137 : C137StatementFiveZ_F4)
     hZ
   have hzV : S.zV ∈ quasithinOmegaOneCenter T ⊓ centralizer (L : Set G) ⊓ (VH ⊔ zpowers z) := by
     refine ⟨⟨mem_quasithinOmegaOneCenter_iff.2 ⟨S.V_le_T S.zV_mem_V, ?_, S.zV_sq⟩,
-      (S.mem_ZV_iff.2 (Or.inr rfl)).2⟩, mem_sup_left (hZ (S.mem_ZV_iff.2 (Or.inr rfl)))⟩
+      (S.mem_ZV_iff.2 (Or.inr rfl)).2⟩, Subgroup.mem_sup_left (hZ (S.mem_ZV_iff.2 (Or.inr rfl)))⟩
     refine mem_centralizer_iff.2 fun t ht => ?_
     have h1 := S.conj_zV ⟨t, S.frame.T_le ht⟩
     calc t * S.zV = (t * S.zV * t⁻¹) * t := by group
@@ -100,7 +102,7 @@ theorem stmt13_4_8_of_F4 (hC137 : C137StatementFiveZ_F4)
     rw [hHMeq] at hiM
     have e : h = i * (i⁻¹ * h) := by group
     rw [e]
-    exact mul_mem (mem_sup_left (mem_sup_right hi))
+    exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_right hi))
       ((sup_le (le_sup_left.trans le_sup_left) le_sup_right : L₁ ⊔ T ≤ L₁ ⊔ I ⊔ T) hiM)
 
   obtain ⟨τ, hτJ, hτK, hτ1, -⟩ := s134_exists_tau S P hHz hsolv hred hcR hJ B hcard hK𝓘
@@ -110,7 +112,7 @@ theorem stmt13_4_8_of_F4 (hC137 : C137StatementFiveZ_F4)
   have hCH : C ≤ H := inf_le_left
   have hHU := s134_le_normalizer_U hred.2.2.1 hHN hHK
   have hHC : H ≤ normalizer (C : Set G) := fun h hh =>
-    mem_normalizer_inf_of (le_normalizer hh) (mem_normalizer_centralizer_of_mem (hHU hh))
+    mem_normalizer_inf_of (le_normalizer hh) (mem_normalizer_centralizer_of_mem_normalizer (hHU hh))
   have hHq : quasithinO2QuotientIso H (Perm (Fin 3) × Perm (Fin 3)) := by
     refine quasithinO2QuotientIso_prod hIH hCH hHI hHC (fun h hh => ?_) ?_ hIq hCq ?_ hCO
     · obtain ⟨i, hi, hiC⟩ := s134_exists_I_mul hred.2.2.1 B.hb hK hIK hHN hHK hh
@@ -118,7 +120,7 @@ theorem stmt13_4_8_of_F4 (hC137 : C137StatementFiveZ_F4)
     · intro x hx
       exact hs1.2 (mem_inf.2 ⟨hx.1,
         s134_I_inf_CU_le hred.2.2.1 B.hb hK hIK hIN (mem_inf.2 ⟨hx.1, hx.2.2⟩)⟩)
-    · exact le_antisymm (le_inf (pCoreOf_le 2 I) (pCoreOf_le_pCoreOf hIH hHI))
+    · exact le_antisymm (le_inf (pCoreOf_le 2 I) (S1549D.pCoreOf_le_pCoreOf_of_normalizes hIH hHI))
         (inf_pCoreOf_le_pCoreOf_of_le hIH)
 
   have hTI : T ≤ normalizer (I : Set G) := hTH.trans hHI
@@ -126,7 +128,7 @@ theorem stmt13_4_8_of_F4 (hC137 : C137StatementFiveZ_F4)
   have hIT3 : T.relIndex (I ⊔ T) = 3 := (quot_S3_sup hTI hsylIT hIq).2
   have hstar : IsHStar T M (I ⊔ T) := s134_isHStar_IT hTsyl hIH hO2H S.T_le_NL hIM hIT3
   have hL1T3 : T.relIndex (L₁ ⊔ T) = 3 := by
-    rw [relIndex_sup_eq (s134_T_le_normalizer_L1 S), s134_relIndex_L1T S he]
+    rw [burnsideF429_relIndex_sup (s134_T_le_normalizer_L1 S), s134_relIndex_L1T S he]
   have hL1TM : L₁ ⊔ T ≤ M := hHMeq ▸ inf_le_right
   refine ⟨(quasithinO2QuotientIso_iff L _).2 he, hIq, hIcard, hHeq, hHq, hstar,
     fun X hXs hXH => ?_⟩

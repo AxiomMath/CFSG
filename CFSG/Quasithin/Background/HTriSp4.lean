@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.HTriangular
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -222,10 +223,6 @@ theorem trGL_eq_spN (b : K) : trGL (0 : Fin 4) 3 (by decide) b = spN 0 b 0 0 := 
   fin_cases i <;> fin_cases j <;>
     simp [spMat, transvection]
 
-theorem single_mem_flagSpace {n m : ℕ} {j : Fin n} (hj : (j : ℕ) < m) :
-    (Pi.single j 1 : Fin n → K) ∈ LinearFlag.flagSpace n K m :=
-  Submodule.subset_span ⟨j, hj, rfl⟩
-
 theorem flagSpace_le_of {n m : ℕ} {W : Submodule K (Fin n → K)}
     (h : ∀ j : Fin n, (j : ℕ) < m → (Pi.single j 1 : Fin n → K) ∈ W) :
     LinearFlag.flagSpace n K m ≤ W := by
@@ -432,7 +429,7 @@ theorem stab_of_normal_sp4 {Q O U : Subgroup (GL (Fin 4) K)} (hUQ : U ≤ Q)
     have := j.2
     omega
   refine ⟨m, by omega, hm3, fun g hg => mem_flagStab.mpr fun i j hj hi => ?_⟩
-  have h := hpres g (hQN hg) _ ((hWm ▸ single_mem_flagSpace hj : _ ∈ W))
+  have h := hpres g (hQN hg) _ ((hWm ▸ AGLEmbedding.ToralCensus.single_mem_flagSpace_of_lt hj : _ ∈ W))
   rw [hWm, LinearFlag.mem_flagSpace] at h
   have h' := h i hi
   rw [hcol] at h'

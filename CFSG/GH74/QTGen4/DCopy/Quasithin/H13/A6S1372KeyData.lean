@@ -66,7 +66,7 @@ theorem KData.key_data_F4 (hhat : ¬ IsHatA6 L)
     ((fsuV1 T V).subgroupOf (conjClosure S.V3 H)) with hKt
   have htop : commV Kt = ⊤ := commV_tilde_eq_top hH hKH hUK
   obtain ⟨π, hπ⟩ := halt
-  have hπinj := G64.RealizesVia.injective_of_faithful' (G64.altDn_faithful (by norm_num)) hπ
+  have hπinj := FFModel.RealizesVia.injective_of_faithful_on (altDn_faithful_of_five_le (by norm_num)) hπ
   let e : ↥(alternatingGroup (Fin 6)) ≃* ↥Kt := MulEquiv.ofBijective π ⟨hπinj, hπ.1⟩
   obtain ⟨-, -, -, -, -, -, -, β', hβs, hβk, hβe⟩ := id hπ
 

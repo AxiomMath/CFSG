@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.S3.SL3Pair
 public import CFSG.GH74.Generic.GKFLinear
 public import CFSG.GH74.Generic.GKFBridge
+import CFSG.Models.Blueprint
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -86,12 +88,6 @@ section Transport
       (ι := Fin n) σ).toMonoidHom (CFSG.Adapters.RankTwoModelTransports.glCongr σ).injective).trans
     (MulEquiv.subgroupCongr (CFSG.Adapters.RankTwoModelTransports.glCongr_statedSU σ n q))
 
-theorem exists_ringEquiv_of_card_eq {K F : Type} [Field K] [Finite K] [Field F] [Finite F]
-    (h : Nat.card K = Nat.card F) : Nonempty (K ≃+* F) := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fintype F := Fintype.ofFinite F
-  exact ⟨FiniteField.ringEquivOfCardEq (by rwa [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card])⟩
-
 theorem exists_hom_range_of_lift {G S X : Type} [Group G] [Group S] [Group X] (L : Subgroup G)
     (q : ↥L →* X) (β : S →* X) (α₀ : S →* ↥L) (hα₀s : Function.Surjective α₀)
     (hα₀ : q.comp α₀ = β) :
@@ -114,25 +110,14 @@ section Linear
 variable (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels)
 include hGA
 
-theorem card_hopfMultiplier_psl_three {X : Type} [Group X] {p f : ℕ} (hp2 : p ≠ 2)
-    (hm : CFSG.Models.LieModel X .PSL 3 p f) :
-    Nat.card (hopfMultiplier X) = Nat.gcd 3 (p ^ f - 1) := by
-  have h := card_hopfMultiplier_of_griess hGA hm
-  have hgen : CFSG.Blueprint.Multiplier.genericOrders .PSL 3 p f = (Nat.gcd 3 (p ^ f - 1), 1) := rfl
-  have hexc : CFSG.Blueprint.Multiplier.exceptionalOrders .PSL 3 p f = (1, 1) := by
-    unfold CFSG.Blueprint.Multiplier.exceptionalOrders
-    split <;> simp_all
-  rw [h, hgen, hexc]
-  simp
-
 theorem linear_cover_of_griess {G : Type} [Group G] [Finite G] {p f : ℕ} (hp2 : p ≠ 2)
     {L : Subgroup G} (hL : IsQuasisimple ↥L) (hmod : LieModel (↥L ⧸ center ↥L) .PSL 3 p f)
     (F : Type) [Field F] [Finite F] (hF : Nat.card F = p ^ f) :
     ∃ α : SL(3, F) →* G, α.ker ≤ Subgroup.center SL(3, F) ∧ α.range = L := by
   obtain ⟨-, -, K, _, _, hK, ⟨e⟩⟩ := lieModel_psl_data hmod
   have hm : CFSG.Models.LieModel (↥L ⧸ center ↥L) .PSL 3 p f :=
-    models_of_blueprint_of_ne_zero (by norm_num) hmod
-  have hcardM := card_hopfMultiplier_psl_three hGA hp2 hm
+    Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hmod
+  have hcardM := GLS.LU.Local.card_hopfMultiplier_psl_three hGA hp2 hm
   let β : SL(3, K) →* (↥L ⧸ center ↥L) := e.symm.toMonoidHom.comp (pLin 3 K)
   have hβs : Function.Surjective β := e.symm.surjective.comp (pLin_surjective 3 K)
   have hβker : β.ker = center SL(3, K) := by
@@ -141,14 +126,14 @@ theorem linear_cover_of_griess {G : Type} [Group G] [Finite G] {p f : ℕ} (hp2 
     rw [MonoidHom.mem_ker, MonoidHom.mem_ker]
     exact map_eq_one_iff e.symm e.symm.injective
   have hS₀ : Group.IsPerfect SL(3, K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
   obtain ⟨α₀, hα₀s, hα₀⟩ := exists_lift_of_card_eq hS₀ hL.1 β hβs hβker.le
     (QuotientGroup.mk' (center ↥L)) (QuotientGroup.mk'_surjective _)
     (by rw [QuotientGroup.ker_mk']) (by
       rw [hcardM, hβker, CFSG.OrderReductions.LinearOrders.card_specialLinear_center K 3
         (by norm_num), hK])
   obtain ⟨α, hαker, hαrange⟩ := exists_hom_range_of_lift L _ β α₀ hα₀s hα₀
-  obtain ⟨σ⟩ := exists_ringEquiv_of_card_eq (K := K) (F := F) (hK.trans hF.symm)
+  obtain ⟨σ⟩ := nonempty_ringEquiv_of_card (F := K) (G := F) (hK.trans hF.symm)
   obtain ⟨θ, hθker, hθrange⟩ := exists_hom_of_mulEquiv
     (CFSG.ClassicalModels.specialLinearFieldEquiv σ (Fin 3)) α (hαker.trans hβker.le)
   exact ⟨θ, hθker, hθrange.trans hαrange⟩
@@ -160,17 +145,6 @@ section Unitary
 variable (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels)
 include hGA
 
-theorem card_hopfMultiplier_psu_three {X : Type} [Group X] {p f : ℕ}
-    (hm : CFSG.Models.LieModel X .PSU 3 p f) :
-    Nat.card (hopfMultiplier X) = Nat.gcd 3 (p ^ f + 1) := by
-  have h := card_hopfMultiplier_of_griess hGA hm
-  have hgen : CFSG.Blueprint.Multiplier.genericOrders .PSU 3 p f = (Nat.gcd 3 (p ^ f + 1), 1) := rfl
-  have hexc : CFSG.Blueprint.Multiplier.exceptionalOrders .PSU 3 p f = (1, 1) := by
-    unfold CFSG.Blueprint.Multiplier.exceptionalOrders
-    split <;> simp_all
-  rw [h, hgen, hexc]
-  simp
-
 theorem unitary_cover_of_griess {G : Type} [Group G] [Finite G] {p f : ℕ} (h5 : 5 ≤ p ^ f)
     {L : Subgroup G} (hL : IsQuasisimple ↥L) (hmod : LieModel (↥L ⧸ center ↥L) .PSU 3 p f)
     (F₂ : Type) [Field F₂] [Finite F₂] (hF₂ : Nat.card F₂ = (p ^ f) ^ 2) :
@@ -178,8 +152,8 @@ theorem unitary_cover_of_griess {G : Type} [Group G] [Finite G] {p f : ℕ} (h5 
       α.ker ≤ Subgroup.center ↥(StatedSU 3 (p ^ f) F₂) ∧ α.range = L := by
   obtain ⟨hp, hf, K, _, _, hK, ⟨e⟩⟩ := lieModel_psu_data hmod
   have hm : CFSG.Models.LieModel (↥L ⧸ center ↥L) .PSU 3 p f :=
-    models_of_blueprint_of_ne_zero (by norm_num) hmod
-  have hcardM := card_hopfMultiplier_psu_three hGA hm
+    Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hmod
+  have hcardM := GLS.LU.Local.card_hopfMultiplier_psu_three hGA hm
   have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData p f K :=
     ⟨hp, hf, by rw [hK, ← pow_mul, mul_comm]⟩
   have : Fact p.Prime := ⟨hp⟩
@@ -202,7 +176,7 @@ theorem unitary_cover_of_griess {G : Type} [Group G] [Finite G] {p f : ℕ} (h5 
     (by rw [QuotientGroup.ker_mk']) (by
       rw [hcardM, hβker, card_unitaryScalars hU (by norm_num)])
   obtain ⟨α, hαker, hαrange⟩ := exists_hom_range_of_lift L _ β α₀ hα₀s hα₀
-  obtain ⟨σ⟩ := exists_ringEquiv_of_card_eq (K := K) (F := F₂) (hK.trans hF₂.symm)
+  obtain ⟨σ⟩ := nonempty_ringEquiv_of_card (F := K) (G := F₂) (hK.trans hF₂.symm)
   obtain ⟨θ, hθker, hθrange⟩ := exists_hom_of_mulEquiv (statedSUFieldEquiv σ 3 (p ^ f)) α
     (hαker.trans hcen)
   exact ⟨θ, hθker, hθrange.trans hαrange⟩

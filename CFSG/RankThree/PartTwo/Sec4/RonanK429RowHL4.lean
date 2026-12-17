@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowHL4Diag
 import CFSG.RankThree.PartTwo.Sec4.RonanK432DiagThree
 import CFSG.RankThree.PartTwo.Sec4.Item426A6Field
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -32,14 +34,6 @@ theorem l4_mem_ker_det {n : ℕ} {g : GL (Fin n) K}
   rw [GeneralLinearGroup.val_det_apply, Units.val_one]
   exact hg
 
-theorem l4_pow_four_of_scalar_mem_ker {u : Kˣ}
-    (hu : GeneralLinearGroup.scalar (Fin 4) u ∈
-      (GeneralLinearGroup.det : GL (Fin 4) K →* Kˣ).ker) : u ^ 4 = 1 := by
-  have h := l4_det_of_mem_ker hu
-  rw [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, det_diagonal, Finset.prod_const,
-    Finset.card_univ, Fintype.card_fin] at h
-  exact Units.ext (by rw [Units.val_pow_eq_pow_val, Units.val_one]; exact h)
-
 
 theorem l4_good429_SL4 [Finite K] {ω : K} (hω2 : ω ^ 2 + ω + 1 = 0) (h3 : (3 : K) ≠ 0)
     (A : (GeneralLinearGroup.det : GL (Fin 4) K →* Kˣ).ker) (hA3 : A ^ 3 = 1) (hA1 : A ≠ 1) :
@@ -67,7 +61,7 @@ theorem l4_good429_SL4 [Finite K] {ω : K} (hω2 : ω ^ 2 + ω + 1 = 0) (h3 : (3
     exact l4_mem_ker_det hdet
   · intro u hu hu3
     calc u = u ^ 4 * (u ^ 3)⁻¹ := by group
-      _ = 1 := by rw [l4_pow_four_of_scalar_mem_ker hu, hu3, inv_one, one_mul]
+      _ = 1 := by rw [pow_four_eq_one_of_scalar_mem_ker hu, hu3, inv_one, one_mul]
   · intro h
     rw [MonoidHom.mem_ker, MonoidHom.mem_ker, map_mul, map_mul, map_inv,
       mul_comm (GeneralLinearGroup.det g), mul_inv_cancel_right]
@@ -76,7 +70,7 @@ theorem l4_good429_projSL [Finite K] {ω : K} (hω2 : ω ^ 2 + ω + 1 = 0) (h3 :
     (y : projSL 4 K) (hy : orderOf y = 3) :
     Good429 (Subgroup.centralizer ({y} : Set (projSL 4 K))) :=
   l4_good429_proj (GeneralLinearGroup.det : GL (Fin 4) K →* Kˣ).ker
-    (fun _ hu => l4_pow_four_of_scalar_mem_ker hu)
+    (fun _ hu => pow_four_eq_one_of_scalar_mem_ker hu)
     (fun A hA3 hA1 => l4_good429_SL4 hω2 h3 A hA3 hA1) y hy
 
 end SL4
@@ -124,21 +118,14 @@ theorem l4_exists_cube_root (p : ℕ) [Fact p.Prime] (hp1 : p % 3 = 1) :
   · exact absurd (sub_eq_zero.mp h2) hω1
   · exact h2
 
-theorem l4_three_ne_zero (p : ℕ) [Fact p.Prime] (hp : 3 < p) : (3 : GaloisField p 1) ≠ 0 := by
-  intro h0
-  have h0' : ((3 : ℕ) : GaloisField p 1) = 0 := by exact_mod_cast h0
-  have hdvd : p ∣ 3 := (CharP.cast_eq_zero_iff (GaloisField p 1) p 3).mp h0'
-  have := (Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_three).mp hdvd
-  omega
-
 
 theorem rowSOf429_four_SL_mod_one : ∀ (p : ℕ) [Fact p.Prime], 3 < p → p % 3 = 1 →
     RowSOf429 (projSL 4 (GaloisField p 1)) := by
   intro p _ hp hp1
   obtain ⟨ω, hω2⟩ := l4_exists_cube_root p hp1
   refine rowSOf429_of_noCfg fun S _ _ _ hna ⟨e⟩ => ?_
-  exact noCfgS429_of_model e (center_eq_bot_of_simple_nonab hna)
+  exact noCfgS429_of_model e (center_eq_bot_of_nonabelian hna)
     (not_three_dvd_outer_of_mulEquiv e (l4_not_three_dvd_outer p))
-    (fun x hx => l4_good429_projSL hω2 (l4_three_ne_zero p hp) x hx)
+    (fun x hx => l4_good429_projSL hω2 (three_ne_zero_galoisField_of_three_lt p hp) x hx)
 
 end CFSG.RankThree.PartTwo.Sec4.RonanK429H

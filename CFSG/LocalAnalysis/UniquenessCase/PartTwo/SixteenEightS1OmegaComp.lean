@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1OmegaCAut
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1OmegaCUp
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.OmegaPlusFourSquare
 public import CFSG.GH74.GLS.Stage1.Main.P49HMain
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -85,7 +86,7 @@ theorem s16e_omf_comp_center_bot (D : Data G) (_hx : DataExt D)
     (Subgroup.subgroupOfEquivOfLe hle).trans
       (eΩ.trans ((statedProjStatedOmegaFourEquiv K).trans e4))
   have hSL : Subgroup.center ↥(StatedSL 2 K) = ⊥ := by
-    rw [CFSG.GH74.L5U5.center_statedSL_eq (F := K) 2]
+    rw [EmptyFaithfulMultiple.F618Comp.center_statedSL (K := K) 2]
     exact CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSL_two_eq_bot
   have hcX : Subgroup.center (↥(StatedSL 2 K) × ↥(StatedSL 2 K)) = ⊥ := by
     simp [Subgroup.center_prod (G := ↥(StatedSL 2 K)) (H := ↥(StatedSL 2 K)), hSL]
@@ -103,7 +104,7 @@ theorem s16e_omf_comp_center_bot (D : Data G) (_hx : DataExt D)
     have hz1 : e z = 1 := Subgroup.mem_bot.1 hz'
     have hzN : z = 1 := e.injective (by simpa using hz1)
     simpa using hzN
-  rw [← CFSG.GH74.GLS.Stage1.Thm3.Sec6.P49H.map_center_eq_inf_centralizer
+  rw [← map_center
     (s16e_omf_N D V₀ V hV L), hcN, Subgroup.map_bot]
 
 theorem s16e_omf_fstarBar_equiv (D : Data G) (hx : DataExt D)

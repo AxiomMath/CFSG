@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432DiagThree
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6FourCore
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeA2ConjDim
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeBlock
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -99,7 +100,7 @@ theorem exists_torus_conj_of_cube_one_with_conjugator {K : Type} [Field K] [Fini
     rw [Subgroup.zpowers_le]
     exact hsLG
   obtain ⟨c₁, hc₁, hc₁m⟩ := exists_conj_le_monomial_bar (ℓ := p) (p := 3) hp3
-    (isAlgebraic_zmod_algebraicClosure_of_finite K p) hzle hfin hexp
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K p) hzle hfin hexp
   have hn := hc₁m sL (Subgroup.mem_zpowers sL)
   have hn3 : (c₁ * sL * c₁⁻¹) ^ 3 = 1 := by
     rw [conj_pow, hsL3, mul_one, mul_inv_cancel]
@@ -117,7 +118,7 @@ theorem exists_torus_conj_of_cube_one_with_conjugator {K : Type} [Field K] [Fini
       rw [map_pow, map_one]
       change (rootDiagUnit Tag.E6 a) ^ 3 = 1
       rw [← hta, ht3]
-    have h2 := CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective (τ := Tag.E6)
+    have h2 := C14W1.rootDiagUnit_injective' (τ := Tag.E6)
       (K := AlgebraicClosure K) h1
     intro i
     have := congrFun h2 i

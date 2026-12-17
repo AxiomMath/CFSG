@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.HNB.Moving
 public import CFSG.RankThree.PartOne.S11.PlaneData
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -65,7 +66,7 @@ theorem rho_eq_one_iff (h : SteinbergBM.SectionTenSetup G 5 A) (hq : CFSG.IsQuas
     have hl := hc l
     have : (s.X.normalizerMonoidHom ⟨(g : a.H), s.A0_le_normalizer h g.2⟩ l : s.X) = l := by
       apply Subtype.ext
-      rw [coe_normalizerMonoidHom_apply]
+      rw [normalizerMonoidHom_val]
       calc (g : a.H) * l * (g : a.H)⁻¹ = l * (g : a.H) * (g : a.H)⁻¹ := by rw [hl]
         _ = l := by group
     rw [this, div_self']

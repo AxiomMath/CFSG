@@ -18,10 +18,6 @@ section ConjClass
 
 variable {G : Type} [Group G]
 
-theorem conjInvariant_conjClass (K : Subgroup G) : ConjInvariant (CoreAssembly.conjClass K) := by
-  rintro n J ⟨g, rfl⟩
-  exact ⟨n * g, conjSub_mul n g K⟩
-
 end ConjClass
 
 section Bridge
@@ -98,8 +94,8 @@ theorem TwinE4.exLie (hnab : ∃ a b : genFittingFStar Y, a * b ≠ b * a) (h : 
   have hinj : Function.Injective f := (MonoidHom.ker_eq_bot_iff f).mp hker
   let e : Y ≃* Q := MulEquiv.ofBijective f ⟨hinj, hfs⟩
   rcases hQ with hQ | hQ
-  · exact Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hQ)
-  · exact Or.inr (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hQ)
+  · exact Or.inl (Blueprint.LieModel.of_mulEquiv e.symm hQ)
+  · exact Or.inr (Blueprint.LieModel.of_mulEquiv e.symm hQ)
 
 end Bridge
 

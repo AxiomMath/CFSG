@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Constrained
 public import CFSG.GroupTheory.LocalCores.Layer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,33 +12,6 @@ open CFSG.Open CFSG.PreuniquenessRankFour.Helpers CFSG.RankThreeCoreUniqueness.H
 open CFSG.AGLEmbedding
 
 variable {X : Type*} [Group X] [Finite X] {p : ℕ} {R : Sylow p X} {A X₀ : Subgroup X}
-
-theorem isElemAbelian_sup_zpowers_of_mem_centralizer (hp : p.Prime) {J : Subgroup X}
-    (hJ : IsElemAbelian p J) {t : X} (ht : t ^ p = 1)
-    (htC : t ∈ Subgroup.centralizer (J : Set X)) (htJ : t ∉ J) :
-    IsElemAbelian p (J ⊔ Subgroup.zpowers t) ∧
-      p * Nat.card J ≤ Nat.card (J ⊔ Subgroup.zpowers t : Subgroup X) := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hJt : IsElemAbelian p (J ⊔ Subgroup.zpowers t) :=
-    elementary_abelian_sup_of_commuting p hJ (isElemAbelian_zpowers ht)
-      (Subgroup.le_centralizer_iff.mp (Subgroup.zpowers_le.mpr htC))
-  refine ⟨hJt, prime_mul_card_le_of_lt (elementary_isPGroup p _ hJt)
-    (lt_of_le_of_ne le_sup_left fun heq => htJ ?_)⟩
-  rw [heq]
-  exact Subgroup.mem_sup_right (Subgroup.mem_zpowers t)
-
-theorem two_le_pRank_of_mem_centralizer_zpowers (hp : p.Prime) {H : Subgroup X} {a b : X}
-    (ha : orderOf a = p) (hb : orderOf b = p)
-    (hab : b ∈ Subgroup.centralizer ((Subgroup.zpowers a : Subgroup X) : Set X))
-    (hbn : b ∉ Subgroup.zpowers a) (haH : a ∈ H) (hbH : b ∈ H) : 2 ≤ Open.pRank p H := by
-  have hap : a ^ p = 1 := ha ▸ pow_orderOf_eq_one a
-  have hbp : b ^ p = 1 := hb ▸ pow_orderOf_eq_one b
-  obtain ⟨hE, hcard⟩ := isElemAbelian_sup_zpowers_of_mem_centralizer hp
-    (isElemAbelian_zpowers hap) hbp hab hbn
-  rw [Nat.card_zpowers, ha] at hcard
-  exact le_pRank_of_isElemAbelian_of_pow_le_card hp hE
-    (sup_le (Subgroup.zpowers_le.mpr haH) (Subgroup.zpowers_le.mpr hbH))
-    (by rw [pow_two]; exact hcard)
 
 theorem three_le_pRank_of_mem_centralizer_zpowers (hp : p.Prime) {H : Subgroup X} {a b c : X}
     (ha : orderOf a = p) (hb : orderOf b = p) (hc : orderOf c = p)
@@ -50,9 +24,9 @@ theorem three_le_pRank_of_mem_centralizer_zpowers (hp : p.Prime) {H : Subgroup X
   have hap : a ^ p = 1 := ha ▸ pow_orderOf_eq_one a
   have hbp : b ^ p = 1 := hb ▸ pow_orderOf_eq_one b
   have hcp : c ^ p = 1 := hc ▸ pow_orderOf_eq_one c
-  obtain ⟨hE, hcard⟩ := isElemAbelian_sup_zpowers_of_mem_centralizer hp
-    (isElemAbelian_zpowers hap) hbp hab hbn
-  obtain ⟨hE', hcard'⟩ := isElemAbelian_sup_zpowers_of_mem_centralizer hp hE hcp hac hcn
+  obtain ⟨hE, hcard⟩ := isElemAbelian_sup_zpowers hp
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hap) hbp hab hbn
+  obtain ⟨hE', hcard'⟩ := isElemAbelian_sup_zpowers hp hE hcp hac hcn
   rw [Nat.card_zpowers, ha] at hcard
   refine le_pRank_of_isElemAbelian_of_pow_le_card hp hE'
     (sup_le (sup_le (Subgroup.zpowers_le.mpr haH) (Subgroup.zpowers_le.mpr hbH))
@@ -61,26 +35,6 @@ theorem three_le_pRank_of_mem_centralizer_zpowers (hp : p.Prime) {H : Subgroup X
     _ ≤ p * Nat.card (Subgroup.zpowers a ⊔ Subgroup.zpowers b : Subgroup X) :=
       Nat.mul_le_mul_left p hcard
     _ ≤ _ := hcard'
-
-theorem le_centralizer_of_ne_isComponentOf {K L : Subgroup X} (hK : IsComponentOf K ⊤)
-    (hL : IsComponentOf L ⊤) (hKL : K ≠ L) : K ≤ Subgroup.centralizer (L : Set X) :=
-  Subgroup.commutator_eq_bot_iff_le_centralizer.mp
-    (ComponentClassification.LocalComponents.commute_of_ne K L hK hL hKL)
-
-omit [Finite X] in
-theorem isComponentOf_map_conj_top {K : Subgroup X} (hK : IsComponentOf K ⊤) (g : X) :
-    IsComponentOf (K.map (MulAut.conj g).toMonoidHom) ⊤ :=
-  (CFSG.isComponent_iff_open _).mp (CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj g)
-    ((CFSG.isComponent_iff_open K).mpr hK))
-
-omit [Finite X] in
-theorem map_map_conj_eq_map_conj_mul (K : Subgroup X) (g g' : X) :
-    (K.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g').toMonoidHom =
-      K.map (MulAut.conj (g' * g)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
 
 omit [Finite X] in
 theorem normal_sup_of_forall_isComponentOf {K L : Subgroup X} (hK : IsComponentOf K ⊤)
@@ -91,12 +45,12 @@ theorem normal_sup_of_forall_isComponentOf {K L : Subgroup X} (hK : IsComponentO
   rw [Subgroup.map_sup] at hmem
   refine (sup_le ?_ ?_ : K.map (MulAut.conj g).toMonoidHom ⊔ L.map (MulAut.conj g).toMonoidHom ≤
     K ⊔ L) hmem
-  · rcases hall _ (isComponentOf_map_conj_top hK g) with h | h
+  · rcases hall _ (AGLEmbedding.isComponentOf_top_map_conj hK g) with h | h
     · rw [h]
       exact le_sup_left
     · rw [h]
       exact le_sup_right
-  · rcases hall _ (isComponentOf_map_conj_top hL g) with h | h
+  · rcases hall _ (AGLEmbedding.isComponentOf_top_map_conj hL g) with h | h
     · rw [h]
       exact le_sup_left
     · rw [h]
@@ -162,9 +116,9 @@ theorem false_of_three_components (h : D2Reduced p X R A X₀) {K₁ K₂ K₃ :
     exists_mem_sylow_inf_component hp h.ne_two h.core_eq_bot R h₂
   obtain ⟨t₃, ⟨-, ht₃K⟩, ht₃, ht₃Z⟩ :=
     exists_mem_sylow_inf_component hp h.ne_two h.core_eq_bot R h₃
-  have c12 := le_centralizer_of_ne_isComponentOf h₁ h₂ h₁₂
-  have c13 := le_centralizer_of_ne_isComponentOf h₁ h₃ h₁₃
-  have c23 := le_centralizer_of_ne_isComponentOf h₂ h₃ h₂₃
+  have c12 := AGLEmbedding.le_centralizer_of_component_ne h₁ h₂ h₁₂
+  have c13 := AGLEmbedding.le_centralizer_of_component_ne h₁ h₃ h₁₃
+  have c23 := AGLEmbedding.le_centralizer_of_component_ne h₂ h₃ h₂₃
   have hz1 : Subgroup.zpowers t₁ ≤ Subgroup.centralizer (K₂ : Set X) :=
     (Subgroup.zpowers_le.mpr ht₁K).trans c12
   have hz2 : Subgroup.zpowers t₁ ⊔ Subgroup.zpowers t₂ ≤ Subgroup.centralizer (K₃ : Set X) :=
@@ -187,15 +141,15 @@ theorem le_normalizer (h : D2Reduced p X R A X₀) {K : Subgroup X} (hK : IsComp
     exact ⟨k, congrArg Subtype.val hk⟩
   obtain ⟨m, hm⟩ : Odd (p ^ k) := (h.prime.eq_two_or_odd'.resolve_left h.ne_two).pow
   by_contra hrn
-  have hK₁ := isComponentOf_map_conj_top hK r
-  have hK₂ := isComponentOf_map_conj_top hK₁ r
+  have hK₁ := AGLEmbedding.isComponentOf_top_map_conj hK r
+  have hK₂ := AGLEmbedding.isComponentOf_top_map_conj hK₁ r
   have hsq : r * r ∈ Subgroup.normalizer (K : Set X) := by
     by_contra hsq
     refine h.false_of_three_components hK hK₁ hK₂ ?_ ?_ ?_
     · intro heq
       exact hrn (Subgroup.mem_normalizer_iff_map_conj_eq.mpr heq.symm)
     · intro heq
-      rw [map_map_conj_eq_map_conj_mul] at heq
+      rw [Subgroup.map_conj_map_conj] at heq
       exact hsq (Subgroup.mem_normalizer_iff_map_conj_eq.mpr heq.symm)
     · intro heq
       exact hrn (Subgroup.mem_normalizer_iff_map_conj_eq.mpr
@@ -210,7 +164,7 @@ theorem le_normalizer (h : D2Reduced p X R A X₀) {K : Subgroup X} (hK : IsComp
 theorem inf_eq_bot_of_ne_isComponentOf (h : D2Reduced p X R A X₀) {K L : Subgroup X}
     (hK : IsComponentOf K ⊤) (hL : IsComponentOf L ⊤) (hKL : K ≠ L) : K ⊓ L = ⊥ := by
   have hLC : L ≤ Subgroup.centralizer (K : Set X) :=
-    Subgroup.le_centralizer_iff.mp (le_centralizer_of_ne_isComponentOf hK hL hKL)
+    Subgroup.le_centralizer_iff.mp (AGLEmbedding.le_centralizer_of_component_ne hK hL hKL)
   rw [eq_bot_iff]
   rintro z ⟨hzK, hzL⟩
   have hz : (⟨z, hzK⟩ : K) ∈ Subgroup.center K :=
@@ -251,7 +205,7 @@ theorem le_of_ne_isComponentOf (h : D2Reduced p X R A X₀) {K L : Subgroup X}
     rw [Subgroup.zpowers_eq_bot] at hbot
     rw [hbot, orderOf_one] at hz
     exact h.prime.one_lt.ne hz
-  exact ((le_centralizer_of_ne_isComponentOf hK hL hKL).trans
+  exact ((AGLEmbedding.le_centralizer_of_component_ne hK hL hKL).trans
     (Subgroup.centralizer_le (Subgroup.zpowers_le.mpr hzL))).trans
     ((Subgroup.centralizer_le_normalizer _).trans
       (h.normalizer_le_of_le_A _ (Subgroup.zpowers_le.mpr hzA) hz1))
@@ -269,7 +223,7 @@ theorem eq_of_isComponentOf (h : D2Reduced p X R A X₀) {K L : Subgroup X}
   have hN : (K ⊔ L).Normal := normal_sup_of_forall_isComponentOf hK hL hall
   obtain ⟨zK, hzKK, -, hzKR, hzK⟩ := h.exists_mem_A_of_isComponentOf hK
   obtain ⟨zL, hzLL, -, hzLR, hzL⟩ := h.exists_mem_A_of_isComponentOf hL
-  have hKC : K ≤ Subgroup.centralizer (L : Set X) := le_centralizer_of_ne_isComponentOf hK hL hKL
+  have hKC : K ≤ Subgroup.centralizer (L : Set X) := AGLEmbedding.le_centralizer_of_component_ne hK hL hKL
   have hzLK : zL ∉ Subgroup.zpowers zK := by
     intro hmem
     have : zL ∈ K ⊓ L := ⟨(Subgroup.zpowers_le.mpr hzKK) hmem, hzLL⟩
@@ -277,7 +231,7 @@ theorem eq_of_isComponentOf (h : D2Reduced p X R A X₀) {K L : Subgroup X}
     rw [this, orderOf_one] at hzL
     exact hp.one_lt.ne hzL
   have hrank : 2 ≤ Open.pRank p ((R : Subgroup X) ⊓ (K ⊔ L)) :=
-    two_le_pRank_of_mem_centralizer_zpowers hp hzK hzL
+    two_le_pRank_of_commute hp hzK hzL
       (Subgroup.le_centralizer_iff.mp ((Subgroup.zpowers_le.mpr hzKK).trans hKC) hzLL) hzLK
       ⟨hzKR, Subgroup.mem_sup_left hzKK⟩ ⟨hzLR, Subgroup.mem_sup_right hzLL⟩
   have hN₀ : Subgroup.normalizer (((R : Subgroup X) ⊓ (K ⊔ L) : Subgroup X) : Set X) ≤ X₀ :=
@@ -289,7 +243,7 @@ theorem normal_of_isComponentOf (h : D2Reduced p X R A X₀) {K : Subgroup X}
     (hK : IsComponentOf K ⊤) : K.Normal := by
   refine ⟨fun n hn g => ?_⟩
   have hKg : K.map (MulAut.conj g).toMonoidHom = K :=
-    h.eq_of_isComponentOf (isComponentOf_map_conj_top hK g) hK
+    h.eq_of_isComponentOf (AGLEmbedding.isComponentOf_top_map_conj hK g) hK
   have hmem : g * n * g⁻¹ ∈ K.map (MulAut.conj g).toMonoidHom := ⟨n, hn, by simp⟩
   rwa [hKg] at hmem
 

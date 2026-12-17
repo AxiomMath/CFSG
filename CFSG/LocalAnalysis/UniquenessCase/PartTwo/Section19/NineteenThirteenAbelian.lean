@@ -95,7 +95,7 @@ theorem omegaOne_comm_of_ctx19_10 (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {
     simp only [Subgroup.mem_inf]
     exact ⟨fun hx => ⟨h1.mp hx.1, h2.mp hx.2⟩, fun hx => ⟨h1.mpr hx.1, h2.mpr hx.2⟩⟩
   have hKn : P ≤ normalizer (K : Set G) :=
-    CFSG.ABGLocalTools.le_normalizer_map_subtype P _
+    le_normalizer_map_subtype' P _
   have hrank : CFSG.Open.pRank 3 P ≤ 3 :=
     (CFSG.SectionRank.pRank_mono (p := 3) (by norm_num) hP.le).trans
       ((CFSG.RankThreeCoreUniqueness.Helpers.local_pRank_le_evenRank 3 Nat.prime_three

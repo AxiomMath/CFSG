@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.P5IiiBase
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630Apply
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62yCommon
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630Setup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,11 +23,11 @@ theorem centralizer_singleton_le_of_involution3 (hL : L630Setting3 G P M x z T f
   have hne : zpowers c ≠ ⊥ := zpowers_eq_bot.not.mpr hc1
   have hcz : z ∈ centralizer ({c} : Set G) := mem_centralizer_singleton_iff.mpr hzc
   have hzN : zpowers z ≤ normalizer ((zpowers c : Subgroup G) : Set G) :=
-    zpowers_le.mpr (centralizer_singleton_le_normalizer_zpowers c hcz)
+    zpowers_le.mpr (ggCentralizer_le_normalizer_zpowers c hcz)
   have hH : normalizer ((zpowers c : Subgroup G) : Set G) ≤ M :=
     hL.prop614 (zpowers c) (zpowers_le.mpr hcS) hne hzN
   intro g hg
-  exact hH (centralizer_singleton_le_normalizer_zpowers c hg)
+  exact hH (ggCentralizer_le_normalizer_zpowers c hg)
 
 theorem stepApplyI2026_holds3 (hL : L630Setting3 G P M x z T f)
     (hzN : z ∈ normalizer ((smallRankF 5 f x : Subgroup G) : Set G)) :
@@ -142,7 +143,7 @@ theorem stepApplyI2026_holds3 (hL : L630Setting3 G P M x z T f)
         _ = (a : G) := by group
   have hCn : (C.subgroupOf N).Normal := ⟨fun n hn g => by
     rw [Subgroup.mem_subgroupOf] at hn ⊢
-    simpa using conj_mem_centralizer_of_mem_normalizer g.2 hn⟩
+    simpa using EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer g.2 hn⟩
   have hodd' : Odd (Nat.card (C.subgroupOf N)) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hC_le_N).toEquiv]
     exact hodd
@@ -215,7 +216,7 @@ theorem stepApplyI2026_holds3 (hL : L630Setting3 G P M x z T f)
   have hpc_conj : ∀ m : N, (m : G) ∈ M → ∀ h : N, (h : G) ∈ pCoreOf 2 M →
       ((m * h * m⁻¹ : N) : G) ∈ pCoreOf 2 M := by
     intro m hm h hh
-    have := (pCoreOf_subgroupOf_normal 2 M).conj_mem (⟨(h : G), pCoreOf_le_self 2 M hh⟩ : M)
+    have := (StandardType.pCoreOf_normal_subgroupOf' 2 M).conj_mem (⟨(h : G), RankThreeUC.Section5.uc59_pCoreOf_le 2 M hh⟩ : M)
       (Subgroup.mem_subgroupOf.mpr hh) (⟨(m : G), hm⟩ : M)
     rw [Subgroup.mem_subgroupOf] at this
     simpa using this
@@ -235,7 +236,7 @@ theorem stepApplyI2026_holds3 (hL : L630Setting3 G P M x z T f)
     (pCoreOf_isPGroup 2 M).to_inf_left
   have hWp2 : IsPGroup 2 W := hpN.comap_subtype
   have hWψp2 : IsPGroup 2 Wψ := hWp2.map ψ
-  have hWψ_core : Wψ ≤ pCoreOf 2 ψ.range := le_pCoreOf hWψ_le hWn hWψp2
+  have hWψ_core : Wψ ≤ pCoreOf 2 ψ.range := WeakClosure81.le_pCoreOf_of_isPGroup_of_normal hWψ_le hWn hWψp2
   have hR1_core : (R.subgroupOf N).map ψ ≤ pCoreOf 2 ψ.range :=
     (Subgroup.map_mono hR1).trans hWψ_core
   have hcommN : ⁅R.subgroupOf N, zpowers z1⁆ = R.subgroupOf N := by

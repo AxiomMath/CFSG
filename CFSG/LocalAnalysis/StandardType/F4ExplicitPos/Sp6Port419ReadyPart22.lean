@@ -7,7 +7,6 @@ public import CFSG.Monster.B.Fischer.Fi22Order
 public import CFSG.Timmesfeld.LieEmbed.SpF4
 public import CFSG.LieType.Classical.SteinbergBLSymplectic
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.Sp6Port419ReadyPart21
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerGaussBlocks
 public import CFSG.LieType.Chevalley.E6GraphHighestRootNormalizer
 public import CFSG.LieType.Chevalley.E6GraphRadicalCoords
@@ -21,7 +20,18 @@ public import CFSG.LocalAnalysis.GLTheoremB.Prop98Defs
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
-public import CFSG.LocalAnalysis.SignalizerFunctor
+public import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 @[expose] public section
 
@@ -74,23 +84,23 @@ theorem cast_spCommC_eq_f4C3Coeff
       have hd' : ¬CFSG.Blueprint.Chevalley.IsRoot .F4 (c3ToF4 β - c3ToF4 α) := by
         rw [← map_sub, isRoot_c3ToF4_iff]
         exact hd
-      refine (intCast_eq_one_of_natAbs (Sp.natAbs_commC_one_one hα hβ hαβ hr h2)).trans ?_
+      refine (Timmesfeld.LevisExtras.intCast_eq_one (Sp.natAbs_commC_one_one hα hβ hαβ hr h2)).trans ?_
       rw [f4C3Coeff_one_one, stringNorm, ite_eq_right hd']
-      exact (intCast_eq_one_of_natAbs (by norm_num)).symm
+      exact (Timmesfeld.LevisExtras.intCast_eq_one (by norm_num)).symm
   · have hr' : CFSG.Blueprint.Chevalley.IsRoot .F4 (c3ToF4 α + 2 • c3ToF4 β) := by
       rw [← map_nsmul, ← map_add]
       simpa only [one_smul] using isRoot_c3ToF4 hr
-    refine (intCast_eq_one_of_natAbs (Sp.natAbs_commC_one_two hα hβ hαβ
+    refine (Timmesfeld.LevisExtras.intCast_eq_one (Sp.natAbs_commC_one_two hα hβ hαβ
         (by simpa only [one_smul] using hr))).trans ?_
     rw [f4C3Coeff_one_two]
-    exact (intCast_eq_one_of_natAbs (by norm_num)).symm
+    exact (Timmesfeld.LevisExtras.intCast_eq_one (by norm_num)).symm
   · have hr' : CFSG.Blueprint.Chevalley.IsRoot .F4 (2 • c3ToF4 α + c3ToF4 β) := by
       rw [← map_nsmul, ← map_add]
       simpa only [one_smul] using isRoot_c3ToF4 hr
-    refine (intCast_eq_one_of_natAbs (natAbs_commC_two_one hα hβ hαβ
+    refine (Timmesfeld.LevisExtras.intCast_eq_one (natAbs_commC_two_one hα hβ hαβ
         (by simpa only [one_smul] using hr))).trans ?_
     rw [f4C3Coeff_two_one]
-    exact (intCast_eq_one_of_natAbs (by norm_num)).symm
+    exact (Timmesfeld.LevisExtras.intCast_eq_one (by norm_num)).symm
 
 section Embedding
 
@@ -112,15 +122,6 @@ theorem spF4Par_add
   · change xPar (rootOperatorFamily .F4) (c3ToF4 γ) (c + d) =
       xPar (rootOperatorFamily .F4) (c3ToF4 γ) c * xPar (rootOperatorFamily .F4) (c3ToF4 γ) d
     rw [xPar, dite_eq_right h, xPar, dite_eq_right h, xPar, dite_eq_right h, mul_one]
-
-omit [CharP K 2] in
-theorem spF4Par_of_not_exact
-    {γ : Fin 3 → ℤ}
-    (hγ : γ ∉ CFSG.LieType.RootSystem.roots (isFiniteType_cartanC 3) ∅) (c : K) :
-    spF4Par K γ c = 1 := by
-  change xPar (rootOperatorFamily .F4) (c3ToF4 γ) c = 1
-  rw [xPar, dite_eq_right]
-  exact fun h => hγ (isRoot_c3ToF4_iff.1 h)
 
 theorem f4Par_simple_one_ne_one_exact
     (i : Fin (Tag.rank .F4)) :
@@ -201,7 +202,7 @@ theorem exists_hom_spToF4_exact
     rw [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, he, PresentedGroup.toGroup.of]
     rfl
   · rw [Sp.x_of_not (fun ⟨r, hr⟩ => hγ (SpExtras.mem_roots_of_stdVec hr)), map_one]
-    exact (spF4Par_of_not_exact hγ c).symm
+    exact (Timmesfeld.LieEmbed.spF4Par_of_not hγ c).symm
 
 theorem injective_of_pinned_formula
     {ι : ↥(StatedSp 3 K) →* ↥(adjointGroup .F4 K)}
@@ -270,26 +271,6 @@ open scoped Nat
 open scoped commutatorElement
 
 variable {τ : Tag}
-
-theorem nsmul_add_nsmul_ne_zero_without117 {α β : Fin τ.rank → ℤ} (h : LinIndepPair α β) {i j : ℕ}
-    (hij : i ≠ 0 ∨ j ≠ 0) : i • α + j • β ≠ 0 := by
-  intro h0
-  have := h i j (by rw [Nat.cast_smul_eq_nsmul, Nat.cast_smul_eq_nsmul]; exact h0)
-  omega
-
-theorem ne_neg_of_linIndep_without117 {α β : Fin τ.rank → ℤ} (h : LinIndepPair α β) {i j k l : ℕ}
-    (hij : i + k ≠ 0 ∨ j + l ≠ 0) : i • α + j • β ≠ -(k • α + l • β) := by
-  intro h0
-  apply nsmul_add_nsmul_ne_zero_without117 h hij
-  rw [add_nsmul, add_nsmul, eq_neg_iff_add_eq_zero] at *
-  rw [← h0]
-  abel
-
-theorem ne_neg_of_linIndep'_without117 {α β u v : Fin τ.rank → ℤ} (h : LinIndepPair α β)
-    {i j k l : ℕ} (hij : i + k ≠ 0 ∨ j + l ≠ 0) (hu : u = i • α + j • β)
-    (hv : v = k • α + l • β) : u ≠ -v := by
-  rw [hu, hv]
-  exact ne_neg_of_linIndep_without117 h hij
 
 namespace RootOperatorFamily'
 

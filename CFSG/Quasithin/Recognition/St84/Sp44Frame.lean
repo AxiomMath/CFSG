@@ -78,7 +78,7 @@ theorem a5Pre_sec [Finite G] {L : Subgroup G} (hq : IsL2Quot 2 (oTwoQuot ↥L))
     exact (centerOf L).one_mem
   · by_contra hcon
     push Not at hcon
-    obtain ⟨x, hxL, hx3⟩ := exists_orderOf_eq_three_of_isL2Quot hq
+    obtain ⟨x, hxL, hx3⟩ := GroupTheory.AlternatingFive.exists_orderOf_eq_three_of_isL2Quot hq
     have hQZ : pCoreOf 2 L ≤ centerOf L := by
       intro e he
       apply hnat x hxL hx3 e he
@@ -97,7 +97,7 @@ theorem natFrame_of_natSec [Finite G] {L : Subgroup G}
       (β : ↥(pCoreOf 2 L) →* Multiplicative (Fin 2 → GaloisField 2 2)),
       NatFrame L α β := by
   classical
-  have hF : Facts := a5Facts
+  have hF : Facts := Certificates.certificate320030
   have hA5 : A5Pre L L (pCoreOf 2 L) (centerOf L) :=
     a5Pre_sec hq hQe hZQ hidx hnat
   obtain ⟨Mdl⟩ : Nonempty (A5Model L L (pCoreOf 2 L) (centerOf L) HN) := by
@@ -106,7 +106,7 @@ theorem natFrame_of_natSec [Finite G] {L : Subgroup G}
     · exact absurd hnat hno
   have hker : ∀ y : ↥L, y ∈ CFSG.pCore 2 ↥L → Mdl.F.M (Subgroup.inclusion hA5.le y) = 1 := by
     intro y hy
-    exact Mdl.core (Subgroup.inclusion hA5.le y) ((mem_pCore_iff_pCoreOf y).mp hy)
+    exact Mdl.core (Subgroup.inclusion hA5.le y) ((szN4_mem_pCore_iff y).mp hy)
   obtain ⟨e⟩ := CFSG.Quasithin.S1421QA17.nonempty_mulEquiv_alt5_of_isL2Quot_two hq
   have hιinj : Function.Injective (iotaOf Mdl.F hA5 hker e) := iotaOf_injective Mdl.F hA5 hker e
   set ι : Alt5 →* GL (Fin 4) (ZMod 2) := iotaOf Mdl.F hA5 hker e with hιdef

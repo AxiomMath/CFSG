@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Orders.LieType
 public import CFSG.GH74.Orders.Sporadic
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -12,25 +15,6 @@ open CFSG.Open (ordA ordTwistedA ordBC ordRee)
 
 variable {X : Type} [Group X]
 
-private theorem gh73x_eight_dvd_sq {q : ℕ} (hq : Odd q) : 8 ∣ q ^ 2 - 1 := by
-  obtain ⟨k, rfl⟩ := hq
-  have h : (2 * k + 1) ^ 2 - 1 = 4 * (k * (k + 1)) := by ring_nf; omega
-  rw [h]
-  obtain ⟨j, hj⟩ := Nat.even_mul_succ_self k
-  rw [hj]
-  exact ⟨j, by ring⟩
-
-private theorem gh73x_sixteen_dvd_fourth {q : ℕ} (hq : Odd q) : 16 ∣ q ^ 4 - 1 := by
-  have hq1 : 1 ≤ q := hq.pos
-  have h1 : q ^ 4 - 1 = (q ^ 2 - 1) * (q ^ 2 + 1) := by
-    zify [Nat.one_le_pow 4 q hq1, Nat.one_le_pow 2 q hq1]
-    ring
-  have h2 : 2 ∣ q ^ 2 + 1 := by
-    obtain ⟨k, hk⟩ : Odd (q ^ 2) := hq.pow
-    omega
-  rw [h1]
-  exact Dvd.dvd.trans (by norm_num : 16 ∣ 8 * 2) (Nat.mul_dvd_mul (gh73x_eight_dvd_sq hq) h2)
-
 private theorem gh73x_two_dvd_cube_sub {q : ℕ} (hq : Odd q) : 2 ∣ q ^ 3 - 1 := by
   obtain ⟨k, hk⟩ : Odd (q ^ 3) := hq.pow
   omega
@@ -39,48 +23,29 @@ private theorem gh73x_two_dvd_cube_add {q : ℕ} (hq : Odd q) : 2 ∣ q ^ 3 + 1 
   obtain ⟨k, hk⟩ : Odd (q ^ 3) := hq.pow
   omega
 
-private theorem gh73x_add_dvd_cube (q : ℕ) : q + 1 ∣ q ^ 3 + 1 :=
-  ⟨q ^ 2 - q + 1, by
-    have : q ≤ q ^ 2 := by nlinarith
-    zify [this]
-    ring⟩
-
 private theorem gh73x_P_dvd {q : ℕ} (hq : Odd q) :
     256 ∣ (q ^ 2 - 1) * ((q ^ 3 - 1) * (q ^ 4 - 1)) :=
   Dvd.dvd.trans (by norm_num : 256 ∣ 8 * (2 * 16))
-    (Nat.mul_dvd_mul (gh73x_eight_dvd_sq hq) (Nat.mul_dvd_mul (gh73x_two_dvd_cube_sub hq)
-      (gh73x_sixteen_dvd_fourth hq)))
+    (Nat.mul_dvd_mul (Nat.eight_dvd_sq_sub_one_of_odd hq) (Nat.mul_dvd_mul (gh73x_two_dvd_cube_sub hq)
+      (sixteen_dvd_fourth_sub hq)))
 
 private theorem gh73x_P_dvd' {q : ℕ} (hq : Odd q) (h4 : 4 ∣ q - 1) :
     512 ∣ (q ^ 2 - 1) * ((q ^ 3 - 1) * (q ^ 4 - 1)) :=
   Dvd.dvd.trans (by norm_num : 512 ∣ 8 * (4 * 16))
-    (Nat.mul_dvd_mul (gh73x_eight_dvd_sq hq) (Nat.mul_dvd_mul
-      (h4.trans (Nat.sub_one_dvd_pow_sub_one q 3)) (gh73x_sixteen_dvd_fourth hq)))
+    (Nat.mul_dvd_mul (Nat.eight_dvd_sq_sub_one_of_odd hq) (Nat.mul_dvd_mul
+      (h4.trans (Nat.sub_one_dvd_pow_sub_one q 3)) (sixteen_dvd_fourth_sub hq)))
 
 private theorem gh73x_U_dvd {q : ℕ} (hq : Odd q) :
     256 ∣ (q ^ 2 - 1) * ((q ^ 3 + 1) * (q ^ 4 - 1)) :=
   Dvd.dvd.trans (by norm_num : 256 ∣ 8 * (2 * 16))
-    (Nat.mul_dvd_mul (gh73x_eight_dvd_sq hq) (Nat.mul_dvd_mul (gh73x_two_dvd_cube_add hq)
-      (gh73x_sixteen_dvd_fourth hq)))
+    (Nat.mul_dvd_mul (Nat.eight_dvd_sq_sub_one_of_odd hq) (Nat.mul_dvd_mul (gh73x_two_dvd_cube_add hq)
+      (sixteen_dvd_fourth_sub hq)))
 
 private theorem gh73x_U_dvd' {q : ℕ} (hq : Odd q) (h4 : 4 ∣ q + 1) :
     512 ∣ (q ^ 2 - 1) * ((q ^ 3 + 1) * (q ^ 4 - 1)) :=
   Dvd.dvd.trans (by norm_num : 512 ∣ 8 * (4 * 16))
-    (Nat.mul_dvd_mul (gh73x_eight_dvd_sq hq) (Nat.mul_dvd_mul (h4.trans (gh73x_add_dvd_cube q))
-      (gh73x_sixteen_dvd_fourth hq)))
-
-private theorem gh73x_toNat_even {q i : ℕ} (hq : 1 ≤ q) (hi : Even i) :
-    ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat = q ^ i - 1 := by
-  rw [hi.neg_one_pow]
-  have : 1 ≤ q ^ i := Nat.one_le_pow _ _ hq
-  have h : ((q : ℤ) ^ i - 1) = ((q ^ i - 1 : ℕ) : ℤ) := by push_cast [this]; ring
-  rw [h, Int.toNat_natCast]
-
-private theorem gh73x_toNat_odd {q i : ℕ} (hi : Odd i) :
-    ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat = q ^ i + 1 := by
-  rw [hi.neg_one_pow, sub_neg_eq_add]
-  have h : ((q : ℤ) ^ i + 1) = ((q ^ i + 1 : ℕ) : ℤ) := by push_cast; ring
-  rw [h, Int.toNat_natCast]
+    (Nat.mul_dvd_mul (Nat.eight_dvd_sq_sub_one_of_odd hq) (Nat.mul_dvd_mul (h4.trans (add_dvd_cube_add q))
+      (sixteen_dvd_fourth_sub hq)))
 
 private theorem gh73x_ordA_three_mul (q : ℕ) :
     ordA 3 q * Nat.gcd 4 (q - 1) = q ^ 6 * ((q ^ 2 - 1) * ((q ^ 3 - 1) * (q ^ 4 - 1))) := by
@@ -108,21 +73,21 @@ private theorem gh73x_ordTwistedA_three_mul {q : ℕ} (hq1 : 1 ≤ q) :
     ordTwistedA 3 q * Nat.gcd 4 (q + 1) =
       q ^ 6 * ((q ^ 2 - 1) * ((q ^ 3 + 1) * (q ^ 4 - 1))) := by
   rw [ordTwistedA, show Finset.Icc 2 (3 + 1) = {2, 3, 4} from rfl, Finset.prod_insert
-    (by decide), Finset.prod_pair (by norm_num), gh73x_toNat_even hq1 (by decide),
-    gh73x_toNat_odd (by decide), gh73x_toNat_even hq1 (by decide),
+    (by decide), Finset.prod_pair (by norm_num), toNat_even hq1 (by decide),
+    toNat_odd (by decide), toNat_even hq1 (by decide),
     show 3 * (3 + 1) / 2 = 6 from rfl, show (3 : ℕ) + 1 = 4 from rfl]
   exact Nat.div_mul_cancel ((Nat.gcd_dvd_right _ _).trans
-    (Dvd.dvd.mul_left (Dvd.dvd.mul_left (Dvd.dvd.mul_right (gh73x_add_dvd_cube q) _) _) _))
+    (Dvd.dvd.mul_left (Dvd.dvd.mul_left (Dvd.dvd.mul_right (add_dvd_cube_add q) _) _) _))
 
 private theorem gh73x_ordTwistedA_four_mul {q : ℕ} (hq1 : 1 ≤ q) :
     ordTwistedA 4 q * Nat.gcd 5 (q + 1) =
       q ^ 10 * ((q ^ 2 - 1) * ((q ^ 3 + 1) * ((q ^ 4 - 1) * (q ^ 5 + 1)))) := by
   rw [ordTwistedA, show Finset.Icc 2 (4 + 1) = {2, 3, 4, 5} from rfl, Finset.prod_insert
     (by decide), Finset.prod_insert (by decide), Finset.prod_pair (by norm_num),
-    gh73x_toNat_even hq1 (by decide), gh73x_toNat_odd (by decide), gh73x_toNat_even hq1 (by decide),
-    gh73x_toNat_odd (by decide), show 4 * (4 + 1) / 2 = 10 from rfl, show (4 : ℕ) + 1 = 5 from rfl]
+    toNat_even hq1 (by decide), toNat_odd (by decide), toNat_even hq1 (by decide),
+    toNat_odd (by decide), show 4 * (4 + 1) / 2 = 10 from rfl, show (4 : ℕ) + 1 = 5 from rfl]
   exact Nat.div_mul_cancel ((Nat.gcd_dvd_right _ _).trans
-    (Dvd.dvd.mul_left (Dvd.dvd.mul_left (Dvd.dvd.mul_right (gh73x_add_dvd_cube q) _) _) _))
+    (Dvd.dvd.mul_left (Dvd.dvd.mul_left (Dvd.dvd.mul_right (add_dvd_cube_add q) _) _) _))
 
 private theorem gh73x_dvd_ordA_three {q : ℕ} (hq : Odd q) : 128 ∣ ordA 3 q := by
   have hq1 : 1 ≤ q := hq.pos
@@ -175,8 +140,8 @@ private theorem gh73x_dvd_ordTwistedA_three {q : ℕ} (hq : Odd q) : 128 ∣ ord
 private theorem gh73x_dvd_ordA_four {q : ℕ} (hq : Odd q) : 128 ∣ ordA 4 q := by
   have hm := gh73x_ordA_four_mul q
   have hP : 256 ∣ (q ^ 2 - 1) * ((q ^ 3 - 1) * ((q ^ 4 - 1) * (q ^ 5 - 1))) :=
-    Dvd.dvd.trans (by norm_num : 256 ∣ 8 * (2 * 16)) (Nat.mul_dvd_mul (gh73x_eight_dvd_sq hq)
-      (Nat.mul_dvd_mul (gh73x_two_dvd_cube_sub hq) ((gh73x_sixteen_dvd_fourth hq).mul_right _)))
+    Dvd.dvd.trans (by norm_num : 256 ∣ 8 * (2 * 16)) (Nat.mul_dvd_mul (Nat.eight_dvd_sq_sub_one_of_odd hq)
+      (Nat.mul_dvd_mul (gh73x_two_dvd_cube_sub hq) ((sixteen_dvd_fourth_sub hq).mul_right _)))
   have hg : Nat.gcd 5 (q - 1) = 1 ∨ Nat.gcd 5 (q - 1) = 5 :=
     (Nat.dvd_prime Nat.prime_five).mp (Nat.gcd_dvd_left 5 (q - 1))
   have hd : 256 ∣ ordA 4 q * Nat.gcd 5 (q - 1) := by
@@ -188,8 +153,8 @@ private theorem gh73x_dvd_ordTwistedA_four {q : ℕ} (hq : Odd q) : 128 ∣ ordT
   have hq1 : 1 ≤ q := hq.pos
   have hm := gh73x_ordTwistedA_four_mul hq1
   have hP : 256 ∣ (q ^ 2 - 1) * ((q ^ 3 + 1) * ((q ^ 4 - 1) * (q ^ 5 + 1))) :=
-    Dvd.dvd.trans (by norm_num : 256 ∣ 8 * (2 * 16)) (Nat.mul_dvd_mul (gh73x_eight_dvd_sq hq)
-      (Nat.mul_dvd_mul (gh73x_two_dvd_cube_add hq) ((gh73x_sixteen_dvd_fourth hq).mul_right _)))
+    Dvd.dvd.trans (by norm_num : 256 ∣ 8 * (2 * 16)) (Nat.mul_dvd_mul (Nat.eight_dvd_sq_sub_one_of_odd hq)
+      (Nat.mul_dvd_mul (gh73x_two_dvd_cube_add hq) ((sixteen_dvd_fourth_sub hq).mul_right _)))
   have hg : Nat.gcd 5 (q + 1) = 1 ∨ Nat.gcd 5 (q + 1) = 5 :=
     (Nat.dvd_prime Nat.prime_five).mp (Nat.gcd_dvd_left 5 (q + 1))
   have hd : 256 ∣ ordTwistedA 4 q * Nat.gcd 5 (q + 1) := by
@@ -197,65 +162,13 @@ private theorem gh73x_dvd_ordTwistedA_four {q : ℕ} (hq : Odd q) : 128 ∣ ordT
     exact Dvd.dvd.mul_left hP _
   rcases hg with hg | hg <;> rw [hg] at hd <;> omega
 
-private theorem gh73x_pow_three_mod (k : ℕ) :
-    3 ^ (2 * k + 1) % 16 = 3 ∨ 3 ^ (2 * k + 1) % 16 = 11 := by
-  induction k with
-  | zero => left; norm_num
-  | succ n ih =>
-    have h : 3 ^ (2 * (n + 1) + 1) = 9 * 3 ^ (2 * n + 1) := by ring
-    rw [h]
-    omega
-
-private theorem gh73x_ordRee_mod {q : ℕ} (hq : q % 16 = 3 ∨ q % 16 = 11) :
-    ordRee q % 16 = 8 := by
-  show q ^ 3 * (q ^ 3 + 1) * (q - 1) % 16 = 8
-  rcases hq with h | h
-  · have h1 : q ≡ 3 [MOD 16] := by unfold Nat.ModEq; omega
-    have h2 : q - 1 ≡ 2 [MOD 16] := by unfold Nat.ModEq; omega
-    have h3 := ((h1.pow 3).mul ((h1.pow 3).add_right 1)).mul h2
-    unfold Nat.ModEq at h3
-    exact h3.trans (by norm_num)
-  · have h1 : q ≡ 11 [MOD 16] := by unfold Nat.ModEq; omega
-    have h2 : q - 1 ≡ 10 [MOD 16] := by unfold Nat.ModEq; omega
-    have h3 := ((h1.pow 3).mul ((h1.pow 3).add_right 1)).mul h2
-    unfold Nat.ModEq at h3
-    exact h3.trans (by norm_num)
-
-private theorem gh73x_sixteen_dvd_sq {q : ℕ} (hq : q % 8 = 1 ∨ q % 8 = 7) : 16 ∣ q ^ 2 - 1 := by
-  obtain ⟨m, hm⟩ : ∃ m, q = 8 * m + 1 ∨ q = 8 * m + 7 := ⟨q / 8, by omega⟩
-  rcases hm with rfl | rfl
-  · have h1 : 1 ≤ (8 * m + 1) ^ 2 := Nat.one_le_pow _ _ (by omega)
-    have h : (8 * m + 1) ^ 2 - 1 = 16 * (4 * m ^ 2 + m) := by
-      zify [h1]
-      ring
-    rw [h]
-    exact dvd_mul_right _ _
-  · have h1 : 1 ≤ (8 * m + 7) ^ 2 := Nat.one_le_pow _ _ (by omega)
-    have h : (8 * m + 7) ^ 2 - 1 = 16 * (4 * m ^ 2 + 7 * m + 3) := by
-      zify [h1]
-      ring
-    rw [h]
-    exact dvd_mul_right _ _
-
-private theorem gh73x_ordBC_two_mul (q : ℕ) :
-    ordBC 2 q * Nat.gcd 2 (q - 1) = q ^ 4 * ((q ^ 2 - 1) * (q ^ 4 - 1)) := by
-  have hA : Nat.gcd 2 (q - 1) ∣ q ^ 4 - 1 :=
-    (Nat.gcd_dvd_right 2 (q - 1)).trans (Nat.sub_one_dvd_pow_sub_one q 4)
-  have hB : Nat.gcd 2 (q - 1) ∣ (q ^ 2 - 1) * (q ^ 4 - 1) :=
-    hA.trans (dvd_mul_left (q ^ 4 - 1) (q ^ 2 - 1))
-  have hdvd : Nat.gcd 2 (q - 1) ∣ q ^ 4 * ((q ^ 2 - 1) * (q ^ 4 - 1)) :=
-    hB.trans (dvd_mul_left ((q ^ 2 - 1) * (q ^ 4 - 1)) (q ^ 4))
-  rw [ordBC, show Finset.Icc 1 2 = ({1, 2} : Finset ℕ) from rfl, Finset.prod_pair (by norm_num),
-    show (2 : ℕ) * 1 = 2 from rfl, show (2 : ℕ) * 2 = 4 from rfl]
-  exact Nat.div_mul_cancel hdvd
-
 private theorem gh73x_thirtytwo_dvd_fourth {q : ℕ} (hq : q % 8 = 1 ∨ q % 8 = 7) :
     32 ∣ q ^ 4 - 1 := by
   have hqodd : Odd q := by
     have : q % 2 = 1 := by omega
     exact Nat.odd_iff.mpr this
   have hq1 : 1 ≤ q := by omega
-  have h16 := gh73x_sixteen_dvd_sq hq
+  have h16 := sixteen_dvd_sq_sub_one hq
   have h2 : 2 ∣ q ^ 2 + 1 := by
     obtain ⟨k, hk⟩ : Odd (q ^ 2) := hqodd.pow
     omega
@@ -267,14 +180,14 @@ private theorem gh73x_thirtytwo_dvd_fourth {q : ℕ} (hq : q % 8 = 1 ∨ q % 8 =
 
 private theorem gh73x_dvd_ordBC_two {q : ℕ} (hq : q % 8 = 1 ∨ q % 8 = 7) :
     256 ∣ ordBC 2 q := by
-  have hm := gh73x_ordBC_two_mul q
+  have hm := AGLEmbedding.ordBC_two_mul_gcd q
   have hqodd : Odd q := by
     have : q % 2 = 1 := by omega
     exact Nat.odd_iff.mpr this
   have hg : Nat.gcd 2 (q - 1) = 2 := by
     apply Nat.gcd_eq_left
     omega
-  have h16 := gh73x_sixteen_dvd_sq hq
+  have h16 := sixteen_dvd_sq_sub_one hq
   have h32 := gh73x_thirtytwo_dvd_fourth hq
   have h512 : 512 ∣ (q ^ 2 - 1) * (q ^ 4 - 1) :=
     Dvd.dvd.trans (by norm_num : 512 ∣ 16 * 32) (Nat.mul_dvd_mul h16 h32)
@@ -347,7 +260,7 @@ theorem not_ree_of_card
     {f : ℕ} : ¬ LieModel X .twistedG2 0 3 f := by
   intro hL
   obtain ⟨k, -, hk⟩ := card_of_lieModel_twistedG2 hL
-  have h16 := gh73x_ordRee_mod (gh73x_pow_three_mod k)
+  have h16 := gh73x_ordRee_mod (pow_three_mod_sixteen k)
   obtain ⟨j, hj⟩ := hc
   omega
 

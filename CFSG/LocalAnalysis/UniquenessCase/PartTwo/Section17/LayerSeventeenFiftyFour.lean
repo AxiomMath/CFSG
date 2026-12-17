@@ -10,6 +10,8 @@ public import CFSG.RankThree.PartOne.S10.PlaneCoreBounds
 public import CFSG.RankThree.PartTwo.Sec4.Item49CharTwo
 public import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
 
 public section
 
@@ -29,7 +31,7 @@ theorem isSolvable_outer_barImage_center (D : Data G) {p : ℕ} (hp : Hyp1754 D 
     ∀ L ∈ calC D.M,
       Group.IsSolvable (Outer (↥(barImage D.M L) ⧸ Subgroup.center ↥(barImage D.M L))) := by
   intro L hL
-  have hcomp : CFSG.IsComponent (barImage D.M L) := s13_barImage_isComponent hL
+  have hcomp : CFSG.IsComponent (barImage D.M L) := UC22.uc22p22l_barImage_isComponent hL
   obtain ⟨e⟩ := s13_bar_equiv hL
   rcases (hp.2 L hL).2 with hthin | ⟨n, hU⟩ | hL3
   · have hrank : CFSG.pRank 3 (↥(barImage D.M L) ⧸ Subgroup.center ↥(barImage D.M L)) ≤ 1 :=
@@ -193,7 +195,7 @@ theorem perfectResidual_le_centralizer_pCore (D : Data G) {V₀ V : Subgroup G}
   exact ((Subgroup.map_eq_bot_iff _).mp
     (CFSG.GroupTheory.map_eq_bot_of_isPerfect_of_le_fixingSubgroup
       (H := Q) (Q := Qq) (q := q) _ Cq hCqfix hP hPD)).trans
-    (CFSG.AGLEmbedding.ker_conjNormal_eq_centralizer Qq).le
+    (ker_conjNormal Qq).le
 
 theorem perfectResidual_le_centralizer_fitting (D : Data G) {V₀ V : Subgroup G}
     (hV : Hyp125 D V₀ V) (h22 : R17_2_2At D V₀ V hV) (h23 : R17_2_3At D V₀ V hV) :
@@ -213,10 +215,10 @@ theorem layer_seventeen_fiftyfour (D : Data G) {p : ℕ} (hp : Hyp1754 D p)
       (Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
         (perfectResidual_le_centralizer_fitting D hV h22 h23)) (fun K hK => ?_) (fun K hK => ?_))
     (uc22p21c_le_perfectResidual _ CFSG.LocalCores.layer_perfect)
-  · obtain ⟨L, hL, rfl⟩ := s13_exists_calC_of_component D.M hK
+  · obtain ⟨L, hL, rfl⟩ := UC22.uc22p21c_exists_calC_of_component D.M hK
     exact le_top.trans (Subgroup.normalizer_eq_top_iff.mpr
       (s13_barImage_normal (hp.2 L hL).1)).ge
-  · obtain ⟨L, hL, rfl⟩ := s13_exists_calC_of_component D.M hK
+  · obtain ⟨L, hL, rfl⟩ := UC22.uc22p21c_exists_calC_of_component D.M hK
     exact isSolvable_outer_barImage_center D hp hcyc L hL
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17

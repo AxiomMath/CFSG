@@ -19,7 +19,7 @@ theorem normCheck_eq_true : normCheck = true := by
 
 theorem norm_eq_two {v : Fin 8 → ℤ} (hv : IsRoot .E8 v) :
     (v ᵥ* CartanMatrix.E 8) ⬝ᵥ v = 2 := by
-  obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq e8Certificate_check hv
+  obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e8Certificate_check hv
   have h := normCheck_eq_true
   simp only [normCheck, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   exact h k hk

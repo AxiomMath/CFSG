@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporRuGood
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporRuSelf
 public import CFSG.Sporadic.Schreier.RuAutInner
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporModel
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public section
 

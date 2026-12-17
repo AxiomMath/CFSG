@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartTwo.Sec11.Item116R1Lift
 import CFSG.GroupTheory.Fitting.LayerTopBot
 import CFSG.GroupTheory.ThompsonAxB
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -207,42 +211,10 @@ namespace CFSG.RankThree.PartTwo.Sec11
 
 variable {X : Type*} [Group X]
 
-theorem ct2_mem_map_conj {K : Subgroup X} {g m : X} :
-    m ∈ K.map (MulAut.conj g).toMonoidHom ↔ ∃ k ∈ K, g * k * g⁻¹ = m := by
-  simp [Subgroup.mem_map, MulAut.conj_apply]
-
-theorem ct2_map_map (g a : X) (K : Subgroup X) :
-    (K.map (MulAut.conj a).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      K.map (MulAut.conj (g * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext z
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem ct2_map_one (K : Subgroup X) : K.map (MulAut.conj (1 : X)).toMonoidHom = K := by
-  ext m
-  rw [ct2_mem_map_conj]
-  simp
-
 theorem ct2_stab_mul {K : Subgroup X} {g h : X}
     (hg : K.map (MulAut.conj g).toMonoidHom = K) (hh : K.map (MulAut.conj h).toMonoidHom = K) :
     K.map (MulAut.conj (g * h)).toMonoidHom = K := by
   rw [← ct2_map_map, hh, hg]
-
-theorem ct2_stab_pow {K : Subgroup X} {g : X}
-    (hg : K.map (MulAut.conj g).toMonoidHom = K) (j : ℕ) :
-    K.map (MulAut.conj (g ^ j)).toMonoidHom = K := by
-  induction j with
-  | zero => rw [pow_zero]; exact ct2_map_one K
-  | succ j ih => rw [pow_succ]; exact ct2_stab_mul ih hg
-
-theorem ct2_sq_sq_eq {y : X} (hy3 : y ^ 3 = 1) : y ^ 2 * y ^ 2 = y := by
-  calc y ^ 2 * y ^ 2 = y * y ^ 3 := by group
-    _ = y := by rw [hy3, mul_one]
-
-theorem ct2_sq_sq_eq' {y : X} (hy3 : y ^ 3 = 1) : (y ^ 2) ^ 2 = y := by
-  calc (y ^ 2) ^ 2 = y * y ^ 3 := by group
-    _ = y := by rw [hy3, mul_one]
 
 theorem ct2_sq_mul_eq {y : X} (hy3 : y ^ 3 = 1) : y ^ 2 * y = 1 := by
   calc y ^ 2 * y = y ^ 3 := by group
@@ -266,7 +238,7 @@ theorem ct2_pow_two_pow {y : X} (hy3 : y ^ 3 = 1) (m : ℕ) :
     rw [pow_succ (2 : ℕ) m, pow_mul y (2 ^ m) 2]
     rcases ih with h | h
     · right; rw [h]
-    · left; rw [h, ct2_sq_sq_eq' hy3]
+    · left; rw [h, pow_two_sq_of_pow_three hy3]
 
 theorem ct2_comm3 {a b k : X} (h12 : k * a = a * k) (h13 : k * b = b * k) :
     a * b * k = k * a * b := by
@@ -274,20 +246,6 @@ theorem ct2_comm3 {a b k : X} (h12 : k * a = a * k) (h13 : k * b = b * k) :
     _ = a * (k * b) := by rw [h13]
     _ = a * k * b := (mul_assoc a k b).symm
     _ = k * a * b := by rw [h12]
-
-theorem ct2_coord_aux {a b k : X} (ha : a * k = k * a) (hb : b * k = k * b) :
-    a * b * k = k * (a * b) := by
-  calc a * b * k = a * (b * k) := mul_assoc a b k
-    _ = a * (k * b) := by rw [hb]
-    _ = a * k * b := (mul_assoc a k b).symm
-    _ = k * a * b := by rw [ha]
-    _ = k * (a * b) := mul_assoc k a b
-
-theorem ct2_conj_aux {x g k : X} (h : x * g = g * x) :
-    x * (g * k * g⁻¹) * x⁻¹ = g * (x * k * x⁻¹) * g⁻¹ := by
-  calc x * (g * k * g⁻¹) * x⁻¹ = (x * g) * k * (x * g)⁻¹ := by group
-    _ = (g * x) * k * (g * x)⁻¹ := by rw [h]
-    _ = g * (x * k * x⁻¹) * g⁻¹ := by group
 
 theorem map_conj_sq_ne {K : Subgroup X} {y : X} (hy3 : y ^ 3 = 1)
     (hK : K.map (MulAut.conj y).toMonoidHom ≠ K) :
@@ -301,7 +259,7 @@ theorem map_conj_sq_ne {K : Subgroup X} {y : X} (hy3 : y ^ 3 = 1)
     _ = (K.map (MulAut.conj y).toMonoidHom).map (MulAut.conj (y ^ 2)).toMonoidHom := by rw [h]
     _ = K.map (MulAut.conj (y ^ 2 * y)).toMonoidHom := ct2_map_map _ _ _
     _ = K.map (MulAut.conj 1).toMonoidHom := by rw [ct2_sq_mul_eq hy3]
-    _ = K := ct2_map_one K
+    _ = K := map_conj_one' K
 
 @[expose] def diag3 (y k : X) : X := k * (y * k * y⁻¹) * (y ^ 2 * k * (y ^ 2)⁻¹)
 
@@ -338,7 +296,7 @@ theorem isCoord_diag3 {K : Subgroup X} {y k : X} (hk : k ∈ K)
   unfold IsCoord
   refine ⟨hk, fun k' hk' => ?_⟩
   rw [hcancel]
-  exact ct2_coord_aux (h2 _ ha k' hk') (h3 _ hb k' hk')
+  exact mul_comm_mul_of_comm (h2 _ ha k' hk') (h3 _ hb k' hk')
 
 theorem conj_diag3 {x y k : X} (hxy : x * y = y * x) :
     x * diag3 y k * x⁻¹ = diag3 y (x * k * x⁻¹) := by
@@ -349,7 +307,7 @@ theorem conj_diag3 {x y k : X} (hxy : x * y = y * x) :
       = (x * k * x⁻¹) * (x * (y * k * y⁻¹) * x⁻¹) * (x * (y ^ 2 * k * (y ^ 2)⁻¹) * x⁻¹) := by
         group
     _ = (x * k * x⁻¹) * (y * (x * k * x⁻¹) * y⁻¹) * (y ^ 2 * (x * k * x⁻¹) * (y ^ 2)⁻¹) := by
-        rw [ct2_conj_aux hxy, ct2_conj_aux hxy2]
+        rw [gconj_rho hxy, gconj_rho hxy2]
 
 theorem conj_eq_of_orbit {K : Subgroup X} {x y : X} (hy3 : y ^ 3 = 1) (hxy : x * y = y * x)
     (hx2 : ∃ k : ℕ, x ^ 2 ^ k = 1) (hK : K.map (MulAut.conj y).toMonoidHom ≠ K)
@@ -362,13 +320,13 @@ theorem conj_eq_of_orbit {K : Subgroup X} {x y : X} (hy3 : y ^ 3 = 1) (hxy : x *
   have hyx : Commute y x := hc.symm
   have hy_inv : y ^ 2 * y = 1 := ct2_sq_mul_eq hy3
   have hy_inv' : y * y ^ 2 = 1 := ct2_mul_sq_eq hy3
-  have hy4 : (y ^ 2) ^ 2 = y := ct2_sq_sq_eq' hy3
+  have hy4 : (y ^ 2) ^ 2 = y := pow_two_sq_of_pow_three hy3
   rcases h with h1 | h2 | h3
   · exact h1
   · exfalso
     have hw : K.map (MulAut.conj (y ^ 2 * x)).toMonoidHom = K := by
-      rw [← ct2_map_map, h2, ct2_map_map, hy_inv, ct2_map_one]
-    have hpow := ct2_stab_pow hw (2 ^ n)
+      rw [← ct2_map_map, h2, ct2_map_map, hy_inv, map_conj_one']
+    have hpow := map_conj_pow_eq hw (2 ^ n)
     rw [(hyx.pow_left 2).mul_pow, hn, mul_one, pow_right_comm y 2 (2 ^ n)] at hpow
     rcases ct2_pow_two_pow hy3 n with h' | h'
     · rw [h'] at hpow
@@ -377,8 +335,8 @@ theorem conj_eq_of_orbit {K : Subgroup X} {x y : X} (hy3 : y ^ 3 = 1) (hxy : x *
       exact hK hpow
   · exfalso
     have hw : K.map (MulAut.conj (y * x)).toMonoidHom = K := by
-      rw [← ct2_map_map, h3, ct2_map_map, hy_inv', ct2_map_one]
-    have hpow := ct2_stab_pow hw (2 ^ n)
+      rw [← ct2_map_map, h3, ct2_map_map, hy_inv', map_conj_one']
+    have hpow := map_conj_pow_eq hw (2 ^ n)
     rw [hyx.mul_pow, hn, mul_one] at hpow
     rcases ct2_pow_two_pow hy3 n with h' | h'
     · rw [h'] at hpow
@@ -463,7 +421,7 @@ theorem pCore_two_centralizer_le_centralizer_pCore_three {y : X} (hy3 : y ^ 3 = 
       Subgroup.centralizer ((CFSG.pCore 3 X : Subgroup X) : Set X) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hZ2 : IsPGroup 2 (inSubgroup (CFSG.pCore 2) (Subgroup.centralizer ({y} : Set X))) :=
-    CFSG.RankThree.GroupTheory.SteinbergBY.isPGroup_inSubgroup_pCore 2 _
+    LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _
   have hZcop : Nat.Coprime
       (Nat.card (inSubgroup (CFSG.pCore 2) (Subgroup.centralizer ({y} : Set X)))) 3 := by
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp hZ2
@@ -496,7 +454,7 @@ theorem pCore_two_centralizer_le_centralizer_pCore_three {y : X} (hy3 : y ^ 3 = 
       mul_mem (hPn.conj_mem r hrO n) (inv_mem hrO)
     have hcZ : n * r * n⁻¹ * r⁻¹ ∈
         inSubgroup (CFSG.pCore 2) (Subgroup.centralizer ({y} : Set X)) := by
-      have hrN := compJ1_le_normalizer_inSubgroup_pCore 2
+      have hrN := LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2
         (Subgroup.centralizer ({y} : Set X)) hry
       have h2 : r * n⁻¹ * r⁻¹ ∈ inSubgroup (CFSG.pCore 2) (Subgroup.centralizer ({y} : Set X)) :=
         (Subgroup.mem_normalizer_iff.mp hrN n⁻¹).mp (inv_mem hn')
@@ -581,12 +539,6 @@ namespace CFSG.RankThree.PartTwo.Sec11
 section Helpers
 
 variable {Y : Type*} [Group Y]
-
-theorem ct3_comm {A B : Subgroup Y} (h : ⁅A, B⁆ = ⊥) {a b : Y} (ha : a ∈ A) (hb : b ∈ B) :
-    a * b = b * a := by
-  have h1 : ⁅a, b⁆ ∈ ⁅A, B⁆ := Subgroup.commutator_mem_commutator ha hb
-  rw [h, Subgroup.mem_bot] at h1
-  exact commutatorElement_eq_one_iff_mul_comm.mp h1
 
 def ct3_coordSub (W K : Subgroup Y) : Subgroup Y where
   carrier := {j | ∃ w ∈ W, IsCoord K w j}
@@ -799,10 +751,10 @@ theorem normal_two_subgroup_of_centralizer_layer_eq_bot (hK : SuzukiAutFacts)
           diag3 y k ∈ CFSG.layer X := by
         intro k hk
         refine ⟨?_, ?_, ?_⟩
-        · exact isCoord_diag3 hk (fun m hm k' hk' => ct3_comm hc2' (hm2K m hm) hk')
-            (fun m hm k' hk' => ct3_comm hc3' (hm3K m hm) hk')
-        · exact diag3_comm hy3 (ct3_comm hc2 hk (hm2 k hk)) (ct3_comm hc3 hk (hm3 k hk))
-            (ct3_comm hc23 (hm2 k hk) (hm3 k hk))
+        · exact isCoord_diag3 hk (fun m hm k' hk' => commute_of_commutator_eq_bot hc2' (hm2K m hm) hk')
+            (fun m hm k' hk' => commute_of_commutator_eq_bot hc3' (hm3K m hm) hk')
+        · exact diag3_comm hy3 (commute_of_commutator_eq_bot hc2 hk (hm2 k hk)) (commute_of_commutator_eq_bot hc3 hk (hm3 k hk))
+            (commute_of_commutator_eq_bot hc23 (hm2 k hk) (hm3 k hk))
         · exact mul_mem (mul_mem (hKle hk) (hlay2 k hk)) (hlay3 k hk)
       have hnorm : ∀ k ∈ K, ∀ n ∈ ct3_coordSub W K, k * n * k⁻¹ ∈ ct3_coordSub W K := by
         intro k hk n hn
@@ -857,27 +809,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank Subgroup
 namespace CFSG.RankThree.PartTwo.Sec11
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem ct4_mul_eq_of_bot {G : Type*} [Group G] {A B : Subgroup G} (h : ⁅A, B⁆ = ⊥)
-    {a b : G} (ha : a ∈ A) (hb : b ∈ B) : a * b = b * a :=
-  (Subgroup.mem_centralizer_iff.mp (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h ha) b hb).symm
-
-theorem ct4_map_map_conj {G : Type*} [Group G] (H : Subgroup G) (a b : G) :
-    (H.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      H.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext z
-  simp [mul_assoc]
-
-theorem ct4_map_conj_one {G : Type*} [Group G] (H : Subgroup G) :
-    H.map (MulAut.conj (1 : G)).toMonoidHom = H := by
-  ext z
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    simpa using hw
-  · intro hz
-    exact ⟨z, hz, by simp⟩
 
 theorem ct4_suzuki_of_equiv (hK : SuzukiAutFacts) {Y : Type*} {Z : Type} [Group Y] [Group Z]
     [Finite Z] (hZK : CFSG.IsKGroup Z) (e : Y ≃* Z) (J : Subgroup Y) (hJs : IsSimpleGroup J) (hJp : Group.IsPerfect J)
@@ -1011,12 +942,12 @@ theorem two_element_centralizes_layer (hK : SuzukiAutFacts) (hXK : CFSG.IsKGroup
       have hmem2 : ∀ k ∈ K, y * k * y⁻¹ ∈ K₂ := fun k hk => ⟨k, hk, rfl⟩
       have hmem3 : ∀ k ∈ K, y ^ 2 * k * (y ^ 2)⁻¹ ∈ K₃ := fun k hk => ⟨k, hk, rfl⟩
       have hdiag : ∀ k ∈ K, y * diag3 y k = diag3 y k * y := fun k hk =>
-        diag3_comm hy3 (ct4_mul_eq_of_bot hbot2 hk (hmem2 k hk))
-          (ct4_mul_eq_of_bot hbot3 hk (hmem3 k hk))
-          (ct4_mul_eq_of_bot hbot23 (hmem2 k hk) (hmem3 k hk))
+        diag3_comm hy3 (commute_of_commutator_eq_bot hbot2 hk (hmem2 k hk))
+          (commute_of_commutator_eq_bot hbot3 hk (hmem3 k hk))
+          (commute_of_commutator_eq_bot hbot23 (hmem2 k hk) (hmem3 k hk))
       have hdK : ∀ k ∈ K, IsCoord K (diag3 y k) k := fun k hk =>
-        isCoord_diag3 hk (fun m hm k' hk' => (ct4_mul_eq_of_bot hbot2 hk' hm).symm)
-          (fun m hm k' hk' => (ct4_mul_eq_of_bot hbot3 hk' hm).symm)
+        isCoord_diag3 hk (fun m hm k' hk' => (commute_of_commutator_eq_bot hbot2 hk' hm).symm)
+          (fun m hm k' hk' => (commute_of_commutator_eq_bot hbot3 hk' hm).symm)
       have hdL : ∀ k ∈ K, diag3 y k ∈ CFSG.layer X := fun k hk => by
         unfold diag3
         exact (CFSG.layer X).mul_mem
@@ -1049,7 +980,7 @@ theorem two_element_centralizes_layer (hK : SuzukiAutFacts) (hXK : CFSG.IsKGroup
               rw [← pow_succ]
               exact hy3
             have h' : K₃ = K' := by
-              rw [hK₃def, ← h, ct4_map_map_conj, hy21, ct4_map_conj_one]
+              rw [hK₃def, ← h, Subgroup.map_conj_map_conj, hy21, map_conj_one']
             exact h'.symm
           have hK'y2_ne : K'.map (MulAut.conj (y ^ 2)).toMonoidHom ≠ K := by
             intro h
@@ -1058,7 +989,7 @@ theorem two_element_centralizes_layer (hK : SuzukiAutFacts) (hXK : CFSG.IsKGroup
               rw [← pow_succ']
               exact hy3
             have h' : K₂ = K' := by
-              rw [hK₂def, ← h, ct4_map_map_conj, hy12, ct4_map_conj_one]
+              rw [hK₂def, ← h, Subgroup.map_conj_map_conj, hy12, map_conj_one']
             exact h'.symm
           have hbotK' : ⁅K, K'⁆ = ⊥ :=
             (CFSG.LocalCores.distinct_components_commute hKc hK'c).resolve_left (Ne.symm hn1)
@@ -1078,11 +1009,11 @@ theorem two_element_centralizes_layer (hK : SuzukiAutFacts) (hXK : CFSG.IsKGroup
             ⟨x * k * x⁻¹, hkx, rfl⟩
           have hcentral : ∀ k' ∈ K, diag3 y (x * k * x⁻¹) * k' = k' * diag3 y (x * k * x⁻¹) := by
             intro k' hk'
-            have c1 : Commute (x * k * x⁻¹) k' := (ct4_mul_eq_of_bot hbotK' hk' hkx).symm
+            have c1 : Commute (x * k * x⁻¹) k' := (commute_of_commutator_eq_bot hbotK' hk' hkx).symm
             have c2 : Commute (y * (x * k * x⁻¹) * y⁻¹) k' :=
-              (ct4_mul_eq_of_bot hbotK'y hk' hm2).symm
+              (commute_of_commutator_eq_bot hbotK'y hk' hm2).symm
             have c3 : Commute (y ^ 2 * (x * k * x⁻¹) * (y ^ 2)⁻¹) k' :=
-              (ct4_mul_eq_of_bot hbotK'y2 hk' hm3).symm
+              (commute_of_commutator_eq_bot hbotK'y2 hk' hm3).symm
             unfold diag3
             exact ((c1.mul_left c2).mul_left c3).eq
           have hone : IsCoord K (diag3 y (x * k * x⁻¹)) 1 :=
@@ -1139,7 +1070,7 @@ theorem threePrimeComponentsTwoCore_of (hK : SuzukiAutFacts) : ThreePrimeCompone
     unfold inSubgroup
     exact (CFSG.pCore_isPGroup (p := 2) (G := ↥(Subgroup.centralizer ({y} : Set X)))).map _
   have hZnorm : Subgroup.centralizer ({y} : Set X) ≤ Subgroup.normalizer (Z : Set X) :=
-    compJ1_le_normalizer_inSubgroup_pCore 2 _
+    LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _
   have hZ3 : Z ≤ Subgroup.centralizer ((CFSG.pCore 3 X : Subgroup X) : Set X) :=
     pCore_two_centralizer_le_centralizer_pCore_three hy3
   have hcomm : ∀ x ∈ Z, x * y = y * x := fun x hx =>

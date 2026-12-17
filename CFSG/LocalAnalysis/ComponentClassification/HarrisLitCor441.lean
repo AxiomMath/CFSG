@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma44a
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitCompTools
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -26,17 +27,6 @@ theorem nontrivial_of_isTwoQuasisimple {K : Type*} [Group K] (hK : IsTwoQuasisim
     rw [Subsingleton.elim a b]
   exact not_nontrivial _ h
 
-omit [Finite X] in
-theorem map_map_conj_subgroupOf {C : Subgroup X} {J : Subgroup X} (hJ : J ≤ C) (c : ↥C) :
-    ((J.subgroupOf C).map (MulAut.conj c).toMonoidHom).map C.subtype =
-      J.map (MulAut.conj (c : X)).toMonoidHom := by
-  rw [map_map]
-  have hcomp : C.subtype.comp (MulAut.conj c).toMonoidHom =
-      (MulAut.conj (c : X)).toMonoidHom.comp C.subtype := by
-    ext y
-    simp [MulAut.conj_apply]
-  rw [hcomp, ← map_map, subgroupOf_map_subtype, inf_eq_left.mpr hJ]
-
 end Cor441
 
 theorem map_conj_eq_of_isTwoComponentIn (h219 : Harris82Lemma219Input) {t z : X}
@@ -55,7 +45,7 @@ theorem map_conj_eq_of_isTwoComponentIn (h219 : Harris82Lemma219Input) {t z : X}
   have hne' : J'.map (MulAut.conj t').toMonoidHom ≠ J' := by
     intro heq
     apply hne
-    rw [← Cor441.map_map_conj_subgroupOf hJ.1 t', heq, subgroupOf_map_subtype,
+    rw [← LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SevenFour.map_conj_map_subtype hJ.1 t', heq, subgroupOf_map_subtype,
       inf_eq_left.mpr hJ.1]
   obtain ⟨hcomp, -, -⟩ := ((h219 ↥C t' ht').1 J' hJ'2).2 hne'
   set R := centralizerResidual (J' ⊔ J'.map (MulAut.conj t').toMonoidHom) t'

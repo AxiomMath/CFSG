@@ -223,7 +223,7 @@ theorem s2019FactExceptionalLie_holds (hsec : S2019ExcSecRank) (hree : S2019ExcC
   have : Finite i.Group := Finite.of_equiv _ e.toEquiv
   have hSs : IsSimpleGroup (↥S ⧸ Subgroup.center ↥S) := hSq.2
   have : IsSimpleGroup i.Group := e.symm.isSimpleGroup
-  have hSperf : ⁅S, S⁆ = S := commutator_self_eq_of_isQuasisimple hSq
+  have hSperf : ⁅S, S⁆ = S := QuasithinUnique.L246C127.MAbs.comm_eq_self hSq
   have hna : ∃ a b : i.Group, a * b ≠ b * a := by
     by_contra hcon
     push Not at hcon

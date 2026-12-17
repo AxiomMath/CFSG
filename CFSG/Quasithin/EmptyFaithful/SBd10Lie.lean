@@ -214,7 +214,4 @@ theorem normalizer_pow_five_u34 {G : Type} [Group G] (L : Subgroup G) [Group.IsP
   have h2 := (actionOnQuot_mem_inner_iff L hg).mp h1
   exact (mem_sup_centralizer_iff L).mp h2
 
-theorem card_u34 {X : Type} [Group X] (h : IsPSU 3 2 2 X) : Nat.card X = 62400 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_four h
-
 end CFSG.Quasithin.SBd10

@@ -210,7 +210,7 @@ theorem fourNine (h75 : S14.AschbacherTIInput) (hn : 3 ≤ S.width)
   obtain ⟨hsimp, hC⟩ := S.isSimpleGroup_zGen_of_weaklyClosed (by omega) hO hZ hW
   obtain ⟨g, hgM, hgz⟩ : ∃ g : G, g ∉ S.M ∧ g * S.z * g⁻¹ ∈ S.M := by
     by_contra! hiso
-    obtain ⟨N, hNn, hNodd, hN⟩ := S10.exists_odd_normal_of_isolated S.z S.z_ne_one S.z_mul_z
+    obtain ⟨N, hNn, hNodd, hN⟩ := RankThree.PartOne.FIS.WidthOne.exists_odd_normal S.z S.z_ne_one S.z_mul_z
       (fun g hg => by
         by_cases hgM : g ∈ S.M
         · rw [S.mem_M_iff.mp hgM]

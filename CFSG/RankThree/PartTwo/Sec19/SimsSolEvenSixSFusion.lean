@@ -3,6 +3,14 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenSixST
 public import CFSG.CGT.Hall82.TheoremA
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenSixAlt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.CGT.Hall82.TheoremAFusion
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -19,44 +27,18 @@ section Generic
 
 variable {H : Type*} [Group H]
 
-theorem relIndex_dvd_index_of_normal [Finite H] (A N : Subgroup H) [N.Normal] :
-    A.relIndex N ∣ A.index := by
-  have h1 : (A ⊓ N).relIndex A * A.relIndex (A ⊔ N) =
-      (A ⊓ N).relIndex N * N.relIndex (A ⊔ N) := by
-    rw [Subgroup.relIndex_mul_relIndex _ _ _ inf_le_left le_sup_left,
-      Subgroup.relIndex_mul_relIndex _ _ _ inf_le_right le_sup_right]
-  have h2 : (A ⊓ N).relIndex A = N.relIndex A := by rw [inf_comm, Subgroup.inf_relIndex_right]
-  rw [h2, Subgroup.relIndex_sup_right, Subgroup.inf_relIndex_right,
-    mul_comm (A.relIndex N)] at h1
-  have h0 : N.relIndex A ≠ 0 := by
-    rw [Subgroup.relIndex]
-    exact Subgroup.index_ne_zero_of_finite
-  have h3 : A.relIndex (A ⊔ N) = A.relIndex N :=
-    Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero h0) h1
-  rw [← h3]
-  exact Subgroup.relIndex_dvd_index_of_le le_sup_left
-
 end Generic
 
 section Group
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem le_normalizer_of_conj_mem {N K : Subgroup G} (hnorm : ∀ k ∈ K, ∀ n ∈ N, k * n * k⁻¹ ∈ N) :
-    K ≤ Subgroup.normalizer (N : Set G) := fun k hk => by
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  refine ⟨fun hn => hnorm k hk n hn, fun hn => ?_⟩
-  have := hnorm k⁻¹ (K.inv_mem hk) _ hn
-  simpa [mul_assoc] using this
-
 theorem le_of_normal_isPGroup_of_odd_index {N H K : Subgroup G} (hNK : N ≤ K) (_hHK : H ≤ K)
     (hnorm : ∀ k ∈ K, ∀ n ∈ N, k * n * k⁻¹ ∈ N) (hN : IsPGroup 2 N)
     (hodd : Odd (H.subgroupOf K).index) : N ≤ H := by
-  have hNn : K ≤ Subgroup.normalizer (N : Set G) := le_normalizer_of_conj_mem hnorm
+  have hNn : K ≤ Subgroup.normalizer (N : Set G) := W_le_normalizer_of hnorm
   have : (N.subgroupOf K).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hNn
-  have h1 := relIndex_dvd_index_of_normal (H.subgroupOf K) (N.subgroupOf K)
+  have h1 := relIndex_dvd_index_of_normal_right (H.subgroupOf K) (N.subgroupOf K)
   rw [Subgroup.relIndex_subgroupOf hNK] at h1
   have hodd' : Odd (H.relIndex N) := Odd.of_dvd_nat hodd h1
   have h3 : H.relIndex N ∣ Nat.card N := Subgroup.index_dvd_card _
@@ -66,24 +48,6 @@ theorem le_of_normal_isPGroup_of_odd_index {N H K : Subgroup G} (hNK : N ≤ K) 
     Nat.Coprime.pow_right k (Nat.coprime_two_right.2 hodd')
   have h4 : H.relIndex N = 1 := Nat.eq_one_of_dvd_coprimes hcop dvd_rfl h3
   exact Subgroup.relIndex_eq_one.1 h4
-
-omit [Finite G] in
-theorem sup_conj_mem {A B : Subgroup G} {k : G} (hA : ∀ a ∈ A, k * a * k⁻¹ ∈ A)
-    (hB : ∀ b ∈ B, k * b * k⁻¹ ∈ B) : ∀ t ∈ A ⊔ B, k * t * k⁻¹ ∈ A ⊔ B := by
-  intro t ht
-  have hle : (A ⊔ B).map (MulAut.conj k).toMonoidHom ≤ A ⊔ B := by
-    rw [Subgroup.map_sup]
-    refine sup_le_sup ?_ ?_
-    · rintro _ ⟨z, hz, rfl⟩
-      exact hA z hz
-    · rintro _ ⟨z, hz, rfl⟩
-      exact hB z hz
-  exact hle ⟨t, ht, rfl⟩
-
-omit [Finite G] in
-theorem card_conjSubgroup (g : G) (H : Subgroup G) :
-    Nat.card ↥(conjSubgroup g H) = Nat.card ↥H :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
 
 end Group
 
@@ -275,11 +239,11 @@ theorem mem_M_of_conj_len_odd (hR : Nat.card ↥(Rc X) ≤ 2) {y : G}
   by_cases hl' : barLen (Multiplicative.toAdd (D.piQ ⟨g * y * g⁻¹, hg⟩)) = 2
   · exfalso
     obtain ⟨hCy, -⟩ := D.centralizer_le_of_len hR ⟨y, hy⟩ hy1 ⟨hl2, hl4⟩
-    have hCy' : CGOf y ≤ M := by rwa [centralizer_singleton_eq_zpowers] at hCy
+    have hCy' : CGOf y ≤ M := by rwa [y10xA_centralizer_singleton_eq] at hCy
     have hCM : CMOf M y = CGOf y := inf_eq_right.2 hCy'
     have hcard : Nat.card ↥(CGOf (g * y * g⁻¹)) = Nat.card ↥(CGOf y) := by
       rw [H4b.CGOf_conj]
-      exact SixSFusionAux.card_conjSubgroup g _
+      exact GF2n.Stroth80.endgC_card g _
     have h15 := D.card_M_eq_fifteen hR hg hl'
     obtain ⟨k, hk, hMk⟩ := D.card_M_eq_CMOf_six hR ⟨y, hy⟩
     simp only at hMk
@@ -336,7 +300,7 @@ theorem mem_M_of_conj_R_heart (hR : Nat.card ↥(Rc X) ≤ 2) (hsurj : Function.
     by_cases hx1 : x = 1
     · rw [hx1]
       exact Subgroup.one_mem _
-    · have : x = r := congrArg Subtype.val (eq_of_card_le_two hR (a := ⟨x, hx⟩) (b := ⟨r, hr⟩)
+    · have : x = r := congrArg Subtype.val (eq_of_ne_one_of_card_le_two hR (a := ⟨x, hx⟩) (b := ⟨r, hr⟩)
         (fun h => hx1 (congrArg Subtype.val h)) (fun h => hr1 (congrArg Subtype.val h)))
       rw [this]
       exact Subgroup.mem_zpowers r
@@ -415,7 +379,7 @@ theorem mem_M_of_conj_R_heart (hR : Nat.card ↥(Rc X) ≤ 2) (hsurj : Function.
     have : r = g⁻¹ * (g * r * g⁻¹) * g := by group
     rw [this, h]
     group
-  have hgr : g * r * g⁻¹ = r := congrArg Subtype.val (eq_of_card_le_two hR (a := ⟨_, hmem⟩)
+  have hgr : g * r * g⁻¹ = r := congrArg Subtype.val (eq_of_ne_one_of_card_le_two hR (a := ⟨_, hmem⟩)
     (b := ⟨r, hr⟩) (fun h => hne1 (congrArg Subtype.val h)) (fun h => hr1 (congrArg Subtype.val h)))
   rw [← hCr, Subgroup.mem_centralizer_singleton_iff]
   calc g * r = (g * r * g⁻¹) * g := by group
@@ -449,7 +413,7 @@ theorem mem_M_of_conj_R_bar (hR : Nat.card ↥(Rc X) ≤ 2) (hsurj : Function.Su
       have : r = g⁻¹ * y * g := by rw [hy]; group
       rw [this, h]
       group
-    have hyr : y = r := congrArg Subtype.val (eq_of_card_le_two hR (a := ⟨y, hyR⟩) (b := ⟨r, hr⟩)
+    have hyr : y = r := congrArg Subtype.val (eq_of_ne_one_of_card_le_two hR (a := ⟨y, hyR⟩) (b := ⟨r, hr⟩)
       (fun h => hy1 (congrArg Subtype.val h)) (fun h => hr1 (congrArg Subtype.val h)))
     apply hgM
     rw [← hCr, Subgroup.mem_centralizer_singleton_iff]
@@ -476,11 +440,11 @@ theorem mem_M_of_conj_R_bar (hR : Nat.card ↥(Rc X) ≤ 2) (hsurj : Function.Su
   have hK : CGOf y = conjSubgroup g M := by
     have e : CGOf r = M := by
       show Subgroup.centralizer ((Subgroup.zpowers r : Subgroup G) : Set G) = M
-      rw [← centralizer_singleton_eq_zpowers, hCr]
+      rw [← y10xA_centralizer_singleton_eq, hCr]
     rw [hy, H4b.CGOf_conj, e]
   set Q' : Subgroup G := conjSubgroup g Q with hQ'
-  have hcardQ' : Nat.card ↥Q' = Nat.card ↥Q := SixSFusionAux.card_conjSubgroup g Q
-  have hQ'2 : IsPGroup 2 ↥Q' := (isPGroup_pCoreOf' M).map (MulAut.conj g).toMonoidHom
+  have hcardQ' : Nat.card ↥Q' = Nat.card ↥Q := GF2n.Stroth80.endgC_card g Q
+  have hQ'2 : IsPGroup 2 ↥Q' := (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M).map (MulAut.conj g).toMonoidHom
   have hQ'K : Q' ≤ CGOf y := by
     rw [hK]
     exact Subgroup.map_mono (pCoreOf_le_self M)
@@ -506,7 +470,7 @@ theorem mem_M_of_conj_R_bar (hR : Nat.card ↥(Rc X) ≤ 2) (hsurj : Function.Su
     have h15 := D.card_M_eq_fifteen hR hg hl2
     have hcardK : Nat.card ↥(CGOf y) = Nat.card ↥M := by
       rw [hK]
-      exact SixSFusionAux.card_conjSubgroup g M
+      exact GF2n.Stroth80.endgC_card g M
     have hidx := Subgroup.card_mul_index ((CMOf M y).subgroupOf (CGOf y))
     have hcardsub : Nat.card ↥((CMOf M y).subgroupOf (CGOf y)) = Nat.card ↥(CMOf M y) :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hH).toEquiv
@@ -524,12 +488,12 @@ theorem mem_M_of_conj_R_bar (hR : Nat.card ↥(Rc X) ≤ 2) (hsurj : Function.Su
   have hQnorm : ∀ q ∈ Q, ∀ u ∈ Q', q * u * q⁻¹ ∈ Q' := fun q hq u hu =>
     hKnorm q (hQC hq).2 u hu
   have hNn' : Q ≤ Subgroup.normalizer (Q' : Set G) :=
-    SixSFusionAux.le_normalizer_of_conj_mem hQnorm
+    W_le_normalizer_of hQnorm
   have hN2 : IsPGroup 2 ↥(Q' ⊔ Q : Subgroup G) :=
-    hQ'2.to_sup_of_normal_left' (isPGroup_pCoreOf' M) hNn'
+    hQ'2.to_sup_of_normal_left' (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) hNn'
   have hNC : Q' ⊔ Q ≤ CMOf M y := sup_le hQ'C hQC
   have hNnorm : ∀ k ∈ CMOf M y, ∀ t ∈ Q' ⊔ Q, k * t * k⁻¹ ∈ Q' ⊔ Q := fun k hk =>
-    SixSFusionAux.sup_conj_mem (hKnorm k (Subgroup.mem_inf.1 hk).2)
+    keyRR_fwd (hKnorm k (Subgroup.mem_inf.1 hk).2)
       (fun b hb => pCoreOf_normalized M (Subgroup.mem_inf.1 hk).1 hb)
   have hNT : Q' ⊔ Q ≤ TOf M y := le_pCoreOf_of_normalized hNC hNnorm hN2
   rcases D.normal_cases hR hsurj hg hij hIπ (N := Q' ⊔ Q) le_sup_right hNT hNnorm with
@@ -619,7 +583,7 @@ theorem mem_M_of_conj_len_two (hR : Nat.card ↥(Rc X) ≤ 2) (hsurj : Function.
   have hCMy : CMOf M y = CGOf y := inf_eq_right.2 hyC
   have hcardCa : Nat.card ↥(CGOf a) = Nat.card ↥(CGOf y) := by
     rw [ha, H4b.CGOf_conj]
-    exact SixSFusionAux.card_conjSubgroup g _
+    exact GF2n.Stroth80.endgC_card g _
   have h15y := D.card_M_eq_fifteen hR hy hl
   have h15a := D.card_M_eq_fifteen hR hg hla
   have hCa : CGOf a ≤ M := by
@@ -750,7 +714,7 @@ theorem exists_sylow_le_M (hR2 : Nat.card ↥(Rc X) = 2) (hsurj : Function.Surje
       rw [C.S.normalizer_Q_eq]
       exact hPM
     have h2 : IsPGroup 2 ↥(P ⊔ Q : Subgroup G) :=
-      hP2.to_sup_of_normal_right' (isPGroup_pCoreOf' M) hPn
+      hP2.to_sup_of_normal_right' (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) hPn
     have hle : P ⊔ Q ≤ M := sup_le hPM (pCoreOf_le_self M)
     have hcard := hPmax (P ⊔ Q) ⟨hle, h2⟩
     have heq : P = P ⊔ Q := Subgroup.eq_of_le_of_card_ge le_sup_left hcard
@@ -777,10 +741,10 @@ theorem exists_sylow_le_M (hR2 : Nat.card ↥(Rc X) = 2) (hsurj : Function.Surje
   obtain ⟨S, hPS⟩ := hP2.exists_le_sylow
   have hSP : (S : Subgroup G) = P := by
     by_contra hne
-    obtain ⟨t, htS, htP, htN⟩ := exists_mem_normalizer_of_lt S.isPGroup hPS (Ne.symm hne)
+    obtain ⟨t, htS, htP, htN⟩ := sec11_exists_normalizing_of_lt S.isPGroup hPS (Ne.symm hne)
     have htM : t ∈ M := hN t htN
     have h2 : IsPGroup 2 ↥(P ⊔ Subgroup.zpowers t : Subgroup G) :=
-      isPGroup_of_le S.isPGroup (sup_le hPS (Subgroup.zpowers_le.2 htS))
+      S36_isPGroup_mono S.isPGroup (sup_le hPS (Subgroup.zpowers_le.2 htS))
     have hle : P ⊔ Subgroup.zpowers t ≤ M := sup_le hPM (Subgroup.zpowers_le.2 htM)
     have hcard := hPmax _ ⟨hle, h2⟩
     have heq : P = P ⊔ Subgroup.zpowers t := Subgroup.eq_of_le_of_card_ge le_sup_left hcard

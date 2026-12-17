@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.FIS.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BaerSuzuki.FinalTheorem
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -19,7 +21,7 @@ variable {G : Type*} [Group G] {D : Set G}
 theorem mem_centralizerIn_conj (hD : IsThreeTranspositions D) (g x y : G) :
     y ∈ centralizerIn D (g * x * g⁻¹) ↔ g⁻¹ * y * g ∈ centralizerIn D x := by
   have key : y * (g * x * g⁻¹) = (g * x * g⁻¹) * y ↔ (g⁻¹ * y * g) * x = x * (g⁻¹ * y * g) := by
-    rw [← conj_comm_iff g (g⁻¹ * y * g) x]
+    rw [← HardMathSupport.Solomon.Coordinator.Fi24PumpProof.conj_comm_iff g (g⁻¹ * y * g) x]
     rw [show g * (g⁻¹ * y * g) * g⁻¹ = y by group, eq_comm]
   constructor
   · rintro ⟨hy, h⟩
@@ -33,7 +35,7 @@ theorem mem_centralizerIn_conj (hD : IsThreeTranspositions D) (g x y : G) :
 theorem mem_localSet_conj (hD : IsThreeTranspositions D) (g x y : G) :
     y ∈ localSet D (g * x * g⁻¹) ↔ g⁻¹ * y * g ∈ localSet D x := by
   have key : y * (g * x * g⁻¹) = (g * x * g⁻¹) * y ↔ (g⁻¹ * y * g) * x = x * (g⁻¹ * y * g) := by
-    rw [← conj_comm_iff g (g⁻¹ * y * g) x]
+    rw [← HardMathSupport.Solomon.Coordinator.Fi24PumpProof.conj_comm_iff g (g⁻¹ * y * g) x]
     rw [show g * (g⁻¹ * y * g) * g⁻¹ = y by group, eq_comm]
   have hne : y ≠ g * x * g⁻¹ ↔ g⁻¹ * y * g ≠ x := by
     constructor

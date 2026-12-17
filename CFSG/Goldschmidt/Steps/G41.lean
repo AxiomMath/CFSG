@@ -12,6 +12,7 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Goldschmidt.BasicG
 public import CFSG.LocalAnalysis.ComponentClassification.Components
 public import CFSG.Walter.SimpleCase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -22,15 +23,6 @@ open CFSG.Open
 namespace G41
 
 variable {G : Type} [Group G]
-
-theorem exists_sylow_of_fusionIsSylowIn {T X : Subgroup G} (hTX : fusionIsSylowIn 2 T X) :
-    ∃ P : Sylow 2 X, (P : Subgroup X) = T.subgroupOf X := by
-  obtain ⟨hTX, hT, hmax⟩ := hTX
-  refine ⟨⟨T.subgroupOf X, hT.comap_subtype, fun {Q} hQ hTQ => ?_⟩, rfl⟩
-  have h1 := hmax (Q.map X.subtype) (Subgroup.map_subtype_le Q) (hQ.map X.subtype) fun s hs =>
-    ⟨⟨s, hTX hs⟩, hTQ (show (⟨s, hTX hs⟩ : X) ∈ T.subgroupOf X from hs), rfl⟩
-  rw [← h1]
-  exact le_of_eq (Subgroup.comap_map_eq_self_of_injective X.subtype_injective Q).symm
 
 variable [Finite G]
 
@@ -43,7 +35,7 @@ theorem normalClosureIn_sylow_top {H A T : Subgroup G} (hTH : fusionIsSylowIn 2 
         Set (normalClosureIn H A)) = ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hAH : A ≤ H := hAT.trans hTH.1
-  obtain ⟨PH, hPH⟩ := exists_sylow_of_fusionIsSylowIn hTH
+  obtain ⟨PH, hPH⟩ := G3a.exists_sylow_of_fusionIsSylowIn hTH
   set M : Subgroup H := Subgroup.normalClosure ((A.subgroupOf H : Subgroup H) : Set H)
   have hMn : M.Normal := Subgroup.normalClosure_normal
   set K : Subgroup G := normalClosureIn H A
@@ -132,7 +124,7 @@ theorem isGoldType_of_component
   · exact Or.inl (Or.inr (Or.inl h2))
   · exact Or.inl (Or.inr (Or.inr h3))
   obtain ⟨SL, hSL⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal S
-    (CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hL.2.1
+    (IsSubnormal.mathlib hL.2.1
       Subgroup.IsSubnormal.top)
   set SLh : Sylow 2 (L ⧸ Subgroup.center L) := SL.mapSurjective (QuotientGroup.mk'_surjective _)
     with hSLh
@@ -230,7 +222,7 @@ theorem isSStarIn_of_lt
     rw [hSbar]
     exact Subgroup.map_mono hAPK
   have hBab : IsMulCommutative (barOf K A) :=
-    isMulCommutative_map (isMulCommutative_subgroupOf hA K) _
+    isMulCommutative_map_conjSub (isMulCommutative_subgroupOf hA K) _
   have hBtop : Subgroup.normalClosure
       ((barOf K A : Subgroup (K ⧸ goldschmidtOddCore K)) : Set (K ⧸ goldschmidtOddCore K)) = ⊤ :=
     normalClosure_map_eq_top htopK _ (QuotientGroup.mk'_surjective _)
@@ -297,7 +289,7 @@ theorem G41 :
       rw [← hTmax]
       exact inf_le_inf_right H (Subgroup.map_mono hUS)
     have hAab : IsMulCommutative (conjSub g₀⁻¹ U ⊓ H : Subgroup G) :=
-      PropHSetup.isMulCommutative_of_le (isMulCommutative_map hUab _) inf_le_left
+      section15_isMulCommutative_of_le (isMulCommutative_map_conjSub hUab _) inf_le_left
     have hcl : IsStronglyClosedIn (conjSub g₀⁻¹ U ⊓ H) T H := by
       intro a ha h hh hhT
       refine Subgroup.mem_inf.2 ⟨?_, H.mul_mem (H.mul_mem (H.inv_mem hh) ha.2) hh⟩

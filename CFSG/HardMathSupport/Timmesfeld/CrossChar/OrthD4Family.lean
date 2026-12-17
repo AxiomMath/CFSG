@@ -7,7 +7,6 @@ public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescent
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 
 public section
@@ -124,7 +123,7 @@ theorem crossCharFamAt_D_four_three : CrossCharFamAt .D regimeD4Three := by
   subst hd
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card F = q.p ^ q.exponent :=
     card_fixedField_validIndex_orth ⟨.D 4 q, hv⟩ 4 q (Or.inr (Or.inl rfl))
   have hring : ringChar F = q.p :=

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.ThmCOuter
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -26,7 +28,7 @@ theorem sq_mem_L {c : G} (hc : c ∈ centralizer ({z} : Set G)) (hcL : c ∉ L �
       intro g hg
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hw
       exact (Commute.zpow_right (show Commute g z from h.z_comm_of_mem_A hg) j).eq
-    rcases mem_zpowers_sq_eq_one hzsq hw with hw1 | hw1
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hzsq hw with hw1 | hw1
     · rw [hw1]
       simpa using mul_mem hl hl
     · rw [hw1]
@@ -69,7 +71,7 @@ theorem sq_mem_L {c : G} (hc : c ∈ centralizer ({z} : Set G)) (hcL : c ∉ L �
         obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hw
         exact zpow_mem (mem_centralizer_singleton_iff.2 rfl) j
       have hww : w * w = 1 := by
-        rcases mem_zpowers_sq_eq_one hzsq hw with hw1 | hw1
+        rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hzsq hw with hw1 | hw1
         · rw [hw1]; simp
         · rw [hw1]; exact hzsq
       calc y * y = ((l * c) * w) * ((l * c) * w) := by rw [← hy']

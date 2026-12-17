@@ -3,45 +3,13 @@ module
 public import CFSG.RankThree.PartTwo.Sec13.F135LastR5Lift
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.LocalRank.SelectorCases
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec13.F135Last
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
-
-theorem r5c_isElemAbelian_map {G H : Type*} [Group G] [Group H] {p : ℕ} (f : G →* H)
-    {E : Subgroup G} (hE : CFSG.Open.IsElemAbelian p E) :
-    CFSG.Open.IsElemAbelian p (E.map f) := by
-  refine And.intro (isMulCommutative_iff.mpr ?_) ?_
-  · rintro ⟨x, hx⟩ ⟨y, hy⟩
-    obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hx
-    obtain ⟨b, hb, rfl⟩ := Subgroup.mem_map.mp hy
-    have hab : a * b = b * a :=
-      congrArg Subtype.val (isMulCommutative_iff.mp hE.1 ⟨a, ha⟩ ⟨b, hb⟩)
-    apply Subtype.ext
-    show f a * f b = f b * f a
-    rw [← map_mul, ← map_mul, hab]
-  · intro x hx
-    obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hx
-    rw [← map_pow, hE.2 a ha, map_one]
-
-theorem r5c_isElemAbelian_comap {G H : Type*} [Group G] [Group H] {p : ℕ} (f : G →* H)
-    (hf : Function.Injective f) {E : Subgroup H} (hE : CFSG.Open.IsElemAbelian p E) :
-    CFSG.Open.IsElemAbelian p (E.comap f) := by
-  refine And.intro (isMulCommutative_iff.mpr ?_) ?_
-  · intro x y
-    have hab : f x * f y = f y * f x :=
-      congrArg Subtype.val (isMulCommutative_iff.mp hE.1 ⟨f x, Subgroup.mem_comap.mp x.2⟩
-        ⟨f y, Subgroup.mem_comap.mp y.2⟩)
-    apply Subtype.ext
-    apply hf
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul]
-    exact hab
-  · intro x hx
-    apply hf
-    rw [map_pow, map_one]
-    exact hE.2 (f x) (Subgroup.mem_comap.mp hx)
 
 theorem r5c_conj_injective {G : Type*} [Group G] [Group.IsPerfect G] :
     Function.Injective
@@ -57,31 +25,6 @@ theorem r5c_conj_injective {G : Type*} [Group G] [Group.IsPerfect G] :
     exact (mul_inv_eq_iff_eq_mul.mp hh).symm
   rw [Group.IsPerfect.center_quotient_center_eq_bot G] at hc
   exact Subgroup.mem_bot.mp hc
-
-theorem r5c_map_mem_normalizer {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Injective f) (T : Subgroup G) {x : G}
-    (hx : x ∈ Subgroup.normalizer (T : Set G)) :
-    f x ∈ Subgroup.normalizer ((T.map f : Subgroup H) : Set H) := by
-  rw [Subgroup.mem_normalizer_iff] at hx ⊢
-  intro y
-  by_cases hy : y ∈ f.range
-  · obtain ⟨z, rfl⟩ := MonoidHom.mem_range.mp hy
-    have e : f x * f z * (f x)⁻¹ = f (x * z * x⁻¹) := by simp only [map_mul, map_inv]
-    rw [e]
-    change f z ∈ T.map f ↔ f (x * z * x⁻¹) ∈ T.map f
-    rw [Subgroup.mem_map_iff_mem hf, Subgroup.mem_map_iff_mem hf]
-    exact hx z
-  · have h1 : y ∉ T.map f := fun h => by
-      obtain ⟨w, -, hw⟩ := Subgroup.mem_map.mp h
-      exact hy (MonoidHom.mem_range.mpr ⟨w, hw⟩)
-    have h2 : f x * y * (f x)⁻¹ ∉ T.map f := fun h => by
-      obtain ⟨w, -, hw⟩ := Subgroup.mem_map.mp h
-      apply hy
-      refine MonoidHom.mem_range.mpr ⟨x⁻¹ * w * x, ?_⟩
-      rw [map_mul, map_mul, map_inv, hw]
-      group
-    change y ∈ T.map f ↔ f x * y * (f x)⁻¹ ∈ T.map f
-    exact iff_of_false h1 h2
 
 theorem r5c_pow_eq_one_of_card {M : Type*} [Group M] {n : ℕ} (Y : Subgroup M)
     (hY : Nat.card Y = n) {y : M} (hy : y ∈ Y) : y ^ n = 1 := by
@@ -195,7 +138,7 @@ theorem h2a_of_lifting {M : Type} [Group M] [Finite M] {p : ℕ} (hp : p.Prime) 
     have h := Subgroup.card_map_of_injective (K := F₀) hinj
     rw [hF₀map, hFcard] at h
     exact h.symm
-  have hF₀el : CFSG.Open.IsElemAbelian p F₀ := r5c_isElemAbelian_comap MulAut.conj hinj hFel
+  have hF₀el : CFSG.Open.IsElemAbelian p F₀ := StandardType.ExcFrames.isElemAbelian_comap_frame MulAut.conj hinj hFel
   have hF₀p : IsPGroup p F₀ := IsPGroup.of_card hF₀card
   have hF₀T : F₀ ≤ Subgroup.normalizer (T : Set (↥J ⧸ Subgroup.center ↥J)) := by
     intro s hs
@@ -218,7 +161,7 @@ theorem h2a_of_lifting {M : Type} [Group M] [Finite M] {p : ℕ} (hp : p.Prime) 
   have hinjJ : Function.Injective J.subtype := fun a b h => Subtype.ext h
   have hFQp : IsPGroup p (FJ.map J.subtype) := hFJp.map J.subtype
   have hFQel : CFSG.Open.IsElemAbelian p (FJ.map J.subtype) :=
-    r5c_isElemAbelian_map J.subtype hFJel1
+    StandardType.ExcFrames.isElemAbelian_map_frame J.subtype hFJel1
   have hFQcard : Nat.card (FJ.map J.subtype) = p ^ 2 := by
     rw [Subgroup.card_map_of_injective hinjJ, hFJcard]
   have hTQne : TJ.map J.subtype ≠ ⊥ := fun h =>
@@ -228,7 +171,7 @@ theorem h2a_of_lifting {M : Type} [Group M] [Finite M] {p : ℕ} (hp : p.Prime) 
       Subgroup.normalizer ((TJ.map J.subtype : Subgroup (M ⧸ R)) : Set (M ⧸ R)) := by
     intro x hx
     obtain ⟨x', hx', rfl⟩ := Subgroup.mem_map.mp hx
-    exact r5c_map_mem_normalizer J.subtype hinjJ TJ (hFJTJ hx')
+    exact ks_normalizer_map J.subtype hinjJ TJ (hFJTJ hx')
   obtain ⟨FM, hFMp, hFMmap, hFMR⟩ := exists_pSubgroup_lift hp R hR hFQp
   have hFMel : CFSG.Open.IsElemAbelian p FM ∧ Nat.card FM = p ^ 2 := by
     have h3 : Nat.card (FM.map (QuotientGroup.mk' R)) = p ^ 2 := by

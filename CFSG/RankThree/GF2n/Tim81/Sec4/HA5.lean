@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Tim81.Sec4.Sec41Split
 public import CFSG.RankThree.GF2n.Tim81.Sec4.Sec45Main
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -17,12 +19,12 @@ theorem ha5Statement :
   intro G _ _ M V h g hmem hVH
   refine ⟨fun e => ?_⟩
   have hcardSL4 : Nat.card (SL(2, GaloisField 2 2)) = 60 :=
-    CFSG.Quasithin.A5Model.card_sl2_gf4
+    card_sl2_gf4
   obtain ⟨e5⟩ := CFSG.Quasithin.A5Model.sl2_four_equiv_alt5 (GaloisField 2 2)
-    CFSG.Quasithin.A5Model.card_gf4 hcardSL4
+    card_galoisField_two_two hcardSL4
   let : Fintype (GaloisField 2 2) := Fintype.ofFinite _
   have h4 : 4 ≤ Fintype.card (GaloisField 2 2) := by
-    rw [← Nat.card_eq_fintype_card, CFSG.Quasithin.A5Model.card_gf4]
+    rw [← Nat.card_eq_fintype_card, card_galoisField_two_two]
   have hL : IsL2OrSz V (Pc M V ⊔ conjSubgroup g (Pc M V)) :=
     Or.inl ⟨GaloisField 2 2, inferInstance, inferInstance, inferInstance, h4,
       ⟨e.trans e5.symm⟩⟩
@@ -37,7 +39,7 @@ theorem ha5Statement :
     norm_num
   have hdiv : 2 ^ (2 * l) ∣ 60 := by
     rw [← (Nat.card_congr ψ.toEquiv).symm.trans hcardH,
-      CFSG.Quasithin.SL2Model.card_SL2, Nat.card_eq_fintype_card, hl]
+      card_specialLinear_two, Nat.card_eq_fintype_card, hl]
     exact dvd_mul_right _ _
   have hl_le : l ≤ 1 := by
     by_contra hle

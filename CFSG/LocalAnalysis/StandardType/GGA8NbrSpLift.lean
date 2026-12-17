@@ -29,7 +29,7 @@ private theorem a8jl_center_eq_bot_of_quasisimple_psp63 {Y : Type} [Group Y] [Fi
     simp only [CFSG.Blueprint.Multiplier.generic, CFSG.Blueprint.Multiplier.exceptional, hg, he,
       Nat.card_prod, h1, mul_one]
   have hdvd :=
-    CFSG.ComponentClassification.CatFactsL4U4.Cover82.Mult.card_center_dvd_hopfMultiplier
+    Quasithin.H13.SLMult.card_center_dvd_multiplier
       (Q := Y) (S := Y ⧸ Subgroup.center Y) (MulEquiv.refl (Y ⧸ Subgroup.center Y))
   rw [hcard] at hdvd
   exact Subgroup.card_eq_one.1 (Nat.dvd_one.1 hdvd)
@@ -39,7 +39,7 @@ theorem ggA8Nbr_spLift
     (hmod : StatedClassicalModel (L ⧸ Subgroup.center L) .PSp 3 2 3) :
     ∃ ψ : StatedSp 3 (GaloisField 2 3) →* G, Function.Injective ψ ∧ ψ.range = L := by
   have hqs : CFSG.Assembly.IsQuasisimple L := isQuasisimple_of_largeEvenMarking hInnL
-  have hY : CFSG.IsQuasisimple ↥L := (TableBSymp.isQuasisimple_iff ↥L).mp hqs
+  have hY : CFSG.IsQuasisimple ↥L := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥L).mp hqs
   have hZ : Subgroup.center ↥L = ⊥ := a8jl_center_eq_bot_of_quasisimple_psp63 hY hmod
   obtain ⟨hadm, K, _, _, hK, ⟨eK⟩⟩ := hmod
   have hf : 1 ≤ 3 := hadm.2.1

@@ -47,15 +47,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Engine
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bPairs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -76,7 +73,6 @@ public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
 public import CFSG.Quasithin.H13.A7NatMain
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -102,6 +98,13 @@ public import CFSG.RankThree.PartOne.S11d.OutUnitary
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import Certificates.Certificate7014
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_4
 
 public section
 
@@ -254,7 +257,7 @@ theorem no_cube_G2 {d : TauCeti.ValidLieTypeIndex} (hd : IsG2Index d.1) {p : ℕ
   obtain ⟨d, hv⟩ := d
   obtain ⟨q, rfl⟩ := hd
   have hpq : p ≠ q.p := by simpa using hpd
-  rcases eq_three_or_five_le hp hp2 with rfl | hp5
+  rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | hp5
   · exact false_of_rankLE2_of_card hp
       (CFSG.HardMathSupport.Seitz.G2Anisotropic.Coordinator.rankLE2_three_cat_G2 q hv hpq)
       hE₀ hc₀
@@ -263,7 +266,7 @@ theorem no_cube_G2 {d : TauCeti.ValidLieTypeIndex} (hd : IsG2Index d.1) {p : ℕ
       rw [hK]
       exact not_dvd_card_of_ne hp hpq
     exact false_of_rankLE2_of_card hp
-      (RankLE2.of_injective e.toMonoidHom e.injective (rankLE2_adjointGroup_G2 K hp hp5 hpK))
+      (Curtis.Coordinator.SeitzOuter.rankLE2_of_injective e.toMonoidHom e.injective (rankLE2_adjointGroup_G2 K hp hp5 hpK))
       hE₀ hc₀
 
 theorem no_cube_triality {d : TauCeti.ValidLieTypeIndex} (hd : IsTrialityIndex d.1) {p : ℕ}
@@ -272,7 +275,7 @@ theorem no_cube_triality {d : TauCeti.ValidLieTypeIndex} (hd : IsTrialityIndex d
   obtain ⟨d, hv⟩ := d
   obtain ⟨q, rfl⟩ := hd
   have hpq : p ≠ q.p := by simpa using hpd
-  rcases eq_three_or_five_le hp hp2 with rfl | hp5
+  rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | hp5
   · exact false_of_rankLE2_of_card hp
       (CFSG.HardMathSupport.Timmesfeld.CrossChar.rankLE2_three_cat_trialityD4 q hv hpq.symm)
       hE₀ hc₀
@@ -291,7 +294,7 @@ theorem no_cube_reeType {d : TauCeti.ValidLieTypeIndex} (hd : IsReeTypeIndex d.1
     · subst hp3
       exact false_of_rankLE2_of_card hp
         (CFSG.HardMathSupport.Timmesfeld.CrossChar.rankLE2_three_cat_reeF4 hv) hE₀ hc₀
-    · have hp5 : 5 ≤ p := (eq_three_or_five_le hp hp2).resolve_left hp3
+    · have hp5 : 5 ≤ p := (StandardType.tw3f_prime_three_or_five_le hp hp2).resolve_left hp3
       exact false_of_rankLE2_of_card hp (rankLE2_cat_reeF4_five hv hp hp5) hE₀ hc₀
   · by_cases hp3 : p = 3
     · subst hp3
@@ -329,58 +332,6 @@ end Exceptional
 section InnerAut
 
 variable {S : Type} [Group S]
-
-theorem conj_injective_of_center_bot (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  have hxz : x ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h := congrArg (fun φ : MulAut S => φ g) hx
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    exact (mul_inv_eq_iff_eq_mul.1 h).symm
-  rwa [hZ] at hxz
-
-theorem mulAut_mul_conj_mul_inv (φ : MulAut S) (t : S) :
-    φ * MulAut.conj t * φ⁻¹ = MulAut.conj (φ t) := by
-  ext x
-  simp [MulAut.conj_apply]
-
-theorem centralizer_conj_range_eq_bot (hZ : Subgroup.center S = ⊥) :
-    Subgroup.centralizer ((MulAut.conj : S →* MulAut S).range : Set (MulAut S)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro φ hφ
-  rw [Subgroup.mem_bot]
-  have hinv : ∀ s : S, φ s = s := by
-    intro s
-    have h1 := Subgroup.mem_centralizer_iff.1 hφ (MulAut.conj s) ⟨s, rfl⟩
-    have ht : (φ s)⁻¹ * s ∈ Subgroup.center S := by
-      rw [Subgroup.mem_center_iff]
-      intro y
-      obtain ⟨x, rfl⟩ := φ.surjective y
-      have h2 := congrArg (fun ψ : MulAut S => ψ x) h1
-      simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv] at h2
-      calc φ x * ((φ s)⁻¹ * s) = (φ s)⁻¹ * (φ s * φ x * (φ s)⁻¹) * s := by group
-        _ = (φ s)⁻¹ * (s * φ x * s⁻¹) * s := by rw [h2]
-        _ = (φ s)⁻¹ * s * φ x := by group
-    rw [hZ, Subgroup.mem_bot, inv_mul_eq_one] at ht
-    exact ht
-  ext s
-  exact hinv s
-
-theorem isElemAbelian_comap_of_injective {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Injective f) {p : ℕ} {F : Subgroup H} (hF : IsElemAbelian p F) :
-    IsElemAbelian p (F.comap f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · apply Subtype.ext
-    apply hf
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul]
-    exact congrArg Subtype.val (hF.1.is_comm.comm ⟨_, a.2⟩ ⟨_, b.2⟩)
-  · apply hf
-    rw [map_pow, map_one]
-    exact hF.2 _ hx
 
 theorem nonempty_quot_equiv_of_center_bot {K C : Type*} [Group K] [Group C]
     (hZ : Subgroup.center K = ⊥) (e : K ≃* C) : Nonempty (K ⧸ Subgroup.center K ≃* C) :=
@@ -437,7 +388,7 @@ variable {S : Type} [Group S]
 theorem seitzHyperGamma_eq_top_of_hyperGen_inn (hZ : Subgroup.center S = ⊥) (p : ℕ)
     {E : Subgroup (MulAut S)} (h : HyperGen p (MulAut.conj : S →* MulAut S).range E) :
     seitzHyperGamma p E = ⊤ := by
-  have hinj := conj_injective_of_center_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   rw [← closure_eq_seitzHyperGamma, eq_top_iff]
   intro s _
   have hle : Subgroup.closure {k : MulAut S | k ∈ (MulAut.conj : S →* MulAut S).range ∧
@@ -449,7 +400,7 @@ theorem seitzHyperGamma_eq_top_of_hyperGen_inn (hZ : Subgroup.center S = ⊥) (p
     refine ⟨t, Subgroup.subset_closure ⟨F, hFE, hrel, fun f hf => ?_⟩, rfl⟩
     have h1 := hcomm f hf
     have h2 : MulAut.conj (f t) = MulAut.conj t := by
-      rw [← mulAut_mul_conj_mul_inv, h1]
+      rw [← mul_conj_mul_inv, h1]
       group
     exact hinj h2
   obtain ⟨y, hy, hys⟩ := hle (h ⟨s, rfl⟩)
@@ -464,14 +415,14 @@ theorem inn_data (hs : IsSimpleGroup S) (hnab : ∃ a b : S, a * b ≠ b * a) {C
       Subgroup.center (MulAut.conj : S →* MulAut S).range = ⊥ ∧
       Nonempty (↥(MulAut.conj : S →* MulAut S).range ⧸
         Subgroup.center (MulAut.conj : S →* MulAut S).range ≃* C) := by
-  have hZ := center_eq_bot_of_simple hs hnab
-  have hinj := conj_injective_of_center_bot hZ
+  have hZ := center_eq_bot_of_simple' hs hnab
+  have hinj := conj_inj_of_center_bot hZ
   let ε : S ≃* (MulAut.conj : S →* MulAut S).range := MonoidHom.ofInjective hinj
   have hc : Subgroup.center (MulAut.conj : S →* MulAut S).range = ⊥ := by
     have h := Subgroup.map_center_eq ε
     rw [hZ, Subgroup.map_bot] at h
     exact h.symm
-  exact ⟨CFSG.Open.IsQuasisimple.of_mulEquiv ε.symm (isQuasisimple_of_simple hs hnab), hc,
+  exact ⟨CFSG.Open.IsQuasisimple.of_mulEquiv ε.symm (LocalAnalysis.GLTheoremA.K144I.openQuasisimple_of_simple hs hnab), hc,
     nonempty_quot_equiv_of_center_bot hc (ε.symm.trans e)⟩
 
 omit [Finite S] in
@@ -482,14 +433,14 @@ theorem seitzHyperGamma_eq_top_of_inner (hL : SeitzHyperLie fun d p _ => SeitzGo
     (hlist : ¬ P1ThreeLieList p d) (hgood : SeitzGoodIndex p d.1) {E : Subgroup (MulAut S)}
     (hE : IsElemAbelian p E) (hcard : Nat.card E = p ^ 3)
     (hinn : E ≤ (MulAut.conj : S →* MulAut S).range) : seitzHyperGamma p E = ⊤ := by
-  have hZ := center_eq_bot_of_simple hs hnab
+  have hZ := center_eq_bot_of_simple' hs hnab
   obtain ⟨-, hc, he⟩ := inn_data hs hnab e
   have : (MulAut.conj : S →* MulAut S).range.Normal := inferInstance
   refine seitzHyperGamma_eq_top_of_hyperGen_inn hZ p ?_
   refine hyperGen_inner_of_simple hp hp2 hL d he hpd hlist hE hcard ?_ (le_sup_of_le_left hinn)
     (by rw [hc, Subgroup.card_bot]; exact hp.not_dvd_one) hgood
   intro c hc' hco
-  rw [centralizer_conj_range_eq_bot hZ] at hc'
+  rw [LocalAnalysis.RankThreeTheoremC.RankOneCent.centralizer_conj_range_eq_bot hZ] at hc'
   have : c = 1 := Subgroup.mem_bot.1 hc'.2
   rw [this, orderOf_one] at hco
   exact absurd hco hp.one_lt.ne
@@ -513,16 +464,16 @@ theorem outerSimple_of_inputs (hC1 : KFactSeitzOuterCubeRankTwo)
     · exact hC2c p hp hp2 S hs hnab d hc he hpd hlist hexc hL hcube E hE hcard hout
     · exact hC2e p hp hp2 S hs hnab d hc he hpd hlist hexc hL hcube E hE hcard hout
   · have : Fact p.Prime := ⟨hp⟩
-    have hZ := center_eq_bot_of_simple hs hnab
-    have hinj := conj_injective_of_center_bot hZ
+    have hZ := center_eq_bot_of_simple' hs hnab
+    have hinj := conj_inj_of_center_bot hZ
     obtain ⟨e⟩ := he
     let ε : S ≃* (MulAut.conj : S →* MulAut S).range := MonoidHom.ofInjective hinj
     have hHG := hC1 p hp2 (MulAut S) (MulAut.conj : S →* MulAut S).range inferInstance
-      (centralizer_conj_range_eq_bot hZ) d ⟨ε.symm.trans e⟩ hpd hlist ?_ E hE hcard
+      (LocalAnalysis.RankThreeTheoremC.RankOneCent.centralizer_conj_range_eq_bot hZ) d ⟨ε.symm.trans e⟩ hpd hlist ?_ E hE hcard
     · exact seitzHyperGamma_eq_top_of_hyperGen_inn hZ p hHG
     · rintro ⟨F, hFK, hFa, hFc⟩
       refine hcube ⟨F.comap (MulAut.conj : S →* MulAut S),
-        isElemAbelian_comap_of_injective _ hinj hFa, ?_⟩
+        Timmesfeld.CrossChar.isElemAbelian_comap' _ hinj hFa, ?_⟩
       have h1 := Subgroup.card_map_of_injective (K := F.comap (MulAut.conj : S →* MulAut S)) hinj
       rw [Subgroup.map_comap_eq_self hFK] at h1
       rw [← h1]

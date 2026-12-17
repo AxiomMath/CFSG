@@ -6,6 +6,7 @@ public import Certificates.Kernel.Co1ThreeK.SplitD
 public import CFSG.Certificates.Kernel.Co1Three.SplitSound
 import all CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1ThreeBase
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1ThreeKit
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem matK_eltWK_go : ∀ {As : List Nat} {fs : List ↥GA},
   | _, _, List.Forall₂.nil, _, _, _, h => by simpa using h
   | _, _, List.Forall₂.cons (a := A) (b := f) hA hrest, e, acc, g, h => by
     dsimp only
-    rw [strictN_loop]
+    rw [CFSG.KC.F2W.strictN_eq]
     rcases e with _ | ⟨x, e⟩
     · have := matK_eltWK_go hrest [] (mulWK acc (powWK A 0)) (g * f ^ 0)
         (by rw [matK_mulWK, matK_powWK, h, map_mul, map_pow, hA])
@@ -56,11 +57,6 @@ theorem exists_of_forall₂ {R : Nat → ↥GA → Prop} {F : List Nat} {fs : Li
 theorem eltG_two (g0 g1 : ↥GA) (x0 x1 : ℕ) : eltG [g0, g1] [x0, x1] = g0 ^ x0 * g1 ^ x1 := by
   simp only [eltG, List.zip_cons_cons, List.zip_nil_right, List.foldl_cons, List.foldl_nil,
     one_mul]
-
-theorem two_of_length {l : List ℕ} (h : l.length = 2) : ∃ x0 x1, l = [x0, x1] := by
-  rcases l with _ | ⟨x0, _ | ⟨x1, _ | ⟨x2, l⟩⟩⟩ <;>
-    simp only [List.length_cons, List.length_nil] at h <;>
-    first | omega | exact ⟨_, _, rfl⟩
 
 theorem splitData_of_planeK {F : List Nat} {X Y : Nat}
     {fsF : List ↥GA} {g0 g1 : ↥GA} (h : planeK F X Y = true) (hX : matK X = ιK g0)
@@ -94,7 +90,7 @@ theorem splitData_of_planeK {F : List Nat} {X Y : Nat}
     rcases hf with rfl | rfl
     · exact ιK_injective (by rw [map_pow, hX3, map_one])
     · exact ιK_injective (by rw [map_pow, hY3, map_one])
-  · refine List.Nodup.map_on (fun x hx y hy hxy => ?_) (expVecs_nodupK 3 2)
+  · refine List.Nodup.map_on (fun x hx y hy hxy => ?_) (CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.nodup_expVecs 3 2)
     have e : eltG [g0, g1] x = eltG [g0, g1] y := by
       have h1 := Co1T.mrep_eltR hrep x
       have h2 := Co1T.mrep_eltR hrep y
@@ -102,8 +98,8 @@ theorem splitData_of_planeK {F : List Nat} {X Y : Nat}
       exact Subtype.ext (h1.eq h2)
     obtain ⟨hlx, hx3⟩ := mem_expVecs_iff.1 hx
     obtain ⟨hly, hy3⟩ := mem_expVecs_iff.1 hy
-    obtain ⟨x0, x1, rfl⟩ := two_of_length hlx
-    obtain ⟨y0, y1, rfl⟩ := two_of_length hly
+    obtain ⟨x0, x1, rfl⟩ := CFSG.two_of_length hlx
+    obtain ⟨y0, y1, rfl⟩ := CFSG.two_of_length hly
     have hx0 := hx3 x0 (by simp)
     have hx1 := hx3 x1 (by simp)
     have hy0 := hy3 y0 (by simp)
@@ -196,7 +192,7 @@ theorem cSplitK {a : Nat} (ha : a < 4) :
           (eltG (Co1T.Data.planeD.map wG)),
         ∀ y ∈ (Co1T.Data.planesD.getD a []).map wG, x * y = y * x := by
   rw [planesD_eq ha, kerBasis_DV ha, planeD_eq]
-  have h := allN_eq_true.1 kSplitC a ha
+  have h := CFSG.KC.FixBoundK.Pair.fbkP_allN.1 kSplitC a ha
   refine splitData_of_planeK h (matK_PD (by omega)) (matK_PD (by omega))
     (List.Forall₂.cons (matK_RM (by norm_num)) (List.Forall₂.cons ?_ List.Forall₂.nil))
   exact matK_eltWK (List.Forall₂.cons (matK_PD (by norm_num))

@@ -2,8 +2,6 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec17.Item172Proof
 public import CFSG.RankThree.PartTwo.Sec6.Item641
-public import Certificates.Certificate3029
-public import Certificates.Certificate3086
 import CFSG.RankThree.PartTwo.Sec17.Item17HeadProof
 import CFSG.RankThree.PartTwo.Sec17.Item17TailEnd
 import CFSG.RankThree.PartTwo.Sec15.HypS
@@ -23,9 +21,6 @@ public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 public import Certificates.Certificate2326
-public import Certificates.Certificate3139
-public import Certificates.Certificate3171
-public import Certificates.Certificate3171Base
 public import Certificates.Certificate43
 import CFSG.LocalAnalysis.ComponentClassification.J2CoverAut
 import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
@@ -36,6 +31,12 @@ import CFSG.Sporadic.Schreier.MathieuOddCoreWords
 import CFSG.Sporadic.Th.F2Spec
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import Certificates.Certificate8169
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+public import Certificates.Data.CFSGNative.Mathieu.M22
+public import Certificates.Data.CFSGNative.J2.Certificate
+public import Certificates.Data.CFSGNative.Mathieu.M12
+public import Certificates.Data.CFSGNative.ON.Certificate
 
 public section
 
@@ -57,26 +58,6 @@ namespace Proof177
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem eq_of_card_le_two {W : Subgroup G} (hW : Nat.card W ≤ 2) {x y : G} (hx : x ∈ W)
-    (hy : y ∈ W) (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  classical
-  by_contra hxy
-  set s : Finset G := {1, x, y} with hs
-  have hscard : s.card = 3 := by
-    rw [hs, Finset.card_insert_of_notMem, Finset.card_pair hxy]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨Ne.symm hx1, Ne.symm hy1⟩
-  have hsub : (s : Set G) ⊆ (W : Set G) := by
-    intro z hz
-    simp only [hs, Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
-      Set.mem_singleton_iff] at hz
-    rcases hz with rfl | rfl | rfl
-    exacts [one_mem W, hx, hy]
-  have hle : (s : Set G).ncard ≤ (W : Set G).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [Set.ncard_coe_finset, hscard, ← Nat.card_coe_set_eq] at hle
-  change 3 ≤ Nat.card W at hle
-  omega
-
 theorem exists_mem_fourGroupsMinus_le {A W : Subgroup G} (hA : IsE27 A)
     (hW : CFSG.Assembly.IsElemAbelian 2 W) (hAW : A ≤ Subgroup.normalizer (W : Set G))
     (hWA : ⁅W, A⁆ ≠ ⊥) : ∃ U ∈ fourGroupsMinus A, U ≤ W := by
@@ -88,7 +69,7 @@ theorem exists_mem_fourGroupsMinus_le {A W : Subgroup G} (hA : IsE27 A)
   have hAW₀ : A ≤ Subgroup.normalizer (W₀ : Set G) := by
     rw [hW₀def, Subgroup.commutator_comm]
     exact Subgroup.normalizer_commutator_ge_left A W
-  have hW2 : IsPGroup 2 W := Sec5.isPGroup_of_isElemAbelian hW
+  have hW2 : IsPGroup 2 W := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hW
   have hcop : Nat.Coprime (Nat.card A) (Nat.card W) := by
     obtain ⟨k, hk⟩ := hW2.exists_card_eq
     rw [hA.2, hk]
@@ -127,7 +108,7 @@ theorem exists_mem_fourGroupsMinus_le {A W : Subgroup G} (hA : IsE27 A)
       _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk2
   obtain ⟨U, hU, hUW₀⟩ := Sec6.exists_mem_fourGroups_le hA.1 hA.2 hW₀ hW₀4 hAW₀
   refine ⟨U, ⟨hU, ?_⟩, hUW₀.trans hW₀W⟩
-  have hU2 : IsPGroup 2 U := Sec5.isPGroup_of_isElemAbelian hU.2.1
+  have hU2 : IsPGroup 2 U := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hU.2.1
   have hU3 : ¬ 3 ∣ Nat.card U := by rw [hU.2.2]; norm_num
   have hdec := CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_centralizer_factorization
     3 Nat.prime_three A U hA.isPGroup hU3 hU.1.2.2
@@ -169,12 +150,12 @@ theorem isTI_of_centralizes {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
   have hCw : ∀ x ∈ Y₀ ⊔ A, x * w = w * x := fun x hx =>
     (Subgroup.mem_centralizer_iff.mp (hcen hx) w hwV).symm
   have hYw : Y₀ ⊔ A ≤ Subgroup.normalizer (Subgroup.zpowers w : Set G) := fun x hx =>
-    Item134SylowBarProof.mem_normalizer_zpowers_of_mem_centralizer
+    mem_normalizer_zpowers_uc6b
       (Subgroup.mem_centralizer_singleton_iff.mpr (hCw x hx))
   have hNw : Subgroup.normalizer (Subgroup.zpowers w : Set G) ≤ M := le_M_of_isTwoLocal h hloc hYw
   have hYMg : Y₀ ⊔ A ≤ M.map (MulAut.conj g).toMonoidHom := by
     intro x hx
-    refine ⟨g⁻¹ * x * g, hNw (Item134SylowBarProof.mem_normalizer_zpowers_of_mem_centralizer
+    refine ⟨g⁻¹ * x * g, hNw (mem_normalizer_zpowers_uc6b
       (Subgroup.mem_centralizer_singleton_iff.mpr ?_)), by simp [mul_assoc]⟩
     have hxv : x * v = v * x := (Subgroup.mem_centralizer_iff.mp (hcen hx) v
       (Subgroup.mem_inf.mp hv).1).symm
@@ -190,7 +171,7 @@ theorem isTI_of_centralizes {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
     rw [h.scriptM_eq] at hmem
     exact hmem
   have hgM : g ∈ M := mem_of_map_conj_eq_of_isMaximalTwoLocal hMmax hMg
-  rw [Late.map_conj_eq_of_mem_normalizer (hMV hgM), inf_idem]
+  rw [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hMV hgM), inf_idem]
 
 end Proof177
 
@@ -210,7 +191,7 @@ theorem rank3II_17_7_one_of {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
   obtain ⟨-, hMV, hVab⟩ := hV.prop
   exact h.not_inCatalog (h310 G h.isSimpleGroup h.nonabelian h.kProper h.charTwoType _
     (Proof172.mem_scriptM_of_std h).1 V hV
-    (isTI_of_centralizes h hMV (Sec5.isPGroup_of_isElemAbelian hVab) hcen))
+    (isTI_of_centralizes h hMV (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hVab) hcen))
 
 end Item177
 

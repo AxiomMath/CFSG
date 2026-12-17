@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.KGFactT3J4Core
 public import CFSG.Quasithin.H13.NQCatT3J4
 public import CFSG.Quasithin.H13.NQCatT3Perm
 public import CFSG.Sporadic.Schreier.J4SThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Sporadic.J4_2
+import CFSG.Shared.Sporadic.Schreier.J4SThree
 
 public section
 
@@ -12,22 +15,6 @@ namespace CFSG.Quasithin.H13.KGT3J4
 open CFSG.Sporadic.J4 CFSG.Quasithin.J4Loc CFSG.Blueprint
 open CFSG.Quasithin.H13.NQCat.T513 CFSG.Quasithin.H13.NQCat.T3
 open CFSG.ComponentClassification.OuterAutomorphisms
-
-open CFSG.Sporadic.J4Schreier CFSG.LocalAnalysis.ComponentInitial in
-theorem not_three_dvd_card_outer_J :
-    ¬ 3 ∣ Nat.card (Outer J) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hCp : ¬ 3 ∣ Nat.card (pointwiseFixingAut H) := by
-    intro h
-    obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp
-      CTU_J4_pointwise_local_binary_subgroup_automorphism_kernel_is_two_group.2
-    rw [hk] at h
-    exact absurd (Nat.prime_three.dvd_of_dvd_pow h) (by norm_num)
-  exact not_dvd_card_outer_of_sylow_bound (by norm_num : 3 ≠ 2) S0Sylow N H
-    (by rw [S0Sylow_coe]; exact N_le_S0) (by rw [S0Sylow_coe]; exact S0_le_H) isPGroup_N
-    normalizer_N QT_unique_J4_local_normal_module_irreducible.2.2.2.2.2.2.2.2.2.le hCp
-    (R3E_J4_Sylow_two_automorphism_group_is_two_group S0Sylow).2
 
 theorem oddInner_J :
     ∀ α : MulAut J, Odd (orderOf α) → ∃ g : J, α = MulAut.conj g := by
@@ -50,7 +37,7 @@ theorem oddInner_J :
     have hp3 : (orderOf a).minFac ≠ 3 := by
       intro h
       rw [h] at hpd
-      exact not_three_dvd_card_outer_J hpd
+      exact RankThree.PartTwo.Sec21.Hering214.not_dvd_three_card_outer_J hpd
     have hp5 : 5 ≤ (orderOf a).minFac := by
       have := hp.two_le
       by_contra hlt
@@ -62,29 +49,6 @@ theorem oddInner_J :
   rw [orderOf_eq_one_iff, ha, QuotientGroup.eq_one_iff] at h3
   obtain ⟨g, hg⟩ := h3
   exact ⟨g, hg.symm⟩
-
-theorem center_J_eq_bot : Subgroup.center J = ⊥ := by
-  have hF := j4Facts
-  have : IsSimpleGroup J := isSimpleGroup_J hF
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center J) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := J) 2
-      (by rw [card_J hF]; norm_num)
-    have hN : (Subgroup.zpowers x).Normal := by
-      refine ⟨fun n hn g => ?_⟩
-      have hc : g ∈ Subgroup.center J := h ▸ Subgroup.mem_top g
-      rw [Subgroup.mem_center_iff] at hc
-      rw [← hc n, mul_inv_cancel_right]
-      exact hn
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.zpowers x) with h1 | h1
-    · rw [Subgroup.zpowers_eq_bot] at h1
-      rw [h1, orderOf_one] at hx
-      norm_num at hx
-    · have h2 := congrArg (fun K : Subgroup J => Nat.card K) h1
-      simp only [Nat.card_zpowers, hx, Subgroup.card_top, card_J hF] at h2
-      norm_num at h2
 
 theorem le_normalizer_of_transport {Γ P : Type} [Group Γ] [Group P] (ψ : P ≃* Γ)
     {P₀ : Subgroup Γ} {T R E : Subgroup P} (hT : T.map ψ.toMonoidHom = P₀)
@@ -167,7 +131,7 @@ theorem normalizer_of_model {Γ : Type} [Group Γ] [Finite Γ] {P₀ : Subgroup 
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe h.R_le).toEquiv
   have hTR : T ≤ Subgroup.normalizer (Rb : Set (↥Q ⧸ Subgroup.center ↥Q)) := by
     intro t ht
-    refine mem_normalizer_of_conj_mem fun y hy => ?_
+    refine mem_normalizer_of_forall fun y hy => ?_
     obtain ⟨s, hsQ, hs, rfl⟩ := (mem_pImg Q e).1 ht
     obtain ⟨r, hrQ, hr, rfl⟩ := (mem_pImg Q e).1 hy
     have hsr : s * r * s⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.mp (h.S_le_R hs.1) r).mp hr

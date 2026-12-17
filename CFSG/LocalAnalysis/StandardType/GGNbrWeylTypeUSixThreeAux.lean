@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrFrameOneUnitaryLabel
 public import CFSG.LocalAnalysis.StandardType.GGStdPosC13UnitaryDvdGen
 public import CFSG.LocalAnalysis.StandardType.GGTDAutomizer
 public import CFSG.LocalAnalysis.StandardType.GGResIICell
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -26,22 +27,6 @@ open CFSG CFSG.Assembly TableB Matrix CFSG.ClassicalGroups.UnitaryFlag
           ↥(ggAutomizer (MulAut.conj : L' →* MulAut L').range A)) : MulAut ↥A) ∈
           ggTorusReflSet p A
 
-theorem ggWTUS_permCongr_swap {α β : Type*} [DecidableEq α] [DecidableEq β]
-    (e : α ≃ β) (a b : α) :
-    Equiv.permCongrHom e (Equiv.swap a b) = Equiv.swap (e a) (e b) := by
-  ext x
-  rw [Equiv.permCongrHom_coe, Equiv.permCongr_apply]
-  by_cases hxa : x = e a
-  · subst hxa
-    simp
-  · by_cases hxb : x = e b
-    · subst hxb
-      simp
-    · have ha : e.symm x ≠ a := fun h => hxa (by rw [← h, Equiv.apply_symm_apply])
-      have hb : e.symm x ≠ b := fun h => hxb (by rw [← h, Equiv.apply_symm_apply])
-      rw [Equiv.swap_apply_of_ne_of_ne ha hb, Equiv.swap_apply_of_ne_of_ne hxa hxb,
-        Equiv.apply_symm_apply]
-
 theorem ggWTUS_diagModel_weylAt
     {n d p : ℕ} {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = (2 ^ n) ^ 2) (hn : 1 ≤ n) (hd : 5 ≤ d) (hp : p.Prime)
@@ -58,7 +43,7 @@ theorem ggWTUS_diagModel_weylAt
       (LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)))
       (LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K (2 ^ n)))
         (LargeEvenGUSet (Fin d) K (2 ^ n))) L' ψ A := by
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have hM : UnitTB.Model φ := ⟨TableBU.unitaryFieldData_of_card hK hn, hφs, hφker⟩
   have hd3 : 3 ≤ d := by omega
   have hN : ∀ σ, MulAut.conj (φ (permSU hM.field σ)) ∈
@@ -145,7 +130,7 @@ theorem ggWTUS_diagModel_weylAt
       (fun k => TypeA.rootT_pow hζ.pow_eq_one i0 i1 k) (TypeA.prod_rootT hζ0 h01)
     have ha : MulAut.conj (φ D) ∈ A :=
       conj_mem_of_selfCent hsc hdiag hD (TypeA.rootT_pow hζ.pow_eq_one i0 i1)
-    have hact : ActsDiagU φ (MulAut.conj (φ D)) (TypeA.rootT ζ i0 i1) := actsDiagU_conj hD
+    have hact : ActsDiagU φ (MulAut.conj (φ D)) (TypeA.rootT ζ i0 i1) := LineU.actsDiagU_conj hD
     have hfixA : ggConjAut A (hN c) ⟨MulAut.conj (φ D), ha⟩ =
         ⟨MulAut.conj (φ D), ha⟩ := by
       have h := congrArg (fun f : MulAut ↥A => f ⟨MulAut.conj (φ D), ha⟩) hmem
@@ -197,7 +182,7 @@ theorem ggWTUS_diagModel_weylAt
   intro k
   have hpc : pc (Equiv.swap k.castSucc k.succ) =
       Equiv.swap (finCongr hc k.castSucc) (finCongr hc k.succ) :=
-    ggWTUS_permCongr_swap (finCongr hc) k.castSucc k.succ
+    permCongr_swap_eq (finCongr hc) k.castSucc k.succ
   have hfin : finCongr hc k.castSucc ≠ finCongr hc k.succ := fun h =>
     ne_of_lt (Fin.castSucc_lt_succ (i := k)) ((finCongr hc).injective h)
   have hsimple : ((f ((CoxeterMatrix.A (d - 1)).simple k) :

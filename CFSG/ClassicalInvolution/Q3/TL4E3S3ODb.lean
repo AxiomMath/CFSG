@@ -108,7 +108,7 @@ theorem Ctx.nonempty_mulEquiv_imgD (h : Ctx n R S t J u L Rd Sd S' R' T W)
         exact Subgroup.mem_top x
       have hx1 := eq_one_of_isPGroup_of_mem_odd
         (CFSG.ComponentClassification.OddCore.odd_card ↥(imgD Rd L (u * t)))
-        hxO (Balance.isPGroup_zpowers_of_mul_self_eq_one hx2)
+        hxO (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hx2)
       exact hub.ne_one (congrArg Subtype.val hx1)
   exact nonempty_mulEquiv_of_surjective f₁ hf₁ hk₁ hO
 

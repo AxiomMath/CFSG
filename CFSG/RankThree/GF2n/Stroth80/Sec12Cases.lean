@@ -20,17 +20,12 @@ theorem Ctx.Q_le_CN (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) : Q ≤ hc.
   Ctx.mem_CN.mpr ⟨hc.Q_le_Rt ht hx, fun _v hv => hc.hyp.toHyp79.comm_mem_V hx (hc.Vt_le_Q t hv)⟩
 
 omit [Finite G] in
-theorem Rt_le_Lgen (M L : Subgroup G) (t : G) : Rt M L t ≤ Lgen M L := by
-  unfold Rt Lgen
-  exact iSup₂_mono fun m hm => iSup_le fun _ => le_rfl
-
-omit [Finite G] in
 theorem Lgen_le_of_normalized {N T : Subgroup G} (hNT : N ≤ T)
     (hT : M ≤ Subgroup.normalizer (T : Set G)) : Lgen M N ≤ T := by
   unfold Lgen
   refine iSup₂_le fun m hm => ?_
   have h1 : conjSubgroup m N ≤ conjSubgroup m T := Subgroup.map_mono hNT
-  rwa [conjSubgroup_eq_self_iff.mpr (hT hm)] at h1
+  rwa [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hT hm)] at h1
 
 omit [Finite G] in
 theorem quotSat_isProdOf {P₁ P₂ : ∀ (X : Type) [Group X], Prop}
@@ -46,3 +41,14 @@ theorem quotSat_isProdOf {P₁ P₂ : ∀ (X : Type) [Group X], Prop}
   exact ⟨hSn, _, _, _, _, hPA, hPB, ⟨e⟩⟩
 
 end CFSG.RankThree.GF2n.Stroth80
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80.HS6
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open CFSG.Open
+open scoped commutatorElement Matrix
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G} {Z : Subgroup G} {B : Subgroup G}
+
+end CFSG.RankThree.GF2n.Stroth80.HS6

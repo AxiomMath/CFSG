@@ -8,6 +8,10 @@ public import CFSG.Quasithin.Vol2.Ch9Lem936
 public import CFSG.Quasithin.Vol2.Ch9Sec3Cart
 public import CFSG.Quasithin.Vol2.Ch9Sec3DSB
 public import CFSG.Quasithin.Vol2.Ch9Sec3VU
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
+import CFSG.Shared.Quasithin.Background.B6Sections_2
 
 public section
 
@@ -19,19 +23,13 @@ section Orders
 
 variable {G : Type} [Group G]
 
-theorem card_O2Q_of_surj {L : Subgroup G} {H : Type*} [Group H] (α : ↥L →* H)
-    (hs : Function.Surjective α) (hk : α.ker = CFSG.pCore 2 ↥L) :
-    Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = Nat.card H :=
-  Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hk.symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective α hs)).toEquiv
-
 theorem card_le_of_small_block' {L : Subgroup G}
     (hb : CFSG.Quasithin.IsG2Block L ∨ IsAltBlockType L 6 ∨ CFSG.Quasithin.IsHatA6Block L) :
     Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) ≤ 6048 := by
   rcases hb with hb | hb | hb
-  · rw [SBc11.card_of_isPSU_three_three hb.2.1]
+  · rw [Vol2.Ch11.SecA.card_of_isPSU_three hb.2.1]
   · obtain ⟨-, α, hαs, hαk, -⟩ := hb
-    rw [card_O2Q_of_surj α hαs hαk, SBc11.card_of_isAlt_six ⟨MulEquiv.refl _⟩]
+    rw [U3.GC137.card_quot_of_surj α hαs hαk, SBc11.card_of_isAlt_six ⟨MulEquiv.refl _⟩]
     norm_num
   · obtain ⟨-, ⟨-, h3, ⟨e⟩⟩, -⟩ := hb
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup
@@ -40,14 +38,6 @@ theorem card_le_of_small_block' {L : Subgroup G}
       Nat.card_eq_fintype_card (α := Fin 6), Fintype.card_fin, h3] at h1
     rw [h1]
     decide
-
-theorem card_O2Q_of_isSp4Block {L : Subgroup G} (hb : IsSp4Block L) :
-    Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 979200 := by
-  obtain ⟨-, F, _, _, hF, α, hαs, hαk, -⟩ := hb
-  rw [card_O2Q_of_surj α hαs hαk, CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp,
-    show Finset.Icc 1 2 = {1, 2} by decide, Finset.prod_pair (by norm_num),
-    Nat.card_eq_fintype_card, hF]
-  norm_num
 
 theorem card_sl3_ne {F : Type} [Field F] [Fintype F] {m : ℕ} (hF : Fintype.card F = 2 ^ m) :
     Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F) ≠ 979200 ∧
@@ -167,11 +157,11 @@ theorem lem939'
     omega
   · have := card_le_of_small_block' (Or.inr (Or.inl hb))
     omega
-  · have := card_O2Q_of_isSp4Block hb
+  · have := card_quotPCore_of_isSp4Block hb
     omega
   · have := card_le_of_small_block' (Or.inr (Or.inr hb))
     omega
-  · have h3 := card_O2Q_of_surj α hmod.1 hmod.2
+  · have h3 := U3.GC137.card_quot_of_surj α hmod.1 hmod.2
     rw [hcard] at h3
     exact (card_sl3_ne hF).2 h3.symm
 
@@ -255,7 +245,7 @@ theorem lem9310' (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   rotate_left
   · have := card_le_of_small_block' (Or.inr (Or.inr hb))
     omega
-  · have h3 := card_O2Q_of_surj α hmod.1 hmod.2
+  · have h3 := U3.GC137.card_quot_of_surj α hmod.1 hmod.2
     rw [hcardP] at h3
     exact (card_sl3_ne hF').1 h3.symm
   set U₀ := blockU K₀ with hU₀
@@ -268,7 +258,7 @@ theorem lem9310' (h37 : A37ForSQTK) (h38 : A38ForSQTK)
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 K₀).trans hK₀M₀)
       (hK₀n.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K₀))
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K₀)).trans (F7.isSylowTwoOf_pCoreOf_le hsyl)
-  have hUQ : U₀ ≤ pCoreOf 2 K₀ := C1.blockU_le_blockQ hb.1
+  have hUQ : U₀ ≤ pCoreOf 2 K₀ := Ch4.G2Ru.blockU_le_blockQ hb.1
   have hZ0 : blockZ K₀ = ⊥ := by
     by_contra hne
     have hZT₁ : blockZ K₀ ≤ T₁ := inf_le_left.trans (hUQ.trans hOK₀)
@@ -278,11 +268,11 @@ theorem lem9310' (h37 : A37ForSQTK) (h38 : A38ForSQTK)
       have hxO : x ∈ Subgroup.normalizer ((pCoreOf 2 K₀ : Subgroup G) : Set G) :=
         CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K₀ hxK
       have hxU : x ∈ Subgroup.normalizer ((U₀ : Subgroup G) : Set G) :=
-        CFSG.GorensteinWalter.le_normalizer_commutator_of_le_normalizer (Subgroup.zpowers x)
+        normalizes_commutator_pair (Subgroup.zpowers x)
           (pCoreOf 2 K₀) K₀ (Subgroup.zpowers_le.mpr hxO) (Subgroup.zpowers_le.mpr hxK)
           (Subgroup.mem_zpowers x)
-      exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hxU, mem_normalizer_centralizer hxK⟩
-    have h3 := CFSG.QuasithinUnique.inf_centralizer_ne_bot_of_normalizes hT₁2 hZT₁ hT₁Z hne
+      exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hxU, mem_normalizer_centralizer_of_mem_normalizer hxK⟩
+    have h3 := inf_centralizer_ne_bot_of_normalized hT₁2 hZT₁ hT₁Z hne
     obtain ⟨z, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp h3
     apply hz1
     have hzM : (z : G) ∈ M₀ ⊓ Subgroup.centralizer (M₀ : Set G) := by
@@ -357,7 +347,7 @@ theorem lem9310' (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     exact hFH' (Subgroup.commutator_mem_commutator hx hdL)
   have hVeq : fsuV T I = U₀ := Subgroup.eq_of_le_of_card_ge hVU (by rw [hU0card, hVcard])
   have hK₀U : K₀ ≤ Subgroup.normalizer ((U₀ : Subgroup G) : Set G) :=
-    CFSG.GorensteinWalter.le_normalizer_commutator_of_le_normalizer K₀ (pCoreOf 2 K₀) K₀
+    normalizes_commutator_pair K₀ (pCoreOf 2 K₀) K₀
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K₀) Subgroup.le_normalizer
   rw [← hVeq] at hK₀U
   exact hKM (hKK₀.trans (hK₀U.trans S.hNM))

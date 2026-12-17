@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage1.Main.P49NCore
 public import CFSG.GH74.GLS.Stage1.Main.P49Setup
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R9Rest4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -163,9 +165,9 @@ theorem W_invol (d : R1.Setup9.Gd c a₀ p₀ q₀) {w : G} (hw : w ∈ Wof S U)
   · exact Or.inl h
   · exact Or.inr (coset_sq d ha)
 
-theorem u₁_mem_A (_d : R1.Setup9.Gd c a₀ p₀ q₀) : u₁ ∈ Aof P u₁ x a₀ := mem_sup_left c.u₁_mem_V₁
+theorem u₁_mem_A (_d : R1.Setup9.Gd c a₀ p₀ q₀) : u₁ ∈ Aof P u₁ x a₀ := Subgroup.mem_sup_left c.u₁_mem_V₁
 
-theorem z_mem_A (_d : R1.Setup9.Gd c a₀ p₀ q₀) : z ∈ Aof P u₁ x a₀ := mem_sup_left c.z_mem_V₁
+theorem z_mem_A (_d : R1.Setup9.Gd c a₀ p₀ q₀) : z ∈ Aof P u₁ x a₀ := Subgroup.mem_sup_left c.z_mem_V₁
 
 
 omit [Finite G] in
@@ -236,7 +238,7 @@ theorem S_norm_W (c : R1.Setup9 G z S P Q FA U x u₁ u₂) {s : G} (hs : s ∈ 
     _ = (s * w * s⁻¹) * v := by group
 
 theorem S_le_N (c : R1.Setup9 G z S P Q FA U x u₁ u₂) : S ≤ normalizer (Wof S U : Set G) :=
-  fun _ hs => CFSG.GH74.GLS.Stage1.Thm3.Sec4.M.mem_normalizer_of_both
+  fun _ hs => mem_normalizer_of_both
     (fun _ hw => S_norm_W c hs hw)
     (fun _ hw => by simpa using S_norm_W c (S.inv_mem hs) hw)
 
@@ -373,7 +375,7 @@ theorem Omega1_le_U (d : R1.Setup9.Gd c a₀ p₀ q₀) {a : G} (ha : a ∈ Aof 
 theorem U_le_A (d : R1.Setup9.Gd c a₀ p₀ q₀) : U ≤ Aof P u₁ x a₀ := by
   intro w hw
   have hzA : z ∈ Aof P u₁ x a₀ := z_mem_A d
-  have hz'A : x * z * x⁻¹ ∈ Aof P u₁ x a₀ := mem_sup_right (c.z'_mem_zpowers_g d.gen)
+  have hz'A : x * z * x⁻¹ ∈ Aof P u₁ x a₀ := Subgroup.mem_sup_right (c.z'_mem_zpowers_g d.gen)
   have huA : u₁ * u₂ ∈ Aof P u₁ x a₀ := by
     rcases c.z'_cases with h | h
     · rw [← h]; exact hz'A
@@ -413,7 +415,7 @@ theorem local_N49 (hc : Closed49) (hSyl : CFSG.ABGLocalTools.IsSylowOf 2 S ⊤)
       (∃ w ∈ U, t * w * t⁻¹ ≠ w) ∧ (∃ w ∈ U, t' * w * t'⁻¹ ≠ w) ∧
       (∃ w ∈ U, t * w * t⁻¹ = w ∧ t' * w * t'⁻¹ ≠ w) := by
   obtain ⟨u₁, u₂, c⟩ := setup9_of_ctx49 hc h
-  obtain ⟨a₀, ha₀V, hgen⟩ := R1.exists_gen_of_cyclic c.V₁_cyc
+  obtain ⟨a₀, ha₀V, hgen⟩ := exists_gen_of_cyclic c.V₁_cyc
   obtain ⟨p₀, hp₀, hp₀V⟩ := c.exists_notin_V₁
   obtain ⟨q₀, hq₀, hq₀V⟩ := c.exists_notin_V₂
   have d : R1.Setup9.Gd c a₀ p₀ q₀ := ⟨ha₀V, hgen, hp₀, hq₀, hp₀V, hq₀V⟩

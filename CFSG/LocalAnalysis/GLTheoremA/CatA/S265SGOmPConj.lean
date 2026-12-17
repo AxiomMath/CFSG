@@ -22,15 +22,6 @@ private theorem nontrivial_of_tyF_three {X : Type} [Group X] (h : catalogIs X (t
   case twistedA r q => exact T123C.nontrivial_of_lie_twistedA r q hv e
   all_goals exact (hi : False).elim
 
-private theorem inj_conj_of_center_eq_bot {R : Type} [Group R] (hZ : Subgroup.center R = ⊥) :
-    Function.Injective (MulAut.conj : R →* MulAut R) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← hZ]
-  intro a ha
-  refine Subgroup.mem_center_iff.2 fun g => ?_
-  have h := congrArg (fun α : MulAut R => α g) (MonoidHom.mem_ker.1 ha)
-  simp only [MulAut.conj_apply, MulAut.one_apply, mul_inv_eq_iff_eq_mul] at h
-  exact h.symm
-
 private theorem map_fixSubgroup_congr_eq {P R : Type} [Group P] [Group R] (Φ : P ≃* R)
     {β : MulAut P} {r : R} (hr : MulAut.conj r = MulAut.congr Φ β) :
     (fixSubgroup β).map Φ.toMonoidHom = Subgroup.centralizer ({r} : Set R) := by
@@ -100,7 +91,7 @@ theorem SG.false_of_conj_centralizer {Ω : Type} [Group Ω] [Finite Ω] {S B T :
   have hc := h.cfg
   have hSN : B ≤ Subgroup.normalizer (S : Set Ω) := fun g _ =>
     (Subgroup.normalizer_eq_top_iff.2 hc.normal) ▸ Subgroup.mem_top g
-  have hinj := inj_conj_of_center_eq_bot (b3Lie_center_eq_bot hnc)
+  have hinj := conj_inj_of_center_bot (b3Lie_center_eq_bot hnc)
   obtain ⟨hel, hcard⟩ := SG.card_map_chevAut h hB
   set XA := ((B.subgroupOf (Subgroup.normalizer (S : Set Ω))).map (chevAut 3 S)).map
     (MulAut.congr Φ).toMonoidHom with hXA

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22yd
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22yg
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22yc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -13,35 +16,9 @@ open scoped Pointwise
 
 namespace P22y
 
-theorem mem_normalizer_of_map_conj_eq {A : Type} [Group A] {H : Subgroup A} {g : A}
-    (h : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ normalizer (H : Set A) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by
-      have h1 : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-      simpa using h1
-    rwa [← this]
-
-theorem mulAut_smul_eq_map {A : Type} [Group A] (a : MulAut A) (H : Subgroup A) :
-    a • H = H.map a.toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_smul_pointwise_iff_exists]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y, hy, rfl⟩
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y, hy, rfl⟩
-
 theorem one_le_of_isL2Ev {X : Type} [Group X] {n : ℕ} (h : IsL2Ev X n) : 1 ≤ n := by
   obtain ⟨F, _, _, hF, -⟩ := h
-  exact one_le_of_card hF
+  exact one_le_of_card_field hF
 
 theorem six_lt_card_of_isL2Ev {X : Type} [Group X] {n : ℕ} (h : IsL2Ev X n) (hn : 2 ≤ n) :
     6 < Nat.card X := by
@@ -86,12 +63,12 @@ theorem uc22p22yh_s22_6hat_of (D : Data G) (Ch : Choice2011 G) (h2 : S22_3_2 D C
   let : MulAction ↥P₀ (Subgroup (MBar D.M D.U)) := MulAction.compHom _ ρ
   have hsmul : ∀ (x : ↥P₀) (H : Subgroup (MBar D.M D.U)),
       x • H = H.map (MulAut.conj (toMbarOf D hP₀M x)).toMonoidHom := fun x H => by
-    rw [MulAction.compHom_smul_def, mulAut_smul_eq_map]
+    rw [MulAction.compHom_smul_def, smul_subgroup_eq_map]
     rfl
   set Stab : Subgroup ↥P₀ := MulAction.stabilizer ↥P₀ (Nb i) with hStab
   have hStabN : ∀ x ∈ Stab, toMbarOf D hP₀M x ∈ normalizer (Nb i : Set (MBar D.M D.U)) := by
     intro x hx
-    exact mem_normalizer_of_map_conj_eq ((hsmul x (Nb i)).symm.trans hx)
+    exact mem_normalizer_of_map_conj_eq_self ((hsmul x (Nb i)).symm.trans hx)
   have horb : ∀ H ∈ MulAction.orbit ↥P₀ (Nb i), ∃ j, H = Nb j ∧ Nat.card (Nb j) = Nat.card (Nb i) := by
     rintro H ⟨x, rfl⟩
     obtain ⟨τ, hτ⟩ := uc22p22ya_exists_perm D hNb hcl (toMbarOf D hP₀M x)

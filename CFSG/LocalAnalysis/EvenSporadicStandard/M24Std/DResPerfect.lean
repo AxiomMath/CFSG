@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResSwap
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -21,7 +25,7 @@ theorem LayerHyp.mul_self (hY : LayerHyp t H) : t * t = 1 := by
 theorem LayerHyp.eq_one_of_mem_oddCore (hY : LayerHyp t H) {y : Y}
     (hy : y ∈ fusionOddCore Y) (hc : t * y = y * t) : y = 1 := by
   obtain ⟨hs, hnab⟩ := hY.simple
-  obtain ⟨hHq, hZ⟩ := isQuasisimple_center_eq_bot_of_isSimpleGroup hnab
+  obtain ⟨hHq, hZ⟩ := SeitzReduction.RankOne.isQuasisimple_and_center_eq_bot_of_isSimpleGroup hnab
   have hdisj := disjoint_fusionOddCore hHq hZ
   have hyC : y ∈ H ⊔ zpowers t := hY.cent ▸ mem_centralizer_singleton_iff.2 hc.symm
   have hle : zpowers t ≤ normalizer (H : Set Y) :=
@@ -30,7 +34,7 @@ theorem LayerHyp.eq_one_of_mem_oddCore (hY : LayerHyp t H) {y : Y}
   have hy' : y ∈ ((H ⊔ zpowers t : Subgroup Y) : Set Y) := hyC
   rw [hset] at hy'
   obtain ⟨h, hh, w, hw, rfl⟩ := Set.mem_mul.1 hy'
-  rcases eq_one_or_eq_of_mem_zpowers hY.order hw with hw1 | hwt
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hY.order hw with hw1 | hwt
   · rw [hw1, mul_one] at hy ⊢
     exact (disjoint_def.1 hdisj) hh hy
   · rw [hwt] at hy
@@ -46,7 +50,7 @@ theorem LayerHyp.eq_one_of_mem_oddCore (hY : LayerHyp t H) {y : Y}
     have hyy : (h * t) * (h * t) = 1 := hsq.trans hh1
     have hord : orderOf (h * t) ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hyy)
     have hodd : Odd (orderOf (h * t)) :=
-      Odd.of_dvd_nat (odd_natCard_fusionOddCore Y) (Subgroup.orderOf_dvd_natCard _ hy)
+      Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore Y) (Subgroup.orderOf_dvd_natCard _ hy)
     have h1 : h * t = 1 := by
       rcases (Nat.dvd_prime Nat.prime_two).1 hord with h2 | h2
       · exact orderOf_eq_one_iff.1 h2
@@ -312,7 +316,7 @@ theorem LayerHyp.pClosure_inf_oddCore (hY : LayerHyp t H)
       exact (hmemker y).1 hy
     have h1 := Subgroup.card_dvd_of_le hle
     rw [Subgroup.card_map_of_injective (pClosure H).subtype_injective] at h1
-    exact Odd.of_dvd_nat (odd_natCard_fusionOddCore Y) h1
+    exact Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore Y) h1
   have hbot := DRes.ker_eq_bot_of_perfect_central_alt8_prod hperf (hY.pToProd e hc) hsurj hker hodd
   have : (⟨x, hx⟩ : ↥(pClosure H)) ∈ (hY.pToProd e hc).ker := (hmemker _).2 hxO
   rw [hbot, Subgroup.mem_bot] at this

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.S1.KL3SL3
 public import CFSG.ClassicalInvolution.Q3.Q3WALoc
 public import CFSG.ClassicalInvolution.Q3.Q3WASTSign
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -81,9 +82,9 @@ theorem sq_eq_one_of_comm_pair3 {X : Type} [Group X] {W N L : Subgroup X}
     (hc : y * v * y⁻¹ * v⁻¹ ∈ Subgroup.center X) : y * y = 1 := by
   classical
   obtain ⟨θ, -, hker, hN, hL⟩ := pair_normalize h
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := Q3W.two_ne_zero_gf3
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have hcenter : Subgroup.center SL(3, GaloisField 3 1) = ⊥ :=
-    GH74.Generic.S1.kl3_center_sl3 Q3W.card_gf3
+    center_sl3_eq_bot Q3W.card_gf3
   have hθinj : Function.Injective θ := by
     rw [injective_iff_map_eq_one]
     intro s hs

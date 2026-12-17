@@ -11,27 +11,11 @@ open scoped commutatorElement
 
 variable {W : Type} [CommGroup W] [Finite W] {A : Subgroup (MulAut W)} {t : MulAut W}
 
-private theorem w16g_odd_card_of_isElemAbelian {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {X : Subgroup (MulAut W)} (hX : IsElemAbelian p X) : Odd (Nat.card X) := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hX.isPGroup
-  rw [hn]
-  exact (hp.odd_of_ne_two hp2).pow
-
 omit [Finite W] in
 private theorem w16g_map_map_conj (U : Subgroup W) (g h : MulAut W) :
     (U.map h.toMonoidHom).map g.toMonoidHom = U.map (g * h).toMonoidHom := by
   rw [Subgroup.map_map]
   rfl
-
-omit [Finite W] in
-private theorem w16g_map_map_inv (U : Subgroup W) (g : MulAut W) :
-    (U.map g.toMonoidHom).map g⁻¹.toMonoidHom = U := by
-  rw [Subgroup.map_map]
-  have hcomp : g⁻¹.toMonoidHom.comp g.toMonoidHom = MonoidHom.id W := by
-    ext x
-    simp
-  rw [hcomp, Subgroup.map_id]
 
 omit [Finite W] in
 private theorem w16g_stableUnder_iSup_map_orbit {U₀ : Subgroup W}
@@ -72,7 +56,7 @@ theorem s13_eight_comps_rk (h : Cfg133 A t 3) (hI : IsIndivisible A) {z : MulAut
   obtain ⟨hXe, hXA, hXO, hcent⟩ := w16g_s13_eight_X_facts h hD
   have hW2 : ∀ w : W, w ^ 2 = 1 := fun w => by rw [pow_two]; exact h.hW w
   have hodd : Odd (Nat.card X) :=
-    w16g_odd_card_of_isElemAbelian Nat.prime_three (by norm_num) hXe
+    Inputs1719.SevenFour.h74_odd_card Nat.prime_three (by norm_num) hXe
   have hzpX : Subgroup.zpowers z ≤ X :=
     Subgroup.zpowers_le.mpr (Subgroup.subset_closure
       ⟨1, A.one_mem, z, Subgroup.mem_zpowers z, by group⟩)
@@ -83,7 +67,7 @@ theorem s13_eight_comps_rk (h : Cfg133 A t 3) (hI : IsIndivisible A) {z : MulAut
   have hcomm_stab : StableUnder A (commSub ⊤ X) :=
     stableUnder_commSub hXA (fun _ _ _ _ => Subgroup.mem_top _)
   have hsup : fixV X ⊔ commSub ⊤ X = ⊤ :=
-    CFSG.Quasithin.Asc81c.fixV_sup_commSub_eq_top' hW2 hodd
+    EmptyFaithfulMultiple.L15412.fixV_sup_commSub_eq_top hW2 hodd
   have hcommX_top : commSub ⊤ X = ⊤ := by
     rcases hI (fixV X) (commSub ⊤ X) hfix_stab hcomm_stab hsup with hfix | hcomm
     · exfalso
@@ -98,7 +82,7 @@ theorem s13_eight_comps_rk (h : Cfg133 A t 3) (hI : IsIndivisible A) {z : MulAut
     · exact hcomm
   have hO6sub : O6 ⊆ C := by
     rintro U ⟨g, hg, rfl⟩
-    exact map_mem_s13IsoComps (hXA g hg)
+    exact w16g_map_mem_s13IsoComps (hXA g hg)
       (fun x hx => by simpa only [inv_inv] using hXA g⁻¹ (A.inv_mem hg) x hx) hW6mem
   have hS1stab : StableUnder A S1 := w16g_stableUnder_iSup_map_orbit
   have hS2stab : StableUnder A S2 := by
@@ -110,7 +94,7 @@ theorem s13_eight_comps_rk (h : Cfg133 A t 3) (hI : IsIndivisible A) {z : MulAut
         (C := fun u => g u ∈ S2) hu' ?_ ?_ ?_
       · intro hU v hv
         have hmapC : U.map g.toMonoidHom ∈ C :=
-          map_mem_s13IsoComps (hXA g hg)
+          w16g_map_mem_s13IsoComps (hXA g hg)
             (fun x hx => by simpa only [inv_inv] using hXA g⁻¹ (A.inv_mem hg) x hx) hU.1
         have hmapnot : U.map g.toMonoidHom ∉ O6 := by
           intro hmem

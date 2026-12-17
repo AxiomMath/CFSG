@@ -285,10 +285,6 @@ theorem two_single_eq_sum_fun (i : Fin Tag.E8.rank) :
   funext k
   exact two_single_eq_sum i k
 
-theorem weyl_smul_zsmul (w : WeylGroup .E8) (c : ℤ) (v : Fin Tag.E8.rank → ℤ) :
-    w • (c • v) = c • (w • v) :=
-  smul_comm w c v
-
 theorem two_zsmul_injective {u v : Fin Tag.E8.rank → ℤ}
     (h : (2 : ℤ) • u = (2 : ℤ) • v) : u = v := by
   funext k
@@ -310,10 +306,10 @@ theorem frameStab_eight : frameStab 8 = ⊥ := by
         (2 : ℤ) • (Pi.single i 1 : Fin Tag.E8.rank → ℤ) := by
       rw [two_single_eq_sum_fun i, Finset.smul_sum]
       refine Finset.sum_congr rfl fun j _ => ?_
-      rw [weyl_smul_zsmul, hw' j]
+      rw [l6m5_smul_int, hw' j]
     have h3 : (2 : ℤ) • (w • (Pi.single i 1 : Fin Tag.E8.rank → ℤ)) =
         (2 : ℤ) • (Pi.single i 1 : Fin Tag.E8.rank → ℤ) := by
-      rw [← weyl_smul_zsmul, h2]
+      rw [← l6m5_smul_int, h2]
     simpa using two_zsmul_injective h3
   · intro hw
     rw [hw]

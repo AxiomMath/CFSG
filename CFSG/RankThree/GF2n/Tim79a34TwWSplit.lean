@@ -1,34 +1,13 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim79a34TwDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.RankThree.GF2n.Tim79a
 
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open
-
-theorem twistedWSplit_exists_mul_eq_of_mem_sup {G : Type} [Group G] {S T : Subgroup G}
-    (hcomm : ∀ a ∈ S, ∀ b ∈ T, a * b = b * a) {x : G} (hx : x ∈ S ⊔ T) :
-    ∃ a ∈ S, ∃ b ∈ T, a * b = x := by
-  let K : Subgroup G :=
-    { carrier := {x | ∃ a ∈ S, ∃ b ∈ T, a * b = x}
-      one_mem' := ⟨1, S.one_mem, 1, T.one_mem, mul_one 1⟩
-      mul_mem' := by
-        rintro _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-        refine ⟨a₁ * a₂, S.mul_mem ha₁ ha₂, b₁ * b₂, T.mul_mem hb₁ hb₂, ?_⟩
-        calc a₁ * a₂ * (b₁ * b₂) = a₁ * (a₂ * b₁) * b₂ := by group
-          _ = a₁ * (b₁ * a₂) * b₂ := by rw [hcomm a₂ ha₂ b₁ hb₁]
-          _ = a₁ * b₁ * (a₂ * b₂) := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, S.inv_mem ha, b⁻¹, T.inv_mem hb, ?_⟩
-        calc a⁻¹ * b⁻¹ = (b * a)⁻¹ := (mul_inv_rev b a).symm
-          _ = (a * b)⁻¹ := by rw [hcomm a ha b hb] }
-  have hK : S ⊔ T ≤ K :=
-    sup_le (fun a ha => ⟨a, ha, 1, T.one_mem, mul_one a⟩)
-      (fun b hb => ⟨1, S.one_mem, b, hb, one_mul b⟩)
-  exact hK hx
 
 theorem twistedWSplit_card_eq_mul {G : Type} [Group G] {W S T : Subgroup G}
     (hS : S ≤ W) (hT : T ≤ W) (hcomm : ∀ a ∈ S, ∀ b ∈ T, a * b = b * a)
@@ -54,7 +33,7 @@ theorem twistedWSplit_card_eq_mul {G : Type} [Group G] {W S T : Subgroup G}
       rfl
     · rintro ⟨x, hx⟩
       have hx' : x ∈ S ⊔ T := by rw [hsup]; exact hx
-      obtain ⟨a, ha, b, hb, hab⟩ := twistedWSplit_exists_mul_eq_of_mem_sup hcomm hx'
+      obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup' hcomm hx'
       exact ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, Subtype.ext hab⟩
   rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_prod]
 
@@ -76,7 +55,7 @@ theorem twistedWSplit_holds : TwistedWSplitStatement := by
     rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective, hW]
   have h2 : Nat.card ↥(conjSubgroup g V ⊓ wOf V H) = Nat.card ↥(V ⊓ wOf V H) := by
     rw [← hconj]
-    exact CFSG.CGT.Timmesfeld75.card_conjSubgroup g (V ⊓ wOf V H)
+    exact Stroth80.natCard_conjSubgroup g (V ⊓ wOf V H)
   rw [h1, h2]
 
 end CFSG.RankThree.GF2n.Tim79a

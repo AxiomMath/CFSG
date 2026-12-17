@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1G43Defs
 public import CFSG.LocalAnalysis.WeakClosure81.SevenOne
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -24,7 +25,7 @@ theorem s16c1G43_primGeom {M V : Subgroup G} {g : G} (hV : IsElemAbelian 2 V)
       b * v * b⁻¹ = v → v ∈ conjSubgroup M g) :
     PrimGeom M V g := by
   have hVM : V ≤ M := by rw [← hM]; exact Subgroup.le_normalizer
-  have hVg : IsElemAbelian 2 (conjSubgroup V g) := isElemAbelian_conjSubgroup' hV g
+  have hVg : IsElemAbelian 2 (conjSubgroup V g) := Quasithin.conjSubgroup_isElemAbelian hV g
   have hcardVg : Nat.card (conjSubgroup V g) = 64 := by
     rw [card_conjSubgroup' g V, hV64]
   have hNOf : NOf M V g = V ⊓ conjSubgroup V g := NOf_eq M V g hVM

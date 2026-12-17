@@ -11,13 +11,6 @@ open CFSG.Open CFSG.Blueprint.Fischer CFSG.Fischer
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem fischerEULocalClass_eq {X : Type} [Group X] (E : Set X) (e : X) :
-    fischerEULocalClass E e = LocalImages E e := by
-  ext y
-  constructor
-  · rintro ⟨f, hf, rfl⟩; exact ⟨f, hf, rfl⟩
-  · rintro ⟨f, hf, rfl⟩; exact ⟨f, hf, rfl⟩
-
 theorem localIso_open_image :
     (localIso.trans psuOpenEquiv) '' LocalImages D a = fischerEUTransvections := by
   rw [MulEquiv.coe_trans, Set.image_comp, localIso_image, psuOpenEquiv_image]
@@ -25,7 +18,7 @@ theorem localIso_open_image :
 theorem typeF22_open :
     fischerEUTypeF22 D := by
   refine ⟨a, a_mem_D, localIso.trans psuOpenEquiv, ?_⟩
-  rw [fischerEULocalClass_eq]
+  rw [Fischer.fischerEULocalClass_eq']
   exact localIso_open_image
 
 theorem localStructure_open

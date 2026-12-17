@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneU3StarGroups
 public import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.GroupTheory.LocalCores.Layer
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -121,27 +122,6 @@ theorem eq_bot_of_perfect_of_le_centralizer_of_twoSmall {K : Type} [Group K] [Fi
     exact mem_centralizer_singleton_iff.mp (hDt hd)
   exact eq_bot_of_perfect_of_centralizer_two_small hE ht fun U hU hUle hUt =>
     h2 U hU (le_inf hUt (hUle.trans (sup_le hED htD)))
-
-theorem centralizer_layer_eq_bot_of_pCore_eq_bot {K : Type} [Group K] [Finite K]
-    (hO : CFSG.pPrimeCore 2 K = ⊥) (h2 : CFSG.pCore 2 K = ⊥) :
-    centralizer ((CFSG.layer K : Subgroup K) : Set K) = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hF : CFSG.fittingSubgroup K = ⊥ := (CFSG.Fitting_eq_pcore K 2 hO).trans h2
-  have hgen : CFSG.generalizedFitting K = CFSG.layer K := by
-    rw [CFSG.generalizedFitting, hF, bot_sup_eq]
-  have hle : centralizer ((CFSG.layer K : Subgroup K) : Set K) ≤ CFSG.layer K :=
-    hgen ▸ CFSG.centralizer_generalizedFitting_le K
-  set Z := centralizer ((CFSG.layer K : Subgroup K) : Set K) with hZ
-  have hEc : (CFSG.layer K).Characteristic := CFSG.LocalCores.layer_characteristic (G := K)
-  have hEn : (CFSG.layer K).Normal := inferInstance
-  have hZn : Z.Normal := inferInstance
-  have hZc : IsMulCommutative Z := ⟨⟨fun a b => Subtype.ext <| by
-    have hb : (b : K) ∈ CFSG.layer K := hle b.2
-    exact (mem_centralizer_iff.mp a.2 b hb).symm⟩⟩
-  have hZnil : Group.IsNilpotent Z := inferInstance
-  have hZF : Z ≤ CFSG.fittingSubgroup K := le_sSup ⟨hZn, hZnil⟩
-  rw [hF] at hZF
-  exact le_bot_iff.mp hZF
 
 theorem layer_eq_sup_orbit_of_twoSmall {K : Type} [Group K] [Finite K]
     (hO : CFSG.pPrimeCore 2 K = ⊥) {t : K} (ht : t ^ 2 = 1) {D : Subgroup K}

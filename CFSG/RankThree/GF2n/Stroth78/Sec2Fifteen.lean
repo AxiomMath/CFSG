@@ -6,6 +6,7 @@ public import CFSG.LargeExtraspecial.OrthoF2Basic
 public import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
 public import CFSG.RankThree.GF2n.Stroth78.Sec2Eighteen
 public import CFSG.RankThree.GF2n.Stroth78.Sec2FourIFamily
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
@@ -303,7 +304,7 @@ theorem QaInterImage_CQ_eq_orthogonal (S : Setting z E F) {a : G} (haQ : a ∈ Q
         (Additive.ofMul (mkQbar S q)) = 0 :=
       (polar_q_eq_zero_iff S ⟨a, haQ⟩ q).mpr hcomm
     rw [hv']
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · simp
     · simpa using hB0
   · intro hv
@@ -371,12 +372,12 @@ theorem commSpace_le_span_of_w0 (S : Setting z E F) {a s : G}
     intro x hx
     rw [Submodule.mem_span_singleton] at hx
     obtain ⟨d, rfl⟩ := hx
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases d with rfl | rfl
+    rcases zmod2_cases d with rfl | rfl
     · simp
     · simp only [one_smul]
       rw [LinearMap.map_add, LinearMap.map_smul, hu0, smul_eq_mul, mul_one]
       change (B aV v) + (B aV v) = 0
-      exact CFSG.LargeExtraspecial.OrthoF2.zmod2_add_self _
+      exact Quasithin.G11.g12_add_self _
   have hvdecomp : v = (v + c • u0) + c • u0 := by
     rw [add_assoc, add_self_vec (ZMod 2), add_zero]
   have hsub : φ v = φ (v + c • u0) + c • φ u0 := by
@@ -494,7 +495,7 @@ theorem q_eq_zero_of_mem_commSpace_conjQbar (S : Setting z E F) {a s : G}
         commutator_mem_Q_of_mem_H hsH q.2⟩) := rfl
   have hq1 : qS S (Additive.ofMul (mkQbar S ⟨t, htQ⟩)) = 1 := by
     rw [htclass]
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases
+    rcases zmod2_cases
       (qS S (Additive.ofMul (mkQbar S ⟨⁅(q : G), s⁆,
         commutator_mem_Q_of_mem_H hsH q.2⟩))) with h | h
     · exact absurd h hqne
@@ -639,7 +640,7 @@ theorem eq_one_of_commSpace_eq_span_singular (S : Setting z E F) {s c : G}
       exact hc0 ((q_nondegenerate S).1 cV h)
     obtain ⟨y, hy⟩ := hex
     have hy1 : B cV y = 1 := by
-      rcases CFSG.RankThree.Literature.FSmith.zmod2_cases (B cV y) with h | h
+      rcases zmod2_cases (B cV y) with h | h
       · exact absurd h hy
       · exact h
     have hmem_y : σ y - y ∈ Submodule.span (ZMod 2) {cV} := by
@@ -653,7 +654,7 @@ theorem eq_one_of_commSpace_eq_span_singular (S : Setting z E F) {s c : G}
         exact sub_mem_commSpace σ cV
       obtain ⟨mu, hmu⟩ := Submodule.mem_span_singleton.mp hmem_c
       have h : σ cV = cV + mu • cV := by rw [hmu]; abel
-      rcases CFSG.RankThree.Literature.FSmith.zmod2_cases mu with rfl | rfl
+      rcases zmod2_cases mu with rfl | rfl
       · simpa using h
       · exfalso
         have h0 : σ cV = 0 := by
@@ -731,7 +732,7 @@ theorem finrank_commSpace_eq_two (S : Setting z E F) {a s : G}
     exact haV0 ((q_nondegenerate S).1 aV h)
   obtain ⟨u0, hu0ne⟩ := hex
   have hu0 : B aV u0 = 1 := by
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases (B aV u0) with h | h
+    rcases zmod2_cases (B aV u0) with h | h
     · exact absurd h hu0ne
     · exact h
   have hle : commSpace (conjQbar S ⟨s, hsH⟩) ≤

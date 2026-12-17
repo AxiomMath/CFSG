@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuCzMatchCore
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuCzMatchModel
+import Certificates.Kernel.GMS78.W107
+import CFSG.Shared.Sporadic.Bridge.Common
 
 public section
 
@@ -255,7 +257,7 @@ end Checks
 section Card
 
 theorem card_czJ0_ge : 2048 ≤ Nat.card czJ0 := by
-  obtain ⟨hfi, hidx0⟩ := czm_sub_index
+  obtain ⟨hfi, hidx0⟩ := CertificateChecks.KernelGMS78.czm_index
   set H : Subgroup P12 :=
     Subgroup.closure (PresentedGroup.of '' {j : Fin sub9.length | j.val < 6}) with hH
   have hsubs : ∀ w ∈ (subsetOf sub9.length [0, 1, 2, 3, 4, 5]).map fun x => [(x, true)],

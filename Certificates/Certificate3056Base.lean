@@ -6,6 +6,7 @@ public import Certificates.Kernel.MonsterB.Six3056K
 public import CFSG.Certificates.Kernel.MonsterB.QFormSound
 public import CFSG.Certificates.Kernel.MonsterB.U6OrbSound
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs
 
 @[expose] public section
 
@@ -21,8 +22,6 @@ theorem kMat : ∀ k < 20, mat k = CFSG.KC.U6Orb.packL 22 (cRows k).toList ∧ (
 
 theorem kRoot : (List.range 6).all (fun t => rowOf root6 t == zBasis[t]!) = true := by
   decide +kernel
-
-theorem orN_succ (m : ℕ) (f : ℕ → ℕ) : orN (m + 1) f = Nat.lor (f m) (orN m f) := rfl
 
 theorem encL_cons (x : ℕ) (L : List ℕ) : encL (x :: L) = x % 2 ^ 22 + 2 ^ 22 * encL L := rfl
 
@@ -62,16 +61,14 @@ theorem encL_orN (a : ℕ → ℕ) (h : ∀ t < 6, a t < 2 ^ 22) :
     encL ((List.range 6).map a) = orN 6 (fun t => Nat.shiftLeft (a t) (Nat.mul 22 t)) :=
   (orN_encL a 6 h).symm
 
-theorem rowOf_lt (n t : ℕ) : rowOf n t < 2 ^ 22 := Nat.mod_lt _ (by positivity)
-
 theorem fget_rowOf (n t : ℕ) : fget n t 22 = rowOf n t := by
-  rw [CFSG.KC.U6Orb.fget_eq, rowOf, Nat.shiftRight_eq_div_pow, Nat.mul_comm]
+  rw [CFSG.KC.U6.Snd.fget_eq, rowOf, Nat.shiftRight_eq_div_pow, Nat.mul_comm]
 
 theorem act6R_eq {k : ℕ} (hk : k < 20) (n : ℕ) : act6 k n = act6R k n := by
   obtain ⟨hm, hs, hb⟩ := kMat k hk
   have hrow : ∀ t, CFSG.Monster.B.Co2.Native.actD 22 (cRows k) (rowOf n t) =
       actB TT k (fget n t 22) := fun t => by
-    rw [fget_rowOf, actB_eq kTab hk (rowOf_lt n t), hm, CFSG.KC.U6Orb.actD_eq_actK hs hb]
+    rw [fget_rowOf, actB_eq kTab hk (CFSG.Monster.B.TwoA.Co2Inv.rowOf_lt n t), hm, CFSG.KC.U6Orb.actD_eq_actK hs hb]
   rw [act6, act6R, encL_orN _ (fun t _ => by
     rw [CFSG.KC.U6Orb.actD_eq_actK hs hb]
     exact actK_lt _ _)]

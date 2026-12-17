@@ -43,6 +43,7 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate120
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -67,26 +68,18 @@ theorem zPsi_weyl : ∀ i γ, IsRoot .G2 γ → ∀ c : F, zW F i * zPsi γ c * 
     zPsi ((RootSystem.ofCartan (g2Datum F).isFiniteType (g2Datum F).divisible).refl i γ) c :=
   fun i _ hγ c => zW_conj_zPsi i hγ c
 
-theorem single_zero_eq_hexRoot : (Pi.single (0 : Fin 2) 1 : Fin 2 → ℤ) = hexRoot 5 := by
-  funext k
-  fin_cases k <;> decide
-
-theorem single_one_eq_hexRoot : (Pi.single (1 : Fin 2) 1 : Fin 2 → ℤ) = hexRoot 0 := by
-  funext k
-  fin_cases k <;> decide
-
 theorem zPsi_rankOne : ∀ i : Fin 2,
     ExtendsToHom (g2Datum F).rootGroup {Pi.single i 1, -Pi.single i 1} (g2PhiOf (zPsi (F := F)))
   | 0 => g2_extendsToHom_rankOne zPsi (0 : Fin 2) g2Long
       (fun c => (g2Long_sl2Upper c).trans ((zPsi_pos 5 c).symm.trans
-        (congrArg (fun γ => zPsi γ c) single_zero_eq_hexRoot.symm)))
+        (congrArg (fun γ => zPsi γ c) ARS.CaseH.Coords.single_zero_eq.symm)))
       (fun c => (g2Long_sl2Lower c).trans ((zPsi_neg 5 c).symm.trans
-        (congrArg (fun γ => zPsi (-γ) c) single_zero_eq_hexRoot.symm)))
+        (congrArg (fun γ => zPsi (-γ) c) ARS.CaseH.Coords.single_zero_eq.symm)))
   | 1 => g2_extendsToHom_rankOne zPsi (1 : Fin 2) g2Short
       (fun c => (g2Short_sl2Upper c).trans ((zPsi_pos 0 c).symm.trans
-        (congrArg (fun γ => zPsi γ c) single_one_eq_hexRoot.symm)))
+        (congrArg (fun γ => zPsi γ c) ARS.CaseH.Coords.single_one_eq.symm)))
       (fun c => (g2Short_sl2Lower c).trans ((zPsi_neg 0 c).symm.trans
-        (congrArg (fun γ => zPsi (-γ) c) single_one_eq_hexRoot.symm)))
+        (congrArg (fun γ => zPsi (-γ) c) ARS.CaseH.Coords.single_one_eq.symm)))
 
 theorem zPsi_gen :
     Subgroup.closure (⋃ γ ∈ (g2Datum F).roots, Set.range (g2PhiOf (zPsi (F := F)) γ)) = ⊤ := by
@@ -144,22 +137,6 @@ end Frame
 
 section Iso
 
-theorem exists_ne_zero_ne_one_of_three_le {K : Type} [Field K] (hK : 3 ≤ Nat.card K) :
-    ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by
-  by_contra! h
-  have hs : Function.Surjective fun b : Bool => if b then (1 : K) else 0 := fun t => by
-    by_cases ht : t = 0
-    · exact ⟨false, by simp [ht]⟩
-    · exact ⟨true, by simp [h t ht]⟩
-  have := Nat.card_le_card_of_surjective _ hs
-  rw [Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at this
-  omega
-
-theorem charP_two_of_card {K : Type} [Field K] [Finite K] {f : ℕ} (hK : Nat.card K = 2 ^ f) :
-    CharP K 2 := by
-  have := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card]; exact hK)
-
 theorem three_le_two_pow {f : ℕ} (hf : 2 ≤ f) : 3 ≤ 2 ^ f :=
   le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hf)
 
@@ -213,7 +190,7 @@ theorem exists_cayleyGroup_of_chevalleyExceptionalModel {X : Type} [Group X] {f 
     have h1 : f = 1 := by omega
     rw [h1] at hq
     norm_num at hq
-  have := charP_two_of_card hK
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨e'⟩ := nonempty_cayleyGroup_mulEquiv_adjointQuotient hK hf
   exact ⟨hf, K, inferInstance, inferInstance, inferInstance, hK, ⟨e.trans e'.symm⟩⟩
 
@@ -236,3 +213,29 @@ theorem exists_cayleyGroup_of_model_center_eq_bot {L : Type} [Group L] {f : ℕ}
 end Iso
 
 end CFSG.Quasithin.B42G2Id
+
+end
+
+namespace CFSG.Quasithin.H13.Ch4.FFG2
+
+public theorem center_quasithinG2_eq_bot {F : Type} [Field F] [Finite F] {m : ℕ} (hm : 2 ≤ m)
+    (hF : Nat.card F = 2 ^ m) : Subgroup.center ↥(CFSG.Open.quasithinG2 F) = ⊥ := by
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
+  obtain ⟨c, hc0, hc1⟩ := exists_ne_zero_ne_one_of_three_le (K := F)
+    (hF ▸ CFSG.Quasithin.B42G2Id.three_le_two_pow hm)
+  have hZc : Subgroup.center ↥(CFSG.Quasithin.Explicit.cayleyGroup F) = ⊥ :=
+    CFSG.Quasithin.A318Excl.center_cayleyGroup_eq_bot hc0 hc1
+  have e₀ : ↥(CFSG.Open.quasithinG2 F) ≃* ↥(CFSG.Quasithin.Explicit.cayleyGroup F) :=
+    MulEquiv.subgroupCongr CFSG.Quasithin.G11.P3G2.quasithinG2_eq_cayleyGroup
+  rw [eq_bot_iff]
+  intro x hx
+  have hx' : e₀ x ∈ Subgroup.center ↥(CFSG.Quasithin.Explicit.cayleyGroup F) := by
+    rw [Subgroup.mem_center_iff] at hx ⊢
+    intro y
+    obtain ⟨y', rfl⟩ := e₀.surjective y
+    rw [← map_mul, ← map_mul, hx y']
+  rw [hZc, Subgroup.mem_bot, map_eq_one_iff _ e₀.injective] at hx'
+  rw [Subgroup.mem_bot]
+  exact hx'
+
+end CFSG.Quasithin.H13.Ch4.FFG2

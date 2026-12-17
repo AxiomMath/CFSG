@@ -22,7 +22,7 @@ theorem dgtWord_prod {G : Type*} [Monoid G] (d : ℕ → G) (k : ℕ) :
 theorem fusK_idx {n w m : ℕ} {D H : List ℕ} {XA XB : ℕ} {FI FC FE : List ℕ} {k : ℕ}
     (h : fusK n w m D H XA XB FI FC FE k = true) : getS FI k < lenS H := by
   unfold fusK at h
-  rw [strictB_apply, strictB_apply, strictB_apply, strictB_apply, strictB_apply] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   exact Nat.le_of_ble_eq_true ((bAnd_iff _ _).1 h).1
 
 theorem fusK_sound {n w : ℕ} (hn : n < 16777216) (hw : n + 1 < 2 ^ w) {D H : List ℕ}
@@ -35,14 +35,14 @@ theorem fusK_sound {n w : ℕ} (hn : n < 16777216) (hw : n + 1 < 2 ^ w) {D H : L
       (getS FC k ≠ 0 → g * ((dgtWord k).map d).prod * g⁻¹ = xb ^ getS FE k) ∧
       (getS FE k = 1 ∨ getS FE k = 2) := by
   unfold fusK at h
-  rw [strictB_apply, strictB_apply, strictB_apply, strictB_apply, strictB_apply] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨-, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h3, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h4, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h5, h6⟩ := (bAnd_iff _ _).1 h
   have hn32 : n < 2 ^ 32 := lt_trans hn (by norm_num)
-  have hgi := prep_inv h5 hg
+  have hgi := Suz27216.suzPrep_inv h5 hg
   have hdk := posWordK_rep hn hw (G := getS D) (σ := d) (wd := dgtWord k)
     (fun l hl => hd l (mem_dgtWord hl))
   have hl := prep_pcomp hn32 hg (prep_pcomp hn32 hdk hgi)
@@ -61,14 +61,14 @@ theorem fusK_sound {n w : ℕ} (hn : n < 16777216) (hw : n + 1 < 2 ^ w) {D H : L
   · have e : Nat.beq (getS FC k) 0 = true := by rw [h0]; rfl
     rw [e] at hl
     rw [mul_assoc]
-    exact prep_unique hl (hc XA xa hxa)
+    exact Suz27216.suzPrep_eq hl (hc XA xa hxa)
   · have e : Nat.beq (getS FC k) 0 = false := by
       cases hb : Nat.beq (getS FC k) 0
       · rfl
       · exact absurd (Nat.eq_of_beq_eq_true hb) h0
     rw [e] at hl
     rw [mul_assoc]
-    exact prep_unique hl (hc XB xb hxb)
+    exact Suz27216.suzPrep_eq hl (hc XB xb hxb)
 
 end CFSG.KC.OrbRow
 

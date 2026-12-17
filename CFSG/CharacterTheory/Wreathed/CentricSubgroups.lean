@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.OriginalCoordinates
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -56,7 +57,7 @@ theorem abelian_centric_base_intersection (m : ℕ) (hm : 1 < m)
     obtain ⟨⟨c, d, f⟩, hcoord⟩ := (coordinateEquiv m).symm.surjective w
     change element m c d f = w at hcoord
     have hf : f = 1 := by
-      rcases swap_exponent_cases f with h | h
+      rcases zmod2_cases f with h | h
       · exact False.elim (hout (by rw [← hcoord, element_mem_base, h]))
       · exact h
     rw [hf] at hcoord
@@ -91,7 +92,7 @@ theorem subgroup_outside_exists (m : ℕ) (P : Subgroup (Wreath m))
   obtain ⟨⟨i, j, e⟩, rfl⟩ := (coordinateEquiv m).symm.surjective g
   change element m i j e ∈ P at hg
   change element m i j e ∈ baseSubgroup m
-  rcases swap_exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · simp
   · exact False.elim (h ⟨i, j, hg⟩)
 
@@ -105,7 +106,7 @@ theorem subgroup_base_cosets (m : ℕ) (P : Subgroup (Wreath m))
     change element m c d e ∈ P at hg
     change element m c d e ∈ P ⊓ baseSubgroup m ∨
       ∃ b ∈ P ⊓ baseSubgroup m, element m c d e = b * element m i j 1
-    rcases swap_exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · exact Or.inl ⟨hg, by simp⟩
     · refine Or.inr ⟨element m c d 1 * (element m i j 1)⁻¹,
         ⟨P.mul_mem hg (P.inv_mem hw), ?_⟩, ?_⟩

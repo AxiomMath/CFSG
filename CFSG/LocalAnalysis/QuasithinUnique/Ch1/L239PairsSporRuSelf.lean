@@ -1,9 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporRuFin
-public import Certificates.Certificate4097
 public import CFSG.Sporadic.Schreier.RuCentralizer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import Certificates.Kernel.SporSch.Ru.Self4097
+public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporRuSelfInputs
 
 public section
 
@@ -13,22 +14,17 @@ open CFSG.Sporadic.RuSchreier CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.
   CFSG.Certificates.Native Equiv
 open scoped Pointwise
 
-theorem ruSBlock_check :
-    (∀ j < 4, ∀ i < 6, imgSorted ruSGensA[j]! (ruCBlockList i) =
-      ruCBlockList (ruSBlockArr j)[i]!) ∧ (∀ j < 4, ∀ i < 6, (ruSBlockArr j)[i]! < 6) :=
-  Certificates.certificate4097
-
 @[expose] def ruSPi (j : ℕ) (i : Fin 6) : Fin 6 :=
   ⟨(ruSBlockArr j)[(i : ℕ)]! % 6, Nat.mod_lt _ (by norm_num)⟩
 
 theorem ruSPi_val {j : ℕ} (hj : j < 4) (i : Fin 6) :
     ((ruSPi j i : Fin 6) : ℕ) = (ruSBlockArr j)[(i : ℕ)]! :=
-  Nat.mod_eq_of_lt (ruSBlock_check.2 j hj i i.2)
+  Nat.mod_eq_of_lt (CertificateChecks.KernelSporSch.RuSelf.facts.2 j hj i i.2)
 
 theorem ruSGen_block {j : ℕ} (hj : j < 4) (i : Fin 6) :
     ruSGens.getD j 1 • ruCBlock i = ruCBlock (ruSPi j i) := by
   have himg := (ruCBlock_pointList i.2).img (rep_ruSGens j hj)
-  rw [ruCBlock, ← himg.2, ruSBlock_check.1 j hj i i.2, ruCBlock, ruSPi_val hj]
+  rw [ruCBlock, ← himg.2, CertificateChecks.KernelSporSch.RuSelf.facts.1 j hj i i.2, ruCBlock, ruSPi_val hj]
 
 theorem rep_ruCBlockHom_S {j : ℕ} (hj : j < 4) :
     Rep 6 (ruSBlockArr j) (ruCBlockHom ⟨ruSGens.getD j 1, ruSGens_memC' j⟩) := by
@@ -91,17 +87,6 @@ theorem ruS_block_image :
     rintro t (rfl | rfl)
     · exact Subgroup.subset_closure ⟨⟨ruSGens.getD 2 1, getD_mem_ruSGens 2 (by norm_num)⟩, h2⟩
     · exact Subgroup.subset_closure ⟨⟨ruSGens.getD 3 1, getD_mem_ruSGens 3 (by norm_num)⟩, h3⟩
-
-theorem eq_one_or_of_mem_zpowers_ruZ {x : Perm (Fin 4060)} (hx : x ∈ Subgroup.zpowers ruZ) :
-    x = 1 ∨ x = ruZ := by
-  have hord : orderOf ruZ = 2 := orderOf_eq_prime ruZ_sq ruZ_ne_one
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  rw [← zpow_mod_orderOf, hord]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    simp [h]
-  · right
-    simp [h]
 
 theorem comm_ruZ_of_normalizes {g : Perm (Fin 4060)} (hg : ∀ s ∈ ruS, g * s * g⁻¹ ∈ ruS)
     (hg' : ∀ s ∈ ruS, g⁻¹ * s * g ∈ ruS) : g * ruZ = ruZ * g := by

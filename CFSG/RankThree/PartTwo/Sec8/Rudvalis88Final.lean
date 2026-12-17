@@ -24,7 +24,7 @@ theorem item88_of_partner (h48 : Sec4.Item4_8) (h418 : Item418Theta) (h45 : Sec4
     (h83 : Item83) (hF : KF84Field) (hL82 : Item82TwoList) : Item88 := by
   have h84 : Pair84A := pair84A_of h418 hF
   have hPG := partnerGamma88_of h83 h45 h418 hL82
-  have h47 := Hering88C.inputs47ClassesD4_holds
+  have h47 := Sec4.inputs47ClassesD4_holds
   have hG2 := Hering88F.g2TwoCentThreeSolvable_holds
   exact item88_of_step h48 h418 hF
     (Hering88E.kF88Step_of_case1ClassB h45 h84 h83 hF

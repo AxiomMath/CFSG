@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsHyp
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC7Eseven
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 

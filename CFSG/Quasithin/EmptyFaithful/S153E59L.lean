@@ -17,31 +17,6 @@ section Card
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem tildeOf_self_eq_bot (Z : Subgroup G) : tildeOf Z Z = ⊥ := by
-  ext y
-  rw [Subgroup.mem_bot]
-  constructor
-  · intro hy
-    obtain ⟨x, hxZ, rfl⟩ := mem_secImg.1 hy
-    exact secMk_eq_one_iff.2 hxZ
-  · rintro rfl
-    exact one_mem _
-
-omit [Finite G] in
-theorem card_tilde_mul {Z B : Subgroup G} (hZ : Nat.card Z = 2) (hZB : Z ≤ B)
-    (hBN : B ≤ Subgroup.normalizer (Z : Set G)) :
-    Nat.card ↥(tildeOf Z B) * 2 = Nat.card B := by
-  have h := relIndex_secImg (A := Subgroup.normalizer (Z : Set G)) (B := Z) (T := Z) (H := B)
-    le_rfl hZB hBN
-  have hbot : secImg (Subgroup.normalizer (Z : Set G)) Z Z = ⊥ := tildeOf_self_eq_bot Z
-  rw [hbot, Subgroup.relIndex_bot_left] at h
-  have e := Subgroup.relIndex_mul_card Z B
-  rw [inf_eq_left.2 hZB, hZ] at e
-  change Nat.card ↥(secImg (Subgroup.normalizer (Z : Set G)) Z B) * 2 = Nat.card B
-  rw [h]
-  exact e
-
 end Card
 
 section EData
@@ -91,16 +66,16 @@ theorem card_E (c : Chain15358 cx N₁ N₂ g s y t₁) : Nat.card ↥(Egp153 T 
   have h8 : (quasithinOmegaOneCenter T).relIndex (Egp153 T M V₁ Mc y) = 2 ^ 3 :=
     relIndex_eq_two_pow hsq (by rw [hm, hs])
   have e := Subgroup.relIndex_mul_card (quasithinOmegaOneCenter T) (Egp153 T M V₁ Mc y)
-  rw [inf_eq_left.2 hZE, h8, card_Z cx] at e
+  rw [inf_eq_left.2 hZE, h8, S153E57.Z_card cx] at e
   omega
 
 theorem card_Et (c : Chain15358 cx N₁ N₂ g s y t₁) :
     Nat.card ↥(conjSubgroup (Egp153 T M V₁ Mc y) t₁) = 16 := by
-  rw [card_conjSubgroup', card_E cx c]
+  rw [S153E.card_conjSubgroup153, card_E cx c]
 
 theorem card_tilde_E (c : Chain15358 cx N₁ N₂ g s y t₁) :
     Nat.card ↥(tildeOf (quasithinOmegaOneCenter T) (Egp153 T M V₁ Mc y)) = 8 := by
-  have h := card_tilde_mul (card_Z cx) c.h56.E_sing.1
+  have h := card_tilde_mul (S153E57.Z_card cx) c.h56.E_sing.1
     ((E_le_U.trans (U_le_Mc cx)).trans cx.hF.H_normalizes_V₁)
   rw [card_E cx c] at h
   omega
@@ -108,7 +83,7 @@ theorem card_tilde_E (c : Chain15358 cx N₁ N₂ g s y t₁) :
 theorem card_tilde_Et (c : Chain15358 cx N₁ N₂ g s y t₁) :
     Nat.card ↥(tildeOf (quasithinOmegaOneCenter T) (conjSubgroup (Egp153 T M V₁ Mc y) t₁)) = 8 := by
   have ht : t₁ ∈ Mc := S153E.T_le_Mc cx c.ht₁.1
-  have h := card_tilde_mul (card_Z cx) (Z_le_Et cx ht c.h56.E_sing.1)
+  have h := card_tilde_mul (S153E57.Z_card cx) (Z_le_Et cx ht c.h56.E_sing.1)
     (((Et_le_U ht).trans (U_le_Mc cx)).trans cx.hF.H_normalizes_V₁)
   rw [card_Et cx c] at h
   omega
@@ -146,8 +121,8 @@ theorem card_V0_le (hyN : y ∈ Subgroup.normalizer (VZ T M : Set G)) :
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
     exact (Z_central cx ((conj_Z_le_VZ cx hyN |>.trans (VZ_le_Mc cx)) hw) hz)
-  have h := card_sup_mul_card_inf_of_normalizes hZc
-  rw [card_Z cx, card_conjSubgroup', card_Z cx] at h
+  have h := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hZc
+  rw [S153E57.Z_card cx, S153E.card_conjSubgroup153, S153E57.Z_card cx] at h
   have hpos : 0 < Nat.card ↥(quasithinOmegaOneCenter T ⊓ conjSubgroup (quasithinOmegaOneCenter T) y) :=
     Nat.card_pos
   nlinarith
@@ -155,7 +130,7 @@ theorem card_V0_le (hyN : y ∈ Subgroup.normalizer (VZ T M : Set G)) :
 theorem card_tilde_V0_le (hyN : y ∈ Subgroup.normalizer (VZ T M : Set G)) :
     Nat.card ↥(tildeOf (quasithinOmegaOneCenter T)
       (quasithinOmegaOneCenter T ⊔ conjSubgroup (quasithinOmegaOneCenter T) y)) ≤ 2 := by
-  have h := card_tilde_mul (card_Z cx) (le_sup_left : quasithinOmegaOneCenter T ≤ _)
+  have h := card_tilde_mul (S153E57.Z_card cx) (le_sup_left : quasithinOmegaOneCenter T ≤ _)
     ((V0_le_Mc cx hyN).trans cx.hF.H_normalizes_V₁)
   have h4 := card_V0_le cx hyN
   omega

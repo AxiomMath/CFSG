@@ -47,17 +47,17 @@ theorem apply_blockConj_mulVec (x : GL (Fin r) K × GL (Fin s) K) (v : Fin n →
 theorem det_blockConj (x : GL (Fin r) K × GL (Fin s) K) :
     ((blockConj β x : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).det =
       (x.1 : Matrix (Fin r) (Fin r) K).det * (x.2 : Matrix (Fin s) (Fin s) K).det := by
-  have h1 : Matrix.toLin' ((blockConj β x : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
-      β.symm.toLinearMap ∘ₗ ((Matrix.toLin' (x.1 : Matrix (Fin r) (Fin r) K)).prodMap
-        (Matrix.toLin' (x.2 : Matrix (Fin s) (Fin s) K))) ∘ₗ β.toLinearMap := by
+  have h1 : ((blockConj β x : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).mulVecLin =
+      β.symm.toLinearMap ∘ₗ (((x.1 : Matrix (Fin r) (Fin r) K)).mulVecLin.prodMap
+        ((x.2 : Matrix (Fin s) (Fin s) K)).mulVecLin) ∘ₗ β.toLinearMap := by
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, blockConj_mulVec]
+    rw [Matrix.mulVecLin_apply, blockConj_mulVec]
     rfl
-  rw [← LinearMap.det_toLin', h1]
-  have h2 := LinearMap.det_conj ((Matrix.toLin' (x.1 : Matrix (Fin r) (Fin r) K)).prodMap
-    (Matrix.toLin' (x.2 : Matrix (Fin s) (Fin s) K))) β.symm
+  rw [← Matrix.det_mulVecLin, h1]
+  have h2 := LinearMap.det_conj (((x.1 : Matrix (Fin r) (Fin r) K)).mulVecLin.prodMap
+    ((x.2 : Matrix (Fin s) (Fin s) K)).mulVecLin) β.symm
   rw [LinearEquiv.symm_symm] at h2
-  rw [h2, LinearMap.det_prodMap, LinearMap.det_toLin', LinearMap.det_toLin']
+  rw [h2, LinearMap.det_prodMap, Matrix.det_mulVecLin, Matrix.det_mulVecLin]
 
 theorem blockConj_injective : Function.Injective (blockConj β) := by
   intro x y hxy

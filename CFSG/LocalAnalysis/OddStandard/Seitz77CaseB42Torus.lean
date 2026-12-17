@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB41Main
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB42Abs
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB42Alg
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB42A5
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -110,7 +111,7 @@ theorem CaseB.exists_torus (c : CaseB A R t) (F : c.Factors M₁ M₂) (P : Prod
     have hcomK : x * (a₀ : G) * x⁻¹ * (a₀ : G)⁻¹ ∈ centralizer (c.W : Set G) := by
       have hcomW' : x * (a₀ : G) * x⁻¹ * (a₀ : G)⁻¹ ∈ c.W := hcomW
       refine mem_centralizer_iff.mpr fun h hh => ?_
-      exact L34.comm_of_isElemAbelian c.W_elem hh hcomW'
+      exact LocalAnalysis.RankThreeTheoremC.parity_comm c.W_elem hh hcomW'
     have hker : π (y * ya * y⁻¹ * ya⁻¹) = 1 := by
       rw [hπk]
       simpa [hx, hya] using hcomK

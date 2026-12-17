@@ -3,6 +3,8 @@ module
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Background.E6TwentyFiveB
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -119,7 +121,7 @@ theorem exists_notTwoCtx (h621 : E621Stmt) {T M V U L X : Subgroup G}
         have hc := hYcomm i₀ j₀ (Ne.symm hj₀) y hy z hz
         show y * z * y⁻¹ = z
         rw [hc, mul_inv_cancel_right]
-    have h1 := Asc81c.commSub_map_conj (Y j₀) y
+    have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Infra_commSub_top_map_conj (Y j₀) y
     rw [hYj, (hVi j₀).1] at h1
     have h2 : y v ∈ (Vs j₀).map y.toMonoidHom := ⟨v, hv, rfl⟩
     rw [← h1] at h2
@@ -173,7 +175,7 @@ theorem exists_notTwoCtx (h621 : E621Stmt) {T M V U L X : Subgroup G}
       have hSN : S ≤ Subgroup.normalizer (V : Set G) := hS.1.trans hKN
       have hA1 : autI hV S ≠ ⊥ := (autI_eq_bot_iff hV hSN).not.2 hSC
       have hA2 : IsPGroup 2 (autI hV S) := B6.isPGroup_autOn hS.2.1 V
-      obtain ⟨t, htS, ht2⟩ := E3.exists_orderOf_two_of_isPGroup hA2 hA1
+      obtain ⟨t, htS, ht2⟩ := ABGTheoremB.exists_orderOf_eq_two hA2 hA1
       have htM : t ∈ autI hV M := autI_mono hV (hS.1.trans inf_le_left) htS
       have htj : ∀ v ∈ Vs j₀, t v = v := by
         intro v hv
@@ -196,7 +198,7 @@ theorem exists_notTwoCtx (h621 : E621Stmt) {T M V U L X : Subgroup G}
       have hj' : j = j₀ := by
         rcases hj₀all j with hji | hjj
         · exfalso
-          have h1 := Asc81c.commSub_map_conj (Y j₀) t
+          have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Infra_commSub_top_map_conj (Y j₀) t
           rw [hj, (hVi j).1, (hVi j₀).1, hmapj, hji] at h1
           apply hVne j₀
           rw [← hVdisj, h1, inf_idem]
@@ -215,7 +217,7 @@ theorem exists_notTwoCtx (h621 : E621Stmt) {T M V U L X : Subgroup G}
       rw [hk'] at hk
       have hti : ∀ v ∈ Vs i₀, t v ∈ Vs i₀ := by
         intro v hv
-        have h1 := Asc81c.commSub_map_conj (Y i₀) t
+        have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Infra_commSub_top_map_conj (Y i₀) t
         rw [hk, (hVi i₀).1] at h1
         have h2 : t v ∈ (Vs i₀).map t.toMonoidHom := ⟨v, hv, rfl⟩
         rw [← h1] at h2
@@ -281,14 +283,14 @@ theorem exists_notTwoCtx (h621 : E621Stmt) {T M V U L X : Subgroup G}
         (hA2.to_le (Subgroup.zpowers_le.2 htS)) (Subgroup.zpowers_ne_bot.2 ht1)
       omega
     refine (iInf₂_le (K ⊓ Subgroup.centralizer (V : Set G))
-      ⟨inf_le_left, B2F.le_normalizer_inf Subgroup.le_normalizer
-        (B2F.le_normalizer_centralizer hKN), fun h2 => ?_⟩).trans (inf_le_inf_right _ inf_le_left)
+      ⟨inf_le_left, LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
+        (B6.le_normalizer_centralizer hKN), fun h2 => ?_⟩).trans (inf_le_inf_right _ inf_le_left)
     exact hS.2.2 (h2.trans (Subgroup.relIndex_dvd_of_le_left K (le_inf hS.1 hSC)))
   have hXodd : Odd (Nat.card (autI hV X)) := by
     rw [hX3]
     decide
   have hjX : Vs j₀ ⊓ commSub ⊤ (autI hV X) = ⊥ := by
-    have h1 := Asc81c.fixV_inf_commSub_eq_bot' hW hXodd
+    have h1 := EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hXodd
     rw [eq_bot_iff] at h1 ⊢
     exact (inf_le_inf_right _ hjfix).trans h1
   have hcommX := map_valHom_commSub_eq hV hXN
@@ -317,7 +319,7 @@ theorem exists_notTwoCtx (h621 : E621Stmt) {T M V U L X : Subgroup G}
     rw [← hr, hn2, hW'1] at h1
     exact absurd (Nat.cast_le.1 h1) (by norm_num)
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm h.isElemAbelian ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian ha hb
   have hVNL : V ≤ Subgroup.normalizer (L : Set G) := fun v hv =>
     hNL v ⟨h.inM.2 (h.le hv), Subgroup.le_normalizer hv⟩
       (Subgroup.centralizer_le_normalizer _
@@ -361,13 +363,13 @@ theorem mem_normalizer_of_ctx (hc : NotTwoCtx T M V U L X hV Y Vs i₀ j₀ u) (
     (hK : CFSG.conjugate K g = K ∨ ⁅CFSG.conjugate K g, K⁆ = ⊥) :
     g ∈ Subgroup.normalizer (K : Set G) := by
   rcases hK with he | hcomm
-  · exact BenderBranch.conjugate_eq_iff_mem_normalizer.1 he
+  · exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.1 he
   · exfalso
     apply hLM
     have hKgH : CFSG.conjugate K g ≤
         Subgroup.centralizer (((Vs j₀).map (E3.valHom hV) : Subgroup G) : Set G) := by
       intro x hx
-      have h1 : g * x * g⁻¹ ∈ K := BenderBranch.mem_conjugate_iff.1 hx
+      have h1 : g * x * g⁻¹ ∈ K := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.1 hx
       have e : x = g⁻¹ * (g * x * g⁻¹) * g := by group
       rw [e]
       exact mul_mem (mul_mem (inv_mem hgH) (hKH h1)) hgH
@@ -381,7 +383,7 @@ theorem mem_normalizer_of_ctx (hc : NotTwoCtx T M V U L X hV Y Vs i₀ j₀ u) (
         (h1.trans (Subgroup.centralizer_le (hc.comm_le.trans hLK)))
     intro l hl
     have hl' : g⁻¹ * l * g ∈ CFSG.conjugate K g :=
-      BenderBranch.mem_conjugate_iff.2
+      ComponentClassification.SolAltLit.mem_conjugate_iff_conj.2
         (by rw [show g * (g⁻¹ * l * g) * g⁻¹ = l by group]; exact hLK hl)
     have he : l = g * (g⁻¹ * l * g) * g⁻¹ := by group
     rw [he]
@@ -504,7 +506,7 @@ theorem e625NotTwoBlock_of (h68 : E68Stmt) (hNQ : E625NotTwoBlockNQ) (h621 : E62
   have hLfam : L ∈ lFamily Q := cComp_subset_lFamily hQU hLcU
   have hLH₂ : L ≤ H₂ := hLU.trans (Subgroup.centralizer_le hc.le_U)
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm h.isElemAbelian ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian ha hb
   have hpc : pCoreOf 2 H₂ ≠ ⊥ := by
     have hV₂1 : V₂ ≠ ⊥ := hc.gamma.2.1
     intro h0
@@ -561,14 +563,14 @@ theorem e625NotTwoBlock_of (h68 : E68Stmt) (hNQ : E625NotTwoBlockNQ) (h621 : E62
       hLL₂ hq
     subst hL₂L
     have hLb₂ : IsBlock2 H₂ L₂ :=
-      ⟨hLb.1, hLH₂, A5.C25.subgroupOf_isSubnormal_of_open (subnormal_of_mem_cComp hL₂)⟩
+      ⟨hLb.1, hLH₂, ClassicalInvolution.Q3.M.isSubnormal_subgroupOf_top' (subnormal_of_mem_cComp hL₂)⟩
     have hN : ∀ g ∈ M, g ∈ H₂ → g ∈ Subgroup.normalizer (L₂ : Set G) := fun g hgM hgH => by
       refine mem_normalizer_of_ctx hc hLM le_rfl hLH₂ hgM hgH ?_
       by_cases he : CFSG.conjugate L₂ g = L₂
       · exact Or.inl he
       · right
         have hH : H₂.map (MulAut.conj g⁻¹).toMonoidHom = H₂ := by
-          have := (BenderBranch.conjugate_eq_iff_mem_normalizer (H := H₂) (g := g)).2
+          have := (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff (H := H₂) (g := g)).2
             (Subgroup.le_normalizer hgH)
           exact this
         have hcc : CFSG.conjugate L₂ g ∈ cComp H₂ := by
@@ -576,7 +578,7 @@ theorem e625NotTwoBlock_of (h68 : E68Stmt) (hNQ : E625NotTwoBlockNQ) (h621 : E62
           rwa [hH] at this
         have hb : IsBlock2 H₂ (CFSG.conjugate L₂ g) :=
           ⟨Lin2.IsShort2.map_equiv hLb.1 (MulAut.conj g⁻¹), le_of_mem_cComp hcc,
-            A5.C25.subgroupOf_isSubnormal_of_open (subnormal_of_mem_cComp hcc)⟩
+            ClassicalInvolution.Q3.M.isSubnormal_subgroupOf_top' (subnormal_of_mem_cComp hcc)⟩
         have h1 := C1Pack.commutator_eq_bot_of_quasisimple hLb₂ hqL hb (Ne.symm he)
         rw [Subgroup.commutator_comm]
         exact h1

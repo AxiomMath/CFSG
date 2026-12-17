@@ -5,6 +5,8 @@ public import Certificates.Kernel.EvenBN.CNtEq
 public import Certificates.Kernel.EvenBN.Lists
 import CFSG.Certificates.Kernel.Common.Harness
 public import Certificates.Certificate7050Base
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -68,7 +70,7 @@ theorem all_of_chunks {f : Nat → Bool} {L : List Nat} : ∀ (k m : Nat), L.len
 
 theorem starKs_eq (L : List Nat) : starKs L = L.all fun k => starK2 Wt (TAux.F 0) (PN k) := by
   unfold starKs
-  simp only [KernelEvenBN.strictB_app]
+  simp only [CFSG.KS.PF.strictB_eqP]
 
 theorem starK_all : (CNtC.all fun k => starK2 Wt (TAux.F 0) (PN k)) = true := by
   have h := all_of_chunks (f := fun k => starK2 Wt (TAux.F 0) (PN k)) (L := CNtC) 12 0
@@ -95,7 +97,7 @@ theorem sqKf_eq {T : Nat} {u : Nat → Nat} {a : Array Nat} (ha : ∀ i < 1755, 
     sqKf T u = eqA 1755 (compA 1755 a a) (unpack 1755 11 T) := by
   unfold sqKf
   refine allN_eq_eqA fun i hi => ?_
-  rw [CFSG.Monster.B.Co2.compA_get hi, ha i hi, ha _ (hr i hi), unpack_getT hi, Nat.beq_eq]
+  rw [OddCore.compA_get hi, ha i hi, ha _ (hr i hi), unpack_getT hi, Nat.beq_eq]
 
 theorem commKf_eq {W : Nat} (cW : C W) {u : Nat → Nat} {a : Array Nat}
     (ha : ∀ i < 1755, a[i]! = u i) (hr : ∀ i < 1755, u i < 1755) :
@@ -103,7 +105,7 @@ theorem commKf_eq {W : Nat} (cW : C W) {u : Nat → Nat} {a : Array Nat}
   obtain ⟨-, -, -, rW⟩ := canonK_facts cW
   unfold commKf
   refine allN_eq_eqA fun i hi => ?_
-  rw [CFSG.Monster.B.Co2.compA_get hi, CFSG.Monster.B.Co2.compA_get hi, ha i hi,
+  rw [OddCore.compA_get hi, OddCore.compA_get hi, ha i hi,
     unpack_getT (hr i hi), unpack_getT hi, ha _ (rW i hi), Nat.beq_eq]
 
 theorem uwuKf_eq {W : Nat} (cW : C W) {u : Nat → Nat} {a : Array Nat}
@@ -113,7 +115,7 @@ theorem uwuKf_eq {W : Nat} (cW : C W) {u : Nat → Nat} {a : Array Nat}
   obtain ⟨-, -, -, rW⟩ := canonK_facts cW
   unfold uwuKf
   refine allN_eq_eqA fun i hi => ?_
-  rw [CFSG.Monster.B.Co2.compA_get hi, ha i hi, CFSG.Monster.B.Co2.compA_get (hr i hi),
+  rw [OddCore.compA_get hi, ha i hi, OddCore.compA_get (hr i hi),
     unpack_getT (hr i hi), ha _ (rW _ (hr i hi)), unpack_getT hi, Nat.beq_eq]
 
 theorem starKf_eq {W : Nat} (cW : C W) (hw : starWit = unpack 1755 11 W) {u : Nat → Nat}
@@ -129,13 +131,13 @@ theorem tits_star_check_0 : starCheck = true := by
   have h := starK_all
   unfold starCheck
   rw [cnt_eq, List.all_map, aux_eq, ← h]
-  refine all_congr_mem fun k hk => ?_
+  refine CFSG.all_eq_of fun k hk => ?_
   obtain ⟨-, -, -, rc⟩ := canonK_facts (cnt_canon k hk)
   simp only [Function.comp_apply]
   unfold starK2
   rw [starKf_eq cW hw (fun i hi => unpack_getT hi) rc,
     starKf_eq cW hw (u := fun i => pg 11 (mask 11) (TAux.F 0) (pg 11 (mask 11) (PN k) i))
-      (fun i hi => by rw [CFSG.Monster.B.Co2.compA_get hi, unpack_getT hi, unpack_getT (rc i hi)])
+      (fun i hi => by rw [OddCore.compA_get hi, unpack_getT hi, unpack_getT (rc i hi)])
       (fun i hi => rA _ (rc i hi))]
 
 end CertificateChecks.Batch27000
@@ -143,8 +145,5 @@ end CertificateChecks.Batch27000
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate27000 : Certificates.TitsAschbacherStar.starCheck = true := by
-  exact CertificateChecks.Batch27000.tits_star_check_0
 
 end Certificates

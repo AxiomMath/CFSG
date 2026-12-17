@@ -4,6 +4,8 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.LinearAlgebra.Dimension.FreeAndStrongRankCondition
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -11,24 +13,6 @@ namespace CFSG.RankThree.PartTwo.Sec17.Ronan1724BFT
 
 open Module
 open scoped commutatorElement
-
-theorem commutatorElement_pow_three_eq_one {G : Type*} [Group G] {x y : G} (hx : x ^ 3 = 1)
-    (hzx : Commute ⁅x, y⁆ x) (_hzy : Commute ⁅x, y⁆ y) : ⁅x, y⁆ ^ 3 = 1 := by
-  set z := ⁅x, y⁆ with hz
-  have hcy : MulAut.conj x y = z * y := by
-    rw [MulAut.conj_apply, hz, commutatorElement_def]
-    group
-  have hcz : MulAut.conj x z = z := by
-    rw [MulAut.conj_apply, ← hzx.eq, mul_inv_cancel_right]
-  have hpow : ∀ n : ℕ, (MulAut.conj x ^ n) y = z ^ n * y := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [pow_succ', MulAut.mul_apply, ih, map_mul, map_pow, hcz, hcy, pow_succ, mul_assoc]
-  have h3 := hpow 3
-  rw [← map_pow, hx, map_one, MulAut.one_apply] at h3
-  exact mul_eq_right.mp h3.symm
 
 variable {K M : Type*} [Field K] [AddCommGroup M] [Module K M]
 
@@ -286,26 +270,12 @@ theorem false_of_heisenberg_vec [FiniteDimensional K M] (h3 : (3 : K) ≠ 0)
     apply h3
     linear_combination hpoly
 
-theorem gl_mul_apply (a b : LinearMap.GeneralLinearGroup K M) (v : M) :
-    ((a * b : LinearMap.GeneralLinearGroup K M) : M →ₗ[K] M) v =
-      (a : M →ₗ[K] M) ((b : M →ₗ[K] M) v) := rfl
-
-theorem gl_injective (a : LinearMap.GeneralLinearGroup K M) :
-    Function.Injective (a : M →ₗ[K] M) := by
-  intro u v h
-  have key : ∀ w : M,
-      ((a⁻¹ : LinearMap.GeneralLinearGroup K M) : M →ₗ[K] M) ((a : M →ₗ[K] M) w) = w := fun w => by
-    rw [← gl_mul_apply, inv_mul_cancel]
-    rfl
-  have h' := congrArg ((a⁻¹ : LinearMap.GeneralLinearGroup K M) : M →ₗ[K] M) h
-  rwa [key, key] at h'
-
 theorem false_of_gl_heisenberg [FiniteDimensional K M] (h3 : (3 : K) ≠ 0)
     (hdim : finrank K M ≤ 5) {x y g : LinearMap.GeneralLinearGroup K M} (hx : x ^ 3 = 1)
     (hzx : Commute ⁅x, y⁆ x) (hzy : Commute ⁅x, y⁆ y) (hz1 : ⁅x, y⁆ ≠ 1)
     (hg : g * ⁅x, y⁆ * g⁻¹ = ⁅x, y⁆⁻¹) : False := by
   set z := ⁅x, y⁆ with hz
-  have hz3 : z ^ 3 = 1 := commutatorElement_pow_three_eq_one hx hzx hzy
+  have hz3 : z ^ 3 = 1 := commutator_cube_eq_one hx hzx hzy
   have hxy : x * y = y * (x * z) := by
     have h1 : x * y = z * y * x := by
       rw [hz, commutatorElement_def]

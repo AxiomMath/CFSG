@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.HeringRootsU58Model
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -282,7 +283,7 @@ theorem exists_blk {v : Fin 4 → ZMod 3} {Q : Type*} [Group Q]
           simp only [map_mul, mU_mul]
           rw [blkM_mul_of_sat (satBlock_fibre (isBlockDiag_of_mem_centralizer_δ (hf x)) κ),
             Matrix.det_mul] }
-    exact perfect_hom_trivial hQ Fdet q
+    exact StandardType.GGHalf.perfect_hom_eq_one hQ Fdet q
   have hunit := unitary_blkM (isBlockDiag_of_mem_centralizer_δ (hf q))
     ((mem_SUI_iff _).mp (f q).2).2 κ
   have hinv := mul_eq_one_comm.mp hunit

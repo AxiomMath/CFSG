@@ -11,7 +11,12 @@ public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Algebra.Group.Subgroup.ZPowers.Lemmas
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.GroupTheory.Perm.Support
+public import Mathlib.GroupTheory.Perm.Support.Basic
+public import Mathlib.GroupTheory.Perm.Support.Disjoint
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public import Mathlib.GroupTheory.Perm.Support.NoncommProd
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -126,7 +131,7 @@ theorem prod_coeffVec [Finite K] (hK : Nat.card K = 4) {ω : K}
 noncomputable def torLift [Finite K] (hK : Nat.card K = 4) {ω : K}
     (hω : ω ^ 2 + ω + 1 = 0) (x : sumZeroSubgroup) :
     ↥(LargeEvenSUGroup (Fin 6) K (2 ^ 1)) :=
-  ⟨TauCeti.diagGL (coeffVec hK hω (x : Multiplicative (Fin 6 → ZMod 3))), by
+  ⟨Matrix.GeneralLinearGroup.diagonal (coeffVec hK hω (x : Multiplicative (Fin 6 → ZMod 3))), by
     rw [mem_SU_iff (fieldDataFour hK)]
     constructor
     · rw [← Matrix.GeneralLinearGroup.val_det_apply, TauCeti.det_diagGL]
@@ -148,7 +153,7 @@ noncomputable def torHom [Finite K] (hK : Nat.card K = 4) {ω : K}
     change Matrix.IsDiag (((torLift hK hω x : ↥(LargeEvenSUGroup (Fin 6) K (2 ^ 1))) :
       GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K)
     simp only [torLift]
-    rw [TauCeti.diagGL_coe]
+    rw [Matrix.GeneralLinearGroup.coe_diagonal_apply]
     exact Matrix.isDiag_diagonal
       (fun i => (coeffVec hK hω (x : Multiplicative (Fin 6 → ZMod 3)) i : K))⟩
   map_one' := by
@@ -156,15 +161,15 @@ noncomputable def torHom [Finite K] (hK : Nat.card K = 4) {ω : K}
     change LargeEvenProjMk _ (torLift hK hω 1) = 1
     have h1 : torLift hK hω 1 = 1 := by
       apply Subtype.ext
-      change TauCeti.diagGL (coeffVec hK hω (1 : Multiplicative (Fin 6 → ZMod 3))) = 1
+      change Matrix.GeneralLinearGroup.diagonal (coeffVec hK hω (1 : Multiplicative (Fin 6 → ZMod 3))) = 1
       rw [show coeffVec hK hω (1 : Multiplicative (Fin 6 → ZMod 3)) = 1 from
         map_one (coeffVec hK hω), map_one]
     rw [h1, map_one]
   map_mul' x y := by
     have hlift : torLift hK hω (x * y) = torLift hK hω x * torLift hK hω y := by
       apply Subtype.ext
-      change TauCeti.diagGL (coeffVec hK hω ((x * y : sumZeroSubgroup) : _)) =
-        TauCeti.diagGL (coeffVec hK hω (x : _)) * TauCeti.diagGL (coeffVec hK hω (y : _))
+      change Matrix.GeneralLinearGroup.diagonal (coeffVec hK hω ((x * y : sumZeroSubgroup) : _)) =
+        Matrix.GeneralLinearGroup.diagonal (coeffVec hK hω (x : _)) * Matrix.GeneralLinearGroup.diagonal (coeffVec hK hω (y : _))
       have hc : coeffVec hK hω ((x * y : sumZeroSubgroup) : Multiplicative (Fin 6 → ZMod 3)) =
           coeffVec hK hω (x : Multiplicative (Fin 6 → ZMod 3)) *
             coeffVec hK hω (y : Multiplicative (Fin 6 → ZMod 3)) :=
@@ -221,7 +226,7 @@ theorem torHom_eq_one_iff (x : ↥sumZeroSubgroup) :
       have h := congrArg (fun g : GL (Fin 6) K =>
         ((g : Matrix (Fin 6) (Fin 6) K) i i)) hc
       have h' : (c : K) = (coeffVec hK hω (x : Multiplicative (Fin 6 → ZMod 3)) i : K) := by
-        simp only [torLift, TauCeti.diagGL_coe, Matrix.GeneralLinearGroup.coe_scalar,
+        simp only [torLift, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.GeneralLinearGroup.coe_scalar,
           Matrix.scalar_apply, Matrix.diagonal_apply_eq] at h
         exact h
       exact Units.ext h'.symm
@@ -249,9 +254,9 @@ theorem torHom_eq_one_iff (x : ↥sumZeroSubgroup) :
           (Matrix.diagonal (fun i =>
             (coeffEquiv hK hω (Multiplicative.ofAdd c) : K))) i j := by
         rw [show ((torLift hK hω x : ↥(LargeEvenSUGroup (Fin 6) K (2 ^ 1))) :
-            GL (Fin 6) K) = TauCeti.diagGL
+            GL (Fin 6) K) = Matrix.GeneralLinearGroup.diagonal
               (coeffVec hK hω (x : Multiplicative (Fin 6 → ZMod 3))) from rfl]
-        rw [TauCeti.diagGL_coe]
+        rw [Matrix.GeneralLinearGroup.coe_diagonal_apply]
         by_cases hij : i = j
         · subst hij
           rw [Matrix.diagonal_apply_eq, Matrix.diagonal_apply_eq]
@@ -287,7 +292,7 @@ theorem torHom_surjective : Function.Surjective (torHom hK hω) := by
   obtain ⟨t, ht⟩ := TauCeti.mem_diagonalTorus_iff_exists_diagGL.mp hdiag
   have hdetmat : ((A : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K).det = 1 :=
     ((mem_SU_iff (fieldDataFour hK)).mp A.2).1
-  rw [← ht, TauCeti.diagGL_coe, Matrix.det_diagonal] at hdetmat
+  rw [← ht, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.det_diagonal] at hdetmat
   let x : Fin 6 → ZMod 3 := fun i =>
     Multiplicative.toAdd ((coeffEquiv hK hω).symm (t i))
   have hxcoe : ∀ i, coeffEquiv hK hω (Multiplicative.ofAdd (x i)) = t i := by
@@ -314,7 +319,7 @@ theorem torHom_surjective : Function.Surjective (torHom hK hω) := by
   change LargeEvenProjMk _ (torLift hK hω xS) = a.1
   have hxst : torLift hK hω xS = A := by
     apply Subtype.ext
-    change TauCeti.diagGL (coeffVec hK hω (Multiplicative.ofAdd x)) = (A : GL (Fin 6) K)
+    change Matrix.GeneralLinearGroup.diagonal (coeffVec hK hω (Multiplicative.ofAdd x)) = (A : GL (Fin 6) K)
     rw [← ht]
     congr 1
     funext i
@@ -610,9 +615,9 @@ theorem torHom_conj (σ : Equiv.Perm (Fin 6)) (x : ↥sumZeroSubgroup) :
     (torLift hK hω (permX σ x) : GL (Fin 6) K)
   rw [coe_permGLSU]
   rw [show (torLift hK hω x : GL (Fin 6) K) =
-      TauCeti.diagGL (coeffVec hK hω (x : Multiplicative (Fin 6 → ZMod 3))) from rfl]
+      Matrix.GeneralLinearGroup.diagonal (coeffVec hK hω (x : Multiplicative (Fin 6 → ZMod 3))) from rfl]
   rw [show (torLift hK hω (permX σ x) : GL (Fin 6) K) =
-      TauCeti.diagGL (coeffVec hK hω (permX σ x : Multiplicative (Fin 6 → ZMod 3)))
+      Matrix.GeneralLinearGroup.diagonal (coeffVec hK hω (permX σ x : Multiplicative (Fin 6 → ZMod 3)))
       from rfl]
   rw [TauCeti.mul_diagGL_of_coe_eq_permMatrix (g := TauCeti.permutationGL σ) (π := σ⁻¹)
     (TauCeti.permutationGL_coe _)]
@@ -1164,3 +1169,31 @@ theorem O₃_threeA_count : (O₃.filter (fun u => u.1 = u.2.1)).card = 3 := by 
 end CFSG.StandardType.USixTwo.OrbitProof
 
 end
+
+namespace CFSG.StandardType.E6QTwo
+
+public theorem isPGroup_torU {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4) :
+    IsPGroup 3 (USixTwo.torU K) := by
+  obtain ⟨ω, hω⟩ := LocalAnalysis.GLTheoremA.u42_exists_cube_root hK
+  rw [isPGroup_iff_pow_pow_eq_one]
+  intro x
+  exact ⟨1, Subtype.ext (by
+    simpa using congrArg Subtype.val (USixTwo.ModuleProof.torU_pow_three hK hω x))⟩
+
+end CFSG.StandardType.E6QTwo
+
+namespace CFSG.StandardType.E6QTwo
+
+public theorem not_isCyclic_torU {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4) :
+    ¬ IsCyclic (USixTwo.torU K) := by
+  intro hcyc
+  have := hcyc
+  obtain ⟨ω, hω⟩ := LocalAnalysis.GLTheoremA.u42_exists_cube_root hK
+  have hdvd : Monoid.exponent ↥(USixTwo.torU K) ∣ 3 :=
+    Monoid.exponent_dvd_of_forall_pow_eq_one fun g =>
+      USixTwo.ModuleProof.torU_pow_three hK hω g
+  rw [IsCyclic.exponent_eq_card, USixTwo.card_torU hK] at hdvd
+  have hle : 3 ^ 4 ≤ 3 := Nat.le_of_dvd (by norm_num) hdvd
+  norm_num at hle
+
+end CFSG.StandardType.E6QTwo

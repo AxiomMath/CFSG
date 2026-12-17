@@ -10,6 +10,7 @@ public import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
 public import CFSG.GH74.KGroups.NativeChecks2
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Certificates.Kernel.SporSch.ChainKRepsL
 
 public section
 
@@ -81,7 +82,7 @@ theorem img_word {wd : List Int} {P : Nat} (hw : abOK wd = true)
     (h : Nat.beq (abWordK 45 6 (mask 6) (pidn 45 6) (P45Q.S 0) (P45Q.SI 0) (P45Q.S 1) (P45Q.SI 1)
       wd) P = true) :
     imageList (evalCodes [x45, y45] wd) = (unpack 45 6 P).toList := by
-  rw [abWordK_rep szOK' imgX imgY pX pY hw, Nat.eq_of_beq_eq_true h]
+  rw [SporSch.MOC.abWordK_rep' szOK' imgX imgY pX pY hw, Nat.eq_of_beq_eq_true h]
 
 theorem imgOne : imageList (1 : Equiv.Perm (Fin 45)) = (unpack 45 6 One).toList := by
   decide +kernel
@@ -158,7 +159,8 @@ theorem hR : invReps.length = P45CL.length ∧ ∀ j < P45CL.length,
     imageList (invReps.getD j 1) =
       (unpack 45 6 (P45CL.getD j (0, 0, 0, [], [], [], [])).2.2.1).toList := by
   refine ⟨by decide, fun j hj => ?_⟩
-  have hj2 : j < 2 := by simpa [P45CL] using hj
+  have hL : P45CL.length = 2 := by decide
+  have hj2 : j < 2 := hL ▸ hj
   interval_cases j
   · exact imgRep0
   · exact imgRep1
@@ -168,7 +170,7 @@ theorem cover : repsOK 45 (pairTables x45 y45) (pairTables x45⁻¹ y45⁻¹)
       repSizes 45 (pairTables x45 y45) (pairTables x45⁻¹ y45⁻¹)
         (invReps.map toTable) 1000 = [45, 270] ∧
       (invReps.map toTable).all (ordTest 45 2) = true := by
-  obtain ⟨h1, h2, h3⟩ := chainK_reps tX_eq tY_eq szOK' clsOK' disjOK hR (by norm_num)
+  obtain ⟨h1, h2, h3⟩ := SporSch.MOC.chainK_reps' tX_eq tY_eq szOK' clsOK' disjOK hR (by norm_num)
     (X := cosetOrderTables QP45 1 2) (by rw [cosetX]; decide) neOK (by norm_num)
   exact ⟨h1, h2.trans (by decide), h3⟩
 

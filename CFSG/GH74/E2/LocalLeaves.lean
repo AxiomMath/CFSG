@@ -119,7 +119,7 @@ theorem exists_c_of_beta (hComp : ComponentList) (hD3 : K0Data3) {G : Type} [Gro
   have hnorm : b ∈ normalizer (K : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro x
-    have h := AS16.mem_conjugate_iff' K b x
+    have h := OddStandard.SmallF3.Omega.mem_conjugate_iff K b x
     rw [hconj] at h
     exact h
   obtain ⟨φ, hφ⟩ : ∃ φ : MulAut ↥K, φ = K.normalizerMonoidHom ⟨b, hnorm⟩ := ⟨_, rfl⟩

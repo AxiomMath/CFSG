@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S25Exit
 public import CFSG.ClassicalInvolution.SmallCases.SectionalFourBranch
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafOddB
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -19,16 +20,12 @@ open CFSG.ComponentClassification.CatLeafProof (GLS3OddFamilyInput lieOrderFormu
   GLS3OddFamilyInput .G2 ∧ GLS3OddFamilyInput .trialityD4 ∧ GLS3OddFamilyInput .PSp ∧
     GLS3OddFamilyInput .PSL ∧ GLS3OddFamilyInput .PSU ∧ GLS3OddFamilyInput .twistedG2
 
-theorem statedLieAdmissible_of_lieModel {G : Type} [Group G] {t : StatedLieTag} {n p f : ℕ}
-    (h : LieModel G t n p f) (_ht : t ≠ .twistedB2) : StatedLieAdmissible t n p f :=
-  CFSG.Blueprint.LieModel.admissible h
-
 theorem false_of_lieModel_clause {t : StatedLieTag} (hF : GLS3OddFamilyInput t) {G : Type}
     [Group G] [Finite G] [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) {n p f : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (ht : t ≠ .twistedB2) (h : LieModel G t n p f) {K : Subgroup G}
     {z : G} (hK : Hat2A7.IsClassical2A7 ⊤ K z) : False :=
   Hat2A7E5.false_of_lieModel_of_classical2A7 hF lieOrderFormulasInput
-    (fixedTwoComponentsQuasisimple_of_oddLieType hnab (oddLieType_of_lieModel h hp hp2 ht)) hnab hp
+    (fixedTwoComponentsQuasisimple_of_oddLieType hnab (OddStandard.oddLieType_of_lieModel_odd h hp hp2 ht)) hnab hp
     hp2 (statedLieAdmissible_of_lieModel h ht) h hK
 
 theorem a7ExitTF4_of_gh74 (hLy : NoNonsolvableClassical (NativeSporadic.Carrier .Ly))

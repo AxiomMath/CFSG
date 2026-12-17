@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem19Cfg
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -30,23 +33,7 @@ theorem exists_centralizer_conjSub_eq {X : Subgroup G}
     calc g * m * z = g * (m * z) := by group
       _ = g * (g⁻¹ * z * g * m) := by rw [this]
       _ = z * (g * m) := by group
-  · rw [conjSub_mul, conjSub_eq_of_mem_normalizer' hm]
-
-omit [Finite G] in
-theorem inv_mul_mem_of_relIndex_two {A B : Subgroup G} (hA : A.relIndex B = 2) {x y : G}
-    (hx : x ∈ B) (hy : y ∈ B) (hxA : x ∉ A) (hyA : y ∉ A) : x⁻¹ * y ∈ A := by
-  have hidx : (A.subgroupOf B).index = 2 := hA
-  have key := (Subgroup.mul_mem_iff_of_index_two hidx (a := (⟨x, hx⟩ : ↥B)⁻¹)
-    (b := ⟨y, hy⟩)).mpr
-  have hx' : (⟨x, hx⟩ : ↥B)⁻¹ ∉ A.subgroupOf B := by
-    rw [Subgroup.inv_mem_iff, Subgroup.mem_subgroupOf]
-    exact hxA
-  have hy' : (⟨y, hy⟩ : ↥B) ∉ A.subgroupOf B := by
-    rw [Subgroup.mem_subgroupOf]
-    exact hyA
-  have := key (iff_of_false hx' hy')
-  rw [Subgroup.mem_subgroupOf] at this
-  simpa using this
+  · rw [conjSub_mul, zl_conjSub_eq hm]
 
 theorem mem_pCoreOf_of_commutator_mem {X : Subgroup G} (hX : CharTwo X) {z : G}
     (hXz : X ≤ Subgroup.centralizer ({z} : Set G)) (hz2 : z ^ 2 = 1) {x : G} (hx : x ∈ X)
@@ -151,12 +138,6 @@ theorem mem_pCoreOf_of_commutator_mem {X : Subgroup G} (hX : CharTwo X) {z : G}
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hCX hCN hC2
   exact hCle ⟨hx, hcomm⟩
 
-omit [Finite G] in
-theorem centralizer_zpowers_eq (z : G) :
-    Subgroup.centralizer ((Subgroup.zpowers z : Subgroup G) : Set G) =
-      Subgroup.centralizer ({z} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
 namespace Hyp611Nat
 
 theorem exists_conj_eq_ZS (h : Hyp611Nat G T M L V n) {z z' : G} (hz : z ∈ ch6ZS T L V)
@@ -190,7 +171,7 @@ theorem exists_conj_eq_ZS (h : Hyp611Nat G T M L V n) {z z' : G} (hz : z ∈ ch6
       hcc, hc']
   have h1 := h.data.E.injective (Multiplicative.toAdd.injective hconj)
   have h2 := congrArg Subtype.val h1
-  rw [conjAct_apply_coe] at h2
+  rw [Ch4.G2Ru.conjAct_apply_coe] at h2
   exact h2
 
 theorem exists_conjSub_T_le_centralizer (h : Hyp611Nat G T M L V n) {z : G}
@@ -198,9 +179,9 @@ theorem exists_conjSub_T_le_centralizer (h : Hyp611Nat G T M L V n) {z : G}
     ∃ d ∈ L ⊓ Subgroup.normalizer (ch6ZS T L V : Set G),
       conjSub d⁻¹ T ≤ Subgroup.centralizer ({z} : Set G) := by
   have hZel : IsElemAbelian 2 (ch6ZS T L V) :=
-    B2F.isElemAbelian_mono inf_le_left h.toHyp611.isElemAbelian
+    Fan86.Sigma3.elem_mono inf_le_left h.toHyp611.isElemAbelian
   have hZT : ch6ZS T L V ≤ T := inf_le_left.trans h.toHyp611.le_T
-  have hne := inf_omegaOneCenter_ne_bot h.sylow.1 hZel hZT h.T_le_normalizer_ZS h.ZS_ne_bot
+  have hne := Vol2.Ch11.SecS.inf_omegaOneCenter_ne_bot' h.sylow.1 hZel hZT h.T_le_normalizer_ZS h.ZS_ne_bot
   obtain ⟨⟨z₀, hz₀Z, hz₀Ω⟩, hz₀1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hne
   have hz₀1' : z₀ ≠ 1 := fun h0 => hz₀1 (Subtype.ext h0)
   have hz₀C : z₀ ∈ Subgroup.centralizer (T : Set G) :=
@@ -262,7 +243,7 @@ theorem commutator_VB_F :
   have hZcard : Nat.card (ch6ZS T L V) = 4 := by rw [h.toHyp611Nat.card_ZS, hn]; norm_num
   have hVcard : Nat.card V = 16 := by
     rw [h.toHyp611Nat.natural.card_eq, hn]; norm_num
-  have hZE : Nat.card (conjSub y (ch6ZS T L V)) = 4 := by rw [card_conjSub', hZcard]
+  have hZE : Nat.card (conjSub y (ch6ZS T L V)) = 4 := by rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub, hZcard]
   have hZVB : ch6ZS T L V ≤ V ⊓ (conjClosure V H ⊓ Subgroup.normalizer (conjSub y V : Set G)) :=
     le_inf inf_le_left c.ZS_le_B
   have h1 : ⁅V ⊓ (conjClosure V H ⊓ Subgroup.normalizer (conjSub y V : Set G)),
@@ -322,7 +303,7 @@ theorem commutator_VB_F :
     omega
   have hcardVB : Nat.card ↥(V ⊓ (conjClosure V H ⊓ Subgroup.normalizer (conjSub y V : Set G))) =
       8 := by
-    have := card_mul_relIndex_of_le
+    have := card_mul_relIndex'
       (inf_le_left : V ⊓ (conjClosure V H ⊓ Subgroup.normalizer (conjSub y V : Set G)) ≤ V)
     rw [hVB2, hVcard] at this
     omega

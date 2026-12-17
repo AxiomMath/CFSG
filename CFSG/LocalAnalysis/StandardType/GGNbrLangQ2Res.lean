@@ -20,7 +20,7 @@ open CFSG CFSG.Assembly
         IsMulCommutative
           ((((ggBsAut hN).range).map (kgInducedAut θ)).comap (TableB.linConjAut (Fin d) K))
 
-private lemma l02qj9_linConjAut_eq_one_scalar {d : ℕ} (hd : 2 ≤ d) {K : Type} [Field K]
+public lemma l02qj9_linConjAut_eq_one_scalar {d : ℕ} (hd : 2 ≤ d) {K : Type} [Field K]
     {A : GL (Fin d) K} (hA : TableB.linConjAut (Fin d) K A = 1) :
     A ∈ (Matrix.GeneralLinearGroup.scalar (Fin d)).range := by
   classical

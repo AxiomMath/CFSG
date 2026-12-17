@@ -46,7 +46,7 @@ theorem a2l_false_of_m11 {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (e : S ≃* NativeSporadic.M11) {σ : MulAut S} {P : Subgroup S}
     (h : ProperFixedComponent σ P) (hS : TCSmall (↥P ⧸ Open.fusionZStar ↥P)) : False := by
   have hd := SporSmall.card_dvd_fixed h
-  rw [CatFC.card_fixedSubgroup_m11 e (SporSmall.orderOf_eq_two h)] at hd
+  rw [CatFC.card_fixedSubgroup_m11 e (GrSLit.L34Sec5S.orderOf_eq_two_of_properFixedComponent h)] at hd
   exact a2l_not_dvd_of_tcSmall hS (by decide) hd
 
 end M11
@@ -58,7 +58,7 @@ theorem a2l_false_of_m12 {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (e : S ≃* NativeSporadic.M12) {σ : MulAut S} {P : Subgroup S}
     (h : ProperFixedComponent σ P) (hS : TCSmall (↥P ⧸ Open.fusionZStar ↥P)) : False := by
   have hd := SporSmall.card_dvd_fixed h
-  rcases CatFC.card_fixedSubgroup_m12 e (SporSmall.orderOf_eq_two h) with hc | hc | hc <;>
+  rcases CatFC.card_fixedSubgroup_m12 e (GrSLit.L34Sec5S.orderOf_eq_two_of_properFixedComponent h) with hc | hc | hc <;>
     (rw [hc] at hd; exact a2l_not_dvd_of_tcSmall hS (by decide) hd)
 
 end M12
@@ -70,7 +70,7 @@ theorem a2l_false_of_m22 {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (e : S ≃* NativeSporadic.M22) {σ : MulAut S} {P : Subgroup S}
     (h : ProperFixedComponent σ P) (hS : TCSmall (↥P ⧸ Open.fusionZStar ↥P)) : False := by
   have hd := SporSmall.card_dvd_fixed h
-  rcases SporFix.card_fixedSubgroup_m22 e (SporSmall.orderOf_eq_two h) with hc | hc | hc <;>
+  rcases SporFix.card_fixedSubgroup_m22 e (GrSLit.L34Sec5S.orderOf_eq_two_of_properFixedComponent h) with hc | hc | hc <;>
     (rw [hc] at hd; exact a2l_not_dvd_of_tcSmall hS (by decide) hd)
 
 end M22
@@ -82,7 +82,7 @@ theorem a2l_false_of_m23 {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (e : S ≃* NativeSporadic.M23) {σ : MulAut S} {P : Subgroup S}
     (h : ProperFixedComponent σ P) (hS : TCSmall (↥P ⧸ Open.fusionZStar ↥P)) : False := by
   have hd := SporSmall.card_dvd_fixed h
-  rw [SporFix.card_fixedSubgroup_m23 e (SporSmall.orderOf_eq_two h)] at hd
+  rw [SporFix.card_fixedSubgroup_m23 e (GrSLit.L34Sec5S.orderOf_eq_two_of_properFixedComponent h)] at hd
   exact a2l_not_dvd_of_tcSmall hS (by decide) hd
 
 end M23
@@ -94,7 +94,7 @@ theorem a2l_false_of_m24 {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (e : S ≃* NativeSporadic.M24) {σ : MulAut S} {P : Subgroup S}
     (h : ProperFixedComponent σ P) (hS : TCSmall (↥P ⧸ Open.fusionZStar ↥P)) : False := by
   have hd := SporSmall.card_dvd_fixed h
-  rcases SporFix.card_fixedSubgroup_m24 e (SporSmall.orderOf_eq_two h) with hc | hc <;>
+  rcases SporFix.card_fixedSubgroup_m24 e (GrSLit.L34Sec5S.orderOf_eq_two_of_properFixedComponent h) with hc | hc <;>
     (rw [hc] at hd; exact a2l_not_dvd_of_tcSmall hS (by decide) hd)
 
 end M24
@@ -119,7 +119,7 @@ theorem a2l_false_of_j2 {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (e : S ≃* NativeSporadic.J2) {σ : MulAut S} {P : Subgroup S}
     (h : ProperFixedComponent σ P) (hS : TCSmall (↥P ⧸ Open.fusionZStar ↥P)) : False := by
   have hd := SporSmall.card_dvd_fixed h
-  rcases SporFix.card_fixedSubgroup_j2 e (SporSmall.orderOf_eq_two h) with hc | hc | hc <;>
+  rcases SporFix.card_fixedSubgroup_j2 e (GrSLit.L34Sec5S.orderOf_eq_two_of_properFixedComponent h) with hc | hc | hc <;>
     (rw [hc] at hd; exact a2l_not_dvd_of_tcSmall hS (by decide) hd)
 
 end J2
@@ -131,7 +131,7 @@ theorem a2l_false_of_j3 {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (e : S ≃* NativeSporadic.J3) {σ : MulAut S} {P : Subgroup S}
     (h : ProperFixedComponent σ P) (hS : TCSmall (↥P ⧸ Open.fusionZStar ↥P)) : False := by
   have hd := SporSmall.card_dvd_fixed h
-  rcases CatFC.card_fixedSubgroup_j3 e (SporSmall.orderOf_eq_two h) with hc | hc <;>
+  rcases CatFC.card_fixedSubgroup_j3 e (GrSLit.L34Sec5S.orderOf_eq_two_of_properFixedComponent h) with hc | hc <;>
     (rw [hc] at hd; exact a2l_not_dvd_of_tcSmall hS (by decide) hd)
 
 end J3

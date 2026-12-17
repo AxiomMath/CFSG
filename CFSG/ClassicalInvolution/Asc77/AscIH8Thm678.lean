@@ -20,7 +20,7 @@ theorem ih8_exists_datum {n : ℕ} (hn : CITBelowU p f n) {G : Type} [Group G] [
     ∃ (t : StatedLieTag) (k e : ℕ) (_ : Ih8Model p f Ω t k e), HasLieType p f Ω t k := by
   obtain ⟨K, hK⟩ := hne
   obtain ⟨z, hz⟩ := hΩ.classical K hK
-  have hO := ih8_oddCore_eq_bot_of_simple hz.orderOf_eq_two
+  have hO := Generic.oddCore_eq_bot_of_simple hz.orderOf_eq_two
   obtain ⟨D⟩ := ih8_exists_omegaLie hn hΩ.conjInvariant hΩ.classical ⟨K, hK⟩ hO hlt
   have hcard := D.card_eq_one_of_simple hΩ.conjInvariant hΩ.classical ⟨K, hK⟩
   let i : Fin D.card := ⟨0, by omega⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -164,7 +165,7 @@ theorem not_dvd_card_mulAut_of_card_le {U : Type*} [Group U] [Finite U]
   have hn8 : n ≤ 8 := by
     have h : 2 ^ n ≤ 2 ^ 8 := hn ▸ hcard
     exact (Nat.pow_le_pow_iff_right (by norm_num)).1 h
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hUc hU2 hn
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) hUc hU2 hn
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]
   interval_cases n <;> decide
 

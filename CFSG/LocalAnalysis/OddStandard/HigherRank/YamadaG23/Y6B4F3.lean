@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6B4F1
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -11,20 +12,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-omit [Finite G] in
-private lemma y6b_conj_mem_sup_zpowers {F : Subgroup G} {t x : G}
-    (hF : ∀ a ∈ F, x * a * x⁻¹ ∈ F) (ht : x * t * x⁻¹ ∈ F ⊔ zpowers t) :
-    ∀ c ∈ F ⊔ zpowers t, x * c * x⁻¹ ∈ F ⊔ zpowers t := by
-  have hle : F ⊔ zpowers t ≤ (F ⊔ zpowers t).comap (MulAut.conj x).toMonoidHom := by
-    apply sup_le
-    · intro a ha
-      exact Subgroup.mem_comap.mpr
-        (by simpa [MulAut.conj_apply] using Subgroup.mem_sup_left (hF a ha))
-    · rw [Subgroup.zpowers_le]
-      exact Subgroup.mem_comap.mpr (by simpa [MulAut.conj_apply] using ht)
-  intro c hc
-  simpa [MulAut.conj_apply] using Subgroup.mem_comap.mp (hle hc)
 
 private lemma y6b_mem_normalizer_sup_zpowers {F : Subgroup G} {t x : G}
     (h : ∀ c ∈ F ⊔ zpowers t, x * c * x⁻¹ ∈ F ⊔ zpowers t) :
@@ -151,7 +138,7 @@ theorem y6b_equivar (c : Ctx5 G L) (hH : F33Hyp c.s c.e) (hF : c.Facts5)
     exact Subgroup.mul_mem_sup (c.s.fr.F.mul_mem (c.s.fr.F.mul_mem hf₃ hf₄mem) hf₂)
       (Subgroup.mem_zpowers c.s.t)
   have hyX : y ∈ f4X c.s :=
-    y6b_mem_normalizer_sup_zpowers (y6b_conj_mem_sup_zpowers hyCentF ht_mem)
+    y6b_mem_normalizer_sup_zpowers (y6_conj_mem_sup_At hyCentF ht_mem)
   have hyY : y ∈ f4Y c.s := Subgroup.mem_inf.mpr ⟨hyX, hyCent⟩
   obtain ⟨m, hmM3, x, hxX0, hyeq⟩ := y54_Y_decomp (c := c) hH (y54_M3_cand c hH) y hyY
   have hxE : x ∈ y6bE c := y6b_cent_H_F_le_E c hH hRT hxX0

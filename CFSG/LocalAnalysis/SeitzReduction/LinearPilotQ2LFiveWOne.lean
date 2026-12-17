@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.QuotientGroup.Basic
 import Mathlib.Tactic.Group
 public import Mathlib.Algebra.Group.Subgroup.Finite
 public import Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,17 +13,6 @@ namespace CFSG.SeitzReduction.LinearPilot
 open Subgroup
 
 variable {G : Type*} [Group G] {W : Subgroup G} {t : G}
-
-theorem mul_comm_of_forall_mul_self_eq_one (hW : ∀ w ∈ W, w * w = 1) {v w : G} (hv : v ∈ W)
-    (hw : w ∈ W) : v * w = w * v := by
-  have h1 : (v * w)⁻¹ = v * w := inv_eq_of_mul_eq_one_right (hW _ (W.mul_mem hv hw))
-  have hv' : v⁻¹ = v := inv_eq_of_mul_eq_one_right (hW v hv)
-  have hw' : w⁻¹ = w := inv_eq_of_mul_eq_one_right (hW w hw)
-  rw [← h1, mul_inv_rev, hv', hw']
-
-theorem tcomm_mem (htW : t ∈ normalizer (W : Set G)) {w : G} (hw : w ∈ W) :
-    t * w * t⁻¹ * w⁻¹ ∈ W :=
-  W.mul_mem ((mem_normalizer_iff.1 htW w).1 hw) (W.inv_mem hw)
 
 theorem tcomm_mul (hWc : ∀ v ∈ W, ∀ w ∈ W, v * w = w * v) (htW : t ∈ normalizer (W : Set G))
     {v w : G} (hv : v ∈ W) (hw : w ∈ W) :
@@ -75,7 +65,7 @@ theorem exists_tcomm_eq_of_pow_three (hW : ∀ w ∈ W, w * w = 1)
     (hvx : t * w * t⁻¹ * w⁻¹ ∈ centralizer ({x} : Set G)) :
     ∃ w' ∈ W ⊓ centralizer ({x} : Set G), t * w' * t⁻¹ * w'⁻¹ = t * w * t⁻¹ * w⁻¹ := by
   have hWc : ∀ v ∈ W, ∀ w ∈ W, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW hv hw
+    comm_of_sq hW hv hw
   have hw₁ : x * w * x⁻¹ ∈ W := (mem_normalizer_iff.1 hxW w).1 hw
   have hw₂ : x * (x * w * x⁻¹) * x⁻¹ ∈ W := (mem_normalizer_iff.1 hxW _).1 hw₁
   have hx3' : x * x * x = 1 := by rw [← pow_three', hx3]
@@ -152,7 +142,7 @@ theorem tcomm_surjective_of_card [Finite G] (hW : ∀ w ∈ W, w * w = 1) (ht : 
     (hcard : Nat.card W = Nat.card (W ⊓ centralizer ({t} : Set G) : Subgroup G) ^ 2) :
     ∀ v ∈ W ⊓ centralizer ({t} : Set G), ∃ w ∈ W, t * w * t⁻¹ * w⁻¹ = v := by
   have hWc : ∀ v ∈ W, ∀ w ∈ W, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW hv hw
+    comm_of_sq hW hv hw
   have hAB : ∀ a ∈ W, t * a * t⁻¹ * a⁻¹ ∈ W ⊓ centralizer ({t} : Set G) := fun a ha =>
     Subgroup.mem_inf.2 ⟨tcomm_mem htW ha, tcomm_mem_centralizer hW ht htW ha⟩
   set φ := tcommHom hWc htW le_rfl hAB with hφ
@@ -176,7 +166,7 @@ theorem card_inf_centralizer_eq_sq [Finite G] (hW : ∀ w ∈ W, w * w = 1) (ht 
     Nat.card (W ⊓ centralizer ({x} : Set G) : Subgroup G) =
       Nat.card (W ⊓ centralizer ({t} : Set G) ⊓ centralizer ({x} : Set G) : Subgroup G) ^ 2 := by
   have hWc : ∀ v ∈ W, ∀ w ∈ W, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW hv hw
+    comm_of_sq hW hv hw
   have hAB : ∀ a ∈ W ⊓ centralizer ({x} : Set G), t * a * t⁻¹ * a⁻¹ ∈
       W ⊓ centralizer ({t} : Set G) ⊓ centralizer ({x} : Set G) := fun a ha =>
     Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨tcomm_mem htW (Subgroup.mem_inf.1 ha).1,

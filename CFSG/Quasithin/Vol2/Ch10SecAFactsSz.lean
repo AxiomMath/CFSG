@@ -121,7 +121,7 @@ theorem factSzTorus_holds : FactSzTorus := by
     have h1 := congrFun hψY 3
     simp only [Matrix.cons_val_three, Matrix.tail_cons, Matrix.head_cons] at h1
     exact (mul_eq_right₀ hY3).mp h1
-  have hl : l = 1 := eq_one_of_zpow_eq_one hK (Units.ext hd)
+  have hl : l = 1 := SzTorus.eq_one_of_zpow_neg hK (Units.ext hd)
   rw [hl, suzukiDElt_one, mul_one] at hψe
   have hψU : x * γ * x⁻¹ ∈ suzukiU a K := hψe ▸ suzukiSElt_mem_suzukiU a K u w
   have hψodd : Odd (orderOf (x * γ * x⁻¹)) := by

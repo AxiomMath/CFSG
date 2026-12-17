@@ -17,6 +17,7 @@ public import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
 public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 public import Mathlib
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -46,14 +47,6 @@ theorem mem_normalizer_subgroupOf_iff {M U : Subgroup G} (hUM : U ≤ M) (x : �
     have := (h ⟨g, hgM⟩).2 ((Subgroup.mem_subgroupOf).2 hg)
     simpa [Subgroup.mem_subgroupOf] using this
   · simpa [Subgroup.mem_subgroupOf] using h (n : G)
-
-theorem mem_centralizer_subgroupOf_iff {M U : Subgroup G} (hUM : U ≤ M) (x : ↥M) :
-    x ∈ centralizer ((U.subgroupOf M : Subgroup ↥M) : Set ↥M) ↔
-      (x : G) ∈ centralizer (U : Set G) := by
-  simp only [Subgroup.mem_centralizer_iff]
-  exact ⟨fun h g hg => congrArg Subtype.val
-      (h (⟨g, hUM hg⟩ : ↥M) ((Subgroup.mem_subgroupOf).2 hg)),
-    fun h n hn => Subtype.ext (h (n : G) ((Subgroup.mem_subgroupOf).1 hn))⟩
 
 section
 
@@ -124,7 +117,7 @@ theorem normalizer_inf_eq_of_inf_centralizer_eq_bot [Finite G] {M K U : Subgroup
     have hx1 : (x : G) = 1 := by
       rw [← Subgroup.mem_bot (G := G), ← hC]
       exact Subgroup.mem_inf.2
-        ⟨(Subgroup.mem_subgroupOf).1 hxD, (mem_centralizer_subgroupOf_iff hUM x).1 hxC⟩
+        ⟨(Subgroup.mem_subgroupOf).1 hxD, (mem_centralizer_subgroupOf_iff_coe_mem hUM x).1 hxC⟩
     exact Subgroup.mem_bot.2 (Subtype.ext hx1)
   have hJN : (U ⊔ K).subgroupOf M ≤ normalizer ((U.subgroupOf M : Subgroup ↥M) : Set ↥M) := by
     intro x hx

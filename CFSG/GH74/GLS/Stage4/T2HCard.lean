@@ -39,6 +39,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -70,12 +72,6 @@ end Card
 section Cyc
 
 variable {G : Type} [Group G]
-
-theorem t2H_zpow_invol {w : G} (hw : w * w = 1) (r : ℤ) : w ^ r = 1 ∨ w ^ r = w := by
-  have hw2 : w ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hw
-  rcases Int.even_or_odd' r with ⟨s, hs | hs⟩
-  · left; rw [hs, zpow_mul, hw2, one_zpow]
-  · right; rw [hs, zpow_add, zpow_mul, hw2, one_zpow, one_mul, zpow_one]
 
 theorem t2H_cyclic_even_part (H : Subgroup G) (hH : IsCyclic ↥H) (k : ℕ) (hk : Odd k)
     (hcard : Nat.card ↥H = 2 * k) (z : G) (hzH : z ∈ H) (hz2 : z * z = 1) (hz1 : z ≠ 1) :
@@ -110,7 +106,7 @@ theorem t2H_cyclic_even_part (H : Subgroup G) (hH : IsCyclic ↥H) (k : ℕ) (hk
     obtain ⟨r, hr⟩ := h3
     have h4 : z = (c ^ k) ^ r := by
       rw [← hm, hr, zpow_mul]; simp
-    rcases t2H_zpow_invol hck r with h5 | h5
+    rcases zpow_eq_one_or_eq hck r with h5 | h5
     · exfalso; apply hz1; rw [h4, h5]
     · rw [h4, h5]
   refine ⟨Subgroup.zpowers (c ^ 2), ?_, ?_, ?_, ?_, ?_⟩

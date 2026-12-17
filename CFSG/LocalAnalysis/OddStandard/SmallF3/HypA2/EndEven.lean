@@ -42,6 +42,6 @@ theorem false_of_even_cyclic (hEven : EvenResidualStd) (hCTSS : CTSSStd)
     · exact hSmall G hY.setting.nonab hY.setting.kProper Y hY.standard hY.balanced_open S hS
         hType hNE hRes (Or.inr (Or.inr hRD))
   rcases hout with h | h | h | h | h | h | h <;>
-    exact hY.setting.notCat (CFSG.GH74.catalog_of_isSporadic h)
+    exact hY.setting.notCat (EvenSporadicStandard.Induction.catalog_of_isSporadic h)
 
 end CFSG.OddStandard.SmallF3.HypA2

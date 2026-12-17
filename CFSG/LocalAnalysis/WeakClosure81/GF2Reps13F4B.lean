@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.WeakClosure81.FiveSixOrder
 public import CFSG.Quasithin.EmptyFaithful.S153EB6K
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public section
 
@@ -15,23 +18,6 @@ open CFSG.LocalAnalysis.UniquenessCase CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open scoped commutatorElement IsMulCommutative
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-private theorem f4b_exp_sec {W : Type} [CommGroup W] (hW : ∀ w : W, w ^ 2 = 1)
-    (I C : Subgroup W) : ∀ a : Sec I C, a ^ 2 = 1 := by
-  intro a
-  induction a using QuotientGroup.induction_on with
-  | H x =>
-    have hx2 : x ^ 2 = 1 := Subtype.ext (by simpa using hW (x : W))
-    rw [← QuotientGroup.mk_pow, hx2]
-    simp
-
-private theorem f4b_le_stabSub {W : Type} [CommGroup W] {K : Subgroup (MulAut W)}
-    {I : Subgroup W} (h : StableUnder K I) : K ≤ stabSub I := by
-  intro g hg
-  rw [mem_stabSub]
-  intro u
-  exact ⟨fun hu => by simpa using h g⁻¹ (K.inv_mem hg) (g u) hu,
-    fun hu => h g hg u hu⟩
 
 private theorem f4b_perfect_range {G : Type} [Group G] {A : Type} [Group A]
     (hperf : Group.IsPerfect G) (ρ : G →* A) : ⁅ρ.range, ρ.range⁆ = ρ.range := by
@@ -53,17 +39,9 @@ private theorem f4b_secHom_range_ne_bot {W : Type} [CommGroup W] {K : Subgroup (
   have h3 : k ∈ centSec I C := (B5.mem_ker_secHom K hKI hKC ⟨k, hk⟩).mp h2
   exact hku ((CFSG.Quasithin.mem_centSec.mp h3).2 u hu)
 
-theorem s134b_isSimpleGroup_of_isL3 {X : Type} [Group X] (h : UC22.IsL3 X 1) :
-    IsSimpleGroup X := by
-  obtain ⟨e⟩ := CFSG.Blueprint.LieModel.nonempty_mulEquiv_SL_three_two h
-  have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) :=
-    CFSG.LargeExtraspecial.S45Q.isSimpleGroup_GL_zmod_two (n := 3) (by norm_num)
-  exact (e.trans (MulEquiv.ofBijective _
-    CFSG.LocalAnalysis.ComponentInitial.bijective_toGL_three_zmod_two)).isSimpleGroup
-
 theorem s134b_perfect_of_isL3 {G : Type} [Group G] {K : Subgroup G} (h : UC22.IsL3 ↥K 1) :
     ⁅K, K⁆ = K := by
-  have : IsSimpleGroup ↥K := s134b_isSimpleGroup_of_isL3 h
+  have : IsSimpleGroup ↥K := PartTwo.s168e3_isSimpleGroup_of_isL3 h
   have hnotcomm : ¬ IsMulCommutative ↥K := by
     intro hcomm
     have : IsMulCommutative ↥K := hcomm
@@ -81,10 +59,10 @@ theorem s134b_perfect_sec_card (hW : ∀ w : W, w ^ 2 = 1) {K : Subgroup (MulAut
     (hC : StableUnder K C) (hnt : ∃ k ∈ K, ∃ u ∈ I, (k : MulAut W) u * u⁻¹ ∉ C)
     (hle : Nat.card (Sec I C) ≤ 8) : Nat.card (Sec I C) = 8 := by
   have _hCI : C ≤ I := hCI
-  have hKI : K ≤ stabSub I := f4b_le_stabSub hI
-  have hKC : K ≤ stabSub C := f4b_le_stabSub hC
+  have hKI : K ≤ stabSub I := Inputs1719.Thm14_5.le_stabSub_of_stableUnder hI
+  have hKC : K ≤ stabSub C := Inputs1719.Thm14_5.le_stabSub_of_stableUnder hC
   let ρ : ↥K →* MulAut (Sec I C) := B5.secHom K hKI hKC
-  have hAexp : ∀ a : Sec I C, a ^ 2 = 1 := f4b_exp_sec hW I C
+  have hAexp : ∀ a : Sec I C, a ^ 2 = 1 := CGT.PushingUpLit.BHS.sec_sq_eq_one' hW I C
   have hperf : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr hK
   have hXperf : ⁅ρ.range, ρ.range⁆ = ρ.range := f4b_perfect_range hperf ρ
   have hXne : ρ.range ≠ ⊥ := by
@@ -106,10 +84,10 @@ theorem s134b_natural_of_card_eight (hW : ∀ w : W, w ^ 2 = 1) {K : Subgroup (M
     (hC : StableUnder K C) (hcard : Nat.card (Sec I C) = 8)
     (hnt : ∃ k ∈ K, ∃ u ∈ I, (k : MulAut W) u * u⁻¹ ∉ C) : BinaryNaturalSL K I C 3 1 := by
   have hK : ⁅K, K⁆ = K := s134b_perfect_of_isL3 hL3
-  have hKI : K ≤ stabSub I := f4b_le_stabSub hI
-  have hKC : K ≤ stabSub C := f4b_le_stabSub hC
+  have hKI : K ≤ stabSub I := Inputs1719.Thm14_5.le_stabSub_of_stableUnder hI
+  have hKC : K ≤ stabSub C := Inputs1719.Thm14_5.le_stabSub_of_stableUnder hC
   let ρ : ↥K →* MulAut (Sec I C) := B5.secHom K hKI hKC
-  have hAexp : ∀ a : Sec I C, a ^ 2 = 1 := f4b_exp_sec hW I C
+  have hAexp : ∀ a : Sec I C, a ^ 2 = 1 := CGT.PushingUpLit.BHS.sec_sq_eq_one' hW I C
   have hperf : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr hK
   have hXperf : ⁅ρ.range, ρ.range⁆ = ρ.range := f4b_perfect_range hperf ρ
   have hXne : ρ.range ≠ ⊥ := by
@@ -126,14 +104,14 @@ theorem s134b_natural_of_card_eight (hW : ∀ w : W, w ^ 2 = 1) {K : Subgroup (M
   have hXaut : ρ.range = autSec K I C := B5.range_secHom K hKI hKC
   have hXtopAut : autSec K I C = ⊤ := hXaut.symm.trans hXtop
   have hcardMulAut : Nat.card (MulAut (Sec I C)) = 168 := by
-    obtain ⟨e⟩ := S153E58.nonempty_mulEquiv_pi_of_sq_eq_one hAexp (d := 3)
+    obtain ⟨e⟩ := nonempty_mulEquiv_vec hAexp (n := 3)
       (by rw [hcard]; norm_num)
     calc Nat.card (MulAut (Sec I C))
         = Nat.card (MulAut (Multiplicative (Fin 3 → ZMod 2))) :=
           Nat.card_congr (MulAut.congr e).toEquiv
       _ = Nat.card (GL (Fin 3) (ZMod 2)) :=
           Nat.card_congr (S153E58.mulAutPiEquivGL 3).toEquiv
-      _ = 168 := CFSG.LocalAnalysis.ComponentInitial.card_GL_three_zmod_two
+      _ = 168 := card_gl32
   have hcardK : Nat.card ↥K = 168 := card_eq_of_isL3 hL3
   have hker : Nat.card ρ.ker = 1 := by
     have h := Subgroup.card_ker_mul_card_range ρ

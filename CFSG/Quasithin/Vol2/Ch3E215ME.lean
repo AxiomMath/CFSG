@@ -20,15 +20,6 @@ theorem le_of_mem_normalizer (h : E2.Pair X T M V g)
   rw [← conjSub_eq_self hg]
   exact (conjSub g).monotone hVM
 
-theorem exists_orderOf_of_surjective {H : Subgroup G} {I : Subgroup H} {L : Type*} [Group L]
-    {ψ : I →* L} (hψ : Function.Surjective ψ) {c : L} {d : ℕ} (hc : orderOf c = d) :
-    ∃ x ∈ I.map H.subtype, orderOf x = d := by
-  obtain ⟨y, rfl⟩ := hψ c
-  have hdvd : d ∣ orderOf y := hc ▸ orderOf_map_dvd ψ y
-  have hz : orderOf (y ^ (orderOf y / d)) = d := orderOf_pow_orderOf_div (orderOf_pos y).ne' hdvd
-  refine ⟨((y ^ (orderOf y / d) : I) : H), ⟨_, (y ^ (orderOf y / d)).2, rfl⟩, ?_⟩
-  rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hz]
-
 theorem eq_three_of_dvd {a m : ℕ} (ha : 2 ≤ a) (hm : 0 < m) (hm2 : m ≤ 2)
     (hdvd : a ∣ 2 ^ m - 1) : a = 3 := by
   interval_cases m

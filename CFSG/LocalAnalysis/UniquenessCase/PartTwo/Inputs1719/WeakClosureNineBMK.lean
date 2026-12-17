@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineBMX
 public import CFSG.Quasithin.H13.A5S1327n
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -45,19 +47,6 @@ theorem card_sup_mul_card_inf [Finite G] {H N : Subgroup G} (hHN : H ≤ normali
   rw [hH', hI] at h3
   rw [← h3, ← h2]
   ring
-
-theorem pow_mul_inv_mem {N : Subgroup G} {a b : G} (ha : a ∈ N)
-    (hb : b ∈ normalizer (N : Set G)) (n : ℕ) : (a * b) ^ n * (b ^ n)⁻¹ ∈ N := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hbn : b ^ n ∈ normalizer (N : Set G) := pow_mem hb n
-    have e : (a * b) ^ (n + 1) * (b ^ (n + 1))⁻¹ =
-        ((a * b) ^ n * (b ^ n)⁻¹) * (b ^ n * a * (b ^ n)⁻¹) := by
-      rw [pow_succ, pow_succ]
-      group
-    rw [e]
-    exact mul_mem ih ((mem_normalizer_iff.1 hbn a).1 ha)
 
 theorem pow_mem_of_mem_sup {N H : Subgroup G} (hH : H ≤ normalizer (N : Set G)) {x : G}
     (hx : x ∈ N ⊔ H) {n : ℕ} (hn : ∀ b ∈ H, b ^ n = 1) : x ^ n ∈ N := by
@@ -234,7 +223,7 @@ theorem kS_le_normM : closureC D.sGen ≤
   rw [Subgroup.map_sup]
   refine sup_le ?_ ?_
   · rintro _ ⟨x, hx, rfl⟩
-    exact mem_sup_left ((mem_normalizer_iff.1 (kS_le_normQ hT hE hC (subset_closureC hs)) x).1 hx)
+    exact Subgroup.mem_sup_left ((mem_normalizer_iff.1 (kS_le_normQ hT hE hC (subset_closureC hs)) x).1 hx)
   · rw [closureC, MonoidHom.map_closure, closure_le]
     rintro _ ⟨y, hy, rfl⟩
     obtain ⟨q, hq, y', hy', he⟩ := (kchk_parts hT hC).2.2.2.2.2.2.2.2.2.1 _ hs _ hy
@@ -243,7 +232,7 @@ theorem kS_le_normM : closureC D.sGen ≤
     rw [← code_conj, ← code_mul] at he
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     rw [code_injective he]
-    exact mul_mem (mem_sup_left hσq) (mem_sup_right hσy)
+    exact mul_mem (Subgroup.mem_sup_left hσq) (Subgroup.mem_sup_right hσy)
 
 theorem kY_le_normM : closureC D.yGen ≤
     normalizer ((closureC D.qGen ⊔ closureC D.yGen : Subgroup P16) : Set P16) := fun _ hy =>
@@ -367,7 +356,7 @@ theorem irred_nine (h2 : D.yn = 2) : IrredOnFrattiniQuot (Sx i D) (Yx i D) := by
   have hfr : nineFrattini (Yx i D) = ⊥ := by
     unfold nineFrattini
     have hcomm := (IsPGroup.isMulCommutative_of_card_eq_prime_sq hY9).is_comm.comm
-    rw [CFSG.Quasithin.H13.A5.frattini_eq_bot_of_forall Nat.prime_three hcomm
+    rw [lemPc_frattini_eq_bot Nat.prime_three hcomm
       (fun a => Subtype.ext (hcube a.1 a.2)), Subgroup.map_bot]
   refine ⟨?_, fun W hW1 hW2 hWn => ?_⟩
   · rw [hfr, bot_lt_iff_ne_bot]

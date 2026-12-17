@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM2A
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 
 public section
 
@@ -29,7 +30,7 @@ theorem mul_sq_eq_one (h : TwinBase3 Φ K K' k k') : k * k' * (k * k') = 1 := by
 theorem isPGroup_ker_quotCenter (h : TwinBase3 Φ K K' k k') (N : Subgroup W) [N.Normal]
     (hN : N = Subgroup.zpowers (k * k')) :
     IsPGroup 2 ↥((QuotientGroup.mk' (Subgroup.center (W ⧸ N))).comp (QuotientGroup.mk' N)).ker := by
-  have hZ2 := Vtx.isPGroup_center_of_oddFree h.odd
+  have hZ2 := Generic.isPGroup_center_of_corefree h.odd
   have hNc : N ≤ Subgroup.center W := by
     rw [hN, Subgroup.zpowers_le]
     exact h.center
@@ -145,9 +146,9 @@ theorem isPGroup_conj_of_simple (h : TwinBase3 Φ K K' k k') (f : W →* Q)
   have hKC := h.fam.le_centralizer h.memK h.invK
   have hCN := h.fam.tight K h.memK k h.invK
   have hOK : oddCoreOf K ≤ oddCoreOf (Subgroup.centralizer ({k} : Set W)) :=
-    le_oddCoreOf_of_normal_odd ((oddCoreOf_le_self K).trans hKC)
+    S1911.le_oddCoreOf_of_le_of_odd ((oddCoreOf_le_self K).trans hKC)
       (fun c hc => mem_normalizer_oddCore_of_mem_normalizer (hCN hc)) (oddCoreOf_odd_natCard K)
-  have hZ2 := Vtx.isPGroup_center_of_oddFree h.odd
+  have hZ2 := Generic.isPGroup_center_of_corefree h.odd
   have hO : oddCoreOf K = ⊥ := by
     rw [eq_bot_iff]
     intro o ho

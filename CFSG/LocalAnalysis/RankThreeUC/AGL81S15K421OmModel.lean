@@ -5,6 +5,7 @@ import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421SpCount
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421SpTorus
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RowStmts
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -89,21 +90,6 @@ end Scalars
 
 section Transport
 
-theorem charP_two_of_card_pow {K : Type} [Field K] [Finite K] {f : ℕ} (hK : Nat.card K = 2 ^ f) :
-    CharP K 2 := by
-  have := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card, hK])
-
-theorem b_ne_zero {F : Type} [Field F] [Finite F] [CharP F 2] {b c : F}
-    (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) : b ≠ 0 := by
-  intro hb
-  subst hb
-  have := Fintype.ofFinite F
-  obtain ⟨r, hr⟩ := K421SpCountProof.spc_sq_exists (F := F) c
-  have h2 := K421SpProof.two_eq_zero_F F
-  exact hirr r (by linear_combination hr + c * h2)
-
 theorem exists_model {c : ℕ → Prop} {S : Type} [Group S] (h : IsOmegaEightMinus c S) :
     ∃ (F : Type) (_ : Field F) (_ : Finite F) (_ : CharP F 2) (b d : F),
       (∀ s : F, s ^ 2 + b * s + d ≠ 0) ∧ c (Nat.card F) ∧ (∃ f : ℕ, 1 ≤ f ∧ Nat.card F = 2 ^ f) ∧
@@ -117,7 +103,7 @@ theorem exists_model {c : ℕ → Prop} {S : Type} [Group S] (h : IsOmegaEightMi
   rw [hQ2] at hm
   have hcard := (CFSG.Timmesfeld.card_statedClassicalModel_two hm).2.2.2.2 rfl
   obtain ⟨-, K, hKf, hKfin, hK, b, d', hirr, ⟨e'⟩⟩ := hm
-  have := charP_two_of_card_pow hK
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   refine ⟨K, hKf, hKfin, this, b, d', hirr, ?_, ⟨Q.exponent, Q.exponent_pos, hK⟩, ?_,
     ⟨e'.trans projEquivOmega⟩⟩
   · rw [hK]

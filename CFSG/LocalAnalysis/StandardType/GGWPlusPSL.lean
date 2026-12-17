@@ -27,7 +27,7 @@ theorem ggWPlusTableB_PSL {d p : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2
   have hsc : GGTorusSelfCent p (ggLAutImage L' θ E) :=
     ggTorusSelfCent_ggLAutImage hP hp hZ
   have hA : IsElemAbelian p (ggLAutImage L' θ E) :=
-    ggIsElemAbelian_map (ggIsElemAbelian_subgroupOf hP.2.1 _) (ggLAut L' θ)
+    ggIsElemAbelian_map (Open.IsElemAbelian.subgroupOf hP.2.1 _) (ggLAut L' θ)
   have hI : (ggLAutImage L' θ E : Set (MulAut (projectiveSL d K))) ⊆
       Set.range (conjAut d K) := by
     intro a ha

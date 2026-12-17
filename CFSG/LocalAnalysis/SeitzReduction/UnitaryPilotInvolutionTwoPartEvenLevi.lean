@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotInvolutionTwoPart
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,26 +12,6 @@ open Matrix Subgroup CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.Compone
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.LinearGroups
 
 variable {K : Type} [Field K] {n N : ℕ}
-
-theorem card_mul_card_le_card_of_inf_eq_bot_of_le {G : Type*} [Group G] {H A B : Subgroup G}
-    [Finite H] (hA : A ≤ H) (hB : B ≤ H) (hAB : A ⊓ B = ⊥) :
-    Nat.card A * Nat.card B ≤ Nat.card H := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective
-    (fun p : A × B => (⟨p.1.1 * p.2.1, H.mul_mem (hA p.1.2) (hB p.2.2)⟩ : H)) ?_
-  rintro ⟨a, b⟩ ⟨a', b'⟩ hab
-  have h1 : (a : G) * b = a' * b' := congrArg Subtype.val hab
-  have hmem : (a' : G)⁻¹ * a ∈ A ⊓ B := by
-    refine ⟨A.mul_mem (A.inv_mem a'.2) a.2, ?_⟩
-    have h2 : (a' : G)⁻¹ * a = b' * (b : G)⁻¹ := by
-      rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ← h1, mul_inv_cancel_right]
-    rw [h2]
-    exact B.mul_mem b'.2 (B.inv_mem b.2)
-  rw [hAB, Subgroup.mem_bot, inv_mul_eq_one] at hmem
-  have hb : (b : G) = b' := by
-    rw [← hmem] at h1
-    exact mul_left_cancel h1
-  exact Prod.ext (Subtype.ext hmem.symm) (Subtype.ext hb)
 
 theorem conj_mem_pairRadical {p f : ℕ} {W L : Submodule K (Fin N → K)}
     {g x : unitarySU p f K N}
@@ -197,9 +179,9 @@ theorem pairDiagSU_mem_centralizer {s : unitarySU p f K N}
   rw [mem_centralizer_singleton_iff]
   refine Subtype.ext (Units.ext ?_)
   simp only [Subgroup.coe_mul, Units.val_mul, coe_pairDiagSU]
-  refine Matrix.toLin'.injective (w.ext fun x => ?_)
-  rw [Matrix.toLin'_mul, Matrix.toLin'_mul, LinearMap.comp_apply, LinearMap.comp_apply,
-    Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.toLin'_apply]
+  refine Matrix.mulVecLin_injective (w.ext fun x => ?_)
+  rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, LinearMap.comp_apply, LinearMap.comp_apply,
+    Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   rcases x with i | l | i
   · rw [hs1, pairDiagMat_mulVec_inl, Matrix.mulVec_sum]
     simp only [Matrix.mulVec_smul, hs1]
@@ -300,7 +282,7 @@ theorem exists_isPGroup_le_centralizer_of_adapted (hn : 3 ≤ n) {s : unitarySU 
     exact one_mem _
   refine ⟨T ⊔ R, (hRn2.map _).to_sup_of_normal_right' (isPGroup_pairRadical 2 f _ _) hTN,
     sup_le hTC hRC, ?_⟩
-  have hcard := card_mul_card_le_card_of_inf_eq_bot_of_le (le_sup_left : T ≤ T ⊔ R)
+  have hcard := card_mul_card_le_of_inf_eq_bot (le_sup_left : T ≤ T ⊔ R)
     le_sup_right hTR
   have hTcard : Nat.card T = Nat.card Rn :=
     Subgroup.card_map_of_injective (pairDiagSU_injective h hw)

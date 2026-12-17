@@ -388,7 +388,7 @@ theorem q1E8Model_exists_connectedAction
   intro J hJ
   have hX : CFSG.Assembly.IsComponentOf (Subgroup.map ψ J)
       (S.Γ ⊓ Subgroup.centralizer {rootDiagUnit .E8 d}) := by
-    have hmap := isComponentOf_map_of_injective ψ hψinj hJ
+    have hmap := E6ThreeModel.isComponentOf_map_of_injective ψ hψinj hJ
     rwa [hfixmap] at hmap
   have hE : ρ.range ≤ S.D.model := hρΓ.trans (LangSetup.Γ_le_model S)
   exact langTorus_connectedModelAction (τ := .E8) (L := L) (Or.inr (Or.inr rfl)) hp hp2 S d hT

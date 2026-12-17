@@ -18,7 +18,7 @@ theorem nrm1521_of_sz_normal
     (hS : ∀ m ∈ S, ∃ k : ℕ, m ^ 2 ^ k = 1)
     (hnorm : ∀ t ∈ S, t ∈ Subgroup.normalizer (L : Set G)) : Nrm1521 S L := by
   have hJ : thompsonJ S ≤ innerPart1521 S L := by
-    refine (thompsonJ_le_self151 S).trans fun x hx => ?_
+    refine (S152Fin.thompsonJ_le_left S).trans fun x hx => ?_
     obtain ⟨l, hl, c, hc, rfl⟩ := hL.exists_mul hP hS hx (hnorm x hx)
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right hc)
   refine nrm1521_of_inner hJ ?_

@@ -3,6 +3,8 @@ module
 public import CFSG.Monster.GMS.S365Cent
 public import CFSG.Monster.GMS.S365CenterCtr
 public import CFSG.Monster.GMS.S365CenterOrb
+import CFSG.Mathlib.GroupTheory.Index
+import Certificates.Kernel.Co1M.C10043
 
 public section
 
@@ -47,7 +49,7 @@ theorem eightPatterns :
     (toVecD 24 28 ∈ co1Orbit 0 ∧ toVecD 24 28 + toVecD 24 2 ∈ co1Orbit 2 ∧
       toVecD 24 28 + toVecD 24 4 ∈ co1Orbit 2 ∧
       toVecD 24 28 + toVecD 24 2 + toVecD 24 4 ∈ co1Orbit 2) := by
-  have h := eightCheck_ok
+  have h := CertificateChecks.KernelCo1M.c10043_eight
   simp only [eightCheck, Bool.and_eq_true, beq_iff_eq, and_assoc] at h
   obtain ⟨-, -, -, h1, h3, h5, h7, h28, h30, h32, h34, -⟩ := h
   refine ⟨⟨mem_co1Orbit_two_of_lbl (by norm_num) h1, ?_, ?_, ?_⟩,
@@ -77,7 +79,7 @@ theorem card_stab_three_lt :
       23224320 := by
   obtain ⟨hx, hy, hxy⟩ := refPair
   have hK := card_inf_stab_pair hx hy hxy
-  have horb := ncard_orbit_mul_card_inf_stabilizer
+  have horb := ncard_orbit_mul_card_inf
     (co1Stab (toVecD 24 2) ⊓ co1Stab (toVecD 24 4)) (toVecD 24 28)
   rw [← co1Stab_eq, hK] at horb
   have h397 := orbit3_ncard

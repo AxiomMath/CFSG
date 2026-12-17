@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS.Replacement
 public import CFSG.Quasithin.Background.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -28,10 +29,6 @@ def prodMulHom {Y C : Subgroup G} (hC : ∀ c ∈ C, ∀ y ∈ Y, y * c = c * y)
 theorem prodMulHom_apply {Y C : Subgroup G} (hC : ∀ c ∈ C, ∀ y ∈ Y, y * c = c * y)
     (p : ↥Y × ↥C) : prodMulHom hC p = (p.1 : G) * (p.2 : G) := by
   simp [prodMulHom]
-
-theorem comm_of_mem_isMulCommutative {E : Subgroup G} (hE : IsMulCommutative ↥E) {a b : G}
-    (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a :=
-  congrArg Subtype.val (hE.is_comm.comm (⟨a, ha⟩ : ↥E) ⟨b, hb⟩)
 
 theorem range_prodMulHom {Y C : Subgroup G} (hC : ∀ c ∈ C, ∀ y ∈ Y, y * c = c * y) :
     (prodMulHom hC).range = Y ⊔ C := by
@@ -96,9 +93,9 @@ theorem offender_index_le_of_isMaxElemAbelian [Finite G] {P Y A : Subgroup G}
     (Y ⊓ Subgroup.centralizer (A : Set G)).relIndex Y ≤
       (A ⊓ Subgroup.centralizer (Y : Set G)).relIndex A := by
   have hYc : ∀ a ∈ Y, ∀ b ∈ Y, a * b = b * a := fun a ha b hb =>
-    comm_of_mem_isMulCommutative hY.1 ha hb
+    v_comm hY.1 ha hb
   have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb =>
-    comm_of_mem_isMulCommutative hA.2.1.1 ha hb
+    v_comm hA.2.1.1 ha hb
   set C : Subgroup G := A ⊓ Subgroup.centralizer (Y : Set G) with hCdef
   set K : Subgroup G := Y ⊓ Subgroup.centralizer (A : Set G) with hKdef
   have hC : ∀ c ∈ C, ∀ y ∈ Y, y * c = c * y := fun c hc y hy =>
@@ -168,3 +165,15 @@ theorem offender_index_le_of_isMaxElemAbelian [Finite G] {P Y A : Subgroup G}
 end CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs
 
 end
+
+namespace CFSG.Quasithin.F53.Stellmacher.S35.Lp
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem card_sup_le_of_comm {Y C : Subgroup G} (hC : ∀ c ∈ C, ∀ y ∈ Y, y * c = c * y) :
+    Nat.card ↥(Y ⊔ C) ≤ Nat.card ↥Y * Nat.card ↥C := by
+  have h := EmptyFaithful.Stellmacher.OrdinaryProofs.card_sup_mul_card_inf_of_centralizes hC
+  have hpos : 0 < Nat.card ↥(Y ⊓ C) := Nat.card_pos
+  nlinarith
+
+end CFSG.Quasithin.F53.Stellmacher.S35.Lp

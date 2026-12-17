@@ -13,17 +13,12 @@ section CentO
 
 variable {N : Type*} [Group N]
 
-theorem normal_of_le_center' {R : Subgroup N} (hRc : R ≤ Subgroup.center N) : R.Normal :=
-  ⟨fun n hn g => by
-    have := Subgroup.mem_center_iff.1 (hRc hn) g
-    rw [this]; simpa using hn⟩
-
 theorem perfect_centralizes_oddCore [Finite N] {O R Q : Subgroup N} [O.Normal]
     (hOodd : ∀ x ∈ O, Odd (orderOf x)) (hRO : R ≤ O) (hRc : R ≤ Subgroup.center N) {z : N}
     (hz : z * z = 1) (hCz : ∀ u ∈ O, z * u * z⁻¹ = u → u ∈ R) (hQ : ⁅Q, Q⁆ = Q)
     (hQz : ∀ a ∈ Q, ∀ b ∈ Q, a * (z * b * z⁻¹) * a⁻¹ * (z * b * z⁻¹)⁻¹ ∈ O) :
     ∀ q ∈ Q, ∀ u ∈ O, q * u = u * q := by
-  have : R.Normal := normal_of_le_center' hRc
+  have : R.Normal := Subgroup.normal_of_le_center hRc
   have stage1 : ∀ q ∈ Q, ∀ u ∈ O, q * u * q⁻¹ * u⁻¹ ∈ R := by
     let πR : N →* N ⧸ R := QuotientGroup.mk' R
     have hsurj : Function.Surjective πR := QuotientGroup.mk'_surjective R

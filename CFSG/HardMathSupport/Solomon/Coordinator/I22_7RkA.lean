@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreMultiplicity
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,19 +21,6 @@ theorem i227rk_hom_eq_one_of_solvable {K H : Type*} [Group K] [Group H] (hK : co
   have hle := Subgroup.map_derivedSeries_le_derivedSeries f n
   rw [hder n, hn] at hle
   exact Subgroup.mem_bot.mp (hle (Subgroup.mem_map_of_mem f (Subgroup.mem_top k)))
-
-theorem i227rk_three_mul_le_card {G : Type*} [Group G] [Finite G] (hG : IsPGroup 3 G)
-    {A B : Subgroup G} (hAB : A ≤ B) (hne : A ≠ B) : 3 * Nat.card A ≤ Nat.card B := by
-  obtain ⟨a, ha⟩ := (hG.to_subgroup A).exists_card_eq
-  obtain ⟨b, hb⟩ := (hG.to_subgroup B).exists_card_eq
-  have hlt : Nat.card A < Nat.card B := by
-    rcases (Subgroup.card_le_of_le hAB).lt_or_eq with h | h
-    · exact h
-    · exact absurd (Subgroup.eq_of_le_of_card_ge hAB h.ge) hne
-  rw [ha, hb] at hlt ⊢
-  have hab : a < b := (Nat.pow_lt_pow_iff_right (by norm_num)).mp hlt
-  calc 3 * 3 ^ a = 3 ^ (a + 1) := by ring
-    _ ≤ 3 ^ b := Nat.pow_le_pow_right (by norm_num) hab
 
 theorem i227rk_index_centralizer_le {G : Type*} [Group G] [Finite G]
     (hcomm : ∀ x y : G, ⁅x, y⁆ ∈ Subgroup.center G) (x : G) :
@@ -88,7 +76,7 @@ theorem i227rk_center_quotient_card_le {G : Type*} [Group G] [Finite G]
     have := hG.center_nontrivial
     exact (Subgroup.nontrivial_iff_ne_bot _).mp this
   have hZ3 : 3 ≤ Nat.card (Subgroup.center G) := by
-    have := i227rk_three_mul_le_card hG (bot_le : (⊥ : Subgroup G) ≤ center G) hZne.symm
+    have := fi_three_mul_le hG (bot_le : (⊥ : Subgroup G) ≤ center G) hZne.symm
     simpa using this
   set B1 : Subgroup G := Subgroup.closure (insert x (Subgroup.center G : Set G)) with hB1
   have hB1comm : IsMulCommutative B1 := by
@@ -105,7 +93,7 @@ theorem i227rk_center_quotient_card_le {G : Type*} [Group G] [Finite G]
     Subgroup.subset_closure (Set.mem_insert_of_mem _ hz)
   have hxB1 : x ∈ B1 := Subgroup.subset_closure (Set.mem_insert _ _)
   have hB1ne : Subgroup.center G ≠ B1 := fun h => hx (h ▸ hxB1)
-  have h3B1 := i227rk_three_mul_le_card hG hZB1 hB1ne
+  have h3B1 := fi_three_mul_le hG hZB1 hB1ne
   have hB1card := hab B1 hB1comm
   have hB1ge : 9 ≤ Nat.card B1 := by omega
   have hCle : Subgroup.centralizer ({x} : Set G) ≤ B1 := by
@@ -142,7 +130,7 @@ theorem i227rk_center_quotient_card_le {G : Type*} [Group G] [Finite G]
     have hB12 : B1 ≤ B2 := Subgroup.closure_mono (Set.subset_insert _ _)
     have hyB2 : y ∈ B2 := Subgroup.subset_closure (Set.mem_insert _ _)
     have hne : B1 ≠ B2 := fun h => hyB1 (h ▸ hyB2)
-    have h3 := i227rk_three_mul_le_card hG hB12 hne
+    have h3 := fi_three_mul_le hG hB12 hne
     have := hab B2 hB2comm
     omega
   have hC9 : Nat.card (Subgroup.centralizer ({x} : Set G)) ≤ 9 :=

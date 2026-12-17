@@ -30,7 +30,7 @@ theorem exists_linearPartnerAtX3 (hP : Q3TC.ProductP1Input3) {G : Type} [Group G
   have hj0x : nd.j 0 ∈ centralizingMembers (conjClass3 K) {z * nd.w 0} :=
     UNodes3.mem_centralizingMembers_mul3 c nd h0 (Or.inl rfl)
   have hKvis : K ∈ centralizingMembers (conjClass3 K) {z * nd.w 0, z} :=
-    mem_centralizingMembers_pair.mpr ⟨hKx, isSubnormal_le c.hz.subnormal⟩
+    mem_centralizingMembers_pair.mpr ⟨hKx, Open.IsSubnormal.le c.hz.subnormal⟩
   have hj0vis : nd.j 0 ∈ centralizingMembers (conjClass3 K) {z * nd.w 0, z} :=
     mem_centralizingMembers_pair.mpr ⟨hj0x, (nd.mem 0 h0).2⟩
   obtain ⟨R₀, hR₀, hKR₀⟩ := hvisR K hKvis

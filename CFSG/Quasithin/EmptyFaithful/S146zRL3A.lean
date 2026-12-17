@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBc15F3Cls
 public import CFSG.Quasithin.EmptyFaithful.S146zRL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -46,7 +47,7 @@ theorem aut_SL32_inner_of_normalizes {R Y : Subgroup SL32} (hR : IsSylowTwoOf R 
   have hN' : R0 ≤ Subgroup.normalizer
       ((Y.map (MulAut.conj g⁻¹).toMonoidHom : Subgroup SL32) : Set SL32) := by
     rw [← hRmap]
-    exact map_le_normalizer_map _ hRY
+    exact transfer_normalizer _ hRY
   have hO' : oTwoUpper (Y.map (MulAut.conj g⁻¹).toMonoidHom) =
       Y.map (MulAut.conj g⁻¹).toMonoidHom := by
     rw [oTwoUpper_map, hO]
@@ -79,7 +80,7 @@ theorem l3_aut_inner_of_normalizes {L : Type*} [Group L] [Finite L]
       Subgroup.relIndex_top_right (H := R.map e.toMonoidHom)]
     rwa [Subgroup.index_map_of_bijective (f := e.toMonoidHom) e.bijective R]
   have hRY' : R.map e.toMonoidHom ≤ Subgroup.normalizer
-      ((Y.map e.toMonoidHom : Subgroup _) : Set _) := SBc15.map_le_normalizer_map _ hRY
+      ((Y.map e.toMonoidHom : Subgroup _) : Set _) := transfer_normalizer _ hRY
   have hO' : oTwoUpper (Y.map e.toMonoidHom) = Y.map e.toMonoidHom := by
     rw [oTwoUpper_map, hO]
   have hY0' : Y.map e.toMonoidHom ≠ ⊥ := fun h =>

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CommutatorNormalizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG
 end CFSG
@@ -39,7 +40,7 @@ public theorem commutator_eq_self_of_minimal_invariant_coprime
       (Subgroup.mem_normalizer_iff.mp hqnorm p⁻¹).1 (P.inv_mem hp)
     simpa [C, commutatorElement_def, mul_assoc] using P.mul_mem hp hconj
   have hHnormC : H ≤ Subgroup.normalizer (C : Set G) := by
-    simpa [C] using le_normalizer_commutator_of_le_normalizer H P Q hHP hHQ
+    simpa [C] using normalizes_commutator_pair H P Q hHP hHQ
   have hidem : ⁅C, Q⁆ = C := by
     simpa [C] using
       BenderSuzuki.ig1114_commutator_idempotent_of_coprime P Q hcop hQP

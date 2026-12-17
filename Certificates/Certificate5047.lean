@@ -22,7 +22,6 @@ public import CFSG.Combinatorics.AperiodicFiveOfSix
 public import CFSG.Combinatorics.AperiodicOppositeComponents
 public import CFSG.Combinatorics.AperiodicSixteenGraphDistances
 public import CFSG.Combinatorics.OuterLayerPredecessors
-public import CFSG.Foundations
 public import CFSG.GH74.GLS.C3.Layer2.L5B3
 public import CFSG.GH74.GLS.C3.Layer2.L5B4
 public import CFSG.GH74.GLS.C3.Layer2.L5B5
@@ -30,7 +29,6 @@ public import CFSG.GH74.GLS.C3.Layer2.L5Pat
 public import CFSG.GH74.GLS.C3.Layer3.Main
 public import CFSG.GH74.GLS.C3.Layers
 public import CFSG.GH74.GLS.C3.Prop121.Defs
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.After
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Lemma12_7
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Statements129b
@@ -41,9 +39,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_1_12
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
@@ -70,16 +66,16 @@ open Equiv Perm Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.C3.
 
 set_option maxRecDepth 100000
 
-private theorem e1_ne_one'_0 : (e1 : Amb 5) ≠ 1 := by
+public theorem e1_ne_one'_0 : (e1 : Amb 5) ≠ 1 := by
   decide +kernel
 
-private theorem e2_ne_one'_1 : (e2 : Amb 5) ≠ 1 := by
+public theorem e2_ne_one'_1 : (e2 : Amb 5) ≠ 1 := by
   decide +kernel
 
-private theorem e1e2_ne_one'_2 : (e1 * e2 : Amb 5) ≠ 1 := by
+public theorem e1e2_ne_one'_2 : (e1 * e2 : Amb 5) ≠ 1 := by
   decide +kernel
 
-private theorem f1_ne_one'_3 : (f1 : Amb 5) ≠ 1 := by
+public theorem f1_ne_one'_3 : (f1 : Amb 5) ≠ 1 := by
   decide +kernel
 
 end CertificateChecks.Batch5047

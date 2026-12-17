@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7Lemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -64,25 +65,6 @@ namespace S127
 
 variable {G : Type} [Group G]
 
-theorem centralizer_conj (l z : G) :
-    Subgroup.centralizer ({l * z * l⁻¹} : Set G) =
-      (Subgroup.centralizer ({z} : Set G)).map (MulAut.conj l).toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  simp only [MulAut.conj_symm_apply]
-  constructor
-  · intro hx
-    have h1 : l⁻¹ * x * l * z = l⁻¹ * (x * (l * z * l⁻¹)) * l := by group
-    have h2 : z * (l⁻¹ * x * l) = l⁻¹ * ((l * z * l⁻¹) * x) * l := by group
-    rw [commute_iff_eq] at hx ⊢
-    rw [h1, h2, hx]
-  · intro hx
-    have h1 : x * (l * z * l⁻¹) = l * ((l⁻¹ * x * l) * z) * l⁻¹ := by group
-    have h2 : l * z * l⁻¹ * x = l * (z * (l⁻¹ * x * l)) * l⁻¹ := by group
-    rw [commute_iff_eq] at hx ⊢
-    rw [h1, h2, hx]
-
 theorem relIndex_centralizer_conj [Finite G] {L : Subgroup G} {l : G} (hl : l ∈ L) (z : G) :
     (Subgroup.centralizer ({l * z * l⁻¹} : Set G)).relIndex L =
       (Subgroup.centralizer ({z} : Set G)).relIndex L := by
@@ -99,7 +81,7 @@ theorem relIndex_centralizer_conj [Finite G] {L : Subgroup G} {l : G} (hl : l �
       exact L.mul_mem (L.mul_mem (L.inv_mem hl) hx) hl
   have hcard : Nat.card ↥(Subgroup.centralizer ({l * z * l⁻¹} : Set G) ⊓ L) =
       Nat.card ↥(Subgroup.centralizer ({z} : Set G) ⊓ L) := by
-    rw [centralizer_conj, ← hLmap,
+    rw [centralizer_conj_eq, ← hLmap,
       ← Subgroup.map_inf_eq _ _ (MulAut.conj l).toMonoidHom (MulAut.conj l).injective, hLmap,
       Subgroup.card_map_of_injective (f := (MulAut.conj l).toMonoidHom) (MulAut.conj l).injective]
   have h1 := Subgroup.relIndex_mul_card (H := Subgroup.centralizer ({l * z * l⁻¹} : Set G))
@@ -113,7 +95,7 @@ theorem le_pCoreOf_centralizer_conj {V : Subgroup G} {l z z₀ : G}
     (hl : l ∈ Subgroup.normalizer (V : Set G)) (hz : l * z * l⁻¹ = z₀)
     (hV : V ≤ pCoreOf 2 (Subgroup.centralizer ({z} : Set G))) :
     V ≤ pCoreOf 2 (Subgroup.centralizer ({z₀} : Set G)) := by
-  rw [← hz, centralizer_conj, CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv]
+  rw [← hz, centralizer_conj_eq, CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv]
   intro v hv
   rw [Subgroup.mem_map_equiv]
   simp only [MulAut.conj_symm_apply]

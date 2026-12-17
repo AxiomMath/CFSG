@@ -32,8 +32,8 @@ theorem ggRootNoCentral_triD4
     (((twistedDatum σ).rootGroup β).map (MulAut.conj u).toMonoidHom)
   obtain ⟨m, hm⟩ := Bridge.triD4_longRoot_conj σ hσ3 hl
   rw [hm]
-  exact ggRootNoCentralAt_top_map_mulEquiv (MulAut.conj u)
-    (ggRootNoCentralAt_top_map_mulEquiv (MulAut.conj m)
+  exact SpecialLinearNC.noCentral_top_map_mulEquiv (MulAut.conj u)
+    (SpecialLinearNC.noCentral_top_map_mulEquiv (MulAut.conj m)
       (NC.ggRootNoCentral_triD4_highRoot σ hF.1 hF.2.1 hF.2.2))
 
 end CFSG.StandardType.LieKnownR2.TriD4

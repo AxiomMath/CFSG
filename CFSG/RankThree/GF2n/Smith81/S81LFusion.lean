@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Smith81.S81CS8
 public import CFSG.RankThree.GF2n.Smith81.Sec220Conj
 public import CFSG.RankThree.GF2n.Smith81.S81CCases
 public import CFSG.RankThree.GF2n.Smith81.Sec2Stmt
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -24,31 +25,6 @@ variable {G : Type} [Group G]
 section Lemma4A2
 
 variable [Finite G] {M Q Z : Subgroup G}
-
-omit [Finite G] in
-private theorem exists_mul_of_mem_sup {A K : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ k ∈ K, a * k = k * a) {x : G} (hx : x ∈ A ⊔ K) :
-    ∃ a ∈ A, ∃ k ∈ K, a * k = x := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ k ∈ K, a * k = x}
-      one_mem' := ⟨1, A.one_mem, 1, K.one_mem, mul_one 1⟩
-      mul_mem' := by
-        rintro _ _ ⟨a₁, ha₁, k₁, hk₁, rfl⟩ ⟨a₂, ha₂, k₂, hk₂, rfl⟩
-        refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, k₁ * k₂, K.mul_mem hk₁ hk₂, ?_⟩
-        have h := hc a₂ ha₂ k₁ hk₁
-        calc a₁ * a₂ * (k₁ * k₂) = a₁ * (a₂ * k₁) * k₂ := by group
-          _ = a₁ * (k₁ * a₂) * k₂ := by rw [h]
-          _ = a₁ * k₁ * (a₂ * k₂) := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, k, hk, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, k⁻¹, K.inv_mem hk, ?_⟩
-        have h := hc a ha k hk
-        calc a⁻¹ * k⁻¹ = (k * a)⁻¹ := by group
-          _ = (a * k)⁻¹ := by rw [h] }
-  have hle : A ⊔ K ≤ S :=
-    sup_le (fun a ha => ⟨a, ha, 1, K.one_mem, mul_one a⟩)
-      (fun k hk => ⟨1, A.one_mem, k, hk, one_mul k⟩)
-  exact hle hx
 
 theorem sit_mem_BlockOf_of_rootPoint (Hs : StrothHyp M Q Z) {z v t : G} {T : Subgroup G}
     (hz : z ∈ Z) (hvH : v ∈ H0 M Z) (hodd : Odd (orderOf v))
@@ -72,7 +48,7 @@ theorem sit_mem_BlockOf_of_rootPoint (Hs : StrothHyp M Q Z) {z v t : G} {T : Sub
     hTZ.mem_normalizer_of_commute Hs ht1 hT.mem hvt
   obtain ⟨s, hsz, hsQv, hsZ, hsJ⟩ := hRP
   rw [← h212] at hsJ
-  obtain ⟨r, hrA, z', hz', hrs⟩ := exists_mul_of_mem_sup (A := Q ⊓ QB T) (K := Z)
+  obtain ⟨r, hrA, z', hz', hrs⟩ := exists_mul_of_mem_sup' (H := Q ⊓ QB T) (K := Z)
     (fun a ha k hk => (Z_central Hs hk ha.1).symm) hsJ
   have hrQ : r ∈ Q := hrA.1
   have hrQT : r ∈ QB T := hrA.2

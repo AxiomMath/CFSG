@@ -27,7 +27,7 @@ theorem y7c_two_fixed_false (c : K7Abs ρ t J Q P M6 M7) (hK : CFSG.IsComponent 
     · exfalso
       apply hne
       calc conjSub g₂ K = conjSub t (conjSub t (conjSub g₂ K)) :=
-            (y7c_conjSub_conjSub_of_sq c.t_sq (conjSub g₂ K)).symm
+            (conjSub_self_conjSub_of_sq_one c.t_sq (conjSub g₂ K)).symm
         _ = conjSub t (conjSub (t * g₂) K) := by rw [y7c_conjSub_mul]
         _ = conjSub t K := by rw [h]
         _ = K := hKt

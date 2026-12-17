@@ -1,6 +1,7 @@
 module
 
 public import CFSG.OddTranspositions.F25Alg
+import CFSG.Mathlib.GroupTheory.GroupAction.CardCommute
 
 public section
 
@@ -129,11 +130,6 @@ noncomputable def centralizerEquivStabilizerF25t (g : G) :
     apply Subtype.ext
     simp
 
-theorem card_stabilizer_eq_card_centralizer (g : G) :
-    Nat.card (MulAction.stabilizer (ConjAct (G := G)) g) =
-      Nat.card (Subgroup.centralizer ({g} : Set G)) :=
-  (Nat.card_congr (centralizerEquivStabilizerF25t g)).symm
-
 end CentralizerStabilizer
 
 theorem card_class65t_mul_card_stabilizer :
@@ -198,7 +194,7 @@ theorem card_stabilizer_inr_frob25t :
     Nat.card (MulAction.stabilizer (ConjAct (G := PSigmaL2t))
       (SemidirectProduct.inr frob25t : PSigmaL2t)) =
     Nat.card (Subgroup.centralizer ({SemidirectProduct.inr frob25t} : Set PSigmaL2t)) :=
-  card_stabilizer_eq_card_centralizer _
+  card_stabilizer_conjAct _
 
 theorem card_class65t_mul_card_centralizer :
     Nat.card class65t * Nat.card (Subgroup.centralizer

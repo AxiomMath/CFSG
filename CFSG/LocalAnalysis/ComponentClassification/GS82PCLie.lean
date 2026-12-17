@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GS82PCLieOuter
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PCLieL34
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafEven
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 

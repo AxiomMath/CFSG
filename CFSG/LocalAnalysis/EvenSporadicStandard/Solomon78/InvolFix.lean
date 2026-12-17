@@ -16,12 +16,12 @@ theorem exists_fixed_involution {Y : Type} [Group Y] [Finite Y] (hY : 2 ∣ Nat.
   set σ : Equiv.Perm Y := MulAut.toPerm Y α with hσdef
   have hσ : σ ^ 2 ^ 1 = 1 := by
     rw [pow_one, pow_two, ← map_mul, hα, map_one]
-  have hmod := Equiv.Perm.card_compl_support_modEq hσ
-  have hfix : Nat.card (fixSubgroup α) = σ.supportᶜ.card := by
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hσ
+  have hfix : Nat.card (fixSubgroup α) = σ.supportFinsetᶜ.card := by
     rw [Nat.card_eq_fintype_card]
-    have : (σ.supportᶜ : Finset Y) = Finset.univ.filter (fun x => α x = x) := by
+    have : (σ.supportFinsetᶜ : Finset Y) = Finset.univ.filter (fun x => α x = x) := by
       ext x
-      simp only [Equiv.Perm.mem_support, hσdef, Finset.mem_compl, not_not, Finset.mem_filter,
+      simp only [Equiv.Perm.mem_supportFinset_iff, hσdef, Finset.mem_compl, not_not, Finset.mem_filter,
         Finset.mem_univ, true_and]
       rfl
     rw [this, ← Fintype.card_subtype]

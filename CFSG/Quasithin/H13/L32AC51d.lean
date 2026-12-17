@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32AC51a
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -30,12 +31,6 @@ theorem c6_facts : c60 ^ 3 = 1 ∧ c61 ^ 3 = 1 ∧ c62 ^ 3 = 1 ∧ c60 * c61 = c
 theorem c6_indep : ∀ a b c : ZMod 3, c60 ^ a.val * (c61 ^ b.val * c62 ^ c.val) = 1 →
     a = 0 ∧ b = 0 ∧ c = 0 := by
   decide +kernel
-
-theorem pow_val_add3 {M : Type*} [Monoid M] {ζ : M} (hζ : ζ ^ 3 = 1) (a b : ZMod 3) :
-    ζ ^ (a + b).val = ζ ^ a.val * ζ ^ b.val := by
-  have h : ζ ^ (a.val + b.val) = ζ ^ ((a.val + b.val) % 3) := by
-    conv_lhs => rw [← Nat.mod_add_div (a.val + b.val) 3, pow_add, pow_mul, hζ, one_pow, mul_one]
-  rw [ZMod.val_add, ← h, pow_add]
 
 theorem mul_mul_three {M : Type*} [Monoid M] {P Q R : M} (hPQ : Commute P Q) (hPR : Commute P R)
     (hQR : Commute Q R) (a b c a' b' c' : ℕ) :
@@ -107,15 +102,9 @@ theorem card_e27 : Nat.card (Multiplicative (ZMod 3 × ZMod 3 × ZMod 3)) = 3 ^ 
   rw [Nat.card_congr Multiplicative.toAdd, Nat.card_prod, Nat.card_prod, Nat.card_zmod]
   norm_num
 
-theorem e27_cube (a : Multiplicative (ZMod 3 × ZMod 3 × ZMod 3)) : a ^ 3 = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one]
-  obtain ⟨x, y, z⟩ := Multiplicative.toAdd a
-  ext <;> simp only [Prod.smul_mk, Prod.fst_zero, Prod.snd_zero] <;> revert x y z <;> decide
-
 theorem three_le_pRank {X : Type*} [Group X] [Finite X] (r : ℕ) (f : SLn (6 + r) →* X)
     (hf : Function.Injective f) : 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X) :=
-  CFSG.SectionRank.le_pRank_of_injective (by norm_num) (fun a b => mul_comm a b) e27_cube card_e27
+  CFSG.SectionRank.le_pRank_of_injective (by norm_num) (fun a b => mul_comm a b) chTrip_cube card_e27
     (f.comp ((emb 6 r).comp e27)) (hf.comp (emb_injective.comp e27_injective)) le_top
 
 end Lin

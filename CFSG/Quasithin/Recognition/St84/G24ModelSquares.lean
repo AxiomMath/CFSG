@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.St84.G24ModelFrameFacts
 public import CFSG.Quasithin.Recognition.St84.G24ModelFacts
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,16 +15,9 @@ open CFSG.Quasithin.KGC31 (eElt eElt_add eElt_zero)
 open scoped commutatorElement
 
 
-private theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  have hlt : a.val < 2 := ZMod.val_lt a
-  have hle : a.val = 0 ∨ a.val = 1 := by omega
-  rcases hle with h | h
-  · exact Or.inl ((ZMod.val_eq_zero a).1 h)
-  · exact Or.inr ((ZMod.val_eq_one (by norm_num) a).1 h)
-
 private theorem pow_val_eq_if (y : Y) (a : ZMod 2) :
     y ^ a.val = if a = 1 then y else 1 := by
-  rcases zmod_two_cases a with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl
   · rw [show (0 : ZMod 2).val = 0 from (ZMod.val_eq_zero _).2 rfl]
     simp
   · rw [show (1 : ZMod 2).val = 1 from (ZMod.val_eq_one (by norm_num) _).2 rfl]
@@ -91,7 +85,7 @@ private theorem signedProd_pc2Y_of_mem (hM : Facts) {w : List (Fin 10 × Bool)}
   rw [signedProd_pc2_coe] at h
   simpa using h
 
-private theorem zb1_mem (hM : Facts) (t : Fin 2) : zb1 t ∈ Z1 := by
+public theorem zb1_mem (hM : Facts) (t : Fin 2) : zb1 t ∈ Z1 := by
   fin_cases t <;> rw [hM.Z1_eq] <;> exact Subgroup.subset_closure (by simp [zb1])
 
 private theorem zb2_mem (hM : Facts) (t : Fin 4) : zb2 t ∈ Z2 := by

@@ -104,15 +104,15 @@ theorem finrank_range_eigenProj_le_two (h3 : (3 : K) ≠ 0) {g : GL V₄ K} (hgS
       intro x
       have hx : x = (3 : K)⁻¹ • (P *ᵥ x) + (x - (3 : K)⁻¹ • (P *ᵥ x)) := by abel
       have hPxE : (3 : K)⁻¹ • (P *ᵥ x) ∈ E :=
-        ⟨(3 : K)⁻¹ • x, by rw [Matrix.toLin'_apply, Matrix.mulVec_smul]⟩
+        ⟨(3 : K)⁻¹ • x, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_smul]⟩
       rw [hx, map_add, hWW w hw _ (hxW x), add_zero]
       exact spForm_isRefl _ _ (hEW _ hPxE w hw)
     have hP3 : P = (3 : K) • 1 := by
-      apply Matrix.toLin'.injective
+      apply Matrix.mulVecLin_injective
       apply LinearMap.ext
       intro x
       have hx := sub_eq_zero.mp (hW0 _ (hxW x))
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
       calc P *ᵥ x = (3 : K) • ((3 : K)⁻¹ • (P *ᵥ x)) := by
             rw [smul_smul, mul_inv_cancel₀ h3, one_smul]
         _ = (3 : K) • x := by rw [← hx]
@@ -143,10 +143,6 @@ end Symplectic
 section BaseChange
 
 variable {F K : Type} [Field F] [Field K]
-
-theorem map_mem_statedSp_two (φ : F →+* K) {x : GL V₄ F} (hx : x ∈ StatedSp 2 F) :
-    Matrix.GeneralLinearGroup.map φ x ∈ StatedSp 2 K :=
-  CFSG.Open.StatedAPI.map_mem_statedSp φ hx
 
 end BaseChange
 

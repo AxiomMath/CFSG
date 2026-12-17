@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KE8F.E8Arith
 public import CFSG.RankThree.PartOne.KE8F.E8TorCount
 public import CFSG.RankThree.PartOne.KE.SigmaUntwisted2
 public import CFSG.RankThree.PartOne.KE.A1Weyl
+import CFSG.Shared.RankThree.PartOne.KE.CTStatement
 
 public noncomputable section
 
@@ -13,10 +14,6 @@ open Matrix CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.RankThree.Chevalley CFSG.RankThree.Lattice CFSG.RankThree.PartOne.KE
 open scoped Matrix Pointwise MatrixGroups
 
-
-theorem e8P4_weylImage (u : Fin Tag.E8.rank → ℤ) :
-    (coxeterSystem Tag.E8).wordProd e8P4WW • u = e8P4V *ᵥ u := by
-  rw [wordProd_smul_eq_wordMat_mulVec, e8P4_wordMat]
 
 structure E8P4Frame0 (K L : Type) [Field K] [Field L] [Algebra K L] (ℓ f : ℕ) [Fact ℓ.Prime]
     [CharP L ℓ] : Type where

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Bg.Local.Transfer1515
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -11,25 +12,6 @@ namespace CFSG.EvenSporadicStandard.ThStd.SylowEnd
 open Subgroup CFSG.GH74.GLS.Bg.Thompson
 
 variable {G : Type*} [Group G]
-
-theorem card_sup_mul_card_inf {H K : Subgroup G} (hH : H ≤ normalizer (K : Set G)) :
-    Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) = Nat.card H * Nat.card K := by
-  have hN1 : (K.subgroupOf H).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hH
-  have hN2 : (K.subgroupOf (H ⊔ K)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer hH
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient H K hH
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (K.subgroupOf H)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (K.subgroupOf (H ⊔ K))
-  have h3 : Nat.card ↥(K.subgroupOf H) = Nat.card ↥(H ⊓ K) := by
-    rw [← inf_subgroupOf_right K H, inf_comm]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left : H ⊓ K ≤ H)).toEquiv
-  have h4 : Nat.card ↥(K.subgroupOf (H ⊔ K)) = Nat.card ↥K :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_right : K ≤ H ⊔ K)).toEquiv
-  have h5 : Nat.card (↥H ⧸ K.subgroupOf H) = Nat.card (↥(H ⊔ K) ⧸ K.subgroupOf (H ⊔ K)) :=
-    Nat.card_congr e.toEquiv
-  rw [h3] at h1
-  rw [h4] at h2
-  rw [h2, h1, ← h5]
-  ring
 
 theorem card_le_of_isSylowIn [Finite G] {R Y Q : Subgroup G} (hR : IsSylowIn 2 R Y)
     (hQY : Q ≤ Y) (hQ : IsPGroup 2 Q) : Nat.card Q ≤ Nat.card R := by
@@ -57,8 +39,8 @@ theorem sup_zpowers_comm {E : Subgroup G} {v : G} (hc : ∀ x ∈ E, x * v = v *
     rw [zpowers_le]
     exact mem_centralizer_iff.2 fun y hy => hc y hy
   intro x hx y hy
-  obtain ⟨a, ha, r, hr, rfl⟩ := exists_mul_of_mem_sup hcomm hx
-  obtain ⟨a', ha', r', hr', rfl⟩ := exists_mul_of_mem_sup hcomm hy
+  obtain ⟨a, ha, r, hr, rfl⟩ := CFSG.exists_mul_of_mem_sup_of_le_centralizer hcomm hx
+  obtain ⟨a', ha', r', hr', rfl⟩ := CFSG.exists_mul_of_mem_sup_of_le_centralizer hcomm hy
   have h1 : Commute r a' := (mem_centralizer_iff.1 (hcomm hr) a' ha').symm
   have h2 : Commute a r' := (mem_centralizer_iff.1 (hcomm hr') a ha)
   have h3 : Commute r r' := by
@@ -75,7 +57,7 @@ theorem sup_zpowers_sq {E : Subgroup G} {v : G} (hv : v ^ 2 = 1) (hc : ∀ x ∈
     rw [zpowers_le]
     exact mem_centralizer_iff.2 fun y hy => hc y hy
   intro x hx
-  obtain ⟨a, ha, r, hr, rfl⟩ := exists_mul_of_mem_sup hcomm hx
+  obtain ⟨a, ha, r, hr, rfl⟩ := CFSG.exists_mul_of_mem_sup_of_le_centralizer hcomm hx
   have h1 : Commute a r := mem_centralizer_iff.1 (hcomm hr) a ha
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hr
   rw [h1.mul_pow, hE2 a ha, one_mul, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,

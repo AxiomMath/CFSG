@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartTwo.Sec8.Item87ProofOrders
 import CFSG.RankThree.PartTwo.Sec21.Item228Census2ProofExc
 import CFSG.RankThree.PartTwo.Sec21.Item228Census2ProofL3
 import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Arith
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -49,7 +50,7 @@ theorem false_of_statedSU_odd {m : ℕ} (hm : Odd m) {K : Type} [Field K] [Finit
   rw [Sec8.Item87Proof.card_statedSU_three_two hK]
   intro h
   obtain ⟨h0, h2, -, h3⟩ := Sec21.Item228Census2Proof.not_five_dvd_factors
-    (SignalizerFunctorTheorem.McBride.NearSolvable.two_pow_mod_five hm)
+    (two_pow_odd_mod_five hm)
   have h' : 5 ∣ (2 ^ m) ^ 3 * (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 + 1)) := by
     rwa [show (2 : ℕ) ^ (3 * m) = (2 ^ m) ^ 3 by rw [pow_mul']] at h
   rcases (Nat.Prime.dvd_mul Nat.prime_five).mp h' with h | h
@@ -66,7 +67,7 @@ theorem false_of_projSU_odd {m : ℕ} (hm : Odd m) (φ : X ≃* projSU 3 2 m) (h
     rw [GaloisField.card 2 (2 * m) (by have := hm.pos; omega), ← pow_mul, mul_comm]
   exact false_of_five_not_dvd (φ.trans (PGLModel.projSUEquivStatedProj 3 2 m))
     (Sec21.Item228Census2Proof.not_five_dvd_card_statedProj_statedSU_three' Nat.prime_two hm.pos
-      hK (SignalizerFunctorTheorem.McBride.NearSolvable.two_pow_mod_five hm)) hP
+      hK (two_pow_odd_mod_five hm)) hP
 
 
 omit [Finite X] in
@@ -90,7 +91,7 @@ theorem false_of_projSL3 {n : ℕ} (hn : Odd n) (φ : X ≃* projSL 3 (GaloisFie
   have hK : Nat.card (GaloisField 2 n) = 2 ^ n := GaloisField.card 2 n hn.pos.ne'
   exact false_of_five_not_dvd (φ.trans (Sec4.projSLEquivProjectiveSL 3 (GaloisField 2 n)))
     (Sec21.Item228Census2Proof.not_five_dvd_card_projectiveSL_three
-      (by rw [hK]; exact SignalizerFunctorTheorem.McBride.NearSolvable.two_pow_mod_five hn)) hP
+      (by rw [hK]; exact two_pow_odd_mod_five hn)) hP
 
 end Kills
 

@@ -121,20 +121,9 @@ section Class
 
 variable {G : Type} [Group G]
 
-theorem conjClass_eq_of_mem {K L : Subgroup G} (hL : L ∈ 𝒞 K) : 𝒞 L = 𝒞 K := by
-  obtain ⟨g₀, rfl⟩ := hL
-  ext M
-  constructor
-  · rintro ⟨g, rfl⟩
-    exact ⟨g * g₀, by show conjSub (g * g₀) K = conjSub g (conjSub g₀ K); rw [conjSub_mul]⟩
-  · rintro ⟨g, rfl⟩
-    exact ⟨g * g₀⁻¹, by
-      show conjSub (g * g₀⁻¹) (conjSub g₀ K) = conjSub g K
-      rw [conjSub_mul, conjSub_inv_conjSub]⟩
-
 theorem Setting.of_mem [Finite G] {K L : Subgroup G} {z w : G} (h : Setting p f K z)
     (hL : L ∈ 𝒞 K) (hw : IsClassicalMember p f L w) : Setting p f L w := by
-  have e := conjClass_eq_of_mem hL
+  have e := RouteD.conjClass_eq_of_mem hL
   exact ⟨h.nonabelian, h.odd, h.five, hw, h.below, h.rank, h.notFourGenerated, e ▸ h.dconn,
     e ▸ h.noBoot⟩
 

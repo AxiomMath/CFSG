@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS.LLemmaCore
 public import CFSG.CGT.PushingUpLit.BHS.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -51,7 +52,7 @@ theorem mem_of_conjSub_eq {x : Γ} (hx : x ∈ X) (hxM : conjSub x M = M) : x �
       by_contra hne
       have hlt : X ⊓ Subgroup.normalizer (M : Set Γ) < X := lt_of_le_of_ne inf_le_left hne
       have hle := h.max _ (le_inf h.T_le (h.le_M.trans Subgroup.le_normalizer)) hlt
-      exact hxn (hle ⟨hx, mem_normalizer_of_conjSub_eq hxM⟩)
+      exact hxn (hle ⟨hx, FourOneTools.mem_normalizer_of_conjSub_eq hxM⟩)
     exact hY ▸ inf_le_right
   have hNT : X ⊓ Subgroup.normalizer (T : Set Γ) ≤ M := by
     have hlt : X ⊓ Subgroup.normalizer (T : Set Γ) < X :=
@@ -66,7 +67,7 @@ theorem mem_of_conjSub_eq {x : Γ} (hx : x ∈ X) (hxM : conjSub x M = M) : x �
     obtain ⟨m, hm, hmle⟩ := exists_conj_le_of_isSylowOf h.syl_M (isPGroup_conjSub h.syl.2.1 g) h1
     rw [← conjSub_mul] at hmle
     have hnorm : m * g ∈ Subgroup.normalizer (T : Set Γ) :=
-      mem_normalizer_of_conjSub_eq (conjSub_eq_of_conjSub_le hmle)
+      FourOneTools.mem_normalizer_of_conjSub_eq (conjSub_eq_of_conjSub_le hmle)
     have hmgM : m * g ∈ M := hNT ⟨X.mul_mem (h.M_le hm) hg, hnorm⟩
     have := M.mul_mem (M.inv_mem hm) hmgM
     simpa using this
@@ -134,7 +135,7 @@ theorem exists_lMax : ∃ (g₀ : Γ) (T₀ : Subgroup Γ), LMax X T M A g₀ T�
       conjSub_self_of_mem (M.inv_mem hm)] at h1
     exact h1
   · have := isSylowOf_conjSub hT₁ m
-    rwa [conjSub_inf, ← conjSub_mul, conjSub_self_of_mem hm] at this
+    rwa [Quasithin.E2.E22N.plumb_conj_inf, ← conjSub_mul, conjSub_self_of_mem hm] at this
   · intro g hg hne' T' hT'
     have h1 := hmax (g, T') ⟨hg, hne', hT'⟩
     rw [card_starIn_conjSub hmX]
@@ -190,7 +191,7 @@ theorem not_le : ¬ X ⊓ Subgroup.normalizer (starIn X A T₀ : Set Γ) ≤ M :
         h.max _ h2 (conjSub_lt_of_lt hYX (X.inv_mem hh))
       have h4 := conjSub_mono (c⁻¹ * g₀) h3
       rwa [← conjSub_mul, mul_inv_cancel, conjSub_one, conjSub_self_of_mem hhM] at h4
-    exact hm.ne (Subgroup.eq_of_le_of_card_ge hYM (by rw [card_conjSub]))
+    exact hm.ne (Subgroup.eq_of_le_of_card_ge hYM (by rw [BHS7.OMS.card_conjSub_eq]))
   · have hQ2 : IsPGroup 2 (conjSub (c⁻¹ * g₀) T) := isPGroup_conjSub h.syl.2.1 _
     obtain ⟨x, hxQ, hxN₀, hxT₀⟩ : ∃ x ∈ conjSub (c⁻¹ * g₀) T,
         x ∈ Subgroup.normalizer (T₀ : Set Γ) ∧ x ∉ T₀ := by
@@ -253,7 +254,7 @@ theorem unique_conj {g : Γ} (hgX : g ∈ X)
   have h4 := Subgroup.card_le_of_le h3
   have h5 : starIn X A T₀ < conjSub g A ⊔ starIn X A T₀ :=
     lt_of_le_of_ne le_sup_right fun e => hBD (le_sup_left.trans (le_of_eq e.symm))
-  have h6 := Nine.card_lt_of_lt h5
+  have h6 := r889_card_lt_of_lt h5
   omega
 
 end LMax
@@ -316,7 +317,7 @@ theorem l_lemma {X T M A : Subgroup Γ} (hX : IsMinParabolic2 T X)
       rintro Y ⟨y, hy, rfl⟩ hle
       have h1 : conjSub g A ⊔ starIn X A T₀ ≤ conjSub (g * y) M := by
         have := conjSub_mono g hle
-        simpa only [conjSub_sup, ← conjSub_mul, mul_inv_cancel, conjSub_one] using this
+        simpa only [Quasithin.RonanE111.wr_conjSub_sup, ← conjSub_mul, mul_inv_cancel, conjSub_one] using this
       have h2 := hunique (g * y) (X.mul_mem hgX hy) h1
       have h3 := congrArg (conjSub g⁻¹) h2
       rw [← conjSub_mul, inv_mul_cancel_left] at h3

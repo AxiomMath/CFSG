@@ -20,6 +20,7 @@ import TauCeti.LinearAlgebra.IntegralLattice.RootLattice.TypeD.SimpleRoots
 import TauCeti.LinearAlgebra.Matrix.Cartan.Classical
 import TauCeti.LinearAlgebra.RootSystem.FiniteType.Classical
 import TauCeti.LinearAlgebra.RootSystem.FiniteType.Dynkin
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs
 
 public section
 
@@ -260,7 +261,7 @@ theorem e78_e8_torus_model_core {G : Type} [Group G] [Finite G] {p : ℕ} [Fact 
       L (ggQuotHom θ) (ggGamma L hBsN).range hTB
   obtain ⟨w, hw⟩ := hTD
   refine ⟨w, hw, ?_⟩
-  exact (w.weylOfType hw ggIsWeylMatrix_E8 ggIntCartan_E₈).2.2
+  exact (w.weylOfType hw ggQ2xE8_isWeyl ggIntCartan_E₈).2.2
 
 end E8TorusCerts
 
@@ -388,7 +389,7 @@ theorem e78_e8_actual_module {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.P
     obtain ⟨φ, h, α, hM, hMC, hφgen, hlin, hpair, hα1, hli, hspan, hclos, e, he⟩ :=
       ggTBDatumOpt_of_torW_weyl (p := 3) (m := 3) (N := 8) (C := (CartanMatrix.E 8))
         (M := CoxeterMatrix.E₈) (by norm_num) (by norm_num) (by norm_num)
-        ggIsWeylMatrix_E8 ggIntCartan_E₈ hBs3 hS3 hBsN hxBs hxL hCx hTor hInd hcard V ι
+        ggQ2xE8_isWeyl ggIntCartan_E₈ hBs3 hS3 hBsN hxBs hxL hCx hTor hInd hcard V ι
     refine ⟨φ, h, α, hlin, ?_, hpair, ⟨e, he⟩, hclos, ?_, ?_⟩
     · intro i
       have h2 : α i (h i) = 2 := by

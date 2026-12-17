@@ -23,7 +23,7 @@ theorem coprime_three_card_of_mem_scriptQ {Q : Subgroup G} (hQ : Q ∈ scriptQ A
 omit [Finite G] in
 theorem inf_centralizer_mem_scriptQ (hAab : IsMulCommutative A) {s : Set G} (hsA : s ⊆ A)
     {Q : Subgroup G} (hQ : Q ∈ scriptQ A LB) : Q ⊓ Subgroup.centralizer s ∈ scriptQ A LB := by
-  refine mem_scriptQ_of_le hQ inf_le_left (le_normalizer_inf hQ.1.2.2 ?_)
+  refine mem_scriptQ_of_le hQ inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQ.1.2.2 ?_)
   have hAC : A ≤ Subgroup.centralizer s := by
     intro a ha
     rw [Subgroup.mem_centralizer_iff]

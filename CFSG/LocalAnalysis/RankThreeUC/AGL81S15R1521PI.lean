@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankArith
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1512B
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1511C
 import CFSG.HardMathSupport.Solomon.Proving.GLBCoreNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -198,19 +199,11 @@ theorem exists_conj_centralized {X : Type} [Group X] [Finite X] {L : Subgroup X}
       exists_conj_centralized_aux_commutator (hcomm hy) hl⟩
   exact exists_conj_centralized_aux_main hq hq2 hr hr2 hN2 hNL hLN hE hEL hP₀ hcomm'
 
-theorem gamma_le_of_le_lift_aux_mem_map_conj {G : Type} [Group G] (R : Subgroup G) (a h : G) :
-    h ∈ R.map (MulAut.conj a).toMonoidHom ↔ a⁻¹ * h * a ∈ R := by
-  constructor
-  · rintro ⟨t, ht, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using ht
-  · intro h1
-    exact ⟨a⁻¹ * h * a, h1, by simp [MulAut.conj_apply, mul_assoc]⟩
-
 theorem gamma_le_of_le_lift_aux_conj {G : Type} [Group G] [Finite G] {M R : Subgroup G} {a : G}
     (ha : a ∈ M) {r : ℕ} (hr : r.Prime)
     (h : rankThreeGamma 1 r (R.map (MulAut.conj a).toMonoidHom) ≤ M) :
     rankThreeGamma 1 r R ≤ M := by
-  refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall ?_
+  refine UniqueFourCatalog.glbCore_le_of ?_
   intro Q hQR hQk g hg
   have hQ'R : Q.map (MulAut.conj a).toMonoidHom ≤ R.map (MulAut.conj a).toMonoidHom :=
     Subgroup.map_mono hQR
@@ -218,7 +211,7 @@ theorem gamma_le_of_le_lift_aux_conj {G : Type} [Group G] [Finite G] {M R : Subg
     hQk.trans (CFSG.SectionRank.pRank_le_map hr.one_lt _ (MulAut.conj a).injective Q)
   have hN : Subgroup.normalizer ((Q.map (MulAut.conj a).toMonoidHom : Subgroup G) : Set G) ≤
       rankThreeGamma 1 r (R.map (MulAut.conj a).toMonoidHom) :=
-    CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hQ'R hk
+    GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hQ'R hk
   have hnorm : a * g * a⁻¹ ∈
       Subgroup.normalizer ((Q.map (MulAut.conj a).toMonoidHom : Subgroup G) : Set G) := by
     rw [Subgroup.mem_normalizer_iff]

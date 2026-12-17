@@ -8,6 +8,7 @@ public import CFSG.Foundations.SteinbergCADefinitionNodes
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S5Basic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.Basic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.BarSubBar2
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -93,7 +94,7 @@ theorem preTil_fixV_barSub_eq {V₀ V Y : Subgroup G} (hV : IsElemAbelian 2 V)
     calc ⁅⁅W, Y⁆, Y⁆ ≤ ⁅V₀, Y⁆ := Subgroup.commutator_mono h1 le_rfl
       _ = ⊥ := hYV₀
   have hbot : ⁅W, Y⁆ = ⊥ :=
-    CFSG.ComponentClassification.Asc76.Sec5.commutator_eq_bot_of_commutator_commutator_eq_bot
+    commutator_eq_bot_of_commutator_commutator_eq_bot
       hperf h2
   have hWC : W ≤ centralizer (Y : Set G) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp hbot
@@ -142,7 +143,7 @@ theorem stableUnder_eq_bot_or_top_of_min {D : Data G} {Y V : Subgroup G}
         (by rw [Subgroup.commutator_comm (preTil (V ⊓ centralizer (Y : Set G)) V hV U) Y]
             exact hcomm) hw)
     rw [← imgTil_preTil (V ⊓ centralizer (Y : Set G)) V hV U]
-    exact le_bot_iff.mp ((s15_LP_imgTil_mono hV hle).trans (le_of_eq
+    exact le_bot_iff.mp ((c8_imgTil_mono hV hle).trans (le_of_eq
       (imgTil_eq_bot_of_le (V₀ := V ⊓ centralizer (Y : Set G)) hV)))
 
 end
@@ -321,7 +322,7 @@ theorem inf_cTilde_le_centralizer {D : Data G} {V Y : Subgroup G} (hV : IsElemAb
     exact CFSG.Quasithin.isPGroup_two_of_sq_eq_one fun φ => Subtype.ext (hsq φ)
   have hLbot : barSub (⊥ : Subgroup G) V hV K = ⊥ := by
     have := hLnorm
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hYbarq
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hYbarq
       ((barSub (⊥ : Subgroup G) V hV K).subgroupOf
         (barSub (⊥ : Subgroup G) V hV Y)) with hLc | hLtop
     ·
@@ -630,7 +631,7 @@ theorem rkIdx_le_of_map_le {W₁ W₂ : Type*} [CommGroup W₁] [CommGroup W₂]
     {H₁ : Subgroup W₁} {H₂ : Subgroup W₂} (h : H₁.map q ≤ H₂) :
     rkIdx H₂ ≤ rkIdx H₁ := by
   have hW : rk W₁ = rk W₂ + rk ↥q.ker := by
-    have h1 := CFSG.Quasithin.B1More.card_map_mul_card_inf_ker (⊤ : Subgroup W₁) q
+    have h1 := S143.card_map_mul_card_inf_ker_of_hom (⊤ : Subgroup W₁) q
     rw [Subgroup.map_top_of_surjective q hq, top_inf_eq, Subgroup.card_top] at h1
     have h1' : Nat.card W₁ = Nat.card W₂ * Nat.card q.ker := by
       simpa using h1.symm
@@ -640,7 +641,7 @@ theorem rkIdx_le_of_map_le {W₁ W₂ : Type*} [CommGroup W₁] [CommGroup W₂]
     rw [Nat.multiplicity_mul (Nat.card_pos (α := W₂)).ne'
       (Nat.card_pos (α := ↥(q.ker))).ne']
   have hH : rk H₁ = rk ↥(H₁.map q) + rk ↥(H₁ ⊓ q.ker) := by
-    have h1 := CFSG.Quasithin.B1More.card_map_mul_card_inf_ker H₁ q
+    have h1 := S143.card_map_mul_card_inf_ker_of_hom H₁ q
     have h1' : Nat.card ↥H₁ = Nat.card ↥(H₁.map q) * Nat.card ↥(H₁ ⊓ q.ker) := h1.symm
     unfold rk
     rw [h1']
@@ -687,7 +688,7 @@ theorem rkIdx_fixV_zpowers_le_of_quotient {V₀ V : Subgroup G} (hV : IsElemAbel
     intro y hy
     rw [Subgroup.mem_map] at hy
     obtain ⟨x, hx, rfl⟩ := hy
-    rw [mem_fixV_zpowers_iff] at hx ⊢
+    rw [Quasithin.mem_fixV_zpowers_iff_apply] at hx ⊢
     rw [← hq_act x, hx]
   exact rkIdx_le_of_map_le q hq hmap
 
@@ -720,7 +721,7 @@ theorem mParam_mbar_eq_two_mul_of_le (hK : K_SU3NaturalModule) {D : Data G} {V Y
       (Mbar D.M (V ⊓ centralizer (Y : Set G)) V hV), X) = ⊥ :=
     fixV_conjSet_barSub_eq_bot hV rfl hY hMY hMV
   exact (hK (Vtil (V ⊓ centralizer (Y : Set G)) V hV)
-    (s15_Infra_vtil_sq_eq_one _ _ hV)
+    (s15_LP_vtil_sq_eq_one _ _ hV)
     (Mbar D.M (V ⊓ centralizer (Y : Set G)) V hV)
     (barSub (V ⊓ centralizer (Y : Set G)) V hV Y) n
     (barSub_mono _ _ _ hY.1.le) hcomp hne hSU' hn hO2 hbasic hfix hsmall).2

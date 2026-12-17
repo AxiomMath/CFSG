@@ -62,7 +62,7 @@ theorem kFactLThreeOddAutRank_holds : KFactLThreeOddAutRank := by
       rw [MonoidHom.range_comp, Subgroup.range_subtype]
     rw [hrange]
     exact Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm
-  have h9 := card_le_nine_of_isElemAbelian_mulAut hn e (isElemAbelian_map hE φ)
+  have h9 := card_le_nine_of_isElemAbelian_mulAut hn e (Quasithin.H.ZTrans.isElemAbelian_map_hom hE φ)
   rw [hcard, hk, show (9 : ℕ) = 3 ^ 2 by norm_num] at h9
   exact (Nat.pow_le_pow_iff_right (by norm_num)).1 h9
 

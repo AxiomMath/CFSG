@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcAutRank
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E8FiveSylowRat
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E8FiveFourCount
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -140,7 +142,7 @@ theorem card_le_adjointGroup_E8_five_four (K : Type) [Field K] [Finite K]
     with hT0def
   have hcomm : IsMulCommutative T0 := by
     rw [hT0def, F.hT]
-    exact isMulCommutative_map _ inferInstance
+    exact isMulCommutative_map_of_hom _ inferInstance
   have htors : Nat.card (torsionSubgroup T0 hcomm 5) = 5 ^ 4 := by
     have hv2 : e8P4V ^ 2 = -1 := by rw [sq]; exact e8P4V_sq
     have hv4 : e8P4V ^ 4 = 1 := by
@@ -202,7 +204,7 @@ theorem pRank_mulAut_le_E8_all (Q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIn
   obtain ⟨Θ, hΘ⟩ := CFSG.HardMathSupport.Timmesfeld.CrossChar.exists_hom_ringAut_E
     (Or.inr (Or.inr rfl)) K hp hp5
   have : IsCyclic (RingAut K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   exact pRank_mulAut_le_of_hom (eX.trans e) Θ hp hΘ
     (conj_injective_of_mulEquiv eX (conj_injective_cat_E8 Q hv))
     (card_le_of_mulEquiv eX fun F hF => card_le_cat_E8_all hv hp hpq he hF)

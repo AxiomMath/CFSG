@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.C35InspL45B
 public import CFSG.Quasithin.Background.C48PfFourModPfA8
 public import CFSG.Quasithin.Background.C35InspL45A
 public import CFSG.Quasithin.Background.C48PfFourModPfMat
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesFour
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,28 +22,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank Matrix
 
 variable {A : Type} [Group A] [Finite A]
 
-omit [Finite A] in
-theorem le_normalizer_of_comm {V P₀ : Subgroup A} (hVcomm : ⁅V, P₀⁆ = V) :
-    P₀ ≤ Subgroup.normalizer (V : Set A) := by
-  have key : ∀ x ∈ P₀, ∀ v ∈ V, x * v * x⁻¹ ∈ V := by
-    intro x hx v hv
-    have h1 : ⁅v, x⁆ ∈ V := hVcomm ▸ Subgroup.commutator_mem_commutator hv hx
-    have h2 : ⁅x, v⁆ ∈ V := by
-      rw [← commutatorElement_inv]
-      exact V.inv_mem h1
-    have e : x * v * x⁻¹ = ⁅x, v⁆ * v := by
-      rw [commutatorElement_def]
-      group
-    rw [e]
-    exact V.mul_mem h2 hv
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro v
-  refine ⟨key x hx v, fun hv => ?_⟩
-  have h1 := key x⁻¹ (P₀.inv_mem hx) _ hv
-  have e : x⁻¹ * (x * v * x⁻¹) * x⁻¹⁻¹ = v := by group
-  rwa [e] at h1
-
 theorem le_pCoreOf_of_data {K Y M₀ V : Subgroup A} (hD : C35Data K Y M₀ V) :
     V ≤ pCoreOf 2 M₀ ∧ pCoreOf 2 M₀ ≤ pCoreOf 2 Y := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -50,7 +31,7 @@ theorem le_pCoreOf_of_data {K Y M₀ V : Subgroup A} (hD : C35Data K Y M₀ V) :
     exact Subgroup.le_normalizer.trans (normalizer_le_normalizer_perfectCore Y)
   refine ⟨?_, ?_⟩
   · refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hD.V_le ?_ ?_
-    · exact le_normalizer_of_comm hD.V_comm
+    · exact le_normalizer_of_commutator_eq1521 hD.V_comm
     · exact fun x => ⟨1, Subtype.ext (by simpa using hD.V_elem.2 x x.2)⟩
   · refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((Subgroup.map_subtype_le _).trans hMY) ?_
@@ -420,7 +401,7 @@ theorem concl2a_nat {K Y M₀ V : Subgroup A} (hD : C35Data K Y M₀ V) (hM₀K 
     have h4 := hθ.1 (h3.trans (map_one θ).symm)
     have h5 : (v : A) = 1 := congrArg (fun z : ↥K => (z : A)) h4
     exact Subtype.ext h5
-  have hMV := le_normalizer_of_comm hD.V_comm
+  have hMV := le_normalizer_of_commutator_eq1521 hD.V_comm
   have hβs : Function.Surjective β := by
     let W : AddSubgroup (Fin m → ZMod 2) :=
       { carrier := {w | ∃ v, Multiplicative.toAdd (β v) = w}
@@ -595,7 +576,7 @@ theorem concl2a_dual {K Y M₀ V : Subgroup A} (hD : C35Data K Y M₀ V) (hM₀K
     have h5 := hθ.1 (h4.trans (map_one θ).symm)
     have h6 : (v : A) = 1 := congrArg (fun z : ↥K => (z : A)) h5
     exact Subtype.ext h6
-  have hMV := le_normalizer_of_comm hD.V_comm
+  have hMV := le_normalizer_of_commutator_eq1521 hD.V_comm
   have hβs : Function.Surjective β := by
     let W : AddSubgroup (Fin m → ZMod 2) :=
       { carrier := {w | ∃ v, Multiplicative.toAdd (β v) = w}
@@ -1329,7 +1310,7 @@ theorem concl2b_nat {K Y M₀ V : Subgroup A} (hD : C35Data K Y M₀ V) (hM₀K 
     have h4 := hθ.1 (h3.trans (map_one θ).symm)
     have h5 : (v : A) = 1 := congrArg (fun z : ↥K => (z : A)) h4
     exact Subtype.ext h5
-  have hMV := le_normalizer_of_comm hD.V_comm
+  have hMV := le_normalizer_of_commutator_eq1521 hD.V_comm
   have hβs : Function.Surjective β := by
     let W : AddSubgroup (Fin 3 → ZMod 2) :=
       { carrier := {w | ∃ v, Multiplicative.toAdd (β v) = w}
@@ -1513,7 +1494,7 @@ theorem concl2b_dual {K Y M₀ V : Subgroup A} (hD : C35Data K Y M₀ V) (hM₀K
     have h5 := hθ.1 (h4.trans (map_one θ).symm)
     have h6 : (v : A) = 1 := congrArg (fun z : ↥K => (z : A)) h5
     exact Subtype.ext h6
-  have hMV := le_normalizer_of_comm hD.V_comm
+  have hMV := le_normalizer_of_commutator_eq1521 hD.V_comm
   have hβs : Function.Surjective β := by
     let W : AddSubgroup (Fin 3 → ZMod 2) :=
       { carrier := {w | ∃ v, Multiplicative.toAdd (β v) = w}

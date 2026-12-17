@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148BPSCompC
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148BPSDefs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -39,22 +43,10 @@ namespace PS
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem conj_injective (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [← hZ, Subgroup.mem_center_iff]
-  intro y
-  have := congrArg (fun φ : MulAut X => φ y) hx
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  calc y * x = x * y * x⁻¹ * x := by rw [this]
-    _ = x * y := by group
-
 noncomputable def innEquiv (hZ : Subgroup.center X = ⊥) {V : Subgroup (MulAut X)}
     (hV : V ≤ (MulAut.conj : X →* MulAut X).range) :
     ↥(V.comap (MulAut.conj : X →* MulAut X)) ≃* ↥V :=
-  (V.comap (MulAut.conj : X →* MulAut X)).equivMapOfInjective _ (conj_injective hZ) |>.trans
+  (V.comap (MulAut.conj : X →* MulAut X)).equivMapOfInjective _ (conj_inj_of_center_bot hZ) |>.trans
     (MulEquiv.subgroupCongr (Subgroup.map_comap_eq_self hV))
 
 omit [Finite X] in
@@ -66,7 +58,7 @@ theorem rankTwo_inn (hZ : Subgroup.center X = ⊥) (hb : RankTwo148 X)
     refine ⟨⟨⟨fun u v => e.injective ?_⟩⟩, fun x hx => ?_⟩
     · rw [map_mul, map_mul]
       exact hEa.1.is_comm.comm _ _
-    · apply conj_injective hZ
+    · apply conj_inj_of_center_bot hZ
       rw [map_pow, map_one]
       exact hEa.2 _ hx
   rw [← Nat.card_congr e.toEquiv]
@@ -83,12 +75,6 @@ theorem inSubgroup_theta_map_injective {G G' : Type*} [Group G] [Group G'] [Fini
     ext x
     rfl
   rw [inSubgroup, inSubgroup, ← hθ, Subgroup.map_map, hcomp, ← Subgroup.map_map]
-
-omit [Finite X] in
-theorem conj_apply_eq (α : MulAut X) (x : X) :
-    MulAut.conj (α x) = α * MulAut.conj x * α⁻¹ := by
-  ext y
-  simp [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply]
 
 theorem pPrimeCore_thetaQuot_eq_bot_of_inv (hZ : Subgroup.center X = ⊥)
     {P W : Subgroup (MulAut X)} (hWinn : W ≤ (MulAut.conj : X →* MulAut X).range)
@@ -108,7 +94,7 @@ theorem pPrimeCore_thetaQuot_eq_bot_of_inv (hZ : Subgroup.center X = ⊥)
   have hmap : N.map mk = O :=
     Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective θ) O
   have hcard : Nat.card N = Nat.card O * Nat.card θ := by
-    have h := card_map_mul_card_ker_of_le' mk hker
+    have h := card_map_mul_card_ker mk hker
     rw [hmap, QuotientGroup.ker_mk'] at h
     exact h.symm
   have hN3 : Nat.Coprime 3 (Nat.card N) := by
@@ -137,7 +123,7 @@ theorem pPrimeCore_thetaQuot_eq_bot_of_inv (hZ : Subgroup.center X = ⊥)
   have hVinv : ∀ p ∈ P, ∀ v ∈ V, (p : MulAut X) v ∈ V := by
     intro p hp v hv
     change MulAut.conj (p v) ∈ NX
-    rw [conj_apply_eq]
+    rw [StandardType.conj_apply_mulAut]
     obtain ⟨w, hw, hwv⟩ := (hv : MulAut.conj v ∈ NX)
     refine ⟨conjAct hPW ⟨p, hp⟩ w, hNinv ⟨p, hp⟩ w hw, ?_⟩
     rw [Subgroup.coe_subtype, conjAct_apply]
@@ -227,7 +213,7 @@ theorem sigImg148_of_insp (hZ : Subgroup.center X = ⊥) {P : Subgroup (MulAut X
     intro p hp
     have hmap := hfixK' (conjAct hPW ⟨p, hp⟩) (thetaAct hPW ⟨p, hp⟩)
       (fun w => thetaAct_mk hPW ⟨p, hp⟩ w) (hinv J hJ ⟨p, hp⟩)
-    refine mem_normalizer_of_conj_le fun k hk => ?_
+    refine mem_normalizer_of_forall fun k hk => ?_
     obtain ⟨k', hk', rfl⟩ := hk
     refine ⟨conjAct hPW ⟨p, hp⟩ k', ?_, rfl⟩
     rw [← hmap]
@@ -249,7 +235,7 @@ theorem sigImg148_of_insp (hZ : Subgroup.center X = ⊥) {P : Subgroup (MulAut X
         rwa [inv_inv] at this
     have hmap := hfixK' (MulAut.conj ⟨q, hqW⟩) (MulAut.conj (mk ⟨q, hqW⟩))
       (fun w => by simp [MulAut.conj_apply]) hτJ
-    refine mem_normalizer_of_conj_le fun k hk => ?_
+    refine mem_normalizer_of_forall fun k hk => ?_
     obtain ⟨k', hk', rfl⟩ := hk
     refine ⟨MulAut.conj ⟨q, hqW⟩ k', ?_, rfl⟩
     rw [← hmap]

@@ -55,7 +55,6 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7P24H01
 public import CFSG.ClassicalInvolution.Q3.Q3T8E274B
 public import CFSG.ClassicalInvolution.Q3.Q3TLKLink
 public import CFSG.ClassicalInvolution.SmallCases.NDBH5
-public import CFSG.Foundations
 public import CFSG.Goldschmidt.Steps.G310Core2
 public import CFSG.Goldschmidt.Steps.G37Core
 public import CFSG.Goldschmidt75.TheoremB
@@ -68,9 +67,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakC
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.Timmesfeld.Moufang.Three
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -276,7 +275,7 @@ theorem fuseFrame_S
     hP123.to_sup_of_normal_right' h4.2.1 (sup_le (sup_le
       (T7A.le_normalizer_of_commutes c14.symm) (T7A.le_normalizer_of_commutes c24.symm))
       (T7A.le_normalizer_of_commutes c34.symm))
-  obtain ⟨W, hW, hWD⟩ := Q3T8.Asc77.exists_W_of_isPGroup (Q3T7.modU_toGen3 hΩ) hP
+  obtain ⟨W, hW, hWD⟩ := Q3T8.Asc77.exists_W_of_isPGroup (Q3T6D.hypGen_of_modU hΩ) hP
   have hD₁ : R₁ ∈ DSet Ω W := hWD R₁ (mem_RSet_of_isSylow2In hK h1)
     (le_sup_left.trans (le_sup_left.trans le_sup_left))
   have hD₂ : R₂ ∈ DSet Ω W := hWD R₂ (mem_RSet_of_isSylow2In hK' h2)
@@ -346,7 +345,7 @@ theorem fuseFrame_S
     have hmem : g i ∈ (ρ i).R ⊓ W := by rw [h1]; exact (hg i).1
     exact hmem.1
   have hgsq : ∀ i, g i * g i = z := fun i =>
-    sq_eq_involution_of_orderOf_four (hzρ i) (hg i).1.1 (hg i).2
+    Uniform.U4.mul_self_eq_of_orderOf_four (hzρ i) (hg i).1.1 (hg i).2
   have hzW : z ∈ W := c.mem_W_of_isUniqueInvolution (ρ 0) (hzρ 0)
   have htW : t ∈ W := c.mem_W_of_isUniqueInvolution σ ht
   have hcomm : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := fun x hx y hy => c.comm_W x hx y hy
@@ -356,7 +355,7 @@ theorem fuseFrame_S
           rw [mul_assoc, ← mul_assoc (g 1), ← hcomm _ (hgW 0) _ (hgW 1)]; group
       _ = 1 := by rw [hgsq 0, hgsq 1]; exact (hzρ 0).sq
   have hc2 : IsPGroup 2 (Subgroup.zpowers (g 0 * g 1)) :=
-      Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one hu2
+      isPGroup_two_zpowers_of_sq hu2
   have hg0R₁ : g 0 ∈ R₁ := by simpa [hρ0R] using hgR 0
   have hg1R₂ : g 1 ∈ R₂ := by simpa [hρ1R] using hgR 1
   have hR₃C : R₃ ≤ Subgroup.centralizer ({g 0 * g 1} : Set G) := by
@@ -583,8 +582,8 @@ theorem frame_at
   have hz₄ : IsUniqueInvolution K₄ z := isUniqueInvolution_of_mem_twinSet hz hK₄
   obtain ⟨a, a', ha, ha', ha4, ha'4, haa', R, R', b, b', y, hR, hR', hRR', hRc, hR'c, hbR, hb'R',
     hb4, hb'4, hbz, hb'z, hy, hyz, htz, hzt⟩ := Q3T8.Asc77.C22P.fuseFrame_S hs hK₄ h41 h42 h43 hμ
-  have haz : a * a = z := sq_eq_involution_of_orderOf_four hz ha ha4
-  have ha'z : a' * a' = z := sq_eq_involution_of_orderOf_four hz' ha' ha'4
+  have haz : a * a = z := Uniform.U4.mul_self_eq_of_orderOf_four hz ha ha4
+  have ha'z : a' * a' = z := Uniform.U4.mul_self_eq_of_orderOf_four hz' ha' ha'4
   have haa2 : (a * a') * (a * a') = 1 := by
     calc (a * a') * (a * a') = (a * a) * (a' * a') := by
           rw [mul_assoc, ← mul_assoc a' a a', ← haa']; group
@@ -653,7 +652,7 @@ theorem oddCore_commutes_of_alphaOf
   have hBN : ∀ b ∈ Subgroup.centralizer ({c} : Set G),
       b ∈ Subgroup.normalizer (oddCoreOf (Q3T8.Asc77.ExactLayer.exactLayer Ω c) : Set G) := fun b
           hb =>
-    T7L.mem_normalizer_oddCoreOf (Q3T8.Asc77.T7Y.mem_normalizer_exactLayer hΩ hb)
+    Asc77.mem_normalizer_oddCore_of_mem_normalizer (Q3T8.Asc77.T7Y.mem_normalizer_exactLayer hΩ hb)
   have hOY : oddCoreOf (Q3T8.Asc77.ExactLayer.exactLayer Ω c) ≤ oddCoreOf (Subgroup.centralizer
       ({c} : Set G)) :=
     le_oddCoreIn_of_normalizes ((oddCoreIn_le _).trans
@@ -708,9 +707,9 @@ theorem exactMembers_S (hs : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u�
   have hΩ : Q3T7M.HM Ω := hst.modU
   have hc2 : (u₁ * u₂) * (u₁ * u₂) = 1 := hs.sq_12
   have hc2' : IsPGroup 2 (Subgroup.zpowers (u₁ * u₂)) :=
-    Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one hc2
+    isPGroup_two_zpowers_of_sq hc2
   have hJtq : K₃ ∈ Q3T8.Asc77.ExactLayer.tqMembers Ω (u₁ * u₂) :=
-    Q3T8.Asc77.C22P.mem_tqMembers_of_twin hs hs.hK₃ hs.hK₃K hs.hK₃K'
+    S22.mem_tqMembers_of_twin hs hs.hK₃ hs.hK₃K hs.hK₃K'
   have hzJ : IsUniqueInvolution K₃ z := isUniqueInvolution_of_mem_twinSet hs.hz hs.hK₃
   obtain ⟨z', hz'⟩ := hΩ.classical K₃ hs.hK₃.1
   have hz'z : z' = z := by
@@ -729,7 +728,7 @@ theorem exactMembers_S (hs : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u�
   have huA : u₁ * u₂ ∈ Subgroup.closure ({u₁ * u₂, z'} : Set G) :=
     Subgroup.subset_closure (by simp)
   have hcomm :=
-    CFSG.ClassicalInvolution.Asc77.ExactD.commutator_oddCore_centralizer_le_alphaOf hzJ.ne_one
+    Asc77.commutator_oddCore_le_alphaOf hzJ.ne_one
       (Subgroup.closure ({u₁ * u₂, z'} : Set G)) hzA
   rw [hα] at hcomm
   have hOJ : ∀ n ∈ oddCoreOf K₃, n * (u₁ * u₂) = (u₁ * u₂) * n := by
@@ -904,3 +903,27 @@ end Asc77
 end
 
 end CFSG.ClassicalInvolution.Q3.Q3T8
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.T7Z
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+set_option autoImplicit false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K : Subgroup G} {K' : Subgroup G} {z : G}
+
+public theorem twin_commutes (hs : Q3T8.Asc77.Hyp23Setting Ω K K' z) (hex : ExactMembers Ω) :
+    Commutes K K' := by
+  have d := Q3T8.Asc77.ExactD.TwinPair.of_twinSet hs.stand.hyp hs.stand.mem hs.hz hs.hK'
+    hs.hne.symm
+  have h := d.comm_le
+  rw [oddCoreOf_eq_bot_of_exact hex hs.stand.mem, bot_inf_eq, le_bot_iff] at h
+  intro x hx y hy
+  have : ⁅x, y⁆ ∈ ⁅K, K'⁆ := Subgroup.commutator_mem_commutator hx hy
+  rw [h, Subgroup.mem_bot] at this
+  exact commutatorElement_eq_one_iff_mul_comm.mp this
+
+end CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.T7Z

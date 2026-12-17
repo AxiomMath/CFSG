@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.FS81.Defs
 import CFSG.LocalAnalysis.StandardType.FS81.S7Coprime
 import CFSG.GroupTheory.CommutingProductFixedSubgroup
 import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -32,14 +34,6 @@ private theorem centralizer_map_conj {G : Type} [Group G] (b x : G) :
         _ = (x⁻¹ * z * x) * b := by group
     simpa using key
 
-private theorem map_conj_eq_self_of_mem {G : Type} [Group G] {Y : Subgroup G} {y : G}
-    (hy : y ∈ Y) : Y.map (MulAut.conj y).toMonoidHom = Y :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hy)
-
-private theorem map_conj_inv_eq_self_of_mem {G : Type} [Group G] {Y : Subgroup G} {y : G}
-    (hy : y ∈ Y) : Y.map (MulAut.conj y⁻¹).toMonoidHom = Y :=
-  map_conj_eq_self_of_mem (Y := Y) (Y.inv_mem hy)
-
 private theorem centralizer_map_conj_inv_of_eq {G : Type} [Group G] {b₀ b y : G}
     (hb : b = y * b₀ * y⁻¹) :
     (Subgroup.centralizer ({b} : Set G)).map (MulAut.conj y⁻¹).toMonoidHom =
@@ -60,7 +54,7 @@ private theorem hO2_conj {G : Type} [Group G] {Y : Subgroup G} {b₀ b y : G}
   let φ : G →* G := (MulAut.conj y⁻¹).toMonoidHom
   have hCmap : (Subgroup.centralizer ({b} : Set G)).map φ =
       Subgroup.centralizer ({b₀} : Set G) := centralizer_map_conj_inv_of_eq hb
-  have hYmap : Y.map φ = Y := map_conj_inv_eq_self_of_mem hy
+  have hYmap : Y.map φ = Y := burnsideF447_map_conj_self hy
   have hQp : IsPGroup 2 (P.map φ) := hP.map φ
   have hQle : P.map φ ≤ Subgroup.centralizer ({b₀} : Set G) ⊓ Y := by
     rw [← hCmap, ← hYmap, ← Subgroup.map_inf _ _ _ (MulAut.conj y⁻¹).injective]
@@ -110,7 +104,7 @@ private theorem map_conj_inf_centralizer {G : Type} [Group G] {Y : Subgroup G} {
       rw [hb]
       rfl
     rw [h]
-  have h2 : Y.map (MulAut.conj y).toMonoidHom = Y := map_conj_eq_self_of_mem hy
+  have h2 : Y.map (MulAut.conj y).toMonoidHom = Y := ggRCS_map_conj_eq_of_mem hy
   rw [h1, h2]
 
 theorem centralizer_eq_sup_of_conj {G : Type} [Group G] {Y R : Subgroup G} {b₀ b y : G}

@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneNormalizerLagAction
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCoverComplement
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Open.LocalVocabulary_3
 
 public noncomputable section
 
@@ -31,7 +36,7 @@ variable {σ : ↥(normalizer ((radSub φ z e : Subgroup G) : Set G) ⊓ central
   GL (Fin 3) (ZMod 2)}
 
 theorem card_AGL32 : Nat.card AGL32 = 1344 := by
-  rw [SemidirectProduct.card, card_GL_three_two]
+  rw [SemidirectProduct.card, card_gl32]
   have h8 : Nat.card (Multiplicative (Fin 3 → ZMod 2)) = 8 := by
     rw [Nat.card_eq_fintype_card]
     rfl
@@ -40,7 +45,7 @@ theorem card_AGL32 : Nat.card AGL32 = 1344 := by
 theorem card_range_inr : Nat.card (SemidirectProduct.inr : GL (Fin 3) (ZMod 2) →* AGL32).range =
     168 := by
   rw [← Nat.card_congr (MonoidHom.ofInjective SemidirectProduct.inr_injective).toEquiv,
-    card_GL_three_two]
+    card_gl32]
 
 theorem card_range_inl : Nat.card (SemidirectProduct.inl :
     Multiplicative (Fin 3 → ZMod 2) →* AGL32).range = 8 := by
@@ -72,7 +77,7 @@ theorem exists_actVec_eq (w : Fin 3 → ZMod 2) :
   · refine ⟨1, ?_⟩
     subst hw
     change symThreeDiag (ν₂ (1 * z * 1⁻¹) : M₃) = 0
-    rw [one_mul, inv_one, mul_one, h.nu_eq_zero_of_mem hinf (mem_sup_right (mem_zpowers z))]
+    rw [one_mul, inv_one, mul_one, h.nu_eq_zero_of_mem hinf (Subgroup.mem_sup_right (mem_zpowers z))]
     rfl
   obtain ⟨x₀, hx₀Q, hx₀N⟩ := h.hgrow
   have hv₀ : actVec ν₂ z x₀ ≠ 0 := fun h0 => hx₀N ((h.mem_N₂_iff hinf hsec hx₀Q).2 h0)
@@ -163,9 +168,9 @@ theorem mem_Dhat_iff (x : normalizer (D₂ : Set G)) :
     have hPn : P.Normal := ⟨fun n hn g => by
       rw [hP, mem_subgroupOf] at hn ⊢
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-      exact conj_mem_pCoreOf 2 g.2 hn⟩
+      exact LinearAlgebra.RootGroupSL.pCoreOf_conj_mem 2 g.2 hn⟩
     have hPp : IsPGroup 2 P := (isPGroup_pCoreOf 2 _).of_equiv
-      (Subgroup.subgroupOfEquivOfLe (pCoreOf_le 2 _)).symm
+      (Subgroup.subgroupOfEquivOfLe (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _)).symm
     have hbot := eq_bot_of_normal_isPGroup_GL (P.map ρ) (hPn.map ρ hρs) (hPp.map ρ)
     have hxP : x ∈ P := by
       rw [hP, mem_subgroupOf]
@@ -196,7 +201,7 @@ theorem card_Dhat : Nat.card (CFSG.Assembly.pCoreOf 2 (normalizer (D₂ : Set G)
     ext y
     constructor
     · intro hy
-      have hyQ := pCoreOf_le 2 _ hy
+      have hyQ := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _ hy
       exact ⟨⟨y, hyQ⟩, (mem_transl_iff h hinf hsec _).2
         ((mem_Dhat_iff h hinf hsec ⟨y, hyQ⟩).1 hy), rfl⟩
     · rintro ⟨t, ht, rfl⟩
@@ -220,7 +225,7 @@ theorem mul_inv_mem_E₂_of_kap_eq {d d' : G} (hd : d ∈ D₂) (hd' : d' ∈ D�
 
 theorem actMat_of_mem_Dhat {x : G} (hx : x ∈ CFSG.Assembly.pCoreOf 2 (normalizer (D₂ : Set G))) :
     actMat ν₂ sec x = 1 := by
-  have hxQ := pCoreOf_le 2 _ hx
+  have hxQ := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _ hx
   have h1 := (mem_Dhat_iff h hinf hsec ⟨x, hxQ⟩).1 hx
   have h2 := congrArg (fun g : GL (Fin 3) (ZMod 2) => (g : M₃)) h1
   exact h2
@@ -228,12 +233,12 @@ theorem actMat_of_mem_Dhat {x : G} (hx : x ∈ CFSG.Assembly.pCoreOf 2 (normaliz
 theorem actVec_inv_of_mem_Dhat {x : G}
     (hx : x ∈ CFSG.Assembly.pCoreOf 2 (normalizer (D₂ : Set G))) :
     actVec ν₂ z x⁻¹ = actVec ν₂ z x := by
-  have hxQ := pCoreOf_le 2 _ hx
+  have hxQ := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _ hx
   have h1 := h.actVec_mul hinf hsec hxQ (inv_mem hxQ)
   rw [mul_inv_cancel, actMat_of_mem_Dhat h hinf hsec hx, one_mulVec] at h1
   have h0 : actVec ν₂ z 1 = 0 := by
     change symThreeDiag (ν₂ (1 * z * 1⁻¹) : M₃) = 0
-    rw [one_mul, inv_one, mul_one, h.nu_eq_zero_of_mem hinf (mem_sup_right (mem_zpowers z))]
+    rw [one_mul, inv_one, mul_one, h.nu_eq_zero_of_mem hinf (Subgroup.mem_sup_right (mem_zpowers z))]
     rfl
   rw [h0] at h1
   have h2 : actVec ν₂ z x⁻¹ = -actVec ν₂ z x := eq_neg_of_add_eq_zero_right h1.symm
@@ -242,7 +247,7 @@ theorem actVec_inv_of_mem_Dhat {x : G}
 
 theorem kap_comm_z {x : G} (hx : x ∈ CFSG.Assembly.pCoreOf 2 (normalizer (D₂ : Set G))) :
     kap C₂ ν₂ (z⁻¹ * (x⁻¹ * z * x)) = (0, actVec ν₂ z x) := by
-  have hxQ := pCoreOf_le 2 _ hx
+  have hxQ := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _ hx
   have hzi : z⁻¹ ∈ D₂ := inv_mem h.zD₂
   have hc : x⁻¹ * z * x ∈ D₂ := by
     have := (mem_normalizer_iff.1 (inv_mem hxQ) z).1 h.zD₂
@@ -274,8 +279,8 @@ theorem psiHom_of_mem_Dhat (x : normalizer (D₂ : Set G))
 theorem comm_z_mul {x y : G} (hx : x ∈ CFSG.Assembly.pCoreOf 2 (normalizer (D₂ : Set G)))
     (hy : y ∈ CFSG.Assembly.pCoreOf 2 (normalizer (D₂ : Set G))) :
     z⁻¹ * ((x * y)⁻¹ * z * (x * y)) * (z⁻¹ * (x⁻¹ * z * x) * (z⁻¹ * (y⁻¹ * z * y)))⁻¹ ∈ E₂ := by
-  have hxQ := pCoreOf_le 2 _ hx
-  have hyQ := pCoreOf_le 2 _ hy
+  have hxQ := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _ hx
+  have hyQ := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _ hy
   have hxy := mul_mem hx hy
   have hcx := h.C₂D₂ (comm_z_mem_C₂ h hinf hsec hx)
   have hcy := h.C₂D₂ (comm_z_mem_C₂ h hinf hsec hy)
@@ -288,7 +293,7 @@ theorem comm_z_mul {x y : G} (hx : x ∈ CFSG.Assembly.pCoreOf 2 (normalizer (D�
 
 theorem comm_z_mem_E₂_iff {x : G} (hx : x ∈ CFSG.Assembly.pCoreOf 2 (normalizer (D₂ : Set G))) :
     z⁻¹ * (x⁻¹ * z * x) ∈ E₂ ↔ x ∈ D₂ := by
-  have hxQ := pCoreOf_le 2 _ hx
+  have hxQ := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _ hx
   rw [← h.kap_eq_zero_iff, kap_comm_z h hinf hsec hx]
   have hΨ := psiHom_of_mem_Dhat h hinf hsec ⟨x, hxQ⟩ hx
   rw [← psiHom_eq_one_iff h.toLagBase hinf hsec ⟨x, hxQ⟩]
@@ -321,13 +326,13 @@ theorem actVec_conj_of_mem_Dhat {x y : G}
     (hx : x ∈ CFSG.Assembly.pCoreOf 2 (normalizer (D₂ : Set G)))
     (hy : y ∈ normalizer (D₂ : Set G)) :
     actVec ν₂ z (y * x * y⁻¹) = actMat ν₂ sec y *ᵥ actVec ν₂ z x := by
-  have hxQ := pCoreOf_le 2 _ hx
+  have hxQ := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _ hx
   rw [h.actVec_mul hinf hsec (mul_mem hy hxQ) (inv_mem hy), h.actVec_mul hinf hsec hy hxQ,
     h.actMat_mul hinf hsec hy hxQ, actMat_of_mem_Dhat h hinf hsec hx, Matrix.mul_one]
   have h1 := h.actVec_mul hinf hsec hy (inv_mem hy)
   have h0 : actVec ν₂ z 1 = 0 := by
     change symThreeDiag (ν₂ (1 * z * 1⁻¹) : M₃) = 0
-    rw [one_mul, inv_one, mul_one, h.nu_eq_zero_of_mem hinf (mem_sup_right (mem_zpowers z))]
+    rw [one_mul, inv_one, mul_one, h.nu_eq_zero_of_mem hinf (Subgroup.mem_sup_right (mem_zpowers z))]
     rfl
   rw [mul_inv_cancel, h0] at h1
   have h2 : actMat ν₂ sec y *ᵥ actVec ν₂ z y⁻¹ = actVec ν₂ z y := by
@@ -343,7 +348,7 @@ theorem comm_z_conj {x y : G} (hx : x ∈ CFSG.Assembly.pCoreOf 2 (normalizer (D
     (hy : y ∈ normalizer (D₂ : Set G)) :
     z⁻¹ * ((y * x * y⁻¹)⁻¹ * z * (y * x * y⁻¹)) * (y * (z⁻¹ * (x⁻¹ * z * x)) * y⁻¹)⁻¹ ∈ E₂ := by
   have hyx : y * x * y⁻¹ ∈ CFSG.Assembly.pCoreOf 2 (normalizer (D₂ : Set G)) :=
-    conj_mem_pCoreOf 2 hy hx
+    LinearAlgebra.RootGroupSL.pCoreOf_conj_mem 2 hy hx
   have hc := h.C₂D₂ (comm_z_mem_C₂ h hinf hsec hx)
   have hyc : y * (z⁻¹ * (x⁻¹ * z * x)) * y⁻¹ ∈ D₂ := (mem_normalizer_iff.1 hy _).1 hc
   refine mul_inv_mem_E₂_of_kap_eq h hinf hyc (h.C₂D₂ (comm_z_mem_C₂ h hinf hsec hyx)) ?_
@@ -356,7 +361,7 @@ theorem C₂_le_Dhat : C₂ ≤ CFSG.Assembly.pCoreOf 2 (normalizer (D₂ : Set 
 theorem center_Dhat_iff {x : G} (hx : x ∈ CFSG.Assembly.pCoreOf 2 (normalizer (D₂ : Set G))) :
     (∀ y ∈ CFSG.Assembly.pCoreOf 2 (normalizer (D₂ : Set G)), x⁻¹ * y⁻¹ * x * y ∈ E₂) ↔
       x ∈ C₂ := by
-  have hxQ := pCoreOf_le 2 _ hx
+  have hxQ := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _ hx
   constructor
   · intro hc
     have hxD : x ∈ D₂ := by
@@ -401,7 +406,7 @@ theorem center_Dhat_iff {x : G} (hx : x ∈ CFSG.Assembly.pCoreOf 2 (normalizer 
       left_eq_add] at h4
     exact kap_fst_eq_zero_iff.1 h4
   · intro hxC y hy
-    have hyQ := pCoreOf_le 2 _ hy
+    have hyQ := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _ hy
     have hd : y⁻¹ * x * y ∈ D₂ := by
       have := (mem_normalizer_iff.1 (inv_mem hyQ) x).1 (h.C₂D₂ hxC)
       rwa [inv_inv] at this
@@ -447,7 +452,7 @@ theorem z_mul_sq {c : G} (hc : c ∈ C₂) : (z * c) ^ 2 = tauHom φ he (Multipl
   have hzc : z * c = c * (z * τ) := by rw [← h1]; group
   have hτc : τ * c = c * τ := (h.D₂A (h.C₂D₂ hc) hτA).symm
   have hτz : τ * z = z * τ := mul_comm_z hzC (tauHom_mem φ he _)
-  have hz2 : z * z = 1 := z_mul_self hz
+  have hz2 : z * z = 1 := mul_self_of_orderOf_eq_two hz
   calc (z * c) ^ 2 = (z * c) * (z * c) := sq _
     _ = (c * (z * τ)) * (z * c) := by rw [← hzc]
     _ = c * (z * τ) * z * c := by group
@@ -510,7 +515,7 @@ theorem conjClass_Q₂_eq : conjClass (normalizer (D₂ : Set G)) z =
     · have h2 := h.conj_mem_C₂ (inv_mem hm) h1
       rw [inv_inv, show m⁻¹ * (m * z * m⁻¹) * m = z by group] at h2
       exact h.z_not_mem_C₂ hinf h2
-    · rw [sq, show m * z * m⁻¹ * (m * z * m⁻¹) = m * (z * z) * m⁻¹ by group, z_mul_self hz]
+    · rw [sq, show m * z * m⁻¹ * (m * z * m⁻¹) = m * (z * z) * m⁻¹ by group, mul_self_of_orderOf_eq_two hz]
       group
   refine Set.eq_of_subset_of_ncard_le hsub ?_
   rw [← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq, card_conjClass_Q₂ h hinf hsec]
@@ -534,7 +539,7 @@ theorem kap_conj_trivial_iff {x : G} (hx : x ∈ normalizer (D₂ : Set G)) :
     rw [h.kap_conj hinf hsec hx h.zD₂, h.kap_z hinf, mulVec_zero, zero_add, one_smul] at h1
     exact congrArg Prod.snd h1
   have hM : actMat ν₂ sec x = 1 := by
-    refine matrix_ext_mulVec fun w => ?_
+    refine matrix_ext fun w => ?_
     obtain ⟨hsC, hsw⟩ := hsec w
     have h1 := congrArg Prod.snd (hk _ (h.C₂D₂ hsC))
     rw [h.kap_conj hinf hsec hx (h.C₂D₂ hsC), kap_fst_of_mem hsC, zero_smul, add_zero,

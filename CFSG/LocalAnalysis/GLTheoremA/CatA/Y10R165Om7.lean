@@ -13,6 +13,7 @@ public import CFSG.RankThree.GF2n.SupIndepDecomp
 public import CFSG.RankThree.GF2n.Tim79CentC
 public import CFSG.RankThree.GF2n.Tim79CentL
 public import CFSG.RankThree.GF2n.Tim79Mod
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -26,12 +27,6 @@ namespace OmEngine
 
 variable {F V : Type} [Field F] [Finite F] [CharP F 2] [AddCommGroup V] [Module F V]
   [FiniteDimensional F V] {Q : QuadraticForm F V}
-
-omit [Finite F] in
-theorem cast_prime_ne_zero {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : (p : F) ≠ 0 := by
-  intro h
-  have h2 : 2 ∣ p := (CharP.cast_eq_zero_iff F 2 p).mp h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp h2).symm
 
 section Count
 
@@ -169,7 +164,7 @@ theorem exists_isTotallyIsotropic_of_regime
     (t : Hyperplane (orthImage Ã) p → ↥(orthImage Ã)) (ht : ∀ D, t D ∉ D.1) :
     ∃ U : Submodule F V, Module.finrank F U = 3 ∧ ∀ u ∈ U, Q u = 0 := by
   let : Fintype ↥(orthImage Ã) := Fintype.ofFinite ↥(orthImage Ã)
-  have hpF : (p : F) ≠ 0 := cast_prime_ne_zero hp hp2
+  have hpF : (p : F) ≠ 0 := natCast_ne_zero_of_odd hp hp2
   have hA : IsElemAbelian p (orthImage Ã) := isElemAbelian_orthImage hÃe
   have hB : ∀ a : ↥(orthImage Ã), ∀ u v : V,
       polarBilin Q ((a : V ≃ₗ[F] V) u) ((a : V ≃ₗ[F] V) v) = polarBilin Q u v :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec4Pairing
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,11 +13,6 @@ section PermLevel
 
 variable {n : ℕ}
 
-theorem involution_apply_apply {σ : Perm (Fin n)} (hσ : σ * σ = 1) (x : Fin n) :
-    σ (σ x) = x := by
-  have := congrArg (fun p : Perm (Fin n) => p x) hσ
-  simpa using this
-
 end PermLevel
 
 namespace AhatData
@@ -27,7 +23,7 @@ theorem CoverSetup.Induces.dblSwap_mem_map_fixSub {C : CoverSetup n K} {α : Mul
     {σ : Perm (Fin n)} (h : C.Induces α σ) (hσ : σ * σ = 1) (a c : Fin n) (ha : σ a ≠ a)
     (hc : σ c ≠ c) (hca : c ≠ a) (hcb : c ≠ σ a) :
     swap a (σ a) * swap c (σ c) ∈ (fixSub α).map C.ρ := by
-  have hinv := involution_apply_apply hσ
+  have hinv := sigma_sq_apply hσ
   have hab : a ≠ σ a := ha.symm
   have hcd : c ≠ σ c := hc.symm
   have had : a ≠ σ c := fun e => hcb (by rw [e, hinv])

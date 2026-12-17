@@ -55,7 +55,7 @@ theorem card_fixedBy_four_of_mem_conjugacy_orbit
       norm_num) (by
         rw [hcard, hgorder]
         norm_num)
-  have hgsupport : g.support.card = 13 := by
+  have hgsupport : g.supportFinset.card = 13 := by
     rw [← hgcycle.orderOf, hgorder]
   obtain ⟨q, hq⟩ :=
     isConj_iff.mp
@@ -67,14 +67,14 @@ theorem card_fixedBy_four_of_mem_conjugacy_orbit
           g :=
     congrArg Subtype.val hq
   have hasupport :
-      ((a.1 : P) : Equiv.Perm X).support.card = 13 := by
+      ((a.1 : P) : Equiv.Perm X).supportFinset.card = 13 := by
     calc
-      ((a.1 : P) : Equiv.Perm X).support.card =
+      ((a.1 : P) : Equiv.Perm X).supportFinset.card =
           (((q : P) : Equiv.Perm X) *
             ((a.1 : P) : Equiv.Perm X) *
-            ((q : P) : Equiv.Perm X)⁻¹).support.card :=
-        Equiv.Perm.card_support_conj.symm
-      _ = g.support.card := by rw [hconjPerm]
+            ((q : P) : Equiv.Perm X)⁻¹).supportFinset.card :=
+        Equiv.Perm.card_supportFinset_conj.symm
+      _ = g.supportFinset.card := by rw [hconjPerm]
       _ = 13 := hgsupport
   have hfixedX :
       Fintype.card

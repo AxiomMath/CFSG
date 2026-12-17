@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotNeighbourStandardAnisoTorus
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotRootCentralizerPerfect
 public import CFSG.RankThree.Classical.SteinbergBJOrthogonalHighWitt
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -126,9 +127,6 @@ end Fix
 section CharTwoVec
 
 variable {K : Type} [Field K] [CharP K 2] {d : ℕ}
-
-theorem vec_add_self_charTwo (v : Fin d → K) : v + v = 0 := by
-  rw [← two_smul K v, CharTwo.two_eq_zero, zero_smul]
 
 theorem vec_neg_charTwo (v : Fin d → K) : -v = v := by
   rw [neg_eq_iff_add_eq_zero, vec_add_self_charTwo]

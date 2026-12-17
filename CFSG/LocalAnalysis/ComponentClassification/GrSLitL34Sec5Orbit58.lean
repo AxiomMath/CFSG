@@ -14,15 +14,6 @@ open CFSG.LocalAnalysis.ComponentInitial (SchreierFor)
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem oddIn_conjugate_eq (K : Subgroup G) (c : G) :
-    oddIn (conjugate K c) = conjugate (oddIn K) c := by
-  have h := pPrimeCore_map_iso 2 (K.equivMapOfInjective (MulAut.conj c⁻¹).toMonoidHom
-    (MulAut.conj c⁻¹).injective)
-  unfold conjugate oddIn
-  rw [← h, map_map, map_map]
-  rfl
-
-omit [Finite G] in
 theorem commutator_le_oddIn_conjugate_iff {K D : Subgroup G} {c : G}
     (hD : conjugate D c = D) :
     ⁅conjugate K c, D⁆ ≤ oddIn (conjugate K c) ↔ ⁅K, D⁆ ≤ oddIn K := by
@@ -45,12 +36,5 @@ theorem commutator_mul_commuting_eq {a b c d : G} (hca : Commute c a) (hcb : Com
     _ = a⁻¹ * (d⁻¹ * ((b⁻¹ * a * b) * d)) := by group
     _ = a⁻¹ * (d⁻¹ * (d * (b⁻¹ * a * b))) := by rw [← hd.eq]
     _ = a⁻¹ * b⁻¹ * a * b := by group
-
-omit [Finite G] in
-theorem mem_normalizer_sup_of_normalizes {X Y : Subgroup G} {g : G}
-    (hX : g ∈ normalizer (X : Set G)) (hY : g ∈ normalizer (Y : Set G)) :
-    g ∈ normalizer ((X ⊔ Y : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hX hY ⊢
-  rw [Subgroup.map_sup, hX, hY]
 
 end CFSG.ComponentClassification.GrSLit.GrS5

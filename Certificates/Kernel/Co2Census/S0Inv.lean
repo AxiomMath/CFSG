@@ -53,8 +53,8 @@ theorem T_le :
 
 theorem factorization_S0 : (1451520 : ℕ).factorization 2 = 9 := by
   have e : (1451520 : ℕ) = 2 ^ 9 * 2835 := by norm_num
-  rw [e, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+  rw [e, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+    Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   rfl
 

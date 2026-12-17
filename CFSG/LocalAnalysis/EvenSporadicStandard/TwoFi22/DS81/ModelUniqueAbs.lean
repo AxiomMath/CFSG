@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.ModelUniqueLin
 public import Mathlib.GroupTheory.Index
 public import Mathlib.Tactic.Linarith.Frontend
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -25,13 +27,6 @@ structure AbsData (G : Type*) [Group G] (S : Subgroup G) (b u w : ℕ → G)
   act_u : ∀ k < cu.size, ∀ i < 10, u k * b i * (u k)⁻¹ = phi b cu[k]![i]!
   act_w : ∀ k < cw.size, ∀ i < 10, w k * b i * (w k)⁻¹ = phi b cw[k]![i]!
   fc : fcSpec cu cw
-
-theorem mul_comm_of_mul_self_eq_one {G : Type*} [Group G] {g h : G} (hg : g * g = 1)
-    (hh : h * h = 1) (hgh : g * h * (g * h) = 1) : g * h = h * g := by
-  have e1 : g⁻¹ = g := inv_eq_of_mul_eq_one_right hg
-  have e2 : h⁻¹ = h := inv_eq_of_mul_eq_one_right hh
-  calc g * h = (g * h)⁻¹ := (inv_eq_of_mul_eq_one_right hgh).symm
-    _ = h * g := by rw [mul_inv_rev, e1, e2]
 
 namespace AbsData
 
@@ -163,7 +158,7 @@ theorem le_of_card {A : Subgroup G} (hAS : A ≤ S) (hsq : ∀ a ∈ A, a ^ 2 = 
   let ρA : A →* Equiv.Perm (Fin 1024) := D.rho.comp (Subgroup.inclusion hAS)
   have hAsq : ∀ a : A, a.1 * a.1 = 1 := fun a => by rw [← pow_two]; exact hsq _ a.2
   have hAcomm : ∀ a a' : A, a.1 * a'.1 = a'.1 * a.1 := fun a a' =>
-    mul_comm_of_mul_self_eq_one (hAsq a) (hAsq a') (hAsq (a * a'))
+    comm_of_sq_eq_one (hAsq a) (hAsq a') (hAsq (a * a'))
   let X : Finset (Fin 1024 → Fin 1024) := (Set.finite_range (fun a : A => ⇑(ρA a))).toFinset
   have hX : ∀ x, x ∈ X ↔ ∃ a : A, ⇑(ρA a) = x := fun x => by simp [X]
   have hXsub : (X : Set (Fin 1024 → Fin 1024)) ⊆ mset cu cw := by

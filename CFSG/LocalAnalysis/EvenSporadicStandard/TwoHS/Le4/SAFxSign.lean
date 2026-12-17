@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFySignF
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFySignG
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFyHInspect
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFySignD
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore_2
 
 public section
 

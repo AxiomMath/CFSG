@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7.CertQ8
 public import CFSG.Certificates.Kernel.AE6TriSoundB
 public import Certificates.Kernel.AE6Tri.ChecksTAQ
 public import Certificates.Kernel.AE6Tri.FactsG
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -84,10 +86,6 @@ theorem edge_conj
     have := conj_inv_of hx p hp
     simpa using this
 
-theorem wv_append (g : Nat → Equiv.Perm (Fin 360)) (u v : List Nat) :
-    wv g (u ++ v) = wv g u * wv g v := by
-  simp [wv, List.prod_append]
-
 theorem taKW_eq : taKW = [taKw1, taKw1 ++ taKw1 ++ taKw1, nthD taKW [] 2,
     nthD taKW [] 2 ++ nthD taKW [] 2 ++ nthD taKW [] 2, taKw1 ++ nthD taKW [] 2,
     nthD taKW [] 2 ++ taKw1] := by decide
@@ -112,22 +110,22 @@ theorem k0_facts (hℓ : LRep taLL ℓ) (_h0 : ℓ 0 = wv gP taKw1)
   have e1 : ℓ (nthN taKI 1) = i * i * i := by
     rw [(hk 1 (by norm_num)).1, taKW_eq]
     change wv gP (taKw1 ++ taKw1 ++ taKw1) = _
-    rw [wv_append, wv_append, hi]
+    rw [CFSG.KC.AE6Tri.wv_appendB, CFSG.KC.AE6Tri.wv_appendB, hi]
   have e2 : ℓ (nthN taKI 2) = j := by
     rw [(hk 2 (by norm_num)).1, taKW_eq, ← hj]
     rfl
   have e3 : ℓ (nthN taKI 3) = j * j * j := by
     rw [(hk 3 (by norm_num)).1, taKW_eq]
     change wv gP (nthD taKW [] 2 ++ nthD taKW [] 2 ++ nthD taKW [] 2) = _
-    rw [wv_append, wv_append, hj]
+    rw [CFSG.KC.AE6Tri.wv_appendB, CFSG.KC.AE6Tri.wv_appendB, hj]
   have e4 : ℓ (nthN taKI 4) = i * j := by
     rw [(hk 4 (by norm_num)).1, taKW_eq]
     change wv gP (taKw1 ++ nthD taKW [] 2) = _
-    rw [wv_append, hi, hj]
+    rw [CFSG.KC.AE6Tri.wv_appendB, hi, hj]
   have e5 : ℓ (nthN taKI 5) = j * i := by
     rw [(hk 5 (by norm_num)).1, taKW_eq]
     change wv gP (nthD taKW [] 2 ++ taKw1) = _
-    rw [wv_append, hi, hj]
+    rw [CFSG.KC.AE6Tri.wv_appendB, hi, hj]
   have ho : orderOf i = 4 := by
     obtain ⟨hw, hpo, hlen⟩ := taPW0
     have h := (hP 0 hlen).1
@@ -198,10 +196,6 @@ theorem kw1_map : ([2, 4, 2, 0, 2, 6, 2, 4, 2, 0, 2, 6] : List (Fin 8)).map Fin.
 theorem kw2_map : ([0, 2, 4, 0, 2, 0, 6, 2, 0, 2, 4, 2, 6] : List (Fin 8)).map Fin.val =
     nthD taKW [] 2 := by decide
 
-theorem orderOf_conj' {G : Type*} [Group G] (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-  simpa [MulAut.conj_apply] using this
-
 theorem quat_iff (hℓ : LRep taLL ℓ) (h0 : ℓ 0 = wv gP taKw1)
     (hτ : ∀ c ∈ taEL, ∀ a < 168, tq taTau c a < 168 ∧ ℓ (tq taTau c a) = gP c * ℓ a * (gP c)⁻¹)
     (hw : ∀ a < 168, ∃ w : List Nat, (∀ c ∈ w, c ∈ taEL) ∧ ℓ a = wv gP w * ℓ 0 * (wv gP w)⁻¹)
@@ -231,7 +225,7 @@ theorem quat_iff (hℓ : LRep taLL ℓ) (h0 : ℓ 0 = wv gP taKw1)
       exact hm
     have hoy : orderOf ((g⁻¹ * x * g : AE6Om) : Equiv.Perm (Fin 360)) = 4 := by
       rw [Subgroup.orderOf_coe]
-      have := orderOf_conj' g⁻¹ x
+      have := CFSG.Monster.GMS.orderOf_conj_aux g⁻¹ x
       rw [inv_inv] at this
       rw [this, hox]
     have hyL := hK0 _ hyc hoy
@@ -248,7 +242,7 @@ theorem quat_iff (hℓ : LRep taLL ℓ) (h0 : ℓ 0 = wv gP taKw1)
     refine ⟨conjSub m ae6ModelK, ⟨m, hm, rfl⟩, ?_, ?_⟩
     · rw [hxe]
       exact conj_mem_conjSub (Subgroup.subset_closure (Set.mem_insert _ _))
-    · rw [← Subgroup.orderOf_coe, ← hax, hwa, h0, orderOf_conj', ho0]
+    · rw [← Subgroup.orderOf_coe, ← hax, hwa, h0, CFSG.Monster.GMS.orderOf_conj_aux, ho0]
 
 end Quat
 

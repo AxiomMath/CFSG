@@ -19,16 +19,6 @@ theorem index_eq_two_pow_rkIdx (hW : ∀ w : W, w ^ 2 = 1) (H : Subgroup W) :
   exact Nat.eq_of_mul_eq_mul_left (by positivity) h1
 
 omit [Finite W] in
-theorem fixV_ne_top_of_ne_bot {D : Subgroup (MulAut W)} (hD : D ≠ ⊥) : fixV D ≠ ⊤ := by
-  intro htop
-  apply hD
-  rw [Subgroup.eq_bot_iff_forall]
-  intro d hd
-  ext w
-  have hw : w ∈ fixV D := by rw [htop]; exact Subgroup.mem_top w
-  exact mem_fixV.1 hw d hd
-
-omit [Finite W] in
 theorem fixV_invariant_of_commute {D : Subgroup (MulAut W)} {x : MulAut W}
     (hD : ∀ d ∈ D, d * x = x * d) :
     ∀ z ∈ Subgroup.zpowers x, ∀ y ∈ fixV D, z y ∈ fixV D := by
@@ -78,7 +68,7 @@ theorem card_data_of_dihedral (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (hp : p.Prim
       Nat.card Bb = Nat.card (fixV (Subgroup.zpowers b)) ∧
       At.relIndex (fixV (Subgroup.zpowers b)) = Ut.index := by
   have hAT : At ≤ fixV (Subgroup.zpowers b) := fun a ha =>
-    mem_fixV_zpowers_iff.2 (hBA a ha b hbB)
+    Quasithin.mem_fixV_zpowers_iff_apply.2 (hBA a ha b hbB)
   obtain ⟨hTc, hWT⟩ := fixV_zpowers_eq_commSub_and_card hW hp hp2 hx hb hxb hfix
   have hbb : b * b = 1 := by
     have : b ^ 2 = 1 := by simpa [hb] using pow_orderOf_eq_one b
@@ -173,7 +163,7 @@ theorem hyp139_data_of_dihedral (hW : ∀ w : W, w ^ 2 = 1) {k p : ℕ} (hk : k 
     rw [h0, Subgroup.card_bot] at hDcard
     have h2 : 2 ^ 1 ≤ 2 ^ (n - 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
-  have hYtop : fixV D ≠ ⊤ := fixV_ne_top_of_ne_bot hDne
+  have hYtop : fixV D ≠ ⊤ := UniquenessCase.PartTwo.fixV_ne_top hDne
   have hYx : ∀ z ∈ Subgroup.zpowers x, ∀ y ∈ fixV D, z y ∈ fixV D :=
     fixV_invariant_of_commute hDx
   have hYx' : ∀ y ∈ fixV D, x y ∈ fixV D := fun y hy => hYx x (Subgroup.mem_zpowers x) y hy

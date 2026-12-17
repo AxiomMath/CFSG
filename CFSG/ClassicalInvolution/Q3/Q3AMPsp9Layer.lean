@@ -295,7 +295,7 @@ theorem isSectionMember_perfectResidualOf_layer {p f : ℕ} [Fact p.Prime] (h4 :
           have h2 : ((Pr.map L.subtype).subgroupOf L).Normal := by
             rw [h3]
             exact hPn
-          exact isSubnormal_trans (isSubnormal_of_normal_subgroupOf hKL h2) hsub
+          exact IsSubnormal.trans (Quasithin.A3.subnormal_of_normal hKL h2) hsub
         nonempty_equiv := by
           have e1 : ↥Pr ⧸ classicalInvolutionOddCore ↥Pr ≃* SL(2, GaloisField p f) := q.trans e
           have hO : (classicalInvolutionOddCore ↥Pr).map eP.toMonoidHom =

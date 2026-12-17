@@ -30,7 +30,7 @@ theorem exists_cComp_of_le (h37 : Vol2Native.A37ForSQTKCat) (h39 : Vol2Native.A3
     (le_of_mem_cComp hL).trans (Subgroup.centralizer_le hU₀U)
   have hU₀V : U₀ ≤ V := hU₀U.trans hUV
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm h.isElemAbelian ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian ha hb
   have hpc : pCoreOf 2 (Subgroup.centralizer (U₀ : Set G)) ≠ ⊥ := by
     intro h0
     apply hU₀Γ.2.1

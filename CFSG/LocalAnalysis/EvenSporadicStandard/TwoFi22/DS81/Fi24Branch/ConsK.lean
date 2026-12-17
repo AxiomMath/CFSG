@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.Core
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.ConsBasic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.CSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -35,19 +38,19 @@ theorem kDataC (c : Core1 E t z) :
   · ext x
     simp only [Subgroup.mem_inf, Subgroup.mem_subgroupOf]
     rw [← Subgroup.mem_inf, c.jr.R_inf_K]
-  · rw [card_subgroupOf' hOD, c.kdata.card_OK]
-  · rw [hzv, closure_pair_subgroupOf (mem_Cz_of_comm c.klein.comm) (mem_Cz.mpr rfl)]
+  · rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hOD, c.kdata.card_OK]
+  · rw [hzv, subgroupOf_closure_pair (mem_Cz_of_comm c.klein.comm) (mem_Cz.mpr rfl)]
     exact Subgroup.subgroupOf_mono (Cz z) c.kdata.V_le
-  · rw [hzv, closure_pair_subgroupOf (mem_Cz_of_comm c.klein.comm) (mem_Cz.mpr rfl)]
+  · rw [hzv, subgroupOf_closure_pair (mem_Cz_of_comm c.klein.comm) (mem_Cz.mpr rfl)]
     change Nat.card ↥((Vtz t z).subgroupOf (Cz z)) = 4
-    rw [card_subgroupOf' hVtzD, card_Vtz c.klein]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hVtzD, card_Vtz c.klein]
   · exact Subgroup.subgroupOf_mono (Cz z) hYK
-  · exact perfect_subgroupOf hYD hYperf
+  · exact subgroupOf_perfect hYD hYperf
   · intro U hVU hUO hInv
     let U₀ : Subgroup G := U.map (Cz z).subtype
     have hVU' : (Vtz t z).subgroupOf (Cz z) ≤ U := by
       change (closure {t, z}).subgroupOf (Cz z) ≤ U
-      rw [← closure_pair_subgroupOf (mem_Cz_of_comm c.klein.comm) (mem_Cz.mpr rfl)]
+      rw [← subgroupOf_closure_pair (mem_Cz_of_comm c.klein.comm) (mem_Cz.mpr rfl)]
       exact hVU
     have hVU0 : Vtz t z ≤ U₀ := by
       have h := Subgroup.map_mono (f := (Cz z).subtype) hVU'
@@ -73,7 +76,7 @@ theorem y0Data (c : Core0 E t z) : ∃ Y0 : Subgroup ↥(Cz z), Y0Data Y0 := by
   obtain ⟨Y, hYN, hYp, hYc⟩ := c.cocode.exists_perfect
   have hYD : Y ≤ Cz z := hYN.trans (CNz_le_Cz E z)
   refine ⟨Y.subgroupOf (Cz z), ?_, ?_⟩
-  · exact perfect_subgroupOf hYD hYp
-  · rw [card_subgroupOf' hYD, hYc]
+  · exact subgroupOf_perfect hYD hYp
+  · rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hYD, hYc]
 
 end CFSG.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch

@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.Balance.Alt.AutSix
 public import Mathlib.Tactic.Linarith.Frontend
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -9,33 +12,14 @@ namespace CFSG.HardMathSupport.Timmesfeld.LocalTwo
 
 open CFSG.HardMathSupport.Timmesfeld.Balance.Alt
 
-private theorem conj_injective_alternatingGroup_six :
-    Function.Injective
-      (MulAut.conj : alternatingGroup (Fin 6) →* MulAut (alternatingGroup (Fin 6))) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hc : g ∈ Subgroup.center (alternatingGroup (Fin 6)) := by
-    rw [Subgroup.mem_center_iff]
-    intro h
-    have := congrArg (fun e : MulAut (alternatingGroup (Fin 6)) => e h) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc h * g = g * h * g⁻¹ * g := by rw [this]
-      _ = g * h := by group
-  rw [alternatingGroup.center_eq_bot (by simp)] at hc
-  exact hc
-
-private theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
 private theorem dvd_card_mulAut_alternatingGroup_six :
     360 ∣ Nat.card (MulAut (alternatingGroup (Fin 6))) := by
   obtain ⟨hfin, -⟩ := finite_and_card_mulAut_alternatingGroup_six_le
   have h := Subgroup.card_subgroup_dvd_card
     (MonoidHom.range (MulAut.conj : alternatingGroup (Fin 6) →* MulAut (alternatingGroup (Fin 6))))
   rwa [← Nat.card_congr
-      (MonoidHom.ofInjective conj_injective_alternatingGroup_six).toEquiv,
-    card_alternatingGroup_six] at h
+      (MonoidHom.ofInjective ComponentClassification.CatalogueSchreierAlternating.DegreeSix.inner_conjugation_injective).toEquiv,
+    ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h
 
 theorem no_elemAbelian_square_mulAut_alternating_six
     {p : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p)

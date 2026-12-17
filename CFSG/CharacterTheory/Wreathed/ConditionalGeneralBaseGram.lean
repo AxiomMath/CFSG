@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.ConditionalGeneralBaseDecomposition
 public import CFSG.CharacterTheory.Wreathed.ConditionalGeneralBaseOrbits
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 

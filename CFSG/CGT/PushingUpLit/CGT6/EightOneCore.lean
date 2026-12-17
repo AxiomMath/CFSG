@@ -10,6 +10,7 @@ import CFSG.Foundations.KCoreClosure
 public import CFSG.CGT.PushingUp.BenderBridge
 public import CFSG.CGT.PushingUpLit.EightOneBlocks
 public import CFSG.CGT.PushingUpLit.EightOneFinalSylow
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,7 +18,7 @@ namespace CFSG.CGT.PushingUpLit.CGT6
 
 open CFSG CFSG.RankThree.PartOne CFSG.CGT.PushingUp CFSG.CGT.PushingUpLit
 open CFSG.CGT.PushingUpLit.EightOneFinal CFSG.CGT.PushingUpLit.ThreeFromEight
-open CFSG.GroupTheory (conjugate_conjugate isSubnormal_subgroupOf_conjugate)
+open CFSG.GroupTheory (isSubnormal_subgroupOf_conjugate)
 open CFSG.Assembly (KProper InCatalog)
 open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
 open scoped commutatorElement
@@ -98,14 +99,6 @@ theorem isKGroup_of_commutative {X : Type} [Group X] [Finite X] (hX : ∀ a b : 
     CFSG.IsKGroup X :=
   CFSG.KCore.KGroupAllSimple.of_commutative CFSG.Assembly.inCatalog_containsAbelianSimple hX
 
-theorem commutative_of_simple_isPGroup [IsSimpleGroup G] (h : IsPGroup 2 G) :
-    ∀ a b : G, a * b = b * a := by
-  have hnt : Nontrivial (Subgroup.center G) := h.center_nontrivial
-  rcases (inferInstance : (Subgroup.center G).Normal).eq_bot_or_eq_top with hc | hc
-  · exact absurd hc ((Subgroup.nontrivial_iff_ne_bot _).mp hnt)
-  · intro a b
-    exact Subgroup.mem_center_iff.mp (hc ▸ Subgroup.mem_top b) a
-
 theorem isKGroup_of_isMaximalTwoLocal [IsSimpleGroup G] (hK : KProper InCatalog G)
     {N : Subgroup G} (hN : IsMaximalTwoLocal N) : CFSG.IsKGroup ↥N := by
   by_cases hNtop : N = ⊤
@@ -116,7 +109,7 @@ theorem isKGroup_of_isMaximalTwoLocal [IsSimpleGroup G] (hK : KProper InCatalog 
     · have hG2 : IsPGroup 2 G := fun g => by
         obtain ⟨k, hk⟩ := hP2 ⟨g, by rw [h]; exact Subgroup.mem_top g⟩
         exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-      have hcomm := commutative_of_simple_isPGroup hG2
+      have hcomm := commute_of_isPGroup_two hG2
       exact isKGroup_of_commutative fun a b => Subtype.ext (hcomm a b)
   · exact CFSG.ComponentClassification.CatalogueKProper.proper_subgroup_isKGroup hK N hNtop
 
@@ -128,24 +121,24 @@ theorem factorizationThree_of_eightOneK (h : AschbacherEightOneK) (hK : KProper 
       (X.subgroupOf M).IsSubnormal := by
   have hXcl : InClassX ↥X := hX.1.1
   refine exists_unique_maximalTwoLocal (fun H hH => isCharacteristicP_of_isPLocal hchar hH)
-    {Z | ∃ g : G, Z = conjugate X g} ?_ ?_ ?_ (X := X) ⟨1, (conjugate_one X).symm⟩
+    {Z | ∃ g : G, Z = conjugate X g} ?_ ?_ ?_ (X := X) ⟨1, (OddStandard.SmallF3.Omega.sec5b517_conjugate_one X).symm⟩
   · rintro Z ⟨a, rfl⟩ g
-    exact ⟨a * g, conjugate_conjugate X a g⟩
+    exact ⟨a * g, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul X a g⟩
   · rintro Z ⟨a, rfl⟩
     exact InClassX.of_mulEquiv ((MulAut.conj a⁻¹).subgroupMap X) hXcl
   · rintro Z ⟨a, rfl⟩ N ⟨hNmax, hZN⟩
     have hN'max : IsMaximalTwoLocal (conjugate N a⁻¹) := by
       have h1 := isMaximalTwoLocal_map_conj hNmax a
-      rwa [← conjugate_inv_eq_map] at h1
+      rwa [← OddStandard.SmallF3.Omega.conjugate_inv_eq_map_conj] at h1
     have hXN' : (X : Set G) ⊆ conjugate N a⁻¹ := by
       intro x hx
       have h1 : a⁻¹ * x * a⁻¹⁻¹ ∈ conjugate X a := by
-        rw [mem_conjugate_iff]
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
         simpa [mul_assoc] using hx
-      exact mem_conjugate_iff.2 (hZN h1)
+      exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.2 (hZN h1)
     have hsub := h G hK hchar hKG X hX (conjugate N a⁻¹) ⟨hN'max, hXN'⟩
     have h2 := isSubnormal_subgroupOf_conjugate a hsub
-    rwa [conjugate_conjugate, inv_mul_cancel, conjugate_one] at h2
+    rwa [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, OddStandard.SmallF3.Omega.sec5b517_conjugate_one] at h2
 
 theorem corollary_omega_of_core (hCore : AschbacherSixThreeCore)
     (h2 : AschbacherFactorizationTwo) (hTwo : AschbacherTheoremTwoK)

@@ -21,6 +21,7 @@ import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma1314c
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Prop1310a5b
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3M11Defs
 import Certificates.Certificate41501
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -194,7 +195,7 @@ private theorem isElemAbelian_torus_range {d m : ℕ}
     obtain ⟨u, hu⟩ := hx
     rw [← hu, ← map_pow]
     have hu3 : u ^ 3 = 1 :=
-      CFSG.AGLEmbedding.KFactProofs.AlphaFive.pow_eq_one_zmod u
+      pow_eq_one_zmod u
     rw [hu3, map_one]
 
 private theorem card_torus_range {d m : ℕ}

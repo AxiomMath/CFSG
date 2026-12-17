@@ -13,56 +13,6 @@ open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem l05nLKE_exists_psi {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    (ι : Additive ↥Bs ≃+ V) {Λ Λa : Type} (φ : Λ ⊕ Λa → MulAut ↥Bs) :
-    ∀ g ∈ Subgroup.closure (Set.range fun o : Λ ⊕ Λa => ggLin (p := p) ι (φ o)),
-      ∃ ψ ∈ Subgroup.closure (Set.range φ), ggLin (p := p) ι ψ = g := by
-  intro g hg
-  have himg : Set.range (fun o : Λ ⊕ Λa => ggLin (p := p) ι (φ o)) =
-      (ggLin (p := p) ι) '' Set.range φ := by
-    ext z; constructor
-    · rintro ⟨o, rfl⟩; exact ⟨φ o, ⟨o, rfl⟩, rfl⟩
-    · rintro ⟨ψ, ⟨o, rfl⟩, rfl⟩; exact ⟨o, rfl⟩
-  rw [himg, ← MonoidHom.map_closure] at hg
-  exact Subgroup.mem_map.mp hg
-
-private theorem l05nLKE_sup_eq {G : Type} [Group G] {Bs L K : Subgroup G}
-    {Λ Λa : Type} {b₁ b₂ : Λ} (φ : Λ ⊕ Λa → MulAut ↥Bs)
-    (hAL : ggAutomizer L Bs = Subgroup.closure (Set.range fun i : Λ => φ (Sum.inl i)))
-    (hAK : ggAutomizer K Bs = Subgroup.closure
-      (Set.range (fun j : {j : Λ // j ≠ b₁ ∧ j ≠ b₂} => φ (Sum.inl j.1)) ∪
-        Set.range fun a : Λa => φ (Sum.inr a))) :
-    ggAutomizer L Bs ⊔ ggAutomizer K Bs = Subgroup.closure (Set.range φ) := by
-  rw [hAL, hAK, ← Subgroup.closure_union]
-  congr 1
-  ext z; constructor
-  · rintro (⟨i, rfl⟩ | ⟨j, rfl⟩ | ⟨a, rfl⟩)
-    · exact ⟨Sum.inl i, rfl⟩
-    · exact ⟨Sum.inl j.1, rfl⟩
-    · exact ⟨Sum.inr a, rfl⟩
-  · rintro ⟨o, rfl⟩
-    cases o with
-    | inl i => exact Or.inl ⟨i, rfl⟩
-    | inr a => exact Or.inr (Or.inr ⟨a, rfl⟩)
-
-private theorem l05nLK_cartan_of_reindex {Λ : Type} [Fintype Λ] [DecidableEq Λ]
-    {ML : CoxeterMatrix Λ} {CL : Matrix Λ Λ ℤ} (e : Fin 6 ≃ Λ)
-    (hCL : GGIntCartan ML CL) (hML : ML = CoxeterMatrix.E₆.reindex e) :
-    ∀ i j : Fin 6, CL (e i) (e j) = CartanMatrix.E 6 i j := by
-  intro i j
-  by_cases hij : i = j
-  · subst hij; rw [hCL.1]; fin_cases i <;> decide
-  · have heij : e i ≠ e j := fun h => hij (e.injective h)
-    have h₂ : GGIntCartan ML (Matrix.reindex e e (CartanMatrix.E 6)) := by
-      rw [hML]; exact GGIntCartan.reindex e ggIntCartan_E₆
-    have hMle : ML.M (e i) (e j) ≤ 3 := by
-      rw [hML, CoxeterMatrix.reindex_apply, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
-      fin_cases i <;> fin_cases j <;> decide
-    have h1 := (hCL.pair h₂ heij).2 hMle
-    rw [h1.1]
-    simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply]
-
 private theorem l05nLK_cartanE_eq (i j : Fin 6) :
     E6Dep.cartanE6 i j = (((CartanMatrix.E 6 i j : ℤ) : ZMod 3)) := by
   rw [CartanMatrix.E_six_eq]
@@ -92,47 +42,7 @@ private theorem l05nLK_alpha_y {G : Type} [Group G] [Finite G]
   have h3 : α j (α j (ι (Additive.ofMul ⟨y, hy⟩)) • h j) = 0 := by rw [h2, map_zero]
   have hpair : α j (h j) = (2 : ZMod 3) := by rw [hL j j, hCK.1 j]; norm_num
   rw [map_smul, smul_eq_mul, hpair] at h3
-  exact (mul_eq_zero.mp h3).resolve_right (zmod_two_ne_zero (p := 3) (by norm_num))
-
-private theorem l05nLK_h_mem_K {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (hp2 : p ≠ 2) {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
-    (hH : GGResHyp p B Bs x L D J y K) {Λ : Type} {MK : CoxeterMatrix Λ} {CK : Matrix Λ Λ ℤ}
-    (hCK : GGIntCartan MK CK) {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    {ι : Additive ↥Bs ≃+ V} {φ : Λ → MulAut ↥Bs} {h : Λ → V}
-    {α : Λ → Module.Dual (ZMod p) V}
-    (hφ : ∀ i w, ggLin (p := p) ι (φ i) w = w - α i w • h i)
-    (hpair : ∀ i j, α i (h j) = (CK i j : ZMod p))
-    (hAK : ggAutomizer K Bs = Subgroup.closure (Set.range φ)) :
-    ∀ i : Λ, ((Additive.toMul (ι.symm (h i)) : ↥Bs) : G) ∈ K := by
-  intro i
-  obtain ⟨g, hgK, -, hgconj⟩ := (mem_ggAutomizer_iff (H := K) (φ := φ i)).mp
-    (by rw [hAK]; exact Subgroup.subset_closure (Set.mem_range_self i))
-  have hBsN : Bs ≤ Subgroup.normalizer (K : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn (hH.2.2.1.2 y K hH.2.2.2.2.1)
-  have hαii : α i (h i) = 2 := by rw [hpair i i, hCK.1]; norm_num
-  let b : ↥Bs := Additive.toMul (ι.symm ((-((2 : ZMod p)⁻¹)) • h i))
-  have hbw : ι (Additive.ofMul b) = (-((2 : ZMod p)⁻¹)) • h i := by
-    dsimp only [b]; rw [ofMul_toMul, AddEquiv.apply_symm_apply]
-  have hαb : α i (ι (Additive.ofMul b)) = -1 := by
-    rw [hbw, map_smul, smul_eq_mul, hαii, neg_mul, inv_mul_cancel₀ (zmod_two_ne_zero hp2)]
-  have h1 : ggLin (p := p) ι (φ i) (ι (Additive.ofMul b)) = ι (Additive.ofMul b) + h i := by
-    have hh := hφ i (ι (Additive.ofMul b)); rw [hαb] at hh
-    simpa [neg_smul, one_smul, sub_neg_eq_add] using hh
-  have hhi : h i = ι (Additive.ofMul (b⁻¹ * φ i b)) := by
-    rw [show ι (Additive.ofMul (b⁻¹ * φ i b)) =
-        -ι (Additive.ofMul b) + ι (Additive.ofMul (φ i b)) by
-          simp only [ofMul_mul, ofMul_inv, map_add, map_neg], ← ggLin_apply_ofMul (p := p), h1]
-    abel
-  have hmemK : ((b⁻¹ * φ i b : ↥Bs) : G) ∈ K := by
-    have hbg : (b : G)⁻¹ * g * (b : G) ∈ K := by
-      have hbN : (b : G) ∈ Subgroup.normalizer (K : Set G) := hBsN b.2
-      simpa using (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hbN) g).mp hgK
-    have hEq : ((b⁻¹ * φ i b : ↥Bs) : G) = ((b : G)⁻¹ * g * (b : G)) * g⁻¹ := by
-      change (b : G)⁻¹ * ((φ i b : ↥Bs) : G) = ((b : G)⁻¹ * g * (b : G)) * g⁻¹
-      rw [hgconj b]; group
-    rw [hEq]; exact K.mul_mem hbg (K.inv_mem hgK)
-  rw [show (Additive.toMul (ι.symm (h i)) : ↥Bs) = b⁻¹ * φ i b by rw [hhi]; simp]
-  exact hmemK
+  exact (mul_eq_zero.mp h3).resolve_right (two_ne_zero_of_ne_two (p := 3) (by norm_num))
 
 private theorem l05nLK_ker_le_one {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (hdim : Module.finrank (ZMod 3) V = 6)
@@ -247,7 +157,7 @@ private theorem l05nLK_frame_K_dim {G : Type} [Group G] [Finite G]
     GGDepEFrame 3 (fun i => h (e i)) (fun i => α (e i)) (ι (Additive.ofMul ⟨y, hy⟩)) := by
   classical
   have hcart : ∀ i j : Fin 6, CL (e i) (e j) = CartanMatrix.E 6 i j :=
-    l05nLK_cartan_of_reindex e hCL hML
+    e6Cartan_reindex e hCL hML
   have hp6 : ∀ i j : Fin 6, α (e i) (h (e j)) = (((CartanMatrix.E 6) i j : ℤ) : ZMod 3) :=
     fun i j => by rw [hpair (e i) (e j), hcart i j]
   have hαy : ∀ j : Λ, α j (ι (Additive.ofMul (⟨y, hy⟩ : ↥Bs))) = 0 :=
@@ -266,7 +176,7 @@ private theorem l05nLK_frame_K_dim {G : Type} [Group G] [Finite G]
           exact ⟨b⁻¹, K.inv_mem hb, by rw [ofMul_inv, map_neg]⟩ }
     have hM : ∀ i : Λ, h i ∈ M := fun i =>
       ⟨Additive.toMul (ι.symm (h i)),
-        l05nLK_h_mem_K (p := 3) (by norm_num) hH hCL hφ hpair hAK i,
+        l05nRC_h_mem_K (p := 3) (by norm_num) hH hCL hφ hpair hAK i,
         by rw [ofMul_toMul, AddEquiv.apply_symm_apply]⟩
     have hlie : LinearIndependent (ZMod 3) (fun i : Fin 6 => h (e i)) :=
       (linearIndependent_equiv e).mpr hli
@@ -357,7 +267,7 @@ theorem ggDepED4LowCfg_of_alignedK (hFix : GGTBFixInput) (_hFixK : GGTBFixNbrInp
       · exact ⟨Sum.inr a, rfl⟩
   have hAK' : ggAutomizer L Bs = Subgroup.closure (Set.range ΦL) := by rw [hAK, ← hAKrange]
   have hsup : ggAutomizer K Bs ⊔ ggAutomizer L Bs = Subgroup.closure (Set.range φ) :=
-    l05nLKE_sup_eq φ hAL hAK
+    l05nEU_sup_eq φ hAL hAK
   have hfinrank : Module.finrank (ZMod 3) V = 6 := by
     have : Module.Finite (ZMod 3) V := Module.Finite.of_finite
     have hVcard : Nat.card V = 3 ^ Module.finrank (ZMod 3) V := by
@@ -389,7 +299,7 @@ theorem ggDepED4LowCfg_of_alignedK (hFix : GGTBFixInput) (_hFixK : GGTBFixNbrInp
   · refine ⟨hb1, hb2, hcardΛa, hMKweyl, hCKcartan, hk2, hform, hframe, hpairK, ?_, ?_, hsup,
       hAJ⟩
     · intro g hg
-      obtain ⟨ψ, hψ, hψg⟩ := l05nLKE_exists_psi (p := 3) ι φ g hg
+      obtain ⟨ψ, hψ, hψg⟩ := l05nEU_exists_psi (p := 3) ι φ g hg
       rw [← hψg]
       exact ggTT_nt_sup hH ι (by rw [sup_comm, hsup]; exact hψ)
     · by_contra hno
@@ -410,7 +320,7 @@ theorem ggDepED4LowCfg_of_alignedK (hFix : GGTBFixInput) (_hFixK : GGTBFixNbrInp
         exact ggFixed_of_mem_closure ΦL (⟨y, hy⟩ : ↥Bs) hfixgen ψ hψ
       exact ggRK_not_fixed hFix hH hy hfix
   · intro hk1 g hg hgref hgy
-    obtain ⟨ψ, hψ, hψg⟩ := l05nLKE_exists_psi (p := 3) ι φ g hg
+    obtain ⟨ψ, hψ, hψg⟩ := l05nEU_exists_psi (p := 3) ι φ g hg
     have hψind : ψ ∈ ggInduced ⊤ Bs := by
       have hle : ggAutomizer K Bs ⊔ ggAutomizer L Bs ≤ ggAutomizer ⊤ Bs :=
         sup_le (ggAutomizer_mono Bs le_top) (ggAutomizer_mono Bs le_top)
@@ -430,7 +340,7 @@ theorem ggDepED4LowCfg_of_alignedK (hFix : GGTBFixInput) (_hFixK : GGTBFixNbrInp
       (fun i j => hpairL i j) hAL ψ hψind hψrefl hψy'
     simpa only [hb_eq, hψg] using hlines
   · intro hxV0
-    apply ggTK_x_ne_one hH
+    apply l6aF_x_ne_one hH
     have h1 : Additive.ofMul (⟨x, hx⟩ : ↥Bs) = 0 := by
       apply ι.injective
       simpa only [yV, map_zero] using hxV0
@@ -447,7 +357,7 @@ theorem ggDepED4LowCfg_of_alignedK (hFix : GGTBFixInput) (_hFixK : GGTBFixNbrInp
     exact (ggLin_fix_iff (p := 3) ι (φ (Sum.inr a)) (⟨x, hx⟩ : ↥Bs)).mp
       (hfixx (φ (Sum.inr a)) hmem)
   · intro hk1 g hg hgref hgy
-    obtain ⟨ψ, hψ, hψg⟩ := l05nLKE_exists_psi (p := 3) ι φ g hg
+    obtain ⟨ψ, hψ, hψg⟩ := l05nEU_exists_psi (p := 3) ι φ g hg
     have hψind : ψ ∈ ggInduced ⊤ Bs := by
       have hle : ggAutomizer K Bs ⊔ ggAutomizer L Bs ≤ ggAutomizer ⊤ Bs :=
         sup_le (ggAutomizer_mono Bs le_top) (ggAutomizer_mono Bs le_top)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Universal.Spin.PlusCT.Basic
+import CFSG.Mathlib.Algebra.Ring.Int.Units
 
 public section
 
@@ -76,37 +77,6 @@ theorem plusDatum_le_rankOne (hn : 3 ≤ n) :
     exact le_sup_left
   · rw [h, neg_one_zsmul]
     exact le_sup_right
-
-private theorem coxeterMatrix_cartanD_apply (i j : Fin n) :
-    coxeterMatrix (isFiniteType_cartanD n) i j =
-      TauCeti.coxeterOrder (cartanD n i j * cartanD n j i) :=
-  CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply _ _ _ i j
-
-private theorem coxeterMatrix_cartanD_of_adj {i j : Fin n} (hij : i ≠ j)
-    (h : (i.val + 1 = j.val ∧ j.val + 1 < n) ∨ (j.val + 1 = i.val ∧ i.val + 1 < n) ∨
-      (i.val + 3 = n ∧ j.val + 1 = n) ∨ (j.val + 3 = n ∧ i.val + 1 = n)) :
-    coxeterMatrix (isFiniteType_cartanD n) i j = 3 := by
-  have h' : (j.val + 1 = i.val ∧ i.val + 1 < n) ∨ (i.val + 1 = j.val ∧ j.val + 1 < n) ∨
-      (j.val + 3 = n ∧ i.val + 1 = n) ∨ (i.val + 3 = n ∧ j.val + 1 = n) := by
-    rcases h with h | h | h | h
-    · exact Or.inr (Or.inl h)
-    · exact Or.inl h
-    · exact Or.inr (Or.inr (Or.inr h))
-    · exact Or.inr (Or.inr (Or.inl h))
-  have h1 : cartanD n i j = -1 := by
-    simp only [cartanD, Matrix.of_apply, ite_eq_right hij, ite_eq_left h]
-  have h2 : cartanD n j i = -1 := by
-    simp only [cartanD, Matrix.of_apply, ite_eq_right (Ne.symm hij), ite_eq_left h']
-  rw [coxeterMatrix_cartanD_apply, h1, h2, show (-1 : ℤ) * -1 = 1 by norm_num,
-    TauCeti.coxeterOrder_one]
-
-private theorem coxeterMatrix_cartanD_of_not_adj {i j : Fin n} (hij : i ≠ j)
-    (h : ¬((i.val + 1 = j.val ∧ j.val + 1 < n) ∨ (j.val + 1 = i.val ∧ i.val + 1 < n) ∨
-      (i.val + 3 = n ∧ j.val + 1 = n) ∨ (j.val + 3 = n ∧ i.val + 1 = n))) :
-    coxeterMatrix (isFiniteType_cartanD n) i j = 2 := by
-  have h1 : cartanD n i j = 0 := by
-    simp only [cartanD, Matrix.of_apply, ite_eq_right hij, ite_eq_right h]
-  rw [coxeterMatrix_cartanD_apply, h1, zero_mul, TauCeti.coxeterOrder_zero]
 
 theorem plusDatum_braid (hn : 3 ≤ n) :
     ∀ i j, ((braidWord (coxeterMatrix (isFiniteType_cartanD n)) i j).map (weylD K hn)).prod =

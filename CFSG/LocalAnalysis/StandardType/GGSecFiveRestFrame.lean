@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveTypeAFrame
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRestLevi
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -27,13 +29,6 @@ theorem typeASpecial₂_cube_of_cube_swap {a b : X} (hab : (b * a) ^ 3 = 1) : (a
     group
   rw [e, hab]
   group
-
-theorem typeASpecial₂_sq_of_commute {a b : X} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) : (a * b) ^ 2 = 1 := by
-  calc (a * b) ^ 2 = a * (b * a) * b := by rw [pow_two]; group
-    _ = a * (a * b) * b := by rw [hab]
-    _ = (a * a) * (b * b) := by group
-    _ = 1 := by rw [ha, hb, one_mul]
 
 theorem typeASpecial₂_isLiftable (h2 : (2 : F) = 0)
     {φ₁ : SpecialLinearGroup (Fin (n + 1)) F →* X} {T₁ T₂ : X} (h : GGTypeATwoEndNodes φ₁ T₁ T₂) :
@@ -62,12 +57,12 @@ theorem typeASpecial₂_isLiftable (h2 : (2 : F) = 0)
       by_cases hadj : i.val + 1 = n
       · rw [coxeterMatrix_A_adj hne (Or.inl (by omega))]
         exact typeASpecial₂_cube_of_cube_swap (h1.2.1 ⟨i.val, hi⟩ hadj)
-      · rw [coxeterMatrix_A_far hne (by omega)]
-        exact typeASpecial₂_sq_of_commute (hsq _) h1.1
+      · rw [RankThree.CentralLift.LinearRoots.coxeter_A_far hne (by omega)]
+        exact sq_of_comm (hsq _) h1.1
           (h1.commute_weylRep ⟨i.val, hi⟩ (by simp only; omega)).symm
     · simp only [hi'n, ↓reduceIte]
-      rw [coxeterMatrix_A_far hne (by omega)]
-      exact typeASpecial₂_sq_of_commute (hsq _) hT₂ (hT₂c _).symm
+      rw [RankThree.CentralLift.LinearRoots.coxeter_A_far hne (by omega)]
+      exact sq_of_comm (hsq _) hT₂ (hT₂c _).symm
   ·
     have hne : i ≠ i' := fun e => by rw [← e] at hi'; exact hi hi'
     simp only [hi, hi', ↓reduceDIte]
@@ -76,12 +71,12 @@ theorem typeASpecial₂_isLiftable (h2 : (2 : F) = 0)
       by_cases hadj : i'.val + 1 = n
       · rw [coxeterMatrix_A_adj hne (Or.inr (by omega))]
         exact h1.2.1 ⟨i'.val, hi'⟩ hadj
-      · rw [coxeterMatrix_A_far hne (by omega)]
-        exact typeASpecial₂_sq_of_commute h1.1 (hsq _)
+      · rw [RankThree.CentralLift.LinearRoots.coxeter_A_far hne (by omega)]
+        exact sq_of_comm h1.1 (hsq _)
           (h1.commute_weylRep ⟨i'.val, hi'⟩ (by simp only; omega))
     · simp only [hin, ↓reduceIte]
-      rw [coxeterMatrix_A_far hne (by omega)]
-      exact typeASpecial₂_sq_of_commute hT₂ (hsq _) (hT₂c _)
+      rw [RankThree.CentralLift.LinearRoots.coxeter_A_far hne (by omega)]
+      exact sq_of_comm hT₂ (hsq _) (hT₂c _)
   ·
     simp only [hi, hi', ↓reduceDIte]
     by_cases hii' : i = i'
@@ -483,7 +478,7 @@ theorem typeAFrame₂_hnt (hn : 1 ≤ n)
   · rw [ggExt_typeALeviHom₂]
     intro he
     refine not_mem_center_of_apply_ne_zero hab ?_ (hker he)
-    simp [SpecialLinearGroup.transvection_coe, hab]
+    simp
 
 theorem typeAFrameLift₂_range_le {H : Subgroup X} (hφ : φ₁.range ≤ H) (hT₁ : T₁ ∈ H)
     (hT₂ : T₂ ∈ H) : (typeAFrameLift₂ h2 h).range ≤ H := by

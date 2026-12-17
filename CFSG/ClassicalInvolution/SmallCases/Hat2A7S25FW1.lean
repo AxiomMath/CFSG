@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7Cover
 public import CFSG.GH74.GLS.IVK.A7.Core
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,21 +12,6 @@ namespace CFSG.ClassicalInvolution.Hat2A7
 open Equiv Equiv.Perm
 
 section Perm
-
-theorem cycleType_of_odd_involution {σ : Perm (Fin 7)} (hσ : σ * σ = 1) (hs : sign σ = -1) :
-    σ.cycleType = {2} ∨ σ.cycleType = {2, 2, 2} := by
-  have hne : σ ≠ 1 := by
-    rintro rfl
-    simp at hs
-  rcases CFSG.GH74.GLS.IVK.A7.involution_cycleType σ (by rw [pow_two]; exact hσ) hne with
-    h | h | h
-  · exact Or.inl h
-  · exfalso
-    have h1 := Equiv.Perm.sign_of_cycleType σ
-    rw [h, hs] at h1
-    revert h1
-    decide
-  · exact Or.inr h
 
 noncomputable def evenCentralizerEquiv (σ : Perm (Fin 7)) :
     evenCentralizer σ ≃*
@@ -48,14 +35,6 @@ theorem nonempty_evenCentralizer_equiv_perm_four {σ : Perm (Fin 7)}
     (hc : σ.cycleType = {2, 2, 2}) : Nonempty (evenCentralizer σ ≃* Perm (Fin 4)) := by
   obtain ⟨e⟩ := CFSG.GH74.GLS.IVK.A7.centralizer_A7_two_two_two_equiv hc
   exact ⟨(evenCentralizerEquiv σ).trans e⟩
-
-theorem natCard_perm_five : Nat.card (Perm (Fin 5)) = 120 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  decide
-
-theorem natCard_perm_four : Nat.card (Perm (Fin 4)) = 24 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  decide
 
 theorem nonempty_equiv_alternatingGroup_of_index_two {A : Type*} [Group A] {n : ℕ}
     (e : A ≃* Perm (Fin n)) {P : Subgroup A} (hP : P.index = 2) :
@@ -92,7 +71,7 @@ theorem card_fixedIn_top (h : IsDoubleCoverA7 π z) (α : MulAut E) (hα : α * 
   set C : Subgroup A7 := evenCentralizer σ with hC
   set H : Subgroup E := C.comap π with hH
   have hHcard : Nat.card H = 2 * Nat.card C := by
-    rw [hH, QuaternionStructure.natCard_comap_eq π h.surjective C, h.card_ker]
+    rw [hH, natCard_comap_eq_card_ker_mul π h.surjective C, h.card_ker]
   have hHfix : ∀ x ∈ H, π (α x) = π x := fun x hx => h.map_apply_eq_of_mem_evenCentralizer α hx
   have hle := h.card_le_two_mul_card_fixedIn α H hHfix
   have hFeq : fixedIn α ⊤ = fixedIn α H := by
@@ -197,12 +176,12 @@ theorem nonempty_image_equiv_alternating_four (h : IsDoubleCoverA7 π z) (α : M
 theorem card_fixedIn_top_five (h : IsDoubleCoverA7 π z) (α : MulAut E) (hα : α * α = 1)
     (hne : α ≠ 1) (hc : (h.autPerm α).cycleType = {2}) : Nat.card (fixedIn α ⊤) = 120 := by
   obtain ⟨e⟩ := nonempty_evenCentralizer_equiv_perm_five hc
-  rw [card_fixedIn_top h α hα hne, Nat.card_congr e.toEquiv, natCard_perm_five]
+  rw [card_fixedIn_top h α hα hne, Nat.card_congr e.toEquiv, card_perm_five]
 
 theorem card_fixedIn_top_four (h : IsDoubleCoverA7 π z) (α : MulAut E) (hα : α * α = 1)
     (hne : α ≠ 1) (hc : (h.autPerm α).cycleType = {2, 2, 2}) : Nat.card (fixedIn α ⊤) = 24 := by
   obtain ⟨e⟩ := nonempty_evenCentralizer_equiv_perm_four hc
-  rw [card_fixedIn_top h α hα hne, Nat.card_congr e.toEquiv, natCard_perm_four]
+  rw [card_fixedIn_top h α hα hne, Nat.card_congr e.toEquiv, card_perm_four]
 
 end Fixed
 

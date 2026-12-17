@@ -33,7 +33,7 @@ theorem isRankTwoLie2Derived_quot_of_ctx (c : Ctx15331 T Mc M V₁ V₂ Yp I L t
   refine isRankTwoLie2Derived_of_list ?_
   rcases hlist with h | h | h
   · exact Or.inl (IsPSL.of_mulEquiv e.symm h)
-  · exact Or.inr (Or.inl (IsAlt.of_mulEquiv e.symm h))
+  · exact Or.inr (Or.inl (isAlt_congr e.symm h))
   · exact Or.inr (Or.inr (IsPSU.of_mulEquiv e.symm h))
 
 theorem not_two_dvd_relIndex_normalizer {I S : Subgroup G} (hS : IsSylowTwoOf S I) :

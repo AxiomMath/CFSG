@@ -16,28 +16,9 @@ open Matrix
 
 variable {F : Type} [Field F]
 
-lemma wcgapsc_coe_sp4Z (b c : F) :
-    (((sp4Z b c : StatedSp 2 F) : GL (Fin 2 ⊕ Fin 2) F) :
-      Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) = fromBlocks 1 (sym2 b c 0) 0 1 := by
-  rw [sp4Z, coe_tau]
-
-lemma wcgapsc_sp4Z_add (b c b' c' : F) :
-    sp4Z b c * sp4Z b' c' = sp4Z (b + b') (c + c') := by
-  rw [sp4Z, sp4Z, sp4Z, tau_mul_tau]
-  refine tau_congr _ _ ?_
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [sym2]
-
-lemma wcgapsc_sp4Z_zero : sp4Z (0 : F) 0 = 1 := by
-  apply statedSp_ext
-  rw [wcgapsc_coe_sp4Z]
-  rw [show sym2 (0 : F) 0 0 = 0 from by ext i j; fin_cases i <;> fin_cases j <;> simp [sym2],
-    fromBlocks_one]
-  rfl
-
 lemma wcgapsc_sp4Z_neg (b c : F) : sp4Z (-b) (-c) = (sp4Z b c)⁻¹ := by
   have h : sp4Z b c * sp4Z (-b) (-c) = 1 := by
-    rw [wcgapsc_sp4Z_add, add_neg_cancel, add_neg_cancel, wcgapsc_sp4Z_zero]
+    rw [wcgapst_sp4Z_add, add_neg_cancel, add_neg_cancel, wcgapst_sp4Z_zero]
   exact (inv_eq_of_mul_eq_one_right h).symm
 
 lemma wcgapsc_sp4Z_eq_one_iff (b c : F) : sp4Z b c = 1 ↔ b = 0 ∧ c = 0 := by
@@ -46,7 +27,7 @@ lemma wcgapsc_sp4Z_eq_one_iff (b c : F) : sp4Z b c = 1 ↔ b = 0 ∧ c = 0 := by
     have h' : sym2 b c 0 = 0 := by
       have hh : tau (sym2_transpose b c 0) = tau (sym2_transpose 0 0 0) := by
         show sp4Z b c = sp4Z 0 0
-        rw [h, wcgapsc_sp4Z_zero]
+        rw [h, wcgapst_sp4Z_zero]
       have h2 := tau_injective (sym2_transpose b c 0) (sym2_transpose 0 0 0) hh
       rw [h2]
       ext i j
@@ -54,39 +35,7 @@ lemma wcgapsc_sp4Z_eq_one_iff (b c : F) : sp4Z b c = 1 ↔ b = 0 ∧ c = 0 := by
     exact ⟨by simpa [sym2] using congrFun₂ h' 0 0,
       by simpa [sym2] using congrFun₂ h' 0 1⟩
   · rintro ⟨rfl, rfl⟩
-    exact wcgapsc_sp4Z_zero
-
-lemma wcgapsc_sp4Z_injective {b c b' c' : F} (h : sp4Z b c = sp4Z b' c') :
-    b = b' ∧ c = c' := by
-  have h' : sym2 b c 0 = sym2 b' c' 0 := by
-    apply tau_injective (sym2_transpose b c 0) (sym2_transpose b' c' 0)
-    show sp4Z b c = sp4Z b' c'
-    exact h
-  exact ⟨by simpa [sym2] using congrFun₂ h' 0 0, by simpa [sym2] using congrFun₂ h' 0 1⟩
-
-lemma wcgapsc_sp4Z_mem_unipotent (b c : F) : sp4Z b c ∈ unipotent 2 F :=
-  tau_mem_unipotent (sym2_transpose b c 0)
-
-lemma wcgapsc_sp4Z_mem_center_iff [Finite F] [CharP F 2] (hF : Nat.card F = 4)
-    {g : StatedSp 2 F} :
-    g ∈ unipotent 2 F ⊓ centralizer ((unipotent 2 F : Subgroup (StatedSp 2 F)) :
-        Set (StatedSp 2 F)) ↔ ∃ b c : F, g = sp4Z b c := by
-  have hcenter := (unique_symplectic_four_Sylow_center (K := F) 4 hF).2.2.2.2.2.2.2.1
-  constructor
-  · rintro ⟨hU, hC⟩
-    have hmem : (⟨g, hU⟩ : unipotent 2 F) ∈ Subgroup.center (unipotent 2 F) := by
-      rw [Subgroup.mem_center_iff]
-      intro y
-      exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hC y y.2)
-    obtain ⟨b, c, hbc⟩ := (hcenter ⟨g, hU⟩).mp hmem
-    exact ⟨b, c, hbc⟩
-  · rintro ⟨b, c, rfl⟩
-    refine ⟨wcgapsc_sp4Z_mem_unipotent b c, Subgroup.mem_centralizer_iff.mpr ?_⟩
-    intro y hy
-    have hmem : (⟨sp4Z b c, wcgapsc_sp4Z_mem_unipotent b c⟩ : unipotent 2 F) ∈
-        Subgroup.center (unipotent 2 F) :=
-      (hcenter _).mpr ⟨b, c, rfl⟩
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hmem ⟨y, hy⟩)
+    exact wcgapst_sp4Z_zero
 
 lemma wcgapsc_addHom_ext [Finite F] (hF : Nat.card F = 4) {ω : F}
     (hω : ω ^ 2 + ω + 1 = 0) {L M : F →+ F} (h1 : L 1 = M 1) (hω' : L ω = M ω) :

@@ -30,7 +30,7 @@ noncomputable local instance algZ2G : Algebra (ZMod 2) K := ZMod.algebra K 2
     show g2Act (Subgroup.inclusion hΓ (γ * δ)) w =
       g2Act (Subgroup.inclusion hΓ γ) (g2Act (Subgroup.inclusion hΓ δ) w)
     rw [map_mul]
-    exact B5.G2D.g2Act_mul_apply _ _ w
+    exact Vol2.Ch11.G2Q8.g2Act_mul_apply _ _ w
 
 theorem finrank_H1_dual_g2Rep [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n) :
     Module.finrank (ZMod 2) (H1 (Representation.dual
@@ -45,7 +45,7 @@ theorem finrank_H1_dual_g2Rep [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn
     exact Module.finite_of_finite (ZMod 2)
   apply finrank_H1_of_card
   rw [card_H1_dual_of_selfDual K (g2Rep K (G11.P3G2.quasithinG2_eq_cayleyGroup (K := K)).le)
-    B5.G2D.bilQLin (fun u hu => B5.G2D.eq_zero_of_bilQ hu)
+    B5.G2D.bilQLin (fun u hu => G11.Harris.G2.eq_zero_of_bilQ hu)
     (fun γ u x => bilQ_g2Act _ u x)
     (MulEquiv.subgroupCongr (G11.P3G2.quasithinG2_eq_cayleyGroup (K := K))) g2Act
     (fun γ x => rfl) (card_Z1A_g2Act hF (by omega)), hF]

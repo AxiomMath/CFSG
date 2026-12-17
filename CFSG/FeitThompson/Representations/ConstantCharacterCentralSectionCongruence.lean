@@ -4,6 +4,7 @@ public import CFSG.FeitThompson.Representations.CentralSectionClassProductDivisi
 public import CFSG.FeitThompson.Representations.CommonClassScaledQuadraticCongruence
 import CFSG.FeitThompson.Representations.CommonClassLinearCharacterCongruence
 import CFSG.FeitThompson.Representations.ConstantValuePuncturedSubgroupInteger
+import CFSG.Shared.FeitThompson.Representations.CharacterValuesAlgebraicIntegers
 
 public section
 
@@ -97,7 +98,7 @@ theorem sub_mem_algIntegerMultiples {φ : G → ℂ} (hφ : φ ∈ Irr G) {c : �
     hdvd hK hL (carrier_mk_inv z) hKL
   set B : ℤ := classStructureConstantDiffSum I (ConjClasses.mk z) (ConjClasses.mk z⁻¹)
   have hcint : IsIntegral ℤ c :=
-    hcI z hK ▸ isIntegral_apply_of_mem_span_Irr (Submodule.subset_span hφ) z
+    hcI z hK ▸ isIntegral_of_mem_span_Irr (Submodule.subset_span hφ) z
   have h1 : (B : ℂ) * c - φ 1 ∈ algIntegerMultiples ((t : ℕ) : ℂ) := SModEq.sub_mem.1 hcong
   have h2 : (B : ℂ) * c - c ∈ algIntegerMultiples ((t : ℕ) : ℂ) := by
     have hBc : (B : ℂ) * c - c = (t : ℂ) * ((k : ℂ) * c) := by

@@ -8,6 +8,7 @@ public import CFSG.LieType.Chevalley.E6GraphRadicalCoords
 public import CFSG.LieType.Steinberg.TwistedE6.Local
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviHom
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2ShortF4IsoLen
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -238,7 +239,7 @@ private theorem coe_pi_xPair_rootE15
     (hF : Nat.card SUF = (2 ^ 1) ^ 2)
     (hσ : ∀ c, SUσ.toRingHom c = c ^ (2 ^ 1)) (c : SUF) :
     ((F4Pilot.twistedIsogenyC (f := 1) (by decide) hF SUσ.toRingHom hσ
-        (xPair SUσ.toRingHom (F4Pilot.involutive_of_natCard_eq hF hσ)
+        (xPair SUσ.toRingHom (involutive_of_natCard_eq hF hσ)
           (CFSG.SeitzReduction.TwistedE6Pilot.isRoot_rootE15).1
           rho_rootE15_ne_self c) :
         graphFixedRootGroup TwistTag.E6 SUF SUσ.toRingHom) :
@@ -254,7 +255,7 @@ private theorem coe_pi_xPair_rootE15
       CFSG.SeitzReduction.TwistedE6Pilot.rootE15
     exact rho_rootE15_ne_self
   have hθ : ∀ c, SUσ.toRingHom (SUσ.toRingHom c) = c :=
-    F4Pilot.involutive_of_natCard_eq hF hσ
+    involutive_of_natCard_eq hF hσ
   have hs : ((twistSign γ : ℤ) : SUF) = 1 := by
     rcases twistSign_eq_one_or γ with h | h
     · rw [h, Int.cast_one]
@@ -282,7 +283,7 @@ private theorem su6LeviHom_suZ_eq_pi_xPair
         (graphFixedRootGroup TwistTag.E6 SUF SUσ.toRingHom)).subtype.comp
         (KGTwE6.su6LeviHom (f := 1) hF hσ)) (suZ (k := 6) (by decide) ![0, a, b, 0])) =
       (F4Pilot.twistedIsogenyC (f := 1) (by decide) hF SUσ.toRingHom hσ
-        (xPair SUσ.toRingHom (F4Pilot.involutive_of_natCard_eq hF hσ)
+        (xPair SUσ.toRingHom (involutive_of_natCard_eq hF hσ)
           (CFSG.SeitzReduction.TwistedE6Pilot.isRoot_rootE15).1
           rho_rootE15_ne_self
           (algebraMap (ZMod 2) SUF a + algebraMap (ZMod 2) SUF b * suOmega))) := by
@@ -293,7 +294,7 @@ private theorem su6LeviHom_suZ_eq_pi_xPair
         (graphFixedRootGroup TwistTag.E6 SUF SUσ.toRingHom))) :
       ModGL TwistTag.E6.tag SUF) =
     ((F4Pilot.twistedIsogenyC (f := 1) (by decide) hF SUσ.toRingHom hσ
-      (xPair SUσ.toRingHom (F4Pilot.involutive_of_natCard_eq hF hσ)
+      (xPair SUσ.toRingHom (involutive_of_natCard_eq hF hσ)
         (CFSG.SeitzReduction.TwistedE6Pilot.isRoot_rootE15).1
         rho_rootE15_ne_self
         (algebraMap (ZMod 2) SUF a + algebraMap (ZMod 2) SUF b * suOmega)) :
@@ -319,7 +320,7 @@ theorem su6LeviHom_map_suV
     rw [mem_suV_iff (k := 6) (by decide)] at hx
     obtain ⟨a, b, rfl⟩ := hx
     have hθ : ∀ c, SUσ.toRingHom (SUσ.toRingHom c) = c :=
-      F4Pilot.involutive_of_natCard_eq hF hσ
+      involutive_of_natCard_eq hF hσ
     have hroot : IsRoot TwistTag.E6.tag CFSG.SeitzReduction.TwistedE6Pilot.rootE15 :=
       (CFSG.SeitzReduction.TwistedE6Pilot.isRoot_rootE15).1
     have hne : rho CFSG.SeitzReduction.TwistedE6Pilot.rootE15 ≠
@@ -336,7 +337,7 @@ theorem su6LeviHom_map_suV
     rw [Subgroup.mem_map] at hy
     obtain ⟨z, hz, rfl⟩ := hy
     have hθ : ∀ c, SUσ.toRingHom (SUσ.toRingHom c) = c :=
-      F4Pilot.involutive_of_natCard_eq hF hσ
+      involutive_of_natCard_eq hF hσ
     have hroot : IsRoot TwistTag.E6.tag CFSG.SeitzReduction.TwistedE6Pilot.rootE15 :=
       (CFSG.SeitzReduction.TwistedE6Pilot.isRoot_rootE15).1
     have hne : rho CFSG.SeitzReduction.TwistedE6Pilot.rootE15 ≠

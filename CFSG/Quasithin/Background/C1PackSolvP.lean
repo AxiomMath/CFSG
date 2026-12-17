@@ -49,7 +49,7 @@ theorem not_thompsonJ_baum_le_centralizer {U T M P MP : Subgroup G} (h : MinPara
     have hVE : VZ T U ≤ omegaOneCenterOf (thompsonJ T) := by
       refine conjClosure_le fun g hg z hz => ?_
       exact (Subgroup.mem_normalizer_iff.mp (hUE hg) z).mp
-        (omegaOneCenterOf_le_omegaOneCenterOf_thompsonJ T hz)
+        (AGLEmbeddingD2.GN.omegaOneCenterOf_le_omegaOneCenterOf_thompsonJ T hz)
     set N : Subgroup G := U ⊓ Subgroup.centralizer (omegaOneCenterOf (thompsonJ T) : Set G)
       with hN
     have hNn : U ≤ Subgroup.normalizer (N : Set G) := fun g hg =>
@@ -110,8 +110,8 @@ theorem exists_minimal_parabolic_over_baum {U T M : Subgroup G} (h : MinParaboli
       have hSO : baum T ≤ pCoreOf 2 U :=
         CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hST.trans hT.1) hUN
           (hT.2.1.to_le hST)
-      exact hJ ((B6.thompsonJ_le_baum T).trans
-        (hSO.trans (MinParabolic.pCoreOf_le_centralizer hredU)))
+      exact hJ ((C5.thompsonJ_le_baum' T).trans
+        (hSO.trans (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hredU)))
     have hlt : U ⊓ Subgroup.normalizer (baum T : Set G) < U :=
       lt_of_le_of_ne inf_le_left fun he => hUS (he ▸ inf_le_right)
     have hMN : U ⊓ Subgroup.normalizer (baum T : Set G) ≤ M :=

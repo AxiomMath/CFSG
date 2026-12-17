@@ -173,3 +173,45 @@ section Items
 end Items
 
 end CFSG.Quasithin.MS93
+
+end
+
+namespace CFSG.Quasithin.MS93.S45
+
+public theorem conjCl_map_conj_of_mem {Γ : Type*} [Group Γ] {H K : Subgroup Γ} {g : Γ} (hg : g ∈ H) :
+    conjCl H (K.map (MulAut.conj g).toMonoidHom) = conjCl H K := by
+  apply le_antisymm
+  · refine iSup₂_le fun t ht => ?_
+    rw [Subgroup.map_map]
+    have e : (MulAut.conj t).toMonoidHom.comp (MulAut.conj g).toMonoidHom =
+        (MulAut.conj (t * g)).toMonoidHom := by
+      ext x; simp [MulAut.conj_apply, mul_assoc]
+    rw [e]
+    exact le_iSup₂_of_le (f := fun s (_ : s ∈ H) => K.map (MulAut.conj s).toMonoidHom) (t * g)
+      (mul_mem ht hg) le_rfl
+  · refine iSup₂_le fun t ht => ?_
+    have e : K.map (MulAut.conj t).toMonoidHom =
+        (K.map (MulAut.conj g).toMonoidHom).map (MulAut.conj (t * g⁻¹)).toMonoidHom := by
+      rw [Subgroup.map_map]
+      congr 1
+      ext x; simp [MulAut.conj_apply, mul_assoc]
+    rw [e]
+    exact le_iSup₂_of_le (f := fun s (_ : s ∈ H) =>
+      (K.map (MulAut.conj g).toMonoidHom).map (MulAut.conj s).toMonoidHom) (t * g⁻¹)
+      (mul_mem ht (inv_mem hg)) le_rfl
+
+end CFSG.Quasithin.MS93.S45
+
+namespace CFSG.Quasithin.MS93.S4A.L441
+open CFSG.Quasithin
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement Matrix Pointwise
+variable {G : Type*} [Group G]
+
+public theorem conjCl_le_of_le_normalizer' {H K N : Subgroup G} (hK : K ≤ N)
+    (hH : H ≤ Subgroup.normalizer (N : Set G)) : conjCl H K ≤ N := by
+  refine iSup₂_le fun g hg => ?_
+  rintro _ ⟨k, hk, rfl⟩
+  exact (Subgroup.mem_normalizer_iff.mp (hH hg) k).mp (hK hk)
+
+end CFSG.Quasithin.MS93.S4A.L441

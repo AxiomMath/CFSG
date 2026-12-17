@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3CZL32
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3325
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -241,7 +242,7 @@ theorem exists_rho_cZ
       show Multiplicative.ofAdd (A6Coc.eps (Multiplicative.toAdd (β' u))) = 1
       rw [h1, toAdd_one, map_zero]
       rfl
-  have hHrange := eq_alternatingGroup_or_eq_top (H := (ρ.comp (Subgroup.inclusion hLTN)).range)
+  have hHrange := eq_alt_or_top (H := (ρ.comp (Subgroup.inclusion hLTN)).range)
     (fun s hs => by
       obtain ⟨ℓ, hℓ, e⟩ := hρL s hs
       exact ⟨⟨ℓ, Subgroup.mem_sup_left hℓ⟩, e⟩)
@@ -322,7 +323,7 @@ theorem xs3_a6
   have hTidx : ¬ 2 ∣ T.index := h.sylow.2
   have hLTN : L ⊔ T ≤ Subgroup.normalizer (L : Set G) := sup_le Subgroup.le_normalizer hTL
   obtain ⟨ρ, -, -, -, -, hρT, hρL, -, -, hK, hX⟩ := exists_rho_cZ h38 h39 h hA6 hTL
-  have hH := eq_alternatingGroup_or_eq_top (H := (ρ.comp (Subgroup.inclusion hLTN)).range)
+  have hH := eq_alt_or_top (H := (ρ.comp (Subgroup.inclusion hLTN)).range)
     (fun s hs => by
       obtain ⟨ℓ, hℓ, e⟩ := hρL s hs
       exact ⟨⟨ℓ, Subgroup.mem_sup_left hℓ⟩, e⟩)
@@ -366,7 +367,7 @@ theorem insp3_3_27_a6
       ∃ t, ∃ ht : t ∈ T, z = conjAct (vPlus L T) ⟨t, hLTV (Subgroup.mem_sup_right ht)⟩ ∧
         ρ ⟨t, hLTN (Subgroup.mem_sup_right ht)⟩ = Equiv.swap 4 5 := by
     intro z hz hn hy
-    obtain ⟨g, hgT, rfl⟩ := CFSG.QuasithinUnique.Setup.mem_autOn_iff.mp hz
+    obtain ⟨g, hgT, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hz
     refine ⟨g, hgT, rfl, ?_⟩
     have hgLT : (g : G) ∈ L ⊔ T := Subgroup.mem_sup_right hgT
     have hcomm : ∀ c ∈ alternatingGroup (Fin 6), c ∈ p1 → c * (c * c) = 1 →
@@ -379,7 +380,7 @@ theorem insp3_3_27_a6
       rw [← hX] at hk
       have hkLT : ℓ ^ 2 ^ k ∈ L ⊔ T := (L ⊔ T).pow_mem hℓLT _
       have hyk := hy (conjAct (vPlus L T) ⟨ℓ ^ 2 ^ k, hLTV hkLT⟩)
-        (CFSG.QuasithinUnique.Setup.mem_autOn_iff.mpr ⟨⟨ℓ ^ 2 ^ k, hLTV hkLT⟩, hk, rfl⟩)
+        (CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨ℓ ^ 2 ^ k, hLTV hkLT⟩, hk, rfl⟩)
       have hgk : (g : G) * ℓ ^ 2 ^ k ∈ L ⊔ T := (L ⊔ T).mul_mem hgLT hkLT
       have hkg : ℓ ^ 2 ^ k * (g : G) ∈ L ⊔ T := (L ⊔ T).mul_mem hkLT hgLT
       have e1 : conjAct (vPlus L T) ⟨(g : G) * ℓ ^ 2 ^ k, hLTV hgk⟩ =

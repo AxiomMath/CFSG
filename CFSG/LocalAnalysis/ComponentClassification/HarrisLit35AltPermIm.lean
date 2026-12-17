@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35AltPerm
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitTwoComp
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
@@ -13,32 +14,10 @@ open CFSG Subgroup Equiv Equiv.Perm CFSG.ComponentClassification.GSThmB.Catalog8
 open CFSG.ComponentClassification.HarrisLit.Hin
 open scoped commutatorElement
 
-theorem isTwoComponentIn_map_of_injective {G H : Type*} [Group G] [Group H] (ι : G →* H)
-    (hι : Function.Injective ι) {J A : Subgroup G} (h : IsTwoComponentIn J A) :
-    IsTwoComponentIn (J.map ι) (A.map ι) := by
-  refine ⟨map_mono h.1, ?_, isTwoQuasisimple_of_mulEquiv (J.equivMapOfInjective ι hι) h.2.2⟩
-  let eA : ↥A ≃* ↥(A.map ι) := A.equivMapOfInjective ι hι
-  have hmap : (J.subgroupOf A).map eA.toMonoidHom = (J.map ι).subgroupOf (A.map ι) := by
-    ext y
-    rw [mem_map, mem_subgroupOf]
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact ⟨x, hx, rfl⟩
-    · rintro ⟨x, hx, hxy⟩
-      exact ⟨⟨x, h.1 hx⟩, hx, Subtype.ext hxy⟩
-  rw [← hmap]
-  exact h.2.1.map eA.surjective
-
-theorem commutator_self_of_isPerfect {G : Type*} [Group G] {J : Subgroup G}
-    (hp : Group.IsPerfect ↥J) : ⁅J, J⁆ = J := by
-  have hc := congrArg (Subgroup.map J.subtype) hp.commutator_eq_top
-  rwa [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at hc
-
 theorem le_altOn_of_isTwoComponentIn {m : ℕ} {π : Perm (Fin m)} (hππ : π * π = 1)
     {J : Subgroup (Perm (Fin m))}
     (hJ : IsTwoComponentIn J (centralizer {π} ⊓ alternatingGroup (Fin m))) :
-    J ≤ altOn π.supportᶜ := by
+    J ≤ altOn π.supportFinsetᶜ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set C' := centralizer ({π} : Set (Perm (Fin m))) ⊓ alternatingGroup (Fin m) with hC'
   have hpc : IsPComponent 2 (J.subgroupOf C') := (isTwoComponentIn_iff hJ.1).mp hJ
@@ -59,7 +38,7 @@ theorem le_altOn_of_isTwoComponentIn {m : ℕ} {π : Perm (Fin m)} (hππ : π *
     · exact ⟨0, by rw [h1, pow_zero]⟩
     · exact ⟨1, by rw [h2, pow_one]⟩
   have hcomm := CatalogueBAlternating.pComponent_commutes_normal_p 2 (J.subgroupOf C') P hpc hP2
-  have hJperf : ⁅J, J⁆ = J := commutator_self_of_isPerfect hJ.2.2.1
+  have hJperf : ⁅J, J⁆ = J := RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hJ.2.2.1
   have hJC : ∀ g ∈ J, g * π = π * g := fun g hg =>
     mem_centralizer_singleton_iff.mp (mem_inf.mp (hJ.1 hg)).1
   refine le_altOn_of_comm hππ hJperf hJC fun g hg x hx hxA => ?_

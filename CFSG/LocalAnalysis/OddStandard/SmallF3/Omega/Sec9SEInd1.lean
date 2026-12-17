@@ -16,14 +16,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V} {G : Type} [Group G]
 
-private lemma commutatorElement_mul_center_left {H : Type} [Group H] {a z : H}
-    (hz : z ∈ Subgroup.center H) (b : H) : ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul]
-  have h1 : ⁅z, b⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp hz b).symm
-  rw [h1]
-  group
-
 private lemma commutatorElement_mul_center_right {H : Type} [Group H] {a w : H}
     (hw : w ∈ Subgroup.center H) (b : H) : ⁅a, b * w⁆ = ⁅a, b⁆ := by
   rw [commutatorElement_mul_right_eq_mul_conj]
@@ -31,11 +23,6 @@ private lemma commutatorElement_mul_center_right {H : Type} [Group H] {a w : H}
     commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp hw a)
   rw [h1]
   group
-
-private lemma commutatorElement_mul_center {H : Type} [Group H] {a b z w : H}
-    (hz : z ∈ Subgroup.center H) (hw : w ∈ Subgroup.center H) :
-    ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_mul_center_left hz (b * w), commutatorElement_mul_center_right hw b]
 
 private lemma conj_eq_mul_center_of_inducesViaP_one {L : Subgroup G} {hQ : Q.Nondegenerate}
     {e : ↥L ⧸ Subgroup.center ↥L ≃* omegaProj hQ} {s : G}
@@ -65,7 +52,7 @@ private lemma conj_commutatorElement_eq_of_inducesViaP_one {L : Subgroup G}
   have hza' : s * (a : G) * s⁻¹ = ((a * za : ↥L) : G) := congrArg Subtype.val ha
   have hzb' : s * (b : G) * s⁻¹ = ((b * zb : ↥L) : G) := congrArg Subtype.val hb
   have hcz : ⁅((a * za : ↥L) : G), ((b * zb : ↥L) : G)⁆ = ((⁅a, b⁆ : ↥L) : G) :=
-    congrArg Subtype.val (commutatorElement_mul_center (a := a) (b := b) hza hzb)
+    congrArg Subtype.val (sd_commutator_mul_central (y := a) (y' := b) hza hzb)
   calc s * ((⁅a, b⁆ : ↥L) : G) * s⁻¹
       = ⁅s * (a : G) * s⁻¹, s * (b : G) * s⁻¹⁆ :=
         conjugate_commutatorElement (g₁ := (a : G)) (g₂ := (b : G)) (g₃ := s)

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec6GenAPI
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -76,12 +79,6 @@ theorem mulAut_eq_one_of_sq_eq_one {z : Q} (hz2 : orderOf z = 2)
   rw [hconj] at h1
   exact hιinj h1
 
-omit [Finite Q] in
-theorem mulAut_pow_apply_eq {β : MulAut Q} {x : Q} (hx : β x = x) (m : ℕ) : (β ^ m) x = x := by
-  induction m with
-  | zero => rfl
-  | succ m ih => rw [pow_succ, MulAut.mul_apply, hx, ih]
-
 theorem mulAut_eq_one_of_pow_two_pow {z : Q} (hz2 : orderOf z = 2)
     (hU : ∀ x : Q, orderOf x = 2 → x = z) (hO : classicalInvolutionOddCore Q = ⊥)
     (P : Sylow 2 Q) {β : MulAut Q} {n : ℕ} (hβ : β ^ 2 ^ n = 1)
@@ -94,7 +91,7 @@ theorem mulAut_eq_one_of_pow_two_pow {z : Q} (hz2 : orderOf z = 2)
     have hγ2 : (β ^ 2 ^ i) ^ 2 = 1 := by
       rw [← pow_mul, ← pow_succ, ← hi, pow_orderOf_eq_one]
     have hγ1 := mulAut_eq_one_of_sq_eq_one hz2 hU hO P hγ2
-      fun x hx => mulAut_pow_apply_eq (hfix x hx) _
+      fun x hx => HardMathSupport.Dickson.Sec6.I923.mulAut_pow_apply_of_fixed (hfix x hx) _
     have hdvd := orderOf_dvd_of_pow_eq_one hγ1
     rw [hi] at hdvd
     have hlt : 2 ^ i < 2 ^ (i + 1) := Nat.pow_lt_pow_right (by norm_num) (Nat.lt_succ_self i)
@@ -167,7 +164,7 @@ theorem commutator_mem_oddCoreOf_of_centralizes {K R V : Subgroup G} {z : G}
     rw [hαapp]
     calc v * (r : G) * v⁻¹ = ((r : G) * v) * v⁻¹ := by rw [hcomm r hrR v hv]
       _ = r := by group
-  obtain ⟨n, hn⟩ : ∃ n : ℕ, orderOf v = 2 ^ n := AscL62.orderOf_eq_two_pow_of_isPGroup hV2 hv
+  obtain ⟨n, hn⟩ : ∃ n : ℕ, orderOf v = 2 ^ n := orderOf_eq_two_pow_of_isPGroup hV2 hv
   have hαpow : ∀ m : ℕ, ∀ x : ↥K, (((α ^ m) x : ↥K) : G) = v ^ m * (x : G) * (v ^ m)⁻¹ := by
     intro m
     induction m with
@@ -217,3 +214,31 @@ theorem centSylow {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω) : AscL62.CentSy
 end Member
 
 end CFSG.ClassicalInvolution.Disconnected.AschTight.Sec6Gen
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDisc
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Disconnected
+open CFSG.ClassicalInvolution.Disconnected.AschTight
+set_option linter.unusedSectionVars false
+variable {X : Type} [Group X] [Finite X] {Δ : Set (Subgroup X)}
+
+public theorem dstarAdj_of_commutes_gen (hΔ : HypOmegaGen Δ) {K J : Subgroup X} (hJ : J ∈ Δ) (hne : J ≠ K)
+    (hc : Commutes J K) : dstarAdj Δ K J := by
+  obtain ⟨R, hR, -⟩ := IsSylow2In.exists_ge (isPGroup_two_bot (G := X)) (bot_le : ⊥ ≤ J)
+  have hRset : R ∈ RSet Δ := mem_RSet_of_isSylow2In hJ hR
+  obtain ⟨U, hUR, hUc, hcard⟩ := (Sec6Gen.isQuatSub_of_mem_RSet hΔ hRset).exists_cyclic_index_two
+  have hrel : U.relIndex R = 2 := by
+    have h1 := Subgroup.relIndex_mul_card U R
+    rw [inf_eq_left.mpr hUR, hcard] at h1
+    have hU0 : 0 < Nat.card U := Nat.card_pos
+    exact Nat.eq_of_mul_eq_mul_right hU0 h1
+  have hUJ : U ≤ J := hUR.trans hR.1
+  exact ⟨hJ, Or.inl ⟨hJ, hne, U, ⟨R, hRset, hUR, hUc, hrel⟩, hUJ, fun u hu =>
+    mem_normalizer_iff_conjSub_eq.mpr (conjSub_eq_of_mem_of_commutes (hUJ hu) hc)⟩⟩
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDisc

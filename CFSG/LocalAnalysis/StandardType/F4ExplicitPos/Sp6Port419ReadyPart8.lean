@@ -84,58 +84,6 @@ namespace CFSG.StandardType.F4ExplicitPos.Partner
 
 open CFSG.StandardType.LieCore CFSG.Assembly CFSG.Open
 
-private theorem partner_unique {G Y : Type} [Group G] [Group Y] {G₀ : Subgroup G}
-    {θ : ↥G₀ →* Y} {Φ : Subgroup Y}
-    (hcent : ∀ z ∈ Φ, (∀ x : ↥G₀, z * θ x = θ x * z) → z = 1) {d : G}
-    (hdN : d ∈ Subgroup.normalizer (G₀ : Set G)) {a a' : Y} (ha : a ∈ Φ) (ha' : a' ∈ Φ)
-    (h : GGLiePartner G₀ θ d a) (h' : GGLiePartner G₀ θ d a') : a = a' := by
-  have key : ∀ x : ↥G₀, (a'⁻¹ * a) * θ x = θ x * (a'⁻¹ * a) := by
-    intro x
-    have hx : d * (x : G) * d⁻¹ ∈ G₀ := (Subgroup.mem_normalizer_iff.mp hdN (x : G)).mp x.2
-    have heq : a * θ x * a⁻¹ = a' * θ x * a'⁻¹ := (h x hx).symm.trans (h' x hx)
-    have hc := congrArg (fun t => a'⁻¹ * t * a) heq
-    simpa [mul_assoc] using hc
-  have hmem : a'⁻¹ * a ∈ Φ := mul_mem (inv_mem ha') ha
-  exact (inv_mul_eq_one.mp (hcent _ hmem key)).symm
-
-private theorem partner_mul {G Y : Type} [Group G] [Group Y] {G₀ : Subgroup G}
-    {θ : ↥G₀ →* Y} {d d' : G} (hdN : d ∈ Subgroup.normalizer (G₀ : Set G))
-    (hdN' : d' ∈ Subgroup.normalizer (G₀ : Set G)) {a a' : Y} (h : GGLiePartner G₀ θ d a)
-    (h' : GGLiePartner G₀ θ d' a') : GGLiePartner G₀ θ (d * d') (a * a') := by
-  intro x hx
-  have hx' : d' * (x : G) * d'⁻¹ ∈ G₀ :=
-    (Subgroup.mem_normalizer_iff.mp hdN' (x : G)).mp x.2
-  have hmem : d * (d' * (x : G) * d'⁻¹) * d⁻¹ ∈ G₀ :=
-    (Subgroup.mem_normalizer_iff.mp hdN (d' * (x : G) * d'⁻¹)).mp hx'
-  have h1 := h ⟨d' * (x : G) * d'⁻¹, hx'⟩ hmem
-  have h2 := h' x hx'
-  have hsub : (⟨d * (d' * (x : G) * d'⁻¹) * d⁻¹, hmem⟩ : ↥G₀)
-      = ⟨d * d' * (x : G) * (d * d')⁻¹, hx⟩ := by
-    apply Subtype.ext
-    group
-  rw [hsub] at h1
-  calc θ ⟨d * d' * (x : G) * (d * d')⁻¹, hx⟩
-      = a * θ ⟨d' * (x : G) * d'⁻¹, hx'⟩ * a⁻¹ := h1
-    _ = a * (a' * θ x * a'⁻¹) * a⁻¹ := by rw [h2]
-    _ = (a * a') * θ x * (a * a')⁻¹ := by group
-
-theorem exists_partner_hom {G Y : Type} [Group G] [Group Y] {G₀ D : Subgroup G}
-    {Φ : Subgroup Y} {θ : ↥G₀ →* Y}
-    (hcent : ∀ z ∈ Φ, (∀ x : ↥G₀, z * θ x = θ x * z) → z = 1)
-    (hDN : D ≤ Subgroup.normalizer (G₀ : Set G))
-    (hpart : ∀ d ∈ D, ∃ a ∈ Φ, GGLiePartner G₀ θ d a) :
-    ∃ lam : ↥D →* Y, ∀ d : ↥D, lam d ∈ Φ ∧ GGLiePartner G₀ θ (d : G) (lam d) := by
-  classical
-  choose f hfΦ hfp using fun d : ↥D => hpart d d.2
-  have hmul : ∀ d d' : ↥D, f (d * d') = f d * f d' := by
-    intro d d'
-    refine partner_unique hcent (hDN (d * d').2) (hfΦ (d * d'))
-      (mul_mem (hfΦ d) (hfΦ d')) ?_ ?_
-    · exact hfp (d * d')
-    · rw [Subgroup.coe_mul]
-      exact partner_mul (hDN d.2) (hDN d'.2) (hfp d) (hfp d')
-  exact ⟨MonoidHom.mk' f hmul, fun d => ⟨hfΦ d, hfp d⟩⟩
-
 end CFSG.StandardType.F4ExplicitPos.Partner
 
 end

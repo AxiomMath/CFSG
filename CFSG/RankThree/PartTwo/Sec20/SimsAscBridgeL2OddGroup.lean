@@ -11,6 +11,11 @@ import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411L3Group
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.Data.Int.ModEq
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -19,22 +24,10 @@ namespace CFSG.RankThree.PartTwo.Sec20.L2OddGroup
 open Matrix CFSG.GH74.GLS.IVK CFSG.GorensteinWalter
 open scoped MatrixGroups
 
-theorem eq_bot_of_isPerfect_of_isSolvable {G : Type*} [Group G] {L : Subgroup G}
-    (hL : Group.IsPerfect L) (hsolv : Group.IsSolvable L) : L = ⊥ := by
-  by_contra h
-  have : Nontrivial L := (Subgroup.nontrivial_iff_ne_bot L).mpr h
-  exact Group.IsPerfect.not_isSolvable L hsolv
-
 theorem isSolvable_of_isDihedralOrder {Y : Type} [Group Y] {m : ℕ} (h : IsDihedralOrder Y m) :
     Group.IsSolvable Y := by
   obtain ⟨k, -, -, ⟨φ⟩⟩ := h
   have := CFSG.Quasithin.Dickson.isSolvable_dihedral k
-  exact Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective
-
-theorem isSolvable_pgl2_of_card_eq_three {F₀ : Type} [Field F₀] [Finite F₀]
-    (h3 : Nat.card F₀ = 3) : Group.IsSolvable (PGL2 F₀) := by
-  obtain ⟨φ⟩ := CFSG.GH74.GLS.IVK.Proofs2.exists_pgl2_equiv_perm h3
-  have : Group.IsSolvable (Equiv.Perm (Fin 4)) := Equiv.Perm.isSolvable (by simp)
   exact Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective
 
 theorem odd_card_of_ringChar_eq {F₀ : Type*} [Field F₀] [Finite F₀] {p : ℕ} (hp : Odd p)
@@ -50,7 +43,7 @@ theorem index_range_toPGL {F₀ : Type*} [Field F₀] [Finite F₀] (hodd : Odd 
   have h := (ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F₀)).range.card_mul_index
   rw [← Nat.card_congr (MonoidHom.ofInjective
       (ProjectiveSpecialLinearGroup.toPGL_injective (n := Fin 2) (R := F₀))).toEquiv,
-    psl2_card_formula F₀ (isOddPrimePower_of_odd_card hodd), pgl2_card_formula] at h
+    psl2_card_formula F₀ (ABGLocalTools.isOddPrimePower_card hodd), pgl2_card_formula] at h
   have h1 : 1 < Nat.card F₀ := Finite.one_lt_card
   have heven : Even (Nat.card F₀ ^ 2 - 1) := Nat.Odd.sub_odd hodd.pow odd_one
   obtain ⟨m, hm⟩ := heven
@@ -96,8 +89,8 @@ theorem two_mul_card_of_normal_isPerfect_pgl2 {F₀ : Type} [Field F₀] [Finite
   have h1 : 1 < Nat.card F₀ := Finite.one_lt_card
   by_cases h3 : Nat.card F₀ = 3
   · exfalso
-    have := isSolvable_pgl2_of_card_eq_three h3
-    exact hN1 (eq_bot_of_isPerfect_of_isSolvable hNp inferInstance)
+    have := GH74.GLS.Stage2.Signalizer.Odd87.L29GW.isSolvable_pgl2_of_card_three h3
+    exact hN1 (GroupTheory.eq_bot_of_isPerfect_of_isSolvable hNp inferInstance)
   · have h4 : 4 ≤ Nat.card F₀ := by
       obtain ⟨k, hk⟩ := hodd
       omega
@@ -144,17 +137,11 @@ theorem fixedSubgroup_conj {G : Type*} [Group G] (u : G) :
 
 variable {F : Type} [Field F] [Finite F] {K : Type} [Group K] [Finite K]
 
-theorem exists_eps {q : ℕ} (hq : Odd q) : ∃ ε : ℤ, (ε = 1 ∨ ε = -1) ∧ (q : ℤ) ≡ ε [ZMOD 4] := by
-  obtain ⟨k, rfl⟩ := hq
-  rcases Nat.even_or_odd k with ⟨j, rfl⟩ | ⟨j, rfl⟩
-  · exact ⟨1, Or.inl rfl, by unfold Int.ModEq; push_cast; omega⟩
-  · exact ⟨-1, Or.inr rfl, by unfold Int.ModEq; push_cast; omega⟩
-
 theorem eq_bot_of_isPerfect_of_le_fixedSubgroup (hF : L2Field F) (e : K ≃* L2 F)
     {v : MulAut K} (hv : v ∈ innDiagSub e) (hv2 : orderOf v = 2)
     {L : Subgroup K} (hL : Group.IsPerfect L) (hLv : L ≤ CFSG.GH74.GLS.fixedSubgroup K v) :
     L = ⊥ := by
-  obtain ⟨ε, hε1, hε⟩ := exists_eps hF.1
+  obtain ⟨ε, hε1, hε⟩ := exists_eps_mod_four_of_odd hF.1
   have hq3 := hF.2
   have hC : Group.IsSolvable (CFSG.GH74.GLS.fixedSubgroup K v) := by
     by_cases hvi : v ∈ innAut K
@@ -169,7 +156,7 @@ theorem eq_bot_of_isPerfect_of_le_fixedSubgroup (hF : L2Field F) (e : K ≃* L2 
     · obtain ⟨d, hd⟩ : ∃ d : ℕ, (d : ℤ) = Nat.card F + ε :=
         ⟨(Nat.card F + ε).toNat, Int.toNat_of_nonneg (by rcases hε1 with rfl | rfl <;> omega)⟩
       exact isSolvable_of_isDihedralOrder (ivk_1_3b F hF K e ε hε1 hε d hd v hv hvi hv2).2.1
-  exact eq_bot_of_isPerfect_of_isSolvable hL
+  exact GroupTheory.eq_bot_of_isPerfect_of_isSolvable hL
     (Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hLv)
       (Subgroup.inclusion_injective hLv))
 
@@ -204,7 +191,7 @@ theorem isCyclic_of_fixes_isPerfect (hF : L2Field F) (e : K ≃* L2 F)
       ⟨x.2, (mem_innDiagSub_iff e x).2 (MonoidHom.mem_ker.mp hx)⟩
     rw [hD, Subgroup.mem_bot] at hx'
     exact Subgroup.mem_bot.2 (Subtype.ext hx')
-  have := ringAut_isCyclic F
+  have := isCyclic_ringEquiv F
   refine ⟨hD, isCyclic_of_injective φ hφ, ?_⟩
   rw [Nat.card_congr (MonoidHom.ofInjective hφ).toEquiv]
   exact Subgroup.card_subgroup_dvd_card φ.range
@@ -272,7 +259,7 @@ theorem exists_rootSubgroup {ι : Type*} [Fintype ι] [DecidableEq ι] {i j : ι
   have hτ : Function.Injective τ := by
     intro s t hst
     have h := congrArg (fun g : SpecialLinearGroup ι F₂ => (g : Matrix ι ι F₂) i j) hst
-    simp [τ, SpecialLinearGroup.transvection_coe, hij] at h
+    simp [τ] at h
     exact h
   refine ⟨τ.range, ?_, ?_, ?_⟩
   · rw [← Nat.card_congr (MonoidHom.ofInjective hτ).toEquiv]
@@ -301,7 +288,7 @@ theorem card_le_four_of_injective (hF : L2Field F) (e : K ≃* L2 F) {G : Type*}
 theorem isSimpleGroup_of_isPerfect (hF : L2Field F)
     (e : K ≃* L2 F) {L : Subgroup K} (hL : Group.IsPerfect L) (hL1 : L ≠ ⊥) :
     IsSimpleGroup L := by
-  have hns : ¬ Group.IsSolvable L := fun h => hL1 (eq_bot_of_isPerfect_of_isSolvable hL h)
+  have hns : ¬ Group.IsSolvable L := fun h => hL1 (GroupTheory.eq_bot_of_isPerfect_of_isSolvable hL h)
   obtain ⟨p, n, hp, hpodd, -, hq⟩ := isOddPrimePower_of_L2Field hF
   have : Fact p.Prime := ⟨hp⟩
   have := Fintype.ofFinite F
@@ -315,7 +302,7 @@ theorem isSimpleGroup_of_isPerfect (hF : L2Field F)
     by_cases h3 : Nat.card F₀ = 3
     · exfalso
       apply hns
-      have := isSolvable_pgl2_of_card_eq_three h3
+      have := GH74.GLS.Stage2.Signalizer.Odd87.L29GW.isSolvable_pgl2_of_card_three h3
       exact Group.isSolvable_of_isSolvable_injective
         (f := (ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F₀)).comp
           (eL.trans (L2.equivPSL F₀)).toMonoidHom)
@@ -384,7 +371,7 @@ theorem isSimpleGroup_and_card_of_surjective (hF : L2Field F)
     refine ⟨hsimple, hinj, Or.inl ?_⟩
     rw [Nat.card_congr (MulEquiv.ofBijective φ ⟨hinj, hφ⟩).toEquiv, Nat.card_congr χ.toEquiv,
       Nat.card_congr (Sec4.projSLEquivPSL (GaloisField 2 2)).toEquiv,
-      CFSG.Walter.psl2_even_card two_ne_zero]
+      EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow two_ne_zero]
     norm_num
   · have hn0 : n ≠ 0 := by
       obtain ⟨k, hk⟩ := hn

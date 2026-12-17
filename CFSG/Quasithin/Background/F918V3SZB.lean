@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34SzComp
 public import CFSG.Quasithin.Vol2.Ch1Comm
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -40,17 +41,6 @@ private theorem szb_ker_conj {U : Subgroup W} {s g : MulAut W} (hs : s ∈ stabS
 private theorem szb_le_of_commutators {K N : Subgroup (MulAut W)} (hperf : ⁅K, K⁆ = K)
     (h : ∀ x ∈ K, ∀ y ∈ K, ⁅x, y⁆ ∈ N) : K ≤ N :=
   hperf.symm.le.trans (Subgroup.commutator_le.mpr h)
-
-private theorem szb_comm_mul_of_commute {G : Type*} [Group G] {x' x y : G}
-    (h : x' * y = y * x') : ⁅x', x * y⁆ = ⁅x', x⁆ := by
-  have e : x' * y * x'⁻¹ = y := by rw [h]; group
-  have e2 : y * x'⁻¹ = x'⁻¹ * y := by
-    calc y * x'⁻¹ = x'⁻¹ * (x' * y * x'⁻¹) := by group
-      _ = x'⁻¹ * y := by rw [e]
-  calc ⁅x', x * y⁆ = x' * x * (y * x'⁻¹) * y⁻¹ * x⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = x' * x * (x'⁻¹ * y) * y⁻¹ * x⁻¹ := by rw [e2]
-    _ = ⁅x', x⁆ := by simp only [commutatorElement_def]; group
 
 variable [Finite W] in
 theorem sz_ker_of_not_centralizes {X A K : Subgroup (MulAut W)} {U : Subgroup W}
@@ -139,7 +129,7 @@ theorem sz_ker_of_not_centralizes {X A K : Subgroup (MulAut W)} {U : Subgroup W}
       have e : x * (a * x⁻¹ * a⁻¹) = (x * a * x⁻¹) * a⁻¹ := by group
       rw [e]
       exact Subgroup.mul_mem _ (szb_ker_conj (hKs hx) haKer) (Subgroup.inv_mem _ haKer)
-    rw [← szb_comm_mul_of_commute hxy]
+    rw [← comm_mul_of_commute hxy]
     exact Subgroup.mul_mem _ (szb_ker_conj (hKs hx') hc) (Subgroup.inv_mem _ hc)
 
 theorem sz_ker_conjClosure {K T : Subgroup (MulAut W)} {U : Subgroup W}

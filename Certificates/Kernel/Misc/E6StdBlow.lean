@@ -154,15 +154,6 @@ theorem rep_of_testBit {N : ℕ} {P : Native.Mat} (hN : N < 2 ^ 24336)
   simp only [toMat, vecOf, Matrix.of_apply]
   rw [blkF_ofBits]
 
-theorem letB_eq' (y : ℕ) (k : ℕ → Bool) : letB y k = k y := by
-  cases y <;> rfl
-
-theorem andB_eq' (a b : Bool) : andB a b = (a && b) := by
-  cases a <;> rfl
-
-theorem notB_eq' (a : Bool) : notB a = !a := by
-  cases a <;> rfl
-
 theorem ordP_of_ordB {P : ℕ} {X : Native.Mat} (h : Rep P (toMat X)) {p : ℕ}
     (ho : ordB P p = true) : Native.ordP X p = true := by
   have e : ordB P p = andB (Nat.beq (powB P p) oneB) (notB (Nat.beq P oneB)) := by
@@ -233,3 +224,28 @@ theorem rep_wordB {A B : ℕ} {X Y : Native.Mat} (hA : Rep A (toMat X)) (hB : Re
 end CFSG.KC.Misc.E6Std
 
 end
+
+namespace CFSG.KC.TwistedE6Two
+open CFSG.KC.Misc
+open CFSG.KC.Misc.E6Std
+open CFSG.LieType.Chevalley.C2E6Overlap
+open CFSG.LieType.Chevalley.C2E6Std.MatrixModel
+
+public theorem rep_mul {A B : ℕ} {X Y : Native.Mat} (hA : Rep A (toMat X)) (hB : Rep B (toMat Y)) :
+    Rep (mulB A B) (toMat (Native.mul X Y)) := by
+  rw [toMat_mul]
+  exact rep_mulB hA hB
+
+end CFSG.KC.TwistedE6Two
+
+namespace CFSG.KC.Misc.E6Std
+open CFSG.KC.Misc
+open CFSG.LieType.Chevalley.C2E6Overlap
+open CFSG.LieType.Chevalley.C2E6Std.MatrixModel
+
+public theorem rep_powM {a : ℕ} {P : Native.Mat} (n : ℕ) (ha : Rep a (toMat P)) :
+    Rep (powB a n) (toMat (Native.pow P n)) := by
+  rw [toMat_pow]
+  exact rep_powB ha n
+
+end CFSG.KC.Misc.E6Std

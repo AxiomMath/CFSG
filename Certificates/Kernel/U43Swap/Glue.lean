@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.Contra
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.OutU43Main
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.Stages
 public import CFSG.Sporadic.Schreier.ONArrayDatum
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -21,41 +23,6 @@ namespace CertificateChecks.KernelU43Swap
 open CFSG.OddStandard.SmallF3.Omega CFSG.LieType.Multipliers.U43 CFSG.Monster.B.Co2
   CFSG.Monster.B.Co2.Native CFSG.Quasithin.H13.U43 CFSG.KGroups.U43 Certificates.Asc82Swap
   CFSG.KS.U43Mod CertificateChecks.KernelU43Mod
-
-theorem natAny_iff (n : ℕ) (f : (i : ℕ) → i < n → Bool) :
-    Nat.any n f = true ↔ ∃ i, ∃ h : i < n, f i h = true := by
-  rw [Nat.any_eq_finRange_any, List.any_eq_true]
-  constructor
-  · rintro ⟨x, -, hx⟩
-    exact ⟨x.1, x.2, hx⟩
-  · rintro ⟨i, hi, hf⟩
-    exact ⟨⟨i, hi⟩, List.mem_finRange _, hf⟩
-
-theorem map_conjArr_get {O Oi O1 : Array (Array ℕ)} {a : ℕ} (ha : a < O1.size) :
-    (O1.map (conjArr 820 O Oi))[a]! = conjArr 820 O Oi O1[a]! := by
-  rw [getElem!_pos _ a (by simpa using ha), Array.getElem_map, getElem!_pos O1 a ha]
-
-theorem size_filter_ncard {α : Type*} [Inhabited α] (T : Array α) (p : α → Bool) :
-    (T.filter p).size = ({i : ℕ | i < T.size ∧ p T[i]! = true} : Set ℕ).ncard := by
-  have hmap : (List.range T.size).map (fun k => T[k]!) = T.toList := by
-    apply List.ext_getElem
-    · simp
-    · intro i h1 h2
-      simp only [List.getElem_map, List.getElem_range]
-      rw [getElem!_pos T i (by simpa using h1)]
-      simp
-  have hset : ({i : ℕ | i < T.size ∧ p T[i]! = true} : Set ℕ) =
-      ↑((Finset.range T.size).filter fun d => p T[d]! = true) := by
-    ext d
-    simp
-  rw [← Array.countP_eq_size_filter, ← Array.countP_toList, List.countP_eq_length_filter, ← hmap,
-    List.filter_map, List.length_map, hset, Set.ncard_coe_finset]
-  simp only [Finset.card, Finset.filter_val, Finset.range_val, Multiset.range, Multiset.filter_coe,
-    Multiset.coe_card]
-  apply congrArg List.length
-  apply List.filter_congr
-  intro x _
-  simp
 
 theorem invsOK_cover {L : Array (Array ℕ)} {S : Set X₀} (h : SwCover L S) :
     invsOK 820 L (invArrs 820 L) = true :=
@@ -107,7 +74,7 @@ theorem swap_ok (hT : SwTables) : swapTCheck 820 tabA tabB = true := by
       · rw [Bool.not_eq_true] at hb
         rw [hb]
         rfl
-    · rw [t2Check, natAny_iff]
+    · rw [t2Check, CFSG.natAny_iff]
       obtain ⟨kc, hkc, hrc⟩ := hL.2 c hc
       have hrci : Rep 820 (invArrs 820 L)[kc]! (psi c⁻¹) := sw_rep_inv hLi hkc hrc
       refine ⟨kc, hkc, ?_⟩
@@ -155,7 +122,7 @@ theorem oddCent_ok (hK : ∀ y ∈ SwC, Odd (orderOf y) → y ≠ 1 →
   have hcomm : ∀ i (hi : i < L.size), commB 820 O1[a]! L[i]! = true ↔ y * f i = f i * y := by
     intro i hi
     rw [commB, eqA_iff (rep_compA hry (hf i hi)) (rep_compA (hf i hi) hry), ← map_mul, ← map_mul,
-      psi_inj.eq_iff]
+      CFSG.LieType.Multipliers.U43.psi_injective.eq_iff]
   have himage : f '' {i : ℕ | i < L.size ∧ commB 820 O1[a]! L[i]! = true} =
       (↑(SwC ⊓ Subgroup.centralizer ({y} : Set X₀)) : Set X₀) := by
     ext x
@@ -172,7 +139,7 @@ theorem oddCent_ok (hK : ∀ y ∈ SwC, Odd (orderOf y) → y ≠ 1 →
       exact ⟨i, ⟨hi, (hcomm i hi).2 (Subgroup.mem_centralizer_singleton_iff.1 hxc).symm⟩, rfl⟩
   have hcard : (L.filter fun h => commB 820 O1[a]! h).size =
       Nat.card ↥(SwC ⊓ Subgroup.centralizer ({y} : Set X₀)) := by
-    rw [size_filter_ncard,
+    rw [CFSG.size_filter_ncard,
       ← Set.InjOn.ncard_image (f := f)
         (s := {i : ℕ | i < L.size ∧ commB 820 O1[a]! L[i]! = true})
         (hinj.mono fun i hi => hi.1), himage, ← Nat.card_coe_set_eq]

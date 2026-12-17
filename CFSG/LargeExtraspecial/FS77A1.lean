@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S12DWSetting
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.EmbLift
 import CFSG.CGT.PushingUpLit.CGT6.EmbThompson
 public import CFSG.CGT.PushingUpLit.CGT6.EmbAltEnd
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,16 +18,6 @@ variable {V : Type} [CommGroup V] [Finite V]
 
 section Group
 
-private theorem cbl_comm_mul_central {Γ : Type*} [Group Γ] {y₁ y₂ z₁ z₂ : Γ}
-    (h₁ : z₁ ∈ Subgroup.center Γ) (h₂ : z₂ ∈ Subgroup.center Γ) :
-    ⁅y₁ * z₁, y₂ * z₂⁆ = ⁅y₁, y₂⁆ := by
-  have c1 : ∀ g : Γ, ⁅z₁, g⁆ = 1 := fun g =>
-    (show Commute z₁ g from (Subgroup.mem_center_iff.mp h₁ g).symm).commutator_eq
-  have c2 : ∀ g : Γ, ⁅g, z₂⁆ = 1 := fun g =>
-    (show Commute g z₂ from Subgroup.mem_center_iff.mp h₂ g).commutator_eq
-  rw [commutatorElement_mul_left_eq_conj_mul, c1, commutatorElement_mul_right_eq_mul_conj, c2]
-  simp
-
 private theorem cbl_eq_top_of_central {Γ : Type*} [Group Γ] [Group.IsPerfect Γ]
     {N P : Subgroup Γ} (hP : P ≤ Subgroup.center Γ) (hNP : ∀ x : Γ, ∃ y ∈ N, y⁻¹ * x ∈ P) :
     N = ⊤ := by
@@ -34,7 +27,7 @@ private theorem cbl_eq_top_of_central {Γ : Type*} [Group Γ] [Group.IsPerfect �
   obtain ⟨y₂, hy₂, hz₂⟩ := hNP g₂
   have e1 : g₁ = y₁ * (y₁⁻¹ * g₁) := by simp
   have e2 : g₂ = y₂ * (y₂⁻¹ * g₂) := by simp
-  rw [e1, e2, cbl_comm_mul_central (hP hz₁) (hP hz₂), commutatorElement_def]
+  rw [e1, e2, commutatorElement_mul_center (hP hz₁) (hP hz₂), commutatorElement_def]
   exact mul_mem (mul_mem (mul_mem hy₁ hy₂) (inv_mem hy₁)) (inv_mem hy₂)
 
 private theorem cbl_exists_order_two {Γ : Type*} [Group Γ] [Finite Γ]
@@ -79,19 +72,6 @@ private theorem cbl_card_eq {m n : ℕ} (hm : 7 ≤ m) {F : Finset (Fin n)}
       alternatingGroup.nontrivial_of_three_le_card (by simp; omega)
     exact not_subsingleton _ ‹_›
 
-private theorem cbl_comm_swap {n : ℕ} {σ : Equiv.Perm (Fin n)} {a b : Fin n} (ha : σ a = a)
-    (hb : σ b = b) : σ * Equiv.swap a b = Equiv.swap a b * σ := by
-  have h := Equiv.swap_apply_apply σ a b
-  rw [ha, hb] at h
-  calc σ * Equiv.swap a b = (σ * Equiv.swap a b * σ⁻¹) * σ := by group
-    _ = Equiv.swap a b * σ := by rw [← h]
-
-private theorem cbl_sign {n : ℕ} {a b c d : Fin n} (hab : a ≠ b) (hcd : c ≠ d) :
-    Equiv.swap a b * Equiv.swap c d ∈ alternatingGroup (Fin n) := by
-  rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hab,
-    Equiv.Perm.sign_swap hcd]
-  rfl
-
 private theorem cbl_klein4 {n : ℕ} {f₁ f₂ f₃ f₄ : Fin n} (h12 : f₁ ≠ f₂) (h13 : f₁ ≠ f₃)
     (h14 : f₁ ≠ f₄) (h23 : f₂ ≠ f₃) (h24 : f₂ ≠ f₄) (h34 : f₃ ≠ f₄) :
     ∃ σ₁ σ₂ : alternatingGroup (Fin n), σ₁ ^ 2 = 1 ∧ σ₂ ^ 2 = 1 ∧ σ₁ ≠ 1 ∧ σ₂ ≠ 1 ∧
@@ -123,7 +103,7 @@ private theorem cbl_klein4 {n : ℕ} {f₁ f₂ f₃ f₄ : Fin n} (h12 : f₁ �
     have := congrArg (fun f : Perm (Fin n) => f f₁) h
     simp only [Perm.mul_apply, swap_apply_def] at this
     grind
-  refine ⟨⟨swap f₁ f₂ * swap f₃ f₄, cbl_sign h12 h34⟩, ⟨swap f₁ f₃ * swap f₂ f₄, cbl_sign h13 h24⟩,
+  refine ⟨⟨swap f₁ f₂ * swap f₃ f₄, swap_mul_swap_mem h12 h34⟩, ⟨swap f₁ f₃ * swap f₂ f₄, swap_mul_swap_mem h13 h24⟩,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact Subtype.ext (by simpa [pow_two] using s1)
   · exact Subtype.ext (by simpa [pow_two] using s2)
@@ -135,10 +115,10 @@ private theorem cbl_klein4 {n : ℕ} {f₁ f₂ f₃ f₄ : Fin n} (h12 : f₁ �
     constructor
     · apply Subtype.ext
       show (τ : Perm (Fin n)) * (swap f₁ f₂ * swap f₃ f₄) = (swap f₁ f₂ * swap f₃ f₄) * τ
-      rw [← mul_assoc, cbl_comm_swap h1 h2, mul_assoc, cbl_comm_swap h3 h4, mul_assoc]
+      rw [← mul_assoc, mul_swap_of_fix h1 h2, mul_assoc, mul_swap_of_fix h3 h4, mul_assoc]
     · apply Subtype.ext
       show (τ : Perm (Fin n)) * (swap f₁ f₃ * swap f₂ f₄) = (swap f₁ f₃ * swap f₂ f₄) * τ
-      rw [← mul_assoc, cbl_comm_swap h1 h3, mul_assoc, cbl_comm_swap h2 h4, mul_assoc]
+      rw [← mul_assoc, mul_swap_of_fix h1 h3, mul_assoc, mul_swap_of_fix h2 h4, mul_assoc]
 
 private theorem cbl_klein {n : ℕ} {F : Finset (Fin n)} (hF : 4 ≤ F.card) :
     ∃ σ₁ σ₂ : alternatingGroup (Fin n), σ₁ ^ 2 = 1 ∧ σ₂ ^ 2 = 1 ∧ σ₁ ≠ 1 ∧ σ₂ ≠ 1 ∧

@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.BHS5.AmbientJ
 public import CFSG.CGT.PushingUpLit.BHS.FourSymI
 public import CFSG.Quasithin.Background.E2SolvBlocks
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -30,14 +31,14 @@ theorem cStarStarIn_le_M (hmin : MinParabolic H T M) (hmp : MinPar H T M)
   have hJT : thompsonJ T ≤ T := iSup₂_le fun _ hA => hA.1
   refine sup_le (hmp.max _ ?_ ?_) (hmp.max _ ?_ ?_)
   · refine le_inf hTH fun t ht => Subgroup.mem_centralizer_iff.2 fun z hz => ?_
-    exact (Subgroup.mem_centralizer_iff.1 (C1GN.omegaOneCenterOf_le_centerOf T hz).2 t ht).symm
+    exact (Subgroup.mem_centralizer_iff.1 (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T hz).2 t ht).symm
   · refine lt_of_le_of_ne inf_le_left fun heq => hJ ?_
     have hle : H ≤ Subgroup.centralizer (omegaOneCenterOf T : Set G) := by
       rw [← heq]
       exact inf_le_right
     intro j hj
     refine Subgroup.mem_centralizer_iff.2 fun v hv => ?_
-    have hvZ := (C1GN.omegaOneCenterOf_le_centerOf T (vZ_le_of_le_centralizer hle hv)).2
+    have hvZ := (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T (vZ_le_of_le_centralizer hle hv)).2
     exact (Subgroup.mem_centralizer_iff.1 hvZ j (hJT hj)).symm
   · exact le_inf hTH (Subgroup.le_normalizer.trans (normalizer_le_normalizer_thompsonJ T))
   · refine lt_of_le_of_ne inf_le_left fun heq => hJ ?_
@@ -47,7 +48,7 @@ theorem cStarStarIn_le_M (hmin : MinParabolic H T M) (hmp : MinPar H T M)
     have hJQ : thompsonJ T ≤ pCoreOf 2 H :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hJT.trans hTH) hle
         (hmin.isSylow.2.1.to_le hJT)
-    exact hJQ.trans (MinParabolic.pCoreOf_le_centralizer hred)
+    exact hJQ.trans (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hred)
 
 theorem vHyp_of_e23 (hV : IsElemAbelian 2 (VZ T H)) (hmin : MinParabolic H T M)
     (hmp : MinPar H T M) (hF : CharTwo H) (hred : IsTwoReducedIn H (VZ T H))
@@ -59,10 +60,10 @@ theorem vHyp_of_e23 (hV : IsElemAbelian 2 (VZ T H)) (hmin : MinParabolic H T M)
     rw [heq] at h1
     exact (lt_irrefl _ (lt_of_le_of_lt h1 hmp.lt_P))
   elem := hV
-  le_T := (MinParabolic.le_pCoreOf_of_isTwoReduced hred).trans
-    (B6.pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow)
+  le_T := (A4.le_pCoreOf_of_isTwoReducedIn hred).trans
+    (Quasithin.pCoreOf_le_of_isSylowTwoOf hmin.isSylow)
   normalized := hred.2.1
-  pCore_le := MinParabolic.pCoreOf_le_centralizer hred
+  pCore_le := A4.pCoreOf_le_centralizer_of_isTwoReducedIn hred
   cen_le_M := (hmin.inf_centralizer_le_kerIn hred (E2.not_le_centralizer hmin hJ)).trans kerIn_le
   omega_le := le_conjClosure _ _
   J_not_le := hJ

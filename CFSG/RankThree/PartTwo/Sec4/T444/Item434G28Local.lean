@@ -1,21 +1,13 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec4.Item434G28
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem exists_mem_notMem_zpowers_of_card_nine {E : Subgroup G} (hE9 : Nat.card E = 9) (t : G)
-    (ht3 : t ^ 3 = 1) : ∃ f ∈ E, f ∉ Subgroup.zpowers t := by
-  by_contra hc
-  push Not at hc
-  have h1 := Subgroup.card_le_of_le (show E ≤ Subgroup.zpowers t from hc)
-  rw [hE9, Nat.card_zpowers] at h1
-  have h2 : orderOf t ≤ 3 := Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one ht3)
-  omega
 
 theorem eq_bot_of_forbidden {R W E : Subgroup G} (hRcard : Nat.card R ∣ 12096)
     (hWR : W ≤ R) (hER : E ≤ R)
@@ -116,7 +108,7 @@ theorem eq_bot_of_forbidden {R W E : Subgroup G} (hRcard : Nat.card R ∣ 12096)
       · intro d hd
         have := Subgroup.mem_center_iff.mp x.2 ⟨d, hd⟩
         exact (congrArg Subtype.val this).symm
-    obtain ⟨u, huE, huz⟩ := exists_mem_notMem_zpowers_of_card_nine hE9 e he3
+    obtain ⟨u, huE, huz⟩ := exists_mem_not_mem_zpowers hE9 e he3
     have hu3 : u ^ 3 = 1 := hE.2 u huE
     have hu1 : u ≠ 1 := fun h => huz (h ▸ Subgroup.one_mem _)
     have hue : u ≠ e := fun h => huz (h ▸ Subgroup.mem_zpowers e)

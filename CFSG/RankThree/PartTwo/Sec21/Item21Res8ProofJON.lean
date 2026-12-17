@@ -15,6 +15,12 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.Sporadic.He.Simple
 public import CFSG.RankThree.PartTwo.Sec21.Item2110Res3ProofAL
 public import CFSG.RankThree.PartTwo.Sec21.Item229Orders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -55,7 +61,7 @@ theorem lBar_sporadic_of_A6 {L : Subgroup G} {d : G}
     (hA6 : Sec4.IsTripleCover (lBar (iOf218 L d)) (alternatingGroup (Fin 6))) :
     Nonempty (lBar L ≃* NativeSporadic.M24) ∨ Nonempty (lBar L ≃* NativeSporadic.J2) ∨
       Nonempty (lBar L ≃* NativeSporadic.Ru) := by
-  have h1080 : Nat.card (lBar (iOf218 L d)) = 1080 := Sec13.card_eq_of_isTripleCover_six hA6
+  have h1080 : Nat.card (lBar (iOf218 L d)) = 1080 := Sec14.Res7DescFix.card_eq_of_isTripleCover_a6 hA6
   have hIp := Item2113Res3Proof.isPerfect_iOf218 L d
   rcases h with ⟨-, hcard, ⟨e⟩⟩ | ⟨hL, -⟩ | ⟨-, hcard, ⟨e⟩⟩ | ⟨n, hn, hev, -, ⟨e⟩⟩
   · exfalso
@@ -66,7 +72,7 @@ theorem lBar_sporadic_of_A6 {L : Subgroup G} {d : G}
     have hT := Item2110Res3Proof.isTripleCover_lBar_of hq (by rw [hcard]; norm_num) e hdI hdc
       hd3 hd1
     have h1 := Item2113Proof.card_of_isTripleCover hT
-    rw [h1080, PartOne.HNRed.card_alternatingGroup_fin 7 (by norm_num)] at h1
+    rw [h1080, Quasithin.Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at h1
     norm_num [Nat.factorial] at h1
   · exact hL
   · exfalso
@@ -223,7 +229,7 @@ theorem false_of_ne_of_maximal {A J K : Subgroup G} {d y₀ : G}
   have hx1 : x ≠ 1 := by
     intro h1
     rw [hxdef, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    have := Sec13.eq_one_of_pow_three_pow_of_not_dvd hN3 h1 (k := 1)
+    have := eq_one_of_mem_of_pow_three_pow hN3 h1 (k := 1)
       (Subtype.ext (by simpa using hy₀3))
     exact hy₀1 (congrArg Subtype.val this)
   have hA3 : IsPGroup 3 A := fun g => ⟨1, Subtype.ext (by simpa using hAe.2 g g.2)⟩
@@ -258,7 +264,7 @@ theorem false_of_ne_of_maximal {A J K : Subgroup G} {d y₀ : G}
       have h1 : π (y ^ 3) = 1 := by
         rw [map_pow, hπy, ← pow_mul, mul_comm, pow_mul, hx3, one_pow]
       rwa [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    exact Sec13.eq_one_of_pow_three_pow_of_not_dvd hN3 hmemN (k := e)
+    exact eq_one_of_mem_of_pow_three_pow hN3 hmemN (k := e)
       (by rw [← pow_mul, mul_comm, pow_mul, hy3e, one_pow])
   have hxm : x = (x ^ m) ^ m := by
     have hmm : m * m % 3 = 1 := by
@@ -286,13 +292,13 @@ theorem false_of_ne_of_maximal {A J K : Subgroup G} {d y₀ : G}
     rw [hZ, mem_bot] at hcen
     exact hcen
   have hy3' : (y : G) ^ 3 = 1 := by rw [← coe_pow, hy3, coe_one]
-  have hE := Sec13.isElemAbelian_sup hAe (Sec13.isElemAbelian_zpowers hy3')
+  have hE := Sec13.isElemAbelian_sup hAe (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hy3')
     (fun a ha z hz => by
       obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hz
       exact (Commute.zpow_right (hyA a ha) n).eq)
   apply hyA'
   rw [← hmax _ hE le_sup_left]
-  exact mem_sup_right (mem_zpowers _)
+  exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem isE27_zpowers_sup {c d a : G} (hc3 : c ^ 3 = 1) (hd3 : d ^ 3 = 1) (ha3 : a ^ 3 = 1)
     (hd1 : d ≠ 1) (ha1 : a ≠ 1) (had : a ∉ zpowers d) (hcd : c * d = d * c)
@@ -311,7 +317,7 @@ theorem isE27_zpowers_sup {c d a : G} (hc3 : c ^ 3 = 1) (hd3 : d ^ 3 = 1) (ha3 :
       sup_comm] at hcard
     exact hcard
   have hYe : CFSG.Assembly.IsElemAbelian 3 (zpowers d ⊔ zpowers a) :=
-    Sec13.isElemAbelian_sup (Sec13.isElemAbelian_zpowers hd3) (Sec13.isElemAbelian_zpowers ha3)
+    Sec13.isElemAbelian_sup (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hd3) (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube ha3)
       (fun x hx y hy => (hdac y hy x hx).symm)
   have hcY : ∀ y ∈ zpowers d ⊔ zpowers a, c * y = y * c := by
     intro y hy
@@ -426,16 +432,6 @@ theorem false_of_ru_d12
 
 end Certs
 
-omit [Finite G] in
-theorem map_conj_map_conj' (S : Subgroup G) (a b : G) :
-    (S.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      S.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_inv_rev,
-    mul_assoc]
-
 end Item21Res8Proof
 
 open Item21Res8Proof
@@ -523,7 +519,7 @@ theorem item2110JON_of_res8 (h211 : Item211) (h45 : Sec4.Item4_5) (h219 : Item21
       ·
         have hI27 : 3 ^ 3 ∣ Nat.card (iOf218 L d) := by
           refine (show 3 ^ 3 ∣ Nat.card (lBar (iOf218 L d)) by
-            rw [Sec13.card_eq_of_isTripleCover_six hIA6]; norm_num).trans ?_
+            rw [Sec14.Res7DescFix.card_eq_of_isTripleCover_a6 hIA6]; norm_num).trans ?_
           exact Item2110Res3Proof.card_lBar_dvd _
         rcases hMR with hM24' | hRu'
         · exact exists_fusion_of_m24 hM24' hdcen hd3 hd1 hI27
@@ -555,7 +551,7 @@ theorem item2110JON_of_res8 (h211 : Item211) (h45 : Sec4.Item4_5) (h219 : Item21
       hcnd had
     set h := gL * g with hh
     have hch : (Subgroup.zpowers c).map (MulAut.conj h).toMonoidHom = Subgroup.zpowers d := by
-      rw [hh, ← map_conj_map_conj', hg, hgLa]
+      rw [hh, ← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, hg, hgLa]
     have hchd : Subgroup.zpowers (h * c * h⁻¹) = Subgroup.zpowers d := by
       rw [← hch, MonoidHom.map_zpowers]
       rfl
@@ -574,11 +570,11 @@ theorem item2110JON_of_res8 (h211 : Item211) (h45 : Sec4.Item4_5) (h219 : Item21
     set L' := L.map (MulAut.conj h).toMonoidHom with hL'
     have hL'd : L' ∈ thetaComponentsAt 3 d := by
       have h1 := Sec12.KS128NotHJSL.map_conj_mem_thetaComponentsAt Nat.prime_three hLcomp h
-      rwa [PartOne.S11d.thetaComponentsAt_congr hCd] at h1
+      rwa [Sec14.Ronan148D.thetaComponentsAt_congr hCd] at h1
     let eL : L ≃* L' := L.equivMapOfInjective _ (MulAut.conj h).injective
     have hZL : Subgroup.center (lBar L) = ⊥ := Item2113Proof.center_lBar_eq_bot_of_isList218 hL
     have hZL' : Subgroup.center (lBar L') = ⊥ :=
-      Item2113Proof.center_eq_bot_of_mulEquiv hZL (Sec14.quotThetaEquiv eL).symm
+      Sec4.Proof430.center_eq_bot_of_equiv hZL (Sec14.quotThetaEquiv eL).symm
     by_cases hJL : J = L'
     ·
       have h3 := hJON.1

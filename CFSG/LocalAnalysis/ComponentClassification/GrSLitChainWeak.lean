@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aOddQuotIso
 public import CFSG.LocalAnalysis.ComponentClassification.UGSChainKGroupTwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalKProper
 public import CFSG.LocalAnalysis.SectionRank.KGroupSectionClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.FeitThompson.Representations.TypeIMaximalDadeData
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -38,7 +43,7 @@ theorem gsWeakCorr_map (φ : G ≃* G) {c b : G} {J L : Subgroup G} (h : GSWeakC
     calc (gsFixedLayer J b).map φ.toMonoidHom ≤ (L ⊔ conjugate L c).map φ.toMonoidHom :=
           map_mono hfix
       _ = L.map φ.toMonoidHom ⊔ conjugate (L.map φ.toMonoidHom) (φ c) := by
-          rw [Subgroup.map_sup, UnbalancedLayer.map_conjugate]
+          rw [Subgroup.map_sup, Quasithin.H13.NQRigid.map_conjugate_hom]
           rfl
 
 theorem gsWeakCorr_conjugate {c b : G} {J L : Subgroup G} (h : GSWeakCorr c J b L) (g : G) :
@@ -77,9 +82,9 @@ theorem sup_conjugate_le_pLayer {s t : G} {M : Subgroup G} (hst : s * t = t * s)
       E ≤ normalizer (X : Set G) := by
     intro X hXH hX y hy
     obtain ⟨y', hy', rfl⟩ := mem_map.mp hy
-    exact UnbalancedLayer.mem_normalizer_of_subgroupOf hXH (hEN _ hX hy')
+    exact AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hXH (hEN _ hX hy')
   exact ⟨sup_le (le_map_pLayer_of_isPComponent htM hMp) (le_map_pLayer_of_isPComponent hMs1 hMs2),
-    fun y hy => UnbalancedCorr.mem_normalizer_sup (hENG M htM hMp hy) (hENG _ hMs1 hMs2 hy)⟩
+    fun y hy => mem_normalizer_sup' (hENG M htM hMp hy) (hENG _ hMs1 hMs2 hy)⟩
 
 theorem gsIsoCorr_of_weakCorr_of_kernel_of_cover {s t : G} {M N : Subgroup G}
     (h : GSWeakCorr s M t N) (hsN : s ∈ coreActionKernel N)
@@ -198,7 +203,7 @@ theorem diamond_isoCorr_weak {e s t z : G} {Le Lz M N : Subgroup G}
         simpa only [hC.1, pow_two] using pow_orderOf_eq_one s
       have hNM' := congrArg (fun X : Subgroup G => conjugate X s) hNM
       rw [conjugate_eq_of_mem_normalizer (mem_coreActionKernel.mp hsN).1,
-        conjugate_conjugate, hss, conjugate_one] at hNM'
+        Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hss, LiteratureLocal.conjugate_one'] at hNM'
       exact hNM'.symm
   have hsM : s ∈ coreActionKernel M := hMN.symm ▸ hsN
   obtain ⟨hezC, hezK, hezcover⟩ := gsIsoCorr_iff_sup.mp hez
@@ -271,8 +276,8 @@ theorem step_weak_with_iso {a : G} {J S : Subgroup G} (h : B2Setting a J S) {e :
     (isPGroup_two_sup_zpowers hC.1 hC.2.1 hC.2.2.1)
   have hCy := gsWeakCorr_conjugate hC y
   rw [conjugate_eq_of_mem_normalizer hyN] at hCy
-  have ht₁R : y⁻¹ * t * y ∈ R := hyR (conj_mem_conjugate (mem_sup_left (mem_zpowers t)) y)
-  have hs₁R : y⁻¹ * s * y ∈ R := hyR (conj_mem_conjugate (mem_sup_right (mem_zpowers s)) y)
+  have ht₁R : y⁻¹ * t * y ∈ R := hyR (LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc (Subgroup.mem_sup_left (mem_zpowers t)) y)
+  have hs₁R : y⁻¹ * s * y ∈ R := hyR (LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc (Subgroup.mem_sup_right (mem_zpowers s)) y)
   have ht₁K : y⁻¹ * t * y ∈ coreActionKernel Le := by
     have h1 := conj_mem_coreActionKernel_conjugate htK y
     rwa [conjugate_eq_of_mem_normalizer hyN] at h1
@@ -284,7 +289,7 @@ theorem step_weak_with_iso {a : G} {J S : Subgroup G} (h : B2Setting a J S) {e :
     rw [h1, orderOf_one] at he
     exact absurd he (by norm_num)
   have hRnorm : R ≤ normalizer ((R ⊓ coreActionKernel Le : Subgroup G) : Set G) := fun r hr =>
-    normalizer_inf_mem (le_normalizer hr) (normalizer_le_normalizer_coreActionKernel Le (hRN hr))
+    mem_normalizer_inf_of_mem (le_normalizer hr) (normalizer_le_normalizer_coreActionKernel Le (hRN hr))
   have hRKne : R ⊓ coreActionKernel Le ≠ ⊥ := fun hb => hne1 (by
     have h1 := mem_inf.mpr ⟨heR, heK⟩
     rw [hb, mem_bot] at h1
@@ -318,10 +323,10 @@ theorem step_weak_with_iso {a : G} {J S : Subgroup G} (h : B2Setting a J S) {e :
     rw [h1, orderOf_one] at hz
     exact absurd hz (by norm_num)
   obtain ⟨x, hxP, hxcov, hxSG⟩ := h.exists_sylowGood hzpP hzne (GSIsoCorr.isCover hLz)
-  rw [conjugate_zpowers] at hxP hxcov hxSG
+  rw [ASVolI.RuChoice.fx_conjugate_zpowers] at hxP hxcov hxSG
   set z₂ := x⁻¹ * z * x with hz₂def
   have hz₂P : z₂ ∈ S ⊓ coreActionKernel J := hxP (mem_zpowers z₂)
-  have hz₂ : orderOf z₂ = 2 := by rw [hz₂def, orderOf_conj_inv]; exact hz
+  have hz₂ : orderOf z₂ = 2 := by rw [hz₂def, FeitThompson.Proofs.orderOf_conj_eq]; exact hz
   set Lz₂ := conjugate Lz x with hLz₂def
   have hLz₂ : GSIsoCorr a J z₂ Lz₂ := h.gsIsoCorr_of_isCover hz₂ hz₂P hxcov
   have hSGz := B2Setting.sylow_of_sylowGood hz₂ hxSG
@@ -333,13 +338,13 @@ theorem step_weak_with_iso {a : G} {J S : Subgroup G} (h : B2Setting a J S) {e :
       _ = x⁻¹ * z * x * (x⁻¹ * t₁ * x) := by group
   have ht₂N : t₂ ∈ normalizer (Lz₂ : Set G) := by
     have h1 := conjugate_le_normalizer (zpowers_le.mpr ht₁Nz) x
-    rw [conjugate_zpowers] at h1
+    rw [ASVolI.RuChoice.fx_conjugate_zpowers] at h1
     exact h1 (mem_zpowers t₂)
   have ht₂2 : IsPGroup 2 (zpowers t₂) := IsPGroup.of_card (n := 1) (by
-    rw [Nat.card_zpowers, ht₂def, orderOf_conj_inv, ht₁def, orderOf_conj_inv, hC.2.1, pow_one])
+    rw [Nat.card_zpowers, ht₂def, FeitThompson.Proofs.orderOf_conj_eq, ht₁def, FeitThompson.Proofs.orderOf_conj_eq, hC.2.1, pow_one])
   obtain ⟨w, hwY, hwS⟩ := exists_conjugate_le_of_sylow hSGz
     (zpowers_le.mpr (mem_inf.mpr ⟨ht₂C, ht₂N⟩)) ht₂2
-  rw [conjugate_zpowers] at hwS
+  rw [ASVolI.RuChoice.fx_conjugate_zpowers] at hwS
   set t' := w⁻¹ * t₂ * w with ht'def
   have ht'S := hwS (mem_zpowers t')
   have hwz : w * z₂ = z₂ * w := mem_centralizer_singleton_iff.mp (mem_inf.mp hwY).1
@@ -353,7 +358,7 @@ theorem step_weak_with_iso {a : G} {J S : Subgroup G} (h : B2Setting a J S) {e :
   have ht'P : t' ∈ S ⊓ coreActionKernel J :=
     mem_inf.mpr ⟨(mem_inf.mp ht'S).1, ((kernel_iff_of_gsIsoCorr hLz₂ ht'A).2).mpr ht'Kz⟩
   have ht' : orderOf t' = 2 := by
-    rw [ht'def, orderOf_conj_inv, ht₂def, orderOf_conj_inv, ht₁def, orderOf_conj_inv]
+    rw [ht'def, FeitThompson.Proofs.orderOf_conj_eq, ht₂def, FeitThompson.Proofs.orderOf_conj_eq, ht₁def, FeitThompson.Proofs.orderOf_conj_eq]
     exact hC.2.1
   obtain ⟨Lt, hLt⟩ := h.exists_isoTarget ht' ht'P
   have hz₂t' : z₂ * t' = t' * z₂ := (mem_centralizer_singleton_iff.mp (mem_inf.mp ht'S).2).symm
@@ -366,7 +371,7 @@ theorem step_weak_with_iso {a : G} {J S : Subgroup G} (h : B2Setting a J S) {e :
       _ = w⁻¹ * (w * (x⁻¹ * z * x)) := by rw [← hz₂def, hwz]
       _ = x⁻¹ * z * x := by group
   have hLzg : conjugate Lz (x * w) = Lz₂ := by
-    rw [← conjugate_conjugate, ← hLz₂def, conjugate_eq_of_mem_normalizer hwN]
+    rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ← hLz₂def, conjugate_eq_of_mem_normalizer hwN]
   have htg : (x * w)⁻¹ * t₁ * (x * w) = t' := by
     rw [ht'def, ht₂def]
     group
@@ -401,14 +406,14 @@ theorem step_weak_with_iso {a : G} {J S : Subgroup G} (h : B2Setting a J S) {e :
   rcases diamond_target_weak hez' hC' hzt' hz₂t' ht'Le ht'Kz with h1 | h1
   · refine ⟨t', Lt, (y * (x * w))⁻¹, ht', ht'P, hLt, ?_⟩
     rw [h1]
-    simp only [conjugate_conjugate]
-    convert (conjugate_one M).symm using 2
+    simp only [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
+    convert (LiteratureLocal.conjugate_one' M).symm using 2
     group
   · refine ⟨t', Lt, (y * (x * w) * ((x * w)⁻¹ * (y⁻¹ * s * y) * (x * w)))⁻¹, ht', ht'P, hLt,
       ?_⟩
     rw [h1]
-    simp only [conjugate_conjugate]
-    convert (conjugate_one M).symm using 2
+    simp only [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
+    convert (LiteratureLocal.conjugate_one' M).symm using 2
     group
 
 theorem step_weak {a : G} {J S : Subgroup G} (h : B2Setting a J S) {e : G} (he : orderOf e = 2)
@@ -426,7 +431,7 @@ theorem reach_conjugate_isoTarget_weak {a : G} {J S : Subgroup G} (h : B2Setting
   | refl =>
     exact ⟨a, J, 1, h.orderOf_eq, mem_inf.mpr ⟨h.a_mem, h.a_mem_coreActionKernel⟩,
       gsIsoCorr_self h.orderOf_eq h.le_centralizer h.isPComponent, h.sylowGood_a,
-      (conjugate_one J).symm⟩
+      (LiteratureLocal.conjugate_one' J).symm⟩
   | @tail M N _ hst ih =>
     obtain ⟨e, L, g, he, heP, hL, hSG, rfl⟩ := ih
     obtain ⟨s, t, hC⟩ := hst
@@ -440,15 +445,15 @@ theorem reach_conjugate_isoTarget_weak {a : G} {J S : Subgroup G} (h : B2Setting
       exact absurd ht' (by norm_num)
     obtain ⟨x, hxP, hxcov, hxSG⟩ :=
       h.exists_sylowGood (zpowers_le.mpr ht'P) hne (GSIsoCorr.isCover hL')
-    rw [conjugate_zpowers] at hxP hxcov hxSG
-    have ht'2 : orderOf (x⁻¹ * t' * x) = 2 := by rw [orderOf_conj_inv]; exact ht'
+    rw [ASVolI.RuChoice.fx_conjugate_zpowers] at hxP hxcov hxSG
+    have ht'2 : orderOf (x⁻¹ * t' * x) = 2 := by rw [FeitThompson.Proofs.orderOf_conj_eq]; exact ht'
     refine ⟨x⁻¹ * t' * x, conjugate L' x, x⁻¹ * g' * g, ht'2, hxP (mem_zpowers _),
       h.gsIsoCorr_of_isCover ht'2 (hxP (mem_zpowers _)) hxcov, hxSG, ?_⟩
     have h1 : N = conjugate (conjugate N g⁻¹) g := by
       have h2 := conjugate_conjugate_inv N g⁻¹
       rw [inv_inv] at h2
       exact h2.symm
-    rw [h1, hN, conjugate_conjugate, conjugate_conjugate]
+    rw [h1, hN, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     congr 1
     group
 

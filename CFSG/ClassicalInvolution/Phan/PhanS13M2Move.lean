@@ -29,7 +29,7 @@ theorem polar_perp_pPrime (h2 : (2 : K) ≠ 0) {y : W7 K}
     (h1 : polar (quadOdd 3 K) y (vE2 D) = 0) (h3 : hrm D y (vE2 D) = 0) :
     polar (quadOdd 3 K) y (emb (K := K) (mk7 0 1 0 0 (-1) 0 0 : W7 F)) = 0 ∧
       polar (quadOdd 3 K) y (emb (K := K) (mk7 0 0 1 0 0 (-1) 0 : W7 F)) = 0 := by
-  have h2θ : (2 * D.θ : K) ≠ 0 := mul_ne_zero h2 (theta_ne_zero D)
+  have h2θ : (2 * D.θ : K) ≠ 0 := mul_ne_zero h2 (A0.theta_ne D)
   have h6 : polar (quadOdd 3 K) y (conjV D (vE2 D)) = 0 := h3
   constructor
   · have h5 := congrArg (polar (quadOdd 3 K) y) (two_smul_emb_c (F := F) D)

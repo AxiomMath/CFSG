@@ -18,16 +18,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 variable {D : Data G}
 
-theorem isHatON_lbar_of_onan'_wPQ3
-    (c : Ctx82E3 D)
-    (hON : UCK.ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar) :
-    CFSG.HardMathSupport.Solomon.LocalBalance.IsHatON c.Lbar := by
-  obtain ⟨hq, hZ, ⟨e⟩⟩ := hON
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.ON.nonempty_mulEquiv
-  have b' : CFSG.Blueprint.NativeSporadic.Carrier .ONan ≃*
-      (TauCeti.CFSGIndex.sporadic TauCeti.SporadicName.ONan).Group := b
-  exact ⟨hq.1, hZ, ⟨e.trans b'⟩⟩
-
 theorem inf_centralizer_map_le_center'_wPQ3
     (c : Ctx82E3 D) (hON : UCK.ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar)
     {P : Subgroup G} (hP : CFSG.ABGLocalTools.IsSylowOf 3 P D.M) :
@@ -45,7 +35,7 @@ theorem inf_centralizer_map_le_center'_wPQ3
   let S : Sylow 3 c.Lbar := Q'.mapSurjective (QuotientGroup.mk'_surjective N)
   have hScoe : (S : Subgroup c.Lbar) = (Q.subgroupOf c.L).map π := by
     rw [Sylow.coe_mapSurjective, hQ']
-  have hHat := isHatON_lbar_of_onan'_wPQ3 c hON
+  have hHat := isHatON_lbar_of_onan c hON
   have hcen := (CFSG.HardMathSupport.Solomon.Coordinator.inputONSylow_holds c.Lbar hHat S).2.2.2
   rintro w ⟨z, hz, rfl⟩
   have hzZ : (z : G) ∈ Z := Subgroup.mem_subgroupOf.mp hz
@@ -215,7 +205,7 @@ theorem p6_dichotomy' (c : Ctx82E3 D) {P A : Subgroup G} {a : G}
     exact Subgroup.mem_map.mpr ⟨⟨g, hgJ₁⟩, Subgroup.mem_subgroupOf.mpr hgR, rfl⟩
   let : N.Normal := hNnormal
   have hN : N ≤ Subgroup.center (↥J ⧸ θ) ∨ N = ⊤ :=
-    CFSG.Quasithin.H13.normal_le_center_or_eq_top_of_quasisimple hQJ N
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hQJ N
   rcases hN with hNcent | hNtop
   ·
     left

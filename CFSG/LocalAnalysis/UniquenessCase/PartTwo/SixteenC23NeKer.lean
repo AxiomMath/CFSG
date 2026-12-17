@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC23NeDefs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC7SixtyTwoBar2
 public import CFSG.LocalAnalysis.WeakClosure81.FourteenFour
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
 
 public section
 
@@ -40,19 +41,13 @@ theorem c23ne_bar2_of_calC {M V₀ V K : Subgroup G} (hV : IsElemAbelian 2 V)
     exact WeakClosure81.mem_cTilde_mul_inv hV (hMs.trans (stabTil_le_normalizer V₀ V)) hxc hv
   exact ⟨⟨x, hxK⟩, h2 hx, rfl⟩
 
-omit [Finite G] in
-private theorem c23ne_le_of_isSubnormal {A B : Subgroup G} (h : IsSubnormal A B) : A ≤ B := by
-  induction h with
-  | refl => exact le_rfl
-  | step hHM _ _ ih => exact hHM.trans ih
-
 theorem c23ne_centralizes_V₀ {K V₀ : Subgroup G} (hK : ⁅K, K⁆ = K) (hV₀ : IsElemAbelian 2 V₀)
     (hr : mSub V₀ ≤ 2) (hn : K ≤ normalizer (V₀ : Set G)) : K ≤ centralizer (V₀ : Set G) := by
   let ψ : ↥K →* MulAut ↥V₀ :=
     (Subgroup.normalizerMonoidHom V₀).comp (Subgroup.inclusion hn)
   have hcard : Nat.card ↥V₀ ≤ 4 := by
     rw [card_eq_two_pow_mSub (IsElemAbelian.isPGroup hV₀)]
-    calc 2 ^ mSub V₀ ≤ 2 ^ 2 := pow_le_pow_right' (by norm_num) hr
+    calc 2 ^ mSub V₀ ≤ 2 ^ 2 := pow_le_pow_right (by norm_num) hr
       _ = 4 := by norm_num
   have : Group.IsSolvable (Equiv.Perm ↥V₀) := Equiv.Perm.isSolvable (α := ↥V₀) hcard
   have : Group.IsSolvable (MulAut ↥V₀) :=
@@ -94,8 +89,8 @@ theorem c23ne_ker_eq {M V₀ V : Subgroup G} (hV : IsElemAbelian 2 V) (hMs : M �
     (hL₁ : IsL3 ↥(barSub V₀ V hV K₁) 1) (hL₂ : IsL3 ↥(barSub V₀ V hV K₂) 1)
     (hinf : barSub V₀ V hV K₁ ⊓ barSub V₀ V hV K₂ = ⊥) :
     F11.CTilde M V₀ V ⊓ (K₁ ⊔ K₂) = c23neQ2 K₁ K₂ ∧ IsPGroup 2 ↥(c23neQ2 K₁ K₂) := by
-  have hK₁M : K₁ ≤ M := c23ne_le_of_isSubnormal hK₁.1
-  have hK₂M : K₂ ≤ M := c23ne_le_of_isSubnormal hK₂.1
+  have hK₁M : K₁ ≤ M := UC22.uc22p22a_le_of_isSubnormal hK₁.1
+  have hK₂M : K₂ ≤ M := UC22.uc22p22a_le_of_isSubnormal hK₂.1
   have hSupM : K₁ ⊔ K₂ ≤ M := sup_le hK₁M hK₂M
   have hMn : M ≤ normalizer (V : Set G) := hMs.trans (stabTil_le_normalizer V₀ V)
   have hact : ∀ {K : Subgroup G} (hKM : K ≤ M) {k : G} (hk : k ∈ K),
@@ -123,7 +118,7 @@ theorem c23ne_ker_eq {M V₀ V : Subgroup G} (hV : IsElemAbelian 2 V) (hMs : M �
         exact ⟨⟨(g : G), hg⟩, rfl⟩
     have hY : IsL3 ↥ψ.range 1 :=
       CFSG.Blueprint.LieModel.of_mulEquiv (MulEquiv.subgroupCongr hrange.symm) hKb
-    have hs : IsSimpleGroup ↥ψ.range := isSimpleGroup_of_isL3 hY
+    have hs : IsSimpleGroup ↥ψ.range := s168e3_isSimpleGroup_of_isL3 hY
     have hcard : Nat.card ↥ψ.range = 168 := card_eq_of_isL3 hY
     have hPbot : (CFSG.pCore 2 ↥K).map ψ.rangeRestrict = ⊥ := by
       by_contra hne

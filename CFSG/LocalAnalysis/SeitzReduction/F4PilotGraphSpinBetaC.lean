@@ -70,10 +70,10 @@ theorem reindexMatrixEquiv_plusSwapGL :
       symmetryGL (reindexQuadraticForm (plusIndexEquiv 4) (quadPlus 4 k))
         (reindexVectorEquiv (plusIndexEquiv 4) (omegaPlusVec k)) := by
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro x
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   obtain ⟨y, rfl⟩ := (reindexVectorEquiv (K := k) (plusIndexEquiv 4)).surjective x
   rw [symmetryGL_mulVec_of_charTwo (reindexQuadraticForm_plus_omegaPlusVec k),
     polar_reindexQuadraticForm]

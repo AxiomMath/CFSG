@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.ARS.QDBasic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -25,13 +26,6 @@ theorem commuting_subgroupOf_iff {B C : Subgroup G} :
     exact congrArg Subtype.val this
   · intro h b hb c hc
     exact Subtype.ext (h b ⟨hb, b.2⟩ c ⟨hc, c.2⟩)
-
-theorem commutator_subgroupOf {B C : Subgroup G} (hB : B ≤ H) (hC : C ≤ H) :
-    ⁅B.subgroupOf H, C.subgroupOf H⁆ = (⁅B, C⁆ : Subgroup G).subgroupOf H := by
-  apply Subgroup.map_injective H.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hB,
-    Subgroup.map_subgroupOf_eq_of_le hC,
-    Subgroup.map_subgroupOf_eq_of_le (QD.commutator_le_of_le hB hC)]
 
 theorem opposite_subgroupOf {B C : Subgroup G} (hB : B ≤ H) (hC : C ≤ H) (h : Opposite B C) :
     Opposite (B.subgroupOf H) (C.subgroupOf H) := by
@@ -76,8 +70,8 @@ theorem isRootClass_restrict (hR : IsRootClass R) {H E₀ : Subgroup G} (hE₀ :
       exact hc
     · exact Or.inr (Or.inl (opposite_subgroupOf hBH hCH ho))
     · right; right
-      have hTH : ⁅B, C⁆ ≤ H := QD.commutator_le_of_le hBH hCH
-      rw [Special, commutator_subgroupOf hBH hCH, commuting_subgroupOf_iff,
+      have hTH : ⁅B, C⁆ ≤ H := commutator_le_of_le1424 hBH hCH
+      rw [Special, rcs_commutator_subgroupOf hBH hCH, commuting_subgroupOf_iff,
         commuting_subgroupOf_iff, inf_of_le_left hBH, inf_of_le_left hCH, inf_of_le_left hTH]
       exact ⟨⟨_, ⟨hs.1, hTH⟩, rfl⟩, hs.2.1, hs.2.2⟩
   · refine eq_top_iff.2 fun x _ => ?_

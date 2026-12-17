@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77U
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -109,18 +110,10 @@ end Lift4
 
 section CardFour
 
-private theorem charP_two_of_card_four_aux {F : Type} [Field F] (hF : Nat.card F = 4) :
-    CharP F 2 := by
-  have : Finite F := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype F := Fintype.ofFinite F
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (p := 2) (f := 2)
-    (by rw [← Nat.card_eq_fintype_card, hF]; norm_num)
-
 theorem lift4 {F : Type} [Field F] (hF : Nat.card F = 4) (ρ : MulAut (unipAll F))
     (v : unipAll F) (hρ : ρ * ρ = MulAut.conj v) (hv : ρ v = v) :
     ∃ s : unipAll F, (ρ s * v * s) ^ 2 = 1 := by
-  have := charP_two_of_card_four_aux hF
+  have := charP_two_of_card_four_B42 hF
   have : Finite F := Nat.finite_of_card_ne_zero (by omega)
   exact lift4_of_charP ρ v hρ hv
 

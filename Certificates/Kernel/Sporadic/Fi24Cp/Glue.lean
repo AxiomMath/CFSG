@@ -21,9 +21,13 @@ open CFSG.SectionRank.Native CFSG.AGLEmbedding.R3 CFSG.AGLEmbedding.R3.Fi24Three
   CFSG.RankThree.Asc83Table CFSG.RankThree.Asc83Table.Native
 
 theorem cmp_all : ∀ q < SD.qk.length,
-    cmpM (val (mat3 781 609961 (RB 23)) (mat3 781 609961 (RB 24)) SD) SD q :=
-  cmpM_of_chunks (R := AR) consts rfl CFSG.KD.Fi24Tc.canonA CFSG.KD.Fi24Tc.canonB struct_ok
-    nchunks fun c hc => chk_all c hc
+    cmpM (val (mat3 781 609961 (RB 23)) (mat3 781 609961 (RB 24)) SD) SD q := by
+  have hm : AR.mul = CFSG.KC.Ord.mul3s AR.d AR.n LO CI AR.rm := by unfold AR MUL; rfl
+  have hc : CFSG.KC.Ord.consts3OK AR.d 11 AR.n LO AR.rm CI AR.one UP = true := by
+    unfold AR; dsimp only; exact consts
+  have h := cmpM_of_chunks (R := AR) (D := SD) hc hm CFSG.KD.Fi24Tc.canonA
+    CFSG.KD.Fi24Tc.canonB struct_ok nchunks fun c hc => chk_all c hc
+  exact h
 
 theorem facts_all : ∀ g ∈ cpSpec.facts,
     g.Holds (slpRegs (NativeSporadic.decode 3 781 1 NativeSporadic.Fi24primeSeed1)

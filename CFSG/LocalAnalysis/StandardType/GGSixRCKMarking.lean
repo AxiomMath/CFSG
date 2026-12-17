@@ -107,7 +107,7 @@ theorem ggSixRootCommKnown_marking
     obtain ⟨-, lab, hlab, hraw⟩ := hmk
     obtain ⟨R, _, I, F, hprop⟩ := largeEvenRawDatum_exists hraw
     obtain ⟨hs, hna, θ, hP⟩ := hprop
-    exact nonabelian_of_mulEquiv θ.symm hna
+    exact exists_noncomm_of_mulEquiv' θ.symm hna
   have hQchev : CFSG.Yardstones.Md0ec50421ce4.IsChevSimple 2
       (↥G₀ ⧸ Subgroup.center ↥G₀) :=
     CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma1315b.isChevSimple_two_of_isChevTwo

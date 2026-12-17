@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Tim79a34A9Core
 public import CFSG.Sporadic.Th.Recog.A9Mod.Classify
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -135,7 +136,7 @@ theorem rho8a_eq_top_of_singular (T : Submodule (ZMod 2) V8)
 theorem rho8a_eq_top (T : Submodule (ZMod 2) V8)
     (hT : ∀ (g : alternatingGroup (Fin 9)) ⦃x : V8⦄, x ∈ T → (A9Mod.endHom rho8a) g x ∈ T)
     {y : V8} (hy : y ∈ T) (hy0 : y ≠ 0) : T = ⊤ := by
-  rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases (qf y) with hq | hq
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (qf y) with hq | hq
   · exact rho8a_eq_top_of_singular T hT hy hy0 hq
   · have hall : ∀ z : V8, z ≠ 0 → qf z = 1 → z ∈ T := by
       intro z hz hzq
@@ -248,8 +249,8 @@ theorem finset_image_swap_of_mem_of_mem {α : Type*} [DecidableEq α] (s : Finse
 theorem supp9_add (x y : V8) : supp9 (x + y) = supp9 x ∆ supp9 y := by
   ext j
   rw [mem_supp9, ext9_add, Pi.add_apply, Finset.mem_symmDiff]
-  rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases (ext9 x j) with hx | hx <;>
-    rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases (ext9 y j) with hy | hy <;>
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (ext9 x j) with hx | hx <;>
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (ext9 y j) with hy | hy <;>
     simp [hx, hy, mem_supp9]
 
 theorem supp9_rho8p (σ : alternatingGroup (Fin 9)) (x : V8) :
@@ -270,7 +271,7 @@ theorem ext9_eq_indicator (x : V8) :
   by_cases h : j ∈ supp9 x
   · rw [ite_eq_left h, (mem_supp9 x j).mp h]
   · rw [ite_eq_right h]
-    rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases (ext9 x j) with h0 | h1
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (ext9 x j) with h0 | h1
     · exact h0
     · exact absurd ((mem_supp9 x j).mpr h1) h
 
@@ -504,7 +505,7 @@ theorem a9AbsIrrStatement_holds : A9AbsIrrStatement := by
         have h1 : ρ g v = ρu g v := by
           rw [← hend]
           rfl
-        simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, MonoidHom.comp_apply,
+        simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, MonoidHom.comp_apply,
           h1, A9Mod.endHom_apply]
         exact congrFun (he g v) i
     exact (CFSG.RankThree.GF2n.Tim79a.isAbsolutelyIrreducible_iff_of_repEquiv hRep).mpr
@@ -515,7 +516,7 @@ theorem a9AbsIrrStatement_holds : A9AbsIrrStatement := by
         have h1 : ρ g v = ρu g v := by
           rw [← hend]
           rfl
-        simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, h1, A9Mod.endHom_apply]
+        simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, h1, A9Mod.endHom_apply]
         exact congrFun (he g v) i
     exact (CFSG.RankThree.GF2n.Tim79a.isAbsolutelyIrreducible_iff_of_repEquiv hRep).mpr
       rho8p_absIrr

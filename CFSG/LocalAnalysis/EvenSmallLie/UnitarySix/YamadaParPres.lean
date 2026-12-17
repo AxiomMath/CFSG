@@ -92,14 +92,14 @@ section Section
 abbrev PresG : Type := CFSG.CosetTable.PG 5 uWS
 
 theorem presG_card : Finite PresG ∧ Nat.card PresG ≤ 51840 :=
-  uPres_card
+  CertificateChecks.Batch3301.uPres_card_0
 
 theorem tProdBits_eq (w : List ℕ) :
     toMat 8 8 (tProdBits w) = ((prodWord tSU w : SU42b) : GL (Fin 8) (ZMod 2)) := by
   rw [tProdBits, prodWord]
   suffices ∀ acc : Array ℕ, toMat 8 8 (w.foldl (fun acc a => bmul 8 8 acc (tBitsOf a)) acc) =
       toMat 8 8 acc * (((w.map tSU).prod : SU42b) : GL (Fin 8) (ZMod 2)) by
-    rw [this, toMat_id8', one_mul]
+    rw [this, CFSG.EvenSmallLie.UnitarySix.YamadaPar.toMat_id8, one_mul]
   induction w with
   | nil => intro acc; simp
   | cons a w ih =>
@@ -111,7 +111,7 @@ theorem bpow8_eq (A : Array ℕ) (m : ℕ) : toMat 8 8 (bpow8 A m) = toMat 8 8 A
   rw [bpow8]
   suffices ∀ (acc : Array ℕ) (l : List ℕ), toMat 8 8 (l.foldl (fun acc _ => bmul 8 8 acc A) acc) =
       toMat 8 8 acc * toMat 8 8 A ^ l.length by
-    rw [this, toMat_id8', one_mul, List.length_range]
+    rw [this, CFSG.EvenSmallLie.UnitarySix.YamadaPar.toMat_id8, one_mul, List.length_range]
   intro acc l
   induction l generalizing acc with
   | nil => simp
@@ -119,7 +119,7 @@ theorem bpow8_eq (A : Array ℕ) (m : ℕ) : toMat 8 8 (bpow8 A m) = toMat 8 8 A
 
 theorem rel_tSU {r : List ℕ × List ℕ × ℕ} (hr : r ∈ uPresSpecs) :
     (prodWord tSU r.1 * prodWord tSU r.2.1) ^ r.2.2 = 1 := by
-  have h := List.all_eq_true.mp uRelCheck_eq_true r hr
+  have h := List.all_eq_true.mp CertificateChecks.Batch3301.uRelCheck_eq_true_1 r hr
   have h1 := toMat_eq_one_of_bIsId h
   rw [bpow8_eq, toMat_bmul, tProdBits_eq, tProdBits_eq, ← Units.val_mul, ← Subgroup.coe_mul,
     ← Units.val_pow_eq_pow_val, ← Subgroup.coe_pow] at h1
@@ -158,7 +158,7 @@ theorem prodWord_presHom {w : List ℕ} (hw : ∀ a ∈ w, a < 5) :
   simp only [Function.comp_apply, presHom_of, Fin.ofNat, Nat.mod_eq_of_lt (hw a ha)]
 
 theorem presHom_surjective : Function.Surjective presHom := by
-  have hx := uGenCheck_eq_true
+  have hx := CertificateChecks.Batch3301.uGenCheck_eq_true_2
   simp only [uGenCheck, Bool.and_eq_true, beq_iff_eq] at hx
   have hmem : ∀ w : List ℕ, (∀ a ∈ w, a < 5) → prodWord tSU w ∈ presHom.range := fun w hw =>
     ⟨_, prodWord_presHom hw⟩

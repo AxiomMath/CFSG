@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpE4Sl2Basic
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpU
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpSwap
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -71,7 +73,7 @@ theorem zc_conj_mem {c : E4Ctx G z A a p X} {J : Subgroup A} (d : SubData c J)
       (secMk a X J y₁ (J_le_secY a X J hy₁))⁻¹ ∈ secX a X J := by
   have hcomm : ∀ j ∈ J, ∀ c' ∈ centralizer (J : Set A), j * c' = c' * j := fun j hj c' hc' =>
     Subgroup.mem_centralizer_iff.mp hc' j hj
-  obtain ⟨j, hj, c', hc', hxjc⟩ := exists_mul_of_mem_sup hcomm (d.X_le_sup h hx)
+  obtain ⟨j, hj, c', hc', hxjc⟩ := mem_sup_of_comm hcomm (d.X_le_sup h hx)
   have hx' : (y₁ * y₂) * x * (y₁ * y₂)⁻¹ ∈ X := (mem_normalizer_iff.mp hu x).mp hx
   set x' := (y₁ * y₂) * x * (y₁ * y₂)⁻¹ with hx'def
   have hw : (y₂ * c' * y₂⁻¹)⁻¹ * c' ∈ centralizer (J : Set A) :=

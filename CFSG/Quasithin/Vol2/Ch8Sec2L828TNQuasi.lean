@@ -1,28 +1,13 @@
 module
 
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.Quasithin.H13.L828N
 
 open scoped commutatorElement
-
-private lemma comm_mul_central_left_L828N {Q : Type} [Group Q] {z : Q}
-    (hz : z ∈ Subgroup.center Q) (a b : Q) : ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have hzb : z * b * z⁻¹ = b := by
-    rw [← Subgroup.mem_center_iff.mp hz b, mul_inv_cancel_right]
-  calc ⁅a * z, b⁆ = a * (z * b * z⁻¹) * a⁻¹ * b⁻¹ := by
-        simp only [commutatorElement_def, mul_inv_rev, mul_assoc]
-    _ = ⁅a, b⁆ := by rw [hzb, commutatorElement_def]
-
-private lemma comm_mul_central_right_L828N {Q : Type} [Group Q] {z : Q}
-    (hz : z ∈ Subgroup.center Q) (a b : Q) : ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  have hza : z * a⁻¹ * z⁻¹ = a⁻¹ := by
-    rw [← Subgroup.mem_center_iff.mp hz a⁻¹, mul_inv_cancel_right]
-  calc ⁅a, b * z⁆ = a * b * (z * a⁻¹ * z⁻¹) * b⁻¹ := by
-        simp only [commutatorElement_def, mul_inv_rev, mul_assoc]
-    _ = ⁅a, b⁆ := by rw [hza, commutatorElement_def]
 
 theorem quasisimple_proper_normal_le_center {Q : Type} [Group Q] (hq : CFSG.IsQuasisimple Q)
     (N : Subgroup Q) [N.Normal] (hN : N ≠ ⊤) : N ≤ Subgroup.center Q := by
@@ -54,7 +39,7 @@ theorem quasisimple_proper_normal_le_center {Q : Type} [Group Q] (hq : CFSG.IsQu
       intro g h
       obtain ⟨n₁, hn₁, z₁, hz₁, rfl⟩ := hdec g
       obtain ⟨n₂, hn₂, z₂, hz₂, rfl⟩ := hdec h
-      rw [comm_mul_central_left_L828N hz₁, comm_mul_central_right_L828N hz₂, commutatorElement_def]
+      rw [nbrPSL_commutatorElement_mul_central_left hz₁, nbrPSL_commutatorElement_mul_central_right hz₂, commutatorElement_def]
       exact N.mul_mem (N.mul_mem (N.mul_mem hn₁ hn₂) (N.inv_mem hn₁)) (N.inv_mem hn₂)
     have htopN : (⊤ : Subgroup Q) ≤ N := by
       rw [← hperf.commutator_eq_top]

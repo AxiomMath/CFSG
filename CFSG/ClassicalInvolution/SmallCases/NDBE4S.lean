@@ -160,7 +160,7 @@ theorem link_z {a : G} (haY : a ∈ exactLayer (𝒞 K) z) (ha2 : a * a = 1)
     ∃ h ∈ exactLayer (𝒞 K) z, w = h * z * h⁻¹ ∨ w = h * a * h⁻¹ := by
   have hwY : w ∈ exactLayer (𝒞 K) z :=
     exactCore_le_exactLayer hN (C.X.involution_mem_exactCore hN hw)
-  have hw2 : w * w = 1 := (isCentralInvolution_of_isClassicalMember hw).sq
+  have hw2 : w * w = 1 := (IsClassicalMember.isCentralInvolution hw).sq
   have hU := C.X.isUniqueInvolution_modOdd hN hw
   obtain ⟨j, R, hR, hRN⟩ := C.X.exists_fund_of_mem hN
   rcases C.eq_or_eq j with rfl | rfl
@@ -209,7 +209,7 @@ theorem exists_swap {M : Subgroup G} (hM : M ∈ tqMembers (𝒞 K) z) {a : G}
   have hΩ := C.X.hΩ
   have haY : a ∈ exactLayer (𝒞 K) z :=
     exactCore_le_exactLayer hM (C.X.involution_mem_exactCore hM hMa)
-  have ha2 : a * a = 1 := (isCentralInvolution_of_isClassicalMember hMa).sq
+  have ha2 : a * a = 1 := (IsClassicalMember.isCentralInvolution hMa).sq
   obtain ⟨g₀, hg₀⟩ := hM.1
   have hg₀' : conjSub g₀ K = M := hg₀
   have hUa := ConnectedA2.isUniqueInvolution_of_isClassicalMember hp2 hq hMa
@@ -226,7 +226,7 @@ theorem exists_swap {M : Subgroup G} (hM : M ∈ tqMembers (𝒞 K) z) {a : G}
     rwa [e] at h
   obtain ⟨h, hh, hcase⟩ := C.link_z haY ha2 hRa hxa habar hK'tq (C.X.K_cl.conj g₀⁻¹)
   have hhz : h * z * h⁻¹ = z :=
-    conj_eq_of_mem_centralizer_singleton (exactLayer_le_centralizer (𝒞 K) z hh)
+    t_conj_of_mem_C (exactLayer_le_centralizer (𝒞 K) z hh)
   rcases hcase with hc | hc
   · exfalso
     have h2 : g₀⁻¹ * z * g₀⁻¹⁻¹ = z := hc.trans hhz
@@ -302,7 +302,7 @@ theorem swap_trichotomy (hres : SpinOuterKleinAlpha p) {a b : G} (hbB : b ∈ L.
       _ = s⁻¹ * z * s := by rw [hsa]
   have hv2 : oddQuotMk z ⟨s⁻¹ * b * s, hb'C⟩ * oddQuotMk z ⟨s⁻¹ * b * s, hb'C⟩ = 1 := by
     rw [← map_mul]
-    have hb2 : b * b = 1 := Lemma52Proof.mul_self_eq_one_of_mem L.B_elem hbB
+    have hb2 : b * b = 1 := Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq L.B_elem hbB
     have e : (⟨s⁻¹ * b * s, hb'C⟩ * ⟨s⁻¹ * b * s, hb'C⟩ :
         ↥(Subgroup.centralizer ({z} : Set G))) = 1 := Subtype.ext (by
       show s⁻¹ * b * s * (s⁻¹ * b * s) = 1

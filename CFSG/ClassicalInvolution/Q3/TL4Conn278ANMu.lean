@@ -54,11 +54,11 @@ noncomputable def muGroupConjEquivGen (hΩ : HypOmegaGen Ω) (g : G) (W : Subgro
         show nquotConj g (conjSub_sup_OCW g W) (piG W m) ∈ _
         rw [nquotConj_piG g W hmN]
         refine piG_mem_muGroup ?_
-        rw [← conjSub_MGrp_gen hΩ, ← conjSub_OCW, ← Thompson.conjSub_sup]
+        rw [← conjSub_MGrp_gen hΩ, ← conjSub_OCW, ← Sec7.conjSub_sup_eq]
         exact conj_mem_conjSub hm
       · intro hq
         obtain ⟨m', hm', rfl⟩ := mem_muGroup_iff.mp hq
-        rw [← conjSub_MGrp_gen hΩ, ← conjSub_OCW, ← Thompson.conjSub_sup, mem_conjSub_iff] at hm'
+        rw [← conjSub_MGrp_gen hΩ, ← conjSub_OCW, ← Sec7.conjSub_sup_eq, mem_conjSub_iff] at hm'
         refine ⟨piG W (g⁻¹ * m' * g), piG_mem_muGroup hm', ?_⟩
         have hmN : g⁻¹ * m' * g ∈ Subgroup.normalizer (W : Set G) :=
           MGrp_sup_le_normalizer Ω W hm'
@@ -67,23 +67,16 @@ noncomputable def muGroupConjEquivGen (hΩ : HypOmegaGen Ω) (g : G) (W : Subgro
         congr 1
         group))
 
-omit [Finite G] in
-theorem muAbelian_notE4_transfer_gen {W W' : Subgroup G}
-    (e : ↥(muGroup Ω W) ≃* ↥(muGroup Ω W'))
-    (hab : ∀ x ∈ muGroup Ω W, ∀ y ∈ muGroup Ω W, x * y = y * x) (hE4 : ¬ MuIsoE4 Ω W) :
-    (∀ x ∈ muGroup Ω W', ∀ y ∈ muGroup Ω W', x * y = y * x) ∧ ¬ MuIsoE4 Ω W' :=
-  CFSG.ClassicalInvolution.Asc77.T8T.muAbelian_notE4_transfer_gen e hab hE4
-
 theorem exists_conjSub_wset_le (hΩ : ConjInvariant Ω) {W₀ : Subgroup G} (hW₀ : W₀ ∈ WSet Ω)
     (S : Sylow 2 G) :
     ∃ g : G, conjSub g W₀ ∈ WSet Ω ∧ conjSub g W₀ ≤ (S : Subgroup G) ∧
       ∀ s ∈ (S : Subgroup G), conjSub s (conjSub g W₀) = conjSub g W₀ := by
   obtain ⟨η₀, ⟨S₀, hη₀, hinv⟩, rfl⟩ := hW₀
-  obtain ⟨g, hg⟩ := exists_conjSub_eq_of_sylow S₀ S
+  obtain ⟨g, hg⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₀ S
   have hle : (⨆ U ∈ η₀, U : Subgroup G) ≤ (S₀ : Subgroup G) :=
     iSup₂_le fun U hU => (hη₀.1 hU).2
   have hN : (S₀ : Subgroup G) ≤ Subgroup.normalizer ((⨆ U ∈ η₀, U : Subgroup G) : Set G) :=
-    le_normalizer_biSup_of_acts hinv
+    RouteD.TWT4.le_normalizer_iSup_of_forall hinv
   refine ⟨g, WSet.conj hΩ ⟨η₀, ⟨S₀, hη₀, hinv⟩, rfl⟩ g, ?_, fun s hs => ?_⟩
   · rw [← hg]
     exact conjSub_mono hle
@@ -114,7 +107,7 @@ theorem TightLargeHypR.exists_std8_of_wset (hL : TightLargeHypR r n Y Rd Sd z)
   have hK : tightCore Rd ∈ CoreAssembly.conjClass (tightCore Rd) :=
     CoreAssembly.mem_conjClass_self _
   obtain ⟨hJΩ, -, T, hT, hTJ, hTN⟩ := id hJ
-  have hTJ' : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hT hTJ
+  have hTJ' : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hT hTJ
   obtain ⟨R, hRK, hRfix⟩ := exists_sylow_normalized hTJ'.2.1 hTN
   have hRn : T ≤ Subgroup.normalizer (R : Set Y) := fun w hw =>
     mem_normalizer_iff_conjSub_eq.mpr (hRfix w hw)
@@ -142,7 +135,7 @@ theorem TightLargeHypR.exists_std8_mu (hL : TightLargeHypR r n Y Rd Sd z)
   obtain ⟨W₀, hW₀, hab, hE4⟩ := hμ
   obtain ⟨g, S, R, T, hs⟩ := TightLargeHypR.exists_std8_of_wset hL hJ ht hW₀
   exact ⟨S, R, T, conjSub g W₀, hs,
-    muAbelian_notE4_transfer_gen (muGroupConjEquivGen hL.datum.hypOmegaGen g W₀) hab hE4⟩
+    T8T.muAbelian_notE4_transfer_gen (muGroupConjEquivGen hL.datum.hypOmegaGen g W₀) hab hE4⟩
 
 end Cit3
 

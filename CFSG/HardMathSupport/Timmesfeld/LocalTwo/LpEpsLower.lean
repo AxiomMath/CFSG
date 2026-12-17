@@ -41,7 +41,7 @@ theorem exists_twoLocal_lower_central {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {
   let E : I → Subgroup (↥X ⧸ GLAPPrimeCore p ↥X) := fun i => E'.map (ψ i)
   have hYbar : ∀ i, Y i = barX p X (GLBConj ((r i : ↥B) : G) L) := by
     intro i
-    rw [barX_gLBConj p (hBX (r i).2) L, ← barTheta_range p hL.1 hL.2.1]
+    rw [ComponentBalance.i113g_barX_gLBConj_eq p (hBX (r i).2) L, ← barTheta_range p hL.1 hL.2.1]
     exact MonoidHom.range_comp _ _
   have hcomp : ∀ i, GLAPComponent p X (GLBConj ((r i : ↥B) : G) L) := by
     intro i

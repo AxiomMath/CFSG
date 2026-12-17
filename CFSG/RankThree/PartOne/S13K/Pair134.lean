@@ -10,6 +10,7 @@ public import CFSG.Timmesfeld.Orders.Classical
 import CFSG.RankThree.PartOne.S11d.ThetaCalc
 import CFSG.RankThree.PartOne.S10.SelectedPrimeNormalizeThetaComponents
 import all CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -40,17 +41,6 @@ theorem not_psl_three_and_psl_four {Q : Type} [Group Q] {a g : ℕ} (hg : 2 ≤ 
   simp only [Finset.mem_Icc] at hi
   have hle := Nat.le_of_dvd (Nat.mul_pos (by omega) (by omega)) hdvd
   nlinarith [hi.2]
-
-theorem isSubnormal_subgroupOf_of_normal' {G : Type} [Group G] {K N M : Subgroup G} (hKN : K ≤ N)
-    (hK : (K.subgroupOf N).Normal) (hN : (N.subgroupOf M).IsSubnormal) :
-    (K.subgroupOf M).IsSubnormal := by
-  refine Subgroup.IsSubnormal.trans (H := K.subgroupOf M) (K := N.subgroupOf M)
-    (fun x hx => hKN hx) ?_ hN
-  refine Subgroup.Normal.isSubnormal ⟨fun x hx y => ?_⟩
-  have hx' : ((x : ↥M) : G) ∈ K := hx
-  have hxN : ((x : ↥M) : G) ∈ N := hKN hx'
-  have hyN : ((y : ↥M) : G) ∈ N := y.2
-  exact hK.conj_mem ⟨((x : ↥M) : G), hxN⟩ hx' ⟨((y : ↥M) : G), hyN⟩
 
 theorem kZero_mem_thetaComponents {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     {E : Subgroup G} {t : MulAut E} (hq : CFSG.IsQuasisimple ↥(kZero p E t)) :
@@ -137,10 +127,10 @@ theorem pair_cases_dich (hS : SchreierFor InCatalog) (hRe : Sec13Reinst) (hLift 
   have hLt' : KFLiftAt p E t := hLt
   have hLs' : KFLiftAt p E s := hLs
   obtain ⟨I₁, hI₁, hKI₁⟩ := exists_thetaComponentsAt_ge_of_hyp h hS he1
-    (isElementaryAbelian_of_le' hE (Subgroup.map_subtype_le _)) hetE
+    (AlphaTheory.isElementaryAbelian_of_le_alpha hE (Subgroup.map_subtype_le _)) hetE
     (kZero_le_centralizer_fixed p E t) (kZero_mem_thetaComponents hp hqt)
   obtain ⟨I₂, hI₂, hKI₂⟩ := exists_thetaComponentsAt_ge_of_hyp h hS he1
-    (isElementaryAbelian_of_le' hE (Subgroup.map_subtype_le _)) hesE
+    (AlphaTheory.isElementaryAbelian_of_le_alpha hE (Subgroup.map_subtype_le _)) hesE
     (kZero_le_centralizer_fixed p E s) (kZero_mem_thetaComponents hp hqs)
   by_cases hI : I₁ = I₂
   · subst hI

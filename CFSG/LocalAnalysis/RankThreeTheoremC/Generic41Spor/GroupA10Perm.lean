@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -122,7 +123,7 @@ theorem card_A10 : Nat.card A10 = 1814400 := by
 
 theorem factorization_A10 : (Nat.card A10).factorization 5 = 2 := by
   rw [card_A10, show (1814400 : ℕ) = 5 ^ 2 * 72576 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -155,23 +156,6 @@ theorem zpowers_pow_eq {G : Type} [Group G] {x : G} (hx : orderOf x = 5) {j : �
       rw [← pow_mul, pow_eq_pow_mod _ hx5, hm, pow_one]
     have h := pow_mem (mem_zpowers (x ^ j)) m
     rwa [this] at h
-
-theorem eq_zpowers_of_card_five {G : Type} [Group G] {L : Subgroup G} (hL : Nat.card L = 5)
-    {x : G} (hxL : x ∈ L) (hx1 : x ≠ 1) : L = zpowers x := by
-  have : Finite L := Nat.finite_of_card_ne_zero (by rw [hL]; norm_num)
-  have hord : orderOf x = 5 := by
-    have h1 : orderOf x ∣ 5 := hL ▸ Subgroup.orderOf_dvd_natCard L hxL
-    rcases (Nat.dvd_prime Nat.prime_five).1 h1 with h | h
-    · exact absurd (orderOf_eq_one_iff.1 h) hx1
-    · exact h
-  symm
-  apply Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr hxL)
-  rw [Nat.card_zpowers, hord, hL]
-
-theorem card_zpowers_of_pow_eq {G : Type} [Group G] {x : G} (hx : x ^ 5 = 1) (hx1 : x ≠ 1) :
-    Nat.card (zpowers x) = 5 := by
-  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  rw [Nat.card_zpowers, orderOf_eq_prime hx hx1]
 
 theorem orderOf_eq_five {G : Type} [Group G] {x : G} (hx : x ^ 5 = 1) (hx1 : x ≠ 1) :
     orderOf x = 5 := by
@@ -462,3 +446,15 @@ theorem a10_orbits : ∀ (K : Type) [Group K] [Finite K], IsA10Type 5 K → A10L
   exact A10Perm.lineOrbitsAt_of_equiv ψ (S : Subgroup K) A10Perm.S₀ hψ A10Perm.lineOrbitsAt_A10
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Perm
+open Subgroup
+open Equiv
+open Equiv.Perm
+
+public theorem spt_ν₂_mem : ν₂ ∈ normalizer (S₀ : Set A10) :=
+  mem_normalizer_of_mem_list (by simp)
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Perm

@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.Recognition.McLMultiplier
 public import CFSG.Sporadic.Recognition.McLMultiplierGlue
 public import Certificates.Certificate6107
+import Certificates.Kernel.McLMult.Facts
+import Certificates.Kernel.McLMult.Ident
 
 public section
 
@@ -15,30 +17,18 @@ theorem mclMatFacts_of_certificate :
       mclEvalY mclSurjA = mA ∧ mclEvalY mclSurjB = mB :=
   Certificates.certificate6107.1
 
-theorem mk_mclCommW_of_certificate (i : Fin 6) :
-    PresentedGroup.mk (wordSet mclRels) (mclCommW i) = PresentedGroup.of i :=
-  Certificates.certificate6107.2.1 i
-
-theorem card_presentedCover_le_of_certificate :
-    Finite MclCover ∧ Nat.card MclCover ≤ 2694384000 :=
-  Certificates.certificate6107.2.2.1
-
-theorem three_dvd_orderOf_mclR0_of_certificate :
-    3 ∣ orderOf (PresentedGroup.mk _ (FreeGroup.mk mclR0) : MclCover) :=
-  Certificates.certificate6107.2.2.2
-
 theorem card_presentedGroup_le_of_certificate :
     Finite (PG 6 mclRels) ∧ Nat.card (PG 6 mclRels) ≤ 898128000 :=
-  card_presentedGroup_le_of_cover card_presentedCover_le_of_certificate
-    three_dvd_orderOf_mclR0_of_certificate mk_mclCommW_of_certificate
+  card_presentedGroup_le_of_cover CertificateChecks.KernelMcLMult.card_mclCover_le
+    CertificateChecks.KernelMcLMult.three_dvd_orderOf_mclR0 CertificateChecks.KernelMcLMult.mk_mclCommW
 
 section Multiplier
 
 
 theorem isPresentation_mclGen_of_certificate : IsPresentation mclGen (wordSet mclRels) :=
   isPresentation_mclGen_of mclMatFacts_of_certificate.1 mclMatFacts_of_certificate.2.2.1
-    mclMatFacts_of_certificate.2.2.2 card_presentedCover_le_of_certificate
-    three_dvd_orderOf_mclR0_of_certificate mk_mclCommW_of_certificate
+    mclMatFacts_of_certificate.2.2.2 CertificateChecks.KernelMcLMult.card_mclCover_le
+    CertificateChecks.KernelMcLMult.three_dvd_orderOf_mclR0 CertificateChecks.KernelMcLMult.mk_mclCommW
 
 theorem lift_mclCommW_of_certificate (i : Fin 6) :
     FreeGroup.lift mclGen (mclCommW i) = mclGen i :=
@@ -46,37 +36,37 @@ theorem lift_mclCommW_of_certificate (i : Fin 6) :
 
 theorem card_griessHopfMultiplier_J_of_certificate : Nat.card (griessHopfMultiplier J) = 3 :=
   card_griessHopfMultiplier_J isPresentation_mclGen_of_certificate lift_mclCommW_of_certificate
-    card_presentedCover_le_of_certificate three_dvd_orderOf_mclR0_of_certificate
+    CertificateChecks.KernelMcLMult.card_mclCover_le CertificateChecks.KernelMcLMult.three_dvd_orderOf_mclR0
 
 theorem card_griessHopfMultiplier_McL_of_certificate :
     Nat.card (griessHopfMultiplier CFSG.Blueprint.NativeSporadic.McL) = 3 :=
   card_griessHopfMultiplier_McL isPresentation_mclGen_of_certificate lift_mclCommW_of_certificate
-    card_presentedCover_le_of_certificate three_dvd_orderOf_mclR0_of_certificate
+    CertificateChecks.KernelMcLMult.card_mclCover_le CertificateChecks.KernelMcLMult.three_dvd_orderOf_mclR0
 
 theorem isCyclic_griessHopfMultiplier_McL_of_certificate :
     IsCyclic (griessHopfMultiplier CFSG.Blueprint.NativeSporadic.McL) :=
   isCyclic_griessHopfMultiplier_McL isPresentation_mclGen_of_certificate
-    lift_mclCommW_of_certificate card_presentedCover_le_of_certificate
-    three_dvd_orderOf_mclR0_of_certificate
+    lift_mclCommW_of_certificate CertificateChecks.KernelMcLMult.card_mclCover_le
+    CertificateChecks.KernelMcLMult.three_dvd_orderOf_mclR0
 
 theorem card_center_dvd_three_of_certificate {Q : Type} [Group Q] (hQ : Group.IsPerfect Q)
     (e : Q ⧸ Subgroup.center Q ≃* CFSG.Blueprint.NativeSporadic.McL) :
     Nat.card (Subgroup.center Q) ∣ 3 :=
   card_center_dvd_three isPresentation_mclGen_of_certificate lift_mclCommW_of_certificate
-    card_presentedCover_le_of_certificate three_dvd_orderOf_mclR0_of_certificate hQ e
+    CertificateChecks.KernelMcLMult.card_mclCover_le CertificateChecks.KernelMcLMult.three_dvd_orderOf_mclR0 hQ e
 
 theorem card_ker_dvd_three_of_certificate {E : Type} [Group E] [Group.IsPerfect E]
     (q : E →* CFSG.Sporadic.McL.J) (hq : Function.Surjective q) (hker : q.ker ≤ Subgroup.center E) :
     Nat.card q.ker ∣ 3 :=
   card_ker_dvd_three isPresentation_mclGen_of_certificate lift_mclCommW_of_certificate
-    card_presentedCover_le_of_certificate three_dvd_orderOf_mclR0_of_certificate q hq hker
+    CertificateChecks.KernelMcLMult.card_mclCover_le CertificateChecks.KernelMcLMult.three_dvd_orderOf_mclR0 q hq hker
 
 theorem exists_triple_cover_of_certificate :
     ∃ (L : Type) (_ : Group L) (_ : Finite L) (_ : Group.IsPerfect L)
       (q : L →* CFSG.Sporadic.McL.J),
       Function.Surjective q ∧ q.ker ≤ Subgroup.center L ∧ Nat.card q.ker = 3 :=
   exists_triple_cover isPresentation_mclGen_of_certificate lift_mclCommW_of_certificate
-    card_presentedCover_le_of_certificate three_dvd_orderOf_mclR0_of_certificate
+    CertificateChecks.KernelMcLMult.card_mclCover_le CertificateChecks.KernelMcLMult.three_dvd_orderOf_mclR0
 
 theorem exists_mulEquiv_of_triple_cover_of_certificate {L : Type} [Group L] [Finite L]
     [Group.IsPerfect L] (q : L →* CFSG.Sporadic.McL.J) (hq : Function.Surjective q)
@@ -84,7 +74,7 @@ theorem exists_mulEquiv_of_triple_cover_of_certificate {L : Type} [Group L] [Fin
     ∃ φ : MclCover ≃* L, q.comp φ.toMonoidHom =
       coverMap isPresentation_mclGen_of_certificate lift_mclCommW_of_certificate :=
   exists_mulEquiv_of_triple_cover isPresentation_mclGen_of_certificate
-    lift_mclCommW_of_certificate card_presentedCover_le_of_certificate q hq hker hcard
+    lift_mclCommW_of_certificate CertificateChecks.KernelMcLMult.card_mclCover_le q hq hker hcard
 
 theorem nonempty_mulEquiv_of_center_card_three_of_certificate {C₁ C₂ : Type} [Group C₁]
     [Group C₂] [Finite C₁] [Finite C₂] [Group.IsPerfect C₁] [Group.IsPerfect C₂]
@@ -93,7 +83,7 @@ theorem nonempty_mulEquiv_of_center_card_three_of_certificate {C₁ C₂ : Type}
     (hc₁ : Nat.card (Subgroup.center C₁) = 3) (hc₂ : Nat.card (Subgroup.center C₂) = 3) :
     Nonempty (C₁ ≃* C₂) :=
   nonempty_mulEquiv_of_center_card_three isPresentation_mclGen_of_certificate
-    lift_mclCommW_of_certificate card_presentedCover_le_of_certificate e₁ e₂ hc₁ hc₂
+    lift_mclCommW_of_certificate CertificateChecks.KernelMcLMult.card_mclCover_le e₁ e₂ hc₁ hc₂
 
 theorem exists_mulEquiv_of_triple_covers_of_certificate {L₁ L₂ : Type} [Group L₁] [Group L₂]
     [Finite L₁] [Finite L₂] [Group.IsPerfect L₁] [Group.IsPerfect L₂]
@@ -103,7 +93,7 @@ theorem exists_mulEquiv_of_triple_covers_of_certificate {L₁ L₂ : Type} [Grou
     (hcard₁ : Nat.card q₁.ker = 3) (hcard₂ : Nat.card q₂.ker = 3) :
     ∃ ψ : L₁ ≃* L₂, q₂.comp ψ.toMonoidHom = q₁ :=
   exists_mulEquiv_of_triple_covers isPresentation_mclGen_of_certificate
-    lift_mclCommW_of_certificate card_presentedCover_le_of_certificate q₁ q₂ hq₁ hq₂ hker₁ hker₂
+    lift_mclCommW_of_certificate CertificateChecks.KernelMcLMult.card_mclCover_le q₁ q₂ hq₁ hq₂ hker₁ hker₂
     hcard₁ hcard₂
 
 end Multiplier

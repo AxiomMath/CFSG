@@ -3,6 +3,10 @@ module
 
 public import Certificates.Kernel.Sporadic.Q3A.Glue3
 public import CFSG.Sporadic.SuzRecog.Q3AGraphBase
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -19,16 +23,16 @@ theorem ds_parts {k : Nat} (hds : dsChk k = true) :
     ∀ a < dlK k, posK k a < 486 ∧ dsK k a = actK (cA (rtK k)) (n0K (posK k a)) ∧
       vdK (dsK k a) + 1 = rdK k := by
   unfold dsChk at hds
-  rw [sB, sB, sB, band, band] at hds
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff] at hds
   obtain ⟨h1, h2, h3⟩ := hds
-  refine ⟨nbeq.1 h1, fun a ha => nblt.1 (allN_get h2 (by change a < dlK k - 1; omega)),
+  refine ⟨CFSG.beq_eq_true.1 h1, fun a ha => CFSG.blt_eq_true.1 (allN_get h2 (by change a < dlK k - 1; omega)),
     fun a ha => ?_⟩
   have := allN_get h3 ha
-  rw [sB, band, sB, band] at this
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.bAnd_iff, CFSG.KS.PF.strictB_eqP, CFSG.KS.bAnd_iff] at this
   obtain ⟨h4, h5, h6⟩ := this
-  have e6 := nbeq.1 h6
-  rw [← nbeq.1 h5] at e6
-  exact ⟨nblt.1 h4, nbeq.1 h5, e6⟩
+  have e6 := CFSG.beq_eq_true.1 h6
+  rw [← CFSG.beq_eq_true.1 h5] at e6
+  exact ⟨CFSG.blt_eq_true.1 h4, CFSG.beq_eq_true.1 h5, e6⟩
 
 theorem vdK_lt {y : Nat} (h : vdK y ≠ 4) : y < 22880 := by
   rw [vdK_eq] at h
@@ -61,7 +65,7 @@ omit hv hf in
 theorem dist202 : ∀ t < 486, vdK (actK (cA 202) (n0K t)) = 2 := by
   have h := all_of_count (ds_parts (hds 2 (by norm_num))).1
   intro t ht
-  have : Nat.succ (vdK (actK (cA 202) (n0K t))) = 3 := nbeq.1 (h t ht)
+  have : Nat.succ (vdK (actK (cA 202) (n0K t))) = 3 := CFSG.beq_eq_true.1 (h t ht)
   omega
 
 theorem rootDist_vals : rootDist 0 = 0 ∧ rootDist 1 = 2 ∧ rootDist 2 = 2 ∧ rootDist 10 = 1 ∧
@@ -137,12 +141,12 @@ theorem downSet_eq {k : Nat} (hk : k < 3) :
       fun t => actK (cA (rtK k)) (n0K t)) = (List.range (dlK k)).map (posK k) := by
     rw [List.filter_congr (q := fun t => Nat.beq (Nat.succ (vdK (actK (cA (rtK k)) (n0K t))))
         (rdK k)) fun t _ => by
-      rw [Function.comp_apply, vDist_eq hv hf hds, rootDist_rt hv hf hds hk, beqN]]
+      rw [Function.comp_apply, vDist_eq hv hf hds, rootDist_rt hv hf hds hk, CFSG.KC.NatBuckets.beqN]]
     refine filter_range_eq (pairwise_of_succ hs) (fun x hx => ?_) ?_
     · obtain ⟨a, ha, rfl⟩ := List.mem_map.1 hx
       have ha' := List.mem_range.1 ha
       obtain ⟨h1, h2, h3⟩ := hm a ha'
-      refine ⟨h1, nbeq.2 ?_⟩
+      refine ⟨h1, CFSG.beq_eq_true.2 ?_⟩
       rw [← h2]
       exact h3
     · rw [← countK_eq, hc, List.length_map, List.length_range]
@@ -189,21 +193,21 @@ theorem forestOK_true : forestOK = true := by
   · rw [eqA_P (p_comp (pX hs) pRho) (p_comp pRho (pX hs))]
     obtain rfl | rfl : s = 0 ∨ s = 1 := by omega
     · have h := kX0
-      rw [band] at h
+      rw [CFSG.KS.bAnd_iff] at h
       rw [XK0]
       exact h.1
     · have h := kX1
-      rw [band] at h
+      rw [CFSG.KS.bAnd_iff] at h
       rw [XK1]
       exact h.1
   · rw [OddCore.inM_eq (pX hs).1 (pX hs).2]
     obtain rfl | rfl : s = 0 ∨ s = 1 := by omega
     · have h := kX0
-      rw [band] at h
+      rw [CFSG.KS.bAnd_iff] at h
       rw [XK0]
       exact h.2
     · have h := kX1
-      rw [band] at h
+      rw [CFSG.KS.bAnd_iff] at h
       rw [XK1]
       exact h.2
   · obtain ⟨h1, h2, h3, h4⟩ := fr_parts hf hi
@@ -277,18 +281,18 @@ theorem hasChild_of {k a b : Nat} (hb : b < dlK k) (h0 : b ≠ 0) (ha : parK k b
   cases h : allN (dlK k) (fun b => Bool.not (bAnd(Bool.not (Nat.beq b 0), Nat.beq (parK k b) a)))
   · rfl
   · have := allN_get h hb
-    rw [nbeq_false h0, ha, Nat.beq_refl] at this
+    rw [CFSG.KC.SlpM.chk_beq_false h0, ha, Nat.beq_refl] at this
     exact absurd this (by decide)
 
 omit hv hf hds in
 theorem ci_eq {k a : Nat} (hci : ciSl k a = true) (hg : k < 2 ∨ hasChild k a = true) :
     ciK k a = cIA (dsK k a) := by
   unfold ciSl at hci
-  rw [bIf_eq, ite_eq_left] at hci
-  · exact nbeq.1 hci
-  · rw [bIf_eq]
+  rw [Orb.bIf_eq, ite_eq_left] at hci
+  · exact CFSG.beq_eq_true.1 hci
+  · rw [Orb.bIf_eq]
     rcases hg with hg | hg
-    · rw [ite_eq_left (nblt.2 hg)]
+    · rw [ite_eq_left (CFSG.blt_eq_true.2 hg)]
     · split_ifs
       · rfl
       · exact hg
@@ -320,8 +324,8 @@ theorem span_ok {k : Nat} (hk : k < 3) (hci : ∀ a < dlK k, ciSl k a = true)
   have hsh : ∀ b < dlK k, b ≠ 0 → parK k b < dlK k ∧ depK k (parK k b) < depK k b := by
     intro b hb h0
     have := allN_get (allN_get kShape hk) hb
-    rw [bIf_eq, ite_eq_right (by rw [nbeq]; exact h0), sB, band] at this
-    exact ⟨nblt.1 this.1, nblt.1 this.2⟩
+    rw [Orb.bIf_eq, ite_eq_right (by rw [CFSG.beq_eq_true]; exact h0), CFSG.KS.PF.strictB_eqP, CFSG.KS.bAnd_iff] at this
+    exact ⟨CFSG.blt_eq_true.1 this.1, CFSG.blt_eq_true.1 this.2⟩
   unfold spanCheck
   rw [spanPin_rt hk]
   simp only [Bool.and_eq_true, beq_iff_eq, CFSG.Monster.B.Co2.allLt_iff, Bool.or_eq_true,
@@ -341,12 +345,12 @@ theorem span_ok {k : Nat} (hk : k < 3) (hci : ∀ a < dlK k, ciSl k a = true)
   rw [← ci_eq (hci _ hp) (Or.inr hc)]
   have h := hsp _ hp
   unfold spSl at h
-  rw [bIf_eq, ite_eq_left hc, sB] at h
+  rw [Orb.bIf_eq, ite_eq_left hc, CFSG.KS.PF.strictB_eqP] at h
   have := allN_get h hb
-  rw [bIf_eq, ite_eq_left] at this
+  rw [Orb.bIf_eq, ite_eq_left] at this
   · exact this
-  · rw [band, nbeq]
-    exact ⟨by rw [nbeq_false h0]; rfl, rfl⟩
+  · rw [CFSG.KS.bAnd_iff, CFSG.beq_eq_true]
+    exact ⟨by rw [CFSG.KC.SlpM.chk_beq_false h0]; rfl, rfl⟩
 
 theorem spanOK_true (hci : ∀ k < 3, ∀ a < dlK k, ciSl k a = true)
     (hsp : ∀ k < 3, ∀ a < dlK k, spSl k a = true) : spanOK = true := by

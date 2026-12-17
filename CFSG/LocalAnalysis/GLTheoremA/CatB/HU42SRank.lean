@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.U42CatDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.YS11U62Rank
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.D4XFRank
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I264bU52
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -14,17 +15,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.RankThree.PerfectCover
 open CFSG.Blueprint.Multiplier CFSG.Assembly.LowTwoRank
 open CFSG.LocalAnalysis.GLTheoremA.CatB.HU42S
 
-theorem card_mult_zmod (a : ℕ) : Nat.card (Multiplicative (ZMod a)) = a := by
-  rw [← Nat.card_congr (Multiplicative.ofAdd : ZMod a ≃ Multiplicative (ZMod a))]
-  exact Nat.card_zmod a
-
-theorem card_generic_exceptional (t : StatedLieTag) (n p f : ℕ) :
-    Nat.card (generic t n p f × exceptional t n p f) =
-      (genericOrders t n p f).1 * (genericOrders t n p f).2 *
-        ((exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2) := by
-  rw [Nat.card_prod]
-  simp only [generic, exceptional, Nat.card_prod, card_mult_zmod]
-
 theorem hopf_card_of_model (hGA : CFSG.Open.GriessAllModelsStatement) {S : Type} [Group S]
     {t : StatedLieTag} {n p f : ℕ} (hm : CFSG.Models.LieModel S t n p f) :
     commutator S = ⊤ ∧ Nat.card (hopfMultiplier S) =
@@ -33,7 +23,7 @@ theorem hopf_card_of_model (hGA : CFSG.Open.GriessAllModelsStatement) {S : Type}
   obtain ⟨hc, ⟨e⟩⟩ := hGA S t n p f hm
   refine ⟨hc, ?_⟩
   rw [← Nat.card_congr (hopfMultiplierEquivGriess S).toEquiv, Nat.card_congr e.toEquiv,
-    card_generic_exceptional]
+    CFSG.GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional']
 
 theorem card_hopf_omegaPlus_two (hGA : CFSG.Open.GriessAllModelsStatement) {S : Type} [Group S]
     (hm : CFSG.Models.LieModel S .POmegaPlus 4 2 1) :
@@ -95,7 +85,7 @@ theorem u42RankAt_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) : U42Rank
   ·
     obtain ⟨q, hv, hq2, ⟨e⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.lieIndex_isD4two
       (⟨i, hD, ⟨eS⟩⟩ : catalogIs (Q ⧸ Subgroup.center Q) S9.isD4two)
-    obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+    obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
       (hq2.trans (by norm_num))
     have hm : CFSG.Models.LieModel (Q ⧸ Subgroup.center Q) .POmegaPlus 4 2 1 := by
       have := CFSG.Models.lieModel_D 4 q hv e
@@ -118,10 +108,10 @@ theorem u42RankAt_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) : U42Rank
   ·
     obtain ⟨q, hv, hq2, ⟨e⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.lieIndex_isU5two
       (⟨i, hU5, ⟨eS⟩⟩ : catalogIs (Q ⧸ Subgroup.center Q) S9.isU5two)
-    obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+    obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
       (hq2.trans (by norm_num))
     have hm : CFSG.Models.LieModel (Q ⧸ Subgroup.center Q) .PSU 5 2 1 := by
-      have := CFSG.LocalAnalysis.GLTheoremA.lieModel_twistedA' 4 q hv e
+      have := lieModel_twistedA_pp 4 q hv e
       rw [h1, h2] at this
       exact this
     obtain ⟨hc, hM⟩ := card_hopf_u5two hGA hm
@@ -140,12 +130,12 @@ theorem u42RankAt_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) : U42Rank
       obtain ⟨W, hW, hWc⟩ := exists_elemAbelian_lift p hp hn hE
       exact ⟨W, hW, hWc.trans hE4⟩
   ·
-    obtain ⟨q, hv, hq2, ⟨e⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.U62RankSound.lieIndex_isU6two
+    obtain ⟨q, hv, hq2, ⟨e⟩⟩ := lieIndex_u6two
       (⟨i, hU6, ⟨eS⟩⟩ : catalogIs (Q ⧸ Subgroup.center Q) S9.isU6two)
-    obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+    obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
       (hq2.trans (by norm_num))
     have hm : CFSG.Models.LieModel (Q ⧸ Subgroup.center Q) .PSU 6 2 1 := by
-      have := CFSG.LocalAnalysis.GLTheoremA.lieModel_twistedA' 5 q hv e
+      have := lieModel_twistedA_pp 5 q hv e
       rw [h1, h2] at this
       exact this
     obtain ⟨hc, hM⟩ := card_hopf_u6two hGA hm

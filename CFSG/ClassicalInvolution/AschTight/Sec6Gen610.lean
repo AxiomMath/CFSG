@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen69
 public import CFSG.ClassicalInvolution.AschTight.Sec6GenCyc66
 public import CFSG.ClassicalInvolution.AschTight.Sec6GenTargets
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -109,7 +110,7 @@ theorem eta_acts_of_cyc66 [Finite G] (hΩ : HypOmegaGen Ω)
     obtain ⟨R₁, hR₁, hTR₁⟩ := IsSylow2In.exists_ge hT2 (inf_le_left : J ⊓ (S : Subgroup G) ≤ J)
     have hR₁card : Nat.card R₁ = 2 * Nat.card U := by rw [← hcard, hR₁.natCard_eq hR₀J]
     have hUT : U ≤ J ⊓ (S : Subgroup G) := le_inf hUJ hUS
-    rcases eq_or_eq_of_natCard_eq_two_mul hUT hTR₁ hR₁card with hT | hT
+    rcases eq_or_eq_of_between hUT hTR₁ hR₁card with hT | hT
     ·
       obtain ⟨V₀, hV₀η, hV₀J⟩ := exists_mem_of_mem_etaSet hΩ hηS' hJ ⟨hU, hUS⟩ hUJ
       have hV₀U : V₀ ∈ USet Ω := (hηS'.1 hV₀η).1

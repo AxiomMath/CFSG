@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2InLD6GenAux
+import CFSG.Mathlib.Logic.Equiv.Defs
 
 public section
 
@@ -55,14 +56,6 @@ private theorem qd6g_perm_part (σ : Equiv.Perm (Fin 6)) :
       have hgeq : g = (g * hτ⁻¹) * hτ := by group
       rw [hgeq]
       exact mul_mem hg'W hτW
-
-private theorem qd6g_pair_perm (a b : Fin 6) (hab : a ≠ b) :
-    ∃ σ : Equiv.Perm (Fin 6), σ 4 = a ∧ σ 5 = b := by
-  obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair
-    (fun i : Fin 2 => if i = 0 then (4 : Fin 6) else 5)
-    (fun i : Fin 2 => if i = 0 then a else b)
-    (by decide) (by intro i j hij; fin_cases i <;> fin_cases j <;> simp_all)
-  exact ⟨σ, hσ 0, hσ 1⟩
 
 private theorem qd6g_prod_sign (s : Fin 6 → ZMod 3) (hs : ∀ a, s a = 1 ∨ s a = -1) :
     (∏ a, s a) = 1 ∨ (∏ a, s a) = -1 := by

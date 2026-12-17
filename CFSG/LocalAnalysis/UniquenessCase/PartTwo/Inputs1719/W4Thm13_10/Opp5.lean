@@ -183,7 +183,7 @@ theorem opp_five_eq_sup {W : Type} [CommGroup W] [Finite W]
         obtain ⟨hLK, hKL⟩ := h
         have hx2norm : x ^ 2 ∈ Subgroup.normalizer (L : Set (MulAut W)) := by
           rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-          have h := CFSG.Quasithin.B19.map_conj_map_conj L x x
+          have h := Asc81c.Pf.map_conj_map_conj L x x
           rw [show x * x = x ^ 2 from (pow_two x).symm] at h
           rw [hLK, hKL] at h
           exact h.symm

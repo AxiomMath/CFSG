@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127KBlock
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127EvenMain
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AltBig.Main
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AltBig.Sylow
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -11,34 +12,6 @@ namespace CFSG.QuasithinUnique.L246C127.AltBig
 
 open Equiv Equiv.Perm Subgroup CFSG.Open
 open scoped commutatorElement
-
-theorem isQuasisimple_alt {n : ℕ} (h5 : 5 ≤ n) :
-    CFSG.Open.IsQuasisimple (alternatingGroup (Fin n)) := by
-  have h5' : 5 ≤ Nat.card (Fin n) := by simpa using h5
-  have hs : IsSimpleGroup (alternatingGroup (Fin n)) := alternatingGroup.isSimpleGroup h5'
-  refine ⟨?_, ?_⟩
-  · have := commutator_alternatingGroup_eq_top h5'
-    exact this
-  · have hc : Subgroup.center (alternatingGroup (Fin n)) = ⊥ :=
-      alternatingGroup.center_eq_bot (by omega)
-    exact (MulEquiv.isSimpleGroup_congr
-      ((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot)).2 hs
-
-theorem nat_card_alt_three : Nat.card (alternatingGroup (Fin 3)) = 3 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.factorial]
-
-theorem alt_equiv_inj {n k : ℕ} (hn : 5 ≤ n) (hk : 5 ≤ k)
-    (e : alternatingGroup (Fin n) ≃* alternatingGroup (Fin k)) : n = k := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 (by omega)
-  have : Nontrivial (Fin k) := Fin.nontrivial_iff_two_le.2 (by omega)
-  have hc := Nat.card_congr e.toEquiv
-  rw [nat_card_alternatingGroup, nat_card_alternatingGroup] at hc
-  simp only [Nat.card_eq_fintype_card, Fintype.card_fin] at hc
-  have h1 : 2 ∣ n.factorial := Nat.dvd_factorial (by norm_num) (by omega)
-  have h2 : 2 ∣ k.factorial := Nat.dvd_factorial (by norm_num) (by omega)
-  have hfac : n.factorial = k.factorial := by omega
-  exact (Nat.factorial_inj (by omega)).1 hfac
 
 theorem core_even {m n : ℕ} (hm : 10 ≤ m) (hmev : Even m) (hn3 : 3 ≤ n) (hnodd : Odd n)
     {T K : Subgroup ↥(alternatingGroup (Fin m))} (hT : CFSG.QuasithinUnique.IsSylowTwoOf T ⊤)
@@ -64,14 +37,14 @@ theorem core_even {m n : ℕ} (hm : 10 ≤ m) (hmev : Even m) (hn3 : 3 ≤ n) (h
   · subst h3
     have hc : Nat.card ↥(K.map (alternatingGroup (Fin m)).subtype) = 3 := by
       rw [Nat.card_congr hKn.toEquiv]
-      exact nat_card_alt_three
+      exact CFSG.Quasithin.C1GN.alt3_card
     exact no_three_subnormal p (by simpa using (by omega : 6 ≤ m)) hB hKY hsub' hc
   · have hq : CFSG.Open.IsQuasisimple ↥(K.map (alternatingGroup (Fin m)).subtype) :=
-      open_isQuasisimple_of_mulEquiv hKn.symm (isQuasisimple_alt h5)
+      RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv hKn.symm (LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.isQuasisimple_alternatingGroup h5)
     have hcomp : IsComponentOf (K.map (alternatingGroup (Fin m)).subtype)
         ((K ⊔ T).map (alternatingGroup (Fin m)).subtype) := ⟨hKY, hsub', hq⟩
     obtain ⟨k, hkev, hk5, -, ⟨ek⟩⟩ := structure_component p hcard hYA hB hcomp
-    have hnk : n = k := alt_equiv_inj h5 hk5 (hKn.symm.trans ek)
+    have hnk : n = k := LocalAnalysis.GLTheoremB.Prop95Iv.alt_deg_eq h5 hk5 (hKn.symm.trans ek)
     subst hnk
     exact (Nat.not_even_iff_odd.2 hnodd) hkev
 

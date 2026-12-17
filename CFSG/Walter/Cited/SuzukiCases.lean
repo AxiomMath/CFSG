@@ -4,6 +4,8 @@ public import CFSG.Walter.Cited.SuzukiHyp
 public import CFSG.Walter.Cited.PSL2Small
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FinalTheorem
 public import CFSG.GroupTheory.CentralizerMap
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,7 +47,7 @@ theorem exists_normal_of_card_three (K : Type) [Field K] [Finite K] {p f : ℕ} 
     norm_num
   have hsub : Subsingleton (Sylow 2 L) := by
     refine subsingleton_sylow_two_of_card_twelve hL12 fun u hu => ?_
-    have hmap := CFSG.centralizer_singleton_map e u
+    have hmap := map_centralizer_singleton_eq e u
     rw [← Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective, hmap]
     exact card_centralizer_of_card_three K hK hp hf h3 (by rw [MulEquiv.orderOf_eq, hu])
   obtain ⟨P⟩ : Nonempty (Sylow 2 L) := inferInstance
@@ -81,7 +83,7 @@ theorem not_pgl2 (K : Type) [Field K] [Finite K] (hK : IsOddPrimePower (Nat.card
     exact hp.pow
   have h8 : 8 ∣ Nat.card L := by
     rw [Nat.card_congr e.toEquiv, pgl2_card_formula]
-    exact Dvd.dvd.mul_left (eight_dvd_sq_sub_one hodd) _
+    exact Dvd.dvd.mul_left (Nat.eight_dvd_sq_sub_one_of_odd hodd) _
   exact h8.trans (Subgroup.card_subgroup_dvd_card L)
 
 theorem card_eq_three_or_five (K : Type) [Field K] [Finite K] {p f : ℕ} [Fact p.Prime]
@@ -99,7 +101,7 @@ theorem card_eq_three_or_five (K : Type) [Field K] [Finite K] {p f : ℕ} [Fact 
     rintro _ ⟨x, hx, rfl⟩
     exact Subgroup.mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hx))
-  have hmap := CFSG.centralizer_singleton_map e t'
+  have hmap := map_centralizer_singleton_eq e t'
   rw [show e t' = t from e.apply_symm_apply t] at hmap
   have hCP : IsMulCommutative (Subgroup.centralizer ({t} : Set PSL(2, K))) := by
     rw [← hmap]

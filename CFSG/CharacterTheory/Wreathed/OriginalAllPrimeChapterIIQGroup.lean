@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeNFactsBasic
 public import CFSG.GroupTheory.QuasiDihedralFusion.InvolutionCentralizer
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 

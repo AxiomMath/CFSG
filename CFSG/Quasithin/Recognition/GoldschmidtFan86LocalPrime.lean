@@ -18,11 +18,11 @@ theorem exists_pow_apply_eq {p : ℕ} (hp : p.Prime) (hΩ : Nat.card Ω = p) {σ
   have := Fintype.ofFinite Ω
   rw [Nat.card_eq_fintype_card] at hΩ
   have hcyc : σ.IsCycle := Perm.isCycle_of_prime_order'' (by rw [hΩ]; exact hp) (by rw [hσ, hΩ])
-  have hsupp : σ.support = Finset.univ := by
+  have hsupp : σ.supportFinset = Finset.univ := by
     apply Finset.eq_univ_of_card
     rw [← hcyc.orderOf, hσ, hΩ]
   have hmove : ∀ x, σ x ≠ x := fun x =>
-    Equiv.Perm.mem_support.1 (by rw [hsupp]; exact Finset.mem_univ x)
+    Equiv.Perm.mem_supportFinset_iff.1 (by rw [hsupp]; exact Finset.mem_univ x)
   exact hcyc.exists_pow_eq (hmove a) (hmove b)
 
 theorem conj_pow_of_frobenius {p : ℕ} (hp : p.Prime) (hΩ : Nat.card Ω = p)

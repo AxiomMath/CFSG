@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitarySixNineTwoFree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -10,16 +13,6 @@ open Subgroup CFSG.Blueprint CFSG.GH74.Uniqueness.Bender
 
 attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
   instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem comm_mem_mul_of_comm_mem {G : Type*} [Group G] {T₁ A₁ : Subgroup G} {a b : G}
-    (haA : a ∈ normalizer (A₁ : Set G))
-    (ha : ∀ y ∈ T₁, a * y * a⁻¹ * y⁻¹ ∈ A₁) (hb : ∀ y ∈ T₁, b * y * b⁻¹ * y⁻¹ ∈ A₁) :
-    ∀ y ∈ T₁, (a * b) * y * (a * b)⁻¹ * y⁻¹ ∈ A₁ := by
-  intro y hy
-  have e : (a * b) * y * (a * b)⁻¹ * y⁻¹ =
-      (a * (b * y * b⁻¹ * y⁻¹) * a⁻¹) * (a * y * a⁻¹ * y⁻¹) := by group
-  rw [e]
-  exact mul_mem ((mem_normalizer_iff.mp haA _).mp (hb y hy)) (ha y hy)
 
 theorem comm_mem_inv_of_comm_mem {G : Type*} [Group G] {T₁ A₁ : Subgroup G} {a : G}
     (haT : a ∈ normalizer (T₁ : Set G)) (ha : ∀ y ∈ T₁, a * y * a⁻¹ * y⁻¹ ∈ A₁) :
@@ -49,11 +42,11 @@ theorem mem_sup_of_forall_comm_mem_of_card_sylow
   have hN : ∀ m ∈ szT₁ L T ⊔ zpowers t, ∀ y ∈ szT₁ L T, m * y * m⁻¹ * y⁻¹ ∈ szA₁ (szT₁ L T) := by
     intro m hm
     obtain ⟨w, hw, z, hz, rfl⟩ := exists_mul_eq_of_mem_sup_zpowers h.mem_centralizer_szT₁ hm
-    refine comm_mem_mul_of_comm_mem (hTA w (szT₁_le_left L T hw)) (fun y hy => ?_)
+    refine comm_mem_mul (hTA w (szT₁_le_left L T hw)) (fun y hy => ?_)
       (fun y hy => ?_)
     · rw [hA₁comm]
       exact commutator_mem_commutator hw hy
-    · rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with hz1 | hz1
+    · rcases mem_zpowers_of_sq h.sq_eq_one hz with hz1 | hz1
       · rw [hz1]; simp
       · rw [hz1, ← mem_centralizer_iff.mp h.mem_centralizer_szT₁ y hy]
         simp
@@ -67,12 +60,12 @@ theorem mem_sup_of_forall_comm_mem_of_card_sylow
     | zero => intro y _; simp
     | succ j ih =>
       rw [pow_succ]
-      exact comm_mem_mul_of_comm_mem (hTA _ (pow_mem hsT j)) ih hs
+      exact comm_mem_mul (hTA _ (pow_mem hsT j)) ih hs
   have hv₀2' : v₀ ^ 2 ∈ szT₁ L T ⊔ zpowers t := by rw [hv₀2]; exact one_mem _
   have hm := h.mul_inv_mem_of_sq_mem_of_card_sylow hS2 (pow_mem hsT n) hv₀T hn2 hv₀2' hn hv₀S
   have hmT : s ^ n * v₀⁻¹ ∈ T := hT₁tT hm
   have hminv := comm_mem_inv_of_comm_mem (hTN₁ hmT) (hN _ hm)
-  have hv₀ := comm_mem_mul_of_comm_mem (hTA _ (inv_mem hmT)) hminv (hpow n)
+  have hv₀ := comm_mem_mul (hTA _ (inv_mem hmT)) hminv (hpow n)
   obtain ⟨y, hy, hyv⟩ := h.exists_comm_not_mem_of_outer_of_card_sylow hS2 hv₀T hv₀2 hv₀S
   have e : (s ^ n * v₀⁻¹)⁻¹ * s ^ n = v₀ := by group
   rw [e] at hv₀
@@ -153,22 +146,22 @@ theorem exists_eq_of_comm_mem_of_card_sylow (hU : U3U1Data G L f t T R₂ U₁) 
     (hxT : ∀ y ∈ szT₁ L T, x * y * x⁻¹ * y⁻¹ ∈ R₂) : ∃ u ∈ U₁, x = u ∨ x = u * t := by
   obtain ⟨-, -, -, hTN₁, -, -, -⟩ := h.start_of_card_sylow hS2
   have hTU := hU.le_normalizer h hS2 hR
-  obtain ⟨u, hu, s, hs, rfl⟩ := exists_mul_eq_of_mem_sup_of_le_normalizer hTU hx
+  obtain ⟨u, hu, s, hs, rfl⟩ := linodd_mem_sup_decomp hTU hx
   have hsT : ∀ y ∈ szT₁ L T, s * y * s⁻¹ * y⁻¹ ∈ szA₁ (szT₁ L T) := by
     intro y hy
     have hsy : s * y * s⁻¹ ∈ szT₁ L T := (mem_normalizer_iff.mp (hTN₁ hs) y).mp hy
     rw [← hR.inf]
     refine mem_inf.mpr ⟨mul_mem hsy (inv_mem hy), ?_⟩
     have h1 := hxT y hy
-    have h2 := hU.comm_mem u hu _ (hU.le (mem_sup_left hsy))
+    have h2 := hU.comm_mem u hu _ (hU.le (Subgroup.mem_sup_left hsy))
     have e : s * y * s⁻¹ * y⁻¹ = (u * (s * y * s⁻¹) * u⁻¹ * (s * y * s⁻¹)⁻¹)⁻¹ *
         ((u * s) * y * (u * s)⁻¹ * y⁻¹) := by group
     rw [e]
     exact mul_mem (inv_mem h2) h1
   have hsS := h.mem_sup_of_forall_comm_mem_of_card_sylow hS2 hv₀T hv₀2 hv₀S hs hsT
   obtain ⟨y, hy, z, hz, hyz⟩ := exists_mul_eq_of_mem_sup_zpowers h.mem_centralizer_szT₁ hsS
-  refine ⟨u * y, mul_mem hu (hU.le (mem_sup_left hy)), ?_⟩
-  rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with hz1 | hz1
+  refine ⟨u * y, mul_mem hu (hU.le (Subgroup.mem_sup_left hy)), ?_⟩
+  rcases mem_zpowers_of_sq h.sq_eq_one hz with hz1 | hz1
   · left; rw [← hyz, hz1]; group
   · right; rw [← hyz, hz1]; group
 
@@ -189,7 +182,7 @@ theorem exists_comm_not_mem_sup_of_card_sylow (hU : U3U1Data G L f t T R₂ U₁
   push Not at hall
   obtain ⟨y, hy, hyv⟩ := h.exists_comm_not_mem_of_outer_of_card_sylow hS2 hv₀T hv₀2 hv₀S
   apply hyv
-  obtain ⟨z, hz, hzy⟩ := hU.exists_inv_comm_mul_mem hR (mem_sup_left (T := R₂) hy)
+  obtain ⟨z, hz, hzy⟩ := hU.exists_inv_comm_mul_mem hR (Subgroup.mem_sup_left (T := R₂) hy)
   have hτz : z * t * z⁻¹ * t⁻¹ ∈ U₁ :=
     layers_comm_mem (fun x hx => (mem_normalizer_iff.mp htU x).mp hx) hz
   set m := (z * t * z⁻¹ * t⁻¹)⁻¹ * y with hm
@@ -231,7 +224,7 @@ theorem mem_iff_forall_comm_of_card_sylow (hU : U3U1Data G L f t T R₂ U₁) (h
   obtain ⟨htT, -⟩ := h.start_of_card_sylow hS2
   constructor
   · intro hx
-    refine ⟨mem_sup_left (hU.le (mem_sup_right hx)), fun a ha b hb => ?_⟩
+    refine ⟨Subgroup.mem_sup_left (hU.le (Subgroup.mem_sup_right hx)), fun a ha b hb => ?_⟩
     exact (mem_centralizer_iff.mp (hU.le_centralizer (hcomm a ha b hb)) x hx)
   · rintro ⟨hx, hxc⟩
     have hxR : ∀ r ∈ R₂, x * r = r * x := by
@@ -239,15 +232,15 @@ theorem mem_iff_forall_comm_of_card_sylow (hU : U3U1Data G L f t T R₂ U₁) (h
         rw [Subgroup.commutator_le]
         intro a ha b hb
         rw [mem_centralizer_singleton_iff, commutatorElement_def]
-        exact (hxc a (mem_sup_left ha) b (mem_sup_left hb)).symm
+        exact (hxc a (Subgroup.mem_sup_left ha) b (Subgroup.mem_sup_left hb)).symm
       intro r hr
       rw [← hU.commutator_eq] at hr
       exact (mem_centralizer_singleton_iff.mp (hle hr)).symm
     have hxT : ∀ y ∈ szT₁ L T, x * y = y * x := by
       intro y hy
-      obtain ⟨z, hz, hzy⟩ := hU.exists_inv_comm_mul_mem hR (mem_sup_left (T := R₂) hy)
+      obtain ⟨z, hz, hzy⟩ := hU.exists_inv_comm_mul_mem hR (Subgroup.mem_sup_left (T := R₂) hy)
       have e : y = (z * t * z⁻¹ * t⁻¹) * ((z * t * z⁻¹ * t⁻¹)⁻¹ * y) := by group
-      have h1 := hxc z (mem_sup_left hz) t (mem_sup_right htT)
+      have h1 := hxc z (Subgroup.mem_sup_left hz) t (Subgroup.mem_sup_right htT)
       have h2 := hxR _ hzy
       rw [e]
       calc x * ((z * t * z⁻¹ * t⁻¹) * ((z * t * z⁻¹ * t⁻¹)⁻¹ * y)) =
@@ -297,13 +290,13 @@ theorem mem_iff_forall_comm_mem_of_card_sylow (hU : U3U1Data G L f t T R₂ U₁
   have htt : t * t = 1 := by rw [← sq, hR.t_sq]
   constructor
   · intro hx
-    exact ⟨mem_sup_left hx, fun a ha b hb => hU.comm_mem x hx _ (hcomm a ha b hb)⟩
+    exact ⟨Subgroup.mem_sup_left hx, fun a ha b hb => hU.comm_mem x hx _ (hcomm a ha b hb)⟩
   · rintro ⟨hx, hxc⟩
     have hxT : ∀ y ∈ szT₁ L T, x * y * x⁻¹ * y⁻¹ ∈ R₂ := by
       intro y hy
-      obtain ⟨z, hz, hzy⟩ := hU.exists_inv_comm_mul_mem hR (mem_sup_left (T := R₂) hy)
-      have hτz : z * t * z⁻¹ * t⁻¹ ∈ U₁ := hcomm z (mem_sup_left hz) t (mem_sup_right htT)
-      have h1 := hxc z (mem_sup_left hz) t (mem_sup_right htT)
+      obtain ⟨z, hz, hzy⟩ := hU.exists_inv_comm_mul_mem hR (Subgroup.mem_sup_left (T := R₂) hy)
+      have hτz : z * t * z⁻¹ * t⁻¹ ∈ U₁ := hcomm z (Subgroup.mem_sup_left hz) t (Subgroup.mem_sup_right htT)
+      have h1 := hxc z (Subgroup.mem_sup_left hz) t (Subgroup.mem_sup_right htT)
       have hxm : x * ((z * t * z⁻¹ * t⁻¹)⁻¹ * y) * x⁻¹ * ((z * t * z⁻¹ * t⁻¹)⁻¹ * y)⁻¹ ∈ R₂ :=
         mul_mem ((mem_normalizer_iff.mp (hÛR hx) _).mp hzy) (inv_mem hzy)
       have hcen : (z * t * z⁻¹ * t⁻¹) *
@@ -323,9 +316,9 @@ theorem mem_iff_forall_comm_mem_of_card_sylow (hU : U3U1Data G L f t T R₂ U₁
     · exact hu
     · exfalso
       obtain ⟨z₀, hz₀, hz₀v⟩ := hU.exists_comm_not_mem_sup_of_card_sylow h hS2 hR hv₀T hv₀2 hv₀S
-      have hv₀U : v₀ ∈ U₁ ⊔ T := mem_sup_right hv₀T
-      have hc := hcomm z₀ (mem_sup_left hz₀) v₀ hv₀U
-      have h1 := hxc z₀ (mem_sup_left hz₀) v₀ hv₀U
+      have hv₀U : v₀ ∈ U₁ ⊔ T := Subgroup.mem_sup_right hv₀T
+      have hc := hcomm z₀ (Subgroup.mem_sup_left hz₀) v₀ hv₀U
+      have h1 := hxc z₀ (Subgroup.mem_sup_left hz₀) v₀ hv₀U
       have htc : t * (z₀ * v₀ * z₀⁻¹ * v₀⁻¹) * t⁻¹ ∈ U₁ := by
         have htN : t ∈ normalizer (U₁ : Set G) :=
           hU.normalizer_le (Subgroup.le_normalizer (mem_szR_right _ _ _))

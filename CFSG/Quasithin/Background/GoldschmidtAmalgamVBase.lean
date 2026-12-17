@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.F6Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -32,7 +33,7 @@ theorem relIndex_eq_three [Finite D] {X S : Subgroup D}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := (CFSG.LieType.BorelTits.pCore_isPGroup (G := ↥X) 2).exists_card_eq
   have hcardQ : Nat.card (↥X ⧸ Open.pCore 2 ↥X) = 6 := by
-    rw [Nat.card_congr e.toEquiv, gold_card_perm_fin_three]
+    rw [Nat.card_congr e.toEquiv, card_perm_three]
   have hX : Nat.card ↥X = 3 * 2 ^ (k + 1) := by
     have := Subgroup.card_eq_card_quotient_mul_card_subgroup (Open.pCore 2 ↥X)
     rw [this, hcardQ, hk]
@@ -66,7 +67,7 @@ theorem card_eq_six_mul_pCoreOf {D : Type*} [Group D] {X : Subgroup D}
     Nat.card ↥X = 6 * Nat.card ↥(pCoreOf 2 X) := by
   obtain ⟨e⟩ := e
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Open.pCore 2 ↥X)
-  rw [Nat.card_congr e.toEquiv, gold_card_perm_fin_three] at h1
+  rw [Nat.card_congr e.toEquiv, card_perm_three] at h1
   have h2 : Nat.card ↥(pCoreOf 2 X) = Nat.card ↥(Open.pCore 2 ↥X) :=
     Nat.card_congr ((Open.pCore 2 ↥X).equivMapOfInjective X.subtype
       X.subtype_injective).toEquiv.symm

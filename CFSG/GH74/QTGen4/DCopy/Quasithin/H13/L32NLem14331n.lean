@@ -107,7 +107,7 @@ theorem caseI_norm_mem_F4 (Xc : CaseI_F4 T L V g D e)
     rintro x hx _ ⟨x', hx', rfl⟩
     exact ⟨x * x', I.mul_mem hx hx', by group⟩
 
-  have hzI : z ∈ I := (le_sup_right.trans le_sup_left : T ≤ I) (C.U_T (CFSG.Quasithin.H13.L14328.Ctx.V_le_U C.z_V_F4))
+  have hzI : z ∈ I := (le_sup_right.trans le_sup_left : T ≤ I) (C.U_T (L1447.V_le_U C.z_V_F4))
   have hOcard : O.ncard ≤ 7 := by
     have hOeq : O = Subtype.val '' _root_.conjugatesOf (⟨z, hzI⟩ : ↥I) := by
       ext w
@@ -270,7 +270,7 @@ theorem caseI_false_F4 (Xc : CaseI_F4 T L V g D e)
     intro h hh
     obtain ⟨k, hk, hk'⟩ := hconj h hh
     exact ⟨k, hk.1, hk.2.2, hk'⟩
-  obtain ⟨w, hwZ, hwV₁⟩ := IsConcreteLE.exists_of_lt C.lt
+  obtain ⟨w, hwZ, hwV₁⟩ := exists_mem_notMem_of_lt C.lt
   have hwU : w ∈ fsuU T V := (Subgroup.mem_inf.mp hwZ).1
   have hwx : y * w * y⁻¹ * w⁻¹ ∈ fsuV1 T V := by
     have hc : w * y = y * w :=

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.RankThree.PartOne.KF.F132K0Proof
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -50,15 +54,15 @@ theorem exists_exc_Kimg
     exact hQqs
   have hKcqs : IsQuasisimple ↥Kc :=
     (isQuasisimple_iff_of_surjective hKcperf (ε.subgroupMap Kc) hsurj hKcker).2 hQ'
-  obtain ⟨e₁⟩ := centerQuotientEquiv_of_surjective hKcperf (ε.subgroupMap Kc) hsurj hKcker
-  obtain ⟨e₂⟩ := exists_centerQuotient_mulEquiv (MulEquiv.subgroupCongr hKcmap)
+  obtain ⟨e₁⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv hKcperf (ε.subgroupMap Kc) hsurj hKcker
+  obtain ⟨e₂⟩ := nonempty_center_quot_mulEquiv (MulEquiv.subgroupCongr hKcmap)
   have hKcmodel : StatedClassicalModel (↥Kc ⧸ Subgroup.center ↥Kc) .PSL 2 2 f :=
-    Equivariance.statedClassicalModel_of_mulEquiv (e₁.trans e₂).symm hQmodel
+    Open.StatedAPI.statedClassicalModel_of_mulEquiv (e₁.trans e₂).symm hQmodel
   have hZKc : Subgroup.center ↥Kc = ⊥ := psl2EvenCenterTrivial_of_multipliers hGA hf3 hKcqs hKcmodel
   have hKmodel : StatedClassicalModel ↥K .PSL 2 2 f := by
     let eK : ↥Kc ≃* ↥K := Kc.equivMapOfInjective L.subtype L.subtype_injective
-    exact Equivariance.statedClassicalModel_of_mulEquiv eK
-      (Equivariance.statedClassicalModel_of_mulEquiv
+    exact Open.StatedAPI.statedClassicalModel_of_mulEquiv eK
+      (Open.StatedAPI.statedClassicalModel_of_mulEquiv
         ((QuotientGroup.quotientMulEquivOfEq hZKc).trans QuotientGroup.quotientBot) hKcmodel)
   set zL : ↥L := ⟨z, hK₀L hzK₀⟩ with hzL
   have hzp : z ^ p = 1 := by rw [← hzord]; exact pow_orderOf_eq_one z
@@ -112,7 +116,7 @@ theorem exists_exc_Kimg
   have hdec : ∀ e ∈ E, ∃ u ∈ autFixedInG E t, ∃ i : ℤ, e = u * z ^ i := by
     intro e he
     rw [hEeq] at he
-    obtain ⟨u, hu, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_commute hzcomm he
+    obtain ⟨u, hu, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hzcomm he
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
     exact ⟨u, hu, i, rfl⟩
   have hconj : ∀ v ∈ K₀, v * z * v⁻¹ = z⁻¹ → ∀ (e : G) (he : e ∈ E),
@@ -137,7 +141,7 @@ theorem exists_exc_Kimg
     calc v * (u * z ^ i) * v⁻¹ = (v * u * v⁻¹) * (v * z * v⁻¹) ^ i := by rw [conj_zpow]; group
       _ = u * (z⁻¹) ^ i := by rw [hvu, hvz]
   have hkNorm : k ∈ Subgroup.normalizer (E : Set G) := by
-    refine mem_normalizer_of_conj_mem (fun e he => ?_) (fun e he => ?_)
+    refine mem_normalizer_of_both (fun e he => ?_) (fun e he => ?_)
     · rw [hconj k hkK₀ hkz e he]
       exact (t ⟨e, he⟩).2
     · have h3 := hconj k⁻¹ (K₀.inv_mem hkK₀) hkz' e he
@@ -236,7 +240,7 @@ theorem row6_frame_kt_core (hGA : CFSG.Open.GriessAllModelsStatement)
     rw [← hyq, ← map_inv, ← map_mul, ← map_mul, su2Emb_weyl_conj σ hfix u, map_inv]
     exact map_inv _ _
   obtain ⟨Kt, hKtle, hKtmod, hKtmov, hKtcent, hKtlift, hKtimg⟩ := exists_exc_Kimg hGA h rfl hf3
-    hK₀L (kZero_le_centralizer_fixed p E r₀) hzE hzK₀ hzord hEK₀ htz hEeq hmov₀ ε hε hQperf hQqs
+    hK₀L (S13K.kZero_le_centralizer_fixed p E r₀) hzE hzK₀ hzord hEK₀ htz hEeq hmov₀ ε hε hQperf hQqs
     hQmodel hQK hzQ hnQ hn
   have hmovne : autMovedInG E r₀ ≠ ⊥ := by
     intro hbot

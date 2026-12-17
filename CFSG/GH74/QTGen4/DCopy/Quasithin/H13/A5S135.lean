@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A5S135
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5F91
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S133
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -170,7 +172,7 @@ theorem le_normalizer_conj_of_V2_F4 (h1323 : Input1323Two_F4) (h1326 : Input1326
     exact S.V2.inv_mem hmem
   have hV2g := S.V2_le_conj_V3_F4 h1326 hg hV2
   have hNV3 : V ≤ Subgroup.normalizer (conjSub g⁻¹ S.V3 : Set G) := by
-    refine le_normalizer_of_forall_conj_mem fun v hv b hb => ?_
+    refine CFSG.le_normalizer_of_conj fun v hv b hb => ?_
     have e : v * b * v⁻¹ = (v * b * v⁻¹ * b⁻¹) * b := by group
     rw [e]
     exact (conjSub g⁻¹ S.V3).mul_mem (hV2g (hcommV2 v hv b hb)) hb
@@ -321,7 +323,7 @@ theorem isPGroup_sup_of_lt_F4 (h1323 : Input1323Two_F4) (h1326 : Input1326Two_F4
   ·
     have hVgQ : conjSub g⁻¹ V ≤ pCoreOf 2 H := by
       have := conjSub_mono g⁻¹ hVQ
-      rwa [F7.conjSub_eq_of_mem_normalizer (hQn (H.inv_mem hg))] at this
+      rwa [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hQn (H.inv_mem hg))] at this
     exact hQ2.to_le (sup_le hVQ hVgQ)
   by_cases hVgQV : conjSub g⁻¹ V ≤ pCoreOf 2 H ⊔ V
   · exact hQV.to_le (sup_le le_sup_right hVgQV)
@@ -338,7 +340,7 @@ theorem isPGroup_sup_of_lt_F4 (h1323 : Input1323Two_F4) (h1326 : Input1326Two_F4
       rw [hV3eq]; exact inf_le_right
     have hV3gQ : conjSub g⁻¹ S.V3 ≤ pCoreOf 2 H := by
       have := conjSub_mono g⁻¹ hV3Q
-      rwa [F7.conjSub_eq_of_mem_normalizer (hQn (H.inv_mem hg))] at this
+      rwa [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hQn (H.inv_mem hg))] at this
     intro y hy
     by_cases hyQ : y ∈ pCoreOf 2 H
     · exact le_sup_left (a := pCoreOf 2 H) hyQ
@@ -361,7 +363,7 @@ theorem isPGroup_sup_of_lt_F4 (h1323 : Input1323Two_F4) (h1326 : Input1326Two_F4
       rw [this]
       exact Subgroup.mul_mem_sup (hV3gQ hyxQ) hx.1
 
-  obtain ⟨w, hwI, hwV1⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨w, hwI, hwV1⟩ := exists_mem_notMem_of_lt hlt
   have hwV : w ∈ V := hwI.1
   have hw3 : w ∈ S.V3 := hint hwI
   have hw1 : S.frame.ψ ⟨w, hwV⟩ ≠ 1 := by
@@ -429,7 +431,7 @@ theorem isPGroup_sup_of_lt_F4 (h1323 : Input1323Two_F4) (h1326 : Input1326Two_F4
     IsPGroup.to_sup_of_normal_left' S.isPGroup_V (F7.isPGroup_conjSub S.isPGroup_V) hN
 
   have e : conjSub (l : G)⁻¹ (V ⊔ conjSub (g * (l : G)⁻¹)⁻¹ V) = V ⊔ conjSub g⁻¹ V := by
-    rw [conjSub_sup, F7.conjSub_eq_of_mem_normalizer (Subgroup.inv_mem _ l.2), ← conjSub_mul]
+    rw [conjSub_sup, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (Subgroup.inv_mem _ l.2), ← conjSub_mul]
     congr 2
     group
   rw [← e]

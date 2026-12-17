@@ -1,6 +1,7 @@
 module
 
-public import Certificates.Certificate33101
+import Certificates.Kernel.L34Tw.Final
+public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34TwRADefs
 
 public section
 
@@ -8,11 +9,8 @@ namespace CFSG.ComponentClassification.GrSLit.L34Tw
 
 open CFSG Subgroup CFSG.ComponentClassification.PSL3Four
 
-theorem card_T0_ra : Nat.card L34Facts.T0 = 64 :=
-  L34Facts.card_T0
-
 theorem card_RA : Nat.card RA = 256 :=
-  Certificates.certificate33101.1
+  CertificateChecks.KernelLC.L34Tw.facts33101.1
 
 theorem RA_le_R : RA ≤ R := by
   rw [RA, Subgroup.closure_le]
@@ -23,9 +21,7 @@ theorem RA_le_R : RA ≤ R := by
   · exact g₅_mem_R
   · exact g₆_mem_R
 
-theorem T0_le_RA : L34Facts.T0 ≤ RA := fun _ hx => Subgroup.subset_closure (Or.inl hx)
-
 theorem RA_inf_S : RA ⊓ S = L34Facts.T0 :=
-  Certificates.certificate33101.2
+  CertificateChecks.KernelLC.L34Tw.facts33101.2
 
 end CFSG.ComponentClassification.GrSLit.L34Tw

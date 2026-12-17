@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Comp
 public import CFSG.GH74.GLS.TwoThin.DPair
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleRankOne
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -43,7 +44,7 @@ theorem exists_isPCompIn_of_mem_pCompIn_inf {G : Type} [Group G] [Finite G] {x y
     have := pow_orderOf_eq_one (⟨x, hxY⟩ : ↥Y')
     rwa [hso, ← pow_one 2] at this
   have hzx : IsPGroup 2 ↥(Subgroup.zpowers (⟨x, hxY⟩ : ↥Y')) :=
-    isPGroup_zpowers_of_pow_eq_one hx2
+    Quasithin.B2F.isPGroup_zpowers hx2
   have hle : (Subgroup.zpowers (⟨x, hxY⟩ : ↥Y')).map (barMk ↥Y') ≤ M.map (barMk ↥Y') := by
     rw [hMmap, MonoidHom.map_zpowers]
     exact (Subgroup.zpowers_le).mpr hsL
@@ -95,8 +96,8 @@ theorem exists_centralizer_lift_of_phi_fixed {G : Type} [Group G] [Finite G] (L 
   have hk : (k : G)⁻¹ * (y * (k : G) * y⁻¹) ∈ pPrimeCoreOf 2 L :=
     ⟨_, hk0, rfl⟩
   have hsq : y * y = 1 := by rw [← pow_two]; exact hy2 ▸ pow_orderOf_eq_one y
-  have hOL : pPrimeCoreOf 2 L ≤ L := pPrimeCoreOf_le L
-  obtain ⟨c, hcy, o, ho, hkc⟩ := exists_fixed_mul_of_odd (card_pPrimeCoreOf_odd L) hsq
+  have hOL : pPrimeCoreOf 2 L ≤ L := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le L
+  obtain ⟨c, hcy, o, ho, hkc⟩ := exists_fixed_mul_of_odd (Stage2.Signalizer.L52Two.odd_card_O L) hsq
     (fun o ho => ((mem_normalizer_iff.mp (mem_normalizer_pPrimeCoreOf hy)) o).mp ho) hk
   have hcL : c ∈ L := by
     have : c = (k : G) * o⁻¹ := by rw [hkc]; group
@@ -150,7 +151,7 @@ theorem exists_involution_of_isPComponent {F : Type} [Group F] [Finite F] {L' : 
     (hL' : IsPComponent 2 L') : ∃ u : F, u ∈ L' ∧ orderOf u = 2 := by
   have hq := isQuasisimple_hat_of_isPComponent hL'
   have hnotodd : ¬ Odd (Nat.card (↥L' ⧸ pPrimeCore 2 ↥L')) := fun hodd =>
-    not_isSolvable_of_isQuasisimple hq (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd)
+    RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd)
   have heven : Even (Nat.card (↥L' ⧸ pPrimeCore 2 ↥L')) := Nat.not_odd_iff_even.mp hnotodd
   have hdvd : 2 ∣ Nat.card ↥L' :=
     (even_iff_two_dvd.mp heven).trans
@@ -200,7 +201,7 @@ theorem IG_balance_fAut_nonsolv : ∀ (G : Type) [Group G] [Finite G] (x y : G),
     have hXW : X ≤ W := le_inf ((inf_le_left : X ≤ L).trans hLC.1) inf_le_right
     refine isPCompIn_two_iff.mpr ⟨hΛX.trans hXW, ?_⟩
     have hKsub : (L.subgroupOf (centralizer ({x} : Set G))).IsSubnormal :=
-      Components.mathlib_subnormal_of_chain (isPCompIn_two_iff.mp hLC).2.1
+      Open.IsSubnormal.mathlib (isPCompIn_two_iff.mp hLC).2.1
         Subgroup.IsSubnormal.top
     have hsubW : (X.subgroupOf W).IsSubnormal := by
       have h1 := isSubnormal_inf_subgroupOf hKsub (inf_le_left : W ≤ centralizer ({x} : Set G))
@@ -215,7 +216,7 @@ theorem IG_balance_fAut_nonsolv : ∀ (G : Type) [Group G] [Finite G] (x y : G),
     have h := pow_orderOf_eq_one (⟨x, hxX⟩ : ↥X)
     rwa [Subgroup.orderOf_mk, hx, ← pow_one 2] at h
   have hzx : IsPGroup 2 ↥(Subgroup.zpowers (⟨x, hxX⟩ : ↥X)) :=
-    isPGroup_zpowers_of_pow_eq_one hxX2
+    Quasithin.B2F.isPGroup_zpowers hxX2
   have hq : CFSG.IsQuasisimple (Hat L) := isQuasisimple_hat hLC
   have hr : CFSG.pRank 2 (Hat L) ≤ 1 := ((pRank_hat L).trans hrk).le
   have hxbar : fixedRestrict L hy ⟨x, hxX⟩ ∈ L' :=

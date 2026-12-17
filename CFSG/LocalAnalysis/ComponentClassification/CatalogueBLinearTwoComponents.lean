@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinear
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2PerfectSubnormal
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2PerfectOfCard
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingSymmetric
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -16,7 +17,7 @@ open CatalogueSchreierLinearTwo
 theorem perfect_le_normal_of_solvable_quotient {G : Type*} [Group G]
     (N L : Subgroup G) [N.Normal] [Group.IsSolvable (G ⧸ N)] [Group.IsPerfect L] :
     L ≤ N := by
-  have htrivial := SolvableKernelContainment.hom_eq_one
+  have htrivial := hom_eq_one
     ((QuotientGroup.mk' N).comp L.subtype)
   intro member hmember
   apply (QuotientGroup.eq_one_iff _).mp
@@ -56,7 +57,7 @@ theorem pglPSLRange_quasisimple (K : Type*) [Field K] [Finite K]
       (n := Fin 2) (R := K)).range :=
     MonoidHom.ofInjective Matrix.ProjectiveSpecialLinearGroup.toPGL_injective
   exact CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv e.symm hquasi)
+    (Open.IsQuasisimple.of_mulEquiv e.symm hquasi)
 
 theorem pgl_pComponent_classification (K : Type*) [Field K] [Finite K]
     (hodd : Odd (Nat.card K)) (p : ℕ) [Fact p.Prime]
@@ -117,7 +118,7 @@ theorem coordinateD_perfect_subnormal_classification (K : Type*) [Field K] [Fini
   have hquasiJ : CFSG.Open.IsQuasisimple J := by
     rw [hJrange]
     exact CatalogueBAlternating.quasisimple_iff_native.mp (pglPSLRange_quasisimple K hcard)
-  have hquasiL := Components.quasisimple_of_equiv restriction hquasiJ
+  have hquasiL := Open.IsQuasisimple.of_mulEquiv restriction hquasiJ
   have hbound : 5 ≤ Nat.card K := by obtain ⟨n, hn⟩ := hodd; omega
   exact ⟨hbound, hequal, CatalogueBAlternating.quasisimple_iff_native.mpr hquasiL⟩
 
@@ -139,3 +140,12 @@ theorem coordinateD_three_no_pComponent (K : Type*) [Field K] [Finite K]
   omega
 
 end CFSG.ComponentClassification.CatalogueBLinearTwo
+
+end
+
+namespace CFSG.GH74.GLS.SP.Local
+open Subgroup
+open CFSG
+open scoped Pointwise commutatorElement
+
+end CFSG.GH74.GLS.SP.Local

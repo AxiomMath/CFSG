@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.Uniqueness.Section128Arith
 public import CFSG.GH74.Uniqueness.Section128Count
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -26,7 +30,7 @@ theorem false_of_ncard_omega
       rw [h.normalizer_eq]
       exact ⟨1, c.L.one_mem, d, hd, one_mul d⟩
     exact this
-  have hprod := Sec128.card_sup_mul_card_inf_of_le_normalizer hDN
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hDN
   have hLD : Nat.card ↥(c.L ⊓ c.D) = 2 ^ n - 1 := by
     rw [inf_comm]
     exact h.k_card
@@ -43,7 +47,7 @@ theorem false_of_ncard_omega
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal c.L with hb | ht
   · have hz : c.z ∈ c.L := c.z_mem_L
     rw [hb, mem_bot] at hz
-    exact Sec128.ne_one_of_two (S.invariant.1 c.z c.hz) hz
+    exact OddStandard.Solomon75.sca_ne_one (S.invariant.1 c.z c.hz) hz
   · exact c.hL ht
 
 theorem false_of_unitary

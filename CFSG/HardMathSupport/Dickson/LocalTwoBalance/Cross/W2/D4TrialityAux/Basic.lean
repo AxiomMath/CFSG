@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TrialityThreeCore
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Families
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,30 +14,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Ti
 section Congr
 
 variable {G G' : Type*} [Group G] [Group G']
-
-theorem congr_apply' (e : G ≃* G') (x : MulAut G) (y : G') :
-    MulAut.congr e x y = e (x (e.symm y)) := rfl
-
-theorem mem_fixSub_congr (e : G ≃* G') (x : MulAut G) (y : G') :
-    y ∈ fixSub (MulAut.congr e x) ↔ e.symm y ∈ fixSub x := by
-  rw [mem_fixSub, mem_fixSub, congr_apply']
-  constructor
-  · intro h
-    have h1 := congrArg e.symm h
-    simpa using h1
-  · intro h
-    rw [h]
-    simp
-
-theorem congr_symm_congr (e : G ≃* G') (x : MulAut G) :
-    MulAut.congr e.symm (MulAut.congr e x) = x := by
-  ext y
-  simp [MulAut.congr_apply]
-
-theorem congr_congr_symm (e : G ≃* G') (g : MulAut G') :
-    MulAut.congr e (MulAut.congr e.symm g) = g := by
-  ext y
-  simp [MulAut.congr_apply]
 
 theorem coreFreeAt_congr {p : ℕ} (e : G ≃* G') {x : MulAut G} (h : CoreFreeAt p x) :
     CoreFreeAt p (MulAut.congr e x) := by

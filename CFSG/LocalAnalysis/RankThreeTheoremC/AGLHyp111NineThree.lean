@@ -26,7 +26,7 @@ theorem factor_of_compCore (hd : D1CompCore p P M H R Rbar K) :
   set π := QuotientGroup.mk' (primeComplementCore (G := H) p) with hπ
   have hKn : K.Normal := hd.red.normal_of_rankOne hd.comp hd.noncyclic
   obtain ⟨T₁, hT₁⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rbar
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hd.comp.2.1
+    (IsSubnormal.mathlib hd.comp.2.1
       Subgroup.IsSubnormal.top)
   have htop := Sylow.normalizer_sup_eq_top T₁
   rw [hT₁] at htop
@@ -111,7 +111,7 @@ theorem ReducedNongeneration.normalizer_inf_le_of_pCore (h : ReducedNongeneratio
   have hgt : g * t * g⁻¹ ∈ Subgroup.zpowers t :=
     conj_mem_zpowers_of_isCyclic (T := (Rb : Subgroup Y) ⊓ L) rfl ⟨htR, htL⟩
       ((Subgroup.mem_normalizer_iff.mp hg t).mp ⟨htR, htL⟩)
-  exact hNQ (mem_normalizer_sup_zpowers (Subgroup.mem_sup_left hgt)
+  exact hNQ (RankThree.PartTwo.Sec13.Item131bProof.mem_normalizer_sup (Subgroup.mem_sup_left hgt)
     (Subgroup.mem_sup_right (hzconj g)))
 
 end CFSG.AGLEmbedding

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.QTGen4.Recog.Ku.NStruct
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -84,7 +87,7 @@ theorem card_kuN_dvd (hCard : KuLeaf LeafCardKuA) (hComm : KuLeaf LeafIsMulCommu
     Subtype.ext (by simpa using (h.isElemAbelian_kuA hCard hComm hEq hTC hV2W).2 a.1 a.2)
   have hcard : Nat.card ↥(kuA P H) = 2 ^ 4 :=
     (h.card_kuA hCard).trans (by norm_num)
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hcomm hpow hcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) hcomm hpow hcard
   have hAut : Nat.card (MulAut ↥(kuA P H)) = 20160 := by
     rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e,
       CFSG.SectionRank.Ccomm.card_GL_zmod (p := 2) 4]
@@ -118,17 +121,6 @@ theorem z_sq (hCard : KuLeaf LeafCardKuA) (hComm : KuLeaf LeafIsMulCommutativeKu
     (hV2W : KuLeaf LeafKuV2LeKuW)
     (h : KuHyp G T M H P z) : z ^ 2 = 1 :=
   (h.isElemAbelian_kuA hCard hComm hEq hTC hV2W).2 z h.z_mem_kuA
-
-omit [Finite G] in
-theorem mem_zpowers_of_sq (hz2 : z ^ 2 = 1) {x : G} (hx : x ∈ Subgroup.zpowers z) :
-    x = 1 ∨ x = z := by
-  have hz2' : z ^ (2 : ℤ) = 1 := by simpa using hz2
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  obtain ⟨m, hm | hm⟩ : ∃ m : ℤ, k = 2 * m ∨ k = 2 * m + 1 := ⟨k / 2, by omega⟩
-  · left
-    rw [hm, zpow_mul, hz2', one_zpow]
-  · right
-    rw [hm, zpow_add_one, zpow_mul, hz2', one_zpow, one_mul]
 
 theorem card_kuN_eq (h : KuHyp G T M H P z) :
     Nat.card (kuN P H) = 384 * (kuOrb P H z).ncard := by
@@ -171,12 +163,6 @@ theorem card_kuN_eq (h : KuHyp G T M H P z) :
   congr 1
   exact (Nat.card_congr (MulAction.orbitEquivQuotientStabilizer (kuN P H) z)).symm
 
-omit [Finite G] in
-theorem conj_ne_one {n x : G} (hx : x ≠ 1) : n * x * n⁻¹ ≠ 1 := fun e => hx (by
-  have hx' : x = n⁻¹ * (n * x * n⁻¹) * n := by group
-  rw [e] at hx'
-  simpa using hx')
-
 theorem not_dvd_256 (h : KuHyp G T M H P z) : ¬ 256 ∣ Nat.card (kuN P H) := by
   intro hd
   have hd' : 2 ^ 8 ∣ Nat.card (kuN P H) := by
@@ -200,7 +186,7 @@ theorem kuOrb_sub (h : KuHyp G T M H P z) {x : G} (hx : x ∈ kuOrb P H z) :
     x ∈ kuA P H ∧ x ≠ 1 := by
   simp only [kuOrb, Set.mem_ofPred_eq] at hx
   obtain ⟨n, hn, rfl⟩ := hx
-  exact ⟨h.conj_mem_kuA hn h.z_mem_kuA, conj_ne_one h.z_ne_one⟩
+  exact ⟨h.conj_mem_kuA hn h.z_mem_kuA, ksm_sig_ne_one h.z_ne_one⟩
 
 omit [Finite G] in
 theorem kuOrb_conj {n x : G} (hn : n ∈ kuN P H) (hx : x ∈ kuOrb P H z) :
@@ -273,15 +259,15 @@ theorem kuW_sub_kuOrb (hCard : KuLeaf LeafCardKuA) (hComm : KuLeaf LeafIsMulComm
   obtain ⟨y, hyN, hfixV, hyV, -⟩ := h.exists_yN hCard hComm hEq hTC hV2W
   have hzV : z ∈ kuV2 T M := h.z_mem_kuV2
   have hz'V : y * z * y⁻¹ ∈ kuV2 T M := (Subgroup.mem_normalizer_iff.mp hyV z).mp hzV
-  have hz'1 : y * z * y⁻¹ ≠ 1 := conj_ne_one h.z_ne_one
+  have hz'1 : y * z * y⁻¹ ≠ 1 := ksm_sig_ne_one h.z_ne_one
   have hz'z : y * z * y⁻¹ ≠ z := fun e => h.z_ne_one (hfixV z hzV e)
   show ∃ n ∈ kuN P H, n * z * n⁻¹ = w
   by_cases hwz : w = z
   · exact ⟨1, (kuN P H).one_mem, by simp [hwz]⟩
   · have hwzp : w ∉ Subgroup.zpowers z := fun hm =>
-      (mem_zpowers_of_sq (h.z_sq hCard hComm hEq hTC hV2W) hm).elim hw1 hwz
+      (shapeThree_mem_zpowers (h.z_sq hCard hComm hEq hTC hV2W) hm).elim hw1 hwz
     have hz'zp : y * z * y⁻¹ ∉ Subgroup.zpowers z :=
-      fun hm => (mem_zpowers_of_sq (h.z_sq hCard hComm hEq hTC hV2W) hm).elim hz'1 hz'z
+      fun hm => (shapeThree_mem_zpowers (h.z_sq hCard hComm hEq hTC hV2W) hm).elim hz'1 hz'z
     obtain ⟨g, hg, hgw⟩ := h.H_transitive_kuW (h.kuV2_le_kuW hV2W hz'V) hz'zp hw hwzp
     refine ⟨g * y, (kuN P H).mul_mem (h.H_le_kuN hg) hyN, ?_⟩
     rw [show g * y * z * (g * y)⁻¹ = g * (y * z * y⁻¹) * g⁻¹ by group]

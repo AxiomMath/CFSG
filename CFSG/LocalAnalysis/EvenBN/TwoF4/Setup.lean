@@ -683,7 +683,7 @@ theorem ker_fieldFactor :
   constructor
   · rintro ⟨l, hl, c, hc, hx⟩
     rw [hx]
-    exact mul_mem (mem_sup_left hl) (mem_sup_right hc)
+    exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right hc)
   · intro hx
     have hset := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute h.L
       (centralizer (h.L : Set G) ⊓ h.C) fun l hl c hc => mem_centralizer_iff.1 hc.1 l hl).2
@@ -724,7 +724,7 @@ theorem le_sup_of_isPGroup {X : Subgroup G} (hXC : X ≤ h.C)
     (h.fieldFactor_eq_one_of_pow_eq_one hk')
   change x = l * c at hlc
   rw [hlc]
-  exact mul_mem (mem_sup_left hl) (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right hc)
 
 theorem involution_mem {x : G} (hx : x ∈ h.C) (hx2 : x ^ 2 = 1) :
     x ∈ h.L ∨ h.t * x ∈ h.L := by

@@ -1,17 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77Sec27Defs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
 namespace CFSG.OddStandard.Seitz77
 
 open Matrix
-
-theorem card_GL8_two :
-    Nat.card (GL (Fin 8) (ZMod 2)) = 2 ^ 28 * 3 ^ 5 * 5 ^ 2 * 7 ^ 2 * 17 * 31 * 127 := by
-  rw [Matrix.card_GL_field, ZMod.card, Fin.prod_univ_eight]
-  norm_num
 
 theorem factorization_GL8_apply (p : ℕ) :
     (2 ^ 28 * 3 ^ 5 * 5 ^ 2 * 7 ^ 2 * 17 * 31 * 127 : ℕ).factorization p =
@@ -32,9 +28,9 @@ theorem factorization_GL8_apply (p : ℕ) :
     Nat.factorization_mul (by norm_num) (by norm_num),
     Nat.factorization_mul (by norm_num) (by norm_num),
     Nat.factorization_mul (by norm_num) (by norm_num)]
-  simp only [Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply, h2.factorization,
+  simp only [add_apply, Nat.factorization_pow, smul_apply, h2.factorization,
     h3.factorization, h5.factorization, h7.factorization, h17.factorization, h31.factorization,
-    h127.factorization, Finsupp.single_apply, smul_eq_mul]
+    h127.factorization, Finsupp.single_apply, smul_eq_mul, @eq_comm _ p]
 
 theorem prime_dvd_GL8 {p : ℕ} (hp : p.Prime)
     (h : p ∣ 2 ^ 28 * 3 ^ 5 * 5 ^ 2 * 7 ^ 2 * 17 * 31 * 127) :
@@ -118,7 +114,7 @@ theorem not_dvd_GL8_nineteen : ¬ 19 ∣ 2 ^ 28 * 3 ^ 5 * 5 ^ 2 * 7 ^ 2 * 17 * 3
 theorem Mod27.card_dvd {N : Type} [Group N] [Finite N] {X : Subgroup N} (m : Mod27 N X) :
     Nat.card N ∣ 2 ^ 28 * 3 ^ 5 * 5 ^ 2 * 7 ^ 2 * 17 * 31 * 127 := by
   obtain ⟨H, _, _, ρ, π, hρ, hπ, -, -⟩ := m.exists_module
-  rw [← card_GL8_two]
+  rw [← card_GL_eight_two]
   exact (Subgroup.card_dvd_of_surjective hπ).trans (Subgroup.card_dvd_of_injective ρ hρ)
 
 end CFSG.OddStandard.Seitz77

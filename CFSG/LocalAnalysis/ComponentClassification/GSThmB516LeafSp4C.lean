@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10SpTwo
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516LeafOrd
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,10 +26,10 @@ theorem psp4_fixed_cases [Finite K] {p f' : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
       (IsSimpleGroup M ∧ ∃ k : ℕ, k ^ 2 = p ^ f' ∧
         Nat.card M * 2 = k ^ 4 * ((k ^ 2 - 1) * (k ^ 4 - 1))) := by
   have hodd : Odd (Nat.card K) := odd_card_of_card_eq hp hp2 hK
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨A, σ, hα, hσ2, ⟨d, hd⟩, -, hfield⟩ :=
     (CatalogueBSymplecticRepresentation.odd_symplectic_automorphism_semilinear_representation
-      (GH74.Generic.ringChar_ne_two_of_card_eq hp hp2 hK) le_rfl).2.2 α hα2 hα1
+      (ringChar_ne_two_of_card hp hp2 hK) le_rfl).2.2 α hα2 hα1
   rw [hα] at hMX hM hα1
   by_cases hσ : σ = 1
   · subst hσ
@@ -36,8 +39,8 @@ theorem psp4_fixed_cases [Finite K] {p f' : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
     · obtain ⟨e⟩ := he
       refine Or.inl ⟨?_, ?_⟩
       · rw [← pPrimeCore_map_iso 2 e.symm, pPrimeCore_SL2 h2 (by omega), Subgroup.map_bot]
-      · rw [Nat.card_congr e.toEquiv, card_SL2, hK]
-    · exact Or.inr (Or.inl ⟨h1.2.1, by rw [h1.2.2, card_SL2, hK]⟩)
+      · rw [Nat.card_congr e.toEquiv, card_specialLinearGroup_two, hK]
+    · exact Or.inr (Or.inl ⟨h1.2.1, by rw [h1.2.2, card_specialLinearGroup_two, hK]⟩)
     · exact Or.inr (Or.inr (Or.inl h1))
   · obtain ⟨hs, hc⟩ := field_card hodd A σ hσ2 hσ d hd hMX hM
     obtain ⟨hKk, -⟩ := hfield hσ
@@ -47,10 +50,6 @@ theorem psp4_fixed_cases [Finite K] {p f' : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
         (CatalogueBLinearTwoDescent.mem_fixedSubfield K σ c).symm)
     rw [hk, hK] at hKk
     exact Or.inr (Or.inr (Or.inr ⟨hs, _, hKk.symm, hc⟩))
-
-theorem card_psl2_mul_two {X : Type} [Group X] {p e : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (h : Blueprint.LieModel X .PSL 2 p e) : Nat.card X * 2 = p ^ e * ((p ^ e) ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_mul_two_of_statedClassicalModel_psl_two_odd hp hp2 (h.statedClassicalModel (by decide))
 
 theorem pPrimeCore_eq_bot_of_simple {M : Type} [Group M] [IsSimpleGroup M]
     (h : Nontrivial (M ⧸ pPrimeCore 2 M)) : pPrimeCore 2 M = ⊥ := by

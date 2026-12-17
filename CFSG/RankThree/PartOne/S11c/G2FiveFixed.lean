@@ -12,22 +12,6 @@ open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.Assembly.LowTwoRank CFSG.RankThree.Chevalley
 open CFSG.Assembly.RankThreeEven (localRank)
 
-theorem isComponent_map_mulEquiv {A B : Type*} [Group A] [Group B] (φ : A ≃* B)
-    {L : Subgroup A} (hL : CFSG.IsComponent L) : CFSG.IsComponent (L.map φ.toMonoidHom) := by
-  refine ⟨?_, hL.2.map (f := φ.toMonoidHom) φ.surjective⟩
-  let e : ↥L ≃* ↥(L.map φ.toMonoidHom) := L.equivMapOfInjective φ.toMonoidHom φ.injective
-  refine CFSG.LieType.CurtisTits.isQuasisimple_of_surjective (φ := e.toMonoidHom) hL.1
-    e.surjective ?_
-  by_contra hne
-  have hne' : ∀ a : ↥L, e.toMonoidHom a = 1 := fun a => by_contra fun h => hne ⟨a, h⟩
-  have hsub : Subsingleton ↥L :=
-    ⟨fun a b => e.injective (((hne' a).trans (hne' b).symm : e.toMonoidHom a = e.toMonoidHom b))⟩
-  have h1 := hL.1.2.1
-  have : Subsingleton (↥L ⧸ Subgroup.center ↥L) :=
-    Function.Surjective.subsingleton (QuotientGroup.mk'_surjective _)
-  exact h1.toNontrivial.exists_pair_ne.elim fun a hb => hb.elim fun b hab =>
-    hab (Subsingleton.elim a b)
-
 section PGL
 
 variable {T : Type} [Group T] {Kf : Type} [Field Kf] [Finite Kf]
@@ -133,7 +117,7 @@ theorem g2_char_five_absurd
       exact hcomm
   let ψ := (e'.subgroupMap (fixedSubgroup (MulAut.conj t : MulAut (↥X ⧸ Subgroup.center ↥X)))).trans
     (MulEquiv.subgroupCongr hC)
-  exact hfree.2 _ (isComponent_map_mulEquiv ψ hFive.2.1.2)
+  exact hfree.2 _ (Quasithin.E6.Spor.isComponent_map_mulEquiv' ψ hFive.2.1.2)
 
 theorem g2_five_fixed_absurd
     {H : Type} [Group H] [Finite H] (hrank : CFSG.twoLocalOddRank H ≤ 3) (X : Subgroup H)

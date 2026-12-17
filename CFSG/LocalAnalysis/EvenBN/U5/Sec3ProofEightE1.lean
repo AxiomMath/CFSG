@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3ProofEightA
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3ProofEightC1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -27,7 +29,7 @@ theorem sec38e1_A2E (hp : d.CaseHyp) {a : G} (ha : a ∈ d.A₂)
   have hz := h e he
   have hzV : ⁅a, e⁆ ∈ d.V := hd.Zp_le_V hz
   have hzt : ⁅a, e⁆ * d.t = d.t * ⁅a, e⁆ := hd.comm_t (d.Zp_le_L hz)
-  refine ⟨mem_sup_left (d.V_le_E hzV), mem_centralizer_iff.2 fun y hy => ?_⟩
+  refine ⟨Subgroup.mem_sup_left (d.V_le_E hzV), mem_centralizer_iff.2 fun y hy => ?_⟩
   rcases hd.sec38a1_mem_sup hGMS hy with hyE | ⟨e', he', rfl⟩
   · exact hd.sec38a1_V_comm hGMS hzV hyE
   · calc e' * d.t * ⁅a, e⁆ = e' * (d.t * ⁅a, e⁆) := by group
@@ -117,7 +119,7 @@ theorem Hyp.sec38e1_psi_fixed (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd
   have hv0E : x⁻¹ * e * x⁻¹⁻¹ * e⁻¹ ∈ d.E := d.V_le_E hv0
   have hk : (⟨x⁻¹ * e * x⁻¹⁻¹ * e⁻¹, hv0E⟩ : d.E) ∈ ψ.ker := by
     rw [hker, mem_subgroupOf]
-    exact mem_sup_left hv0
+    exact Subgroup.mem_sup_left hv0
   have h2 : ψ ⟨x⁻¹ * e * x⁻¹⁻¹, he'⟩ = ψ ⟨e, he⟩ := by
     have : (⟨x⁻¹ * e * x⁻¹⁻¹, he'⟩ : d.E) = ⟨x⁻¹ * e * x⁻¹⁻¹ * e⁻¹, hv0E⟩ * ⟨e, he⟩ := by
       apply Subtype.ext
@@ -134,11 +136,6 @@ theorem Hyp.sec38e1_psi_fixed (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd
   rw [e1, sec38e1_conj_Zp_P d h4 (d.A₂_le_P a.2)]
   exact hd.sec38e1_conj_Zp hGMS hx h4
 
-theorem sec38e1_card_eq_ker_range {X Y : Type*} [Group X] [Group Y] (f : X →* Y) :
-    Nat.card X = Nat.card f.ker * Nat.card f.range := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv, mul_comm]
-
 theorem Hyp.sec38e1_Zp_le_C1 (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp)
     {x : G} (hx : x ∈ d.T) : d.Zp ≤ sec38e1_C1 d x := fun z hz => by
   refine ⟨d.Zp_le_A₂ hz, ?_⟩
@@ -151,7 +148,7 @@ theorem Hyp.sec38e1_card_V_sup_C1 (hGMS : GMSK.GMSUnitarySharpKRankOneStatement)
     Nat.card (d.V ⊔ sec38e1_C1 d x : Subgroup G) = 2 ^ f * Nat.card (sec38e1_C1 d x) := by
   have hN : sec38e1_C1 d x ≤ normalizer (d.V : Set G) := fun a ha =>
     Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.2 fun _ hv => hd.V_comm_A₂ hv ha.1)
-  have h1 := Common.card_sup_mul_card_inf_eq hN
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
   have hinf : d.V ⊓ sec38e1_C1 d x = d.Zp := by
     refine le_antisymm (fun a ha => ?_) (le_inf hd.Zp_le_V (hd.sec38e1_Zp_le_C1 hGMS hx))
     rw [← hd.V_inf_A₂]
@@ -171,8 +168,8 @@ theorem Hyp.sec38e1_card_le_C1_sq (hGMS : GMSK.GMSUnitarySharpKRankOneStatement)
   let ψ' : X →* d.A₂ ⧸ Zq := ψ.comp (Subgroup.inclusion hXE)
   let θ : Cx →* d.A₂ ⧸ Zq :=
     (QuotientGroup.mk' Zq).comp (Subgroup.inclusion (sec38e1_C1_le_A₂ d x))
-  have hXcard := sec38e1_card_eq_ker_range ψ'
-  have hCcard := sec38e1_card_eq_ker_range θ
+  have hXcard := orth_card_eq_ker_mul_range ψ'
+  have hCcard := orth_card_eq_ker_mul_range θ
   have hrange : ψ'.range ≤ θ.range := by
     rintro _ ⟨y, rfl⟩
     obtain ⟨a, ha⟩ := QuotientGroup.mk_surjective (ψ ⟨y, hXE y.2⟩)

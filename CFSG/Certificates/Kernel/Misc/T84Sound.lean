@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.Misc.T84K
 public import Certificates.Data.T84P
 public import CFSG.Certificates.Kernel.Misc.GL4EltSound
 import CFSG.Certificates.Kernel.LocalQTPermSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -67,7 +69,7 @@ theorem hiT_enc (x : Elt) : hiT (enc x) = code4 x.2 := enc_hi x
 
 theorem enc_mulE (x y : Elt) : enc (mulE x y) = mulT (enc x) (enc y) := by
   unfold mulT
-  simp only [letN_eq]
+  simp only [KS.PK.letN_val]
   rw [enc_hi, enc_lo, enc_lo, enc_hi]
   have e : enc (mulE x y) = code4 (colE (x.1 + x.2 *ᵥ y.1)) + 65536 * code4 (x.2 * y.2) := by
     unfold enc mulE
@@ -110,7 +112,7 @@ theorem mkT_eq {u c : ℕ} (hu : u < 16) (hc : c < 65536) :
 
 theorem commT_iff (x y : Elt) : commT (enc x) (enc y) = true ↔ commE x y := by
   unfold commT commE
-  rw [beq_iff, ← enc_mulE, ← enc_mulE]
+  rw [beq_eq_true, ← enc_mulE, ← enc_mulE]
   exact enc_eq_iff
 
 theorem mulT_one_iff (x y : Elt) : mulT (enc x) (enc y) = oneT ↔ mulE x y = oneE := by
@@ -119,7 +121,7 @@ theorem mulT_one_iff (x y : Elt) : mulT (enc x) (enc y) = oneT ↔ mulE x y = on
 
 theorem isInvT_iff (x : Elt) : isInvT (enc x) = true ↔ IsInvE x := by
   unfold isInvT IsInvE
-  rw [andB_iff, notB_iff, beq_iff, beq_iff, mulT_one_iff, ← enc_one, enc_eq_iff]
+  rw [andB_iff, notB_iff, beq_eq_true, beq_eq_true, mulT_one_iff, ← enc_one, enc_eq_iff]
 
 theorem isInvT_enc (x : Elt) : isInvT (enc x) = decide (IsInvE x) := by
   rw [Bool.eq_iff_iff, isInvT_iff, decide_eq_true_iff]
@@ -219,7 +221,7 @@ theorem mem_grid {C : List ℕ} (hC : ∀ c ∈ C, c < 65536) {x : Elt} :
     change code4 (ofCode c) ∈ C
     rwa [code4_ofCode (hC c hc)]
   · intro hx
-    obtain ⟨u, hu, hv⟩ := vec_surj x.1
+    obtain ⟨u, hu, hv⟩ := OddStandard.SmallF3.Omega.t84_exists_vecOfCode x.1
     exact ⟨u, hu, code4 x.2, hx, Prod.ext hv (ofCode_code4 x.2)⟩
 
 theorem map_row {u : ℕ} (hu : u < 16) : ∀ C : List ℕ, (∀ c ∈ C, c < 65536) →
@@ -248,8 +250,6 @@ theorem D0c_lt : ∀ c ∈ D0c, c < 65536 := by decide +kernel
 theorem S0L_lt : ∀ c ∈ S0L, c < 65536 := by decide +kernel
 
 theorem F0m_lt : ∀ c ∈ F0m, c < 65536 := by decide +kernel
-
-theorem id4_lt : id4 < 65536 := by decide +kernel
 
 section Data
 
@@ -328,7 +328,7 @@ theorem Vl_map : Vl.map enc = VK := by
   rw [List.map_map]
   apply List.map_congr_left
   intro u hu
-  rw [Function.comp_apply, mkT_eq (List.mem_range.1 hu) id4_lt, ofCode_id4]
+  rw [Function.comp_apply, mkT_eq (List.mem_range.1 hu) Sp4Cen.id4_lt, ofCode_id4]
 
 theorem span_step (s : List Elt) (b : Elt) :
     (s ++ s.map (mulE b)).map enc = s.map enc ++ (s.map enc).map (mulT (enc b)) := by
@@ -349,7 +349,7 @@ theorem F0l_map : F0l.map enc = F0K := by
   unfold F0K
   rw [mkT_eq (u := 0) (c := 32475) (by norm_num) (by norm_num),
     mkT_eq (u := 0) (c := 8580) (by norm_num) (by norm_num),
-    mkT_eq (u := 5) (c := id4) (by norm_num) id4_lt, mkT_eq (u := 10) (c := id4) (by norm_num) id4_lt]
+    mkT_eq (u := 5) (c := id4) (by norm_num) Sp4Cen.id4_lt, mkT_eq (u := 10) (c := id4) (by norm_num) Sp4Cen.id4_lt]
 
 theorem map_flatMap_mul (L M : List Elt) :
     (L.flatMap fun x => M.map (mulE x)).map enc =
@@ -413,7 +413,7 @@ theorem normalE16_of {A : List Elt} {K : List ℕ} (hA : A.map enc = K) (h : chN
   have hP := P0l_map hd0
   refine ⟨(nodup_iff hA).2 ((nodupN_iff _).1 h1), ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [length_eq hA, ← lenN_eq]
-    exact beq_iff.1 h2
+    exact beq_eq_true.1 h2
   · intro x hx
     exact (memP_iff hd0 x).1 (allL_of hA h3 x hx)
   · intro x hx y hy
@@ -421,12 +421,12 @@ theorem normalE16_of {A : List Elt} {K : List ℕ} (hA : A.map enc = K) (h : chN
     rw [memN_iff', ← enc_mulE] at this
     exact (mem_iff hA).2 this
   · intro x hx
-    exact (mulT_one_iff x x).1 (beq_iff.1 (allL_of hA h5 x hx))
+    exact (mulT_one_iff x x).1 (beq_eq_true.1 (allL_of hA h5 x hx))
   · intro x hx y hy
     exact (commT_iff x y).1 ((allL_iff _ _).1 (allL_of hA h6 x hx) _ ((mem_iff hA).1 hy))
   · intro p hp q hq hpq x hx
     have := impB_iff.1 ((allL_iff _ _).1 (allL_of hP h7 p hp) _ ((mem_iff hP).1 hq))
-      (beq_iff.2 ((mulT_one_iff p q).2 hpq))
+      (beq_eq_true.2 ((mulT_one_iff p q).2 hpq))
     have := (allL_iff _ _).1 this _ ((mem_iff hA).1 hx)
     rw [memN_iff', ← enc_mulE, ← enc_mulE] at this
     exact (mem_iff hA).2 this
@@ -441,7 +441,7 @@ theorem p0Group_of (h : chP0 = true) : P0Group := by
   have hm := P0l_map hd0
   refine ⟨(nodup_iff hm).2 ((nodupN_iff _).1 h1), ?_, ?_, ?_, ?_⟩
   · rw [length_eq hm, ← lenN_eq]
-    exact beq_iff.1 h2
+    exact beq_eq_true.1 h2
   · rw [mem_iff hm, enc_one]
     exact (memN_iff' _ _).1 h3
   · intro x hx
@@ -466,7 +466,7 @@ theorem vfGroups_of (h : chVF = true) : VFGroups := by
     exact (memN_iff' _ _).2 ((mem_iff Vl_map).1 hv)
   · have hc : (VK.filter fun x => decide (x ∈ F0K)).length = 4 := by
       rw [← cntIn_eq]
-      exact beq_iff.1 h4
+      exact beq_eq_true.1 h4
     have e : (Vl.filter fun x => decide (x ∈ F0l)) =
         Vl.filter ((fun x => decide (x ∈ F0K)) ∘ enc) :=
       List.filter_congr fun x _ => by
@@ -486,7 +486,7 @@ theorem memJ_iff (hj1 : allL JK memJ = true)
   · intro h
     unfold memJ at h
     rw [memN_iff', hiT_enc] at h
-    obtain ⟨u, hu, hv⟩ := vec_surj x.1
+    obtain ⟨u, hu, hv⟩ := OddStandard.SmallF3.Omega.t84_exists_vecOfCode x.1
     have := (allL_iff _ _).1 ((allN_iff _ _).1 hj2 u hu) _ h
     rw [memN_iff', mkT_eq hu (F0m_lt _ h), hv, ofCode_code4] at this
     exact (mem_iff Jl_map).2 this
@@ -503,7 +503,7 @@ theorem jGroup_of (h : chJ = true) : JGroup := by
   obtain ⟨h5, h6⟩ := andB_iff.1 h
   refine ⟨(nodup_iff Jl_map).2 ((nodupN_iff _).1 h1), ?_, ?_, ?_⟩
   · rw [length_eq Jl_map, ← lenN_eq]
-    exact beq_iff.1 h2
+    exact beq_eq_true.1 h2
   · intro x hx
     exact (memP_iff hd0 x).1 (allL_of Jl_map h3 x hx)
   · intro x hx y hy
@@ -536,7 +536,7 @@ theorem yExists_of (hj : chJ = true) (h : chY = true) : YExists := by
   have ey : yT = enc (vecOfCode 0, ofCode 5097) := mkT_eq (by norm_num) (by norm_num)
   have es : sT = enc (vecOfCode 0, ofCode 4680) := mkT_eq (by norm_num) (by norm_num)
   unfold chY at h
-  rw [letB_eq, ey, es] at h
+  rw [E6Std.letB_eq', ey, es] at h
   obtain ⟨h1, h⟩ := andB_iff.1 h
   obtain ⟨h2, h⟩ := andB_iff.1 h
   obtain ⟨h3, h⟩ := andB_iff.1 h
@@ -553,9 +553,9 @@ theorem yExists_of (hj : chJ = true) (h : chY = true) : YExists := by
     rw [memN_iff', hiT_enc] at h1
     exact h1
   · intro e
-    refine notB_iff.1 h2 (beq_iff.2 ?_)
+    refine notB_iff.1 h2 (beq_eq_true.2 ?_)
     rw [e, enc_one]
-  · rw [beq_iff, ← enc_one] at h3
+  · rw [beq_eq_true, ← enc_one] at h3
     exact enc_inj h3
   · intro j hj
     have := (allL_iff _ _).1 h4 _ ((mem_iff Jl_map).1 hj)
@@ -563,13 +563,13 @@ theorem yExists_of (hj : chJ = true) (h : chY = true) : YExists := by
     exact (hJ _).1 this
   · intro j hj hc
     have := impB_iff.1 ((allL_iff _ _).1 h5 _ ((mem_iff Jl_map).1 hj)) ((commT_iff _ _).2 hc)
-    rw [beq_iff, ← enc_one] at this
+    rw [beq_eq_true, ← enc_one] at this
     exact enc_inj this
   · exact (memP_iff hd0 _).1 h6
   · intro hs
     exact notB_iff.1 h7 ((hJ _).2 hs)
-  · exact (mulT_one_iff _ _).1 (beq_iff.1 h8)
-  · rw [beq_iff] at h9
+  · exact (mulT_one_iff _ _).1 (beq_eq_true.1 h8)
+  · rw [beq_eq_true] at h9
     exact enc_inj h9
   · intro p hp
     rcases orB_iff.1 (allL_of hP h10 p hp) with hq | hq
@@ -601,13 +601,13 @@ theorem rankCent_of {W : List (ℕ × ℕ × ℕ)} (h : chRankOn IMK W = true) :
   have hIM : ∀ x, x ∈ InvM ↔ enc x ∈ IMK := fun x => (mem_InvM_iff hs0 x).trans (mem_iff IMl_map)
   have get : ∀ {i : ℕ}, Nat.blt i (lenN IMK) = true → ∃ a ∈ InvM, enc a = lAt IMK i := by
     intro i hi
-    rw [blt_iff, lenN_eq] at hi
+    rw [blt_eq_true, lenN_eq] at hi
     obtain ⟨a, ha, e⟩ := exists_of_mem IMl_map (lAt_mem _ _ hi)
     exact ⟨a, (mem_InvM_iff hs0 a).2 ha, e⟩
   intro s hs
   obtain ⟨j, k, l, h⟩ := hr _ ((hIM s).1 hs)
   unfold rankAt at h
-  simp only [letB_eq] at h
+  simp only [E6Std.letB_eq'] at h
   obtain ⟨hj, h⟩ := andB_iff.1 h
   obtain ⟨hk, h⟩ := andB_iff.1 h
   obtain ⟨hl, h⟩ := andB_iff.1 h

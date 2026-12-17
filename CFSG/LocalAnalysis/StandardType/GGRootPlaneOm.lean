@@ -66,7 +66,7 @@ theorem ggRootPlaneInputOn_POmegaPlusLarge :
   obtain ⟨rfl, hn5⟩ := hP
   have hn : 3 ≤ n := by omega
   revert ψ
-  rw [ggU_POmegaPlus_eq hn]
+  rw [ggU_pOmegaPlus hn]
   intro ψ hctx s1
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hp : p.Prime := hctx.1.2.2.2.2.2.1.1
@@ -160,7 +160,7 @@ theorem ggRootPlaneInputOn_POmegaPlusFourNonsplit :
   intro G _ _ p B Bs x L D J t n f ψ hP
   obtain ⟨rfl, rfl, hq⟩ := hP
   revert ψ
-  rw [ggU_POmegaPlus_eq (by norm_num : 3 ≤ 4)]
+  rw [ggU_pOmegaPlus (by norm_num : 3 ≤ 4)]
   intro ψ hctx s1
   exfalso
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

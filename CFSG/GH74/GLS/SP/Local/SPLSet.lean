@@ -3,6 +3,11 @@ module
 public import CFSG.GH74.GLS.SP.Local.SPLGlue
 public import CFSG.GH74.GLS.SP.Local.SPLSL2Input
 public import CFSG.GH74.GLS.LU.Local.CStruct2
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -100,7 +105,7 @@ theorem H_inter₀ [Finite G] (hs : SPLSetup D.toSPLNot0) (hh : D.h₁ ∈ D.K�
 theorem pow_half_mem_zpowers [Finite G] (hs : SPLSetup D.toSPLNot0) (hh : D.h₁ ∈ D.K₁)
     (hord : orderOf D.h₁ = D.q - 1) {u : G} (hu : u ∈ D.H) :
     u ^ ((D.q - 1) / 2) ∈ zpowers D.z := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute (H₁_H₂_comm₀ D hs hh) hu
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (H₁_H₂_comm₀ D hs hh) hu
   have hcomm : Commute a b := H₁_H₂_comm₀ D hs hh a ha b hb
   rw [hcomm.mul_pow]
   have h2 : D.h₂ ^ ((D.q - 1) / 2) = D.z := by
@@ -147,14 +152,6 @@ theorem norm_le_C₀ [Finite G] (hs : SPLSetup D.toSPLNot0) (hh : D.h₁ ∈ D.K
           _ = D.z * g := by rw [h]
       exact this)
 
-theorem card_mul_relIndex' {U V : Subgroup G} (h : U ≤ V) :
-    Nat.card ↥U * U.relIndex V = Nat.card ↥V := by
-  have h1 := Subgroup.card_mul_index (U.subgroupOf V)
-  have h2 : Nat.card ↥(U.subgroupOf V) = Nat.card ↥U :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-  rw [h2] at h1
-  exact h1
-
 theorem H_sylow₀ [Finite G] (hs : SPLSetup D.toSPLNot0) (hh : D.h₁ ∈ D.K₁)
     (hord : orderOf D.h₁ = D.q - 1)
     (hsyl : ¬ 2 ∣ (zpowers D.h₁ ⊓ ((D.S : Subgroup G) ⊓ D.K₁)).relIndex (zpowers D.h₁)) :
@@ -198,8 +195,8 @@ theorem H_sylow₀ [Finite G] (hs : SPLSetup D.toSPLNot0) (hh : D.h₁ ∈ D.K�
       · exact (inf_le_inf hT₁A hT₂B).trans (le_of_eq (H_inter₀ D hs hh hord))
       · exact le_inf (Subgroup.zpowers_le.mpr hzT₁) (Subgroup.zpowers_le.mpr hzT₂)
     rw [this, Nat.card_zpowers, hs.syl.z_inv]
-  have hH := card_sup_mul_card_inf_of_commute hcommA
-  have hUc := card_sup_mul_card_inf_of_commute hcommT
+  have hH := card_sup_mul_card_inf_of_forall_commute hcommA
+  have hUc := card_sup_mul_card_inf_of_forall_commute hcommT
   rw [hA2] at hH
   rw [hT2] at hUc
   have hH₂card : Nat.card ↥D.H₂ = Nat.card ↥D.H₁ := by

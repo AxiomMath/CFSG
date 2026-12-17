@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalSBRoot
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalFusion
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -87,7 +90,7 @@ theorem exists_partner (hC : Counterexample G D r Abar) {a : Fin r} (d : DeltaDa
     rw [Subgroup.mem_bot]
     by_contra hx1
     apply hgu
-    have h1 := hasType_unique hC (twoElt_of_mem hU2 hxU) hx1 (htZ x hxZ hx1)
+    have h1 := hasType_unique hC (Quasithin.St84.Setup.exists_pow_two_of_mem hU2 hxU) hx1 (htZ x hxZ hx1)
       (hasType_of_mem_conj_factor hC (EndHyp.U_le_L hxU))
     simpa [mul_assoc] using h1
   obtain ⟨v₁, hv₁, hle⟩ := le_rightConjugate_of_spread hC (K := U ⊔ V) (X := U) (Y := V)
@@ -210,7 +213,7 @@ theorem transitive_U (hloc : SectionSixLocalResults) (hC : Counterexample G D r 
       (by rw [rightConjugate_card, hcard])
       (fun x hx hx1 u hu hux => by
         have hu' : u ∈ rightConjugate U c ⊓ rightConjugate H d.g := by
-          refine ⟨hu, centralizer_le_of_mem_zStar_conj hC d.g (hUZ hx) (twoElt_of_mem hU2 hx) hx1
+          refine ⟨hu, centralizer_le_of_mem_zStar_conj hC d.g (hUZ hx) (Quasithin.St84.Setup.exists_pow_two_of_mem hU2 hx) hx1
             (Subgroup.mem_centralizer_singleton_iff.mpr ?_)⟩
           calc u * x = u * (u⁻¹ * x * u) := by rw [hux]
             _ = x * u := by group
@@ -224,14 +227,14 @@ theorem transitive_U (hloc : SectionSixLocalResults) (hC : Counterexample G D r 
       hx (by simpa using hx1) hy (by simpa using hy1)
     refine ⟨h, ⟨?_, ?_⟩, hhx⟩
     · have h1 : h⁻¹ ∈ Subgroup.normalizer (U : Set G) :=
-        AschbacherToolkit.mem_normalizer_of_conj_le fun v hv => by simpa using hhU v hv
+        mem_normalizer_of_forall fun v hv => by simpa using hhU v hv
       simpa using (Subgroup.normalizer (U : Set G)).inv_mem h1
     · have h1 : h⁻¹ ∈ Subgroup.normalizer (V : Set G) :=
-        AschbacherToolkit.mem_normalizer_of_conj_le fun v hv => by simpa using hhV v hv
+        mem_normalizer_of_forall fun v hv => by simpa using hhV v hv
       simpa using (Subgroup.normalizer (V : Set G)).inv_mem h1
   have hNL : ∀ x, x ∈ Subgroup.normalizer (L : Set G) ↔
       d.g * x * d.g⁻¹ ∈ Subgroup.normalizer (A : Set G) := fun x => by
-    rw [hLdef, ← AschbacherTheorem3.rightConjugate_normalizer, mem_rightConjugate_iff]
+    rw [hLdef, ← AS81.rightConjugate_normalizer, mem_rightConjugate_iff]
   have hidx : ∀ j ∈ Subgroup.normalizer (U : Set G) ⊓ Subgroup.normalizer (V : Set G),
       ∀ k ∈ Subgroup.normalizer (U : Set G) ⊓ Subgroup.normalizer (V : Set G),
       j ∉ Subgroup.normalizer (L : Set G) → k ∉ Subgroup.normalizer (L : Set G) →
@@ -339,7 +342,7 @@ theorem false_of_two_roots (hloc : SectionSixLocalResults) (hC : Counterexample 
     intro x hx
     refine Subgroup.mem_centralizer_iff.mpr fun u hu => ?_
     have h2 : ∃ k : ℕ, (u⁻¹ * x⁻¹ * u * x) ^ (2 ^ k) = 1 :=
-      twoElt_of_mem hR2 (R.mul_mem (R.mul_mem (R.mul_mem (R.inv_mem (hUR hu)) (R.inv_mem hx))
+      Quasithin.St84.Setup.exists_pow_two_of_mem hR2 (R.mul_mem (R.mul_mem (R.mul_mem (R.inv_mem (hUR hu)) (R.inv_mem hx))
         (hUR hu)) hx)
     exact (comm_of_mem_zStar_conj (hP.le hx.1) (hUZ hu) h2).symm
   refine false_of_transitive_fusion hR2 hTR hT hidx hnoinv (four_le_card_U hloc hC d) ?_
@@ -358,7 +361,7 @@ theorem false_of_two_roots (hloc : SectionSixLocalResults) (hC : Counterexample 
   have hjY : j ∈ Subgroup.normalizer (Y : Set G) := by
     refine Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.inf_normalizer_le_normalizer_inf
       ⟨hjL, Subgroup.le_normalizer hjH⟩, ?_⟩
-    exact AschbacherTheorem3.normalizer_le_normalizer_centralizer U hjU
+    exact normalizer_le_normalizer_CE U hjU
   obtain ⟨c', hc'Y, hjc'⟩ := exists_mul_mem_normalizer hRY hjY
   have hc'H : c' ∈ H := hc'Y.1.2
   have hc'U : u' * c' = c' * u' := Subgroup.mem_centralizer_iff.mp hc'Y.2 u' hu'

@@ -11,42 +11,23 @@ public import CFSG.Monster.GMS.Defs
 public import Certificates.Certificate3014
 public import Certificates.Certificate3015
 public import Certificates.Certificate3016
-public import Certificates.Certificate3017
 public import Certificates.Certificate3018
 public import Certificates.Certificate3019
 public import Certificates.Certificate3020
 public import Certificates.Certificate3021
 public import Certificates.Certificate3022
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3053
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate6006
 public import Certificates.Certificate6007
-public import Certificates.Certificate6009
-public import Certificates.Certificate6010
-public import Certificates.Certificate6011
-public import Certificates.Certificate6012
-public import Certificates.Certificate6013
-public import Certificates.Certificate6014
-public import Certificates.Certificate6015
-public import Certificates.Certificate6016
-public import Certificates.Certificate6017
-public import Certificates.Certificate6018
 public import Certificates.Certificate16018
-public import Certificates.Certificate3024
 public import Certificates.Certificate3027
 public import Certificates.Certificate8955
 
@@ -96,18 +77,6 @@ theorem taubar_not_commute_xbar : taubar * xbar ≠ xbar * taubar := by
   rw [taubar_conj_xbar] at h1
   exact xbar_ne_ybar h1.symm
 
-theorem commutator_Cbar :
-    commutator Cbar = ⊤ := by
-  have : IsSimpleGroup Cbar := short_centralizer_generated_quotient_simple.2.2.1
-  have hn : (commutator Cbar).Normal := inferInstance
-  rcases hn.eq_bot_or_eq_top with h | h
-  · exfalso
-    have hc := (commutator_eq_bot_iff_center_eq_top Cbar).1 h
-    apply taubar_not_commute_xbar
-    have hx : xbar ∈ Subgroup.center Cbar := hc ▸ Subgroup.mem_top _
-    exact Subgroup.mem_center_iff.1 hx taubar
-  · exact h
-
 @[expose] noncomputable def cSqrtC :
     Cgen :=
   ⟨B.TwoA.Census.cSqrt, Jstar_le_Cgen B.TwoA.Census.cSqrt_mem_Jstar⟩
@@ -118,7 +87,7 @@ theorem cSqrtC_sq :
 theorem commutator_Cgen :
     commutator Cgen = ⊤ :=
   commutator_eq_top_of_central_sqrt Zstar rfl cSqrtC_sq (Subtype.ext tStar_mul_self)
-    tStarC_mem_center commutator_Cbar
+    tStarC_mem_center GeneratedPerfectCover.commutator_Cbar
 
 theorem orderOf_tGmat : orderOf tGmat = 2 := by
   rw [tGmat, Subgroup.orderOf_mk]

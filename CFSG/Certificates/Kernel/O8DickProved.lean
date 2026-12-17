@@ -2,6 +2,15 @@ module
 
 public import CFSG.Certificates.Kernel.O8OrthMatProved
 public import CFSG.RankThree.OrthogonalInvolutions.Dickson
+import CFSG.Init.Data.Bool
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -34,9 +43,6 @@ theorem dtoVec_ofVec (v : Vd) : toVec 6 (ofVec v) = v := by
   funext j
   rw [toVec, testBit_ofVec, dite_eq_left j.isLt, bz_beq_one]
 
-theorem testBit_lt64 {x : ℕ} (hx : x < 64) {i : ℕ} (hi : 6 ≤ i) : x.testBit i = false :=
-  Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hx (Nat.pow_le_pow_right (by omega) hi : 2 ^ 6 ≤ 2 ^ i))
-
 theorem ofVec_toVec {x : ℕ} (hx : x < 64) : ofVec (toVec 6 x) = x := by
   apply Nat.eq_of_testBit_eq
   intro i
@@ -45,14 +51,10 @@ theorem ofVec_toVec {x : ℕ} (hx : x < 64) : ofVec (toVec 6 x) = x := by
   · rw [dite_eq_left hi]
     change (bz (x.testBit i) == 1) = x.testBit i
     cases x.testBit i <;> rfl
-  · rw [dite_eq_right hi, testBit_lt64 hx (by omega)]
+  · rw [dite_eq_right hi, BM.B64.testBit_lt64 hx (by omega)]
 
 theorem dtoVec_inj {x y : ℕ} (hx : x < 64) (hy : y < 64) (h : toVec 6 x = toVec 6 y) : x = y := by
   rw [← ofVec_toVec hx, ← ofVec_toVec hy, h]
-
-theorem dtoVec_xor (x y : ℕ) : toVec 6 (x ^^^ y) = toVec 6 x + toVec 6 y := by
-  funext j
-  simp only [toVec, Nat.testBit_xor, bz_xor, Pi.add_apply]
 
 theorem dtoVec_zero : toVec 6 0 = 0 := by
   funext j
@@ -67,23 +69,13 @@ theorem dtoVec_two_pow (j : Fin 6) : toVec 6 (2 ^ (j : ℕ)) = Pi.single j 1 := 
   · have : (j : ℕ) ≠ i := fun e => h (Fin.ext e.symm)
     simp [this, h]
 
-theorem xor_lt64 {x y : ℕ} (hx : x < 64) (hy : y < 64) : x ^^^ y < 64 :=
-  Nat.xor_lt_two_pow (n := 6) hx hy
-
-theorem pow_lt64 (j : Fin 6) : 2 ^ (j : ℕ) < 64 :=
-  Nat.pow_lt_pow_right (by omega) j.isLt
-
 theorem ofVec_add (v w : Vd) : ofVec (v + w) = ofVec v ^^^ ofVec w := by
-  apply dtoVec_inj (ofVec_lt _) (xor_lt64 (ofVec_lt v) (ofVec_lt w))
+  apply dtoVec_inj (ofVec_lt _) (Certificates.Kernel.RouteCK.xor_lt64 (ofVec_lt v) (ofVec_lt w))
   rw [dtoVec_xor, dtoVec_ofVec, dtoVec_ofVec, dtoVec_ofVec]
 
 theorem ofVec_zero : ofVec 0 = 0 := by
   apply dtoVec_inj (ofVec_lt _) (by omega)
   rw [dtoVec_ofVec, dtoVec_zero]
-
-theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
 
 theorem sub_eq_add_d (a b : Vd) : a - b = a + b := by
   funext k
@@ -110,12 +102,12 @@ theorem formOK_spec {q : ℕ → Bool} {Q : ℕ} (hq : QBind q Q) (hf : formOK Q
       ∀ x < 64, x ≠ 0 → ∃ y < 64, bfG q x y = true := by
   have hbf : ∀ x < 64, ∀ y < 64, bfK Q x y = (bfG q x y).toNat := by
     intro x hx y hy
-    rw [bfK_eq, ← hq x hx, ← hq y hy, ← hq _ (xor_lt64 hx hy)]
+    rw [bfK_eq, ← hq x hx, ← hq y hy, ← hq _ (Certificates.Kernel.RouteCK.xor_lt64 hx hy)]
     rfl
   change andB (Nat.beq (qK Q 0) 0) (andB (allN 64 fun x => allN 64 fun y => allN 64 fun z =>
       Nat.beq (bfK Q (x ^^^ y) z) (bfK Q x z ^^^ bfK Q y z))
     (allN 63 fun x => notB (allN 64 fun y => Nat.beq (bfK Q (x + 1) y) 0))) = true at hf
-  rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at hf
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true] at hf
   obtain ⟨h0, h1, h2⟩ := hf
   refine ⟨?_, ?_, ?_⟩
   · rw [qK_bind hq (by omega)] at h0
@@ -124,15 +116,15 @@ theorem formOK_spec {q : ℕ → Bool} {Q : ℕ} (hq : QBind q Q) (hf : formOK Q
   · simp only [allN_eq, List.all_eq_true, List.mem_range] at h1
     intro x hx y hy z hz
     have h := h1 x hx y hy z hz
-    rw [hbf _ (xor_lt64 hx hy) z hz, hbf x hx z hz, hbf y hy z hz] at h
+    rw [hbf _ (Certificates.Kernel.RouteCK.xor_lt64 hx hy) z hz, hbf x hx z hz, hbf y hy z hz] at h
     change Nat.beq (bfG q (x ^^^ y) z).toNat (Nat.xor (bfG q x z).toNat (bfG q y z).toNat) = true at h
-    rw [xor_toNat, nbeq_toNat] at h
+    rw [xor_toNat, nbeq_bool] at h
     exact beq_iff_eq.1 h
   · intro x hx hx0
     obtain ⟨x', rfl⟩ : ∃ x', x = x' + 1 := ⟨x - 1, by omega⟩
     rw [allN_eq, List.all_eq_true] at h2
     have h := h2 x' (List.mem_range.2 (by omega))
-    simp only [notB_eq, allN_eq] at h
+    simp only [PA.ctNotB_eq, allN_eq] at h
     by_contra hne
     have hall : ((List.range 64).all fun y => Nat.beq (bfK Q (x' + 1) y) 0) = true := by
       rw [List.all_eq_true]
@@ -263,25 +255,18 @@ theorem colMat_colsOf (A : Array ℕ) : colMat (colsOf A) = toMat 6 6 A := by
 theorem bmulVec_zero (A : Array ℕ) : bmulVec 6 6 A 0 = 0 :=
   dtoVec_inj (bmulVec_lt _ _) (by omega) (by rw [toVec_bmulVec, dtoVec_zero, mulVec_zero])
 
-theorem getD_map_zero {f : ℕ → ℕ} (hf : f 0 = 0) :
-    ∀ (l : List ℕ) (n : ℕ), (l.map f).getD n 0 = f (l.getD n 0)
-  | [], n => by rw [List.map_nil, List.getD_nil, hf]
-  | a :: l, 0 => by rw [List.map_cons, List.getD_cons_zero, List.getD_cons_zero]
-  | a :: l, n + 1 => by
-    rw [List.map_cons, List.getD_cons_succ, List.getD_cons_succ, getD_map_zero hf l n]
-
 theorem colMat_map (A : Array ℕ) (C : List ℕ) :
     colMat (C.map (bmulVec 6 6 A)) = toMat 6 6 A * colMat C := by
   ext i j
   change toVec 6 ((C.map (bmulVec 6 6 A)).getD j 0) i = _
-  rw [getD_map_zero (bmulVec_zero A), toVec_bmulVec, Matrix.mul_apply]
+  rw [getD_map0 (bmulVec_zero A), toVec_bmulVec, Matrix.mul_apply]
   rfl
 
 theorem colAt_colsOfRows (M : ℕ) {j : ℕ} (hj : j < 6) : colAt (colsOfRows M) j = bvecK M (2 ^ j) := by
   apply Nat.eq_of_testBit_eq
   intro i
   change (fget (colsOfRows M) j 6).testBit i = _
-  rw [testBit_fget]
+  rw [GMS.S17.testBit_fget]
   by_cases hi : i < 6
   · have e : colsOfRows M = orN 6 fun j => bvecK M (2 ^ j) <<< (6 * j) := by
       unfold colsOfRows
@@ -289,7 +274,7 @@ theorem colAt_colsOfRows (M : ℕ) {j : ℕ} (hj : j < 6) : colAt (colsOfRows M)
       rfl
     rw [e, decide_eq_true hi, Bool.true_and, show j * 6 + i = 6 * j + i by ring,
       testBit_orN_rows (fun j _ => bvecK_lt _ _) hj hi]
-  · rw [decide_eq_false hi, Bool.false_and, testBit_lt64 (bvecK_lt _ _) (by omega)]
+  · rw [decide_eq_false hi, Bool.false_and, BM.B64.testBit_lt64 (bvecK_lt _ _) (by omega)]
 
 theorem dick_of_dickK {M : ℕ} (h : dickK (colsOfRows M) = 0) : dickC (colsOf (decR M)) = false := by
   rw [dickK_eq_dickC (X := colsOfRows M) (L := colsOf (decR M))
@@ -309,7 +294,7 @@ theorem dick_span {L : List ℕ} (hL : ∀ j < 6, L.getD j 0 < 64) {x : ℕ} (hx
       toVec 6 x ∈ LinearMap.range (mulVecLin (colMat L) - 1) := by
   have hS : ∀ a, (∃ j < 6, a = L.getD j 0 ^^^ 2 ^ j) → a < 2 ^ 6 := by
     rintro a ⟨j, hj, rfl⟩
-    exact xor_lt64 (hL j hj) (pow_lt64 ⟨j, hj⟩)
+    exact Certificates.Kernel.RouteCK.xor_lt64 (hL j hj) (two_pow_lt ⟨j, hj⟩)
   have hmem : ∀ y, InSp (fun a => ∃ j < 6, a = L.getD j 0 ^^^ 2 ^ j) y →
       toVec 6 y ∈ LinearMap.range (mulVecLin (colMat L) - 1) := by
     intro y h
@@ -451,7 +436,7 @@ theorem dick_gen {q : ℕ → Bool} {h0 : q 0 = false}
     intro j
     rw [mulVecLin_apply, colMat_mulVec_single, ← dtoVec_two_pow]
     change qF q _ = qF q _
-    rw [qF_toVec (getD_lt hP.1 j), qF_toVec (pow_lt64 j),
+    rw [qF_toVec (getD_lt64 hP.1 j), qF_toVec (two_pow_lt j),
       (hP.2 j (by rw [hl]; exact j.isLt)).1]
   have hT2 : ∀ i j, polar (qForm q h0 hb) (mulVecLin (colMat C) (Pi.single i 1))
       (mulVecLin (colMat C) (Pi.single j 1)) = polar (qForm q h0 hb) (Pi.single i 1) (Pi.single j 1) := by
@@ -459,7 +444,7 @@ theorem dick_gen {q : ℕ → Bool} {h0 : q 0 = false}
     rw [mulVecLin_apply, mulVecLin_apply, colMat_mulVec_single, colMat_mulVec_single,
       ← dtoVec_two_pow, ← dtoVec_two_pow]
     change polar (qF q) _ _ = polar (qF q) _ _
-    rw [polar_toVec (getD_lt hP.1 i) (getD_lt hP.1 j), polar_toVec (pow_lt64 i) (pow_lt64 j)]
+    rw [polar_toVec (getD_lt64 hP.1 i) (getD_lt64 hP.1 j), polar_toVec (two_pow_lt i) (two_pow_lt j)]
     congr 1
     rcases lt_trichotomy (i : ℕ) j with h | h | h
     · exact (hP.2 j (by rw [hl]; exact j.isLt)).2 i h
@@ -488,13 +473,13 @@ theorem dick_gen {q : ℕ → Bool} {h0 : q 0 = false}
       rw [heC, ← mulVecLin_apply]
       exact map_of_basis _ _ hT1 hT2 v
   have key := natCast_finrank_commSpace_mul hQ hmA hmC
-  have dA := dickC_eq (fun j _ => getD_lt (colsOf_lt A) j) eA (by rw [colMat_colsOf]; exact heA)
-  have dC := dickC_eq (fun j _ => getD_lt hc j) eC heC
+  have dA := dickC_eq (fun j _ => getD_lt64 (colsOf_lt A) j) eA (by rw [colMat_colsOf]; exact heA)
+  have dC := dickC_eq (fun j _ => getD_lt64 hc j) eC heC
   have hcm : ∀ x ∈ C.map (bmulVec 6 6 A), x < 64 := by
     intro x hx
     obtain ⟨y, -, rfl⟩ := List.mem_map.1 hx
     exact bmulVec_lt _ _
-  have dAC := dickC_eq (fun j _ => getD_lt hcm j) (eA * eC) (fun v => by
+  have dAC := dickC_eq (fun j _ => getD_lt64 hcm j) (eA * eC) (fun v => by
     rw [colMat_map, ← mulVec_mulVec]
     change eA (eC v) = _
     rw [heA, heC])
@@ -528,7 +513,7 @@ theorem dick_sound_proved {q : ℕ → Bool} {G GI : ℕ → Array ℕ} {Q GP GI
     rw [allN_eq, List.all_eq_true] at h
     intro i hi
     have h' := h i (List.mem_range.2 hi)
-    simp only [andB_eq, Bool.and_eq_true] at h'
+    simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h'
     rw [hG i hi, hGI i hi]
     exact ⟨dick_of_dickK (Nat.eq_of_beq_eq_true h'.1), dick_of_dickK (Nat.eq_of_beq_eq_true h'.2)⟩
   rw [dickCheckG, List.all_eq_true]

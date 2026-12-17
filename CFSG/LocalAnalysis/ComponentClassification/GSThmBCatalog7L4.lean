@@ -46,7 +46,7 @@ theorem false_of_large_J (c : Sp4Rec.Config H) {k : Type} [Field k]
     have hne2 : Nat.card k ≠ 2 := by
       intro h
       have := Fintype.ofFinite k
-      have h0 := FiniteField.cast_card_eq_zero k
+      have h0 := Nat.cast_card_eq_zero k
       rw [← Nat.card_eq_fintype_card, h] at h0
       exact htwo (by exact_mod_cast h0)
     omega

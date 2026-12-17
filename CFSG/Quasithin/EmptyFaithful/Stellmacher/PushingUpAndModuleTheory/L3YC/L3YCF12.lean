@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzC4Close
 public import CFSG.Quasithin.EmptyFaithful.S153D52
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -94,9 +96,9 @@ theorem pu_f1_f2 (h113 : StageLemma14113) (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hQR : Q ≤ R := hQO.trans hO
   have hQS : Q ≤ Sgp153 T V₁ := hQR.trans hRS
   have hSQ : Sgp153 T V₁ ≤ Subgroup.normalizer (Q : Set G) := fun s hs =>
-    SBd5.mem_normalizer_commutator_of (hNO s (hSL hs) (hTR (hSTle hs))) (hSL hs)
+    mem_normalizer_commutator_of_mem (hNO s (hSL hs) (hTR (hSTle hs))) (hSL hs)
   have hLQ : L ≤ Subgroup.normalizer (Q : Set G) := fun l hl =>
-    SBd5.mem_normalizer_commutator_of (hOL hl) (Subgroup.le_normalizer hl)
+    mem_normalizer_commutator_of_mem (hOL hl) (Subgroup.le_normalizer hl)
   have hWc : W ≤ centerOf O := WL_le_centerOf hh c.ctx c.facts hLI hO
   have hLW : L ≤ Subgroup.normalizer (W : Set G) := fun l hl =>
     le_normalizer_conjClosure (VZ T M) L hl
@@ -117,7 +119,7 @@ theorem pu_f1_f2 (h113 : StageLemma14113) (h37 : A37ForSQTK) (h38 : A38ForSQTK)
       y ∈ Subgroup.normalizer (Q : Set G) ∧ (∀ x ∈ L, x * y * x⁻¹ * y⁻¹ ∈ pCoreOf 2 L) := by
     intro y hy
     obtain ⟨hyYp, hyL, -, hyc⟩ := hy
-    exact ⟨hyL, SBd5.mem_normalizer_commutator_of (hNO y hyL (hYpR hyYp)) hyL, hyc⟩
+    exact ⟨hyL, mem_normalizer_commutator_of_mem (hNO y hyL (hYpR hyYp)) hyL, hyc⟩
   have hΩ : ∀ n' ∈ Sgp153 T V₁, (∀ s ∈ Sgp153 T V₁, s * n' * s⁻¹ = n') → n' * n' = 1 →
       n' ∈ VZ T M := by
     intro n' hn' hnc hn2
@@ -176,7 +178,7 @@ theorem pu_f1_f2 (h113 : StageLemma14113) (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     have h2 : 2 ^ n = 2 ^ 1 := by rw [← hFc, hF]; norm_num
     exact Nat.pow_right_injective (le_refl 2) h2
   subst hn1
-  obtain ⟨hC4', hCsq'⟩ := isE2_card_sq hE2
+  obtain ⟨hC4', hCsq'⟩ := H13.C45.isE2_card_sq hE2
   have hC4 : Nat.card ↥(Q ⊓ Subgroup.centralizer (L : Set G)) = 4 := by
     rw [hC4']
     norm_num
@@ -189,7 +191,7 @@ theorem pu_f1_f2 (h113 : StageLemma14113) (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hSC : Sgp153 T V₁ ≤
       Subgroup.normalizer ((Q ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
     fun s hs => Subgroup.inf_normalizer_le_normalizer_inf ⟨hSQ hs,
-      S153F.mem_normalizer_centralizer_of_mem_normalizer (hSL hs)⟩
+      mem_normalizer_centralizer_of_mem_normalizer (hSL hs)⟩
   obtain ⟨c₀, hc₀C, hc₀1, hc₀sq, hc₀S⟩ :=
     SzC4.exists_fixed_involution hS2 (inf_le_left.trans hQS) hSC hC1 hCsq
   have hc₀V : c₀ ∈ VZ T M :=
@@ -247,7 +249,7 @@ theorem pu_f1_f2 (h113 : StageLemma14113) (h37 : A37ForSQTK) (h38 : A38ForSQTK)
       rintro y ⟨hyX, -⟩
       obtain ⟨hyL, hyQ, -⟩ := hyfacts y hyX
       exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hyQ,
-        S153F.mem_normalizer_centralizer_of_mem_normalizer hyL⟩
+        mem_normalizer_centralizer_of_mem_normalizer hyL⟩
     intro y hy x hx
     exact (Subgroup.mem_normalizer_iff.mp (hle hy) x).mp hx
   have hVcC : Vc ≤ Q ⊓ Subgroup.centralizer (L : Set G) :=

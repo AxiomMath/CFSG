@@ -119,7 +119,7 @@ theorem comm_ne :
   rw [O2In_Sz', commV_img11_KSp']
   intro h
   have h1 := card_W0
-  rw [h, lat_card_zpowers_z0] at h1
+  rw [h, H153.card_zpowers_z0] at h1
   norm_num at h1
 
 theorem card_O23 :
@@ -185,7 +185,7 @@ theorem r_E :
   rw [eq_W0_of_Sz_invariant hU hUc]
   have hle : O23In (img11 AutPerm ⊓ centSub (Subgroup.zpowers z0)) ≤ moveSub W0 := by
     rw [O23In_Sz_eq']
-    exact sup_le img11_KSp_le_moveSub (Subgroup.zpowers_le.2 r0Aut_mem_moveSub)
+    exact sup_le CFSG.Quasithin.H.Coc24.img11_KSp_le_commSub (Subgroup.zpowers_le.2 r0Aut_mem_moveSub)
   exact hle hr v
 
 theorem exists_A :
@@ -200,7 +200,7 @@ theorem exists_A :
   · rw [O2In_Sz']
     exact commutator_mem_img11_KSp_of_mem_O23In (Abar_le_img11_Lz ha) hr
   · rw [eq_W0_of_Sz_invariant hU hUc, O2In_Sz']
-    exact homVanishX_model
+    exact CocodeModelA5.homVanish_model
 
 theorem exists_sextet :
     ∀ U : Subgroup W11,

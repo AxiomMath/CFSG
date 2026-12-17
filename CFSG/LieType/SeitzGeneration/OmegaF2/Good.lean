@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.OmegaF2.Spread
 public import CFSG.LieType.SeitzGeneration.OmegaF2.Full
 public import CFSG.LieType.SeitzGeneration.RootPairOrthGen
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -35,23 +36,6 @@ variable {K : Type} [Field K] {d : ℕ}
     ∀ x y : Fin d → K, IsRat k x → IsRat k y → Q x = 0 → Q y = 0 → polar Q x y = 0 →
       LinearIndependent K ![x, y] → (∀ t : K, eichler Q x (t • y) ∈ H) → elementaryGroup Q ≤ H
 
-private theorem polar_mulVec_sim_good {Q : QuadraticForm K (Fin d → K)}
-    {g : Matrix (Fin d) (Fin d) K} {μ : K} (hg : ∀ v, Q (g *ᵥ v) = μ * Q v) (a b : Fin d → K) :
-    polar Q (g *ᵥ a) (g *ᵥ b) = μ * polar Q a b := by
-  unfold QuadraticMap.polar
-  simp only [← Matrix.mulVec_add, hg]
-  ring
-
-private theorem polar_expand_right_good {Q : QuadraticForm K (Fin d → K)} (v w : Fin d → K) :
-    polar Q v w = ∑ c, w c * polar Q v (Pi.single c 1 : Fin d → K) := by
-  have hw : w = ∑ c, w c • (Pi.single c 1 : Fin d → K) := by
-    funext i
-    simp [Finset.sum_apply, Pi.single_apply]
-  conv_lhs => rw [hw]
-  rw [← polarBilin_apply_apply, map_sum]
-  refine Finset.sum_congr rfl fun c _ => ?_
-  rw [map_smul, polarBilin_apply_apply, smul_eq_mul]
-
 theorem exists_rat_dual {k : Subfield K} {Q₀ : QuadraticForm k (Fin d → k)}
     {Q : QuadraticForm K (Fin d → K)} (hext : IsExtension k Q₀ Q)
     (hnd : (polarBilin Q).Nondegenerate) (e : Fin 3 → Fin d → K) (he : ∀ i, IsRat k (e i))
@@ -74,7 +58,7 @@ theorem exists_rat_dual {k : Subfield K} {Q₀ : QuadraticForm k (Fin d → k)}
     have hw0 : w = 0 := by
       apply hnd.1 w
       intro y
-      rw [polarBilin_apply_apply, polar_expand_right_good]
+      rw [polarBilin_apply_apply, polar_expand_right]
       apply Finset.sum_eq_zero
       intro r _
       rw [hpolw, hc r, mul_zero]
@@ -120,7 +104,7 @@ theorem exists_rat_dual {k : Subfield K} {Q₀ : QuadraticForm k (Fin d → k)}
     intro i v
     have hcoe_sum : ((∑ j, M i j * v j : k) : K) = ∑ j, ((M i j * v j : k) : K) :=
       map_sum k.subtype (fun j => M i j * v j) Finset.univ
-    rw [polar_expand_right_good]
+    rw [polar_expand_right]
     show _ = ((∑ j, M i j * v j : k) : K)
     rw [hcoe_sum]
     refine Finset.sum_congr rfl (fun r _ => ?_)
@@ -207,9 +191,9 @@ theorem similarity_plane_ts {Q : QuadraticForm K (Fin d → K)} {g : Matrix (Fin
       polar Q (g *ᵥ x₀) (μ⁻¹ • (g *ᵥ y₀)) = 0 := by
   have h1 : Q (g *ᵥ x₀) = 0 := by rw [hg, hx₀, mul_zero]
   have hgy : Q (g *ᵥ y₀) = 0 := by rw [hg, hy₀, mul_zero]
-  have h2 : Q (μ⁻¹ • (g *ᵥ y₀)) = 0 := by rw [map_smul_eq_sq, hgy, mul_zero]
+  have h2 : Q (μ⁻¹ • (g *ᵥ y₀)) = 0 := by rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, hgy, mul_zero]
   have h3 : polar Q (g *ᵥ x₀) (μ⁻¹ • (g *ᵥ y₀)) = 0 := by
-    simp [polar_mulVec_sim_good hg, hxy₀]
+    simp [polar_mulVec_sim hg, hxy₀]
   exact ⟨h1, h2, h3⟩
 
 theorem conj_plane_mem_lift [Finite K] {k : Subfield K}

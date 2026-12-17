@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec7.L71
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -46,7 +47,7 @@ theorem theorem_7_2
   have hxa : x ∈ Subgroup.centralizer {a} := (zOf_le _ hxP).2
   have hxB : x ∈ Subgroup.centralizer
       ((Subgroup.zpowers a ⊔ Subgroup.zpowers b : Subgroup G) : Set G) := by
-    rw [centralizer_sup, centralizer_zpowers_eq_singleton, centralizer_zpowers_eq_singleton]
+    rw [centralizer_sup, centralizer_zpowers_om, centralizer_zpowers_om]
     exact ⟨hxa, hx.2⟩
   have h1 : x ∈ zOf (S ⊓ Subgroup.centralizer
       ((Subgroup.zpowers a ⊔ Subgroup.zpowers b : Subgroup G) : Set G)) := by

@@ -113,8 +113,8 @@ theorem nu0F4_comm_signDiagF4 :
     rw [inv_smul_smul, smul_neg] at h
     exact (neg_eq_iff_eq_neg.1 h.symm)
   have h3 : ∀ v : Fin (Tag.rank .F4) → ℤ, iform deltaF4 (w₀ • v) = -iform deltaF4 v := fun v => by
-    have := iform_smul_smul (τ := .F4) w₀ (w₀⁻¹ • deltaF4) v
-    rw [smul_inv_smul, h2, iform_neg_left] at this
+    have := CFSG.LieType.Chevalley.iform_smul (τ := .F4) w₀ (w₀⁻¹ • deltaF4) v
+    rw [smul_inv_smul, h2, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst] at this
     exact this
   intro v
   rw [rootChar_corootDiagF4 isPartnerF4_deltaF4.1 isPartnerF4_deltaF4.2.1,

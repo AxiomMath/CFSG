@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieExcFrame
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieExcMove
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -244,17 +245,11 @@ section Split
 
 variable {F : Type} [Field F] [Finite F] {p : ℕ} [Fact p.Prime]
 
-theorem mem_centralizer_one' {G : Type*} [Group G] (a : G) :
-    a ∈ Subgroup.centralizer ({1} : Set G) :=
-  Subgroup.mem_centralizer_iff.2 fun g hg => by
-    rw [Set.mem_singleton_iff.1 hg]
-    simp
-
 theorem mem_centralizer_of_neg {w : WeylGroup τ} (hw : ∀ u : Fin τ.rank → ℤ, w • u = -u)
     (a : WeylGroup τ) : a ∈ Subgroup.centralizer ({w} : Set (WeylGroup τ)) :=
   Subgroup.mem_centralizer_iff.2 fun g hg => by
     rw [Set.mem_singleton_iff.1 hg]
-    exact weylGroup_mul_comm_of_neg hw a
+    exact GLTheoremA.KD264Lie.X1Exc.mul_comm_of_smul_neg hw a
 
 theorem WeakFrame.wcOn_noncomm_one (hF : WeakFrame τ F 1) (hpq : ¬ p ∣ Nat.card F)
     (hd : p ∣ Nat.card F - 1) {X Y s : WeylGroup τ} (hv : ⁅X, Y⁆ ^ p = 1)
@@ -285,8 +280,8 @@ theorem WeakFrame.wcOn_noncomm_one (hF : WeakFrame τ F 1) (hpq : ¬ p ∣ Nat.c
         one_zpow]
     rw [this]
     exact rootDiagUnit_one
-  exact wcOn_noncomm_of_frame D hFr hΦ hn e (mem_centralizer_one' _) (mem_centralizer_one' _)
-    (mem_centralizer_one' _) hv hβT hβp (noncomm_coord hζ vec j s ⁅X, Y⁆ hj)
+  exact wcOn_noncomm_of_frame D hFr hΦ hn e (mem_centralizer_one _) (mem_centralizer_one _)
+    (mem_centralizer_one _) hv hβT hβp (noncomm_coord hζ vec j s ⁅X, Y⁆ hj)
 
 theorem WeakFrame.wcOn_noncomm_neg {w : WeylGroup τ} (hw : ∀ u : Fin τ.rank → ℤ, w • u = -u)
     (hF : WeakFrame τ F w) (hpq : ¬ p ∣ Nat.card F) (hd : p ∣ Nat.card F + 1)

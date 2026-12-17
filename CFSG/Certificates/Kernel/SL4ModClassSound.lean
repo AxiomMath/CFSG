@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2FinL4TwoOversize
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2FinL4TwoSmall
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2FinL4TwoRef
 public import Certificates.Data.Kernel.SL4ModClassCerts
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -23,21 +24,9 @@ open Module Native CFSG.Sporadic.SmallF2.Native Matrix
     piv := c.piv.toArray, sel := c.sel, B := c.B.toArray, coef := c.coef.toArray, mB := c.mB,
     ref := c.ref }
 
-theorem getD_take_of_lt {α : Type} (l : List α) {n k : ℕ} (hk : k < n) (a : α) :
-    (l.take n).getD k a = l.getD k a := by
-  simp only [List.getD_eq_getElem?_getD, List.getElem?_take, hk, ite_true]
-
-theorem getD_drop {α : Type} (l : List α) (i k : ℕ) (a : α) :
-    (l.drop i).getD k a = l.getD (i + k) a := by
-  simp only [List.getD_eq_getElem?_getD, List.getElem?_drop]
-
-theorem toArray_getElem! (l : List ℕ) (k : ℕ) : l.toArray[k]! = l.getD k 0 := by
-  rw [getElem!_eq_toList_getD, List.toList_toArray]
-  rfl
-
 theorem refsL_getD (refs : Array (Array (Array ℕ))) (r : ℕ) :
     (refsL refs).getD r [] = (refs[r]!).toList.map Array.toList := by
-  rw [refsL, getElem!_eq_toList_getD, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
+  rw [refsL, arr_getD, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
     List.getElem?_map]
   cases refs.toList[r]? <;> rfl
 
@@ -83,12 +72,12 @@ theorem echelonOK_of_echOKL {N n : ℕ} {L masks piv : List ℕ} (h : echOKL N L
     have hkN : k < N := by omega
     obtain ⟨h1, h2, -, h4⟩ := hs k (by rw [List.length_take]; omega)
       (by rw [List.length_take]; omega)
-    rw [getD_take_of_lt piv hkN] at h1
-    rw [getD_take_of_lt piv hkN, getD_take_of_lt masks hkN] at h2
+    rw [getD_take piv hkN] at h1
+    rw [getD_take piv hkN, getD_take masks hkN] at h2
     refine ⟨h1, h2, fun j hj => ?_⟩
     have hjN : j < N := by omega
     have := h4 j hj
-    rwa [getD_take_of_lt piv hjN, getD_take_of_lt masks hkN] at this
+    rwa [getD_take piv hjN, getD_take masks hkN] at this
   rw [echelonOK, Bool.and_eq_true, Bool.and_eq_true, decide_eq_true_eq, decide_eq_true_eq,
     List.all_eq_true]
   refine ⟨⟨by simp only [List.size_toArray]; omega, by simp only [List.size_toArray]; omega⟩,
@@ -96,7 +85,7 @@ theorem echelonOK_of_echOKL {N n : ℕ} {L masks piv : List ℕ} (h : echOKL N L
   rw [List.mem_range] at hk
   obtain ⟨h1, h2, -⟩ := spec k hk
   rw [Bool.and_eq_true, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
-  simp only [toArray_getElem!, xorSel_eq]
+  simp only [arr_get, xorSel_eq]
   refine ⟨⟨h1, h2⟩, fun j hj => ?_⟩
   rw [List.mem_range] at hj
   rw [Bool.or_eq_true, decide_eq_true_eq]
@@ -118,7 +107,7 @@ theorem closedGo_spec (tl : List (List ℕ)) (B : List ℕ) : ∀ (bs cf : List 
       simpa using this
     | succ t =>
       have := closedGo_spec tl B bs (cf.drop 6) h.2 t (by simpa using ht) s hs
-      rw [getD_drop] at this
+      rw [KC.J4Fam.getD_drop] at this
       have e : 6 + (6 * t + s) = 6 * (t + 1) + s := by omega
       rw [e] at this
       simpa using this
@@ -134,7 +123,7 @@ theorem closedC_of_closedCL {taus : Array (Array ℕ)} {B coef : List ℕ}
   rw [List.mem_range] at hs
   have hts := hsp t ht s hs
   rw [tabL_getD] at hts
-  rw [beq_iff_eq, toArray_getElem! coef, toArray_getElem! B, xorSel_eq, actV_eq,
+  rw [beq_iff_eq, arr_get coef, arr_get B, xorSel_eq, actV_eq,
     List.toList_toArray, hts]
 
 theorem refOK_of_refOKL {taus : Array (Array ℕ)} {L : List ℕ} {refs : Array (Array (Array ℕ))}
@@ -147,7 +136,7 @@ theorem refOK_of_refOKL {taus : Array (Array ℕ)} {L : List ℕ} {refs : Array 
   have hs' := h.2 s hs
   rw [List.mem_range] at hs
   have hrow : ((refs[r]!).toList.map Array.toList).getD s [] = (refs[r]!)[s]!.toList := by
-    rw [getElem!_eq_toList_getD (refs[r]!), List.getD_eq_getElem?_getD,
+    rw [arr_getD (refs[r]!), List.getD_eq_getElem?_getD,
       List.getD_eq_getElem?_getD, List.getElem?_map]
     cases (refs[r]!).toList[s]? <;> rfl
   rw [hrow, Bool.and_eq_true, beq_iff_eq, Array.length_toList, List.all_eq_true] at hs'
@@ -155,8 +144,8 @@ theorem refOK_of_refOKL {taus : Array (Array ℕ)} {L : List ℕ} {refs : Array 
   refine ⟨hs'.1, fun k hk => ?_⟩
   have hk' := hs'.2 k hk
   rw [beq_iff_eq, tabL_getD] at hk'
-  rw [beq_iff_eq, xorSel_eq, actV_eq, List.toList_toArray, toArray_getElem! L k,
-    getElem!_eq_toList_getD (refs[r]!)[s]!]
+  rw [beq_iff_eq, xorSel_eq, actV_eq, List.toList_toArray, arr_get L k,
+    arr_getD (refs[r]!)[s]!]
   exact hk'
 
 theorem validClass_certOf {d k : ℕ} {refs : Array (Array (Array ℕ))} {taus : Array (Array ℕ)}

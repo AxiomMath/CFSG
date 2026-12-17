@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerFivePairRigid
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.AlgSetupUntw
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -85,13 +86,13 @@ theorem exists_lang_untw_alg_rho_phi
     rw [hcard]
     exact (Nat.pow_right_injective hp.two_le hordN).le
   have hK0 : ((Nat.card K : ℕ) : L) = 0 := by
-    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, FiniteField.cast_card_eq_zero K,
+    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, Nat.cast_card_eq_zero K,
       map_zero]
   have hqpow : IsPrimePow D.q ∧ ((D.q : ℕ) : L) = 0 :=
     ⟨by rw [show D.q = Fintype.card K from Nat.card_eq_fintype_card]
         exact FiniteField.isPrimePow_card K, hK0⟩
   obtain ⟨S, hSD, hsyl, hequiv⟩ := exists_langSetup_of_descent hF D hp
-    (Or.inl (five_le_of_three_lt hp hp3)) hqpow hpq ι hι hd hord
+    (Or.inl (five_le_of_prime hp hp3)) hqpow hpq ι hι hd hord
   have hrho : ∀ γ, IsRoot τ γ → S.ρ γ = M *ᵥ γ := by
     intro γ hγ
     have hFD : FrobRootMap D S.ρ := by

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.BlockB.E9Transitive.Bl
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2PairRes3KFact
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.OneImageCensus
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2PairStrong3KFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -45,7 +46,7 @@ theorem kFactBlockE9Transitive_of (h93 : Asc81bNineThree) (hK3 : KFactNineThreeT
       exact fun h => hns (isSylowTwoOf_inf_of_barM hL.le hQS hA.twoRadical.isPGroup h)
     refine not_transitive_of_typeTwo hL.component.2.2 h2.1 h2.2.1 hnot hsolv hEL hEC hE9 hEJ
       hsyl (fun x hx => hx.1.2) (fun x hx => ?_)
-    have h := mem_normalizer_inf (Subgroup.le_normalizer hx.1.1) hx.1.2
+    have h := mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx.1.1) hx.1.2
     rw [← hPLeq] at h
     exact h
   ·

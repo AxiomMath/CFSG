@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256g
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -19,53 +20,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
   CFSG.ClassicalGroups.UnitaryFlag CFSG.RankThree.PartOne.KCUnitaryModel
 
 variable {ℓ f n : ℕ} {K : Type} [Field K]
-
-theorem lifts_commute_of_commute_u (h : UnitaryFieldData ℓ f K) (hn : 3 ≤ n)
-    {E : Subgroup (MulAut (primeFormP h (idGram K n)))} {X Y : primeFormUnitary h (idGram K n)}
-    (hgen : Subgroup.zpowers (primeFormConjHom h (idGram K n) X) ⊔
-      Subgroup.zpowers (primeFormConjHom h (idGram K n) Y) = E) (hXY : X * Y = Y * X)
-    {A B : primeFormUnitary h (idGram K n)} (hA : primeFormConjHom h (idGram K n) A ∈ E)
-    (hB : primeFormConjHom h (idGram K n) B ∈ E) : A * B = B * A := by
-  have hcent : ∀ g : primeFormUnitary h (idGram K n), primeFormConjHom h (idGram K n) g = 1 →
-      ∀ z : primeFormUnitary h (idGram K n), z * g = g * z := by
-    intro g hg z
-    obtain ⟨u, -, hu⟩ := eq_scalar_of_conj_eq_one h hn g hg
-    apply Subtype.ext
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, hu]
-    exact (commute_scalar u (z : GL (Fin n) K)).eq
-  set C := Subgroup.centralizer ({X, Y} : Set (primeFormUnitary h (idGram K n))) with hC
-  have hXC : X ∈ C := by
-    rw [Subgroup.mem_centralizer_iff]
-    rintro z (rfl | rfl)
-    · rfl
-    · exact hXY.symm
-  have hYC : Y ∈ C := by
-    rw [Subgroup.mem_centralizer_iff]
-    rintro z (rfl | rfl)
-    · exact hXY
-    · rfl
-  have hkC : ∀ g, primeFormConjHom h (idGram K n) g = 1 → g ∈ C := by
-    intro g hg
-    rw [Subgroup.mem_centralizer_iff]
-    intro z _
-    exact hcent g hg z
-  have hBC : B ∈ C := mem_of_conj_mem_of_sup_eq h hgen hkC hXC hYC hB
-  set C' := Subgroup.centralizer (C : Set (primeFormUnitary h (idGram K n))) with hC'
-  have hXC' : X ∈ C' := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro z hz
-    exact ((Subgroup.mem_centralizer_iff.1 hz) X (Set.mem_insert X _)).symm
-  have hYC' : Y ∈ C' := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro z hz
-    exact ((Subgroup.mem_centralizer_iff.1 hz) Y (Set.mem_insert_of_mem X rfl)).symm
-  have hkC' : ∀ g, primeFormConjHom h (idGram K n) g = 1 → g ∈ C' := by
-    intro g hg
-    rw [Subgroup.mem_centralizer_iff]
-    intro z _
-    exact hcent g hg z
-  have hAC' : A ∈ C' := mem_of_conj_mem_of_sup_eq h hgen hkC' hXC' hYC' hA
-  exact ((Subgroup.mem_centralizer_iff.1 hAC') B hBC).symm
 
 variable [Finite K] [Fact ℓ.Prime] [CharP K ℓ]
 
@@ -87,7 +41,7 @@ theorem heis_fixed_five_eq_one_u (h : UnitaryFieldData ℓ f K) (h5 : ℓ = 5)
   have hncomm : X * B ≠ B * X := by
     intro hXB
     obtain ⟨A₁, A₂, hA₁, hA₂, hA⟩ := hnonab
-    exact hA (lifts_commute_of_commute_u h hn hgen hXB hA₁ hA₂)
+    exact hA (Inputs2311h.lifts_commute_gu h hn hgen hXB hA₁ hA₂)
   have hcomm : primeFormConjHom h (idGram K 3) X * primeFormConjHom h (idGram K 3) B =
       primeFormConjHom h (idGram K 3) B * primeFormConjHom h (idGram K 3) X :=
     congrArg Subtype.val (hE.1.is_comm.comm ⟨_, he₀⟩ ⟨_, he''E⟩)
@@ -137,7 +91,7 @@ theorem heis_fixed_five_eq_one_u (h : UnitaryFieldData ℓ f K) (h5 : ℓ = 5)
     rw [hkG5, h2, one_mul] at h1
     have h3 : (w : K) ^ 5 = 1 := by
       have h4 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 0 0) h1
-      simp only [Units.val_one, Matrix.one_apply_eq, coe_scalar_gl, Matrix.smul_apply, smul_eq_mul,
+      simp only [Units.val_one, Matrix.one_apply_eq, GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_apply, smul_eq_mul,
         mul_one] at h4
       simpa using h4.symm
     exact Units.ext (by rw [Units.val_pow_eq_pow_val, h3, Units.val_one])
@@ -325,7 +279,7 @@ theorem thm4RestUnitary_holds : Inputs256e.Thm4RestUnitary := by
     rcases hmodel x hx hx1 y hy hyx with h' | ⟨-, -, A', B', hA', hB', hAB'⟩
     · exact ⟨_, hDA, h'⟩
     · rw [← hX, ← hY] at hgen
-      exact absurd (lifts_commute_of_commute_u h hn3 hgen hXY hA' hB') hAB'
+      exact absurd (Inputs2311h.lifts_commute_gu h hn3 hgen hXY hA' hB') hAB'
   have hA0card : p ^ 2 ≤ Nat.card A0 := by
     obtain ⟨D₀, hD₀A, -, hD₀c⟩ := CFSG.SectionRank.exists_isElemAbelian_card_of_le_pRank hA0r
     rw [← hD₀c]

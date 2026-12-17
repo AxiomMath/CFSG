@@ -10,10 +10,6 @@ namespace CFSG.Quasithin.B69K.OddCovers
 
 open CFSG.RankThree.PerfectCover CFSG.Blueprint.Multiplier CFSG.Open
 
-theorem lieModel_of_stated {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
-    (h : StatedClassicalModel X t n p f) : CFSG.Models.LieModel X t n p f :=
-  ⟨h.1, Or.inl h⟩
-
 theorem card_hopfMultiplier_table (hGA : GriessAllModelsStatement) {X : Type} [Group X]
     {t : StatedLieTag} {n p f : ℕ} (hM : CFSG.Models.LieModel X t n p f) :
     Nat.card (hopfMultiplier X) =

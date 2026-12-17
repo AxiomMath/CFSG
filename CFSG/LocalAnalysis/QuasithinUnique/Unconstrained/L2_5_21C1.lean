@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21C
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Asc75
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Shared.Foundations.Basic_6
 
 public section
 
@@ -236,12 +237,12 @@ variable {G : Type} [Group G] [Finite G] {T M : Subgroup G} {hs : UnconstrainedS
 theorem Lv2520.SCx_eq_inf_centralizer (h : Lv2520 N t zK) :
     N.SCx = N.S ⊓ Subgroup.centralizer ((CFSG.conjugate N.K N.x : Subgroup G) : Set G) := by
   have hSx : CFSG.conjugate N.S N.x = N.S :=
-    BenderBranch.conjugate_eq_iff_mem_normalizer.mpr N.x_mem.2
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr N.x_mem.2
   have hSC : N.SC = N.S ⊓ Subgroup.centralizer (N.K : Set G) := by
     unfold Notation25.SC
     rw [h.concl2520]
   unfold Notation25.SCx
-  rw [hSC, BenderBranch.conjugate_inf, BenderBranch.conjugate_centralizer, hSx]
+  rw [hSC, LocalAnalysis.GorensteinLyons.conjugate_inf_wc, ComponentClassification.GSLit.conjugate_centralizer, hSx]
 
 theorem Lv2520.conjugate_K_ne (h : Lv2520 N t zK) : CFSG.conjugate N.K N.x ≠ N.K := by
   intro heq
@@ -278,7 +279,7 @@ theorem Lv2520.caseC_K_le_normalizer_conj (_h : Lv2520 N t zK)
   have hn := hnorm _ hi hi1 hi2 hcent
   rw [SetLike.mem_coe, Subgroup.mem_normalizer_iff]
   intro y
-  rw [BenderBranch.mem_conjugate_iff, BenderBranch.mem_conjugate_iff]
+  rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj, ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
   have h3 := (Subgroup.mem_normalizer_iff.mp hn) (N.x * y * N.x⁻¹)
   have e : (N.x * k * N.x⁻¹) * (N.x * y * N.x⁻¹) * (N.x * k * N.x⁻¹)⁻¹ =
       N.x * (k * y * k⁻¹) * N.x⁻¹ := by group
@@ -289,14 +290,14 @@ theorem Lv2520.conjugate_K_le_normalizer (h : Lv2520 N t zK)
     (hKN : N.K ≤ Subgroup.normalizer ((CFSG.conjugate N.K N.x : Subgroup G) : Set G)) :
     CFSG.conjugate N.K N.x ≤ Subgroup.normalizer (N.K : Set G) := by
   intro y hy
-  rw [BenderBranch.mem_conjugate_iff] at hy
+  rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at hy
   have h1 : N.x * y * N.x⁻¹ ∈ Subgroup.normalizer ((CFSG.conjugate N.K N.x : Subgroup G) : Set G) :=
     hKN hy
   have h2 : N.x * (N.x * y * N.x⁻¹) * N.x⁻¹ ∈ Subgroup.normalizer (N.K : Set G) := by
     rw [Subgroup.mem_normalizer_iff] at h1 ⊢
     intro z
     have h3 := h1 (N.x⁻¹ * z * N.x)
-    rw [BenderBranch.mem_conjugate_iff, BenderBranch.mem_conjugate_iff] at h3
+    rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj, ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at h3
     have e1 : N.x * (N.x⁻¹ * z * N.x) * N.x⁻¹ = z := by group
     have e2 := conj_conj_aux N.x y z
     rw [e1, e2] at h3
@@ -340,7 +341,7 @@ theorem Lv2520.K_inf_conjugate_eq_bot (h : Lv2520 N t zK)
     rw [Subgroup.subgroupOf_eq_top] at htop
     have hle : N.K ≤ CFSG.conjugate N.K N.x := fun k hk => (htop hk).2
     have hcard : Nat.card ↥(CFSG.conjugate N.K N.x) ≤ Nat.card ↥N.K := by
-      rw [BenderBranch.card_conjugate]
+      rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc]
     exact h.conjugate_K_ne (Subgroup.eq_of_le_of_card_ge hle hcard).symm
 
 theorem Lv2520.caseC_commute (h : Lv2520 N t zK)
@@ -412,11 +413,11 @@ theorem Lv2520.caseC_not_A6 (h : Lv2520 N t zK)
   set a : G := N.x⁻¹ * a₀ * N.x with ha
   set b : G := N.x⁻¹ * b₀ * N.x with hb
   have haX : a ∈ CFSG.conjugate N.K N.x := by
-    rw [BenderBranch.mem_conjugate_iff]
+    rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
     have : N.x * (N.x⁻¹ * a₀ * N.x) * N.x⁻¹ = a₀ := by group
     rw [ha, this]; exact ha₀K
   have hbX : b ∈ CFSG.conjugate N.K N.x := by
-    rw [BenderBranch.mem_conjugate_iff]
+    rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
     have : N.x * (N.x⁻¹ * b₀ * N.x) * N.x⁻¹ = b₀ := by group
     rw [hb, this]; exact hb₀K
   have hoa : orderOf a = 3 := by

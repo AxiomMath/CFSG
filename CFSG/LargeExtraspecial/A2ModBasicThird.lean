@@ -2,6 +2,10 @@ module
 
 public import CFSG.LargeExtraspecial.A2ModBasic
 public import CFSG.LargeExtraspecial.OrthoF2PairsCases
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -65,7 +69,7 @@ theorem commSpace_mul_eq_span_add (hQ : Q.polarBilin.Nondegenerate) {α β : V �
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hmem
     have hyα : y ∈ commSpace (eichler Q p x) := by
       have e : y = c • p + x := by
-        rw [hc, add_comm x y, add_assoc, vec_add_self, add_zero]
+        rw [hc, add_comm x y, add_assoc, f2_add_self, add_zero]
       rw [hx, e]
       exact Submodule.add_mem _ (Submodule.smul_mem _ c (left_mem_span_pair p x))
         (right_mem_span_pair p x)
@@ -163,8 +167,8 @@ theorem third_line_of_meet (hQ : Q.polarBilin.Nondegenerate) {α β : V ≃ₗ[Z
     have hU' : ∀ W : Submodule (ZMod 2) V, finrank (ZMod 2) W = 2 → p ∈ W → u ∈ W → U = W :=
       fun W hW hpW huW => eq_of_pair_mem hU hW hliu hpU huU hpW huW
     have hu0 : u ∉ (ZMod 2) ∙ p := not_mem_span_singleton_of_pair hliu
-    rcases zmod2_eq_zero_or_eq_one t with rfl | rfl <;>
-      rcases zmod2_eq_zero_or_eq_one t' with rfl | rfl
+    rcases zmodTwo_eq_zero_or_one t with rfl | rfl <;>
+      rcases zmodTwo_eq_zero_or_one t' with rfl | rfl
     · exfalso
       apply hu0
       rw [← hab]

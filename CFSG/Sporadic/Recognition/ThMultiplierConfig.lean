@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.GLnTwoSplitting.OfConj
 public import CFSG.LocalAnalysis.SteinbergCCDempwolffBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
   instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
@@ -13,15 +15,6 @@ namespace CFSG.Sporadic.Recognition.ThMultiplier
 open CFSG.GroupTheory.GLnTwoSplitting CFSG.LocalAnalysis.DempwolffFive Matrix
 open scoped commutatorElement
 
-theorem pow_val_add_of_mul_self {G : Type*} [Group G] {v : G} (hv : v * v = 1) (x y : ZMod 2) :
-    v ^ (x + y).val = v ^ x.val * v ^ y.val := by
-  have hx := ZMod.val_lt x
-  have hy := ZMod.val_lt y
-  rw [ZMod.val_add]
-  generalize x.val = a at *
-  generalize y.val = b at *
-  interval_cases a <;> interval_cases b <;> simp [hv]
-
 theorem prod_ofFn_add {G : Type*} [Group G] : ∀ (n : ℕ) (v : Fin n → G),
     (∀ i j, v i * v j = v j * v i) → (∀ j, v j ^ 2 = 1) → ∀ a b : Fin n → ZMod 2,
     (List.ofFn fun j => v j ^ (a j + b j).val).prod =
@@ -32,7 +25,7 @@ theorem prod_ofFn_add {G : Type*} [Group G] : ∀ (n : ℕ) (v : Fin n → G),
     have ih := prod_ofFn_add n (fun i => v i.succ) (fun i j => hc _ _) (fun j => hs _)
       (fun i => a i.succ) (fun i => b i.succ)
     have h0 : v 0 * v 0 = 1 := by rw [← pow_two]; exact hs 0
-    have hv := pow_val_add_of_mul_self h0 (a 0) (b 0)
+    have hv := zpow_val_add h0 (a 0) (b 0)
     have hcomm : Commute (List.ofFn fun j : Fin n => v j.succ ^ (a j.succ).val).prod
         (v 0 ^ (b 0).val) := by
       refine Commute.list_prod_left _ _ fun x hx => ?_

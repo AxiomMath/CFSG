@@ -250,7 +250,7 @@ theorem ggTorusWNormSC_of_evenSignedPermEltSC_ge_five (hp : p.Prime) (hp2 : p �
   intro L' _ _ ψ hψ hker hperf A hA hAI h3 hsc _ Λ _ _ M C V _ _ ι φ hh α
     hM hC hpair hlin hgen ψ' hψ'
   have : (MulAut.conj : L' →* MulAut L').range.Normal :=
-    RootCentExc.normal_range_mulAutConj
+    mulAut_conj_range_normal
   have hn := mem_normalizer_ggAutomizer_of_mem_ggInduced_of_normal
     (H := (MulAut.conj : L' →* MulAut L').range) (Bs := A) hψ'
   obtain ⟨k, Θ, hk3, hk5, -, hD, hP, -, hN⟩ :=

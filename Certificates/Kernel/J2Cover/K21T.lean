@@ -61,10 +61,6 @@ theorem crT : crTCheck = true := by
     interval_cases i <;>
       exact ⟨by quickRfl, by quickRfl, by quickRfl, by quickRfl, by quickRfl⟩
 
-theorem facts10021 : cpACheck = true ∧ crACheck = true ∧ cpTCheck = true ∧ crTCheck = true ∧
-    crUCheck = true :=
-  ⟨cpA, crA, cpT, crT, crU⟩
-
 end CertificateChecks.KernelJ2Cover
 
 end

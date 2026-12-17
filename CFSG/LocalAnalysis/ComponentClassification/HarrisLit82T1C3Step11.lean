@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Step9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -11,9 +14,6 @@ open CFSG.ABGLocalTools
 open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G] {z : G} {L : Subgroup G} {p f : ℕ}
-
-theorem finite_mulAut' (X : Type*) [Group X] [Finite X] : Finite (MulAut X) :=
-  Finite.of_injective (fun f : MulAut X => (f : X → X)) DFunLike.coe_injective
 
 section Certified
 
@@ -39,7 +39,7 @@ theorem C3Config.mem_of_barAction_mem_range (hI : C3Inputs) (h : C3Config G z L 
   have hle : (pPrimeCore 2 ↥(centralizer ({z} : Set G))).map (centralizer {z}).subtype ⊔
       zpowers z ≤ (pPrimeCore 2 ↥(centralizer ({z} : Set G))).map (centralizer {z}).subtype ⊔ L :=
     sup_le_sup_left (zpowers_le.mpr h.hzL) _
-  have h4 := mul_mem (hle hQ) (mem_sup_right hl)
+  have h4 := mul_mem (hle hQ) (Subgroup.mem_sup_right hl)
   rw [inv_mul_cancel_right] at h4
   have := h.normal hI
   exact mem_of_mem_sup_of_two_pow h.hL.1 h4 hxn
@@ -52,7 +52,7 @@ theorem C3Config.exists_V (hI : C3Inputs) (h : C3Config G z L p f) {S : Subgroup
       (∀ v ∈ V, v * v ∈ zpowers z → v ∈ L) ∧
       ((∃ s ∈ S, s ∉ V) → ∃ x ∈ S, x ∉ L ∧ x * x ∈ zpowers z) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite (MulAut (Bar L)) := finite_mulAut' _
+  have : Finite (MulAut (Bar L)) := finite_mulAut_of_finite _
   set H := centralizer ({z} : Set G) with hH
   have hLn := h.normal hI
   have hHN : H ≤ normalizer (L : Set G) := (normal_subgroupOf_iff_le_normalizer h.hL.1).mp hLn
@@ -75,7 +75,7 @@ theorem C3Config.exists_V (hI : C3Inputs) (h : C3Config G z L p f) {S : Subgroup
     obtain ⟨⟨l, hl⟩, rfl⟩ := QuotientGroup.mk_surjective w
     exact ⟨⟨l, h.hL.1 hl⟩, mem_top _, barAction_of_mem L ⟨l, hl⟩ (hHN (h.hL.1 hl))⟩
   have hS' : IsSylowOf 2 (S.subgroupOf H) ⊤ := (isSylowOf_map_subtype_iff H).mp (by
-    rwa [subgroupOf_map_subtype, map_subtype_top', inf_eq_left.mpr hS.le])
+    rwa [subgroupOf_map_subtype, map_top_subtype, inf_eq_left.mpr hS.le])
   have hPC : IsSylowOf 2 P C := IsSylowOf.map ρ hS'
   obtain ⟨W, -, hW2, hW3, hW4, hW5, hW6, hW7⟩ := hI.u4 (Bar L) p f h.hp h.hp2 h.h5 h.hcov C P
     hInnC (isSylowIn_iff_isSylowOf.mpr hPC)
@@ -133,7 +133,7 @@ theorem C3Config.exists_V (hI : C3Inputs) (h : C3Config G z L p f) {S : Subgroup
       (map_mul ρ _ _).symm
     rw [h1]
     have hzz : z * z = 1 := by rw [← sq, ← h.hz, pow_orderOf_eq_one]
-    rcases T23.eq_one_or_eq_of_mem_zpowers hzz hv2 with h2 | h2
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hzz hv2 with h2 | h2
     · have h3 : (⟨v * v, mul_mem (hS.le hvS) (hS.le hvS)⟩ : ↥H) = 1 := Subtype.ext h2
       rw [h3, map_one]
     · have h3 : (⟨v * v, mul_mem (hS.le hvS) (hS.le hvS)⟩ : ↥H) =

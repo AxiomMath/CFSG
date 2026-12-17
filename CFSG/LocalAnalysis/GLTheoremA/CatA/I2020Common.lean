@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.GroupAction.CoprimeSeriesTrivial
 public import CFSG.GroupTheory.InnerNormalizedAutomorphisms
 public import CFSG.Fischer.Aut.TwoPower
 public import CFSG.GH74.KGroups.L3EpsOrder
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -119,7 +120,7 @@ theorem i2020FixCentAt_of_sylow (hZ : Subgroup.center X = ⊥)
   have hβs : ∀ s ∈ S, β * s * β⁻¹ = s := by
     intro s hs
     obtain ⟨x, hxT, rfl⟩ := hmemT s hs
-    rw [CFSG.InnerNormalizedAutomorphisms.mul_conj_mul_inv_eq,
+    rw [mul_conj_mul_inv,
       mem_fixSubgroup.mp (hJβ (hTsyl.1 hxT))]
   have hSc : ⁅S, Subgroup.zpowers β⁆ = ⊥ := by
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]

@@ -8,6 +8,9 @@ import CFSG.GroupTheory.PCore.RelPPrimeCoreMap
 import CFSG.HardMathSupport.Malle.OvergroupTransport.Transport
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627Wreath
 import CFSG.Open.GLBDefs
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -55,18 +58,11 @@ theorem rankThreeLayer_map_automorphism (φ : MulAut G) (H : Subgroup G) :
 namespace AlmostClauseTwoCore
 
 omit [Finite G] in
-private theorem centralizer_map_conj (P₀ : Subgroup G) (g : G) :
-    Subgroup.centralizer (P₀.map (MulAut.conj g).toMonoidHom : Set G) =
-      (Subgroup.centralizer (P₀ : Set G)).map (MulAut.conj g).toMonoidHom :=
-  (CFSG.RankThreeCoreUniqueness.Helpers.centralizer_map_automorphism P₀
-    (MulAut.conj g)).symm
-
-omit [Finite G] in
 private theorem rankThreeLayer_centralizer_map_conj (P₀ : Subgroup G) (g : G) :
     rankThreeLayer (Subgroup.centralizer (P₀.map (MulAut.conj g).toMonoidHom : Set G)) =
       (rankThreeLayer (Subgroup.centralizer (P₀ : Set G))).map
         (MulAut.conj g).toMonoidHom := by
-  rw [centralizer_map_conj P₀ g, rankThreeLayer_map_automorphism]
+  rw [centralizer_map_conj_eq P₀ g, rankThreeLayer_map_automorphism]
 
 private theorem rankThreePrimeCore_pRank_le_one_map {N : Subgroup G} {p q : ℕ} {g : G}
     (h : ∀ q : ℕ, q.Prime → q ≠ 2 →
@@ -89,7 +85,7 @@ private theorem centralizer_rankThreeLayer_pRank_le_one_map {P₀ : Subgroup G} 
       (Subgroup.centralizer (P₀.map (MulAut.conj g).toMonoidHom : Set G) ⊓
         Subgroup.centralizer (rankThreeLayer
           (Subgroup.centralizer (P₀.map (MulAut.conj g).toMonoidHom : Set G)) : Set G)) ≤ 1 := by
-  have hcent := centralizer_map_conj P₀ g
+  have hcent := centralizer_map_conj_eq P₀ g
   have hlayer := rankThreeLayer_centralizer_map_conj P₀ g
   have hcent2 : Subgroup.centralizer
       (rankThreeLayer (Subgroup.centralizer
@@ -224,13 +220,13 @@ theorem map {N : Subgroup G} {p : ℕ} (hp : 1 < p) (h : AlmostStrongCore N p) (
     AlmostStrongCore (N.map (MulAut.conj g).toMonoidHom) p := by
   obtain ⟨P, hPN, hΓ2, hcase⟩ := h
   refine ⟨g • P, ?_, ?_, ?_⟩
-  · rw [sylow_conjugate_eq_map]
+  · rw [sylow_smul_subgroup_eq]
     exact Subgroup.map_mono hPN
-  · rw [sylow_conjugate_eq_map, ← gamma_map_automorphism 2 p hp]
+  · rw [sylow_smul_subgroup_eq, ← gamma_map_automorphism 2 p hp]
     exact Subgroup.map_mono hΓ2
   · rcases hcase with hΓ1 | hClause2 | ⟨h3, hC⟩
     · left
-      rw [sylow_conjugate_eq_map, ← gamma_map_automorphism 1 p hp]
+      rw [sylow_smul_subgroup_eq, ← gamma_map_automorphism 1 p hp]
       exact Subgroup.map_mono hΓ1
     · right; left
       exact AlmostClauseTwoCore.map hClause2 g

@@ -10,10 +10,6 @@ open Subgroup CFSG.EvenSporadicStandard.HNRecog.HaradaLA
 
 variable {G : Type} [Group G] {ι : Elem2 6 →* G} {w u u' : V6} {x y k : G}
 
-private theorem add_self_eq_zero_V6 (v : V6) : v + v = 0 := by
-  funext i
-  exact CharTwo.add_self_eq_zero (v i)
-
 theorem EichActs.mem_range_of_eq_zero_or_eq (hC : centralizer (ι.range : Set G) ≤ ι.range)
     (hw : qm w = 0) (hx : EichActs ι w x u) (hu : u = 0 ∨ u = w) : x ∈ ι.range := by
   apply Acts.mem_range_of_one hC
@@ -40,7 +36,7 @@ theorem EichActs.comm_mem_range (hC : centralizer (ι.range : Set G) ≤ ι.rang
   · exact ((hx.mul hy).mul hx.inv).mul hy.inv
   · left
     have h : (u + u') + u + u' = (u + u) + (u' + u') := by abel
-    rw [h, add_self_eq_zero_V6 u, add_self_eq_zero_V6 u', add_zero]
+    rw [h, L27.v6_add_self u, L27.v6_add_self u', add_zero]
 
 theorem EichActs.sq_mul_coord (hx : EichActs ι w x u) (a : V6) :
     (x * coordElt ι a) ^ 2 =
@@ -56,7 +52,7 @@ theorem EichActs.sq_mul_coord (hx : EichActs ι w x u) (a : V6) :
     _ = x * x * (coordElt ι (eichF w u a) * coordElt ι a) := by group
     _ = x * x * coordElt ι (eichF w u a + a) := by rw [coordElt_add]
     _ = x * x * coordElt ι (bil a w • u + (bil a u + qm u * bil a w) • w) := by
-          rw [eichF_add_self]
+          rw [HaradaLA.eichF_add_self_aux]
     _ = x ^ 2 * coordElt ι (bil a w • u + (bil a u + qm u * bil a w) • w) := by rw [pow_two]
 
 theorem EichActs.conj {g : Equiv.Perm V6} (hk : Acts ι k g) (hg : g ∈ OrthMinus) (hgw : g w = w)

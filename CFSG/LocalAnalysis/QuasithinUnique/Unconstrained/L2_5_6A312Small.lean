@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6A312K
 import CFSG.Quasithin.Vol2.Ch3Sec3Case4FixCore
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_12
 
 public section
 
@@ -43,10 +46,6 @@ theorem not_fermatOrMersenne {p : ℕ} (hp : p = 11 ∨ p = 13) : ¬ IsFermatOrM
       have : 2 ^ 4 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk4
       omega
 
-theorem prime_dvd_card_psl_two {X : Type} [Group X] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (h : IsPSL 2 p 1 X) : p ∣ Nat.card X :=
-  CFSG.Quasithin.H13.Case4Fix.prime_dvd_card_of_isPSL_two hp hp2 h
-
 theorem K_small
     {G : Type} [Group G] [Finite G] {K : Subgroup G} (hKl : IsListed25 K)
     (hKnb : ¬ fusionIsBenderGroup ↥K) {N : ℕ} (hN : N = 360 ∨ N = 5616 ∨ N = 7920)
@@ -59,7 +58,7 @@ theorem K_small
   · rcases hR with ⟨n, -, h⟩ | ⟨n, hn, h⟩ | ⟨⟨e⟩⟩ | h
     · exact absurd ((seven_dvd_card_psl_three_even h).trans hdvd) h7
     · exact absurd ((thirtytwo_dvd_card_psp_four_even hn h).trans hdvd) h32
-    · have hK : Nat.card ↥K = 360 := (Nat.card_congr e.toEquiv).trans card_alt_six_loc
+    · have hK : Nat.card ↥K = 360 := (Nat.card_congr e.toEquiv).trans CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
       rw [hK] at hdvd ⊢
       rcases hN with rfl | rfl | rfl
       · exact Or.inl rfl
@@ -67,7 +66,7 @@ theorem K_small
       · exact Or.inr ⟨rfl, ⟨e⟩⟩
     · have h1 := seven_dvd_card_psl_three_even h
       exact absurd (h1.trans ((Subgroup.card_quotient_dvd_card (CFSG.pCore 2 ↥K)).trans hdvd)) h7
-  · have hK := card_psl_three_three h33
+  · have hK := StatedAPI.card_of_statedClassicalModel_psl_three_three h33
     rw [hK] at hdvd ⊢
     rcases hN with rfl | rfl | rfl
     · omega
@@ -80,7 +79,7 @@ theorem K_small
     · omega
     · omega
     · exact Or.inl rfl
-  · have hpd := (prime_dvd_card_psl_two hpf.1 (by omega) hp).trans hdvd
+  · have hpd := (H13.Case4Fix.prime_dvd_card_of_isPSL_two hpf.1 (by omega) hp).trans hdvd
     exact absurd hpf (not_fermatOrMersenne (prime_dvd_small hpf.1 hp7 hN hpd))
 
 end A312Sub

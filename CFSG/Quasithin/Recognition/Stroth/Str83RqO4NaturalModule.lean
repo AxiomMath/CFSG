@@ -8,6 +8,8 @@ import CFSG.Quasithin.Recognition.Stroth.Str83RqO4Class
 import CFSG.Quasithin.Recognition.Stroth.Str83RqO4Dictionary
 import CFSG.GroupTheory.GroupAction.PGroupFixedPoints
 import CFSG.GroupTheory.PGroup.LtInfNormalizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Recognition.Stroth.Str83RqO4Dictionary
 
 public section
 
@@ -22,13 +24,6 @@ variable {G : Type} [Group G] [Finite G]
 section Lift
 
 variable {H : Type*} [Group H]
-
-private theorem isPGroup_zpowers_of_pow_two {x : H} {m : ℕ} (hm : x ^ 2 ^ m = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  have hd : orderOf x ∣ 2 ^ m := orderOf_dvd_of_pow_eq_one hm
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd
-  refine IsPGroup.of_card (n := k) ?_
-  rw [Nat.card_zpowers, hk]
 
 private theorem exists_lift_of_fixed_order_two {P N : Subgroup H}
     [hNnormal : (P.subgroupOf N).Normal] {t : H} (α : Subgroup.zpowers t →* MulAut ↥N)
@@ -97,35 +92,12 @@ omit [Finite G] in
 private theorem Gw_neg_one_one_eq : t.Gw (-1) 1 = t.Gv (-1) ⊓ t.Gv 0 ⊓ t.Gv 1 := by
   simpa using t.Gw_sub_one_add_one 0
 
-private theorem EX_le_pX {a f : ℕ}
-    (hfr : Frame L1 L2 S a f) (hX : t.ArcL X) :
-    t.EX X 1 ≤ t.PX X := by
-  have h2 : IsPGroup 2 (t.EX X 1) := (t.isPGroup_Qv 1).to_le inf_le_left
-  have hGw : t.EX X 1 ≤ t.Gw (-1) 1 := by
-    have hmem : t.EX X 1 ≤ normIn X (t.Gw 0 1) := by
-      refine le_inf inf_le_right ?_
-      rw [Gw_zero_one_eq t]
-      exact le_inf (inf_le_left.trans (t.Qv_le_Gv hfr 1).1)
-        (inf_le_left.trans (t.Qv_le_Gv_self 1))
-    rw [hX.normIn_Gw_zero_one] at hmem
-    exact hmem.trans inf_le_right
-  have hQ0 : t.EX X 1 ≤ t.Qv 0 :=
-    t.le_Qv_of_le_Gw hfr (u := -1) (w := 1) (j := 0) (by omega) (by omega) h2 hGw
-  exact le_inf hQ0 (le_inf inf_le_right (inf_le_left.trans (t.Qv_le_Gv_self 1)))
-
 private theorem bigB_le_Gv_zero {a f : ℕ}
     (hfr : Frame L1 L2 S a f) : bigB L1 L2 S ≤ t.Gv 0 := by
   have h : bigB L1 L2 S = t.Gv 0 ⊓ t.Gv 1 := by
     rw [← t.Gw_zero_one hfr.hF, Gw_zero_one_eq t]
   rw [h]
   exact inf_le_left
-
-private theorem bigB_le_Gv_one {a f : ℕ}
-    (hfr : Frame L1 L2 S a f) : bigB L1 L2 S ≤ t.Gv 1 := by
-  have h : bigB L1 L2 S = t.Gv 0 ⊓ t.Gv 1 := by
-    rw [← t.Gw_zero_one hfr.hF, Gw_zero_one_eq t]
-  rw [h]
-  exact inf_le_right
 
 private theorem odd_relIndex_bigB {a f : ℕ}
     (hfr : Frame L1 L2 S a f) :
@@ -148,7 +120,7 @@ private theorem odd_relIndex_bigB {a f : ℕ}
 private theorem EX_eq_of_pX_eq_Qv {a f : ℕ}
     (hfr : Frame L1 L2 S a f) (hX : t.ArcL X) (hPeq : t.PX X = t.Qv 0) :
     t.EX X 1 = t.Qv 1 ⊓ t.Qv 0 := by
-  have hEXlePX := EX_le_pX t hfr hX
+  have hEXlePX := ArcL.EX_one_le_pX t hfr hX
   have hPleNX : t.PX X ≤ normalizer (X : Set G) := inf_le_right.trans inf_le_left
   have hQ0leNX : t.Qv 0 ≤ normalizer (X : Set G) := hPeq ▸ hPleNX
   exact le_antisymm (le_inf inf_le_left (hPeq ▸ hEXlePX))
@@ -161,7 +133,7 @@ private theorem odd_relIndex_normalizer_EX {a f : ℕ}
   have hBnorm : bigB L1 L2 S ≤ normalizer (t.EX X 1 : Set G) := by
     rw [hEXeq]
     have hB1 : bigB L1 L2 S ≤ normalizer (t.Qv 1 : Set G) :=
-      (bigB_le_Gv_one t hfr).trans (t.Gv_le_normalizer_Qv 1)
+      (szp_bigB_le_Gv_one t hfr).trans (t.Gv_le_normalizer_Qv 1)
     have hB0 : bigB L1 L2 S ≤ normalizer (t.Qv 0 : Set G) :=
       (bigB_le_Gv_zero t hfr).trans (t.Gv_le_normalizer_Qv 0)
     exact (le_inf hB1 hB0).trans Subgroup.inf_normalizer_le_normalizer_inf
@@ -233,7 +205,7 @@ private theorem exists_lift_of_sq_mem {s : G} {P N : Subgroup G}
     rw [pow_succ', pow_mul]
     exact hk'
   let A : Subgroup G := Subgroup.zpowers s
-  have hA2 : IsPGroup 2 A := isPGroup_zpowers_of_pow_two hspow
+  have hA2 : IsPGroup 2 A := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hspow
   have hAN : A ≤ normalizer (N : Set G) := Subgroup.zpowers_le.mpr hsN
   let α : A →* MulAut ↥N :=
     (Subgroup.normalizerMonoidHom (H := N)).comp (Subgroup.inclusion hAN)
@@ -259,7 +231,7 @@ private theorem exists_lift_of_sq_mem {s : G} {P N : Subgroup G}
   have : Finite Q := Finite.of_surjective (QuotientGroup.mk' (P.subgroupOf N))
     (QuotientGroup.mk'_surjective _)
   have hQne : Nontrivial Q := by
-    obtain ⟨x, hxN, hxP⟩ := _root_.IsConcreteLE.exists_of_lt hPN
+    obtain ⟨x, hxN, hxP⟩ := _root_.exists_mem_notMem_of_lt hPN
     refine ⟨⟨QuotientGroup.mk (s := P.subgroupOf N) ⟨x, hxN⟩, 1, ?_⟩⟩
     intro h
     apply hxP
@@ -317,7 +289,7 @@ theorem ArcLMax.not_mem_normalizer
     {t' : G} (ht' : t' ∈ t.Qv 0) (ht'X : t' ∉ normalizer (X : Set G)) :
     t' ∉ normalizer (R : Set G) := by
   have hRarc : t.ArcL R := ArcL.arcL_of_le (t := t) hfr hX.1 hR
-    (hRE.trans ((EX_le_pX t hfr hX.1).trans (PX_le_Gw t hfr))) hM hK hs0 hs hsR hpair
+    (hRE.trans ((ArcL.EX_one_le_pX t hfr hX.1).trans (PX_le_Gw t hfr))) hM hK hs0 hs hsR hpair
   have hR2 : IsPGroup 2 R := (t.isPGroup_Qv 1).to_le (hRE.trans inf_le_left)
   have hle : t.MX X 1 ≤ t.MX R 1 := le_inf hM inf_le_right
   have hMXeq : t.MX R 1 = t.MX X 1 := le_antisymm (hX.2.2 R hRarc hR2 hle) hle

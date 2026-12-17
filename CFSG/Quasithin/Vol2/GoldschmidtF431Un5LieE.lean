@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Un5LieD
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -26,10 +27,10 @@ theorem borel_proj_mem_normalizer_S {b : hypSU h 2 1} (hb : b ∈ hypBorel h 2 1
     (by norm_num) hbN
   rw [map_mul]
   refine Subgroup.mul_mem _ ?_ ?_
-  · refine mem_normalizer_of_conj_le fun y hy => ?_
+  · refine mem_normalizer_of_forall fun y hy => ?_
     obtain ⟨s, hs, rfl⟩ := hy
     exact ⟨u * s * u⁻¹, conj_mem_Ssub hu hs, by simp [map_mul, map_inv]⟩
-  · refine mem_normalizer_of_conj_le fun y hy => ?_
+  · refine mem_normalizer_of_forall fun y hy => ?_
     obtain ⟨s, hs, rfl⟩ := hy
     have hs' := hs
     rw [Ssub_eq_patSub] at hs'
@@ -52,7 +53,7 @@ theorem u5LnP_le_normalizer_S : u5LnP h ≤ Subgroup.normalizer
     (by norm_num) hc one_ne_zero A hBA
   have hlA : lev swapM isUnit_det_swapM ∈ A := by
     show hypProj h 2 1 (lev swapM isUnit_det_swapM) ∈ N
-    refine mem_normalizer_of_conj_le fun y hy => ?_
+    refine mem_normalizer_of_forall fun y hy => ?_
     obtain ⟨s, hs, rfl⟩ := hy
     exact ⟨_, lev_conj_mem_Ssub swapM isUnit_det_swapM hs, by simp [map_mul, map_inv]⟩
   have hlP : lev (hK := h) swapM isUnit_det_swapM ∉ u5PtStab h := by

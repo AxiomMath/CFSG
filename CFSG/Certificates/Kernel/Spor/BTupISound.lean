@@ -14,7 +14,7 @@ open CFSG.KC.Enum CFSG.KS.Row
 theorem btCntN_succ (n : Nat) (f : Nat → Bool) :
     btCntN (n + 1) f = if f n = true then btCntN n f + 1 else btCntN n f := by
   change strictN (btCntN n f) (fun a => nIf(f n, Nat.succ a, a)) = _
-  rw [CFSG.KS.Raw.Orb.strictN_eq, CFSG.KS.Raw.Orb.nIf_eq]
+  rw [QMdlK.strictN_q, KC.SlpM.chk_nIf]
 
 theorem btCntN_eq (f : Nat → Bool) :
     ∀ n, btCntN n f = ((Finset.range n).filter (fun i => f i = true)).card := by

@@ -11,6 +11,7 @@ import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
 import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 namespace CFSG.FeitThompson
 
@@ -84,32 +85,9 @@ theorem not_dvd_natCard_of_inf_centralizer_eq_bot [H.Normal] [Finite H] (hp : p.
   have h0 : (0 : ℕ) ≡ 1 [MOD p] := (Nat.modEq_zero_iff_dvd.mpr hdvd).symm.trans hcong
   exact hp.one_lt.ne' (Nat.dvd_one.mp (Nat.modEq_zero_iff_dvd.mp h0.symm))
 
-theorem zpowers_eq_of_natCard_eq_prime (hp : p.Prime) (hR : Nat.card R = p) {r : G} (hr : r ∈ R)
-    (hr1 : r ≠ 1) : zpowers r = R := by
-  have : Finite R := Nat.finite_of_card_ne_zero (by rw [hR]; exact hp.ne_zero)
-  refine le_antisymm (zpowers_le.mpr hr) fun b hb => ?_
-  have hcard : Nat.card (Subgroup.zpowers (⟨r, hr⟩ : R)) = Nat.card R := by
-    have hdvd : Nat.card (Subgroup.zpowers (⟨r, hr⟩ : R)) ∣ Nat.card R :=
-      Subgroup.card_subgroup_dvd_card _
-    rw [hR] at hdvd
-    rcases (Nat.dvd_prime hp).mp hdvd with h1 | hp'
-    · exfalso
-      have hbot : Subgroup.zpowers (⟨r, hr⟩ : R) = ⊥ :=
-        Subgroup.eq_bot_of_card_eq _ h1
-      have hmem : (⟨r, hr⟩ : R) ∈ (⊥ : Subgroup R) :=
-        hbot ▸ Subgroup.mem_zpowers _
-      rw [Subgroup.mem_bot] at hmem
-      exact hr1 (by simpa [Subtype.ext_iff] using hmem)
-    · exact hp'.trans hR.symm
-  have htop : Subgroup.zpowers (⟨r, hr⟩ : R) = ⊤ :=
-    Subgroup.eq_top_of_card_eq _ hcard
-  obtain ⟨k, hk⟩ : (⟨b, hb⟩ : R) ∈ Subgroup.zpowers (⟨r, hr⟩ : R) := by
-    rw [htop]; exact Subgroup.mem_top _
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
 theorem centralizer_singleton_eq_centralizer (hp : p.Prime) (hR : Nat.card R = p) {r : G}
     (hr : r ∈ R) (hr1 : r ≠ 1) : centralizer ({r} : Set G) = centralizer (R : Set G) := by
-  rw [← centralizer_closure, ← zpowers_eq_closure, zpowers_eq_of_natCard_eq_prime hp hR hr hr1]
+  rw [← centralizer_closure, ← zpowers_eq_closure, CFSG.eq_zpowers_of_card_eq_prime hp hR hr hr1]
 
 theorem inf_centralizer_singleton_eq_bot_of_natCard_eq_prime (hp : p.Prime) (hR : Nat.card R = p)
     (hCH : H ⊓ centralizer (R : Set G) = ⊥) {r : G} (hr : r ∈ R) (hr1 : r ≠ 1) :

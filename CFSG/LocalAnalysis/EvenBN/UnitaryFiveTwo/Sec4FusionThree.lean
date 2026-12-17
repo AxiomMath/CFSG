@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4Fusion
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4FusionTwo
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -24,7 +25,7 @@ theorem mem_Delta_iff
   · rintro ⟨x, hx, rfl⟩
     refine ⟨⟨x, rfl⟩, ?_⟩
     have := (mem_normalizer_iff.1 (inv_mem (h.normalizer_A₂t_le hx)) d.t).1
-      (mem_sup_right (mem_zpowers _))
+      (Subgroup.mem_sup_right (mem_zpowers _))
     simpa using this
   · rintro ⟨⟨g, rfl⟩, hg⟩
     exact h.exists_normalizer_conj_eq hg
@@ -42,7 +43,7 @@ theorem conj_mem_Delta
     rw [mul_inv_eq_iff_eq_mul]
     exact (Commute.zpow_right (comm_of_mem_centralizer h.t_mem hmL) k).eq
   rw [hak, show m * (a * d.t ^ k) * m⁻¹ = m * a * m⁻¹ * (m * d.t ^ k * m⁻¹) by group, hmt]
-  exact mul_mem (mem_sup_left (hmF a ha)) (mem_sup_right (zpow_mem (mem_zpowers _) k))
+  exact mul_mem (Subgroup.mem_sup_left (hmF a ha)) (Subgroup.mem_sup_right (zpow_mem (mem_zpowers _) k))
 
 omit [Finite G] in
 theorem ι_N0_conj_mem_F {n : SU52} (hn : n ∈ N0sub) :
@@ -141,18 +142,18 @@ theorem section_hyps
     have hcL := (h.comm_zpowers_t hc).1
     have hc'L := (h.comm_zpowers_t hc').1
     have e : d.ι α * c * (d.ι β * c') * (d.ι α * c)⁻¹ * (d.ι β * c')⁻¹ = ⁅d.ι α, d.ι β⁆ := by
-      rw [← commutatorElement_def, commutatorElement_mul_mul_eq (hcL _ (d.ι_mem β)).symm
+      rw [← commutatorElement_def, commutator_mul_commuting (hcL _ (d.ι_mem β)).symm
         ((h.comm_zpowers_t hc).2 c' hc') (hc'L _ (d.ι_mem α)).symm]
     rw [e, ← map_commutatorElement]
-    exact mem_sup_left (d.ι_mem_pull_iff.2 (commutator_mem_Fsub hα hβ))
+    exact Subgroup.mem_sup_left (d.ι_mem_pull_iff.2 (commutator_mem_Fsub hα hβ))
   · intro p hp
     obtain ⟨a, ⟨α, hα, rfl⟩, c, hc, rfl⟩ := h.exists_eq_mul_of_mem_withT_A₂ hp
     have hcα := (h.comm_zpowers_t hc).1 _ (d.ι_mem α)
     rw [show d.ι α * c * (d.ι α * c) = d.ι α * d.ι α * (c * c) by
       rw [show d.ι α * c * (d.ι α * c) = d.ι α * (c * d.ι α) * c by group, ← hcα]; group,
       ← map_mul]
-    exact mul_mem (mem_sup_left (d.ι_mem_pull_iff.2 (mul_self_mem_Fsub hα)))
-      (mem_sup_right (mul_mem hc hc))
+    exact mul_mem (Subgroup.mem_sup_left (d.ι_mem_pull_iff.2 (mul_self_mem_Fsub hα)))
+      (Subgroup.mem_sup_right (mul_mem hc hc))
 
 @[expose] def X₀ (d : Data G) : Subgroup G :=
   (secHom (d.withT d.A₂)).ker.map (normalizer ((d.withT d.A₂ : Subgroup G) : Set G)).subtype
@@ -182,7 +183,7 @@ theorem conj_mem_X₀ {x k : G} (hx : x ∈ normalizer ((d.withT d.A₂ : Subgro
 theorem comm_F_of_mem_X₀
     (h : d.Hyp) {x : G} (hx : x ∈ X₀ d) {f : G} (hf : f ∈ d.F) :
     x * f = f * x := by
-  have hP : ∀ α ∈ A₂sub, d.ι α ∈ d.withT d.A₂ := fun α hα => mem_sup_left (d.ι_mem_pull_iff.2 hα)
+  have hP : ∀ α ∈ A₂sub, d.ι α ∈ d.withT d.A₂ := fun α hα => Subgroup.mem_sup_left (d.ι_mem_pull_iff.2 hα)
   have hz : ∀ α ∈ A₂sub, ∃ z ∈ d.withT d.F, x * d.ι α * x⁻¹ = z * d.ι α := fun α hα =>
     ⟨_, h.conj_mul_inv_mem_of_mem_X₀ hx (hP α hα), by group⟩
   have hcen : ∀ z ∈ d.withT d.F, ∀ q ∈ d.withT d.A₂, z * q = q * z := fun z hz =>
@@ -197,7 +198,7 @@ theorem comm_F_of_mem_X₀
         (x * d.ι α * x⁻¹) * (x * d.ι β * x⁻¹) * (x * d.ι α * x⁻¹)⁻¹ * (x * d.ι β * x⁻¹)⁻¹ by
         group, e₁, e₂, hcen z₁ hz₁ _ (hP α hα), hcen z₂ hz₂ _ (hP β hβ),
       ← commutatorElement_def, ← commutatorElement_def,
-      commutatorElement_mul_mul_eq (hcen z₁ hz₁ _ (hP β hβ))
+      commutator_mul_commuting (hcen z₁ hz₁ _ (hP β hβ))
         (hcen z₁ hz₁ _ (h.withT_F_le_A₂T hz₂ |> (h.A₂T_eq ▸ ·)))
         (hcen z₂ hz₂ _ (hP α hα))]
   have hle : closure (Set.range genFSU) ≤ (centralizer ({x} : Set G)).comap d.ι := by
@@ -216,7 +217,7 @@ theorem conj_t_mul_inv_mem_F
     x⁻¹ * d.t * x * d.t⁻¹ ∈ d.F := by
   have hxN := h.normalizer_A₂t_le (X₀_le hx)
   have hmem : x⁻¹ * d.t * x ∈ d.withT d.F := by
-    have := (mem_normalizer_iff.1 (inv_mem hxN) d.t).1 (mem_sup_right (mem_zpowers _))
+    have := (mem_normalizer_iff.1 (inv_mem hxN) d.t).1 (Subgroup.mem_sup_right (mem_zpowers _))
     simpa using this
   obtain ⟨a, ha, e⟩ := h.conj_mem_F_mul_t hmem
   rw [e, mul_inv_cancel_right]
@@ -233,8 +234,8 @@ theorem torus_le
     exact (h.comm_zpowers_t hc).1 _ (d.ι_mem e)
   rw [show d.ι e * (d.ι α * c) * (d.ι e)⁻¹ = d.ι e * d.ι α * (d.ι e)⁻¹ * (d.ι e * c * (d.ι e)⁻¹) by
     group, hct, ι_conj]
-  exact mul_mem (mem_sup_left (d.ι_mem_pull_iff.2 (DiagSub_conj_mem_A₂sub (Esub_le_DiagSub he) hα)))
-    (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left (d.ι_mem_pull_iff.2 (DiagSub_conj_mem_A₂sub (Esub_le_DiagSub he) hα)))
+    (Subgroup.mem_sup_right hc)
 
 theorem torus_inf_X₀
     (h : d.Hyp) : d.pull Esub ⊓ X₀ d = ⊥ := by
@@ -242,7 +243,7 @@ theorem torus_inf_X₀
   rintro _ ⟨⟨e, he, rfl⟩, hx⟩
   rw [mem_bot]
   have he1 : e = 1 := eq_one_of_conj_mul_inv_mem_Fsub (Esub_le_DiagSub he) fun α hα => by
-    have hP : d.ι α ∈ d.withT d.A₂ := mem_sup_left (d.ι_mem_pull_iff.2 hα)
+    have hP : d.ι α ∈ d.withT d.A₂ := Subgroup.mem_sup_left (d.ι_mem_pull_iff.2 hα)
     have h1 := h.conj_mul_inv_mem_of_mem_X₀ hx hP
     rw [ι_conj, ← map_inv, ← map_mul] at h1
     exact d.ι_mem_pull_iff.1 (h.mem_F_of_mem_withT_F_of_mem_L h1 (d.ι_mem _))

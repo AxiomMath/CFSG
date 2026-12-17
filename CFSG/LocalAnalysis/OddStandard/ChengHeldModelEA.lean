@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldModelBase
+import CFSG.Init.Control.Id
+import CFSG.Mathlib.Data.Nat.Basic
 
 public section
 
@@ -22,19 +24,9 @@ theorem eaCounts_eq (M : RegModel) :
   unfold RegModel.eaCounts eaL eaInvs
   rfl
 
-theorem eaMask_foldl_testBit (l : List ℕ) (init i : ℕ) :
-    (l.foldl (fun m j => m ||| 1 <<< j) init).testBit i = (init.testBit i || decide (i ∈ l)) := by
-  induction l generalizing init with
-  | nil => simp
-  | cons j l ih =>
-    rw [List.foldl_cons, ih, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow]
-    by_cases h : i = j
-    · subst h; simp
-    · simp [h, Ne.symm h]
-
 theorem eaMask_testBit (E : Array ℕ) (i : ℕ) : (eaMask E).testBit i = decide (i ∈ E.toList) := by
   unfold RegModel.eaMask
-  rw [← Array.foldl_toList, eaMask_foldl_testBit]
+  rw [← Array.foldl_toList, testBit_foldl]
   simp
 
 theorem mem_iff_of_eaMask_eq {E E' : Array ℕ} (h : eaMask E = eaMask E') (i : ℕ) :
@@ -51,15 +43,10 @@ theorem mem_iff_of_eaMask_eq {E E' : Array ℕ} (h : eaMask E = eaMask E') (i : 
     else (s.1, s.2)
   else (s.1, s.2)
 
-theorem eaNext_ite_pure_yield {β : Type} (c : Prop) [Decidable c] (a b : β) :
-    (if c then (pure (ForInStep.yield a) : Id (ForInStep β)) else pure (ForInStep.yield b)) =
-      pure (ForInStep.yield (if c then a else b)) := by
-  split <;> rfl
-
 theorem eaNext_eq_foldl (M : RegModel) (invs : Array ℕ) (L : Array (Array ℕ)) :
     M.eaNext invs L = (L.foldl (fun s E => invs.foldl (eaNextStep M E) s) (∅, #[])).2 := by
   unfold RegModel.eaNext
-  simp only [Id.run, eaNext_ite_pure_yield, Array.forIn_pure_yield_eq_foldl, pure_bind]
+  simp only [Id.run, ite_pure_yield, Array.forIn_pure_yield_eq_foldl, pure_bind]
   rfl
 
 theorem eaNext_foldl_preserve {σ α : Type} (f : σ → α → σ) (P : σ → Prop)

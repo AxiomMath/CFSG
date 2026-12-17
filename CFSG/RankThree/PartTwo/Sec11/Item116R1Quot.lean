@@ -8,6 +8,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLem
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.RankThreeEvenDefs
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -76,11 +77,6 @@ open CFSG CFSG.RankThree.LocalRank Subgroup
 
 namespace CFSG.RankThree.PartTwo.Sec11
 
-theorem aq_centralizer_zpowers_eq {G : Type*} [Group G] (g : G) :
-    Subgroup.centralizer ((Subgroup.zpowers g : Subgroup G) : Set G) =
-      Subgroup.centralizer ({g} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
 theorem aschbacherSolvableCore_quotient_eq_bot (H : Type*) [Group H] [Finite H] :
     aschbacherSolvableCore 3 (H ⧸ aschbacherSolvableCore 3 H) = ⊥ := by
   have hθ := solvable_prime_complement_core_characterization (H := H) Nat.prime_three
@@ -107,8 +103,8 @@ theorem map_pCore_two_centralizer_le {H : Type*} [Group H] [Finite H] (N : Subgr
     CFSG.centralizer_map_quotient_eq_map_centralizer 3 (Subgroup.zpowers y) N inferInstance hcop
   have hC' : Subgroup.centralizer ({QuotientGroup.mk' N y} : Set (H ⧸ N)) =
       (Subgroup.centralizer ({y} : Set H)).map (QuotientGroup.mk' N) := by
-    rw [← aq_centralizer_zpowers_eq (QuotientGroup.mk' N y), ← MonoidHom.map_zpowers, hkey,
-      aq_centralizer_zpowers_eq]
+    rw [← centralizer_zpowers_om (QuotientGroup.mk' N y), ← MonoidHom.map_zpowers, hkey,
+      centralizer_zpowers_om]
   rw [hC']
   set Cy : Subgroup H := Subgroup.centralizer ({y} : Set H) with hCy
   have hψ : ∀ x : ↥Cy, ((QuotientGroup.mk' N).comp Cy.subtype) x ∈ Cy.map (QuotientGroup.mk' N) :=
@@ -124,7 +120,7 @@ theorem map_pCore_two_centralizer_le {H : Type*} [Group H] [Finite H] (N : Subgr
   have hQp : IsPGroup 2 ((CFSG.pCore 2 ↥Cy).map ψ) :=
     (BaerSuzuki.Helpers.pCore_isPGroup (G := ↥Cy) 2).map ψ
   have hle : (CFSG.pCore 2 ↥Cy).map ψ ≤ CFSG.pCore 2 ↥(Cy.map (QuotientGroup.mk' N)) :=
-    BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hQn hQp
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hQn hQp
   have hcomp : (QuotientGroup.mk' N).comp Cy.subtype =
       (Cy.map (QuotientGroup.mk' N)).subtype.comp ψ :=
     MonoidHom.ext fun _ => rfl
@@ -160,24 +156,12 @@ theorem aq4_center_layer_le_fitting {X : Type*} [Group X] [Finite X] :
     Subgroup.le_centralizer_iff_isMulCommutative.mp hcomm
   exact le_sSup (s := {N : Subgroup X | N.Normal ∧ Group.IsNilpotent N}) ⟨hnormal, inferInstance⟩
 
-theorem aq4_fitting_le_pCore_three {X : Type*} [Group X] [Finite X]
-    (hθ : aschbacherSolvableCore 3 X = ⊥) : CFSG.fittingSubgroup X ≤ CFSG.pCore 3 X := by
-  rw [CFSG.fitting_eq_sup_pCore X]
-  refine iSup_le fun p => ?_
-  have hp : (p.1.1).Prime := Nat.prime_of_mem_primeFactors p.1.2
-  by_cases h3 : p.1.1 = 3
-  · exact le_of_eq (congrArg (fun q => CFSG.pCore q X) h3)
-  · have hle := (solvable_prime_complement_core_characterization (H := X) Nat.prime_three).2.2.2.2.2.2
-      p.1.1 hp h3
-    rw [hθ] at hle
-    exact hle.trans bot_le
-
 theorem center_eq_bot_of_component_of_cyclic_sylow {X : Type*} [Group X] [Finite X]
     (hθ : aschbacherSolvableCore 3 X = ⊥) {J : Subgroup X} (hJ : CFSG.IsComponent J)
     (hsyl : ∀ S : Sylow 3 J, IsCyclic S) : Subgroup.center J = ⊥ := by
   have hZ0 : (Subgroup.center J).map J.subtype ≤ CFSG.pCore 3 X :=
     (CFSG.LocalCores.center_component_le_center_layer hJ).trans
-      ((aq4_center_layer_le_fitting (X := X)).trans (aq4_fitting_le_pCore_three hθ))
+      ((aq4_center_layer_le_fitting (X := X)).trans (compT_fitting_le_pCore_three hθ))
   have hZ3 : IsPGroup 3 (Subgroup.center J) := by
     intro g
     have hmem : (g.1 : X) ∈ CFSG.pCore 3 X :=

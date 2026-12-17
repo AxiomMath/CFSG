@@ -33,7 +33,7 @@ theorem step717MaxAb_of_inv (hInv : Sec717InvStatement) : Step717MaxAbStatement 
     Ctx.mem_CN.mpr ⟨hc.Q_le_Rt ht hx,
       fun v hv => hc.hyp.toHyp79.comm_mem_V hx (hc.Vt_le_Q t hv)⟩
   refine ⟨hZK, fun x hx y hy => hZ0.comm_mem hx (hZ0.le hy),
-    fun k hk => conjSubgroup_eq_self_iff.mpr hk.2, ?_⟩
+    fun k hk => LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hk.2, ?_⟩
   intro A hZA hAK hAn hAab
   have hAN : A ≤ hc.CN t := step716_le_of_fstar hKM hQN hAK hAn hAab hF
   have hRA : ∀ r ∈ Rt M (LB M Q B) t, conjSubgroup r A = A := fun r hr => hAn r (hRK hr)

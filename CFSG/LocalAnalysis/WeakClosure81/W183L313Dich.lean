@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.EvenBN.GMSK.U3Facts
 import CFSG.Goldschmidt.Steps.G76U34
 import CFSG.RankThree.PartTwo.Sec3.SectionModuleBound
 import CFSG.LocalAnalysis.WeakClosure81.W183L313DichAux1
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -105,7 +106,7 @@ theorem w183l313_outer_involution {Y Q S D Pk : Subgroup Γ} (hQ : IsU3 ↥Q 2) 
   have hZS : Z ≤ S := inf_le_left
   have hfY : f ∈ Y := hPY hf
   have hfN : f ∈ Subgroup.normalizer (S : Set Γ) := hPS hf
-  have hfZ : f ∈ Subgroup.normalizer (Z : Set Γ) := w183l313_normalizes_center hfN
+  have hfZ : f ∈ Subgroup.normalizer (Z : Set Γ) := w183l313_normalizes_center_aux hfN
   have hF1 : ∀ d ∈ D, ∃ c ∈ S, f * d * f⁻¹ = c * d := by
     intro d hd
     refine ⟨f * d * f⁻¹ * d⁻¹, ?_, by group⟩
@@ -124,7 +125,7 @@ theorem w183l313_outer_involution {Y Q S D Pk : Subgroup Γ} (hQ : IsU3 ↥Q 2) 
     exact hK _ h2 h3
   have hF2 : ∀ z ∈ Z, f * z * f⁻¹ = z := by
     have hf2' : f ^ 2 = 1 := by rw [pow_two]; exact hf2
-    have hmod := CFSG.Goldschmidt.G76.card_modEq_card_inf_centralizer (p := 2) hf2' hfZ
+    have hmod := CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16h_card_modEq_card_inf_centralizer (p := 2) hf2' hfZ
     rw [hB.card_center] at hmod
     set C := Z ⊓ Subgroup.centralizer ({f} : Set Γ) with hC
     have heven : 2 ∣ Nat.card C := by
@@ -210,7 +211,7 @@ theorem w183l313_outer_involution {Y Q S D Pk : Subgroup Γ} (hQ : IsU3 ↥Q 2) 
       have hfd_inv : f * d⁻¹ * f⁻¹ = d⁻¹ * c⁻¹ := by
         rw [show f * d⁻¹ * f⁻¹ = (f * d * f⁻¹)⁻¹ by group, hcfd, mul_inv_rev]
       have hz' : d * (f * s * f⁻¹ * s⁻¹) * d⁻¹ ∈ Z :=
-        (Subgroup.mem_normalizer_iff.mp (w183l313_normalizes_center (hB.le_normalizer hd))
+        (Subgroup.mem_normalizer_iff.mp (w183l313_normalizes_center_aux (hB.le_normalizer hd))
           (f * s * f⁻¹ * s⁻¹)).mp hsZ
       have hs'S : d * s * d⁻¹ ∈ S :=
         (Subgroup.mem_normalizer_iff.mp (hB.le_normalizer hd) s).mp hsS
@@ -254,7 +255,7 @@ theorem w183l313_outer_involution {Y Q S D Pk : Subgroup Γ} (hQ : IsU3 ↥Q 2) 
             S.mul_mem ((Subgroup.mem_normalizer_iff.mp hfN s).mp hs) (S.inv_mem hs)
           have hcW : f * s * f⁻¹ * s⁻¹ ∈ W := by
             refine ⟨hcS, ?_⟩
-            rw [w183l313_conj_commutator_self hf2]
+            rw [conj_comm_eq_inv hf2]
             simpa [mul_inv_rev] using Z.inv_mem (hB.sq_mem (f * s * f⁻¹ * s⁻¹) hcS)
           rw [hWZ] at hcW
           exact ⟨hs, hcW⟩

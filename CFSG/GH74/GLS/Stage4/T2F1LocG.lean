@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage4.T2F1LocTor
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public noncomputable section
 
@@ -12,39 +14,6 @@ open Subgroup
 section KT
 
 variable {G : Type} [Group G]
-
-theorem exists_mul_of_mem_sup_zpowers {K : Subgroup G} {t : G} (ht : t * t = 1)
-    (hn : ∀ x ∈ K, t * x * t⁻¹ ∈ K) {y : G} (hy : y ∈ K ⊔ Subgroup.zpowers t) :
-    ∃ k ∈ K, y = k ∨ y = k * t := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  have hn' : ∀ x ∈ K, t⁻¹ * x * t ∈ K := fun x hx => by
-    rw [hti]; have := hn x hx; rwa [hti] at this
-  let P : Subgroup G :=
-    { carrier := {y | ∃ k ∈ K, y = k ∨ y = k * t}
-      one_mem' := ⟨1, K.one_mem, Or.inl rfl⟩
-      mul_mem' := by
-        rintro a b ⟨k₁, hk₁, h₁ | h₁⟩ ⟨k₂, hk₂, h₂ | h₂⟩
-        · exact ⟨k₁ * k₂, K.mul_mem hk₁ hk₂, Or.inl (by rw [h₁, h₂])⟩
-        · exact ⟨k₁ * k₂, K.mul_mem hk₁ hk₂, Or.inr (by rw [h₁, h₂]; group)⟩
-        · refine ⟨k₁ * (t * k₂ * t⁻¹), K.mul_mem hk₁ (hn k₂ hk₂), Or.inr ?_⟩
-          rw [h₁, h₂]; group
-        · refine ⟨k₁ * (t * k₂ * t⁻¹), K.mul_mem hk₁ (hn k₂ hk₂), Or.inl ?_⟩
-          rw [h₁, h₂]
-          calc k₁ * t * (k₂ * t) = k₁ * (t * k₂ * t⁻¹) * (t * t) := by group
-            _ = k₁ * (t * k₂ * t⁻¹) := by rw [ht, mul_one]
-      inv_mem' := by
-        rintro a ⟨k, hk, h | h⟩
-        · exact ⟨k⁻¹, K.inv_mem hk, Or.inl (by rw [h])⟩
-        · refine ⟨t * k⁻¹ * t⁻¹, hn _ (K.inv_mem hk), Or.inr ?_⟩
-          rw [h]
-          calc (k * t)⁻¹ = t⁻¹ * k⁻¹ := by group
-            _ = t * k⁻¹ := by rw [hti]
-            _ = t * k⁻¹ * t⁻¹ * t := by group }
-  have hle : K ⊔ Subgroup.zpowers t ≤ P := by
-    refine sup_le (fun x hx => ⟨x, hx, Or.inl rfl⟩) ?_
-    rw [Subgroup.zpowers_le]
-    exact ⟨1, K.one_mem, Or.inr (by rw [one_mul])⟩
-  exact hle hy
 
 end KT
 
@@ -97,14 +66,6 @@ section Fixed
 
 variable {G : Type} [Group G]
 
-theorem mem_zpowers_sq_cases {z a : G} (hz : z * z = 1) (ha : a ∈ Subgroup.zpowers z) :
-    a = 1 ∨ a = z := by
-  obtain ⟨k, rfl⟩ := ha
-  have hz2 : z ^ 2 = 1 := by rw [pow_two]; exact hz
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left; show z ^ (2 * m) = 1; rw [_root_.zpow_mul]; simp [hz2]
-  · right; show z ^ (2 * m + 1) = z; rw [_root_.zpow_add, _root_.zpow_mul]; simp [hz2]
-
 theorem fixed_of_prod_fixed {K₁ K₂ : Subgroup G} {z f : G} {r : ℕ}
     (hinter : K₁ ⊓ K₂ ≤ Subgroup.zpowers z) (hzz : z * z = 1) (hz1 : z ≠ 1)
     (hfK₁ : ∀ x ∈ K₁, f * x * f⁻¹ ∈ K₁) (hfK₂ : ∀ x ∈ K₂, f * x * f⁻¹ ∈ K₂)
@@ -123,7 +84,7 @@ theorem fixed_of_prod_fixed {K₁ K₂ : Subgroup G} {z f : G} {r : ℕ}
   have hε : k₁⁻¹ * (f * k₁ * f⁻¹) ∈ Subgroup.zpowers z :=
     hinter ⟨K₁.mul_mem (K₁.inv_mem hk₁) ha, h1 ▸ K₂.mul_mem hk₂ (K₂.inv_mem hb)⟩
   have hfk : f * k₁ * f⁻¹ = k₁ := by
-    rcases mem_zpowers_sq_cases hzz hε with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hzz hε with h | h
     · calc f * k₁ * f⁻¹ = k₁ * (k₁⁻¹ * (f * k₁ * f⁻¹)) := by group
         _ = k₁ := by rw [h, mul_one]
     · exfalso

@@ -42,13 +42,6 @@ theorem eq_zpowers_of_card_three {B : Subgroup G} (hB3 : Nat.card B = 3) {b : G}
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   rw [Nat.card_zpowers, ← Subgroup.orderOf_mk b hbB, hord, hB3]
 
-theorem le_centralizer_of_isElemAbelian {p : ℕ} {A X : Subgroup G} (hAe : IsElemAbelian p A)
-    (hXA : X ≤ A) : A ≤ Subgroup.centralizer (X : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  exact congrArg Subtype.val (hAe.1.is_comm.comm ⟨x, hXA hx⟩ ⟨a, ha⟩)
-
 @[expose] def TerminalOrderThree : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (I A : Subgroup G), A ≤ I → IsElemAbelian 3 A →
     ((Nonempty (I ≃* projSU 5 2 3) ∧ Nat.card A = 3 ^ 4) ∨

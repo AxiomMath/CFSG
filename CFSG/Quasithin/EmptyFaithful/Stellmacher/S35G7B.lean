@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35G7Stmt
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35C56Irr
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std3
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43EvenModChief
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -22,15 +23,6 @@ namespace S35.G7.B
 
 variable {G : Type} [Group G]
 
-theorem conj_mem' {X S : Subgroup G} (h : X ≤ Subgroup.normalizer (S : Set G)) {g s : G}
-    (hg : g ∈ X) (hs : s ∈ S) : g * s * g⁻¹ ∈ S :=
-  (Subgroup.mem_normalizer_iff.mp (h hg) s).mp hs
-
-theorem conj_inv_mem {X S : Subgroup G} (h : X ≤ Subgroup.normalizer (S : Set G)) {g s : G}
-    (hg : g ∈ X) (hs : s ∈ S) : g⁻¹ * s * g ∈ S := by
-  have := (Subgroup.mem_normalizer_iff.mp (h (X.inv_mem hg)) s).mp hs
-  simpa using this
-
 theorem normalizer_fixSecIn {X A V W : Subgroup G}
     (hV : X ≤ Subgroup.normalizer (V : Set G)) (hW : X ≤ Subgroup.normalizer (W : Set G))
     (hA : X ≤ Subgroup.normalizer (A : Set G)) (hWV : W ≤ Subgroup.normalizer (V : Set G)) :
@@ -38,8 +30,8 @@ theorem normalizer_fixSecIn {X A V W : Subgroup G}
   have key : ∀ g ∈ X, ∀ x ∈ fixSecIn A V W, g * x * g⁻¹ ∈ fixSecIn A V W := by
     intro g hg x hx
     rw [mem_fixSecIn_iff hWV] at hx ⊢
-    refine ⟨conj_mem' hW hg hx.1, fun a ha => ?_⟩
-    have h1 := conj_mem' hV hg (hx.2 (g⁻¹ * a * g) (conj_inv_mem hA hg ha))
+    refine ⟨conj_mem_of_normalizes hW hg hx.1, fun a ha => ?_⟩
+    have h1 := conj_mem_of_normalizes hV hg (hx.2 (g⁻¹ * a * g) (conj_inv_mem_of_le_normalizer hA hg ha))
     convert h1 using 1
     group
   intro g hg
@@ -77,7 +69,7 @@ theorem E0_normal (β : Geo H M) : stab β ≤ Subgroup.normalizer (E0 β : Set 
 theorem Vn_le_E0 {β : Geo H M} (hβ : vtype β = false) : Vn β ≤ E0 β := by
   intro v hv
   refine (mem_E0_iff hS β).mpr ⟨Std.Vn_le_Wb_self hS hβ hv, fun a ha => ?_⟩
-  have h1 := conj_mem' (Std.Vn_normal β) (oTwoRes_le _ ha) hv
+  have h1 := conj_mem_of_normalizes (Std.Vn_normal β) (oTwoRes_le _ ha) hv
   have e : a * v * a⁻¹ * v⁻¹ = (a * v * a⁻¹) * v⁻¹ := rfl
   rw [e]
   exact (Vn β).mul_mem h1 ((Vn β).inv_mem hv)
@@ -91,8 +83,8 @@ theorem not_comm_le_E0 (hI : CaseI H M) (h6 : Claim6b H M) {β : Geo H M} (hβ :
   have hWV : ⁅Wb β, oTwoRes (stab β)⁆ ≤ Vn β :=
     comm_oTwoRes_le_trans hs h (comm_E0_le hS β)
   obtain ⟨l, hl, δ, hδl, hδne⟩ := C56.exists_arc hS hβ
-  have hlt : vtype l = true := Std.vtype_nbr_S5 hβ hl
-  have hδ0 : vtype δ = false := Std.vtype_nbr_S3 hlt hδl
+  have hlt : vtype l = true := S34.cii_vtype_true hβ hl
+  have hδ0 : vtype δ = false := Kleidman.F204.vtype_nbr_false hlt hδl
   have hlδ : l ∈ nbrs δ := Std.mem_nbrs_symm.mp hδl
   have h1 := h6 β l δ (Wb β) hβ hl hlδ hδne (Std.Wb_normal β) (Std.Vn_le_Wb_self hS hβ) le_rfl hWV
   have hd : dist δ β = 2 := Std.dist_eq_two_iff.mpr ⟨l, hl, hδl, hδne⟩
@@ -118,7 +110,7 @@ theorem mem_E0_of_central {β : Geo H M} (hs : IsSec (stab β) (Vn β) (Wb β)) 
   have hE0N1 : E0 β ≤ N1 := by
     intro e he
     refine (hmem e).mpr ⟨E0_le_Wb hS β he, fun a ha => ?_⟩
-    have h1 := conj_mem' (E0_normal hS β) ha he
+    have h1 := conj_mem_of_normalizes (E0_normal hS β) ha he
     have e' : a * e * a⁻¹ * e⁻¹ = (a * e * a⁻¹) * e⁻¹ := rfl
     rw [e']
     exact (E0 β).mul_mem h1 ((E0 β).inv_mem he)
@@ -158,7 +150,7 @@ theorem lem81 : Lem81 H M S := by
     hF'W hstep hnc hy hyQ h2
   have hE'W : E' ≤ Wb β := hstep.2.2.1.le.trans hF'W
   have hnE' : stab β ≤ Subgroup.normalizer (E' : Set G) :=
-    EvenMod.le_normalizer_of_isNormalIn hstep.2.1
+    S152Fin.le_normalizer_of_isNormalIn hstep.2.1
   have hsE' : IsSec (stab β) (Vn β) E' := EvenMod.isSec_of_le hs (hVE.trans hEE') hE'W hnE'
   have hE'V : ⁅E', oTwoRes (stab β)⁆ ≤ Vn β :=
     comm_oTwoRes_le_trans hsE' hE'L (B.comm_E0_le hS β)
@@ -171,7 +163,7 @@ theorem lem81 : Lem81 H M S := by
     obtain ⟨l, hl, hρl, hρne⟩ := Std.dist_eq_two_iff.mp hρ
     have hρW : Vn ρ ≤ Wb β := Std.Vn_le_Wb hρ
     have hnF : stab β ≤ Subgroup.normalizer (F' : Set G) :=
-      EvenMod.le_normalizer_of_isNormalIn hstep.1
+      S152Fin.le_normalizer_of_isNormalIn hstep.1
     refine h5 β l ρ (B.E0 β) F' (Vn ρ) hβ hl (Std.mem_nbrs_symm.mp hρl) hρne hnE hnF hVE
       hstep.2.2.1.le hF'W horth (fun w hw h => B.mem_E0_of_central hS hs hβ hw h) le_rfl ?_ ?_
     · exact (Std.Qv_le_stab hS hρl).trans (Std.Vn_normal ρ)

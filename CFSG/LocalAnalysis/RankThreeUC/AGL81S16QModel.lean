@@ -95,7 +95,7 @@ theorem model_Q (hF : Nat.card F = (2 ^ n) ^ 2) (hn : 1 ≤ n) {H : Type} [Group
       map_smul' := fun c x => hlin h c x }
   have hAx : ∀ x, (LinearMap.toMatrix' f) *ᵥ x = ρ h x := by
     intro x
-    rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+    rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
     rfl
   have hρ2 : ∀ x, ρ h (ρ h x) = x := fun x => by
     rw [← Equiv.Perm.mul_apply, ← map_mul, hH2 h, map_one, Equiv.Perm.one_apply]

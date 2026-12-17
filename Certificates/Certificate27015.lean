@@ -49,7 +49,4 @@ namespace Certificates
 
 open CertificateChecks
 
-theorem certificate27015 : Certificates.TitsAschbacherSecFour.structCheck = true := by
-  exact CertificateChecks.Batch27015.tits_sec_four_check_0
-
 end Certificates

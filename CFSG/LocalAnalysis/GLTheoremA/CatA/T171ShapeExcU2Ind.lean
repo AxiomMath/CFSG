@@ -100,7 +100,7 @@ private theorem isQuasisimple_image_piCenterQuot {G : Type} [Group G] [Finite G]
       exact ⟨⟨(l : G), Subgroup.mem_subgroupOf.1 hl⟩, rfl⟩
   have hq : CFSG.Open.IsQuasisimple ↥J := hS.comp.1.2.2
   have hq' : CFSG.Open.IsQuasisimple ↥(⊤ : Subgroup ↥J) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (Subgroup.topEquiv (G := ↥J)).symm hq
   rw [← hmap]
   exact CFSG.ClassicalInvolution.Balance.Bootstrap.isQuasisimple_map_of_ker_le_center πJ hkerJ

@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Lemma84AuxBridge
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Lemma84AuxBridgeB
 public import CFSG.HardMathSupport.Solomon.Coordinator.I713OuterDefs
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

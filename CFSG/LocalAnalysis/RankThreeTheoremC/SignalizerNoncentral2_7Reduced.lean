@@ -9,6 +9,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.SignalizerNoncentral2_7Transfer
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
 import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionStructure
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -90,16 +93,10 @@ theorem sup_zpowers_inf_centralizer_eq_bot {Y : Type*} [Group Y] [Finite Y] {p :
   · exfalso
     exact hxLC (Subgroup.zpowers_le.mpr hzy (mem_zpowers_of_ne_one hp hx hz hz1))
 
-theorem isCyclic_of_le_cyclic {Y : Type*} [Group Y] {H K : Subgroup Y} (hHK : H ≤ K)
-    [IsCyclic K] : IsCyclic H := by
-  have : IsCyclic (H.subgroupOf K) := inferInstance
-  exact isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hHK).toMonoidHom
-    (Subgroup.subgroupOfEquivOfLe hHK).surjective
-
 theorem card_le_of_isElemAbelian_of_le_cyclic {Y : Type*} [Group Y] [Finite Y] {p : ℕ}
     (hp : 0 < p) {E K : Subgroup Y} (hE : IsElemAbelian p E) (hEK : E ≤ K) [IsCyclic K] :
     Nat.card E ≤ p := by
-  have : IsCyclic E := isCyclic_of_le_cyclic hEK
+  have : IsCyclic E := Subgroup.isCyclic_of_le hEK
   exact card_le_of_isCyclic_of_forall_pow_eq_one hp
     (fun c => Subtype.ext (by simpa using hE.2 c c.2))
 
@@ -187,7 +184,7 @@ theorem exists_sylow {L : Subgroup X} (hL : IsComponentOf L ⊤) :
     ∃ T : Sylow p L, (T : Subgroup L).map L.subtype = (R : Subgroup X) ⊓ L := by
   have : Fact p.Prime := ⟨h.red.prime⟩
   exact CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal R
-    (CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hL.2.1
+    (IsSubnormal.mathlib hL.2.1
       Subgroup.IsSubnormal.top)
 
 theorem not_mem_and_center_eq_bot {L : Subgroup X} (hL : IsComponentOf L ⊤) :
@@ -242,7 +239,7 @@ theorem not_le_X₀ {L : Subgroup X} (hL : IsComponentOf L ⊤) (huL : u ∉ L) 
   have htu : u ∉ zpowers t := fun hmem => huL (zpowers_le.mpr htL hmem)
   have h2 : 2 ≤ CFSG.Open.pRank p ((R : Subgroup X) ⊓ L ⊔ zpowers u) :=
     two_le_pRank_of_commute_of_not_mem_zpowers hp hto (h.uo ▸ pow_orderOf_eq_one u) htu
-      (mem_center_iff.mp h.uc t) (mem_sup_left ⟨htR, htL⟩) (mem_sup_right (mem_zpowers u))
+      (mem_center_iff.mp h.uc t) (Subgroup.mem_sup_left ⟨htR, htL⟩) (Subgroup.mem_sup_right (mem_zpowers u))
   have hN : normalizer (((R : Subgroup X) ⊓ L : Subgroup X) : Set X) ≤ X₀ :=
     (h.normalizer_le_sup_zpowers _).trans (h.normalizer_le hD h2)
   exact not_le_of_normalizer_inf_le R hN h.red.ne_top
@@ -251,7 +248,7 @@ theorem isCyclic_inf_centralizer {L : Subgroup X} (hnle : ¬ L ≤ X₀) :
     IsCyclic ↥((R : Subgroup X) ⊓ centralizer (L : Set X)) := by
   have hp := h.red.prime
   by_contra hnc
-  have h2 := two_le_pRank_of_isPGroup_not_isCyclic hp h.ne_two (R.isPGroup.to_inf_left) hnc
+  have h2 := RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic hp h.ne_two (R.isPGroup.to_inf_left) hnc
   have hN := h.normalizer_le inf_le_left h2
   exact hnle ((le_centralizer_iff.mpr (inf_le_right : (R : Subgroup X) ⊓ centralizer (L : Set X) ≤
     centralizer (L : Set X))).trans ((centralizer_le_normalizer _).trans hN))
@@ -357,7 +354,7 @@ theorem commutator_le_of_noncyclic {L : Subgroup X} (hL : IsComponentOf L ⊤) (
   have hLn : L.Normal := h.normal_of hL
   obtain ⟨hsimple, hnonab, hcat⟩ := h.simple_nonab_catalog hL hZ
   have hr2 : 2 ≤ CFSG.Open.pRank p ((R : Subgroup X) ⊓ L) :=
-    two_le_pRank_of_isPGroup_not_isCyclic hp h.ne_two (R.isPGroup.to_inf_left) hnc
+    RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic hp h.ne_two (R.isPGroup.to_inf_left) hnc
   have hr : CFSG.Open.pRank p ((R : Subgroup X) ⊓ L) = 2 := le_antisymm (h.pRank_inf_le_two huL) hr2
   set E : Subgroup X := B ⊓ L with hE
   have hEB : E ≤ B := inf_le_left
@@ -419,7 +416,7 @@ theorem normalizer_le_of_ne_bot {Q : Subgroup X} (hQR : Q ≤ (R : Subgroup X)) 
   have htu : u ∉ zpowers t := fun hmem => huQ (zpowers_le.mpr htQ hmem)
   have h2 : 2 ≤ CFSG.Open.pRank p (Q₁ ⊔ zpowers u) :=
     two_le_pRank_of_commute_of_not_mem_zpowers hp hto (h.uo ▸ pow_orderOf_eq_one u) htu
-      (mem_center_iff.mp h.uc t) (mem_sup_left htQ₁) (mem_sup_right (mem_zpowers u))
+      (mem_center_iff.mp h.uc t) (Subgroup.mem_sup_left htQ₁) (Subgroup.mem_sup_right (mem_zpowers u))
   exact (normalizer_le_normalizer_omegaOneOf p Q).trans
     ((h.normalizer_le_sup_zpowers Q₁).trans (h.normalizer_le hD h2))
 
@@ -457,7 +454,7 @@ theorem inf_sup_eq {L C : Subgroup X} [L.Normal] [C.Normal] (hLC : Disjoint L C)
   have hcard : Nat.card ↥((R : Subgroup X) ⊓ (L ⊔ C)) =
       Nat.card ↥((R : Subgroup X) ⊓ L) * Nat.card ↥((R : Subgroup X) ⊓ C) := by
     rw [hsN.card_eq, hsL.card_eq, hsC.card_eq, hcardN,
-      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, pow_add]
+      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, pow_add]
   exact (Subgroup.eq_of_le_of_card_ge hle (by rw [hcardP, hcard])).symm
 
 theorem exists_mem_not_mem_sup {L : Subgroup X} [L.Normal]
@@ -565,7 +562,7 @@ theorem isSylowOf_inf_sup_zpowers {L : Subgroup X} [L.Normal] {x : X}
       rw [← hzl, sup_comm]
       exact Subgroup.mul_mem_sup hz (Subgroup.mem_inf.mpr ⟨hlR, hl⟩)
     · exact sup_le (inf_le_inf_left _ le_sup_left)
-        (zpowers_le.mpr (Subgroup.mem_inf.mpr ⟨hxR, mem_sup_right (mem_zpowers x)⟩))
+        (zpowers_le.mpr (Subgroup.mem_inf.mpr ⟨hxR, Subgroup.mem_sup_right (mem_zpowers x)⟩))
   have hnorm : zpowers x ≤ normalizer (((R : Subgroup X) ⊓ L : Subgroup X) : Set X) :=
     (le_inf (zpowers_le.mpr (Subgroup.le_normalizer hxR)) hLE).trans
       Subgroup.inf_normalizer_le_normalizer_inf
@@ -577,7 +574,7 @@ theorem isSylowOf_inf_sup_zpowers {L : Subgroup X} [L.Normal] {x : X}
       Nat.card_zpowers, hxo]
   refine CFSG.ABGLocalTools.isSylowOf_of_card inf_le_right ?_
   rw [hcard, hsL.card_eq, card_sup_zpowers_of_normal hp hxo hxL,
-    Nat.factorization_mul Nat.card_pos.ne' hp.ne_zero, Finsupp.add_apply, hp.factorization_self,
+    Nat.factorization_mul Nat.card_pos.ne' hp.ne_zero, add_apply, hp.factorization_self,
     pow_add, pow_one]
 
 theorem commutator_le_of_cyclic {L : Subgroup X} (hL : IsComponentOf L ⊤)

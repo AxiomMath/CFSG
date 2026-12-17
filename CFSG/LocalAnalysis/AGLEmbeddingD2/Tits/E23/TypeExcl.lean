@@ -47,7 +47,7 @@ theorem commV_inf_fixV_eq_bot_of_symData_three {V : Type} [CommGroup V] [Finite 
     commV E ⊓ fixV K = ⊥ := by
   have h3 : orderOf (finRotate 3) = 3 := by
     rw [(isCycle_finRotate_of_le (by norm_num : 2 ≤ 3)).orderOf,
-      support_finRotate_of_le (by norm_num : 2 ≤ 3), Finset.card_univ,
+      supportFinset_finRotate_of_le (by norm_num : 2 ≤ 3), Finset.card_univ,
       Fintype.card_fin]
   obtain ⟨g, hθg⟩ : ∃ g : ↥E, θ g = finRotate 3 := ⟨θ.symm (finRotate 3), θ.apply_symm_apply _⟩
   have hord : orderOf (g : MulAut V) = 3 := by

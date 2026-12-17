@@ -67,13 +67,14 @@ theorem comp_self_eq_smul {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 theorem sq_eq_of_rank_le_one {K : Type*} [Field K] [Fintype K] (hK : Fintype.card K = 2)
     {n : Type*} [Fintype n] [DecidableEq n]
     (M : Matrix n n K) (h : (M - 1).rank ≤ 1) : M * M = 1 ∨ M * M = M := by
-  obtain ⟨c, hc⟩ := comp_self_eq_smul (M - 1).mulVecLin h
+  obtain ⟨c, hc⟩ := comp_self_eq_smul (M - 1).mulVecLin
+    (by rwa [Matrix.finrank_range_mulVecLin])
   have hN : (M - 1) * (M - 1) = c • (M - 1) := by
     apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, map_smul]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, map_smul]
     exact hc
   have two : (2 : K) = 0 := by
-    have := FiniteField.cast_card_eq_zero K
+    have := Nat.cast_card_eq_zero K
     rwa [hK, Nat.cast_ofNat] at this
   have h2 : ∀ A : Matrix n n K, A + A = 0 := fun A => by
     rw [← two_smul K A, two, zero_smul]
@@ -107,7 +108,7 @@ theorem rank_le_one_of_card_fix {K : Type*} [Field K] [Fintype K] [DecidableEq K
     omega
   have hrn := LinearMap.finrank_range_add_finrank_ker (M - 1).mulVecLin
   rw [Module.finrank_fin_fun] at hrn
-  change Module.finrank K (LinearMap.range (M - 1).mulVecLin) ≤ 1
+  rw [← Matrix.finrank_range_mulVecLin]
   omega
 
 end CFSG.KC.Misc.RankOne

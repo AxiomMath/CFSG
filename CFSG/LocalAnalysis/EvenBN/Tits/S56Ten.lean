@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.S56Nine
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,8 +21,8 @@ theorem centralizes_of_comm_mem {G : Type*} [Group G] {P X Zc : Subgroup G} {z�
     (hψ : ∀ p ∈ P, p * z₀ * p⁻¹ * z₀⁻¹ ∈ Zc) {p : G} (hp : p ∈ P) : p * z₀ = z₀ * p := by
   obtain ⟨ψ, hψd⟩ : ∃ ψ : G → G, ∀ p, ψ p = p * z₀ * p⁻¹ * z₀⁻¹ := ⟨_, fun _ => rfl⟩
   have hψZ : ∀ p ∈ P, ψ p ∈ Zc := fun p hp => by rw [hψd]; exact hψ p hp
-  have hZP : ∀ w ∈ Zc, ∀ p ∈ P, p * w = w * p := fun w hw p hp => hZ w hw p (mem_sup_left hp)
-  have hZX : ∀ w ∈ Zc, ∀ g ∈ X, g * w = w * g := fun w hw g hg => hZ w hw g (mem_sup_right hg)
+  have hZP : ∀ w ∈ Zc, ∀ p ∈ P, p * w = w * p := fun w hw p hp => hZ w hw p (Subgroup.mem_sup_left hp)
+  have hZX : ∀ w ∈ Zc, ∀ g ∈ X, g * w = w * g := fun w hw g hg => hZ w hw g (Subgroup.mem_sup_right hg)
   have hmul : ∀ p ∈ P, ∀ p' ∈ P, ψ (p * p') = ψ p * ψ p' := by
     intro p hp p' hp'
     have h1 : p * ψ p' * p⁻¹ = ψ p' := by
@@ -68,17 +69,6 @@ theorem centralizes_of_comm_mem {G : Type*} [Group G] {P X Zc : Subgroup G} {z�
     exact (key _ h1).symm
   have hp' : p ∈ ⁅P, X⁆ := by rw [hPX]; exact hp
   exact (mem_centralizer_iff.1 (mem_inf.1 (hle hp')).2 z₀ (Set.mem_singleton _)).symm
-
-theorem conj_mem_centralizer {G : Type*} [Group G] {X : Subgroup G} {n u : G}
-    (hn : n ∈ normalizer (X : Set G)) (hu : u ∈ centralizer (X : Set G)) :
-    n * u * n⁻¹ ∈ centralizer (X : Set G) := by
-  rw [mem_centralizer_iff]
-  intro g hg
-  have hg' : n⁻¹ * g * n⁻¹⁻¹ ∈ X := (mem_normalizer_iff.1 (inv_mem hn) g).1 hg
-  have h := mem_centralizer_iff.1 hu _ hg'
-  calc g * (n * u * n⁻¹) = n * ((n⁻¹ * g * n⁻¹⁻¹) * u) * n⁻¹ := by group
-    _ = n * (u * (n⁻¹ * g * n⁻¹⁻¹)) * n⁻¹ := by rw [h]
-    _ = n * u * n⁻¹ * g := by group
 
 end S56
 
@@ -316,7 +306,7 @@ theorem Hyp.s56_M_le_normalizer_Z (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : 
     rw [← hZ] at hu ⊢
     obtain ⟨huQ, huX⟩ := mem_inf.1 hu
     exact mem_inf.2 ⟨(mem_normalizer_iff.1 (hd.s56_M_le_normalizer_Q h49 hn) u).1 huQ,
-      S56.conj_mem_centralizer hnX huX⟩
+      conj_mem_centralizer_of_mem_normalizer hnX huX⟩
   have hM : ∀ m ∈ d.M, ∀ u ∈ zpowers d.z ⊔ zpowers z₀,
       m * u * m⁻¹ ∈ zpowers d.z ⊔ zpowers z₀ := by
     intro m hm u hu

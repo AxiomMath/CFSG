@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Hall82.Setting
 public import CFSG.CGT.PushingUpLit.SolK.Local
 public import CFSG.GroupTheory.SteinbergCBFTPSolvable
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -338,15 +339,15 @@ theorem normalizer_blockU_eq_of_unique {G : Type} [Group G] [Finite G] {M L : Su
     rw [← hN]
     simpa [blockQ] using CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf (r := 2) L
   have hMnormU : M ≤ Subgroup.normalizer (blockU L : Set G) := by
-    simpa [blockU] using CFSG.GroupTheory.FT63ChII.le_normalizer_commutator hMnormQ hMnormL
+    simpa [blockU] using le_normalizer_commutator_of_le_normalizer₂ hMnormQ hMnormL
   have hLQ : L ≤ Subgroup.normalizer (blockQ L : Set G) := by
     simpa [blockQ] using CFSG.LieType.BorelTits.le_normalizer_pCoreOf (r := 2) L
   have hLnormU : L ≤ Subgroup.normalizer (blockU L : Set G) := by
-    simpa [blockU] using CFSG.GroupTheory.FT63ChII.le_normalizer_commutator hLQ
+    simpa [blockU] using le_normalizer_commutator_of_le_normalizer₂ hLQ
       Subgroup.le_normalizer
   have hUQ : blockU L ≤ blockQ L := hL.blockU_le_center.trans inf_le_left
   have hU2 : IsPGroup 2 (blockU L) :=
-    CFSG.CGT.PushingUpLit.SolK.isPGroup_of_le (CFSG.CGT.PushingUpLit.SolK.isPGroup_pCoreOf' L) hUQ
+    S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf L) hUQ
   have hUne : blockU L ≠ ⊥ := by
     intro hbot
     have hZ : blockZ L = ⊥ := le_bot_iff.1 (hbot ▸ hL.blockZ_lt_blockU.le)

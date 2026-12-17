@@ -39,8 +39,8 @@ private lemma sec121_pow_three_mem_B (F : Sec12Frame t L S) {φ : (Fin 5 → ZMo
   have himg := hperm.2.2.1
   have hfix : ∀ v, IsEvenVec v → y₀ ^ 3 * φ v * (y₀ ^ 3)⁻¹ = φ v := by
     intro v hv
-    have hv₁ : IsEvenVec (permVec ρ v) := isEvenVec_permVec ρ hv
-    have hv₂ : IsEvenVec (permVec ρ (permVec ρ v)) := isEvenVec_permVec ρ hv₁
+    have hv₁ : IsEvenVec (permVec ρ v) := permVec_even ρ hv
+    have hv₂ : IsEvenVec (permVec ρ (permVec ρ v)) := permVec_even ρ hv₁
     calc y₀ ^ 3 * φ v * (y₀ ^ 3)⁻¹
         = y₀ * (y₀ * (y₀ * φ v * y₀⁻¹) * y₀⁻¹) * y₀⁻¹ := by
           rw [← inv_pow y₀ 3, pow_three' y₀, pow_three' (y₀⁻¹)]
@@ -143,14 +143,14 @@ theorem sec121_stab_decomp (F : Sec12Frame t L S) {φ : (Fin 5 → ZMod 2) → G
   have hg : g ∈ secM t S L ⊓ L := (secM t S L ⊓ L).mul_mem hy₁ hy₂
   have hgact : ∀ v, IsEvenVec v → g * φ v * g⁻¹ = y * φ v * y⁻¹ := by
     intro v hv
-    have hv₂ : IsEvenVec (permVec ρ₂ v) := isEvenVec_permVec ρ₂ hv
+    have hv₂ : IsEvenVec (permVec ρ₂ v) := permVec_even ρ₂ hv
     calc g * φ v * g⁻¹
         = y₁ * (y₂ * φ v * y₂⁻¹) * y₁⁻¹ := by
           change (y₁ * y₂) * φ v * (y₁ * y₂)⁻¹ = y₁ * (y₂ * φ v * y₂⁻¹) * y₁⁻¹
           group
       _ = y₁ * φ (permVec ρ₂ v) * y₁⁻¹ := by rw [hy₂act v hv]
       _ = φ (permVec ρ₁ (permVec ρ₂ v)) := hy₁act (permVec ρ₂ v) hv₂
-      _ = φ (permVec (ρ₁ * ρ₂) v) := by rw [permVec_mul]
+      _ = φ (permVec (ρ₁ * ρ₂) v) := by rw [sec4F_permVec_mul]
       _ = φ (permVec σ v) := by rw [hσ_eq]
       _ = y * φ v * y⁻¹ := (hσact v hv).symm
   have hb'act : ∀ v, IsEvenVec v → (g⁻¹ * y) * φ v * (g⁻¹ * y)⁻¹ = φ v := by

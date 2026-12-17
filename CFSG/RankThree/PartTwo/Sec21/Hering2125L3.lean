@@ -4,6 +4,7 @@ import CFSG.RankThree.PartTwo.Sec21.Hering2125Mat
 public import CFSG.Foundations.Basic
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -27,7 +28,7 @@ theorem comm_of_mk_comm {a b : GL (Fin 3) K} (ha : a * a = 1)
     calc a * b * Matrix.GeneralLinearGroup.scalar (Fin 3) ν * b⁻¹
         = a * (b * Matrix.GeneralLinearGroup.scalar (Fin 3) ν) * b⁻¹ := by group
       _ = a * (Matrix.GeneralLinearGroup.scalar (Fin 3) ν * b) * b⁻¹ := by
-          rw [scalar_comm ν b]
+          rw [glScalar_comm ν b]
       _ = a * Matrix.GeneralLinearGroup.scalar (Fin 3) ν := by group
   have h2 := eq_one_of_conj_sq ha h1
   rw [h2, map_one, mul_one] at hν
@@ -222,7 +223,7 @@ theorem core_D {X' : Type} [Group X'] (ι : X' →* ProjGenLinGroup (Fin 3) K)
             = P * uniGL (e₀ * 1) 0 0 * (Matrix.GeneralLinearGroup.scalar (Fin 3) ν * P⁻¹) := by
               group
           _ = P * uniGL (e₀ * 1) 0 0 * (P⁻¹ * Matrix.GeneralLinearGroup.scalar (Fin 3) ν) := by
-              rw [← scalar_comm ν P⁻¹]
+              rw [← glScalar_comm ν P⁻¹]
           _ = P * uniGL (e₀ * 1) 0 0 * P⁻¹ * Matrix.GeneralLinearGroup.scalar (Fin 3) ν := by
               group
       calc uniGL (e₀ * 1) 0 0 * Matrix.GeneralLinearGroup.scalar (Fin 3) ν

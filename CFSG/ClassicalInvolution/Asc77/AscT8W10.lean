@@ -73,7 +73,7 @@ theorem layerJoin_le_sigmaNorm_E4 [IsSimpleGroup G] (hgen : E4SecGen p f)
       _ = z * (t₁ * t) := by rw [mul_assoc]
       _ = z * (t * t₁) := by rw [htt1]
       _ = z * t * t₁ := by rw [mul_assoc])
-  have hJmem : J ∈ dComp Ω K := T8.mem_dComp_of_mem_omegaNbr hs.hJ
+  have hJmem : J ∈ dComp Ω K := T7A.mem_dComp_of_mem_omegaNbr hs.hJ
   have hCt : Subgroup.centralizer ({t} : Set G) ≤ sigmaNorm Ω K :=
     (T8.centralizer_le_normalizer_of_noTwins hΩ.conjInvariant hJΩ (hnt _ hJΩ) hs.ht).trans
       (T8.normalizer_le_sigmaNorm_of_mem hΩ.conjInvariant hK hJmem)

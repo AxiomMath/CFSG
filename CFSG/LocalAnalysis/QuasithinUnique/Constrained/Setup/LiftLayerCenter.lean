@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerQ7
 public import CFSG.LocalAnalysis.QuasithinUnique.BenderBranchBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerNonsolv3
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftLayerBasic
+public import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -17,35 +18,9 @@ universe v
 
 section Generic
 
-theorem map_center_eq_of_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (Subgroup.center A).map e.toMonoidHom = Subgroup.center B := by
-  ext b
-  simp only [Subgroup.mem_map, Subgroup.mem_center_iff]
-  constructor
-  · rintro ⟨a, ha, rfl⟩ g
-    obtain ⟨a', rfl⟩ := e.surjective g
-    show e a' * e a = e a * e a'
-    rw [← map_mul, ← map_mul, ha a']
-  · intro hb
-    refine ⟨e.symm b, fun g => ?_, by simp⟩
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hb (e g)
-
 @[expose] noncomputable def quotientCenterCongr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
     (A ⧸ Subgroup.center A) ≃* (B ⧸ Subgroup.center B) :=
-  QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e (map_center_eq_of_equiv e)
-
-theorem nonempty_equiv_of_center_eq_bot {A B : Type*} [Group A] [Group B]
-    (h : Subgroup.center A = ⊥) (β : (A ⧸ Subgroup.center A) ≃* B) : Nonempty (A ≃* B) := by
-  refine ⟨MulEquiv.ofBijective (β.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center A)))
-    ⟨fun a b hab => ?_, fun y => ?_⟩⟩
-  · have h1 : (QuotientGroup.mk a : A ⧸ Subgroup.center A) = QuotientGroup.mk b := β.injective hab
-    rw [QuotientGroup.eq, h, Subgroup.mem_bot, inv_mul_eq_one] at h1
-    exact h1
-  · obtain ⟨q, rfl⟩ := β.surjective y
-    obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective q
-    exact ⟨a, rfl⟩
+  QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e (center_map_mulEquiv e)
 
 end Generic
 
@@ -102,14 +77,14 @@ theorem rad_eq_bot
   rw [hnl.K_eq_layer] at hC
   rw [← hnl.C_eq_rad, ← hC, (CFSG.LocalCores.layer_center (G := ↥H)).1, iSup_eq_bot]
   intro K
-  have hX : IsComponentIn (K.1.map H.subtype) H := BenderBranch.isComponentIn_of_isComponent K.2
+  have hX : IsComponentIn (K.1.map H.subtype) H := ComponentEmbedding.isComponentIn_map_subtype K.2
   obtain ⟨β⟩ := component_iso_ambient hnl hLstar hX α
   have hc := center_component_eq_bot hnl hF hX β
   let e : ↥K.1 ≃* ↥(K.1.map H.subtype) := K.1.equivMapOfInjective H.subtype H.subtype_injective
   have : Subgroup.center ↥K.1 = ⊥ := by
     refine (Subgroup.map_eq_bot_iff_of_injective _
       (show Function.Injective e.toMonoidHom from e.injective)).1 ?_
-    rw [map_center_eq_of_equiv, hc]
+    rw [center_map_mulEquiv, hc]
   rw [this, Subgroup.map_bot]
 
 end Layer

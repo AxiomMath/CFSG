@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec14.Concrete
 import CFSG.RankThree.PartTwo.Sec6.Item65One
 import CFSG.RankThree.PartTwo.KFacts.KS14HJCentralizer
 import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -21,27 +23,6 @@ variable {G : Type} [Group G] [Finite G]
 namespace HJRes148
 
 open Res148 Main148
-
-omit [Finite G] in
-theorem pow_conj_mul_inv_mem {K N : Subgroup G} {b : G}
-    (hbK : b ∈ Subgroup.normalizer (K : Set G)) (h : ∀ k ∈ K, b * k * b⁻¹ * k⁻¹ ∈ N) :
-    ∀ n : ℕ, ∀ k ∈ K, b ^ n * k * (b ^ n)⁻¹ * k⁻¹ ∈ N := by
-  intro n
-  induction n with
-  | zero => intro k _; simp
-  | succ n ih =>
-    intro k hk
-    have hk' : b ^ n * k * (b ^ n)⁻¹ ∈ K := by
-      have hpow : b ^ n ∈ Subgroup.normalizer (K : Set G) := pow_mem hbK n
-      exact (Subgroup.mem_normalizer_iff.mp hpow k).mp hk
-    have h1 := h _ hk'
-    have e : b ^ (n + 1) * k * (b ^ (n + 1))⁻¹ * k⁻¹ =
-        (b * (b ^ n * k * (b ^ n)⁻¹) * b⁻¹ * (b ^ n * k * (b ^ n)⁻¹)⁻¹) *
-          (b ^ n * k * (b ^ n)⁻¹ * k⁻¹) := by
-      rw [pow_succ']
-      group
-    rw [e]
-    exact N.mul_mem h1 (ih k hk)
 
 theorem nonempty_theta_quot_equiv_of_mem_sectionCentralizer {Y B YB Yd : Subgroup G} {b d : G}
     (hb3 : b ^ 3 = 1) (hCB : Subgroup.centralizer (B : Set G) =
@@ -61,19 +42,19 @@ theorem nonempty_theta_quot_equiv_of_mem_sectionCentralizer {Y B YB Yd : Subgrou
     rw [hθd, inSubgroup, Subgroup.card_map_of_injective Yd.subtype_injective]
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hθ3
   have hbθ : b ∈ Subgroup.normalizer (θd : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _ hbYd
+    Holt.General.NoRelevant.normalizer_le_normalizer_map _ hbYd
   have hYdYC : Yd ≤ Y ⊓ Subgroup.centralizer ({d} : Set G) := le_of_mem_thetaComponentsIn hYd
   have hYBC : YB ≤ Y ⊓ Subgroup.centralizer (B : Set G) := le_of_mem_thetaComponentsIn hYB
   have hYdp : Group.IsPerfect Yd := isPerfect_of_mem_thetaComponentsIn hYd
   have hYdq : IsQuasisimple (↥Yd ⧸ aschbacherSolvableCore 3 ↥Yd) :=
-    Sec6.isQuasisimple_of_mem_thetaComponentsIn hYd
+    Sec18.quasisimple_of_mem_thetaComponentsIn hYd
   have hYBp : Group.IsPerfect YB := isPerfect_of_mem_thetaComponentsIn hYB
   have hYBq : IsQuasisimple (↥YB ⧸ aschbacherSolvableCore 3 ↥YB) :=
-    Sec6.isQuasisimple_of_mem_thetaComponentsIn hYB
+    Sec18.quasisimple_of_mem_thetaComponentsIn hYB
   set D := Yd ⊓ Subgroup.centralizer ({b} : Set G) with hD
   have hDYd : D ≤ Yd := inf_le_left
   set ρ : ↥D →* ↥Yd ⧸ aschbacherSolvableCore 3 ↥Yd := π.comp (Subgroup.inclusion hDYd) with hρ
-  have hB3 : IsPGroup 3 (Subgroup.zpowers b) := isPGroup_three_of_pow148 fun x hx => by
+  have hB3 : IsPGroup 3 (Subgroup.zpowers b) := isPGroup_three_of_pow_three fun x hx => by
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hb3, one_zpow]
   have hBN : Subgroup.zpowers b ≤ Subgroup.normalizer (θd : Set G) :=
@@ -89,7 +70,7 @@ theorem nonempty_theta_quot_equiv_of_mem_sectionCentralizer {Y B YB Yd : Subgrou
       have h2 : ((y : G)⁻¹ * (b ^ n * y * (b ^ n)⁻¹ * (y : G)⁻¹)) * (y : G) ∈ θd := by
         have hyθ : (y : G) ∈ Subgroup.normalizer (θd : Set G) :=
           (Subgroup.le_normalizer.trans
-            (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)) y.2
+            (Holt.General.NoRelevant.normalizer_le_normalizer_map _)) y.2
         have := (Subgroup.mem_normalizer_iff.mp (inv_mem hyθ) _).mp h1
         simpa [mul_assoc] using this
       have e : (y : G)⁻¹ * (b ^ n * y * (b ^ n)⁻¹) =
@@ -164,7 +145,7 @@ theorem nonempty_theta_quot_equiv_of_mem_sectionCentralizer {Y B YB Yd : Subgrou
   have hrangep : Group.IsPerfect ψ.range :=
     Group.IsPerfect.ofSurjective (f := ψ.rangeRestrict) ψ.rangeRestrict_surjective
   have hψtop : ψ.range = ⊤ := by
-    rcases eq_top_or_le_center_of_isSubnormal hYdq hsn with htop | hcen
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hYdq hsn with htop | hcen
     · exact htop
     · exfalso
       have hcomm : ∀ a b : ↥ψ.range, a * b = b * a := by

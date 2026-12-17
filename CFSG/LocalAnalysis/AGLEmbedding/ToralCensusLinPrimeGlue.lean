@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusLinThreeSetup
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusHubPrime
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -44,7 +45,7 @@ theorem exists_cover_of_oddCenter (hZ : OddCenterLinear) (hC : KFactCoverLinear)
   rcases (show n = 2 ∨ 3 ≤ n by omega) with rfl | hn3
   · have hdvd := hZ Y L hL hodd 2 K ⟨e⟩
     obtain ⟨f, -, hcard⟩ := FiniteField.card K 2
-    rw [hcard, gcd_two_two_pow_pred_eq_one f.pos, Nat.dvd_one] at hdvd
+    rw [hcard, gcd_two_two_pow_sub_one f.pos, Nat.dvd_one] at hdvd
     obtain ⟨ρ, hρ⟩ := exists_compat_of_center_eq_bot (Subgroup.eq_bot_of_card_eq _ hdvd) e
     obtain ⟨hs, hk⟩ := surjective_and_ker_le_of_compat hL.2.2.1 e ρ hρ
     exact ⟨ρ, hs, hk, hρ⟩

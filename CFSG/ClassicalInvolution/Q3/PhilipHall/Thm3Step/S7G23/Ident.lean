@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7.Ident
 import CFSG.GH74.Orders.LieType
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Adapters.LieModelOrders
 
 public section
 
@@ -9,41 +11,6 @@ namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23
 
 open CFSG.Open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Asc77
   CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7Ident
-
-theorem le_center_or_eq_top_of_isQuasisimple {G : Type*} [Group G] (hq : CFSG.Open.IsQuasisimple G)
-    (N : Subgroup G) [N.Normal] : N ≤ Subgroup.center G ∨ N = ⊤ := by
-  have hn : (N.map (QuotientGroup.mk' (Subgroup.center G))).Normal :=
-    Subgroup.Normal.map inferInstance _ (QuotientGroup.mk'_surjective _)
-  rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal _ _ hq.2 _ hn with h | h
-  · left
-    rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-    exact h
-  · right
-    have hdec : ∀ g : G, ∃ n ∈ N, n⁻¹ * g ∈ Subgroup.center G := by
-      intro g
-      have hg : (QuotientGroup.mk' (Subgroup.center G) g) ∈
-          N.map (QuotientGroup.mk' (Subgroup.center G)) := by rw [h]; trivial
-      obtain ⟨n, hn, hng⟩ := hg
-      exact ⟨n, hn, QuotientGroup.eq.mp hng⟩
-    have hcomm : commutator G ≤ N := by
-      rw [commutator_def, Subgroup.commutator_le]
-      intro a _ b _
-      rw [commutatorElement_def]
-      obtain ⟨n, hn, hz⟩ := hdec a
-      obtain ⟨m, hm, hw⟩ := hdec b
-      have conj_eq : ∀ (u v : G), u⁻¹ * v ∈ Subgroup.center G → ∀ x, v * x * v⁻¹ = u * x * u⁻¹ := by
-        intro u v huv x
-        have hc := Subgroup.mem_center_iff.mp huv x
-        calc v * x * v⁻¹ = u * (u⁻¹ * v * x) * (u⁻¹ * v)⁻¹ * u⁻¹ := by group
-          _ = u * (x * (u⁻¹ * v)) * (u⁻¹ * v)⁻¹ * u⁻¹ := by rw [hc]
-          _ = u * x * u⁻¹ := by group
-      have e : a * b * a⁻¹ * b⁻¹ = n * (m * n⁻¹ * m⁻¹) :=
-        calc a * b * a⁻¹ * b⁻¹ = (n * b * n⁻¹) * b⁻¹ := by rw [conj_eq n a hz b]
-          _ = n * (b * n⁻¹ * b⁻¹) := by group
-          _ = n * (m * n⁻¹ * m⁻¹) := by rw [conj_eq m b hw]
-      rw [e]
-      exact mul_mem hn (mul_mem (mul_mem hm (inv_mem hn)) (inv_mem hm))
-    exact top_le_iff.mp (hq.1 ▸ hcomm)
 
 @[expose] def CentralOrTop (G : Type*) [Group G] : Prop :=
   ∀ N : Subgroup G, N.Normal → N ≤ Subgroup.center G ∨ N = ⊤
@@ -74,7 +41,7 @@ theorem centralOrTop_of_valid {c : CompData} (hc : c.Valid) (hne : c ≠ CompDat
     CentralOrTop c.G := by
   intro N hN
   rcases hc with ⟨t, n, hFT, hadm, rfl⟩ | h | rfl
-  · exact le_center_or_eq_top_of_isQuasisimple
+  · exact LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple
       (ModelFacts.modelClauseZero t n 3 1 Nat.prime_three hFT hadm).1 N
   · exact absurd h hne
   · have := (CFSG.Sporadic.Mathieu.fam_m11_simplicity).2.2
@@ -92,25 +59,6 @@ end Quasisimple
 
 section Orders
 
-private theorem prod_Icc_two_three {M : Type*} [CommMonoid M] (f : ℕ → M) :
-    ∏ i ∈ Finset.Icc 2 3, f i = f 2 * f 3 := by
-  rw [show Finset.Icc 2 3 = {2, 3} by decide, Finset.prod_pair (by norm_num)]
-
-private theorem ordA_one_odd (k : ℕ) : ordA 1 (2 * k + 1) = 2 * k * (k + 1) * (2 * k + 1) := by
-  have h2 : (2 * k + 1) ^ 2 - 1 = 4 * k * (k + 1) := by
-    have : (2 * k + 1) ^ 2 = 4 * k * (k + 1) + 1 := by ring
-    omega
-  have h3 : Nat.gcd (1 + 1) (2 * k + 1 - 1) = 2 := by
-    have : 2 * k + 1 - 1 = 2 * k := by omega
-    rw [this]
-    simp
-  have h4 : (∏ i ∈ Finset.Icc 2 (1 + 1), ((2 * k + 1) ^ i - 1)) = 4 * k * (k + 1) := by
-    rw [show (1 + 1 : ℕ) = 2 from rfl, Finset.Icc_self, Finset.prod_singleton, h2]
-  have h5 : (2 * k + 1) ^ (1 * (1 + 1) / 2) = 2 * k + 1 := by norm_num
-  simp only [ordA, h3, h4, h5]
-  have : (2 * k + 1) * (4 * k * (k + 1)) = 2 * (2 * k * (k + 1) * (2 * k + 1)) := by ring
-  rw [this, Nat.mul_div_cancel_left _ (by norm_num)]
-
 private theorem ordA_one_ne_g23 {q : ℕ} (hq : Odd q) : ordA 1 q ≠ 4245696 := by
   obtain ⟨k, rfl⟩ := hq
   rw [ordA_one_odd]
@@ -127,7 +75,7 @@ private theorem ordA_two_ne_g23 (q : ℕ) : ordA 2 q ≠ 4245696 := by
   rcases Nat.lt_or_ge q 11 with hq | hq
   · interval_cases q <;> revert h <;> decide
   · unfold ordA at h
-    rw [prod_Icc_two_three] at h
+    rw [GH74.Generic.BProg.B2.SD2.SDOrders.prod_Icc_two_three] at h
     have hg0 : 0 < Nat.gcd (2 + 1) (q - 1) := Nat.gcd_pos_of_pos_left _ (by norm_num)
     have hg3 : Nat.gcd (2 + 1) (q - 1) ≤ 3 :=
       Nat.le_of_dvd (by norm_num) (Nat.gcd_dvd_left _ _)
@@ -146,7 +94,7 @@ private theorem ordTwistedA_two_ne_g23 (q : ℕ) : ordTwistedA 2 q ≠ 4245696 :
   rcases Nat.lt_or_ge q 11 with hq | hq
   · interval_cases q <;> revert h <;> decide
   · unfold ordTwistedA at h
-    rw [prod_Icc_two_three] at h
+    rw [GH74.Generic.BProg.B2.SD2.SDOrders.prod_Icc_two_three] at h
     have hg0 : 0 < Nat.gcd (2 + 1) (q + 1) := Nat.gcd_pos_of_pos_left _ (by norm_num)
     have hg3 : Nat.gcd (2 + 1) (q + 1) ≤ 3 :=
       Nat.le_of_dvd (by norm_num) (Nat.gcd_dvd_left _ _)
@@ -178,7 +126,7 @@ omit [Finite H] in
 theorem card_fStarQuot_of_fStarSimple (hs : FStarSimple H) :
     Nat.card (TL4.FStarQuot H) = Nat.card (genFittingFStar H) := by
   have := hs.1
-  have hZ : Subgroup.center ↥(genFittingFStar H) = ⊥ := TL4.center_eq_bot_of_isSimpleGroup hs.2
+  have hZ : Subgroup.center ↥(genFittingFStar H) = ⊥ := center_eq_bot_of_nonabelian hs.2
   exact Nat.card_congr
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).toEquiv
 
@@ -226,7 +174,7 @@ theorem orbitLie_of_card_fStar
     rw [hc] at h1
     exact absurd h1 (by norm_num [Nat.factorial])
   · rcases hm with hm | hm
-    · have h1 := TL4.card_of_lieModel_psp_three_two_one hm
+    · have h1 := Blueprint.LieModel.card_psp_three_two hm
       omega
     · have h1 := TL4.card_of_lieModel_pomegaPlus_four_two_one hm
       rw [hc, h1] at hdvd
@@ -235,10 +183,6 @@ theorem orbitLie_of_card_fStar
 end Identification
 
 open scoped MatrixGroups
-
-private theorem card_sl2_zmod3 : Nat.card SL(2, ZMod 3) = 24 := by
-  rw [Matrix.card_SL_field 2]
-  simp [ZMod.card, Fin.prod_univ_two]
 
 section Members
 
@@ -274,7 +218,7 @@ theorem nonempty_mulEquiv_q8_of_orbitLie
     subst hMeq
     obtain ⟨f⟩ := hF.nonempty_equiv
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp ((hO.hyp.twoGroup _ hMΦ).of_equiv f)
-    rw [card_sl2_zmod3] at hn
+    rw [sl23_card] at hn
     have h3 : 3 ∣ 2 ^ n := hn ▸ (by norm_num : 3 ∣ 24)
     exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
 

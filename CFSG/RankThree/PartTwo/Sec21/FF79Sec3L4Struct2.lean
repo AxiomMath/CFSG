@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4Struct
 import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4StructBase
 import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4StructElem
 import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4StructA5
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -19,7 +20,7 @@ theorem K_ne_layer : K ≠ layer H := by
   intro hKL
   obtain ⟨e0⟩ := hd.K_a5
   have e : ↥(layer H) ≃* alternatingGroup (Fin 5) := (MulEquiv.subgroupCongr hKL.symm).trans e0
-  have := layer_normal_of_ap (H := H)
+  have := ClassicalInvolution.Asc77.AscThmA.normal_layer (X := H)
   obtain ⟨A', hA', hZA'⟩ := hd.A4
   have := hA'.1
   have hp : IsPGroup 3 A' := IsElementaryAbelian.isPGroup 3 ↥A'
@@ -32,7 +33,7 @@ theorem ap_absyl :
     ∃ S : Subgroup H, S ≤ layer H ∧ IsSylowOf 3 S (layer H) ∧ IsMulCommutative S := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨S0, hS0, hc⟩ := hd.absyl
-  have := layer_normal_of_ap (H := H)
+  have := ClassicalInvolution.Asc77.AscThmA.normal_layer (X := H)
   obtain P : Sylow 3 ↥(layer H) := Classical.arbitrary _
   set S : Subgroup H := (P : Subgroup ↥(layer H)).map (layer H).subtype with hS
   obtain ⟨k, hk⟩ := P.isPGroup.exists_card_eq
@@ -106,7 +107,7 @@ theorem ap_outer : ∀ e : H, e ∈ layer H → ¬ ∀ l ∈ layer H, β l = e *
   have hβe : β e = e := by simpa using hall e he
   have hKe : ∀ k ∈ K, k * e = e * k := by
     intro k hk
-    have h := hall k (K_le_L hd hk)
+    have h := hall k (e34_K_le_layer hd hk)
     rw [hd.K_fix k hk] at h
     calc k * e = (e * k * e⁻¹) * e := by rw [← h]
       _ = e * k := by group
@@ -134,17 +135,17 @@ theorem ap_outer : ∀ e : H, e ∈ layer H → ¬ ∀ l ∈ layer H, β l = e *
       exact hd.K_nor g (hfix g g.2) n hn⟩
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (K.subgroupOf (layer H)) with h | h
     · obtain ⟨a, haK, ha3⟩ := K_order3 hd
-      have hmem : (⟨a, K_le_L hd haK⟩ : ↥(layer H)) ∈ K.subgroupOf (layer H) :=
+      have hmem : (⟨a, e34_K_le_layer hd haK⟩ : ↥(layer H)) ∈ K.subgroupOf (layer H) :=
         Subgroup.mem_subgroupOf.2 haK
       rw [h, Subgroup.mem_bot] at hmem
       have : a = 1 := congrArg Subtype.val hmem
       rw [this, orderOf_one] at ha3
       omega
-    · exact K_ne_layer hd (le_antisymm (K_le_L hd) (Subgroup.subgroupOf_eq_top.1 h))
+    · exact K_ne_layer hd (le_antisymm (e34_K_le_layer hd) (Subgroup.subgroupOf_eq_top.1 h))
   · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have horder : orderOf e = 3 := orderOf_eq_prime he3 he1
     obtain ⟨a, haK, ha3⟩ := K_order3 hd
-    refine no_fixed_pair hd (x := a) (y := e) (K_le_L hd haK) he ha3 horder (hKe a haK)
+    refine no_fixed_pair hd (x := a) (y := e) (e34_K_le_layer hd haK) he ha3 horder (hKe a haK)
       (hd.K_fix a haK) hβe ?_
     intro hmem
     exact he1 (K_central hd ((zpowers_le.2 haK) hmem) fun w hw => hKe w hw)

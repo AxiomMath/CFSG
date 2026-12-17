@@ -33,7 +33,7 @@ theorem exists_totallySingular_le_fixSpace {k W : Type*} [Field k] [Finite k] [C
     obtain ⟨s, rfl⟩ := Submodule.mem_span_singleton.mp hz
     change polarBilin Q (y + s • a) x = 0
     rw [polarBilin_apply_apply, polar_add_left, polar_smul_left,
-      polar_eq_zero_of_totallySingular hTsing (hW₀T hy) hx, polar_comm, hTa x hx, smul_zero,
+      polar_eq_zero_of_singular hTsing (hW₀T hy) hx, polar_comm, hTa x hx, smul_zero,
       add_zero]
   · exact ⟨singularPart Q (commSpace t) hC, by omega, fun x hx => (mem_singularPart.mp hx).2,
       fun x hx => mem_fixSpace.mp (commSpace_le_fixSpace htt (mem_singularPart.mp hx).1)⟩
@@ -58,7 +58,7 @@ theorem exists_singular_plane_of_involution {k W : Type*} [Field k] [Finite k] [
   obtain ⟨T, hT2, hTsing, hTfix⟩ := KGD.exists_totallySingular_le_fixSpace hQ hdim ht htt
   obtain ⟨u, hu, w, hw, huw⟩ := KGD.exists_pair_of_two_le_finrank hT2
   exact ⟨u, w, huw, hTsing u hu, hTsing w hw,
-    CFSG.SeitzReduction.OmegaPilot.polar_eq_zero_of_totallySingular hTsing hu hw, hTfix u hu,
+    polar_eq_zero_of_singular hTsing hu hw, hTfix u hu,
     hTfix w hw⟩
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.ParrottKGGOmPlus

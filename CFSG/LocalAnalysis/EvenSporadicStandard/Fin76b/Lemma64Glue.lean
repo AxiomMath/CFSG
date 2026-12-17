@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma64
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Config
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -13,9 +14,9 @@ theorem map_fusionOddCore_le {P Q : Type*} [Group P] [Finite P] [Group Q] (e : P
     (fusionOddCore P).map e.toMonoidHom ≤ fusionOddCore Q := by
   have hN : ((fusionOddCore P).map e.toMonoidHom).Normal :=
     Subgroup.Normal.map inferInstance e.toMonoidHom e.surjective
-  refine le_fusionOddCore ?_
+  refine M23Std.le_fusionOddCore_of_odd ?_
   rw [Subgroup.card_map_of_injective e.injective]
-  exact odd_natCard_fusionOddCore P
+  exact CGT.Timmesfeld75.odd_card_fusionOddCore P
 
 theorem map_fusionOddCore_mulEquiv {P Q : Type*} [Group P] [Finite P] [Group Q] [Finite Q]
     (e : P ≃* Q) : (fusionOddCore P).map e.toMonoidHom = fusionOddCore Q := by
@@ -63,8 +64,8 @@ theorem lemma64_of_innerConfig (hSol : SolomonZ2A6) (h : InnerConfig G A z t T�
         simp only [Subgroup.coe_mul, Subgroup.coe_zpow, hzK]
         exact hxac
       rw [hxe]
-      exact mul_mem (mem_sup_right (mem_subgroupOf.2 ⟨ha, haK⟩))
-        (mem_sup_left (zpow_mem (mem_zpowers zK) k))
+      exact mul_mem (Subgroup.mem_sup_right (mem_subgroupOf.2 ⟨ha, haK⟩))
+        (Subgroup.mem_sup_left (zpow_mem (mem_zpowers zK) k))
     · exact zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl)
     · intro d hd
       rw [mem_centralizer_singleton_iff]

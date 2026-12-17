@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecA312AH
 public import CFSG.Quasithin.Vol2.Ch10SecA312AD
 public import CFSG.Quasithin.Vol2.Ch10SecA312LB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -29,7 +30,7 @@ theorem center_eq_bot_of_simple {X : Type} [Group X] (hq : CFSG.IsQuasisimple X)
 theorem a312Sp4_of_isPSp4 {X : Type} [Group X] [Finite X] (hq : CFSG.IsQuasisimple X) {f : ℕ}
     (hf2 : 2 ≤ f) (h : IsPSp4 2 f X) {P : Subgroup X} (hP : IsParabolic2 ⊤ P) (hPtop : P ≠ ⊤)
     (hne : perfectCore P ≠ ⊥) : A312Sp4 (perfectCore P) := by
-  have hsimple : IsSimpleGroup X := isSimpleGroup_of_stated h
+  have hsimple : IsSimpleGroup X := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple h
   obtain ⟨-, K, hF, hFin, hcard, ⟨e⟩⟩ := h
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two (by omega) hcard
   have hK : ∃ k : ℕ, Nat.card K = 2 ^ k := ⟨f, hcard⟩
@@ -40,7 +41,7 @@ theorem a312Sp4_of_isPSp4 {X : Type} [Group X] [Finite X] (hq : CFSG.IsQuasisimp
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf2
   obtain ⟨Py, hPy⟩ := exists_sylow_projUnipotent (K := K) 2 (r := 2) (by norm_num)
   have hU : IsSylowTwoOf (projUnipotent 2 K) ⊤ :=
-    hPy ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow Py
+    hPy ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow Py
   have hres : CFSG.QuasithinUnique.Setup.X6.ResidualOvergroupsAt
       (CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSp 2 K))
       (projUnipotent 2 K) (fun j : Fin 2 => (Q2 K j).map (proj 2 K)) :=

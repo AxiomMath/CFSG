@@ -27,7 +27,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem le_normalizer_wClos_zero_of_forall_commutator_le (D : Data G) {V₀ J : Subgroup G}
     (hJA : ∀ A ∈ E3.gammaSet V₀ 0 D.T, ⁅J, A⁆ ≤ pCoreOf 2 D.M) :
     J ≤ normalizer (E3.wClos V₀ 0 D.T : Set G) := by
-  have hOT : pCoreOf 2 D.M ≤ D.T := uc22p22e_pCoreOf_le_T D
+  have hOT : pCoreOf 2 D.M ≤ D.T := UC22.uc22p22c_pCoreOf_le_T D
   have hconjT : ∀ j ∈ J, ∀ A ∈ E3.gammaSet V₀ 0 D.T, conjSubgroup A j ≤ D.T := by
     intro j hj A hA x hx
     rw [mem_conjSubgroup_iff] at hx

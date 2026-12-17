@@ -94,7 +94,7 @@ theorem ggQ2_three_le_card_compl_of_fix {G : Type} [Group G] [Finite G] {p : ℕ
 theorem GGQ2Lin.evenDLeaf_of_not_weylInnerLeaf (D : GGQ2Lin 3)
     (h3 : 3 ≤ Fintype.card {k // k ≠ D.a}) (hin : ¬ D.WeylInnerLeaf D.a) :
     ∃ (n : ℕ) (f : Fin n ≃ {k // k ≠ D.a}), 4 ≤ n ∧ Even n ∧
-      ∀ i j, D.cartan (f i) (f j) = CartanMatrix.D n i j := by
+      ∀ i j, D.cartan (f i) (f j) = (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j := by
   have hcard : ∀ {n : ℕ} (f : Fin n ≃ {k // k ≠ D.a}), Fintype.card {k // k ≠ D.a} = n :=
     fun f => (Fintype.card_congr f).symm.trans (Fintype.card_fin _)
   rcases ggQ2s4_leaf_models D with
@@ -120,7 +120,7 @@ theorem GGQ2Lin.evenDLeaf_of_not_weylInnerLeaf (D : GGQ2Lin 3)
       have h5 : 5 ≤ n := by
         obtain ⟨m, hm⟩ := ho
         omega
-      exact hin ⟨n, CartanMatrix.D n, f, hD, ggQ2WeylInner_D_odd h5 ho⟩
+      exact hin ⟨n, (CartanMatrix.D n).submatrix Fin.rev Fin.rev, f, hD, ggQ2WeylInner_D_odd h5 ho⟩
   · exact absurd ⟨6, CartanMatrix.E 6, f, hE6, ggQ2WeylInner_E6⟩ hin
   · exact absurd ⟨7, CartanMatrix.E 7, f, hE7, ggQ2WeylInner_E7⟩ hin
   · exact absurd ⟨8, CartanMatrix.E 8, f, hE8, ggQ2WeylInner_E8⟩ hin
@@ -136,7 +136,7 @@ theorem ggQ2_evenDLeaf_of_not_weylInnerLeaf {G : Type} [Group G] [Finite G] {p :
     (hfix : ∀ v, (∀ g ∈ M.toLin.parab {k | k ≠ M.a}, g v = v) ↔
       v ∈ Submodule.span (ZMod p) {u}) :
     ∃ (n : ℕ) (f : Fin n ≃ {k // k ≠ M.a}), 4 ≤ n ∧ Even n ∧
-      ∀ i j, M.cartan (f i) (f j) = CartanMatrix.D n i j := by
+      ∀ i j, M.cartan (f i) (f j) = (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j := by
   subst hp
   exact M.toLin.evenDLeaf_of_not_weylInnerLeaf (ggQ2_three_le_card_compl_of_fix hS M u hfix) hin
 

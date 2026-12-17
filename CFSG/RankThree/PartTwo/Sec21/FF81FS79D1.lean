@@ -47,8 +47,6 @@ theorem S345_iso : Nonempty (↥S345 ≃* Perm (Fin 3)) := by
     exact a2_ne_one (congrArg Subtype.val h)
   · exact Subtype.ext a2_c₂_conj
 
-theorem e1_sq' : e1 * e1 = 1 := by decide +kernel
-
 theorem e1_c₁_conj : e1 * c₁ * e1⁻¹ = c₁⁻¹ := by decide +kernel
 
 theorem S345_comm_c₁ : ∀ σ ∈ S345fin, σ * c₁ = c₁ * σ := by decide +kernel
@@ -102,7 +100,7 @@ theorem frame_D1 (hctl : CtlEq b b₂) :
     · exact Subgroup.mem_sup_left (Subgroup.mem_zpowers _)
     · exact Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
   τ_mem := S.ι_mem _
-  τ2 := by rw [← map_mul, J6.e1_sq', map_one]
+  τ2 := by rw [← map_mul, CFSG.RankThree.PartTwo.Sec21.FF81.J6.e1_sq, map_one]
   τ_inv := by
     have := S.ι_conj J6.e1 J6.c₁
     rw [J6.e1_c₁_conj, map_inv, S.ι_c₁] at this

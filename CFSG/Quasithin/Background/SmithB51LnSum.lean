@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB51LnSec
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -186,7 +187,7 @@ theorem fixN_map_eq {B : Subgroup ↥(StatedSL n (ZMod 2))}
     constructor
     · intro hx
       refine ⟨((P⁻¹ : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x, fun g hg => ?_,
-        by rw [LinearEquiv.coe_coe, hePx, hPP']⟩
+        by rw [LinearEquiv.coe_toLinearMap, hePx, hPP']⟩
       have := hx _ ⟨g, hg, rfl⟩
       rw [MulEquiv.coe_toMonoidHom, hP, ← mulVec_mulVec, ← mulVec_mulVec] at this
       have h2 :=
@@ -194,7 +195,7 @@ theorem fixN_map_eq {B : Subgroup ↥(StatedSL n (ZMod 2))}
       simp only [hPP] at h2
       exact h2
     · rintro ⟨y, hy, rfl⟩ _ ⟨g, hg, rfl⟩
-      rw [MulEquiv.coe_toMonoidHom, hP, LinearEquiv.coe_coe, hePx, ← mulVec_mulVec,
+      rw [MulEquiv.coe_toMonoidHom, hP, LinearEquiv.coe_toLinearMap, hePx, ← mulVec_mulVec,
         ← mulVec_mulVec, hPP, hy g hg]
   rw [h1, LinearEquiv.finrank_map_eq]
 
@@ -203,17 +204,6 @@ end Conj
 section Sums
 
 variable {V : Type} [CommGroup V] [Finite V]
-
-omit [Finite V] in
-theorem inv_iSup {B : Subgroup (MulAut V)} {ι : Sort*} (I : ι → Subgroup V)
-    (hinv : ∀ i, ∀ b ∈ B, ∀ x ∈ I i, b x ∈ I i) : ∀ b ∈ B, ∀ x ∈ ⨆ i, I i, b x ∈ ⨆ i, I i := by
-  intro b hb x hx
-  refine Subgroup.iSup_induction I (C := fun x => b x ∈ ⨆ i, I i) hx (fun i y hy => ?_) ?_ ?_
-  · exact (le_iSup I i) (hinv i b hb y hy)
-  · rw [map_one]; exact Subgroup.one_mem _
-  · intro y z hy hz
-    rw [map_mul]
-    exact Subgroup.mul_mem _ hy hz
 
 theorem rkSub_iSup {k : ℕ} {B : Subgroup (MulAut V)} (I : Fin k → Subgroup V)
     (hinv : ∀ i, ∀ b ∈ B, ∀ x ∈ I i, b x ∈ I i)
@@ -229,8 +219,8 @@ theorem rkSub_iSup {k : ℕ} {B : Subgroup (MulAut V)} (I : Fin k → Subgroup V
     | insert a s ha ih =>
       rw [Finset.iSup_insert, Finset.sum_insert ha]
       have hinvs : ∀ b ∈ B, ∀ x ∈ ⨆ i ∈ s, I i, b x ∈ ⨆ i ∈ s, I i :=
-        inv_iSup (fun i => ⨆ (_ : i ∈ s), I i) fun i =>
-          inv_iSup (fun _ : i ∈ s => I i) fun _ => hinv i
+        s16h_e3_l3_iSup_inv (fun i => ⨆ (_ : i ∈ s), I i) fun i =>
+          s16h_e3_l3_iSup_inv (fun _ : i ∈ s => I i) fun _ => hinv i
       have hdisj : I a ⊓ (⨆ i ∈ s, I i) = ⊥ := by
         rw [eq_bot_iff, ← hind a]
         refine inf_le_inf_left _ (iSup₂_le fun i hi => ?_)

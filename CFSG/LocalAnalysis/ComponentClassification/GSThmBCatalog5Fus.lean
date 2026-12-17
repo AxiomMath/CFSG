@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4CenterData
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OuterRow
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -81,7 +83,7 @@ theorem eq_one_of_mem_B_zStar (h : Hyp52 H) (hZK : center (OddBar h.K) = ⊥) {y
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hyB, hyZ⟩ := mem_inf.mp hy
   rw [map_fusionZStar_eq] at hyZ
-  have hodd := odd_orderOf_of_mem_oddCoreIn (inf_coreActionKernel_le_of_center_eq_bot hZK hyZ)
+  have hodd := SolMax.odd_orderOf_of_mem_oddCoreIn (inf_coreActionKernel_le_of_center_eq_bot hZK hyZ)
   obtain ⟨n, hn⟩ := (IsPGroup.iff_orderOf.mp h.isPGroup_B) ⟨y, hyB⟩
   rw [Subgroup.orderOf_mk] at hn
   rw [hn] at hodd
@@ -170,7 +172,7 @@ theorem concl_of_eq (hI : CF23InnerFusion) (hT : ¬ h.Table54)
     rcases hJ with hA | ⟨p, f, hp, hp2, hf, hq, hm⟩
     · obtain ⟨e7⟩ := hA
       exact Or.inr ⟨eJ.trans e7⟩
-    · exact Or.inl ⟨p, f, hp, hp2, hf, hq, OddQuot.lieModel_of_equiv eJ.symm hm⟩
+    · exact Or.inl ⟨p, f, hp, hp2, hf, hq, Blueprint.LieModel.of_mulEquiv eJ.symm hm⟩
   have hexc : ¬ CF23Exception ↥(NL hKa) (↥(Jhat hKa) ⧸ center ↥(Jhat hKa)) := by
     intro hE
     unfold CF23Exception at hE
@@ -182,18 +184,18 @@ theorem concl_of_eq (hI : CF23InnerFusion) (hT : ¬ h.Table54)
         exact Or.inl ⟨(eK.trans eN.symm).trans e2⟩
       · obtain ⟨e2⟩ := hN
         exact Or.inr ⟨(eK.trans eN.symm).trans e2⟩
-    · have hmJ := OddQuot.lieModel_of_equiv eJ hm
+    · have hmJ := Blueprint.LieModel.of_mulEquiv eJ hm
       rcases hN with hN | hN | ⟨e, he, hN⟩ | hN
       · exact hT (Or.inr (Or.inr (Or.inr (Or.inl ⟨p, f, hp, hp2, hf, hmJ, hKa,
-          Or.inl (OddQuot.lieModel_of_equiv (eN.trans eZ) hN)⟩))))
+          Or.inl (Blueprint.LieModel.of_mulEquiv (eN.trans eZ) hN)⟩))))
       · exact hT (Or.inr (Or.inr (Or.inr (Or.inl ⟨p, f, hp, hp2, hf, hmJ, hKa,
-          Or.inr (Or.inl (OddQuot.lieModel_of_equiv (eN.trans eZ) hN))⟩))))
+          Or.inr (Or.inl (Blueprint.LieModel.of_mulEquiv (eN.trans eZ) hN))⟩))))
       · exact hT (Or.inr (Or.inr (Or.inr (Or.inl ⟨p, f, hp, hp2, hf, hmJ, hKa,
-          Or.inr (Or.inr ⟨e, he, OddQuot.lieModel_of_equiv (eN.trans eZ) hN⟩)⟩))))
+          Or.inr (Or.inr ⟨e, he, Blueprint.LieModel.of_mulEquiv (eN.trans eZ) hN⟩)⟩))))
       · exact hT (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-          ⟨p, f, hp, hp2, hf, hmJ, hKa, OddQuot.lieModel_of_equiv (eN.trans eK.symm) hN⟩))))))
-    · have hmJ := OddQuot.lieModel_of_equiv eJ hm
-      have hmK := OddQuot.lieModel_of_equiv (eN.trans eK.symm) hN
+          ⟨p, f, hp, hp2, hf, hmJ, hKa, Blueprint.LieModel.of_mulEquiv (eN.trans eK.symm) hN⟩))))))
+    · have hmJ := Blueprint.LieModel.of_mulEquiv eJ hm
+      have hmK := Blueprint.LieModel.of_mulEquiv (eN.trans eK.symm) hN
       exact hT (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
         ⟨p, f, hp, hp2, hf, hq, hmJ, hKa, hmK⟩)))))
   obtain ⟨z, hzD, hzS, hz2, hzP⟩ := exists_z h hZJ
@@ -236,16 +238,16 @@ theorem concl_of_ne (h : Hyp52 H) (hKa : conjugate h.K h.a ≠ h.K)
   have hz2' : z * z = 1 := by rw [← pow_two, ← hz2, pow_orderOf_eq_one]
   obtain ⟨hVK, -, hO1, hO2⟩ := IdxKa.sup_facts h
   have hKaN : conjugate h.K h.a ≤ normalizer (h.K : Set H) := le_sup_right.trans hVK
-  obtain ⟨k, hk, k', hk', hkk'⟩ := IdxKa.exists_mul_of_mem_sup hKaN hzV
+  obtain ⟨k, hk, k', hk', hkk'⟩ := linodd_mem_sup_decomp hKaN hzV
   obtain ⟨hKaW, hKac⟩ := IdxKa.isPComponent_Ka h
   have hKW : h.K ≤ h.W := h.isPComponent_K.1
   have hKaC : conjugate h.K h.a ≤ coreActionKernel h.K :=
     B5a.le_coreActionKernel_of_ne hKW hKaW h.isPComponent_K.2 hKac (Ne.symm hKa)
   have hKC : h.K ≤ coreActionKernel (conjugate h.K h.a) :=
     B5a.le_coreActionKernel_of_ne hKaW hKW hKac h.isPComponent_K.2 hKa
-  have hm : h.a⁻¹ * k⁻¹ * h.a ∈ conjugate h.K h.a := conj_mem_conjugate (inv_mem hk) h.a
+  have hm : h.a⁻¹ * k⁻¹ * h.a ∈ conjugate h.K h.a := LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc (inv_mem hk) h.a
   have hn : h.a⁻¹ * k' * h.a ∈ h.K := by
-    have h1 := mem_conjugate_iff.mp hk'
+    have h1 := SolAltLit.mem_conjugate_iff_conj.mp hk'
     rw [hainv] at h1 ⊢
     exact h1
   have R1 : h.a⁻¹ * (k * k') * h.a = k * k' := by
@@ -263,23 +265,23 @@ theorem concl_of_ne (h : Hyp52 H) (hKa : conjugate h.K h.a ≠ h.K)
     group
   have hcV : c ∈ h.K ⊔ conjugate h.K h.a := by
     rw [hcK]
-    exact mul_mem (inv_mem (mem_sup_right hk')) (mul_mem (mul_mem (inv_mem (mem_sup_left hk))
-      (mem_sup_right hm)) (inv_mem (inv_mem (mem_sup_left hk))))
+    exact mul_mem (inv_mem (Subgroup.mem_sup_right hk')) (mul_mem (mul_mem (inv_mem (Subgroup.mem_sup_left hk))
+      (Subgroup.mem_sup_right hm)) (inv_mem (inv_mem (Subgroup.mem_sup_left hk))))
   have hcC : c ∈ coreActionKernel h.K := by
     rw [hcK]
     exact mul_mem (inv_mem (hKaC hk'))
-      (OutInv.conj_mem_coreActionKernel (inv_mem (le_normalizer hk)) (hKaC hm))
+      (UnbalancedLayer.conj_mem_coreActionKernel (inv_mem (le_normalizer hk)) (hKaC hm))
   have hcCa : c ∈ coreActionKernel (conjugate h.K h.a) := by
     have e : c = (k'⁻¹ * (k⁻¹ * (h.a⁻¹ * k' * h.a)) * k'⁻¹⁻¹) *
         (k' * k⁻¹ * k'⁻¹ * k⁻¹)⁻¹ := by
       rw [← hk'2, hcK, hm']
       group
     rw [e]
-    refine mul_mem (OutInv.conj_mem_coreActionKernel (inv_mem (le_normalizer hk'))
+    refine mul_mem (UnbalancedLayer.conj_mem_coreActionKernel (inv_mem (le_normalizer hk'))
       (mul_mem (inv_mem (hKC hk)) (hKC hn))) (inv_mem ?_)
-    exact mul_mem (OutInv.conj_mem_coreActionKernel (le_normalizer hk') (inv_mem (hKC hk)))
+    exact mul_mem (UnbalancedLayer.conj_mem_coreActionKernel (le_normalizer hk') (inv_mem (hKC hk)))
       (inv_mem (hKC hk))
-  obtain ⟨c₁, hc₁, c₂, hc₂, hc12⟩ := IdxKa.exists_mul_of_mem_sup hKaN hcV
+  obtain ⟨c₁, hc₁, c₂, hc₂, hc12⟩ := linodd_mem_sup_decomp hKaN hcV
   have hc₁O : c₁ ∈ oddCoreIn h.K := by
     have e : c₁ = c * c₂⁻¹ := by rw [← hc12]; group
     have h1 : c₁ ∈ coreActionKernel h.K := by
@@ -291,18 +293,18 @@ theorem concl_of_ne (h : Hyp52 H) (hKa : conjugate h.K h.a ≠ h.K)
     rw [e]
     exact mul_mem (inv_mem (hKC hc₁)) hcCa
   have hKaa : conjugate (conjugate h.K h.a) h.a = h.K := by
-    rw [← IdxKa.conjugate_mul, ha2, IdxKa.conjugate_one]
+    rw [← IdxKa.conjugate_mul, ha2, LiteratureLocal.conjugate_one']
   have hd : h.a⁻¹ * c₂ * h.a ∈ oddCoreIn h.K := by
     have h1 := B5a.conj_mem_coreActionKernel_conjugate hc₂C h.a
     rw [hKaa] at h1
     have h2 : h.a⁻¹ * c₂ * h.a ∈ h.K := by
-      have h3 := mem_conjugate_iff.mp hc₂
+      have h3 := SolAltLit.mem_conjugate_iff_conj.mp hc₂
       rw [hainv] at h3 ⊢
       exact h3
     exact inf_coreActionKernel_le_of_center_eq_bot hZK (mem_inf.mpr ⟨h2, h1⟩)
   have haN : h.a ∈ normalizer ((oddCoreIn (h.K ⊔ conjugate h.K h.a) : Subgroup H) : Set H) := by
     rw [h.layer_eq_K]
-    exact UnbalancedGS.normalizer_le_normalizer_map_of_characteristic _ _
+    exact normalizer_le_normalizer_map_characteristic _ _
       (OddQuot.le_normalizer_layerIn h.W h.a_mem_normalizer)
   have hc₂O : c₂ ∈ oddCoreIn (h.K ⊔ conjugate h.K h.a) := by
     have h1 := (mem_normalizer_iff.mp haN (h.a⁻¹ * c₂ * h.a)).mp (hO1 hd)
@@ -310,7 +312,7 @@ theorem concl_of_ne (h : Hyp52 H) (hKa : conjugate h.K h.a ≠ h.K)
   have hcO : c ∈ oddCoreIn (h.K ⊔ conjugate h.K h.a) := by
     rw [← hc12]
     exact mul_mem (hO1 hc₁O) hc₂O
-  have hcodd : Odd (orderOf c) := odd_orderOf_of_mem_oddCoreIn hcO
+  have hcodd : Odd (orderOf c) := SolMax.odd_orderOf_of_mem_oddCoreIn hcO
   have hd2 : (h.a * z) * (h.a * z) = 1 := by
     calc h.a * z * (h.a * z) = h.a * (z * h.a) * z := by group
       _ = h.a * (h.a * z) * z := by rw [hza]

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinaryOddQuadraticFiveCore
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -28,7 +31,7 @@ theorem hV_fst (hQ : QuadraticMap.polarBilin Q = b) (s : bilinIsometryGroup b)
 
 theorem hV_eq_self (hQ : QuadraticMap.polarBilin Q = b) (s : bilinIsometryGroup b)
     {v : E × ZMod 2} (hv : sE s v.1 = v.1) : hV hQ s v = v := by
-  rw [hV_apply, hv, add_assoc, zmod2_add_self, add_zero]
+  rw [hV_apply, hv, add_assoc, two_add_self, add_zero]
 
 section Action
 
@@ -91,7 +94,7 @@ theorem Labels.sig_eq_zero_or_eq (L : Labels θ b κ) (hb : b.IsAlt) (hnd : b.No
     rw [L.sig_act hQ act hact hb hfaith, sE_tau]
   rw [h2, add_right_inj] at h1
   rw [h1]
-  rcases zmod_two_cases (cB θ (d⁻¹ * act (tau hb u) d)).2 with h | h
+  rcases zmod2_cases (cB θ (d⁻¹ * act (tau hb u) d)).2 with h | h
   · left
     rw [h, zero_smul]
   · right
@@ -107,7 +110,7 @@ theorem lab_inv_fst (hb : b.IsAlt) (d : D) : (L.lab d⁻¹).1 = (L.lab d).1 := b
   have h := congrArg Prod.fst (L.lab_mul hb d⁻¹ d)
   rw [inv_mul_cancel, L.lab_one] at h
   simp only [Prod.fst_zero, Prod.fst_add, Prod.smul_fst, rV, smul_zero, add_zero] at h
-  exact eq_of_add_eq_zero_zmod2 h.symm
+  exact eq_of_add_eq_zero_V h.symm
 
 @[expose] def subF (hb : b.IsAlt) : Subgroup D where
   carrier := {d | (L.lab d).1 = 0}
@@ -235,10 +238,10 @@ theorem sq_mul_bv_of_mem_subF (hb : b.IsAlt) {f : D} (hf : f ∈ L.subF hb)
   congr 2
   ext
   · simp only [Prod.fst_add, Prod.smul_fst, Prod.fst_add]
-    rw [add_right_comm, add_self_eq_zero_zmod_two, zero_add]
+    rw [add_right_comm, f2_add_self, zero_add]
   · simp only [Prod.fst_add, Prod.snd_add, Prod.smul_snd]
-    rw [add_right_comm, add_self_eq_zero_zmod_two, zero_add]
-  · exact zmod2_add_self _
+    rw [add_right_comm, f2_add_self, zero_add]
+  · exact two_add_self _
 
 theorem inv_mul_act_mem (hQ : QuadraticMap.polarBilin Q = b)
     (act : bilinIsometryGroup b →* MulAut D) (hb : b.IsAlt)
@@ -297,7 +300,7 @@ theorem exists_fixed_lift (hb : b.IsAlt) (hnd : b.Nondegenerate)
     rfl
   obtain ⟨f, hlab, hf2⟩ : ∃ f : D, L.lab f = rV ∧ f ^ 2 = 1 := by
     obtain ⟨c, hc⟩ := L.sq_mem_subI_of_mem_subF hQ act hact hb hnd hfaith hf₀F
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · refine ⟨f₀, hf₀, ?_⟩
       rw [← hc, zero_smul]
       exact bv_zero θ
@@ -305,7 +308,7 @@ theorem exists_fixed_lift (hb : b.IsAlt) (hnd : b.Nondegenerate)
       · rw [L.lab_mul hb, hf₀, L.lab_of_mem (zz_mem θ)]
         simp [rV]
       · rw [zz, L.sq_mul_bv_of_mem_subF hb hf₀F, ← hc, ← bv_add, hf₀, one_smul]
-        simp only [add_self_eq_zero_zmod_two]
+        simp only [f2_add_self]
         exact bv_zero θ
   refine ⟨f, hlab, hf2, fun s => ?_⟩
   have hfF : f ∈ L.subF hb := by
@@ -321,7 +324,7 @@ theorem exists_fixed_lift (hb : b.IsAlt) (hnd : b.Nondegenerate)
   rw [← hy]
   refine mem_subA_of_cB θ (bv_mem θ y) ?_
   rw [cB_bv]
-  rcases zmod_two_cases y.2 with h | h
+  rcases zmod2_cases y.2 with h | h
   · exact h
   · exfalso
     rw [h, one_smul, ← bv_zero θ] at e
@@ -338,6 +341,7 @@ variable (e : Module.Basis (Fin 4) (ZMod 2) E)
 
 theorem repr_basis_apply (i j : Fin 4) : e.repr (e j) i = if j = i then 1 else 0 := by
   rw [e.repr_self, Finsupp.single_apply]
+  exact if_congr eq_comm rfl rfl
 
 theorem coeff_triple {i j k : Fin 4} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k)
     {c₁ c₂ c₃ t : ZMod 2}
@@ -346,7 +350,7 @@ theorem coeff_triple {i j k : Fin 4} (hij : i ≠ j) (hik : i ≠ k) (hjk : j �
   have hi := congrArg (fun x => e.repr x i) h
   have hj := congrArg (fun x => e.repr x j) h
   have hk := congrArg (fun x => e.repr x k) h
-  simp only [map_add, map_smul, Finsupp.add_apply, Finsupp.smul_apply, repr_basis_apply,
+  simp only [map_add, map_smul, add_apply, smul_apply, repr_basis_apply,
     smul_eq_mul, hij, hik, hjk, hij.symm, hik.symm, hjk.symm, ↓reduceIte,
     mul_one, mul_zero, add_zero, zero_add] at hi hj hk
   revert hi hj hk
@@ -361,7 +365,7 @@ theorem coeff_pair {i j : Fin 4} (hij : i ≠ j) {c₁ c₂ t : ZMod 2}
     (h : c₁ • e i + c₂ • e j = t • (e i + e j)) : c₁ = c₂ := by
   have hi := congrArg (fun x => e.repr x i) h
   have hj := congrArg (fun x => e.repr x j) h
-  simp only [map_add, map_smul, Finsupp.add_apply, Finsupp.smul_apply, repr_basis_apply,
+  simp only [map_add, map_smul, add_apply, smul_apply, repr_basis_apply,
     smul_eq_mul, hij, hij.symm, ↓reduceIte, mul_one, mul_zero, add_zero,
     zero_add] at hi hj
   rw [hi, hj]
@@ -413,7 +417,7 @@ theorem exists_lift (hb : b.IsAlt) (hnd : b.Nondegenerate)
   · exact ⟨d, hd, h⟩
   · refine ⟨d * zz θ, ?_, ?_⟩
     · rw [map_mul, hd, (L.mu_eq_one_iff hb hQ _).2 (L.lab_of_mem (zz_mem θ)), mul_one]
-    · rw [L.sig_mul_zz hb hfaith, h, add_self_eq_zero_zmod_two]
+    · rw [L.sig_mul_zz hb hfaith, h, f2_add_self]
 
 theorem exists_split_data (hb : b.IsAlt) (hnd : b.Nondegenerate)
     (hfaith : ∀ d : D, (∀ v, d⁻¹ * bv θ (v, 1) * d = bv θ (v, 1)) → d ∈ B)
@@ -487,7 +491,7 @@ theorem exists_split_data (hb : b.IsAlt) (hnd : b.Nondegenerate)
         L.om_bv, L.lab_mul_bv hb, hxl]
       simp only [smul_add]
       rw [add_assoc (a • e i + a • e j)]
-      exact add_self_eq_zero_zmod_two (a • e i + a • e j)
+      exact f2_add_self (a • e i + a • e j)
   obtain ⟨f, hfl, hf2, hfS⟩ := L.exists_fixed_lift hQ act hact hb hnd hfaith hsurj
   have hfσ : sig θ f = 0 := by
     rw [sig, hf2, cB_one]
@@ -502,7 +506,7 @@ theorem exists_split_data (hb : b.IsAlt) (hnd : b.Nondegenerate)
       hyl, zero_add] at h
     obtain ⟨t, ht⟩ := exists_smul_of_eq_zero_or_eq h
     refine ⟨t + a, ?_⟩
-    rw [add_smul, ← ht, add_comm (a • e i) (om θ f (y i)), add_assoc, add_self_eq_zero_zmod_two,
+    rw [add_smul, ← ht, add_comm (a • e i) (om θ f (y i)), add_assoc, f2_add_self,
       add_zero]
   choose c hc using hα
   have hcconst : ∀ i, c i = c 0 := by
@@ -528,7 +532,7 @@ theorem exists_split_data (hb : b.IsAlt) (hnd : b.Nondegenerate)
       add_zero]
   · intro i
     rw [L.om_mul_left hb hfaith, hc, hcconst, L.om_bv, hyl]
-    exact add_self_eq_zero_zmod_two (α • e i)
+    exact f2_add_self (α • e i)
   · intro s
     rw [map_mul, hact, map_zero]
     have hfS' := hfS s
@@ -541,19 +545,6 @@ theorem exists_split_data (hb : b.IsAlt) (hnd : b.Nondegenerate)
 end Labels
 
 end Split
-
-theorem val_nsmul_eq_smul {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (c : ZMod 2) (x : M) :
-    c.val • x = c • x := by
-  rw [← Nat.cast_smul_eq_nsmul (ZMod 2), ZMod.natCast_zmod_val]
-
-theorem pow_val_add_of_sq {G : Type*} [Monoid G] {g : G} (hg : g ^ 2 = 1) (c c' : ZMod 2) :
-    g ^ (c + c').val = g ^ c.val * g ^ c'.val := by
-  rcases zmod_two_cases c with rfl | rfl <;> rcases zmod_two_cases c' with rfl | rfl
-  · simp
-  · simp
-  · simp
-  · rw [show ((1 : ZMod 2) + 1) = 0 by decide, ZMod.val_zero, pow_zero, ZMod.val_one, pow_one,
-      ← sq, hg]
 
 omit [Module (ZMod 2) E] in
 theorem om_one_left (h : D) : om θ 1 h = 0 := by
@@ -570,7 +561,7 @@ theorem om_inv_left (hb : b.IsAlt)
     om θ g⁻¹ h = om θ g h := by
   have e := L.om_mul_left hb hfaith g⁻¹ g h
   rw [inv_mul_cancel, om_one_left] at e
-  exact eq_of_add_eq_zero_zmod2 e.symm
+  exact eq_of_add_eq_zero_V e.symm
 
 include L in
 theorem om_eq_zero_of_mem_closure (hb : b.IsAlt)
@@ -631,7 +622,7 @@ theorem exists_index_two (hb : b.IsAlt) (hnd : b.Nondegenerate)
     with hYdef
   have hY1 : Y 1 = 1 := by simp [hYdef]
   have hYξ : Y (Multiplicative.ofAdd (0, 1)) = ξ := by
-    simp only [hYdef, toAdd_ofAdd, map_zero, Finsupp.coe_zero, Pi.zero_apply, ZMod.val_zero,
+    simp only [hYdef, toAdd_ofAdd, map_zero, FunLike.coe_zero, Pi.zero_apply, ZMod.val_zero,
       pow_zero, one_mul]
     exact pow_one ξ
   have hYμ : ∀ w, L.mu hb hQ (Y w) = w := by
@@ -652,7 +643,7 @@ theorem exists_index_two (hb : b.IsAlt) (hnd : b.Nondegenerate)
       map_mul' := by
         intro w₁ w₂
         simp only [hYdef, map_mul, map_pow, toAdd_mul, Prod.fst_add, Prod.snd_add, map_add,
-          Finsupp.add_apply, pow_val_add_of_sq (hsq _)]
+          add_apply, pow_val_add_ch611 (hsq _)]
         ac_rfl } with hYbar
   set C : Subgroup D := MonoidHom.eqLocus Group.Abelianization.of (Ybar.comp (L.mu hb hQ)) with hC
   have hmemC : ∀ d, d ∈ C ↔ (Y (L.mu hb hQ d))⁻¹ * d ∈ subA θ := fun d => by
@@ -690,7 +681,7 @@ theorem exists_index_two (hb : b.IsAlt) (hnd : b.Nondegenerate)
     L.om_eq_zero_of_mem_closure hb hfaith hTω (hYT w) (hYT w')
   have hσpow : ∀ (g : D) (c : ZMod 2), sig θ (g ^ c.val) = c • sig θ g := by
     intro g c
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [ZMod.val_zero, pow_zero, sig_of_mem (one_mem B), zero_smul]
     · rw [ZMod.val_one, pow_one, one_smul]
   have hcl : ∀ g h, g ∈ Subgroup.closure T → h ∈ Subgroup.closure T →
@@ -719,7 +710,7 @@ theorem exists_index_two (hb : b.IsAlt) (hnd : b.Nondegenerate)
     · exfalso
       set g := (Y (L.mu hb hQ d))⁻¹ * d with hg
       have hg2 : (cB θ g).2 = 1 := by
-        rcases zmod_two_cases (cB θ g).2 with h0 | h1
+        rcases zmod2_cases (cB θ g).2 with h0 | h1
         · exfalso
           have hgA := mem_subA_of_cB θ (hYB d) h0
           have := mul_mem (inv_mem hgA) h
@@ -780,7 +771,7 @@ theorem exists_index_two (hb : b.IsAlt) (hnd : b.Nondegenerate)
     have hμc : L.mu hb hQ c = Multiplicative.ofAdd (0, (L.lab c).2) := by
       rw [L.mu_apply hb hQ, hc1, QuadraticMap.map_zero, mul_zero, add_zero]
     rw [hμc] at hceq
-    rcases zmod_two_cases (L.lab c).2 with h0 | h1
+    rcases zmod2_cases (L.lab c).2 with h0 | h1
     · left
       rw [h0, Prod.mk_zero_zero, ofAdd_zero, hY1, one_mul] at hceq
       rw [hceq]
@@ -793,17 +784,6 @@ theorem exists_index_two (hb : b.IsAlt) (hnd : b.Nondegenerate)
 end Labels
 
 end IndexTwo
-
-theorem normal_of_commutator_le {G : Type*} [Group G] {H : Subgroup G}
-    (h : commutator G ≤ H) : H.Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  have e : g * x * g⁻¹ = ⁅g, x⁆ * x := by
-    rw [commutatorElement_def]
-    group
-  rw [e]
-  rw [commutator_def] at h
-  exact mul_mem (h (Subgroup.commutator_mem_commutator (Subgroup.mem_top g) (Subgroup.mem_top x)))
-    hx
 
 theorem mem_subI_of_mem_subA {x : D} (hx : x ∈ subA θ) (h : (cB θ x).1.1 = 0) : x ∈ subI θ := by
   obtain ⟨v, rfl⟩ := hx
@@ -952,7 +932,7 @@ theorem subF_props (hb : b.IsAlt) (hnd : b.Nondegenerate)
       exact L.sq_mem_subI_of_mem_subF hQ act hact hb hnd hfaith hy
     have hIc : subI θ ≤ ⁅L.subF hb, L.subF hb⁆ := by
       rintro _ ⟨c, rfl⟩
-      rcases zmod_two_cases c with rfl | rfl
+      rcases zmod2_cases c with rfl | rfl
       · rw [zero_smul, Prod.mk_zero_zero, bv_zero]
         exact one_mem _
       · rw [one_smul, ← hf₀, ← L.commElt_zz_inv]

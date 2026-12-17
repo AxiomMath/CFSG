@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -19,10 +20,6 @@ variable {X : Type} [Group X]
 theorem uc22pdiag_le_join {U : Subgroup X} {A : Set (MulAut X)} {P : Subgroup X}
     (h : uc22pdiag_Inv U A P) : P ≤ uc22pdiag_join U A :=
   le_iSup₂ (f := fun (P : Subgroup X) (_ : uc22pdiag_Inv U A P) => P) P h
-
-theorem uc22pdiag_isCoatom_map_aut (α : MulAut X) {Q : Subgroup X} (h : IsCoatom Q) :
-    IsCoatom (Q.map α.toMonoidHom) :=
-  (OrderIso.isCoatom_iff (MulEquiv.mapSubgroup α) Q).2 h
 
 theorem uc22pdiag_join_eq_top_of_pair {U : Subgroup X} {A : Set (MulAut X)} {Q₁ Q₂ : Subgroup X}
     (hsup : Q₁ ⊔ Q₂ = ⊤) (i₁ : uc22pdiag_Inv U A Q₁) (i₂ : uc22pdiag_Inv U A Q₂) :
@@ -66,11 +63,6 @@ theorem uc22pdiag_map_eq_iff_aut (β : MulAut X) (Q : Subgroup X) :
     rw [mem_map_equiv, MulEquiv.symm_apply_apply]
     exact h x
 
-theorem uc22pdiag_map_conj_eq_iff (V : Subgroup X) (g : X) :
-    V.map (MulAut.conj g).toMonoidHom = V ↔ g ∈ normalizer (V : Set X) := by
-  rw [uc22pdiag_map_eq_iff_aut, mem_normalizer_iff]
-  simp [MulAut.conj_apply]
-
 @[expose] def uc22pdiag_InvPair (X : Type) [Group X] (V : Subgroup X) : Prop :=
   ∃ Q₁ Q₂ : Subgroup X, Q₁ ≠ ⊤ ∧ Q₂ ≠ ⊤ ∧ Q₁ ⊔ Q₂ = ⊤ ∧
     ∀ α : MulAut X, V.map α.toMonoidHom = V →
@@ -85,7 +77,7 @@ theorem uc22pdiag_join_eq_top_of_invPair [IsSimpleGroup X] {V : Subgroup X} (h :
     intro Q hQ hQ0 hinvQ
     have hN : normalizer (V : Set X) ≤ normalizer (Q : Set X) := by
       intro g hg
-      have hV := (uc22pdiag_map_conj_eq_iff V g).2 hg
+      have hV := (cc_map_conj_eq_iff V g).2 hg
       have hQg := (uc22pdiag_map_eq_iff_aut _ Q).1 (hinvQ (MulAut.conj g) hV)
       rw [mem_normalizer_iff]
       intro x

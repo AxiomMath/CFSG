@@ -4,6 +4,16 @@ public import Certificates.Data.Kernel.O8.SBCenL
 public import Certificates.Data.Kernel.O8.SB
 public import CFSG.Certificates.Kernel.O8.SBCenSound
 public import CFSG.Certificates.Kernel.AxisPlane.Pop
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -11,25 +21,12 @@ namespace CFSG.KC.SBCenL
 
 open CFSG.KC.Enum CFSG.KC.SB CFSG.KC.SBCen CFSG.KC.AxisPlane
 
-theorem nl_and (a b : ℕ) : Nat.land a b = a &&& b := rfl
-theorem nl_or (a b : ℕ) : Nat.lor a b = a ||| b := rfl
-theorem nl_xor (a b : ℕ) : Nat.xor a b = a ^^^ b := rfl
-theorem nl_shr (a b : ℕ) : Nat.shiftRight a b = a >>> b := rfl
-theorem nl_mod (a b : ℕ) : Nat.mod a b = a % b := rfl
-
 theorem lanesK_eq (f : ℕ → ℕ) : ∀ n, lanesK f n = lanes 7 f n
   | 0 => rfl
   | n + 1 => by
     change Nat.add (lanesK f n) (Nat.shiftLeft (f n) (Nat.mul 7 n)) = _
-    rw [lanesK_eq f n, lanes, cen_shl, Nat.add_eq, Nat.mul_eq]
+    rw [lanesK_eq f n, lanes, k7_shl, Nat.add_eq, Nat.mul_eq]
     ring
-
-theorem small_tb {v k j : ℕ} (hv : v < 2 ^ k) (hj : k ≤ j) : v.testBit j = false :=
-  Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hv (Nat.pow_le_pow_right (by norm_num) hj))
-
-theorem tb127 (j : ℕ) : (127 : ℕ).testBit j = decide (j < 7) := Nat.testBit_two_pow_sub_one 7 j
-
-theorem tb1 (j : ℕ) : (1 : ℕ).testBit j = decide (j < 1) := Nat.testBit_two_pow_sub_one 1 j
 
 theorem tb_lanes {f : ℕ → ℕ} (hf : ∀ e < 128, f e < 128) (i : ℕ) :
     (lanes 7 f 128).testBit i = (decide (i < 7 * 128) && (f (i / 7)).testBit (i % 7)) :=
@@ -39,20 +36,16 @@ theorem ln_lanes {f : ℕ → ℕ} (hf : ∀ e < 128, f e < 128) {k : ℕ} (hk :
     (lanes 7 f 128 >>> (7 * k)) &&& 127 = f k := by
   apply Nat.eq_of_testBit_eq
   intro j
-  rw [Nat.testBit_and, Nat.testBit_shiftRight, tb_lanes hf, tb127]
+  rw [Nat.testBit_and, Nat.testBit_shiftRight, tb_lanes hf, testBit_127]
   by_cases hj : j < 7
   · have e1 : (7 * k + j) / 7 = k := by omega
     have e2 : (7 * k + j) % 7 = j := by omega
     rw [e1, e2, decide_eq_true (by omega : 7 * k + j < 7 * 128), decide_eq_true hj]
     simp
   · rw [decide_eq_false hj, Bool.and_false]
-    exact (small_tb (k := 7) (hf k hk) (by omega)).symm
+    exact (bit_hi (n := 7) (hf k hk) (by omega)).symm
 
 theorem ln_lt (X s : ℕ) : (X >>> s) &&& 127 < 128 := Nat.lt_of_le_of_lt Nat.and_le_right (by norm_num)
-
-theorem xor_lt {x y : ℕ} (hx : x < 128) (hy : y < 128) : x ^^^ y < 128 := by
-  have h := Nat.xor_lt_two_pow (n := 7) (by simpa using hx) (by simpa using hy)
-  simpa using h
 
 theorem ln_xor (X Y s : ℕ) :
     ((X ^^^ Y) >>> s) &&& 127 = ((X >>> s) &&& 127) ^^^ ((Y >>> s) &&& 127) := by
@@ -139,7 +132,7 @@ theorem flg_bit (p : ℕ → Bool) {e : ℕ} (he : e < 128) :
     (flg p >>> (7 * e + 6)) &&& 1 = if p e = true then 1 else 0 := by
   apply Nat.eq_of_testBit_eq
   intro j
-  rw [Nat.testBit_and, Nat.testBit_shiftRight, tb_flg, tb1]
+  rw [Nat.testBit_and, Nat.testBit_shiftRight, tb_flg, testBit_1]
   by_cases hj : j < 1
   · obtain rfl : j = 0 := by omega
     rw [show (7 * e + 6 + 0) % 7 = 6 by omega, show (7 * e + 6 + 0) / 7 = e by omega,
@@ -147,7 +140,7 @@ theorem flg_bit (p : ℕ → Bool) {e : ℕ} (he : e < 128) :
     cases p e <;> rfl
   · rw [decide_eq_false hj, Bool.and_false]
     split
-    · exact (small_tb (k := 1) (by norm_num) (by omega)).symm
+    · exact (bit_hi (n := 1) (by norm_num) (by omega)).symm
     · simp
 
 theorem flg_eq_zero {p : ℕ → Bool} (h : flg p = 0) : ∀ e < 128, p e = false := by
@@ -161,8 +154,8 @@ theorem flg_eq_zero {p : ℕ → Bool} (h : flg p = 0) : ∀ e < 128, p e = fals
 
 theorem zl_eq (X : ℕ) : zl X = flg fun e => (X >>> (7 * e)) &&& 127 == 0 := by
   unfold zl HM LM
-  rw [cen_strictN, lanesK_eq, lanesK_eq]
-  simp only [nl_and, nl_or, nl_xor, Nat.add_eq]
+  rw [KS.QMdlK.strictN_q, lanesK_eq, lanesK_eq]
+  simp only [CFSG.KC.Benes.nland, CFSG.KC.Benes.nlor, CFSG.KC.Benes.nxor, Nat.add_eq]
   have hXL : X &&& lanes 7 (fun _ => 63) 128 = lanes 7 (fun e => (X >>> (7 * e)) &&& 63) 128 := by
     apply Nat.eq_of_testBit_eq
     intro i
@@ -181,7 +174,7 @@ theorem zl_eq (X : ℕ) : zl X = flg fun e => (X >>> (7 * e)) &&& 127 == 0 := by
     tb_lanes (f := fun e => ((X >>> (7 * e)) &&& 63) + 63) hb, tb_flg]
   have hr : i % 7 < 7 := Nat.mod_lt _ (by norm_num)
   have hX : X.testBit i = ((X >>> (7 * (i / 7))) &&& 127).testBit (i % 7) := by
-    rw [Nat.testBit_and, Nat.testBit_shiftRight, tb127, decide_eq_true hr, Bool.and_true,
+    rw [Nat.testBit_and, Nat.testBit_shiftRight, testBit_127, decide_eq_true hr, Bool.and_true,
       Nat.div_add_mod]
   have hS : (X >>> (7 * (i / 7))) &&& 63 = ((X >>> (7 * (i / 7))) &&& 127) &&& 63 := by
     rw [Nat.and_assoc]
@@ -205,14 +198,6 @@ theorem lanes_pair (w : ℕ) (f : ℕ → ℕ) : ∀ n,
     simp only [lanes]
     rw [lanes_pair w f n, show w * (2 * n + 1) = 2 * w * n + w by ring,
       show w * (2 * n) = 2 * w * n by ring, pow_add]
-    ring
-
-theorem sum_pairs (f : ℕ → ℕ) : ∀ n,
-    ∑ k ∈ Finset.range n, (f (2 * k) + f (2 * k + 1)) = ∑ e ∈ Finset.range (2 * n), f e
-  | 0 => by simp
-  | n + 1 => by
-    rw [Finset.sum_range_succ, sum_pairs f n, show 2 * (n + 1) = 2 * n + 1 + 1 by ring,
-      Finset.sum_range_succ, Finset.sum_range_succ]
     ring
 
 theorem pop_lanes {b : ℕ → ℕ} (hb : ∀ e, b e ≤ 1) :
@@ -253,15 +238,15 @@ theorem shr6_flg (p : ℕ → Bool) : flg p >>> 6 = lanes 7 (fun e => if p e = t
   · rw [decide_eq_false (show ¬ (6 + i) % 7 = 6 by omega)]
     have : (if p (i / 7) = true then 1 else 0 : ℕ).testBit (i % 7) = false := by
       split
-      · exact small_tb (k := 1) (by norm_num) (by omega)
+      · exact bit_hi (n := 1) (by norm_num) (by omega)
       · simp
     rw [this]
     simp
 
 theorem pop_eq (p : ℕ → Bool) : pop (flg p) = ∑ e ∈ Finset.range 128, if p e = true then 1 else 0 := by
   unfold pop
-  rw [cen_strictN]
-  simp only [nl_and, nl_shr, nl_mod, Nat.add_eq]
+  rw [KS.QMdlK.strictN_q]
+  simp only [CFSG.KC.Benes.nland, CFSG.KC.Benes.nshr, CFSG.nmod_eq, Nat.add_eq]
   rw [shr6_flg]
   exact pop_lanes fun e => by split <;> norm_num
 
@@ -286,7 +271,7 @@ theorem sMulG_eq (AR MR : ℕ → ℕ) {e g e' h : ℕ} (he : e < 128) (hg : g <
     sMulG AR MR (e + 128 * g) (e' + 128 * h) =
       (e ^^^ ((AR g >>> (7 * e')) &&& 127)) + 128 * ((MR g >>> (9 * h)) &&& 511) := by
   unfold sMulG
-  simp only [cen_strictN]
+  simp only [KS.QMdlK.strictN_q]
   change ((e + 128 * g) &&& 127 ^^^ ((AR (((e + 128 * g) >>> 7) &&& 511) >>>
       (7 * ((e' + 128 * h) &&& 127))) &&& 127)) +
       128 * ((MR (((e + 128 * g) >>> 7) &&& 511) >>> (9 * (((e' + 128 * h) >>> 7) &&& 511))) &&& 511) = _
@@ -295,17 +280,6 @@ theorem sMulG_eq (AR MR : ℕ → ℕ) {e g e' h : ℕ} (he : e < 128) (hg : g <
 theorem code_eq {x y m m' : ℕ} (hx : x < 128) (hy : y < 128) :
     x + 128 * m = y + 128 * m' ↔ x = y ∧ m = m' := by
   omega
-
-theorem xor_eq_zero {u v : ℕ} : u ^^^ v = 0 ↔ u = v := by
-  constructor
-  · intro h
-    apply Nat.eq_of_testBit_eq
-    intro i
-    have := congrArg (fun x => x.testBit i) h
-    simp only [Nat.testBit_xor, Nat.zero_testBit] at this
-    cases hu : u.testBit i <;> cases hv : v.testBit i <;> simp_all
-  · rintro rfl
-    exact Nat.xor_self u
 
 theorem xor4 (x y z w : ℕ) : (x ^^^ w) ^^^ (z ^^^ y) = (x ^^^ y) ^^^ (z ^^^ w) := by
   apply Nat.eq_of_testBit_eq
@@ -338,7 +312,7 @@ theorem zS0_eq {g : ℕ} (hg : g < 512) :
     zS0 (AR g) ((MR g >>> (9 * g)) &&& 511) =
       flg fun e => decide (mul (e + 128 * g) (e + 128 * g) = 0) := by
   unfold zS0
-  simp only [cen_nIf, cen_beq, decide_eq_true_eq, nl_xor]
+  simp only [nIf_eq, cen_beq, decide_eq_true_eq, CFSG.KC.Benes.nxor]
   by_cases h2 : (MR g >>> (9 * g)) &&& 511 = 0
   · rw [ite_eq_left h2, zl_eq]
     apply flg_congr
@@ -358,7 +332,7 @@ theorem zI_eq {g : ℕ} (hg : g < 512) :
     zI g (flg fun e => decide (mul (e + 128 * g) (e + 128 * g) = 0)) =
       flg fun e => decide (mul (e + 128 * g) (e + 128 * g) = 0 ∧ e + 128 * g ≠ 0) := by
   unfold zI
-  simp only [cen_nIf, cen_beq, decide_eq_true_eq, nl_xor, nl_and]
+  simp only [nIf_eq, cen_beq, decide_eq_true_eq, CFSG.KC.Benes.nxor, CFSG.KC.Benes.nland]
   by_cases g0 : g = 0
   · rw [ite_eq_left g0, flg_64, flg_and, flg_xor]
     apply flg_congr
@@ -379,12 +353,12 @@ theorem zO_eq {g : ℕ} (hg : g < 512) (hsq : SqAt AR MR g) :
         mul (mul (e + 128 * g) (e + 128 * g)) (mul (e + 128 * g) (e + 128 * g)) = 0) := by
   have hg2 := mt_lt MR g g
   unfold zO
-  simp only [cen_strictN, cen_nIf, cen_beq, decide_eq_true_eq, nl_xor, nl_and, nl_shr, Nat.mul_eq]
+  simp only [KS.QMdlK.strictN_q, nIf_eq, cen_beq, decide_eq_true_eq, CFSG.KC.Benes.nxor, CFSG.KC.Benes.nland, CFSG.KC.Benes.nshr, Nat.mul_eq]
   by_cases h4 : (MR ((MR g >>> (9 * g)) &&& 511) >>> (9 * ((MR g >>> (9 * g)) &&& 511))) &&& 511 = 0
   · rw [ite_eq_left h4, zl_eq, flg_and, flg_xor]
     apply flg_congr
     intro e he
-    have hd := xor_lt he (ln_lt (AR g) (7 * e))
+    have hd := xor_lt128 he (ln_lt (AR g) (7 * e))
     simp only [ln_xor]
     rw [ln_IDX he, ← hsq e he, mul_code AR MR hmul he hg he hg, mul_code AR MR hmul hd hg2 hd hg2, h4]
     by_cases hL : (e ^^^ ((AR g >>> (7 * e)) &&& 127)) ^^^ ((AR ((MR g >>> (9 * g)) &&& 511) >>>
@@ -395,7 +369,7 @@ theorem zO_eq {g : ℕ} (hg : g < 512) (hsq : SqAt AR MR g) :
     symm
     apply flg_false
     intro e he
-    have hd := xor_lt he (ln_lt (AR g) (7 * e))
+    have hd := xor_lt128 he (ln_lt (AR g) (7 * e))
     rw [mul_code AR MR hmul he hg he hg, mul_code AR MR hmul hd hg2 hd hg2]
     simp only [decide_eq_false_iff_not, not_and]
     intro _
@@ -407,7 +381,7 @@ theorem lowCnt_eq {g q : ℕ} (hg : g < 512) (hq : q < 65536) (p : ℕ → Bool)
         then 1 else 0 := by
   obtain ⟨hqs, he', hh⟩ := code_split hq
   unfold lowCnt
-  simp only [cen_strictN, cen_nIf, cen_beq, decide_eq_true_eq, nl_and, nl_shr, nl_xor, Nat.mul_eq]
+  simp only [KS.QMdlK.strictN_q, nIf_eq, cen_beq, decide_eq_true_eq, CFSG.KC.Benes.nland, CFSG.KC.Benes.nshr, CFSG.KC.Benes.nxor, Nat.mul_eq]
   generalize q &&& 127 = e' at hqs he' ⊢
   generalize q >>> 7 = h at hqs hh ⊢
   subst hqs
@@ -416,9 +390,9 @@ theorem lowCnt_eq {g q : ℕ} (hg : g < 512) (hq : q < 65536) (p : ℕ → Bool)
     refine Finset.sum_congr rfl fun e he => ?_
     have he := Finset.mem_range.1 he
     simp only [ln_xor]
-    rw [ln_IDX he, ln_RU (xor_lt he' (ln_lt _ _)) he, mul_code AR MR hmul he hg he' hh,
+    rw [ln_IDX he, ln_RU (xor_lt128 he' (ln_lt _ _)) he, mul_code AR MR hmul he hg he' hh,
       mul_code AR MR hmul he' hh he hg, hm, xor4]
-    simp only [code_eq (xor_lt he (ln_lt _ _)) (xor_lt he' (ln_lt _ _))]
+    simp only [code_eq (xor_lt128 he (ln_lt _ _)) (xor_lt128 he' (ln_lt _ _))]
     by_cases hx : e ^^^ ((AR g >>> (7 * e')) &&& 127) = e' ^^^ ((AR h >>> (7 * e)) &&& 127) <;>
       simp [hx]
   · rw [ite_eq_right hm]
@@ -427,7 +401,7 @@ theorem lowCnt_eq {g q : ℕ} (hg : g < 512) (hq : q < 65536) (p : ℕ → Bool)
     intro e he
     have he := Finset.mem_range.1 he
     rw [mul_code AR MR hmul he hg he' hh, mul_code AR MR hmul he' hh he hg]
-    simp only [code_eq (xor_lt he (ln_lt _ _)) (xor_lt he' (ln_lt _ _))]
+    simp only [code_eq (xor_lt128 he (ln_lt _ _)) (xor_lt128 he' (ln_lt _ _))]
     simp [hm]
 
 omit hmul in
@@ -465,7 +439,7 @@ theorem qWalk_eq {g : ℕ} (hg : g < 512) (p : ℕ → Bool) : ∀ Q : List ℕ,
         (Bool.rec (motive := fun _ => ℕ) 0 1 (Nat.beq (mul c q) (mul q c)))
         (Nat.shiftLeft (cmL mul c Q) 20) := fun _ => rfl
     rw [e1]
-    simp only [e2, e3, cen_nIf, cen_blt, cen_beq, cen_shl, Nat.add_eq, decide_eq_true_eq]
+    simp only [e2, e3, nIf_eq, blt_eq_decide, cen_beq, k7_shl, Nat.add_eq, decide_eq_true_eq]
     rw [sum_ite_add, sum_ite_add, ← ih]
     by_cases hq : q < 65536
     · simp only [hq, ↓reduceIte]
@@ -500,7 +474,7 @@ theorem uWalk_eq {g : ℕ} (hg : g < 512) (p : ℕ → Bool) : ∀ U : List ℕ,
         (Bool.rec (motive := fun _ => ℕ) 0 1 (Nat.beq (mul c u) (mul u c)))
         (Nat.shiftLeft (cmL mul c U) 20) := fun _ => rfl
     rw [e1, lowCnt_eq AR MR hmul hg (hU u (List.mem_cons_self ..)) p, ih]
-    simp only [e3, cen_nIf, cen_beq, cen_shl, Nat.add_eq, decide_eq_true_eq]
+    simp only [e3, nIf_eq, cen_beq, k7_shl, Nat.add_eq, decide_eq_true_eq]
     rw [sum_ite_add]
     have h1 : (∑ e ∈ Finset.range 128,
         if (p e && decide (mul (e + 128 * g) u = mul u (e + 128 * g))) = true then 1 else 0) =
@@ -512,18 +486,11 @@ theorem uWalk_eq {g : ℕ} (hg : g < 512) (p : ℕ → Bool) : ∀ U : List ℕ,
     rw [h1]
 
 omit hmul in
-theorem lsum_eq (f : ℕ → ℕ) : ∀ n, ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i
-  | 0 => rfl
-  | n + 1 => by
-    rw [List.range_succ, List.map_append, List.sum_append, lsum_eq f n, Finset.sum_range_succ]
-    simp
-
-omit hmul in
 theorem cuSum_eq (g : ℕ) (p : ℕ → Bool) (Q : List ℕ) :
     cuSum mul g (flg p) Q = ∑ e ∈ Finset.range 128, (if p e = true then cmU mul (e + 128 * g) Q else 0) := by
   unfold cuSum
-  rw [natRec_sum, lsum_eq]
-  simp only [cen_nIf, cen_beq, decide_eq_true_eq, nl_and, nl_shr, Nat.add_eq, Nat.mul_eq]
+  rw [rec_add, list_sum_range]
+  simp only [nIf_eq, cen_beq, decide_eq_true_eq, CFSG.KC.Benes.nland, CFSG.KC.Benes.nshr, Nat.add_eq, Nat.mul_eq]
   by_cases h0 : flg p = 0
   · rw [ite_eq_left h0]
     symm
@@ -542,8 +509,8 @@ theorem cen_split (Q U : List ℕ) (nQ c : ℕ) :
       (if mul c c = 0 ∧ c ≠ 0 then 1 + cmL mul c Q * 2 ^ 20 else 0) +
         (if mul c c ≠ 0 ∧ mul (mul c c) (mul c c) = 0 then cmL mul c U * 2 ^ (20 * (nQ + 1)) else 0) := by
   unfold cen
-  rw [cen_strictN]
-  simp only [cen_nIf, cen_beq, cen_shl, Nat.add_eq, Nat.mul_eq, Nat.succ_eq_add_one, decide_eq_true_eq]
+  rw [KS.QMdlK.strictN_q]
+  simp only [nIf_eq, cen_beq, k7_shl, Nat.add_eq, Nat.mul_eq, Nat.succ_eq_add_one, decide_eq_true_eq]
   by_cases hc : c = 0
   · subst hc
     by_cases h0 : mul 0 0 = 0 <;> by_cases h4 : mul (mul 0 0) (mul 0 0) = 0 <;> simp [h0, h4]
@@ -553,10 +520,10 @@ theorem grp_eq {g : ℕ} (hg : g < 512) (hsq : SqAt AR MR g) {Q U : List ℕ} (h
     (nQ : ℕ) :
     grpG mul AR MR Q U nQ g = ∑ e ∈ Finset.range 128, cen mul Q U nQ (e + 128 * g) := by
   unfold grpG
-  simp only [cen_strictN, nl_and, nl_shr, Nat.mul_eq]
+  simp only [KS.QMdlK.strictN_q, CFSG.KC.Benes.nland, CFSG.KC.Benes.nshr, Nat.mul_eq]
   rw [zS0_eq AR MR hmul hg, zO_eq AR MR hmul hg hsq, zI_eq hg]
   unfold grpT
-  simp only [Nat.add_eq, cen_shl, Nat.mul_eq, Nat.succ_eq_add_one]
+  simp only [Nat.add_eq, k7_shl, Nat.mul_eq, Nat.succ_eq_add_one]
   have hq := qWalk_eq AR MR hmul hg
     (fun e => decide (mul (e + 128 * g) (e + 128 * g) = 0 ∧ e + 128 * g ≠ 0)) Q
   rw [pop_eq, cuSum_eq, uWalk_eq AR MR hmul hg _ U hU]
@@ -586,37 +553,22 @@ theorem grp_eq {g : ℕ} (hg : g < 512) (hsq : SqAt AR MR g) {Q U : List ℕ} (h
 
 end Grp
 
-theorem recAnd {P : ℕ → Bool} : ∀ {n : ℕ},
-    Nat.rec (motive := fun _ => Bool) true (fun e ih => Bool.rec (motive := fun _ => Bool) false ih (P e)) n =
-      true → ∀ e < n, P e = true
-  | 0, _, e, he => absurd he (Nat.not_lt_zero _)
-  | n + 1, h, e, he => by
-    have h' : Bool.rec (motive := fun _ => Bool) false (Nat.rec (motive := fun _ => Bool) true
-        (fun e ih => Bool.rec (motive := fun _ => Bool) false ih (P e)) n) (P n) = true := h
-    cases hp : P n
-    · rw [hp] at h'
-      exact absurd h' Bool.false_ne_true
-    · rw [hp] at h'
-      rcases Nat.lt_succ_iff_lt_or_eq.1 he with he | rfl
-      · exact recAnd h' e he
-      · exact hp
-
 theorem sqAt_sound {AR MR : ℕ → ℕ} {g : ℕ} (h : sqAt AR MR g = true) : SqAt AR MR g := by
   unfold sqAt at h
-  simp only [cen_strictB] at h
+  simp only [C690.gcSB] at h
   intro e he
-  have h2 := @recAnd (fun e => Nat.beq
+  have h2 := @allRec (fun e => Nat.beq
     fld(AR fld(MR g, Nat.mul 9 g, 511), Nat.mul 7 (Nat.xor e fld(AR g, Nat.mul 7 e, 127)), 127)
     (Nat.xor fld(AR fld(MR g, Nat.mul 9 g, 511), Nat.mul 7 e, 127)
       fld(AR fld(MR g, Nat.mul 9 fld(MR g, Nat.mul 9 g, 511), 511), Nat.mul 7 e, 127))) 128 h e he
   have := Nat.eq_of_beq_eq_true h2
-  simpa only [nl_and, nl_shr, nl_xor, Nat.mul_eq] using this
+  simpa only [CFSG.KC.Benes.nland, CFSG.KC.Benes.nshr, CFSG.KC.Benes.nxor, Nat.mul_eq] using this
 
 theorem sqFacts_of_blk {AR MR : ℕ → ℕ} (h : ∀ b < 8, sqBlk AR MR b = true) : ∀ g < 512, SqAt AR MR g := by
   intro g hg
   have h1 := h (g / 64) (by omega)
   unfold sqBlk at h1
-  have hb := @recAnd (fun j => sqAt AR MR (Nat.add (Nat.mul 64 (g / 64)) j)) 64 h1 (g % 64)
+  have hb := @allRec (fun j => sqAt AR MR (Nat.add (Nat.mul 64 (g / 64)) j)) 64 h1 (g % 64)
     (Nat.mod_lt _ (by norm_num))
   have e : Nat.add (Nat.mul 64 (g / 64)) (g % 64) = g := by
     rw [Nat.add_eq, Nat.mul_eq]
@@ -629,12 +581,12 @@ theorem blk_eq {AR MR : ℕ → ℕ} {mul : ℕ → ℕ → ℕ}
     {Q U : List ℕ} (hU : ∀ u ∈ U, u < 65536) (nQ : ℕ) {s : ℕ} (hs : s < 8) :
     blkG mul AR MR Q U nQ s = cenBlk mul Q U nQ (8192 * s) := by
   unfold blkG
-  rw [natRec_sum, cenBlk, sumBelow_list _ (by norm_num : 8192 ≤ 64 * 128),
+  rw [rec_add, cenBlk, sumBelow_list _ (by norm_num : 8192 ≤ 64 * 128),
     show (8192 : ℕ) = 128 * 64 from rfl, sum_blocks _ 128 64]
   refine congrArg List.sum (List.map_congr_left fun j hj => ?_)
   have hj := List.mem_range.1 hj
   simp only [Nat.add_eq, Nat.mul_eq]
-  rw [grp_eq AR MR hmul (by omega) (hsq _ (by omega)) hU, lsum_eq]
+  rw [grp_eq AR MR hmul (by omega) (hsq _ (by omega)) hU, list_sum_range]
   refine Finset.sum_congr rfl fun e _ => ?_
   congr 1
   ring

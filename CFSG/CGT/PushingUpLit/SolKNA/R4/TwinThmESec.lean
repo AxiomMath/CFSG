@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf7Sec
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinThmEOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
 
 public section
 
@@ -70,7 +72,7 @@ theorem dichotomy_of_thm4Twin {n : ℕ} (h4 : Thm4RTwinBelow r n) (hlt : Nat.car
   obtain ⟨M₀, hM₀, hM₀c⟩ := hall
   have hLM₀ : M₀ ≠ L := fun h => hM₀c 1 (by rw [conjSub_one, h])
   have hc0 : Commutes L M₀ := h4.apply hlt hT hL hM₀ (fun ⟨g, hg⟩ => hM₀c g hg)
-  have hadj0 : dstarAdj Ω L M₀ := TwinThmE.dstarAdj_of_commutes_gen hΩ hM₀ hLM₀ hc0.symm
+  have hadj0 : dstarAdj Ω L M₀ := TwinDisc.dstarAdj_of_commutes_gen hΩ hM₀ hLM₀ hc0.symm
   intro M hM
   by_cases hMc : ∃ y : G, conjSub y L = M
   · obtain ⟨y, rfl⟩ := hMc
@@ -80,10 +82,10 @@ theorem dichotomy_of_thm4Twin {n : ℕ} (h4 : Thm4RTwinBelow r n) (hlt : Nat.car
     have hc1 : Commutes (conjSub y L) M₀ := h4.apply hlt hT hM hM₀ hnot
     have hne : M₀ ≠ conjSub y L := fun h => hnot ⟨1, by rw [conjSub_one, h]⟩
     exact Relation.ReflTransGen.tail (Relation.ReflTransGen.single hadj0)
-      (TwinThmE.dstarAdj_of_commutes_gen hΩ hM hne.symm hc1)
+      (TwinDisc.dstarAdj_of_commutes_gen hΩ hM hne.symm hc1)
   · have hc : Commutes L M := h4.apply hlt hT hL hM (fun ⟨g, hg⟩ => hMc ⟨g, hg⟩)
     have hne : M ≠ L := fun h => hMc ⟨1, by rw [conjSub_one, h]⟩
-    exact Relation.ReflTransGen.single (TwinThmE.dstarAdj_of_commutes_gen hΩ hM hne hc.symm)
+    exact Relation.ReflTransGen.single (TwinDisc.dstarAdj_of_commutes_gen hΩ hM hne hc.symm)
 
 theorem MinCex.section_le_H (c : MinCex r Ω K S R W H) (hT4 : Thm4RTwinBelow r (Nat.card G))
     {Y : Subgroup G} (hY : Y ≠ ⊤) {Λ : Set (Subgroup ↥Y)} (hΛ : HypOmegaGen Λ)
@@ -111,7 +113,7 @@ theorem MinCex.section_le_H (c : MinCex r Ω K S R W H) (hT4 : Thm4RTwinBelow r 
   have hΛ' : HypOmegaGen (quotFamily Λ N₀) := TwinEdge.hypOmegaGen_quotFamily_odd hΛ hN₀odd
   have hΛq8' := quat_quot_odd hN₀odd hΛq8
   have hΛ2' := two_quot_odd hΛ2 hN₀odd
-  have hltY := natCard_lt_of_ne_top hY
+  have hltY := card_lt_of_ne_top hY
   have hlt : Nat.card (↥Y ⧸ N₀) < Nat.card G := by
     have h1 : Nat.card (↥Y ⧸ N₀) ≤ Nat.card ↥Y :=
       Nat.le_of_dvd Nat.card_pos (Subgroup.index_dvd_card N₀)
@@ -123,7 +125,7 @@ theorem MinCex.section_le_H (c : MinCex r Ω K S R W H) (hT4 : Thm4RTwinBelow r 
       M ∈ dstarComp (quotFamily Λ N₀) (K₁.map (QuotientGroup.mk' N₀))
   ·
     have hmem := E187C.section_connected_of Y.subtype hΛ.conjInvariant
-      (fun hL hL' hadj => C25J.exists_conj_omegaStarNbr_gen hΛ hΛ' hN₀odd hL hL' hadj) (fun hK hL h => Q3T6.exists_conj_of_map_eq_gen hΛ hN₀odd hK hL h) hN₀H hK₁ good hgood₀ hgood hgoodH hconn
+      (fun hL hL' hadj => C25J.exists_conj_omegaStarNbr_gen hΛ hΛ' hN₀odd hL hL' hadj) (fun hK hL h => T3CII.exists_conj_of_map_eq_gen hΛ hN₀odd hK hL h) hN₀H hK₁ good hgood₀ hgood hgoodH hconn
     exact hgen.trans (iSup₂_le fun L hL => hmem L hL)
   ·
     have hdis : ¬ ∀ L ∈ quotFamily Λ N₀, ∀ J ∈ quotFamily Λ N₀,
@@ -135,7 +137,7 @@ theorem MinCex.section_le_H (c : MinCex r Ω K S R W H) (hT4 : Thm4RTwinBelow r 
       (map_mem_quotFamily hK₁) with hc' | horb
     · exact absurd hc' hconn
     have hall := E187C.section_hall_of hΛ.conjInvariant
-      (fun hK hL h => Q3T6.exists_conj_of_map_eq_gen hΛ hN₀odd hK hL h) hK₁ horb
+      (fun hK hL h => T3CII.exists_conj_of_map_eq_gen hΛ hN₀odd hK hL h) hK₁ horb
     obtain ⟨W₁, hW₁, hW₁S, hW₁n, hCW₁⟩ := hWex
     have hEStand : EStand r Λ K₁ S₁ R₁ W₁ :=
       { hyp := hΛ

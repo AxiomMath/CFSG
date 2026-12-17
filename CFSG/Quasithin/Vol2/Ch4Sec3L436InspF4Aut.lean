@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.RootDataF4
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogLargeReeNormalForm
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -57,7 +58,7 @@ theorem rankOneGroupOne_le_perfectCore_zero
     CFSG.QuasithinUnique.Setup.X6.large_Ree_opposite_simple_blocks_generate_rank_one_model ha hK
   have : IsSimpleGroup ↥(rankOneGroupOne K a) := (isSimpleGroup_rankOneGroupOne ha hK).1
   have hMperf : ⁅rankOneGroupOne K a, rankOneGroupOne K a⁆ = rankOneGroupOne K a :=
-    CFSG.QuasithinUnique.Vol2Native.A312L.perfect_of_isSimpleGroup_nonabelian
+    CFSG.commutator_eq_of_simple
       (isSimpleGroup_rankOneGroupOne ha hK).2
   have hMP : rankOneGroupOne K a ≤ F4.reeLocalParabolic K a ⟨0, by decide⟩ := by
     rw [← h0eq, ← reeParabolic_singleton]

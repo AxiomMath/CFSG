@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Child8Tools
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.IlinykhFusion
 public import CFSG.LocalAnalysis.EvenSmallLie.FoursGroup
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.IlinykhCaseOne
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -105,17 +109,6 @@ theorem comm_of_mem_normalizer {P : Subgroup G} {z : G} (hz : z ∈ P)
   · calc n * z = n * z * n⁻¹ * n := by group
       _ = z * n := by rw [h]
 
-theorem mul_self_of_isConj {z y : G} (hz : z * z = 1) (h : IsConj z y) : y * y = 1 := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  rw [← hc]
-  calc c * z * c⁻¹ * (c * z * c⁻¹) = c * (z * z) * c⁻¹ := by group
-    _ = 1 := by rw [hz, mul_one, mul_inv_cancel]
-
-theorem comm_of_mul_self {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b * (a * b) = 1) :
-    a * b = b * a := by
-  have h1 : a * b = (a * b)⁻¹ := eq_inv_of_mul_eq_one_left hab
-  rw [h1, mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb]
-
 end Generic
 
 theorem card_evenSub : Nat.card evenSub = 2 ^ 7 := by
@@ -134,7 +127,7 @@ theorem mul_self_of_mem_range {G : Type*} [Group G] {ι : Multiplicative evenSub
 
 theorem comm_of_mem_range {G : Type*} [Group G] {ι : Multiplicative evenSub →* G} {a b : G}
     (ha : a ∈ ι.range) (hb : b ∈ ι.range) : a * b = b * a :=
-  comm_of_mul_self (mul_self_of_mem_range ha) (mul_self_of_mem_range hb)
+  comm_of_sq_eq_one (mul_self_of_mem_range ha) (mul_self_of_mem_range hb)
     (mul_self_of_mem_range (mul_mem ha hb))
 
 section Coords
@@ -200,17 +193,6 @@ theorem exists_sylow_map {G X : Type} [Group G] [Finite G] [Group X] {ψ : X →
     rw [h, map_one]
   · right
     rw [h]
-
-theorem exists_conj_le_sylow {W : Type*} [Group W] [Finite W] {p : ℕ} [Fact p.Prime]
-    (P : Sylow p W) {Q : Subgroup W} (hQ : IsPGroup p Q) :
-    ∃ w : W, ∀ q ∈ Q, w * q * w⁻¹ ∈ P := by
-  obtain ⟨S', hS'⟩ := hQ.exists_le_sylow
-  obtain ⟨w, hw⟩ := MulAction.exists_smul_eq W S' P
-  refine ⟨w, fun q hq => ?_⟩
-  rw [← hw]
-  change w * q * w⁻¹ ∈ ((w • S' : Sylow p W) : Subgroup W)
-  rw [Sylow.coe_subgroup_smul, mem_smul_pointwise_iff_exists]
-  exact ⟨q, hS' hq, by rw [MulAut.smul_def, MulAut.conj_apply]⟩
 
 namespace CaseOneData
 

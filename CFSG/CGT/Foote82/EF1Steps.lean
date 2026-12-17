@@ -12,34 +12,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem normal_eq_top_or_le_center {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q)
-    {N : Subgroup Q} (hN : N.Normal) : N = ⊤ ∨ N ≤ Subgroup.center Q := by
-  obtain ⟨hp, hs⟩ := hQ
-  have := hN.map (QuotientGroup.mk' (Subgroup.center Q)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (N.map (QuotientGroup.mk' (Subgroup.center Q))) with h | h
-  · right
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · left
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have : IsMulCommutative ↥(Subgroup.center Q) := Subgroup.center.isMulCommutative Q
-    have hcomm : commutator Q ≤ N :=
-      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top (H := Subgroup.center Q) hsup
-    exact eq_top_iff.mpr (hp ▸ hcomm)
-
-omit [Finite G] in
-private theorem map_conj_eq_self {M : Subgroup G} {ℓ : G} (hℓ : ℓ ∈ M) :
-    M.map (MulAut.conj ℓ).toMonoidHom = M := by
-  ext x
-  refine ⟨?_, fun hx => ⟨ℓ⁻¹ * x * ℓ, mul_mem (mul_mem (inv_mem hℓ) hx) hℓ, ?_⟩⟩
-  · rintro ⟨y, hy, rfl⟩
-    exact mul_mem (mul_mem hℓ hy) (inv_mem hℓ)
-  · show ℓ * (ℓ⁻¹ * x * ℓ) * ℓ⁻¹ = x
-    group
-
 theorem le_of_isFooteBlock_of_conj {M L₁ L K : Subgroup G} (hL₁ : IsFooteBlock M L₁)
     (hLM : L ≤ M) (hLq : CFSG.Open.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L))
     (hKperf : ⁅K, K⁆ = K) (hK2 : ¬ IsPGroup 2 K) (hKL₁ : K ≤ L₁) (hKL : K ≤ L)
@@ -48,7 +20,7 @@ theorem le_of_isFooteBlock_of_conj {M L₁ L K : Subgroup G} (hL₁ : IsFooteBlo
       L₁.map (MulAut.conj ℓ).toMonoidHom ≤ Subgroup.centralizer (L₁ : Set G) := by
     intro ℓ hℓ hne
     have hblock : IsFooteBlock M (L₁.map (MulAut.conj ℓ).toMonoidHom) := by
-      simpa only [map_conj_eq_self (hLM hℓ)] using isFooteBlock_map hL₁ (MulAut.conj ℓ)
+      simpa only [LocalAnalysis.UniquenessCase.PartOne.Section8.k891centaz_map_conj_self (hLM hℓ)] using isFooteBlock_map hL₁ (MulAut.conj ℓ)
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.1 (blocks_commute hblock hL₁ hne)
   have hfix : ∀ ℓ ∈ L, L₁.map (MulAut.conj ℓ).toMonoidHom = L₁ := by
     by_contra hcon
@@ -88,7 +60,7 @@ theorem le_of_isFooteBlock_of_conj {M L₁ L K : Subgroup G} (hL₁ : IsFooteBlo
       have : ((L ⊓ L₁).subgroupOf L).Normal :=
         (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).2 hnorm
       exact this.map π (QuotientGroup.mk'_surjective _)
-    rcases normal_eq_top_or_le_center hLq hĀ with htop | hcen
+    rcases LocalAnalysis.GLTheoremB.MovingAround.Claims139.quasisimple_normal hLq hĀ with htop | hcen
     ·
       have hA'c : ∀ y : ↥L, (y : G) ∈ L ⊓ Subgroup.centralizer (L₁ : Set G) →
           π y ∈ Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L) := by

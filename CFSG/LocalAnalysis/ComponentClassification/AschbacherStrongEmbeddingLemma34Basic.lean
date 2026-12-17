@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingOverlap
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -35,37 +36,12 @@ theorem overlapClosure_comm (A₁ A₂ : Subgroup G) :
   unfold overlapClosure
   rw [Set.pair_comm]
 
-theorem commute_of_comm {A₁ A₂ : Subgroup G} (h : ⁅A₁, A₂⁆ = ⊥) {a b : G} (ha : a ∈ A₁)
-    (hb : b ∈ A₂) : Commute a b := by
-  have hle := Subgroup.commutator_eq_bot_iff_le_centralizer.mp h ha
-  exact (Subgroup.mem_centralizer_iff.mp hle b hb).symm
-
-theorem le_or_le_of_subset_union {Y A B : Subgroup G} (h : (Y : Set G) ⊆ (A : Set G) ∪ B) :
-    Y ≤ A ∨ Y ≤ B := by
-  by_contra hcon
-  rw [not_or] at hcon
-  obtain ⟨y₁, hy₁Y, hy₁A⟩ := Set.not_subset.mp hcon.1
-  obtain ⟨y₂, hy₂Y, hy₂B⟩ := Set.not_subset.mp hcon.2
-  have hy₁B : y₁ ∈ B := (h hy₁Y).resolve_left hy₁A
-  have hy₂A : y₂ ∈ A := (h hy₂Y).resolve_right hy₂B
-  rcases h (Y.mul_mem hy₁Y hy₂Y) with hA | hB
-  · apply hy₁A
-    have := A.mul_mem hA (A.inv_mem hy₂A)
-    rwa [mul_inv_cancel_right] at this
-  · apply hy₂B
-    have := B.mul_mem (B.inv_mem hy₁B) hB
-    rwa [inv_mul_cancel_left] at this
-
-theorem conj_mem_of_mem_normalizer {A : Subgroup G} {g a : G}
-    (hg : g ∈ Subgroup.normalizer (A : Set G)) (ha : a ∈ A) : g⁻¹ * a * g ∈ A :=
-  (Subgroup.mem_normalizer_iff''.mp hg a).mp ha
-
 theorem normalizer_le_overlapClosure_one {A₁ A₂ : Subgroup G} (hne : A₁ ≠ ⊥) :
     Subgroup.normalizer (A₁ : Set G) ≤ overlapClosure A₁ A₂ := by
   intro g hg
   obtain ⟨a, ha, ha1⟩ := (Subgroup.bot_or_exists_ne_one A₁).resolve_left hne
   exact mem_overlapClosure_of_conj (Or.inl rfl) (Or.inl rfl) ha ha1
-    (conj_mem_of_mem_normalizer hg ha)
+    (inv_conj_mem_L hg ha)
 
 theorem normalizer_le_overlapClosure_two {A₁ A₂ : Subgroup G} (hne : A₂ ≠ ⊥) :
     Subgroup.normalizer (A₂ : Set G) ≤ overlapClosure A₁ A₂ := by

@@ -25,20 +25,20 @@ variable [CharP K 2] {E : Type*} [Group E] {θ : E →* hypPSU h r 1}
 
 omit [CharP K 2] in
 theorem lHom_diagGL_conj (t : Fin r → Kˣ) (A : SpecialLinearGroup (Fin r) K) :
-    ∃ B : SpecialLinearGroup (Fin r) K, lHom h r (TauCeti.diagGL t) *
-      lHom h r (SpecialLinearGroup.toGL A) * (lHom h r (TauCeti.diagGL t))⁻¹ =
+    ∃ B : SpecialLinearGroup (Fin r) K, lHom h r (Matrix.GeneralLinearGroup.diagonal t) *
+      lHom h r (SpecialLinearGroup.toGL A) * (lHom h r (Matrix.GeneralLinearGroup.diagonal t))⁻¹ =
         lHom h r (SpecialLinearGroup.toGL B) ∧
       (B : Matrix (Fin r) (Fin r) K) = diagonal (fun i => (t i : K)) *
         (A : Matrix (Fin r) (Fin r) K) * (diagonal fun i => (t i : K))⁻¹ := by
-  refine ⟨⟨(TauCeti.diagGL t : Matrix (Fin r) (Fin r) K) * A *
-      ((TauCeti.diagGL t)⁻¹ : GL (Fin r) K), by
+  refine ⟨⟨(Matrix.GeneralLinearGroup.diagonal t : Matrix (Fin r) (Fin r) K) * A *
+      ((Matrix.GeneralLinearGroup.diagonal t)⁻¹ : GL (Fin r) K), by
     rw [det_mul, det_mul, A.2, mul_one, ← det_mul, ← Units.val_mul, mul_inv_cancel,
       Units.val_one, det_one]⟩, ?_, ?_⟩
   · rw [← map_inv, ← map_mul, ← map_mul]
     exact congrArg _ (Units.ext rfl)
-  · change (TauCeti.diagGL t : Matrix (Fin r) (Fin r) K) * A *
-      (((TauCeti.diagGL t)⁻¹ : GL (Fin r) K) : Matrix (Fin r) (Fin r) K) = _
-    rw [coe_units_inv, TauCeti.diagGL_coe]
+  · change (Matrix.GeneralLinearGroup.diagonal t : Matrix (Fin r) (Fin r) K) * A *
+      (((Matrix.GeneralLinearGroup.diagonal t)⁻¹ : GL (Fin r) K) : Matrix (Fin r) (Fin r) K) = _
+    rw [coe_units_inv, Matrix.GeneralLinearGroup.coe_diagonal_apply]
 
 include h in
 theorem exists_levi_lift_of_three_le [Finite E] (hθ : Function.Surjective θ)
@@ -46,13 +46,13 @@ theorem exists_levi_lift_of_three_le [Finite E] (hθ : Function.Surjective θ)
     ∃ Y : Subgroup E, (∀ y ∈ Y, θ y = 1 → y = 1) ∧
       ∀ A : SpecialLinearGroup (Fin r) K, ∃ y ∈ Y,
         θ y = hypProj h r 1 (lHom h r (SpecialLinearGroup.toGL A)) := by
-  have hK := card_eq_four h
+  have hK := UnitarySixFieldTwoAut.natCard_eq_four h
   have := h.finite
   set ι : SpecialLinearGroup (Fin r) K →* hypPSU h r 1 :=
     (hypProj h r 1).comp ((lHom h r).comp SpecialLinearGroup.toGL) with hιdef
   have hι : Function.Injective ι := levi_injective
   have : Group.IsPerfect (SpecialLinearGroup (Fin r) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hr
+    ClassicalModels.specialLinear_isPerfect_of_three_le hr
   have : Group.IsPerfect ι.range := Group.IsPerfect.range _
   set H := ι.range.comap θ with hH
   set Y := ⁅H, H⁆ with hY
@@ -71,9 +71,9 @@ theorem exists_levi_lift_of_three_le [Finite E] (hθ : Function.Surjective θ)
     rcases (show r = 3 ∨ 4 ≤ r by omega) with rfl | hr4
     ·
       set α : (Fin 3 → Kˣ) →* MulAut E := (BinarySymplecticSix.liftConj hθ hC).comp
-        ((hypProj h 3 1).comp ((lHom h 3).comp TauCeti.diagGL)) with hα
-      have hαapp : ∀ t x, θ (α t x) = hypProj h 3 1 (lHom h 3 (TauCeti.diagGL t)) * θ x *
-          (hypProj h 3 1 (lHom h 3 (TauCeti.diagGL t)))⁻¹ := fun t x =>
+        ((hypProj h 3 1).comp ((lHom h 3).comp Matrix.GeneralLinearGroup.diagonal)) with hα
+      have hαapp : ∀ t x, θ (α t x) = hypProj h 3 1 (lHom h 3 (Matrix.GeneralLinearGroup.diagonal t)) * θ x *
+          (hypProj h 3 1 (lHom h 3 (Matrix.GeneralLinearGroup.diagonal t)))⁻¹ := fun t x =>
         BinarySymplecticSix.map_liftConj_apply hθ hC _ x
       have hαH : ∀ t, ∀ x ∈ H, α t x ∈ H := by
         rintro t x ⟨A, hxA⟩

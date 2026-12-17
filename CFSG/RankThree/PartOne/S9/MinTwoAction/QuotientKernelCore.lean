@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S9.MinTwoAction.QuotientRep
 public import CFSG.RankThree.GroupTheory.SteinbergCESmallBinaryOrbitCounts
 public import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -153,23 +154,6 @@ end Fixed
 section Rank
 
 variable {X : Type*} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem commutator_le_center_of_le (hXcl : commutator X ≤ Subgroup.center X) (Y : Subgroup X) :
-    commutator ↥Y ≤ Subgroup.center ↥Y := by
-  rw [commutator_def, Subgroup.commutator_le]
-  intro a _ b _
-  rw [Subgroup.mem_center_iff]
-  intro z
-  apply Subtype.ext
-  have h1 : ⁅(a : X), (b : X)⁆ ∈ Subgroup.center X := by
-    apply hXcl
-    rw [commutator_def]
-    exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
-  have h2 := Subgroup.mem_center_iff.mp h1 (z : X)
-  have e : ((⁅a, b⁆ : ↥Y) : X) = ⁅(a : X), (b : X)⁆ := by simp [commutatorElement_def]
-  rw [Subgroup.coe_mul, Subgroup.coe_mul, e]
-  exact h2
 
 variable (q : ℕ) [Fact q.Prime] [Fact (IsPGroup q X)]
 

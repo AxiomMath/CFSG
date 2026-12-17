@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5Sp4Out
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5Sp4U1
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5Sp4U2
 public import CFSG.ClassicalInvolution.Q3.TA3SmallModels
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -24,10 +25,10 @@ theorem M2.twin_false_psp4_odd {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Su
     (hodd : Odd (Nat.card K)) (h5 : 5 ≤ Nat.card K)
     (e : ↥(genFittingFStar Y) ≃* StatedProj (StatedSp 2 K)) : False := by
   have := h.core.simple
-  have hTn : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have hTn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hC : Subgroup.centralizer ((genFittingFStar Y : Subgroup Y) : Set Y) = ⊥ :=
-    Nobq.centralizer_genFittingFStar_eq_bot h.core.nonab
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+    centralizer_genFittingFStar_eq_bot h.core.nonab
+  have h2 : (2 : K) ≠ 0 := Models.two_ne_zero_of_odd_natCard hodd
   have h4 : 4 ≤ Nat.card K := by omega
   have htN : t ∈ genFittingFStar Y :=
     M2.twin_mem_of_noQ8Outer h hC fun φ => Q5Sp4.not_injective_outer h2 e φ

@@ -4,7 +4,6 @@ public import CFSG.RankThree.PartOne.D4RC.RootGroups
 public import CFSG.RankThree.PartOne.D4RC.Transport
 public import CFSG.Timmesfeld.ARS.LinearMain
 public import CFSG.Timmesfeld.ARS.Sec8Projection
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 public import Certificates.Certificate43
 

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.BProg.B3.S3PumpKey
 public import CFSG.GH74.Generic.BProg.B3.Thm9S45
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -109,8 +111,8 @@ theorem false_of_diagonal_L3 {x v : G} (hxord : orderOf x = 2) (hvord : orderOf 
   have hBtLt : conjSub t⁻¹ B ≠ conjSub t⁻¹ L := fun h => hBL (by
     have := congrArg (conjSub t⁻¹) h
     rwa [hinvol, hinvol] at this)
-  have hcomm2 := comm_sup_sup (comm_of_ne_components hB hL hBL) (comm_of_ne_components hB hLt hBLt)
-    (comm_of_ne_components hBt hL hBtL) (comm_of_ne_components hBt hLt hBtLt)
+  have hcomm2 := comm_sup_sup (RankThree.GF2n.Stroth80.comm_of_ne_component hB hL hBL) (RankThree.GF2n.Stroth80.comm_of_ne_component hB hLt hBLt)
+    (RankThree.GF2n.Stroth80.comm_of_ne_component hBt hL hBtL) (RankThree.GF2n.Stroth80.comm_of_ne_component hBt hLt hBtLt)
   have hBq : CFSG.Assembly.IsQuasisimple ↥B := assembly_isQuasisimple_of_isComponent hB
   have hΔq := isQuasisimple_range_swapDiag hAB' hBq
   have hΔperf : ⁅(swapDiag hAB').range, (swapDiag hAB').range⁆ = (swapDiag hAB').range :=
@@ -250,7 +252,7 @@ theorem thm9_l3_rank1_of_F (h : Setup30 G x K A y) (hT : IsZT x y T) (hF : Prop3
   have hΛ2 := TwoThin.isTwoComponent_centralizer_mk hHU hxy
   obtain ⟨hΛE, hJsub, L₁, hL₁, hcases, hLJ, hLsJ, hK'⟩ := TwoThin.pumpupY_structure hs hΛC hΛ2
   have hJeq : pumpUp 2 H y = (TwoThin.pumpupY (H.subgroupOf Yc)).map Yc.subtype := by
-    rw [TwoThin.pumpUp_eq_map_pumpupY, inf_eq_left.2 hHy, Thm9S45.pLayerOf_self hH]
+    rw [TwoThin.pumpUp_eq_map_pumpupY, inf_eq_left.2 hHy, C3.Layer1.PumpH1.pLayerOf_self hH]
   refine ⟨?_, ?_⟩
   · rcases hcases with ⟨-, hΛL⟩ | ⟨hne, hAB, hdiag⟩
     ·

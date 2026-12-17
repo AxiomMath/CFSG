@@ -43,17 +43,13 @@ theorem orthogonal_of_check (hC : C.check = true) (hS : τ.symmetrizedCartan = �
 
 end Check
 
-theorem d4_symmetrizedCartan : Tag.D4.symmetrizedCartan = Tag.D4.cartan := by
-  change Tag.D4.symmetrizer * Tag.D4.cartan = Tag.D4.cartan
-  rw [show Tag.D4.symmetrizer = 1 from rfl, one_mul]
-
 theorem d4_orthogonalCheck_four : orthogonalKernelCheck d4Certificate 4 = true := by
   decide +kernel
 
 theorem d4_orthogonal_four :
     ∀ α ∈ kernelRoots (signMaskChar Tag.D4 4), ∀ β ∈ kernelRoots (signMaskChar Tag.D4 4),
       β = α ∨ β = -α ∨ iform α β = 0 :=
-  orthogonal_of_check d4Certificate_check d4_symmetrizedCartan d4_orthogonalCheck_four
+  orthogonal_of_check CertificateChecks.Batch113.d4Certificate_check d4_symmetrizedCartan d4_orthogonalCheck_four
 
 theorem d4_hclass_four (a b : kernelRoots (signMaskChar Tag.D4 4))
     (hab : (⟦a⟧ : KernelComponent (signMaskChar Tag.D4 4)) = ⟦b⟧) :

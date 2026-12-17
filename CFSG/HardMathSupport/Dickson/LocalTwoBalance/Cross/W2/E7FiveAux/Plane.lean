@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.T1
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E7FiveAux.Steinberg
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcToralityFive
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SteinbergLangSeven
+import CFSG.Shared.HardMathSupport.Timmesfeld.CrossChar.BadThreeLang
 
 public section
 
@@ -22,7 +23,7 @@ section Toral
 
 theorem planesToralBar_E7_five : PlanesToralBar Tag.E7 5 :=
   planesToralBar_five_of_chainBlock
-    (fun _ hγ => EvenOddRadical.iform_self_eq_two (Or.inr (Or.inr (Or.inl rfl))) hγ)
+    (fun _ hγ => Sec6.I1431.excOth_iform_self (Or.inr (Or.inr (Or.inl rfl))) hγ)
     chainBlockToral_E7_four fun _ _ a ha =>
       (rootCharStabilizerSubgroup_eq_kernelReflectionGroup_E7_five a ha).le
 

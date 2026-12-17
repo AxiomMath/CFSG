@@ -85,7 +85,7 @@ theorem pComponent_eq_specialUnitary [Finite K]
   let : Fact p.Prime := ⟨hp⟩
   have hkernelQuasi : CFSG.IsQuasisimple (specialUnitary sigma n) :=
     CatalogueBAlternating.quasisimple_iff_native.mpr
-      (Components.quasisimple_of_equiv (specialUnitaryEquivSUid sigma n)
+      (Open.IsQuasisimple.of_mulEquiv (specialUnitaryEquivSUid sigma n)
         (CatalogueBAlternating.quasisimple_iff_native.mp hquasi))
   obtain ⟨hle, hrestricted⟩ :=
     CatalogueBFixedCentralQuotient.pComponent_in_normal_of_solvable_quotient
@@ -96,7 +96,7 @@ theorem pComponent_eq_specialUnitary [Finite K]
   have htop : J = ⊤ :=
     (Quasisimple.perfect_subnormal_eq_bot_or_eq_top
       (CatalogueBAlternating.quasisimple_iff_native.mp hkernelQuasi) J
-      (Components.chain_of_mathlib_subnormal hrestricted.choose_spec.2.1)).resolve_left
+      (Open.IsSubnormal.of_mathlib hrestricted.choose_spec.2.1)).resolve_left
         (J.nontrivial_iff_ne_bot.mp inferInstance)
   have heq : L = specialUnitary sigma n :=
     le_antisymm hle (Subgroup.subgroupOf_eq_top.mp htop)

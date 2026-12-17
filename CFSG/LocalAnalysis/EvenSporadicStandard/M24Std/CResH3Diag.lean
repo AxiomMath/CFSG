@@ -11,17 +11,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.GroupTheory.WeirSylow
 
 variable {K : Type} [Field K]
 
-theorem exists_primitiveRoot_three (h : UnitaryFieldData 2 1 K) : ∃ ω : K, IsPrimitiveRoot ω 3 := by
-  classical
-  have hfin := h.finite
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Kˣ)
-  have hord : orderOf g = 3 := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_eq_fintype_card, Fintype.card_units,
-      ← Nat.card_eq_fintype_card, h.card]
-    norm_num
-  exact ⟨g, IsPrimitiveRoot.coe_units_iff.mpr (hord ▸ IsPrimitiveRoot.orderOf g)⟩
-
 theorem stdHerm_mulVec_mulVec (h : UnitaryFieldData 2 1 K) {n : ℕ} (A : Matrix (Fin n) (Fin n) K)
     (v w : Fin n → K) :
     stdHerm h n (A.mulVec v) (A.mulVec w) =
@@ -38,7 +27,7 @@ theorem exists_unitary_diag (h : UnitaryFieldData 2 1 K) {n : ℕ} {A : Matrix (
     (hu : (A.map h.bar).transpose * A = 1) (h3 : A ^ 3 = 1) :
     ∃ (P : Matrix (Fin n) (Fin n) K) (d : Fin n → K),
       (P.map h.bar).transpose * P = 1 ∧ A * P = P * diagonal d := by
-  obtain ⟨ω, hω⟩ := exists_primitiveRoot_three h
+  obtain ⟨ω, hω⟩ := StandardType.ggK1As_exists_primitiveRoot h
   have hfin := h.finite
   obtain ⟨b, μ, hbμ, hon⟩ :=
     CFSG.RankThree.PartOne.KCUnitaryPlane.exists_orthonormal_common_eigenbasis h hω

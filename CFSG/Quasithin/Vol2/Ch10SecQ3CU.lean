@@ -76,7 +76,7 @@ theorem eq_one_of_mem_hall_pair
   have hyL : y ∈ Subgroup.normalizer (L : Set G) :=
     mem_normalizer_of_pow_prime h37 h38 hyp hyM hodd hyr
   have hyU : y ∈ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    SecA.le_normalizer_commutator
+    A5.le_normalizer_commutator
       (Subgroup.zpowers_le.mpr (SecA.fsuM_le_normalizer_fsuVM T L I hyM))
       (Subgroup.zpowers_le.mpr hyL) (Subgroup.mem_zpowers y)
   obtain ⟨d₁, hd₁, hd₁N, μ₁, x₁, hμ₁, hd₁'⟩ := exists_mem_hall_torus h37 h38 hyp hF
@@ -95,7 +95,7 @@ theorem eq_one_of_mem_hall_pair
   have hzL : z ∈ Subgroup.normalizer (L : Set G) :=
     mem_normalizer_of_pow_prime h37 h38 hyp hzM hodd hzr
   have hzU : z ∈ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    SecA.le_normalizer_commutator
+    A5.le_normalizer_commutator
       (Subgroup.zpowers_le.mpr (SecA.fsuM_le_normalizer_fsuVM T L I hzM))
       (Subgroup.zpowers_le.mpr hzL) (Subgroup.mem_zpowers z)
   have hzd : z * d' = d' * z := by
@@ -116,7 +116,7 @@ theorem eq_one_of_mem_hall_pair
   have hC2 : ∀ l ∈ CFSG.conjugate L t,
       y * l * y⁻¹ * l⁻¹ ∈ Subgroup.centralizer (fsuVM T L I : Set G) := by
     intro l hl
-    have hl' : t * l * t⁻¹ ∈ L := SecA.mem_conjugate_iff.mp hl
+    have hl' : t * l * t⁻¹ ∈ L := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hl
     have hc : z * (t * l * t⁻¹) * z⁻¹ * (t * l * t⁻¹)⁻¹ ∈ L :=
       L.mul_mem ((Subgroup.mem_normalizer_iff.mp hzL _).mp hl') (L.inv_mem hl')
     have h1 := mem_centralizer_of_fix h37 h38 hyp ht htn hc fun u hu => hfix2 _ hl' u hu
@@ -146,7 +146,7 @@ theorem eq_one_of_prime_not_dvd
     have hn2 : n = 2 := by have := h1.1; omega
     subst hn2
     obtain ⟨-, ⟨F, _, _, hF, ⟨e⟩⟩, -⟩ := h1
-    obtain ⟨f⟩ := CFSG.QuasithinUnique.Setup.Family.SL_two_four_equiv_alternating_five hF
+    obtain ⟨f⟩ := S153D.nonempty_SL_two_four_equiv_alt_five hF
     refine eq_one_of_pow_prime h37 h38 h322 hyp hfaith hB hy hr hr2 hyr ?_
     rw [card_mulAut_of_equiv_A5 (e.trans f)]
     rw [Nat.card_congr e.toEquiv, SecA.card_SL_two_pow hF] at hrL

@@ -91,17 +91,6 @@ private theorem str86_z1_normalIn_conjClosure
   exact ⟨str86_z1_le_conjClosure hI, fun g hg x hx =>
     (Subgroup.mem_normalizer_iff.mp (hHN hg) x).mp hx⟩
 
-private theorem str86_mem_lhat_of_involution
-    {L1 L2 S : Subgroup G} {k m : ℕ} {F : Type} [Field F] [Finite F]
-    (hI : Str86AbHyp L1 L2 S k m F) {t : G} (htP : t ∈ P1 L1 L2 S)
-    (htQ : t ∉ Q1 L1 L2 S) (ht2 : t * t = 1) : t ∈ L1 ⊔ S := by
-  have ht1 : t ≠ 1 := fun h => htQ (h ▸ (Q1 L1 L2 S).one_mem)
-  have hord : orderOf t = 2 := orderOf_eq_prime (by rw [pow_two]; exact ht2) ht1
-  have hX2 : IsPGroup 2 (Subgroup.zpowers t) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hord, pow_one])
-  exact (str86_le_lhat_of_isPGroup hI hX2).1 (Subgroup.zpowers_le.mpr htP)
-    (Subgroup.mem_zpowers t)
-
 private theorem str86_isSzU3Quot_lhat
     {L1 L2 S : Subgroup G} {k m : ℕ} {F : Type} [Field F] [Finite F]
     (hI : Str86AbHyp L1 L2 S k m F) :
@@ -141,7 +130,7 @@ private theorem str86_between_z1_conjClosure_count_ne_zero
       (by rw [Subgroup.normalizer_eq_top]; exact le_top)
       (str86_z1_le_conjClosure hI)
       (D14.exists_pow_mem_of_isPGroup (str86_conjClosure_isPGroup hI hZQ) le_rfl) h5 h6
-    rwa [D14.oTwoUpper_oTwoUpper] at h
+    rwa [Vol2.Ch10.SecB.oTwoUpper_oTwoUpper'] at h
   apply str86_commutator_conjClosure_ne_bot hI hZQ
   exact le_bot_iff.mp hbot
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GS82PumpP1SporSmall
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafSpor
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.AltSevenNotLie
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1SporLie
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafBasic
 
 public section
 
@@ -132,9 +133,9 @@ theorem comp_data (hMcard : Nat.card Open.MonsterY443Derived = Open.monsterOrder
         CatFC.SporadicInnerRow s (Nat.card (P ⧸ Open.fusionZStar P))) ∧
       (σ ∉ (MulAut.conj : S →* MulAut S).range →
         CatFC.SporadicOuterRow s (Nat.card (P ⧸ Open.fusionZStar P))) := by
-  have hσ2 := SporSmall.orderOf_eq_two h
+  have hσ2 := GrSLit.L34Sec5S.orderOf_eq_two_of_properFixedComponent h
   have hcore := oddCore_fixedSubgroup_eq_bot_of_mulAut hna
-    (mulAut_oddCore_eq_bot_of_sporadicOddCoreFree hfree hna e) hσ2
+    (HarrisLit.N36.mulAut_oddCore_eq_bot hfree hna e) hσ2
   obtain ⟨hcomp, ⟨eZ⟩⟩ := h.isComponent_of_oddCore hcore
   rw [Nat.card_congr eZ.toEquiv]
   exact CatFC.sporadic_comp_order hMcard inferInstance hna e hσ2 hcomp
@@ -181,9 +182,9 @@ theorem false_of_he {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
       GrSLit.HeldFix.not_isPComponent_centralizer_heT1P S
       inferInstance hna ⟨e⟩ σ h.1 P h.2.1 h.2.2.1 h.2.2.2 with hL34 | hA7
   · exact hnot (Or.inl ⟨.PSL, 3, 2,
-      SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hL34, hL34⟩)
+      LieModel.admissible hL34, hL34⟩)
   · exact CatFC.not_lieModel_of_alt7 CatLeafProof.lieOrderFormulasInput
-      (SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hL) hL hA7
+      (LieModel.admissible hL) hL hA7
 
 end He
 

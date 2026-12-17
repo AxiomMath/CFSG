@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsIrr
 public import CFSG.Quasithin.Background.B1MoreQuot
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -22,29 +23,6 @@ open CFSG.LocalAnalysis.UniquenessCase CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open scoped commutatorElement
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-omit [Finite W] in
-theorem f4f_le_stabSub {X : Subgroup (MulAut W)} {U : Subgroup W} (h : StableUnder X U) :
-    X ≤ stabSub U := by
-  intro x hx
-  rw [mem_stabSub]
-  intro u
-  exact ⟨fun hu => by simpa using h x⁻¹ (X.inv_mem hx) (x u) hu, fun hu => h x hx u hu⟩
-
-omit [Finite W] in
-theorem f4f_stableUnder_sup {A B : Subgroup (MulAut W)} {C : Subgroup W}
-    (hA : StableUnder A C) (hB : StableUnder B C) : StableUnder (A ⊔ B) C := by
-  intro x hx
-  have hx' : x ∈ stabSub C := sup_le (f4f_le_stabSub hA) (f4f_le_stabSub hB) hx
-  rw [mem_stabSub] at hx'
-  intro u hu
-  exact (hx' u).mpr hu
-
-omit [Finite W] in
-theorem f4f_stableUnder_bot (X : Subgroup (MulAut W)) : StableUnder X ⊥ := by
-  intro x _ u hu
-  rw [Subgroup.mem_bot] at hu ⊢
-  rw [hu, map_one]
 
 omit [Finite W] in
 theorem f4f_inf_fixV_eq_bot {A B : Subgroup (MulAut W)}
@@ -92,26 +70,6 @@ theorem f4f_map_le_of_stable {K' : Subgroup (MulAut W)} {M R : Subgroup W}
   exact hK'R k hk v (hMR hv)
 
 omit [Finite W] in
-theorem f4f_map_inv_map (k : MulAut W) (M : Subgroup W) :
-    (M.map k.toMonoidHom).map (k⁻¹).toMonoidHom = M := by
-  rw [Subgroup.map_map]
-  have hcomp : (k⁻¹).toMonoidHom.comp k.toMonoidHom = MonoidHom.id W := by
-    ext x
-    simp
-  rw [hcomp, Subgroup.map_id]
-
-omit [Finite W] in
-theorem f4f_map_inv_map' (k : MulAut W) (M : Subgroup W) :
-    (M.map (k⁻¹).toMonoidHom).map k.toMonoidHom = M := by
-  simpa using f4f_map_inv_map (k⁻¹) M
-
-omit [Finite W] in
-theorem f4f_rk_map (k : MulAut W) (M : Subgroup W) :
-    rk ↥(M.map k.toMonoidHom) = rk ↥M := by
-  unfold rk
-  rw [Subgroup.card_map_of_injective k.injective]
-
-omit [Finite W] in
 theorem f4f_map_irr {K K' : Subgroup (MulAut W)} {M : Subgroup W}
     (hKK' : ∀ a ∈ K, ∀ b ∈ K', a * b = b * a) (hirr : IsIrrOn K M ⊥)
     {k : MulAut W} (hk : k ∈ K') : IsIrrOn K (M.map k.toMonoidHom) ⊥ := by
@@ -133,13 +91,13 @@ theorem f4f_map_irr {K K' : Subgroup (MulAut W)} {M : Subgroup W}
   have hJ'le : J.map (k⁻¹).toMonoidHom ≤ M := by
     calc J.map (k⁻¹).toMonoidHom ≤ (M.map k.toMonoidHom).map (k⁻¹).toMonoidHom :=
           Subgroup.map_mono hJle
-      _ = M := f4f_map_inv_map k M
+      _ = M := map_map_inv k M
   rcases hirr.2.2.2 (J.map (k⁻¹).toMonoidHom) hJ'stab bot_le hJ'le with h | h
   · left
-    have h1 : J = (J.map (k⁻¹).toMonoidHom).map k.toMonoidHom := (f4f_map_inv_map' k J).symm
+    have h1 : J = (J.map (k⁻¹).toMonoidHom).map k.toMonoidHom := (map_inv_map k J).symm
     rw [h1, h, Subgroup.map_bot]
   · right
-    have h1 : J = (J.map (k⁻¹).toMonoidHom).map k.toMonoidHom := (f4f_map_inv_map' k J).symm
+    have h1 : J = (J.map (k⁻¹).toMonoidHom).map k.toMonoidHom := (map_inv_map k J).symm
     rw [h1, h]
 
 omit [Finite W] in
@@ -219,18 +177,12 @@ theorem f4f_inf_eq_bot_of_irr {K : Subgroup (MulAut W)} {A B : Subgroup W}
   · exfalso
     exact hne (eq_of_le_of_card_ge (h ▸ inf_le_right) (le_of_eq hcard.symm))
 
-theorem f4f_rk_sup_of_inf_bot {A B : Subgroup W} (h : A ⊓ B = ⊥) :
-    rk ↥(A ⊔ B) = rk ↥A + rk ↥B := by
-  have h1 := rk_sup_add_rk_inf A B
-  rw [h, rk_bot, add_zero] at h1
-  exact h1
-
 theorem f4f_indep_of (hW : ∀ w : W, w ^ 2 = 1) {A B C R : Subgroup W}
     (_hAB : A ⊓ B = ⊥) (_hAC : A ⊓ C = ⊥) (hBC : B ⊓ C = ⊥)
     (hrkA : rk ↥A = 3) (hrkB : rk ↥B = 3) (hrkC : rk ↥C = 3)
     (hsup : A ⊔ B ⊔ C = R) (hrkR : rk ↥R = 9) : A ⊓ (B ⊔ C) ≤ ⊥ := by
   have hBCsup : rk ↥(B ⊔ C) = 6 := by
-    rw [f4f_rk_sup_of_inf_bot hBC, hrkB, hrkC]
+    rw [Inputs1719.MultSpace.rk_sup_of_disjoint hBC, hrkB, hrkC]
   have hsup' : A ⊔ (B ⊔ C) = R := by rw [← sup_assoc]; exact hsup
   have h1 := rk_sup_add_rk_inf A (B ⊔ C)
   rw [hsup', hrkA, hBCsup, hrkR] at h1

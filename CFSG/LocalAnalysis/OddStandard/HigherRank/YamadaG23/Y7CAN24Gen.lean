@@ -8,30 +8,11 @@ namespace CFSG.OddStandard.HigherRank.YamadaG23
 
 open Matrix CFSG.OddStandard.AltStdSmall4.GL62
 
-theorem n24_dg_mem_MS (A : GL (Fin 3) (ZMod 2)) : dg A ∈ MS :=
-  Subgroup.mem_sup_left (Subgroup.mem_sup_left ⟨A, rfl⟩)
-
-theorem n24_z0_mem_MS : z₀ ∈ MS :=
-  Subgroup.mem_sup_left (Subgroup.mem_sup_right (Subgroup.mem_zpowers z₀))
-
 theorem n24_dg_mem_MG (A : GL (Fin 3) (ZMod 2)) : dg A ∈ MG :=
   Subgroup.mem_sup_left (Subgroup.mem_sup_left ⟨A, rfl⟩)
 
 theorem n24_z0_mem_MG : z₀ ∈ MG :=
   Subgroup.mem_sup_left (Subgroup.mem_sup_right (Subgroup.mem_zpowers z₀))
-
-theorem n24_cGL_mem_MS : cGL ∈ MS := by
-  let A0 : GL (Fin 3) (ZMod 2) :=
-    ⟨!![0, 0, 1; 0, 1, 0; 1, 0, 0], !![0, 0, 1; 0, 1, 0; 1, 0, 0], by decide, by decide⟩
-  let A1 : GL (Fin 3) (ZMod 2) :=
-    ⟨!![1, 1, 0; 0, 1, 0; 0, 1, 1], !![1, 1, 0; 0, 1, 0; 0, 1, 1], by decide, by decide⟩
-  have e : cGL = (dg A0 * z₀) * gS * (dg A1 * z₀) * gS * dg A0 := by
-    refine Units.ext ?_
-    decide
-  rw [e]
-  have hS : gS ∈ MS := Subgroup.mem_sup_right (Subgroup.mem_zpowers gS)
-  exact MS.mul_mem (MS.mul_mem (MS.mul_mem (MS.mul_mem (MS.mul_mem (n24_dg_mem_MS A0)
-    n24_z0_mem_MS) hS) (MS.mul_mem (n24_dg_mem_MS A1) n24_z0_mem_MS)) hS) (n24_dg_mem_MS A0)
 
 theorem n24_cGL_mem_MG : cGL ∈ MG := by
   let A0 : GL (Fin 3) (ZMod 2) :=

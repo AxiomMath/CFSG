@@ -17,6 +17,7 @@ public import CFSG.RankThree.PartOne.KS.PKit
 public import Certificates.Certificate188002Base
 public import CFSG.Certificates.Kernel.Spor.RawSlSound
 public import Mathlib
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -28,20 +29,6 @@ open CFSG.RankThree.PartTwo.Sec4.Item434U38 CFSG.Certificates.Kernel.U38 CFSG.KC
   CFSG.KS.Prim CFSG.KS.Raw CFSG.KC.BfsPin CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
   CFSG.RankThree.Native GF64
 
-theorem fold_other (f : Nat → Nat) (p : Nat) :
-    ∀ (L : List Nat) (t : Array Nat), (∀ j ∈ L, f j ≠ p) →
-      (L.foldl (fun t i => t.set! (f i) i) t)[p]! = t[p]!
-  | [], _, _ => rfl
-  | x :: L, t, h => by
-    rw [List.foldl_cons, fold_other f p L _ (fun j hj => h j (List.mem_cons_of_mem x hj))]
-    have hx := h x List.mem_cons_self
-    simp [Array.set!_eq_setIfInBounds, getElem!_def, hx]
-
-theorem fold_size (f : Nat → Nat) :
-    ∀ (L : List Nat) (t : Array Nat), (L.foldl (fun t i => t.set! (f i) i) t).size = t.size
-  | [], _ => rfl
-  | x :: L, t => by rw [List.foldl_cons, fold_size f L, Array.size_set!]
-
 theorem foldl_set_get (f : Nat → Nat) :
     ∀ (L : List Nat) (t : Array Nat), (L.map f).Nodup → (∀ i ∈ L, f i < t.size) →
       ∀ i ∈ L, (L.foldl (fun t i => t.set! (f i) i) t)[f i]! = i
@@ -50,7 +37,7 @@ theorem foldl_set_get (f : Nat → Nat) :
     rw [List.map_cons, List.nodup_cons] at hnd
     rw [List.foldl_cons]
     rcases List.mem_cons.1 hi with rfl | hi
-    · rw [fold_other f (f i) L _ (fun j hj e => hnd.1 (List.mem_map.2 ⟨j, hj, e⟩))]
+    · rw [CFSG.fold_other f (f i) L _ (fun j hj e => hnd.1 (List.mem_map.2 ⟨j, hj, e⟩))]
       have hs := hlt i List.mem_cons_self
       simp [Array.set!_eq_setIfInBounds, hs]
     · exact foldl_set_get f L _ hnd.2
@@ -130,7 +117,7 @@ theorem gensO_get {k : Nat} (hk : k < 9) : gensO[k]! = unpack 513 10 (PF k) := b
   exact permArr_eq (by omega)
 
 theorem unpack_get' {P i : Nat} (hi : i < 513) : (unpack 513 10 P)[i]! = pg 10 (mask 10) P i :=
-  CFSG.KC.Misc.PairCount.unpack_get hi
+  SporSch.unpack_getT hi
 
 theorem genAll {k : Nat} (hk : k < 7) : (List.range 513).all (actK k) = true := by
   match k, hk with
@@ -171,15 +158,6 @@ theorem binds : Binds 513 10 U38C.S 11 4 U38C.BP strong3 base3 := by
 theorem words_eq : words3 = CFSG.Sporadic.Schreier.Co3.Native.wordsArr 7 11 d3 :=
   wordsArr_eq (by decide +kernel) (by norm_num) (by decide +kernel) (by decide +kernel)
 
-theorem allLt_iff' {n : Nat} {p : Nat → Bool} : allLt n p = true ↔ ∀ i < n, p i = true := by
-  unfold allLt
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h i hi
-    simpa using h ⟨i, hi⟩ (List.mem_finRange _)
-  · intro h i _
-    exact h i.1 i.2
-
 theorem permF_at {k : Nat} (hk : k < 9) :
     permOK 513 10 (mask 10) (513 * 10) (PF k) (pinv (PF k)) = true ∧ cn (PF k) = true ∧
       cn (pinv (PF k)) = true := by
@@ -212,14 +190,14 @@ theorem chain : Certificates.Cert188002Chain := by
     exact rawChainK_sound binds U38C.head U38C.hl hNS U38C.hs
   · rw [rawOrbitSizesK_sound binds perm U38C.hl]
     exact orbs
-  · refine allLt_iff'.2 fun k hk => ?_
+  · refine CFSG.Monster.B.Co2.allLt_iff.2 fun k hk => ?_
     rw [gensO_get hk]
     obtain ⟨h1, -, -⟩ := permF_at hk
     obtain ⟨e1, i1⟩ := invEqK_sound h1
     unfold validA
     rw [e1]
     exact i1
-  · refine allLt_iff'.2 fun a ha => allLt_iff'.2 fun i hi => ?_
+  · refine CFSG.Monster.B.Co2.allLt_iff.2 fun a ha => CFSG.Monster.B.Co2.allLt_iff.2 fun i hi => ?_
     obtain ⟨s1, s2, c1, c2⟩ := siftC_at ha hi
     obtain ⟨g1, gc, gic⟩ := permF_at (k := 7 + a) (by omega)
     obtain ⟨-, yc, -⟩ := permF_at (k := i) (by omega)

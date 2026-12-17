@@ -157,3 +157,23 @@ theorem y54_R2_relIndex (c : Ctx5 G L) (hH : F33Hyp c.s c.e) :
   omega
 
 end CFSG.OddStandard.HigherRank.YamadaG23
+
+end
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.Open
+open CFSG.OddStandard.HigherRank.G2Three
+open CFSG.OddStandard.HigherRank.G2Three.Sec1
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public theorem y7c_card_M3 (c : Ctx5 G L) (hH : F33Hyp c.s c.e) : Nat.card ↥(M3 c.s) = 2 ^ 6 := by
+  have hF : c.s.fr.F ≤ M3 c.s := (y54_M3_cand c hH).1
+  have h := Subgroup.relIndex_mul_card (H := c.s.fr.F) (K := M3 c.s)
+  rw [inf_of_le_left hF] at h
+  rw [y54_M3_relIndex c hH, (y54_F_isE3 hH).2] at h
+  rw [← h]
+  norm_num
+
+end CFSG.OddStandard.HigherRank.YamadaG23

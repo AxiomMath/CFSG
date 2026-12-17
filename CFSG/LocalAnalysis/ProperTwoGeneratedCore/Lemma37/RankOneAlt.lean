@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankOneQuaternion
+import CFSG.Shared.Open.Catalog
 
 public section
 

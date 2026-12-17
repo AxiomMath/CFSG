@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.J1.HSeven
 public import CFSG.Walter.J1.BenderLemma
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,7 +22,7 @@ theorem eq_of_commute_three (Q : Sylow 2 G) {x : G}
   have hsK : s ∈ K := ⟨hsQ, Subgroup.mem_centralizer_singleton_iff.mpr hsx⟩
   have hs'K : s' ∈ K := ⟨hs'Q, Subgroup.mem_centralizer_singleton_iff.mpr hs'x⟩
   rw [eq_zpowers_of_card_prime Nat.prime_two hK hsK hs1] at hs'K
-  have hs2 : orderOf s = 2 := orderOf_eq_two_iff.mpr ⟨h.mul_self_of_mem_sylow' Q hsQ, hs1⟩
+  have hs2 : orderOf s = 2 := orderOf_two_iff.mpr ⟨h.mul_self_of_mem_sylow' Q hsQ, hs1⟩
   rcases (mem_zpowers_of_orderOf_eq_two hs2).mp hs'K with h1 | h1
   · exact absurd h1 hs'1
   · exact h1.symm
@@ -57,13 +58,13 @@ theorem ncard_orderOf_six_eq (Q : Sylow 2 G) :
       refine h.eq_of_commute_three Q (H.pow_mem hyH 4) (h4 y hy)
         (mem_sylow_of_orderOf_eq_two Q (H.pow_mem hyH 3) (h3 y hy))
         (mem_sylow_of_orderOf_eq_two Q (H.pow_mem hy'H 3) (h3 y' hy'))
-        (orderOf_eq_two_iff.mp (h3 y hy)).2 (orderOf_eq_two_iff.mp (h3 y' hy')).2
+        (orderOf_two_iff.mp (h3 y hy)).2 (orderOf_two_iff.mp (h3 y' hy')).2
         (by rw [← pow_add, ← pow_add, add_comm]) ?_
       rw [hyy', ← pow_add, ← pow_add, add_comm]
     rw [← hy7 y hy, ← hy7 y' hy', hyy', hs]
   · rintro x ⟨hxH, hx⟩
     obtain ⟨s, hsQ, hs1, hsx⟩ := h.exists_commute_three Q hxH hx
-    have hs2 : orderOf s = 2 := orderOf_eq_two_iff.mpr ⟨h.mul_self_of_mem_sylow' Q hsQ, hs1⟩
+    have hs2 : orderOf s = 2 := orderOf_two_iff.mpr ⟨h.mul_self_of_mem_sylow' Q hsQ, hs1⟩
     have hcomm : Commute x s := hsx.symm
     refine ⟨x * s, ⟨H.mul_mem hxH (Subgroup.le_normalizer hsQ), ?_⟩, ?_⟩
     · rw [hcomm.orderOf_mul_eq_mul_orderOf_of_coprime (by rw [hx, hs2]; norm_num), hx, hs2]

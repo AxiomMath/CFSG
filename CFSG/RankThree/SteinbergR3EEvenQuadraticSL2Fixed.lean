@@ -163,8 +163,7 @@ theorem even_quadratic_semilinear_SL2_fixed_matrix_group (K K₂ : Type u) [Fiel
       have hentry : ∀ i j, ∃ b : K, algebraMap K K₂ b = (B : Matrix (Fin 2) (Fin 2) K₂) i j := by
         intro i j
         have h := congrArg (fun C : SL(2, K₂) => (C : Matrix (Fin 2) (Fin 2) K₂) i j) hB
-        simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
-          RingEquiv.coe_toRingHom] at h
+        simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at h
         exact (hfix _).mp h
       choose b hb using hentry
       have hmat : (algebraMap K K₂).mapMatrix (Matrix.of b) = (B : Matrix (Fin 2) (Fin 2) K₂) := by
@@ -176,8 +175,7 @@ theorem even_quadratic_semilinear_SL2_fixed_matrix_group (K K₂ : Type u) [Fiel
       exact ⟨⟨Matrix.of b, hdet⟩, Subtype.ext hmat⟩
     · rintro ⟨C, rfl⟩
       ext i j
-      simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
-        RingEquiv.coe_toRingHom]
+      simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
       exact (hfix _).mpr ⟨_, rfl⟩
   have hFix : (semilinearConj M σ).eqLocus (MonoidHom.id _) =
       (SpecialLinearGroup.map (algebraMap K K₂)).range.map (conjSL P) := by

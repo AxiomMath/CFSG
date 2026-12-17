@@ -1,8 +1,6 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GTriLab
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -65,24 +63,16 @@ public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1952
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate8117
-public import Certificates.Certificate10050
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate18000
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
 
 public section
 
@@ -155,7 +145,7 @@ theorem triCanon_PGL_false_label (hRig : GGLabelRigidInput) {X : Type} [Group X]
     Subgroup.isPerfect_iff.mpr (CFSG.LocalAnalysis.GLTheoremB.glaPComponent_perfect hJ)
   have hE : Nat.card F = (2 ^ f) ^ 2 := by rw [hF.card]; rfl
   have hlam : LargeEvenInLambda2 (⟨.twA, 2, f⟩ : GLALabel) :=
-    Y10GInnUni.largeEvenInLambda2_twA (by omega) le_rfl (fun _ => hf)
+    StandardType.ggTUClA_lambda2_twA (by omega) le_rfl (fun _ => hf)
   have hGH : GGHasLabel (⟨.twA, 2, f⟩ : GLALabel)
       (CFSG.Assembly.LowTwoRank.StatedProj (StatedSU 3 (2 ^ f) F)) :=
     Y10GInnUni.ggHasLabel_twA (b := 2) hE (MulEquiv.refl _)

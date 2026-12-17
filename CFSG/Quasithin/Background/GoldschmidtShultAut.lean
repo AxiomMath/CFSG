@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtShultBender
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.GoldschmidtShultLink
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -93,7 +94,7 @@ theorem isSolvable_quotient_of_bender_hull
     have hmem : π ⟨v, hVL hv⟩ ∈ Vb := Subgroup.mem_map_of_mem π hxV
     rw [hbot, Subgroup.mem_bot] at hmem
     have hz : (⟨v, hVL hv⟩ : ↥L) ∈ Z := (QuotientGroup.eq_one_iff _).1 hmem
-    have hone := eq_one_of_mem_odd hZodd hz ⟨1, by simpa using hxsq _ hxV⟩
+    have hone := eq_one_of_two_pow_of_odd_card hZodd hz ⟨1, by simpa using hxsq _ hxV⟩
     have hvone : v = 1 := congrArg (fun y : ↥L => (y : G)) hone
     exact hv1 (Subtype.ext hvone)
   have hSolv := isSolvable_autStab hH.2.2 hVb hVb2
@@ -141,7 +142,7 @@ theorem isSolvable_quotient_of_bender_hull
         group
       rw [hx'2, hx2, one_mul] at e2
       exact e2.symm
-    have hz1 : x⁻¹ * x' = 1 := eq_one_of_mem_odd hZodd hzmem ⟨1, by simpa using hz2⟩
+    have hz1 : x⁻¹ * x' = 1 := eq_one_of_two_pow_of_odd_card hZodd hzmem ⟨1, by simpa using hz2⟩
     have hxe : x' = x := by
       have := mul_left_cancel (a := x⁻¹) (by simpa using hz1 : x⁻¹ * x' = x⁻¹ * x)
       exact this

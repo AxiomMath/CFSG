@@ -4,6 +4,8 @@ public import CFSG.LieType.OutStructureRankFree
 public import CFSG.LieType.OutStructureE6
 public import CFSG.LieType.OutStructureOrthRemaining
 import CFSG.Blueprint.SourceClassicalTransportOrthogonal
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.Basic.Finite.Prod_2
 
 public section
 
@@ -177,7 +179,7 @@ theorem outLift_classical_POmegaMinus_free {n p f : ℕ} {S : Type} [Group S] [F
   have h0 := h
   obtain ⟨⟨-, -, hn4⟩, K, _, _, hK, b, c, hirr, ⟨e⟩⟩ := h0
   have hn1 : 1 ≤ n := by omega
-  have := finite_ringAut K
+  have := Quasithin.Vol2.Ch10Reselect.finite_ringAut K
   have : Fact ℓ.Prime := ⟨hℓ⟩
   obtain ⟨P⟩ : Nonempty (Sylow ℓ (K ≃+* K)) := inferInstance
   have hcard : Nat.card (P : Subgroup (K ≃+* K)) = ℓ ^ (Nat.card (K ≃+* K)).factorization ℓ :=

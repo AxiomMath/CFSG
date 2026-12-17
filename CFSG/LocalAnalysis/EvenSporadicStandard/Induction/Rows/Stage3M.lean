@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Stage3Gen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.MRow
 public import CFSG.Sporadic.GLQ.MonsterTwoRank
 public import CFSG.Sporadic.Bridge.Y443Relabel
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -53,7 +56,7 @@ theorem mPinnedFacts :
         Set ↥(⊤ : Subgroup (Carrier .M))))) = 2 := by
       rw [← Subgroup.card_map_of_injective (centralizer ({u'} : Set _)).subtype_injective,
         hA.2.1, Nat.card_zpowers, hu'2]
-    exact ⟨(card_center_of_mulEquiv' e).symm.trans hZ, (Nat.card_congr e.toEquiv).symm.trans hC⟩
+    exact ⟨(card_center_congr e).symm.trans hZ, (Nat.card_congr e.toEquiv).symm.trans hC⟩
   two_le := by unfold monsterBabyOrder; norm_num
   even_N := by unfold monsterBabyOrder; decide
   lt := by unfold monsterBabyOrder monsterOrder; norm_num
@@ -75,7 +78,7 @@ theorem m_exists_pair :
     le_top, fun k hk => mem_centralizer_singleton_iff.1 hk, ?_⟩
   · rw [MulEquiv.orderOf_eq]; exact ha
   · show 2 * monsterBabyOrder ≤ Nat.card ↥(centralizer ({φ.symm a} : Set _))
-    rw [card_centralizer_map φ.symm a]
+    rw [OddTranspositions.PartThree.card_centralizer_mulEquiv φ.symm a]
     exact hcard.ge
 
 theorem m_fit (G : Type) [Group G] [Finite G] (L K : Subgroup G) (_ : IsSporadic ↥L .M)

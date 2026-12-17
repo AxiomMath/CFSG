@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtE217R4Sub
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -42,19 +43,6 @@ theorem mem_of_pow_nine_mem {X Q : Subgroup G} (hX : IsPGroup 2 X) {b : G} (hb :
   obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime hco
   rw [← hm]
   exact Subgroup.pow_mem _ h9 m
-
-omit [Finite G] in
-theorem exists_pow_mul {B : Subgroup G} {b t : G} (hb : b ∈ B)
-    (ht : t ∈ Subgroup.normalizer (B : Set G)) (n : ℕ) : ∃ b' ∈ B, (b * t) ^ n = b' * t ^ n := by
-  induction n with
-  | zero => exact ⟨1, B.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨b', hb', h⟩ := ih
-    have htn : t ^ n ∈ Subgroup.normalizer (B : Set G) := Subgroup.pow_mem _ ht n
-    refine ⟨b' * (t ^ n * b * (t ^ n)⁻¹),
-      B.mul_mem hb' ((Subgroup.mem_normalizer_iff.1 htn b).1 hb), ?_⟩
-    rw [pow_succ, h]
-    group
 
 theorem false_of_lifted {H T M V B T₀ : Subgroup G} (h : E2.Hyp28 H T M V) (hchar : CharTwo H)
     (hq : (((3 : ℚ) / 2 : ℚ) : WithTop ℚ) ≤ qhatOf (autI h.elem H)) (hV16 : Nat.card V = 2 ^ 4)
@@ -121,11 +109,11 @@ theorem false_of_lifted {H T M V B T₀ : Subgroup G} (h : E2.Hyp28 H T M V) (hc
   have hT₀2 : IsPGroup 2 T₀ := hT2.to_le hT₀T
   have hT₀H₀ : T₀ ≤ H₀ := le_sup_right
   obtain ⟨a₀, ha₀, ha₀Q⟩ : ∃ a ∈ B, a ∉ Q := by
-    refine IsConcreteLE.not_le_iff_exists.1 fun hBQ => ?_
+    refine not_le_iff_exists_mem_notMem.1 fun hBQ => ?_
     have := Subgroup.relIndex_eq_one.2 hBQ
     omega
   have hsyl : IsSylowTwoOf T₀ H₀ := by
-    obtain ⟨P, hP, hTP⟩ := A4.exists_isSylowTwoOf_ge hT₀H₀ hT₀2
+    obtain ⟨P, hP, hTP⟩ := Loc442Q.exists_sylowTwo_ge hT₀H₀ hT₀2
     by_cases hPH : P = H₀
     · exfalso
       have hH2 : IsPGroup 2 H₀ := hPH ▸ hP.2.1
@@ -177,7 +165,7 @@ theorem false_of_lifted {H T M V B T₀ : Subgroup G} (h : E2.Hyp28 H T M V) (hc
     obtain ⟨b, hb, t, ht, rfl⟩ := hH₀mem x hx
     obtain ⟨k, hk⟩ := hT₀2 ⟨t, ht⟩
     have htk : t ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    obtain ⟨b', hb', h⟩ := exists_pow_mul hb (hT₀B ht) (2 ^ k)
+    obtain ⟨b', hb', h⟩ := exists_pow_eq_mul hb (hT₀B ht) (2 ^ k)
     refine ⟨k, ?_⟩
     rw [h, htk, mul_one]
     exact hb'

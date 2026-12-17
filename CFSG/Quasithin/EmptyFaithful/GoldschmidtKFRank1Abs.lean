@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtKFRank
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,7 +33,7 @@ theorem eq_one_of_mem_center_of_cube {L : Subgroup Y} (hperf : Group.IsPerfect �
     (h1 : CFSG.Open.pRank 3 L = 1) {z : ↥L} (hz : z ∈ Subgroup.center ↥L) (hz3 : z ^ 3 = 1) :
     z = 1 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨P, hP⟩ := (isPGroup_zpowers_of_cube hz3).exists_le_sylow
+  obtain ⟨P, hP⟩ := (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hz3).exists_le_sylow
   have hcycP : IsCyclic ↥(P : Subgroup ↥L) :=
     isCyclic_of_isPGroup_of_pRank_eq_one h1 P.isPGroup
   have : IsMulCommutative (P : Subgroup ↥L) :=
@@ -44,20 +47,12 @@ section Sylow
 
 variable {Y : Type} [Group Y] [Finite Y] {L G : Subgroup Y}
 
-omit [Finite Y] in
-theorem normal_subgroupOf_of_le_normalizer (hGN : G ≤ Subgroup.normalizer (L : Set Y)) :
-    (L.subgroupOf G).Normal := by
-  constructor
-  intro n hn g
-  have h := (Subgroup.mem_normalizer_iff.mp (hGN g.2) (n : Y)).mp (Subgroup.mem_subgroupOf.mp hn)
-  exact Subgroup.mem_subgroupOf.mpr h
-
 theorem inf_sylow_ne_bot (hLG : L ≤ G) (hGN : G ≤ Subgroup.normalizer (L : Set Y))
     (hL3 : 3 ∣ Nat.card ↥L) (R : Sylow 3 ↥G) :
     ((R : Subgroup ↥G).map G.subtype) ⊓ L ≠ ⊥ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   intro hbot
-  have hN := normal_subgroupOf_of_le_normalizer hGN
+  have hN := normal_subgroupOf_of_le_normalizer' hGN
   set N : Subgroup ↥G := L.subgroupOf G with hNdef
   have hRN : (R : Subgroup ↥G) ⊓ N = ⊥ := by
     rw [eq_bot_iff]
@@ -84,7 +79,7 @@ theorem inf_sylow_ne_bot (hLG : L ≤ G) (hGN : G ≤ Subgroup.normalizer (L : S
   have h2 := (Nat.Prime.dvd_iff_one_le_factorization Nat.prime_three hcardN).mp hN3
   have h3 : (Nat.card ↥G).factorization 3 =
       (Nat.card ↥N).factorization 3 + N.index.factorization 3 := by
-    rw [← hmul, Nat.factorization_mul hcardN hidx, Finsupp.add_apply]
+    rw [← hmul, Nat.factorization_mul hcardN hidx, add_apply]
   omega
 
 end Sylow

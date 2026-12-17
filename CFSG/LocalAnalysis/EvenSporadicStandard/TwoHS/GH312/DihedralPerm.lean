@@ -3,6 +3,11 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import CFSG.Holt.PermFacts
 public import CFSG.CharacterTheory.Burnside
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral.MemCenterDihedralProdPermIff
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -16,10 +21,6 @@ abbrev altSubgroup : Subgroup (DihedralGroup 4 × Equiv.Perm (Fin 5)) :=
 abbrev dihedralSubgroup : Subgroup (DihedralGroup 4 × Equiv.Perm (Fin 5)) :=
   (⊤ : Subgroup (DihedralGroup 4)).prod ⊥
 
-private theorem card_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  norm_num
-
 private theorem r2_eq_mul_or_self_or_commutator (d : DihedralGroup 4) (hd : d ≠ 1) :
     DihedralGroup.r 2 = d * d ∨ DihedralGroup.r 2 = d ∨
       DihedralGroup.r 2 = d * DihedralGroup.r 1 * d⁻¹ * (DihedralGroup.r 1)⁻¹ := by
@@ -32,35 +33,6 @@ private theorem dvd_sixty_cases {n : ℕ} (h : n ∣ 60) :
   have hle : n ≤ 60 := Nat.le_of_dvd (by norm_num) h
   interval_cases n <;> norm_num at h
   all_goals norm_num
-
-private theorem isSolvable_of_card_pow_mul_pow {G : Type*} [Group G] [Finite G] {p q a b : ℕ}
-    (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (h : Nat.card G = p ^ a * q ^ b) :
-    Group.IsSolvable G := by
-  have := Fintype.ofFinite G
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow hp hq hpq
-    (by rw [← Nat.card_eq_fintype_card]; exact h)
-
-private theorem map_centralizer_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (S : Set A) :
-    (Subgroup.centralizer S).map e.toMonoidHom = Subgroup.centralizer (e '' S) := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro h _ ⟨x, hx, rfl⟩
-    have h' := h x hx
-    apply e.symm.injective
-    rw [map_mul, map_mul, MulEquiv.symm_apply_apply]
-    exact h'
-  · intro h x hx
-    have h' := h (e x) ⟨x, hx, rfl⟩
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact h'
-
-theorem mem_center_dihedral_prod_perm_iff (x : DihedralGroup 4 × Equiv.Perm (Fin 5)) :
-    x ∈ Subgroup.center (DihedralGroup 4 × Equiv.Perm (Fin 5)) ↔
-      x = 1 ∨ x = (DihedralGroup.r 2, 1) := by
-  revert x; decide +kernel
 
 theorem eq_altSubgroup_of_isSimpleGroup (S : Subgroup (DihedralGroup 4 × Equiv.Perm (Fin 5)))
     (hS : IsSimpleGroup S) (hna : ∃ a b : S, a * b ≠ b * a) : S = altSubgroup := by
@@ -130,7 +102,7 @@ theorem eq_altSubgroup_of_isSimpleGroup (S : Subgroup (DihedralGroup 4 × Equiv.
         simpa [φ] using hx1
     have hdvd : Nat.card S' ∣ 60 := by
       have := Subgroup.card_dvd_of_le hSA
-      rwa [card_alternatingGroup_five] at this
+      rwa [card_alternatingGroup_fin_five] at this
     have hcontr : ∀ (_ : Group.IsSolvable S'), False := by
       intro hsolv
       obtain ⟨a, b, hab⟩ := hna'
@@ -138,25 +110,25 @@ theorem eq_altSubgroup_of_isSimpleGroup (S : Subgroup (DihedralGroup 4 × Equiv.
     have hS'card : Nat.card S' = 60 := by
       by_contra hne60
       rcases dvd_sixty_cases hdvd with h | h | h | h | h | h | h | h | h | h | h | h
-      · exact hcontr (isSolvable_of_card_pow_mul_pow (p := 2) (q := 3) (a := 0) (b := 0)
+      · exact hcontr (SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 0) (b := 0)
           Nat.prime_two Nat.prime_three (by norm_num) (by rw [h]; norm_num))
-      · exact hcontr (isSolvable_of_card_pow_mul_pow (p := 2) (q := 3) (a := 1) (b := 0)
+      · exact hcontr (SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 1) (b := 0)
           Nat.prime_two Nat.prime_three (by norm_num) (by rw [h]; norm_num))
-      · exact hcontr (isSolvable_of_card_pow_mul_pow (p := 2) (q := 3) (a := 0) (b := 1)
+      · exact hcontr (SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 0) (b := 1)
           Nat.prime_two Nat.prime_three (by norm_num) (by rw [h]; norm_num))
-      · exact hcontr (isSolvable_of_card_pow_mul_pow (p := 2) (q := 3) (a := 2) (b := 0)
+      · exact hcontr (SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 2) (b := 0)
           Nat.prime_two Nat.prime_three (by norm_num) (by rw [h]; norm_num))
-      · exact hcontr (isSolvable_of_card_pow_mul_pow (p := 2) (q := 5) (a := 0) (b := 1)
+      · exact hcontr (SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 5) (a := 0) (b := 1)
           Nat.prime_two Nat.prime_five (by norm_num) (by rw [h]; norm_num))
-      · exact hcontr (isSolvable_of_card_pow_mul_pow (p := 2) (q := 3) (a := 1) (b := 1)
+      · exact hcontr (SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 1) (b := 1)
           Nat.prime_two Nat.prime_three (by norm_num) (by rw [h]; norm_num))
-      · exact hcontr (isSolvable_of_card_pow_mul_pow (p := 2) (q := 5) (a := 1) (b := 1)
+      · exact hcontr (SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 5) (a := 1) (b := 1)
           Nat.prime_two Nat.prime_five (by norm_num) (by rw [h]; norm_num))
-      · exact hcontr (isSolvable_of_card_pow_mul_pow (p := 2) (q := 3) (a := 2) (b := 1)
+      · exact hcontr (SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 2) (b := 1)
           Nat.prime_two Nat.prime_three (by norm_num) (by rw [h]; norm_num))
-      · exact hcontr (isSolvable_of_card_pow_mul_pow (p := 3) (q := 5) (a := 1) (b := 1)
+      · exact hcontr (SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 3) (q := 5) (a := 1) (b := 1)
           Nat.prime_three Nat.prime_five (by norm_num) (by rw [h]; norm_num))
-      · exact hcontr (isSolvable_of_card_pow_mul_pow (p := 2) (q := 5) (a := 2) (b := 1)
+      · exact hcontr (SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 5) (a := 2) (b := 1)
           Nat.prime_two Nat.prime_five (by norm_num) (by rw [h]; norm_num))
       ·
         have hcard_sub : Nat.card ↥(S'.subgroupOf (alternatingGroup (Fin 5))) = 30 := by
@@ -165,7 +137,7 @@ theorem eq_altSubgroup_of_isSimpleGroup (S : Subgroup (DihedralGroup 4 × Equiv.
           alternatingGroup.isSimpleGroup (by simp : 5 ≤ Nat.card (Fin 5))
         have hidx : (S'.subgroupOf (alternatingGroup (Fin 5))).index = 2 := by
           have hmul := (S'.subgroupOf (alternatingGroup (Fin 5))).card_mul_index
-          rw [hcard_sub, card_alternatingGroup_five] at hmul
+          rw [hcard_sub, card_alternatingGroup_fin_five] at hmul
           omega
         have : (S'.subgroupOf (alternatingGroup (Fin 5))).Normal :=
           ⟨fun n hn g => by
@@ -174,11 +146,11 @@ theorem eq_altSubgroup_of_isSimpleGroup (S : Subgroup (DihedralGroup 4 × Equiv.
           (S'.subgroupOf (alternatingGroup (Fin 5))) with hb | ht
         · rw [hb, Subgroup.card_bot] at hcard_sub
           omega
-        · rw [ht, Subgroup.card_top, card_alternatingGroup_five] at hcard_sub
+        · rw [ht, Subgroup.card_top, card_alternatingGroup_fin_five] at hcard_sub
           omega
       · exact hne60 h
     have hS'eq : S' = alternatingGroup (Fin 5) :=
-      Subgroup.eq_of_le_of_card_ge hSA (by rw [card_alternatingGroup_five, hS'card])
+      Subgroup.eq_of_le_of_card_ge hSA (by rw [card_alternatingGroup_fin_five, hS'card])
     have hSle : S ≤ altSubgroup := by
       intro x hx
       rw [Subgroup.mem_prod]
@@ -193,7 +165,7 @@ theorem eq_altSubgroup_of_isSimpleGroup (S : Subgroup (DihedralGroup 4 × Equiv.
       show Nat.card ↥((⊥ : Subgroup (DihedralGroup 4)).prod
         (alternatingGroup (Fin 5))) = 60
       rw [Nat.card_congr (Subgroup.prodEquiv _ _).toEquiv, Nat.card_prod, Subgroup.card_bot,
-        card_alternatingGroup_five]
+        card_alternatingGroup_fin_five]
     exact Subgroup.eq_of_le_of_card_ge hSle (by rw [hAltcard, hScard])
 
 theorem centralizer_altSubgroup :
@@ -402,7 +374,7 @@ theorem mem_or_altSubgroup_le_of_normal
         · rw [ht]; exact le_top
       have h60M : 60 ≤ Nat.card M := by
         have := Subgroup.card_le_of_le hAM
-        rwa [card_alternatingGroup_five] at this
+        rwa [card_alternatingGroup_fin_five] at this
       have hN8 : Nat.card N ≤ 8 := by
         have := Nat.card_le_card_of_injective f hfinj
         rwa [DihedralGroup.nat_card] at this
@@ -451,7 +423,7 @@ theorem centralizer_comap_altSubgroup :
       simpa using hy
     · intro hc
       exact ⟨e c, hc, e.symm_apply_apply c⟩
-  have hmap := map_centralizer_mulEquiv e.symm
+  have hmap := map_centralizer_set e.symm
     (altSubgroup : Set (DihedralGroup 4 × Equiv.Perm (Fin 5)))
   rw [← hset, ← hmap, centralizer_altSubgroup]
   exact Subgroup.map_equiv_eq_comap_symm e.symm dihedralSubgroup

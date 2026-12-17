@@ -188,7 +188,7 @@ theorem exists_noncube [Finite F] {ω : F} (hω1 : ω ≠ 1) (hω3 : ω ^ 3 = 1)
   exact hω1 (hinj (by simp [hω3]))
 
 theorem rank_eq_zero_imp {N : Matrix (Fin 3) (Fin 3) F} (h : N.rank = 0) : N = 0 := by
-  have h1 : LinearMap.range N.mulVecLin = ⊥ := Submodule.finrank_eq_zero.1 h
+  have h1 : LinearMap.range N.mulVecLin = ⊥ := Submodule.finrank_eq_zero.1 ((Matrix.finrank_range_mulVecLin N).trans h)
   ext i j
   have h2 : N *ᵥ (Pi.single j 1) ∈ LinearMap.range N.mulVecLin := ⟨Pi.single j 1, rfl⟩
   rw [h1, Submodule.mem_bot] at h2
@@ -199,7 +199,8 @@ theorem exists_ker_of_rank_lt {N : Matrix (Fin 3) (Fin 3) F} (h : N.rank < 3) :
     ∃ v : Fin 3 → F, v ≠ 0 ∧ N *ᵥ v = 0 := by
   have h1 := LinearMap.finrank_range_add_finrank_ker N.mulVecLin
   rw [Module.finrank_fin_fun] at h1
-  have h2 : N.rank = Module.finrank F (LinearMap.range N.mulVecLin) := rfl
+  have h2 : N.rank = Module.finrank F (LinearMap.range N.mulVecLin) :=
+    (Matrix.finrank_range_mulVecLin N).symm
   have h3 : 0 < Module.finrank F (LinearMap.ker N.mulVecLin) := by omega
   have hne : LinearMap.ker N.mulVecLin ≠ ⊥ := fun h0 => by
     rw [h0, finrank_bot] at h3
@@ -211,7 +212,8 @@ theorem rank_le_two_of_ker {N : Matrix (Fin 3) (Fin 3) F} {v : Fin 3 → F} (hv 
     (hN : N *ᵥ v = 0) : N.rank ≤ 2 := by
   have h1 := LinearMap.finrank_range_add_finrank_ker N.mulVecLin
   rw [Module.finrank_fin_fun] at h1
-  have h2 : N.rank = Module.finrank F (LinearMap.range N.mulVecLin) := rfl
+  have h2 : N.rank = Module.finrank F (LinearMap.range N.mulVecLin) :=
+    (Matrix.finrank_range_mulVecLin N).symm
   have h3 : 0 < Module.finrank F (LinearMap.ker N.mulVecLin) := by
     rw [Module.finrank_pos_iff_exists_ne_zero]
     exact ⟨⟨v, hN⟩, fun h0 => hv (congrArg Subtype.val h0)⟩
@@ -219,7 +221,8 @@ theorem rank_le_two_of_ker {N : Matrix (Fin 3) (Fin 3) F} {v : Fin 3 → F} (hv 
 
 theorem rank_one_outer {N : Matrix (Fin 3) (Fin 3) F} (h : N.rank = 1) :
     ∃ u v : Fin 3 → F, u ≠ 0 ∧ v ≠ 0 ∧ N = Matrix.vecMulVec u v := by
-  have h1 : Module.finrank F (LinearMap.range N.mulVecLin) = 1 := h
+  have h1 : Module.finrank F (LinearMap.range N.mulVecLin) = 1 :=
+    (Matrix.finrank_range_mulVecLin N).trans h
   obtain ⟨e, he0, he⟩ := finrank_eq_one_iff'.1 h1
   have hcol : ∀ j, ∃ c : F, N *ᵥ (Pi.single j 1) = c • (e : Fin 3 → F) := fun j => by
     obtain ⟨c, hc⟩ := he ⟨N *ᵥ Pi.single j 1, ⟨Pi.single j 1, rfl⟩⟩

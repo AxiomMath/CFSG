@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.SquareSpinMinus
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightSwapGen
 public import CFSG.RankThree.GF2n.Stroth80.Satz5Alg
+import CFSG.Shared.RankThree.Classical.SteinbergBJOrthogonalDerivedCentralizer
 
 public section
 

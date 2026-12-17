@@ -4,6 +4,8 @@ public import CFSG.CGT.PushingUpLit.CGT6.EmbEndCfg
 public import CFSG.CGT.PushingUpLit.CGT6.EmbNatBase
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.FourFiveM2
 public import CFSG.CGT.PushingUpLit.CGT6.EmbAltSL
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -55,7 +57,7 @@ theorem YSL.center_eq_bot {Y : Subgroup (MulAut V)} {f : ℕ} (h : YSL Y f) :
   obtain ⟨e⟩ := h
   have h1 : (Subgroup.center ↥Y).map e.toMonoidHom =
       Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (Fq f)) := Subgroup.map_center_eq e
-  rw [sl2_center_eq_bot] at h1
+  rw [center_sl_eq_bot] at h1
   exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h1
 
 theorem not_natOmegaMinus_of_ysl {Y : Subgroup (MulAut V)} {f n : ℕ} (hf : 1 ≤ f) (hn : 1 ≤ n)

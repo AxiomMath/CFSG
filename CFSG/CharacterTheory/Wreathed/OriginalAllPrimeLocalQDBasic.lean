@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.ProjectiveSL2Cover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -80,20 +81,12 @@ theorem center_le_of_even_card [Finite F] (hF : ringChar F ≠ 2)
   · rw [← hbm]
     exact b.2
 
-theorem card_eq_card_map_mul_card_inf {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (B : Subgroup G) : Nat.card B = Nat.card (B.map f) * Nat.card (B ⊓ f.ker : Subgroup G) := by
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (f.domRestrict B).ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange (f.domRestrict B)).toEquiv,
-    MonoidHom.domRestrict_range] at h1
-  rw [h1, MonoidHom.ker_domRestrict, ← Subgroup.inf_subgroupOf_right,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv, inf_comm]
-
 theorem card_eq_two_mul_card_map [Finite F] (hF : ringChar F ≠ 2)
     {B : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)} (hB : Even (Nat.card B)) :
     Nat.card B = 2 * Nat.card (B.map (nativeQuotient F)) := by
   have hker : (nativeQuotient F).ker = Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) := by
     rw [nativeQuotient_ker, center_eq_zpowers_minusIdentity]
-  rw [card_eq_card_map_mul_card_inf (nativeQuotient F) B, hker,
+  rw [LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker (nativeQuotient F) B, hker,
     inf_eq_right.mpr (center_le_of_even_card hF hB), center_card F hF, mul_comm]
 
 theorem ringChar_ne_two_of_card [Finite F] {p f : ℕ} (hpodd : Odd p)

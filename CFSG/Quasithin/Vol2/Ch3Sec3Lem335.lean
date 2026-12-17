@@ -7,6 +7,13 @@ public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Main
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedImage
 public import CFSG.Quasithin.Vol2.Ch3Sec3Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -43,8 +50,8 @@ theorem perfect (h : Setup331 G T M L) : ⁅L, L⁆ = L := perfect_of_mem_cComp 
 
 theorem quasisimple_open (h : Setup331 G T M L) :
     CFSG.Open.IsQuasisimple (↥L ⧸ CFSG.Open.pCore 2 ↥L) :=
-  B1Red.isQuasisimple_to_open (CFSG.LocalCores.isQuasisimple_of_mulEquiv
-    (QuotientGroup.quotientMulEquivOfEq (BlueprintB2.pCore_eq_open_pCore 2 ↥L)) h.Lq)
+  LocalAnalysis.GLTheoremA.T263.DX.open_of_native (CFSG.LocalCores.isQuasisimple_of_mulEquiv
+    (QuotientGroup.quotientMulEquivOfEq (GH74.QTGen4.Recog.G23.open_pCore_eq 2 ↥L)) h.Lq)
 
 theorem charTwo (h : Setup331 G T M L) : CharTwo (L ⊔ T) := by
   obtain ⟨S, hS⟩ := exists_sylow_of_quasithinIsSylowTwo h.sylow
@@ -81,7 +88,7 @@ theorem normalizer_le
     {P : Subgroup G} (hP : P ≠ ⊥) (hP2 : IsPGroup 2 P)
     (hLT : L ⊔ T ≤ Subgroup.normalizer (P : Set G)) : Subgroup.normalizer (P : Set G) ≤ M := by
   have hloc : IsTwoLocal (Subgroup.normalizer (P : Set G)) := ⟨P, hP, hP2, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have := (h.isUniqueM h38 h39).2 M' ⟨hM', hLT.trans hle⟩
   exact this ▸ hle
 
@@ -116,7 +123,7 @@ theorem pCoreOf_ne_bot_of_normal (h : Setup331 G T M L) {X : Subgroup G} (hX : X
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (L ⊔ T)).to_inf_right)
     intro x hx
-    exact mem_normalizer_inf (Subgroup.le_normalizer hx) (hRN (hXH hx))
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx) (hRN (hXH hx))
   intro hbot
   exact hY (le_bot_iff.mp (hbot ▸ hYX))
 
@@ -125,7 +132,7 @@ end Setup331
 theorem stmt3_3_5_of
     (h38 : A38ForSQTKCat) (h39 : A39ForSQTKCat) : Stmt3_3_5 := by
   intro G _ _ T M L h
-  rw [conjClosure_sup_eq]
+  rw [Vol2.Ch10.CW.conjClosure_sup_eq_sup]
   refine ⟨h.eq_normalizer h38 h39, h.isUniqueM h38 h39, ?_⟩
   exact (quasithinGenFitting_eq_pCoreOf_iff (L ⊔ T) 2).mpr h.charTwo
 
@@ -152,13 +159,6 @@ theorem pCoreOf_sup_eq_bot
     pCoreOf 2 (L ⊔ T ⊔ D) = ⊥ := by
   by_contra hne
   exact h.not_D_le (le_sup_right.trans (h.toSetup331.le_of_pCoreOf_ne_bot h38 h39 le_sup_left hne))
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_of_characteristic {C : Subgroup G} (hCT : C ≤ T)
-    (hchar : (C.subgroupOf T).Characteristic) :
-    Subgroup.normalizer (T : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-  have := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (C.subgroupOf T)
-  rwa [Subgroup.map_subgroupOf_eq_of_le hCT] at this
 
 theorem not_le_normalizer_of_characteristic
     (h : Hyp331 G T M L D) (h38 : A38ForSQTKCat)
@@ -199,7 +199,7 @@ theorem isMSPair
     exact not_isSolvable_of_mem_cComp h.toSetup331.mem_cComp
       (Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hLT)
         (Subgroup.inclusion_injective hLT))
-  · exact (F6.pCoreOf_eq_self_of_isPGroup hS.2.1).symm
+  · exact (EmptyFaithfulMultiple.L1547.pCoreOf_eq_self hS.2.1).symm
 
 end Hyp331
 
@@ -207,7 +207,7 @@ theorem stmt3_3_6_of
     (h38 : A38ForSQTKCat) (h39 : A39ForSQTKCat) (hR : RankTwoA38Types) :
     Stmt3_3_6 := by
   intro G _ _ T M L D h
-  rw [conjClosure_sup_eq]
+  rw [Vol2.Ch10.CW.conjClosure_sup_eq_sup]
   refine ⟨h.not_D_le, ⟨h.pCoreOf_sup_eq_bot h38 h39, fun X hX hXH hN =>
     h.not_le_normalizer h38 h39 hX hXH hN⟩, fun C hCT hC hchar =>
     h.not_le_normalizer_of_characteristic h38 h39 hCT hC hchar, fun hr =>
@@ -220,7 +220,7 @@ theorem le_normalizer_vPlus (L T : Subgroup G) :
     T ≤ Subgroup.normalizer (vPlus L T : Set G) := by
   have hTM := le_normalizer_conjClosure_right L T
   have hTZ : T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
-    CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T
+    A5.T_le_centralizer_omegaOneCenter T
   have key : ∀ t ∈ T, ∀ x ∈ vPlus L T, t * x * t⁻¹ ∈ vPlus L T := by
     intro t ht x hx
     have hle : (vPlus L T).map (MulAut.conj t).toMonoidHom ≤ vPlus L T := by
@@ -254,10 +254,10 @@ omit [Finite G] in
 theorem vPlus_eq (L T : Subgroup G) :
     vPlus L T = conjClosure (quasithinOmegaOneCenter T) (L ⊔ T) := by
   refine le_antisymm (conjClosure_mono le_rfl ?_) (conjClosure_le fun x hx z hz => ?_)
-  · rw [← conjClosure_sup_eq]
+  · rw [← Vol2.Ch10.CW.conjClosure_sup_eq_sup]
     exact le_sup_left
   · have hN : L ⊔ T ≤ Subgroup.normalizer (vPlus L T : Set G) := by
-      rw [← conjClosure_sup_eq]
+      rw [← Vol2.Ch10.CW.conjClosure_sup_eq_sup]
       exact sup_le (le_normalizer_conjClosure _ _) (le_normalizer_vPlus L T)
     exact (Subgroup.mem_normalizer_iff.mp (hN hx) z).mp (le_conjClosure _ _ hz)
 
@@ -284,9 +284,9 @@ theorem not_L_le_centralizer
   have hZ1 : Z ≠ ⊥ := quasithinOmegaOneCenter_ne_bot h.sylow.1 h.toSetup331.T_ne_bot
   apply h.not_le_normalizer_of_characteristic h38 h39 hZT hZ1
     (CFSG.QuasithinUnique.L246C127.characteristic_omegaOneCenter T)
-  rw [← conjClosure_sup_eq]
+  rw [← Vol2.Ch10.CW.conjClosure_sup_eq_sup]
   refine sup_le (hMZ.trans (Subgroup.centralizer_le_normalizer _)) ?_
-  exact (CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T).trans
+  exact (A5.T_le_centralizer_omegaOneCenter T).trans
     (Subgroup.centralizer_le_normalizer _)
 
 theorem centralizer_vPlus
@@ -305,14 +305,14 @@ theorem not_thompsonJ_le
   have hCT := (h.centralizer_vPlus h38 h39).2.1
   have hJR : thompsonJ T ≤ pCoreOf 2 (L ⊔ T) := by
     rw [← hCT]
-    exact le_inf (C1GN.thompsonJ_le T) hJ
+    exact le_inf (Setup.Campbell.thompsonJ_le_self' T) hJ
   have hRT : pCoreOf 2 (L ⊔ T) ≤ T := pCoreOf_le_of_isSylowTwoOf h.toSetup331.isSylowTwoOf
-  have heq : thompsonJ (pCoreOf 2 (L ⊔ T)) = thompsonJ T := B6.thompsonJ_eq_of_le hJR hRT
+  have heq : thompsonJ (pCoreOf 2 (L ⊔ T)) = thompsonJ T := GammaExtra.thompsonJ_eq_of_le hJR hRT
   have hN : L ⊔ T ≤ Subgroup.normalizer (thompsonJ T : Set G) := by
     rw [← heq]
     exact (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ T)).trans
       (normalizer_le_normalizer_thompsonJ _)
-  exact h.not_le_normalizer_of_characteristic h38 h39 (C1GN.thompsonJ_le T)
+  exact h.not_le_normalizer_of_characteristic h38 h39 (Setup.Campbell.thompsonJ_le_self' T)
     (CFSG.QuasithinUnique.Setup.thompsonJ_ne_bot h.sylow.1 h.toSetup331.T_ne_bot)
     (CFSG.QuasithinUnique.Setup.characteristic_thompsonJ T) hN
 
@@ -351,7 +351,7 @@ theorem vPlus_decomp (h : Hyp331 G T M L D) :
   have h1 : ⁅V, Mp⁆ = W₀ := by
     refine le_antisymm ?_ (Subgroup.commutator_mono hZV le_rfl)
     calc ⁅V, Mp⁆ ≤ ⁅Z ⊔ W₀, Mp⁆ := Subgroup.commutator_mono hVZW le_rfl
-      _ ≤ ⁅Z, Mp⁆ ⊔ W₀ := commutator_sup_le_of_le_normalizer hZW₀ hMW₀
+      _ ≤ ⁅Z, Mp⁆ ⊔ W₀ := commutator_sup_le_sup hZW₀ hMW₀
       _ = W₀ := sup_idem _
   refine ⟨h1, ?_⟩
   set W := ⁅V, Mp⁆ with hW
@@ -359,11 +359,11 @@ theorem vPlus_decomp (h : Hyp331 G T M L D) :
   have hMV : Mp ≤ Subgroup.normalizer (V : Set G) := le_normalizer_conjClosure _ _
   have hWV : W ≤ V := commutator_le_left_of_le_normalizer hMV
   have hTW : T ≤ Subgroup.normalizer (W : Set G) := fun t ht =>
-    mem_normalizer_commutator (hTV ht) (le_normalizer_conjClosure_right L T ht)
+    mem_normalizer_commutator_of_mem (hTV ht) (le_normalizer_conjClosure_right L T ht)
   have hMW : Mp ≤ Subgroup.normalizer (W : Set G) := Subgroup.normalizer_commutator_ge_right _ _
   have hTZ : ∀ t ∈ T, ∀ z ∈ Z, t * z = z * t := fun t ht z hz =>
     (Subgroup.mem_centralizer_iff.mp
-      (CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T ht) z hz).symm
+      (A5.T_le_centralizer_omegaOneCenter T ht) z hz).symm
   have hVcomm : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb => by
     have := hVe.1
     exact setLike_mul_comm ha hb
@@ -391,7 +391,7 @@ theorem vPlus_decomp (h : Hyp331 G T M L D) :
     exact ⟨z, hz, w, hw, rfl⟩
   have hHW : ∀ x ∈ L ⊔ T, ∀ v ∈ V, x * v * x⁻¹ * v⁻¹ ∈ W := by
     intro x hx v hv
-    rw [← conjClosure_sup_eq] at hx
+    rw [← Vol2.Ch10.CW.conjClosure_sup_eq_sup] at hx
     have hx' : x ∈ (Mp : Set G) * (T : Set G) := by
       rw [← Subgroup.coe_mul_of_right_le_normalizer_left Mp T
         (le_normalizer_conjClosure_right L T)]
@@ -441,7 +441,7 @@ theorem vPlus_decomp (h : Hyp331 G T M L D) :
       rw [Subgroup.mem_centralizer_iff]
       intro m hm
       have hmH : m ∈ L ⊔ T := by
-        rw [← conjClosure_sup_eq]
+        rw [← Vol2.Ch10.CW.conjClosure_sup_eq_sup]
         exact Subgroup.mem_sup_left hm
       have := hcH m hmH
       calc m * c = m * c * m⁻¹ * m := by group
@@ -466,11 +466,11 @@ theorem stmt3_3_7_of
   have hred := (Hyp331.vPlus_reduced h.toSetup331).2.2
   have hC := h.centralizer_vPlus h38 h39
   refine ⟨?_, ?_, ?_, h.vPlus_decomp⟩
-  · rw [conjClosure_sup_eq]
+  · rw [Vol2.Ch10.CW.conjClosure_sup_eq_sup]
     exact ⟨hC.2.2, hC.2.1⟩
-  · rw [conjClosure_sup_eq]
+  · rw [Vol2.Ch10.CW.conjClosure_sup_eq_sup]
     exact ⟨h.not_thompsonJ_le h38 h39, h.isFFModule h38 h39⟩
-  · rw [conjClosure_sup_eq]
+  · rw [Vol2.Ch10.CW.conjClosure_sup_eq_sup]
     obtain ⟨hVH, hR⟩ := isTwoReducedIn_iff_isPrimeReduced_subgroupOf.mp hred
     exact ⟨hVH, hR, CFSG.QuasithinUnique.Setup.pCoreOf_autOn_eq_bot hred⟩
 
@@ -488,7 +488,7 @@ theorem stmt3_3_9_of : Stmt3_3_9 := by
     rw [← Subgroup.coe_mul_of_right_le_normalizer_left]
     · exact hzV
     · intro c hc
-      exact mem_normalizer_commutator
+      exact mem_normalizer_commutator_of_mem
         (Hyp331.le_normalizer_vPlus L T ((B2F.omegaOneCenter_le_inf_centralizer T hc.1).1))
         (Subgroup.centralizer_le_normalizer _ hc.2)
   obtain ⟨w, hw, c, hc, rfl⟩ := hzV'

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Fischer.Classification.Orthogonal3.Refl
 public import CFSG.Fischer.Classification.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

@@ -12,13 +12,7 @@ public import CFSG.Fischer.Uniq.CompTau
 public import CFSG.LieType.Chevalley.C2E6ExactRootRestrictions
 public import CFSG.LieType.Chevalley.C2E6StandardFixedBorelOrder
 public import CFSG.LieType.Chevalley.C2E6StandardLeviFactors
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpExclusion
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
@@ -29,9 +23,13 @@ public import CFSG.Open.MonsterY443Defs
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralizer
 public import CFSG.RankThree.PartOne.KC.SymplecticSubfieldRadical
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Order.Hom.PowersetCard
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
 
 public section
 
@@ -169,10 +167,6 @@ section Involutions
 
 variable {K : Type} [Field K]
 
-theorem pinnedX_highRoot_one_ne_one : pinnedX TwistTag.E6.tag K e6HighestRoot 1 ≠ 1 := fun h =>
-  one_ne_zero (pinnedX_injective (τ := TwistTag.E6.tag) (R := K) e6HighestRoot
-    (h.trans (pinnedX_zero (τ := TwistTag.E6.tag) (R := K) e6HighestRoot).symm))
-
 theorem twistedE6ClassU_ne_one : twistedE6ClassU K ≠ 1 := by
   intro hu
   obtain ⟨hU, hU', -⟩ := isRoot_twistedE6ClassRoots
@@ -193,7 +187,7 @@ theorem twistedE6ClassU_ne_one : twistedE6ClassU K ≠ 1 := by
 
 theorem stdRep_ne_one (κ : Fin 2) : stdRep K κ ≠ 1 := by
   fin_cases κ
-  · exact pinnedX_highRoot_one_ne_one
+  · exact E6SecondGraphFixed.pinnedX_e6HighestRoot_one_ne_one
   · exact twistedE6ClassU_ne_one
 
 theorem stdRep_sq [CharP K 2] (κ : Fin 2) : stdRep K κ ^ 2 = 1 := by
@@ -204,24 +198,13 @@ theorem stdRep_sq [CharP K 2] (κ : Fin 2) : stdRep K κ ^ 2 = 1 := by
 theorem orderOf_stdRep [CharP K 2] (κ : Fin 2) : orderOf (stdRep K κ) = 2 :=
   orderOf_eq_prime (stdRep_sq κ) (stdRep_ne_one κ)
 
-theorem orderOf_conj_eq_two {G : Type*} [Group G] {s : G} (hs : orderOf s = 2) (n : G) :
-    orderOf (n * s * n⁻¹) = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine orderOf_eq_prime ?_ fun h => ?_
-  · rw [conj_pow, ← hs, pow_orderOf_eq_one, mul_one, mul_inv_cancel]
-  · have h1 : s = 1 := by
-      calc s = n⁻¹ * (n * s * n⁻¹) * n := by group
-        _ = 1 := by rw [h]; group
-    rw [h1, orderOf_one] at hs
-    omega
-
 theorem orderOf_repX [CharP K 2] (κ : Fin 2) : orderOf (repX K κ) = 2 := by
   rw [← conj_repWordX]
-  exact orderOf_conj_eq_two (orderOf_stdRep κ) _
+  exact a2_orderOf_conj_eq_two (orderOf_stdRep κ) _
 
 theorem orderOf_repY [CharP K 2] (κ : Fin 2) : orderOf (repY K κ) = 2 := by
   rw [← conj_repWordY]
-  exact orderOf_conj_eq_two (orderOf_stdRep κ) _
+  exact a2_orderOf_conj_eq_two (orderOf_stdRep κ) _
 
 end Involutions
 
@@ -292,7 +275,7 @@ theorem conj_repX_zero_iff_twoCentral (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) 
           exact hs
       have hsup := S.maximal_isPGroup.eq_of_ge (S.isPGroup.to_sup_of_normal_left' hxp hnorm) le_sup_left
       rw [← hsup]
-      exact mem_sup_right (mem_zpowers x)
+      exact Subgroup.mem_sup_right (mem_zpowers x)
     obtain ⟨a, ha⟩ := MulAction.exists_smul_eq (graphFixedRootGroup TwistTag.E6 K σE.toRingHom) S P
     set y := a * x * a⁻¹ with hydef
     have hmemP : ∀ z, z ∈ (S : Subgroup (graphFixedRootGroup TwistTag.E6 K σE.toRingHom)) →

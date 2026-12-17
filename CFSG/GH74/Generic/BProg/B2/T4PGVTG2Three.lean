@@ -71,7 +71,7 @@ theorem q3Out_g2three {f : ℕ} (hf : 1 ≤ f) : Q3EmptyOut (fun X _ => LieModel
         Nat.card ↥(ReeTag.G2.reeGamma F b) :=
       Nat.card_congr (Φ0.trans (Ψ.trans ((MulEquiv.subgroupCongr hfix).trans Ψ'))).toEquiv
     rw [CFSG.ComponentClassification.LiteratureLocal.G2_card_reeGamma b hK'] at hcC
-    apply PumpupOutOrders.not_sixteen_dvd_ordRee b
+    apply ComponentClassification.GSThmB.P211X.not_sixteen_dvd_ordRee b
     have h16 := hs.sixteen_dvd.trans hs.card_dvd_cent
     rw [hcC] at h16
     exact h16

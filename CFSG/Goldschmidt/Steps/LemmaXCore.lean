@@ -10,6 +10,12 @@ import CFSG.Milestones.OO_odd_order_solvable
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Goldschmidt.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -18,15 +24,6 @@ namespace CFSG.Goldschmidt
 open CFSG.Open CFSG.ComponentClassification
 
 namespace LemmaX
-
-theorem two_dvd_card_of_isQuasisimple {K : Type*} [Group K] [Finite K]
-    (hK : CFSG.Open.IsQuasisimple K) : 2 ∣ Nat.card K := by
-  by_contra h
-  have hodd : Odd (Nat.card K) := Nat.odd_iff.2 (Nat.two_dvd_ne_zero.1 h)
-  have : Group.IsSolvable K := CFSG.Milestones.odd_order_solvable hodd
-  have : Nontrivial K := Quasisimple.nontrivial hK
-  have : Group.IsPerfect K := ⟨hK.1⟩
-  exact Group.IsPerfect.not_isSolvable K ‹_›
 
 theorem layer_structure {Q : Type} [Group Q] [Finite Q] (hO : goldschmidtOddCore Q = ⊥)
     (P : Sylow 2 Q) {B : Subgroup Q} (ha : CFSG.Open.pCore 2 Q ⊔ goldschmidtLayer Q = ⊤)
@@ -53,10 +50,10 @@ theorem layer_structure {Q : Type} [Group Q] [Finite Q] (hO : goldschmidtOddCore
   have hone : ∀ K₂ : Subgroup Q, IsComponentOf K₂ ⊤ → K₂ = K := by
     intro K₂ hK₂
     by_contra hne
-    have hsub := Components.mathlib_subnormal_of_chain hK₂.2.1 Subgroup.IsSubnormal.top
+    have hsub := IsSubnormal.mathlib hK₂.2.1 Subgroup.IsSubnormal.top
     obtain ⟨R, hR⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal P hsub
-    obtain ⟨s, hsR, hs2⟩ := PropHSetup.exists_orderOf_eq_two R.isPGroup
-      (R.ne_bot_of_dvd_card (two_dvd_card_of_isQuasisimple hK₂.2.2))
+    obtain ⟨s, hsR, hs2⟩ := ABGTheoremB.exists_orderOf_eq_two R.isPGroup
+      (R.ne_bot_of_dvd_card (LocalAnalysis.GLTheoremA.I113.two_dvd_card_of_quasisimple hK₂.2.2))
     have hs2' : orderOf (s : Q) = 2 := (Subgroup.orderOf_coe s).trans hs2
     have hsP : (s : Q) ∈ (P : Subgroup Q) := by
       have h1 : (s : Q) ∈ (R : Subgroup K₂).map K₂.subtype := ⟨s, hsR, rfl⟩
@@ -98,7 +95,7 @@ theorem stronglyEmbedded_of {Q : Type} [Group Q] [Finite Q] (P : Sylow 2 Q) {B J
     intro x hxJ hx2
     have hxsq : x ^ 2 = 1 := hx2 ▸ pow_orderOf_eq_one x
     have hx2' : x ^ 2 ^ 1 = 1 := by rw [pow_one]; exact hxsq
-    obtain ⟨m, hm⟩ := exists_conj_mem_sylow P hx2'
+    obtain ⟨m, hm⟩ := exists_conj_mem_of_pow P hx2'
     have hmB : m * x * m⁻¹ ∈ B := hinv _ hm (by rw [conj_pow, hxsq, mul_one, mul_inv_cancel])
     obtain ⟨h, hhJ, hh⟩ := hctl x m⁻¹ hxJ (by simpa using hBJ hmB) ⟨1, hx2'⟩
     have hb1 : m * x * m⁻¹ ≠ 1 := by
@@ -121,12 +118,12 @@ theorem stronglyEmbedded_of {Q : Type} [Group Q] [Finite Q] (P : Sylow 2 Q) {B J
     rw [e2]
     exact J.mul_mem (J.mul_mem hhJ h2) (J.inv_mem hhJ)
   refine ⟨hJ, ?_, fun g hg => ?_⟩
-  · obtain ⟨b, hb, hb2⟩ := PropHSetup.exists_orderOf_eq_two (P.isPGroup.to_le hBP) hB1
+  · obtain ⟨b, hb, hb2⟩ := ABGTheoremB.exists_orderOf_eq_two (P.isPGroup.to_le hBP) hB1
     exact even_iff_two_dvd.2 (hb2 ▸ Subgroup.orderOf_dvd_natCard J (hBJ hb))
   · by_contra hodd
     obtain ⟨x, hx, hx2⟩ := exists_mem_orderOf_eq_two hodd
     obtain ⟨hxJ, hxg⟩ := Subgroup.mem_inf.1 hx
-    have hgx : g * x * g⁻¹ ∈ J := mem_map_conj_inv_iff.1 hxg
+    have hgx : g * x * g⁻¹ ∈ J := mem_conjMap.1 hxg
     obtain ⟨h, hhJ, hh⟩ := hctl x g⁻¹ hxJ (by simpa using hgx)
       ⟨1, by rw [pow_one, ← hx2, pow_orderOf_eq_one]⟩
     have hhg : h * g ∈ Subgroup.centralizer ({x} : Set Q) := by
@@ -263,7 +260,7 @@ theorem core_embedding {n : ℕ} (hIH : IH n) (hYn : Nat.card Y < n) (T : Sylow 
     rw [hSbar]
     exact Subgroup.map_mono hEPM
   have hEbarab : IsMulCommutative Ebar :=
-    isMulCommutative_map (isMulCommutative_subgroupOf hEab M) π
+    isMulCommutative_map_conjSub (isMulCommutative_subgroupOf hEab M) π
   have hπE : ∀ w : M, (w : Y) ∈ E → π w = 1 → (w : Y) = 1 := by
     intro w hwE hw
     have hwO : w ∈ goldschmidtOddCore M := (QuotientGroup.eq_one_iff w).1 hw

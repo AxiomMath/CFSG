@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.U33ExitTwo.Checks
 public import CFSG.Certificates.Kernel.U33ExitTwoSound
 public import CFSG.GH74.KGroups.U33
+import CFSG.Init.Core
+import Certificates.Kernel.Misc.KGroups.U33Valid
 
 public section
 
@@ -31,7 +33,7 @@ theorem certificate55113 : ∀ t ∈ QP.originalSubgroup, t * t = 1 → t ≠ 1 
       ∃ d ∈ q8B t ao bo, ∃ x ∈ q8B t ai bi, g * d * g⁻¹ * x * (g * d * g⁻¹)⁻¹ ∉ q8B t ai bi := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, h192, -⟩ := Certificates.certificate5133
   have hPc : Nat.card QP.originalSubgroup = 6048 := by rw [card_group QP QP_ok, QP_valid.2]
-  have hAc : Nat.card QA.originalSubgroup = 12096 := by rw [card_group QA QA_ok, QA_valid.2]
+  have hAc : Nat.card QA.originalSubgroup = 12096 := by rw [card_group QA CertificateChecks.KernelMisc.U33AC.valid, QA_valid.2]
   have hpaP : pa ∈ QP.originalSubgroup := by
     rw [QP_closure]
     exact pa_mem
@@ -73,7 +75,7 @@ theorem certificate55113 : ∀ t ∈ QP.originalSubgroup, t * t = 1 → t ≠ 1 
     rw [hgl]
     exact .cons (rep_of_repB g0) (.cons (rep_of_repB g1) (.cons (rep_of_repB g2) .nil))
   have hC : Nat.card {g // g ∈ QA.originalSubgroup ∧ g * pu = pu * g} = u33C.length := by
-    rw [QA_closure, beq_iff.1 len_ok]
+    rw [QA_closure, CFSG.beq_eq_true.1 len_ok]
     exact h192
   have h0 : AtT QP.originalSubgroup QA.originalSubgroup pu :=
     atT_of_checks hS (rep_of_repB gu) hSA hP hout ent_ok inc_ok hC uniq_ok wit_ok

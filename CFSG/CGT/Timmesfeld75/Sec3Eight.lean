@@ -76,7 +76,7 @@ theorem section3Eight [Finite G] [IsSimpleGroup G] (h214 : Lemma214)
   have hFsq : ∀ x ∈ F, x * x = 1 := by
     rintro x ⟨s, hs, hx⟩
     obtain ⟨e, he, rfl⟩ := mem_conjSubgroup_iff_exists.1 hx
-    have hee : e * e = 1 := elemAbelian_mul_self hS.cfg.wc₁.1 (mem_normIn.1 he).1
+    have hee : e * e = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hS.cfg.wc₁.1 (mem_normIn.1 he).1
     calc s * e * s⁻¹ * (s * e * s⁻¹) = s * (e * e) * s⁻¹ := by group
       _ = 1 := by rw [hee]; group
   have hFconjS : ∀ c ∈ S, ∀ y ∈ F, c * y * c⁻¹ ∈ F := by

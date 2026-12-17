@@ -30,11 +30,6 @@ end Bot
 section Alt
 
 open CFSG.Quasithin.G6 in
-theorem mem_evenWeight_iff' {n : ℕ} {x : Fin n → ZMod 2} :
-    x ∈ evenWeight n ↔ ∑ i, x i = 0 := by
-  simp [evenWeight]
-
-open CFSG.Quasithin.G6 in
 @[expose] def coreEvenEquiv (n : ℕ) : ↥(coreMod n) ≃* Multiplicative ↥(evenWeight n) where
   toFun x := Multiplicative.ofAdd ⟨Multiplicative.toAdd (x : PermMod n),
     mem_evenWeight_iff'.2 (mem_coreMod.1 x.2)⟩

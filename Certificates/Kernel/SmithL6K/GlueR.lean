@@ -4,6 +4,10 @@ public import Certificates.Kernel.SmithL6K.GlueO
 public import Certificates.Kernel.SmithL6K.ChecksR
 public import Certificates.Kernel.SmithL6Coll.Assemble
 public import CFSG.Certificates.Kernel.SmithL6KRSound
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -28,11 +32,11 @@ theorem collL_size : collL.size = 651 := by
 theorem collL_get {v : Nat} (hv : v < 651) : collL[v]! = (trL.getD v []).toArray := by
   have hl : v < trL.length := by rw [trL_facts.2.1]; exact hv
   rw [trL_collL, getElem!_pos _ v (by rw [List.size_toArray, List.length_map]; exact hl),
-    List.getElem_toArray, List.getElem_map, getD_of_lt hl]
+    List.getElem_toArray, List.getElem_map, CFSG.KC.U6Three.getD_lt hl]
 
 theorem trL_len {v : Nat} (hv : v < 651) : (trL.getD v []).length = 9 := by
   have hl : v < trL.length := by rw [trL_facts.2.1]; exact hv
-  rw [getD_of_lt hl]
+  rw [CFSG.KC.U6Three.getD_lt hl]
   exact trL_facts.2.2 _ (List.getElem_mem hl)
 
 theorem trGens_size : trGens.size = 6 := by decide
@@ -60,9 +64,9 @@ theorem trGens_facts : (∀ g < 6, trGens[g]! < 1953 ∧ planeImg trGens[g]! 0 =
   · have hp := (hfix _ (hm g hg)).1
     rw [getElem!_pos _ g (by rw [Array.size_map, trGens_size]; exact hg), Array.getElem_map,
       ← getElem!_pos trGens g (by rw [trGens_size]; exact hg), ucols_eq hC hI p0_planePts hp,
-      ← hmap, getD_of_lt (by rw [List.length_map, hl]; exact hg), List.getElem_map, trGens_get hg]
+      ← hmap, CFSG.KC.U6Three.getD_lt (by rw [List.length_map, hl]; exact hg), List.getElem_map, trGens_get hg]
   · have h : g < trG.length := by rw [hGl]; exact hg
-    rw [getD_of_lt h]
+    rw [CFSG.KC.U6Three.getD_lt h]
     exact hlen _ (List.getElem_mem h)
 
 theorem tvImgP_lt {j : Nat} (hj : j < 1953) {x : Nat} (hx : x < 1953) :
@@ -76,13 +80,13 @@ theorem tvImgP_lt {j : Nat} (hj : j < 1953) {x : Nat} (hx : x < 1953) :
   | _ => fun k => trTauT[k]!
 
 theorem liftF_table : ∀ {j : Nat}, j < 5 → ∀ x < 1953, (trLift j)[x]! = liftF j x
-  | 0, _, _, hx => ofFn_get! (fun x : Fin 1953 => x.val) hx
+  | 0, _, _, hx => CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get (fun x : Fin 1953 => x.val) hx
   | 1, _, _, hx => tvTab_get (by decide) hx
   | 2, _, _, hx => tvTab_get (by decide) hx
   | 3, _, x, hx => by
     change (trCompT (trTvT 0) (trTvT 224))[x]! = tvImg 0 (tvImg 224 x)
     unfold trCompT trTvT
-    rw [ofFn_get! _ hx]
+    rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hx]
     change (tvTab[0]!)[(tvTab[224]!)[x]!]! = _
     rw [tvTab_get (by decide) hx, tvTab_get (by decide) (tvImg_lt (by decide) hx)]
   | 4, _, _, _ => rfl

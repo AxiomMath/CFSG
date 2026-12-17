@@ -10,10 +10,6 @@ namespace CFSG.EvenSmallLie.OmegaEight.NSplit
 
 open CFSG.EvenSmallLie.UnitarySix.YamadaPar
 
-theorem toVec_xorN (n a b : ℕ) : toVec n (a ^^^ b) = toVec n a + toVec n b := by
-  ext j
-  simp only [toVec, Nat.testBit_xor, bz_xor, Pi.add_apply]
-
 theorem toVec_zero (n : ℕ) : toVec n 0 = 0 := by
   ext j
   simp [toVec, bz]
@@ -119,10 +115,6 @@ theorem packV_add (k n : ℕ) (F G : Fin k → Fin n → ZMod 2) :
 
 theorem unpackV_injective (k n : ℕ) : Function.Injective (unpackV k n) := fun y z h => by
   rw [← packV_unpackV k n y, h, packV_unpackV]
-
-theorem bz_injective : Function.Injective bz := by
-  intro a b h
-  cases a <;> cases b <;> simp_all [bz]
 
 theorem toVec_injective_lt {n x y : ℕ} (hx : x < 2 ^ n) (hy : y < 2 ^ n)
     (h : toVec n x = toVec n y) : x = y := by

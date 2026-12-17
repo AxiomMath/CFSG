@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.OuterHeisWords
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -26,10 +27,6 @@ theorem xr_mul {i j : Fin 3} (hij : i ≠ j) (a b : F) : xr hij a * xr hij b = x
 
 theorem xr_inv {i j : Fin 3} (hij : i ≠ j) (a : F) : (xr hij a)⁻¹ = xr hij (-a) :=
   inv_eq_of_mul_eq_one_right (by rw [xr_mul, add_neg_cancel, xr_zero])
-
-theorem conj_eq_of_mul_eq {G : Type*} [Group G] {a b c : G} (h : a * b = c * a) :
-    a * b * a⁻¹ = c := by
-  rw [h, mul_inv_cancel_right]
 
 theorem conjUnit_eq_of_mul_eq {g : GL (Fin 3) F} {x y : SpecialLinearGroup (Fin 3) F}
     (h : (g : Matrix (Fin 3) (Fin 3) F) * (x : Matrix (Fin 3) (Fin 3) F) =
@@ -167,15 +164,6 @@ theorem eq_top_of_xr10_xr12 {K : Subgroup (SpecialLinearGroup (Fin 3) F)} {α : 
     | exact absurd rfl hij
     | exact h01 c | exact h02 c | exact h10 c | exact h12 c | exact h20 c | exact h21 c
 
-theorem heisC_mul_diag {α b : F} (hb : b ≠ 0) (hbb : b⁻¹ * 1 * b = 1) :
-    heisC α * ((diagSL b⁻¹ 1 b hbb : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
-      ((diagSL b⁻¹ 1 b hbb : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *
-        (b⁻¹ • heisC (α * b ^ 3)) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [heisC, diagSL, Matrix.mul_apply, Fin.sum_univ_three]
-  all_goals field_simp
-
 theorem outerYSL_mem_of_conj_exact {K : Subgroup (SpecialLinearGroup (Fin 3) F)} {α b γ s' : F}
     (hb : b ≠ 0) (hγ : γ ^ 2 + 3 * γ + 3 = 0)
     (hK : ∀ y : SpecialLinearGroup (Fin 3) F,
@@ -185,7 +173,7 @@ theorem outerYSL_mem_of_conj_exact {K : Subgroup (SpecialLinearGroup (Fin 3) F)}
   have hbb : b⁻¹ * 1 * b = 1 := by field_simp
   set D : SpecialLinearGroup (Fin 3) F := diagSL b⁻¹ 1 b hbb with hD
   set Y : SpecialLinearGroup (Fin 3) F := outerYSL hγ s' with hY
-  have hAD := heisC_mul_diag (α := α) hb hbb
+  have hAD := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.heisC_mul_diag (c := α) hb hbb
   rw [← hD] at hAD
   have hNY : (b⁻¹ • heisC (α * b ^ 3)) * (Y : Matrix (Fin 3) (Fin 3) F) =
       (Y : Matrix (Fin 3) (Fin 3) F) * (b⁻¹ • heisC (α * b ^ 3)) := by

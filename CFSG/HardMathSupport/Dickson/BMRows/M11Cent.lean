@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Dickson.BMRows.StronglyEmbedded
 public import CFSG.Monster.Tri.GmatF1Type
 public import CFSG.Monster.Existence.Census.TwoClasses
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM12Card
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -36,31 +37,10 @@ theorem card_centralizer_inf_map (σ : G ≃* G) (a b : G) :
   exact ⟨fun h => ⟨h.1.map σ, h.2.map σ⟩,
     fun h => ⟨h.1.of_map σ.injective, h.2.of_map σ.injective⟩⟩
 
-theorem exists_conj_le_of_isMaximalTwoSubgroup [Finite G] {T L R : Subgroup G}
-    (hT : IsMaximalTwoSubgroup T L) (hRL : R ≤ L) (hR : IsPGroup 2 R) :
-    ∃ m ∈ L, ∀ r ∈ R, m * r * m⁻¹ ∈ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hTL, hT2, hTmax⟩ := hT
-  have hTl : IsPGroup 2 (T.subgroupOf L) := hT2.of_equiv (Subgroup.subgroupOfEquivOfLe hTL).symm
-  obtain ⟨P, hP⟩ := hTl.exists_le_sylow
-  have hPT : (P : Subgroup ↥L).map L.subtype = T :=
-    hTmax _ (Subgroup.map_subtype_le _) (P.isPGroup.map _) fun t ht =>
-      Subgroup.mem_map.2 ⟨⟨t, hTL ht⟩, hP ht, rfl⟩
-  have hRl : IsPGroup 2 (R.subgroupOf L) := hR.of_equiv (Subgroup.subgroupOfEquivOfLe hRL).symm
-  obtain ⟨Q, hQ⟩ := hRl.exists_le_sylow
-  obtain ⟨m, hm⟩ := MulAction.exists_smul_eq ↥L Q P
-  refine ⟨m, m.2, fun r hr => ?_⟩
-  have hrQ : (⟨r, hRL hr⟩ : ↥L) ∈ (Q : Subgroup ↥L) := hQ hr
-  have hmem : MulAut.conj m ⟨r, hRL hr⟩ ∈ (P : Subgroup ↥L) := by
-    rw [← hm, Sylow.coe_subgroup_smul]
-    exact Subgroup.smul_mem_pointwise_smul _ _ _ hrQ
-  rw [← hPT]
-  exact Subgroup.mem_map.2 ⟨_, hmem, by simp [MulAut.conj_apply]⟩
-
 theorem exists_map_conj_eq [Finite G] {H P Q : Subgroup G} {k : ℕ} (hPH : P ≤ H) (hQH : Q ≤ H)
     (hP : Nat.card P = 2 ^ k) (hQ : Nat.card Q = 2 ^ k) (hk : ¬ 2 ^ (k + 1) ∣ Nat.card H) :
     ∃ m ∈ H, Q.map (MulAut.conj m).toMonoidHom = P := by
-  obtain ⟨m, hmH, hm⟩ := exists_conj_le_of_isMaximalTwoSubgroup
+  obtain ⟨m, hmH, hm⟩ := exists_conj_le
     (IsMaximalTwoSubgroup.of_card hPH le_rfl hP hk) hQH (IsPGroup.of_card hQ)
   refine ⟨m, hmH, Subgroup.eq_of_le_of_card_ge ?_ ?_⟩
   · rintro _ ⟨q, hq, rfl⟩
@@ -349,7 +329,7 @@ theorem normalizer_le_m12L
       exact ⟨_, hq, by simp [MulAut.conj_apply, mul_assoc]⟩
   set z := m * xGmat * m⁻¹ with hz
   have hzS : z ∈ S := (hconj z).2 (by simpa [hz, mul_assoc] using xGmat_mem_m11S)
-  have hz1 : z ≠ 1 := fun h => xGmat_ne_one (conj_eq_one_iff.1 h)
+  have hz1 : z ≠ 1 := fun h => M.xGmat_ne_one (conj_eq_one_iff.1 h)
   have hz2 : z * z = 1 := by
     rw [hz, conj_mul, xGmat_mul_self, mul_one, mul_inv_cancel]
   have hcen : ∀ y ∈ S, (∀ w ∈ S, y * w = w * y) → y = 1 ∨ y = z := by
@@ -416,7 +396,7 @@ theorem m12L_eq_centralizer
       rw [← h, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_rev,
         mul_assoc (k : Gmat) y a, hya]
       group
-    have hc := card_centralizer_conj_eq k a
+    have hc := natCard_centralizer_conj k a
     rw [h', haC, hbC] at hc
     norm_num at hc
 

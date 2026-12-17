@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.KGFact12614U35a
 public import CFSG.Quasithin.Vol2.KGFact12614Proof
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312U3Cen
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 
@@ -15,48 +18,6 @@ open scoped commutatorElement
 variable {K : Type} [Field K]
 
 section GroupSteps
-
-theorem isPerfect_alt6 : Group.IsPerfect ↥(alternatingGroup (Fin 6)) := by
-  have hs : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator ↥(alternatingGroup (Fin 6))) with
-    h | h
-  · exfalso
-    let a : ↥(alternatingGroup (Fin 6)) := ⟨Equiv.swap 0 1 * Equiv.swap 1 2, by
-      simp [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul]⟩
-    let b : ↥(alternatingGroup (Fin 6)) := ⟨Equiv.swap 0 1 * Equiv.swap 0 3, by
-      simp [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul]⟩
-    have hab : a * b ≠ b * a := by decide
-    have : ⁅a, b⁆ ∈ commutator ↥(alternatingGroup (Fin 6)) := by
-      rw [commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-    exact hab this
-  · exact h
-
-theorem exists_pow_involution {G : Type*} [Group G] {t : G} {n : ℕ} (ht : t ^ 2 ^ n = 1)
-    (ht1 : t ≠ 1) : ∃ k : ℕ, (t ^ k) ^ 2 = 1 ∧ t ^ k ≠ 1 := by
-  have hdvd : orderOf t ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one ht
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    rw [pow_zero, orderOf_eq_one_iff] at hm
-    exact ht1 hm
-  refine ⟨2 ^ (m - 1), ?_, ?_⟩
-  · rw [← pow_mul, ← pow_succ, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.2 hm0), ← hm]
-    exact pow_orderOf_eq_one t
-  · refine pow_ne_one_of_lt_orderOf (by positivity) ?_
-    rw [hm]
-    exact Nat.pow_lt_pow_right (by norm_num) (by omega)
-
-theorem factorization_three {m : ℕ} (hm : ¬ 3 ∣ m) : (3 ^ 2 * m).factorization 3 = 2 := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact hm (dvd_zero 3)
-  rw [Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_three,
-    Nat.factorization_eq_zero_of_not_dvd hm]
-  rfl
 
 theorem exists_conj_mem {P : Type} [Group P] [Finite P] (hcard : Nat.card P = 126000)
     (H : Subgroup P) (hH : CFSG.Quasithin.IsAlt 6 ↥H) {x₁ x₂ : P} (h12 : x₁ * x₂ = x₂ * x₁)
@@ -104,12 +65,12 @@ theorem exists_conj_mem {P : Type} [Group P] [Finite P] (hcard : Nat.card P = 12
   obtain ⟨SH⟩ : Nonempty (Sylow 3 ↥H) := inferInstance
   have hSH : Nat.card ↥(SH : Subgroup ↥H) = 9 := by
     rw [Sylow.card_eq_multiplicity, hcH, show (360 : ℕ) = 3 ^ 2 * 40 by norm_num,
-      factorization_three (by norm_num)]
+      RankThree.PartTwo.Sec15.Sylow155R1.factorization_three_sq_mul (by norm_num)]
     norm_num
   set E := (SH : Subgroup ↥H).map H.subtype with hEdef
   have hE : Nat.card ↥E = 3 ^ (Nat.card P).factorization 3 := by
     rw [hEdef, Subgroup.card_map_of_injective H.subtype_injective, hSH, hcard,
-      show (126000 : ℕ) = 3 ^ 2 * 14000 by norm_num, factorization_three (by norm_num)]
+      show (126000 : ℕ) = 3 ^ 2 * 14000 by norm_num, RankThree.PartTwo.Sec15.Sylow155R1.factorization_three_sq_mul (by norm_num)]
     norm_num
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq P (Sylow.ofCard E hE) S₁
   have hmem : ∀ x ∈ E₀, x ∈ H.map (MulAut.conj g).toMonoidHom := by
@@ -126,14 +87,6 @@ theorem exists_conj_mem {P : Type} [Group P] [Finite P] (hcard : Nat.card P = 12
     hmem _ (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl))⟩
 
 end GroupSteps
-
-theorem center_eq_bot_of_simple {X : Type*} [Group X] (hs : IsSimpleGroup X) {a b : X}
-    (hab : a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    have ha : a ∈ Subgroup.center X := h ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.1 ha b).symm
 
 section Model
 
@@ -160,7 +113,7 @@ theorem false_of_inv_centralizes {s : unitaryPSU h 3}
   set L' := L.map eZ.symm.toMonoidHom with hL'def
   let eL' : ↥L' ≃* ↥(alternatingGroup (Fin 6)) :=
     (L.equivMapOfInjective _ eZ.symm.injective).symm.trans e
-  have := isPerfect_alt6
+  have := alternatingGroup_six_isPerfect
   have : Group.IsPerfect ↥L' :=
     Group.IsPerfect.ofSurjective (f := eL'.symm.toMonoidHom) eL'.symm.surjective
   have hc : Nat.card ↥L' = 360 := by
@@ -238,7 +191,7 @@ theorem model_eq_one (hcard : Nat.card (unitaryPSU h 3) = 126000)
     calc α = (MulAut.conj g)⁻¹ * β * MulAut.conj g := by rw [hβ]; group
       _ = 1 := by rw [h1, mul_one, inv_mul_cancel]
   have ht1 : t ≠ 1 := fun h1 => hβ1 (by rw [hβt, h1, map_one])
-  obtain ⟨k, hk2, hk1⟩ := exists_pow_involution ht ht1
+  obtain ⟨k, hk2, hk1⟩ := exists_pow_sq_eq_one ht ht1
   refine false_of_inv_centralizes h hk2 hk1 (L := H.map (MulAut.conj g).toMonoidHom) ?_ ?_
   · obtain ⟨e⟩ := hH
     exact ⟨(H.equivMapOfInjective _ (MulAut.conj g).injective).symm.trans e⟩
@@ -268,7 +221,7 @@ theorem factU35A6Cent_holds : FactU35A6Cent := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   let f : Q ≃* unitaryPSU h 3 := e.trans (unitaryPSUEquiv h (by norm_num)).symm
   have hcardP : Nat.card (unitaryPSU h 3) = 126000 := by
-    have h1 := CFSG.Quasithin.card_statedProj_statedSU_three_mul_gcd (K := K) Nat.prime_five
+    have h1 := Timmesfeld.ClassicalOrders.card_psu_three_mul_gcd (K := K) Nat.prime_five
       le_rfl hcard
     rw [Nat.card_congr (unitaryPSUEquiv h (n := 3) (by norm_num)).toEquiv]
     rw [show Nat.gcd 3 (5 ^ 1 + 1) = 3 by norm_num,
@@ -279,7 +232,7 @@ theorem factU35A6Cent_holds : FactU35A6Cent := by
       CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (F := K) (p := 5) (f := 1)
         hcard le_rfl (by decide)
     let eS := suCenterEquiv h (by norm_num : 2 < 5 ^ 1)
-    have hZ := U35A6.center_eq_bot_of_simple hs hab
+    have hZ := Sporadic.Schreier.center_eq_bot_of_simple hs hab
     rw [eq_bot_iff]
     intro z hz
     have h1 : eS.symm z ∈ Subgroup.center _ := by

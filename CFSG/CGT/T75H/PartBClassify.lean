@@ -3,24 +3,13 @@ module
 public import CFSG.CGT.T75H.Classify
 import CFSG.Adapters.StatedClassicalUnitaryOrders
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.CGT.T75H
 
 open CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
-
-theorem two_pow_eq_four {s : ℕ} (h : 2 ^ s = 4) : s = 2 := by
-  have : (2 : ℕ) ^ s = 2 ^ 2 := by rw [h]; norm_num
-  exact Nat.pow_right_injective (le_refl 2) this
-
-theorem card_eq_sixty {Y : Type} [Group Y] (h : StatedClassicalModel Y .PSL 2 2 2) :
-    Nat.card Y = 60 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_two_four h
-
-theorem card_eq_62400 {Y : Type} [Group Y] (h : StatedClassicalModel Y .PSU 3 2 2) :
-    Nat.card Y = 62400 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_four h
 
 theorem nine_dvd_classify {Y : Type} [Group Y] [Finite Y] {T : Subgroup Y} (hstd : StdPair Y T)
     (hc4 : Nat.card T = 4) (h9 : 9 ∣ Nat.card Y) :
@@ -34,7 +23,7 @@ theorem nine_dvd_classify {Y : Type} [Group Y] [Finite Y] {T : Subgroup Y} (hstd
       rw [hc4] at hT
       have hs : s = 2 := two_pow_eq_four hT.symm
       subst hs
-      have := card_eq_sixty hmodel
+      have := StatedAPI.card_of_statedClassicalModel_psl_two_four hmodel
       rw [this] at h9
       exact absurd h9 (by norm_num)
     · obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ := hmodel
@@ -51,14 +40,14 @@ theorem nine_dvd_classify {Y : Type} [Group Y] [Finite Y] {T : Subgroup Y} (hstd
       have hm3 : m = 3 := by subst hs; omega
       subst hs
       subst hm3
-      have := card_eq_168 ⟨hadm, K, inferInstance, inferInstance, hK, ⟨e⟩⟩
+      have := StatedAPI.card_of_statedClassicalModel_psl_three_two ⟨hadm, K, inferInstance, inferInstance, hK, ⟨e⟩⟩
       rw [this] at h9
       exact absurd h9 (by norm_num)
   · have hT := (hstd.of_psu3 hs2 hmodel).1
     rw [hc4] at hT
     have hs : s = 2 := two_pow_eq_four hT.symm
     subst hs
-    have := card_eq_62400 hmodel
+    have := StatedAPI.card_of_statedClassicalModel_psu_three_four hmodel
     rw [this] at h9
     exact absurd h9 (by norm_num)
   · have hT := (hstd.of_sz hso hs3 hmodel).1

@@ -5,7 +5,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoRu.Squares
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoRu.Words
 public import CFSG.Sporadic.Schreier.RuIso
 public import Certificates.Certificate15024
-public import Certificates.Certificate15026
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.CosetJ.RhoRu
+import Certificates.Kernel.CosetJ.Ru
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,7 +19,7 @@ open Subgroup CFSG.Sporadic.RuSchreier CFSG.Sporadic.Recognition.RuMultiplier
 
 section Involutions
 
-@[expose] noncomputable def ruAEl : ruP := ⟨ruA0, ruA0_mem⟩
+@[expose] noncomputable def ruAEl : ruP := ⟨ruA0, Induction.TMemRu.tmA0_mem⟩
 
 @[expose] def twoAClass : Set ruP := {s | (s : Equiv.Perm (Fin 4060)) ∈ ruZP}
 
@@ -61,7 +64,10 @@ theorem exists_equiv_ruP_J :
     ∃ e : ruP ≃* J ruVec, e ruAEl = a ruVec := by
   refine ⟨ruJEquivP.symm, ?_⟩
   rw [MulEquiv.symm_apply_eq]
-  exact (Subtype.ext ruJtoP_a).symm
+  refine Subtype.ext ?_
+  rw [ruJEquivP, MulEquiv.trans_apply, MulEquiv.subgroupCongr_apply,
+    MonoidHom.ofInjective_apply, ruJtoP_a]
+  rfl
 
 theorem exists_cover_J
     {L : Type} [Group L] {q : L →* ruP}
@@ -87,7 +93,7 @@ theorem ru_lift_sq
   obtain ⟨qJ, hqJ, hkerJ, hconj⟩ := exists_cover_J hq hker
   obtain ⟨h, hh⟩ := hconj v g hv
   exact sq_eq_of_lift_conj_a Certificates.certificate15024
-    Certificates.certificate15025 Certificates.certificate15026 qJ hqJ ht hkerJ hcen hh
+    CertificateChecks.KernelCosetJ.RhoRu.check CertificateChecks.KernelCosetJ.Ru.index_le qJ hqJ ht hkerJ hcen hh
 
 set_option maxRecDepth 20000 in
 theorem ru_fourthPowerDichotomy
@@ -95,8 +101,8 @@ theorem ru_fourthPowerDichotomy
     (hq : Function.Surjective q) {t : L} (ht : orderOf t = 2) (hker : q.ker = zpowers t)
     (hcen : zpowers t ≤ center L) : FourthPowerDichotomy L t := by
   have hTab : RuTabFact := Certificates.certificate15024
-  have hRho : ruRhoCheck = true := Certificates.certificate15025
-  have hL0 := Certificates.certificate15026
+  have hRho : ruRhoCheck = true := CertificateChecks.KernelCosetJ.RhoRu.check
+  have hL0 := CertificateChecks.KernelCosetJ.Ru.index_le
   have : IsSimpleGroup ruP := isSimpleGroup_ruP
   obtain ⟨qJ, hqJ, hkerJ, -⟩ := exists_cover_J hq hker
   have hkerc : qJ.ker ≤ center L := hkerJ ▸ hcen
@@ -104,7 +110,7 @@ theorem ru_fourthPowerDichotomy
   have hcardL : Nat.card L = 291852288000 := by
     rw [qJ.ker.card_eq_card_quotient_mul_card_subgroup,
       Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective _ hqJ).toEquiv,
-      CFSG.Sporadic.Bridge.Ru.card_J, hkerJ, Nat.card_zpowers, ht]
+      Quasithin.H13.LocDbl.RuCert.ru_card, hkerJ, Nat.card_zpowers, ht]
   obtain ⟨φ, hφ, hcomp⟩ := CFSG.Sporadic.Recognition.CoverTransfer.exists_bijective_of_card_le
     isPresentation_ruGen ruCommW_mem_commutator (lift_ruCommW hTab) qJ hqJ hkerc (hcardL ▸ hle)
   let e : RuCover ≃* L := MulEquiv.ofBijective φ hφ
@@ -124,7 +130,7 @@ theorem ru_fourthPowerDichotomy
       rw [MonoidHom.mem_ker, ← MonoidHom.comp_apply, hcomp]
       exact hzPker
     rw [hkerJ] at hmem
-    rcases eq_one_or_eq_of_mem_zpowers ht hmem with h1 | h1
+    rcases GH72.eq_one_or_eq_of_mem_zpowers ht hmem with h1 | h1
     · exact absurd (hφ.1 (h1.trans (map_one φ).symm)) hzP1
     · exact h1
   have hψt : ψ t = ρ (ruWE ruZWord) := by rw [← hφz, hψe]

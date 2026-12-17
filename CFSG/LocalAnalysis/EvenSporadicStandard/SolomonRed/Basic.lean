@@ -2,6 +2,9 @@ module
 
 public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -10,39 +13,6 @@ namespace CFSG.EvenSporadicStandard.SolomonRed
 open Subgroup
 
 variable {K : Type*} [Group K]
-
-theorem mem_zpowers_iff_of_mul_self_eq_one {z : K} (hz : z * z = 1) {c : K} :
-    c ∈ zpowers z ↔ c = 1 ∨ c = z := by
-  constructor
-  · intro hc
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hc
-    have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hz
-    rcases Int.emod_two_eq_zero_or_one k with h | h
-    · left
-      obtain ⟨m, hm⟩ : ∃ m, k = 2 * m := ⟨k / 2, by omega⟩
-      rw [hm, zpow_mul, h2, one_zpow]
-    · right
-      obtain ⟨m, hm⟩ : ∃ m, k = 2 * m + 1 := ⟨k / 2, by omega⟩
-      rw [hm, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-  · rintro (h | h)
-    · exact h ▸ one_mem _
-    · exact h ▸ mem_zpowers z
-
-theorem conj_conj_of_mul_self_eq_one {z : K} (hz : z * z = 1) (x : K) :
-    z * (z * x * z⁻¹) * z⁻¹ = x := by
-  have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz
-  rw [hzi]
-  calc z * (z * x * z) * z = (z * z) * x * (z * z) := by group
-    _ = x := by rw [hz]; simp
-
-theorem conj_eq_self_iff {z x : K} : z * x * z⁻¹ = x ↔ z * x = x * z := by
-  constructor
-  · intro h
-    calc z * x = (z * x * z⁻¹) * z := by group
-      _ = x * z := by rw [h]
-  · intro h
-    rw [h]
-    group
 
 theorem fixedPointFree_inverts [Finite K] (σ : K ≃* K) (hσ : ∀ x, σ (σ x) = x) {W : Subgroup K}
     (hW : ∀ w ∈ W, σ w ∈ W) (hfix : ∀ w ∈ W, σ w = w → w = 1) :
@@ -81,8 +51,8 @@ theorem fixedPointFree_commute_of_mul_self_eq_one [Finite K] {z : K} (hz : z * z
     {W : Subgroup K} (hW : ∀ w ∈ W, z * w * z⁻¹ ∈ W)
     (hfix : ∀ w ∈ W, z * w = w * z → w = 1) : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a :=
   fixedPointFree_commute (MulAut.conj z) (fun x => by
-    simpa [MulAut.conj_apply] using conj_conj_of_mul_self_eq_one hz x) hW
-    (fun w hw h => hfix w hw (conj_eq_self_iff.1 h))
+    simpa [MulAut.conj_apply] using conj_conj_of_sq hz x) hW
+    (fun w hw h => hfix w hw (conj_eq_iff_commute.1 h))
 
 theorem inf_eq_bot_or_le_of_simple {B W : Subgroup K} (hB : IsSimpleGroup ↥B)
     (hnorm : ∀ b ∈ B, ∀ x ∈ W, b * x * b⁻¹ ∈ W) : B ⊓ W = ⊥ ∨ B ≤ W := by
@@ -116,47 +86,6 @@ theorem not_isPGroup_of_simple_nonabelian {p : ℕ} [Fact p.Prime] [Finite K] {B
     have hmem : (⟨a, ha⟩ : ↥B) ∈ Subgroup.center ↥B := by rw [h]; trivial
     exact hab (congrArg Subtype.val ((Subgroup.mem_center_iff.1 hmem ⟨b, hb⟩).symm))
 
-theorem eq_one_of_commute_of_simple {B : Subgroup K} (hB : IsSimpleGroup ↥B)
-    (hnab : ∃ a ∈ B, ∃ b ∈ B, a * b ≠ b * a) {x : K} (hx : x ∈ B)
-    (hc : ∀ b ∈ B, b * x = x * b) : x = 1 := by
-  have hmem : (⟨x, hx⟩ : ↥B) ∈ Subgroup.center ↥B := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (hc g g.2)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center ↥B) with h | h
-  · have h' : (⟨x, hx⟩ : ↥B) ∈ (⊥ : Subgroup ↥B) := by rw [← h]; exact hmem
-    exact congrArg Subtype.val (mem_bot.1 h')
-  · exfalso
-    obtain ⟨a, ha, b, hb, hab⟩ := hnab
-    have hmem' : (⟨a, ha⟩ : ↥B) ∈ Subgroup.center ↥B := by rw [h]; trivial
-    exact hab (congrArg Subtype.val ((Subgroup.mem_center_iff.1 hmem' ⟨b, hb⟩).symm))
-
-theorem eq_bot_of_isPerfect_of_commute {W : Subgroup K} (hW : ⁅W, W⁆ = W)
-    (hc : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a) : W = ⊥ := by
-  have h : ⁅W, W⁆ ≤ ⊥ := by
-    rw [Subgroup.commutator_le]
-    intro a ha b hb
-    rw [mem_bot, commutatorElement_def]
-    have := hc a ha b hb
-    calc a * b * a⁻¹ * b⁻¹ = (b * a) * a⁻¹ * b⁻¹ := by rw [this]
-      _ = 1 := by group
-  rw [hW] at h
-  exact le_bot_iff.1 h
-
-theorem not_isPerfect_of_index_eq_two {Y : Type*} [Group Y] {N : Subgroup Y}
-    (hN : N.index = 2) : ¬ Group.IsPerfect Y := by
-  intro hP
-  have hle : commutator Y ≤ N := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro g₁ _ g₂ _
-    rw [commutatorElement_def, Subgroup.mul_mem_iff_of_index_two hN,
-      Subgroup.mul_mem_iff_of_index_two hN, Subgroup.mul_mem_iff_of_index_two hN, inv_mem_iff,
-      inv_mem_iff]
-    tauto
-  rw [Group.isPerfect_def.1 hP, top_le_iff] at hle
-  rw [hle, index_top] at hN
-  exact absurd hN (by decide)
-
 theorem exists_commute_not_mem_zpowers [Finite K] {X : Subgroup K} (hX : Group.IsPerfect X)
     {z : K} (hzX : z ∈ X) (hz : z * z = 1) (hz1 : z ≠ 1) :
     ∃ x ∈ X, x * z = z * x ∧ x ∉ zpowers z := by
@@ -182,7 +111,7 @@ theorem exists_commute_not_mem_zpowers [Finite K] {X : Subgroup K} (hX : Group.I
     have hmem := hcon ((c : S) : X) ((c : S) : X).2 (by
       have := congrArg Subtype.val hcomm
       simpa using this)
-    rcases (mem_zpowers_iff_of_mul_self_eq_one hz).1 hmem with h | h
+    rcases (wsup_mem_zpowers_iff hz).1 hmem with h | h
     · exfalso
       apply hc1
       have h1 : ((c : S) : X) = 1 := Subtype.ext h
@@ -202,7 +131,7 @@ theorem exists_commute_not_mem_zpowers [Finite K] {X : Subgroup K} (hX : Group.I
   have hSeq : (S : Subgroup X) = zpowers z' := by
     apply le_antisymm
     · intro s hs
-      rcases (mem_zpowers_iff_of_mul_self_eq_one hz).1 (hSle ⟨s, hs⟩) with h | h
+      rcases (wsup_mem_zpowers_iff hz).1 (hSle ⟨s, hs⟩) with h | h
       · have : s = 1 := Subtype.ext h
         rw [this]; exact one_mem _
       · have : s = z' := Subtype.ext h

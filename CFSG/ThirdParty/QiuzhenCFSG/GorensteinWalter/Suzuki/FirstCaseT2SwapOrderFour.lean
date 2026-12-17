@@ -136,11 +136,11 @@ public theorem firstCase_exists_t2_order_four_swap
     intro hbot
     have hcard : Nat.card (twoCoreOf c.Hhat) = 1 := by rw [hbot]; simp
     have hfour : Nat.card (twoCoreOf c.Hhat) = 4 :=
-      (firstCase_klein_V_klein c hklein).card_four
+      (twoCoreOf_isKleinFour_of_centralizerStructure c hklein).card_four
     omega
   have hUne : c.U ≠ ⊥ := (lemma_2_2 hmin c).2
   have hNormU : Subgroup.normalizer (c.U : Set G) = c.Hhat :=
-    theorem26_normalizer_U_eq_Hhat hmin c hO2 hUne
+    branch_one_normalizer_U_eq_Hhat hmin c hO2 hUne
   have haUle : conjugateSubgroup U a ≤ (P : Subgroup G) := by
     have haNP : a ∈ NP := hTgNP haTg
     intro x hx

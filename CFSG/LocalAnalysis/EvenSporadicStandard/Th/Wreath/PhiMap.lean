@@ -399,7 +399,7 @@ theorem QHyp.NV_le_K (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
     exact hy2A
   simpa [mul_assoc] using hd'
 
-private theorem nsmul_eq_self_of_odd {M : Type*} [AddMonoid M] (h2 : ∀ x : M, x + x = 0)
+public theorem nsmul_eq_self_of_odd {M : Type*} [AddMonoid M] (h2 : ∀ x : M, x + x = 0)
     {n : ℕ} (hn : Odd n) (x : M) : n • x = x := by
   rcases hn with ⟨t, rfl⟩
   rw [add_nsmul, mul_nsmul, two_nsmul, h2, nsmul_zero, zero_add, one_nsmul]
@@ -723,7 +723,7 @@ private theorem phiQ_b_add_e_ne_e (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
   have hzero : phiQ hD Q b = 0 := add_right_cancel h'
   exact phiQ_b_ne_zero H W W2 hD h4 hb hQ hq4 hsq hzero
 
-private theorem Hn_mem_normalizer_omega1 (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
+public theorem Hn_mem_normalizer_omega1 (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
     (W2 : ThLocalIn2 B A Aa b) (hD : DHyp A Aa t D) {n : G}
     (hn : n ∈ L ⊓ normalizer (A : Set G)) :
     n ∈ normalizer (omega1 D hD.comm : Set G) := by

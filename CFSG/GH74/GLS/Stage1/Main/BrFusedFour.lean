@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.Stage1.Main.BrFusedPkg
 public import CFSG.GH74.GLS.Stage1.Main.BrBaseModel
 public import CFSG.GroupTheory.ABGLocalTools.SL2FieldAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -42,7 +46,7 @@ theorem fusedPGL_no_commute [Finite X] {z : X}
   have hnotZ : ∀ g : X, g ∈ E → g * g = z → g ∉ Z := by
     intro g hgE hgg hgZ
     have hgz : g ∈ zpowers z := hcen g hgE (hZc g hgZ)
-    rcases eq_one_or_eq_of_mem_zpowers_sq hz2 hgz with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hgz with h1 | h1
     · rw [h1, mul_one] at hgg
       exact hz1 hgg.symm
     · rw [h1, hz2] at hgg
@@ -79,7 +83,7 @@ theorem fusedPGL_no_commute [Finite X] {z : X}
     have h3 : a⁻¹ * b ∈ zpowers z :=
       hcen _ (E.mul_mem (E.inv_mem haE) hbE) (hZc _ h2)
     have hcab : b * a = a * b := by
-      rcases eq_one_or_eq_of_mem_zpowers_sq hz2 h3 with h4 | h4
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 h3 with h4 | h4
       · have hb'' : b = a := by
           calc b = a * (a⁻¹ * b) := by group
             _ = a := by rw [h4, mul_one]
@@ -183,22 +187,11 @@ section Model
 variable {Gs : Type} [Group Gs] [Finite Gs] {q : ℕ} {ε : ℤ} {z' : Gs} {S' : Sylow 2 Gs}
   {E₁ E₂ : Subgroup Gs} {t' u' n' : Gs}
 
-omit [Finite Gs] in
-theorem comm_of_center {S : Subgroup Gs} {z : Gs} (hc : (center ↥S).map S.subtype = zpowers z) :
-    z ∈ S ∧ ∀ x ∈ S, x * z = z * x := by
-  have hmem : z ∈ (center ↥S).map S.subtype := by rw [hc]; exact mem_zpowers z
-  obtain ⟨c, hc', hcz⟩ := hmem
-  have hcz' : (c : Gs) = z := hcz
-  refine ⟨hcz' ▸ c.2, fun x hx => ?_⟩
-  have := Subgroup.mem_center_iff.1 hc' ⟨x, hx⟩
-  rw [← hcz']
-  exact congrArg Subtype.val this
-
 theorem FusedPkg.E_le_normalizer₁ (h : FusedPkg Gs q ε z' S' E₁ E₂ t' u' n') :
     E₁ ⊔ E₂ ≤ normalizer (E₁ : Set Gs) := by
   intro y hy
   obtain ⟨e₁, he₁, e₂, he₂, rfl⟩ :=
-    CFSG.GH74.GLS.Stage1.Thm3.Sec8.Basic.mem_sup_of_commute' h.data.comps.comm hy
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.data.comps.comm hy
   have h1 : e₁ ∈ normalizer (E₁ : Set Gs) := Subgroup.le_normalizer he₁
   have h2 : e₂ ∈ normalizer (E₁ : Set Gs) := by
     apply Subgroup.centralizer_le_normalizer
@@ -211,7 +204,7 @@ theorem FusedPkg.E_le_normalizer₂ (h : FusedPkg Gs q ε z' S' E₁ E₂ t' u' 
     E₁ ⊔ E₂ ≤ normalizer (E₂ : Set Gs) := by
   intro y hy
   obtain ⟨e₁, he₁, e₂, he₂, rfl⟩ :=
-    CFSG.GH74.GLS.Stage1.Thm3.Sec8.Basic.mem_sup_of_commute' h.data.comps.comm hy
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.data.comps.comm hy
   have h1 : e₂ ∈ normalizer (E₂ : Set Gs) := Subgroup.le_normalizer he₂
   have h2 : e₁ ∈ normalizer (E₂ : Set Gs) := by
     apply Subgroup.centralizer_le_normalizer
@@ -285,7 +278,7 @@ theorem FusedPkg.four_le
   have huC : u ∈ centralizer ({z'} : Set Gs) := hz'C huS
   rcases hc.perm huC with ⟨hfix1, -⟩ | ⟨hswap, -⟩
   ·
-    have hun₁ : u ∈ normalizer (E₁ : Set Gs) := mem_normalizer_of_map_eq hfix1
+    have hun₁ : u ∈ normalizer (E₁ : Set Gs) := mem_normalizer_of_map_conj_eq_self hfix1
     obtain ⟨k, hk, hcases⟩ := h.dec u huS
     have hkE : k ∈ E₁ ⊔ E₂ := hk.2
     have hkn₁ : k ∈ normalizer (E₁ : Set Gs) := h.E_le_normalizer₁ hkE
@@ -298,7 +291,7 @@ theorem FusedPkg.four_le
       exact mul_mem (inv_mem hkn₁) hun₁
     ·
       obtain ⟨e₁, he₁, e₂, he₂, hk'⟩ :=
-        CFSG.GH74.GLS.Stage1.Thm3.Sec8.Basic.mem_sup_of_commute' hc.comm hkE
+        HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc.comm hkE
       have hux : ∀ x ∈ (S' : Subgroup Gs), u * x * u⁻¹ = x ∨ u * x * u⁻¹ = z' * x := by
         intro x hx
         have huinv : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu2

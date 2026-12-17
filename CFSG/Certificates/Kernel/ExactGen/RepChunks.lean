@@ -32,18 +32,6 @@ theorem parOK_of_take_drop' (cd : ChainData) (BT : ℕ → ℕ) (P : List (ℕ �
     parOK n w cd BT m P = true :=
   parOK_of_take_drop n w cd BT P m c h₁ (by rw [hc]; exact h₂)
 
-theorem strictInc_window : ∀ (k : ℕ) (l : List ℕ),
-    strictInc (l.take (k + 1)) = true → strictInc (l.drop k) = true → strictInc l = true
-  | 0, l, _, h₂ => by simpa using h₂
-  | _ + 1, [], _, _ => rfl
-  | _ + 1, [_], _, _ => rfl
-  | k + 1, a :: b :: l, h₁, h₂ => by
-    have h₁' : (decide (a < b) && strictInc ((b :: l).take (k + 1))) = true := h₁
-    rw [Bool.and_eq_true] at h₁'
-    show (decide (a < b) && strictInc (b :: l)) = true
-    rw [h₁'.1, strictInc_window k (b :: l) h₁'.2 h₂]
-    rfl
-
 end CFSG.KC.ExactGen
 
 end

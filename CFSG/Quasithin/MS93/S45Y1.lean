@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S45A
 public import CFSG.Quasithin.MS93.S46T
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -48,7 +49,7 @@ theorem commutator_mem_of_perfect {Lt D N : Subgroup 𝔾} (hperf : ⁅Lt, Lt⁆
       map_mul' := fun l l' => by
         rw [← QuotientGroup.mk_mul, hmk]
         simp only [Subgroup.coe_mul]
-        rw [S46.commutatorElement_mul_right_conj]
+        rw [cmE_mul_right]
         have h1 : ⁅(l : 𝔾), ⁅q, (l' : 𝔾)⁆⁻¹⁆ ∈ N := by
           have h2 := Subgroup.commutator_mem_commutator l.2 (D.inv_mem (hq l' l'.2))
           rw [Subgroup.commutator_comm] at h2
@@ -140,8 +141,8 @@ theorem commutator_uloc_ltil {δ : Vtx (puAmalgam c.hyp.le)} (hδ : IsMVtx _ δ)
         ⁅Uloc h.le L δ, Ltil h.le L δ⁆.map (MulAut.conj g).toMonoidHom ≤
           ⁅Uloc h.le L δ, Ltil h.le L δ⁆ := by
       intro g hg
-      rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer (hψ.1 hg),
-        map_conj_eq_of_mem_normalizer (stab_le_normalizer_ltil h δ hg)]
+      rw [Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hψ.1 hg),
+        LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_ltil h δ hg)]
     intro y
     constructor
     · intro hy; exact key g hg ⟨y, hy, rfl⟩

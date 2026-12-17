@@ -5,6 +5,7 @@ public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -17,26 +18,6 @@ theorem s3_orderOf_dvd_card_of_mem {G : Type} [Group G] (S : Subgroup G) {q : G}
     orderOf q ∣ Nat.card S := by
   rw [← Subgroup.orderOf_mk q hq]
   exact orderOf_dvd_natCard _
-
-theorem s3_card_map_of_inj {X Y : Type} [Group X] [Group Y] (π : X →* Y) (B : Subgroup X)
-    (hinj : ∀ b ∈ B, π b = 1 → b = 1) : Nat.card (B.map π) = Nat.card B := by
-  have hψ : Function.Injective (π.comp B.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro x hx
-    exact Subtype.ext (hinj x.1 x.2 hx)
-  have h1 := Subgroup.card_map_of_injective (K := (⊤ : Subgroup B)) hψ
-  rw [Subgroup.card_top] at h1
-  have h2 : (⊤ : Subgroup B).map (π.comp B.subtype) = B.map π := by
-    ext y
-    constructor
-    · intro hy
-      obtain ⟨x, _, rfl⟩ := Subgroup.mem_map.mp hy
-      exact Subgroup.mem_map.mpr ⟨x.1, x.2, rfl⟩
-    · intro hy
-      obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy
-      exact Subgroup.mem_map.mpr ⟨⟨x, hx⟩, Subgroup.mem_top _, rfl⟩
-  rw [h2] at h1
-  exact h1
 
 theorem s3_dvd_card_of_map_eq {X Y : Type} [Group X] [Group Y] (π : X →* Y) (H : Subgroup X)
     (T : Subgroup Y) (hHT : H.map π = T) (hT27 : Nat.card T = 27) : 3 ^ 3 ∣ Nat.card H := by
@@ -109,7 +90,7 @@ theorem exists_sylow_three_lift {X Y : Type} [Group X] [Finite X] [Group Y] (π 
     apply Subgroup.eq_of_le_of_card_ge
     · rw [← hHT]
       exact Subgroup.map_mono hBH
-    · rw [hT27, s3_card_map_of_inj π B hinj, hBcard]; norm_num
+    · rw [hT27, card_map_injOn π B hinj, hBcard]; norm_num
   obtain ⟨hcomm, hcube⟩ := s3_comm_of_inj π B T hBT hinj hTab hT3
   exact ⟨B, hBH.trans hHJ, hBcard.trans (by norm_num), hcomm, hcube, hBT, hinj⟩
 

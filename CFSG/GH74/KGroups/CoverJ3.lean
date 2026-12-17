@@ -12,6 +12,7 @@ import all CFSG.Blueprint.NativeSporadic
 public import CFSG.GH74.KGroups.CoverJ3Inputs
 public meta import CFSG.GH74.KGroups.CoverJ3Inputs
 public import Certificates.Certificate5111
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -21,23 +22,13 @@ open CFSG.Blueprint CFSG.SectionRank CFSG.SectionRank.Native
 
 set_option compiler.extract_closed false
 
-theorem j3_conjCheck :
-    conjCheck (ops2 80) (include_str "../../Blueprint/Data/J3G1-f2r80B0.m1")
-      (include_str "../../Blueprint/Data/J3G1-f2r80B0.m2") j3Words (List.range 80) = true :=
-  Certificates.certificate5111
-
 theorem exists_e_J3 :
     ∃ e : Fin 4 → NativeSporadic.J3, (∀ i, e i * e i = 1) ∧
     (∀ i j, e i * e j = e j * e i) ∧
     (∀ a : Fin 4 → Fin 2, a ≠ 0 → (List.ofFn fun i => e i ^ (a i : ℕ)).prod ≠ 1) ∧
     ∀ a : Fin 4 → Fin 2, a ≠ 0 →
       ∃ g : NativeSporadic.J3, g * e 0 * g⁻¹ = (List.ofFn fun i => e i ^ (a i : ℕ)).prod :=
-  exists_of_conjCheck (spec2 80) _ _ j3Words (List.range 80) j3_conjCheck
-
-theorem prod_ofFn_four {G : Type*} [Group G] (e : Fin 4 → G) (a : Fin 4 → Fin 2) :
-    (List.ofFn fun i => e i ^ (a i : ℕ)).prod =
-      e 0 ^ (a 0 : ℕ) * (e 1 ^ (a 1 : ℕ) * (e 2 ^ (a 2 : ℕ) * e 3 ^ (a 3 : ℕ))) := by
-  simp [List.ofFn_succ, List.prod_cons]
+  exists_of_conjCheck (spec2 80) _ _ j3Words (List.range 80) Certificates.certificate5111
 
 theorem cover_not_gen4_J3
     (K : Type) [Group K] [Finite K] (hK : CFSG.IsQuasisimple K)

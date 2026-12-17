@@ -28,7 +28,8 @@ theorem exists_spin_move_normalized (hodd : Odd (Nat.card F)) (h2 : (2 : K) ≠ 
     rwa [map_ofNat, map_zero] at this)
   have : Invertible (2 : F) := invertibleOfNonzero h2F
   have hQ : (quadOdd 3 F).Nondegenerate :=
-    nondegenerate_of_nondegenerate_polarBilin (nondegenerate_polarBilin_quadOdd 3 F h2F)
+    QuadraticMap.nondegenerate_of_nondegenerate_polarBilin
+      (nondegenerate_polarBilin_quadOdd 3 F h2F)
   obtain ⟨Θ, hΘR, hΘa, hΘb⟩ := exists_isometry_plane (quadOdd 3 F) hR hα hRa hRb hab ha hb
     hRa' hRb' hab' ha' hb'
   let g₀ : TauCeti.QuadraticMap.orthogonalGroup (quadOdd 3 F) :=
@@ -57,7 +58,7 @@ theorem exists_spin_move_normalized (hodd : Odd (Nat.card F)) (h2 : (2 : K) ≠ 
       rfl
     have h1 : extK (K := K) (g₁ : W7 F ≃ₗ[F] W7 F).toLinearMap (emb a + D.θ • emb b) =
         emb a' + D.θ • emb b' := by
-      rw [map_add, map_smul, extK_emb, extK_emb, LinearEquiv.coe_coe, hg₁a, hg₁b]
+      rw [map_add, map_smul, extK_emb, extK_emb, LinearEquiv.coe_toLinearMap, hg₁a, hg₁b]
     rw [hcomp, LinearMap.comp_apply, h1]
     exact hhx
 

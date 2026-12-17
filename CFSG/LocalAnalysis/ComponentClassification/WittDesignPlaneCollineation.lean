@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.WittDesignPlaneGeometry
 import all CFSG.Fischer.F4
+import CFSG.Mathlib.Data.Fintype.Perm
 
 public noncomputable section
 
@@ -58,8 +59,6 @@ theorem card_ringEquiv_F4 : Nat.card (F4 ≃+* F4) = 2 := by
   · exact Set.mem_insert _ _
   · exact Set.mem_insert_of_mem _ rfl
 
-theorem pow_three_F4 : ∀ x : F4, x ≠ 0 → x ^ 3 = 1 := by decide
-
 @[expose] def slin (A : GL (Fin 3) F4) (σ : F4 ≃+* F4) (v : Vec3) : Vec3 :=
   (A : Matrix (Fin 3) (Fin 3) F4) *ᵥ (σ ∘ v)
 
@@ -112,7 +111,7 @@ theorem slin_inv_right (A : GL (Fin 3) F4) (σ : F4 ≃+* F4) (v : Vec3) :
     slin A σ (slin (slinInvMat A σ) σ.symm v) = v := by
   have hmap : GeneralLinearGroup.map (σ : F4 →+* F4) (slinInvMat A σ) = A⁻¹ := by
     ext i j
-    simp only [slinInvMat, GeneralLinearGroup.map_apply, RingEquiv.coe_toRingHom,
+    simp only [slinInvMat, GeneralLinearGroup.map_apply, RingHom.coe_coe,
       RingEquiv.apply_symm_apply]
   rw [slin_slin, hmap, mul_inv_cancel, RingEquiv.symm_trans_self, slin_one]
 
@@ -257,7 +256,7 @@ theorem rhoGL_mem_blockAut (g : GammaL3) : rhoGL g ∈ blockAut PG24Lines := by
   intro B
   refine ⟨fun hB => ?_, map_rhoGL_mem⟩
   have h := map_rhoGL_mem (g := g⁻¹) hB
-  rwa [← map_perm_mul', ← map_mul, inv_mul_cancel, map_one,
+  rwa [← map_perm_mul, ← map_mul, inv_mul_cancel, map_one,
     show (1 : Perm PG24Point).toEmbedding = Function.Embedding.refl _ from rfl,
     Finset.map_refl] at h
 
@@ -289,10 +288,6 @@ theorem card_blockAut_le : Nat.card (blockAut PG24Lines) ≤ 120960 := by
   refine Subtype.ext (Equiv.ext fun p => ?_)
   have := congrArg (fun f : Perm (Fin 21) => ptEquiv (f (ptEquiv.symm p))) h'
   simpa using this
-
-theorem card_GL : Nat.card (GL (Fin 3) F4) = 181440 := by
-  rw [card_GL_field, F4.card]
-  decide
 
 @[expose] def slinGamma (x : GL (Fin 3) F4 × (F4 ≃+* F4)) : GammaL3 :=
   ⟨slinPerm x.1 x.2, slinPerm_mem x.1 x.2⟩
@@ -460,7 +455,7 @@ theorem ker_rhoGL_comp_slHom :
   rw [mem_ker_rhoGL]
   constructor
   · rintro ⟨c, hc⟩
-    refine ⟨c, pow_three_F4 _ c.ne_zero, ?_⟩
+    refine ⟨c, Monster.B.Classical.ThreePlane.cube_eq_one _ c.ne_zero, ?_⟩
     ext i j
     have h := congrFun (hc (Pi.single j 1)) i
     rw [slHom_apply, mulVec_single_one, col_apply, Pi.smul_apply, smul_eq_mul,
@@ -477,19 +472,15 @@ theorem ker_rhoGL_comp_slHom :
     rw [Matrix.mulVec_diagonal]
     rfl
 
-theorem card_SL : Nat.card (Matrix.SpecialLinearGroup (Fin 3) F4) = 60480 := by
-  rw [card_SL_field, F4.card, Fin.prod_univ_three]
-  norm_num
-
 @[expose] def scalarSL (c : F4ˣ) : Matrix.SpecialLinearGroup (Fin 3) F4 :=
   ⟨Matrix.scalar (Fin 3) (c : F4), by
     rw [Matrix.scalar_apply, det_diagonal, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-    exact pow_three_F4 _ c.ne_zero⟩
+    exact Monster.B.Classical.ThreePlane.cube_eq_one _ c.ne_zero⟩
 
 theorem card_ker_rhoGL_comp_slHom : Nat.card (rhoGL.comp slHom).ker = 3 := by
   have hmem : ∀ c : F4ˣ, scalarSL c ∈ (rhoGL.comp slHom).ker := fun c => by
     rw [ker_rhoGL_comp_slHom, Matrix.SpecialLinearGroup.mem_center_iff, Fintype.card_fin]
-    exact ⟨c, pow_three_F4 _ c.ne_zero, rfl⟩
+    exact ⟨c, Monster.B.Classical.ThreePlane.cube_eq_one _ c.ne_zero, rfl⟩
   have hbij : Function.Bijective fun c : F4ˣ =>
       (⟨scalarSL c, hmem c⟩ : (rhoGL.comp slHom).ker) := by
     refine ⟨fun c d h => ?_, fun A => ?_⟩
@@ -511,7 +502,7 @@ theorem card_ker_rhoGL_comp_slHom : Nat.card (rhoGL.comp slHom).ker = 3 := by
 
 theorem card_range_rhoGL_comp_slHom : Nat.card (rhoGL.comp slHom).range = 20160 := by
   have h := Subgroup.card_mul_index (rhoGL.comp slHom).ker
-  rw [Subgroup.index_ker, card_ker_rhoGL_comp_slHom, card_SL] at h
+  rw [Subgroup.index_ker, card_ker_rhoGL_comp_slHom, EvenSmallLie.UnitarySix.YamadaSec3.card_SL3F4] at h
   omega
 
 @[expose] def rangeSLEquivPSL :

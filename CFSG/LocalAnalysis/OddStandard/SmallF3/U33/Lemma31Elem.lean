@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.M12Model
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -217,10 +218,6 @@ private theorem proj_ker_eq : proj.ker = mA := by
   rw [MonoidHom.mem_ker, proj_eq_one_iff]
   rfl
 
-private theorem card_target : Nat.card (Multiplicative (ZMod 2 × ZMod 2)) = 4 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, Fintype.card_prod]
-  norm_num [ZMod.card]
-
 private theorem card_E_mul (E : Subgroup M12Mod) :
     Nat.card E = Nat.card (E ⊓ mA : Subgroup M12Mod) * Nat.card (E.map proj) := by
   have hcard := Subgroup.card_eq_card_quotient_mul_card_subgroup
@@ -369,10 +366,10 @@ private theorem model_card_le_eight (E : Subgroup M12Mod) (hE : IsElemAbelian 2 
   have hP4 : Nat.card (E.map proj) ≤ 4 := by
     calc Nat.card (E.map proj) ≤ Nat.card (Multiplicative (ZMod 2 × ZMod 2)) :=
           Subgroup.card_le_card_group _
-      _ = 4 := card_target
+      _ = 4 := card_klein
   have hmain := card_E_mul E
   by_cases h4 : Nat.card (E.map proj) = 4
-  · have htop : E.map proj = ⊤ := Subgroup.eq_top_of_card_eq _ (by rw [h4, card_target])
+  · have htop : E.map proj = ⊤ := Subgroup.eq_top_of_card_eq _ (by rw [h4, card_klein])
     have hmem : oneZero ∈ E.map proj := by rw [htop]; exact Subgroup.mem_top _
     obtain ⟨u, huE, hu⟩ := Subgroup.mem_map.mp hmem
     obtain ⟨ua, ub, ui, uj⟩ := u
@@ -402,7 +399,7 @@ private theorem model_card_le_eight (E : Subgroup M12Mod) (hE : IsElemAbelian 2 
       _ ≤ 2 * 4 := Nat.mul_le_mul hEA2 (le_of_eq h4)
       _ = 8 := by norm_num
   · have hdvd : Nat.card (E.map proj) ∣ 4 := by
-      rw [← card_target]
+      rw [← card_klein]
       exact Subgroup.card_subgroup_dvd_card (E.map proj)
     have hP2 : Nat.card (E.map proj) ≤ 2 := by
       obtain ⟨k, hk, hdk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (by
@@ -683,7 +680,7 @@ private theorem model_centralizer_eq_eight (E : Subgroup M12Mod) (hE : IsElemAbe
           apply Subtype.ext
           exact mul_inv_eq_one.mp h4
         have hle := Nat.card_le_card_of_injective _ hinj
-        rw [card_target] at hle
+        rw [card_klein] at hle
         omega
       have hEAle_sZ : E ⊓ mA ≤ sZ := by
         rw [← zpowers_mz_eq_sZ]
@@ -716,7 +713,7 @@ private theorem model_centralizer_eq_eight (E : Subgroup M12Mod) (hE : IsElemAbe
         rw [hcardEA] at hmain
         omega
       have htop : E.map proj = ⊤ :=
-        Subgroup.eq_top_of_card_eq _ (by rw [hpi_eq, card_target])
+        Subgroup.eq_top_of_card_eq _ (by rw [hpi_eq, card_klein])
       obtain ⟨u, huE, hu⟩ := Subgroup.mem_map.mp (by
         rw [htop]; exact Subgroup.mem_top oneZero)
       obtain ⟨ua, ub, ui, uj⟩ := u

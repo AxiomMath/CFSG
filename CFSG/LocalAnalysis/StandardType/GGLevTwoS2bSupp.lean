@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS2bPhi
 import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -33,13 +35,6 @@ theorem levTwoS2b_lam_eps_gen (n p : ℕ) (c : Fin n → ZMod p) {a b : Fin n} (
     · rw [Fintype.sum_eq_single b]
       · simp
       · intro k hk; simp [hk]]
-
-theorem levTwoS2b_intCast_ne_zero' {p : ℕ} [Fact p.Prime] {s : ℤ}
-    (hs : s = 1 ∨ s = -1) : (s : ZMod p) ≠ 0 := by
-  rcases hs with rfl | rfl
-  · rw [Int.cast_one]; exact one_ne_zero
-  · rw [Int.cast_neg, Int.cast_one]
-    exact neg_ne_zero.mpr one_ne_zero
 
 theorem levTwoS2b_isLong_of_mem_Phi {p : ℕ} (n : ℕ) (hn : 2 ≤ n) (hp : p.Prime) (hp2 : p ≠ 2)
     (c : Fin n → ZMod p) {Φ : Set (Fin n → ℤ)}
@@ -208,27 +203,6 @@ theorem levTwoS2b_d_supp_abs {p : ℕ} [Fact p.Prime] (n : ℕ) (_hn : 2 ≤ n) 
   · exact Or.inl (add_neg_eq_zero.mp hlam)
   · exact Or.inl (neg_add_eq_zero.mp hlam)
   · exact Or.inr (neg_add_eq_zero.mp hlam)
-
-theorem levTwoS2b_sign_symm {p : ℕ} {x y : ZMod p} (h : x = y ∨ x = -y) :
-    y = x ∨ y = -x := by
-  rcases h with h | h
-  · exact Or.inl h.symm
-  · refine Or.inr ?_
-    rw [h]; ring
-
-theorem levTwoS2b_sign_trans {p : ℕ} {x y c₀ : ZMod p}
-    (hxy : x = y ∨ x = -y) (hx : x = c₀ ∨ x = -c₀) : y = c₀ ∨ y = -c₀ := by
-  rcases hxy with h | h
-  · rcases hx with hx | hx
-    · exact Or.inl (h.symm.trans hx)
-    · exact Or.inr (h.symm.trans hx)
-  · rcases hx with hx | hx
-    · refine Or.inr ?_
-      calc y = -x := by rw [h]; ring
-        _ = -c₀ := by rw [hx]
-    · refine Or.inl ?_
-      calc y = -x := by rw [h]; ring
-        _ = c₀ := by rw [hx]; ring
 
 theorem levTwoS2b_Q_preserved {p : ℕ} [Fact p.Prime] (n : ℕ) (hn : 2 ≤ n) (hp2 : p ≠ 2)
     (c : Fin n → ZMod p) {Φ : Set (Fin n → ℤ)}

@@ -23,7 +23,6 @@ public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.CharacterTheory.Blocks.BrauerInduction
 public import CFSG.CharacterTheory.Blocks.NormOne
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
-public import CFSG.ClassicalGroups
 public import CFSG.LieType.Ree.LargeReeEightTorus
 public import CFSG.LieType.SteinbergBRTwoRankBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
@@ -67,10 +66,15 @@ public import CFSG.Quasithin.Recognition.GoldschmidtTripleQuotient
 public import CFSG.Quasithin.Vol2.Ch3xC58NSGamma
 public import CFSG.Sporadic.Schreier.M23
 public import CFSG.Timmesfeld.Final.Orders
-public import CFSG.Walter.J1
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -89,12 +93,12 @@ theorem minParabolicBlockSubnormal_of (h113 : Bridge.AsB113With CFSG.SectionRank
   have hKH : oTwoUpper H ≤ H := oTwoUpper_le H
   have hXH : oTwoUpper H ⊔ R ≤ H := sup_le hKH (hRT.trans hTH)
   have hKT : oTwoUpper H ⊔ T = H := by
-    rw [sup_comm, ← F6.twoResidual_eq_oTwoUpper]
+    rw [sup_comm, ← H13.twoResidual_eq_oTwoUpper_bridge]
     exact sup_twoResidual_eq hminH.isSylow
   have hXn : H ≤ normalizer ((oTwoUpper H ⊔ R : Subgroup G) : Set G) := by
     calc H = oTwoUpper H ⊔ T := hKT.symm
       _ ≤ _ := sup_le (le_sup_left.trans Subgroup.le_normalizer)
-        (fun t ht => C1.mem_normalizer_sup (le_normalizer_oTwoUpper H (hTH ht)) (hTR ht))
+        (fun t ht => mem_normalizer_sup' (le_normalizer_oTwoUpper H (hTH ht)) (hTR ht))
   have hcharX : CharTwo (oTwoUpper H ⊔ R) := A4.charTwo_of_normal hXH hXn hchar
   have hSQX : CFSG.SectionRank.IsSQTKCat ↥(oTwoUpper H ⊔ R) := by
     obtain ⟨h1, h2⟩ := C1GN.isSQTKTC_iff_sqtkGroup.mp (C1GN.IsSQTKTC.mono hXH hSQ)
@@ -108,7 +112,7 @@ theorem minParabolicBlockSubnormal_of (h113 : Bridge.AsB113With CFSG.SectionRank
     refine iSup_le fun C => iSup_le fun hCR => iSup_le fun hC1 => iSup_le fun hCc => ?_
     refine le_inf ?_ inf_le_left
     have hTC : T ≤ H ⊓ normalizer (C : Set G) :=
-      le_inf hTH (hTR.trans (normalizer_le_normalizer_of_characteristic hCR hCc))
+      le_inf hTH (hTR.trans (CFSG.normalizer_le_normalizer_of_characteristic_subgroupOf hCR hCc))
     have hlt : H ⊓ normalizer (C : Set G) < H :=
       lt_of_le_of_ne inf_le_left fun h => hnc C hCR hC1 hCc (h.symm.le.trans inf_le_right)
     exact (inf_le_inf_right _ hXH).trans (hminH.le_of_lt hTC hlt)
@@ -122,10 +126,10 @@ theorem minParabolicBlockSubnormal_of (h113 : Bridge.AsB113With CFSG.SectionRank
     L246C127.MPB.isBlock2_of_chi0Block h113 hodd (h123 G) (hB42 G) (hA7 G) hcharX hRsyl hSQX
       (h38 _ (Vol2Native.SQTKHypCat.quotient_pCore _ hSQX)) hPu hblk hJ hPeq hcgs inf_le_right hLN
   have hLH : L ≤ H := hblkX.2.1.trans hXH
-  have hsub : IsSubnormal L H := A3.subnormal_trans (CFSG.Quasithin.IsBlock2.isSubnormal hblkX)
+  have hsub : IsSubnormal L H := LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (CFSG.Quasithin.IsBlock2.isSubnormal hblkX)
     (IsSubnormal.step hXH ((normal_subgroupOf_iff_le_normalizer hXH).mpr hXn)
       (IsSubnormal.refl H))
-  exact ⟨hblkX.1, hLH, (isSubnormal_iff_subgroupOf hLH).mp hsub⟩
+  exact ⟨hblkX.1, hLH, (IsSubnormal.iff_subgroupOf hLH).mp hsub⟩
 
 theorem minParabolicBlockSubnormal_holds
     : MinParabolicBlockSubnormal :=
@@ -134,7 +138,7 @@ theorem minParabolicBlockSubnormal_holds
     (fun _ _ _ => L246A7.c129A7_of_inputs
       (Setup.Top.minParabolicBlocks_final Setup.X1.sporadicExclusion_J4_proved)
       (L246C127.c127StatementCat_of_asB113 (Bridge.asB113_of_timmesfeld B15P4.asB15Part4))
-      (L246.C123.c123_holds _) L238.altBlockStatementJCat_holds C129Native.a38ForSQTKCat_proved)
-    C129Native.a38ForSQTKCat_proved
+      (L246.C123.c123_holds _) L238.altBlockStatementJCat_holds H13.A7.a38ForSQTKCat_holds)
+    H13.A7.a38ForSQTKCat_holds
 
 end CFSG.Quasithin.C58NS

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.S44SimpleEleven
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.S44SimpleShape
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
 
 public section
 
@@ -20,11 +22,6 @@ theorem simple_eq_one_of_fixes {S : Set V} (hS : Subgroup.closure S = ⊤) {k : 
   rw [hS] at h
   ext v
   exact h (Subgroup.mem_top v)
-
-theorem simple_one_notMem_orbit {X : Subgroup (MulAut V)} {t : V} (ht : t ≠ 1) :
-    (1 : V) ∉ orbit X t := by
-  rintro ⟨g, hg⟩
-  exact ht ((g : MulAut V).map_eq_one_iff.mp hg)
 
 theorem simple_smul_mem_orbit {X : Subgroup (MulAut V)} {t : V} {m : MulAut V} (hm : m ∈ X)
     {b : V} (hb : b ∈ orbit X t) : m b ∈ orbit X t := by
@@ -45,7 +42,7 @@ theorem simpleOfShape (hIdx : IdxDvd11Stmt) : SimpleOfShapeStmt := by
   · exact Or.inl hbot
   refine Or.inr ?_
   have htΩ : t ∈ orbit X t := mem_orbit_self t
-  have h1Ω : (1 : V) ∉ orbit X t := simple_one_notMem_orbit hO.ne_one
+  have h1Ω : (1 : V) ∉ orbit X t := one_notMem_orbit hO.ne_one
   have hMΩ : ∀ m ∈ M, ∀ b ∈ orbit X t, m b ∈ orbit X t := fun m hm b hb =>
     simple_smul_mem_orbit (hMX hm) hb
   have hO0 : O 0 ⊆ orbit X t := simple_zero_subset hO hΩ htΩ h1Ω hMΩ
@@ -92,7 +89,7 @@ theorem simpleOfShape (hIdx : IdxDvd11Stmt) : SimpleOfShapeStmt := by
       · exact simple_smul_eq_of_fixes K hKfix (hO0 hv) hk
     exact Subtype.ext hk1
   · have hKdvd : 276 ∣ Nat.card K := by
-      have h := simple_ncard_orbit_dvd_card (G := K) t
+      have h := ncard_orbit_dvd (G := K) t
       rwa [h276] at h
     have h23 : 23 ∣ Nat.card K := dvd_trans (by norm_num) hKdvd
     have hidx : K.index ∣ 11 := hIdx hV hsq X hX K hKn h23

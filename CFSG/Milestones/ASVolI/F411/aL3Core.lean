@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherConjAutInner
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -116,13 +117,6 @@ theorem burnsideF411a_coe_slAut (A : GL (Fin 3) K) (σ : K ≃+* K) (ε : ℕ)
     CatalogueBHigherLinearAction.slConjugation_matrix]
   rfl
 
-theorem burnsideF411a_intertwine {A : GL (Fin 3) K} {X Y : Matrix (Fin 3) (Fin 3) K}
-    (h : (A : Matrix (Fin 3) (Fin 3) K) * X * ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
-      Y) :
-    (A : Matrix (Fin 3) (Fin 3) K) * X = Y * (A : Matrix (Fin 3) (Fin 3) K) := by
-  rw [← h, Matrix.mul_assoc _ ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K), Units.inv_mul,
-    Matrix.mul_one]
-
 theorem burnsideF411a_map_x01 (σ : K ≃+* K) (t : K) :
     (burnsideF411a_x01 t : Matrix (Fin 3) (Fin 3) K).map σ = burnsideF411a_x01 (σ t) := by
   ext i j
@@ -164,7 +158,7 @@ theorem burnsideF411a_inner_of_fix_projUnitriangular [Finite K] (p : ℕ) [Fact 
         Matrix (Fin 3) (Fin 3) K).map σ) =
         (u : Matrix (Fin 3) (Fin 3) K) * (A : Matrix (Fin 3) (Fin 3) K) := by
     intro u hu
-    apply burnsideF411a_intertwine
+    apply mul_eq_of_phi
     rw [← burnsideF411a_coe_slAut, hfix u hu]
   have hdet : (A : Matrix (Fin 3) (Fin 3) K).det ≠ 0 := by
     rw [← Matrix.GeneralLinearGroup.val_det_apply]

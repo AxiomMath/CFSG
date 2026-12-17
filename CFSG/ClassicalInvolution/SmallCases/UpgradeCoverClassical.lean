@@ -101,12 +101,6 @@ theorem statedQuadPlus_comp (φ : K ≃+* L) {n : ℕ} (v : Fin n ⊕ Fin n → 
     StatedQuadPlus n L (φ ∘ v) = φ (StatedQuadPlus n K v) := by
   simp only [StatedQuadPlus, Function.comp_apply, map_mul, map_sum]
 
-theorem statedQuadMinus_comp (φ : K ≃+* L) {n : ℕ} {b c : K} {b' c' : L} (hb : φ b = b')
-    (hc : φ c = c') (v : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → K) :
-    StatedQuadMinus n L b' c' (φ ∘ v) = φ (StatedQuadMinus n K b c v) := by
-  subst hb hc
-  simp only [StatedQuadMinus, Function.comp_apply, map_add, map_mul, map_pow, map_sum]
-
 end Omega
 
 section Minus
@@ -228,13 +222,6 @@ noncomputable def fieldIsoOfCard {K L : Type} [Field K] [Field L] [Finite K] [Fi
   exact FiniteField.ringEquivOfCardEq
     (by rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card]; exact h)
 
-theorem irreducible_map {K L : Type} [Field K] [Field L] (φ : K ≃+* L) {b c : K}
-    (h : ∀ s : K, s ^ 2 + b * s + c ≠ 0) : ∀ s : L, s ^ 2 + φ b * s + φ c ≠ 0 := by
-  intro s hs
-  apply h (φ.symm s)
-  apply φ.injective
-  rw [map_add, map_add, map_mul, map_pow, RingEquiv.apply_symm_apply, hs, map_zero]
-
 theorem map_conj_statedScalars {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι]
     (g : GL ι K) :
     (StatedScalars ι K).map (MulAut.conj g).toMonoidHom = StatedScalars ι K := by
@@ -305,5 +292,41 @@ theorem statedClassicalModel_unique {X Y : Type} [Group X] [Group Y] {t : Stated
   all_goals exact hX.2.elim
 
 end Unique
+
+end CFSG.ClassicalInvolution.Upgrade
+
+end
+
+namespace CFSG.ClassicalInvolution.Upgrade
+open CFSG.Open
+open CFSG.Adapters.RankTwoModelTransports (glCongr glCongr_statedScalars statedProjCongr glCongr_statedSL glCongr_statedSp glCongr_statedSU)
+
+public theorem statedClassicalModel_unique_four {X Y : Type} [Group X] [Group Y]
+    {t : CFSG.Open.StatedLieTag} {n r e : ℕ}
+    (ht : t = .PSL ∨ t = .PSU ∨ t = .PSp ∨ t = .POmegaPlus)
+    (hX : CFSG.Open.StatedClassicalModel X t n r e)
+    (hY : CFSG.Open.StatedClassicalModel Y t n r e) :
+    Nonempty (X ≃* Y) := by
+  rcases ht with rfl | rfl | rfl | rfl
+  · obtain ⟨-, K₁, _, _, hc₁, ⟨e₁⟩⟩ := hX
+    obtain ⟨-, K₂, _, _, hc₂, ⟨e₂⟩⟩ := hY
+    let φ := fieldIsoOfCard (hc₁.trans hc₂.symm)
+    exact ⟨e₁.trans ((statedProjCongr (glCongr φ) (glCongr_statedSL φ n)
+      (glCongr_statedScalars φ)).trans e₂.symm)⟩
+  · obtain ⟨-, K₁, _, _, hc₁, ⟨e₁⟩⟩ := hX
+    obtain ⟨-, K₂, _, _, hc₂, ⟨e₂⟩⟩ := hY
+    let φ := fieldIsoOfCard (hc₁.trans hc₂.symm)
+    exact ⟨e₁.trans ((statedProjCongr (glCongr φ) (glCongr_statedSU φ n (r ^ e))
+      (glCongr_statedScalars φ)).trans e₂.symm)⟩
+  · obtain ⟨-, K₁, _, _, hc₁, ⟨e₁⟩⟩ := hX
+    obtain ⟨-, K₂, _, _, hc₂, ⟨e₂⟩⟩ := hY
+    let φ := fieldIsoOfCard (hc₁.trans hc₂.symm)
+    exact ⟨e₁.trans ((statedProjCongr (glCongr φ) (glCongr_statedSp φ n)
+      (glCongr_statedScalars φ)).trans e₂.symm)⟩
+  · obtain ⟨-, K₁, _, _, hc₁, ⟨e₁⟩⟩ := hX
+    obtain ⟨-, K₂, _, _, hc₂, ⟨e₂⟩⟩ := hY
+    let φ := fieldIsoOfCard (hc₁.trans hc₂.symm)
+    exact ⟨e₁.trans ((statedProjCongr (glCongr φ) (map_statedOmega φ (statedQuadPlus_comp φ))
+      (glCongr_statedScalars φ)).trans e₂.symm)⟩
 
 end CFSG.ClassicalInvolution.Upgrade

@@ -411,7 +411,7 @@ theorem rkIdx_fixV_of_diag_formula {k : ℕ} {T : MulAut (StdMod (Fin k × ι) K
       obtain ⟨v, hv, rfl⟩ := Subgroup.mem_map.mp hw
       rw [Subgroup.mem_pi]
       intro j _
-      rw [mem_fixV_zpowers_iff] at hv ⊢
+      rw [mem_fixV_zpowers_iff_apply] at hv ⊢
       apply Multiplicative.toAdd.injective
       funext i
       have h1 : toAddMap T (Multiplicative.toAdd v) (j, i) =
@@ -422,11 +422,11 @@ theorem rkIdx_fixV_of_diag_formula {k : ℕ} {T : MulAut (StdMod (Fin k × ι) K
     · intro hw
       rw [Subgroup.mem_pi] at hw
       refine Subgroup.mem_map.mpr ⟨hmnCurryMul.symm w, ?_, ?_⟩
-      · rw [mem_fixV_zpowers_iff]
+      · rw [mem_fixV_zpowers_iff_apply]
         apply Multiplicative.toAdd.injective
         funext p
         have hwfix : A (w p.1) = w p.1 :=
-          mem_fixV_zpowers_iff.mp (hw p.1 (Set.mem_univ _))
+          mem_fixV_zpowers_iff_apply.mp (hw p.1 (Set.mem_univ _))
         have hblock : (fun i => Multiplicative.toAdd (hmnCurryMul.symm w) (p.1, i)) =
             Multiplicative.toAdd (w p.1) := by
           funext i
@@ -546,7 +546,7 @@ theorem le_rkIdx_fixV_of_nonscalar [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n
       funext p
       simp [hx]
     · exfalso
-      have hTz : T z = z := mem_fixV_zpowers_iff.mp hzfix
+      have hTz : T z = z := mem_fixV_zpowers_iff_apply.mp hzfix
       let xs : StdMod ι K := Multiplicative.ofAdd x
       have hxs : xs ≠ 1 := by
         intro h0

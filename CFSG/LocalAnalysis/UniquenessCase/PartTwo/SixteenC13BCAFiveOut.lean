@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC13BCAFiveEquiv
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyNineFrameOuter
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoAllFields
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -19,7 +20,7 @@ theorem s16c13bcA_outer_solvable_om {F Y : Type} [Group F] [Group Y] (hY : IsOme
   let := hKc
   have h4 : 4 ≤ Nat.card K := hcard.ge
   have hcen : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ :=
-    s16c13bcA_center_sl2
+    center_SL2_eq_bot'
   let ePSL : Matrix.ProjectiveSpecialLinearGroup (Fin 2) K ≃*
       Matrix.SpecialLinearGroup (Fin 2) K :=
     (QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot

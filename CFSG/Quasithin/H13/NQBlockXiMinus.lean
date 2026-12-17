@@ -35,7 +35,7 @@ theorem twoLocalsTwoThree_of [Finite G] (k : ℕ)
   have h2p : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_contra hne
   simp only [not_or] at hne
-  have h5 : 5 ≤ r := Cor332.five_le_of_prime_ne hrp hne.1 hne.2
+  have h5 : 5 ≤ r := Nat.Prime.five_le_of_ne_two_of_ne_three hrp hne.1 hne.2
   have : Fact r.Prime := ⟨hrp⟩
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := H) r hrd
   have hxN : (x : G) ∈ Subgroup.normalizer (Q : Set G) := hHQ x.2

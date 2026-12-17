@@ -33,7 +33,7 @@ theorem one_le_natRank {a : GL (Fin 6) K} (ha : a ≠ 1) : 1 ≤ natRank a := by
     apply Matrix.toLin'.injective
     rw [sub_eq_zero.mp h0]
     rw [show ((1 : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) = 1 by simp]
-    rw [Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   have hbot : LinearMap.range
       (Matrix.toLin' ((a : Matrix (Fin 6) (Fin 6) K)) - 1) ≠ ⊥ := by
@@ -109,12 +109,6 @@ theorem exists_fixed_vector_natural [Finite K] [CharP K 2] (A : Subgroup (GL (Fi
   have h := (mem_fixSubGen.mp he) a ha
   rwa [glNaturalRep_eq_toLin] at h
 
-theorem exists_natCard_eq_two_pow [Finite K] [CharP K 2] :
-    ∃ f : ℕ, Nat.card K = 2 ^ f := by
-  let : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  exact ⟨n, by rw [Nat.card_eq_fintype_card]; exact hn⟩
-
 theorem two_mul_pow_le_of_lt {f r : ℕ} (h : 2 ^ (8 * f) < 2 ^ r) :
     2 * 2 ^ (8 * f) ≤ 2 ^ r := by
   have hlt : 8 * f < r := (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 2)).mp h
@@ -123,8 +117,8 @@ theorem two_mul_pow_le_of_lt {f r : ℕ} (h : 2 ^ (8 * f) < 2 ^ r) :
 
 theorem unipotentEnd_eq_toLin_nilpOf (a : GL (Fin 6) K) :
     unipotentEnd a = Matrix.toLin' ((CFSG.RankThree.GF2n.Smith81.nilpOf a : Matrix (Fin 6) (Fin 6) K)) := by
-  rw [unipotentEnd, CFSG.RankThree.GF2n.Smith81.nilpOf, map_sub, Matrix.toLin'_one,
-    glNaturalRep_eq_toLin]
+  rw [unipotentEnd, CFSG.RankThree.GF2n.Smith81.nilpOf, map_sub,
+    Matrix.toLin'_apply' (1 : Matrix (Fin 6) (Fin 6) K), Matrix.mulVecLin_one, glNaturalRep_eq_toLin]
   rfl
 
 theorem unipotentAlgebra_eq_map_nilpSpan (A : Subgroup (GL (Fin 6) K)) :
@@ -168,7 +162,7 @@ theorem exists_natCard_eq_two_pow_of_isPGroup {G : Type*} [Group G] [Finite G]
 theorem toLin'_sub_one_apply (a : GL (Fin 6) K) (v : Fin 6 → K) :
     (Matrix.toLin' ((a : Matrix (Fin 6) (Fin 6) K)) - 1) v =
       ((a : Matrix (Fin 6) (Fin 6) K)).mulVec v - v := by
-  rw [LinearMap.sub_apply, one_apply_eq_self, Matrix.toLin'_apply]
+  rw [LinearMap.sub_apply, one_apply_eq_self, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 noncomputable def subOneOnCompl (a : GL (Fin 6) K) (W C : Submodule K (Fin 6 → K))
     (hsub : ∀ v, ((a : Matrix (Fin 6) (Fin 6) K)).mulVec v - v ∈ W) : C →ₗ[K] W :=
@@ -240,7 +234,8 @@ theorem card_le_card_rank_lt_three [Finite K] [CharP K 2] (A : Subgroup (GL (Fin
     rw [glNaturalRep_eq_toLin, glNaturalRep_eq_toLin]
     refine LinearMap.ext fun v => ?_
     have hv := hmem v
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
+
     have := congrArg (fun z => z + v) hv
     simpa [sub_add_cancel] using this
   have hinj := hΦinj
@@ -260,7 +255,7 @@ theorem card_le_card_rank_lt_three [Finite K] [CharP K 2] (A : Subgroup (GL (Fin
     intro a
     by_cases ha1 : (a : GL (Fin 6) K) = 1
     · rw [ha1, natRank, show ((1 : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) = 1 by simp,
-        Matrix.toLin'_one]
+        Matrix.toLin'_apply', Matrix.mulVecLin_one]
       have hz : (LinearMap.id - 1 : Module.End K (Fin 6 → K)) = 0 := by
         rw [show (1 : Module.End K (Fin 6 → K)) = LinearMap.id from rfl, sub_self]
       rw [hz, LinearMap.range_zero, finrank_bot]

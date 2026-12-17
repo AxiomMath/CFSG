@@ -105,7 +105,7 @@ theorem vpart_act {g : ↥(cayleyGroup F)} (hg : g ∈ stabV0 F) {w : Ix3 → F}
   have hw' : w = q6 (w (.inl 0)) 0 0 0 (w (.inr 1)) (w (.inr 2)) := by
     conv_lhs => rw [q6_eta w]
     rw [h1, h2, h3]
-  rw [hw', q6_F3_decomp, map_add, map_add, g2Act_smul, g2Act_smul, g2Act_smul,
+  rw [hw', q6_F3_decomp, map_add, map_add, JonesParshall.g2Act_smul, JonesParshall.g2Act_smul, JonesParshall.g2Act_smul,
     show g2Act g (eu 0 1) = eu 0 1 from hg]
   simp only [vpart_add, vpart_smul]
   funext i

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S11c.PlaneHigherLinear
 public import CFSG.RankThree.PartOne.S11c.HigherUnitarySmall
 public import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -41,7 +42,7 @@ theorem not_dvd_card_unitarySU_five_six {K : Type} [Field K] (h : UnitaryFieldDa
 
 theorem not_dvd_card_unitarySU_three_243 {K : Type} [Field K] (h : UnitaryFieldData 3 5 K) :
     ¬ 5 ∣ Nat.card (unitarySU 3 5 K 3) := by
-  rw [CFSG.RankThree.PartTwo.KFacts.card_unitarySU_three h]
+  rw [GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three h]
   norm_num
 
 theorem planeCentralizes_psu_higher {H : Type} [Group H] [Finite H] {X : Subgroup H}
@@ -60,7 +61,7 @@ theorem planeCentralizes_psu_higher {H : Type} [Group H] [Finite H] {X : Subgrou
     omega
   have : Fact p.Prime := ⟨hp⟩
   have : IsElementaryAbelian p E := hplane.elementary
-  have hZ := center_eq_bot_of_isQuasisimple hXqs
+  have hZ := LieType.CurtisTits.center_quotient_center_eq_bot_of_isQuasisimple hXqs
   obtain ⟨hout, -⟩ := CFSG.RankThree.OuterOrder.higher_linear_unitary_outer_order_determinant_bound
     (T := ↥X ⧸ Subgroup.center ↥X) (Or.inr rfl) hn hℓ hf hmod
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hmod
@@ -107,7 +108,7 @@ theorem planeCentralizes_psu_higher {H : Type} [Group H] [Finite H] {X : Subgrou
         · exact hpf h
       · exact hpd h
     have hEinner := le_inner_of_not_dvd_outer hp hout' hpm (IsElementaryAbelian.isPGroup p E)
-    have h2 : (2 : K) ≠ 0 := two_ne_zero_of_ne_two h hℓ2
+    have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hℓ2
     refine planeCentralizes_of_matrix_model hZ (StatedSU n (ℓ ^ f) K) e hplane hEinner
       (d := Nat.gcd n (ℓ ^ f + 1)) ?_ hpd ?_
     ·
@@ -130,7 +131,7 @@ theorem planeCentralizes_psu_higher {H : Type} [Group H] [Finite H] {X : Subgrou
       exact (pow_gcd_eq_one (a := c)).2 ⟨h1, h3⟩
     · intro F V hFM hFel hFcard hV2 hFnorm x hx u hu
       have hdet : ∀ y ∈ F, (y : Matrix (Fin n) (Fin n) K).det = 1 := fun y hy =>
-        CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU (hFM hy)
+        GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated (hFM hy)
       have : Finite V := Finite.of_injective (Subgroup.subtype V) (Subgroup.subtype_injective V)
       have hcomm : ⁅F, V⁆ = ⊥ := by
         rcases hs1 with h4 | ⟨hℓ3, hf1, h56⟩

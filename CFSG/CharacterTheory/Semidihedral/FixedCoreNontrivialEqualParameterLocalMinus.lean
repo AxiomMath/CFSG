@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialEqualParameterLocalPlus
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -108,7 +111,7 @@ theorem exists_two_point_of_mod_four_eq_three
       (κ c x = x ∧ κ c y = y) ∨ (κ c x = y ∧ κ c y = x) := by
     intro c hc
     apply mem_pair_of_mem_normalizer hxy hED hEx hEy hE1
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro e he'
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp he'
     have hcomm : Commute (κ c) (κ wC) := by
@@ -173,7 +176,7 @@ theorem exists_invariant_sylow_C (h : EqualParameterData G t s₀ d d₁ J p f F
       ring
     have hfac : (Nat.card MG).factorization p = f := by
       rw [hMGcard]
-      apply UnitaryBranch.factorization_prime_pow_mul hp
+      apply factorization_pow_mul hp
       intro hdvd
       rcases (Nat.Prime.dvd_mul hp).mp hdvd with h1 | h1
       · have h3 : 1 ≤ p ^ f := Nat.one_le_pow _ _ hp.pos
@@ -208,11 +211,11 @@ theorem exists_invariant_sylow_C (h : EqualParameterData G t s₀ d d₁ J p f F
     have hRle : R ≤ C t ⊓ Subgroup.normalizer (Q₁ : Set G) := by
       have htC : t ∈ C t := Subgroup.mem_centralizer_singleton_iff.mpr rfl
       have htN : t ∈ Subgroup.normalizer (Q₁ : Set G) := by
-        refine mem_normalizer_of_conj_mem fun u hu => ?_
+        refine mem_normalizer_of_forall fun u hu => ?_
         rw [(Subgroup.mem_centralizer_singleton_iff.mp (hQC hu)).symm, mul_inv_cancel_right]
         exact hu
       have hBN : (N t).map (C t).subtype ≤ Subgroup.normalizer (Q₁ : Set G) := fun b hb =>
-        mem_normalizer_of_conj_mem fun u hu => by
+        mem_normalizer_of_forall fun u hu => by
           rw [← hL.JB_comm u (hQJ hu) b hb, mul_inv_cancel_right]
           exact hu
       refine le_inf (sup_le (sup_le (sup_le hQC hWC) hL.B_le)

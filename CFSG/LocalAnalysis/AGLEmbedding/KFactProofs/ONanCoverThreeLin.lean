@@ -8,6 +8,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCoverRankFiveCensus
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaKFacts3Out
 import CFSG.RankThree.PartTwo.Sec4.Census.Item43Narrow
+import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Models
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -16,9 +18,7 @@ namespace CFSG.AGLEmbedding.KFactProofs.CoverThree
 open CFSG.Open TauCeti CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.GH74.Generic (card_center_dvd_hopfMultiplier)
 open CFSG.ComponentClassification.TBLit (GriessMultipliersAllModels)
-open CFSG.AGLEmbedding.KFactProofs.CoverFive (isQuasisimple_of_open)
-open CFSG.RankThree.PartTwo.Sec4.Census (tableOrder card_center_dvd_tableOrder lieModel_typeA
-  lieModel_of_statedClassicalModel)
+open CFSG.RankThree.PartTwo.Sec4.Census (tableOrder card_center_dvd_tableOrder)
 open CFSG.RankThree.PartOne.N143 (IsLieThreeIndex IsLieE6Index)
 open CFSG.AGLEmbeddingD2 (KFactSeitzRankTwo IsD2SeitzException)
 
@@ -66,13 +66,13 @@ theorem card_center_linThree (hGA : GriessMultipliersAllModels) {K : Type} [Grou
   · change dd = .A 2 q at hq
     subst hq
     exact card_center_eq_three_of_dvd hZp hZ (m := 48)
-      ((card_center_dvd_tableOrder hGA (isQuasisimple_of_open hK) e (lieModel_typeA 2 q hv)).trans
+      ((card_center_dvd_tableOrder hGA (Quasithin.E2.isQuasisimple_of_open hK) e (HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_typeA 2 q hv)).trans
         (tableOrder_psl_three_dvd q.p q.exponent)) (by norm_num)
   · change dd = .twistedA 2 q at hq
     subst hq
     exact card_center_eq_three_of_dvd hZp hZ (m := 3)
-      ((card_center_dvd_tableOrder hGA (isQuasisimple_of_open hK) e
-        (lieModel_of_statedClassicalModel
+      ((card_center_dvd_tableOrder hGA (Quasithin.E2.isQuasisimple_of_open hK) e
+        (Quasithin.B69K.OddCovers.lieModel_of_stated
           (CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv
             (MulEquiv.refl _)))).trans (tableOrder_psu_three_dvd q.p q.exponent)) (by norm_num)
 

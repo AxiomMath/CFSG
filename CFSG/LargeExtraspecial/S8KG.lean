@@ -4,12 +4,14 @@ public import CFSG.LargeExtraspecial.S12DWCount
 public import CFSG.LargeExtraspecial.S8FiveC
 public import CFSG.LargeExtraspecial.S9GenB
 public import CFSG.LargeExtraspecial.S9GenD
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.S8
 
@@ -29,7 +31,7 @@ theorem card_omegaGroup_of_finrank_eight {V : Type*} [AddCommGroup V] [Module (Z
   have hc := S12DW.natCard_eq_four_pow (V := V) hfin
   have : Finite V := Module.finite_of_finite (ZMod 2)
   have h3 := CFSG.Fischer.Classification.LocalSymp.two_mul_ncard_quadratic Q
-    (S12DW.polar_eq_zero_imp hQ) hc
+    (polar_eq_zero_imp hQ) hc
   have h4 := S12DW.ncard_eq_zero_eq Q
   have hP : 2 ^ (4 ^ 2) * ∏ j ∈ Finset.Icc 1 4, (2 ^ (2 * j) - 1) = 47377612800 := by decide
   rw [hP, h2] at h1
@@ -56,7 +58,7 @@ theorem isPGroup_Nbar_of_nqHyp (H : Hyp4 S g) (ht : t ∈ S.Lbar g) [hN : NQHyp 
   refine ⟨2, Subtype.ext ?_⟩
   have hx := hN.sq x x.2
   have h4 : ((x : S.O) * x) * ((x : S.O) * x) = 1 := by
-    rcases eq_one_or_eq_of_mem_zpowers htt hx with h | h <;> rw [h]
+    rcases mem_zpowers_involution htt hx with h | h <;> rw [h]
     · exact one_mul 1
     · exact htt
   simp only [SubmonoidClass.coe_pow, OneMemClass.coe_one]

@@ -39,6 +39,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -50,52 +52,6 @@ open scoped Pointwise
 section Generic
 
 variable {Γ : Type*} [Group Γ]
-
-theorem card_sup_of_inf_eq_bot' {X Y : Subgroup Γ} (hYX : Y ≤ normalizer (X : Set Γ))
-    (hXY : X ⊓ Y = ⊥) : Nat.card (X ⊔ Y : Subgroup Γ) = Nat.card X * Nat.card Y := by
-  have hset : ((Y : Set Γ) * (X : Set Γ)) = ((Y ⊔ X : Subgroup Γ) : Set Γ) :=
-    (Subgroup.coe_mul_of_left_le_normalizer_right Y X hYX).symm
-  have hc : Nat.card (Y ⊔ X : Subgroup Γ) = Nat.card ((Y : Set Γ) * (X : Set Γ) : Set Γ) := by
-    rw [hset]
-    rfl
-  rw [sup_comm, hc, Nat.mul_comm (Nat.card X), ← Nat.card_prod]
-  symm
-  refine Nat.card_congr (Equiv.ofBijective
-    (fun q : ↥Y × ↥X =>
-      (⟨(q.1 : Γ) * q.2, Set.mul_mem_mul q.1.2 q.2.2⟩ : ((Y : Set Γ) * (X : Set Γ) : Set Γ)))
-    ⟨?_, ?_⟩)
-  · rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ ⟨⟨a', ha'⟩, ⟨b', hb'⟩⟩ hab
-    have h' : a * b = a' * b' := congrArg Subtype.val hab
-    have hm : a'⁻¹ * a = b' * b⁻¹ := by
-      calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-        _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h']
-        _ = b' * b⁻¹ := by group
-    have hmem : a'⁻¹ * a ∈ X ⊓ Y :=
-      ⟨hm ▸ X.mul_mem hb' (X.inv_mem hb), Y.mul_mem (Y.inv_mem ha') ha⟩
-    rw [hXY, Subgroup.mem_bot] at hmem
-    obtain rfl : a' = a := inv_mul_eq_one.mp hmem
-    obtain rfl : b = b' := mul_left_cancel h'
-    rfl
-  · rintro ⟨_, ⟨a, ha, b, hb, rfl⟩⟩
-    exact ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, rfl⟩
-
-theorem card_sup_mul_card_inf' [Finite Γ] {H N : Subgroup Γ} (hHN : H ≤ normalizer (N : Set Γ)) :
-    Nat.card (H ⊔ N : Subgroup Γ) * Nat.card (H ⊓ N : Subgroup Γ) = Nat.card H * Nat.card N := by
-  have h1 := Subgroup.normal_subgroupOf_of_le_normalizer hHN
-  have h2 := Subgroup.normal_subgroupOf_sup_of_le_normalizer hHN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hHN
-  have hA := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (H ⊔ N))
-  have hB := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf H)
-  rw [← Nat.card_congr e.toEquiv,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_right : N ≤ H ⊔ N)).toEquiv] at hA
-  have hcN : Nat.card (N.subgroupOf H) = Nat.card (H ⊓ N : Subgroup Γ) := by
-    rw [← Subgroup.inf_subgroupOf_left]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left : H ⊓ N ≤ H)).toEquiv
-  rw [hcN] at hB
-  calc Nat.card (H ⊔ N : Subgroup Γ) * Nat.card (H ⊓ N : Subgroup Γ)
-      = (Nat.card (↥H ⧸ N.subgroupOf H) * Nat.card N) * Nat.card (H ⊓ N : Subgroup Γ) := by rw [hA]
-    _ = (Nat.card (↥H ⧸ N.subgroupOf H) * Nat.card (H ⊓ N : Subgroup Γ)) * Nat.card N := by ring
-    _ = Nat.card H * Nat.card N := by rw [← hB]
 
 theorem inf_eq_bot_of_isPGroup_of_pow_five {Z W : Subgroup Γ} (hZ : IsPGroup 2 Z)
     (hW : ∀ w ∈ W, w ^ 5 = 1) : Z ⊓ W = ⊥ := by
@@ -236,7 +192,7 @@ theorem zpowers_y_le_normalizer (h : IsFrob x y) : zpowers y ≤ normalizer (zpo
   zpowers_le.2 h.y_mem_normalizer
 
 theorem card_sup (h : IsFrob x y) : Nat.card (zpowers x ⊔ zpowers y : Subgroup Γ) = 20 := by
-  rw [card_sup_of_inf_eq_bot' h.zpowers_y_le_normalizer h.inf_eq_bot, h.card_zpowers_x,
+  rw [inv_card_sup h.zpowers_y_le_normalizer h.inf_eq_bot, h.card_zpowers_x,
     h.card_zpowers_y]
 
 theorem sup_le_normalizer (h : IsFrob x y) :
@@ -261,7 +217,7 @@ theorem mem_sup_iff (h : IsFrob x y) {g : Γ} :
     show y ^ k * x ^ m = y ^ (k % 4).toNat * x ^ m
     rw [← zpow_natCast, hnn, hk]
   · rintro ⟨b, m, rfl⟩
-    exact mul_mem (pow_mem (mem_sup_left (mem_zpowers y)) b) (zpow_mem (mem_sup_right (mem_zpowers x)) m)
+    exact mul_mem (pow_mem (Subgroup.mem_sup_left (mem_zpowers y)) b) (zpow_mem (Subgroup.mem_sup_right (mem_zpowers x)) m)
 
 theorem mem_zpowers_of_comm (h : IsFrob x y) {g : Γ} (hg : g ∈ (zpowers x ⊔ zpowers y : Subgroup Γ))
     (hc : g * x = x * g) : g ∈ zpowers x := by
@@ -305,13 +261,13 @@ theorem inf_eq_bot_of_isPGroup (h : IsFrob x y) {Z : Subgroup Γ} (hZ : IsPGroup
 theorem card_sup_of_isPGroup (h : IsFrob x y) {Z : Subgroup Γ} (hZ : IsPGroup 2 Z)
     (hxZ : x ∈ normalizer (Z : Set Γ)) (hyZ : y ∈ normalizer (Z : Set Γ)) :
     Nat.card (Z ⊔ zpowers x ⊔ zpowers y : Subgroup Γ) = 20 * Nat.card Z := by
-  rw [sup_assoc, card_sup_of_inf_eq_bot' (X := Z) (Y := zpowers x ⊔ zpowers y)
+  rw [sup_assoc, inv_card_sup (R := Z) (V := zpowers x ⊔ zpowers y)
     (sup_le (zpowers_le.2 hxZ) (zpowers_le.2 hyZ)) (h.inf_eq_bot_of_isPGroup hZ hxZ), h.card_sup,
     Nat.mul_comm]
 
 theorem centralizer_inf_eq (h : IsFrob x y) :
     (zpowers x ⊔ zpowers y : Subgroup Γ) ⊓ centralizer ({x} : Set Γ) = zpowers x := by
-  refine le_antisymm (fun g hg => ?_) (fun g hg => ⟨mem_sup_left hg, ?_⟩)
+  refine le_antisymm (fun g hg => ?_) (fun g hg => ⟨Subgroup.mem_sup_left hg, ?_⟩)
   · obtain ⟨hgK, hgc⟩ := hg
     have : g * x = x * g := mem_centralizer_singleton_iff.1 hgc
     exact h.mem_zpowers_of_comm hgK this

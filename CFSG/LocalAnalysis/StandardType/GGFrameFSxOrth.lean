@@ -40,10 +40,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B1MoreElevenD
 public import CFSG.Quasithin.Background.B1MoreElevenF
@@ -51,7 +49,6 @@ public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -68,7 +65,6 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 public import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
@@ -84,7 +80,6 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.AltSixBo
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.BlockCensus
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellMotion
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2LocalCGT3
-import CFSG.Permutation.AlternatingAutomorphism
 import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeGroup
 import CFSG.RankThree.PartOne.N143.LowTwoRankSplit
 import CFSG.RankThree.PartOne.N143.SectionCenter
@@ -101,16 +96,21 @@ import CFSG.Sporadic.Bridge.TableSurj
 import CFSG.Sporadic.Fi24.Faithful
 import CFSG.Sporadic.Fi24.SepSpec
 import CFSG.Sporadic.Fi24.Simple
-import CFSG.Sporadic.Presentation.Fi24PrimeExact
-import Certificates.Certificate1016Base
-import Certificates.Certificate19800
-import Certificates.Certificate9207
 import Certificates.Certificate9591
 import Certificates.Certificate9594
 import Certificates.Certificate9595
 import Certificates.Certificate9597
 import Certificates.Certificate9602
 import Certificates.Data.E27Q2O
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaListLiftsG2Data
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import Certificates.Certificate9113
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -118,8 +118,7 @@ namespace CFSG.StandardType.FrameRoute
 
 open CFSG.Open CFSG.Assembly CFSG.LieType.ChevTwo
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData (AutThreePowInner)
-open CFSG.AGLEmbeddingD2.McLaughlin.OrdinaryProofs
-  (autThreePowInner_of_mulEquiv mulAut_pow_apply_iterate)
+open CFSG.AGLEmbeddingD2.McLaughlin.OrdinaryProofs (autThreePowInner_of_mulEquiv)
 
 section Orth
 
@@ -162,7 +161,7 @@ theorem autThreePowInner_of_goodQ (hQ : GoodQ Q) (hind : OmegaTwoAutInduced Q)
   obtain ⟨g, hg⟩ := MonoidHom.mem_range.mp hrange
   have hpow : ψ ^ (3 ^ k) = 1 := by
     ext x
-    rw [mulAut_pow_apply_iterate, hψ, MulAut.one_apply]
+    rw [mulAut_pow_apply, hψ, MulAut.one_apply]
   have hgpow : g ^ (3 ^ k) = 1 := by
     apply hQ.kappa_injective
     rw [map_pow, hg, hpow, map_one]

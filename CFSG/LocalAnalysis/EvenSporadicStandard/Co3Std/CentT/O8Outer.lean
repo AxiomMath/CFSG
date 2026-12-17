@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Co3Std.CentT.Defs
 public import Certificates.Certificate450003
 import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeMain
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,18 +12,6 @@ namespace CFSG.EvenSporadicStandard.Co3Std.CentT
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.EvenSmallLie.OmegaEight CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 
-private theorem o8Outer_congr_apply {K K' : Type} [Group K] [Group K'] (e : K ≃* K')
-    (ζ : MulAut K) (x : K') : MulAut.congr e ζ x = e (ζ (e.symm x)) := rfl
-
-private theorem o8Outer_mem_fixedSubgroup {G : Type*} [Group G] {α : MulAut G} {s : G} :
-    s ∈ fixedSubgroup α ↔ α s = s := Iff.rfl
-
-private theorem o8Outer_congr_conj {K K' : Type} [Group K] [Group K'] (e : K ≃* K') (q : K) :
-    MulAut.congr e (MulAut.conj q) = MulAut.conj (e q) := by
-  ext y
-  rw [o8Outer_congr_apply, MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv,
-    e.apply_symm_apply]
-
 private theorem o8Outer_map_fixedSubgroup {K K' : Type} [Group K] [Group K'] (e : K ≃* K')
     (ζ : MulAut K) :
     (fixedSubgroup ζ).map e.toMonoidHom = fixedSubgroup (MulAut.congr e ζ) := by
@@ -30,16 +19,16 @@ private theorem o8Outer_map_fixedSubgroup {K K' : Type} [Group K] [Group K'] (e 
   rw [Subgroup.mem_map]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    rw [o8Outer_mem_fixedSubgroup, o8Outer_congr_apply]
+    rw [ComponentClassification.CatFC.nfdc_mem_fixedSubgroup, szT_congr_apply]
     change e (ζ (e.symm (e x))) = e x
     rw [e.symm_apply_apply]
-    exact congrArg e (o8Outer_mem_fixedSubgroup.mp hx)
+    exact congrArg e (ComponentClassification.CatFC.nfdc_mem_fixedSubgroup.mp hx)
   · intro hy
     refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    rw [o8Outer_mem_fixedSubgroup]
+    rw [ComponentClassification.CatFC.nfdc_mem_fixedSubgroup]
     apply e.injective
-    have hy' := o8Outer_mem_fixedSubgroup.mp hy
-    rw [o8Outer_congr_apply] at hy'
+    have hy' := ComponentClassification.CatFC.nfdc_mem_fixedSubgroup.mp hy
+    rw [szT_congr_apply] at hy'
     rw [hy', e.apply_symm_apply]
 
 private theorem o8Outer_transport {K K' : Type} [Group K] [Group K'] (e : K ≃* K')
@@ -54,14 +43,11 @@ private theorem o8Outer_transport {K K' : Type} [Group K] [Group K'] (e : K ≃*
     intro q' hq
     apply hout (e.symm q')
     apply (MulAut.congr e).injective
-    rw [o8Outer_congr_conj, e.apply_symm_apply]
+    rw [congr_conj', e.apply_symm_apply]
     exact hq
   calc 4 < Nat.card (fixedSubgroup (MulAut.congr e ζ)) := h _ hζ' hout'
     _ = Nat.card (fixedSubgroup ζ) := by
       rw [← o8Outer_map_fixedSubgroup, Subgroup.card_map_of_injective e.injective]
-
-theorem o8OuterCent_check : o8OuterCentCheck () = true :=
-  Certificates.certificate450003
 
 private noncomputable def o8OuterCentU (i : ℕ) : ℕ → Equiv.Perm (Fin 360)
   | 0 => 1
@@ -95,7 +81,7 @@ private theorem o8Outer_centU_injOn
   have hi5 : i < 5 := by omega
   have hcheck : ∀ i ∈ [3, 4], ∀ a < 5, ∀ b < a,
       eqA 360 (o8OuterCentArr i a) (o8OuterCentArr i b) = false := by
-    have h := o8OuterCent_check
+    have h := CertificateChecks.KernelO8.o8OuterCent_k
     simpa only [o8OuterCentCheck, List.all_eq_true, List.mem_range, Bool.not_eq_true'] using h
   have hi' : i ∈ [3, 4] := by rcases hi with rfl | rfl <;> simp
   have key : ∀ a b : ℕ, a < 5 → b < a → o8OuterCentU i a ≠ o8OuterCentU i b := by
@@ -148,7 +134,7 @@ private theorem o8Outer_fixed_large_omegaT :
         = g * (mainPerm i * o8OuterCentU i j * (mainPerm i)⁻¹) * g⁻¹ := by group
       _ = g * o8OuterCentU i j * g⁻¹ := by rw [← hc]; group
   let f : Fin 5 → fixedSubgroup φ := fun j =>
-    ⟨⟨g * o8OuterCentU i j * g⁻¹, hmem j⟩, o8Outer_mem_fixedSubgroup.2 (hfix j j.2)⟩
+    ⟨⟨g * o8OuterCentU i j * g⁻¹, hmem j⟩, ComponentClassification.CatFC.nfdc_mem_fixedSubgroup.2 (hfix j j.2)⟩
   have hf : Function.Injective f := by
     intro j j' hjj'
     have h1 : g * o8OuterCentU i j * g⁻¹ = g * o8OuterCentU i j' * g⁻¹ :=

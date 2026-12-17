@@ -26,7 +26,7 @@ theorem zLemma_std [Finite F] [Finite X] (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.ca
     (hd : d ∈ CFSG.Assembly.Dichotomy.involutionOddCore f) : ∀ y, d * ψ y * d⁻¹ = ψ y := by
   classical
   have hsub : CFSG.Open.IsSubnormal ψ.range ⊤ :=
-    CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf le_top Subgroup.normal_subgroupOf
+    Quasithin.A3.subnormal_of_normal le_top Subgroup.normal_subgroupOf
   have hcomm : ∀ a : Fin 2, ∀ s ∈ longRootSp2 F 2 a, d * ψ s = ψ s * d := by
     intro a s hs
     have hQ := isComponentOf_longRootSp2 h2 h4 a
@@ -79,7 +79,7 @@ theorem zLemma_std [Finite F] [Finite X] (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.ca
   have hcase : u 1 = u 0 ∨ u 1 = -u 0 := mul_self_eq_mul_self_iff.mp (hu1.trans hu0.symm)
   intro y
   have hy := hAσ y
-  rw [fieldSp_eq_self hσ] at hy
+  rw [Asc77.C5O.M.fieldSp_of_forall_eq hσ] at hy
   rcases hcase with h | h
   · rw [hy]
     have hscalar : simMat A = u 0 • (1 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) := by
@@ -110,7 +110,7 @@ theorem zLemma_std [Finite F] [Finite X] (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.ca
     refine false_of_conj_eq (L := ψ.range) hfd hff (odd_orderOf_of_mem_involutionOddCore hd) ?_
       hfaith
     rintro _ ⟨z, rfl⟩
-    rw [hAσ z, fieldSp_eq_self hσ, hconj, hf]
+    rw [hAσ z, Asc77.C5O.M.fieldSp_of_forall_eq hσ, hconj, hf]
 
 
 theorem zLemma [Finite F] [Finite X] (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.card F)

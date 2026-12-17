@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKDI278SporCMon13Sylow
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON11_13.Heisenberg
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -56,7 +57,7 @@ theorem balance_at_central {G : Type*} [Group G] [Finite G] {p : ℕ} [hp : Fact
       exact Subgroup.mem_subgroupOf.2 hmem
     · intro ht
       exact hST ht
-  have hS3H : Nat.card (S.subgroupOf H) = p ^ 3 := (card_subgroupOf_of_le' hSH).trans hS3
+  have hS3H : Nat.card (S.subgroupOf H) = p ^ 3 := (natCard_subgroupOf hSH).trans hS3
   have hSnabH : ∃ a b : S.subgroupOf H, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hSnab
     refine ⟨⟨⟨a, hSH a.2⟩, a.2⟩, ⟨⟨b, hSH b.2⟩, b.2⟩, fun h => hab (Subtype.ext ?_)⟩
@@ -66,10 +67,10 @@ theorem balance_at_central {G : Type*} [Group G] [Finite G] {p : ℕ} [hp : Fact
   have hcSH : cH ∈ S.subgroupOf H := Subgroup.mem_subgroupOf.2 hcS
   obtain ⟨hSN, hCS⟩ := sylow_normal_of_core hsolv hcore hcH hczH hSpH hSmaxH hS3H hSnabH hcSH
   have hR_H : CFSG.Open.IsElemAbelian p (R.subgroupOf H) := hR.subgroupOf H
-  have hR2H : Nat.card (R.subgroupOf H) = p ^ 2 := (card_subgroupOf_of_le' hRH).trans hR2
+  have hR2H : Nat.card (R.subgroupOf H) = p ^ 2 := (natCard_subgroupOf hRH).trans hR2
   have hcR_H : cH ∈ R.subgroupOf H := Subgroup.mem_subgroupOf.2 hcR
   have hY_H : ¬ p ∣ Nat.card (Y.subgroupOf H) := by
-    rw [card_subgroupOf_of_le' hYC]
+    rw [natCard_subgroupOf hYC]
     exact hY
   have hRY_H : R.subgroupOf H ≤ normalizer ((Y.subgroupOf H : Subgroup H) : Set H) := by
     intro r hr

@@ -5,7 +5,9 @@ public import CFSG.Sporadic.J4.QTOutNorm
 public import CFSG.Sporadic.J4.QTRankProof
 public import CFSG.Sporadic.HS.SmallF2Spec
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_16FactsSix
-public import Certificates.Certificate7860
+import Certificates.Kernel.J4Q.MaskU
+import Certificates.Kernel.J4Tree.Aff7860
+public import CFSG.Milestones.ASVolI.C31.J4NP.AffNative
 
 public section
 
@@ -198,7 +200,7 @@ section Cert
 theorem burnsideJ4NP_affChecks_parts :
     secOK = true ∧ locCodesOK (locMats ()) (locInvs ()) = true ∧ eFaithOK = true ∧
       etaInEOK = true ∧ tauOK = true ∧ shapeOK = true ∧ literalsOK = true := by
-  have h := (Certificates.certificate7860).1
+  have h := (CertificateChecks.KernelJ4Tree.c7860).1
   unfold affChecks at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1.1.1.1.1, h.1.1.1.1.1.2, h.1.1.1.1.2, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
@@ -224,14 +226,14 @@ theorem burnsideJ4NP_locCodes {k : ℕ} (hk : k < 3) :
   exact ⟨(h k hk).1.1, (h k hk).1.2, (h k hk).2⟩
 
 theorem burnsideJ4NP_uCode_eq {j : ℕ} (hj : j < 11) : codeOfWord (uWord j) = uCode[j]?.getD 1 := by
-  have h := (Certificates.certificate7860).2
+  have h := (CertificateChecks.KernelJ4Tree.c7860).2
   unfold burnsideJ4NP_affDataOK at h
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   exact h.1 j hj
 
 theorem burnsideJ4NP_kCode_eq {i : ℕ} (hi : i < 4) :
     codeOfWord (kWords.getD i []) = kCode[i]?.getD 1 := by
-  have h := (Certificates.certificate7860).2
+  have h := (CertificateChecks.KernelJ4Tree.c7860).2
   unfold burnsideJ4NP_affDataOK at h
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   exact h.2 i hi
@@ -673,7 +675,7 @@ theorem burnsideJ4NP_rho_fold_Kel : ∀ (l : List ℕ), (∀ i ∈ l, i < 4) →
 
 theorem burnsideJ4NP_rho_Kel {e : ℕ} (he : e < 1024) :
     burnsideJ4NP_rho (Kel e) = burnsideJ4NP_codeMat (kelCode e) := by
-  have := burnsideJ4NP_rho_fold_Kel (pcSeq e) (pcSeq_lt e he) 1 1 Hj.one_mem
+  have := burnsideJ4NP_rho_fold_Kel (pcSeq e) (CertificateChecks.KernelJ4Q.pcSeq_lt e he) 1 1 Hj.one_mem
     (by rw [burnsideJ4NP_rho_one, burnsideJ4NP_codeMat_one])
   rw [one_mul] at this
   rw [Kel, this, kelCode, burnsideJ4NP_pcSeqT_eq]

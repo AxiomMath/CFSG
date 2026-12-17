@@ -3,20 +3,19 @@ module
 public import CFSG.Quasithin.Vol2.Ch10StatementsA
 public import CFSG.Quasithin.H13.StatementsL5
 public import CFSG.Quasithin.Background.E3Defs
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Defs
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CharacteristicPrimeLocal
 public import CFSG.Quasithin.Background.A3Structure316
 public import CFSG.Quasithin.Background.B1Basic
 public import CFSG.Quasithin.Background.B4Statement
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
 public import CFSG.Quasithin.Background.E1Solv
 public import CFSG.Quasithin.Background.E1Twelve
 public import CFSG.Quasithin.H13.StatementsL1
+public import CFSG.Foundations.Catalog
 
 public section
 
@@ -115,3 +114,25 @@ abbrev KOf (L V₁ V₀ : Subgroup G) : Subgroup G :=
   conjClosure (LOf L V₁) (Subgroup.normalizer (V₀ : Set G))
 
 end CFSG.Quasithin.Vol2.Ch11
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecA
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {V₁ : Subgroup G}
+
+omit [Finite G] in
+public theorem lOf_le_L : LOf L V₁ ≤ L := (perfectCore_le _).trans inf_le_left
+
+end CFSG.Quasithin.Vol2.Ch11.SecA
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecS
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {L : Subgroup G}
+
+omit [Finite G] in
+public theorem tL_inf (T L : Subgroup G) : TL T L ⊓ L = T ⊓ L := by
+  change T ⊓ (L ⊔ pCoreOf 2 (L ⊔ T)) ⊓ L = T ⊓ L
+  rw [inf_assoc, inf_eq_right.mpr (le_sup_left : L ≤ L ⊔ pCoreOf 2 (L ⊔ T))]
+
+end CFSG.Quasithin.Vol2.Ch11.SecS

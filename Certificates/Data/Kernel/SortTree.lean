@@ -71,3 +71,10 @@ open CFSG.KLie.CT
 end CFSG.KC.SortTree
 
 end
+
+namespace CFSG.KC.FixBoundK.TrivSound
+open CFSG.KC.SortTree
+
+public theorem strictK_eq (y : Nat) (k : Nat → Bool) : strictK y k = k y := by cases y <;> rfl
+
+end CFSG.KC.FixBoundK.TrivSound

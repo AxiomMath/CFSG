@@ -5,6 +5,7 @@ import CFSG.Quasithin.Recognition.Stroth.BenderNoFF
 import CFSG.HardMathSupport.Cooperstein.Proving.SporadicNoIrrFF
 import CFSG.Quasithin.EmptyFaithful.S153EB6D
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.OpCoreSylow
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -12,32 +13,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.UniquenessCase
-
-private theorem k90ufs_j2_nonabelian :
-    ∃ a b : CFSG.Blueprint.NativeSporadic.J2, a * b ≠ b * a := by
-  have := CFSG.Sporadic.J2.isSimpleGroup_J2
-  by_contra hcon
-  have hcomm : ∀ a b : CFSG.Blueprint.NativeSporadic.J2, a * b = b * a := fun a b => by
-    by_contra hne
-    exact hcon ⟨a, b, hne⟩
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := CFSG.Blueprint.NativeSporadic.J2) 2
-    (by rw [CFSG.Sporadic.J2.card_J2]; norm_num)
-  have hnorm : (Subgroup.zpowers g).Normal :=
-    ⟨fun n hn x => by
-      have h1 : x * n * x⁻¹ = n := by rw [hcomm x n, mul_inv_cancel_right]
-      rw [h1]
-      exact hn⟩
-  have := hnorm
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.zpowers g) with hbot | htop
-  · have hg1 : g ∈ Subgroup.zpowers g := Subgroup.mem_zpowers g
-    rw [hbot, Subgroup.mem_bot] at hg1
-    rw [hg1, orderOf_one] at hg
-    norm_num at hg
-  · have h1 : Nat.card (Subgroup.zpowers g) = Nat.card CFSG.Blueprint.NativeSporadic.J2 := by
-      rw [htop, Subgroup.card_top]
-    rw [Nat.card_zpowers, hg, CFSG.Sporadic.J2.card_J2] at h1
-    norm_num at h1
 
 theorem r890u_not_isFFModule_of_fstar_J2
     {W : Type} [CommGroup W] [Finite W] {H L : Subgroup (MulAut W)} (hW : ∀ w : W, w * w = 1)
@@ -47,7 +22,7 @@ theorem r890u_not_isFFModule_of_fstar_J2
   obtain ⟨e⟩ := hL
   have := CFSG.Sporadic.J2.isSimpleGroup_J2
   have : IsSimpleGroup ↥L := e.isSimpleGroup
-  obtain ⟨a, b, hab⟩ := k90ufs_j2_nonabelian
+  obtain ⟨a, b, hab⟩ := Sporadic.SmallOddCore.j2_not_comm
   have hnab : ∃ x y : ↥L, x * y ≠ y * x :=
     ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
   obtain ⟨hq, hZ⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup (Q := ↥L) hnab
@@ -151,7 +126,7 @@ theorem j2NoFF_890_holds :
   have hsimple : IsSimpleGroup ↥(S.map X.subtype) :=
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.J2.isSimpleGroup_J2 eL
   have hLq : CFSG.Open.IsQuasisimple ↥(S.map X.subtype) :=
-    CFSG.Quasithin.B1Red.isQuasisimple_to_open
+    GLTheoremA.T263.DX.open_of_native
       (@CFSG.LocalCores.isQuasisimple_of_isSimpleGroup _ _ hsimple hnab).1
   have hO2X : pCoreOf 2 X = ⊥ := k90unf_pCoreOf_two_eq_bot hV hirr
   refine r890u_not_isFFModule_of_fstar_J2 (W := V) (H := X) (L := S.map X.subtype)
@@ -173,7 +148,7 @@ theorem puJ2Offender_890_holds :
   have hVR : V ≤ R := by
     have hVp : V ≤ pCoreOf 2 (⊤ : Subgroup X) :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 le_top
-        (by rw [hNV]) (CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hV)
+        (by rw [hNV]) (G92.isPGroup_two_of_elem hV)
     exact hVp.trans (CFSG.LocalAnalysis.AGL81TheoremCD.Section12.pCoreOf_le_of_isSylowOf
       (CFSG.ABGLocalTools.isSylowOf_iff.2 hR))
   by_cases hne : (starOffendersR hV R).Nonempty

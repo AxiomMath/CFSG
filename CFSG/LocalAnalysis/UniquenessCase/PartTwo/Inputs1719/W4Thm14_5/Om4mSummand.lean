@@ -14,18 +14,15 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Monster.Code.Weights
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.Background.B1Restrict
 public import CFSG.Quasithin.Background.B4Statement
 public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
@@ -39,7 +36,6 @@ import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCentraliz
 import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-import CFSG.ClassicalGroups
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 import CFSG.Combinatorics.AperiodicCentralInvolution
 import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -74,7 +70,6 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsC
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.Defs
 import CFSG.LocalAnalysis.WeakClosure81.EightFiveDefs
 import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-import CFSG.Permutation.UnitaryThreeRecognition.Model
 import CFSG.Quasithin.Background.B1More13A
 import CFSG.Quasithin.Background.B1More13Defs
 import CFSG.Quasithin.Background.B1MoreEleven
@@ -101,8 +96,11 @@ import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 import CFSG.Sporadic.Recognition.JankoWongPSLNine
 import CFSG.Sporadic.Schreier.J4SProfileNode
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
-import CFSG.Timmesfeld.RankOne
 import CFSG.Timmesfeld.Transvection.Statement
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -112,11 +110,6 @@ open CFSG.Quasithin CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22
 open Matrix
 
 variable {W : Type} [CommGroup W]
-
-theorem stableUnder_of_natOmegaMinus {H : Subgroup (MulAut W)} {I Z : Subgroup W} {n k : ℕ}
-    (h : NatOmegaMinus H I Z n k) : StableUnder H I := by
-  obtain ⟨-, K, hKf, hKfin, b, c, -, -, π, hπ⟩ := h
-  exact fun x hx w hw => hπ.2.2.2.1 ⟨x, hx⟩ w hw
 
 theorem one_le_of_natOmegaMinus_sec {H : Subgroup (MulAut W)} {I Z : Subgroup W} {n k : ℕ}
     (h : NatOmegaMinus H I Z n k) : 1 ≤ k := by
@@ -142,7 +135,7 @@ private theorem exists_equiv_of_natOmegaMinus {H : Subgroup (MulAut W)} {I : Sub
   obtain ⟨-, K, hKf, hKfin, b, c, hKc, hirr, π, hπ⟩ := h
   let : Field K := hKf
   have : Finite K := hKfin
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKc
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKc
   have hπ' : (FFModel.nat (StatedOmega (StatedQuadMinus 2 K b c))).RealizesVia H I ⊥ π := hπ
   obtain ⟨e, he⟩ := CFSG.Quasithin.H.SL3Pair.exists_mulEquiv_of_realizesVia_sub _ hπ'
   exact ⟨K, hKf, hKfin, inferInstance, b, c, hKc, hirr, π, e, hπ'.1, he⟩
@@ -176,7 +169,7 @@ theorem sq_eq_one_of_natOmegaMinus {H : Subgroup (MulAut W)} {I : Subgroup W} {k
 theorem eq_bot_or_eq_of_natOmegaMinus {H : Subgroup (MulAut W)} {I : Subgroup W} {k : ℕ}
     (h : NatOmegaMinus H I ⊥ 4 k) :
     ∀ J : Subgroup W, StableUnder H J → J ≤ I → J = ⊥ ∨ J = I := by
-  have hIs := stableUnder_of_natOmegaMinus h
+  have hIs := s16c167_stable_natOmegaMinus h
   obtain ⟨K, _, _, _, b, c, -, hirr, π, e, -, he⟩ := exists_equiv_of_natOmegaMinus h
   intro J hJ hJI
   let A : AddSubgroup (Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2 → K) :=
@@ -278,7 +271,7 @@ theorem exists_card_inf_fixV_le_of_natOmegaMinus {H : Subgroup (MulAut W)} {I : 
 theorem aParam_autSub_normalizer_le_of_natOmegaMinus [Finite W] {H : Subgroup (MulAut W)}
     {I : Subgroup W} {k : ℕ} (hΩ : IsOmegaMinus ↥H 4 k) (h : NatOmegaMinus H I ⊥ 4 k) :
     E3.aParam (autSub (Subgroup.normalizer (H : Set (MulAut W))) I) ≤ k := by
-  have hst : H ≤ stabSub I := le_stabSub_of_stableUnder (stableUnder_of_natOmegaMinus h)
+  have hst : H ≤ stabSub I := le_stabSub_of_stableUnder (s16c167_stable_natOmegaMinus h)
   have hfaith := eq_one_of_natOmegaMinus h
   let ρ : ↥H ≃* ↥(autSub H I) := FFC.resEquiv hst hfaith
   have hΩ' : IsOmegaMinus ↥(autSub H I) 4 k := by

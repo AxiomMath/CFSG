@@ -4,6 +4,9 @@ public import CFSG.Walter.PSL2Facts.OddMaximal
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2InnerAction
 import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -11,10 +14,6 @@ namespace CFSG.Quasithin.E22L2
 
 open scoped MatrixGroups
 open CFSG.GorensteinWalter CFSG.Walter
-
-theorem e22pd_card_perm_four : Nat.card (Equiv.Perm (Fin 4)) = 24 := by
-  rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
 
 theorem e22pd_dvd_twentyfour {a : ℕ} (ha : 16 ≤ a) (hlt : a < 24) (hd : a ∣ 24) : False := by
   obtain ⟨j, hj⟩ := hd
@@ -121,7 +120,7 @@ theorem psl2_centralizer_involution_isCoatom_pm_one {p : ℕ}
   ·
     have h24 : Nat.card H = 24 := by
       rw [Nat.card_congr eS4.toEquiv]
-      exact e22pd_card_perm_four
+      exact card_perm_four
     rw [h24] at hdvd hlt
     exact (e22pd_dvd_twentyfour (by omega) hlt hdvd).elim
   ·
@@ -129,7 +128,7 @@ theorem psl2_centralizer_involution_isCoatom_pm_one {p : ℕ}
     have hx : orderOf x = n := by rw [MulEquiv.orderOf_eq, DihedralGroup.orderOf_r_one]
     have hy : orderOf (eA5 ⟨x, hle x.2⟩) = n := by
       rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, Subgroup.orderOf_coe, hx]
-    rcases alternatingGroup_five_pow_eq_one (eA5 ⟨x, hle x.2⟩) with h | h | h <;>
+    rcases alt_five_orders (eA5 ⟨x, hle x.2⟩) with h | h | h <;>
     · have := Nat.le_of_dvd (by norm_num) (hy ▸ orderOf_dvd_of_pow_eq_one h)
       omega
   ·
@@ -343,11 +342,11 @@ theorem pgl2_centralizer_inner_involution_isSolvable {K : Type} [Field K] [Finit
   rcases (by omega : p ^ f % 4 = 1 ∨ p ^ f % 4 = 3) with h | h
   · obtain ⟨-, ⟨e⟩⟩ := h1 h
     have : NeZero ((p ^ f - 1) / 2) := ⟨by omega⟩
-    have := CFSG.LinearGroups.isSolvable_dihedralGroup ((p ^ f - 1) / 2)
+    have := isSolvable_dihedralGroup ((p ^ f - 1) / 2)
     exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
   · obtain ⟨-, ⟨e⟩⟩ := h3' h
     have : NeZero ((p ^ f + 1) / 2) := ⟨by omega⟩
-    have := CFSG.LinearGroups.isSolvable_dihedralGroup ((p ^ f + 1) / 2)
+    have := isSolvable_dihedralGroup ((p ^ f + 1) / 2)
     exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
 
 end CFSG.Quasithin.E22L2

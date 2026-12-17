@@ -8,7 +8,6 @@ public import Certificates.Kernel.Sporadic.SuzInv.Text1
 public import Certificates.Kernel.Sporadic.SuzInv.Text2
 public import Certificates.Kernel.Sporadic.SuzInv.Text3
 public import Certificates.Kernel.Sporadic.OddCore.Glue
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Sporadic.SuzOddCore.InvTCheckInputs
 public import CFSG.Sporadic.SuzOddCore.InvGraphCheckInputs
 meta import CFSG.Sporadic.SuzOddCore.InvGraphCheckInputs
@@ -102,9 +101,6 @@ theorem entry2 : entryK SuzInvT2.F 2 3 12 2 = true := by
 theorem entry3 : entryK SuzInvT3.F 3 6 20 5 = true := by
   quickRfl
 
-theorem strictB_app (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem canon_shift {G : Nat} (h : canonK 1782 11 (mask 11) (1782 * 11) G = true) :
     Nat.shiftRight G (1782 * 11) = 0 := by
   have h' : bAnd(szOK 1782 11, bAnd(Nat.beq (Nat.shiftRight G (1782 * 11)) (nat_lit 0),
@@ -117,24 +113,6 @@ theorem inM_eq {g : Array Nat} {G : Nat} (hg : g = unpack 1782 11 G)
   unfold inM
   rw [smallLevels, siftK_eq binds perm SuzC.hl hg (canon_shift hc) (range_of_canonK hc)]
   rfl
-
-theorem dword_eq (D : List (List Int)) (i : Nat) : dword D 0 i = D.getD i [] := by
-  change List.rec (motive := fun _ => Nat → List Int) (fun _ => [])
-    (fun x _ ih i => Nat.rec (motive := fun _ => List Int) x (fun i' _ => ih i') i) D i = _
-  induction D generalizing i with
-  | nil => rfl
-  | cons x xs ih =>
-    cases i with
-    | zero => rfl
-    | succ i => exact ih i
-
-theorem nget_eq (l : List Nat) (i : Nat) : nget l i = l.getD i 0 := by
-  induction l generalizing i with
-  | nil => rfl
-  | cons x xs ih =>
-    cases i with
-    | zero => rfl
-    | succ i => exact ih i
 
 theorem powA_eq (n : Nat) (t : Array Nat) :
     ∀ k, powA n t k = CFSG.Sporadic.Schreier.Co3.co3PowA n t k
@@ -171,7 +149,7 @@ theorem fixedCount_unpack {T : Nat} : fixedCount (unpack 1782 11 T) =
   apply List.filter_congr
   intro i hi
   have hi' : i < 1782 := List.mem_range.1 hi
-  rw [CFSG.KC.Misc.PairCount.unpack_get hi']
+  rw [SporSch.unpack_getT hi']
   cases h : Nat.beq (pg 11 (mask 11) T i) i
   · have : pg 11 (mask 11) T i ≠ i := fun e => by simp [e] at h
     simp [this]
@@ -183,7 +161,7 @@ theorem rep_facts {i : Nat} (hi : i < 4) :
       eqA 1782 (tArr i) (idA 1782) = false ∧ fixedCount (tArr i) = invFixedCounts.getD i 0 := by
   have h := allN_spec reps i hi
   unfold repK at h
-  rw [strictB_app] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨hw, hp, hs, hn, hf⟩ := (by simpa only [bAnd_iff] using h :
     wordEqK 1782 11 (mask 11) (pidn 1782 11) triS triSI 3 (dword invRepWords 0 i) (SuzTW i) = true ∧
     powEqK 1782 11 (mask 11) (1782 * 11) (pidn 1782 11) (SuzTW i) (nget invRepPowers i)
@@ -208,7 +186,7 @@ theorem rep_facts {i : Nat} (hi : i < 4) :
     exact ((bAnd_iff _ _).1 h').1
   have ht : tArr i = unpack 1782 11 (SuzTP i) := by
     unfold tArr
-    rw [powA_eq, ← nget_eq, ← dword_eq]
+    rw [powA_eq, ← PK.nget_eq, ← KernelSporSch.RuG.dword_zero]
     change CFSG.Sporadic.Schreier.Co3.co3PowA 1782
       (wordA 1782 bTriple (rawInvs 1782 bTriple) (dword invRepWords 0 i)) (nget invRepPowers i) = _
     rw [hword]
@@ -218,7 +196,7 @@ theorem rep_facts {i : Nat} (hi : i < 4) :
     exact sqIdK_sound hs
   · rw [ht]
     exact neIdK_sound hn
-  · rw [ht, fixedCount_unpack, Nat.eq_of_beq_eq_true hf, nget_eq]
+  · rw [ht, fixedCount_unpack, Nat.eq_of_beq_eq_true hf, PK.nget_eq]
 
 theorem commutes_eq {G T : Nat} (h : commK 1782 11 (mask 11) (1782 * 11) G T = true) :
     commutesA (unpack 1782 11 G) (unpack 1782 11 T) = true :=
@@ -246,7 +224,7 @@ theorem entry_facts {i fc is ic : Nat} {F : Nat → Nat} (hi : i < 4)
       inM (invInnerGenArrs i)[k]! = true ∧ commutesA (invInnerGenArrs i)[k]! (tArr i) = true) := by
   obtain ⟨ht, _, -⟩ := rep_facts hi
   unfold entryK at h
-  rw [strictB_app] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨hf, hin, hw⟩ := (by simpa only [bAnd_iff] using h :
     allN fc (fun k => fullK (SuzTP i) (F (Nat.add 1 k))) = true ∧
     allN ic (fun k => innerK (SuzTP i) (F (Nat.add is k))) = true ∧
@@ -275,7 +253,7 @@ theorem entry_facts {i fc is ic : Nat} {F : Nat → Nat} (hi : i < 4)
       exact hs
     · left
       rfl
-  · rw [strictB_app] at hw
+  · rw [CFSG.KS.PF.strictB_eqP] at hw
     obtain ⟨hx, hs⟩ := (bAnd_iff _ _).1 hw
     refine ⟨SuzTWit i, by rw [hfc]; exact Eq.mp Nat.blt_eq hx, ?_⟩
     have hxf : SuzTWit i < fc := Eq.mp Nat.blt_eq hx
@@ -340,3 +318,16 @@ theorem facts2302 :
 end CertificateChecks.KernelSpor.OddCore
 
 end
+
+namespace CertificateChecks.KernelSpor.S26990
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.Prim
+open CertificateChecks.KernelSpor.OddCore
+open CFSG.Monster.B.Co2.Native
+open CFSG.Sporadic.SuzOddCore
+set_option maxRecDepth 400000
+
+public theorem t0_eq : tArr 0 = unpack 1782 11 (SuzTP 0) := (rep_facts (i := 0) (by decide)).1
+
+end CertificateChecks.KernelSpor.S26990

@@ -1,6 +1,9 @@
 module
 
 public import Mathlib.GroupTheory.Transfer
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -69,13 +72,6 @@ theorem thetaFun_mul_left (ϕ : N →* A) (c g : G) {h : G} (hc : h * c = c * h)
     exact this.symm
 
 theorem theta_mk (ϕ : N →* A) (c g : G) : theta ϕ c (g : G ⧸ N) = thetaFun ϕ c g := rfl
-
-theorem smul_mk_eq_iff (c g : G) : c • (g : G ⧸ N) = (g : G ⧸ N) ↔ g⁻¹ * c * g ∈ N := by
-  rw [MulAction.Quotient.smul_mk, QuotientGroup.eq]
-  have : (c • g)⁻¹ * g = (g⁻¹ * c * g)⁻¹ := by
-    rw [smul_eq_mul]
-    group
-  rw [this, N.inv_mem_iff]
 
 theorem theta_eq_one_of_smul_ne (ϕ : N →* A) {c : G} {q : G ⧸ N} (hq : c • q ≠ q) :
     theta ϕ c q = 1 := by
@@ -155,7 +151,7 @@ theorem transfer_eq_prod_theta [inst : Fintype (G ⧸ N)] (ϕ : N →* A) {c : G
     refine Finset.prod_congr rfl fun q hq => ?_
     have hfix : c • q = q := (Finset.mem_filter.mp hq).2
     have hmq : (u q)⁻¹ * c * u q ∈ N := by
-      have := (smul_mk_eq_iff (N := N) c (u q)).mp (by rw [hu]; exact hfix)
+      have := (smul_mk_eq_iff (M := N) c (u q)).mp (by rw [hu]; exact hfix)
       exact this
     have e : theta ϕ c q = ϕ ⟨(u q)⁻¹ * c * u q, hmq⟩ := by
       conv_lhs => rw [← hu q]
@@ -173,11 +169,6 @@ end Transfer
 section Fixed
 
 variable {G : Type*} [Group G] [Finite G] {N : Subgroup G}
-
-theorem eq_ofAdd_one_of_ne_one (a : Multiplicative (ZMod 2)) (h : a ≠ 1) :
-    a = Multiplicative.ofAdd 1 := by
-  revert a
-  decide
 
 theorem ofAdd_one_pow_ne_one {n : ℕ} (hn : Odd n) :
     (Multiplicative.ofAdd (1 : ZMod 2)) ^ n ≠ 1 := by

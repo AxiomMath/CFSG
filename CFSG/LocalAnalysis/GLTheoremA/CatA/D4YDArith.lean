@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.D4XNArith
 public import CFSG.LocalAnalysis.GLTheoremA.S10.CatDistinct
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -13,7 +15,7 @@ theorem orderD_four_two_pow (e : ℕ) (he : 1 ≤ e) :
     orderD 4 (2 ^ e) = 2 ^ (12 * e) * (((2 ^ e) ^ 4 - 1) * (((2 ^ e) ^ 2 - 1) *
       (((2 ^ e) ^ 4 - 1) * ((2 ^ e) ^ 6 - 1)))) := by
   have hodd : Odd ((2 ^ e) ^ 4 - 1) :=
-    CFSG.LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_sub_one he (by norm_num)
+    odd_pow_sub_one_two_pow he (by norm_num)
   have hg : Nat.gcd 4 ((2 ^ e) ^ 4 - 1) = 1 := by
     have h2 : Nat.Coprime 2 ((2 ^ e) ^ 4 - 1) := Nat.coprime_two_left.2 hodd
     have h4 : Nat.Coprime (2 ^ 2) ((2 ^ e) ^ 4 - 1) := Nat.Coprime.pow_left 2 h2
@@ -88,7 +90,7 @@ theorem not_dvd81_TA2 (N : ℕ) (hN : 1 ≤ N) (h9 : N % 9 = 2 ∨ N % 9 = 5) :
 theorem not_dvd27_orderA2 (N : ℕ) (h9 : N % 9 = 4 ∨ N % 9 = 7) : ¬ 27 ∣ orderA 2 N := by
   intro h
   have hN : 1 ≤ N := by omega
-  rw [CFSG.LocalAnalysis.GLTheoremA.D4XN.orderA_two_eq,
+  rw [I137C3.Core3Arith.orderA_two,
     Nat.gcd_eq_left (show 3 ∣ N - 1 by omega)] at h
   have h3 : 3 ∣ N ^ 3 * ((N ^ 2 - 1) * (N ^ 3 - 1)) := by
     refine Dvd.dvd.mul_left (Dvd.dvd.mul_left ?_ _) _
@@ -122,11 +124,11 @@ theorem not_dvd27_orderTA2 (N : ℕ) (h9 : N % 9 = 2 ∨ N % 9 = 5) :
 
 theorem orderD_odd_part (e : ℕ) (he : 1 ≤ e) :
     Odd (((2 ^ e) ^ 4 - 1) * (((2 ^ e) ^ 2 - 1) * (((2 ^ e) ^ 4 - 1) * ((2 ^ e) ^ 6 - 1)))) := by
-  have h4 := CFSG.LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_sub_one (a := e) (j := 4)
+  have h4 := odd_pow_sub_one_two_pow (n := e) (j := 4)
     he (by norm_num)
-  have h2 := CFSG.LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_sub_one (a := e) (j := 2)
+  have h2 := odd_pow_sub_one_two_pow (n := e) (j := 2)
     he (by norm_num)
-  have h6 := CFSG.LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_sub_one (a := e) (j := 6)
+  have h6 := odd_pow_sub_one_two_pow (n := e) (j := 6)
     he (by norm_num)
   exact h4.mul (h2.mul (h4.mul h6))
 
@@ -136,8 +138,8 @@ theorem orderA_one_ne_orderD {k e : ℕ} (hk : Odd k) (he : 1 ≤ e) :
   have hk1 : 1 ≤ k := hk.pos
   rw [CFSG.LocalAnalysis.GLTheoremA.CatDistinct.orderA_one_eq hk1, orderD_four_two_pow e he] at h
   have hodd : Odd ((2 ^ k) ^ 2 - 1) :=
-    CFSG.LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_sub_one hk1 (by norm_num)
-  obtain ⟨hkk, -⟩ := CFSG.LocalAnalysis.GLTheoremA.CatDistinct.two_pow_mul_odd_inj hodd
+    odd_pow_sub_one_two_pow hk1 (by norm_num)
+  obtain ⟨hkk, -⟩ := two_pow_mul_odd_eq hodd
     (orderD_odd_part e he) h
   have : Even k := by rw [hkk]; exact ⟨6 * e, by ring⟩
   exact (Nat.not_even_iff_odd.2 hk) this

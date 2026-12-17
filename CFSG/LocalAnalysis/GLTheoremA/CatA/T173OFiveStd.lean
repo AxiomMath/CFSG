@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172XMain
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173XHyp
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173OFiveDModel
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -144,7 +145,7 @@ private lemma pi_conj_eq_of_mem_centralizer [Finite Ω] {p : ℕ} {N D K : Subgr
     rw [← hd]
     exact (M.mem_img).2 ⟨⟨b, hbB⟩, hbD, rfl⟩
   have hcentZ : Subgroup.centralizer ((Subgroup.zpowers d : Subgroup Γ) : Set Γ) =
-      Subgroup.centralizer ({d} : Set Γ) := S172X.centralizer_zpowers_eq d
+      Subgroup.centralizer ({d} : Set Γ) := centralizer_zpowers_om d
   have haZ : ((M.π a : ↥G₀) : Γ) ∈
       Subgroup.centralizer ((Subgroup.zpowers d : Subgroup Γ) : Set Γ) := by
     rwa [hcentZ]
@@ -179,8 +180,8 @@ private lemma commutator_eq_of_central_factors {a c z w : ↥S}
         rw [(Subgroup.mem_center_iff.1 hz a).symm,
           (Subgroup.mem_center_iff.1 hw c).symm]
     _ = ⁅a, c⁆ := by
-        rw [CFSG.LocalAnalysis.GLTheoremA.I142N.comm_mul_central_left hz,
-          CFSG.LocalAnalysis.GLTheoremA.I142N.comm_mul_central_right hw]
+        rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left hz,
+          StandardType.TwoLocalAt.commutatorElement_mul_center_right hw]
 
 private lemma conj_commutator_eq {b : Ω} {a c u v : ↥S}
     (hu : (u : Ω) = b * (a : Ω) * b⁻¹) (hv : (v : Ω) = b * (c : Ω) * b⁻¹) :

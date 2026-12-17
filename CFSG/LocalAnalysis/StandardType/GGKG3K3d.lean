@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKG3K3dCheck
 public import CFSG.LocalAnalysis.StandardType.GGKG3K3dWeyl
 public import CFSG.LocalAnalysis.StandardType.GGKG3K3dProj
 public import CFSG.HardMathSupport.Malle.E27Lie.ExcCross.WeylE6Sylow
+import CFSG.Shared.RankThree.E6.RootLatticeTools
 
 public section
 
@@ -20,7 +21,7 @@ private theorem kg3_weylMat6_w3 :
   intro i j
   have h2 : weylMatrix w3 = CFSG.RankThree.Lattice.wordMat Tag.E6
       CFSG.LieType.SeitzGeneration.e6ThreeWord :=
-    CFSG.HardMathSupport.Malle.E27Lie.ExcCross.weylMatrix_wordProd' Tag.E6
+    HardMathSupport.Solomon.Coordinator.ChevQ.I102UniqAux.weylMatrix_wordProd Tag.E6
       CFSG.LieType.SeitzGeneration.e6ThreeWord
   rw [weylMat6_apply, h2, CFSG.LieType.SeitzGeneration.e6Three_wordMat]
   rfl
@@ -31,17 +32,6 @@ private theorem kg3_mv_kMw :
   funext i
   rw [mv, Matrix.mulVec_apply_eq_sum, Fin.sum_univ_six]
   simp only [kg3_weylMat6_w3]
-
-private theorem kg3_e6RootVec_mem (m : Fin 72) : (e6RootVec m : Fin 6 → ℤ) ∈ k3Roots := by
-  change e6RootVec m ∈ (List.range 72).map e6Certificate.root
-  exact List.mem_map.mpr ⟨m, List.mem_range.mpr m.2, rfl⟩
-
-private theorem kg3_mem_k3Roots {γ : Fin Tag.E6.rank → ℤ}
-    (hγ : IsRoot Tag.E6 γ) : (γ : Fin 6 → ℤ) ∈ k3Roots := by
-  rw [isRoot_iff_exists_e6RootVec] at hγ
-  obtain ⟨m, hm⟩ := hγ
-  rw [← hm]
-  exact kg3_e6RootVec_mem m
 
 private theorem kg3_moved_root (c : WeylGroup .E6)
     (htr : (weylMatrix c).trace = 2) :
@@ -65,13 +55,13 @@ private theorem kg3_moved_root (c : WeylGroup .E6)
     exact hj
   obtain ⟨j, hj⟩ := hex
   refine ⟨Pi.single j 1, ?_, ?_, hj⟩
-  · exact kg3_mem_k3Roots (IsRoot.basis (e6Index j))
+  · exact k3_mem_k3Roots (IsRoot.basis (e6Index j))
   · have hroot : IsRoot Tag.E6 ((weylMat6 c).mulVec (Pi.single j 1) : Fin Tag.E6.rank → ℤ) := by
       have hsm : (weylMat6 c).mulVec ((Pi.single j 1) : Fin Tag.E6.rank → ℤ) =
           c • ((Pi.single j 1) : Fin Tag.E6.rank → ℤ) :=
         weylMat6_mulVec c _
       exact hsm.symm ▸ IsRoot.smul (IsRoot.basis (e6Index j)) c
-    exact kg3_mem_k3Roots hroot
+    exact k3_mem_k3Roots hroot
 
 private theorem kg3_bad (γ δ : Fin 6 → ℤ)
     (D : ℤ) (N : Fin 6 → Fin 6 → ℤ) (M : Matrix (Fin 6) (Fin 6) ℤ)

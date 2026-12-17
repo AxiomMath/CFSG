@@ -60,12 +60,6 @@ theorem perfectCore_conjSubg {X : Type*} [Group X] [Finite X] (g : X) (H : Subgr
     perfectCore (conjSubg g H) = conjSubg g (perfectCore H) := by
   rw [conjSubg, conjSubg, map_perfectCore]
 
-theorem pCoreOf_le_subgroup (p : ℕ) {X : Type*} [Group X] (H : Subgroup X) : pCoreOf p H ≤ H :=
-  Subgroup.map_subtype_le (pCore p ↥H)
-
-theorem perfectCore_le_subgroup {X : Type*} [Group X] (H : Subgroup X) : perfectCore H ≤ H := by
-  simpa [derivedSeriesOf_zero] using perfectCore_le_derivedSeriesOf H 0
-
 theorem isO23_conjSubg {G N : Subgroup S24} (τ : S24) (h : IsO23 G N) :
     IsO23 (conjSubg τ G) (conjSubg τ N) := by
   unfold IsO23 at h ⊢

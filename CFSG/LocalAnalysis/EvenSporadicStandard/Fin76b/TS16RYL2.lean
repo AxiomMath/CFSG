@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.RootFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RYT2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -52,7 +54,7 @@ theorem exists_mul_of_mem_sup_sigma (hTD : ThetaData G L z) {σ : G}
   have hx' : x ∈ ((L : Set G) * (zpowers σ : Set G)) := by
     rw [← h]; exact hx
   obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-  rcases mem_zpowers_sq_eq_one hσ2 hb with rfl | rfl
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hσ2 hb with rfl | rfl
   · exact ⟨a, ha, Or.inl (mul_one a)⟩
   · exact ⟨a, ha, Or.inr rfl⟩
 
@@ -60,7 +62,7 @@ theorem ThetaData.theta_injOn (hTD : ThetaData G L z) (hz2 : z * z = 1) (hzL : z
     (hσH : σ ∈ centralizer ({z} : Set G)) (hσ2 : σ * σ = 1) (hσL : σ ∉ L ⊔ zpowers z)
     {g : ↥(centralizer ({z} : Set G))} (hg : (g : G) ∈ L ⊔ zpowers σ) (h1 : hTD.theta g = 1) :
     (g : G) = 1 := by
-  rcases mem_zpowers_sq_eq_one hz2 (hTD.theta_eq_one h1) with h | h
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hz2 (hTD.theta_eq_one h1) with h | h
   · exact h
   · exfalso
     obtain ⟨ℓ, hℓ, hge | hge⟩ := exists_mul_of_mem_sup_sigma hTD hσH hσ2 hg
@@ -70,6 +72,6 @@ theorem ThetaData.theta_injOn (hTD : ThetaData G L z) (hz2 : z * z = 1) (hzL : z
       apply hσL
       have : σ = ℓ⁻¹ * z := by rw [hge]; group
       rw [this]
-      exact mul_mem (mem_sup_left (inv_mem hℓ)) (mem_sup_right (mem_zpowers z))
+      exact mul_mem (Subgroup.mem_sup_left (inv_mem hℓ)) (Subgroup.mem_sup_right (mem_zpowers z))
 
 end CFSG.EvenSporadicStandard.Fin76b

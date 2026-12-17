@@ -14,11 +14,6 @@ variable {G : Type} [Group G]
 
 namespace S152Fin
 
-theorem card_coreMod_three : Nat.card (G6.coreMod 3) = 4 := by
-  show Nat.card {x : G6.PermMod 3 // ∑ i, Multiplicative.toAdd x i = 0} = 4
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
 theorem natKer_three : G6.natKer 3 = ⊥ := by
   rw [Subgroup.eq_bot_iff_forall]
   intro u hu
@@ -85,7 +80,7 @@ theorem relIndex_eq_four (h : NaturalSn 3 F L X) : L.relIndex X = 4 := by
   have hinj : Function.Injective β := (MonoidHom.ker_eq_bot_iff β).mp hker
   let e : ↥(G6.coreMod 3) ≃* (↥X ⧸ L.subgroupOf X) := MulEquiv.ofBijective β ⟨hinj, hβs⟩
   show Nat.card (↥X ⧸ L.subgroupOf X) = 4
-  rw [← Nat.card_congr e.toEquiv, card_coreMod_three]
+  rw [← Nat.card_congr e.toEquiv, LocalAnalysis.UniquenessCase.PartTwo.s15k_jp_core_card_three]
 
 theorem relIndex_cSecIn (h : NaturalSn 3 F L X) : (cSecIn F L X).relIndex F = 6 := by
   obtain ⟨θ, -, hθs, hθk, -⟩ := h

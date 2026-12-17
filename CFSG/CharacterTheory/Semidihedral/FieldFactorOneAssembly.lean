@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.FieldFactorOneAssemblyInvariance
 public import CFSG.CharacterTheory.Semidihedral.SimpleLayerFrontierGaps
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -31,7 +32,7 @@ open CFSG.Open CFSG.Semidihedral CFSG.Semidihedral.ActualSimpleLayerLocalPackage
 
 theorem exists_fieldAut_character_ne_one (F : Type) [Field F] [Finite F] {σ : F ≃+* F}
     (hσ : σ ≠ 1) : ∃ χ : (F ≃+* F) →* ℂˣ, χ σ ≠ 1 := by
-  have := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic F
+  have := fieldAut_isCyclic F
   have : Finite (F ≃+* F) :=
     Finite.of_injective (fun σ : F ≃+* F => (σ : F → F)) DFunLike.coe_injective
   let : CommGroup (F ≃+* F) := IsCyclic.commGroup

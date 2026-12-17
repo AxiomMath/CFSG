@@ -93,7 +93,7 @@ theorem rckCompImage_holds : RCKCompImage := by
   have h2 := LayerCC.isComponentOf_map_ggFix (f := c.rangeRestrict)
     c.rangeRestrict_surjective (by rwa [MonoidHom.ker_rangeRestrict])
     (rckCompImage_rangeRestrict_normalizerMonoidHom hd c hy hcomp) h1
-  have h3 := isComponentOf_map_of_injective c.range.subtype c.range.subtype_injective h2
+  have h3 := E6ThreeModel.isComponentOf_map_of_injective c.range.subtype c.range.subtype_injective h2
   rwa [rckCompImage_map_subtype_ggFix hy, Subgroup.map_map,
     MonoidHom.subtype_comp_rangeRestrict] at h3
 

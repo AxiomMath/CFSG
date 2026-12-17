@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.NQBlockOriginalSupplements
 public import CFSG.Quasithin.H13.NQBlockPrimeResidualCenter
 public import CFSG.Quasithin.SteinbergBQLocalReducedModule
 public import CFSG.Quasithin.Background.A1aFStar
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
 
 public section
 
@@ -16,25 +19,6 @@ open CFSG.Quasithin.BlueprintB2 (centerTorsion mem_centerTorsion_iff)
 section General
 
 variable {G : Type*} [Group G]
-
-theorem map_subtype_centralizer_eq (B : Subgroup G) (X : Subgroup B) :
-    (centralizer (X : Set B)).map B.subtype =
-      B ⊓ centralizer ((X.map B.subtype : Subgroup G) : Set G) := by
-  ext g
-  constructor
-  · rintro ⟨b, hb, rfl⟩
-    refine mem_inf.mpr ⟨b.2, ?_⟩
-    rw [SetLike.mem_coe, mem_centralizer_iff] at hb
-    rw [mem_centralizer_iff]
-    rintro _ ⟨x, hx, rfl⟩
-    exact congrArg Subtype.val (hb x hx)
-  · intro hg
-    obtain ⟨hgB, hgC⟩ := mem_inf.mp hg
-    refine ⟨⟨g, hgB⟩, ?_, rfl⟩
-    rw [mem_centralizer_iff] at hgC
-    rw [SetLike.mem_coe, mem_centralizer_iff]
-    intro x hx
-    exact Subtype.ext (hgC _ ⟨x, hx, rfl⟩)
 
 theorem map_omegaOneCenterOf (B : Subgroup G) (p : ℕ) (Y : Subgroup B) :
     (omegaOneCenterOf p Y).map B.subtype = omegaOneCenterOf p (Y.map B.subtype) := by
@@ -61,15 +45,6 @@ theorem map_omegaOneCenterOf (B : Subgroup G) (p : ℕ) (Y : Subgroup B) :
 theorem commutator_eq_bot_iff_map_subtype (B : Subgroup G) (X Y : Subgroup B) :
     ⁅X, Y⁆ = ⊥ ↔ ⁅X.map B.subtype, Y.map B.subtype⁆ = ⊥ := by
   rw [← map_commutator, map_eq_bot_iff_of_injective _ B.subtype_injective]
-
-theorem mem_normalizer_sup [Finite G] {A C : Subgroup G} {g : G}
-    (hA : g ∈ normalizer (A : Set G)) (hC : g ∈ normalizer (C : Set G)) :
-    g ∈ normalizer ((A ⊔ C : Subgroup G) : Set G) := by
-  refine A4.mem_normalizer_of_conj_mem fun k hk => ?_
-  have h1 : A ⊔ C ≤ (A ⊔ C).comap (MulAut.conj g).toMonoidHom :=
-    sup_le (fun a ha => mem_comap.mpr (mem_sup_left ((mem_normalizer_iff.mp hA a).mp ha)))
-      (fun c hc => mem_comap.mpr (mem_sup_right ((mem_normalizer_iff.mp hC c).mp hc)))
-  exact h1 hk
 
 theorem mem_omegaOneCenterOf_iff {p : ℕ} {Q : Subgroup G} {x : G} :
     x ∈ omegaOneCenterOf p Q ↔ x ∈ Q ∧ (∀ r ∈ Q, x * r = r * x) ∧ x ^ p = 1 := by
@@ -112,7 +87,7 @@ theorem reduced_module_of_normal_perfect {K T R : Subgroup G}
   let eK : K.subgroupOf (K ⊔ T) ≃* K := subgroupOfEquivOfLe hKE
   let qK : (K.subgroupOf (K ⊔ T) ⧸ CFSG.pCore 2 (K.subgroupOf (K ⊔ T))) ≃*
       (K ⧸ CFSG.pCore 2 K) :=
-    QuotientGroup.congr _ _ eK (CFSG.LieType.SteinbergBR.pCore_map_equiv 2 eK)
+    QuotientGroup.congr _ _ eK (pCore_map_iso 2 eK)
   have hsimp' : IsSimpleGroup (K.subgroupOf (K ⊔ T) ⧸ CFSG.pCore 2 (K.subgroupOf (K ⊔ T))) :=
     MulEquiv.isSimpleGroup qK
   have hnab' : ∃ a b : K.subgroupOf (K ⊔ T) ⧸ CFSG.pCore 2 (K.subgroupOf (K ⊔ T)),
@@ -173,7 +148,7 @@ theorem reduced_module_of_normal_perfect {K T R : Subgroup G}
         Set ↥(K ⊔ T))).map (K ⊔ T).subtype =
       omegaOneCenterOf 2 (pCoreOf 2 K) ⊓ centralizer (R : Set G) := by
     rw [map_inf_eq _ _ _ (K ⊔ T).subtype_injective, map_omegaOneCenterOf, hRQ,
-      map_subtype_centralizer_eq, hPmap, ← inf_assoc, inf_eq_left.mpr hOQ]
+      map_subtype_centralizer_eq_inf, hPmap, ← inf_assoc, inf_eq_left.mpr hOQ]
   have hVmap : V'.map (K ⊔ T).subtype = VK := by
     rw [hV', map_commutator, hWmap, hKmap, hVK]
   have hVsub : VK.subgroupOf (K ⊔ T) = V' := by
@@ -186,7 +161,7 @@ theorem reduced_module_of_normal_perfect {K T R : Subgroup G}
     refine ⟨hVn, hVe, ?_⟩
     let e1 : (↥(K ⊔ T) ⧸ centralizer (V' : Set ↥(K ⊔ T))) ≃*
         (↥(K ⊔ T) ⧸ CFSG.pCore 2 ↥(K ⊔ T)) := QuotientGroup.quotientMulEquivOfEq hCV
-    have h1 := CFSG.LieType.SteinbergBR.pCore_map_equiv 2 e1
+    have h1 := pCore_map_iso 2 e1
     rw [CFSG.ABGLocalTools.pCore_quotient_pCore_eq_bot] at h1
     exact (map_eq_bot_iff_of_injective _ e1.injective).mp h1
   have hV0red := isPrimeReduced_primeReducedAggregate (E := ↥(K ⊔ T)) 2
@@ -208,11 +183,11 @@ theorem reduced_module_of_normal_perfect {K T R : Subgroup G}
   · rw [← hVmap]
     exact fun h0 => hV1 ((map_eq_bot_iff_of_injective _ (K ⊔ T).subtype_injective).mp h0)
   · have h1 := congrArg (Subgroup.map (K ⊔ T).subtype) hLCV
-    rw [map_inf_eq _ _ _ (K ⊔ T).subtype_injective, hKmap, map_subtype_centralizer_eq, hVmap,
+    rw [map_inf_eq _ _ _ (K ⊔ T).subtype_injective, hKmap, map_subtype_centralizer_eq_inf, hVmap,
       ← inf_assoc, inf_eq_left.mpr hKE, hRQ] at h1
     exact h1
   · have h1 := congrArg (Subgroup.map (K ⊔ T).subtype) hCV
-    rwa [map_subtype_centralizer_eq, hVmap, hPmap] at h1
+    rwa [map_subtype_centralizer_eq_inf, hVmap, hPmap] at h1
   · intro h0
     apply hV1
     have h1 : ⁅VK, K⁆ ≤ ⁅(primeReducedAggregate ↥(K ⊔ T) 2).map (K ⊔ T).subtype, K⁆ :=
@@ -220,7 +195,7 @@ theorem reduced_module_of_normal_perfect {K T R : Subgroup G}
     rw [h0, hVKK, le_bot_iff, ← hVmap] at h1
     exact (map_eq_bot_iff_of_injective _ (K ⊔ T).subtype_injective).mp h1
   · have h1 := congrArg (Subgroup.map (K ⊔ T).subtype) hCV0
-    rwa [map_subtype_centralizer_eq, hPmap] at h1
+    rwa [map_subtype_centralizer_eq_inf, hPmap] at h1
 
 end ReducedModule
 
@@ -278,10 +253,10 @@ theorem original_K_center_action
   have hKQ : normalizer (nqOriginalK T L : Set G) ≤
       normalizer (pCoreOf 2 (nqOriginalK T L) : Set G) := by
     unfold pCoreOf
-    exact LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
+    exact Holt.General.NoRelevant.normalizer_le_normalizer_map _
   have hM0P : nqOriginalK T L ⊔ T ≤
       normalizer ((pCoreOf 2 M ⊔ pCoreOf 2 (nqOriginalK T L) : Subgroup G) : Set G) :=
-    fun g hg => mem_normalizer_sup (hMO (hM0M hg))
+    fun g hg => conj_sup_mem (hMO (hM0M hg))
       (hKQ ((sup_le le_normalizer hTK) hg))
   have hVcO : ∀ v ∈ qtnqVc M, v ∈ pCoreOf 2 M ∧
       (∀ k ∈ pCoreOf 2 M, k * v = v * k) ∧ v ^ 2 = 1 := by
@@ -304,7 +279,7 @@ theorem original_K_center_action
   have hVcP : qtnqVc M ≤ omegaOneCenterOf 2 (pCoreOf 2 M ⊔ pCoreOf 2 (nqOriginalK T L)) := by
     intro v hv
     obtain ⟨hvO, hvC, hvp⟩ := hVcO v hv
-    refine subset_omegaOneCenterOf (mem_sup_left hvO) ?_ hvp
+    refine subset_omegaOneCenterOf (Subgroup.mem_sup_left hvO) ?_ hvp
     have hPC : pCoreOf 2 M ⊔ pCoreOf 2 (nqOriginalK T L) ≤ centralizer ({v} : Set G) := by
       refine sup_le (fun k hk => mem_centralizer_singleton_iff.mpr (hvC k hk)) ?_
       intro q hq
@@ -345,7 +320,7 @@ theorem original_K_center_action
     have h1 : (y : G) ∈ pCoreOf 2 (nqOriginalK T L) := by
       rw [← hQmap]
       exact mem_map_of_mem _ hy
-    exact mem_sup_right h1
+    exact Subgroup.mem_sup_right h1
   have hiff := prime_residual_subnormal_core_center_action
     (R := (pCoreOf 2 M ⊔ pCoreOf 2 (nqOriginalK T L)).subgroupOf (nqOriginalK T L ⊔ T))
     hKn.isSubnormal (CFSG.QuasithinUnique.Setup.Campbell.NoPQuotient.of_isPerfect hKp')
@@ -430,7 +405,7 @@ theorem original_common_residual_is_faithful_and_has_exact_reduced_action_kernel
     simpa using h1
   have hred := reduced_module_of_normal_perfect hTK h.sylow.1 hKp hKs hKnab hRO hV2
   obtain ⟨-, -, -, -, -, -, -, hV0red, hV0K, hCV0⟩ := hred _ rfl
-  refine ⟨original_K_faithful h, QuasithinUnique.EscapingLocal.isCharacteristicP_of_charTwo hM0c,
+  refine ⟨original_K_faithful h, Ch3E213M.isCharacteristicP_of_charTwo hM0c,
     (quasithinGenFitting_eq_pCoreOf_iff _ 2).mpr hKc, hV2, fun VK hVK => ?_, hV0red, hV0K,
     hCV0, ?_, hRO⟩
   · obtain ⟨h1, h2, h3, h4, h5, h6, h7, -⟩ := hred VK hVK

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Milestones.ASVolI.C61.A3Star
 public import CFSG.Milestones.ASVolI.C61.A3Suzuki
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -25,7 +27,7 @@ theorem burnsideC56_a3_six {G : Type} [Group G] [Finite G] {T M H S L : Subgroup
     refine burnsideC56_suzuki hcs.T_two (hl.U_le_S.trans hcs.le_T) hl.card_U hl.U_exp ?_
     intro t ht
     have htN : t ∈ normalizer (blockU L : Set G) :=
-      A3Dich.mem_normalizer_of_forall_comm fun u hu =>
+      normalizer_of_commute fun u hu =>
         (Subgroup.mem_centralizer_iff.mp ht.2 u hu).symm
     have htS : t ∈ S := by
       have e := hcs.l244 (blockU L) hUne hl.U_le_S hl.H_normalizes_U

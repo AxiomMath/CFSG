@@ -39,17 +39,17 @@ namespace AhatData
 variable {n : ℕ} {K : Type} [Group K]
 
 theorem card_support_eq_two_of_mem_cycleFactorsFinset {β : Type*} [Fintype β] [DecidableEq β]
-    {σ : Perm β} {k : ℕ} (h2 : σ * σ = 1) (hk : σ.support.card = 2 * k) {c : Perm β}
-    (hc : c ∈ σ.cycleFactorsFinset) : c.support.card = 2 := by
+    {σ : Perm β} {k : ℕ} (h2 : σ * σ = 1) (hk : σ.supportFinset.card = 2 * k) {c : Perm β}
+    (hc : c ∈ σ.cycleFactorsFinset) : c.supportFinset.card = 2 := by
   have hcyc := cycleType_eq_replicate_of_involution h2 hk
-  have : c.support.card ∈ σ.cycleType := by
+  have : c.supportFinset.card ∈ σ.cycleType := by
     rw [cycleType_def]
     exact Multiset.mem_map.2 ⟨c, hc, rfl⟩
   rw [hcyc] at this
   exact Multiset.eq_of_mem_replicate this
 
 theorem card_cycleFactorsFinset_of_involution {β : Type*} [Fintype β] [DecidableEq β]
-    {σ : Perm β} {k : ℕ} (h2 : σ * σ = 1) (hk : σ.support.card = 2 * k) :
+    {σ : Perm β} {k : ℕ} (h2 : σ * σ = 1) (hk : σ.supportFinset.card = 2 * k) :
     Fintype.card σ.cycleFactorsFinset = k := by
   have hcyc := cycleType_eq_replicate_of_involution h2 hk
   have h1 : σ.cycleType.card = σ.cycleFactorsFinset.card := by

@@ -2,7 +2,6 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.QuatLieTwin
 public import CFSG.CGT.PushingUpLit.SolKNA.QuatLieNegPSp4Inputs
-public import Certificates.Certificate2012
 public import Certificates.Certificate77001
 import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallPSp43Model
 public import CFSG.Assembly.QuasithinDefs
@@ -12,9 +11,6 @@ public import CFSG.CGT.PushingUpLit.SolKNA.Quaternion
 public import CFSG.CGT.PushingUpLit.Statements
 public import CFSG.CGT.Timmesfeld75.Statements
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7Assembly
-public import CFSG.Foundations
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakClosure
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingTransport
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearDescentFixedBasis
@@ -35,7 +31,6 @@ public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.S10.Defs
 public import CFSG.StronglyEmbedded
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs

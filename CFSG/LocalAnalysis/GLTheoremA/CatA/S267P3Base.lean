@@ -13,6 +13,7 @@ import CFSG.GH74.Uniqueness.SU.SU7Gen3
 public import CFSG.Adapters.LinearCatalog
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -65,24 +66,11 @@ theorem P3Hyp.exists_cube {q : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B : Su
     (by rw [hcard]; exact pow_dvd_pow 3 h3)
   exact ⟨E, hE, hEc⟩
 
-private theorem isElemAbelian_map_three {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
-    {E : Subgroup X} (hE : IsElemAbelian 3 E) : IsElemAbelian 3 (E.map f) := by
-  have := hE.1
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨_, x, hx, rfl⟩ := a
-    obtain ⟨_, y, hy, rfl⟩ := b
-    apply Subtype.ext
-    change f x * f y = f y * f x
-    rw [← map_mul, ← map_mul]
-    exact congrArg f (congrArg Subtype.val (this.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩))
-  · rintro _ ⟨x, hx, rfl⟩
-    rw [← map_pow, hE.2 x hx, map_one]
-
 theorem exists_cube_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (h : ∃ E : Subgroup (MulAut X), IsElemAbelian 3 E ∧ Nat.card E = 3 ^ 3) :
     ∃ E : Subgroup (MulAut Y), IsElemAbelian 3 E ∧ Nat.card E = 3 ^ 3 := by
   obtain ⟨E, hE, hEc⟩ := h
-  refine ⟨E.map (MulAut.congr e).toMonoidHom, isElemAbelian_map_three _ hE, ?_⟩
+  refine ⟨E.map (MulAut.congr e).toMonoidHom, RankThreeTheoremC.r1s_isElemAbelian_map _ hE, ?_⟩
   rw [Subgroup.card_map_of_injective (MulAut.congr e).injective, hEc]
 
 private theorem three_ne_zero_galois {ℓ n : ℕ} [Fact ℓ.Prime] (hℓ : ℓ ≠ 3) :
@@ -127,7 +115,7 @@ theorem no_cube_twistedA2 (Q : TauCeti.PrimePower) (hQ2 : Q.p ≠ 2) (hQ3 : Q.p 
     (Q := Q) (S := (TauCeti.CFSGIndex.lie ⟨.twistedA 2 Q, hv⟩).Group)
     ⟨.lie ⟨.twistedA 2 Q, hv⟩, rfl, ⟨MulEquiv.refl _⟩⟩
   obtain ⟨E, hE, hEc⟩ := exists_cube_of_mulEquiv e h
-  have h1 := CFSG.GH74.Uniqueness.SU.SU7.Gen.card_map_mul_card_inf_ker
+  have h1 := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker
     (CFSG.LocalAnalysis.GLTheoremA.S267Z.Uni.fieldFactor hK hQ2) E
   rw [CFSG.LocalAnalysis.GLTheoremA.S267Z.Uni.ker_fieldFactor, hEc] at h1
   have h2 := CFSG.LocalAnalysis.GLTheoremA.S267Z.Uni.card_map_fieldFactor_le hK hQ2

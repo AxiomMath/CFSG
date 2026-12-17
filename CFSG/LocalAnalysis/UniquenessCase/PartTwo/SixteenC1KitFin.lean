@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.O62Nine
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -71,22 +72,7 @@ theorem s16c1_checkGeo2_ok : s16c1_checkGeo2 = true := by decide +kernel
 
 theorem s16c1_checkIrr_ok : s16c1_checkIrr = true := by decide +kernel
 
-private theorem s16c1_vec_zero : vec 0 = (0 : V₀) := by
-  funext i
-  simp [vec, bitZ]
-
-private theorem s16c1_vec_xor (x y : ℕ) : vec (x ^^^ y) = vec x + vec y := by
-  funext i
-  simp [vec, bitZ_xor]
-
-private theorem s16c1_act_vec {g : V₀ ≃ₗ[ZMod 2] V₀} {m : ℕ} (hg : HasCode g m) (n : ℕ) :
-    g (vec n) = vec (act m n) := by
-  calc g (vec n) = (LinearMap.toMatrix' (g : V₀ →ₗ[ZMod 2] V₀)).mulVec (vec n) :=
-        (LinearMap.toMatrix'_mulVec _ _).symm
-    _ = (mat m).mulVec (vec n) := by rw [hg]
-    _ = vec (act m n) := (vec_act m n).symm
-
-private theorem s16c1_exists_vec (u : V₀) : ∃ n : ℕ, n < 64 ∧ vec n = u := by
+public theorem s16c1_exists_vec (u : V₀) : ∃ n : ℕ, n < 64 ∧ vec n = u := by
   have h : ∀ u : V₀, ∃ n : Fin 64, vec (n : ℕ) = u := by decide +kernel
   obtain ⟨n, hn⟩ := h u
   exact ⟨n, n.isLt, hn⟩
@@ -124,20 +110,15 @@ private theorem s16c1_ne_add_left {u v : V₀} (hv : v ≠ 0) : u + v ≠ u := b
     _ = u + u := by rw [h]
     _ = 0 := s16c1_add_self u
 
-private theorem s16c1_one_testBit (k : ℕ) : (1 : ℕ).testBit k = decide (k = 0) := by
-  cases k with
-  | zero => rfl
-  | succ k => simp [Nat.testBit_succ]
-
 private theorem s16c1_bilin_one (x : ℕ) : s16c1_bilin x 1 = x.testBit 1 := by
-  simp [s16c1_bilin, s16c1_one_testBit]
+  simp [s16c1_bilin, testBit_one']
 
 private theorem s16c1_bilin_one_iff (m : ℕ) :
     s16c1_bilin m 1 = false ↔ (vec m) 1 = 0 := by
   rw [s16c1_bilin_one]
   cases h : m.testBit 1 <;> simp [vec, bitZ, h]
 
-private theorem s16c1_vec_one_ne_zero : (vec 1 : V₀) ≠ 0 := by decide +kernel
+public theorem s16c1_vec_one_ne_zero : (vec 1 : V₀) ≠ 0 := by decide +kernel
 
 private def s16c1_coordKer : AddSubgroup V₀ where
   carrier := {x | x 1 = 0}
@@ -150,10 +131,6 @@ private def s16c1_coordKer : AddSubgroup V₀ where
     intro x hx
     simp only [Set.mem_ofPred_eq] at hx
     simp [Pi.neg_apply, hx]
-
-private theorem s16c1_card_V₀ : Nat.card V₀ = 64 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_fun]
-  norm_num [ZMod.card]
 
 private theorem s16c1_card_coordKer : Nat.card s16c1_coordKer = 32 := by
   change ({x : V₀ | x 1 = 0} : Set V₀).ncard = 32
@@ -179,7 +156,7 @@ private theorem s16c1_spanV_mem {S : AddSubgroup V₀} (bs : List ℕ)
     simp only [s16c1_spanV, List.mem_append, List.mem_map] at hx
     rcases hx with hx | ⟨z, hz, rfl⟩
     · exact ih (fun y hy => hbs y (by simp [hy])) x hx
-    · rw [s16c1_vec_xor]
+    · rw [GF2Type.Smith1979W3.Cert690.vec_xor]
       exact add_mem (ih (fun y hy => hbs y (by simp [hy])) z hz) (hbs b (by simp))
 
 private def s16c1_closeAcc (g : ℕ) (acc bs : List ℕ) : List ℕ :=
@@ -315,9 +292,9 @@ theorem s16c1_omega0_geo2 (P : AddSubgroup V₀) (hP : Nat.card P = 4) :
     simp only [s16c1_fixes2, Bool.and_eq_true] at h
     exact beq_iff_eq.mp h.2
   have hgu : wordProd [p.1, p.2] (a : V₀) = (a : V₀) := by
-    rw [← hnu, s16c1_act_vec (hasCode_wordProd [p.1, p.2]) nu, hfixu]
+    rw [← hnu, GF2Type.Smith1979W3.Cert690.apply_vec_of_hasCode (hasCode_wordProd [p.1, p.2]) nu, hfixu]
   have hgv : wordProd [p.1, p.2] (b : V₀) = (b : V₀) := by
-    rw [← hnv, s16c1_act_vec (hasCode_wordProd [p.1, p.2]) nv, hfixv]
+    rw [← hnv, GF2Type.Smith1979W3.Cert690.apply_vec_of_hasCode (hasCode_wordProd [p.1, p.2]) nv, hfixv]
   have hcl_le : AddSubgroup.closure ({(a : V₀), (b : V₀)} : Set V₀) ≤ P := by
     rw [AddSubgroup.closure_le]
     intro x hx
@@ -409,9 +386,9 @@ theorem s16c1_omega0_irr_z0 (S : AddSubgroup V₀)
     obtain ⟨hletters, heven, hfix⟩ := s16c1_irrWord_data hw
     have hmem : wordProd w ∈ Ω₀ true := (wordProd_mem_omegaGroup_iff hletters).mpr heven
     have hfixv : wordProd w (vec 1) = vec 1 := by
-      rw [s16c1_act_vec (hasCode_wordProd w) 1, hfix]
+      rw [GF2Type.Smith1979W3.Cert690.apply_vec_of_hasCode (hasCode_wordProd w) 1, hfix]
     have hmemS := hS (wordProd w) hmem hfixv (vec n) hn
-    rwa [s16c1_act_vec (hasCode_wordProd w) n] at hmemS
+    rwa [GF2Type.Smith1979W3.Cert690.apply_vec_of_hasCode (hasCode_wordProd w) n] at hmemS
   have hclose : ∀ u, vec u ∈ S → ∀ t,
       s16c1_inSpan (s16c1_closeV s16c1_irrGens 7 [u]) t = true → vec t ∈ S := by
     intro u hu t ht
@@ -430,7 +407,7 @@ theorem s16c1_omega0_irr_z0 (S : AddSubgroup V₀)
       simp [s16c1_bilin_one] at hn1
     have hn1' : n ≠ 1 := by
       rintro rfl
-      simp [s16c1_bilin_one, s16c1_one_testBit] at hn1
+      simp [s16c1_bilin_one, testBit_one'] at hn1
     have htop : S = ⊤ := by
       refine le_antisymm le_top ?_
       intro x _

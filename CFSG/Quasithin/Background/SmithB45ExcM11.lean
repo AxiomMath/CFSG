@@ -12,15 +12,12 @@ open CFSG.QuasithinUnique.Setup CFSG.QuasithinUnique.Setup.X1 CFSG.QuasithinUniq
   CFSG.Sporadic.Schreier CFSG.Certificates CFSG.Sporadic.Mathieu CFSG.Blueprint
 
 
-theorem m11O4Check_holds : m11O4Check = true :=
-  Certificates.certificate260380
-
 theorem m11_o4 {y : NativeSporadic.M11} (hy2 : y * y = 1)
     (hy1 : y ≠ 1) (hya : y * m11a = m11a * y) (hya' : y ≠ m11a) :
     ∃ g : NativeSporadic.M11, g * m11a = m11a * g ∧
       (orderOf (y * (g * y * g⁻¹)) = 4 ∨ orderOf (y * (g * y * g⁻¹)) = 8) := by
   have hmem := m11_mem_invs hy2 hy1
-  have h1 := List.all_eq_true.1 m11O4Check_holds _ hmem
+  have h1 := List.all_eq_true.1 Certificates.certificate260380 _ hmem
   have hyab : ((y : Equiv.Perm (Fin 11)) * m11gA == m11gA * (y : Equiv.Perm (Fin 11))) = true := by
     simpa using congrArg Subtype.val hya
   have hyab' : ((y : Equiv.Perm (Fin 11)) == m11gA) = false := by
@@ -42,10 +39,10 @@ theorem sporadicExclusion2F_M11 :
     SporadicExclusion2F .M11 := by
   intro W _ _ hW L E hq hirr ⟨e⟩ hE hEne hEel
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
-  have hL : L ≠ ⊥ := ne_bot_of_isQuasisimple hq
+  have hL : L ≠ ⊥ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq
   have e' : CQ L ≃* NativeSporadic.M11 := e
   have hrank := rank_of_generation hW hq.1 hirr hL e' (k := 3) (ρ := 4) (p := 11) (by norm_num)
-    (by rw [m11_card]; norm_num) (by norm_num [orderOf_two_zmod_11])
+    (by rw [CFSG.Sporadic.Mathieu.card_M11]; norm_num) (by norm_num [orderOf_two_zmod_11])
     (fun t ht2 ht1 => m11_gen t ht2 ht1)
   have hEL : E ≤ L := le_of_autInner hW hq.1 hirr hE hEel e' m11_autInner
   have hsqE : ∀ b ∈ E, b * b = 1 := fun b hb => by

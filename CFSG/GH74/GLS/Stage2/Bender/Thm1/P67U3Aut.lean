@@ -2,6 +2,8 @@ module
 
 import CFSG.GH74.GLS.IVK.L2.Lemma12
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherSemilinearAut
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -40,7 +42,7 @@ theorem u3_exists_inner_of_elem (hp : p ≠ 2) {V : Subgroup (MulAut (hypPSU h 1
   have : Finite K := h.finite
   have : CharP K p := h.charP
   have : Finite ↥V := Nat.finite_of_card_ne_zero (by rw [hVc]; exact pow_ne_zero 2 hpp.ne_zero)
-  have hcyc : IsCyclic (K ≃+* K) := CFSG.GH74.GLS.IVK.ringAut_isCyclic K
+  have hcyc : IsCyclic (K ≃+* K) := isCyclic_ringEquiv K
   obtain ⟨v, hvV, hv1, hvσ⟩ : ∃ v ∈ V, v ≠ 1 ∧ u3Sigma h hp v = 1 := by
     by_contra hcon
     push Not at hcon

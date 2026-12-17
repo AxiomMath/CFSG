@@ -14,6 +14,9 @@ import CFSG.Sporadic.J2
 public import CFSG.GroupTheory.LocalCores.Components
 import CFSG.Sporadic.Mathieu.M12
 import CFSG.Sporadic.Mathieu.M22
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -36,7 +39,7 @@ theorem alpha148_ne_one {e : G} (he : e ∈ A) (he1 : e ≠ 1) (he3 : e ^ 3 = 1)
     alpha148 A Y e he ≠ 1 := by
   intro h
   rw [alpha148_eq_mk', mk'_ker148_eq_one_iff] at h
-  exact he1 (eq_one_of_pow_three_pow_eq_one148 (coprime_card_pPrimeCoreOf 3 Y) h (k := 1)
+  exact he1 (eq_one_of_pow_three_pow (coprime_card_pPrimeCoreOf 3 Y) h (k := 1)
     (by rw [pow_one]; exact he3))
 
 theorem img148_inf_centralizer_alpha148 (hAY : A ≤ Subgroup.normalizer (Y : Set G))
@@ -70,7 +73,7 @@ theorem img148_inf_centralizer_alpha148 (hAY : A ≤ Subgroup.normalizer (Y : Se
         rw [← hcomm, alpha148_eq_mk', ← map_zpow, ← map_inv, ← map_mul, ← map_mul]
         rfl
       exact (mk'_ker148_eq_iff.mp hmk)
-    have hB3 : IsPGroup 3 (Subgroup.zpowers e) := isPGroup_three_of_pow148 fun b hb => by
+    have hB3 : IsPGroup 3 (Subgroup.zpowers e) := isPGroup_three_of_pow_three fun b hb => by
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, he3, one_zpow]
     have hN3 : Nat.Coprime 3 (Nat.card ↥(N ⊓ J)) :=
@@ -240,12 +243,6 @@ theorem aschbacherSolvableCore_sup_eq_bot {Γ : Type*} [Group Γ] [Finite Γ] {L
   rw [hle, Subgroup.mem_bot] at this
   have h1 : (r : Γ) = 1 := congrArg Subtype.val this
   exact Subgroup.mem_bot.mpr (Subtype.ext h1)
-
-theorem exists_ne_comm_of_isPerfect {X : Type*} [Group X] [Nontrivial X] (hX : Group.IsPerfect X) :
-    ∃ a b : X, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  exact Group.IsPerfect.not_isSolvable X (Group.isSolvable_of_comm h)
 
 @[expose] def Type429 (X : Type) [Group X] : Prop :=
   (∃ (p e : ℕ) (_ : Fact p.Prime), 1 ≤ e ∧ Sec4.IsoLThreePi X p e) ∨

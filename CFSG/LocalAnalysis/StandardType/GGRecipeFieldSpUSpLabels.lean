@@ -72,7 +72,7 @@ theorem commutator_mem_inn_symplecticFour [Finite K] [CharP K 2]
   set τ : MulAut (StatedProj (StatedSp 2 K)) := CFSG.QuasithinUnique.Lin2.Five.tauAut with hτ
   have hff : ∀ σ ρ : K ≃+* K, Commute (fieldAut 2 K σ) (fieldAut 2 K ρ) := fun σ ρ => by
     change fieldAut 2 K σ * fieldAut 2 K ρ = fieldAut 2 K ρ * fieldAut 2 K σ
-    rw [← map_mul, ← map_mul, ringEquiv_mul_comm_of_finite]
+    rw [← map_mul, ← map_mul, ComponentClassification.UnbalancedCatalog.ringAut_commute]
   have hτf : ∀ (ε : ℕ) (σ : K ≃+* K), Commute (τ ^ ε) (fieldAut 2 K σ) := fun ε σ =>
     Commute.pow_left (CFSG.RankThree.PartTwo.KFacts.tauAut_mul_fieldAut σ) ε
   refine commutator_mem_of_eq_mul _

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Exceptional.DeepContra
 public import CFSG.Timmesfeld.Exceptional.DeepH
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -61,37 +62,6 @@ theorem lineConfig_of_two_near (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g})
     fin_cases i <;> rfl
   rw [e]
   exact hcfg
-
-theorem exists_conj_fixed [Finite G] {S : Set G} {g : G} (hg : g ^ 3 = 1)
-    (hS : ∀ s ∈ S, g * s * g⁻¹ ∈ S) (h3 : ¬ 3 ∣ S.ncard) : ∃ s ∈ S, g * s * g⁻¹ = s := by
-  classical
-  have hg' : g * (g * g) = 1 := by rw [← pow_three]; exact hg
-  have hginv : g⁻¹ = g * g := inv_eq_of_mul_eq_one_right hg'
-  have hS' : ∀ s ∈ S, g⁻¹ * s * g ∈ S := fun s hs => by
-    have h := hS _ (hS s hs)
-    have e : g * (g * s * g⁻¹) * g⁻¹ = g⁻¹ * s * g := by
-      calc g * (g * s * g⁻¹) * g⁻¹ = (g * g) * s * (g * g)⁻¹ := by group
-        _ = g⁻¹ * s * (g⁻¹)⁻¹ := by rw [hginv]
-        _ = g⁻¹ * s * g := by rw [inv_inv]
-    rwa [e] at h
-  let σ : Equiv.Perm S :=
-    { toFun := fun s => ⟨g * s * g⁻¹, hS s s.2⟩
-      invFun := fun s => ⟨g⁻¹ * s * g, hS' s s.2⟩
-      left_inv := fun s => Subtype.ext (by simp [mul_assoc])
-      right_inv := fun s => Subtype.ext (by simp [mul_assoc]) }
-  have hσ : σ ^ 3 ^ 1 = 1 := by
-    refine Equiv.ext fun s => Subtype.ext ?_
-    rw [pow_one, show (3 : ℕ) = 1 + 1 + 1 from rfl, pow_succ, pow_succ, pow_one]
-    show g * (g * (g * (s : G) * g⁻¹) * g⁻¹) * g⁻¹ = s
-    have e : g * (g * (g * (s : G) * g⁻¹) * g⁻¹) * g⁻¹ = g ^ 3 * s * (g ^ 3)⁻¹ := by
-      simp only [pow_three, mul_inv_rev, mul_assoc]
-    rw [e, hg, one_mul, inv_one, mul_one]
-  have : Fintype S := Fintype.ofFinite S
-  have hcard : ¬ 3 ∣ Fintype.card S := by
-    rwa [← Nat.card_eq_fintype_card, Nat.card_coe_set_eq]
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨s, hs⟩ := Equiv.Perm.exists_fixed_point_of_prime hcard hσ
-  exact ⟨s, s.2, congrArg Subtype.val hs⟩
 
 @[expose] def offLines (D : Set G) (p : G) (x : Fin 2 → G) : Set G :=
   {r | r ∈ collinearSet D p ∧ ∀ i, r ≠ x i ∧ r ≠ p * x i}

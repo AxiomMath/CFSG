@@ -167,7 +167,7 @@ theorem step163LeA7_of_norm
   have hKY : K ≤ Y := (le_of_mem_thetaComponentsIn hK).trans inf_le_left
   have hKM : K ≤ Y ⊔ A := hKY.trans le_sup_left
   have hKp : Group.IsPerfect ↥K := isPerfect_of_mem_thetaComponentsIn hK
-  have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   let := ker148_normal hYY.2
   have hkt := hKT G A c L hS Y hYY hYs hYB B Q e K Le hP
   have hsα : IsSimpleGroup ↥(img148 A Y K) := isSimpleGroup_img148_of_kType148 hS hkt
@@ -179,7 +179,7 @@ theorem step163LeA7_of_norm
     rcases hkt.2 with ⟨-, -, ⟨⟨φ⟩⟩ | ⟨-, ⟨φ⟩⟩ | ⟨p, f, e', hp, -, -, hiso, -⟩⟩ | ⟨h3, -⟩
     · rw [Nat.card_congr φ.toEquiv, h2520]
     · rw [Nat.card_congr φ.toEquiv, KFacts.KS14.card_alternatingGroup_five_seven_ten.2.1]
-    · exact (not_isoLThreePi_of_card_eq_2520 h2520 p (f * e') hiso).elim
+    · exact (Item148Rank.not_isoLThreePi_of_card_2520 h2520 p (f * e') hiso).elim
     · exfalso
       obtain ⟨-, hZ, -, -, -⟩ := KFacts.KS14.a7_facts _ ⟨χ⟩
       have h3' := h3.1

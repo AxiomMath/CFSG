@@ -8,6 +8,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAU3Q3Sl2
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FU3Def
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FU3Z7
 public import CFSG.RankThree.PartTwo.Census.OddClassical.UnitaryComponent
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 

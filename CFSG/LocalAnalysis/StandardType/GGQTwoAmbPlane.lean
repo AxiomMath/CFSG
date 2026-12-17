@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoAmbDual
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDefs
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -19,7 +20,7 @@ private lemma lu2b_coroot_ne_zero (hp : p = 3) (M : GGQTwoAmbModel p Bs x y L H)
   intro h
   have h2ne : (2 : ZMod p) ≠ 0 := by
     have : CharP (ZMod p) 3 := by rw [← hp]; infer_instance
-    exact QTwoLin.two_ne_zero_of_charP_three
+    exact two_ne_zero_of_charP_three
   apply h2ne
   have h2 := M.toLin.root_coroot_self k
   change M.root k (M.coroot k) = 2 at h2

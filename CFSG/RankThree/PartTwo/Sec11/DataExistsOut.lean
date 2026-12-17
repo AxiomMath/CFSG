@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.Omega
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 

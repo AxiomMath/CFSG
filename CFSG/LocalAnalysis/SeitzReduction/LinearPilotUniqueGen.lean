@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCores
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotGlobalNormalQuotient
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRootSL2Aut
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotWeakCTBlocks
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -133,7 +134,7 @@ theorem le_iSup_pieceCore_of_le (hset : StandardSetting G L) (hOut : Group.IsSol
   have hπL : ∀ x : L, π (inclusion hLM x) = projMap (m + 1) ι (e x) := fun x => hψL x
   have hF4 : 4 ≤ Nat.card F := by
     have : CharP K 2 := ι.charP ι.injective 2
-    obtain ⟨f, hf, hK⟩ := exists_natCard_eq_two_pow_of_charP K
+    obtain ⟨f, hf, hK⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow K
     rw [natCard_eq_sq_of_fixedField ι hσ1 hσσ hfix, hK, ← pow_mul]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ (f * 2) := Nat.pow_le_pow_right (by norm_num) (by omega)

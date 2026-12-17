@@ -6,6 +6,10 @@ public import CFSG.GH74.Generic.ExceptionalRank
 public import CFSG.GH74.Generic.Shapes
 public import CFSG.GH74.Generic.AltCerts
 public import CFSG.GH74.GLS.AssemblyComponents
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -64,7 +68,7 @@ theorem shape_of_simpleInC2 (hgen : Gen4 G) {x : G} (hx : orderOf x = 2)
     exact (hKc.of_subgroup).not_gen4 (le_refl 4) (gen4_centralizerBar hgen x)
   ·
     have hF2 : ringChar F ≠ 2 :=
-      ringChar_ne_two_of_card_eq (p := 3) (f := 1) Nat.prime_three (by norm_num) (by simpa using hF)
+      ringChar_ne_two_of_card (p := 3) (f := 1) Nat.prime_three (by norm_num) (by simpa using hF)
     obtain ⟨φ, hφ, -⟩ := exists_q8q8_Sp4 hF2
     refine Or.inr (Or.inl ⟨⟨F, inferInstance, inferInstance, ?_, ⟨e⟩⟩, ?_⟩)
     · rw [hF]; exact ⟨1, rfl⟩
@@ -102,10 +106,10 @@ theorem simpleInC2_of_even {S : Type} [Group S] (hs : IsSimpleGroup S)
       LieModel S .PSU 3 2 2 ∨ LieModel S .twistedB2 0 2 3) : SimpleInC2 S := by
   refine ⟨hs, Or.inl (Or.inl ?_)⟩
   rcases h with h | h | h | h | h
-  · exact ⟨.PSL, 2, 3, (stated_of_lieModel_PSL h).1, h⟩
-  · exact ⟨.PSL, 2, 4, (stated_of_lieModel_PSL h).1, h⟩
-  · exact ⟨.PSL, 3, 2, (stated_of_lieModel_PSL h).1, h⟩
-  · exact ⟨.PSU, 3, 2, (stated_of_lieModel_PSU h).1, h⟩
+  · exact ⟨.PSL, 2, 3, (BProg.B2.T4.T4OutCore.stated_PSL h).1, h⟩
+  · exact ⟨.PSL, 2, 4, (BProg.B2.T4.T4OutCore.stated_PSL h).1, h⟩
+  · exact ⟨.PSL, 3, 2, (BProg.B2.T4.T4OutCore.stated_PSL h).1, h⟩
+  · exact ⟨.PSU, 3, 2, (BProg.B2.T4.T4OutCore.stated_PSU h).1, h⟩
   · exact ⟨.twistedB2, 0, 3, ⟨Nat.prime_two, by norm_num, rfl, rfl, ⟨1, rfl⟩, le_rfl⟩, h⟩
 
 theorem simpleInC2_of_M11 {S : Type} [Group S] (hs : IsSimpleGroup S)
@@ -141,7 +145,7 @@ theorem shape_of_alt (hF : GenericKnownFacts) (hgen : Gen4 G) {x : G} (hx : orde
   exfalso
   have hZ := hF.alt_cover n hn7 hn11 ↥K hset.quasisimple hset.isPGroup_center ⟨e⟩
   by_cases hbot : center ↥K = ⊥
-  · obtain ⟨eK⟩ := nonempty_mulEquiv_of_center_eq_bot hbot e
+  · obtain ⟨eK⟩ := equiv_of_centre_bot hbot e
     by_cases h7 : n = 7
     · subst h7
       exact hset.not_t2 ⟨hset.quasisimple, Or.inr (Or.inr (Or.inl ⟨eK⟩))⟩
@@ -154,14 +158,6 @@ theorem shape_of_alt (hF : GenericKnownFacts) (hgen : Gen4 G) {x : G} (hx : orde
     exact hset.not_t2 ⟨hset.quasisimple, Or.inr (Or.inr (Or.inr (Or.inl
       ⟨n, hn7, hn11, hset.quasisimple, hcard, ⟨e⟩⟩)))⟩
 
-theorem odd_prime_pow {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : Odd (p ^ f) :=
-  (hp.odd_of_ne_two hp2).pow
-
-theorem three_le_prime_pow {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) : 3 ≤ p ^ f := by
-  have h2 := hp.two_le
-  have : p ≤ p ^ f := Nat.le_self_pow (by omega) p
-  omega
-
 theorem shape_of_psl2 (hF : GenericKnownFacts) (hgen : Gen4 G) {x : G} (hx : orderOf x = 2)
     {K : Subgroup (CentralizerBar x)} (hset : Setup x K) {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hmodel : LieModel (↥K ⧸ center ↥K) .PSL 2 p f) : GenericShape x K := by
@@ -171,11 +167,11 @@ theorem shape_of_psl2 (hF : GenericKnownFacts) (hgen : Gen4 G) {x : G} (hx : ord
   · exfalso
     rcases hF.psl2_cover p f hp hp2 ↥K hset.quasisimple hset.isPGroup_center hmodel with
       hbot | ⟨F, _, _, hFc, ⟨e⟩⟩
-    · obtain ⟨eK⟩ := nonempty_mulEquiv_of_center_eq_bot hbot (MulEquiv.refl _)
-      exact hset.not_t2 ⟨hset.quasisimple, Or.inl ⟨p, f, hp, hf, ⟨odd_prime_pow hp hp2, hfm⟩,
-        lieModel_of_mulEquiv eK.symm hmodel⟩⟩
+    · obtain ⟨eK⟩ := equiv_of_centre_bot hbot (MulEquiv.refl _)
+      exact hset.not_t2 ⟨hset.quasisimple, Or.inl ⟨p, f, hp, hf, ⟨Open.ASVolIRegistered.odd_pow_of_ne_two hp hp2, hfm⟩,
+        LieModel.of_mulEquiv eK.symm hmodel⟩⟩
     · exact hset.not_t2 ⟨hset.quasisimple, Or.inr (Or.inl ⟨F, inferInstance, inferInstance,
-        by rw [hFc]; exact odd_prime_pow hp hp2, ⟨e⟩⟩)⟩
+        by rw [hFc]; exact Open.ASVolIRegistered.odd_pow_of_ne_two hp hp2, ⟨e⟩⟩)⟩
 
 theorem shape_of_psl3 (hF : GenericKnownFacts) (hgen : Gen4 G) {x : G} (hx : orderOf x = 2)
     {K : Subgroup (CentralizerBar x)} (hset : Setup x K) {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -186,12 +182,12 @@ theorem shape_of_psl3 (hF : GenericKnownFacts) (hgen : Gen4 G) {x : G} (hx : ord
     exact shape_of_simpleInC2 hgen hx hset (simpleInC2_of_psl3_three hset.isSimple hmodel)
   · have h5 : 5 ≤ p ^ f := by
       have h3 := three_le_prime_pow hp hp2 hf
-      obtain ⟨k, hk⟩ := odd_prime_pow (f := f) hp hp2
+      obtain ⟨k, hk⟩ := Open.ASVolIRegistered.odd_pow_of_ne_two (f := f) hp hp2
       omega
     have hbot := hF.noTwoCover_psl3 p f hp hp2 _ hmodel ↥K hset.quasisimple hset.isPGroup_center
       ⟨MulEquiv.refl _⟩
-    obtain ⟨eK⟩ := nonempty_mulEquiv_of_center_eq_bot hbot (MulEquiv.refl _)
-    exact Or.inr (Or.inr (Or.inl ⟨⟨p, f, hp, hp2, h5, Or.inl (lieModel_of_mulEquiv eK.symm hmodel)⟩,
+    obtain ⟨eK⟩ := equiv_of_centre_bot hbot (MulEquiv.refl _)
+    exact Or.inr (Or.inr (Or.inl ⟨⟨p, f, hp, hp2, h5, Or.inl (LieModel.of_mulEquiv eK.symm hmodel)⟩,
       xbar_not_mem_of_center_eq_bot hx hbot⟩))
 
 theorem shape_of_psu3 (hF : GenericKnownFacts) (hgen : Gen4 G) {x : G} (hx : orderOf x = 2)
@@ -203,12 +199,12 @@ theorem shape_of_psu3 (hF : GenericKnownFacts) (hgen : Gen4 G) {x : G} (hx : ord
     exact shape_of_simpleInC2 hgen hx hset (simpleInC2_of_psu3_three hset.isSimple hmodel)
   · have h5 : 5 ≤ p ^ f := by
       have h3 := three_le_prime_pow hp hp2 hf
-      obtain ⟨k, hk⟩ := odd_prime_pow (f := f) hp hp2
+      obtain ⟨k, hk⟩ := Open.ASVolIRegistered.odd_pow_of_ne_two (f := f) hp hp2
       omega
     have hbot := hF.noTwoCover_psu3 p f hp hp2 _ hmodel ↥K hset.quasisimple hset.isPGroup_center
       ⟨MulEquiv.refl _⟩
-    obtain ⟨eK⟩ := nonempty_mulEquiv_of_center_eq_bot hbot (MulEquiv.refl _)
-    exact Or.inr (Or.inr (Or.inl ⟨⟨p, f, hp, hp2, h5, Or.inr (lieModel_of_mulEquiv eK.symm hmodel)⟩,
+    obtain ⟨eK⟩ := equiv_of_centre_bot hbot (MulEquiv.refl _)
+    exact Or.inr (Or.inr (Or.inl ⟨⟨p, f, hp, hp2, h5, Or.inr (LieModel.of_mulEquiv eK.symm hmodel)⟩,
       xbar_not_mem_of_center_eq_bot hx hbot⟩))
 
 
@@ -216,30 +212,30 @@ theorem shape_of_psp4 (hF : GenericKnownFacts) (hgen : Gen4 G) {x : G} (hx : ord
     {K : Subgroup (CentralizerBar x)} (hset : Setup x K) {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hmodel : LieModel (↥K ⧸ center ↥K) .PSp 2 p f) : GenericShape x K := by
   obtain ⟨-, -, F, _, _, hFc, ⟨eS⟩⟩ := lieModel_psp_data hmodel
-  have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_card_eq hp hp2 hFc
+  have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_card hp hp2 hFc
   rcases hF.psp4_cover p f hp hp2 ↥K hset.quasisimple hset.isPGroup_center hmodel with
     hbot | ⟨F', _, _, hFc', ⟨e⟩⟩
   · exfalso
-    obtain ⟨eK⟩ := nonempty_mulEquiv_of_center_eq_bot hbot (MulEquiv.refl _)
+    obtain ⟨eK⟩ := equiv_of_centre_bot hbot (MulEquiv.refl _)
     exact not_rankCertified_three_of_xbar_not_mem hgen hx (xbar_not_mem_of_center_eq_bot hx hbot)
       ((rankCertified_PSp4 hF2).of_mulEquiv (eK.trans eS).symm)
-  · have hF2' : ringChar F' ≠ 2 := ringChar_ne_two_of_card_eq hp hp2 hFc'
+  · have hF2' : ringChar F' ≠ 2 := ringChar_ne_two_of_card hp hp2 hFc'
     obtain ⟨φ, hφ, -⟩ := exists_q8q8_Sp4 hF2'
     refine Or.inr (Or.inl ⟨⟨F', inferInstance, inferInstance, ?_, ⟨e⟩⟩, ?_⟩)
-    · rw [hFc']; exact odd_prime_pow hp hp2
+    · rw [hFc']; exact Open.ASVolIRegistered.odd_pow_of_ne_two hp hp2
     · exact xbar_mem_of_q8q8 hgen hx (e.symm.toMonoidHom.comp φ) (e.symm.injective.comp hφ)
 
 theorem false_of_center_bot_of_rank (hgen : Gen4 G) {x : G} (hx : orderOf x = 2)
     {K : Subgroup (CentralizerBar x)} (hbot : center ↥K = ⊥) {S : Type} [Group S] [Finite S]
     (e : ↥K ⧸ center ↥K ≃* S) (hS : ¬ SectionalTwoRankLE S 3) : False := by
-  obtain ⟨eK⟩ := nonempty_mulEquiv_of_center_eq_bot hbot e
+  obtain ⟨eK⟩ := equiv_of_centre_bot hbot e
   exact not_rankCertified_three_of_xbar_not_mem hgen hx (xbar_not_mem_of_center_eq_bot hx hbot)
     ((rankCertified_of_not_sectionalTwoRankLE hS).of_mulEquiv eK.symm)
 
 theorem false_of_center_bot_of_cert (hgen : Gen4 G) {x : G} (hx : orderOf x = 2)
     {K : Subgroup (CentralizerBar x)} (hbot : center ↥K = ⊥) {S : Type} [Group S]
     (e : ↥K ⧸ center ↥K ≃* S) (hS : RankCertified S 3) : False := by
-  obtain ⟨eK⟩ := nonempty_mulEquiv_of_center_eq_bot hbot e
+  obtain ⟨eK⟩ := equiv_of_centre_bot hbot e
   exact not_rankCertified_three_of_xbar_not_mem hgen hx (xbar_not_mem_of_center_eq_bot hx hbot)
     (hS.of_mulEquiv eK.symm)
 
@@ -292,13 +288,13 @@ theorem shape_of_psl4 (hF : GenericKnownFacts) (hgen : Gen4 G) {x : G} (hx : ord
   by_cases hq3 : p ^ f = 3
   · obtain ⟨rfl, rfl⟩ := eq_three_of_pow_eq_three hp hf hq3
     exact shape_of_simpleInC2 hgen hx hset (simpleInC2_of_psl4_three hset.isSimple hmodel)
-  · have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_card_eq hp hp2 hFc
+  · have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_card hp hp2 hFc
     by_cases hbot : center ↥K = ⊥
     · exfalso
-      obtain ⟨eK⟩ := nonempty_mulEquiv_of_center_eq_bot hbot (MulEquiv.refl _)
+      obtain ⟨eK⟩ := equiv_of_centre_bot hbot (MulEquiv.refl _)
       exact not_rankCertified_three_of_xbar_not_mem hgen hx (xbar_not_mem_of_center_eq_bot hx hbot)
         ((rankCertified_PSL4 hF2).of_mulEquiv (eK.trans eS).symm)
-    · have hodd : Odd (Nat.card F) := by rw [hFc]; exact odd_prime_pow hp hp2
+    · have hodd : Odd (Nat.card F) := by rw [hFc]; exact Open.ASVolIRegistered.odd_pow_of_ne_two hp hp2
       obtain ⟨π, hπ, hcompat⟩ := hF.psl4_cover ↥K hset.quasisimple hset.isPGroup_center F hodd eS
       rcases cover_branch_SL4 hF2 eS π hπ hcompat hbot with ⟨hmod, ⟨e⟩⟩ | ⟨-, hc⟩
       · have hK : IsSL4Model ↥K := Or.inl ⟨F, inferInstance, inferInstance, hmod, ⟨e⟩⟩
@@ -312,10 +308,10 @@ theorem shape_of_psu4 (hF : GenericKnownFacts) (hgen : Gen4 G) {x : G} (hx : ord
   by_cases hq3 : p ^ f = 3
   · obtain ⟨rfl, rfl⟩ := eq_three_of_pow_eq_three hp hf hq3
     exact shape_of_simpleInC2 hgen hx hset (simpleInC2_of_psu4_three hset.isSimple hmodel)
-  · have hqodd : Odd (p ^ f) := odd_prime_pow hp hp2
+  · have hqodd : Odd (p ^ f) := Open.ASVolIRegistered.odd_pow_of_ne_two hp hp2
     by_cases hbot : center ↥K = ⊥
     · exfalso
-      obtain ⟨eK⟩ := nonempty_mulEquiv_of_center_eq_bot hbot (MulEquiv.refl _)
+      obtain ⟨eK⟩ := equiv_of_centre_bot hbot (MulEquiv.refl _)
       exact not_rankCertified_three_of_xbar_not_mem hgen hx (xbar_not_mem_of_center_eq_bot hx hbot)
         ((rankCertified_PSU4 hFc (Nat.odd_iff.1 hqodd)).of_mulEquiv (eK.trans eS).symm)
     · obtain ⟨π, hπ, hcompat⟩ := hF.psu4_cover ↥K hset.quasisimple hset.isPGroup_center F (p ^ f)
@@ -339,10 +335,10 @@ theorem shape_of_psl5 (hF : GenericKnownFacts) (hgen : Gen4 G) {x : G} (hx : ord
   exfalso
   obtain ⟨-, hf, F, _, _, hFc, ⟨eS⟩⟩ := lieModel_psl_data hmodel
   have hp2 : p ≠ 2 := prime_ne_two_of_pow_mod_four hf (Or.inr rfl) hq
-  have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_card_eq hp hp2 hFc
+  have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_card hp hp2 hFc
   have hbot := hF.noTwoCover_psl5 p f hp hq _ hmodel ↥K hset.quasisimple hset.isPGroup_center
     ⟨MulEquiv.refl _⟩
-  obtain ⟨eK⟩ := nonempty_mulEquiv_of_center_eq_bot hbot (MulEquiv.refl _)
+  obtain ⟨eK⟩ := equiv_of_centre_bot hbot (MulEquiv.refl _)
   exact not_rankCertified_three_of_xbar_not_mem hgen hx (xbar_not_mem_of_center_eq_bot hx hbot)
     ((rankCertified_PSL5 hF2).of_mulEquiv (eK.trans eS).symm)
 
@@ -352,10 +348,10 @@ theorem shape_of_psu5 (hF : GenericKnownFacts) (hgen : Gen4 G) {x : G} (hx : ord
   exfalso
   obtain ⟨-, hf, F, _, _, hFc, ⟨eS⟩⟩ := lieModel_psu_data hmodel
   have hp2 : p ≠ 2 := prime_ne_two_of_pow_mod_four hf (Or.inl rfl) hq
-  have hqodd : p ^ f % 2 = 1 := Nat.odd_iff.1 (odd_prime_pow hp hp2)
+  have hqodd : p ^ f % 2 = 1 := Nat.odd_iff.1 (Open.ASVolIRegistered.odd_pow_of_ne_two hp hp2)
   have hbot := hF.noTwoCover_psu5 p f hp hq _ hmodel ↥K hset.quasisimple hset.isPGroup_center
     ⟨MulEquiv.refl _⟩
-  obtain ⟨eK⟩ := nonempty_mulEquiv_of_center_eq_bot hbot (MulEquiv.refl _)
+  obtain ⟨eK⟩ := equiv_of_centre_bot hbot (MulEquiv.refl _)
   exact not_rankCertified_three_of_xbar_not_mem hgen hx (xbar_not_mem_of_center_eq_bot hx hbot)
     ((rankCertified_PSU5 hFc hqodd).of_mulEquiv (eK.trans eS).symm)
 
@@ -364,8 +360,8 @@ theorem shape_of_ree (hF : GenericKnownFacts) {x : G} (hx : orderOf x = 2)
     (hmodel : LieModel (↥K ⧸ center ↥K) .twistedG2 0 3 f) : GenericShape x K := by
   have hbot := hF.noTwoCover_ree f _ hmodel ↥K hset.quasisimple hset.isPGroup_center
     ⟨MulEquiv.refl _⟩
-  obtain ⟨eK⟩ := nonempty_mulEquiv_of_center_eq_bot hbot (MulEquiv.refl _)
-  exact Or.inr (Or.inr (Or.inr (Or.inl ⟨⟨f, lieModel_of_mulEquiv eK.symm hmodel⟩,
+  obtain ⟨eK⟩ := equiv_of_centre_bot hbot (MulEquiv.refl _)
+  exact Or.inr (Or.inr (Or.inr (Or.inl ⟨⟨f, LieModel.of_mulEquiv eK.symm hmodel⟩,
     xbar_not_mem_of_center_eq_bot hx hbot⟩)))
 
 theorem shape_of_J1 (hF : GenericKnownFacts) {x : G} (hx : orderOf x = 2)
@@ -373,8 +369,8 @@ theorem shape_of_J1 (hF : GenericKnownFacts) {x : G} (hx : orderOf x = 2)
     (hmodel : NativeSporadic.IsSporadic (↥K ⧸ center ↥K) .J1) : GenericShape x K := by
   have hbot := hF.noTwoCover_J1 _ hmodel ↥K hset.quasisimple hset.isPGroup_center
     ⟨MulEquiv.refl _⟩
-  obtain ⟨eK⟩ := nonempty_mulEquiv_of_center_eq_bot hbot (MulEquiv.refl _)
-  exact Or.inr (Or.inr (Or.inr (Or.inr ⟨isSporadic_of_mulEquiv eK.symm hmodel,
+  obtain ⟨eK⟩ := equiv_of_centre_bot hbot (MulEquiv.refl _)
+  exact Or.inr (Or.inr (Or.inr (Or.inr ⟨ComponentClassification.GSThmB.OddQuot.isSporadic_of_equiv eK.symm hmodel,
     xbar_not_mem_of_center_eq_bot hx hbot⟩)))
 
 end SimpleInC2

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.Shape
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -9,17 +10,11 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis
 
 open Subgroup
 
-private lemma nonab_card_map_mul_card_inf_ker {G G' : Type*} [Group G] [Group G']
-    (f : G →* G') (K : Subgroup G) :
-    Nat.card (K.map f) * Nat.card (f.ker ⊓ K : Subgroup G) = Nat.card K := by
-  rw [← Subgroup.relIndex_ker]
-  exact Subgroup.relIndex_mul_card _ _
-
 private lemma nonab_card_eq_snd_mul_inl {A B : Type*} [Group A] [Group B]
     (S : Subgroup (A × B)) :
     Nat.card S = Nat.card (S.map (MonoidHom.snd A B)) *
       Nat.card (S.comap (MonoidHom.inl A B)) := by
-  have h := nonab_card_map_mul_card_inf_ker (MonoidHom.snd A B) S
+  have h := card_map_mul_card_ker_inf (MonoidHom.snd A B) S
   have h2 : (MonoidHom.snd A B).ker ⊓ S =
       (S.comap (MonoidHom.inl A B)).map (MonoidHom.inl A B) := by
     ext ⟨a, b⟩
@@ -42,7 +37,7 @@ private lemma nonab_card_eq_fst_mul_inr {A B : Type*} [Group A] [Group B]
     (S : Subgroup (A × B)) :
     Nat.card S = Nat.card (S.map (MonoidHom.fst A B)) *
       Nat.card (S.comap (MonoidHom.inr A B)) := by
-  have h := nonab_card_map_mul_card_inf_ker (MonoidHom.fst A B) S
+  have h := card_map_mul_card_ker_inf (MonoidHom.fst A B) S
   have h2 : (MonoidHom.fst A B).ker ⊓ S =
       (S.comap (MonoidHom.inr A B)).map (MonoidHom.inr A B) := by
     ext ⟨a, b⟩
@@ -100,11 +95,6 @@ private lemma nonab_pow_eq_one_of_card_eq {G : Type*} [Group G] {H : Subgroup G}
   have := pow_card_eq_one' (G := H) (x := ⟨a, ha⟩)
   rw [hH] at this
   exact congrArg Subtype.val this
-
-private lemma nonab_card_subgroup_prod {A B : Type*} [Group A] [Group B] (H : Subgroup A)
-    (K : Subgroup B) : Nat.card (H.prod K) = Nat.card H * Nat.card K := by
-  rw [← Nat.card_prod]
-  exact Nat.card_congr (Subgroup.prodEquiv H K).toEquiv
 
 private theorem nonab_card_eq_of_prod {p : ℕ} (hp : p.Prime) {A B : Type*} [Group A] [Group B]
     [Finite A] [Finite B] [IsCyclic A] (hAp : IsPGroup p A) (hB : Nat.card B = p ^ 3)
@@ -186,7 +176,7 @@ private theorem nonab_card_eq_of_prod {p : ℕ} (hp : p.Prime) {A B : Type*} [Gr
     have := S.mul_mem (hA''mem a ha) (hB''mem b hb)
     simpa using this
   have hEcard : Nat.card E = p ^ 3 := by
-    rw [nonab_card_subgroup_prod, hA''card, hB''card]; ring
+    rw [card_subgroup_prod, hA''card, hB''card]; ring
   have : IsMulCommutative B'' := IsPGroup.isMulCommutative_of_card_eq_prime_sq hB''card
   have hEab : CFSG.Open.IsElemAbelian p E := by
     refine ⟨?_, ?_⟩

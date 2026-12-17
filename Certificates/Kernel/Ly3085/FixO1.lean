@@ -4,9 +4,10 @@ module
 public import Certificates.Kernel.Ly3085.StabFix
 public import Certificates.Kernel.Ly3085.Omega.O1FixK
 public import CFSG.Certificates.Kernel.Common.GridChunks
-public import Certificates.Kernel.Ly3085.FactsBase
 public import Certificates.Kernel.Ly3085.O1Count
 public import Certificates.Kernel.Ly3085.SimpleBase
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Certificates.Kernel.LyOmega.SoundC1
 
 public section
 
@@ -57,7 +58,7 @@ theorem tabX_sound {C : BConsts} {PI XM : ℕ → ℕ} {P nc : ℕ} (h : tabX C 
   unfold tabX at h
   have := recAnd (p := fun c => bIf(Nat.blt c nc, bAnd(fVld C (XM c),
     Nat.beq (fMul C (PI c) (XM c)) (fMul C P (PI c))), true)) 8 h c hc8
-  exact bAnd_true (bIf_true this (by rw [Nat.blt_eq]; exact hc))
+  exact bAnd_true (KernelO8.bImp this (by rw [Nat.blt_eq]; exact hc))
 
 theorem sum_blocks (k : ℕ) (f : ℕ → ℕ) :
     ∑ b ∈ Finset.range k, ∑ i ∈ Finset.Ico (64 * b) (64 * (b + 1)), f i =
@@ -73,7 +74,7 @@ theorem cFix_total {KX PT XM : ℕ → ℕ} {n k : ℕ} (hn : n ≤ 64 * k) :
       ((Finset.range n).filter fun i => sameSpanL CFSG.KD.LyOm.BC (getRec KX 9324 i)
         (bMul CFSG.KD.LyOm.BC (getRec KX 9324 i) (XM (chartOf (getRec PT 32 i)))) = true).card := by
   classical
-  simp only [cFix_eq, Finset.card_filter]
+  simp only [SC1.cFix_eq, Finset.card_filter]
   rw [sum_blocks k (fun i => if i < n ∧ sameSpanL CFSG.KD.LyOm.BC (getRec KX 9324 i)
       (bMul CFSG.KD.LyOm.BC (getRec KX 9324 i) (XM (chartOf (getRec PT 32 i)))) = true then 1 else 0),
     show 64 * k = n + (64 * k - n) by omega, Finset.sum_range_add,
@@ -103,12 +104,12 @@ theorem o1_node_ok
   have cPI := fvld_canon hPI.1
   have cPJ := fvld_canon hPI.2.1
   have ePI : PI * PJ = 1 := by
-    rw [← (fmul cPI cPJ).2, beq_eq hPI.2.2, one_facts.2]
+    rw [← (fmul cPI cPJ).2, Nat.eq_of_beq_eq_true hPI.2.2, one_facts.2]
   have ePJ : PJ * PI = 1 := mul_comm_one ePI
   obtain ⟨vX, eX⟩ := tabX_sound hX c (by omega) hch
   have cX := fvld_canon vX
   have mX : PI * bigM (XM c) = bigM P * PI := by
-    rw [← (fmul cPI cX).2, beq_eq eX, (fmul cP cPI).2]
+    rw [← (fmul cPI cX).2, Nat.eq_of_beq_eq_true eX, (fmul cP cPI).2]
   have hJP : PJ * bigM P = bigM (XM c) * PJ := by
     calc PJ * bigM P = PJ * (bigM P * PI) * PJ := by
           simp only [Matrix.mul_assoc, ePI, Matrix.mul_one]
@@ -161,7 +162,7 @@ theorem o1_fix_le
         CFSG.KD.LyO1.n b 1 := by
   classical
   have hn := CFSG.KD.LyO1.n_eq
-  rw [cFix_total (by rw [hn]; norm_num), ← card_fin_filter]
+  rw [cFix_total (by rw [hn]; norm_num), ← CFSG.card_fin_filter]
   obtain ⟨-, hmem, hinj⟩ := o1_tree hLy
   let g : Fin CFSG.KD.LyO1.n → orbit (lyH hLy) (imOp (gRep hLy 1 • opE)) := fun i => ⟨o1sp i.val, hmem i.val i.2⟩
   have hgi : Function.Injective g := fun i j e =>

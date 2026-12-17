@@ -115,17 +115,6 @@ theorem rk_eq_of_iff (e : V ≃* V) {A B : Subgroup V} (h : ∀ x, x ∈ A ↔ e
   unfold rk
   exact congrArg (padicValNat 2) (Nat.card_congr (e.toEquiv.subtypeEquiv h))
 
-theorem rk_sup_of_inf_eq_bot {A B : Subgroup V} (h : A ⊓ B = ⊥) :
-    rk ↥(A ⊔ B) = rk A + rk B := by
-  have := rk_sup_add_rk_inf A B
-  rw [h, rk_bot] at this
-  omega
-
-theorem rk_eq_add_of_decomp {W₁ W₂ : Subgroup V} (hsup : W₁ ⊔ W₂ = ⊤) (hinf : W₁ ⊓ W₂ = ⊥) :
-    rk V = rk W₁ + rk W₂ := by
-  rw [← rk_top, ← hsup]
-  exact rk_sup_of_inf_eq_bot hinf
-
 theorem rk_fixV_split {W₁ W₂ : Subgroup V} (hsup : W₁ ⊔ W₂ = ⊤) (hinf : W₁ ⊓ W₂ = ⊥)
     {γ : MulAut V} (h₁ : ∀ w ∈ W₁, γ w ∈ W₁) (h₂ : ∀ w ∈ W₂, γ w ∈ W₂) :
     rk (fixV (Subgroup.zpowers γ)) =
@@ -135,7 +124,7 @@ theorem rk_fixV_split {W₁ W₂ : Subgroup V} (hsup : W₁ ⊔ W₂ = ⊤) (hin
       fixV (Subgroup.zpowers γ) := by
     refine le_antisymm (sup_le inf_le_right inf_le_right) fun v hv => ?_
     have hpv : p v ∈ fixV (Subgroup.zpowers γ) := by
-      rw [mem_fixV_zpowers_iff, ← proj_comm hsup hp0 hp1 hp2 h₁ h₂ v, mem_fixV_zpowers_iff.mp hv]
+      rw [mem_fixV_zpowers_iff_apply, ← proj_comm hsup hp0 hp1 hp2 h₁ h₂ v, mem_fixV_zpowers_iff_apply.mp hv]
     have hq : v * (p v)⁻¹ ∈ fixV (Subgroup.zpowers γ) :=
       Subgroup.mul_mem _ hv (Subgroup.inv_mem _ hpv)
     have : v = p v * (v * (p v)⁻¹) := by rw [mul_left_comm, mul_inv_cancel, mul_one]
@@ -144,7 +133,7 @@ theorem rk_fixV_split {W₁ W₂ : Subgroup V} (hsup : W₁ ⊔ W₂ = ⊤) (hin
   have hdisj : (W₁ ⊓ fixV (Subgroup.zpowers γ)) ⊓ (W₂ ⊓ fixV (Subgroup.zpowers γ)) = ⊥ := by
     rw [eq_bot_iff, ← hinf]
     exact inf_le_inf inf_le_left inf_le_left
-  have := rk_sup_of_inf_eq_bot hdisj
+  have := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.MultSpace.rk_sup_of_disjoint hdisj
   rw [hsplit] at this
   exact this
 
@@ -154,7 +143,7 @@ theorem rk_fixV_res {W : Subgroup V} {γ : MulAut V} (h : γ ∈ stabSub W) :
   have h2 : (fixV (Subgroup.zpowers (resHom W ⟨γ, h⟩))).map W.subtype =
       W ⊓ fixV (Subgroup.zpowers γ) := by
     ext v
-    simp only [Subgroup.mem_map, Subgroup.subtype_apply, Subgroup.mem_inf, mem_fixV_zpowers_iff]
+    simp only [Subgroup.mem_map, Subgroup.subtype_apply, Subgroup.mem_inf, mem_fixV_zpowers_iff_apply]
     constructor
     · rintro ⟨u, hu, rfl⟩
       exact ⟨u.2, congrArg (fun w : W => (w : V)) hu⟩
@@ -172,7 +161,7 @@ theorem rk_le_rkIdx_of_swap {W₁ W₂ : Subgroup V} (hinf : W₁ ⊓ W₂ = ⊥
   have hF : fixV (Subgroup.zpowers f) ⊓ W₂ = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    have hx1 : f x = x := mem_fixV_zpowers_iff.mp hx.1
+    have hx1 : f x = x := mem_fixV_zpowers_iff_apply.mp hx.1
     have : x ∈ W₁ ⊓ W₂ := ⟨hx1 ▸ hf x hx.2, hx.2⟩
     rw [hinf] at this
     exact this
@@ -190,7 +179,7 @@ theorem rk_inf_fixV_twist {W₁ W₂ : Subgroup V} {s : MulAut V} (hs : ∀ w : 
     rk ↥(W₂ ⊓ fixV (Subgroup.zpowers γ)) =
       rk ↥(W₁ ⊓ fixV (Subgroup.zpowers (s⁻¹ * γ * s))) := by
   refine rk_eq_of_iff (s⁻¹ : MulAut V) fun x => ?_
-  simp only [Subgroup.mem_inf, mem_fixV_zpowers_iff, hs x]
+  simp only [Subgroup.mem_inf, mem_fixV_zpowers_iff_apply, hs x]
   refine and_congr_right fun _ => ?_
   have : (s⁻¹ * γ * s) (s⁻¹ x) = s⁻¹ (γ x) := by
     simp [MulAut.mul_apply]

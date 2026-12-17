@@ -22,7 +22,6 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.PermSix
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -35,7 +34,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -43,7 +41,6 @@ public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -57,8 +54,7 @@ public import CFSG.Quasithin.Vol2.KGFactC31Ident
 public import CFSG.Quasithin.Vol2.KGFactC31Rad
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -73,18 +69,7 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.Sp6I CFSG.KC.KGC31P
   CFSG.SectionRank.QTK.Insp443.Sp6 CFSG.Quasithin.KGC31.Native CertificateChecks.KernelLC.Sp6J
   CFSG.KS.SporSch.MOC
 
-theorem exists_of_forall₂ {α β : Type*} {R : α → β → Prop} :
-    ∀ {l₁ : List α} {l₂ : List β}, List.Forall₂ R l₁ l₂ → ∀ a ∈ l₁, ∃ b ∈ l₂, R a b
-  | _, _, .nil, _, h => absurd h List.not_mem_nil
-  | _, _, .cons hr hs, a, h => by
-    rcases List.mem_cons.1 h with rfl | h
-    · exact ⟨_, List.mem_cons_self, hr⟩
-    · obtain ⟨b, hb, hab⟩ := exists_of_forall₂ hs a h
-      exact ⟨b, List.mem_cons_of_mem _ hb, hab⟩
-
 #kc_forall_chunks orbAll (fun k => ch725105o k = true) 21 CertificateChecks.KernelS6I.ch725105o 1
-
-theorem hsz36 : szOK 36 6 = true := by decide +kernel
 
 theorem hN : RX.N = 5103 := by decide +kernel
 
@@ -103,7 +88,7 @@ theorem inv_facts {j : Nat} (hj : j < RX.N) :
   have h := orbT_all j hj
   unfold ch725105t at h
   rw [CFSG.KS.Raw.strictB_eq, bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
-  exact ⟨CFSG.KC.HeGlueK.PP_of_permOK2 hsz36 h.1, h.2.1, h.2.2⟩
+  exact ⟨CFSG.KC.HeGlueK.PP_of_permOK2 CertificateChecks.KernelLC.Sp6J.kSz h.1, h.2.1, h.2.2⟩
 
 theorem rec_facts {j : Nat} (hj : j < RX.N) :
     RepFacts 36 6 XQ.S XQ.SI 2 RX.CS RX.OFF RX.CI RX.E RX.P RX.L RX.K RX.S RX.SI RX.N 4000 j :=
@@ -200,14 +185,14 @@ theorem exists_rec
 theorem mem_invs :
     ∀ t ∈ orderTables co3Sp36Chain 2, ∃ j < RX.N, t = tabP 36 6 (RX.E j) := by
   intro T hT
-  obtain ⟨g, hg, hTg⟩ := exists_of_forall₂
+  obtain ⟨g, hg, hTg⟩ := CFSG.forall₂_mem_left
     (forall₂_orderTables (by norm_num : (36 : ℕ) < 2 ^ 32) co3Sp36Chain (m := 2) (by norm_num))
     T hT
   rw [List.mem_reverse, List.mem_filter, decide_eq_true_eq, mem_enumeration_iff _ valid] at hg
   obtain ⟨j, hj, hp⟩ := exists_rec hg.1 hg.2
   have hs : T.size = 36 := filterProducts_size _ (idT 36) [] (by simp [idT])
     (fun _ h => absurd h List.not_mem_nil) T hT
-  exact ⟨j, hj, eq_tabP_of_rep (by norm_num) hs hTg (CFSG.KC.KGC31P.imageList_of_prep hp)⟩
+  exact ⟨j, hj, eq_tabP_of_rep (by norm_num) hs hTg (SporSch.MOC.imageList_of_prep hp)⟩
 
 theorem hI :
     ∀ t ∈ orderTables co3Sp36Chain 2, ∃ u, PP 36 6 u ∧ t = tabP 36 6 u := by
@@ -221,27 +206,27 @@ theorem xfacts : ((∀ c ∈ O.C5, ∀ b ∈ c, PP 36 6 b) ∧ cands5 = O.C5.map
     pord 36 6 5 O.X5 = true ∧ pord 36 6 7 O.X7 = true := by
   have h := ch725105x
   simp only [bAnd_eq, Bool.and_eq_true] at h
-  exact ⟨gridOK_spec hsz36 h.1, gridOK_spec hsz36 h.2.1, cellOK_spec hsz36 h.2.2.1,
-    cellOK_spec hsz36 h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2⟩
+  exact ⟨gridOK_spec CertificateChecks.KernelLC.Sp6J.kSz h.1, gridOK_spec CertificateChecks.KernelLC.Sp6J.kSz h.2.1, cellOK_spec CertificateChecks.KernelLC.Sp6J.kSz h.2.2.1,
+    cellOK_spec CertificateChecks.KernelLC.Sp6J.kSz h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2⟩
 
 theorem orb5 :
     orbCheck 36 5 (orderTables co3Sp36Chain 2) (powTabs 36 x5T 5) cands5 = true := by
   obtain ⟨⟨hc, hce⟩, -, ⟨hx, hxe⟩, -, ho, -⟩ := xfacts
-  rw [hxe, hce, orbCheck_powTabs hsz36 hx (by norm_num) ho hc hI, orbCheck, List.all_cons,
+  rw [hxe, hce, orbCheck_powTabs CertificateChecks.KernelLC.Sp6J.kSz hx (by norm_num) ho hc hI, orbCheck, List.all_cons,
     List.all_nil, Bool.and_true, invOK_tabP hx, Bool.true_and, List.all_eq_true]
   intro t ht
   obtain ⟨j, hj, rfl⟩ := mem_invs t ht
-  rw [orbOne_tabP hsz36 hx (inv_facts hj).1 hc]
+  rw [orbOne_tabP CertificateChecks.KernelLC.Sp6J.kSz hx (inv_facts hj).1 hc]
   exact (inv_facts hj).2.1
 
 theorem orb7 :
     orbCheck 36 7 (orderTables co3Sp36Chain 2) (powTabs 36 x7T 7) cands7 = true := by
   obtain ⟨-, ⟨hc, hce⟩, -, ⟨hx, hxe⟩, -, ho⟩ := xfacts
-  rw [hxe, hce, orbCheck_powTabs hsz36 hx (by norm_num) ho hc hI, orbCheck, List.all_cons,
+  rw [hxe, hce, orbCheck_powTabs CertificateChecks.KernelLC.Sp6J.kSz hx (by norm_num) ho hc hI, orbCheck, List.all_cons,
     List.all_nil, Bool.and_true, invOK_tabP hx, Bool.true_and, List.all_eq_true]
   intro t ht
   obtain ⟨j, hj, rfl⟩ := mem_invs t ht
-  rw [orbOne_tabP hsz36 hx (inv_facts hj).1 hc]
+  rw [orbOne_tabP CertificateChecks.KernelLC.Sp6J.kSz hx (inv_facts hj).1 hc]
   exact (inv_facts hj).2.2
 
 end CertificateChecks.KernelS6I

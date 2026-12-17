@@ -4,6 +4,9 @@ public import CFSG.Timmesfeld.Bridge.StrongEmbedding
 public import CFSG.StronglyEmbedded.BenderNormalSeries
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -38,21 +41,6 @@ theorem commutator_eq_top_of_mul_mem {D : Set G} (hgen : Subgroup.closure D = �
   rw [eq_top_iff, ← hgen, Subgroup.closure_le, ← Group.Abelianization.ker_of]
   intro a ha
   rw [SetLike.mem_coe, MonoidHom.mem_ker, himg a ha, ← himg v hv, hv1]
-
-theorem eq_one_of_pow_two_pow_of_odd {K : Type*} [Group K] [Finite K] (hK : Odd (Nat.card K))
-    {k : K} {n : ℕ} (hk : k ^ 2 ^ n = 1) : k = 1 := by
-  have h1 : orderOf k ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf k ∣ Nat.card K := orderOf_dvd_natCard k
-  have hcop : Nat.Coprime (Nat.card K) (2 ^ n) :=
-    Nat.Coprime.pow_right n (Nat.coprime_two_right.2 hK)
-  exact orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop h2 h1)
-
-theorem zpowers_normal_of_mem_center {x : G} (hx : x ∈ Subgroup.center G) :
-    (Subgroup.zpowers x).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  have hnc : n ∈ Subgroup.center G := (Subgroup.zpowers_le.2 hx) hn
-  rw [Subgroup.mem_center_iff.1 hnc g, mul_inv_cancel_right]
-  exact hn
 
 theorem mem_sylow_of_mem_center [Finite G] {x : G} (hx : x ∈ Subgroup.center G)
     (hx2 : orderOf x = 2) (S : Sylow 2 G) : x ∈ (S : Subgroup G) := by
@@ -119,7 +107,7 @@ theorem sq_eq_one_of_psl2 {f : ℕ} (hf : 2 ≤ f) {y : PSL(2, GaloisField 2 f)}
     intro q hq
     have := hZ ⟨q, hq⟩ (by rw [hZtop]; trivial)
     simpa using congrArg Subtype.val this
-  obtain ⟨g, hg⟩ := exists_conj_mem_sylow Q hy
+  obtain ⟨g, hg⟩ := exists_conj_mem_of_pow Q hy
   have h1 := hQsq _ hg
   rw [conj_pow] at h1
   have h2 : y ^ 2 = g⁻¹ * (g * y ^ 2 * g⁻¹) * g := by group
@@ -131,7 +119,7 @@ theorem sq_eq_one_of_bender_psl2 {X : Type} [Group X] [Finite X] {M N : Subgroup
     {y : X} {n : ℕ} (hy : y ^ 2 ^ n = 1) : y ^ 2 = 1 := by
   have hyN : y ∈ N := by
     have hodd : Odd (Nat.card (X ⧸ N)) := by rwa [Subgroup.index] at hN
-    have := eq_one_of_pow_two_pow_of_odd hodd (k := QuotientGroup.mk' N y) (n := n)
+    have := GH74.GLS.Stage1.Thm4.eq_one_of_pow_two_pow_of_odd hodd (x := QuotientGroup.mk' N y) (m := n)
       (by rw [← map_pow, hy, map_one])
     exact (QuotientGroup.eq_one_iff y).1 this
   set yb : N ⧸ M.subgroupOf N := QuotientGroup.mk' _ ⟨y, hyN⟩
@@ -150,7 +138,7 @@ theorem sq_eq_one_of_bender_psl2 {X : Type} [Group X] [Finite X] {M N : Subgroup
       rfl
     rw [hcoe, hyb2]
   have hyM : y ^ 2 ∈ M := by simpa using Subgroup.mem_subgroupOf.1 hmem
-  have := eq_one_of_pow_two_pow_of_odd hM (k := ⟨y ^ 2, hyM⟩) (n := n) (by
+  have := GH74.GLS.Stage1.Thm4.eq_one_of_pow_two_pow_of_odd hM (x := ⟨y ^ 2, hyM⟩) (m := n) (by
     apply Subtype.ext
     simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
     rw [← pow_mul, mul_comm, pow_mul, hy, one_pow])

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T34
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -43,12 +46,12 @@ theorem tl_conj_vbar (b g) : tl b * vbar 8 g * (tl b)⁻¹ = vbar 8 (sh b g) := 
 
 theorem tl_inv (b) : (tl b)⁻¹ = tl b := by
   apply inv_eq_of_mul_eq_one_right
-  rw [tl_mul, two_smul_zero, tl_zero]
+  rw [tl_mul, add_self_v, tl_zero]
 
 theorem vbar_inv (f) : (vbar 8 f)⁻¹ = vbar 8 f := by
   apply inv_eq_of_mul_eq_one_right
   rw [← vbar_add]
-  have : f + f = 0 := by funext i; exact zmod_two_add_self _
+  have : f + f = 0 := by funext i; exact zmod2_add_self _
   rw [this, vbar_zero]
 
 @[expose] noncomputable def E8 (f : Fin 8 → ZMod 2) (b : Fin 3 → ZMod 2) : AEQ 8 := vbar 8 f * tl b
@@ -92,7 +95,7 @@ theorem E8_sq_iff (f b) : E8 f b * E8 f b = 1 ↔ ModPi (f + sh b f) 0 := by
   rw [E8_mul, ← E8_zero, E8_eq_iff]
   constructor
   · rintro ⟨-, h⟩; exact h
-  · intro h; exact ⟨by rw [two_smul_zero], h⟩
+  · intro h; exact ⟨by rw [add_self_v], h⟩
 
 @[expose] def aff (a : Fin 3 → ZMod 2) (c : ZMod 2) : Fin 8 → ZMod 2 := fun i => a ⬝ᵥ bin i + c
 
@@ -164,7 +167,7 @@ theorem AffP.cancel {f g : Fin 8 → ZMod 2} (hf : AffP f) (hfg : AffP (f + g)) 
   have : g = f + (f + g) := by
     funext i
     simp only [Pi.add_apply]
-    rw [← add_assoc, zmod_two_add_self, zero_add]
+    rw [← add_assoc, zmod2_add_self, zero_add]
   rw [this]
   exact hf.add hfg
 
@@ -367,7 +370,7 @@ theorem card_AD : Nat.card AD = 64 := by
         have : f = (f + dd b) + dd b := by
           funext i
           simp only [Pi.add_apply]
-          rw [add_assoc, zmod_two_add_self, add_zero]
+          rw [add_assoc, zmod2_add_self, add_zero]
         rw [this, hac, add_comm]
       refine ⟨(a, b), ?_⟩
       show E8 (dd b + aff a 0) b = E8 f b

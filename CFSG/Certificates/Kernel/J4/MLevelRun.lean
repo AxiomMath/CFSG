@@ -2,6 +2,11 @@ module
 
 public import CFSG.Certificates.Kernel.J4.MLevelStep
 import Mathlib.Tactic.Group
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -27,14 +32,11 @@ theorem bsel_of_false {α : Type} {b : Bool} {t e r : α} (hb : b = false) (h : 
 
 theorem forceM_eq {α : Type} (q : ℕ × St4) (f : ℕ × St4 → α) : forceM q f = f q := by
   obtain ⟨m, d, p, n, c⟩ := q
-  simp only [forceM, strictT_eq]
+  simp only [forceM, KRoute.strictT_eq]
 
 theorem land_p1 (p : ℕ) : Nat.land p 1 ≤ 1 := by
-  rw [land1]
+  rw [KC.SlpM.chk_land]
   omega
-
-theorem shr1 (m : ℕ) : Nat.shiftRight m 1 = m / 2 := by
-  rw [shr, pow_one]
 
 @[expose] def IsStep (d : MD) (TH : ℕ) (s s' : St4) : Prop :=
   ∃ e S g h PP RR, S ≤ 1 ∧ (s' = mNs d.SG e s ∨ s' = mEfs d.FT S g s ∨ s' = mEbs d.FT S g s ∨
@@ -191,12 +193,12 @@ theorem cinv_succ {k nd nd' : ℕ} (hk : k < 4294967296) (hnd' : nd' < 429496729
 theorem recOKm_spec {F k ND NOM : ℕ} (h : recOKm F k ND NOM = true) :
     fD F < ND ∧ fDp F < ND ∧ fJ F ≤ NOM ∧ mul12 (fPi F) (fPiI F) = ident12 ∧
       mul12 (fNs F) (fNIs F) = ident12 := by
-  obtain ⟨h1, h2⟩ := andB_eq_true.1 h
-  obtain ⟨-, h1⟩ := andB_eq_true.1 h1
-  obtain ⟨h3, h1⟩ := andB_eq_true.1 h1
-  obtain ⟨h4, h1⟩ := andB_eq_true.1 h1
-  obtain ⟨h5, h6⟩ := andB_eq_true.1 h1
-  rw [mulF_eq] at h6 h2
+  obtain ⟨h1, h2⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h1⟩ := Certificates.J4Chain.andB_iff.1 h1
+  obtain ⟨h3, h1⟩ := Certificates.J4Chain.andB_iff.1 h1
+  obtain ⟨h4, h1⟩ := Certificates.J4Chain.andB_iff.1 h1
+  obtain ⟨h5, h6⟩ := Certificates.J4Chain.andB_iff.1 h1
+  rw [CFSG.Certificates.J4Chain.mulF_eq] at h6 h2
   exact ⟨blt_eq_true.1 h3, blt_eq_true.1 h4, Nat.le_of_ble_eq_true h5, beq_eq_true.1 h6,
     beq_eq_true.1 h2⟩
 
@@ -210,16 +212,16 @@ theorem mul12_zero_right (X : ℕ) : mul12 X 0 = 0 :=
 theorem cinv_tree {u : ℕ} (hu : CInv d φ t u) : CInv d φ t (jTree d.FT true d.ND d.NOM u) := by
   generalize hr : jTree d.FT true d.ND d.NOM u = r
   unfold jTree at hr
-  simp only [strictN_eq] at hr
+  simp only [KS.Ord.strictN_eqO] at hr
   rcases brecN hr.symm with h | ⟨hc, h⟩
   · rw [h]
     exact cinv_fail
   rw [h]
-  obtain ⟨h1, hc⟩ := andB_eq_true.1 hc
-  obtain ⟨h2, hc⟩ := andB_eq_true.1 hc
-  obtain ⟨h3, hc⟩ := andB_eq_true.1 hc
-  obtain ⟨h4, hc⟩ := andB_eq_true.1 hc
-  obtain ⟨h5, h6⟩ := andB_eq_true.1 hc
+  obtain ⟨h1, hc⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨h2, hc⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨h3, hc⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨h4, hc⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨h5, h6⟩ := Certificates.J4Chain.andB_iff.1 hc
   have h1' : recOKm (d.FT (cIdx u)) (cIdx u) d.ND d.NOM = true := h1
   have h6' : Nat.beq (fNs (d.FT (cIdx u))) ident12 = true := h6
   have e3 := beq_eq_true.1 h3
@@ -231,21 +233,21 @@ theorem cinv_ax {u a b : ℕ} (E2 : Env2 d LET x y t) (E : Env d φ x y t TH) (h
     CInv d φ t (jAx d.FT d.HT true d.ND d.NOM a b u) := by
   generalize hr : jAx d.FT d.HT true d.ND d.NOM a b u = r
   unfold jAx at hr
-  simp only [strictN_eq] at hr
+  simp only [KS.Ord.strictN_eqO] at hr
   rcases brecN hr.symm with h | ⟨hc, h⟩
   · rw [h]
     exact cinv_fail
   rw [h]
-  obtain ⟨h1, hc⟩ := andB_eq_true.1 hc
-  obtain ⟨h2, hc⟩ := andB_eq_true.1 hc
-  obtain ⟨h3, hc⟩ := andB_eq_true.1 hc
-  obtain ⟨h4, hc⟩ := andB_eq_true.1 hc
-  obtain ⟨h5, h6⟩ := andB_eq_true.1 hc
+  obtain ⟨h1, hc⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨h2, hc⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨h3, hc⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨h4, hc⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨h5, h6⟩ := Certificates.J4Chain.andB_iff.1 hc
   have h1' : recOKm (d.FT (cIdx u)) (cIdx u) d.ND d.NOM = true := h1
   have h6' : Nat.beq (fNs (d.FT (cIdx u))) (fPiI (d.FT (cIdx u))) = true := h6
   have hrec := recOKm_spec h1'
   have e5 := beq_eq_true.1 h5
-  rw [mulF_eq] at e5
+  rw [CFSG.Certificates.J4Chain.mulF_eq] at e5
   have hπ : InN LET (fPi (d.FT (cIdx u))) := by
     rcases Nat.lt_or_ge a d.nH with ha | ha
     · rcases Nat.lt_or_ge b d.nH with hb | hb
@@ -265,14 +267,14 @@ theorem oinv_start {u a b D0 w0 : ℕ} (E2 : Env2 d LET x y t) (E : Env d φ x y
     (hu : CInv d φ t u) : OInv d φ x y t (stSm d.FT d.HT d.WT d.ND d.NOM a b D0 w0 u) := by
   generalize hr : stSm d.FT d.HT d.WT d.ND d.NOM a b D0 w0 u = r
   unfold stSm at hr
-  simp only [strictT_eq] at hr
+  simp only [KRoute.strictT_eq] at hr
   rcases brec4 hr.symm with h | ⟨hc, h⟩
   · rw [h]
     exact Or.inl rfl
   rw [h]
-  obtain ⟨h1, hc⟩ := andB_eq_true.1 hc
-  obtain ⟨h2, h3⟩ := andB_eq_true.1 hc
-  obtain ⟨ha, hb⟩ := andB_eq_true.1 h1
+  obtain ⟨h1, hc⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨h2, h3⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨ha, hb⟩ := Certificates.J4Chain.andB_iff.1 h1
   have hD0 := blt_eq_true.1 h2
   have hrec := recOKm_spec h3
   have ha' : a < d.nH := by
@@ -286,7 +288,7 @@ theorem oinv_start {u a b D0 w0 : ℕ} (E2 : Env2 d LET x y t) (E : Env d φ x y
     rw [E.hdr0 b (by omega)] at this
     omega
   have hP0 : InN LET (mulF (hInv (d.HT a)) (hMat (d.HT b))) := by
-    rw [mulF_eq]
+    rw [CFSG.Certificates.J4Chain.mulF_eq]
     exact InN_mul (E2.hdrI a ha') (E.hdr b hb')
   have hD0' : D0 < 65536 := by have := E.nd; omega
   obtain ⟨hW, hW1⟩ := E2.words w0
@@ -328,9 +330,9 @@ theorem cinv_end {s : St4} (hs : OInv d φ x y t s) : CInv d φ t (mEndJ s) := b
   · rw [h]
     exact cinv_fail
   rw [h]
-  obtain ⟨hc1, hc⟩ := andB_eq_true.1 hc
-  obtain ⟨hc2, hc⟩ := andB_eq_true.1 hc
-  obtain ⟨hc3, hc4⟩ := andB_eq_true.1 hc
+  obtain ⟨hc1, hc⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨hc2, hc⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨hc3, hc4⟩ := Certificates.J4Chain.andB_iff.1 hc
   have en := beq_eq_true.1 hc3
   rcases hs with h0 | ⟨R, W, n, K, nd, D0, P0, h1, h2, h3, h4, h5, hsem⟩
   · exact absurd ((beq_eq_true.1 hc3).symm.trans h0) ident12_ne_zero
@@ -361,18 +363,12 @@ theorem cinv_end {s : St4} (hs : OInv d φ x y t s) : CInv d φ t (mEndJ s) := b
 
 end Facts
 
-theorem rec_inv {β : Type} (P : β → Prop) (step : ℕ → (ℕ → β → β) → ℕ → β → β)
-    (hstep : ∀ n (ih : ℕ → β → β), (∀ r q, P q → P (ih r q)) → ∀ r q, P q → P (step n ih r q)) :
-    ∀ N r q, P q → P (Nat.rec (motive := fun _ => ℕ → β → β) (fun _ q => q) step N r q)
-  | 0, _, _, h => h
-  | N + 1, r, q, h => hstep N _ (rec_inv P step hstep N) r q h
-
 theorem chunk_inv (d : MD) (k : KD) (tr : Bool) (P : ℕ × St4 → Prop) (I : ℕ → Prop)
     (hstep : ∀ c p q, P q → P (mStep d k tr c p q)) (hend : ∀ q, P q → I (endM q)) {C u : ℕ}
     (h0 : P (2 * u, bad4)) : I (chunkM d k tr C u) := by
   unfold chunkM
   refine hend _ (rec_inv P _ (fun n ih hih r q hq => ?_) _ _ _ h0)
-  simp only [strictT_eq, forceM_eq]
+  simp only [KRoute.strictT_eq, forceM_eq]
   exact hih _ _ (hstep _ _ _ hq)
 
 theorem runM_inv (d : MD) (k : KD) (I : ℕ → Prop) (hc : ∀ C u, I u → I (chunkM d k false C u)) :
@@ -380,7 +376,7 @@ theorem runM_inv (d : MD) (k : KD) (I : ℕ → Prop) (hc : ∀ C u, I u → I (
   | [], _, h => h
   | C :: l, u, h => by
     change I (strictN (chunkM d k false C u) (runM d k l))
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     exact runM_inv d k I hc l _ (hc C u h)
 
 theorem runT_inv (d : MD) (k : KD) (I : ℕ → Prop) (hc : ∀ C u, I u → I (chunkM d k true C u)) :
@@ -388,7 +384,7 @@ theorem runT_inv (d : MD) (k : KD) (I : ℕ → Prop) (hc : ∀ C u, I u → I (
   | [], _, h => h
   | C :: l, u, h => by
     change I (strictN (chunkM d k true C u) (runT d k l))
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     exact runT_inv d k I hc l _ (hc C u h)
 
 theorem mStep_even_F {d : MD} {k : KD} {c p m : ℕ} {s : St4} {r : ℕ × St4} (hm : m % 2 = 0)
@@ -397,21 +393,21 @@ theorem mStep_even_F {d : MD} {k : KD} {c p m : ℕ} {s : St4} {r : ℕ × St4} 
       r = (2 * jTree d.FT true d.ND d.NOM (m / 2), bad4) ∨
       (∃ a b, r = (2 * jAx d.FT d.HT true d.ND d.NOM a b (m / 2), bad4)) ∨ r = mFail := by
   unfold mStep at hr
-  have hr := bsel_of_true (by rw [land1, hm]; rfl) hr
+  have hr := bsel_of_true (by rw [KC.SlpM.chk_land, hm]; rfl) hr
   have hr := bsel_of_false rfl hr
   rcases bsel_eq hr with hr | hr
-  · exact Or.inl ⟨_, _, _, _, by rw [← hr, shr1]⟩
+  · exact Or.inl ⟨_, _, _, _, by rw [← hr, KC.SlpM.chk_shr]⟩
   rcases bsel_eq hr with hr | hr
-  · exact Or.inr (Or.inl (by rw [← hr, shr1]; rfl))
+  · exact Or.inr (Or.inl (by rw [← hr, KC.SlpM.chk_shr]; rfl))
   rcases bsel_eq hr with hr | hr
-  · exact Or.inr (Or.inr (Or.inl ⟨_, _, by rw [← hr, shr1]; rfl⟩))
+  · exact Or.inr (Or.inr (Or.inl ⟨_, _, by rw [← hr, KC.SlpM.chk_shr]; rfl⟩))
   · exact Or.inr (Or.inr (Or.inr hr.symm))
 
 theorem mStep_odd_F {d : MD} {k : KD} {c p m : ℕ} {s : St4} {r : ℕ × St4} (hm : m % 2 = 1)
     (hr : mStep d k false c p (m, s) = r) :
     (∃ s', IsStep d k.TH s s' ∧ r = (1, s')) ∨ r = (2 * mEndJ s, bad4) ∨ r = mFail := by
   unfold mStep at hr
-  have hr := bsel_of_false (by rw [land1, hm]; rfl) hr
+  have hr := bsel_of_false (by rw [KC.SlpM.chk_land, hm]; rfl) hr
   rcases bsel_eq hr with hr | hr
   · exact Or.inl ⟨_, ⟨_, 0, 0, 0, 0, 0, Nat.zero_le 1, Or.inl rfl⟩, hr.symm⟩
   rcases bsel_eq hr with hr | hr
@@ -444,10 +440,10 @@ theorem endM_inv {q : ℕ × St4} (hq : PInv d φ x y t q) : CInv d φ t (endM q
   generalize hr : endM (m, s) = r
   unfold endM at hr
   rcases Nat.mod_two_eq_zero_or_one m with hm | hm
-  · have hr := bsel_of_true (by rw [land1, hm]; rfl) hr
-    rw [← hr, shr1]
+  · have hr := bsel_of_true (by rw [KC.SlpM.chk_land, hm]; rfl) hr
+    rw [← hr, KC.SlpM.chk_shr]
     exact hq.1 hm
-  · have hr := bsel_of_false (by rw [land1, hm]; rfl) hr
+  · have hr := bsel_of_false (by rw [KC.SlpM.chk_land, hm]; rfl) hr
     rw [← hr]
     exact cinv_fail
 

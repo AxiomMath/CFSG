@@ -21,7 +21,7 @@ include hS hC hinv
 
 omit hinv in
 theorem A_le_CX [Finite G] : A ≤ Csub t Q A := fun b hb =>
-  mem_Csub.2 ⟨hC.At_le_RX hS (mem_sup_left hb), fun y hy => hC.level.comm b hb y hy⟩
+  mem_Csub.2 ⟨hC.At_le_RX hS (Subgroup.mem_sup_left hb), fun y hy => hC.level.comm b hb y hy⟩
 
 theorem t_not_mem_CX [Finite G] : t ∉ Csub t Q A := by
   have hQ := hS.rad.card_Q
@@ -69,7 +69,7 @@ theorem decomp_CX [Finite G] {x s : G} (hx : x ∈ Csub t Q A) (hs : s ∈ Csub 
     (h : cOf ψ t k x = cOf ψ t k s) : ∃ b ∈ A, x = s * b := by
   refine ⟨s⁻¹ * x, hC.mem_A_of_cOf_CX hS hinv (mul_mem (inv_mem hs) hx) ?_, by group⟩
   rw [hC.cOf_mul_RX hS hinv (inv_mem (C_le_R hs)) (C_le_R hx), hC.cOf_inv_RX hS hinv (C_le_R hs),
-    h, v6_add_self]
+    h, CPrime.add_self_V6]
 
 theorem cm_mem_A_CX [Finite G] {x : G} (hx : x ∈ Csub t Q A) : cm t x ∈ A := by
   rw [hC.cm_eq_wOf_invX hS hinv (mem_Rsub.1 (C_le_R hx)).1]
@@ -242,8 +242,8 @@ theorem C_commX [Finite G] (hM3 : HomEndZero ε)
   have hβ3 : ∀ i : Fin 6, ∀ u v, β (genMat ε i *ᵥ u) (genMat ε i *ᵥ v) = genMat ε i *ᵥ β u v := by
     intro i u v
     have hp := hS.rad.p_mem i
-    have hxu := hC.conj_mem_CX hS (mem_sup_left hp) (hsC u)
-    have hxv := hC.conj_mem_CX hS (mem_sup_left hp) (hsC v)
+    have hxu := hC.conj_mem_CX hS (Subgroup.mem_sup_left hp) (hsC u)
+    have hxv := hC.conj_mem_CX hS (Subgroup.mem_sup_left hp) (hsC v)
     obtain ⟨b, hb, hbeq⟩ := hC.decomp_CX hS hinv (hsC (genMat ε i *ᵥ u)) hxu (by
       rw [hsCc, hC.cOf_conj_PX hS hinv hp (C_le_R (hsC u)), hsCc, hS.rad.lin_p])
     obtain ⟨b', hb', hbeq'⟩ := hC.decomp_CX hS hinv (hsC (genMat ε i *ᵥ v)) hxv (by
@@ -270,7 +270,7 @@ theorem level_CX [Finite G] (hM3 : HomEndZero ε)
   have hcomm := hC.C_commX hS hinv hM3 hM4 htr
   have hsqA : ∀ x ∈ Csub t Q A, x * x ∈ A := fun x hx => by
     refine hC.mem_A_of_cOf_CX hS hinv (mul_mem hx hx) ?_
-    rw [hC.cOf_mul_RX hS hinv (C_le_R hx) (C_le_R hx), v6_add_self]
+    rw [hC.cOf_mul_RX hS hinv (C_le_R hx) (C_le_R hx), CPrime.add_self_V6]
   refine ⟨hcomm, hC.card_CX hS hinv hM3 hM4 htr, (hC.level.Q_le).trans (hC.A_le_CX hS),
     fun x hx hx1 => ?_, fun x hx => ?_⟩
   · have hcm := hC.cm_mem_A_CX hS hinv hx
@@ -295,7 +295,7 @@ theorem tact_CX [Finite G] (hM3 : HomEndZero ε)
   have hLC := hC.level_CX hS hinv hM3 hM4 htr
   have hsqA : ∀ x ∈ Csub t Q A, x * x ∈ A := fun x hx => by
     refine hC.mem_A_of_cOf_CX hS hinv (mul_mem hx hx) ?_
-    rw [hC.cOf_mul_RX hS hinv (C_le_R hx) (C_le_R hx), v6_add_self]
+    rw [hC.cOf_mul_RX hS hinv (C_le_R hx) (C_le_R hx), CPrime.add_self_V6]
   set μ : G → G := fun x => x * x * (cm t x)⁻¹
   have hμA : ∀ x ∈ Csub t Q A, μ x ∈ A := fun x hx =>
     mul_mem (hsqA x hx) (inv_mem (hC.cm_mem_A_CX hS hinv hx))
@@ -341,14 +341,14 @@ theorem tact_CX [Finite G] (hM3 : HomEndZero ε)
   have hfeq : ∀ i : Fin 6, ∀ u, f (genMat ε i *ᵥ u) = genMat ε i *ᵥ f u := by
     intro i u
     have hp := hS.rad.p_mem i
-    have hxu := hC.conj_mem_CX hS (mem_sup_left hp) (hsC u)
+    have hxu := hC.conj_mem_CX hS (Subgroup.mem_sup_left hp) (hsC u)
     apply hS.rad.ψ_inj
     rw [hfψ, ← hS.rad.p_act, hfψ]
     have hc : cOf ψ t k (p i * sC u * (p i)⁻¹) = genMat ε i *ᵥ u := by
       rw [hC.cOf_conj_PX hS hinv hp (C_le_R (hsC u)), hsCc, hS.rad.lin_p]
     rw [← hc, ← hμdec _ hxu]
     simp only [μ]
-    rw [cm_conjX hS (mem_sup_left hp)]
+    rw [cm_conjX hS (Subgroup.mem_sup_left hp)]
     group
   rcases hE f hfadd hfeq with h0 | hid
   · left
@@ -399,7 +399,7 @@ theorem pw_CX [Finite G] (hM3 : HomEndZero ε)
     rintro _ ⟨x, hx, rfl⟩
     rw [sq]
     refine hC.mem_A_of_cOf_CX hS hinv (mul_mem hx hx) ?_
-    rw [hC.cOf_mul_RX hS hinv (C_le_R hx) (C_le_R hx), v6_add_self]
+    rw [hC.cOf_mul_RX hS hinv (C_le_R hx) (C_le_R hx), CPrime.add_self_V6]
   refine eq_of_le_of_card_ge hle ?_
   rw [hLC.card_pw_two hS.rad.card_Q (fun _ hq => hS.rad.Q_mul_self hq) (by omega),
     Nat.add_sub_cancel, hC.level.card_eq]
@@ -417,13 +417,13 @@ theorem normalizer_le_CX [Finite G] (hM3 : HomEndZero ε)
       rw [hS.rad.lin_eq_iff (hC.normalizes_QX hS hinv (inv_mem hxN))]
       have := (mem_Rsub.1 (C_le_R (inv_mem hx))).2 _ (hS.rad.ψ_mem (cOf ψ t k g))
       rw [this, mul_inv_cancel_right]
-    rw [hlin, hxg, v6_add_self]
+    rw [hlin, hxg, CPrime.add_self_V6]
   have hyNA := hC.mem_NA_of_cOf_eq_zeroX hS hinv (mul_mem (inv_mem hxN) hg) hy
   have hle : A ⊔ (P ⊔ zpowers x₀ ⊔ zpowers t) ≤ Csub t Q A ⊔ (P ⊔ zpowers x₀ ⊔ zpowers t) :=
     sup_le_sup_right (hC.A_le_CX hS) _
   have : g = x * (x⁻¹ * g) := by group
   rw [this]
-  exact mul_mem (mem_sup_left hx) (hle hyNA)
+  exact mul_mem (Subgroup.mem_sup_left hx) (hle hyNA)
 
 theorem next_levelX [Finite G] (hM3 : HomEndZero ε)
     (hM4 : HomEndModZero ε) (hE : EndF2 ε)

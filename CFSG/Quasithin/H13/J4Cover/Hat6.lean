@@ -19,7 +19,7 @@ private theorem card_eq_of_isHat_alt6 {B : Subgroup J}
     (hB : CFSG.Quasithin.IsHat (↥B ⧸ CFSG.pCore 2 ↥B) (alternatingGroup (Fin 6))) :
     ∃ c : ℕ, Nat.card B = 2 ^ c * 135 := by
   have hQ : Nat.card (↥B ⧸ CFSG.pCore 2 ↥B) = 1080 :=
-    CFSG.Quasithin.SmithC27.card_of_isHat_alt6 hB
+    card_hat_six hB
   obtain ⟨c, hc⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥B)).exists_card_eq
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥B)
   rw [hQ, hc] at h
@@ -33,7 +33,7 @@ private theorem card_sup_P0
     (hc : Nat.card B = 2 ^ c * 135) : Nat.card ↥(B ⊔ P0) = 2 ^ 21 * 135 := by
   have hF : J4Facts := j4Facts
   have hJ : ¬ 2 ^ 22 ∣ Nat.card J := by
-    rw [card_J hF]
+    rw [J4Facts.cardJ hF]
     norm_num
   exact CFSG.Quasithin.H13.KGT3J4.card_sup_two hPB (card_P0 hF.mat hF) hc (by decide) hJ
 
@@ -103,7 +103,7 @@ theorem le_centralizer_of_hat6
   have hBle : B ≤ B ⊔ P0 := le_sup_left
   rcases over_P0 hP with htop | hHj | hM3 | hM2
   · exfalso
-    rw [htop, Subgroup.card_top, card_J hF] at hcard
+    rw [htop, Subgroup.card_top, J4Facts.cardJ hF] at hcard
     norm_num at hcard
   · have hY : B ⊔ P0 = J4M2.M2 ⊓ Hj := eq_M2_inf_Hj hP hHj hcard
     refine hBle.trans ?_

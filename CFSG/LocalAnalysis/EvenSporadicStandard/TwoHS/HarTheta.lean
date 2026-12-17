@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HarCentre
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Defs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Iso
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporAutHS
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -112,7 +115,7 @@ theorem ThetaData.mem_of_ker (hE : IsHSCover H E) {h : H} (h1 : D.θ h = 1) : h 
   have hα : MulAut.conjNormal h = (1 : MulAut ↥E) :=
     MulEquiv.ext fun x => congrArg (fun f : ↥E →* ↥E => f x) hid
   have hker : h ∈ (MulAut.conjNormal : H →* MulAut ↥E).ker := hα
-  rw [ker_conjNormal] at hker
+  rw [BenderSuzuki.External.conjNormal_ker_eq_centralizer] at hker
   exact hE.centralizer_le hker
 
 theorem ThetaData.mem_of_theta_mem
@@ -129,12 +132,6 @@ end Data
 
 section Centralizer
 
-theorem factorization_two_card_hsP : (44352000 : ℕ).factorization 2 = 9 := by
-  have h : (44352000 : ℕ) = 2 ^ 9 * 86625 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 variable
   {H : Type} [Group H] [Finite H] {E : Subgroup H} [E.Normal]
 
@@ -150,7 +147,7 @@ theorem ThetaData.mem_of_centralizer (hE : IsHSCover H E) (M : CoverModel ↥E)
     have hxc : h * ((x : ↥E) : H) = ((x : ↥E) : H) * h := hc _ ⟨x, hx, rfl⟩
     rw [conjNormal_eq_of_comm hxc]
   have hcardP : Nat.card ↥(M.T0.map M.π) = 2 ^ (Nat.card ↥hsP).factorization 2 := by
-    rw [M.card_map_pi_T0 hZ, card_hsP, factorization_two_card_hsP]
+    rw [M.card_map_pi_T0 hZ, card_hsP, factorization_two_card]
     norm_num
   obtain ⟨l, hl⟩ := CFSG.QuasithinUnique.Ch1.hsAutInner ↥hsP ⟨hsPermEquiv.symm⟩ β
     ⟨Sylow.ofCard (p := 2) (M.T0.map M.π) hcardP, hfix⟩

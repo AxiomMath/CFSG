@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78MaxAlt
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Lemma212Steps
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,7 +46,7 @@ theorem isKBalanced_of_two_alt {N K₁ K₂ : Subgroup X} {n₁ n₂ : ℕ} (hn�
     have hle : K₂ ≤ (FooteLit.oddTwoCoreIn N ⊔ FooteLit.twoLayerIn N) ⊓ coreActionKernel K₁ :=
       le_inf ((FooteLit.le_twoLayerIn_of_isTwoComponentIn h₂).trans le_sup_right)
         (GSThmB.B5a.le_coreActionKernel_of_ne h₁.1 h₂.1 h₁.2 h₂.2 hne)
-    exact hr₂.trans (Sol78.pRank_le_of_le hle)
+    exact hr₂.trans (GH74.GLS.C3.Layer1.Back.pRank_mono' hle)
   ·
     by_cases h3 : 3 ≤ s.card
     · exact Or.inl h3
@@ -126,27 +127,6 @@ theorem eq_of_isTwoComponentIn_centralizer_alt (h13 : Sol76T13.SolomonThm13Simpl
     (Sol76.isSolomonMember_of_isTwoComponentIn hT hT2 h₁)
     (Sol76.isSolomonMember_of_isTwoComponentIn hT hT2 h₂) e₁ e₂
 
-omit [Finite X] in
-theorem mem_normalizer_centralizer {S : Subgroup X} {h : X}
-    (hh : h ∈ normalizer (S : Set X)) : h ∈ normalizer (centralizer (S : Set X) : Set X) := by
-  have key : ∀ g ∈ normalizer (S : Set X), ∀ x ∈ centralizer (S : Set X),
-      g * x * g⁻¹ ∈ centralizer (S : Set X) := by
-    intro g hg x hx
-    rw [mem_centralizer_iff] at hx ⊢
-    intro s hs
-    have h1 : g⁻¹ * s * g⁻¹⁻¹ ∈ S := (mem_normalizer_iff.mp (inv_mem hg) s).mp hs
-    have h2 := hx _ h1
-    calc s * (g * x * g⁻¹) = g * ((g⁻¹ * s * g⁻¹⁻¹) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * s * g⁻¹⁻¹)) * g⁻¹ := by rw [h2]
-      _ = g * x * g⁻¹ * s := by group
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · exact key h hh x
-  · intro hx
-    have h1 := key h⁻¹ (inv_mem hh) _ hx
-    rwa [show h⁻¹ * (h * x * h⁻¹) * h⁻¹⁻¹ = x by group] at h1
-
 theorem normalizer_le_normalizer_of_isTwoComponentIn_centralizer_alt
     (h13 : Sol76T13.SolomonThm13Simple) (hmax : Sol78.MaximalityLemmaInput)
     (hS : SolAltLit.SchurAlternatingMultiplierInput) [IsSimpleGroup X]
@@ -160,7 +140,7 @@ theorem normalizer_le_normalizer_of_isTwoComponentIn_centralizer_alt
     (eL : Nonempty (L ⧸ pPrimeCore 2 L ≃* alternatingGroup (Fin n))) :
     normalizer (T : Set X) ≤ normalizer (L : Set X) := by
   intro g hg
-  have hgC : g ∈ normalizer (centralizer (T : Set X) : Set X) := mem_normalizer_centralizer hg
+  have hgC : g ∈ normalizer (centralizer (T : Set X) : Set X) := mem_normalizer_centralizer_of_mem_normalizer hg
   have hLg : FooteLit.IsTwoComponentIn (L.map (MulAut.conj g).toMonoidHom)
       (centralizer (T : Set X)) := Sol76.isTwoComponentIn_map_conj hL hgC
   obtain ⟨φ⟩ := eL

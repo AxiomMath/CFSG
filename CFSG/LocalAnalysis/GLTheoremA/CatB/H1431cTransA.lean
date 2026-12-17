@@ -69,7 +69,7 @@ theorem mem_of_pQuot_mem_core {K J : Subgroup G} (hJK : J ≤ K) {z : G} (hz : z
   set A : Subgroup ↥K := J.subgroupOf K with hA
   set ψ : ↥K →* PQuot 3 K := pQuotHom 3 K with hψ
   have hcop : Nat.Coprime 3 (Nat.card ↥(A ⊓ ψ.ker)) := coprime_card_inf_ker_pQuotHom Nat.prime_three K A
-  obtain ⟨h, hh, hhz⟩ := CFSG.LocalAnalysis.GLTheoremA.I137Tr.mem_glaPPrimeCoreOf_iff.1 hπ
+  obtain ⟨h, hh, hhz⟩ := H81.mem_glaPPrimeCoreOf_iff'.1 hπ
   have hmap := glaPPrimeCore_map_subgroupMap Nat.prime_three ψ A hcop
   have hh' : h ∈ Subgroup.map (ψ.subgroupMap A) (GLAPPrimeCore 3 ↥A) := by
     rw [hmap]
@@ -107,7 +107,7 @@ theorem mem_of_pQuot_mem_core {K J : Subgroup G} (hJK : J ≤ K) {z : G} (hz : z
   have hzA : z ∈ GLAPPrimeCoreOf 3 J := by
     rw [← map_subtype_glaPPrimeCoreOf_subgroupOf 3 hJK]
     refine Subgroup.mem_map.2 ⟨x, ?_, rfl⟩
-    exact CFSG.LocalAnalysis.GLTheoremA.I137Tr.mem_glaPPrimeCoreOf_iff.2 ⟨x, hxw, rfl⟩
+    exact H81.mem_glaPPrimeCoreOf_iff'.2 ⟨x, hxw, rfl⟩
   exact hzA
 
 end CFSG.LocalAnalysis.GLTheoremA.H1431c

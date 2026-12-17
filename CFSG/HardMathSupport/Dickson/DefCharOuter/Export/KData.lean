@@ -12,18 +12,8 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
   CFSG.HardMathSupport.Solomon.Coordinator CFSG.HardMathSupport.Timmesfeld.Coordinator
   CFSG.HardMathSupport.Timmesfeld.ComponentBalance CFSG.LocalAnalysis.GLTheoremA
   CFSG.Yardstones.Md0ec50421ce4
-open CFSG.HardMathSupport.Dickson.I271 (KDOutExc KDOutCoreFree KDOutCentInner fixSubgroup_congr)
+open CFSG.HardMathSupport.Dickson.I271 (KDOutExc KDOutCoreFree KDOutCentInner)
 open CFSG.Yardstones.Md42047359a2a (lieFamily)
-
-theorem not_glaPComponent_of_solvable {G : Type} [Group G] [Finite G] {p : ℕ} {X I : Subgroup G}
-    (hX : Group.IsSolvable ↥X) (hI : GLAPComponent p X I) : False := by
-  have hIX : I ≤ X := hI.1
-  have : Group.IsPerfect ↥I := Subgroup.isPerfect_iff.mpr (glaPComponent_perfect hI)
-  have : Group.IsSolvable ↥I :=
-    Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hIX)
-      (Subgroup.inclusion_injective hIX)
-  have : Nontrivial ↥I := (Subgroup.nontrivial_iff_ne_bot I).2 (glaPComponent_ne_bot' hI)
-  exact Group.IsPerfect.not_isSolvable (G := ↥I) inferInstance
 
 theorem orderOf_eq_of_pow_eq_one_of_not_inner {S : Type} [Group S] {p : ℕ} (hp : p.Prime)
     {α : MulAut S} (hα : α ^ p = 1) (hout : α ∉ innerAut S) : orderOf α = p := by
@@ -76,12 +66,12 @@ theorem kdOutExc_of_outerCent (hO : OuterCentAll) (hA : KDAmbSolv 3) : KDOutExc 
     have hα1 : MulAut.congr e α ≠ 1 := fun h =>
       hout ((MulAut.congr e).injective (h.trans (map_one _).symm) ▸ (innerAut S).one_mem)
     have hsol := hA i hi (MulAut.congr e α) hα' hα1
-    rw [fixSubgroup_congr e α] at hsol
+    rw [LocalAnalysis.GLTheoremA.kdc_fixSubgroup_congr e α] at hsol
     have : Group.IsSolvable ↥((fixSubgroup α).map e.toMonoidHom) := hsol
     have : Group.IsSolvable ↥(fixSubgroup α) :=
       Group.isSolvable_of_isSolvable_injective
         (f := (Subgroup.equivMapOfInjective (fixSubgroup α) e.toMonoidHom e.injective).toMonoidHom)
         (Subgroup.equivMapOfInjective (fixSubgroup α) e.toMonoidHom e.injective).injective
-    exact not_glaPComponent_of_solvable this hI
+    exact Bal207.excVac_false_of_solvable this hI
 
 end CFSG.HardMathSupport.Dickson.DefCharOuter.Export

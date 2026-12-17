@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec37Inputs
 public import CFSG.RankThree.GF2n.Stroth80.Sec34TailOvoid
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -81,7 +83,7 @@ theorem ovoid37 : Ovoid37Statement := by
   have : Finite (E ≃ₗ[GaloisField 2 k] E) :=
     Finite.of_injective (fun f : E ≃ₗ[GaloisField 2 k] E => (f : E → E)) DFunLike.coe_injective
   have hiso : ∀ h ∈ H, ∀ x y : E, Bf (h x) (h y) = Bf x y := fun h hh x y =>
-    TailFalse.bf_map_map Bf Qf hQadd h (hHQ h hh) x y
+    bf_map_map Bf Qf hQadd h (hHQ h hh) x y
   have hBne : ∀ x ∈ P, ∀ y ∈ P, Submodule.span (GaloisField 2 k) {x} ≠
       Submodule.span (GaloisField 2 k) {y} → Bf x y ≠ 0 := fun x hx y hy hxy =>
     hPorth x hx y hy fun c hc =>
@@ -247,7 +249,7 @@ theorem ovoid37 : Ovoid37Statement := by
           nth_rewrite 2 [h12']
           exact e3
         have hμ1 : μ = 1 := by
-          rw [TailFalse.eq_one_of_sq_eq_one hsq, mul_one] at e1
+          rw [gmb_eq_one_of_sq_eq_one hsq, mul_one] at e1
           exact e1
         rw [← hμp, hμ1, one_smul]
       have hid : ((g : E ≃ₗ[GaloisField 2 k] E) : E →ₗ[GaloisField 2 k] E) = LinearMap.id :=

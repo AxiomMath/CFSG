@@ -38,7 +38,7 @@ theorem not_noFFK_of_isFFInt {X C K₀ F E : Subgroup G}
           secMk_mem_secImg (A := Subgroup.normalizer (F : Set G)) (B := F) (X := E)
             (x := ⟨e, hEF he⟩) he⟩ : ↥S) : SecQuot (Subgroup.normalizer (F : Set G)) F) =
         f x * secMk (Subgroup.normalizer (F : Set G)) F ⟨e, hEF he⟩ * (f x)⁻¹ := fun x e he =>
-    conjAct_apply_coe' S ⟨f x, hf x⟩ _
+    AutOn.coe_conjAct_apply S ⟨f x, hf x⟩ _
   have hker : ∀ x : ↥X, (x : G) ∈ C → ρ x = 1 := by
     intro x hxC
     refine MulEquiv.ext fun w => ?_
@@ -54,7 +54,7 @@ theorem not_noFFK_of_isFFInt {X C K₀ F E : Subgroup G}
         secMk (Subgroup.normalizer (F : Set G)) F e := hew.symm
     have h1 : ((ρ x w : ↥S) : SecQuot (Subgroup.normalizer (F : Set G)) F) =
         f x * (w : SecQuot (Subgroup.normalizer (F : Set G)) F) * (f x)⁻¹ :=
-      conjAct_apply_coe' S ⟨f x, hf x⟩ w
+      AutOn.coe_conjAct_apply S ⟨f x, hf x⟩ w
     rw [h1, hw]
     change secMk _ F ⟨x, hFN x.2⟩ * secMk _ F e * (secMk _ F ⟨x, hFN x.2⟩)⁻¹ = secMk _ F e
     rw [hcomm]; group
@@ -75,7 +75,7 @@ theorem not_noFFK_of_isFFInt {X C K₀ F E : Subgroup G}
   have hNo' := hNo ↥S hsq ρ hker hK'
   have hrange : ρ.range = autOn (secImg (Subgroup.normalizer (F : Set G)) F X) S := by
     ext a
-    rw [mem_autOn_iff]
+    rw [AutOn.mem_autOn_iff]
     constructor
     · rintro ⟨x, rfl⟩
       have hfx : f x = secMk (Subgroup.normalizer (F : Set G)) F ⟨x, hFN x.2⟩ := rfl

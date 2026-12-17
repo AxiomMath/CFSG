@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.CentralExtension.InvariantComplement
 public import CFSG.LinearAlgebra.OddSolvableUnitary.CommutatorForm
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 
 public section
@@ -78,17 +82,6 @@ theorem apply_eq_of_trivial_on_center {p : ℕ} [Finite A] (π : U →* Q) (hCp 
   rw [Nat.Coprime.gcd_eq_one (hA.pow_right k), Nat.dvd_one, orderOf_eq_one_iff] at hd
   rw [haw, hd, mul_one]
 
-theorem commutatorElement_mul_left_of_central {G : Type*} [Group G]
-    (h : ∀ x y : G, ⁅x, y⁆ ∈ center G) (x x' y : G) : ⁅x * x', y⁆ = ⁅x, y⁆ * ⁅x', y⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul, mem_center_iff.1 (h x' y) x,
-    mul_inv_cancel_right]
-  exact (mem_center_iff.1 (h x' y) ⁅x, y⁆).symm
-
-theorem commutatorElement_mul_right_of_central {G : Type*} [Group G]
-    (h : ∀ x y : G, ⁅x, y⁆ ∈ center G) (x y y' : G) : ⁅x, y * y'⁆ = ⁅x, y⁆ * ⁅x, y'⁆ := by
-  rw [commutatorElement_mul_right_eq_mul_conj, mul_assoc ⁅x, y⁆ y,
-    mem_center_iff.1 (h x y') y, ← mul_assoc, mul_inv_cancel_right]
-
 theorem exists_commutator_form {p : ℕ} [Module (ZMod p) (Additive (Group.Abelianization Q))]
     (π : U →* Q) (hπ : Function.Surjective π) (hW : (commutator Q).comap π ≤ center U)
     (f : Additive (commutator U) →+ ZMod p) :
@@ -113,8 +106,8 @@ theorem exists_commutator_form {p : ℕ} [Module (ZMod p) (Additive (Group.Abeli
     change f _ = f _
     congr 2
     exact Subtype.ext (show ⁅x * w, y * w'⁆ = ⁅x, y⁆ by
-      rw [commutatorElement_mul_center_left (hker w hw),
-        commutatorElement_mul_center_right (hker w' hw')])
+      rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left (hker w hw),
+        StandardType.TwoLocalAt.commutatorElement_mul_center_right (hker w' hw')])
   have hFs : ∀ x y : U, F (s (vU x)) (s (vU y)) = F x y := by
     intro x y
     have h1 : vU (x⁻¹ * s (vU x)) = 1 := by rw [map_mul, map_inv, hvs, inv_mul_cancel]
@@ -125,13 +118,13 @@ theorem exists_commutator_form {p : ℕ} [Module (ZMod p) (Additive (Group.Abeli
     change f _ = f _ + f _
     rw [← map_add, ← ofMul_mul]
     congr 2
-    exact Subtype.ext (commutatorElement_mul_left_of_central hcent x x' y)
+    exact Subtype.ext (cm_left hcent x x' y)
   have hFr : ∀ x y y' : U, F x (y * y') = F x y + F x y' := by
     intro x y y'
     change f _ = f _ + f _
     rw [← map_add, ← ofMul_mul]
     congr 2
-    exact Subtype.ext (commutatorElement_mul_right_of_central hcent x y y')
+    exact Subtype.ext (cm_right hcent x y y')
   let G : Additive (Group.Abelianization Q) → Additive (Group.Abelianization Q) → ZMod p := fun v w =>
     F (s (Additive.toMul v)) (s (Additive.toMul w))
   have hG : ∀ x y : U, G (Additive.ofMul (vU x)) (Additive.ofMul (vU y)) = F x y := hFs

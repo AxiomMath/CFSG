@@ -87,7 +87,7 @@ theorem oUpperTwo_sup_eq {I N : Subgroup Y} (hN : N ≤ I) :
   · refine (closure_le _).mpr fun y hy => ?_
     exact subset_closure ⟨sup_le (oUpperTwo_le_self I) hN hy.1, hy.2⟩
   · refine (closure_le _).mpr fun x hx => ?_
-    exact subset_closure ⟨mem_sup_left (subset_closure hx), hx.2⟩
+    exact subset_closure ⟨Subgroup.mem_sup_left (subset_closure hx), hx.2⟩
 
 end CZeroProduct
 

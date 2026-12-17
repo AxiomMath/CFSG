@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveFL2B
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveFL2C
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol78Bridge
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitAut5L2Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -46,14 +48,14 @@ theorem signalizerFivePumpLTwoInput_of_inner
     rwa [hfix, sup_idem] at h1
   have hJcY : Jc ≤ M ⊓ centralizer ({t} : Set X) :=
     le_inf hJcM' ((hJcJ.trans inf_le_left).trans hpair.1.2.1)
-  have hD5 : Nat.card ((coreImage θ he₀).supportᶜ : Finset (Fin 9)) = 5 := by
+  have hD5 : Nat.card ((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9)) = 5 := by
     rw [Nat.card_eq_fintype_card, Fintype.card_coe, Finset.card_compl, Fintype.card_fin, hs4]
-  have : Nontrivial ((coreImage θ he₀).supportᶜ : Finset (Fin 9)) := by
+  have : Nontrivial ((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9)) := by
     rw [← Finite.one_lt_card_iff_nontrivial, hD5]
     norm_num
-  have : IsSimpleGroup (alternatingGroup ((coreImage θ he₀).supportᶜ : Finset (Fin 9))) :=
+  have : IsSimpleGroup (alternatingGroup ((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9))) :=
     alternatingGroup.isSimpleGroup (by rw [hD5])
-  have hA60 : Nat.card (alternatingGroup ((coreImage θ he₀).supportᶜ : Finset (Fin 9))) = 60 := by
+  have hA60 : Nat.card (alternatingGroup ((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9))) = 60 := by
     rw [nat_card_alternatingGroup, hD5]
     rfl
   set st := TBLit.oddQuotAction M ⟨t, htN⟩ with hstdef
@@ -68,7 +70,7 @@ theorem signalizerFivePumpLTwoInput_of_inner
   have hαt2 : αt * αt = 1 := by rw [hαtdef, ← map_mul, hst, map_one]
   have hαt1 : αt ≠ 1 := fun h1 => hst1 ((MulAut.congr e).injective (by rw [← hαtdef, h1, map_one]))
   have hS' := hS.of_mulEquiv (((fixedSubgroup st).equivMapOfInjective e.toMonoidHom
-    e.injective).trans (MulEquiv.subgroupCongr (FiveFHe.map_fixedSubgroup_congr e st)))
+    e.injective).trans (MulEquiv.subgroupCongr (Sporadic.ONOddCore.fixedSubgroup_map_congr e st)))
   obtain ⟨h25, hrt⟩ := FiveFL2.card_eq_25_of_hasOddA hpp hαt2 hαt1 hA60 hS'
   have hp5 : p = 5 := by
     have h2 : p ∣ p ^ f := dvd_pow_self p (by omega)
@@ -100,20 +102,20 @@ theorem signalizerFivePumpLTwoInput_of_inner
   have hS₀ : zpowers a ≠ ⊥ := fun h => ha1 (zpowers_eq_bot.mp h)
   have hT : zpowers c ≠ ⊥ := fun h => hc1 (zpowers_eq_bot.mp h)
   have hST : zpowers a ≤ centralizer ((zpowers c : Subgroup X) : Set X) := by
-    rw [centralizer_zpowers_eq', zpowers_le, mem_centralizer_singleton_iff]
+    rw [centralizer_zpowers', zpowers_le, mem_centralizer_singleton_iff]
     exact hac
   obtain ⟨-, hbc, -⟩ := Sol78.balanceTwoComponentInput_holds X (zpowers a) (zpowers c) hS₀ hT
     (IsElementaryAbelian.zpowers_of_pow_eq_one (by rw [sq]; exact ha2))
     (IsElementaryAbelian.zpowers_of_pow_eq_one (by rw [sq]; exact hc2)) hST
-  have hCc' : centralizer ((zpowers c : Subgroup X) : Set X) = Cc := centralizer_zpowers_eq' c
-  have hCa' : centralizer ((zpowers a : Subgroup X) : Set X) = Ca := centralizer_zpowers_eq' a
+  have hCc' : centralizer ((zpowers c : Subgroup X) : Set X) = Cc := centralizer_zpowers' c
+  have hCa' : centralizer ((zpowers a : Subgroup X) : Set X) = Ca := centralizer_zpowers' a
   rw [hCc', hCa'] at hbc
   obtain ⟨hXN, hcc⟩ := hbc M ⟨hMC, hMpc⟩
   obtain ⟨haN', -, -⟩ := hcc hMX
   have haM : a ∈ normalizer (M : Set X) := by
     obtain ⟨⟨g, hg⟩, hg1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp haN'
     obtain ⟨hga, hgN⟩ := mem_inf.mp hg
-    rcases eq_one_or_eq_of_mem_zpowers ha2 hga with h | h
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self ha2 hga with h | h
     · exact absurd (Subtype.ext h) hg1
     · exact h ▸ hgN
   have hOMC : (pPrimeCore 2 ↥M).map M.subtype ≤ Oc := pPrimeCore_le_of_isPComponent hMC hMpc
@@ -121,7 +123,7 @@ theorem signalizerFivePumpLTwoInput_of_inner
     le_normalizer_of_le_normalizer_sup hMC hMpc inf_le_right hXN
   have hX : ¬ Oa ⊓ Cc ≤ UnbalancedLayer.coreActionKernel M := fun h =>
     hMX ((commutator_le_of_le_coreActionKernel h).trans hOMC)
-  have hCaN : Ca ≤ normalizer (Oa : Set X) := Sol78.le_normalizer_map_subtype (pPrimeCore 2 ↥Ca)
+  have hCaN : Ca ≤ normalizer (Oa : Set X) := LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 ↥Ca)
   have hXn : ∀ g ∈ Ca ⊓ Cc, ∀ x ∈ Oa ⊓ Cc, g * x * g⁻¹ ∈ Oa ⊓ Cc := by
     intro g hg x hx
     obtain ⟨hga, hgc⟩ := mem_inf.mp hg
@@ -136,7 +138,7 @@ theorem signalizerFivePumpLTwoInput_of_inner
   have hXa : Oa ⊓ Cc ≤ Ca := inf_le_left.trans (map_subtype_le _)
   have hinner : ∀ φ : MulAut (↥M ⧸ pPrimeCore 2 ↥M), Odd (orderOf φ) → ∃ g, φ = MulAut.conj g :=
     fun φ hφ => FiveFL2.exists_eq_conj_of_odd_psl2_sq Nat.prime_five hF e φ hφ
-  have hconj := FiveFL2.conj_injective_psl2 e
+  have hconj := FooteLit.Aut5L2.conj_injective_l2 e
   set sa := TBLit.oddQuotAction M ⟨a, haM⟩ with hsadef
   have hsa : sa * sa = 1 := by
     rw [hsadef, ← map_mul]
@@ -177,7 +179,7 @@ theorem signalizerFivePumpLTwoInput_of_inner
     have hO : pPrimeCore 2 (fixedSubgroup (TBLit.oddQuotAction M ⟨a, haM⟩)) = ⊥ := by
       rw [← hsadef]
       have h1 := pPrimeCore_map_iso 2 (((fixedSubgroup sa).equivMapOfInjective e.toMonoidHom
-        e.injective).trans (MulEquiv.subgroupCongr (FiveFHe.map_fixedSubgroup_congr e sa)))
+        e.injective).trans (MulEquiv.subgroupCongr (Sporadic.ONOddCore.fixedSubgroup_map_congr e sa)))
       rw [hO', map_eq_bot_iff_of_injective _ (MulEquiv.injective _)] at h1
       exact h1
     exact hX (FiveFL2.le_coreActionKernel_of_fixed_pPrimeCore hMC haM ha2 hinner hconj hO

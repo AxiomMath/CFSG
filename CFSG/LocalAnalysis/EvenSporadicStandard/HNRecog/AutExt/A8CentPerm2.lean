@@ -1,17 +1,13 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section4
 
 open Equiv
-
-private lemma mem_alt_mul_swap (a b c d : Fin 8) (hab : a ≠ b) (hcd : c ≠ d) :
-    (swap a b * swap c d : Perm (Fin 8)) ∈ alternatingGroup (Fin 8) := by
-  rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hab,
-    Equiv.Perm.sign_swap hcd, Int.units_mul_self]
 
 private lemma four_eq_four {σ : Perm (Fin 8)}
     (e14 : σ 5 = (swap 4 5 * swap 5 6 : Perm (Fin 8)) (σ 4))

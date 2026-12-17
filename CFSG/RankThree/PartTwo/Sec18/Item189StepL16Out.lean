@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KC.EvenSymplecticSL2Automorphisms
 import CFSG.RankThree.PartTwo.Sec18.Item189StepProofOddL2
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,19 +15,12 @@ section ExponentTwo
 
 variable {X : Type*} [Group X]
 
-theorem mul_comm_of_mul_self189 {T : Subgroup X} (hT2 : ∀ t ∈ T, t * t = 1) {s t : X}
-    (hs : s ∈ T) (ht : t ∈ T) : s * t = t * s :=
-  calc s * t = (s * t)⁻¹ := (inv_eq_of_mul_eq_one_right (hT2 _ (T.mul_mem hs ht))).symm
-    _ = t⁻¹ * s⁻¹ := mul_inv_rev s t
-    _ = t * s := by
-      rw [inv_eq_of_mul_eq_one_right (hT2 s hs), inv_eq_of_mul_eq_one_right (hT2 t ht)]
-
 theorem card_le_card_inf_centralizer_sq189 [Finite X] {T : Subgroup X}
     (hT2 : ∀ t ∈ T, t * t = 1) {σ : X} (hσT : ∀ t ∈ T, σ * t * σ⁻¹ ∈ T) (hσ2 : σ * σ ∈ T) :
     Nat.card T ≤ Nat.card ↥(T ⊓ Subgroup.centralizer {σ}) ^ 2 := by
   set E := T ⊓ Subgroup.centralizer {σ}
   have hc : ∀ {s t : X}, s ∈ T → t ∈ T → s * t = t * s := fun hs ht =>
-    mul_comm_of_mul_self189 hT2 hs ht
+    comm_of_sq hT2 hs ht
   have hmem : ∀ t : T, (t : X) * (σ * t * σ⁻¹) ∈ E := by
     intro t
     refine Subgroup.mem_inf.mpr ⟨T.mul_mem t.2 (hσT t t.2),
@@ -61,25 +56,6 @@ theorem card_le_card_inf_centralizer_sq189 [Finite X] {T : Subgroup X}
   exact Nat.mul_le_mul hker (Subgroup.card_le_card_group _)
 
 end ExponentTwo
-
-theorem eq_of_mul_self_eq_one189 {Y : Type*} [Group Y] [Finite Y] [IsCyclic Y] {a b : Y}
-    (ha : a * a = 1) (hb : b * b = 1) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  classical
-  have := Fintype.ofFinite Y
-  by_contra hab
-  have hle := IsCyclic.card_pow_eq_one_le (α := Y) (n := 2) two_pos
-  have hsub : ({1, a, b} : Finset Y) ⊆ Finset.univ.filter (fun g : Y => g ^ 2 = 1) := by
-    intro g hg
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hg
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, sq]
-    rcases hg with rfl | rfl | rfl
-    · exact one_mul 1
-    · exact ha
-    · exact hb
-  have hcard : ({1, a, b} : Finset Y).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [Ne.symm ha1, Ne.symm hb1]), Finset.card_pair hab]
-  have := (Finset.card_le_card hsub).trans hle
-  omega
 
 theorem mul_self_eq_one_of_mem_closure189 {X Y : Type*} [Group X] [Group Y] [IsMulCommutative Y]
     (Ψ : X →* Y) {S : Set X} (hS : ∀ z ∈ S, z * z = 1) {u : X} (hu : u ∈ Subgroup.closure S) :
@@ -188,7 +164,7 @@ theorem exists_le_centralizer_omega_sl2_sixteen189 {X : Type} [Group X] [Finite 
   have hT2 : ∀ t ∈ T, t * t = 1 := fun t ht =>
     mul_self_eq_one_of_le189 φ P.isPGroup.to_inf_left inf_le_right ht
   have hc : ∀ {s t : X}, s ∈ T → t ∈ T → s * t = t * s := fun hs ht =>
-    mul_comm_of_mul_self189 hT2 hs ht
+    comm_of_sq hT2 hs ht
   have h16 : 16 ≤ Nat.card T := by
     have hK : 2 ^ 4 ∣ Nat.card Kb := by
       rw [Nat.card_congr φ.toEquiv, card_sl2_sixteen189]
@@ -222,7 +198,7 @@ theorem exists_le_centralizer_omega_sl2_sixteen189 {X : Type} [Group X] [Finite 
       have heσ : e * σ = σ * e := Subgroup.mem_centralizer_singleton_iff.mp he.2
       by_cases hu1 : Ψ u = 1
       · exact hc (hTmem u hu hu1) he.1
-      · have heq : Ψ u = Ψ σ := eq_of_mul_self_eq_one189 (hΩ2 u hu) (hΩ2 σ hσΩ) hu1 hσ1
+      · have heq : Ψ u = Ψ σ := eq_of_mul_self_eq_one_of_isCyclic (hΩ2 u hu) (hΩ2 σ hσΩ) hu1 hσ1
         have hv : σ⁻¹ * u ∈ T := hTmem _ (Ω.mul_mem (Ω.inv_mem hσΩ) hu)
           (by rw [map_mul, map_inv, heq, inv_mul_cancel])
         calc u * e = σ * ((σ⁻¹ * u) * e) := by group

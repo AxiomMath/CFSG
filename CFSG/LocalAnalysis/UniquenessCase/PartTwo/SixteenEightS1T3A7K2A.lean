@@ -41,10 +41,6 @@ theorem s16t3_le_sup_of_sylow {M₀ : Type*} [Group M₀] [Finite M₀]
   rw [hxsn]
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hs.1) (Subgroup.mem_sup_left hn)
 
-theorem s16t3_card_subgroupOf {A : Type*} [Group A] {X Y : Subgroup A} (h : X ≤ Y) :
-    Nat.card ↥(X.subgroupOf Y) = Nat.card ↥X :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
 theorem s16t3_le_sup_of_sup_eq {A : Type*} [Group A] {M N L K T : Subgroup A}
     (hNK : N ⊔ K = M) (hN : N ≤ L ⊔ T) : M ≤ (L ⊔ K) ⊔ T := by
   rw [← hNK]

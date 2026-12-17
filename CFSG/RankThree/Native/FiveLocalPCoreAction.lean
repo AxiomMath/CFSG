@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Native.FiveLocalAction
 public import CFSG.RankThree.Native.FiveLocalPCoreChecks
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -43,7 +44,7 @@ private theorem conj_pow_h_z (n : ℕ) : (h ^ n)⁻¹ * z * h ^ n = z ^ 2 ^ n :=
   | zero => simp
   | succ n ih =>
     calc (h ^ (n + 1))⁻¹ * z * h ^ (n + 1) = h⁻¹ * ((h ^ n)⁻¹ * z * h ^ n) * h := by group
-      _ = (h⁻¹ * z * h) ^ 2 ^ n := by rw [ih, conj_pow']
+      _ = (h⁻¹ * z * h) ^ 2 ^ n := by rw [ih, inv_mul_pow_mul]
       _ = z ^ 2 ^ (n + 1) := by rw [hR.conj_hz, ← pow_mul, pow_succ, mul_comm]
 
 omit hR [Finite G] in

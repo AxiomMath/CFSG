@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S3.KMExtra
 public import CFSG.LocalAnalysis.GLTheoremA.S3.KMMin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -23,7 +26,7 @@ theorem Ctx.centralizes_of_five (c : Ctx p A T) (hp5 : 5 ≤ p) {V : Subgroup G}
     set X := V ⊓ centralizer (H : Set G) with hX
     obtain ⟨α, hα, hαH⟩ := hH.exists_not_mem c.prime
     have hsup := hH.sup_zpowers c.prime hα hαH
-    have hXe : IsElemAbelian 2 X := isElemAbelian_mono hV inf_le_left
+    have hXe : IsElemAbelian 2 X := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hV inf_le_left
     have hXT : X ≤ T ⊓ centralizer (H : Set G) := le_inf (inf_le_left.trans hVT) inf_le_right
     have hX4 : Nat.card X ≤ 4 := c.rank1 hH hXT hXe
     have hXn : A ≤ normalizer (X : Set G) := le_normalizer_inf_centralizer hAc hH.1 hVn
@@ -82,7 +85,7 @@ theorem Atom.extra5 (c : Ctx p A T) (hp5 : 5 ≤ p) (hWT : W ≤ T) (a : Atom p 
   have hFle : squares S ≤ T ⊓ centralizer (A : Set G) :=
     le_inf ((a.squares_le).trans hST) (fun f hf => mem_centralizer_iff.2 (fun x hx => hFA f hf x hx))
   have hF2 : Nat.card (squares S) ≤ 2 := c.rank0 hFle hFe
-  obtain ⟨z, hzF, hz1⟩ := exists_mem_ne_one hF1
+  obtain ⟨z, hzF, hz1⟩ := exists_ne_one_of_ne_bot hF1
   have hFz : ∀ f ∈ squares S, f = 1 ∨ f = z := by
     intro f hf
     by_cases hf1 : f = 1

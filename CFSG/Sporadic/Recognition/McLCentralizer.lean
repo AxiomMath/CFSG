@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Recognition.McLCentralizerMoore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -79,7 +80,7 @@ theorem cover8_centralizer_of_equiv_mclP
         ← MonoidHom.range_eq_map, range_subtype]
     rw [show ι.range = ((mclP).subtype.comp e.toMonoidHom).range.map
       (MulAut.conj g⁻¹).toMonoidHom from MonoidHom.range_comp _ _, h1]
-    exact map_conj_self ((mclP).inv_mem hg)
+    exact map_conj_self_of_mem ((mclP).inv_mem hg)
   have hιt : ι t = mclT0 := by
     have : ι t = g⁻¹ * ((e t : mclP) : Equiv.Perm (Fin 275)) * g⁻¹⁻¹ := rfl
     rw [this, hgτ]

@@ -44,9 +44,9 @@ public theorem CFSG.theorem_4_12_b {R A : Type*} [Group R] [Finite R] [Group A] 
     simpa [H] using theorem_4_12_a (R := R) (A := A) (p := p) hpodd hcop hmeta
   have hcomplH :
       IsCompl (fixedPointSubgroup A H) (commutatorAction (A := A) (G := H)) :=
-    proposition_1_6_d (G := H) (A := A) hHsolv hcopH hcommH
+    CFSG.isCompl_fixedPointSubgroup_commutatorAction_of_solvable_coprime_of_isMulCommutative (G := H) (A := A) hHsolv hcopH hcommH
   have hcomm₂_eq : commutatorAction₂ (A := A) (G := R) = H := by
-    simpa [H] using proposition_1_6_b (G := R) (A := A) hRsolv hcop'
+    simpa [H] using CFSG.commutatorAction₂_eq_commutatorAction_of_solvable_coprime (G := R) (A := A) hRsolv hcop'
   have hmapH :
       (commutatorAction (A := A) (G := H)).map H.subtype = H := by
     calc

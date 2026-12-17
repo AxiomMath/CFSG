@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecHP
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -33,7 +34,7 @@ theorem isElemAbelian_P (i : Inp32) : IsElemAbelian 2 (pOf T I H h) := by
     obtain ⟨b₂, hb₂, b₂', hb₂', h2⟩ := (d.mem_P_iff i).mp b.2
     simp only [Subgroup.coe_mul, h1, h2]
     have c1 : b₁' * b₂ = b₂ * b₁' := (d.comm_B_Bh i hb₂ hb₁').symm
-    have c2 : b₁ * b₂ = b₂ * b₁ := comm_of_isElemAbelian hVab (hBV hb₁) (hBV hb₂)
+    have c2 : b₁ * b₂ = b₂ * b₁ := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hVab (hBV hb₁) (hBV hb₂)
     have c3 : b₁' * b₂' = b₂' * b₁' := comm_of_conj hVab (hBhV hb₁') (hBhV hb₂')
     have c4 : b₁ * b₂' = b₂' * b₁ := d.comm_B_Bh i hb₁ hb₂'
     calc b₁ * b₁' * (b₂ * b₂') = b₁ * (b₁' * b₂) * b₂' := by group
@@ -56,12 +57,12 @@ theorem fsuV_le_normalizer_P (i : Inp32) :
     fsuV T I ≤ Subgroup.normalizer (pOf T I H h : Set G) := by
   have hVab := SecA.isElemAbelian_fsuV d.c.s.hyp
   intro v hv
-  apply mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   have hsub : bOf T I H ⊔ conjSubgroup (bOf T I H) h ≤
       (pOf T I H h).comap (MulAut.conj v).toMonoidHom := by
     refine sup_le (fun b hb => ?_) (fun b' hb' => ?_)
     · show v * b * v⁻¹ ∈ pOf T I H h
-      rw [comm_of_isElemAbelian hVab hv ((inf_le_left : bOf T I H ≤ fsuV T I) hb),
+      rw [ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hVab hv ((inf_le_left : bOf T I H ≤ fsuV T I) hb),
         mul_inv_cancel_right]
       exact Subgroup.mem_sup_left hb
     · show v * b' * v⁻¹ ∈ pOf T I H h
@@ -86,7 +87,7 @@ theorem Vh_le_normalizer_P (i : Inp32) :
     conjSubgroup (fsuV T I) h ≤ Subgroup.normalizer (pOf T I H h : Set G) := by
   have hVab := SecA.isElemAbelian_fsuV d.c.s.hyp
   intro v hv
-  apply mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   have hsub : bOf T I H ⊔ conjSubgroup (bOf T I H) h ≤
       (pOf T I H h).comap (MulAut.conj v).toMonoidHom := by
     refine sup_le (fun b hb => ?_) (fun b' hb' => ?_)
@@ -124,7 +125,7 @@ theorem B_le_centralizer_V : bOf T I H ≤ Subgroup.centralizer (fsuV T I : Set 
   intro b hb
   rw [Subgroup.mem_centralizer_iff]
   intro v hv
-  exact comm_of_isElemAbelian (SecA.isElemAbelian_fsuV d.c.s.hyp) hv
+  exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (SecA.isElemAbelian_fsuV d.c.s.hyp) hv
     ((inf_le_left : bOf T I H ≤ fsuV T I) hb)
 
 theorem P_inf_centralizer_V (i : Inp32) :
@@ -159,7 +160,7 @@ theorem P_inf_centralizer_K (i : Inp32) :
     obtain ⟨k, hk, b, hb, rfl⟩ := d.exists_decomp i hv
     have h1 : k * x = x * k := Subgroup.mem_centralizer_iff.mp hxK k hk.2
     have hbP : b ∈ pOf T I H h := Subgroup.mem_sup_left (by rw [d.bOf_eq i]; exact hb)
-    have h2 : b * x = x * b := comm_of_isElemAbelian hPab hbP hxP
+    have h2 : b * x = x * b := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hPab hbP hxP
     calc k * b * x = k * (b * x) := by group
       _ = k * (x * b) := by rw [h2]
       _ = (k * x) * b := by group
@@ -178,12 +179,12 @@ theorem autOn_V_le_autOn_K (i : Inp32) :
   have hkN := d.K_le_normalizer_P i hk.2
   refine ⟨⟨k, hkN⟩, Subgroup.mem_subgroupOf.mpr hk.2, ?_⟩
   ext w
-  rw [conjAct_apply_coe, conjAct_apply_coe]
+  rw [M22F.conjAct_apply_m22f, M22F.conjAct_apply_m22f]
   change k * (w : G) * k⁻¹ = v * w * v⁻¹
   have hvkb' : v = k * b := hvkb
   rw [hvkb', mul_inv_rev]
   have : b * (w : G) * b⁻¹ = w := by
-    rw [comm_of_isElemAbelian hPab hbP w.2, mul_inv_cancel_right]
+    rw [ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hPab hbP w.2, mul_inv_cancel_right]
   calc k * (w : G) * k⁻¹ = k * (b * (w : G) * b⁻¹) * k⁻¹ := by rw [this]
     _ = k * b * w * (b⁻¹ * k⁻¹) := by group
 

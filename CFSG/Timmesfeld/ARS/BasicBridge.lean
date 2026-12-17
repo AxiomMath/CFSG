@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Timmesfeld.ARS.BasicRankOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -113,11 +116,6 @@ theorem ne_commutator (hR : IsRootClass R) (h : Special R A B) : A ≠ ⁅A, B�
   have := h.2.2
   rwa [← heq] at this
 
-theorem _root_.CFSG.Timmesfeld.ARS.conj_eq_commutator_mul (g a : G) :
-    g * a * g⁻¹ = ⁅g, a⁆ * a := by
-  rw [commutatorElement_def]
-  group
-
 theorem _root_.CFSG.Timmesfeld.ARS.conjSub_le_commutator_sup {b : G} (hb : b ∈ B) :
     conjSub A b ≤ ⁅A, B⁆ ⊔ A := by
   rintro _ ⟨a, ha, rfl⟩
@@ -158,7 +156,7 @@ theorem exists_mulEquiv_SL2 [Finite G] (hR : IsRootClass R) (hA : A ∈ R) (h : 
       ∃ φ : ↥(A ⊔ B) ≃* Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 n),
         (A.subgroupOf (A ⊔ B)).map φ.toMonoidHom = upperUnipotent (GaloisField 2 n) ∧
         (B.subgroupOf (A ⊔ B)).map φ.toMonoidHom = lowerUnipotent (GaloisField 2 n) := by
-  have hcard := card_subgroupOf_of_le (le_sup_left : A ≤ A ⊔ B)
+  have hcard := natCard_subgroupOf_eq_natCard_of_le (le_sup_left : A ≤ A ⊔ B)
   rw [← hcard] at hq ⊢
   exact ElemAbRankOne.exists_mulEquiv_SL2 (h.isElemAbRankOne hR hA) hq
 
@@ -168,20 +166,20 @@ theorem exists_mulEquiv_SL2_two [Finite G] (hR : IsRootClass R) (hA : A ∈ R) (
       (A.subgroupOf (A ⊔ B)).map φ.toMonoidHom = upperUnipotent (GaloisField 2 1) ∧
       (B.subgroupOf (A ⊔ B)).map φ.toMonoidHom = lowerUnipotent (GaloisField 2 1) :=
   ElemAbRankOne.exists_mulEquiv_SL2_two (h.isElemAbRankOne hR hA)
-    ((card_subgroupOf_of_le le_sup_left).trans hq)
+    ((natCard_subgroupOf_eq_natCard_of_le le_sup_left).trans hq)
 
 theorem exists_mulEquiv_SL2' [Finite G] (hR : IsRootClass R) (hA : A ∈ R) (h : Opposite A B) :
     ∃ n : ℕ, 1 ≤ n ∧ Nat.card A = 2 ^ n ∧
       ∃ φ : ↥(A ⊔ B) ≃* Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 n),
         (A.subgroupOf (A ⊔ B)).map φ.toMonoidHom = upperUnipotent (GaloisField 2 n) ∧
         (B.subgroupOf (A ⊔ B)).map φ.toMonoidHom = lowerUnipotent (GaloisField 2 n) := by
-  have hcard := card_subgroupOf_of_le (le_sup_left : A ≤ A ⊔ B)
+  have hcard := natCard_subgroupOf_eq_natCard_of_le (le_sup_left : A ≤ A ⊔ B)
   rw [← hcard]
   exact ElemAbRankOne.exists_mulEquiv_SL2' (h.isElemAbRankOne hR hA)
 
 theorem card_sup_eq_six [Finite G] (hR : IsRootClass R) (hA : A ∈ R) (h : Opposite A B)
     (hq : Nat.card A = 2) : Nat.card ↥(A ⊔ B) = 6 :=
-  (h.isElemAbRankOne hR hA).card_eq_six ((card_subgroupOf_of_le le_sup_left).trans hq)
+  (h.isElemAbRankOne hR hA).card_eq_six ((natCard_subgroupOf_eq_natCard_of_le le_sup_left).trans hq)
 
 end Opposite
 
@@ -229,3 +227,40 @@ theorem inf_eq_bot (hR : IsRootClass R) (hiso : NoIsolated R) {A B : Subgroup G}
   exact inf_eq_bot_of_opposite hR hB hC hAC hAB
 
 end CFSG.Timmesfeld.ARS
+
+end
+
+namespace CFSG.Timmesfeld.ARS.CaseOA
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.Timmesfeld.ARS.commuting_conjSub_iff' {X Y : Subgroup G} (g : G) :
+    Commuting (conjSub X g) (conjSub Y g) ↔ Commuting X Y := by
+  refine ⟨fun hc => ?_, fun hc => hc.conjSub g⟩
+  have h1 := hc.conjSub g⁻¹
+  rwa [← conjSub_mul, ← conjSub_mul, inv_mul_cancel, conjSub_one, conjSub_one] at h1
+
+end CFSG.Timmesfeld.ARS.CaseOA
+
+namespace CFSG.Timmesfeld.ARS.CaseH
+open scoped commutatorElement
+variable {G : Type*} [Group G] {R : Set (Subgroup G)}
+
+public theorem commuting_sup_self (hR : IsRootClass R) {A D : Subgroup G} (hA : A ∈ R)
+    (hD : D ∈ lambdaSet R A) : Commuting (A ⊔ D) (A ⊔ D) :=
+  Commuting.sup_left (Commuting.sup_right (hR.commuting_self hA) hD.1.2.2)
+    (Commuting.sup_right hD.1.2.2.symm (hR.commuting_self hD.1.1))
+
+end CFSG.Timmesfeld.ARS.CaseH
+
+namespace CFSG.CGT.PushingUpLit.A78
+open CFSG.Timmesfeld.ARS
+variable {G : Type} [Group G]
+
+public theorem commuting_conjSub_iff {A B : Subgroup G} (g : G) :
+    Commuting (conjSub A g) (conjSub B g) ↔ Commuting A B :=
+  ⟨fun h => by
+    have := Commuting.conjSub h g⁻¹
+    rwa [conjSub_conjSub_inv_eq, conjSub_conjSub_inv_eq] at this, fun h => Commuting.conjSub h g⟩
+
+end CFSG.CGT.PushingUpLit.A78

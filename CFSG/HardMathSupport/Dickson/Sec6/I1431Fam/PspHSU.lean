@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PspHGL
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -45,7 +48,7 @@ theorem t6psph_not_isTypeL2_sesqSU (hO : CFSG.ComponentClassification.CatLeaf.Li
     let e := QuotientGroup.quotientMulEquivOfEq hZc
     have : IsSimpleGroup (StatedSU (Module.finrank E W) (ℓ ^ f) E ⧸
         Subgroup.center (StatedSU (Module.finrank E W) (ℓ ^ f) E)) := hQ.2.1
-    have hc := center_eq_bot_of_simple hQ.2.2
+    have hc := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hQ.2.2
     rw [← Subgroup.map_center_eq e, hc, Subgroup.map_bot]
   exact not_typeL2_of_lieModel hO hadm hmodel (by decide) (by simp) hZ hr h2
 
@@ -86,7 +89,7 @@ theorem t6psph_sqOK_sesqUnitary (hO : CFSG.ComponentClassification.CatLeaf.LieOr
         rw [hD, hker]
         exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
           (Subgroup.subgroupOfEquivOfLe (sesqSpecialUnitaryGroup_le Hf)).symm hSU
-      have hcomm : commutator ↥(sesqUnitaryGroup Hf) = D.ker := t6psph_commutator_eq_ker D hkerq.1
+      have hcomm : commutator ↥(sesqUnitaryGroup Hf) = D.ker := commutator_eq_ker_of_perfect D hkerq.1
       intro hQ' hT g
       by_cases hm3 : 3 ≤ Module.finrank E W
       · exfalso

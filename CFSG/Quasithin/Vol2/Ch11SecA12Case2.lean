@@ -31,7 +31,7 @@ theorem oPrimeResidualOf_eq_top {K A : Subgroup H} [K.Normal] (hsup : K ⊔ A = 
     have hNn : (R.subgroupOf (starImage 3 K)).Normal := Subgroup.Normal.subgroupOf hRn _
     have hNt : R.subgroupOf (starImage 3 K) ≠ ⊤ := fun ht =>
       hne (Subgroup.subgroupOf_eq_top.mp ht)
-    have hNZ := le_center_of_normal_ne_top hQ' hNt
+    have hNZ := RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hQ' hNt
     have hZ' : Nat.card (Subgroup.center ↥(starImage 3 K)) ∣ 3 := by
       have h1 := Subgroup.map_center_eq e
       rw [← h1, Subgroup.card_map_of_injective e.injective] at hZ

@@ -5,6 +5,10 @@ public import CFSG.Certificates.Kernel.LocalQTWordSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1MathieuGen
 
 import CFSG.Certificates.Kernel.LocalQTTab2KSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Mathlib.Basic.IsEmpty.Defs_2
+import CFSG.Shared.Mathlib.Data.Nat.Notation_2
 
 public section
 
@@ -37,7 +41,7 @@ theorem cH_conj (hn : n ≤ 32) (c t : H) :
     P.conj n (cH H c) (cH H t) = cH H (c * t * c⁻¹) := P.conj_code hn _ _
 
 theorem beq_cH (hn : n ≤ 32) (x y : H) : Nat.beq (cH H x) (cH H y) = true ↔ x = y := by
-  rw [P.beq_iff]
+  rw [beq_eq_true]
   exact (cH_inj hn).eq_iff
 
 theorem comm_cH (hn : n ≤ 32) (x y : H) :
@@ -93,14 +97,14 @@ theorem evalZK_H (hn : n ≤ 32) (L : List H) (w : List ℤ) :
   rw [h1, hev hn, ← evalG_val]
   rfl
 
-private theorem genAt_H (L : List H) (i : ℕ) : genAt n (L.map (cH H)) i = cH H (L.getD i 1) := by
+public theorem genAt_H (L : List H) (i : ℕ) : genAt n (L.map (cH H)) i = cH H (L.getD i 1) := by
   have h1 : L.map (cH H) = (L.map Subtype.val).map codeP := by
     simp only [List.map_map]
     rfl
   rw [h1, genAt_map, getD_val]
   rfl
 
-private theorem evalWK_H (hn : n ≤ 32) (L : List H) (w : List ℕ) :
+public theorem evalWK_H (hn : n ≤ 32) (L : List H) (w : List ℕ) :
     evalWK n (L.map (cH H)) w = cH H (prodWord L w) := by
   induction w with
   | nil => exact cH_one
@@ -140,17 +144,17 @@ theorem rlK_eq (hn : n ≤ 32) (hA : codeP (gA : Perm (Fin n)) = cA)
 
 theorem sylBase_le {a : ℕ} {RL : List ℕ} (h : sylBase n a RL = true) : n ≤ 32 := by
   unfold sylBase at h
-  simp only [CFSG.KC.LQT.S.allBs_cons, CFSG.KC.LQT.S.allBs_nil, P.andB_iff] at h
+  simp only [CFSG.KC.LQT.A6.allBs_cons', CFSG.KC.LQT.S.allBs_nil, P.andB_iff] at h
   exact Nat.le_of_ble_eq_true h.1
 
 theorem sylBase_sound (hn : n ≤ 32) (Rl : List H) (a : ℕ)
     (h : sylBase n a (Rl.map (cH H)) = true) :
     Rl.length = 2 ^ a ∧ Rl.Nodup ∧ (1 : H) ∈ Rl ∧ ∀ x ∈ Rl, x ^ (2 ^ a) = 1 := by
   unfold sylBase at h
-  simp only [CFSG.KC.LQT.S.allBs_cons, CFSG.KC.LQT.S.allBs_nil, P.andB_iff] at h
+  simp only [CFSG.KC.LQT.A6.allBs_cons', CFSG.KC.LQT.S.allBs_nil, P.andB_iff] at h
   obtain ⟨-, h2, h3, h4, h5, -⟩ := h
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [P.beq_iff, CFSG.KC.LQT.S.lenL_eq, List.length_map] at h2
+  · rw [beq_eq_true, Misc.M12Hyp.lenL_eq, List.length_map] at h2
     exact h2
   · exact List.Nodup.of_map _ (CFSG.KC.LQT.T2.nodup_of_distinctS h3)
   · rw [CFSG.KC.LQT.S.memL_iff, cH_one, mem_map_cH hn] at h4
@@ -255,7 +259,7 @@ theorem eqL_iff : ∀ l m : List ℕ, eqL l m = true ↔ l = m
   | _ :: _, [] => by simp [eqL]
   | x :: l, y :: m => by
     change andB (Nat.beq x y) (eqL l m) = true ↔ _
-    rw [P.andB_iff, P.beq_iff, eqL_iff l m, List.cons.injEq]
+    rw [P.andB_iff, beq_eq_true, eqL_iff l m, List.cons.injEq]
 
 private noncomputable def ddStep (L : List ℕ) (acc : List (List ℕ)) : List (List ℕ) :=
   Bool.rec (motive := fun _ => List (List ℕ)) (List.cons L acc) acc
@@ -357,26 +361,6 @@ private theorem mem_subprods_of_mem {l : List S} {y : S} (hy : y ∈ l) : y ∈ 
     · exact Or.inr ⟨1, one_mem_subprods l, mul_one _⟩
     · exact Or.inl (ih hy)
 
-private theorem commute_subprods {x : S} {l : List S} (h : ∀ y ∈ l, x * y = y * x) :
-    ∀ s ∈ subprods l, x * s = s * x := by
-  induction l with
-  | nil =>
-    intro s hs
-    simp only [subprods, List.mem_singleton] at hs
-    subst hs
-    simp
-  | cons z l ih =>
-    intro s hs
-    simp only [subprods, List.mem_append, List.mem_map] at hs
-    have hl : ∀ y ∈ l, x * y = y * x := fun y hy => h y (List.mem_cons_of_mem z hy)
-    rcases hs with hs | ⟨t, ht, rfl⟩
-    · exact ih hl s hs
-    · calc x * (z * t) = (x * z) * t := (mul_assoc _ _ _).symm
-        _ = (z * x) * t := by rw [h z List.mem_cons_self]
-        _ = z * (x * t) := mul_assoc _ _ _
-        _ = z * (t * x) := by rw [ih hl t ht]
-        _ = z * t * x := (mul_assoc _ _ _).symm
-
 end Subprods
 
 private theorem rank_step (hn : n ≤ 32) (Rinv : List H) (I : List ℕ) (hI : I = Rinv.map (cH H))
@@ -440,14 +424,6 @@ section Tables
 
 open CFSG.KC.Ord
 
-theorem lenK_eq {α : Type} (l : List α) : lenK l = l.length := by
-  induction l with
-  | nil => rfl
-  | cons x l ih =>
-    change Nat.succ (lenK l) = _
-    rw [ih]
-    rfl
-
 theorem getK_eq {α : Type} (l : List α) (i : ℕ) (d : α) : getK l i d = l.getD i d := by
   induction l generalizing i with
   | nil => simp [getK]
@@ -463,15 +439,6 @@ theorem getD_mem {α : Type} (l : List α) (i : ℕ) (d : α) (h : i < l.length)
     l.getD i d ∈ l := by
   rw [List.getD_eq_getElem _ _ h]
   exact List.getElem_mem h
-
-theorem recAnd {α : Type} (P' : α → Bool) : ∀ G : List α,
-    List.rec (motive := fun _ => Bool) true (fun e _ ih => andB (P' e) ih) G = true ↔
-      ∀ e ∈ G, P' e = true
-  | [] => by dsimp only; simp
-  | e :: G => by
-    dsimp only
-    rw [P.andB_iff, recAnd P' G]
-    simp
 
 private theorem zipAll_spec {α : Type} (f : α → ℕ × ℕ → Bool) :
     ∀ (l : List α) (h : List (ℕ × ℕ)), zipAll l h f = true → ∀ x ∈ l, ∃ q ∈ h, f x q = true
@@ -519,7 +486,7 @@ theorem witK_iff (hn : n ≤ 32) (Ts CJ : List H) (w : List ℕ) (p : ℕ) :
     witK n (Ts.map (cH H)) (CJ.map (cH H)) w p = true ↔
       (prodWord (conjGens Ts CJ) w ^ p = 1 ∧ prodWord (conjGens Ts CJ) w ≠ 1) := by
   unfold witK
-  rw [P.letB_eq]
+  rw [Misc.E6Std.letB_eq']
   have hc : List.append (Ts.map (cH H)) (List.flatten (List.map
       (fun c => List.map (P.conj n c) (Ts.map (cH H))) (CJ.map (cH H)))) =
       (conjGens Ts CJ).map (cH H) := by
@@ -533,12 +500,12 @@ theorem g1ok_sound' (hA : codeP (gA : Perm (Fin n)) = cA) (hB : codeP (gB : Perm
     g1ok (sylowList H gA gB rgw rwords) (fun ws => ws.map (evalN H [gA, gB])) G1 p = true := by
   rw [rlK_eq gA gB hn hA hB] at h
   unfold g1okK at h
-  have hall := (recAnd _ G1).1 h
+  have hall := (MiscCoset.T46W.Aux.listAnd_iff _ G1).1 h
   unfold g1ok
   rw [List.all_eq_true]
   intro e he
   have h1 := hall e he
-  rw [P.andB_iff, P.beq_iff, lenK_eq, getK_H, zks_eq gA gB hn hA hB] at h1
+  rw [P.andB_iff, beq_eq_true, Cov.Eqns.lenK_eq, getK_H, zks_eq gA gB hn hA hB] at h1
   rw [Bool.and_eq_true]
   refine ⟨by simpa using h1.1, ?_⟩
   have := (witK_iff hn [sylowList H gA gB rgw rwords |>.getD e.1 1]
@@ -551,12 +518,12 @@ theorem g2ok_sound' (hA : codeP (gA : Perm (Fin n)) = cA) (hB : codeP (gB : Perm
     g2ok (sylowList H gA gB rgw rwords) (fun ws => ws.map (evalN H [gA, gB])) G2 p = true := by
   rw [rlK_eq gA gB hn hA hB] at h
   unfold g2okK at h
-  have hall := (recAnd _ G2).1 h
+  have hall := (MiscCoset.T46W.Aux.listAnd_iff _ G2).1 h
   unfold g2ok
   rw [List.all_eq_true]
   intro e he
   have h1 := hall e he
-  rw [P.andB_iff, P.beq_iff, lenK_eq, getK_H, getK_H, zks_eq gA gB hn hA hB] at h1
+  rw [P.andB_iff, beq_eq_true, Cov.Eqns.lenK_eq, getK_H, getK_H, zks_eq gA gB hn hA hB] at h1
   rw [Bool.and_eq_true]
   refine ⟨by simpa using h1.1, ?_⟩
   have := (witK_iff hn [(sylowList H gA gB rgw rwords).getD e.1 1,
@@ -576,7 +543,7 @@ theorem g1cov_sound' (hA : codeP (gA : Perm (Fin n)) = cA) (hB : codeP (gB : Per
   rw [List.all_eq_true]
   intro x hx
   obtain ⟨q, -, hf⟩ := hz (cH H x) (List.mem_map_of_mem hx)
-  rw [P.andB_iff, P.andB_iff, P.blt_iff, P.blt_iff, lenK_eq, CFSG.KC.LQT.S.lenL_eq,
+  rw [P.andB_iff, P.andB_iff, blt_eq_true, blt_eq_true, Cov.Eqns.lenK_eq, Misc.M12Hyp.lenL_eq,
     List.length_map] at hf
   obtain ⟨h1, h2, h3⟩ := hf
   have hg1 : getK ((sylowList H gA gB rgw rwords).map (cH H)) q.2 (P.one n) =
@@ -606,7 +573,7 @@ theorem g2cov_sound' (hA : codeP (gA : Perm (Fin n)) = cA) (hB : codeP (gB : Per
   have e1 : (Prod.map (cH H) (cH H) x).1 = cH H x.1 := rfl
   have e2 : (Prod.map (cH H) (cH H) x).2 = cH H x.2 := rfl
   rw [e1, e2] at hf
-  rw [P.andB_iff, P.andB_iff, P.andB_iff, P.blt_iff, P.blt_iff, lenK_eq, CFSG.KC.LQT.S.lenL_eq,
+  rw [P.andB_iff, P.andB_iff, P.andB_iff, blt_eq_true, blt_eq_true, Cov.Eqns.lenK_eq, Misc.M12Hyp.lenL_eq,
     List.length_map] at hf
   obtain ⟨h1, h2, h3, h4⟩ := hf
   have hg1 : getK ((sylowList H gA gB rgw rwords).map (cH H)) q.2 (P.one n) =

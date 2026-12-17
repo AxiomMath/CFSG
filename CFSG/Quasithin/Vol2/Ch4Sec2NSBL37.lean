@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch4Sec2NSBDefs
 public import CFSG.Quasithin.Vol2.Ch3Sec3InspA312KG
 public import CFSG.Quasithin.Vol2.Ch4Sec2CentKCoreA
 public import CFSG.Quasithin.Vol2.Ch4Sec2NoSum2
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,32 +17,6 @@ open CFSG.Blueprint CFSG.Quasithin.A4 CFSG.Quasithin.H13.Ch4 CFSG.Quasithin.Cose
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem mem_pCoreOf_nsb37 {X : Subgroup G} (x : ↥X) :
-    (x : G) ∈ pCoreOf 2 X ↔ x ∈ CFSG.pCore 2 ↥X :=
-  Subgroup.mem_map_iff_mem X.subtype_injective
-
-omit [Finite G] in
-private theorem mem_sup_of_le_normalizer_nsb37 {A B : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (B : Set G)) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-        refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, (a₂⁻¹ * b₁ * a₂) * b₂, B.mul_mem ?_ hb₂, by group⟩
-        have := (Subgroup.mem_normalizer_iff.1 (hA (A.inv_mem ha₂)) b₁).1 hb₁
-        simpa using this
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, a * b⁻¹ * a⁻¹, ?_, by group⟩
-        have := (Subgroup.mem_normalizer_iff.1 (hA ha) b⁻¹).1 (B.inv_mem hb)
-        exact this }
-  have hAS : A ≤ S := fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩
-  have hBS : B ≤ S := fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩
-  exact (_root_.sup_le hAS hBS) hx
 
 private theorem LH_inf_eq_nsb37 {T M L Mm I H K H₁ K₁ : Subgroup G} (c : Conf4212 G T M L I H K)
     (hy : Hyp4_2_3 G T M L Mm I) (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
@@ -54,7 +31,7 @@ private theorem LH_inf_eq_nsb37 {T M L Mm I H K H₁ K₁ : Subgroup G} (c : Con
       (pCoreOf_isPGroup 2 L)
   have hdec : ∀ x ∈ L, ∃ a ∈ perfectCore (L ⊓ H), ∃ o ∈ pCoreOf 2 L, x = a * o := by
     intro x hx
-    exact mem_sup_of_le_normalizer_nsb37 (hLHL.trans (le_normalizer_pCoreOf 2 L)) (c.L_le hx)
+    exact mem_sup_decomp (hLHL.trans (le_normalizer_pCoreOf 2 L)) (c.L_le hx)
   apply le_antisymm
   ·
     rintro x ⟨hxL, hxH₁⟩
@@ -91,7 +68,7 @@ private theorem le_sup_coreK_nsb37 {K N : Subgroup G} (hs : IsSimpleGroup (ModO2
         (N.subgroupOf K).map (QuotientGroup.mk' (CFSG.pCore 2 ↥K)) :=
       Subgroup.mem_map_of_mem _ hxK'
     rw [hbot, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hmem
-    exact hxK ((mem_pCoreOf_nsb37 _).mpr hmem)
+    exact hxK ((RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr hmem)
   have htop : (N.subgroupOf K).map (QuotientGroup.mk' (CFSG.pCore 2 ↥K)) = ⊤ :=
     (hs.eq_bot_or_eq_top_of_normal
       ((N.subgroupOf K).map (QuotientGroup.mk' (CFSG.pCore 2 ↥K)))).resolve_left hne
@@ -106,7 +83,7 @@ private theorem le_sup_coreK_nsb37 {K N : Subgroup G} (hs : IsSimpleGroup (ModO2
   have hu : (⟨k, hk⟩ : ↥K) * n'⁻¹ ∈ CFSG.pCore 2 ↥K := by
     rw [QuotientGroup.mk'_apply] at hu1
     exact (QuotientGroup.eq_one_iff _).mp hu1
-  have hu' : (((⟨k, hk⟩ : ↥K) * n'⁻¹ : ↥K) : G) ∈ pCoreOf 2 K := (mem_pCoreOf_nsb37 _).mpr hu
+  have hu' : (((⟨k, hk⟩ : ↥K) * n'⁻¹ : ↥K) : G) ∈ pCoreOf 2 K := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr hu
   have hn'N : (n' : G) ∈ N := Subgroup.mem_subgroupOf.mp hn'
   have hkk : k = (((⟨k, hk⟩ : ↥K) * n'⁻¹ : ↥K) : G) * (n' : G) := by simp
   rw [hkk]
@@ -120,7 +97,7 @@ private theorem K_le_K₁_nsb37 {K K₁ H₁ A : Subgroup G} (hKperf : ⁅K, K�
     Subgroup.inf_normalizer_le_normalizer_inf
       (Subgroup.mem_inf.mpr ⟨Subgroup.le_normalizer hk, hH₁K₁ (hKH₁ hk)⟩)
   have hnot : ¬ A ≤ pCoreOf 2 K := fun hle =>
-    hA (eq_bot_of_perfect_of_isPGroup_two hAperf ((pCoreOf_isPGroup 2 K).to_le hle))
+    hA (eq_bot_of_perfect_two hAperf ((pCoreOf_isPGroup 2 K).to_le hle))
   obtain ⟨x, hxA, hxK⟩ : ∃ x ∈ A, x ∉ pCoreOf 2 K := by
     by_contra hc
     exact hnot fun x hx => Classical.byContradiction fun hx' => hc ⟨x, hx, hx'⟩
@@ -128,22 +105,7 @@ private theorem K_le_K₁_nsb37 {K K₁ H₁ A : Subgroup G} (hKperf : ⁅K, K�
   have hKWN : K ≤ pCoreOf 2 K ⊔ (K ⊓ K₁) :=
     le_sup_coreK_nsb37 hs inf_le_left hN' hxN hxK
   exact (CFSG.Quasithin.H13.Ch4.CentK.le_of_perfect_of_le_sup_coreA hKperf
-    ((pCoreOf_le 2 K).trans hN') (CFSG.Quasithin.isSolvable_pCoreOf_two K) hKWN).trans inf_le_right
-
-omit [Finite G] in
-private theorem pCoreOf_subgroupOf_nsb37 (L : Subgroup G) :
-    (pCoreOf 2 L).subgroupOf L = CFSG.pCore 2 ↥L := by
-  unfold pCoreOf
-  exact Subgroup.comap_map_eq_self_of_injective L.subtype_injective _
-
-private theorem relIndex_ne_zero_nsb37 (A B : Subgroup G) : A.relIndex B ≠ 0 := by
-  unfold Subgroup.relIndex
-  exact Subgroup.index_ne_zero_of_finite
-
-omit [Finite G] in
-private theorem card_modO2_eq_relIndex_nsb37 (L : Subgroup G) :
-    Nat.card (ModO2 L) = (pCoreOf 2 L).relIndex L := by
-  rw [Subgroup.relIndex, pCoreOf_subgroupOf_nsb37, Subgroup.index_eq_card]
+    ((pCoreOf_le 2 K).trans hN') (Vol2.Ch11.SecS.isSolvable_pCoreOf_two K) hKWN).trans inf_le_right
 
 private theorem K₁_le_K_nsb37 {T M L Mm I H K H₁ K₁ : Subgroup G} (hy : Hyp4_2_3 G T M L Mm I)
     (c : Conf4212 G T M L I H K) (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
@@ -185,9 +147,9 @@ private theorem K₁_le_K_nsb37 {T M L Mm I H K H₁ K₁ : Subgroup G} (hy : Hy
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer (pCoreOf_le 2 K₁)).mpr
       (le_normalizer_pCoreOf 2 K₁)
   have hidx₁ : Uu.index = Nat.card (ModO2 K₁) := by
-    rw [hUu, pCoreOf_subgroupOf_nsb37, Subgroup.index_eq_card]
+    rw [hUu, subgroupOf_pCoreOf_eq, Subgroup.index_eq_card]
   have hidxK : Uo.relIndex Ku = Nat.card (ModO2 K) := by
-    rw [hUo, hKu, Subgroup.relIndex_subgroupOf hKK₁, card_modO2_eq_relIndex_nsb37]
+    rw [hUo, hKu, Subgroup.relIndex_subgroupOf hKK₁, CentK.card_modO2_eq_relIndex_centKU4]
   have hYX : Uu ⊓ Ku ≤ Uo ⊓ Ku := by
     intro x hx
     obtain ⟨hxU, hxK⟩ := Subgroup.mem_inf.mp hx
@@ -203,7 +165,7 @@ private theorem K₁_le_K_nsb37 {T M L Mm I H K H₁ K₁ : Subgroup G} (hy : Hy
       (Subgroup.relIndex_mul_relIndex (Uu ⊓ Ku) (Uo ⊓ Ku) Ku hYX inf_le_right).symm
     have h3 : (Uo ⊓ Ku).relIndex Ku = Uo.relIndex Ku := Subgroup.inf_relIndex_right Uo Ku
     rw [h1, h2, h3]
-    exact Nat.le_mul_of_pos_left _ (Nat.pos_of_ne_zero (relIndex_ne_zero_nsb37 _ _))
+    exact Nat.le_mul_of_pos_left _ (Nat.pos_of_ne_zero (Stroth.s1_relIndex_ne_zero _ _))
   have hsup : Uu.relIndex (Ku ⊔ Uu) = Uu.relIndex Ku := by
     have := hUuN
     exact Subgroup.relIndex_sup_right Ku Uu
@@ -213,7 +175,7 @@ private theorem K₁_le_K_nsb37 {T M L Mm I H K H₁ K₁ : Subgroup G} (hy : Hy
     rw [hidx₁, hidxK]
     exact hcard
   have hPidx : (Ku ⊔ Uu).index = 1 := by
-    have hpos : Uu.relIndex (Ku ⊔ Uu) ≠ 0 := relIndex_ne_zero_nsb37 _ _
+    have hpos : Uu.relIndex (Ku ⊔ Uu) ≠ 0 := Stroth.s1_relIndex_ne_zero _ _
     have hp0 : (Ku ⊔ Uu).index ≠ 0 := Subgroup.index_ne_zero_of_finite
     have hcle : Uu.relIndex (Ku ⊔ Uu) * (Ku ⊔ Uu).index ≤ Uu.relIndex (Ku ⊔ Uu) * 1 := by
       rw [hmul, mul_one, hsup]
@@ -239,7 +201,7 @@ private theorem K₁_le_K_nsb37 {T M L Mm I H K H₁ K₁ : Subgroup G} (hy : Hy
     rw [sup_comm]
     exact hK₁le
   exact CFSG.Quasithin.H13.Ch4.CentK.le_of_perfect_of_le_sup_coreA (perfect_of_mem_cComp c₁.K_mem)
-    hU₁N (CFSG.Quasithin.isSolvable_pCoreOf_two K₁) hK₁le'
+    hU₁N (Vol2.Ch11.SecS.isSolvable_pCoreOf_two K₁) hK₁le'
 
 omit [Finite G] in
 private theorem transport_eq_nsb37 {X Y : Subgroup G} (P : Subgroup G → Prop) (h : X = Y)

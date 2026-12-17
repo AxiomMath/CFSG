@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15221CaseIII
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15221Hstar
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15221Y1Quot
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223W21
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -13,14 +14,6 @@ namespace CFSG.Quasithin.S15221
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_inf_of {X Y : Subgroup G} {g : G}
-    (hX : g ∈ Subgroup.normalizer (X : Set G)) (hY : g ∈ Subgroup.normalizer (Y : Set G)) :
-    g ∈ Subgroup.normalizer ((X ⊓ Y : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hX hY ⊢
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hX x, hY x]
 
 theorem input15221Three_of (h5 : StageLemma15205) (h159 : StageLemma1519)
     (h11 : StageLemma15211) (h12 : He12.StageLemma15212W) (h13 : StageLemma15213)
@@ -67,11 +60,11 @@ theorem input15221Three_of (h5 : StageLemma15205) (h159 : StageLemma1519)
     exact h2
   have hSylD : IsSylowTwoOf (sOf152 T Mc M B₀ ⊓ conjClosure (oTwoUpper H) Mc)
       (conjClosure (oTwoUpper H) Mc) := by
-    refine isSylowTwoOf_inf_of_le_normalizer hSylP le_sup_left (sup_le Subgroup.le_normalizer ?_)
+    refine A4.isSylowTwoOf_inf_normal hSylP le_sup_left (sup_le Subgroup.le_normalizer ?_)
     exact (S_le_T152.trans hTMc).trans (le_normalizer_conjClosure _ _)
   have hTD : T ≤ Subgroup.normalizer
       ((sOf152 T Mc M B₀ ⊓ conjClosure (oTwoUpper H) Mc : Subgroup G) : Set G) :=
-    fun g hg => mem_normalizer_inf_of (hTS hg) (hTKc hg)
+    fun g hg => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hTS hg) (hTKc hg)
   obtain ⟨Y₀, hY₀K, hY₀eq, hY₀n, hY₀3, hY₀ne, d, hdD, hd⟩ :=
     exists_Y0_eq (K := conjClosure (oTwoUpper H) Mc)
       (D := sOf152 T Mc M B₀ ⊓ conjClosure (oTwoUpper H) Mc) inf_le_right hS2.to_inf_left

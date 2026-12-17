@@ -20,7 +20,7 @@ theorem Sec6Ctx.sec66_build (h62 : Sec62) (h63 : Sec63) (hc : Sec6Ctx T T₁ 3 m
     (x * y) ^ 2 ∈ classD T ∨ ∃ (Tb P : Subgroup G) (y' : G),
       Sec66Cfg (conjSubgroup g T) Tb P y y' (2 ^ m) ∧ (x * y) ^ 2 = y * y' := by
   have hwc : IsWC T := hc.hy.pair.wc
-  have hxx : x * x = 1 := elemAbelian_mul_self hwc.1 hx
+  have hxx : x * x = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hwc.1 hx
   have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hxx
   have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right hyy
   obtain ⟨-, hcomm, hsq⟩ := sec66_yprime hxx hyy h4
@@ -98,7 +98,7 @@ theorem Sec6Ctx.sec66_build (h62 : Sec62) (h63 : Sec63) (hc : Sec6Ctx T T₁ 3 m
         (2 ^ m) ^ 2 := by
       have h1 := normIn_conj x (conjSubgroup g T) (conjSubgroup k T)
       rw [mem_normalizer_iff_conjSubgroup_eq.1 hxU] at h1
-      rw [h1, card_conjSubgroup, hNB]
+      rw [h1, RankThree.GF2n.Stroth80.natCard_conjSubgroup, hNB]
     have hAB : normIn (conjSubgroup g T) (conjSubgroup k T) ⊓
         normIn (conjSubgroup g T) (conjSubgroup x (conjSubgroup k T)) ≤
         conjSubgroup g T ⊓ cfgM T (conjSubgroup y T) ⊓ Subgroup.centralizer ({y} : Set G) :=
@@ -113,7 +113,7 @@ theorem Sec6Ctx.sec66_build (h62 : Sec62) (h63 : Sec63) (hc : Sec6Ctx T T₁ 3 m
           have := hc.one_le_m
           calc 2 = 2 ^ 1 := by norm_num
             _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) this
-        cardU := by rw [card_conjSubgroup, hc.hT]
+        cardU := by rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup, hc.hT]
         conjB := ⟨k * g⁻¹, by rw [conjSubgroup_conjSubgroup, inv_mul_cancel_right]⟩
         conjP := ⟨x * k * g⁻¹, by
           rw [conjSubgroup_conjSubgroup, conjSubgroup_conjSubgroup, inv_mul_cancel_right]⟩
@@ -131,7 +131,7 @@ theorem Sec6Ctx.sec66_build (h62 : Sec62) (h63 : Sec63) (hc : Sec6Ctx T T₁ 3 m
         cardNP := hNP
         cardA := (Subgroup.card_le_of_le hAB).trans hB }
   · left
-    obtain ⟨a, haA, haM⟩ := IsConcreteLE.not_le_iff_exists.1 hAM
+    obtain ⟨a, haA, haM⟩ := not_le_iff_exists_mem_notMem.1 hAM
     have haU : a ∈ conjSubgroup g T := normIn_le _ _ haA.1
     have hcent := hS3.cfgM_inf_centralizer_conj hg haU haM
     have hwa : y * (x * y * x⁻¹) ∈

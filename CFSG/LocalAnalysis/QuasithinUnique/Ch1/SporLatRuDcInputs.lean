@@ -3,7 +3,6 @@ module
 public import Certificates.Data.Kernel.RuDc.Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatRuCertificateInputs
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicRuInputs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -17,6 +16,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicRep
 public import CFSG.Sporadic.Ru
 public import CFSG.Sporadic.Th.F2Spec
 public import Certificates.Certificate113
+public import CFSG.Foundations.Catalog
 
 @[expose] public section
 

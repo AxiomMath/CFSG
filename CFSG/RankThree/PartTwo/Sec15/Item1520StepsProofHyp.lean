@@ -6,6 +6,12 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.RankThree.PartTwo.Sec13.Item13Models
 public import CFSG.RankThree.PartTwo.Sec15.Item1520StepsProofDefs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -79,32 +85,6 @@ theorem not_nine_dvd_card_projSU {f : ℕ} (hf : 1 ≤ f) (heven : f % 2 = 0) (h
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem center_eq_bot_of_mulEquiv {X T : Type*} [Group X] [Group T] (φ : X ≃* T)
-    (h : Subgroup.center T = ⊥) : Subgroup.center X = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hφ : φ x ∈ Subgroup.center T := by
-    rw [Subgroup.mem_center_iff] at hx ⊢
-    intro y
-    obtain ⟨y, rfl⟩ := φ.surjective y
-    rw [← map_mul, ← map_mul, hx y]
-  rw [h, Subgroup.mem_bot, MulEquiv.map_eq_one_iff] at hφ
-  rw [hφ]
-  exact one_mem _
-
-omit [Finite G] in
-theorem mem_pCore_two_iff {Y : Subgroup G} {y : ↥Y} :
-    y ∈ CFSG.pCore 2 ↥Y ↔ (y : G) ∈ CFSG.Open.pCoreOf 2 Y := (CFSG.mem_openPCoreOf_iff y).symm
-
-theorem eq_one_of_mem_pCoreOf_two {Y : Subgroup G} {x : G}
-    (hx : x ∈ CFSG.Open.pCoreOf 2 Y) (hx3 : x ^ 3 = 1) : x = 1 := by
-  obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y ⟨x, hx⟩
-  have hk' : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have hcop : Nat.Coprime (2 ^ k) 3 := Nat.Coprime.pow_left k (by norm_num)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one hk')
-    (orderOf_dvd_of_pow_eq_one hx3))
-
-omit [Finite G] in
 theorem conj_mul_inv_mem_of_eq_sup {L Y : Subgroup G} {g : G}
     (hYeq : Y = (L ⊓ Y) ⊔ CFSG.Open.pCoreOf 2 Y) (hgL : ∀ l ∈ L, g * l = l * g)
     (hgY : g ∈ Subgroup.normalizer (Y : Set G)) {y : G} (hy : y ∈ Y) :
@@ -147,33 +127,6 @@ theorem eq_sup_of_card_inf {A Y : Subgroup G} {c : G} (hA : Nat.card A = 27) (hc
   have h27 : Nat.card S = 27 := by
     interval_cases k <;> simp_all
   exact (Subgroup.eq_of_le_of_card_ge hSA (by rw [h27, hA])).symm
-
-omit [Finite G] in
-theorem nonempty_mulEquiv_sup_prod {X : Type*} [Group X] (S T : Subgroup X)
-    (hcomm : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) (hdisj : S ⊓ T = ⊥) :
-    Nonempty (↥(S ⊔ T) ≃* ↥S × ↥T) := by
-  let f : ↥S × ↥T →* X := MonoidHom.noncommCoprod S.subtype T.subtype
-    (fun s t => (hcomm s s.2 t t.2))
-  have hfapp : ∀ s : S, ∀ t : T, f (s, t) = (s : X) * t := fun s t => rfl
-  have hinj : Function.Injective f := by
-    rw [injective_iff_map_eq_one]
-    rintro ⟨s, t⟩ h
-    have h' : (s : X) * t = 1 := by rw [← hfapp]; exact h
-    have hs : (s : X) = (t : X)⁻¹ := eq_inv_of_mul_eq_one_left h'
-    have hs1 : (s : X) ∈ S ⊓ T := ⟨s.2, by rw [hs]; exact T.inv_mem t.2⟩
-    rw [hdisj, Subgroup.mem_bot] at hs1
-    have ht1 : (t : X) = 1 := by
-      rw [hs1, one_mul] at h'
-      exact h'
-    exact Prod.ext (Subtype.ext hs1) (Subtype.ext ht1)
-  have hrange : f.range = S ⊔ T := by
-    apply le_antisymm
-    · rintro _ ⟨⟨s, t⟩, rfl⟩
-      rw [hfapp]
-      exact Subgroup.mul_mem _ (Subgroup.mem_sup_left s.2) (Subgroup.mem_sup_right t.2)
-    · refine sup_le (fun s hs => ⟨(⟨s, hs⟩, 1), by simp [hfapp]⟩)
-        (fun t ht => ⟨(1, ⟨t, ht⟩), by simp [hfapp]⟩)
-  exact ⟨((MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)).symm⟩
 
 theorem nonempty_quot_equiv_prod {A Y : Subgroup G} {c : G}
     (hYA : A ≤ Subgroup.normalizer (Y : Set G)) (hcA : c ∈ A) (hc3 : orderOf c = 3)
@@ -282,7 +235,7 @@ theorem nonempty_quot_equiv_prod {A Y : Subgroup G} {c : G}
     rw [hρ, MonoidHom.range_comp, Subgroup.inclusion_range]
   have hρk : ρ.ker = CFSG.pCore 2 ↥Y := by
     ext y
-    rw [MonoidHom.mem_ker, mem_pCore_two_iff]
+    rw [MonoidHom.mem_ker, Quasithin.H13.KGFFZ.mem_pCore_iff']
     have : ρ y = π 1 ↔ _ := hπeq (Subgroup.inclusion hYB y) 1
     rw [map_one] at this
     rw [this]
@@ -315,24 +268,24 @@ theorem quot_facts_of_nine_dvd (h1518 : Step1518R) (h138 : Item138N) {A : Subgro
     · have hmod : 2 ^ f % 3 = 1 := by
         rcases two_pow_mod_nine_cases h3f with ⟨hodd, -⟩ | ⟨heven, -⟩
         · exact absurd (Nat.card_congr φ.toEquiv ▸ h9Y) (not_nine_dvd_card_projSL hf1 hodd h3f)
-        · exact Proof1514.two_pow_mod_three_of_even (Nat.even_iff.mpr heven)
+        · exact two_pow_mod_three_even (Nat.even_iff.mpr heven)
       refine ⟨Or.inl ⟨hmod, ⟨φ⟩⟩, ?_⟩
       have heven : f % 2 = 0 := by
         by_contra hodd
-        rw [Proof1514.two_pow_mod_three_of_odd (Nat.odd_iff.mpr (by omega))] at hmod
+        rw [two_pow_mod_three_odd (Nat.odd_iff.mpr (by omega))] at hmod
         omega
       have : 2 ^ 1 < 2 ^ f := Nat.pow_lt_pow_right (by norm_num) (by omega)
       simpa using this
     · have hmod : 2 ^ f % 3 = 2 := by
         rcases two_pow_mod_nine_cases h3f with ⟨hodd, -⟩ | ⟨heven, -⟩
-        · exact Proof1514.two_pow_mod_three_of_odd (Nat.odd_iff.mpr hodd)
+        · exact two_pow_mod_three_odd (Nat.odd_iff.mpr hodd)
         · exact absurd (Nat.card_congr φ.toEquiv ▸ h9Y) (not_nine_dvd_card_projSU hf1 heven h3f)
       exact ⟨Or.inr ⟨hmod, ⟨φ⟩⟩, hq2⟩
   obtain ⟨hpi, hq2⟩ := hsign
   have hZ : Subgroup.center (↥Y ⧸ CFSG.pCore 2 ↥Y) = ⊥ := by
     rcases hpi with ⟨hq, ⟨φ⟩⟩ | ⟨hq, ⟨φ⟩⟩
-    · exact center_eq_bot_of_mulEquiv φ (isPerfect_center_projSL 2 f hf1 hq).2
-    · exact center_eq_bot_of_mulEquiv φ (isPerfect_center_projSU 2 f hf1 hq hq2).2
+    · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ (isPerfect_center_projSL 2 f hf1 hq).2
+    · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ (isPerfect_center_projSU 2 f hf1 hq hq2).2
   have hcL : ∀ l ∈ L, c * l = l * c := fun l hl =>
     (Subgroup.mem_centralizer_singleton_iff.mp (hD.le_centralizer hl)).symm
   have htriv : ∀ k : ℤ, ∀ y ∈ Y, c ^ k * y * (c ^ k)⁻¹ * y⁻¹ ∈ CFSG.Open.pCoreOf 2 Y :=
@@ -345,16 +298,16 @@ theorem quot_facts_of_nine_dvd (h1518 : Step1518R) (h138 : Item138N) {A : Subgro
       rw [Subgroup.mem_center_iff]
       intro q
       obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
-      rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq, mem_pCore_two_iff]
+      rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq, Quasithin.H13.KGFFZ.mem_pCore_iff']
       have h1 := htriv (-1) ((y : G)⁻¹) (Y.inv_mem y.2)
       have : c ^ (-1 : ℤ) * (y : G)⁻¹ * (c ^ (-1 : ℤ))⁻¹ * (y : G)⁻¹⁻¹ =
           ((y : G) * c)⁻¹ * (c * (y : G)) := by group
       rw [this] at h1
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
       exact h1
-    rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff, mem_pCore_two_iff] at hmem
+    rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff, Quasithin.H13.KGFFZ.mem_pCore_iff'] at hmem
     have hc31 : c ^ 3 = 1 := by rw [← hc3, pow_orderOf_eq_one]
-    exact hD.ne_one (eq_one_of_mem_pCoreOf_two hmem hc31)
+    exact hD.ne_one (Quasithin.H13.A6.A6Id.eq_one_of_pow_three hmem hc31)
   exact ⟨f, hf1, h3f, hq2, hpi, htriv, hcY⟩
 
 theorem nine_dvd_card_quot_of_card_inf {A Y : Subgroup G}
@@ -366,8 +319,8 @@ theorem nine_dvd_card_quot_of_card_inf {A Y : Subgroup G}
     rw [injective_iff_map_eq_one]
     intro a ha
     rw [hρ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      mem_pCore_two_iff] at ha
-    exact Subtype.ext (eq_one_of_mem_pCoreOf_two ha (hA.2 _ a.2.1))
+      Quasithin.H13.KGFFZ.mem_pCore_iff'] at ha
+    exact Subtype.ext (Quasithin.H13.A6.A6Id.eq_one_of_pow_three ha (hA.2 _ a.2.1))
   rw [← h9, Nat.card_congr (MonoidHom.ofInjective hρi).toEquiv]
   exact Subgroup.card_subgroup_dvd_card _
 

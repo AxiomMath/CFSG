@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I19_5_2L2Fix
 public import CFSG.HardMathSupport.Solomon.Coordinator.I19_5_2L2Mat
 public import CFSG.Quasithin.Vol2.GoldschmidtH11AutSL
 public import CFSG.RankThree.SteinbergR3ELinearTwoFieldDescent
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -134,7 +136,7 @@ theorem l2op_eq_one_of_conj_uSL_lSL {a : SL(2, F)} (hu : a * uSL 1 * a⁻¹ = uS
   have hps : (a : Matrix (Fin 2) (Fin 2) F) 0 0 = (a : Matrix (Fin 2) (Fin 2) F) 1 1 := by
     linear_combination h01
   have hp : (a : Matrix (Fin 2) (Fin 2) F) 0 0 = 1 := by
-    apply eq_one_of_mul_self_eq_one
+    apply RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one
     rw [h00, h11] at hdet
     nth_rewrite 2 [hps]
     linear_combination hdet

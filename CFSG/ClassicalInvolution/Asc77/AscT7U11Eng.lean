@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT7U10
 public import CFSG.ClassicalInvolution.Asc77.AscT7TStar2
 public import CFSG.ClassicalInvolution.Asc77.AscT7F2Ctx
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -201,7 +202,7 @@ theorem exists_normal_four_badE (hyp : Hyp25F K S R R' z)
     apply hRne
     have h1 : conjSub t' R = R := by
       rw [← h]
-      exact T7F2.conjSub_eq_of_centralizes fun r hr => hyp.hzS r (hRS hr)
+      exact conjSub_eq_of_forall_commute fun r hr => hyp.hzS r (hRS hr)
     rw [← ht'R, h1]
   have hTc : ∀ s ∈ (S : Subgroup G), ∀ x ∈ Subgroup.zpowers z, s * x = x * s := by
     intro s hs x hx
@@ -210,7 +211,7 @@ theorem exists_normal_four_badE (hyp : Hyp25F K S R R' z)
   obtain ⟨x, hxA, hxT, hxc⟩ := exists_central_mod S.isPGroup hAS
     (fun s hs => hyp.cA hs) (Subgroup.zpowers_le.mpr hzA) hTc
     (Ne.symm hne)
-  obtain ⟨m, hm⟩ := AscL62.orderOf_eq_two_pow_of_isPGroup S.isPGroup (hAS hxA)
+  obtain ⟨m, hm⟩ := orderOf_eq_two_pow_of_isPGroup S.isPGroup (hAS hxA)
   obtain ⟨y, hyA, hyy, hy1, hyz, hyc⟩ :=
     exists_involution_of_central_modE hyp ht'S ht'2 hg hzt hnf hAS m x hm hxA hxT hxc
   have hyS : y ∈ (S : Subgroup G) := hAS hyA

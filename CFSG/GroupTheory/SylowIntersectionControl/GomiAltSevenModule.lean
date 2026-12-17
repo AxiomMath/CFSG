@@ -21,23 +21,6 @@ private lemma orderOf_eq_three_of_isGomiThreeCycle_g7m {G : Type} [Group G] {K :
     _ = orderOf (φ ⟨x, hx⟩) := (φ.orderOf_eq ⟨x, hx⟩).symm
     _ = 3 := h1
 
-private lemma commV_mono_g7m {W : Type} [CommGroup W] {A B : Subgroup (MulAut W)}
-    (h : A ≤ B) : commV A ≤ commV B := by
-  refine Subgroup.closure_mono ?_
-  rintro _ ⟨x, hx, v, rfl⟩
-  exact ⟨x, h hx, v, rfl⟩
-
-private lemma mem_fixV_zpowers_g7m {W : Type} [CommGroup W] {g : MulAut W} {u : W}
-    (h : g u = u) : u ∈ fixV (Subgroup.zpowers g) := by
-  have hinv : g⁻¹ u = u := by
-    have hg : g (g⁻¹ u) = g u := by rw [MulAut.apply_inv_self, h]
-    exact g.injective hg
-  intro z hz
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  exact zpow_induction_right (g := g) (P := fun a : MulAut W => a u = u) (by rfl)
-    (fun a ha => by rw [MulAut.mul_apply, h, ha])
-    (fun a ha => by rw [MulAut.mul_apply, hinv, ha]) m
-
 private lemma zpowers_zpow_eq_of_orderOf_eq_three_g7m {G : Type*} [Group G] [Finite G] {g : G}
     (h3 : orderOf g = 3) {j : ℤ} (hj : g ^ j ≠ 1) :
     Subgroup.zpowers (g ^ j) = Subgroup.zpowers g := by
@@ -168,7 +151,7 @@ private theorem fixV_zpowers_inf_commV_eq_bot_of_act_zpow_g7m {W : Type} [CommGr
     exact hufix d (Subgroup.mem_zpowers d)
   have hux : u ∈ fixV (Subgroup.zpowers z) := by
     rw [← hzp]
-    exact mem_fixV_zpowers_g7m hzufix
+    exact LocalAnalysis.UniquenessCase.PartTwo.TwelveNineteen.mem_fixV_zpowers_of hzufix
   have hmem : u ∈ fixV (Subgroup.zpowers z) ⊓ commV K := Subgroup.mem_inf.mpr ⟨hux, huK⟩
   rwa [fixV_zpowers_inf_commV_eq_bot φ hK hz hz3] at hmem
 
@@ -201,7 +184,7 @@ private theorem card_commV_zpowers_ge_of_act_nontrivial_g7m {W : Type} [CommGrou
           _ = w₁.1 * w₂.1⁻¹ * d w₂.1 := by group
       rw [map_mul, map_inv, h']
       group
-    have hfix : w₁.1 * w₂.1⁻¹ ∈ fixV (Subgroup.zpowers d) := mem_fixV_zpowers_g7m hd_eq
+    have hfix : w₁.1 * w₂.1⁻¹ ∈ fixV (Subgroup.zpowers d) := LocalAnalysis.UniquenessCase.PartTwo.TwelveNineteen.mem_fixV_zpowers_of hd_eq
     have hmemK : w₁.1 * w₂.1⁻¹ ∈ commV K := mul_mem w₁.2 (inv_mem w₂.2)
     have hbot : w₁.1 * w₂.1⁻¹ ∈ (⊥ : Subgroup W) := by
       rw [← hfixK]
@@ -279,7 +262,7 @@ theorem le_card_commV_zpowers_of_mem_closure {W : Type} [CommGroup W] [Finite W]
       have hdw : d w = w := by
         by_contra hne
         exact hA ⟨K, hK, w, hw, hne⟩
-      exact mem_fixV_zpowers_g7m hdw
+      exact LocalAnalysis.UniquenessCase.PartTwo.TwelveNineteen.mem_fixV_zpowers_of hdw
     have h3d : d ^ 3 = 1 := pow_three_eq_one_of_mem_closure_g7m x hx hcomm d hd
     exact absurd (eq_one_of_forall_commV_le_fixV_g7m hW x hx hd h3d hfix) hd1
 

@@ -17,6 +17,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.PFsection8_12
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.PFsection8_13
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.PFsection8_17
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.PFsection8_18
+import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection2.PFsection2_7_11
+import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection5.PFsection5_9
+import CFSG.Mathlib.GroupTheory.Complement
 
 namespace CFSG
 end CFSG
@@ -436,33 +439,6 @@ public theorem section16MFSubgroup_subgroupOf_isHall
   rcases hMF.1 with ⟨_h, _hnormal, _hnilpotent, hhall⟩
   exact hhall
 
-/-- Convert an ambient product decomposition into a local `IsComplement'`
-statement. -/
-public theorem isComplement'_subgroupOf_of_disjoint_mul_eq_univ
-    {G : Type u} [Group G]
-    {K H R : Subgroup G} (hHK : H ≤ K) (hRK : R ≤ K)
-    (hdisj : Disjoint H R)
-    (hmul : ((K : Set G) = (H : Set G) * (R : Set G))) :
-    (H.subgroupOf K).IsComplement' (R.subgroupOf K) := by
-  refine Subgroup.isComplement'_of_disjoint_and_mul_eq_univ ?_ ?_
-  · rw [Subgroup.disjoint_def]
-    intro x hxH hxR
-    apply Subtype.ext
-    exact Subgroup.disjoint_def.mp hdisj
-      (by simpa [Subgroup.mem_subgroupOf] using hxH)
-      (by simpa [Subgroup.mem_subgroupOf] using hxR)
-  · rw [Set.eq_univ_iff_forall]
-    intro x
-    have hxprod : (x : G) ∈ (H : Set G) * (R : Set G) := by
-      rw [← hmul]
-      exact x.property
-    rcases hxprod with ⟨h, hhH, r, hrR, hhr⟩
-    refine ⟨⟨h, hHK hhH⟩, ?_, ⟨r, hRK hrR⟩, ?_, ?_⟩
-    · simpa [Subgroup.mem_subgroupOf] using hhH
-    · simpa [Subgroup.mem_subgroupOf] using hrR
-    · apply Subtype.ext
-      exact hhr
-
 /-- A Section 12 complement whose right factor is normal gives a local
 `IsComplement'`. -/
 public theorem section12ComplementIn_normal_isComplement'
@@ -517,7 +493,7 @@ public theorem coprime_card_subgroupOf_inertia_of_mf
     simpa [Hsub] using section16MFSubgroup_subgroupOf_normal hMF
   let T : Subgroup M := Section1.inertiaSubgroup Hsub θ
   have hHT : Hsub ≤ T :=
-    Section1.proposition_1_7_inertia_contains_H Hsub θ hθclass
+    Section1.subgroup_le_inertia_of_isClassFunction Hsub θ hθclass
   have hHallH : IsHallSubgroup (subgroupPrimeSet MF) Hsub :=
     section16MFSubgroup_subgroupOf_isHall hMF
   have hHallHT : IsHallSubgroup (subgroupPrimeSet MF) (Hsub.subgroupOf T) :=
@@ -723,7 +699,7 @@ public theorem quotientIsAbelian_subgroupOf_inertia_of_typeF
   let U1sub : Subgroup M := U1.subgroupOf M
   have hHT : Hsub ≤ T := by
     simpa [Hsub, T] using
-      Section1.proposition_1_7_inertia_contains_H Hsub θ hθclass
+      Section1.subgroup_le_inertia_of_isClassFunction Hsub θ hθclass
   have hcompLocal : Hsub.IsComplement' Usub := by
     simpa [Hsub, Usub] using
       section12ComplementIn_left_normal_isComplement'
@@ -779,56 +755,6 @@ public theorem uliftRepresentation_character
   exact LinearMap.trace_conj' (R := ℂ) (M := V)
     (N := ULift.{u} V) (ρ g) (ULift.moduleEquiv.symm)
 
-/-- The standardized irreducible-character witness is an honest character. -/
-public theorem isCharacter_of_isIrreducibleCharacterOnGroup
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.IsCharacter χ := by
-  rcases hχ with ⟨n, ρ, _hirr, hchar⟩
-  refine ⟨ULift.{u} (Fin n → ℂ), inferInstance, inferInstance, inferInstance,
-    uliftRepresentation (G := G) (V := Fin n → ℂ) ρ, ?_⟩
-  ext g
-  simpa [hchar] using
-    (uliftRepresentation_character (G := G) (V := Fin n → ℂ) (ρ := ρ) g).symm
-
-/-- Convert the standardized Section 12 irreducible-character witness into the
-book-style predicate used by PF Section 1. -/
-public theorem isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.IsBookIrreducibleCharacter χ := by
-  rcases hχ with ⟨n, ρ, hirr, hchar⟩
-  constructor
-  · exact isCharacter_of_isIrreducibleCharacterOnGroup ⟨n, ρ, hirr, hchar⟩
-  · rw [Section1.IsIrreducibleCharacter]
-    rw [hchar]
-    exact Section1.scalarProduct_representation_char_self (G := G) ρ hirr
-
-/-- An irreducible character has scalar square norm one. -/
-public theorem scalarProduct_self_of_isIrreducibleCharacterOnGroup
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.scalarProduct G χ χ = 1 := by
-  rcases hχ with ⟨n, ρ, hρirr, hχeq⟩
-  simpa [hχeq] using
-    Section1.scalarProduct_representation_char_self (G := G) ρ hρirr
-
-
-/-- Distinct irreducible characters are orthogonal. -/
-public theorem scalarProduct_zero_of_distinct_isIrreducibleCharacterOnGroup
-    {G : Type u} [Group G] [Finite G]
-    {χ ψ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ)
-    (hψ : Section1.IsIrreducibleCharacterOnGroup ψ)
-    (hneq : χ ≠ ψ) :
-    Section1.scalarProduct G χ ψ = 0 := by
-  exact Section1.scalarProduct_isBookIrreducible_ne χ ψ
-    (isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup hχ)
-    (isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup hψ)
-    hneq
 
 /-- Conjugating both arguments swaps the character scalar product. -/
 public theorem scalarProduct_conjugateCharacter_conjugateCharacter
@@ -847,66 +773,6 @@ public theorem scalarProduct_conjugate_left
     Section1.scalarProduct G (Section1.conjugateCharacter φ) ψ =
       star (Section1.scalarProduct G φ (Section1.conjugateCharacter ψ)) := by
   simp [Section1.scalarProduct, Section1.conjugateCharacter]
-
-/-- A signed irreducible character has scalar square norm one. -/
-public theorem scalarProduct_self_of_isSignedIrreducibleCharacter
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section3.IsSignedIrreducibleCharacter χ) :
-    Section1.scalarProduct G χ χ = 1 := by
-  rcases hχ with ⟨ε, hε, μ, hμ, rfl⟩
-  rw [Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right,
-    scalarProduct_self_of_isIrreducibleCharacterOnGroup hμ]
-  rcases hε with rfl | rfl <;> norm_num
-
-/-- A signed irreducible character has nonzero scalar product with an
-irreducible character exactly when it is that character up to sign. -/
-public theorem scalarProduct_signed_irreducible_ne_zero_iff
-    {G : Type u} [Group G] [Finite G]
-    {χ ψ : Section1.ClassFunction G}
-    (hχ : Section3.IsSignedIrreducibleCharacter χ)
-    (hψ : Section1.IsIrreducibleCharacterOnGroup ψ) :
-    Section1.scalarProduct G χ ψ ≠ 0 ↔
-      ∃ ε : ℂ, Section1.IsSign ε ∧ χ = ε • ψ := by
-  constructor
-  · intro hsp
-    rcases hχ with ⟨ε, hε, μ, hμ, rfl⟩
-    by_cases hμψ : μ = ψ
-    · exact ⟨ε, hε, by simp [hμψ]⟩
-    · have hzeroμ : Section1.scalarProduct G μ ψ = 0 :=
-        scalarProduct_zero_of_distinct_isIrreducibleCharacterOnGroup hμ hψ hμψ
-      have hzero : Section1.scalarProduct G (ε • μ) ψ = 0 := by
-        rw [Section1.scalarProduct_smul_left, hzeroμ]
-        simp
-      exact (hsp hzero).elim
-  · rintro ⟨ε, hε, hχeq⟩
-    have hself : Section1.scalarProduct G ψ ψ = 1 :=
-      scalarProduct_self_of_isIrreducibleCharacterOnGroup hψ
-    rw [hχeq, Section1.scalarProduct_smul_left, hself]
-    rcases hε with rfl | rfl <;> norm_num
-
-/-- Two signed irreducible characters with nonzero scalar product differ by a
-sign. -/
-public theorem signed_irreducible_eq_sign_smul_of_scalarProduct_ne_zero
-    {G : Type u} [Group G] [Finite G]
-    {χ ψ : Section1.ClassFunction G}
-    (hχ : Section3.IsSignedIrreducibleCharacter χ)
-    (hψ : Section3.IsSignedIrreducibleCharacter ψ)
-    (hχψ : Section1.scalarProduct G χ ψ ≠ 0) :
-    ∃ ε : ℂ, Section1.IsSign ε ∧ χ = ε • ψ := by
-  rcases hψ with ⟨δ, hδ, μ, hμ, rfl⟩
-  have hχμ : Section1.scalarProduct G χ μ ≠ 0 := by
-    intro hzero
-    apply hχψ
-    rw [Section1.scalarProduct_smul_right, hzero]
-    simp
-  rcases (scalarProduct_signed_irreducible_ne_zero_iff hχ hμ).mp hχμ with
-    ⟨ε, hε, hχeq⟩
-  rcases hδ with rfl | rfl
-  · exact ⟨ε, hε, by simpa using hχeq⟩
-  · refine ⟨-ε, ?_, ?_⟩
-    · rcases hε with rfl | rfl <;> simp [Section1.IsSign]
-    · simpa [smul_smul] using hχeq
 
 
 /-- A member of a signed orthonormal finite set has scalar product one with
@@ -928,40 +794,12 @@ public theorem scalarProduct_sum_right_of_mem_signedOrthonormalFinset
   rw [hsum_attach, Section1.scalarProduct_fintype_sum_right]
   rw [Finset.sum_eq_single ⟨β, hβ⟩]
   · simpa using
-      scalarProduct_self_of_isSignedIrreducibleCharacter (hR.1 β hβ)
+      Section5.scalarProduct_self_of_signedIrreducible_pf54 (hR.1 β hβ)
   · intro γ _hγ hγne
     have hne : (⟨β, hβ⟩ : R) ≠ γ := by
       intro hEq
       exact hγne hEq.symm
     simp [hR.2 hβ γ.property (fun hEq => hne (Subtype.ext hEq))]
-  · intro hmissing
-    exact (hmissing (Finset.mem_univ _)).elim
-
-/-- A member of a signed orthonormal finite set has scalar product one with
-the sum of that set on the left. -/
-public theorem scalarProduct_sum_left_of_mem_signedOrthonormalFinset
-    {G : Type u} [Group G] [Finite G]
-    {R : Finset (Section1.ClassFunction G)}
-    (hR : Section5.signedOrthonormalFinset R)
-    {β : Section1.ClassFunction G}
-    (hβ : β ∈ R) :
-    Section1.scalarProduct G (R.sum fun γ => γ) β = 1 := by
-  classical
-  have hsum_attach :
-      R.sum (fun γ => γ) =
-        (fun g : G => ∑ γ : R, (γ : Section1.ClassFunction G) g) := by
-    ext g
-    simpa using
-      (Finset.sum_attach R fun γ : Section1.ClassFunction G => γ g).symm
-  rw [hsum_attach, Section1.scalarProduct_fintype_sum_left]
-  rw [Finset.sum_eq_single ⟨β, hβ⟩]
-  · simpa using
-      scalarProduct_self_of_isSignedIrreducibleCharacter (hR.1 β hβ)
-  · intro γ _hγ hγne
-    have hne : γ ≠ (⟨β, hβ⟩ : R) := by
-      intro hEq
-      exact hγne hEq
-    simp [hR.2 γ.property hβ (fun hEq => hne (Subtype.ext hEq))]
   · intro hmissing
     exact (hmissing (Finset.mem_univ _)).elim
 
@@ -977,7 +815,7 @@ public theorem scalarProduct_eq_zero_of_signedOrthonormalFinset_sum_right
     (hβ : β ∈ R) :
     Section1.scalarProduct G α β = 0 := by
   by_contra hne
-  rcases signed_irreducible_eq_sign_smul_of_scalarProduct_ne_zero
+  rcases Section4.signed_irreducible_eq_sign_smul_of_scalarProduct_ne_zero_pf41
       hα (hR.1 β hβ) hne with
     ⟨ε, hε, hαeq⟩
   have hβsum : Section1.scalarProduct G β (R.sum fun γ => γ) = 1 :=
@@ -1009,11 +847,11 @@ public theorem scalarProduct_eq_zero_of_sub_conjugate_left_eq_zero
   have hrel : a + star a = 0 := by
     have hdiff' : a - Section1.scalarProduct G
         (Section1.conjugateCharacter α) ψ = 0 := by
-      simpa [a, Section5.scalarProduct_sub_left] using hdiff
+      simpa [a, Section5.scalarProduct_sub_left_pf53] using hdiff
     simpa [hbar, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using hdiff'
   have hαvirt : Theory.Character.IsVirtualCharacter α :=
     Section3.isVirtualCharacter_of_signedIrreducible_pf35 hα
-  rcases Section3.scalarProduct_isVirtualCharacter_eq_int hαvirt hψvirt with
+  rcases Section2.scalarProduct_isVirtualCharacter_eq_int hαvirt hψvirt with
     ⟨z, hz⟩
   have hstar : star a = a := by
     dsimp [a]
@@ -1022,99 +860,6 @@ public theorem scalarProduct_eq_zero_of_sub_conjugate_left_eq_zero
   have htwo : (2 : ℂ) * a = 0 := by
     simpa [hstar, two_mul] using hrel
   exact (mul_eq_zero.mp htwo).resolve_left (by norm_num)
-
-/-- Complex conjugation preserves signed irreducible characters. -/
-public theorem isSignedIrreducibleCharacter_conjugateCharacter
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section3.IsSignedIrreducibleCharacter χ) :
-    Section3.IsSignedIrreducibleCharacter
-      (Section1.conjugateCharacter χ) := by
-  rcases hχ with ⟨ε, hε, μ, hμ, rfl⟩
-  refine ⟨ε, hε, Section1.conjugateCharacter μ,
-    Section1.isIrreducibleCharacterOnGroup_conjugateCharacter hμ, ?_⟩
-  rcases hε with rfl | rfl <;>
-    ext g <;> simp [Section1.conjugateCharacter]
-
-/-- A signed irreducible character and its conjugate have the same degree. -/
-public theorem degree_conjugateCharacter_eq_of_signedIrreducible
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section3.IsSignedIrreducibleCharacter χ) :
-    Section1.degree (Section1.conjugateCharacter χ) =
-      Section1.degree χ := by
-  rcases hχ with ⟨ε, hε, μ, hμ, rfl⟩
-  rcases hε with rfl | rfl
-  · simpa using Section5.degree_conjugateCharacter_eq_of_isCharacter
-      (isCharacter_of_isIrreducibleCharacterOnGroup hμ)
-  · calc
-      Section1.degree (Section1.conjugateCharacter ((-1 : ℂ) • μ))
-          = (-1 : ℂ) *
-              Section1.degree (Section1.conjugateCharacter μ) := by
-              simp [Section1.degree_apply, Section1.conjugateCharacter]
-      _ = (-1 : ℂ) * Section1.degree μ := by
-            rw [Section5.degree_conjugateCharacter_eq_of_isCharacter
-              (isCharacter_of_isIrreducibleCharacterOnGroup hμ)]
-      _ = Section1.degree ((-1 : ℂ) • μ) := by
-            simp [Section1.degree_apply]
-
-/-- A signed irreducible character has nonzero degree. -/
-public theorem degree_ne_zero_of_signedIrreducible
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section3.IsSignedIrreducibleCharacter χ) :
-    Section1.degree χ ≠ 0 := by
-  rcases hχ with ⟨ε, hε, μ, hμ, rfl⟩
-  rcases hε with rfl | rfl
-  · simpa [Section1.degree_apply] using
-      Section3.degree_ne_zero_of_isIrreducibleCharacterOnGroup μ hμ
-  · simpa [Section1.degree_apply] using
-      neg_ne_zero.mpr
-        (Section3.degree_ne_zero_of_isIrreducibleCharacterOnGroup μ hμ)
-
-/-- A signed irreducible character is not the negative of its conjugate. -/
-public theorem conjugateCharacter_ne_neg_of_signedIrreducible
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section3.IsSignedIrreducibleCharacter χ) :
-    Section1.conjugateCharacter χ ≠ -χ := by
-  intro hEq
-  have hdegEq : Section1.degree (Section1.conjugateCharacter χ) =
-      -Section1.degree χ := by
-    simpa [Section1.degree] using congrArg Section1.degree hEq
-  have hdegConj :
-      Section1.degree (Section1.conjugateCharacter χ) =
-        Section1.degree χ :=
-    degree_conjugateCharacter_eq_of_signedIrreducible hχ
-  have hneg : Section1.degree χ = -Section1.degree χ := by
-    calc
-      Section1.degree χ = Section1.degree
-          (Section1.conjugateCharacter χ) := hdegConj.symm
-      _ = -Section1.degree χ := hdegEq
-  have htwo : (2 : ℂ) * Section1.degree χ = 0 := by
-    have hsum := congrArg (fun z => z + Section1.degree χ) hneg
-    simpa [two_mul, add_comm, add_left_comm, add_assoc] using hsum
-  have hdeg0 : Section1.degree χ = 0 := by
-    exact (mul_eq_zero.mp htwo).resolve_left (by norm_num)
-  exact degree_ne_zero_of_signedIrreducible hχ hdeg0
-
-/-- Signed irreducibles with nonzero scalar product are equal up to sign. -/
-public theorem signedIrreducible_eq_or_eq_neg_of_scalarProduct_ne_zero
-    {G : Type u} [Group G] [Finite G]
-    {χ ψ : Section1.ClassFunction G}
-    (hχ : Section3.IsSignedIrreducibleCharacter χ)
-    (hψ : Section3.IsSignedIrreducibleCharacter ψ)
-    (hsp : Section1.scalarProduct G χ ψ ≠ 0) :
-    ψ = χ ∨ ψ = -χ := by
-  rcases signed_irreducible_eq_sign_smul_of_scalarProduct_ne_zero
-      hχ hψ hsp with
-    ⟨ε, hε, hχeq⟩
-  rcases hε with rfl | rfl
-  · left
-    simpa using hχeq.symm
-  · right
-    rw [hχeq]
-    simp
 
 /-- Distinct signed irreducibles, even up to sign, are orthogonal. -/
 public theorem scalarProduct_signedIrreducible_eq_zero_of_ne_and_ne_neg
@@ -1127,31 +872,10 @@ public theorem scalarProduct_signedIrreducible_eq_zero_of_ne_and_ne_neg
     Section1.scalarProduct G χ ψ = 0 := by
   by_cases hsp : Section1.scalarProduct G χ ψ = 0
   · exact hsp
-  · rcases signedIrreducible_eq_or_eq_neg_of_scalarProduct_ne_zero
+  · rcases Section5.signedIrreducible_eq_or_eq_neg_of_scalarProduct_ne_zero_pf59
       hχ hψ hsp with hEq | hEq
     · exact False.elim (hne hEq)
     · exact False.elim (hneg hEq)
-
-/-- Scalar product `-1` forces signed irreducibles to differ by a negative
-sign. -/
-public theorem eq_neg_of_scalarProduct_eq_neg_one_signed
-    {G : Type u} [Group G] [Finite G]
-    {χ ψ : Section1.ClassFunction G}
-    (hχ : Section3.IsSignedIrreducibleCharacter χ)
-    (hψ : Section3.IsSignedIrreducibleCharacter ψ)
-    (hsp : Section1.scalarProduct G χ ψ = -1) :
-    ψ = -χ := by
-  have hne : Section1.scalarProduct G χ ψ ≠ 0 := by
-    rw [hsp]
-    norm_num
-  rcases signedIrreducible_eq_or_eq_neg_of_scalarProduct_ne_zero
-      hχ hψ hne with hEq | hEq
-  · have hself : Section1.scalarProduct G χ χ = 1 :=
-      scalarProduct_self_of_isSignedIrreducibleCharacter hχ
-    have hcontra : (1 : ℂ) = -1 := by
-      simpa [hEq, hself] using hsp
-    norm_num at hcontra
-  · exact hEq
 
 /-- A two-element signed support whose sum is anti-invariant under conjugation
 has the form `α - ᾱ` from the viewpoint of any of its members. -/
@@ -1219,11 +943,11 @@ public theorem signedOrthonormalPair_sum_eq_sub_conjugate_of_skew
       have hcontra : (1 : ℂ) = -1 := hsp_target_a.symm.trans hbad
       norm_num at hcontra
     have hconja_ne_nega : Section1.conjugateCharacter a ≠ -a :=
-      conjugateCharacter_ne_neg_of_signedIrreducible haSigned
+      Section5.conjugateCharacter_ne_neg_of_signedIrreducible_pf59 haSigned
     have hconjaSigned :
         Section3.IsSignedIrreducibleCharacter
           (Section1.conjugateCharacter a) :=
-      isSignedIrreducibleCharacter_conjugateCharacter haSigned
+      Section5.isSignedIrreducibleCharacter_conjugateCharacter_pf59 haSigned
     have hsp_a_conja :
         Section1.scalarProduct G a (Section1.conjugateCharacter a) = 0 :=
       scalarProduct_signedIrreducible_eq_zero_of_ne_and_ne_neg
@@ -1250,7 +974,7 @@ public theorem signedOrthonormalPair_sum_eq_sub_conjugate_of_skew
         (Section1.scalarProduct_star_swap (G := G)
           (phi := Section1.conjugateCharacter a) (psi := b)).symm
     have hb_eq : b = -Section1.conjugateCharacter a :=
-      eq_neg_of_scalarProduct_eq_neg_one_signed
+      Section5.eq_neg_of_scalarProduct_eq_neg_one_signed_pf59
         hconjaSigned hbSigned hsp_conja_b
     calc
       target = a + b := htarget_pair
@@ -1272,7 +996,7 @@ public theorem disjoint_of_orthogonalFinsets_of_signed_left
   intro φ hφR hφQ
   have hzero : Section1.scalarProduct G φ φ = 0 := horth hφR hφQ
   have hone : Section1.scalarProduct G φ φ = 1 :=
-    scalarProduct_self_of_isSignedIrreducibleCharacter (hR.1 φ hφR)
+    Section5.scalarProduct_self_of_signedIrreducible_pf54 (hR.1 φ hφR)
   simp [hone] at hzero
 
 /-- Orthogonality of finite supports is symmetric. -/
@@ -1472,215 +1196,6 @@ public theorem scalarProduct_restrict_inducedCF_principal_eq_zero
   rw [hres]
   exact hscaled
 
-/-- The principal multiplicity in the restriction of a character is a natural
-number. -/
-public theorem scalarProduct_restriction_principalCharacter_nat
-    {G : Type u} [Group G] [Finite G]
-    (K : Subgroup G) [Finite K]
-    (ψ : Section1.ClassFunction G) (hψ : Section1.IsCharacter ψ) :
-    ∃ m : ℕ,
-      Section1.scalarProduct K (Section1.subgroupRestriction K ψ)
-        (Section1.principalCharacter K) = (m : ℂ) := by
-  rcases hψ with ⟨V, _hadd, _hmod, _hfd, ρ, hψeq⟩
-  let ρK : Representation ℂ K V := ρ.comp K.subtype
-  have hres : Section1.subgroupRestriction K ψ = ρK.character := by
-    rw [hψeq]
-    rfl
-  have hprincipal :
-      Section1.principalCharacter K =
-        (Representation.trivial ℂ K ℂ).character := by
-    ext k
-    simp [Section1.principalCharacter, Representation.character, Representation.trivial]
-  refine ⟨Module.finrank ℂ
-      (Representation.IntertwiningMap (Representation.trivial ℂ K ℂ) ρK), ?_⟩
-  rw [hres, hprincipal]
-  exact Section1.scalarProduct_representation_char_eq_finrank
-    (Representation.trivial ℂ K ℂ) ρK
-
-/-- A representation-theoretic irreducible class function gives a book-style
-irreducible character after forgetting the conjugacy-class wrapper. -/
-public theorem isBookIrreducibleCharacter_of_representation_irreducible
-    {G : Type u} [Group G] [Finite G]
-    (χ : Theory.Character.ConjClassFunction G)
-    (hχ : Theory.Character.IsIrreducibleConjCharacter χ) :
-    Section1.IsBookIrreducibleCharacter (Section1.ofConjClassFunction χ) := by
-  rcases hχ with ⟨hchar, hirr⟩
-  constructor
-  · rcases hchar with ⟨n, ρ, hχeq⟩
-    refine ⟨ULift.{u} (Fin n → ℂ), inferInstance, inferInstance, inferInstance,
-      uliftRepresentation (G := G) (V := Fin n → ℂ) ρ, ?_⟩
-    ext g
-    rw [Section1.ofConjClassFunction, hχeq]
-    exact (uliftRepresentation_character
-      (G := G) (V := Fin n → ℂ) (ρ := ρ) g).symm
-  · rw [Section1.IsIrreducibleCharacter]
-    rw [Section1.scalarProduct_ofConjClassFunction]
-    exact hirr
-
-/-- Decompose any character as a finite nonnegative integer combination of the
-irreducible characters. -/
-public theorem character_irreducible_decomposition_all
-    {G : Type u} [Group G] [Finite G]
-    (φ : Section1.ClassFunction G)
-    (hφchar : Section1.IsCharacter φ) :
-    ∃ ι : Type, ∃ _ : Fintype ι, ∃ _ : DecidableEq ι,
-      ∃ e : ι → ℕ, ∃ ψ : ι → Section1.ClassFunction G,
-        (∀ i : ι, Section1.IsBookIrreducibleCharacter (ψ i)) ∧
-        Pairwise (fun i j : ι => ψ i ≠ ψ j) ∧
-        φ = Section1.weightedFamilySum (fun i => (e i : ℂ)) ψ := by
-  classical
-  have hφclass : Section1.IsClassFunction φ :=
-    Section1.isCharacter_isClassFunction φ hφchar
-  rcases Theory.Character.irreducible_characters_form_basis (G := G) with
-    ⟨ι, hι, χ, hχ, b, hb⟩
-  let : Fintype ι := hι
-  let : DecidableEq ι := Classical.decEq ι
-  let ψ : ι → Section1.ClassFunction G :=
-    fun i => Section1.ofConjClassFunction (χ i)
-  have hψbook : ∀ i : ι, Section1.IsBookIrreducibleCharacter (ψ i) := by
-    intro i
-    exact isBookIrreducibleCharacter_of_representation_irreducible
-      (χ i) (hχ.1 i)
-  let e : ι → ℕ := fun i => Classical.choose
-    (Section1.scalarProduct_character_character_eq_nat φ (ψ i)
-      hφchar (hψbook i).1)
-  have he : ∀ i : ι,
-      Section1.scalarProduct G φ (ψ i) = (e i : ℂ) := by
-    intro i
-    exact Classical.choose_spec
-      (Section1.scalarProduct_character_character_eq_nat φ (ψ i)
-        hφchar (hψbook i).1)
-  have hPhi_sum :
-      Section1.toConjClassFunction φ hφclass =
-        ∑ i : ι, (e i : ℂ) • χ i := by
-    calc
-      Section1.toConjClassFunction φ hφclass =
-          ∑ i : ι, b.repr (Section1.toConjClassFunction φ hφclass) i • b i := by
-            rw [Module.Basis.sum_repr]
-      _ = ∑ i : ι, (e i : ℂ) • χ i := by
-            refine Finset.sum_congr rfl ?_
-            intro i _hi
-            rw [hb i]
-            congr 1
-            rw [Section1.representation_basis_repr_eq_inner hχ b hb]
-            rw [Section1.representation_inner_toConjClassFunction_right]
-            exact he i
-  refine ⟨ι, hι, Classical.decEq ι, e, ψ, hψbook, ?_, ?_⟩
-  · intro i j hij hψeq
-    apply hij
-    apply hχ.2.2
-    ext c
-    rcases ConjClasses.exists_rep c with ⟨g, rfl⟩
-    exact congrFun hψeq g
-  · ext g
-    have hg := congrFun hPhi_sum (ConjClasses.mk g)
-    have hg' : φ g = ∑ i : ι, (e i : ℂ) * ψ i g := by
-      simpa [ψ, Section1.toConjClassFunction_apply,
-        Section1.ofConjClassFunction] using hg
-    have hsum_eq :
-        (∑ i : ι, (e i : ℂ) * ψ i g) =
-          Section1.weightedFamilySum (fun i => (e i : ℂ)) ψ g := by
-      unfold Section1.weightedFamilySum
-      apply Finset.sum_congr
-      · ext i
-        simp
-      · intro i _hi
-        rfl
-    exact hg'.trans hsum_eq
-
-/-- A nonzero character has a decomposition using only irreducible constituents
-with positive multiplicities. -/
-public theorem exists_positive_irreducible_decomposition_of_character
-    {G : Type u} [Group G] [Finite G]
-    (φ : Section1.ClassFunction G)
-    (hφchar : Section1.IsCharacter φ)
-    (hφne : φ ≠ 0) :
-    ∃ ι : Type, ∃ _ : Fintype ι, ∃ _ : DecidableEq ι,
-      ∃ e : ι → ℕ, ∃ ψ : ι → Section1.ClassFunction G, ∃ _i0 : ι,
-        (∀ i : ι, 0 < e i) ∧
-        (∀ i : ι, Section1.IsBookIrreducibleCharacter (ψ i)) ∧
-        Pairwise (fun i j : ι => ψ i ≠ ψ j) ∧
-        φ = Section1.weightedFamilySum (fun i => (e i : ℂ)) ψ := by
-  classical
-  rcases character_irreducible_decomposition_all φ hφchar with
-    ⟨β, hβ, hβdec, e0, ψ0, hψ0, hpair0, hdecomp0⟩
-  let : Fintype β := hβ
-  let : DecidableEq β := hβdec
-  have hex : ∃ i : β, e0 i ≠ 0 := by
-    by_contra hnone
-    have hallzero : ∀ i : β, e0 i = 0 := by
-      intro i
-      by_contra hi
-      exact hnone ⟨i, hi⟩
-    apply hφne
-    rw [hdecomp0]
-    ext g
-    simp [Section1.weightedFamilySum, hallzero]
-  let s : Finset β := Finset.univ.filter fun i => e0 i ≠ 0
-  let γ : Type := {i : β // i ∈ s}
-  let : Fintype γ := inferInstance
-  let : DecidableEq γ := inferInstance
-  let e : γ → ℕ := fun i => e0 i.1
-  let ψ : γ → Section1.ClassFunction G := fun i => ψ0 i.1
-  rcases hex with ⟨i, hi⟩
-  let i0 : γ := ⟨i, by simp [s, hi]⟩
-  refine ⟨γ, inferInstance, inferInstance, e, ψ, i0, ?_, ?_, ?_, ?_⟩
-  · intro i
-    have hi_mem : i.1 ∈ Finset.univ.filter (fun i : β => e0 i ≠ 0) := by
-      change i.1 ∈ s
-      exact i.2
-    exact Nat.pos_of_ne_zero (Finset.mem_filter.mp hi_mem).2
-  · intro i
-    exact hψ0 i.1
-  · intro i j hij hψeq
-    exact hpair0 (fun h => hij (Subtype.ext h)) hψeq
-  · rw [hdecomp0]
-    ext g
-    let f : β → ℂ := fun i => (e0 i : ℂ) * ψ0 i g
-    have hsub :
-        (∑ x : γ, (e x : ℂ) * ψ x g) =
-          ∑ x ∈ (Finset.univ.filter fun i : β => e0 i ≠ 0), f x := by
-      simpa [γ, e, ψ, f, s] using
-        (Finset.sum_attach
-          (s := (Finset.univ.filter fun i : β => e0 i ≠ 0))
-          (f := f))
-    have hfilter :
-        ∑ x ∈ (Finset.univ.filter fun i : β => e0 i ≠ 0), f x =
-          ∑ x : β, f x := by
-      rw [Finset.sum_filter]
-      refine Finset.sum_congr rfl ?_
-      intro x _hx
-      by_cases hx : e0 x ≠ 0
-      · simp [hx, f]
-      · have hx0 : e0 x = 0 := by exact not_not.mp hx
-        simp [hx0, f]
-    have hsum :
-        (∑ x : γ, (e x : ℂ) * ψ x g) = ∑ x : β, f x :=
-      hsub.trans hfilter
-    have hfull :
-        (@Finset.sum β ℂ _ (@Finset.univ β (Fintype.ofFinite β)) f) =
-          @Finset.sum γ ℂ _ (@Finset.univ γ (Fintype.ofFinite γ))
-            (fun x => (e x : ℂ) * ψ x g) := by
-      have hlocal_beta :
-          (∑ x : β, f x) =
-            @Finset.sum β ℂ _ (@Finset.univ β (Fintype.ofFinite β)) f := by
-        apply Finset.sum_congr
-        · ext x
-          simp
-        · intro x _hx
-          rfl
-      have hlocal_gamma :
-          (∑ x : γ, (e x : ℂ) * ψ x g) =
-            @Finset.sum γ ℂ _ (@Finset.univ γ (Fintype.ofFinite γ))
-              (fun x => (e x : ℂ) * ψ x g) := by
-        apply Finset.sum_congr
-        · ext x
-          simp
-        · intro x _hx
-          rfl
-      exact hlocal_beta.symm.trans (hsum.symm.trans hlocal_gamma)
-    simpa [Section1.weightedFamilySum, e, ψ, f] using hfull
-
 /-- The induced character from `H` to the inertia subgroup of a book irreducible
 character is nonzero. -/
 public theorem inducedToInertia_ne_zero_of_isBookIrreducible
@@ -1693,7 +1208,7 @@ public theorem inducedToInertia_ne_zero_of_isBookIrreducible
       (Section1.subgroupOfClassFunction θ) ≠ 0 := by
   let T : Subgroup G := Section1.inertiaSubgroup H θ
   have _hHT : H ≤ T := by
-    simpa [T] using Section1.proposition_1_7_inertia_contains_H H θ hθclass
+    simpa [T] using Section1.subgroup_le_inertia_of_isClassFunction H θ hθclass
   intro hzero
   have hdeg_zero :
       Section1.degree (Section1.inducedCF (H.subgroupOf T)
@@ -1732,7 +1247,7 @@ public theorem exists_positive_irreducible_decomposition_inducedToInertia
           Section1.weightedFamilySum (fun i => (e i : ℂ)) ψ := by
   let T : Subgroup G := Section1.inertiaSubgroup H θ
   have _hHT : H ≤ T := by
-    simpa [T] using Section1.proposition_1_7_inertia_contains_H H θ hθclass
+    simpa [T] using Section1.subgroup_le_inertia_of_isClassFunction H θ hθclass
   have hsubBook : Section1.IsBookIrreducibleCharacter
       (Section1.subgroupOfClassFunction (T := T) θ) := by
     simpa [T] using
@@ -1749,7 +1264,7 @@ public theorem exists_positive_irreducible_decomposition_inducedToInertia
     simpa [T] using
       inducedToInertia_ne_zero_of_isBookIrreducible H θ hθclass hθirr
   simpa [T] using
-    exists_positive_irreducible_decomposition_of_character
+    Section1.exists_positive_irreducible_decomposition_of_character
       (Section1.inducedCF (H.subgroupOf T)
         (Section1.subgroupOfClassFunction (T := T) θ))
       hφchar hφne
@@ -1803,9 +1318,9 @@ public theorem constituentSetData_scalarProduct_left_mem
       (Finset.sum_attach SX fun ψ : Section1.ClassFunction L => ψ l).symm
   rw [hsum, hsum_attach, Section1.scalarProduct_fintype_sum_left]
   rw [Finset.sum_eq_single ⟨φ, hφ⟩]
-  · exact scalarProduct_self_of_isIrreducibleCharacterOnGroup (hirr φ hφ)
+  · exact Section1.scalarProduct_irreducibleCharacter_self (hirr φ hφ)
   · intro ψ _hψ hψne
-    exact scalarProduct_zero_of_distinct_isIrreducibleCharacterOnGroup
+    exact Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne
       (hirr ψ ψ.property) (hirr φ hφ) (by
         intro hEq
         have hψeq : ψ = (⟨φ, hφ⟩ : SX) := Subtype.ext hEq
@@ -1851,7 +1366,7 @@ public theorem constituentSetData_scalarProduct_left_eq_zero_of_not_mem
   rw [hsum, hsum_attach, Section1.scalarProduct_fintype_sum_left]
   rw [Finset.sum_eq_zero]
   intro φ _hφ
-  exact scalarProduct_zero_of_distinct_isIrreducibleCharacterOnGroup
+  exact Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne
     (hirr φ φ.property) hψirr (by
       intro hEq
       exact hψnot (by simpa [hEq] using φ.property))
@@ -1948,18 +1463,18 @@ public theorem constituentSetData_restriction_principal_eq_zero_of_sum_eq_zero
   classical
   rcases hSX with ⟨_hne, hirr, hsum, _hdeg⟩
   let m : SX → ℕ := fun φ => Classical.choose
-    (scalarProduct_restriction_principalCharacter_nat H
+    (Section1.scalarProduct_restriction_principalCharacter_nat H
       (φ : Section1.ClassFunction L)
-      (isCharacter_of_isIrreducibleCharacterOnGroup (hirr φ φ.property)))
+      (Section1.isCharacter_of_isIrreducibleCharacterOnGroup (hirr φ φ.property)))
   have hm : ∀ φ : SX,
       Section1.scalarProduct H
         (Section1.subgroupRestriction H (φ : Section1.ClassFunction L))
         (Section1.principalCharacter H) = (m φ : ℂ) := by
     intro φ
     exact Classical.choose_spec
-      (scalarProduct_restriction_principalCharacter_nat H
+      (Section1.scalarProduct_restriction_principalCharacter_nat H
         (φ : Section1.ClassFunction L)
-        (isCharacter_of_isIrreducibleCharacterOnGroup (hirr φ φ.property)))
+        (Section1.isCharacter_of_isIrreducibleCharacterOnGroup (hirr φ φ.property)))
   have hsp_sum :
       Section1.scalarProduct H (Section1.subgroupRestriction H χ)
         (Section1.principalCharacter H) =
@@ -2023,43 +1538,6 @@ public theorem constituentSetData_induced_nonprincipal_orthogonal
     (Section1.inducedCF H θ) SX hSX
     (scalarProduct_restrict_inducedCF_principal_eq_zero H θ hθirr hθne)
 
-/-- Convert the book-style irreducible-character package used by Section 1 into
-the standardized irreducible-character witness used by Section 12. -/
-public theorem isIrreducibleCharacterOnGroup_of_isBookIrreducibleCharacter
-    {G : Type u} [Group G] [Finite G]
-    (χ : Section1.ClassFunction G)
-    (hχ : Section1.IsBookIrreducibleCharacter χ) :
-    Section1.IsIrreducibleCharacterOnGroup χ := by
-  rcases Section1.isBookIrreducibleCharacter_representation_witness_irreducible
-      χ hχ with
-    ⟨V, _hadd, _hmod, _hfd, ρ, hρchar, hρirr⟩
-  rw [hρchar]
-  exact Section1.isIrreducibleCharacterOnGroup_of_representation ρ hρirr
-
-/-- Convert the Section 1 group-character irreducibility package to the
-conjugacy-class irreducibility package used by the representation basis. -/
-public theorem representation_isIrreducibleCharacter_toConjClassFunction
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Theory.Character.IsIrreducibleConjCharacter
-      (Section1.toConjClassFunction χ
-        (Section1.isCharacter_isClassFunction χ
-          (isCharacter_of_isIrreducibleCharacterOnGroup hχ))) := by
-  let hχclass : Section1.IsClassFunction χ :=
-    Section1.isCharacter_isClassFunction χ
-      (isCharacter_of_isIrreducibleCharacterOnGroup hχ)
-  constructor
-  · rcases hχ with ⟨n, ρ, _hρirr, hχeq⟩
-    refine ⟨n, ρ, ?_⟩
-    exact Section1.toConjClassFunction_eq_of_apply χ hχclass
-      (Theory.Character.characterClassFunction ρ) (by
-        intro g
-        rw [hχeq]
-        rfl)
-  · rw [Section1.classFunctionInner_toConjClassFunction]
-    exact scalarProduct_self_of_isIrreducibleCharacterOnGroup hχ
-
 /-- Decompose an arbitrary class function as a finite complex linear
 combination of irreducible characters.  This is the class-function analogue of
 `character_irreducible_decomposition_all`, with complex rather than natural
@@ -2086,7 +1564,7 @@ public theorem classFunction_irreducible_decomposition_all
     fun i => b.repr (Section1.toConjClassFunction φ hφclass) i
   have hψirr : ∀ i : ι, Section1.IsIrreducibleCharacterOnGroup (ψ i) := by
     intro i
-    exact isIrreducibleCharacterOnGroup_of_isBookIrreducibleCharacter
+    exact Section1.isIrreducibleCharacterOnGroup_of_isBookIrreducibleCharacter
       (ψ i)
       (Section1.isBookIrreducibleCharacter_of_representation_irreducible
         (χ i) (hχ.1 i))
@@ -2102,7 +1580,7 @@ public theorem classFunction_irreducible_decomposition_all
     intro χ0 hχ0irr
     let hχ0class : Section1.IsClassFunction χ0 :=
       Section1.isCharacter_isClassFunction χ0
-        (isCharacter_of_isIrreducibleCharacterOnGroup hχ0irr)
+        (Section1.isCharacter_of_isIrreducibleCharacterOnGroup hχ0irr)
     have hχ0rep : Theory.Character.IsIrreducibleConjCharacter
         (Section1.toConjClassFunction χ0 hχ0class) :=
       representation_isIrreducibleCharacter_toConjClassFunction hχ0irr
@@ -2194,7 +1672,7 @@ public theorem constituentSetData_of_familySum_bookIrreducible
     (hinj : Function.Injective φ) :
     constituentSetData χ (Finset.univ.image φ) :=
   constituentSetData_of_familySum χ φ hχ
-    (fun i => isIrreducibleCharacterOnGroup_of_isBookIrreducibleCharacter
+    (fun i => Section1.isIrreducibleCharacterOnGroup_of_isBookIrreducibleCharacter
       (φ i) (hirr i))
     hdeg hinj
 
@@ -2245,9 +1723,9 @@ public theorem constituentSetData_of_typeF_theta
     simpa [Hsub] using section16MFSubgroup_subgroupOf_normal hMF
   have hθclass : Section1.IsClassFunction θ :=
     Section1.isCharacter_isClassFunction θ
-      (isCharacter_of_isIrreducibleCharacterOnGroup hθirr)
+      (Section1.isCharacter_of_isIrreducibleCharacterOnGroup hθirr)
   have hθbook : Section1.IsBookIrreducibleCharacter θ :=
-    isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup hθirr
+    Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup hθirr
   rcases exists_positive_irreducible_decomposition_inducedToInertia
       Hsub θ hθclass hθbook with
     ⟨ι, hι, hιdec, e, ψ, i0, hepos, hψirr, hψdistinct, hdecompT⟩
@@ -2270,7 +1748,7 @@ public theorem constituentSetData_of_typeF_theta
   have hcop : Nat.Coprime (Nat.card Hsub) (Subgroup.index (Hsub.subgroupOf T)) := by
     simpa [Hsub, T] using
       coprime_card_subgroupOf_inertia_of_mf hMF θ hθclass
-  rcases Section1.proposition_1_7_a Hsub θ hθclass hθbook e ψ χfam
+  rcases Section1.isaacs_theorem_6_11_clifford_correspondence Hsub θ hθclass hθbook e ψ χfam
       hepos hψirr hψdistinct hdecompT hχdef with
     ⟨hχdistinct, hχirr, _hweighted⟩
   rcases Section1.proposition_1_7_c Hsub θ hθclass hθbook e ψ χfam i0
@@ -2310,9 +1788,9 @@ public theorem constituentSetData_of_typeF_theta_with_restriction_eq
     simpa [Hsub] using section16MFSubgroup_subgroupOf_normal hMF
   have hθclass : Section1.IsClassFunction θ :=
     Section1.isCharacter_isClassFunction θ
-      (isCharacter_of_isIrreducibleCharacterOnGroup hθirr)
+      (Section1.isCharacter_of_isIrreducibleCharacterOnGroup hθirr)
   have hθbook : Section1.IsBookIrreducibleCharacter θ :=
-    isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup hθirr
+    Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup hθirr
   rcases exists_positive_irreducible_decomposition_inducedToInertia
       Hsub θ hθclass hθbook with
     ⟨ι, hι, hιdec, e, ψ, i0, hepos, hψirr, hψdistinct, hdecompT⟩
@@ -2335,7 +1813,7 @@ public theorem constituentSetData_of_typeF_theta_with_restriction_eq
   have hcop : Nat.Coprime (Nat.card Hsub) (Subgroup.index (Hsub.subgroupOf T)) := by
     simpa [Hsub, T] using
       coprime_card_subgroupOf_inertia_of_mf hMF θ hθclass
-  rcases Section1.proposition_1_7_a Hsub θ hθclass hθbook e ψ χfam
+  rcases Section1.isaacs_theorem_6_11_clifford_correspondence Hsub θ hθclass hθbook e ψ χfam
       hepos hψirr hψdistinct hdecompT hχdef with
     ⟨hχdistinct, hχirr, _hweighted⟩
   rcases Section1.proposition_1_7_c Hsub θ hθclass hθbook e ψ χfam i0
@@ -2370,7 +1848,7 @@ public theorem constituentSetData_of_typeF_theta_with_restriction_eq
     intro i j
     rw [hχdef i, hχdef j]
     exact subgroupRestriction_inducedCF_eq_of_subgroupRestriction_eq
-      Hsub T (Section1.proposition_1_7_inertia_contains_H Hsub θ hθclass)
+      Hsub T (Section1.subgroup_le_inertia_of_isClassFunction Hsub θ hθclass)
       (ψ i) (ψ j) ((hψres i).trans (hψres j).symm)
   let SX : Finset (Section1.ClassFunction M) :=
     (@Finset.univ ι (Fintype.ofFinite ι)).image χfam
@@ -2398,20 +1876,6 @@ public theorem constituentSetData_of_typeF_theta_with_restriction_eq
     ∀ α : Section1.ClassFunction L,
       Section5.integerSpanOn S Section5.puncturedSet α →
         Section2.CFOn L A α ∧ τ α = Section2.dadeTransform R hAL α
-
-/-- If a class function is supported on a smaller set, it is supported on any
-larger set. -/
-public theorem CFOn_mono
-    {G : Type u} [Group G]
-    {L : Subgroup G}
-    {A B : Set G}
-    {α : Section1.ClassFunction L}
-    (hAB : A ⊆ B)
-    (hα : Section2.CFOn L A α) :
-    Section2.CFOn L B α := by
-  refine ⟨hα.1, ?_⟩
-  intro l hlB
-  exact hα.2 l (fun hlA => hlB (hAB hlA))
 
 /-- The PF `(8.14)` tilde set is the Dade support for the same local
 complement data. -/
@@ -2475,21 +1939,6 @@ public theorem dadeTransform_smul
   · simp [Section2.dadeTransform, hg]
   · simp [Section2.dadeTransform, hg]
 
-/-- Dade transforms commute with addition. -/
-public theorem dadeTransform_add
-    {G : Type u} [Group G]
-    {A : Set G} {L : Subgroup G}
-    (R : G → Subgroup G)
-    (hAL : ∀ a : G, a ∈ A → a ∈ L)
-    (α β : Section1.ClassFunction L) :
-    Section2.dadeTransform R hAL (α + β) =
-      Section2.dadeTransform R hAL α + Section2.dadeTransform R hAL β := by
-  classical
-  ext g
-  by_cases hg : ∃ a ∈ A, ∃ h ∈ R a, Section2.conjugateIn g (a * h)
-  · simp [Section2.dadeTransform, hg]
-  · simp [Section2.dadeTransform, hg]
-
 /-- The Dade transform as a complex-linear map.  This is the Lean analogue of
 the source notation `FT_DadeF`: once the Dade subgroup function `R` and the
 membership proof `A ⊆ L` are fixed, the transform is linear in the class
@@ -2501,7 +1950,7 @@ function. -/
     (hAL : ∀ a : G, a ∈ A → a ∈ L) :
     Section1.ClassFunction L →ₗ[ℂ] Section1.ClassFunction G where
   toFun := Section2.dadeTransform R hAL
-  map_add' := dadeTransform_add R hAL
+  map_add' := Section2.dadeTransform_add R hAL
   map_smul' := dadeTransform_smul R hAL
 
 public theorem dadeTransformLinear_apply
@@ -2522,21 +1971,6 @@ public theorem dadeIsometryRelativeToTypeIASet_of_hypothesis2
     dadeIsometryRelativeToTypeIASet L H R
       (dadeTransformLinear R h22.subset_L) := by
   exact ⟨h22, h22.subset_L, fun _α _hα => rfl⟩
-
-/-- Dade transforms commute with complex conjugation. -/
-public theorem conjugateCharacter_dadeTransform
-    {G : Type u} [Group G]
-    {A : Set G} {L : Subgroup G}
-    (R : G → Subgroup G)
-    (hAL : ∀ a : G, a ∈ A → a ∈ L)
-    (α : Section1.ClassFunction L) :
-    Section1.conjugateCharacter (Section2.dadeTransform R hAL α) =
-      Section2.dadeTransform R hAL (Section1.conjugateCharacter α) := by
-  classical
-  ext g
-  by_cases hg : ∃ a ∈ A, ∃ h ∈ R a, Section2.conjugateIn g (a * h)
-  · simp [Section2.dadeTransform, hg, Section1.conjugateCharacter]
-  · simp [Section2.dadeTransform, hg, Section1.conjugateCharacter]
 
 /-- A transform recorded in `dadeTransformDefinedOnFamily` is supported on the
 corresponding Dade support. -/
@@ -2625,55 +2059,6 @@ public theorem dadeTransformDefinedOnFamily_of_dadeIsometry
   intro α hα
   exact ⟨hCF α hα, hτeq α (hCF α hα)⟩
 
-/-- Integral multiples of virtual characters are virtual characters. -/
-public theorem isVirtualCharacter_zsmul
-    {G : Type u} [Group G] [Finite G]
-    (n : ℤ) {χ : Section1.ClassFunction G}
-    (hχ : Theory.Character.IsVirtualCharacter χ) :
-    Theory.Character.IsVirtualCharacter (n • χ) := by
-  classical
-  rcases hχ with ⟨r, m, k, ρ, rfl⟩
-  refine ⟨r, fun i => n * m i, k, ρ, ?_⟩
-  ext g
-  simp [Theory.Character.virtualCharacterOfRepresentations, Finset.mul_sum, mul_assoc]
-
-/-- Finite sums of virtual characters are virtual characters. -/
-public theorem isVirtualCharacter_finset_sum
-    {G : Type u} [Group G] [Finite G]
-    {ι : Type*} (s : Finset ι) (Φ : ι → Section1.ClassFunction G)
-    (hΦ : ∀ i ∈ s, Theory.Character.IsVirtualCharacter (Φ i)) :
-    Theory.Character.IsVirtualCharacter (Finset.sum s Φ) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-      refine ⟨0, (fun i => nomatch i), (fun i => nomatch i), (fun i => nomatch i), ?_⟩
-      ext g
-      simp [Theory.Character.virtualCharacterOfRepresentations]
-  | @insert a s ha ih =>
-      have ha' : Theory.Character.IsVirtualCharacter (Φ a) := hΦ a (Finset.mem_insert_self a s)
-      have hs' : Theory.Character.IsVirtualCharacter (Finset.sum s Φ) := by
-        refine ih ?_
-        intro i hi
-        exact hΦ i (Finset.mem_insert_of_mem hi)
-      simpa [Finset.sum_insert ha] using Section3.isVirtualCharacter_add ha' hs'
-
-/-- Integral coefficient vectors in virtual characters evaluate to virtual
-characters. -/
-public theorem isVirtualCharacter_evalCoeff
-    {G : Type u} [Group G] [Finite G]
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (μ : ι → Section1.ClassFunction G)
-    (hμ : ∀ i, Theory.Character.IsVirtualCharacter (μ i))
-    (v : Section1.CoeffVector ι) :
-    Theory.Character.IsVirtualCharacter (Section1.evalCoeff μ v) := by
-  classical
-  rw [Section1.evalCoeff]
-  refine isVirtualCharacter_finset_sum (Finset.univ : Finset ι)
-    (fun i => ((v i : ℤ) : ℂ) • μ i) ?_
-  intro i _hi
-  rw [Int.cast_smul_eq_zsmul ℂ]
-  exact isVirtualCharacter_zsmul (v i) (hμ i)
-
 /-- Every element of the integral span of a virtual-character family is a
 virtual character. -/
 public theorem isVirtualCharacter_of_integerSpan
@@ -2685,63 +2070,8 @@ public theorem isVirtualCharacter_of_integerSpan
     (hα : Section5.integerSpan S α) :
     Theory.Character.IsVirtualCharacter α := by
   rcases hα with ⟨v, rfl⟩
-  exact isVirtualCharacter_evalCoeff (fun X : S => (X : Section1.ClassFunction G))
+  exact Section5.isVirtualCharacter_evalCoeff_pf56 (fun X : S => (X : Section1.ClassFunction G))
     (fun X => hS X X.property) v
-
-/-- A member of a finite family belongs to its integral span. -/
-public theorem integerSpan_of_mem
-    {G : Type u} [Group G]
-    (S : Finset (Section1.ClassFunction G))
-    {χ : Section1.ClassFunction G}
-    (hχ : χ ∈ S) :
-    Section5.integerSpan S χ := by
-  classical
-  refine ⟨Section1.basisVector ⟨χ, hχ⟩, ?_⟩
-  ext g
-  rw [Section1.evalCoeff, Finset.sum_eq_single ⟨χ, hχ⟩]
-  · simp [Section1.basisVector]
-  · intro x _hx hxne
-    simp [Section1.basisVector, hxne]
-  · intro hmem
-    exact (hmem (Finset.mem_univ _)).elim
-
-/-- Monotonicity of the integral span with respect to the generating family. -/
-public theorem integerSpan_mono
-    {G : Type u} [Group G]
-    {S1 S2 : Finset (Section1.ClassFunction G)}
-    (hsub : S1 ⊆ S2)
-    {χ : Section1.ClassFunction G} :
-    Section5.integerSpan S1 χ → Section5.integerSpan S2 χ := by
-  classical
-  rintro ⟨v, rfl⟩
-  let w : Section1.CoeffVector S2 := fun y =>
-    if hy : (y : Section1.ClassFunction G) ∈ S1 then v ⟨y, hy⟩ else 0
-  refine ⟨w, ?_⟩
-  ext g
-  have hsum := Finset.sum_subset
-      (s₁ := S1) (s₂ := S2)
-      (f := fun y : Section1.ClassFunction G =>
-        (((if hy : y ∈ S1 then v ⟨y, hy⟩ else 0 : Int) : ℂ) * y g))
-      hsub
-      (by
-        intro y _hyS2 hyS1
-        simp [hyS1])
-  simpa +contextual [Section1.evalCoeff, w, smul_eq_mul, ← S1.sum_attach,
-    ← S2.sum_attach] using hsum
-
-/-- Integral spans are closed under addition. -/
-public theorem integerSpan_add
-    {G : Type u} [Group G]
-    {S : Finset (Section1.ClassFunction G)}
-    {φ ψ : Section1.ClassFunction G} :
-    Section5.integerSpan S φ →
-      Section5.integerSpan S ψ →
-        Section5.integerSpan S (φ + ψ) := by
-  classical
-  rintro ⟨v, rfl⟩ ⟨w, rfl⟩
-  refine ⟨v + w, ?_⟩
-  ext g
-  simp [Section1.evalCoeff, Finset.sum_add_distrib, add_mul]
 
 /-- Integral spans contain zero. -/
 public theorem integerSpan_zero
@@ -2749,19 +2079,6 @@ public theorem integerSpan_zero
     (S : Finset (Section1.ClassFunction G)) :
     Section5.integerSpan S (0 : Section1.ClassFunction G) := by
   exact ⟨0, by simp [Section1.evalCoeff]⟩
-
-/-- Integral spans are closed under integral scalar multiplication. -/
-public theorem integerSpan_zsmul
-    {G : Type u} [Group G]
-    {S : Finset (Section1.ClassFunction G)}
-    {φ : Section1.ClassFunction G} (z : Int) :
-    Section5.integerSpan S φ →
-      Section5.integerSpan S ((z : ℂ) • φ) := by
-  classical
-  rintro ⟨v, rfl⟩
-  refine ⟨z • v, ?_⟩
-  ext g
-  simp [Section1.evalCoeff, Finset.mul_sum, mul_assoc]
 
 /-- If every generator of `U` is in the integral span of `S`, then every
 integral combination of `U` is in the integral span of `S`. -/
@@ -2779,7 +2096,7 @@ public theorem integerSpan_of_generators
     (ψ : Section1.ClassFunction G))
   have hf : ∀ ψ : U, Section5.integerSpan S (f ψ) := by
     intro ψ
-    exact integerSpan_zsmul (v ψ) (hU ψ ψ.property)
+    exact Section5.integerSpan_zsmul (v ψ) (hU ψ ψ.property)
   induction (Finset.univ : Finset U) using Finset.induction_on with
   | empty =>
       simpa [f] using integerSpan_zero S
@@ -2787,7 +2104,7 @@ public theorem integerSpan_of_generators
       have ht : Section5.integerSpan S (Finset.sum t f) := by
         simpa [f] using ih
       have hψ : Section5.integerSpan S (f ψ) := hf ψ
-      simpa [f, Finset.sum_insert hψt] using integerSpan_add hψ ht
+      simpa [f, Finset.sum_insert hψt] using Section5.integerSpan_add hψ ht
 
 /-- The sum of a subfamily is in the span of any larger family. -/
 public theorem integerSpan_sum_of_subset
@@ -2802,18 +2119,7 @@ public theorem integerSpan_sum_of_subset
     ext g
     simp [Section1.evalCoeff, oneE]
     simpa using (Finset.sum_attach E fun c : Section1.ClassFunction G => c g).symm
-  exact integerSpan_mono hsub hspanE
-
-/-- A subset-sum is an integral linear combination of the ambient finite
-family. -/
-public theorem integerSpan_of_subsetSum
-    {G : Type u} [Group G]
-    {R : Finset (Section1.ClassFunction G)}
-    {φ : Section1.ClassFunction G}
-    (hsubset : Section5.isSubsetSumOf R φ) :
-    Section5.integerSpan R φ := by
-  rcases hsubset with ⟨E, hE, rfl⟩
-  exact integerSpan_sum_of_subset hE
+  exact Section5.integerSpan_mono hsub hspanE
 
 /-- A subset-sum remains a subset-sum after enlarging the ambient finite
 family. -/
@@ -2858,7 +2164,7 @@ public theorem transformed_difference_mem_integerSpan_of_subsetSum_extension
     (hφ₂ : Section5.isSubsetSumOf R (T' φ₂)) :
     Section5.integerSpan R (τ (φ₁ - φ₂)) :=
   transformed_difference_mem_integerSpan_of_extension_images hagree
-    (integerSpan_of_subsetSum hφ₁) (integerSpan_of_subsetSum hφ₂)
+    (Section5.integerSpan_of_subsetSum_pf57 hφ₁) (Section5.integerSpan_of_subsetSum_pf57 hφ₂)
 
 /-- A constituent-set sum is in the span of any finite family containing all of
 its constituents. -/
@@ -2895,39 +2201,6 @@ public theorem integerSpanOn_constituentUnion_of_original
   exact integerSpan_of_constituentSetData_subset (hsets χS) (by
     intro φ hφ
     exact (hmem φ).2 ⟨χS, hφ⟩)
-
-/-- Core form used before the public wrapper below: the identity does not lie
-in the Dade support under PF Hypothesis `(2.2)`. -/
-public theorem one_not_mem_dadeSupport_of_hypothesis2_core
-    {G : Type u} [Group G] [Finite G]
-    {A : Set G} {L : Subgroup G} {R : G → Subgroup G}
-    (h22 : Section2.Hypothesis2 A L R) :
-    (1 : G) ∉ Section2.dadeSupport A R := by
-  intro h1
-  rcases h1 with ⟨a, ha, h, hh, hconj⟩
-  rcases hconj with ⟨x, hx⟩
-  have hah : a * h = 1 := by
-    simpa [Section2.conjBy] using hx.symm
-  have hah' : a = h⁻¹ := by
-    calc
-      a = a * 1 := by simp
-      _ = a * (h * h⁻¹) := by simp
-      _ = (a * h) * h⁻¹ := by simp [mul_assoc]
-      _ = h⁻¹ := by simp [hah]
-  have haR : a ∈ R a := by
-    simpa [hah'] using (R a).inv_mem hh
-  have haCent : a ∈ Section2.elementCentralizer a := by
-    rw [Section2.elementCentralizer, Subgroup.mem_centralizer_iff]
-    intro y hy
-    have hy' : y = a := by simpa using hy
-    simp [hy']
-  have haCL : a ∈ Section2.centralizerIn L a := by
-    exact Subgroup.mem_inf.mpr ⟨h22.subset_L a ha, haCent⟩
-  have haInf : a ∈ R a ⊓ Section2.centralizerIn L a := by
-    exact Subgroup.mem_inf.mpr ⟨haR, haCL⟩
-  have haBot : a ∈ (⊥ : Subgroup G) := by
-    simpa [(h22.centralizer_eq_product ha).inf_eq_bot] using haInf
-  exact h22.subset_punctured a ha (by simpa using haBot)
 
 /-- If the Dade transform is already defined on the constituent union, then it
 gives PF `(5.2.b)` on the original family once the original generators are
@@ -2977,15 +2250,7 @@ public theorem hypothesis_5_2_b_of_constituentUnion
         simpa [Section5.puncturedSet] using hg
       subst hg1
       exact Section2.dadeTransform_eq_zero_of_not_mem_support R hAL α
-        (one_not_mem_dadeSupport_of_hypothesis2_core h22)
-
-/-- The identity does not lie in the Dade support from PF Hypothesis `(2.2)`. -/
-public theorem one_not_mem_dadeSupport_of_hypothesis2
-    {G : Type u} [Group G] [Finite G]
-    {A : Set G} {L : Subgroup G} {R : G → Subgroup G}
-    (h22 : Section2.Hypothesis2 A L R) :
-    (1 : G) ∉ Section2.dadeSupport A R :=
-  one_not_mem_dadeSupport_of_hypothesis2_core h22
+        (Section8.one_not_mem_dadeSupport_of_hypothesis2 h22)
 
 /-- Linear closure for the source-support part of PF `(12.2)(a)`: if every
 generator is a class function and vanishes outside `A(L) ∪ {1}`, then any
@@ -3061,7 +2326,7 @@ public theorem hypothesis_5_2_b_of_dadeTransformDefinedOnFamily
         simpa [Section5.puncturedSet] using hg
       subst hg1
       exact Section2.dadeTransform_eq_zero_of_not_mem_support R hAL α
-        (one_not_mem_dadeSupport_of_hypothesis2 h22)
+        (Section8.one_not_mem_dadeSupport_of_hypothesis2 h22)
 
 /-- If `l ∈ L#` is not in the Type-I set `A(L)`, then `H` has trivial
 intersection with the centralizer of `l` inside `L`. -/
@@ -3146,69 +2411,6 @@ public theorem isClassFunction_of_isIrreducibleCharacterOnGroup
   intro x g
   simpa [mul_assoc] using Representation.char_conj (ρ := ρ) g x
 
-/-- An irreducible character has nonzero degree. -/
-public theorem degree_ne_zero_of_isIrreducibleCharacterOnGroup
-    {G : Type u} [Group G] [Finite G]
-    (χ : Section1.ClassFunction G)
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.degree χ ≠ 0 := by
-  classical
-  rcases hχ with ⟨n, ρ, hρ, rfl⟩
-  intro hdeg
-  have hfinC : (Module.finrank ℂ (Fin n → ℂ) : ℂ) = 0 := by
-    simpa [Section1.degree_representation_character ρ] using hdeg
-  have hfin : Module.finrank ℂ (Fin n → ℂ) = 0 := by
-    exact_mod_cast hfinC
-  have hsub : Subsingleton (Fin n → ℂ) := Module.finrank_zero_iff.mp hfin
-  let : Representation.IsIrreducible ρ := hρ
-  have hntriv : Nontrivial (Fin n → ℂ) := by
-    by_contra hV
-    have hsub' : Subsingleton (Fin n → ℂ) :=
-      not_nontrivial_iff_subsingleton.mp hV
-    have hbot_top : (⊥ : Subrepresentation ρ) = ⊤ := by
-      apply Subrepresentation.toSubmodule_injective
-      change (⊥ : Submodule ℂ (Fin n → ℂ)) = ⊤
-      rw [eq_top_iff]
-      intro v _hv
-      simp [hsub'.elim v 0]
-    exact IsSimpleOrder.bot_ne_top (α := Subrepresentation ρ) hbot_top
-  by_cases hn : n = 0
-  · subst n
-    exact (not_subsingleton (Fin 0 → ℂ)) hsub
-  · have : Nonempty (Fin n) :=
-      Fin.pos_iff_nonempty.mp (Nat.pos_of_ne_zero hn)
-    let a : Fin n := Classical.choice inferInstance
-    have hzero_one : (0 : Fin n → ℂ) = 1 := hsub.elim _ _
-    have hcontr : (0 : Fin n → ℂ) a = (1 : Fin n → ℂ) a :=
-      congrFun hzero_one a
-    norm_num at hcontr
-
-/-- If an irreducible character has all of a group in its character kernel, it
-is the principal character. -/
-public theorem eq_principalCharacter_of_isBookIrreducibleCharacter_subgroupInKernel_top
-    {G : Type u} [Group G] [Finite G]
-    (θ : Section1.ClassFunction G)
-    (hθ : Section1.IsBookIrreducibleCharacter θ)
-    (hker : Section1.subgroupInKernel' θ ⊤) :
-    θ = Section1.principalCharacter G := by
-  classical
-  rcases Section1.degree_nat_dvd_card_of_isBookIrreducibleCharacter θ hθ with
-    ⟨n, hdeg, _hdvd⟩
-  have hconst : ∀ g : G, θ g = (n : ℂ) := by
-    intro g
-    have hg := hker ⟨g, by simp⟩
-    exact hg.trans hdeg
-  have hnorm := hθ.2
-  have hn_sq : (n : ℂ) * (n : ℂ) = 1 := by
-    rw [Section1.IsIrreducibleCharacter, Section1.scalarProduct] at hnorm
-    simpa [hconst] using hnorm
-  have hn : n = 1 := by
-    have hnat : n * n = 1 := by
-      exact_mod_cast hn_sq
-    exact Nat.eq_one_of_mul_eq_one_left hnat
-  ext g
-  simp [Section1.principalCharacter, hconst, hn]
-
 
 /-- If the restriction of a character is orthogonal to the principal character,
 then the subgroup is not contained in its character kernel, provided the degree
@@ -3252,7 +2454,7 @@ public theorem irreducibleCharacter_ne_conjugate_of_odd_of_restriction_principal
   have hnotker : ¬ Section1.subgroupInKernel' φ (H.subgroupOf L) :=
     not_subgroupInKernel'_of_scalarProduct_restriction_principal_eq_zero
       (H.subgroupOf L) φ
-      (degree_ne_zero_of_isIrreducibleCharacterOnGroup φ hφirr) horth
+      (Section3.degree_ne_zero_of_isIrreducibleCharacterOnGroup φ hφirr) horth
   have hφne_principal : φ ≠ Section1.principalCharacter L := by
     intro hφprincipal
     apply hnotker
@@ -3336,7 +2538,7 @@ public theorem CFOn_typeIASet_of_integerSpanOn_punctured_of_orthogonal_generator
     (fun φ hφ =>
       not_subgroupInKernel'_of_scalarProduct_restriction_principal_eq_zero
         (H.subgroupOf L) φ
-        (degree_ne_zero_of_isIrreducibleCharacterOnGroup φ (hirr φ hφ))
+        (Section3.degree_ne_zero_of_isIrreducibleCharacterOnGroup φ (hirr φ hφ))
         (horth φ hφ))
     α hα
 
@@ -3460,7 +2662,7 @@ public theorem exists_nonprincipal_liesAbove_of_not_subgroupInKernel'
   classical
   let K : Subgroup L := H.subgroupOf L
   have hφchar : Section1.IsCharacter φ :=
-    isCharacter_of_isIrreducibleCharacterOnGroup hφirr
+    Section1.isCharacter_of_isIrreducibleCharacterOnGroup hφirr
   have hreschar : Section1.IsCharacter (Section1.subgroupRestriction K φ) := by
     rcases Section1.subgroupRestriction_eq_representation_character_of_isCharacter
         K φ hφchar with
@@ -3471,25 +2673,25 @@ public theorem exists_nonprincipal_liesAbove_of_not_subgroupInKernel'
     have hdegzero : Section1.degree φ = 0 := by
       have hpoint := congrFun hzero (1 : K)
       simpa [K, Section1.subgroupRestriction, Section1.degree] using hpoint
-    exact (degree_ne_zero_of_isIrreducibleCharacterOnGroup φ hφirr) hdegzero
-  rcases exists_positive_irreducible_decomposition_of_character
+    exact (Section3.degree_ne_zero_of_isIrreducibleCharacterOnGroup φ hφirr) hdegzero
+  rcases Section1.exists_positive_irreducible_decomposition_of_character
       (Section1.subgroupRestriction K φ) hreschar hresne with
     ⟨ι, _hι, _hιdec, e, ψ, _i0, hepos, hψbook, hpair, hdecomp⟩
   let : Fintype ι := _hι
   let : DecidableEq ι := _hιdec
   have hψirr : ∀ i : ι, Section1.IsIrreducibleCharacterOnGroup (ψ i) := by
     intro i
-    exact isIrreducibleCharacterOnGroup_of_isBookIrreducibleCharacter
+    exact Section1.isIrreducibleCharacterOnGroup_of_isBookIrreducibleCharacter
       (ψ i) (hψbook i)
   have horth : ∀ i j : ι,
       Section1.scalarProduct K (ψ i) (ψ j) = if i = j then 1 else 0 := by
     intro i j
     by_cases hij : i = j
     · subst j
-      simp [scalarProduct_self_of_isIrreducibleCharacterOnGroup (hψirr i)]
+      simp [Section1.scalarProduct_irreducibleCharacter_self (hψirr i)]
     · have hneq : ψ i ≠ ψ j := hpair hij
       simp [hij,
-        scalarProduct_zero_of_distinct_isIrreducibleCharacterOnGroup
+        Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne
           (hψirr i) (hψirr j) hneq]
   have hex_nonprincipal :
       ∃ i : ι, ψ i ≠ Section1.principalCharacter K := by
@@ -3567,23 +2769,7 @@ public theorem sourceVirtualCharacters_of_puncturedInducedFamily
   rcases (hS χ).mp hχ with ⟨θ, hθirr, _hθne, rfl⟩
   exact Section5.isVirtualCharacter_of_isCharacter
     (Section1.isCharacter_inducedCF_of_isCharacter (H.subgroupOf L) θ
-      (isCharacter_of_isIrreducibleCharacterOnGroup hθirr))
-
-/-- Complex conjugation preserves irreducible characters. -/
-public theorem isIrreducibleCharacterOnGroup_conjugateCharacter
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.IsIrreducibleCharacterOnGroup
-      (Section1.conjugateCharacter χ) := by
-  rcases hχ with ⟨n, ρ, hρirr, hχchar⟩
-  refine ⟨Module.finrank ℂ (Module.Dual ℂ (Fin n → ℂ)),
-    Section1.standardizeRepresentation ρ.dual, ?_, ?_⟩
-  · exact Section1.standardizeRepresentation_irreducible ρ.dual
-      (Section1.representation_dual_irreducible_of ρ hρirr)
-  · rw [hχchar, Section1.conjugateCharacter_representationCharacter_eq_dual]
-    ext g
-    exact (Section1.standardizeRepresentation_character ρ.dual g).symm
+      (Section1.isCharacter_of_isIrreducibleCharacterOnGroup hθirr))
 
 /-- Complex conjugation carries constituents of a character to constituents of
 the conjugate character. -/
@@ -3601,7 +2787,7 @@ public theorem constituentSetData_conjugate_mem
   have hφirr : Section1.IsIrreducibleCharacterOnGroup φ := hSX.2.1 φ hφ
   have hφbarirr : Section1.IsIrreducibleCharacterOnGroup
       (Section1.conjugateCharacter φ) :=
-    isIrreducibleCharacterOnGroup_conjugateCharacter hφirr
+    Section1.isIrreducibleCharacterOnGroup_conjugateCharacter hφirr
   have hχφ : Section1.scalarProduct L χ φ = 1 :=
     constituentSetData_scalarProduct_left_mem hSX hφ
   have hχbarφbar : Section1.scalarProduct L
@@ -3789,7 +2975,7 @@ public theorem constituentFamily_hypothesis_5_2_c_of_parts
     (hsets χφ).2.1 φ hφχ
   have hψirr : Section1.IsIrreducibleCharacterOnGroup ψ :=
     (hsets χψ).2.1 ψ hψχ
-  exact scalarProduct_zero_of_distinct_isIrreducibleCharacterOnGroup
+  exact Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne
     hφirr hψirr hne
 
 /-- Convert the conjugacy-class version of an irreducible character to the
@@ -3849,22 +3035,6 @@ public theorem exists_nonprincipal_irreducibleCharacterOnGroup_of_nontrivial
     exact hχi.trans hχj.symm
   · exact ⟨θi, hθi, hi⟩
 
-/-- Conjugating a class function twice gives the original class function. -/
-public theorem conjugateCharacter_involutive
-    {G : Type u} [Group G]
-    (χ : Section1.ClassFunction G) :
-    Section1.conjugateCharacter (Section1.conjugateCharacter χ) = χ := by
-  ext g
-  simp [Section1.conjugateCharacter]
-
-/-- The principal character is fixed by complex conjugation. -/
-public theorem conjugateCharacter_principalCharacter
-    {G : Type u} [Group G] :
-    Section1.conjugateCharacter (Section1.principalCharacter G) =
-      Section1.principalCharacter G := by
-  ext g
-  simp [Section1.conjugateCharacter, Section1.principalCharacter]
-
 /-- The punctured induced family is closed under complex conjugation. -/
 public theorem puncturedInducedFamily_conjugate_mem
     {G : Type u} [Group G] [Finite G]
@@ -3880,7 +3050,7 @@ public theorem puncturedInducedFamily_conjugate_mem
   have hθbarIrr :
       Section1.IsIrreducibleCharacterOnGroup
         (Section1.conjugateCharacter θ) :=
-    isIrreducibleCharacterOnGroup_conjugateCharacter hθirr
+    Section1.isIrreducibleCharacterOnGroup_conjugateCharacter hθirr
   have hθbarNe :
       Section1.conjugateCharacter θ ≠
         Section1.principalCharacter (H.subgroupOf L) := by
@@ -3888,12 +3058,12 @@ public theorem puncturedInducedFamily_conjugate_mem
     apply hθne
     calc
       θ = Section1.conjugateCharacter (Section1.conjugateCharacter θ) := by
-            exact (conjugateCharacter_involutive θ).symm
+            exact (Section6.theorem_6_6_conjugateCharacter_involutive θ).symm
       _ = Section1.conjugateCharacter
             (Section1.principalCharacter (H.subgroupOf L)) := by
             rw [hθbar]
       _ = Section1.principalCharacter (H.subgroupOf L) := by
-            exact conjugateCharacter_principalCharacter
+            exact Section1.conjugateCharacter_principalCharacter
   have hmem :
       Section1.inducedCF (H.subgroupOf L) (Section1.conjugateCharacter θ) ∈ S :=
     (hS (Section1.inducedCF (H.subgroupOf L)
@@ -3922,7 +3092,7 @@ public theorem hypothesis_5_2_setup_of_puncturedInducedFamily
       ⟨θ, hθirr, _hθne, hXeq⟩
     simpa [hXeq] using
       Section1.isCharacter_inducedCF_of_isCharacter (H.subgroupOf L) θ
-        (isCharacter_of_isIrreducibleCharacterOnGroup hθirr)
+        (Section1.isCharacter_of_isIrreducibleCharacterOnGroup hθirr)
 
 /-- Repackage a punctured induced family as the Section 5
 `inducedFromNonkernelFamily_statement`, choosing the nonkernel subgroup to be
@@ -3944,8 +3114,8 @@ public theorem inducedFromNonkernelFamily_of_puncturedInducedFamily
       ⟨h, by simp⟩
     simpa [h'] using hker h'
   exact hθne
-    (eq_principalCharacter_of_isBookIrreducibleCharacter_subgroupInKernel_top
-      θ (isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup hθirr)
+    (Section10.eq_principalCharacter_of_isBookIrreducibleCharacter_subgroupInKernel_top_sec10
+      θ (Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup hθirr)
       hkerTop)
 
 /-- Generic PF `(1.5.c)` package used to prove Hypothesis `(5.2.c)` for
@@ -4418,7 +3588,7 @@ public theorem transformed_difference_mem_integerSpan_of_coherent_rFamilyData
       (hsets χφ).2.1 φ hφχ
     have hψirr : Section1.IsIrreducibleCharacterOnGroup ψ :=
       (hsets χψ).2.1 ψ hψχ
-    exact scalarProduct_zero_of_distinct_isIrreducibleCharacterOnGroup
+    exact Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne
       hφirr hψirr hne
   have h52dAll : Section5.hypothesis_5_2_d_statement SXall τ Rall := by
     intro X
@@ -4433,9 +3603,9 @@ public theorem transformed_difference_mem_integerSpan_of_coherent_rFamilyData
   have hφ₂irr : Section1.IsIrreducibleCharacterOnGroup φ₂ :=
     (hsets χ).2.1 φ₂ hφ₂
   have hφ₁char : Section1.IsCharacter φ₁ :=
-    isCharacter_of_isIrreducibleCharacterOnGroup hφ₁irr
+    Section1.isCharacter_of_isIrreducibleCharacterOnGroup hφ₁irr
   have hφ₂char : Section1.IsCharacter φ₂ :=
-    isCharacter_of_isIrreducibleCharacterOnGroup hφ₂irr
+    Section1.isCharacter_of_isIrreducibleCharacterOnGroup hφ₂irr
   have hdeg₁₂ : Section1.degree φ₁ = Section1.degree φ₂ := by
     rcases (hsets χ).2.2.2 with ⟨d, hd⟩
     rw [hd φ₁ hφ₁, hd φ₂ hφ₂]
@@ -4678,7 +3848,7 @@ public theorem constituentFamily_difference_mem_integerSpanOn_punctured
   have hchar : ∀ X : SXall,
       Section1.IsCharacter (X : Section1.ClassFunction L) := by
     intro X
-    exact isCharacter_of_isIrreducibleCharacterOnGroup
+    exact Section1.isCharacter_of_isIrreducibleCharacterOnGroup
       (constituentFamily_irreducible_of_parts hsets hmem X.property)
   simpa using
     difference_mem_integerSpanOn_of_hypothesis_5_2_a h52aAll hchar
@@ -5041,18 +4211,18 @@ public theorem hypothesis_5_2_d_of_global_decomposition
     have hφall : φ ∈ SXall := hsub hφ
     have hψall : ψ ∈ SXall := hsub hψ
     have hφψ : Section1.scalarProduct L φ ψ = 0 := by
-      exact scalarProduct_zero_of_distinct_isIrreducibleCharacterOnGroup
+      exact Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne
         ((hsets χ).2.1 φ hφ) ((hsets χ).2.1 ψ hψ) hne
     have hφbarψ : Section1.scalarProduct L φ
         (Section1.conjugateCharacter ψ) = 0 := by
       have hψbarirr : Section1.IsIrreducibleCharacterOnGroup
           (Section1.conjugateCharacter ψ) :=
-        isIrreducibleCharacterOnGroup_conjugateCharacter ((hsets χ).2.1 ψ hψ)
+        Section1.isIrreducibleCharacterOnGroup_conjugateCharacter ((hsets χ).2.1 ψ hψ)
       have hnebar : φ ≠ Section1.conjugateCharacter ψ := by
         intro hφeq
         exact constituentFamily_conjugate_not_mem_same_of_parts
           hsets h52a h52c χ hψ (by simpa [← hφeq] using hφ)
-      exact scalarProduct_zero_of_distinct_isIrreducibleCharacterOnGroup
+      exact Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne
         ((hsets χ).2.1 φ hφ) hψbarirr hnebar
     rw [hR1 φ hφall, hR1 ψ hψall]
     exact hRorth ⟨ψ, hψall⟩ ⟨φ, hφall⟩ hφψ hφbarψ
@@ -5119,7 +4289,7 @@ public theorem hypothesis_5_2_e_of_global_decomposition
         constituentSetData_scalarProduct_ne_zero_of_common
           (hsets Y) (hsets X) hφ (by simpa [← hEq] using hψ)
       exact hcommon hYX
-    exact scalarProduct_zero_of_distinct_isIrreducibleCharacterOnGroup
+    exact Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne
       ((hsets Y).2.1 φ hφ) ((hsets X).2.1 ψ hψ) hne
   have hφψbar : Section1.scalarProduct L φ
       (Section1.conjugateCharacter ψ) = 0 := by
@@ -5137,8 +4307,8 @@ public theorem hypothesis_5_2_e_of_global_decomposition
       exact hcommon hYXbar
     have hψbarirr : Section1.IsIrreducibleCharacterOnGroup
         (Section1.conjugateCharacter ψ) :=
-      isIrreducibleCharacterOnGroup_conjugateCharacter ((hsets X).2.1 ψ hψ)
-    exact scalarProduct_zero_of_distinct_isIrreducibleCharacterOnGroup
+      Section1.isIrreducibleCharacterOnGroup_conjugateCharacter ((hsets X).2.1 ψ hψ)
+    exact Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne
       ((hsets Y).2.1 φ hφ) hψbarirr hne
   rw [hR1 φ hφall, hR1 ψ hψall]
   exact hRorth ⟨ψ, hψall⟩ ⟨φ, hφall⟩ hφψ hφψbar
@@ -5151,31 +4321,6 @@ public theorem hypothesis_5_2_e_of_global_decomposition
     (R : S → Finset (Section1.ClassFunction G))
     (ψ : Section1.ClassFunction G) : Prop :=
   ∀ χ : S, Section5.orthogonalToFinset (R χ) ψ
-
-/-- Orthogonality to a finite family kills every integral linear combination of
-that family. -/
-public theorem scalarProduct_eq_zero_of_orthogonalToFinset_integerSpan
-    {G : Type u} [Group G] [Finite G]
-    {R : Finset (Section1.ClassFunction G)}
-    {ψ α : Section1.ClassFunction G}
-    (horth : Section5.orthogonalToFinset R ψ)
-    (hα : Section5.integerSpan R α) :
-    Section1.scalarProduct G ψ α = 0 := by
-  classical
-  rcases hα with ⟨v, rfl⟩
-  unfold Section1.evalCoeff
-  have hsum :
-      (∑ X : R, (v X : ℂ) • (X : Section1.ClassFunction G)) =
-        (fun g => ∑ X : R,
-          ((v X : ℂ) • (X : Section1.ClassFunction G)) g) := by
-    ext g
-    simp
-  rw [hsum]
-  rw [Section1.scalarProduct_fintype_sum_right]
-  refine Finset.sum_eq_zero ?_
-  intro X _hX
-  rw [Section1.scalarProduct_smul_right]
-  simp [horth X.property]
 
 /-- Pointwise form of `orthogonalToAllR` for integral spans of the selected
 families `R(χ)`. -/
@@ -5190,15 +4335,6 @@ public theorem scalarProduct_eq_zero_of_orthogonalToAllR_integerSpan
     (hα : Section5.integerSpan (R χ) α) :
     Section1.scalarProduct G ψ α = 0 :=
   scalarProduct_eq_zero_of_orthogonalToFinset_integerSpan (horth χ) hα
-
-/-- Right subtraction formula for the class-function scalar product. -/
-public theorem scalarProduct_sub_right_pf12
-    {G : Type u} [Group G] [Finite G]
-    (φ ψ₁ ψ₂ : Section1.ClassFunction G) :
-    Section1.scalarProduct G φ (ψ₁ - ψ₂) =
-      Section1.scalarProduct G φ ψ₁ - Section1.scalarProduct G φ ψ₂ := by
-  unfold Section1.scalarProduct
-  simp [sub_eq_add_neg, Finset.sum_add_distrib, mul_add]
 
 /-- Coefficient equality for two local constituents once the source proof has
 identified their transformed difference as an integral combination of `R(χ)`.
@@ -5279,20 +4415,6 @@ public theorem scalarProduct_subgroupRestriction_eq_of_tau_eq_inducedCF
           exact (Section1.inducedClassFunction_frobenius_right L α ψ hψ).symm
     _ = Section1.scalarProduct G ψ (τ α) := by
           rw [hτind]
-
-/-- Finite complex weighted sums of class functions are class functions. -/
-public theorem isClassFunction_weightedFamilySum
-    {G : Type u} [Group G]
-    {ι : Type*} [Finite ι]
-    (w : ι → ℂ)
-    (φ : ι → Section1.ClassFunction G)
-    (hφ : ∀ i : ι, Section1.IsClassFunction (φ i)) :
-    Section1.IsClassFunction (Section1.weightedFamilySum w φ) := by
-  classical
-  intro x g
-  rw [Section1.weightedFamilySum]
-  exact Finset.sum_congr rfl fun i _hi => by
-    simp [hφ i x g]
 
 /-- Left scalar-product expansion for a complex weighted finite sum. -/
 public theorem scalarProduct_weightedFamilySum_left_pf12
@@ -5406,7 +4528,7 @@ public theorem not_subgroupInKernel'_of_constituentFamily_mem
       (SX χ) hSXind φ hφ
   exact not_subgroupInKernel'_of_scalarProduct_restriction_principal_eq_zero
     (H.subgroupOf L) φ
-    (degree_ne_zero_of_isIrreducibleCharacterOnGroup φ
+    (Section3.degree_ne_zero_of_isIrreducibleCharacterOnGroup φ
       ((hsets χ).2.1 φ hφ))
     horth
 
@@ -5509,13 +4631,13 @@ public theorem scalarProduct_weightedFamilySum_kernel_subtype_mem
     intro i k
     by_cases hik : i = k
     · subst k
-      simp [scalarProduct_self_of_isIrreducibleCharacterOnGroup (hirr i.1)]
+      simp [Section1.scalarProduct_irreducibleCharacter_self (hirr i.1)]
     · have hidx : i.1 ≠ k.1 := by
         intro h
         exact hik (Subtype.ext h)
       have hneq : φ i.1 ≠ φ k.1 := hpair hidx
       simp [hik,
-        scalarProduct_zero_of_distinct_isIrreducibleCharacterOnGroup
+        Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne
           (hirr i.1) (hirr k.1) hneq]
   simpa using
     Section1.scalarProduct_weightedFamilySum_left_orthonormal
@@ -5550,7 +4672,7 @@ public theorem scalarProduct_weightedFamilySum_kernel_subtype_not_mem
     exact hj (by simpa [h] using i.2)
   have hneq : φ i.1 ≠ φ j := hpair hidx
   have hzero : Section1.scalarProduct G (φ i.1) (φ j) = 0 :=
-    scalarProduct_zero_of_distinct_isIrreducibleCharacterOnGroup
+    Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne
       (hirr i.1) (hirr j) hneq
   simp [hzero]
 
@@ -5613,7 +4735,7 @@ public theorem puncturedInducedFamily_eq_zero_of_not_mem
     χ x = 0 := by
   rcases (hS χ).mp hχ with ⟨θ, _hθirr, _hθne, rfl⟩
   simpa [Section1.inducedCF] using
-    Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal H θ hxH
+    Section1.inducedClassFunction_eq_zero_of_not_mem H θ hxH
 
 /-- A weighted sum over a punctured induced family vanishes outside the inducing
 normal subgroup. -/
@@ -5825,10 +4947,10 @@ public theorem theorem_12_4_source_data_of_coefficient_equality
     intro i j
     by_cases hij : i = j
     · subst j
-      simp [scalarProduct_self_of_isIrreducibleCharacterOnGroup (hηirr i)]
+      simp [Section1.scalarProduct_irreducibleCharacter_self (hηirr i)]
     · have hneq : η i ≠ η j := hηpair hij
       simp [hij,
-        scalarProduct_zero_of_distinct_isIrreducibleCharacterOnGroup
+        Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne
           (hηirr i) (hηirr j) hneq]
   have hcoeff : ∀ j : ι,
       Section1.scalarProduct L ψL (η j) = c j := by
@@ -5860,10 +4982,10 @@ public theorem theorem_12_4_source_data_of_coefficient_equality
     exact Section1.isCharacter_isClassFunction
       (χ : Section1.ClassFunction L) (h52.1.2 χ)
   have hβclass : Section1.IsClassFunction β := by
-    exact isClassFunction_weightedFamilySum wS
+    exact BenderSuzuki.PFAppendixIV.step8_isClassFunction_weightedFamilySum wS
       (fun χ : S => (χ : Section1.ClassFunction L)) hSclass
   have hγclass : Section1.IsClassFunction γ := by
-    exact isClassFunction_weightedFamilySum
+    exact BenderSuzuki.PFAppendixIV.step8_isClassFunction_weightedFamilySum
       (fun i : Kidx => c i.1) (fun i : Kidx => η i.1)
       (fun i => isClassFunction_of_isIrreducibleCharacterOnGroup
         (η i.1) (hηirr i.1))
@@ -6020,7 +5142,7 @@ public theorem theorem_12_4_four_constituent_source_family_data
   have hsetupAll : Section5.hypothesis_5_2_setup_statement SXall := by
     refine ⟨⟨φ₁, hφ₁all⟩, ?_⟩
     intro Y
-    exact isCharacter_of_isIrreducibleCharacterOnGroup
+    exact Section1.isCharacter_of_isIrreducibleCharacterOnGroup
       (constituentFamily_irreducible_of_parts hsets hmem Y.2)
   have hUsub : U ⊆ SXall := by
     intro ψ hψ
@@ -6037,7 +5159,7 @@ public theorem theorem_12_4_four_constituent_source_family_data
     intro ψ hψ
     simp only [U, Finset.mem_insert, Finset.mem_singleton] at hψ ⊢
     rcases hψ with rfl | rfl | rfl | rfl <;>
-      simp [conjugateCharacter_involutive]
+      simp [Section6.theorem_6_6_conjugateCharacter_involutive]
   have hsetupU : Section5.hypothesis_5_2_setup_statement U :=
     Section5.hypothesis_5_2_setup_subset hUsub hUnonempty hsetupAll
   have h52aU : Section5.hypothesis_5_2_a_statement U :=
@@ -6062,9 +5184,9 @@ public theorem theorem_12_4_four_constituent_source_family_data
   have hφ₂irr : Section1.IsIrreducibleCharacterOnGroup φ₂ :=
     (hsets χ).2.1 φ₂ hφ₂
   have hφ₁char : Section1.IsCharacter φ₁ :=
-    isCharacter_of_isIrreducibleCharacterOnGroup hφ₁irr
+    Section1.isCharacter_of_isIrreducibleCharacterOnGroup hφ₁irr
   have hφ₂char : Section1.IsCharacter φ₂ :=
-    isCharacter_of_isIrreducibleCharacterOnGroup hφ₂irr
+    Section1.isCharacter_of_isIrreducibleCharacterOnGroup hφ₂irr
   have hirr_mem :
       ∀ ψ : Section1.ClassFunction L, ψ ∈ U →
         Section1.IsIrreducibleCharacterOnGroup ψ := by
@@ -6074,16 +5196,16 @@ public theorem theorem_12_4_four_constituent_source_family_data
     · rw [hψ]
       exact hφ₁irr
     · rw [hψ]
-      exact isIrreducibleCharacterOnGroup_conjugateCharacter hφ₁irr
+      exact Section1.isIrreducibleCharacterOnGroup_conjugateCharacter hφ₁irr
     · rw [hψ]
       exact hφ₂irr
     · rw [hψ]
-      exact isIrreducibleCharacterOnGroup_conjugateCharacter hφ₂irr
+      exact Section1.isIrreducibleCharacterOnGroup_conjugateCharacter hφ₂irr
   have hself_mem :
       ∀ ψ : Section1.ClassFunction L, ψ ∈ U →
         Section1.scalarProduct L ψ ψ = 1 := by
     intro ψ hψ
-    exact scalarProduct_self_of_isIrreducibleCharacterOnGroup (hirr_mem ψ hψ)
+    exact Section1.scalarProduct_irreducibleCharacter_self (hirr_mem ψ hψ)
   rcases (hsets χ).2.2.2 with ⟨d, hd⟩
   have hdeg_mem :
       ∀ ψ : Section1.ClassFunction L, ψ ∈ U → Section1.degree ψ = d := by
@@ -6168,7 +5290,7 @@ public theorem theorem_12_4_image_family_facts_of_signed_difference_output
     simp [img, sub_eq_add_neg]
   · intro Y
     rw [Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right]
-    rw [scalarProduct_self_of_isIrreducibleCharacterOnGroup (hμ.1 Y), hself Y]
+    rw [Section1.scalarProduct_irreducibleCharacter_self (hμ.1 Y), hself Y]
     simpa using hεnorm
   · intro Y Z hYZ
     have hsub : Y ≠ Z := by
@@ -6176,7 +5298,7 @@ public theorem theorem_12_4_image_family_facts_of_signed_difference_output
       exact hYZ (congrArg (fun W : U => (W : Section1.ClassFunction L)) hEq)
     have hμne : μ Y ≠ μ Z := hμ.2 hsub
     have hzero : Section1.scalarProduct G (μ Y) (μ Z) = 0 :=
-      scalarProduct_zero_of_distinct_isIrreducibleCharacterOnGroup
+      Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne
         (hμ.1 Y) (hμ.1 Z) hμne
     rw [Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right]
     simp [hzero]
@@ -6295,23 +5417,6 @@ arbitrary `Fin n` enumeration of the finite set. -/
             Section1.scalarProduct H (chi Y - chi X) (chi Z - chi X)) ∧
         ∀ Y : I, T (chi Y - chi X) = Section1.evalCoeff muBasis (coeff Y)
 
-/-- The degree of an irreducible character is a positive natural number. -/
-public theorem positive_degree_nat_of_isIrreducibleCharacterOnGroup
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    ∃ n : ℕ, 0 < n ∧ Section1.degree χ = (n : ℂ) := by
-  rcases hχ with ⟨n, ρ, hρirr, hχchar⟩
-  refine ⟨n, ?_, ?_⟩
-  · by_contra hn
-    have hn0 : n = 0 := Nat.eq_zero_of_not_pos hn
-    have hdeg : Section1.degree χ = 0 := by
-      simp [hχchar, Section1.degree_representation_character ρ, hn0]
-    exact Section3.degree_ne_zero_of_isIrreducibleCharacterOnGroup χ
-      ⟨n, ρ, hρirr, hχchar⟩ hdeg
-  · rw [hχchar]
-    simpa using Section1.degree_representation_character ρ
-
 /-- PF `(5.2.b)` on a finite source family supplies the coefficient-vector
 integral-isometry input for PF `(1.4)` on the differences from any base
 character. -/
@@ -6359,15 +5464,15 @@ public theorem isIntegralIsometryOnCharacterDifferencesFrom_of_hypothesis_5_2_b
       simpa [muBasis, Section1.ofConjClassFunction] using hEqg
   let d : ι → Nat := fun i =>
     Classical.choose
-      (positive_degree_nat_of_isIrreducibleCharacterOnGroup (hmuBasis.1 i))
+      (Section4.positiveNatDegree_of_irreducible_pf43 (hmuBasis.1 i))
   have hpos : ∀ i, 0 < d i := by
     intro i
     exact (Classical.choose_spec
-      (positive_degree_nat_of_isIrreducibleCharacterOnGroup (hmuBasis.1 i))).1
+      (Section4.positiveNatDegree_of_irreducible_pf43 (hmuBasis.1 i))).1
   have hdegBasis : ∀ i, Section1.degree (muBasis i) = (d i : ℂ) := by
     intro i
     exact (Classical.choose_spec
-      (positive_degree_nat_of_isIrreducibleCharacterOnGroup (hmuBasis.1 i))).2
+      (Section4.positiveNatDegree_of_irreducible_pf43 (hmuBasis.1 i))).2
   let α : U → Section1.ClassFunction L := fun Y =>
     (Y : Section1.ClassFunction L) - (X : Section1.ClassFunction L)
   have hspanOn : ∀ Y : U,
@@ -6391,7 +5496,7 @@ public theorem isIntegralIsometryOnCharacterDifferencesFrom_of_hypothesis_5_2_b
   have hHint : ∀ Y : U, ∀ i : ι,
       ∃ z : ℤ, Section1.scalarProduct G (τ (α Y)) (muBasis i) = (z : ℂ) := by
     intro Y i
-    exact Section3.scalarProduct_isVirtualCharacter_eq_int (hTvirt Y)
+    exact Section2.scalarProduct_isVirtualCharacter_eq_int (hTvirt Y)
       (Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup (hmuBasis.1 i))
   let rawCoeff : U → Section1.CoeffVector ι := fun Y =>
     Section3.irreducibleBasisCoeff (τ (α Y)) (hHint Y)
@@ -6399,7 +5504,7 @@ public theorem isIntegralIsometryOnCharacterDifferencesFrom_of_hypothesis_5_2_b
       Section1.evalCoeff muBasis (rawCoeff Y) = τ (α Y) := by
     intro Y
     exact Section3.irreducibleBasis_evalCoeff_coeff hχ b hb (τ (α Y))
-      (Section3.isVirtualCharacter_isClassFunction (hTvirt Y)) (hHint Y)
+      (Section1.isVirtualCharacter_isClassFunction (hTvirt Y)) (hHint Y)
   let coeff : U → Section1.CoeffVector ι := fun Y =>
     if Y = X then 0 else rawCoeff Y
   have hzero : coeff X = 0 := by
@@ -6677,106 +5782,6 @@ public theorem theorem_12_4_dade_support_source_data_of_restriction_eq_source_da
     simp [hvalue]
   · exact hCFOnA.2 l hlA
 
-/-- If every irreducible character is constant on the Dade cosets over the
-support of `α`, then the Dade transform has the same irreducible inner
-products as ordinary induction, hence the two class functions are equal. -/
-public theorem dadeTransform_eq_inducedCF_of_irreducible_dade_coset_constancy_on_support
-    {G : Type u} [Group G] [Finite G]
-    (A B : Set G) (L : Subgroup G) [Finite L] (R : G → Subgroup G)
-    (hBA : B ⊆ A)
-    (h : Section2.Hypothesis2 A L R) (hAL : ∀ a : G, a ∈ A → a ∈ L)
-    (α : Section1.ClassFunction L)
-    (hα : Section2.CFOn L B α)
-    (hconst : ∀ χ : Theory.Character.ConjClassFunction G,
-      Theory.Character.IsIrreducibleConjCharacter χ →
-        ∀ ⦃a h0 : G⦄, a ∈ B → h0 ∈ R a →
-          Section1.ofConjClassFunction χ (a * h0) =
-            Section1.ofConjClassFunction χ a) :
-    Section2.dadeTransform R hAL α = Section1.inducedCF L α := by
-  classical
-  let χfun : Theory.Character.ConjClassFunction G → Section1.ClassFunction G :=
-    fun χ => Section1.ofConjClassFunction χ
-  have hαA : Section2.CFOn L A α := CFOn_mono hBA hα
-  have hDadeclass :
-      Section1.IsClassFunction (Section2.dadeTransform R hAL α) :=
-    Section2.dadeTransform_isClassFunction_of_CFOn A L R h hAL α hαA
-  have hIndclass : Section1.IsClassFunction (Section1.inducedCF L α) :=
-    Section1.inducedCF_isClassFunction L α
-  apply Section1.classFunction_eq_of_inner_irreducible
-    (phi := Section2.dadeTransform R hAL α)
-    (psi := Section1.inducedCF L α) hDadeclass hIndclass
-  intro chi hchi
-  have havg_restrict :
-      Section1.scalarProduct L α
-          (Section2.dadeAveragingFunction L R (χfun chi)) =
-        Section1.scalarProduct L α
-          (Section1.subgroupRestriction L (χfun chi)) := by
-    exact Section2.scalarProduct_right_congr_on_left_support
-      (A := {l : L | (l : G) ∈ B}) (φ := α)
-      (ψ := Section2.dadeAveragingFunction L R (χfun chi))
-      (χ := Section1.subgroupRestriction L (χfun chi))
-      (by
-        intro l hlB
-        exact hα.2 l hlB)
-      (by
-        intro l hlB
-        let : Fintype (R (l : G)) := Fintype.ofFinite (R (l : G))
-        have hsum :
-            (∑ x : R (l : G), χfun chi ((l : G) * (x : G))) =
-              (Nat.card (R (l : G)) : ℂ) * χfun chi (l : G) := by
-          calc
-            (∑ x : R (l : G), χfun chi ((l : G) * (x : G))) =
-                ∑ _x : R (l : G), χfun chi (l : G) := by
-              refine Finset.sum_congr rfl ?_
-              intro x _hx
-              exact hconst chi hchi hlB x.property
-            _ = (Nat.card (R (l : G)) : ℂ) * χfun chi (l : G) := by
-              simp [Finset.card_univ]
-        have hcard_ne : (Nat.card (R (l : G)) : ℂ) ≠ 0 := by
-          exact_mod_cast (Nat.card_pos (α := R (l : G))).ne'
-        have havg :
-            Section2.dadeAveragingFunction L R (χfun chi) l =
-              χfun chi (l : G) := by
-          unfold Section2.dadeAveragingFunction
-          have hmul :
-              (Nat.card (R (l : G)) : ℂ)⁻¹ *
-                  ∑ x : R (l : G), χfun chi ((l : G) * (x : G)) =
-                (Nat.card (R (l : G)) : ℂ)⁻¹ *
-                  ((Nat.card (R (l : G)) : ℂ) * χfun chi (l : G)) := by
-            exact congrArg (fun z : ℂ =>
-              (Nat.card (R (l : G)) : ℂ)⁻¹ * z) hsum
-          rw [hmul]
-          field_simp [hcard_ne]
-        simpa [Section1.subgroupRestriction] using havg)
-  calc
-    Theory.Character.classFunctionInner
-        (Section1.toConjClassFunction
-          (Section2.dadeTransform R hAL α) hDadeclass) chi
-        = Section1.scalarProduct G (Section2.dadeTransform R hAL α)
-            (χfun chi) := by
-            simpa using
-              (Section1.representation_inner_toConjClassFunction_right
-                (phi := Section2.dadeTransform R hAL α)
-                (hphi := hDadeclass) chi)
-    _ = Section1.scalarProduct L α
-        (Section2.dadeAveragingFunction L R (χfun chi)) := by
-          exact Section2.theorem_2_6_inner_product_core
-            A L R h hAL α (χfun chi) hαA
-            (Section1.ofConjClassFunction_isClassFunction chi)
-    _ = Section1.scalarProduct L α
-        (Section1.subgroupRestriction L (χfun chi)) := havg_restrict
-    _ = Section1.scalarProduct G (Section1.inducedCF L α) (χfun chi) := by
-          symm
-          exact Section1.scalarProduct_inducedCF_left L α (χfun chi)
-            (Section1.ofConjClassFunction_isClassFunction chi)
-    _ = Theory.Character.classFunctionInner
-        (Section1.toConjClassFunction
-          (Section1.inducedCF L α) hIndclass) chi := by
-          symm
-          simpa using
-            (Section1.representation_inner_toConjClassFunction_right
-              (phi := Section1.inducedCF L α) (hphi := hIndclass) chi)
-
 /-- PF `(8.12.c)` gives the TI-subset part of the source argument for
 `A(L)-H#` from the Section 8 source data available under Hypothesis `(12.1)`. -/
 public theorem section16TISubset_typeIASetMinusHSharp_of_theorem_8_12
@@ -6914,7 +5919,7 @@ public theorem theorem_12_4_dade_induction_lemma_source_data_of_source_inputs
   have hminusA : typeIASetMinusHSharp L H ⊆ typeIASet L H := by
     intro a ha
     exact ha.1
-  exact dadeTransform_eq_inducedCF_of_irreducible_dade_coset_constancy_on_support
+  exact Section2.dadeTransform_eq_inducedCF_of_coset_constancy_on_support
     (typeIASet L H) (typeIASetMinusHSharp L H) L Rade hminusA
     h22 hAL α hα hconst
 

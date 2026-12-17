@@ -122,13 +122,6 @@ theorem D7_le_alt : D7 ≤ alternatingGroup (Fin 7) := fun σ hσ => by
   obtain ⟨i, rfl⟩ := this
   exact sign_dp i
 
-theorem card_alt7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 7)
-  rw [Nat.card_eq_fintype_card (α := Equiv.Perm (Fin 7)), Fintype.card_perm,
-    Fintype.card_fin] at h
-  have h5040 : Nat.factorial 7 = 5040 := by decide
-  omega
-
 @[expose] def D7q : Subgroup (alternatingGroup (Fin 7)) := D7.subgroupOf (alternatingGroup (Fin 7))
 
 theorem card_D7q : Nat.card D7q = 8 :=

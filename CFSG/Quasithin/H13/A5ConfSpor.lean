@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.KGFact68Spor
 public import CFSG.Quasithin.H13.KGFactL33
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -78,22 +79,6 @@ theorem mk_conj_eq {G : Type} [Group G] [Finite G] {K Q : Subgroup G} (hQ2 : IsP
     show c * p * c⁻¹ = c * p * c⁻¹ * (p : G)⁻¹ * p
     group
   rw [he, QuotientGroup.mk_mul, hw1, one_mul]
-
-theorem normalizerMonoidHom_eq_one_iff {G : Type} [Group G] {K : Subgroup G} {c : G}
-    (hcN : c ∈ Subgroup.normalizer (K : Set G)) :
-    K.normalizerMonoidHom ⟨c, hcN⟩ = 1 ↔ c ∈ Subgroup.centralizer (K : Set G) := by
-  constructor
-  · intro h
-    refine Subgroup.mem_centralizer_iff.2 fun x hx => ?_
-    have h1 := congrArg (fun α : MulAut ↥K => ((α ⟨x, hx⟩ : ↥K) : G)) h
-    change c * x * c⁻¹ = x at h1
-    calc x * c = (c * x * c⁻¹) * c := by rw [h1]
-      _ = c * x := by group
-  · intro h
-    ext x
-    change c * x * c⁻¹ = x
-    rw [← Subgroup.mem_centralizer_iff.1 h x x.2]
-    group
 
 theorem false_of_three_le {X : Type*} {S : Set X} [Finite S] (hS : Nat.card S ≤ 2) {x y w : X}
     (hx : x ∈ S) (hy : y ∈ S) (hw : w ∈ S) (hxy : x ≠ y) (hxw : x ≠ w) (hyw : y ≠ w) : False := by
@@ -196,11 +181,11 @@ theorem factConfSpor_of (hInn : Ch1.SporadicAutInner)
   have hga1 : ga ≠ 1 := by
     rintro rfl
     rw [map_one, ← hind_one] at hγa
-    exact ha1 ((normalizerMonoidHom_eq_one_iff haN).mp (hind_inj hγa))
+    exact ha1 ((RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff haN).mp (hind_inj hγa))
   have hgz1 : gz ≠ 1 := by
     rintro rfl
     rw [map_one, ← hind_one] at hγz
-    exact hz1 ((normalizerMonoidHom_eq_one_iff hzN).mp (hind_inj hγz))
+    exact hz1 ((RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff hzN).mp (hind_inj hγz))
   have hgaz : ga ≠ gz := by
     intro h
     have hN' : a * z⁻¹ ∈ Subgroup.normalizer (K : Set G) :=
@@ -212,7 +197,7 @@ theorem factConfSpor_of (hInn : Ch1.SporadicAutInner)
       have h2 : ind (K.normalizerMonoidHom ⟨z, hzN⟩)⁻¹ = (MulAut.conj gz)⁻¹ := by
         rw [← hγz, ← mul_eq_one_iff_eq_inv, ← hind_mul, inv_mul_cancel, hind_one]
       rw [h2, h, mul_inv_cancel]
-    exact haz ((normalizerMonoidHom_eq_one_iff hN').mp (hind_inj h1))
+    exact haz ((RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff hN').mp (hind_inj h1))
   have h1mem : (1 : NativeSporadic.Carrier s) ∈ KG68.omegaZ (Qs : Subgroup _) :=
     KG68.mem_omegaZ_of_commute Qs (fun t _ => by rw [one_mul, mul_one]) (one_mul 1)
   exact false_of_three_le (KG68.card_omegaZ_le_two (Qs : Subgroup _) (hcyc s hs Qs)) h1mem hga

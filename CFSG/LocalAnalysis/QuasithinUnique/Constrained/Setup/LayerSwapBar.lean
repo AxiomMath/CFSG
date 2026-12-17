@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerBar
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -11,19 +14,9 @@ open CFSG.QuasithinUnique.Setup.Offender
 variable {k : Type*} [Field k]
 variable {X : Type*} [Group X]
 
-theorem neg_eq_self_of_charTwo [CharP k 2] {M : Type*} [AddCommGroup M] [Module k M] (x : M) :
-    -x = x := by
-  have : x + x = 0 := by
-    rw [← two_smul k x, show (2 : k) = 0 from CharP.cast_eq_zero k 2, zero_smul]
-  exact neg_eq_of_add_eq_zero_right this
-
 section Card
 
 variable {M N : Type*} [AddCommGroup M] [Module k M] [AddCommGroup N] [Module k N]
-
-theorem natCard_map_equiv (e : M ≃ₗ[k] M) (S : Submodule k M) :
-    Nat.card ↥(S.map (e : M →ₗ[k] M)) = Nat.card ↥S :=
-  (Nat.card_congr (Submodule.equivMapOfInjective (e : M →ₗ[k] M) e.injective S).toEquiv).symm
 
 theorem natCard_map_of_inf_ker_eq_bot (f : M →ₗ[k] N) (S : Submodule k M)
     (h : S ⊓ LinearMap.ker f = ⊥) : Nat.card ↥(S.map f) = Nat.card ↥S := by
@@ -264,7 +257,7 @@ theorem IsSwap.fixed_mem_swapD [CharP k 2] (hS : IsSwap τ H A a S) {w : M}
   have h5 : z = y₁ := sub_eq_zero.1 (by simpa using h4)
   subst h5
   refine mem_swapD.2 ⟨z, hz, ?_⟩
-  rw [sub_eq_add_neg, neg_eq_self_of_charTwo (k := k), add_comm]
+  rw [sub_eq_add_neg, neg_eq_self_charTwo (k := k), add_comm]
 
 theorem IsSwap.fixes_of_stabilizes (hS : IsSwap τ H A a S) {b : X} (hb : b ∈ A)
     (hstab : S.map (τ b : M →ₗ[k] M) = S) {w : M}

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec95DGeo
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -18,10 +19,10 @@ variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
 theorem card_B_sup_Z95 (hc : Ctx M Q Z B) : Nat.card ↥(B ⊔ Z) = Nat.card Z ^ 2 := by
   obtain ⟨k, hk⟩ := hc.conj
-  have hBcard : Nat.card B = Nat.card Z := by rw [hk, card_conjSubgroup]
+  have hBcard : Nat.card B = Nat.card Z := by rw [hk, natCard_conjSubgroup]
   have hBN : B ≤ Subgroup.normalizer (Z : Set G) := fun x hx =>
     hc.hyp.Z_normal.2 (hc.hyp.Q_normal.1 (hc.le hx))
-  have h := card_sup_mul_card_inf_of_le_normalizer (L := Z) (E := B) hBN
+  have h := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := Z) (B := B) hBN
   rw [hc.inf_eq_bot, Subgroup.card_bot, mul_one, hBcard] at h
   rw [sup_comm, h, pow_two]
 
@@ -70,8 +71,8 @@ theorem exists_point_pair95 {hc : Ctx M Q Z B} {n : ℕ} {t : G} (hs : Sec9Hyp h
   have hCρ : Ctx M Q Z (conjSubgroup ρ B) := hc.conj_of_mem hρM
   have hCc : Ctx M Q Z (conjSubgroup c B) := hc.conj_of_mem hcM
   have huQ : u ∈ Q := hc.Vt_le_Q t (Subgroup.mem_inf.mp huD).1
-  have haC : ρ * b * ρ⁻¹ ∈ conjSubgroup ρ B := conj_mem95 ρ hbB
-  have ha'C : c * b₁ * c⁻¹ ∈ conjSubgroup c B := conj_mem95 c hb₁B
+  have haC : ρ * b * ρ⁻¹ ∈ conjSubgroup ρ B := Tim78.mul_mul_inv_mem_conjSubgroup ρ hbB
+  have ha'C : c * b₁ * c⁻¹ ∈ conjSubgroup c B := Tim78.mul_mul_inv_mem_conjSubgroup c hb₁B
   have hpiρ : M₀.π u = M₀.π (ρ * b * ρ⁻¹) := pi_eq_of_mul_inv_mem95 huQ (hCρ.le haC) hu1
   have hpic : M₀.π u = M₀.π (c * b₁ * c⁻¹) := pi_eq_of_mul_inv_mem95 huQ (hCc.le ha'C) hu2
   have hne : M₀.π u ≠ 0 := fun h0 => huBZ (Subgroup.mem_sup_right ((M₀.π_ker _ huQ).mp h0))
@@ -89,7 +90,7 @@ theorem exists_point_pair95 {hc : Ctx M Q Z B} {n : ℕ} {t : G} (hs : Sec9Hyp h
         have := (Subgroup.mem_normalizer_iff.mp (hc.Rt_normalizes_Vt ht hcR)
           (c⁻¹ * y * c)).mp hbV
         simpa [mul_assoc] using this
-      exact h2.trans (sup_le sec39_Z_le_Vt hCcV)
+      exact h2.trans (sup_le aux_Z_le_Vt hCcV)
     · intro y hy
       have hb' : ρ⁻¹ * y * ρ ∈ B := mem_conjSubgroup.mp hy
       have hbVz : ρ⁻¹ * y * ρ ∈ conjSubgroup z (Vt M (LB M Q B) B Z t) := (h5.2.1 hb').2

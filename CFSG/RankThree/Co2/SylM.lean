@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Co2.CrMatConj
 public import CFSG.RankThree.Co2.XSylowCert
+import Certificates.Kernel.Co2Syl.Facts
 
 public noncomputable section
 
@@ -64,19 +65,19 @@ theorem sylLetters8 : ∀ k < pWords8.size, ∀ l ∈ pWords8[k]!, l < 42 := by 
 
 theorem sylLe1 :
     subW pWords1 ≤ Subgroup.centralizer ({rep 1} : Set Cr) :=
-  le_centralizer_of_sylGrp sylLetters1 sylFacts_cert.1.1 (by simp) (by norm_num)
+  le_centralizer_of_sylGrp sylLetters1 CertificateChecks.KernelSpor.Co2Syl.sylFacts.1.1 (by simp) (by norm_num)
 
 theorem sylLe3 {j : ℕ} (hj : j ∈ [2, 3]) :
     subW pWords3 ≤ Subgroup.centralizer ({rep j} : Set Cr) :=
-  le_centralizer_of_sylGrp sylLetters3 sylFacts_cert.2.1.1 hj (by simp at hj; omega)
+  le_centralizer_of_sylGrp sylLetters3 CertificateChecks.KernelSpor.Co2Syl.sylFacts.2.1.1 hj (by simp at hj; omega)
 
 theorem sylLe4 :
     subW pWords4 ≤ Subgroup.centralizer ({rep 4} : Set Cr) :=
-  le_centralizer_of_sylGrp sylLetters4 sylFacts_cert.2.2.1.1 (by simp) (by norm_num)
+  le_centralizer_of_sylGrp sylLetters4 CertificateChecks.KernelSpor.Co2Syl.sylFacts.2.2.1.1 (by simp) (by norm_num)
 
 theorem sylLe8 {j : ℕ} (hj : j ∈ [7, 8]) :
     subW pWords8 ≤ Subgroup.centralizer ({rep j} : Set Cr) :=
-  le_centralizer_of_sylGrp sylLetters8 sylFacts_cert.2.2.2.2.2.1 hj (by simp at hj; omega)
+  le_centralizer_of_sylGrp sylLetters8 CertificateChecks.KernelSpor.Co2Syl.sylFacts.2.2.2.2.2.1 hj (by simp at hj; omega)
 
 theorem two_part_C {i : ℕ}
     (hi : i < 10) {m k o : ℕ} (hm : m * classSizes[i]! = 743178240) (hmo : m = 2 ^ k * o)
@@ -89,31 +90,31 @@ theorem two_part_C {i : ℕ}
   have hC : Nat.card (Subgroup.centralizer ({rep i} : Set Cr)) = m :=
     Nat.eq_of_mul_eq_mul_right hpos ((card_centralizer_rep hi).trans hm.symm)
   have ho0 : o ≠ 0 := fun h0 => ho (h0 ▸ dvd_zero 2)
-  rw [hC, hmo, Nat.factorization_mul (by positivity) ho0, Finsupp.add_apply,
+  rw [hC, hmo, Nat.factorization_mul (by positivity) ho0, add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd ho, add_zero]
 
 theorem sylCard1 :
     Nat.card (subW pWords1) = 2 ^ 17 :=
-  card_subW_of_sylGrp sylLetters1 sylFacts_cert.1.1 (j := 1) (by simp) (by norm_num)
+  card_subW_of_sylGrp sylLetters1 CertificateChecks.KernelSpor.Co2Syl.sylFacts.1.1 (j := 1) (by simp) (by norm_num)
     (two_part_C (by norm_num) (m := 2752512) (by decide) (by norm_num : 2752512 = 2 ^ 17 * 21)
       (by decide))
 
 theorem sylCard3 :
     Nat.card (subW pWords3) = 2 ^ 16 :=
-  card_subW_of_sylGrp sylLetters3 sylFacts_cert.2.1.1 (j := 3) (by simp) (by norm_num)
+  card_subW_of_sylGrp sylLetters3 CertificateChecks.KernelSpor.Co2Syl.sylFacts.2.1.1 (j := 3) (by simp) (by norm_num)
     (two_part_C (by norm_num) (m := 589824) (by decide) (by norm_num : 589824 = 2 ^ 16 * 9)
       (by decide))
 
 theorem sylCard4 :
     Nat.card (subW pWords4) = 2 ^ 15 :=
-  card_subW_of_sylGrp sylLetters4 sylFacts_cert.2.2.1.1 (j := 4) (by simp) (by norm_num)
+  card_subW_of_sylGrp sylLetters4 CertificateChecks.KernelSpor.Co2Syl.sylFacts.2.2.1.1 (j := 4) (by simp) (by norm_num)
     (two_part_C (by norm_num) (m := 32768) (by decide) (by norm_num : 32768 = 2 ^ 15 * 1)
       (by decide))
 
 theorem sylCard8 :
     Nat.card (subW pWords8) = 2 ^ 14 :=
-  card_subW_of_sylGrp sylLetters8 sylFacts_cert.2.2.2.2.2.1 (j := 8) (by simp) (by norm_num)
+  card_subW_of_sylGrp sylLetters8 CertificateChecks.KernelSpor.Co2Syl.sylFacts.2.2.2.2.2.1 (j := 8) (by simp) (by norm_num)
     (two_part_C (by norm_num) (m := 737280) (by decide) (by norm_num : 737280 = 2 ^ 14 * 45)
       (by decide))
 

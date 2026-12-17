@@ -33,7 +33,7 @@ theorem not_isQuasisimple_of_isOmegaPlus_four {X : Type} [Group X] {a : ℕ} (ha
   have hcardX : Nat.card X = (2 ^ a * (4 ^ a - 1)) ^ 2 := Om8Excl.card_isOmegaPlus_four ha h
   obtain ⟨-, K, _, _, hcard, ⟨e⟩⟩ := h
   change X ≃* StatedProj (StatedOmega (StatedQuadPlus 2 K)) at e
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   have h4 : 4 ≤ Nat.card K := by
     rw [hcard]
     calc 4 = 2 ^ 2 := by norm_num

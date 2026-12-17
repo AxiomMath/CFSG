@@ -13,20 +13,9 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
 
-private theorem natCard_A5WrTwo : Nat.card A5WrTwo = 7200 := by
-  have : Finite (Multiplicative (ZMod 2)) := inferInstance
-  rw [RegularWreathProduct.card]
-  have h5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-    rw [nat_card_alternatingGroup, Nat.card_fin]
-    norm_num
-  have h2 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-    rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-  rw [h5, h2]
-  norm_num
-
 private theorem natCard_Gbar {G : Type} [Group G] {z : G} (e : Gbar z ≃* A5WrTwo) :
     Nat.card (Gbar z) = 7200 := by
-  rw [Nat.card_congr e.toEquiv, natCard_A5WrTwo]
+  rw [Nat.card_congr e.toEquiv, card_A5WrTwo_eq]
 
 theorem gz9_no_involution {G : Type} [Group G] {a z : G} (h : IsF5Type a z)
     (hNo : GzNoFacts a z) (t : ↥(Gx z)) (ht : t ∈ commutator ↥(Gx z)) (ht2 : t ^ 2 = 1) :

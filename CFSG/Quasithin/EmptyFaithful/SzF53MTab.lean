@@ -518,3 +518,58 @@ theorem profile_nat :
   · rw [profile_eq nat mem_S5Syl_iff]; decide +kernel
 
 end CFSG.Quasithin.F53Mod
+
+end
+
+namespace CFSG.Quasithin.F53.Stellmacher
+open CFSG.Quasithin.F53Mod
+open Equiv
+
+public theorem swap02_mem_S5That : swap (0 : Fin 5) 2 ∈ S5That := Subgroup.subset_closure (by simp)
+
+end CFSG.Quasithin.F53.Stellmacher
+
+namespace CFSG.Quasithin.F53.Stellmacher.S43.Even.E20A
+open CFSG.Quasithin.F53Mod
+open Equiv
+open scoped commutatorElement
+
+set_option maxRecDepth 100000 in
+public theorem fix_of_fourF : ∀ σ : Perm (Fin 5), σ 4 = 4 → ∀ w : orth.W,
+    (∀ b ∈ S5SylF, orth.act b w = w) → orth.act σ w = w := by
+  decide +kernel
+
+end CFSG.Quasithin.F53.Stellmacher.S43.Even.E20A
+
+namespace CFSG.Quasithin.Kleidman.F53Hss36
+open Equiv
+open CFSG.Quasithin.F53Mod
+
+public theorem S5g_mem : S5g ∈ S5Syl := Subgroup.subset_closure (Or.inl rfl)
+
+end CFSG.Quasithin.Kleidman.F53Hss36
+
+namespace CFSG.Quasithin.F53Mod
+
+public theorem _root_.CFSG.Quasithin.F53.Stellmacher.tabF3_That_sub : ∀ τ ∈ S5ThatF, τ ∈ S5SylF := by
+  decide +kernel
+
+end CFSG.Quasithin.F53Mod
+
+namespace CFSG.Quasithin.F53.Stellmacher.S43.Even.E17
+open CFSG.Quasithin.F53Mod
+open Equiv
+
+public theorem S5TF_le : ∀ τ ∈ S5TF, τ ∈ S5SylF := by decide +kernel
+
+end CFSG.Quasithin.F53.Stellmacher.S43.Even.E17
+
+namespace CFSG.Quasithin.F53.Stellmacher.S43
+open CFSG.Quasithin.F53Mod
+open Equiv
+open scoped commutatorElement
+
+public theorem S5That_le_S5Syl : S5That ≤ S5Syl := fun τ hτ =>
+  (mem_S5Syl_iff τ).mpr (tabF3_That_sub τ ((mem_S5That_iff τ).mp hτ))
+
+end CFSG.Quasithin.F53.Stellmacher.S43

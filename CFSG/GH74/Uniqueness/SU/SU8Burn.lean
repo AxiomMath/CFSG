@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU8Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -62,7 +63,7 @@ theorem exists_normalizer_conj_of_central [Finite G] {S : Subgroup G} (hS : IsSy
       Subgroup.mem_subgroupOf.mpr ⟨s, hs, rfl⟩
     rw [← hc, mem_sylow_smul_iff] at h1
     exact Subgroup.mem_subgroupOf.mp h1
-  refine ⟨(c : G)⁻¹ * g, mem_normalizer_of_conj_le (fun s hs => ?_), ?_⟩
+  refine ⟨(c : G)⁻¹ * g, mem_normalizer_of_forall (fun s hs => ?_), ?_⟩
   · have := hmem s hs
     simpa [mul_assoc] using this
   · have hcb : (c : G) * b = b * (c : G) :=

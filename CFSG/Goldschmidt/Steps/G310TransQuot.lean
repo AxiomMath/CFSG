@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Goldschmidt.Steps.G310Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -58,9 +59,9 @@ theorem le_normalizer_of_forall_le {A M S : Subgroup X} {p : ℕ} (hSM : S ≤ M
   have hle1 : conjSub a⁻¹ S ≤ S := by
     refine hall _ ?_ (hSp.map _)
     have h1 := conjSub_mono (g := a⁻¹) hSM
-    rwa [conjSub_eq_of_mem_normalizer (Subgroup.inv_mem _ (hAM ha))] at h1
+    rwa [G2.conjSub_eq_of_mem_normalizer (Subgroup.inv_mem _ (hAM ha))] at h1
   have heq : conjSub a⁻¹ S = S := Subgroup.eq_of_le_of_card_ge hle1 (by rw [card_conjSub])
-  have := mem_normalizer_of_conjSub_eq heq
+  have := ComponentClassification.Asc75Lemma31.mem_normalizer_of_conjSub_eq heq
   simpa using this
 
 theorem isPGroup_two_center (hO : ∀ N : Subgroup X, N.Normal → ¬ 2 ∣ Nat.card N → N = ⊥) :
@@ -99,7 +100,7 @@ theorem fusionIsSylowIn_sup_of_isMaxInv (hN : ¬ 2 ∣ Nat.card N) {A : Subgroup
     rw [← hcomap]
     exact not_two_dvd_card_comap hN hp2 hp (hP.isInv.1.map _)
   have hAM : A ≤ Subgroup.normalizer ((P ⊔ N : Subgroup X) : Set X) :=
-    le_normalizer_sup hP.isInv.2 le_normalizer_of_normal
+    le_normalizer_sup' hP.isInv.2 le_normalizer_of_normal
   obtain ⟨S, hS, hPS, hAS⟩ := exists_invariant_sylow_containing Nat.prime_two hp hA hodd hAM
     le_sup_left hP.isInv.1 hP.isInv.2
   have hSP := hP.eq_of_le ⟨hS.2.1, hAS⟩ hPS
@@ -175,7 +176,7 @@ theorem exists_mem_normalizer_of_mk (A : Sylow 2 X) {y : X ⧸ N}
     · intro hz
       have := conj_inv_mem_of_mem_normalizer (Subgroup.le_normalizer ha) hz
       simpa [mul_assoc] using this
-  refine ⟨x₀ * n, mem_normalizer_of_conjSub_eq ?_, ?_⟩
+  refine ⟨x₀ * n, ComponentClassification.Asc75Lemma31.mem_normalizer_of_conjSub_eq ?_, ?_⟩
   · rw [conjSub_mul, key', conjSub_conjSub_inv]
   · have hfn : f n = 1 := (QuotientGroup.eq_one_iff n).mpr hn
     rw [map_mul, hfn, mul_one]
@@ -203,7 +204,7 @@ theorem nconj_of_quotient_odd {N : Subgroup X} [N.Normal] (hN : ¬ 2 ∣ Nat.car
   rw [hsup] at hS₁
   obtain ⟨hS', hodd⟩ := fusionIsSylowIn_sup_of_isMaxInv hN A.isPGroup hp2 hP'
   obtain ⟨c, hc, hcP⟩ := exists_conj_of_invariant_sylows Nat.prime_two hp A.isPGroup hodd
-    (le_normalizer_sup hP'.isInv.2 le_normalizer_of_normal) hS₁ hS' hP₁.isInv.2 hP'.isInv.2
+    (le_normalizer_sup' hP'.isInv.2 le_normalizer_of_normal) hS₁ hS' hP₁.isInv.2 hP'.isInv.2
   refine ⟨x * c⁻¹, Subgroup.mul_mem _ hx
     (Subgroup.inv_mem _ (Subgroup.centralizer_le_normalizer _ (Subgroup.mem_inf.mp hc).2)), ?_⟩
   rw [hcP, conjSub_eq_map_conj, conjSub_mul]
@@ -268,9 +269,9 @@ theorem isMaxInv_map_mk_center (hZc : Z ≤ Subgroup.center X) {A : Subgroup X} 
     have hle1 : conjSub a⁻¹ S ≤ S := by
       refine hSall _ ?_ (hS.2.1.map _)
       have h1 := conjSub_mono (g := a⁻¹) hS.1
-      rwa [conjSub_eq_of_mem_normalizer (Subgroup.inv_mem _ (hAM ha))] at h1
+      rwa [G2.conjSub_eq_of_mem_normalizer (Subgroup.inv_mem _ (hAM ha))] at h1
     have heq : conjSub a⁻¹ S = S := Subgroup.eq_of_le_of_card_ge hle1 (by rw [card_conjSub])
-    have := mem_normalizer_of_conjSub_eq heq
+    have := ComponentClassification.Asc75Lemma31.mem_normalizer_of_conjSub_eq heq
     simpa using this
   have hSP := hP.eq_of_le ⟨hS.2.1, hAS⟩ hPS
   rw [← hSQ, hSP]
@@ -288,7 +289,7 @@ theorem nconj_of_quotient_center (hZc : Z ≤ Subgroup.center X) (hZ2 : IsPGroup
   rw [← hf] at hy hyP
   have hZA : Z ≤ (A : Subgroup X) := hZ2.le_sylow_of_normal A
   have hx : x ∈ Subgroup.normalizer ((A : Subgroup X) : Set X) := by
-    apply mem_normalizer_of_conjSub_eq
+    apply ComponentClassification.Asc75Lemma31.mem_normalizer_of_conjSub_eq
     have hle : conjSub x (A : Subgroup X) ≤ A := by
       intro z hz
       rw [mem_conjSub] at hz

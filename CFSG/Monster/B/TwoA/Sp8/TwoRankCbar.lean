@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.TwoA.Sp8.P0Rank
 public import CFSG.Monster.B.TwoA.Sp8.TwoRankTransport
+import Certificates.Kernel.P0Vis.Assembly
 
 public noncomputable section
 
@@ -27,13 +28,13 @@ theorem card_le_of_isElemAbelian_Cbar :
   have hm2 : m.factorization 2 = 0 :=
     Nat.factorization_eq_zero_of_not_dvd hm_odd.not_two_dvd_nat
   have hDfac : (Nat.card Dfull).factorization 2 = 41 := by
-    rw [hm_eq, Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply,
+    rw [hm_eq, Nat.factorization_mul (by norm_num) hm0, add_apply,
       Nat.factorization_pow_self Nat.prime_two, hm2, add_zero]
   have hXeq : Nat.card Xgrp = 2 ^ 41 * 722925 := by
     rw [natCard_Xgrp]
     norm_num
   have hXfac : (Nat.card Xgrp).factorization 2 = 41 := by
-    rw [hXeq, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [hXeq, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 722925), add_zero]
   have hA8X : A8 ≤ Xgrp :=
@@ -69,7 +70,7 @@ theorem card_le_of_isElemAbelian_Cbar :
       (MulAut.conj h).injective
   have hE''ab : IsElemAbelian 2 E'' := IsElemAbelian.map hE'ab _
   have hbound : Nat.card E'' ≤ 2 ^ 14 :=
-    card_le_of_le_Xgrp hQdX hA8Qd lam0_isotropic finrank_lam0 card_le_of_le_P0
+    card_le_of_le_Xgrp hQdX hA8Qd lam0_isotropic finrank_lam0 KD.P0Vis.card_le_P0_kernel
       E'' hE''Qd hE''ab
   calc Nat.card E = Nat.card E' := hE'card.symm
     _ = Nat.card E'' := hE''card.symm

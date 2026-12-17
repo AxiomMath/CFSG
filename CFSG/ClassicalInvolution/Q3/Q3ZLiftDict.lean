@@ -23,9 +23,6 @@ structure ShapeCDict3 {G : Type} [Group G] (Ω : Set (Subgroup G)) (z : G) where
   card_le : Nat.card Q₀ ≤ Nat.card SL(2, GaloisField 3 1)
   gen : ψ.range ⊔ Q₀ = ⊤
 
-private theorem admissible_psp_two_three : StatedLieAdmissible .PSp 2 3 1 :=
-  ⟨Nat.prime_three, le_rfl, le_rfl, by decide⟩
-
 theorem exists_conj_planeGroup {F : Type} [Field F] {n : ℕ} (hn : 1 ≤ n)
     {P P' : Submodule F (Fin n ⊕ Fin n → F)} (hP : IsHyperbolicPlane P)
     (hP' : IsHyperbolicPlane P') :
@@ -102,7 +99,7 @@ theorem LocalShapeC3.nonempty_cdict {G : Type} [Group G] {Ω : Set (Subgroup G)}
       · exact Or.inr (h2.trans h1.symm)
   obtain ⟨ψ₁, hker₁, hrange₁, hfund₁⟩ := exists_psp_hom3 D i₁ hk₁
   have hk0 : D.kind i₀ = CompData.sl23 := hrest i₀ hne
-  have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, isSubnormal_le hz.subnormal⟩
+  have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, Open.IsSubnormal.le hz.subnormal⟩
   have hΦ : ConjInvariant (locFamily Ω z) :=
     conjInvariant_oddQuotientFamily (inClass3_local hΩ {z} ⟨K, hKz⟩).conjInvariant
   refine ⟨{

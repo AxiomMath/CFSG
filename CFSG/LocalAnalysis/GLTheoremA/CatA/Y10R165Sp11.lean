@@ -10,6 +10,7 @@ public import CFSG.GroupTheory.ElemAbelianPlaneAction
 public import CFSG.Goldschmidt.Steps.G310Comp
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HSubTCompU6
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HSubTM5
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -113,10 +114,10 @@ theorem exists_commutator_pointwiseStab_sp4_two {B : LinearMap.BilinForm F V}
     rw [show QP = ⁅(⊤ : Subgroup ↥P), ⊤⁆ from rfl, Subgroup.map_commutator, htopP]
   have hQJ : Q ≤ J := by
     rw [hQeq]
-    exact (CFSG.LocalAnalysis.GLTheoremA.HSubT.commutator_self_le P).trans hPU
+    exact (sd_commutator_self_le P).trans hPU
   have hQz : Q ≤ Subgroup.centralizer ({zH} : Set ↥(linIsometryGroup B)) := by
     rw [hQeq]
-    exact (CFSG.LocalAnalysis.GLTheoremA.HSubT.commutator_self_le P).trans hPz
+    exact (sd_commutator_self_le P).trans hPz
   have hQn : (Q.subgroupOf (J ⊓ Subgroup.centralizer ({zH} :
       Set ↥(linIsometryGroup B)))).Normal := by
     rw [hQeq]
@@ -131,7 +132,7 @@ theorem exists_commutator_pointwiseStab_sp4_two {B : LinearMap.BilinForm F V}
   have hQPQ : QP ≃* Q :=
     Subgroup.equivMapOfInjective QP P.subtype (Subgroup.subtype_injective P)
   have hA6 : CFSG.Open.IsQuasisimple ↥(alternatingGroup (Fin 6)) :=
-    CFSG.CGT.PushingUpLit.BHS.isQuasisimple_alternatingGroup (by norm_num)
+    UniquenessCase.PartTwo.TwelveThirteen.isQuasisimple_alternatingGroup (by norm_num)
   have hQq : CFSG.Open.IsQuasisimple ↥Q := hA6.of_mulEquiv (hQPQ.symm.trans hQe)
   have hQcard : Nat.card ↥Q = 360 := by
     rw [Nat.card_congr (hQPQ.symm.trans hQe).toEquiv, nat_card_alternatingGroup, Nat.card_fin]
@@ -141,7 +142,7 @@ theorem exists_commutator_pointwiseStab_sp4_two {B : LinearMap.BilinForm F V}
     subst h3
     have h2 : CFSG.LocalAnalysis.GLTheoremA.rk2Ord 3 1 = 2 := by
       rw [CFSG.LocalAnalysis.GLTheoremA.rk2Ord, pow_one]
-      exact CFSG.GroupTheory.PlaneAction.orderOf_two_zmod_three
+      exact orderOf_two_zmod_three
     rw [hn1, h2] at hm0
     omega
   have hpStated : p ∣ Nat.card (StatedSp 2 F) := by

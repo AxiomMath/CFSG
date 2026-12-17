@@ -23,20 +23,6 @@ section Alg
 
 variable {G : Type} [Group G]
 
-theorem orderOf_four_of_sq {w z : G} (hw : w * w = z) (hz : z * z = 1) (hz1 : z ≠ 1) :
-    orderOf w = 4 := by
-  have h2 : ¬ w ^ 2 ^ 1 = 1 := by
-    intro h
-    apply hz1
-    rw [← hw]
-    simpa [pow_two] using h
-  have h4' : w ^ (4 : ℕ) = 1 := by
-    calc w ^ (4 : ℕ) = (w * w) * (w * w) := by simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-      _ = 1 := by rw [hw]; exact hz
-  have h4 : w ^ 2 ^ (1 + 1) = 1 := by simpa using h4'
-  have := orderOf_eq_prime_pow h2 h4
-  simpa using this
-
 end Alg
 
 section Setting

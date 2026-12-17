@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.Orth.OrthDef
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,8 +11,6 @@ open Equiv
 open scoped commutatorElement
 
 variable {G : Type*} [Group G] {M Q : Subgroup G}
-
-theorem pow_four_of_pow_eight : ∀ x : Perm (Fin 5), x ^ 8 = 1 → x ^ 4 = 1 := by decide +kernel
 
 theorem pow_four_of_pow_two_pow (x : Perm (Fin 5)) (j : ℕ) (h : x ^ (2 ^ j) = 1) : x ^ 4 = 1 := by
   have h1 : orderOf x ∣ 2 ^ j := orderOf_dvd_of_pow_eq_one h

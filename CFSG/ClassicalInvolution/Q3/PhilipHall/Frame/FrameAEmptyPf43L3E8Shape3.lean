@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf43L3E8Shape
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -59,7 +61,7 @@ theorem eq_bot_of_le_normalizer (h : FaithfulL3E8 X E) {P D : Subgroup X}
       exact fun h1 => hzE ((hf z).1 h1)
     · simpa only [map_mul, map_inv] using congrArg f hbab
   have hodd : ∀ d ∈ D, ∀ k : ℕ, d ^ (2 ^ k) = 1 → d = 1 := fun d hd k hk =>
-    orderOf_eq_one_iff.mp (eq_one_of_odd_of_dvd_two_pow
+    orderOf_eq_one_iff.mp (Quasithin.SBc15.L3.odd_dvd_two_pow
       (Odd.of_dvd_nat hD (Subgroup.orderOf_dvd_natCard D hd)) (orderOf_dvd_of_pow_eq_one hk))
   have hfpf : ∀ c : X, c * c = z → ∀ d ∈ D, c * d = d * c → d = 1 := by
     intro c hc d hd hcd

@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.CFSGNative.Suz.W64
 public import CFSG.F3.ConjSpec
+import CFSG.Init.Data.UInt.BasicAux
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -27,15 +29,6 @@ theorem W.toV_inj {a b : W} (h : a.toV = b.toV) : a = b := by
   simp only [W.toV, V.mk.injEq] at h
   rw [UInt64.toNat_inj.1 h.1, UInt64.toNat_inj.1 h.2]
 
-theorem testBit_toNat_ge (x : UInt64) {i : ℕ} (hi : 64 ≤ i) : x.toNat.testBit i = false :=
-  Nat.testBit_eq_false_of_lt (lt_of_lt_of_le x.toNat_lt (Nat.pow_le_pow_right (by norm_num) hi))
-
-theorem uint64_ne_zero (y : UInt64) : (y != 0) = (y.toNat != 0) := by
-  by_cases h : y = 0
-  · subst h; rfl
-  · have : y.toNat ≠ 0 := fun e => h (UInt64.toNat_inj.1 (by rw [e]; rfl))
-    rw [bne_iff_ne.2 h, bne_iff_ne.2 this]
-
 theorem uint64_bit (x : UInt64) {j : ℕ} (hj : j < 64) :
     ((x >>> j.toUInt64) &&& 1 != 0) = x.toNat.testBit j := by
   have hs : (j.toUInt64).toNat % 64 = j := by
@@ -44,7 +37,7 @@ theorem uint64_bit (x : UInt64) {j : ℕ} (hj : j < 64) :
   have h1 : ((x >>> j.toUInt64) &&& 1).toNat = x.toNat >>> j &&& 1 := by
     rw [UInt64.toNat_and, UInt64.toNat_shiftRight, hs, UInt64.toNat_one]
   unfold Nat.testBit
-  rw [Nat.land_comm 1, ← h1, uint64_ne_zero]
+  rw [Nat.land_comm 1, ← h1, KS.Fi22LH.bne_toNat]
 
 theorem W.bitP_eq (a : W) (j : ℕ) : a.bitP j = a.toV.p.testBit j := by
   unfold W.bitP W.toV
@@ -241,10 +234,10 @@ theorem conjOrbitOKW_facts {R A Ai B Bi : Array W} {O : WOrbit} {c : ℕ} (hAs :
   have hwf : ∀ k < O.keys.size, RowsWF (toVM O.keys[k]!) := fun k hk' =>
     RowsWF.of_canonM (canonM_of_canonW (hk k hk').1)
   have hinvo' : ∀ k < O.keys.size, ap O.alpha (ap O.alpha k) = k := fun k hk' => by
-    have := (allIn_eq_true.1 hinvo) k (Nat.zero_le _) hk'
+    have := (KS.PK.mth_allIn_iff.1 hinvo) k (Nat.zero_le _) hk'
     simpa using this
   have hord3' : ∀ k < O.keys.size, ap O.beta (ap O.beta (ap O.beta k)) = k := fun k hk' => by
-    have := (allIn_eq_true.1 hord3) k (Nat.zero_le _) hk'
+    have := (KS.PK.mth_allIn_iff.1 hord3) k (Nat.zero_le _) hk'
     simpa using this
   have hdirA : ∀ k < O.keys.size, ¬ ap O.alpha k < k →
       toMatW O.keys[ap O.alpha k]! = toMatW A * toMatW O.keys[k]! * toMatW Ai := by

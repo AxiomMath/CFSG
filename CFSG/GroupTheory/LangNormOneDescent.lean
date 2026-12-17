@@ -5,7 +5,9 @@ public import Mathlib.Tactic.Group
 public import Mathlib.Algebra.BigOperators.Group.List.Defs
 public import Mathlib.Algebra.Group.Subgroup.Defs
 public import Mathlib.Algebra.Group.Submonoid.Operations
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 
 public section
 
@@ -82,3 +84,32 @@ theorem exceptional_Lang_norm_one_descent (S : G →* G) {m : ℕ} (hm : 1 ≤ m
   group
 
 end CFSG.GroupTheory
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S172X
+open scoped commutatorElement
+
+public theorem _root_.CFSG.caIdent_commutator_mul_mul {G : Type*} [Group G] {a b z w : G}
+    (haz : Commute a z) (hbz : Commute b z) (haw : Commute a w) (hbw : Commute b w)
+    (hzw : Commute z w) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
+  rw [haz.eq, hbw.eq]
+  have hza : Commute z a := haz.symm
+  have hwb : Commute w b := hbw.symm
+  have hwa : Commute w a := haw.symm
+  have hzb : Commute z b := hbz.symm
+  have hzc : Commute z (a * b * a⁻¹ * b⁻¹) :=
+    ((hza.mul_right hzb).mul_right hza.inv_right).mul_right hzb.inv_right
+  have hwc : Commute w (a * b * a⁻¹ * b⁻¹) :=
+    ((hwa.mul_right hwb).mul_right hwa.inv_right).mul_right hwb.inv_right
+  rw [commutatorElement_def, commutatorElement_def]
+  calc z * a * (w * b) * (z * a)⁻¹ * (w * b)⁻¹
+      = z * (a * w) * b * a⁻¹ * z⁻¹ * b⁻¹ * w⁻¹ := by group
+    _ = z * (w * a) * b * a⁻¹ * z⁻¹ * b⁻¹ * w⁻¹ := by rw [← hwa.eq]
+    _ = z * w * (a * b * a⁻¹) * (z⁻¹ * b⁻¹) * w⁻¹ := by group
+    _ = z * w * (a * b * a⁻¹) * (b⁻¹ * z⁻¹) * w⁻¹ := by rw [(hzb.inv_inv).eq]
+    _ = (z * w) * (a * b * a⁻¹ * b⁻¹) * z⁻¹ * w⁻¹ := by group
+    _ = w * (z * (a * b * a⁻¹ * b⁻¹) * z⁻¹) * w⁻¹ := by rw [hzw.eq]; group
+    _ = a * b * a⁻¹ * b⁻¹ := by rw [hzc.eq, mul_inv_cancel_right, hwc.eq, mul_inv_cancel_right]
+
+end CFSG.LocalAnalysis.GLTheoremA.S172X

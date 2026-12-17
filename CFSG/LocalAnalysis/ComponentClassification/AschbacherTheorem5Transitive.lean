@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveCases
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -69,10 +70,10 @@ theorem lemma_6_3 (h3 : AschbacherTheorem3.Theorem3Statement) (hin : SectionSixI
         (centralizes_of_mem_centralizing (factor_le_centralizing hC.hyp.hcomm (Ne.symm hxy) hzx))
     have hz2 : toBar D ⟨z, hzH⟩ ^ 2 = 1 := by
       rw [← map_pow, show (⟨z, hzH⟩ : H) ^ 2 = 1 from
-        Subtype.ext (TwoGroups.sq_eq_one_of_orderOf hz), map_one]
+        Subtype.ext (sq_eq_one_of_orderOf hz), map_one]
     have h1 := Factor.no_central_involution hC.hyp y hR hRd (toBar_mem_bar D hzy) hzC hz2
-    exact TwoGroups.ne_one_of_orderOf hz (Strong.eq_one_of_mem_core_of_sq
-      ((toBar_eq_one_iff D _).mp h1) (TwoGroups.sq_eq_one_of_orderOf hz))
+    exact fendel_ne_one hz (Strong.eq_one_of_mem_core_of_sq
+      ((toBar_eq_one_iff D _).mp h1) (sq_eq_one_of_orderOf hz))
   obtain ⟨Ri, hRi, hRit⟩ := Factor.factor_type hC h3 hin hij hHi hiq
   obtain ⟨Rj, hRj, hRjt⟩ := Factor.factor_type hC h3 hin hij.symm hHj hjq
   rcases hRit with hRiq | hRid

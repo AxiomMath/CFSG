@@ -2,9 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Co1CenterFilter
 public import CFSG.Sporadic.Co1Block.TwoCCent
-public import Certificates.Certificate25171
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.CenterAt
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.HypOneSylow
+import Certificates.Kernel.Co1B.C2047
+import Certificates.Kernel.Co1B.C25171
 
 public section
 
@@ -29,12 +30,12 @@ theorem centerInvAt_cC :
       exact Subgroup.mem_centralizer_singleton_iff.1 hgc
     have hzQ : (z : GL24) ∈ twoCQ :=
       twoC_selfCentralizing _ hzK fun q hq => hcomm q (twoCQ_le hq)
-    obtain ⟨i, hi, hp⟩ := exists_point_of_mem_Q qRep_twoC twoC_q_check hzQ
-    have hrepB := rep_brayElts (bidx := twoCBray) rep_iotaC (centCheck_parts twoC_cent_check).1
-    have hv := TwoCo1.HypOne.validRows_of_gtOK (qCheck_parts twoC_q_check).1 i hi
+    obtain ⟨i, hi, hp⟩ := exists_point_of_mem_Q qRep_twoC CertificateChecks.KernelCo1B.C2047.twoC_q_check hzQ
+    have hrepB := rep_brayElts (bidx := twoCBray) rep_iotaC (centCheck_parts CertificateChecks.KernelCo1B.C2047.twoC_cent_check).1
+    have hv := TwoCo1.HypOne.validRows_of_gtOK (qCheck_parts CertificateChecks.KernelCo1B.C2047.twoC_q_check).1 i hi
     have hf : centerFilterOf iotaCRows
         (Native.brayElts (Native.brayRows iotaCRows twoCD1) twoCBray)
-        (gtBFS twoCQRows.toArray 2048).pts = true := Certificates.certificate25171
+        (gtBFS twoCQRows.toArray 2048).pts = true := CertificateChecks.KernelCo1B.C25171.c25171
     rcases eq_one_or_of_centerFilter rep_iotaC hrepB hf hi hv hp
         (fun g hg => hcomm g (twoCE_le (Subgroup.subset_closure hg))) with h | h
     · exact Or.inl (Subtype.ext h)

@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148VONInner
 import CFSG.RankThree.PartTwo.Sec15.Item1523Res3ProofRead
 import CFSG.RankThree.PartTwo.Sec15.Item152ExclSL2Orders
 import CFSG.RankThree.PartTwo.Sec14.Item147
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -160,7 +161,7 @@ theorem false_of_le_img148_of_innerON (h134 : Item134) (h48 : Sec4.Item4_8)
     exact (hUV u hu v hv).symm
   have hcardX : Nat.card Xα * Nat.card ↥(img148 A Y J ⊓ Zα) =
       Nat.card (img148 A Y J) * Nat.card Zα := by
-    have key := card_sup_mul_card_inf hJNZ
+    have key := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hJNZ
     rw [← hXeq] at key
     exact key
   have h6false : ¬ 3 ^ 6 ∣ Nat.card Xα := fun h6X => by
@@ -218,13 +219,13 @@ theorem false_of_le_img148_of_innerON (h134 : Item134) (h48 : Sec4.Item4_8)
     rw [Nat.card_congr ψZ.toEquiv, KFacts.KS14.card_nativeJ2]
     norm_num
   · apply h9false
-    rw [HJRes2.card_of_isTripleCover_six hZ6]
+    rw [Res7DescFix.card_eq_of_isTripleCover_a6 hZ6]
     norm_num
   ·
     obtain ⟨φZ⟩ := hZ5
     have hZc : Subgroup.center ↥Zα = ⊥ := by
       have hmap := Subgroup.map_center_eq φZ
-      rw [center_alternatingGroup_five_eq_bot] at hmap
+      rw [center_alt_five] at hmap
       exact (Subgroup.map_eq_bot_iff_of_injective _ φZ.injective).mp hmap
     have hint : img148 A Y J ⊓ Zα = ⊥ := by
       rw [eq_bot_iff]

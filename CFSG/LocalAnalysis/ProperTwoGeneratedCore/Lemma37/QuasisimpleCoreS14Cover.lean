@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreS14Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -19,7 +20,7 @@ theorem exists_mem_normalizer_not_mem {T P : Subgroup J} (hP : IsPGroup 2 P) (hT
     exact Subgroup.mem_subgroupOf.mp hmem
   have : Group.IsNilpotent P := hP.isNilpotent
   have hlt := Group.normalizerCondition_of_isNilpotent (G := P) I (lt_of_le_of_ne le_top hIne)
-  obtain ⟨x, hxN, hxI⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x, hxN, hxI⟩ := exists_mem_notMem_of_lt hlt
   have hxsub : x ∈ (Subgroup.normalizer (T : Set J)).subgroupOf P := by
     rw [Subgroup.subgroupOf_normalizer_eq hTP]
     exact hxN
@@ -78,7 +79,7 @@ theorem card_le_of_sylowPlaced (hz : FourGen Q z) (h : Setting J Q B) {w : J}
       · exfalso
         apply hz.ne_centralElt h
         calc z = n⁻¹ * a * n⁻¹⁻¹ := by rw [ha]; group
-          _ = centralElt J := by rw [h1, Setting.conj_eq_of_mem_center h.centralElt_mem_center]
+          _ = centralElt J := by rw [h1, conj_of_central h.centralElt_mem_center]
       · rw [h1, mul_inv_cancel]
         exact (Subgroup.center J).one_mem
       · rw [h1, mul_inv_cancel_right]

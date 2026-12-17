@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3NTLemmaD
 public import CFSG.ClassicalInvolution.Q3.OddCoreCentral
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,11 +20,6 @@ section Pairing
 
 variable {G : Type} [Group G]
 
-theorem commutator_mul_right_eq (g h₁ h₂ : G) :
-    ⁅g, h₁ * h₂⁆ = ⁅g, h₁⁆ * (h₁ * ⁅g, h₂⁆ * h₁⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
 theorem commutator_pow_eq {N : Subgroup G} {a b : G} (haN : ∀ x ∈ N, a * x = x * a)
     (hba : ⁅b, a⁆ ∈ N) (n : ℕ) : ⁅b, a ^ n⁆ = ⁅b, a⁆ ^ n := by
   induction n with
@@ -32,7 +29,7 @@ theorem commutator_pow_eq {N : Subgroup G} {a b : G} (haN : ∀ x ∈ N, a * x =
     have hcomm : a * ⁅b, a ^ n⁆ * a⁻¹ = ⁅b, a ^ n⁆ := by
       rw [ih, mul_inv_eq_iff_eq_mul]
       exact haN _ hmem
-    rw [pow_succ', commutator_mul_right_eq, hcomm, ih, pow_succ']
+    rw [pow_succ', cmE_mul_right, hcomm, ih, pow_succ']
 
 theorem commutes_of_commutator_mem_of_centralizes {N : Subgroup G} {a b : G}
     (haN : ∀ x ∈ N, a * x = x * a) (hba : ⁅b, a⁆ ∈ N)
@@ -60,8 +57,8 @@ theorem commutes_locImg_of_ne [Finite G] (hMFZ : RouteD.Gaps.FundNoncentral 3)
     Commutes (locImg Ω l L) (locImg Ω l M) := by
   have hlY : l ∈ locLayer Ω l := le_centralizingLayer hL hl.mem
   have hmY : m ∈ locLayer Ω l := le_centralizingLayer hM hm.mem
-  have hl2 : l * l = 1 := Q3NT.mul_self_eq_one_of_orderOf_eq_two hl.orderOf_eq_two
-  have hm2 : m * m = 1 := Q3NT.mul_self_eq_one_of_orderOf_eq_two hm.orderOf_eq_two
+  have hl2 : l * l = 1 := Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hl.orderOf_eq_two
+  have hm2 : m * m = 1 := Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hm.orderOf_eq_two
   have hlm : l * m = m * l := (Subgroup.mem_centralizer_singleton_iff.mp (hM.2 hm.mem)).symm
   set π := QuotientGroup.mk' (classicalInvolutionOddCore ↥(locLayer Ω l)) with hπ
   set a : ↥(locLayer Ω l) := ⟨l, hlY⟩ with ha
@@ -89,13 +86,13 @@ theorem commutes_locImg_of_ne [Finite G] (hMFZ : RouteD.Gaps.FundNoncentral 3)
       hπM _ ⟨b, Subgroup.mem_subgroupOf.mpr hm.mem, rfl⟩
     have hπa1 : π a ≠ 1 := Q3W.mk_involution_ne_one3 Ω hl.orderOf_eq_two hlY
     have hπb1 : π b ≠ 1 := fun h => by
-      have := Q3NT.eq_one_of_mem_oddCore_of_mul_self_eq_one ((QuotientGroup.eq_one_iff _).mp h) hb2
+      have := ConnectedA2.eq_one_of_mem_classicalOddCore_of_sq ((QuotientGroup.eq_one_iff _).mp h) hb2
       exact hm.ne_one (congrArg Subtype.val this)
     have hπab : π a = π b :=
       Q3NT.eq_of_involutions_of_kind_eq_sl23 (D.kind j) hi (D.hom j) hcard hπa hπb
         (by rw [← map_mul, ha2, map_one]) (by rw [← map_mul, hb2, map_one]) hπa1 hπb1
     have hmem : a⁻¹ * b ∈ classicalInvolutionOddCore ↥(locLayer Ω l) := QuotientGroup.eq.mp hπab
-    have h1 : a⁻¹ * b = 1 := Q3NT.eq_one_of_mem_oddCore_of_mul_self_eq_one hmem
+    have h1 : a⁻¹ * b = 1 := ConnectedA2.eq_one_of_mem_classicalOddCore_of_sq hmem
       (Q3NT.inv_mul_mul_self_eq_one hab ha2 hb2)
     exact hne (congrArg Subtype.val (inv_mul_eq_one.mp h1))
   · intro x hx y hy
@@ -130,7 +127,7 @@ theorem commutes_elt_of_centralizes_oddCore [Finite G] (hMFZ : RouteD.Gaps.FundN
     (hcop : Nat.Coprime (orderOf a) (Nat.card (oddCoreIn (locLayer Ω l)))) {b : G} (hb : b ∈ M) :
     a * b = b * a := by
   obtain ⟨ι, hι, ⟨D⟩⟩ := hIH {l} hlc
-  have hLmem : L ∈ centralizingMembers Ω {l} := ⟨hLΩ, isSubnormal_le hl.subnormal⟩
+  have hLmem : L ∈ centralizingMembers Ω {l} := ⟨hLΩ, IsSubnormal.le hl.subnormal⟩
   have hMmem : M ∈ centralizingMembers Ω {l} := ⟨hMΩ, hMl⟩
   have himg := commutes_locImg_of_ne hMFZ D hLmem hMmem hl hm hne
   exact commutes_of_commutator_mem_of_centralizes (N := oddCoreIn (locLayer Ω l))
@@ -142,7 +139,7 @@ theorem le_centralizer_oddCoreIn_of_exact [Finite G] {Ω : Set (Subgroup G)} {L 
     (hLex : classicalInvolutionOddCore ↥L = ⊥)
     (h3 : ¬ 3 ∣ Nat.card (classicalInvolutionOddCore ↥(locLayer Ω l))) :
     L ≤ Subgroup.centralizer (oddCoreIn (locLayer Ω l) : Set G) := by
-  have hLmem : L ∈ centralizingMembers Ω {l} := ⟨hLΩ, isSubnormal_le hl.subnormal⟩
+  have hLmem : L ∈ centralizingMembers Ω {l} := ⟨hLΩ, IsSubnormal.le hl.subnormal⟩
   set N : Subgroup G := oddCoreIn (locLayer Ω l) with hN
   have hodd : Odd (Nat.card N) := odd_card_oddCoreIn _
   have hcardN : Nat.card N = Nat.card (classicalInvolutionOddCore ↥(locLayer Ω l)) := by
@@ -156,9 +153,9 @@ theorem le_centralizer_oddCoreIn_of_exact [Finite G] {Ω : Set (Subgroup G)} {L 
   have hYC : locLayer Ω l ≤ Subgroup.centralizer ({l} : Set G) :=
     centralizingLayer_le_centralizer Ω {l}
   have hHC : L ⊔ N ≤ Subgroup.centralizer ({l} : Set G) :=
-    sup_le (isSubnormal_le hl.subnormal) ((oddCoreIn_le _).trans hYC)
+    sup_le (IsSubnormal.le hl.subnormal) ((oddCoreIn_le _).trans hYC)
   have hJ : IsSubnormal L (L ⊔ N) := by
-    have := isSubnormal_inf hl.subnormal (L ⊔ N)
+    have := IsSubnormal.inf hl.subnormal (L ⊔ N)
     rwa [inf_eq_left.mpr le_sup_left, inf_eq_right.mpr hHC] at this
   have hHN : L ⊔ N ≤ Subgroup.normalizer (N : Set G) :=
     sup_le (hLY.trans (normalizer_oddCoreIn _)) (Subgroup.le_normalizer)

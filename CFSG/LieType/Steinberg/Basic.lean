@@ -166,3 +166,36 @@ end RootGroupData
 end RootGroupData
 
 end CFSG.LieType.Steinberg
+
+end
+
+namespace CFSG.LieType.Steinberg.OfCartan
+variable {I : Type} [Fintype I] [DecidableEq I]
+
+omit [DecidableEq I] in
+public theorem _root_.CFSG.StandardType.LieKnownR2.Short.teCham_ht_sub (v v' : I → ℤ) : ht (v - v') = ht v - ht v' := by
+  simp [ht, Finset.sum_sub_distrib]
+
+end CFSG.LieType.Steinberg.OfCartan
+
+namespace CFSG.RankThree.PartOne.KE.CTTorus
+variable {K : Type} [Field K]
+
+public theorem map_units_eq_pow {Fr : K →+* K} {q : ℕ} (hFr : ∀ c, Fr c = c ^ q) (x : Kˣ) :
+    Units.map Fr.toMonoidHom x = x ^ q :=
+  Units.ext (by simp [hFr])
+
+end CFSG.RankThree.PartOne.KE.CTTorus
+
+namespace CFSG.ASVolI.ChH.PairStab
+
+public theorem eq_one_or_eq_of_mem_zpowers_sq {G : Type*} [Group G] {v x : G}
+    (hv : v ^ 2 = 1) (hx : x ∈ Subgroup.zpowers v) : x = 1 ∨ x = v := by
+  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
+  obtain ⟨t, ht | ht⟩ := Int.even_or_odd' k
+  · left
+    rw [ht, zpow_mul, zpow_ofNat, hv, one_zpow]
+  · right
+    rw [ht, zpow_add, zpow_mul, zpow_one, zpow_ofNat, hv, one_zpow, one_mul]
+
+end CFSG.ASVolI.ChH.PairStab

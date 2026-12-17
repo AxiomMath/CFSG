@@ -12,6 +12,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosur
 public import CFSG.RankThree.PartOne.K159.BorelSL
 public import CFSG.RankThree.PartOne.KC.SymplecticInnerPlaneCore
 public import CFSG.RankThree.PartOne.S11d.FixedFactsTri
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -82,10 +84,6 @@ theorem mem_zpowers_of_pow_eq_one {G : Type*} [Group G] [Finite G] [IsCyclic G] 
   rw [← heq] at this
   simpa using this
 
-theorem exists_pow_eq_of_mem_zpowers {G : Type*} [Group G] [Finite G] {ζ a : G}
-    (h : a ∈ Subgroup.zpowers ζ) : ∃ n : ℕ, ζ ^ n = a :=
-  Submonoid.mem_powers_iff _ _ |>.1 (mem_powers_iff_mem_zpowers.2 h)
-
 theorem orderOf_conj_coe {G : Type*} [Group G] (C : Subgroup G) (x g : C) :
     orderOf ((g * x * g⁻¹ : C) : G) = orderOf x := by
   rw [Subgroup.orderOf_coe]
@@ -109,8 +107,8 @@ theorem oddPCoreInClosure_of_conj_toral {G : Type*} [Group G] [Finite G] {p : �
     have h1 : F.range = (Subgroup.centralizer ({x} : Set C)).map
         (C.subtype.comp (MulAut.conj g).toMonoidHom) := by
       rw [MonoidHom.range_comp, Subgroup.range_subtype]
-    rw [h1, ← Subgroup.map_map, map_conj_centralizer_singleton_eq,
-      CFSG.RankThree.Chevalley.map_subtype_centralizer_singleton, hd]
+    rw [h1, ← Subgroup.map_map, map_conj_cen,
+      map_subtype_centralizer, hd]
   rcases hcase with hodd | ⟨Q, W, hcomm, hQq, hpQ, hW, hWodd⟩
   · refine OddPCoreInClosure.of_odd_card ?_
     have hcard : Nat.card (Subgroup.centralizer ({x} : Set C)) = Nat.card F.range :=

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Lang.TwE6Step3.FixedSplit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -26,7 +28,7 @@ theorem exists_peel_frame (F : G →* G) (F' : X →* X) (ψ : X →* G)
     {x : G} (hx : x ∈ H ⊔ (ψ.range ⊔ Q')) (hFx : F x = x) :
     ∃ y, F' y = y ∧ ∃ x' ∈ H ⊔ Q', F x' = x' ∧ x = ψ y * x' := by
   classical
-  have hQ₁n : ψ.range ≤ Subgroup.normalizer (Q' : Set G) := le_normalizer_of_commute hQQ'
+  have hQ₁n : ψ.range ≤ Subgroup.normalizer (Q' : Set G) := shift_le_normalizer_of_comm hQQ'
   have hHQ : H ≤ Subgroup.normalizer ((ψ.range ⊔ Q' : Subgroup G) : Set G) :=
     le_normalizer_sup_of_commute hHQ₁ hHQ' hQQ'
   have hHQ'n : H ≤ Subgroup.normalizer (Q' : Set G) := hHQ'

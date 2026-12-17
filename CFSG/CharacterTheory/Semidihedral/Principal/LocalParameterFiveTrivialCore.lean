@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.LocalParameterFiveTrivialCoreSupport
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -23,7 +25,7 @@ theorem simple_local_parameter_five_trivial_core_excludes_nineteen_order
       (CFSG.generalizedFitting (Gamma t)) .PSL 2 5 1) :
     N t = ⊥ → Nat.card G ≠ 68400 := by
   intro hN
-  have : Group.IsPerfect G := isPerfect_of_isSimpleGroup hGnonab
+  have : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hGnonab
   have hG : ∀ U : Subgroup G, U.index ≠ 2 := RotationCongruence.index_ne_two_of_isPerfect
   obtain ⟨-, ht2, hcent, -, -, -⟩ := supplied_t_s_facts hn fS ht
   obtain ⟨basis⟩ := finiteIrreducibleCharacterBasis_exists (G := G)

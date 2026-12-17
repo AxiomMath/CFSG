@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.KDense.Init
 public import Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -42,8 +44,6 @@ namespace InitAux
 
 open CFSG.KC CFSG.KC.MonsterConv.Perm CFSG.KC.Loop
 
-theorem lor_eq (a b : ℕ) : Nat.lor a b = a ||| b := rfl
-
 theorem testBit_foldOr (g : ℕ → ℕ) (acc m y : ℕ) :
     (Nat.rec (motive := fun _ => ℕ) acc (fun j a => Nat.lor a (g j)) m).testBit y = true ↔
       acc.testBit y = true ∨ ∃ j < m, (g j).testBit y = true := by
@@ -52,7 +52,7 @@ theorem testBit_foldOr (g : ℕ → ℕ) (acc m y : ℕ) :
   | succ m ih =>
     change (Nat.lor (Nat.rec (motive := fun _ => ℕ) acc (fun j a => Nat.lor a (g j)) m)
       (g m)).testBit y = true ↔ _
-    rw [lor_eq, Nat.testBit_or, Bool.or_eq_true, ih]
+    rw [raw_lor, Nat.testBit_or, Bool.or_eq_true, ih]
     constructor
     · rintro ((h | ⟨j, hj, h⟩) | h)
       · exact Or.inl h
@@ -86,13 +86,9 @@ theorem testBit_foldOr2 (G : ℕ → ℕ → ℕ) (acc m1 m2 y : ℕ) :
         · exact Or.inl (Or.inr ⟨i, hi, j, hj, h⟩)
         · exact Or.inr ⟨j, hj, h⟩
 
-theorem bitN_toNat (r b : ℕ) : bitN r b = (r.testBit b).toNat := by
-  change (r >>> b) &&& 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.toNat_testBit]
-
 theorem testBit_bitN_shift (r b k y : ℕ) :
     (Nat.shiftLeft (bitN r b) k).testBit y = true ↔ y = k ∧ r.testBit b = true := by
-  rw [bitN_toNat]
+  rw [Trace6091.bitN_eq]
   cases r.testBit b
   · simp
   · change (1 <<< k).testBit y = true ↔ _
@@ -179,11 +175,6 @@ theorem lgetI_toList (tab : Array ℤ) (k : ℕ) : lgetI tab.toList k = tab[k]! 
   simp only [List.getD_eq_getElem?_getD, Array.getElem!_eq_getD, Array.getD, Array.getElem?_toList]
   by_cases hk : k < tab.size <;> simp [hk]
 
-theorem testBit_one (y : ℕ) : (1 : ℕ).testBit y = decide (y = 0) := by
-  have e : (1 : ℕ) = 2 ^ 0 := rfl
-  rw [e, Nat.testBit_two_pow]
-  simp [eq_comm]
-
 theorem resP_low {S x : ℕ} (hx : x < 2 ^ S) (p : ℕ) :
     resP S x p = ((x.testBit p).toNat : ZMod 15) := by
   refine resP_of_bits (by cases x.testBit p <;> decide) fun b hb => ?_
@@ -194,7 +185,7 @@ theorem resP_low {S x : ℕ} (hx : x < 2 ^ S) (p : ℕ) :
       (Nat.le_add_right_of_le (Nat.le_mul_of_pos_left S (Nat.succ_pos b)))))]
     cases x.testBit p
     · rw [Bool.toNat_false, Nat.zero_testBit]
-    · rw [Bool.toNat_true, testBit_one]
+    · rw [Bool.toNat_true, testBit_one']
       simp
 
 theorem ones_eq' (S : ℕ) : ones S = 2 ^ S - 1 := by
@@ -254,9 +245,9 @@ theorem testBit_validX (p : ℕ) : validX.testBit p = true ↔ (p < 65536 ∧ p 
     (115712 ≤ p ∧ p - 115712 < 1024 ∧ (p - 115712) / 32 < (p - 115712) % 32 ∧
       (p - 115712) % 32 < 24) := by
   have e : validX = Nat.lor (Nat.land (ones 65536) valW) (Nat.lor regOct
-      (Nat.lor (Nat.shiftLeft upA 114688) (Nat.shiftLeft upA 115712))) := rfl
+      (Nat.lor (Nat.shiftLeft upA 114688) (Nat.shiftLeft upA 115712))) := by decide +kernel
   rw [e, oddBlk_eq]
-  simp only [lor_eq, Nat.testBit_or, Bool.or_eq_true, testBit_oddBlk, testBit_regOct,
+  simp only [CFSG.raw_lor, Nat.testBit_or, Bool.or_eq_true, testBit_oddBlk, testBit_regOct,
     testBit_upA_shl]
 
 theorem validX_lt : validX < 2 ^ SX :=
@@ -414,8 +405,10 @@ theorem rangeInit_sound (lo hi : ℕ) (s : St) (h : rangeInitOK lo hi s = true) 
       omega
   have h4 : 2 ^ SX ≤ 2 ^ (4 * SX) :=
     Nat.pow_le_pow_right (by decide) (Nat.le_mul_of_pos_left _ (by decide))
-  rcases h with ⟨rfl, rfl, -, rfl, rfl, rfl⟩ | ⟨rfl, rfl, -, rfl, rfl, rfl⟩
-  · have hX4 : validX < 2 ^ (4 * SX) := lt_of_lt_of_le validX_lt h4
+  rcases h with ⟨e1, e2, -, e3, e4, e5⟩ | ⟨e1, e2, -, e3, e4, e5⟩
+  · subst e1 e2 e4 e5
+    rw [e3]
+    have hX4 : validX < 2 ^ (4 * SX) := lt_of_lt_of_le validX_lt h4
     refine ⟨fun q hq => ?_, fun p hp hq => ?_, by convert hX4 using 1, hA _ _ le_rfl,
       fun p _ _ => resP_zero _ _, Nat.two_pow_pos _, fun r hr j hj => ?_,
       fun p _ _ => resP_zero _ _, Nat.two_pow_pos _⟩
@@ -429,21 +422,68 @@ theorem rangeInit_sound (lo hi : ℕ) (s : St) (h : rangeInitOK lo hi s = true) 
       rw [resP_low validX_lt, hf]
       rfl
     · rw [resP_zero, res15_ofRange, ite_eq_right (by omega)]
-  · have h1 : (1 : ℕ) < 2 ^ SX := Nat.one_lt_two_pow (by decide)
+  · subst e1 e2 e3 e4 e5
+    have h1 : (1 : ℕ) < 2 ^ SX := Nat.one_lt_two_pow (by decide)
     refine ⟨fun q hq => ?_, fun p _ _ => resP_zero _ _, Nat.two_pow_pos _,
       hA _ _ (by decide), fun p _ _ => resP_zero _ _, Nat.two_pow_pos _, fun r hr j hj => ?_,
       fun p hp hq => ?_, lt_of_lt_of_le h1 h4⟩
     · rw [resP_zero, res15_ofRange, ite_eq_right (by omega)]
-    · rw [resP_low h1, testBit_one, res15_ofRange]
+    · rw [resP_low h1, testBit_one', res15_ofRange]
       by_cases e : 32 * r + j = 0
       · rw [ite_eq_left (by omega), e]
         rfl
       · rw [ite_eq_right (by omega), decide_eq_false e]
         rfl
-    · rw [resP_low h1, testBit_one]
+    · rw [resP_low h1, testBit_one']
       have e : p ≠ 0 := by omega
       simp [e]
 
 end CFSG.KC.KDense
 
 end
+
+namespace CFSG.KC.KStep.MonoAux
+open CFSG.KC
+open CFSG.KC.KDense
+open CFSG.KC.MonsterConv.Perm
+
+public theorem testBit_mux {S m x y p : ℕ} (hp : p < S) :
+    (mux S m x y).testBit p = if m.testBit p then x.testBit p else y.testBit p := by
+  change ((m &&& x) ||| ((ones S ^^^ m) &&& y)).testBit p = _
+  rw [Nat.testBit_or, Nat.testBit_and, Nat.testBit_and, Nat.testBit_xor, InitAux.testBit_ones',
+    decide_eq_true hp]
+  cases m.testBit p <;> simp
+
+end CFSG.KC.KStep.MonoAux
+
+namespace CFSG.KC.KStep.PermAux
+open CFSG.KC
+open CFSG.KC.KDense
+
+public theorem SX_eq : SX = 2 ^ 17 := rfl
+
+end CFSG.KC.KStep.PermAux
+
+namespace CFSG.KC.KStep.MonoAux
+open CFSG.KC
+open CFSG.KC.KDense
+open CFSG.KC.MonsterConv.Perm
+
+public theorem testBit_plane' {S b x p : ℕ} (hp : p < S) :
+    (plane S b x).testBit p = x.testBit (b * S + p) := by
+  change ((x >>> (b * S)) &&& ones S).testBit p = _
+  rw [Nat.testBit_and, Nat.testBit_shiftRight, InitAux.testBit_ones', decide_eq_true hp, Bool.and_true]
+
+end CFSG.KC.KStep.MonoAux
+
+namespace CFSG.KC.KDense.KeysOKAux
+open CFSG.Monster.AxisCount
+open CFSG.Monster.B
+
+public theorem thetaTab_at {a : ℕ} (ha : a < 4096) :
+    (Native.thetaTab ())[a]! = Rep4371.Native.thetaN a := by
+  unfold Native.thetaTab
+  rw [getElem!_pos _ _ (by simpa using ha)]
+  simp
+
+end CFSG.KC.KDense.KeysOKAux

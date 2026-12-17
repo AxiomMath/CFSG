@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.A1a
 import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.Assembly.Subnormal
 public import CFSG.Open.QuasithinDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -13,38 +15,27 @@ open scoped Pointwise
 
 variable {G : Type*} [Group G]
 
-private theorem isSubnormal_le {L Y : Subgroup G} (h : CFSG.Open.IsSubnormal L Y) : L ≤ Y :=
-  h.le
-
-private theorem isSubnormal_subgroupOf {L K : Subgroup G} (h : CFSG.Open.IsSubnormal L K)
-    (Y : Subgroup G) : CFSG.Open.IsSubnormal (L.subgroupOf Y) (K.subgroupOf Y) :=
-  h.comap Y.subtype
-
 theorem isSubnormal_subgroupOf_top_iff {L Y : Subgroup G} (hle : L ≤ Y) :
     CFSG.Open.IsSubnormal (L.subgroupOf Y) ⊤ ↔ CFSG.Open.IsSubnormal L Y := by
   constructor
   · intro h
-    have hmapped := CFSG.ComponentClassification.Components.chain_map Y.subtype h
+    have hmapped := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map Y.subtype h
     simpa only [Subgroup.map_subgroupOf_eq_of_le hle, Subgroup.map_top,
       Subgroup.range_subtype] using hmapped
   · intro h
-    simpa only [Subgroup.subgroupOf_self] using isSubnormal_subgroupOf h Y
+    simpa only [Subgroup.subgroupOf_self] using ComponentClassification.LBalance.subnormal_subgroupOf h Y
 
 theorem isComponentOf_iff_subgroupOf {K Y : Subgroup G} :
     CFSG.Open.IsComponentOf K Y ↔ K ≤ Y ∧ CFSG.Open.IsComponentOf (K.subgroupOf Y) ⊤ := by
   constructor
   · rintro ⟨hle, hsub, hqs⟩
     exact ⟨hle, le_top, (isSubnormal_subgroupOf_top_iff hle).mpr hsub,
-      CFSG.ComponentClassification.Components.quasisimple_of_equiv
+      Open.IsQuasisimple.of_mulEquiv
         (Subgroup.subgroupOfEquivOfLe hle) hqs⟩
   · rintro ⟨hle, _, hsub, hqs⟩
     exact ⟨hle, (isSubnormal_subgroupOf_top_iff hle).mp hsub,
-      CFSG.ComponentClassification.Components.quasisimple_of_equiv
+      Open.IsQuasisimple.of_mulEquiv
         (Subgroup.subgroupOfEquivOfLe hle).symm hqs⟩
-
-private theorem subgroupOf_map_subtype' (Y : Subgroup G) (c : Subgroup Y) :
-    (c.map Y.subtype).subgroupOf Y = c :=
-  Subgroup.comap_map_eq_self_of_injective Y.subtype_injective c
 
 private theorem quasithinGenFitting_eq_map (Y : Subgroup G) :
     CFSG.Open.quasithinGenFitting Y =
@@ -67,7 +58,7 @@ private theorem quasithinGenFitting_eq_map (Y : Subgroup G) :
       obtain ⟨hcn, hcnil⟩ := hc
       refine le_sSup ?_
       refine ⟨Subgroup.map_subtype_le c, ?_, ?_⟩
-      · rw [subgroupOf_map_subtype']
+      · rw [subgroupOf_subtype_map]
         exact hcn
       · exact (Group.isNilpotent_congr (c.equivMapOfInjective Y.subtype Y.subtype_injective)).mp
           hcnil
@@ -81,7 +72,7 @@ private theorem quasithinGenFitting_eq_map (Y : Subgroup G) :
     · rw [(Subgroup.gc_map_comap Y.subtype).l_sSup]
       refine iSup₂_le fun c hc => le_sSup ?_
       refine isComponentOf_iff_subgroupOf.mpr ⟨Subgroup.map_subtype_le c, ?_⟩
-      rw [subgroupOf_map_subtype']
+      rw [subgroupOf_subtype_map]
       exact hc
 
 theorem quasithinGenFitting_le (Y : Subgroup G) : CFSG.Open.quasithinGenFitting Y ≤ Y := by
@@ -93,7 +84,7 @@ theorem normalizer_le_normalizer_quasithinGenFitting (Y : Subgroup G) :
       Subgroup.normalizer (CFSG.Open.quasithinGenFitting Y : Set G) := by
   have := CFSG.ComponentClassification.GeneralizedFitting.characteristic (G := Y)
   rw [quasithinGenFitting_eq_map]
-  exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
+  exact Holt.General.NoRelevant.normalizer_le_normalizer_map _
 
 theorem le_normalizer_quasithinGenFitting (Y : Subgroup G) :
     Y ≤ Subgroup.normalizer (CFSG.Open.quasithinGenFitting Y : Set G) :=

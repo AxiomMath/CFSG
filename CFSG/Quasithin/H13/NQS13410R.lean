@@ -42,7 +42,7 @@ omit [Finite G] in
 theorem exists_mem_sup_of_l32 {K U : Subgroup G} (htop : autOn K U = ⊤) {h : G}
     (hh : h ∈ normalizer (U : Set G)) : ∃ x ∈ K ⊔ T, x⁻¹ * h ∈ centralizer (U : Set G) := by
   obtain ⟨k, hk, hkh⟩ := exists_mem_eq_conj htop hh
-  refine ⟨k, mem_sup_left hk, mem_centralizer_iff.2 fun u hu => ?_⟩
+  refine ⟨k, Subgroup.mem_sup_left hk, mem_centralizer_iff.2 fun u hu => ?_⟩
   have h1 := hkh u hu
   calc u * (k⁻¹ * h) = k⁻¹ * (k * u * k⁻¹) * k * k⁻¹ * h := by group
     _ = k⁻¹ * (h * u * h⁻¹) * k * k⁻¹ * h := by rw [h1]
@@ -67,7 +67,7 @@ theorem exists_mem_sup_of_perm {K H U : Subgroup G} (hHU : H ≤ normalizer (U :
     exact hker _ h1
   rcases Int.units_eq_one_or (Perm.sign (ρ ⟨h, hHU hh⟩)) with hs | hs
   · obtain ⟨k, hk, hkh⟩ := heven h hh hs
-    exact ⟨k, mem_sup_left hk, hkh⟩
+    exact ⟨k, Subgroup.mem_sup_left hk, hkh⟩
   ·
     have ht : ∃ (t : G) (ht : t ∈ T), Perm.sign (ρ ⟨t, hHU (hTsyl.1 ht)⟩) = -1 := by
       by_contra hno
@@ -102,7 +102,7 @@ theorem exists_mem_sup_of_perm {K H U : Subgroup G} (hHU : H ≤ normalizer (U :
       rw [e, map_mul, map_inv, map_mul, map_inv, hts, hs]
       decide
     obtain ⟨k, hk, hkh⟩ := heven _ (mul_mem (inv_mem htH) hh) hs'
-    refine ⟨t * k, mul_mem (mem_sup_right htT) (mem_sup_left hk), ?_⟩
+    refine ⟨t * k, mul_mem (Subgroup.mem_sup_right htT) (Subgroup.mem_sup_left hk), ?_⟩
     have e : (t * k)⁻¹ * h = k⁻¹ * (t⁻¹ * h) := by group
     rw [e]
     exact hkh

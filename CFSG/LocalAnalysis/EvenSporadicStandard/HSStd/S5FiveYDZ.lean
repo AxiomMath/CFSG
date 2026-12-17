@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveYDCent
 import CFSG.Mathlib.GroupTheory.PermCommute
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.PCore.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -31,7 +37,7 @@ theorem DConfig.cent_of_conj {a : DBar D} (ha : a ∈ zpowers c.tb ⊔ zpowers c
     (hg : g * c.tb * g⁻¹ = a) :
     centralizer ({a} : Set (DBar D)) = centralizer ({c.tb} : Set (DBar D)) := by
   have hcard : Nat.card ↥(centralizer ({a} : Set (DBar D))) = 480 := by
-    rw [← hg, card_centralizer_conj, c.card_cent_tb]
+    rw [← hg, natCard_centralizer_conj, c.card_cent_tb]
   have hle := c.VJ_le_cent ha
   have : centralizer ({a} : Set (DBar D)) = (zpowers c.tb ⊔ zpowers c.vb) ⊔ c.fhom.range :=
     (Subgroup.eq_of_le_of_card_ge hle (by rw [hcard, c.card_VJ])).symm
@@ -40,12 +46,12 @@ theorem DConfig.cent_of_conj {a : DBar D} (ha : a ∈ zpowers c.tb ⊔ zpowers c
 theorem DConfig.cent_vb :
     centralizer ({c.vb} : Set (DBar D)) = centralizer ({c.tb} : Set (DBar D)) := by
   obtain ⟨g, hg⟩ := c.exists_conj_tb_vb
-  exact c.cent_of_conj (mem_sup_right (mem_zpowers _)) hg
+  exact c.cent_of_conj (Subgroup.mem_sup_right (mem_zpowers _)) hg
 
 theorem DConfig.cent_tvb :
     centralizer ({c.tb * c.vb} : Set (DBar D)) = centralizer ({c.tb} : Set (DBar D)) := by
   obtain ⟨g, hg⟩ := c.exists_conj_tb_tvb
-  exact c.cent_of_conj (mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _)))
+  exact c.cent_of_conj (mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _)))
     hg
 
 end Fusion
@@ -53,11 +59,6 @@ end Fusion
 section Center
 
 variable {D : Type} [Group D] [Finite D] (c : DConfig D)
-
-theorem conj_eq_of_mem_center {X : Type*} [Group X] {w : X} (hw : w ∈ center X) (g : X) :
-    g * w * g⁻¹ = w := by
-  rw [mem_center_iff.1 hw g]
-  group
 
 include c in
 theorem DConfig.center_bar : center (DBar D) = ⊥ := by
@@ -78,7 +79,7 @@ theorem DConfig.center_bar : center (DBar D) = ⊥ := by
     have hzC : (z : DBar D) ∈ centralizer ({c.tb} : Set (DBar D)) :=
       mem_centralizer_singleton_iff.2 (mem_center_iff.1 hzc c.tb).symm
     rw [c.cent_tb] at hzC
-    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commute c.V_comm_J hzC
+    obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm c.V_comm_J hzC
     obtain ⟨σ, rfl⟩ := hb
     have hσ : σ = 1 := by
       refine CFSG.perm_eq_one_of_forall_commute (by simp) fun τ => (c.fhom_injective ?_).symm
@@ -89,7 +90,7 @@ theorem DConfig.center_bar : center (DBar D) = ⊥ := by
       exact mul_left_cancel h1
     subst hσ
     rw [map_one, mul_one] at hab
-    have hcc : ∀ g : DBar D, g * (z : DBar D) * g⁻¹ = z := fun g => conj_eq_of_mem_center hzc g
+    have hcc : ∀ g : DBar D, g * (z : DBar D) * g⁻¹ = z := fun g => conj_central hzc g
     rcases c.mem_V ha with h | h | h | h
     · rw [h] at hab
       exact hz1 hab
@@ -124,12 +125,12 @@ theorem DConfig.center_bar : center (DBar D) = ⊥ := by
       rw [Nat.card_zpowers, Subgroup.orderOf_coe, hz]
       exact hp.odd_of_ne_two hp2
     have hle := le_oddCore_of_normal' hodd
-    rw [oddCore_quot_eq_bot] at hle
+    rw [SeitzReduction.F4Pilot.oddCore_quotient_eq_bot] at hle
     exact hz1 (mem_bot.1 (hle (mem_zpowers _)))
 
 include c in
 theorem DConfig.zstar_bar : Open.fusionZStar (DBar D) = ⊥ := by
-  have hO : Open.fusionOddCore (DBar D) = ⊥ := oddCore_quot_eq_bot
+  have hO : Open.fusionOddCore (DBar D) = ⊥ := SeitzReduction.F4Pilot.oddCore_quotient_eq_bot
   have h1 := fusionZStar_le_center hO
   rw [c.center_bar] at h1
   exact le_bot_iff.1 h1

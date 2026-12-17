@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.GH72.Vocabulary
 import CFSG.GroupTheory.SolvableHallNodes
 import CFSG.GroupTheory.ABGLocalTools.OddInvolution
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourOfCommutingInvolutions
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -110,23 +114,6 @@ theorem card_dvd_ncard_of_free {H X : Type*} [Group H] [Finite H] [MulAction H X
   rw [← hT, hB, Nat.card_eq_fintype_card]
   exact dvd_mul_left _ _
 
-theorem ncard_modEq_ncard_inter_fixedPoints {P X : Type*} [Group P] [MulAction P X] {p : ℕ}
-    [Fact p.Prime] (hP : IsPGroup p P) {O : Set X} (hOf : O.Finite)
-    (hO : ∀ g : P, ∀ x ∈ O, g • x ∈ O) : O.ncard ≡ (O ∩ fixedPoints P X).ncard [MOD p] := by
-  let T : SubMulAction P X := ⟨O, fun {g x} hx => hO g x hx⟩
-  have : Finite T := hOf.to_subtype
-  have h := hP.card_modEq_card_fixedPoints T
-  have e1 : Nat.card T = O.ncard := rfl
-  have e2 : Nat.card (fixedPoints P T) = (O ∩ fixedPoints P X).ncard := by
-    rw [← Nat.card_coe_set_eq]
-    exact Nat.card_congr
-      { toFun := fun x => ⟨x.1.1, x.1.2, fun g => congrArg Subtype.val (x.2 g)⟩
-        invFun := fun x => ⟨⟨x.1, x.2.1⟩, fun g => Subtype.ext (x.2.2 g)⟩
-        left_inv := fun x => rfl
-        right_inv := fun x => rfl }
-  rw [e1, e2] at h
-  exact h
-
 theorem fixedPoints_stabilizer_map {Q : Subgroup (MulAut V)} (v : V) :
     fixedPoints Q V ∪ {v} ⊆ fixedPoints ((stabilizer Q v).map Q.subtype) V := by
   rintro w (hw | hw)
@@ -140,11 +127,6 @@ theorem fixedPoints_stabilizer_map {Q : Subgroup (MulAut V)} (v : V) :
     rintro ⟨s, hs⟩
     obtain ⟨t, ht, rfl⟩ := Subgroup.mem_map.mp hs
     exact ht
-
-theorem card_stabilizer_mul_ncard_orbit {H X : Type*} [Group H] [MulAction H X] (x : X) :
-    Nat.card (stabilizer H x) * (orbit H x).ncard = Nat.card H := by
-  rw [← index_stabilizer]
-  exact card_mul_index _
 
 theorem orbit_subset_compl_fixedPoints {H X : Type*} [Group H] [MulAction H X] {x : X}
     (hx : x ∉ fixedPoints H X) : orbit H x ⊆ (fixedPoints H X)ᶜ := by
@@ -207,7 +189,7 @@ theorem smul_eq_of_odd_of_ncard_le_two {H X : Type*} [Group H] [Finite H] [MulAc
     rintro w ⟨k, rfl⟩
     exact hO k x hx
   have hle : (orbit H x).ncard ≤ 2 := (Set.ncard_le_ncard hsub hOf).trans h2
-  have hos := card_stabilizer_mul_ncard_orbit (H := H) x
+  have hos := card_stab_mul_ncard (G := H) x
   have hoddO : Odd (orbit H x).ncard := hodd.of_dvd_nat ⟨_, by rw [← hos, mul_comm]⟩
   have hpos : 0 < (orbit H x).ncard :=
     (Set.ncard_pos (hOf.subset hsub)).mpr ⟨x, mem_orbit_self x⟩
@@ -233,7 +215,7 @@ theorem card_sylow_eq_of_card {G : Type*} [Group G] [Finite G] {p k m : ℕ} [hp
     exact hm (dvd_zero p)
   have hcard : Nat.card P = p ^ k := by
     rw [P.card_eq_multiplicity, hG, Nat.factorization_mul (pow_ne_zero _ hp.out.ne_zero) hm0,
-      Finsupp.add_apply, hp.out.factorization_pow, Finsupp.single_eq_same,
+      add_apply, hp.out.factorization_pow, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
   refine ⟨hcard, ?_⟩
   have := (P : Subgroup G).card_mul_index
@@ -293,13 +275,6 @@ theorem exists_subgroup_card_eq_of_isSolvable {G : Type*} [Group G] [Finite G]
   rw [hs1, mul_one] at hs
   exact ⟨H, hs.symm⟩
 
-theorem le_normalizer_map_of_normal {G : Type*} [Group G] {H : Subgroup G} {N : Subgroup H}
-    (hN : N.Normal) : H ≤ normalizer ((N.map H.subtype : Subgroup G) : Set G) := by
-  have h : (N.map H.subtype).subgroupOf H = N :=
-    Subgroup.comap_map_eq_self_of_injective H.subtype_injective N
-  rw [← Subgroup.normal_subgroupOf_iff_le_normalizer (map_subtype_le N), h]
-  exact hN
-
 theorem exists_mul_eq_of_inf_eq_bot [Finite V] {X Y : Subgroup V} (hXY : X ⊓ Y = ⊥)
     (hcard : Nat.card X * Nat.card Y = Nat.card V) (v : V) : ∃ x ∈ X, ∃ y ∈ Y, x * y = v := by
   let f : X × Y → V := fun p => (p.1 : V) * p.2
@@ -320,21 +295,6 @@ theorem exists_mul_eq_of_inf_eq_bot [Finite V] {X Y : Subgroup V} (hXY : X ⊓ Y
     exact Prod.ext (Subtype.ext hmem.symm) (Subtype.ext hy)
   obtain ⟨⟨x, y⟩, hxy⟩ := (hinj.bijective_of_nat_card_le (by rw [Nat.card_prod, hcard])).2 v
   exact ⟨x, x.2, y, y.2, hxy⟩
-
-theorem eq_of_mul_eq_mul_of_inf_eq_bot {X Y : Subgroup V} (hXY : X ⊓ Y = ⊥) {x x' y y' : V}
-    (hx : x ∈ X) (hx' : x' ∈ X) (hy : y ∈ Y) (hy' : y' ∈ Y) (h : x * y = x' * y') :
-    x = x' ∧ y = y' := by
-  have hmem : x'⁻¹ * x ∈ X ⊓ Y := by
-    refine ⟨X.mul_mem (X.inv_mem hx') hx, ?_⟩
-    have : x'⁻¹ * x = y' * y⁻¹ := by
-      calc x'⁻¹ * x = x'⁻¹ * (x * y) * y⁻¹ := by group
-        _ = y' * y⁻¹ := by rw [h]; group
-    rw [this]
-    exact Y.mul_mem hy' (Y.inv_mem hy)
-  rw [hXY, mem_bot, inv_mul_eq_one] at hmem
-  refine ⟨hmem.symm, ?_⟩
-  rw [hmem] at h
-  exact mul_left_cancel h
 
 theorem mul_ncard_le_of_orbits {H X : Type*} [Group H] [MulAction H X] [Finite X] {S T : Set X}
     (m : ℕ) (hS : ∀ s ∈ S, ∀ s' ∈ S, s' ∈ orbit H s → s = s')
@@ -370,7 +330,7 @@ theorem mul_ncard_le_of_orbits {H X : Type*} [Group H] [MulAction H X] [Finite X
 
 theorem three_le_ncard_orbit {H X : Type*} [Group H] [Finite H] [MulAction H X]
     (hodd : Odd (Nat.card H)) {x : X} (hx : x ∉ fixedPoints H X) : 3 ≤ (orbit H x).ncard := by
-  have hos := card_stabilizer_mul_ncard_orbit (H := H) x
+  have hos := card_stab_mul_ncard (G := H) x
   have hoddO : Odd (orbit H x).ncard := hodd.of_dvd_nat ⟨_, by rw [← hos, mul_comm]⟩
   have hfin : (orbit H x).Finite := Set.finite_range _
   have hpos : 0 < (orbit H x).ncard := (Set.ncard_pos hfin).mpr ⟨x, mem_orbit_self x⟩
@@ -388,10 +348,6 @@ theorem three_le_ncard_orbit {H X : Type*} [Group H] [Finite H] [MulAction H X]
   omega
 
 end Generic
-
-theorem eq_of_dvd_sixteen {n : ℕ} (h : n ∣ 16) : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16 := by
-  have : n ≤ 16 := Nat.le_of_dvd (by norm_num) h
-  interval_cases n <;> first | omega
 
 section Sixteen
 
@@ -420,7 +376,7 @@ theorem card_fixedBy_cases_of_prime {g : MulAut V} {r : ℕ} (hr : r.Prime) (hr2
     exact hr.one_lt.ne' hg.symm
   have hle : Nat.card (fixedBy V g) ≤ 16 := Nat.le_of_dvd (by norm_num) hdvd
   have key : r ∣ 16 - Nat.card (fixedBy V g) := (Nat.modEq_iff_dvd' hle).mp hmod.symm
-  rcases eq_of_dvd_sixteen hdvd with hc | hc | hc | hc | hc
+  rcases dvd_sixteen hdvd with hc | hc | hc | hc | hc
   · left
     refine ⟨hc, ?_⟩
     rw [hc] at key
@@ -559,7 +515,7 @@ theorem card_fixedPoints_eq_two_of_isPGroup {Q : Subgroup (MulAut V)} (hP : IsPG
   rw [h16] at hmod
   have hdvd := card_fixedPoints_dvd Q
   rw [h16] at hdvd
-  rcases eq_of_dvd_sixteen hdvd with h | h | h | h | h <;> rw [h] at hmod ⊢
+  rcases dvd_sixteen hdvd with h | h | h | h | h <;> rw [h] at hmod ⊢
   · exact absurd hmod (by decide)
   · exact absurd hmod (by decide)
   · exact absurd hmod (by decide)
@@ -633,7 +589,7 @@ theorem four_le_card_fixedPoints_of_isPGroup {Q : Subgroup (MulAut V)} (hP : IsP
         exact hvQ
     have := Set.ncard_le_ncard hsub
     rwa [Set.ncard_pair (Ne.symm hv), ← Nat.card_coe_set_eq] at this
-  rcases eq_of_dvd_sixteen hdvd with h | h | h | h | h <;> rw [h] at hmod h2 ⊢ <;>
+  rcases dvd_sixteen hdvd with h | h | h | h | h <;> rw [h] at hmod h2 ⊢ <;>
     first | omega | exact absurd hmod (by decide)
 
 theorem card_dvd_nine_of_isPGroup {Q : Subgroup (MulAut V)} (hP : IsPGroup 3 Q) :
@@ -670,7 +626,7 @@ theorem card_dvd_nine_of_isPGroup {Q : Subgroup (MulAut V)} (hP : IsPGroup 3 Q) 
         exact hw
       exact (q : MulAut V).injective this
     refine ⟨?_, hsub⟩
-    have hos := card_stabilizer_mul_ncard_orbit (H := Q) v
+    have hos := card_stab_mul_ncard (G := Q) v
     have hle : (orbit Q v).ncard ≤ 15 := by
       have := Set.ncard_le_ncard hsub
       rwa [ncard_compl_one h16] at this
@@ -927,7 +883,7 @@ theorem not_card_eq_sixtyThree {H : Subgroup (MulAut V)} (hH : Nat.card H = 63) 
   obtain ⟨z, hz, hz1⟩ := Set.exists_ne_of_one_lt_ncard
     (by rw [← Nat.card_coe_set_eq, hF2]; norm_num : 1 < (fixedPoints S₇ V).ncard) 1
   have hfix : ∀ h : H, (h : MulAut V) z = z := fun h =>
-    apply_eq_of_le_normalizer_of_isPGroup_seven h16 hS₇p hS₇ne (le_normalizer_map_of_normal hn₇)
+    apply_eq_of_le_normalizer_of_isPGroup_seven h16 hS₇p hS₇ne (section15_le_normalizer_map_subtype_of_normal hn₇)
       hz hz1 h h.2
   have hzS₃ : z ∈ fixedPoints S₃ V := by
     rw [mem_fixedPoints]
@@ -1055,7 +1011,7 @@ theorem exists_apply_eq_of_card_eq_fifteen {Q : Subgroup (MulAut V)} (hQ : Nat.c
         Q.subtype
     exact false_of_commute_of_orderOf_five h16 hx5 hcomm hv hqv hk4
   intro v w hv hw
-  have hos := card_stabilizer_mul_ncard_orbit (H := Q) v
+  have hos := card_stab_mul_ncard (G := Q) v
   have hS : Nat.card (stabilizer Q v) = 1 := by
     rw [Subgroup.card_eq_one, eq_bot_iff]
     intro q hq
@@ -1098,7 +1054,7 @@ theorem card_fixedPoints_eq_two_of_card_eq_twentyOne {Q : Subgroup (MulAut V)}
   obtain ⟨z, hz, hz1⟩ := Set.exists_ne_of_one_lt_ncard
     (by rw [← Nat.card_coe_set_eq, hF2]; norm_num : 1 < (fixedPoints S₇ V).ncard) 1
   have hfix := apply_eq_of_le_normalizer_of_isPGroup_seven h16 hS₇p hS₇ne
-    (le_normalizer_map_of_normal hn₇) hz hz1
+    (section15_le_normalizer_map_subtype_of_normal hn₇) hz hz1
   have hS₇Q : S₇ ≤ Q := map_subtype_le _
   have hsubF : fixedPoints Q V ⊆ fixedPoints S₇ V := by
     intro w hw
@@ -1150,7 +1106,7 @@ theorem card_fixedPoints_eq_two_of_card_eq_twentyOne {Q : Subgroup (MulAut V)}
     · rw [Nat.card_coe_set_eq] at h
       omega
     · norm_num at h
-  have hos := card_stabilizer_mul_ncard_orbit (H := Q) v
+  have hos := card_stab_mul_ncard (G := Q) v
   rw [hQ] at hos
   have hsub : orbit Q v ⊆ (fixedPoints Q V)ᶜ := orbit_subset_compl_fixedPoints hv
   have hle : (orbit Q v).ncard ≤ 14 := by
@@ -1355,7 +1311,7 @@ theorem exists_apply_eq_of_card_eq_nine {Q : Subgroup (MulAut V)} (hQ : Nat.card
       simpa using hx
     change (q : MulAut V) (x * y) = x * y at hqw
     rw [map_mul] at hqw
-    obtain ⟨hqx, hqy⟩ := eq_of_mul_eq_mul_of_inf_eq_bot hXY (hQX q q.2 x hx) hx (hQY q q.2 y hy)
+    obtain ⟨hqx, hqy⟩ := eq_of_mul_eq_mul hXY (hQX q q.2 x hx) hx (hQY q q.2 y hy)
       hy hqw
     have hX' := hfix4 q q.2 X hX (hQX q q.2) x hx hx1 hqx
     have hY' := hfix4 q q.2 Y hY (hQY q q.2) y hy hy1 hqy
@@ -1394,7 +1350,7 @@ theorem exists_apply_eq_of_card_eq_nine {Q : Subgroup (MulAut V)} (hQ : Nat.card
   intro v w hv₁ hv₂ hw₁ hw₂
   have hvW : v ∈ W := fun h => h.elim hv₁ hv₂
   have hwW : w ∈ W := fun h => h.elim hw₁ hw₂
-  have hos := card_stabilizer_mul_ncard_orbit (H := Q) v
+  have hos := card_stab_mul_ncard (G := Q) v
   have hS : Nat.card (stabilizer Q v) = 1 := by
     rw [Subgroup.card_eq_one, eq_bot_iff]
     intro q hq
@@ -1446,7 +1402,7 @@ theorem orbits_of_isolated_subgroup {K Q : Subgroup (MulAut V)} (hQK : Q ≤ K)
       rwa [h16] at this
     by_contra hne
     have hF2 : Nat.card F ≤ 2 := by
-      rcases eq_of_dvd_sixteen hdvd with h | h | h | h | h <;> omega
+      rcases dvd_sixteen hdvd with h | h | h | h | h <;> omega
     have hS6 : 6 ≤ ((W : Set V) \ F).ncard := by omega
     have := mul_ncard_le_of_orbits 3 hWQ horbF fun s hs => three_le_ncard_orbit hodd hs.2
     rw [hFc _ rfl] at this
@@ -1460,7 +1416,7 @@ theorem orbits_of_isolated_subgroup {K Q : Subgroup (MulAut V)} (hQK : Q ≤ K)
   have hfreeF := (card_dvd_three_of_four_le h16 hodd hFeq.ge).2 hQ
   have horb3 : ∀ u ∉ F, (orbit Q u).ncard = 3 := by
     intro u hu
-    have hos := card_stabilizer_mul_ncard_orbit (H := Q) u
+    have hos := card_stab_mul_ncard (G := Q) u
     have hS : Nat.card (stabilizer Q u) = 1 := by
       rw [Subgroup.card_eq_one, eq_bot_iff]
       intro q hq

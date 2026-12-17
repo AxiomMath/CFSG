@@ -11,23 +11,6 @@ open Matrix CFSG.Monster.B.Geometry CFSG.ClassicalInvolution.Phan.PhanE
 
 variable {K : Type} [Field K] [Finite K] {f : ℕ} [CharP K 2]
 
-omit [Finite K] [CharP K 2] in
-private theorem pls2p_mem_refSet_flagAct_iff {n : ℕ} {d : List ℕ} {e : GL (Fin n) K}
-    (he : StabV n d e) (x : FlagK K n) :
-    flagAct e x ∈ refSet K n d ↔ x ∈ refSet K n d := by
-  have himg := flagMap_image_refSet (glLin e) he
-  constructor
-  · intro hx
-    have hx' : flagMap (glLin e) x ∈ flagMap (glLin e) '' refSet K n d := by
-      rw [himg]; exact hx
-    obtain ⟨z, hz, hzx⟩ := hx'
-    have hzx' : z = x := flagMap_injective (glLin e) hzx
-    rwa [hzx'] at hz
-  · intro hx
-    have hx' : flagMap (glLin e) x ∈ flagMap (glLin e) '' refSet K n d :=
-      Set.mem_image_of_mem _ hx
-    rwa [himg] at hx'
-
 private theorem pls2p_flagPsi'_eq (hK : Nat.card K = (2 ^ f) ^ 2) {n : ℕ} {d : List ℕ}
     (hd : IsCut n d) (pol : Bool) (pl : List Bool)
     (hpl : ∀ b, b + 1 < d.length → 2 ≤ blockSize d b → pl.getD b false = pol)
@@ -128,8 +111,8 @@ theorem exists_chart_prod {I C : Type} (X : ChamberSystem I C) (hK : Nat.card K 
   · intro c
     rw [hS c, hΘ c]
     simp only [Set.mem_prod]
-    exact and_congr (pls2p_mem_refSet_flagAct_iff he₁ _).symm
-      (pls2p_mem_refSet_flagAct_iff he₂ _).symm
+    exact and_congr (pls2a_flagAct_mem_refSet_iff he₁ _).symm
+      (pls2a_flagAct_mem_refSet_iff he₂ _).symm
   · intro c hc
     have hy := (hS c).mp hc
     obtain ⟨hy₁, hy₂⟩ := Set.mem_prod.mp hy
@@ -142,13 +125,13 @@ theorem exists_chart_prod {I C : Type} (X : ChamberSystem I C) (hK : Nat.card K 
     simp only [Prod.map_apply']
     refine Prod.ext ?_ ?_
     · have hxmem : flagAct e₁ (Θ₀.Φ c).1 ∈ refSet K (m₁ + 1) d₁ :=
-        (pls2p_mem_refSet_flagAct_iff he₁ _).mpr hy₁
+        (pls2a_flagAct_mem_refSet_iff he₁ _).mpr hy₁
       have hn := heq₁ (flagAct e₁ (Θ₀.Φ c).1) hxmem
       rw [flagAct_inv_flagAct] at hn
       rw [pls2p_flagPsi'_eq hK hd₁ pol₁ pl₁ hpl₁ hxmem]
       exact hn
     · have hxmem : flagAct e₂ (Θ₀.Φ c).2 ∈ refSet K (m₂ + 1) d₂ :=
-        (pls2p_mem_refSet_flagAct_iff he₂ _).mpr hy₂
+        (pls2a_flagAct_mem_refSet_iff he₂ _).mpr hy₂
       have hn := heq₂ (flagAct e₂ (Θ₀.Φ c).2) hxmem
       rw [flagAct_inv_flagAct] at hn
       rw [pls2p_flagPsi'_eq hK hd₂ pol₂ pl₂ hpl₂ hxmem]
@@ -282,9 +265,9 @@ theorem exists_chart_prod3 {I C : Type} (X : ChamberSystem I C) (hK : Nat.card K
   · intro c
     rw [hS c, hΘ c]
     simp only [Set.mem_prod]
-    exact and_congr (and_congr (pls2p_mem_refSet_flagAct_iff he₁ _).symm
-      (pls2p_mem_refSet_flagAct_iff he₂ _).symm)
-      (pls2p_mem_refSet_flagAct_iff he₃ _).symm
+    exact and_congr (and_congr (pls2a_flagAct_mem_refSet_iff he₁ _).symm
+      (pls2a_flagAct_mem_refSet_iff he₂ _).symm)
+      (pls2a_flagAct_mem_refSet_iff he₃ _).symm
   · intro c hc
     have hy := (hS c).mp hc
     obtain ⟨hy₁₂, hy₃⟩ := Set.mem_prod.mp hy
@@ -300,19 +283,19 @@ theorem exists_chart_prod3 {I C : Type} (X : ChamberSystem I C) (hK : Nat.card K
     simp only [Prod.map_apply']
     refine Prod.ext (Prod.ext ?_ ?_) ?_
     · have hxmem : flagAct e₁ (Θ₀.Φ c).1.1 ∈ refSet K (m₁ + 1) d₁ :=
-        (pls2p_mem_refSet_flagAct_iff he₁ _).mpr hy₁
+        (pls2a_flagAct_mem_refSet_iff he₁ _).mpr hy₁
       have hn := heq₁ (flagAct e₁ (Θ₀.Φ c).1.1) hxmem
       rw [flagAct_inv_flagAct] at hn
       rw [pls2p_flagPsi'_eq hK hd₁ pol₁ pl₁ hpl₁ hxmem]
       exact hn
     · have hxmem : flagAct e₂ (Θ₀.Φ c).1.2 ∈ refSet K (m₂ + 1) d₂ :=
-        (pls2p_mem_refSet_flagAct_iff he₂ _).mpr hy₂
+        (pls2a_flagAct_mem_refSet_iff he₂ _).mpr hy₂
       have hn := heq₂ (flagAct e₂ (Θ₀.Φ c).1.2) hxmem
       rw [flagAct_inv_flagAct] at hn
       rw [pls2p_flagPsi'_eq hK hd₂ pol₂ pl₂ hpl₂ hxmem]
       exact hn
     · have hxmem : flagAct e₃ (Θ₀.Φ c).2 ∈ refSet K (m₃ + 1) d₃ :=
-        (pls2p_mem_refSet_flagAct_iff he₃ _).mpr hy₃
+        (pls2a_flagAct_mem_refSet_iff he₃ _).mpr hy₃
       have hn := heq₃ (flagAct e₃ (Θ₀.Φ c).2) hxmem
       rw [flagAct_inv_flagAct] at hn
       rw [pls2p_flagPsi'_eq hK hd₃ pol₃ pl₃ hpl₃ hxmem]

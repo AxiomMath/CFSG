@@ -8,6 +8,11 @@ public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.RankThree.PartTwo.Sec14.Notation
 public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -51,7 +56,7 @@ theorem normalizer_le_normalizer_thL (L : Subgroup Γ) :
     Subgroup.normalizer (L : Set Γ) ≤ Subgroup.normalizer (thL L : Set Γ) := by
   have : (aschbacherSolvableCore 3 ↥L).Characteristic :=
     (solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three).2.1
-  exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
+  exact Holt.General.NoRelevant.normalizer_le_normalizer_map _
 
 omit [Finite Γ] in
 theorem mk_eq_one_iff (L : Subgroup Γ) (y : ↥L) :
@@ -177,26 +182,6 @@ theorem Data.pi_eq (d : Data A L R b) {l l' r r' : Γ} (hl : l ∈ L) (hl' : l' 
   have h3 : (⟨l'⁻¹ * l, hc.1⟩ : ↥L) = ⟨l', hl'⟩⁻¹ * ⟨l, hl⟩ := rfl
   rw [h3, map_mul, map_inv, inv_mul_eq_one] at h2
   exact h2.symm
-
-omit [Finite Γ] in
-theorem le_normalizer_of_conj_mem {S T : Subgroup Γ} (h : ∀ a ∈ T, ∀ g ∈ S, a * g * a⁻¹ ∈ S) :
-    T ≤ Subgroup.normalizer (S : Set Γ) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  refine ⟨h a ha g, fun hg => ?_⟩
-  have := h a⁻¹ (inv_mem ha) _ hg
-  simpa [mul_assoc] using this
-
-theorem eq_one_of_pow_three_of_not_dvd {G' : Type*} [Group G'] [Finite G'] {S : Subgroup G'}
-    (hS : ¬ 3 ∣ Nat.card S) {x : G'} (hx : x ∈ S) (h3 : x ^ 3 = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  have h2 : orderOf x ∣ Nat.card S := Subgroup.orderOf_dvd_natCard S hx
-  have hcop : Nat.Coprime 3 (Nat.card S) :=
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hS
-  have : orderOf x ∣ Nat.gcd 3 (Nat.card S) := Nat.dvd_gcd h1 h2
-  rw [hcop] at this
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp this)
 
 omit [Finite Γ] in
 theorem eq_top_of_pow_three_mem {T : Type*} [Group T] [Finite T] (hperf : Group.IsPerfect T)
@@ -624,18 +609,6 @@ theorem exists_hyperplane_of_bar {H : Subgroup (↥L ⧸ aschbacherSolvableCore 
   rw [card_bar_of_le d le_rfl] at h1
   rw [h1, ← hbar, card_bar_of_le d hBA]
 
-theorem subgroupOf_commutator_of_le {G : Type*} [Group G] {K U V : Subgroup G} (hU : U ≤ K)
-    (hV : V ≤ K) :
-    (⁅U, V⁆).subgroupOf K = ⁅U.subgroupOf K, V.subgroupOf K⁆ := by
-  have hUV : ⁅U, V⁆ ≤ K := by
-    rw [Subgroup.commutator_le]
-    intro u hu v hv
-    rw [commutatorElement_def]
-    exact K.mul_mem (K.mul_mem (K.mul_mem (hU hu) (hV hv)) (K.inv_mem (hU hu))) (K.inv_mem (hV hv))
-  apply Subgroup.map_injective K.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hU,
-    Subgroup.map_subgroupOf_eq_of_le hV, Subgroup.map_subgroupOf_eq_of_le hUV]
-
 theorem bar_commutator {U V : Subgroup Γ} (hU : U ≤ L ⊔ R) (hV : V ≤ L ⊔ R) :
     bar d ⁅U, V⁆ = ⁅bar d U, bar d V⁆ := by
   rw [bar, bar, bar, subgroupOf_commutator_of_le hU hV, Subgroup.map_commutator]
@@ -803,7 +776,7 @@ theorem exists_lift_signalizer {W H : Subgroup Γ} (hW : W ≤ L ⊔ R) (hHA : H
   have hVtW : Vt ≤ W := inf_le_left
   have hVtLR : Vt ≤ L ⊔ R := hVtW.trans hW
   have hAVt : A ≤ Subgroup.normalizer (Vt : Set Γ) := by
-    refine le_normalizer_of_conj_mem fun a ha g hg => ?_
+    refine W_le_normalizer_of fun a ha g hg => ?_
     obtain ⟨hgW, hgLR, hgV⟩ := (hmemVt g).mp hg
     have haLR : a ∈ L ⊔ R := d.le_sup ha
     have hconjLR : a * g * a⁻¹ ∈ L ⊔ R := mul_mem (mul_mem haLR hgLR) (inv_mem haLR)
@@ -830,7 +803,7 @@ theorem exists_lift_signalizer {W H : Subgroup Γ} (hW : W ≤ L ⊔ R) (hHA : H
     obtain ⟨c, ⟨hcW, hcC⟩, hcLR, hcv⟩ := exists_centralizer_lift d hW hHA hHW (hV'W hv) (hV'C hv)
     refine (mem_bar d).mpr ⟨c, hcLR, ⟨(hmemVt c).mpr ⟨hcW, hcLR, hcv ▸ hv⟩, hcC⟩, hcv⟩
   have hAC : A ≤ Subgroup.normalizer (C : Set Γ) := by
-    refine le_normalizer_of_conj_mem fun a ha g hg => ?_
+    refine W_le_normalizer_of fun a ha g hg => ?_
     have hgVt := hg.1
     have hgC := hg.2
     refine ⟨(Subgroup.mem_normalizer_iff.mp (hAVt ha) g).mp hgVt, ?_⟩
@@ -854,11 +827,11 @@ theorem exists_lift_signalizer {W H : Subgroup Γ} (hW : W ≤ L ⊔ R) (hHA : H
   have hAp := Data.isPGroup_A d
   refine ⟨⁅C, A⁆, ?_, ⟨le_top, ?_, ?_⟩, ?_, ?_⟩
   · have hle : ⁅C, A⁆ ≤ C :=
-      CFSG.LargeEvenClassification.Helpers.commutator_le_of_normalized C A hAC
+      commutator_le_of_normalized C A hAC
     exact le_inf ((hle.trans hCVt).trans hVtW) (hle.trans inf_le_right)
   · intro q hq
     have hle : ⁅C, A⁆ ≤ C :=
-      CFSG.LargeEvenClassification.Helpers.commutator_le_of_normalized C A hAC
+      commutator_le_of_normalized C A hAC
     have hq3 : ¬ 3 ∣ Nat.card (⁅C, A⁆ : Subgroup Γ) := fun h => hC3 (h.trans (Subgroup.card_dvd_of_le hle))
     show (q : ℕ) ≠ 3
     intro h

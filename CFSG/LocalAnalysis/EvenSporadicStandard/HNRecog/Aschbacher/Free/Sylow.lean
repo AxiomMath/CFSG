@@ -16,17 +16,6 @@ private theorem natCard_A5 : Nat.card A5 = 60 := by
   rw [nat_card_alternatingGroup, Nat.card_fin]
   norm_num
 
-private theorem natCard_A5WrTwo : Nat.card A5WrTwo = 7200 := by
-  have : Finite (Multiplicative (ZMod 2)) := inferInstance
-  rw [RegularWreathProduct.card]
-  have h5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-    rw [nat_card_alternatingGroup, Nat.card_fin]
-    norm_num
-  have h2 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-    rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-  rw [h5, h2]
-  norm_num
-
 private theorem exists_snd_ne_one_mem {S : Subgroup (A5 × A5)} (hS : IsPGroup 2 S)
     (hcard : 16 ≤ Nat.card S) : ∃ y : A5, y ≠ 1 ∧ (1, y) ∈ S := by
   classical
@@ -44,7 +33,7 @@ private theorem exists_snd_ne_one_mem {S : Subgroup (A5 × A5)} (hS : IsPGroup 2
     rwa [natCard_A5, hn] at h
   have hfac60 : Nat.factorization 60 2 = 2 := by
     rw [show (60 : ℕ) = 2 ^ 2 * 15 by norm_num,
-      Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by positivity) (by norm_num), add_apply,
       Nat.factorization_pow_self (by norm_num : Nat.Prime 2),
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 15)]
   have hn2 : n ≤ 2 := by
@@ -95,7 +84,7 @@ private theorem exists_fst_ne_one_mem {S : Subgroup (A5 × A5)} (hS : IsPGroup 2
     rwa [natCard_A5, hn] at h
   have hfac60 : Nat.factorization 60 2 = 2 := by
     rw [show (60 : ℕ) = 2 ^ 2 * 15 by norm_num,
-      Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by positivity) (by norm_num), add_apply,
       Nat.factorization_pow_self (by norm_num : Nat.Prime 2),
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 15)]
   have hn2 : n ≤ 2 := by
@@ -148,12 +137,12 @@ theorem AschbacherHyp.exists_sylow_meets_factors [Finite C] (hC : AschbacherHyp 
     exact h
   have hcardQuot : Nat.card (C ⧸ Q) = 7200 := by
     obtain ⟨e⟩ := hC.quotient
-    rw [Nat.card_congr e.toEquiv, natCard_A5WrTwo]
+    rw [Nat.card_congr e.toEquiv, Section3.card_A5WrTwo_eq]
   have hcardC : Nat.card C = 2 ^ 14 * 225 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup Q, hcardQuot, hcardQ]
     norm_num
   have hfac : Nat.factorization (Nat.card C) 2 = 14 := by
-    rw [hcardC, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+    rw [hcardC, Nat.factorization_mul (by positivity) (by norm_num), add_apply,
       Nat.factorization_pow_self (by norm_num : Nat.Prime 2),
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 225)]
   have ht_order : orderOf t ∣ 2 := orderOf_dvd_iff_pow_eq_one.mpr ht2

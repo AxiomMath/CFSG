@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm11_1RowH
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13AltContext
 public import CFSG.Quasithin.Background.Asc81cPfQuot
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Suz
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -138,13 +139,13 @@ theorem index_fixV_le_pow_of_actS_gen {Y L : Subgroup (MulAut W)} (hLY : L ≤ Y
       rintro _ ⟨t, ⟨l, hl, rfl⟩, rfl⟩
       exact Subgroup.subset_closure (List.mem_map.2 ⟨l, hl, rfl⟩)
     exact hmap ⟨z, hz, rfl⟩
-  refine (Subgroup.index_antitone (X1.fixV_anti hLK)).trans
+  refine (Subgroup.index_antitone (s16t_blk_fixV_anti hLK)).trans
     ((X1.index_fixV_closure_le bs).trans ?_)
   have hrep : bs.map (fun x => (fixV (Subgroup.zpowers x)).index) =
       List.replicate cs.length (fixV (Subgroup.zpowers b)).index := by
     rw [hbs, List.map_map, ← hlen, List.map_eq_replicate_iff]
     intro x _
-    exact X1.index_fixV_conj (x : MulAut W) b
+    exact HatM22.index_fixV_conj (x : MulAut W) b
   rw [hrep, List.prod_replicate]
 
 end W4Row
@@ -169,7 +170,7 @@ theorem w4Thm11_1RowM_Suz_holds :
   have hmult := CFSG.GH74.Generic.card_center_dvd_hopfMultiplier hq e
   rw [nativeRow_Suz] at hmult
   have hZ : Nat.card (center ↥L) = 1 ∨ Nat.card (center ↥L) = 3 :=
-    eq_one_or_three_of_odd_dvd_six'
+    eq_one_or_three_of_odd_dvd_six
       (CFSG.LocalAnalysis.WeakClosure81.GF2Reps13Alt.odd_card_center_of_o2Trivial hO2 le_rfl
         fun y hy l hl => L.mul_mem (L.mul_mem hy hl) (L.inv_mem hy))
       (hmult.trans (by decide))

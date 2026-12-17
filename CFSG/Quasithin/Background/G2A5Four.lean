@@ -95,7 +95,7 @@ theorem series_facts {g : G} (hg : g ∈ L) (hgN : g ∉ Subgroup.normalizer (V�
     commutator_inter_le_of hI hIVL (fun x hx y hy => S.hyp.G22_commutator_mem hx hy)
       (le_conjClosure V₁ L) (S.rconj_V₁_le_VL hg)
   have hS₂N : I ≤ Subgroup.normalizer ((VL ⊔ (U ⊓ rconj U g) : Subgroup G) : Set G) := by
-    refine le_normalizer_sup_of_conj_mem (fun x hx a ha => ?_) (fun x hx b hb => ?_)
+    refine LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup (fun x hx a ha => ?_) (fun x hx b hb => ?_)
     · exact (le_sup_left : VL ≤ VL ⊔ (U ⊓ rconj U g))
         ((Subgroup.mem_normalizer_iff.1 (hIVL hx) a).1 ha)
     · have h1 : x * b * x⁻¹ * b⁻¹ ∈ VL := by

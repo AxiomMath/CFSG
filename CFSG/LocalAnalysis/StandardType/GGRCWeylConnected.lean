@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -150,10 +151,11 @@ private lemma l05nK7c_D_chain_adj (n k : ℕ) (hk : k + 3 < n) :
     omega
   refine ⟨hne, ?_⟩
   rw [ggCoxeterMatrixD_apply, ite_eq_right hne]
-  have hD : CartanMatrix.D n (⟨k, by omega⟩ : Fin n) (⟨k + 1, by omega⟩ : Fin n) = -1 := by
-    simp only [CartanMatrix.D, Matrix.of_apply, Fin.mk.injEq]
+  have hD : (CartanMatrix.D n).submatrix Fin.rev Fin.rev (⟨k, by omega⟩ : Fin n)
+      (⟨k + 1, by omega⟩ : Fin n) = -1 := by
+    simp only [D_apply']
     split_ifs <;> (try simp only [true_and] at *) <;> omega
-  rw [hD]
+  rw [show CartanMatrix.D n _ _ = -1 from hD]
   norm_num
 
 private lemma l05nK7c_D_fork_left (n : ℕ) (hn : 4 ≤ n) :
@@ -166,10 +168,11 @@ private lemma l05nK7c_D_fork_left (n : ℕ) (hn : 4 ≤ n) :
     omega
   refine ⟨hne, ?_⟩
   rw [ggCoxeterMatrixD_apply, ite_eq_right hne]
-  have hD : CartanMatrix.D n (⟨n - 3, by omega⟩ : Fin n) (⟨n - 2, by omega⟩ : Fin n) = -1 := by
-    simp only [CartanMatrix.D, Matrix.of_apply, Fin.mk.injEq]
+  have hD : (CartanMatrix.D n).submatrix Fin.rev Fin.rev (⟨n - 3, by omega⟩ : Fin n)
+      (⟨n - 2, by omega⟩ : Fin n) = -1 := by
+    simp only [D_apply']
     split_ifs <;> (try simp only at *) <;> omega
-  rw [hD]
+  rw [show CartanMatrix.D n _ _ = -1 from hD]
   norm_num
 
 private lemma l05nK7c_D_fork_right (n : ℕ) (hn : 4 ≤ n) :
@@ -182,10 +185,11 @@ private lemma l05nK7c_D_fork_right (n : ℕ) (hn : 4 ≤ n) :
     omega
   refine ⟨hne, ?_⟩
   rw [ggCoxeterMatrixD_apply, ite_eq_right hne]
-  have hD : CartanMatrix.D n (⟨n - 3, by omega⟩ : Fin n) (⟨n - 1, by omega⟩ : Fin n) = -1 := by
-    simp only [CartanMatrix.D, Matrix.of_apply, Fin.mk.injEq]
+  have hD : (CartanMatrix.D n).submatrix Fin.rev Fin.rev (⟨n - 3, by omega⟩ : Fin n)
+      (⟨n - 1, by omega⟩ : Fin n) = -1 := by
+    simp only [D_apply']
     split_ifs <;> (try simp only at *) <;> omega
-  rw [hD]
+  rw [show CartanMatrix.D n _ _ = -1 from hD]
   norm_num
 
 private lemma l05nK7c_D_chain_to (n k : ℕ) (hn : 4 ≤ n) (hk : k ≤ n - 3) :
@@ -362,3 +366,70 @@ theorem ggRC_weyl_connected {Λ : Type} [Fintype Λ] [DecidableEq Λ] {M : Coxet
     simpa [hG2, l05nK7cAdj] using h
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.HdRo7D
+
+public theorem hdRo7DAJAux_nonabelian_of_data
+    {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {Bs J : Subgroup G}
+    {n : ℕ} (hn5 : 5 ≤ n)
+    {Λ K : Type} [Fintype Λ] [Fintype K]
+    {MJ : CoxeterMatrix K}
+    (hWeylMJ : GGIsWeylMatrix MJ)
+    (fJ : MJ.Group ≃* ↥(ggAutomizer J Bs))
+    (hΛcard : Nat.card Λ ≤ Nat.card K + 3)
+    (hn : n ≤ Nat.card Λ) :
+    ∃ u ∈ ggAutomizer J Bs, ∃ v ∈ ggAutomizer J Bs, u * v ≠ v * u := by
+  classical
+  by_contra h
+  push Not at h
+  have hnoedge : ∀ j j' : K, j ≠ j' → MJ.M j j' = 2 := by
+    intro j j' hne
+    have hcomm : fJ (MJ.simple j) * fJ (MJ.simple j') =
+        fJ (MJ.simple j') * fJ (MJ.simple j) :=
+      Subtype.ext (h (fJ (MJ.simple j)) (fJ (MJ.simple j)).2
+        (fJ (MJ.simple j')) (fJ (MJ.simple j')).2)
+    have hsimple_comm : MJ.simple j * MJ.simple j' = MJ.simple j' * MJ.simple j :=
+      fJ.injective (by simpa [map_mul] using hcomm)
+    have hsq : (MJ.simple j * MJ.simple j') ^ 2 = 1 := by
+      have hc : Commute (MJ.simple j) (MJ.simple j') := hsimple_comm
+      rw [hc.mul_pow]
+      rw [show MJ.simple j ^ 2 = 1 from by
+            rw [pow_two, ← CoxeterMatrix.toCoxeterSystem_simple]
+            exact CoxeterSystem.simple_mul_simple_self MJ.toCoxeterSystem j,
+          show MJ.simple j' ^ 2 = 1 from by
+            rw [pow_two, ← CoxeterMatrix.toCoxeterSystem_simple]
+            exact CoxeterSystem.simple_mul_simple_self MJ.toCoxeterSystem j']
+      simp
+    have horder : orderOf (MJ.simple j * MJ.simple j') = MJ.M j j' := by
+      rw [← CoxeterMatrix.toCoxeterSystem_simple]
+      exact CoxeterSystem.orderOf_simple_mul_simple MJ.toCoxeterSystem j j'
+    have hdvd : MJ.M j j' ∣ 2 := by
+      rw [← horder]
+      exact orderOf_dvd_iff_pow_eq_one.mpr hsq
+    have h1 : MJ.M j j' ≠ 1 := MJ.off_diagonal j j' hne
+    rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h' | h'
+    · exact (h1 h').elim
+    · exact h'
+  have hsub : Subsingleton K := by
+    refine ⟨fun j j' => ?_⟩
+    by_contra hne
+    have hpath := ggRC_weyl_connected hWeylMJ j j'
+    have hEq : j = j' := by
+      induction hpath with
+      | refl => rfl
+      | tail _ hstep _ =>
+          exact (hstep.2 (hnoedge _ _ hstep.1)).elim
+    exact hne hEq
+  have hKpos : 0 < Nat.card K := by omega
+  have : Nonempty K := by
+    rw [← Fintype.card_pos_iff]
+    simpa [Nat.card_eq_fintype_card] using hKpos
+  have hKcard : Nat.card K = 1 := by
+    have : Fintype.card K = 1 := Fintype.card_eq_one_iff.mpr
+      ⟨Classical.arbitrary K, fun x => Subsingleton.elim x _⟩
+    simpa [Nat.card_eq_fintype_card] using this
+  omega
+
+end CFSG.StandardType.HdRo7D

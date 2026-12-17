@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch5Sec3L3ExcMain
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec3L3ExcNF
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec3L3ExcVz
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec3L3Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -65,8 +67,8 @@ theorem stmt5_3_7_exc_of_F4 (h527 : Stmt5_2_7_F4)
       obtain ⟨a, ha, b, hb, hne⟩ := hab
       have hcen := N.centerOf_eq hWS hZV ⟨a, ha, b, hb, hne⟩
       apply hZcase
-      refine le_trans (H13.le_normalizer_inf_of_normalizes hVN
-        (hVN.trans (H13.normalizer_le_normalizer_centralizer W))) (le_of_eq ?_)
+      refine le_trans (le_normalizer_inf' hVN
+        (hVN.trans (normalizer_le_normalizer_CE W))) (le_of_eq ?_)
       show Subgroup.normalizer ((centerOf W : Subgroup G) : Set G) = _
       rw [hcen]
   ·
@@ -107,7 +109,7 @@ theorem stmt5_3_7_exc_of_F4 (h527 : Stmt5_2_7_F4)
       · obtain ⟨c, rfl⟩ := (N.mem_Z g).mp hg
         exact N.Φ_mem_Q (by norm_num) (by norm_num)
     have hTA : T ≤ Subgroup.normalizer ((pCoreOf 2 L ⊓ N.Q : Subgroup G) : Set G) :=
-      H13.le_normalizer_inf_of_normalizes
+      le_normalizer_inf'
         ((h.T_le.trans h.normal).trans (normalizer_le_normalizer_pCoreOf 2 L))
         (hTz.trans hQN)
     have hM1' : N.Gz ⊓ Subgroup.normalizer ((pCoreOf 2 L ⊓ N.Q : Subgroup G) : Set G) ≤ T := by

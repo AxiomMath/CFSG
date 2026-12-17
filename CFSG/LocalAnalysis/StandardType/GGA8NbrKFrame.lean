@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTypeANbrKappaBase
 public import CFSG.LocalAnalysis.StandardType.GGHalfKnownGroups
 public import CFSG.LocalAnalysis.StandardType.GGSL9TwoProj
 public import CFSG.LocalAnalysis.StandardType.GGA8NbrCoordDefs
+import CFSG.Shared.LocalAnalysis.StandardType.GGSL9TwoProj
 
 public section
 
@@ -58,56 +59,11 @@ private noncomputable def a8kf_rho0 {G : Type} [Group G] {K : Subgroup G}
   ((MulEquiv.subgroupCongr hrange.symm).trans (MonoidHom.ofInjective hinj).symm).trans
     (a8kf_slFieldEquiv.trans (a8kf_slGL.trans ggSL9GLEquiv))
 
-private theorem a8kf_center_eq_bot {G : Type} [Group G] {K : Subgroup G}
-    (ρ₀ : ↥K ≃* (GGSL9V ≃ₗ[ZMod 2] GGSL9V)) : Subgroup.center K = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  apply ρ₀.injective
-  rw [map_one]
-  have hc : ρ₀ x ∈ Subgroup.center (GGSL9V ≃ₗ[ZMod 2] GGSL9V) := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have h := Subgroup.mem_center_iff.mp hx (ρ₀.symm z)
-    calc z * ρ₀ x = ρ₀ (ρ₀.symm z) * ρ₀ x := by rw [MulEquiv.apply_symm_apply]
-      _ = ρ₀ (ρ₀.symm z * x) := by rw [map_mul]
-      _ = ρ₀ (x * ρ₀.symm z) := by rw [h]
-      _ = ρ₀ x * ρ₀ (ρ₀.symm z) := by rw [map_mul]
-      _ = ρ₀ x * z := by rw [MulEquiv.apply_symm_apply]
-  have h1 : ρ₀ x ∈ (⊥ : Subgroup (GGSL9V ≃ₗ[ZMod 2] GGSL9V)) := by
-    rwa [center_ggSL9_eq_bot] at hc
-  exact Subgroup.mem_bot.mp h1
-
-private theorem a8kf_F2_card : Nat.card F2 = 2 := by
-  have := GaloisField.card 2 1 (by omega)
-  simpa using this
-
-private theorem a8kf_exists_realizing {G : Type} [Group G] {K : Subgroup G}
-    {φ : SpecialLinearGroup (Fin 9) F2 →* G} {hrange : φ.range = K}
-    {A : GL (Fin 9) F2} {b : G}
-    (hb : (b, A) ∈ LinFusion.ggInducedPairs φ) :
-    ∃ k : ↥K, ∀ u : SpecialLinearGroup (Fin 9) F2,
-      b * φ u * b⁻¹ = (k : G) * φ u * (k : G)⁻¹ := by
-  obtain ⟨B, hB⟩ := (toGL_nine_bijective_of_card_two (K := F2) a8kf_F2_card).2 A
-  have hBmat : (B : Matrix (Fin 9) (Fin 9) F2) = (A : Matrix (Fin 9) (Fin 9) F2) := by
-    have := congrArg (fun X : GL (Fin 9) F2 => (X : Matrix (Fin 9) (Fin 9) F2)) hB
-    simpa using this
-  refine ⟨⟨φ B, ?_⟩, ?_⟩
-  · rw [← hrange]; exact ⟨B, rfl⟩
-  · intro u
-    have h1 : b * φ u * b⁻¹ = φ (InnerDiagA.conjSL A u) :=
-      (LinFusion.mem_ggInducedPairs.mp hb) u
-    have h2 : InnerDiagA.conjSL A u = B * u * B⁻¹ :=
-      LinFusion.conjSL_eq_of_smul (m := 8) (c := 1) (by simpa using hBmat) u
-    calc b * φ u * b⁻¹ = φ (InnerDiagA.conjSL A u) := h1
-      _ = φ (B * u * B⁻¹) := by rw [h2]
-      _ = φ B * φ u * (φ B)⁻¹ := by rw [map_mul, map_mul, map_inv]
-
 private noncomputable def a8kf_kappa {G : Type} [Group G] {K : Subgroup G}
     {Bs : Subgroup G} {φ : SpecialLinearGroup (Fin 9) F2 →* G} (hrange : φ.range = K)
     {A : ↥Bs → GL (Fin 9) F2}
     (hA : ∀ b : ↥Bs, ((b : G), A b) ∈ LinFusion.ggInducedPairs φ) (b : ↥Bs) : ↥K :=
-  Classical.choose (a8kf_exists_realizing (K := K) (φ := φ) (hrange := hrange) (A := A b) (hA b))
+  Classical.choose (a8nr_exists_realizing (K := K) (φ := φ) (hrange := hrange) (A := A b) (hA b))
 
 private theorem a8kf_kappa_spec {G : Type} [Group G] {K : Subgroup G}
     {Bs : Subgroup G} {φ : SpecialLinearGroup (Fin 9) F2 →* G} (hrange : φ.range = K)
@@ -116,7 +72,7 @@ private theorem a8kf_kappa_spec {G : Type} [Group G] {K : Subgroup G}
     (b : ↥Bs) (u : SpecialLinearGroup (Fin 9) F2) :
     (b : G) * φ u * (b : G)⁻¹ =
       (a8kf_kappa hrange hA b : G) * φ u * (a8kf_kappa hrange hA b : G)⁻¹ :=
-  Classical.choose_spec (a8kf_exists_realizing (K := K) (φ := φ) (hrange := hrange)
+  Classical.choose_spec (a8nr_exists_realizing (K := K) (φ := φ) (hrange := hrange)
     (A := A b) (hA b)) u
 
 private theorem a8kf_kappa_unique {G : Type} [Group G] {K : Subgroup G}
@@ -479,19 +435,6 @@ private noncomputable def a8kf_Phi {G : Type} [Group G] {Bs K : Subgroup G} {y :
             rw [hcy.eq]
       _ = y ^ (v 0).val * a8kf_eVFun ρ v * (y ^ (w 0).val * a8kf_eVFun ρ w) := by group
 
-private theorem a8kf_isElemAbelian_map {G H : Type*} [Group G] [Group H] {p : ℕ}
-    {E : Subgroup G} (f : G →* H) (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.map f) := by
-  obtain ⟨hc, hp⟩ := hE
-  refine ⟨⟨⟨fun u v => ?_⟩⟩, fun z hz => ?_⟩
-  · obtain ⟨x, hx, hxu⟩ := u.2
-    obtain ⟨y, hy, hyv⟩ := v.2
-    apply Subtype.ext
-    change (u : H) * v = v * u
-    rw [← hxu, ← hyv, ← map_mul, ← map_mul, setLike_mul_comm hx hy]
-  · obtain ⟨x, hx, rfl⟩ := hz
-    rw [← map_pow, hp x hx, map_one]
-
 private theorem a8kf_zpowers_y_inf_K {G : Type} [Group G] {K : Subgroup G} {y : G}
     (hZ : Subgroup.center K = ⊥) (hyK : y ∈ Subgroup.centralizer (K : Set G)) :
     Subgroup.zpowers y ⊓ K = ⊥ := by
@@ -626,7 +569,7 @@ theorem ggA8Nbr_kFrame
   obtain ⟨φ, hrange, hinj⟩ :=
     GGHalf.exists_slLift_two (m := 6) (by norm_num) hperf hKm
   let ρ₀ : ↥K ≃* (GGSL9V ≃ₗ[ZMod 2] GGSL9V) := a8kf_rho0 φ hinj hrange
-  have hZ : Subgroup.center K = ⊥ := a8kf_center_eq_bot ρ₀
+  have hZ : Subgroup.center K = ⊥ := a8nr_center_eq_bot ρ₀
   have hkerφ : φ.ker ≤ Subgroup.center (SpecialLinearGroup (Fin 9) F2) := by
     rw [(MonoidHom.ker_eq_bot_iff φ).mpr hinj]
     exact bot_le
@@ -668,7 +611,7 @@ theorem ggA8Nbr_kFrame
     · apply Subtype.ext
       exact hcfg.2.1.2.1.2 (x : G) hx.1
   have hEab' : IsElemAbelian 7 (((Bs ⊓ K).subgroupOf K).map ρ₀.toMonoidHom) :=
-    a8kf_isElemAbelian_map ρ₀.toMonoidHom hEab
+    ltqSl_isElemAbelian_map ρ₀.toMonoidHom hEab
   have hcard_map : Nat.card ↥(((Bs ⊓ K).subgroupOf K).map ρ₀.toMonoidHom) =
       Nat.card ↥(Bs ⊓ K) := by
     rw [Subgroup.card_map_of_injective ρ₀.injective,

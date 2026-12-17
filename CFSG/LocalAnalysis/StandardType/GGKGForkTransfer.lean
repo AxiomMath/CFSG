@@ -33,9 +33,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma94
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma95A
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Proof
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -59,39 +60,6 @@ open scoped commutatorElement
 @[expose] def GGKGRootDatum (p r : ℕ) (R : Type) [Group R] : Prop :=
   ∀ E : Subgroup R, IsElemAbelian p E → p ^ 3 ≤ Nat.card E → p ^ r ≤ Nat.card E →
     (∀ g : R, (∀ e ∈ E, g * e = e * g) → g ^ p = 1 → g ∈ E) → GGKGRootDatumAt p E
-
-private theorem ggKGTr_lift_conj_mul_inv {L' R : Type} [Group L'] [Group R] {ψ : L' →* R}
-    (Λ : R →* MulAut L') {n : L'} {w : R} (hΛn : Λ (ψ n) = MulAut.conj n) (hw : ψ n = w)
-    (e : R) : Λ (w * e * w⁻¹) = MulAut.conj n * Λ e * (MulAut.conj n)⁻¹ := by
-  have h : Λ w = MulAut.conj n := by rw [← hw, hΛn]
-  rw [← h, ← map_mul, ← map_inv, ← map_mul]
-
-private theorem ggKGTr_lift_conj_inv_mul {L' R : Type} [Group L'] [Group R] {ψ : L' →* R}
-    (Λ : R →* MulAut L') {n : L'} {w : R} (hΛn : Λ (ψ n) = MulAut.conj n) (hw : ψ n = w)
-    (e : R) : Λ (w⁻¹ * e * w) = (MulAut.conj n)⁻¹ * Λ e * MulAut.conj n := by
-  have h : Λ w = MulAut.conj n := by rw [← hw, hΛn]
-  rw [← h, ← map_inv, ← map_mul, ← map_mul]
-
-private theorem ggKGTr_commutator_mul_central_left {G : Type*} [Group G] {z : G}
-    (hz : z ∈ Subgroup.center G) (t s : G) : ⁅t * z, s⁆ = ⁅t, s⁆ := by
-  have hz1 : ∀ x : G, z * x = x * z := fun x => (Subgroup.mem_center_iff.mp hz x).symm
-  simp only [commutatorElement_def]
-  rw [mul_inv_rev]
-  calc t * z * s * (z⁻¹ * t⁻¹) * s⁻¹
-      = t * (z * s) * (z⁻¹ * t⁻¹) * s⁻¹ := by group
-    _ = t * (s * z) * (z⁻¹ * t⁻¹) * s⁻¹ := by rw [hz1 s]
-    _ = t * s * t⁻¹ * s⁻¹ := by group
-
-private theorem ggKGTr_commutator_mul_central_right {G : Type*} [Group G] {z : G}
-    (hz : z ∈ Subgroup.center G) (t s : G) : ⁅t, s * z⁆ = ⁅t, s⁆ := by
-  have hz1 : ∀ x : G, z * x = x * z := fun x => (Subgroup.mem_center_iff.mp hz x).symm
-  simp only [commutatorElement_def]
-  rw [mul_inv_rev]
-  calc t * (s * z) * t⁻¹ * (z⁻¹ * s⁻¹)
-      = t * s * z * t⁻¹ * z⁻¹ * s⁻¹ := by group
-    _ = t * s * (z * t⁻¹) * z⁻¹ * s⁻¹ := by group
-    _ = t * s * (t⁻¹ * z) * z⁻¹ * s⁻¹ := by rw [hz1 (t⁻¹)]
-    _ = t * s * t⁻¹ * s⁻¹ := by group
 
 private theorem ggKGTr_perfect_le_layer {L' R : Type} [Group L'] [Group R]
     {ψ : L' →* R} (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgroup.center L')
@@ -122,9 +90,9 @@ private theorem ggKGTr_perfect_le_layer {L' R : Type} [Group L'] [Group R]
     obtain ⟨t, ht, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hx
     obtain ⟨t', ht', z', hz', rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hy
     have h1 : ⁅t * z, t' * z'⁆ = ⁅t, t' * z'⁆ :=
-      ggKGTr_commutator_mul_central_left (hker hz) t (t' * z')
+      commutatorElement_mul_center_left (hker hz) t (t' * z')
     have h2 : ⁅t, t' * z'⁆ = ⁅t, t'⁆ :=
-      ggKGTr_commutator_mul_central_right (hker hz') t t'
+      commutator_mul_central_right (hker hz') t t'
     rw [h1, h2]
     simpa only [sup_idem] using
       Subgroup.commutator_le_sup (LargeEvenLayer (C.comap ψ)) (LargeEvenLayer (C.comap ψ))
@@ -222,7 +190,7 @@ theorem ggTorusRootSL2_of_rootDatum {p r : ℕ} {R : Type} [Group R] {I : Set (M
   set w₀ : R := ψ n with hw₀
   have hΛw0 : Λ w₀ = MulAut.conj n := by rw [hw₀, hΛn n]
   have hconj : ∀ e : R, Λ (w₀ * e * w₀⁻¹) = MulAut.conj n * Λ e * (MulAut.conj n)⁻¹ :=
-    fun e => ggKGTr_lift_conj_mul_inv Λ (hΛn n) hw₀.symm e
+    fun e => ggKGLe_lift_conj_mul_inv Λ (hΛn n) hw₀.symm e
   have hnorm : w₀ ∈ Subgroup.normalizer (E : Set R) := by
     rw [Subgroup.mem_normalizer_iff]
     intro e
@@ -307,7 +275,7 @@ theorem ggTorusRootSL2_of_rootDatum {p r : ℕ} {R : Type} [Group R] {I : Set (M
       have hfw' : w * f = f * w := (Subgroup.mem_centralizer_singleton_iff.mp hfw).symm
       have hcommconj : MulAut.conj n' * Λ f = Λ f * MulAut.conj n' := by
         refine mul_inv_eq_iff_eq_mul.mp ?_
-        rw [← ggKGTr_lift_conj_mul_inv Λ (hΛn n') hn' f,
+        rw [← ggKGLe_lift_conj_mul_inv Λ (hΛn n') hn' f,
           show w * f * w⁻¹ = f by rw [hfw']; group]
       have hxfix : x ∈ ggFix (Λ f) :=
         Subgroup.mem_iInf.mp (Subgroup.mem_iInf.mp hx (Λ f))
@@ -328,7 +296,7 @@ theorem ggTorusRootSL2_of_rootDatum {p r : ℕ} {R : Type} [Group R] {I : Set (M
       have hwe : w * e = e * w := by
         have h1 : (MulAut.conj n' * Λ e) * (MulAut.conj n')⁻¹ = Λ e :=
           mul_inv_eq_iff_eq_mul.mpr ha.2
-        rw [← ggKGTr_lift_conj_mul_inv Λ (hΛn n') hn' e] at h1
+        rw [← ggKGLe_lift_conj_mul_inv Λ (hΛn n') hn' e] at h1
         exact mul_inv_eq_iff_eq_mul.mp (hΛinj h1)
       have heF : e ∈ F := ⟨heE, Subgroup.mem_centralizer_singleton_iff.mpr hwe.symm⟩
       rw [mem_ggFix]
@@ -405,7 +373,7 @@ theorem ggTorusRootSL2_of_rootDatum {p r : ℕ} {R : Type} [Group R] {I : Set (M
     obtain ⟨e, he⟩ := hAΛ (b : MulAut L') b.2
     have heE : e ∈ E := show Λ e ∈ A from he ▸ b.2
     rw [ggConjAut_apply, ggConjAut_apply, ← he,
-      ← ggKGTr_lift_conj_mul_inv Λ (hΛn n') hn' e, hw e heE, hconj e]
+      ← ggKGLe_lift_conj_mul_inv Λ (hΛn n') hn' e, hw e heE, hconj e]
   have hLayer : ∀ (a : MulAut L') (ha : a ∈ A), φ ⟨a, ha⟩ = ⟨a, ha⟩ →
       n' ∈ LargeEvenLayer (ggFix a) := by
     intro a ha hfix
@@ -422,7 +390,7 @@ theorem ggTorusRootSL2_of_rootDatum {p r : ℕ} {R : Type} [Group R] {I : Set (M
       have h2 : w * e * w⁻¹ = e := by rw [hw e heE, hw0e]
       exact mul_inv_eq_iff_eq_mul.mp h2
     have hQperf : ⁅Q', Q'⁆ = Q' :=
-      CFSG.LocalAnalysis.GLTheoremA.I142N.comm_self_eq_of_commutator_top hQ'comp.2.2.1
+      commutator_self_eq_of_commutator_eq_top hQ'comp.2.2.1
     have hQmap : Q'.map ψ ≤ LargeEvenLayer (Subgroup.centralizer ({e} : Set R)) := by
       rw [hQ'map]
       exact hlayer e heE hwe

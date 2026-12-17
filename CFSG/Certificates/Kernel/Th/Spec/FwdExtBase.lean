@@ -33,8 +33,6 @@ theorem recAnd_of {P : ℕ → Bool} : ∀ n,
       exact andB_right h'
     · exact recAnd_of n (andB_left h') k (by omega)
 
-theorem hsw_sel : ∀ k < 39, Hsw.sel k = Hsw.list.getD k 0 := by decide +kernel
-
 end CFSG.KC.Th.Spec.FwdExt
 
 end

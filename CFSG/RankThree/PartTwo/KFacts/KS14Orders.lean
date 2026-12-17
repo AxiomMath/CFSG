@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Item14ListStatements
 public import CFSG.RankThree.PartTwo.Census.Classical.Bridges
 public import CFSG.Sporadic.Bridge.M12
 public import CFSG.Sporadic.Bridge.M22
+import CFSG.Open.PGLModelStated
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -20,7 +22,7 @@ theorem card_projSL_three_mul_gcd (K : Type) [Field K] [Finite K] :
   have h := CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (K := K) (n := 3)
     (by norm_num)
   rw [Nat.card_congr ((Census.statedProjEquivProjImage _).trans
-    (MulEquiv.subgroupCongr (Census.projImage_statedSL 3 K))).toEquiv] at h
+    (MulEquiv.subgroupCongr (PGLModel.projImage_statedSL 3 K))).toEquiv] at h
   rw [h, show 3 * (3 - 1) / 2 = 3 from rfl, show Finset.Icc 2 3 = ({2, 3} : Finset ℕ) by decide,
     Finset.prod_pair (by norm_num)]
   refine Nat.div_mul_cancel ?_
@@ -36,7 +38,7 @@ theorem card_projSU_three_mul_gcd (p f : ℕ) [Fact p.Prime] (hf : 1 ≤ f) :
   have h := CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSU hp hf hK (n := 3)
     (by norm_num)
   rw [Nat.card_congr ((Census.statedProjEquivProjImage _).trans
-    (MulEquiv.subgroupCongr (Census.projImage_statedSU 3 p f))).toEquiv] at h
+    (MulEquiv.subgroupCongr (PGLModel.projImage_statedSU 3 p f))).toEquiv] at h
   have hq : 1 ≤ p ^ f := Nat.one_le_pow _ _ hp.pos
   have hq2 : 1 ≤ (p ^ f) ^ 2 := Nat.one_le_pow _ _ hq
   have h2 : ((((p ^ f : ℕ) : ℤ) ^ 2 - (-1) ^ 2)).toNat = (p ^ f) ^ 2 - 1 := by
@@ -152,22 +154,11 @@ theorem card_nativeM12 : Nat.card NativeSporadic.M12 = 95040 := by
     CFSG.Sporadic.Bridge.M12.toNative_surjective).trans hle)
     CFSG.Sporadic.Bridge.M12.le_card_native
 
-theorem card_nativeM22 : Nat.card NativeSporadic.M22 = 443520 := by
-  obtain ⟨hfin, hle⟩ := CFSG.Sporadic.Bridge.M22.finite_card_le
-  exact le_antisymm ((Nat.card_le_card_of_surjective _
-    CFSG.Sporadic.Bridge.M22.toNative_surjective).trans hle)
-    CFSG.Sporadic.Bridge.M22.le_card_native
-
-theorem card_alternatingGroup_fin {n : ℕ} (hn : 2 ≤ n) :
-    Nat.card (alternatingGroup (Fin n)) = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-
 theorem card_alternatingGroup_five_seven_ten :
     Nat.card (alternatingGroup (Fin 5)) = 60 ∧ Nat.card (alternatingGroup (Fin 7)) = 2520 ∧
       Nat.card (alternatingGroup (Fin 10)) = 1814400 := by
   refine ⟨?_, ?_, ?_⟩ <;>
-  · rw [card_alternatingGroup_fin (by norm_num)]
+  · rw [card_altGroup (by norm_num)]
     decide
 
 theorem ks17J2NotList : KS17J2NotList := by
@@ -244,3 +235,103 @@ theorem isEmpty_mulEquiv_j2_alternating :
     omega
 
 end CFSG.RankThree.PartTwo.KFacts.KS14
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec14.Item148Rank
+
+public theorem not_isLThreeEpsAt_of_card_2520 {X : Type} [Group X] (hX : Nat.card X = 2520)
+    (p f : ℕ) [Fact p.Prime] : ¬ IsLThreeEpsAt X p f :=
+  KFacts.KS14.not_isLThreeEpsAt_of_card hX
+    (KFacts.KS14.forall_of_forall_lt (B := 14) (by norm_num) (by norm_num) (by decide))
+    (KFacts.KS14.forall_of_forall_lt (B := 14) (by norm_num) (by norm_num) (by decide)) p f
+
+end CFSG.RankThree.PartTwo.Sec14.Item148Rank
+
+namespace CFSG.RankThree.PartTwo.Sec14.Item148Rank
+
+public theorem not_isoLThreePi_of_card_2520 {X : Type} [Group X] (hX : Nat.card X = 2520) (p e : ℕ)
+    [Fact p.Prime] : ¬ Sec4.IsoLThreePi X p e :=
+  KFacts.KS14.not_isoLThreePi_of_card hX
+    (KFacts.KS14.forall_of_forall_lt (B := 14) (by norm_num) (by norm_num) (by decide))
+    (KFacts.KS14.forall_of_forall_lt (B := 14) (by norm_num) (by norm_num) (by decide)) p e
+
+end CFSG.RankThree.PartTwo.Sec14.Item148Rank
+
+namespace CFSG.RankThree.PartTwo.KFacts
+
+public theorem factorization_alternating_seven :
+    (Nat.card (alternatingGroup (Fin 7))).factorization 3 = 2 := by
+  rw [KS14.card_alternatingGroup_five_seven_ten.2.1, show (2520 : ℕ) = 3 ^ 2 * 280 by norm_num,
+    Nat.factorization_mul (by norm_num) (by norm_num), Nat.Prime.factorization_pow
+      Nat.prime_three, add_apply, Finsupp.single_eq_same,
+    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
+
+end CFSG.RankThree.PartTwo.KFacts
+
+namespace CFSG.RankThree.PartTwo.Sec16.Steps165
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.RankThree.PartTwo.Sec16.Steps165
+
+namespace CFSG.RankThree.PartTwo.Sec15.Sylow155R1
+
+public theorem res1340_card {X : Type} [Group X]
+    (hQ : Nonempty (X ≃* alternatingGroup (Fin 7)) ∨
+      Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.M22)) :
+    Nat.card X = 2520 ∨ Nat.card X = 443520 := by
+  rcases hQ with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
+  · left
+    rw [Nat.card_congr e.toEquiv]
+    exact KFacts.KS14.card_alternatingGroup_five_seven_ten.2.1
+  · right
+    rw [Nat.card_congr e.toEquiv]
+    exact KFacts.KS14.card_nativeM22
+
+end CFSG.RankThree.PartTwo.Sec15.Sylow155R1
+
+namespace CFSG.RankThree.PartTwo.Sec6.BThreeCensus
+open CFSG
+open CFSG.Blueprint
+open CFSG.Assembly.RankThreeEven
+
+public theorem card_projSU_three_three_dvd {e : ℕ} (he : 1 ≤ e) :
+    Nat.card (projSU 3 3 e) ∣ (3 ^ e) ^ 3 * (((3 ^ e) ^ 2 - 1) * ((3 ^ e) ^ 3 + 1)) := by
+  rw [← CFSG.RankThree.PartTwo.KFacts.KS14.card_projSU_three_mul_gcd 3 e he]
+  exact Dvd.intro _ rfl
+
+end CFSG.RankThree.PartTwo.Sec6.BThreeCensus
+
+namespace CFSG.RankThree.PartTwo.Sec15.Sylow155R1
+
+public theorem res1340_not_j2 {X : Type} [Group X]
+    (hQ : Nonempty (X ≃* alternatingGroup (Fin 7)) ∨
+      Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.M22)) :
+    ¬ Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.J2) := by
+  rintro ⟨e⟩
+  have h := Nat.card_congr e.toEquiv
+  rw [KFacts.KS14.card_nativeJ2] at h
+  rcases res1340_card hQ with h' | h' <;> omega
+
+end CFSG.RankThree.PartTwo.Sec15.Sylow155R1
+
+namespace CFSG.RankThree.PartTwo.Sec15.Sylow155R1
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec14
+
+public theorem res1340_not_isoLThreePi {X : Type} [Group X]
+    (hQ : Nonempty (X ≃* alternatingGroup (Fin 7)) ∨
+      Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.M22)) (p e : ℕ) [Fact p.Prime] :
+    ¬ Sec4.IsoLThreePi X p e := by
+  rcases res1340_card hQ with h | h
+  · exact Item148Rank.not_isoLThreePi_of_card_2520 h p e
+  · exact KFacts.KS14.not_isoLThreePi_of_card h
+      (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) KFacts.KS14.checkSL_m22)
+      (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) KFacts.KS14.checkSU_m22) p e
+
+end CFSG.RankThree.PartTwo.Sec15.Sylow155R1

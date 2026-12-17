@@ -8,6 +8,8 @@ public import CFSG.Certificates.Kernel.G24KeySound
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.G24AutList
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.G24AutBasic
 public import CFSG.Certificates.Kernel.Enum.ZCSound
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_12
 
 public section
 
@@ -22,7 +24,7 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.G24Key CFSG.KC.G24Tri
   CFSG.Sporadic.Co1Block
 
 theorem ap_eq_pg (P p : ℕ) : ap P p = pg 11 (mask 11) P p := by
-  rw [CFSG.KC.Pack.mask_eq]
+  rw [CFSG.KC.L34Syl.SB.mask_eq]
   rfl
 
 theorem ptRep_inv {P Q : ℕ} {g : Pm} (hP : PtRep P g) (hQ : ∀ i < 1365, ap Q (ap P i) = i) :
@@ -43,17 +45,7 @@ theorem rep_of_invEqK {P Q : ℕ} (h : invEqK 1365 11 (mask 11) (1365 * 11) P Q 
 section Letters
 
 
-theorem ya_eq : ya = unpack 1365 11 (LC.S 1) := by
-  have h : ya = twoBStrong[1]! := rfl
-  rw [h, CertificateChecks.KernelCo1B.Tri2045.strong_facts.2 1 (by norm_num),
-    Nat.eq_of_beq_eq_true (CFSG.KC.Pack.allN_spec kSR 1 (by norm_num))]
-
 @[expose] noncomputable def gxy (l : ℕ) : Pm := gGen 1 (Nat.land l 1)
-
-theorem land1_lt (l : ℕ) : Nat.land l 1 < 2 := by
-  change l &&& 1 < 2
-  rw [Nat.and_one_is_mod]
-  exact Nat.mod_lt _ (by norm_num)
 
 theorem ptLC {j : ℕ} (hj : j < 2) : PtRep (LC.S j) (gGen 1 j) := by
   interval_cases j
@@ -68,17 +60,17 @@ theorem ptLC {j : ℕ} (hj : j < 2) : PtRep (LC.S j) (gGen 1 j) := by
     rw [e]
     exact ptRep_of_rep h
 
-theorem ptS (l : ℕ) : PtRep (xyS l) (gxy l) := ptLC (land1_lt l)
+theorem ptS (l : ℕ) : PtRep (xyS l) (gxy l) := ptLC (CFSG.toNat_testBit_lt l)
 
 theorem ptSI (l : ℕ) : PtRep (xySI l) (gxy l)⁻¹ := by
   refine ptRep_inv (ptS l) fun i hi => ?_
   have h := CFSG.KC.EnumSound.permOK_sound (n := 1365) (w := 11)
-    (CFSG.KC.Pack.allN_spec kP (Nat.land l 1) (by have := land1_lt l; omega))
+    (CFSG.KC.Pack.allN_spec kP (Nat.land l 1) (by have := CFSG.toNat_testBit_lt l; omega))
   rw [ap_eq_pg, ap_eq_pg]
   exact (h.2.2 i hi).2
 
 theorem gxy_mem (l : ℕ) : gxy l ∈ twoBD := by
-  have := land1_lt l
+  have := CFSG.toNat_testBit_lt l
   unfold gxy
   rcases (by omega : Nat.land l 1 = 0 ∨ Nat.land l 1 = 1) with h | h
   · have e : gGen 1 0 = xBar := by simp [gGen]
@@ -89,10 +81,6 @@ theorem gxy_mem (l : ℕ) : gxy l ∈ twoBD := by
     exact Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
 
 end Letters
-
-theorem bIf_eq (c t e : Bool) : Bool.rec (motive := fun _ => Bool) e t c =
-    (if c = true then t else e) := by
-  cases c <;> rfl
 
 theorem cls_eq : clsNums = (CFSG.KC.Co1BPair.numsOf CT.chars).toArray := by
   have h : clsNums = parseNums clsText := rfl
@@ -120,7 +108,7 @@ theorem fCls_spec {i v : ℕ} (h : fCls i v = true) :
     (8192 ≤ i → i < 19112 → v = ap (RG ((i - 8192) / 1365)) ((i - 8192) % 1365)) ∧
       (19112 ≤ i → i < 23207 → v ≤ i - 19112) ∧ (23207 ≤ i → i < 27302 → v < 8) := by
   unfold fCls at h
-  simp only [bIf_eq, strictB_eq, Nat.blt_eq] at h
+  simp only [Orb.bIf_eq, strictB_eq, Nat.blt_eq] at h
   refine ⟨fun h1 h2 => ?_, fun h1 h2 => ?_, fun h1 h2 => ?_⟩
   · rw [ite_eq_right (by omega), ite_eq_left h2] at h
     exact Nat.eq_of_beq_eq_true h
@@ -169,14 +157,9 @@ theorem rdPar_size : rdPar.size = 4095 := by
 theorem ptRG {j : ℕ} (hj : j < 8) : PtRep (RG j) (gR j) :=
   (rep_of_invEqK (CFSG.KC.Pack.allN_spec kInv j hj)).2.1
 
-theorem land7_lt (l : ℕ) : Nat.land l 7 < 8 := by
-  change l &&& (2 ^ 3 - 1) < 8
-  rw [Nat.and_two_pow_sub_one_eq_mod]
-  exact Nat.mod_lt _ (by norm_num)
-
 @[expose] noncomputable def gRl (l : ℕ) : Pm := gR (Nat.land l 7)
 
-theorem ptT (l : ℕ) : PtRep (gT l) (gRl l) := ptRG (land7_lt l)
+theorem ptT (l : ℕ) : PtRep (gT l) (gRl l) := ptRG (CFSG.land7_lt l)
 
 theorem rep_of_pt {t : Array ℕ} {P : ℕ} {g : Pm} (ht : ∀ x < 1365, t[x]! = ap P x)
     (hP : PtRep P g) : Rep 1365 t g := fun x => by rw [ht x x.2, hP]
@@ -215,7 +198,7 @@ theorem fLa_spec {i v : ℕ} (h : fLa i v = true) :
     (1365 ≤ i → i < 5459 → v ≤ i - 1365 ∧ v = t12 PLa (i - 1365)) ∧
       (5459 ≤ i → i < 9553 → v < 2 ∧ v = t12 GLa (i - 5459)) := by
   unfold fLa at h
-  simp only [bIf_eq, strictB_eq, Nat.blt_eq] at h
+  simp only [Orb.bIf_eq, strictB_eq, Nat.blt_eq] at h
   refine ⟨fun h1 h2 => ?_, fun h1 h2 => ?_⟩
   · rw [ite_eq_right (by omega), ite_eq_left h2] at h
     split_ifs at h with hh
@@ -251,7 +234,7 @@ theorem laList_size : laList.size = 4095 := by
 theorem walkK_succ (PAR : ℕ → ℕ) (f m : ℕ) :
     walkK PAR (f + 1) (m + 1) = walkK PAR f (t12 PAR m) := by
   change strictN (t12 PAR (Nat.sub (m + 1) 1)) (walkK PAR f) = _
-  rw [CFSG.KC.Pack.strictN_eq]
+  rw [QMdlK.strictN_q]
   rfl
 
 section Main
@@ -330,7 +313,7 @@ theorem mem_of_sift {P : ℕ} {g : Pm} (hP : Rep 1365 (unpack 1365 11 P) g)
 
 theorem fact2 : (251596800 : ℕ).factorization 2 = 12 := by
   have h : (251596800 : ℕ) = 2 ^ 12 * 61425 := by norm_num
-  rw [h, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by positivity) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 61425)]
   simp
@@ -399,7 +382,7 @@ theorem main_facts :
     rintro _ ⟨j, hj, rfl⟩
     exact hγD j hj
   have hgRl : ∀ l, gRl l ∈ T := fun l =>
-    Subgroup.subset_closure ⟨_, land7_lt l, rfl⟩
+    Subgroup.subset_closure ⟨_, CFSG.land7_lt l, rfl⟩
   let e : ℕ → Pm := treeE gRl TP TG 8
   have heT : ∀ k, e k ∈ T := fun k => treeE_mem hgRl TP TG 8 k
   have hkey : ∀ k < 4096, keyT k = keyE (e k) := treeK_spec ptT kTree
@@ -575,3 +558,52 @@ end Main
 end CertificateChecks.KernelG24.Cls27203
 
 end
+
+namespace CertificateChecks.KernelG24.Out27204
+open CFSG.KC.G24Key
+open CertificateChecks.KernelG24.Tri27206
+open CertificateChecks.KernelG24.Cls27203
+open CFSG.EvenSporadicStandard.G24Aut
+open CFSG.Sporadic.Co1Block
+set_option maxRecDepth 400000
+set_option linter.unusedSectionVars false
+
+public theorem ptY : PtRep (LC.S 1) yBar := by
+  have := ptLC (j := 1) (by norm_num)
+  simpa [gGen] using this
+
+end CertificateChecks.KernelG24.Out27204
+
+namespace CertificateChecks.KernelG24.Out27204
+open CFSG.KC.G24Key
+open CertificateChecks.KernelG24.Tri27206
+open CertificateChecks.KernelG24.Cls27203
+open CFSG.EvenSporadicStandard.G24Aut
+open CFSG.Sporadic.Co1Block
+set_option maxRecDepth 400000
+set_option linter.unusedSectionVars false
+
+public theorem ptX : PtRep (LC.S 0) xBar := by
+  have := ptLC (j := 0) (by norm_num)
+  simpa [gGen] using this
+
+end CertificateChecks.KernelG24.Out27204
+
+namespace CertificateChecks.KernelG24.Out27204
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KC.G24Key
+open CertificateChecks.KernelG24.Tri27206
+open CertificateChecks.KernelG24.Cls27203
+open CFSG.Sporadic.Co1Block
+set_option maxRecDepth 400000
+set_option linter.unusedSectionVars false
+
+public theorem ptYi : PtRep (LC.SI 1) yBar⁻¹ := by
+  refine ptRep_inv ptY fun i hi => ?_
+  have h := CFSG.KC.EnumSound.permOK_sound (n := 1365) (w := 11)
+    (CFSG.KC.Pack.allN_spec kP 1 (by norm_num))
+  rw [ap_eq_pg, ap_eq_pg]
+  exact (h.2.2 i hi).2
+
+end CertificateChecks.KernelG24.Out27204

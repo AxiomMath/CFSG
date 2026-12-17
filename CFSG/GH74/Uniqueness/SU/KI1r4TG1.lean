@@ -4,6 +4,10 @@ public import CFSG.GH74.Uniqueness.SU.KI1r3Pow
 public import CFSG.GH74.Uniqueness.SU.KI1r3Fitting
 public import CFSG.GH74.Uniqueness.SU.KI1r4L82
 import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -51,7 +55,7 @@ theorem exists_normal_elemAb_central {Q : Subgroup H} (hQn : Q.Normal) (hQ : IsP
         _ = q * (g * a * g⁻¹) := by group
     · calc g * a * g⁻¹ * (g * a * g⁻¹) = g * (a * a) * g⁻¹ := by group
         _ = 1 := by rw [ha2]; group
-  · rw [SU1.isElemAbelian_iff]
+  · rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
     refine ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
     · exact ((hAmem a).mp ha).2.1 b ((hAmem b).mp hb).1
     · rw [pow_two]; exact ((hAmem a).mp ha).2.2
@@ -122,7 +126,7 @@ theorem Cfg.rdata {T : Sylow 2 H} {x : H} (h : Cfg H T x) {A : Subgroup H} (hAn 
     intro a ha
     rw [Subgroup.mem_centralizer_iff]
     intro b hb
-    exact (SU1.isElemAbelian_iff.mp hAel).1 b hb a ha
+    exact (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hAel).1 b hb a ha
   have hAR : A ≤ R := le_inf hAT hAC
   have hxN : x ∈ normalizer (R : Set H) := mem_normalizer_inf h.xT
   have hxnR : ∀ r ∈ R, x * r * x⁻¹ ∈ R := fun r hr =>
@@ -182,7 +186,7 @@ theorem Cfg.rdata {T : Sylow 2 H} {x : H} (h : Cfg H T x) {A : Subgroup H} (hAn 
     obtain ⟨u, huX, hu1, hu2, hxu⟩ := exists_fixed_involution hX2 hXne hxx hxX
     obtain ⟨a₀, ha₀A, ha₀1, hxa₀⟩ := exists_fixed_nonidentity A hcard x hxx
     have ha₀2 : a₀ * a₀ = 1 := by
-      have := (SU1.isElemAbelian_iff.mp hAel).2 a₀ ha₀A
+      have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hAel).2 a₀ ha₀A
       rwa [pow_two] at this
     have huR : u ∈ R := (Subgroup.mem_inf.mp huX).2
     have hyu : y * u * y⁻¹ = u := by
@@ -193,7 +197,7 @@ theorem Cfg.rdata {T : Sylow 2 H} {x : H} (h : Cfg H T x) {A : Subgroup H} (hAn 
       Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp huR).2 a₀ ha₀A
     have hnot : a₀ ∉ zpowers u := by
       intro hmem
-      rcases LemmaYAux.eq_one_or_eq_of_mem_zpowers hu2 hmem with h1 | h1
+      rcases mem_zpowers_involution hu2 hmem with h1 | h1
       · exact ha₀1 h1
       · exact hyA a₀ ha₀A ha₀1 (by rw [h1]; exact hyu)
     obtain ⟨hVel, hVcard⟩ := SU1.isElemAbelian_card_sup_zpowers Nat.prime_two
@@ -222,9 +226,6 @@ theorem Cfg.rdata {T : Sylow 2 H} {x : H} (h : Cfg H T x) {A : Subgroup H} (hAn 
   exact ⟨y, ⟨hAn, hAel, hcard, hAR, rfl, hR2, hxx, hxR, hxnR, hTeq, hxA, hyR, hy3, hxy, hyA, hCy,
     hrk, hy3'⟩⟩
 
-theorem pRank_two_congr {A B : Type*} [Group A] [Group B] [Finite A] [Finite B] (e : A ≃* B) :
-    CFSG.pRank 2 A = CFSG.pRank 2 B := CFSG.pRank_congr_of_mulEquiv e 2
-
 @[expose] def Lemma82Concl (R : Subgroup H) (x y : H) : Prop :=
   ((∀ r ∈ R, ∀ s ∈ R, r * s = s * r) ∧ ∃ c ∈ R, x * c * x⁻¹ = c ∧
       zpowers c ⊔ zpowers (y * c * y⁻¹) = R ∧ Nat.card R = orderOf c ^ 2) ∨
@@ -237,8 +238,8 @@ theorem RData.lemma82 {T : Sylow 2 H} {x : H} {A R : Subgroup H} {y : H} (hR : R
     {R' : Subgroup H} (hR'R : R' ≤ R) (hx : ∀ r ∈ R', x * r * x⁻¹ ∈ R')
     (hy : ∀ r ∈ R', y * r * y⁻¹ ∈ R') : Lemma82Concl R' x y := by
   have hR'2 : IsPGroup 2 R' := hR.R_two.to_le hR'R
-  have hyN := Pow.mem_normalizer_of_forall_mem R' hy
-  have hxN := Pow.mem_normalizer_of_forall_mem R' hx
+  have hyN := mem_normalizer_of_forall_mem R' hy
+  have hxN := mem_normalizer_of_forall_mem R' hx
   let σ : MulAut R' := R'.normalizerMonoidHom ⟨y, hyN⟩
   let τ : MulAut R' := R'.normalizerMonoidHom ⟨x, hxN⟩
   have hσapp : ∀ r : R', ((σ r : R') : H) = y * r * y⁻¹ := fun r => rfl
@@ -289,7 +290,7 @@ theorem RData.lemma82 {T : Sylow 2 H} {x : H} {A R : Subgroup H} {y : H} (hR : R
       right_inv := fun d => rfl
       map_mul' := fun a b => rfl }
   have hrk : CFSG.pRank 2 (fixSub τ) ≤ 1 := by
-    rw [pRank_two_congr eC, CFSG.Foundations.SteinbergCA.pRank_coe_eq_open_pRank Nat.prime_two]
+    rw [GLS.Th2.pRank_two_eq_of_mulEquiv eC, CFSG.Foundations.SteinbergCA.pRank_coe_eq_open_pRank Nat.prime_two]
     exact (SU1.pRank_mono (by norm_num) (inf_le_inf_left _ hR'R)).trans hR.rank
   rcases L82.lemma82 hR'2 hDih hrk with ⟨hcomm, c, hc, hgen, hcard⟩ |
       ⟨h64, hZ, hcomm, hfr, hsq, hcsq, ⟨eQ⟩⟩

@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -170,9 +175,9 @@ theorem card_OTwoQuot (S : Setting V V₁ L T) : Nat.card (OTwoQuot (L ⊔ T)) =
 
 omit [Finite G] in
 theorem card_autOn_LT (S : Setting V V₁ L T) : Nat.card (autOn (L ⊔ T) V) = 6 := by
-  rw [card_autOn_eq_relIndex S.LT_le_normalizer_V, S.centralizer]
+  rw [AutOn.card_autOn_eq_relIndex S.LT_le_normalizer_V, S.centralizer]
   have hsub : (pCoreOf 2 (L ⊔ T)).subgroupOf (L ⊔ T) = CFSG.Open.pCore 2 ↥(L ⊔ T) :=
-    map_subtype_subgroupOf' (CFSG.Open.pCore 2 ↥(L ⊔ T))
+    map_subtype_subgroupOf_eq (CFSG.Open.pCore 2 ↥(L ⊔ T))
   show ((pCoreOf 2 (L ⊔ T)).subgroupOf (L ⊔ T)).index = 6
   rw [hsub]
   exact S.card_OTwoQuot
@@ -334,14 +339,14 @@ theorem uA_le_normalizer_wA (S : Setting V V₁ L T) :
     uA V V₁ ≤ Subgroup.normalizer (wA V V₁ : Set G) := by
   intro u hu
   have h1 : u ∈ Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) :=
-    normalizer_le_normalizer_centralizer'' _ (S.uA_le_normalizer_V hu)
+    normalizer_le_centralizer_normalizer _ (S.uA_le_normalizer_V hu)
   exact Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hu, h1⟩
 
 theorem T_le_normalizer_wA (S : Setting V V₁ L T) :
     T ≤ Subgroup.normalizer (wA V V₁ : Set G) := by
   intro t ht
   have h1 : t ∈ Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) :=
-    normalizer_le_normalizer_centralizer'' _ (S.base.T_le_normV ht)
+    normalizer_le_centralizer_normalizer _ (S.base.T_le_normV ht)
   exact Subgroup.inf_normalizer_le_normalizer_inf ⟨S.T_le_normalizer_uA ht, h1⟩
 
 theorem mem_wA_or_inv_mul_mem (S : Setting V V₁ L T) {u u' : G} (hu : u ∈ uA V V₁)

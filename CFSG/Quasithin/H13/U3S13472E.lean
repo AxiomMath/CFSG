@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.U3S13472D
 public import CFSG.Quasithin.Background.B5Part3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -19,37 +21,6 @@ variable {S : A6.Setting134 G T L V} {H₁ H₂ : Subgroup G}
 theorem g4_pow : g4 ^ 4 = 1 ∧ g4 ^ 2 ≠ 1 := by decide +kernel
 
 theorem ex_pow : SL3.ex ^ 2 = 1 ∧ SL3.ex ≠ 1 := by decide +kernel
-
-theorem not_isPGroup_of_isQuasisimple {Q : Type*} [Group Q] [Finite Q]
-    (hq : CFSG.IsQuasisimple Q) : ¬ IsPGroup 2 Q := by
-  intro hp
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial Q := by
-    by_contra hnt
-    rw [not_nontrivial_iff_subsingleton] at hnt
-    obtain ⟨a, b, hab⟩ := hq.2.2
-    obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-    exact hab (by rw [Subsingleton.elim a b])
-  have := hq.1
-  exact Group.IsPerfect.not_isNilpotent Q hp.isNilpotent
-
-omit [Finite G] in
-theorem autOn_bot (W : Subgroup G) : autOn (⊥ : Subgroup G) W = ⊥ := by
-  rw [autOn, Subgroup.bot_subgroupOf, Subgroup.map_bot]
-
-omit [Finite G] in
-theorem le_normalizer_bot (Y : Subgroup G) : Y ≤ normalizer ((⊥ : Subgroup G) : Set G) := by
-  intro g _
-  rw [mem_normalizer_iff]
-  intro h
-  simp only [mem_bot]
-  constructor
-  · rintro rfl
-    group
-  · intro h1
-    rw [mul_inv_eq_one, mul_eq_left] at h1
-    exact h1
 
 omit [Finite G] in
 theorem conjAct_comm {W : Subgroup G} {g h : ↥(normalizer (W : Set G))}
@@ -80,7 +51,7 @@ theorem false_of_not_B (h56 : AsB56) (D : Data2 S H₁ H₂) {X : Subgroup G} (h
   have hKW : D.K₀ ≤ normalizer (W : Set G) := hS.KX.trans hXW
   obtain ⟨e⟩ := hS.nonempty_equiv
   have hKs : IsSimpleGroup ↥(autOn D.K₀ W) := by
-    have := HSType.isSimpleGroup_SL_three_two
+    have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
     exact e.isSimpleGroup
   have hKcard : Nat.card ↥(autOn D.K₀ W) = 168 := by
     rw [Nat.card_congr e.toEquiv, SL3.card_S]
@@ -108,7 +79,7 @@ theorem false_of_not_B (h56 : AsB56) (D : Data2 S H₁ H₂) {X : Subgroup G} (h
   have hYW : Y ≤ normalizer (W : Set G) := hYX.trans hXW
   have hYC : autOn Y W ≤ Cent := by
     intro r hr
-    obtain ⟨g, hgY, rfl⟩ := Setup.mem_autOn_iff.1 hr
+    obtain ⟨g, hgY, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hr
     obtain ⟨-, g', hg', hgg'⟩ := hgY
     have : g' = g := Subtype.ext hgg'
     rw [← this]
@@ -127,8 +98,8 @@ theorem false_of_not_B (h56 : AsB56) (D : Data2 S H₁ H₂) {X : Subgroup G} (h
   have hYeq : ∀ r, r ∈ autOn Y W ↔ r ∈ autOn X W ∧ r ∈ Cent := by
     intro r
     refine ⟨fun hr => ⟨InternalSec.autOn_le_autOn_of_le hYX hr, hYC hr⟩, fun ⟨hr, hrC⟩ => ?_⟩
-    obtain ⟨g, hgX, rfl⟩ := Setup.mem_autOn_iff.1 hr
-    exact Setup.mem_autOn_iff.2 ⟨g, hmemY g hgX hrC, rfl⟩
+    obtain ⟨g, hgX, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hr
+    exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨g, hmemY g hgX hrC, rfl⟩
   have hn : ((autOn Y W).subgroupOf (autOn X W)).Normal := by
     refine ⟨fun r hr a => ?_⟩
     rw [mem_subgroupOf] at hr ⊢
@@ -175,7 +146,7 @@ theorem false_of_not_B (h56 : AsB56) (D : Data2 S H₁ H₂) {X : Subgroup G} (h
     refine hmemY q hqX ?_
     rw [mem_centralizer_iff]
     intro r hr
-    obtain ⟨k, hk, rfl⟩ := Setup.mem_autOn_iff.1 hr
+    obtain ⟨k, hk, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hr
     refine (conjAct_comm (g := k) (h := ⟨q, hXW hqX⟩) ?_)
     have hc : (k : G) * q * (k : G)⁻¹ * q⁻¹ ∈ pCoreOf 2 (H₁ ⊔ H₂) ⊓ D.K₀ := by
       refine ⟨(pCoreOf 2 (H₁ ⊔ H₂)).mul_mem ((mem_normalizer_iff.1 (le_normalizer_pCoreOf 2
@@ -184,7 +155,7 @@ theorem false_of_not_B (h56 : AsB56) (D : Data2 S H₁ H₂) {X : Subgroup G} (h
       have e : (k : G) * q * (k : G)⁻¹ * q⁻¹ = k * (q * (k : G)⁻¹ * q⁻¹) := by group
       rw [e]
       exact mul_mem hk h1
-    exact hS.pCoreOf_le_centralizer ((pCoreOf_le_pCoreOf hS.KX hS.hNX) (hKQ hc))
+    exact hS.pCoreOf_le_centralizer ((S1549D.pCoreOf_le_pCoreOf_of_normalizes hS.KX hS.hNX) (hKQ hc))
   have hBY := hBQ.trans hQY
   have hBmax := isMaxElemAbelian_B D hA hAC
   have hoffX : IsFFStarOffender (autOn X W)
@@ -195,7 +166,7 @@ theorem false_of_not_B (h56 : AsB56) (D : Data2 S H₁ H₂) {X : Subgroup G} (h
       (autOn ((A ⊓ centralizer (v0Of T H₁ H₂ : Set G)) ⊔ v0Of T H₁ H₂) W) :=
     ⟨InternalSec.autOn_le_autOn_of_le hBY, hoffX.2⟩
   obtain ⟨-, -, hQ, hAJ, hcases⟩ := InternalSec.b56Cases_ffJ_autOn h56 hW2 hYW bot_le
-    (le_normalizer_bot Y) hSY hO2 hoff (by rw [autOn_bot, commutator_bot_left])
+    (le_normalizer_bot Y) hSY hO2 hoff (by rw [Vol2.Ch11.SecS.autOn_bot, commutator_bot_left])
   have hJY : ffJ (autOn Y W) ≤ autOn Y W := B6.ffJ_le _
   have hJX : ffJ (autOn Y W) ≤ autOn X W := hJY.trans (InternalSec.autOn_le_autOn_of_le hYX)
   have hJC : ∀ r ∈ ffJ (autOn Y W), ∀ k ∈ autOn D.K₀ W, r * k = k * r := fun r hr k hk =>
@@ -215,7 +186,7 @@ theorem false_of_not_B (h56 : AsB56) (D : Data2 S H₁ H₂) {X : Subgroup G} (h
     have hFX := hFJ.trans hJX
     have hcontr : (∀ k ∈ autOn D.K₀ W, ∀ u ∈ commV (quasithinGenFitting (ffJ (autOn Y W))),
         k u = u) → False := fun htriv =>
-      not_isPGroup_of_isQuasisimple hq (hfin _ hFJ htriv)
+      Vol2.Ch10.A312A.not_isPGroup_two_of_quasisimple hq (hfin _ hFJ htriv)
     obtain ⟨-, hcase⟩ := hB51.1
     rcases hcase with hi | hii | ⟨n, hiii⟩ | hiv
     · exact hcontr (triv_of_irrPlus hV2 hFK hKs t.2 ht1 ht2 hi.1)
@@ -230,11 +201,11 @@ theorem false_of_not_B (h56 : AsB56) (D : Data2 S H₁ H₂) {X : Subgroup G} (h
         (B5.isIrr_of_realizes (by norm_num) (hreal 0))
         (B5.isIrr_of_realizes (by norm_num) (hreal 1)))
     · obtain ⟨-, hn, π, U₁, U₂, -, hreal, -⟩ := hiii
-      have hinj := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hreal
+      have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hreal
       exact hS.false_of_threeRank2 hFX hFK
         (FFC.ThreeRank2.of_injective π hinj (FFC.threeRank2_statedSL (by omega)))
     · obtain ⟨-, n, hn, k, hk1, -, I, π, -, -, -, hreal⟩ := hiv
-      have hinj := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) (hreal ⟨0, by omega⟩)
+      have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) (hreal ⟨0, by omega⟩)
       exact hS.false_of_threeRank2 hFX hFK
         (FFC.ThreeRank2.of_injective π hinj (FFC.threeRank2_statedSL (by omega)))
   ·

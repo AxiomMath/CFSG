@@ -19,7 +19,6 @@ public import CFSG.LargeExtraspecial.BridgeSetting
 public import CFSG.LargeExtraspecial.DWModelSplit
 public import CFSG.LargeExtraspecial.GLRElimInv
 public import CFSG.LargeExtraspecial.GLRTransfer
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S10Five
 public import CFSG.LargeExtraspecial.S10FourA
 public import CFSG.LargeExtraspecial.S10SixA
@@ -124,7 +123,6 @@ public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversFinite
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
-public import CFSG.Sporadic.ON.SimpleBase
 
 public section
 
@@ -183,9 +181,9 @@ theorem Env.conj_Rt_le (I : Inputs) (e : Env hc n t m X) {h : G} (hh : h ∈ M)
       rw [this]
       exact mem_conjSubgroup.mp hy
     have hBV : conjSubgroup (h * m') B ⊔ Z ≤ Vt M (LB M Q B) B Z t := by
-      refine sup_le ?_ sec39_Z_le_Vt
+      refine sup_le ?_ aux_Z_le_Vt
       have h1 : conjSubgroup h (conjSubgroup m' B) ≤ conjSubgroup h
-          (Vt M (LB M Q B) B Z t) := Subgroup.map_mono (sec39_conjB_le_Vt hm' hT)
+          (Vt M (LB M Q B) B Z t) := Subgroup.map_mono (aux_le_Vt hm' hT)
       rwa [← conjSubgroup_mul, hV] at h1
     obtain ⟨r, hr, hrBZ⟩ := e.conj_orbit I (h * m') (M.mul_mem hh hm') hBV
     have hLeq : conjSubgroup (h * m') (LB M Q B) = conjSubgroup r (LB M Q B) :=
@@ -289,7 +287,7 @@ theorem Env.conj_X_le (I : Inputs) (e : Env hc n t m X) [(Q.subgroupOf X).Normal
   have h1 := le_commutator_sup_of_perfect e.hQX hperf
   calc conjSubgroup h X ≤ conjSubgroup h (⁅X, X⁆ ⊔ Q) := Subgroup.map_mono h1
     _ = ⁅conjSubgroup h X, conjSubgroup h X⁆ ⊔ Q := by
-        rw [conjSubgroup_sup', conjSubgroup_commutator, hc.conj_Q_eq hh]
+        rw [Tim77.conjSubgroup_sup_t77, conjSubgroup_commutator, hc.conj_Q_eq hh]
     _ ≤ ⁅Rt M (LB M Q B) t, Rt M (LB M Q B) t⁆ ⊔ Q := by
         refine sup_le_sup_right (Subgroup.commutator_mono ?_ ?_) Q <;>
           exact (Subgroup.map_mono e.hXR).trans hR

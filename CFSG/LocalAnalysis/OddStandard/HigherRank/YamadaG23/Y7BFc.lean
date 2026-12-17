@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y54Card
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YF3A2
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,10 +14,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {s : Setting3 G L}
   {e : Setting3.Ext s}
-
-private theorem perm3_centralizer :
-    ∀ a g : Equiv.Perm (Fin 3), a * a = 1 → a ≠ 1 → g * a = a * g → g = 1 ∨ g = a := by
-  decide
 
 private theorem normalizer_perm3_eq_self (H : Subgroup (Equiv.Perm (Fin 3)))
     (hcard : Nat.card ↥H = 2) : Subgroup.normalizer (H : Set (Equiv.Perm (Fin 3))) = H := by
@@ -53,7 +50,7 @@ private theorem normalizer_perm3_eq_self (H : Subgroup (Equiv.Perm (Fin 3)))
     calc g * (b : Equiv.Perm (Fin 3)) =
         (g * (b : Equiv.Perm (Fin 3)) * g⁻¹) * g := by group
       _ = (b : Equiv.Perm (Fin 3)) * g := by rw [hconj']
-  rcases perm3_centralizer (b : Equiv.Perm (Fin 3)) g hbsq hbne hcomm with h | h
+  rcases s3_cent (b : Equiv.Perm (Fin 3)) g hbsq hbne hcomm with h | h
   · rw [h]; exact H.one_mem
   · rw [h]; exact b.2
 

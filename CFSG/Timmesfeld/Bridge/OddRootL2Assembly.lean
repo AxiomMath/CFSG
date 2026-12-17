@@ -21,7 +21,7 @@ omit [Finite G] in
 private theorem eq_bot_of_normal_isPGroup (h : Hyp G D) {N : Subgroup G} (hN : N.Normal)
     (hNp : IsPGroup 2 N) : N = ⊥ := by
   have hle : N ≤ CFSG.pCore 2 G :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hN hNp
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hN hNp
   rw [h.o2] at hle
   exact le_bot_iff.mp hle
 
@@ -105,7 +105,7 @@ theorem rootClosure_of_allPSL2
   have hD : IsRootInvolutionSet D := isRootInvolutionSet_of_isOddTransp h.setup.oddT
   obtain ⟨x, hx, hdx⟩ := exists_not_commute h hd
   have hpx : PSL2Pair D d x := hall d hd x hx hdx
-  obtain ⟨C, S, hC⟩ := exists_goodCompl h hd hx hdx hpx
+  obtain ⟨C, S, hC⟩ := exists_goodCompl_aux h hd hx hdx hpx
   have hW : Wof D d x = ⊥ := Wof_eq_bot h hall hd hx hdx
   have hE : rootGroup D d = S := by
     rw [rootGroup_eq_sup h hd hx hdx hpx hC, hW, sup_bot_eq]
@@ -123,7 +123,7 @@ private theorem eq_rootGroup_of_isPGroup
       P ≤ rootGroup D d ⊔ rootGroup D x → P = rootGroup D d := by
   intro P hPp hEP hPX
   have hpx : PSL2Pair D d x := hall d hd x hx hdx
-  obtain ⟨C, S, hC⟩ := exists_goodCompl h hd hx hdx hpx
+  obtain ⟨C, S, hC⟩ := exists_goodCompl_aux h hd hx hdx hpx
   have hW : Wof D d x = ⊥ := Wof_eq_bot h hall hd hx hdx
   have hE : rootGroup D d = S := by
     rw [rootGroup_eq_sup h hd hx hdx hpx hC, hW, sup_bot_eq]

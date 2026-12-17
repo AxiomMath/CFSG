@@ -2,6 +2,10 @@ module
 
 public import CFSG.Certificates.Kernel.U38ProjGenSound
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanU38GenSound
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_4
 
 public section
 
@@ -27,15 +31,6 @@ theorem forceL_eq (L : List Nat) (k : List Nat → Bool) : forceL L k = k L := b
   | cons a L ih =>
     change strictB a (fun a' => forceL L (fun L' => k (a' :: L'))) = k (a :: L)
     rw [strictB_eq, ih]
-
-theorem beq_true {a b : Nat} (h : a = b) : Nat.beq a b = true := by
-  subst h
-  exact Nat.beq_refl a
-
-theorem beq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
 
 theorem getL_eq (L : List Nat) (k : Nat) : getL L k = L.getD k 0 := by
   induction L generalizing k with
@@ -157,11 +152,11 @@ theorem decP_letP (d : GenData) {l : Nat} (hl : l / 2 < d.gens.size) :
     decP (letP (gensP d) (conjL (gensP d)) l) = toMat3 (letterArr3 d.gens l) := by
   unfold letP letterArr3
   rcases Nat.mod_two_eq_zero_or_one l with h | h
-  · have e : Nat.beq (Nat.mod l 2) 0 = true := beq_true h
+  · have e : Nat.beq (Nat.mod l 2) 0 = true := beq_t h
     rw [e, ite_eq_left h]
     change decP (getL (gensP d) (l / 2)) = _
     rw [getL_gensP, decP_packA]
-  · have e : Nat.beq (Nat.mod l 2) 0 = false := beq_false (a := l % 2) (by omega)
+  · have e : Nat.beq (Nat.mod l 2) 0 = false := nbeqF (a := l % 2) (by omega)
     rw [e, ite_eq_right (by omega)]
     change decP (getL (conjL (gensP d)) (l / 2)) = _
     rw [getL_conjL (by rw [length_gensP]; exact hl), decP_conjTrP, getL_gensP, decP_packA,
@@ -177,7 +172,7 @@ theorem decP_wordP (d : GenData) {w : List Nat} (hw : ∀ l ∈ w, l / 2 < d.gen
     change decP (strictN (wordP (gensP d) (conjL (gensP d)) w)
         fun A => mulP (letP (gensP d) (conjL (gensP d)) l) A) =
       toMat3 (mulArr3 (letterArr3 d.gens l) (wordArr3 d.gens w))
-    rw [strictN_eq, decP_mulP, toMat3_mulArr3, decP_letP d (hw l List.mem_cons_self),
+    rw [KS.Ord.strictN_eqO, decP_mulP, toMat3_mulArr3, decP_letP d (hw l List.mem_cons_self),
       ih (fun l' hl' => hw l' (List.mem_cons_of_mem l hl'))]
 
 @[expose] noncomputable def lc (x : RowVec) : GF64 :=
@@ -198,12 +193,9 @@ theorem ofNat'_eq_zero {a : Nat} (ha : a < 64) : GF64.ofNat' a = 0 ↔ a = 0 :=
 theorem toNat_ofNat'_lt {a : Nat} (ha : a < 64) : GF64.toNat (GF64.ofNat' a) = a :=
   GF64.toNat_ofNat' ⟨a, ha⟩
 
-theorem toNat_inj {a b : GF64} (h : GF64.toNat a = GF64.toNat b) : a = b := by
-  rw [← GF64.ofNat'_toNat a, ← GF64.ofNat'_toNat b, h]
-
 theorem lead_lt (w : Nat) : lead w < 64 := by
   unfold lead
-  exact nIf_lt (nIf_lt (g6_lt _ _) (g6_lt _ _)) (g6_lt _ _)
+  exact holderSev_nIf_lt (holderSev_nIf_lt (g6_lt _ _) (g6_lt _ _)) (g6_lt _ _)
 
 theorem ginv_lt (a : Nat) : ginv a < 64 := g6_lt _ _
 
@@ -215,11 +207,11 @@ theorem lead_spec (w : Nat) : GF64.ofNat' (lead w) = lc (decV w) := by
   rw [e]
   unfold lead
   by_cases h0 : g6 w 0 = 0
-  · rw [beq_true h0, ite_eq_right (by rw [not_not, z0]; exact h0)]
+  · rw [beq_t h0, ite_eq_right (by rw [not_not, z0]; exact h0)]
     by_cases h1 : g6 w 1 = 0
-    · rw [beq_true h1, ite_eq_right (by rw [not_not, z1]; exact h1)]
-    · rw [beq_false h1, ite_eq_left (by rw [ne_eq, z1]; exact h1)]
-  · rw [beq_false h0, ite_eq_left (by rw [ne_eq, z0]; exact h0)]
+    · rw [beq_t h1, ite_eq_right (by rw [not_not, z1]; exact h1)]
+    · rw [nbeqF h1, ite_eq_left (by rw [ne_eq, z1]; exact h1)]
+  · rw [nbeqF h0, ite_eq_left (by rw [ne_eq, z0]; exact h0)]
 
 theorem lc_ne_of_lead {w : Nat} (h : lead w ≠ 0) : lc (decV w) ≠ 0 := by
   rw [← lead_spec]
@@ -241,16 +233,16 @@ theorem keyOf_spec (w : Nat) : keyOf w = keyN (decV w) := by
       else 4160 := rfl
   rw [e]
   unfold keyOf
-  simp only [strictN_eq]
+  simp only [KS.Ord.strictN_eqO]
   by_cases h0 : g6 w 0 = 0
-  · rw [beq_true h0, ite_eq_right (by rw [not_not, z0]; exact h0)]
+  · rw [beq_t h0, ite_eq_right (by rw [not_not, z0]; exact h0)]
     by_cases h1 : g6 w 1 = 0
-    · rw [beq_true h1, ite_eq_right (by rw [not_not, z1]; exact h1)]
-    · rw [beq_false h1, ite_eq_left (by rw [ne_eq, z1]; exact h1)]
+    · rw [beq_t h1, ite_eq_right (by rw [not_not, z1]; exact h1)]
+    · rw [nbeqF h1, ite_eq_left (by rw [ne_eq, z1]; exact h1)]
       dsimp only
       rw [gm_inv (g6_lt _ _) h1 (g6_lt _ _)]
       rfl
-  · rw [beq_false h0, ite_eq_left (by rw [ne_eq, z0]; exact h0)]
+  · rw [nbeqF h0, ite_eq_left (by rw [ne_eq, z0]; exact h0)]
     dsimp only
     rw [gm_inv (g6_lt _ _) h0 (g6_lt _ _), gm_inv (g6_lt _ _) h0 (g6_lt _ _)]
     rfl
@@ -432,12 +424,6 @@ section SearchState
 
 set_option exponentiation.threshold 25100
 
-theorem ps_land (x n : Nat) : Nat.land x (2 ^ n - 1) = x % 2 ^ n :=
-  Nat.and_two_pow_sub_one_eq_mod x n
-
-theorem ps_shr (x n : Nat) : Nat.shiftRight x n = x / 2 ^ n :=
-  Nat.shiftRight_eq_div_pow x n
-
 theorem ps_land18 (x : Nat) : Nat.land x 262143 = x % 2 ^ 18 := ps_land x 18
 
 theorem ps_land19 (x : Nat) : Nat.land x 524287 = x % 2 ^ 19 := ps_land x 19
@@ -479,7 +465,7 @@ theorem psE_div {s f c t K : Nat} (hs : s < 2 ^ 64) :
 theorem psE_flg {s f c t K : Nat} (hs : s < 2 ^ 64) (hf : f < 4) :
     Nat.land (Nat.shiftRight (psE s f c t K) 64) 3 = f := by
   have h3 : (3 : Nat) = 2 ^ 2 - 1 := rfl
-  rw [h3, ps_land, ps_shr, psE_div hs]
+  rw [h3, ps_land, sh_div, psE_div hs]
   generalize c + 8192 * (t + 2 ^ 24966 * K) = X
   have h4 : (2 : Nat) ^ 2 = 4 := rfl
   rw [h4]
@@ -489,7 +475,7 @@ theorem psE_cnt {s f c t K : Nat} (hs : s < 2 ^ 64) (hf : f < 4) (hc : c < 8192)
     Nat.land (Nat.shiftRight (psE s f c t K) 66) 8191 = c := by
   have h3 : (8191 : Nat) = 2 ^ 13 - 1 := rfl
   have h66 : (2 : Nat) ^ 66 = 2 ^ 64 * 4 := by norm_num
-  rw [h3, ps_land, ps_shr, h66, ← Nat.div_div_eq_div_mul, psE_div hs]
+  rw [h3, ps_land, sh_div, h66, ← Nat.div_div_eq_div_mul, psE_div hs]
   generalize t + 2 ^ 24966 * K = Y
   have h4 : (2 : Nat) ^ 13 = 8192 := rfl
   rw [h4]
@@ -499,7 +485,7 @@ theorem psE_tab {s f c t K k : Nat} (hs : s < 2 ^ 64) (hf : f < 4) (hc : c < 819
     (hk : k ≤ 4160) :
     Nat.land (Nat.shiftRight (psE s f c t K) (Nat.add 79 (Nat.mul 6 k))) 63 = g6 t k := by
   have h3 : (63 : Nat) = 2 ^ 6 - 1 := rfl
-  rw [h3, ps_land, ps_shr]
+  rw [h3, ps_land, sh_div]
   have e : (2 : Nat) ^ (Nat.add 79 (Nat.mul 6 k)) = 2 ^ 64 * 4 * 8192 * 2 ^ (6 * k) := by
     have e0 : Nat.add 79 (Nat.mul 6 k) = 79 + 6 * k := rfl
     rw [e0, pow_add 2 79 (6 * k)]
@@ -519,7 +505,7 @@ theorem psE_tab {s f c t K k : Nat} (hs : s < 2 ^ 64) (hf : f < 4) (hc : c < 819
 
 theorem psE_shr {s f c t K : Nat} (hs : s < 2 ^ 64) (hf : f < 4) (hc : c < 8192)
     (ht : t < 2 ^ 24966) : Nat.shiftRight (psE s f c t K) 25045 = K := by
-  rw [ps_shr, psE_split, Nat.add_mul_div_left _ _ (by positivity),
+  rw [sh_div, psE_split, Nat.add_mul_div_left _ _ (by positivity),
     Nat.div_eq_of_lt (psE_lt hs hf hc ht), zero_add]
 
 theorem ps_LOWM : LOWM = 2 ^ 25045 - 1 := by
@@ -542,7 +528,7 @@ theorem ps_M64 : M64 = 2 ^ 64 - 1 := rfl
 theorem psE_resalt {s f c t K x : Nat} (hs : s < 2 ^ 64) :
     resalt (psE s f c t K) x = psE ((s * 6364136223846793005 + x) % 2 ^ 64) f c t K := by
   unfold resalt
-  rw [strictN_eq]
+  rw [KS.Ord.strictN_eqO]
   have h1 : Nat.land (psE s f c t K) M64 = s := by rw [ps_M64, ps_land, psE_mod hs]
   rw [h1, ps_M64, ps_land]
   change psE s f c t K - s + (s * 6364136223846793005 + x) % 2 ^ 64 = _
@@ -665,7 +651,7 @@ abbrev psI (ms : List Nat) (v0 S : Nat) (L : List Nat) : Prop :=
 
 theorem ps_keyOf_le (w : Nat) : keyOf w ≤ 4160 := by
   unfold keyOf
-  simp only [strictN_eq]
+  simp only [KS.Ord.strictN_eqO]
   have := gm_lt (ginv (g6 w 1)) (g6 w 2)
   have := gm_lt (ginv (g6 w 0)) (g6 w 1)
   have := gm_lt (ginv (g6 w 0)) (g6 w 2)
@@ -684,7 +670,7 @@ theorem ps_keyOf_land (w : Nat) : keyOf (Nat.land w 262143) = keyOf w := by
 
 theorem ps_vmP_lt (y m : Nat) : vmP y m < 2 ^ 18 := by
   unfold vmP
-  simp only [strictN_eq]
+  simp only [KS.Ord.strictN_eqO]
   rw [pack3_eq (dot3_lt _ _ _ _ _ _) (dot3_lt _ _ _ _ _ _)]
   have h1 := dot3_lt (g6 y 0) (g6 y 1) (g6 y 2) (g6 m 0) (g6 m 3) (g6 m 6)
   have h2 := dot3_lt (g6 y 0) (g6 y 1) (g6 y 2) (g6 m 1) (g6 m 4) (g6 m 7)
@@ -694,9 +680,9 @@ theorem ps_vmP_lt (y m : Nat) : vmP y m < 2 ^ 18 := by
 
 theorem ps_flagsOf_lt (mu : Nat) : flagsOf mu < 4 := by
   unfold flagsOf
-  rw [strictN_eq]
-  exact Nat.or_lt_two_pow (n := 2) (nIf_lt (by norm_num) (by norm_num))
-    (nIf_lt (by norm_num) (by norm_num))
+  rw [KS.Ord.strictN_eqO]
+  exact Nat.or_lt_two_pow (n := 2) (holderSev_nIf_lt (by norm_num) (by norm_num))
+    (holderSev_nIf_lt (by norm_num) (by norm_num))
 
 theorem ps_len {L : List Nat} (h : (L.map keyOf).Nodup) : L.length ≤ 4161 := by
   have hs : L.map keyOf ⊆ List.range 4161 := fun x hx => by
@@ -734,7 +720,7 @@ theorem ps_insS {s f c t K w k a : Nat} (hs : s < 2 ^ 64) (hf : f < 4) (hc : c +
     omega
   have ht' : t < 2 ^ 24966 := lt_of_le_of_lt (Nat.le_add_right _ _) ht
   unfold insS
-  rw [strictN_eq, e1]
+  rw [KS.Ord.strictN_eqO, e1]
   rw [psE_low hs hf hc ht, psE_shr hs hf hc ht, ps_entry]
   have hc' : Nat.lor (Nat.shiftLeft K 19) (Nat.land w 262143 + 2 ^ 18) =
       Nat.lor (Nat.land w 262143 + 2 ^ 18) (Nat.shiftLeft K 19) := Nat.lor_comm _ _
@@ -792,7 +778,7 @@ theorem ps_stepM {ms : List Nat} {v0 S y m : Nat} {L : List Nat} (h : psI ms v0 
   subst hS
   have hlen := ps_len hC.2.2.2.1
   unfold stepM
-  simp only [strictN_eq]
+  simp only [KS.Ord.strictN_eqO]
   cases hc : Nat.beq (lead (vmP y m)) 0
   · have hw : lead (vmP y m) ≠ 0 := Nat.ne_of_beq_eq_false hc
     dsimp only
@@ -833,7 +819,7 @@ theorem ps_inner {ms : List Nat} {v0 y : Nat} : ∀ ms' : List Nat, (∀ m ∈ m
     obtain ⟨L1, h1, hsub⟩ := ps_stepM h hy (hms m List.mem_cons_self)
     have e : innerL y (m :: ms') S = innerL y ms' (stepM S y m) := by
       change strictN (stepM S y m) (innerL y ms') = _
-      rw [strictN_eq]
+      rw [KS.Ord.strictN_eqO]
     rw [e]
     exact ih (fun m' hm' => hms m' (List.mem_cons_of_mem _ hm')) _ L1 h1 (hsub hy)
 
@@ -844,7 +830,7 @@ theorem ps_pop {ms : List Nat} {v0 S : Nat} {L : List Nat} (h : psI ms v0 S L) :
   have hlen := ps_len hC.2.2.2.1
   have hc : L.length < 8192 := by omega
   unfold popStep
-  simp only [strictN_eq]
+  simp only [KS.Ord.strictN_eqO]
   rw [psE_shr hC.1 hC.2.1 hc hC.2.2.1, ps_land19]
   cases hb : Nat.beq (K % 2 ^ 19) 0
   · have hb' := Nat.ne_of_beq_eq_false hb
@@ -855,7 +841,7 @@ theorem ps_pop {ms : List Nat} {v0 S : Nat} {L : List Nat} (h : psI ms v0 S L) :
     have hy18 := (hC.2.2.2.2.1 y hy).2.1
     have hey : Nat.land (K % 2 ^ 19) 262143 = y := by
       rw [ps_land18, he, Nat.add_mod_right, Nat.mod_eq_of_lt hy18]
-    rw [psE_low hC.1 hC.2.1 hc hC.2.2.1, ps_shr K 19, psE_lor hC.1 hC.2.1 hc hC.2.2.1, hey]
+    rw [psE_low hC.1 hC.2.1 hc hC.2.2.1, sh_div K 19, psE_lor hC.1 hC.2.1 hc hC.2.2.1, hey]
     obtain ⟨hs, hf, ht, hnd, hL, htab, hfl, hstk⟩ := hC
     exact ps_inner ms (fun _ h => h) _ L
       ⟨s, f, t, K / 2 ^ 19, rfl, hs, hf, ht, hnd, hL, htab, hfl, psStk_pop hstk⟩ hy
@@ -874,7 +860,7 @@ theorem ps_run (ms : List Nat) {v0 S : Nat} (h : ∃ L, psI ms v0 S L) :
       obtain ⟨L, hL⟩ := ih S' h
       change ∃ L, psI ms v0 (strictN (Nat.rec (motive := fun _ => Nat) S'
         (fun _ ih2 => strictN ih2 (popStep ms)) n) (popStep ms)) L
-      rw [strictN_eq]
+      rw [KS.Ord.strictN_eqO]
       exact ps_pop hL
   have outer : ∀ n, ∃ L, psI ms v0 (Nat.rec (motive := fun _ => Nat) S (fun _ ih =>
       strictN ih fun S' => Nat.rec (motive := fun _ => Nat) S'
@@ -887,7 +873,7 @@ theorem ps_run (ms : List Nat) {v0 S : Nat} (h : ∃ L, psI ms v0 S L) :
         strictN ih fun S' => Nat.rec (motive := fun _ => Nat) S'
           (fun _ ih2 => strictN ih2 (popStep ms)) 32) n) fun S' =>
             Nat.rec (motive := fun _ => Nat) S' (fun _ ih2 => strictN ih2 (popStep ms)) 32) L
-      rw [strictN_eq]
+      rw [KS.Ord.strictN_eqO]
       exact inner 32 _ ih
   exact outer 32
 
@@ -905,7 +891,7 @@ theorem ps_init (ms : List Nat) (v : Nat) : ∃ L, psI ms (Nat.land v 262143) (i
     ⟨hS, by norm_num, by positivity, List.nodup_nil, fun y hy => absurd hy List.not_mem_nil,
       fun k _ hk => absurd (hz k) hk, fun b hb => by simp at hb, fun j => Or.inl (by simp)⟩
   unfold initS
-  simp only [strictN_eq]
+  simp only [KS.Ord.strictN_eqO]
   cases hc : Nat.beq (lead v) 0
   · dsimp only
     have hw := Nat.ne_of_beq_eq_false hc

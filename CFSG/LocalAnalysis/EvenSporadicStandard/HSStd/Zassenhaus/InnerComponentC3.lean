@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.MaximalCatalog
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerE1Weak
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -58,16 +63,6 @@ section Core
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
 
-theorem c3_center_trivial {M : Type} [Group M] (hMs : IsSimpleGroup M)
-    (hMna : ∃ a b : M, a * b ≠ b * a) (m : M) (hm : ∀ m' : M, m' * m = m * m') : m = 1 := by
-  have hn : (center M).Normal := inferInstance
-  rcases hMs.eq_bot_or_eq_top_of_normal (center M) with h | h
-  · have : m ∈ center M := mem_center_iff.2 fun g => hm g
-    rwa [h, mem_bot] at this
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hMna
-    exact hab ((mem_center_iff.1 (h ▸ mem_top b)) a)
-
 theorem c3_main (M X : Subgroup Γ) (hMs : IsSimpleGroup ↥M) (hMna : ∃ a b : ↥M, a * b ≠ b * a)
     (hM3 : 2 ≤ (Nat.card M).factorization 3)
     (hXc : ∀ x ∈ X, ∀ m ∈ M, x * m = m * x) (hX9 : 9 ∣ Nat.card X) (hX3 : ∀ x ∈ X, x ^ 3 = 1)
@@ -103,8 +98,8 @@ theorem c3_main (M X : Subgroup Γ) (hMs : IsSimpleGroup ↥M) (hMna : ∃ a b :
         ∏ K : ComponentIndex Γ, Nat.card (↥K.1 ⧸ center ↥K.1) := by
       rw [← Nat.card_pi]; exact (Nat.card_congr e.toEquiv).symm
     rw [h1, h2, Nat.factorization_mul (Finset.prod_ne_zero_iff.2 fun K _ => Nat.card_pos.ne')
-      Nat.card_pos.ne', Finsupp.add_apply, Nat.factorization_prod (fun K _ => Nat.card_pos.ne'),
-      Finsupp.finsetSum_apply]
+      Nat.card_pos.ne', add_apply, Nat.factorization_prod (fun K _ => Nat.card_pos.ne'),
+      sum_apply]
   have hLΓ : (Nat.card ↥L).factorization 3 ≤ 4 :=
     (factorization_le_of_dvd' Nat.card_pos.ne' (Subgroup.card_subgroup_dvd_card L)).trans hΓ
   have hex : ∃ K, Function.Injective (φ K) := by
@@ -150,7 +145,7 @@ theorem c3_main (M X : Subgroup Γ) (hMs : IsSimpleGroup ↥M) (hMna : ∃ a b :
       have h1 : Nat.card ↥L * L.index = Nat.card Γ := Subgroup.card_mul_index L
       have h2 : (Nat.card ↥L * L.index).factorization 3 = (Nat.card Γ).factorization 3 := by
         rw [h1]
-      rw [Nat.factorization_mul Nat.card_pos.ne' (Subgroup.index_ne_zero_of_finite), Finsupp.add_apply] at h2
+      rw [Nat.factorization_mul Nat.card_pos.ne' (Subgroup.index_ne_zero_of_finite), add_apply] at h2
       omega
     have hXL : ∀ x ∈ X, x ∈ L := by
       intro x hx
@@ -188,7 +183,7 @@ theorem c3_main (M X : Subgroup Γ) (hMs : IsSimpleGroup ↥M) (hMna : ∃ a b :
           rintro ⟨m₀, hm₀⟩
           apply hc1
           rw [← hm₀]
-          have : m₀ = 1 := c3_center_trivial hMs hMna m₀ fun m' => by
+          have : m₀ = 1 := center_trivial_of_simple hMs hMna m₀ fun m' => by
             apply hinj
             rw [map_mul, map_mul, hm₀]
             exact (hcomm m').symm
@@ -199,7 +194,7 @@ theorem c3_main (M X : Subgroup Γ) (hMs : IsSimpleGroup ↥M) (hMna : ∃ a b :
           Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm
         rw [hcr] at hdvd
         have h6 := factorization_le_of_dvd' (p := 3) (Nat.card_pos.ne') hdvd
-        rw [Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply] at h6
+        rw [Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply] at h6
         have h7 : (3 : ℕ).factorization 3 = 1 := by
           rw [Nat.Prime.factorization_self (by norm_num)]
         have h8 : v K = 2 := by rcases hK with rfl | rfl <;> omega
@@ -265,7 +260,7 @@ theorem c3_main (M X : Subgroup Γ) (hMs : IsSimpleGroup ↥M) (hMna : ∃ a b :
     obtain ⟨k2, z2, hz2, h2⟩ := hdec b
     have h4 : ⁅incl a, incl b⁆ =
         ⁅(⟨k1, component_le_layer K₀.2 k1.2⟩ : ↥L), (⟨k2, component_le_layer K₀.2 k2.2⟩ : ↥L)⁆ := by
-      rw [h1, h2]; exact commutatorElement_mul_central_of_mem hz1 hz2 _ _
+      rw [h1, h2]; exact commutatorElement_mul_central' hz1 hz2 _ _
     have h5 := congrArg (fun y : ↥L => (y : Γ)) h4
     have hk : ((⁅k1, k2⁆ : ↥K₀.1) : Γ) ∈ K₀.1 := (⁅k1, k2⁆ : ↥K₀.1).2
     show ((⁅a, b⁆ : ↥M) : Γ) ∈ K₀.1
@@ -283,63 +278,14 @@ section Assembly
 open CFSG.Blueprint CFSG.Blueprint.NativeSporadic CFSG.EvenSporadicStandard.Induction
   CFSG.EvenSporadicStandard.Solomon78
 
-theorem c3_nonabelian_of_simple {H : Type} [Group H] [Finite H] (hs : IsSimpleGroup H)
-    (hc : ¬ (Nat.card H).Prime) : ∃ a b : H, a * b ≠ b * a := by
-  by_contra hno
-  push Not at hno
-  let _ : CommGroup H := { ‹Group H› with mul_comm := fun a b => hno a b }
-  exact hc IsSimpleGroup.prime_card
-
-theorem c3_layerIn_le {G : Type} [Group G] (U : Subgroup G) :
-    layerIn U ≤ (CFSG.layer ↥U).map U.subtype := by
-  refine sSup_le fun M hM => ?_
-  have hM' : IsCompIn M U := hM
-  rw [← Subgroup.map_subgroupOf_eq_of_le hM'.1]
-  exact Subgroup.map_mono (CFSG.LocalCores.component_le_layer hM'.2)
-
 theorem c3_subgroupOf_le_layer {G : Type} [Group G] {U A : Subgroup G} (hA : A ≤ layerIn U) :
     A.subgroupOf U ≤ CFSG.layer ↥U := by
   intro a ha
   have h1 : (a : G) ∈ (CFSG.layer ↥U).map U.subtype :=
-    c3_layerIn_le U (hA (Subgroup.mem_subgroupOf.1 ha))
+    Outer.layerIn_le_map_layer U (hA (Subgroup.mem_subgroupOf.1 ha))
   obtain ⟨y, hy, hya⟩ := h1
   have : y = a := Subtype.ext hya
   rwa [← this]
-
-theorem c3_centralizer_sup {G : Type} [Group G] (u u₁ : G) :
-    centralizer ((zpowers u ⊔ zpowers u₁ : Subgroup G) : Set G) =
-      centralizer ({u} : Set G) ⊓ centralizer ({u₁} : Set G) := by
-  refine le_antisymm (le_inf (Subgroup.centralizer_le ?_) (Subgroup.centralizer_le ?_)) ?_
-  · intro x hx
-    rw [Set.mem_singleton_iff] at hx
-    subst hx
-    exact (le_sup_left : zpowers x ≤ _) (mem_zpowers x)
-  · intro x hx
-    rw [Set.mem_singleton_iff] at hx
-    subst hx
-    exact (le_sup_right : zpowers x ≤ zpowers u ⊔ zpowers x) (mem_zpowers x)
-  · rintro g ⟨hg1, hg2⟩
-    have hle : (zpowers u ⊔ zpowers u₁ : Subgroup G) ≤ centralizer ({g} : Set G) := by
-      refine sup_le (zpowers_le.2 ?_) (zpowers_le.2 ?_)
-      · rw [mem_centralizer_singleton_iff]
-        exact (mem_centralizer_singleton_iff.1 hg1).symm
-      · rw [mem_centralizer_singleton_iff]
-        exact (mem_centralizer_singleton_iff.1 hg2).symm
-    rw [mem_centralizer_iff]
-    intro h hh
-    exact mem_centralizer_singleton_iff.1 (hle hh)
-
-theorem c3_centralizer_zpowers {G : Type} [Group G] (u : G) :
-    centralizer ((zpowers u : Subgroup G) : Set G) = centralizer ({u} : Set G) := by
-  refine le_antisymm (Subgroup.centralizer_le ?_) (fun g hg => ?_)
-  · intro x hx
-    rw [Set.mem_singleton_iff] at hx
-    subst hx
-    exact mem_zpowers x
-  · rw [mem_centralizer_singleton_iff] at hg
-    rw [mem_centralizer_iff]
-    rintro h ⟨k, rfl⟩
-    exact ((Commute.zpow_left (show Commute u g from hg.symm) k)).eq
 
 theorem c3_isPGroup_klein {G : Type} [Group G] [Finite G] (u u₁ : G) (hu : orderOf u = 2)
     (hu₁ : orderOf u₁ = 2) (hcomm : u * u₁ = u₁ * u) :
@@ -387,7 +333,7 @@ theorem isCompIn_of_balance {G : Type} [Group G] [Finite G]
   obtain ⟨eA⟩ := hA
   have hA6 : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   have hA6na : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-    refine c3_nonabelian_of_simple hA6 ?_
+    refine nonab_of_simple hA6 ?_
     rw [Nat.card_eq_fintype_card, card_alternatingGroup]
     simp [Nat.factorial]
     norm_num
@@ -396,7 +342,7 @@ theorem isCompIn_of_balance {G : Type} [Group G] [Finite G]
     exact (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hA6na).1
   set F : Subgroup G := zpowers u ⊔ zpowers u₁ with hFdef
   have hCF : centralizer (F : Set G) = centralizer {u} ⊓ centralizer {u₁} :=
-    c3_centralizer_sup u u₁
+    centralizer_zpowers_sup u u₁
   have hAcomp : IsCompIn A (centralizer (F : Set G)) := by
     rw [hCF]
     exact isCompIn_of_normal hAF hAq (normal_subgroupOf_of_le_normalizer hAn)
@@ -409,7 +355,7 @@ theorem isCompIn_of_balance {G : Type} [Group G] [Finite G]
     have e1 := hF2' hO
     have e2 := hT2' hO
     have e3 := hF1 (zpowers u₁) hTF
-    rw [c3_centralizer_zpowers] at e2 e3
+    rw [centralizer_zpowers'] at e2 e3
     rw [← e1, ← e2]
     exact e3
   have hAlayer : A ≤ layerIn U := le_trans (le_sSup hAcomp) hlay
@@ -420,7 +366,7 @@ theorem isCompIn_of_balance {G : Type} [Group G] [Finite G]
     rw [Nat.card_congr eM.toEquiv]
     exact CFSG.Sporadic.HS.card_HS
   have hMna : ∃ a b : ↥M, a * b ≠ b * a :=
-    c3_nonabelian_of_simple hMs (by rw [hMcard]; norm_num)
+    nonab_of_simple hMs (by rw [hMcard]; norm_num)
   have hM3 : 2 ≤ (Nat.card M).factorization 3 :=
     (Nat.Prime.pow_dvd_iff_le_factorization (by norm_num : Nat.Prime 3) Nat.card_pos.ne').1
       (by rw [hMcard]; norm_num : 3 ^ 2 ∣ Nat.card M)
@@ -430,7 +376,7 @@ theorem isCompIn_of_balance {G : Type} [Group G] [Finite G]
   have eMU : ↥(M.subgroupOf U) ≃* ↥M := Subgroup.subgroupOfEquivOfLe hMU
   have hM's : IsSimpleGroup ↥(M.subgroupOf U) := (MulEquiv.isSimpleGroup_congr eMU).2 hMs
   have hM'na : ∃ a b : ↥(M.subgroupOf U), a * b ≠ b * a :=
-    c3_nonabelian_of_simple hM's (by rw [Nat.card_congr eMU.toEquiv, hMcard]; norm_num)
+    nonab_of_simple hM's (by rw [Nat.card_congr eMU.toEquiv, hMcard]; norm_num)
   have hM'L : M.subgroupOf U ≤ CFSG.layer ↥U := by
     have hch : (CFSG.layer ↥U).Characteristic := CFSG.LocalCores.layer_characteristic
     have hn : ((CFSG.layer ↥U).subgroupOf (M.subgroupOf U)).Normal := inferInstance

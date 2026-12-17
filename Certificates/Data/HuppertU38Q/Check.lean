@@ -37,3 +37,19 @@ open CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CFSG.Monster.B.Fischer C
     noCommuting (cosetCubes qGens[0]! c.pts nIdx) (cosetCubes qGens[1]! c.pts nIdx)
 
 end U38Sylow
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.CatB
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+open CFSG.RankThree.Native
+open U38Sylow
+open scoped Classical
+
+public theorem ys07_cubeOne_iff {a : Array ℕ} (ha : validA 513 a = true) :
+    cubeOne a = true ↔ permOfArr 513 a ^ 3 = 1 := by
+  rw [pow_three]
+  exact eqA_iff (rep_compA (rep_of_validA ha) (rep_compA (rep_of_validA ha) (rep_of_validA ha))) rep_idA
+
+end CFSG.LocalAnalysis.GLTheoremA.CatB

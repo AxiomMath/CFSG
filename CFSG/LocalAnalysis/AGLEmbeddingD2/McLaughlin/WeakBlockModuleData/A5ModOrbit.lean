@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.A
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 @[expose] public section
 
@@ -49,12 +51,6 @@ section Orbit
 variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [DistribMulAction A5 W]
   [SMulCommClass A5 (ZMod 2) W] [Finite W]
 
-omit [DistribMulAction A5 W] [SMulCommClass A5 (ZMod 2) W] [Finite W] in
-theorem add_self_eq_zero' (w : W) : w + w = 0 := by
-  rw [← two_smul (ZMod 2) w]
-  have : (2 : ZMod 2) = 0 := by decide
-  rw [this, zero_smul]
-
 omit [SMulCommClass A5 (ZMod 2) W] in
 theorem exists_fixed_vec [Nontrivial W] : ∃ u : W, u ≠ 0 ∧ ∀ t ∈ T0, t • u = u := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -63,7 +59,7 @@ theorem exists_fixed_vec [Nontrivial W] : ∃ u : W, u ≠ 0 ∧ ∀ t ∈ T0, t
   have h2 : 2 ∣ Nat.card W := by
     have : addOrderOf w = 2 := by
       refine addOrderOf_eq_prime ?_ hw
-      rw [two_nsmul, add_self_eq_zero']
+      rw [two_nsmul, add_self_V]
     rw [← this]
     exact addOrderOf_dvd_natCard w
   have h2' : 2 ∣ Nat.card (MulAction.fixedPoints T0 W) := (hmod.dvd_iff dvd_rfl).mp h2

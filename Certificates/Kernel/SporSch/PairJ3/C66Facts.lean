@@ -5,6 +5,9 @@ public import Certificates.Kernel.SporSch.PairJ3.C66Roots
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87F3At
 public import Certificates.Data.Odd87F3J3
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Core
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,8 +28,8 @@ noncomputable abbrev wE (B : Nat) (L : List Nat) : Equiv.Perm (Fin 6156) :=
 theorem wP_rep {r B : Nat} (hB : gBase r = B) :
     ∀ {L : List Nat}, (∀ l ∈ L, B + l < 31) →
       RepF 6156 (wP r L) (wE B L) ∧ RepF 6156 (wI r L) (wE B L)⁻¹
-  | [], _ => ⟨RepF.one.congr (by simp only [wE, List.map_nil, List.prod_nil]),
-      RepF.one.congr (by simp only [wE, List.map_nil, List.prod_nil, inv_one])⟩
+  | [], _ => ⟨RepF.one.congr (by simp -implicitDefEqProofs only [wE, List.map_nil, List.prod_nil]),
+      RepF.one.congr (by simp -implicitDefEqProofs only [wE, List.map_nil, List.prod_nil, inv_one])⟩
   | l :: L, hL => by
     have ih := wP_rep hB (L := L) fun l' hl' => hL l' (List.mem_cons_of_mem _ hl')
     have hk := hL l List.mem_cons_self
@@ -39,7 +42,7 @@ theorem wP_rep {r B : Nat} (hB : gBase r = B) :
       rw [hB]
       rfl
     have e3 : wE B (l :: L) = Tb (B + l) * wE B L := by
-      simp only [wE, List.map_cons, List.prod_cons]
+      simp -implicitDefEqProofs only [wE, List.map_cons, List.prod_cons]
     constructor
     · intro y hy
       change hP r l (wP r L y) = _
@@ -91,7 +94,7 @@ theorem odd_facts {r B : Nat} (hB : gBase r = B) {u : Equiv.Perm (Fin 6156)} {K 
   unfold oddEl at hodd
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 hodd
   have hpow : wE B e.1 ^ e.2 = 1 :=
-    (fixL_iff hH hbs (hR.1.powF e.2) (P3.pow_mem (P_eq3 ▸ hcP) _)).1 h2
+    (fixL_iff hH CFSG.Sporadic.Schreier.j3_bs_lt (hR.1.powF e.2) (P3.pow_mem (P_eq3 ▸ hcP) _)).1 h2
   refine ⟨wE B e.1, hcP, (mem_centralizer_singleton_iff.1 hcC).symm, ?_, hR.1, hR.2⟩
   exact Odd.of_dvd_nat (Nat.odd_iff.2 (Nat.eq_of_beq_eq_true h1)) (orderOf_dvd_of_pow_eq_one hpow)
 
@@ -107,26 +110,6 @@ theorem pnQ_pow {q : Nat} (hq : q < 4) :
   · exact ⟨1, rfl, by norm_num [prQ]⟩
   · exact ⟨1, rfl, by norm_num [prQ]⟩
 
-theorem not_pGroup_of_pow {M : Type*} [Group M] {G N : Subgroup M} {p k : ℕ} [Fact p.Prime]
-    (hk : ¬ p ^ (k + 1) ∣ Nat.card G) (hN : IsPGroup p ↥N) {z : M} (hzN : z ∈ N) (hzG : z ∈ G)
-    (hz : z ^ (p ^ k) ≠ 1) : False := by
-  obtain ⟨j, hj⟩ := (IsPGroup.iff_orderOf.mp hN) ⟨z, hzN⟩
-  have hj' : orderOf z = p ^ j := by rwa [Subgroup.orderOf_mk] at hj
-  have hdvd : orderOf z ∣ Nat.card G := by
-    have := orderOf_dvd_natCard (⟨z, hzG⟩ : ↥G)
-    rwa [Subgroup.orderOf_mk] at this
-  rw [hj'] at hdvd
-  have hjk : j ≤ k := by
-    by_contra hlt
-    exact hk ((pow_dvd_pow p (by omega : k + 1 ≤ j)).trans hdvd)
-  apply hz
-  rw [← orderOf_dvd_iff_pow_eq_one, hj']
-  exact pow_dvd_pow p hjk
-
-theorem bFalse {a b : Nat} (h : bIf(Nat.beq a b, false, true) = true) : a ≠ b := fun e => by
-  rw [e, Nat.beq_refl] at h
-  exact Bool.noConfusion h
-
 theorem wit_sound {r q t m a : Nat} {X : Nat → Nat} {u x : Equiv.Perm (Fin 6156)} (hq : q < 4)
     (hX : RepF 6156 X x) (hx : x ∈ P3)
     (hodd : ∀ i < (oddL r).length, ∃ c : Equiv.Perm (Fin 6156), c ∈ j3P ∧ u * c = c * u ∧
@@ -139,21 +122,21 @@ theorem wit_sound {r q t m a : Nat} {X : Nat → Nat} {u x : Equiv.Perm (Fin 615
   · subst ht0
     rw [Nat.beq_refl] at h
     obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
-    have hm : x ^ m = 1 := (fixL_iff hH hbs (hX.powF m) (P3.pow_mem hx m)).1 h2
+    have hm : x ^ m = 1 := (fixL_iff hH CFSG.Sporadic.Schreier.j3_bs_lt (hX.powF m) (P3.pow_mem hx m)).1 h2
     have hdvd : prQ q ∣ m := hxo ▸ orderOf_dvd_of_pow_eq_one hm
-    exact bFalse h1 (Nat.mod_eq_zero_of_dvd hdvd)
+    exact CFSG.ne_of_bIf h1 (Nat.mod_eq_zero_of_dvd hdvd)
   have e0 : Nat.beq t 0 = false := by
     cases h' : Nat.beq t 0
     · rfl
     · exact absurd (Nat.eq_of_beq_eq_true h') ht0
   rw [e0] at h
   obtain ⟨ha, h⟩ := (bAnd_iff _ _).1 h
-  have ha' := ltB ha
+  have ha' := CFSG.lt_of_blt ha
   by_cases ht1 : t = 1
   · subst ht1
     rw [Nat.beq_refl] at h
     have hpow : x ^ prQ q = 1 := hxo ▸ pow_orderOf_eq_one x
-    refine bFalse h ?_
+    refine CFSG.ne_of_bIf h ?_
     rw [(hX.powF _) a ha', hpow]
     rfl
   have e1 : Nat.beq t 1 = false := by
@@ -163,17 +146,17 @@ theorem wit_sound {r q t m a : Nat} {X : Nat → Nat} {u x : Equiv.Perm (Fin 615
   rw [e1] at h
   obtain ⟨-, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨hm, h3⟩ := (bAnd_iff _ _).1 h
-  obtain ⟨c, hcG, hcu, hco, hcP, hcI⟩ := hodd m (ltB hm)
+  obtain ⟨c, hcG, hcu, hco, hcP, hcI⟩ := hodd m (CFSG.lt_of_blt hm)
   have hy : RepF 6156 (yW r m X) (x * (c * x * c⁻¹)) :=
     (hX.comp (hcP.comp (hX.comp hcI))).congr (by group)
   have : Fact (prQ q).Prime := ⟨prQ_prime hq⟩
   obtain ⟨N, hN, hk⟩ := pnQ_pow hq
   have hcS : c ∈ closure {y : Equiv.Perm (Fin 6156) | y ∈ j3P ∧ u * y = y * u ∧
       Odd (orderOf y)} := subset_closure ⟨hcG, hcu, hco⟩
-  refine not_pGroup_of_pow hk hpg (z := x * (c * x * c⁻¹))
+  refine CFSG.not_pGroup_of_pow hk hpg (z := x * (c * x * c⁻¹))
     (mul_mem (subset_closure ⟨1, one_mem _, by group⟩) (subset_closure ⟨c, hcS, rfl⟩))
     (j3P.mul_mem hxG (j3P.mul_mem (j3P.mul_mem hcG hxG) (j3P.inv_mem hcG))) fun h1 => ?_
-  refine bFalse h3 ?_
+  refine CFSG.ne_of_bIf h3 ?_
   rw [(hy.powF _) a ha', hN, h1]
   rfl
 
@@ -200,7 +183,7 @@ theorem root_atI {k : Nat} (hk : k < 27) {q : Nat} (hq : q < 4) :
   have h := allN_spec rootsF.1 k hk
   unfold rootI at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
-  have hR := ltB h1
+  have hR := CFSG.lt_of_blt h1
   exact wit_sound hq (r9.comp (sI_rep hR)) (P3.mul_mem t9_mem (xE_mem hR)) hodd0
     (witOK_eq (allN_spec h2 q hq))
 
@@ -267,7 +250,7 @@ theorem root_atO {k : Nat} (hk : k < 22) {q : Nat} (hq : q < 4) :
   have h := allN_spec rootsF.2.1 k hk
   unfold rootO at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
-  have hR := ltB h1
+  have hR := CFSG.lt_of_blt h1
   exact wit_sound hq (r21.comp (sO_rep hR)) (sOE_mem hR) hodd1 (witOK_eq (allN_spec h2 q hq))
 
 theorem f3S_outer {q : Nat} (hq : q < 4) : F3S j3P (Tb 21) (prQ q) := by

@@ -57,7 +57,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22wj
 public import CFSG.HardMathSupport.Foote.FamilyReduction.ClassicalFive
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20r
 public import CFSG.RankThree.PartTwo.Sec11.Item116R2K1
-public import CFSG.Milestones.ASVolI.B6Holds
 public import CFSG.RankThree.PartOne.TCB.Final
 public import CFSG.RankThree.PartOne.TCB.SchreierFinal
 public import CFSG.LocalAnalysis.UniquenessCase.UC22ListB
@@ -123,11 +122,9 @@ public import CFSG.LargeExtraspecial.S6SevenC
 public import CFSG.LargeExtraspecial.S8FusE
 public import CFSG.LargeExtraspecial.S8Lin
 public import CFSG.LieType.Ree.SmallReeInvolutionComponents
-public import CFSG.LieType.Universal.Spin
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimLieGeneric
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimThree
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentOffCharGen
-public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeCase
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieZZK0ShapeFacts
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenCore
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenModule
@@ -183,8 +180,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22rt
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K36SporExc
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S6
 public import CFSG.Milestones.ASVolI.F431.Final4
-public import CFSG.Quasithin.Background.C116Two.FixMod
-public import CFSG.Quasithin.Background.C116Two.NatLin2Linear
 public import CFSG.Quasithin.Background.FFC11E
 public import CFSG.Quasithin.Background.FFC11G
 public import CFSG.Quasithin.Background.FFC12F
@@ -234,7 +229,6 @@ public import CFSG.RankThree.PartOne.KF.F128Count
 public import CFSG.RankThree.PartOne.N143.QEqual
 public import CFSG.RankThree.PartOne.Q1327T.ThetaLift
 public import CFSG.RankThree.PartOne.S11b.OuterPrimeTwoSporadicOpen
-public import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item116H3Main
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1CD
 public import CFSG.RankThree.PartTwo.Sec11.Item116R2NoHoles
@@ -245,45 +239,14 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434O8pE9Local
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.FixedFieldCard
 public import CFSG.Sporadic.Recognition.LyonsAmalgamModelYAut
 public import CFSG.Sporadic.Recognition.LyonsFinalDist2
-public import Certificates.Certificate125360
-public import Certificates.Certificate125361
-public import Certificates.Certificate125362
-public import Certificates.Certificate125363
-public import Certificates.Certificate125364
-public import Certificates.Certificate125365
-public import Certificates.Certificate125366
-public import Certificates.Certificate125367
-public import Certificates.Certificate125368
-public import Certificates.Certificate125369
-public import Certificates.Certificate125370
-public import Certificates.Certificate125371
-public import Certificates.Certificate125372
-public import Certificates.Certificate125373
-public import Certificates.Certificate125374
-public import Certificates.Certificate136100
-public import Certificates.Certificate136101
-public import Certificates.Certificate136102
-public import Certificates.Certificate136103
-public import Certificates.Certificate136104
-public import Certificates.Certificate136105
-public import Certificates.Certificate136106
 public import Certificates.Certificate136112
-public import Certificates.Certificate13635
 public import Certificates.Certificate13636
-public import Certificates.Certificate13636Base
 public import Certificates.Certificate13696
-public import Certificates.Certificate13699
-public import Certificates.Certificate19800
 public import Certificates.Certificate310101
 public import Certificates.Certificate41505
 public import Certificates.Certificate41506
 public import Certificates.Certificate41507
-public import Certificates.Certificate41508
-public import Certificates.Certificate6109
 public import Certificates.Certificate8000
-public import Certificates.Certificate9435
-public import Certificates.Certificate9551
-public import Certificates.Certificate9552
 public import Certificates.Kernel.J4Count.Prim
 import CFSG.CGT.PushingUpLit.LIT.Foote.GroupAux
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238Four246
@@ -293,10 +256,8 @@ import CFSG.Milestones.ASVolI.C2
 import CFSG.Milestones.ASVolI.C3
 import CFSG.Milestones.ASVolI.C4
 import CFSG.Quasithin.Background.B610Two
-import CFSG.Quasithin.Background.C116Three.L3Local
 import CFSG.Quasithin.Background.C126HoldsFinal
 import CFSG.Quasithin.Background.C129NativeMain
-import CFSG.Quasithin.Background.C2
 import CFSG.Quasithin.Background.C2PushH129
 import CFSG.Quasithin.Background.E6Gamma
 import CFSG.Quasithin.Background.E6TwentyThreeD
@@ -320,10 +281,7 @@ import CFSG.Quasithin.EmptyFaithful.S1565E
 import CFSG.Quasithin.EmptyFaithful.S1565G
 import CFSG.Quasithin.EmptyFaithful.S1565J
 import CFSG.Quasithin.EmptyFaithful.S1565L17
-import CFSG.Quasithin.EmptyFaithful.S1565L18
-import CFSG.Quasithin.EmptyFaithful.S1565M1
 import CFSG.Quasithin.EmptyFaithful.S1565M11
-import CFSG.Quasithin.EmptyFaithful.S1565M12
 import CFSG.Quasithin.EmptyFaithful.S1565M13
 import CFSG.Quasithin.EmptyFaithful.S1565M3
 import CFSG.Quasithin.EmptyFaithful.SBd3L3
@@ -339,6 +297,15 @@ import CFSG.Quasithin.Vol2.Ch11SecBNPCaseS
 import CFSG.Quasithin.Vol2.Ch11SecBTCIso
 import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS2
 import CFSG.Quasithin.Vol2.Ch4Sec3A7Perm
+public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3SylowGroup
+public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON5_7.ThreeBInputs
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B69Full.Holds
+public import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaListLiftsG2Data
+public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.ElevenRotCheckDefs
+public import CFSG.Sporadic.Recognition.LyonsAS44McLInputs
+public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3ThreeInputs
+public meta import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3ThreeInputs
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 

@@ -24,6 +24,7 @@ public import CFSG.RankThree.PartOne.CTP.StrongPBridgeRest
 public import CFSG.RankThree.PartOne.CTP.StrongPFinal
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import Certificates.Certificate5007
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -128,7 +129,7 @@ theorem psl2_odd_of_lieModel
   rcases CFSG.GH74.Generic.BProg.B2.L2Cover.l2_cover_two_group hG' h2 hoddFn h5n e with
     hbot | ⟨h2card, ⟨φ⟩⟩
   · left
-    obtain ⟨eGX⟩ := CFSG.GH74.Generic.nonempty_mulEquiv_of_center_eq_bot hbot
+    obtain ⟨eGX⟩ := equiv_of_centre_bot hbot
       (MulEquiv.refl (G ⧸ Subgroup.center G))
     exact ⟨p, f, CFSG.Blueprint.LieModel.of_mulEquiv eGX.symm hL⟩
   · right
@@ -289,7 +290,7 @@ theorem k46Quasisimple_holds
         · exact Or.inl h
         · exact Or.inr (Or.inr (Or.inr (Or.inr h)))
       · have hbot := Cover46.psl2_even_center_eq_bot hQ hf2 hL2
-        obtain ⟨e⟩ := CFSG.GH74.Generic.nonempty_mulEquiv_of_center_eq_bot hbot
+        obtain ⟨e⟩ := equiv_of_centre_bot hbot
           (MulEquiv.refl X)
         exact Or.inl ⟨2, f, CFSG.Blueprint.LieModel.of_mulEquiv e.symm hL2⟩
     · have hp : p.Prime := (CFSG.Blueprint.LieModel.admissible hL2).1
@@ -310,10 +311,10 @@ theorem k46Quasisimple_holds
       · exact Or.inl h
       · exact Or.inr (Or.inr (Or.inr (Or.inr h)))
     · have hbot := Cover46.psl3_center_eq_bot hQ h3Z hmod3 hq2 hL3
-      obtain ⟨e⟩ := CFSG.GH74.Generic.nonempty_mulEquiv_of_center_eq_bot hbot (MulEquiv.refl X)
+      obtain ⟨e⟩ := equiv_of_centre_bot hbot (MulEquiv.refl X)
       exact Or.inr (Or.inl ⟨p, f, hmod3, CFSG.Blueprint.LieModel.of_mulEquiv e.symm hL3⟩)
   · have hbot := Cover46.psu3_center_eq_bot hQ h3Z hmodU hLU
-    obtain ⟨e⟩ := CFSG.GH74.Generic.nonempty_mulEquiv_of_center_eq_bot hbot (MulEquiv.refl X)
+    obtain ⟨e⟩ := equiv_of_centre_bot hbot (MulEquiv.refl X)
     exact Or.inr (Or.inr (Or.inl ⟨p, f, hmodU, CFSG.Blueprint.LieModel.of_mulEquiv e.symm hLU⟩))
   · obtain ⟨eXJ⟩ := hJ1
     have hNoCov : CFSG.GH74.Generic.S45.NoCentralCover X :=
@@ -327,7 +328,7 @@ theorem k46Quasisimple_holds
     have hbot : Subgroup.center G = ⊥ := by
       rw [← QuotientGroup.ker_mk' (Subgroup.center G)]
       exact hker
-    obtain ⟨eGX⟩ := CFSG.GH74.Generic.nonempty_mulEquiv_of_center_eq_bot hbot (MulEquiv.refl X)
+    obtain ⟨eGX⟩ := equiv_of_centre_bot hbot (MulEquiv.refl X)
     exact Or.inr (Or.inr (Or.inr (Or.inl ⟨eGX.trans eXJ⟩)))
 
 end CFSG.LocalAnalysis.UniquenessCase.UCK

@@ -104,13 +104,13 @@ theorem LocShapeOn.of_mulEquiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G'
 theorem locShapeOn_of_hosts {G : Type} [Group G] [Finite G] (hS : CentSplitOn G)
     (hI : InvCentOn G) (hY : U42InvFact) : LocShapeOn G := by
   intro E U₀ K s hE hE27 hU₀ hnorm hcommNE hsE hs1 hK hKperf hU4
-  have hsord : orderOf s = 3 := orderOf_eq_three_of_mem hE hsE hs1
+  have hsord : orderOf s = 3 := GLTheoremB.Prop95Iv.g7_orderOf_eq_three hE hsE hs1
   obtain ⟨hKC, hgen, hsK, hZK, hKcard⟩ := u4Split_of_centSplitOn hS hsord hK hKperf hU4
   have hnoU4 : ¬ NoU4Sect s := by
     intro hno
     obtain ⟨Y, Ygrp, hYcat, f, hf⟩ := hU4
     let : Group Y := Ygrp
-    have hYcard : Nat.card Y = 25920 := card_of_catalogIs_u4two hYcat
+    have hYcard : Nat.card Y = 25920 := U48.card_of_isU4two hYcat
     have hdvd : Nat.card Y ∣ Nat.card ↥K := Subgroup.card_dvd_of_surjective hf
     exact hno K hK hKperf (dvd_trans (by rw [hYcard]; norm_num) hdvd)
   have hU₀ne : U₀ ≠ ⊥ := by
@@ -218,7 +218,7 @@ theorem locShapeOn_of_hosts {G : Type} [Group G] [Finite G] (hS : CentSplitOn G)
     omega
   obtain ⟨Y, Ygrp, hYcat, f, hf⟩ := hU4
   let : Group Y := Ygrp
-  have hYcard : Nat.card Y = 25920 := card_of_catalogIs_u4two hYcat
+  have hYcard : Nat.card Y = 25920 := U48.card_of_isU4two hYcat
   have hbij : Function.Bijective f := by
     rw [Nat.bijective_iff_surjective_and_card f]
     exact ⟨hf, by rw [hKcard, hYcard]⟩

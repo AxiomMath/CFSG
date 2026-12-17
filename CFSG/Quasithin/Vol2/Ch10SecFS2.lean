@@ -51,15 +51,6 @@ theorem card_autI_mul_card_le (h37 : Vol2Native.A37ForSQTKCat)
   rw [h6, card_fixV_autI (SecA.isElemAbelian_fsuVM hyp) hAN] at h5
   exact h5
 
-omit [Finite G] in
-theorem isElemAbelian_sup_of_commute {A B : Subgroup G} (hA : IsElemAbelian 2 A)
-    (hB : IsElemAbelian 2 B) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    IsElemAbelian 2 (A ⊔ B) := CFSG.Open.IsElemAbelian.sup_of_commute hA hB hAB
-
-omit [Finite G] in
-theorem isElemAbelian_of_le {A B : Subgroup G} (hA : IsElemAbelian 2 A) (hBA : B ≤ A) :
-    IsElemAbelian 2 B := CFSG.Open.IsElemAbelian.mono hA hBA
-
 theorem fsuVM_le_thompsonJ (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
     {hyp : Hyp10 G T L I} (h2 : Ch10.Case10_1_1Two T L I) {t : G}
     (D : SecE.Case2Data hyp t) : fsuVM T L I ≤ thompsonJ T := by
@@ -71,18 +62,18 @@ theorem fsuVM_le_thompsonJ (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A3
   have hV := SecA.isElemAbelian_fsuVM hyp
   have hVT := SecA.fsuVM_le_T hyp
   set B := A ⊓ Subgroup.centralizer (fsuVM T L I : Set G) with hBdef
-  have hBab : IsElemAbelian 2 B := isElemAbelian_of_le hA inf_le_left
+  have hBab : IsElemAbelian 2 B := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hA inf_le_left
   have hVB : ∀ v ∈ fsuVM T L I, ∀ b ∈ B, v * b = b * v := fun v hv b hb =>
     Subgroup.mem_centralizer_iff.mp hb.2 v hv
-  have hA'ab := isElemAbelian_sup_of_commute hV hBab hVB
+  have hA'ab := S151S8.isElemAbelian_sup_of_comm hV hBab hVB
   have hA'T : fsuVM T L I ⊔ B ≤ T := sup_le hVT (inf_le_left.trans hAT)
   have hAc : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a := fun a ha a' ha' => by
     have := hA.1.is_comm.comm ⟨a, ha⟩ ⟨a', ha'⟩
     simpa using congrArg Subtype.val this
   have hCA : fsuVM T L I ⊓ Subgroup.centralizer (A : Set G) ≤ A := by
     have hXab : IsElemAbelian 2 (fsuVM T L I ⊓ Subgroup.centralizer (A : Set G)) :=
-      isElemAbelian_of_le hV inf_le_left
-    have hXA' := isElemAbelian_sup_of_commute hXab hA fun x hx a ha =>
+      OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hV inf_le_left
+    have hXA' := S151S8.isElemAbelian_sup_of_comm hXab hA fun x hx a ha =>
       (Subgroup.mem_centralizer_iff.mp hx.2 a ha).symm
     have hle := hmax _ ⟨sup_le (inf_le_left.trans hVT) hAT, hXA'⟩
     have heq := Subgroup.eq_of_le_of_card_ge (le_sup_right :
@@ -94,7 +85,7 @@ theorem fsuVM_le_thompsonJ (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A3
       exact ⟨hxV, Subgroup.mem_centralizer_iff.mpr fun a ha => hAc a ha x hxA⟩
     · intro x hx
       exact ⟨⟨hCA hx, Subgroup.mem_centralizer_iff.mpr fun v hv =>
-        SecA.comm_of_mem_fsuVM hyp hv hx.1⟩, hx.1⟩
+        SecC.fsuVM_comm hyp hv hx.1⟩, hx.1⟩
   have hAN : A ≤ Subgroup.normalizer (fsuVM T L I : Set G) :=
     hAT.trans (SecA.le_normalizer_fsuVM T L I)
   have h1 := card_autI_mul_card_inf hV hAN

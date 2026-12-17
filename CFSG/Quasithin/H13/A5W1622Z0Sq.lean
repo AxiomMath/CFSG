@@ -30,7 +30,7 @@ theorem c134Case4F_at {G : Type} [Group G] [Finite G] {G₀ R L : Subgroup G}
     have := Fintype.one_lt_card (α := F)
     omega
   have h2 : (2 : F) = 0 := by
-    have h1 : ((Fintype.card F : ℕ) : F) = 0 := FiniteField.cast_card_eq_zero F
+    have h1 : ((Fintype.card F : ℕ) : F) = 0 := Nat.cast_card_eq_zero F
     rw [hF, Nat.cast_pow, Nat.cast_ofNat] at h1
     exact pow_eq_zero_iff hn |>.mp h1
   have hcZ : c ∈ centerOf Q := hZ ▸ Subgroup.mem_sup_left hc

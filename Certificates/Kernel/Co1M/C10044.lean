@@ -23,9 +23,6 @@ open CFSG.KC.Co1F2 CFSG.KC.M1F2 CFSG.KC.Loop CFSG.KC.BfsT CFSG.KC.Co1M CFSG.KC.V
   CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Co1.InvNative CFSG.Sporadic.Co1.Module
   CFSG.Sporadic.Co1.Module.Pairs CertificateChecks.KernelCo1Cover
 
-theorem strictN_eq44 (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem mulU44 (A B : Nat) :
     mulRows 24 (unpackR 24 A) (unpackR 24 B) = unpackR 24 (mulF 24 A B) :=
   mul_sound (Nat.beq_refl _)
@@ -46,7 +43,7 @@ theorem wordU44 (w : List Bool) (acc : Nat) :
   | cons b w ih =>
     rw [List.foldl_cons, letterU44, mulU44, ih]
     exact congrArg (unpackR 24)
-      (strictN_eq44 (mulF 24 acc (Bool.rec (motive := fun _ => Nat) R1 R0 b)) (wordFA R0 R1 w)).symm
+      (CFSG.KC.F2W.strictN_eq (mulF 24 acc (Bool.rec (motive := fun _ => Nat) R1 R0 b)) (wordFA R0 R1 w)).symm
 
 theorem wordRowsU (w : List Bool) : wordRows w = unpackR 24 (wordF R0 R1 w) := by
   rw [wordRows, idU44, wordU44]
@@ -62,13 +59,13 @@ theorem gwU44 (a b : Nat) (w : List Nat) (hw : ∀ l ∈ w, l < 2) (acc : Nat) :
       have h2 : l < 2 := hw l (by simp)
       rcases (by omega : l = 0 ∨ l = 1) with rfl | rfl <;> rfl
     rw [List.foldl_cons, hl, mulU44, ih (fun l h => hw l (List.mem_cons_of_mem _ h))]
-    exact congrArg (unpackR 24) (strictN_eq44 (mulF 24 acc (getL 0 [a, b] l)) (gwFA [a, b] w)).symm
+    exact congrArg (unpackR 24) (CFSG.KC.F2W.strictN_eq (mulF 24 acc (getL 0 [a, b] l)) (gwFA [a, b] w)).symm
 
 theorem powU44 (M : Nat) : ∀ e, powRows 24 (unpackR 24 M) e = unpackR 24 (powK 24 M e)
   | 0 => idU44
   | e + 1 => by
     rw [powRows, powU44 M e, mulU44]
-    exact congrArg (unpackR 24) (strictN_eq44 (powK 24 M e) fun a => mulF 24 a M).symm
+    exact congrArg (unpackR 24) (CFSG.KC.F2W.strictN_eq (powK 24 M e) fun a => mulF 24 a M).symm
 
 theorem rowsSA_eq : rowsSA = unpackR 24 SA := by
   have hw : ∀ l ∈ wordA, l < 2 := by decide
@@ -115,11 +112,6 @@ theorem c10044_neg :
       !(!orthAll rootGs (lk CertificateChecks.KernelVec.Co1.Pt 32 827) ||
         ([] : List Nat).contains (lk CertificateChecks.KernelVec.Co1.Pt 32 827))) = true := by
   quickRfl
-
-open Certificates in
-open CFSG.Sporadic.Co1.Module.Pairs in
-theorem c10044 :
-    rootCheck = true := c10044_root
 
 end CertificateChecks.KernelCo1M
 

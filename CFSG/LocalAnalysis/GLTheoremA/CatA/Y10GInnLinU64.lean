@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnLinCore
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GU64Pieces
 public import CFSG.Assembly.GL83StatedBridge
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -11,18 +12,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin
 open CFSG.Open CFSG.Assembly CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.Y10F
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.LieType.SemisimpleCentralizers.Held (SLComponentsTrivial)
-
-theorem two_eq_zero_of_natCard_pow {K : Type} [Field K] [Finite K] {m : ℕ} (hm : Nat.card K = 2 ^ m) :
-    (2 : K) = 0 := by
-  have := Fintype.ofFinite K
-  obtain ⟨q, _, n, hqp, hqcard⟩ := FiniteField.card' K
-  rw [Nat.card_eq_fintype_card, hqcard] at hm
-  have hdvd : q ∣ 2 ^ m := by
-    rw [← hm]
-    exact dvd_pow_self q (PNat.ne_zero n)
-  have hq2 : q = 2 := (Nat.prime_dvd_prime_iff_eq hqp Nat.prime_two).mp (hqp.dvd_of_dvd_pow hdvd)
-  subst hq2
-  exact_mod_cast CharP.cast_eq_zero K 2
 
 theorem u64_no_three_component {d : ℕ} {K : Type} [Field K] [Finite K] {m : ℕ}
     (hm : Nat.card K = 2 ^ m) (H : Subgroup (GL (Fin d) K)) (hH : H = StatedSL d K)

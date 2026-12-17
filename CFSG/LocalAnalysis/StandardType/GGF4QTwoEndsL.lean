@@ -35,20 +35,6 @@ private theorem not_ggInnerDiagOnLabel_of_torusLiftFour {S : ℕ → LargeEvenLa
   have := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 3)).mp hle
   omega
 
-private theorem not_ggInnerDiagOnLabel_of_cardLt {S : ℕ → LargeEvenLabel → Prop}
-    (hS : ∀ lab, LargeEvenInLambda2 lab → S 3 lab →
-      LargeEvenLabelAll lab fun R _ I _ => ∀ X : Subgroup (MulAut R),
-        (X : Set (MulAut R)) ⊆ I → IsElemAbelian 3 X → Nat.card X < 3 ^ 3)
-    (hsp : ∀ lab, S 3 lab → LargeEvenSplit 3 lab)
-    {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
-    (hC : GGConfig 3 B Bs x L D J) : ¬ GGInnerDiagOnLabel S 3 Bs L := fun hq =>
-  ggThmIHyp_false_of_labelAll (S := fun p lab => p = 3 ∧ S 3 lab)
-    (fun _ lab _ hlab hs _ => by
-      obtain ⟨rfl, hs⟩ := hs
-      exact hS lab hlab hs) hC.1
-    (largeEvenMarking_mono (fun lab _ _ _ _ _ hP => ⟨⟨rfl, hP.1⟩, hsp lab hP.1,
-      hC.2.1.1.trans hP.2.1, fun b hb => hP.2.2 b (hC.2.1.1 hb)⟩) hq)
-
 private def GGTorusNoSC27 (R : Type) [Group R] (I : Set (MulAut R)) : Prop :=
   ∀ (L' : Type) [Group L'] [Finite L'] (ψ : L' →* R) (A : Subgroup (MulAut L')),
     GGTorusTBGroup 3 0 R I L' ψ A → Nat.card A ≠ 3 ^ 3
@@ -80,7 +66,7 @@ private theorem labelAll_torusLiftFour_A {l : ℕ} (hl : 7 ≤ l) :
   obtain ⟨K, i1, i2, hK, hq⟩ := hQ
   refine ⟨K, i1, i2, hK, hq, ?_⟩
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two le_rfl hK
-  exact ggTorusLift_mono Nat.prime_three (TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv _ K)
+  exact ggTorusLift_mono Nat.prime_three (TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv _ K)
     (TwoThree.ggTorusLift_two (hK.trans (pow_one 2)) (by omega))) (by omega)
 
 private theorem labelAll_torusLiftFour_twA
@@ -176,7 +162,7 @@ private theorem labelAll_noSC27_twA4 :
     have h3K : 3 ∣ Nat.card Kˣ := by rw [Nat.card_units, hK]; norm_num
     obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' 3 h3K
     exact ⟨u, (IsPrimitiveRoot.coe_units_iff).mpr (hu ▸ IsPrimitiveRoot.orderOf u)⟩
-  rw [ggKGTum_card_sumZero Nat.prime_three hζ (by norm_num), h27] at hc
+  rw [TypeA.ggKGTm_card_sumZero Nat.prime_three hζ (by norm_num), h27] at hc
   norm_num at hc
 
 private theorem labelAll_noSC27_D4 :

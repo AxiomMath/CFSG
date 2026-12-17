@@ -72,7 +72,7 @@ theorem relIndex_centralizer_blockU_le {K : Subgroup G} (hKs : IsShort2 K)
     hKs.2.2.1.1.trans (inf_le_left.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 K))
   have hZ2 : IsPGroup 2 (blockZ K) := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K).to_le
     (hZU.trans (hKs.2.2.1.1.trans inf_le_left))
-  have hqU : q ∈ Subgroup.normalizer (blockU K : Set G) := le_normalizer_blockU K hqK
+  have hqU : q ∈ Subgroup.normalizer (blockU K : Set G) := C1GN.le_normalizer_blockU' K hqK
   have hqZ : q ∈ Subgroup.normalizer (blockZ K : Set G) :=
     normalizer_le_normalizer_blockZ K (Subgroup.le_normalizer hqK)
   have hN : blockU K ⊓ Subgroup.centralizer ({q} : Set G) ≤

@@ -22,7 +22,7 @@ theorem k_eq_wV (I : Inst S) : ∃ κ : Fin 2, S.k = I.wV (κ, 0, 0, 1) := by
   · exact ⟨0, by simp [wV, h]⟩
   · refine ⟨1, ?_⟩
     simp only [wV, h, Fin.val_one, pow_one, Fin.val_zero, pow_zero, mul_one]
-    rw [← mul_assoc, ← pow_two, (z_sq S), one_mul]
+    rw [← mul_assoc, ← pow_two, (KD7.z_sq S), one_mul]
 
 theorem zk_eq_wV (I : Inst S) (a b : Fin 2) :
     ∃ p q : Fin 2, S.z ^ (a : ℕ) * S.k ^ (b : ℕ) = I.wV (p, 0, 0, q) := by
@@ -83,7 +83,7 @@ theorem exists_u {v : X} (hvT : v ∈ R) (hvM : I.Mat v vC) (hvd : v * P.d = P.d
       have hvt : v * t * v⁻¹ = t * I.ki := by
         rw [hvM.conj_t]; simp [vC, wV]
       have htk : t * I.ki = I.ki * t := I.comm I.t_mem_E I.ki_mem_E
-      have ht2 : t * t = 1 := by rw [← pow_two]; exact (t_sq' (A := A))
+      have ht2 : t * t = 1 := by rw [← pow_two]; exact (L2K.t_sq (A := A))
       have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
       calc t * v * t⁻¹ = t * (v * t * v⁻¹) * v * t⁻¹ * t⁻¹ := by group
         _ = t * (t * I.ki) * v * (t * t)⁻¹ := by rw [hvt]; group

@@ -18,8 +18,7 @@ public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNine
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineInvolutions
 public import CFSG.Sporadic.Th.Max3.Involutions
 public import CFSG.Timmesfeld.ARSInputThm
-public import Certificates.Certificate10089Base
-public import Certificates.Certificate10091Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -136,7 +135,7 @@ theorem rc3_gamma_eq_top (hσ3 : ∀ c, σ (σ (σ c)) = c)
   have h₁ := CaseH.mem_lambdaSet_of_commuting hH hA₀R hA₁R hne₁ hc1T
   have h₂ := CaseH.mem_lambdaSet_of_commuting hH hA₀R hA₂R hne₂ hc2T
   have hab : ∀ A ∈ longClass σ.toRingHom, ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a :=
-    fun A hA => rcm_comm_of_mul_self (rcg_mul_self hσ' hA)
+    fun A hA => comm_of_sq_one (rcg_mul_self hσ' hA)
   have hnot : ¬ A₂T ≤ A₀T ⊔ A₁T := fun hle => hncT fun a ha b hb =>
     rcm_comm_sup (hab _ hA₀R) (hab _ hA₁R) hc1T a (le_sup_right (a := A₀T) ha) b (hle hb)
   have hsub : rccOrbit ΓT A₀T ⊆ longClass σ.toRingHom := rccOrbit_subset hR hA₀R

@@ -7,6 +7,7 @@ public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.BlockGeneration
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveBPermOmKCrossing
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveBCoordBSpSp
 import CFSG.LocalAnalysis.StandardType.GGSecFiveBNbrAxis
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 

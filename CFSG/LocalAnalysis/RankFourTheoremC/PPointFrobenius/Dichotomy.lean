@@ -11,7 +11,6 @@ open Subgroup
 namespace CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius
 
 open CFSG.ABGLocalTools
-open CFSG.LocalAnalysis.RankThreeTheoremC (exists_isSylowOf_ge_of_le isSylowOf_of_sylow_le_of_le)
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x : G}
 
@@ -26,19 +25,19 @@ theorem fr_dichotomy_N [Fact p.Prime] (hG : FrobGlobal G) (hl : FrobLocal p P M 
   set U := frU P x
   set Z := centralizer ((layerOf x : Subgroup G) : Set G)
   have hUP : U ≤ P := inf_le_left
-  obtain ⟨Q, hQN, hUQ⟩ := exists_isSylowOf_ge_of_le hUN (P.isPGroup.to_le hUP)
+  obtain ⟨Q, hQN, hUQ⟩ := RankThreeTheoremC.exists_isSylowOf_ge hUN (P.isPGroup.to_le hUP)
   by_cases hQU : Q = U
   · exact Or.inl (hQU ▸ hQN)
   right
-  obtain ⟨q, hqQ, hqU⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hUQ (Ne.symm hQU))
+  obtain ⟨q, hqQ, hqU⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hUQ (Ne.symm hQU))
   have hPab := hl.abel
   have hQab : IsMulCommutative Q := fr_pGroup_abelian hl Q hQN.isPGroup
   have hPC : (P : Subgroup G) ≤ centralizer (U : Set G) := fun g hg => mem_centralizer_iff.mpr
     fun u hu => congrArg Subtype.val (hPab.is_comm.comm ⟨u, hUP hu⟩ ⟨g, hg⟩)
   have hQC : Q ≤ centralizer (U : Set G) := fun g hg => mem_centralizer_iff.mpr
     fun u hu => congrArg Subtype.val (hQab.is_comm.comm ⟨u, hUQ hu⟩ ⟨g, hg⟩)
-  obtain ⟨S, hS, hQS⟩ := exists_isSylowOf_ge_of_le hQC hQN.isPGroup
-  obtain ⟨k, hk, hkS⟩ := (isSylowOf_of_sylow_le_of_le P hPC).exists_mem_conj hS
+  obtain ⟨S, hS, hQS⟩ := RankThreeTheoremC.exists_isSylowOf_ge hQC hQN.isPGroup
+  obtain ⟨k, hk, hkS⟩ := (pt_isSylowOf_of_le P hPC).exists_mem_conj hS
   obtain ⟨hdec, -⟩ := fr_P_eq_sup hG hl
   have hUnorm : U ≤ normalizer (((P : Subgroup G) ⊓ Z : Subgroup G) : Set G) := fun u hu =>
     centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun z hz =>
@@ -112,7 +111,7 @@ theorem fr_fpf_gen [Fact p.Prime] (hK : FrobKFacts) (hG : FrobGlobal G) (hl : Fr
       · rw [Nat.card_zpowers]
         exact (Nat.Prime.coprime_iff_not_dvd hp).mpr hv'p
       · exact zpowers_le.mpr
-          (fr_layer_normal_in_centralizer x (mem_centralizer_singleton_iff.mpr hxv.symm))
+          (centralizer_le_normalizer_layerOf x (mem_centralizer_singleton_iff.mpr hxv.symm))
       · intro u hu
         refine centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun g hg => ?_)
         obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hg

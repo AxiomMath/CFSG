@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabFi24LeafShape
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1ThreeAFinal
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431SporAux.Assembly
 public import CFSG.HardMathSupport.Solomon.Coordinator.SporOrders
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -26,8 +28,8 @@ theorem kdl227Row_of_carrier (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator
   have b : Carrier s ≃* (TauCeti.CFSGIndex.sporadic s).Group := (hbr s).some
   have hcard : Nat.card (Carrier s) = CFSG.HardMathSupport.Solomon.Coordinator.sporOrd s :=
     (Nat.card_congr b.toEquiv).trans (hOrd s)
-  have hnc := CFSG.HardMathSupport.Dickson.Sec6.I1431.exists_not_comm_of_simple_not_prime
-    (G := Carrier s) (by rw [hcard]; exact hnp)
+  have hnc := RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card
+    (Q := Carrier s) (by rw [hcard]; exact hnp)
   exact kdl227Row_of_model hOut b hnc h
 
 theorem noL227At_of_centShapeRk {Q : Type} [Group Q] [Finite Q]
@@ -93,13 +95,13 @@ section Closed
 
 theorem kdl227Row_Co1_holds : KDL227SporRow .Co1 :=
   kdl227Row_Co1 CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
     (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .Co1 (by decide))
 
 theorem kdl227Row_Fi24_holds : KDL227SporRow .Fi24Prime :=
   kdl227Row_Fi24 CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
     (CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M .Fi24Prime (by decide))
 

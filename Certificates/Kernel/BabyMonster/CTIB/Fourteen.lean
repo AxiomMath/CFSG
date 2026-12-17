@@ -2,9 +2,7 @@ module
 
 public import Certificates.Kernel.BabyMonster.Pair.Steps
 public import Certificates.Kernel.BabyMonster.ChainN
-public import CFSG.Certificates.Kernel.BabyMonster.Max2.All
 public import CFSG.Monster.B.Dyadic.CTIBK
-public import CFSG.Certificates.Kernel.BabyMonster.CTIB.All
 public import CFSG.Certificates.Kernel.BabyMonster.CTIB.Check0
 public import CFSG.Certificates.Kernel.BabyMonster.CTIB.Check1
 public import CFSG.Certificates.Kernel.BabyMonster.CTIB.Check10
@@ -261,15 +259,15 @@ theorem ek16 : EK 16 = stripMat Max2.E16 := rfl
 theorem g2_12 : stripMat Max2.G2 ^ 12 = stripMat CTIB.H6 := by
   have h2 : stripMat Max2.G2 ^ 2 = stripMat CTIB.G2_sq1 := by
     rw [sq]
-    exact sm1 Max2.wf_G2 Max2.wf_G2 (by bm_strips CFSG.KC.BM.CTIB.cG2_sq1 69)
+    exact Pair.brm1 Max2.wf_G2 Max2.wf_G2 (by bm_strips CFSG.KC.BM.CTIB.cG2_sq1 69)
   have h4 : stripMat Max2.G2 ^ 4 = stripMat CTIB.G2_sq2 :=
-    sq_step h2 (sm1 (C := CTIB.G2_sq2) CTIB.wf_G2_sq1 CTIB.wf_G2_sq1
+    sq_step h2 (Pair.brm1 (C := CTIB.G2_sq2) CTIB.wf_G2_sq1 CTIB.wf_G2_sq1
       (by bm_strips CFSG.KC.BM.CTIB.cG2_sq2 69)) rfl
   have h8 : stripMat Max2.G2 ^ 8 = stripMat CTIB.G2_sq3 :=
-    sq_step h4 (sm1 (C := CTIB.G2_sq3) CTIB.wf_G2_sq2 CTIB.wf_G2_sq2
+    sq_step h4 (Pair.brm1 (C := CTIB.G2_sq3) CTIB.wf_G2_sq2 CTIB.wf_G2_sq2
       (by bm_strips CFSG.KC.BM.CTIB.cG2_sq3 69)) rfl
   rw [(by norm_num : (12 : ℕ) = 4 + 8), pow_add, h4, h8]
-  exact sm1 CTIB.wf_G2_sq3 CTIB.wf_G2_sq2 (by bm_strips CFSG.KC.BM.CTIB.cH6 69)
+  exact Pair.brm1 CTIB.wf_G2_sq3 CTIB.wf_G2_sq2 (by bm_strips CFSG.KC.BM.CTIB.cH6 69)
 
 theorem seed_list : [1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1].map
     (fun l : ℕ => if l = 0 then G1K else G2K) =
@@ -308,15 +306,15 @@ theorem seed_eq : seedK = stripMat CTIB.Sd := by
 theorem sd_10 : stripMat CTIB.Sd ^ 10 = stripMat CTIB.H10 := by
   have h2 : stripMat CTIB.Sd ^ 2 = stripMat CTIB.Sd_sq1 := by
     rw [sq]
-    exact sm1 CTIB.wf_Sd CTIB.wf_Sd (by bm_strips CFSG.KC.BM.CTIB.cSd_sq1 69)
+    exact Pair.brm1 CTIB.wf_Sd CTIB.wf_Sd (by bm_strips CFSG.KC.BM.CTIB.cSd_sq1 69)
   have h4 : stripMat CTIB.Sd ^ 4 = stripMat CTIB.Sd_sq2 :=
-    sq_step h2 (sm1 (C := CTIB.Sd_sq2) CTIB.wf_Sd_sq1 CTIB.wf_Sd_sq1
+    sq_step h2 (Pair.brm1 (C := CTIB.Sd_sq2) CTIB.wf_Sd_sq1 CTIB.wf_Sd_sq1
       (by bm_strips CFSG.KC.BM.CTIB.cSd_sq2 69)) rfl
   have h8 : stripMat CTIB.Sd ^ 8 = stripMat CTIB.Sd_sq3 :=
-    sq_step h4 (sm1 (C := CTIB.Sd_sq3) CTIB.wf_Sd_sq2 CTIB.wf_Sd_sq2
+    sq_step h4 (Pair.brm1 (C := CTIB.Sd_sq3) CTIB.wf_Sd_sq2 CTIB.wf_Sd_sq2
       (by bm_strips CFSG.KC.BM.CTIB.cSd_sq3 69)) rfl
   rw [(by norm_num : (10 : ℕ) = 2 + 8), pow_add, h2, h8]
-  exact sm1 CTIB.wf_Sd_sq3 CTIB.wf_Sd_sq1 (by bm_strips CFSG.KC.BM.CTIB.cH10 69)
+  exact Pair.brm1 CTIB.wf_Sd_sq3 CTIB.wf_Sd_sq1 (by bm_strips CFSG.KC.BM.CTIB.cH10 69)
 
 theorem hK_six : hK 6 = stripMat CTIB.H6 := by
   rw [hK, ite_eq_left rfl]
@@ -333,7 +331,7 @@ theorem hK_zero : hK 0 = 1 := by
   rw [hK, ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_right (by decide)]
 
 theorem c2 : stripMat NativePair.Q0 * stripMat Max2.E1 = stripMat CTIB.R2 :=
-  sm1 Max2.wf_E1 NativePair24.wf_Q0 (by bm_strips CFSG.KC.BM.CTIB.cR2 69)
+  Pair.brm1 Max2.wf_E1 NativePair24.wf_Q0 (by bm_strips CFSG.KC.BM.CTIB.cR2 69)
 
 theorem c3 : stripMat NativePair.Q0 * stripMat Max2.E1 * stripMat Max2.E2 = stripMat CTIB.R3 :=
   sm2 Max2.wf_E1 Max2.wf_E2 NativePair24.wf_Q0 (by bm_strips CFSG.KC.BM.CTIB.cR3 69)
@@ -353,7 +351,7 @@ theorem c51 : stripMat CTIB.R5_0 * stripMat Max2.E3 * stripMat Max2.E4 = stripMa
   sm2 Max2.wf_E3 Max2.wf_E4 CTIB.wf_R5_0 (by bm_strips CFSG.KC.BM.CTIB.cR5_1 69)
 
 theorem c5 : stripMat CTIB.R5_1 * stripMat Max2.E5 = stripMat CTIB.R5 :=
-  sm1 Max2.wf_E5 CTIB.wf_R5_1 (by bm_strips CFSG.KC.BM.CTIB.cR5 69)
+  Pair.brm1 Max2.wf_E5 CTIB.wf_R5_1 (by bm_strips CFSG.KC.BM.CTIB.cR5 69)
 
 theorem c60 : stripMat CTIB.H6 * stripMat NativePair.Q0 * stripMat Max2.E2 =
     stripMat CTIB.R6_0 :=
@@ -366,7 +364,7 @@ theorem c62 : stripMat CTIB.R6_1 * stripMat Max2.E8 * stripMat Max2.E11 = stripM
   sm2 Max2.wf_E8 Max2.wf_E11 CTIB.wf_R6_1 (by bm_strips CFSG.KC.BM.CTIB.cR6_2 69)
 
 theorem c6 : stripMat CTIB.R6_2 * stripMat Max2.E13 = stripMat CTIB.R6 :=
-  sm1 Max2.wf_E13 CTIB.wf_R6_2 (by bm_strips CFSG.KC.BM.CTIB.cR6 69)
+  Pair.brm1 Max2.wf_E13 CTIB.wf_R6_2 (by bm_strips CFSG.KC.BM.CTIB.cR6 69)
 
 theorem c70 : stripMat CTIB.H6 * stripMat NativePair.Q0 * stripMat Max2.E2 =
     stripMat CTIB.R7_0 :=
@@ -391,7 +389,7 @@ theorem c8 : stripMat CTIB.R8_1 * stripMat Max2.E13 * stripMat Max2.E15 = stripM
   sm2 Max2.wf_E13 Max2.wf_E15 CTIB.wf_R8_1 (by bm_strips CFSG.KC.BM.CTIB.cR8 69)
 
 theorem c10 : stripMat Max2.G1 * stripMat Max2.E7 = stripMat CTIB.R10 :=
-  sm1 Max2.wf_E7 Max2.wf_G1 (by bm_strips CFSG.KC.BM.CTIB.cR10 69)
+  Pair.brm1 Max2.wf_E7 Max2.wf_G1 (by bm_strips CFSG.KC.BM.CTIB.cR10 69)
 
 theorem c110 : stripMat Max2.G1 * stripMat Max2.E2 * stripMat Max2.E4 = stripMat CTIB.R11_0 :=
   sm2 Max2.wf_E2 Max2.wf_E4 Max2.wf_G1 (by bm_strips CFSG.KC.BM.CTIB.cR11_0 69)
@@ -416,7 +414,7 @@ theorem c121 : stripMat CTIB.R12_0 * stripMat Max2.E3 * stripMat Max2.E5 =
   sm2 Max2.wf_E3 Max2.wf_E5 CTIB.wf_R12_0 (by bm_strips CFSG.KC.BM.CTIB.cR12_1 69)
 
 theorem c12 : stripMat CTIB.R12_1 * stripMat Max2.E6 = stripMat CTIB.R12 :=
-  sm1 Max2.wf_E6 CTIB.wf_R12_1 (by bm_strips CFSG.KC.BM.CTIB.cR12 69)
+  Pair.brm1 Max2.wf_E6 CTIB.wf_R12_1 (by bm_strips CFSG.KC.BM.CTIB.cR12 69)
 
 theorem c130 : stripMat CTIB.H10 * stripMat Max2.E1 * stripMat Max2.E2 = stripMat CTIB.R13_0 :=
   sm2 Max2.wf_E1 Max2.wf_E2 CTIB.wf_H10 (by bm_strips CFSG.KC.BM.CTIB.cR13_0 69)

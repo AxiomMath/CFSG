@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11OrthFrLine
 public import CFSG.GroupTheory.WeirSylow.UniqueE27Orthogonal
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -45,11 +46,6 @@ theorem s16c11_fr_B_ne {m : ℕ} (hm : 3 ≤ m) {b i : Fin 2} (h : b ≠ i) :
 @[expose] def s16c11_fr_Eb (m : ℕ) (hm : m = 3 ∨ m = 4) (i : Fin 2) : S16C11FrVec m :=
   Pi.single (s16c11_fr_A m (s16c11_fr_bound3 hm) i) 1
 
-theorem s16c11_fr_fin_two_eq (i : Fin 2) : i = 0 ∨ i = 1 := by
-  rcases (by omega : i.1 = 0 ∨ i.1 = 1) with h | h
-  · exact Or.inl (Fin.ext h)
-  · exact Or.inr (Fin.ext h)
-
 theorem s16c11_fr_emb_injective {m : ℕ} (hm : 3 ≤ m) :
     Function.Injective (s16c11_fr_emb m hm) := by
   rintro (i | (j | k)) (i' | (j' | k')) hab
@@ -78,7 +74,7 @@ theorem s16c11_fr_isK_Eb {m : ℕ} (hm : m = 3 ∨ m = 4)
     {M : Matrix (S16C11FrIdx m) (S16C11FrIdx m) (ZMod 2)}
     (hM : ∀ w ∈ s16c11FrLine m, M *ᵥ w = w) (i : Fin 2) :
     M *ᵥ s16c11_fr_Eb m hm i = s16c11_fr_Eb m hm i := by
-  rcases s16c11_fr_fin_two_eq i with rfl | rfl
+  rcases fin_two_cases i with rfl | rfl
   · rw [s16c11_fr_Eb_zero]
     exact hM (s16c11FrE m 0) (by simp [s16c11FrLine])
   · rw [s16c11_fr_Eb_one]
@@ -155,7 +151,7 @@ theorem s16c11_fr_Q_add_Eb {m : ℕ} (hm : m = 3 ∨ m = 4) (v : S16C11FrVec m) 
     funext c
     simp only [Function.comp_apply, Pi.add_apply, s16c11_fr_Eb_apply_emb, add_zero]
   rw [hcomp]
-  rcases s16c11_fr_fin_two_eq i with rfl | rfl <;>
+  rcases fin_two_cases i with rfl | rfl <;>
     simp [Pi.add_apply, s16c11_fr_Eb, s16c11_fr_A, s16c11_fr_B] <;>
     ring
 

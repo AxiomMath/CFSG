@@ -7,6 +7,13 @@ public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.Transfer
 public import CFSG.LieType.Catalog.Realization
 public import CFSG.LocalAnalysis.ComponentInitial.UnitarySixFieldTwoAutFixed
 public import CFSG.LocalAnalysis.ComponentInitial.UnitarySixFieldTwoAutSimple
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -148,39 +155,16 @@ theorem card_le_of_le_map_binarySp {F : Type} [Field F] (h : UnitaryFieldData 2 
   rw [← hcard]
   refine card_le_of_le_statedSp (fun x hx y hy => hj ?_) (fun x hx => hj ?_)
   · rw [map_mul, map_mul]
-    exact SolomonWong.mul_comm_of_sq_eq_one hsq hx hy
+    exact ComponentClassification.FooteLit.commute_of_sq_eq_one hsq hx hy
   · rw [map_mul, map_one, ← sq]
     exact hsq _ hx
-
-theorem exists_omega {F : Type} [Field F] (h : UnitaryFieldData 2 1 F) :
-    ∃ ω : F, ω ^ 2 + ω + 1 = 0 := by
-  have := h.finite
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hcard : Nat.card Fˣ = 3 := by
-    rw [Nat.card_units, UnitarySixFieldTwoAut.natCard_eq_four h]
-  obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' (G := Fˣ) 3 (by rw [hcard])
-  refine ⟨u, ?_⟩
-  have hu3 : (u : F) ^ 3 = 1 := by
-    rw [← Units.val_pow_eq_pow_val, ← hu, pow_orderOf_eq_one, Units.val_one]
-  have hu1 : (u : F) ≠ 1 := fun h1 => by
-    rw [show u = 1 from Units.ext h1, orderOf_one] at hu
-    exact absurd hu (by norm_num)
-  have h0 : ((u : F) - 1) * ((u : F) ^ 2 + u + 1) = 0 := by linear_combination hu3
-  rcases mul_eq_zero.1 h0 with h0 | h0
-  · exact absurd (sub_eq_zero.1 h0) hu1
-  · exact h0
-
-theorem mulAut_mul_conj_mul_inv {X : Type*} [Group X] (β : MulAut X) (y : X) :
-    β * MulAut.conj y * β⁻¹ = MulAut.conj (β y) := by
-  ext x
-  simp [MulAut.mul_apply, MulAut.inv_apply]
 
 open UnitarySixFieldTwoAut in
 theorem card_le_of_fixed_sixQ {F : Type} [Field F] (h : UnitaryFieldData 2 1 F)
     {α : MulAut (sixQ h)} (hα : α * α = 1) (hout : ∀ q, α ≠ MulAut.conj q)
     {B : Subgroup (sixQ h)} (hfix : ∀ b ∈ B, α b = b) (hsq : ∀ b ∈ B, b ^ 2 = 1) :
     Nat.card B ≤ 2 ^ 6 := by
-  obtain ⟨ω, hω⟩ := exists_omega h
+  obtain ⟨ω, hω⟩ := UnitaryFourCover.exists_omega h
   have hα2 : orderOf α = 2 :=
     orderOf_eq_prime (by rw [sq, hα]) fun h1 => hout 1 (by rw [h1, map_one])
   obtain ⟨A, hA⟩ := exists_conj_eq_of_orderOf_eq_two h ω hω α hα2
@@ -200,7 +184,7 @@ theorem card_le_of_fixed_sixQ {F : Type} [Field F] (h : UnitaryFieldData 2 1 F)
       (MulEquiv.injective c)] at h64
   rcases hA with ⟨k, -, hk⟩ | hσ | hα1
   · refine absurd ?_ (hout (c⁻¹ (sixProj h (tElt h k))))
-    rw [← mulAut_mul_conj_mul_inv, ← hk]
+    rw [← Fischer.mul_conj_mul_inv, ← hk]
     group
   · exact hkey _ hσ (fixed_sigmaQ_eq h).subset
   · refine hkey _ hα1 ?_
@@ -305,16 +289,11 @@ theorem hermRadical_inf_sixScalars (g : hypSU h 3 0) (hg : g ∈ hermRadical h)
   refine Subtype.ext ?_
   rw [hc, h1, map_one, Subgroup.coe_one]
 
-theorem card_map_of_injOn {G G' : Type*} [Group G] [Group G'] (f : G →* G') {H : Subgroup G}
-    (hinj : Set.InjOn f H) : Nat.card (H.map f) = Nat.card H := by
-  rw [← SetLike.coe_sort_coe, Subgroup.coe_map]
-  exact Nat.card_congr (Equiv.Set.imageOfInjOn f H hinj).symm
-
 open UnitarySixFieldTwo in
 theorem card_map_hermRadical :
     Nat.card ((hermRadical h).map (QuotientGroup.mk' (UnitarySixFieldTwo.sixScalars h))) =
       2 ^ 9 := by
-  rw [card_map_of_injOn, card_hermRadical]
+  rw [RankThree.PartTwo.Sec13.card_map_eq_of_injOn, card_hermRadical]
   intro x hx y hy hxy
   have hxy' := QuotientGroup.eq.1 hxy
   have := hermRadical_inf_sixScalars h _ ((hermRadical h).mul_mem
@@ -330,32 +309,19 @@ open CFSG.Sporadic.Schreier
 
 variable {Q : Type} [Group Q] (D : ToddParabolic Q)
 
-theorem isPGroup_of_sq {X : Type*} [Group X] {B : Subgroup X} (hsq : ∀ x ∈ B, x ^ 2 = 1) :
-    IsPGroup 2 B :=
-  fun x => ⟨1, Subtype.ext (by simpa using hsq x x.2)⟩
-
-include D in
-theorem card_sylow (P : Sylow 2 Q) : Nat.card P = 2 ^ 15 := by
-  have := D.finite
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP : IsPGroup 2 D.S := IsPGroup.of_card D.card_S
-  have hi : ¬ 2 ∣ D.S.index := by rw [D.index_of_card D.card_S]; norm_num
-  rw [Sylow.card_eq_multiplicity, ← Sylow.card_eq_multiplicity (hP.toSylow hi)]
-  exact D.card_S
-
 theorem exists_conj_eq_A {X : Subgroup Q} (hsq : ∀ x ∈ X, x ^ 2 = 1) :
     Nat.card X ≤ 2 ^ 9 ∧
       (2 ^ 9 ≤ Nat.card X → ∃ g : Q, X.map (MulAut.conj g).toMonoidHom = D.A) := by
   have := D.finite
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hXP⟩ := (isPGroup_of_sq hsq).exists_le_sylow
+  obtain ⟨P, hXP⟩ := (AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hsq).exists_le_sylow
   obtain ⟨g, hg⟩ := D.exists_conj_le_S (S' := P) (D.card_sylow P)
   have hle : X.map (MulAut.conj g).toMonoidHom ≤ D.S := by
     rintro _ ⟨x, hx, rfl⟩
     exact hg x (hXP hx)
   have hc := D.abelian_S _ hle (by
     rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
-    rw [← map_mul, ← map_mul, SolomonWong.mul_comm_of_sq_eq_one hsq hx hy])
+    rw [← map_mul, ← map_mul, ComponentClassification.FooteLit.commute_of_sq_eq_one hsq hx hy])
   rw [Subgroup.card_map_of_injective (MulAut.conj g).injective] at hc
   exact ⟨hc.1, fun hX => ⟨g, hc.2 (le_antisymm hc.1 hX)⟩⟩
 
@@ -391,10 +357,10 @@ theorem eq_A_of_le_normalizer {X : Subgroup Q} (hX : X ≤ Subgroup.normalizer (
     (hsq : ∀ x ∈ X, x ^ 2 = 1) (hcard : Nat.card X = 2 ^ 9) : X = D.A := by
   have := D.finite
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hA2 : IsPGroup 2 D.A := isPGroup_of_sq D.A_sq
-  obtain ⟨P, hP⟩ := (hA2.to_sup_of_normal_left' (isPGroup_of_sq hsq) hX).exists_le_sylow
+  have hA2 : IsPGroup 2 D.A := AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq D.A_sq
+  obtain ⟨P, hP⟩ := (hA2.to_sup_of_normal_left' (AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hsq) hX).exists_le_sylow
   exact (D.abelian_of_sylow (D.card_sylow P) (le_sup_left.trans hP) (le_sup_right.trans hP)
-    fun x hx y hy => SolomonWong.mul_comm_of_sq_eq_one hsq hx hy).2 hcard
+    fun x hx y hy => ComponentClassification.FooteLit.commute_of_sq_eq_one hsq hx hy).2 hcard
 
 theorem eq_one_of_forall_conj {a : Q} (ha : a ∈ D.A) (hfix : ∀ k ∈ D.K, k * a * k⁻¹ = a) :
     a = 1 := by

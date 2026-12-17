@@ -20,10 +20,6 @@ variable {ρ : Representation (ZMod 2) G V}
 
 namespace ExcAux
 
-theorem isQuasisimple_of_isComponentOf {L : Subgroup G} (hL : IsComponentOf L ⊤) :
-    CFSG.IsQuasisimple ↥L :=
-  ((CFSG.isComponent_iff_open L).2 hL).1
-
 theorem cq_equiv {X H : Type} [Group X] [Group H] (hXq : CFSG.IsQuasisimple X)
     (hq : CFSG.IsQuasisimple H) (ψ : X →* H) (hψ : Function.Surjective ψ) :
     Nonempty ((H ⧸ Subgroup.center H) ≃* (X ⧸ Subgroup.center X)) := by
@@ -73,7 +69,7 @@ theorem commute_calP_of_noSectionOffender [Finite G] [Finite V] (hρ : Function.
   have hLA := commutator_eq_self_of_mem_calP hρ hL hA hne
   have hAe := isElementaryAbelian_of_mem_calP hA
   have hbest := isBestOffenderOn_of_mem_calP hρ hA
-  have hKq := ExcAux.isQuasisimple_of_isComponentOf hL
+  have hKq := GLTheoremB.Prop95I1921.isQuasisimple_of_comp hL
   have hLnt : ¬ L ≤ cenOn ρ L ⊤ := by
     intro hle
     have hL1 : L = ⊥ := by
@@ -154,7 +150,7 @@ theorem noSectionOffender_j1
     (hψ : Function.Surjective ψ) :
     Nat.card Eb * Nat.card (CFSG.Quasithin.fixV Eb) < Nat.card W := by
   obtain ⟨e⟩ := hX
-  have := CFSG.Walter.J1Props.J1_simple
+  have := CFSG.Walter.J1Props.isSimpleGroup_walterJ1
   have : IsSimpleGroup X := (e.trans CFSG.Walter.walterJ1EquivNative.symm).isSimpleGroup
   obtain ⟨α⟩ := ExcAux.cq_equiv_of_simple hXq hq ψ hψ e
   exact CFSG.QuasithinUnique.Setup.X1.j1ExclusionProp W hW Lb Eb hq.1 hirr ⟨α⟩ hEN hE hEe
@@ -165,7 +161,7 @@ theorem l2Odd_commute_calP [Finite G] [Finite V]
     ⁅L, A⁆ = ⊥ :=
   commute_calP_of_noSectionOffender hρ hL
     (fun _W _ _ _Lb _Eb hW hirr hq hE hEe _ hEN ⟨ψ, hψ⟩ =>
-      noSectionOffender_l2Odd hp hp11 hX (ExcAux.isQuasisimple_of_isComponentOf hL) hW hirr hq hE hEe
+      noSectionOffender_l2Odd hp hp11 hX (GLTheoremB.Prop95I1921.isQuasisimple_of_comp hL) hW hirr hq hE hEe
         hEN ψ hψ) hA
 
 theorem sz_commute_calP [Finite G] [Finite V]
@@ -173,7 +169,7 @@ theorem sz_commute_calP [Finite G] [Finite V]
     {A : Subgroup G} (hA : A ∈ UC22.Ext.calP ρ) : ⁅L, A⁆ = ⊥ :=
   commute_calP_of_noSectionOffender hρ hL
     (fun _W _ _ _Lb _Eb hW hirr hq hE hEe _ hEN ⟨ψ, hψ⟩ =>
-      noSectionOffender_sz hX (ExcAux.isQuasisimple_of_isComponentOf hL) hW hirr hq hE hEe hEN ψ hψ) hA
+      noSectionOffender_sz hX (GLTheoremB.Prop95I1921.isQuasisimple_of_comp hL) hW hirr hq hE hEe hEN ψ hψ) hA
 
 theorem su3_commute_calP
     [Finite G] [Finite V]
@@ -181,14 +177,14 @@ theorem su3_commute_calP
     {A : Subgroup G} (hA : A ∈ UC22.Ext.calP ρ) : ⁅L, A⁆ = ⊥ :=
   commute_calP_of_noSectionOffender hρ hL
     (fun _W _ _ _Lb _Eb hW hirr hq hE hEe _ hEN ⟨ψ, hψ⟩ =>
-      noSectionOffender_su3 hX (ExcAux.isQuasisimple_of_isComponentOf hL) hW hirr hq hE hEe hEN ψ hψ) hA
+      noSectionOffender_su3 hX (GLTheoremB.Prop95I1921.isQuasisimple_of_comp hL) hW hirr hq hE hEe hEN ψ hψ) hA
 
 theorem j1_commute_calP [Finite G] [Finite V]
     (hρ : Function.Injective ρ) {L : Subgroup G} (hL : IsComponentOf L ⊤) (hX : IsJ1 ↥L)
     {A : Subgroup G} (hA : A ∈ UC22.Ext.calP ρ) : ⁅L, A⁆ = ⊥ :=
   commute_calP_of_noSectionOffender hρ hL
     (fun _W _ _ _Lb _Eb hW hirr hq hE hEe _ hEN ⟨ψ, hψ⟩ =>
-      noSectionOffender_j1 hX (ExcAux.isQuasisimple_of_isComponentOf hL) hW hirr hq hE hEe hEN ψ hψ) hA
+      noSectionOffender_j1 hX (GLTheoremB.Prop95I1921.isQuasisimple_of_comp hL) hW hirr hq hE hEe hEN ψ hψ) hA
 
 theorem commute_hP_of_forall_calP [Finite G] [Finite V] {L : Subgroup G}
     (h : ∀ A ∈ UC22.Ext.calP ρ, ⁅L, A⁆ = ⊥) : ⁅L, UC22.Ext.hP ρ⁆ = ⊥ := by

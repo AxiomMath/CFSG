@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTen
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen68Close
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2Hyper
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214f
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -26,7 +27,7 @@ private theorem seventeen_two_three_barSub_mem_aSet {D : Data G} {V A : Subgroup
     E3.isElemAbelian_conjSubgroup hV.isElemAbelian g
   refine s16c167_barSub_mem_calABar_of_hyperplanes hV.isElemAbelian rfl hAM
     (hAM.trans (le_stabTil hV.pairFacts.le_normalizer hV.pairFacts.le_normalizer₀))
-    (B2F.isElemAbelian_mono hAg hVg) hA1 fun B hBA hm => ?_
+    (Fan86.Sigma3.elem_mono hAg hVg) hA1 fun B hBA hm => ?_
   have hs : E3.mQuot (conjSubgroup V g) B < E3.sParam hVg := by
     rw [E3.sParam_conj hV.isElemAbelian g hVg, E3.mQuot_add hBA hAg, hm, hA2]
     omega

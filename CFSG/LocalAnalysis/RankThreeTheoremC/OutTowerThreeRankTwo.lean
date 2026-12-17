@@ -12,42 +12,11 @@ open CFSG.Open CFSG.AGLEmbedding CFSG.LieType.SeitzGeneration
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple
 
-private theorem conj_injective_of_center_eq_bot {S : Type*} [Group S]
-    (hZ : Subgroup.center S = ⊥) : Function.Injective (MulAut.conj : S →* MulAut S) := by
-  refine (MonoidHom.ker_eq_bot_iff _).mp (eq_bot_iff.mpr fun g hg => ?_)
-  rw [← hZ, Subgroup.mem_center_iff]
-  intro z
-  have h := congrArg (fun f : MulAut S => f z) (MonoidHom.mem_ker.mp hg)
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h
-  calc z * g = g * z * g⁻¹ * g := by rw [h]
-    _ = g * z := by group
-
-private theorem centralizer_inner_eq_bot {S : Type*} [Group S] (hZ : Subgroup.center S = ⊥) :
-    Subgroup.centralizer ((inner S : Subgroup (MulAut S)) : Set (MulAut S)) = ⊥ := by
-  refine eq_bot_iff.mpr fun α hα => ?_
-  rw [Subgroup.mem_bot]
-  have key : ∀ g z : S, g * z * g⁻¹ = α g * z * (α g)⁻¹ := by
-    intro g z
-    have h := congrArg (fun f : MulAut S => f (α.symm z))
-      (Subgroup.mem_centralizer_iff.mp hα (MulAut.conj g) ⟨g, rfl⟩)
-    simpa only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv,
-      MulEquiv.apply_symm_apply] using h
-  ext x
-  have hc : (α x)⁻¹ * x ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    calc z * ((α x)⁻¹ * x) = (α x)⁻¹ * (α x * z * (α x)⁻¹) * x := by group
-      _ = (α x)⁻¹ * (x * z * x⁻¹) * x := by rw [← key x z]
-      _ = (α x)⁻¹ * x * z := by group
-  rw [hZ, Subgroup.mem_bot, inv_mul_eq_one] at hc
-  rw [MulAut.one_apply]
-  exact hc
-
 theorem sylow_normal_outer_of_outTowerAt {S : Type} [Group S] [Finite S] {p : ℕ} [Fact p.Prime]
     (hZ : Subgroup.center S = ⊥) (hT : OutTowerAt S p) :
     ∀ P : Sylow p (Outer S), (P : Subgroup (Outer S)).Normal :=
-  pClosed_of_outTower (X := MulAut S) (L := inner S) (centralizer_inner_eq_bot hZ)
-    (OutTowerAt.of_mulEquiv (MonoidHom.ofInjective (conj_injective_of_center_eq_bot hZ)).symm hT)
+  pClosed_of_outTower (X := MulAut S) (L := inner S) (QuasithinUnique.Id2519.centralizer_inner_eq_bot_of_center_bot hZ)
+    (OutTowerAt.of_mulEquiv (MonoidHom.ofInjective (conj_injective_of_center_bot hZ)).symm hT)
 
 theorem not_rankLE2_linear_residual_three {m : ℕ} {q : TauCeti.PrimePower}
     (hv : (TauCeti.LieTypeIndex.A m q).Valid) [Finite (Cat ⟨.A m q, hv⟩)]

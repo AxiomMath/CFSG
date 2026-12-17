@@ -2,13 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I194Reduce
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I194Main
+import CFSG.Shared.HardMathSupport.Timmesfeld.Balance.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA
 
 open CFSG CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalBalance
-open CFSG.HardMathSupport.Timmesfeld.Balance (elemAbelian_subgroupOf)
 
 theorem i194At_holds (G : Type) [Group G] [Finite G] (p : ℕ) : I194At G p := by
   intro hp X B A _hK hBX hB hAB hcf
@@ -20,7 +20,7 @@ theorem i194At_holds (G : Type) [Group G] [Finite G] (p : ℕ) : I194At G p := b
     obtain ⟨J, hJ, rfl⟩ := exists_glaPComponent_barX_eq X ((isComponent_iff_open L).1 hL)
     exact isCompCoreFree_barX hp hJ (hcf J hJ)
   have hBbar : IsElemAbelian p (barX p X B) :=
-    CFSG.Open.IsElemAbelian.map (elemAbelian_subgroupOf hBX hB) _
+    CFSG.Open.IsElemAbelian.map (UniquenessCase.UC6.isElemAbelian_subgroupOf_uc6 hBX hB) _
   have hAle : barX p X A ≤ barX p X B :=
     Subgroup.map_mono (fun x hx => Subgroup.mem_subgroupOf.2 (hAB (Subgroup.mem_subgroupOf.1 hx)))
   have hO : GLAPPrimeCore p (↥X ⧸ GLAPPrimeCore p ↥X) = ⊥ := glaPPrimeCore_quotient_eq_bot hp
@@ -28,7 +28,7 @@ theorem i194At_holds (G : Type) [Group G] [Finite G] (p : ℕ) : I194At G p := b
   set C' : Subgroup ↥X := Subgroup.centralizer ((A.subgroupOf X : Subgroup ↥X) : Set ↥X) with hC'
   have hQp : IsPGroup p ↥(A.subgroupOf X) :=
     isPGroup_subgroupOf_of_pow (fun x hx => hB.2 x (hAB hx)) X
-  have h1 := CFSG.HardMathSupport.Solomon.Coordinator.h1Stmt_holds π
+  have h1 := HardMathSupport.Solomon.Coordinator.h1Stmt_zero π
     (QuotientGroup.mk'_surjective _) hp hQp
   have hker : GLAPPrimeCoreOf p C' ≤ GLAPPrimeCore p ↥X := by
     intro x hx

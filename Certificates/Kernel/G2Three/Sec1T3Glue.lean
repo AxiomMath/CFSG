@@ -14,6 +14,7 @@ public import CFSG.Certificates.Kernel.Misc.Coset.TableFact
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.Mat3Sound
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.ModelL
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -95,7 +96,7 @@ theorem s3_real : ∃ elt : ℕ → G, RealT elt PT PC IV SQ ∧ ∀ s < 6, elt 
 variable {m}
 
 theorem hasB_M128 {i : ℕ} (hi : i < 128) : hasB M128 i = true := by
-  have e : M128 = 2 ^ 128 - 1 := pow_sub_one_eq 128
+  have e : M128 = 2 ^ 128 - 1 := KC.KDenseP.ListAux.M_eq 128
   rw [hasB_eq, e, Nat.testBit_two_pow_sub_one]
   exact decide_eq_true hi
 
@@ -104,7 +105,7 @@ theorem s3_repSs {elt : ℕ → G} (hR : RealT elt PT PC IV SQ)
     RepM elt M128 ((frameOf m).Sσ : Set G) := by
   have h := s3a_f11
   unfold f11K at h
-  simp only [bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h
+  simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at h
   obtain ⟨-, -, -, c6, p6⟩ := h
   have hM := f11_Ss hR hg c6
   set M := closK PC [1, 2, 3, 4, 5, 6] 5

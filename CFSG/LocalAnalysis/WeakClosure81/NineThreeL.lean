@@ -14,33 +14,14 @@ open scoped Pointwise commutatorElement
 variable {G : Type} [Group G] [Finite G] {V T A K S X : Subgroup G} {p : ℕ} {g x : G}
 
 omit [Finite G] in
-private theorem nineThree_conj_sup (P Q : Subgroup G) (g : G) :
-    conjSubgroup (P ⊔ Q) g = conjSubgroup P g ⊔ conjSubgroup Q g := by
-  simp only [CFSG.Quasithin.conjSubgroup]
-  exact Subgroup.map_sup _ _ _
-
-omit [Finite G] in
-private theorem nineThree_conj_iSup' {ι : Sort*} (B : ι → Subgroup G) (g : G) :
-    conjSubgroup (⨆ i, B i) g = ⨆ i, conjSubgroup (B i) g := by
-  simp only [CFSG.Quasithin.conjSubgroup]
-  exact Subgroup.map_iSup _ _
-
-omit [Finite G] in
-private theorem nineThree_mem_normalizer_of_le {P : Subgroup G} {n : G}
-    (h1 : conjSubgroup P n ≤ P) (h2 : conjSubgroup P n⁻¹ ≤ P) : n ∈ normalizer (P : Set G) := by
-  have h3 := E3.conjSubgroup_mono_left n h2
-  rw [E3.conjSubgroup_inv_conj] at h3
-  exact conjSubgroup_eq_iff_mem_normalizer.mp (le_antisymm h1 h3)
-
-omit [Finite G] in
 theorem nineDeltaStab_le_normalizer_nineW (V S : Subgroup G) :
     nineDeltaStab V S ≤ normalizer (nineW V S : Set G) := by
   have hle : ∀ n ∈ nineDeltaStab V S, conjSubgroup (nineW V S) n ≤ nineW V S := by
     intro n hn
     unfold nineW
-    rw [nineThree_conj_iSup']
+    rw [conjSubgroup_iSup]
     refine iSup_le fun B => ?_
-    rw [nineThree_conj_iSup']
+    rw [conjSubgroup_iSup]
     refine iSup_le fun hB => ?_
     exact le_iSup₂_of_le (conjSubgroup B n) ((mem_nineDeltaStab.mp hn B).mp hB) le_rfl
   intro n hn
@@ -95,15 +76,15 @@ theorem conjSubgroup_nineW0_le_of_mem_nineD (hc : Nine3Choice V T A K S X p g x)
     exact le_sup_left
   have hB : ∀ B ∈ nineOmegaIn V K S, conjSubgroup (B ⊓ pCoreOf 2 K) d ≤ nineW0 V K S g := by
     intro B hB
-    rw [E3.conjSubgroup_inf, Nine3Core.conjSubgroup_pCoreOf K hdK]
+    rw [E3.conjSubgroup_inf, UniquenessCase.PartTwo.s16c1_conjSubgroup_pCoreOf_self K hdK]
     exact le_trans (le_iSup₂_of_le (conjSubgroup B d) (hc.core.conjSubgroup_mem_nineOmegaIn hB hdR)
       le_rfl : conjSubgroup B d ⊓ pCoreOf 2 K ≤ ⨆ B ∈ nineOmegaIn V K S, B ⊓ pCoreOf 2 K)
       le_sup_right
   show conjSubgroup (nineV1 V K g ⊔ ⨆ B ∈ nineOmegaIn V K S, B ⊓ pCoreOf 2 K) d ≤
     nineW0 V K S g
-  rw [nineThree_conj_sup, nineThree_conj_iSup']
+  rw [nineThree_conj_sup, conjSubgroup_iSup]
   refine sup_le hV1 (iSup_le fun B => ?_)
-  rw [nineThree_conj_iSup']
+  rw [conjSubgroup_iSup]
   exact iSup_le fun hBΩ => hB B hBΩ
 
 theorem conjSubgroup_nineW0_le_of_mem_conj (hc : Nine3Choice V T A K S X p g x)
@@ -120,7 +101,7 @@ theorem conjSubgroup_nineW0_le_of_mem_conj (hc : Nine3Choice V T A K S X p g x)
     rw [E3.conjSubgroup_inf, hnRR]
     have hB' : conjSubgroup B n ∈ nineDelta V S := (mem_nineDeltaStab.mp hn B).mp hB
     have hB'A : conjSubgroup B n ≠ A := fun e =>
-      hBA (nineThree_conj_injective (e.trans hnAA.symm))
+      hBA (UniquenessCase.PartTwo.s16c167_conjSubgroup_inj (e.trans hnAA.symm))
     rcases hc.core.mem_nineDelta_iff.mp hB' with hBV | hΩ
     · rw [hBV]
       exact le_sup_left
@@ -132,9 +113,9 @@ theorem conjSubgroup_nineW0_le_of_mem_conj (hc : Nine3Choice V T A K S X p g x)
       (s := ((A ⊓ pCoreOf 2 K : Subgroup G) : Set G)) (t := (A : Set G)) inf_le_left hnA)
   show conjSubgroup (nineV1 V K g ⊔ ⨆ B ∈ nineOmegaIn V K S, B ⊓ pCoreOf 2 K) n ≤
     nineW0 V K S g
-  rw [nineThree_conj_sup, nineThree_conj_iSup']
+  rw [nineThree_conj_sup, conjSubgroup_iSup]
   refine sup_le (hgen V hc.core.V_mem_nineDelta hc.core.ne.symm) (iSup_le fun B => ?_)
-  rw [nineThree_conj_iSup']
+  rw [conjSubgroup_iSup]
   refine iSup_le fun hBΩ => ?_
   by_cases hBA : B = A
   · rw [hBA, conjSubgroup_eq_iff_mem_normalizer.mpr hnA₀]

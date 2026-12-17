@@ -11,6 +11,8 @@ public import CFSG.LieType.Chevalley.C2E6SubsystemBruhatDefs
 public import Mathlib.FieldTheory.Finite.Basic
 public import CFSG.LieType.Chevalley.C2E6StandardFixedData
 public import CFSG.LieType.Chevalley.C2E6UnitaryFourImages
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -163,40 +165,6 @@ private theorem gradedWeight_twE6MaxD4_perm (i : Fin TwistTag.E6.tag.rank) :
 section TwistEquivariance
 
 variable {K : Type} [Field K] (σ : K →+* K)
-
-theorem twistHom_mem_parabolicLevi {t : TwistTag} {A : Set (Fin t.tag.rank)}
-    (hA : ∀ i ∈ A, t.perm i ∈ A) {g : ModGL t.tag K}
-    (hg : g ∈ parabolicLevi t.tag K A) :
-    twistHom t K σ g ∈ parabolicLevi t.tag K A := by
-  have hM : parabolicLevi t.tag K A = Subgroup.closure
-      (Set.range (fun p : Fin t.tag.rank × Kˣ => torusElt t.tag K p.1 p.2) ∪
-        {g | ∃ j ∈ A, ∃ c : K, g = xUnit t.tag K j c ∨ g = yUnit t.tag K j c}) := by
-    rw [Subgroup.closure_union]
-    rfl
-  rw [hM] at hg ⊢
-  induction hg using Subgroup.closure_induction'' with
-  | mem g hgs =>
-    rcases hgs with ⟨⟨i, u⟩, rfl⟩ | ⟨j, hj, c, rfl | rfl⟩
-    · rw [twistHom_torusElt]
-      exact Subgroup.subset_closure (Or.inl ⟨(t.perm i, Units.map σ.toMonoidHom u), rfl⟩)
-    · rw [twistHom_xUnit]
-      exact Subgroup.subset_closure (Or.inr ⟨t.perm j, hA j hj, σ c, Or.inl rfl⟩)
-    · rw [twistHom_yUnit]
-      exact Subgroup.subset_closure (Or.inr ⟨t.perm j, hA j hj, σ c, Or.inr rfl⟩)
-  | inv_mem g hgs =>
-    rw [map_inv]
-    refine Subgroup.inv_mem _ ?_
-    rcases hgs with ⟨⟨i, u⟩, rfl⟩ | ⟨j, hj, c, rfl | rfl⟩
-    · rw [twistHom_torusElt]
-      exact Subgroup.subset_closure (Or.inl ⟨(t.perm i, Units.map σ.toMonoidHom u), rfl⟩)
-    · rw [twistHom_xUnit]
-      exact Subgroup.subset_closure (Or.inr ⟨t.perm j, hA j hj, σ c, Or.inl rfl⟩)
-    · rw [twistHom_yUnit]
-      exact Subgroup.subset_closure (Or.inr ⟨t.perm j, hA j hj, σ c, Or.inr rfl⟩)
-  | one => simp
-  | mul g h hg hh ihg ihh =>
-    rw [map_mul]
-    exact Subgroup.mul_mem _ ihg ihh
 
 private theorem gradedDet_twistHom_generator {t : TwistTag} {A : Set (Fin t.tag.rank)} {d : ℤ}
     (hd : d ≠ 0) (hA : ∀ i ∈ A, t.perm i ∈ A)
@@ -399,26 +367,6 @@ section Arithmetic
 
 variable {F : Type} [Field F] [Finite F] {n : ℕ}
 
-private theorem two_le_two_pow_of_card (hF : Nat.card F = (2 ^ n) ^ 2) : 2 ≤ 2 ^ n := by
-  have : Fintype F := Fintype.ofFinite F
-  have hcard : 2 ≤ Nat.card F := by
-    have h := Fintype.one_lt_card (α := F)
-    rwa [Nat.card_eq_fintype_card]
-  have hn : n ≠ 0 := by
-    intro hn
-    rw [hn] at hF
-    have h1 : Nat.card F = 1 := by simpa using hF
-    omega
-  calc 2 = 2 ^ 1 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
-
-omit [Field F] [Finite F] in
-private theorem card_eq_two_pow_of_card (hF : Nat.card F = (2 ^ n) ^ 2) :
-    Nat.card F = 2 ^ (2 * n) := by
-  calc Nat.card F = (2 ^ n) ^ 2 := hF
-    _ = 2 ^ (n * 2) := by rw [pow_mul]
-    _ = 2 ^ (2 * n) := by rw [Nat.mul_comm n 2]
-
 private theorem one_le_two_pow_of_card (hF : Nat.card F = (2 ^ n) ^ 2) : 1 ≤ 2 ^ n :=
   le_trans (by norm_num) (two_le_two_pow_of_card hF)
 
@@ -441,20 +389,9 @@ private theorem exists_unit_sq_ne_one_of_card (hF : Nat.card F = (2 ^ n) ^ 2) :
   have hle : Fintype.card F - 1 ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
   omega
 
-private theorem not_dvd_two_pow_sub_one {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hpq : p ∣ 2 ^ n + 1) : ¬ p ∣ 2 ^ n - 1 := by
-  intro h
-  have h2 : p ∣ 2 := by
-    have hsub : p ∣ (2 ^ n + 1) - (2 ^ n - 1) := Nat.dvd_sub hpq h
-    rwa [show (2 ^ n + 1) - (2 ^ n - 1) = 2 by
-      have := Nat.one_le_two_pow (n := n); omega] at hsub
-  rcases Nat.prime_two.eq_one_or_self_of_dvd p h2 with h1 | h1
-  · exact hp.ne_one h1
-  · exact hp2 h1
-
 private theorem coprime_two_pow_sub_one {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hpq : p ∣ 2 ^ n + 1) : Nat.Coprime (2 ^ n - 1) p := by
-  have hnd := not_dvd_two_pow_sub_one hp hp2 hpq
+  have hnd := StandardType.SUTorus.not_dvd_two_pow_sub_one hp hp2 hpq
   rcases hp.eq_one_or_self_of_dvd _ (Nat.gcd_dvd_right (2 ^ n - 1) p) with h | h
   · exact h
   · exact absurd (h ▸ Nat.gcd_dvd_left (2 ^ n - 1) p) hnd
@@ -592,7 +529,7 @@ theorem le_subsystemGroup_of_le_graphFixedParabolicLevi_A2A1
         (subsystemGroup TwistTag.E6.tag F {i : Fin TwistTag.E6.tag.rank | i.val ≠ 3} :
           Set (ModGL TwistTag.E6.tag F)) :=
     Subgroup.coe_mul_of_left_le_normalizer_right _ _
-      (RootTorus.torusGroup_le_normalizer_subsystemGroup _)
+      (RankThree.Chevalley.NativeLevi.torusGroup_le_normalizer_subsystemGroup _)
   have hsup' : g ∈ (↑(torusGroup TwistTag.E6.tag F ⊔ subsystemGroup TwistTag.E6.tag F
       {i : Fin TwistTag.E6.tag.rank | i.val ≠ 3}) : Set (ModGL TwistTag.E6.tag F)) := hsup
   rw [hmul] at hsup'
@@ -801,7 +738,7 @@ theorem twistedTorusSub_le_normalizer {i j : Fin τ.rank} (hij : i ≠ j)
     twistedTorusSub τ K i j hij ≤
       Subgroup.normalizer (subsystemGroup τ K A : Set (ModGL τ K)) :=
   (twistedTorusSub_le_torusGroup (τ := τ) (K := K) (i := i) (j := j) hij).trans
-    (RootTorus.torusGroup_le_normalizer_subsystemGroup A)
+    (RankThree.Chevalley.NativeLevi.torusGroup_le_normalizer_subsystemGroup A)
 
 private theorem torusCoordHom_mem_sup {i j : Fin τ.rank} (hij : i ≠ j)
     {A : Set (Fin τ.rank)} (hAcompl : ∀ k, k ∉ A ↔ k = i ∨ k = j)
@@ -864,7 +801,7 @@ private theorem torusCoordHom_mem_sup {i j : Fin τ.rank} (hij : i ≠ j)
       rw [hu_eq, map_mul]
     have h2 : torusCoordHom τ K uA * torusCoordHom τ K uC =
         torusCoordHom τ K uC * torusCoordHom τ K uA :=
-      Subtype.ext (RootTorus.torusGroup_mul_comm (torusCoordHom τ K uA).2
+      Subtype.ext (RankThree.Chevalley.commute_of_mem_torusGroup (torusCoordHom τ K uA).2
         (torusCoordHom τ K uC).2)
     simpa [Subgroup.coe_mul] using congrArg Subtype.val (h1.trans h2)
   have hprod : ((torusCoordHom τ K u : ↥(torusGroup τ K)) : ModGL τ K) ∈
@@ -940,7 +877,7 @@ theorem card_le_mul_card_inf_subsystemGroup_A1A2
           i.val ≠ 4}) : Set (ModGL TwistTag.E6.tag F)) := hgM
     rw [Subgroup.coe_mul_of_left_le_normalizer_right (torusGroup TwistTag.E6.tag F)
       (subsystemGroup TwistTag.E6.tag F {i : Fin TwistTag.E6.tag.rank | i.val ≠ 2 ∧ i.val ≠ 4})
-      (RootTorus.torusGroup_le_normalizer_subsystemGroup _)] at hsup'
+      (RankThree.Chevalley.NativeLevi.torusGroup_le_normalizer_subsystemGroup _)] at hsup'
     obtain ⟨t, htT, l, hlL, htl⟩ := hsup'
     have hχl : parabolicGradedDet (τ := TwistTag.E6.tag) (K := F)
         {i : Fin TwistTag.E6.tag.rank | i.val ≠ 2 ∧ i.val ≠ 4} 4
@@ -1027,7 +964,7 @@ theorem card_le_mul_card_inf_subsystemGroup_A1A2
         (twistDiagHom (K := F) (τ := TwistTag.E6.tag)
           (⟨2, by decide⟩ : Fin TwistTag.E6.tag.rank)
           (⟨4, by decide⟩ : Fin TwistTag.E6.tag.rank) (by decide) a)).2
-    exact RootTorus.torusGroup_le_normalizer_subsystemGroup _ hgT
+    exact RankThree.Chevalley.NativeLevi.torusGroup_le_normalizer_subsystemGroup _ hgT
   exact card_le_mul_card_inf_of_le_sup_cyclic hp hCcyc hCN hEsub hEel
 
 end ContractsA1A2
@@ -1094,7 +1031,7 @@ theorem card_le_mul_card_inf_subsystemGroup_D4
           i.val ≠ 5}) : Set (ModGL TwistTag.E6.tag F)) := hgM
     rw [Subgroup.coe_mul_of_left_le_normalizer_right (torusGroup TwistTag.E6.tag F)
       (subsystemGroup TwistTag.E6.tag F {i : Fin TwistTag.E6.tag.rank | i.val ≠ 0 ∧ i.val ≠ 5})
-      (RootTorus.torusGroup_le_normalizer_subsystemGroup _)] at hsup'
+      (RankThree.Chevalley.NativeLevi.torusGroup_le_normalizer_subsystemGroup _)] at hsup'
     obtain ⟨t, htT, l, hlL, htl⟩ := hsup'
     have hχl : parabolicGradedDet (τ := TwistTag.E6.tag) (K := F)
         {i : Fin TwistTag.E6.tag.rank | i.val ≠ 0 ∧ i.val ≠ 5} 2
@@ -1184,7 +1121,7 @@ theorem card_le_mul_card_inf_subsystemGroup_D4
         (twistDiagHom (K := F) (τ := TwistTag.E6.tag)
           (⟨0, by decide⟩ : Fin TwistTag.E6.tag.rank)
           (⟨5, by decide⟩ : Fin TwistTag.E6.tag.rank) (by decide) a)).2
-    exact RootTorus.torusGroup_le_normalizer_subsystemGroup _ hgT
+    exact RankThree.Chevalley.NativeLevi.torusGroup_le_normalizer_subsystemGroup _ hgT
   exact card_le_mul_card_inf_of_le_sup_cyclic hp hCcyc hCN hEsub hEel
 
 end ContractsD4

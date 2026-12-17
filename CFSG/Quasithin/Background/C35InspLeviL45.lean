@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.C35InspLeviRes
 public import CFSG.Quasithin.Background.C35InspL45D
 public import CFSG.Quasithin.Background.KGSchurMult2
 public import CFSG.RankThree.PartOne.AUTSL.Interface
+import CFSG.Adapters.StatedSLTwoField
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -34,7 +36,7 @@ theorem exists_flag_cover {K Y : Subgroup A} (hZ : IsPGroup 2 ↥(centerOf K)) {
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨Pu, hPu⟩ := exists_sylow_unitriangular (K := ZMod 2) 2 (n := n) (by omega)
   have hUsyl : IsSylowTwoOf (unitriangular n (ZMod 2)) ⊤ :=
-    hPu ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow Pu
+    hPu ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow Pu
   obtain ⟨g, hNY, hQtop, -⟩ := exists_conj_normalizer hZ hpar hYK hne ψ hψker hψ hUsyl
   set θ := (MulAut.conj g⁻¹).toMonoidHom.comp ψ with hθ
   have hθker : θ.ker ≤ Subgroup.center ↥K := by rw [hθ, ker_conj_comp]; exact hψker
@@ -160,13 +162,6 @@ theorem eq_zero_of_add_single {n : ℕ} {k l : Fin n} (hkl : k ≠ l) {w : Fin n
   generalize w l = y
   revert x y c
   decide
-
-theorem transvection_mulVec {n : ℕ} {k l : Fin n} (hkl : k ≠ l) (w : Fin n → ZMod 2) :
-    ((SpecialLinearGroup.transvection hkl (1 : ZMod 2) : SpecialLinearGroup (Fin n) (ZMod 2)) :
-      Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ w = w + Pi.single k (w l) := by
-  rw [CFSG.LinearGroups.coe_transvection, Matrix.add_mulVec, Matrix.one_mulVec,
-    Matrix.single_mulVec, one_mul]
-  rfl
 
 theorem transvection_transpose_mulVec {n : ℕ} {k l : Fin n} (hkl : k ≠ l) (w : Fin n → ZMod 2) :
     ((SpecialLinearGroup.transvection hkl (1 : ZMod 2) : SpecialLinearGroup (Fin n) (ZMod 2)) :
@@ -345,7 +340,7 @@ theorem exists_inner_of_flag {c : ℕ} (hc : c = 1 ∨ c = 4)
         subst hd
         omega
       obtain ⟨c, hc⟩ := hw2 _ hmem
-      rw [transvection_mulVec] at hc
+      rw [mulVec_transvection] at hc
       exact eq_zero_of_add_single hkl hc
 
 end Inner
@@ -359,9 +354,9 @@ theorem exists_sl_quotient {K : Subgroup A}
       Nonempty ((↥K ⧸ Subgroup.center ↥K) ≃* SpecialLinearGroup (Fin n) (ZMod 2)) := by
   rcases hfam with h8 | ⟨n, hn, h⟩
   · obtain ⟨e⟩ := h8
-    obtain ⟨φ, -⟩ := exists_iso_alt8_carm
+    obtain ⟨φ, -⟩ := CGT.T75I.exists_iso_alt8_carm
     exact ⟨4, Or.inl rfl, fun h => absurd h (by norm_num), ⟨(e.trans φ).trans (glEquivSL 4)⟩⟩
-  · obtain ⟨e⟩ := CFSG.RankThree.PartOne.Sec109.exists_mulEquiv_sl_two h
+  · obtain ⟨e⟩ := Open.StatedAPI.nonempty_mulEquiv_specialLinear_zmod_two_of_psl h
     exact ⟨n, hn, fun h5 => by subst h5; exact h, ⟨e⟩⟩
 
 theorem levi_l45 {K Y : Subgroup A} (hq : CFSG.Open.IsQuasisimple ↥K)

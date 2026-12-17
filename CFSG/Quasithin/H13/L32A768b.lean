@@ -47,10 +47,6 @@ theorem sl24_exists_fpf : ∃ A : SL(2, F4), ∀ v : Fin 2 → F4,
     (A : Matrix (Fin 2) (Fin 2) F4).mulVec v = v → v = 0 := by
   decide
 
-theorem sl24_fix_all : ∀ v : Fin 2 → F4,
-    (∀ A : SL(2, F4), (A : Matrix (Fin 2) (Fin 2) F4).mulVec v = v) → v = 0 := by
-  decide
-
 @[expose] def lower24 (b : F4) : SL(2, F4) :=
   ⟨!![1, 0; b, 1], by simp [Matrix.det_fin_two]⟩
 
@@ -97,13 +93,9 @@ theorem card_upperSub : Nat.card upperSub = 4 := by
     _ = Nat.card F4 := Nat.card_range_of_injective hinj
     _ = 4 := by rw [Nat.card_eq_fintype_card, F4.card]
 
-theorem card_sl24 : Nat.card SL(2, F4) = 60 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
 theorem index_upperSub : upperSub.index = 15 := by
   have := Subgroup.index_mul_card upperSub
-  rw [card_upperSub, card_sl24] at this
+  rw [card_upperSub, CFSG.Quasithin.H13.L32A.card_SL_two_F4] at this
   omega
 
 theorem isPGroup_upperSub : IsPGroup 2 upperSub :=
@@ -245,5 +237,23 @@ theorem isSimpleGroup_sl24 : IsSimpleGroup SL(2, F4) := by
     CFSG.BenderSuzuki.External.huppert_II_6_13 2 le_rfl (Or.inr (by omega))
       (Or.inr (by omega))
   exact ePSL.symm.isSimpleGroup
+
+end CFSG.Quasithin.H13.L32A
+
+end
+
+namespace CFSG.Quasithin.H13.L32A
+open CFSG.Quasithin.RuType
+open scoped MatrixGroups
+
+public theorem center_sl24_eq_bot : Subgroup.center SL(2, F4) = ⊥ := by
+  rw [eq_bot_iff]
+  intro A hA
+  obtain ⟨r, hr, hA'⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
+  rw [Fintype.card_fin] at hr
+  rw [Subgroup.mem_bot]
+  ext i j
+  rw [← hA', f4_sq_eq_one r hr]
+  simp [Matrix.one_apply]
 
 end CFSG.Quasithin.H13.L32A

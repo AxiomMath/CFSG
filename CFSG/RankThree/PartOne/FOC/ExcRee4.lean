@@ -8,6 +8,7 @@ public import CFSG.RankThree.PartOne.FOC.ExcRee4Outer
 public import CFSG.RankThree.PartOne.KEXC.TwF4
 public import CFSG.RankThree.PartOne.K133X.F4
 public import CFSG.RankThree.PartOne.FOC.CompEquiv
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -44,7 +45,7 @@ theorem fieldInnerIdx_reeF4 (m : ℕ) : FieldInnerIdx (.reeF4 m) := by
   obtain ⟨-, hR⟩ := K133X.reeTitsModel_twistedF4_of_isoLie hiso
   obtain ⟨a, K, _, _, _, ha, hfa, hKcard, ⟨e⟩⟩ := Sec66T.reeF4_model_data hR
   have hK : Nat.card K = 2 ^ (2 * a + 1) := by rw [hKcard, hfa]
-  exact fieldInnerT_of_compN (center_eq_bot_of_nonab hs hnab)
+  exact fieldInnerT_of_compN (center_eq_bot_of_simple' hs hnab)
     (innerCompN_ree ha hfa hR hK e hp hp5)
     (OuterComp.of_mulEquiv e hp (outerComp_ree ha hK hp hp5))
 

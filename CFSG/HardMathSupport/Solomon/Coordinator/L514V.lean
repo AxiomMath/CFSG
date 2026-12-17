@@ -5,6 +5,10 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.CycThree
 import CFSG.GH74.KGroups.L3EpsLin
 import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 public import CFSG.HardMathSupport.Solomon.LocalBalance.AutL3Struct
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -73,13 +77,10 @@ theorem dichotomy_of_model {Y M C : Type} [Group Y] [Group M] [Group C] [IsCycli
     have := congrArg Subtype.val h2
     simpa [x, y, map_mul, map_pow] using this
 
-theorem finite_ringEquiv (F : Type) [Field F] [Finite F] : Finite (F ≃+* F) :=
-  Finite.of_injective (fun σ : F ≃+* F => (σ : F → F)) (fun _ _ h => RingEquiv.ext (congrFun h))
-
 theorem dichotomy_L {Y : Type} [Group Y] {F : Type} [Field F] [Finite F]
     (e : Y ≃* projectiveSL 3 F) (α β : MulAut Y) (hα : α ^ 3 = 1) (hβ : β ^ 3 = 1) :
     α ∈ commutator (MulAut Y) ∨ ∃ j : ℕ, β * α ^ j ∈ commutator (MulAut Y) := by
-  have := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic F
+  have := fieldAut_isCyclic F
   have := finite_ringEquiv F
   refine dichotomy_of_model e (stdPinnedPSL 3 F) (goodPinned_psl F) (fieldAut 3 F) ?_ α β hα hβ
   intro γ hγ
@@ -95,7 +96,7 @@ theorem dichotomy_U {Y : Type} [Group Y] {p f : ℕ} {F : Type} [Field F]
     (e : Y ≃* unitaryPSU hF 3) (α β : MulAut Y) (hα : α ^ 3 = 1) (hβ : β ^ 3 = 1) :
     α ∈ commutator (MulAut Y) ∨ ∃ j : ℕ, β * α ^ j ∈ commutator (MulAut Y) := by
   have hfin := hF.finite
-  have := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic F
+  have := fieldAut_isCyclic F
   have := finite_ringEquiv F
   refine dichotomy_of_model e (stdPinnedPSU3 hF) (goodPinned_psu hF hq) (psuField hF) ?_ α β hα hβ
   intro γ _
@@ -132,17 +133,17 @@ theorem l3_std {Y : Type} [Group Y] (hY : CFSG.Open.IsQuasisimple Y) {r : ℕ}
         (_ : Y ≃* unitaryPSU hF 3), Subgroup.center Y = ⊥ := by
   rcases hr with ⟨F, _, hfin, hc, ⟨e⟩⟩ | ⟨F, _, hfin, hc, ⟨e⟩⟩
   · exact Or.inl ⟨F, inferInstance, hfin, e.trans (psiO F),
-      center_eq_bot_of_mulEquiv_of_center_eq_bot (e.trans (psiO F))
+      GorensteinWalter.center_eq_bot_of_mulEquiv (e.trans (psiO F))
         CFSG.GH74.KGroups.L3Eps.center_projectiveSL_three_eq_bot⟩
   · obtain ⟨p, f, rfl, ⟨hF⟩⟩ := exists_unitaryFieldData hc
     have hq : 2 < p ^ f := two_lt_pow_of_quasisimple_statedSU hY hF e
     exact Or.inr ⟨p, f, F, inferInstance, hF, hq, e.trans (psuO hF).symm,
-      center_eq_bot_of_mulEquiv_of_center_eq_bot (e.trans (psuO hF).symm)
+      GorensteinWalter.center_eq_bot_of_mulEquiv (e.trans (psuO hF).symm)
         (center_unitaryPSU_three_eq_bot hF hq)⟩
 
 theorem inputL3fld_holds : InputL3fld innAutDerivedVocab := by
   intro G _ _ K g r hY hr hg hg3 hnot
-  have hα3 := barAut_pow_three hg hg3
+  have hα3 := LocalAnalysis.GLTheoremA.K148F.k148f_barAut_pow_three hg hg3
   by_contra hcon
   apply hnot
   refine ⟨hg, mem_innAutDerivedVocab_of_commutator ?_⟩
@@ -156,8 +157,8 @@ theorem inputL3fld_holds : InputL3fld innAutDerivedVocab := by
 
 theorem inputL3out_holds : InputL3out innAutDerivedVocab := by
   intro G _ _ K g h r hY hr hg hh hg3 hh3 _
-  have hα3 := barAut_pow_three hg hg3
-  have hβ3 := barAut_pow_three hh hh3
+  have hα3 := LocalAnalysis.GLTheoremA.K148F.k148f_barAut_pow_three hg hg3
+  have hβ3 := LocalAnalysis.GLTheoremA.K148F.k148f_barAut_pow_three hh hh3
   have key : barAut 3 K ⟨g, hg⟩ ∈ commutator (MulAut (barOf 3 K)) ∨
       ∃ j : ℕ, barAut 3 K ⟨h, hh⟩ * barAut 3 K ⟨g, hg⟩ ^ j ∈ commutator (MulAut (barOf 3 K)) := by
     rcases l3_std hY hr with ⟨F, _, _, e, hZ⟩ | ⟨p, f, F, _, hF, hq, e, hZ⟩

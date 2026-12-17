@@ -4,6 +4,7 @@ module
 public import CFSG.Quasithin.H13.L32NSp4S6
 public import CFSG.Quasithin.H13.L32NSp4S120
 public import CFSG.Quasithin.H13.L32NSp4S36
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 @[expose] public section
 
@@ -47,9 +48,6 @@ theorem cube_of_pow_nine (hSp : Sp4Data) {B : LinearMap.BilinForm (ZMod 2) V}
   rw [pow_succ, pow_two, mul_assoc]
   exact h3
 
-theorem p9Sub_comm (hSp : Sp4Data) {π ρ : V ≃ₗ[ZMod 2] V} (hπ : π ∈ p9Sub hSp b)
-    (hρ : ρ ∈ p9Sub hSp b) : π * ρ = ρ * π := S36.p9_comm hSp hπ hρ
-
 theorem p9Sub_cube (hSp : Sp4Data) {π : V ≃ₗ[ZMod 2] V} (hπ : π ∈ p9Sub hSp b) :
     π ^ 3 = 1 := by
   have h := p9_cube hSp _ hπ
@@ -70,7 +68,7 @@ theorem hasE9_of_18 (hSp : Sp4Data) {B : LinearMap.BilinForm (ZMod 2) V}
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv, hcard, h18] at h1
     omega
   have hnorm : ((p9Sub hSp b).subgroupOf Γ).Normal := Subgroup.normal_of_index_eq_two hidx
-  refine ⟨p9Sub hSp b, hle, hcard, fun γ hγ => ?_, fun _ hπ _ hρ => p9Sub_comm hSp hπ hρ,
+  refine ⟨p9Sub hSp b, hle, hcard, fun γ hγ => ?_, fun _ hπ _ hρ => S36.p9_comm hSp hπ hρ,
     fun _ hπ => p9Sub_cube hSp hπ, fun y hy h9 => ?_⟩
   · rw [Subgroup.mem_normalizer_iff]
     intro π
@@ -95,7 +93,7 @@ theorem hasE9_of_36 (hSp : Sp4Data) {B : LinearMap.BilinForm (ZMod 2) V}
     (hgram : ∀ i j, B (b i) (b j) = antidiagGram i j) (hΓ : Γ ≤ KGCert.spGroup B)
     (h : IsNodeOf b Γ s) (h36 : ∀ x, x ∈ s.els ↔ x ∈ specK.s36.1) : HasE9 Γ := by
   refine ⟨p9Sub hSp b, S36.p9_le hSp h h36, S36.card_p9 hSp h h36, S36.p9_normal hSp h h36,
-    fun _ hπ _ hρ => p9Sub_comm hSp hπ hρ, fun _ hπ => p9Sub_cube hSp hπ, fun y hy h9 => ?_⟩
+    fun _ hπ _ hρ => S36.p9_comm hSp hπ hρ, fun _ hπ => p9Sub_cube hSp hπ, fun y hy h9 => ?_⟩
   have h3 := cube_of_pow_nine hSp hgram (hΓ hy) h9
   by_cases hy1 : y = 1
   · rw [hy1]

@@ -10,7 +10,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenInputs
 public import CFSG.LocalAnalysis.WeakClosure81.SevenFour
 public import CFSG.LocalAnalysis.WeakClosure81.SevenNineDefs
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -23,11 +23,6 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 section Aut
 
 variable {G : Type*} [Group G]
-
-private theorem mul_conj_eq (φ : MulAut G) (g : G) :
-    φ * MulAut.conj g = MulAut.conj (φ g) * φ := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
 
 private theorem mul_conj_pow_three (A : MulAut G) (g : G) :
     (A * MulAut.conj g) ^ 3 = MulAut.conj (A g * (A * A) g * (A * A * A) g) * (A * A * A) := by
@@ -147,7 +142,7 @@ theorem TrialityData.exists_line {X : Type} [Group X] {s : X}
   have hρconj : ∀ g : Om8 F, AutOm.plusRefl one_le_four * MulAut.conj g *
       AutOm.plusRefl one_le_four = MulAut.conj (AutOm.plusRefl (K := F) one_le_four g) := by
     intro g
-    rw [mul_conj_eq, mul_assoc, hρρ, mul_one]
+    rw [aut_mul_conj, mul_assoc, hρρ, mul_one]
   have hτ : ε s₁ ≠ 1 ∧ ε s₁ * ε s₁ = 1 := h.map_ne_one_and_mul_self hs₁
   have hS3 : ∀ τ : Equiv.Perm (Fin 3), τ ≠ 1 → τ * τ = 1 →
       Equiv.swap 0 1 * Equiv.swap 1 2 * τ * (Equiv.swap 0 1 * Equiv.swap 1 2)⁻¹ * τ ≠ 1 := by

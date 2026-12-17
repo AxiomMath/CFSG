@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.F4FieldTwoCoverLifts
 public import CFSG.LieType.Chevalley.F4FieldTwoRootPairs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -105,15 +107,6 @@ theorem exists_conj_pair {r s r' s' : Fin Tag.F4.rank → ℤ} (h : RootPair r s
   · change g * pinnedX .F4 K s 1 * g⁻¹ = pinnedX .F4 K s' 1
     rw [hgt s h.2.1, hws]
 
-theorem conj_eq_commutatorElement_mul {G : Type*} [Group G] (g w : G) :
-    g * w * g⁻¹ = ⁅g, w⁆ * w := by
-  rw [commutatorElement_def]
-  group
-
-theorem conj_eq_self_of_commute {G : Type*} [Group G] {g u : G} (h : g * u = u * g) :
-    g * u * g⁻¹ = u := by
-  rw [h, mul_inv_cancel_right]
-
 abbrev vL1 : Fin Tag.F4.rank → ℤ := ![0, 1, 2, 2]
 abbrev vL2 : Fin Tag.F4.rank → ℤ := ![1, 1, 2, 2]
 abbrev vL3 : Fin Tag.F4.rank → ℤ := ![1, 2, 2, 2]
@@ -142,9 +135,9 @@ theorem liftsCommute_longRow : LiftsCommute η (xr vL2) (xr vL1) := by
   refine liftsCommute_of_conj_eq_mul hη hC (w := xr vL3) (g := xr vLq) ?_ ?_ ?_
   · exact xr_commute hK (rootPair_of_ofFn (by decide +kernel)) (by decide +kernel)
       (by decide +kernel) (by decide +kernel)
-  · exact conj_eq_self_of_commute (xr_commute hK (rootPair_of_ofFn (by decide +kernel))
+  · exact conj_eq_of_comm (xr_commute hK (rootPair_of_ofFn (by decide +kernel))
       (by decide +kernel) (by decide +kernel) (by decide +kernel))
-  · rw [conj_eq_commutatorElement_mul, hq3]
+  · rw [conj_eq_commutator_mul, hq3]
 
 include hK hη hC in
 theorem liftsCommute_shortRow : LiftsCommute η (xr vS2) (xr vS1) := by
@@ -154,9 +147,9 @@ theorem liftsCommute_shortRow : LiftsCommute η (xr vS2) (xr vS1) := by
   refine liftsCommute_of_conj_eq_mul hη hC (w := xr vS3) (g := xr vSq) ?_ ?_ ?_
   · exact xr_commute hK (rootPair_of_ofFn (by decide +kernel)) (by decide +kernel)
       (by decide +kernel) (by decide +kernel)
-  · exact conj_eq_self_of_commute (xr_commute hK (rootPair_of_ofFn (by decide +kernel))
+  · exact conj_eq_of_comm (xr_commute hK (rootPair_of_ofFn (by decide +kernel))
       (by decide +kernel) (by decide +kernel) (by decide +kernel))
-  · rw [conj_eq_commutatorElement_mul, hq3]
+  · rw [conj_eq_commutator_mul, hq3]
 
 include hK hη hC in
 theorem liftsCommute_mixedOrth : LiftsCommute η (xr vS1) (xr vE23) := by
@@ -166,9 +159,9 @@ theorem liftsCommute_mixedOrth : LiftsCommute η (xr vS1) (xr vE23) := by
   refine liftsCommute_of_conj_eq_mul hη hC (w := xr vE24) (g := xr vE3m4) ?_ ?_ ?_
   · exact xr_commute hK (rootPair_of_ofFn (by decide +kernel)) (by decide +kernel)
       (by decide +kernel) (by decide +kernel)
-  · exact conj_eq_self_of_commute (xr_commute hK (rootPair_of_ofFn (by decide +kernel))
+  · exact conj_eq_of_comm (xr_commute hK (rootPair_of_ofFn (by decide +kernel))
       (by decide +kernel) (by decide +kernel) (by decide +kernel))
-  · rw [conj_eq_commutatorElement_mul, hδ]
+  · rw [conj_eq_commutator_mul, hδ]
 
 include hK hη hC in
 theorem liftsCommute_mixedAcute : LiftsCommute η (xr vS1) (xr vE12) := by
@@ -181,9 +174,9 @@ theorem liftsCommute_mixedAcute : LiftsCommute η (xr vS1) (xr vE12) := by
     (g := xr vE2) ?_ ?_ ?_)
   · exact xr_commute hK (rootPair_of_ofFn (by decide +kernel)) (by decide +kernel)
       (by decide +kernel) (by decide +kernel)
-  · exact conj_eq_self_of_commute (xr_commute hK (rootPair_of_ofFn (by decide +kernel))
+  · exact conj_eq_of_comm (xr_commute hK (rootPair_of_ofFn (by decide +kernel))
       (by decide +kernel) (by decide +kernel) (by decide +kernel))
-  · rw [conj_eq_commutatorElement_mul, h6]
+  · rw [conj_eq_commutator_mul, h6]
 
 include hK hη in
 theorem liftsCommute_of_rep {r₀ s₀ : Fin Tag.F4.rank → ℤ} (h₀ : RootPair r₀ s₀)
@@ -209,9 +202,9 @@ theorem liftsCommute_longOrth : LiftsCommute η (xr vE12) (xr vE34) := by
     (g := xr vMa4) ?_ ?_ ?_) hbs
   · exact xr_commute hK (rootPair_of_ofFn (by decide +kernel)) (by decide +kernel)
       (by decide +kernel) (by decide +kernel)
-  · exact conj_eq_self_of_commute (xr_commute hK (rootPair_of_ofFn (by decide +kernel))
+  · exact conj_eq_of_comm (xr_commute hK (rootPair_of_ofFn (by decide +kernel))
       (by decide +kernel) (by decide +kernel) (by decide +kernel))
-  · rw [conj_eq_commutatorElement_mul, h6]
+  · rw [conj_eq_commutator_mul, h6]
 
 theorem f4_pair_invariants : ∀ k k' : Fin 48,
     (f4Len (Tag.F4.rootCertificate.root k) = 1 ∨ f4Len (Tag.F4.rootCertificate.root k) = 2) ∧
@@ -280,7 +273,7 @@ theorem exists_lift_mul_self_xr {r : Fin Tag.F4.rank → ℤ} (hr : IsRoot .F4 r
       (xr_mul_self hK (isRoot_of_ofFn (by decide +kernel)))
       (liftsCommute_xr hK hη hC (rootPair_of_ofFn (by decide +kernel))
         (Or.inl ⟨by decide +kernel, by decide +kernel⟩)) ?_
-    rw [conj_eq_commutatorElement_mul, hq3]
+    rw [conj_eq_commutator_mul, hq3]
   have hshort : ∃ y, η y = xr vS1 ∧ y * y = 1 := by
     have hq3 := (xr_commutatorElement_obtuse (K := K) hK (r := vSq) (s := vS3)
       (rootPair_of_ofFn (by decide +kernel)) (by decide +kernel) (by decide +kernel)).2
@@ -289,7 +282,7 @@ theorem exists_lift_mul_self_xr {r : Fin Tag.F4.rank → ℤ} (hr : IsRoot .F4 r
       (xr_mul_self hK (isRoot_of_ofFn (by decide +kernel)))
       (liftsCommute_xr hK hη hC (rootPair_of_ofFn (by decide +kernel))
         (Or.inl ⟨by decide +kernel, by decide +kernel⟩)) ?_
-    rw [conj_eq_commutatorElement_mul, hq3]
+    rw [conj_eq_commutator_mul, hq3]
   obtain ⟨k, rfl⟩ := isRoot_f4_iff.mp hr
   rcases f4Len_of_isRoot hr with hl | hl
   · obtain ⟨k', hk'l, hk'ip⟩ := (f4_exists_acute k).2 hl

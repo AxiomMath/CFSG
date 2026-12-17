@@ -13,6 +13,7 @@ import CFSG.RankThree.GF2n.SupIndepDecomp
 import CFSG.RankThree.GF2n.Tim79CentC
 import CFSG.RankThree.GF2n.Tim79CentL
 import CFSG.RankThree.GF2n.Tim79Mod
+import CFSG.Shared.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 

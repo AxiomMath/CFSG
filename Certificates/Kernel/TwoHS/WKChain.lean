@@ -4,6 +4,7 @@ public import Certificates.Kernel.TwoHS.HYOps
 public import Certificates.Kernel.Sporadic.OddCore.MulHGlue
 public import Certificates.Kernel.TwoHS.HYOpsGlue
 public import CFSG.Certificates.Kernel.Spor.PinvSSound
+public import Certificates.Kernel.TwoHS.WKVal
 
 public section
 
@@ -119,14 +120,15 @@ theorem WK_append_hy {u v : List Nat} (hu : lettersOK u = true) (hv : lettersOK 
 
 @[expose] noncomputable def SGW_hy (l : Nat) : Nat := WK (sigWords.getD (l - 1) [])
 
-theorem SGW_cn_hy (l : Nat) : Cn (SGW_hy l) := WK_cn_hy (lettersOK_getD sigWords_letters (l - 1))
+theorem SGW_cn_hy (l : Nat) : Cn (SGW_hy l) :=
+  WK_cn_hy (wkLettersOK_getD wkSigWords_letters (l - 1))
 
 theorem WK_sigWord_hy : ∀ w : List Nat, WK (sigWord w) = wfoldK 11200 14 (mask 14) SGW_hy w idK
   | [] => rfl
   | a :: rest => by
     have e : sigWord (a :: rest) = sigWords.getD (a - 1) [] ++ sigWord rest := by
       simp [sigWord]
-    rw [e, WK_append_hy (lettersOK_getD sigWords_letters (a - 1)) (lettersOK_sigWord rest),
+    rw [e, WK_append_hy (wkLettersOK_getD wkSigWords_letters (a - 1)) (wkLettersOK_sigWord rest),
       WK_sigWord_hy rest, CFSG.KS.MulH.wfoldK_cons]
     change pc (SGW_hy a) (wfoldK 11200 14 (mask 14) SGW_hy rest idK) =
       wfoldK 11200 14 (mask 14) SGW_hy rest (pc idK (SGW_hy a))

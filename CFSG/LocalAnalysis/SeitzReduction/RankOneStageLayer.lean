@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneStageTranslations
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneGMS28
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -344,7 +347,7 @@ theorem smallRoot_layer (h : SmallRootStage R X U P n)
   have hWA : ∀ r ∈ W, ∀ a ∈ U, r * a = a * r := fun r hr a ha =>
     (mem_centralizer_iff.mp (mem_inf.mp hr).2 a ha).symm
   have hcomm : ∀ x ∈ W, ∀ y ∈ W, x * y * x⁻¹ * y⁻¹ ∈ U := fun x hx y hy =>
-    GMS28.commutator_mem_of_sq_mem hWA hsq hx hy
+    commutator_mem_of_sq_mem hWA hsq hx hy
   obtain ⟨U₁, hAU, hUV₁, hUV, hsup, -, -, hdN₁, hV₁N, -, hcU₁, -, hcker, hconto, -, -, hmax⟩ :=
     hV₁.exists_U₁ hS htr hT hdN hsq
   have hUW : U ≤ W := le_sup_left.trans hS.V_le_tr
@@ -361,7 +364,7 @@ theorem smallRoot_layer (h : SmallRootStage R X U P n)
       have := (mem_normalizer_iff.mp (inv_mem hyNXU) d).mp hdN
       rwa [inv_inv] at this
     obtain ⟨U', hU'⟩ : ∃ U' : Subgroup D, U' = U₁.map (MulAut.conj y).toMonoidHom := ⟨_, rfl⟩
-    have hmemU' : ∀ x, x ∈ U' ↔ y⁻¹ * x * y ∈ U₁ := fun x => by rw [hU', mem_map_conj_iff]
+    have hmemU' : ∀ x, x ∈ U' ↔ y⁻¹ * x * y ∈ U₁ := fun x => by rw [hU', mem_map_conj_iff']
     have hconjU : ∀ a ∈ U, y⁻¹ * a * y ∈ U := fun a ha => by
       have := (mem_normalizer_iff.mp (inv_mem hyU) a).mp ha
       rwa [inv_inv] at this
@@ -387,7 +390,7 @@ theorem smallRoot_layer (h : SmallRootStage R X U P n)
       rw [e1]
       exact (mem_normalizer_iff.mp (hNXU hydy) _).mp hu
     have hle := hmax U' hAU' hU'W hU'V hU'd
-    refine GMS28.mem_normalizer_of_conj_mem_of_finite fun u hu => hle ?_
+    refine mem_normalizer_of_forall_conj_mem fun u hu => hle ?_
     rw [hmemU', show y⁻¹ * (y * u * y⁻¹) * y = u by group]
     exact hu
   have hrt : ∀ r ∈ R, r ≠ 1 → r = t := fun r hr hr1 => (hS.eq_one_or_eq_t hr).resolve_left hr1
@@ -410,7 +413,7 @@ theorem translations_le_normalizer (h : SmallRootStage R X U P n)
       normalizer (Up : Set D) := by
   obtain ⟨-, hcomm, -⟩ := smallRoot_layer h h3 hE
   intro w hw
-  refine GMS28.mem_normalizer_of_conj_mem_of_finite fun x hx => ?_
+  refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
   have e : w * x * w⁻¹ = (w * x * w⁻¹ * x⁻¹) * x := by group
   rw [e]
   exact mul_mem (h1 (hcomm w hw x (h2 hx))) hx
@@ -444,7 +447,7 @@ theorem card_of_layer (h : SmallRootStage R X U P n)
     · intro h4
       have h5 := mem_inf.mpr ⟨x.2, h4⟩
       rwa [h3'] at h5
-    · exact fun h4 => mem_sup_left h4
+    · exact fun h4 => Subgroup.mem_sup_left h4
   have h4 := Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hsurj).toEquiv, hker,
     Nat.card_congr (subgroupOfEquivOfLe h1).toEquiv, hUcard] at h4

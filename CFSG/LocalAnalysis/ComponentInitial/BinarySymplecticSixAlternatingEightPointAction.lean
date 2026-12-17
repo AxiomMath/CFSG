@@ -286,7 +286,7 @@ theorem ker_ptAct (halt : AltOrbit z φ e) :
   · intro hm
     obtain ⟨-, hBe, -, -⟩ := ptSub_facts he hb hnd φ hzC hinf hz
     refine Equiv.ext fun w => (ptAct_eq_iff hzC hsup hinf hz hb hnd hV φ he halt).2 ?_
-    rw [mul_comm_of_isElementaryAbelian hBe hm (ptGr_mem hzC hz hb φ he w), mul_inv_cancel_right]
+    rw [Sporadic.LySchreier.ea_comm hBe hm (ptGr_mem hzC hz hb φ he w), mul_inv_cancel_right]
     rfl
 
 end Setting

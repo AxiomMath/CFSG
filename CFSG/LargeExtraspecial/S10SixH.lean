@@ -16,23 +16,6 @@ open CFSG.LargeExtraspecial.S4 CFSG.LargeExtraspecial.S6
 
 universe u
 
-theorem σ₁_cube : σ₁ * σ₁ * σ₁ = 1 :=
-  Certificates.certificate19951.1
-theorem σ₂_cube : σ₂ * σ₂ * σ₂ = 1 :=
-  Certificates.certificate19951.2.1
-theorem σ₁_σ₂_comm : σ₁ * σ₂ = σ₂ * σ₁ :=
-  Certificates.certificate19951.2.2.1
-theorem τ₁_σ₁ : τ₁ * σ₁ = σ₁ * σ₁ * τ₁ :=
-  Certificates.certificate19951.2.2.2.1
-theorem τ₁_σ₂ : τ₁ * σ₂ = σ₂ * τ₁ :=
-  Certificates.certificate19951.2.2.2.2.1
-theorem τ₂_σ₁ : τ₂ * σ₁ = σ₁ * τ₂ :=
-  Certificates.certificate19951.2.2.2.2.2.1
-theorem τ₂_σ₂ : τ₂ * σ₂ = σ₂ * σ₂ * τ₂ :=
-  Certificates.certificate19951.2.2.2.2.2.2.1
-theorem τ₁_comm_σ₂ : τ₁⁻¹ * (σ₂ * τ₁ * σ₂⁻¹) = 1 :=
-  Certificates.certificate19951.2.2.2.2.2.2.2
-
 theorem conj_inv_aux {X : Type*} [Group X] {x c : X} (hx : x * x = 1) (hc : c * c = 1) :
     x * (x⁻¹ * c) * x⁻¹ * (x⁻¹ * c)⁻¹ = ((x⁻¹ * c) * (x⁻¹ * c))⁻¹ := by
   have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_left hx
@@ -48,8 +31,8 @@ theorem mem_Lbar_of_comm_two (hCE : CentralExtInput.{u}) (X : Hyp10 S g t) (F : 
     {n : S.O} (hn : n ∈ Nbar S g t) (hcx : x * n * x⁻¹ * n⁻¹ ∈ zpowers t)
     (hcy : y * n * y⁻¹ * n⁻¹ ∈ zpowers t) : n ∈ S.Lbar g := by
   have := X.nqHyp hCE
-  have hxt : x * t = t * x := S4.Lbar_comm S X.haQ hxL X.ht
-  have hyt : y * t = t * y := S4.Lbar_comm S X.haQ hyL X.ht
+  have hxt : x * t = t * x := Setting.Lbar_comm S X.haQ hxL X.ht
+  have hyt : y * t = t * y := Setting.Lbar_comm S X.haQ hyL X.ht
   have hA : ∀ a ∈ S.Lbar g ⊓ Nbar S g t, a * n * a⁻¹ * n⁻¹ ∈ zpowers t :=
     fun a ha => NQHyp.comm a ha.2 n hn
   have hxR := Lbar_le_Rbar X.ht hxL
@@ -167,10 +150,10 @@ theorem nq_block
     (h₂ : F.π r₂ = τ₂) (hr₁L : (r₁ : S.O) ∈ S.Lbar g) (hr₂L : (r₂ : S.O) ∈ S.Lbar g) :
     LinearMap.ker (nqLin r₁ - 1) ≤ (LinearMap.ker (nqLin r₁ - 1) ⊓ LinearMap.ker (nqLin r₂ - 1)) ⊔
       (LinearMap.ker (nqLin r₁ - 1) ⊓ LinearMap.ker (nqLin r₂ - 1)).map (nqLin re) := by
-  refine block_fix (nqLin rd) (nqLin re) (nqLin r₁) (nqLin r₂) (nq_rel_three F hd σ₁_cube)
-    (nq_rel_three F he σ₂_cube) (nq_rel_two F h₁ τ₁_sq) (nq_rel_two F h₂ τ₂_sq)
-    (nq_rel_comm F hd he σ₁_σ₂_comm) (nq_rel_comm F h₁ h₂ τ₁_τ₂_comm) (nq_rel_inv F h₁ hd τ₁_σ₁)
-    (nq_rel_comm F h₁ he τ₁_σ₂) (nq_rel_comm F h₂ hd τ₂_σ₁) (nq_rel_inv F h₂ he τ₂_σ₂)
+  refine block_fix (nqLin rd) (nqLin re) (nqLin r₁) (nqLin r₂) (nq_rel_three F hd CertificateChecks.Batch19951.σ₁_cube_0)
+    (nq_rel_three F he CertificateChecks.Batch19951.σ₂_cube_1) (nq_rel_two F h₁ τ₁_sq) (nq_rel_two F h₂ τ₂_sq)
+    (nq_rel_comm F hd he CertificateChecks.Batch19951.σ₁_σ₂_comm_2) (nq_rel_comm F h₁ h₂ τ₁_τ₂_comm) (nq_rel_inv F h₁ hd CertificateChecks.Batch19951.τ₁_σ₁_3)
+    (nq_rel_comm F h₁ he CertificateChecks.Batch19951.τ₁_σ₂_4) (nq_rel_comm F h₂ hd CertificateChecks.Batch19951.τ₂_σ₁_5) (nq_rel_inv F h₂ he CertificateChecks.Batch19951.τ₂_σ₂_6)
     (fun v h1 h2 h3 h4 => eq_zero_of_fix_all hCE X (fix_all_of_fix_gen F hd he h₁ h₂ h1 h2 h3 h4))
     ?_
   have hle : nqSub S g t (S.Lbar g) ≤
@@ -178,7 +161,7 @@ theorem nq_block
     rintro _ ⟨n, hn, rfl⟩
     have hc : ∀ r : Rbar S g t, (r : S.O) ∈ S.Lbar g → nqLin r (nqMk n) = nqMk n := by
       intro r hr
-      rw [nqLin_mk, nqMk_nConj_eq_iff, S4.Lbar_comm S X.haQ hr hn, mul_inv_cancel_right,
+      rw [nqLin_mk, nqMk_nConj_eq_iff, Setting.Lbar_comm S X.haQ hr hn, mul_inv_cancel_right,
         mul_inv_cancel]
       exact one_mem _
     exact ⟨LinearMap.mem_ker.mpr (by simp [hc r₁ hr₁L]),
@@ -201,7 +184,7 @@ theorem comm_mem_ker
     have e : (⟨_, hmR⟩ : Rbar S g t) =
         r₁⁻¹ * (⟨S.ρ k, hkR⟩ * r₁ * (⟨S.ρ k, hkR⟩ : Rbar S g t)⁻¹) := Subtype.ext (by simp)
     rw [e, map_mul, map_inv, map_mul, map_mul, map_inv, hπr₁, hπk]
-    exact τ₁_comm_σ₂
+    exact CertificateChecks.Batch19951.τ₁_comm_σ₂_7
   refine ⟨hmN, ?_⟩
   have hcL : S.ρ k * r₁ * (S.ρ k)⁻¹ ∈ S.Lbar ((k : G) * g) := conj_mem_Lbar_mul S k hr₁L
   rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, nqLin_mk,

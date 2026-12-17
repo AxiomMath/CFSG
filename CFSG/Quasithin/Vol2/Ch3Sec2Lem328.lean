@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Vol2.Ch1Prop121
 public import CFSG.Quasithin.Background.A3StructureListNative
 public import CFSG.Quasithin.Background.B5NonB
 public import CFSG.Quasithin.Background.BlueprintB2Reduced
+import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -35,19 +37,6 @@ theorem reducedAggregate_props [Finite G] (X : Subgroup G) :
     rintro _ ⟨a, ha, rfl⟩
     have hc' : c ∈ CFSG.pCore 2 ↥X := by exact hc
     exact (congrArg Subtype.val ((key a ha).2.1 c hc')).symm
-
-theorem autOn_sup {H K V : Subgroup G} (hH : H ≤ Subgroup.normalizer (V : Set G))
-    (hK : K ≤ Subgroup.normalizer (V : Set G)) : autOn (H ⊔ K) V = autOn H V ⊔ autOn K V :=
-  CFSG.Quasithin.AutOn.autOn_sup_eq hH hK
-
-theorem Lem328.isPGroup_autOn {T V : Subgroup G} (hT : IsPGroup 2 ↥T) :
-    IsPGroup 2 ↥(autOn T V) :=
-  CFSG.Quasithin.AutOn.isPGroup_autOn hT
-
-theorem autOn_le_normalizer {L T V : Subgroup G} (_hL : L ≤ Subgroup.normalizer (V : Set G))
-    (_hT : T ≤ Subgroup.normalizer (V : Set G)) (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
-    autOn T V ≤ Subgroup.normalizer (autOn L V : Set (MulAut ↥V)) :=
-  CFSG.Quasithin.AutOn.autOn_le_normalizer_autOn hTL
 
 theorem isQuasisimple_autOn {L V : Subgroup G} (hL : L ≤ Subgroup.normalizer (V : Set G))
     (hq : CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L))
@@ -91,7 +80,7 @@ theorem sqtkGroup_autOn
   let e : ↥(L.subgroupOf H) ⧸ ψ.ker ≃* ↥(autOn L V) :=
     QuotientGroup.quotientKerEquivOfSurjective ψ hψ
   have hE : CFSG.layer (↥(L.subgroupOf H) ⧸ ψ.ker) = ⊤ :=
-    B5.layer_eq_top_of_quasisimple (CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hq)
+    WholeGroup.layer_eq_top_of_isQuasisimple (CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hq)
   have hsqt := CFSG.SectionRank.sqtk_semisimple_section_rank_of_catalog
     CFSG.SectionRank.oddKernelCentralization CFSG.SectionRank.catalogStepHyp hH.isSQTKCat
     (L.subgroupOf H) ψ.ker hE
@@ -144,8 +133,8 @@ theorem stmt3_2_8_of
   have hsqtk := sqtkGroup_autOn hSQ hLN hLN hq
   obtain ⟨htop, hIrr⟩ := top_mem_irrPlus_autOn hLN ⟨le_rfl, hV1, hLN, hVL, hlt, hirr'⟩
   have hT2 : IsPGroup 2 ↥T := hfsu.sylow.1
-  obtain ⟨S, hS, hTS⟩ := exists_isSylowTwoOf_ge (autOn_le_normalizer hLN hTN hTL)
-    (Lem328.isPGroup_autOn hT2)
+  obtain ⟨S, hS, hTS⟩ := B5.G2D.exists_sylow_le (autOn_le_normalizer hLN hTN hTL)
+    (autOn_isPGroup hT2)
   have hsec : Sec328 (autOn L V₀) S :=
     { sq := fun v => Subtype.ext (by rw [Subgroup.coe_pow, hsq v (hVR v.2)]; rfl)
       quasi := hq
@@ -156,7 +145,7 @@ theorem stmt3_2_8_of
       norm := hS.1 }
   have hc := hsec.concl hB42 hI16 hS hFF hTS
   unfold Concl328 at hc
-  rw [fixV_autOn hLN, ← autOn_sup hLN hTN] at hc
+  rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLN, ← autOn_sup_eq_sup_autOn hLN hTN] at hc
   exact hc
 
 end CFSG.Quasithin.H13

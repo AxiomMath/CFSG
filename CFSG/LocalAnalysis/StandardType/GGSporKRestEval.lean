@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Hom.Basic
 
 public section
 
@@ -21,11 +22,6 @@ private theorem ggSporKRestEval_getD_mem {K : Type} [Group K] (gens : List K) (H
   | some g =>
       simp only [Option.getD_some]
       exact h g (List.mem_iff_getElem?.mpr ⟨n, hg⟩)
-
-private theorem ggSporKRestEval_getD_map {K G : Type} [Group K] [Group G] (f : K →* G)
-    (gens : List K) (n : ℕ) : (gens.map f).getD n 1 = f (gens.getD n 1) := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getD_eq_getElem?_getD]
-  cases hg : gens[n]? <;> simp
 
 theorem sporKRestEval_mem {K : Type} [Group K] (gens : List K) (w : List ℤ) (H : Subgroup K)
     (h : ∀ g ∈ gens, g ∈ H) : sporKRestEval gens w ∈ H := by
@@ -49,7 +45,7 @@ theorem sporKRestEval_map {K G : Type} [Group K] [Group G] (f : K →* G) (gens 
     (if 0 < l then (gens.map f).getD (l.toNat - 1) 1
       else ((gens.map f).getD ((-l).toNat - 1) 1)⁻¹)
   split_ifs with hl
-  · exact (ggSporKRestEval_getD_map f gens (l.toNat - 1)).symm
-  · rw [map_inv, ← ggSporKRestEval_getD_map f gens ((-l).toNat - 1)]
+  · exact (ggSporKRestPC_getD_map_one f gens (l.toNat - 1)).symm
+  · rw [map_inv, ← ggSporKRestPC_getD_map_one f gens ((-l).toNat - 1)]
 
 end CFSG.StandardType.SporadicShape

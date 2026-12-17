@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.TOdd.C
 public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.TOdd.BModelCore
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4TD4Lin
 import CFSG.Dihedral.Glauberman.DicksonMaxTrace
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -92,7 +93,7 @@ theorem exists_GL2_action (P : D4ParOdd ℓ f X σ) {z : C0 σ}
       calc g * iotaAOdd P (-1) * g⁻¹ * (g * iotaAOdd P (-1) * g⁻¹) =
           g * iotaAOdd P ((-1) * (-1)) * g⁻¹ := by rw [map_mul]; group
         _ = 1 := by rw [neg_mul_neg, mul_one, map_one]; group
-    rcases CFSG.Glauberman.Dickson.MaxTrace.eq_one_or_neg_of_mul_self h2 hB2 with h1 | h1
+    rcases eq_one_or_neg_of_mul_self h2 hB2 with h1 | h1
     · exfalso
       rw [h1, map_one] at hB
       apply hneg1

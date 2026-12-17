@@ -8,6 +8,7 @@ public import CFSG.Monster.B.TwoA.Base.ElemAut
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.RankThree.PartTwo.Sec17.Item1721StepsProofA10
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -54,12 +55,6 @@ theorem normal_three_eq_bot_of_s4 {H : Type} [Group H] [Finite H]
 section Frame
 
 variable {E : Type} [Group E]
-
-omit [Group E] in
-theorem zpow_emod_three {M : Type} [Group M] {x : M} (hx : x ^ 3 = 1) (k : ℤ) :
-    x ^ k = x ^ (k % 3) := by
-  conv_lhs => rw [← Int.emod_add_mul_ediv k 3]
-  rw [zpow_add, zpow_mul, show x ^ (3 : ℤ) = 1 by exact_mod_cast hx, one_zpow, mul_one]
 
 theorem exists_zpow_mul_of_sup_eq_top (hcomm : ∀ x y : E, x * y = y * x) {B : Subgroup E}
     {a : E} (htop : Subgroup.zpowers a ⊔ B = ⊤) (x : E) : ∃ k : ℤ, ∃ b ∈ B, x = a ^ k * b := by
@@ -157,7 +152,7 @@ theorem false_of_orbit_le_three [Finite E] (hcomm : ∀ x y : E, x * y = y * x)
     · rw [hkB] at h3B; norm_num at h3B
     · rw [hkB]; norm_num
     · exact absurd (hkB.trans (by norm_num)) hBne
-  obtain ⟨a, -, haB⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hBtop)
+  obtain ⟨a, -, haB⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hBtop)
   have htop : Subgroup.zpowers a ⊔ B = ⊤ := by
     have hlt' : B < Subgroup.zpowers a ⊔ B :=
       lt_of_le_of_ne le_sup_right (fun h => haB (h ▸
@@ -316,7 +311,7 @@ theorem ks1721Frame_proof : KS1721Frame := by
       ∀ x : A, (((σ : MulAut A) x : A) : G) = g * x * g⁻¹ := by
     intro σ
     obtain ⟨g, hg, -, hσ⟩ := Sec4.mem_autIn_iff.mp σ.2
-    exact ⟨g, hg, fun x => by rw [← hσ, Sec4.normalizerMonoidHom_apply_coe]⟩
+    exact ⟨g, hg, fun x => by rw [← hσ, StandardType.GGRootNorm.coe_normalizerMonoidHom]⟩
   set e : A := ⟨c, hcA⟩ with he
   have hΩfin : Ω.Finite := Set.finite_of_ncard_ne_zero (by rw [hΩ3]; norm_num)
   have hmaps : ∀ x ∈ MulAction.orbit H e, Subgroup.zpowers (x : G) ∈ Ω := by
@@ -357,7 +352,7 @@ theorem ks1721Frame_proof : KS1721Frame := by
   obtain ⟨g, hg, rfl⟩ := hΩtr F hF
   set σ : H := ⟨A.normalizerMonoidHom ⟨g, hg⟩,
     Sec4.mem_autIn_iff.mpr ⟨g, hg, Subgroup.mem_top g, rfl⟩⟩ with hσ
-  have hσe : ((σ • e : A) : G) = g * c * g⁻¹ := Sec4.normalizerMonoidHom_apply_coe hg e
+  have hσe : ((σ • e : A) : G) = g * c * g⁻¹ := StandardType.GGRootNorm.coe_normalizerMonoidHom hg e
   have hoe : σ • e ∉ Subgroup.zpowers e := by
     intro hmem
     apply hFc

@@ -66,7 +66,7 @@ theorem lemma14323Two_of_inputs_F4 (h1332 : Stmt13_3_2_F4)
   intro G _ _ T L V h V₂ g hV₂ hgP hgN D hd
   obtain ⟨a, c, C⟩ := L14323.exists_ctx_F4 h1332 h1334 h1222 h12213 h1288 h12811 h12811h h12813
     hG112 h hV₂ hgP hgN D hd
-  rcases Sp4Cert.sp4_classify (L128A.HatU.B_isAlt D) D.nondegenerate C.d4
+  rcases Certificates.certificate7138 (L128A.HatU.B_isAlt D) D.nondegenerate C.d4
       (L14323.img_le_sp D _) C.dvd_card C.hatV_eq C.pi_a_mem C.pi_c_mem C.pi_a_ne C.pi_c_ne
       C.pi_a_ne_c C.B_ac C.hT C.h3 C.hne C.h2 with
     ⟨h18, hE⟩ | ⟨hiso, hE, hF2, X, hXΓ, hX6, hXnc, hXn, hFX, hXy⟩ |

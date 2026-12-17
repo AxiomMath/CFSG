@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.M22
 public import Certificates.Kernel.Ivk8Norm.M12
 public import Certificates.Kernel.Ivk8Norm.M22
 public import Certificates.Kernel.Ivk8Norm.L34
+import Certificates.Kernel.SporSch.Mathieu.M12Facts
 
 public section
 
@@ -64,10 +65,6 @@ theorem m12_gens : gens.map pkp = [m12gA, m12gB] := by
   rw [eq_of_vals (l₂ := [codeV m12gA, codeV m12gB]) ch5244_gens]
   simp [pkp_codeV]
 
-theorem m12_gens_mem'' : ∀ g ∈ [m12gA, m12gB], g ∈ CFSG.Blueprint.NativeSporadic.M12 := by
-  rw [← m12Certificate_originalSubgroup]
-  exact m12_gens_mem
-
 theorem m12_strong : m12CentQ1.strong.toList = strong.map pkp := by
   have e1 : m12CentQ1 = certificate (by decide) ((m12CentWords1.map (evV gens)).map pkp)
       m12CentChainWords1 #v[0, 1, 2] (by decide) := by
@@ -86,13 +83,13 @@ theorem m12_noThree :
   obtain ⟨hA, hB, hcs⟩ := hw
   have hev : ∀ w, pkp (evV gens w) ∈ CFSG.Blueprint.NativeSporadic.M12 := fun w => by
     rw [pkp_evV, m12_gens]
-    exact evalCodes_mem _ m12_gens_mem'' w
+    exact evalCodes_mem _ CFSG.ComponentClassification.M12Cover.m12_gens_mem' w
   have hr : pkp (gens.getD 0 (oneV 12)) = m12gA := by
     rw [eq_of_vals (l₂ := [codeV m12gA, codeV m12gB]) ch5244_gens]
     simp [pkp_codeV]
   have hrep : m12Rep1 = m12gA := by
     simp [m12Rep1, m12InvReps, m12InvRepWords, evalCodes]
-  have hQ : ValidSchreier m12CentQ1 := m12_oddcore_cent1.1
+  have hQ : ValidSchreier m12CentQ1 := CertificateChecks.KernelSporSch.M12OC.cent1.1
   refine noThree_of_checks (K := m12CentQ1.originalSubgroup) le_rfl (hA ▸ hev wA) (hB ▸ hev wB)
     ch5244_klein ?_ ?_ ?_ ?_ ⟨_, _, _, rfl⟩ ch5244_conj ch5244_chk ?_
   · intro x hx hxr
@@ -109,7 +106,7 @@ theorem m12_noThree :
     rw [hcs] at hc'
     obtain ⟨w, -, rfl⟩ := List.mem_map.1 hc'
     exact hev w
-  · rw [m12_card]
+  · rw [CFSG.Sporadic.Mathieu.card_M12]
     norm_num
 
 end M12
@@ -121,10 +118,6 @@ open CFSG.KS.Ivk8Norm.M22
 theorem m22_gens : gens.map pkp = [m22gA, m22gB] := by
   rw [eq_of_vals (l₂ := [codeV m22gA, codeV m22gB]) ch5245_gens]
   simp [pkp_codeV]
-
-theorem m22_gens_mem'' : ∀ g ∈ [m22gA, m22gB], g ∈ CFSG.Blueprint.NativeSporadic.M22 := by
-  rw [← m22Certificate_originalSubgroup]
-  exact m22_gens_mem
 
 theorem m22_strong : m22CentQ1.strong.toList = strong.map pkp := by
   have e1 : m22CentQ1 = certificate (by decide) ((m22CentWords1.map (evV gens)).map pkp)
@@ -144,13 +137,13 @@ theorem m22_noThree :
   obtain ⟨hA, hB, hcs⟩ := hw
   have hev : ∀ w, pkp (evV gens w) ∈ CFSG.Blueprint.NativeSporadic.M22 := fun w => by
     rw [pkp_evV, m22_gens]
-    exact evalCodes_mem _ m22_gens_mem'' w
+    exact evalCodes_mem _ CFSG.QuasithinUnique.Setup.X1.m22_gens_mem_M22 w
   have hr : pkp (gens.getD 0 (oneV 22)) = m22gA := by
     rw [eq_of_vals (l₂ := [codeV m22gA, codeV m22gB]) ch5245_gens]
     simp [pkp_codeV]
   have hrep : m22Rep1 = m22gA := by
     simp [m22Rep1, m22InvReps, m22InvRepWords, evalCodes]
-  have hQ : ValidSchreier m22CentQ1 := m22_oddcore_cent1.1
+  have hQ : ValidSchreier m22CentQ1 := CertificateChecks.KernelSporSch.M22OC.cent1.1
   refine noThree_of_checks (K := m22CentQ1.originalSubgroup) le_rfl (hA ▸ hev wA) (hB ▸ hev wB)
     ch5245_klein ?_ ?_ ?_ ?_ ⟨_, _, _, rfl⟩ ch5245_conj ch5245_chk ?_
   · intro x hx hxr
@@ -167,7 +160,7 @@ theorem m22_noThree :
     rw [hcs] at hc'
     obtain ⟨w, -, rfl⟩ := List.mem_map.1 hc'
     exact hev w
-  · rw [m22_card]
+  · rw [CFSG.Sporadic.Mathieu.card_M22]
     norm_num
 
 end M22

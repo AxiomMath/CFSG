@@ -6,6 +6,7 @@ public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.Timmesfeld.Orders.Exceptional
 public import CFSG.Timmesfeld.Orders.Distinct
 public import CFSG.Quasithin.H13.ExcludedOrders
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -31,7 +32,7 @@ theorem not_isPSL52_of_char2LeviFamily {X : Type} [Group X] [Finite X] {t : Stat
       (profile_ordA (n := 2) (f := f) (by norm_num) hf).two
     have hEq : 2 ^ (f * 3) * r = 2 ^ 10 * 9765 :=
       hrX.symm.trans (hX.symm.trans (hL.trans (by norm_num)))
-    have h10 := eq_of_two_pow_mul_odd hr (by norm_num : Odd 9765) hEq
+    have h10 := eq_of_pow_mul_odd hr (by norm_num : Odd 9765) hEq
     omega
   ·
     have hX : Nat.card X = ordTwistedA 2 (2 ^ f) := by
@@ -42,7 +43,7 @@ theorem not_isPSL52_of_char2LeviFamily {X : Type} [Group X] [Finite X] {t : Stat
       (profile_ordTwistedA (n := 2) (g := f) le_rfl (by omega)).two
     have hEq : 2 ^ (f * 3) * r = 2 ^ 10 * 9765 :=
       hrX.symm.trans (hX.symm.trans (hL.trans (by norm_num)))
-    have h10 := eq_of_two_pow_mul_odd hr (by norm_num : Odd 9765) hEq
+    have h10 := eq_of_pow_mul_odd hr (by norm_num : Odd 9765) hEq
     omega
   ·
     have hX : Nat.card X = ordBC 2 (2 ^ f) := by
@@ -53,7 +54,7 @@ theorem not_isPSL52_of_char2LeviFamily {X : Type} [Group X] [Finite X] {t : Stat
       (profile_ordBC (n := 2) (f := f) (by omega)).two
     have hEq : 2 ^ (f * 4) * r = 2 ^ 10 * 9765 :=
       hrX.symm.trans (hX.symm.trans (hL.trans (by norm_num)))
-    have h10 := eq_of_two_pow_mul_odd hr (by norm_num : Odd 9765) hEq
+    have h10 := eq_of_pow_mul_odd hr (by norm_num : Odd 9765) hEq
     omega
   ·
     have hX : Nat.card X = ordG2 (2 ^ f) := by
@@ -64,7 +65,7 @@ theorem not_isPSL52_of_char2LeviFamily {X : Type} [Group X] [Finite X] {t : Stat
       (profile_ordG2 (f := f) (by omega)).two
     have hEq : 2 ^ (f * 6) * r = 2 ^ 10 * 9765 :=
       hrX.symm.trans (hX.symm.trans (hL.trans (by norm_num)))
-    have h10 := eq_of_two_pow_mul_odd hr (by norm_num : Odd 9765) hEq
+    have h10 := eq_of_pow_mul_odd hr (by norm_num : Odd 9765) hEq
     omega
   ·
     have hX : Nat.card X = ordTrialityD4 (2 ^ f) := by
@@ -75,7 +76,7 @@ theorem not_isPSL52_of_char2LeviFamily {X : Type} [Group X] [Finite X] {t : Stat
       (profile_ordTrialityD4 (f := f) hf).two
     have hEq : 2 ^ (f * 12) * r = 2 ^ 10 * 9765 :=
       hrX.symm.trans (hX.symm.trans (hL.trans (by norm_num)))
-    have h10 := eq_of_two_pow_mul_odd hr (by norm_num : Odd 9765) hEq
+    have h10 := eq_of_pow_mul_odd hr (by norm_num : Odd 9765) hEq
     omega
   ·
     obtain ⟨-, hre⟩ := hmodel.reeTitsModel (by decide)
@@ -85,7 +86,7 @@ theorem not_isPSL52_of_char2LeviFamily {X : Type} [Group X] [Finite X] {t : Stat
       (profile_ordTwistedF4 (f := 2 * k + 1) (by omega)).two
     have hEq : 2 ^ ((2 * k + 1) * 12) * r = 2 ^ 10 * 9765 :=
       hrX.symm.trans (hX.symm.trans (hL.trans (by norm_num)))
-    have h10 := eq_of_two_pow_mul_odd hr (by norm_num : Odd 9765) hEq
+    have h10 := eq_of_pow_mul_odd hr (by norm_num : Odd 9765) hEq
     omega
   ·
     exact absurd rfl ht

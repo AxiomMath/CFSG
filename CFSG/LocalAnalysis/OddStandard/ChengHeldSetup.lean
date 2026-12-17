@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldDefs
 public import CFSG.LocalAnalysis.ComponentInitial.StandardBasics
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,33 +15,6 @@ open CFSG.ABGLocalTools (IsSylowOf)
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G}
-
-theorem eq_of_orderOf_two_of_isCyclic {X : Subgroup G} (hX : IsCyclic X) {a b : G}
-    (ha : a ∈ X) (hb : b ∈ X) (ha2 : orderOf a = 2) (hb2 : orderOf b = 2) : a = b := by
-  have := Fintype.ofFinite X
-  have hx : orderOf (⟨a, ha⟩ : X) = 2 := by rwa [Subgroup.orderOf_mk]
-  have hy : orderOf (⟨b, hb⟩ : X) = 2 := by rwa [Subgroup.orderOf_mk]
-  have h := IsCyclic.card_orderOf_eq_totient (hx ▸ orderOf_dvd_card : 2 ∣ Fintype.card X)
-  rw [Nat.totient_two] at h
-  obtain ⟨c, hc⟩ := Finset.card_eq_one.mp h
-  have hxa : (⟨a, ha⟩ : X) ∈ ({c} : Finset X) :=
-    hc ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx⟩
-  have hya : (⟨b, hb⟩ : X) ∈ ({c} : Finset X) :=
-    hc ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hy⟩
-  rw [Finset.mem_singleton] at hxa hya
-  exact congrArg Subtype.val (hxa.trans hya.symm)
-
-omit [Finite G] in
-theorem mul_mul_inv_mem_centralizer {m c : G} (hm : m ∈ normalizer (A : Set G))
-    (hc : c ∈ centralizer (A : Set G)) : m * c * m⁻¹ ∈ centralizer (A : Set G) := by
-  rw [mem_centralizer_iff] at hc ⊢
-  intro l hl
-  have hl' : m⁻¹ * l * m⁻¹⁻¹ ∈ A := (mem_normalizer_iff.mp (inv_mem hm) l).mp hl
-  rw [inv_inv] at hl'
-  have h1 := hc _ hl'
-  calc l * (m * c * m⁻¹) = m * ((m⁻¹ * l * m) * c) * m⁻¹ := by group
-    _ = m * (c * (m⁻¹ * l * m)) * m⁻¹ := by rw [h1]
-    _ = m * c * m⁻¹ * l := by group
 
 omit [Finite G] in
 theorem isPGroup_two_sup_zpowers {u v : G} (huv : u * v = v * u) (hu2 : orderOf u = 2)
@@ -54,78 +29,6 @@ theorem isPGroup_two_sup_zpowers {u v : G} (huv : u * v = v * u) (hu2 : orderOf 
     rintro x ⟨k, rfl⟩
     exact (((Commute.zpow_right (show Commute u v from huv) k)).eq).symm
   exact hpu.to_sup_of_normal_right' hpv (hle.trans (centralizer_le_normalizer _))
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup_of_le_centralizer {H K : Subgroup G}
-    (hHK : H ≤ centralizer (K : Set G)) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ a ∈ H, ∃ b ∈ K, x = a * b := by
-  have := Subgroup.coe_mul_of_left_le_normalizer_right H K
-    (hHK.trans (centralizer_le_normalizer _))
-  have hx' : x ∈ ((H : Set G) * (K : Set G)) := by
-    rw [← this]
-    exact hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-  exact ⟨a, ha, b, hb, rfl⟩
-
-theorem exists_sylow_of_isSylowOf_top {X : Subgroup G} (h : IsSylowOf 2 X (⊤ : Subgroup G)) :
-    ∃ S : Sylow 2 G, (S : Subgroup G) = X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, hp, hdvd⟩ := CFSG.ABGLocalTools.isSylowOf_iff.mp h
-  rw [Subgroup.relIndex_top_right] at hdvd
-  exact ⟨hp.toSylow hdvd, rfl⟩
-
-theorem isSylowOf_top_of_sylow (S : Sylow 2 G) :
-    IsSylowOf 2 (S : Subgroup G) (⊤ : Subgroup G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine CFSG.ABGLocalTools.isSylowOf_iff.mpr ⟨le_top, S.isPGroup, ?_⟩
-  rw [Subgroup.relIndex_top_right]
-  exact S.not_dvd_index
-
-omit [Finite G] in
-theorem exists_isSylowOf_of_le {K Y : Subgroup G} (hY : IsPGroup 2 Y) (hYK : Y ≤ K) :
-    ∃ P : Subgroup G, IsSylowOf 2 P K ∧ Y ≤ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := (hY.comap_subtype (K := K)).exists_le_sylow
-  exact ⟨(Q : Subgroup K).map K.subtype, ⟨Q, rfl⟩,
-    fun y hy => ⟨⟨y, hYK hy⟩, hQ (mem_subgroupOf.mpr hy), rfl⟩⟩
-
-theorem exists_mem_normalizer_of_lt {X T : Subgroup G} (hT : IsPGroup 2 T) (hXT : X ≤ T)
-    (hne : X ≠ T) : ∃ g ∈ T, g ∈ normalizer (X : Set G) ∧ g ∉ X := by
-  have hI : X.subgroupOf T < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hne (le_antisymm hXT fun x hx => ?_)
-    have hx' : (⟨x, hx⟩ : T) ∈ X.subgroupOf T := by
-      rw [htop]
-      trivial
-    exact mem_subgroupOf.mp hx'
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hnc : NormalizerCondition T := Group.normalizerCondition_of_isNilpotent (G := T)
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt (hnc _ hI)
-  have hgN : (x : G) ∈ normalizer (X : Set G) := by
-    have hxsub : x ∈ (normalizer (X : Set G)).subgroupOf T := by
-      rw [subgroupOf_normalizer_eq hXT]
-      exact hxN
-    exact mem_subgroupOf.mp hxsub
-  exact ⟨x, x.2, hgN, fun hx => hxnot (mem_subgroupOf.mpr hx)⟩
-
-theorem isSylowOf_top_of_normalizer {X : Subgroup G}
-    (hX : IsSylowOf 2 X (normalizer (X : Set G))) : IsSylowOf 2 X (⊤ : Subgroup G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨T, hXT⟩ := hX.isPGroup.exists_le_sylow
-  by_cases hne : X = (T : Subgroup G)
-  · rw [hne]
-    exact isSylowOf_top_of_sylow T
-  · obtain ⟨g, hgT, hgN, hgX⟩ := exists_mem_normalizer_of_lt T.isPGroup hXT hne
-    have heq := hX.eq_of_le (le_inf hXT le_normalizer) inf_le_right
-      (T.isPGroup.to_inf_left (K := normalizer (X : Set G)))
-    exact absurd (heq ▸ (mem_inf.mpr ⟨hgT, hgN⟩) : g ∈ X) hgX
-
-theorem isSylowOf_map {K H : Type*} [Group K] [Finite K] [Group H] {P L : Subgroup K}
-    (h : IsSylowOf 2 P L) (f : K →* H) : IsSylowOf 2 (P.map f) (L.map f) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, rfl⟩ := h
-  refine ⟨Q.mapSurjective (f.subgroupMap_surjective L), ?_⟩
-  rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
-  rfl
 
 theorem fuse_of_weaklyClosed_of_centralizes {P E : Subgroup G}
     (hP : IsSylowOf 2 P (⊤ : Subgroup G)) (hE : E ≤ P)
@@ -147,11 +50,11 @@ theorem fuse_of_weaklyClosed_of_centralizes {P E : Subgroup G}
       _ = c * (x * e) * c⁻¹ := by rw [h1]
       _ = c * x * c⁻¹ * (c * e * c⁻¹) := by group
   have hEp : IsPGroup 2 E := hP.isPGroup.to_le hE
-  obtain ⟨T₁, hT₁, hET₁⟩ := exists_isSylowOf_of_le hEp hED
-  obtain ⟨T₂, hT₂, hE₁T₂⟩ := exists_isSylowOf_of_le (hEp.map (MulAut.conj c).toMonoidHom) hE₁D
+  obtain ⟨T₁, hT₁, hET₁⟩ := ONanRec.exists_isSylowOf_of_le' hEp hED
+  obtain ⟨T₂, hT₂, hE₁T₂⟩ := ONanRec.exists_isSylowOf_of_le' (hEp.map (MulAut.conj c).toMonoidHom) hE₁D
   obtain ⟨k, hkD, hk⟩ := hT₁.exists_mem_conj hT₂
   obtain ⟨T, hT₁T⟩ := hT₁.isPGroup.exists_le_sylow
-  obtain ⟨k', -, hk'⟩ := hP.exists_mem_conj (isSylowOf_top_of_sylow T)
+  obtain ⟨k', -, hk'⟩ := hP.exists_mem_conj (CGT.Higman76.isSylowOf_coe_sylow T)
   have hTP : ∀ z ∈ T₁, k'⁻¹ * z * k' ∈ P := fun z hz => (hk' z).mp (hT₁T hz)
   have h1 : k' ∈ normalizer (E : Set G) := by
     have := hwc k'⁻¹ (by
@@ -214,8 +117,8 @@ theorem Hyp.eq_of_involutions (h : Hyp G A) {u v : G} (hu : u ∈ centralizer (A
   have hp := isPGroup_two_sup_zpowers huv hu2 hv2
   have hC : (zpowers u ⊔ zpowers v : Subgroup G) ≤ centralizer (A : Set G) :=
     sup_le (zpowers_le.mpr hu) (zpowers_le.mpr hv)
-  exact eq_of_orderOf_two_of_isCyclic (h.isCyclic_of_isPGroup hC hp)
-    (mem_sup_left (mem_zpowers u)) (mem_sup_right (mem_zpowers v)) hu2 hv2
+  exact sec64_unique_inv (h.isCyclic_of_isPGroup hC hp)
+    (Subgroup.mem_sup_left (mem_zpowers u)) (Subgroup.mem_sup_right (mem_zpowers v)) hu2 hv2
 
 theorem Hyp.of_one_cyclic {G : Type} [Group G] [Finite G] {A : Subgroup G}
     (hS : StandardSetting G A) (h34 : LieModel (A ⧸ center A) .PSL 3 2 2)
@@ -244,7 +147,7 @@ theorem centralizer_q (h : Hyp G A) :
   refine le_antisymm
     (CFSG.LocalAnalysis.ComponentInitial.standard_involution_centralizer_normality
       h.setting.standard d.q_cent d.q_ord).1 fun m hm => ?_
-  have hq' : m * d.q * m⁻¹ ∈ centralizer (A : Set G) := mul_mul_inv_mem_centralizer hm d.q_cent
+  have hq' : m * d.q * m⁻¹ ∈ centralizer (A : Set G) := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hm d.q_cent
   have hcomm : d.q * (m * d.q * m⁻¹) = (m * d.q * m⁻¹) * d.q :=
     mem_centralizer_iff.mp hq' d.q d.q_mem
   have hord : orderOf (m * d.q * m⁻¹) = 2 := by
@@ -290,7 +193,7 @@ theorem eq_q_of_mem_centralizer (h : Hyp G A) {z : G} (hz : z ∈ centralizer (A
 theorem X_sylow_G (h : Hyp G A)
     (hfix : ∀ n ∈ normalizer (d.X : Set G), n⁻¹ * d.q * n = d.q) :
     IsSylowOf 2 d.X (⊤ : Subgroup G) := by
-  refine isSylowOf_top_of_normalizer (d.X_sylow.of_le le_normalizer ?_)
+  refine ComponentClassification.GMS78.isSylowOf_top_of_isSylowOf_normalizer' (d.X_sylow.of_le le_normalizer ?_)
   intro n hn
   rw [← d.centralizer_q h, mem_centralizer_singleton_iff]
   calc n * d.q = n * (n⁻¹ * d.q * n) := by rw [hfix n hn]
@@ -330,7 +233,7 @@ theorem exists_conj_config (h : Hyp G A) {z : G} (hz : IsConj d.q z) :
     calc c₀⁻¹ * y * c₀⁻¹⁻¹ * (c₀⁻¹ * z * c₀) = c₀⁻¹ * (y * z) * c₀ := by group
       _ = c₀⁻¹ * (z * y) * c₀ := by rw [hyz]
       _ = c₀⁻¹ * z * c₀ * (c₀⁻¹ * y * c₀⁻¹⁻¹) := by group
-  obtain ⟨X', hX', hYX'⟩ := exists_isSylowOf_of_le (hYp.map (MulAut.conj c₀⁻¹).toMonoidHom) hY₁N
+  obtain ⟨X', hX', hYX'⟩ := ONanRec.exists_isSylowOf_of_le' (hYp.map (MulAut.conj c₀⁻¹).toMonoidHom) hY₁N
   obtain ⟨k, hkN, hk⟩ := d.X_sylow.exists_mem_conj hX'
   have hkq : k * d.q = d.q * k := by
     have : k ∈ centralizer ({d.q} : Set G) := by rw [hcq]; exact hkN

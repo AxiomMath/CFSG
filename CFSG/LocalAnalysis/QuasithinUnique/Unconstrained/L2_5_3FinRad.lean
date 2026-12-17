@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3FinPair
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -49,7 +53,7 @@ theorem exists_order_four_or_klein {B : Subgroup X} (hB : Nat.card ↥B = 4) :
     have : Nat.card (Subgroup.zpowers t) = 4 := h ▸ hB
     rw [Nat.card_zpowers, hto] at this
     omega
-  obtain ⟨s, hsB, hs⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨s, hsB, hs⟩ := exists_mem_notMem_of_lt hlt
   have hs1 : s ≠ 1 := fun h => hs (h ▸ one_mem _)
   have hst : s ≠ t := fun h => hs (h ▸ Subgroup.mem_zpowers t)
   refine ⟨t, htB, s, hsB, ht1, hs1, hst.symm, hsq t htB, hsq s hsB, ?_⟩
@@ -88,25 +92,6 @@ theorem exists_odd_orderOf_of_not_isPGroup {C : Subgroup X} (hC : ¬ IsPGroup 2 
   · rw [← Subgroup.orderOf_coe x] at hx
     exact hx ▸ hr.odd_of_ne_two hr2
 
-theorem mem_normalizer_of_conj_mem {F : Subgroup X} {w : X}
-    (h : ∀ f ∈ F, w * f * w⁻¹ ∈ F) : w ∈ Subgroup.normalizer (F : Set X) := by
-  have hle : F.map (MulAut.conj w).toMonoidHom ≤ F := by
-    rintro _ ⟨f, hf, rfl⟩
-    exact h f hf
-  have hcard : Nat.card (F.map (MulAut.conj w).toMonoidHom) = Nat.card F :=
-    Subgroup.card_map_of_injective (MulAut.conj w).injective
-  have heq : F.map (MulAut.conj w).toMonoidHom = F :=
-    Subgroup.eq_of_le_of_card_ge hle (le_of_eq hcard.symm)
-  rw [Subgroup.mem_normalizer_iff]
-  intro f
-  refine ⟨h f, fun hf => ?_⟩
-  have hf' : w * f * w⁻¹ ∈ F.map (MulAut.conj w).toMonoidHom := by
-    rw [heq]
-    exact hf
-  obtain ⟨f', hf'F, hf'f⟩ := hf'
-  have : f' = f := (MulAut.conj w).injective hf'f
-  rwa [← this]
-
 theorem exists_order_four_or_klein_of_pGroup {A : Subgroup X} (hA : IsPGroup 2 ↥A)
     (h4 : 4 ≤ Nat.card ↥A) :
     (∃ u ∈ A, orderOf u = 4) ∨
@@ -137,29 +122,6 @@ theorem card_dvd_sixteen_of_isPGroup {A : Subgroup X} (hA : IsPGroup 2 ↥A) {m 
   have hcop : Nat.Coprime (2 ^ n) m := Nat.Coprime.pow_left n (Nat.coprime_two_left.mpr hm)
   exact hcop.dvd_of_dvd_mul_right hdvd
 
-theorem card_mul_le_of_inf_eq_bot {Q Q' R : Subgroup X} (hQ : Q ≤ R) (hQ' : Q' ≤ R)
-    (h : Q ⊓ Q' = ⊥) : Nat.card Q * Nat.card Q' ≤ Nat.card R := by
-  let f : Q × Q' → R := fun p => ⟨p.1 * p.2, R.mul_mem (hQ p.1.2) (hQ' p.2.2)⟩
-  have hf : Function.Injective f := by
-    rintro ⟨a, b⟩ ⟨a', b'⟩ hab
-    have h1 : (a : X) * (b : X) = (a' : X) * (b' : X) := congrArg Subtype.val hab
-    have h2 : (a' : X)⁻¹ * (a : X) = (b' : X) * (b : X)⁻¹ := by
-      calc (a' : X)⁻¹ * (a : X) = (a' : X)⁻¹ * ((a : X) * (b : X)) * (b : X)⁻¹ := by group
-        _ = (a' : X)⁻¹ * ((a' : X) * (b' : X)) * (b : X)⁻¹ := by rw [h1]
-        _ = (b' : X) * (b : X)⁻¹ := by group
-    have hmemQ : (a' : X)⁻¹ * (a : X) ∈ Q := Q.mul_mem (Q.inv_mem a'.2) a.2
-    have hmemQ' : (a' : X)⁻¹ * (a : X) ∈ Q' := h2 ▸ Q'.mul_mem b'.2 (Q'.inv_mem b.2)
-    have hbot : (a' : X)⁻¹ * (a : X) ∈ (⊥ : Subgroup X) :=
-      h ▸ Subgroup.mem_inf.mpr ⟨hmemQ, hmemQ'⟩
-    rw [Subgroup.mem_bot, inv_mul_eq_one] at hbot
-    have haa : (a : X) = a' := hbot.symm
-    have hbb : (b : X) = b' := by
-      rw [haa] at h1
-      exact mul_left_cancel h1
-    exact Prod.ext (Subtype.ext haa) (Subtype.ext hbb)
-  have := Nat.card_le_card_of_injective f hf
-  rwa [Nat.card_prod] at this
-
 theorem conj_eq_of_card_sq {R Q : Subgroup X} {t g : X} (hR : Nat.card R ≤ 16) (hQR : Q ≤ R)
     (hQc : 5 ≤ Nat.card Q) (ht1 : t ≠ 1) (htt : t * t = 1)
     (hQ : ∀ y ∈ Q, y = 1 ∨ y = t ∨ y * y = t)
@@ -171,7 +133,7 @@ theorem conj_eq_of_card_sq {R Q : Subgroup X} {t g : X} (hR : Nat.card R ≤ 16)
     exact (Subgroup.mem_normalizer_iff.mp hg y).mp (hQR hy)
   have hne : Q ⊓ Q' ≠ ⊥ := by
     intro h
-    have := card_mul_le_of_inf_eq_bot hQR hQ'R h
+    have := EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.card_mul_le_card_of_inf_eq_bot hQR hQ'R h
     rw [hQ'c] at this
     nlinarith
   obtain ⟨y, ⟨hyQ, hyQ'⟩, hy1⟩ : ∃ y : X, (y ∈ Q ∧ y ∈ Q') ∧ y ≠ 1 := by
@@ -272,18 +234,9 @@ structure RadData (X : Type) [Group X] [Finite X] : Prop where
     ∃ w : X, w * t = t * w ∧ (m⁻¹ * (w * m * w⁻¹)) ^ 16 ≠ 1
 
 omit [Finite G] in
-theorem pow_four_eq' (z : G) : z ^ 4 = z * z * (z * z) := by
-  rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, pow_two]
-
-omit [Finite G] in
 theorem comm_of_sq {y t : G} (h : y * y = t) : t * y = y * t := by
   rw [← h]
   group
-
-omit [Finite G] in
-theorem orderOf_eq_two_of_mul_self {t : G} (htt : t * t = 1) (ht1 : t ≠ 1) : orderOf t = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime (by rw [pow_two]; exact htt) ht1
 
 omit [Finite G] in
 @[expose] def quatSubgroup (K : Subgroup G) (t : G) (htt : t * t = 1)
@@ -342,8 +295,8 @@ theorem quatSubgroup_le_pCoreOf {K N : Subgroup G} {t : G} (htt : t * t = 1)
       y * y' = 1 ∨ y * y' = t ∨ (y * y') * (y * y') = t)
     (hNK : N ≤ K) (hQN : quatSubgroup K t htt hmul ≤ N) (hNt : ∀ g ∈ N, g * t * g⁻¹ = t) :
     quatSubgroup K t htt hmul ≤ pCoreOf 2 N := by
-  refine le_pCoreOf_of_normal_pGroup hQN (fun g hg => ?_) ?_
-  · refine mem_normalizer_of_conj_mem fun z hz => ?_
+  refine ASVolI.burnsideF4nB_le_pCoreOf hQN (fun g hg => ?_) ?_
+  · refine mem_normalizer_of_forall_conj_mem fun z hz => ?_
     obtain ⟨hzK, hz⟩ := hz
     refine ⟨K.mul_mem (K.mul_mem (hNK hg) hzK) (K.inv_mem (hNK hg)), ?_⟩
     rcases hz with h | h | h
@@ -362,7 +315,7 @@ theorem quatSubgroup_le_pCoreOf {K N : Subgroup G} {t : G} (htt : t * t = 1)
     obtain ⟨-, hz⟩ := hz
     have h4 : z ^ 2 ^ 2 = z * z * (z * z) := by
       rw [show (2 : ℕ) ^ 2 = 4 by norm_num]
-      exact pow_four_eq' z
+      exact pow_four_eq_mul z
     rw [h4]
     rcases hz with h | h | h
     · rw [h, one_mul, one_mul]
@@ -411,7 +364,7 @@ theorem charTwo_inf_normalizer_of_radData {K R : Subgroup G} (hD : RadData ↥K)
       ⟨u, huR, hu4⟩ | ⟨a, haR, b, hbR, ha1, hb1, hab, haa, hbb, hcab⟩
     · have hu4' : u * u * (u * u) = 1 := by
         have : u ^ 4 = 1 := hu4 ▸ pow_orderOf_eq_one u
-        calc u * u * (u * u) = u ^ 4 := (pow_four_eq' u).symm
+        calc u * u * (u * u) = u ^ 4 := (pow_four_eq_mul u).symm
           _ = 1 := this
       have h := hD.odd_no4 ⟨x, hxK⟩ hx'1 hx'o ⟨u, hRK huR⟩ (Subtype.ext (hRcomm u huR))
         (Subtype.ext hu4')
@@ -474,7 +427,7 @@ theorem charTwo_inf_normalizer_of_radData {K R : Subgroup G} (hD : RadData ↥K)
   have hQN : quatSubgroup K t htt hmul ≤ N := by
     intro z hz
     obtain ⟨hzK, hz⟩ := hz
-    refine ⟨hzK, mem_normalizer_of_conj_mem fun f hf => ?_⟩
+    refine ⟨hzK, mem_normalizer_of_forall_conj_mem fun f hf => ?_⟩
     have hzt : z * t = t * z := by
       rcases hz with h | h | h
       · rw [h]; exact Commute.one_left t
@@ -544,7 +497,7 @@ theorem normalizer_le_normalizer_pCoreOf_of_radData {K R : Subgroup G} {t : G} (
     intro g _
     rw [Subgroup.normalizer_eq_top]
     exact Subgroup.mem_top g
-  · have hto : orderOf t = 2 := orderOf_eq_two_of_mul_self htt ht1
+  · have hto : orderOf t = 2 := OddStandard.Solomon75.sca_orderOf_two htt ht1
     have hto' : orderOf (⟨t, htK⟩ : ↥K) = 2 := by rwa [Subgroup.orderOf_mk]
     have hmul := hD.quat_mul_mem htK hto'
     have hQtN : quatSubgroup K t htt hmul ≤ N₀ := by
@@ -604,7 +557,7 @@ theorem normalizer_le_normalizer_pCoreOf_of_radData {K R : Subgroup G} {t : G} (
         (card_dvd_sixteen_of_isPGroup hR2 hmodd (hKcard ▸ Subgroup.card_dvd_of_le hRK))
     intro g hg
     have hgt : g * t * g⁻¹ = t := conj_eq_of_card_sq hRcard hle hQcard ht1 htt hdesc hg
-    refine mem_normalizer_of_conj_mem fun y hy => ?_
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
     have hgyR : g * y * g⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.mp hg y).mp (hle hy)
     refine hQtle ⟨hRK hgyR, ?_⟩
     rcases hdesc y hy with h | h | h

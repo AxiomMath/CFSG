@@ -10,17 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
-theorem s16t_ten_map_conj_eq {T : Type} [CommGroup T] {X A : Subgroup (MulAut T)}
-    (hAn : ∀ m ∈ X, ∀ a ∈ A, m * a * m⁻¹ ∈ A) {m : MulAut T} (hm : m ∈ X) :
-    A.map (MulAut.conj m).toMonoidHom = A := by
-  refine le_antisymm ?_ ?_
-  · rintro _ ⟨a, ha, rfl⟩
-    exact hAn m hm a ha
-  · intro a ha
-    refine ⟨m⁻¹ * a * m⁻¹⁻¹, ?_, ?_⟩
-    · exact hAn m⁻¹ (X.inv_mem hm) a ha
-    · simp [MulAut.conj_apply, mul_assoc]
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem s16t_ten_blocks_of_case168_10 (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
@@ -40,7 +29,7 @@ theorem s16t_ten_blocks_of_case168_10 (D : Data G) (h1217 : R1217 D) {V₀ V L :
     IsPGroup.of_card (n := 1) (by rw [pow_one]; exact hcyc.2)
   have hLA : lBar V₀ V hV L ≤ fstarBar D.M V₀ V hV :=
     (s16c13bc_lBar_le_pCoreOf D hV hc hpp hLp hc.ne_bot).trans (s16t_pCoreOf_le_fstarBar D hV p)
-  exact s16t_ten_blocks (s15_Infra_vtil_sq_eq_one V₀ V hV) hp hF
+  exact s16t_ten_blocks (s15_LP_vtil_sq_eq_one V₀ V hV) hp hF
     (fun m hm a ha => s16t_fstarBar_conj_mem D hV hm ha) hLA hcyc.2 hrk hg
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

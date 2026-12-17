@@ -3,6 +3,9 @@ module
 
 public import CFSG.Certificates.Kernel.HeFixKSnd.Basic
 public import CFSG.Certificates.Kernel.BfsPinSetSound
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -86,18 +89,18 @@ theorem tab_comm {x y : Nat} (hx : PP 32 6 x) (hy : PP 32 6 y) :
       comm 32 6 x y := by
   rw [comp_unpack_PP hx hy, comp_unpack_PP hy hx, beq_unpack_PP (hx.mul hy) (hy.mul hx)]
   unfold CFSG.KC.HexaK.comm
-  rw [strictB_app, strictB_app]
+  rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq]
   rfl
 
 theorem tab_sq {x : Nat} (hx : PP 32 6 x) :
     (comp 32 (unpack 32 6 x) (unpack 32 6 x) == idTab 32) =
       Nat.beq (mul 32 6 x x) (pidn 32 6) := by
-  rw [comp_unpack_PP hx hx, idTab_unpack_PP hx.sz, beq_unpack_PP (hx.mul hx) (PP.id hx.sz)]
+  rw [comp_unpack_PP hx hx, PEnum.idTab_unpack hx.sz, beq_unpack_PP (hx.mul hx) (PP.id hx.sz)]
   rfl
 
 theorem tab_eq_id {x : Nat} (hx : PP 32 6 x) :
     (unpack 32 6 x == idTab 32) = Nat.beq x (pidn 32 6) := by
-  rw [idTab_unpack_PP hx.sz, beq_unpack_PP hx (PP.id hx.sz)]
+  rw [PEnum.idTab_unpack hx.sz, beq_unpack_PP hx (PP.id hx.sz)]
 
 theorem tab_eq_mul {x y z : Nat} (hx : PP 32 6 x) (hy : PP 32 6 y) (hz : PP 32 6 z) :
     (unpack 32 6 z == comp 32 (unpack 32 6 x) (unpack 32 6 y)) = Nat.beq z (mul 32 6 x y) := by
@@ -107,10 +110,10 @@ theorem tab_eq_mul {x y z : Nat} (hx : PP 32 6 x) (hy : PP 32 6 y) (hz : PP 32 6
 theorem hfE8OK_unpack {x y z : Nat} (hx : PP 32 6 x) (hy : PP 32 6 y) (hz : PP 32 6 z) :
     hfE8OK 32 (unpack 32 6 x) (unpack 32 6 y) (unpack 32 6 z) = e8K x y z := by
   unfold hfE8OK e8K
-  rw [strictB_app, tab_sq hx, tab_sq hy, tab_sq hz, tab_comm hx hy, tab_comm hx hz,
+  rw [CFSG.KS.Raw.strictB_eq, tab_sq hx, tab_sq hy, tab_sq hz, tab_comm hx hy, tab_comm hx hz,
     tab_comm hy hz, tab_eq_id hx, tab_eq_id hy, tab_eq_id hz, beq_unpack_PP hy hx,
     beq_unpack_PP hz hx, beq_unpack_PP hz hy, tab_eq_mul hx hy hz]
-  simp only [andB_eq, notB_eq, Bool.and_assoc]
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, O8.PA.ctNotB_eq, Bool.and_assoc]
 
 @[expose] noncomputable def tabsOf (N : Nat) (T : Nat → Nat) : Array Tab :=
   Array.ofFn (n := N) fun i => unpack 32 6 (T i.val)
@@ -122,7 +125,7 @@ theorem tabsOf_size (N : Nat) (T : Nat → Nat) : (tabsOf N T).size = N := by
 theorem tabsOf_get {N l : Nat} (T : Nat → Nat) (hl : l < N) :
     (tabsOf N T)[l]! = unpack 32 6 (T l) := by
   unfold tabsOf
-  exact getElem!_ofFn_lt (fun i : Fin N => unpack 32 6 (T i.val)) hl
+  exact GF2Type.SmithTypeE.LMod.collAux_ofFn_get (fun i : Fin N => unpack 32 6 (T i.val)) hl
 
 theorem hfE8OK_sq {m : Nat} {x y z : Tab} (h : hfE8OK m x y z = true) :
     (comp m x x == idTab m) = true ∧ (comp m y y == idTab m) = true ∧
@@ -169,7 +172,7 @@ theorem hfPairOK_of_tripK {N : Nat} {T : Nat → Nat} {a b c : Nat}
     (h : tripK N T a b c = true) :
     hfPairOK 32 (tabsOf N T) (unpack 32 6 a) (unpack 32 6 b) = true := by
   unfold tripK at h
-  simp only [strictB_app, andB_eq, Bool.and_eq_true, Nat.blt_eq] at h
+  simp only [CFSG.KS.Raw.strictB_eq, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq] at h
   obtain ⟨hi, hj, hk, he, ⟨hxa, hxb⟩, ⟨hya, hyb⟩, hza, hzb⟩ := h
   exact hfPairOK_of_ijk hT ha hb hi hj hk he hxa hxb hya hyb hza hzb
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.SUPairModel
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SUThreeTwoShape
 public import CFSG.GH74.QTGen4.Leaves.F112.PSU32Model
 import all CFSG.GH74.QTGen4.Leaves.F112.PSU32Model
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -45,35 +46,12 @@ theorem sG_mul_sF :
   simp only [mat_mul, OmegaData.sG, OmegaData.sF, OmegaData.sP, mat_suMk]
   exact mat_G_F o.hω o.h2
 
-theorem sF_sq : OmegaData.sF o ^ 2 = OmegaData.sP o :=
-  CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SUThreeTwoShape.sF_sq o
-
 end Group
 
 variable {Y : Type} [Group Y] [Finite Y]
 
 open Subgroup CFSG.ComponentClassification.AS76b
 open CFSG.AGLEmbedding.SUPair (Heis27 Heis27.of_card map_oUpperTwo)
-
-theorem sq_conj_S {H : Type*} [Group H] {S D F : H} (hFS : F * S = D * F)
-    (hFD : F * D = S ^ 2 * F) (hS : S ^ 3 = 1) : F ^ 2 * S * (F ^ 2)⁻¹ = S⁻¹ := by
-  have h1 : F * S * F⁻¹ = D := by rw [hFS]; group
-  have h2 : F * D * F⁻¹ = S ^ 2 := by rw [hFD]; group
-  have hS2 : S ^ 2 = S⁻¹ := by
-    rw [eq_inv_iff_mul_eq_one, ← pow_succ, hS]
-  calc F ^ 2 * S * (F ^ 2)⁻¹ = F * (F * S * F⁻¹) * F⁻¹ := by rw [sq]; group
-    _ = S⁻¹ := by rw [h1, h2, hS2]
-
-theorem sq_conj_D {H : Type*} [Group H] {S D F : H} (hFS : F * S = D * F)
-    (hFD : F * D = S ^ 2 * F) (hD : D ^ 3 = 1) : F ^ 2 * D * (F ^ 2)⁻¹ = D⁻¹ := by
-  have h1 : F * S * F⁻¹ = D := by rw [hFS]; group
-  have h2 : F * D * F⁻¹ = S ^ 2 := by rw [hFD]; group
-  have hD2 : D ^ 2 = D⁻¹ := by
-    rw [eq_inv_iff_mul_eq_one, ← pow_succ, hD]
-  calc F ^ 2 * D * (F ^ 2)⁻¹ = F * (F * D * F⁻¹) * F⁻¹ := by rw [sq]; group
-    _ = F * S ^ 2 * F⁻¹ := by rw [h2]
-    _ = (F * S * F⁻¹) ^ 2 := by rw [conj_pow]
-    _ = D⁻¹ := by rw [h1, hD2]
 
 
 open CFSG.GH74.QTGen4.Leaves.F112 CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SUThreeTwoShape in
@@ -159,10 +137,10 @@ theorem exists_qdata_of_su {T : Subgroup Y}
     apply hιinj
     rw [map_pow, map_one]
     exact h1
-  have hg2 : g ^ 2 = f ^ 2 := by rw [← map_pow, ← map_pow, sG_sq, sF_sq]
+  have hg2 : g ^ 2 = f ^ 2 := by rw [← map_pow, ← map_pow, sG_sq, LocalAnalysis.RankThreeTheoremC.KFactProofs.SUThreeTwoShape.sF_sq]
   have hgf : g * f * g⁻¹ = f⁻¹ := by
     have h1 : OmegaData.sG o * OmegaData.sF o * (OmegaData.sG o)⁻¹ = (OmegaData.sF o)⁻¹ := by
-      rw [sG_mul_sF, ← sF_sq]
+      rw [sG_mul_sF, ← LocalAnalysis.RankThreeTheoremC.KFactProofs.SUThreeTwoShape.sF_sq]
       have h4 := hF4
       calc OmegaData.sF o * OmegaData.sF o ^ 2 * OmegaData.sG o * (OmegaData.sG o)⁻¹ =
             OmegaData.sF o ^ 3 := by group

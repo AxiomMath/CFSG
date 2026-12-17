@@ -6,6 +6,12 @@ import CFSG.RankThree.PartTwo.Sec4.LThreePiProjInner
 import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiAct
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs_2
 
 public section
 
@@ -49,7 +55,7 @@ theorem false_of_commute_irreducible {τ : 𝕂} (hτ : τ ^ 3 = 1) (hτ1 : τ �
     set ν := τ ^ (k : ℕ) with hν
     set W : Submodule 𝕂 (Fin 3 → 𝕂) := LinearMap.ker (Matrix.toLin' (M - ν • 1)) with hW
     have hmemW : ∀ v, v ∈ W ↔ M *ᵥ v = ν • v := fun v => by
-      rw [hW, LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.sub_mulVec,
+      rw [hW, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec,
         Matrix.smul_mulVec ν (1 : Matrix (Fin 3) (Fin 3) 𝕂) v, Matrix.one_mulVec, sub_eq_zero]
     have hyM : (y : Matrix (Fin 3) (Fin 3) 𝕂) * M = M * y := by
       rw [hM, Matrix.mul_smul, Matrix.smul_mul, ← Units.val_mul, hys, Units.val_mul]
@@ -62,9 +68,9 @@ theorem false_of_commute_irreducible {τ : 𝕂} (hτ : τ ^ 3 = 1) (hτ1 : τ �
       rwa [hbot, Submodule.mem_bot] at hb0
     · apply hsZ
       have hMν : M = ν • 1 := by
-        apply Matrix.toLin'.injective
+        apply Matrix.mulVecLin_injective
         refine LinearMap.ext fun v => ?_
-        rw [Matrix.toLin'_apply, Matrix.toLin'_apply,
+        rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
           Matrix.smul_mulVec ν (1 : Matrix (Fin 3) (Fin 3) 𝕂) v, Matrix.one_mulVec]
         exact (hmemW v).mp (by rw [htop]; exact Submodule.mem_top)
       have hs : (s : Matrix (Fin 3) (Fin 3) 𝕂) = (μ * ν) • 1 := by
@@ -222,7 +228,7 @@ theorem swapNeg_conj_mul_ne {τ : 𝕂} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {y 
   simp [Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_three] at c00 c22
   have hdetY : Y.det ≠ 0 :=
     (y.isUnit.map (Matrix.detMonoidHom : Matrix (Fin 3) (Fin 3) 𝕂 →* 𝕂)).ne_zero
-  rcases eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 hlam3 with h1 | h1 | h1
+  rcases Sec4.cube_root_cases hτ hτ1 hlam3 with h1 | h1 | h1
   · exact hlam1' h1
   ·
     rw [h1] at e00 e02 e10 e11 e21 e22
@@ -340,7 +346,7 @@ theorem exists_heis_bar {a : G} {K : Subgroup G} (hK : K ∈ thetaComponentsAt 3
   have : Group.IsPerfect (projImage (slPi π 3 (p ^ f) 𝕂)) :=
     Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
   have hZ : Subgroup.center (K ⧸ aschbacherSolvableCore 3 K) = ⊥ :=
-    Sec13.center_eq_bot_of_mulEquiv e (center_projImage_eq_bot hF hq)
+    GorensteinWalter.center_eq_bot_of_mulEquiv e (center_projImage_eq_bot hF hq)
   set cb : K ⧸ aschbacherSolvableCore 3 K :=
     QuotientGroup.mk' (aschbacherSolvableCore 3 K) ⟨c, hcK⟩ with hcbdef
   obtain ⟨s, hs, hse⟩ := Subgroup.mem_map.mp (e cb).2
@@ -349,7 +355,7 @@ theorem exists_heis_bar {a : G} {K : Subgroup G} (hK : K ∈ thetaComponentsAt 3
   have hcb1 : cb ≠ 1 := by
     intro h1
     have h2 := CFSG.RankThree.injOn_mk_of_isPGroup Nat.prime_three
-      (isPGroup_zpowers_of_pow_three hc'3) (Subgroup.mem_zpowers _) (Subgroup.one_mem _)
+      (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hc'3) (Subgroup.mem_zpowers _) (Subgroup.one_mem _)
       (by rw [map_one]; exact h1)
     exact hc1 (congrArg Subtype.val h2)
   have hsH : s ∈ glPi π 3 (p ^ f) 𝕂 := slPi_le_glPi hπ hs
@@ -368,7 +374,7 @@ theorem exists_heis_bar {a : G} {K : Subgroup G} (hK : K ∈ thetaComponentsAt 3
     rw [hσdef, hcbdef, QuotientGroup.mk'_apply, Sec4.thetaQuotMulAut_mk]
     congr 1
     apply Subtype.ext
-    rw [Sec4.normalizerMonoidHom_apply_coe, hxc, mul_inv_cancel_right]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hxc, mul_inv_cancel_right]
   have h1 := hact' cb
   rw [hfix, ← hse] at h1
   have hysZ : y * s * y⁻¹ * s⁻¹ ∈ StatedScalars (Fin 3) 𝕂 := by
@@ -488,10 +494,10 @@ theorem exists_heis_bar {a : G} {K : Subgroup G} (hK : K ∈ thetaComponentsAt 3
   have hx₂3 : x₂ ^ 3 = 1 := by
     apply e.injective
     apply Subtype.ext
-    rw [map_pow, Subgroup.coe_pow, he₂, ← map_pow, conj_pow, cycThree_pow_three, mul_one,
+    rw [map_pow, Subgroup.coe_pow, he₂, ← map_pow, conj_pow, Sec13.RonanItem137PGL.cycThree_cube, mul_one,
       mul_inv_cancel, map_one, map_one, Subgroup.coe_one]
   have hFab : CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers cb ⊔ Subgroup.zpowers x₂) :=
-    Sec13.isElemAbelian_zpowers_sup hcb3 hx₂3 hcomm12
+    Hering129C.isElemAbelian_zpowers_sup_three hcb3 hx₂3 hcomm12
   have hF9 : Nat.card (Subgroup.zpowers cb ⊔ Subgroup.zpowers x₂ : Subgroup _) = 9 :=
     card_zpowers_sup_zpowers hx₂3 (orderOf_eq_prime hcb3 hcb1) hx₂n hcomm12.symm
   have key := transitive_of_normal_form hF hq

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.WP3Hyp51
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

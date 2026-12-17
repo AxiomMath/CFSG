@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCentralizerY
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCores
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotPositionBasic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,54 +19,13 @@ section Abstract
 
 variable {G : Type*} [Group G]
 
-theorem commutator_sup_le_of_commute {N T : Subgroup G} (hTN : T ≤ normalizer (N : Set G))
-    (hT : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a) : ⁅N ⊔ T, N ⊔ T⁆ ≤ N := by
-  have hdec : ∀ a ∈ N ⊔ T, ∃ t ∈ T, ∃ n ∈ N, a = t * n := by
-    intro a ha
-    rw [sup_comm] at ha
-    have ha' : a ∈ ((T ⊔ N : Subgroup G) : Set G) := ha
-    rw [coe_mul_of_left_le_normalizer_right T N hTN] at ha'
-    obtain ⟨t, ht, n, hn, rfl⟩ := ha'
-    exact ⟨t, ht, n, hn, rfl⟩
-  have hconj : ∀ t ∈ T, ∀ n ∈ N, t * n * t⁻¹ ∈ N := fun t ht n hn =>
-    (mem_normalizer_iff.1 (hTN ht) n).1 hn
-  rw [commutator_le]
-  intro a ha b hb
-  obtain ⟨t₁, ht₁, n₁, hn₁, rfl⟩ := hdec a ha
-  obtain ⟨t₂, ht₂, n₂, hn₂, rfl⟩ := hdec b hb
-  have e : ⁅t₁ * n₁, t₂ * n₂⁆ = (t₁ * n₁ * t₁⁻¹) * ((t₁ * t₂) * (n₂ * n₁⁻¹) * (t₁ * t₂)⁻¹) *
-      (⁅t₁, t₂⁆ * (t₂ * n₂⁻¹ * t₂⁻¹)) := by
-    simp only [commutatorElement_def]
-    group
-  have h12 : ⁅t₁, t₂⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2 (hT t₁ ht₁ t₂ ht₂)
-  rw [e, h12, one_mul]
-  exact mul_mem (mul_mem (hconj t₁ ht₁ n₁ hn₁)
-    (hconj _ (mul_mem ht₁ ht₂) _ (mul_mem hn₂ (inv_mem hn₁))))
-    (hconj t₂ ht₂ _ (inv_mem hn₂))
-
 theorem perfectCore_eq_of_le_sup [Finite G] {X N T : Subgroup G} (hNX : N ≤ X)
     (hN : ⁅N, N⁆ = N) (hXT : X ≤ N ⊔ T) (hTN : T ≤ normalizer (N : Set G))
     (hT : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a) : perfectCore X = N :=
   F4Pilot.perfectCore_eq_of_forall_le hNX hN fun Q hQX hQ => by
     rw [← hQ]
     exact (commutator_mono (hQX.trans hXT) (hQX.trans hXT)).trans
-      (commutator_sup_le_of_commute hTN hT)
-
-theorem mem_normalizer_closure_of_conj {S : Set G} {g : G}
-    (h1 : ∀ s ∈ S, g * s * g⁻¹ ∈ closure S) (h2 : ∀ s ∈ S, g⁻¹ * s * g ∈ closure S) :
-    g ∈ normalizer (closure S : Set G) := by
-  have key : ∀ x : G, (∀ s ∈ S, x * s * x⁻¹ ∈ closure S) →
-      ∀ n ∈ closure S, x * n * x⁻¹ ∈ closure S := by
-    intro x hx n hn
-    have hle : closure S ≤ (closure S).comap (MulAut.conj x).toMonoidHom :=
-      (closure_le _).2 fun s hs => hx s hs
-    exact hle hn
-  refine mem_normalizer_iff.2 fun n => ⟨fun hn => key g h1 n hn, fun hn => ?_⟩
-  have h2' : ∀ s ∈ S, g⁻¹ * s * g⁻¹⁻¹ ∈ closure S := fun s hs => by
-    rw [inv_inv]
-    exact h2 s hs
-  have := key g⁻¹ h2' _ hn
-  rwa [inv_inv, show g⁻¹ * (g * n * g⁻¹) * g = n by group] at this
+      (commutator_sup_le_of_comm hTN hT)
 
 end Abstract
 
@@ -191,7 +153,7 @@ theorem yTorus_le_normalizer [CharP K 2] :
   rw [hsup]
   intro m hm
   have hm' := mem_subgroupOf.1 hm
-  have hN := F4Pilot.mem_normalizer_sup
+  have hN := mem_normalizer_sup'
     (torus_inf_centralizer_le_normalizer_rootSpan_yRadicalRoots hm')
     (torus_inf_centralizer_le_normalizer_yLeviGL hm')
   rw [mem_normalizer_iff]

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S143WFin
 public import CFSG.Quasithin.EmptyFaithful.S143WNo
 public import CFSG.Quasithin.EmptyFaithful.S142Bridge
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -16,29 +17,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique CFSG.Quasithin.G11
 namespace SzPS8
 
 section Generic
-
-theorem relIndex_sup_of_le_normalizer {G : Type*} [Group G] [Finite G] {A B : Subgroup G}
-    (hAB : A ≤ Subgroup.normalizer (B : Set G)) :
-    A.relIndex (A ⊔ B) = A.relIndex B := by
-  set N := Subgroup.normalizer (B : Set G) with hN
-  have hBN : B ≤ N := Subgroup.le_normalizer
-  have : (B.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h1 : (B.subgroupOf N).relIndex (A.subgroupOf N ⊔ B.subgroupOf N) =
-      (B.subgroupOf N).relIndex (A.subgroupOf N) := Subgroup.relIndex_sup_right _ _
-  rw [← Subgroup.subgroupOf_sup hAB hBN, Subgroup.relIndex_subgroupOf (sup_le hAB hBN),
-    Subgroup.relIndex_subgroupOf hAB] at h1
-  have c1 := Subgroup.relIndex_mul_relIndex (A ⊓ B) A (A ⊔ B) inf_le_left le_sup_left
-  have c2 := Subgroup.relIndex_mul_relIndex (A ⊓ B) B (A ⊔ B) inf_le_right le_sup_right
-  have e1 : (A ⊓ B).relIndex A = B.relIndex A := by
-    rw [inf_comm]
-    exact Subgroup.inf_relIndex_right B A
-  have e2 : (A ⊓ B).relIndex B = A.relIndex B := Subgroup.inf_relIndex_right A B
-  rw [e1] at c1
-  rw [e2, h1] at c2
-  have hpos : B.relIndex A ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have := c1.trans c2.symm
-  rw [mul_comm (A.relIndex B)] at this
-  exact Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hpos) this
 
 variable {H S : Type*} [Group H] [Group S]
 
@@ -62,7 +40,7 @@ theorem mem_of_map_mem [Finite H] (ρ : H →* S) {T P : Subgroup H} [P.Normal] 
     ⟨hx.2, Subgroup.mem_comap.mpr (Subgroup.mem_map_of_mem ρ hx.1)⟩
   have hP₁P : P₁ ≤ P := inf_le_left
   have hodd : ¬ 2 ∣ (T ⊓ P).relIndex P := by
-    rw [Subgroup.inf_relIndex_right, ← relIndex_sup_of_le_normalizer
+    rw [Subgroup.inf_relIndex_right, ← relIndex_sup_eq_relIndex
       (Subgroup.le_normalizer_of_normal : T ≤ Subgroup.normalizer (P : Set H))]
     exact fun hd => hTi (hd.trans (Subgroup.relIndex_dvd_index_of_le le_sup_left))
   have hmul := Subgroup.relIndex_mul_relIndex (T ⊓ P) P₁ P hQ hP₁P
@@ -78,23 +56,6 @@ theorem mem_of_map_mem [Finite H] (ρ : H →* S) {T P : Subgroup H} [P.Normal] 
     change ((T ⊓ P).subgroupOf P₁).index = 1
     rw [hn, hn0, pow_zero]
   exact (Subgroup.relIndex_eq_one.mp h1 ⟨hp, Subgroup.mem_comap.mpr hpT⟩).1
-
-theorem relIndex_eq_map (ρ : H →* S) {T₀ K : Subgroup H} (hTK : T₀ ≤ K)
-    (hker : ∀ k ∈ K, ρ k = 1 → k ∈ T₀) :
-    T₀.relIndex K = (T₀.map ρ).relIndex (K.map ρ) := by
-  have h1 : ((T₀.map ρ).comap ρ).relIndex K = (T₀.map ρ).relIndex (K.map ρ) :=
-    Subgroup.relIndex_comap (T₀.map ρ) ρ K
-  rw [← h1]
-  have h2 : ((T₀.map ρ).comap ρ) ⊓ K = T₀ := by
-    apply le_antisymm
-    · rintro x ⟨hx1, hx2⟩
-      obtain ⟨t, htT, htx⟩ := Subgroup.mem_map.mp (Subgroup.mem_comap.mp hx1)
-      have : t⁻¹ * x ∈ T₀ := hker _ (K.mul_mem (K.inv_mem (hTK htT)) hx2) (by
-        rw [map_mul, map_inv, htx, inv_mul_cancel])
-      simpa using T₀.mul_mem htT this
-    · intro x hx
-      exact ⟨Subgroup.mem_comap.mpr (Subgroup.mem_map_of_mem ρ hx), hTK hx⟩
-  conv_rhs => rw [← Subgroup.inf_relIndex_right, h2]
 
 end Generic
 
@@ -169,7 +130,7 @@ theorem fix_of_overgroup_N (h : Hyp1281Two G T M L) (hU : ¬ IsMulCommutative �
     exact T₀.mul_mem ht (hS k' hk'.1 hρk')
   have hidx0 : T₀.relIndex K0 = (D.img T).relIndex J := by
     rw [relIndex_eq_map ρ hTK hkerK, hK0, Subgroup.map_sup, hmapT, hmapK]
-    refine relIndex_sup_of_le_normalizer ?_
+    refine relIndex_sup_eq_relIndex ?_
     intro t ht
     rw [Subgroup.mem_normalizer_iff]
     intro j

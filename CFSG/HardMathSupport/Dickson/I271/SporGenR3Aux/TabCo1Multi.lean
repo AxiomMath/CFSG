@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.SimpleLeaf
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.ShapeMulti
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -62,12 +63,6 @@ theorem normalizes_of_gen {T : Set G} {s : G} {R : Subgroup G} (hR : R = Subgrou
     (fun t ht => by simpa using h2 t ht) x hx
   simpa using this
 
-theorem normalSubgroupOf_of_conj_aux {C L : Subgroup G}
-    (hLn : ∀ g ∈ C, ∀ l ∈ L, g * l * g⁻¹ ∈ L) : (L.subgroupOf C).Normal :=
-  ⟨fun x hx g => by
-    rw [Subgroup.mem_subgroupOf] at hx ⊢
-    exact hLn g.1 g.2 x hx⟩
-
 end Conj
 
 section Constrained
@@ -123,7 +118,7 @@ theorem pConstrainedShape_of_data {p n : ℕ} (P : Subgroup G) [Finite P] (z t�
     exact (hnorm' g hg).1 r hr
   have : Finite ↥R := Finite.of_injective (Subgroup.inclusion (hRC.trans hCP))
     (Subgroup.inclusion_injective _)
-  refine pConstrainedShape_of_normal_pgroup hRC (normalSubgroupOf_of_conj_aux hconj)
+  refine pConstrainedShape_of_normal_pgroup hRC (subgroupOf_normal_of_conj hconj)
     (IsPGroup.of_card hR) ?_
   · intro x hx
     obtain ⟨hx1, hx2⟩ := Subgroup.mem_inf.1 hx
@@ -151,7 +146,7 @@ theorem glaPComponent_of_subnormal_quasisimple {p : ℕ} {C L : Subgroup Q}
     have e2 : ↥(L.subgroupOf C) ≃*
         ↥((L.subgroupOf C).map (QuotientGroup.mk' (GLAPPrimeCore p ↥C))) :=
       Subgroup.equivMapOfInjective _ _ hinj
-    exact isQuasisimple_of_mulEquiv' (e1.symm.trans e2) hLq
+    exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (e1.symm.trans e2) hLq
   · intro J hJ _ heq
     have h1 : J.subgroupOf C = L.subgroupOf C := Subgroup.map_injective hinj heq
     have h2 : J ⊓ C = L ⊓ C := Subgroup.subgroupOf_inj.1 h1
@@ -172,7 +167,7 @@ theorem glaPPrimeCore_eq_bot_of_two_subnormal {p : ℕ} (hp : p.Prime) {C L₁ L
     have hLC : L ≤ C := hL.le
     have e1 : ↥(L.subgroupOf C) ≃* ↥L := Subgroup.subgroupOfEquivOfLe hLC
     have hq1 : CFSG.Open.IsQuasisimple ↥(L.subgroupOf C) :=
-      isQuasisimple_of_mulEquiv' e1.symm hq
+      RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e1.symm hq
     have hq' : CFSG.IsQuasisimple ↥(L.subgroupOf C) :=
       ⟨⟨hq1.1⟩, hq1.2,
         CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian _ hq1⟩
@@ -281,9 +276,9 @@ theorem multiShapeAt_of_two_components {p : ℕ} (hp : p.Prime) (hp2 : 2 < p)
     (hR₂ : Rk (PQuot p L₂)) : MultiShapeAt p Good Rk t := by
   set C : Subgroup Q := Subgroup.centralizer ({t} : Set Q) with hC
   have hE : IsSubnormal E C :=
-    IsSubnormal.step hEC (normalSubgroupOf_of_conj_aux hEn) (IsSubnormal.refl C)
-  have hs₁ : IsSubnormal L₁ C := IsSubnormal.step h₁E (normalSubgroupOf_of_conj_aux h₁n) hE
-  have hs₂ : IsSubnormal L₂ C := IsSubnormal.step h₂E (normalSubgroupOf_of_conj_aux h₂n) hE
+    IsSubnormal.step hEC (subgroupOf_normal_of_conj hEn) (IsSubnormal.refl C)
+  have hs₁ : IsSubnormal L₁ C := IsSubnormal.step h₁E (subgroupOf_normal_of_conj h₁n) hE
+  have hs₂ : IsSubnormal L₂ C := IsSubnormal.step h₂E (subgroupOf_normal_of_conj h₂n) hE
   have hcore := glaPPrimeCore_eq_bot_of_two_subnormal hp hs₁ hs₂ hq₁ hq₂ hp₁ hp₂ hcent
   refine Or.inr ⟨[L₁, L₂], by simpa using hp2, fun J hJ => ?_, fun J hJ => ?_⟩
   · rcases eq_or_of_glaPComponent_two hp hs₁ hs₂ hq₁ hq₂ hcore hcent hJ with rfl | rfl <;> simp
@@ -293,20 +288,6 @@ theorem multiShapeAt_of_two_components {p : ℕ} (hp : p.Prime) (hp2 : 2 < p)
 end TwoComp
 
 section TwoSubtype
-
-theorem isQuasisimpleOpen_of_simple_nonab {J : Type} [Group J] [IsSimpleGroup J]
-    (hnab : ∃ a b : J, a * b ≠ b * a) : CFSG.Open.IsQuasisimple J := by
-  have hZ : Subgroup.center J = ⊥ := center_eq_bot_of_simple_nonab hnab
-  refine ⟨?_, ((QuotientGroup.quotientMulEquivOfEq hZ).trans
-    QuotientGroup.quotientBot).isSimpleGroup⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator J) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have h1 : ⁅a, b⁆ = 1 := by
-      rw [← Subgroup.mem_bot, ← h]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    exact hab (commutatorElement_eq_one_iff_mul_comm.1 h1)
-  · exact h
 
 variable {G : Type} [Group G]
 
@@ -383,12 +364,12 @@ theorem multiShapeAt_of_subgroup_data_two {p : ℕ} (hp : p.Prime) (hp2 : 2 < p)
     intro a b hab
     have h1 := congrArg Subtype.val hab
     exact Subtype.ext (Subtype.ext h1)
-  have hcore₁ : GLAPPrimeCore p ↥L₁' = ⊥ := glaPPrimeCore_eq_bot_of_simple hp hp₁'
-  have hcore₂ : GLAPPrimeCore p ↥L₂' = ⊥ := glaPPrimeCore_eq_bot_of_simple hp hp₂'
-  have hZ₁ : Subgroup.center ↥L₁' = ⊥ := center_eq_bot_of_simple_nonab hnab₁'
-  have hZ₂ : Subgroup.center ↥L₂' = ⊥ := center_eq_bot_of_simple_nonab hnab₂'
+  have hcore₁ : GLAPPrimeCore p ↥L₁' = ⊥ := MovingAround.OmegaFacts.pPrimeCore_eq_bot_of_simple hp hp₁'
+  have hcore₂ : GLAPPrimeCore p ↥L₂' = ⊥ := MovingAround.OmegaFacts.pPrimeCore_eq_bot_of_simple hp hp₂'
+  have hZ₁ : Subgroup.center ↥L₁' = ⊥ := center_eq_bot_of_nonabelian hnab₁'
+  have hZ₂ : Subgroup.center ↥L₂' = ⊥ := center_eq_bot_of_nonabelian hnab₂'
   exact multiShapeAt_of_two_components hp hp2 E' L₁' L₂' hEC' hEn' h₁E' h₂E' h₁n' h₂n'
-    (isQuasisimpleOpen_of_simple_nonab hnab₁') (isQuasisimpleOpen_of_simple_nonab hnab₂') hp₁' hp₂'
+    (LocalAnalysis.UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hnab₁') (LocalAnalysis.UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hnab₂') hp₁' hp₂'
     hcent'
     (hGood _ _ ((pSimpleEquivSelf L₁' hcore₁ hZ₁).trans eL₁).symm hG₁)
     (hRk _ _ ((pQuotEquivSelf L₁' hcore₁).trans eL₁).symm hR₁)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsL2Plane
 public import CFSG.GH74.Uniqueness.Bender.Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public noncomputable section
 
@@ -125,8 +127,8 @@ theorem core_eight (hF : Nat.card F = 8) {g : PSL2 F}
     · exact h
     · exact absurd (h ▸ h1) hT3
   have hHcard : Nat.card ↥(T ⊔ Subgroup.zpowers g) = Nat.card T * 3 := by
-    rw [CFSG.GH74.Uniqueness.Bender.card_sup_eq_mul_of_le_normalizer (A := T)
-      (B := Subgroup.zpowers g) hnormer hdisj, Nat.card_zpowers, hgord]
+    rw [LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot (H := T)
+      (K := Subgroup.zpowers g) hnormer hdisj, Nat.card_zpowers, hgord]
   have hgH : g ∈ T ⊔ Subgroup.zpowers g := Subgroup.mem_sup_right (Subgroup.mem_zpowers g)
   have h3H : 3 ∣ Nat.card ↥(T ⊔ Subgroup.zpowers g) := ⟨Nat.card T, by rw [hHcard]; ring⟩
   have hcycT2 : Nat.card T = 2 → IsCyclic ↥(T ⊔ Subgroup.zpowers g) := fun hT2 =>
@@ -232,7 +234,7 @@ theorem autLTwoEightBalance_holds : AutLTwoEightBalance := by
     let f : A →* (K ≃+* K) :=
       (SemidirectProduct.rightHom : PGammaL2 K →* (K ≃+* K)).comp
         ((φ : MulAut S ≃* PGammaL2 K).toMonoidHom.comp A.subtype)
-    have hcardA := card_eq_card_ker_mul_card_range' f
+    have hcardA := orth_card_eq_ker_mul_range f
     have hr : Nat.card f.range ≤ 3 := by
       refine card_le_three_of_cube_ringAut f.range ?_
       rintro _ ⟨x, rfl⟩

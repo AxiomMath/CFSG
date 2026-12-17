@@ -4,6 +4,10 @@ public import CFSG.GH74.GLS.Stage4.T2RemProofL
 public import CFSG.GH74.GLS.Stage4.T2RemProofAut
 public import CFSG.GH74.GLS.Stage4.T2RemProofAut3
 public import CFSG.GH74.GLS.Stage4.T2RemProofSwap
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -28,12 +32,12 @@ theorem exists_big_two_subgroup (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁
   have hzK₂ : Subgroup.zpowers z ≤ K₂ := (Subgroup.zpowers_le).2 hSet.z_mem₂
   have hQ2 : IsPGroup 2 ↥(P ⊔ Subgroup.zpowers z) := by
     intro g
-    obtain ⟨p, hp, w, hw, hg⟩ := (mem_sup_iff_of_comm (K₁ := P) (K₂ := Subgroup.zpowers z)
+    obtain ⟨p, hp, w, hw, hg⟩ := (mem_sup_iff_of_comm' (K₁ := P) (K₂ := Subgroup.zpowers z)
       (fun x hx y hy => hSet.comm x (hP.le hx) y (hzK₂ hy)) g).1 g.2
     obtain ⟨k, hk⟩ := hP.isPGroup ⟨p, hp⟩
     have hk' : p ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
     have hw2 : w * w = 1 := by
-      rcases t2C_zpowers_cases hzz hw with h | h
+      rcases zpowers_cases hzz hw with h | h
       · rw [h, one_mul]
       · rw [h]; exact hzz
     refine ⟨k + 1, ?_⟩
@@ -184,7 +188,7 @@ theorem normalizes_K (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂) {t :
     ((Subgroup.map_subtype_le _ : oPrimeResidualOf 2 (centralizer ({z} : Set G)) ≤
       centralizer ({z} : Set G)) htC)
   have hK : ∀ x ∈ K₁ ⊔ K₂, t * x * t⁻¹ ∈ K₁ ⊔ K₂ :=
-    conj_mem_of_relIndex_two hSet.le_residual hSet.index_two t htC
+    sec5p510_E_normal hSet.le_residual hSet.index_two t htC
   have hK' : ∀ x ∈ K₁ ⊔ K₂, t⁻¹ * x * t ∈ K₁ ⊔ K₂ := by
     intro x hx
     have := hK x hx
@@ -220,7 +224,7 @@ theorem normalizes_K (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂) {t :
     calc t * y * t⁻¹ * k = t * (y * (t⁻¹ * k * t)) * t⁻¹ := by group
       _ = t * ((t⁻¹ * k * t) * y) * t⁻¹ := by rw [← h1]
       _ = k * (t * y * t⁻¹) := by group
-  obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm hSet.comm _).1 hyK
+  obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm' hSet.comm _).1 hyK
   have haz : a ∈ Subgroup.zpowers z := by
     refine hC.Z₁ a ha (fun k' hk' => ?_)
     have h1 := hcomm' k' hk'

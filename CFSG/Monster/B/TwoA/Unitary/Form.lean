@@ -11,6 +11,7 @@ public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -57,12 +58,8 @@ theorem hU_smul_right (c : F4) (s t : V6) : hU s (c • t) = bar c * hU s t := b
 
 @[simp] theorem hU_zero_right (s : V6) : hU s 0 = 0 := by simp [hU_eq_sum]
 
-theorem bar_sum' {ι : Type*} (S : Finset ι) (f : ι → F4) :
-    bar (∑ i ∈ S, f i) = ∑ i ∈ S, bar (f i) :=
-  CFSG.Monster.B.Classical.UnitarySix.bar_sum S f
-
 theorem hU_swap (s t : V6) : hU t s = bar (hU s t) := by
-  rw [hU, hU, bar_sum']
+  rw [hU, hU, Classical.UnitarySix.bar_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [bar_add, bar_mul, bar_mul, bar_bar, bar_bar]
   ring
@@ -111,7 +108,7 @@ theorem hU_eq_dotProduct (s t : V6) : hU s t = s ⬝ᵥ (hGram *ᵥ barV t) := b
   · simp
 
 theorem hU_barV (s t : V6) : hU (barV s) (barV t) = bar (hU s t) := by
-  rw [hU_eq_sum, hU_eq_sum, bar_sum']
+  rw [hU_eq_sum, hU_eq_sum, Classical.UnitarySix.bar_sum]
   exact Finset.sum_congr rfl fun i _ => by rw [bar_mul]; rfl
 
 @[expose] def barHom : F4 →+* F4 where
@@ -190,13 +187,11 @@ theorem mem_SUh_iff_gram {A : GL (Fin 6) F4} :
   · rw [← hU_vecMul, h, hU_eq_dotProduct]
   · rw [hU_vecMul, h, hU_eq_dotProduct]
 
-theorem pow_six_eq_one : ∀ c : F4, c ≠ 0 → c ^ 6 = 1 := by decide
-
 theorem scalar_mem_SUh (c : F4ˣ) : GeneralLinearGroup.scalar (Fin 6) c ∈ SUh := by
   refine ⟨?_, fun s t => ?_⟩
   · rw [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, det_diagonal, Finset.prod_const,
       Finset.card_univ, Fintype.card_fin]
-    exact pow_six_eq_one _ c.ne_zero
+    exact Fischer.unit_pow_six _ c.ne_zero
   · rw [GeneralLinearGroup.coe_scalar]
     have hv : ∀ x : V6, x ᵥ* Matrix.scalar (Fin 6) (c : F4) = (c : F4) • x := fun x => by
       funext j
@@ -297,14 +292,12 @@ theorem frobQ_mul_self : frobQ * frobQ = 1 := by
 
 @[expose] def frobPowQ (ε : ZMod 2) : MulAut (SUh ⧸ Zh) := if ε = 0 then 1 else frobQ
 
-theorem zmod2_cases' : ∀ z : ZMod 2, z = 0 ∨ z = 1 := by decide
-
 theorem frobPowQ_zero : frobPowQ 0 = 1 := ite_eq_left rfl
 
 theorem frobPowQ_one : frobPowQ 1 = frobQ := ite_eq_right (by decide)
 
 theorem frobPowQ_add (x y : ZMod 2) : frobPowQ (x + y) = frobPowQ x * frobPowQ y := by
-  rcases zmod2_cases' x with rfl | rfl <;> rcases zmod2_cases' y with rfl | rfl
+  rcases CFSG.zmod2_cases x with rfl | rfl <;> rcases CFSG.zmod2_cases y with rfl | rfl
   · rw [add_zero, frobPowQ_zero, mul_one]
   · rw [zero_add, frobPowQ_zero, one_mul]
   · rw [add_zero, frobPowQ_zero, mul_one]

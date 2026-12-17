@@ -69,7 +69,7 @@ theorem mem_pCoreOf_of_comm_mem {H Z : Subgroup G} (hH : CharTwo H) (hZ2 : IsPGr
     rw [e, ← hZc ζ hζ g hg, mul_inv_cancel_right]
     exact hζ
   have hHC : H ≤ Subgroup.normalizer (C : Set G) := fun g hg =>
-    B6.mem_normalizer_of_forall_mem (key g hg) fun c hc => by
+    r5e_mem_normalizer_of_conj (key g hg) fun c hc => by
       have := key g⁻¹ (H.inv_mem hg) c hc
       rwa [inv_inv] at this
   have hodd : ∀ c ∈ C, Odd (orderOf c) → c = 1 := by
@@ -131,7 +131,7 @@ theorem mem_pCoreOf_of_comm_mem {H Z : Subgroup G} (hH : CharTwo H) (hZ2 : IsPGr
       exact Nat.mul_div_cancel_left m (by positivity)
     have h1 := hodd _ hck (hord ▸ hm)
     exact Subtype.ext (by rw [Subgroup.coe_pow, Subgroup.coe_one]; exact h1)
-  exact le_pCoreOf_of_normalizes hCH hHC hC2 (hmemC.mpr ⟨hx, hxc⟩)
+  exact GroupTheory.le_pCoreOf_of_le_normalizer' hCH hHC hC2 (hmemC.mpr ⟨hx, hxc⟩)
 
 theorem comm_mem_blockU_of_mem_pCoreOf {H K₀ : Subgroup G} (hK₀H : K₀ ≤ H) (hK₀p : ⁅K₀, K₀⁆ = K₀)
     {x : G} (hxO : x ∈ pCoreOf 2 H) (hxK₀ : x ∈ Subgroup.normalizer (K₀ : Set G)) :
@@ -153,7 +153,7 @@ theorem comm_mem_blockU_of_mem_pCoreOf {H K₀ : Subgroup G} (hK₀H : K₀ ≤ 
         have := (Subgroup.mem_normalizer_iff.mp (hOH (hK₀H (K₀.inv_mem hk))) x).mp hxO
         simpa using this
       exact (pCoreOf 2 H).mul_mem hkx ((pCoreOf 2 H).inv_mem hxO)
-  refine le_pCoreOf_of_normalizes inf_le_left (fun k' hk' => ?_) (hO2.to_le inf_le_right) hmem
+  refine GroupTheory.le_pCoreOf_of_le_normalizer' inf_le_left (fun k' hk' => ?_) (hO2.to_le inf_le_right) hmem
   exact Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hk', hOH (hK₀H hk')⟩
 
 end General
@@ -248,7 +248,7 @@ theorem false_of_comm_mem_of_fixed (h1222 : Stmt12_2_2)
     A4.isSylowTwoOf_inf_normal hsylH le_sup_left (sup_le Subgroup.le_normalizer hTK₀)
   let ρ : ↥K₀ →* MulAut ↥A := (conjAct A).comp (Subgroup.inclusion hK₀A)
   have hρ : ∀ (g : ↥K₀) (u : ↥A), ((ρ g u : ↥A) : G) = g * u * (g : G)⁻¹ := fun g u =>
-    InternalSec.coe_conjAct_apply _ u
+    Ch4.G2Ru.conjAct_apply_coe _ u
   let δ : ↥K₀ → ↥A := fun k => ⟨(k : G)⁻¹ * S.a * k * S.a⁻¹, hcomm k k.2⟩
   have hδ : ∀ g h, δ (g * h) = ρ h⁻¹ (δ g) * δ h := by
     intro g h

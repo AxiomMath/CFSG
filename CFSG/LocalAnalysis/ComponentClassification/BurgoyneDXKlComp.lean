@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXKlData
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOCentFix
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -10,7 +11,6 @@ namespace CFSG.ComponentClassification.Burgoyne.DX.Kl
 open Module Matrix CFSG Subgroup CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 open CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.TBLit
 open CFSG.ComponentClassification.Burgoyne.O CFSG.ComponentClassification.Burgoyne.Proj
-open CFSG.ComponentClassification.Burgoyne.PSL (commutatorElement_mul_mem_center)
 open scoped commutatorElement
 
 variable {K : Type} [Field K] {d : ℕ}
@@ -104,7 +104,7 @@ theorem false_of_k2_isoCent [Finite K] (hK : ringChar K ≠ 2) {R : GL (Fin d) K
     obtain ⟨m₁, hm₁, z₁, hz₁, e₁⟩ := hlift a ha
     obtain ⟨m₂, hm₂, z₂, hz₂, e₂⟩ := hlift b hb
     have e : ⁅(⟨a, hNH ha⟩ : H), ⟨b, hNH hb⟩⁆ = ⁅m₁, m₂⁆ := by
-      rw [e₁, e₂, commutatorElement_mul_mem_center m₁ m₂ hz₁ hz₂]
+      rw [e₁, e₂, comm_mul_central m₁ m₂ hz₁ hz₂]
     have e' := congrArg Subtype.val e
     change ⁅a, b⁆ = ⁅(m₁ : GL (Fin d) K), (m₂ : GL (Fin d) K)⁆ at e'
     rw [e', ← hd.perf]

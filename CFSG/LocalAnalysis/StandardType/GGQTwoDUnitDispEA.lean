@@ -80,25 +80,6 @@ theorem qtwoDB40_contra {Γ : Type} [Group Γ] [Finite Γ] (hΓ : Nat.card Γ �
   exact (by norm_num : ¬ (645120 ∣ 2903040)) (hdvd.trans hΓ)
 
 
-private theorem qtwoDB40_ker_conj (L' : Type) [Group L'] :
-    (MulAut.conj : L' →* MulAut L').ker = Subgroup.center L' := by
-  ext g
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h x
-    have hx : g * x * g⁻¹ = x := by
-      have := congrArg (fun f : MulAut L' => f x) h
-      simpa [MulAut.conj_apply] using this
-    have hthis : g * x = x * g := by
-      calc g * x = g * x * g⁻¹ * g := by group
-        _ = x * g := by rw [hx]
-    exact hthis.symm
-  · intro h
-    ext x
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    rw [← h x]
-    group
-
 private theorem qtwoDB40_equiv_E7 {R : Type} [Group R]
     (h : GGHasLabel (⟨.E7, 0, 1⟩ : LargeEvenLabel) R) :
     ∃ (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = 2 ∧
@@ -139,7 +120,7 @@ private theorem qtwoDB40_frame_aut {K : Type} [Field K] [Finite K] (hK : Nat.car
   obtain ⟨π, φ, hπs, hπk, hπi⟩ := FrameRoute.tmStruct_concrete (τ := .E7) (d := 6) (K := K)
     (Or.inl rfl) TableBExcTwo.frameE7 rfl TableBExcTwoFusion.frameE7_reflections
     TableBExc.Three.cartan_symm_E7
-    (TableBExc.isUnit_det_cartan_of_eq Nat.prime_three CFSG.StandardType.det_cartan_E7
+    (TableBExc.isUnit_det_cartan_of_eq Nat.prime_three CFSG.LieType.Chevalley.det_cartan_E7
       (by norm_num)) hK (TableBExcTwoTB.centralizer_tE_frameE7 hK)
   have hAutT_eq : ggAutomizer (⊤ : Subgroup ↥(adjointGroup .E7 K)) T =
       T.normalizerMonoidHom.range := by
@@ -151,7 +132,7 @@ private theorem qtwoDB40_frame_aut {K : Type} [Field K] [Finite K] (hK : Nat.car
     · rintro ⟨g, hg⟩
       refine ⟨g, Subgroup.mem_top _, g.2, fun b => ?_⟩
       rw [← hg]
-      exact CFSG.StandardType.normalizerMonoidHom_apply_coe g.2 b
+      exact GGRootNorm.coe_normalizerMonoidHom g.2 b
   have hker : T.normalizerMonoidHom.ker =
       T.subgroupOf (Subgroup.normalizer (T : Set _)) := by
     ext g
@@ -164,7 +145,7 @@ private theorem qtwoDB40_frame_aut {K : Type} [Field K] [Finite K] (hK : Nat.car
         have h1 : (g : ↥(adjointGroup .E7 K)) * y * (g : ↥(adjointGroup .E7 K))⁻¹ = y := by
           have h := congrArg (fun f : MulAut ↥T =>
             ((f ⟨y, hy⟩ : ↥T) : ↥(adjointGroup .E7 K))) hg
-          simpa [CFSG.StandardType.normalizerMonoidHom_apply_coe] using h
+          simpa [GGRootNorm.coe_normalizerMonoidHom] using h
         have h2 : (g : ↥(adjointGroup .E7 K)) * y = y * (g : ↥(adjointGroup .E7 K)) := by
           calc (g : ↥(adjointGroup .E7 K)) * y =
                 (g : ↥(adjointGroup .E7 K)) * y * (g : ↥(adjointGroup .E7 K))⁻¹ *
@@ -175,7 +156,7 @@ private theorem qtwoDB40_frame_aut {K : Type} [Field K] [Finite K] (hK : Nat.car
     · intro hg
       refine MulEquiv.ext fun y => ?_
       apply Subtype.ext
-      rw [CFSG.StandardType.normalizerMonoidHom_apply_coe]
+      rw [GGRootNorm.coe_normalizerMonoidHom]
       have hc := Subgroup.mem_centralizer_iff.mp (hcentT.ge hg)
         (y : ↥(adjointGroup .E7 K)) y.2
       rw [← hc]

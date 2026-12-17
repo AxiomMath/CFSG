@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.Uniqueness.Lemma31gh
 public import CFSG.GH74.Uniqueness.Prop35
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -58,13 +63,13 @@ theorem conjugate_pPrimeCoreIn_le [Finite X] {D : Subgroup X} {g : X}
     Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
   apply le_pPrimeCoreIn (D := D)
   · intro x hx
-    rw [mem_conjugate_iff] at hx
+    rw [Bender.mem_conjugate_iff_mul_inv] at hx
     have := pPrimeCoreIn_le D hx
     exact (hD x).mpr this
   · intro d hd
     rw [Subgroup.mem_normalizer_iff]
     intro x
-    rw [mem_conjugate_iff, mem_conjugate_iff]
+    rw [Bender.mem_conjugate_iff_mul_inv, Bender.mem_conjugate_iff_mul_inv]
     have hgd : g * d * g⁻¹ ∈ D := (hD d).mp hd
     have hn := Subgroup.mem_normalizer_iff.mp (pPrimeCoreIn_normalizes D hgd) (g * x * g⁻¹)
     have e : g * (d * x * d⁻¹) * g⁻¹ = (g * d * g⁻¹) * (g * x * g⁻¹) * (g * d * g⁻¹)⁻¹ := by group
@@ -81,14 +86,14 @@ theorem mem_normalizer_pPrimeCoreIn [Finite X] {D : Subgroup X} {t : X}
   constructor
   · intro hx
     have := conjugate_pPrimeCoreIn_le ht' (x := t * x * t⁻¹)
-    rw [mem_conjugate_iff] at this
+    rw [Bender.mem_conjugate_iff_mul_inv] at this
     apply this
     have e : t⁻¹ * (t * x * t⁻¹) * t⁻¹⁻¹ = x := by group
     rw [e]
     exact hx
   · intro hx
     have := conjugate_pPrimeCoreIn_le ht (x := x)
-    rw [mem_conjugate_iff] at this
+    rw [Bender.mem_conjugate_iff_mul_inv] at this
     exact this hx
 
 end PPrimeCoreIn
@@ -96,43 +101,6 @@ end PPrimeCoreIn
 section Involutions
 
 variable {X : Type} [Group X]
-
-theorem mul_self_of_orderOf_eq_two {t : X} (ht : orderOf t = 2) : t * t = 1 := by
-  rw [← sq, ← ht, pow_orderOf_eq_one]
-
-theorem mem_of_mul_self_mem_of_odd_orderOf {K : Subgroup X} {x : X} (hodd : Odd (orderOf x))
-    (hx : x * x ∈ K) : x ∈ K := by
-  obtain ⟨m, hm⟩ := hodd
-  have : (x * x) ^ (m + 1) = x := by
-    rw [← sq, ← pow_mul, show 2 * (m + 1) = (2 * m + 1) + 1 by ring, pow_succ, ← hm,
-      pow_orderOf_eq_one, one_mul]
-  rw [← this]
-  exact K.pow_mem hx (m + 1)
-
-theorem mem_normalizer_inf {A B : Subgroup X} {t : X} (hA : t ∈ normalizer (A : Set X))
-    (hB : t ∈ normalizer (B : Set X)) : t ∈ normalizer ((A ⊓ B : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  simp only [Subgroup.mem_inf]
-  rw [hA x, hB x]
-
-theorem orderOf_conj_eq {t : X} (ht : orderOf t = 2) (a : X) : orderOf (a * t * a⁻¹) = 2 := by
-  have := orderOf_injective (MulAut.conj a).toMonoidHom (MulAut.conj a).injective t
-  simpa [MulAut.conj_apply, ht] using this
-
-theorem mul_self_mem_of_mem_sup_zpowers {W : Subgroup X} {t : X} (ht : t * t = 1)
-    (htW : t ∈ normalizer (W : Set X)) {q : X} (hq : q ∈ W ⊔ zpowers t) : q * q ∈ W := by
-  have hnormW : ∀ x ∈ W, t * x * t⁻¹ ∈ W := fun x hx =>
-    (Subgroup.mem_normalizer_iff.mp htW x).mp hx
-  rcases mem_sup_zpowers_of_involution ht hnormW hq with hqW | hqtW
-  · exact W.mul_mem hqW hqW
-  · obtain ⟨w, hw, rfl⟩ : ∃ w ∈ W, q = w * t⁻¹ := ⟨q * t, hqtW, by group⟩
-    have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-    have e : w * t⁻¹ * (w * t⁻¹) = w * (t * w * t⁻¹) := by
-      rw [hti]
-      group
-    rw [e]
-    exact W.mul_mem hw (hnormW w hw)
 
 end Involutions
 
@@ -163,7 +131,7 @@ theorem IsZStarIn.restrict {A W : Subgroup X} {t : X} (ht2 : t * t = 1) (h : IsZ
   · exact Odd.of_dvd_nat hNodd (Subgroup.card_dvd_of_le inf_le_left)
   · intro m hm
     refine Subgroup.mem_inf.mpr ⟨hN m (hsupA hm), ?_⟩
-    rcases mem_sup_zpowers_of_involution ht2 hnormW hm with hmW | hmtW
+    rcases mem_sup_cases ht2 hnormW hm with hmW | hmtW
     · have : m * t * m⁻¹ * t⁻¹ = m * (t * m⁻¹ * t⁻¹) := by group
       rw [this]
       exact W.mul_mem hmW (hnormW m⁻¹ (W.inv_mem hmW))
@@ -188,7 +156,7 @@ theorem commutator_mem_pPrimeCoreIn {W : Subgroup X} {t : X}
   have hle : N ⊓ W ≤ pPrimeCoreIn W := by
     apply le_pPrimeCoreIn inf_le_right
     · intro w hw
-      exact mem_normalizer_inf (hAN (Subgroup.mem_sup_left hw)) (Subgroup.le_normalizer hw)
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hAN (Subgroup.mem_sup_left hw)) (Subgroup.le_normalizer hw)
     · exact Odd.of_dvd_nat hNodd (Subgroup.card_dvd_of_le inf_le_left)
   exact hle (Subgroup.mem_inf.mpr ⟨hN d hdA, hnW⟩)
 
@@ -197,7 +165,7 @@ theorem exists_mul_centralizer {A N : Subgroup X} {t : X} (ht : orderOf t = 2) (
     (htN : t ∈ normalizer (N : Set X))
     (hNodd : Odd (Nat.card N)) (hcomm : ∀ a ∈ A, a * t * a⁻¹ * t⁻¹ ∈ N) {a : X} (ha : a ∈ A) :
     ∃ n ∈ N, ∃ c ∈ A ⊓ centralizer ({t} : Set X), a = n * c := by
-  have hv2 := orderOf_conj_eq ht a
+  have hv2 := orderOf_conj_two ht a
   have hvt : (a * t * a⁻¹) * t⁻¹ ∈ N := hcomm a ha
   have hcoset := (CFSG.OddInversion.odd_inversion_coset_count hNodd htN
     (CFSG.OddInversion.notMem_of_odd_card hNodd ht) ht).1
@@ -228,26 +196,26 @@ theorem exists_centralizer_conj {W P Q : Subgroup X} {t : X} (ht : orderOf t = 2
     (hPQ : conjugate P w = Q) : ∃ c ∈ W ⊓ centralizer ({t} : Set X), conjugate P c = Q := by
   set K := pPrimeCoreIn W with hK
   have ht'P : w * t * w⁻¹ ∈ normalizer (P : Set X) := by
-    rw [← conjugate_eq_iff_mem_normalizer]
-    have h1 : conjugate Q t = Q := conjugate_eq_iff_mem_normalizer.mpr htQ
-    rw [← hPQ, conjugate_conjugate] at h1
+    rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff]
+    have h1 : conjugate Q t = Q := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr htQ
+    rw [← hPQ, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul] at h1
     calc conjugate P (w * t * w⁻¹) = conjugate (conjugate P (w * t)) w⁻¹ := by
-          rw [conjugate_conjugate]
+          rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
       _ = conjugate (conjugate P w) w⁻¹ := by rw [h1]
-      _ = P := by rw [conjugate_conjugate, mul_inv_cancel, conjugate_one]
+      _ = P := by rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
   have hn : w * t * w⁻¹ * t⁻¹ ∈ K := hcomm w hw
   have hnP : w * t * w⁻¹ * t⁻¹ ∈ normalizer (P : Set X) :=
     (normalizer (P : Set X)).mul_mem ht'P ((normalizer (P : Set X)).inv_mem htP)
   have hKodd : Odd (Nat.card K) := odd_card_pPrimeCoreIn W
   have htK : t ∈ normalizer (K : Set X) := mem_normalizer_pPrimeCoreIn htW
   have htE : t ∈ normalizer ((K ⊓ normalizer (P : Set X) : Subgroup X) : Set X) :=
-    mem_normalizer_inf htK (Subgroup.le_normalizer htP)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf htK (Subgroup.le_normalizer htP)
   have hEodd : Odd (Nat.card (K ⊓ normalizer (P : Set X) : Subgroup X)) :=
     Odd.of_dvd_nat hKodd (Subgroup.card_dvd_of_le inf_le_left)
   have hcoset := (CFSG.OddInversion.odd_inversion_coset_count hEodd htE
     (CFSG.OddInversion.notMem_of_odd_card hEodd ht) ht).1
   have hmem : w * t * w⁻¹ ∈ {v : X | v * t⁻¹ ∈ (K ⊓ normalizer (P : Set X) : Subgroup X) ∧
-      orderOf v = 2} := ⟨Subgroup.mem_inf.mpr ⟨hn, hnP⟩, orderOf_conj_eq ht w⟩
+      orderOf v = 2} := ⟨Subgroup.mem_inf.mpr ⟨hn, hnP⟩, orderOf_conj_two ht w⟩
   rw [hcoset] at hmem
   obtain ⟨b, hbE, hb⟩ := hmem
   have hbK : b ∈ K := (Subgroup.mem_inf.mp hbE).1
@@ -260,8 +228,8 @@ theorem exists_centralizer_conj {W P Q : Subgroup X} {t : X} (ht : orderOf t = 2
       group
     calc b * w * t = (b * w * t * w⁻¹ * b⁻¹) * (b * w) := by group
       _ = t * (b * w) := by rw [this]
-  · have hb' : conjugate P b = P := conjugate_eq_iff_mem_normalizer.mpr hbP
-    rw [← conjugate_conjugate, hb', hPQ]
+  · have hb' : conjugate P b = P := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hbP
+    rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hb', hPQ]
 
 end ZStar
 
@@ -290,7 +258,7 @@ theorem exists_conj_of_isSylowOf {p : ℕ} [Fact p.Prime] {W P Q : Subgroup X}
       exact ⟨g⁻¹ * s * g, hs, by simp [MulAut.smul_def]; group⟩
   rw [← hg]
   ext x
-  rw [mem_conjugate_iff]
+  rw [Bender.mem_conjugate_iff_mul_inv]
   simp only [Subgroup.mem_map, Subgroup.coe_subtype]
   constructor
   · rintro ⟨y, hy, hyx⟩
@@ -308,11 +276,11 @@ theorem isSylowOf_conjugate_of_mem {p : ℕ} [Fact p.Prime] {S H : Subgroup X}
     (hS : ABGLocalTools.IsSylowOf p S H) {c : X} (hc : c ∈ H) :
     ABGLocalTools.IsSylowOf p (conjugate S c) H := by
   have hcH : conjugate H c = H :=
-    conjugate_eq_iff_mem_normalizer.mpr (Subgroup.le_normalizer hc)
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (Subgroup.le_normalizer hc)
   have hle : conjugate S c ≤ H := by
     rw [← hcH]
     intro x hx
-    rw [mem_conjugate_iff] at hx ⊢
+    rw [Bender.mem_conjugate_iff_mul_inv] at hx ⊢
     exact hS.le hx
   apply ABGLocalTools.isSylowOf_of_card hle
   have hcard : Nat.card ↥(conjugate S c) = Nat.card S :=
@@ -326,7 +294,7 @@ theorem exists_invariant_sylow {W P : Subgroup X} {t : X} {p : ℕ} (hp : p.Prim
     ∃ Q : Subgroup X, ABGLocalTools.IsSylowOf p Q W ∧ P ≤ Q ∧ t ∈ normalizer (Q : Set X) := by
   have : Fact p.Prime := ⟨hp⟩
   set A : Subgroup X := W ⊔ zpowers t with hA
-  have ht2 : t * t = 1 := mul_self_of_orderOf_eq_two ht
+  have ht2 : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two ht
   have ht1 : t ≠ 1 := by
     intro h
     rw [h, orderOf_one] at ht
@@ -378,7 +346,7 @@ theorem exists_invariant_sylow {W P : Subgroup X} {t : X} {p : ℕ} (hp : p.Prim
       rw [Subgroup.orderOf_mk] at hk
       rw [hk]
       exact (hp.odd_of_ne_two hp2).pow
-    exact mem_of_mul_self_mem_of_odd_orderOf hodd (mul_self_mem_of_mem_sup_zpowers ht2 htW hqA)
+    exact mem_of_sq_mem_of_odd hodd (ClassicalInvolution.Disconnected.AschTight.mul_self_mem_of_mem_sup_zpowers ht2 htW hqA)
   refine ⟨Q, hQA.of_le hQW hWA, ?_, ?_⟩
   · intro x hx
     exact ⟨⟨x, hWA (hPW hx)⟩, hPS (show (⟨x, hWA (hPW hx)⟩ : A) ∈ P.subgroupOf A from hx), rfl⟩
@@ -420,7 +388,7 @@ theorem exists_sylow_le_centralizer {W P : Subgroup X} {t : X} {p : ℕ} (hp : p
   refine ⟨conjugate S₀ c, ?_, ?_⟩
   · rw [← hcQ]
     intro x hx
-    rw [mem_conjugate_iff] at hx ⊢
+    rw [Bender.mem_conjugate_iff_mul_inv] at hx ⊢
     exact hS₀Q hx
   · have hcC : c ∈ W ⊓ centralizer ({t} : Set X) := hc
     exact isSylowOf_conjugate_of_mem hS₀ hcC

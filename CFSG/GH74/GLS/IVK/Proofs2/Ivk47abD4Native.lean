@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47abG2Native
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4TD4Normal
 public import CFSG.LieType.Chevalley.TrialityFullAmbientFixedGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public noncomputable section
 
@@ -17,22 +20,12 @@ section Params
 
 variable {K : Type} [Field K] [Finite K] {σ : K →+* K}
 
-theorem sigma_cube {q : ℕ} (hK3 : Nat.card K = q ^ 3) (hσq : ∀ c, σ c = c ^ q) (c : K) :
-    σ (σ (σ c)) = c := by
-  have : Fintype K := Fintype.ofFinite K
-  have h : c ^ (q ^ 3) = c := by
-    rw [← hK3, Nat.card_eq_fintype_card]
-    exact FiniteField.pow_card c
-  simp only [hσq, ← pow_mul]
-  rw [show q * q * q = q ^ 3 by ring]
-  exact h
-
 theorem neg_one_ne_one_of_odd {q : ℕ} (hq : Odd q) (hK3 : Nat.card K = q ^ 3) :
     (-1 : Kˣ) ≠ 1 := by
   have hodd : Odd (Nat.card K) := by
     rw [hK3]
     exact hq.pow
-  have hchar : ringChar K ≠ 2 := CFSG.RankThree.PartOne.ringChar_ne_two_of_odd_card hodd
+  have hchar : ringChar K ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
   intro h
   exact Ring.neg_one_ne_one_of_char_ne_two hchar (by simpa using congrArg Units.val h)
 
@@ -42,7 +35,7 @@ theorem range_twistedIncl_eq_graphFixed {q : ℕ} (hq : Odd q) (hq2 : 2 ≤ q)
   have hodd : Odd (Nat.card K) := by
     rw [hK3]
     exact hq.pow
-  have hK2 : ringChar K ≠ 2 := CFSG.RankThree.PartOne.ringChar_ne_two_of_odd_card hodd
+  have hK2 : ringChar K ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
   let σK : K ≃+* K :=
     RingEquiv.ofBijective σ ⟨σ.injective, Finite.surjective_of_injective σ.injective⟩
   have hσK : σK.toRingHom = σ := RingHom.ext fun _ => rfl
@@ -81,7 +74,7 @@ structure D4Data (K : Type) [Field K] (σ : K →+* K) (q : ℕ) : Prop where
 
 variable {K : Type} [Field K] [Finite K] {σ : K →+* K} {q : ℕ}
 
-theorem D4Data.sigma3 (h : D4Data K σ q) : ∀ c, σ (σ (σ c)) = c := sigma_cube h.card h.frob
+theorem D4Data.sigma3 (h : D4Data K σ q) : ∀ c, σ (σ (σ c)) = c := LieType.Steinberg.TwistedD4.sigma_three_of_card h.card h.frob
 
 theorem D4Data.neg_one (h : D4Data K σ q) : (-1 : Kˣ) ≠ 1 := neg_one_ne_one_of_odd h.odd h.card
 
@@ -124,7 +117,7 @@ theorem slLong_mem_cent (A : SL(2, fixedField σ)) :
     slLong σ hσ A ∈ Subgroup.centralizer ({τL hσ} : Set (twistedGroup σ)) := by
   rw [Subgroup.mem_centralizer_singleton_iff]
   show slLong σ hσ A * slLong σ hσ (-1) = slLong σ hσ (-1) * slLong σ hσ A
-  rw [← map_mul, ← map_mul, ← neg_one_mul_comm_SL2]
+  rw [← map_mul, ← map_mul, ← neg_one_comm]
 
 theorem slB_mem_cent (B : SL(2, K)) :
     slB σ hσ B ∈ Subgroup.centralizer ({τL hσ} : Set (twistedGroup σ)) := by
@@ -163,7 +156,7 @@ theorem chartBd_neg_one : chartBd hσ (-1) = zd hσ := Subtype.ext (slB_neg_one 
 
 theorem zd_mul_self : zd hσ * zd hσ = 1 :=
   toTw_injective hσ (by
-    rw [map_mul, toTw_zd, ← map_mul, neg_one_mul_neg_one_SL2, map_one, map_one])
+    rw [map_mul, toTw_zd, ← map_mul, neg_one_mul_neg_one_sl2, map_one, map_one])
 
 theorem zd_ne_one (hK : (-1 : Kˣ) ≠ 1) : zd hσ ≠ 1 := by
   intro h
@@ -193,8 +186,8 @@ theorem m0_sq : m0 hσ * m0 hσ = 1 := by
     _ = slLong σ hσ (WSL * WSL) * slB σ hσ (WSL * WSL) := by
         simp only [map_mul]; group
     _ = slLong σ hσ (-1) * slB σ hσ (-1) := by
-        simp only [WSL_mul_WSL, HSL_neg_one_eq_neg_one]
-    _ = 1 := by rw [slB_neg_one hσ, ← map_mul, neg_one_mul_neg_one_SL2, map_one]
+        simp only [WSL_mul_WSL, ClassicalInvolution.ModelFacts.Levi.HSL_neg_one_eq_neg_one_A2]
+    _ = 1 := by rw [slB_neg_one hσ, ← map_mul, neg_one_mul_neg_one_sl2, map_one]
 
 theorem m0_conj_slB (B : SL(2, K)) :
     m0 hσ * slB σ hσ B * (m0 hσ)⁻¹ = slB σ hσ (WSL * B * WSL⁻¹) := by
@@ -444,7 +437,7 @@ theorem exists_native_shape_d4 (hσ : ∀ c, σ (σ (σ c)) = c) {q : ℕ} (h : 
     Matrix.SpecialLinearGroup.toGL (WSL : SL(2, K)) with hg₁
   have hdet₁ : Matrix.GeneralLinearGroup.det g₁ =
       Units.map (fixedField σ).subtype.toMonoidHom γ := by
-    rw [hg₁, map_mul, det_diagGL, det_toGL_one, mul_one, hl1, hl3, hl2, one_mul, mul_one]
+    rw [hg₁, map_mul, det_diagGL, CFSG.det_toGL, mul_one, hl1, hl3, hl2, one_mul, mul_one]
   have hn₁ : ¬ IsSquare ((Matrix.GeneralLinearGroup.det g₁ : Kˣ) : K) := by
     rw [hdet₁]
     exact not_isSquare_of_fixedField hσ hγ
@@ -454,7 +447,7 @@ theorem exists_native_shape_d4 (hσ : ∀ c, σ (σ (σ c)) = c) {q : ℕ} (h : 
   have hn₂ : ¬ IsSquare ((Matrix.GeneralLinearGroup.det g₂ : (fixedField σ)ˣ) :
       fixedField σ) := by
     have hsγ : s = γ := Units.ext (Subtype.ext (by rw [hs, hl2]; rfl))
-    rw [hg₂, map_mul, det_diagGL, det_toGL_one, mul_one, hsγ]
+    rw [hg₂, map_mul, det_diagGL, CFSG.det_toGL, mul_one, hsγ]
     exact hγ
   have hgen : (chartBd hσ).range ⊔ (chartAd hσ).range ⊔ Subgroup.zpowers xY = ⊤ := by
     rw [eq_top_iff]

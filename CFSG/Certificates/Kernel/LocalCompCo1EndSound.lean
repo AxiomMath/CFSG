@@ -41,7 +41,7 @@ theorem beq_unpack (X Y : Nat) : (unpack 24 24 X == unpack 24 24 Y) = eqK X Y :=
   constructor
   · intro e
     rw [unpack_mod X, unpack_mod Y] at e
-    exact unpack_inj (shift_mod X) (shift_mod Y) e
+    exact ElemL.unpack_inj (shift_mod X) (shift_mod Y) e
   · intro e
     rw [unpack_mod X, unpack_mod Y, e]
 
@@ -76,7 +76,7 @@ theorem elemOK_eq {A X Y e c₁ c₂ a ai b bi : Nat} (db : List Nat) (hA : aR =
       (unpack 24 24 b) db = elemK A X Y e c₁ c₂ a ai b bi db := by
   unfold co1EndElemOK co1EndSwapOK co1EndConjOK conjR co1E2R elemK swapK conjOKK
   rw [hA, hX, hY, ha, hb]
-  simp only [← MatL.unpack_mulK, ← MatL.unpack_idM, ← unpack_powK, beq_unpack, commR_unpack,
+  simp only [← MatL.unpack_mulK, ← MatL.unpack_idM, ← ElemL.unpack_powK, beq_unpack, commR_unpack,
     fourR_eq, List.getD_map, notInR_map]
   have h1 : [unpack 24 24 idM] = [idM].map (unpack 24 24) := rfl
   have h2 : [unpack 24 24 idM, unpack 24 24 A] = [idM, A].map (unpack 24 24) := rfl

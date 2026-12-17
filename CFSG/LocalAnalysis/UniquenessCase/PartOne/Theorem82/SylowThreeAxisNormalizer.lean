@@ -29,7 +29,6 @@ import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 import CFSG.ClassicalInvolution.QuaternionStructure
 import CFSG.ClassicalInvolution.WeakCT.Main
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -61,7 +60,6 @@ import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourFix
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSmall
-import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalGraph
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusion
 import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches

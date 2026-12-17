@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.Inner
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.Leaf
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

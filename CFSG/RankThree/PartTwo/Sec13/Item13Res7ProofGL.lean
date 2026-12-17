@@ -4,6 +4,7 @@ public import CFSG.RankThree.SubgroupLists.SL2Perfect
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44Groups
 public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -173,26 +174,6 @@ theorem false_of_gl2 {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p)
     rcases card_eq_of_surj_SL2 le_rfl _ hφ with h | h
     · exact (hT.card_ne 5 (by norm_num) le_rfl).1 h
     · exact (hT.card_ne 5 (by norm_num) le_rfl).2 h
-
-theorem matrix_mul_comm_of_le_one {R : Type*} [CommRing R] {d : ℕ} (hd : d ≤ 1)
-    (A B : Matrix (Fin d) (Fin d) R) : A * B = B * A := by
-  ext i j
-  have hij : i = j := by
-    apply Fin.ext
-    have := i.2
-    have := j.2
-    omega
-  subst hij
-  rw [Matrix.mul_apply, Matrix.mul_apply]
-  apply Finset.sum_congr rfl
-  intro k _
-  have hk : k = i := by
-    apply Fin.ext
-    have := i.2
-    have := k.2
-    omega
-  subst hk
-  rw [mul_comm]
 
 theorem false_of_gl_le_one {p : ℕ} {d : ℕ} (hd : d ≤ 1) {Y : Type*} [Group Y]
     (ρ : Y →* GL (Fin d) (ZMod p)) {T : Type*} [Group T] [Finite T] (hT : AltTarget T)

@@ -4,6 +4,7 @@ public import CFSG.Sporadic.Schreier.LySevenProofBase
 
 public import CFSG.Sporadic.Ly.Primitive
 public import CFSG.Sporadic.Schreier.LyOperator
+import CFSG.Mathlib.GroupTheory.GroupAction.CardCommute
 
 public noncomputable section
 
@@ -11,7 +12,6 @@ namespace CFSG.Sporadic.LySchreier
 
 open CFSG.Sporadic.Ly CFSG.Sporadic.Ly.Native CFSG.Sporadic.LySchreier.Native
 open CFSG.Sporadic.He.Native Matrix
-open CFSG.Sporadic.Th (allIn_eq_true)
 open Certificates.certificate3085 (lySeed)
 
 @[expose] def lyG0 : Subgroup (J lySeed) :=

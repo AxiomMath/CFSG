@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.S153Y
 public import CFSG.Quasithin.EmptyFaithful.S153YAbs
 public import CFSG.Quasithin.EmptyFaithful.S14118RestStar
 public import CFSG.Quasithin.Background.A3Structure36BCaseAux
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Quasithin.Background.A1bPGroups
+import CFSG.Shared.Quasithin.EmptyFaithful.S14117Star
 
 public section
 
@@ -46,26 +49,7 @@ theorem imageOTwoQuot_le_normalizer {M X Y : Subgroup G} (hXM : X ≤ M)
     group
   rwa [e] at h1
 
-theorem isPGroup_imageOTwoQuot {M X : Subgroup G} (hX : IsPGroup 2 X) :
-    IsPGroup 2 ↥(imageOTwoQuot M X) := by
-  intro u
-  obtain ⟨x, hxM, hxX, hu⟩ := mem_imageOTwoQuot_iff.mp u.2
-  obtain ⟨k, hk⟩ := hX ⟨x, hxX⟩
-  refine ⟨k, Subtype.ext ?_⟩
-  have hk' : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have h1 : (QuotientGroup.mk (⟨x, hxM⟩ : ↥M) : OTwoQuot M) ^ 2 ^ k = 1 := by
-    rw [← QuotientGroup.mk_pow]
-    have : (⟨x, hxM⟩ : ↥M) ^ 2 ^ k = 1 := Subtype.ext (by simpa using hk')
-    rw [this, QuotientGroup.mk_one]
-  show (u : OTwoQuot M) ^ 2 ^ k = 1
-  rw [← hu]
-  exact h1
-
 end Star
-
-theorem imageOTwoQuot_self' {G : Type} [Group G] (M : Subgroup G) : imageOTwoQuot M M = ⊤ := by
-  unfold imageOTwoQuot
-  rw [Subgroup.subgroupOf_self, Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
 
 @[expose] def O2Z {G : Type} [Group G] (Y : Subgroup G) : Subgroup G :=
   ((Subgroup.center (OTwoQuot Y)).comap (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥Y))).map
@@ -231,12 +215,12 @@ theorem Ystar_structure (h113 : StageLemma14113) (h : Hyp153 G T Mc M) :
     have hmapYT : ((imageOTwoQuot M (Y153 Mc M) ⊔ imageOTwoQuot M T).map
         (starAct M (VZ T M) hMV hOC)) = autOn M (VZ T M) := by
       rw [Subgroup.map_sup, map_starAct hMV hOC hYM, map_starAct hMV hOC h.T_le,
-        ← autOn_sup (hYM.trans hMV) (h.T_le.trans hMV)]
+        ← H13.S127.Mod.autOn_sup (hYM.trans hMV) (h.T_le.trans hMV)]
       exact h.autOn_Y153_sup_T h113
     have hm : starAct M (VZ T M) hMV hOC (QuotientGroup.mk m) ∈
         (imageOTwoQuot M (Y153 Mc M) ⊔ imageOTwoQuot M T).map (starAct M (VZ T M) hMV hOC) := by
       rw [hmapYT]
-      exact (mem_autOn_iff_exists).2 ⟨m, hMV m.2, m.2, rfl⟩
+      exact (FLc.mem_autOn_iff).2 ⟨m, hMV m.2, m.2, rfl⟩
     obtain ⟨x, hx, hxm⟩ := Subgroup.mem_map.mp hm
     refine ⟨x, hx, x⁻¹ * QuotientGroup.mk m, ?_, by group⟩
     rw [← hker, MonoidHom.mem_ker, map_mul, map_inv, hxm, inv_mul_cancel]
@@ -359,7 +343,7 @@ theorem lemma_15_3_7_cases (h113 : StageLemma14113) (h : Hyp153 G T Mc M) :
     rw [hb, Subgroup.mem_bot] at hmem
     exact (mk_eq_one_iff_mem_pCoreOf ⟨y, hYM hyY⟩).mp (congrArg Subtype.val hmem)
   · right
-    refine ⟨A36B.isPOnePlusTwo_of_mulEquiv φ.symm hp, ?_⟩
+    refine ⟨isPOnePlusTwo_of_mulEquiv φ.symm hp, ?_⟩
     have hcard27 : Nat.card ↥Ys = 27 := by rw [hp.2.1]; norm_num
     have hker3 : Nat.card f.ker = 3 := by omega
     have hZ3 : Nat.card (Subgroup.center ↥Ys) = 3 := by

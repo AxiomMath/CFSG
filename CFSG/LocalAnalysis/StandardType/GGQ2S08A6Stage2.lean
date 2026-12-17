@@ -9,15 +9,6 @@ namespace CFSG.StandardType.A6
 
 open Matrix
 
-private theorem a6_eq_of_basis {f g : V6 ≃ₗ[ZMod 3] V6}
-    (h : ∀ i, f (e6 i) = g (e6 i)) : f = g := by
-  apply LinearEquiv.ext
-  have h' : (f : V6 →ₗ[ZMod 3] V6) = (g : V6 →ₗ[ZMod 3] V6) := by
-    refine (Pi.basisFun (ZMod 3) (Fin 6)).ext fun i => ?_
-    simpa [e6, Pi.basisFun_apply] using h i
-  intro v
-  exact congrArg (fun φ : V6 →ₗ[ZMod 3] V6 => φ v) h'
-
 private theorem a6_conj_mem {M : Subgroup (V6 ≃ₗ[ZMod 3] V6)}
     (hW : ∀ σ, perm6 σ ∈ M) {σ : Equiv.Perm (Fin 6)} {u : V6 ≃ₗ[ZMod 3] V6}
     (h : perm6 σ * u * (perm6 σ)⁻¹ ∈ M) : u ∈ M := by
@@ -110,7 +101,7 @@ theorem a6_stage2 {A M : Subgroup (V6 ≃ₗ[ZMod 3] V6)} (h : A6Hyp A M) {r : V
   · subst r
     have hrD : rD ∈ M := by
       have hid : rD = rB * perm6 a6c45 * rB := by
-        apply a6_eq_of_basis
+        apply a6s1_eq_of_basis
         decide +kernel
       rw [hid]
       exact M.mul_mem (M.mul_mem hr (h.perm_mem _)) hr
@@ -124,7 +115,7 @@ theorem a6_stage2 {A M : Subgroup (V6 ≃ₗ[ZMod 3] V6)} (h : A6Hyp A M) {r : V
           = refl6 ![0, 0, 0, 0, 0, 1] ![0, 0, 0, 0, 0, 2] (by decide) from rfl]
         rw [show rB = refl6 (e6 5) (2 • e6 5) (by decide) from rfl,
           perm6_conj_refl6]
-        apply a6_eq_of_basis
+        apply a6s1_eq_of_basis
         decide +kernel
       rw [hid]
       exact M.mul_mem (M.mul_mem (h.perm_mem a6one) hr)
@@ -146,7 +137,7 @@ theorem a6_stage2 {A M : Subgroup (V6 ≃ₗ[ZMod 3] V6)} (h : A6Hyp A M) {r : V
           = refl6 ![0, 0, 0, 0, 0, 2] ![0, 0, 0, 0, 0, 1] (by decide) from rfl]
         rw [show rB = refl6 (e6 5) (2 • e6 5) (by decide) from rfl,
           perm6_conj_refl6]
-        apply a6_eq_of_basis
+        apply a6s1_eq_of_basis
         decide +kernel
       rw [hid]
       exact M.mul_mem (M.mul_mem (h.perm_mem a6one) hr)
@@ -168,7 +159,7 @@ theorem a6_stage2 {A M : Subgroup (V6 ≃ₗ[ZMod 3] V6)} (h : A6Hyp A M) {r : V
           = refl6 ![0, 0, 0, 0, 1, 1] ![0, 0, 0, 0, 1, 1] (by decide) from rfl]
         rw [show rD = refl6 (e6 4 + e6 5) (e6 4 + e6 5) (by decide) from rfl,
           perm6_conj_refl6]
-        apply a6_eq_of_basis
+        apply a6s1_eq_of_basis
         decide +kernel
       rw [hid]
       exact M.mul_mem (M.mul_mem (h.perm_mem a6one) hrD)
@@ -181,7 +172,7 @@ theorem a6_stage2 {A M : Subgroup (V6 ≃ₗ[ZMod 3] V6)} (h : A6Hyp A M) {r : V
           = refl6 ![0, 0, 0, 0, 2, 2] ![0, 0, 0, 0, 2, 2] (by decide) from rfl]
         rw [show rD = refl6 (e6 4 + e6 5) (e6 4 + e6 5) (by decide) from rfl,
           perm6_conj_refl6]
-        apply a6_eq_of_basis
+        apply a6s1_eq_of_basis
         decide +kernel
       rw [hid]
       exact M.mul_mem (M.mul_mem (h.perm_mem a6one) hrD)
@@ -220,7 +211,7 @@ theorem a6_stage2 {A M : Subgroup (V6 ≃ₗ[ZMod 3] V6)} (h : A6Hyp A M) {r : V
       obtain ⟨τ, hτ⟩ := h.normW H hHA hfix (Equiv.swap 0 1)
       have h1 : (H * perm6 (Equiv.swap 0 1) * H⁻¹) (e6 1)
           = e6 (τ 1) := by
-        rw [hτ, perm6_e6]
+        rw [hτ, a6_perm6_e6]
       have h2 : ∀ m : Fin 6,
           (H * perm6 (Equiv.swap 0 1) * H⁻¹) (e6 1) ≠ e6 m := by
         rw [hH]
@@ -251,7 +242,7 @@ theorem a6_stage2 {A M : Subgroup (V6 ≃ₗ[ZMod 3] V6)} (h : A6Hyp A M) {r : V
       obtain ⟨τ, hτ⟩ := h.normW H hHA hfix (Equiv.swap 0 1)
       have h1 : (H * perm6 (Equiv.swap 0 1) * H⁻¹) (e6 1)
           = e6 (τ 1) := by
-        rw [hτ, perm6_e6]
+        rw [hτ, a6_perm6_e6]
       have h2 : ∀ m : Fin 6,
           (H * perm6 (Equiv.swap 0 1) * H⁻¹) (e6 1) ≠ e6 m := by
         rw [hH]
@@ -330,7 +321,7 @@ theorem a6_stage2 {A M : Subgroup (V6 ≃ₗ[ZMod 3] V6)} (h : A6Hyp A M) {r : V
         rw [show refl6 ![0, 0, 0, 0, 0, 1] ![0, 0, 0, 0, 0, 2] hac
           = refl6 ![0, 0, 0, 0, 0, 1] ![0, 0, 0, 0, 0, 2] (by decide) from rfl]
         rw [show sign6 5 = refl6 (e6 5) (2 • e6 5) (by decide) from rfl]
-        apply a6_eq_of_basis
+        apply a6s1_eq_of_basis
         decide +kernel
       calc t = (perm6 σ)⁻¹ * (perm6 σ * t * (perm6 σ)⁻¹) * perm6 σ := by group
         _ = (perm6 σ)⁻¹ * sign6 5 * perm6 σ := by rw [hσ, hsign]
@@ -351,7 +342,7 @@ theorem a6_stage2 {A M : Subgroup (V6 ≃ₗ[ZMod 3] V6)} (h : A6Hyp A M) {r : V
         rw [show refl6 ![0, 0, 0, 0, 0, 2] ![0, 0, 0, 0, 0, 1] hac
           = refl6 ![0, 0, 0, 0, 0, 2] ![0, 0, 0, 0, 0, 1] (by decide) from rfl]
         rw [show sign6 5 = refl6 (e6 5) (2 • e6 5) (by decide) from rfl]
-        apply a6_eq_of_basis
+        apply a6s1_eq_of_basis
         decide +kernel
       calc t = (perm6 σ)⁻¹ * (perm6 σ * t * (perm6 σ)⁻¹) * perm6 σ := by group
         _ = (perm6 σ)⁻¹ * sign6 5 * perm6 σ := by rw [hσ, hsign]
@@ -373,7 +364,7 @@ theorem a6_stage2 {A M : Subgroup (V6 ≃ₗ[ZMod 3] V6)} (h : A6Hyp A M) {r : V
           = refl6 ![0, 0, 0, 0, 1, 1] ![0, 0, 0, 0, 1, 1] (by decide) from rfl]
         rw [show rD = refl6 (e6 4 + e6 5) (e6 4 + e6 5) (by decide) from rfl,
           perm6_conj_refl6]
-        apply a6_eq_of_basis
+        apply a6s1_eq_of_basis
         decide +kernel
       rw [hid]
       exact M.mul_mem (M.mul_mem (h.perm_mem a6one) hr)
@@ -386,7 +377,7 @@ theorem a6_stage2 {A M : Subgroup (V6 ≃ₗ[ZMod 3] V6)} (h : A6Hyp A M) {r : V
           = refl6 ![0, 0, 0, 0, 2, 2] ![0, 0, 0, 0, 2, 2] (by decide) from rfl]
         rw [show rD = refl6 (e6 4 + e6 5) (e6 4 + e6 5) (by decide) from rfl,
           perm6_conj_refl6]
-        apply a6_eq_of_basis
+        apply a6s1_eq_of_basis
         decide +kernel
       rw [hid]
       exact M.mul_mem (M.mul_mem (h.perm_mem a6one) hr)
@@ -426,7 +417,7 @@ theorem a6_stage2 {A M : Subgroup (V6 ≃ₗ[ZMod 3] V6)} (h : A6Hyp A M) {r : V
       obtain ⟨τ, hτ⟩ := h.normW H hHA hfix (Equiv.swap 0 4)
       have h1 : (H * perm6 (Equiv.swap 0 4) * H⁻¹) (e6 0)
           = e6 (τ 0) := by
-        rw [hτ, perm6_e6]
+        rw [hτ, a6_perm6_e6]
       have h2 : ∀ m : Fin 6,
           (H * perm6 (Equiv.swap 0 4) * H⁻¹) (e6 0) ≠ e6 m := by
         rw [hH]
@@ -458,7 +449,7 @@ theorem a6_stage2 {A M : Subgroup (V6 ≃ₗ[ZMod 3] V6)} (h : A6Hyp A M) {r : V
       obtain ⟨τ, hτ⟩ := h.normW H hHA hfix (Equiv.swap 0 4)
       have h1 : (H * perm6 (Equiv.swap 0 4) * H⁻¹) (e6 0)
           = e6 (τ 0) := by
-        rw [hτ, perm6_e6]
+        rw [hτ, a6_perm6_e6]
       have h2 : ∀ m : Fin 6,
           (H * perm6 (Equiv.swap 0 4) * H⁻¹) (e6 0) ≠ e6 m := by
         rw [hH]
@@ -547,7 +538,7 @@ theorem a6_stage2 {A M : Subgroup (V6 ≃ₗ[ZMod 3] V6)} (h : A6Hyp A M) {r : V
           = refl6 ![0, 0, 0, 0, 0, 1] ![1, 1, 1, 1, 1, 2] (by decide) from rfl]
         rw [show rS = refl6 (e6 5) (one6 + e6 5) (by decide) from rfl,
           perm6_conj_refl6]
-        apply a6_eq_of_basis
+        apply a6s1_eq_of_basis
         decide +kernel
       rw [hid]
       exact M.mul_mem (M.mul_mem (h.perm_mem a6one) hr)
@@ -569,7 +560,7 @@ theorem a6_stage2 {A M : Subgroup (V6 ≃ₗ[ZMod 3] V6)} (h : A6Hyp A M) {r : V
           = refl6 ![0, 0, 0, 0, 0, 2] ![2, 2, 2, 2, 2, 1] (by decide) from rfl]
         rw [show rS = refl6 (e6 5) (one6 + e6 5) (by decide) from rfl,
           perm6_conj_refl6]
-        apply a6_eq_of_basis
+        apply a6s1_eq_of_basis
         decide +kernel
       rw [hid]
       exact M.mul_mem (M.mul_mem (h.perm_mem a6one) hr)
@@ -609,7 +600,7 @@ theorem a6_stage2 {A M : Subgroup (V6 ≃ₗ[ZMod 3] V6)} (h : A6Hyp A M) {r : V
       obtain ⟨τ, hτ⟩ := h.normW H hHA hfix (Equiv.swap 0 1)
       have h1 : (H * perm6 (Equiv.swap 0 1) * H⁻¹) (e6 0)
           = e6 (τ 0) := by
-        rw [hτ, perm6_e6]
+        rw [hτ, a6_perm6_e6]
       have h2 : ∀ m : Fin 6,
           (H * perm6 (Equiv.swap 0 1) * H⁻¹) (e6 0) ≠ e6 m := by
         rw [hH]
@@ -632,7 +623,7 @@ theorem a6_stage2 {A M : Subgroup (V6 ≃ₗ[ZMod 3] V6)} (h : A6Hyp A M) {r : V
       obtain ⟨τ, hτ⟩ := h.normW H hHA hfix (Equiv.swap 0 1)
       have h1 : (H * perm6 (Equiv.swap 0 1) * H⁻¹) (e6 0)
           = e6 (τ 0) := by
-        rw [hτ, perm6_e6]
+        rw [hτ, a6_perm6_e6]
       have h2 : ∀ m : Fin 6,
           (H * perm6 (Equiv.swap 0 1) * H⁻¹) (e6 0) ≠ e6 m := by
         rw [hH]
@@ -698,7 +689,7 @@ theorem a6_stage2 {A M : Subgroup (V6 ≃ₗ[ZMod 3] V6)} (h : A6Hyp A M) {r : V
       obtain ⟨τ, hτ⟩ := h.normW H hHA hfix (Equiv.swap 0 5)
       have h1 : (H * perm6 (Equiv.swap 0 5) * H⁻¹) (e6 1)
           = e6 (τ 1) := by
-        rw [hτ, perm6_e6]
+        rw [hτ, a6_perm6_e6]
       have h2 : ∀ m : Fin 6,
           (H * perm6 (Equiv.swap 0 5) * H⁻¹) (e6 1) ≠ e6 m := by
         rw [hH]
@@ -738,7 +729,7 @@ theorem a6_stage2 {A M : Subgroup (V6 ≃ₗ[ZMod 3] V6)} (h : A6Hyp A M) {r : V
       obtain ⟨τ, hτ⟩ := h.normW H hHA hfix (Equiv.swap 0 1)
       have h1 : (H * perm6 (Equiv.swap 0 1) * H⁻¹) (e6 1)
           = e6 (τ 1) := by
-        rw [hτ, perm6_e6]
+        rw [hτ, a6_perm6_e6]
       have h2 : ∀ m : Fin 6,
           (H * perm6 (Equiv.swap 0 1) * H⁻¹) (e6 1) ≠ e6 m := by
         rw [hH]

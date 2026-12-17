@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.Model28Facts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.AutModel
 public import CFSG.Certificates.Kernel.PermCent.OrbGroup
 import CFSG.GH74.GLS.Stage1.Thm6.Sec13.S3Gen
+import CFSG.Mathlib.Basic.Finite.Defs
 
 public section
 
@@ -50,10 +51,10 @@ theorem mem_sup_zpowers_iff_sq {P : Subgroup M} {u : M} (hu : u * u ∈ P)
       rw [zpowers_le]
       exact Or.inr hu
     · rintro x (hx | hx)
-      · exact mem_sup_left hx
+      · exact Subgroup.mem_sup_left hx
       · have e : x = (x * u) * u⁻¹ := by group
         rw [e]
-        exact mul_mem (mem_sup_left hx) (inv_mem (mem_sup_right (mem_zpowers u)))
+        exact mul_mem (Subgroup.mem_sup_left hx) (inv_mem (Subgroup.mem_sup_right (mem_zpowers u)))
   rw [hK]
   rfl
 
@@ -131,7 +132,7 @@ theorem pG_comm_pT (b : Bool) : pG b * pT = pT * pG b := by
 
 theorem pG_mul_self (b : Bool) :
     pG b * pG b = if b then pT else 1 := by
-  have hs : m12Sigma * m12Sigma = 1 := sigma_mul_self
+  have hs : m12Sigma * m12Sigma = 1 := CertificateChecks.KernelSporSch.M12MOC.ssq
   cases b
   · have e : hOne * hOne = 1 := by decide
     simp only [pG, ← map_mul, Prod.mk_mul_mk, hs, Bool.false_eq_true, ↓reduceIte, e]
@@ -143,7 +144,7 @@ theorem pG_sq_mem_E28 (b : Bool) : pG b * pG b ∈ E28 := by
   rw [pG_mul_self]
   cases b
   · exact one_mem _
-  · exact mem_sup_right (mem_zpowers pT)
+  · exact Subgroup.mem_sup_right (mem_zpowers pT)
 
 theorem pG_conj_E28 (b : Bool) :
     ∀ e ∈ E28, pG b * e * (pG b)⁻¹ ∈ E28 := by
@@ -186,8 +187,8 @@ theorem K28_eq (b : Bool) : K28 b = E28 ⊔ zpowers (pG b) := by
     rintro y (rfl | rfl | rfl | rfl)
     · exact hD (subset_closure (by simp))
     · exact hD (subset_closure (by simp))
-    · exact mem_sup_right (mem_zpowers _)
-    · exact mem_sup_left (mem_sup_right (mem_zpowers _))
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
   · refine sup_le (sup_le (D28_le_K28 b) ?_) ?_
     · rw [zpowers_le]
       exact subset_closure (by simp)
@@ -222,7 +223,7 @@ theorem D28_conj (b : Bool) :
     exact hx _ (hy d hd)
   | inv x _ hx =>
     intro d hd
-    obtain ⟨z, hz, e⟩ := CFSG.KC.OrbGroup.surj_of_mapsTo (T := (D28 : Set (Perm (Fin 28))))
+    obtain ⟨z, hz, e⟩ := surj_of_mapsTo (T := (D28 : Set (Perm (Fin 28))))
       (fun z => x * z * x⁻¹) (fun u v e => by simpa using e) (fun z hz => hx z hz) d hd
     have e2 : x⁻¹ * d * x⁻¹⁻¹ = z := by
       rw [← e]

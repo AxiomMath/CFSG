@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81RankOneCentTenFourteenNarrow
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3SylowKleinTools
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactNineThreeListRankOneProof
 import CFSG.Sporadic.Bridge.J3Surj
+import Certificates.Kernel.LocalQT.SR.J3
 
 public section
 
@@ -23,7 +24,7 @@ theorem le_pRank_sylow {p : ℕ} [Fact p.Prime] {K : Type} [Group K] [Finite K] 
     T₀.not_dvd_index T
   rw [hΦ]
   exact CFSG.SectionRank.le_pRank (Fact.out : p.Prime).one_lt (Subgroup.map_mono hET₀)
-    (isElemAbelian_map _ hE) (by rw [Subgroup.card_map_of_injective Φ.injective, hEc])
+    (StandardType.ggIE_isElemAbelian_map _ hE) (by rw [Subgroup.card_map_of_injective Φ.injective, hEc])
 
 theorem three_le_pRank_spFour {p : ℕ} (hp2 : p ≠ 2) {d : TauCeti.ValidLieTypeIndex}
     (hd : CFSG.AGLEmbedding.IsSpFourIndex p d) {K : Type} [Group K] [Finite K]
@@ -126,6 +127,6 @@ theorem three_le_pRank_j3
     {K : Type} [Group K] [Finite K]
     (e : K ≃* (TauCeti.CFSGIndex.sporadic .J3).Group) : 3 ≤ Open.pRank 3 (⊤ : Subgroup K) :=
   ListRankOne.of_carrier_elem (s := .J3) (k := 3) Nat.prime_three
-    CFSG.Sporadic.Bridge.J3.nonempty_mulEquiv CFSG.SectionRank.J3_elementary_three_rank_three e
+    CFSG.Sporadic.Bridge.J3.nonempty_mulEquiv CertificateChecks.KernelLocalQT.j3_elem e
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.RankOneCent

@@ -84,7 +84,7 @@ theorem kgLangS1EFixedLift_twistedCover (k : Type) [Field k] [Finite k] [CharP k
       (∀ u, κ (αU u) = α (κ u)) := by
   classical
   have hθ : ∀ c, σ.toRingHom (σ.toRingHom c) = c := fun c =>
-    CFSG.LieType.Steinberg.CentralExt.TwistedE6Closed.theta_theta_of_card (θ := σ.toRingHom)
+    CFSG.LieType.Steinberg.CentralExt.TwistedE6Closed.theta_theta_of_card (σ := σ.toRingHom)
       hk hσ c
   have hk4 : 4 ≤ Nat.card k := by rw [hk]; nlinarith
   obtain ⟨f, hf1, rfl⟩ : ∃ f : ℕ, 1 ≤ f ∧ q = 2 ^ f := by
@@ -143,7 +143,7 @@ theorem kgLangS1EFixedLift_twisted_isPerfect (k : Type) [Field k] [Finite k] {q 
     (hq : 5 ≤ q) (hk : Nat.card k = q ^ 2) (σ : k ≃+* k) (hσ : ∀ c, σ c = c ^ q) :
     Group.IsPerfect ↥(fixedGroup k σ.toRingHom) := by
   have hθ : ∀ c, σ.toRingHom (σ.toRingHom c) = c := fun c =>
-    CFSG.LieType.Steinberg.CentralExt.TwistedE6Closed.theta_theta_of_card (θ := σ.toRingHom)
+    CFSG.LieType.Steinberg.CentralExt.TwistedE6Closed.theta_theta_of_card (σ := σ.toRingHom)
       hk hσ c
   have hk4 : 4 ≤ Nat.card k := by rw [hk]; nlinarith
   exact fixedGroup_isPerfect_of_four_le_card σ.toRingHom hθ hk4

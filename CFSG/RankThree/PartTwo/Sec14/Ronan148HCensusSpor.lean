@@ -45,7 +45,7 @@ theorem olRow_spor_M11 :
   have : Finite (Blueprint.NativeSporadic.Carrier .M11) :=
     inferInstanceAs (Finite Blueprint.NativeSporadic.M11)
   have : Finite (Outer (Blueprint.NativeSporadic.Carrier .M11)) :=
-    Sec13.Res5Proof.finite_outer _
+    LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer _
   refine olRow_of_outer _ (Sec13.Res5Proof.not_three_dvd_of_card_le_two
     CFSG.Sporadic.Schreier.at_m11_schreier.1) ?_
   refine not_innerCfg_of_noKlein fun b hb W hW hK => ?_
@@ -154,7 +154,7 @@ theorem olRow_cover_ON :
   have hcardL : Nat.card L = Nat.card X := by
     rw [card_of_isExtOf_three hext, card_X hcfg.triple]
     change Nat.card Blueprint.NativeSporadic.ON * 3 = _
-    rw [CFSG.Sporadic.ON.card_ON]
+    rw [CFSG.Sporadic.ON.card_ON_eq]
   have hLtop : L = ⊤ := Subgroup.eq_top_of_card_eq L hcardL
   obtain ⟨φ, j, hj, hPφ, -⟩ := exists_model_AG hcfg.perf hcfg.triple hcfg.e27
   have hWQ : ∀ l (hl : l < 4),

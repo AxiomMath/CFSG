@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.A1cA132Prelim
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -14,14 +16,6 @@ namespace A1c
 section CoreHom
 
 variable {r p : ℕ} [Fact r.Prime] [hp : Fact p.Prime]
-
-theorem card_le_of_isCyclic_exponent {K : Type*} [Group K] [Finite K] [IsCyclic K]
-    (hK : ∀ k : K, k ^ p = 1) : Nat.card K ≤ p := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := K)
-  have h1 : orderOf g = Nat.card K := orderOf_eq_card_of_forall_mem_zpowers hg
-  have h2 : orderOf g ∣ p := orderOf_dvd_of_pow_eq_one (hK g)
-  rw [← h1]
-  exact Nat.le_of_dvd hp.out.pos h2
 
 variable {Q : Type*} [Group Q]
 
@@ -220,7 +214,7 @@ theorem action_trivial_of_irreducible (hr2 : r ≠ 2) (hp2 : p ≠ 2) {P : Subgr
     omega
   ·
     have hcard : Nat.card W = r ^ 2 := hk
-    obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := r)
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := r)
       hWc hWr hcard
     by_cases hpr : p = r
     ·

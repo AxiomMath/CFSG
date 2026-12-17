@@ -5,6 +5,10 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4Main
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvStar
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvRee
 public import CFSG.GH74.Generic.S3.V1InnerUni
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.GH74.Generic.S3.L3Class
 
 public section
 
@@ -14,7 +18,6 @@ open Subgroup CFSG CFSG.ABGLocalTools Blueprint CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer)
 open CFSG.GH74.KGroups.L3Eps (InvData invData_of_equiv tInv tInv_mul_self tInv_ne_one
   exists_projectiveSL_equiv)
-open CFSG.LocalAnalysis.ComponentInitial (ordProj_two_le_of_dvd ordProj_two_eq_one_of_odd)
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (projectiveSL)
 open scoped MatrixGroups
 
@@ -27,7 +30,7 @@ theorem hOut_of_ordProj_le_two {L : Type} [Group L] [Finite L]
   have hfin : Finite (MulAut L) :=
     Finite.of_injective (fun f : MulAut L => (f : L → L)) DFunLike.coe_injective
   have : Finite (Outer L) := inferInstanceAs (Finite (MulAut L ⧸ inner L))
-  obtain ⟨d, hd⟩ := exists_card_eq_two_pow_of_sq_eq_one' E hE
+  obtain ⟨d, hd⟩ := exists_card_eq_two_pow_of_sq_eq_one E hE
   have hne : Nat.card (Outer L) ≠ 0 := Nat.card_pos.ne'
   have hdvd : 2 ^ d ∣ Nat.card (Outer L) := by
     rw [← hd]
@@ -45,7 +48,7 @@ theorem ordProj_two_le_two_of_dvd {m f d : ℕ} (hf : Odd f) (hd : Odd d) (h : m
   have hne : 2 * f * d ≠ 0 := by positivity
   refine (ordProj_two_le_of_dvd hne h).trans (le_of_eq ?_)
   rw [Nat.ordProj_mul 2 (by positivity) hd0, Nat.ordProj_mul 2 two_ne_zero hf0,
-    ordProj_two_eq_one_of_odd hf, ordProj_two_eq_one_of_odd hd,
+    ordProj_two_of_odd hf, ordProj_two_of_odd hd,
     Nat.Prime.factorization_self Nat.prime_two]
   simp
 
@@ -57,12 +60,12 @@ theorem exists_invData_lin {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h5 : 5 �
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := exists_projectiveSL_equiv hX
   have hpodd : Odd p := hp.odd_of_ne_two hp2
   have hodd : Odd (Nat.card F) := by rw [hF]; exact hpodd.pow
-  have h2 : (2 : F) ≠ 0 := Generic.S3.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have h5' : 5 ≤ Nat.card F := by rw [hF]; exact h5
   intro x hx2 hx1
   have hex2 : e x * e x = 1 := by rw [← map_mul, hx2, map_one]
   have hex1 : e x ≠ 1 := fun h => hx1 (e.injective (h.trans (map_one e).symm))
-  obtain ⟨g, hg⟩ := Generic.S3.singleInv_projectiveSL h2 (e x) tInv hex2 hex1 tInv_mul_self
+  obtain ⟨g, hg⟩ := Generic.BProg.B3.LocBalL3Lin.singleInv_proj h2 (e x) tInv hex2 hex1 tInv_mul_self
     (tInv_ne_one h2)
   let e' : K ≃* projectiveSL 3 F := e.trans (MulAut.conj g)
   have he' : e' x = tInv := by
@@ -93,7 +96,7 @@ theorem ivk73_l3_odd {p f : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ f) (hf : Odd f) :
     Ivk73Empty (fun X _ => LieModel X .PSL 3 p f) := by
   intro N _ _ L K Q h hL
-  have hst := CFSG.GH74.Generic.stated_of_lieModel_PSL hL
+  have hst := Generic.BProg.B2.T4.T4OutCore.stated_PSL hL
   have hg : Odd (Nat.gcd 3 (p ^ f - 1)) := Odd.of_dvd_nat (by decide) (Nat.gcd_dvd_left 3 _)
   refine h.false_of_comp_mem (GHInv.hOut_of_ordProj_le_two
     (GHInv.ordProj_two_le_two_of_dvd hf hg (CFSG.GH74.KGroups.L3Eps.lin_outer_dvd hst)))

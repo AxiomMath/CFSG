@@ -7,6 +7,8 @@ public import CFSG.OddTranspositions.PartThree.Twelve.Branches
 import CFSG.OddTranspositions.PartThree.Twelve.EightQuadForm
 import CFSG.OddTranspositions.PartThree.Twelve.FourU
 import CFSG.OddTranspositions.PartThree.Nine.Setup
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs_2
+import CFSG.Shared.OddTranspositions.HalphaQuotient
 
 public section
 
@@ -84,7 +86,7 @@ theorem isOrthMarked_compSet_u (hIH : Theorem4Below (Nat.card G)) (hC : Hypothes
   have hy : φ w ∈ commSet D hC.d := by
     have h := (mem_commSet_map_iff φ hφD (a := v) (z := w)).mpr ⟨hw, hwv, hwv'⟩
     rwa [hφv] at h
-  have hxy : ¬ Commute (φ hC.d) (φ w) := fun h => hwd ((commute_map_iff φ).mp h).symm
+  have hxy : ¬ Commute (φ hC.d) (φ w) := fun h => hwd ((RankThree.PartOne.KFOUT3.commute_map_iff φ).mp h).symm
   have hM := (isOrthMarked_compSet_pivot_u hIH hC hMZ hα hs hn hf hU hx hy hxy).preimage φ
   have hset : φ ⁻¹' compSet D (φ hC.d) (φ w) hC.d = compSet D hC.d w v := by
     rw [show compSet D (φ hC.d) (φ w) hC.d = compSet D (φ hC.d) (φ w) (φ v) from

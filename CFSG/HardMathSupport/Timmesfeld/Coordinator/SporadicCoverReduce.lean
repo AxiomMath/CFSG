@@ -50,16 +50,6 @@ theorem eq_of_three_dvd_sporadicMultiplierOrder {s : TauCeti.SporadicName}
     s = .M22 ∨ s = .J3 ∨ s = .McL ∨ s = .Suz ∨ s = .ONan ∨ s = .Fi22 ∨ s = .Fi24Prime := by
   cases s <;> simp_all [Tables.Multiplier.sporadicMultiplierOrder]
 
-theorem card_center_dvd_sporadicMultiplierOrder (hSpM : Tables.Multiplier.SporadicMultipliers)
-    {K : Type} [Group K] [Finite K] (hq : CFSG.Open.IsQuasisimple K) (s : TauCeti.SporadicName)
-    (e : K ⧸ Subgroup.center K ≃* (TauCeti.CFSGIndex.sporadic s).Group) :
-    Nat.card (Subgroup.center K) ∣ Tables.Multiplier.sporadicMultiplierOrder s := by
-  have hq' : CFSG.IsQuasisimple K :=
-    ⟨⟨hq.1⟩, hq.2, CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian
-      K hq⟩
-  have hdvd := CFSG.GH74.Generic.card_center_dvd_hopfMultiplier hq' e
-  rwa [hSpM.1 s] at hdvd
-
 @[expose] def SporadicThreeRankLe (s : TauCeti.SporadicName) (r : ℕ) : Prop :=
   ∀ (S : Type) [Group S] [Finite S], Nonempty (S ≃* (TauCeti.CFSGIndex.sporadic s).Group) →
     CFSG.Open.pRank 3 (⊤ : Subgroup S) ≤ r
@@ -89,7 +79,7 @@ theorem sporadicCoverRank_of_data (hSpM : Tables.Multiplier.SporadicMultipliers)
   have h12 := card_center_dvd_twelve_of_spor hSpM hq ⟨s, ⟨e⟩⟩
   obtain ⟨rfl, h9⟩ := eq_three_of_dvd_of_dvd_twelve h12 hp hp2 hpZ
   have hs := eq_of_three_dvd_sporadicMultiplierOrder
-    (hpZ.trans (card_center_dvd_sporadicMultiplierOrder hSpM hq s e))
+    (hpZ.trans (Solomon.Coordinator.card_center_dvd_mult hSpM hq s e))
   have hle := pRank_centerQuotient_le_of_center hp hp2 hpZ (by norm_num; exact h9)
   have hsmall : ∀ r, CFSG.Open.pRank 3 (⊤ : Subgroup (L ⧸ Subgroup.center L)) ≤ 4 →
       r = CFSG.Open.pRank 3 (⊤ : Subgroup (L ⧸ Subgroup.center L)) →
@@ -115,7 +105,7 @@ theorem sporadicCoverRankTwo_of_data (hSpM : Tables.Multiplier.SporadicMultiplie
   obtain ⟨s, ⟨e⟩⟩ := hF
   have h3Z : 3 ∣ Nat.card (Subgroup.center L) := by rw [hZ3]
   have hs := eq_of_three_dvd_sporadicMultiplierOrder
-    (h3Z.trans (card_center_dvd_sporadicMultiplierOrder hSpM hq s e))
+    (h3Z.trans (Solomon.Coordinator.card_center_dvd_mult hSpM hq s e))
   have hle := pRank_quotient_le_of_central Nat.prime_three (by norm_num) (Subgroup.center L)
     le_rfl hZ3
   rw [hL2] at hle

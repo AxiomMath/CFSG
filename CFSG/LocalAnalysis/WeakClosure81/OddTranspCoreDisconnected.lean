@@ -22,12 +22,8 @@ import CFSG.ClassicalInvolution.Asc77.WP1Section18
 import CFSG.ClassicalInvolution.Balance.PassTwoFinal
 import CFSG.ClassicalInvolution.Generic.InductionMain
 import CFSG.ClassicalInvolution.Models.LinearFrames
-import CFSG.ClassicalInvolution.Models.LinearPairs
-import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
-import CFSG.ClassicalInvolution.Models.Transfer
-import CFSG.ClassicalInvolution.Models.UnitaryPairs
 import CFSG.ClassicalInvolution.RouteD.TypeAChain
 import CFSG.Goldschmidt75.Basic
 import CFSG.GroupTheory.SubgroupCardMul
@@ -55,27 +51,19 @@ import CFSG.RankThree.PartOne.FIS.VRelation
 import CFSG.RankThree.S4Free.Statement
 import CFSG.Sporadic.Schreier.M11
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
 import TauCeti.GroupTheory.SpecificGroups.Dihedral.Basic
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+import CFSG.ClassicalInvolution.Models.Transfer.Unitary
+import CFSG.ClassicalInvolution.Models.UnitaryPairs.Intrinsic
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81.CoreStar
 
 open CFSG.Blueprint.Fischer CFSG.Fischer CFSG.Fischer.Classification CFSG.Open Subgroup
-
-private theorem exists_two_ne {n : ℕ} (hn : 5 ≤ n) (a b c : Fin n) :
-    ∃ x y : Fin n, x ≠ y ∧ x ≠ a ∧ x ≠ b ∧ x ≠ c ∧ y ≠ a ∧ y ≠ b ∧ y ≠ c := by
-  classical
-  have hcard : 1 < (Finset.univ \ {a, b, c}).card := by
-    rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ, Fintype.card_fin]
-    have := Finset.card_le_three (a := a) (b := b) (c := c)
-    omega
-  obtain ⟨x, hx, y, hy, hxy⟩ := Finset.one_lt_card.mp hcard
-  simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton,
-    true_and, not_or] at hx hy
-  exact ⟨x, y, hxy, hx.1, hx.2.1, hx.2.2, hy.1, hy.2.1, hy.2.2⟩
 
 theorem connected_commGraph_of_perm {G : Type} [Group G] {t : G} {n : ℕ} (hn : 5 ≤ n)
     (ψ : G ≃* Equiv.Perm (Fin n)) (ht : (ψ t).IsSwap) :
@@ -116,7 +104,7 @@ theorem connected_commGraph_of_perm {G : Type} [Group G] {t : G} {n : ℕ} (hn :
   · exact (hadj hpq hrs hdisj.1 hdisj.2.1 hdisj.2.2.1 hdisj.2.2.2).reachable
   ·
     obtain ⟨x, y, hxy, hxp, hxq, hxw, hyp, hyq, hyw⟩ :=
-      exists_two_ne hn p q (if r = p ∨ r = q then s else r)
+      exists_two_off hn p q (if r = p ∨ r = q then s else r)
     have hxr : x ≠ r ∧ x ≠ s ∧ y ≠ r ∧ y ≠ s := by
       by_cases hr : r = p ∨ r = q
       · rw [ite_eq_left hr] at hxw hyw
@@ -204,7 +192,7 @@ theorem hasCoreStar_of_not_connected
   have hKsup : CFSG.RankThree.PartOne.FIS.Kgrp N (π t) = N ⊔ zpowers (π t) :=
     CFSG.RankThree.PartOne.FIS.closure_conjOrbit_eq hPq hZq hNn hNs hNbot hdπ
   have hWsup : W = N ⊔ zpowers (π t) := hquot.trans hKsup
-  have htW : π t ∈ W := by rw [hWsup]; exact mem_sup_right (mem_zpowers _)
+  have htW : π t ∈ W := by rw [hWsup]; exact Subgroup.mem_sup_right (mem_zpowers _)
   have hNW : N ≤ W := by rw [hWsup]; exact le_sup_left
   set th : ↥W := ⟨π t, htW⟩ with hth
   have hthC : th ∈ C := ⟨1, one_mem _, by simp; rfl⟩

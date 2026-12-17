@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3B0Model
 public import CFSG.LocalAnalysis.ComponentClassification.PerfectAutomorphisms
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -11,10 +14,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.ComponentClassification.AS81.SuzB0
 
 open Subgroup CFSG.Open
-
-theorem two_pow_lt (i : Fin 6) : 2 ^ (i : ℕ) < 64 :=
-  calc 2 ^ (i : ℕ) < 2 ^ 6 := Nat.pow_lt_pow_right (by norm_num) i.2
-    _ = 64 := by norm_num
 
 namespace Coord
 
@@ -103,7 +102,7 @@ theorem autVec_inv_autVec (φ : MulAut ↥C.Q) (u : Fin 6 → ZMod 2) :
   invFun := C.autVec φ⁻¹
   map_add' := C.autVec_add φ
   map_smul' r u := by
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one r with rfl | rfl
+    rcases zmod2_cases r with rfl | rfl
     · rw [zero_smul, RingHom.id_apply, zero_smul, ← Sec2.psi_one C.psi_add',
         C.autVec_psi φ C.Q.one_mem, show (⟨1, C.Q.one_mem⟩ : ↥C.Q) = 1 from rfl, map_one,
         Subgroup.coe_one]
@@ -129,8 +128,8 @@ theorem autLin_mem_orthogonalGroup (φ : MulAut ↥C.Q) :
     · intro h
       exact Subtype.ext h
   have key := (C.mul_self_eq_one_iff (φ ⟨a, ha⟩).2).symm.trans (h3.trans (C.mul_self_eq_one_iff ha))
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one (qMinus (ψ a)) with h | h <;>
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one
+  rcases zmod2_cases (qMinus (ψ a)) with h | h <;>
+    rcases zmod2_cases
       (qMinus (ψ ((φ ⟨a, ha⟩ : ↥C.Q) : H))) with h' | h'
   · rw [h, h']
   · exact absurd (key.mpr h) (by rw [h']; exact one_ne_zero)
@@ -157,9 +156,9 @@ theorem eq_on_q_of_eq_on_gens {φ φ' : MulAut ↥C.Q}
       rw [e, map_one, map_one]
     · obtain ⟨i, hi, hlt⟩ := exists_xor_lt v hv hv0
       have hi64 : 2 ^ i < 64 := two_pow_lt ⟨i, hi⟩
-      have hw : 2 ^ i ^^^ v < 64 := xor_lt hi64 hv
+      have hw : 2 ^ i ^^^ v < 64 := Certificates.Kernel.RouteCK.xor_lt64 hi64 hv
       have hmul := C.mul (2 ^ i) hi64 (2 ^ i ^^^ v) hw
-      rw [xor_xor_cancel] at hmul
+      rw [Nat.xor_xor_cancel_left] at hmul
       have e : (⟨q (2 ^ i), C.q_mem hi64⟩ : ↥C.Q) * ⟨q (2 ^ i ^^^ v), C.q_mem hw⟩ =
           ⟨q v, hvQ⟩ * ⟨t, C.t_mem⟩ ^ gammaBit (2 ^ i) (2 ^ i ^^^ v) := Subtype.ext (by
         rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_pow, hmul])
@@ -244,11 +243,6 @@ theorem card_orthogonalGroup_qMinusForm :
 theorem card_mulAut_Q_le :
     Nat.card (MulAut ↥coord_qVec.Q) ≤ 3317760 :=
   coord_qVec.card_mulAut_le card_orthogonalGroup_qMinusForm
-
-theorem card_invE_one :
-    Nat.card ↥(invE 1) = 3317760 := by
-  rw [card_invE (by norm_num)]
-  rfl
 
 theorem mem_zpowers_of_commute_Q
     {z : ↥(invE 1)} (hz : ∀ a ∈ coord_qVec.Q, (z : Equiv.Perm (Fin 1782)) * a = a * z) :

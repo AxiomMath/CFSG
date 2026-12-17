@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR4Basic
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -47,18 +49,6 @@ theorem PerfectTwistedFusionIn.of_conj {α β ψ : MulAut X} {Q : X → Prop}
   · rintro _ ⟨p, hp, rfl⟩
     exact (h' p).trans (congrArg _ (hPβ p hp))
 
-theorem inv_apply_mul_eq_of_sq_eq_one {α : MulAut X} (hα : α ^ 2 = 1) (m : X) :
-    α ((α m)⁻¹ * m) = ((α m)⁻¹ * m)⁻¹ := by
-  have hαα : α (α m) = m := by
-    rw [← MulAut.mul_apply, ← sq, hα, MulAut.one_apply]
-  rw [map_mul, map_inv, hαα, _root_.mul_inv_rev, inv_inv]
-
-theorem mulAut_mul_conj_mul_inv_eq_conj (ψ : MulAut X) (c : X) :
-    ψ * MulAut.conj c * ψ⁻¹ = MulAut.conj (ψ c) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
-
 theorem perfectTwistedFusionIn_of_inner
     (hinj : Function.Injective (MulAut.conj : X →* MulAut X)) {α : MulAut X} {Q : X → Prop}
     {N : Subgroup (MulAut X)} (hNinn : N ≤ (MulAut.conj : X →* MulAut X).range)
@@ -73,7 +63,7 @@ theorem perfectTwistedFusionIn_of_inner
     rw [Subgroup.map_commutator, hPN, hN]
   · have hc : MulAut.conj p * α = α * MulAut.conj p := mem_centralizer_singleton_iff.mp (hNα hp)
     apply hinj
-    rw [← mulAut_mul_conj_mul_inv_eq_conj, ← hc, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, ← hc, mul_inv_cancel_right]
 
 end Fusion
 
@@ -83,7 +73,7 @@ variable {K : Type*} [Field K] {n : ℕ}
 
 theorem rank_eq_one_of_col_mem {M : Matrix (Fin n) (Fin n) K} {v : Fin n → K} (hv : v ≠ 0)
     (hcol : ∀ j, M.col j ∈ K ∙ v) {j₀ : Fin n} (hj₀ : M.col j₀ = v) : M.rank = 1 := by
-  rw [rank_eq_finrank_span_cols]
+  rw [← Matrix.finrank_span_range_col]
   have hspan : Submodule.span K (Set.range M.col) = K ∙ v := by
     refine le_antisymm (Submodule.span_le.mpr ?_) ?_
     · rintro _ ⟨j, rfl⟩
@@ -95,7 +85,7 @@ theorem rank_eq_one_of_col_mem {M : Matrix (Fin n) (Fin n) K} {v : Fin n → K} 
 theorem rank_eq_two_of_col_mem {M : Matrix (Fin n) (Fin n) K} {v w : Fin n → K}
     (hvw : LinearIndependent K ![v, w]) (hcol : ∀ j, M.col j ∈ Submodule.span K {v, w})
     {j₁ j₂ : Fin n} (hj₁ : M.col j₁ = v) (hj₂ : M.col j₂ = w) : M.rank = 2 := by
-  rw [rank_eq_finrank_span_cols]
+  rw [← Matrix.finrank_span_range_col]
   have hspan : Submodule.span K (Set.range M.col) = Submodule.span K {v, w} := by
     refine le_antisymm (Submodule.span_le.mpr ?_) (Submodule.span_le.mpr ?_)
     · rintro _ ⟨j, rfl⟩

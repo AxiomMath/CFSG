@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResCSSwap
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResCSV4
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Open.FusionDefs_3
 
 set_option linter.unusedSectionVars false
 
@@ -66,15 +70,6 @@ theorem P1_perfect (hY : CYHyp t K φ) : ⁅P1 φ, P1 φ⁆ = P1 φ := by
       _ ≤ ⁅P1 φ, P1 φ⁆ := Subgroup.commutator_mono K0_le_P1 K0_le_P1
   exact this hy
 
-theorem centralizer_conj_mem {O : Subgroup Y} [O.Normal] {q : Y}
-    (hq : q ∈ centralizer (O : Set Y)) (p : Y) : p * q * p⁻¹ ∈ centralizer (O : Set Y) := by
-  rw [mem_centralizer_iff] at hq ⊢
-  intro o ho
-  have h1 := hq (p⁻¹ * o * p) (by simpa using Normal.conj_mem o ho p⁻¹)
-  calc o * (p * q * p⁻¹) = p * ((p⁻¹ * o * p) * q) * p⁻¹ := by group
-    _ = p * (q * (p⁻¹ * o * p)) * p⁻¹ := by rw [h1]
-    _ = p * q * p⁻¹ * o := by group
-
 namespace CYHyp
 
 variable (hY : CYHyp t K φ)
@@ -111,7 +106,7 @@ theorem P1_map_eq
     have hM' : (M.map e.toMonoidHom).Normal := hMn.map _ e.surjective
     obtain ⟨b, hb⟩ : ∃ b : alternatingGroup (Fin 6), b ≠ 1 := by
       have : Nontrivial (alternatingGroup (Fin 6)) :=
-        Finite.one_lt_card_iff_nontrivial.1 (by rw [card_alt6]; norm_num)
+        Finite.one_lt_card_iff_nontrivial.1 (by rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num)
       exact exists_ne 1
     have hfb : f₁ b ≠ 1 := fun h => hb (f₁.injective (h.trans (map_one f₁).symm))
     have hmem : (f₁ b, b) ∈ M.map e.toMonoidHom := by
@@ -135,7 +130,7 @@ theorem P1_map_eq
       have hγK0 : γ ∈ K0 φ := (hK0 γ).2 ⟨hγ, hγx ▸ (e.symm (f₁ b, b)).2⟩
       exact mem_subgroupOf.2 ⟨γ, K0_le_P1 hγK0, hγx⟩
     have htop : M.map e.toMonoidHom = ⊤ :=
-      prod_normal_eq_top_of_simple alt6_hsimple (fun a => alt6_central) _ hfb hb hmem
+      prod_normal_eq_top_of_simple alt6_hsimple (fun a => eq_one_of_forall_commute_alternatingGroup_six) _ hfb hb hmem
     intro g hg
     have : e ⟨g, hg⟩ ∈ M.map e.toMonoidHom := by rw [htop]; trivial
     obtain ⟨m, hm, hme⟩ := this
@@ -147,7 +142,7 @@ theorem P1_le_centralizer
     (e : egaLayer (Yb Y) ≃* alternatingGroup (Fin 6) × alternatingGroup (Fin 6)) :
     P1 φ ≤ centralizer (fusionOddCore Y : Set Y) := by
   obtain ⟨f₁, f₂, hsw, hcard, hK0, hGOZ, hZO⟩ := hY.swap e
-  have hOodd : Odd (Nat.card (fusionOddCore Y)) := odd_natCard_fusionOddCore Y
+  have hOodd : Odd (Nat.card (fusionOddCore Y)) := CGT.Timmesfeld75.odd_card_fusionOddCore Y
   have hEn := egaLayer_normal (Yb Y)
   have hmapP1 := hY.P1_map_eq e
   have hPn : (P1 φ).Normal := inferInstance
@@ -162,7 +157,7 @@ theorem P1_le_centralizer
   obtain ⟨c, hc2, hc1⟩ : ∃ c : alternatingGroup (Fin 6), c * c = 1 ∧ c ≠ 1 := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' (G := alternatingGroup (Fin 6)) 2
-      (by rw [card_alt6]; norm_num)
+      (by rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num)
     refine ⟨c, by rw [← sq]; exact hc ▸ pow_orderOf_eq_one c, ?_⟩
     intro h
     rw [h, orderOf_one] at hc
@@ -278,7 +273,7 @@ theorem P1_le_centralizer
         refine ⟨v, ?_, by simp [hv]⟩
         exact mem_subgroupOf.2 ⟨x, hxQ, hπx'⟩
       have htop : M.map e.toMonoidHom = ⊤ :=
-        prod_normal_eq_top_of_simple alt6_hsimple (fun a => alt6_central) _ hc1 hfc hmem
+        prod_normal_eq_top_of_simple alt6_hsimple (fun a => eq_one_of_forall_commute_alternatingGroup_six) _ hc1 hfc hmem
       intro g hg
       have : e ⟨g, hg⟩ ∈ M.map e.toMonoidHom := by rw [htop]; trivial
       obtain ⟨m, hm, hme⟩ := this

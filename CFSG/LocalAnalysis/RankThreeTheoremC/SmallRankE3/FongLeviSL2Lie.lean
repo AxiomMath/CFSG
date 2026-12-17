@@ -2,6 +2,8 @@ module
 
 public import CFSG.Adapters.LinearCatalog
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614K136Parab
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -33,7 +35,7 @@ theorem nonempty_sl2_mulEquiv_lie {F : Type} [Field F] [Finite F] {q : PrimePowe
   exact ⟨(sl2MulEquivOfRingEquiv σ).trans
     (((CFSG.ClassicalModels.linearCatalogCandidateEquivPSL 1 q hv).trans
       ((QuotientGroup.quotientMulEquivOfEq
-        (Parrott.P614.P614K136.center_SL2_eq_bot (F := GaloisField q.p q.exponent))).trans
+        (center_sl_eq_bot (K := GaloisField q.p q.exponent))).trans
         QuotientGroup.quotientBot)).symm)⟩
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi

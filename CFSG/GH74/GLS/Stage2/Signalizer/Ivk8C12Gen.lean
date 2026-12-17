@@ -31,7 +31,7 @@ theorem card_of_kfa_psl2 {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F
   have h2F : (2 : F) ≠ 0 := Ring.two_ne_zero hchar2
   have hdvd := KindFactorAll.card_dvd h (Or.inr rfl)
   have hsl := natCard_sl2_eq (F := F) h2F
-  rw [card_sl2_field] at hsl
+  rw [BenderSuzuki.External.huppert614_card_specialLinearGroup] at hsl
   have hq : Nat.card F * (Nat.card F ^ 2 - 1) ∣ 2 * Nat.factorial 11 := by
     rw [hsl, mul_comm]
     exact mul_dvd_mul_left 2 hdvd
@@ -68,17 +68,6 @@ theorem card_of_kfa_psl2 {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F
     omega
   have := arith_l2_primePow (ringChar F) (by omega) n hn10 ⟨hp, hp2, h5, hq⟩
   simpa using this
-
-theorem exists_involution_of_not_solvable {K : Type*} [Group K] [Finite K]
-    (hK : ¬ Group.IsSolvable K) : ∃ u : K, orderOf u = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine exists_prime_orderOf_dvd_card' 2 ?_
-  by_contra h
-  exact hK (CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.odd_iff.2 (Nat.two_dvd_ne_zero.1 h)))
-
-theorem isSection_of_injective {Y B D : Type*} [Group Y] [Group B] [Group D] (f : B →* D)
-    (hf : Function.Injective f) (h : IsSection Y B) : IsSection Y D :=
-  IsSection.of_le f.range (IsSection.of_equiv (MonoidHom.ofInjective hf).symm h)
 
 theorem kfa_of_isSection {Y Y' : Type} [Group Y] [Group Y'] (hY : KindFactorAll Kind.ly Y)
     (h : IsSection Y' Y) : KindFactorAll Kind.ly Y' := by
@@ -127,7 +116,7 @@ theorem isSection_cent_of_sub {G : Type} [Group G] (A : Subgroup G) (u : ↥A) {
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact congrArg Subtype.val hx
   have hginj : Function.Injective g := A.subtype_injective.comp (Subgroup.subtype_injective _)
-  refine isSection_of_injective (g.codRestrict _ hg) ?_ h
+  refine K0.isSection_of_injective (g.codRestrict _ hg) ?_ h
   intro x y hxy
   have hxy' := congrArg Subtype.val hxy
   exact hginj hxy'
@@ -138,13 +127,6 @@ theorem kfa_of_cent_section {A : Type} [Group A] [Finite A] {zb : A} {Sb Vb : Su
     (h : IsSection Q ↥(centralizer ({u} : Set ↥B))) : KindFactorAll Kind.ly Q := by
   have hu' : orderOf (u : A) = 2 := (Subgroup.orderOf_coe u).trans hu
   exact hfr.invsec (u : A) hu' Q hns (isSection_cent_of_sub B u h)
-
-theorem not_isSolvable_quot_of_quasisimple {J : Type} [Group J] (hq : CFSG.IsQuasisimple J) :
-    ¬ Group.IsSolvable (J ⧸ center J) := by
-  intro hs
-  have hcomm := (@IsSimpleGroup.comm_iff_isSolvable _ _ hq.2.1).2 hs
-  obtain ⟨a, b, hab⟩ := hq.2.2
-  exact hab (hcomm a b)
 
 theorem not_isSolvable_of_quot {J : Type} [Group J] (N : Subgroup J) [N.Normal]
     (h : ¬ Group.IsSolvable (J ⧸ N)) : ¬ Group.IsSolvable J := by

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitGeometryMonomial
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitFlagTransitivity
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointActionBasic
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -81,7 +83,7 @@ theorem ptSpan_ptsIn {W : Submodule K V} (hW : ∀ v ∈ W, Q v = 0) : ptSpan Q 
     exact zero_mem _
   let L : Points Q := ⟨K ∙ v, finrank_span_singleton hv0, fun x hx => by
     obtain ⟨a, rfl⟩ := mem_span_singleton.1 hx
-    rw [map_smul_eq_sq, hW v hv, mul_zero]⟩
+    rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, hW v hv, mul_zero]⟩
   have hL : L ∈ ptsIn Q W := (span_singleton_le_iff_mem v W).2 hv
   exact le_ptSpan hL (mem_span_singleton_self v)
 
@@ -112,7 +114,7 @@ theorem totSing_ptSpan {S : Set (Points Q)} (hS : ∀ L ∈ S, ∀ M ∈ S, Pola
     exact L.2.2 x hx
   | zero => exact QuadraticMap.map_zero Q
   | add x z hx' hz' hx hz => rw [QuadraticMap.map_add Q, hx, hz, h2 x hx' z hz', add_zero, add_zero]
-  | smul a x _ hx => rw [map_smul_eq_sq, hx, mul_zero]
+  | smul a x _ hx => rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, hx, mul_zero]
 
 theorem isMaxClique_ptsIn {W : Submodule K V} (hW : IsMaxSing Q W) : IsMaxClique Q (ptsIn Q W) := by
   refine ⟨fun L hL M hM => polarOrtho_of_le hW.1 hL hM, fun L hL => ?_⟩
@@ -247,7 +249,7 @@ theorem isMaxSing_map {g : (Fin r ⊕ Fin r → K) ≃ₗ[K] (Fin r ⊕ Fin r �
     rw [← map_of_mem hg (g.symm x), LinearEquiv.apply_symm_apply]
   refine ⟨?_, fun W' hle hW' => ?_⟩
   · rintro _ ⟨v, hv, rfl⟩
-    rw [LinearEquiv.coe_coe, map_of_mem hg]
+    rw [LinearEquiv.coe_toLinearMap, map_of_mem hg]
     exact hM.1 v hv
   · have hle' : M ≤ W'.map (g.symm : (Fin r ⊕ Fin r → K) →ₗ[K] (Fin r ⊕ Fin r → K)) := by
       intro x hx
@@ -256,7 +258,7 @@ theorem isMaxSing_map {g : (Fin r ⊕ Fin r → K) ≃ₗ[K] (Fin r ⊕ Fin r �
     have hs : ∀ v ∈ W'.map (g.symm : (Fin r ⊕ Fin r → K) →ₗ[K] (Fin r ⊕ Fin r → K)),
         quadPlus r K v = 0 := by
       rintro _ ⟨v, hv, rfl⟩
-      rw [LinearEquiv.coe_coe, hginv]
+      rw [LinearEquiv.coe_toLinearMap, hginv]
       exact hW' v hv
     have heq := hM.2 _ hle' hs
     ext v

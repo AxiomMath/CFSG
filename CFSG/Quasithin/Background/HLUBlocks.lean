@@ -8,31 +8,6 @@ namespace CFSG.Quasithin.H.LU
 
 open CFSG.Quasithin.H.Mathieu CFSG.Quasithin.H.ModChk
 
-theorem mul_card_le_of_cosets {G : Type*} [Group G] {H K : Subgroup G} [Finite ↥K] (hHK : H ≤ K)
-    {m : ℕ} (w : Fin m → G) (hw : ∀ i, w i ∈ K) (hd : ∀ i j, (w i)⁻¹ * w j ∈ H → i = j) :
-    m * Nat.card ↥H ≤ Nat.card ↥K := by
-  set H' := H.subgroupOf K
-  have hinj : Function.Injective
-      fun i : Fin m => (QuotientGroup.mk (⟨w i, hw i⟩ : ↥K) : ↥K ⧸ H') := by
-    intro i j h
-    have h1 := QuotientGroup.eq.1 h
-    exact hd i j (Subgroup.mem_subgroupOf.1 h1)
-  have : Finite (↥K ⧸ H') := Finite.of_surjective _ (QuotientGroup.mk_surjective)
-  have h1 : m ≤ H'.index := by
-    rw [Subgroup.index]
-    have := Nat.card_le_card_of_injective _ hinj
-    rwa [Nat.card_eq_fintype_card, Fintype.card_fin] at this
-  have h2 := Subgroup.card_mul_index H'
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHK).toEquiv] at h2
-  rw [← h2, mul_comm]
-  exact Nat.mul_le_mul_left _ h1
-
-theorem perm_apply_inv (σ : Equiv.Perm (Fin 24)) (x : Fin 24) : σ (σ⁻¹ x) = x :=
-  σ.apply_symm_apply x
-
-theorem perm_inv_apply (σ : Equiv.Perm (Fin 24)) (x : Fin 24) : σ⁻¹ (σ x) = x :=
-  σ.symm_apply_apply x
-
 variable {k : ℕ} (lab : Fin 24 → Fin k)
 
 @[expose] def blockP : Subgroup (Equiv.Perm (Fin 24)) where
@@ -41,7 +16,7 @@ variable {k : ℕ} (lab : Fin 24 → Fin k)
   mul_mem' {a b} ha hb x y := (ha (b x) (b y)).trans (hb x y)
   inv_mem' {a} ha x y := by
     have h := ha (a⁻¹ x) (a⁻¹ y)
-    rw [perm_apply_inv, perm_apply_inv] at h
+    rw [KC.LQT.PH.pAI24, KC.LQT.PH.pAI24] at h
     exact h.symm
 
 @[expose] def block0 : Subgroup (Equiv.Perm (Fin 24)) where
@@ -50,7 +25,7 @@ variable {k : ℕ} (lab : Fin 24 → Fin k)
   mul_mem' {a b} ha hb x := (ha (b x)).trans (hb x)
   inv_mem' {a} ha x := by
     have h := ha (a⁻¹ x)
-    rw [perm_apply_inv] at h
+    rw [KC.LQT.PH.pAI24] at h
     exact h.symm
 
 theorem block0_le : block0 lab ≤ blockP lab := fun σ hσ x y => by
@@ -79,11 +54,11 @@ theorem blockFun_lab {σ : Equiv.Perm (Fin 24)} (hσ : σ ∈ blockP lab) (x : F
       left_inv := fun i => by
         show lab ((σ : Equiv.Perm (Fin 24))⁻¹
           (rep (lab ((σ : Equiv.Perm (Fin 24)) (rep i))))) = i
-        rw [← lab_of_mem hrep ((blockP lab).inv_mem σ.2), perm_inv_apply, hrep]
+        rw [← lab_of_mem hrep ((blockP lab).inv_mem σ.2), KC.LQT.PH.pIA24, hrep]
       right_inv := fun i => by
         show lab ((σ : Equiv.Perm (Fin 24))
           (rep (lab ((σ : Equiv.Perm (Fin 24))⁻¹ (rep i))))) = i
-        rw [← lab_of_mem hrep σ.2, perm_apply_inv, hrep] }
+        rw [← lab_of_mem hrep σ.2, KC.LQT.PH.pAI24, hrep] }
   map_one' := Equiv.ext fun i => hrep i
   map_mul' σ τ := Equiv.ext fun i =>
     blockFun_lab hrep σ.2 ((τ : Equiv.Perm (Fin 24)) (rep i))
@@ -140,7 +115,7 @@ include hlab in
 theorem eq_of_inv_mul_mem_block0 {σ τ : Equiv.Perm (Fin 24)} (hσ : σ ∈ blockP lab)
     (h : σ⁻¹ * τ ∈ block0 lab) (x : Fin 24) : labL.getD (τ x) 0 = labL.getD (σ x) 0 := by
   have h1 : lab (σ ((σ⁻¹ * τ) x)) = lab (σ x) := (hσ _ _).2 (h x)
-  rw [Equiv.Perm.mul_apply, perm_apply_inv] at h1
+  rw [Equiv.Perm.mul_apply, KC.LQT.PH.pAI24] at h1
   rw [← hlab, ← hlab, h1]
 
 end CFSG.Quasithin.H.LU

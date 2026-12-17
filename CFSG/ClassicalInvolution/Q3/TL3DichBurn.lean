@@ -72,7 +72,7 @@ theorem not_isCyclic_of_isSylow2In_centralizer [Finite X] {I V : Subgroup X}
       exact this
     have hnil : Group.IsNilpotent ↥P := hP2.isNilpotent
     have hN := Group.normalizerCondition_of_isNilpotent (G := ↥P) _ hlt
-    obtain ⟨g, hgN, hgV⟩ := IsConcreteLE.exists_of_lt hN
+    obtain ⟨g, hgN, hgV⟩ := exists_mem_notMem_of_lt hN
     have hgN' : (g : X) ∈ Subgroup.normalizer (V : Set X) := by
       rw [Subgroup.mem_normalizer_iff]
       intro v

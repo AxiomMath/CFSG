@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.AUTSL.KF1514S0
 public import CFSG.RankThree.PartOne.U5K.Hyp.Thompson
 public import CFSG.RankThree.PartOne.S9.Sylow.GlobalBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -228,11 +230,6 @@ section Sylow
 
 variable {M : Type} [Group M] [Finite M]
 
-omit [Finite M] in
-theorem map_conj_self_of_mem {K : Subgroup M} {g : M} (hg : g ∈ K) :
-    K.map (MulAut.conj g).toMonoidHom = K :=
-  map_conj_eq_of_mem (K := K) (I := K) Subgroup.le_normalizer hg
-
 theorem exists_isSylowOf_inf_eq {H N U : Subgroup M} (hNH : N ≤ H)
     (hHN : H ≤ Subgroup.normalizer (N : Set M)) (hU : IsSylowOf 2 U N) :
     ∃ T : Subgroup M, IsSylowOf 2 T H ∧ T ⊓ N = U := by
@@ -244,34 +241,8 @@ theorem exists_isSylowOf_inf_eq {H N U : Subgroup M} (hNH : N ≤ H)
   obtain ⟨i, hi, hiU⟩ := exists_conj_isSylowOf h1' hU
   refine ⟨T₁.map (MulAut.conj i).toMonoidHom, ?_, ?_⟩
   · have := Sec9B.isSylowOf_map (f := (MulAut.conj i).toMonoidHom) (MulAut.conj i).injective hT₁'
-    rwa [map_conj_self_of_mem (hNH hi)] at this
+    rwa [ggRCS_map_conj_eq_of_mem (hNH hi)] at this
   · rw [hiU, Subgroup.map_inf _ _ _ (MulAut.conj i).injective, map_conj_eq_of_mem hHN (hNH hi)]
-
-theorem exists_ne_one_mem_center_of_normal {T X : Subgroup M} (hT : IsPGroup 2 T)
-    (hXT : X ≤ T) (hXn : ∀ t ∈ T, ∀ x ∈ X, t * x * t⁻¹ ∈ X) (hX : X ≠ ⊥) :
-    ∃ x ∈ X, x ≠ 1 ∧ ∀ t ∈ T, t * x = x * t := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnil : Group.IsNilpotent ↥T := hT.isNilpotent
-  let X' : Subgroup ↥T := X.subgroupOf T
-  have hX'n : X'.Normal := ⟨fun x hx t => by
-    show ((t * x * t⁻¹ : ↥T) : M) ∈ X
-    have : ((t * x * t⁻¹ : ↥T) : M) = (t : M) * (x : M) * (t : M)⁻¹ := rfl
-    rw [this]
-    exact hXn t t.2 x hx⟩
-  have hX'ne : X' ≠ ⊥ := by
-    intro h
-    apply hX
-    rw [eq_bot_iff]
-    intro x hx
-    have : (⟨x, hXT hx⟩ : ↥T) ∈ X' := hx
-    rw [h, Subgroup.mem_bot] at this
-    exact Subgroup.mem_bot.2 (congrArg Subtype.val this)
-  have hne := Group.IsNilpotent.inf_center_ne_bot_of_normal hX'ne
-  obtain ⟨z, hz1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hne
-  have hzX : ((z : ↥T) : M) ∈ X := (Subgroup.mem_inf.1 z.2).1
-  have hzc := Subgroup.mem_center_iff.1 (Subgroup.mem_inf.1 z.2).2
-  refine ⟨((z : ↥T) : M), hzX, fun h => hz1 (Subtype.ext (Subtype.ext h)), fun t ht => ?_⟩
-  exact congrArg Subtype.val (hzc ⟨t, ht⟩)
 
 end Sylow
 
@@ -319,13 +290,13 @@ theorem kf1514PAutGen_of_data [Finite L] {p : ℕ} (U V X : Subgroup (MulAut L))
     have : x ∈ T₂ ⊓ InnL L := hT₂U ▸ hXU hx
     exact this.1
   obtain ⟨x₀, hx₀X, hx₀1, hx₀c⟩ :=
-    exists_ne_one_mem_center_of_normal hT₂p hXT (hXn T₂ hT₂p hT₂U) hX0
+    exists_mem_center_of_normal hT₂p hXT (hXn T₂ hT₂p hT₂U) hX0
   obtain ⟨g, hgInn, ⟨B₁, hB₁A, hB₁c, hB₁n⟩, ⟨B₂, hB₂A, hB₂c, hB₂n⟩⟩ := hA A₀ hA₀Inn hel hcard
   set f : MulAut L →* MulAut L := (MulAut.conj g⁻¹).toMonoidHom with hf
   have hfinj : Function.Injective f := (MulAut.conj g⁻¹).injective
   have hcompinj : Function.Injective (f.comp T₂.subtype) := hfinj.comp T₂.subtype_injective
   have hgH : g ∈ H := hInnH hgInn
-  have hHf : H.map f = H := map_conj_self_of_mem (Subgroup.inv_mem H hgH)
+  have hHf : H.map f = H := ggRCS_map_conj_eq_of_mem (Subgroup.inv_mem H hgH)
   refine ⟨T₂.map f, ?_, ⟨B₁, hB₁A, hB₁c, ?_⟩, ⟨f x₀, ?_, ?_, B₂, hB₂A, hB₂c, ?_⟩⟩
   · have := Sec9B.isSylowOf_map hfinj hT₂
     rwa [hHf] at this

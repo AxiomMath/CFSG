@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311h2
 public import CFSG.HardMathSupport.Lang.AnisoE6.TwPlane4
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.LieType.Ree.EndoRoots
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -78,14 +82,14 @@ theorem uniClosure_eq_top_of_planeCert_two {K : Type} [Field K] [Finite K] [Char
       exact hsmem k
   rw [eq_top_iff, ← closure_xElement_yElement (τ := ReeTag.F4.tag) (K := K), Subgroup.closure_le]
   rintro _ ⟨i, c', rfl | rfl⟩
-  · rcases eq_zero_or_eq_one_of_card_eq_two hK c' with rfl | rfl
+  · rcases eq_zero_or_one_of_card_two hK c' with rfl | rfl
     · rw [xElement_zero]
       exact one_mem _
     · have hi : i.val < 4 := i.2
       have := htarg i.val (by omega)
       rwa [show targetWord i.val = targetWord (⟨i.val, hi⟩ : Fin 4).val from rfl,
         evalG_targetWord_x (K := K) ⟨i.val, hi⟩] at this
-  · rcases eq_zero_or_eq_one_of_card_eq_two hK c' with rfl | rfl
+  · rcases eq_zero_or_one_of_card_two hK c' with rfl | rfl
     · rw [show yElement (τ := ReeTag.F4.tag) (K := K) i 0 = 1 from
         Subtype.ext (Units.ext (yOp_zero i))]
       exact one_mem _
@@ -93,7 +97,7 @@ theorem uniClosure_eq_top_of_planeCert_two {K : Type} [Field K] [Finite K] [Char
       have := htarg (i.val + 4) (by omega)
       rw [show targetWord (i.val + 4) = targetWord ((⟨i.val, hi⟩ : Fin 4).val + 4) from rfl,
         evalG_targetWord_y (K := K) ⟨i.val, hi⟩] at this
-      rw [yElement_one_eq]
+      rw [AGLEmbedding.yElement_one_eq]
       exact this
 
 theorem f4TwoFiveSevenUniNative_even (K : Type) [Field K] [Finite K]
@@ -104,7 +108,7 @@ theorem f4TwoFiveSevenUniNative_even (K : Type) [Field K] [Finite K]
     have h := CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_F4 (K := K)
     rw [hK] at h
     exact h.trans (by norm_num [CFSG.Open.ordF4])
-  have hc := (Certificates.certificate14997 : cert5.check = true ∧ cert7.check = true)
+  have hc := (Certificates.f4_two_seitz_check : cert5.check = true ∧ cert7.check = true)
   rcases hp with rfl | rfl
   · have : Fact (Nat.Prime cert5.p) := ⟨by show Nat.Prime 5; norm_num⟩
     exact uniClosure_eq_top_of_planeCert_two hK cert5 hc.1 cert5_gens_palin (by rw [hG]; decide)
@@ -210,7 +214,7 @@ theorem map_le_uniClosure_of_cover {H G : Type*} [Group H] [Group G] [Finite H] 
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hF).toEquiv
   have hcardE' : Nat.card E' = p ^ 2 := by
     rw [← hcardF1, ← hmapE',
-      CFSG.LieType.SeitzGeneration.ExcHigh.card_map_eq_of_disjoint_ker ψ' hdisE']
+      card_map_of_disjoint_ker ψ' hdisE']
   rw [Subgroup.map_le_iff_le_comap]
   refine (hH E' hE'ea hcardE').trans ?_
   rw [Subgroup.closure_le]
@@ -255,7 +259,7 @@ theorem range_inr_le_uniClosure_prod {A B : Type*} [Group A] [Group B] {p r : �
       exact hx x hx' hne (MonoidHom.mem_ker.1 hx1)
     have hFB : IsElemAbelian p (F.map (MonoidHom.snd A B)) := hF.map _
     have hcardFB : Nat.card (F.map (MonoidHom.snd A B)) = p ^ 2 := by
-      rw [CFSG.LieType.SeitzGeneration.ExcHigh.card_map_eq_of_disjoint_ker _ hdis, hc]
+      rw [card_map_of_disjoint_ker _ hdis, hc]
     have htop := hB _ hFB hcardFB
     have hb : b ∈ Subgroup.closure {b : B | ∃ f ∈ F.map (MonoidHom.snd A B), f ≠ 1 ∧
         Commute b f ∧ ∃ n : ℕ, b ^ (r ^ n) = 1} := by
@@ -333,7 +337,7 @@ theorem twE6ThreeUniNative_of_subfield (σ : K ≃+* K) {f : ℕ} (hf : 1 ≤ f)
     exact FiniteField.pow_card c
   have hp' : p ∣ Nat.card k ^ 2 + Nat.card k + 1 := by
     rw [hk]
-    exact CFSG.HardMathSupport.Lang.AnisoE6.dvd_sq_add_add_one_of_orderOf_eq_three hp he
+    exact dvd_sq_add_add_one_of_orderOf hp he
   have hTG : SylowTorus (twistedE6RootGroup K σ) p 2 :=
     sylowTorus_twistedE6_three Nat.prime_two hf K hK σ hσ hp he
   have hTΓ : SylowTorus (twistedFixedGroup TwistTag.E6 k (RingHom.id k)) p 2 :=
@@ -505,7 +509,7 @@ theorem twE6FourUniNative_of_subfield (σ : K ≃+* K) {f : ℕ} (hf : 1 ≤ f) 
     exact FiniteField.pow_card c
   have hp' : p ∣ Nat.card k ^ 2 + 1 := by
     rw [hk]
-    exact dvd_sq_add_one_of_orderOf_eq_four hp he
+    exact dvd_sq_add_one_of_orderOf hp he
   have hTG : SylowTorus (twistedE6RootGroup K σ) p 2 :=
     sylowTorus_twistedE6_four Nat.prime_two hf K hK σ hσ hp he
   have hTΓ : SylowTorus (twistedFixedGroup TwistTag.E6 k (RingHom.id k)) p 2 :=

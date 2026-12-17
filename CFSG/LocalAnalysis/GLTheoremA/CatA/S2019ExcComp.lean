@@ -13,6 +13,9 @@ import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.AssemblyAll
 public import CFSG.LieType.Chevalley.G2SectionalTwoRank
 import CFSG.GH74.BNPair.Lemma3013
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019ClassicalReduce
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
 
 public section
 
@@ -20,36 +23,10 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S2019
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 TauCeti
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup lieIndexChar)
-open CFSG.HardMathSupport.Solomon.Coordinator.LieComp (nonempty_centralQuotient_mulEquiv
-  isChevSimple_congr)
+open CFSG.HardMathSupport.Solomon.Coordinator.LieComp (nonempty_centralQuotient_mulEquiv)
 open CFSG.Monster.Existence.StdOdd.Cert (frattini_quotient_card_eq_pow_of_rank_le)
 
 section GroupTheory
-
-private theorem normal_eq_top_or_le_center' {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q)
-    {N : Subgroup Q} (hN : N.Normal) : N = ⊤ ∨ N ≤ Subgroup.center Q := by
-  obtain ⟨hp, hs⟩ := hQ
-  have := hs
-  have := hN.map (QuotientGroup.mk' (Subgroup.center Q)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (N.map (QuotientGroup.mk' (Subgroup.center Q))) with h | h
-  · right
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · left
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hZ : ⁅Subgroup.center Q, Subgroup.center Q⁆ = ⊥ :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (Subgroup.center_le_centralizer _)
-    have hmap : (⊤ : Subgroup Q).map (QuotientGroup.mk' N) =
-        (Subgroup.center Q).map (QuotientGroup.mk' N) := by
-      rw [← hsup, Subgroup.map_sup, QuotientGroup.map_mk'_self, bot_sup_eq]
-    have hcomm : commutator Q ≤ N := by
-      rw [_root_.commutator_def, ← QuotientGroup.ker_mk' N, ← Subgroup.map_eq_bot_iff,
-        Subgroup.map_commutator, hmap, ← Subgroup.map_commutator, hZ, Subgroup.map_bot]
-    rw [hp] at hcomm
-    exact eq_top_iff.mpr hcomm
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -96,7 +73,7 @@ private theorem mem_center_of_commute {T L : Subgroup G} (hLq : CFSG.Open.IsQuas
     calc t * ((g : G) * n * (g : G)⁻¹) = g * (((g : G)⁻¹ * t * g) * n) * (g : G)⁻¹ := by group
       _ = g * (n * ((g : G)⁻¹ * t * g)) * (g : G)⁻¹ := by rw [h1]
       _ = (g : G) * n * (g : G)⁻¹ * t := by group
-  rcases normal_eq_top_or_le_center' hLq hNn with h | h
+  rcases GLTheoremB.MovingAround.Claims139.quasisimple_normal hLq hNn with h | h
   · exfalso
     apply hTL
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
@@ -138,7 +115,7 @@ private theorem card_le_three_pow_ten {W : Type} [CommGroup W] [Finite W]
     by_contra h
     have : 2 ^ 18 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (fun a b => mul_comm a b) (fun a => by rw [pow_two]; exact hW a) hn
   have hGL : Nat.card (MulAut W) = Nat.card (GL (Fin n) (ZMod 2)) :=
     Nat.card_congr (CFSG.SectionRank.Ccomm.elemAutEquivGL e).toEquiv
@@ -149,31 +126,6 @@ private theorem card_le_three_pow_ten {W : Type} [CommGroup W] [Finite W]
     by_contra hk'
     exact h (hk ▸ Nat.pow_le_pow_right (by norm_num) (by omega))
   exact not_dvd_card_GL_two n hn17 ((pow_dvd_pow 3 hk11).trans (hk ▸ hGL ▸ hdvd))
-
-private theorem center_quotient_center_eq_bot {J : Type*} [Group J]
-    (hJq : CFSG.Open.IsQuasisimple J) : Subgroup.center (J ⧸ Subgroup.center J) = ⊥ := by
-  have := hJq.2
-  rcases (Subgroup.center (J ⧸ Subgroup.center J)).normal_of_characteristic.eq_bot_or_eq_top
-    with h | h
-  · exact h
-  · exfalso
-    have hab : ∀ a b : J ⧸ Subgroup.center J, a * b = b * a := fun a b =>
-      (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a)
-    have hle : commutator J ≤ Subgroup.center J := by
-      rw [_root_.commutator_def, Subgroup.commutator_le]
-      intro x _ y _
-      rw [← QuotientGroup.eq_one_iff, commutatorElement_def, QuotientGroup.mk_mul,
-        QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv, QuotientGroup.mk_inv,
-        hab (x : J ⧸ Subgroup.center J)]
-      group
-    rw [hJq.1] at hle
-    have hsub : Subsingleton (J ⧸ Subgroup.center J) := by
-      refine ⟨fun a b => ?_⟩
-      induction a using QuotientGroup.induction_on with | H a => ?_
-      induction b using QuotientGroup.induction_on with | H b => ?_
-      exact QuotientGroup.eq.2 (hle (Subgroup.mem_top _))
-    exact (IsSimpleGroup.toNontrivial (G := J ⧸ Subgroup.center J)).exists_pair_ne.elim
-      fun a ⟨b, hab⟩ => hab (Subsingleton.elim a b)
 
 private theorem factorization_three_le_ten {J : Type} [Group J] [Finite J] {W : Type}
     [CommGroup W] [Finite W] (hW : ∀ w : W, w * w = 1) (hW17 : Nat.card W ≤ 2 ^ 17)
@@ -220,33 +172,6 @@ private theorem factorization_three_le_ten {J : Type} [Group J] [Finite J] {W : 
     rw [← hS]
     exact hrange.trans hR10
   exact (Nat.pow_le_pow_iff_right (by norm_num)).1 h3
-
-private theorem lieIndexChar_eq_characteristic' (d : LieTypeIndex) :
-    lieIndexChar d = d.characteristic := by
-  cases d <;> simp [lieIndexChar]
-
-private theorem one_lt_fieldOrder (d : LieTypeIndex) : 1 < d.fieldOrder := by
-  have hQ : ∀ Q : PrimePower, 1 < Q.card := fun Q => by
-    rw [PrimePower.card_def]
-    exact Nat.one_lt_pow Q.exponent_pos.ne' Q.prime_p.one_lt
-  cases d with
-  | suzuki m =>
-    rw [LieTypeIndex.fieldOrder_suzuki]
-    exact Nat.one_lt_pow (by omega) (by norm_num)
-  | reeG2 m =>
-    rw [LieTypeIndex.fieldOrder_reeG2]
-    exact Nat.one_lt_pow (by omega) (by norm_num)
-  | reeF4 m =>
-    rw [LieTypeIndex.fieldOrder_reeF4]
-    exact Nat.one_lt_pow (by omega) (by norm_num)
-  | tits => rw [LieTypeIndex.fieldOrder_tits]; norm_num
-  | _ =>
-    simp only [LieTypeIndex.fieldOrder_A, LieTypeIndex.fieldOrder_twistedA,
-      LieTypeIndex.fieldOrder_B, LieTypeIndex.fieldOrder_C, LieTypeIndex.fieldOrder_D,
-      LieTypeIndex.fieldOrder_twistedD, LieTypeIndex.fieldOrder_E6, LieTypeIndex.fieldOrder_E7,
-      LieTypeIndex.fieldOrder_E8, LieTypeIndex.fieldOrder_F4, LieTypeIndex.fieldOrder_G2,
-      LieTypeIndex.fieldOrder_twistedE6, LieTypeIndex.fieldOrder_trialityD4]
-    exact hQ _
 
 section Comp
 
@@ -296,14 +221,14 @@ theorem isComponentOf_and_isChevSimple {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
   have hJcomp := (CFSG.HardMathSupport.Solomon.Coordinator.glaPComponent_isComponent_of_le_layer
     hJ (hlayer J hJ.1 hJperf)).1
   have hJq : CFSG.Open.IsQuasisimple ↥J := hJcomp.2.2
-  have hlc : lieIndexChar idx.1 = q := by rw [lieIndexChar_eq_characteristic', hchar]
+  have hlc : lieIndexChar idx.1 = q := by rw [HardMathSupport.Solomon.Coordinator.YS08.LieQ.lieIndexChar_eq_characteristic, hchar]
   refine ⟨hJcomp, ?_⟩
-  rcases eq_three_or_five_le hp hp2 with hp3 | hp5
+  rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with hp3 | hp5
   · subst hp3
     have hbar : CFSG.Open.IsQuasisimple (↥J ⧸ GLAPPrimeCore 3 ↥J) :=
       CFSG.HardMathSupport.Solomon.LocalBalance.isQuasisimple_quotient_of_glaPComponent hJ
     have hO : GLAPPrimeCore 3 ↥J ≤ Subgroup.center ↥J := by
-      rcases normal_eq_top_or_le_center' hJq
+      rcases GLTheoremB.MovingAround.Claims139.quasisimple_normal hJq
         (inferInstance : (GLAPPrimeCore 3 ↥J).Normal) with h | h
       · exfalso
         have hsub : Subsingleton (↥J ⧸ GLAPPrimeCore 3 ↥J) := by
@@ -323,13 +248,13 @@ theorem isComponentOf_and_isChevSimple {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
     let π : ↥J →* ↥J ⧸ GLAPPrimeCore 3 ↥J := QuotientGroup.mk' (GLAPPrimeCore 3 ↥J)
     obtain ⟨e⟩ := nonempty_centralQuotient_mulEquiv hJq.1 π (QuotientGroup.mk'_surjective _)
       (by rw [QuotientGroup.ker_mk']; exact hO)
-    exact isChevSimple_congr e.symm hd.chev
+    exact I141F.isChevSimple_congr' e.symm hd.chev
   · have hexp := lieCompsOn_holds hp hp5 (CFSG.Yardstones.Md42047359a2a.lieFamily
       idx.1) K hKs hKna idx rfl ⟨eK⟩ β hβp hβ1 (Or.inl (by rw [hlc]; exact hqp))
     obtain ⟨X, _, _, hX, f, hf, hk⟩ := hexp.comps J hJcomp
     rw [hlc] at hX
     obtain ⟨e⟩ := nonempty_centralQuotient_mulEquiv hX.perfect f hf hk
-    exact isChevSimple_congr e hX.chev
+    exact I141F.isChevSimple_congr' e hX.chev
 
 private theorem false_of_gf3 {J : Type} [Group J] [Finite J] (hJq : CFSG.Open.IsQuasisimple J)
     {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w * w = 1) (hW17 : Nat.card W ≤ 2 ^ 17)
@@ -340,7 +265,7 @@ private theorem false_of_gf3 {J : Type} [Group J] [Finite J] (hJq : CFSG.Open.Is
     (hp5 : 5 ≤ p) {A : Subgroup (MulAut (J ⧸ Subgroup.center J))} (hAel : IsElemAbelian p A)
     (hAcard : p ^ 2 ≤ Nat.card A) : False := by
   have hle := card_aut_le_of_three_le_ten s2019ChevOutThree_holds d hcat hchar hfield
-    (factorization_three_le_ten hW hW17 ρ hρ) (center_quotient_center_eq_bot hJq) hp hp5 hAel
+    (factorization_three_le_ten hW hW17 ρ hρ) (HardMathSupport.Timmesfeld.ComponentBalance.center_quotient_eq_bot_of_quasisimple hJq) hp hp5 hAel
   nlinarith [hp.two_le]
 
 theorem commutator_eq_bot_of_excComp (hsec : S2019ExcSecRank) (hcen : S2019ExcCompCenterQ)
@@ -361,7 +286,7 @@ theorem commutator_eq_bot_of_excComp (hsec : S2019ExcSecRank) (hcen : S2019ExcCo
   have hpA : p < Nat.card A := lt_of_lt_of_le (by nlinarith [hp.two_le]) hAcard
   have hqodd : Odd q := hq.odd_of_ne_two hq2
   have hp5 : q = 3 → 5 ≤ p := fun h3 => by
-    rcases eq_three_or_five_le hp hp2 with h | h
+    rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with h | h
     · exact absurd (h.trans h3.symm) (Ne.symm hqp)
     · exact h
   have hK' := hK
@@ -438,7 +363,7 @@ theorem commutator_eq_bot_of_excComp (hsec : S2019ExcSecRank) (hcen : S2019ExcCo
   obtain ⟨R, hRq, hRexp, hRcard, hZR, hext⟩ :=
     s2019ChevSpecialQ_holds q hq hq2 _ d' hcat' hi' hA1 hR
   obtain ⟨hq3, hf3⟩ := eq_three_of_special (MulEquiv.refl _) hq2 hZJ hRq hRexp hRcard hZR
-    (one_lt_fieldOrder d') hext hW hW17 ρ hρ
+    (LieTypeIndex.one_lt_fieldOrder d') hext hW hW17 ρ hρ
   exact false_of_gf3 hJq hW hW17 ρ hρodd hcat' (hi'.trans hq3) hf3 hp (hp5 hq3) hAel hAcard
 
 end Comp

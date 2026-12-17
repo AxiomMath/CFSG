@@ -41,6 +41,7 @@ public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 

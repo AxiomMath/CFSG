@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.LinearSylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -65,7 +67,7 @@ theorem isCompl_zpowers_sylowComponentPreimage :
   constructor
   · rw [Subgroup.disjoint_def]
     intro x hx hxW
-    rcases eq_one_or_eq_of_mem_zpowers hz2 hx with h | h
+    rcases involution_zpowers_elements hz2 hx with h | h
     · exact h
     · rw [h] at hxW
       exact absurd hxW hzJ
@@ -78,7 +80,7 @@ theorem isCompl_zpowers_sylowComponentPreimage :
         rw [map_mul, sylowBar_self]
         exact h
       have hzz : (⟨z, hz.1⟩ : (S : Subgroup G)) * ⟨z, hz.1⟩ = 1 :=
-        Subtype.ext (mul_self_eq_one_of_orderOf_eq_two hz.2.1)
+        Subtype.ext (mul_self_of_orderOf_eq_two hz.2.1)
       have hs : s = ⟨z, hz.1⟩ * (⟨z, hz.1⟩ * s) := by rw [← mul_assoc, hzz, one_mul]
       rw [hs]
       exact Subgroup.mul_mem_sup (Subgroup.mem_zpowers _) hzs

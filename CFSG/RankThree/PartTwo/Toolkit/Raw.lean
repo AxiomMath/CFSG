@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -64,8 +65,6 @@ theorem rdet_ofMat (M : Matrix (Fin 3) (Fin 3) (ZMod 3)) : rdet (ofMat M) = M.de
 @[expose] def code (x : R9) : ℕ :=
   x.a.val + 3 * (x.b.val + 3 * (x.c.val + 3 * (x.d.val + 3 * (x.e.val + 3 * (x.f.val +
     3 * (x.g.val + 3 * (x.h.val + 3 * x.i.val)))))))
-
-theorem val_lt_three (z : ZMod 3) : z.val < 3 := ZMod.val_lt z
 
 theorem code_lt (x : R9) : code x < 19683 := by
   have := val_lt_three x.a; have := val_lt_three x.b; have := val_lt_three x.c

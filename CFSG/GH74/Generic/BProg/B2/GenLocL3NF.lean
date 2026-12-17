@@ -34,7 +34,7 @@ theorem exists_conj_le_frameStab' {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hK
   classical
   have hodd : Odd (Nat.card K) := by rw [hK]; exact (hp.odd_of_ne_two hp2).pow
   have hK2 : ringChar K ≠ 2 :=
-    CFSG.ComponentClassification.CatalogueBHigherLinearInner.ringChar_ne_two_of_odd_card K hodd
+    ClassicalInvolution.QuaternionStructure.ringChar_ne_two_of_odd_natCard K hodd
   have hf : 1 ≤ f := by
     rcases Nat.eq_zero_or_pos f with rfl | h
     · exfalso
@@ -42,7 +42,7 @@ theorem exists_conj_le_frameStab' {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hK
       have h2 := Finite.one_lt_card (α := K)
       omega
     · exact h
-  obtain ⟨-, hsq⟩ := WeakSigGen.forall_of_isElementaryAbelian hD
+  obtain ⟨-, hsq⟩ := GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hD
   have hδδ : LinearFlag.dualAut 3 K * LinearFlag.dualAut 3 K = 1 :=
     (LinearFlag.standard_automorphism_transport (K := K) (n := 3)).2.2.2.1
   have hnofield : (∀ x ∈ D, (∃ A, x = LinearFlag.conjAut 3 K A) ∨

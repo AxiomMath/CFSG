@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecS12ZG
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellSetting
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -79,7 +80,7 @@ theorem isSL3_lXOne {X₁ : Subgroup G} (hL : ⁅L, L⁆ = L)
         exact this.map f
       have hle : (CFSG.pCore 2 ↥(lXOne L X₁)).map f ≤ CFSG.pCore 2 (↥L ⧸ CFSG.pCore 2 ↥L) := by
         exact CFSG.LieType.BorelTits.le_pCore 2 hn hp
-      rw [CFSG.QuasithinUnique.Setup.Campbell.pCore_quotient_pCore_eq_bot', le_bot_iff,
+      rw [SteinbergBS.pCore_quotient_pCore_eq_bot, le_bot_iff,
         Subgroup.map_eq_bot_iff] at hle
       exact hle
   exact ⟨F, hFf, hFfin, hF, ⟨((QuotientGroup.quotientMulEquivOfEq hker.symm).trans

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P54Defs
 public import CFSG.RankThree.PerfectCover.HopfFormula
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversSetup
 public import CFSG.Blueprint.MultiplierDefs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -15,15 +16,6 @@ open CFSG Subgroup Assembly.LowTwoRank Blueprint.Multiplier
   ∀ (X : Type) [Group X] (t : StatedLieTag) (n p f : ℕ), Blueprint.LieModel X t n p f →
     commutator X = ⊤ ∧
       Nonempty (Open.griessHopfMultiplier X ≃* generic t n p f × exceptional t n p f)
-
-theorem card_multiplicative_zmod (a : ℕ) : Nat.card (Multiplicative (ZMod a)) = a := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-
-theorem card_generic_prod_exceptional (t : StatedLieTag) (n p f : ℕ) :
-    Nat.card (generic t n p f × exceptional t n p f) =
-      (genericOrders t n p f).1 * (genericOrders t n p f).2 *
-        ((exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2) := by
-  simp only [generic, exceptional, Nat.card_prod, card_multiplicative_zmod]
 
 theorem odd_card_table {τ : StatedLieTag} {n p f : ℕ} (hR : oddR τ n) (hp2 : p ≠ 2)
     (h5 : 5 ≤ p ^ f) :
@@ -50,7 +42,7 @@ theorem rowOdd (hG : GriessNativeTable) : RowOdd := by
   exfalso
   obtain ⟨-, ⟨eM⟩⟩ := hG _ τ n p f hlie
   have hodd : Odd (Nat.card (Open.griessHopfMultiplier (Y ⧸ center Y))) := by
-    rw [Nat.card_congr eM.toEquiv, card_generic_prod_exceptional]
+    rw [Nat.card_congr eM.toEquiv, GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional']
     exact odd_card_table hR hp2 h5
   have : Group.IsPerfect Y := hq.1
   have hdvd := Subgroup.card_dvd_of_surjective

@@ -13,15 +13,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 
 open CFSG.RankThreeCoreUniqueness.Helpers
 
-private theorem gl83Solv_isSolvable_of_card_dvd_two_three {H : Type*} [Group H] [Finite H]
-    {a b : ℕ} (h : Nat.card H ∣ 2 ^ a * 3 ^ b) : Group.IsSolvable H := by
-  obtain ⟨k₁, k₂, hk₁, hk₂, hk⟩ := Nat.dvd_mul.1 h
-  obtain ⟨i, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hk₁
-  obtain ⟨j, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hk₂
-  have : Fintype H := Fintype.ofFinite H
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card, ← hk])
-
 private theorem gl83Solv_eq_one_of_dvd {n : ℕ} (h : n ∣ 2 ^ 5 * 3) (hmod : n ≡ 1 [MOD 13]) :
     n = 1 := by
   have hle : n ≤ 96 := Nat.le_of_dvd (by norm_num) h
@@ -45,7 +36,7 @@ private theorem gl83Solv_isSolvable_of_card_dvd {H : Type*} [Group H] [Finite H]
     have := P.isPGroup.isNilpotent
     infer_instance
   have : Group.IsSolvable (H ⧸ (P : Subgroup H)) := by
-    apply gl83Solv_isSolvable_of_card_dvd_two_three (a := 5) (b := 1)
+    apply HardMathSupport.Dickson.I271.isSolvable_of_card_dvd_two_three (a := 5) (b := 1)
     rw [← Subgroup.index_eq_card]
     simpa using hindex
   exact Group.isSolvable_of_subgroup_quotient (P : Subgroup H)
@@ -153,10 +144,10 @@ private theorem gl83Solv_isSolvable_of_selfCentralizing {Q : Type*} [Group Q] [F
   have hm : ¬ 3 ∣ (P : Subgroup Q).index := P.not_dvd_index
   have hsolv : Group.IsSolvable (Q ⧸ R) := by
     interval_cases d
-    · exact gl83Solv_isSolvable_of_card_dvd_two_three (a := 0) (b := 0) (by simpa using hdvd)
-    · exact gl83Solv_isSolvable_of_card_dvd_two_three (a := 1) (b := 0)
+    · exact HardMathSupport.Dickson.I271.isSolvable_of_card_dvd_two_three (a := 0) (b := 0) (by simpa using hdvd)
+    · exact HardMathSupport.Dickson.I271.isSolvable_of_card_dvd_two_three (a := 1) (b := 0)
         (by simpa [Fin.prod_univ_succ] using hdvd)
-    · exact gl83Solv_isSolvable_of_card_dvd_two_three (a := 4) (b := 1)
+    · exact HardMathSupport.Dickson.I271.isSolvable_of_card_dvd_two_three (a := 4) (b := 1)
         (by simpa [Fin.prod_univ_succ] using hdvd)
     · apply gl83Solv_isSolvable_of_card_dvd
       have h1 : Nat.card (Q ⧸ R) ∣ 2 ^ 5 * 13 * 3 ^ 3 := by

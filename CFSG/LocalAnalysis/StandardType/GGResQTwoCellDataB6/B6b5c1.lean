@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGResIDisp.B6
 public import CFSG.LocalAnalysis.StandardType.GGResQTwoCellData
 public import CFSG.LocalAnalysis.StandardType.GGResQTwoCellDataB6.Common
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -137,22 +139,22 @@ theorem hcell_B6b5c1_2_2 :
 theorem hwits_B6b5c1 :
     GGResQTwoCellCheckAll (CartanMatrix.B 6) 5 1 (-1) (-1) wits_B6b5c1 := by
   intro u v
-  rcases ggResQTwoZMod3_cases u with rfl | rfl | rfl
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases u with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_B6b5c1_0_0) (by rfl)]
       exact hcell_B6b5c1_0_0
     · rw [ggResQTwoCellAt_of_find (w := w_B6b5c1_0_1) (by rfl)]
       exact hcell_B6b5c1_0_1
     · rw [ggResQTwoCellAt_of_find (w := w_B6b5c1_0_2) (by rfl)]
       exact hcell_B6b5c1_0_2
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_B6b5c1_1_0) (by rfl)]
       exact hcell_B6b5c1_1_0
     · rw [ggResQTwoCellAt_of_find (w := w_B6b5c1_1_1) (by rfl)]
       exact hcell_B6b5c1_1_1
     · rw [ggResQTwoCellAt_of_find (w := w_B6b5c1_1_2) (by rfl)]
       exact hcell_B6b5c1_1_2
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_B6b5c1_2_0) (by rfl)]
       exact hcell_B6b5c1_2_0
     · rw [ggResQTwoCellAt_of_find (w := w_B6b5c1_2_1) (by rfl)]

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFooteGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public noncomputable section
 
@@ -57,7 +60,7 @@ theorem exists_normalizing_sq_mem {G : Type*} [Group G] {T E : Subgroup G} [Fini
     refine lt_top_iff_ne_top.mpr fun h => hne (le_antisymm hET fun g hg => ?_)
     have : (⟨g, hg⟩ : T) ∈ E.subgroupOf T := h ▸ mem_top _
     exact this
-  obtain ⟨y, hyN, hyE⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+  obtain ⟨y, hyN, hyE⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hyn : ∀ e ∈ E, (y : G) * e * (y : G)⁻¹ ∈ E := fun e he =>
     (mem_normalizer_iff.mp hyN ⟨e, hET he⟩).mp he
   have hpow : ∀ k : ℕ, ∀ e ∈ E, (y : G) ^ k * e * ((y : G) ^ k)⁻¹ ∈ E := by

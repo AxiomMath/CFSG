@@ -5,6 +5,9 @@ public import CFSG.ClassicalInvolution.Q3.TL4LinkZ2W9
 public import CFSG.ClassicalInvolution.Q3.TL4LinkB2b4
 public import CFSG.ClassicalInvolution.Q3.TL4ExitDichL2
 public import CFSG.ClassicalInvolution.Q3.TL4LinkZ2L2Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.ClassicalInvolution.Q3.TL4LinkZ2W0
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -20,60 +23,12 @@ section Acts
 
 variable {Y : Type} [Group Y]
 
-private theorem conj_mem_of_conjSub_eq {Λ : Subgroup Y} {c : Y} (hc : conjSub c Λ = Λ) {z : Y}
-    (hz : z ∈ Λ) : c * z * c⁻¹ ∈ Λ := by
-  have h := conj_mem_conjSub hz c
-  rwa [hc] at h
-
-private theorem conj_mem_oddCoreOf {Λ : Subgroup Y} {c : Y} (hc : conjSub c Λ = Λ) {o : Y}
-    (ho : o ∈ oddCoreOf Λ) : c * o * c⁻¹ ∈ oddCoreOf Λ := by
-  have h := conj_mem_conjSub ho c
-  rwa [← Thompson.oddCoreOf_conjSub_eq, hc] at h
-
-private theorem mul_inv_mem_oddCoreOf_of_mk_eq {Λ : Subgroup Y} {a b : Y} (ha : a ∈ Λ)
-    (hb : b ∈ Λ) (h : (QuotientGroup.mk ⟨a, ha⟩ : ↥Λ ⧸ classicalInvolutionOddCore ↥Λ) =
-      QuotientGroup.mk ⟨b, hb⟩) : a * b⁻¹ ∈ oddCoreOf Λ := by
-  rw [QuotientGroup.eq] at h
-  have h1 := Subgroup.inv_mem _ h
-  rw [mul_inv_rev, inv_inv] at h1
-  have h2 := Subgroup.Normal.conj_mem _ h1 ⟨b, hb⟩
-  rw [show (⟨b, hb⟩ : ↥Λ) * ((⟨b, hb⟩ : ↥Λ)⁻¹ * ⟨a, ha⟩) * (⟨b, hb⟩ : ↥Λ)⁻¹ =
-    ⟨a, ha⟩ * (⟨b, hb⟩ : ↥Λ)⁻¹ by group] at h2
-  exact ⟨_, h2, rfl⟩
-
-private theorem actsLike_refl (Λ : Subgroup Y) (x : Y) : ActsLike Λ x x := by
-  intro z _
-  rw [mul_inv_cancel]
-  exact Subgroup.one_mem _
-
-private theorem actsLike_symm {Λ : Subgroup Y} {x w : Y} (h : ActsLike Λ x w) :
-    ActsLike Λ w x := by
-  intro z hz
-  have h1 := Subgroup.inv_mem _ (h z hz)
-  rwa [mul_inv_rev, inv_inv] at h1
-
-private theorem actsLike_trans {Λ : Subgroup Y} {x w v : Y} (h1 : ActsLike Λ x w)
-    (h2 : ActsLike Λ w v) : ActsLike Λ x v := by
-  intro z hz
-  have h3 := Subgroup.mul_mem _ (h1 z hz) (h2 z hz)
-  rwa [show x * z * x⁻¹ * (w * z * w⁻¹)⁻¹ * (w * z * w⁻¹ * (v * z * v⁻¹)⁻¹) =
-    x * z * x⁻¹ * (v * z * v⁻¹)⁻¹ by group] at h3
-
-private theorem actsTriv_iff {Λ : Subgroup Y} {x : Y} : ActsTriv Λ x ↔ ActsLike Λ x 1 := by
-  constructor
-  · intro h z hz
-    have h1 := h z hz
-    rwa [show x * z * x⁻¹ * z⁻¹ = x * z * x⁻¹ * (1 * z * 1⁻¹)⁻¹ by group] at h1
-  · intro h z hz
-    have h1 := h z hz
-    rwa [show x * z * x⁻¹ * (1 * z * 1⁻¹)⁻¹ = x * z * x⁻¹ * z⁻¹ by group] at h1
-
 private theorem actsLike_mul {Λ : Subgroup Y} {x y w v : Y} (hx : ActsLike Λ x w)
     (hy : ActsLike Λ y v) (hv : conjSub v Λ = Λ) (hxn : conjSub x Λ = Λ) :
     ActsLike Λ (x * y) (w * v) := by
   intro z hz
-  have hz1 : v * z * v⁻¹ ∈ Λ := conj_mem_of_conjSub_eq hv hz
-  have h3 := Subgroup.mul_mem _ (conj_mem_oddCoreOf hxn (hy z hz)) (hx _ hz1)
+  have hz1 : v * z * v⁻¹ ∈ Λ := CGT.PushingUpLit.SolKNA.R4.Z2Big.conj_mem_of_conjSub_eq hv hz
+  have h3 := Subgroup.mul_mem _ (CGT.PushingUpLit.SolKNA.R4.Z2Big.conj_mem_oddCoreOf hxn (hy z hz)) (hx _ hz1)
   rwa [show x * (y * z * y⁻¹ * (v * z * v⁻¹)⁻¹) * x⁻¹ *
       (x * (v * z * v⁻¹) * x⁻¹ * (w * (v * z * v⁻¹) * w⁻¹)⁻¹) =
     x * y * z * (x * y)⁻¹ * (w * v * z * (w * v)⁻¹)⁻¹ by group] at h3
@@ -81,25 +36,10 @@ private theorem actsLike_mul {Λ : Subgroup Y} {x y w v : Y} (hx : ActsLike Λ x
 private theorem actsLike_inv {Λ : Subgroup Y} {x w : Y} (hx : ActsLike Λ x w)
     (hw : conjSub w⁻¹ Λ = Λ) (hxn : conjSub x⁻¹ Λ = Λ) : ActsLike Λ x⁻¹ w⁻¹ := by
   intro z hz
-  have hz1 : w⁻¹ * z * w⁻¹⁻¹ ∈ Λ := conj_mem_of_conjSub_eq hw hz
-  have h1 := conj_mem_oddCoreOf hxn (Subgroup.inv_mem _ (hx _ hz1))
+  have hz1 : w⁻¹ * z * w⁻¹⁻¹ ∈ Λ := CGT.PushingUpLit.SolKNA.R4.Z2Big.conj_mem_of_conjSub_eq hw hz
+  have h1 := CGT.PushingUpLit.SolKNA.R4.Z2Big.conj_mem_oddCoreOf hxn (Subgroup.inv_mem _ (hx _ hz1))
   rwa [show x⁻¹ * (x * (w⁻¹ * z * w⁻¹⁻¹) * x⁻¹ * (w * (w⁻¹ * z * w⁻¹⁻¹) * w⁻¹)⁻¹)⁻¹ * x⁻¹⁻¹ =
     x⁻¹ * z * x⁻¹⁻¹ * (w⁻¹ * z * w⁻¹⁻¹)⁻¹ by group] at h1
-
-private theorem actsLike_conj {Λ : Subgroup Y} {x w : Y} (h : ActsLike Λ x w) (g : Y) :
-    ActsLike (conjSub g Λ) (g * x * g⁻¹) (g * w * g⁻¹) := by
-  intro z hz
-  rw [mem_conjSub_iff] at hz
-  rw [Thompson.oddCoreOf_conjSub_eq, mem_conjSub_iff]
-  rw [show g⁻¹ * (g * x * g⁻¹ * z * (g * x * g⁻¹)⁻¹ * (g * w * g⁻¹ * z * (g * w * g⁻¹)⁻¹)⁻¹) * g =
-    x * (g⁻¹ * z * g) * x⁻¹ * (w * (g⁻¹ * z * g) * w⁻¹)⁻¹ by group]
-  exact h _ hz
-
-private theorem actsTriv_conj {Λ : Subgroup Y} {x : Y} (h : ActsTriv Λ x) (g : Y) :
-    ActsTriv (conjSub g Λ) (g * x * g⁻¹) := by
-  have h1 := actsLike_conj (actsTriv_iff.mp h) g
-  rw [show g * 1 * g⁻¹ = 1 by group] at h1
-  exact actsTriv_iff.mpr h1
 
 private theorem innerModOdd_of_actsLike {Λ : Subgroup Y} {x w : Y} (hw : InnerModOdd Λ w)
     (h : ActsLike Λ x w) : InnerModOdd Λ x := by
@@ -117,20 +57,11 @@ private theorem innerModOdd_inv {Λ : Subgroup Y} {x : Y} (hx : InnerModOdd Λ x
   obtain ⟨w, hw, hxw⟩ := hx
   exact ⟨w⁻¹, Λ.inv_mem hw, actsLike_inv hxw (conjSub_eq_self_of_mem (Λ.inv_mem hw)) hxn⟩
 
-private theorem innerModOdd_conj {Λ : Subgroup Y} {x : Y} (hx : InnerModOdd Λ x) (g : Y) :
-    InnerModOdd (conjSub g Λ) (g * x * g⁻¹) := by
-  obtain ⟨w, hw, hxw⟩ := hx
-  exact ⟨g * w * g⁻¹, conj_mem_conjSub hw g, actsLike_conj hxw g⟩
-
 private theorem innerModOdd_conj_iff {Λ : Subgroup Y} (x g : Y) :
     InnerModOdd Λ x ↔ InnerModOdd (conjSub g Λ) (g * x * g⁻¹) := by
-  refine ⟨fun h => innerModOdd_conj h g, fun h => ?_⟩
-  have h1 := innerModOdd_conj h g⁻¹
+  refine ⟨fun h => CGT.PushingUpLit.SolKNA.R4.Z2Big.innerModOdd_conj h g, fun h => ?_⟩
+  have h1 := CGT.PushingUpLit.SolKNA.R4.Z2Big.innerModOdd_conj h g⁻¹
   rwa [conjSub_inv_conjSub, show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x by group] at h1
-
-private theorem innerModOdd_of_actsTriv {Λ : Subgroup Y} {x : Y} (h : ActsTriv Λ x) :
-    InnerModOdd Λ x :=
-  ⟨1, Λ.one_mem, actsTriv_iff.mp h⟩
 
 private theorem innerModOdd_of_mul_odd {Λ : Subgroup Y} {g k : Y}
     (hg : g ∈ Subgroup.normalizer (Λ : Set Y)) (hk : k ∈ Subgroup.normalizer (Λ : Set Y))
@@ -143,7 +74,7 @@ private theorem innerModOdd_of_mul_odd {Λ : Subgroup Y} {g k : Y}
     induction j with
     | zero =>
       simp only [pow_zero, inv_one, one_mul]
-      exact ⟨Subgroup.one_mem _, ⟨1, Λ.one_mem, actsLike_refl Λ 1⟩⟩
+      exact ⟨Subgroup.one_mem _, ⟨1, Λ.one_mem, CGT.PushingUpLit.SolKNA.R4.Z2Big.actsLike_refl Λ 1⟩⟩
     | succ j ih =>
       obtain ⟨hN, hI⟩ := ih
       have e : (g⁻¹ ^ (j + 1))⁻¹ * k ^ (j + 1) =
@@ -154,48 +85,12 @@ private theorem innerModOdd_of_mul_odd {Λ : Subgroup Y} {g k : Y}
       have hc : g * ((g⁻¹ ^ j)⁻¹ * k ^ j) * g⁻¹ ∈ Subgroup.normalizer (Λ : Set Y) :=
         Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hN) (Subgroup.inv_mem _ hg)
       refine ⟨Subgroup.mul_mem _ hc hz, innerModOdd_mul ?_ h (mem_normalizer_iff_conjSub_eq.mp hc)⟩
-      have h1 := innerModOdd_conj hI g
+      have h1 := CGT.PushingUpLit.SolKNA.R4.Z2Big.innerModOdd_conj hI g
       rwa [mem_normalizer_iff_conjSub_eq.mp hg] at h1
   obtain ⟨-, h1⟩ := key (orderOf k)
   rw [pow_orderOf_eq_one, mul_one, inv_pow, inv_inv] at h1
   obtain ⟨r, hr⟩ := hkodd
   rwa [hr, pow_succ, pow_mul, sq, hg2, one_pow, one_mul] at h1
-
-private theorem natCard_conjSub' (g : Y) (H : Subgroup Y) :
-    Nat.card ↥(conjSub g H) = Nat.card ↥H :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
-private theorem mem_closure_pair_cases {a b : Y} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) {p : Y} (hp : p ∈ Subgroup.closure {a, b}) :
-    p = 1 ∨ p = a ∨ p = b ∨ p = a * b := by
-  have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_left ha
-  have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_left hb
-  have hSa : ∀ y : Y, (y = 1 ∨ y = a ∨ y = b ∨ y = a * b) →
-      (a * y = 1 ∨ a * y = a ∨ a * y = b ∨ a * y = a * b) := by
-    rintro y (rfl | rfl | rfl | rfl)
-    · exact Or.inr (Or.inl (mul_one a))
-    · exact Or.inl ha
-    · exact Or.inr (Or.inr (Or.inr rfl))
-    · exact Or.inr (Or.inr (Or.inl (by rw [← mul_assoc, ha, one_mul])))
-  have hSb : ∀ y : Y, (y = 1 ∨ y = a ∨ y = b ∨ y = a * b) →
-      (b * y = 1 ∨ b * y = a ∨ b * y = b ∨ b * y = a * b) := by
-    rintro y (rfl | rfl | rfl | rfl)
-    · exact Or.inr (Or.inr (Or.inl (mul_one b)))
-    · exact Or.inr (Or.inr (Or.inr hab.symm))
-    · exact Or.inl hb
-    · exact Or.inr (Or.inl (by rw [← mul_assoc, ← hab, mul_assoc, hb, mul_one]))
-  induction hp using Subgroup.closure_induction_left with
-  | one => exact Or.inl rfl
-  | mul_left x hx y _ hy =>
-    rcases hx with rfl | rfl
-    · exact hSa y hy
-    · exact hSb y hy
-  | inv_mul_cancel x hx y _ hy =>
-    rcases hx with rfl | rfl
-    · rw [hainv]
-      exact hSa y hy
-    · rw [hbinv]
-      exact hSb y hy
 
 end Acts
 
@@ -274,10 +169,6 @@ private theorem Z2Set.conjSub_Λu_swap (hs : Z2Set n R S t J u R₀ T₀ P) {c :
       linkLayer R t := by
   rw [conjSub_linkLayerAt hs.large.datum.hypOmegaGen.conjInvariant, hs.conjSub_J_swap hc, hc]
 
-omit [Finite Y] in
-private theorem conj_eq_of_comm {c x : Y} (h : c * x = x * c) : c * x * c⁻¹ = x := by
-  rw [h, mul_inv_cancel_right]
-
 private theorem Z2Set.conjSub_Λt_of_mem (hs : Z2Set n R S t J u R₀ T₀ P) {c : Y}
     (hc : c ∈ edgeCent (P : Subgroup Y) t u) : conjSub c (linkLayer R t) = linkLayer R t :=
   hs.conjSub_Λt_fix (conj_eq_of_comm (Subgroup.mem_centralizer_singleton_iff.mp hc.1.2))
@@ -300,21 +191,6 @@ private theorem Z2Set.swap_of_not_mem (hs : Z2Set n R S t J u R₀ T₀ P) {b : 
   rcases hs.perm hbP with ⟨h1, -⟩ | ⟨h1, -⟩
   · exact absurd (hs.mem_edgeCent_iff.mpr ⟨hbP, h1⟩) hbA
   · exact h1
-
-omit [Finite Y] in
-private theorem inv_conj_of_conj {b x y : Y} (h : b * x * b⁻¹ = y) : b⁻¹ * y * b⁻¹⁻¹ = x := by
-  rw [← h]
-  group
-
-omit [Finite Y] in
-private theorem conj_pow' (g b : Y) (k : ℕ) : (g⁻¹ * b * g) ^ k = g⁻¹ * b ^ k * g := by
-  have h := conj_pow (a := g⁻¹) (b := b) (i := k)
-  rwa [inv_inv] at h
-
-omit [Finite Y] in
-private theorem eq_of_conj_eq {g b c : Y} (h : g⁻¹ * b * g = g⁻¹ * c * g) : b = c := by
-  have h1 := congrArg (fun z => g * z * g⁻¹) h
-  simpa [mul_assoc] using h1
 
 private theorem Z2Set.t_mem_P (hs : Z2Set n R S t J u R₀ T₀ P) : t ∈ (P : Subgroup Y) := by
   have hK : tightCore R ∈ CoreAssembly.conjClass (tightCore R) := ⟨1, conjSub_one _⟩
@@ -347,7 +223,7 @@ private theorem Z2Set.tu_ne_one (hs : Z2Set n R S t J u R₀ T₀ P) : t * u ≠
 private theorem Z2Set.eq_tu_of_conj_mem_E (hs : Z2Set n R S t J u R₀ T₀ P) {g : Y}
     (h : g⁻¹ * (t * u) * g ∈ Subgroup.closure ({t, u} : Set Y)) :
     g⁻¹ * (t * u) * g = t * u := by
-  rcases mem_closure_pair_cases hs.t2 hs.u2 hs.tu_comm h with h' | h' | h' | h'
+  rcases mem_closure_pair_of_comm hs.t2 hs.u2 hs.tu_comm h with h' | h' | h' | h'
   · exfalso
     apply hs.tu_ne_one
     have h1 := congrArg (fun z => g * z * g⁻¹) h'
@@ -355,13 +231,6 @@ private theorem Z2Set.eq_tu_of_conj_mem_E (hs : Z2Set n R S t J u R₀ T₀ P) {
   · exact absurd (by rw [inv_inv]; exact h') (hs.tu_not_conj g⁻¹)
   · exact absurd (by rw [inv_inv]; exact h') (hs.tu_not_conj_u g⁻¹)
   · exact h'
-
-omit [Finite Y] in
-private theorem mem_centralizer_of_conj_eq {g a : Y} (h : g⁻¹ * a * g = a) :
-    g⁻¹ ∈ Subgroup.centralizer ({a} : Set Y) := by
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  calc g⁻¹ * a = g⁻¹ * a * g * g⁻¹ := by group
-    _ = a * g⁻¹ := by rw [h]
 
 theorem linkLayer_commutator_mem_oddCoreOf_core (hL : TightLargeHypR 3 n Y R S t) {y : Y}
     (hy : y ∈ linkLayer R t) {x : Y} (hx : x ∈ tightCore R) :
@@ -381,7 +250,7 @@ theorem linkLayer_commutator_mem_oddCoreOf_core (hL : TightLargeHypR 3 n Y R S t
       mul_mem' := by
         rintro a b ⟨ha, ha'⟩ ⟨hb, hb'⟩
         refine ⟨by rw [conjSub_mul, hb, ha], fun x hx => ?_⟩
-        have h3 := Subgroup.mul_mem _ (conj_mem_oddCoreOf ha (hb' x hx)) (ha' x hx)
+        have h3 := Subgroup.mul_mem _ (CGT.PushingUpLit.SolKNA.R4.Z2Big.conj_mem_oddCoreOf ha (hb' x hx)) (ha' x hx)
         rwa [show a * (b * x * b⁻¹ * x⁻¹) * a⁻¹ * (a * x * a⁻¹ * x⁻¹) =
           a * b * x * (a * b)⁻¹ * x⁻¹ by group] at h3
       inv_mem' := by
@@ -390,7 +259,7 @@ theorem linkLayer_commutator_mem_oddCoreOf_core (hL : TightLargeHypR 3 n Y R S t
           conv_lhs => rw [← ha]
           rw [conjSub_inv_conjSub]
         refine ⟨ha1, fun x hx => ?_⟩
-        have h2 := Subgroup.inv_mem _ (ha' _ (conj_mem_of_conjSub_eq ha1 hx))
+        have h2 := Subgroup.inv_mem _ (ha' _ (CGT.PushingUpLit.SolKNA.R4.Z2Big.conj_mem_of_conjSub_eq ha1 hx))
         rwa [show (a * (a⁻¹ * x * a⁻¹⁻¹) * a⁻¹ * (a⁻¹ * x * a⁻¹⁻¹)⁻¹)⁻¹ =
           a⁻¹ * x * a⁻¹⁻¹ * x⁻¹ by group] at h2 }
   suffices hle : linkLayer R t ≤ H from (hle hy).2 x hx
@@ -406,7 +275,7 @@ theorem linkLayer_commutator_mem_oddCoreOf_core (hL : TightLargeHypR 3 n Y R S t
   refine (Subgroup.closure_le _).mpr ?_
   rintro g ⟨hgJt, hg2⟩
   obtain ⟨V, hV, hgV⟩ := IsSylow2In.exists_ge hg2 (Subgroup.zpowers_le.mpr hgJt)
-  obtain ⟨c, hc, hcV⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hTs' hV
+  obtain ⟨c, hc, hcV⟩ := Thompson.exists_conj_of_isSylow2In hTs' hV
   have hVJ : IsSylow2In V J := by
     rw [← hcV]
     have h1 := hTs.conj c
@@ -522,7 +391,7 @@ private theorem Z2Set.card_le_sixteen (hs : Z2Set n R S t J u R₀ T₀ P)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨⟨m, hm, hcard⟩, -⟩ := hs.fstar_card
   set N := genFittingFStar ↥(linkGrp R t) with hN
-  have : N.Normal := CFSG.ClassicalInvolution.genFittingFStar_normal _
+  have : N.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal _
   have h1 := Subgroup.relIndex_mul_card N D
   have h2 : N.relIndex D ≤ 2 := by
     have h3 := Subgroup.relIndex_dvd_index_of_normal N D
@@ -582,7 +451,7 @@ theorem Z2Set.exists_split_t (hs : Z2Set n R S t J u R₀ T₀ P)
   have hK : tightCore R ∈ CoreAssembly.conjClass (tightCore R) := ⟨1, conjSub_one _⟩
   have hKJ := Q3CL.T3.omegaNbr_symm Sec6Gen.l6_2Gen hs.large.datum.hypOmegaGen hK hs.hJ.1 hs.hJ
   obtain ⟨g, hg⟩ := hs.exists_conj_u
-  have hgu : g⁻¹ * u * g⁻¹⁻¹ = t := inv_conj_of_conj hg
+  have hgu : g⁻¹ * u * g⁻¹⁻¹ = t := ABGTheoremB.TotallyInverted.DataConstruction.inv_conj_of_conj hg
   have hΛtu : conjSub g (linkLayer R t) = linkLayerAt (CoreAssembly.conjClass (tightCore R)) J u :=
     hs.conjSub_Λt_swap hg
   have hΛut : conjSub g⁻¹ (linkLayerAt (CoreAssembly.conjClass (tightCore R)) J u) =
@@ -686,12 +555,12 @@ theorem Z2Set.exists_split_t (hs : Z2Set n R S t J u R₀ T₀ P)
     exact congrArg₂ (· ⊓ ·) h1 h2
   obtain ⟨X₀, hX₀, hS₂X₀⟩ := IsSylow2In.exists_ge hS₂2
     (le_sup_right : S₂ ≤ (tightCore R ⊓ Subgroup.centralizer ({u} : Set Y)) ⊔ S₂)
-  have hR₀' := Asc77.isSylow2In_inf_of_le_normalizer hX₀ le_sup_left
+  have hR₀' := Sec7.isSylow2In_inf_of_normal hX₀ le_sup_left
     (sup_le Subgroup.le_normalizer hS₂M)
   have hR₀M : IsSylow2In R₀ (tightCore R ⊓ Subgroup.centralizer ({u} : Set Y)) :=
     ⟨le_inf hs.hR₀.1 hs.hR₀u, hs.hR₀.2.1, fun V hVM hV2 hle =>
       hs.hR₀.2.2 V (hVM.trans inf_le_left) hV2 hle⟩
-  obtain ⟨m, hm, hmR⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hR₀M hR₀'
+  obtain ⟨m, hm, hmR⟩ := Thompson.exists_conj_of_isSylow2In hR₀M hR₀'
   have hR₀'K : IsSylow2In (X₀ ⊓ (tightCore R ⊓ Subgroup.centralizer ({u} : Set Y)))
       (tightCore R) := by
     rw [← hmR]
@@ -805,7 +674,7 @@ theorem Z2Set.exists_split_t (hs : Z2Set n R S t J u R₀ T₀ P)
     · right
       rw [heP] at h
       have hcd := (linkChi_eq_conj_iff hs.large _ _).mp h
-      have h1 := actsLike_mul hcd (actsLike_refl _ (g⁻¹ * t * g⁻¹⁻¹)⁻¹)
+      have h1 := actsLike_mul hcd (CGT.PushingUpLit.SolKNA.R4.Z2Big.actsLike_refl _ (g⁻¹ * t * g⁻¹⁻¹)⁻¹)
         (conjSub_eq_self_of_mem ((linkLayer R t).inv_mem hdΛ))
         (mem_normalizer_iff_conjSub_eq.mp hcN)
       rw [mul_inv_cancel] at h1
@@ -856,11 +725,11 @@ theorem Z2Set.exists_split_t (hs : Z2Set n R S t J u R₀ T₀ P)
     obtain ⟨c, -, hcV⟩ := hs.exists_conj_le_edgeCent hV2 (hVE.trans inf_le_left)
       (hVE.trans inf_le_right)
     have hcard : Nat.card ↥V ≤ Nat.card ↥(edgeCent (P : Subgroup Y) t u) := by
-      rw [← natCard_conjSub' c V]
+      rw [← NDB.NDBG.card_conjSub c V]
       exact Subgroup.card_le_of_le hcV
     exact (Subgroup.eq_of_le_of_card_ge hAV hcard).symm
-  have hB := Asc77.isSylow2In_inf_of_le_normalizer hAE hKuE hKuN
-  have ht2 : IsPGroup 2 ↥(Subgroup.zpowers t) := Balance.isPGroup_zpowers_of_mul_self_eq_one hs.t2
+  have hB := Sec7.isSylow2In_inf_of_normal hAE hKuE hKuN
+  have ht2 : IsPGroup 2 ↥(Subgroup.zpowers t) := RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hs.t2
   have hS₂tN : S₂ ≤ Subgroup.normalizer ((Subgroup.zpowers t : Subgroup Y) : Set Y) := by
     intro s hs₂
     rw [Subgroup.mem_normalizer_iff]
@@ -887,7 +756,7 @@ theorem Z2Set.exists_split_t (hs : Z2Set n R S t J u R₀ T₀ P)
   have hH₀2 : IsPGroup 2 ↥((S₂ ⊔ Subgroup.zpowers t) ⊓ Ku) :=
     (hS₂2.to_sup_of_normal_right' ht2 hS₂tN).to_le inf_le_left
   obtain ⟨H₁, hH₁, hH₀H₁⟩ := IsSylow2In.exists_ge hH₀2 inf_le_right
-  obtain ⟨k, hk, hkB⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hH₁ hB
+  obtain ⟨k, hk, hkB⟩ := Thompson.exists_conj_of_isSylow2In hH₁ hB
   have hH₀B : conjSub k ((S₂ ⊔ Subgroup.zpowers t) ⊓ Ku) ≤ edgeCent (P : Subgroup Y) t u ⊓ Ku := by
     rw [← hkB]
     exact conjSub_mono hH₀H₁
@@ -927,7 +796,7 @@ theorem Z2Set.exists_split_t (hs : Z2Set n R S t J u R₀ T₀ P)
     have hqN : (q : Y) ∈ Subgroup.normalizer ((linkLayer R t : Subgroup Y) : Set Y) :=
       hCtN (hS₂t hs₂)
     have hχq : linkChi hs.large ⟨q, hqN⟩ = MulAut.conj (linkLayerHom' hs.large q) :=
-      (linkChi_eq_conj_iff hs.large _ q).mpr (actsLike_refl _ _)
+      (linkChi_eq_conj_iff hs.large _ q).mpr (CGT.PushingUpLit.SolKNA.R4.Z2Big.actsLike_refl _ _)
     have hqE : (q : Y) ∈ Subgroup.centralizer ({t} : Set Y) ⊓
         Subgroup.centralizer ({u} : Set Y) := ⟨hS₂t hs₂, hS₂u hs₂⟩
     rcases hsplit _ hs₂ with h | h
@@ -981,7 +850,7 @@ theorem Z2Set.exists_split_t (hs : Z2Set n R S t J u R₀ T₀ P)
   rw [← hBA] at hwA
   obtain ⟨b, hbB, hbw⟩ := hmem_sharp.mp hwA
   have hbw' := (linkChi_eq_conj_iff hs.large b ⟨w, hw⟩).mp hbw
-  exact ⟨b, hbB.1, actsLike_trans hbw' (actsLike_symm hxw), hbB.2.2⟩
+  exact ⟨b, hbB.1, actsLike_trans hbw' (CGT.PushingUpLit.SolKNA.R4.Z2Big.actsLike_symm hxw), hbB.2.2⟩
 
 theorem Z2Set.innerModOdd_conj_swap (hs : Z2Set n R S t J u R₀ T₀ P) {b : Y}
     (_hbP : b ∈ (P : Subgroup Y)) (hbt : b * t * b⁻¹ = u) (x : Y) :
@@ -998,8 +867,8 @@ theorem Z2Set.exists_involution_of_inner_sq (hs : Z2Set n R S t J u R₀ T₀ P)
     ∃ c ∈ (P : Subgroup Y), c ∉ edgeCent (P : Subgroup Y) t u ∧ c * c = 1 := by
   have hbt := hs.swap_of_not_mem hbP hbA
   have hbu := hs.swap_u hbP hbt
-  have hbt' : b⁻¹ * t * b⁻¹⁻¹ = u := inv_conj_of_conj hbu
-  have hbu' : b⁻¹ * u * b⁻¹⁻¹ = t := inv_conj_of_conj hbt
+  have hbt' : b⁻¹ * t * b⁻¹⁻¹ = u := ABGTheoremB.TotallyInverted.DataConstruction.inv_conj_of_conj hbu
+  have hbu' : b⁻¹ * u * b⁻¹⁻¹ = t := ABGTheoremB.TotallyInverted.DataConstruction.inv_conj_of_conj hbt
   have hbb := hs.mul_self_mem_edgeCent hbP
   have hxA : (b * b)⁻¹ ∈ edgeCent (P : Subgroup Y) t u := Subgroup.inv_mem _ hbb
   have hxin : InnerModOdd (linkLayer R t) (b * b)⁻¹ :=
@@ -1019,7 +888,7 @@ theorem Z2Set.exists_involution_of_inner_sq (hs : Z2Set n R S t J u R₀ T₀ P)
     have h1 : ActsLike (linkLayer R t) (b⁻¹ * s * b⁻¹⁻¹) 1 := by
       have h := actsLike_conj (actsTriv_iff.mp hs2) b⁻¹
       rwa [hs.conjSub_Λu_swap hbu', show b⁻¹ * 1 * b⁻¹⁻¹ = 1 by group] at h
-    have h2 := actsLike_mul (actsLike_refl _ (b * b)) h1 (by rw [conjSub_one])
+    have h2 := actsLike_mul (CGT.PushingUpLit.SolKNA.R4.Z2Big.actsLike_refl _ (b * b)) h1 (by rw [conjSub_one])
       (hs.conjSub_Λt_of_mem hbb)
     have h3 := actsLike_mul h2 hs1 (hs.conjSub_Λt_of_mem hxA)
       (hs.conjSub_Λt_of_mem (Subgroup.mul_mem _ hbb hzA))
@@ -1030,7 +899,7 @@ theorem Z2Set.exists_involution_of_inner_sq (hs : Z2Set n R S t J u R₀ T₀ P)
         (b⁻¹ * s * b⁻¹⁻¹) (b * b)⁻¹ := by
       have h := actsLike_conj hs1 b⁻¹
       rwa [hs.conjSub_Λt_swap hbt', show b⁻¹ * (b * b)⁻¹ * b⁻¹⁻¹ = (b * b)⁻¹ by group] at h
-    have h2 := actsLike_mul (actsLike_refl _ (b * b)) h1 (hs.conjSub_Λu_of_mem hxA)
+    have h2 := actsLike_mul (CGT.PushingUpLit.SolKNA.R4.Z2Big.actsLike_refl _ (b * b)) h1 (hs.conjSub_Λu_of_mem hxA)
       (hs.conjSub_Λu_of_mem hbb)
     have h3 := actsLike_mul h2 (actsTriv_iff.mp hs2) (by rw [conjSub_one])
       (hs.conjSub_Λu_of_mem (Subgroup.mul_mem _ hbb hzA))
@@ -1063,7 +932,7 @@ theorem Z2Set.innerModOdd_mul_inv_of_outer (hs : Z2Set n R S t J u R₀ T₀ P) 
     rw [oddCoreQuotientAut_mk, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul,
       ← QuotientGroup.mk_mul] at h2
     have hcz : (c : Y) * z * (c : Y)⁻¹ ∈ linkLayer R t :=
-      conj_mem_of_conjSub_eq (mem_normalizer_iff_conjSub_eq.mp c.2) hz
+      CGT.PushingUpLit.SolKNA.R4.Z2Big.conj_mem_of_conjSub_eq (mem_normalizer_iff_conjSub_eq.mp c.2) hz
     have hwz : (w' : Y) * z * (w' : Y)⁻¹ ∈ linkLayer R t :=
       (linkLayer R t).mul_mem ((linkLayer R t).mul_mem w'.2 hz) ((linkLayer R t).inv_mem w'.2)
     have e1 : (normalizerConj (linkLayer R t) c) ⟨z, hz⟩ = ⟨(c : Y) * z * (c : Y)⁻¹, hcz⟩ := rfl
@@ -1124,14 +993,14 @@ theorem Z2Set.innerModOdd_iff_of_noInvolution (hs : Z2Set n R S t J u R₀ T₀ 
     have hx't : ActsLike (linkLayer R t) (s⁻¹ * x) 1 := by
       have h1 := actsLike_inv hs1 (hs.conjSub_Λt_of_mem (Subgroup.inv_mem _ hx))
         (hs.conjSub_Λt_of_mem hsi)
-      have h2 := actsLike_mul h1 (actsLike_refl _ x) (hs.conjSub_Λt_of_mem hx)
+      have h2 := actsLike_mul h1 (CGT.PushingUpLit.SolKNA.R4.Z2Big.actsLike_refl _ x) (hs.conjSub_Λt_of_mem hx)
         (hs.conjSub_Λt_of_mem hsi)
       rwa [inv_mul_cancel] at h2
     have hx'u : ¬ InnerModOdd (linkLayerAt (CoreAssembly.conjClass (tightCore R)) J u)
         (s⁻¹ * x) := by
       intro h
       apply hxu
-      have h1 := innerModOdd_mul (innerModOdd_of_actsTriv hs2) h (hs.conjSub_Λu_of_mem hsA)
+      have h1 := innerModOdd_mul (CGT.PushingUpLit.SolKNA.R4.Z2Big.innerModOdd_of_actsTriv hs2) h (hs.conjSub_Λu_of_mem hsA)
       rwa [mul_inv_cancel_left] at h1
     have hcP : b * (s⁻¹ * x) ∈ (P : Subgroup Y) := (P : Subgroup Y).mul_mem hbP hx'A.1.1
     have hcA : b * (s⁻¹ * x) ∉ edgeCent (P : Subgroup Y) t u := by
@@ -1155,7 +1024,7 @@ theorem Z2Set.innerModOdd_iff_of_noInvolution (hs : Z2Set n R S t J u R₀ T₀ 
     rw [inv_inv] at h1
     have hcc : InnerModOdd (linkLayer R t) (b * (s⁻¹ * x) * (b * (s⁻¹ * x))) := by
       refine innerModOdd_of_actsLike h1 ?_
-      have h2 := actsLike_mul (actsLike_refl _ (b * b * (b⁻¹ * (s⁻¹ * x) * b⁻¹⁻¹))) hx't
+      have h2 := actsLike_mul (CGT.PushingUpLit.SolKNA.R4.Z2Big.actsLike_refl _ (b * b * (b⁻¹ * (s⁻¹ * x) * b⁻¹⁻¹))) hx't
         (by rw [conjSub_one]) (hs.conjSub_Λt_of_mem (Subgroup.mul_mem _ hbb hzA))
       rwa [mul_one, show b * b * (b⁻¹ * (s⁻¹ * x) * b⁻¹⁻¹) * (s⁻¹ * x) =
         b * (s⁻¹ * x) * (b * (s⁻¹ * x)) by group] at h2
@@ -1166,7 +1035,7 @@ theorem Z2Set.innerModOdd_iff_of_noInvolution (hs : Z2Set n R S t J u R₀ T₀ 
     exact key x hx hxt hxu
   · intro hxu
     by_contra hxt
-    have hbt' : b⁻¹ * t * b⁻¹⁻¹ = u := inv_conj_of_conj hbu
+    have hbt' : b⁻¹ * t * b⁻¹⁻¹ = u := ABGTheoremB.TotallyInverted.DataConstruction.inv_conj_of_conj hbu
     have hyA : b⁻¹ * x * b⁻¹⁻¹ ∈ edgeCent (P : Subgroup Y) t u :=
       hs.conj_mem_edgeCent ((P : Subgroup Y).inv_mem hbP) hx
     refine key _ hyA ?_ ?_
@@ -1202,7 +1071,7 @@ theorem Z2Set.pow_four_mul_eq (hs : Z2Set n R S t J u R₀ T₀ P) {b : Y}
   have hE := hs.sq_mem_E hx h4
   rw [← pow_mul, show 2 * m * 2 = 4 * m by ring] at hE
   have hcomm : b * b ^ (4 * m) = b ^ (4 * m) * b := (Commute.self_pow b (4 * m)).eq
-  rcases mem_closure_pair_cases hs.t2 hs.u2 hs.tu_comm hE with h | h | h | h
+  rcases mem_closure_pair_of_comm hs.t2 hs.u2 hs.tu_comm hE with h | h | h | h
   · exact absurd h h1
   · exfalso
     apply hs.t_ne_u
@@ -1217,7 +1086,7 @@ theorem Z2Set.innerModOdd_t_of_mem_omegaNbr (_hs : Z2Set n R S t J u R₀ T₀ P
     (hL : L ∈ omegaNbr (CoreAssembly.conjClass (tightCore R)) (tightCore R))
     (hy : IsUniqueInvolution L y) : InnerModOdd (linkLayer R t) y := by
   have hyL : y ∈ coreAt t L := Subgroup.subset_closure
-    ⟨⟨hy.mem, hyA.1.2⟩, Balance.isPGroup_zpowers_of_mul_self_eq_one hy.sq⟩
+    ⟨⟨hy.mem, hyA.1.2⟩, RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hy.sq⟩
   refine ⟨y, coreAt_le_linkLayerAt hL hyL, fun z _ => ?_⟩
   rw [mul_inv_cancel]
   exact Subgroup.one_mem _
@@ -1228,7 +1097,7 @@ theorem Z2Set.innerModOdd_u_of_mem_omegaNbr (_hs : Z2Set n R S t J u R₀ T₀ P
     (hy : IsUniqueInvolution L y) :
     InnerModOdd (linkLayerAt (CoreAssembly.conjClass (tightCore R)) J u) y := by
   have hyL : y ∈ coreAt u L := Subgroup.subset_closure
-    ⟨⟨hy.mem, hyA.2⟩, Balance.isPGroup_zpowers_of_mul_self_eq_one hy.sq⟩
+    ⟨⟨hy.mem, hyA.2⟩, RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hy.sq⟩
   refine ⟨y, coreAt_le_linkLayerAt hL hyL, fun z _ => ?_⟩
   rw [mul_inv_cancel]
   exact Subgroup.one_mem _
@@ -1275,7 +1144,7 @@ theorem Z2Set.not_innerModOdd_conj (hs : Z2Set n R S t J u R₀ T₀ P)
     intro e
     refine ⟨1, Subtype.ext ?_⟩
     rw [pow_one, sq, Subgroup.coe_mul, Subgroup.coe_one]
-    rcases mem_closure_pair_cases ha2 hs.t2 hat e.2 with h | h | h | h <;> rw [h]
+    rcases mem_closure_pair_of_comm ha2 hs.t2 hat e.2 with h | h | h | h <;> rw [h]
     · exact one_mul 1
     · exact ha2
     · exact hs.t2
@@ -1300,7 +1169,7 @@ theorem Z2Set.not_innerModOdd_conj (hs : Z2Set n R S t J u R₀ T₀ P)
   have hcM := mem_normalizer_iff_conjSub_eq.mp (h1 hc)
   have hcEsyl := hEsyl.conj c
   rw [hcM] at hcEsyl
-  obtain ⟨m, hm, hmE⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hEsyl hcEsyl
+  obtain ⟨m, hm, hmE⟩ := Thompson.exists_conj_of_isSylow2In hEsyl hcEsyl
   have hmM : m ∈ ((oddCoreOf (layerY (CoreAssembly.conjClass (tightCore R)) (t * u)) ⊔
       Subgroup.closure ({t * u, t} : Set Y) : Subgroup Y) : Set Y) := by
     rw [sup_comm]
@@ -1324,7 +1193,7 @@ theorem Z2Set.not_innerModOdd_conj (hs : Z2Set n R S t J u R₀ T₀ P)
     exact conj_eq_of_comm (Subgroup.mem_centralizer_singleton_iff.mp hna)
   have hperm : (o⁻¹ * c * t * (o⁻¹ * c)⁻¹ = t ∧ o⁻¹ * c * u * (o⁻¹ * c)⁻¹ = u) ∨
       (o⁻¹ * c * t * (o⁻¹ * c)⁻¹ = u ∧ o⁻¹ * c * u * (o⁻¹ * c)⁻¹ = t) := by
-    rcases mem_closure_pair_cases ha2 hs.t2 hat hnt with h | h | h | h
+    rcases mem_closure_pair_of_comm ha2 hs.t2 hat hnt with h | h | h | h
     · exfalso
       apply hs.large.datum.isUniqueInvolution_core.ne_one
       have h2 := congrArg (fun z => (o⁻¹ * c)⁻¹ * z * (o⁻¹ * c)) h
@@ -1401,7 +1270,7 @@ theorem Z2Set.not_innerModOdd_conj (hs : Z2Set n R S t J u R₀ T₀ P)
 
 private theorem Z2Set.innerModOdd_t_t (_hs : Z2Set n R S t J u R₀ T₀ P) :
     InnerModOdd (linkLayer R t) t := by
-  refine innerModOdd_of_actsTriv fun z hz => ?_
+  refine CGT.PushingUpLit.SolKNA.R4.Z2Big.innerModOdd_of_actsTriv fun z hz => ?_
   have hzt : t * z = z * t :=
     (Subgroup.mem_centralizer_singleton_iff.mp (linkLayerAt_le_centralizer hz)).symm
   rw [show t * z * t⁻¹ * z⁻¹ = 1 by rw [hzt]; group]
@@ -1411,11 +1280,11 @@ private theorem Z2Set.innerModOdd_t_u (hs : Z2Set n R S t J u R₀ T₀ P) :
     InnerModOdd (linkLayer R t) u := by
   refine ⟨u, coreAt_le_linkLayerAt hs.hJ (Subgroup.subset_closure
     ⟨⟨hs.hu.mem, Subgroup.mem_centralizer_singleton_iff.mpr hs.tu_comm.symm⟩,
-      Balance.isPGroup_zpowers_of_mul_self_eq_one hs.u2⟩), actsLike_refl _ u⟩
+      RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hs.u2⟩), CGT.PushingUpLit.SolKNA.R4.Z2Big.actsLike_refl _ u⟩
 
 private theorem Z2Set.innerModOdd_u_u (_hs : Z2Set n R S t J u R₀ T₀ P) :
     InnerModOdd (linkLayerAt (CoreAssembly.conjClass (tightCore R)) J u) u := by
-  refine innerModOdd_of_actsTriv fun z hz => ?_
+  refine CGT.PushingUpLit.SolKNA.R4.Z2Big.innerModOdd_of_actsTriv fun z hz => ?_
   have hzu : u * z = z * u :=
     (Subgroup.mem_centralizer_singleton_iff.mp (linkLayerAt_le_centralizer hz)).symm
   rw [show u * z * u⁻¹ * z⁻¹ = 1 by rw [hzu]; group]
@@ -1428,7 +1297,7 @@ private theorem Z2Set.innerModOdd_u_t (hs : Z2Set n R S t J u R₀ T₀ P) :
   refine ⟨t, coreAt_le_linkLayerAt hKJ (Subgroup.subset_closure
     ⟨⟨hs.large.datum.isUniqueInvolution_core.mem,
       Subgroup.mem_centralizer_singleton_iff.mpr hs.tu_comm⟩,
-      Balance.isPGroup_zpowers_of_mul_self_eq_one hs.t2⟩), actsLike_refl _ t⟩
+      RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hs.t2⟩), CGT.PushingUpLit.SolKNA.R4.Z2Big.actsLike_refl _ t⟩
 
 private theorem Z2Set.isSylow2In_edgeCent_t (hs : Z2Set n R S t J u R₀ T₀ P) :
     IsSylow2In (edgeCent (P : Subgroup Y) t u) (Subgroup.centralizer ({t} : Set Y)) := by
@@ -1481,7 +1350,7 @@ private theorem Z2Set.isSylow2In_edgeCent_t (hs : Z2Set n R S t J u R₀ T₀ P)
     rw [hFA, hc1] at h1
     have hne : (MulAction.fixedPoints ↥V
         ↥(omegaNbr (CoreAssembly.conjClass (tightCore R)) (tightCore R))).Nonempty := by
-      rw [Set.nonempty_iff_ne_empty]
+      rw [← Set.ne_empty_iff_nonempty]
       intro h
       have hc0 : Nat.card ↥(∅ : Set
           ↥(omegaNbr (CoreAssembly.conjClass (tightCore R)) (tightCore R))) = 0 := by simp
@@ -1500,7 +1369,7 @@ private theorem Z2Set.isSylow2In_edgeCent_t (hs : Z2Set n R S t J u R₀ T₀ P)
       (mem_normalizer_iff_conjSub_eq.mpr (hVJ v hv))
   obtain ⟨c, -, hcV⟩ := hs.exists_conj_le_edgeCent hV2 hVt hVu
   have hcard : Nat.card ↥V ≤ Nat.card ↥(edgeCent (P : Subgroup Y) t u) := by
-    rw [← natCard_conjSub' c V]
+    rw [← NDB.NDBG.card_conjSub c V]
     exact Subgroup.card_le_of_le hcV
   exact (Subgroup.eq_of_le_of_card_ge hAV hcard).symm
 
@@ -1526,12 +1395,12 @@ private theorem Z2Set.false_of_big_t (hs : Z2Set n R S t J u R₀ T₀ P) {y : Y
     {V : Subgroup Y} (hV2 : IsPGroup 2 ↥V) (hVL : V ≤ L)
     (hVt : V ≤ Subgroup.centralizer ({t} : Set Y)) (hV4 : 2 < Nat.card ↥V) : False := by
   obtain ⟨V', hV', hVV'⟩ := IsSylow2In.exists_ge hV2 hVt
-  obtain ⟨d, hd, hdA⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hs.isSylow2In_edgeCent_t hV'
+  obtain ⟨d, hd, hdA⟩ := Thompson.exists_conj_of_isSylow2In hs.isSylow2In_edgeCent_t hV'
   have hVA : conjSub d⁻¹ V ≤ edgeCent (P : Subgroup Y) t u := by
     have h := conjSub_mono (n := d⁻¹) hVV'
     rwa [← hdA, conjSub_inv_conjSub] at h
   have hcard : 2 < Nat.card ↥(conjSub d⁻¹ L ⊓ (P : Subgroup Y)) := by
-    refine lt_of_lt_of_le (by rwa [natCard_conjSub']) (Subgroup.card_le_of_le
+    refine lt_of_lt_of_le (by rwa [NDB.NDBG.card_conjSub]) (Subgroup.card_le_of_le
       (le_inf (conjSub_mono hVL) (hVA.trans (inf_le_left.trans inf_le_left))))
   have hdt : d⁻¹ * t * d⁻¹⁻¹ = t :=
     conj_eq_of_comm (Subgroup.mem_centralizer_singleton_iff.mp
@@ -1550,12 +1419,12 @@ private theorem Z2Set.false_of_big_u (hs : Z2Set n R S t J u R₀ T₀ P) {y : Y
     {V : Subgroup Y} (hV2 : IsPGroup 2 ↥V) (hVL : V ≤ L)
     (hVu : V ≤ Subgroup.centralizer ({u} : Set Y)) (hV4 : 2 < Nat.card ↥V) : False := by
   obtain ⟨V', hV', hVV'⟩ := IsSylow2In.exists_ge hV2 hVu
-  obtain ⟨d, hd, hdA⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hs.isSylow2In_edgeCent_u hV'
+  obtain ⟨d, hd, hdA⟩ := Thompson.exists_conj_of_isSylow2In hs.isSylow2In_edgeCent_u hV'
   have hVA : conjSub d⁻¹ V ≤ edgeCent (P : Subgroup Y) t u := by
     have h := conjSub_mono (n := d⁻¹) hVV'
     rwa [← hdA, conjSub_inv_conjSub] at h
   have hcard : 2 < Nat.card ↥(conjSub d⁻¹ L ⊓ (P : Subgroup Y)) := by
-    refine lt_of_lt_of_le (by rwa [natCard_conjSub']) (Subgroup.card_le_of_le
+    refine lt_of_lt_of_le (by rwa [NDB.NDBG.card_conjSub]) (Subgroup.card_le_of_le
       (le_inf (conjSub_mono hVL) (hVA.trans (inf_le_left.trans inf_le_left))))
   have hdu : d⁻¹ * u * d⁻¹⁻¹ = u :=
     conj_eq_of_comm (Subgroup.mem_centralizer_singleton_iff.mp
@@ -1629,7 +1498,7 @@ theorem Z2Set.false_of_type22 (hs : Z2Set n R S t J u R₀ T₀ P)
     intro e
     refine ⟨1, Subtype.ext ?_⟩
     rw [pow_one, sq, Subgroup.coe_mul, Subgroup.coe_one]
-    rcases mem_closure_pair_cases hs.t2 hs.u2 hs.tu_comm e.2 with h | h | h | h <;> rw [h]
+    rcases mem_closure_pair_of_comm hs.t2 hs.u2 hs.tu_comm e.2 with h | h | h | h <;> rw [h]
     · exact one_mul 1
     · exact hs.t2
     · exact hs.u2
@@ -1641,7 +1510,7 @@ theorem Z2Set.false_of_type22 (hs : Z2Set n R S t J u R₀ T₀ P)
     · exact Subgroup.mem_centralizer_singleton_iff.mpr hyt'.symm
     · exact Subgroup.mem_centralizer_singleton_iff.mpr hyu'.symm
   obtain ⟨X, hX, hEX⟩ := IsSylow2In.exists_ge hE2 hEy
-  have hRy := Asc77.isSylow2In_inf_of_le_normalizer hX (hTF.le_centralizer hL hyL)
+  have hRy := Sec7.isSylow2In_inf_of_normal hX (hTF.le_centralizer hL hyL)
     (hTF.tight L hL y hyL)
   have hN : ∀ {z : Y}, z ∈ Subgroup.closure ({t, u} : Set Y) →
       z ∈ Subgroup.normalizer ((X ⊓ L : Subgroup Y) : Set Y) := by
@@ -1663,9 +1532,9 @@ theorem Z2Set.false_of_type22 (hs : Z2Set n R S t J u R₀ T₀ P)
     obtain ⟨V', hV', hwV'⟩ := IsSylow2In.exists_ge hw2
       (Subgroup.zpowers_le.mpr (Subgroup.mem_inf.mpr
         ⟨hw.2, Subgroup.mem_centralizer_singleton_iff.mpr hwz⟩))
-    obtain ⟨x, -, hxV⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hV hV'
+    obtain ⟨x, -, hxV⟩ := Thompson.exists_conj_of_isSylow2In hV hV'
     have hcard : Nat.card ↥V' = 2 := by
-      rw [← hxV, natCard_conjSub', hVy, Nat.card_zpowers,
+      rw [← hxV, NDB.NDBG.card_conjSub, hVy, Nat.card_zpowers,
         orderOf_eq_prime (by rw [sq]; exact hyL.sq) hyL.ne_one]
     have h1 : orderOf w ∣ 2 := by
       rw [← hcard, ← Nat.card_zpowers]
@@ -1689,7 +1558,7 @@ theorem Z2Set.false_of_type22 (hs : Z2Set n R S t J u R₀ T₀ P)
     · exact hww (by rw [orderOf_eq_one_iff.mp h, one_mul])
     · exact hww (by rw [← sq, ← h, pow_orderOf_eq_one])
   have hcard : 2 < Nat.card ↥(conjSub c L ⊓ (P : Subgroup Y)) := by
-    refine lt_of_lt_of_le (by rwa [natCard_conjSub', Nat.card_zpowers]) (Subgroup.card_le_of_le
+    refine lt_of_lt_of_le (by rwa [NDB.NDBG.card_conjSub, Nat.card_zpowers]) (Subgroup.card_le_of_le
       (le_inf (conjSub_mono (Subgroup.zpowers_le.mpr hw.2)) hcw))
   rcases hs.eq_of_two_lt_card (hs.mem_cls_conj hL c) (hyL.conj c) hcard with h | h
   · have h3 := (hs.not_innerModOdd_conj h1 hyA hy2 hyt hyu hc
@@ -1718,7 +1587,7 @@ theorem Z2Set.pair_types (hs : Z2Set n R S t J u R₀ T₀ P) {y : Y}
   have ht := hs.large.datum.isUniqueInvolution_core
   have hK : tightCore R ∈ CoreAssembly.conjClass (tightCore R) := ⟨1, conjSub_one _⟩
   have hy2 : IsPGroup 2 ↥(Subgroup.zpowers y) :=
-    Balance.isPGroup_zpowers_of_mul_self_eq_one hyL.sq
+    RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hyL.sq
   have key : ∀ {M : Subgroup Y} {z : Y}, M ∈ CoreAssembly.conjClass (tightCore R) →
       IsUniqueInvolution M z → y ≠ z → y ∈ Subgroup.centralizer ({z} : Set Y) →
       ∃ V : Subgroup Y, IsSylow2In V (L ⊓ Subgroup.centralizer ({z} : Set Y)) ∧ y ∈ V ∧
@@ -1909,22 +1778,22 @@ theorem Z2Set.hT1_of_noInvolution (hs : Z2Set n R S t J u R₀ T₀ P)
     hs.t_ne_u ((conj_eq_of_comm (Subgroup.mem_centralizer_singleton_iff.mp h.1.2)).symm.trans hbt)
   have hbb := hs.mul_self_mem_edgeCent hbP
   have he8 := hs.pow_eight he
-  rw [conj_pow'] at he8
-  have hb8 : b ^ 8 = 1 := eq_of_conj_eq (g := g) (by rw [he8]; group)
+  rw [CGT.Stroth77.Sec226ZIdx.conj_pow_eq] at he8
+  have hb8 : b ^ 8 = 1 := inv_conj_injective (h := g) (by rw [he8]; group)
   obtain ⟨m, hm⟩ := hs.exists_conj_u
   by_cases hb4 : b ^ 4 = 1
   · by_cases hb2 : b ^ 2 = 1
     · exact hno ⟨b, hbP, hbA, by rw [← sq]; exact hb2⟩
     ·
-      have he4 : (g⁻¹ * b * g) ^ 4 = 1 := by rw [conj_pow', hb4]; group
+      have he4 : (g⁻¹ * b * g) ^ 4 = 1 := by rw [CGT.Stroth77.Sec226ZIdx.conj_pow_eq, hb4]; group
       have hE := hs.sq_mem_E he he4
-      rw [conj_pow', sq] at hE
+      rw [CGT.Stroth77.Sec226ZIdx.conj_pow_eq, sq] at hE
       have hsq := hs.sq_outer_of_noInvolution hall hno hbP hbA
       have hbb2 : b * b * (b * b) = 1 := by
         rw [show b * b * (b * b) = b ^ 4 by simp only [pow_succ, pow_zero, one_mul, mul_assoc]]
         exact hb4
-      rcases mem_closure_pair_cases hs.t2 hs.u2 hs.tu_comm hE with h | h | h | h
-      · exact hb2 (by rw [sq]; exact eq_of_conj_eq (g := g) (by rw [h]; group))
+      rcases mem_closure_pair_of_comm hs.t2 hs.u2 hs.tu_comm hE with h | h | h | h
+      · exact hb2 (by rw [sq]; exact inv_conj_injective (h := g) (by rw [h]; group))
       · exact hs.not_conj_t_of_outer h1 hbb hbb2 hsq.1 hsq.2 g⁻¹ (by rw [inv_inv]; exact h)
       · refine hs.not_conj_t_of_outer h1 hbb hbb2 hsq.1 hsq.2 (m⁻¹ * g⁻¹) ?_
         rw [show m⁻¹ * g⁻¹ * (b * b) * (m⁻¹ * g⁻¹)⁻¹ = m⁻¹ * (g⁻¹ * (b * b) * g) * m by group, h,
@@ -1937,8 +1806,8 @@ theorem Z2Set.hT1_of_noInvolution (hs : Z2Set n R S t J u R₀ T₀ P)
       have h := hs.pow_four_mul_eq hbP hbt (m := 1) (by simpa using hb4) (by simpa using hb8)
       simpa using h
     have hee : (g⁻¹ * b * g) ^ 2 ∈ edgeCent (P : Subgroup Y) t u := Subgroup.pow_mem _ he 2
-    have hE := hs.sq_mem_E hee (by rw [← pow_mul, conj_pow', hb8]; group)
-    rw [← pow_mul, conj_pow', hb4'] at hE
+    have hE := hs.sq_mem_E hee (by rw [← pow_mul, CGT.Stroth77.Sec226ZIdx.conj_pow_eq, hb8]; group)
+    rw [← pow_mul, CGT.Stroth77.Sec226ZIdx.conj_pow_eq, hb4'] at hE
     have hc := mem_centralizer_of_conj_eq (hs.eq_tu_of_conj_mem_E hE)
     have hcg : g⁻¹ * b * g⁻¹⁻¹ ∈ (P : Subgroup Y) := by rw [inv_inv]; exact he.1.1
     exact hbA ((hs.mem_edgeCent_iff_conj h1 hbP hc hcg).mpr (by rw [inv_inv]; exact he))
@@ -1962,7 +1831,7 @@ theorem Z2Set.hb_of_noInvolution (hs : Z2Set n R S t J u R₀ T₀ P)
   by_cases hx2 : g⁻¹ * b ^ (2 * k) * g * (g⁻¹ * b ^ (2 * k) * g) = 1
   · exact hno ⟨_, hg, hxA, hx2⟩
   have hxx : g⁻¹ * b ^ (2 * k) * g * (g⁻¹ * b ^ (2 * k) * g) = g⁻¹ * b ^ (4 * k) * g := by
-    rw [← sq, conj_pow', ← pow_mul, show 2 * k * 2 = 4 * k by ring]
+    rw [← sq, CGT.Stroth77.Sec226ZIdx.conj_pow_eq, ← pow_mul, show 2 * k * 2 = 4 * k by ring]
   by_cases hx4 : b ^ (8 * k) = 1
   ·
     have hb4k : b ^ (4 * k) ≠ 1 := fun h => hx2 (by rw [hxx, h]; group)
@@ -1984,9 +1853,9 @@ theorem Z2Set.hb_of_noInvolution (hs : Z2Set n R S t J u R₀ T₀ P)
     rw [show 4 * (2 * k) = 8 * k by ring] at hbtu
     have hxxA := hs.mul_self_mem_edgeCent hg
     have hE := hs.sq_mem_E hxxA (by
-      rw [hxx, conj_pow', ← pow_mul, show 4 * k * 4 = 2 * k * 8 by ring, hy8]
+      rw [hxx, CGT.Stroth77.Sec226ZIdx.conj_pow_eq, ← pow_mul, show 4 * k * 4 = 2 * k * 8 by ring, hy8]
       group)
-    rw [hxx, conj_pow', ← pow_mul, show 4 * k * 2 = 8 * k by ring, hbtu] at hE
+    rw [hxx, CGT.Stroth77.Sec226ZIdx.conj_pow_eq, ← pow_mul, show 4 * k * 2 = 8 * k by ring, hbtu] at hE
     have hc := mem_centralizer_of_conj_eq (hs.eq_tu_of_conj_mem_E hE)
     have hcg : g⁻¹ * b ^ (2 * k) * g⁻¹⁻¹ ∈ (P : Subgroup Y) := by rw [inv_inv]; exact hg
     have h3 := (hs.mem_edgeCent_iff_conj h1 hy.1.1 hc hcg).mp hy

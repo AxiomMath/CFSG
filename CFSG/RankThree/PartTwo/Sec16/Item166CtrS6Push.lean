@@ -14,6 +14,7 @@ public import CFSG.RankThree.PartTwo.Sec13.F135LastR3Comp
 public import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec18.Rem187
 public import CFSG.RankThree.PartTwo.Sec15.Item156ProofType
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -129,7 +130,7 @@ private theorem inf_pCoreOf_perfectResidual_eq {C V L₀ : Subgroup G}
     eq_sup_pCoreOf_perfectResidual hLC hVC hCV hV2 hLp
   refine le_antisymm (CFSG.GroupTheory.inf_pCoreOf_le_pCoreOf 2 hLX) (le_inf ?_ ?_)
   · exact CFSG.LieType.BorelTits.pCoreOf_le 2 L₀
-  · exact Sec18.pCoreOf_le_pCoreOf_of_eq_sup hLX hXsup
+  · exact Proof155w.pCoreOf_le_pCoreOf_of_eq_sup hLX hXsup
 
 private theorem nonempty_quotient_pCore_equiv_perfectResidual {C V L₀ : Subgroup G}
     (hLC : L₀ ≤ C) (hVC : V ≤ C) (hCV : C ≤ Subgroup.normalizer (V : Set G))
@@ -218,35 +219,6 @@ private theorem nonempty_quotient_pCore_equiv_perfectResidual {C V L₀ : Subgro
   exact ⟨((e₁.trans e₂).trans e₃).symm⟩
 
 omit [Finite G] in
-private theorem map_conj_le_normalizer_of_le {H X : Subgroup G} {k : G}
-    (hk : k ∈ Subgroup.normalizer (X : Set G))
-    (hH : H ≤ Subgroup.normalizer (X : Set G)) :
-    H.map (MulAut.conj k).toMonoidHom ≤ Subgroup.normalizer (X : Set G) := by
-  have hkX : X.map (MulAut.conj k).toMonoidHom = X :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp hk
-  have hk'X : X.map (MulAut.conj k⁻¹).toMonoidHom = X :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp
-      ((Subgroup.normalizer (X : Set G)).inv_mem hk)
-  intro q hq
-  obtain ⟨h, hh, rfl⟩ := Subgroup.mem_map.mp hq
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hhX : X.map (MulAut.conj h).toMonoidHom = X :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hH hh)
-  have hconj : MulAut.conj ((MulAut.conj k).toMonoidHom h) =
-      MulAut.conj k * MulAut.conj h * (MulAut.conj k)⁻¹ := by
-    rw [show (MulAut.conj k).toMonoidHom h = k * h * k⁻¹ from rfl, map_mul, map_mul, map_inv]
-  have hcomp : ((MulAut.conj k * MulAut.conj h * (MulAut.conj k)⁻¹ : MulAut G) : G →* G) =
-      ((MulAut.conj k).toMonoidHom.comp (MulAut.conj h).toMonoidHom).comp
-        ((MulAut.conj k)⁻¹).toMonoidHom := by
-    ext x
-    show (MulAut.conj k * MulAut.conj h * (MulAut.conj k)⁻¹) x =
-      (MulAut.conj k) ((MulAut.conj h) ((MulAut.conj k)⁻¹ x))
-    rw [MulAut.mul_apply, MulAut.mul_apply]
-  have hC : ((MulAut.conj k)⁻¹).toMonoidHom = (MulAut.conj k⁻¹).toMonoidHom := by
-    rw [show (MulAut.conj k)⁻¹ = MulAut.conj k⁻¹ from (map_inv MulAut.conj k).symm]
-  rw [hconj, hcomp, ← Subgroup.map_map, ← Subgroup.map_map, hC, hk'X, hhX, hkX]
-
-omit [Finite G] in
 private theorem commutator_iSup_conj_le {K Z L V : Subgroup G}
     (hZL : Z ≤ Subgroup.centralizer (L : Set G))
     (hZV : Z ≤ Subgroup.normalizer (V : Set G))
@@ -256,7 +228,7 @@ private theorem commutator_iSup_conj_le {K Z L V : Subgroup G}
     ⁅(⨆ k : K, Z.map (MulAut.conj (k : G)).toMonoidHom), L⁆ ≤ V := by
   have hQ : (⨆ k : K, Z.map (MulAut.conj (k : G)).toMonoidHom) ≤
       Subgroup.normalizer (V : Set G) :=
-    iSup_le fun k => map_conj_le_normalizer_of_le (hKV k.2) hZV
+    iSup_le fun k => burnsideAut_map_conj_le_normalizer (hKV k.2) hZV
   refine Subgroup.commutator_le.mpr ?_
   intro q hq l hl
   have key : ∀ q ∈ (⨆ k : K, Z.map (MulAut.conj (k : G)).toMonoidHom),
@@ -636,7 +608,7 @@ private theorem q_facts {d : G} {L₀ X Q K R Z : Subgroup G}
   have hKX : K ≤ Subgroup.normalizer (X : Set G) := hKN.trans hXNF
   have hQX : (⨆ k : K, Z.map (MulAut.conj (k : G)).toMonoidHom) ≤
       Subgroup.normalizer (X : Set G) :=
-    iSup_le fun k => map_conj_le_normalizer_of_le (hKX k.2) hZX
+    iSup_le fun k => burnsideAut_map_conj_le_normalizer (hKX k.2) hZX
   have hKQn : K ≤ Subgroup.normalizer
       (((⨆ k : K, Z.map (MulAut.conj (k : G)).toMonoidHom) : Subgroup G) : Set G) := by
     intro k hk

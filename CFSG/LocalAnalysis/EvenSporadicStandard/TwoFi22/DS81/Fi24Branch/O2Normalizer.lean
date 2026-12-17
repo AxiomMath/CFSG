@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.Core3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -113,7 +114,7 @@ theorem normalizer_R_le_Cz (c : Core3 E t z) : normalizer (Rg t z : Set G) ≤ C
       _ = g * ((g⁻¹ * y * g) * z) * g⁻¹ := by rw [hcomm]
       _ = y * (g * z * g⁻¹) := by group
   have hmem : g * z * g⁻¹ ∈ zpowers z := (c.jr.center_R (g * z * g⁻¹) hgzR).mp hcent
-  rcases TwoB.eq_one_or_eq_of_mem_zpowers_two
+  rcases eq_one_or_eq_of_mem_zpowers_two
       (orderOf_eq_prime c.klein.z_sq c.klein.z_ne) hmem with h1 | hz
   · exfalso
     have hz1 : z = 1 := by

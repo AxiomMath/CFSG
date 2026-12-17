@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Res619
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieG2Facts
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2PerfectOfCard
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieFrame
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -16,9 +18,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup.X6 CFSG.LieType.C
 section Elem
 
 variable {G G' : Type*} [Group G] [Group G']
-
-theorem isElemAbelian_map {X : Subgroup G} (h : CFSG.Open.IsElemAbelian 2 X) (f : G →* G') :
-    CFSG.Open.IsElemAbelian 2 (X.map f) := CFSG.SectionRank.isElemAbelian_map h _
 
 theorem isElemAbelian_of_map {X : Subgroup G} (f : G →* G') (hf : Function.Injective f)
     (h : CFSG.Open.IsElemAbelian 2 (X.map f)) : CFSG.Open.IsElemAbelian 2 X := by
@@ -51,7 +50,7 @@ theorem RootSplit.map {G' : Type*} [Group G'] [Finite G'] {P Q X : Subgroup G} {
     rw [← map_perfectCore f P]
     exact Subgroup.map_mono h.le_core
   inf_eq := by rw [← Subgroup.map_inf_eq _ _ f hf, h.inf_eq, Subgroup.map_bot]
-  elem := isElemAbelian_map h.elem f
+  elem := ComponentClassification.RankTwoSporadic.isElemAbelian_map h.elem f
   card := by rw [Subgroup.card_map_of_injective hf, h.card]
 
 theorem RootSplit.of_map {G' : Type*} [Group G'] [Finite G'] {P Q X : Subgroup G} {q : ℕ}
@@ -77,13 +76,6 @@ theorem RootSplit.subgroupOf {P Q X C : Subgroup G} {q : ℕ} (h : RootSplit P Q
   rw [Subgroup.map_subgroupOf_eq_of_le hPC, Subgroup.map_subgroupOf_eq_of_le hQC,
     Subgroup.map_subgroupOf_eq_of_le hXC]
   exact h
-
-theorem eq_bot_of_perfect_of_isPGroup {D : Subgroup G} (hD : ⁅D, D⁆ = D) (hp : IsPGroup 2 D) :
-    D = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent D := hp.isNilpotent
-  rw [← perfectCore_eq_self_of_perfect hD]
-  exact (isSolvable_iff_perfectCore_eq_bot D).1 inferInstance
 
 theorem RootSplit.le_and_inf_pCoreOf {P Q X N : Subgroup G} {q : ℕ} (h : RootSplit P Q X q)
     (hNP : N ≤ P) (hPN : P ≤ Subgroup.normalizer (N : Set G)) (hN : ¬ Group.IsSolvable N) :
@@ -278,7 +270,7 @@ theorem exists_split_of_vertex {L B S : Subgroup G} {Y : Type} [Group Y] [Finite
   have hO : (pCoreOf 2 L).map c = pCoreOf 2 L :=
     Subgroup.mem_normalizer_iff_map_conj_eq.1 (le_normalizer_pCoreOf 2 L (inv_mem hh))
   have hS'c : S'.map c = S ⊓ L := by rw [hS'eq, Subgroup.map_map, hcc, Subgroup.map_id]
-  refine ⟨E₀.map c, ?_, isElemAbelian_map hG.elem c, ?_, ?_⟩
+  refine ⟨E₀.map c, ?_, ComponentClassification.RankTwoSporadic.isElemAbelian_map hG.elem c, ?_, ?_⟩
   · exact (Subgroup.map_mono hE₀S').trans hS'c.le
   · rw [Subgroup.card_map_of_injective hci, hG.card]
   · rw [← hO, ← Subgroup.map_inf_eq _ _ c hci, hXO, Subgroup.map_bot]

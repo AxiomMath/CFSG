@@ -150,7 +150,7 @@ theorem piSub_step (k : ℕ) {act : Γ → M →+ M} {M₁ M₂ : AddSubgroup M}
     ModStep (piAct k act) (piSub k M₁ M₂ j) (piSub k M₁ M₂ (j + 1)) := by
   obtain ⟨i, hi⟩ : ∃ i : Fin k, i.val = j := ⟨⟨j, hj⟩, rfl⟩
   refine ⟨?_, piSub_inv k hs j, piSub_inv k hs (j + 1), ?_⟩
-  · refine IsConcreteLE.lt_iff_le_and_exists.2 ⟨?_, ?_⟩
+  · refine lt_iff_le_and_exists_mem_notMem.2 ⟨?_, ?_⟩
     · intro f hf
       rw [mem_piSub] at hf ⊢
       intro l
@@ -165,7 +165,7 @@ theorem piSub_step (k : ℕ) {act : Γ → M →+ M} {M₁ M₂ : AddSubgroup M}
           exact hs.lt.le hl
         · rw [ite_eq_right hlt']
           exact hl
-    · obtain ⟨m, hm2, hm1⟩ := _root_.IsConcreteLE.exists_of_lt hs.lt
+    · obtain ⟨m, hm2, hm1⟩ := _root_.exists_mem_notMem_of_lt hs.lt
       refine ⟨Pi.single i m, ?_, ?_⟩
       · rw [mem_piSub_single, ite_eq_left (show i.val < j + 1 by omega)]
         exact hm2

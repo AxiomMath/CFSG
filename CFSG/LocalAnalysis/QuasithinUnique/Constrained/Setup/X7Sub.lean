@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -11,10 +13,6 @@ namespace CFSG.QuasithinUnique.Setup.X7
 section Unipotent
 
 variable {K : Type*} [Group K] {U : Type*} [AddCommGroup U] [Module (ZMod 2) U]
-
-theorem add_self_eq_zero_of_zmod_two (y : U) : y + y = 0 := by
-  rw [← two_nsmul]
-  exact p_nsmul_eq_zero_of_charP (p := 2) (ZMod 2) y
 
 theorem eq_one_of_trivial_on_sub_and_quotient (ρ : Representation (ZMod 2) K U) {k : K}
     (hk : Odd (orderOf k)) (X : Submodule (ZMod 2) U) (h1 : ∀ x ∈ X, ρ k x = x)
@@ -27,7 +25,7 @@ theorem eq_one_of_trivial_on_sub_and_quotient (ρ : Representation (ZMod 2) K U)
       have h3 : ρ k (ρ k u) - ρ k u = ρ k u - u := hy
       have h4 : ρ k (ρ k u) = ρ k u + (ρ k u - u) := by rw [← h3]; abel
       rw [h4]
-      have h5 := add_self_eq_zero_of_zmod_two (ρ k u - u)
+      have h5 := f2_add_self (ρ k u - u)
       calc ρ k u + (ρ k u - u) = (ρ k u - u) + (ρ k u - u) + u := by abel
         _ = u := by rw [h5, zero_add]
     exact hz
@@ -87,7 +85,7 @@ theorem exists_irreducible_subquotient {K : Type*} [Group K] (n : ℕ) :
       exact hρ (LinearMap.ext fun u => Subsingleton.elim _ _)
     by_cases hirr : ρ.IsIrreducible
     · exact ⟨U, inferInstance, inferInstance, inferInstance, ρ, hirr, hρ, fun g => le_rfl⟩
-    · rw [isIrreducible_iff] at hirr
+    · rw [SL2Modules.isIrreducible_iff] at hirr
       push Not at hirr
       obtain ⟨X, hXinv, hXbot, hXtop⟩ := hirr hU
       let Xs : Subrepresentation ρ := ⟨X, fun g v hv => hXinv g v hv⟩

@@ -11,9 +11,9 @@ public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderSuzukiBorel
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderAutOmega
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderSuzuki
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -307,7 +307,7 @@ theorem card_sylow_eq_ovoid (m : ℕ) (hm : 0 < m) :
 
 noncomputable def sylowPointEquiv (m : ℕ) (hm : 0 < m) :
     Sylow 2 (G m) ≃ SzOvoid m := by
-  haveI : Finite (Sylow 2 (G m)) := SuzukiTorusData.sylow_finite
+  haveI : Finite (Sylow 2 (G m)) := sylow_finite
   exact Equiv.ofBijective (sylowPoint m hm)
     ((Nat.bijective_iff_surjective_and_card (sylowPoint m hm)).mpr
       ⟨sylowPoint_surjective m hm, card_sylow_eq_ovoid m hm⟩)
@@ -493,7 +493,7 @@ private theorem card_other_sylow (m : ℕ) (hm : 0 < m) (U : Sylow 2 (G m)) :
   classical
   have hcardS : Nat.card (Sylow 2 (G m)) = q m ^ 2 + 1 := by
     rw [card_sylow_eq_ovoid m hm, suzuki_ovoid_card]
-  have : Finite (Sylow 2 (G m)) := SuzukiTorusData.sylow_finite
+  have : Finite (Sylow 2 (G m)) := sylow_finite
   let : Fintype (Sylow 2 (G m)) := Fintype.ofFinite _
   have h : Nat.card {P : Sylow 2 (G m) // P ≠ U} = Nat.card (Sylow 2 (G m)) - 1 := by
     rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]

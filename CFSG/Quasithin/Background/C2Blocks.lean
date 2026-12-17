@@ -227,3 +227,145 @@ theorem isAltType_iff_exists_isAltBlockTypeWith {G : Type} [Group G] {L : Subgro
 end Consistency
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13.Ch4.A7
+open CFSG.QuasithinUnique
+open CFSG.Quasithin
+
+public theorem constWeight_seven : constWeight 7 = ⊥ := by
+  ext x
+  constructor
+  · intro hx
+    have hsum : ∑ i, (x : Fin 7 → ZMod 2) i = 0 := by
+      have := x.2
+      simpa [evenWeight] using this
+    have hc : ∀ i, (x : Fin 7 → ZMod 2) i = (x : Fin 7 → ZMod 2) 0 := fun i => hx i 0
+    simp only [hc, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
+    have h7 : ((7 : ℕ) : ZMod 2) = 1 := by decide
+    rw [h7, one_mul] at hsum
+    rw [AddSubgroup.mem_bot]
+    apply Subtype.ext
+    funext i
+    rw [hc i, hsum]
+    rfl
+  · intro hx
+    rw [AddSubgroup.mem_bot] at hx
+    rw [hx]
+    exact (constWeight 7).zero_mem
+
+end CFSG.Quasithin.H13.Ch4.A7
+
+namespace CFSG.Quasithin.C48
+open CFSG.QuasithinUnique
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+end CFSG.Quasithin.C48
+
+namespace CFSG.Quasithin.S151TB
+
+public theorem isPartitionOfType_image {n : ℕ} {P : Finset (Finset (Fin n))} {sizes : Multiset ℕ}
+    (hP : IsPartitionOfType P sizes) (π : Equiv.Perm (Fin n)) :
+    IsPartitionOfType (P.image (Finset.image π)) sizes := by
+  obtain ⟨hne, hdisj, hcov, hcard⟩ := hP
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro B hB
+    obtain ⟨B₀, hB₀, rfl⟩ := Finset.mem_image.mp hB
+    exact (hne B₀ hB₀).image π
+  · intro B hB B' hB' hne'
+    obtain ⟨B₀, hB₀, rfl⟩ := Finset.mem_image.mp hB
+    obtain ⟨B₀', hB₀', rfl⟩ := Finset.mem_image.mp hB'
+    have hne₀ : B₀ ≠ B₀' := fun h => hne' (by rw [h])
+    exact (Finset.disjoint_image π.injective).mpr (hdisj B₀ hB₀ B₀' hB₀' hne₀)
+  · have : (P.image (Finset.image π)).biUnion id = Finset.image π (P.biUnion id) := by
+      rw [Finset.image_biUnion, Finset.biUnion_image]
+      rfl
+    rw [this, hcov]
+    exact Finset.image_univ_of_surjective π.surjective
+  · have hinj : Function.Injective (Finset.image π) := Finset.image_injective π.injective
+    rw [Finset.image_val_of_injOn hinj.injOn, Multiset.map_map, ← hcard]
+    apply Multiset.map_congr rfl
+    intro B _
+    exact Finset.card_image_of_injective _ π.injective
+
+end CFSG.Quasithin.S151TB
+
+namespace CFSG.Quasithin.H13.A7Blk
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+open Equiv
+open Equiv.Perm
+
+public theorem _root_.CFSG.Quasithin.a7_permWeight_one (x : ↥(evenWeight 7)) : permWeight 7 1 x = x := rfl
+
+end CFSG.Quasithin.H13.A7Blk
+
+namespace CFSG.Quasithin.H13.A7Blk
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+open Equiv
+open Equiv.Perm
+
+public theorem _root_.CFSG.Quasithin.a7_permWeight_mul (σ τ : Perm (Fin 7)) (x : ↥(evenWeight 7)) :
+    permWeight 7 (σ * τ) x = permWeight 7 σ (permWeight 7 τ x) := by
+  apply Subtype.ext
+  funext i
+  show (x : Fin 7 → ZMod 2) ((σ * τ)⁻¹ i) = (x : Fin 7 → ZMod 2) (τ⁻¹ (σ⁻¹ i))
+  rw [mul_inv_rev, Perm.mul_apply]
+
+end CFSG.Quasithin.H13.A7Blk
+
+namespace CFSG.Quasithin.H23P4
+open CFSG.QuasithinUnique
+open CFSG.Quasithin
+
+public theorem card_constWeight_six : Nat.card (constWeight 6) = 2 := by
+  have hsum : ∀ c : ZMod 2, ∑ _i : Fin 6, c = 0 := by decide
+  have hmem : ∀ c : ZMod 2, (fun _ : Fin 6 => c) ∈ evenWeight 6 := fun c => by
+    show ∑ _i : Fin 6, c = 0
+    exact hsum c
+  let e : ZMod 2 ≃ constWeight 6 :=
+    { toFun := fun c => ⟨⟨fun _ => c, hmem c⟩, fun _ _ => rfl⟩
+      invFun := fun x => (x.1 : Fin 6 → ZMod 2) 0
+      left_inv := fun c => rfl
+      right_inv := fun x => by
+        apply Subtype.ext
+        apply Subtype.ext
+        funext i
+        exact x.2 0 i }
+  rw [← Nat.card_congr e]
+  simp
+
+end CFSG.Quasithin.H23P4
+
+namespace CFSG.Quasithin.C48Pf
+open CFSG.Open hiding StatedSL StatedSp
+open CFSG.QuasithinUnique
+
+public theorem card_evenWeight (m : ℕ) (hm : 0 < m) : Nat.card ↥(evenWeight m) = 2 ^ (m - 1) := by
+  let f : (Fin m → ZMod 2) →+ ZMod 2 :=
+    AddMonoidHom.mk' (fun x : Fin m → ZMod 2 => ∑ i, x i) (fun _ _ => Finset.sum_add_distrib)
+  have hsurj : Function.Surjective f := by
+    intro c
+    refine ⟨Pi.single ⟨0, hm⟩ c, ?_⟩
+    simp [f]
+  have hrange : f.range = ⊤ := AddMonoidHom.range_eq_top.2 hsurj
+  have h1 := AddSubgroup.index_ker f
+  rw [hrange] at h1
+  have h2 := AddSubgroup.index_mul_card (H := f.ker)
+  have hcard : Nat.card (Fin m → ZMod 2) = 2 ^ m := by
+    rw [Nat.card_fun]
+    simp
+  have hidx : f.ker.index = 2 := by
+    rw [h1]
+    simp
+  rw [hidx, hcard] at h2
+  have hker : evenWeight m = f.ker := rfl
+  rw [hker]
+  obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
+  rw [pow_succ] at h2
+  simp only [Nat.add_sub_cancel]
+  omega
+
+end CFSG.Quasithin.C48Pf

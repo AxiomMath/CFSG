@@ -198,7 +198,7 @@ theorem smallShape3_pOmegaPlus4 : SmallShape3 .POmegaPlus 4 := by
       fin_cases i <;> fin_cases j <;> simp [Rk] at hij ⊢ <;>
         first | assumption | exact Commutes.symm ‹_›
     refine ⟨fun i => (Rk i).map M.ψ, fun i => M.map_mem (hRk i), fun i j h => ?_,
-      fun i j hij => ih8_commutes_map M.ψ (hcom i j hij)⟩
+      fun i j hij => RouteD.commutes_map M.ψ (hcom i j hij)⟩
     by_contra hij
     exact hneq i j hij (map_inj3 M hG2 hD4 (hRk i) (hRk j) h)
   · obtain ⟨R₁, hR₁m, R₂, hR₂m, W, hW⟩ := exists_unitaryPair_plus3

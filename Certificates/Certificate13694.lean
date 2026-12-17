@@ -18,7 +18,7 @@ theorem certificate13694 : ∀ {G : Type} [Group G] [Finite G] {u : G} {q : Fin 
     (∀ j < 2, ∃ g, AutRel u q z g (autAt j)) → (∀ i ∈ targets, Good (psi u q z (dec i))) →
     ∀ s : G, orderOf s = 7 → Good s :=
   fun H hz _ hcard hm Good hconj hpow hN hT =>
-    CFSG.KC.MonPcSeven.forall_of_census H KernelM7.PcSeven.phiOK_true hz
+    CFSG.KC.MonPcSeven.forall_of_census H CFSG.KC.MonPcSevenD.m7phi hz
       KernelM7.PcSeven.censusFact hcard hm Good hconj hpow hN hT
 
 end Certificates

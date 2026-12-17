@@ -116,7 +116,7 @@ private theorem BigEndHyp.psi_mem_P_imp_spForm_eq_zero [Finite G] (h : BigEndHyp
     (hw : ((Additive.toMul (ψ w) : ↥(wOf V H)) : G) ∈ P) : CaseM.spForm a w = 0 := by
   have hc : MinCex M V Q P H := h.setup.mc.toMinCex
   have hVH : V ≤ H := hc.V_le_H
-  obtain ⟨v, hvV, hvW⟩ := IsConcreteLE.not_le_iff_exists.mp hc.not_V_le_wOf
+  obtain ⟨v, hvV, hvW⟩ := not_le_iff_exists_mem_notMem.mp hc.not_V_le_wOf
   have hvX : v ∈ xOf V H := le_xOf (V_mem_omegaOf V H) hvV
   have hxmem : xToXbar hVH ⟨v, hvX⟩ ∈ Vy V H :=
     Subgroup.mem_subgroupOf.mpr

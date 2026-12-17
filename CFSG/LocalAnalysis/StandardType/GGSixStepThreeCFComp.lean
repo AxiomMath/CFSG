@@ -16,17 +16,11 @@ theorem ggIsComponentOf_conj {K X : Subgroup G} (hK : IsComponentOf K X) {x : G}
     IsComponentOf (K.map (MulAut.conj x).toMonoidHom) X := by
   have hker : ¬ K ≤ (MulAut.conj x).toMonoidHom.ker := by
     rw [(MonoidHom.ker_eq_bot_iff _).mpr (MulAut.conj x).injective, le_bot_iff]
-    exact ggComponent_ne_bot hK
+    exact ne_bot_of_isComponentOf' hK
   have h := ggIsComponentOf_map (MulAut.conj x).toMonoidHom hK hker
   have hX : X.map (MulAut.conj x).toMonoidHom = X :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hx)
   rwa [hX] at h
-
-theorem ggLayer_le (X : Subgroup G) : LargeEvenLayer X ≤ X :=
-  sSup_le fun _ hK => hK.1
-
-theorem ggLe_layer {K X : Subgroup G} (hK : IsComponentOf K X) : K ≤ LargeEvenLayer X :=
-  le_sSup hK
 
 theorem ggLayer_normal (X : Subgroup G) : ((LargeEvenLayer X).subgroupOf X).Normal := by
   rw [Subgroup.normal_subgroupOf_iff (ggLayer_le X)]

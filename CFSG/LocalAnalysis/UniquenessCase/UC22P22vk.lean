@@ -13,19 +13,6 @@ open CFSG.Open CFSG.LocalAnalysis.RankThreeUC Subgroup
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem uc22p22vk_conj_cent {M V : Subgroup G} (hV : M ≤ normalizer (V : Set G)) {x y : G}
-    (hx : x ∈ M) (hy : y ∈ centralizer (V : Set G)) : x * y * x⁻¹ ∈ centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hy ⊢
-  intro v hv
-  have hv' : x⁻¹ * v * x ∈ V := by
-    have := (Subgroup.mem_normalizer_iff.1 (hV (M.inv_mem hx)) v).1 hv
-    simpa using this
-  have h := hy _ hv'
-  calc v * (x * y * x⁻¹) = x * ((x⁻¹ * v * x) * y) * x⁻¹ := by group
-    _ = x * (y * (x⁻¹ * v * x)) * x⁻¹ := by rw [h]
-    _ = (x * y * x⁻¹) * v := by group
-
-omit [Finite G] in
 private theorem uc22p22vk_phi_injective (M V Q : Subgroup G) (hV : M ≤ normalizer (V : Set G))
     (hQM : Q ≤ M) (hQV : Q ⊓ centralizer (V : Set G) = ⊥) :
     Function.Injective (uc22br4_phi M V Q hQM) := by
@@ -54,12 +41,6 @@ private theorem uc22p22vk_rpart {X Y : Type*} [Group X] [Group Y] [Finite X] (f 
       ring
     rw [← pow_mul, h1, pow_mul, pow_orderOf_eq_one, one_pow]
 
-private theorem uc22p22vk_cyclic_of_le {X : Type*} [Group X] {H K : Subgroup X} (h : H ≤ K)
-    (hK : IsCyclic ↥K) : IsCyclic ↥H := by
-  have := hK
-  have : IsCyclic ↥(H.subgroupOf K) := inferInstance
-  exact (Subgroup.subgroupOfEquivOfLe h).isCyclic.1 this
-
 private theorem uc22p22vk_core (D : Data G) (Ch : Choice2011 G) (h1930 : H1930 D)
     (hV : S22_V D Ch) (h8 : S22_8 D Ch) (h10 : S22_10 D Ch) (h1110 : R1110W D)
     (h63 : UC6.R6_3 D) (h67 : UC6.R6_7 D) (h77 : F07.R77Eq D) (hSg : UC6S846.SigmaStd D)
@@ -87,7 +68,7 @@ private theorem uc22p22vk_core (D : Data G) (Ch : Choice2011 G) (h1930 : H1930 D
   obtain ⟨Q, hQM, hQp, -, -, hQn, hQV, hmb, hQexp, hQcl, hQnc, hAQ⟩ :=
     uc22p22ve_exists_lift D Ch h1930 hV h10 h1110 c q hq hq2 Qb hQb (Subgroup.zpowers b) hAM hA
   have hΓ : rankThreeGamma 1 q Q ≤ D.M :=
-    uc22p22vf_gamma_le D Ch h77 hSg.sig1_sp h8 hSg.nonempty hSg.three_le h1930 c q hq hq2 Q hQM hQp
+    gam2210_of D Ch h77 hSg.sig1_sp h8 hSg.nonempty hSg.three_le h1930 c q hq hq2 Q hQM hQp
       hQexp hQcl hQnc hQn
   exact ⟨Q, hQM, hmb, hQV, hQnc, hAQ (Subgroup.mem_zpowers b),
     uc22p22vf_cyclic_cent D Ch h1930 hV h8 h63 h67 hSg c hq hq2 hQM hQp hΓ hb hb1⟩
@@ -107,7 +88,7 @@ private theorem uc22p22vk_transfer (M V Q : Subgroup G) (hV : M ≤ normalizer (
     (Subgroup.subgroupOfEquivOfLe (inf_le_left : Q ⊓ centralizer ({b} : Set G) ≤ Q)).isCyclic.2 hcyc
   have hIcyc : IsCyclic ↥(H'.map φ) :=
     isCyclic_of_surjective (φ.subgroupMap H') (φ.subgroupMap_surjective H')
-  refine uc22p22vk_cyclic_of_le (K := H'.map φ) ?_ hIcyc
+  refine isCyclic_of_le_of_isCyclic (K := H'.map φ) ?_ hIcyc
   intro y hy
   obtain ⟨hyQ, hyC⟩ := Subgroup.mem_inf.1 hy
   rw [← hrange] at hyQ
@@ -190,7 +171,7 @@ theorem uc22p22vk_b0_inter_ker (D : Data G) (Ch : Choice2011 G) (h1930 : H1930 D
       exact h1
     have hwC : (b ^ k) * (x * (b ^ k)⁻¹ * x⁻¹) ∈ centralizer (c.V : Set G) :=
       Subgroup.mul_mem _ hb'C
-        (uc22p22vk_conj_cent c.hVM (hQM hx) (Subgroup.inv_mem _ hb'C))
+        (conj_mem_centralizer_of_le c.hVM (hQM hx) (Subgroup.inv_mem _ hb'C))
     have hw1 : (b ^ k) * (x * (b ^ k)⁻¹ * x⁻¹) ∈ Q ⊓ centralizer (c.V : Set G) :=
       Subgroup.mem_inf.2 ⟨hwQ, hwC⟩
     rw [hQV, Subgroup.mem_bot] at hw1
@@ -232,7 +213,7 @@ theorem uc22p22vk_hyp515_cyclic (D : Data G) (Ch : Choice2011 G) (h1930 : H1930 
     rw [Set.mem_singleton_iff] at hy
     rw [hy]
     exact ((Commute.pow_left (show Commute b x from (hx b (Set.mem_singleton _))) k).eq)
-  refine uc22p22vk_cyclic_of_le hle1 ?_
+  refine isCyclic_of_le_of_isCyclic hle1 ?_
   obtain ⟨m, hmB, hmb⟩ := Subgroup.mem_map.1 hb₁mem
   have hmB' : (m : G) ∈ c.B0 := hmB
   obtain ⟨b₀, hb₀m, hb₀f, j, hj⟩ := uc22p22vk_rpart

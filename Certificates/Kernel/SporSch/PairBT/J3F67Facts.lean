@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J3Centra
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67SporAbs
 public import CFSG.CGT.Timmesfeld75.A6Basic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J3CentralizerA6
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End.PermSixNoOrderFifteen
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -11,10 +14,6 @@ namespace CertificateChecks.KernelSporSch.J3F67
 
 open Subgroup CFSG.AGLEmbeddingD2.Wilson.NormalizerAction CFSG.Sporadic.Schreier
 open scoped commutatorElement
-
-theorem perm_six_no_order_fifteen :
-    ∀ σ : Equiv.Perm (Fin 6), σ ^ 15 = 1 → σ ^ 3 = 1 ∨ σ ^ 5 = 1 := by
-  decide +kernel
 
 theorem A6_no_comm {K : Type*} [Group K] (e : K ≃* alternatingGroup (Fin 6)) {x y : K}
     (hx : x ^ 3 = 1) (hx1 : x ≠ 1) (hy : y ^ 5 = 1) (hy1 : y ≠ 1) (hxy : x * y = y * x) :
@@ -29,7 +28,7 @@ theorem A6_no_comm {K : Type*} [Group K] (e : K ≃* alternatingGroup (Fin 6)) {
   have h15 : (x * y) ^ 15 = 1 := by
     rw [hc.mul_pow, show (15 : ℕ) = 3 * 5 from rfl, pow_mul, hx, one_pow, one_mul,
       show (3 * 5 : ℕ) = 5 * 3 from rfl, pow_mul, hy, one_pow]
-  rcases perm_six_no_order_fifteen _ ((key 15).2 h15) with h | h
+  rcases CFSG.perm_six_no_order_fifteen _ ((key 15).2 h15) with h | h
   · rw [key, hc.mul_pow, hx, one_mul] at h
     have := orderOf_dvd_of_pow_eq_one h
     rw [hy'] at this
@@ -63,7 +62,7 @@ theorem no_triple_five {A B Y : Equiv.Perm (Fin 6156)} (hA : A ∈ j3P) (hB : B 
   have hcard : Nat.card C = 1080 := card_centralizer_j3P_of_five_dvd hA hoA h5
   obtain ⟨D, hDC, hcomm, -, ⟨e⟩⟩ := exists_A6_in_centralizer_j3P hA hoA h5
   have hDcard : Nat.card D = 360 := by
-    rw [Nat.card_congr e.toEquiv, CFSG.CGT.Timmesfeld75.card_alternatingGroup_six]
+    rw [Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   set D' : Subgroup C := D.subgroupOf C with hD'
   have hD'n : D'.Normal := by
     refine ⟨fun n hn g => ?_⟩
@@ -186,7 +185,7 @@ theorem triples_j3P :
   · exact no_triple_five a.2 b.2 y.2 (hv ha) (hv hb) (hv1 ha1) hbA (hv hy) (hv1 hy1) (hvc hab)
       (hvc hay) (hvc hby)
   all_goals
-    rcases card_centralizer_j3P_dichotomy a.2 hoA with h | h <;> rw [h] at hsC <;> norm_num at hsC
+    rcases CFSG.RankThree.PartTwo.Sec21.Item228CensusProof.card_centralizer_j3P a.2 hoA with h | h <;> rw [h] at hsC <;> norm_num at hsC
 
 end CertificateChecks.KernelSporSch.J3F67
 

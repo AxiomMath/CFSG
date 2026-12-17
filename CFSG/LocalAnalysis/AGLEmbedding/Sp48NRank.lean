@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.Sp48NDefs
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoReeAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -24,21 +27,12 @@ theorem mem_zpowers_pow_three_of_orderOf_eq_nine {u a : G} (hu : orderOf u = 9)
   rw [← zpow_natCast, ← zpow_mul, Nat.cast_ofNat]
 
 omit [Finite G] in
-theorem zpowers_le_normalizer_zpowers_of_mul_comm {u v : G} (huv : u * v = v * u) :
-    Subgroup.zpowers u ≤ Subgroup.normalizer (Subgroup.zpowers v : Set G) := by
-  refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
-  rw [Subgroup.zpowers_le]
-  intro h hh
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-  exact ((Commute.zpow_left (Commute.eq huv).symm k).eq)
-
-omit [Finite G] in
 theorem card_zpowers_sup_zpowers_of_orderOf_eq_nine {u v : G} (hu : orderOf u = 9)
     (hv : orderOf v = 9) (huv : u * v = v * u)
     (hbot : Subgroup.zpowers u ⊓ Subgroup.zpowers v = ⊥) :
     Nat.card (Subgroup.zpowers v ⊔ Subgroup.zpowers u : Subgroup G) = 81 := by
-  have h := card_sup_mul_card_inf_eq_of_le_normalizer
-    (zpowers_le_normalizer_zpowers_of_mul_comm huv)
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
+    (OddTranspositions.PartThree.Nine.NineSixSetting.zpowers_le_normalizer_of_commute huv)
   rw [inf_comm, hbot, Subgroup.card_bot, Nat.card_zpowers, Nat.card_zpowers, hu, hv] at h
   omega
 
@@ -53,7 +47,7 @@ theorem mem_zpowers_cube_sup_of_pow_three_eq_one {U : Subgroup G} {u v : G} (huU
     Subgroup.eq_of_le_of_card_ge hle
       (by rw [hU, card_zpowers_sup_zpowers_of_orderOf_eq_nine hu hv huv hbot]; norm_num)
   have hset := Subgroup.coe_mul_of_left_le_normalizer_right (Subgroup.zpowers u)
-    (Subgroup.zpowers v) (zpowers_le_normalizer_zpowers_of_mul_comm huv)
+    (Subgroup.zpowers v) (OddTranspositions.PartThree.Nine.NineSixSetting.zpowers_le_normalizer_of_commute huv)
   rw [sup_comm, heq] at hset
   have hw' : w ∈ ((Subgroup.zpowers u : Set G) * (Subgroup.zpowers v : Set G)) := by
     rw [← hset]; exact hw
@@ -77,8 +71,8 @@ theorem card_zpowers_cube_sup_le_nine {u v : G} (hu : orderOf u = 9) (hv : order
     Nat.card (Subgroup.zpowers (u ^ 3) ⊔ Subgroup.zpowers (v ^ 3) : Subgroup G) ≤ 9 := by
   have huv3 : u ^ 3 * v ^ 3 = v ^ 3 * u ^ 3 :=
     (Commute.pow_pow (huv : Commute u v) 3 3).eq
-  have h := card_sup_mul_card_inf_eq_of_le_normalizer
-    (zpowers_le_normalizer_zpowers_of_mul_comm huv3.symm)
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
+    (OddTranspositions.PartThree.Nine.NineSixSetting.zpowers_le_normalizer_of_commute huv3.symm)
   have hu3 : orderOf (u ^ 3) = 3 := by
     rw [orderOf_pow_of_dvd (by norm_num) (by rw [hu]; norm_num), hu]
   have hv3 : orderOf (v ^ 3) = 3 := by
@@ -133,7 +127,7 @@ theorem D1Sp48NData.exists_cube {P : Sylow 3 G} {M H R X U A V : Subgroup G}
       (by rw [hd.card_X]; exact card_zpowers_cube_sup_le_nine hu hv huv)
   rw [heq] at hx
   have hset := Subgroup.coe_mul_of_left_le_normalizer_right (Subgroup.zpowers (u ^ 3))
-    (Subgroup.zpowers (v ^ 3)) (zpowers_le_normalizer_zpowers_of_mul_comm (hcomm.pow_pow 3 3).eq)
+    (Subgroup.zpowers (v ^ 3)) (OddTranspositions.PartThree.Nine.NineSixSetting.zpowers_le_normalizer_of_commute (hcomm.pow_pow 3 3).eq)
   have hx' : x ∈ ((Subgroup.zpowers (u ^ 3) : Set G) * (Subgroup.zpowers (v ^ 3) : Set G)) := by
     rw [← hset]; exact hx
   obtain ⟨a, ha, b, hb, rfl⟩ := hx'

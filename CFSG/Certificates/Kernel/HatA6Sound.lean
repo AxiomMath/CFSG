@@ -4,17 +4,15 @@ public import Certificates.Data.Kernel.HatA6K
 public import Mathlib.Algebra.CharP.Two
 public import Mathlib.Algebra.CharP.Basic
 public import Mathlib.Data.Fintype.Fin
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.BenesSound
 
 public section
 
 namespace CFSG.KC.HatA6
 
 open CFSG.Quasithin.H13.HatE CFSG.Quasithin.H13.HatC CFSG.Quasithin.H13.HatM
-
-theorem bAnd_iff' {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
 
 theorem testBit_fldR (M k j : Nat) :
     (fldR M k).testBit j = (decide (j < 6) && M.testBit (6 * k + j)) := by
@@ -30,11 +28,6 @@ theorem fldR_lt (M k : Nat) : fldR M k < 64 := by
   unfold fldR
   change (M >>> (6 * k)) &&& 63 < 64
   exact Nat.lt_of_le_of_lt Nat.and_le_right (by norm_num)
-
-theorem testBit_lt_64 {a j : Nat} (ha : a < 64) (hj : 6 ≤ j) : a.testBit j = false :=
-  Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le ha (by
-    calc (64 : Nat) = 2 ^ 6 := rfl
-      _ ≤ 2 ^ j := Nat.pow_le_pow_right (by norm_num) hj))
 
 theorem testBit_pk6 (a b c d e f j : Nat) (ha : a < 64) (hb : b < 64) (hc : c < 64)
     (hd : d < 64) (he : e < 64) (_hf : f < 64) :
@@ -160,23 +153,10 @@ theorem beq_unpackL {X Y : Nat} (hX : X < 2 ^ 36) (hY : Y < 2 ^ 36) :
       · exact absurd (Nat.eq_of_beq_eq_true h) hxy
     rw [h1, h2]
 
-theorem hatBeq_bit (c n : Nat) : Nat.beq (Nat.land (Nat.shiftRight c n) 1) 1 = c.testBit n := by
-  rw [Nat.testBit_eq_decide_div_mod_eq]
-  change Nat.beq ((c >>> n) &&& 1) 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-  cases h : decide (c / 2 ^ n % 2 = 1)
-  · have h' : c / 2 ^ n % 2 ≠ 1 := by simpa using h
-    cases h2 : Nat.beq (c / 2 ^ n % 2) 1
-    · rfl
-    · exact absurd (Nat.eq_of_beq_eq_true h2) h'
-  · have h' : c / 2 ^ n % 2 = 1 := by simpa using h
-    rw [h']
-    rfl
-
 theorem sel_eq (M c n : Nat) (hn : n < 6) :
     (if c.testBit n = true then (unpackL M).getD n 0 else 0) =
       nIf(Nat.beq (Nat.land (Nat.shiftRight c n) 1) 1, fldR M n, 0) := by
-  have hb := hatBeq_bit c n
+  have hb := beq_bit c n
   have hg : (unpackL M).getD n 0 = fldR M n := by
     interval_cases n <;> rfl
   rw [hb, hg]
@@ -299,20 +279,12 @@ theorem hselR_xor (a b n v : Nat) :
     hselR (Nat.xor a b) n v = Nat.xor (hselR a n v) (hselR b n v) := by
   unfold hselR
   have hx : (Nat.xor a b).testBit n = (a.testBit n ^^ b.testBit n) := Nat.testBit_xor a b n
-  rw [hatBeq_bit, hatBeq_bit, hatBeq_bit, hx]
+  rw [beq_bit, beq_bit, beq_bit, hx]
   cases a.testBit n <;> cases b.testBit n
   · exact (Nat.xor_zero 0).symm
   · exact (Nat.zero_xor v).symm
   · exact (Nat.xor_zero v).symm
   · exact (Nat.xor_self v).symm
-
-theorem hatXor4 (p q r s : Nat) :
-    Nat.xor (Nat.xor p q) (Nat.xor r s) = Nat.xor (Nat.xor p r) (Nat.xor q s) := by
-  change (p ^^^ q) ^^^ (r ^^^ s) = (p ^^^ r) ^^^ (q ^^^ s)
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_xor]
-  cases p.testBit i <;> cases q.testBit i <;> cases r.testBit i <;> cases s.testBit i <;> rfl
 
 theorem mactR_xor (M a b : Nat) : mactR M (Nat.xor a b) = Nat.xor (mactR M a) (mactR M b) := by
   have key : ∀ k, Nat.rec (motive := fun _ => Nat) 0
@@ -330,7 +302,7 @@ theorem mactR_xor (M a b : Nat) : mactR M (Nat.xor a b) = Nat.xor (mactR M a) (m
 
 theorem hselR_zero (n v : Nat) : hselR 0 n v = 0 := by
   unfold hselR
-  rw [hatBeq_bit, Nat.zero_testBit]
+  rw [beq_bit, Nat.zero_testBit]
 
 theorem mactR_zero (M : Nat) : mactR M 0 = 0 := by
   rw [mactR_hsel]
@@ -465,7 +437,7 @@ theorem inZR_fldR_lt {X : Nat} (h : inZR X = true) : fldR X 0 < 4 := by
 
 theorem hsel_crdR0 (x j v : Nat) : hselR (crdR x j) 0 v = hselR x (2 * j) v := by
   unfold hselR
-  rw [hatBeq_bit, hatBeq_bit]
+  rw [beq_bit, beq_bit]
   have hb : (crdR x j).testBit 0 = x.testBit (2 * j) := by
     change ((x >>> (2 * j)) &&& 3).testBit 0 = _
     rw [Nat.testBit_and, Nat.testBit_shiftRight]
@@ -474,7 +446,7 @@ theorem hsel_crdR0 (x j v : Nat) : hselR (crdR x j) 0 v = hselR x (2 * j) v := b
 
 theorem hsel_crdR1 (x j v : Nat) : hselR (crdR x j) 1 v = hselR x (2 * j + 1) v := by
   unfold hselR
-  rw [hatBeq_bit, hatBeq_bit]
+  rw [beq_bit, beq_bit]
   have hb : (crdR x j).testBit 1 = x.testBit (2 * j + 1) := by
     change ((x >>> (2 * j)) &&& 3).testBit 1 = _
     have h3 : Nat.testBit 3 1 = true := by decide
@@ -501,9 +473,6 @@ theorem crdR_xor (a b i : Nat) : crdR (Nat.xor a b) i = Nat.xor (crdR a i) (crdR
 theorem crdR_lt (v i : Nat) : crdR v i < 4 := by
   change (v >>> (2 * i)) &&& 3 < 4
   exact Nat.lt_of_le_of_lt Nat.and_le_right (by norm_num)
-
-theorem hatXor64 {a b : Nat} (ha : a < 64) (hb : b < 64) : Nat.xor a b < 64 :=
-  Nat.xor_lt_two_pow (n := 6) ha hb
 
 theorem crdR_f4s_all : ∀ k < 4, ∀ c < 64, ∀ i < 3, crdR (f4sR k c) i = f4sR k (crdR c i) := by
   decide +kernel
@@ -568,7 +537,7 @@ theorem hcActR_omc {c0 c2 c4 v : Nat} (h0 : c0 < 64) (h2 : c2 < 64) (h4 : c4 < 6
   rw [hcActR_f4s, hcActR_f4s, crdR_omc_all v hv 0 (by norm_num), crdR_omc_all v hv 1 (by norm_num),
     crdR_omc_all v hv 2 (by norm_num), f4sR_omc_all _ (l _ _) _ h0, f4sR_omc_all _ (l _ _) _ h2,
     f4sR_omc_all _ (l _ _) _ h4,
-    omcR_xor_all _ (hatXor64 (f4sR_lt64 _ (l _ _) _ h0) (f4sR_lt64 _ (l _ _) _ h2))
+    omcR_xor_all _ (xor_lt64 (f4sR_lt64 _ (l _ _) _ h0) (f4sR_lt64 _ (l _ _) _ h2))
       _ (f4sR_lt64 _ (l _ _) _ h4),
     omcR_xor_all _ (f4sR_lt64 _ (l _ _) _ h0) _ (f4sR_lt64 _ (l _ _) _ h2)]
 
@@ -712,8 +681,6 @@ theorem hatF4Of_inj {a b : Nat} (ha : a < 4) (hb : b < 4) (h : hatF4Of a = hatF4
   have h' : a % 4 = b % 4 := congrArg (fun x : Fin 4 => x.val) h
   rwa [Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] at h'
 
-theorem hatXor4lt {a b : Nat} (ha : a < 4) (hb : b < 4) : Nat.xor a b < 4 := hatXorLt4 a ha b hb
-
 theorem hatF4sLt : ∀ a < 4, ∀ b < 4, f4sR a b < 4 := by decide +kernel
 
 theorem hatF4sLt' {a b : Nat} (ha : a < 4) (hb : b < 4) : f4sR a b < 4 := hatF4sLt a ha b hb
@@ -747,9 +714,9 @@ theorem e2NR_sq {a b c d e f g h k : Nat} (ha : a < 4) (hb : b < 4) (hc : c < 4)
       f4sR (e2NR a b c d e f g h k) (e2NR a b c d e f g h k) := by
   unfold e2NR
   apply hatF4Of_inj
-    (by repeat (first | assumption | apply hatF4sLt' | apply hatXor4lt))
-    (by repeat (first | assumption | apply hatF4sLt' | apply hatXor4lt))
-  simp (disch := repeat (first | assumption | apply hatF4sLt' | apply hatXor4lt)) only
+    (by repeat (first | assumption | apply hatF4sLt' | apply xor_lt4))
+    (by repeat (first | assumption | apply hatF4sLt' | apply xor_lt4))
+  simp (disch := repeat (first | assumption | apply hatF4sLt' | apply xor_lt4)) only
     [hatF4Of_xor, hatF4Of_mul]
   exact hatE2F_sq (hatF4Of a) (hatF4Of b) (hatF4Of c) (hatF4Of d) (hatF4Of e) (hatF4Of f)
     (hatF4Of g) (hatF4Of h) (hatF4Of k)
@@ -773,7 +740,7 @@ theorem e2CR_sq {c0 c2 c4 : Nat} (h0 : c0 < 64) (h2 : c2 < 64) (h4 : c4 < 64) :
 
 theorem e2CR_lt (c0 c2 c4 : Nat) : e2CR c0 c2 c4 < 4 := by
   unfold e2CR e2NR
-  repeat (first | apply hatF4sLt' | apply hatXor4lt | apply crdR_lt)
+  repeat (first | apply hatF4sLt' | apply xor_lt4 | apply crdR_lt)
 
 theorem e2CR_of_pow4 {c0 c2 c4 : Nat} (h0 : c0 < 64) (h2 : c2 < 64) (h4 : c4 < 64)
     (e : powR (hcR c0 c2 c4) 4 = IDC) : e2CR c0 c2 c4 = 1 := by
@@ -818,7 +785,7 @@ theorem e2CR_split {c0 c2 c4 : Nat} (h : crdR c4 2 = trKR c0 c2) :
 
 theorem e2KR_lt (c0 c2 : Nat) : e2KR c0 c2 < 4 := by
   unfold e2KR trKR
-  repeat (first | apply hatF4sLt' | apply hatXor4lt | apply crdR_lt | decide)
+  repeat (first | apply hatF4sLt' | apply xor_lt4 | apply crdR_lt | decide)
 
 theorem hatSolKeyB : ∀ z0 < 4, ∀ z1 < 4, ∀ C < 4, ∀ a < 4, ∀ b < 4,
     bIf(Nat.beq (Nat.add z0 z1) 0, true, bIf(Nat.beq (Nat.xor (Nat.xor C (f4sR a z0)) (f4sR b z1)) 1,
@@ -851,7 +818,7 @@ theorem invCell_spec {L : List Nat} {c0 c2 : Nat} (h0 : c0 < 64) (h2 : c2 < 64)
   have hpre : Nat.xor (invPR c0 c2) (invQR c0 c4) = 1 := by
     have hh' := hh
     unfold invHypR at hh'
-    have h1 := (bAnd_iff' hh').1
+    have h1 := (Benes.andB_true hh').1
     have hf : fldR (hcR c0 c2 c4) 0 = c0 :=
       (fldR_pk6 h0 (omcR_lt h0) h2 (omcR_lt h2) h4 (omcR_lt h4)).1
     rw [hf, mactR_hcR h0 h2 h4] at h1
@@ -875,7 +842,7 @@ theorem invCell_spec {L : List Nat} {c0 c2 : Nat} (h0 : c0 < 64) (h2 : c2 < 64)
       exact (Nat.xor_zero _).symm
     rw [hp] at h
     have hc4 := c4_of_trCR h4 (trCR_of_sq h0 h2 h4
-      (Nat.eq_of_beq_eq_true (bAnd_iff' (bAnd_iff' (by unfold invHypR at hh; exact hh)).2).1))
+      (Nat.eq_of_beq_eq_true (Benes.andB_true (Benes.andB_true (by unfold invHypR at hh; exact hh)).2).1))
     have hc' := allR_spec (n := 16)
       (f := fun t => invChkR L c0 c2 (Nat.add t (Nat.mul 16 (trKR c0 c2)))) h (c4 % 16)
       (Nat.mod_lt _ (by norm_num))
@@ -894,7 +861,7 @@ theorem genCell_spec {L : List Nat} {c0 c2 : Nat} (h0 : c0 < 64) (h2 : c2 < 64)
   · unfold genChkR
     rw [hh]
   have ep : powR (hcR c0 c2 c4) 4 = IDC :=
-    Nat.eq_of_beq_eq_true (bAnd_iff' (bAnd_iff' (by unfold genHypR at hh; exact hh)).2).1
+    Nat.eq_of_beq_eq_true (Benes.andB_true (Benes.andB_true (by unfold genHypR at hh; exact hh)).2).1
   have ht := trCR_of_pow4 h0 h2 h4 ep
   have hc4 := c4_of_trCR h4 ht
   have hc' : genC4R L c0 c2 (invPR c0 c2) c4 = true := by
@@ -929,14 +896,14 @@ theorem genCell_spec {L : List Nat} {c0 c2 : Nat} (h0 : c0 < 64) (h2 : c2 < 64)
   have hh' := hh
   unfold genHypR at hh'
   have hpre : genPreR c0 c2 (invPR c0 c2) c4 = 1 := by
-    have h1 := (bAnd_iff' hh').1
+    have h1 := (Benes.andB_true hh').1
     have hf : fldR (hcR c0 c2 c4) 0 = c0 :=
       (fldR_pk6 h0 (omcR_lt h0) h2 (omcR_lt h2) h4 (omcR_lt h4)).1
     rw [hf, mactR_hcActR h0 h2 h4, mactR_hcActR h0 h2 h4, mactR_hcActR h0 h2 h4] at h1
     exact Nat.eq_of_beq_eq_true h1
   have hpre2 : genPre2R c0 c2 c4 = 4 := by
     have e : powR (hcR c0 c2 c4) 4 = IDC :=
-      Nat.eq_of_beq_eq_true (bAnd_iff' (bAnd_iff' hh').2).1
+      Nat.eq_of_beq_eq_true (Benes.andB_true (Benes.andB_true hh').2).1
     have h4' : mactR (powR (hcR c0 c2 c4) 4) 4 = mactR (hcR c0 c2 c4) (mactR (hcR c0 c2 c4)
         (mactR (hcR c0 c2 c4) (mactR (hcR c0 c2 c4) (mactR IDC 4)))) := by
       rw [powR_succ, mactR_mmulR, powR_succ, mactR_mmulR, powR_succ, mactR_mmulR, powR_succ,
@@ -946,7 +913,7 @@ theorem genCell_spec {L : List Nat} {c0 c2 : Nat} (h0 : c0 < 64) (h2 : c2 < 64)
       mactR_hcActR h0 h2 h4, mactR_hcActR h0 h2 h4] at h4'
     exact h4'.symm
   have hpre3 : Nat.blt (genPre3R c0 c2 c4) 4 = true := by
-    have hz := inZR_fldR_lt (bAnd_iff' (bAnd_iff' (bAnd_iff' hh').2).2).1
+    have hz := inZR_fldR_lt (Benes.andB_true (Benes.andB_true (Benes.andB_true hh').2).2).1
     have e : fldR (powR (mmulR A0C (hcR c0 c2 c4)) 5) 0 = genPre3R c0 c2 c4 := by
       rw [powR_succ, fldR_mmulR0, powR_succ, fldR_mmulR0, powR_succ, fldR_mmulR0, powR_succ,
         fldR_mmulR0, powR_succ, fldR_mmulR0, hatPowR_zero, fldR_IDC0, mactR_mmulR, mactR_mmulR, mactR_mmulR, mactR_mmulR, mactR_mmulR,
@@ -957,7 +924,7 @@ theorem genCell_spec {L : List Nat} {c0 c2 : Nat} (h0 : c0 < 64) (h2 : c2 < 64)
     rw [← e, Nat.blt_eq]
     exact hz
   have hpre5 : Nat.blt (genPre5R c0 c2 c4) 4 = true := by
-    have hz := inZR_fldR_lt (bAnd_iff' (bAnd_iff' (bAnd_iff' hh').2).2).2
+    have hz := inZR_fldR_lt (Benes.andB_true (Benes.andB_true (Benes.andB_true hh').2).2).2
     have e : fldR (powR (mmulR A0C (mmulR (hcR c0 c2 c4) (hcR c0 c2 c4))) 5) 0 =
         genPre5R c0 c2 c4 := by
       simp only [powR_succ, fldR_mmulR0, hatPowR_zero, fldR_IDC0, mactR_mmulR,
@@ -1070,7 +1037,7 @@ theorem fld36R_packBR : ∀ (G : List Nat), (∀ y ∈ G, y < 2 ^ 36) →
 
 theorem contains_of_g0HitR {G : List Nat} (hG : ∀ y ∈ G, y < 2 ^ 36) {x j : Nat}
     (h : g0HitR (packBR G) G.length x j = true) : G.contains x = true := by
-  obtain ⟨h1, h2⟩ := bAnd_iff' h
+  obtain ⟨h1, h2⟩ := Benes.andB_true h
   have hj : j < G.length := Nat.le_of_ble_eq_true h1
   have e := Nat.eq_of_beq_eq_true h2
   rw [fld36R_packBR G hG, List.getD_eq_getElem _ _ hj] at e
@@ -1090,12 +1057,12 @@ theorem g0Walk_spec {G : List Nat} (hG : ∀ y ∈ G, y < 2 ^ 36) :
         G.contains (mmulR (pk6 27 45 4 8 1 2) M)) = true
   | [], _, _, M, hM => by simp at hM
   | y :: L, W, h, M, hM => by
-    obtain ⟨hs, hw⟩ := bAnd_iff' (h : bAnd(g0StepR (packBR G) G.length y (W.headD 0),
+    obtain ⟨hs, hw⟩ := Benes.andB_true (h : bAnd(g0StepR (packBR G) G.length y (W.headD 0),
       g0WalkR (packBR G) G.length L W.tail) = true)
     rcases List.mem_cons.1 hM with rfl | hM
-    · obtain ⟨e1, hs⟩ := bAnd_iff' hs
-      obtain ⟨e2, hs⟩ := bAnd_iff' hs
-      obtain ⟨e3, e4⟩ := bAnd_iff' hs
+    · obtain ⟨e1, hs⟩ := Benes.andB_true hs
+      obtain ⟨e2, hs⟩ := Benes.andB_true hs
+      obtain ⟨e3, e4⟩ := Benes.andB_true hs
       simp only [Bool.and_eq_true]
       have q1 : pk6 4 8 16 32 21 42 = hcR 4 16 21 := by decide +kernel
       have q2 : pk6 16 32 4 8 57 30 = hcR 16 4 57 := by decide +kernel
@@ -1143,8 +1110,8 @@ theorem g0_core (L : List (List Nat)) (hwf : L.all (fun m => unpackL (packL m) =
     rw [unpackL_pk6 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       (by norm_num)]
     rfl
-  obtain ⟨h1, h'⟩ := bAnd_iff' h
-  obtain ⟨hn, hw⟩ := bAnd_iff' h'
+  obtain ⟨h1, h'⟩ := Benes.andB_true h
+  obtain ⟨hn, hw⟩ := Benes.andB_true h'
   rw [← Nat.eq_of_beq_eq_true hn] at hw
   refine ⟨by rw [idc_eq, hc _ IDC_lt]; exact h1, ?_⟩
   rw [List.all_eq_true]
@@ -1177,9 +1144,9 @@ theorem invOK_of_mem
   have ho := List.all_eq_true.1 hok _ he
   simp only [Bool.and_eq_true, beq_iff_eq] at hw
   obtain ⟨⟨w1, w2⟩, w3⟩ := hw
-  obtain ⟨o1, o⟩ := bAnd_iff' ho
-  obtain ⟨o2, o⟩ := bAnd_iff' o
-  obtain ⟨o3, o4⟩ := bAnd_iff' o
+  obtain ⟨o1, o⟩ := Benes.andB_true ho
+  obtain ⟨o2, o⟩ := Benes.andB_true o
+  obtain ⟨o3, o4⟩ := Benes.andB_true o
   replace o1 := Nat.eq_of_beq_eq_true o1
   replace o2 := Nat.eq_of_beq_eq_true o2
   replace o3 := Nat.eq_of_beq_eq_true o3

@@ -50,7 +50,7 @@ theorem card_Yh : Nat.card Yh = 25920 := by
 
 theorem index_Yh : Yh.index = 2 := by
   have h := Subgroup.index_mul_card (H := Yh)
-  rw [card_Yh, card_A] at h
+  rw [card_Yh, RankThree.GF2n.Parrott.card_QA45] at h
   generalize Yh.index = n at h ⊢
   omega
 

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecU1L33B
 public import CFSG.Quasithin.Vol2.Ch11SecU1L3IV
 public import CFSG.Quasithin.Vol2.Ch11SecU1L3IT
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -71,7 +72,7 @@ theorem exists_model {L : Subgroup G} [L.Normal] (hC : Subgroup.centralizer (L :
     (MulAut.congr ψ).toMonoidHom.comp MulAut.conjNormal with hβ
   have hβapp : ∀ g x, β g x = ψ (MulAut.conjNormal g (ψ.symm x)) := fun g x => by
     simp [hβ, MulAut.congr_apply]
-  have hβL : ∀ g y, β g = MulAut.conj y → g ∈ L := fun g y hy => mem_of_congr_eq_conj hC ψ hy
+  have hβL : ∀ g y, β g = MulAut.conj y → g ∈ L := fun g y hy => LocalAnalysis.WeakClosure81.PSpOuter.mem_of_congr_eq_conj hC ψ hy
   have hβ1 : ∀ g, β g = 1 → g = 1 := by
     intro g hg
     have hg' : g ∈ Subgroup.centralizer (L : Set G) := by
@@ -89,7 +90,7 @@ theorem exists_model {L : Subgroup G} [L.Normal] (hC : Subgroup.centralizer (L :
     have h1 : MulAut.conjNormal (f x) = MulAut.conj (ψ.symm (projEquiv x)) :=
       MulAut.conjNormal_val (h := ψ.symm (projEquiv x))
     show MulAut.congr ψ (MulAut.conjNormal (f x)) = _
-    rw [h1, congr_conj, MulEquiv.apply_symm_apply]
+    rw [h1, congr_conj', MulEquiv.apply_symm_apply]
   obtain ⟨t₀, ht₀⟩ := hGL
   obtain ⟨g₀, hg₀ | hg₀⟩ := aut_cases (β t₀)
   · exact absurd (hβL t₀ g₀ hg₀) ht₀

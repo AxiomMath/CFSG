@@ -47,9 +47,9 @@ theorem exists_apply_ne_zero_of_mul {f g : Module.End K (RootModule τ K)} {a b 
     (h : (f * g) (Finsupp.single b 1) a ≠ 0) :
     ∃ c, f (Finsupp.single c 1) a ≠ 0 ∧ g (Finsupp.single b 1) c ≠ 0 := by
   rw [mul_apply_eq_comp, ← Finsupp.sum_single (g (Finsupp.single b 1)), Finsupp.sum, map_sum,
-    Finsupp.finsetSum_apply] at h
+    sum_apply] at h
   obtain ⟨c, hc, hc'⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
-  rw [← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, smul_eq_mul] at hc'
+  rw [← Finsupp.smul_single_one, map_smul, smul_apply, smul_eq_mul] at hc'
   exact ⟨c, right_ne_zero_of_mul hc', Finsupp.mem_support_iff.mp hc⟩
 
 theorem rootVec_apply_inr (γ : Fin τ.rank → ℤ) (δ : {v : Fin τ.rank → ℤ // IsRoot τ v}) :
@@ -58,8 +58,8 @@ theorem rootVec_apply_inr (γ : Fin τ.rank → ℤ) (δ : {v : Fin τ.rank → 
   by_cases hγ : IsRoot τ γ
   · rw [CFSG.LieType.Chevalley.rootVec_eq_single hγ, Finsupp.single_apply]
     by_cases h : γ = δ.1
-    · rw [ite_eq_left h, ite_eq_left (by rw [Sum.inr.injEq]; exact Subtype.ext h)]
-    · rw [ite_eq_right h, ite_eq_right fun h' => h (congrArg Subtype.val (Sum.inr_injective h'))]
+    · rw [ite_eq_left h, ite_eq_left (by rw [Sum.inr.injEq]; exact Subtype.ext h.symm)]
+    · rw [ite_eq_right h, ite_eq_right fun h' => h (congrArg Subtype.val (Sum.inr_injective h')).symm]
   · rw [rootVec, dite_eq_right hγ, ite_eq_right fun h : γ = δ.1 => hγ (h ▸ δ.2)]
     rfl
 
@@ -202,7 +202,7 @@ theorem RaisesHeight.mul_right (hf : RaisesHeight s f) (hg : PreservesWeights g)
 theorem RaisesHeight.sub (hf : RaisesHeight s f) (hg : RaisesHeight s g) :
     RaisesHeight s (f - g) := by
   intro a b h
-  rw [LinearMap.sub_apply, Finsupp.sub_apply] at h
+  rw [LinearMap.sub_apply, sub_apply] at h
   by_cases hf0 : f (Finsupp.single b 1) a = 0
   · rw [hf0, zero_sub, neg_ne_zero] at h
     exact hg a b h
@@ -210,7 +210,7 @@ theorem RaisesHeight.sub (hf : RaisesHeight s f) (hg : RaisesHeight s g) :
 
 theorem PreservesWeights.sub_one (hf : PreservesWeights f) : PreservesWeights (f - 1) := by
   intro a b h
-  rw [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply] at h
+  rw [LinearMap.sub_apply, one_apply_eq_self, sub_apply] at h
   by_cases hf0 : f (Finsupp.single b 1) a = 0
   · rw [hf0, zero_sub, neg_ne_zero] at h
     obtain ⟨rfl, -⟩ := Finsupp.single_apply_ne_zero.1 h
@@ -220,7 +220,7 @@ theorem PreservesWeights.sub_one (hf : PreservesWeights f) : PreservesWeights (f
 theorem eq_zero_of_raisesHeight (hf : RaisesHeight s f) (hp : PreservesWeights f) : f = 0 := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring (Finsupp.ext fun a => ?_)
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, LinearMap.zero_comp,
-    LinearMap.zero_apply, Finsupp.coe_zero, Pi.zero_apply]
+    LinearMap.zero_apply, FunLike.coe_zero, Pi.zero_apply]
   by_contra h
   have h1 := hf a b h
   rw [hp a b h] at h1
@@ -229,7 +229,7 @@ theorem eq_zero_of_raisesHeight (hf : RaisesHeight s f) (hp : PreservesWeights f
 theorem raisesHeight_of_mem_X {α : Root τ} (hs : 0 < s * height α.1) {g : adjointGroup τ K}
     (hg : g ∈ (nativeRootSubgroups τ K).X α) : RaisesHeight s (glRep _ g - 1) := by
   intro a b h
-  rw [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply] at h
+  rw [LinearMap.sub_apply, one_apply_eq_self, sub_apply] at h
   obtain ⟨k, hk, hw⟩ := (nativeRootSubgroups τ K).weight_shift α g hg a b h
   have hht : height (labelWt τ a) = height (labelWt τ b) + k * height α.1 := by
     rw [hw]
@@ -279,9 +279,9 @@ theorem PreservesWeights.apply_inr {h : Module.End K (RootModule τ K)} (hh : Pr
   classical
   induction y using Finsupp.induction_linear with
   | zero => simp
-  | add x y hx hy => rw [map_add, Finsupp.add_apply, hx, hy, Finsupp.add_apply, mul_add]
+  | add x y hx hy => rw [map_add, add_apply, hx, hy, add_apply, mul_add]
   | single c r =>
-    rw [← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, Finsupp.smul_apply, smul_eq_mul,
+    rw [← Finsupp.smul_single_one, map_smul, smul_apply, smul_apply, smul_eq_mul,
       smul_eq_mul]
     by_cases hc : c = Sum.inr γ
     · subst hc
@@ -309,8 +309,8 @@ theorem xOp_rootVec_apply_add (k : Fin τ.rank) (c : K) {α : Fin τ.rank → �
       exact_mod_cast this
     · rintro rfl
       simp
-  rw [xOp_eq_sum_xCoeff, LinearMap.sum_apply, Finsupp.finsetSum_apply]
-  simp only [LinearMap.smul_apply, xCoeff_rootVec_of_ne k _ hα h₁ h₂, Finsupp.smul_apply,
+  rw [xOp_eq_sum_xCoeff, LinearMap.sum_apply, sum_apply]
+  simp only [LinearMap.smul_apply, xCoeff_rootVec_of_ne k _ hα h₁ h₂, smul_apply,
     smul_eq_mul, rootVec_apply_inr, hn]
   simp [mul_comm]
 
@@ -337,7 +337,7 @@ theorem rootVec_fixed_of_witness {h : Module.End K (RootModule τ K)} (hh : Pres
     f (rootVec τ K α) (Sum.inr ⟨α + Pi.single k 1, hr⟩)) hk
   simp only [mul_apply_eq_comp] at key
   rw [PreservesWeights.apply_inr hh, ← CFSG.LieType.Chevalley.rootVec_eq_single hr, hfix, hμ,
-    map_smul, Finsupp.smul_apply, smul_eq_mul, hx, rootVec_apply_inr, ite_eq_left rfl] at key
+    map_smul, smul_apply, smul_eq_mul, hx, rootVec_apply_inr, ite_eq_left rfl] at key
   rw [hμ, show μ = 1 by simpa using key.symm, one_smul]
 
 theorem rootVec_fixed_reflect {h : Module.End K (RootModule τ K)} {i : Fin τ.rank}

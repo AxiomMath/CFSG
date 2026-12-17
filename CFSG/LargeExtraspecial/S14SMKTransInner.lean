@@ -35,7 +35,7 @@ theorem exists_isConj_mem_Dl_of_mem_UA (hφ : IsModelPhi S ψ φ) (hw : S.width 
     (hxz : ¬ IsConj S.z (g * S.z * g⁻¹ * S.z)) {i : ℕ} (hi : i < 891)
     (hUi : piM S ψ (rhoM S ⟨g * S.z * g⁻¹, hxM⟩) ∈ UA i) :
     ∃ v, IsConj S.z v ∧ v ∈ S.QG ⊓ S.Qa g := by
-  have hD := QG_inf_Qa_ne_bot ψ hw hxM hxQ (not_exists_conj_mul_z S hxz)
+  have hD := QG_inf_Qa_ne_bot ψ hw hxM hxQ (GF2Type.SmithTypeE.E7.not_exists_conj_mul_z S hxz)
   have hW0 : S.clSub (S.QG ⊓ S.Qa g) ≠ ⊥ := by
     intro h
     apply hD
@@ -63,8 +63,8 @@ theorem exists_isConj_mem_Dl_of_mem_UA (hφ : IsModelPhi S ψ φ) (hw : S.width 
       rw [← coe_rhoM, hm', hm₁]
     show ((m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl d) ∈ _
     rw [e, S.ρ_cl m' hdQ]
-    exact S.cl_mem_clSub (conj_mem_Dl S m'.2 hm'x hd) (conj_mem_Dl S m'.2 hm'x hd).1
-  obtain ⟨w, hwW, hw0, hwfix⟩ := exists_fixed_ne_zero_of_le S hPp hW0 hPW
+    exact S.cl_mem_clSub (GF2Type.SmithTypeE.E7.conj_mem_Dl S m'.2 hm'x hd) (GF2Type.SmithTypeE.E7.conj_mem_Dl S m'.2 hm'x hd).1
+  obtain ⟨w, hwW, hw0, hwfix⟩ := GF2Type.SmithTypeE.L6.exists_fixed_ne_zero_of_le S hPp hW0 hPW
   have hφw : φ w = wtV i := by
     have hfix : ∀ q ∈ planeSet i, tvEquiv q.val (φ w) = φ w := by
       intro q hq

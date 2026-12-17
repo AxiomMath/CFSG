@@ -12,13 +12,6 @@ open scoped MatrixGroups
 
 variable {K : Type} [Field K] [Finite K]
 
-private theorem s16g_commutator_sl2 (hK : 4 ≤ Nat.card K) : commutator SL(2, K) = ⊤ := by
-  have := Fintype.ofFinite K
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq
-    (show 4 ≤ (Finset.univ : Finset K).card by
-      rwa [Finset.card_univ, ← Nat.card_eq_fintype_card])
-  exact (CFSG.LinearGroups.special_linear_dimension_two_perfect ⟨s, hs⟩).commutator_eq_top
-
 omit [Finite K] in
 theorem s16g_rhoTwo_mul_rhoOne_eq_one [CharP K 2] {A B : SL(2, K)}
     (h : rhoTwoMat A * rhoOneMat B = 1) : A = 1 ∧ B = 1 := by
@@ -90,14 +83,6 @@ theorem s16g_rhoTwo_mul_rhoOne_fix [CharP K 2] (A : SL(2, K)) :
   · linear_combination
       (-((A : Matrix (Fin 2) (Fin 2) K) 0 1 * (A : Matrix (Fin 2) (Fin 2) K) 0 0)) * h2
 
-omit [Finite K] in
-private theorem s16g_transpose_inv_pow {A : SL(2, K)} {n : ℕ} (h : A ^ n = 1) :
-    (Matrix.SpecialLinearGroup.transpose A⁻¹) ^ n = 1 := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_transpose,
-    ← Matrix.transpose_pow, ← Matrix.SpecialLinearGroup.coe_pow, inv_pow, h, inv_one]
-  simp
-
 theorem s16g_omega_blocks [CharP K 2] {ι₂ ι : Type} [Fintype ι₂] [DecidableEq ι₂] [Fintype ι]
     [DecidableEq ι] (oe : ι₂ ⊕ (Fin 2 ⊕ Fin 2) ≃ ι) {Q : (ι → K) → K} {Q₂ : (ι₂ → K) → K}
     (hQ : ∀ v, Q v = Q₂ (fun a => v (oe (.inl a))) +
@@ -107,7 +92,7 @@ theorem s16g_omega_blocks [CharP K 2] {ι₂ ι : Type} [Fintype ι₂] [Decidab
       Commute x y ∧ orderOf x = p ∧ orderOf y = p ∧ y ∉ Subgroup.zpowers x ∧
       ∀ v : ι → K, (∀ b, v (oe (.inr b)) = 0) →
         (x : Matrix ι ι K) *ᵥ v = v ∧ (y : Matrix ι ι K) *ᵥ v = v := by
-  have hSL := s16g_commutator_sl2 hK
+  have hSL := Vol2.KGNat.commutator_SL2_eq_top hK
   obtain ⟨g, hg⟩ := CFSG.HardMathSupport.Seitz.Proving.exists_orderOf_eq_prime_SL2 hp hpK
   refine ⟨(oRhoTwo oe hQ hSL g : GL ι K), (oRhoOne oe hQ hSL g : GL ι K),
     (oRhoTwo oe hQ hSL g).2, (oRhoOne oe hQ hSL g).2,
@@ -149,7 +134,7 @@ theorem s16g_omega_fixed_singular [CharP K 2] {ι₂ ι : Type} [Fintype ι₂] 
     ∃ g : Matrix.GeneralLinearGroup ι K, g ∈ StatedOmega Q ∧ orderOf g = p ∧
       ∃ u : ι → K, u ≠ 0 ∧ Q u = 0 ∧ (g : Matrix ι ι K) *ᵥ u = u := by
   have : Fact p.Prime := ⟨hp⟩
-  have hSL := s16g_commutator_sl2 hK
+  have hSL := Vol2.KGNat.commutator_SL2_eq_top hK
   obtain ⟨A, hA⟩ := CFSG.HardMathSupport.Seitz.Proving.exists_orderOf_eq_prime_SL2 hp hpK
   have hA1 : A ≠ 1 := by
     rintro rfl
@@ -164,7 +149,7 @@ theorem s16g_omega_fixed_singular [CharP K 2] {ι₂ ι : Type} [Fintype ι₂] 
     change oblk oe 1 (rhoTwoMat A) * oblk oe 1 (rhoOneMat B) = _
     rw [oblk_mul, Matrix.one_mul]
   have hpow : g ^ p = 1 := by
-    rw [hg, hcomm.mul_pow, ← map_pow, ← map_pow, hApow, s16g_transpose_inv_pow hApow, map_one,
+    rw [hg, hcomm.mul_pow, ← map_pow, ← map_pow, hApow, s16k_transpose_inv_pow hApow, map_one,
       map_one, one_mul]
   have hg1 : g ≠ 1 := by
     intro h
@@ -196,12 +181,6 @@ theorem s16g_omega_fixed_singular [CharP K 2] {ι₂ ι : Type} [Fintype ι₂] 
     · rw [oblk_mulVec_inl, Matrix.one_mulVec]
     · rw [oblk_mulVec_inr, e2, s16g_rhoTwo_mul_rhoOne_fix A, hu2]
 
-omit [Finite K] in
-private theorem s16g_single_ne_zero_om {ι : Type} [DecidableEq ι] (i : ι) :
-    (Pi.single i 1 : ι → K) ≠ 0 := fun h => by
-  have h1 := congrFun h i
-  simp at h1
-
 theorem s16g_fixNc_statedOmegaPlus_two [CharP K 2] (hK : 4 ≤ Nat.card K) {m : ℕ} (hm : 3 ≤ m)
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpK : p ∣ Nat.card K ^ 2 - 1) :
     FixNc (StatedOmega (StatedQuadPlus m K)) p := by
@@ -221,10 +200,10 @@ theorem s16g_fixNc_statedOmegaPlus_two [CharP K 2] (hK : 4 ≤ Nat.card K) {m : 
     (CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadPlus (k + 2) K) _ hp hp2
     (fun _ hA v => by
       rw [CFSG.LieType.Universal.Spin.coe_quadPlus]
-      exact CFSG.RankThree.GF2n.Smith81.Smith23E1.statedOmega_isometry _ hA v)
+      exact ComponentClassification.CatFC.KGHS3.statedOmega_isometry _ hA v)
     (fun _ _ hx hy hxy =>
       CFSG.ClassicalGroups.Orthogonal.statedOmegaPlus_exists_mulVec_eq hm hx hy hxy)
-    hx hy hxy hox hoy hyx (s16g_single_ne_zero_om _)
+    hx hy hxy hox hoy hyx (s16k_single_ne_zero_om _)
     (by rw [CFSG.LieType.Universal.Spin.coe_quadPlus]; exact hQu) hfixu.1 hfixu.2
 
 theorem s16g_fixNc_statedOmegaMinus_two [CharP K 2] (hK : 4 ≤ Nat.card K) {m : ℕ} (hm : 4 ≤ m)
@@ -250,10 +229,10 @@ theorem s16g_fixNc_statedOmegaMinus_two [CharP K 2] (hK : 4 ≤ Nat.card K) {m :
     hp hp2
     (fun _ hA v => by
       rw [CFSG.LieType.Universal.Spin.coe_quadMinus]
-      exact CFSG.RankThree.GF2n.Smith81.Smith23E1.statedOmega_isometry _ hA v)
+      exact ComponentClassification.CatFC.KGHS3.statedOmega_isometry _ hA v)
     (fun _ _ hx hy hxy =>
       CFSG.ClassicalGroups.Orthogonal.statedOmegaMinus_exists_mulVec_eq (by omega) hirr hx hy hxy)
-    hx hy hxy hox hoy hyx (s16g_single_ne_zero_om _)
+    hx hy hxy hox hoy hyx (s16k_single_ne_zero_om _)
     (by rw [CFSG.LieType.Universal.Spin.coe_quadMinus]; exact hQu) hfixu.1 hfixu.2
 
 theorem s16g_fixOrd_statedOmegaMinus_three [CharP K 2] (hK : 4 ≤ Nat.card K) {b c : K}
@@ -273,7 +252,7 @@ theorem s16g_fixOrd_statedOmegaMinus_three [CharP K 2] (hK : 4 ≤ Nat.card K) {
     (CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadMinus_of_finite 3 K hirr) _ hp hp2
     (fun _ hA v => by
       rw [CFSG.LieType.Universal.Spin.coe_quadMinus]
-      exact CFSG.RankThree.GF2n.Smith81.Smith23E1.statedOmega_isometry _ hA v)
+      exact ComponentClassification.CatFC.KGHS3.statedOmega_isometry _ hA v)
     (fun _ _ hx hy hxy =>
       CFSG.ClassicalGroups.Orthogonal.statedOmegaMinus_exists_mulVec_eq (by omega) hirr hx hy hxy)
     hgΩ hg hu (by rw [CFSG.LieType.Universal.Spin.coe_quadMinus]; exact hQu) hfix

@@ -8,7 +8,6 @@ import CFSG.RankThree.Asc83Table.GL23
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.Chevalley.LangRootArithmetic
@@ -24,6 +23,7 @@ public import CFSG.RankThree.PartTwo.Sec8.Pairs
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -54,11 +54,6 @@ end Irreducible
 section Quaternion
 
 variable {G : Type} [Group G]
-
-theorem quaternion_eq_one_or (q : QuaternionGroup 2) :
-    q = 1 ∨ q = QuaternionGroup.a 2 ∨ q ^ 2 = QuaternionGroup.a 2 := by
-  revert q
-  decide
 
 theorem eq_one_of_quaternion_apply_eq_self {B : Subgroup G} [Finite B]
     (hB : CFSG.Assembly.IsElemAbelian 3 B) (h9 : Nat.card B = 9)
@@ -171,7 +166,7 @@ theorem exists_conj_eq_of_ne_one (hc3 : c ^ 3 = 1) (hcL : c ∉ L)
   obtain ⟨w, hwN, hwL, hw⟩ := Sec4.mem_autIn_iff.mp (hfL q)
   refine ⟨w, hwL, mem_normalizer_of_mem_normalizer_inf hLc hEdec hwL hwN, ?_⟩
   have := congrArg Subtype.val hq
-  rw [← hw, Sec4.normalizerMonoidHom_apply_coe] at this
+  rw [← hw, StandardType.GGRootNorm.coe_normalizerMonoidHom] at this
   exact this
 
 theorem exists_tau_of_autIn_gl (hc3 : c ^ 3 = 1) (hcL : c ∉ L) (hLc : ∀ l ∈ L, l * c = c * l)
@@ -191,7 +186,7 @@ theorem exists_tau_of_autIn_gl (hc3 : c ^ 3 = 1) (hcL : c ∉ L) (hLc : ∀ l �
   obtain ⟨u, huN, huL, hu⟩ := Sec4.mem_autIn_iff.mp (hfL (QuaternionGroup.a 1))
   have huτ : ∀ y : (E ⊓ L : Subgroup G), ((τ y : (E ⊓ L : Subgroup G)) : G) = u * y * u⁻¹ := by
     intro y
-    rw [hτ, ← hu, Sec4.normalizerMonoidHom_apply_coe]
+    rw [hτ, ← hu, StandardType.GGRootNorm.coe_normalizerMonoidHom]
   have huE := mem_normalizer_of_mem_normalizer_inf hLc hEdec huL huN
   have hcomm : ∀ x ∈ Subgroup.zpowers c, ∀ y ∈ E ⊓ L, x * y = y * x := by
     intro x hx y hy
@@ -257,7 +252,7 @@ theorem exists_tau_of_autIn_gl (hc3 : c ^ 3 = 1) (hcL : c ∉ L) (hLc : ∀ l �
     obtain ⟨i, y, hy, rfl⟩ := hdecomp v hv
     have hτ4 : ∀ x : (E ⊓ L : Subgroup G), ((τ ^ 4) x : G) = u ^ 4 * x * (u ^ 4)⁻¹ := by
       intro x
-      rw [hτ, ← hu, ← map_pow, Sec4.normalizerMonoidHom_apply_coe]
+      rw [hτ, ← hu, ← map_pow, StandardType.GGRootNorm.coe_normalizerMonoidHom]
       simp
     have hy4 : u ^ 4 * y * (u ^ 4)⁻¹ = y := by
       have := hτ4 ⟨y, hy⟩

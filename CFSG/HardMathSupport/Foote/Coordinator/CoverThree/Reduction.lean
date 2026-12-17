@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Data.Nat.Choose.Cast
 
 public noncomputable section
 
@@ -45,17 +46,6 @@ theorem centerIn_normal {K : Subgroup Y} (hK : K.Normal) : (centerIn K).Normal :
       rw [show y⁻¹ * k * y = y⁻¹ * k * y⁻¹⁻¹ by simp, h]
     _ = y * x * y⁻¹ * k := by group
 
-theorem centralizer_normal {K : Subgroup Y} (hK : K.Normal) :
-    (centralizer (K : Set Y)).Normal := by
-  refine ⟨fun x hx y => ?_⟩
-  rw [Subgroup.mem_centralizer_iff] at hx ⊢
-  intro k hk
-  have h := hx _ (hK.conj_mem k hk y⁻¹)
-  calc k * (y * x * y⁻¹) = y * ((y⁻¹ * k * y) * x) * y⁻¹ := by group
-    _ = y * (x * (y⁻¹ * k * y)) * y⁻¹ := by
-      rw [show y⁻¹ * k * y = y⁻¹ * k * y⁻¹⁻¹ by simp, h]
-    _ = y * x * y⁻¹ * k := by group
-
 theorem mem_centerIn_of_orderOf_eq_three [Finite Y] (Rb : Sylow 3 Y) {K : Subgroup Y}
     (hK : K.Normal)
     (hcent : ∀ c ∈ (Rb : Subgroup Y) ⊓ centralizer (K : Set Y), orderOf c = 3 → c ∈ centerIn K)
@@ -70,7 +60,7 @@ theorem mem_centerIn_of_orderOf_eq_three [Finite Y] (Rb : Sylow 3 Y) {K : Subgro
     have h1 := Subgroup.smul_mem_pointwise_smul c (MulAut.conj g) (S : Subgroup Y) hcS
     rw [← Sylow.coe_subgroup_smul, hg] at h1
     simpa [MulAut.smul_def] using h1
-  have hcc : g * c * g⁻¹ ∈ centralizer (K : Set Y) := (centralizer_normal hK).conj_mem c hc g
+  have hcc : g * c * g⁻¹ ∈ centralizer (K : Set Y) := (LocalAnalysis.RankFourTheoremC.normal_centralizer_of_normal' hK).conj_mem c hc g
   have hord : orderOf (g * c * g⁻¹) = 3 := by
     have := (MulAut.conj g).orderOf_eq c
     rw [MulAut.conj_apply] at this
@@ -126,41 +116,6 @@ section ClassTwo
 
 variable {G : Type*} [Group G]
 
-theorem pow_mul_right_of_rel {a b t : G} (hba : b * a = a * b * t) (htb : Commute t b) (m : ℕ) :
-    b ^ m * a = a * b ^ m * t ^ m := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have h2 : t * b ^ m = b ^ m * t := (htb.pow_right m).eq
-    calc b ^ (m + 1) * a = b * (b ^ m * a) := by rw [pow_succ', mul_assoc]
-      _ = b * (a * b ^ m * t ^ m) := by rw [ih]
-      _ = (b * a) * b ^ m * t ^ m := by group
-      _ = a * b * t * b ^ m * t ^ m := by rw [hba]
-      _ = a * b * (t * b ^ m) * t ^ m := by group
-      _ = a * b * (b ^ m * t) * t ^ m := by rw [h2]
-      _ = a * (b * b ^ m) * (t * t ^ m) := by group
-      _ = a * b ^ (m + 1) * t ^ (m + 1) := by rw [← pow_succ', ← pow_succ']
-
-theorem mul_pow_of_rel {a b t : G} (hba : b * a = a * b * t) (hta : Commute t a)
-    (htb : Commute t b) (n : ℕ) : (a * b) ^ n = a ^ n * b ^ n * t ^ n.choose 2 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hc1 : t ^ n.choose 2 * a = a * t ^ n.choose 2 := (hta.pow_left _).eq
-    have hc2 : (t ^ n * t ^ n.choose 2) * b = b * (t ^ n * t ^ n.choose 2) :=
-      ((htb.pow_left n).mul_left (htb.pow_left _)).eq
-    have hch : (n + 1).choose 2 = n + n.choose 2 := by
-      rw [Nat.choose_succ_succ', Nat.choose_one_right]
-    calc (a * b) ^ (n + 1) = (a * b) ^ n * (a * b) := by rw [pow_succ]
-      _ = a ^ n * b ^ n * t ^ n.choose 2 * (a * b) := by rw [ih]
-      _ = a ^ n * b ^ n * (t ^ n.choose 2 * a) * b := by group
-      _ = a ^ n * (b ^ n * a) * t ^ n.choose 2 * b := by rw [hc1]; group
-      _ = a ^ n * (a * b ^ n * t ^ n) * t ^ n.choose 2 * b := by rw [pow_mul_right_of_rel hba htb]
-      _ = a ^ n * a * b ^ n * ((t ^ n * t ^ n.choose 2) * b) := by group
-      _ = a ^ n * a * b ^ n * (b * (t ^ n * t ^ n.choose 2)) := by rw [hc2]
-      _ = a ^ (n + 1) * b ^ (n + 1) * t ^ (n + 1).choose 2 := by
-        rw [hch, pow_add, pow_succ, pow_succ]; group
-
 theorem exists_cube_eq_one_of_class_two {a b t z : G}
     (hba : b * a = a * b * t) (hta : Commute t a) (htb : Commute t b)
     (hz3 : z ^ 3 = 1) (ht : t ∈ zpowers z)
@@ -194,7 +149,7 @@ theorem exists_cube_eq_one_of_class_two {a b t z : G}
     rcases e1 with e1 | e1 <;> rcases e2 with e2 | e2 <;> omega
   rcases h3 with h | h
   · right; right; left
-    rw [mul_pow_of_rel hba hta htb 3, hch, ht3, mul_one, ← hα, ← hβ, ← zpow_add]
+    rw [mul_pow_class_two hba hta htb 3, hch, ht3, mul_one, ← hα, ← hβ, ← zpow_add]
     exact hzk _ h
   · right; right; right
     have hab : a * b = b * a * t⁻¹ := by rw [hba]; group
@@ -203,7 +158,7 @@ theorem exists_cube_eq_one_of_class_two {a b t z : G}
         _ = b⁻¹ * (b * a * t⁻¹) * b⁻¹ := by rw [hab]
         _ = a * (t⁻¹ * b⁻¹) := by group
         _ = a * b⁻¹ * t⁻¹ := by rw [htb.inv_inv.eq]; group
-    rw [mul_pow_of_rel hba' hta.inv_left htb.inv_inv 3, hch]
+    rw [mul_pow_class_two hba' hta.inv_left htb.inv_inv 3, hch]
     simp only [inv_pow, ht3, inv_one, mul_one]
     rw [← hα, ← hβ, ← zpow_sub]
     exact hzk _ h
@@ -292,7 +247,7 @@ theorem centerIn_le_hull {K E : Subgroup Y} : centerIn K ≤ hullIn K E :=
 
 theorem hull_sup_eq {K E : Subgroup Y} (hK : K.Normal) (hE : E ≤ K ⊔ centralizer (K : Set Y)) :
     hullIn K E ⊔ centralizer (K : Set Y) = E ⊔ centralizer (K : Set Y) := by
-  have := centralizer_normal hK
+  have := LocalAnalysis.RankFourTheoremC.normal_centralizer_of_normal' hK
   refine le_antisymm (sup_le (inf_le_right) le_sup_right) (sup_le ?_ le_sup_right)
   intro e he
   obtain ⟨k, hk, c, hc, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 (hE he)
@@ -306,7 +261,7 @@ theorem card_hull_mul_card {K E : Subgroup Y} [Finite Y] (hK : K.Normal)
     (hE : E ≤ K ⊔ centralizer (K : Set Y)) :
     Nat.card (hullIn K E) * Nat.card (centralizer (K : Set Y) ⊓ E : Subgroup Y) =
       Nat.card E * Nat.card (centerIn K) := by
-  have := centralizer_normal hK
+  have := LocalAnalysis.RankFourTheoremC.normal_centralizer_of_normal' hK
   have h1 : (centralizer (K : Set Y)).relIndex (hullIn K E) =
       (centralizer (K : Set Y)).relIndex E := by
     rw [← Subgroup.relIndex_sup_right (H := hullIn K E) (K := centralizer (K : Set Y)),
@@ -330,7 +285,7 @@ theorem commute_of_mem_centralizer {K : Subgroup Y} {c x : Y} (hc : c ∈ centra
 
 theorem exists_mul_of_mem_hull {K E : Subgroup Y} (hK : K.Normal) {h : Y} (hh : h ∈ hullIn K E) :
     ∃ e ∈ E, ∃ c ∈ centralizer (K : Set Y), e * c = h := by
-  have := centralizer_normal hK
+  have := LocalAnalysis.RankFourTheoremC.normal_centralizer_of_normal' hK
   exact Subgroup.mem_sup_of_normal_right.1 hh.2
 
 theorem hull_comm {K E : Subgroup Y} (hK : K.Normal) (hEc : IsMulCommutative E) {h h' : Y}

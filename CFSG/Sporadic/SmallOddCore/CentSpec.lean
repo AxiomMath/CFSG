@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.SmallOddCore.CentData
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
 public import CFSG.Sporadic.SmallOddCore.GroupFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -22,19 +24,9 @@ theorem rep_invT {T : Table} {g : Equiv.Perm (Fin n)} (hT : Rep n T g)
     (h : invOK n T (invT n T) = true) : Rep n (invT n T) g⁻¹ :=
   Rep.inv_of_invOK hT h
 
-theorem tblEq_iff_eq {S T : Table} {g h : Equiv.Perm (Fin n)} (hS : Rep n S g) (hT : Rep n T h) :
-    tblEq n S T = true ↔ g = h := by
-  constructor
-  · intro e
-    exact rep_unique hS (rep_of_tblEq hT e)
-  · rintro rfl
-    rw [tblEq_iff]
-    intro i hi
-    rw [hS i hi, hT i hi]
-
 theorem tblEq_idT_iff (hn : n < 2 ^ 32) {T : Table} {g : Equiv.Perm (Fin n)} (hT : Rep n T g) :
     tblEq n T (idT n) = true ↔ g = 1 :=
-  tblEq_iff_eq hT (Rep.idT hn)
+  KS.Tbl.tblEq_iff_eq hT (Rep.idT hn)
 
 theorem sq_eq_one_of_invoOK {T : Table} {g : Equiv.Perm (Fin n)} (hT : Rep n T g)
     (h : invoOK n T = true) : g ^ 2 = 1 := by
@@ -57,7 +49,7 @@ theorem involOK_of_orderOf (hn : n < 2 ^ 32) {T : Table} {g : Equiv.Perm (Fin n)
     (h : orderOf g = 2) : involOK n T = true := by
   rw [involOK, Bool.and_eq_true, Bool.not_eq_true']
   constructor
-  · rw [invoOK, allIn_eq_true]
+  · rw [invoOK, KS.PK.mth_allIn_iff]
     intro i _ hi
     rw [beq_iff_eq, hT i hi, hT _ (idx_lt g hi), ← idx_mul, ← pow_two, ← h, pow_orderOf_eq_one,
       idx_one]
@@ -68,7 +60,7 @@ theorem involOK_of_orderOf (hn : n < 2 ^ 32) {T : Table} {g : Equiv.Perm (Fin n)
 
 theorem commTT_iff {S T : Table} {g h : Equiv.Perm (Fin n)} (hS : Rep n S g) (hT : Rep n T h) :
     commTT n S T = true ↔ g * h = h * g :=
-  tblEq_iff_eq (Rep.compT hS hT) (Rep.compT hT hS)
+  KS.Tbl.tblEq_iff_eq (Rep.compT hS hT) (Rep.compT hT hS)
 
 theorem ordTest_iff_perm {T : Table} {g : Equiv.Perm (Fin n)} (hT : Rep n T g) {m : ℕ}
     (hm : 0 < m) : ordTest n m T = true ↔ orderOf g = m :=
@@ -264,7 +256,7 @@ theorem sylowOK_spec (hD : GroupData n P pg gg sift) {cap : ℕ} {u : Table}
     exact (hD.sift _ _ (rep_conjT hU hUi hl')).1 h1
   have hpgi : ∀ l < pg.size, Rep n pgInv[l]! (gg l)⁻¹ := by
     intro l hl
-    have := allIn_eq_true.1 hinv l (Nat.zero_le _) hl
+    have := KS.PK.mth_allIn_iff.1 hinv l (Nat.zero_le _) hl
     exact Rep.inv_of_invOK (hD.rep l hl) this
   rw [Array.all_eq_true'] at hsg
   simp only [Bool.and_eq_true] at hsg
@@ -275,14 +267,6 @@ theorem sylowOK_spec (hD : GroupData n P pg gg sift) {cap : ℕ} {u : Table}
   rw [closure_le]
   rintro _ ⟨x, hx, rfl⟩
   exact mem_R_of_sift hD hU2 hUn hU (rep_tp (hg x hx)) (hsg x hx).2
-
-theorem length_le_card_of_nodup {K : Subgroup (Equiv.Perm (Fin n))} {L : List (Equiv.Perm (Fin n))}
-    (hL : L.Nodup) (hK : ∀ x ∈ L, x ∈ K) : L.length ≤ Nat.card K := by
-  classical
-  have : L.length = (L.toFinset : Set (Equiv.Perm (Fin n))).ncard := by
-    rw [Set.ncard_coe_finset, List.toFinset_card_of_nodup hL]
-  rw [this, show Nat.card K = (K : Set (Equiv.Perm (Fin n))).ncard from Nat.card_coe_set_eq _]
-  exact Set.ncard_le_ncard (fun x hx => hK x (List.mem_toFinset.mp hx)) (Set.toFinite _)
 
 theorem length_le_ncard_of_nodup {S : Set (Equiv.Perm (Fin n))} {L : List (Equiv.Perm (Fin n))}
     (hL : L.Nodup) (hS : ∀ x ∈ L, x ∈ S) : L.length ≤ S.ncard := by
@@ -367,7 +351,7 @@ theorem classOK_spec (hD : GroupData n P pg gg sift) {NP cap : ℕ} {u : Table}
         ⟨fun _ => h1, fun _ => ho⟩⟩
     · simp only [ho, ite_false, Bool.false_eq_true] at hout
       have h1 : t ∈ P := (hD.sift _ _ hT).1 hout
-      exact ⟨mem_sup_left h1, ⟨fun h2 => absurd h2 ho, fun h2 => absurd h1 h2⟩⟩
+      exact ⟨Subgroup.mem_sup_left h1, ⟨fun h2 => absurd h2 ho, fun h2 => absurd h1 h2⟩⟩
   have hgP : ∀ l < pg.size, Rep n pg[l]! (gg l) ∧ Rep n pgInv[l]! (gg l)⁻¹ ∧ gg l ∈ P :=
     fun l hl => ⟨hD.rep l hl, hpgi l hl, hD.mem hl⟩
   have horb' := conjTreeOK_spec P hgP hT horb
@@ -400,7 +384,7 @@ theorem classOK_spec (hD : GroupData n P pg gg sift) {NP cap : ℕ} {u : Table}
     exact hc
   have hCnodup := nodup_of_hkeysDistinct (forall₂_tablePerm hCrep) hCdist
   have hKcard : r.centOrder ≤ Nat.card K := by
-    have := length_le_card_of_nodup hCnodup fun x hx => by
+    have := card_ge_of_nodup hCnodup fun x hx => by
       obtain ⟨k, hk, rfl⟩ := mem_map_tablePerm hCrep hx
       exact hCmem k hk
     rwa [List.length_map, Array.length_toList, hCsize] at this
@@ -615,7 +599,7 @@ theorem centData_spec (hD : GroupData n P pg gg sift) {NP cap : ℕ} {u : Table}
   have hcover : ∀ t ∈ P ⊔ zpowers U, orderOf t = 2 →
       ∃ r ∈ rows, ∃ g ∈ P, t = g * tp n r.rep * g⁻¹ := by
     intro t ht ht2
-    obtain ⟨x, hxR, hxS⟩ := exists_conj_mem_of_card hSR (by rw [hScard, hRcard, hsyl]) ht ht2
+    obtain ⟨x, hxR, hxS⟩ := exists_conj_mem_of_le hSR (by rw [hScard, hRcard, hsyl]) ht ht2
     have hs2 : orderOf (x⁻¹ * t * x) = 2 := by
       rw [show x⁻¹ * t * x = (MulAut.conj x⁻¹) t by simp, MulEquiv.orderOf_eq, ht2]
     obtain ⟨k, hk, hkrep⟩ := hScov _ hxS

@@ -7,6 +7,10 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.CategoryTheory.Category.Init
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 
 public section
 
@@ -31,27 +35,6 @@ theorem IsTypeL2.of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) (h
   · exact Or.inl ⟨f, hf, ⟨e.symm.trans φ⟩⟩
   · exact Or.inr ⟨p, f, hp, hpodd, hf, h5, h8, ⟨e.symm.trans φ⟩⟩
 
-theorem map_centralizer_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) (S : Set A) :
-    (Subgroup.centralizer S).map e.toMonoidHom = Subgroup.centralizer (e '' S) := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro h _ ⟨x, hx, rfl⟩
-    have h' := h x hx
-    apply e.symm.injective
-    rw [map_mul, map_mul, MulEquiv.symm_apply_apply]
-    exact h'
-  · intro h x hx
-    have h' := h (e x) ⟨x, hx, rfl⟩
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact h'
-
-theorem map_centralizer_singleton_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (a : A) : (Subgroup.centralizer ({a} : Set A)).map e.toMonoidHom =
-      Subgroup.centralizer ({e a} : Set B) := by
-  rw [map_centralizer_mulEquiv, Set.image_singleton]
-
 theorem IsTypeJR.of_mulEquiv {A B : Type*} [Group A] [Group B] [Finite A] (e : A ≃* B)
     (h : IsTypeJR A) : IsTypeJR B := by
   obtain ⟨hs, hab, hc⟩ := h
@@ -72,18 +55,9 @@ theorem IsTypeJR.of_mulEquiv {A B : Type*} [Group A] [Group B] [Finite A] (e : A
       ← Subgroup.map_equiv_normalizer_eq]
     exact Subgroup.map_mono ((Subgroup.normal_subgroupOf_iff_le_normalizer hLC).mp hLn)
   · exact (L.equivMapOfInjective e.toMonoidHom e.injective).symm.trans φ
-  · rw [← hC, Subgroup.coe_map, MulEquiv.coe_toMonoidHom, ← map_centralizer_mulEquiv,
+  · rw [← hC, Subgroup.coe_map, MulEquiv.coe_toMonoidHom, ← map_centralizer_set,
       ← Subgroup.map_inf_eq _ _ _ e.injective, hCL, MonoidHom.map_zpowers,
       MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply]
-
-theorem isQuasisimple_of_mulEquiv' {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hA : GorensteinWalter.IsQuasisimple A) : GorensteinWalter.IsQuasisimple B := by
-  obtain ⟨hnt, hp, hs⟩ := hA
-  have hc : (Subgroup.center A).map (e : A →* B) = Subgroup.center B := Subgroup.map_center_eq e
-  let e' : A ⧸ Subgroup.center A ≃* B ⧸ Subgroup.center B := QuotientGroup.congr _ _ e hc
-  refine ⟨e.symm.toEquiv.nontrivial, ?_, e'.symm.isSimpleGroup⟩
-  rw [commutator_def] at hp ⊢
-  rw [← Subgroup.map_top_of_surjective (e : A →* B) e.surjective, ← Subgroup.map_commutator, hp]
 
 theorem IsQuasisimple.exists_mul_ne_mul {Q : Type*} [Group Q]
     (hQ : GorensteinWalter.IsQuasisimple Q) :
@@ -109,29 +83,10 @@ theorem IsQuasisimple.exists_mul_ne_mul {Q : Type*} [Group Q]
   exact hab ((Subgroup.mem_bot.mp (hbot ▸ Subgroup.mem_top a)).trans
     (Subgroup.mem_bot.mp (hbot ▸ Subgroup.mem_top b)).symm)
 
-theorem IsQuasisimple.two_dvd_card {Q : Type*} [Group Q] [Finite Q]
-    (hQ : GorensteinWalter.IsQuasisimple Q) :
-    2 ∣ Nat.card Q := by
-  have : IsSimpleGroup (Q ⧸ Subgroup.center Q) := hQ.2.2
-  exact (even_card_of_isSimpleGroup (IsQuasisimple.exists_mul_ne_mul hQ)).two_dvd.trans
-    (Subgroup.card_quotient_dvd_card _)
-
 theorem odd_card_center_of_isQuasisimple {Q : Type*} [Group Q] [Finite Q]
     (hQ : GorensteinWalter.IsQuasisimple Q)
     (hab : HasAbelianSylowTwo Q) : Odd (Nat.card (Subgroup.center Q)) :=
   odd_card_center_of_perfect hQ.2.1 hab
-
-theorem commutatorElement_mul_left_of_commute' {G : Type*} [Group G] {a c y : G}
-    (h : Commute c y) : ⁅a * c, y⁆ = ⁅a, y⁆ := by
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  calc a * c * y * (c⁻¹ * a⁻¹) * y⁻¹ = a * (c * y * c⁻¹) * a⁻¹ * y⁻¹ := by group
-    _ = a * y * a⁻¹ * y⁻¹ := by rw [h.eq, mul_inv_cancel_right]
-
-theorem commutatorElement_mul_right_of_commute' {G : Type*} [Group G] {x b d : G}
-    (h : Commute d x) : ⁅x, b * d⁆ = ⁅x, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  calc x * (b * d) * x⁻¹ * (d⁻¹ * b⁻¹) = x * b * (d * x⁻¹ * d⁻¹) * b⁻¹ := by group
-    _ = x * b * x⁻¹ * b⁻¹ := by rw [h.inv_right.eq, mul_inv_cancel_right]
 
 theorem mem_centralizer_of_commutator_mem_center {G : Type*} [Group G] {K : Subgroup G}
     (hK : commutator K = ⊤) {c : G}
@@ -163,8 +118,8 @@ theorem mem_centralizer_of_commutator_mem_center {G : Type*} [Group G] {K : Subg
     have hwx : Commute w x := hw x x.2
     have hwy : Commute w y := hw y y.2
     have h2 : ⁅z * (x : G), w * (y : G)⁆ = ⁅(x : G), (y : G)⁆ := by
-      rw [hzx.eq, hwy.eq, commutatorElement_mul_left_of_commute' (hzy.mul_right hzw),
-        commutatorElement_mul_right_of_commute' hwx]
+      rw [hzx.eq, hwy.eq, excTL_comm_mul_commute (hzy.mul_right hzw),
+        commutatorElement_mul_right_of_commute hwx]
     have h3 := h1.trans h2
     calc c * ⁅(x : G), (y : G)⁆ = c * ⁅(x : G), (y : G)⁆ * c⁻¹ * c := by group
       _ = ⁅(x : G), (y : G)⁆ * c := by rw [h3]
@@ -186,8 +141,8 @@ theorem sylow_le_normalizer_of_isComponentOf' (hY : HasAbelianSylowTwo Y) (S : S
   have hS := hY S
   have hKc : CFSG.IsComponent K := (isComponent_iff_isComponentOf_top K).mpr hK
   obtain ⟨⟨t, htS, htK⟩, ht1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (sylow_inf_ne_bot_of_isSubnormal S (isSubnormal_of_isComponentOf hK)
-      (IsQuasisimple.two_dvd_card hK.2.2))
+    (sylow_inf_ne_bot_of_isSubnormal S (GorensteinWalter.isSubnormal_of_isComponentOf_top_local hK)
+      (GorensteinWalter.quasisimple_even_card hK.2.2))
   have ht1' : t ≠ 1 := fun h => ht1 (Subtype.ext h)
   intro s hs
   rw [Subgroup.mem_normalizer_iff]
@@ -262,7 +217,7 @@ theorem exists_inner_of_isQuasisimple (hY : HasAbelianSylowTwo Y) (K : Subgroup 
   set SW : Sylow 2 (H ⧸ C) := S'.mapSurjective hπ with hSW
   set LW : Subgroup (H ⧸ C) := K'.map π with hLW
   let eK : K' ≃* K := Subgroup.subgroupOfEquivOfLe hKH
-  have hK'q : GorensteinWalter.IsQuasisimple K' := isQuasisimple_of_mulEquiv' eK.symm hK
+  have hK'q : GorensteinWalter.IsQuasisimple K' := Quasithin.Vol2.Ch11.SecS.KF.gwQuasisimple_of_mulEquiv eK.symm hK
   set ψ : K' →* H ⧸ C := π.comp K'.subtype with hψ
   have hψker : ψ.ker = Subgroup.center K' := by
     ext x
@@ -421,7 +376,7 @@ theorem IsAStar.component_image (hX : IsAStar X) {K : Subgroup X} (hK : IsCompon
   have hnle : ¬ K ≤ q.ker := by
     intro h
     rw [hq, QuotientGroup.ker_mk'] at h
-    have h2 := (IsQuasisimple.two_dvd_card hK.2.2).trans (Subgroup.card_dvd_of_le h)
+    have h2 := (GorensteinWalter.quasisimple_even_card hK.2.2).trans (Subgroup.card_dvd_of_le h)
     exact (Nat.not_even_iff_odd.mpr hOodd) (even_iff_two_dvd.mpr h2)
   have hKc : CFSG.IsComponent K := (isComponent_iff_isComponentOf_top K).mpr hK
   have hKbc : CFSG.IsComponent Kb :=

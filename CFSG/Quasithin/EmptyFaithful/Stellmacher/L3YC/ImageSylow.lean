@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCSelfNorm
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -39,7 +40,7 @@ theorem card_image_sylow_eight {L S : Subgroup G} {F : Type} [Field F] [Fintype 
     hsyl.2.2 (hd.trans (Subgroup.index_map_dvd P hα'))
   obtain ⟨k, hk, hkQ⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hQdvd
   have h168 : Nat.card Q * Q.index = 168 := by
-    rw [Subgroup.card_mul_index, Stellmacher.PU.L3YC.card_gl3 hF]
+    rw [Subgroup.card_mul_index, card_GL3_two hF]
   have hpos : 0 < Q.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
   rw [hkQ] at h168
   have hk7 : k < 8 := by

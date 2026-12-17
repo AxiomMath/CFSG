@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S10EightB
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -18,29 +20,10 @@ section Sp
 
 variable {U : Type*} [AddCommGroup U] [Module (ZMod 2) U] {f : LinearMap.BilinForm (ZMod 2) U}
 
-theorem conj_mem_spPointRadical {a : U} {e : U ≃ₗ[ZMod 2] U} (he : e ∈ spPointRadical f a)
-    {γ : U ≃ₗ[ZMod 2] U} (hγ : γ ∈ LinearMap.BilinForm.isometryGroup f) :
-    γ * e * γ⁻¹ ∈ spPointRadical f (γ a) := by
-  obtain ⟨he1, hea, he2, he3⟩ := he
-  have hiso := LinearMap.BilinForm.mem_isometryGroup_iff.mp hγ
-  have hγγ : ∀ x, γ (γ⁻¹ x) = x := fun x => LinearEquiv.apply_symm_apply γ x
-  have hc : ∀ x, (γ * e * γ⁻¹) x - x = γ (e (γ⁻¹ x) - γ⁻¹ x) := fun x => by
-    rw [map_sub, mul_apply_eq_comp, mul_apply_eq_comp, hγγ]
-  refine ⟨mul_mem (mul_mem hγ he1) (inv_mem hγ), ?_, fun x hx => ?_, fun v => ?_⟩
-  · rw [mul_apply_eq_comp, mul_apply_eq_comp,
-      show γ⁻¹ (γ a) = a from LinearEquiv.symm_apply_apply γ a, hea]
-  · have hx' : f a (γ⁻¹ x) = 0 := by rw [← hiso, hγγ]; exact hx
-    rw [hc]
-    obtain ⟨k, hk⟩ := Submodule.mem_span_singleton.mp (he2 _ hx')
-    rw [← hk, map_smul]
-    exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
-  · rw [hc, hiso]
-    exact he3 _
-
 theorem four_le_finrank_of_isotropic_pair [FiniteDimensional (ZMod 2) U] (hB : f.Nondegenerate)
     (hBa : f.IsAlt) {x y : U} (hli : LinearIndependent (ZMod 2) ![x, y]) (hxy : f x y = 0) :
     4 ≤ finrank (ZMod 2) U := by
-  have hyx : f y x = 0 := by rw [OrthoF2.isAlt_symm hBa, hxy]
+  have hyx : f y x = 0 := by rw [alt_comm hBa, hxy]
   have hle : Submodule.span (ZMod 2) {x, y} ≤
       f.orthogonal (Submodule.span (ZMod 2) {x, y}) := by
     intro v hv
@@ -94,7 +77,7 @@ theorem resV_Ebar_cases {τ : S.O} (hτ : τ ∈ S.Lbar g ⊓ Xb) (hτ1 : τ ≠
   set rd := resV X.haQ τ ⟨S.ρ k, hkR⟩ with hrd
   have h1 : rx ∈ spPointRadical (beta X.H X.C hτ.1 hτ1 hVQ) (aV hτ.1) :=
     LmodN_le_spPointRadical X.H X.C hτ.1 hτ1 hVQ ⟨x, hx.1, fun v => rfl⟩
-  have hrdI : rd ∈ LinearMap.BilinForm.isometryGroup (beta X.H X.C hτ.1 hτ1 hVQ) :=
+  have hrdI : rd ∈ LinearMap.isometryGroup (beta X.H X.C hτ.1 hτ1 hVQ) :=
     RmodN_le_isometryGroup X.H X.C hτ.1 hτ1 hVQ ⟨S.ρ k, hkR, fun v => rfl⟩
   have hcomm : rx = rd * rx * rd⁻¹ := by
     have e : (⟨S.ρ k, hkR⟩ : Rbar S g τ) * ⟨x, hxR⟩ * (⟨S.ρ k, hkR⟩)⁻¹ = ⟨x, hxR⟩ := by
@@ -103,9 +86,9 @@ theorem resV_Ebar_cases {τ : S.O} (hτ : τ ∈ S.Lbar g ⊓ Xb) (hτ1 : τ ≠
       rw [← D.dec.comm x hx.2 _ hkY]
       group
     rw [hrx, hrd, ← map_inv, ← map_mul, ← map_mul, e]
-  have h2 := conj_mem_spPointRadical h1 hrdI
+  have h2 := S4.conj_mem_spPointRadical_of_isometry h1 hrdI
   rw [← hcomm, hrd, D.resV_aV_eq_bV hτ hkY] at h2
-  have hb0 : bV (D.mem_Lbar_mul hτ hkY) ≠ 0 := fun h => cl_conj_z_ne_zero S
+  have hb0 : bV (D.mem_Lbar_mul hτ hkY) ≠ 0 := fun h => Setting.cl_conj_z_ne_zero S
     (conj_mem_QG' S k.2 X.haQ) (conj_ne_z' S k.2 X.H.conj_ne) (by
       simpa [coe_bV] using congrArg Subtype.val h)
   have hab : aV hτ.1 ≠ bV (D.mem_Lbar_mul hτ hkY) := fun h => hne (by
@@ -175,7 +158,7 @@ theorem finrank_Vt_of_not_le (hCE : CentralExtInput.{u}) {τ : S.O} (hτ : τ �
   have h2 := D.card_LmodN_le_four hCE hτ hτ1 hVQ
   have hpu : beta X.H X.C hτ.1 hτ1 hVQ (aV hτ.1) (bV (D.mem_Lbar_mul hτ hkY)) = 0 :=
     (beta_aV_eq_zero_iff X.H X.C hτ.1 hτ1 hVQ _).mpr (by rw [coe_bV]; exact hP)
-  have hb0 : bV (D.mem_Lbar_mul hτ hkY) ≠ 0 := fun h => cl_conj_z_ne_zero S
+  have hb0 : bV (D.mem_Lbar_mul hτ hkY) ≠ 0 := fun h => Setting.cl_conj_z_ne_zero S
     (conj_mem_QG' S k.2 X.haQ) (conj_ne_z' S k.2 X.H.conj_ne) (by
       simpa [coe_bV] using congrArg Subtype.val h)
   have hab : aV hτ.1 ≠ bV (D.mem_Lbar_mul hτ hkY) := fun h => hne (by

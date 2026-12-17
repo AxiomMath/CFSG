@@ -54,7 +54,7 @@ theorem irr_or_d310Two_F4 (h310 : D310) (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_
     have hVs1 : Vs ∈ IrrPlus C.autK ⊤ := ⟨le_top, hVs.1.2⟩
     obtain ⟨hinv, -, hlt, hirr⟩ := mem_irrPlus_top_iff.mp hVs1
     have hKs : C.autK ≤ stabSub Vs := fun l hl =>
-      mem_stabSub_of_inv' (hinv l hl) (hinv l⁻¹ (C.autK.inv_mem hl))
+      mem_stabSub_of_invariant (hinv l hl) (hinv l⁻¹ (C.autK.inv_mem hl))
     have hR : C.act.range ≤ stabSub Vs := by
       rw [C.range_eq_sup]
       exact sup_le hKs hst

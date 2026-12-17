@@ -17,15 +17,6 @@ open CFSG.LieType.Steinberg (sl2Upper)
 open CFSG.StandardType.PsiDiagChar (sl2Diag)
 open CFSG.StandardType.RankOneXfer (sl2UpperUniSub mem_sl2UpperUniSub_iff)
 
-theorem weight_ne_two_smul_weight_aux {n : ℕ} {c i : Fin n} (hi : i ≠ Fin.rev i) :
-    Unitary.weight n c ≠ 2 • Unitary.weight n i := by
-  intro h
-  obtain ⟨ci, hci⟩ := SUExtras.exists_weight_ne_zero hi
-  have h1 := congrFun h ci
-  simp only [Pi.smul_apply, nsmul_eq_mul, Nat.cast_ofNat, SUExtras.weight_apply'] at h1
-  have := ci.isLt
-  split_ifs at h1 <;> omega
-
 theorem rootGroup_le_range_long {F : Type*} [Field F] {σ : F ≃+* F} (hσ : ∀ c, σ (σ c) = c)
     {n : ℕ} {i : Fin n} (hi : i ≠ Fin.rev i) {γ : Fin (n / 2) → ℤ}
     (hw : 2 • Unitary.weight n i = Unitary.toStd n γ) :
@@ -49,7 +40,7 @@ theorem rootGroup_le_range_long {F : Type*} [Field F] {σ : F ≃+* F} (hσ : �
       iSup_le fun hk => iSup_le fun hw' => ?_
     exfalso
     rw [← hw] at hw'
-    exact weight_ne_two_smul_weight_aux hi hw'
+    exact Unitary.weight_ne_two_smul_weight hi hw'
 
 theorem exists_selectedModel_PSU_chart_twoWt_at {F : Type} [Field F] [Finite F] [CharP F 2]
     {f : ℕ} (hF : Nat.card F = (2 ^ f) ^ 2) {n : ℕ} (i : Fin n) (hne : i ≠ Fin.rev i) :

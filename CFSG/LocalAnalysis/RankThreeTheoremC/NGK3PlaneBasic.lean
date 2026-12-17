@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.NGK3Defs
 import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionElements
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,42 +13,12 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 variable {X : Type} [Group X] [Finite X] {P D : Subgroup X} {z : X}
 
 omit [Finite X] in
-private lemma mul_eq_of_mem_zpowers_aux {x y g : X} (hxy : x * y = y * x) (hg : g ∈ zpowers x) :
-    g * y = y * g := by
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hg
-  exact (Commute.zpow_left (show Commute x y from hxy) n).eq
-
-omit [Finite X] in
 private lemma mul_eq_of_mem_sup_aux {S T : Subgroup X} {y g : X} (hS : ∀ s ∈ S, s * y = y * s)
     (hT : ∀ s ∈ T, s * y = y * s) (hg : g ∈ S ⊔ T) : g * y = y * g := by
   have h : S ⊔ T ≤ centralizer ({y} : Set X) :=
     sup_le (fun s hs => mem_centralizer_singleton_iff.2 (hS s hs))
       (fun s hs => mem_centralizer_singleton_iff.2 (hT s hs))
   exact mem_centralizer_singleton_iff.1 (h hg)
-
-omit [Finite X] in
-private lemma isElemAbelian_zpowers_of_orderOf_aux {x : X} (hx : orderOf x = 3) :
-    CFSG.Open.IsElemAbelian 3 (zpowers x) ∧ Nat.card (zpowers x) = 3 ^ 1 := by
-  refine ⟨(CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 _).1 ?_, ?_⟩
-  · exact CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one (hx ▸ pow_orderOf_eq_one x)
-  · rw [Nat.card_zpowers, hx, pow_one]
-
-private lemma isElemAbelian_sup_zpowers_aux {E : Subgroup X} {f : X} {k : ℕ}
-    (hE : CFSG.Open.IsElemAbelian 3 E) (hcard : Nat.card E = 3 ^ k) (hf : f ^ 3 = 1)
-    (hfE : f ∉ E) (hcomm : ∀ e ∈ E, e * f = f * e) :
-    CFSG.Open.IsElemAbelian 3 (E ⊔ zpowers f) ∧
-      Nat.card (E ⊔ zpowers f : Subgroup X) = 3 ^ (k + 1) := by
-  refine ⟨?_, ?_⟩
-  · have : CFSG.IsElementaryAbelian 3 E :=
-      (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 E).2 hE
-    have : CFSG.IsElementaryAbelian 3 (zpowers f) :=
-      CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one hf
-    refine (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 _).1
-      (CFSG.IsElementaryAbelian.sup_of_le_centralizer ?_)
-    rw [zpowers_le, mem_centralizer_iff]
-    exact hcomm
-  · rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers Nat.prime_three E hf hfE hcomm, hcard,
-      pow_succ]
 
 private lemma isElemAbelian_triple_aux {a b c : X} (ha : orderOf a = 3) (hb : b ^ 3 = 1)
     (hc : c ^ 3 = 1) (hab : a * b = b * a) (hac : a * c = c * a) (hbc : b * c = c * b)
@@ -56,10 +27,10 @@ private lemma isElemAbelian_triple_aux {a b c : X} (ha : orderOf a = 3) (hb : b 
       Nat.card (zpowers a ⊔ zpowers b ⊔ zpowers c : Subgroup X) = 3 ^ 3 := by
   obtain ⟨hA, hAc⟩ := isElemAbelian_zpowers_of_orderOf_aux ha
   obtain ⟨hY, hYc⟩ := isElemAbelian_sup_zpowers_aux hA hAc hb hba
-    (fun e he => mul_eq_of_mem_zpowers_aux hab he)
+    (fun e he => hallR_zpowers_comm hab he)
   exact isElemAbelian_sup_zpowers_aux hY hYc hc hcab
-    (fun e he => mul_eq_of_mem_sup_aux (fun s hs => mul_eq_of_mem_zpowers_aux hac hs)
-      (fun s hs => mul_eq_of_mem_zpowers_aux hbc hs) he)
+    (fun e he => mul_eq_of_mem_sup_aux (fun s hs => hallR_zpowers_comm hac hs)
+      (fun s hs => hallR_zpowers_comm hbc hs) he)
 
 private lemma PlaneData.card_center (h : PlaneData P D z) : Nat.card (center D) = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -129,7 +100,7 @@ theorem PlaneData.omega_cent (h : PlaneData P D z) :
     have := card_le_of_le hle
     rw [Nat.card_zpowers, h.zo, h.card] at this
     norm_num at this
-  obtain ⟨d, hdD, hdz⟩ := IsConcreteLE.not_le_iff_exists.1 hDz
+  obtain ⟨d, hdD, hdz⟩ := not_le_iff_exists_mem_notMem.1 hDz
   have hd3 : d ^ 3 = 1 := h.plane.2.2.1 d hdD
   have hzd : z * d = d * z := h.zc d (h.plane.1 hdD)
   have hzc : z * c = c * z := h.zc c hcP

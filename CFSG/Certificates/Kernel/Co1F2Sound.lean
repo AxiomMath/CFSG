@@ -9,6 +9,11 @@ public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
 public import Mathlib.Tactic.NormNum.Pow
+import CFSG.Init.Core
+import CFSG.Init.Data.Char.Basic
+import CFSG.Init.GetElem
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Char
 
 public section
 
@@ -16,8 +21,7 @@ namespace CFSG.KC.Co1F2
 
 open CFSG.KC.M1F2 CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Co1.InvNative
   CFSG.Sporadic.Co1.CoverNative CFSG.Sporadic.Co1.OddNative
-open CFSG.KS.SporSch.PF2 (unpackP mulRows_unpack idF_unpack mulF_row fget_orN rowF_lt pw2_eq
-  bit_eq)
+open CFSG.KS.SporSch.PF2 (unpackP mulRows_unpack idF_unpack mulF_row fget_orN rowF_lt pw2_eq)
 
 @[expose] def unpackR (d M : Nat) : Array Nat := Array.ofFn (n := d) fun i => M / 2 ^ (d * i.val) % 2 ^ d
 
@@ -27,9 +31,6 @@ theorem validRows_unpackR (M : Nat) : CFSG.Sporadic.Co1.InvNative.validRows (unp
   refine ⟨by simp [unpackR], fun i hi => ?_⟩
   simp only [unpackR, Array.getElem_ofFn]
   exact (Nat.mod_lt _ (by norm_num)).trans_eq (by norm_num)
-
-private theorem m1StrictB_eq (y : Nat) (k : Nat → Bool) : CFSG.KC.M1F2.strictB y k = k y := by
-  cases y <;> rfl
 
 private theorem m1Run_cons (d M : Nat) (ch : Char) (cs : List Char) (ph k acc : Nat) :
     m1Run d M (ch :: cs) ph k acc =
@@ -61,7 +62,7 @@ private theorem m1Run_cons (d M : Nat) (ch : Char) (cs : List Char) (ph k acc : 
                 m1Run d M cs ph (Nat.succ k) (Nat.lor (Nat.shiftLeft r (nat_lit 64))
                   (Nat.land (Nat.succ k) (nat_lit 18446744073709551615)))),
             m1Run d M cs ph (Nat.succ k) acc)))) = _
-  simp only [m1StrictB_eq]
+  simp only [SurjK.Pf.strictB_m]
 
 private theorem m1Run_header {d M : Nat} : ∀ cs : List Char,
     m1Run d M cs (nat_lit 0) (nat_lit 0) (nat_lit 0) = true →
@@ -95,26 +96,9 @@ private noncomputable def ents (B : List Char) : List Nat :=
 private noncomputable def gE (d : Nat) (E : List Nat) (i j : Nat) : Bool :=
   (E[i * d + j]?.getD 0) % 2 == 1
 
-private theorem char_beq (c d : Char) : (c == d) = (c.toNat == d.toNat) := by
-  apply Bool.eq_iff_iff.mpr
-  rw [beq_iff_eq, beq_iff_eq]
-  constructor
-  · intro h
-    rw [h]
-  · intro h
-    exact Char.ext (UInt32.toNat_inj.mp h)
-
-private theorem ne_of_beq_false {a b : Nat} (h : Nat.beq a b = false) : a ≠ b := by
-  intro e
-  subst e
-  rw [Nat.beq_refl] at h
-  exact Bool.noConfusion h
-
-private theorem char_le (c d : Char) : (c ≤ d) ↔ c.toNat ≤ d.toNat := UInt32.le_iff_toNat_le
-
 private theorem wsC_eq (c : Char) : wsC c.toNat = CFSG.Sporadic.Th.Native.wsChar c := by
   unfold wsC CFSG.Sporadic.Th.Native.wsChar
-  rw [char_beq, char_beq, char_beq, char_beq]
+  rw [beq_char, beq_char, beq_char, beq_char]
   have e1 : (' ' : Char).toNat = 32 := rfl
   have e2 : ('\t' : Char).toNat = 9 := rfl
   have e3 : ('\n' : Char).toNat = 10 := rfl
@@ -124,7 +108,7 @@ private theorem wsC_eq (c : Char) : wsC c.toNat = CFSG.Sporadic.Th.Native.wsChar
   unfold CFSG.KLie.CT.orB CFSG.KLie.CT.andB
   apply Bool.eq_iff_iff.mpr
   cases h1 : Nat.beq x 32
-  · have h1' := ne_of_beq_false h1
+  · have h1' := nbeq_ne h1
     cases h2 : Nat.ble 9 x
     · have h2' : ¬ 9 ≤ x := fun h' => by
         have := Nat.ble_eq.mpr h'
@@ -154,17 +138,10 @@ private theorem ebit_eq (c : Char) : ebit c.toNat = dg c % 2 := by
   unfold CFSG.KLie.CT.andB
   have hd : ('0' ≤ c && c ≤ '9') = (Nat.ble 48 c.toNat && Nat.ble c.toNat 57) := by
     apply Bool.eq_iff_iff.mpr
-    simp only [Bool.and_eq_true, decide_eq_true_eq, Nat.ble_eq, char_le, e0, e9]
+    simp only [Bool.and_eq_true, decide_eq_true_eq, Nat.ble_eq, char_le_iff, e0, e9]
   rw [hd]
   cases Nat.ble 48 c.toNat <;> cases Nat.ble c.toNat 57 <;>
     simp [Nat.and_one_is_mod]
-
-private theorem ofBits_succ (m : Nat) (f : Nat → Bool) :
-    ofBits (m + 1) f = ofBits m f ||| (if f m then 1 <<< m else 0) := by
-  unfold ofBits
-  rw [List.range_succ, List.foldl_append]
-  simp only [List.foldl_cons, List.foldl_nil]
-  split <;> simp
 
 private theorem ofBits_congr {f f' : Nat → Bool} : ∀ m, (∀ j < m, f j = f' j) →
     ofBits m f = ofBits m f'
@@ -186,15 +163,6 @@ private theorem bit_shl (x m : Nat) :
   rcases Nat.mod_two_eq_zero_or_one x with h | h <;> rw [h]
   · simp
   · rfl
-
-private theorem getD_append_left {pre X : List Nat} {n : Nat} (h : n < pre.length) :
-    (pre ++ X)[n]?.getD 0 = pre[n]?.getD 0 := by
-  rw [List.getElem?_append_left h]
-
-private theorem divmod {k d q m : Nat} (hk : k = q * d + m) (hm : m < d) :
-    k / d = q ∧ k % d = m := by
-  have hd : 0 < d := by omega
-  exact (Nat.div_mod_unique hd).2 ⟨by rw [hk, Nat.mul_comm]; omega, hm⟩
 
 private theorem m1Run_body {d M : Nat} : ∀ (B : List Char) (k acc : Nat) (pre : List Nat),
     pre.length = k → (k < d * d → Nat.shiftRight acc 64 = ofBits (k % d) (gE d pre (k / d))) →
@@ -245,7 +213,7 @@ private theorem m1Run_body {d M : Nat} : ∀ (B : List Char) (k acc : Nat) (pre 
           have e1 : ∀ j < k % d, gE d pre (k / d) j = gE d (pre ++ [dg ch]) (k / d) j := by
             intro j hj
             unfold gE
-            rw [getD_append_left (by rw [hl]; omega)]
+            rw [getD_append_left3 (by rw [hl]; omega)]
           rw [ofBits_congr _ e1]
           have e2 : gE d (pre ++ [dg ch]) (k / d) (k % d) = (dg ch % 2 == 1) := by
             unfold gE
@@ -256,8 +224,8 @@ private theorem m1Run_body {d M : Nat} : ∀ (B : List Char) (k acc : Nat) (pre 
           rfl
         cases hlast : Nat.beq (Nat.succ (Nat.mod k d)) d <;> rw [hlast] at h <;> dsimp only at h
         ·
-          have hlast' : k % d + 1 ≠ d := ne_of_beq_false hlast
-          obtain ⟨q1, m1⟩ := divmod (k := k + 1) (d := d) (q := k / d) (m := k % d + 1)
+          have hlast' : k % d + 1 ≠ d := nbeq_ne hlast
+          obtain ⟨q1, m1⟩ := fp3DM (k := k + 1) (d := d) (q := k / d) (m := k % d + 1)
             (by omega) (by omega)
           refine m1Run_body B (k + 1) _ (pre ++ [dg ch]) hl' (fun _ => ?_) h i hi (by omega)
           rw [hr, shr_or64 _ (Nat.land (Nat.succ k) (nat_lit 18446744073709551615))
@@ -272,7 +240,7 @@ private theorem m1Run_body {d M : Nat} : ∀ (B : List Char) (k acc : Nat) (pre 
           have hrow' := Nat.eq_of_beq_eq_true hrow
           have hdiv : Nat.div k d = k / d := rfl
           rw [hr, hlast', hdiv] at hrow'
-          obtain ⟨q1, m1⟩ := divmod (k := k + 1) (d := d) (q := k / d + 1) (m := 0)
+          obtain ⟨q1, m1⟩ := fp3DM (k := k + 1) (d := d) (q := k / d + 1) (m := 0)
             (by rw [Nat.succ_mul]; omega) hd
           by_cases hiq : i = k / d
           · subst hiq
@@ -280,7 +248,7 @@ private theorem m1Run_body {d M : Nat} : ∀ (B : List Char) (k acc : Nat) (pre 
             apply ofBits_congr
             intro j hj
             unfold gE
-            rw [getD_append_left (by rw [hl']; omega)]
+            rw [getD_append_left3 (by rw [hl']; omega)]
           · refine m1Run_body B (k + 1) 0 (pre ++ [dg ch]) hl' (fun _ => ?_) h i hi (by omega)
             rw [m1]
             rfl
@@ -314,10 +282,6 @@ private theorem fget_eq (M i d : Nat) : CFSG.KLie.CT.fget M i d = M / 2 ^ (d * i
   rw [Nat.shiftRight_eq_div_pow, Nat.shiftLeft_eq, Nat.one_mul, Nat.and_two_pow_sub_one_eq_mod,
     Nat.mul_comm]
 
-private theorem andB_true' {a b : Bool} (h : CFSG.KLie.CT.andB a b = true) :
-    a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [CFSG.KLie.CT.andB]
-
 private theorem packAt_sound {d M : Nat} : ∀ (L : List Nat) (i : Nat), packAt d M L i = true →
     i + L.length = d ∧ ∀ k (hk : k < L.length), L[k] = CFSG.KLie.CT.fget M (i + k) d
   | [], i, h => ⟨by simpa using Nat.eq_of_beq_eq_true h, fun k hk => absurd hk (by simp)⟩
@@ -325,9 +289,9 @@ private theorem packAt_sound {d M : Nat} : ∀ (L : List Nat) (i : Nat), packAt 
     change CFSG.KC.M1F2.strictB i (fun i => CFSG.KLie.CT.andB (Nat.blt r (CFSG.KLie.CT.pw2 d))
       (CFSG.KLie.CT.andB (Nat.beq r (CFSG.KLie.CT.fget M i d)) (packAt d M L (Nat.succ i)))) = true
       at h
-    rw [m1StrictB_eq] at h
-    obtain ⟨_, h⟩ := andB_true' h
-    obtain ⟨h1, h2⟩ := andB_true' h
+    rw [SurjK.Pf.strictB_m] at h
+    obtain ⟨_, h⟩ := Co1LeafP.lp_andB h
+    obtain ⟨h1, h2⟩ := Co1LeafP.lp_andB h
     obtain ⟨a, b⟩ := packAt_sound L (i + 1) h2
     refine ⟨by simp; omega, fun k hk => ?_⟩
     cases k with
@@ -357,20 +321,13 @@ theorem mul_sound {d A B C : Nat} (h : Nat.beq (mulF d A B) C = true) :
   rw [unpackR_eq, unpackR_eq, unpackR_eq]
   exact CFSG.KS.SporSch.PF2.mulF_sound h
 
-private theorem strictN_eqC (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem powK_succ (d M e : Nat) : powK d M (e + 1) = mulF d (powK d M e) M := by
-  change CFSG.KC.Loop.strictN (powK d M e) (fun a => mulF d a M) = _
-  exact strictN_eqC _ _
-
 private theorem powK_unpack (d M : Nat) : ∀ e, unpackP d (powK d M e) = powRows d (unpackP d M) e
   | 0 => idF_unpack d
   | e + 1 => by
-    rw [powK_succ, ← mulRows_unpack, powK_unpack d M e]
+    rw [VecK.powK_succ, ← mulRows_unpack, powK_unpack d M e]
     rfl
 
-private theorem orN_congr {f g : Nat → Nat} : ∀ n, (∀ i < n, f i = g i) →
+public theorem orN_congr {f g : Nat → Nat} : ∀ n, (∀ i < n, f i = g i) →
     CFSG.KLie.CT.orN n f = CFSG.KLie.CT.orN n g
   | 0, _ => rfl
   | n + 1, h => by
@@ -389,14 +346,14 @@ private theorem powK_pack (d M : Nat) : ∀ e, powK d M e =
     exact orN_congr (f := fun i => Nat.shiftLeft (CFSG.KLie.CT.pw2 i) (Nat.mul d i)) d
       (fun i hi => by rw [show powK d M 0 = idF d from rfl, idF_row d i hi])
   | e + 1 => by
-    rw [powK_succ]
+    rw [VecK.powK_succ]
     have e' : (CFSG.KLie.CT.orN d fun i =>
         Nat.shiftLeft (rowF d (mulF d (powK d M e) M) i) (Nat.mul d i)) =
         CFSG.KLie.CT.orN d fun i => Nat.shiftLeft (vmF d M (rowF d (powK d M e) i)) (Nat.mul d i) :=
       orN_congr d (fun i hi => by rw [mulF_row d _ M i hi])
     rw [e']
     unfold mulF
-    rw [strictN_eqC, strictN_eqC]
+    rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
 
 private theorem getL_eq (x : Nat) : ∀ (L : List Nat) (i : Nat), getL x L i = L[i]?.getD x
   | [], _ => rfl
@@ -406,18 +363,11 @@ private theorem getL_eq (x : Nat) : ∀ (L : List Nat) (i : Nat), getL x L i = L
     rw [getL_eq x L i]
     rfl
 
-private theorem lenL_eq : ∀ L : List Nat, lenL L = L.length
-  | [] => rfl
-  | _ :: L => by
-    change Nat.succ (lenL L) = _
-    rw [lenL_eq L]
-    rfl
-
-private theorem facBelow_sound {t : Nat} : ∀ {fac : List (Nat × Nat)}, facBelow fac t = true →
+public theorem facBelow_sound {t : Nat} : ∀ {fac : List (Nat × Nat)}, facBelow fac t = true →
     ∀ p ∈ fac, p.1 < t
   | [], _, p, hp => absurd hp (by simp)
   | q :: fac, h, p, hp => by
-    obtain ⟨h1, h2⟩ := andB_true' h
+    obtain ⟨h1, h2⟩ := Co1LeafP.lp_andB h
     rcases List.mem_cons.mp hp with e | e
     · subst e
       exact Nat.blt_eq.mp h1
@@ -433,7 +383,7 @@ private theorem lineK_run (R : List Nat) {t : Nat} (ht : t ≤ R.length) :
   | [], _, _ => rfl
   | (i, e) :: fac, acc, hf => by
     change unpackP 24 (CFSG.KC.Loop.strictN _ _) = _
-    rw [strictN_eqC, lineK_run R ht fac _ (fun p hp => hf p (List.mem_cons_of_mem _ hp)),
+    rw [KS.Ord.strictN_eqO, lineK_run R ht fac _ (fun p hp => hf p (List.mem_cons_of_mem _ hp)),
       List.foldl_cons]
     have hi : i < t := hf (i, e) (by simp)
     have hreg : (((R.take t).map (unpackR 24)).toArray)[i]?.getD (idRows 24) =
@@ -450,7 +400,7 @@ private theorem progK_run (R : List Nat) : ∀ (prog : List (List (Nat × Nat)))
       runRows ((R.take t).map (unpackR 24)).toArray prog = (R.map (unpackR 24)).toArray
   | [], t, h => by
     have e : R.length = t := by
-      rw [← lenL_eq]
+      rw [← Co1Sub.lenL_eq_length]
       exact Nat.eq_of_beq_eq_true h
     refine ⟨by simp [e], ?_⟩
     rw [← e, List.take_length]
@@ -459,9 +409,9 @@ private theorem progK_run (R : List Nat) : ∀ (prog : List (List (Nat × Nat)))
     change CFSG.KC.M1F2.strictB t (fun t => CFSG.KLie.CT.andB (facBelow fac t)
       (CFSG.KLie.CT.andB (Nat.beq (getL (nat_lit 0) R t) (lineK 24 R fac))
         (progK 24 R prog (Nat.succ t)))) = true at h
-    rw [m1StrictB_eq] at h
-    obtain ⟨h1, h⟩ := andB_true' h
-    obtain ⟨h2, h3⟩ := andB_true' h
+    rw [SurjK.Pf.strictB_m] at h
+    obtain ⟨h1, h⟩ := Co1LeafP.lp_andB h
+    obtain ⟨h2, h3⟩ := Co1LeafP.lp_andB h
     obtain ⟨hl, hrun⟩ := progK_run R prog (t + 1) h3
     refine ⟨by simp; omega, ?_⟩
     have ht : t < R.length := by omega
@@ -497,7 +447,7 @@ private theorem mulF_canon (d A B : Nat) : Canon d (mulF d A B) := by
     orN_congr d (fun i hi => by rw [mulF_row d A B i hi])
   rw [e']
   unfold mulF
-  rw [strictN_eqC, strictN_eqC]
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
 
 private theorem idF_canon (d : Nat) : Canon d (idF d) :=
   (powK_pack d 0 0).symm
@@ -513,7 +463,7 @@ private theorem rowF_zero (d i : Nat) : rowF d 0 i = 0 := by
   change (0 >>> (i * d)) &&& CFSG.KLie.CT.maskN d = 0
   rw [Nat.zero_shiftRight, Nat.zero_and]
 
-private theorem vmF_zero (d M : Nat) : vmF d M 0 = 0 := by
+public theorem vmF_zero (d M : Nat) : vmF d M 0 = 0 := by
   unfold vmF
   have key : ∀ n, Nat.rec (motive := fun _ => Nat) 0 (fun k acc => Bool.rec (motive := fun _ => Nat)
       acc (Nat.xor (rowF d M k) acc) (CFSG.KLie.CT.bit 0 k)) n = 0 := by
@@ -522,7 +472,7 @@ private theorem vmF_zero (d M : Nat) : vmF d M 0 = 0 := by
     | zero => rfl
     | succ n ih =>
       change Bool.rec (motive := fun _ => Nat) _ _ (CFSG.KLie.CT.bit 0 n) = 0
-      rw [bit_eq, Nat.zero_testBit]
+      rw [F2Mat.bit_eq_testBit, Nat.zero_testBit]
       exact ih
   exact key d
 
@@ -535,7 +485,7 @@ private theorem orN_zero : ∀ n, CFSG.KLie.CT.orN n (fun _ => 0) = 0
 
 private theorem mulF_zero (d M : Nat) : mulF d 0 M = 0 := by
   unfold mulF
-  rw [strictN_eqC, strictN_eqC,
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO,
     orN_congr (g := fun _ => 0) d (fun i _ => by rw [rowF_zero, vmF_zero]; exact Nat.zero_shiftLeft _)]
   exact orN_zero d
 
@@ -545,25 +495,13 @@ private theorem idF_ne_zero : idF 24 ≠ 0 := by
   rw [h, rowF_zero] at h1
   exact absurd h1 (by decide)
 
-private theorem beq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
-private theorem nrec_beq (a b t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t (Nat.beq a b) = if a = b then t else e := by
-  by_cases h : a = b
-  · subst h
-    rw [Nat.beq_refl, ite_eq_left rfl]
-  · rw [beq_false h, ite_eq_right h]
-
-private theorem ctAllN_spec {n : Nat} {f : Nat → Bool} :
+public theorem ctAllN_spec {n : Nat} {f : Nat → Bool} :
     CFSG.KLie.CT.allN n f = true → ∀ i < n, f i = true := by
   induction n with
   | zero => intro _ i hi; omega
   | succ n ih =>
     intro h i hi
-    obtain ⟨h1, h2⟩ := andB_true' h
+    obtain ⟨h1, h2⟩ := Co1LeafP.lp_andB h
     rcases Nat.lt_or_ge i n with hl | hl
     · exact ih h2 i hl
     · have : i = n := by omega
@@ -578,13 +516,13 @@ private theorem invC_succ (M j : Nat) : invC M (j + 1) =
     if mulF 24 (invC M j) M = idF 24 then 0 else mulF 24 (invC M j) M := by
   change CFSG.KC.Loop.strictN (invC M j) (fun c => CFSG.KC.Loop.strictN (mulF 24 c M) fun nx =>
     nIf(Nat.beq nx (idF 24), 0, nx)) = _
-  rw [strictN_eqC, strictN_eqC, nrec_beq]
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, nIf_beq]
 
 theorem inv_sound {M MI k : Nat} (h : invK 24 M MI k = true) : invRows (unpackR 24 M) = unpackR 24 MI := by
   unfold invK at h
-  obtain ⟨-, h⟩ := andB_true' h
-  obtain ⟨hk1, h⟩ := andB_true' h
-  obtain ⟨hMI, hc⟩ := andB_true' h
+  obtain ⟨-, h⟩ := Co1LeafP.lp_andB h
+  obtain ⟨hk1, h⟩ := Co1LeafP.lp_andB h
+  obtain ⟨hMI, hc⟩ := Co1LeafP.lp_andB h
   have hk1 : k ≤ 100000 := Nat.le_of_ble_eq_true hk1
   have hMI : mulF 24 MI M = idF 24 := Nat.eq_of_beq_eq_true hMI
   have hc : invC M (k - 1) = MI := Nat.eq_of_beq_eq_true hc
@@ -647,14 +585,14 @@ private theorem wordK_run (d A B AI BI : Nat) : ∀ (w : List (Nat × Bool)) (ac
   | [], _ => rfl
   | l :: w, acc => by
     change unpackP d (CFSG.KC.Loop.strictN (mulF d acc (letK A B AI BI l)) _) = _
-    rw [strictN_eqC, wordK_run d A B AI BI w, List.foldl_cons, ← mulRows_unpack, letK_unpack]
+    rw [KS.Ord.strictN_eqO, wordK_run d A B AI BI w, List.foldl_cons, ← mulRows_unpack, letK_unpack]
 
 theorem relCheck_sound {d A B AI BI : Nat} {rels : List (List (Nat × Bool))}
     (h : relCheckK d A B AI BI rels = true) :
     relCheckAB d (unpackR d A) (unpackR d B) (unpackR d AI) (unpackR d BI) rels = true := by
   unfold relCheckK at h
-  obtain ⟨hA, h⟩ := andB_true' h
-  obtain ⟨hB, h⟩ := andB_true' h
+  obtain ⟨hA, h⟩ := Co1LeafP.lp_andB h
+  obtain ⟨hB, h⟩ := Co1LeafP.lp_andB h
   have hall : ∀ (rs : List (List (Nat × Bool))), List.rec (motive := fun _ => Bool) true
       (fun w _ ih => CFSG.KLie.CT.andB (Nat.beq (wordK d A B AI BI w) (idF d)) ih) rs = true →
       ∀ w ∈ rs, wordK d A B AI BI w = idF d := by
@@ -663,7 +601,7 @@ theorem relCheck_sound {d A B AI BI : Nat} {rels : List (List (Nat × Bool))}
     | nil => intro _ w hw; exact absurd hw (by simp)
     | cons r rs ih =>
       intro h w hw
-      obtain ⟨h1, h2⟩ := andB_true' h
+      obtain ⟨h1, h2⟩ := Co1LeafP.lp_andB h
       rcases List.mem_cons.mp hw with e | e
       · rw [e]
         exact Nat.eq_of_beq_eq_true h1
@@ -692,7 +630,7 @@ private theorem eprod_run (E : List Nat) (x : Nat) : ∀ k ≤ 11, ∀ acc,
   | succ k ih =>
     intro hk acc
     change unpackP 24 (CFSG.KC.Loop.strictN _ _) = _
-    rw [strictN_eqC, ih (by omega)]
+    rw [KS.Ord.strictN_eqO, ih (by omega)]
     have e : 11 - (k + 1) = 10 - k := by omega
     rw [e, List.range'_succ, List.foldl_cons, show 10 - k + 1 = 11 - k by omega]
     have hs : unpackP 24 (Bool.rec (motive := fun _ => Nat) acc
@@ -700,7 +638,7 @@ private theorem eprod_run (E : List Nat) (x : Nat) : ∀ k ≤ 11, ∀ acc,
         (CFSG.KLie.CT.bit x (Nat.sub (nat_lit 10) k))) =
         (if x.testBit (10 - k) then mulRows 24 (unpackP 24 acc) (unpackP 24 (getL 0 E (10 - k)))
           else unpackP 24 acc) := by
-      have hb := bit_eq x (10 - k)
+      have hb := F2Mat.bit_eq_testBit x (10 - k)
       change unpackP 24 (Bool.rec (motive := fun _ => Nat) acc
         (mulF 24 acc (getL 0 E (10 - k))) (CFSG.KLie.CT.bit x (10 - k))) = _
       rw [hb]
@@ -716,7 +654,7 @@ theorem eprod_sound {E : List Nat} {x C : Nat} (hE : lenL E = 11) (h : Nat.beq (
   rw [eprod_run E x (nat_lit 11) (Nat.le_refl 11), idF_unpack, Nat.sub_self,
     ← List.range_eq_range']
   unfold eprodRows
-  rw [lenL_eq] at hE
+  rw [Co1Sub.lenL_eq_length] at hE
   apply List.foldl_ext
   intro A i hi
   have hi' : i < 11 := List.mem_range.mp hi
@@ -735,21 +673,21 @@ private theorem eps_get {E : List Nat} (hE : E.length = 11) {i : Nat} (hi : i < 
 theorem epsBasic_sound {E : List Nat} (h : epsBasicK E = true) :
     epsBasicOK (E.map (unpackR 24)).toArray = true := by
   unfold epsBasicK at h
-  obtain ⟨hl, h⟩ := andB_true' h
-  have hE : E.length = 11 := by rw [← lenL_eq]; exact Nat.eq_of_beq_eq_true hl
+  obtain ⟨hl, h⟩ := Co1LeafP.lp_andB h
+  have hE : E.length = 11 := by rw [← Co1Sub.lenL_eq_length]; exact Nat.eq_of_beq_eq_true hl
   have hall := ctAllN_spec h
   unfold epsBasicOK
   simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range]
   refine ⟨by simp [hE], fun i hi => ?_⟩
   have hi' := hall i hi
-  rw [m1StrictB_eq] at hi'
-  obtain ⟨hsq, hcomm⟩ := andB_true' hi'
+  rw [SurjK.Pf.strictB_m] at hi'
+  obtain ⟨hsq, hcomm⟩ := Co1LeafP.lp_andB hi'
   have hc := ctAllN_spec hcomm
   rw [eps_get hE hi]
   refine ⟨⟨validRows_unpackR _, ?_⟩, fun j hj => ?_⟩
   · rw [mul_sound hsq, unpackR_eq, idF_unpack]
   · have hj' := hc j hj
-    rw [m1StrictB_eq] at hj'
+    rw [SurjK.Pf.strictB_m] at hj'
     rw [eps_get hE hj, mul_sound hj', mul_sound (Nat.beq_refl _)]
 
 private noncomputable def eP (E : List Nat) : Nat → Nat → Nat
@@ -788,13 +726,13 @@ private theorem eprodK_eq (E : List Nat) (x : Nat) : eprodK E x = eP E 11 x := b
     | succ k ih =>
       intro hk
       change CFSG.KC.Loop.strictN _ _ = _
-      rw [strictN_eqC]
+      rw [KS.Ord.strictN_eqO]
       have hs : nIf(CFSG.KLie.CT.bit x (Nat.sub 10 k),
           mulF 24 (eP E (11 - (k + 1)) x) (getL 0 E (Nat.sub 10 k)),
           eP E (11 - (k + 1)) x) = eP E (11 - k) x := by
         have e : 11 - k = (Nat.sub 10 k) + 1 := by change 11 - k = (10 - k) + 1; omega
         have e2 : 11 - (k + 1) = Nat.sub 10 k := by change 11 - (k + 1) = 10 - k; omega
-        rw [e, e2, bit_eq]
+        rw [e, e2, F2Mat.bit_eq_testBit]
         simp only [eP]
         cases x.testBit (Nat.sub 10 k) <;> rfl
       rw [hs]
@@ -862,7 +800,7 @@ private theorem countId_eq : ∀ L : List Nat, countId L = L.count (idF 24)
   | [] => rfl
   | a :: L => by
     change nIf(Nat.beq a (idF 24), Nat.succ (countId L), countId L) = _
-    rw [nrec_beq, List.count_cons, countId_eq L]
+    rw [nIf_beq, List.count_cons, countId_eq L]
     by_cases e : a = idF 24
     · simp [e]
     · simp [e]
@@ -870,7 +808,7 @@ private theorem countId_eq : ∀ L : List Nat, countId L = L.count (idF 24)
 theorem epsInj_sound {E : List Nat} (h : epsInjK E = true) :
     epsInjOK (E.map (unpackR 24)).toArray = true := by
   unfold epsInjK at h
-  obtain ⟨hl, hc⟩ := andB_true' h
+  obtain ⟨hl, hc⟩ := Co1LeafP.lp_andB h
   have hE : lenL E = 11 := Nat.eq_of_beq_eq_true hl
   have hcnt : ((List.range (2 ^ 11)).map (eP E 11)).count (idF 24) = 1 := by
     rw [← (prodsK_perm E 11).count_eq, ← countId_eq]
@@ -897,7 +835,7 @@ theorem epsInj_sound {E : List Nat} (h : epsInjK E = true) :
 theorem norm_sound {E : List Nat} {g C : Nat} (hE : lenL E = 11) (h : normK E g C = true) :
     normOK (E.map (unpackR 24)).toArray (unpackR 24 g) (unpackR 11 C) = true := by
   have hall := ctAllN_spec h
-  have hE' : E.length = 11 := by rw [← lenL_eq]; exact hE
+  have hE' : E.length = 11 := by rw [← Co1Sub.lenL_eq_length]; exact hE
   unfold normOK
   simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range]
   refine ⟨by simp [unpackR], fun i hi => ?_⟩
@@ -932,7 +870,7 @@ private theorem powK_eq_id {M e : Nat} (h : neqId (unpackP 24 (powK 24 M e)) = f
 
 theorem orderIs_sound {M n : Nat} (h : orderIsK 24 M n = true) : orderIs (unpackR 24 M) n = true := by
   unfold orderIsK at h
-  obtain ⟨h1, h2⟩ := andB_true' h
+  obtain ⟨h1, h2⟩ := Co1LeafP.lp_andB h
   have hall := ctAllN_spec h2
   rw [unpackR_eq]
   unfold orderIs
@@ -963,7 +901,7 @@ private theorem trK_col (d X j : Nat) (hj : j < d) :
   apply orN_congr
   intro i _
   have e : CFSG.KLie.CT.bit (rowF d X i) j = CFSG.KLie.CT.bit X (Nat.add (Nat.mul d i) j) := by
-    rw [CFSG.KS.SporSch.PF2.bit_eq, CFSG.KS.SporSch.PF2.bit_eq, rowF, fget_eq,
+    rw [F2Mat.bit_eq_testBit, F2Mat.bit_eq_testBit, rowF, fget_eq,
       Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow]
     simp only [hj, decide_true, Bool.true_and]
     congr 1
@@ -994,3 +932,35 @@ theorem tr_sound {d X T : Nat} (h : Nat.beq (trK d X) T = true) :
 end CFSG.KC.Co1F2
 
 end
+
+namespace CFSG.KC.Co1OddB
+open CFSG.KC.Co1F2
+
+public theorem get_unpackR (M : Nat) {i : Nat} (hi : i < 24) :
+    (unpackR 24 M)[i]! = M / 2 ^ (24 * i) % 2 ^ 24 := by
+  rw [getElem!_pos (unpackR 24 M) i (by simp [unpackR, hi])]
+  simp [unpackR]
+
+end CFSG.KC.Co1OddB
+
+namespace CertificateChecks.KernelCo1M
+open CFSG.KC.M1F2
+set_option maxRecDepth 400000
+
+public theorem _root_.CFSG.KC.GmsPath.unpackR_rowF (M j : Nat) (hj : j < 24) :
+    (CFSG.KC.Co1F2.unpackR 24 M)[j]?.getD 0 = rowF 24 M j := by
+  simp only [CFSG.KC.Co1F2.unpackR, Array.getElem?_ofFn, hj, ↓reduceDIte, Option.getD_some]
+  change M / 2 ^ (24 * j) % 2 ^ 24 = (M >>> (j * 24)) &&& (1 <<< 24 - 1)
+  rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow,
+    Nat.mul_comm j 24]
+
+end CertificateChecks.KernelCo1M
+
+namespace CFSG.KC.Co1Cl
+open CFSG.KC.Co1F2
+
+public theorem _root_.CertificateChecks.KernelCo1B.getL_mem0 {S : List Nat} {r : Nat} (h : r < S.length) : getL 0 S r ∈ S := by
+  rw [Sporadic.Co1.Module.Odd.getL73, List.getD_eq_getElem _ _ h]
+  exact List.getElem_mem h
+
+end CFSG.KC.Co1Cl

@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.Misc.CentPt
 public import CFSG.Certificates.Kernel.Spor.RawDefs
 public import CFSG.Quasithin.EmptyFaithfulMultiple.HeAutCentralizerData
 import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -25,11 +26,6 @@ theorem unpack_get! (n w P x : Nat) : (unpack n w P)[x]! = atU n w P x := by
     rw [getElem!_neg _ x (by simpa [unpack] using hx)]
     simp [atU, hb]
 
-theorem compA_get! {n : Nat} {t u : Array Nat} {p : Nat} (hp : p < n) :
-    (compA n t u)[p]! = t[u[p]!]! := by
-  rw [getElem!_pos _ p (by simpa [compA] using hp)]
-  simp [compA]
-
 theorem sylCentCheck_of {n w N z : Nat} {Al : Array (Array Nat)} {E : Nat → Nat}
     {js ps : List Nat} (hAl : ∀ k < N, Al[k]! = unpack n w (E k)) (hjs : ∀ j ∈ js, j < N)
     (hps : ∀ p ∈ ps, p < n) (h : centPtK n w N E js ps z = true) :
@@ -45,7 +41,7 @@ theorem sylCentCheck_of {n w N z : Nat} {Al : Array (Array Nat)} {E : Nat → Na
       rw [List.all_eq_true]
       intro p hp
       have e := allLt_iff.1 ((List.all_eq_true.1 hcomm) j hj) p (hps p hp)
-      rw [beq_iff_eq, compA_get! (hps p hp), compA_get! (hps p hp), hAl i hi, hAl j (hjs j hj),
+      rw [beq_iff_eq, CertificateChecks.KernelSpor.OddCore.compA_get (hps p hp), CertificateChecks.KernelSpor.OddCore.compA_get (hps p hp), hAl i hi, hAl j (hjs j hj),
         unpack_get!, unpack_get!, unpack_get!, unpack_get!] at e
       unfold commAt
       rw [e]

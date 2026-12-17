@@ -20,6 +20,7 @@ public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S25N0
 public import CFSG.ClassicalInvolution.Uniform.U3IH8
 public import CFSG.Sporadic.J4.QT2LocProof
 public import CFSG.Sporadic.J4.QTOutChar
+import CFSG.Shared.ClassicalInvolution.SmallCases.Hat2A7M3
 
 public section
 

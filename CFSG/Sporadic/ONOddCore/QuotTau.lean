@@ -1,9 +1,11 @@
 module
 
-public import CFSG.Sporadic.ONOddCore.QuotOuterCheck
 public import CFSG.Sporadic.Schreier.ONIntersection
 public import CFSG.Sporadic.ONOddCore.QuotBasics
 public import CFSG.Sporadic.ONOddCore.SigmaElem
+import Certificates.Kernel.Sporadic.OddCore.ON2127
+public import CFSG.Sporadic.ONOddCore.QuotOuterCheckInputs
+import CFSG.Shared.Certificates.Kernel.Sporadic.ON6.Final
 
 public noncomputable section
 
@@ -29,7 +31,7 @@ theorem quot_facts :
         Data.PSL120Chain.generators[m]! = true) ∧
       (∀ w ∈ xWords, ∀ l ∈ w, 1 ≤ l ∧ l ≤ 2) ∧
       ∀ r ∈ localCert.records, recordCheck (indexOf m120Enum.tabs) r = true := by
-  have h := quot_cert
+  have h := CertificateChecks.KernelSpor.ON2127.facts2127
   simp only [quotCheck, Bool.and_eq_true, Array.all_eq_true', List.all_eq_true,
     decide_eq_true_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
@@ -60,25 +62,20 @@ theorem prep_of_permArr120 {a : Array ℕ} (h : permArr120 a = true) :
   simp only [permArr120, Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨(prep_permOfArr h.2).1, h.1⟩
 
-theorem getD_mem {α : Type*} {l : List α} {j : ℕ} (hj : j < l.length) (d : α) :
-    l.getD j d ∈ l := by
-  rw [List.getD_eq_getElem _ _ hj]
-  exact List.getElem_mem hj
-
 theorem prep_qgArr
     {j : ℕ} (hj : j < 2) : PRep 120 (qgArr j) (qGenPerm j) ∧ (qgArr j).size = 120 :=
-  prep_of_permArr120 (form_facts.1 _ (getD_mem (by rw [form_facts.2.1]; exact hj) _))
+  prep_of_permArr120 (form_facts.1 _ (AGLEmbedding.MaxD2.getD_mem_of_lt (by rw [form_facts.2.1]; exact hj) _))
 
 theorem prep_qiArr
     {r : QuotRecord} (hr : r ∈ localCert.records) {j : ℕ} (hj : j < 2) :
     PRep 120 (qiArr r j) (qImgPerm r j) ∧ (qiArr r j).size = 120 :=
   prep_of_permArr120 ((form_facts.2.2 r hr).2 _
-    (getD_mem (by rw [(form_facts.2.2 r hr).1]; exact hj) _))
+    (AGLEmbedding.MaxD2.getD_mem_of_lt (by rw [(form_facts.2.2 r hr).1]; exact hj) _))
 
 theorem qGenPerm_eq
     {j : ℕ} (hj : j < 2) :
     qGenPerm j = onu * permOfArr 120 Data.M120Chain.generators[j]! * onu⁻¹ := by
-  have hg := prep_smallGen small_chain_certs.2.1 j (by rw [m120_gens_size]; exact hj)
+  have hg := prep_smallGen CertificateChecks.KernelSpor.ON6K.facts2215.2.1 j (by rw [m120_gens_size]; exact hj)
   have h := prep_pcomp prep_u (prep_pcomp hg prep_u_inv)
   rw [← mul_assoc] at h
   exact eq_of_peq (prep_qgArr hj).1 h (quot_facts.1 j hj)
@@ -134,7 +131,7 @@ theorem xGen_eq
       interval_cases l
       · exact (prep_qgArr (by norm_num)).1
       · exact (prep_qgArr (by norm_num)).1) _ hw
-  exact (eq_of_peq hrep (prep_smallGen small_chain_certs.2.2.2.2.1 m
+  exact (eq_of_peq hrep (prep_smallGen CertificateChecks.KernelSpor.ON6K.facts2215.2.2.2.2.1 m
     (by rw [psl120_size]; exact hm)) (quot_facts.2.1 m hm)).symm
 
 end CFSG.Sporadic.ONOddCore

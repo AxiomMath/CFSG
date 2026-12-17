@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.SurvivorBarM
 public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFixed
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeToral
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -52,7 +53,7 @@ theorem false_of_toral_three (h : D1MSideAt M S) (hRM : R ≤ M)
         Nat.card E ≠ 3 ^ 3) := fun L hL =>
     hK G M S L h.isKGroup h.hyp hL (h.nineThree h93 hL)
       (h.nineThree_not_one h85 hD2 hL).1 (h.not_isSylowTwoOf_inf h85 hD2 hL) hperf zb
-      (mem_normalizer_barM hzM (h.mem_normalizer_block_of_cube hp hp2 h84 h86 hD2 hzM hz hz3
+      (LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hzM (h.mem_normalizer_block_of_cube hp hp2 h84 h86 hD2 hzM hz hz3
         hCz hL)) hzb3 (h.not_mem_centralizer_block hp hp2 hzM hz hCz hL)
       (fun l hl hl' => h.fixed_le_barM_normalizer_inf hp hp2 hzM hz hCz l hl hl')
   obtain ⟨L₀, hL₀⟩ := h.exists_weakSBlock h84 hD2
@@ -94,7 +95,7 @@ theorem false_of_toral_three (h : D1MSideAt M S) (hRM : R ≤ M)
   have hRL := h.barM_le_of_fusion hp hp2 hzR hzM hz hCz hNR hL₁ hzL₁ hzT hRz hexp hfus
   obtain ⟨E, hER, hEel, hEcard⟩ := hE
   refine (hblk L₁ hL₁).2 (barM M E) ((barM_mono hER).trans hRL) ?_
-    (isElemAbelian_barM hEel) ?_
+    (isElemAbelian_barM_of_isElemAbelian hEel) ?_
   · rintro _ ⟨⟨e, heM⟩, he, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff, hzb]
     exact Commute.map (f := mk) <| Subtype.ext (hRz _ (hER (Subgroup.mem_subgroupOf.mp he))).symm

@@ -5,6 +5,10 @@ public import CFSG.GH74.GLS.C3.Layer1.U1aZStar
 public import CFSG.GH74.GLS.C3.Layer1.U1aFP
 public import CFSG.GH74.GLS.C3.Layer1.U1aPU1
 public import CFSG.GH74.GLS.C3.Layer1.U1aRank
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_4
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -13,12 +17,6 @@ namespace CFSG.GH74.GLS.C3.Layer1.U1a
 open Subgroup CFSG.GH74.Uniqueness
 
 variable {G : Type} [Group G] [Finite G] {M L N W Q T : Subgroup G}
-
-omit [Finite G] in
-private theorem conj_mul_mem_of_mem_conjugate {g y : G} (hy : y ∈ CFSG.conjugate Q g) :
-    g * y * g⁻¹ ∈ Q := by
-  obtain ⟨q, hq, rfl⟩ := Subgroup.mem_map.1 hy
-  simpa [MulAut.conj_apply, mul_assoc] using hq
 
 theorem exists_conj_rank_two_of_not_A2 (h : ¬ A2 M Q) :
     ∃ g : G, g ∉ M ∧ 2 ≤ CFSG.pRank 2 ↥(CFSG.conjugate Q g ⊓ M) := by
@@ -47,8 +45,8 @@ theorem not_A2_of_exists_conj_rank_two
     exists_commuting_involutions (D := CFSG.conjugate Q g ⊓ M) hrank
   have hxQ : g * x * g⁻¹ ∈ Q := conj_mul_mem_of_mem_conjugate hxD.1
   have hyQ : g * y * g⁻¹ ∈ Q := conj_mul_mem_of_mem_conjugate hyD.1
-  have hx2' : orderOf (g * x * g⁻¹) = 2 := by rw [orderOf_conj_eq', hx2]
-  have hy2' : orderOf (g * y * g⁻¹) = 2 := by rw [orderOf_conj_eq', hy2]
+  have hx2' : orderOf (g * x * g⁻¹) = 2 := by rw [Thm1.orderOf_conj_eq, hx2]
+  have hy2' : orderOf (g * y * g⁻¹) = 2 := by rw [Thm1.orderOf_conj_eq, hy2]
   have hxy_ne' : g * x * g⁻¹ ≠ g * y * g⁻¹ := by
     intro hxy
     apply hxy_ne
@@ -86,7 +84,7 @@ theorem false_of_A2 (hA2 : A2 M Q) (hY : ∃ y, Yset M Q y) : False := by
   have hy' : Yset M Q (l * y * l⁻¹) := hy.conj' (S.L_le hl)
   have hV : Vset Q (y * (l * y * l⁻¹)) :=
     S.vset_mul hA2 hy.vset hy'.vset (Ne.symm hne) hcomm.symm
-  have hyinv : y⁻¹ = y := inv_eq_self_of_orderOf_eq_two hy2
+  have hyinv : y⁻¹ = y := z_inv_eq hy2
   have hv₀L : y * (l * y * l⁻¹) ∈ L := by
     have h := S.L_norm y hyM l hl
     have e : y * (l * y * l⁻¹) = (y * l * y⁻¹) * l⁻¹ := by rw [hyinv]; group
@@ -119,17 +117,6 @@ theorem false_of_A2 (hA2 : A2 M Q) (hY : ∃ y, Yset M Q y) : False := by
         _ = (n * (y * (l * y * l⁻¹)) * n⁻¹) * a := by rw [h1]
     exact S.Y_no_four hA2 hv₁Y (S.Q_le_W ha₀Q) (S.Q_le_W hb₀Q) ha₀2 hb₀2 hab₀ hcomm₀
       (hcentral a₀ (by simp)) (hcentral b₀ (by simp))
-
-omit S [Finite G] in
-private theorem mem_conjugate_iff' {H : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  simp only [CFSG.conjugate, Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-    inv_inv]
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    simpa [mul_assoc] using ha
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
 
 theorem exists_conj_inter (hCor : S_CorZD) (hG : IsSimpleGroup G) (hnon : ∃ a b : G, a * b ≠ b * a) :
     ∃ g : G, g ∉ M ∧ 2 ≤ CFSG.pRank 2 ↥(CFSG.conjugate Q g ⊓ M) := by

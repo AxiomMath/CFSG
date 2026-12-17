@@ -17,21 +17,6 @@ open CFSG CFSG.Assembly Module QTwoLin
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem ggNG_card_Bs {G : Type} [Group G] [Finite G] {Bs L : Subgroup G} {x : G}
-    (M : GGQ2LDatum 3 Bs L x) :
-    Nat.card ↥Bs = 3 ^ Module.finrank (ZMod 3) M.V := by
-  have hE : Finite (Additive ↥Bs) :=
-    Finite.of_injective (Additive.ofMul.symm : Additive ↥Bs → ↥Bs)
-      Additive.ofMul.symm.injective
-  have hVfin : Finite M.V :=
-    Finite.of_injective (M.model.toEquiv.symm : M.V → Additive ↥Bs)
-      M.model.toEquiv.symm.injective
-  have hVft : Fintype M.V := Fintype.ofFinite M.V
-  have hNZ : NeZero 3 := ⟨by norm_num⟩
-  have hcard : Nat.card ↥Bs = Nat.card M.V :=
-    Nat.card_congr (Additive.ofMul.trans M.model.toEquiv)
-  rw [hcard, Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := ZMod 3), ZMod.card]
-
 private theorem ggNG_orthType_map_conj {p : ℕ} [Fact p.Prime] {V V' : Type} [AddCommGroup V]
     [Module (ZMod p) V] [AddCommGroup V'] [Module (ZMod p) V']
     (τ : V ≃ₗ[ZMod p] V') {R : Subgroup (V ≃ₗ[ZMod p] V)} (h : GGOrthType R) :
@@ -50,7 +35,7 @@ private theorem ggNG_orthType_map_conj {p : ℕ} [Fact p.Prime] {V V' : Type} [A
   refine ⟨Q', hQ'nd, ?_, ?_⟩
   · rintro g ⟨g₀, hg₀, rfl⟩ v
     change Q (τ.symm (ggLinConj τ g₀ v)) = Q (τ.symm v)
-    rw [ggLinConj_apply, LinearEquiv.symm_apply_apply]
+    rw [ggQ2xT_apply, LinearEquiv.symm_apply_apply]
     exact hiso g₀ hg₀ (τ.symm v)
   · intro g' h' hg' hh'
     have hisom_back : ∀ g' : V' ≃ₗ[ZMod p] V', ZS.IsIsom p Q' g' →
@@ -59,7 +44,7 @@ private theorem ggNG_orthType_map_conj {p : ℕ} [Fact p.Prime] {V V' : Type} [A
       have h1 : τ ((ggLinConj τ).symm g'' v) = g'' (τ v) := by
         have h2 := congrArg (fun T : V' ≃ₗ[ZMod p] V' => T (τ v))
           ((ggLinConj τ).apply_symm_apply g'')
-        rw [ggLinConj_apply, LinearEquiv.symm_apply_apply] at h2
+        rw [ggQ2xT_apply, LinearEquiv.symm_apply_apply] at h2
         exact h2
       calc Q ((ggLinConj τ).symm g'' v)
           = Q (τ.symm (τ ((ggLinConj τ).symm g'' v))) := by
@@ -138,7 +123,7 @@ theorem ggQ2Prop898NotOrth_of_pieces (hLB : GGLBalanceInput)
     rw [ggLin_apply_ofMul]
     change M.model (Additive.ofMul (ψ b)) =
       ggLinConj τ ((ggLin ι) ψ) (M.model (Additive.ofMul b))
-    rw [ggLinConj_apply]
+    rw [ggQ2xT_apply]
     rw [← hτ (Additive.ofMul b), LinearEquiv.symm_apply_apply, ggLin_apply_ofMul, hτ]
   have hmap : (ggReflGp 3 Bs).map (ggLin (p := 3) M.model) =
       ((ggReflGp 3 Bs).map (ggLin (p := 3) ι)).map (ggLinConj τ).toMonoidHom := by

@@ -70,16 +70,16 @@ private theorem ite_mem_subfield (F₀ : Subfield F) (p : Prop) [Decidable p] :
 theorem symplTransv_basis_mem_subfieldSpOf (hb : IsSympBasis B b) (F₀ : Subfield F) (i : Fin 4) :
     symplTransv B halt (b i) 1 ∈ subfieldSpOf b F₀ := by
   intro k j
-  rw [LinearMap.toMatrix_apply, LinearEquiv.coe_coe, symplTransv_apply, map_add, map_smul,
-    Module.Basis.repr_self, Module.Basis.repr_self, hb, one_mul, Finsupp.add_apply,
-    Finsupp.smul_apply, Finsupp.single_apply, Finsupp.single_apply, smul_eq_mul]
+  rw [LinearMap.toMatrix_apply, LinearEquiv.coe_toLinearMap, symplTransv_apply, map_add, map_smul,
+    Module.Basis.repr_self, Module.Basis.repr_self, hb, one_mul, add_apply,
+    smul_apply, Finsupp.single_apply, Finsupp.single_apply, smul_eq_mul]
   exact F₀.add_mem (ite_mem_subfield F₀ _) (F₀.mul_mem (ite_mem_subfield F₀ _)
     (ite_mem_subfield F₀ _))
 
 theorem basisEquiv_mem_subfieldSpOf (F₀ : Subfield F) (σ : Equiv.Perm (Fin 4)) :
     b.equiv b σ ∈ subfieldSpOf b F₀ := by
   intro k j
-  rw [LinearMap.toMatrix_apply, LinearEquiv.coe_coe, Module.Basis.equiv_apply,
+  rw [LinearMap.toMatrix_apply, LinearEquiv.coe_toLinearMap, Module.Basis.equiv_apply,
     Module.Basis.repr_self, Finsupp.single_apply]
   exact ite_mem_subfield F₀ _
 
@@ -88,7 +88,7 @@ theorem basisEquiv_mem_spGroup (hb : IsSympBasis B b) (σ : Equiv.Perm (Fin 4))
     b.equiv b σ ∈ spGroup B := by
   have h : B.compl₁₂ (b.equiv b σ : V →ₗ[F] V) (b.equiv b σ : V →ₗ[F] V) = B := by
     refine LinearMap.BilinForm.ext_basis b fun i j => ?_
-    rw [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe, Module.Basis.equiv_apply,
+    rw [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, Module.Basis.equiv_apply,
       Module.Basis.equiv_apply, hb, hb]
     simp only [hσ]
   intro x y

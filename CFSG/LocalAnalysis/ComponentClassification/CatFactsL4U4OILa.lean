@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L4ESplit
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorRowO
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorGraphField
 public import CFSG.LocalAnalysis.ComponentInitial.BlockCentralQuotient
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -27,7 +29,7 @@ theorem map_conj_fixSub (φ : MulAut (projectiveSL 4 k)) :
   · rintro ⟨x, hx, rfl⟩
     refine mem_inf.2 ⟨⟨x, rfl⟩, ?_⟩
     rw [mem_centralizer_singleton_iff]
-    have h1 : φ * MulAut.conj x * φ⁻¹ = MulAut.conj (φ x) := CSL.mul_conj_mul_inv φ x
+    have h1 : φ * MulAut.conj x * φ⁻¹ = MulAut.conj (φ x) := Fischer.mul_conj_mul_inv φ x
     rw [show φ x = x from hx] at h1
     calc MulAut.conj x * φ = φ * MulAut.conj x * φ⁻¹ * φ := by rw [h1]
       _ = φ * MulAut.conj x := by group
@@ -36,7 +38,7 @@ theorem map_conj_fixSub (φ : MulAut (projectiveSL 4 k)) :
     refine ⟨x, ?_, rfl⟩
     rw [mem_centralizer_singleton_iff] at hc
     have h1 : MulAut.conj (φ x) = MulAut.conj x := by
-      rw [← CSL.mul_conj_mul_inv, ← hc]
+      rw [← Fischer.mul_conj_mul_inv, ← hc]
       group
     exact CSL.conj_injective h1
 
@@ -65,12 +67,12 @@ theorem selectorRowO_of_component {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf
     exact h1
   have eJL : ↥J' ≃* ↥L := J'.equivMapOfInjective _ CSL.conj_injective
   have hLm : Blueprint.LieModel (↥L ⧸ center ↥L) .PSL 2 p (2 * f) :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       (QuotientGroup.congr (center ↥J') (center ↥L) eJL (Subgroup.map_center_eq eJL)) hJm
   have hsrc : StatedClassicalModel (↥L ⧸ center ↥L) .PSL 2 p (2 * f) ∨
       Nonempty (↥L ⧸ center ↥L ≃* alternatingGroup (Fin 7)) ∨
       StatedClassicalModel (↥L ⧸ center ↥L) .PSL 3 2 2 :=
-    Or.inl (GSThmB.statedClassicalModel_of_lieModel_ne_zero (by norm_num) hLm)
+    Or.inl (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hLm)
   have hCA : (centralizer {φ}).map ρ = ρ.range ⊓ centralizer {ρ φ} := by
     rw [hρ, Subgroup.map_id, MonoidHom.range_eq_top.2 Function.surjective_id, top_inf_eq]
     rfl

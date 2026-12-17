@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.LocalRank.ThetaPlaneCentralLine
 public import CFSG.RankThree.Theta.PlaneAlphaHyperplaneIndependence
 public import CFSG.RankThree.Theta.ThreeCoreComponentNormalization
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -61,7 +62,7 @@ theorem part_two_local_quotient_alpha_normalizer {p : ℕ} (hp : p.Prime) (A : S
             rw [hind B E hBA hB hEA hE]
         _ = thetaAlpha p (conjugate E g) := thetaAlpha_conjugate hp E g
         _ = thetaAlpha p B := hind _ B hEgA hEg hBA hB
-    exact mem_normalizer_of_map_conj_eq_self h
+    exact mem_normalizer_of_map_conj_eq' h
   rintro _ ⟨U, hUA, hU2, -, rfl⟩ g hg
   rcases card_eq_or_eq_of_two_le_pRank hp hAcard hUA hU2 with hUc | hUeq
   · have h := key g⁻¹ U hUA hUc ((conjugate_inv_le_of_mem_normalizer hg).trans hUA)

@@ -4,7 +4,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeldFixSylowFacts
 public import CFSG.Sporadic.HeldB.InnerClass
 public import CFSG.Sporadic.Schreier.PairHePairs
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3313He
-public import Certificates.Certificate7136
+import CFSG.Mathlib.Algebra.Group.Defs
+import Certificates.Kernel.LocalComp.HeFix2329.Grp
+import Certificates.Kernel.LocalComp.HeNormGlue
+public import Certificates.Data.HeNormWords
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -106,10 +110,6 @@ theorem mem_of_mem_normalizer_inner {G : Type*} [Group G] [Finite G]
     exact Subgroup.mem_normalizer_iff.mp hyN (MulAut.conj x)
   exact (hmem h).mp (hsn P' hP'syl hhN)
 
-omit [Finite X] in
-theorem zpow_pow_comm' (y : X) (v : ℤ) (k : ℕ) : (y ^ v) ^ k = (y ^ k) ^ v := by
-  rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, mul_comm]
-
 theorem normalizer_inf_le_of_selfNormalizing {G : Type*} [Group G] [Finite G]
     (hinj : Function.Injective (MulAut.conj : G →* MulAut G))
     (hsn : ∀ P : Subgroup G, IsSylowTwoOf P ⊤ → Subgroup.normalizer (P : Set G) ≤ P)
@@ -161,14 +161,6 @@ theorem normalizer_inf_le_of_selfNormalizing {G : Type*} [Group G] [Finite G]
   exact S.mul_mem hyS hzS
 
 
-omit [Finite X] in
-theorem getD_mem_or' {α : Type*} (l : List α) (i : ℕ) (d : α) :
-    l.getD i d ∈ l ∨ l.getD i d = d := by
-  rw [List.getD_eq_getElem?_getD]
-  cases h : l[i]? with
-  | none => exact Or.inr rfl
-  | some x => exact Or.inl (List.mem_of_getElem? h)
-
 end Generic
 
 section Model
@@ -200,7 +192,7 @@ theorem tabRep_wordTabS
   | cons j w ih =>
     have hj : j < hfC1Tabs.size := by rw [hfC1Tabs_size]; exact hw j List.mem_cons_self
     rw [wordTabS_cons, wordElt_cons]
-    exact (tabRep_hfC1Tabs j hj).comp (ih fun k hk => hw k (List.mem_cons_of_mem _ hk))
+    exact (CertificateChecks.KernelLC.HeFix2329.tabRep_C1 j hj).comp (ih fun k hk => hw k (List.mem_cons_of_mem _ hk))
 
 theorem wordElt_mem {w : List ℕ}
     (hw : ∀ j ∈ w, j < 9) : wordElt w ∈ centralizerIn heP heT1P :=
@@ -222,15 +214,15 @@ theorem not_mem_hfT_of
 theorem words_lt (i : ℕ) :
     ∀ j ∈ Certificates.HeNorm.words.getD i [], j < 9 := by
   intro j hj
-  rcases getD_mem_or' Certificates.HeNorm.words i [] with h | h
-  · exact Certificates.certificate7136.1 _ h j hj
+  rcases getD_mem_or Certificates.HeNorm.words i [] with h | h
+  · exact CertificateChecks.KernelLC.HeNorm.check.1 _ h j hj
   · rw [h] at hj
     simp at hj
 
 theorem exists_conj_not_mem
     {i j : ℕ} (hi : i < 8) (hj : j < 8) (hij : i ≠ j) :
     ∃ t ∈ hfT, (gW j)⁻¹ * gW i * t * ((gW j)⁻¹ * gW i)⁻¹ ∉ hfT := by
-  obtain ⟨-, hwi, hhi, hc⟩ := Certificates.certificate7136
+  obtain ⟨-, hwi, hhi, hc⟩ := CertificateChecks.KernelLC.HeNorm.check
   obtain ⟨k, hk, hkc⟩ := hc i hi j hj hij
   have hk' : k < hfTTabs.size := by rw [hfTTabs_size]; exact hk
   have ri : TabRep (Certificates.HeNorm.wt i) (gW i) := tabRep_wordTabS (words_lt i)
@@ -242,12 +234,12 @@ theorem exists_conj_not_mem
     rh.inv (hhi i hi j hj).1 (hhi i hi j hj).2
   have rc : TabRep (Certificates.HeNorm.cj i j k)
       ((gW j)⁻¹ * gW i * hfTL k * ((gW j)⁻¹ * gW i)⁻¹) :=
-    (rh.comp (tabRep_hfTTabs k hk')).comp rhi
+    (rh.comp (CertificateChecks.KernelLC.HeFix2329.tabRep_TT k hk')).comp rhi
   exact ⟨hfTL k, hfTL_mem_hfT hk, not_mem_hfT_of rc hkc⟩
 
 theorem factorization_21504 : (21504 : ℕ).factorization 2 = 10 := by
   rw [show (21504 : ℕ) = 2 ^ 10 * 21 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply,
+    add_apply, Nat.factorization_pow, smul_apply,
     Nat.Prime.factorization_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 21)]
   simp
@@ -392,7 +384,7 @@ theorem selfNormalizing_of_mulEquiv
     (e : Q ≃* ↥heP) (P : Subgroup Q) (hP : IsSylowTwoOf P ⊤) :
     Subgroup.normalizer (P : Set Q) ≤ P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hTP : hfT ≤ heP := hfT_le_heP
+  have hTP : hfT ≤ heP := CertificateChecks.KernelLC.HeFix2329.T_le_heP
   let P₀ : Subgroup Q := (hfT.subgroupOf heP).comap e.toMonoidHom
   have hmem : ∀ x : Q, x ∈ P₀ ↔ ((e x : ↥heP) : Equiv.Perm (Fin 8330)) ∈ hfT := fun x => by
     rw [Subgroup.mem_comap, Subgroup.mem_subgroupOf]

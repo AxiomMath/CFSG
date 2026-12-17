@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.ParabCensus.Small
 import CFSG.LocalAnalysis.AGLEmbedding.BlockToralReduceAltSeven
 import CFSG.Quasithin.Background.Harris.OrdinaryProofs.CoverSU3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFieldIndexSmall
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

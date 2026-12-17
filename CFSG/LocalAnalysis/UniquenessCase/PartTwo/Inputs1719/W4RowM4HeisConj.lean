@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.Heisenberg
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -76,9 +77,6 @@ private lemma m4_conj_pow_eq {u g c z : G} (hguc : g⁻¹ * u * g = u * c)
       pow_one]
   rw [hzk]
 
-private lemma m4_conj_inv_zpow (a b : G) (i : ℤ) : a⁻¹ * b ^ i * a = (a⁻¹ * b * a) ^ i := by
-  simpa using (conj_zpow (a := a⁻¹) (b := b) (i := i)).symm
-
 private theorem m4_conj_pair {x y z : G}
     (hx3 : x ^ 3 = 1) (hy3 : y ^ 3 = 1) (hz3 : z ^ 3 = 1)
     (hzx : x * z = z * x) (hzy : y * z = z * y)
@@ -140,14 +138,14 @@ private theorem m4_conj_pair {x y z : G}
   have hzH : z ∈ H := ⟨0, 1, by simp⟩
   have hyb : ∀ e : ℤ, y⁻¹ * x ^ e * y = x ^ e * z ^ e := by
     intro e
-    have h1 : y⁻¹ * x ^ e * y = (y⁻¹ * x * y) ^ e := m4_conj_inv_zpow y x e
+    have h1 : y⁻¹ * x ^ e * y = (y⁻¹ * x * y) ^ e := inv_mul_zpow_mul y x e
     rw [h1, hyx, (show Commute x z from hzx).mul_zpow e]
   have hya : ∀ e : ℤ, y * x ^ e * y⁻¹ = x ^ e * z ^ (-e) := by
     intro e
     rw [← conj_zpow, hxy_conj, ((show Commute x z from hzx).inv_right).mul_zpow e, inv_zpow']
   have hyz_c : ∀ c : ℤ, y⁻¹ * z ^ c * y = z ^ c := by
     intro c
-    rw [m4_conj_inv_zpow y z c]
+    rw [inv_mul_zpow_mul y z c]
     have h : y⁻¹ * z * y = z := by
       calc y⁻¹ * z * y = y⁻¹ * (z * y) := by group
         _ = y⁻¹ * (y * z) := by rw [← hzy]
@@ -163,11 +161,11 @@ private theorem m4_conj_pair {x y z : G}
     rw [← conj_zpow, hx_conj, (show Commute y z from hzy).mul_zpow k]
   have hxy_pow_inv : ∀ k : ℤ, x⁻¹ * y ^ k * x = y ^ k * z ^ (-k) := by
     intro k
-    rw [m4_conj_inv_zpow x y k, hx_conj_inv,
+    rw [inv_mul_zpow_mul x y k, hx_conj_inv,
       ((show Commute y z from hzy).inv_right).mul_zpow k, inv_zpow']
   have hxz_c : ∀ c : ℤ, x⁻¹ * z ^ c * x = z ^ c := by
     intro c
-    rw [m4_conj_inv_zpow x z c]
+    rw [inv_mul_zpow_mul x z c]
     have h : x⁻¹ * z * x = z := by
       calc x⁻¹ * z * x = x⁻¹ * (z * x) := by group
         _ = x⁻¹ * (x * z) := by rw [← hzx]

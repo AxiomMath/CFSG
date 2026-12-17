@@ -103,7 +103,7 @@ theorem index_le_two_of_le_swapStabilizer {c₁ w₀ : G} {hw₀ : w₀ * w₀ =
   by_cases htop : KP = ⊤
   · rw [htop, Subgroup.index_top]
     omega
-  obtain ⟨a, -, haKP⟩ := _root_.IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr htop)
+  obtain ⟨a, -, haKP⟩ := _root_.exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr htop)
   have haP : (a : G) ∈ P := a.2
   have haK : (a : G) ∉ K := fun h => haKP (Subgroup.mem_subgroupOf.mpr h)
   have haR : (a : G) ∉ Subgroup.centralizer {c₁} := fun h =>

@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.E2.Cl2Cl3
 public import CFSG.GH74.E2.Cl2E2Alg
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End_3
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,33 +20,8 @@ section Calculus
 
 variable {G : Type*} [Group G]
 
-theorem comm_mul_left (g g' h : G) : ⁅g * g', h⁆ = g * ⁅g', h⁆ * g⁻¹ * ⁅g, h⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem comm_mul_right (g h h' : G) : ⁅g, h * h'⁆ = ⁅g, h⁆ * (h * ⁅g, h'⁆ * h⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
 variable (hz : ∀ g h : G, ⁅g, h⁆ ∈ Subgroup.center G)
 include hz
-
-theorem cm_left (g g' h : G) : ⁅g * g', h⁆ = ⁅g, h⁆ * ⁅g', h⁆ := by
-  rw [comm_mul_left]
-  have h1 : g * ⁅g', h⁆ * g⁻¹ = ⁅g', h⁆ := by
-    have := Subgroup.mem_center_iff.1 (hz g' h) g
-    calc g * ⁅g', h⁆ * g⁻¹ = (⁅g', h⁆ * g) * g⁻¹ := by rw [this]
-      _ = ⁅g', h⁆ := by group
-  rw [h1]
-  exact Subgroup.mem_center_iff.1 (hz g h) _
-
-theorem cm_right (g h h' : G) : ⁅g, h * h'⁆ = ⁅g, h⁆ * ⁅g, h'⁆ := by
-  rw [comm_mul_right]
-  have h1 : h * ⁅g, h'⁆ * h⁻¹ = ⁅g, h'⁆ := by
-    have := Subgroup.mem_center_iff.1 (hz g h') h
-    calc h * ⁅g, h'⁆ * h⁻¹ = (⁅g, h'⁆ * h) * h⁻¹ := by rw [this]
-      _ = ⁅g, h'⁆ := by group
-  rw [h1]
 
 theorem cm_inv_left (g h : G) : ⁅g⁻¹, h⁆ = ⁅g, h⁆⁻¹ := by
   have h1 : ⁅g⁻¹ * g, h⁆ = 1 := by
@@ -115,16 +94,12 @@ theorem dsub_le_closure {x₁ x₂ y₁ y₂ : G}
       exact S.inv_mem hh
   exact Subgroup.commutator_le.2 (fun g _ h _ => hstep3 g h)
 
-omit hz in
-theorem comm_central_one {c : G} (hc : c ∈ Subgroup.center G) (g : G) : ⁅g, c⁆ = 1 :=
-  commutatorElement_eq_one_iff_commute.2 (Subgroup.mem_center_iff.1 hc g)
-
 theorem cyc {γ : MulAut G} {w : G} (hε : eps γ w ∈ Subgroup.center G) :
     γ ⁅w, γ w⁆ = ⁅w, γ w⁆ := by
   have hγγ : γ (γ w) = (w * γ w)⁻¹ * eps γ w := by
     simp only [eps]
     group
-  rw [map_commutatorElement, hγγ, cm_right hz, comm_central_one hε, mul_one, cm_inv_right hz,
+  rw [map_commutatorElement, hγγ, cm_right hz, StandardType.commutatorElement_center_right hε, mul_one, cm_inv_right hz,
     cm_right hz, commutatorElement_self, mul_one, commutatorElement_inv]
 
 theorem act_second {β : MulAut G} {y g : G} (hg : β g = g) (hεy : eps β y ∈ Subgroup.center G) :
@@ -133,7 +108,7 @@ theorem act_second {β : MulAut G} {y g : G} (hg : β g = g) (hεy : eps β y �
     simp only [eps]
     group
   refine ⟨by rw [map_commutatorElement, hg], ?_⟩
-  rw [map_commutatorElement, hg, hββ, cm_right hz, comm_central_one hεy, mul_one, cm_inv_right hz,
+  rw [map_commutatorElement, hg, hββ, cm_right hz, StandardType.commutatorElement_center_right hεy, mul_one, cm_inv_right hz,
     cm_right hz]
 
 end Calculus
@@ -162,13 +137,13 @@ theorem e2_main (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) {u : Q} (hu : u ∈ dsub Q
   have hNa : ∀ x, a x ∈ N ↔ x ∈ N := by
     intro x
     refine ⟨fun hx => ?_, h.N_inva x⟩
-    have h3 : a (a (a x)) = x := Cl2Wt.cube_apply ha3 x
+    have h3 : a (a (a x)) = x := cC_cube ha3 x
     rw [← h3]
     exact h.N_inva _ (h.N_inva _ hx)
   have hNb : ∀ x, b x ∈ N ↔ x ∈ N := by
     intro x
     refine ⟨fun hx => ?_, h.N_invb x⟩
-    have h3 : b (b (b x)) = x := Cl2Wt.cube_apply hb3 x
+    have h3 : b (b (b x)) = x := cC_cube hb3 x
     rw [← h3]
     exact h.N_invb _ (h.N_invb _ hx)
   let mk : Q →* Q ⧸ N := QuotientGroup.mk' N

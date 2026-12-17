@@ -1,9 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4ExitTwoE4O8A
-public import Certificates.Certificate55118
 public import CFSG.ClassicalInvolution.Generic.Frame
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4O8Defs
+import Certificates.Kernel.OmegaEight.E4O8SgGlue
 
 public section
 
@@ -22,7 +22,7 @@ theorem sg_model {s y : Equiv.Perm (Fin 360)} (hs : s ∈ sig) (hsy : s⁻¹ * y
     (hact : ∀ b ∈ conjSub g K0, y * b * y⁻¹ = w * b * w⁻¹) :
     ∃ d ∈ omegaT, d * mainPerm 0 = mainPerm 0 * d ∧ conjSub d K0 ≠ K0 ∧
       ∀ b ∈ conjSub d K0, y * b = b * y :=
-  Certificates.certificate55118 y ⟨s, hs, hsy⟩ hyu hyv hyy g hg hgx hne w hw hact
+  CertificateChecks.KernelO8.E4C.e4c_sg y ⟨s, hs, hsy⟩ hyu hyv hyy g hg hgx hne w hw hact
 
 end E3S3O
 

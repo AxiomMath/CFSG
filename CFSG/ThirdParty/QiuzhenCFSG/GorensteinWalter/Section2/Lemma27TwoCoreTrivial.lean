@@ -10,6 +10,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Theorem26
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.MinimalCounterexample
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma22
 import Mathlib.Tactic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG
 end CFSG
@@ -35,41 +36,6 @@ universe u
 
 private local instance fact_prime_two : Fact (Nat.Prime 2) := ⟨by decide⟩
 
-/-- `O₂(N)` is normal in `N`, in ambient form. -/
-private theorem twoCoreOf_isNormalIn {G : Type u} [Group G]
-    (N : Subgroup G) : IsNormalIn (twoCoreOf N) N := by
-  refine ⟨?_, ?_⟩
-  · intro x hx
-    rcases (Subgroup.mem_map).1 hx with ⟨f, _hf, hfx⟩
-    rw [← hfx]
-    change (f : G) ∈ N
-    simp
-  · intro h hh k hk
-    rcases (Subgroup.mem_map).1 hk with ⟨f, hf, hfk⟩
-    rw [← hfk]
-    have hconj : (⟨h, hh⟩ : ↥N) * f * (⟨h, hh⟩ : ↥N)⁻¹ ∈ pCore 2 N :=
-      (pCore_normal (G := N)).conj_mem (n := f) hf (g := ⟨h, hh⟩)
-    refine Subgroup.mem_map.mpr ⟨(⟨h, hh⟩ : ↥N) * f * (⟨h, hh⟩ : ↥N)⁻¹, hconj, ?_⟩
-    rw [hfk]
-    simpa using hfk
-
-/-- `S0` has order `2^m`. -/
-private theorem natCard_S0_eq_two_pow {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G) :
-    Nat.card (↥c.S0) = 2 ^ c.m := by
-  have hcardS : Nat.card (↥(c.S : Subgroup G)) = 2 * 2 ^ c.m := by
-    rcases c.dihedralEquiv with ⟨e⟩
-    calc
-      Nat.card (↥(c.S : Subgroup G)) = Nat.card (DihedralGroup (2 ^ c.m)) := by
-        exact Nat.card_congr e.toEquiv
-      _ = 2 * 2 ^ c.m := by
-        rw [Nat.card_eq_fintype_card]
-        exact DihedralGroup.card
-  have hindex : Nat.card (↥(c.S : Subgroup G)) = 2 * Nat.card (↥c.S0) :=
-    c.S_index_two
-  rw [hcardS] at hindex
-  exact (Nat.mul_left_cancel (by norm_num : 0 < 2) hindex).symm
-
 /-- From `CentralizerStructure`, `O₂(Ĥ) ≤ S`. -/
 private theorem twoCoreOf_Hhat_le_S_of_centralizerStructure
     {G : Type u} [Group G] [Finite G]
@@ -91,7 +57,7 @@ private theorem not_four_dvd_twoCoreOf_of_not_mem_t
   have hNnormal : N.Normal := by
     have hnorm : IsNormalIn (twoCoreOf M) M := twoCoreOf_isNormalIn M
     exact Subgroup.normal_subgroupOf_of_le_normalizer (H := M) (N := twoCoreOf M)
-      (le_normalizer_of_isNormalIn hnorm)
+      (le_normalizer_of_isNormalIn_local hnorm)
   have hPleM : twoCoreOf M ≤ M := Subgroup.map_subtype_le (H := M) (pCore 2 M)
   have h4N : 4 ∣ Nat.card N := by
     have hcard : Nat.card N = Nat.card (↥(twoCoreOf M)) :=
@@ -223,7 +189,7 @@ public theorem twoCoreOf_eq_bot_of_Lemma27Hypothesis
         rw [hfirst.2]
         exact hNleH
       have hMleN : M ≤ Subgroup.normalizer (twoCoreOf M : Set G) :=
-        le_normalizer_of_isNormalIn (twoCoreOf_isNormalIn M)
+        le_normalizer_of_isNormalIn_local (twoCoreOf_isNormalIn M)
       exact hMnotle (hMleN.trans hNleHhat)
     · have hVK4 : IsKleinFour (twoCoreOf c.Hhat) := by
         let eN : pCore 2 c.Hhat ≃* twoCoreOf c.Hhat :=
@@ -237,9 +203,9 @@ public theorem twoCoreOf_eq_bot_of_Lemma27Hypothesis
       by_cases hPV : twoCoreOf M = twoCoreOf c.Hhat
       · have hHleN : c.Hhat ≤ Subgroup.normalizer (twoCoreOf M : Set G) := by
           rw [hPV]
-          exact le_normalizer_of_isNormalIn (twoCoreOf_isNormalIn c.Hhat)
+          exact le_normalizer_of_isNormalIn_local (twoCoreOf_isNormalIn c.Hhat)
         have hMleN : M ≤ Subgroup.normalizer (twoCoreOf M : Set G) :=
-          le_normalizer_of_isNormalIn (twoCoreOf_isNormalIn M)
+          le_normalizer_of_isNormalIn_local (twoCoreOf_isNormalIn M)
         have hNneTop : Subgroup.normalizer (twoCoreOf M : Set G) ≠ ⊤ := by
           intro htop
           have hPnormal : (twoCoreOf M).Normal :=
@@ -351,7 +317,7 @@ public theorem twoCoreOf_eq_bot_of_Lemma27Hypothesis
                 _ = g * c.t := by rw [h2]
             exact hcomm
         have hMleN : M ≤ Subgroup.normalizer (twoCoreOf M : Set G) :=
-          le_normalizer_of_isNormalIn (twoCoreOf_isNormalIn M)
+          le_normalizer_of_isNormalIn_local (twoCoreOf_isNormalIn M)
         exact hMnotle (hMleN.trans (hNleH.trans c.H_le_Hhat))
   · have hnot4 : ¬ 4 ∣ Nat.card (↥(twoCoreOf M)) :=
       not_four_dvd_twoCoreOf_of_not_mem_t hmin c M
@@ -446,7 +412,7 @@ public theorem twoCoreOf_eq_bot_of_Lemma27Hypothesis
         omega
       have hUne : c.U ≠ ⊥ := (lemma_2_2 hmin c).2
       have hNorm : Subgroup.normalizer (c.U : Set G) = c.Hhat :=
-        theorem26_normalizer_U_eq_Hhat hmin c hO2Hne hUne
+        branch_one_normalizer_U_eq_Hhat hmin c hO2Hne hUne
       have hPleC : twoCoreOf M ≤ Subgroup.centralizer (c.U : Set G) :=
         twoCoreOf_centralizes_U_of_Lemma27Hypothesis hmin c M
           ⟨hMproper, hControl, hMnotle, hEt, hSylow, hBranch⟩ h26
@@ -459,7 +425,7 @@ public theorem twoCoreOf_eq_bot_of_Lemma27Hypothesis
         rw [← h26.2.1] at htTwo
         exact htTwo
       obtain ⟨g, hgH, hgut⟩ :=
-        theorem26_involutions_in_C_conjugate hmin c hNorm huInv c.t_involution huC htC
+        branch_one_involutions_in_C_conjugate hmin c hNorm huInv c.t_involution huC htC
       have hCuleH : Subgroup.centralizer ({u} : Set G) ≤ c.Hhat := by
         intro x hx
         have hxu : x * u = u * x := (Subgroup.mem_centralizer_singleton_iff.mp hx)

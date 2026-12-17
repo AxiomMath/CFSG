@@ -5,6 +5,9 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Components
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Inputs7
 public import CFSG.LocalAnalysis.GLTheoremB.PCompBasics
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.CoprimeDecomp
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.GLTheoremB.PCompBasics
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,23 +20,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordi
 open scoped commutatorElement
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_core (p : ℕ) (L : Subgroup G) :
-    Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (GLAPPrimeCoreOf p L : Set G) := by
-  intro g hg
-  rw [mem_normalizer_iff_gLBConj_eq] at hg ⊢
-  rw [← glaPPrimeCoreOf_gLBConj, hg]
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow_eq_one {p : ℕ} {x : G} (hxp : x ^ p = 1) :
-    IsPGroup p (Subgroup.zpowers x) := by
-  intro g
-  obtain ⟨k, hk⟩ := (Subgroup.mem_zpowers_iff.1 g.2)
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  simp only [pow_one, Subgroup.coe_pow, OneMemClass.coe_one]
-  rw [← hk, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hxp, one_zpow]
 
 theorem exists_mem_inf_centralizer {p : ℕ} (hp : p.Prime) {L : Subgroup G} {x : G}
     (hxL : x ∈ Subgroup.normalizer (L : Set G)) (hxp : x ^ p = 1)
@@ -62,7 +48,7 @@ theorem exists_mem_inf_centralizer {p : ℕ} (hp : p.Prime) {L : Subgroup G} {x 
     refine Nat.card_congr ⟨fun z => ⟨l⁻¹ * z.1, z.2⟩, fun n => ⟨l * n.1, by simp [hT]⟩, ?_, ?_⟩
     · intro z; ext; simp
     · intro n; ext; simp
-  have hpg : IsPGroup p (Subgroup.zpowers x) := isPGroup_zpowers_of_pow_eq_one hxp
+  have hpg : IsPGroup p (Subgroup.zpowers x) := isPGroup_zpowers_four hxp
   have hmod := IsPGroup.card_modEq_card_fixedPoints hpg (α := ↥T)
   have hfix : (MulAction.fixedPoints ↥(Subgroup.zpowers x) ↥T).Nonempty := by
     by_contra hne
@@ -137,7 +123,7 @@ theorem not_commutator_inf_centralizer {p : ℕ} (hp : p.Prime) {L S : Subgroup 
     rw [e]
     exact Q.mul_mem (hQnorm s (hSL hs) g (hzQ hg)) (Q.inv_mem (hzQ hg))
   have hSle := CFSG.HardMathSupport.Timmesfeld.ComponentBalance.le_sup_centralizer_commutator
-    (p := p) (isPGroup_zpowers_of_pow_eq_one hxp) hSxle hcop
+    (p := p) (isPGroup_zpowers_four hxp) hSxle hcop
   have hSQ : S ≤ Q := by
     refine hSle.trans (sup_le ?_ hcommQ)
     refine le_trans ?_ hS1Q
@@ -146,14 +132,6 @@ theorem not_commutator_inf_centralizer {p : ℕ} (hp : p.Prime) {L S : Subgroup 
   rw [Subgroup.commutator_le]
   intro y hy s hs
   exact ((hmemQ s).1 (hSQ hs)).2.2 y hy
-
-theorem isQuasisimple_barOf {p : ℕ} (hp : p.Prime) {Z L : Subgroup G}
-    (hL : GLAPComponent p Z L) : CFSG.Open.IsQuasisimple (↥L ⧸ GLAPPrimeCore p ↥L) := by
-  have h1 := glaPComponent_of_le hp hL le_rfl hL.1
-  have h2 := h1.2.2.1.2.2
-  change CFSG.Open.IsQuasisimple ↥(barX p L L) at h2
-  rw [barX_self] at h2
-  exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv Subgroup.topEquiv h2
 
 theorem primeCore_inf_centralizer_le {p : ℕ} (hp : p.Prime) {L : Subgroup G} {x : G}
     (hxL : x ∈ Subgroup.normalizer (L : Set G)) (hxp : x ^ p = 1)
@@ -230,16 +208,16 @@ theorem exists_mul_of_component {p : ℕ} (hp : p.Prime) {Z L K : Subgroup G} {x
     obtain ⟨q, hq, hqe⟩ := hyo
     have hqe' : q = (⟨y, hy.1⟩ : ↥L)⁻¹ * l₁ := Subtype.ext (by simpa using hqe)
     exact ((QuotientGroup.eq).2 (hqe' ▸ hq))
-  have hsnK' : IsSubnormal K' Y' := isSubnormal_comap' L.subtype hK.2.1
+  have hsnK' : IsSubnormal K' Y' := IsSubnormal.comap L.subtype hK.2.1
   have hsnM : IsSubnormal (K'.map ψ) ⊤ := by
-    have := isSubnormal_map' ψ hsnK'
+    have := IsSubnormal.map ψ hsnK'
     rwa [hsurj] at this
   have hperfK : ⁅K', K'⁆ = K' := by
-    rw [← subgroupOf_commutator hKL hKL, glaPComponent_perfect hK]
+    rw [← subgroupOf_commutator_of_le hKL hKL, glaPComponent_perfect hK]
   have hperf : ⁅K'.map ψ, K'.map ψ⁆ = K'.map ψ := by
     rw [← Subgroup.map_commutator, hperfK]
   have : Group.IsPerfect (K'.map ψ) := Subgroup.isPerfect_iff.2 hperf
-  have hQ := isQuasisimple_barOf hp hL
+  have hQ := isQuasisimple_quot_of_component hp hL
   rcases CFSG.ComponentClassification.Quasisimple.perfect_subnormal_eq_bot_or_eq_top hQ
     (K'.map ψ) hsnM with hbot | htop
   · exfalso
@@ -315,30 +293,6 @@ theorem commutator_le_of_component {p : ℕ} (hp : p.Prime) {Z L K S X : Subgrou
     simp only [commutatorElement_def]; group
   rw [e]
   exact O.mul_mem (hLN k hkL _ hns) hks
-
-theorem glaPComponent_of_isSubnormal {p : ℕ} (hp : p.Prime) {H M K : Subgroup G}
-    (hK : GLAPComponent p H K) (hHM : H ≤ M) (hsnM : IsSubnormal K M) :
-    GLAPComponent p M K := by
-  obtain ⟨hKH, hsnH, hcomp, hmin⟩ := hK
-  have hKM : K ≤ M := hKH.trans hHM
-  refine ⟨hKM, hsnM, ⟨le_top, ?_, ?_⟩, ?_⟩
-  · have := isSubnormal_barX (C := M) p hsnM
-    rwa [barX_self] at this
-  · have e : ↥(barX p H K) ≃* ↥(barX p M K) :=
-      (quotEquivBarX hp hKH hsnH).symm.trans (quotEquivBarX hp hKM hsnM)
-    exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e hcomp.2.2
-  · intro J hJ hJsn heq
-    have hJL : J ≤ K := hJ.le
-    have hcoreL : K ⊓ GLAPPrimeCoreOf p M ≤ GLAPPrimeCoreOf p H := by
-      rw [glaPPrimeCoreOf_inf_eq_of_isSubnormal hp hsnM]
-      exact glaPPrimeCoreOf_le_of_isSubnormal p hsnH
-    have hJsnH : IsSubnormal J H := isSubnormal_of_le_of_le hJsn (hJL.trans hKH) hHM
-    refine hmin J hJ hJsnH ?_
-    show barX p H J = barX p H K
-    refine le_antisymm (barX_mono p hJL) ?_
-    refine barX_le_of_forall (hJL.trans hKH) (fun k hk => ?_)
-    obtain ⟨j, hj, hjk⟩ := exists_of_barX_le (X := M) (le_of_eq heq.symm) hk (hKM hk)
-    exact ⟨j, hj, hcoreL ⟨K.mul_mem (K.inv_mem (hJL hj)) hk, hjk⟩⟩
 
 theorem le_normalizer_of_input11_6' (i11 : Input11_6) {G : Type} [Group G] [Finite G]
     (hK : CFSG.Open.IsKProper G) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {C B X L : Subgroup G}
@@ -429,7 +383,7 @@ theorem lemma33_of_inputs (i11 : Input11_6) (i18 : Input18_3_4) : Lemma33 := by
   have hp2 : p ≠ 2 := hS.ne_two
   have : Fact p.Prime := ⟨hp⟩
   have := hS.simple
-  have hcomm : ∀ u ∈ B, ∀ v ∈ B, u * v = v * u := fun u hu v hv => elemAbelian_comm hB.1 hu hv
+  have hcomm : ∀ u ∈ B, ∀ v ∈ B, u * v = v * u := fun u hu v hv => StandardType.a8nr_comm_of_mem hB.1 hu hv
   have hxp : x ^ p = 1 := hB.1.2 x hx
   have hbp : b ^ p = 1 := hB.1.2 b hb
   set Cb := Subgroup.centralizer ({b} : Set G) with hCb
@@ -481,11 +435,11 @@ theorem lemma33_of_inputs (i11 : Input11_6) (i18 : Input18_3_4) : Lemma33 := by
   unfold GLAPLayer
   refine sSup_le fun K hK => ?_
   have hK : GLAPComponent p (L ⊓ Cx) K := hK
-  have hYW : IsSubnormal (L ⊓ Cx) (Cb ⊓ Cx) := isSubnormal_inf hL.2.1 Cx
+  have hYW : IsSubnormal (L ⊓ Cx) (Cb ⊓ Cx) := IsSubnormal.inf hL.2.1 Cx
   have hKW : GLAPComponent p (Cb ⊓ Cx) K :=
-    glaPComponent_of_isSubnormal hp hK (inf_le_inf_right Cx hL.1) (isSubnormal_trans' hK.2.1 hYW)
+    glaPComponent_of_isSubnormal hp hK (inf_le_inf_right Cx hL.1) (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hK.2.1 hYW)
   have hEB : Subgroup.zpowers b ≤ B := (Subgroup.zpowers_le).2 hb
-  have hEel : IsElemAbelian p (Subgroup.zpowers b) := isElemAbelian_mono hB.1 hEB
+  have hEel : IsElemAbelian p (Subgroup.zpowers b) := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hB.1 hEB
   have hcentE : Subgroup.centralizer ((Subgroup.zpowers b : Subgroup G) : Set G) = Cb := by
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
   have hKW' : GLAPComponent p (Cx ⊓ Subgroup.centralizer ((Subgroup.zpowers b : Subgroup G) : Set G))

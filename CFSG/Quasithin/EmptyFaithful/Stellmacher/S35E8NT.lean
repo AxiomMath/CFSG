@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35ChLat2
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Stmt
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -113,21 +114,6 @@ theorem oTwoRes_le_cSecIn_of_elt (hS : Sit H M S) {δ : Geo H M} (hδ : vtype δ
     simpa [IsSec.conjN, mul_assoc] using h5
   simpa using key u⁻¹ (U.inv_mem hu)
 
-omit [Finite G] in
-theorem normalizer_of_comm {L N : Subgroup G} (hLN : L ≤ N)
-    (hc : ∀ x ∈ N, ∀ y ∈ N, x * y * x⁻¹ * y⁻¹ ∈ L) : N ≤ Subgroup.normalizer (L : Set G) := by
-  intro w hw
-  rw [Subgroup.mem_normalizer_iff]
-  intro v
-  have key : ∀ w ∈ N, ∀ v ∈ L, w * v * w⁻¹ ∈ L := by
-    intro w hw v hv
-    have e : w * v * w⁻¹ = (w * v * w⁻¹ * v⁻¹) * v := by group
-    rw [e]
-    exact L.mul_mem (hc w hw v (hLN hv)) hv
-  refine ⟨fun hv => key w hw v hv, fun hv => ?_⟩
-  have := key w⁻¹ (N.inv_mem hw) _ hv
-  rwa [inv_inv, show w⁻¹ * (w * v * w⁻¹) * w = v by group] at this
-
 theorem secIdx_ne_one (hS : Sit H M S) (hI : CaseI H M) (h6b : Claim6b H M) {β l : Geo H M}
     (hβ : vtype β = false) (hl : l ∈ nbrs β) (hZ : IsOrthSec (stab β) (Zv β) (Vn β))
     (hsec : IsSec (stab β) (Vn β) (Wb β)) {x : G} (hxs : x ∈ stab β) (hxQ : x ∉ Qv β) :
@@ -152,12 +138,12 @@ theorem secIdx_ne_one (hS : Sit H M S) (hI : CaseI H M) (h6b : Claim6b H M) {β 
     rw [commutatorElement_def]
     exact h2
   obtain ⟨δ, δ', hδ, hδ', hδβ, -, -⟩ :=
-    Std.exists_two_others hS (Std.vtype_nbr_S5 hβ hl) (Std.mem_nbrs_symm.mp hl)
+    Std.exists_two_others hS (S34.cii_vtype_true hβ hl) (Std.mem_nbrs_symm.mp hl)
   have h6 := h6b β l δ (Wb β) hβ hl (Std.mem_nbrs_symm.mp hδ) hδβ (Std.Wb_normal β)
     (Std.Vn_le_Wb_self hS hβ) le_rfl hcomm
   have hVδW : Vn δ ≤ Wb β := Std.Vn_le_Wb (Std.dist_eq_two_iff.mpr ⟨l, hl, hδ, hδβ⟩)
   rw [inf_eq_left.mpr hVδW] at h6
-  have hδ5 : vtype δ = false := Std.vtype_nbr_S3 (Std.vtype_nbr_S5 hβ hl) hδ
+  have hδ5 : vtype δ = false := Kleidman.F204.vtype_nbr_false (S34.cii_vtype_true hβ hl) hδ
   obtain ⟨hc8, hc32⟩ := hI δ l β hδ5 (Std.mem_nbrs_symm.mp hδ) hl hδβ.symm
   rw [← h6, hc32] at hc8
   omega

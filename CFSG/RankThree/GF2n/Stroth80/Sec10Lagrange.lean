@@ -10,10 +10,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] {QF V : Subgroup G} {K : Type} [Field K] {γ : G → K}
 
-private theorem B_nondegenerate (M₀ : QuadModel QF V K γ) : M₀.B.Nondegenerate := by
-  refine ⟨fun x hx => M₀.nondeg x hx, fun y hy => M₀.nondeg y fun f => ?_⟩
-  rw [B_comm, hy f, neg_zero]
-
 private theorem finite_K_of_gammaReg [Finite G] (R : GammaReg QF V γ) : Finite K :=
   Finite.of_surjective (fun w : V => γ (w : G)) fun s => by
     obtain ⟨a, ha, rfl⟩ := R.surj s
@@ -42,7 +38,7 @@ private theorem two_mul_finrank_span_le_of_isotropic (M₀ : QuadModel QF V K γ
     intro y hy
     exact B_eq_zero_of_mem_span M₀ hS hy hx
   have h1 := Submodule.finrank_mono hle
-  rw [LinearMap.BilinForm.finrank_orthogonal (B_nondegenerate M₀)] at h1
+  rw [LinearMap.BilinForm.finrank_orthogonal (Stroth80.modelB_nondegenerate M₀)] at h1
   have h2 := Submodule.finrank_le (Submodule.span K (S : Set M₀.E))
   omega
 
@@ -186,7 +182,7 @@ private theorem orthogonal_span_img [Finite G] (M₀ : QuadModel QF V K γ) (R :
   have heq : Submodule.span K (M₀.img A : Set M₀.E) =
       M₀.B.orthogonal (Submodule.span K (M₀.img A : Set M₀.E)) := by
     refine Submodule.eq_of_le_of_finrank_eq hle ?_
-    rw [LinearMap.BilinForm.finrank_orthogonal (B_nondegenerate M₀)]
+    rw [LinearMap.BilinForm.finrank_orthogonal (Stroth80.modelB_nondegenerate M₀)]
     have h2 := two_mul_finrank_span_img M₀ R hAQ hVA hA hcard
     omega
   exact heq.symm

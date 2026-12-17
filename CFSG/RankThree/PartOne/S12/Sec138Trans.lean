@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.S12.Sec138Local
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
+import CFSG.RankThree.PartOne.S12.Sec127
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -85,30 +88,7 @@ theorem not_S4_and_S5 {Γ : Type*} [Group Γ] (h4 : Nonempty (Γ ≃* Perm (Fin 
 
 end FiniteGroups
 
-theorem commute_of_closure {M : Type*} [Group M] {S T : Set M}
-    (h : ∀ a ∈ S, ∀ b ∈ T, a * b = b * a) :
-    ∀ y ∈ Subgroup.closure S, ∀ z ∈ Subgroup.closure T, y * z = z * y := by
-  have h1 : ∀ b ∈ T, ∀ y ∈ Subgroup.closure S, Commute y b := by
-    intro b hb y hy
-    induction hy using Subgroup.closure_induction with
-    | mem x hx => exact h x hx b hb
-    | one => exact Commute.one_left b
-    | mul x y _ _ hx hy => exact hx.mul_left hy
-    | inv x _ hx => exact hx.inv_left
-  intro y hy z hz
-  have : Commute y z := by
-    induction hz using Subgroup.closure_induction with
-    | mem x hx => exact h1 x hx y hy
-    | one => exact Commute.one_right y
-    | mul x z _ _ hx hz => exact hx.mul_right hz
-    | inv x _ hx => exact hx.inv_right
-  exact this.eq
-
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem torusImage_le_torusWeyl (E Y : Subgroup G) : torusImage E Y ≤ torusWeyl E :=
-  Subgroup.map_le_range _ _
 
 theorem reflections_one_class {p : ℕ} (hp : p.Prime) {E Y : Subgroup G} (h3 : ThreeTranspD p E)
     (hclosure : torusImage E Y =
@@ -120,10 +100,10 @@ theorem reflections_one_class {p : ℕ} (hp : p.Prime) {E Y : Subgroup G} (h3 : 
   let Γ : Subgroup (MulAut E) := torusImage E Y
   let S : Set ↥Γ := {x | (x : MulAut E) ∈ reflectionSet p E}
   have hconj : ∀ g : ↥Γ, ∀ x ∈ S, g * x * g⁻¹ ∈ S := fun g x hx =>
-    WeylIso.conj_mem_reflectionSet_of_weyl hp (torusImage_le_torusWeyl E Y g.2) hx
+    WeylIso.conj_mem_reflectionSet_of_weyl hp (Sec127.torusImage_le_torusWeyl E Y g.2) hx
   have hinv : ∀ x ∈ S, x * x = 1 ∧ x ≠ 1 := by
     intro x hx
-    refine ⟨Subtype.ext (RefFacts.mul_self_eq_one hx.1), fun h1 => ?_⟩
+    refine ⟨Subtype.ext (S15K.ReflCtx.mul_self_eq_one_of hx.1), fun h1 => ?_⟩
     have h2 : (x : MulAut E) = 1 := congrArg Subtype.val h1
     have := hx.1.1
     rw [h2, orderOf_one] at this
@@ -270,11 +250,6 @@ theorem rowNine_data (h136 : Node136) (h138I : Node138I) (h124b : Node124b) {p :
 omit [Finite G] in
 theorem fixedByImage_le (E Y : Subgroup G) : fixedByImage E Y ≤ E := fun _ he => he.1
 
-omit [Finite G] in
-theorem conjAut_mem_torusImage {E Y : Subgroup G} {w : G} (hw : w ∈ Subgroup.normalizer (E : Set G))
-    (hwY : w ∈ Y) : conjAut E w hw ∈ torusImage E Y :=
-  ⟨⟨w, hw⟩, Subgroup.mem_subgroupOf.2 hwY, rfl⟩
-
 theorem fixedByImage_eq_zpowers {p : ℕ} {B : Subgroup G} {c : G} {X E : Subgroup G}
     (h : Sec12Hyp G p B c X E) (hF12 : Sec12Facts G p B c X E)
     {b : MulAut E} (hb : IsAutReflection p E b) (hbX : b ∈ torusImage E X) :
@@ -393,7 +368,7 @@ theorem le_of_perfect_le_sup {P J : Subgroup G} {c : G} (hP : Group.IsPerfect P)
     (hc : ∀ j ∈ J, c * j = j * c) (hle : P ≤ Subgroup.zpowers c ⊔ J) : P ≤ J := by
   have hZc : ∀ z ∈ Subgroup.zpowers c, ∀ w ∈ J ⊔ Subgroup.zpowers c, z * w = w * z := by
     intro z hz w hw
-    obtain ⟨l, hl, z', hz', rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute
+    obtain ⟨l, hl, z', hz', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun l hl z hz => (zpowers_comm_of_comm hc z hz l hl).symm) hw
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz'
@@ -526,7 +501,7 @@ theorem node138Trans_of_nodes (h136 : Node136) (h138I : Node138I)
         _ = g'⁻¹ * (g' * b * g'⁻¹) * g' := by rw [hgb']
         _ = b := by group
     have hcomm : ∀ y ∈ torusImage E L, ∀ z ∈ torusImage E X', y * z = z * y := fun y hy z hz =>
-      Sec138Trans.commute_of_closure (S := reflectionSet p E ∩ (torusImage E L : Set (MulAut E)))
+      LieType.Chevalley.closure_commute (S := reflectionSet p E ∩ (torusImage E L : Set (MulAut E)))
         (T := reflectionSet p E ∩ (torusImage E X' : Set (MulAut E)))
         (fun a ha b' hb' => Sec138Trans.fischer_commute hp h3 ht0D a ha.1 (hAcl a ha.1 ha.2) b'
           hb'.1 (hBcl b' hb'.1 hb'.2)) y (hclL.le hy) z (hclX.le hz)

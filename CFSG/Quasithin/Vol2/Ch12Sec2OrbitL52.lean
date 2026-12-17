@@ -4,10 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitL52Rep
 public meta import Mathlib.Algebra.Field.ZMod
 public meta import CFSG.Quasithin.Background.JonesParshallWedge
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitL52Inputs
-public import Certificates.Certificate7053
 public import Certificates.Certificate17000
 public import Certificates.Certificate17022
 public import Certificates.Certificate17026
+import Certificates.Kernel.J4F2.OrbitL52
 
 public section
 
@@ -44,11 +44,6 @@ theorem decodeV_injective {a b : ℕ} (ha : a < 1024) (hb : b < 1024) (h : decod
 
 @[expose] def wordSL' (l : List ℕ) : G5 := (l.map trSL').prod
 
-theorem l52_cols : ∀ t : Fin 25, ∀ l : Fin 10,
-    (fun k => wedgeMat ((trSL' t : G5) : Matrix (Fin 5) (Fin 5) (ZMod 2)) k l) =
-      decodeV (l52Col.getD (10 * t + l) 0) :=
-  Certificates.certificate7053.1
-
 theorem decodeV_foldl (f : Fin 10 → ℕ) (P : Fin 10 → Bool) (L : List (Fin 10)) (a : ℕ) :
     decodeV (L.foldl (fun acc l => if P l then acc ^^^ f l else acc) a) =
       decodeV a + (L.map fun l => if P l then decodeV (f l) else 0).sum := by
@@ -68,7 +63,7 @@ theorem wedgeRep_trSL' {t : ℕ} (ht : t < 25) (c : ℕ) :
   simp only [Matrix.mulVec, dotProduct]
   apply Finset.sum_congr rfl
   intro l _
-  rw [congrFun (l52_cols ⟨t, ht⟩ l) k]
+  rw [congrFun (CertificateChecks.KernelJ4F2.l52_cols ⟨t, ht⟩ l) k]
   change decodeV _ k * (if c.testBit l then 1 else 0) = (if c.testBit l then decodeV _ else 0) k
   by_cases h : c.testBit l <;> simp [h]
 
@@ -84,20 +79,6 @@ theorem wedgeRep_wordSL' {l : List ℕ} (hl : ∀ t ∈ l, t < 25) (c : ℕ)
     rw [h1, map_mul, mul_apply_eq_comp, ih (fun s hs => hl s (List.mem_cons_of_mem _ hs)),
       wedgeRep_trSL' (hl t List.mem_cons_self)]
     rfl
-
-theorem l52_cert : ∀ c < 1024, c ≠ 0 →
-    applyC (l52Words.getD c []) (l52BaseC (l52Cls.getD c false)) = c ∧
-      ∀ t ∈ l52Words.getD c [], t < 25 :=
-  Certificates.certificate7053.2.1
-
-theorem l52_count_true :
-    (Finset.univ.filter fun c : Fin 1024 => c.val ≠ 0 ∧ l52Cls.getD c false = true).card = 155 :=
-  Certificates.certificate7053.2.2.1
-
-theorem l52_count_false :
-    (Finset.univ.filter fun c : Fin 1024 => c.val ≠ 0 ∧ l52Cls.getD c false = false).card =
-      868 :=
-  Certificates.certificate7053.2.2.2
 
 @[expose] noncomputable def clsV (w : Fin 10 → ZMod 2) : Bool :=
   l52Cls.getD (codeEquiv.symm w) false
@@ -118,7 +99,7 @@ theorem code_ne_zero {w : Fin 10 → ZMod 2} : (codeEquiv.symm w).val ≠ 0 ↔ 
 theorem exists_wedgeRep_base {w : Fin 10 → ZMod 2} (hw : w ≠ 0) :
     ∃ g : G5, wedgeRep g (decodeV (l52BaseC (clsV w))) = w := by
   set c := codeEquiv.symm w with hc
-  obtain ⟨h1, h2⟩ := l52_cert c c.2 (code_ne_zero.2 hw)
+  obtain ⟨h1, h2⟩ := CertificateChecks.KernelJ4F2.l52_cert c c.2 (code_ne_zero.2 hw)
   refine ⟨wordSL' (l52Words.getD c []), ?_⟩
   rw [clsV, ← hc, wedgeRep_wordSL' h2, h1, hc, decodeV_code]
 
@@ -144,14 +125,8 @@ theorem ncard_clsV (b : Bool) :
   rw [h1, Set.ncard_preimage_of_injective_subset_range codeEquiv.symm.injective (by simp),
     Set.ncard_coe_finset]
   cases b
-  · exact l52_count_false
-  · exact l52_count_true
-
-theorem orbitIn_trans {V : Type*} [CommGroup V] {H : Subgroup (MulAut V)} {u v w : V}
-    (huv : v ∈ orbitIn H u) (hvw : w ∈ orbitIn H v) : w ∈ orbitIn H u := by
-  obtain ⟨h, hh, rfl⟩ := huv
-  obtain ⟨h', hh', rfl⟩ := hvw
-  exact ⟨h' * h, H.mul_mem hh' hh, rfl⟩
+  · exact CertificateChecks.KernelJ4F2.l52_count_false
+  · exact CertificateChecks.KernelJ4F2.l52_count_true
 
 theorem bool_eq_of_ne {a b c : Bool} (h1 : b ≠ a) (h2 : c ≠ a) : b = c := by
   revert a b c

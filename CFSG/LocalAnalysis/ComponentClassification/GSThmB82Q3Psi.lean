@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82Q3T2
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82Q3F3
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82Q3GDefs
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10TLayer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -25,9 +26,9 @@ private theorem psi_kernel_of_sup {K L : Subgroup X} {g : X}
     (hgK : ∀ k ∈ K, g * k = k * g) : g ∈ coreActionKernel L := by
   have hKL' : K ≤ L := le_sup_left.trans_eq hKL
   have hON : g ∈ normalizer (((pPrimeCore 2 ↥L).map L.subtype : Subgroup X) : Set X) :=
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic L (pPrimeCore 2 ↥L) hgN
+    normalizer_le_normalizer_map_characteristic L (pPrimeCore 2 ↥L) hgN
   have hKO : K ≤ normalizer (((pPrimeCore 2 ↥L).map L.subtype : Subgroup X) : Set X) :=
-    fun k hk => UnbalancedGS.normalizer_le_normalizer_map_of_characteristic L (pPrimeCore 2 ↥L)
+    fun k hk => normalizer_le_normalizer_map_characteristic L (pPrimeCore 2 ↥L)
       (le_normalizer (hKL' hk))
   refine mem_coreActionKernel.mpr ⟨hgN, fun l hl => ?_⟩
   rw [← hKL] at hl
@@ -87,11 +88,11 @@ private theorem psi_normalizer_of_le {Y M K : Subgroup X} {g : X} (hMY : M ≤ Y
     g ∈ normalizer (M : Set X) := by
   obtain ⟨hcY, hcpc⟩ := A10T.isPComponent_conjugate hgY hMY hM
   have hKc : K ≤ conjugate M g := fun k hk => by
-    rw [UnbalancedLayer.mem_conjugate_iff, hgK k hk, mul_inv_cancel_right]
+    rw [SolAltLit.mem_conjugate_iff_conj, hgK k hk, mul_inv_cancel_right]
     exact hKM hk
   have heq := A10T.eq_of_le_of_le_of_not_isSolvable hMY hcY hM hcpc hKM hKc hK
   refine mem_normalizer_iff.mpr fun x => ?_
-  have h1 : x ∈ conjugate M g ↔ g * x * g⁻¹ ∈ M := UnbalancedLayer.mem_conjugate_iff
+  have h1 : x ∈ conjugate M g ↔ g * x * g⁻¹ ∈ M := SolAltLit.mem_conjugate_iff_conj
   rw [← heq] at h1
   exact h1
 
@@ -127,7 +128,7 @@ private theorem psi_open_sup {C Ld K : Subgroup X} {b : X} (hLdC : Ld ≤ C)
       (mem_subgroupOf.mpr hx : (⟨x, hxC⟩ : ↥C) ∈ _)
     exact ⟨⟨x, hxC⟩, h1, rfl⟩
   have hCO : H ≤ normalizer (oddCoreIn C : Set X) := fun h hh =>
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic C (pPrimeCore 2 ↥C)
+    normalizer_le_normalizer_map_characteristic C (pPrimeCore 2 ↥C)
       (le_normalizer (mem_inf.mp hh).1)
   have hHO : H ⊓ oddCoreIn C ≤ oddCoreIn H :=
     UnbalancedGS.inf_le_map_pPrimeCore_two hCO (UnbalancedGS.odd_card_map_pPrimeCore_two C)
@@ -141,7 +142,7 @@ private theorem psi_open_sup {C Ld K : Subgroup X} {b : X} (hLdC : Ld ≤ C)
     exact hHO (mem_inf.mpr ⟨mem_inf.mpr ⟨hLdC (map_subtype_le _ ho), hob⟩, hOLd ho⟩)
   have hONLd : ∀ {A : Subgroup X}, A ≤ Ld →
       A ≤ normalizer (((pPrimeCore 2 ↥Ld).map Ld.subtype : Subgroup X) : Set X) :=
-    fun hA x hx => UnbalancedGS.normalizer_le_normalizer_map_of_characteristic Ld
+    fun hA x hx => normalizer_le_normalizer_map_characteristic Ld
       (pPrimeCore 2 ↥Ld) (le_normalizer (hA hx))
   have hKLd' : K ≤ Ld := le_sup_left.trans_eq hKLd
   have hLdbLd : Ldb ≤ Ld := (GSLit.fixedLayer_le_inf Ld (zpowers b)).trans inf_le_left
@@ -153,60 +154,20 @@ private theorem psi_open_sup {C Ld K : Subgroup X} {b : X} (hLdC : Ld ≤ C)
         rw [hKLd]
         exact hLdbLd hx
       obtain ⟨k, hk, o, ho, rfl⟩ := (UnbalancedGS.mem_sup_iff_exists_mul (hONLd hKLd')).mp hx'
-      exact mul_mem (mem_sup_left hk) (mem_sup_right (hkey (hLdbb hx) (hKb hk) ho rfl))
+      exact mul_mem (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right (hkey (hLdbb hx) (hKb hk) ho rfl))
     · refine sup_le (fun x hx => ?_) le_sup_right
       have hx' : x ∈ Ldb ⊔ (pPrimeCore 2 ↥Ld).map Ld.subtype := by
         rw [hLdbsup]
         exact hKLd' hx
       obtain ⟨y, hy, o, ho, rfl⟩ := (UnbalancedGS.mem_sup_iff_exists_mul (hONLd hLdbLd)).mp hx'
-      exact mul_mem (mem_sup_left hy) (mem_sup_right (hkey (hKb hx) (hLdbb hy) ho rfl))
+      exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right (hkey (hKb hx) (hLdbb hy) ho rfl))
   obtain ⟨-, -, hLdbs, -, -⟩ := id hpc
   have hHON : H ≤ normalizer (oddCoreIn H : Set X) := fun h hh =>
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic H (pPrimeCore 2 ↥H)
+    normalizer_le_normalizer_map_characteristic H (pPrimeCore 2 ↥H)
       (le_normalizer hh)
   have h1 := Eight2.Three.open_sup (Eight2.Three.open_of_isSubnormal hLdbH hLdbs) hHON
   have hOH : H ⊔ oddCoreIn H = H := sup_eq_left.mpr (map_subtype_le _)
   rwa [heq, hOH] at h1
-
-private theorem psi_exists_centralizer_mk {M E : Subgroup X} (hE : IsPGroup 2 E)
-    (hEN : E ≤ normalizer (M : Set X)) (w : ↥M)
-    (hw : ∀ (e : X) (he : e ∈ E), QuotientGroup.mk' (pPrimeCore 2 ↥M)
-      (M.normalizerMonoidHom ⟨e, hEN he⟩ w) = QuotientGroup.mk' (pPrimeCore 2 ↥M) w) :
-    ∃ c : ↥M, (c : X) ∈ centralizer (E : Set X) ∧
-      QuotientGroup.mk' (pPrimeCore 2 ↥M) c = QuotientGroup.mk' (pPrimeCore 2 ↥M) w := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set ρ := QuotientGroup.mk' (pPrimeCore 2 ↥M) with hρ
-  let _ := SignalizerFunctor.Helpers.conjugationAction E M hEN
-  have hsmul : ∀ (e : ↥E) (v : ↥M), e • v = M.normalizerMonoidHom ⟨e, hEN e.2⟩ v :=
-    fun _ _ => rfl
-  have hO : ∀ (e : ↥E) (o : ↥M), o ∈ pPrimeCore 2 ↥M →
-      M.normalizerMonoidHom ⟨e, hEN e.2⟩ o ∈ pPrimeCore 2 ↥M := by
-    intro e o ho
-    rw [← pPrimeCore_map_iso 2 (M.normalizerMonoidHom ⟨e, hEN e.2⟩)]
-    exact mem_map_of_mem _ ho
-  let fibre : SubMulAction E ↥M := ⟨{v | ρ v = ρ w}, by
-    intro e v hv
-    change ρ (e • v) = ρ w
-    rw [hsmul, ← hw e e.2]
-    change ρ v = ρ w at hv
-    rw [hρ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hv ⊢
-    rw [← map_inv, ← map_mul]
-    exact hO e _ hv⟩
-  have hfibre : Nat.card fibre = Nat.card (pPrimeCore 2 ↥M) := by
-    have heq : {v : ↥M | ρ v = ρ w} = ρ ⁻¹' {ρ w} := by
-      ext v
-      simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_singleton_iff]
-    rw [← QuotientGroup.ker_mk' (pPrimeCore 2 ↥M)]
-    exact (Nat.card_congr (Set.equivOfEq heq)).trans (Nat.card_congr (ρ.fiberEquivKer w))
-  have hnd : ¬ 2 ∣ Nat.card fibre := by
-    rw [hfibre]
-    exact Nat.prime_two.coprime_iff_not_dvd.mp pPrimeCore_coprime_card
-  obtain ⟨c, hc⟩ := hE.nonempty_fixed_point_of_prime_not_dvd_card fibre hnd
-  refine ⟨c.val, mem_centralizer_iff.mpr fun e he => ?_, c.2⟩
-  have h1 := congrArg (fun v : fibre => ((v.val : ↥M) : X)) (hc ⟨e, he⟩)
-  change e * c.val * e⁻¹ = c.val at h1
-  exact mul_inv_eq_iff_eq_mul.mp h1
 
 private theorem psi_map_fixed {M : Subgroup X} {d : X}
     (hdN : d ∈ normalizer (M : Set X)) (hd : IsPGroup 2 (zpowers d)) :
@@ -249,7 +210,7 @@ private theorem psi_subnormal_fixed {M H K : Subgroup X} {d : X}
   have hF : (C.subgroupOf M).map π = F := psi_map_fixed hdN hd
   have hCM : C ≤ M := inf_le_left
   have hHO : H ≤ normalizer (oddCoreIn H : Set X) := fun h hh =>
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic H (pPrimeCore 2 ↥H)
+    normalizer_le_normalizer_map_characteristic H (pPrimeCore 2 ↥H)
       (le_normalizer hh)
   have hKO : K ≤ normalizer (oddCoreIn H : Set X) := (hKM.trans hMH).trans hHO
   set V := (K ⊔ oddCoreIn H) ⊓ C
@@ -291,15 +252,15 @@ private theorem psi_subnormal_fixed {M H K : Subgroup X} {d : X}
       exact mul_mem (inv_mem hkC) hvC
     have hv2 : v = ⟨k, hCM hkC⟩ * ⟨o, hCM hoC⟩ := Subtype.ext hko.symm
     rw [hv2, map_mul]
-    exact mul_mem (mem_sup_left (mem_map_of_mem π (mem_subgroupOf.mpr hk)))
-      (mem_sup_right (hNF (mem_map_of_mem π (mem_subgroupOf.mpr (mem_inf.mpr ⟨ho, hoC⟩)))))
+    exact mul_mem (Subgroup.mem_sup_left (mem_map_of_mem π (mem_subgroupOf.mpr hk)))
+      (Subgroup.mem_sup_right (hNF (mem_map_of_mem π (mem_subgroupOf.mpr (mem_inf.mpr ⟨ho, hoC⟩)))))
   have hTV : T ≤ (V.subgroupOf M).map π := map_mono fun x hx =>
-    mem_subgroupOf.mpr (mem_inf.mpr ⟨mem_sup_left (mem_subgroupOf.mp hx),
+    mem_subgroupOf.mpr (mem_inf.mpr ⟨Subgroup.mem_sup_left (mem_subgroupOf.mp hx),
       hKM (mem_subgroupOf.mp hx)⟩)
   have heq : (V.subgroupOf M).map π ⊔ oddCoreIn F = T ⊔ oddCoreIn F :=
     le_antisymm (sup_le hVT le_sup_right) (sup_le_sup_right hTV _)
   have hFO : F ≤ normalizer (oddCoreIn F : Set _) := fun g hg =>
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic F (pPrimeCore 2 ↥F)
+    normalizer_le_normalizer_map_characteristic F (pPrimeCore 2 ↥F)
       (le_normalizer hg)
   have h2 := Eight2.Three.open_sup hVs' hFO
   have hOF : F ⊔ oddCoreIn F = F := sup_eq_left.mpr (map_subtype_le _)
@@ -337,7 +298,7 @@ private theorem psi_JE (hq3 : c.s.p = 3 ∧ c.s.f = 1) {d : X} (hdP : d ∈ c.s.
             (UnbalancedGS.gsFixedLayer c.s.h.J d).subtype =
         UnbalancedGS.gsFixedLayer c.s.h.J d := by
   set E := zpowers c.b ⊔ zpowers d
-  have hP2 : IsPGroup 2 c.s.h.P := (B5a.isPGroup_S c.s.h).to_le inf_le_left
+  have hP2 : IsPGroup 2 c.s.h.P := (Hyp52.isPGroup_S_aux c.s.h).to_le inf_le_left
   have hEP : E ≤ c.s.h.P := sup_le (zpowers_le.mpr c.hbP) (zpowers_le.mpr hdP)
   have hE2 : IsPGroup 2 E := hP2.to_le hEP
   have hEK : E ≤ coreActionKernel c.s.h.J := hEP.trans inf_le_right
@@ -348,9 +309,9 @@ private theorem psi_JE (hq3 : c.s.p = 3 ∧ c.s.f = 1) {d : X} (hdP : d ∈ c.s.
     apply le_antisymm
     · intro x hx
       exact mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr
-        (mem_centralizer_iff.mp hx c.b (mem_sup_left (mem_zpowers _))).symm,
+        (mem_centralizer_iff.mp hx c.b (Subgroup.mem_sup_left (mem_zpowers _))).symm,
         mem_centralizer_singleton_iff.mpr
-          (mem_centralizer_iff.mp hx d (mem_sup_right (mem_zpowers _))).symm⟩
+          (mem_centralizer_iff.mp hx d (Subgroup.mem_sup_right (mem_zpowers _))).symm⟩
     · intro x hx
       obtain ⟨hxb, hxd⟩ := mem_inf.mp hx
       have hEx : E ≤ centralizer ({x} : Set X) :=
@@ -393,7 +354,7 @@ private theorem psi_mem_secB0 {M : Subgroup X} (hMC : M ≤ centralizer ({c.b} :
     exact psi_card_dvd hLM
   have hLC : L ≤ centralizer (B₀ : Set X) := c.s.Lay_le_centralizer
   have hLns : ¬ Group.IsSolvable ↥L :=
-    A10T.not_isSolvable_of_isQuasisimple (A10T.isQuasisimple_of_isPComponent hLC c.s.L_pc)
+    GH74.GLS.Stage2.Signalizer.Odd87.hat_not_isSolvable_of_isQuasisimple (A10T.isQuasisimple_of_isPComponent hLC c.s.L_pc)
   have hB₀M : B₀ ≤ coreActionKernel M := by
     intro β hβ
     have hβL : ∀ l ∈ L, β * l = l * β := fun l hl => mem_centralizer_iff.mp (hLC hl) β hβ
@@ -401,19 +362,19 @@ private theorem psi_mem_secB0 {M : Subgroup X} (hMC : M ≤ centralizer ({c.b} :
       (psi_normalizer_of_le hMC hMpc (le_normalizer (c.secB0_le_centralizer_b hβ)) hLM hLns
         hβL) hβL
   set Q := B₀ ⊔ zpowers w₀
-  have hP2 : IsPGroup 2 c.s.h.P := (B5a.isPGroup_S c.s.h).to_le inf_le_left
+  have hP2 : IsPGroup 2 c.s.h.P := (Hyp52.isPGroup_S_aux c.s.h).to_le inf_le_left
   have hQP : Q ≤ c.s.h.P := sup_le c.s.B0_le_P (zpowers_le.mpr hw₀P)
   have hQM : Q ≤ coreActionKernel M := sup_le hB₀M (zpowers_le.mpr hw₀M)
   have hQ2 : IsPGroup 2 Q := hP2.to_le hQP
   by_contra hw₀B
   have hlt : B₀.subgroupOf Q < ⊤ := by
     refine lt_top_iff_ne_top.mpr fun htop => hw₀B ?_
-    have h1 : (⟨w₀, mem_sup_right (mem_zpowers w₀)⟩ : ↥Q) ∈ B₀.subgroupOf Q := by
+    have h1 : (⟨w₀, Subgroup.mem_sup_right (mem_zpowers w₀)⟩ : ↥Q) ∈ B₀.subgroupOf Q := by
       rw [htop]
       exact mem_top _
     exact mem_subgroupOf.mp h1
   have : Group.IsNilpotent ↥Q := hQ2.isNilpotent
-  obtain ⟨w, hwN, hwB⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨w, hwN, hwB⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent (G := ↥Q) (B₀.subgroupOf Q) hlt)
   rw [← subgroupOf_normalizer_eq (le_sup_left : B₀ ≤ Q)] at hwN
   have hwN' : (w : X) ∈ normalizer (B₀ : Set X) := mem_subgroupOf.mp hwN
@@ -432,7 +393,7 @@ private theorem psi_mem_secB0 {M : Subgroup X} (hMC : M ≤ centralizer ({c.b} :
       rw [show l⁻¹ * (w : X)⁻¹ * l * w = l⁻¹ * ((w : X)⁻¹ * l * w) by group]
       exact mul_mem (inv_mem hl) h3
     have hLON : L ≤ normalizer (((pPrimeCore 2 ↥M).map M.subtype : Subgroup X) : Set X) :=
-      fun x hx => UnbalancedGS.normalizer_le_normalizer_map_of_characteristic M
+      fun x hx => normalizer_le_normalizer_map_characteristic M
         (pPrimeCore 2 ↥M) (le_normalizer (hLM hx))
     exact UnbalancedGS.inf_le_map_pPrimeCore_two hLON
       (UnbalancedGS.odd_card_map_pPrimeCore_two M) (mem_inf.mpr ⟨h2, h1⟩)
@@ -453,13 +414,13 @@ private theorem psi_false (hS : SchreierFor Blueprint.Catalog) (hQ : CFQPUJ6Thre
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hdd : d * d = 1 := by rw [← pow_two, ← hd2, pow_orderOf_eq_one]
   have hd2' : IsPGroup 2 (zpowers d) :=
-    Pump516.isPGroup_zpowers_of_pow ⟨1, by rw [pow_one, pow_two, hdd]⟩
+    LocalAnalysis.GLTheoremB.MovingAround.AltFacts2.isPGroup_zpowers_two ⟨1, by rw [pow_one, pow_two, hdd]⟩
   obtain ⟨hcorr, -, hsup⟩ := UnbalancedGS.gsIsoCorr_iff_sup.mp hLd
   obtain ⟨-, -, -, -, -, hLdC, hLdpc, -⟩ := hcorr
   obtain ⟨hJEle, hJEpc, hJEcard, hJEJb, hJEd⟩ := c.psi_JE hq3 hdP
   set JE := GSLit.fixedLayer c.s.h.J (zpowers c.b ⊔ zpowers d)
   set Jd := UnbalancedGS.gsFixedLayer c.s.h.J d
-  have hJEns := A10T.not_isSolvable_of_isQuasisimple
+  have hJEns := GH74.GLS.Stage2.Signalizer.Odd87.hat_not_isSolvable_of_isQuasisimple
     (A10T.isQuasisimple_of_isPComponent hJEle hJEpc)
   have hJEb : JE ≤ centralizer ({c.b} : Set X) := fun x hx =>
     (mem_inf.mp (mem_inf.mp (hJEle hx)).2).1
@@ -504,7 +465,7 @@ private theorem psi_false (hS : SchreierFor Blueprint.Catalog) (hQ : CFQPUJ6Thre
   have hℓ2 : orderOf ℓ = 2 := by
     refine orderOf_eq_prime (by rw [pow_two, hℓℓ]) fun h => ?_
     have hR : IsPGroup 2 (zpowers (⟨c.s.h.a * c.b, hLM c.ab_mem_Lay⟩ : ↥M)) :=
-      Pump516.isPGroup_zpowers_of_pow ⟨1, by rw [pow_one, pow_two, hab2]⟩
+      LocalAnalysis.GLTheoremB.MovingAround.AltFacts2.isPGroup_zpowers_two ⟨1, by rw [pow_one, pow_two, hab2]⟩
     have h1 := OddQuot.injOn_of_isPGroup hR (mem_zpowers _) (one_mem _)
       (h.trans (map_one π).symm)
     exact c.ab_ne_one (congrArg Subtype.val h1)
@@ -535,7 +496,7 @@ private theorem psi_false (hS : SchreierFor Blueprint.Catalog) (hQ : CFQPUJ6Thre
     have hdK : d ∈ coreActionKernel M := Eight.mem_ker_oddBarAction.mp
       (show (⟨d, hdN⟩ : normalizer (M : Set X)) ∈ (Eight.oddBarAction M).ker from
         MonoidHom.mem_ker.mpr h1)
-    exact hdnot (mem_sup_right (c.psi_mem_secB0 hMC hMpc hLM eM hdP hdK))
+    exact hdnot (Subgroup.mem_sup_right (c.psi_mem_secB0 hMC hMpc hLM eM hdP hdK))
   ·
     have hbN : c.b ∈ normalizer (M : Set X) := centralizer_le_normalizer _
       (mem_centralizer_iff.mpr fun m hm => mem_centralizer_singleton_iff.mp (hMC hm))
@@ -568,7 +529,7 @@ private theorem psi_false (hS : SchreierFor Blueprint.Catalog) (hQ : CFQPUJ6Thre
     apply hdnot
     have h2 : d = c.s.h.a⁻¹ * (c.s.h.a * d) := by group
     rw [h2]
-    exact mul_mem (mem_sup_left (inv_mem (mem_zpowers _))) (mem_sup_right hadB)
+    exact mul_mem (Subgroup.mem_sup_left (inv_mem (mem_zpowers _))) (Subgroup.mem_sup_right hadB)
 
 end Eight2.CtxA0
 

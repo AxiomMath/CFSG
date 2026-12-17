@@ -2,6 +2,9 @@ module
 
 public import CFSG.Walter.ReeOrder.JT.Section4D
 public import CFSG.Walter.ReeOrder.JT.Section4B
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,11 +15,6 @@ open scoped IsMulCommutative Pointwise
 section IndexTwo
 
 variable {X : Type*} [Group X] {N M : Subgroup X}
-
-theorem mul_mem_iff_of_relIndex_two (hMi : (M.subgroupOf N).index = 2) {a b : X} (ha : a ∈ N)
-    (hb : b ∈ N) : a * b ∈ M ↔ (a ∈ M ↔ b ∈ M) := by
-  have := Subgroup.mul_mem_iff_of_index_two hMi (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)
-  simpa [Subgroup.mem_subgroupOf] using this
 
 theorem mem_of_relIndex_two_of_odd [Finite X] (hMi : (M.subgroupOf N).index = 2) {x : X}
     (hxN : x ∈ N) (hx : Odd (orderOf x)) : x ∈ M := by
@@ -29,20 +27,6 @@ theorem mem_of_relIndex_two_of_odd [Finite X] (hMi : (M.subgroupOf N).index = 2)
       pow_orderOf_eq_one, one_mul]
   rw [this]
   exact M.pow_mem hsq _
-
-theorem conj_mem_centralizer_of_mem_normalizer {V : Subgroup X} {g : X}
-    (hg : g ∈ Subgroup.normalizer (V : Set X)) {y : X}
-    (hy : y ∈ Subgroup.centralizer (V : Set X)) :
-    g * y * g⁻¹ ∈ Subgroup.centralizer (V : Set X) := by
-  rw [Subgroup.mem_centralizer_iff] at hy ⊢
-  intro z hz
-  have hz' : g⁻¹ * z * g ∈ V := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) z).mp hz
-    simpa using this
-  have := hy _ hz'
-  calc z * (g * y * g⁻¹) = g * ((g⁻¹ * z * g) * y) * g⁻¹ := by group
-    _ = g * (y * (g⁻¹ * z * g)) * g⁻¹ := by rw [this]
-    _ = g * y * g⁻¹ * z := by group
 
 end IndexTwo
 
@@ -155,7 +139,7 @@ theorem card_eq
     obtain ⟨k, hk, hMk⟩ := d.card_eq hp hRQ
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv, d.card_S_inf hp hRQ,
       hMk, show 4 = 2 ^ 2 by norm_num, Nat.factorization_mul (by norm_num) (by
-        rintro rfl; exact absurd hk (by decide)), Finsupp.add_apply,
+        rintro rfl; exact absurd hk (by decide)), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (fun h2 => (Nat.not_even_iff_odd.mpr hk)
         (even_iff_two_dvd.mpr h2))]
@@ -181,7 +165,7 @@ theorem exists_mem_normalizer_not_centralizer
       Subgroup.centralizer ((V' : Subgroup d.M) : Set d.M) := by
     intro n hn
     have hnN : (n : G) ∈ Subgroup.normalizer (V : Set G) := by
-      refine mem_normalizer_of_conj_mem fun v hv => ?_
+      refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun v hv => ?_
       have := (Subgroup.mem_normalizer_iff.mp hn ⟨v, hv.2⟩).mp ((hV'V _).mpr hv)
       rw [hV'V] at this
       exact this
@@ -298,7 +282,7 @@ theorem pow_three_mem_centralizer
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     exact ⟨d.M.mul_mem (d.M.mul_mem g.2.1 hx.1) (d.M.inv_mem g.2.1),
-      conj_mem_centralizer_of_mem_normalizer g.2.2 hx.2⟩
+      centralizer_normalized g.2.2 hx.2⟩
   have := Subgroup.pow_index_mem (A.subgroupOf B) (⟨m, hmM, hmN⟩ : B)
   rw [← Subgroup.relIndex, h3, Subgroup.mem_subgroupOf] at this
   exact this.2
@@ -377,7 +361,7 @@ theorem S_inf_eq_T
     rw [Nat.card_prod, hV.card_four, c.four.card_four, h.card_sylow hp c.S c.t_mem_S] at this
     omega
   have hu2 : orderOf u = 2 := orderOf_eq_prime
-    (by rw [pow_two]; exact mul_self_of_isKleinFour' hV huV) hu1
+    (by rw [pow_two]; exact mul_self_of_isKleinFour hV huV) hu1
   have hVR : V ≤ (c.S : Subgroup G) ⊓ Subgroup.centralizer (R : Set G) := by
     intro v hv
     refine ⟨hv.1, ?_⟩
@@ -385,7 +369,7 @@ theorem S_inf_eq_T
     by_cases hv1 : v = 1
     · rw [hv1]; exact Subgroup.one_mem _
     have hv2 : orderOf v = 2 := orderOf_eq_prime
-      (by rw [pow_two]; exact mul_self_of_isKleinFour' hV hv) hv1
+      (by rw [pow_two]; exact mul_self_of_isKleinFour hV hv) hv1
     obtain ⟨g, hgM, hg⟩ := d.exists_conj_of_orderOf_eq_two hp hRQ huV.2 hv.2 hu2 hv2
     rw [← hg, Subgroup.mem_centralizer_iff]
     intro x hx

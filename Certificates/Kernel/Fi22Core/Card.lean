@@ -46,17 +46,6 @@ theorem card_closure_le (P : TauCeti.GroupPresentation) [Finite (PresentedGroup 
     exact ⟨PresentedGroup.of ⟨g, hg⟩, PresentedGroup.toGroup.of hr⟩
   exact (Subgroup.card_le_of_le hle).trans (Nat.card_le_card_of_surjective _ φ.rangeRestrict_surjective)
 
-theorem actN_prod {n : Nat} (ps : List (Equiv.Perm (Fin n))) (x : Nat) :
-    actN ps.prod x = ps.foldr (fun p y => actN p y) x := by
-  induction ps with
-  | nil => rw [List.prod_nil, actN_one, List.foldr_nil]
-  | cons p ps ih => rw [List.prod_cons, actN_mul, ih, List.foldr_cons]
-
-theorem perm_ext {n : Nat} {g h : Equiv.Perm (Fin n)} (e : ∀ x < n, actN g x = actN h x) : g = h := by
-  ext x
-  have := e x x.isLt
-  rwa [actN_of_lt _ x.isLt, actN_of_lt _ x.isLt] at this
-
 theorem permOfT_act {n : Nat} {t : Table} {f : Nat → Nat} (ht : TR n t f)
     (hinj : ∀ x < n, ∀ y < n, f x = f y → x = y) {x : Nat} (hx : x < n) : actN (permOfT n t) x = f x := by
   rw [actN_of_lt _ hx, permOfT_val (fun y hy => by rw [(ht.2 y hy).1]; exact (ht.2 y hy).2)
@@ -134,7 +123,7 @@ theorem word_act (w : List (ℕ × Bool)) {y : Nat} (hy : y < 3510) :
   | cons l w ih =>
     rw [List.foldr_cons, ih.1]
     change _ = strictN (wordAt w y) (fun y => appL l y) ∧ strictN (wordAt w y) (fun y => appL l y) < 3510
-    rw [Raw.Orb.strictN_eq]
+    rw [QMdlK.strictN_q]
     exact appL_act l ih.2
 
 theorem rel_fix {r : Nat} (hr : r < 13) {y : Nat} (hy : y < 3510) :
@@ -192,7 +181,7 @@ theorem sB_mem : sB ∈ HG := by
   norm_num
 
 theorem TR_act {n : Nat} {t : Table} {f : Nat → Nat} {σ : Equiv.Perm (Fin n)} (ht : TR n t f)
-    (h : ∀ x < n, f x = actN σ x) : TR n t (actN σ) := TR_congr ht h
+    (h : ∀ x < n, f x = actN σ x) : TR n t (actN σ) := CFSG.KC.Co2Eleven.Snd.tr_congr ht h
 
 theorem gen_mem (z : Int) : ∃ σ ∈ HG, TR 3510 (genTables orbL z) (actN σ) := by
   have hg := CertificateChecks.KernelFi22.Letters.gen_ok
@@ -212,7 +201,7 @@ theorem word_mem (w : List Int) :
     TR 3510 (wordT 3510 (genTables orbL) w) (actN (w.map gperm).prod) ∧ (w.map gperm).prod ∈ HG := by
   have hT := wordT_TR (n := 3510) (by norm_num) (gens := genTables orbL)
     (G := fun z => actN (gperm z)) w fun z _ => (gen_mem z).choose_spec.2
-  refine ⟨TR_congr hT fun x _ => ?_, list_prod_mem fun σ hσ => ?_⟩
+  refine ⟨CFSG.KC.Co2Eleven.Snd.tr_congr hT fun x _ => ?_, list_prod_mem fun σ hσ => ?_⟩
   · rw [actN_prod, List.foldr_map]
   · obtain ⟨z, -, rfl⟩ := List.mem_map.1 hσ
     exact (gen_mem z).choose_spec.1

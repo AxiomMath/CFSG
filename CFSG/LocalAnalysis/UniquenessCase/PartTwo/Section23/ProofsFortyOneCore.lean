@@ -17,16 +17,6 @@ variable {G : Type} [Group G] [Finite G]
 namespace Ctx23L
 
 omit [Finite G] in
-private theorem conj_pow_eq_inv_pow {t y : G} (h : t * y * t⁻¹ = y⁻¹) (k : ℕ) :
-    t * y ^ k * t⁻¹ = (y ^ k)⁻¹ := by
-  have hc : MulAut.conj t y = y⁻¹ := by
-    simpa only [MulAut.conj_apply] using h
-  calc t * y ^ k * t⁻¹ = (MulAut.conj t) (y ^ k) := by simp only [MulAut.conj_apply]
-    _ = ((MulAut.conj t) y) ^ k := map_pow _ _ _
-    _ = (y⁻¹) ^ k := by rw [hc]
-    _ = (y ^ k)⁻¹ := inv_pow y k
-
-omit [Finite G] in
 private theorem map_normalizerMonoidHom_subgroupOf {E K : Subgroup G} {m : G}
     (hmE : m ∈ Subgroup.normalizer (E : Set G))
     (hmK : m ∈ Subgroup.normalizer (K : Set G)) :
@@ -191,7 +181,7 @@ private theorem quadratic_fixed {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D C
     (h40 : S23_40 D Ch) (h1930 : H1930 D) (hneq : ⁅X.W, X.F⁆ ≠ ⊥) {e v w : G}
     (heE : e ∈ c.E) (hvW : v ∈ X.W) (hwW : w ∈ X.W) :
     w * (e * v * e⁻¹ * v⁻¹) * w⁻¹ = e * v * e⁻¹ * v⁻¹ := by
-  have hquad := s2341_quadratic X h4 h23 h39 h40 h1930 hneq
+  have hquad := commutator_commutator_E_W_eq_bot X h4 h23 h39 h40 h1930 hneq
   have hcent : ⁅c.E, X.W⁆ ≤ Subgroup.centralizer (X.W : Set G) := by
     rwa [Subgroup.commutator_eq_bot_iff_le_centralizer] at hquad
   have hmem : e * v * e⁻¹ * v⁻¹ ∈ ⁅c.E, X.W⁆ :=
@@ -580,17 +570,6 @@ private theorem exists_mem_Zh_commutator_mem_Z_of_not_mem {D : Data G} {Ch : Cho
     (hM_E := hM_E) (hM_Z := hM_Z) hxM Cq hCq hCindex
 
 omit [Finite G] in
-private theorem conj_pow_eq_of_conj_eq {x z : G} (h : x * z * x⁻¹ = z) (k : ℕ) :
-    x * z ^ k * x⁻¹ = z ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    calc x * z ^ (k + 1) * x⁻¹ = (x * z ^ k * x⁻¹) * (x * z * x⁻¹) := by
-          rw [pow_succ]; group
-      _ = z ^ k * z := by rw [ih, h]
-      _ = z ^ (k + 1) := by rw [pow_succ]
-
-omit [Finite G] in
 private theorem pow_conj_eq_mul_pow {x y z : G} (_hzy : z * y = y * z)
     (hxyeq : x * y * x⁻¹ = y * z) (hxzeq : x * z * x⁻¹ = z) (k : ℕ) :
     x ^ k * y * (x ^ k)⁻¹ = y * z ^ k := by
@@ -601,7 +580,7 @@ private theorem pow_conj_eq_mul_pow {x y z : G} (_hzy : z * y = y * z)
         = x * (x ^ k * y * (x ^ k)⁻¹) * x⁻¹ := by group
       _ = x * (y * z ^ k) * x⁻¹ := by rw [ih]
       _ = (x * y * x⁻¹) * (x * z ^ k * x⁻¹) := by group
-      _ = (y * z) * z ^ k := by rw [hxyeq, conj_pow_eq_of_conj_eq hxzeq]
+      _ = (y * z) * z ^ k := by rw [hxyeq, AGL81C.conj_pow_eq_of_conj_eq hxzeq]
       _ = y * z ^ (k + 1) := by rw [pow_succ]; group
 
 omit [Finite G] in
@@ -622,7 +601,7 @@ private theorem commute_of_commutator_mem_Z {D : Data G} {Ch : Choice2011 G}
   classical
   set z : G := x * y * x⁻¹ * y⁻¹ with hzdef
   have hzE : z ∈ c.E :=
-    (uc22p22v_le_conjClosure D.M c.V) (uc22p22v_le_conjClosure c.N D.Z hzZ)
+    (InS3.Campbell340.le_conjClosure_self D.M c.V) (InS3.Campbell340.le_conjClosure_self c.N D.Z hzZ)
   have hzy : z * y = y * z := by
     have hEcomm := c.isMulCommutative_E h39 h1930
     exact congrArg Subtype.val (hEcomm.is_comm.comm ⟨z, hzE⟩ ⟨y, hyE⟩)
@@ -751,23 +730,6 @@ theorem s2341_core {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch}
     exact Subgroup.mul_mem _ hxvO hvO
   exact hx1 (eq_one_of_inv_sq_mem_conj_pCore X h1930 hxodd hx2O)
 
-private theorem pCoreOf_le_centModE {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch}
-    (h4 : S23_4 D Ch) (h39 : S23_39 D Ch) (h1930 : H1930 D) :
-    CFSG.Open.pCoreOf 2 D.M ≤ centModE D Ch c := by
-  intro m hm
-  have hMZ : D.M ≤ Subgroup.normalizer (D.Z : Set G) := by
-    rw [← (h4 h1930 c).1]
-    exact (h4 h1930 c).2.2
-  refine ⟨CFSG.openPCoreOf_le 2 D.M hm, hMZ (CFSG.openPCoreOf_le 2 D.M hm), ?_⟩
-  intro e he
-  have hmem : ⁅e, m⁆ ∈ D.Z :=
-    (h39 h1930 c).2.2.1 (Subgroup.commutator_mem_commutator he hm)
-  have hinv := D.Z.inv_mem hmem
-  have h1 : ⁅e, m⁆⁻¹ = m * e * m⁻¹ * e⁻¹ := by
-    rw [commutatorElement_def]
-    group
-  rwa [h1] at hinv
-
 omit [Finite G] in
 private theorem conj_lift_eq_inv {x0 v : G} (hv2 : v * v = 1) :
     v * (x0⁻¹ * v * x0 * v) * v⁻¹ = (x0⁻¹ * v * x0 * v)⁻¹ := by
@@ -836,7 +798,7 @@ private theorem noOddInverted_oddPart {D : Data G} {Ch : Choice2011 G} {c : Ctx2
         Nat.mul_div_cancel_left _ (pow_pos (by norm_num) a)]
     rwa [hx'ord]
   have hx'inv : (v : G) * x' * (v : G)⁻¹ = x'⁻¹ := by
-    have := conj_pow_eq_inv_pow hvy0 (2 ^ a)
+    have := conj_pow_eq_inv hvy0 (2 ^ a)
     simpa [x'] using this
   have hx'π : π ⟨x', hx'M⟩ = (x ^ (2 ^ (a + 1)))⁻¹ := by
     have h1 : (⟨x', hx'M⟩ : ↥D.M) = ⟨y0, hy0M⟩ ^ (2 ^ a) := Subtype.ext rfl
@@ -875,7 +837,7 @@ private theorem noOddInverted_centModE {D : Data G} {Ch : Choice2011 G} {c : Ctx
     group
   have hgp : g ∈ CFSG.pCore 2 ↥D.M := (QuotientGroup.eq_one_iff g).mp hgπ
   have hgOpen : (g : G) ∈ CFSG.Open.pCoreOf 2 D.M :=
-    (CFSG.mem_openPCoreOf_iff g).mpr hgp
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff g).mpr hgp
   exact pCoreOf_le_centModE h4 h39 h1930 hgOpen
 
 theorem noOddInverted {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch}

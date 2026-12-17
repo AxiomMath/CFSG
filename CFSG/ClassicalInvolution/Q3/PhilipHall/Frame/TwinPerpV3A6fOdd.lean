@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6fL2
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6dOdd
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -60,14 +61,14 @@ include Z in
 theorem oddCoreOf_L_eq_bot : oddCoreOf (ae6L Ω[R] t (tauE t y) (xE t y h)) = ⊥ := by
   classical
   have hd := Z.C.H.ex.1.datum
-  have hinv := conjInvariant_conjClass (tightCore R)
+  have hinv := Asc77.conjInvariant_conjClass (tightCore R)
   set L : Subgroup Y := ae6L Ω[R] t (tauE t y) (xE t y h) with hLdef
   set N : Subgroup Y := oddCoreOf L with hN
   have hNodd : Odd (Nat.card N) := Balance.odd_card_oddCoreIn L
   have hNL : N ≤ L := oddCoreOf_le_self L
   have hNnormL : ∀ g ∈ L, ∀ x ∈ N, g * x * g⁻¹ ∈ N := fun g hg x hx =>
     Balance.conj_mem_oddCoreIn hg hx
-  have hE2 : IsPGroup 2 ↥(e3 t y h) := A6d.isPGroup_two_of_sq_eq_one Z.hE.2
+  have hE2 : IsPGroup 2 ↥(e3 t y h) := isPGroup_two_of_sq Z.hE.2
   have hNE : ∀ x ∈ N, ∀ e ∈ e3 t y h, x * e = e * x := fun x hx =>
     A6b.comm_of_odd_of_le_two hNodd hE2 le_rfl hx
       (fun q hq => (Subgroup.mem_normalizer_iff.mp (L_le_normalizer Z (hNL hx)) q).mp hq)
@@ -138,7 +139,7 @@ theorem oddCoreOf_L_eq_bot : oddCoreOf (ae6L Ω[R] t (tauE t y) (xE t y h)) = �
     Asc77.mem_normalizer_iff_conjSub_eq.mpr (hNnormC₁ g hg)
   have hNO : N ≤ oddCoreOf C₁ := Balance.le_oddCoreIn_of_normalizes hNC₁ hNn hNodd
   have hOle : oddCoreOf C₁ ≤ oddCoreOf Ct :=
-    TwinDisc.oddCoreOf_le_of_normalizes inf_le_left hC₁norm
+    T8.oddCoreOf_le_oddCoreOf_of_normalized inf_le_left hC₁norm
   have hOCt : oddCoreOf Ct = ⊥ := by
     show (classicalInvolutionOddCore ↥Ct).map Ct.subtype = ⊥
     rw [Z.C.H.oddC]

@@ -2,6 +2,10 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -44,26 +48,6 @@ theorem uniGL_inv (a b c : K) : (uniGL a b c)⁻¹ = uniGL (-a) (-b) (a * b - c)
   rw [uniGL_mul, ← uniGL_zero]
   congr 1 <;> ring
 
-theorem eq_one_of_mul_self [CharP K 2] {ν : K} (h : ν * ν = 1) : ν = 1 := by
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have : (ν - 1) ^ 2 = 0 := by linear_combination h + (1 - ν) * h2
-  exact sub_eq_zero.mp (pow_eq_zero_iff (two_ne_zero) |>.mp this)
-
-theorem scalar_mem_center (ν : Kˣ) :
-    Matrix.GeneralLinearGroup.scalar (Fin 3) ν ∈ Subgroup.center (GL (Fin 3) K) := by
-  rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
-  exact ⟨ν, rfl⟩
-
-theorem scalar_comm (ν : Kˣ) (g : GL (Fin 3) K) :
-    g * Matrix.GeneralLinearGroup.scalar (Fin 3) ν =
-      Matrix.GeneralLinearGroup.scalar (Fin 3) ν * g :=
-  Subgroup.mem_center_iff.mp (scalar_mem_center ν) g
-
-theorem scalar_eq_one {ν : Kˣ} (h : Matrix.GeneralLinearGroup.scalar (Fin 3) ν = 1) : ν = 1 := by
-  have := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 0 0) h
-  simp at this
-  exact this
-
 theorem eq_one_of_conj_sq [CharP K 2] {a b : GL (Fin 3) K} (ha : a * a = 1) {ν : Kˣ}
     (h : b * a * b⁻¹ = a * Matrix.GeneralLinearGroup.scalar (Fin 3) ν) : ν = 1 := by
   have h1 : (b * a * b⁻¹) * (b * a * b⁻¹) = 1 := by
@@ -78,21 +62,13 @@ theorem eq_one_of_conj_sq [CharP K 2] {a b : GL (Fin 3) K} (ha : a * a = 1) {ν 
         = a * (Matrix.GeneralLinearGroup.scalar (Fin 3) ν * a) *
             Matrix.GeneralLinearGroup.scalar (Fin 3) ν := by group
       _ = a * (a * Matrix.GeneralLinearGroup.scalar (Fin 3) ν) *
-            Matrix.GeneralLinearGroup.scalar (Fin 3) ν := by rw [← scalar_comm ν a]
+            Matrix.GeneralLinearGroup.scalar (Fin 3) ν := by rw [← glScalar_comm ν a]
       _ = (a * a) * (Matrix.GeneralLinearGroup.scalar (Fin 3) ν *
             Matrix.GeneralLinearGroup.scalar (Fin 3) ν) := by group
       _ = Matrix.GeneralLinearGroup.scalar (Fin 3) (ν * ν) := by rw [ha, one_mul, map_mul]
   rw [h2] at h1
-  have h3 := scalar_eq_one h1
-  exact Units.ext (eq_one_of_mul_self (congrArg Units.val h3))
-
-theorem exists_sq_eq [Finite K] [CharP K 2] (κ : Kˣ) : ∃ ρ : Kˣ, ρ * ρ = κ := by
-  have hK : ringChar K = 2 := ringChar.eq K 2
-  obtain ⟨r, hr⟩ := FiniteField.isSquare_of_char_two hK (κ : K)
-  have hr0 : r ≠ 0 := by
-    rintro rfl
-    exact κ.ne_zero (by simp at hr)
-  exact ⟨Units.mk0 r hr0, Units.ext (by simpa using hr.symm)⟩
+  have h3 := eq_one_of_scalar_eq_one h1
+  exact Units.ext (Census.eq_one_of_mul_self_eq_one (congrArg Units.val h3))
 
 theorem exists_sq_one_lift [Finite K] [CharP K 2] {b : GL (Fin 3) K}
     (h : Matrix.ProjGenLinGroup.mk b * Matrix.ProjGenLinGroup.mk b = 1) :
@@ -101,12 +77,12 @@ theorem exists_sq_one_lift [Finite K] [CharP K 2] {b : GL (Fin 3) K}
   have h1 : Matrix.ProjGenLinGroup.mk (b * b) = 1 := by rwa [map_mul]
   rw [Matrix.ProjGenLinGroup.mk_eq_one, Matrix.GeneralLinearGroup.center_eq_range_scalar] at h1
   obtain ⟨μ, hμ⟩ := h1
-  obtain ⟨ρ, hρ⟩ := exists_sq_eq μ
+  obtain ⟨ρ, hρ⟩ := exists_sq_eq_unit μ
   refine ⟨b * Matrix.GeneralLinearGroup.scalar (Fin 3) ρ⁻¹, ?_, ?_⟩
   · rw [map_mul, Matrix.ProjGenLinGroup.mk_scalar, mul_one]
   · have hs : ∀ g : GL (Fin 3) K,
         g * Matrix.GeneralLinearGroup.scalar (Fin 3) ρ⁻¹ =
-          Matrix.GeneralLinearGroup.scalar (Fin 3) ρ⁻¹ * g := fun g => scalar_comm _ g
+          Matrix.GeneralLinearGroup.scalar (Fin 3) ρ⁻¹ * g := fun g => glScalar_comm _ g
     calc b * Matrix.GeneralLinearGroup.scalar (Fin 3) ρ⁻¹ *
           (b * Matrix.GeneralLinearGroup.scalar (Fin 3) ρ⁻¹)
         = b * (Matrix.GeneralLinearGroup.scalar (Fin 3) ρ⁻¹ * b) *
@@ -168,11 +144,11 @@ theorem eq_uniGL_of_comm [CharP K 2] {D b : GL (Fin 3) K} {e₀ : K} (he₀ : e�
   have e11 := congrFun (congrFun hb' 1) 1
   simp [Matrix.mul_apply, Fin.sum_univ_three] at e00 e11
   have h00 : (b : Matrix (Fin 3) (Fin 3) K) 0 0 = 1 := by
-    apply eq_one_of_mul_self
+    apply Census.eq_one_of_mul_self_eq_one
     rw [h01, h02, h10, h20] at e00
     linear_combination e00
   have h11 : (b : Matrix (Fin 3) (Fin 3) K) 1 1 = 1 := by
-    apply eq_one_of_mul_self
+    apply Census.eq_one_of_mul_self_eq_one
     rw [h10, h21] at e11
     linear_combination e11
   refine ⟨(b : Matrix (Fin 3) (Fin 3) K) 1 2, ?_⟩
@@ -236,7 +212,7 @@ theorem exists_basis_change [CharP K 2] {D a : GL (Fin 3) K} {e₀ : K} (he₀ :
   simp [Matrix.mul_apply, Fin.sum_univ_three] at e00 e11 e12 e21 e22
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   have h00 : (a : Matrix (Fin 3) (Fin 3) K) 0 0 = 1 := by
-    apply eq_one_of_mul_self
+    apply Census.eq_one_of_mul_self_eq_one
     rw [h01, h02, h10, h20] at e00
     linear_combination e00
   rw [h10] at e11 e12
@@ -244,11 +220,11 @@ theorem exists_basis_change [CharP K 2] {D a : GL (Fin 3) K} {e₀ : K} (he₀ :
   by_cases hr : (a : Matrix (Fin 3) (Fin 3) K) 2 1 = 0
   ·
     have ha11 : (a : Matrix (Fin 3) (Fin 3) K) 1 1 = 1 := by
-      apply eq_one_of_mul_self
+      apply Census.eq_one_of_mul_self_eq_one
       rw [hr] at e11
       linear_combination e11
     have ha22 : (a : Matrix (Fin 3) (Fin 3) K) 2 2 = 1 := by
-      apply eq_one_of_mul_self
+      apply Census.eq_one_of_mul_self_eq_one
       rw [hr] at e22
       linear_combination e22
     have hq : (a : Matrix (Fin 3) (Fin 3) K) 1 2 ≠ 0 := by

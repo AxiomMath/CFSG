@@ -229,7 +229,7 @@ theorem shape_commute' [Finite G] {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
           · exact ⟨hRa, hRaS⟩
           · exact ⟨hRb, hRbS⟩) hsupp hc hcd
       rwa [sSup_pair] at this
-    rw [TwinThmEW.orb4_conjSub_inf, hP, hWn c hc]
+    rw [T3CII.late_conjSub_infE, hP, hWn c hc]
   · intro w hw hww _
     exact orb4_commute_AD hΩ S hKa hKb hKab hRa hRb hRaK hRbK hRaS hRbS hza hzb hua hu4 hub hu'4 hz hz'
       (Subgroup.mem_inf.mp hw).1 (hWab _ (Subgroup.mem_inf.mp hw).2 u huW)

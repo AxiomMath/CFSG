@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHe
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatRu
 public import CFSG.Blueprint.NativeSporadic
 import all CFSG.Blueprint.NativeSporadic
+import Certificates.Kernel.RuDc.Facts
 
 public section
 
@@ -62,13 +63,13 @@ theorem hasInvPair_HS :
 theorem asc86bClauseB_HS :
     Asc86bClauseB .HS :=
   @asc86bClauseB_of_hasInvPair .HS (CFSG.Sporadic.SmallF2.J CFSG.Sporadic.HS.Native.hsData)
-    inferInstance inferInstance (CFSG.Sporadic.SmallF2.seedEquiv HS.hs_facts.toBaseFacts)
+    inferInstance inferInstance (CFSG.Sporadic.SmallF2.seedEquiv CFSG.Sporadic.HS.hsFacts.toBaseFacts)
     hasInvPair_HS
 
 theorem hasInvPair_Ru :
     HasInvPair (CFSG.Sporadic.SmallF2.J CFSG.Sporadic.Ru.Native.ruData) := by
   refine hasInvPair_of_list (L := #[1, 15, 21, 3, 3]) (N := 8906625) (k := 14) Ru.ru_S_sylow
-    Ru.ru_complete (fun j _ => Ru.ruCtx.S_le_Y j) (fun j hj => ?_) (by rw [Ru.ru_card]; ring)
+    Ru.ru_complete (fun j _ => Ru.ruCtx.S_le_Y j) (fun j hj => ?_) (by rw [RuK.ru_card]; ring)
     (a := 1) (b := 2) (by decide +kernel)
   rw [Ru.ru_member_card j hj]
   norm_num
@@ -76,7 +77,7 @@ theorem hasInvPair_Ru :
 theorem asc86bClauseB_Ru :
     Asc86bClauseB .Ru :=
   @asc86bClauseB_of_hasInvPair .Ru (CFSG.Sporadic.SmallF2.J CFSG.Sporadic.Ru.Native.ruData)
-    inferInstance inferInstance (CFSG.Sporadic.SmallF2.seedEquiv Ru.ru_facts.toBaseFacts)
+    inferInstance inferInstance (CFSG.Sporadic.SmallF2.seedEquiv CFSG.Sporadic.Ru.ruFacts.toBaseFacts)
     hasInvPair_Ru
 
 theorem hasInvPair_He :
@@ -90,7 +91,7 @@ theorem hasInvPair_He :
     absurd ((He.he_Y_le_iff hHe (by norm_num) (by norm_num)).mp h) (by decide)
   refine hasInvPair_of_list_meet (L := #[1, 3, 9, 135, 135, 9, 3, 21, 3, 9, 3]) (N := 3935925)
     (k := 10) (He.he_S_sylow hHe) (He.he_complete hHe) (fun j _ => (He.heCtx hHe).S_le_Y j)
-    (fun j hj => ?_) (by rw [He.he_card]; ring) (a := 7) (c := 3) (d := 4) (by decide +kernel)
+    (fun j hj => ?_) (by rw [KD.HeDc.he_card]; ring) (a := 7) (c := 3) (d := 4) (by decide +kernel)
     h23 h24 h27
   rw [He.he_member_card hHe j hj]
   norm_num

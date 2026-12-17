@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62zH2Local
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62zH2Plane
 import CFSG.HardMathSupport.Timmesfeld.Proving.ElemAbelianSubgroup
 import CFSG.LocalAnalysis.GLTheoremB.BaseCase
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62zH1XProject
 
 public section
 
@@ -32,13 +34,13 @@ theorem k631b_round1 (hInn : KFactInnerAction) {f : ℕ} {E F : Subgroup G}
   have hf1 : 1 < f := hf.one_lt
   have : Fact f.Prime := ⟨hf⟩
   have hUe : IsElemAbelian f U :=
-    CFSG.HardMathSupport.Timmesfeld.Proving.isElemAbelian_of_le ctx.elem hUF
+    IsElemAbelian.mono ctx.elem hUF
   obtain ⟨u, huU, hu1, Y, hY1, hY2, hYu, hUY, hYU⟩ :=
     k631b_plane_Y hchar hf ctx.ne_two ht ht1 hUt hUe hU2
   have huF : u ∈ F := hUF huU
   have hL := k631b_layerHyp ctx hKG hrank huF hu1
   obtain ⟨J₁, hJ₁, Y₁, hY₁1, hY₁2, ⟨e, heQJ, he1, heY⟩, hTY⟩ :=
-    k631_project hInn hL hYu hY2 hY1 (hUF.trans ctx.le) hUY hYU
+    k631a_project hInn hL hYu hY2 hY1 (hUF.trans ctx.le) hUY hYU
   have hinfJT := k631_comp_triv_inf hL hJ₁
   have huT : u ∈ k631Triv (GLAPPrimeCoreOf f (centralizer ({u} : Set G))) J₁ :=
     k631b_mem_triv (CFSG.LocalAnalysis.GLTheoremB.le_normalizer_glaPPrimeCoreOf f _
@@ -49,7 +51,7 @@ theorem k631b_round1 (hInn : KFactInnerAction) {f : ℕ} {E F : Subgroup G}
     have huEQ : u ∈ E ⊓ k631Triv (GLAPPrimeCoreOf f (centralizer ({u} : Set G))) J₁ :=
       ⟨ctx.le huF, huT⟩
     refine CFSG.SectionRank.le_pRank hf1 (E := zpowers u)
-      (zpowers_le.mpr huEQ) (k631b_isElemAbelian_zpowers hu1') ?_
+      (zpowers_le.mpr huEQ) (GLTheoremA.idiag_elemAbelian_zpowers hu1') ?_
     rw [Nat.card_zpowers, orderOf_eq_prime hu1' hu1, pow_one]
   have hhi : CFSG.Open.pRank f
       (E ⊓ k631Triv (GLAPPrimeCoreOf f (centralizer ({u} : Set G))) J₁) ≤ 2 := by

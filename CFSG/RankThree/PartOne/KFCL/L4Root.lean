@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.KFCL.L4Derived
 public import CFSG.RankThree.PartOne.KFCL.Core
 public import CFSG.RankThree.PartOne.KFCL.L4Weyl
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,22 +14,11 @@ namespace CFSG.RankThree.PartOne.KFCL.L4
 open Matrix CFSG.RankThree.PartOne.KFCL.BlockSL
 open scoped MatrixGroups
 
-theorem exists_perm_pair {α : Type*} [DecidableEq α] {a b c d : α} (hab : a ≠ b) (hcd : c ≠ d) :
-    ∃ σ : Equiv.Perm α, σ a = c ∧ σ b = d := by
-  have hbc : Equiv.swap a c b ≠ c := by
-    intro h
-    have : Equiv.swap a c b = Equiv.swap a c a := by rw [h, Equiv.swap_apply_left]
-    exact hab (Equiv.injective _ this).symm
-  refine ⟨Equiv.swap (Equiv.swap a c b) d * Equiv.swap a c, ?_, ?_⟩
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
-    exact Equiv.swap_apply_of_ne_of_ne hbc.symm hcd
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
-
 theorem exists_perm_map_eq {s s' : Finset (Fin 4)} (hs : s.card = 2) (hs' : s'.card = 2) :
     ∃ σ : Equiv.Perm (Fin 4), s.map σ.toEmbedding = s' := by
   obtain ⟨a, b, hab, rfl⟩ := Finset.card_eq_two.1 hs
   obtain ⟨c, d, hcd, rfl⟩ := Finset.card_eq_two.1 hs'
-  obtain ⟨σ, h1, h2⟩ := exists_perm_pair hab hcd
+  obtain ⟨σ, h1, h2⟩ := exists_perm_two hab hcd
   exact ⟨σ, by simp [Finset.map_insert, h1, h2]⟩
 
 variable {K : Type} [Field K] [CharP K 2] {p : ℕ}
@@ -46,7 +38,7 @@ variable {K : Type} [Field K] [CharP K 2] {p : ℕ}
   block_le s := pairBlock_le_centralizer p s.1
   block_simple s N hN hnorm := by
     have := isSimpleGroup_pairBlock h4 s.2
-    exact eq_bot_or_eq_of_normal_subgroupOf _ N hN hnorm
+    exact normal_bot_or_eq _ N hN hnorm
   derived_le S hS _ := derived_le_std S hS
   weyl := by
     rintro _ ⟨σ, rfl⟩ s
@@ -65,7 +57,7 @@ theorem stdRoot_genBlocks (h4 : 4 ≤ Nat.card K) {ζ : K} (hζp : ζ ^ p = 1) (
     rw [← hgen] at h1
     simp only [Set.mem_empty_iff_false, iSup_false, iSup_bot, Subgroup.mem_bot] at h1
     have h2 := congrArg (fun g : SL(4, K) => g.1 0 1) h1
-    simp [SpecialLinearGroup.transvection_coe] at h2
+    simp at h2
   obtain ⟨r₀, hr₀⟩ := hne
   rw [Set.eq_univ_iff_forall]
   intro r'

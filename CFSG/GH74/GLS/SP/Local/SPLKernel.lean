@@ -62,7 +62,7 @@ theorem kernel_mem_zpowers_of_quasisimple {G : Type} [Group G] (K R Y : Subgroup
     {k : G} (hk : k ∈ K) (hkr : ∀ r ∈ R, k * r * k⁻¹ * r⁻¹ ∈ Y) :
     k ∈ Subgroup.zpowers z := by
   have := kernelModY_normal K R Y hKR hKY
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hK
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hK
       (kernelModY K R Y hKR hKY) with hle | htop
   · rw [← hcen]
     exact ⟨⟨k, hk⟩, hle hkr, rfl⟩

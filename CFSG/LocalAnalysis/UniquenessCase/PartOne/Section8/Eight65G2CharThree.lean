@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight65Assembly
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight65G2CharThreeSylow
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight65G2CharThreeTorus
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,7 +22,7 @@ theorem sylowCenterInverted_of_lieModel_g2_three
   let _ : Finite F := hFfin
   let U' : Subgroup ↥(adjointGroup .G2 F) :=
     (posUnipotent .G2 F).subgroupOf (adjointGroup .G2 F)
-  have hchar : CharP F 3 := charP_of_natCard_eq_pow Nat.prime_three hFcard
+  have hchar : CharP F 3 := Theorem82.ModelUnpack.charP_of_card_eq_pow Nat.prime_three hFcard
   have h3 : (3 : F) = 0 := by
     exact_mod_cast CharP.cast_eq_zero F 3
   have hQmem : ∀ y : Y, y ∈ (Q : Subgroup Y) ↔ ∃ v ∈ U', φ v = y := by

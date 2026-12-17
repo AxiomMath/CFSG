@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A5W1622h
 public import CFSG.Quasithin.EmptyFaithful.ModDGlue
 public import CFSG.Quasithin.H13.U3U33Fixed
+import CFSG.Shared.Certificates.Kernel.Misc.Coset.C8081
 
 public section
 
@@ -41,7 +42,7 @@ theorem false_of_g2Block
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hshort, hQ, hidx⟩ := hblk
-  have : Finite U33G := (CFSG.Quasithin.u33Pres_finite_card_le).1
+  have : Finite U33G := (CertificateChecks.KernelMiscCoset.C8081.card_le).1
   obtain ⟨P⟩ : Nonempty (Sylow 2 ↥K₀) := inferInstance
   obtain ⟨ψ, hψs, hψk, -⟩ := ModD.exists_psi hQ P
   have hcard : Nat.card (blockQuot K₀) = 64 := hidx.1

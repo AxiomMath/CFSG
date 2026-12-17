@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.A9MSideOneAux
 import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
 import CFSG.LocalAnalysis.AGLEmbedding.EscapeRankBar
 public import CFSG.LocalAnalysis.AGLEmbedding.A9MSideBlocks
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

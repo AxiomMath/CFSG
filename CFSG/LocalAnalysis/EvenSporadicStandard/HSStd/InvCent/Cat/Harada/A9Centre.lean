@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Perm.Sign
 public import Mathlib.Tactic.FinCases
+import Mathlib.GroupTheory.Perm.Support.Finset.Basic
 
 public section
 
@@ -24,17 +25,17 @@ private lemma moved_of_comm {z c : Equiv.Perm (Fin 9)} (h : c * z = z * c) {i : 
   exact fun hh => hi (z.injective hh)
 
 private lemma z_mem_support_of_comm {z c : Equiv.Perm (Fin 9)} (h : c * z = z * c)
-    {i : Fin 9} (hi : c i ≠ i) : z i ∈ c.support :=
-  Equiv.Perm.mem_support.mpr (moved_of_comm h hi)
+    {i : Fin 9} (hi : c i ≠ i) : z i ∈ c.supportFinset :=
+  Equiv.Perm.mem_supportFinset_iff.mpr (moved_of_comm h hi)
 
 private lemma mem_triple_of_comm {z : Equiv.Perm (Fin 9)} {k a b : Fin 9}
     (h : (Equiv.swap k a * Equiv.swap a b) * z = z * (Equiv.swap k a * Equiv.swap a b))
     (hn : List.Nodup [k, a, b]) : z k ∈ ({k, a, b} : Finset (Fin 9)) := by
   have hk : (Equiv.swap k a * Equiv.swap a b) k ≠ k := by
-    rw [← Equiv.Perm.mem_support, Equiv.Perm.support_swap_mul_swap hn]
+    rw [← Equiv.Perm.mem_supportFinset_iff, Equiv.Perm.supportFinset_swap_mul_swap hn]
     simp
   have hm := z_mem_support_of_comm h hk
-  rwa [Equiv.Perm.support_swap_mul_swap hn] at hm
+  rwa [Equiv.Perm.supportFinset_swap_mul_swap hn] at hm
 
 private lemma eq_left_of_mem_triples {x k a b c d : Fin 9}
     (h1 : x = k ∨ x = a ∨ x = b) (h2 : x = k ∨ x = c ∨ x = d)
@@ -55,7 +56,7 @@ private lemma mem_pair_of_comm {z : Equiv.Perm (Fin 9)} {p q k l i : Fin 9}
     (hpq : p ≠ q) (hpk : p ≠ k) (hpl : p ≠ l) (hqk : q ≠ k) (hql : q ≠ l)
     (h : (Equiv.swap p q * Equiv.swap k l) * z = z * (Equiv.swap p q * Equiv.swap k l))
     (hk : z k = k) (hl : z l = l) (hip : i = p ∨ i = q) : z i = p ∨ z i = q := by
-  have hsubset : (Equiv.swap p q * Equiv.swap k l).support ⊆
+  have hsubset : (Equiv.swap p q * Equiv.swap k l).supportFinset ⊆
       ({p, q, k, l} : Finset (Fin 9)) := by
     intro x hx
     by_contra hx'
@@ -63,7 +64,7 @@ private lemma mem_pair_of_comm {z : Equiv.Perm (Fin 9)} {p q k l i : Fin 9}
     have hfix : (Equiv.swap p q * Equiv.swap k l) x = x := by
       rw [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne hx'.2.2.1 hx'.2.2.2,
         Equiv.swap_apply_of_ne_of_ne hx'.1 hx'.2.1]
-    exact (Equiv.Perm.mem_support.mp hx) hfix
+    exact (Equiv.Perm.mem_supportFinset_iff.mp hx) hfix
   have hci : (Equiv.swap p q * Equiv.swap k l) i ≠ i := by
     rcases hip with rfl | rfl
     · intro hh

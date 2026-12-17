@@ -16,10 +16,6 @@ theorem pCore_eq_of_forall_le {N : Subgroup G} (hN : N.Normal) (hN2 : IsPGroup 2
     (hO : ∀ M : Subgroup G, M.Normal → IsPGroup 2 M → M ≤ N) : CFSG.pCore 2 G = N :=
   le_antisymm (sSup_le fun M hM => hO M hM.1 hM.2) (le_sSup ⟨hN, hN2⟩)
 
-theorem oddCore_eq_bot_of_forall (h : ∀ M : Subgroup G, M.Normal → Odd (Nat.card M) → M = ⊥) :
-    CFSG.oddCore G = ⊥ :=
-  sSup_eq_bot.2 fun M hM => h M hM.1 hM.2
-
 theorem conj_mem_inf_centralizer {Γ : Subgroup G} {h y x : G} (hh : h ∈ Γ)
     (hy : y ∈ Γ ⊓ Subgroup.centralizer {x}) :
     h * y * h⁻¹ ∈ Γ ⊓ Subgroup.centralizer {h * x * h⁻¹} := by

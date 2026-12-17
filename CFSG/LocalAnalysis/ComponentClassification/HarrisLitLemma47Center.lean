@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46dii
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Defs
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public noncomputable section
 
@@ -11,33 +13,15 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer CFSG.ABGLocalToo
 
 namespace Center47
 
-theorem card_center_dvd_card_griessHopfMultiplier {Q : Type} [Group Q] [Finite Q]
-    (hQ : IsQuasisimple Q) :
-    Nat.card ↥(center Q) ∣ Nat.card (Open.griessHopfMultiplier (Q ⧸ center Q)) := by
-  have : Group.IsPerfect Q := hQ.1
-  have : Group.IsPerfect (Q ⧸ center Q) :=
-    Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (center Q))
-      (QuotientGroup.mk'_surjective _)
-  obtain ⟨-, ⟨h, -, -, -, -, e, -⟩, -⟩ :=
-    RankThree.PerfectCover.perfect_central_kernel_quotient_of_schur_multiplier
-      (QuotientGroup.mk' (center Q)) (QuotientGroup.mk'_surjective _)
-      (by rw [QuotientGroup.ker_mk'])
-  have h1 : Nat.card ↥(QuotientGroup.mk' (center Q)).ker = Nat.card ↥(center Q) := by
-    rw [QuotientGroup.ker_mk']
-  calc Nat.card ↥(center Q) = Nat.card ↥(QuotientGroup.mk' (center Q)).ker := h1.symm
-    _ = _ := (Nat.card_congr e.toEquiv).symm
-    _ ∣ _ := Subgroup.card_quotient_dvd_card _
-    _ = _ := (Nat.card_congr (RankThree.PerfectCover.hopfMultiplierEquivGriess _).toEquiv).symm
-
 theorem card_griessHopfMultiplier_congr (hGA : TBLit.GriessMultipliersOdd) {Y Y' : Type}
     [Group Y] [Group Y'] (e : Y ≃* Y') {τ : Assembly.LowTwoRank.StatedLieTag} {n p r : ℕ}
     (hn : n ≠ 0) (hm : Blueprint.LieModel Y τ n p r) (hp2 : p ≠ 2)
     (hrow : τ = .PSL ∨ (τ = .PSU ∧ Even n)) :
     Nat.card (Open.griessHopfMultiplier Y) = Nat.card (Open.griessHopfMultiplier Y') := by
-  rw [card_griessHopfMultiplier_eq_odd hGA (models_lieModel_of_lieModel_of_ne_zero hn hm) hp2
+  rw [card_griessHopfMultiplier_eq_odd hGA (Models.LieModel.of_blueprint_of_ne_zero hn hm) hp2
       hrow,
-    card_griessHopfMultiplier_eq_odd hGA (models_lieModel_of_lieModel_of_ne_zero hn
-      (GSThmB.OddQuot.lieModel_of_equiv e hm)) hp2 hrow]
+    card_griessHopfMultiplier_eq_odd hGA (Models.LieModel.of_blueprint_of_ne_zero hn
+      (Blueprint.LieModel.of_mulEquiv e hm)) hp2 hrow]
 
 theorem isMTypeSchur_of_surjective' (hGA : TBLit.GriessMultipliersOdd) {A B : Type}
     [Group A] [Group B] [Finite A] [Finite B] {p : ℕ} (hp2 : p ≠ 2)
@@ -49,7 +33,7 @@ theorem isMTypeSchur_of_surjective' (hGA : TBLit.GriessMultipliersOdd) {A B : Ty
     IsMTypeSchur p A := by
   obtain ⟨eO⟩ := GSThmB.OddQuot.nonempty_pPrimeCore_equiv_of_surjective f hf hker
   obtain ⟨eZ⟩ := GSThmB.OddQuot.nonempty_fusionZStar_equiv_of_surjective f hf hker
-  have hZB := fusionZStar_eq_center_of_pPrimeCore_eq_bot hO
+  have hZB := N36.fusionZStar_eq_center hO
   have eC : A ⧸ Open.fusionZStar A ≃* B ⧸ center B :=
     eZ.trans (QuotientGroup.quotientMulEquivOfEq hZB)
   have hcard : Nat.card ↥(Open.fusionZStar A) = Nat.card f.ker * Nat.card ↥(center B) := by
@@ -63,7 +47,7 @@ theorem isMTypeSchur_of_surjective' (hGA : TBLit.GriessMultipliersOdd) {A B : Ty
       (QuotientGroup.quotientMulEquivOfEq hO.symm)) hB
   obtain ⟨τ, n, r, hm⟩ := hch
   refine .inl ⟨⟨hA, LocalCores.isQuasisimple_of_mulEquiv eO.symm hBq⟩,
-    ⟨τ, n, r, GSThmB.OddQuot.lieModel_of_equiv eC.symm hm⟩, ?_, fun n' r' hn' _ hm' => ?_⟩
+    ⟨τ, n, r, Blueprint.LieModel.of_mulEquiv eC.symm hm⟩, ?_, fun n' r' hn' _ hm' => ?_⟩
   · rw [hcard]
     exact Nat.even_mul.mpr (Or.inr hev)
   · rw [hord, h2]
@@ -173,9 +157,9 @@ theorem center_layer_cases [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b ≠ b 
     infer_instance
   have hEc : IsComponent E := ⟨hE, hEn.isSubnormal⟩
   have hZ2 : IsPGroup 2 ↥(center ↥E) :=
-    isPGroup_center_of_pPrimeCore_eq_bot (pPrimeCore_eq_bot_of_isSubnormal hO hEn.isSubnormal)
+    Sol78.center_isPGroup_two (pPrimeCore_eq_bot_of_isSubnormal hO hEn.isSubnormal)
   obtain ⟨e, he⟩ := IsPGroup.iff_card.mp hZ2
-  have hdvd := Center47.card_center_dvd_card_griessHopfMultiplier hE
+  have hdvd := OddStandard.SmallF3.Omega.l34g_card_center_dvd_hopf hE
   have hsodd : Odd (p ^ k) := (hp.eq_two_or_odd'.resolve_left hp2).pow
   have key : ∀ (d : ℕ), (d = 2 ∨ d = 4) →
       (Nat.card (Open.griessHopfMultiplier (↥E ⧸ center ↥E))).factorization 2 =
@@ -206,7 +190,7 @@ theorem center_layer_cases [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b ≠ b 
         simp
     have hM0 : Nat.card (Open.griessHopfMultiplier (↥E ⧸ center ↥E)) ≠ 0 := by
       intro h0
-      rw [h0, Nat.factorization_zero, Finsupp.coe_zero, Pi.zero_apply] at hfac
+      rw [h0, Nat.factorization_zero, FunLike.coe_zero, Pi.zero_apply] at hfac
       rcases hd2 with ⟨-, h⟩ | ⟨-, h⟩ <;> omega
     have hele : e ≤ d.factorization 2 := by
       rw [← hfac]

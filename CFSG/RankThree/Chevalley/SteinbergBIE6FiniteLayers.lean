@@ -139,11 +139,6 @@ theorem twoA2UnitaryLayer_eq (q : ℕ) (A₁ A₂ : GL (Fin 3) Ω) :
   · rintro ⟨_, ⟨X, hX, rfl⟩, _, ⟨Y, hY, rfl⟩, rfl⟩
     exact ⟨(X, Y), ⟨hX, hY⟩, twoA2Mul_eq _ _⟩
 
-theorem range_twoA2Mul_eq :
-    Set.range (twoA2Mul Ω) = (subsystemGroup Tag.E6 Ω support13 : Set (ModGL Tag.E6 Ω)) *
-      (subsystemGroup Tag.E6 Ω support56 : Set (ModGL Tag.E6 Ω)) :=
-  range_twoA2Mul
-
 theorem one_mem_unitarySet {q : ℕ} (hq : 1 ≤ q) : (1 : GL (Fin 3) Ω) ∈ unitarySet q 3 := by
   have h0 : (0 : Ω) ^ q ^ 2 = 0 := zero_pow (by positivity)
   refine ⟨fun i j => ?_, by simp, ?_⟩
@@ -250,7 +245,7 @@ theorem E6_finite_A2_D4_layers_detect_full_module_commutants (ℓ d : ℕ) (hℓ
     rw [← map_pow, ← hcard, FiniteField.pow_card]
   have htwo : e6Commutant (twoA2SplitLayer (algebraMap k Ω) : Set (ModGL Tag.E6 Ω)) =
       e6Commutant (Set.range (twoA2Mul Ω)) := by
-    rw [twoA2SplitLayer_eq, range_twoA2Mul_eq,
+    rw [twoA2SplitLayer_eq, E6.range_twoA2Mul,
       e6Commutant_mul (one_mem (splitLayer (a2Inv₁ Ω) (algebraMap k Ω)))
         (one_mem (splitLayer (a2Inv₂ Ω) (algebraMap k Ω))),
       e6Commutant_mul (one_mem (subsystemGroup Tag.E6 Ω support13))
@@ -258,7 +253,7 @@ theorem E6_finite_A2_D4_layers_detect_full_module_commutants (ℓ d : ℕ) (hℓ
   have htwoU : 3 ≤ ℓ ^ d → ∀ A₁ A₂ : GL (Fin 3) Ω,
       e6Commutant (twoA2UnitaryLayer (ℓ ^ d) A₁ A₂) = e6Commutant (Set.range (twoA2Mul Ω)) := by
     intro hq A₁ A₂
-    rw [twoA2UnitaryLayer_eq, range_twoA2Mul_eq,
+    rw [twoA2UnitaryLayer_eq, E6.range_twoA2Mul,
       e6Commutant_mul (one_mem_unitaryLayer _ hq1 A₁) (one_mem_unitaryLayer _ hq1 A₂),
       e6Commutant_mul (one_mem (subsystemGroup Tag.E6 Ω support13))
         (one_mem (subsystemGroup Tag.E6 Ω support56)), hunit₁ hq A₁, hunit₂ hq A₂]
@@ -276,7 +271,7 @@ theorem E6_finite_A2_D4_layers_detect_full_module_commutants (ℓ d : ℕ) (hℓ
       (h1.simpleRootSL2_mem_splitLayer _ B)
   · obtain ⟨g, hg, hgB⟩ := h1.exists_conj_simpleRootSL2_mem_unitaryLayer hℓ hd hk A₁
     refine ⟨g, ?_, fun B => ?_⟩
-    · rw [range_twoA2Mul_eq]
+    · rw [E6.range_twoA2Mul]
       exact mul_one_mem_mul (one_mem (subsystemGroup Tag.E6 Ω support56)) hg
     · rw [twoA2UnitaryLayer_eq]
       exact mul_one_mem_mul (one_mem_unitaryLayer _ hq1 A₂) (hgB B)

@@ -12,10 +12,6 @@ open Subgroup Equiv Equiv.Perm
 
 variable {G : Type} [Group G] [Finite G] {z : G} {ι : Perm (Fin 10) →* G}
 
-private theorem liftS8_mul_self_of_mul_self {ρ : Perm (Fin 8)} (hρ : ρ * ρ = 1) :
-    liftS8 ρ * liftS8 ρ = 1 := by
-  rw [← map_mul, hρ, map_one]
-
 omit [Finite G] in
 theorem CentData.of_twist (hC : CentData z ι) {ι' : Perm (Fin 10) →* G}
     (h1 : ∀ σ, sign σ = 1 → ι' σ = ι σ) (h2 : ∀ σ, sign σ = -1 → ι' σ = z * ι σ) :
@@ -117,7 +113,7 @@ theorem pairOrder_table (hC : CentData z ι) (hN : NoSwapConj z ι) {x₁ : G}
   have e2 : pairOrder z (ι ρ₄) = N10 4 := by
     rw [pairOrder_z_ι hC hρ₄sq, hcardρ₄]
   have e3 : pairOrder z (ι τ₀ * ι ρ₄) = N10 5 := by
-    rw [← map_mul, pairOrder_z_ι hC τ₀_mul_ρ₄_mul_self, card_cycleType_τ₀_mul_ρ₄]
+    rw [← map_mul, pairOrder_z_ι hC tau0_mul_rho_four_mul_self, card_cycleType_tau0_mul_rho_four]
   obtain ⟨h4', h5'⟩ := pairOrder_x_ι_liftS8 hC hN hOS₁ hκ₁ (ρ := ρ₄') ρ₄'_mul_self
   rw [card_cycleType_ρ₄'] at h4' h5'
   norm_num at h4' h5'

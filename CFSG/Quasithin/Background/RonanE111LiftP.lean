@@ -37,7 +37,7 @@ theorem lift_pgroup_sub {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T T₀ N Y A :
       Subgroup.range_subtype]
     exact hSyl
   have hAT' : A.subgroupOf K ≤ (T ⊓ K).subgroupOf K := Subgroup.subgroupOf_mono K (le_inf hAT hAK)
-  have hAab' : IsElemAbelian 2 (A.subgroupOf K) := ronanE111_isElemAbelian_subgroupOf hAab K
+  have hAab' : IsElemAbelian 2 (A.subgroupOf K) := LocalAnalysis.GLTheoremB.MovingAround.l119_isElemAbelian_subgroupOf hAab K
   have hπs : Function.Surjective (QuotientGroup.mk' (Y.subgroupOf K)) :=
     QuotientGroup.mk'_surjective _
   have hXp : IsPGroup p ((N.subgroupOf K).map (QuotientGroup.mk' (Y.subgroupOf K))) := by
@@ -70,7 +70,7 @@ theorem lift_pgroup_sub {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T T₀ N Y A :
       ⁅N.subgroupOf K, A.subgroupOf K⁆ ⊔ Y.subgroupOf K := by
     apply Subgroup.map_injective K.subtype_injective
     rw [Subgroup.map_subgroupOf_eq_of_le (sup_le hcl hYK), Subgroup.map_sup,
-      E111R.commutator_subgroupOf hNK hAK, Subgroup.map_subgroupOf_eq_of_le hcl,
+      c23ne_subgroupOf_commutator hNK hAK, Subgroup.map_subgroupOf_eq_of_le hcl,
       Subgroup.map_subgroupOf_eq_of_le hYK]
   have hXAge : (N.subgroupOf K).map (QuotientGroup.mk' (Y.subgroupOf K)) ≤
       ⁅(N.subgroupOf K).map (QuotientGroup.mk' (Y.subgroupOf K)),

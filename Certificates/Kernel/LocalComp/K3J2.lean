@@ -1,7 +1,6 @@
 module
 
 public import Certificates.Kernel.LocalComp.K3J2Data
-public import CFSG.Certificates.Kernel.K3Sound
 public import Certificates.Kernel.LocalComp.BlockGen
 public import Certificates.Kernel.Misc.Perm.HexCmd
 public import CFSG.Certificates.Kernel.Misc.HexFlatSound
@@ -9,6 +8,8 @@ meta import Certificates.Data.CFSGNative.PairSchreier.J2Data
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.Spor.RawOrbGrp
+public import CFSG.Certificates.Kernel.K3ProgProved
+public import CFSG.Certificates.Kernel.K3Proved
 
 public section
 
@@ -33,7 +34,7 @@ theorem kHead : K.headK = true := by quickRfl
 theorem prog_eq : j2K3.prog = (List.range K.N).map (instrOf K) := by
   change parseProg j2K3Prog = _
   rw [J2T.eq]
-  exact progK_sound kProg (cover_of_blocks (B := 63) (nb := 29) (by omega) (by decide) BS.all)
+  exact CFSG.KC.K3.progK_sound_proved kProg (cover_of_blocks (B := 63) (nb := 29) (by omega) (by decide) BS.all)
 
 theorem gens_eq : ∀ i < K.g, j2K3.gens[i]! = tblOf K (K.GP i) := by
   intro i hi
@@ -53,7 +54,7 @@ theorem gens_eq : ∀ i < K.g, j2K3.gens[i]! = tblOf K (K.GP i) := by
     simp only [j2K3, List.getElem!_toArray, List.getElem!_cons_succ, List.getElem!_cons_zero]
 
 theorem check_ok : check j2K3 = true :=
-  k3_sound (K := K) rfl rfl prog_eq rfl gens_eq rfl rfl rfl rfl kHead
+  CFSG.KC.K3.k3_sound_proved (K := K) rfl rfl prog_eq rfl gens_eq rfl rfl rfl rfl kHead
     (cover_of_blocks (B := 63) (nb := 29) (by omega) (by decide) BS.all)
     (cover_of_blocks (B := 43) (nb := 1) (by omega) (by decide) BF.all)
     (cover_of_blocks (B := 12) (nb := 3) (by omega) (by decide) BE.all)

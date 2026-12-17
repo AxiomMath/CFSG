@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.S44Spec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.S44SylGrp
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

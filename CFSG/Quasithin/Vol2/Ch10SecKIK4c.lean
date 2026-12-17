@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Vol2.Ch11SecA02Simple
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenSymplecticNormalForm
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.Quasithin.Vol2.Ch10SecKIK4a
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -33,19 +36,11 @@ theorem false_of_card_lt {Γ : Type*} [Group Γ] [Finite Γ] (hc : Nat.card Γ <
   have := Nat.le_of_dvd Nat.card_pos hd
   omega
 
-theorem one_le_of_card {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) :
-    1 ≤ n := by
-  by_contra h
-  have h0 : n = 0 := by omega
-  have := Finite.one_lt_card (α := K)
-  rw [hK, h0] at this
-  norm_num at this
-
 theorem false_of_sl2 {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n)
     (hX : Nat.card X = 2520) (π : ↥(StatedSL 2 K) →* X) (hπ : Function.Surjective π) : False := by
-  have h1 := one_le_of_card hK
+  have h1 := one_le_of_card_field hK
   have hc : Nat.card ↥(StatedSL 2 K) = 2 ^ n * (4 ^ n - 1) := by
-    rw [SecA.card_statedSL, SecA.card_SL_two_pow hK]
+    rw [Open.StatedAPI.card_statedSL, SecA.card_SL_two_pow hK]
   rcases Nat.lt_or_ge n 2 with h2 | h2
   · have hn : n = 1 := by omega
     subst hn
@@ -55,12 +50,12 @@ theorem false_of_sl2 {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K 
 
 theorem false_of_sl3 {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n)
     (hX : Nat.card X = 2520) (π : ↥(StatedSL 3 K) →* X) (hπ : Function.Surjective π) : False := by
-  have h1 := one_le_of_card hK
+  have h1 := one_le_of_card_field hK
   rcases Nat.lt_or_ge n 2 with h2 | h2
   · have hn : n = 1 := by omega
     subst hn
     refine false_of_card_lt ?_ hX π hπ
-    rw [SecA.card_statedSL, SecA.card_SL_three_pow hK]
+    rw [Open.StatedAPI.card_statedSL, Ch11.SecC.B51.card_SL3_eq_pow hK]
     norm_num
   · have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
       Nat.prime_two (by omega) hK
@@ -74,7 +69,7 @@ theorem false_of_sl3 {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K 
 
 theorem false_of_sp4 {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n)
     (hX : Nat.card X = 2520) (π : ↥(StatedSp 2 K) →* X) (hπ : Function.Surjective π) : False := by
-  have h1 := one_le_of_card hK
+  have h1 := one_le_of_card_field hK
   have hc := SecA.card_Sp4_pow hK
   rcases Nat.lt_or_ge n 2 with h2 | h2
   · have hn : n = 1 := by omega
@@ -108,7 +103,7 @@ theorem card_alt_ne {n : ℕ} (hn : 2 ≤ n) (h7 : n ≠ 7) :
 
 theorem false_of_alt {n : ℕ} (hn : 5 ≤ n) (h7 : n ≠ 7) (hX : Nat.card X = 2520)
     (π : ↥(alternatingGroup (Fin n)) →* X) (hπ : Function.Surjective π) : False :=
-  false_of_simple (SecA.isSimpleGroup_alt hn) (card_alt_ne (by omega) h7) hX π hπ
+  false_of_simple (Bridge.alt_isSimple hn) (card_alt_ne (by omega) h7) hX π hπ
 
 theorem false_of_hat6 {Γ : Type} [Group Γ] (hΓ : IsHat Γ ↥(alternatingGroup (Fin 6)))
     (hX : Nat.card X = 2520) (π : Γ →* X) (hπ : Function.Surjective π) : False := by
@@ -134,11 +129,11 @@ theorem false_of_sl45 {n : ℕ} (hn : n = 4 ∨ n = 5) {K : Type} [Field K] [Fin
     Ch11.SecA.isSimpleGroup_SL_of_center_eq_bot (by omega) (Or.inl (by omega))
       (Or.inl (by omega)) (center_SL_eq_bot (by omega) hK)
   refine false_of_simple (Ch11.SecA.isSimpleGroup_statedSL hs) ?_ hX π hπ
-  rw [SecA.card_statedSL]
+  rw [Open.StatedAPI.card_statedSL]
   rcases hn with rfl | rfl
-  · rw [SecA.card_SL_four_of_two hK]
+  · rw [card_sl_four hK]
     norm_num
-  · rw [SecA.card_SL_five_of_two hK]
+  · rw [card_sl_five hK]
     norm_num
 
 theorem false_of_sl45' {n : ℕ} (hn : n = 4 ∨ n = 5) (hX : Nat.card X = 2520)
@@ -177,7 +172,7 @@ theorem false_of_g2d {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
 theorem false_of_g2 {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n)
     (hX : Nat.card X = 2520) (hperf : commutator X = ⊤)
     (π : ↥(CFSG.Open.quasithinG2 K) →* X) (hπ : Function.Surjective π) : False := by
-  have h1 := one_le_of_card hK
+  have h1 := one_le_of_card_field hK
   have hnt := (nontrivial_of_card hX).2
   rcases Nat.lt_or_ge n 2 with h2 | h2
   · have hn : n = 1 := by omega

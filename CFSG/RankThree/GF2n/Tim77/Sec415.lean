@@ -5,6 +5,9 @@ public import CFSG.RankThree.GF2n.Tim77.QuotPipe
 public import CFSG.RankThree.GF2n.Tim77.Sec41Gen
 public import CFSG.RankThree.GF2n.Tim77.Sec32d
 public import CFSG.RankThree.GF2n.Tim77Prop24TwoD
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Goldschmidt.Steps.G55
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -21,32 +24,28 @@ abbrev sec415N (A Abar : Subgroup G) : Subgroup ↥(Subgroup.normalClosure (A : 
 abbrev sec415D (A Abar : Subgroup G) : Set ↥(Subgroup.normalClosure (A : Set G)) :=
   {t | (t : G) ∈ Sec415E A Abar}
 
-theorem sec415_memE_iff {A Abar : Subgroup G} {t : G} :
-    t ∈ Sec415E A Abar ↔ ∃ g : G, ∃ a ∈ A, a ∉ Section3.A0 A Abar ∧ t = g * a * g⁻¹ :=
-  Iff.rfl
-
 theorem sec415_memE_top {A Abar : Subgroup G} {t : G} :
     t ∈ Sec415E A Abar ↔ t ∈ sec41g_D (⊤ : Subgroup G) A (Section3.A0 A Abar) := by
   rw [sec41g_mem_D]
   constructor
   · intro ht
-    obtain ⟨g, a, ha, ha0, rfl⟩ := sec415_memE_iff.mp ht
+    obtain ⟨g, a, ha, ha0, rfl⟩ := sec415b_mem_E.mp ht
     exact ⟨g, Subgroup.mem_top _, a, ha, ha0, rfl⟩
   · rintro ⟨g, -, a, ha, ha0, rfl⟩
-    exact sec415_memE_iff.mpr ⟨g, a, ha, ha0, rfl⟩
+    exact sec415b_mem_E.mpr ⟨g, a, ha, ha0, rfl⟩
 
 theorem sec415_conj_mem {A Abar : Subgroup G} {g t : G} (ht : t ∈ Sec415E A Abar) :
     g * t * g⁻¹ ∈ Sec415E A Abar := by
-  obtain ⟨h, a, ha, ha0, rfl⟩ := sec415_memE_iff.mp ht
-  exact sec415_memE_iff.mpr ⟨g * h, a, ha, ha0, by group⟩
+  obtain ⟨h, a, ha, ha0, rfl⟩ := sec415b_mem_E.mp ht
+  exact sec415b_mem_E.mpr ⟨g * h, a, ha, ha0, by group⟩
 
 theorem sec415_mem_of_mem_A {A Abar : Subgroup G} {b : G} (hb : b ∈ A)
     (hb0 : b ∉ Section3.A0 A Abar) : b ∈ Sec415E A Abar :=
-  sec415_memE_iff.mpr ⟨1, b, hb, hb0, by simp⟩
+  sec415b_mem_E.mpr ⟨1, b, hb, hb0, by simp⟩
 
 theorem sec415_mem_normalClosure {A Abar : Subgroup G} {t : G} (ht : t ∈ Sec415E A Abar) :
     t ∈ Subgroup.normalClosure (A : Set G) := by
-  obtain ⟨g, a, ha, -, rfl⟩ := sec415_memE_iff.mp ht
+  obtain ⟨g, a, ha, -, rfl⟩ := sec415b_mem_E.mp ht
   exact Subgroup.Normal.conj_mem a (Subgroup.subset_normalClosure ha) g
 
 theorem sec415_conjSubgroup_le {K N : Subgroup G} [N.Normal] (hK : K ≤ N) (g : G) :
@@ -55,15 +54,6 @@ theorem sec415_conjSubgroup_le {K N : Subgroup G} [N.Normal] (hK : K ≤ N) (g :
   rw [mem_conjSubgroup] at hx
   have h := Subgroup.Normal.conj_mem _ (hK hx) g
   rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group] at h
-
-theorem sec415_elemAbelian_subgroupOf {H K : Subgroup G} (hH : IsElemAbelian 2 H) :
-    IsElemAbelian 2 (H.subgroupOf K) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext ?_⟩
-  · simp only [Subgroup.coe_mul]
-    exact sec32d_comm_of_isElemAbelian hH (Subgroup.mem_subgroupOf.mp a.2)
-      (Subgroup.mem_subgroupOf.mp b.2)
-  · simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
-    exact hH.2 _ (Subgroup.mem_subgroupOf.mp hx)
 
 theorem sec415_normalClosure_le_closure [Finite G] {A Abar S₀ B : Subgroup G}
     (h : Sec3Ctx A Abar S₀ B) :
@@ -86,7 +76,7 @@ theorem sec415_normalClosure_le_closure [Finite G] {A Abar S₀ B : Subgroup G}
   refine Subgroup.normalClosure_le_normal ?_
   intro a ha
   by_cases ha0 : a ∈ Section3.A0 A Abar
-  · obtain ⟨a₁, ha₁A, ha₁0⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hA0A h.a0_ne)
+  · obtain ⟨a₁, ha₁A, ha₁0⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hA0A h.a0_ne)
     have e : a = a₁⁻¹ * (a₁ * a) := by group
     rw [e]
     have h1 : a₁⁻¹ ∈ Sec415E A Abar := by
@@ -126,9 +116,9 @@ theorem sec415_sec42 [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A Abar
   have hAN : ∀ y ∈ (⊤ : Subgroup G), conjSubgroup y (Section3.A0 A Abar) ≤ Sec415N0 A Abar :=
     fun y _ => le_iSup (fun g : G => conjSubgroup g (Section3.A0 A Abar)) y
   have hNc : ∀ x ∈ Sec415N0 A Abar, ∀ w ∈ Sec415N0 A Abar, x * w = w * x :=
-    fun x hx w hw => sec32d_comm_of_isElemAbelian hN0el hx hw
+    fun x hx w hw => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hN0el hx hw
   refine
-    { sq := fun n hn => (sec415_elemAbelian_subgroupOf hN0el).2 n hn
+    { sq := fun n hn => (LocalAnalysis.ComponentInitial.isElemAbelian_two_subgroupOf hN0el).2 n hn
       disj := ?_
       invol := ?_
       ord := ?_
@@ -140,7 +130,7 @@ theorem sec415_sec42 [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A Abar
   ·
     intro t ht htN
     have ht' : (t : G) ∈ Sec415E A Abar := ht
-    obtain ⟨g, a, ha, ha0, hta⟩ := sec415_memE_iff.mp ht'
+    obtain ⟨g, a, ha, ha0, hta⟩ := sec415b_mem_E.mp ht'
     have htN0 : (t : G) ∈ Sec415N0 A Abar := Subgroup.mem_subgroupOf.mp htN
     have h1 := Subgroup.Normal.conj_mem (t : G) htN0 g⁻¹
     have e : g⁻¹ * (t : G) * g⁻¹⁻¹ = a := by
@@ -153,11 +143,11 @@ theorem sec415_sec42 [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A Abar
   ·
     intro t ht
     have ht' : (t : G) ∈ Sec415E A Abar := ht
-    obtain ⟨g, a, ha, -, hta⟩ := sec415_memE_iff.mp ht'
+    obtain ⟨g, a, ha, -, hta⟩ := sec415b_mem_E.mp ht'
     apply Subtype.ext
     simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
     rw [hta, sq]
-    exact sec41g_conj_sq (sec41g_invol hA ha)
+    exact sec41_conj_sq (ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hA ha)
   ·
     intro t ht t' ht'
     have ht1 : (t : G) ∈ Sec415E A Abar := ht
@@ -207,7 +197,7 @@ theorem sec415_not_solvable {A Abar : Subgroup G} {b : G} [(Sec415N0 A Abar).Nor
     ¬ Group.IsSolvable (↥(Subgroup.normalClosure (A : Set G)) ⧸ sec415N A Abar) := by
   intro hsol
   apply hK
-  have : IsMulCommutative ↥(sec415N A Abar) := (sec415_elemAbelian_subgroupOf hN0el).1
+  have : IsMulCommutative ↥(sec415N A Abar) := (LocalAnalysis.ComponentInitial.isElemAbelian_two_subgroupOf hN0el).1
   have hWs : Group.IsSolvable ↥(Subgroup.normalClosure (A : Set G)) :=
     (Group.isSolvable_iff_subgroup_quotient (sec415N A Abar)).mpr ⟨inferInstance, hsol⟩
   exact Group.isSolvable_of_isSolvable_injective
@@ -252,7 +242,7 @@ theorem sec415_of
     unfold sec415N
     rw [Subgroup.subgroupOf_map_subtype, ← hinf, ← inf_assoc, inf_eq_left.mpr hAN0W]
   unfold Cor2Alt3
-  refine ⟨sec415N A Abar, inferInstance, sec415_elemAbelian_subgroupOf hN0el, ?_,
+  refine ⟨sec415N A Abar, inferInstance, LocalAnalysis.ComponentInitial.isElemAbelian_two_subgroupOf hN0el, ?_,
     Subgroup.center _, le_rfl, inferInstance, sec32d_beta_of_bender hBen⟩
   rw [hNA, hcard]
 

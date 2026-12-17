@@ -150,7 +150,7 @@ theorem IsMonoAct.mapsTo_torusSub (hK : PiField π p f K) {n : ℕ} (hn : n ∣ 
         (Units.map (σ : K →* K) u * Units.map (σ : K →* K) v)⁻¹ := by
       rw [map_inv, map_mul]
     rw [he, hβ _ hs, show torusHom ((u : Kˣ), (v : Kˣ)) = diagUnits (u : Kˣ) v ((u : Kˣ) * v)⁻¹
-      from rfl, frobGL_diagUnits, hinv]
+      from rfl, Sec15.F153L3K.FusTor.frobGL_diagUnits_fus, hinv]
 
 variable {ι : Type*} {α : ι → MulAut (projImage (slPi π 3 (p ^ f) K))}
   {e₀ : projImage (slPi π 3 (p ^ f) K)}
@@ -251,7 +251,7 @@ theorem CentConfig.false_of_field_typeOne (hK : PiField π p f K) (hq : ModThree
   have hw : projOf _ ⟨diagUnits ρ 1 ρ⁻¹, hs⟩ ∈ torusSub hK hndvd :=
     mem_torusSub hK hndvd hρ (one_mem _) (by rw [coe_projOf, mul_one])
   have hfix := congrArg Subtype.val (hc.torus_fixed hK hq hτ hτ1 he₀ hndvd hn1 hn3 x _ hw)
-  rw [hgx, coe_projOf, frobGL_diagUnits, map_one, map_inv] at hfix
+  rw [hgx, coe_projOf, Sec15.F153L3K.FusTor.frobGL_diagUnits_fus, map_one, map_inv] at hfix
   obtain ⟨hσρ, -⟩ := mk_conj_torus_eq hk hfix
   have hσρ' : σ (ρ : K) = ρ := congrArg Units.val hσρ
   have hpos : 1 ≤ piCard π (p ^ f₀) := by

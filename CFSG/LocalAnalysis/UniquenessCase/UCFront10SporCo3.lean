@@ -124,7 +124,7 @@ theorem eq_co3T_of_solvable
     refine co3K_inv_cases (hNT hx) (by rw [← sq]; exact hNp x hx) hx1 (fun k hk => ?_)
     exact hNc x hx _ (hNnorm _ (hTZ (co3TGen_mem hk)) x hx)
   have hZM : Z ⊓ co3M = co3T :=
-    eq_co3T_of_le_co3M (le_inf hTZ co3T_le_co3M) inf_le_right
+    eq_co3T_of_le_co3M (le_inf hTZ CertificateChecks.KernelSpor.Co3Nine.T_le_M) inf_le_right
       (fun h => h3 (h.trans (card_dvd_of_le inf_le_left)))
   set zZ : ↥Z := ⟨co3Z, hzZ⟩
   have hCz : centralizer {zZ} = co3T.subgroupOf Z := by

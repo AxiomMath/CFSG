@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTBJXDefs
 public import CFSG.LocalAnalysis.StandardType.GGTBJXRoots
 public import CFSG.LocalAnalysis.StandardType.GGTBJF4ReflAux
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -62,7 +63,7 @@ theorem ggTBJX_ggTBJXa_refl (p : ℕ) [Fact p.Prime] {K : Type} [Field K] (ζ : 
     _ = ζ ^ (((Multiplicative.toAdd f i).val : ℤ) + S * (-ci)) := by
           rw [← zpow_add]
     _ = ζ ^ ((Multiplicative.toAdd (ggTBJXReflAut p τ β f) i).val : ℤ) := by
-          rw [(ggTBJ_zeta_zpow_eq_iff hζ _ _).mpr hdiv]
+          rw [(zpow_eq_zpow_iff_dvd hζ _ _).mpr hdiv]
           congr 1
           ring
     _ = ggTBJXa p τ ζ (ggTBJXReflAut p τ β f) i := by

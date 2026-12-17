@@ -89,7 +89,7 @@ theorem ggTPNLocalCore_atL (hc : GGConfig p B Bs x L D J) (hD : D = Subgroup.clo
   have hSJ : Bs ≤ Subgroup.normalizer (J : Set G) := by
     rw [hpre.2.2.2.2.1]
     exact le_normalizer_of_map_conj_le fun g hg => map_conj_largeEvenLayer_le
-      (mem_normalizer_inf_centralizer (hN hg) (hBsD hg))
+      (l94_normalizes_inf (hN hg) (hBsD hg))
   exact ⟨hAelem, hσmem, hσne, hcomp, ggAutsOf_apply_mem hN hSJ⟩
 
 theorem ggTPNKernel_atL (hc : GGConfig p B Bs x L D J) (hD : D = Subgroup.closure {x, y})
@@ -115,7 +115,7 @@ theorem ggTPNKernel_atL (hc : GGConfig p B Bs x L D J) (hD : D = Subgroup.closur
       rw [hba, hfixj]
     have h2 : b * j * b⁻¹ = j := by
       have h2' := congrArg (fun t : ↥L => (t : G)) h1
-      rw [normalizerMonoidHom_apply_coe] at h2'
+      rw [GGRootNorm.coe_normalizerMonoidHom] at h2'
       simpa using h2'
     have h3 : b * j = j * b := by
       calc b * j = (b * j * b⁻¹) * b := by group
@@ -224,7 +224,7 @@ theorem ggTPNFlat_atL (hc : GGConfig p B Bs x L D J) (hD : D = Subgroup.closure 
       rw [hba, hfixj]
     have h2 : b * j * b⁻¹ = j := by
       have h2' := congrArg (fun t : ↥L => (t : G)) h1
-      rw [normalizerMonoidHom_apply_coe] at h2'
+      rw [GGRootNorm.coe_normalizerMonoidHom] at h2'
       simpa using h2'
     have h3 : b * j = j * b := by
       calc b * j = (b * j * b⁻¹) * b := by group
@@ -275,7 +275,7 @@ theorem ggTPNSelfCent_atL (hc : GGConfig p B Bs x L D J)
       (mem_ggAutsOf hN).mpr ⟨b, hb, rfl⟩
     have hfix : L.normalizerMonoidHom ⟨b, hN hb⟩ t = t := ht _ ha
     have hval : b * (t : G) * b⁻¹ = (t : G) := by
-      simpa only [normalizerMonoidHom_apply_coe] using congrArg (fun z : ↥L => (z : G)) hfix
+      simpa only [GGRootNorm.coe_normalizerMonoidHom] using congrArg (fun z : ↥L => (z : G)) hfix
     have hb' : b * (t : G) = (t : G) * b := by
       have := congrArg (· * b) hval
       simpa [mul_assoc] using this
@@ -285,7 +285,7 @@ theorem ggTPNSelfCent_atL (hc : GGConfig p B Bs x L D J)
   have htBs : (t : G) ∈ Bs := hc.2.1.2.2.2 (t : G) hcent htp'
   refine (mem_ggAutsOf hN).mpr ⟨(t : G), htBs, ?_⟩
   ext k
-  rw [normalizerMonoidHom_apply_coe, MulAut.conj_apply]
+  rw [GGRootNorm.coe_normalizerMonoidHom, MulAut.conj_apply]
   simp
 
 end CFSG.StandardType

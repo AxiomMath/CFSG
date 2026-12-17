@@ -57,7 +57,7 @@ private theorem oddOrderClosure_centralizer_eq_map {r c : G}
   calc CFSG.GroupTheory.oddOrderClosure (centralizer ({r} : Set G))
       = CFSG.GroupTheory.oddOrderClosure
           ((centralizer ({D.t0} : Set G)).map (MulAut.conj c).toMonoidHom) := by
-        rw [CFSG.QuasiDihedralFusion.map_conj_centralizer_singleton c D.t0, hrc]
+        rw [map_conj_cen c D.t0, hrc]
     _ = (CFSG.GroupTheory.oddOrderClosure
           (centralizer ({D.t0} : Set G))).map (MulAut.conj c).toMonoidHom := by
         simpa using hmap.symm

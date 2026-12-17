@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.BenderOutcomesBasic
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpOuter
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpSuzukiCentralizer
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Tactic.NormNum.Result
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public noncomputable section
 
@@ -19,56 +24,18 @@ namespace Sp4
 
 variable {K : Type} [Field K] [CharP K 2]
 
-theorem add_pow_two_pow (k : ℕ) (x y : K) : (x + y) ^ 2 ^ k = x ^ 2 ^ k + y ^ 2 ^ k :=
-  add_pow_char_pow x y 2 k
-
-omit [CharP K 2] in
-theorem pow_card_eq [Finite K] {q : ℕ} (hK : Nat.card K = q) (x : K) : x ^ q = x := by
-  have : Fintype K := Fintype.ofFinite K
-  rw [← hK, Nat.card_eq_fintype_card, FiniteField.pow_card]
-
 omit [CharP K 2] in
 theorem pow_e_pow_θ [Finite K] {m : ℕ} (hK : Nat.card K = 2 ^ (2 * m + 1)) (x : K) :
     (x ^ 2 ^ m) ^ 2 ^ (m + 1) = x := by
   rw [← pow_mul, ← pow_add, show m + (m + 1) = 2 * m + 1 by ring, pow_card_eq hK]
 
 omit [CharP K 2] in
-theorem pow_θ_pow_e [Finite K] {m : ℕ} (hK : Nat.card K = 2 ^ (2 * m + 1)) (x : K) :
-    (x ^ 2 ^ (m + 1)) ^ 2 ^ m = x := by
-  rw [← pow_mul, ← pow_add, show m + 1 + m = 2 * m + 1 by ring, pow_card_eq hK]
-
-omit [CharP K 2] in
 theorem pow_e_sq (m : ℕ) (x : K) : (x ^ 2 ^ m) ^ 2 = x ^ 2 ^ (m + 1) := by
   rw [← pow_mul, ← pow_succ]
 
-variable (K) in
-theorem two_eq_zero : (2 : K) = 0 := CharTwo.two_eq_zero
-
-theorem add_self (x : K) : x + x = 0 := CharTwo.add_self_eq_zero x
-
 variable [Finite K]
 
-theorem eta_uElt (m : ℕ) (a b c d : K) :
-    (minorAut K ^ (2 * m + 1)) (uElt a b c d) =
-      uElt (d ^ 2 ^ m) (c ^ 2 ^ m + a ^ 2 ^ m * b ^ 2 ^ m + (a ^ 2 ^ m) ^ 2 * d ^ 2 ^ m)
-        ((b ^ 2 ^ m) ^ 2 + a ^ 2 ^ m * b ^ 2 ^ m * d ^ 2 ^ m + c ^ 2 ^ m * d ^ 2 ^ m)
-        ((a ^ 2 ^ m) ^ 2) :=
-  antiSp_ext (glMat_eta_uElt m a b c d)
-
-omit [Finite K] in
-theorem uElt_mul_self (a b c d : K) :
-    uElt a b c d * uElt a b c d = uElt 0 (a * d) (a ^ 2 * d) 0 := by
-  rw [uElt_mul]
-  congr 1
-  · exact add_self a
-  · rw [add_self, zero_add]
-  · linear_combination (c + a * b) * two_eq_zero K
-  · exact add_self d
-
 variable {m : ℕ} {α : K}
-
-omit [CharP K 2] [Finite K] in
-theorem zero_pow_two_pow (k : ℕ) : (0 : K) ^ 2 ^ k = 0 := zero_pow (pow_ne_zero _ two_ne_zero)
 
 variable (m) in
 @[expose] def vElt (α : K) : antiSp K := uElt α 0 (α ^ 2 * α ^ 2 ^ (m + 1)) (α ^ 2 ^ (m + 1))
@@ -80,18 +47,18 @@ theorem eta_vElt (hK : Nat.card K = 2 ^ (2 * m + 1)) (α : K) :
     (minorAut K ^ (2 * m + 1)) (vElt m α) = vElt m α := by
   rw [vElt, eta_uElt]
   have h1 : (α ^ 2 * α ^ 2 ^ (m + 1)) ^ 2 ^ m = (α ^ 2 ^ m) ^ 2 * α := by
-    rw [mul_pow, pow_θ_pow_e hK, ← pow_mul, ← pow_mul, mul_comm 2]
+    rw [mul_pow, pow_pow_eq hK, ← pow_mul, ← pow_mul, mul_comm 2]
   congr 1
-  · exact pow_θ_pow_e hK α
-  · rw [h1, zero_pow_two_pow, mul_zero, add_zero, pow_θ_pow_e hK]
-    exact add_self _
-  · rw [h1, zero_pow_two_pow, pow_θ_pow_e hK, pow_e_sq]
+  · exact pow_pow_eq hK α
+  · rw [h1, zero_pow_two_pow, mul_zero, add_zero, pow_pow_eq hK]
+    exact add_self_K _
+  · rw [h1, zero_pow_two_pow, pow_pow_eq hK, pow_e_sq]
     ring_nf
   · exact pow_e_sq m α
 
 theorem eta_zElt (hK : Nat.card K = 2 ^ (2 * m + 1)) (β : K) :
     (minorAut K ^ (2 * m + 1)) (zElt m β) = zElt m β := by
-  rw [zElt, eta_uElt, zero_pow_two_pow, pow_θ_pow_e hK, pow_e_sq]
+  rw [zElt, eta_uElt, zero_pow_two_pow, pow_pow_eq hK, pow_e_sq]
   congr 1 <;> ring
 
 omit [Finite K] in
@@ -103,7 +70,7 @@ theorem zElt_mem_center (β : K) : zElt m β ∈ antiUnipotentCenter K := ⟨_, 
 omit [Finite K] in
 theorem inv_mul_mem_center (a b c d B C : K) :
     (uElt a b c d)⁻¹ * uElt a B C d ∈ antiUnipotentCenter K := by
-  rw [uElt_inv, uElt_mul, add_self, add_self]
+  rw [uElt_inv, uElt_mul, add_self_K, add_self_K]
   exact ⟨_, _, rfl⟩
 
 omit [Finite K] in
@@ -190,13 +157,6 @@ theorem card_szSylow (hK : Nat.card K = 2 ^ (2 * m + 1)) :
   rw [← Nat.card_eq_of_bijective f hf, Nat.card_prod, hK, sq]
 
 omit [CharP K 2] [Finite K] in
-theorem frob_pow_apply {φ : K ≃+* K} (hφ : ∀ x, φ x = x ^ 2) (k : ℕ) (x : K) :
-    (φ ^ k) x = x ^ 2 ^ k := by
-  induction k with
-  | zero => rw [pow_zero, RingAut.one_apply, pow_zero, pow_one]
-  | succ k ih => rw [pow_succ', RingAut.mul_apply, ih, hφ, ← pow_mul, ← pow_succ]
-
-omit [CharP K 2] [Finite K] in
 theorem exists_pow_θ_ne (hK : Nat.card K = 2 ^ (2 * m + 1)) (hm : 1 ≤ m) :
     ∃ s : K, s ^ 2 ^ (m + 1) ≠ s := by
   obtain ⟨Fr, hFr, hord, -⟩ :=
@@ -205,7 +165,7 @@ theorem exists_pow_θ_ne (hK : Nat.card K = 2 ^ (2 * m + 1)) (hm : 1 ≤ m) :
   by_contra h
   push Not at h
   have h1 : Fr ^ (m + 1) = 1 := RingEquiv.ext fun s => by
-    rw [frob_pow_apply hFr, h s, RingAut.one_apply]
+    rw [excTw_pow_sq_apply hFr, h s, RingAut.one_apply]
   have h2 := orderOf_dvd_of_pow_eq_one h1
   rw [hord] at h2
   have := Nat.le_of_dvd (by omega) h2
@@ -248,18 +208,8 @@ theorem commutator_le_center : ⁅antiUnipotent K, antiUnipotent K⁆ ≤ antiUn
     rintro X Y Z W rfl rfl
     exact ⟨Y, Z, rfl⟩
   apply h0
-  · linear_combination (a + A) * two_eq_zero K
-  · linear_combination (d + D) * two_eq_zero K
-
-omit [Finite K] in
-theorem commutatorElement_uElt (x s : K) :
-    ⁅uElt x 0 0 0, uElt 0 0 0 s⁆ = uElt 0 (x * s) (x ^ 2 * s) 0 := by
-  rw [commutatorElement_def, uElt_inv, uElt_inv, uElt_mul, uElt_mul, uElt_mul]
-  congr 1
-  · linear_combination x * two_eq_zero K
-  · linear_combination (x * s) * two_eq_zero K
-  · ring
-  · linear_combination s * two_eq_zero K
+  · linear_combination (a + A) * two_eq_zero_F K
+  · linear_combination (d + D) * two_eq_zero_F K
 
 omit [Finite K] in
 theorem center_le_of_forall_mem {C : Subgroup (antiSp K)} {x₀ : K} (hx₀ : x₀ ^ 2 ≠ x₀)
@@ -268,7 +218,7 @@ theorem center_le_of_forall_mem {C : Subgroup (antiSp K)} {x₀ : K} (hx₀ : x�
   have hden : x₀ + x₀ ^ 2 ≠ 0 := by
     intro h0
     apply hx₀
-    linear_combination h0 - x₀ * two_eq_zero K
+    linear_combination h0 - x₀ * two_eq_zero_F K
   obtain ⟨s₂, hs⟩ : ∃ s₂ : K, (x₀ + x₀ ^ 2) * s₂ = β + γ :=
     ⟨(β + γ) / (x₀ + x₀ ^ 2), mul_div_cancel₀ _ hden⟩
   have h : uElt 0 β γ 0 = uElt 0 (1 * (β + x₀ * s₂)) (1 ^ 2 * (β + x₀ * s₂)) 0 *
@@ -276,8 +226,8 @@ theorem center_le_of_forall_mem {C : Subgroup (antiSp K)} {x₀ : K} (hx₀ : x�
     rw [uElt_mul]
     congr 1
     · ring
-    · linear_combination (-(x₀ * s₂)) * two_eq_zero K
-    · linear_combination -hs - β * two_eq_zero K
+    · linear_combination (-(x₀ * s₂)) * two_eq_zero_F K
+    · linear_combination -hs - β * two_eq_zero_F K
     · ring
   rw [h]
   exact mul_mem (hC 1 _) (hC x₀ s₂)
@@ -314,11 +264,11 @@ theorem gElt_relation (a a' : K) :
   generalize a' ^ 2 ^ (m + 1) = A'
   rw [uElt_inv, uElt_mul, uElt_mul]
   congr 1
-  · linear_combination (a + a') * two_eq_zero K
-  · linear_combination (2 * a * A + 2 * a * A' + 2 * a' * A' + a' * A) * two_eq_zero K
+  · linear_combination (a + a') * two_eq_zero_F K
+  · linear_combination (2 * a * A + 2 * a * A' + 2 * a' * A' + a' * A) * two_eq_zero_F K
   · linear_combination (2 * a ^ 2 * A + a ^ 2 * A' + 4 * a * a' * A' + 4 * a * a' * A +
-      a' ^ 2 * A + 2 * a' ^ 2 * A') * two_eq_zero K
-  · linear_combination (A + A') * two_eq_zero K
+      a' ^ 2 * A + 2 * a' ^ 2 * A') * two_eq_zero_F K
+  · linear_combination (A + A') * two_eq_zero_F K
 
 theorem center_le_closure (hK : Nat.card K = 2 ^ (2 * m + 1)) (h2K : 2 < Nat.card K) :
     antiUnipotentCenter K ≤ closure {x | ∃ w ∈ antiUnipotent K,
@@ -342,7 +292,7 @@ theorem center_le_commutator (h2K : 2 < Nat.card K) :
     antiUnipotentCenter K ≤ ⁅antiUnipotent K, antiUnipotent K⁆ := by
   obtain ⟨x₀, hx₀⟩ := exists_sq_ne h2K
   refine center_le_of_forall_mem hx₀ fun x s => ?_
-  rw [← commutatorElement_uElt]
+  rw [← QuasithinUnique.Setup.X7b.commutator_uElt]
   exact commutator_mem_commutator (uElt_mem_antiUnipotent _ _ _ _) (uElt_mem_antiUnipotent _ _ _ _)
 
 variable (K) in
@@ -392,15 +342,10 @@ theorem col_zero_of_mem {S : Subgroup (antiSp K)} (hS : IsPGroup 2 S)
   · exact (mul_eq_zero.mp ((key 2).trans hv2)).resolve_right hv00
   · exact (mul_eq_zero.mp ((key 3).trans hv3)).resolve_right hv00
 
-theorem minorAut_uElt_one : minorAut K (uElt 1 1 1 1) = uElt 1 1 1 1 := by
-  refine antiSp_ext ?_
-  rw [glMat_minorAut, glMat_uElt, minorMap_uMat]
-  congr 1 <;> first | ring1 | linear_combination two_eq_zero K
-
 theorem le_antiUnipotent {S : Subgroup (antiSp K)} (hS : IsPGroup 2 S)
     (h1 : uElt (1 : K) 1 1 1 ∈ S) : S ≤ antiUnipotent K := by
   have hS' : IsPGroup 2 (S.map (minorAut K).toMonoidHom) := hS.map _
-  have h1' : uElt (1 : K) 1 1 1 ∈ S.map (minorAut K).toMonoidHom := ⟨_, h1, minorAut_uElt_one⟩
+  have h1' : uElt (1 : K) 1 1 1 ∈ S.map (minorAut K).toMonoidHom := ⟨_, h1, SymplecticFourOuterSquare.minorAut_w⟩
   intro s hs
   obtain ⟨e00, e10, e20, e30⟩ := col_zero_of_mem hS h1 hs
   obtain ⟨f00, f10, -, -⟩ := col_zero_of_mem hS' h1' ⟨s, hs, rfl⟩
@@ -431,7 +376,7 @@ theorem uElt_one_mem_szSylow : uElt (1 : K) 1 1 1 ∈ szSylow K m := by
   refine mem_inf.mpr ⟨uElt_mem_antiUnipotent _ _ _ _, ?_⟩
   rw [mem_etaFix, eta_uElt]
   simp only [one_pow, mul_one]
-  congr 1 <;> (linear_combination two_eq_zero K)
+  congr 1 <;> (linear_combination two_eq_zero_F K)
 
 theorem benderSylowAut_eta (hK : Nat.card K = 2 ^ (2 * m + 1)) (hm : 1 ≤ m) :
     BenderSylowAut (minorAut K ^ (2 * m + 1)) (szSylow K m) (antiUnipotent K) := by
@@ -472,10 +417,10 @@ theorem benderSylowAut_eta (hK : Nat.card K = 2 ^ (2 * m + 1)) (hm : 1 ≤ m) :
     rw [hZ] at hz
     obtain ⟨b, c, rfl⟩ := hz
     rw [uElt_mul]
-    simp only [add_self, mul_zero, zero_mul]
+    simp only [add_self_K, mul_zero, zero_mul]
     exact antiSp_ext uMat_zero
   · rintro _ ⟨a, b, c, d, rfl⟩
-    rw [hZ, uElt_mul_self]
+    rw [hZ, QuasithinUnique.Setup.X7b.uElt_mul_self]
     exact ⟨_, _, rfl⟩
   · intro z hz
     rw [hZ] at hz
@@ -507,8 +452,8 @@ theorem benderSylowAut_eta (hK : Nat.card K = 2 ^ (2 * m + 1)) (hm : 1 ≤ m) :
         vElt m s * ((vElt m s)⁻¹ * uElt s B C (s ^ 2 ^ (m + 1))) := by
       rw [mul_inv_cancel_left]
     rw [h1]
-    exact mul_mem (mem_sup_right (vElt_mem_szSylow hK s))
-      (mem_sup_left (center_le_commutator h2K (inv_mul_mem_center _ _ _ _ _ _)))
+    exact mul_mem (Subgroup.mem_sup_right (vElt_mem_szSylow hK s))
+      (Subgroup.mem_sup_left (center_le_commutator h2K (inv_mul_mem_center _ _ _ _ _ _)))
   · refine sup_le ((commutator_le_center).trans (center_le_closure hK h2K)) ?_
     intro v hv
     obtain ⟨α, β, rfl⟩ := exists_eq_vElt_mul_zElt hK hv
@@ -532,17 +477,17 @@ theorem benderSylowAut_eta (hK : Nat.card K = 2 ^ (2 * m + 1)) (hm : 1 ≤ m) :
     obtain ⟨h1, -, -, h4⟩ :=
       uMat_inj (congrArg (fun x : antiSp K => glMat (x : GL (Fin 4) K)) hb'c')
     have hd : d = a ^ 2 ^ (m + 1) := by
-      have : a = d ^ 2 ^ m := by linear_combination h1 - (d ^ 2 ^ m) * two_eq_zero K
+      have : a = d ^ 2 ^ m := by linear_combination h1 - (d ^ 2 ^ m) * two_eq_zero_F K
       rw [this, pow_e_pow_θ hK]
     have h2 : uElt a b c d = vElt m a * ((vElt m a)⁻¹ * uElt a b c d) := by
       rw [mul_inv_cancel_left]
     rw [h2, hZ]
-    refine mul_mem (mem_sup_left (vElt_mem_szSylow hK a)) (mem_sup_right ?_)
+    refine mul_mem (Subgroup.mem_sup_left (vElt_mem_szSylow hK a)) (Subgroup.mem_sup_right ?_)
     rw [vElt, hd]
     exact inv_mul_mem_center _ _ _ _ _ _
   · intro v hv hvv
     obtain ⟨α, β, rfl⟩ := exists_eq_vElt_mul_zElt hK hv
-    rw [vElt_mul_zElt, uElt_mul_self] at hvv
+    rw [vElt_mul_zElt, QuasithinUnique.Setup.X7b.uElt_mul_self] at hvv
     have h1 : (1 : antiSp K) = uElt 0 0 0 0 := antiSp_ext uMat_zero.symm
     rw [h1] at hvv
     have hvv' := uMat_inj (congrArg (fun x : antiSp K => glMat (x : GL (Fin 4) K)) hvv)
@@ -683,7 +628,7 @@ theorem symm_apply_conj_eta (h y : antiSp K) :
 
 end Sp4
 
-open Sp4 in
+open _root_.CFSG.LocalAnalysis.EvenBN.TwoF4.Sp4 in
 theorem benderSylow_of_symplectic {H : Type} [Group H] [Finite H] {D : Subgroup H} [D.Normal]
     {a : H} (haa : a * a = 1) {n : ℕ} (hn : CFSG.Blueprint.LieModel D .PSp 2 2 n) (hodd : Odd n)
     (h3 : 3 ≤ n)

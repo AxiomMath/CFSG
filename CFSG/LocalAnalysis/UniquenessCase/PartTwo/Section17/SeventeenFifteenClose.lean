@@ -41,7 +41,7 @@ theorem gap17_15_threeConj_holds (D : Data G) {V₀ V L : Subgroup G} {r q : ℕ
   obtain ⟨x, hxM, y, hyM, hxL, hyL, hyx⟩ := exists_three_conj_of_two_lt_ncard hgt
   exact gap17_15_threeConj_of_orbit D hC h82 h17_1 h17_7 h17_11 h1669 h127 h117 hTim hcat h66
     h86 h88 h126
-    (s16c1614_sp_three_of_k_eq_one D
+    (isStronglyPEmbedded_of_k_eq_one D
       (k_eq_one_of_three_conj D h82 hC.memL h7 hxM hyM hxL hyL hyx))
     hx h61 h111 h1114 h162 hTor h1482 h183 h915 hG15O hP hAut hInFSq h7 hYs hgt
 

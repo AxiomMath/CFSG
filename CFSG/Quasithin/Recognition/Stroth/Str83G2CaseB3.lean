@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Recognition.Stroth.Str83G2PartTwoSzK
 public import CFSG.Quasithin.Recognition.Stroth.Str83G2CaseB
 public import CFSG.Quasithin.Recognition.Stroth.Str83G2Tools2
 public import CFSG.Quasithin.Recognition.Stroth.Str83G2Tools3
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -127,25 +130,25 @@ theorem str83_partTwo_caseB_step4_dimension
   have hD2Cinf : D2 ≤ Subgroup.centralizer (V ⊓ conjugate V w : Set G) :=
     hD2O2.trans hT4
   have hD2Vw : D2 ≤ Subgroup.normalizer (conjugate V w : Set G) := by
-    have hconjD : conjugate D2 w = D2 := conjugate_eq_self_of_mem_normalizer hwD
+    have hconjD : conjugate D2 w = D2 := SteinbergBS.conjugate_of_mem_normalizer hwD
     intro d hd
     rw [Subgroup.mem_normalizer_iff]
     intro x
     constructor
     · intro hx
-      rw [mem_conjugate_iff] at hx ⊢
+      rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hx ⊢
       have hwd : w * d * w⁻¹ ∈ D2 := by
         have : d ∈ conjugate D2 w := by rw [hconjD]; exact hd
-        exact (mem_conjugate_iff D2 w d).mp this
+        exact (ComponentClassification.LiteratureLocal.mem_conjugate_iff' D2 w d).mp this
       have hconj : (w * d * w⁻¹) * (w * x * w⁻¹) * (w * d * w⁻¹)⁻¹ ∈ V :=
         (Subgroup.mem_normalizer_iff.mp (hD2V hwd) (w * x * w⁻¹)).mp hx
       convert hconj using 1
       group
     · intro hx
-      rw [mem_conjugate_iff] at hx ⊢
+      rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hx ⊢
       have hwd : w * d * w⁻¹ ∈ D2 := by
         have : d ∈ conjugate D2 w := by rw [hconjD]; exact hd
-        exact (mem_conjugate_iff D2 w d).mp this
+        exact (ComponentClassification.LiteratureLocal.mem_conjugate_iff' D2 w d).mp this
       have hconj : (w * d * w⁻¹) * (w * x * w⁻¹) * (w * d * w⁻¹)⁻¹ ∈ V := by
         convert hx using 1
         group
@@ -165,16 +168,16 @@ theorem str83_partTwo_caseB_step4_dimension
   have hcommX : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x := by
     intro x hx y hy
     simpa using (hXe.1.is_comm.comm (⟨x, hx⟩ : ↥X) (⟨y, hy⟩ : ↥X))
-  have hVD : ⁅V, D2⁆ ≤ V := CFSG.QuasithinUnique.Setup.Layer.commutator_le_left hD2V
+  have hVD : ⁅V, D2⁆ ≤ V := comm_le_of_le_normalizer hD2V
   have hVwD : ⁅conjugate V w, D2⁆ ≤ conjugate V w :=
-    CFSG.QuasithinUnique.Setup.Layer.commutator_le_left hD2Vw
+    comm_le_of_le_normalizer hD2Vw
   have hconjcomm : conjugate ⁅V, D2⁆ w = ⁅conjugate V w, D2⁆ := by
     calc conjugate ⁅V, D2⁆ w
         = (⁅V, D2⁆).map (MulAut.conj w⁻¹).toMonoidHom := rfl
       _ = ⁅V.map (MulAut.conj w⁻¹).toMonoidHom,
             D2.map (MulAut.conj w⁻¹).toMonoidHom⁆ := Subgroup.map_commutator _ _ _
       _ = ⁅conjugate V w, conjugate D2 w⁆ := rfl
-      _ = ⁅conjugate V w, D2⁆ := by rw [conjugate_eq_self_of_mem_normalizer hwD]
+      _ = ⁅conjugate V w, D2⁆ := by rw [SteinbergBS.conjugate_of_mem_normalizer hwD]
   have hcardVw : Nat.card ↥⁅conjugate V w, D2⁆ = Nat.card ↥⁅V, D2⁆ := by
     rw [← hconjcomm]
     exact Subgroup.card_map_of_injective (f := (MulAut.conj w⁻¹).toMonoidHom)
@@ -199,7 +202,7 @@ theorem str83_partTwo_caseB_step4_dimension
     rwa [hbot] at this
   have hD2NX : D2 ≤ Subgroup.normalizer (X : Set G) :=
     hD2H.trans (D14.le_normalizer_of_isNormalIn (H := H) (U := X) hXnormal)
-  have hXw : conjugate X w = X := conjugate_eq_self_of_mem_normalizer (hHX hwH)
+  have hXw : conjugate X w = X := SteinbergBS.conjugate_of_mem_normalizer (hHX hwH)
   have hVwX : conjugate V w ≤ X :=
     (Subgroup.map_mono hVX).trans (le_of_eq hXw)
   have hsup_le : ⁅V, D2⁆ ⊔ ⁅conjugate V w, D2⁆ ≤ ⁅X, D2⁆ :=
@@ -383,7 +386,7 @@ theorem topmost_factor_eq_of_le {H0 S X V D N L : Subgroup G} {w : G}
     have hdD : (d' : G) ∈ D := Subgroup.mem_subgroupOf.mp hd'
     have hvV : (v' : G) ∈ V := Subgroup.mem_subgroupOf.mp hv'
     exact Subtype.ext (Subgroup.mem_centralizer_iff.mp (hDV hdD) (v' : G) hvV)
-  have hS' : IsSylowTwoOf S' ⊤ := CFSG.GroupTheory.PermSylowTwo.isSylowTwoOf_subgroupOf_top hS
+  have hS' : IsSylowTwoOf S' ⊤ := isSylowTwoOf_subgroupOf_top'' hS
   have hVS' : S' ≤ Subgroup.normalizer (V' : Set Hs) := by
     rw [← Subgroup.subgroupOf_normalizer_eq hVH0]
     intro s hs
@@ -393,7 +396,7 @@ theorem topmost_factor_eq_of_le {H0 S X V D N L : Subgroup G} {w : G}
     calc (S' ⊔ conjugate S' w').map H0.subtype
         = S'.map H0.subtype ⊔ (conjugate S' w').map H0.subtype := Subgroup.map_sup _ _ _
       _ = S ⊔ conjugate S w := by
-          rw [Subgroup.map_subgroupOf_eq_of_le hSH0, CFSG.map_conjugate,
+          rw [Subgroup.map_subgroupOf_eq_of_le hSH0, H13.NQRigid.map_conjugate_hom,
             Subgroup.map_subgroupOf_eq_of_le hSH0]
           rfl
       _ = H0 := hSw
@@ -441,53 +444,6 @@ theorem topmost_factor_eq_of_le {H0 S X V D N L : Subgroup G} {w : G}
   calc N = N'.map H0.subtype := (Subgroup.map_subgroupOf_eq_of_le hNH0).symm
     _ = L'.map H0.subtype := by rw [hN'eq]
     _ = L := Subgroup.map_subgroupOf_eq_of_le hLH0
-
-private theorem card_eq_one_of_isPGroup_two_of_odd {H : Type} [Group H] [Finite H]
-    (hH : IsPGroup 2 H) (hodd : Odd (Nat.card H)) : Nat.card H = 1 := by
-  obtain ⟨k, hk⟩ := hH.exists_card_eq
-  have hk0 : k = 0 := by
-    rcases k with _ | m
-    · rfl
-    · exfalso
-      have heven : Even (2 ^ (m + 1)) := ⟨2 ^ m, by rw [pow_succ]; omega⟩
-      exact (Nat.not_even_iff_odd.mpr (hk ▸ hodd)) heven
-  rw [hk, hk0]
-  simp
-
-private theorem exists_sylow_image_L2
-    {G : Type} [Group G] [Finite G] {L S : Subgroup G}
-    (hsyl : IsSylowTwoOf (S ⊓ L) L) :
-    ∃ (Q : Sylow 2 (oTwoQuot ↥L)) (_hQ : (Q : Subgroup (oTwoQuot ↥L)) =
-      ((S ⊓ L).subgroupOf L).map (QuotientGroup.mk' (pCore 2 ↥L))),
-      ((borelOf L S).subgroupOf L).map (QuotientGroup.mk' (pCore 2 ↥L)) =
-        GH74.Uniqueness.Bender.borel (Q : Subgroup (oTwoQuot ↥L)) := by
-  obtain ⟨hpg, hodd, hmap⟩ := CFSG.Quasithin.F1.map_borelOf_eq_normalizer hsyl
-  exact ⟨hpg.toSylow hodd, IsPGroup.toSylow_coe hpg hodd, hmap⟩
-
-theorem not_isPGroup_borelOf_of_l2_local
-    {G : Type} [Group G] [Finite G] {L S : Subgroup G} {f : ℕ}
-    (hsyl : IsSylowTwoOf (S ⊓ L) L) (hf : 2 ≤ f) (hL2 : IsL2Quot f (oTwoQuot ↥L)) :
-    ¬ IsPGroup 2 ↥(borelOf L S) := by
-  intro hB2
-  obtain ⟨e⟩ := hL2
-  have hBt : BenderType (oTwoQuot ↥L) f 1 1 := BenderType.linear f hf e
-  obtain ⟨Q, hQ, himg⟩ := exists_sylow_image_L2 hsyl
-  obtain ⟨t, hc⟩ := hBt.exists_benderCore Q
-  have hsub2 : IsPGroup 2 ↥((borelOf L S).subgroupOf L) :=
-    hB2.of_equiv (Subgroup.subgroupOfEquivOfLe (F1.borelOf_le L S)).symm
-  have hcart2 : IsPGroup 2 ↥(cartan (Q : Subgroup (oTwoQuot ↥L)) t) := by
-    refine (hsub2.map (QuotientGroup.mk' (pCore 2 ↥L))).to_le ?_
-    rw [himg]
-    exact cartan_le_borel Q t
-  have hodd : Odd (Nat.card ↥(cartan (Q : Subgroup (oTwoQuot ↥L)) t)) := by
-    rw [hc.card_cartan, mul_one]
-    exact odd_two_pow_sub_one (m := f) (by omega)
-  have h1 := card_eq_one_of_isPGroup_two_of_odd hcart2 hodd
-  rw [hc.card_cartan, mul_one] at h1
-  have h4 : 4 ≤ 2 ^ f := by
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  omega
 
 end CFSG.Quasithin.Stroth
 

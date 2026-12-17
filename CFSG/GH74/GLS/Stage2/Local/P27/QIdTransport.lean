@@ -2,20 +2,13 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Final.ModelLayerQuot
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2011AdCfg
+import CFSG.Shared.FeitThompson.OddOrderTheorem_8
 
 public section
 
 namespace CFSG.GH74.GLS.Stage2.Local.P27.QId
 
 open Subgroup CFSG
-
-theorem isQuasisimple_of_surjective_of_ker_eq {P A B : Type*} [Group P] [Group A] [Group B]
-    (f : P →* A) (g : P →* B) (hf : Function.Surjective f) (hg : Function.Surjective g)
-    (h : f.ker = g.ker) (hA : IsQuasisimple A) : IsQuasisimple B :=
-  CFSG.LocalCores.isQuasisimple_of_mulEquiv
-    ((QuotientGroup.quotientKerEquivOfSurjective f hf).symm.trans
-      ((QuotientGroup.quotientMulEquivOfEq h).trans
-        (QuotientGroup.quotientKerEquivOfSurjective g hg))) hA
 
 theorem layer_transport {X : Type} [Group X] [Finite X]
     (Y M : Subgroup X) [Y.Normal] [M.Normal] (hM : Odd (Nat.card M)) (hMY : M ≤ Y)
@@ -62,7 +55,7 @@ theorem layer_transport {X : Type} [Group X] [Finite X]
   have hq3 : IsQuasisimple ↥(Ω₂.map q) :=
     isQuasisimple_of_surjective_of_ker_eq f g hf hg hker hq
   have hp2 : IsPComponent 2 (Ω₂.map q) :=
-    CFSG.GH74.GLS.Stage2.Final.Thm6.L2011.Ad.isPComponent_two_of_isComponent ⟨hq3, hΩ₃subn⟩
+    Signalizer.Odd87.subsec_isPComponent_two ⟨hq3, hΩ₃subn⟩
   have hle : Ω₂.map q ≤ (pLayer X 2).map q := by
     rw [hqdef, CFSG.GH74.GLS.Stage2.Final.ModelLQ.pLayer_map_quotient_of_odd M hM]
     exact le_sSup hp2

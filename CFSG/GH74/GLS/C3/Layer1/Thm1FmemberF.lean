@@ -21,7 +21,7 @@ theorem pLayerOf_eq_bot_of_solvable {G : Type} [Group G] [Finite G] {H : Subgrou
       Group.isSolvable_of_surjective (QuotientGroup.mk'_surjective (pPrimeCore 2 ↥H))
     have hKsolv : Group.IsSolvable ↥Kh :=
       Group.isSolvable_of_isSolvable_injective Kh.subtype_injective
-    exact LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hKh.1 hKsolv
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hKh.1 hKsolv
   unfold pLayerOf
   rw [hempty, sSup_empty]
 

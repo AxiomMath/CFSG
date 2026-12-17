@@ -132,3 +132,71 @@ termination_by k
   0 < m && ap pts 0 == root && allIn 0 m (treeCheckAt n m pts pl lk g1 g2)
 
 end CFSG.Sporadic.Th.Native
+
+end
+
+namespace CFSG.KC.K3.KP
+open CFSG.Sporadic.Th.Native
+
+public theorem _root_.CFSG.KS.Fi23Tr.ap_compT_lt {n : Nat} (P Q : Table) {i : Nat} (hi : i < n) :
+    ap (compT n P Q) i = ap P (ap Q i) := by
+  unfold compT ap
+  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
+
+end CFSG.KC.K3.KP
+
+namespace CFSG.KS.TBfs
+open CFSG.Sporadic.Th.Native
+
+public theorem none32_toNat :(none32 ()).toNat = 4294967295 := rfl
+
+end CFSG.KS.TBfs
+
+namespace CertificateChecks.Batch7416
+open CFSG.Sporadic.Th.Native
+
+public theorem _root_.CFSG.KD.TwoHS.lit_get1 (x y : Table) : (#[x, y] : Array Table)[1]! = y := rfl
+
+end CertificateChecks.Batch7416
+
+namespace CertificateChecks.Batch7416
+open CFSG.Sporadic.Th.Native
+
+public theorem _root_.CFSG.KD.TwoHS.lit_get0 (x y : Table) : (#[x, y] : Array Table)[0]! = x := rfl
+
+end CertificateChecks.Batch7416
+
+namespace CFSG.KC.KGC31P
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+variable {n : Nat}
+
+public theorem _root_.CFSG.KC.Ivk8N.map_eq_compT' {P T : Table} (hT : T.size = n) :
+    T.map (fun t => P[t.toNat]!) = compT n P T := by
+  apply Array.ext (by simp [compT, hT])
+  intro i h1 h2
+  simp only [Array.getElem_map, compT, Array.getElem_ofFn]
+  rw [getElem!_pos T i (by simpa using h1)]
+
+end CFSG.KC.KGC31P
+
+namespace CFSG.Sporadic.Fi23.Native.BfsSpec
+open CFSG.Sporadic.Th.Native
+
+public theorem size_set' (t : Table) (i : Nat) (v : UInt32) : (t.set! i v).size = t.size := by
+  rw [Array.set!_eq_setIfInBounds, Array.size_setIfInBounds]
+
+end CFSG.Sporadic.Fi23.Native.BfsSpec
+
+namespace CFSG.KS.MulH
+open CFSG.Sporadic.Th.Native
+
+public theorem _root_.CFSG.KC.S97RYK.map_eq_compT {n : Nat} (P Q : Table) (hQ : Q.size = n) :
+    Q.map (fun t => P[t.toNat]!) = compT n P Q := by
+  unfold compT
+  apply Array.ext (by simp [hQ])
+  intro i h1 h2
+  simp only [Array.getElem_map, Array.getElem_ofFn]
+  rw [getElem!_pos Q i (by simpa using h1)]
+
+end CFSG.KS.MulH

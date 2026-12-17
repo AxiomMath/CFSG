@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GroupTheory.SteinbergCECentralThetaQuasisimple
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,12 +18,6 @@ theorem map_inSubgroup_aschbacherSolvableCore_mulEquiv {G G' : Type*} [Group G] 
     ← aschbacherSolvableCore_map_mulEquiv hp (X.equivMapOfInjective φ.toMonoidHom φ.injective),
     Subgroup.map_map, Subgroup.map_map]
   rfl
-
-theorem mulAut_conj_apply_eq {C : Type*} [Group C] (β : MulAut C) (d : C) :
-    MulAut.conj (β d) = β * MulAut.conj d * β⁻¹ := by
-  ext x
-  simp only [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv, MulAut.inv_apply,
-    MulEquiv.apply_symm_apply]
 
 theorem automorphism_centralizer_trivial_theta_core_fixed_components {C : Type*} [Group C]
     [Finite C] {p : ℕ} (hp : p.Prime) {B : Subgroup (MulAut C)}
@@ -69,7 +65,7 @@ theorem automorphism_centralizer_trivial_theta_core_fixed_components {C : Type*}
     obtain ⟨d, hd, hdn⟩ := hn
     change ((g * n * g⁻¹ : Q) : MulAut C) ∈ D.map (MulAut.conj : C →* MulAut C)
     refine ⟨(g : MulAut C) d, hβD g g.2 d hd, ?_⟩
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, mulAut_conj_apply_eq]
+    rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, conj_apply_eq]
     exact congrArg (fun γ => (g : MulAut C) * γ * (g : MulAut C)⁻¹) hdn
   have hDs : Group.IsSolvable D := by
     have := hcore.1

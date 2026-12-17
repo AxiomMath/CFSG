@@ -485,7 +485,7 @@ theorem thompsonJ_le_pCoreOf_sup_of_a7 {K S : Subgroup G} (hS : IsPGroup 2 S)
       fun x hx => CFSG.Quasithin.A4.sq_eq_one_of_mem_omegaOneCenterOf hx⟩
   have hQcentU : Q ≤ Subgroup.centralizer (U : Set G) :=
     (Subgroup.le_centralizer_iff).mpr
-      ((CFSG.Quasithin.A4.omegaOneCenterOf_le_centerOf Q).trans
+      ((Sec15.SimsBaumann.sbred_omegaOneCenterOf_le Q).trans
         (CFSG.Quasithin.A4.centerOf_le_centralizer Q))
   have hWN : H ≤ Subgroup.normalizer (U : Set G) :=
     le_normalizer_omegaOneCenterOf_pCoreOf_sup (K := K) (S := S) htK htS

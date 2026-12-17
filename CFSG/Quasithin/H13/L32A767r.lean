@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.H13.L32A767q
 public import CFSG.Quasithin.H13.L32A767o
 public import CFSG.Quasithin.H13.L32A767p
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public section
 
@@ -13,22 +19,9 @@ open scoped MatrixGroups commutatorElement IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 
-theorem eq_bot_of_perfect_of_le {K R : Subgroup G} (hKR : K ≤ R) (hR : IsPGroup 2 R)
-    (hK : ⁅K, K⁆ = K) : K = ⊥ := by
-  have h1 := B1Red.perfect_le_oTwoUpper' (le_refl K) (Subgroup.isPerfect_iff.mpr hK)
-  refine eq_bot_iff.mpr (h1.trans ((Subgroup.closure_le _).mpr ?_))
-  rintro x ⟨hxK, hodd⟩
-  obtain ⟨n, hn⟩ := hR ⟨x, hKR hxK⟩
-  have hx2 : x ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-  have h2 : orderOf x = 1 := Nat.Coprime.eq_one_of_dvd
-    (Nat.Coprime.pow_right _ (Nat.coprime_two_right.mpr hodd)) (orderOf_dvd_of_pow_eq_one hx2)
-  rw [orderOf_eq_one_iff] at h2
-  rw [h2]
-  exact (⊥ : Subgroup G).one_mem
-
 theorem relIndex_eq_relIndex_sup {R K : Subgroup G}
     (hRK : R ≤ Subgroup.normalizer (K : Set G)) : R.relIndex K = R.relIndex (R ⊔ K) := by
-  have e1 := L32NSet14.card_sup_mul_card_inf hRK
+  have e1 := TJ1.card_sup_mul_card_inf hRK
   have e2 := Subgroup.relIndex_mul_card R K
   have e3 := Subgroup.relIndex_mul_card R (R ⊔ K)
   rw [inf_eq_left.mpr le_sup_left] at e3
@@ -48,7 +41,7 @@ theorem mem_dK_of_odd (h : Hyp147 G T L V) (h63 : Thm14_7_63) {y : G}
     (hRT.trans ((T_le_hz h h63).trans (le_normalizer_oTwoUpper _))).trans mK_le_normalizer_dK
   rw [sup_comm, ← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hRD] at hy
   obtain ⟨r, hr, d, hd, rfl⟩ := hy
-  obtain ⟨d', hd', e⟩ := pow_mul_mem_of_le_normalizer (hRD hr) hd (orderOf (r * d))
+  obtain ⟨d', hd', e⟩ := CFSG.pow_mul_mem_of_normalizes (hRD hr) hd (orderOf (r * d))
   rw [pow_orderOf_eq_one] at e
   have hrn : r ^ orderOf (r * d) ∈ dK T V := by
     rw [eq_inv_of_mul_eq_one_left e.symm]
@@ -72,7 +65,7 @@ theorem mem_cComp_dKT (h : Hyp147 G T L V) (h63 : Thm14_7_63) {K' : Subgroup G}
   have hNX : dK T V ⊔ T ≤ Subgroup.normalizer
       ((dK T V ⊔ pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T) : Subgroup G) : Set G) :=
     sup_le (le_sup_left.trans Subgroup.le_normalizer) (T_le_normalizer_dKR1 h h63)
-  refine ⟨hK'.1, hK'.2.1, A3.subnormal_trans hK'.2.2.1 (A3.subnormal_of_normal hXN
+  refine ⟨hK'.1, hK'.2.1, LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hK'.2.2.1 (A3.subnormal_of_normal hXN
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hXN).mpr hNX)), ?_⟩
   intro J hJK hJ1 hJp hJN
   exact hK'.2.2.2 J hJK hJ1 hJp
@@ -181,7 +174,7 @@ theorem false_of_a5 (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7_
     e5.toMonoidHom.comp (QuotientGroup.mk' (CFSG.pCore 2 ↥K')) with hπ
   have hπs : Function.Surjective π := e5.surjective.comp (QuotientGroup.mk'_surjective _)
   have hπk : π.ker = (pCoreOf 2 K').subgroupOf K' := by
-    rw [pCoreOf_subgroupOf_self]
+    rw [subgroupOf_pCoreOf_eq]
     ext x
     rw [MonoidHom.mem_ker, hπ, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
       MulEquiv.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
@@ -259,7 +252,7 @@ theorem false_of_sl3 (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7
     rw [card_eq_of_binaryNaturalSL hnat (by norm_num)]
     exact card_mulAut_le (fun v hv => by simpa using congrArg Subtype.val (hsq ⟨v, hv⟩)) hcard
       (by norm_num)
-  obtain ⟨e₀⟩ := Vol2.Ch10.SecA.nonempty_mulEquiv_pi_of_sq_eq_one hsq hcard
+  obtain ⟨e₀⟩ := nonempty_mulEquiv_vec hsq hcard
   have hπs : Function.Surjective (repV hKV e₀) := repV_surjective hKV e₀ hAut
   have hπk : (repV hKV e₀).ker = (pCoreOf 2 K').subgroupOf K' := by
     obtain ⟨θ₀, hθ₀, hker₀⟩ := exists_surj_SL32_of_lieModel h3
@@ -274,7 +267,7 @@ theorem false_of_sl3 (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7
       rw [Subgroup.mem_centralizer_iff]
       intro v hv
       exact ((U3.mem_reducedAggregate' (hIrr.1 hv)).2.1 x (hO hx)).symm
-    have hcard168 : Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := SL3.card_SL3
+    have hcard168 : Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := E9P2.FinL3.card_sl3
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (repV hKV e₀).ker
     have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup θ₀.ker
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective _ hπs).toEquiv,

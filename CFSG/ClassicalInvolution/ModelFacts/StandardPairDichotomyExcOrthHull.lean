@@ -79,7 +79,7 @@ theorem rootTorusSL2_conj_rootSL2_of_odd {β γ : Fin τ.rank → ℤ} (hβ : Is
     (Int.not_even_iff_odd.1 hodd).neg_one_zpow
   have hm' : (-1 : Kˣ) ^ (2 * iform β (-γ) / iform β β) = -1 := by
     have hdvd := iform_dvd_of_isRoot hβ γ
-    rw [iform_neg_right, mul_neg, Int.neg_ediv_of_dvd hdvd, zpow_neg, hm]
+    rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, mul_neg, Int.neg_ediv_of_dvd hdvd, zpow_neg, hm]
     simp
   obtain ⟨ε, hε, hεv⟩ := exists_rootSL2_vSL_eq (K := K) hγ
   have key := MonoidHom.eq_of_eqOn_dense (sl2_closure_upper_lower (K := K))
@@ -89,12 +89,12 @@ theorem rootTorusSL2_conj_rootSL2_of_odd {β γ : Fin τ.rank → ℤ} (hβ : Is
       · change rootTorusSL2 τ K β (-1) * rootSL2 τ K γ (uSL c) *
           (rootTorusSL2 τ K β (-1))⁻¹ = rootSL2 τ K γ (sl2OffNeg (uSL c))
         rw [sl2OffNeg_uSL, rootSL2_uSL_eq, rootSL2_uSL_eq,
-          rootTorusSL2_conj_pinnedX_of_isRoot hβ hγ, hm]
+          HardMathSupport.Foote.Coordinator.TwistedFrame.ScalarTorusAux.torus_conj_pinnedX hβ hγ, hm]
         congr 1
         simp only [Units.val_neg, Units.val_one, neg_mul, one_mul, smul_neg]
       · change rootTorusSL2 τ K β (-1) * rootSL2 τ K γ (vSL c) *
           (rootTorusSL2 τ K β (-1))⁻¹ = rootSL2 τ K γ (sl2OffNeg (vSL c))
-        rw [sl2OffNeg_vSL, hεv, hεv, rootTorusSL2_conj_pinnedX_of_isRoot hβ (IsRoot.neg hγ), hm']
+        rw [sl2OffNeg_vSL, hεv, hεv, HardMathSupport.Foote.Coordinator.TwistedFrame.ScalarTorusAux.torus_conj_pinnedX hβ (IsRoot.neg hγ), hm']
         congr 1
         simp only [Units.val_neg, Units.val_one, neg_mul, one_mul, mul_neg])
   have := DFunLike.congr_fun key A

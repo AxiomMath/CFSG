@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshLemma5Alpha
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshLemma5Mem
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 
@@ -64,25 +65,25 @@ theorem gen5_relN (hα : α < 2) (hd : CentralSwap e₀ α d)
     have hi6 : i < 6 := List.mem_range.1 hi
     have key := actRel_s_words ⟨i, hi6⟩
     simp only at key
-    rw [key, lift_mk_append, lift_mk_append, lift_mk_append, lift_mk_invW, lift_gen5_map,
+    rw [key, ComponentClassification.GSThmB.SpMult.lift_mk_append, ComponentClassification.GSThmB.SpMult.lift_mk_append, ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_invW, lift_gen5_map,
       lift_mk_single_inv, lift_mk_single, lift_mk_single, gen5_s]
     have := gE_s e₀ hd ⟨i, hi6⟩ (β := α)
     rw [← this]
     exact mul_inv_cancel _
   · simp only [List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl
-    · rw [swN_sss, lift_mk_append, lift_mk_append, lift_mk_single, gen5_s]
+    · rw [swN_sss, ComponentClassification.GSThmB.SpMult.lift_mk_append, ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_single, gen5_s]
       exact f6
-    · rw [swN_stst, lift_mk_append, lift_mk_append, lift_mk_append, lift_mk_single,
+    · rw [swN_stst, ComponentClassification.GSThmB.SpMult.lift_mk_append, ComponentClassification.GSThmB.SpMult.lift_mk_append, ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_single,
         lift_mk_single, gen5_s, gen5_t]
       exact f7
     · rcases (by omega : k = 0 ∨ k = 1) with rfl | rfl
       · rw [swN_sxsxsx_zero]
-        simp only [lift_mk_append, lift_mk_single]
+        simp only [ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_single]
         rw [gen5_s]
         simpa [mul_assoc] using hy
       · rw [swN_sxsxsx_one]
-        simp only [lift_mk_append, lift_mk_single, lift_mk_single_inv]
+        simp only [ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_single, lift_mk_single_inv]
         rw [gen5_s, gen5_a1]
         rw [hy, pow_one, ← f8]
         group
@@ -132,13 +133,13 @@ theorem yosh5 (he2 : orderOf e = 2) (hα : α < 2) (hd : CentralSwap e₀ α d) 
   have hinj : Function.Injective (modelHomOf hn hsz hnC (gen5 e₀ d α α) hrelN) := by
     refine modelHomOf_injective hn hsz hnC (lemma5_model_parts.2 α k hα hk) (j := 7)
       (by norm_num) (gen5 e₀ d α α) hrelN [(0, true), (0, true)]
-      ((tblEq_iff_eq (rep_modelT hn hsz hnC _) (rep_modelT hn hsz hnC _)).2 rfl) ?_
+      ((KS.Tbl.tblEq_iff_eq (rep_modelT hn hsz hnC _) (rep_modelT hn hsz hnC _)).2 rfl) ?_
     have h8 := (sAct_facts e₀).2.2.2.2.2.2.2
     have : FreeGroup.lift (gen5 e₀ d α α)
         (FreeGroup.mk [((0 : Fin 9), true), ((0 : Fin 9), true)]) =
         valG e₀ wA1 * valG e₀ wA1 := by
       rw [show ([((0 : Fin 9), true), ((0 : Fin 9), true)] : List (Fin 9 × Bool)) =
-        [(0, true)] ++ [(0, true)] from rfl, lift_mk_append, lift_mk_single, gen5_a1]
+        [(0, true)] ++ [(0, true)] from rfl, ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_single, gen5_a1]
     rw [this, h8]
     exact cG_ne_one e₀
   refine ⟨k, hk, modelHomOf hn hsz hnC (gen5 e₀ d α α) hrelN, hinj, ?_, ?_, hrel⟩

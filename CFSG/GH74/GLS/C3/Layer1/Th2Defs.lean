@@ -259,3 +259,38 @@ variable {G : Type} [Group G]
 end Closure
 
 end CFSG.GH74.GLS
+
+end
+
+namespace CFSG.GH74.GLS.Th2Sig6
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem AG_le_pPrimeCoreOf {D : Subgroup G} {d : G} (hd : d ∈ D) (hd1 : d ≠ 1) :
+    AG D ≤ pPrimeCoreOf 2 (centralizer ({d} : Set G)) :=
+  iInf₂_le d ⟨hd, hd1⟩
+
+end CFSG.GH74.GLS.Th2Sig6
+
+namespace CFSG.GH74.GLS.Th2Sig6
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem le_AG {X D : Subgroup G}
+    (h : ∀ d ∈ D, d ≠ 1 → X ≤ pPrimeCoreOf 2 (centralizer ({d} : Set G))) : X ≤ AG D :=
+  le_iInf₂ fun d hd => h d hd.1 hd.2
+
+end CFSG.GH74.GLS.Th2Sig6
+
+namespace CFSG.GH74.GLS.Th2Sig6
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem coprime_card_AG [Finite G] {D : Subgroup G} {d : G} (hd : d ∈ D) (hd1 : d ≠ 1) :
+    Nat.Coprime 2 (Nat.card ↥(AG D)) := by
+  have hodd := Stage2.Signalizer.L52Two.odd_card_O (centralizer ({d} : Set G))
+  have hdvd : Nat.card ↥(AG D) ∣ Nat.card ↥(pPrimeCoreOf 2 (centralizer ({d} : Set G))) :=
+    Subgroup.card_dvd_of_le (AG_le_pPrimeCoreOf hd hd1)
+  exact Nat.coprime_two_left.mpr (hodd.of_dvd_nat hdvd)
+
+end CFSG.GH74.GLS.Th2Sig6

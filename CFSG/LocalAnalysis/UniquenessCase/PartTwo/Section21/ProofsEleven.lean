@@ -13,6 +13,8 @@ public import CFSG.GroupTheory.CoprimeFixedPointOrder
 public import CFSG.Quasithin.H13.KGFactLieOutAbL
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Timmesfeld.Bridge.RootSetsConn3
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -32,7 +34,7 @@ theorem kOutDiagSp4 {X : Type} [Group X] [Finite X] {a : ℕ} (h : IsSp4 X a)
     CFSG.Quasithin.H13.KGInsp4316.outer_cyclic_psp4 hm
   obtain ⟨g, hg⟩ :=
     CFSG.Quasithin.H13.KGLieOut.inner_of_outer_comm
-      (CFSG.Quasithin.H13.KGInsp4316.comm_of_isCyclic hcyc) α β
+      (mulComm_of_isCyclic hcyc) α β
   exact ⟨g, hg.symm⟩
 
 theorem orderOf_odd_and_squarefree_of_mem_calB1 {T M L A : Subgroup G}
@@ -78,11 +80,6 @@ theorem exists_prime_order_zpowers_of_not_mem {H K : Type} [Group H] [Finite H] 
     rintro y ⟨hy, hyp⟩
     exact hcon y hy hyp
   exact hb (hle (CFSG.GroupTheory.mem_closure_prime_powers_of_squarefree hSq))
-
-omit [Finite G] in
-private theorem le_normalizer_of_subgroupOf_normal {M L : Subgroup G} (hLM : L ≤ M)
-    (hN : (L.subgroupOf M).Normal) : M ≤ Subgroup.normalizer (L : Set G) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer hLM).mp hN
 
 theorem isSU3_bar2_of_isU3 {K : Subgroup G} (hq : CFSG.Open.IsQuasisimple (Bar2 K)) {a : ℕ}
     (h : IsU3 (BarInf K ⧸ Subgroup.center (BarInf K)) a) : IsSU3 (Bar2 K) a := by
@@ -178,20 +175,6 @@ private theorem exists_prime_induced_not_mem {D : Data G} {Ch : Choice2011 G}
     rcases (Nat.dvd_prime hb₀pr).mp hdvd with h | h
     · exact absurd h hne1
     · exact h
-
-private theorem false_of_conj_eq_inv {X : Type} [Group X] (N : Subgroup (MulAut X))
-    {θ μ : MulAut X} {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hθr : orderOf θ = r)
-    (hμ : μ * θ * μ⁻¹ = θ⁻¹) (hN : μ * θ * μ⁻¹ * θ⁻¹ ∈ N) (hθN : θ ∉ N) : False := by
-  rw [hμ] at hN
-  obtain ⟨k, hk⟩ := hr.odd_of_ne_two hr2
-  have hordg : orderOf (θ⁻¹) = r := by rw [orderOf_inv, hθr]
-  have hpow : (θ⁻¹) = ((θ⁻¹) ^ 2) ^ (k + 1) := by
-    have h1 : 2 * (k + 1) = orderOf (θ⁻¹) + 1 := by omega
-    rw [← pow_mul, h1, pow_succ, pow_orderOf_eq_one, one_mul]
-  have hmem : (θ⁻¹) ∈ N := by
-    rw [hpow]
-    exact N.pow_mem (by simpa [pow_two] using hN) (k + 1)
-  exact hθN (by simpa using N.inv_mem hmem)
 
 private theorem exists_orderOf_three_mem_centralizer {L : Subgroup G}
     (hq : CFSG.Open.IsQuasisimple (Bar2 L)) {b : G} (hbN : b ∈ normalizer (L : Set G))
@@ -309,7 +292,7 @@ private theorem false_of_three_element {D : Data G} {Ch : Choice2011 G} {c : Ctx
   obtain ⟨m, hmM, hm⟩ := hInv
   have hmb : m * b * m⁻¹ = b⁻¹ := hm b (Subgroup.mem_zpowers b)
   have hmN : m ∈ Subgroup.normalizer (L : Set G) :=
-    le_normalizer_of_subgroupOf_normal hL.1.le hLN hmM
+    i227um_le_normalizer hL.1.le hLN hmM
   exact false_of_inverted N hbN hmN hr hr2 hbr hθN hcommN hmb
 
 private theorem false_of_isSp4_shape {D : Data G} {Ch : Choice2011 G}
@@ -338,7 +321,7 @@ private theorem false_of_isSp4_shape {D : Data G} {Ch : Choice2011 G}
     rintro ⟨k, rfl⟩
     have h2 : orderOf b' ∣ 2 := hb'pr.dvd_of_dvd_pow hdiv
     exact hr2 ((Nat.prime_dvd_prime_iff_eq hb'pr Nat.prime_two).mp h2)
-  have hSp4bar : IsSp4 (BarInf L) a := CFSG.Blueprint.LieModel.of_quotient_center hZ hSp4X
+  have hSp4bar : IsSp4 (BarInf L) a := GH74.E2.lieModel_of_center_bot hZ hSp4X
   have ha2 : 2 ≤ a := by
     have h1 : 1 ≤ a := hSp4X.admissible.2.1
     have h2 : a ≠ 1 := fun h => hSp4X.admissible.2.2.2 (by rw [h]; norm_num)

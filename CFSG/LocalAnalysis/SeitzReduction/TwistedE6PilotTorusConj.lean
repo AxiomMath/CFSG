@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotLeviAutTorus
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotPositionBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -25,15 +27,6 @@ theorem eq_one_of_val_eq_val_inv [CharP k 2] {l : kˣ} (h : (l : k) = ((l⁻¹ :
   have hsq : ((l : k) - 1) * ((l : k) - 1) = 0 := by linear_combination h1 + (1 - (l : k)) * h2
   exact Units.ext (sub_eq_zero.1 (mul_self_eq_zero.1 hsq))
 
-theorem odd_card_sub_one_of_charP_two [Finite k] [CharP k 2] : Odd (Nat.card k - 1) := by
-  have := Fintype.ofFinite k
-  have h0 : ((Nat.card k : ℕ) : k) = 0 := by
-    rw [Nat.card_eq_fintype_card]
-    exact Nat.cast_card_eq_zero k
-  obtain ⟨m, hm⟩ := (CharP.cast_eq_zero_iff k 2 _).1 h0
-  have h1 : 1 < Nat.card k := Finite.one_lt_card
-  exact ⟨m - 1, by omega⟩
-
 theorem exists_conj_eq_HSL_of_ne_one [Finite k] [CharP k 2] {x : SL2 k}
     (hx : x ^ (Nat.card k - 1) = 1) (hx1 : x ≠ 1) :
     ∃ (P : SL2 k) (l : kˣ), P⁻¹ * x * P = HSL l ∧ (l : k) ≠ ((l⁻¹ : kˣ) : k) := by
@@ -41,7 +34,7 @@ theorem exists_conj_eq_HSL_of_ne_one [Finite k] [CharP k 2] {x : SL2 k}
     intro h
     have hd : orderOf x ∣ Nat.gcd 2 (Nat.card k - 1) :=
       Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h) (orderOf_dvd_of_pow_eq_one hx)
-    rw [Nat.coprime_two_left.2 odd_card_sub_one_of_charP_two, Nat.dvd_one,
+    rw [Nat.coprime_two_left.2 odd_card_sub_one_of_charTwo, Nat.dvd_one,
       orderOf_eq_one_iff] at hd
     exact hx1 hd
   obtain ⟨P, l, hP⟩ := exists_conj_eq_HSL hx hx2
@@ -119,7 +112,7 @@ theorem isCyclic_of_card_dvd_card_sub_one [Finite k] [CharP k 2] {H : Subgroup (
     have h1 := orderOf_dvd_natCard (⟨h, hh⟩ : H)
     rw [Subgroup.orderOf_mk] at h1
     exact orderOf_dvd_iff_pow_eq_one.1 (h1.trans hH)
-  have hoddH : Odd (Nat.card H) := Odd.of_dvd_nat odd_card_sub_one_of_charP_two hH
+  have hoddH : Odd (Nat.card H) := Odd.of_dvd_nat odd_card_sub_one_of_charTwo hH
   have key : ∀ x ∈ H, x ≠ 1 → (∀ h ∈ H, h * x = x * h) → IsCyclic H := fun x hxH hx1 hcomm =>
     isCyclic_of_forall_commute (hpow x hxH) hx1 hcomm
   by_cases hbot : H = ⊥

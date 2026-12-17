@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79Frame
 public import CFSG.GroupTheory.ABGLocalTools.SylowNormalizerGrows
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79NF
+import CFSG.Mathlib.GroupTheory.PGroup
 
 @[expose] public section
 
@@ -127,7 +128,7 @@ theorem KData.cen_mem (hK : S.KData A₁ x e) {w : H} (hwN : w ∈ Nor (S.frame 
     have hord : orderOf w ∣ 3 ^ k := orderOf_dvd_of_pow_eq_one hk
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hord
     exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-  have hxp : IsPGroup 3 (Subgroup.zpowers (S.ι x)) := isPGroup_zpowers_of_pow_three hK.ιx_pow
+  have hxp : IsPGroup 3 (Subgroup.zpowers (S.ι x)) := CFSG.isPGroup_three_zpowers hK.ιx_pow
   have hxN : Subgroup.zpowers (S.ι x) ≤ Subgroup.normalizer (Subgroup.zpowers w : Set H) := by
     rw [Subgroup.zpowers_le]
     refine mem_Nor_zpowers_of_comm ?_
@@ -178,7 +179,7 @@ theorem KData.cen_mem (hK : S.KData A₁ x e) {w : H} (hwN : w ∈ Nor (S.frame 
     Subgroup.mem_centralizer_singleton_iff.mpr (S.J_comm_t (h.B₁_le_J hy))
   have hB₁card : Nat.card (Subgroup.closure ({b₁, b₂} : Set H)) = 9 := by simpa using h.E9.2
   have hSylB := h.isSylowOf_cen h.t_sq h.t_ne_one hB₁3 hB₁t hB₁card
-  obtain ⟨c, hc, hcW⟩ := L14.exists_conj_le_sylowOf hSylB hWt hWp
+  obtain ⟨c, hc, hcW⟩ := FF79.exists_conj_le_sylowOf hSylB hWt hWp
   set W' : Subgroup H := W.map (MulAut.conj c).toMonoidHom with hW'
   have hW'le : W' ≤ Subgroup.closure ({b₁, b₂} : Set H) := by
     rintro _ ⟨y, hy, rfl⟩
@@ -240,7 +241,7 @@ theorem KData.isSylowOf (hK : S.KData A₁ x e) :
   have hTM : T ≤ M := Subgroup.zpowers_le.mpr hK.ιx_mem_Nor
   have hTN : T ≤ Nor T := Subgroup.le_normalizer
   have hTK : T ≤ Nor T ⊓ M := le_inf hTN hTM
-  have hTp : IsPGroup 3 T := isPGroup_zpowers_of_pow_three hK.ιx_pow
+  have hTp : IsPGroup 3 T := CFSG.isPGroup_three_zpowers hK.ιx_pow
   refine CFSG.ABGLocalTools.isSylowOf_of_normalizer_inf_le (H := Nor T) (M := M) ?_ inf_le_left
   have hTsub : IsPGroup 3 (T.subgroupOf (Nor T ⊓ M)) := hTp.comap_subtype
   obtain ⟨Q, hTQ⟩ := hTsub.exists_le_sylow

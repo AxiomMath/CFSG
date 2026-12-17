@@ -107,3 +107,16 @@ structure E22Families : Prop where
 end E2P
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.E217L27
+variable {X : Type} [Group X] [Finite X] {K : Subgroup X} {T : Subgroup X} {M : Subgroup X}
+
+public theorem _root_.CFSG.Quasithin.E2P.ASHyp.autCard_eq_card (hX : E2P.ASHyp K T M) : E2.autCard T K = Nat.card T := by
+  have := hX.normal
+  unfold E2.autCard
+  rw [Subgroup.normalizer_eq_top, hX.cent]
+  simp [Subgroup.relIndex_bot_left]
+
+end CFSG.Quasithin.E217L27

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBUFourUnitaryAxisFlagMaps
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCCConjugate
 public import CFSG.Monster.B.Short.Extraspecial
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -280,7 +282,7 @@ theorem det_eq_one [FiniteDimensional F W] (hB : B.IsSymm) (hBl : B.SeparatingLe
   rw [orderOf_transvection_mk hB hBl he0 he] at hT2
   have h4 : g ^ 4 = 1 := by
     have h := congrArg Subtype.val (show ((⟨g, hg⟩ : axisKernel B e) ^ 2) ^ 2 = 1 by
-      rcases eq_one_or_eq_of_mem_zpowers (orderOf_transvection_mk hB hBl he0 he) hsq with
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements (orderOf_transvection_mk hB hBl he0 he) hsq with
         h | h
       · rw [h, one_pow]
       · rw [h, hT2])
@@ -398,7 +400,7 @@ theorem four_element_unitary_axis_flag_kernel_and_regular_orbit {F : Type*} [Fie
   · rw [hZ]
     constructor
     · intro hg
-      rcases eq_one_or_eq_of_mem_zpowers (orderOf_transvection_mk hB hBl he0 he) hg with h | h
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements (orderOf_transvection_mk hB hBl he0 he) hg with h | h
       · left
         rw [h, flagMap_zero_zero]
         rfl

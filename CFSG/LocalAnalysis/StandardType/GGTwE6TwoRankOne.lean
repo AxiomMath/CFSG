@@ -22,6 +22,7 @@ import CFSG.LocalAnalysis.StandardType.GGNbrMarkingLabel
 import CFSG.LocalAnalysis.StandardType.GGNSJoinBaseLabel
 import CFSG.LocalAnalysis.StandardType.GGSecFivePumpBstar
 import CFSG.LocalAnalysis.StandardType.GGF4QGeFourPlusRankOneNative
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
 
 public section
 
@@ -535,7 +536,7 @@ theorem exists_map_ggOTwoPrime_ggHypCent_eq_ggKGTwJ {n : ℕ} (hn : 1 ≤ n) (h3
   let V : Set (Fin Tag.E6.rank → ZMod 3) := {x | Multiplicative.ofAdd x ∈ κ.range}
   have hVmem : ∀ x, Multiplicative.ofAdd x ∈ κ.range ↔ x ∈ V := fun _ => Iff.rfl
   have hV : V = Set.univ ∨ V = (NoOffRest.hypE6 : Set (Fin Tag.E6.rank → ZMod 3)) :=
-    coordSet_eq_univ_or_hypE6_twE6Three hκrange
+    coordSet_eq_univ_or_hypE6 hκrange
   obtain ⟨⟨γ, hγ⟩, hγact'⟩ := E6ThreeRootGen.exists_root_of_isReflection_frame hκinj hVmem hV
     hinner (ggConjAut_mem_ggAutomizer (MonoidHom.mem_range.mpr ⟨n₀, rfl⟩) hn₀) hrefl
   have hγact : ∀ a : A, Multiplicative.toAdd (κ (ggConjAut A hn₀ a)) =

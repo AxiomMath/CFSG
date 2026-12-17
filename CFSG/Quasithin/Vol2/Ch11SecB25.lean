@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.BlueprintB2Bridge
 public import CFSG.Quasithin.Background.E3Weak
 public import CFSG.Quasithin.Vol2.Ch11SecABasicV
 public import CFSG.Quasithin.Vol2.Ch11StatementsD
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,22 +16,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 CFSG.Quasithin.CosetGeom
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ}
-
-omit [Finite G] in
-theorem le_normalizer_of_commutator_le {A B : Subgroup G} (h : ⁅A, B⁆ ≤ B) :
-    A ≤ Subgroup.normalizer (B : Set G) := by
-  have key : ∀ a ∈ A, ∀ b ∈ B, a * b * a⁻¹ ∈ B := by
-    intro a ha b hb
-    have hc : a * b * a⁻¹ * b⁻¹ ∈ B := h (Subgroup.commutator_mem_commutator ha hb)
-    have e : a * b * a⁻¹ = a * b * a⁻¹ * b⁻¹ * b := by group
-    rw [e]
-    exact B.mul_mem hc hb
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  refine ⟨key a ha b, fun hb => ?_⟩
-  have := key a⁻¹ (A.inv_mem ha) _ hb
-  simpa [mul_assoc] using this
 
 omit [Finite G] in
 theorem weakClosureW0_le_wClos (T V : Subgroup G) : weakClosureW0 T V ≤ E3.wClos V 0 T := by
@@ -66,7 +51,7 @@ theorem amalgamHypV_of (h331 : Stmt3_3_1) (h3228 : Ch10.TmpL6_3_2_2_eight)
   · rw [← hO]
     have hCN : L ⊔ T ≤ Subgroup.normalizer
         (((L ⊔ T) ⊓ Subgroup.centralizer (fsuV T I : Set G) : Subgroup G) : Set G) :=
-      B2F.le_normalizer_inf Subgroup.le_normalizer (B2F.le_normalizer_centralizer hLTV)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hLTV)
     refine le_antisymm ?_ (F7.pCoreOf_mono_of_le_normalizer inf_le_left hCN)
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (le_inf
       (CFSG.LieType.BorelTits.pCoreOf_le 2 _) (hO ▸ inf_le_right)) ?_
@@ -118,7 +103,7 @@ theorem exists_conj_commutator (h331 : Stmt3_3_1) (h3228 : Ch10.TmpL6_3_2_2_eigh
     simp [mem_conjSubgroup_iff]
   · rw [← conjSubgroup_conjSubgroup, ← e1]
     have hN : fsuV T I ≤ Subgroup.normalizer (conjSub (x : G) (fsuV T I) : Set G) :=
-      le_normalizer_of_commutator_le (hcl.trans inf_le_right)
+      late_le_normalizer_of_comm_le (hcl.trans inf_le_right)
     intro v hv
     have hv' : h⁻¹ * v * h⁻¹⁻¹ ∈ fsuV T I :=
       ((Subgroup.mem_normalizer_iff.1 (hLTV (inv_mem hh))) v).1 hv

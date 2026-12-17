@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch1Quotient
 public import CFSG.Quasithin.Background.A3Structure312Transport
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 public import CFSG.Quasithin.Background.E1Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -188,31 +189,6 @@ section Subgroup
 
 variable {G : Type} [Group G] {L : Subgroup G} {M : Type} [Group M]
 
-theorem isMaxParabolic2_top_of_map {P : Subgroup G} (h : IsMaxParabolic2 L P) :
-    IsMaxParabolic2 (⊤ : Subgroup ↥L) (P.subgroupOf L) := by
-  obtain ⟨hpar, hne, hmax⟩ := h
-  have hPL : P ≤ L := hpar.1
-  refine ⟨?_, ?_, ?_⟩
-  · rw [A312.isParabolic2_top_iff, Subgroup.map_subgroupOf_eq_of_le hPL]
-    exact hpar
-  · intro htop
-    apply hne
-    have := congrArg (Subgroup.map L.subtype) htop
-    rwa [Subgroup.map_subgroupOf_eq_of_le hPL, Subgroup.map_top, Subgroup.range_subtype] at this
-  · intro Q' hQ' hQ'top hPQ'
-    have hQ : IsParabolic2 L (Q'.map L.subtype) := (A312.isParabolic2_top_iff L Q').mp hQ'
-    have hQL : Q'.map L.subtype ≠ L := by
-      intro h
-      apply hQ'top
-      have := congrArg (fun K : Subgroup G => K.subgroupOf L) h
-      simpa [A4.subgroupOf_map_subtype', Subgroup.subgroupOf_self] using this
-    have hPQ : P ≤ Q'.map L.subtype := by
-      have := Subgroup.map_mono (f := L.subtype) hPQ'
-      rwa [Subgroup.map_subgroupOf_eq_of_le hPL] at this
-    have h1 := hmax _ hQ hQL hPQ
-    calc Q' = (Q'.map L.subtype).subgroupOf L := (A4.subgroupOf_map_subtype' L Q').symm
-      _ = P.subgroupOf L := by rw [h1]
-
 theorem L_normalizes_of_solvable_overgroup [Finite G] {S₀ X : Subgroup G} (ρ : ↥L →* M)
     (hρ : Function.Surjective ρ) (hk : IsPGroup 2 ρ.ker)
     (hM : ∀ Ū Y : Subgroup M, IsSylowTwoOf Ū ⊤ → Ū ≤ Y → Group.IsSolvable ↥Y →
@@ -226,7 +202,7 @@ theorem L_normalizes_of_solvable_overgroup [Finite G] {S₀ X : Subgroup G} (ρ 
     (fun x hx => hSX hx : S₀.subgroupOf L ≤ X.subgroupOf L) hX'
   intro x hx
   have hxL : x ∈ L := hXL hx
-  have h1 := (A312.mem_normalizer_map_subtype_iff L (S₀.subgroupOf L) ⟨x, hxL⟩).mp
+  have h1 := (mem_normalizer_subtype_iff L (S₀.subgroupOf L) ⟨x, hxL⟩).mp
     (h (show (⟨x, hxL⟩ : ↥L) ∈ X.subgroupOf L from hx))
   rwa [Subgroup.map_subgroupOf_eq_of_le hS.1] at h1
 
@@ -257,7 +233,7 @@ theorem L_exists_maxParabolic_pair [Finite G] [Finite M] {S₀ : Subgroup G} (ρ
     exists_maxParabolic_pair ρ hρ hk hM (isSylowTwoOf_top_subgroupOf hS)
   have hnorm : ∀ g : ↥L, g ∈ Subgroup.normalizer ((S₀.subgroupOf L : Subgroup ↥L) : Set ↥L) ↔
       (g : G) ∈ Subgroup.normalizer (S₀ : Set G) := fun g => by
-    rw [A312.mem_normalizer_map_subtype_iff, Subgroup.map_subgroupOf_eq_of_le hS.1]
+    rw [mem_normalizer_subtype_iff, Subgroup.map_subgroupOf_eq_of_le hS.1]
   have hP : ∀ j, L ⊓ Subgroup.normalizer (S₀ : Set G) ≤ (P j).map L.subtype := fun j g hg =>
     ⟨⟨g, hg.1⟩, hNS j ((hnorm ⟨g, hg.1⟩).mpr hg.2), rfl⟩
   refine ⟨(P 0).map L.subtype, (P 1).map L.subtype,
@@ -268,7 +244,7 @@ theorem L_exists_maxParabolic_pair [Finite G] [Finite M] {S₀ : Subgroup G} (ρ
   have hQL : Q ≤ L := hQ.1.1
   have hN' : Subgroup.normalizer ((S₀.subgroupOf L : Subgroup ↥L) : Set ↥L) ≤ Q.subgroupOf L :=
     fun y hy => hNQ ⟨y.2, (hnorm y).mp hy⟩
-  obtain ⟨j, hj⟩ := huniq _ (isMaxParabolic2_top_of_map hQ) hN'
+  obtain ⟨j, hj⟩ := huniq _ (H13.L3312.isMaxParabolic2_subgroupOf hQ) hN'
   have hQj : Q = (P j).map L.subtype := by
     rw [← hj, Subgroup.map_subgroupOf_eq_of_le hQL]
   fin_cases j

@@ -7,6 +7,11 @@ import CFSG.LieType.SeitzGeneration.OuterHeisFixedUnitary
 import CFSG.RankThree.PartOne.KC.LinearCommutatorOdd
 import CFSG.RankThree.PartOne.KC.UnitaryPlaneStatements
 import CFSG.RankThree.Classical.SteinbergBTUnitarySubfield
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -17,11 +22,6 @@ open CFSG.Open CFSG.AGLEmbeddingD2
 section Linear
 
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-
-theorem exists_cube_root_of_dvd {K : Type} [Field K] [Finite K] (h3 : 3 ∣ Nat.card K - 1) :
-    ∃ ω : K, ω ^ 3 = 1 ∧ ω ≠ 1 := by
-  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_of_dvd_card_sub_one Nat.prime_three h3
-  exact ⟨ζ, hζ.pow_eq_one, hζ.ne_one (by norm_num)⟩
 
 variable {K : Type} [Field K] [Finite K]
 
@@ -52,7 +52,7 @@ theorem le_linearAutGroup_of_narrowScope {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 
     CFSG.RankThree.LinearDescent.higher_linear_prime_semilinear_field_descent hℓ hf (le_refl 3) hK
   obtain ⟨-, σ, hσ, ⟨h, -, hha⟩, -⟩ := hdesc 3 hp hpℓ a haS haD haord
   have hσ3 : σ ^ 3 = 1 := by rw [← hσ]; exact pow_orderOf_eq_one σ
-  obtain ⟨ω, hω3, hω1⟩ := exists_cube_root_of_dvd h3
+  obtain ⟨ω, hω3, hω1⟩ := rcfa_cube_root h3
   obtain ⟨s, t, hst, hs1, hs3, ht3, ht, hfs, hft⟩ :=
     exists_heis_pair_linear hω3 hω1 (ringAut_apply_eq_of_pow_three hσ3 hω3 hω1)
   have hcongr : MulAut.congr h⁻¹ a = fieldAut 3 K σ := by
@@ -64,7 +64,7 @@ theorem le_linearAutGroup_of_narrowScope {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 
   intro x hx
   refine haD ?_
   have : a = MulAut.conj (h x) := by
-    rw [← mulAut_mul_conj_mul_inv, ← hx, ← hha]
+    rw [← Fischer.mul_conj_mul_inv, ← hx, ← hha]
   rw [this]
   exact conj_mem_linearAutGroup _
 
@@ -98,7 +98,7 @@ theorem le_primeFormD_of_narrowScope (h : UnitaryFieldData ℓ f K) (hq3 : 3 ∣
     have := CFSG.RankThree.Classical.not_commute_primeFormP_one h le_rfl hne
     push Not at this
     exact this
-  have hinj := CFSG.RankThree.PartOne.CTP.conj_injective_of_simple hnab
+  have hinj := conj_injective_of_simple hnab
   have ha3 : a ^ 3 = 1 := hE.2 a haE
   have ha1 : a ≠ 1 := fun h1 => haD (h1 ▸ one_mem _)
   have haord : orderOf a = 3 := orderOf_eq_prime ha3 ha1
@@ -118,7 +118,7 @@ theorem le_primeFormD_of_narrowScope (h : UnitaryFieldData ℓ f K) (hq3 : 3 ∣
   have h3K : 3 ∣ Nat.card K - 1 := by
     rw [h.card, pow_mul', hr, Nat.sub_eq_of_eq_add (show (r + 1) ^ 2 = r * (r + 2) + 1 by ring)]
     exact Dvd.dvd.mul_left (by rw [hr] at hq3; omega) r
-  obtain ⟨ω, hω3, hω1⟩ := exists_cube_root_of_dvd h3K
+  obtain ⟨ω, hω3, hω1⟩ := rcfa_cube_root h3K
   have hσω : σ ω = ω := ringAut_apply_eq_of_pow_three hσ3 hω3 hω1
   have hωb : h.bar ω * ω = 1 := by
     obtain ⟨m, hm⟩ := hq3
@@ -142,21 +142,6 @@ theorem le_primeFormD_of_narrowScope (h : UnitaryFieldData ℓ f K) (hq3 : 3 ∣
 end Unitary
 
 section Pieces
-
-theorem primePower_card_four {q : TauCeti.PrimePower} (h : q.card = 4) :
-    q.p = 2 ∧ q.exponent = 2 := by
-  have hp2 : q.p = 2 := by
-    have h1 : q.p ∣ q.p ^ q.exponent := dvd_pow_self q.p q.exponent_pos.ne'
-    rw [← TauCeti.PrimePower.card_def, h] at h1
-    exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1
-      (q.prime_p.dvd_of_dvd_pow (show q.p ∣ 2 ^ 2 by simpa using h1))
-  refine ⟨hp2, ?_⟩
-  have h2 : 2 ^ q.exponent = 2 ^ 2 := by
-    have h3 := h
-    rw [TauCeti.PrimePower.card_def, hp2] at h3
-    rw [h3]
-    norm_num
-  exact Nat.pow_right_injective (le_refl 2) h2
 
 theorem seitzOuter_A2_three (hOH : OuterHeisCore) :
     SeitzPlanes fun d p E => ¬ InnerPlane d p E ∧ NarrowScope p E ∧ IsLinearIndex d.1 ∧

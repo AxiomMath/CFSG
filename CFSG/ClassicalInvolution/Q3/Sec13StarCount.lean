@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Generic.Frame
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -10,38 +12,12 @@ open CFSG.ClassicalInvolution.Generic
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem comm_uniqueInvolution {J : Subgroup G} {t : G} (ht : IsUniqueInvolution J t)
-    {g : G} (hg : g ∈ J) : g * t = t * g :=
-  mul_inv_eq_iff_eq_mul.1 (ht.conj_eq (conjSub_eq_self_of_mem hg))
-
-private theorem orderOf_eq_four_of_noncomm {J : Subgroup G} (hJ8 : Nat.card J = 8)
-    (hnab : ∃ x ∈ J, ∃ y ∈ J, x * y ≠ y * x) {w : G} (hw : w ∈ J) (hw2 : w * w ≠ 1) :
-    orderOf w = 4 := by
-  have hdvd : orderOf w ∣ 8 := hJ8 ▸ J.orderOf_dvd_natCard hw
-  have h1 : orderOf w ≠ 1 := fun h => hw2 (by rw [orderOf_eq_one_iff.1 h, mul_one])
-  have h2 : orderOf w ≠ 2 := fun h => hw2 (by rw [← sq, ← h, pow_orderOf_eq_one])
-  have h8 : orderOf w ≠ 8 := by
-    intro h
-    have heq : Subgroup.zpowers w = J :=
-      Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 hw) (by rw [hJ8, Nat.card_zpowers, h])
-    obtain ⟨x, hx, y, hy, hxy⟩ := hnab
-    rw [← heq, Subgroup.mem_zpowers_iff] at hx hy
-    obtain ⟨m, rfl⟩ := hx
-    obtain ⟨n, rfl⟩ := hy
-    exact hxy (Commute.zpow_zpow_self w m n).eq
-  obtain ⟨k, hk⟩ : ∃ k, orderOf w = k := ⟨_, rfl⟩
-  rw [hk] at hdvd h1 h2 h8 ⊢
-  have hpos : 0 < k := Nat.pos_of_dvd_of_pos hdvd (by norm_num)
-  have hle : k ≤ 8 := Nat.le_of_dvd (by norm_num) hdvd
-  interval_cases k <;> omega
-
-private theorem mul_self_eq_of_noncomm {J : Subgroup G} {t : G} (ht : IsUniqueInvolution J t)
+public theorem mul_self_eq_of_noncomm {J : Subgroup G} {t : G} (ht : IsUniqueInvolution J t)
     (hJ8 : Nat.card J = 8) (hnab : ∃ x ∈ J, ∃ y ∈ J, x * y ≠ y * x) {w : G} (hw : w ∈ J)
     (hw1 : w ≠ 1) (hwt : w ≠ t) : w * w = t := by
   have hw2 : w * w ≠ 1 := fun h => (ht.unique w hw h).elim hw1 hwt
   have h4 : w ^ 4 = 1 := by
-    rw [← orderOf_eq_four_of_noncomm hJ8 hnab hw hw2]
+    rw [← orderOf_eq_four_of_sq_q8 hJ8 hnab hw hw2]
     exact pow_orderOf_eq_one w
   rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, sq] at h4
   exact (ht.unique _ (J.mul_mem hw hw) h4).resolve_left hw2
@@ -78,30 +54,6 @@ private theorem eq_one_or_eq_of_central {J : Subgroup G} {t : G} (ht : IsUniqueI
       _ = v * (u * c) := hcomm
       _ = v * u * c := (mul_assoc _ _ _).symm
   exact mul_right_cancel this
-
-omit [Finite G] in
-private theorem exists_mul_of_mem_sup {L M : Subgroup G}
-    (hLM : ∀ x ∈ L, ∀ y ∈ M, x * y = y * x) {a : G} (ha : a ∈ L ⊔ M) :
-    ∃ x ∈ L, ∃ m ∈ M, a = x * m := by
-  rw [Subgroup.sup_eq_closure] at ha
-  induction ha using Subgroup.closure_induction with
-  | mem a ha =>
-    rcases ha with ha | ha
-    · exact ⟨a, ha, 1, M.one_mem, (mul_one a).symm⟩
-    · exact ⟨1, L.one_mem, a, ha, (one_mul a).symm⟩
-  | one => exact ⟨1, L.one_mem, 1, M.one_mem, (mul_one 1).symm⟩
-  | mul a b _ _ iha ihb =>
-    obtain ⟨x, hx, m, hm, rfl⟩ := iha
-    obtain ⟨x', hx', m', hm', rfl⟩ := ihb
-    refine ⟨x * x', L.mul_mem hx hx', m * m', M.mul_mem hm hm', ?_⟩
-    calc x * m * (x' * m') = x * (m * x') * m' := by group
-      _ = x * (x' * m) * m' := by rw [hLM x' hx' m hm]
-      _ = x * x' * (m * m') := by group
-  | inv a _ iha =>
-    obtain ⟨x, hx, m, hm, rfl⟩ := iha
-    refine ⟨x⁻¹, L.inv_mem hx, m⁻¹, M.inv_mem hm, ?_⟩
-    rw [mul_inv_rev]
-    exact (hLM x⁻¹ (L.inv_mem hx) m⁻¹ (M.inv_mem hm)).symm
 
 private theorem card_mul_card_le_card_inf_mul_card_sup (A B : Subgroup G) :
     Nat.card A * Nat.card B ≤ Nat.card ↥(A ⊓ B) * Nat.card ↥(A ⊔ B) := by
@@ -180,7 +132,7 @@ theorem exists_comm_orderOf_four {J : Subgroup G} {t : G} (ht : IsUniqueInvoluti
     ∃ u ∈ J, orderOf u = 4 ∧ a * u = u * a := by
   have key : ∀ w ∈ J, ∀ v ∈ J, w * v ≠ v * w → orderOf w = 4 := by
     intro w hw v hv hwv
-    refine orderOf_eq_four_of_noncomm hJ8 hnab hw fun hw2 => hwv ?_
+    refine orderOf_eq_four_of_sq_q8 hJ8 hnab hw fun hw2 => hwv ?_
     rcases ht.unique w hw hw2 with rfl | rfl
     · rw [one_mul, mul_one]
     · exact (comm_uniqueInvolution ht hv).symm
@@ -199,15 +151,6 @@ theorem exists_comm_orderOf_four {J : Subgroup G} {t : G} (ht : IsUniqueInvoluti
       _ = x * (y * t) * t := by rw [comm_uniqueInvolution ht hy]
       _ = x * y * (t * t) := by group
       _ = x * y := by rw [ht.sq, mul_one]
-
-omit [Finite G] in
-theorem exists_inner_of_mem_sup {L M : Subgroup G} (hLM : ∀ x ∈ L, ∀ y ∈ M, x * y = y * x)
-    {a : G} (ha : a ∈ L ⊔ M) : ∃ x ∈ L, ∀ y ∈ L, a * y * a⁻¹ = x * y * x⁻¹ := by
-  obtain ⟨x, hx, m, hm, rfl⟩ := exists_mul_of_mem_sup hLM ha
-  refine ⟨x, hx, fun y hy => ?_⟩
-  calc x * m * y * (x * m)⁻¹ = x * (m * y) * m⁻¹ * x⁻¹ := by group
-    _ = x * (y * m) * m⁻¹ * x⁻¹ := by rw [hLM y hy m hm]
-    _ = x * y * x⁻¹ := by group
 
 omit [Finite G] in
 theorem card_le_ncard_of_free {A J : Subgroup G} {𝓢 : Set (Subgroup G)} (h𝓢 : 𝓢.Finite)
@@ -307,7 +250,7 @@ theorem two_pow_le_card_iSup_inf {Q : Subgroup G} (hQ : Q.Normal) {t : G} (htQ :
       intro x hx
       obtain ⟨hxH, hxM⟩ := Subgroup.mem_inf.1 hx
       have hxC := hM'C hxM
-      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcLL' hxH
+      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcLL' hxH
       have haC : ∀ y ∈ L, a * y = y * a := by
         intro y hy
         have h1 := Subgroup.mem_centralizer_iff.1 hxC y (Subgroup.mem_sup_left hy)
@@ -344,3 +287,108 @@ theorem two_pow_le_card_iSup_inf {Q : Subgroup G} (hQ : Q.Normal) {t : G} (htQ :
     omega
 
 end CFSG.ClassicalInvolution.Q3.Sec13
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13.L94
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {s : G}
+
+public theorem orderOf_eq_four (hs : IsUniqueInvolution L s) (h8 : Nat.card L = 8)
+    (hnab : ∃ x ∈ L, ∃ y ∈ L, x * y ≠ y * x) {w : G} (hw : w ∈ L) (hw1 : w ≠ 1) (hws : w ≠ s) :
+    orderOf w = 4 :=
+  orderOf_eq_four_of_sq_q8 h8 hnab hw fun h => (hs.unique w hw h).elim hw1 hws
+
+end CFSG.ClassicalInvolution.Q3.Sec13.L94
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13.L94
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {s : G}
+
+public theorem commutator_eq (hs : IsUniqueInvolution L s) (h8 : Nat.card L = 8)
+    (hnab : ∃ x ∈ L, ∃ y ∈ L, x * y ≠ y * x) {x y : G} (hx : x ∈ L) (hy : y ∈ L) :
+    x * y * x⁻¹ * y⁻¹ = 1 ∨ x * y * x⁻¹ * y⁻¹ = s := by
+  have key : ∀ a ∈ L, a = 1 ∨ a = s → ∀ b ∈ L, a * b = b * a := by
+    rintro a - (rfl | rfl) b hb
+    · rw [one_mul, mul_one]
+    · exact (comm_uniqueInvolution hs hb).symm
+  by_cases hx1 : x = 1 ∨ x = s
+  · left
+    rw [key x hx hx1 y hy, mul_inv_cancel_right, mul_inv_cancel]
+  by_cases hy1 : y = 1 ∨ y = s
+  · left
+    rw [← key y hy hy1 x hx, mul_inv_cancel_right, mul_inv_cancel]
+  push Not at hx1 hy1
+  have hxs := mul_self_eq_of_noncomm hs h8 hnab hx hx1.1 hx1.2
+  have hys := mul_self_eq_of_noncomm hs h8 hnab hy hy1.1 hy1.2
+  have hxi : x⁻¹ = x * s := by
+    rw [inv_eq_iff_mul_eq_one, ← mul_assoc, hxs, hs.sq]
+  have hyi : y⁻¹ = y * s := by
+    rw [inv_eq_iff_mul_eq_one, ← mul_assoc, hys, hs.sq]
+  have hxy : x * y * x⁻¹ * y⁻¹ = x * y * (x * y) := by
+    rw [hxi, hyi]
+    calc x * y * (x * s) * (y * s) = x * y * x * (s * y) * s := by group
+      _ = x * y * x * (y * s) * s := by rw [comm_uniqueInvolution hs hy]
+      _ = x * y * (x * y) * (s * s) := by group
+      _ = x * y * (x * y) := by rw [hs.sq, mul_one]
+  rw [hxy]
+  by_cases h : x * y = 1 ∨ x * y = s
+  · left
+    rcases h with h | h <;> rw [h]
+    · rw [mul_one]
+    · exact hs.sq
+  · push Not at h
+    exact Or.inr (mul_self_eq_of_noncomm hs h8 hnab (L.mul_mem hx hy) h.1 h.2)
+
+end CFSG.ClassicalInvolution.Q3.Sec13.L94
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13.L94
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {s : G}
+
+public theorem exists_fixed (hs : IsUniqueInvolution L s) (h8 : Nat.card L = 8)
+    (hnab : ∃ x ∈ L, ∃ y ∈ L, x * y ≠ y * x) {y : G} (hyL : ∀ l ∈ L, y * l * y⁻¹ ∈ L)
+    (hy2 : y * y = 1) :
+    ∃ x ∈ L, orderOf x = 4 ∧ (y * x * y⁻¹ = x ∨ y * x * y⁻¹ = x * s) := by
+  obtain ⟨a, ha, b, hb, hab⟩ := hnab
+  have hnab : ∃ x ∈ L, ∃ y ∈ L, x * y ≠ y * x := ⟨a, ha, b, hb, hab⟩
+  have ha1 : a ≠ 1 := by rintro rfl; exact hab (by rw [one_mul, mul_one])
+  have has : a ≠ s := by rintro rfl; exact hab (comm_uniqueInvolution hs hb).symm
+  have ha4 := orderOf_eq_four hs h8 hnab ha ha1 has
+  have hasq := mul_self_eq_of_noncomm hs h8 hnab ha ha1 has
+  have hai : a⁻¹ = a * s := by
+    rw [inv_eq_iff_mul_eq_one, ← mul_assoc, hasq, hs.sq]
+  set a' := y * a * y⁻¹ with ha'
+  have ha'L : a' ∈ L := hyL a ha
+  by_cases hfix : a' = a ∨ a' = a * s
+  · exact ⟨a, ha, ha4, hfix⟩
+  push Not at hfix
+  have hx1 : a * a' ≠ 1 := by
+    intro h
+    apply hfix.2
+    rw [← hai]
+    exact eq_inv_of_mul_eq_one_right h
+  have hxs : a * a' ≠ s := by
+    intro h
+    apply hfix.1
+    have : a' = a⁻¹ * s := by rw [← h, inv_mul_cancel_left]
+    rw [this, hai, mul_assoc, hs.sq, mul_one]
+  refine ⟨a * a', L.mul_mem ha ha'L, orderOf_eq_four hs h8 hnab (L.mul_mem ha ha'L) hx1 hxs, ?_⟩
+  have hconj : y * (a * a') * y⁻¹ = a' * a := by
+    calc y * (a * a') * y⁻¹ = a' * ((y * y) * a * (y * y)⁻¹) := by rw [ha']; group
+      _ = a' * a := by rw [hy2, one_mul, inv_one, mul_one]
+  rw [hconj]
+  have hc : a' * a = (a' * a * a'⁻¹ * a⁻¹) * (a * a') := by group
+  rcases commutator_eq hs h8 hnab ha'L ha with h | h
+  · left
+    rw [hc, h, one_mul]
+  · right
+    rw [hc, h, ← comm_uniqueInvolution hs (L.mul_mem ha ha'L)]
+
+end CFSG.ClassicalInvolution.Q3.Sec13.L94

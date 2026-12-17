@@ -18,10 +18,6 @@ open CFSG.KS.Raw CFSG.KC.Enum CFSG.KS CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Nati
 
 attribute [local irreducible] Native.chainStrong Native.pairPerms Native.chainOrbits
 
-theorem unpack_get' {n w X k : Nat} (hk : k < n) :
-    (unpack n w X)[k]! = pg w (CFSG.KS.mask w) X k := by
-  rw [unpack, getElem!_pos _ _ (by simpa using hk), Array.getElem_ofFn]
-
 theorem strong_size : (chainStrong ()).size = 20 := by
   unfold chainStrong
   exact Array.size_ofFn
@@ -65,9 +61,6 @@ theorem pairPerms_get {j : Nat} (hj : j < 2) : (pairPerms ())[j]! = (chainStrong
   rw [KernelMonB.pairPerms_getElem! hj, strong_get (by omega),
     Nat.eq_of_beq_eq_true (Orb.allN_iff.1 pair_ok j hj)]
 
-theorem eqA_self (n : Nat) (t : Array Nat) : eqA n t t = true :=
-  allLt_iff.2 fun _ _ => beq_self_eq_true _
-
 theorem chainCheck_true : chainCheck 8 = true := by
   have hR := rawChainOK_co2
   unfold rawChainOK at hR
@@ -85,9 +78,9 @@ theorem chainCheck_true : chainCheck 8 = true := by
     rw [pairPerms_get hj, ← rawInvs_get (by rw [hS]; omega)]
     exact allLt_spec h3 (by rw [hS]; omega)
   · rw [pairPerms_get (by omega)]
-    exact eqA_self _ _
+    exact CFSG.KC.B0SuzK.eqA_self _ _
   · rw [pairPerms_get (by omega)]
-    exact eqA_self _ _
+    exact CFSG.KC.B0SuzK.eqA_self _ _
   · rw [words_eq]
     exact h5
   · refine allLt_iff.2 fun i hi => ?_
@@ -127,7 +120,7 @@ theorem orbs_get {t k : Nat} (ht : t < 3) (hk : k < szT t) :
       exact hexTable_slice hk' (by omega)
     · have hk' : k < 1408 := by simpa [szT] using hk
       exact hexTable_slice hk' (by omega)
-  rw [e, hfull, unpack_get' hlt]
+  rw [e, hfull, SporSch.unpack_getT hlt]
   rfl
 
 theorem stabIdx_get : ∀ j < 18, chainStabIdx[j]! = j + 2 := by decide
@@ -154,7 +147,7 @@ theorem stabGens_get {j x : Nat} (hj : j < 18) (hx : x < 2300) :
     unfold stabGens
     rw [getElem!_pos _ _ (by simp [chainStabIdx]; omega), Array.getElem_map,
       ← getElem!_pos chainStabIdx j (by simp [chainStabIdx]; omega), stabIdx_get j hj]
-  rw [e, strong_get (by omega), unpack_get' hx]
+  rw [e, strong_get (by omega), SporSch.unpack_getT hx]
   rfl
 
 theorem gens_lt {j x : Nat} (hj : j < 18) (hx : x < 2300) : at12 (Co2M.S (j + 2)) x < 2300 := by
@@ -164,7 +157,7 @@ theorem gens_lt {j x : Nat} (hj : j < 18) (hx : x < 2300) : at12 (Co2M.S (j + 2)
 
 theorem strong_zero {j : Nat} (hj : j < 20) :
     ((chainStrong ())[j]!)[0]! = at12 (Co2M.S j) 0 := by
-  rw [strong_get hj, unpack_get' (by norm_num)]
+  rw [strong_get hj, SporSch.unpack_getT (by norm_num)]
   rfl
 
 theorem stabCheck_true : stabCheck () = true := by

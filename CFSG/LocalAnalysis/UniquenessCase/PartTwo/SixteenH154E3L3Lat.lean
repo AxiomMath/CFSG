@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3L3Split
 import CFSG.Quasithin.Background.B4L3Coord
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -10,29 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-omit [Finite W] in
-private theorem s16h_e3_l3_iSup_inv {L : Subgroup (MulAut W)} {ι : Sort*} (A : ι → Subgroup W)
-    (hA : ∀ i, ∀ l ∈ L, ∀ x ∈ A i, l x ∈ A i) :
-    ∀ l ∈ L, ∀ x ∈ ⨆ i, A i, l x ∈ ⨆ i, A i := by
-  intro l hl x hx
-  refine Subgroup.iSup_induction (C := fun t => l t ∈ ⨆ i, A i) A hx ?_ ?_ ?_
-  · intro i y hy
-    exact Subgroup.mem_iSup_of_mem i (hA i l hl y hy)
-  · rw [map_one]
-    exact (⨆ i, A i).one_mem
-  · intro y z hy hz
-    rw [map_mul]
-    exact (⨆ i, A i).mul_mem hy hz
-
-omit [Finite W] in
-private theorem s16h_e3_l3_sup_inv {L : Subgroup (MulAut W)} {A B : Subgroup W}
-    (hA : ∀ l ∈ L, ∀ x ∈ A, l x ∈ A) (hB : ∀ l ∈ L, ∀ x ∈ B, l x ∈ B) :
-    ∀ l ∈ L, ∀ x ∈ A ⊔ B, l x ∈ A ⊔ B := by
-  intro l hl x hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.mp hx
-  rw [map_mul]
-  exact Subgroup.mul_mem_sup (hA l hl a ha) (hB l hl b hb)
 
 omit [Finite W] in
 private theorem s16h_e3_l3_inf_inv {L : Subgroup (MulAut W)} {A B : Subgroup W}

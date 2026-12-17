@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.FischerOddCore.Fi23Aut
 public import CFSG.Sporadic.FischerOddCore.Fi23Cent
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -44,7 +46,7 @@ theorem generalized_fitting_of_inner {Q : Type*} [Group Q] (hZ : Subgroup.center
   have : (CFSG.generalizedFitting X).Normal :=
     (CFSG.LocalCores.generalized_fitting_characteristic (G := X)).2
   exact almost_simple_of_inner hinner hinv _ hJ
-    (centralizer_generalizedFitting_eq_bot_of_center (center_eq_bot_of_mulEquiv hJ.some hZ))
+    (centralizer_generalizedFitting_eq_bot_of_center (GorensteinWalter.center_eq_bot_of_mulEquiv hJ.some hZ))
 
 theorem CTUC_Fi23_almost_simple_involution_centralizer_odd_core_trivial
     {X : Type*} [Group X]

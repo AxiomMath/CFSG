@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Item148OneRepairProofCore
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 import CFSG.RankThree.PartTwo.Sec14.Item148Res9ProofLift
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -122,8 +123,8 @@ theorem congr_thetaQuotMulAut_eq (g : Subgroup.normalizer (L : Set Γ)) :
   ext y
   obtain ⟨x, rfl⟩ := (barLEquiv L).surjective y
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
-  rw [congr_apply_apply148, thetaQuotMulAut_mk, barLEquiv_mk, barLEquiv_mk]
-  rw [coe_normalizerMonoidHom148, coe_toBarL, coe_toBarL, ← map_inv,
+  rw [mulAut_congr_apply_apply, thetaQuotMulAut_mk, barLEquiv_mk, barLEquiv_mk]
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, coe_toBarL, coe_toBarL, ← map_inv,
     ← map_mul, ← map_mul]
   congr 1
 

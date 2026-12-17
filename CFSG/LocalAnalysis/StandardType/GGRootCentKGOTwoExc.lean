@@ -78,7 +78,7 @@ theorem pCoreOf_le_range_of_highRoot (hτ : τ = .E7 ∨ τ = .E8) {f : ℕ} (hf
       Subgroup.centralizer {ψ (EPilot.pinnedElt τ (highRoot τ) 1)}) ≤ ψ.range := by
   have hτ' : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 := Or.inr hτ
   intro a ha
-  have ha_norm : a ∈ Subgroup.normalizer (ψ.range : Set G) := (GGRootNorm.pCoreOf_le _ ha).1
+  have ha_norm : a ∈ Subgroup.normalizer (ψ.range : Set G) := (RCKC1.rckGL1_pCoreOf_le _ ha).1
   obtain ⟨g, σ, hconj⟩ := exists_conj_entrywise_of_mem_normalizer hτ hf hK hψ ha_norm
   have hc0 : (entrywiseAdjointAut τ σ).toMonoidHom (EPilot.pinnedElt τ (highRoot τ) (1 : K)) =
       EPilot.pinnedElt τ (highRoot τ) 1 := by

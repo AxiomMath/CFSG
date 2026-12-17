@@ -4,6 +4,7 @@ public import Certificates.Kernel.Misc.Perm.M22.Checks
 public import CFSG.Certificates.Kernel.Misc.PermM22Sound
 public import CFSG.Certificates.Kernel.Misc.PermCover
 public import CFSG.Sporadic.Mathieu.M22
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 set_option maxRecDepth 400000
 
@@ -16,14 +17,14 @@ open CFSG.Blueprint
 open CFSG.RankThree.Asc83Table.M22
 
 theorem treeAll : ∀ i < 20160, treeAt (mul 22) (one 22) KG 2 E PA i = true :=
-  (allN_iff _ _).1 treeB
+  (CFSG.KC.Misc.Clos.allN_iff _ _).1 treeB
 
-theorem sortAll : ∀ i < 20160, sortAt 20160 E SG i = true := (allN_iff _ _).1 sortB
+theorem sortAll : ∀ i < 20160, sortAt 20160 E SG i = true := (CFSG.KC.Misc.Clos.allN_iff _ _).1 sortB
 
 theorem closedAll : ∀ i < 20160, closedAt (mul 22) KG 2 20160 E CT i = true :=
-  (allN_iff _ _).1 closedB
+  (CFSG.KC.Misc.Clos.allN_iff _ _).1 closedB
 
-theorem badAll : ∀ i < 20160, badAt i = true := (allN_iff _ _).1 badB
+theorem badAll : ∀ i < 20160, badAt i = true := (CFSG.KC.Misc.Clos.allN_iff _ _).1 badB
 
 theorem hA : ∀ a < [m22gA, m22gB].length, AG a = pcode ([m22gA, m22gB].getD a 1) := by
   decide +kernel
@@ -43,8 +44,8 @@ theorem M22_eq' : NativeSporadic.M22 = Subgroup.closure {g | g ∈ [m22gA, m22gB
 theorem word_elt (W : Nat → List Nat) (C : Nat → Nat) (m : Nat)
     (h : allN m (wordAt 22 AG 2 W C) = true) (j : Nat) (hj : j < m) :
     ∃ g ∈ NativeSporadic.M22, pcode g = C j := by
-  have hj' := (allN_iff _ _).1 h j hj
-  obtain ⟨h1, h2⟩ := andB_eq_true hj'
+  have hj' := (CFSG.KC.Misc.Clos.allN_iff _ _).1 h j hj
+  obtain ⟨h1, h2⟩ := CFSG.KS.Mat3.andB_true3 hj'
   obtain ⟨g, hg, hgc⟩ := word_mem (by norm_num) [m22gA, m22gB] hA h1
   exact ⟨g, M22_eq' ▸ hg, hgc.trans (Nat.eq_of_beq_eq_true h2)⟩
 
@@ -89,7 +90,7 @@ theorem K_fix : ∀ k ∈ K, k 0 = 0 := by
     rw [Subgroup.closure_le]
     intro g hg
     simp only [List.mem_cons, List.not_mem_nil, or_false, Set.mem_ofPred_eq] at hg
-    have hf := (allN_iff _ _).1 kfixB
+    have hf := (CFSG.KC.Misc.Clos.allN_iff _ _).1 kfixB
     rw [SetLike.mem_coe, MulAction.mem_stabilizer_iff, Perm.smul_def]
     rcases hg with rfl | rfl
     · have h := hf 0 (by norm_num)
@@ -103,7 +104,7 @@ theorem K_fix : ∀ k ∈ K, k 0 = 0 := by
 
 theorem t_fix : ∀ j < 22, 0 < j → tE j 0 ≠ 0 := by
   intro j hj hj0 h
-  have hf := impB_eq_true ((allN_iff _ _).1 fixB j hj) (Nat.blt_eq.mpr hj0)
+  have hf := CFSG.KC.LQT.PH.impB_true ((CFSG.KC.Misc.Clos.allN_iff _ _).1 fixB j hj) (Nat.blt_eq.mpr hj0)
   rw [img_eq0 (tE_spec hj).2, h] at hf
   exact absurd hf (by decide)
 
@@ -120,11 +121,11 @@ theorem hcl : ∀ j < 22, ∀ a ∈ [m22gA, m22gB], ∃ j' < 22, tE j * a * (tE 
     · exact ⟨0, by norm_num, hA 0 (by norm_num)⟩
     · exact ⟨1, by norm_num, hA 1 (by norm_num)⟩
   obtain ⟨ai, hai2, hAa⟩ := hai
-  have hc := (allN_iff _ _).1 ((allN_iff _ _).1 coverB j hj) ai hai2
-  rw [letB_eq] at hc
-  obtain ⟨hj', hc⟩ := andB_eq_true hc
-  rw [letB_eq] at hc
-  obtain ⟨ht, he⟩ := andB_eq_true hc
+  have hc := (CFSG.KC.Misc.Clos.allN_iff _ _).1 ((CFSG.KC.Misc.Clos.allN_iff _ _).1 coverB j hj) ai hai2
+  rw [CFSG.KC.Misc.E6Std.letB_eq'] at hc
+  obtain ⟨hj', hc⟩ := CFSG.KS.Mat3.andB_true3 hc
+  rw [CFSG.KC.Misc.E6Std.letB_eq'] at hc
+  obtain ⟨ht, he⟩ := CFSG.KS.Mat3.andB_true3 hc
   set j' := img (inv 22 (AG ai)) j
   set t := IX (Nat.add (Nat.mul j 2) ai)
   have hj'' : j' < 22 := Nat.blt_eq.mp hj'

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoL3EvenKey
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -132,23 +135,6 @@ theorem mem_normalizer_leviLift {y : G} (hyN : y ∈ normalizer (A : Set G))
   rw [mem_normalizer_iff_map_conj_eq] at h ⊢
   rw [leviLift, map_commutator, h]
 
-theorem commutatorElement_mul_mul_of_commute {M : Type*} [Group M] {a b z w : M}
-    (hzb : z * b = b * z) (hwa : w * a = a * w) (hzw : z * w = w * z) :
-    ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  simp only [commutatorElement_def]
-  calc a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹
-      = a * (z * b) * w * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by group
-    _ = a * b * (z * w * z⁻¹) * a⁻¹ * w⁻¹ * b⁻¹ := by rw [hzb]; group
-    _ = a * b * w * a⁻¹ * w⁻¹ * b⁻¹ := by rw [hzw, mul_inv_cancel_right]
-    _ = a * b * (w * a⁻¹) * w⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * w) * w⁻¹ * b⁻¹ := by
-        have h : w * a⁻¹ = a⁻¹ * w := by
-          calc w * a⁻¹ = a⁻¹ * (a * w) * a⁻¹ := by group
-            _ = a⁻¹ * (w * a) * a⁻¹ := by rw [hwa]
-            _ = a⁻¹ * w := by group
-        rw [h]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 variable (ψ S) in
 @[expose] def leviLiftPsi : leviLift ψ S →* S :=
   (ψ.comp (Subgroup.inclusion (leviLift_le.trans le_normalizer))).codRestrict S fun l =>
@@ -182,7 +168,7 @@ theorem commutator_leviLift : ⁅leviLift ψ S, leviLift ψ S⁆ = leviLift ψ S
     have e1 : a = l₁ * (l₁⁻¹ * a) := by group
     have e2 : b = l₂ * (l₂⁻¹ * b) := by group
     rw [e1, e2]
-    refine commutatorElement_mul_mul_of_commute ?_ ?_ ?_
+    refine comm_mul_comm ?_ ?_ ?_
     · exact (mem_centralizer_iff.1 hz₁.2 l₂ (leviLift_le hl₂)).symm
     · exact (mem_centralizer_iff.1 hz₂.2 l₁ (leviLift_le hl₁)).symm
     · exact mem_centralizer_iff.1 hz₂.2 _ hz₁.1
@@ -199,7 +185,7 @@ theorem mem_leviLift_of_pow [Finite G]
     calc a = a ^ e := (he3 a k hak).symm
       _ = (l * (l⁻¹ * a)) ^ e := by rw [mul_inv_cancel_left]
       _ = l ^ e * (l⁻¹ * a) ^ e := hcomm.mul_pow e
-      _ = l ^ e := by rw [he4 _ (odd_orderOf_of_mem hZ hz), mul_one]
+      _ = l ^ e := by rw [he4 _ (ABGTheoremB.odd_orderOf_of_mem hZ hz), mul_one]
   rw [h1]
   exact pow_mem hl e
 

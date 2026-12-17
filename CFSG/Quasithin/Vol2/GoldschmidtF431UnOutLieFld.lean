@@ -186,3 +186,69 @@ theorem z2X_mem_Psy : z2X h ∈ Psy h := miyamotoA1_le_P h (z2X_mem_A1X h)
 end Elements
 
 end CFSG.Quasithin.H13.F431.Un.OL
+
+end
+
+namespace CFSG.Quasithin.H13.F431.Un.OL
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.EvenBN.U4
+open CFSG.Quasithin.H13.F431.Un
+set_option linter.unusedSectionVars false
+variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) [CharP K 2]
+
+public theorem burnsideF4m_ZX_eq_of_q2 (hf : f = 1) {a : Xg h} (ha : a ∈ ZX h) (ha1 : a ≠ 1) :
+    a = z1X h := by
+  obtain ⟨d, hd, e⟩ := (mem_Z h).1 (show (a : GL (Fin 4) K) ∈ miyamotoZ h from ha)
+  have hd2 : d ^ 2 = d := by
+    rw [UnitaryFieldData.bar_apply, hf, pow_one] at hd
+    exact hd
+  have h3 : d * (d - 1) = 0 := by linear_combination hd2
+  rcases mul_eq_zero.1 h3 with h0 | h1
+  · subst h0
+    exact absurd (Subtype.ext (e.trans (miyamotoXGL_zero h))) ha1
+  · have : d = 1 := sub_eq_zero.1 h1
+    subst this
+    exact Subtype.ext (e.trans (coe_z1X h).symm)
+
+end CFSG.Quasithin.H13.F431.Un.OL
+
+namespace CFSG.Quasithin.H13.F431.Un.OL
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.EvenBN.U4
+open CFSG.Quasithin
+set_option linter.unusedSectionVars false
+variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) [CharP K 2]
+
+public theorem vee_A1X_comm {a b : Xg h} (ha : a ∈ A1X h) (hb : b ∈ A1X h) : a * b = b * a :=
+  Subtype.ext (miyamotoA1_mul_comm h ha hb)
+
+end CFSG.Quasithin.H13.F431.Un.OL
+
+namespace CFSG.Quasithin.H13.F431.Un.LL
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.EvenBN.U4
+open CFSG.Quasithin.H13.F431.Un.OL
+set_option linter.unusedSectionVars false
+variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) [CharP K 2]
+
+public theorem Psy_cent_z1 {y : Xg h} (hy : y ∈ Psy h) : y * z1X h = z1X h * y := by
+  obtain ⟨a, b, c, d, hb, -, hya⟩ := (mem_P h).1 (Subgroup.mem_subgroupOf.1 hy)
+  apply Subtype.ext
+  show (y : GL (Fin 4) K) * ((z1X h : Xg h) : GL (Fin 4) K) =
+    ((z1X h : Xg h) : GL (Fin 4) K) * (y : GL (Fin 4) K)
+  rw [coe_z1X, hya, miyamotoXGL_mul h hb, miyamotoXGL_mul h (map_zero _), miyamotoXGL_inj]
+  exact ⟨by simp, by simp, by simp, by simp [add_comm]⟩
+
+end CFSG.Quasithin.H13.F431.Un.LL

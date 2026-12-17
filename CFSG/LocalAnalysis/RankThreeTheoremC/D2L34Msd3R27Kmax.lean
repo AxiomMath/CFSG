@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3R27Ctx
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3R27AutL34
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3WEscape
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3NoncycSquare
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -192,7 +195,7 @@ private theorem core_one_le_of_le_sup_of_escape (hesc : D2Escape 3 P M A H R)
   have hW3 : ¬ 3 ∣ Nat.card W := (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hWcop
   have hAWbot : A ⊓ W = ⊥ := (Subgroup.disjoint_of_coprime_natCard
     (by rw [hesc.card_A]; exact Nat.Coprime.pow_left 2 hWcop)).eq_bot
-  have hcard := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hAW
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hAW
   rw [sup_comm, inf_comm, hAWbot, Subgroup.card_bot, mul_one, hesc.card_A] at hcard
   have hAidx : ¬ 3 ∣ (A.subgroupOf (A ⊔ W)).index := by
     have h1 := Subgroup.card_mul_index (A.subgroupOf (A ⊔ W))
@@ -346,7 +349,7 @@ theorem D2L34WeakConf3.eq_of_maxTwoLocal_of_cover27 [D2Amb3 G]
       rw [← Subgroup.subgroupOf_normalizer_eq (inf_le_right.trans hJH), SetLike.mem_coe,
         Subgroup.mem_subgroupOf]
       have hjJ : (j : G) ∈ J := Subgroup.mem_subgroupOf.mp hj
-      exact mem_normalizer_inf (le_normalizer_glbPrimeCore 3 N (hJN hjJ))
+      exact mem_normalizer_inf_of_mem (le_normalizer_glbPrimeCore 3 N (hJN hjJ))
         (Subgroup.le_normalizer hjJ)
     · intro hle
       have h1 : Nat.card K ∣ Nat.card (((WN ⊓ J).subgroupOf H).map π) :=
@@ -564,8 +567,8 @@ theorem D2L34SideCtx3.isSylowTwoOf_of_card27
   have := ctx.amb
   obtain ⟨C, hCT, hC1, hchar, hcovC⟩ := ctx.conf.exists_char_cover_syl' hFF hT
   have hTC : Subgroup.normalizer (T : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-    have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := T) (C.subgroupOf T)
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := T) (C.subgroupOf T)
     rwa [Subgroup.map_subgroupOf_eq_of_le hCT] at h1
   have hNT : Subgroup.normalizer (T : Set G) ≤ H :=
     hTC.trans (ctx.conf.toWeak.normalizer_le_of_cover27 ctx.normRankTwo ctx.allResidue

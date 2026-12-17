@@ -23,13 +23,7 @@ private lemma exists_cen_aux : ∀ v : Vec6, v 5 = 0 → norm6 v = 1 →
 private lemma reflNorm_neg_cen : ∀ i < 36, reflNorm (-cen i) = rl i := by
   decide +kernel
 
-private lemma gram6_transpose : gram6.transpose = gram6 := by
-  decide +kernel
-
 private lemma rl_nodup : ((List.range 36).map rl).Nodup := by
-  decide +kernel
-
-private lemma cjN_lt : ∀ a < 36, ∀ b < 36, cjN a b < 36 := by
   decide +kernel
 
 private theorem rl_conj_0 : ∀ a < 6, ∀ b < 36, rl a * rl b * rl a = rl (cjN a b) := by
@@ -65,13 +59,6 @@ private lemma reflNorm_mulVec (u v : Vec6) : (reflNorm v).mulVec u = u + bil6 u 
   ext i
   simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   exact zmod_refl_aux (u i) (u ⬝ᵥ Matrix.mulVec gram6 v) (v i)
-
-private lemma bil6_comm (u v : Vec6) : bil6 u v = bil6 v u := by
-  have h : dotProduct u (Matrix.mulVec gram6 v) = dotProduct v (Matrix.mulVec gram6 u) := by
-    have ht := Matrix.dotProduct_transpose_mulVec (A := gram6) u v
-    rw [gram6_transpose] at ht
-    exact ht
-  simpa only [bil6] using h
 
 private lemma bil6_neg_right (u v : Vec6) : bil6 u (-v) = -bil6 u v := by
   simp only [bil6, Matrix.mulVec_neg, dotProduct_neg]

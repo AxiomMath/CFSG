@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.MS93.S4A432J
 import CFSG.Quasithin.MS93.S45Vtx
 import CFSG.Quasithin.MS93.S45Path
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -16,16 +20,6 @@ open scoped commutatorElement Matrix
 section Transv
 
 variable {F : Type} [Field F]
-
-theorem eq_of_mulVec_eq {g g' : SL3 F}
-    (h : ∀ v, ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v =
-      ((g' : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v) : g = g' :=
-  Subtype.ext (Matrix.ext_of_mulVec_single fun _ => h _)
-
-theorem mulVec_mulVec_inv (g : SL3 F) (v : Fin 3 → F) :
-    ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ (((g⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v) =
-      v := by
-  rw [Matrix.mulVec_mulVec, ← coe_mul_SL3, mul_inv_cancel, coe_one_SL3, Matrix.one_mulVec]
 
 theorem mulVec_eq_add_of_fix {g : SL3 F}
     (hfix : ∀ p : Fin 3 → F, p 0 = 0 → ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ p = p)
@@ -223,10 +217,10 @@ local notation "𝔄" => SimpleGraph.Adj (GoldAmalgam.treeGraph (puAmalgam h.le)
 
 theorem commutator_zm_stab_le {μ : Vtx 𝔛} (hμ : IsMVtx 𝔛 μ) :
     ⁅ZM 𝔛 μ, stab 𝔛 μ⁆ ≤ Uloc h.le L μ := by
-  have hUn := stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) μ
+  have hUn := stab_le_normalizer_puTrans h.le (S36.Uq_normal h) μ
   have hZs : ZM 𝔛 μ ≤ stab 𝔛 μ := (zm_le_qv_self _ hμ h.critDist_pos).trans (qv_le_stab _ μ)
   rw [zm_eq_uloc_sup_zloc h c.full hμ] at hZs ⊢
-  refine commutator_sup_left_le ((le_sup_left.trans hZs).trans hUn)
+  refine CFSG.commutator_sup_le_of ((le_sup_left.trans hZs).trans hUn)
     ((le_sup_right.trans hZs).trans hUn) ?_ ?_
   · exact Subgroup.le_normalizer_iff_commutator_le_left.mp hUn
   · rw [(Subgroup.commutator_eq_bot_iff_le_centralizer).mpr
@@ -241,7 +235,7 @@ theorem commutator_commutator_pv_le {μ ν : Vtx 𝔛} (hμ : IsMVtx 𝔛 μ) (h
   have hTs : Qv 𝔛 ν ≤ stab 𝔛 μ := qv_le_stab_of_adj _ hμν.symm
   have hPs : Pv 𝔛 μ ≤ stab 𝔛 μ :=
     (pv_le_vv h hμ).trans ((vv_le_qv h hb2 hμ).trans (qv_le_stab _ μ))
-  have hUn := stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) μ
+  have hUn := stab_le_normalizer_puTrans h.le (S36.Uq_normal h) μ
   obtain ⟨hUZ, hUq, -, hrel⟩ := c.edge hμ hμν
   obtain ⟨ψ, hψs, hU, hP⟩ := c.exists_dual hμ
   have hfin : Module.finrank F ↥(commN (natImage ψ (Qv 𝔛 ν))) = 2 := by
@@ -335,7 +329,7 @@ theorem commutator_commutator_pv_le {μ ν : Vtx 𝔛} (hμ : IsMVtx 𝔛 μ) (h
     · simp only [Pi.add_apply, Pi.neg_apply]
       rw [hDj ⟨t, hTs ht⟩ ht _ 2 (by decide), add_neg_cancel]
   have hZab : ∀ a ∈ ZM 𝔛 μ, ∀ b ∈ ZM 𝔛 μ, a * b = b * a :=
-    isMulCommutative_subgroup_iff.mp (isElemAbelian_zm _ h.hyp20 h.critDist_pos hμ).1
+    wsup_isMulCommutative_iff.mp (isElemAbelian_zm _ h.hyp20 h.critDist_pos hμ).1
   have hZ2 : ∀ a ∈ ZM 𝔛 μ, a * a = 1 := fun a ha => by
     rw [← pow_two]; exact (isElemAbelian_zm _ h.hyp20 h.critDist_pos hμ).2 a ha
   have hZS : ∀ z ∈ ZM 𝔛 μ, ∀ g ∈ stab 𝔛 μ, ⁅z, g⁆ ∈ Uloc h.le L μ := fun z hz g hg =>
@@ -374,7 +368,7 @@ theorem commutator_commutator_pv_le {μ ν : Vtx 𝔛} (hμ : IsMVtx 𝔛 μ) (h
       intro v
       rw [map_mul, map_mul, map_inv, hk₂, mulVec_conj_of_transv hg₂ hform v, hg₂c]
     have hprod : toSL3 ψ' ((k₁ * t * k₁⁻¹) * (k₂ * t * k₂⁻¹)) = toSL3 ψ' t := by
-      refine eq_of_mulVec_eq fun v => ?_
+      refine M16.sl3_ext fun v => ?_
       rw [map_mul, mulVec_mul_of_transv hcc'0 hform₁ hform₂, hform, add_sub_cancel]
     set q := ((k₁ * t * k₁⁻¹) * (k₂ * t * k₂⁻¹))⁻¹ * t with hqdef
     have hqQ : (q : 𝔘) ∈ Qv 𝔛 μ := by
@@ -471,10 +465,10 @@ theorem commutator_commutator_eq_bot (hb6 : 6 < critDist 𝔛) {α α' ν₁ μ 
     apply le_antisymm
     · have hN1V : ⁅Pv 𝔛 μ, Qv 𝔛 α⁆ ⊔ ZM 𝔛 α ≤ Vv 𝔛 μ := sup_le (hPQ.trans hPμV) hZαVμ
       have h1 : ⁅Pv 𝔛 μ ⊔ Vv 𝔛 α, Qv 𝔛 α⁆ ≤ ⁅Pv 𝔛 μ, Qv 𝔛 α⁆ ⊔ ZM 𝔛 α :=
-        commutator_sup_left_le (hcn _ _ (hPμV.trans hVμμ) hN1V) (hcn _ _ hVαμ hN1V) le_sup_left
+        CFSG.commutator_sup_le_of (hcn _ _ (hPμV.trans hVμμ) hN1V) (hcn _ _ hVαμ hN1V) le_sup_left
           ((c.commutator_vv_qv hα).trans le_sup_right)
       refine (Subgroup.commutator_mono h1 le_rfl).trans ?_
-      refine commutator_sup_left_le (hcn _ _ ((hPQ.trans hPμV).trans hVμμ) hNV)
+      refine CFSG.commutator_sup_le_of (hcn _ _ ((hPQ.trans hPμV).trans hVμμ) hNV)
         (hcn _ _ (hZαVμ.trans hVμμ) hNV) le_rfl ?_
       rw [(Subgroup.commutator_eq_bot_iff_le_centralizer).mpr (zm_le_centralizer_qv _ h20 hα)]
       exact bot_le
@@ -482,8 +476,8 @@ theorem commutator_commutator_eq_bot (hb6 : 6 < critDist 𝔛) {α α' ν₁ μ 
   have hQn := stab_le_normalizer_qv _ α
   have hNn : stab 𝔛 α ≤ Subgroup.normalizer (N : Set 𝔘) := by
     rw [← hNA]
-    exact le_normalizer_commutator
-      (le_normalizer_commutator (c.stab_le_normalizer_pv_sup hb6 hs h4 hαν₁ hR hμ) hQn) hQn
+    exact CFSG.le_normalizer_commutator_of
+      (CFSG.le_normalizer_commutator_of (c.stab_le_normalizer_pv_sup hb6 hs h4 hαν₁ hR hμ) hQn) hQn
   obtain ⟨ψ, hψs, hU, hVB⟩ := c.exists_dual_vv hα
   set NB := NatSec.ofIsSum hVB with hNBdef
   have hZμVα : ZM 𝔛 μ ≤ Vv 𝔛 α := by
@@ -540,7 +534,7 @@ theorem commutator_commutator_eq_bot (hb6 : 6 < critDist 𝔛) {α α' ν₁ μ 
     by_contra hNZ
     have hle := uloc_le_of_normal h c.full c.hyp.2.2 hα
       ((hNUs.trans hUs).trans (uloc_le_zm h c.full hα)) hNn hNZ
-    have hfinS := finite_stab h hα
+    have hfinS := S310.finite_stab_of_isMVtx h hα
     have hfinH : Finite ↥(Usup 𝔛 α ν) := Finite.of_injective _ (Subgroup.inclusion_injective
       (hUs.trans ((uloc_le_zm h c.full hα).trans
         ((zm_le_qv_self _ hα h.critDist_pos).trans (qv_le_stab _ α)))))
@@ -594,7 +588,7 @@ theorem zm_le_pv_of_mem (hb6 : 6 < critDist 𝔛) {α α' ν₁ μ : Vtx 𝔛} (
   have hBP : ⁅Pv 𝔛 μ, Qv 𝔛 α⁆ ⊔ ZH 𝔛 ν ≤ Pv 𝔛 μ := sup_le hPQ (hZνμ.trans (zm_le_pv _ μ))
   obtain ⟨ψ, hψs, hU, hP⟩ := c.exists_dual hμM
   set N := NatSec.ofIsSum hP with hN
-  have hfinS := finite_stab h hα
+  have hfinS := S310.finite_stab_of_isMVtx h hα
   have hfinZ : Finite ↥(ZM 𝔛 α) := Finite.of_injective _ (Subgroup.inclusion_injective
     ((zm_le_qv_self _ hα h.critDist_pos).trans (qv_le_stab _ α)))
   have hcard : Nat.card ↥(ZM 𝔛 α) = Nat.card F * Nat.card ↥(ZH 𝔛 ν) := by

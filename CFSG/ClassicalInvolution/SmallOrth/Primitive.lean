@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.Lines
 public import CFSG.ClassicalInvolution.SmallOrth.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -58,18 +59,6 @@ theorem isPretransitive_singularLines_small (hQ : (polarBilin Q).Nondegenerate)
 
 variable {B : Set (singularLines Q)}
 
-theorem smul_mem_of_isBlock' (hB : MulAction.IsBlock (elementaryGroup Q) B)
-    {p q : singularLines Q} (hp : p ∈ B) (hq : q ∈ B) {g : elementaryGroup Q} (hg : g • p = p) :
-    g • q ∈ B := by
-  have h := hB.smul_eq_of_mem hp (by rwa [hg])
-  rw [← h]
-  exact Set.smul_mem_smul_set hq
-
-theorem inv_smul_mem_of_isBlock' (hB : MulAction.IsBlock (elementaryGroup Q) B)
-    {p q : singularLines Q} (hp : p ∈ B) (hq : q ∈ B) {g : elementaryGroup Q} (hg : g • p = p) :
-    g⁻¹ • q ∈ B :=
-  smul_mem_of_isBlock' hB hp hq (by rw [inv_smul_eq_iff, hg])
-
 theorem isPreprimitive_singularLines_of_noOrth (hQ : (polarBilin Q).Nondegenerate)
     (hA : HasAnisoPerp Q) (hW1 : ∀ P P' : HypPair Q, ¬ P.Orth P') (P₀ : HypPair Q) :
     MulAction.IsPreprimitive (elementaryGroup Q) (singularLines Q) := by
@@ -101,7 +90,7 @@ theorem isPreprimitive_singularLines_of_noOrth (hQ : (polarBilin Q).Nondegenerat
   have hkα : (⟨k, hk⟩ : elementaryGroup Q) • lineMk P₀.e P₀.e_ne_zero P₀.Q_e =
       lineMk P₀.e P₀.e_ne_zero P₀.Q_e :=
     smul_lineMk_of_apply_eq_smul _ _ _ _ (c := 1) (by rw [one_smul]; exact hke)
-  have := smul_mem_of_isBlock' hB hα hbB hkα
+  have := smul_mem_of_isBlock hB hα hbB hkα
   rwa [smul_lineMk_of_apply_eq_smul hx0 hy0 hx hy hkx] at this
 
 end CFSG.ClassicalGroups.Orthogonal.Small

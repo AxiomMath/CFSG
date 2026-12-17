@@ -50,7 +50,7 @@ theorem card_ker_lvlTwoTheta_le : Nat.card lvlTwoTheta.ker ≤ 2 := by
 theorem card_range_lvlTwoTheta_ge : 18393661440 ≤ Nat.card lvlTwoTheta.range := by
   have h := CFSG.GH74.Generic.card_eq_card_mul_card_ker lvlTwoTheta.rangeRestrict
     (MonoidHom.rangeRestrict_surjective _)
-  rw [MonoidHom.ker_rangeRestrict, card_lvl_two] at h
+  rw [MonoidHom.ker_rangeRestrict, LocalAnalysis.GLTheoremA.H1017.Fi23Twist.card_lvl_two] at h
   have h2 := card_ker_lvlTwoTheta_le
   have hpos : 0 < Nat.card lvlTwoTheta.range := Nat.card_pos
   nlinarith
@@ -167,7 +167,7 @@ theorem exists_lvlTwo_cover :
     ∃ p₀ : ↥(lvl 2) →* (Fi22D ⧸ center Fi22D), Function.Surjective p₀ ∧
       p₀.ker ≤ center ↥(lvl 2) ∧ Nat.card p₀.ker = 4 ∧ Group.IsPerfect ↥(lvl 2) := by
   obtain ⟨e⟩ := lvlTwoTheta_range_equiv
-  refine exists_cover_of_range_equiv lvlTwoTheta e dB d1B card_lvl_two
+  refine exists_cover_of_range_equiv lvlTwoTheta e dB d1B LocalAnalysis.GLTheoremA.H1017.Fi23Twist.card_lvl_two
     (fun b hb => ?_) ?_ ?_ d_mem_commutator_lvl_two range_lvlTwoTheta_comm ?_
   · rcases lvlTwoTheta_eq_one hb with h | h
     · exact Or.inl (Subtype.ext h)

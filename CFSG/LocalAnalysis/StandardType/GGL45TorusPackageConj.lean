@@ -59,15 +59,6 @@ private lemma isElemAbelian_map (p : ℕ) {M : Type*} [Group M] (f : M →* M) {
     obtain ⟨e, he, rfl⟩ := Subgroup.mem_map.mp hx
     rw [← map_pow, hpow e he, map_one]
 
-private lemma eq_inducedAut_of_largeEvenInduces {K : Type*} [Group K] {R : Type} [Group R]
-    (θ : K ⧸ Subgroup.center K ≃* R) {α : MulAut K} {φ : MulAut R}
-    (h : LargeEvenInduces θ (fun k k' => k' = α k) φ) :
-    φ = (ggInducedAut θ α : MulAut R) := by
-  ext r
-  obtain ⟨q, rfl⟩ := θ.surjective r
-  induction q using QuotientGroup.induction_on with
-  | H l => rw [ggInducedAut_apply]; exact h l (α l) rfl
-
 private lemma inducedAut_conj_mul {K : Type*} [Group K] {R : Type} [Group R]
     (θ : K ⧸ Subgroup.center K ≃* R) (u ψ : MulAut K) :
     (ggInducedAut θ (u⁻¹ * ψ * u) : MulAut R) =

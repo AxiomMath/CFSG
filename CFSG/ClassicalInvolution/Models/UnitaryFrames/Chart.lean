@@ -523,7 +523,7 @@ variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p] 
 
 theorem inSigma_LcU (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hn : 3 ≤ n) (T : Pair n) :
     InSigma (fixedSubfield K p f) (signGroupU K p f n) (LcU K p f T) := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   obtain ⟨ζ, hζ0, hζ⟩ := exists_unitaryInvolution_eq_neg hK
   obtain ⟨μ, hμ⟩ := exists_norm_eq_neg_one hK
   obtain ⟨g, τ, hg, hT⟩ := exists_suMonomial_of_pair (K := K) (p := p) (f := f) (by omega) T
@@ -535,7 +535,7 @@ theorem exists_pair_of_inSigmaU (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) {
     {L : Subgroup (Su K p f n)} {i : Su K p f n} (hL : IsLongRootSU2 K p f hn L i)
     (hS : InSigma (fixedSubfield K p f) (signGroupU K p f n) L) :
     ∃ T : Pair n, L = LcU K p f T := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have h2F : (2 : fixedSubfield K p f) ≠ 0 :=
     CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card _ (odd_natCard_fixedSubfield hK hp)
   obtain ⟨φ, hφ, hD⟩ := hS

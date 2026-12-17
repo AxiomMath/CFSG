@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4CorCCover
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -22,7 +23,7 @@ theorem eq_or_eq_of_le_sup_sup {C N₁ N₂ N₃ N₄ T : Subgroup X} (h₁ : N�
   push Not at h
   obtain ⟨h13, h14, h23, h24⟩ := h
   have hCN : C ≤ normalizer (((pPrimeCore 2 C).map C.subtype : Subgroup X) : Set X) :=
-    fun g hg => normalizer_le_normalizer_map_of_characteristic C (pPrimeCore 2 C)
+    fun g hg => normalizer_le_normalizer_map_characteristic C (pPrimeCore 2 C)
       (le_normalizer hg)
   have hpair : ∀ {K L : Subgroup X}, K ≤ C → L ≤ C → IsPComponent 2 (K.subgroupOf C) →
       IsPComponent 2 (L.subgroupOf C) → K ≠ L → ∀ x ∈ K, ∀ m ∈ L,

@@ -41,7 +41,7 @@ theorem false_of_mGrp_le_sigmaNorm (hP : PartIHyp p f Ω) (hW : W ∈ WSet Ω) {
   have c : Ctx p f Ω W := MuTab.muTabCtx hP hW
   have hnc : ¬ DbarConnected Ω W := thompsonGraphAll G Ω hP hK hne hW
   obtain ⟨K₁, hK₁d, J₁, hJ₁, hJ₁n⟩ := exists_boundary_of_dComp_ne hP.1 hP.2.1 hΩ hK hne
-  have hK₁Ω : K₁ ∈ Ω := mem_of_mem_dComp' hK hK₁d
+  have hK₁Ω : K₁ ∈ Ω := T7A.mem_of_mem_dComp hK hK₁d
   obtain ⟨g, ρ₁, σ₁, hρ₁, hσ₁⟩ := c.exists_conj_reps_of_mem_omegaStarNbr hK₁Ω hJ₁
   obtain ⟨m₁, hm₁, hm₁K⟩ := c.exists_conj_of_rep hnc ρ ρ₁
   obtain ⟨m₂, hm₂, hm₂K⟩ := c.exists_conj_of_rep hnc ρ σ₁
@@ -88,7 +88,7 @@ theorem rep_comm_of_mem_dComp (hP : PartIHyp p f Ω) (hW : W ∈ WSet Ω) {K : S
       have hnb : τ₂.K ∈ omegaNbr Ω τ.K := c.omega_of_comm τ τ₂ hKK hcm
       have hcomp : dComp Ω τ.K = dComp Ω K := T7A.dComp_eq_of_mem hK hτ
       rw [← hcomp]
-      exact T8.mem_dComp_of_mem_omegaNbr hnb
+      exact T7A.mem_dComp_of_mem_omegaNbr hnb
   have hconj : ∀ x ∈ S, ∀ y ∈ S, x * y * x ∈ S := by
     rintro x ⟨τ₁, hτ₁, rfl⟩ y ⟨τ₂, hτ₂, rfl⟩
     have hn : τ₁.r ∈ Subgroup.normalizer (W : Set G) := τ₁.r_mem_normalizer

@@ -27,13 +27,6 @@ open CFSG CFSG.Assembly CFSG.LocalAnalysis.ComponentInitial
     Subfield F :=
   CFSG.GroupTheory.SteinbergBK.semilinearFixedSubfield σ
 
-private theorem kgLangS1AUniContAux_inducedAut_mk {K R : Type*} [Group K] [Group R]
-    (θ : K ⧸ Subgroup.center K ≃* R) (α : MulAut K) (k : K) :
-    kgInducedAut θ α (θ (QuotientGroup.mk k)) = θ (QuotientGroup.mk (α k)) := by
-  change (MulAut.congr θ) ((centerQuotAut K) α) (θ (QuotientGroup.mk k)) =
-    θ (QuotientGroup.mk (α k))
-  rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply,
-    MulEquiv.symm_apply_apply, centerQuotAut_mk]
 private theorem kgLangS1AUniContAux_scalar_descend {d : ℕ} {F : Type} [Field F]
     {σ : F ≃+* F} (hd : 0 < d) {M : GL (Fin d) (kgLangS1AUniContAux_F0 σ)}
     (h : Matrix.GeneralLinearGroup.map (kgLangS1AUniContAux_F0 σ).subtype M ∈
@@ -159,7 +152,7 @@ theorem kgLangS1A_uni_cont
       rw [hh']
       simp
   have hna : ∃ a b : R, a * b ≠ b * a := kgLangTorA_nonabelian θ hK hI1 hξI
-  have hdata : UnitaryFieldData 2 lab.n F := unitaryFieldData_of_card hn hF
+  have hdata : UnitaryFieldData 2 lab.n F := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hF
   have hinn : GGRawInnField p R I Fd :=
     RecipeFieldSU.ggRawInnField_unitary hdata hF hd hdq hp.ne_one
   have hPC : GGRawPCyclic p R I Fd :=
@@ -174,7 +167,7 @@ theorem kgLangS1A_uni_cont
   obtain ⟨σ, hσord, hσE⟩ := kgLangTorA_uni_field hF hn hd hdq hf₀ hf₀ord
   obtain ⟨-, hF₀card⟩ := kgLangTorA_card_fixed_unitary hn hp hp2 hF hσord
   have hF₀data : UnitaryFieldData 2 (lab.n / p) (kgLangS1AUniContAux_F0 σ) :=
-    unitaryFieldData_of_card hm hF₀card
+    SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hm hF₀card
   have hN : LargeEvenGUSet (Fin d) F (2 ^ lab.n) ⊆
       Subgroup.normalizer (SU : Set (GL (Fin d) F)) :=
     TableBUE.gu_subset_normalizer hdata
@@ -251,7 +244,7 @@ theorem kgLangS1A_uni_cont
       rw [TableB.projConj_mk]
       have hrep : ((SU.normalizerMonoidHom ⟨Cof β hβ, hN (hCofGU β hβ)⟩) g : SU) = g' := by
         apply Subtype.ext
-        rw [normalizerMonoidHom_apply_coe, hgg']
+        rw [GGRootNorm.coe_normalizerMonoidHom, hgg']
       rw [hrep]
       rfl
     obtain ⟨S, hmemS, hprojS, hcardS, hSgu, hdecomp⟩ :=
@@ -427,7 +420,7 @@ theorem kgLangS1A_uni_cont
     have hψ₀ : ∀ h : SU, kgInducedAut θ ξ (θ (QuotientGroup.mk (κ' h))) =
         θ (QuotientGroup.mk (κ' (ψ₀ h))) := by
       intro h
-      rw [kgLangS1AUniContAux_inducedAut_mk θ ξ (κ' h), hξ' h]
+      rw [KGUniv.kgInducedAut_apply_mk θ ξ (κ' h), hξ' h]
     have hβψ : ∀ β ∈ B₀, ∃ ψ : SU →* SU, ψ ⟨e, heSU⟩ = ⟨e, heSU⟩ ∧
         ψ ⟨s, hsSU⟩ = ⟨s, hsSU⟩ ∧
         ∀ h : SU, kgInducedAut θ β (θ (QuotientGroup.mk (κ' h))) =
@@ -448,7 +441,7 @@ theorem kgLangS1A_uni_cont
         change Cof β hβ * s * (Cof β hβ)⁻¹ = s
         rw [hCs]; group
       · intro h
-        rw [kgLangS1AUniContAux_inducedAut_mk θ β (κ' h)]
+        rw [KGUniv.kgInducedAut_apply_mk θ β (κ' h)]
         rw [hκ'conj β ⟨Cof β hβ, hN (hCofGU β hβ)⟩ (hCofeq β hβ) h]
         rfl
     obtain ⟨k, eK, heKne', heKp, hAe, hBk, hke⟩ :=

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L32AL2j
 public import CFSG.Quasithin.EmptyFaithful.T1515dB
 public import CFSG.Quasithin.H13.L32AL2i
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -40,7 +42,7 @@ theorem IsModel.two {F : Type} [Field F] [Finite F]
     {π : TensorG2 F →* ↥(X.img (conjClosure K T))} {β : Hat V (A6.g1 T V) W ≃* TensorE2 F}
     (Y : X.IsModel π β) : (2 : F) = 0 := by
   have : Fintype F := Fintype.ofFinite F
-  have h4 := FiniteField.cast_card_eq_zero F
+  have h4 := Nat.cast_card_eq_zero F
   rw [← Nat.card_eq_fintype_card, Y.card] at h4
   have : (2 : F) * 2 = 0 := by
     have e : (2 : F) * 2 = ((4 : ℕ) : F) := by norm_num
@@ -98,7 +100,7 @@ variable {F : Type} [Field F] [Finite F] {π : TensorG2 F →* ↥(X.img (conjCl
   {β : Hat V (A6.g1 T V) W ≃* TensorE2 F}
 
 theorem IsModel.card_sl (Y : X.IsModel π β) : Nat.card ↥(StatedSL 2 F) = 60 := by
-  rw [card_statedSL_two1527d, Y.card]
+  rw [GH74.GLS.Stage4.Rest.ng_card_statedSL, Y.card]
   norm_num
 
 omit [Finite F] in
@@ -217,7 +219,7 @@ theorem props_of_equiv {N : Subgroup (MulAut (Hat V (A6.g1 T V) W))}
   · rw [Nat.card_congr φ.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
       Fintype.card_fin]
     rfl
-  · obtain ⟨a, b, hab⟩ := alt5_noncomm
+  · obtain ⟨a, b, hab⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
     refine ⟨φ.symm a, (φ.symm a).2, φ.symm b, (φ.symm b).2, fun h => hab ?_⟩
     have : φ.symm a * φ.symm b = φ.symm b * φ.symm a := Subtype.ext h
     have := congrArg φ this

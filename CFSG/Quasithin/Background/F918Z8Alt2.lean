@@ -135,7 +135,7 @@ theorem d321q_Z_le_fixV (hLMp : L ≤ Mp) : commV L ⊓ fixV Mp ≤ fixV L :=
 omit [Finite W] in
 theorem d321q_ML_stab_Z (hMpn : M ≤ Subgroup.normalizer (Mp : Set (MulAut W))) :
     M ⊓ Subgroup.normalizer (L : Set (MulAut W)) ≤ stabSub (commV L ⊓ fixV Mp) :=
-  d321d_stabSub_inf (d321d_le_stabSub_commV inf_le_right)
+  d321d_stabSub_inf (GroupTheory.le_stabSub_commV_of_le_normalizer inf_le_right)
     (d321d_le_stabSub_fixV (inf_le_left.trans hMpn))
 
 omit [Finite W] in
@@ -162,7 +162,7 @@ theorem d321_tilde_orbSup (hL38 : D3L38) (hstd : D3Std M Mp T L V)
       M ⊓ Subgroup.normalizer (L : Set (MulAut W)) :=
     inf_le_inf_right _ hstd.hyp.sylow.1
   have hSU : T ⊓ Subgroup.normalizer (L : Set (MulAut W)) ≤ stabSub (commV L) :=
-    d321d_le_stabSub_commV inf_le_right
+    GroupTheory.le_stabSub_commV_of_le_normalizer inf_le_right
   have hSZ : T ⊓ Subgroup.normalizer (L : Set (MulAut W)) ≤ stabSub (commV L ⊓ fixV Mp) :=
     hSML.trans (d321q_ML_stab_Z hstd.hyp.Mp_normal)
   have h1 := d321q_orbSup_autQuot (N := (commV L ⊓ fixV Mp).subgroupOf (commV L))

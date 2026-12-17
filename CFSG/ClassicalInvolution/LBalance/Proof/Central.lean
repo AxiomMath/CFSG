@@ -177,7 +177,7 @@ theorem twoComponent_centralizer_le_layer (hG : GlaubermanSylowFixingSolvable) (
   have hK2 : TwoComponents.IsTwoComponent K := (CatalogueBAlternating.pComponent_two_iff K).1 hK
   have hYn : ((generalizedFitting X).subgroupOf H).Normal := Subgroup.normal_subgroupOf
   have hsub : Open.IsSubnormal ((generalizedFitting X).subgroupOf H) ⊤ :=
-    ComponentClassification.Components.chain_of_mathlib_subnormal hYn.isSubnormal
+    Open.IsSubnormal.of_mathlib hYn.isSubnormal
   rcases TwoComponentSubnormal.contains_or_normalizes_core K
     ((generalizedFitting X).subgroupOf H) hK2 hsub with h1 | ⟨h2, h3⟩
   ·

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.ChengHeldUnitSylow
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldSec2Img
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldSec2Open
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldUnitBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,10 +22,10 @@ theorem normalizerMonoidHom_eq_iff {V : Subgroup G} (n m : normalizer (V : Set G
   constructor
   · intro h v hv
     have := congrArg (fun φ : MulAut V => ((φ ⟨v, hv⟩ : V) : G)) h
-    simpa [Sec2Aux.normalizerMonoidHom_coe] using this
+    simpa [CFSG.normalizerMonoidHom_val] using this
   · intro h
     ext v
-    simpa [Sec2Aux.normalizerMonoidHom_coe] using h v v.2
+    simpa [CFSG.normalizerMonoidHom_val] using h v v.2
 
 omit [Finite G] in
 theorem normalizerMonoidHom_eq_one_iff {V : Subgroup G} (n : normalizer (V : Set G)) :

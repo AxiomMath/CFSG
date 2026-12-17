@@ -41,35 +41,10 @@ open CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.S10
     GLAPComponent 3 (S ⊓ Subgroup.centralizer ({x₂} : Set Ω)) L₂ → catalogIs (PSimple 3 L₂) S9.isU3eight →
     FieldOn 3 x₁ L₂ → FieldOn 3 x₂ L₁ → False
 
-private theorem t158Inn_prime_eq_two_of_card_eight (q : TauCeti.PrimePower) (h : q.card = 8) : q.p = 2 := by
-  have hdvd : q.p ∣ q.card := by
-    rw [TauCeti.PrimePower.card_def]
-    exact dvd_pow_self q.p q.exponent_pos.ne'
-  rw [h] at hdvd
-  have h2 : q.p ∣ 2 := q.prime_p.dvd_of_dvd_pow (n := 3) (by norm_num; exact hdvd)
-  exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 h2
-
-theorem t158Inn_isChevTwo_of_isU3eight {T : Type} [Group T] (h : catalogIs T S9.isU3eight) : IsChevSimple 2 T := by
-  obtain ⟨i, hi, ⟨e⟩⟩ := h
-  refine Or.inl ⟨i, ?_, ⟨e⟩⟩
-  cases i with
-  | cyclic p hp => simp [S9.isU3eight, onLie] at hi
-  | alternating n hn => simp [S9.isU3eight, onLie] at hi
-  | sporadic s => simp [S9.isU3eight, onLie] at hi
-  | lie j =>
-    obtain ⟨d, hv⟩ := j
-    simp only [S9.isU3eight, onLie] at hi
-    simp only [onLie]
-    split at hi
-    · rename_i q
-      rw [TauCeti.LieTypeIndex.characteristic_twistedA]
-      exact t158Inn_prime_eq_two_of_card_eight q hi
-    · exact absurd hi id
-
 theorem t158Inn_twoPart_card_u38 : twoPart 5515776 = 2 ^ 9 := by
   have h : (5515776 : ℕ) = 2 ^ 9 * 10773 := by norm_num
   rw [h]
-  exact FQ.twoPart_two_pow_mul_odd (by decide)
+  exact K155X.l154d4tp_twoPart_two_pow_mul_odd (by decide)
 
 private theorem t158Inn_d4_index {i : TauCeti.CFSGIndex} (hi : isD4any i) :
     ∃ (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.D 4 q).Valid),
@@ -141,7 +116,7 @@ theorem t158Inn_prime_eq_three {Ω : Type} [Group Ω] [Finite Ω] {p : ℕ} (hp 
     {X L : Subgroup Ω} {g : Ω} (hL : GLAPComponent p X L) (hU : catalogIs (PSimple p L) S9.isU3eight)
     (hgp : g ^ p = 1) (hF : FieldOn p g L) : p = 3 := by
   have hst := FP.i91CentPartAt_of_stOrder (G := Ω) hp hp2 (FQ.s10StOrderAt hp hp2)
-  have h := hst X L g hL (t158Inn_isChevTwo_of_isU3eight hU) hgp hF
+  have h := hst X L g hL (S10.lemma103_chev2_of_isU3eight hU) hgp hF
   rw [FP.card2_eq_twoPart_card_pSimple hp hp2,
     CatSingle.card_isU3eight CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds hU,
     t158Inn_twoPart_card_u38] at h
@@ -164,10 +139,10 @@ theorem t158Inn_char_eq_two {Ω : Type} [Group Ω] [Finite Ω] {X K J : Subgroup
   obtain ⟨hsimple, hna⟩ := chev_pSimple_simple_nonabelian Nat.prime_three hK
   have := hsimple
   by_contra h2
-  have hr : d.1.characteristic.Prime := up7a8_char_prime d.1
+  have hr : d.1.characteristic.Prime := TauCeti.LieTypeIndex.characteristic_prime d.1
   have hχ : IsChevSimple d.1.characteristic (PSimple 3 K) :=
     Or.inl ⟨TauCeti.CFSGIndex.lie d, rfl, ⟨e⟩⟩
-  have hxp : IsPGroup 3 (Subgroup.zpowers x) := isPGroup_zpowers_of_pow_eq_one hx3
+  have hxp : IsPGroup 3 (Subgroup.zpowers x) := ggIsPGroup_zpowers hx3
   have hα3 : (chevAut 3 K ⟨x, hxN⟩) ^ 3 = 1 := chevAut_pow_eq_one 3 K hxN hx3
   have hJ' := glaPComponent_chevTransfer Nat.prime_three hxN hxp hJ
   obtain ⟨eJ⟩ := nonempty_pSimple_equiv_chevTransfer Nat.prime_three hxN hxp hJ
@@ -234,7 +209,7 @@ theorem t158Inn_tri_eight {Ω : Type} [Group Ω] [Finite Ω] {S L : Subgroup Ω}
     catalogIs (PSimple 3 S) isD4Eight ∨ catalogIs (PSimple 3 S) isTD4Eight := by
   obtain ⟨hsimple, hna⟩ := chev_pSimple_simple_nonabelian Nat.prime_three hSc
   have := hsimple
-  have hxp : IsPGroup 3 (Subgroup.zpowers x) := isPGroup_zpowers_of_pow_eq_one hx3
+  have hxp : IsPGroup 3 (Subgroup.zpowers x) := ggIsPGroup_zpowers hx3
   have hα3 : (chevAut 3 S ⟨x, hxN⟩) ^ 3 = 1 := chevAut_pow_eq_one 3 S hxN hx3
   have hJ' := glaPComponent_chevTransfer Nat.prime_three hxN hxp hL
   obtain ⟨eJ⟩ := nonempty_pSimple_equiv_chevTransfer Nat.prime_three hxN hxp hL
@@ -243,8 +218,8 @@ theorem t158Inn_tri_eight {Ω : Type} [Group Ω] [Finite Ω] {S L : Subgroup Ω}
   have hα1 : (2 ^ 12 ∣ Nat.card (PSimple 3 S)) → chevAut 3 S ⟨x, hxN⟩ ≠ 1 := by
     intro h12 h1
     have hJ'' := hJ'
-    rw [h1, I2018.fixSubgroup_one_eq_top] at hJ''
-    obtain ⟨eT⟩ := chevQ_pSimple_top_equiv Nat.prime_three hna hJ''
+    rw [h1, kdc_fixSubgroup_one] at hJ''
+    obtain ⟨eT⟩ := rtd_nonempty_pSimple_equiv_top Nat.prime_three hna hJ''
     have hcard : Nat.card (PSimple 3 S) = 5515776 :=
       CatSingle.card_isU3eight CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds
         (I2018.catalogIs_congr' eT hU')

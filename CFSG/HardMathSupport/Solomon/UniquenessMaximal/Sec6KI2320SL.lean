@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6KI2320SLRed
 public import CFSG.Sporadic.ThSchreier.GlobalData
 public import CFSG.Sporadic.ThSchreier.LocalOrbitBase1
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
 
 public section
 
@@ -73,7 +75,7 @@ theorem lift_stable (hk : Nat.card k = 4) (hu : u ≠ 1)
     have hy := map_congr_yInn_eq hk hu i hi
     have : descendAut 3 k ((MulAut.congr (MulAut.conj (rSL : SpecialLinearGroup (Fin 3) k)))
         m) = (MulAut.congr (yInn : MulAut (projectiveSL 3 k))) (descendAut 3 k m) := by
-      rw [congr_apply_eq, congr_apply_eq, map_mul, map_mul, map_inv, descend_conj]
+      rw [mulAut_congr_eq, mulAut_congr_eq, map_mul, map_mul, map_inv, descend_conj]
       rfl
     rw [MulEquiv.coe_toMonoidHom, this]
     rw [← hy]
@@ -103,17 +105,17 @@ theorem a5_piece_sl (hk : Nat.card k = 4) {u : kˣ} (hu : u ≠ 1) :
     (MonoidHom.ofInjective iota_injective).symm
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨h, rfl⟩
-    rw [mem_c25Fix_zpowers_iff]
+    rw [GenL3.mem_c25Fix_zpowers]
     exact slConj_eq_of_comm (diagGL u) (iota h) (by rw [coe_diagGL_eq]; exact Dm_comm_iota _ h)
   · intro x hx n hn
-    have hfix : slConj 3 k (diagGL u) x = x := (mem_c25Fix_zpowers_iff _ _).1 hx
+    have hfix : slConj 3 k (diagGL u) x = x := (GenL3.mem_c25Fix_zpowers _ _).1 hx
     have hc := comm_of_slConj_eq _ _ hfix
     rw [coe_diagGL_eq] at hc
     obtain ⟨-, hblock⟩ := block_of_comm hω0 hω1 hc
     obtain ⟨h, rfl⟩ := hn
     exact conj_mem_range_iota hblock h
   · exact (MulEquiv.isSimpleGroup_congr e).2 (CFSG.Quasithin.H13.KGL34P.isSimpleGroup_sl_two hk)
-  · obtain ⟨a, b, hab⟩ := sl2_noncomm (k := k)
+  · obtain ⟨a, b, hab⟩ := GH74.GLS.Stage2.Signalizer.Odd87.sl2_exists_not_comm (F := k)
     refine ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective ?_)⟩
     rw [map_mul, map_mul]
     exact h
@@ -129,7 +131,7 @@ theorem tau_piece_sl (hk : Nat.card k = 4) {u : kˣ} (hu : u ≠ 1) :
   set t := tau0 hω with ht
   have key : ∀ y ∈ c25Fix (Subgroup.zpowers (slConj 3 k (Bgl u))), y⁻¹ * t * y ∈ Subgroup.zpowers t := by
     intro g hg
-    have hfix : slConj 3 k (Bgl u) g = g := (mem_c25Fix_zpowers_iff _ _).1 hg
+    have hfix : slConj 3 k (Bgl u) g = g := (GenL3.mem_c25Fix_zpowers _ _).1 hg
     have hc := comm_of_slConj_eq _ _ hfix
     rw [coe_Bgl] at hc
     obtain ⟨e, he⟩ := tau_mul_conj hω (Or.inl rfl) hc
@@ -144,7 +146,7 @@ theorem tau_piece_sl (hk : Nat.card k = 4) {u : kˣ} (hu : u ≠ 1) :
     show t ^ (e : ℤ) = _
     rw [zpow_natCast, ht, ← this]
   refine ⟨?_, ?_, ?_⟩
-  · rw [Subgroup.zpowers_le, mem_c25Fix_zpowers_iff]
+  · rw [Subgroup.zpowers_le, GenL3.mem_c25Fix_zpowers]
     refine slConj_eq_of_comm (Bgl u) (tau0 hω) ?_
     rw [coe_Bgl, coe_tau0]
     exact Mm_comm_tauM0 hω

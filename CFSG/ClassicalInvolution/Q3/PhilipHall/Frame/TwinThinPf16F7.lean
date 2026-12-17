@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf16Odd
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinSep
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -46,7 +47,7 @@ theorem f7Cent {n : ℕ} (h4 : Thm4RTwinBelow 3 n) (hG : Nat.card G ≤ n)
   have hΩ : HypOmegaGen (CoreAssembly.conjClass K₀) := S.hs.hyp
   have hLY : L ≤ centLayer (CoreAssembly.conjClass K₀) u := le_centLayer hL
   have hMY : M ≤ centLayer (CoreAssembly.conjClass K₀) u := le_centLayer hM
-  have hZ : Subgroup.center G = ⊥ := InductionBridge.center_eq_bot_of_fstar_simple hS hnab
+  have hZ : Subgroup.center G = ⊥ := TL4.center_eq_bot_of_fstar_simple hS hnab
   have hYu : centLayer (CoreAssembly.conjClass K₀) u ≤ Subgroup.centralizer ({u} : Set G) :=
     centLayer_le fun L hL => hL.2
   have hYtop : centLayer (CoreAssembly.conjClass K₀) u ≠ ⊤ := by
@@ -60,7 +61,7 @@ theorem f7Cent {n : ℕ} (h4 : Thm4RTwinBelow 3 n) (hG : Nat.card G ≤ n)
     rw [hZ] at hcent
     exact (Subgroup.mem_bot).mp hcent
   have hlt : Nat.card ↥(centLayer (CoreAssembly.conjClass K₀) u) < n :=
-    lt_of_lt_of_le (natCard_lt_of_ne_top hYtop) hG
+    lt_of_lt_of_le (card_lt_of_ne_top hYtop) hG
   have hΔ := hypOmegaGen_restrict hΩ (centLayer (CoreAssembly.conjClass K₀) u)
   have h2Δ : ∀ L' ∈ restrictFamily (CoreAssembly.conjClass K₀) (centLayer (CoreAssembly.conjClass K₀) u),
       IsPGroup 2 (↥L' ⧸ classicalInvolutionOddCore ↥L') := by

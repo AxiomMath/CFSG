@@ -243,7 +243,7 @@ theorem b_ivk_6_1_L29_aux
       (MonoidHom.rangeRestrict_surjective _)
   have : Finite ↥(actV hLn A₀ hA₀M).range := Finite.of_equiv _ e.toEquiv
   have hWr : 2 ≤ CFSG.pRank 2 ↥(actV hLn A₀ hA₀M).range := by
-    rw [← pRank_two_eq_of_mulEquiv e]
+    rw [← Stage1.Thm2.Recip.pRank_eq_of_mulEquiv' e]
     exact hA₀rank
   have hΓW : gammaAut (kBar K) (actV hLn A₀ hA₀M).range = ⊤ := by
     by_contra hne

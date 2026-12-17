@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PPointExoticLines
 public import CFSG.Yardstones.Md8ed6d263d89.Definitions
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointP.ExcEndgame
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

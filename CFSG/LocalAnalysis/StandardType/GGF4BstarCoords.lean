@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLWeyl
 import CFSG.LocalAnalysis.StandardType.GGCoxeterLabel
 import CFSG.LocalAnalysis.StandardType.GGF4WeylMat
 import CFSG.LocalAnalysis.StandardType.GGF4Rk2Core
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -20,11 +22,6 @@ private theorem sm_coord : ∀ i k j : Fin 4, (Sm i).toMat k j * f4CoordScale k 
     (if k = j then f4CoordScale k else 0) -
       (if k = i then f4CoordScale j * CartanMatrix.F₄ i j else 0) := by
   decide +kernel
-
-private theorem det_cartanMatrix_F₄ : CartanMatrix.F₄.det = 1 := by
-  rw [Matrix.det_succ_row_zero]
-  simp [Fin.sum_univ_succ, Matrix.det_fin_three, CartanMatrix.F₄, Matrix.submatrix,
-    Fin.succAbove]
 
 theorem exists_bstar_f4Coords {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) {Bs : Subgroup G} (hEl : IsElemAbelian p Bs) (hNT : GGNoTransvection p Bs)
@@ -41,16 +38,16 @@ theorem exists_bstar_f4Coords {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.
   obtain ⟨h, α, hα, hrefl, hpair⟩ := SecFiveRootRefl.exists_cartan_pairing_of_iso hp2 hNT
     ggIntCartan_F₄ SecFiveRootRefl.entries_F₄ SecFiveRootRefl.cartanTree_F₄ e he
     (fun φ hφ => hind hφ) ιV
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hli : LinearIndependent (ZMod p) h := by
-    refine linearIndependent_of_det_ne_zero h α ?_
+    refine alg_linearIndependent_of_det_ne_zero h α ?_
     have hm : (Matrix.of fun i j => α i (h j)) =
         CartanMatrix.F₄.map (Int.castRingHom (ZMod p)) := by
       ext i j
       simp [hpair i j]
     rw [hm, show (CartanMatrix.F₄.map (Int.castRingHom (ZMod p))).det =
         Int.castRingHom (ZMod p) CartanMatrix.F₄.det from (RingHom.map_det _ _).symm,
-      det_cartanMatrix_F₄, map_one]
+      CartanMatrix.F₄_det, map_one]
     exact one_ne_zero
   have : Finite V := Finite.of_equiv _ ιV.toEquiv
   have : Fintype V := Fintype.ofFinite V
@@ -109,7 +106,7 @@ theorem exists_bstar_f4Coords {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.
     have hlin : (ggLin (p := p) ιV ((e (CoxeterMatrix.F₄.simple i) : ↥A) :
         MulAut ↥Bs)).toLinearMap ∘ₗ Φ.toLinearMap = Φ.toLinearMap ∘ₗ Matrix.mulVecLin (S i) := by
       refine LinearMap.pi_ext fun j a => ?_
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Matrix.mulVecLin_apply]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Matrix.mulVecLin_apply]
       have hmv : (S i).mulVec (Pi.single j a) = fun k => (S i) k j * a := by
         ext k
         simp [Matrix.mulVec, dotProduct, Pi.single_apply]

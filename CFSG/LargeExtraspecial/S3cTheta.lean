@@ -2,6 +2,10 @@ module
 
 public import CFSG.LargeExtraspecial.OrthoF2Radical
 public import CFSG.LargeExtraspecial.S3cForm
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -62,8 +66,8 @@ theorem polar_sub_left {s : V ≃ₗ[ZMod 2] V} (hs : s ∈ L) (x y : V) :
 
 theorem sub_sub_eq_zero {s : V ≃ₗ[ZMod 2] V} (hs : s ∈ L) (x : V) :
     s (s x - x) - (s x - x) = 0 := by
-  rw [map_sub, C.apply_apply hs, vec_sub, vec_sub, vec_sub, add_comm (s x) x]
-  rw [show x + s x + (x + s x) = 0 from vec_add_self _]
+  rw [map_sub, C.apply_apply hs, e_sub, e_sub, e_sub, add_comm (s x) x]
+  rw [show x + s x + (x + s x) = 0 from f2_add_self _]
 
 theorem polar_a_sub {s : V ≃ₗ[ZMod 2] V} (hs : s ∈ L) (x : V) : polar q a (s x - x) = 0 := by
   have h1 : polar q a (s x) = polar q a x := by
@@ -140,7 +144,7 @@ theorem sOf_injective : Function.Injective C.sOf := by
     rw [C.sOf_add, h, C.sq _ (C.sOf_mem ψ)]
   have h2 := (C.sOf_eq_one_iff _).mp h1
   calc φ = φ + ψ - ψ := by abel
-    _ = ψ := by rw [h2, zero_sub, vec_neg]
+    _ = ψ := by rw [h2, zero_sub, neg_eq_self']
 
 @[expose] def formK (ψ : Module.Dual (ZMod 2) W) (hψ : ψ ⟨a, C.haW⟩ = 0) : C.K :=
   C.lineW.liftQ ψ ((Submodule.span_singleton_le_iff_mem _ _).mpr (LinearMap.mem_ker.mpr hψ))
@@ -151,7 +155,7 @@ theorem formK_apply (ψ : Module.Dual (ZMod 2) W) (hψ : ψ ⟨a, C.haW⟩ = 0) 
 theorem exists_sOf_eq {t : V ≃ₗ[ZMod 2] V} (ht : t ∈ L) : ∃ φ : C.K, C.sOf φ = t := by
   obtain ⟨ℓ, hℓa, -⟩ := Submodule.exists_le_ker_of_notMem (p := (⊥ : Submodule (ZMod 2) V))
     (v := a) (by rw [Submodule.mem_bot]; exact C.ha0)
-  have hℓ : ℓ a = 1 := zmod2_eq_one_of_ne_zero hℓa
+  have hℓ : ℓ a = 1 := zmod_two_eq_one hℓa
   set φ : Module.Dual (ZMod 2) W :=
     ℓ ∘ₗ ((t : V →ₗ[ZMod 2] V) - LinearMap.id) ∘ₗ W.subtype with hφ
   have hφa : φ ⟨a, C.haW⟩ = 0 := by
@@ -163,7 +167,7 @@ theorem exists_sOf_eq {t : V ≃ₗ[ZMod 2] V} (ht : t ∈ L) : ∃ φ : C.K, C.
   have hφw : φ ⟨w, hw⟩ = c := by
     rw [hφ]
     simp only [LinearMap.coe_comp, Function.comp_apply, Submodule.coe_subtype,
-      LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply]
+      LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply]
     rw [← hc, map_smul, hℓ, smul_eq_mul, mul_one]
   rw [hφw, hc]
   abel
@@ -228,7 +232,7 @@ theorem mem_pointRadical_of_theta_eq_zero [FiniteDimensional (ZMod 2) V]
   set s := C.sOf φ with hs
   have hsL : s ∈ L := C.sOf_mem φ
   refine ⟨C.mem_orthogonalGroup hsL, C.fix s hsL, fun x hx => ?_, fun v' => C.polar_a_sub hsL v'⟩
-  rw [← LinearMap.BilinForm.orthogonal_orthogonal hq (isRefl_polarBilin q) ((ZMod 2) ∙ a),
+  rw [← LinearMap.BilinForm.orthogonal_orthogonal hq (omegaA2_isRefl q) ((ZMod 2) ∙ a),
     LinearMap.BilinForm.mem_orthogonal_iff]
   intro y hy
   rw [mem_orthogonal_span_singleton_iff] at hy

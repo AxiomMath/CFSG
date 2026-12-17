@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4ExitTwoE4A
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4Sp6
 public import CFSG.ClassicalInvolution.Q3.TL4ExitTwoS1
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -30,7 +32,7 @@ theorem E4.aut_inner_of_lieModel_PSp {M : Type} [Group M] [Finite M]
         (show α' ∈ spSemilinearAutGroup 3 K by rw [hE]; exact Subgroup.mem_top α')
       by_contra hn
       exact ((SpChain.spInner_mul_fieldAut_not_mem_inner_iff g φ).1 (hgφ ▸ hn))
-        (Vtx.ringEquiv_eq_one_of_card_two hK2 φ)
+        (StandardType.ggOmW6dB_ringEquiv_eq_one hK2 φ)
     obtain ⟨y, hy⟩ := hαI
     refine ⟨e.symm y, MulEquiv.ext fun x => e.injective ?_⟩
     have h1 := DFunLike.congr_fun hy (e x)

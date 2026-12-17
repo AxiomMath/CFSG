@@ -14,10 +14,6 @@ section Powers
 variable {i : ℂ} (hi : i ^ 2 = -1)
 include hi
 
-theorem conj_eq_neg : conj i = -i := by
-  have h0 := (FourPointGaussianColumns.re_eq_zero_and_im_sq_eq_one hi).1
-  apply Complex.ext <;> simp [h0]
-
 theorem inv_eq_neg : i⁻¹ = -i := by
   refine inv_eq_of_mul_eq_one_right ?_
   rw [mul_neg, ← sq, hi, neg_neg]
@@ -91,7 +87,7 @@ theorem rows_gram {ι : Type*} (B : Finset ι) {i : ℂ} (hi : i ^ 2 = -1) (g : 
     (hZ3 : ∀ χ ∈ B, Z χ 3 = i * g 1 χ + -1 * g 2 χ + -i * g 3 χ) :
     ∀ k ∈ Finset.Ico 1 4, ∀ l ∈ Finset.Ico 1 4,
       ∑ χ ∈ B, Z χ k * conj (Z χ l) = if k = l then 2 * ((4 : ℕ) : ℂ) ^ 2 else 0 := by
-  have hc := conj_eq_neg hi
+  have hc := FourPointThreePairs.conj_eq_neg_of_sq_eq_neg_one hi
   have G : ∀ j ∈ Finset.Icc 1 3, ∀ k ∈ Finset.Icc 1 3, j ≠ k →
       ∑ χ ∈ B, g j χ * g k χ = 8 := fun j hj k hk hjk => by
     rw [hgram j hj k hk, ite_eq_right hjk]

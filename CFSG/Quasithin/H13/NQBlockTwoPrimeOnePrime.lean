@@ -6,6 +6,8 @@ public import CFSG.Quasithin.H13.QRCEvenRankTwoOddCyclic
 public import CFSG.Quasithin.SteinbergCDLargeReeOddCyclic
 public import CFSG.LieType.Ree.LargeReeModelSchreier
 public import CFSG.Sporadic.Schreier.TitsOuter
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public section
 
@@ -32,24 +34,6 @@ theorem eq_five_of_sq_dvd_card_tits {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
   · have := hq 13 (by norm_num) h1
     subst this
     exact absurd h (by norm_num)
-
-theorem exists_ringEquiv_pow_eq_one_of_frobenius' {K : Type} [Field K] {q m : ℕ}
-    (hK : Nat.card K = q ^ m) (hq : 0 < q) (σ : K →+* K) (hσ : ∀ c, σ c = c ^ q) :
-    ∃ σ' : K ≃+* K, σ'.toRingHom = σ ∧ σ' ^ m = 1 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; exact (pow_pos hq m).ne')
-  have : Fintype K := Fintype.ofFinite K
-  set σ' : K ≃+* K :=
-    RingEquiv.ofBijective σ ⟨σ.injective, Finite.surjective_of_injective σ.injective⟩
-  have hσ' : ∀ c, σ' c = σ c := fun _ => rfl
-  have hpow : ∀ n : ℕ, ∀ c, (σ' ^ n) c = c ^ (q ^ n) := by
-    intro n
-    induction n with
-    | zero => intro c; rw [pow_zero, pow_zero, pow_one, RingAut.one_apply]
-    | succ n ih =>
-      intro c
-      rw [pow_succ σ' n, RingAut.mul_apply, ih, hσ', hσ, ← pow_mul, ← pow_succ']
-  refine ⟨σ', RingHom.ext hσ', RingEquiv.ext fun c => ?_⟩
-  rw [hpow, ← hK, Nat.card_eq_fintype_card, FiniteField.pow_card, RingAut.one_apply]
 
 section ExceptionalExclusions
 
@@ -85,7 +69,7 @@ theorem isCyclic_of_even_exceptional_model
     have ht0 : 0 < TwistTag.D4.order := by decide
     have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
       Nat.prime_two (Nat.mul_pos hf1 ht0) hK'
-    obtain ⟨σ', hσσ, hσ1⟩ := exists_ringEquiv_pow_eq_one_of_frobenius'
+    obtain ⟨σ', hσσ, hσ1⟩ := exists_ringEquiv_pow_eq_one_of_frobenius
       hK (pow_pos two_pos f) σ hσ
     subst hσσ
     let D : RootWeightDatum K := .fixed .D4 σ' hσ1
@@ -150,10 +134,10 @@ theorem quasisimple_ambient_local_Ccomponent_supports_at_most_one_original_rank_
     have hcard := (Nat.card_congr eT.toEquiv).trans CFSG.Sporadic.Schreier.Tits.card_titsD
     have h5p : p = 5 := eq_five_of_sq_dvd_card_tits hp hp5 (by
       rw [← hcard]
-      exact (sq_dvd_card_of_not_isCyclic' hp hUp hUpnc).trans (Subgroup.card_subgroup_dvd_card Up))
+      exact (sq_dvd_card_of_not_isCyclic hp hUp hUpnc).trans (Subgroup.card_subgroup_dvd_card Up))
     have h5q : q = 5 := eq_five_of_sq_dvd_card_tits hq hq5 (by
       rw [← hcard]
-      exact (sq_dvd_card_of_not_isCyclic' hq hUq hUqnc).trans (Subgroup.card_subgroup_dvd_card Uq))
+      exact (sq_dvd_card_of_not_isCyclic hq hUq hUqnc).trans (Subgroup.card_subgroup_dvd_card Uq))
     exact hpq (h5p.trans h5q.symm)
 
 

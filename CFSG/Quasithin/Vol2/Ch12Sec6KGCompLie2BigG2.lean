@@ -15,8 +15,6 @@ public import CFSG.LieType.Chevalley.SimplyLacedFieldTwoCover
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.Reduced
 public import CFSG.Quasithin.Background.SmithB42G2FNat
 public import CFSG.Quasithin.Background.SmithB42G2FOff
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.Quasithin.Vol2.Ch11G2Q8LineGen
 public import CFSG.Quasithin.Vol2.Ch11SecBFacts22
 public import CFSG.Quasithin.Vol2.Ch11SecBFacts22G
@@ -28,6 +26,8 @@ public import CFSG.RankThree.PartTwo.Sec12.Notation
 public import CFSG.RankThree.PartTwo.Sec8.Pairs
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+public import Certificates.Certificate7014
+public import Certificates.Data.CFSGNative.H13.J4Data
 
 public section
 
@@ -124,6 +124,6 @@ theorem false_of_autConf_g2 {M : Type} [Group M] {f : ℕ} (hf : 3 ≤ f)
     have h1 := card_of_isPSL34 h34
     rw [← Nat.card_congr e'.toEquiv, hcard] at h1
     exact ordG2_ne h8 h1
-  exact not_autConf_of_at isSylowTwoOf_g2U (n4At_g2 hK4) h34 cbAt_g2 (invAt_g2 hK hf) (h.map e')
+  exact not_autConf_of_at SBd8.g2Std_isSylowTwoOf (n4At_g2 hK4) h34 cbAt_g2 (invAt_g2 hK hf) (h.map e')
 
 end CFSG.Quasithin.H13.S126C

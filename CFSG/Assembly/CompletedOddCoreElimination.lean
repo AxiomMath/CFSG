@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Assembly.OddCoreElimination.TwoGroups
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
 
 public section
 
@@ -31,7 +32,7 @@ theorem oddCore_centralizer_eq_bot_of_steps (hcov : PerfectInvolutionCoverageSta
   have hEp : IsPGroup 2 E := fun x => ⟨1, Subtype.ext (by simpa using hE.2 x.1 x.2)⟩
   obtain ⟨S, hES⟩ := hEp.exists_le_sylow
   have hΩE := oddCoreSpan_ne_bot_of_mem htE ht hne
-  have hS3 : 3 ≤ pRank 2 (S : Subgroup G) := (pRank_sylow_eq_twoRank S).symm ▸ hrank
+  have hS3 : 3 ≤ pRank 2 (S : Subgroup G) := (ProperTwoGeneratedCore.sylow_two_rank_eq S).symm ▸ hrank
   obtain ⟨U, hUS, hUn, hU, hU4, hpref⟩ : ∃ U : Subgroup G, U ≤ S ∧
       (S : Subgroup G) ≤ Subgroup.normalizer (U : Set G) ∧ IsElemAbelian 2 U ∧ Nat.card U = 4 ∧
       ((∃ V : Subgroup G, V ≤ subgroupCenter S ∧ IsElemAbelian 2 V ∧ Nat.card V = 4) →

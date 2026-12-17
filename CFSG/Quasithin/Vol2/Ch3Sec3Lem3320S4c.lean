@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3320S4b
 public import CFSG.Quasithin.Vol2.Ch3Sec3InspWalter
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3320S2c
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3320S3b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -107,7 +111,7 @@ theorem centralizer_star_Y (hA : AS_A_1_31) (hB : IsB₀ X T D B₀)
     rw [e]
     exact B₀.mul_mem hb (hconjB₀ (Y_le_B hy) (B₀.inv_mem hb))⟩
   have hCn : X ⊔ T ⊔ D ≤ Subgroup.normalizer (C : Set G) :=
-    Main3324.le_normalizer_of_conj fun g hg k hk =>
+    CFSG.le_normalizer_of_conj fun g hg k hk =>
       ⟨(X ⊔ T ⊔ D).mul_mem ((X ⊔ T ⊔ D).mul_mem hg hk.1) ((X ⊔ T ⊔ D).inv_mem hg),
         fun y hy => by
           have hy' : g⁻¹ * y * g⁻¹⁻¹ ∈ conjClosure X D := hYn ((X ⊔ T ⊔ D).inv_mem hg) hy
@@ -238,20 +242,20 @@ theorem star_ne (hB : IsB₀ X T D B₀) [(B₀.subgroupOf (X ⊔ T ⊔ D)).Norm
     intro x hx
     have hx' := h12 hx
     rw [sup_comm] at hx'
-    obtain ⟨b, hb, y, hy, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer (hG₂B.trans hB.nor)).mp hx'
+    obtain ⟨b, hb, y, hy, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (hG₂B.trans hB.nor)).mp hx'
     exact Subgroup.mul_mem _ (Subgroup.le_normalizer (Subgroup.mem_sup_right hb))
-      (ChiefCount.mem_normalizer_sup (hG₂nR' hy) (hB.nor (hG₂B hy)))
+      (mem_normalizer_sup' (hG₂nR' hy) (hB.nor (hG₂B hy)))
   have hN₀n : X ⊔ T ≤ Subgroup.normalizer
       (((X ⊔ T) ⊓ (conjByElt g (pCoreOf 2 (X ⊔ T)) ⊔ B₀) : Subgroup G) : Set G) :=
-    fun x hx => ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer hx) (hG₁n hx)
+    fun x hx => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx) (hG₁n hx)
   have hR'2 : IsPGroup 2 ↥(conjByElt g (pCoreOf 2 (X ⊔ T))) := H.h.sylow.1.to_le hR'T
   have hN₀2 : IsPGroup 2 ↥((X ⊔ T) ⊓ (conjByElt g (pCoreOf 2 (X ⊔ T)) ⊔ B₀)) := by
     rintro ⟨n, hnXT, hn⟩
     rw [sup_comm] at hn
-    obtain ⟨b, hb, r, hr, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hR'n).mp hn
+    obtain ⟨b, hb, r, hr, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hR'n).mp hn
     obtain ⟨k, hk⟩ := hR'2 ⟨r, hr⟩
     have hk' : r ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    obtain ⟨c, hc, ec⟩ := pow_mul_mem hb (hR'n hr) (2 ^ k)
+    obtain ⟨c, hc, ec⟩ := exists_pow_eq_mul hb (hR'n hr) (2 ^ k)
     rw [hk', mul_one] at ec
     have hcXT : c ∈ X ⊔ T := ec ▸ (X ⊔ T).pow_mem hnXT _
     have hcT : c ∈ T := hRT (hB.inf ⟨hcXT, hc⟩)
@@ -266,7 +270,7 @@ theorem star_ne (hB : IsB₀ X T D B₀) [(B₀.subgroupOf (X ⊔ T ⊔ D)).Norm
     intro r hr
     have hr' := h21 (hR'G₂ hr)
     rw [sup_comm] at hr'
-    obtain ⟨b, hb, x, hx, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer (hXTB.trans hB.nor)).mp hr'
+    obtain ⟨b, hb, x, hx, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (hXTB.trans hB.nor)).mp hr'
     have hxN : x ∈ (X ⊔ T) ⊓ (conjByElt g (pCoreOf 2 (X ⊔ T)) ⊔ B₀) := by
       refine ⟨hx, ?_⟩
       have e : x = b⁻¹ * (b * x) := by group
@@ -280,7 +284,7 @@ theorem star_ne (hB : IsB₀ X T D B₀) [(B₀.subgroupOf (X ⊔ T ⊔ D)).Norm
     exact (pCoreOf 2 (X ⊔ T)).mul_mem (hB.inf ⟨Subgroup.mem_sup_right hbT, hb⟩) hxR
   apply hgR
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  exact Subgroup.eq_of_le_of_card_ge hR'R (card_conjByElt g _).symm.le
+  exact Subgroup.eq_of_le_of_card_ge hR'R (C116Two.card_conjByElt g _).symm.le
 
 theorem iInf_le_B₀ (hB : IsB₀ X T D B₀)
     (hX : ∀ d ∈ D, X ≤ Subgroup.normalizer
@@ -301,7 +305,7 @@ theorem iInf_le_B₀ (hB : IsB₀ X T D B₀)
   have hRD2 := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (X ⊔ T)).to_le hRD
   have hXn : X ≤ Subgroup.normalizer
       ((⨅ d : ↥D, conjByElt (d : G) (pCoreOf 2 (X ⊔ T)) : Subgroup G) : Set G) :=
-    Main3324.le_normalizer_of_conj fun x hx r hr => hmem.mpr fun d hd => by
+    CFSG.le_normalizer_of_conj fun x hx r hr => hmem.mpr fun d hd => by
       have h1 : r ∈ pCoreOf 2 (X ⊔ T) ⊓ conjByElt d (pCoreOf 2 (X ⊔ T)) :=
         ⟨hRD hr, hmem.mp hr d hd⟩
       exact ((Subgroup.mem_normalizer_iff.mp (hX d hd hx) r).mp h1).2
@@ -309,11 +313,11 @@ theorem iInf_le_B₀ (hB : IsB₀ X T D B₀)
     le_sup_right.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)
   have hTn : T ≤ Subgroup.normalizer
       ((⨅ d : ↥D, conjByElt (d : G) (pCoreOf 2 (X ⊔ T)) : Subgroup G) : Set G) :=
-    Main3324.le_normalizer_of_conj fun t ht r hr => hmem.mpr fun d hd =>
+    CFSG.le_normalizer_of_conj fun t ht r hr => hmem.mpr fun d hd =>
       (Subgroup.mem_normalizer_iff.mp (H.T_le_normalizer_conj hTR hd ht) r).mp (hmem.mp hr d hd)
   have hDn : D ≤ Subgroup.normalizer
       ((⨅ d : ↥D, conjByElt (d : G) (pCoreOf 2 (X ⊔ T)) : Subgroup G) : Set G) :=
-    Main3324.le_normalizer_of_conj fun d' hd' r hr => hmem.mpr fun d hd => by
+    CFSG.le_normalizer_of_conj fun d' hd' r hr => hmem.mpr fun d hd => by
       have h1 := hmem.mp hr (d'⁻¹ * d) (D.mul_mem (D.inv_mem hd') hd)
       rw [mem_conjByElt] at h1 ⊢
       have e : d⁻¹ * (d' * r * d'⁻¹) * d = (d'⁻¹ * d)⁻¹ * r * (d'⁻¹ * d) := by group

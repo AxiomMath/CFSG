@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Smith1979W3.Cert690.Census.Trans
 public import CFSG.GF2Type.Smith1979W3.Cert690.Census.Good
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -76,7 +77,7 @@ theorem hashSet_commCodes {t : V₀ ≃ₗ[ZMod 2] V₀} {m : ℕ}
       obtain ⟨v, hv, hvb⟩ := List.mem_map.mp (List.mem_toFinset.mp hb)
       rw [← hvb]
       exact commCode_lt m v (List.mem_range.mp hv)
-    exact vec_injective_of_lt ha' hb' hab
+    exact LocalAnalysis.UniquenessCase.PartTwo.s16c1cE_vec_inj ha' hb' hab
   have hS_eq : (Code.vec '' (S : Set ℕ)) = (commSpace t : Set V₀) := by
     ext y
     constructor
@@ -130,14 +131,14 @@ theorem isA2Of_of_isTypeA
     commCodes_all_singular hcode hvan
   simp [isA2Of, hi]
   refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
-  · simpa [array_getElem!_eq_getElem hi] using hne
-  · simpa [array_getElem!_eq_getElem hi] using hmul
+  · simpa [Sp43.getElem!_eq hi] using hne
+  · simpa [Sp43.getElem!_eq hi] using hmul
   · have hsize' : (hashSetOfArray (commCodes ((CertD minus).O[i])).toArray).size = 4 := by
-      rwa [array_getElem!_eq_getElem hi] at hsize
+      rwa [Sp43.getElem!_eq hi] at hsize
     exact hsize'
   · intro x hx
     have hcode' : Code.HasCode (t : V₀ →ₗ[ZMod 2] V₀) ((CertD minus).O[i]) := by
-      rwa [array_getElem!_eq_getElem hi] at hcode
+      rwa [Sp43.getElem!_eq hi] at hcode
     exact qB_commCode_false hcode' hvan x
 
 theorem a2FixOf_index (_hb : censusBase minus () = true)
@@ -152,7 +153,7 @@ theorem a2FixOf_index (_hb : censusBase minus () = true)
       Code.vec (b0Of minus) := by
     rw [← apply_vec_of_hasCode hcode (b0Of minus)]
     exact hfix
-  exact vec_injective_of_lt (Code.act_lt _ _) (b0Of_lt minus) hactvec
+  exact LocalAnalysis.UniquenessCase.PartTwo.s16c1cE_vec_inj (Code.act_lt _ _) (b0Of_lt minus) hactvec
 
 end CFSG.GF2Type.Smith1979W3.Cert690
 

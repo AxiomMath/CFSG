@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SteinbergBVA7OddQuotientIndexTwo
 public import CFSG.LocalAnalysis.SteinbergBVA7ConstantRankFactorization
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -17,34 +19,11 @@ variable {G : Type*} [Group G]
 
 namespace ReversalOvergroup
 
-theorem le_normalizer_of_conj_mem {H V : Subgroup G}
-    (h : ∀ g ∈ H, ∀ v ∈ V, g * v * g⁻¹ ∈ V) : H ≤ normalizer (V : Set G) := by
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro v
-  refine ⟨h g hg v, fun hv => ?_⟩
-  have := h g⁻¹ (inv_mem hg) _ hv
-  rwa [show g⁻¹ * (g * v * g⁻¹) * g⁻¹⁻¹ = v by group] at this
-
-theorem mem_normalizer_sup {H K : Subgroup G} {g : G} (hH : g ∈ normalizer (H : Set G))
-    (hK : g ∈ normalizer (K : Set G)) : g ∈ normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_conjugate_eq
-  change (H ⊔ K).map (MulAut.conj g⁻¹).toMonoidHom = H ⊔ K
-  rw [Subgroup.map_sup]
-  exact congrArg₂ (· ⊔ ·) (conjugate_eq_self_of_mem_normalizer hH)
-    (conjugate_eq_self_of_mem_normalizer hK)
-
-theorem conjugate_conjugate_eq (H : Subgroup G) (a b : G) :
-    CFSG.conjugate (CFSG.conjugate H a) b = CFSG.conjugate H (a * b) := by
-  ext z
-  simp only [mem_conjugate_iff_conj]
-  rw [show a * b * z * (a * b)⁻¹ = a * (b * z * b⁻¹) * a⁻¹ by group]
-
 theorem conj_mem_of_characteristic {P S : Subgroup G} (hSP : S ≤ P)
     (hS : (S.subgroupOf P).Characteristic) {g : G} (hg : g ∈ normalizer (P : Set G)) {s : G}
     (hs : s ∈ S) : g * s * g⁻¹ ∈ S := by
   have hPg : P.map ((MulAut.conj g : G ≃* G) : G →* G) = P := by
-    have := conjugate_eq_self_of_mem_normalizer (inv_mem hg)
+    have := conjugate_of_mem_normalizer (inv_mem hg)
     rwa [CFSG.conjugate, inv_inv] at this
   let φ : P ≃* P := ((MulAut.conj g).subgroupMap P).trans (MulEquiv.subgroupCongr hPg)
   have hmem : (⟨s, hSP hs⟩ : P) ∈ (S.subgroupOf P).comap φ.toMonoidHom := by
@@ -161,7 +140,7 @@ theorem odd_conjugates_construct_actual_reversal_overgroup (T : Sylow 2 G)
     fun R h1 h2 h3 => le_of_isPGroup_of_odd_relIndex h1 h2 h3 hPDodd
   have hconjS : ∀ y ∈ Y, CFSG.conjugate U y ≤ S := by
     intro y hy z hz
-    rw [mem_conjugate_iff_conj] at hz
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hz
     have := conj_mem_of_characteristic hSP hS (inv_mem hy) (hUS hz)
     rwa [show y⁻¹ * (y * z * y⁻¹) * y⁻¹⁻¹ = z by group] at this
   have hconjQ : ∀ d ∈ D, CFSG.conjugate U d ≤ Q := by
@@ -169,7 +148,7 @@ theorem odd_conjugates_construct_actual_reversal_overgroup (T : Sylow 2 G)
     obtain ⟨p, hp, y, hy, hyo, rfl⟩ := hdec d hd
     have heq : CFSG.conjugate U (p * y) = CFSG.conjugate U y := by
       ext z
-      rw [mem_conjugate_iff_conj, mem_conjugate_iff_conj,
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv,
         show p * y * z * (p * y)⁻¹ = p * (y * z * y⁻¹) * p⁻¹ by group]
       exact ((mem_normalizer_iff.1 (hPU hp)) _).symm
     rw [heq, hQ]
@@ -189,7 +168,7 @@ theorem odd_conjugates_construct_actual_reversal_overgroup (T : Sylow 2 G)
     exact ⟨u, hu, by simp⟩
   have hQP : Q ≤ P := hQ ▸ inf_le_left.trans hSP
   have hDV : D ≤ normalizer (V : Set G) := by
-    refine le_normalizer_of_conj_mem fun d hd v hv => ?_
+    refine le_normalizer_of_forall_conj fun d hd v hv => ?_
     rw [hV, conjJoin] at hv ⊢
     refine Subgroup.iSup_induction (C := fun w => d * w * d⁻¹ ∈
         ⨆ s : D, U.map (MulAut.conj (s : G)).toMonoidHom) _ hv (fun s w hw => ?_) ?_
@@ -203,7 +182,7 @@ theorem odd_conjugates_construct_actual_reversal_overgroup (T : Sylow 2 G)
     · rw [show d * (a * b) * d⁻¹ = (d * a * d⁻¹) * (d * b * d⁻¹) by group]
       exact mul_mem ha hb
   have hKV : K ≤ normalizer (V : Set G) := by
-    refine le_normalizer_of_conj_mem fun k hk v hv => ?_
+    refine le_normalizer_of_forall_conj fun k hk v hv => ?_
     have hc : ⁅k, v⁆ ∈ V := by
       refine hUV (hQK ?_)
       rw [commutator_comm]
@@ -217,7 +196,7 @@ theorem odd_conjugates_construct_actual_reversal_overgroup (T : Sylow 2 G)
     intro hxX
     apply hxQ
     intro z hz
-    rw [mem_conjugate_iff_conj] at hz
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hz
     have h2 := (mem_normalizer_iff.1 (hXV (inv_mem hxX)) _).1 (hUV hz)
     rw [show x⁻¹ * (x * z * x⁻¹) * x⁻¹⁻¹ = z by group] at h2
     exact hVQ h2
@@ -258,12 +237,12 @@ theorem odd_conjugates_construct_actual_reversal_overgroup (T : Sylow 2 G)
       intro g hg
       rw [mem_normalizer_iff]
       intro z
-      rw [mem_conjugate_iff_conj, mem_conjugate_iff_conj,
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv,
         show t * (g * z * g⁻¹) * t⁻¹ = (t * g * t⁻¹) * (t * z * t⁻¹) * (t * g * t⁻¹)⁻¹ by group]
       exact (mem_normalizer_iff.1 hg) _
     have hFn : ∀ g, g ∈ normalizer (U : Set G) → t * g * t⁻¹ ∈ normalizer (U : Set G) →
         g ∈ normalizer ((U ⊔ CFSG.conjugate U t : Subgroup G) : Set G) :=
-      fun g h1 h2 => mem_normalizer_sup h1 (hconjN g h2)
+      fun g h1 h2 => mem_normalizer_sup' h1 (hconjN g h2)
     have hDF : ∀ d ∈ D, d ∈ normalizer ((U ⊔ CFSG.conjugate U t : Subgroup G) : Set G) :=
       fun d hd => hFn d (hDU hd) (hDU (hDnorm t htY d hd))
     have hPF : ∀ p ∈ P, p ∈ normalizer ((U ⊔ CFSG.conjugate U t : Subgroup G) : Set G) :=
@@ -276,7 +255,7 @@ theorem odd_conjugates_construct_actual_reversal_overgroup (T : Sylow 2 G)
       change (U ⊔ CFSG.conjugate U t).map (MulAut.conj t⁻¹).toMonoidHom = _
       rw [Subgroup.map_sup]
       change CFSG.conjugate U t ⊔ CFSG.conjugate (CFSG.conjugate U t) t = _
-      rw [conjugate_conjugate_eq, conjugate_eq_self_of_mem_normalizer (hPU htt), sup_comm]
+      rw [H13.A7.conjugate_conjugate_eq_conjugate_mul, conjugate_of_mem_normalizer (hPU htt), sup_comm]
     have hTF : ∀ g ∈ (T : Subgroup G),
         g ∈ normalizer ((U ⊔ CFSG.conjugate U t : Subgroup G) : Set G) := by
       intro g hg
@@ -303,7 +282,7 @@ theorem odd_conjugates_construct_actual_reversal_overgroup (T : Sylow 2 G)
     apply hxQ
     rw [hQ]
     refine le_inf (hconjS x hx) fun z hz => hFC ?_
-    rw [mem_conjugate_iff_conj] at hz
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hz
     have := (mem_normalizer_iff.1 (inv_mem (hYF x hx)) _).1
       ((le_sup_left : U ≤ U ⊔ CFSG.conjugate U t) hz)
     rwa [show x⁻¹ * (x * z * x⁻¹) * x⁻¹⁻¹ = z by group] at this
@@ -311,7 +290,7 @@ theorem odd_conjugates_construct_actual_reversal_overgroup (T : Sylow 2 G)
   · rintro rfl
     apply hxQ
     intro z hz
-    rw [mem_conjugate_iff_conj, mem_bot, conj_eq_one_iff] at hz
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, mem_bot, conj_eq_one_iff] at hz
     rw [hz]
     exact one_mem _
   · rw [hXY]

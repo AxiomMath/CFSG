@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W183Br4Two
 public import CFSG.LocalAnalysis.WeakClosure81.W183Br1Comp2
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5LiftB
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -12,53 +13,6 @@ open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique Subgroup
   CFSG.LocalAnalysis.UniquenessCase.UC22 CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem w183br4_hasQuotShape_of_mulEquiv {K L L' : Subgroup G} (e : ↥L ≃* ↥L')
-    (hK : ∀ l : ↥L, (l : G) ∈ K ↔ (e l : G) ∈ K) {P : ∀ (X : Type) [Group X], Prop}
-    (hQ : HasQuotShape L K P) : HasQuotShape L' K P := by
-  obtain ⟨X, hX, φ, hφs, hφk, hPX⟩ := hQ
-  refine ⟨X, hX, φ.comp e.symm.toMonoidHom, hφs.comp e.symm.surjective, ?_, hPX⟩
-  intro k
-  change φ (e.symm k) = 1 ↔ (k : G) ∈ K
-  rw [hφk (e.symm k)]
-  have h := hK (e.symm k)
-  rwa [show e (e.symm k) = k from e.apply_symm_apply k] at h
-
-omit [Finite G] in
-private theorem w183br4_isComponentModN_map_mulEquiv {K H L : Subgroup G} (e : G ≃* G)
-    (hK : K.map e.toMonoidHom = K) (hH : H.map e.toMonoidHom = H)
-    (h : IsComponentModN K H L) :
-    IsComponentModN K H (L.map e.toMonoidHom) := by
-  have hfe : Function.Injective e.toMonoidHom := fun a _b hab => e.injective (by simpa using hab)
-  refine ⟨h.1, ?_, ?_, ?_, ?_⟩
-  · intro k hk
-    have hk' : e.symm k ∈ K := by
-      rw [← hK] at hk
-      obtain ⟨k', hk'K, hk'eq⟩ := Subgroup.mem_map.1 hk
-      have hkk : k' = e.symm k := by
-        rw [← hk'eq]
-        change k' = e.symm (e k')
-        rw [e.symm_apply_apply]
-      rwa [hkk] at hk'K
-    exact Subgroup.mem_map.2 ⟨e.symm k, h.2.1 hk', by simp⟩
-  · rintro x ⟨l, hl, rfl⟩
-    rw [← hH]
-    exact Subgroup.mem_map_of_mem e.toMonoidHom (h.2.2.1 hl)
-  · have hsub := h.2.2.2.1.map e.toMonoidHom
-    rwa [hH] at hsub
-  · refine w183br4_hasQuotShape_of_mulEquiv
-      (Subgroup.equivMapOfInjective L e.toMonoidHom hfe) ?_ h.2.2.2.2
-    intro l
-    constructor
-    · intro hl
-      rw [Subgroup.coe_equivMapOfInjective_apply, ← hK]
-      exact Subgroup.mem_map_of_mem e.toMonoidHom hl
-    · intro hl
-      rw [Subgroup.coe_equivMapOfInjective_apply, ← hK] at hl
-      obtain ⟨k, hkK, hkeq⟩ := Subgroup.mem_map.1 hl
-      have hkl : k = l := e.injective hkeq
-      rwa [hkl] at hkK
 
 theorem br4_conj_eq_of_good {H K L : Subgroup G}
     (hr : CFSG.Open.pRank 3 H ≤ 3) (hL : IsComponentModN K H L)
@@ -74,7 +28,7 @@ theorem br4_conj_eq_of_good {H K L : Subgroup G}
   have hHmap : H.map (MulAut.conj h⁻¹).toMonoidHom = H :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer (H.inv_mem hh))
   have hL₂ : IsComponentModN K H L₂ :=
-    w183br4_isComponentModN_map_mulEquiv (MulAut.conj h⁻¹) hKmap hHmap hL
+    w183_isComponentModN_map_mulEquiv (MulAut.conj h⁻¹) hKmap hHmap hL
   have hmem : ∀ x : G, (MulAut.conj h⁻¹) x ∈ K ↔ x ∈ K := by
     intro x
     constructor
@@ -87,7 +41,7 @@ theorem br4_conj_eq_of_good {H K L : Subgroup G}
         Subgroup.mem_map.mpr ⟨x, hx, rfl⟩
       rwa [hKmap] at hx'
   have hQ₂ : HasQuotShape L₂ (K : Set G) (fun X _ => Br4Good X) :=
-    w183br4_hasQuotShape_of_mulEquiv
+    w183_hasQuotShape_of_mulEquiv
       (Subgroup.equivMapOfInjective L (MulAut.conj h⁻¹).toMonoidHom
         (MulAut.conj h⁻¹).injective)
       (fun l => (hmem (l : G)).symm) hX

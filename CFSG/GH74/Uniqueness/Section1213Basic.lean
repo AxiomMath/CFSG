@@ -4,6 +4,10 @@ public import CFSG.GH74.Uniqueness.Section1214Semi
 public import CFSG.GH74.Uniqueness.Section1213Meta
 public import CFSG.GH74.Uniqueness.Section1212
 public import CFSG.GH74.Uniqueness.Section124A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -37,7 +41,7 @@ theorem A5.commute_of_mem_point (hZ : IsInvariantInvolutionSet Z)
     have := (mem_normalizer_iff.mp hsinv y⁻¹).mp (Y.inv_mem hy)
     simpa using this
   have h6 : s⁻¹ * (y⁻¹ * s * y) = 1 :=
-    eq_one_of_sq_eq_one_of_odd hY h5 (sq_eq_one_of_mem_zHull_conjugate hZ hM g h4)
+    ch214_eq_one_of_sq hY h5 (sq_eq_one_of_mem_zHull_conjugate hZ hM g h4)
   have h7 : y⁻¹ * s * y = s := by
     have := congrArg (fun w => s * w) h6
     simpa using this
@@ -62,7 +66,7 @@ theorem A5.inv_of_mem_kGrp (hL : LData c n i) {x : X} (hx : x ∈ kGrp M c.t) :
 
 theorem A5.odd_card_kGrp (hL : LData c n i) : Odd (Nat.card (kGrp M c.t)) := by
   rw [hL.k_eq', hL.k_card]
-  exact A2.odd_two_pow_sub_one (by have := hL.hn; omega)
+  exact odd_two_pow_sub_one' (by have := hL.hn; omega)
 
 theorem A5.isCyclic_kGrp (hL : LData c n i) : IsCyclic (kGrp M c.t) := by
   rw [hL.k_eq']
@@ -92,8 +96,8 @@ theorem A5.mem_normalizer_zpowers_of_mem_normalizer_kGrp (hL : LData c n i) {x :
     g ∈ normalizer ((zpowers x : Subgroup X) : Set X) := by
   have hgx : g * x * g⁻¹ ∈ kGrp M c.t := (mem_normalizer_iff.mp hg x).mp hx
   have heq : zpowers (g * x * g⁻¹) = zpowers x :=
-    Bender.eq_of_card_eq_of_cyclic (A5.isCyclic_kGrp hL) (zpowers_le.mpr hgx)
-      (zpowers_le.mpr hx) (by rw [Nat.card_zpowers, Nat.card_zpowers, A5.orderOf_conj])
+    eq_of_le_of_isCyclic (A5.isCyclic_kGrp hL) (zpowers_le.mpr hgx)
+      (zpowers_le.mpr hx) (by rw [Nat.card_zpowers, Nat.card_zpowers, Monster.GMS.orderOf_conj_aux])
   refine mem_normalizer_fintype fun y hy => ?_
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
   rw [← conj_zpow, ← heq]
@@ -101,9 +105,9 @@ theorem A5.mem_normalizer_zpowers_of_mem_normalizer_kGrp (hL : LData c n i) {x :
 
 theorem A5.zpowers_conj_eq (hL : LData c n i) {x : X} (hx : x ∈ kGrp M c.t) {g : X}
     (hg : g ∈ normalizer (kGrp M c.t : Set X)) : zpowers (g * x * g⁻¹) = zpowers x :=
-  Bender.eq_of_card_eq_of_cyclic (A5.isCyclic_kGrp hL)
+  eq_of_le_of_isCyclic (A5.isCyclic_kGrp hL)
     (zpowers_le.mpr ((mem_normalizer_iff.mp hg x).mp hx)) (zpowers_le.mpr hx)
-    (by rw [Nat.card_zpowers, Nat.card_zpowers, A5.orderOf_conj])
+    (by rw [Nat.card_zpowers, Nat.card_zpowers, Monster.GMS.orderOf_conj_aux])
 
 theorem A5.mem_normalizer_sylow_of_mem_normalizer_kGrp (hL : LData c n i) {P₀ : Subgroup X} (hP₀ : P₀ ≤ kGrp M c.t) {g : X} (hg : g ∈ normalizer (kGrp M c.t : Set X)) :
     g ∈ normalizer (P₀ : Set X) := by
@@ -111,7 +115,7 @@ theorem A5.mem_normalizer_sylow_of_mem_normalizer_kGrp (hL : LData c n i) {P₀ 
     rintro _ ⟨y, hy, rfl⟩
     exact (mem_normalizer_iff.mp hg y).mp (hP₀ hy)
   have heq : P₀.map (MulAut.conj g).toMonoidHom = P₀ :=
-    Bender.eq_of_card_eq_of_cyclic (A5.isCyclic_kGrp hL) hle hP₀
+    eq_of_le_of_isCyclic (A5.isCyclic_kGrp hL) hle hP₀
       (card_map_of_injective (MulAut.conj g).injective)
   refine mem_normalizer_fintype fun y hy => ?_
   rw [← heq]
@@ -131,7 +135,7 @@ theorem A5.mem_sylow_kGrp (hL : LData c n i) {p : ℕ} (hp : p.Prime) {x : X}
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := ↥P₀) p hpP
   have hyo : orderOf (y : X) = p := by rw [Subgroup.orderOf_coe]; exact hy
   have heq : zpowers (y : X) = zpowers x :=
-    Bender.eq_of_card_eq_of_cyclic (A5.isCyclic_kGrp hL) (zpowers_le.mpr (hP₀.le y.2))
+    eq_of_le_of_isCyclic (A5.isCyclic_kGrp hL) (zpowers_le.mpr (hP₀.le y.2))
       (zpowers_le.mpr hx) (by rw [Nat.card_zpowers, Nat.card_zpowers, hyo, hxp])
   have : x ∈ zpowers (y : X) := heq ▸ mem_zpowers x
   exact zpowers_le.mpr y.2 this
@@ -196,7 +200,7 @@ theorem A5.zCosetNum_eq (S : ZDSetup X Z M) (hL : LData c n i) {P₀ : Subgroup 
       have h1 := orderOf_dvd_natCard (⟨w, hwK⟩ : ↥(kGrp M c.t))
       rw [Subgroup.orderOf_mk] at h1
       exact (A5.odd_card_kGrp hL).of_dvd_nat h1
-    obtain ⟨m, hm⟩ := Bender.exists_sq_eq_of_odd_orderOf hodd
+    obtain ⟨m, hm⟩ := exists_sq_eq_of_odd hodd
     have hvK : w ^ m ∈ kGrp M c.t := pow_mem hwK m
     have hinv := A5.inv_of_mem_kGrp hL hvK
     have h1 : (w ^ m)⁻¹⁻¹ * c.t * (w ^ m)⁻¹ ∈ Z := S.invariant.2 c.t c.ht _
@@ -260,7 +264,7 @@ theorem A5.omegaFix_sylow_kGrp
   have hsδ' : s ∈ δ := (S.prodDisc.conjugate_eq_iff_mem hδΩ).mp hsδ
   obtain ⟨g, rfl⟩ := hδΩ
   have hcomm := A5.commute_of_mem_point S.invariant hL.m_abelian.2
-    (odd_card_of_isPGroup hp hp2 hmax.1.pgroup) hs hsN hsδ' hQδ
+    (odd_card_of_pgroup_ne_two hp hp2 hmax.1.pgroup) hs hsN hsδ' hQδ
   exact hgood s hs (hcomm x (hP₀Q hxP₀))
 
 end Twelve

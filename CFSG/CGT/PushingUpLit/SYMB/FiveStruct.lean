@@ -92,7 +92,7 @@ theorem comm_V_E_normal (S : SymSetting G T V n φ ψ T') {E : Subgroup Γ}
       exact h1
     exact hle hx
   intro g hg
-  exact B6.mem_normalizer_of_forall_mem (key g hg) fun x hx => by
+  exact r5e_mem_normalizer_of_conj (key g hg) fun x hx => by
     simpa using key g⁻¹ (G.inv_mem hg) x hx
 
 namespace FiveCase

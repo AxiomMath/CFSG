@@ -59,10 +59,6 @@ theorem Co2Facts.of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') 
       · left; exact e.injective (by rw [h1, map_one])
       · right; exact e.injective (by rw [h1, MulEquiv.apply_symm_apply])
 
-theorem exists_sq_root_reps :
-    (∃ w ∈ co2P, w * w = locZ) ∧ (∃ w ∈ co2P, w * w = locT) ∧ (∃ w ∈ co2P, w * w = locU) :=
-  Certificates.certificate24960
-
 theorem co2P_sq_of_invol
     (v : co2P) (hv2 : v * v = 1) (hv1 : v ≠ 1) :
     ∃ w : co2P, w * w = v := by
@@ -70,7 +66,7 @@ theorem co2P_sq_of_invol
     rw [Subgroup.orderOf_coe]
     exact orderOf_eq_prime (by rw [pow_two]; exact hv2) hv1
   obtain ⟨r, hr, c, hc, hvc⟩ := involution_cover (v : Equiv.Perm (Fin 2300)) v.2 hord
-  obtain ⟨hz, ht, hu⟩ := exists_sq_root_reps
+  obtain ⟨hz, ht, hu⟩ := Certificates.certificate24960
   have hroot : ∃ w ∈ co2P, w * w = r := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
     rcases hr with rfl | rfl | rfl

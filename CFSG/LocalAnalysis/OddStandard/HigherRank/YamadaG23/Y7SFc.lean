@@ -13,57 +13,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-omit [Finite G] in
-private lemma isElemAbelian_top_iff {X : Subgroup G} :
-    IsElemAbelian 2 (⊤ : Subgroup X) ↔ IsElemAbelian 2 X := by
-  constructor
-  · intro h
-    refine ⟨IsMulCommutative.of_comm ?_, ?_⟩
-    · intro a b
-      exact congrArg Subtype.val
-        (h.1.is_comm.comm (⟨a, trivial⟩ : ↥(⊤ : Subgroup X)) ⟨b, trivial⟩)
-    · intro x hx
-      have hx2 := h.2 ⟨x, hx⟩ trivial
-      simpa using congrArg (fun z : X => (z : G)) hx2
-  · intro h
-    have := h.1
-    refine ⟨IsMulCommutative.of_comm ?_, ?_⟩
-    · intro a b
-      exact Subtype.ext (mul_comm' a.1 b.1)
-    · intro x _
-      exact Subtype.ext (h.2 (x : G) x.2)
-
-omit [Finite G] in
-private lemma isE_toSub {X : Subgroup G} (h : IsE 3 ↥X) :
-    IsElemAbelian 2 X ∧ Nat.card X = 8 :=
-  ⟨isElemAbelian_top_iff.mp h.1, by rw [h.2]; norm_num⟩
-
-omit [Finite G] in
-private lemma z_mem_S (fr : Frame G) : fr.z ∈ fr.S := by
-  show fr.b₁ ^ 2 ∈ fr.S
-  exact fr.S.pow_mem (Subgroup.subset_closure (by simp)) 2
-
-omit [Finite G] in
-private lemma F_le_S (fr : Frame G) : fr.F ≤ fr.S := by
-  refine (Subgroup.closure_le fr.S).mpr ?_
-  intro x hx
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-  rcases hx with rfl | rfl | rfl
-  · exact fr.S.mul_mem (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp))
-  · exact fr.S.mul_mem (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp))
-  · exact z_mem_S fr
-
-omit [Finite G] in
-private lemma E_le_S (fr : Frame G) : fr.E ≤ fr.S := by
-  refine (Subgroup.closure_le fr.S).mpr ?_
-  intro x hx
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-  rcases hx with rfl | rfl | rfl
-  · exact fr.S.mul_mem (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp))
-  · exact fr.S.mul_mem (fr.S.mul_mem (Subgroup.subset_closure (by simp))
-      (Subgroup.subset_closure (by simp))) (Subgroup.subset_closure (by simp))
-  · exact z_mem_S fr
-
 theorem rankFacts_of_frame (fr : Frame G) (h12 : fr.Fact12) (h14 : fr.Fact14)
     (hE : IsE 3 ↥fr.E) (hF : IsE 3 ↥fr.F) : RankFacts fr.S := by
   have h14' := h14

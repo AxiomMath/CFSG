@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3G2Red
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieBlock
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,14 +15,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.Vol2Native.L239
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem not_isPGroup_alt5 : ¬ IsPGroup 2 ↥(alternatingGroup (Fin 5)) := by
-  intro h
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 h
-  rw [Delta5.a5_card] at hn
-  have h3 : 3 ∣ 2 ^ n := by rw [← hn]; norm_num
-  have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
-  omega
 
 theorem le_ker_of_normal_pGroup {B : Type*} [Group B] (α : B →* ↥(alternatingGroup (Fin 5)))
     (hα : Function.Surjective α) {N : Subgroup B} [N.Normal] (hN : IsPGroup 2 N) :
@@ -35,23 +30,6 @@ theorem le_ker_of_normal_pGroup {B : Type*} [Group B] (α : B →* ↥(alternati
   · exfalso
     rw [h] at hN2
     exact not_isPGroup_alt5 (hN2.of_equiv Subgroup.topEquiv)
-
-theorem noTwoQuotient_of_perfect [Finite G] {B : Subgroup G} (hperf : ⁅B, B⁆ = B) :
-    ∀ (N : Subgroup ↥B) [N.Normal], IsPGroup 2 (↥B ⧸ N) → N = ⊤ := by
-  intro N _ hN
-  by_contra hNtop
-  have : Nontrivial (↥B ⧸ N) := QuotientGroup.nontrivial_iff.mpr hNtop
-  have hP : Group.IsPerfect ↥B := by
-    rw [Group.isPerfect_def]
-    apply Subgroup.map_injective B.subtype_injective
-    rw [_root_.commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype,
-      hperf]
-  have hQ : Group.IsPerfect (↥B ⧸ N) := Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' N)
-    (QuotientGroup.mk'_surjective N)
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent (↥B ⧸ N) := hN.isNilpotent
-  have h1 := Group.IsSolvable.commutator_lt_top_of_nontrivial (↥B ⧸ N)
-  exact absurd (Group.isPerfect_def.1 hQ) (ne_top_of_lt h1)
 
 theorem ParabolicFacts.no_d5 [Finite G] {P Q B : Subgroup G} (hF : ParabolicFacts P Q)
     (hBP : B ≤ P) (hsub : (B.subgroupOf P).IsSubnormal) (hperf : ⁅B, B⁆ = B) (hD : D5S B) :
@@ -101,12 +79,12 @@ theorem ParabolicFacts.no_d5 [Finite G] {P Q B : Subgroup G} (hF : ParabolicFact
       rw [hid]
       refine mul_mem (Subgroup.mem_sup_left (Subgroup.commutator_mem_commutator hq hb)) ?_
       have hn : b ∈ Subgroup.normalizer ((⁅Q, Q⁆ : Subgroup G) : Set G) :=
-        le_normalizer_commutator_of_le_normalizer B Q Q hBQ hBQ hb
+        normalizes_commutator_pair B Q Q hBQ hBQ hb
       have := (Subgroup.mem_normalizer_iff.1 hn _).1 (Subgroup.commutator_mem_commutator hq hq')
       exact Subgroup.mem_sup_right this
     have hQBle : ⁅Q, B⁆ ≤ Q := (commutator_le_inf_of_normalizes hBQ hQB).trans inf_le_right
     have hsupQ : ⁅Q, B⁆ ⊔ ⁅Q, Q⁆ = Q :=
-      le_antisymm (sup_le hQBle (commutator_self_le Q)) (hgen.trans hQ1)
+      le_antisymm (sup_le hQBle (Subgroup.commutator_le_self Q)) (hgen.trans hQ1)
     have hQfin : Finite Q := Finite.of_injective _ Q.subtype_injective
     have hQBeq : ⁅Q, B⁆ = Q := eq_of_sup_commutator_eq (p := 2) hQ hQBle hsupQ
     have hQleB : Q ≤ B ⊓ Q := by

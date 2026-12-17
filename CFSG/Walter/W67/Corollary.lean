@@ -3,6 +3,7 @@ module
 public import CFSG.Walter.W67.Defs
 public import CFSG.Walter.JRAssembly
 public import CFSG.Walter.JRFacts
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
 
 public section
 

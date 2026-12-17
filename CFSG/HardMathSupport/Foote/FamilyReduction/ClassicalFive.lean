@@ -9,6 +9,7 @@ public import CFSG.HardMathSupport.Foote.ModuleExclusions.POmegaPlus
 public import CFSG.HardMathSupport.Foote.ModuleExclusions.POmegaMinus
 public import CFSG.LieType.Steinberg.CentralExt.TwistedE6TwoMultiplierRow
 public import CFSG.Quasithin.EmptyFaithful.S146zYFBL2
+import CFSG.Adapters.StatedClassicalSmallOrders
 
 public section
 
@@ -17,14 +18,9 @@ namespace CFSG.HardMathSupport.Foote.FamilyReduction
 open CFSG CFSG.HardMathSupport.Foote.Coordinator CFSG.HardMathSupport.Foote.ModuleExclusions
 
 
-theorem griessAllModelsStatement : CFSG.Open.GriessAllModelsStatement :=
-  fun _ _ t n p f hmodel =>
-    CFSG.LieType.Steinberg.CentralExt.GriessTwistedE6Two.griess_all_models_of_twistedE6_two
-      CFSG.LieType.Steinberg.CentralExt.TwistedE6TwoCover.twistedE6TwoMultiplier t n p f hmodel
-
 theorem classicalFiveTarget : ClassicalFiveTarget := by
   intro Q _ t n f hm hnp
-  have hGA := griessAllModelsStatement
+  have hGA := CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
   have hm' := hm
   obtain ⟨hadm, -⟩ := hm
   cases t
@@ -41,7 +37,7 @@ theorem classicalFiveTarget : ClassicalFiveTarget := by
       · have hn2' : n = 2 := by omega
         subst hn2'
         refine end415K_of_not_dvd ?_
-        rw [CFSG.Quasithin.S146zY.card_of_statedPSL_five_one hm']
+        rw [Open.StatedAPI.card_of_statedClassicalModel_psl_two_five hm']
         norm_num
   case PSU => exact end415K_of_coverInv (coverInv_psu_all hGA Q hm')
   case PSp => exact end415K_of_coverInv (coverInv_psp hGA Q hm')

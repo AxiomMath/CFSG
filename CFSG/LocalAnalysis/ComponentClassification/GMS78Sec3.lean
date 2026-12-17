@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Setup
 public import CFSG.Walter.W67.W2Cor32A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -19,19 +26,6 @@ structure Foundation : Prop where
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_normalizer_inf {A B : Subgroup G} {x : G} (hA : x ∈ normalizer (A : Set G))
-    (hB : x ∈ normalizer (B : Set G)) : x ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hA hB ⊢
-  intro y
-  rw [mem_inf, mem_inf, hA y, hB y]
-
-omit [Finite G] in
-theorem mem_normalizer_sup {A B : Subgroup G} {x : G} (hA : x ∈ normalizer (A : Set G))
-    (hB : x ∈ normalizer (B : Set G)) : x ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
 theorem isSylowOf_sup_of_inf {p : ℕ} [Fact p.Prime] {A B R Z : Subgroup G}
     (hAB : A ≤ normalizer (B : Set G)) (hR : IsSylowOf p R A) (hZ : IsSylowOf p Z B)
     (hRZ : R ≤ normalizer (Z : Set G)) (hinf : IsSylowOf p (R ⊓ Z) (A ⊓ B)) :
@@ -39,8 +33,8 @@ theorem isSylowOf_sup_of_inf {p : ℕ} [Fact p.Prime] {A B R Z : Subgroup G}
   have hp : p.Prime := Fact.out
   have hle : R ⊔ Z ≤ A ⊔ B := sup_le_sup hR.le hZ.le
   refine isSylowOf_iff.mpr ⟨hle, hR.isPGroup.to_sup_of_normal_right' hZ.isPGroup hRZ, ?_⟩
-  have h1 := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer hAB
-  have h2 := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer hRZ
+  have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hAB
+  have h2 := GroupTheory.card_sup_mul_card_inf_of_normalizes hRZ
   rw [sup_comm B, inf_comm B] at h1
   rw [sup_comm Z, inf_comm Z] at h2
   have hA := relIndex_mul_card R A
@@ -125,11 +119,11 @@ theorem inf_sup_eq (h : Sec3 G L T) :
   have hKN := h.centralizer_le_normalizer
   have hLKN : L ⊔ K ≤ normalizer (L : Set G) := sup_le le_normalizer hKN
   have hLKn : normalizer (L : Set G) ≤ normalizer ((L ⊔ K : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_sup hx (h.normalizer_le_normalizer_centralizer hx)
+    mem_normalizer_sup_of_mem hx (h.normalizer_le_normalizer_centralizer hx)
   have hS : IsSylowOf 2 (T ⊓ (L ⊔ K)) (L ⊔ K) := h.sylow.inf_of_le_normalizer hLKN hLKn
   have hLKi : L ⊓ K ≤ normalizer (L : Set G) := inf_le_left.trans le_normalizer
   have hLKin : normalizer (L : Set G) ≤ normalizer ((L ⊓ K : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_inf hx (h.normalizer_le_normalizer_centralizer hx)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hx (h.normalizer_le_normalizer_centralizer hx)
   have hinf : IsSylowOf 2 ((T ⊓ L) ⊓ (T ⊓ K)) (L ⊓ K) := by
     have := h.sylow.inf_of_le_normalizer hLKi hLKin
     rwa [show (T ⊓ L) ⊓ (T ⊓ K) = T ⊓ (L ⊓ K) by
@@ -137,21 +131,13 @@ theorem inf_sup_eq (h : Sec3 G L T) :
       simp only [mem_inf]
       tauto]
   have hT₀N : T ⊓ L ≤ normalizer ((T ⊓ K : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_inf (le_normalizer hx.1)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hx.1)
       (h.normalizer_le_normalizer_centralizer (le_normalizer hx.2))
   have hP := isSylowOf_sup_of_inf (le_normalizer.trans h.normalizer_le_normalizer_centralizer)
     h.isSylowOf_T₁ h.isSylowOf_T₀ hT₀N hinf
   have hle : (T ⊓ L) ⊔ (T ⊓ K) ≤ T ⊓ (L ⊔ K) :=
     sup_le (inf_le_inf_left T le_sup_left) (inf_le_inf_left T le_sup_right)
   exact hP.eq_of_le hle hS.le hS.isPGroup
-
-omit [Finite G] in
-theorem map_conj_rightConjugate (Q : Subgroup G) (y c : G) :
-    (rightConjugate Q y).map (MulAut.conj c).toMonoidHom = rightConjugate Q (y * c⁻¹) := by
-  ext x
-  rw [mem_map_equiv, mem_rightConjugate_iff, mem_rightConjugate_iff]
-  simp only [MulAut.conj_symm_apply, mul_inv_rev, inv_inv]
-  constructor <;> intro hx <;> simpa [mul_assoc] using hx
 
 theorem exists_conj
     (h : Sec3 G L T) (hF : Foundation) :
@@ -162,12 +148,12 @@ theorem exists_conj
   set K := centralizer (L : Set G) with hKdef
   set T₀ := T ⊓ K with hT₀def
   have hA := h.hyp.hyp31
-  have htight := AS76b.tightlyEmbedded_centralizer h.hyp.standard
+  have htight := standardComponentIsStandard.tightlyEmbedded_centralizer h.hyp.standard
   have hNK := AS76b.normalizer_centralizer_eq h.hyp.standard
   have hKM := h.centralizer_le_normalizer
   obtain ⟨g, hg, T', hT'N, hT'K⟩ := hF.lemma33Three G L hA
   have hT'M : T' ≤ normalizer (L : Set G) := hT'N.le.trans inf_le_right
-  obtain ⟨S, hS, hT'S⟩ := AS76b.exists_isSylowOf_le hT'M hT'K.isPGroup
+  obtain ⟨S, hS, hT'S⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hT'M hT'K.isPGroup
   obtain ⟨m, hm, hSm⟩ := IsSylowOf.exists_map_conj h.sylow hS
   have hT'' : rightConjugate T' m ≤ T := by
     intro y hy
@@ -185,9 +171,9 @@ theorem exists_conj
     have := mul_mem hx (inv_mem hm)
     rwa [hxdef, mul_inv_cancel_right] at this)
   have hT''K : IsSylowOf 2 (rightConjugate T' m) (rightConjugate K x) := by
-    have := AschbacherTheorem3.isSylowOf_rightConjugate hT'K m
+    have := RankTwoSporadic.J2End.isSylowOf_conj hT'K m
     rwa [rightConjugate_mul] at this
-  have hT₀x := AschbacherTheorem3.isSylowOf_rightConjugate h.isSylowOf_T₀ x
+  have hT₀x := RankTwoSporadic.J2End.isSylowOf_conj h.isSylowOf_T₀ x
   obtain ⟨c, hc, hceq⟩ := IsSylowOf.exists_map_conj hT₀x hT''K
   rw [map_conj_rightConjugate] at hceq
   set h₀ := x * c⁻¹ with hh₀def
@@ -201,19 +187,19 @@ theorem exists_conj
   have hh₀K : h₀ ∉ normalizer (K : Set G) := by rwa [hNK]
   have hT₀h : rightConjugate T₀ h₀ ≤ T := hceq ▸ hT''
   have hT₀hK : IsSylowOf 2 (rightConjugate T₀ h₀) (rightConjugate K h₀) :=
-    AschbacherTheorem3.isSylowOf_rightConjugate h.isSylowOf_T₀ h₀
+    RankTwoSporadic.J2End.isSylowOf_conj h.isSylowOf_T₀ h₀
   have hbot : rightConjugate T₀ h₀ ⊓ K = ⊥ := by
-    refine two_subgroup_of_odd_eq_bot _ (K ⊓ rightConjugate K h₀) ?_ (htight.2 h₀ hh₀K) ?_
+    refine two_in_odd_eq_bot _ (K ⊓ rightConjugate K h₀) ?_ (htight.2 h₀ hh₀K) ?_
     · exact hT₀hK.isPGroup.to_inf_left
     · exact fun y hy => ⟨hy.2, hT₀hK.le hy.1⟩
   have hTM : rightConjugate T₀ h₀ ≤ normalizer (L : Set G) := hT₀h.trans h.sylow.le
   have hTKN : rightConjugate T₀ h₀ ≤ normalizer (K : Set G) := by rw [hNK]; exact hTM
-  obtain ⟨S', hS', hTS'⟩ := AS76b.exists_isSylowOf_le
+  obtain ⟨S', hS', hTS'⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge
     (le_sup_right : rightConjugate T₀ h₀ ≤ K ⊔ rightConjugate T₀ h₀) hT₀hK.isPGroup
   have hR : IsSylowOf 2 (S' ⊓ K) K :=
     hS'.inf_of_le_normalizer le_sup_left (sup_le le_normalizer hTKN)
   have hTR : rightConjugate T₀ h₀ ≤ normalizer ((S' ⊓ K : Subgroup G) : Set G) :=
-    fun y hy => mem_normalizer_inf (le_normalizer (hTS' hy)) (hTKN hy)
+    fun y hy => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer (hTS' hy)) (hTKN hy)
   have hT1 : rightConjugate T₀ h₀ ≠ ⊥ := by
     intro hb
     apply h.T₀_ne_bot

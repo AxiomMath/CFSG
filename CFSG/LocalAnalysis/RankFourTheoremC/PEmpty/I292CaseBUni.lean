@@ -23,19 +23,6 @@ section Basic
 
 variable (h : UnitaryFieldData r f K)
 
-theorem conjHom_eq_one_iff {n : ℕ} (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ r ^ f = 2))
-    (A : primeFormUnitary h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) :
-    primeFormConjHom h _ A = 1 ↔ ∃ c : Kˣ, h.norm (c : K) = 1 ∧
-      (A : GL (Fin n) K) = GeneralLinearGroup.scalar (Fin n) c := by
-  classical
-  have := h.finite
-  have hC : IsPrimeFormGram (1 : GL (Fin n) K) := isPrimeFormGram_one
-  obtain ⟨-, -, hker1, -⟩ := unitary_prime_form_full_semilinear_realization h hC hn hq
-  have e := hker1 ⟨A, 1⟩
-  rw [primeFormPsi_apply, map_one, mul_one] at e
-  rw [e]
-  exact ⟨fun h' => h'.2, fun h' => ⟨rfl, h'⟩⟩
-
 theorem conjHom_not_mem_inner {n : ℕ} (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ r ^ f = 2))
     (y : primeFormUnitary h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K))
     (hdet : ∀ b : K, b ^ n ≠ ((y : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).det) :
@@ -172,7 +159,7 @@ theorem uniModelHyps [Finite K] (hp : p.Prime) (hn : 3 ≤ p) (hq : ¬(p = 3 ∧
     have hidx0 : Mu.index ≠ 0 := Subgroup.FiniteIndex.index_ne_zero
     have hpos : 0 < Mu.index.factorization p := Nat.Prime.factorization_pos_of_dvd hp hidx0 hdvd'
     rw [← hcard, hMucard, hm, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hidx0,
-      Finsupp.add_apply, Nat.Prime.factorization_pow hp, Finsupp.single_eq_same] at hfac
+      add_apply, Nat.Prime.factorization_pow hp, Finsupp.single_eq_same] at hfac
     nlinarith
   · have hpK1 : p ∣ Nat.card (Units.map h.normHom).ker := by
       rw [hK1card]
@@ -308,7 +295,7 @@ theorem kd292CaseBSylow_uni (p : ℕ) (Y : Type) [Group Y] [Finite Y] (P : Subgr
   have hp2 : p ≠ 2 := by omega
   have hL := hcfg.comp
   have hLu := hcfg.uniq
-  have hLn : L.Normal := I291.normal_of_unique hL hLu
+  have hLn : L.Normal := RankThreeTheoremC.Generic41Spor.nf5_normal_of_unique hL hLu
   have : Fact p.Prime := ⟨hp⟩
   have hperf : Group.IsPerfect ↥L := ⟨hL.2.2.1⟩
   have hCp : IsPGroup p (centralizer (L : Set Y)) :=
@@ -323,7 +310,7 @@ theorem kd292CaseBSylow_uni (p : ℕ) (Y : Type) [Group Y] [Finite Y] (P : Subgr
   obtain ⟨hM, hAut, hx⟩ := uniHyps_of_cfg hcfg hU hp hp5 hn3 hq hK hpq e ŷ ω hŷu hŷp hω hact
   exact exists_sylow_normalizer hp hp2 hCp (e.trans (statedEquiv hU (by omega)))
     (uniModel hU hn3 hq) hM hAut omegaOneTwo_le_left (isPGroup_omegaOneTwo hT2)
-    (omegaOneTwo_ne_bot hT2 hTL) (mem_normalizer_omegaOneTwo' hxN) hx
+    (omegaOneTwo_ne_bot hT2 hTL) (I292.mem_normalizer_omegaOneTwo hxN) hx
 
 theorem kd292CaseBConstr_uni (p : ℕ) (Y : Type) [Group Y] [Finite Y] (P : Subgroup Y) (x z : Y)
     (L : Subgroup Y) (hcfg : LinUniCfg p P x z L) (hzero : LinUniZero p L)
@@ -336,7 +323,7 @@ theorem kd292CaseBConstr_uni (p : ℕ) (Y : Type) [Group Y] [Finite Y] (P : Subg
   have hp2 : p ≠ 2 := by omega
   have hL := hcfg.comp
   have hLu := hcfg.uniq
-  have hLn : L.Normal := I291.normal_of_unique hL hLu
+  have hLn : L.Normal := RankThreeTheoremC.Generic41Spor.nf5_normal_of_unique hL hLu
   have : Fact p.Prime := ⟨hp⟩
   have hperf : Group.IsPerfect ↥L := ⟨hL.2.2.1⟩
   have hCp : IsPGroup p (centralizer (L : Set Y)) :=
@@ -351,7 +338,7 @@ theorem kd292CaseBConstr_uni (p : ℕ) (Y : Type) [Group Y] [Finite Y] (P : Subg
   obtain ⟨hM, hAut, hx⟩ := uniHyps_of_cfg hcfg hU hp hp5 hn3 hq hK hpq e ŷ ω hŷu hŷp hω hact
   exact glaPLayer_normalizer hp hp2 hCp (e.trans (statedEquiv hU (by omega)))
     (uniModel hU hn3 hq) hM hAut omegaOneTwo_le_left (isPGroup_omegaOneTwo hT2)
-    (omegaOneTwo_ne_bot hT2 hTL) (mem_normalizer_omegaOneTwo' hxN) hx
+    (omegaOneTwo_ne_bot hT2 hTL) (I292.mem_normalizer_omegaOneTwo hxN) hx
 
 end Cfg
 

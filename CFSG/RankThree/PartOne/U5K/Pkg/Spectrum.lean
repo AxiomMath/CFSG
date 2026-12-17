@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartOne.CTP.Spectrum4
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Mathlib.Algebra.Module.LinearMap.Prod
 
 public section
 
@@ -9,24 +12,6 @@ namespace CFSG.RankThree.PartOne.U5K.Pkg
 open Polynomial CFSG.RankThree.PartOne.CTP
 
 section Orbit
-
-private theorem eq_one_of_mul_self_eq_one_charTwo' {K : Type*} [Field K] [CharP K 2] {x : K}
-    (h : x * x = 1) : x = 1 := by
-  rcases mul_self_eq_one_iff.mp h with h1 | h1
-  · exact h1
-  · rw [h1, CharTwo.neg_eq]
-
-private theorem iterate_inv_apply' {K : Type*} [Field K] (φ : K ≃+* K) (i : ℕ) (a : K) :
-    φ^[i] a⁻¹ = (φ^[i] a)⁻¹ := by
-  induction i with
-  | zero => rfl
-  | succ i ih => rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih, map_inv₀]
-
-private theorem iterate_mem_of_stable' {K : Type*} [Field K] (φ : K ≃+* K) (S : Finset K)
-    (hφS : ∀ s ∈ S, φ s ∈ S) (i : ℕ) {a : K} (ha : a ∈ S) : φ^[i] a ∈ S := by
-  induction i with
-  | zero => exact ha
-  | succ i ih => rw [Function.iterate_succ_apply']; exact hφS _ ih
 
 theorem fixes_of_stable_finset_five {K : Type*} [Field K] [CharP K 2] (φ : K ≃+* K) {p : ℕ}
     (hp : Odd p) (hφ : φ ^ p = 1) (S : Finset K) (hS : S.card ≤ 5)
@@ -49,7 +34,7 @@ theorem fixes_of_stable_finset_five {K : Type*} [Field K] [CharP K 2] (φ : K �
     omega
   by_cases hcase : ∃ j : ℕ, φ^[j] s = s⁻¹
   · obtain ⟨j, hj⟩ := hcase
-    have hj' : φ^[j] s⁻¹ = s := by rw [iterate_inv_apply', hj, inv_inv]
+    have hj' : φ^[j] s⁻¹ = s := by rw [iterate_inv_apply, hj, inv_inv]
     have h2j : φ^[2 * j] s = s := by
       rw [two_mul, Function.iterate_add_apply, hj, hj']
     have hdj : Function.minimalPeriod φ s ∣ 2 * j :=
@@ -64,7 +49,7 @@ theorem fixes_of_stable_finset_five {K : Type*} [Field K] [CharP K 2] (φ : K �
     have hss : s * s = 1 := by
       calc s * s = s * s⁻¹ := by rw [← hj]
         _ = 1 := mul_inv_cancel₀ hs0
-    have hs1 : s = 1 := eq_one_of_mul_self_eq_one_charTwo' hss
+    have hs1 : s = 1 := eq_one_of_mul_self_charTwo hss
     exact hne (by rw [hs1, map_one])
   · have hcase' : ∀ j : ℕ, φ^[j] s ≠ s⁻¹ := fun j hj => hcase ⟨j, hj⟩
     set d := Function.minimalPeriod φ s with hd_def
@@ -73,7 +58,7 @@ theorem fixes_of_stable_finset_five {K : Type*} [Field K] [CharP K 2] (φ : K �
     have hOS : O ⊆ S := by
       intro a ha
       obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp ha
-      exact iterate_mem_of_stable' φ S hφS i hs
+      exact iterate_mem_of_stable φ S hφS i hs
     have hO'S : O' ⊆ S := by
       intro a ha
       obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp ha
@@ -95,7 +80,7 @@ theorem fixes_of_stable_finset_five {K : Type*} [Field K] [CharP K 2] (φ : K �
       apply hcase' ((2 * k) * j + i)
       have h1 : φ^[2 * k * j + i] s = φ^[2 * k * j] (φ^[i] s) := by
         rw [Function.iterate_add_apply]
-      rw [h1, ← hba, ← iterate_inv_apply', ← Function.iterate_add_apply]
+      rw [h1, ← hba, ← iterate_inv_apply, ← Function.iterate_add_apply]
       have h2 : 2 * k * j + j = p * j := by rw [hk]; ring
       rw [h2, Function.iterate_mul]
       have : (φ^[p]) = id := funext hper

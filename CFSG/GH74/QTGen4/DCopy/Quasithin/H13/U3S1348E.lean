@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.U3S1348E
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.NQS1342
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -33,8 +34,8 @@ theorem s134_false_of_normal_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4) (S
     have hv' : h⁻¹ * v * h ∈ pCoreOf 2 H := by
       have := (mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 H (inv_mem hh)) v).mp (hVO hv)
       simpa using this
-    have h1 := (mem_normalizer_iff.mp (hON hv') _).mp (mem_map_conj_iff.1 hb)
-    refine mem_map_conj_iff.2 ?_
+    have h1 := (mem_normalizer_iff.mp (hON hv') _).mp (mem_conj_map.1 hb)
+    refine mem_conj_map.2 ?_
     have e : h⁻¹ * (v * b * v⁻¹) * h =
         (h⁻¹ * v * h) * (h⁻¹ * b * h) * (h⁻¹ * v * h)⁻¹ := by group
     rw [e]

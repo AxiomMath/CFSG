@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFact1297A7
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma7In
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -15,15 +18,6 @@ open KG1296
 
 variable {G : Type} [Group G]
 
-theorem nonabelian_of_center {M : Type*} [Group M] [Nontrivial M]
-    (h : Subgroup.center M = ⊥) : ∃ a b : M, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨x, hx⟩ := exists_ne (1 : M)
-  have : x ∈ Subgroup.center M := Subgroup.mem_center_iff.2 fun g => hcon g x
-  rw [h, Subgroup.mem_bot] at this
-  exact hx this
-
 theorem of_equiv [Finite G] {X K S B Y : Subgroup G} {m : ℕ} {M : Type} [Group M] [Finite M]
     (e : (↥K ⧸ CFSG.pCore 2 ↥K) ≃* M) (hs : IsSimpleGroup M) (hZ : Subgroup.center M = ⊥)
     (hInn : InnClosed ((barOf K B).map e.toMonoidHom))
@@ -34,7 +28,7 @@ theorem of_equiv [Finite G] {X K S B Y : Subgroup G} {m : ℕ} {M : Type} [Group
     (hSY : S ≤ Y) (hYX : Y ≤ X) (hYB : ¬ Y ≤ B ⊔ S) (hY3 : CFSG.Open.pRank 3 Y ≤ 1)
     (hidx : (B ⊓ Y).relIndex B = 2 ^ m - 1) : LatOut B Y m := by
   have hs' : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K) := e.isSimpleGroup
-  have hZ' := center_eq_bot_of_mulEquiv e hZ
+  have hZ' := GorensteinWalter.center_eq_bot_of_mulEquiv e hZ
   have hBB : ((barOf K B).map e.toMonoidHom).map e.symm.toMonoidHom = barOf K B := by
     rw [Subgroup.map_map]
     convert Subgroup.map_id (barOf K B)
@@ -44,7 +38,7 @@ theorem of_equiv [Finite G] {X K S B Y : Subgroup G} {m : ℕ} {M : Type} [Group
     have := innClosed_map e.symm hInn
     rwa [hBB] at this
   exact reduction hKX hXN hS hKS hBK hSB hinn hSY hYX hYB hY3 hidx hs'
-    (nonabelian_of_center hZ') hZ' hInn' (LatHyp.of_map e hLat)
+    (exists_ne_comm_of_center_eq_bot hZ') hZ' hInn' (LatHyp.of_map e hLat)
 
 end KG1297
 
@@ -63,7 +57,7 @@ theorem latticeFact1297_holds :
     have hsurj : Function.Surjective (e.toMonoidHom : (↥K ⧸ CFSG.pCore 2 ↥K) → M) := e.surjective
     refine ⟨⟨T.mapSurjective hsurj, ?_⟩, ?_⟩
     · rw [Sylow.coe_mapSurjective hsurj T]
-      exact map_le_normalizer_map e hT
+      exact map_le_normalizer_map_of_le e hT
     · obtain ⟨e'⟩ := nonempty_modO2_map e (barOf K B)
       exact ⟨eB.trans e'⟩
   have hA7s : IsSimpleGroup ↥(alternatingGroup (Fin 7)) :=

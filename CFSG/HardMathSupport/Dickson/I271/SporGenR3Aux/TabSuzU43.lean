@@ -14,7 +14,6 @@ public import CFSG.Dihedral.GorensteinWalter.GLSemilinearDescent
 public import CFSG.GH74.GLS.C3.Layer1.Back91
 public import CFSG.GH74.GLS.C3.Layer1.Split
 public import CFSG.GH74.GLS.C3.Layer3.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.IVK.A7.Glue
 public import CFSG.GH74.GLS.IVK.L2.BN
 public import CFSG.GH74.GLS.IVK.L2.BorelFive
@@ -28,12 +27,10 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma14j
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hb
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13d
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13e
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13g
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -103,14 +100,6 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.HullNativeRecognition
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureUnitaryHullsFrame
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure314Defs
@@ -118,9 +107,7 @@ public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -141,7 +128,6 @@ public import CFSG.Quasithin.EmptyFaithful.S152Y19
 public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.Kleidman.ThreeLocalCentralizerAnalysis.CentralizerK
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
@@ -176,34 +162,17 @@ public import CFSG.RankThree.PartTwo.KFacts.K426J3
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiSLOn
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
-public import CFSG.Walter.Bender1970.S1
-public import CFSG.Walter.Bender1970.S2
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Section5.Lemma57
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate16018
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
 public import Certificates.Certificate8137
@@ -211,9 +180,31 @@ public import Certificates.Certificate8138
 public import Certificates.Certificate8139
 public import Certificates.Certificate8140
 public import Certificates.Certificate8141
-public import Certificates.Certificate8145
 public import Certificates.Certificate8146
 public import Certificates.Certificate9124
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import Certificates.Kernel.Multipliers.U43BFacts
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate7014
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public import CFSG.Walter.Bender1970.S1.PCoreRankTwo
+public import CFSG.Walter.Bender1970.S1.QdNotInvolved
+public import CFSG.Walter.Bender1970.S1.ZJ
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.Shared.ClassicalGroups.Unitary.Simple
 
 public section
 
@@ -225,15 +216,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.LieType.Multipliers CFSG.LieType.Mu
 open scoped commutatorElement
 
 section Pres
-
-theorem nonempty_mulEquiv_of_isPresentation {X Y : Type*} [Group X] [Group Y] {ι : Type*}
-    {g : ι → X} {h : ι → Y} {R : Set (FreeGroup ι)} (hX : IsPresentation g R)
-    (hY : IsPresentation h R) : Nonempty (X ≃* Y) := by
-  have e1 := QuotientGroup.quotientKerEquivOfSurjective (FreeGroup.lift g) hX.lift_surjective
-  have e2 := QuotientGroup.quotientKerEquivOfSurjective (FreeGroup.lift h) hY.lift_surjective
-  have e3 : (FreeGroup ι ⧸ (FreeGroup.lift g).ker) ≃* (FreeGroup ι ⧸ (FreeGroup.lift h).ker) :=
-    QuotientGroup.quotientMulEquivOfEq (hX.ker_lift.trans hY.ker_lift.symm)
-  exact ⟨e1.symm.trans (e3.trans e2)⟩
 
 theorem wordProd_img2_eq_evalW {G : Type*} [Group G] (x y : G) (w : List (Fin 2 × Bool)) :
     CFSG.Sporadic.Bridge.wordProd (CFSG.Sporadic.Bridge.TwoGen.img2 x y)
@@ -248,27 +230,6 @@ theorem wordProd_img2_eq_evalW {G : Type*} [Group G] (x y : G) (w : List (Fin 2 
 end Pres
 
 section Ext
-
-theorem exists_noncomm_of_simple_sq_dvd {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
-    {p : ℕ} (hp : p.Prime) (h : p ^ 2 ∣ Nat.card G) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have : IsMulCommutative G := ⟨⟨fun a b => hcon a b⟩⟩
-  have hprime : (Nat.card G).Prime := Group.is_simple_iff_prime_card.mp inferInstance
-  have hpd : p ∣ Nat.card G := (dvd_pow_self p (by norm_num)).trans h
-  rcases (Nat.dvd_prime hprime).1 hpd with h1 | h1
-  · exact hp.one_lt.ne' h1
-  · rw [← h1] at h
-    have h2 := Nat.le_of_dvd hp.pos h
-    have h3 := hp.two_le
-    nlinarith
-
-theorem isSimpleGroup_X₀' : IsSimpleGroup X₀ := by
-  have hK : Nat.card F9 = (3 ^ 1) ^ 2 := by
-    rw [Nat.card_eq_fintype_card, F9.card_eq]
-    norm_num
-  exact CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU F9 3 1 hK 4
-    (by norm_num) (by decide)
 
 
 theorem u43_central_ext {T : Type} [Group T] [Finite T] (z a b u v : T)
@@ -325,10 +286,10 @@ theorem u43_central_ext {T : Type} [Group T] [Finite T] (z a b u v : T)
     rw [h2] at h1
     rw [← h1]
     exact (QuotientGroup.eq_one_iff _).2 (hrel w hw)
-  have hP := IsPresentation.of_wordProd_of_card hgenG hrelG CFSG.LieType.Multipliers.U43.card_le
+  have hP := IsPresentation.of_wordProd_of_card hgenG hrelG CertificateChecks.KernelU43B.card_le
     (by rw [hGcard])
   obtain ⟨eG⟩ := nonempty_mulEquiv_of_isPresentation hP isPresentation_X₀
-  have hsimpleG : IsSimpleGroup (T ⧸ Z) := eG.isSimpleGroup_congr.2 isSimpleGroup_X₀'
+  have hsimpleG : IsSimpleGroup (T ⧸ Z) := eG.isSimpleGroup_congr.2 ComponentClassification.CatFC.psu_isSimpleGroup_X₀
   have hnab : ∃ x y : T ⧸ Z, x * y ≠ y * x :=
     exists_noncomm_of_simple_sq_dvd Nat.prime_two (by rw [hGcard]; norm_num)
   have hcenG : Subgroup.center (T ⧸ Z) = ⊥ := by
@@ -379,7 +340,7 @@ theorem u43_central_ext {T : Type} [Group T] [Finite T] (z a b u v : T)
     exact (commutator T).mul_mem hk (hZK hkz)
   have eT : (T ⧸ Subgroup.center T) ≃* X₀ :=
     (QuotientGroup.quotientMulEquivOfEq hcenT).trans eG
-  exact ⟨⟨hperf, eT.isSimpleGroup_congr.2 isSimpleGroup_X₀'⟩, hcenT, ⟨eT⟩⟩
+  exact ⟨⟨hperf, eT.isSimpleGroup_congr.2 ComponentClassification.CatFC.psu_isSimpleGroup_X₀⟩, hcenT, ⟨eT⟩⟩
 
 theorem leafType_three_of_equiv_X₀' {T : Type} [Group T] (e : T ≃* X₀) : LeafType 3 T := by
   have hcard : Nat.card T = 3265920 := by rw [Nat.card_congr e.toEquiv]; exact card_X₀

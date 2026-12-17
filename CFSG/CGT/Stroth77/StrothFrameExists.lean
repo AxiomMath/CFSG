@@ -6,6 +6,7 @@ public import CFSG.CGT.Stroth77.NonSplit.StrothT
 public import CFSG.CGT.Stroth77.NonSplit.Type100Mns
 public import CFSG.Holt.H78.Prelim
 public import CFSG.CGT.Stroth77.Section1Structure
+public import Certificates.Kernel.Direct.C778704
 
 public section
 
@@ -162,10 +163,10 @@ end OfMap
 section MnsData
 
 @[expose] noncomputable def toAHom : Torus (Type100.k 1) →+ Additive ↥Ag :=
-  AddMonoidHom.mk' (fun x => Additive.ofMul ⟨toA x, mem_Ag.2 (toA_mem x)⟩) fun x y => by
+  AddMonoidHom.mk' (fun x => Additive.ofMul ⟨toA x, mem_Ag.2 (CertificateChecks.KernelDirect.C778704.toA_mem x)⟩) fun x y => by
     apply Additive.toMul.injective
     apply Subtype.ext
-    exact toA_add x y
+    exact CertificateChecks.KernelDirect.C778704.toA_add x y
 
 theorem toAHom_bijective : Function.Bijective toAHom := by
   refine Function.Injective.bijective_of_nat_card_le ?_ ?_
@@ -222,25 +223,14 @@ theorem toAEquiv_symm_conjBy {g : Mns} (hg : g ∈ Subgroup.normalizer Ag)
   t_mem := Lg_le_normalizer mnsT_mem_Lg
   u_mem := Lg_le_normalizer mnsU_mem_Lg
   ρ_mem := Lg_le_normalizer mnsRho_mem_Lg
-  uv_conj := toAEquiv_symm_conjBy _ toA_uv
-  t_conj := toAEquiv_symm_conjBy _ toA_t
-  u_conj := toAEquiv_symm_conjBy _ toA_u
-  ρ_conj := toAEquiv_symm_conjBy _ toA_rho
+  uv_conj := toAEquiv_symm_conjBy _ CertificateChecks.KernelDirect.C778704.toA_uv
+  t_conj := toAEquiv_symm_conjBy _ CertificateChecks.KernelDirect.C778704.toA_t
+  u_conj := toAEquiv_symm_conjBy _ CertificateChecks.KernelDirect.C778704.toA_u
+  ρ_conj := toAEquiv_symm_conjBy _ CertificateChecks.KernelDirect.C778704.toA_rho
 
 end MnsData
 
 section Lift
-
-private theorem odd_card_oddCore_frame (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore (G := X), ← CFSG.pPrimeCore_eq_piCore X 2]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
-
-private theorem odd_orderOf_of_mem_oddCore {X : Type*} [Group X] [Finite X] {x : X}
-    (hx : x ∈ CFSG.oddCore X) : Odd (orderOf x) := by
-  have h := Subgroup.orderOf_dvd_natCard (CFSG.oddCore X) hx
-  exact Odd.of_dvd_nat (odd_card_oddCore_frame X) h
 
 theorem exists_lift_Tg {H : Type*} [Group H] [Finite H]
     (e : Mns ≃* H ⧸ CFSG.oddCore H) :
@@ -261,7 +251,7 @@ theorem exists_lift_Tg {H : Type*} [Group H] [Finite H]
   have hcop : Nat.Coprime (Nat.card (T : Subgroup H)) (Nat.card (CFSG.oddCore H)) := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp T.isPGroup
     rw [hk]
-    exact Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr (odd_card_oddCore_frame H))
+    exact Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H))
   have hinf : (T : Subgroup H) ⊓ CFSG.oddCore H = ⊥ := (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard hcop))
   have hinj : Function.Injective
       ((QuotientGroup.mk' (CFSG.oddCore H)).comp (T : Subgroup H).subtype) := by
@@ -364,7 +354,7 @@ theorem exists_weakDataA {H : Type*} [Group H] [Finite H] (e : Mns ≃* H ⧸ CF
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨l, hl, hπl⟩ := exists_lift_Tg e
-  have hO := odd_card_oddCore_frame H
+  have hO := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H
   have hinjl : ∀ {x y : H}, x ∈ l.range → y ∈ l.range →
       QuotientGroup.mk' (CFSG.oddCore H) x = QuotientGroup.mk' (CFSG.oddCore H) y → x = y := by
     rintro x y ⟨a, rfl⟩ ⟨b, rfl⟩ h
@@ -416,7 +406,7 @@ theorem exists_weakDataA {H : Type*} [Group H] [Finite H] (e : Mns ≃* H ⧸ CF
     have h3 := hinjl (hAH_le h1) (hAH_le ha) h2
     calc a * (g * g) = (g * g) * a * (g * g)⁻¹ * (g * g) := by rw [h3]
       _ = (g * g) * a := by group
-  have hr : Odd (orderOf (g * g)) := odd_orderOf_of_mem_oddCore hkO
+  have hr : Odd (orderOf (g * g)) := OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore hkO
   obtain ⟨ρH, hρHdef⟩ : ∃ ρH : H, ρH = ρ0 * (g * g) ^ (orderOf (g * g) / 2) := ⟨_, rfl⟩
   have hgρ : l ⟨mnsU, mnsU_mem_Tg⟩ * ρH = g ^ orderOf (g * g) := by
     conv_rhs => rw [← Nat.two_mul_div_two_add_one_of_odd hr]
@@ -436,7 +426,7 @@ theorem exists_weakDataA {H : Type*} [Group H] [Finite H] (e : Mns ≃* H ⧸ CF
       rw [map_pow, hπρH, ← map_pow, show mnsRho ^ 3 = 1 by decide, map_one]
     have hdvd : orderOf ρH ∣ 3 * orderOf (ρH ^ 3) :=
       orderOf_dvd_of_pow_eq_one (by rw [pow_mul, pow_orderOf_eq_one])
-    exact Odd.of_dvd_nat (Odd.mul (by decide) (odd_orderOf_of_mem_oddCore h3)) hdvd
+    exact Odd.of_dvd_nat (Odd.mul (by decide) (OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore h3)) hdvd
   have hcopE : Nat.Coprime (Nat.card (EH ⊔ l.range : Subgroup H)) (Nat.card (CFSG.oddCore H)) := by
     have hp : IsPGroup 2 (EH ⊔ l.range : Subgroup H) :=
       IsPGroup.to_sup_of_normal_left hEH

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10RSeitzCubeTriOpp
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10RSeitzCubeStd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -67,7 +68,7 @@ theorem seitzTwoGen_of_twistedChevalleyModel_D4 {S : Type} [Group S] [Finite S] 
       exact Subgroup.one_mem _
     refine ⟨⟨g, hg⟩, ⟨J, hJ⟩, ?_, ?_⟩
     · intro x hx
-      exact Subgroup.mem_subgroupOf.2 (hP x x.2 (mem_normalizer_map_subtype hx))
+      exact Subgroup.mem_subgroupOf.2 (hP x x.2 (coe_mem_normalizer_map hx))
     · intro q hq
       exact Subgroup.mem_subgroupOf.2 (hQJ q ⟨q, hq, rfl⟩)
   · intro j p hp hp2 R hR hQR hNQ

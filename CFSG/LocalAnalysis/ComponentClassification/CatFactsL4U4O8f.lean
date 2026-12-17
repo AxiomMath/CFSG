@@ -23,10 +23,6 @@ attribute [local instance] GSThmB.Catalog7Std.Om8.finite_linearEquiv
 
 variable {K : Type} [Field K] [Finite K] {b c : K}
 
-omit [Finite K] in
-theorem card_extension (c₀ : K) : Nat.card (extension c₀) = Nat.card K ^ 2 := by
-  rw [Nat.card_congr (QuadraticAlgebra.equivProd c₀ 0), Nat.card_prod, sq]
-
 theorem finite_extension (c₀ : K) : Finite (extension c₀) :=
   Finite.of_equiv (K × K) (QuadraticAlgebra.equivProd c₀ 0).symm
 

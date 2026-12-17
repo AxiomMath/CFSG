@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32AL2a
 public import CFSG.Quasithin.H13.L32AL2b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -95,7 +96,7 @@ theorem card_ker_sq (hV : ∀ w : W', w * w = 1) {b x : MulAut W'} (hb2 : b * b 
           _ = w' := by simp
       show z w' = 1
       rw [hfpf w' h3, map_one]
-    have h1 := card_sup_of_inf_eq_bot hinf
+    have h1 := s16h_e3_card_sup_of_inf_eq_bot hinf
     rw [Subgroup.card_map_of_injective z.injective] at h1
     have h2 := Subgroup.card_le_card_group (C ⊔ C.map z.toMonoidHom)
     rw [h1] at h2
@@ -364,31 +365,6 @@ theorem mem_four (Y : WrData H' P₁ P₂) {A : Subgroup (MulAut W')} (hAH : A �
   · right; right; right
     exact congrArg Subtype.val (hinj z' (x' * y') hz (mul_mem hx hy) (h.trans (map_mul ψ x' y').symm))
 
-theorem eq_of_card_le_two {M : Type} [Group M] [Finite M] {Z : Subgroup M}
-    (hZ : Nat.card Z ≤ 2) {u v : M} (hu : u ∈ Z) (hv : v ∈ Z) (hu1 : u ≠ 1) (hv1 : v ≠ 1) :
-    u = v := by
-  by_contra huv
-  have hsub : ({1, u, v} : Set M) ⊆ Z := by
-    intro w hw
-    rcases hw with rfl | rfl | rfl
-    · exact one_mem Z
-    · exact hu
-    · exact hv
-  have h3 : ({1, u, v} : Set M).ncard = 3 :=
-    Set.ncard_eq_three.mpr ⟨1, u, v, hu1.symm, hv1.symm, huv, rfl⟩
-  have h4 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [h3, ← Nat.card_coe_set_eq] at h4
-  exact absurd (h4.trans hZ) (by norm_num)
-
-theorem exists_mem_not_mem_finset {M : Type} [Group M] (S : Subgroup M) (L : Finset M)
-    (hL : L.card < Nat.card S) : ∃ x ∈ S, x ∉ L := by
-  by_contra hc
-  push Not at hc
-  have hsub : (S : Set M) ⊆ ↑L := fun x hx => hc x hx
-  have h1 := Set.ncard_le_ncard hsub L.finite_toSet
-  rw [Set.ncard_coe_finset, ← Nat.card_coe_set_eq] at h1
-  exact absurd (h1.trans_lt hL) (lt_irrefl _)
-
 theorem false_of_offender (Y : WrData H' P₁ P₂) {A : Subgroup (MulAut W')} (hAH : A ≤ H')
     (hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hA2 : ∀ a ∈ A, a * a = 1)
     (hq : ∀ a ∈ A, ∀ b ∈ A, ∀ w : W', b (a w * w⁻¹) = a w * w⁻¹) (h4 : 4 ≤ Nat.card A)
@@ -449,7 +425,7 @@ theorem false_of_offender (Y : WrData H' P₁ P₂) {A : Subgroup (MulAut W')} (
     rw [← hRK]
     exact hRF
   obtain ⟨a₀, ha₀, ha₀1⟩ : ∃ a ∈ A ⊓ N₁, a ≠ 1 := by
-    obtain ⟨x, hx, hx1⟩ := exists_mem_not_mem_finset (A ⊓ N₁) {1}
+    obtain ⟨x, hx, hx1⟩ := Monster.GMS.exists_mem_notMem_finset (A ⊓ N₁) {1}
       (by rw [Finset.card_singleton]; omega)
     exact ⟨x, hx, by simpa using hx1⟩
   have hF16 : Nat.card F = 16 := by rw [← hkerF a₀ ha₀ ha₀1]; exact hfree a₀ ha₀ ha₀1
@@ -479,7 +455,7 @@ theorem false_of_offender (Y : WrData H' P₁ P₂) {A : Subgroup (MulAut W')} (
     rw [hkerF a₀ ha₀ ha₀1] at h2 h3 h4
     rw [hFidx] at h3
     nlinarith
-  obtain ⟨b, hb, hb'⟩ := exists_mem_not_mem_finset (A ⊓ N₁) {1, a₀}
+  obtain ⟨b, hb, hb'⟩ := Monster.GMS.exists_mem_notMem_finset (A ⊓ N₁) {1, a₀}
     (by have := Finset.card_le_two (a := (1 : MulAut W')) (b := a₀); omega)
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hb'
   have hab : a₀ * b ∈ A ⊓ N₁ := mul_mem ha₀ hb
@@ -516,7 +492,7 @@ theorem false_of_offender (Y : WrData H' P₁ P₂) {A : Subgroup (MulAut W')} (
   have hA16 : 16 ≤ Nat.card A := by
     have h1 : F.index ≤ D.index := Nat.le_of_dvd (hpos _) (Subgroup.index_dvd_of_le hDF)
     omega
-  obtain ⟨z, hz, hz'⟩ := exists_mem_not_mem_finset (A ⊓ N₁) {1, a₀, b, a₀ * b}
+  obtain ⟨z, hz, hz'⟩ := Monster.GMS.exists_mem_notMem_finset (A ⊓ N₁) {1, a₀, b, a₀ * b}
     (by have := Finset.card_le_four (a := (1 : MulAut W')) (b := a₀) (c := b) (d := a₀ * b); omega)
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hz'
   have hkerF' : ∀ a ∈ A, a ≠ 1 → (∀ y ∈ P₁, a * y * a⁻¹ ∈ P₁) → (commHom a).ker = F :=

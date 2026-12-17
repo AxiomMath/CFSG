@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CaseTwoNoTwoSplit
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CaseTwoLocalL28
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CaseTwoLocalL28Model
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -73,7 +74,7 @@ theorem eq_bot_of_normalizes {G : Type} [Group G] [Finite G]
     have h1 := I.card_mul_index
     rw [hIcard, hA] at h1
     omega
-  have := L28Data.normal_range_conj G
+  have := normal_range_conj G
   have hUI : U ≤ I := by
     intro f hf
     obtain ⟨k, hk⟩ := hU ⟨f, hf⟩

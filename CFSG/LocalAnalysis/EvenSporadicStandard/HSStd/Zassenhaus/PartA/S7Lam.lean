@@ -18,6 +18,13 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theor
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -30,22 +37,12 @@ local notation "A6" => alternatingGroup (Fin 6)
 
 section AutA6
 
-theorem isSimple_alt6 : IsSimpleGroup A6 := alternatingGroup.isSimpleGroup (by simp)
-
-theorem alt6_nonabelian : ∃ a b : A6, a * b ≠ b * a := by
-  refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩,
-    ⟨Equiv.swap 1 2 * Equiv.swap 2 3, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩,
-    fun h => ?_⟩
-  have := congrArg Subtype.val h
-  revert this
-  decide
-
 abbrev innA6 : Subgroup (MulAut A6) := (MulAut.conj : A6 →* MulAut A6).range
 
 instance innA6_normal : innA6.Normal where
   conj_mem := by
     rintro _ ⟨a, rfl⟩ g
-    exact ⟨g a, (mul_conj_mul_inv g a).symm⟩
+    exact ⟨g a, (Fischer.mul_conj_mul_inv g a).symm⟩
 
 theorem innA6_le_commutator : innA6 ≤ _root_.commutator (MulAut A6) := by
   have hperf : _root_.commutator A6 = ⊤ := commutator_alternatingGroup_eq_top (by simp)
@@ -154,8 +151,8 @@ theorem snd_eq_one_of_commute
     (e : ↥(centralizer ({t} : Set X)) ≃* Multiplicative (ZMod 2) × MulAut A6)
     (g : ↥(centralizer ({t} : Set X)))
     (h : ∀ m ∈ innA6, g * e.symm (1, m) = e.symm (1, m) * g) : (e g).2 = 1 := by
-  have := isSimple_alt6
-  refine eq_one_of_commute_conj alt6_nonabelian _ fun s => ?_
+  have := isSimpleGroup_alt6
+  refine eq_one_of_commute_conj LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian _ fun s => ?_
   have h1 := congrArg e (h (MulAut.conj s) ⟨s, rfl⟩)
   rw [map_mul, map_mul, MulEquiv.apply_symm_apply] at h1
   have h2 := congrArg Prod.snd h1
@@ -166,7 +163,7 @@ theorem e_t_eq (ht : orderOf t = 2)
     (e : ↥(centralizer ({t} : Set X)) ≃* Multiplicative (ZMod 2) × MulAut A6) :
     (e ⟨t, mem_centralizer_singleton_iff.2 rfl⟩).2 = 1 ∧
       (e ⟨t, mem_centralizer_singleton_iff.2 rfl⟩).1 ≠ 1 := by
-  have := isSimple_alt6
+  have := isSimpleGroup_alt6
   set t' : ↥(centralizer ({t} : Set X)) := ⟨t, mem_centralizer_singleton_iff.2 rfl⟩ with ht'
   have hcen : ∀ x : ↥(centralizer ({t} : Set X)), x * t' = t' * x := fun x =>
     Subtype.ext (mem_centralizer_singleton_iff.1 x.2)
@@ -183,7 +180,7 @@ theorem e_t_eq (ht : orderOf t = 2)
       rw [map_mul, map_mul, MulEquiv.apply_symm_apply] at h1
       have h2 := congrArg Prod.snd h1
       simpa using h2
-    rw [center_mulAut_eq_bot alt6_nonabelian] at hz
+    rw [center_mulAut_eq_bot LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian] at hz
     simpa using hz
   · intro h
     apply hnt
@@ -196,7 +193,7 @@ theorem e_t_eq (ht : orderOf t = 2)
       rw [map_mul, map_mul, MulEquiv.apply_symm_apply] at h1
       have h2 := congrArg Prod.snd h1
       simpa using h2
-    rw [center_mulAut_eq_bot alt6_nonabelian] at hz
+    rw [center_mulAut_eq_bot LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian] at hz
     simpa using hz
 
 omit [Finite X] in
@@ -228,11 +225,6 @@ theorem mem_zpowers_of_commute_derived (ht : orderOf t = 2)
     rw [this]
     exact mem_zpowers t
 
-omit [Finite X] in
-theorem mul_self_of_orderOf_two (ht : orderOf t = 2) : t * t = 1 := by
-  have := pow_orderOf_eq_one t
-  rwa [ht, pow_two] at this
-
 theorem cent_normal_dichotomy (hO : Open.fusionOddCore X = ⊥) (ht : orderOf t = 2)
     (e : ↥(centralizer ({t} : Set X)) ≃* Multiplicative (ZMod 2) × MulAut A6)
     {N : Subgroup X} [N.Normal] (hN : centralizerDerived t ≤ N) :
@@ -240,7 +232,7 @@ theorem cent_normal_dichotomy (hO : Open.fusionOddCore X = ⊥) (ht : orderOf t 
   by_cases htB : t ∈ centralizer (N : Set X)
   · exact Or.inl htB
   right
-  have ht2 : t * t = 1 := mul_self_of_orderOf_two ht
+  have ht2 : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two ht
   set B : Subgroup X := centralizer (N : Set X) with hB
   have hBn : B.Normal := inferInstance
   have hcomm : ∀ b ∈ B, ∀ n ∈ N, b * n = n * b := fun b hb n hn =>
@@ -271,7 +263,7 @@ theorem cent_normal_dichotomy (hO : Open.fusionOddCore X = ⊥) (ht : orderOf t 
       exact even_iff_two_dvd.1 hev
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨b, hb⟩ := exists_prime_orderOf_dvd_card' (G := B) 2 h2
-    have hb2 : b * b = 1 := mul_self_of_orderOf_two hb
+    have hb2 : b * b = 1 := mul_self_eq_one_of_orderOf_eq_two hb
     have h3 := hinv b b.2
     have h4 : t * (b : X) * t⁻¹ = (b : X) := by
       rw [h3]
@@ -284,7 +276,7 @@ theorem cent_normal_dichotomy (hO : Open.fusionOddCore X = ⊥) (ht : orderOf t 
     have : b = 1 := Subtype.ext h5
     rw [this, orderOf_one] at hb
     omega
-  have hle := le_fusionOddCore_of_odd' (N := B) hodd
+  have hle := M23Std.le_fusionOddCore_of_odd (N := B) hodd
   rw [hO] at hle
   exact le_bot_iff.1 hle
 

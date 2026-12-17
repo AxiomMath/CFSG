@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2PGL
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.AutAlternatingFour
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -25,10 +26,6 @@ theorem perm_five_eq_one_of_commute_five : ∀ σ : Equiv.Perm (Fin 5), σ ^ 2 =
 
 theorem alternating_four_not_inverted : ∀ t x : alternatingGroup (Fin 4), x ^ 3 = 1 →
     x ≠ 1 → t * x * t⁻¹ ≠ x⁻¹ := by
-  decide
-
-theorem perm_four_sign_of_pow_three : ∀ x : Equiv.Perm (Fin 4), x ^ 3 = 1 →
-    Equiv.Perm.sign x = 1 := by
   decide
 
 theorem mulAut_eq_of_alternating {N : Type*} [Group N] {n : ℕ}

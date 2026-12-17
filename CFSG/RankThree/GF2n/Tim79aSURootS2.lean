@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.Transvection.ModelSUPoints
 public import CFSG.RankThree.GF2n.Tim79aSpRootS2
 public import CFSG.Timmesfeld.ARS.CaseMSU
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -47,7 +48,7 @@ theorem rootS2Model_su [CharP F 2] (hσ : ∀ c, σ (σ c) = c)
       exact one_ne_zero h0
     · rw [hl, uForm_smul_right, haa, mul_zero] at had
       exact zero_ne_one had
-  have hTα : (T.map Φ).map α.toMonoidHom = T.map Φ := map_mulAut_eq_self hfix
+  have hTα : (T.map Φ).map α.toMonoidHom = T.map Φ := map_eq_of_fix hfix
   obtain ⟨g', hg'⟩ := hsurj (α (Φ gd))
   have hTdα : (Td.map Φ).map α.toMonoidHom = (conjSub T g').map Φ := by
     rw [hTdA, map_conjSub_mulAut, hTα, ← hg']
@@ -61,7 +62,7 @@ theorem rootS2Model_su [CharP F 2] (hσ : ∀ c, σ (σ c) = c)
   have had' : uForm σ a d' ≠ 0 := by
     intro h0
     apply hnc
-    have hc := CaseMSU.commuting_map Φ (hT.commuting hσ hTg' h0)
+    have hc := PartOne.D4RC.rcm_commuting_map Φ (hT.commuting hσ hTg' h0)
     rw [← hTdα, ← hTα] at hc
     exact (commuting_map_mulAut_iff α).1 hc
   obtain ⟨d'', hd''⟩ : ∃ d'', (uForm σ a d')⁻¹ • d' = d'' := ⟨_, rfl⟩
@@ -86,7 +87,7 @@ theorem rootS2Model_su [CharP F 2] (hσ : ∀ c, σ (σ c) = c)
   have hβA : ∀ y ∈ T.map Φ, β y = y := fun y hy => by
     rw [hβapp, hfix y hy, mul_assoc, ← (hx₀T y hy).eq, inv_mul_cancel_left]
   have hβTd : (Td.map Φ).map β.toMonoidHom = Td.map Φ := by
-    rw [hβ, map_mul_mulAut, hTdα']
+    rw [hβ, map_mulAut_mul, hTdα']
     change conjSub (conjSub (Td.map Φ) (Φ x₀)) (Φ x₀)⁻¹ = Td.map Φ
     rw [← conjSub_mul, inv_mul_cancel, conjSub_one]
   have hβrad : ∀ z ∈ uRad σ a, (Φ z)⁻¹ * β (Φ z) ∈ T.map Φ := by

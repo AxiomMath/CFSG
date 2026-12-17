@@ -23,23 +23,6 @@ variable {X : Type} [Group X] [Finite X]
 theorem eq_of_le_of_card_eq' {P Q : Subgroup X} (h : P ≤ Q) (hc : Nat.card ↥P = Nat.card ↥Q) : P = Q :=
   Subgroup.eq_of_le_of_card_ge h (le_of_eq hc.symm)
 
-theorem eq_of_isSylowTwoOf_le {T U : Subgroup X} (hT : IsSylowTwoOf T ⊤) (hU : IsPGroup 2 ↥U)
-    (hTU : T ≤ U) : T = U := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmul := Subgroup.relIndex_mul_relIndex T U ⊤ hTU le_top
-  have hodd : ¬ 2 ∣ T.relIndex ⊤ := by
-    have := hT.2.2
-    rwa [show (T.subgroupOf (⊤ : Subgroup X)).index = T.relIndex ⊤ from rfl] at this
-  obtain ⟨k, hk⟩ := hU.index (T.subgroupOf U)
-  have h2 : T.relIndex U = (T.subgroupOf U).index := rfl
-  have hk0 : k = 0 := by
-    by_contra hne
-    apply hodd
-    rw [← hmul, h2, hk]
-    exact Dvd.dvd.mul_right (dvd_pow_self 2 hne) _
-  have : T.relIndex U = 1 := by rw [h2, hk, hk0, pow_zero]
-  exact le_antisymm hTU (Subgroup.relIndex_eq_one.1 this)
-
 theorem trioConcl_of_shape {A : Subgroup (MulAut X)} {U K : Subgroup X} (d : OvgData X A U K)
     (h : TrioShape X U) :
     IsMinParabolicOf (⊤ : Subgroup X) K ∧
@@ -127,7 +110,7 @@ theorem trioConcl_of_shape {A : Subgroup (MulAut X)} {U K : Subgroup X} (d : Ovg
   have hPcases : (P = P₀ ∨ P = P₁) ∨ P = ⊤ := by
     rcases hlat P hUP with h | h | h | h
     · exfalso
-      exact absurd (eq_of_isSylowTwoOf_le hT' hUp (le_of_lt (h ▸ hT'P))) (ne_of_lt (h ▸ hT'P))
+      exact absurd (Vol2.Ch10.SecB.eq_of_isSylowTwoOf_top_le hT' hUp (le_of_lt (h ▸ hT'P))) (ne_of_lt (h ▸ hT'P))
     · exact Or.inl (Or.inl h)
     · exact Or.inl (Or.inr h)
     · exact Or.inr h

@@ -7,6 +7,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -53,12 +54,6 @@ theorem map_unip (σ : F ≃+* F) (b : F) :
 
 variable [CharP F 3]
 
-theorem two_ne_zero' : (2 : F) ≠ 0 := by
-  intro h
-  have h2 : ((2 : ℕ) : F) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff F 3] at h2
-  norm_num at h2
-
 theorem conj_unip_eq {G : GL (Fin 2) F} {c b : F}
     (h : psl2QuotientMap F (conjSL G (sl2UpperUnipotent c)) =
       psl2QuotientMap F (sl2UpperUnipotent b)) :
@@ -70,7 +65,7 @@ theorem conj_unip_eq {G : GL (Fin 2) F} {c b : F}
     have h0 : (r - 1) * 2 = 0 := by linear_combination -htr
     rcases mul_eq_zero.mp h0 with h | h
     · linear_combination h
-    · exact absurd h two_ne_zero'
+    · exact absurd h two_ne_zero_of_charThree
   apply Subtype.ext
   rw [hB, hr1, one_smul]
 
@@ -100,7 +95,7 @@ theorem inner_of_fix_unip [Finite F] (β : MulAut (PSL2 F))
     intro b
     apply conj_unip_eq
     have := hβ b
-    rw [hG, MulAut.mul_apply, psl2FieldAut_mk, map_unip, pglAction_mk] at this
+    rw [hG, MulAut.mul_apply, Walter.W67.Borel5.fieldAut_quotientMap, map_unip, pglAction_mk] at this
     exact this
   set M := (G : Matrix (Fin 2) (Fin 2) F) with hM
   have h1 : (sl2UpperUnipotent (1 : F) : Matrix (Fin 2) (Fin 2) F) * M =

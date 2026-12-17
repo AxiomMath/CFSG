@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A6S1372L74p
 public import CFSG.Quasithin.H13.A6S1372L74a
 public import CFSG.Quasithin.H13.A6S1372L76B
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -26,7 +28,7 @@ theorem quot_comm_cube {K : Subgroup G} (hexp : ∀ k ∈ K, k ^ 3 ∈ pCoreOf 2
       induction y using QuotientGroup.induction_on with
       | H b =>
         have h1 : a * b * a⁻¹ * b⁻¹ ∈ CFSG.pCore 2 ↥K :=
-          (mem_pCoreOf_iff (a * b * a⁻¹ * b⁻¹)).1 (hcomm a a.2 b b.2)
+          (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (a * b * a⁻¹ * b⁻¹)).1 (hcomm a a.2 b b.2)
         rw [← QuotientGroup.eq_one_iff (N := CFSG.pCore 2 ↥K)] at h1
         simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv] at h1
         rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h1
@@ -34,7 +36,7 @@ theorem quot_comm_cube {K : Subgroup G} (hexp : ∀ k ∈ K, k ^ 3 ∈ pCoreOf 2
   · induction x using QuotientGroup.induction_on with
     | H a =>
       rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-      exact (mem_pCoreOf_iff (a ^ 3)).1 (by simpa using hexp a a.2)
+      exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (a ^ 3)).1 (by simpa using hexp a a.2)
 
 theorem le_pRank_of_card {K : Subgroup G} (hexp : ∀ k ∈ K, k ^ 3 ∈ pCoreOf 2 K)
     (hcomm : ∀ a ∈ K, ∀ b ∈ K, a * b * a⁻¹ * b⁻¹ ∈ pCoreOf 2 K) {n : ℕ}
@@ -128,13 +130,13 @@ theorem three_le_pRank_of_comm {K : Subgroup G} (hexp : ∀ k ∈ K, k ^ 3 ∈ p
     (fun h => ha1 (by
       rw [hmk1] at h
       rw [QuotientGroup.eq_one_iff]
-      exact (mem_pCoreOf_iff k₁).1 h))
+      exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 k₁).1 h))
     (fun n h => hb (by
       rw [← QuotientGroup.mk_pow, hmk] at h
       refine ⟨n, ?_⟩
       show ((k₁ : ↥K ⧸ CFSG.pCore 2 ↥K)) ^ (n : ℤ) = (k₂ : ↥K ⧸ CFSG.pCore 2 ↥K)
       rw [zpow_natCast, ← QuotientGroup.mk_pow, QuotientGroup.eq]
-      exact (mem_pCoreOf_iff _).1 (by simpa using h)))
+      exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).1 (by simpa using h)))
     (fun n m h => hxK (by
       rw [← QuotientGroup.mk_pow, ← QuotientGroup.mk_pow, ← QuotientGroup.mk_mul, hmk] at h
       have h1 : ((k₁ : G) ^ n * (k₂ : G) ^ m)⁻¹ * x ∈ K := (pCoreOf_le 2 K) (by simpa using h)
@@ -175,7 +177,7 @@ theorem exists_L1_not_mem (hhat : ¬ IsHatA6 L)
   obtain ⟨a, ha⟩ := pCoreOf_isPGroup 2 S.L1 ⟨_, S.cube_mem_pCoreOf_L1 hhat hxL1⟩
   have ha' : (x ^ 3) ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
   have hm' : (x ^ 3) ^ m = 1 := by rw [← pow_mul, mul_comm, pow_mul, hxm, one_pow]
-  exact A6L19.eq_one_of_odd_of_two hm hm' ha'
+  exact eq_one_of_odd_of_two hm hm' ha'
 
 section Odd
 
@@ -213,7 +215,7 @@ theorem card_eq_three (h1227 : U3.Stmt13_2_2_7)
       intro k hk
       have h1 : (QuotientGroup.mk ⟨k, hk⟩ : ↥K ⧸ CFSG.pCore 2 ↥K) = 1 := Subsingleton.elim _ _
       rw [QuotientGroup.eq_one_iff] at h1
-      have hkO := (A6L74.mem_pCoreOf_iff ⟨k, hk⟩).2 h1
+      have hkO := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 ⟨k, hk⟩).2 h1
       rw [Subgroup.mem_centralizer_iff]
       intro u hu
       exact (Subgroup.mem_centralizer_iff.mp hu.2 k (hOQ hkO)).symm

@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 public import CFSG.RankThree.PartTwo.Sec4.Item424Res6ProofFrame
 import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Basic
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiCaseI
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -41,14 +44,6 @@ private theorem coe_permSwap :
   ext i j
   rw [Sec4.Res417Frame.permGL_apply]
   fin_cases i <;> fin_cases j <;> simp [Equiv.swap_apply_def]
-
-private theorem coe_inv_cycThree :
-    ((Sec4.cycThree⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
-      !![0, 1, 0; 0, 0, 1; 1, 0, 0] := rfl
-
-private theorem coe_inv_diagTau {τ : K} (hτ : τ ^ 3 = 1) :
-    ((((Sec4.diagTau hτ)⁻¹ : GL (Fin 3) K)) : Matrix (Fin 3) (Fin 3) K) =
-      !![τ ^ 2, 0, 0; 0, τ, 0; 0, 0, 1] := rfl
 
 section Relations
 
@@ -90,7 +85,7 @@ theorem yBar_mul_dBar : yBar * dBar hτ = dBar hτ * yBar := by
       GeneralLinearGroup.scalar (Fin 3) (Units.mk0 τ hτ0 ^ 2) *
         (Sec4.diagTau hτ * Sec4.cycThree) := by
     apply Units.ext
-    rw [Units.val_mul, Units.val_mul, Units.val_mul, Sec4.coe_scalar_eq_smul, Sec4.coe_cycThree,
+    rw [Units.val_mul, Units.val_mul, Units.val_mul, coe_scalar_eq_smul, Sec4.coe_cycThree,
       Sec4.coe_diagTau]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, h4, h5]
@@ -111,8 +106,8 @@ theorem sBar_conj_dBar : sBar * dBar hτ * sBar⁻¹ = (dBar hτ)⁻¹ := by
         ((Sec4.diagTau hτ)⁻¹ * (Sec4.Res417Frame.permGL (Equiv.swap (1 : Fin 3) 2) :
           GL (Fin 3) K)) := by
     apply Units.ext
-    rw [Units.val_mul, Units.val_mul, Units.val_mul, Sec4.coe_scalar_eq_smul,
-      coe_inv_diagTau hτ, coe_permSwap, Sec4.coe_diagTau]
+    rw [Units.val_mul, Units.val_mul, Units.val_mul, coe_scalar_eq_smul,
+      Sec17.Proof17Res7.coe_diagTau_inv hτ, coe_permSwap, Sec4.coe_diagTau]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, h4, h5]
   have hPGL : sBar * dBar hτ = (dBar hτ)⁻¹ * sBar := by
@@ -127,7 +122,7 @@ theorem sBar_conj_yBar : sBar * yBar * sBar⁻¹ = (yBar : PGL3 K)⁻¹ := by
       Sec4.cycThree = (Sec4.cycThree⁻¹ : GL (Fin 3) K) *
         (Sec4.Res417Frame.permGL (Equiv.swap (1 : Fin 3) 2) : GL (Fin 3) K) := by
     apply Units.ext
-    rw [Units.val_mul, Units.val_mul, coe_permSwap, Sec4.coe_cycThree, coe_inv_cycThree]
+    rw [Units.val_mul, Units.val_mul, coe_permSwap, Sec4.coe_cycThree, Sec4.coe_cycThree_inv]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
   have hPGL : (sBar : PGL3 K) * (yBar : PGL3 K) = (yBar : PGL3 K)⁻¹ * (sBar : PGL3 K) := by
@@ -152,22 +147,7 @@ end Relations
 
 section Helpers
 
-private theorem diagTau_cube {σ : K} (h : σ ^ 3 = 1) : Sec4.diagTau h ^ 3 = 1 := by
-  apply Units.ext
-  rw [Units.val_pow_eq_pow_val, Sec4.coe_diagTau_eq_diagonal h, diagonal_pow, Units.val_one,
-    ← diagonal_one]
-  congr 1
-  funext i
-  have h6 : (σ ^ 2) ^ 3 = 1 := by rw [← pow_mul, pow_mul', h, one_pow]
-  fin_cases i <;> simp [h, h6]
-
-private theorem cycThree_cube : (Sec4.cycThree : GL (Fin 3) K) ^ 3 = 1 := by
-  apply Units.ext
-  rw [Units.val_pow_eq_pow_val, Sec4.coe_cycThree, Units.val_one]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_three]
-
-private theorem uBar_cube_of_cube_one {σ : K} (h : σ ^ 3 = 1) (h0 : σ ≠ 0) :
+public theorem uBar_cube_of_cube_one {σ : K} (h : σ ^ 3 = 1) (h0 : σ ≠ 0) :
     uBar h0 ^ 3 = 1 := by
   have h3 : Sec4.diagE (Units.mk0 σ h0) ^ 3 = 1 := by
     apply Units.ext
@@ -184,13 +164,10 @@ section Orders
 variable {τ : K} (hτ : τ ^ 3 = 1) (hτ0 : τ ≠ 0)
 
 theorem dBar_pow_three : dBar hτ ^ 3 = 1 := by
-  rw [dBar, ← map_pow, diagTau_cube hτ, map_one]
+  rw [dBar, ← map_pow, Sec4.diagTau_pow_three hτ, map_one]
 
 theorem yBar_pow_three : (yBar : PGL3 K) ^ 3 = 1 := by
   rw [yBar, ← map_pow, cycThree_cube, map_one]
-
-include hτ in
-theorem uBar_pow_three : uBar hτ0 ^ 3 = 1 := uBar_cube_of_cube_one hτ hτ0
 
 theorem dBar_ne_one (hτ1 : τ ≠ 1) : dBar hτ ≠ 1 := by
   intro h1
@@ -199,7 +176,7 @@ theorem dBar_ne_one (hτ1 : τ ≠ 1) : dBar hτ ≠ 1 := by
   obtain ⟨t, ht⟩ := h2
   have e0 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 0 0) ht
   have e2 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 2 2) ht
-  simp only [Sec4.coe_scalar_eq_smul, Sec4.coe_diagTau] at e0 e2
+  simp only [coe_scalar_eq_smul, Sec4.coe_diagTau] at e0 e2
   simp at e0 e2
   rw [e2] at e0
   simp at e0
@@ -286,27 +263,6 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-private theorem mem_normalizer_of_conj_mem [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : H.map (MulAut.conj g).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨y, hy, hyx⟩ := hx
-  have hyx' : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-  rwa [← mul_left_cancel (mul_right_cancel hyx')]
-
-private theorem mul_comm_of_mem_zpowers {x a z : G} (h : x * a = a * x)
-    (hz : z ∈ Subgroup.zpowers a) : x * z = z * x := by
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  exact ((show Commute x a from h).zpow_right i).eq
-
 private theorem exists_conj_of_isSylowOf [Finite G] {p : ℕ} [Fact p.Prime] {P A B : Subgroup G}
     (hA : IsSylowOf p A P) (hB : IsSylowOf p B P) :
     ∃ g ∈ P, ∀ x, x ∈ A ↔ g⁻¹ * x * g ∈ B := by
@@ -387,7 +343,7 @@ theorem card_hessian : Nat.card (hessian hτ) = 9 :=
 
 theorem uBar_mem_normalizer_hessian :
     uBar hτ0 ∈ Subgroup.normalizer ((hessian hτ : Subgroup (PGL3 K)) : Set (PGL3 K)) := by
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   have hle : hessian hτ ≤ (hessian hτ).comap (MulAut.conj (uBar hτ0)).toMonoidHom := by
     refine sup_le (Subgroup.zpowers_le.mpr ?_) (Subgroup.zpowers_le.mpr ?_)
     · show uBar hτ0 * dBar hτ * (uBar hτ0)⁻¹ ∈ hessian hτ
@@ -402,7 +358,7 @@ theorem uBar_mem_normalizer_hessian :
 include hτ1 in
 theorem card_sylow0 : Nat.card (sylow0 hτ hτ0) = 27 := by
   have hu1 : uBar hτ0 ≠ 1 := fun h => uBar_not_mem_hessian hτ hτ0 hτ1 (h ▸ one_mem _)
-  have hord : orderOf (uBar hτ0) = 3 := orderOf_eq_prime (uBar_pow_three hτ hτ0) hu1
+  have hord : orderOf (uBar hτ0) = 3 := orderOf_eq_prime (uBar_cube_of_cube_one hτ hτ0) hu1
   have hnorm : Subgroup.zpowers (uBar hτ0) ≤
       Subgroup.normalizer ((hessian hτ : Subgroup (PGL3 K)) : Set (PGL3 K)) :=
     Subgroup.zpowers_le.mpr (uBar_mem_normalizer_hessian hτ hτ0)
@@ -439,7 +395,7 @@ theorem commute_dBar_of_mem_sylow0 {x : PGL3 K} (hx : x ∈ sylow0 hτ hτ0) :
 include hτ1 in
 theorem commutator_sylow0_le : ⁅sylow0 hτ hτ0, sylow0 hτ hτ0⁆ ≤ Subgroup.zpowers (dBar hτ) :=
   commutator_le_of_card (Subgroup.zpowers_le.mpr (dBar_mem_sylow0 hτ hτ0))
-    (fun _ hx _ hz => mul_comm_of_mem_zpowers (commute_dBar_of_mem_sylow0 hτ hτ0 hx) hz)
+    (fun _ hx _ hz => Sec11.Item1133Proof.commute_of_mem_zpowers (commute_dBar_of_mem_sylow0 hτ hτ0 hx) hz)
     (by
       rw [Nat.card_zpowers]
       exact orderOf_eq_prime (dBar_pow_three hτ) (dBar_ne_one hτ hτ1))
@@ -447,7 +403,7 @@ theorem commutator_sylow0_le : ⁅sylow0 hτ hτ0, sylow0 hτ hτ0⁆ ≤ Subgro
 
 theorem sBar_mem_normalizer_sylow0 :
     (sBar : PGL3 K) ∈ Subgroup.normalizer ((sylow0 hτ hτ0 : Subgroup (PGL3 K)) : Set (PGL3 K)) := by
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   have hle : sylow0 hτ hτ0 ≤ (sylow0 hτ hτ0).comap (MulAut.conj (sBar : PGL3 K)).toMonoidHom := by
     refine sup_le (sup_le (Subgroup.zpowers_le.mpr ?_) (Subgroup.zpowers_le.mpr ?_))
       (Subgroup.zpowers_le.mpr ?_)
@@ -471,7 +427,7 @@ theorem sBar_conj_inv_of_mem_commutator {z : PGL3 K} (hz : z ∈ ⁅sylow0 hτ h
 include hτ1 in
 theorem commute_of_mem_commutator_sylow0 {z x : PGL3 K}
     (hz : z ∈ ⁅sylow0 hτ hτ0, sylow0 hτ hτ0⁆) (hx : x ∈ sylow0 hτ hτ0) : x * z = z * x :=
-  mul_comm_of_mem_zpowers (commute_dBar_of_mem_sylow0 hτ hτ0 hx)
+  Sec11.Item1133Proof.commute_of_mem_zpowers (commute_dBar_of_mem_sylow0 hτ hτ0 hx)
     (commutator_sylow0_le hτ hτ0 hτ1 hz)
 
 end Group

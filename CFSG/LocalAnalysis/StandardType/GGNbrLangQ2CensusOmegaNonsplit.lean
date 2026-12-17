@@ -15,82 +15,6 @@ open CFSG.LocalAnalysis.GLTheoremA (canonLabel)
 open CFSG.LocalAnalysis.GLTheoremA.Y10F
 
 
-private theorem q2cON_false_of_orthogonal_label_iso_A {d n : ℕ} (hd : 3 ≤ d) (hd4 : d ≠ 4)
-    (lab : LargeEvenLabel)
-    (hdisj : ((((lab.tag = .D ∨ lab.tag = .twD) ∧ 4 ≤ lab.rank) ∨
-        (lab.tag = .A ∧ lab.rank = 1)) ∨
-        (lab.tag = .A ∧ lab.rank = 3) ∨
-        (lab.tag = .twA ∧ lab.rank = 3)))
-    (hiso : GGLabelIso (⟨.A, d - 1, n⟩ : LargeEvenLabel) lab) : False := by
-  obtain ⟨tag, rank, nn⟩ := lab
-  have hcanon :=
-    CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.canonLabel_eq_of_ggLabelIso hiso
-  dsimp only [LargeEvenLabel.tag, LargeEvenLabel.rank] at hcanon hdisj
-  rcases hdisj with hD | hAtail
-  · rcases hD with ⟨hD, hr⟩ | ⟨hA1, hr⟩
-    · rcases hD with hD | hD
-      · change tag = .D at hD
-        cases hD
-        change 4 ≤ rank at hr
-        have hr3 : rank ≠ 3 := by omega
-        have htag := congrArg LargeEvenLabel.tag hcanon
-        simp [canonLabel, hr3] at htag
-      · change tag = .twD at hD
-        cases hD
-        change 4 ≤ rank at hr
-        have hr3 : rank ≠ 3 := by omega
-        have hr2 : rank ≠ 2 := by omega
-        have htag := congrArg LargeEvenLabel.tag hcanon
-        simp [canonLabel, hr3, hr2] at htag
-    · change tag = .A at hA1
-      cases hA1
-      change rank = 1 at hr
-      have hrank := congrArg LargeEvenLabel.rank hcanon
-      simp [canonLabel] at hrank
-      omega
-  · rcases hAtail with ⟨hA3, hr⟩ | ⟨hAtwA3, hr⟩
-    · change tag = .A at hA3
-      cases hA3
-      change rank = 3 at hr
-      have hrank := congrArg LargeEvenLabel.rank hcanon
-      simp [canonLabel] at hrank
-      omega
-    · change tag = .twA at hAtwA3
-      cases hAtwA3
-      have htag := congrArg LargeEvenLabel.tag hcanon
-      simp [canonLabel] at htag
-
-private theorem q2cON_ggHasLabel_linear_of_supplied
-    {C K : Type} [Group C] [Field K] [Finite K] {d n : ℕ} (hd1 : 1 ≤ d)
-    (hK : Nat.card K = 2 ^ n)
-    (θ : C ⧸ Subgroup.center C ≃* LargeEvenProj (LargeEvenSLGroup (Fin d) K)) :
-    GGHasLabel (⟨.A, d - 1, n⟩ : LargeEvenLabel) (C ⧸ Subgroup.center C) := by
-  refine ⟨K, inferInstance, inferInstance, hK, ?_⟩
-  have hd1' : d - 1 + 1 = d := Nat.sub_add_cancel hd1
-  refine ⟨?_⟩
-  rw [hd1']
-  exact θ
-
-private theorem q2cON_false_of_fixed_orthogonal_block_label
-    {G ι F K : Type} [Group G] [Fintype ι] [DecidableEq ι] [Field F] [Finite F] [CharP F 2]
-    [Field K] [Finite K]
-    {Fε : Subgroup G} (Φ : QuadraticForm F (ι → F))
-    (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate)
-    (e : ↥Fε ≃* ↥(StatedOmega ⇑Φ)) {C : Subgroup G} (hC : CFSG.Assembly.IsComponentOf C Fε)
-    {d m : ℕ} (hd : 3 ≤ d) (hd4 : d ≠ 4)
-    (hK : Nat.card K = 2 ^ m)
-    (hlam : LargeEvenInLambda2 (⟨.A, d - 1, m⟩ : LargeEvenLabel))
-    (θ : ↥C ⧸ Subgroup.center ↥C ≃*
-      LargeEvenProj (LargeEvenSLGroup (Fin d) K)) : False := by
-  obtain ⟨lab, hlab, hdisj⟩ := exists_label_of_isComponentOf_iso_statedOmega Φ hΦ e hC
-  have hlabData := CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.ggHasLabel_of_hasLabel hlab
-  have hhasLab : GGHasLabel lab (↥C ⧸ Subgroup.center ↥C) := hlabData.2.2
-  have hhasA : GGHasLabel (⟨.A, d - 1, m⟩ : LargeEvenLabel)
-      (↥C ⧸ Subgroup.center ↥C) := q2cON_ggHasLabel_linear_of_supplied (by omega) hK θ
-  have hiso : GGLabelIso (⟨.A, d - 1, m⟩ : LargeEvenLabel) lab :=
-    ggLabelRigidInput_holds _ _ _ hlam hlabData.1 hhasA hhasLab
-  exact q2cON_false_of_orthogonal_label_iso_A hd hd4 lab hdisj hiso
-
 private theorem q2cON_no_dual_pair
     {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] [Fintype F] [CharP F 2]
     (Φ : QuadraticForm F (ι → F)) (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate)
@@ -195,8 +119,8 @@ theorem q2cON_nonsplit {ι F K : Type} [Fintype ι] [DecidableEq ι] [Field F] [
       (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Φ))
       (Algebra.adjoin F (Units.val '' ({b} : Set (GL ι F)))) ε := hPprim ε hεP
   let G : Matrix ι ι F := LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Φ)
-  have hG : IsUnit G.det := CFSG.StandardType.TableC.polarGram_isUnit_det Φ hΦ
-  have hGt : Matrix.transpose G = G := CFSG.StandardType.TableC.polarGram_transpose Φ
+  have hG : IsUnit G.det := polarGram_isUnit_det Φ hΦ
+  have hGt : Matrix.transpose G = G := nbrpom_polar_matrix_transpose_eq Φ
   have hS : ∀ s' ∈ ({b} : Set (GL ι F)), ∀ s'' ∈ ({b} : Set (GL ι F)), Commute s' s'' := by
     intro s' hs' s'' hs''
     rw [Set.mem_singleton_iff] at hs' hs''
@@ -207,8 +131,8 @@ theorem q2cON_nonsplit {ι F K : Type} [Fintype ι] [DecidableEq ι] [Field F] [
     rw [Set.mem_singleton_iff] at hs'
     subst hs'
     have hg : ∀ v : ι → F, Φ (Matrix.mulVec (b : Matrix ι ι F) v) = Φ v :=
-      fun v => CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.isometry_of_mem_statedOmega
-        (f := ⇑Φ) hb v
+      fun v => LieType.Steinberg.preserves_of_mem_statedOmega
+        (Q₀ := ⇑Φ) hb v
     have h := CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.gram_invariant (Q := Φ) hg
     simpa [G, Matrix.map_id,
       CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.polarGram_eq_toMatrix₂'] using h

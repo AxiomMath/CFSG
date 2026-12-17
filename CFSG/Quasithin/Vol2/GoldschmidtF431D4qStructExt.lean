@@ -138,8 +138,6 @@ namespace CFSG.Quasithin.H13.F431.LieAmalgamExt
 
 variable {D : Type} [Group D] (A : LieAmalgamExt D)
 
-theorem K_le_Mbar : A.K ≤ A.Mbar := sup_le inf_le_left inf_le_left
-
 theorem N1_eq : A.N1 = A.K ⊓ autStab A.P1 :=
   le_antisymm (le_inf A.N1_le_K inf_le_right)
     (inf_le_inf_right _ A.K_le_Mbar)

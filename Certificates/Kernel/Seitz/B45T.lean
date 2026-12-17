@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.Seitz.B45
 public import CFSG.Certificates.Kernel.Common.Each
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -97,11 +99,6 @@ theorem mtB_eqF (P : Nat → Nat) (i j : Nat) : mtB P i j = mtBF P i j := by
   · rw [ite_eq_right hi, show Nat.blt (256 * i + j) 65536 = false from
       Bool.eq_false_iff.2 (fun h => hi (by simpa using h))]
 
-theorem natBeq_eqF (a b : Nat) : (a == b) = Nat.beq a b := by
-  cases h : Nat.beq a b
-  · simp [Nat.ne_of_beq_eq_false h]
-  · simp [Nat.eq_of_beq_eq_true h]
-
 theorem boolBeq_eqF (a b : Bool) : (a == b) = bEqB a b := by
   cases a <;> cases b <;> rfl
 
@@ -119,7 +116,7 @@ theorem boolBeq_eqF (a b : Bool) : (a == b) = bEqB a b := by
 
 theorem tabK_eqF : tabK = tabKF := by
   unfold tabKF tabK labT isUT mtT invT laddT rsT uB laddB
-  simp only [natBeq_eqF, boolBeq_eqF, vB_eqF, mtB_eqF, rsB_eqF]
+  simp only [CFSG.KC.NatBuckets.beqN, boolBeq_eqF, vB_eqF, mtB_eqF, rsB_eqF]
 
 theorem k_tabF : tabKF = true := by decide +kernel
 

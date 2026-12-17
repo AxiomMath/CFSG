@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Asc77.AscT3CIIX
 public import CFSG.ClassicalInvolution.Asc77.AscT3CIIHexStmt
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameData
 public import CFSG.ClassicalInvolution.Asc77.AscT3CLateCfg
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -15,15 +18,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem eq_one_or_eq_of_mem_zpowers {z x : G} (hz : z * z = 1)
-    (hx : x ∈ Subgroup.zpowers z) : x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  obtain ⟨n, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul, zpow_two, hz, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, zpow_two, hz, one_zpow, one_mul]
 
 section Commute
 
@@ -138,30 +132,6 @@ section Main
 variable [Finite G] {p f : ℕ} [Fact p.Prime] {K K' J : Subgroup G} {S : Sylow 2 G}
   {R R' W V : Subgroup G} {z t : G}
 
-omit [Finite G] in
-theorem le_normalizer_of_commutes {X B : Subgroup G} (h : ∀ x ∈ X, ∀ y ∈ B, x * y = y * x) :
-    X ≤ Subgroup.normalizer (B : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have hx' : ∀ y ∈ B, x⁻¹ * y * x = y := fun y hy => by
-    calc x⁻¹ * y * x = x⁻¹ * (y * x) := by group
-      _ = x⁻¹ * (x * y) := by rw [h x hx y hy]
-      _ = y := by group
-  have hx'' : ∀ y ∈ B, x * y * x⁻¹ = y := fun y hy => by
-    calc x * y * x⁻¹ = y * x * x⁻¹ := by rw [h x hx y hy]
-      _ = y := by group
-  constructor
-  · intro hy
-    rw [hx'' y hy]
-    exact hy
-  · intro hy
-    have := hx' _ hy
-    have e : x⁻¹ * (x * y * x⁻¹) * x = y := by group
-    rw [e] at this
-    rw [this]
-    exact hy
-
 theorem mul_self_eq_one_of_card_zpowers_le_two {x : G} (h : Nat.card (Subgroup.zpowers x) ≤ 2) :
     x * x = 1 := by
   rw [Nat.card_zpowers] at h
@@ -202,9 +172,9 @@ theorem Std20.concl20_4_of_98 (d : Std20 p f K K' J S R R' W V z t)
   have hAS : A ≤ (S : Subgroup G) := fun x hx => hx.1
   have hA'S : A' ≤ (S : Subgroup G) :=
     (show A' ≤ W ⊔ A from hWA ▸ le_sup_right).trans (sup_le d.hWS hAS)
-  have hA'W : A' ≤ Subgroup.normalizer (W : Set G) := le_normalizer_of_commutes hcomm'
+  have hA'W : A' ≤ Subgroup.normalizer (W : Set G) := q_normalizes_of_comm hcomm'
   have hJWK : W ⊓ J ≤ Subgroup.normalizer ((W ⊓ K : Subgroup G) : Set G) :=
-    le_normalizer_of_commutes fun x hx y hy => hWc x hx.1 y hy.1
+    q_normalizes_of_comm fun x hx y hy => hWc x hx.1 y hy.1
   have hzA : z ∈ A := d.z_mem_cent
   have hzpA : Subgroup.zpowers z ≤ A := Subgroup.zpowers_le.mpr hzA
   have hle : A ≤ centralizerModOdd A J ⊔ Subgroup.zpowers z := by
@@ -300,7 +270,7 @@ theorem Std20.concl20_4_of_98 (d : Std20 p f K K' J S R R' W V z t)
   refine ⟨le_antisymm hle (sup_le (fun x hx => hx.1) hzpA), ?_⟩
   rw [Subgroup.disjoint_def]
   intro x hxJ hxz
-  rcases eq_one_or_eq_of_mem_zpowers hzK.sq hxz with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hzK.sq hxz with h | h
   · exact h
   · exfalso
     subst h

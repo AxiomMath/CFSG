@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.OffenderBasic
 public import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.CommLemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -399,16 +400,12 @@ theorem card_sup_mul_card_inf_of_normalizes {K L : Subgroup G}
   ring
 
 omit [Finite V] in
-theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a; decide
-
-omit [Finite V] in
 theorem hyperplane_of_functional (f : Module.Dual (ZMod 2) V) :
     ∀ c ∈ U, c ∉ U ⊓ LinearMap.ker f →
       U ≤ (U ⊓ LinearMap.ker f) ⊔ Submodule.span (ZMod 2) {c} := by
   intro c hc hcn y hy
   have hfc : f c = 1 := by
-    rcases zmod_two_cases (f c) with h | h
+    rcases zmod2_cases (f c) with h | h
     · exact absurd ⟨hc, h⟩ hcn
     · exact h
   have h1 : y - f y • c ∈ U ⊓ LinearMap.ker f := by
@@ -427,12 +424,12 @@ theorem two_hyperplanes (hXU : X ≤ U) {v : V} (hv : v ∈ U) (hvX : v ∉ X)
       (∀ c ∈ U, c ∉ H1 → U ≤ H1 ⊔ Submodule.span (ZMod 2) {c}) ∧
       (∀ c ∈ U, c ∉ H2 → U ≤ H2 ⊔ Submodule.span (ZMod 2) {c}) ∧
       (∃ x ∈ H1, x ∉ H2) ∧ (∃ x ∈ H2, x ∉ H1) := by
-  obtain ⟨u, huU, hu⟩ := IsConcreteLE.not_le_iff_exists.mp hcod
+  obtain ⟨u, huU, hu⟩ := not_le_iff_exists_mem_notMem.mp hcod
   have hvu : v ∉ X ⊔ Submodule.span (ZMod 2) {u} := by
     intro h
     obtain ⟨x, hx, y, hy, hxy⟩ := Submodule.mem_sup.mp h
     obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hy
-    rcases zmod_two_cases a with rfl | rfl
+    rcases zmod2_cases a with rfl | rfl
     · simp at hxy
       exact hvX (hxy ▸ hx)
     · simp at hxy

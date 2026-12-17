@@ -8,6 +8,11 @@ public import CFSG.Sporadic.Schreier.M23
 public import CFSG.Sporadic.Schreier.MathieuOddCore
 public import CFSG.Sporadic.SmallOddCore.J2
 public import CFSG.Sporadic.SmallOddCore.J3Aut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -24,7 +29,7 @@ theorem kaAll_of_M11
     (hα1 : α ≠ 1) : KAAll α := by
   obtain ⟨e⟩ := hYs
   have hc : Nat.card Y = 7920 :=
-    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Schreier.m11_card
+    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Mathieu.card_M11
   have hY : OddCoreAut Y := fun X _ _ S _ hS hC t ht => by
     obtain ⟨ψ⟩ := hS
     exact CFSG.Sporadic.Schreier.ctuc_mathieu_almost_simple_involution_centralizer_odd_core_trivial
@@ -34,7 +39,7 @@ theorem kaAll_of_M11
   have hOutCyc : KAOutCyc Y :=
     kaOutCyc_of_mulEquiv e.symm (kaOutCyc_of_card_outer_le_four (le_trans hcard (by norm_num)))
   have hOut : OutAbelian Y := outAbelian_of_mulEquiv e.symm (outAbelian_of_outer_comm hcomm)
-  exact kaAll_of_oddCore_aut hs (exists_noncomm_of_simple_of_not_prime hs (by rw [hc]; norm_num))
+  exact kaAll_of_oddCore_aut hs (nonab_of_simple hs (by rw [hc]; norm_num))
     hY hOutCyc hOut hα2 hα1
 
 theorem kaAll_of_M12
@@ -43,7 +48,7 @@ theorem kaAll_of_M12
     (hα1 : α ≠ 1) : KAAll α := by
   obtain ⟨e⟩ := hYs
   have hc : Nat.card Y = 95040 :=
-    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Schreier.m12_card
+    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Mathieu.card_M12
   have hY : OddCoreAut Y := fun X _ _ S _ hS hC t ht => by
     obtain ⟨ψ⟩ := hS
     exact CFSG.Sporadic.Schreier.ctuc_mathieu_almost_simple_involution_centralizer_odd_core_trivial
@@ -53,7 +58,7 @@ theorem kaAll_of_M12
   have hOutCyc : KAOutCyc Y :=
     kaOutCyc_of_mulEquiv e.symm (kaOutCyc_of_card_outer_le_four (le_trans hcard (by norm_num)))
   have hOut : OutAbelian Y := outAbelian_of_mulEquiv e.symm (outAbelian_of_outer_comm hcomm)
-  exact kaAll_of_oddCore_aut hs (exists_noncomm_of_simple_of_not_prime hs (by rw [hc]; norm_num))
+  exact kaAll_of_oddCore_aut hs (nonab_of_simple hs (by rw [hc]; norm_num))
     hY hOutCyc hOut hα2 hα1
 
 theorem kaAll_of_M22
@@ -62,7 +67,7 @@ theorem kaAll_of_M22
     (hα1 : α ≠ 1) : KAAll α := by
   obtain ⟨e⟩ := hYs
   have hc : Nat.card Y = 443520 :=
-    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Schreier.m22_card
+    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Mathieu.card_M22
   have hY : OddCoreAut Y := fun X _ _ S _ hS hC t ht => by
     obtain ⟨ψ⟩ := hS
     exact CFSG.Sporadic.Schreier.ctuc_mathieu_almost_simple_involution_centralizer_odd_core_trivial
@@ -72,7 +77,7 @@ theorem kaAll_of_M22
   have hOutCyc : KAOutCyc Y :=
     kaOutCyc_of_mulEquiv e.symm (kaOutCyc_of_card_outer_le_four (le_trans hcard (by norm_num)))
   have hOut : OutAbelian Y := outAbelian_of_mulEquiv e.symm (outAbelian_of_outer_comm hcomm)
-  exact kaAll_of_oddCore_aut hs (exists_noncomm_of_simple_of_not_prime hs (by rw [hc]; norm_num))
+  exact kaAll_of_oddCore_aut hs (nonab_of_simple hs (by rw [hc]; norm_num))
     hY hOutCyc hOut hα2 hα1
 
 theorem kaAll_of_M23
@@ -91,7 +96,7 @@ theorem kaAll_of_M23
   have hOutCyc : KAOutCyc Y :=
     kaOutCyc_of_mulEquiv e.symm (kaOutCyc_of_card_outer_le_four (le_trans hcard (by norm_num)))
   have hOut : OutAbelian Y := outAbelian_of_mulEquiv e.symm (outAbelian_of_outer_comm hcomm)
-  exact kaAll_of_oddCore_aut hs (exists_noncomm_of_simple_of_not_prime hs (by rw [hc]; norm_num))
+  exact kaAll_of_oddCore_aut hs (nonab_of_simple hs (by rw [hc]; norm_num))
     hY hOutCyc hOut hα2 hα1
 
 theorem kaAll_of_J1
@@ -102,10 +107,10 @@ theorem kaAll_of_J1
   have hc : Nat.card Y = 175560 :=
     (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.J1.card_J1
   have hna : ∃ a b : Y, a * b ≠ b * a :=
-    exists_noncomm_of_simple_of_not_prime hs (by rw [hc]; norm_num)
+    nonab_of_simple hs (by rw [hc]; norm_num)
   have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
-    conj_injective_of_center_eq_bot
-      (CFSG.GH74.GLS.Stage2.Bender.Thm2.P911.center_eq_bot_of_simple hs hna)
+    conj_inj_of_center_bot
+      (center_eq_bot_of_simple' hs hna)
   have hinnerT : ∀ φ : MulAut NativeSporadic.J1, ∃ g : NativeSporadic.J1, φ = MulAut.conj g :=
     CFSG.Sporadic.Schreier.at_j1_schreier.2.1
   have hinner : ∀ φ : MulAut Y, ∃ g : Y, φ = MulAut.conj g := fun φ =>
@@ -133,7 +138,7 @@ theorem kaAll_of_J2
   have hOutCyc : KAOutCyc Y :=
     kaOutCyc_of_mulEquiv e.symm (kaOutCyc_of_card_outer_le_four (le_trans hcard (by norm_num)))
   have hOut : OutAbelian Y := outAbelian_of_mulEquiv e.symm (outAbelian_of_outer_comm hcomm)
-  exact kaAll_of_oddCore_aut hs (exists_noncomm_of_simple_of_not_prime hs (by rw [hc]; norm_num))
+  exact kaAll_of_oddCore_aut hs (nonab_of_simple hs (by rw [hc]; norm_num))
     hY hOutCyc hOut hα2 hα1
 
 theorem kaAll_of_J3
@@ -154,9 +159,9 @@ theorem kaAll_of_J3
   have hOutCyc : KAOutCyc Y :=
     kaOutCyc_of_mulEquiv e'.symm (kaOutCyc_of_card_outer_le_four hcard4)
   have hcomm : IsMulCommutative (Outer CFSG.Sporadic.Schreier.j3P) :=
-    CFSG.ComponentClassification.CatalogueSchreierAlternating.commutative_of_card_le_four hcard4
+    commutative_of_card_le_four hcard4
   have hOut : OutAbelian Y := outAbelian_of_mulEquiv e'.symm (outAbelian_of_outer_comm hcomm)
-  exact kaAll_of_oddCore_aut hs (exists_noncomm_of_simple_of_not_prime hs (by rw [hc]; norm_num))
+  exact kaAll_of_oddCore_aut hs (nonab_of_simple hs (by rw [hc]; norm_num))
     hY hOutCyc hOut hα2 hα1
 
 theorem kay_Spor :

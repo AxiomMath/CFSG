@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec3Lem838KG
 public import CFSG.Quasithin.Background.PSL2TwoNilpotent
 public import CFSG.Quasithin.H13.NParamRootFourLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -43,14 +45,6 @@ theorem le_normalizer_map_comap {N : Subgroup G} {Q : Type*} [Group Q] (A : ↥N
       rw [hye]
       group
 
-theorem range_conj_normal (Q : Type*) [Group Q] : (MulAut.conj : Q →* MulAut Q).range.Normal := by
-  refine ⟨fun x hx f => ?_⟩
-  obtain ⟨k, rfl⟩ := hx
-  refine ⟨f k, ?_⟩
-  ext y
-  change f k * y * (f k)⁻¹ = f (k * f⁻¹ y * k⁻¹)
-  rw [map_mul, map_mul, map_inv, MulAut.apply_inv_self]
-
 omit [Finite G] in
 theorem quotConj_mem_range {K I : Subgroup G} (hOut : OutIsTwoGroup (↥K ⧸ CFSG.pCore 2 ↥K))
     (hIK : I ≤ Subgroup.normalizer (K : Set G)) (hI : twoResidual I = I)
@@ -61,7 +55,7 @@ theorem quotConj_mem_range {K I : Subgroup G} (hOut : OutIsTwoGroup (↥K ⧸ CF
     with hN₀
   have hle : I ≤ N₀ := by
     refine le_of_pow_mem_of_twoResidual_eq hI
-      (hIK.trans (le_normalizer_map_comap _ (range_conj_normal _))) fun y hy => ?_
+      (hIK.trans (le_normalizer_map_comap _ (normal_range_conj _))) fun y hy => ?_
     obtain ⟨k, hk⟩ := hOut (quotConj K ⟨y, hIK hy⟩)
     have hmem : (⟨y, hIK hy⟩ : ↥(Subgroup.normalizer (K : Set G))) ^ 2 ^ k ∈
         Inn.comap (quotConj K) := by
@@ -82,20 +76,6 @@ theorem mem_projQ {K I : Subgroup G} {x : ↥K ⧸ CFSG.pCore 2 ↥K} :
       quotConj K g = MulAut.conj x := by
   simp only [projQ, Subgroup.mem_comap, Subgroup.mem_map, Subgroup.mem_subgroupOf]
 
-theorem conj_injective_of_center_eq_bot {Q : Type*} [Group Q] (hcen : Subgroup.center Q = ⊥) :
-    Function.Injective (MulAut.conj : Q →* MulAut Q) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hxc : x ∈ Subgroup.center Q := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have := congrArg (fun φ : MulAut Q => φ y) hx
-    change x * y * x⁻¹ = y at this
-    calc y * x = x * y * x⁻¹ * x := by rw [this]
-      _ = x * y := by group
-  rw [hcen, Subgroup.mem_bot] at hxc
-  exact hxc
-
 omit [Finite G] in
 theorem map_conj_projQ {K I : Subgroup G} (hOut : OutIsTwoGroup (↥K ⧸ CFSG.pCore 2 ↥K))
     (hIK : I ≤ Subgroup.normalizer (K : Set G)) (hI : twoResidual I = I) :
@@ -112,7 +92,7 @@ theorem card_projQ_dvd {K I : Subgroup G} (hOut : OutIsTwoGroup (↥K ⧸ CFSG.p
     Nat.card (projQ K I) ∣ Nat.card I := by
   have h1 : Nat.card ↥((projQ K I).map MulAut.conj) = Nat.card (projQ K I) :=
     (Nat.card_congr ((projQ K I).equivMapOfInjective MulAut.conj
-      (conj_injective_of_center_eq_bot hcen)).toEquiv).symm
+      (conj_injective_of_center_bot hcen)).toEquiv).symm
   rw [map_conj_projQ hOut hIK hI] at h1
   rw [← h1]
   refine (Subgroup.card_map_dvd _ _).trans ?_
@@ -147,11 +127,6 @@ theorem le_normalizer_projQ {K I S : Subgroup G} (hSK : S ≤ K)
   rw [e] at this
   simpa [mul_assoc] using this
 
-theorem twoNilpotent_of_isPGroup {A : Type*} [Group A] (h : IsPGroup 2 A) : TwoNilpotent A := by
-  refine ⟨⊥, inferInstance, by rw [Subgroup.card_bot]; exact odd_one, fun a => ?_⟩
-  obtain ⟨k, hk⟩ := h a
-  exact ⟨k, by rw [hk]; exact Subgroup.one_mem _⟩
-
 omit [Finite G] in
 theorem quotConj_eq_one_of_twoNilpotent {K I : Subgroup G}
     (hOut : OutIsTwoGroup (↥K ⧸ CFSG.pCore 2 ↥K))
@@ -160,7 +135,7 @@ theorem quotConj_eq_one_of_twoNilpotent {K I : Subgroup G}
     (hnil : TwoNilpotent ↥(projQ K I)) (g : ↥(Subgroup.normalizer (K : Set G)))
     (hg : (g : G) ∈ I) {n : ℕ} (hgn : (g : G) ^ 2 ^ n = 1) : quotConj K g = 1 := by
   obtain ⟨O, hO, hodd, h2⟩ := hnil
-  have hinj := conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   let O' : Subgroup (↥K ⧸ CFSG.pCore 2 ↥K) := O.map (projQ K I).subtype
   have hrep : ∀ h : ↥(Subgroup.normalizer (K : Set G)), (h : G) ∈ I →
       ∃ y ∈ projQ K I, quotConj K h = MulAut.conj y := by

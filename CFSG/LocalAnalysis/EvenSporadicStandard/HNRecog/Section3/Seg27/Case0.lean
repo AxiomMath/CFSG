@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Seg27.Stab8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -33,7 +34,7 @@ theorem seg27_case0 {S₀ S₁ X₀ X₁ : Subgroup (Equiv.Perm (Fin 8))} {p₀ 
     · exact le_trans inf_le_left hS₁
     · exact inf_le_right
     · exact le_trans inf_le_left (seg27_le_pairStab h₁ hX₁ hcS₁)
-  have hmul := seg27_card_mul_card_le hle₀ hle₁
+  have hmul := gzNo_card_mul_le hle₀ hle₁
   rw [hSt₀, hSt₁] at hmul
   have hk : 2 ≤ Nat.card ((S₀ ⊓ seg27PairStab p₁ q₁) ⊓ (S₁ ⊓ seg27PairStab p₀ q₀) :
       Subgroup (Equiv.Perm (Fin 8))) := by

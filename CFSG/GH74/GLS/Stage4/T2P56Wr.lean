@@ -431,7 +431,7 @@ theorem hasWreathedSylow_of_data {T : Subgroup Y} {z u a w h : Y}
       exact fun h => hne (le_antisymm hRP h)
     have h' := hnc _ hlt
     rw [← Subgroup.subgroupOf_normalizer_eq hRP] at h'
-    obtain ⟨g, hgN, hgR⟩ := IsConcreteLE.exists_of_lt h'
+    obtain ⟨g, hgN, hgR⟩ := exists_mem_notMem_of_lt h'
     rw [Subgroup.mem_subgroupOf] at hgN hgR
     set g' : Y := (g : Y) with hg'
     have hgP : g' ∈ (P : Subgroup Y) := g.2

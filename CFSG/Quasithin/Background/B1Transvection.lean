@@ -4,6 +4,7 @@ import CFSG.GroupTheory.KleinFourAutomorphism
 public import CFSG.Open.LocalVocabulary
 public import CFSG.Quasithin.Background.B1Coprime
 public import CFSG.Quasithin.Background.B1Restrict
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -953,7 +954,7 @@ theorem isKleinFour_of_card_four (hV : ∀ v : V, v ^ 2 = 1) {W : Subgroup V}
 theorem card_mulAut_of_card_four (hV : ∀ v : V, v ^ 2 = 1) {W : Subgroup V}
     (h4 : Nat.card W = 4) : Nat.card (MulAut W) = 6 := by
   have := isKleinFour_of_card_four hV h4
-  exact CFSG.kleinFour_automorphism_card W
+  exact kleinFourAut_card W
 
 theorem solvable_of_le {J J' : Subgroup (MulAut V)} (h : J' ≤ J) (hJ : Group.IsSolvable ↥J) :
     Group.IsSolvable ↥J' :=
@@ -1105,7 +1106,7 @@ theorem transvection_structure_aux [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (n : �
         rw [h1]
         exact J1.mul_mem (Subgroup.subset_closure hconj) htJ1
       have hJ1st : J1 ≤ stabSub (commSub (⊤ : Subgroup V) (Subgroup.zpowers x)) :=
-        le_stabSub_of_invariant fun g hg m hm => hJW g (hJ1J hg) m hm
+        le_stabSub_of_forall fun g hg m hm => hJW g (hJ1J hg) m hm
       have hJ1faith : J1 ⊓ centSub (commSub (⊤ : Subgroup V) (Subgroup.zpowers x)) = ⊥ := by
         refine (Subgroup.eq_bot_iff_forall _).2 fun g hg => MulEquiv.ext fun v => ?_
         have hv : v ∈ fixV (Subgroup.zpowers x) ⊔ commSub ⊤ (Subgroup.zpowers x) := by

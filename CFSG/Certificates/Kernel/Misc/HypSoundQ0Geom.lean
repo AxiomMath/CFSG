@@ -5,6 +5,7 @@ public import CFSG.Mathlib.Decide.Bounded
 public import CFSG.Certificates.Kernel.Misc.O73Defs
 public import CFSG.Certificates.Kernel.Spor.Loops
 public import Mathlib
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -23,7 +24,7 @@ private theorem uPts_eq_uPtsLit : uPts () = uPtsLit.toArray := by
 
 private theorem uPts_getElem! (i : Nat) : (uPts ())[i]! = uPtsLit.getD i 0 := by
   rw [uPts_eq_uPtsLit]
-  exact list_toArray_getElem! uPtsLit i
+  exact arr_get uPtsLit i
 
 private theorem mem_uPts_toList {c : Nat} :
     c ∈ (uPts ()).toList ↔ c < 4096 ∧ isPt c = true := by

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Proving.Fi22AutTables
 public import CFSG.HardMathSupport.Solomon.Coordinator.SporOrders
 public import CFSG.HardMathSupport.Timmesfeld.Proving.SporadicOuterLeTwo
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -30,7 +31,7 @@ theorem fi22Catalogue_isSimpleGroup :
     IsSimpleGroup (TauCeti.CFSGIndex.sporadic TauCeti.SporadicName.Fi22).Group := by
   have : IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .Fi22) :=
     CFSG.Sporadic.Fi22.isSimpleGroup_Fi22
-  exact (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Fi22).some.symm.isSimpleGroup
+  exact (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Fi22).some.symm.isSimpleGroup
 
 theorem i271Fi22Aut_holds : I271Fi22Aut :=
   CFSG.HardMathSupport.Solomon.Proving.i271Fi22Aut_of_tables

@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87TwoCov
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L34Idx
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FU4ThreeProof
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87BadSL3
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -14,32 +15,10 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.S
 
 section Transport
 
-private theorem l31f_isL2_of_equiv {Y T : Type} [Group Y] [Group T] (e : Y ≃* T) {P : ℕ → Prop}
-    (h : IVK.IsL2 Y P) : IVK.IsL2 T P := by
-  obtain ⟨F, hF, hFin, hP, ⟨f⟩⟩ := h
-  exact ⟨F, hF, hFin, hP, ⟨e.symm.trans f⟩⟩
-
 private theorem l31f_isSection_of_equiv_left {Y T B : Type} [Group Y] [Group T] [Group B]
     (e : Y ≃* T) (h : IsSection Y B) : IsSection T B := by
   obtain ⟨U, φ, hφ⟩ := h
   exact ⟨U, e.toMonoidHom.comp φ, e.surjective.comp hφ⟩
-
-theorem l31f_kindFactorAll_of_equiv {k : Kind} {Y T : Type} [Group Y] [Group T] (e : Y ≃* T)
-    (h : KindFactorAll k Y) : KindFactorAll k T := by
-  cases k with
-  | g2 => exact l31f_isL2_of_equiv (P := fun r => Odd r ∧ 5 ≤ r) e h
-  | psp4 => exact l31f_isL2_of_equiv (P := fun r => Odd r ∧ 5 ≤ r) e h
-  | m12 => exact l31f_isL2_of_equiv (P := fun r => Odd r ∧ 5 ≤ r) e h
-  | l4 ε =>
-    rcases h with h | h
-    · exact Or.inl (l31f_isL2_of_equiv (P := fun r => Odd r ∧ 5 ≤ r) e h)
-    · exact Or.inr (l31f_isSection_of_equiv_left e h)
-  | mcl =>
-    obtain ⟨n, h1, h2, h3⟩ := h
-    exact ⟨n, h1, h2, l31f_isSection_of_equiv_left e h3⟩
-  | ly =>
-    obtain ⟨n, h1, h2, h3⟩ := h
-    exact ⟨n, h1, h2, l31f_isSection_of_equiv_left e h3⟩
 
 end Transport
 
@@ -82,7 +61,7 @@ theorem l31f_not_kindFactorAll_psl3 (k : Kind) {Y : Type}
       omega
     intro h
     exact not_kindFactorAll hp2 (involved_qdSL_projectiveSL3 (p := p))
-      (not_card_dvd_factorial_projectiveSL3 hFodd h3) (l31f_kindFactorAll_of_equiv e h)
+      (not_card_dvd_factorial_projectiveSL3 hFodd h3) (Ivk8.EL3.kindFactorAll_of_equiv e h)
   · obtain ⟨rfl, rfl⟩ := l31f_eq_two_two_of_pow_eq_four hp hf h4
     have : Finite Y := Finite.of_equiv _ e.symm.toEquiv
     exact not_kindFactorAll_l34 minIndexL34 k hL
@@ -136,7 +115,7 @@ section PSU3Main
 theorem l31f_not_kindFactorAll_psu3 (k : Kind) {Y : Type} [Group Y] {p f : ℕ}
     (hp : p.Prime) (hf : 1 ≤ f) (hq : Odd (p ^ f) ∨ p ^ f = 4)
     (hU : LieModel Y .PSU 3 p f) : ¬ KindFactorAll k Y := by
-  obtain ⟨-, K, _, _, hcard, ⟨e⟩⟩ := CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num) hU
+  obtain ⟨-, K, _, _, hcard, ⟨e⟩⟩ := LieModel.statedClassicalModel_of_ne_zero (by norm_num) hU
   have : Fact p.Prime := ⟨hp⟩
   have : CharP K p := CFSG.ClassicalGroups.Unitary.charP_of_card_sq hcard
   rcases hq with hodd | h4
@@ -145,13 +124,13 @@ theorem l31f_not_kindFactorAll_psu3 (k : Kind) {Y : Type} [Group Y] {p f : ℕ}
     · intro h
       exact not_kindFactorAll hp2 (involved_qdSL_statedProj_three hcard)
         (not_card_dvd_factorial_statedProj_three_odd hf hcard (Nat.odd_iff.mp hodd) h5)
-        (l31f_kindFactorAll_of_equiv e h)
+        (Ivk8.EL3.kindFactorAll_of_equiv e h)
     · have h3 : p ^ f = 3 := by
         have h2 : 2 ≤ p ^ f := le_trans hp.two_le (Nat.le_self_pow (by omega) p)
         have := Nat.odd_iff.mp hodd
         omega
       intro h
-      exact l31f_not_kindFactorAll_psu33 hcard h3 k (l31f_kindFactorAll_of_equiv e h)
+      exact l31f_not_kindFactorAll_psu33 hcard h3 k (Ivk8.EL3.kindFactorAll_of_equiv e h)
   · exact l31f_not_kindFactorAll_psu34 hp hf hcard h4 k e
 
 end PSU3Main

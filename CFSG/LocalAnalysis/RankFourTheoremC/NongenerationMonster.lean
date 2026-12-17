@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MonsterTargets
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.MonsterAmalgamCarrier
 import CFSG.GH74.Uniqueness.SU.SU1Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -21,14 +23,6 @@ open CFSG.Open CFSG.AGLEmbedding Subgroup
     ∃ i : TauCeti.CFSGIndex, Nonempty (K ⧸ center K ≃* i.Group) ∧ GL83Type24Source p i ∧
       (GL83OuterType24 p i ∨
         ∀ g ∈ (R : Subgroup X), g ^ p = 1 → g ∈ K ⊔ centralizer (K : Set X))
-
-theorem exists_mem_orderOf_eq_of_isPGroup_ne_bot {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] {A : Subgroup G} (hA : IsPGroup p A) (hne : A ≠ ⊥) :
-    ∃ a ∈ A, orderOf a = p := by
-  rcases hA.card_eq_or_dvd with h | h
-  · exact absurd (Subgroup.eq_bot_of_card_eq A h) hne
-  · obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p h
-    exact ⟨x, x.2, by rw [Subgroup.orderOf_coe, hx]⟩
 
 theorem eq_one_of_pPow_eq_one_of_not_dvd_natCard {G : Type*} [Group G] {p : ℕ} [Fact p.Prime]
     {Z : Subgroup G} (hZ : ¬ p ∣ Nat.card Z) {c : G} (hc : c ∈ Z) {m : ℕ}
@@ -113,7 +107,7 @@ theorem comap_normalizer_le_glbCore (R : Sylow p X) {K : Subgroup X} [K.Normal] 
     apply hQbot
     rw [← hQmap, h, Subgroup.map_bot]
   obtain ⟨s, hsQ, hso⟩ :=
-    exists_mem_orderOf_eq_of_isPGroup_ne_bot (S.isPGroup.to_le inf_le_right) hQne
+    rcn_exists_orderOf_eq (S.isPGroup.to_le inf_le_right) hQne
   have haord : orderOf (s : X) = p := by rw [Subgroup.orderOf_coe, hso]
   have hap : (s : X) ^ p = 1 := by rw [← haord]; exact pow_orderOf_eq_one _
   have hsK : (s : X) ∈ K := s.2
@@ -170,7 +164,7 @@ theorem le_glbCore_two_of_central_cover [Nontrivial M] (R : Sylow p X) {K : Subg
     K ≤ GLBCore p 2 (R : Subgroup X) := by
   set A : Subgroup X := (R : Subgroup X) ⊓ centralizer (K : Set X)
   have hAp : IsPGroup p A := R.isPGroup.to_inf_left
-  obtain ⟨z, hzA, hzo⟩ := exists_mem_orderOf_eq_of_isPGroup_ne_bot hAp hRK
+  obtain ⟨z, hzA, hzo⟩ := rcn_exists_orderOf_eq hAp hRK
   obtain ⟨hzR, hzC⟩ := Subgroup.mem_inf.1 hzA
   have hZ' : ¬ p ∣ Nat.card ρ.ker := by rw [hker]; exact hZ
   have hzK : z ∉ K := by

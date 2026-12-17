@@ -5,42 +5,17 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitSmallCentGrp
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupFactsAssembly
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitSmallCentA7
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
 namespace CFSG.ComponentClassification.FooteLit
 
 open CFSG Subgroup
-
-theorem map_centralizer_singleton {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (x : X) :
-    (centralizer ({x} : Set X)).map e.toMonoidHom = centralizer ({e x} : Set Y) := by
-  ext y
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    have hw' : w * x = x * w := mem_centralizer_singleton_iff.mp hw
-    refine mem_centralizer_singleton_iff.mpr ?_
-    change e w * e x = e x * e w
-    rw [← map_mul, ← map_mul, hw']
-  · intro hy
-    have hy' : y * e x = e x * y := mem_centralizer_singleton_iff.mp hy
-    refine ⟨e.symm y, mem_centralizer_singleton_iff.mpr ?_, e.apply_symm_apply y⟩
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply, hy']
-
-theorem eqLocus_conj_eq_centralizer {S : Type*} [Group S] (r : S) :
-    MonoidHom.eqLocus (MulAut.conj r).toMonoidHom (MonoidHom.id S) =
-      centralizer ({r} : Set S) := by
-  ext s
-  rw [mem_centralizer_singleton_iff]
-  show (MulAut.conj r) s = s ↔ s * r = r * s
-  rw [MulAut.conj_apply]
-  constructor
-  · intro h
-    calc s * r = r * s * r⁻¹ * r := by rw [h]
-      _ = r * s := by group
-  · intro h
-    rw [← h]
-    group
 
 theorem exists_d8_gens {X : Type*} [Group X] {H : Subgroup X} (ψ : DihedralGroup (2 ^ 2) ≃* H) :
     ∃ z u u' : X, z ∈ H ∧ u ∈ H ∧ u' ∈ H ∧ z ^ 2 = 1 ∧ z ≠ 1 ∧ u ^ 2 = 1 ∧ u ≠ 1 ∧
@@ -88,7 +63,7 @@ theorem kleinFour_of_pair {X : Type*} [Group X] [Finite X] {z u : X} (hz2 : z ^ 
       ∀ a ∈ zpowers z ⊔ zpowers u, ∀ b ∈ zpowers z ⊔ zpowers u, a * b = b * a := by
   have hV := isKleinFour_sup_zpowers hz2 hu2 hz1 hu1 huz hzu
   exact ⟨hV, hV.card_four, fun a ha b hb =>
-    commute_of_sq_eq_one (fun x hx => sq_eq_one_of_isKleinFour hV hx) ha hb⟩
+    commute_of_sq_eq_one (fun x hx => kleinFour_sq hV hx) ha hb⟩
 
 theorem iSup_eqLocus_eq_top_of_sylow_gen (hK : AschbacherKnownGroup.AschbacherKnownGroupFacts)
     {S : Type} [Group S] [Finite S] [IsSimpleGroup S] (hnc : ∃ a b : S, a * b ≠ b * a)
@@ -100,9 +75,9 @@ theorem iSup_eqLocus_eq_top_of_sylow_gen (hK : AschbacherKnownGroup.AschbacherKn
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite (MulAut S) := Finite.of_injective (fun σ : MulAut S => (σ : S → S))
     (fun a b h => MulEquiv.ext (congrFun h))
-  obtain ⟨-, hZ⟩ := open_isQuasisimple_of_isSimpleGroup hnc
+  obtain ⟨-, hZ⟩ := SeitzReduction.RankOne.isQuasisimple_and_center_eq_bot_of_isSimpleGroup hnc
   set c : S →* MulAut S := MulAut.conj with hc
-  have hcinj : Function.Injective c := injective_mulAut_conj hZ
+  have hcinj : Function.Injective c := conj_injective_of_center_bot hZ
   obtain ⟨P, ⟨eP⟩⟩ := hTiso
   obtain ⟨m, -, ⟨eD⟩⟩ := hD P
   have hm : m = 2 := by
@@ -126,14 +101,14 @@ theorem iSup_eqLocus_eq_top_of_sylow_gen (hK : AschbacherKnownGroup.AschbacherKn
     obtain ⟨hV, -, -⟩ := kleinFour_of_pair hz2 hz1 hv2 hv1 hvz hzv
     have hVI : ¬ zpowers z ⊔ zpowers v ≤ c.range := fun h => by
       rcases hout with h' | h'
-      · exact h' (h (mem_sup_left (mem_zpowers z)))
-      · exact h' (h (mem_sup_right (mem_zpowers v)))
+      · exact h' (h (Subgroup.mem_sup_left (mem_zpowers z)))
+      · exact h' (h (Subgroup.mem_sup_right (mem_zpowers v)))
     have hgen' := iSup_eqLocus_eq_top_of_not_le_range hK hnc
       (hasDihedralSylowTwo_of_gorensteinWalter hD) hV hVI
     rw [eq_top_iff, ← hgen']
     refine iSup₂_le fun w hw => iSup_le fun hw1 => ?_
     have hwT : w ∈ T := sup_le (zpowers_le.mpr hzT) (zpowers_le.mpr hvT) hw
-    exact hTle w hwT (orderOf_eq_prime (sq_eq_one_of_isKleinFour hV hw) hw1)
+    exact hTle w hwT (orderOf_eq_prime (kleinFour_sq hV hw) hw1)
   by_cases hzI : z ∈ c.range
   swap
   · exact hfour u huT hu2 hu1 huz hzu (Or.inl hzI)
@@ -179,12 +154,12 @@ theorem invCentSup_psl2_eq_top {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
   have hJu' := centralizer_le_invCentSup hu'R (hord u' hu'2 hu'1)
   rcases hcard with h168 | h360
   · exact eq_top_of_three_centralizers_le_168 h168 hU4 hU'4 hUc hU'c
-      (mem_sup_left (mem_zpowers z)) (mem_sup_left (mem_zpowers z)) hz1
-      (mem_sup_right (mem_zpowers u)) (mem_sup_right (mem_zpowers u')) huu'
+      (Subgroup.mem_sup_left (mem_zpowers z)) (Subgroup.mem_sup_left (mem_zpowers z)) hz1
+      (Subgroup.mem_sup_right (mem_zpowers u)) (Subgroup.mem_sup_right (mem_zpowers u')) huu'
       (hc8 z (hord z hz2 hz1)) (hc8 u (hord u hu2 hu1)) (hc8 u' (hord u' hu'2 hu'1)) hJz hJu hJu'
   · exact Foote47.eq_top_of_three_centralizers_le h360 hU4 hU'4 hUc hU'c
-      (mem_sup_left (mem_zpowers z)) (mem_sup_left (mem_zpowers z)) hz1
-      (mem_sup_right (mem_zpowers u)) (mem_sup_right (mem_zpowers u')) huu'
+      (Subgroup.mem_sup_left (mem_zpowers z)) (Subgroup.mem_sup_left (mem_zpowers z)) hz1
+      (Subgroup.mem_sup_right (mem_zpowers u)) (Subgroup.mem_sup_right (mem_zpowers u')) huu'
       (hc8 z (hord z hz2 hz1)) (hc8 u (hord u hu2 hu1)) (hc8 u' (hord u' hu'2 hu'1)) hJz hJu hJu'
 
 theorem two_pow_factorization_eq_eight {n : ℕ} (hn : n = 2520 ∨ n = 168 ∨ n = 360) :
@@ -220,7 +195,7 @@ theorem footeSmallCentralizers_holds :
     have : IsSimpleGroup S := e.isSimpleGroup
     have hSc : Nat.card S = 2520 := by
       rw [Nat.card_congr e.toEquiv]
-      exact AutL2Facts.card_alternatingGroup_seven
+      exact card_alt7
     have hD : GorensteinWalter.HasDihedralSylowTwo S :=
       GorensteinWalter.hasDihedralSylowTwo_of_mulEquiv e
         GorensteinWalter.hasDihedralSylowTwo_alternatingGroupSeven
@@ -229,7 +204,7 @@ theorem footeSmallCentralizers_holds :
     have hRe : Nat.card ((R : Subgroup S).map e.toMonoidHom) =
         2 ^ (Nat.card (alternatingGroup (Fin 7))).factorization 2 := by
       rw [card_map_of_injective e.injective, h8 2520 (Or.inl rfl) hSc R,
-        AutL2Facts.card_alternatingGroup_seven]
+        card_alt7]
       exact (two_pow_factorization_eq_eight (Or.inl rfl)).symm
     have h1 := invCentSup_a7_eq_top (Sylow.ofCard _ hRe)
     rw [Sylow.coe_ofCard] at h1
@@ -279,7 +254,7 @@ theorem footeSmallCentralizers_holds :
       have h8' := h8 (Nat.card S) (by rcases hSc' with h | h <;> simp [h]) rfl
       have hc8 : ∀ x : S, orderOf x = 2 → Nat.card (centralizer ({x} : Set S)) = 8 := by
         intro x hx
-        rw [← card_map_of_injective (f := e.toMonoidHom) e.injective, map_centralizer_singleton e x]
+        rw [← card_map_of_injective (f := e.toMonoidHom) e.injective, map_centralizer_singleton_eq e x]
         have hx' : orderOf (e x) = 2 := by rw [MulEquiv.orderOf_eq]; exact hx
         obtain ⟨h1, h3⟩ := Walter.psl2_centralizer_involution K hK' hpodd (by omega) hx'
         rcases h79 with h | h

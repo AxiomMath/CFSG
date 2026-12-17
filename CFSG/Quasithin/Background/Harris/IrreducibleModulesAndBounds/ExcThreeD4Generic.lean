@@ -5,6 +5,7 @@ public import CFSG.Timmesfeld.Orders.Bang
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversSetup
 public import CFSG.RankThree.PerfectCover.HopfFormula
 public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.Exclusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -28,15 +29,6 @@ theorem false_of_cover_rank_prime {Γ A L : Subgroup (GLV V)} {m : ℕ} (h : G93
   have hd := orderOf_two_le_finrank_of_dvd_card_quotient e hp2 hpS
   have hb := h.bound
   omega
-
-theorem card_le_two_of_cyclic_sq {Q : Type*} [Group Q] [IsCyclic Q] (B : Subgroup Q)
-    (hB : ∀ x ∈ B, x * x = 1) : Nat.card B ≤ 2 := by
-  have : IsCyclic B := inferInstance
-  have hexp : Monoid.exponent B ∣ 2 := Monoid.exponent_dvd_of_forall_pow_eq_one fun z => by
-    apply Subtype.ext
-    simpa [sq] using hB z z.2
-  rw [← IsCyclic.exponent_eq_card]
-  exact Nat.le_of_dvd (by norm_num) hexp
 
 theorem card_le_two_pow_succ_of_mulAut {S : Type} [Group S] [Finite S]
     (hZ : Subgroup.center S = ⊥) {Q : Type*} [Group Q] [IsCyclic Q] (Θ : MulAut S →* Q)
@@ -87,38 +79,6 @@ theorem card_le_two_pow_succ_of_mulAut {S : Type} [Group S] [Finite S]
   calc Nat.card B = Nat.card φ.ker * Nat.card φ.range := hmul.symm
     _ ≤ 2 ^ r * 2 := Nat.mul_le_mul (hkerle.trans hB') hrange
     _ = 2 ^ (r + 1) := by ring
-
-theorem ker_eq_bot_of_section {E S : Type*} [Group E] [Group S] [Group.IsPerfect E]
-    (π : E →* S) (hcen : π.ker ≤ Subgroup.center E) (s : S →* E) (hs : ∀ g, π (s g) = g) :
-    π.ker = ⊥ := by
-  have hδ : ∀ x : E, (s (π x))⁻¹ * x ∈ Subgroup.center E := fun x => hcen (by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, hs, inv_mul_cancel])
-  let δ : E →* Subgroup.center E :=
-    { toFun := fun x => ⟨(s (π x))⁻¹ * x, hδ x⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun x y => Subtype.ext (by
-        have h1 := Subgroup.mem_center_iff.1 (hδ x) (s (π y))⁻¹
-        have : (s (π (x * y)))⁻¹ * (x * y) =
-            (s (π y))⁻¹ * ((s (π x))⁻¹ * x) * y := by
-          rw [map_mul, map_mul]; group
-        show (s (π (x * y)))⁻¹ * (x * y) = ((s (π x))⁻¹ * x) * ((s (π y))⁻¹ * y)
-        rw [this, h1, mul_assoc, mul_assoc]) }
-  have hδ1 : ∀ x, δ x = 1 := by
-    have hle : commutator E ≤ δ.ker := by
-      rw [commutator_def, Subgroup.commutator_le]
-      intro a _ b _
-      rw [MonoidHom.mem_ker, map_commutatorElement]
-      exact commutatorElement_eq_one_iff_commute.2 (Subtype.ext_iff.2 (Subgroup.mem_center_iff.1 (δ b).2 (δ a)))
-        |> fun h => by simpa using h
-    have htop : commutator E = ⊤ := Group.isPerfect_def.1 inferInstance
-    intro x
-    exact (MonoidHom.mem_ker.1 (hle (htop ▸ Subgroup.mem_top x)))
-  rw [eq_bot_iff]
-  intro k hk
-  have h1 : (s (π k))⁻¹ * k = 1 := congrArg Subtype.val (hδ1 k)
-  have hk1 : π k = 1 := hk
-  rw [hk1, map_one, inv_one, one_mul] at h1
-  exact h1
 
 theorem exists_ppd_prime {k : ℕ} (hk : 2 ≤ k) (hk6 : k ≠ 6) :
     ∃ p : ℕ, p.Prime ∧ p ≠ 2 ∧ orderOf (2 : ZMod p) = k ∧ p ∣ 2 ^ k - 1 ∧
@@ -222,18 +182,5 @@ theorem rank_transport {S S' : Type} [Group S] [Group S'] (e : S ≃* S') {r : �
     rintro _ ⟨x, hx, rfl⟩
     rw [← map_mul, hB2 x hx, map_one])
   rwa [Subgroup.card_map_of_injective e.injective] at h
-
-theorem center_eq_bot_of_mulEquiv_generic {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (hY : Subgroup.center Y = ⊥) : Subgroup.center X = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have h1 : e x ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff] at hx ⊢
-    intro y
-    obtain ⟨y', rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, hx y']
-  rw [hY, Subgroup.mem_bot] at h1
-  rw [Subgroup.mem_bot]
-  exact e.injective (h1.trans e.map_one.symm)
 
 end CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds

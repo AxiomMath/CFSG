@@ -8,7 +8,6 @@ import CFSG.LocalAnalysis.RankThreeCoreUniqueness.SubnormalPrimeCores
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
@@ -43,6 +42,10 @@ public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -54,60 +57,9 @@ section Syl
 
 variable {Y : Type} [Group Y] [Finite Y] {Pb : Subgroup Y} {a c y : Y}
 
-omit [Finite Y] in
-theorem szh1c_syl_mem_sup {A B : Subgroup Y} (hcomm : ∀ x ∈ A, ∀ z ∈ B, x * z = z * x) {x : Y}
-    (hx : x ∈ A ⊔ B) : ∃ u ∈ A, ∃ v ∈ B, x = u * v := by
-  let f : A × B →* Y :=
-    MonoidHom.noncommCoprod A.subtype B.subtype (fun u v => hcomm u u.2 v v.2)
-  have hf : ∀ p : A × B, f p = (p.1 : Y) * (p.2 : Y) := fun p => rfl
-  have hle : A ⊔ B ≤ f.range := by
-    refine sup_le ?_ ?_
-    · intro u hu
-      exact ⟨(⟨u, hu⟩, 1), by rw [hf]; simp⟩
-    · intro v hv
-      exact ⟨(1, ⟨v, hv⟩), by rw [hf]; simp⟩
-  obtain ⟨p, hp⟩ := hle hx
-  exact ⟨p.1, p.1.2, p.2, p.2.2, by rw [← hf]; exact hp.symm⟩
-
-omit [Finite Y] in
-theorem szh1c_syl_card_sup {A B : Subgroup Y} (hcomm : ∀ x ∈ A, ∀ z ∈ B, x * z = z * x)
-    (hdisj : A ⊓ B = ⊥) : Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  let f : A × B →* Y :=
-    MonoidHom.noncommCoprod A.subtype B.subtype (fun u v => hcomm u u.2 v v.2)
-  have hf : ∀ p : A × B, f p = (p.1 : Y) * (p.2 : Y) := fun p => rfl
-  have hinj : Function.Injective f := by
-    rw [injective_iff_map_eq_one]
-    rintro ⟨u, v⟩ huv
-    rw [hf] at huv
-    have hu : (u : Y) = (v : Y)⁻¹ := eq_inv_of_mul_eq_one_left huv
-    have hmem : (u : Y) ∈ A ⊓ B := ⟨u.2, by rw [hu]; exact B.inv_mem v.2⟩
-    rw [hdisj, Subgroup.mem_bot] at hmem
-    have hv1 : (v : Y) = 1 := by
-      rw [hmem] at hu
-      simpa using hu.symm
-    exact Prod.ext (Subtype.ext hmem) (Subtype.ext hv1)
-  have hrange : f.range = A ⊔ B := by
-    refine le_antisymm ?_ ?_
-    · rintro _ ⟨p, rfl⟩
-      exact (A ⊔ B).mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)
-    · refine sup_le ?_ ?_
-      · intro u hu
-        exact ⟨(⟨u, hu⟩, 1), by rw [hf]; simp⟩
-      · intro v hv
-        exact ⟨(1, ⟨v, hv⟩), by rw [hf]; simp⟩
-  rw [← hrange, ← Nat.card_prod]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-
 section Two
 
 variable {L₁ L₂ : Subgroup Y} {t : Y}
-
-theorem szh1c_syl_commute (h : Szh1Two Pb L₁ L₂ t) : ∀ x ∈ L₁, ∀ z ∈ L₂, x * z = z * x := by
-  have hc := CFSG.ComponentClassification.LocalComponents.commute_of_ne L₁ L₂ h.comp₁ h.comp₂ h.ne
-  have hle : L₁ ≤ Subgroup.centralizer (L₂ : Set Y) :=
-    Subgroup.commutator_eq_bot_iff_le_centralizer.mp hc
-  intro x hx z hz
-  exact (Subgroup.mem_centralizer_iff.mp (hle hx) z hz).symm
 
 theorem szh1c_syl_inf_eq_bot (h : Szh1Two Pb L₁ L₂ t) : L₁ ⊓ L₂ = ⊥ := by
   rw [Subgroup.eq_bot_iff_forall]
@@ -135,34 +87,18 @@ theorem szh1c_syl_five_dvd (hY : Sz32Case2Data Pb a c y) {L : Subgroup Y} (hL : 
   rw [Subgroup.mem_bot] at hx hz
   rw [hx, hz]
 
-theorem szh1c_syl_isSylowOf_top (hY : Sz32Case2Data Pb a c y) : IsSylowOf 5 Pb ⊤ := by
-  obtain ⟨S, hS⟩ := hY.sylow
-  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  rw [isSylowOf_iff]
-  refine ⟨le_top, ?_, ?_⟩
-  · rw [← hS]
-    exact S.isPGroup
-  · rw [Subgroup.relIndex_top_right, ← hS]
-    exact S.not_dvd_index
-
-theorem szh1c_syl_pow_pElement (hY : Sz32Case2Data Pb a c y) {g : Y} (hg : g ∈ Pb) :
-    ∃ k : ℕ, g ^ (5 ^ k) = 1 := by
-  obtain ⟨S, hS⟩ := hY.sylow
-  obtain ⟨k, hk⟩ := S.isPGroup ⟨g, by rw [hS]; exact hg⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
 theorem szh1c_syl_sylow_inf (hY : Sz32Case2Data Pb a c y) {L : Subgroup Y}
     (hL : ∀ g ∈ Pb, g ∈ Subgroup.normalizer (L : Set Y)) : IsSylowOf 5 (Pb ⊓ L) L := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hPL : Pb ≤ Subgroup.normalizer (L : Set Y) := fun g hg => hL g hg
-  have h1 := IsSylowOf.of_le (szh1c_syl_isSylowOf_top hY) hPL le_top
+  have h1 := IsSylowOf.of_le (szh1d_isSylowOf hY) hPL le_top
   exact h1.inf_of_le_normalizer Subgroup.le_normalizer le_rfl
 
 theorem szh1c_syl_norm_sup (h : Szh1Two Pb L₁ L₂ t) :
     ∀ g ∈ Pb, g ∈ Subgroup.normalizer ((L₁ ⊔ L₂ : Subgroup Y) : Set Y) := by
   have hfwd : ∀ g ∈ Pb, ∀ x ∈ L₁ ⊔ L₂, g * x * g⁻¹ ∈ L₁ ⊔ L₂ := by
     intro g hg x hx
-    obtain ⟨u, hu, v, hv, rfl⟩ := szh1c_syl_mem_sup (szh1c_syl_commute h) hx
+    obtain ⟨u, hu, v, hv, rfl⟩ := exists_mul_of_mem_sup_of_comm (szh1c_syl_commute h) hx
     have hu' : g * u * g⁻¹ ∈ L₁ := (Subgroup.mem_normalizer_iff.mp (h.norm₁ g hg) u).mp hu
     have hv' : g * v * g⁻¹ ∈ L₂ := (Subgroup.mem_normalizer_iff.mp (h.norm₂ g hg) v).mp hv
     have : g * (u * v) * g⁻¹ = (g * u * g⁻¹) * (g * v * g⁻¹) := by group
@@ -194,8 +130,8 @@ theorem szh1c_syl_card_inf_sup (hY : Sz32Case2Data Pb a c y) (h : Szh1Two Pb L�
   have hS₁ : IsSylowOf 5 (Pb ⊓ L₁) L₁ := szh1c_syl_sylow_inf hY h.norm₁
   have hS₂ : IsSylowOf 5 (Pb ⊓ L₂) L₂ := szh1c_syl_sylow_inf hY h.norm₂
   rw [hS.card_eq, hS₁.card_eq, hS₂.card_eq,
-    szh1c_syl_card_sup (szh1c_syl_commute h) (szh1c_syl_inf_eq_bot h),
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, pow_add]
+    card_sup_eq_mul (szh1c_syl_commute h) (szh1c_syl_inf_eq_bot h),
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, pow_add]
 
 theorem szh1c_syl_comm_P (h : Szh1Two Pb L₁ L₂ t) :
     ∀ x ∈ Pb ⊓ L₁, ∀ z ∈ Pb ⊓ L₂, x * z = z * x :=
@@ -209,7 +145,7 @@ theorem szh1c_syl_inf_sup_eq (hY : Sz32Case2Data Pb a c y) (h : Szh1Two Pb L₁ 
     (Pb ⊓ L₁) ⊔ (Pb ⊓ L₂) = Pb ⊓ (L₁ ⊔ L₂) := by
   refine Subgroup.eq_of_le_of_card_ge ?_ ?_
   · exact sup_le (inf_le_inf le_rfl le_sup_left) (inf_le_inf le_rfl le_sup_right)
-  · rw [szh1c_syl_card_inf_sup hY h, szh1c_syl_card_sup (szh1c_syl_comm_P h) (szh1c_syl_disj_P h)]
+  · rw [szh1c_syl_card_inf_sup hY h, card_sup_eq_mul (szh1c_syl_comm_P h) (szh1c_syl_disj_P h)]
 
 theorem szh1c_syl_inner_of_card_five (hY : Sz32Case2Data Pb a c y) (hI713 : KFactI713Out)
     {L : Subgroup Y} (hL : IsComponentOf L ⊤) (hz : Subgroup.center ↥L = ⊥)
@@ -225,7 +161,7 @@ theorem szh1c_syl_inner_of_card_five (hY : Sz32Case2Data Pb a c y) (hI713 : KFac
     obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow 5 ↥L))
     exact szh1_pRank_le_one_of_cyclic_sylow S (isCyclic_of_prime_card (hS S))
   intro g hg
-  obtain ⟨k, hk⟩ := szh1c_syl_pow_pElement hY hg
+  obtain ⟨k, hk⟩ := szh1_pow_pElement hY hg
   exact szh1_inner_of_five_elt hI713 (H := Pb) (L := L) (fun g hg => hnorm g hg) hs hn hc hr hS hg hk
 
 theorem szh1c_syl_mem_of_inner (h : Szh1Two Pb L₁ L₂ t) {g : Y}
@@ -236,7 +172,7 @@ theorem szh1c_syl_mem_of_inner (h : Szh1Two Pb L₁ L₂ t) {g : Y}
   have hcomm := szh1c_syl_commute h
   have hconj : ∀ x ∈ L₁ ⊔ L₂, g * x * g⁻¹ = (l₁ * l₂) * x * (l₁ * l₂)⁻¹ := by
     intro x hx
-    obtain ⟨u, hu, v, hv, rfl⟩ := szh1c_syl_mem_sup hcomm hx
+    obtain ⟨u, hu, v, hv, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hx
     have hu' : (l₁ * l₂) * u * (l₁ * l₂)⁻¹ = l₁ * u * l₁⁻¹ := by
       have h1 : l₂ * u = u * l₂ := (hcomm u hu l₂ hl₂).symm
       calc (l₁ * l₂) * u * (l₁ * l₂)⁻¹ = l₁ * (l₂ * u) * l₂⁻¹ * l₁⁻¹ := by group
@@ -272,8 +208,8 @@ theorem szh1c_syl_comm_sup {A B : Subgroup Y} (hcomm : ∀ x ∈ A, ∀ z ∈ B,
     (hA : ∀ x ∈ A, ∀ x' ∈ A, x * x' = x' * x) (hB : ∀ z ∈ B, ∀ z' ∈ B, z * z' = z' * z) :
     IsMulCommutative ↥(A ⊔ B) := by
   refine ⟨⟨fun p q => ?_⟩⟩
-  obtain ⟨u, hu, v, hv, hp⟩ := szh1c_syl_mem_sup hcomm p.2
-  obtain ⟨u', hu', v', hv', hq⟩ := szh1c_syl_mem_sup hcomm q.2
+  obtain ⟨u, hu, v, hv, hp⟩ := exists_mul_of_mem_sup_of_comm hcomm p.2
+  obtain ⟨u', hu', v', hv', hq⟩ := exists_mul_of_mem_sup_of_comm hcomm q.2
   apply Subtype.ext
   show (p : Y) * q = q * p
   rw [hp, hq]
@@ -288,14 +224,6 @@ theorem szh1c_syl_comm_sup {A B : Subgroup Y} (hcomm : ∀ x ∈ A, ∀ z ∈ B,
     _ = u' * (u * v') * v := by group
     _ = u' * (v' * u) * v := by rw [huv']
     _ = u' * v' * (u * v) := by group
-
-omit [Finite Y] in
-theorem szh1c_syl_zpowers_comm (g : Y) :
-    ∀ x ∈ Subgroup.zpowers g, ∀ x' ∈ Subgroup.zpowers g, x * x' = x' * x := by
-  intro x hx x' hx'
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  obtain ⟨m', rfl⟩ := Subgroup.mem_zpowers_iff.mp hx'
-  exact (Commute.zpow_zpow_self g m m').eq
 
 theorem szh1c_syl_cyclic_of_card_25 {P : Subgroup Y} (hP : Nat.card ↥P = 25) {g : Y} (hg : g ∈ P)
     (hg5 : g ^ 5 ≠ 1) : orderOf g = 25 ∧ P = Subgroup.zpowers g := by
@@ -370,7 +298,7 @@ theorem szh1_two_sylow (hY : Sz32Case2Data Pb a c y) (hI713 : KFactI713Out)
       refine hY.facts.Om_all u hu.1 ?_
       rw [← hgu, ← map_pow, hno g hg, map_one]
     have h1 := Subgroup.card_le_of_le (sup_le hP₁ hP₂)
-    rw [hY.facts.Om_card, szh1c_syl_card_sup (szh1c_syl_comm_P h) (szh1c_syl_disj_P h), hc₁', hc₂'] at h1
+    rw [hY.facts.Om_card, card_sup_eq_mul (szh1c_syl_comm_P h) (szh1c_syl_disj_P h), hc₁', hc₂'] at h1
     norm_num at h1
   obtain ⟨g₁, hg₁, hg₁5⟩ := hex
   obtain ⟨ho₁, hP₁⟩ := szh1c_syl_cyclic_of_card_25 hc₁' hg₁ hg₁5
@@ -389,7 +317,7 @@ theorem szh1_two_sylow (hY : Sz32Case2Data Pb a c y) (hI713 : KFactI713Out)
         exact szh1c_syl_zpowers_comm g₁
       · rw [hP₂]
         exact szh1c_syl_zpowers_comm _
-    · rw [szh1c_syl_card_sup (szh1c_syl_comm_P h) (szh1c_syl_disj_P h), hc₁', hc₂']
+    · rw [card_sup_eq_mul (szh1c_syl_comm_P h) (szh1c_syl_disj_P h), hc₁', hc₂']
       norm_num
   refine ⟨⟨g₁, ho₁, hP₁⟩, ⟨_, ho₂, hP₂⟩, hQ0.symm, ?_⟩
   intro hy

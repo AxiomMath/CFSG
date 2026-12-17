@@ -31,7 +31,7 @@ theorem uc22r3e5c_isSylowTwoOf_barImage_inf_T {D : Data G} {L : Subgroup G}
     (hL : L ∈ calC D.M) :
     IsSylowTwoOf (barImage L (D.T ⊓ L)) ⊤ := by
   have hTL : IsSylowTwoOf (D.T ⊓ L) L :=
-    CFSG.CGT.PushingUpLit.BHS7.isSylowTwoOf_inf_of_isSubnormal hL.1
+    QuasithinUnique.L246C127.isSylowTwoOf_inf_of_isSubnormal' hL.1
       (CFSG.QuasithinUnique.Setup.X6.isSylowTwoOf_iff_isSylowOf.mpr D.sylowM)
   exact CFSG.Quasithin.H13.S126P31.isSylowTwoOf_map_mk' (Z := CFSG.pCore 2 ↥L)
     (CFSG.Quasithin.isSylowTwoOf_top_subgroupOf hTL)

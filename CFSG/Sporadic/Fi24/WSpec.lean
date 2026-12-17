@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.Fi23.WideSpec
 public import Certificates.Data.CFSGNative.Fi24.Wide
+import CFSG.Init.Data.UInt.BasicAux
+import CFSG.Shared.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -12,10 +14,10 @@ open CFSG.F3.Native
 @[expose] def W.val (a : W) (j : ℕ) : ZMod 3 := bitVal (a.bitP j) (a.bitM j)
 
 theorem W.bitP_eq (a : W) (j : ℕ) : a.bitP j = (a.limbP (j / 64)).toNat.testBit (j % 64) := by
-  rw [W.bitP, CFSG.Sporadic.Fi23.Native.uint64_bit, CFSG.Sporadic.Fi23.Native.shiftRight_six]
+  rw [W.bitP, CFSG.Sporadic.Fi23.Native.uint64_bit, KC.FzUT.shr6]
 
 theorem W.bitM_eq (a : W) (j : ℕ) : a.bitM j = (a.limbM (j / 64)).toNat.testBit (j % 64) := by
-  rw [W.bitM, CFSG.Sporadic.Fi23.Native.uint64_bit, CFSG.Sporadic.Fi23.Native.shiftRight_six]
+  rw [W.bitM, CFSG.Sporadic.Fi23.Native.uint64_bit, KC.FzUT.shr6]
 
 theorem W.limbP_ge (a : W) {l : ℕ} (hl : 13 ≤ l) : a.limbP l = 0 := by
   obtain ⟨k, rfl⟩ : ∃ k, l = k + 13 := ⟨l - 13, by omega⟩
@@ -112,16 +114,6 @@ theorem W.ext_limbs {a b : W} (hp : ∀ l < 13, a.limbP l = b.limbP l)
   subst m0 m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12
   rfl
 
-theorem uint64_eq_of_testBit {x y : UInt64} (h : ∀ t < 64, x.toNat.testBit t = y.toNat.testBit t) :
-    x = y := by
-  apply UInt64.toNat_inj.1
-  apply Nat.eq_of_testBit_eq
-  intro t
-  by_cases ht : t < 64
-  · exact h t ht
-  · rw [CFSG.Sporadic.Fi23.Native.testBit_toNat_ge _ (by omega),
-      CFSG.Sporadic.Fi23.Native.testBit_toNat_ge _ (by omega)]
-
 theorem W.wf_limb {a : W} (h : a.wf = true) (l : ℕ) : a.limbP l &&& a.limbM l = 0 := by
   unfold W.wf at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
@@ -208,13 +200,10 @@ theorem W.bitP_neg (a : W) (j : ℕ) : a.neg.bitP j = a.bitM j := by
 theorem W.bitM_neg (a : W) (j : ℕ) : a.neg.bitM j = a.bitP j := by
   rw [W.bitP_eq, W.bitM_eq, W.limbM_neg]
 
-private theorem neg_table : ∀ p m : Bool, (p && m) = false → bitVal m p = -bitVal p m := by
-  decide
-
 theorem W.val_neg {a : W} (ha : a.wf = true) (j : ℕ) : a.neg.val j = -a.val j := by
   unfold W.val
   rw [W.bitP_neg, W.bitM_neg]
-  exact neg_table _ _ (W.not_both ha j)
+  exact F3.Native.neg_table _ _ (W.not_both ha j)
 
 theorem W.wf_neg {a : W} (ha : a.wf = true) : a.neg.wf = true := by
   apply W.wf_of_bits
@@ -252,7 +241,7 @@ theorem W.default_eq : (default : W) = W.zero := rfl
 
 theorem W.limbP_setTrit_one (a : W) {j : ℕ} (hj : j < 832) (l : ℕ) :
     (a.setTrit j 1).limbP l = if l = j / 64 then a.limbP l ||| bitOf j else a.limbP l := by
-  have hq : j >>> 6 = j / 64 := CFSG.Sporadic.Fi23.Native.shiftRight_six j
+  have hq : j >>> 6 = j / 64 := KC.FzUT.shr6 j
   unfold W.setTrit
   simp only [hq, ↓reduceIte]
   unfold bitOf
@@ -265,7 +254,7 @@ theorem W.limbP_setTrit_one (a : W) {j : ℕ} (hj : j < 832) (l : ℕ) :
 
 theorem W.limbM_setTrit_one (a : W) {j : ℕ} (hj : j < 832) (l : ℕ) :
     (a.setTrit j 1).limbM l = a.limbM l := by
-  have hq : j >>> 6 = j / 64 := CFSG.Sporadic.Fi23.Native.shiftRight_six j
+  have hq : j >>> 6 = j / 64 := KC.FzUT.shr6 j
   unfold W.setTrit
   simp only [hq, ↓reduceIte]
   generalize (1 : UInt64) <<< (j &&& 63).toUInt64 = b
@@ -277,7 +266,7 @@ theorem W.limbM_setTrit_one (a : W) {j : ℕ} (hj : j < 832) (l : ℕ) :
 
 theorem W.limbP_setTrit_two (a : W) {j : ℕ} (hj : j < 832) (l : ℕ) :
     (a.setTrit j 2).limbP l = a.limbP l := by
-  have hq : j >>> 6 = j / 64 := CFSG.Sporadic.Fi23.Native.shiftRight_six j
+  have hq : j >>> 6 = j / 64 := KC.FzUT.shr6 j
   unfold W.setTrit
   simp only [hq, ↓reduceIte]
   generalize (1 : UInt64) <<< (j &&& 63).toUInt64 = b
@@ -289,7 +278,7 @@ theorem W.limbP_setTrit_two (a : W) {j : ℕ} (hj : j < 832) (l : ℕ) :
 
 theorem W.limbM_setTrit_two (a : W) {j : ℕ} (hj : j < 832) (l : ℕ) :
     (a.setTrit j 2).limbM l = if l = j / 64 then a.limbM l ||| bitOf j else a.limbM l := by
-  have hq : j >>> 6 = j / 64 := CFSG.Sporadic.Fi23.Native.shiftRight_six j
+  have hq : j >>> 6 = j / 64 := KC.FzUT.shr6 j
   unfold W.setTrit
   simp only [hq, ↓reduceIte]
   unfold bitOf

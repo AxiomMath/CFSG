@@ -4,7 +4,6 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KF148Sig.J2Da
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.J2Base
 import Certificates.Certificate8168
 import Certificates.Certificate8169
-import Certificates.Certificate10019
 import Certificates.Kernel.J2Sig12648.Checks
 import Certificates.Kernel.J2Sig12648.Small
 import Certificates.Kernel.J2Sig12648.TwoChecks
@@ -16,6 +15,7 @@ import CFSG.Certificates.Kernel.Common.ForallChunks
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Prelude
 
 set_option maxRecDepth 400000
 
@@ -117,7 +117,7 @@ theorem pairB_spec {a b : ℕ} {g h : GJ} (hp : PR (VV a) g) (hq : PR (VV b) h)
     (hb : pairB (a, b) = true) : (g * h) ^ 3 = 1 ∧ g * h ≠ 1 := by
   have hu := PR_mul hp hq
   unfold pairB at hb
-  rw [strictB_eq'] at hb
+  rw [CFSG.KS.Raw.strictB_eq] at hb
   change Bool.rec (motive := fun _ => Bool) false _ _ = true at hb
   cases e1 : Nat.beq (m9 (m9 (VV a) (VV b)) (m9 (m9 (VV a) (VV b)) (m9 (VV a) (VV b)))) I
   · rw [e1] at hb
@@ -177,7 +177,7 @@ theorem genF {s : ℕ} (hs : s < 4) (K : Subgroup GJ)
   have hw := all_of_map_eq (eq_of_beq ch12648words) s hs
   obtain ⟨ha, hb⟩ : Nat.beq (evW (wordA.getD s [])) (AB 0) = true ∧
       Nat.beq (evW (wordB.getD s [])) (AB 1) = true := by
-    rcases bIf_true hw with h | ⟨-, h⟩
+    rcases CFSG.bIf_cases hw with h | ⟨-, h⟩
     · exact h
     · exact absurd h (by decide)
   obtain ⟨hla, hlb⟩ := words_lt s hs
@@ -249,7 +249,7 @@ theorem two_card {s ngen : ℕ} (hs : s < 6) (hn : 3 * (twoSets.getD s []).lengt
     Nat.card (Subgroup.closure {g : GJ | ∃ j ∈ twoSets.getD s [], ∃ q < 3,
       g = tV (3 * j + q)}) = 64 := by
   have b := KernelMisc.J2En.certL_bound 64 ngen P E R L
-  have hen := enumK_sound (G := GT s) (gs := gsT s ngen) hw9 (by decide) (gsT_size s ngen)
+  have hen := enumK_sound (G := GT s) (gs := gsT s ngen) KernelJ2Fix280.c111603W (by decide) (gsT_size s ngen)
     (fun k hk => gsT_get s hk) b.1 b.2.1 b.2.2.1 b.2.2.2 hh ((allN_iff _ _).1 hp)
     (keys_of_all ((allN_iff _ _).1 hk))
   have hspec : ∀ k < (gsT s ngen).size,
@@ -296,10 +296,6 @@ theorem twoF : ∀ s < 6, Nat.card (Subgroup.closure
   · exact two_card (ngen := 9) (by norm_num) (by decide) ch12648hd3 ch12648pt3 ch12648ky3
   · exact two_card (ngen := 9) (by norm_num) (by decide) ch12648hd4 ch12648pt4 ch12648ky4
   · exact two_card (ngen := 9) (by norm_num) (by decide) ch12648hd5 ch12648pt5 ch12648ky5
-
-theorem card_cx : Nat.card (Subgroup.centralizer ({xJ} : Set GJ)) = 36 := by
-  rw [centralizer_x, card_subOf (by decide) KernelMisc.J2En.enumCa gensCa_spec,
-    KernelMisc.J2En.sizeCa]
 
 theorem conj_data {k : ℕ} (hk : k < 3) :
     ∃ a : GJ, PR (cjG k) a ∧ PR (cjGI k) a⁻¹ ∧ a * (xJ * a⁻¹) = zJ ^ k * xJ := by

@@ -255,8 +255,8 @@ theorem rootLeviBar_le_sup_of [Finite K] (ha : IsHypCoord Q a a') (hb : IsHypCoo
     rw [hYe, hq1, mul_one]
     rfl
   rw [hYe', map_mul]
-  exact mul_mem (mem_sup_left ⟨⟨m, hm.2⟩, mem_subgroupOf.mpr hm.1.1, rfl⟩)
-    (mem_sup_right ⟨⟨g'', hg''H⟩, mem_subgroupOf.mpr ⟨⟨h1, h2⟩, h3, h4⟩, rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_left ⟨⟨m, hm.2⟩, mem_subgroupOf.mpr hm.1.1, rfl⟩)
+    (Subgroup.mem_sup_right ⟨⟨g'', hg''H⟩, mem_subgroupOf.mpr ⟨⟨h1, h2⟩, h3, h4⟩, rfl⟩)
 
 theorem centralizer_rootPairElt_eq_sup_of [Finite K] [CharP K 2] (ha : IsHypCoord Q a a')
     (hb : IsHypCoord Q b b') (hd : PairDisjoint a a' b b') (hQ : (polarBilin Q).Nondegenerate)

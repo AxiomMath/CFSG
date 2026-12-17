@@ -121,7 +121,7 @@ public theorem CFSG.corollary_14_9_a
         exact Set.mem_iUnion.mpr ⟨i, hxr⟩
       · rcases hAlt2 with ⟨y, y', M, _hEq, _hylen, hy'ne, hy'κ, hy'cent, hMy⟩
         obtain ⟨q, z, hz_zpowy', _hzY', _hz_ne, hzprime⟩ :=
-          section14_exists_primeOrder_zpowers_in (G := G)
+          CFSG.section12_exists_primeOrder_zpowers_in_pre (G := G)
             (B := Subgroup.zpowers y') (Subgroup.mem_zpowers y') hy'ne
         have hqSupp : q ∈ section14ElementPrimeSupport y' := by
           have hqz : q ∈ subgroupPrimeSet (Subgroup.zpowers z) := by
@@ -151,7 +151,7 @@ public theorem CFSG.section14_mem_kstar_of_mem_msigma_of_mem_hall_of_commute
     y ∈ section14KStar M K := by
   classical
   obtain ⟨q, z, hz_zpowx, _hzK, _hzne, hzprime⟩ :=
-    section14_exists_primeOrder_zpowers_in (G := G) (B := K) hxK hxne
+    CFSG.section12_exists_primeOrder_zpowers_in_pre (G := G) (B := K) hxK hxne
   let X : Subgroup G := Subgroup.zpowers z
   have hX : X ∈ section12PrimeOrderSubgroups K := by
     simpa [X] using section14_primeOrderSubgroups_of_primeOrderSubgroupsIn hzprime
@@ -178,7 +178,7 @@ public theorem CFSG.section14_mul_mem_widehatZ_of_mem_hall_of_mem_kstar
     x * y ∈ section14WidehatZ M K := by
   classical
   obtain ⟨q, z, hz_zpowx, _hzK, _hzne, hzprime⟩ :=
-    section14_exists_primeOrder_zpowers_in (G := G) (B := K) hxK hxne
+    CFSG.section12_exists_primeOrder_zpowers_in_pre (G := G) (B := K) hxK hxne
   let X : Subgroup G := Subgroup.zpowers z
   have hX : X ∈ section12PrimeOrderSubgroups K := by
     simpa [X] using section14_primeOrderSubgroups_of_primeOrderSubgroupsIn hzprime

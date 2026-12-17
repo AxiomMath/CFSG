@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.SteinbergCCSQTKTwoCoreQuotient
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdRank
 public import CFSG.Quasithin.Background.B2FactorizationResidual
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -25,7 +26,7 @@ omit [Finite G] in
 theorem card_bar_of_isL3 {L : Subgroup G} (hshape : IsL3 (Bar2 L) 2) :
     Nat.card (Bar2 L) = 2 ^ 6 * 3 ^ 2 * 5 * 7 := by
   obtain ⟨K, hfield, hfin, hKcard, ⟨e⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hshape
+    ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hshape
   let := hfield
   let := hfin
   have hk : Nat.card K = 4 := by rw [hKcard]; norm_num
@@ -36,7 +37,7 @@ omit [Finite G] in
 theorem card_mulAut_bar_of_isL3 {L : Subgroup G} (hshape : IsL3 (Bar2 L) 2) :
     Nat.card (MulAut (Bar2 L)) = 2 ^ 8 * 3 ^ 3 * 5 * 7 := by
   obtain ⟨K, hfield, hfin, hKcard, ⟨e⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hshape
+    ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hshape
   let := hfield
   let := hfin
   have hk : Nat.card K = 4 := by rw [hKcard]; norm_num
@@ -58,7 +59,7 @@ theorem card_sylow_three_eq_nine {L A : Subgroup G}
     exact h
   have hfacBar : (Nat.card (Bar2 L)).factorization 3 = 2 := by
     rw [hcardBar, show 2 ^ 6 * 3 ^ 2 * 5 * 7 = 3 ^ 2 * 2240 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   have hO2card : Nat.card (pCoreOf 2 L) = Nat.card (CFSG.pCore 2 ↥L) :=
@@ -69,7 +70,7 @@ theorem card_sylow_three_eq_nine {L A : Subgroup G}
     exact CFSG.LocalAnalysis.SQTKTwoCoreQuotient.not_dvd_card_pCore_two Nat.prime_three
       (by norm_num)
   have hfacL : (Nat.card L).factorization 3 = 2 := by
-    rw [hcardL, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), Finsupp.add_apply,
+    rw [hcardL, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), add_apply,
       hfacBar, hfacO, add_zero]
   rw [hA.card_eq, hfacL]
   norm_num
@@ -80,7 +81,7 @@ theorem isElemAbelian_sylow_three {L A : Subgroup G}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hAcard : Nat.card A = 9 := card_sylow_three_eq_nine hshape hA
   obtain ⟨K, hfield, hfin, hKcard, ⟨e⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hshape
+    ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hshape
   let := hfield
   let := hfin
   have hk : Nat.card K = 4 := by rw [hKcard]; norm_num

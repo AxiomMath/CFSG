@@ -11,6 +11,12 @@ import CFSG.RankThree.PartTwo.Sec21.Item229Pre
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 public import CFSG.RankThree.PartTwo.Sec20.OneTools
 import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.RankThree.PartTwo.Sec20.OneTools
 
 public section
 
@@ -34,9 +40,6 @@ theorem mem_of_sec18H189 (h : Sec18H G A M H c) : c ∈ A := by
 theorem pow_three_of_sec18H189 (h : Sec18H G A M H c) : c ^ 3 = 1 :=
   (isE27_of_mem_partTwoE h.mem_partTwoE).1.2 c (mem_of_sec18H189 h)
 
-theorem le_of_sec18H189 (h : Sec18H G A M H c) : A ≤ H :=
-  le_of_mem_scriptH₀ (mem_scriptH_iff_mem_scriptH₀.mp h.mem_scriptH).1
-
 theorem mem_M_of_sec18H189 (h : Sec18H G A M H c) : c ∈ M :=
   sec18Std_le h.toSec18Std (mem_of_sec18H189 h)
 
@@ -46,7 +49,7 @@ theorem normalClosureIn_le_of_sec18H189 (h : Sec18H G A M H c) : normalClosureIn
 omit [Finite G] in
 theorem s189_le_n189 (M H : Subgroup G) : s189 M H ≤ n189 H :=
   ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans inf_le_left).trans
-    (le_normalizer_inSubgroup_perfectResidual H)
+    (Sec6.le_normalizer_residual H)
 
 omit [Finite G] in
 theorem s189_le (M H : Subgroup G) : s189 M H ≤ M :=
@@ -58,7 +61,7 @@ theorem isPGroup_s189 (M H : Subgroup G) : IsPGroup 2 (s189 M H) := by
 
 theorem le_normalizer_s189 (h : Sec18H G A M H c) :
     A ≤ Subgroup.normalizer (s189 M H : Set G) :=
-  (le_inf (le_of_sec18H189 h) (sec18Std_le h.toSec18Std)).trans
+  (le_inf (Item187Proof.r187_A_le h) (sec18Std_le h.toSec18Std)).trans
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)
 
 omit [Finite G] in
@@ -82,7 +85,7 @@ theorem normalizer_sk189_le (M H : Subgroup G) (c : G) :
       Subgroup.normalizer (theta189 M H c : Set G) := by
   have : (aschbacherSolvableCore 3 ↥(sk189 M H c)).Characteristic :=
     (solvable_prime_complement_core_characterization Nat.prime_three).2.1
-  exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
+  exact Holt.General.NoRelevant.normalizer_le_normalizer_map _
 
 theorem sk189_le_normalizer_theta189 (M H : Subgroup G) (c : G) :
     sk189 M H c ≤ Subgroup.normalizer (theta189 M H c : Set G) :=
@@ -155,7 +158,7 @@ theorem exists_isSylowOf_le_of_coprime189 {p q : ℕ} [Fact p.Prime] [Fact q.Pri
   · intro u hu
     exact ⟨⟨u, hUO hu⟩, hUQ (Subgroup.mem_subgroupOf.mpr hu), rfl⟩
   · intro b hb
-    apply Sec20.mem_normalizer_of_map_conj_le
+    apply Sec21.Item2113Proof.mem_normalizer_of_map_le
     rintro _ ⟨_, ⟨x, hx, rfl⟩, rfl⟩
     refine ⟨(⟨b, hb⟩ : ↥B) • x, hQinv ⟨b, hb⟩ x hx, ?_⟩
     rw [Subgroup.coe_subtype, hsmul]
@@ -170,7 +173,7 @@ theorem not_three_dvd_card_s189_sup_theta189 (M H : Subgroup G) (c : G) :
   have hSN : s189 M H ≤ Subgroup.normalizer (theta189 M H c : Set G) :=
     (le_sup_left : s189 M H ≤ sk189 M H c).trans (sk189_le_normalizer_theta189 M H c)
   have h1 := Subgroup.relIndex_mul_card (theta189 M H c) (s189 M H ⊔ theta189 M H c)
-  rw [inf_eq_left.mpr le_sup_right, Sec20.relIndex_sup_eq_of_le_normalizer hSN] at h1
+  rw [inf_eq_left.mpr le_sup_right, relIndex_sup_right_of_le_normalizer hSN] at h1
   rw [← h1]
   intro hdvd
   rcases (Nat.Prime.dvd_mul Nat.prime_three).mp hdvd with h | h
@@ -216,7 +219,7 @@ theorem mem_n189_of_mem_normalizer_sAlpha (h186 : Item186H) (h187 : Item187)
       (((s189 M H ⊔ theta189 M H c).subgroupOf (sk189 M H c) : Subgroup _) : Set _) := by
     rw [← hpre, ← Subgroup.comap_normalizer_eq_of_surjective _ (QuotientGroup.mk'_surjective _)]
     exact hx
-  have hxG := Sec20.mem_normalizer_of_mem_normalizer_subgroupOf hYSK hxN
+  have hxG := OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hYSK hxN
   obtain ⟨n, hn, m, hm, hnm⟩ := exists_mul_of_isSylowOf (isSylowOf_s189 h186 h h7)
     (Subgroup.zpowers_le.mpr hxG) (Subgroup.mem_zpowers _)
   rw [hnm]
@@ -255,18 +258,18 @@ theorem mem_n189_of_mem_normalizer_cAlpha (h187 : Item187) (h : Sec18H G A M H c
         Set _) := by
     rw [← hpre, ← Subgroup.comap_normalizer_eq_of_surjective _ (QuotientGroup.mk'_surjective _)]
     exact hx
-  have hxG := Sec20.mem_normalizer_of_mem_normalizer_subgroupOf hYSK hxN
+  have hxG := OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hYSK hxN
   have hc3 := pow_three_of_sec18H189 h
   have hsyl : CFSG.ABGLocalTools.IsSylowOf 3 (Subgroup.zpowers c)
       (Subgroup.zpowers c ⊔ theta189 M H c) :=
-    Sec20.isSylowOf_sup_of_coprime (Sec20.isPGroup_zpowers_of_pow_three hc3)
+    Sec20.isSylowOf_sup_of_coprime (isPGroup_three_zpowers hc3)
       (not_three_dvd_card_theta189 M H c)
       (hcSK.trans (sk189_le_normalizer_theta189 M H c))
   obtain ⟨n, hn, m, hm, hnm⟩ := exists_mul_of_isSylowOf hsyl
     (Subgroup.zpowers_le.mpr hxG) (Subgroup.mem_zpowers _)
   rw [hnm]
   have hcN' : Subgroup.zpowers c ≤ n189 H := Subgroup.zpowers_le.mpr
-    (le_normalizer_inSubgroup_perfectResidual H (le_of_sec18H189 h (mem_of_sec18H189 h)))
+    (Sec6.le_normalizer_residual H (Item187Proof.r187_A_le h (mem_of_sec18H189 h)))
   exact (n189 H).mul_mem ((sup_le hcN' (theta189_le_n189 h187 h h7)) hn) (hcN hm)
 
 end Frattini
@@ -358,7 +361,7 @@ theorem ker_kToKAlpha189 (hK : normalClosureIn M c ⊓ theta189 M H c =
       CFSG.Open.pCoreOf 2 (normalClosureIn M c)) :
     (kToKAlpha189 M H c).ker = CFSG.pCore 2 ↥(normalClosureIn M c) := by
   ext k
-  rw [mem_ker_kToKAlpha189, mem_pCore_iff_mem_pCoreOf, ← hK]
+  rw [mem_ker_kToKAlpha189, Sec15.Push153.mem_pCore_iff_mem_pCoreOf, ← hK]
   exact ⟨fun h => ⟨k.2, h⟩, fun h => h.2⟩
 
 @[expose] noncomputable def kQuotEquiv189 (hK : normalClosureIn M c ⊓ theta189 M H c =
@@ -472,7 +475,7 @@ theorem pCoreOf_le_theta189 (M H : Subgroup G) (c : G) :
 theorem le_normalizer_inf_theta189 (M H : Subgroup G) (c : G) :
     normalClosureIn M c ≤
       Subgroup.normalizer ((normalClosureIn M c ⊓ theta189 M H c : Subgroup G) : Set G) :=
-  fun _ hk => Sec20.mem_normalizer_inf_of_mem (Subgroup.le_normalizer hk)
+  fun _ hk => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hk)
     (sk189_le_normalizer_theta189 M H c
       ((le_sup_right : normalClosureIn M c ≤ sk189 M H c) hk))
 
@@ -514,7 +517,7 @@ theorem inf_theta189_eq_of_isSimpleGroup (M H : Subgroup G) (c : G)
     have h1 : π ⟨x, hx.1⟩ = 1 := by
       have := Subgroup.mem_map_of_mem π hxZ
       rwa [hbot, Subgroup.mem_bot] at this
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf] at h1
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf] at h1
     exact h1
   · exfalso
     have hsurj : Function.Surjective (π.comp Z.subtype) := by
@@ -534,13 +537,6 @@ theorem isQuasisimple_of_isPerfect189 {Q : Type*} [Group Q] [Group.IsPerfect Q]
   by_contra hcomm
   push Not at hcomm
   exact Group.IsPerfect.not_isMulCommutative Q ⟨⟨hcomm⟩⟩
-
-omit [Finite G] in
-theorem isPerfect_of_mem_thetaComponentsIn189 {M K : Subgroup G}
-    (hK : K ∈ thetaComponentsIn M) : Group.IsPerfect ↥K := by
-  obtain ⟨hKM, hp, -, -⟩ := mem_thetaComponentsIn_iff.mp hK
-  exact Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hKM).toMonoidHom)
-    (MulEquiv.surjective _)
 
 omit [Finite G] in
 theorem mem_oTwoComponentsIn_of189 {M K : Subgroup G} (hK : K ∈ thetaComponentsIn M)
@@ -671,14 +667,14 @@ theorem omegaOneCenter_map_inclusion189 (J : Subgroup T) :
       (CFSG.omegaOneCenter J).map (Subgroup.inclusion hTS) := by
   have hinj : Function.Injective (Subgroup.inclusion hTS) := Subgroup.inclusion_injective hTS
   ext z
-  rw [Sec20.mem_omegaOneCenter_iff']
+  rw [Quasithin.SteinbergBK.mem_omegaOneCenter_iff]
   constructor
   · rintro ⟨⟨w, hw, rfl⟩, hc, h2⟩
-    refine ⟨w, (Sec20.mem_omegaOneCenter_iff' J w).mpr ⟨hw, fun y hy => hinj ?_, hinj ?_⟩, rfl⟩
+    refine ⟨w, (Quasithin.SteinbergBK.mem_omegaOneCenter_iff J w).mpr ⟨hw, fun y hy => hinj ?_, hinj ?_⟩, rfl⟩
     · simpa using hc _ ⟨y, hy, rfl⟩
     · simpa using h2
   · rintro ⟨w, hw, rfl⟩
-    obtain ⟨hwJ, hc, h2⟩ := (Sec20.mem_omegaOneCenter_iff' J w).mp hw
+    obtain ⟨hwJ, hc, h2⟩ := (Quasithin.SteinbergBK.mem_omegaOneCenter_iff J w).mp hw
     refine ⟨⟨w, hwJ, rfl⟩, ?_, by rw [← map_pow, h2, map_one]⟩
     rintro _ ⟨y, hy, rfl⟩
     rw [← map_mul, ← map_mul, hc y hy]

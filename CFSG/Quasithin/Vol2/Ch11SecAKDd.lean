@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.JonesParshallG2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -53,30 +54,16 @@ theorem qFun_one (x : quasithinZorn F) : qFun 1 x = x := by
     rw [zorn_eta x, zmk_smul, qFun_zmk, qFun_zmk, RingHom.id_apply, zmk_smul]
     apply zmk_congr <;> ring
 
-theorem sl2_inv_mul_coe (g : SpecialLinearGroup (Fin 2) F) :
-    ((g⁻¹ : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) *
-      (g : Matrix (Fin 2) (Fin 2) F) = 1 := by
-  change ((g⁻¹ * g : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
-    ((1 : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F)
-  rw [inv_mul_cancel]
-
-theorem sl2_mul_inv_coe (g : SpecialLinearGroup (Fin 2) F) :
-    (g : Matrix (Fin 2) (Fin 2) F) *
-      ((g⁻¹ : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = 1 := by
-  change ((g * g⁻¹ : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
-    ((1 : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F)
-  rw [mul_inv_cancel]
-
 @[expose] def qEquiv (g : SpecialLinearGroup (Fin 2) F) :
     quasithinZorn F ≃ₗ[F] quasithinZorn F :=
   { qLin (g : Matrix (Fin 2) (Fin 2) F) with
     invFun := qFun ((g⁻¹ : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F)
     left_inv := fun x => by
       change qFun _ (qFun _ x) = x
-      rw [qFun_mul, sl2_inv_mul_coe, qFun_one]
+      rw [qFun_mul, coe_inv_mul_SL, qFun_one]
     right_inv := fun x => by
       change qFun _ (qFun _ x) = x
-      rw [qFun_mul, sl2_mul_inv_coe, qFun_one] }
+      rw [qFun_mul, coe_mul_inv_SL, qFun_one] }
 
 @[expose] def qHom : SpecialLinearGroup (Fin 2) F →* (quasithinZorn F ≃ₗ[F] quasithinZorn F) where
   toFun := qEquiv

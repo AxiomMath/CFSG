@@ -63,7 +63,6 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S16UnitCase
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102Sylow
 import CFSG.Quasithin.Background.A3Structure319
 import CFSG.Quasithin.Background.A3Structure38Part3
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Dihedral
 import CFSG.Quasithin.Background.F9FiveStruct
 import CFSG.Quasithin.Background.GoldschmidtRankOneFacts
@@ -92,8 +91,7 @@ import CFSG.RankThree.PartOne.S11d.OutExceptional
 import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -152,7 +150,7 @@ theorem uc22mc_exists_of_offender (hPA : RankThreeUC.PartAAbstract)
     apply uc22main1_Z_ne_bot D
     rw [eq_bot_iff]
     intro z hz
-    have hzU := uc22main1_Z_le_U D hz
+    have hzU := Data.Z_le_U D hz
     have hzc : z ∈ centralizer (B₀ : Set G) := by
       rw [mem_centralizer_iff]
       intro b hb

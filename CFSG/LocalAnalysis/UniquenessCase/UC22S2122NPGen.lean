@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rN
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4Mul
 import CFSG.SignalizerFunctorTheorem.Glauberman.Steps345.Sylow
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.KIZGeneric
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -146,7 +147,7 @@ private theorem uc22s2122np_inter_mul {E X T : Subgroup G}
     (hZY : (X ⊔ T : Subgroup G) ≤ E ⊔ T) :
     ((X ⊔ T : Subgroup G) : Set G) = ((E ⊓ (X ⊔ T) : Subgroup G) : Set G) * (T : Set G) := by
   have hTZ : T ≤ (X ⊔ T : Subgroup G) := le_sup_right
-  have h1 := CFSG.Quasithin.H23P4.inf_mul_eq_mul_inf (H := E) (K := T) (I := X ⊔ T) hTZ
+  have h1 := mul_inter_of_le (A := E) (B := T) (K := X ⊔ T) hTZ
   have h2 : ((E : Set G) * (T : Set G)) ∩ ((X ⊔ T : Subgroup G) : Set G) =
       ((X ⊔ T : Subgroup G) : Set G) := by
     rw [← hET]

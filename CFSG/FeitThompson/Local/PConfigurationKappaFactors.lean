@@ -9,6 +9,7 @@ import CFSG.FeitThompson.Local.HallCoreInSigmaCore
 import CFSG.FeitThompson.Foundations.SolvableHallExistence
 import CFSG.FeitThompson.OddOrder.PConfigCoprimeFrobeniusAction
 public import Mathlib.Tactic.Monotonicity.Lemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -41,14 +42,10 @@ theorem notMem_sigmaPrimes_of_dvd_natCard_W₁ [IsSimpleGroup G] (hna : ¬ IsMul
   exact hpM' (hpS.trans (Subgroup.card_dvd_of_le
     (CFSG.FeitThompson.Proofs.sigmaCore_le_commutator hna hodd hsolv hM)))
 
-theorem le_centralizer_W₂ (hc : IsWitnessedPConfiguration M E W₁ W₂) :
-    W₂ ≤ centralizer (W₁ : Set G) := fun _ hy =>
-  Subgroup.mem_centralizer_iff.2 fun _ hg => hc.commute_W₁_W₂ hg hy
-
 theorem le_inf_sigmaCore_centralizer_W₂ [IsSimpleGroup G] (hM : IsCoatom M)
     (hc : IsWitnessedPConfiguration M E W₁ W₂) :
     W₂ ≤ sigmaCore M ⊓ centralizer (W₁ : Set G) :=
-  le_inf (hc.le_hallCore_W₂.trans (hallCoreIn_le_sigmaCore hM)) (le_centralizer_W₂ hc)
+  le_inf (hc.le_hallCore_W₂.trans (hallCoreIn_le_sigmaCore hM)) (IsWitnessedPConfiguration.le_centralizer_W₁ hc)
 
 theorem mem_kappaPrimes_of_dvd_natCard_W₁ [IsSimpleGroup G] (hna : ¬ IsMulCommutative G)
     (hodd : Odd (Nat.card G)) (hsolv : ∀ Y : Subgroup G, Y ≠ ⊤ → Group.IsSolvable ↥Y)

@@ -142,10 +142,6 @@ private theorem conjSeed_ne (S : Array (Array Nat)) (X : Array Nat) {l : Nat}
   rw [hl]
   rfl
 
-private theorem get2_zero (a b : Array Nat) : (#[a, b] : Array (Array Nat))[0]! = a := rfl
-
-private theorem get2_one (a b : Array Nat) : (#[a, b] : Array (Array Nat))[1]! = b := rfl
-
 private theorem conjK_of_eq {A B B4 l P : Nat} (hl : l = 0) :
     conjK A B B4 l P = mulV (mulV A P) A := by
   unfold conjK

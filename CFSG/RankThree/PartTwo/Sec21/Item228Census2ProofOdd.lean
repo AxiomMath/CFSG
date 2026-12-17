@@ -14,15 +14,13 @@ public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.RankThree.Asc83Table.PermTables
 public import CFSG.RankThree.PartTwo.Sec21.Item223CensusProofSymp
-public import CFSG.Sporadic.ON.SimpleBase
 public import CFSG.Sporadic.Schreier.TitsOther
-public import Certificates.Certificate2237
-public import Certificates.Certificate2239
-public import Certificates.Certificate2241
 public import Certificates.Certificate2244
 public import Certificates.Certificate8057
 public import Certificates.Certificate8058
-public import Certificates.Certificate8059
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+public import CFSG.Certificates.CosetTableCompactPresented
+public import CFSG.Sporadic.Schreier.PairJ3FaithfulCheckInputs
 
 public section
 
@@ -69,15 +67,9 @@ theorem noL2Normal228_of_simple_noL2Config {S : Type} [Group S] [Finite S] [IsSi
     · exact (hyZ (ht ▸ Subgroup.mem_top y)).elim
   exact noL2Normal228_of_noL2Config hZ h y N Kb m hyZ
 
-theorem two_ne_zero_galoisField {p e : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
-    (2 : GaloisField p e) ≠ 0 := by
-  intro h
-  have := (CharP.cast_eq_zero_iff (GaloisField p e) p 2).mp (by exact_mod_cast h)
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).mp this)
-
 theorem noL2Config228_SL2_galois {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
     NoL2Config228 (Matrix.SpecialLinearGroup (Fin 2) (GaloisField p 1)) :=
-  noL2Config228_SL2 (two_ne_zero_galoisField hp2)
+  noL2Config228_SL2 (ClassicalInvolution.Q3.two_ne_zero_of_ne_two hp2)
 
 theorem noL2Config228_projSL_two_galois {p e : ℕ} [Fact p.Prime] (he : e ≠ 0) (hp2 : p ≠ 2)
     (h7 : 7 ≤ p ^ e) : NoL2Config228 (projSL 2 (GaloisField p e)) := by
@@ -102,7 +94,7 @@ theorem orderOf_ne_fifteen_projSp_two {K : Type} [Field K] [Fintype K]
   have hlsp : Matrix.GeneralLinearGroup.scalar (Fin 2 ⊕ Fin 2) l ∈ StatedSp 2 K :=
     hl ▸ (StatedSp 2 K).pow_mem hAsp 15
   have hl2 : (l : K) ^ 2 = 1 := by
-    have h := mem_statedSp_iff_gram.mp hlsp
+    have h := LieType.SteinbergBR.EvenSp.mem_statedSp_iff'.mp hlsp
     rw [Matrix.GeneralLinearGroup.coe_scalar] at h
     have h' := congrArg (fun M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K =>
       M (Sum.inl 0) (Sum.inr 0)) h
@@ -126,7 +118,7 @@ theorem orderOf_ne_fifteen_projSp_two {K : Type} [Field K] [Fintype K]
     · exact ⟨A, hAsp, hAg, by rw [← hl, map_one]⟩
     · refine ⟨-A, ?_, ?_, ?_⟩
       · have hneg : (-1 : GL (Fin 2 ⊕ Fin 2) K) ∈ StatedSp 2 K := by
-          rw [mem_statedSp_iff_gram]
+          rw [LieType.SteinbergBR.EvenSp.mem_statedSp_iff']
           simp
         rw [show -A = (-1) * A by rw [neg_one_mul]]
         exact (StatedSp 2 K).mul_mem hneg hAsp
@@ -149,7 +141,7 @@ theorem orderOf_ne_fifteen_projSp_two {K : Type} [Field K] [Fintype K]
   have hsp : ∀ k : ℕ, (M ^ k)ᵀ * fromBlocks 0 1 (-1) 0 * M ^ k = fromBlocks 0 1 (-1) 0 := by
     intro k
     rw [← hcoe]
-    exact mem_statedSp_iff_gram.mp ((StatedSp 2 K).pow_mem hBsp k)
+    exact LieType.SteinbergBR.EvenSp.mem_statedSp_iff'.mp ((StatedSp 2 K).pow_mem hBsp k)
   have hM15 : M ^ 15 = 1 := by rw [← hcoe, hB15]; rfl
   have hMne : ∀ k : ℕ, ¬ 15 ∣ k → M ^ k ≠ 1 := fun k hk h1 =>
     hne k hk (Units.ext (by rw [← hcoe] at h1; exact h1))
@@ -166,11 +158,6 @@ theorem orderOf_ne_fifteen_projSp_two {K : Type} [Field K] [Fintype K]
   · exact fun h1 => hMne 5 (by norm_num) (φ.injective (h1.trans (map_one φ).symm))
   · rw [← map_pow, ← pow_mul, hM15, map_one]
   · exact fun h1 => hMne 3 (by norm_num) (φ.injective (h1.trans (map_one φ).symm))
-
-theorem seven_le_of_prime {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) (hp5 : p ≠ 5) : 7 ≤ p := by
-  have h4 : p ≠ 4 := by rintro rfl; norm_num at hp
-  have h6 : p ≠ 6 := by rintro rfl; norm_num at hp
-  omega
 
 theorem mod_three_ne_zero_of_prime {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) : p % 3 ≠ 0 := by
   intro h
@@ -228,7 +215,7 @@ theorem census228U4Odd_of (hK : U4OddCentThree) : Census228U4Odd := by
   have hp' : p.Prime := Fact.out
   have e : StatedProj (StatedSU 4 (p ^ 1) (GaloisField p (2 * 1))) ≃* projSU 4 p 1 :=
     (CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage _).trans
-      (MulEquiv.subgroupCongr (CFSG.RankThree.PartTwo.Census.projImage_statedSU 4 p 1))
+      (MulEquiv.subgroupCongr (PGLModel.projImage_statedSU 4 p 1))
   have hS : IsSimpleGroup (projSU 4 p 1) :=
     (CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity _ 4 p 1
       ⟨⟨hp', le_rfl, by norm_num, by simp⟩, GaloisField p (2 * 1), inferInstance, inferInstance,

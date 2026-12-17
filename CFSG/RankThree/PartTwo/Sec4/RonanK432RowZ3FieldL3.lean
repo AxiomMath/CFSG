@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowZ3FieldCore
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowL3OuterLin
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432R2
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -79,9 +82,9 @@ theorem not_autWeaklyClosed_of_field_L [Finite K] {p f : ℕ} (hp : p.Prime) (hf
       diagUnits_pow_eq_one (by rw [← hζ]; exact pow_orderOf_eq_one ζ)]
     rfl
   have hR : IsPGroup 3 (Subgroup.zpowers (proj 3 K X)) :=
-    isPGroup_zpowers_of_pow_eq_one (by rw [← map_pow, hXN, map_one])
+    a6vi_isPGroup_zpowers (by rw [← map_pow, hXN, map_one])
   have hZ : Subgroup.center (projectiveSL 3 K) = ⊥ :=
-    CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (by norm_num)
+    SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (by norm_num)
   obtain ⟨s, hs⟩ := r2_exists_conj_fixes hZ hσ hout hw hR
   have hfix := hs (proj 3 K X) (Subgroup.mem_zpowers _)
   have hD' : MulAut.conj s * σ * (MulAut.conj s)⁻¹ ∉ linearAutGroup 3 K := by
@@ -112,7 +115,7 @@ theorem outerRow_projectiveSL_three_of_frobenius {K : Type} [Field K] [Finite K]
   intro _ σ hσ hout hw
   by_cases hD : σ ∈ linearAutGroup 3 K
   · obtain ⟨A, rfl⟩ := mem_linearAutGroup_iff.mp hD
-    obtain ⟨p', f', hPi, hq⟩ := L3Outer.exists_piField_true hK
+    obtain ⟨p', f', hPi, hq⟩ := HardMathSupport.Solomon.Coordinator.l3b_exists_piField_true hK
     have hker := L3Outer.conjAut_eq_one_iff (K := K)
     refine (L3Outer.not_autWeaklyClosed_of_diagonal hPi hq (conjAut 3 K)
       (MonoidHom.id (GL (Fin 3) K)) hker (fun g => mem_glPi_true _ g)
@@ -133,9 +136,9 @@ theorem outerRow_projSL_three_two_pow_of_three_dvd {n : ℕ} (hn : 1 ≤ n) (hev
   have hcard : Nat.card (GaloisField 2 n) = 2 ^ n := GaloisField.card 2 n (by omega)
   have hmod : Nat.card (GaloisField 2 n) % 3 = 1 := by
     rw [hcard]
-    exact two_pow_mod_three_of_even (Nat.even_iff.mpr heven)
+    exact two_pow_mod_three_even (Nat.even_iff.mpr heven)
   have hr : (2 ^ (n / 3)) % 3 = 1 :=
-    two_pow_mod_three_of_even (Nat.even_iff.mpr (by omega))
+    two_pow_mod_three_even (Nat.even_iff.mpr (by omega))
   have h4 : 2 ^ 2 ≤ 2 ^ (n / 3) := Nat.pow_le_pow_right (by norm_num) (by omega)
   exact OuterRow.of_mulEquiv (KFacts.L34.projSLEquivProjectiveSL 3 (GaloisField 2 n)).symm
     (outerRow_projectiveSL_three_of_frobenius hmod Nat.prime_two hn hcard (by omega)

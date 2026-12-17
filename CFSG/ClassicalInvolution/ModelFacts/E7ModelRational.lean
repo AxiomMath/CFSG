@@ -15,11 +15,6 @@ section Glue
 
 variable {p : ℕ} [Fact p.Prime] {k : Type} [Field k] [CharP k p] [IsAlgClosed k]
 
-theorem uSL_inv_eq {F : Type} [Field F] (z : F) : (uSL z : SL2 F)⁻¹ = uSL (-z) := by
-  rw [inv_eq_iff_mul_eq_one]
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_uSL, Matrix.mul_apply, Fin.sum_univ_two]
-
 theorem exists_levi_fixed_conj_adj_E7
     (halg : letI := ZMod.algebra k p; Algebra.IsAlgebraic (ZMod p) k) (hp2 : p ≠ 2) {e : ℕ}
     (he : 1 ≤ e) {y g : ModGL .E7 k} (hy : y ∈ parabolicLevi .E7 k JE7) (hy2 : y ^ 2 = 1)
@@ -53,7 +48,7 @@ theorem exists_levi_fixed_conj_adj_E7
     have h2 := (rootDiagUnit_conj_rootSL2 (thetaDiag δ (-1 : kˣ)) isRoot_thetaE7
       ((l : k) * 1)).1
     rw [h2] at h1
-    have h3 := uSL_injective_of_field (hinj h1)
+    have h3 := LeviE6.uSL_injective_E6 (hinj h1)
     have hl : (l : k) * 1 ≠ 0 := by simp
     have h4 : ((rootChar (thetaDiag δ (-1 : kˣ)) thetaE7 : kˣ) : k) = ((-1 : kˣ) : k) := by
       have : (rootChar (thetaDiag δ (-1 : kˣ)) thetaE7 : k) * ((l : k) * 1) =
@@ -143,7 +138,7 @@ theorem exists_rational_conj_e7_adj (hK : Odd (Nat.card K)) {c g : ModGL .E7 K}
   set D := baseChangeGL ι (rootDiagUnit .E7 a) with hD
   have hDd : ∀ b : Fin (Tag.rank .E7) → kˣ,
       D * rootDiagUnit .E7 b = rootDiagUnit .E7 b * D := fun b => by
-    rw [hD, baseChangeGL_rootDiagUnit]
+    rw [hD, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact hdiag _ _
   refine ⟨δ, hδ, hδθ, u₀, hu₀, ?_, ?_⟩
   · apply baseChangeGL_injective ι

@@ -33,19 +33,19 @@ theorem LinSetup.not_mixed_conj (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B n V₁
         conjSubgroup t V₂ = V₂ := by
     intro t
     rw [hPdef, Subgroup.mem_inf, Subgroup.mem_inf,
-      ← CFSG.RankThree.GF2n.conjSubgroup_eq_self_iff,
-      ← CFSG.RankThree.GF2n.conjSubgroup_eq_self_iff]
+      ← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff,
+      ← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
   have hPLB : P ≤ LB M Q A := fun t ht => ((hPmem t).mp ht).1
   have hPH : P ≤ H0 M Z := fun t ht => hA.LB_le_H0 (hPLB ht)
   have hPn₁ : P ≤ Subgroup.normalizer (V₁ : Set G) := fun t ht =>
-    CFSG.RankThree.GF2n.conjSubgroup_eq_self_iff.mp ((hPmem t).mp ht).2.1
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp ((hPmem t).mp ht).2.1
   have hPn₂ : P ≤ Subgroup.normalizer (V₂ : Set G) := fun t ht =>
-    CFSG.RankThree.GF2n.conjSubgroup_eq_self_iff.mp ((hPmem t).mp ht).2.2
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp ((hPmem t).mp ht).2.2
   have hQP : Q ≤ P := fun q hq => (hPmem q).mpr
     ⟨(le_sup_left : Q ≤ LB M Q A) hq,
-      CFSG.RankThree.GF2n.conjSubgroup_eq_self_iff.mpr
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr
         (Q_le_normalizer_of_Z_le hc.hyp hZV₁ hV₁Q hq),
-      CFSG.RankThree.GF2n.conjSubgroup_eq_self_iff.mpr
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr
         (Q_le_normalizer_of_Z_le hc.hyp hZV₂ hV₂Q hq)⟩
   have hPS : P ≤ Lgen M (LB M Q B) := fun t ht => by
     have htL := (hPmem t).mp ht

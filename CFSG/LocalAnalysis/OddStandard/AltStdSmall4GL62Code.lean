@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -86,11 +87,6 @@ theorem vec_act (m v : ℕ) : vec (act m v) = (mat m).mulVec (vec v) := by
   norm_num
   ring
 
-theorem testBit_pack_step {c r : ℕ} (hc : c < 64) (k : ℕ) :
-    (c + 64 * r).testBit k = if k < 6 then c.testBit k else r.testBit (k - 6) := by
-  rw [show c + 64 * r = 2 ^ 6 * r + c by ring]
-  exact Nat.testBit_two_pow_mul_add r (by simpa using hc) k
-
 theorem pack_lt {c₀ c₁ c₂ c₃ c₄ c₅ : ℕ} (h₀ : c₀ < 64) (h₁ : c₁ < 64) (h₂ : c₂ < 64)
     (h₃ : c₃ < 64) (h₄ : c₄ < 64) (h₅ : c₅ < 64) : pack c₀ c₁ c₂ c₃ c₄ c₅ < 2 ^ 36 := by
   unfold pack
@@ -101,10 +97,6 @@ theorem mul_lt (a b : ℕ) : mul a b < 2 ^ 36 :=
   mul_eq a b ▸ pack_lt (act_lt _ _) (act_lt _ _) (act_lt _ _) (act_lt _ _) (act_lt _ _) (act_lt _ _)
 
 theorem one_lt : one < 2 ^ 36 := by decide
-
-theorem testBit_step_lt {c r : ℕ} (hc : c < 64) {k : ℕ} (hk : k < 6) :
-    (c + 64 * r).testBit k = c.testBit k := by
-  rw [testBit_pack_step hc, ite_eq_left hk]
 
 theorem testBit_step_ge {c r : ℕ} (hc : c < 64) (k : ℕ) :
     (c + 64 * r).testBit (k + 6) = r.testBit k := by
@@ -117,18 +109,18 @@ theorem testBit_pack {c₀ c₁ c₂ c₃ c₄ c₅ : ℕ} (h₀ : c₀ < 64) (h
   unfold pack
   fin_cases j
   · show (c₀ + 64 * _).testBit (6 * 0 + i) = c₀.testBit i
-    rw [Nat.mul_zero, Nat.zero_add, testBit_step_lt h₀ hi]
+    rw [Nat.mul_zero, Nat.zero_add, LargeExtraspecial.O62.Code.testBit_step_lt h₀ hi]
   · show (c₀ + 64 * _).testBit (6 * 1 + i) = c₁.testBit i
-    rw [show 6 * 1 + i = i + 6 by omega, testBit_step_ge h₀, testBit_step_lt h₁ hi]
+    rw [show 6 * 1 + i = i + 6 by omega, testBit_step_ge h₀, LargeExtraspecial.O62.Code.testBit_step_lt h₁ hi]
   · show (c₀ + 64 * _).testBit (6 * 2 + i) = c₂.testBit i
     rw [show 6 * 2 + i = i + 6 + 6 by omega, testBit_step_ge h₀, testBit_step_ge h₁,
-      testBit_step_lt h₂ hi]
+      LargeExtraspecial.O62.Code.testBit_step_lt h₂ hi]
   · show (c₀ + 64 * _).testBit (6 * 3 + i) = c₃.testBit i
     rw [show 6 * 3 + i = i + 6 + 6 + 6 by omega, testBit_step_ge h₀, testBit_step_ge h₁,
-      testBit_step_ge h₂, testBit_step_lt h₃ hi]
+      testBit_step_ge h₂, LargeExtraspecial.O62.Code.testBit_step_lt h₃ hi]
   · show (c₀ + 64 * _).testBit (6 * 4 + i) = c₄.testBit i
     rw [show 6 * 4 + i = i + 6 + 6 + 6 + 6 by omega, testBit_step_ge h₀, testBit_step_ge h₁,
-      testBit_step_ge h₂, testBit_step_ge h₃, testBit_step_lt h₄ hi]
+      testBit_step_ge h₂, testBit_step_ge h₃, LargeExtraspecial.O62.Code.testBit_step_lt h₄ hi]
   · show (c₀ + 64 * _).testBit (6 * 5 + i) = c₅.testBit i
     rw [show 6 * 5 + i = i + 6 + 6 + 6 + 6 + 6 by omega, testBit_step_ge h₀, testBit_step_ge h₁,
       testBit_step_ge h₂, testBit_step_ge h₃, testBit_step_ge h₄]

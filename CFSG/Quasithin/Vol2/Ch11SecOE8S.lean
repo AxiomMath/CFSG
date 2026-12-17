@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRk2ParL3
 public import CFSG.Quasithin.Vol2.Ch11SecOE7G
 public import CFSG.Quasithin.Vol2.Ch11SecOE8M
 public import CFSG.Quasithin.Vol2.Ch11SecOE8N
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -28,7 +29,7 @@ theorem not_forall_commutator_mem_ker {F : Type} [Field F] [Finite F] [CharP F 2
     {a : G} (haA : a ∈ A) (haX : a ∈ X) (hφa : φ ⟨a, haX⟩ ≠ 1) :
     ¬ ∀ a ∈ A, ∀ x ∈ X, ⁅a, x⁆ ∈ φ.ker.map X.subtype := by
   have : IsSimpleGroup SL(2, F) := E1.RootLift.isSimpleGroup_SL2 hF4
-  have hZ := SecE3.center_eq_bot_of_simple (SecE3.sl2_nonabelian (K := F))
+  have hZ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot (exists_noncommuting_sl2 (F := F))
   obtain ⟨y, hy⟩ : ∃ y : SL(2, F), φ ⟨a, haX⟩ * y ≠ y * φ ⟨a, haX⟩ := by
     by_contra h
     push Not at h

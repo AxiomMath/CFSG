@@ -20,7 +20,7 @@ private theorem pCore_eq_bot_of_binaryNaturalSL {W : Type} [CommGroup W]
   obtain ⟨K, hKf, hKfin, hKcard, hR⟩ := h
   let : Field K := hKf
   let : Finite K := hKfin
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   exact natRealizes_pCore_eq_bot 2 hR (pCore_statedSL_eq_bot 2 d)
 
 private theorem pCore_eq_bot_of_natOmegaMinus_four {W : Type} [CommGroup W]
@@ -31,7 +31,7 @@ private theorem pCore_eq_bot_of_natOmegaMinus_four {W : Type} [CommGroup W]
   rw [h42] at hR
   let : Field K := hKf
   let : Finite K := hKfin
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   exact natRealizes_pCore_eq_bot 2 hR
     (pCore_statedOmega_minus_eq_bot 2 (m := 2) (by norm_num) hirr)
 
@@ -43,7 +43,7 @@ private theorem pCore_eq_bot_of_natOmegaPlus_four {W : Type} [CommGroup W]
   rw [h42] at hR
   let : Field K := hKf
   let : Finite K := hKfin
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   exact natRealizes_pCore_eq_bot 2 hR (pCore_statedOmega_plus_eq_bot 2 (m := 2) (by norm_num))
 
 private theorem pCore_eq_bot_of_natSpn_four {W : Type} [CommGroup W]
@@ -54,7 +54,7 @@ private theorem pCore_eq_bot_of_natSpn_four {W : Type} [CommGroup W]
   rw [h42] at hR
   let : Field K := hKf
   let : Finite K := hKfin
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   exact natRealizes_pCore_eq_bot 2 hR (pCore_statedSp_eq_bot 2 2)
 
 private theorem pCore_eq_bot_of_natSUn_four {W : Type} [CommGroup W]
@@ -65,7 +65,7 @@ private theorem pCore_eq_bot_of_natSUn_four {W : Type} [CommGroup W]
   let : Finite K := hKfin
   have hK' : Nat.card K = 2 ^ (2 * a) := by
     rw [hKcard, pow_two, ← pow_add, two_mul]
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK'
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK'
   exact natRealizes_pCore_eq_bot 2 hR (pCore_statedSU_eq_bot 2 hKcard 4)
 
 private theorem pCore_eq_bot_of_natOmegaMinus_six {W : Type} [CommGroup W]
@@ -76,7 +76,7 @@ private theorem pCore_eq_bot_of_natOmegaMinus_six {W : Type} [CommGroup W]
   rw [h63] at hR
   let : Field K := hKf
   let : Finite K := hKfin
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   exact natRealizes_pCore_eq_bot 2 hR
     (pCore_statedOmega_minus_eq_bot 2 (m := 3) (by norm_num) hirr)
 
@@ -88,7 +88,7 @@ private theorem pCore_eq_bot_of_natOmegaPlus_six {W : Type} [CommGroup W]
   rw [h63] at hR
   let : Field K := hKf
   let : Finite K := hKfin
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   exact natRealizes_pCore_eq_bot 2 hR (pCore_statedOmega_plus_eq_bot 2 (m := 3) (by norm_num))
 
 private theorem pCore_eq_bot_of_natSpn_six {W : Type} [CommGroup W]
@@ -99,7 +99,7 @@ private theorem pCore_eq_bot_of_natSpn_six {W : Type} [CommGroup W]
   rw [h63] at hR
   let : Field K := hKf
   let : Finite K := hKfin
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   exact natRealizes_pCore_eq_bot 2 hR (pCore_statedSp_eq_bot 2 3)
 
 private theorem pCore_eq_bot_of_natOmegaMinus_eight {W : Type} [CommGroup W]
@@ -110,7 +110,7 @@ private theorem pCore_eq_bot_of_natOmegaMinus_eight {W : Type} [CommGroup W]
   rw [h84] at hR
   let : Field K := hKf
   let : Finite K := hKfin
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   exact natRealizes_pCore_eq_bot 2 hR
     (pCore_statedOmega_minus_eq_bot 2 (m := 4) (by norm_num) hirr)
 

@@ -8,6 +8,10 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFactsThreeDvd
 import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2TypeDet
 import CFSG.LocalAnalysis.UniquenessCase.UC6ProjFive
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -67,8 +71,8 @@ theorem inf_center_eq_bot_of_isL2 {K : Subgroup Y} {m : ℕ} (hL2 : IsL2 (Bar2 K
       have h2 : c ∈ π.ker := MonoidHom.mem_ker.mpr h1
       rwa [QuotientGroup.ker_mk'] at h2
     have hCbot : C = ⊥ := by
-      have h := CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd (H := CFSG.pCore 2 ↥K)
-        (K := C) (CFSG.pCore_isPGroup (p := 2) (G := ↥K)) hCodd
+      have h := RankThree.OddKernel.inf_eq_bot_of_odd (A := CFSG.pCore 2 ↥K)
+        (N := C) (CFSG.pCore_isPGroup (p := 2) (G := ↥K)) hCodd
       rwa [inf_eq_right.mpr hCker] at h
     have hdisj : Disjoint (center Y) K := Subgroup.subgroupOf_eq_bot.mp hCbot
     rw [inf_comm]
@@ -96,11 +100,11 @@ theorem exists_card_eq_of_isL2 {K : Subgroup Y} {n p : ℕ} (hp : p.Prime) (hpn 
   have : Fact p.Prime := ⟨hp⟩
   have hm : 1 ≤ 2 * n := hL2.admissible.2.1
   have hdvd : p ∣ (2 ^ (2 * n)) ^ 2 - 1 := by
-    have h1 := CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.succ_dvd_sq_sub_one (2 ^ n)
+    have h1 := RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd (2 ^ n)
     have hsq : (2 ^ n) ^ 2 = 2 ^ (2 * n) := by rw [← pow_mul, Nat.mul_comm]
     have h2 : 2 ^ n + 1 ∣ 2 ^ (2 * n) - 1 := hsq ▸ h1
     have h3 : 2 ^ (2 * n) - 1 ∣ (2 ^ (2 * n)) ^ 2 - 1 :=
-      CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.pred_dvd_sq_sub_one (2 ^ (2 * n))
+      Theorem82E3.pred_dvd_sq_sub_one (2 ^ (2 * n))
     exact hpn.trans (h2.trans h3)
   have hpbar : p ∣ Nat.card (Bar2 K) := by
     rw [CFSG.SeitzReduction.RankOne.card_of_lieModel_PSL_two_two hL2,
@@ -162,7 +166,7 @@ theorem closure_pow_three_eq_top (hYq : CFSG.Open.IsQuasisimple Y)
         rw [show g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ by
           simp [mul_assoc]]
         exact inv_mem ih
-  rcases CFSG.LocalAnalysis.UniquenessCase.UC6.ProjFive.normal_eq_top_or_le_center hYq hNnormal
+  rcases GLTheoremB.MovingAround.Claims139.quasisimple_normal hYq hNnormal
     with htop | hle
   · simpa [S, N] using htop
   · exfalso

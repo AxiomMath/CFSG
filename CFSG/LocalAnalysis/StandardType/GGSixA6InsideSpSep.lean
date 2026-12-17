@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerChoiceTwoKey
 import CFSG.LocalAnalysis.StandardType.GGPRankBoundsEigen
 import CFSG.LieType.BorelTits.Symplectic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -254,7 +256,7 @@ theorem eq_bot_of_separating [Module.Finite K L] (hK : Nat.card K = 2)
         rw [sub_mul, hc', sub_self]
       have hζeq : ζ ^ (g j).val = algebraMap K L c :=
         sub_eq_zero.mp ((mul_eq_zero.mp hcdj).resolve_right hx)
-      rcases ChoiceTwo.eq_zero_or_eq_one hK c with hc0 | hc1
+      rcases eq_zero_or_one_of_card_two hK c with hc0 | hc1
       · rw [hc0, map_zero] at hζeq
         exact hζa0 hζeq
       · rw [hc1, map_one] at hζeq

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCatEvenOuterClassical
+import CFSG.Shared.Adapters.LieModelSimple
 
 public section
 
@@ -29,10 +30,10 @@ theorem catSp2mOddLie_of_inputs (hGLS : GLS3OddLieAutComponentsInput) {m : ℕ}
   intro S _ _ _ _ hodd σ hσ f D hD hDm
   obtain ⟨t, n, p, e, hp, hp2, hadm, hmS⟩ := hodd
   have hZD : center D = ⊥ :=
-    F4Pilot.center_eq_bot_of_isQuasisimple hD.1 (F4Pilot.isSimpleGroup_of_lieModel_PSp hDm)
+    GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hD.1 (ComponentClassification.GSThmB.Seven.isSimpleGroup_of_lieModel_psp hDm)
   rcases hGLS S t n p e hp hp2 hadm hmS σ hσ D hD with ⟨τ', n', f', hadm', hm'⟩ | ⟨-, -, -, hL⟩
   · exact hX D f hDm ⟨τ', n', p, f', hp, hp2, hadm',
-      LieType.CurtisTits.lieModel_of_mulEquiv (F4Pilot.mulEquivCenterQuotient hZD) hm'⟩
+      LieModel.of_mulEquiv (F4Pilot.mulEquivCenterQuotient hZD) hm'⟩
   · have h8 := two_pow_eight_dvd_card_of_lieModel_PSp hDm
     rw [F4Pilot.card_of_lieModel_PSL_two_two_three hL] at h8
     exact absurd h8 (by decide)

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Y4a.Types
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Y4a.Cube
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Y4a.A8Split
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Y4a.A8Cent
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -16,7 +17,7 @@ theorem y4a_card_cent (hI : TwoHSInterface) {G : Type} [Group G] {a z : G} (h : 
     (hCls : GzClassFacts a z) {a₁ t : G} (ha₁ : a₁ ∈ Gx z) (ha₁A : IsConj a a₁)
     (ha₁z : IsConj z (a₁ * z)) (htY : t ∈ derivedOf (Gxy a₁ z)) (htQ : t ∈ Qz z)
     (ht2 : t ^ 2 = 1) (htA : IsConj a t) : Nat.card ↥(Gxy a₁ z ⊓ Gx t) = 384 := by
-  have hnot : ¬ IsConj a z := not_isConj_of_isF5Type hI h
+  have hnot : ¬ IsConj a z := not_isConj_of_isF5Type' hI h
   have ht1 : t ≠ 1 := by
     rintro rfl
     have ha1 : a = 1 := isConj_one_left.mp htA

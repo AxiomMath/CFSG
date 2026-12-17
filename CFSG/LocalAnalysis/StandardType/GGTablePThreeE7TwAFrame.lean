@@ -27,7 +27,6 @@ public import CFSG.GH74.Statements
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20Alt
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltMain
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONCAutSix
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONNotIso
@@ -78,7 +77,6 @@ public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.Quasithin.Vol2.Ch11StatementsB
@@ -91,7 +89,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
 public import Certificates.Certificate10
-public import Certificates.Certificate10050
 public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate13659
@@ -107,10 +104,10 @@ public import Certificates.Certificate8
 public import Certificates.Certificate8117
 public import Certificates.Certificate9
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 import CFSG.RankThree.Classical2.TwistedE6Phi3A2Case
 import CFSG.RankThree.PartOne.KLCE.Sector
+public import Certificates.Certificate7014
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
 
 public section
 
@@ -156,7 +153,7 @@ theorem exists_frame_of_twA_component_E7 {L : Type} [Field L] [IsAlgClosed L]
   have hTp : rootDiagUnit Tag.E7 a ^ 3 = 1 := by
     rw [rootDiagUnit_pow]
     rw [show a ^ 3 = 1 from funext fun j => hap j, rootDiagUnit_one]
-  have hTame := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame_of_prime
+  have hTame := LieSemisimple.langSetup_tame_of_prime
     S Nat.prime_three h3 (fun h => absurd h (by decide)) hT hap h1
   obtain ⟨i, hqs, hmap⟩ := components_of_langSetup S Nat.prime_three ι hι hrange β hβ hT hap h1
     hTame (CFSG.Assembly.isComponentOf_iff_open.mp hJ)
@@ -225,7 +222,7 @@ theorem exists_frame_of_twA_component_E7 {L : Type} [Field L] [IsAlgClosed L]
         rationalLabel_innerD_E78 (Or.inl rfl) S Nat.prime_three h3 hT hTp i hD hinner hqs
       cases htag.symm.trans (htw lab hRL)
     · obtain ⟨lab, -, h1c, -, -, hRL⟩ :=
-        rationalLabel_outerD S Nat.prime_three hT hap h1 i hD hinner hqs
+        rationalLabel_outerD_aux S Nat.prime_three hT hap h1 i hD hinner hqs
       have htwo : twistKind S.ρ (rootCharHom a) i = .twoD := by
         rcases twistKind_outerD S.ρ (rootCharHom a) i hD hinner with h | ⟨h, h4⟩
         · exact h

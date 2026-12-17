@@ -23,7 +23,7 @@ theorem exists_conj_of_field (hMax : MaximalTwoComponentInput) {G : Type} [Group
     ∃ m ∈ normalizer (W : Set G), g⁻¹ * a * g = m⁻¹ * a * m := by
   obtain ⟨-, hU3, hL34, -, hS, -, -⟩ := id hset
   have hJper : ⁅J, J⁆ = J :=
-    UnbalancedCorr.commutator_eq_of_isPComponent hU3.2.2.2.1 hU3.2.2.2.2.1
+    GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hU3.2.2.2.1 hU3.2.2.2.2.1
   have hS2 : IsPGroup 2 S := GrS4.isPGroup_of_isSylowTwoIn hS
   have ha2 : orderOf a = 2 := hU3.1
   have haa : a * a = 1 := by rw [← pow_two, ← ha2, pow_orderOf_eq_one]

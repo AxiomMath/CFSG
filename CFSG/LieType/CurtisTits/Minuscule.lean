@@ -62,7 +62,7 @@ theorem exists_ne_one_adjointGroup (τ : Tag) (K : Type) [Field K] (hr : 0 < τ.
   rw [CFSG.LieType.Chevalley.xOp_rootVec_neg_single', one_smul, one_pow, one_smul] at h1
   have h2 := congrArg (fun v : RootModule τ K => v (Sum.inl i)) h1
   simp only [rootVec, hVec, dite_eq_left_of_eq_true (eq_true (isRoot_neg_single τ i)),
-    dite_eq_left_of_eq_true (eq_true (IsRoot.basis (τ := τ) i)), Finsupp.add_apply,
+    dite_eq_left_of_eq_true (eq_true (IsRoot.basis (τ := τ) i)), add_apply,
     Finsupp.single_apply, reduceCtorEq, ite_false, ite_true] at h2
   simp at h2
 

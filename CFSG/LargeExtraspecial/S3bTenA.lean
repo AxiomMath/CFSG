@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.OrthoF2Radical
 public import CFSG.LargeExtraspecial.S3Two
 public import CFSG.LargeExtraspecial.S3bConj
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -219,11 +220,6 @@ theorem mem_CQa_of_fix {g y : G} (hne : g * S.z * g⁻¹ ≠ S.z) (hy : y ∈ S.
     · rw [h', show w * S.z * w⁻¹ = S.z by rw [S.z_comm_QG hw.1]; group] at h''
       exact hne h''.symm
 
-theorem Lbar_comm {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) {s t : S.O} (hs : s ∈ S.Lbar g)
-    (ht : t ∈ S.Lbar g) : s * t = t * s := by
-  have h := (S.isElementaryAbelian_Lbar haQ).is_comm.comm ⟨s, hs⟩ ⟨t, ht⟩
-  exact congrArg Subtype.val h
-
 theorem fix_cl_of_mem_Abar {g : G} {s : S.O} (hs : s ∈ S.Abar g) {w : G}
     (hw : w ∈ S.QG ⊓ S.Qa g) : (s : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl w) = S.cl w := by
   obtain ⟨y, hy, rfl⟩ := S.mem_Abar_iff.mp hs
@@ -307,7 +303,7 @@ theorem eichler_data_of_mem_Abar {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
     rw [hsu, (eichler_eq_one_iff S.q_nondegenerate ha0 haq hau).mpr hu]
     rfl
   refine ⟨hu, ?_, ?_⟩
-  · rcases zmod2_eq_zero_or_eq_one (S.q u) with h | h
+  · rcases A2Mod.zmodTwo_eq_zero_or_one (S.q u) with h | h
     · exfalso
       obtain ⟨y, hy, rfl⟩ := S.mem_Abar_iff.mp hs
       have hyQ : (y : G) ∉ S.QG := fun h' => hs1 ((S.ρ_eq_one_iff y).mpr h')
@@ -324,7 +320,7 @@ theorem eichler_data_of_mem_Abar {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
     rw [hsu, eichler_apply_zmod2 haq hau, hwa, zero_smul, add_zero, mul_zero, add_zero,
       add_eq_left] at h1
     rw [polarBilin_apply_apply]
-    rcases zmod2_eq_zero_or_eq_one (polar S.q (S.cl w) u) with h | h
+    rcases A2Mod.zmodTwo_eq_zero_or_one (polar S.q (S.cl w) u) with h | h
     · exact h
     · rw [h, one_smul] at h1
       exact absurd h1 ha0

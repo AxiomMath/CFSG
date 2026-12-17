@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.D4YBCore
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.D4YFCount
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -297,10 +298,6 @@ theorem two_subgroup_le_inner (hGal : Odd (Nat.card (K ≃+* K)))
     · have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
       omega
 
-omit [Finite K] in
-theorem conj_injective_om8' : Function.Injective (MulAut.conj : Om8 K →* MulAut (Om8 K)) :=
-  CFSG.StandardType.NbrGraphD4.conj_injective
-
 theorem card_inf_inner_le_three (hQ3 : Nat.card K % 3 = 2) (hGal : Odd (Nat.card (K ≃+* K)))
     (hcomm : ∀ σ τ : K ≃+* K, σ * τ = τ * σ)
     {A : Subgroup (MulAut (Om8 K))} (hA : CFSG.Assembly.IsElemAbelian 3 A)
@@ -317,7 +314,7 @@ theorem card_inf_inner_le_three (hQ3 : Nat.card K % 3 = 2) (hGal : Odd (Nat.card
     congrArg Subtype.val (hA.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   set E : Subgroup (Om8 K) := A.comap (MulAut.conj : Om8 K →* MulAut (Om8 K)) with hEdef
   have hE : CFSG.Assembly.IsElemAbelian 3 E := by
-    refine ⟨⟨⟨fun u v => Subtype.ext (conj_injective_om8' ?_)⟩⟩, fun γ hγ => conj_injective_om8' ?_⟩
+    refine ⟨⟨⟨fun u v => Subtype.ext (NbrGraphD4.conj_injective ?_)⟩⟩, fun γ hγ => NbrGraphD4.conj_injective ?_⟩
     · change MulAut.conj ((u : Om8 K) * v) = MulAut.conj ((v : Om8 K) * u)
       rw [map_mul, map_mul]
       exact hcomm' _ u.2 _ v.2
@@ -325,9 +322,9 @@ theorem card_inf_inner_le_three (hQ3 : Nat.card K % 3 = 2) (hGal : Odd (Nat.card
       exact hA.2 _ hγ
   have hfix : ∀ γ ∈ E, α γ = γ := by
     intro γ hγ
-    apply conj_injective_om8'
+    apply NbrGraphD4.conj_injective
     have h2 := hcomm' α hαA _ hγ
-    rw [D4Rank.mulAut_mul_conj α γ] at h2
+    rw [aut_mul_conj α γ] at h2
     exact mul_right_cancel h2
   have hmap : E.map MulAut.conj = A ⊓ Inn (Om8 K) := by
     ext a
@@ -337,9 +334,9 @@ theorem card_inf_inner_le_three (hQ3 : Nat.card K % 3 = 2) (hGal : Odd (Nat.card
     · rintro ⟨haA, γ, rfl⟩
       exact ⟨γ, haA, rfl⟩
   have hEcard : Nat.card E = Nat.card ↥(A ⊓ Inn (Om8 K)) := by
-    rw [← hmap, Subgroup.card_map_of_injective conj_injective_om8']
+    rw [← hmap, Subgroup.card_map_of_injective NbrGraphD4.conj_injective]
   set R : Subgroup (Om8 K) := S.comap (MulAut.conj : Om8 K →* MulAut (Om8 K)) with hRdef
-  have hR2 : IsPGroup 2 R := hS2.comap_of_injective _ conj_injective_om8'
+  have hR2 : IsPGroup 2 R := hS2.comap_of_injective _ NbrGraphD4.conj_injective
   have hR : R ≠ ⊥ := by
     intro hbot
     apply hS1

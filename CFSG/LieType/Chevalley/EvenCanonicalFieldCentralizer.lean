@@ -5,6 +5,7 @@ public import CFSG.LieType.Chevalley.DiagramCoordinateFixedStructure
 public import CFSG.LieType.Chevalley.OddF4CosetDescent
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityCommon
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpField
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -64,16 +65,6 @@ theorem units_map_entrywiseHom_refl {k : Type} [Field k] (h : ModGL τ k) :
     Units.map (entrywiseHom (RingEquiv.refl k).toRingHom) h = h :=
   Units.ext (entrywise_id (h : Module.End k (RootModule τ k)))
 
-theorem units_map_entrywiseHom_baseChangeGL_restrict
-    [Finite K] (φ σ : K ≃+* K)
-    (j : ModGL τ (fixSubfield σ)) :
-    Units.map (entrywiseHom φ.toRingHom) (baseChangeGL (fixSubfield σ).subtype j) =
-      baseChangeGL (fixSubfield σ).subtype
-        (Units.map (entrywiseHom (fixSubfieldRestrict φ σ).toRingHom) j) := by
-  rw [units_map_entrywiseHom_eq_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL,
-    baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL]
-  congr 1
-
 theorem eq_one_of_forall_fixedFieldImage_of_normalForm
     [Finite K] {σ : K ≃+* K}
     (hNFk : ∀ α : MulAut (adjointGroup τ (fixSubfield σ)),
@@ -100,7 +91,7 @@ theorem eq_one_of_forall_fixedFieldImage_of_normalForm
     have h1 := hfix ⟨ι j', hj'C⟩ hj'J
     change (g : ModGL τ K) * Units.map (entrywiseHom φ.toRingHom) (ι j') *
       (g : ModGL τ K)⁻¹ = ι j' at h1
-    rw [← hgg', units_map_entrywiseHom_baseChangeGL_restrict, ← map_inv, ← map_mul,
+    rw [← hgg', entrywise_baseChangeGL_fixSubfieldRestrict, ← map_inv, ← map_mul,
       ← map_mul] at h1
     exact hιinj h1
   obtain ⟨q, -, hq⟩ := hNFk 1
@@ -192,7 +183,7 @@ theorem canonical_field_full_centralizer_of_normalForm
   have hconjδ : ∀ (g : adjointGroup τ K) (φ : K ≃+* K),
       δ * (MulAut.conj g * entrywiseAdjointAut τ φ) =
         MulAut.conj (δ g) * (δ * entrywiseAdjointAut τ φ) := fun g φ => by
-    rw [← mul_assoc, mulAut_mul_conj, mul_assoc]
+    rw [← mul_assoc, aut_mul_conj, mul_assoc]
   have hcentJ : ∀ β ∈ Subgroup.centralizer {δ}, ∀ (g : adjointGroup τ K) (φ : K ≃+* K),
       (∀ h : adjointGroup τ K, (β h : ModGL τ K) = (g : ModGL τ K) *
         Units.map (entrywiseHom φ.toRingHom) (h : ModGL τ K) * (g : ModGL τ K)⁻¹) →
@@ -213,7 +204,7 @@ theorem canonical_field_full_centralizer_of_normalForm
       Subgroup.centralizer {δ} := by
     rintro _ ⟨j, hj, rfl⟩
     refine Subgroup.mem_centralizer_iff.2 fun h hh => ?_
-    rw [Set.mem_singleton_iff.1 hh, mulAut_mul_conj,
+    rw [Set.mem_singleton_iff.1 hh, aut_mul_conj,
       (hmemJ j).1 (Subgroup.mem_subgroupOf.1 hj)]
   refine ⟨hk, hJC, ?_,
     ⟨(J.subgroupOf (adjointGroup τ K)).equivMapOfInjective _ hinj, fun j => rfl⟩,
@@ -242,7 +233,7 @@ theorem canonical_field_full_centralizer_of_normalForm
         _ = (g : MulAut (adjointGroup τ K)) j := by
             rw [(hmemJ j).1 (Subgroup.mem_subgroupOf.1 hj)]
     · simp only [Subgroup.coe_mul, Subgroup.coe_inv, ← hjn]
-      exact (mulAut_mul_conj_mul_inv _ _).symm
+      exact (Fischer.mul_conj_mul_inv _ _).symm
   ·
     obtain ⟨hβδ, hβN⟩ := Subgroup.mem_inf.1 hβ
     obtain ⟨⟨g, φ⟩, hgφ, -⟩ := hNF β
@@ -256,7 +247,7 @@ theorem canonical_field_full_centralizer_of_normalForm
       have h1 : MulAut.conj j * β = β * MulAut.conj j :=
         Subgroup.mem_centralizer_iff.1 hβN _ hn
       have h2 : MulAut.conj (β j) = MulAut.conj j := by
-        rw [← mulAut_mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
+        rw [← Fischer.mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
       rw [← hgφ j, hinj h2]
     obtain ⟨hg1, hφk⟩ := eq_one_of_forall_fixedFieldImage_of_normalForm hNFk hgJ φ hfix
     have hφ : φ ∈ Subgroup.zpowers σ := mem_zpowers_of_fixed fun x hx => hφk x hx

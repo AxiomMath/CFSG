@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.B68Defs
 public import CFSG.Monster.Existence.StdOdd.Reduce
 public import CFSG.Monster.Existence.StdOdd.Cert.Cent17
 public import CFSG.Monster.B.Pinned.Primes.SeedGL
+import CFSG.Shared.LieType.Chevalley.C2E6NativeF4Building
 
 public section
 

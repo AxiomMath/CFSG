@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecD33A
 public import CFSG.Quasithin.Vol2.Ch10SecDFacts33
 public import CFSG.Quasithin.Vol2.Ch10SecD32A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -149,26 +150,10 @@ theorem oTwoUpper_le_Kz (hW : FactSymFiveWrTwo) (h1023 : Stmt10_2_3) (h10213 : S
     mem_oTwoUpper_of_odd ⟨hO2L0 (mem_oTwoUpper_of_odd hy hyo), hHz hy.1⟩ hyo
   have hyK : y ∈ Kz T L (v₁ * v₂) := le_conjClosure _ _ hyX
   have hKzN : H ≤ Subgroup.normalizer ((Kz T L (v₁ * v₂) ⊓ H : Subgroup G) : Set G) :=
-    fun x hx => mem_normalizer_inf (le_normalizer_conjClosure _ _ (hHz hx))
+    fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_conjClosure _ _ (hHz hx))
       (Subgroup.le_normalizer hx)
   refine (Subgroup.closure_le _).mpr fun x hx => ?_
   exact (forall_odd_mem_of_normal hW e inf_le_right hKzN ⟨hyK, hy.1⟩ hyo hy1 hx.1 hx.2).1
-
-theorem oTwoUpper_sup_eq {T H : Subgroup G} (hT : IsSylowTwoOf T H) : oTwoUpper H ⊔ T = H := by
-  refine le_antisymm (sup_le (oTwoUpper_le H) hT.1) ?_
-  have h1 : (oTwoUpper H ⊔ T).relIndex H ∣ T.relIndex H :=
-    Subgroup.relIndex_dvd_of_le_left H le_sup_right
-  have h2 : (oTwoUpper H ⊔ T).relIndex H ∣ (oTwoUpper H).relIndex H :=
-    Subgroup.relIndex_dvd_of_le_left H le_sup_left
-  obtain ⟨k, hk⟩ := exists_relIndex_oTwoUpper_eq_two_pow (le_refl H)
-  rw [inf_eq_right.mpr (oTwoUpper_le H)] at hk
-  rw [hk] at h2
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h2
-  have hj0 : j = 0 := by
-    by_contra hne
-    exact hT.2.2 ((dvd_pow_self 2 hne).trans (hj ▸ h1))
-  rw [hj0, pow_zero] at hj
-  exact Subgroup.relIndex_eq_one.mp hj
 
 theorem not_Kz_le_fsuM (hW : FactSymFiveWrTwo) (h37 : Vol2Native.A37ForSQTKCat)
     (h38 : Vol2Native.A38ForSQTKCat) (h1023 : Stmt10_2_3) (h10213 : Stmt10_2_13)
@@ -179,7 +164,7 @@ theorem not_Kz_le_fsuM (hW : FactSymFiveWrTwo) (h37 : Vol2Native.A37ForSQTKCat)
   obtain ⟨H, hH, hHz⟩ := exists_isHStar_le_centralizer h37 h38 h1032 h h3 hc hd
   apply hH.2.1
   have hO := (oTwoUpper_le_Kz hW h1023 h10213 h h3 hc hd hH hHz).trans hKM
-  rw [← oTwoUpper_sup_eq (isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow hH.1.1)]
+  rw [← C1Pack12.oTwoUpper_sup_eq_of_sylow (isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow hH.1.1)]
   exact sup_le hO (SecA.le_fsuM T L)
 
 end CFSG.Quasithin.Vol2.Ch10.SecD

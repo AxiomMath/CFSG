@@ -25,7 +25,7 @@ theorem caseII4_false (hSz : Lemma18SzAbelian) {K R T : Subgroup G} {g : G}
   have cfg' : NAConfig G R R T g := hKR ▸ cfg
   have h4' : CaseII4 R R T := hKR ▸ h4
   have hR2 : IsPGroup 2 R := cfg'.sylowR.isPGroup
-  have hRpc : R ≤ pCoreOf 2 R := le_pCoreOf_of_normal le_rfl hR2 Subgroup.le_normalizer
+  have hRpc : R ≤ pCoreOf 2 R := Quasithin.RonanE42.Gen.le_pCoreOf_of_normal le_rfl hR2 Subgroup.le_normalizer
   have hTI : IsTI R := isTI_of_normal_le_pCoreOf cfg'.stSetting.tight hRpc le_rfl
   have hg : g ∉ Subgroup.normalizer (R : Set G) := cfg'.g_not
   have hR'2 : IsPGroup 2 (rightConjugate R g) := hR2.map (MulAut.conj g⁻¹).toMonoidHom

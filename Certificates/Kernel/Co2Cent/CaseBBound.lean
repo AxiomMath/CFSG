@@ -44,7 +44,7 @@ theorem rowsB {i : ℕ} (hi : i < 7) : rowsK 2300 12 4095 SB 17 (getS MB i) (get
 
 theorem card_Di {i : ℕ} (hi : i < 7) :
     (Finset.univ.filter fun y : Fin 2300 => depD (getS DB i) y ≠ 255).card = getS KB i := by
-  rw [← (rowsK_dep (rowsB hi)).1]
+  rw [← (CFSG.KC.OrbRow.rowsK_depth (rowsB hi)).1]
   refine Finset.card_bij (fun y _ => y.val) (fun y hy => ?_) (fun y _ z _ h => Fin.ext h)
     (fun y hy => ?_)
   · rw [Finset.mem_filter] at hy ⊢
@@ -55,7 +55,7 @@ theorem card_Di {i : ℕ} (hi : i < 7) :
 theorem reach_Di {i : ℕ} (hi : i < 7) {y : Fin 2300} (hy : depD (getS DB i) y ≠ 255) :
     ∃ h ∈ GB i, h (bB i) = y := by
   obtain ⟨hyn, g, hg, hgy⟩ := reach_perm sB (fun j hj z hz => sB_apply (lvOk_iff.1 hj).1 z hz)
-    (baseB_lt i) ((rowsK_dep (rowsB hi)).2 y y.2 hy)
+    (baseB_lt i) ((CFSG.KC.OrbRow.rowsK_depth (rowsB hi)).2 y y.2 hy)
   exact ⟨g, hg, by rw [bB_def]; exact hgy⟩
 
 theorem Di_iff {i : ℕ} (hi : i < 7)

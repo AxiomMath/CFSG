@@ -11,26 +11,6 @@ namespace S153E
 
 variable {G : Type*} [Group G]
 
-theorem exists_mem_normalizer_not_mem_of_lt [Finite G] {p : ℕ} [Fact p.Prime] {A P : Subgroup G}
-    (hP : IsPGroup p P) (hAP : A < P) : ∃ x ∈ P, x ∈ Subgroup.normalizer (A : Set G) ∧ x ∉ A := by
-  classical
-  let IP : Subgroup P := A.subgroupOf P
-  have hne : IP ≠ ⊤ := by
-    intro htop
-    obtain ⟨y, hyP, hyA⟩ := IsConcreteLE.exists_of_lt hAP
-    have : (⟨y, hyP⟩ : P) ∈ IP := by rw [htop]; trivial
-    exact hyA (Subgroup.mem_subgroupOf.mp this)
-  have hlt : IP < ⊤ := lt_of_le_of_ne le_top hne
-  have : Group.IsNilpotent ↥P := hP.isNilpotent
-  have hnc : NormalizerCondition ↥P := Group.normalizerCondition_of_isNilpotent (G := ↥P)
-  have h := hnc IP hlt
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt h
-  refine ⟨x, x.2, ?_, fun hxA => hxnot (Subgroup.mem_subgroupOf.mpr hxA)⟩
-  have hxsub : x ∈ (Subgroup.normalizer (A : Set G)).subgroupOf P := by
-    rw [Subgroup.subgroupOf_normalizer_eq hAP.le]
-    exact hxN
-  exact Subgroup.mem_subgroupOf.mp hxsub
-
 noncomputable def toSylow153 [Finite G] {p : ℕ} [Fact p.Prime] {P K : Subgroup G}
     (hP : P ≤ K ∧ IsPGroup p P ∧ ¬ p ∣ P.relIndex K) : Sylow p ↥K :=
   IsPGroup.toSylow (P := P.subgroupOf K) (hP.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hP.1).symm)
@@ -86,15 +66,6 @@ theorem exists_conj_of_isSylow [Finite G] {p : ℕ} [Fact p.Prime] {P Q K : Subg
     simp [mul_assoc]
   rw [e]
   exact hyP
-
-theorem isPGroup_conjSubgroup153 {p : ℕ} {R : Subgroup G} (hR : IsPGroup p R) (g : G) :
-    IsPGroup p (conjSubgroup R g) :=
-  hR.of_equiv (Subgroup.equivMapOfInjective R (MulAut.conj g⁻¹).toMonoidHom
-    (MulAut.conj g⁻¹).injective)
-
-theorem card_conjSubgroup153 (R : Subgroup G) (g : G) : Nat.card (conjSubgroup R g) = Nat.card R :=
-  (Nat.card_congr (Subgroup.equivMapOfInjective R (MulAut.conj g⁻¹).toMonoidHom
-    (MulAut.conj g⁻¹).injective).toEquiv).symm
 
 theorem card_eq_of_isSylow [Finite G] {p : ℕ} [Fact p.Prime] {P Q K : Subgroup G}
     (hP : P ≤ K ∧ IsPGroup p P ∧ ¬ p ∣ P.relIndex K)

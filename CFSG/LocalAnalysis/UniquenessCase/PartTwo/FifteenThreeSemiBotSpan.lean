@@ -30,48 +30,6 @@ theorem s15_semiBot_commSub_iSup_left {W : Type*} [CommGroup W] {ι : Sort*}
       exact mul_mem ha hb
   · exact iSup_le fun i => commSub_mono (le_iSup U i) le_rfl
 
-theorem s15_semiBot_iSup_map_conj_normal {A : Type*} [Group A] {K B : Subgroup A}
-    (hKB : K ≤ B) :
-    ((⨆ φ : B, K.map (MulAut.conj (φ : A)).toMonoidHom).subgroupOf B).Normal := by
-  classical
-  set X : Subgroup A := ⨆ φ : B, K.map (MulAut.conj (φ : A)).toMonoidHom with hX
-  have hXB : X ≤ B := by
-    refine iSup_le fun φ => ?_
-    intro x hx
-    obtain ⟨c, hc, rfl⟩ := Subgroup.mem_map.1 hx
-    exact B.mul_mem (B.mul_mem φ.2 (hKB hc)) (B.inv_mem φ.2)
-  rw [Subgroup.normal_subgroupOf_iff_le_normalizer hXB]
-  have hfwd : ∀ b ∈ B, ∀ x ∈ X, MulAut.conj b x ∈ X := by
-    intro b hb x hx
-    have hx' : x ∈ ⨆ φ : B, K.map (MulAut.conj (φ : A)).toMonoidHom := by
-      rw [hX] at hx; exact hx
-    refine Subgroup.iSup_induction (fun φ : B => K.map (MulAut.conj (φ : A)).toMonoidHom)
-      (C := fun z => MulAut.conj b z ∈ X) hx' ?_ ?_ ?_
-    · intro φ c hc
-      obtain ⟨d, hd, rfl⟩ := Subgroup.mem_map.1 hc
-      have h1 : MulAut.conj b ((MulEquiv.toMonoidHom (MulAut.conj (φ : A))) d) =
-          (MulEquiv.toMonoidHom (MulAut.conj (((⟨b * φ, B.mul_mem hb φ.2⟩ : B)) : A))) d := by
-        simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-        group
-      rw [h1]
-      exact Subgroup.mem_iSup_of_mem ⟨b * φ, B.mul_mem hb φ.2⟩
-        (Subgroup.mem_map_of_mem _ hd)
-    · simp
-    · intro x y hx hy
-      rw [map_mul]
-      exact X.mul_mem hx hy
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact hfwd b hb x hx
-  · intro hx
-    have hb' : b⁻¹ ∈ B := B.inv_mem hb
-    have h1 := hfwd b⁻¹ hb' (b * x * b⁻¹) hx
-    rwa [show MulAut.conj b⁻¹ (b * x * b⁻¹) = x by
-      simp only [MulAut.conj_apply]; group] at h1
-
 end Commutator
 
 section Concrete

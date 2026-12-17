@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.A38c10Nd
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4CNat4A
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -94,10 +95,6 @@ theorem actM_t1_g1 : actM (t1 * g1) w1 = e1 * w1 := by
   show (t1M * g1M) *ᵥ _ = _
   decide
 
-private theorem conj_mul_conj_aux' {G : Type*} [Group G] (g a b : G) :
-    g * a * g⁻¹ * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by
-  group
-
 theorem exists_q_nat {V : Type} [CommGroup V] {ρ : SLt 4 →* MulAut V} {U₁ : Subgroup V}
     (D₁ : VModel 4 ρ U₁ ⊥ (Multiplicative (Vt 4)) (fun g a => actM g a)) (g : SLt 4)
     {P : Subgroup (MulAut V)} (hP₁ : ∀ a ∈ P, ∃ t ∈ QI 4 {1}, ρ (g * t * g⁻¹) = a)
@@ -133,7 +130,7 @@ theorem exists_q_nat {V : Type} [CommGroup V] {ρ : SLt 4 →* MulAut V} {U₁ :
     have ha₂ := hodd g1 7 (by decide) g1_pow g1_mem
     refine Subgroup.subset_closure ⟨_, (oTwoUpper P).mul_mem ha₁ ha₂, (x₀ : V), ?_⟩
     have hprod : ρ (g * t1 * g⁻¹) * ρ (g * g1 * g⁻¹) = ρ (g * (t1 * g1) * g⁻¹) := by
-      rw [← map_mul, conj_mul_conj_aux']
+      rw [← map_mul, conj_mul_conj_inv]
     rw [hprod, mul_inv_eq_iff_eq_mul]
     have hv : (q₀ : V) * (x₀ : V) ∈ U₁ := U₁.mul_mem hq₀U hx₀U
     refine (vmodel_rho_eq_iff D₁ hx₀U hv _).2 ?_

@@ -4,6 +4,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection1.PFsection1_5
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Quotient
 public import Mathlib.GroupTheory.Coset.Card
 public import Mathlib.GroupTheory.QuotientGroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Analysis.Complex.Norm
+import CFSG.Mathlib.Analysis.InnerProductSpace.Rayleigh
+import CFSG.Mathlib.Analysis.InnerProductSpace.Semisimple
+import CFSG.Mathlib.LinearAlgebra.Semisimple
 
 namespace CFSG
 end CFSG
@@ -92,7 +97,7 @@ lemma subgroupInKernel'_fintype_sum
     _ = degree (fun g => ∑ i : ι, Phi i g) := by
       simp [degree]
 
-lemma subgroupInKernel'_subgroupRestriction_iff
+public lemma subgroupInKernel'_subgroupRestriction_iff
     {G : Type*} [Group G] (H A : Subgroup G) (hAH : A ≤ H)
     (phi : ClassFunction G) :
     subgroupInKernel' (subgroupRestriction H phi) (A.subgroupOf H) ↔ subgroupInKernel' phi A := by
@@ -142,54 +147,7 @@ theorem quotientImageSubgroup_mk_mem_iff
   · intro hg
     exact quotientImageSubgroup_mk_mem H A hg
 
-private lemma mem_subgroup_iff_conj_mem
-    {G : Type*} [Group G] (H : Subgroup G) [hH : H.Normal]
-    (x g : G) :
-    x * g * x⁻¹ ∈ H ↔ g ∈ H := by
-  constructor
-  · intro hx
-    have hx' : x⁻¹ * (x * g * x⁻¹) * x ∈ H := by
-      simpa [mul_assoc] using hH.conj_mem (x * g * x⁻¹) hx x⁻¹
-    simpa [mul_assoc] using hx'
-  · intro hg
-    simpa using hH.conj_mem g hg x
-
-private lemma inducedClassFunction_formula_on_subgroup
-    {G : Type*} [Group G] [Finite G]
-    (H : Subgroup G) [Finite H] [hH : H.Normal]
-    (theta : ClassFunction H) (h : H) :
-    inducedClassFunction H theta h =
-      (Nat.card H : ℂ)⁻¹ * ∑ x : G,
-        theta ⟨x * h.1 * x⁻¹, hH.conj_mem h.1 h.2 x⟩ := by
-  classical
-  unfold inducedClassFunction
-  refine congrArg ((Nat.card H : ℂ)⁻¹ * ·) ?_
-  refine Finset.sum_congr rfl ?_
-  intro x hx
-  have hxtrue : x * h.1 * x⁻¹ ∈ H := hH.conj_mem h.1 h.2 x
-  simp [hxtrue]
-
-private lemma inducedClassFunction_eq_zero_of_not_mem
-    {G : Type*} [Group G] [Finite G]
-    (H : Subgroup G) [Finite H] [hH : H.Normal]
-    (theta : ClassFunction H) {g : G} (hg : g ∉ H) :
-    inducedClassFunction H theta g = 0 := by
-  classical
-  unfold inducedClassFunction
-  have hsum :
-      ∑ x : G,
-          (if hx : x * g * x⁻¹ ∈ H then theta ⟨x * g * x⁻¹, hx⟩ else 0) =
-        0 := by
-    refine Finset.sum_eq_zero ?_
-    intro x hx
-    have hxfalse : ¬ x * g * x⁻¹ ∈ H := by
-      rw [mem_subgroup_iff_conj_mem H x g]
-      exact hg
-    simp [hxfalse]
-  rw [hsum]
-  simp
-
-private lemma inducedClassFunction_supportedOnSubgroup
+public lemma inducedClassFunction_supportedOnSubgroup
     {G : Type*} [Group G] [Finite G]
     (H : Subgroup G) [Finite H] [hH : H.Normal]
     (theta : ClassFunction H) :
@@ -203,20 +161,6 @@ public lemma degree_conjugateOnNormal
     degree (conjugateOnNormal H theta g) = degree theta := by
   unfold degree conjugateOnNormal
   exact congrArg theta (Subtype.ext (by simp))
-
-private lemma conjugateOrbit_base_eq_theta
-    {G : Type*} [Group G] (H : Subgroup G) [H.Normal]
-    (theta : ClassFunction H) :
-    conjugateOrbitConj H theta (conjugateOrbitFiber H theta 1) = theta := by
-  funext h
-  simp [conjugateOrbitConj, conjugateOrbitFiber, conjugateOnNormal]
-
-private lemma relIndex_inertia_ne_zero
-    {G : Type*} [Group G] [Finite G]
-    (H : Subgroup G) [H.Normal] (theta : ClassFunction H) :
-    H.relIndex (inertiaSubgroup H theta) ≠ 0 := by
-  rw [Subgroup.relIndex]
-  exact Subgroup.index_ne_zero_of_finite
 
 theorem quotient_inducedCF_supported
     {G : Type*} [Group G] [Finite G]
@@ -493,7 +437,7 @@ theorem quotient_inducedCF_formula_on_subgroup
     _ = inducedCF H theta h := by
       rw [inducedCF, inducedClassFunction_formula_on_subgroup H theta h]
 
-theorem subgroupInKernel'_character_of_subgroupInRepresentationKernel
+public theorem subgroupInKernel'_character_of_subgroupInRepresentationKernel
     {G V : Type*} [Group G] [Finite G]
     [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
     (ρ : Representation ℂ G V) (A : Subgroup G)
@@ -505,21 +449,10 @@ theorem subgroupInKernel'_character_of_subgroupInRepresentationKernel
   rw [hV a]
   simp
 
-lemma complex_norm_eq_one_of_pow_eq_one {z : ℂ} {n : ℕ}
-    (hn : n ≠ 0) (hz : z ^ n = 1) :
-    ‖z‖ = 1 := by
-  have hpow : ‖z‖ ^ n = (1 : ℝ) := by
-    simpa [hz] using (norm_pow z n).symm
-  have habs_pow : |(‖z‖ : ℝ) ^ n| = 1 := by
-    rw [hpow, abs_one]
-  have habs : |(‖z‖ : ℝ)| = 1 :=
-    (abs_pow_eq_one (‖z‖ : ℝ) hn).mp habs_pow
-  simpa [abs_of_nonneg (norm_nonneg z)] using habs
-
-lemma complex_eq_one_of_pow_eq_one_of_one_le_re {z : ℂ} {n : ℕ}
+public lemma complex_eq_one_of_pow_eq_one_of_one_le_re {z : ℂ} {n : ℕ}
     (hn : n ≠ 0) (hz : z ^ n = 1) (hre : 1 ≤ z.re) :
     z = 1 := by
-  have hnorm : ‖z‖ = 1 := complex_norm_eq_one_of_pow_eq_one hn hz
+  have hnorm : ‖z‖ = 1 := rootOfUnity_norm_eq_one hn hz
   have hre_le : z.re ≤ 1 := by
     simpa [hnorm] using Complex.re_le_norm z
   have hre_eq : z.re = 1 := le_antisymm hre_le hre
@@ -533,97 +466,7 @@ lemma complex_eq_one_of_pow_eq_one_of_one_le_re {z : ℂ} {n : ℕ}
   have him : z.im = 0 := mul_self_eq_zero.mp him_sq
   exact Complex.ext (by simp [hre_eq]) (by simp [him])
 
-lemma eigenspace_finrank_pos
-    {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    {f : Module.End ℂ V} (μ : f.Eigenvalues) :
-    0 < Module.finrank ℂ (f.eigenspace (μ : ℂ)) := by
-  have hμ : f.HasEigenvalue (μ : ℂ) :=
-    Module.End.hasEigenvalue_of_hasGenEigenvalue μ.property
-  rcases hμ.exists_hasEigenvector with ⟨v, hv⟩
-  rw [Module.finrank_pos_iff_exists_ne_zero]
-  refine ⟨⟨v, ?_⟩, ?_⟩
-  · rw [Module.End.mem_eigenspace_iff]
-    exact hv.apply_eq_smul
-  · intro hzero
-    have hvzero : v = 0 := by
-      simpa using congrArg Subtype.val hzero
-    exact hv.2 hvzero
-
-public theorem finite_order_eq_one_of_trace_eq_finrank
-    {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    (f : Module.End ℂ V) {n : ℕ} (hn : n ≠ 0) (hpow : f ^ n = 1)
-    (htrace : LinearMap.trace ℂ V f = (Module.finrank ℂ V : ℂ)) :
-    f = 1 := by
-  classical
-  let m : f.Eigenvalues → ℝ :=
-    fun μ => (Module.finrank ℂ (f.eigenspace (μ : ℂ)) : ℝ)
-  have htrace_one :
-      LinearMap.trace ℂ V f =
-        ∑ μ : f.Eigenvalues, (μ : ℂ) * (m μ : ℂ) := by
-    simpa [m] using
-      (trace_pow_eq_sum_eigenvalues (f := f) (n := n) (k := 1) hn hpow)
-  have htrace_zero :
-      (Module.finrank ℂ V : ℂ) =
-        ∑ μ : f.Eigenvalues, (m μ : ℂ) := by
-    have h0 :=
-      trace_pow_eq_sum_eigenvalues (f := f) (n := n) (k := 0) hn hpow
-    simpa [m, LinearMap.trace_id] using h0
-  have hsum_complex :
-      ∑ μ : f.Eigenvalues, (μ : ℂ) * (m μ : ℂ) =
-        ∑ μ : f.Eigenvalues, (1 : ℂ) * (m μ : ℂ) := by
-    rw [← htrace_one, htrace, htrace_zero]
-    simp
-  have hsum_real :
-      ∑ μ : f.Eigenvalues, (μ : ℂ).re * m μ =
-        ∑ μ : f.Eigenvalues, (1 : ℝ) * m μ := by
-    have h := congrArg Complex.re hsum_complex
-    simpa [Complex.re_sum, Complex.re_mul_ofReal] using h
-  have hle :
-      ∀ μ ∈ (Finset.univ : Finset f.Eigenvalues),
-        (μ : ℂ).re * m μ ≤ (1 : ℝ) * m μ := by
-    intro μ hμ
-    have hμpow : (μ : ℂ) ^ n = 1 :=
-      eigenvalue_pow_eq_one_of_pow_eq_one hpow μ.property
-    have hnorm : ‖(μ : ℂ)‖ = 1 :=
-      complex_norm_eq_one_of_pow_eq_one hn hμpow
-    have hre_le : (μ : ℂ).re ≤ 1 := by
-      simpa [hnorm] using Complex.re_le_norm (μ : ℂ)
-    exact mul_le_mul_of_nonneg_right hre_le (by positivity : 0 ≤ m μ)
-  have heq_each :
-      ∀ μ : f.Eigenvalues, (μ : ℂ).re * m μ = (1 : ℝ) * m μ := by
-    intro μ
-    exact (Finset.sum_eq_sum_iff_of_le hle).mp (by simpa using hsum_real) μ
-      (Finset.mem_univ μ)
-  have heigen_eq_one : ∀ μ : f.Eigenvalues, (μ : ℂ) = 1 := by
-    intro μ
-    have hpos_nat : 0 < Module.finrank ℂ (f.eigenspace (μ : ℂ)) :=
-      eigenspace_finrank_pos μ
-    have hpos : 0 < m μ := by
-      dsimp [m]
-      exact_mod_cast hpos_nat
-    have hre_eq : (μ : ℂ).re = 1 := by
-      have h := heq_each μ
-      nlinarith
-    have hμpow : (μ : ℂ) ^ n = 1 :=
-      eigenvalue_pow_eq_one_of_pow_eq_one hpow μ.property
-    exact complex_eq_one_of_pow_eq_one_of_one_le_re hn hμpow (by linarith)
-  have htop :
-      f.eigenspace (1 : ℂ) = ⊤ := by
-    have hsemi : f.IsSemisimple := end_isSemisimple_of_pow_eq_one f hn hpow
-    have hiSup := eigenspace_iSup_eq_top_over_eigenvalues (f := f) hsemi
-    apply top_unique
-    rw [← hiSup]
-    refine iSup_le ?_
-    intro μ
-    simp [heigen_eq_one μ]
-  ext v
-  have hv : v ∈ f.eigenspace (1 : ℂ) := by
-    rw [htop]
-    exact Submodule.mem_top
-  rw [Module.End.mem_eigenspace_iff] at hv
-  simpa using hv
-
-theorem subgroupInRepresentationKernel_of_subgroupInKernel'_character
+public theorem subgroupInRepresentationKernel_of_subgroupInKernel'_character
     {G V : Type*} [Group G] [Finite G]
     [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
     (ρ : Representation ℂ G V) (A : Subgroup G)
@@ -639,7 +482,7 @@ theorem subgroupInRepresentationKernel_of_subgroupInKernel'_character
     change ρ.character (a : G) = ρ.character (1 : G) at hchar
     simpa [Representation.character] using hchar
   have hρ : ρ (a : G) = 1 :=
-    finite_order_eq_one_of_trace_eq_finrank (ρ (a : G)) hn hpow htrace
+    BenderGlauberman.finite_order_eq_one_of_trace_eq_finrank (ρ (a : G)) hn hpow htrace
   exact hρ
 
 public theorem subgroupInKernel'_character_iff_subgroupInRepresentationKernel
@@ -651,7 +494,7 @@ public theorem subgroupInKernel'_character_iff_subgroupInRepresentationKernel
   · exact subgroupInRepresentationKernel_of_subgroupInKernel'_character ρ A
   · exact subgroupInKernel'_character_of_subgroupInRepresentationKernel ρ A
 
-lemma representation_character_eq_of_div_mem_kernel
+public lemma representation_character_eq_of_div_mem_kernel
     {G V : Type*} [Group G]
     [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
     (ρ : Representation ℂ G V) (A : Subgroup G)
@@ -808,7 +651,7 @@ theorem subgroupInRepresentationKernel_conjugateOrbitSumRepresentation_component
   change ((conjugateOrbitRepresentation H thetaRep i) (a : H)) (x i) = x i at heval
   simpa [x] using heval
 
-lemma subgroupInKernel'_conjugateOnNormal
+public lemma subgroupInKernel'_conjugateOnNormal
     {G : Type*} [Group G]
     (H A : Subgroup G) [hH : H.Normal] [hA : A.Normal] (hAH : A ≤ H)
     (theta : ClassFunction H)
@@ -839,7 +682,7 @@ lemma subgroupInKernel'_conjugateOrbitConj
   intro x
   exact subgroupInKernel'_conjugateOnNormal H A hAH theta hker x
 
-private lemma eq_of_eqOn_subgroup_and_supportedOnSubgroup
+public lemma eq_of_eqOn_subgroup_and_supportedOnSubgroup
     {G : Type*} [Group G]
     (H : Subgroup G) (phi psi : ClassFunction G)
     (hEq : subgroupRestriction H phi = subgroupRestriction H psi)
@@ -876,15 +719,6 @@ lemma proposition_1_6_part_a_forward
     subgroupInKernel'_of_eq hres.symm hscaled
   exact (subgroupInKernel'_subgroupRestriction_iff H A hAH chi).mp hresKer
 
-
-lemma proposition_1_6_part_b
-    {Q : Type*} [Group Q] (B : Subgroup Q)
-    (chi indQ : ClassFunction Q)
-    (hEq : subgroupRestriction B chi = subgroupRestriction B indQ)
-    (hchi : supportedOnSubgroup chi B)
-    (hindQ : supportedOnSubgroup indQ B) :
-    chi = indQ := by
-  exact eq_of_eqOn_subgroup_and_supportedOnSubgroup B chi indQ hEq hchi hindQ
 
 
 theorem proposition_1_6_a_forward_canonical
@@ -994,15 +828,6 @@ public theorem proposition_1_6_a
   · exact proposition_1_6_a_forward_canonical H A hAH thetaRep
   · exact proposition_1_6_a_reverse_canonical H A hAH thetaRep
 
-theorem proposition_1_6_b_support_restriction
-    {Q : Type*} [Group Q] (B : Subgroup Q)
-    (chi indQ : ClassFunction Q)
-    (hEq : subgroupRestriction B chi = subgroupRestriction B indQ)
-    (hchi : supportedOnSubgroup chi B)
-    (hindQ : supportedOnSubgroup indQ B) :
-    chi = indQ :=
-  proposition_1_6_part_b B chi indQ hEq hchi hindQ
-
 theorem quotient_restriction_eq_of_induction_formula
     {G : Type*} [Group G] [Finite G]
     (H A : Subgroup G) [Finite H] [A.Normal] [H.Normal]
@@ -1054,7 +879,7 @@ theorem proposition_1_6_b_from_quotient_formula
           (QuotientGroup.mk' A (h : G)) =
             inducedCF H theta h) :
     chiQuot = inducedCF (quotientImageSubgroup H A) thetaQuot := by
-  apply proposition_1_6_b_support_restriction (quotientImageSubgroup H A)
+  apply eq_of_eqOn_subgroup_and_supportedOnSubgroup (quotientImageSubgroup H A)
   · exact quotient_restriction_eq_of_induction_formula H A theta
       thetaQuot chiQuot hchiQuot hindQuotFormula
   · exact quotient_lift_inducedCF_supported H A hAH theta chiQuot hchiQuot
@@ -1368,3 +1193,230 @@ public theorem proposition_1_6_b
             (quotientThetaRepresentation H A thetaRep hkerRep)
 
 end CFSG.Section1
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.TwoF4
+open Subgroup
+open scoped commutatorElement
+variable {X : Type*} [Group X]
+
+public theorem mem_of_mem_sup_of_pow_two_eq_one {Y H : Subgroup X} (hHY : H ≤ normalizer (Y : Set X))
+    (hH : Odd (Nat.card H)) {g : X} (hg : g ∈ Y ⊔ H) {k : ℕ} (hgk : g ^ 2 ^ k = 1) : g ∈ Y := by
+  rw [← SetLike.mem_coe, coe_mul_of_right_le_normalizer_left Y H hHY, Set.mem_mul] at hg
+  obtain ⟨y, hy, c, hc, rfl⟩ := hg
+  obtain ⟨y', hy', e⟩ := exists_pow_eq_mul_pow (hHY hc) hy (2 ^ k)
+  rw [hgk] at e
+  have hcY : c ^ 2 ^ k ∈ Y := by
+    have : c ^ 2 ^ k = y'⁻¹ := by rw [← mul_left_cancel_iff (a := y'), ← e, mul_inv_cancel]
+    rw [this]
+    exact inv_mem hy'
+  have hcop : (2 ^ k).Coprime (orderOf c) := by
+    have h1 : orderOf c ∣ Nat.card H := by
+      have := orderOf_dvd_natCard (⟨c, hc⟩ : H)
+      rwa [Subgroup.orderOf_mk] at this
+    exact Nat.Coprime.coprime_dvd_right h1 (Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hH))
+  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime hcop
+  have hcY' : c ∈ Y := hm ▸ pow_mem hcY m
+  exact mul_mem hy hcY'
+
+end CFSG.LocalAnalysis.EvenBN.TwoF4
+
+namespace CFSG.Section13
+universe u
+
+public theorem theorem_13_5_subgroupInKernel_conjugateOrbitConj_iff
+    {K : Type u}
+    [Group K]
+    (H A : Subgroup K)
+    [hH : H.Normal]
+    [hA : A.Normal]
+    (hAH : A ≤ H)
+    (theta : Section1.ClassFunction H)
+    (i : Section1.conjugateOrbitIndex H theta) :
+    Section1.subgroupInKernel'
+        (Section1.conjugateOrbitConj H theta i) (A.subgroupOf H) ↔
+      Section1.subgroupInKernel' theta (A.subgroupOf H) := by
+  have hconjugate_iff : ∀ x : K,
+      Section1.subgroupInKernel'
+          (Section1.conjugateOnNormal H theta x) (A.subgroupOf H) ↔
+        Section1.subgroupInKernel' theta (A.subgroupOf H) := by
+    intro x
+    constructor
+    · intro hker a
+      have hmemA : x⁻¹ * (((a : A.subgroupOf H) : H) : K) * x ∈ A := by
+        simpa using hA.conj_mem (((a : A.subgroupOf H) : H) : K)
+          (Subgroup.mem_subgroupOf.mp a.property) x⁻¹
+      have hmemH : x⁻¹ * (((a : A.subgroupOf H) : H) : K) * x ∈ H := hAH hmemA
+      have hker' :=
+        hker ⟨⟨x⁻¹ * (((a : A.subgroupOf H) : H) : K) * x, hmemH⟩,
+          Subgroup.mem_subgroupOf.mpr hmemA⟩
+      have hdegree :
+          Section1.degree (Section1.conjugateOnNormal H theta x) =
+            Section1.degree theta := by
+        unfold Section1.conjugateOnNormal Section1.degree
+        exact congrArg theta (Subtype.ext (by simp))
+      rw [hdegree] at hker'
+      simpa [Section1.conjugateOnNormal, mul_assoc] using hker'
+    · intro hker a
+      have hmemA : x * (((a : A.subgroupOf H) : H) : K) * x⁻¹ ∈ A := by
+        simpa using hA.conj_mem (((a : A.subgroupOf H) : H) : K)
+          (Subgroup.mem_subgroupOf.mp a.property) x
+      have hmemH : x * (((a : A.subgroupOf H) : H) : K) * x⁻¹ ∈ H := hAH hmemA
+      have hker' :=
+        hker ⟨⟨x * (((a : A.subgroupOf H) : H) : K) * x⁻¹, hmemH⟩,
+          Subgroup.mem_subgroupOf.mpr hmemA⟩
+      have hdegree :
+          Section1.degree (Section1.conjugateOnNormal H theta x) =
+            Section1.degree theta := by
+        unfold Section1.conjugateOnNormal Section1.degree
+        exact congrArg theta (Subtype.ext (by simp))
+      rw [hdegree]
+      simpa [Section1.conjugateOnNormal] using hker'
+  refine Quotient.inductionOn i ?_
+  intro x
+  exact hconjugate_iff x
+
+end CFSG.Section13
+
+namespace CFSG.Section9
+universe u
+
+public theorem quotientInflatedCharacter_subgroupInKernel_sec9
+    {L : Type u} [Group L] [Finite L]
+    {H Z : Subgroup L} [Z.Normal]
+    (θbar : Section1.ClassFunction (H.map (QuotientGroup.mk' Z))) :
+    Section1.subgroupInKernel'
+      (fun h : H => θbar (((QuotientGroup.mk' Z).subgroupMap H) h))
+      (Z.subgroupOf H) := by
+  classical
+  intro z
+  let qH : H →* H.map (QuotientGroup.mk' Z) := (QuotientGroup.mk' Z).subgroupMap H
+  have hzq : qH z = 1 := by
+    apply Subtype.ext
+    change QuotientGroup.mk' Z ((z : H) : L) = 1
+    exact (QuotientGroup.eq_one_iff (N := Z) (x := ((z : H) : L))).2 z.2
+  change θbar (qH z) = θbar (qH 1)
+  rw [hzq]
+  rfl
+
+end CFSG.Section9
+
+namespace CFSG.Section1
+universe u
+
+public theorem isVirtualCharacter_isClassFunction
+    {G : Type u} [Group G] [Finite G]
+    {χ : ClassFunction G}
+    (hχ : Theory.Character.IsVirtualCharacter χ) :
+    IsClassFunction χ := by
+  classical
+  rcases hχ with ⟨r, m, n, ρ, rfl⟩
+  intro x g
+  unfold Theory.Character.virtualCharacterOfRepresentations
+  refine Finset.sum_congr rfl ?_
+  intro i _hi
+  have hchar :
+      (ρ i).character (x * g * x⁻¹) = (ρ i).character g := by
+    simpa [mul_assoc] using Representation.char_conj (ρ := ρ i) g x
+  simp [hchar]
+
+end CFSG.Section1
+
+namespace CFSG.BenderSuzuki.PFAppendixIV
+open CFSG
+open scoped IsMulCommutative
+open Section1
+
+public theorem subgroupInKernel'_sup_of_irreducible_appendixIV
+    {L : Type*} [Group L] [Finite L]
+    {A B : Subgroup L} {chi : ClassFunction L}
+    (hirr : IsIrreducibleCharacterOnGroup chi)
+    (hA : subgroupInKernel' chi A)
+    (hB : subgroupInKernel' chi B) :
+    subgroupInKernel' chi (A ⊔ B) := by
+  rcases hirr with ⟨n, rho, hrho, hchi⟩
+  have hAchar : subgroupInKernel' rho.character A :=
+    subgroupInKernel'_of_eq hchi hA
+  have hBchar : subgroupInKernel' rho.character B :=
+    subgroupInKernel'_of_eq hchi hB
+  have hArep : subgroupInRepresentationKernel rho A :=
+    (subgroupInKernel'_character_iff_subgroupInRepresentationKernel rho A).mp hAchar
+  have hBrep : subgroupInRepresentationKernel rho B :=
+    (subgroupInKernel'_character_iff_subgroupInRepresentationKernel rho B).mp hBchar
+  have hAle : A ≤ rho.ker := by
+    intro a ha
+    exact hArep ⟨a, ha⟩
+  have hBle : B ≤ rho.ker := by
+    intro b hb
+    exact hBrep ⟨b, hb⟩
+  have hsupRep : subgroupInRepresentationKernel rho (A ⊔ B) := by
+    intro x
+    exact (sup_le hAle hBle) x.property
+  have hsupChar : subgroupInKernel' rho.character (A ⊔ B) :=
+    (subgroupInKernel'_character_iff_subgroupInRepresentationKernel
+      rho (A ⊔ B)).mpr hsupRep
+  exact subgroupInKernel'_of_eq hchi.symm hsupChar
+
+end CFSG.BenderSuzuki.PFAppendixIV
+
+namespace CFSG.Section9
+universe u
+
+public theorem subgroupInKernel'_sup_of_irreducible_sec9
+    {L : Type u} [Group L] [Finite L]
+    {θ : Section1.ClassFunction L} {A B : Subgroup L}
+    (hθirr : Section1.IsIrreducibleCharacterOnGroup θ)
+    (hA : Section1.subgroupInKernel' θ A)
+    (hB : Section1.subgroupInKernel' θ B) :
+    Section1.subgroupInKernel' θ (A ⊔ B) := by
+  rcases hθirr with ⟨n, ρ, _hρirr, hθeq⟩
+  subst θ
+  have hAker : Section1.subgroupInRepresentationKernel ρ A :=
+    (Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel ρ A).mp hA
+  have hBker : Section1.subgroupInRepresentationKernel ρ B :=
+    (Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel ρ B).mp hB
+  let K : Subgroup L :=
+    { carrier := {g | ρ g = 1}
+      one_mem' := by simp
+      mul_mem' := by
+        intro x y hx hy
+        change ρ (x * y) = 1
+        rw [map_mul, hx, hy, one_mul]
+      inv_mem' := by
+        intro x hx
+        change ρ x = 1 at hx
+        change ρ (x⁻¹) = 1
+        have hmul : ρ (x⁻¹) * ρ x = 1 := by
+          rw [← map_mul]
+          simp
+        rw [hx] at hmul
+        simpa using hmul }
+  have hAK : A ≤ K := by
+    intro x hx
+    exact hAker ⟨x, hx⟩
+  have hBK : B ≤ K := by
+    intro x hx
+    exact hBker ⟨x, hx⟩
+  have hsupK : A ⊔ B ≤ K := sup_le hAK hBK
+  apply (Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel
+    ρ (A ⊔ B)).mpr
+  intro x
+  exact hsupK x.property
+
+end CFSG.Section9
+
+namespace CFSG.Section9
+universe u
+
+public theorem quotientInducedCF_eq_of_inducedCF_eq_sec9
+    {L : Type u} [Group L] [Finite L]
+    {H Z : Subgroup L} [H.Normal] [Z.Normal]
+    {θ η : Section1.ClassFunction H}
+    (h : Section1.inducedCF H θ = Section1.inducedCF H η) :
+    Section1.quotientInducedCF H Z θ = Section1.quotientInducedCF H Z η := by
+  classical
+  ext q
+  simp [Section1.quotientInducedCF, h]
+
+end CFSG.Section9

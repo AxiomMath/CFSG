@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL59C3
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL59C4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 
 public section
@@ -104,7 +105,7 @@ theorem fzl59c_conj_Z_of {Z : Subgroup G} {z₀ z₁ g : G} (hZ : Z = closure {z
     (h₀ : g * z₀ * g⁻¹ ∈ Z) (h₁ : g * z₁ * g⁻¹ ∈ Z) : ∀ z ∈ Z, g * z * g⁻¹ ∈ Z := by
   intro z hz
   have hz' : z ∈ closure {z₀, z₁} := by rwa [hZ] at hz
-  refine fzl59c_conj_closure (S := {z₀, z₁}) (F := Z) (fun x hx => ?_) z hz'
+  refine fzl59c_conj_closure (S := {z₀, z₁}) (K := Z) (fun x hx => ?_) z hz'
   rcases hx with rfl | rfl
   · exact h₀
   · exact h₁

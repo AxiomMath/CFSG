@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.SporSch.ClsZK
 public import CFSG.Certificates.Kernel.SporSch.CntZOrbProof
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -169,16 +170,16 @@ theorem memZ_class_iff (hw : 0 < w) (hs : ∀ k < d.c, clsSrtK (n * w) d k = tru
   have hsub : S ⊆ conjClass (Subgroup.closure ({gA, gB} : Set (Equiv.Perm (Fin n)))) r := by
     rintro x ⟨k, hk, pk⟩
     obtain ⟨y, hy, py⟩ := hE k hk
-    rw [MOC.prep_unique pk py]
+    rw [Suz27216.suzPrep_eq pk py]
     exact hy
-  have hinc := MOC.lt_of_consec (c := d.c) (ST := d.ST) fun k hk =>
+  have hinc := strict_of_succ (N := d.c) (L := d.ST) fun k hk =>
     (clsSrtK_facts (by omega) (hs k (by omega))).1 hk
   have hS : S.ncard = d.c := by
     refine Set.ncard_eq_of_bijective (fun k hk => Classical.choose (hE k hk))
       (fun x hx => ?_) (fun k hk => ⟨k, hk, (Classical.choose_spec (hE k hk)).2⟩)
       (fun i j hi hj e => ?_)
     · obtain ⟨k, hk, pk⟩ := hx
-      exact ⟨k, hk, MOC.prep_unique (Classical.choose_spec (hE k hk)).2 pk⟩
+      exact ⟨k, hk, Suz27216.suzPrep_eq (Classical.choose_spec (hE k hk)).2 pk⟩
     · have p1 := (Classical.choose_spec (hE i hi)).2
       have p2 := (Classical.choose_spec (hE j hj)).2
       rw [e] at p1

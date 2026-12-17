@@ -5,6 +5,8 @@ import Certificates.Kernel.LocalQT.Syl.C4070
 import Certificates.Kernel.LocalQT.Syl.C4070D
 import CFSG.Certificates.Kernel.LocalQTSylESound
 import CFSG.Certificates.Kernel.LocalQTFgSound
+import CFSG.Certificates.Kernel.LocalQTSylEProved
+import Certificates.Kernel.LocalQT.Syl.C4057
 
 set_option maxRecDepth 100000
 
@@ -37,9 +39,9 @@ theorem certificate4070 : (a2rl.length = 2 ^ 8 ∧ a2rl.Nodup ∧ (1 : ↥m22A) 
             (m22G2.all fun e => m22FG.any fun f => f.1 == e.1 && f.2.1 == e.2.1) = true) := by
   have hL := codes_eval m22A (by decide) a2gens hG a2RGens a2RWords
   have hR := codes_gens m22A (by decide) a2gens hG a2RGens
-  obtain ⟨e1, e2, e3, e4, e5⟩ := sub_sound m22A a2rl a2e5 5 hL hE kE
-  exact ⟨listSylG_sound m22A a2rl a2rg 8 hL hR kS, p2, ⟨e1, e2, e3, e4, e5, pB⟩, p4,
-    (heavy_sound m22A a2rl a2e5 30 4 (by decide) hL hE kH).trans_lt (by decide), p6, p7,
-    fg_sound hA hB m22FG kF, p8⟩
+  obtain ⟨e1, e2, e3, e4, e5⟩ := PfE.sub_sound' m22A a2rl a2e5 5 hL hE kE
+  exact ⟨PfE.listSylG_sound' m22A a2rl a2rg 8 hL hR kS, p2, ⟨e1, e2, e3, e4, e5, pB⟩, p4,
+    (PfE.heavy_sound' m22A a2rl a2e5 30 4 (by decide) hL hE kH).trans_lt (by decide), p6, p7,
+    fg_sound KD.LQT.C4057.hA KD.LQT.C4057.hB m22FG kF, p8⟩
 
 end Certificates

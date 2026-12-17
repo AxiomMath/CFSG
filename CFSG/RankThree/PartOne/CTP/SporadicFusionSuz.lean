@@ -10,13 +10,8 @@ namespace CFSG.RankThree.PartOne.CTP
 
 open CFSG.SectionRank CFSG.SectionRank.Native CFSG.RankThree.PartOne.CTP.Fus CFSG.Blueprint
 
-theorem suz_fus_check :
-    fusCheck (ops3 64) NativeSporadic.SuzSeed1 NativeSporadic.SuzSeed2 suzFusN suzFusProg suzFus =
-      true :=
-  Certificates.certificate14957
-
 theorem fusionGenerationOf_Suz :
     FusionGenerationOf NativeSporadic.Suz 5 :=
-  fusionGenerationOf_of_check (spec3 64) (D := suzFus) Nat.prime_five suz_fus_check
+  fusionGenerationOf_of_check (spec3 64) (D := suzFus) Nat.prime_five Certificates.certificate14957
 
 end CFSG.RankThree.PartOne.CTP

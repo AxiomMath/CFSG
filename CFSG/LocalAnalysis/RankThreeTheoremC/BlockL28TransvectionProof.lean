@@ -54,7 +54,7 @@ theorem kFactBlockL28Transvection_of_pl (hPL : CitedBlockTransvectionPL)
     obtain ⟨hY, hcard⟩ := catGroup_facts hd'
     exact false_of_simple_section
       (e.toMonoidHom.comp (QuotientGroup.mk' (CFSG.pCore 2 _)))
-      (e.surjective.comp (QuotientGroup.mk'_surjective _)) (isPGroup_ker_comp_quotient e) hQ hQ9
+      (e.surjective.comp (QuotientGroup.mk'_surjective _)) (LeviBlock.isPGroup_ker_comp_mk e) hQ hQ9
       B ψ hψ hY hcard
   · exact not_hasL28Quot_of_perm hLM e hq
 

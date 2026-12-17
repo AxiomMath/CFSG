@@ -27,7 +27,7 @@ theorem census_real (C : Coding ↥V) (hCV : Subgroup.centralizer (V : Set G) = 
   by_contra hnot
   set A : Subgroup (MulAut ↥V) := autOn E V with hA
   have hAcard : Nat.card A = (E ⊓ V).relIndex E := by
-    rw [hA, card_autOn_eq_relIndex hEV, hCV]
+    rw [hA, AutOn.card_autOn_eq_relIndex hEV, hCV]
   have hDcard : (E ⊓ V).relIndex E * Nat.card ↥(E ⊓ V) = 64 := by
     have h := Subgroup.relIndex_mul_card (H := E ⊓ V) (K := E)
     rw [inf_eq_left.2 (inf_le_left : E ⊓ V ≤ E)] at h
@@ -64,9 +64,9 @@ theorem census_real (C : Coding ↥V) (hCV : Subgroup.centralizer (V : Set G) = 
     obtain ⟨⟨e, he⟩, rfl⟩ := (A4.mem_autOn_iff hEV).1 ha
     change conjAct V ⟨e, hEV he⟩ d = d
     apply Subtype.ext
-    rw [conjAct_val]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
     have hdE : (d : G) ∈ E := (Subgroup.mem_inf.1 (Subgroup.mem_subgroupOf.1 hd)).1
-    have hc : e * (d : G) = (d : G) * e := comm_of_isElemAbelian hE he hdE
+    have hc : e * (d : G) = (d : G) * e := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hE he hdE
     rw [hc]; group
   have hDcodes : ∀ (S : Set ℕ), (∀ d ∈ (E ⊓ V).subgroupOf V, C.cd d ∈ S) → S.Finite →
       Nat.card ↥(E ⊓ V) ≤ S.ncard := by
@@ -122,7 +122,7 @@ theorem census_real (C : Coding ↥V) (hCV : Subgroup.centralizer (V : Set G) = 
     rw [ha₁, ← he₂', ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
-    exact comm_of_isElemAbelian hE he₁E he₂E
+    exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hE he₁E he₂E
   have hBcomm : (C.cB a₁).comp (C.cB a₂) = (C.cB a₂).comp (C.cB a₁) := by
     rw [← C.cB_mul, ← C.cB_mul, hcomm12]
   have hlt8 := hpair _ (hAmem a₁ ha₁A) _ (hAmem a₂ ha₂A) hBne hB₁ hB₂ hBcomm

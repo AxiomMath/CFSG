@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenBN.U4.CaseOneOuter
 public import CFSG.LocalAnalysis.EvenBN.U4.CaseOneOuterSwap
 public import CFSG.LocalAnalysis.EvenBN.U4.CaseOneEndgame
 public import CFSG.LocalAnalysis.EvenBN.Common.SL2TorusNine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -11,8 +12,7 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo mem_normalizer_inf
-  mem_normalizer_sup)
+open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo)
 open scoped MatrixGroups
 
 theorem miyamotoBarEquiv_ne_one {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) :
@@ -106,8 +106,8 @@ theorem conj_t_ne_mul_of_act_eq_bar (hS : Setting h L η t Q T) {k₂ : Type} [F
     have hUp : t * u ∈ normalizer ((miyamotoF1G h L η t ⊔
         ((miyamotoRG h L η t Q ⊓ centralizer (miyamotoI1G h L η : Set G)) ⊓ prodFactorOne ψ) :
           Subgroup G) : Set G) :=
-      mem_normalizer_sup (mem_normalizer_F1G_of_act_eq_bar hup hactp hutp)
-        (mem_normalizer_inf (hS.mem_normalizer_W_of_act_eq_bar hup hactp hutp)
+      BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (mem_normalizer_F1G_of_act_eq_bar hup hactp hutp)
+        (mem_normalizer_inf_of_mem (hS.mem_normalizer_W_of_act_eq_bar hup hactp hutp)
           (mem_normalizer_fintype fun x hx => hX1 x hx))
     have hZp := normalizer_le_normalizer_centerIn _ hUp
     have hvZ : ∀ z ∈ CFSG.centerIn (miyamotoF1G h L η t ⊔

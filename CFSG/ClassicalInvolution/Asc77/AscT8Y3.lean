@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscT8Y2
 public import CFSG.ClassicalInvolution.Asc77.AscP1SevenWire
 import CFSG.ClassicalInvolution.Asc77.AscT8RepEng
 public import CFSG.ClassicalInvolution.Asc77.AscT8MinProof
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -96,7 +98,7 @@ theorem nonempty_mulEquiv_klein {a b : Q} (ha : a * a = 1) (hb : b * b = 1)
     (hcl : Subgroup.closure ({a, b} : Set Q) = ⊤) :
     Nonempty (Q ≃* Multiplicative (ZMod 2 × ZMod 2)) := by
   have hall : ∀ x : Q, x = 1 ∨ x = a ∨ x = b ∨ x = a * b := fun x =>
-    mem_closure_pair_involutions ha hb hab (hcl ▸ Subgroup.mem_top x)
+    mem_closure_pair_of_comm ha hb hab (hcl ▸ Subgroup.mem_top x)
   have hab1 : a * b ≠ 1 := fun h => hne (by
     have := eq_inv_of_mul_eq_one_left h
     rw [inv_eq_of_mul_eq_one_right hb] at this
@@ -235,7 +237,7 @@ theorem layerImg_ne_of_involutions (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypO
   have h1 : zK * zJ ≠ 1 := mul_ne_one_of_ne hzK.sq hne
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hord : orderOf (zK * zJ) = 2 := orderOf_eq_prime (by rw [pow_two]; exact hsq) h1
-  have hodd := odd_natCard_oddCoreOf (layerJoin Ω x)
+  have hodd := oddCoreOf_odd_natCard (layerJoin Ω x)
   have hdvd : orderOf (⟨zK * zJ, hprod⟩ : oddCoreOf (layerJoin Ω x)) ∣
       Nat.card (oddCoreOf (layerJoin Ω x)) := orderOf_dvd_natCard _
   rw [Subgroup.orderOf_mk, hord] at hdvd

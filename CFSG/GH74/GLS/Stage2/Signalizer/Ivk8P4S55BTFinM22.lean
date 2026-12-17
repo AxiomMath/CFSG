@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTFinGlue
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM22
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import Certificates.Kernel.SporSch.Mathieu.M22Facts
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -13,22 +16,10 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer)
 
 namespace FinM22
 
-theorem card_centralizer_subtype {G : Type*} [Group G] (H : Subgroup G) (y : ↥H) :
-    Nat.card ↥(centralizer ({y} : Set ↥H)) = Nat.card ↥(centralizerIn H (y : G)) := by
-  have hmap : (centralizer ({y} : Set ↥H)).map H.subtype = centralizerIn H (y : G) := by
-    ext x
-    simp only [mem_map, mem_centralizerIn, mem_centralizer_singleton_iff, coe_subtype]
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      exact ⟨z.2, congrArg Subtype.val hz⟩
-    · rintro ⟨hx, hxy⟩
-      exact ⟨⟨x, hx⟩, Subtype.ext hxy, rfl⟩
-  rw [← hmap, card_map_of_injective H.subtype_injective]
-
 theorem isCyclic_outer {G : Type} [Group G] [Finite G] (hc : center G = ⊥)
     (h : Nat.card (MulAut G) ≤ 2 * Nat.card G) : IsCyclic (Outer G) := by
   have hinn : Nat.card (inner G) = Nat.card G :=
-    (Nat.card_congr (MonoidHom.ofInjective (conj_injective_of_center' hc)).toEquiv).symm
+    (Nat.card_congr (MonoidHom.ofInjective (conj_inj_of_center_bot hc)).toEquiv).symm
   have hcard := (inner G).card_eq_card_quotient_mul_card_subgroup
   rw [hinn] at hcard
   have hpos : 0 < Nat.card G := Nat.card_pos
@@ -50,7 +41,7 @@ theorem card_centralizerIn :
       Nat.card (centralizerIn NativeSporadic.M22 u) = 384 := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m22Certificate := m22Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m22_oddcore_cover
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M22OC.cover
   obtain ⟨hr1, hro1, hK1, hKc1, -⟩ := m22_rep_data1
   have hA : m22gA ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
   have hB : m22gB ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
@@ -67,7 +58,7 @@ theorem card_centralizerIn :
     refine centralizerIn_eq_of_le _ _ hK1 (c := 1155) ?_ ?_
     · rw [← hsz]
       exact hsize m22Rep1 (by simp)
-    · rw [hKc1, m22Certificate_originalSubgroup, m22_card]
+    · rw [hKc1, m22Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M22]
   rw [← m22Certificate_originalSubgroup]
   intro u hu ho
   obtain ⟨r, hr, c, hc, rfl⟩ := hcov u (by simpa using hu) ho
@@ -83,12 +74,12 @@ theorem finCellB_m22
   obtain ⟨e⟩ := hY
   have e' : Y ≃* ↥NativeSporadic.M22 := e
   refine finCellB_of (NoFourPerf.of_equiv (MulAut.congr e')
-    (noFourPerf_mulAut_of_cyclic m22_center_eq_bot'
-      (FinM22.isCyclic_outer m22_center_eq_bot' m22_mulAut_card) fun y hy => ?_))
+    (noFourPerf_mulAut_of_cyclic Quasithin.H13.J4.center_M22
+      (FinM22.isCyclic_outer Quasithin.H13.J4.center_M22 m22_mulAut_card) fun y hy => ?_))
   have hy' : orderOf (y : Equiv.Perm (Fin 22)) = 2 := by rw [Subgroup.orderOf_coe, hy]
   have hcard : Nat.card ↥(centralizer ({y} : Set ↥NativeSporadic.M22)) = 2 ^ 7 * 3 ^ 1 := by
-    rw [FinM22.card_centralizer_subtype, FinM22.card_centralizerIn _ y.2 hy']
+    rw [OddStandard.Solomon75.natCard_centralizer_subtype, FinM22.card_centralizerIn _ y.2 hy']
     norm_num
-  exact isSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_three (by norm_num) hcard
+  exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two Nat.prime_three (by norm_num) hcard
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.BT

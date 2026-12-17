@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Spor.PK.F42MatMul
 public import CFSG.Certificates.Kernel.Spor.PK.F42Parse
+import CFSG.Init.Core
 
 public section
 
@@ -9,9 +10,6 @@ namespace CFSG.KS.PK
 
 open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.Misc CFSG.KC.Misc.F42 CFSG.F3.Native
 open CFSG.LieType.Multipliers.F42 (Pair refVal slpStep pairUp parseInts)
-
-private theorem imp_bool_iff (a b : Bool) : (!a || b) = true ↔ (a = true → b = true) := by
-  cases a <;> cases b <;> simp
 
 theorem refK_eq (F I : List ℕ) (c : ℕ) :
     refK F I c = if c % 2 = 0 then F.getD (c / 2) 0 else I.getD (c / 2) 0 := by
@@ -98,7 +96,7 @@ theorem f42Nodes_succ (init : Array Pair) (Rc : List ℕ) (t : ℕ) :
   rw [List.range_succ, List.map_append, List.foldl_append]
   rfl
 
-private theorem pairUp_map_refOfCode_aux : ∀ Rc : List ℕ,
+public theorem pairUp_map_refOfCode_aux : ∀ Rc : List ℕ,
     pairUp (Rc.map refOfCode) = (List.range (Rc.length / 2)).map fun s =>
       (refOfCode (Rc.getD (2 * s) 0), refOfCode (Rc.getD (2 * s + 1) 0))
   | [] => rfl
@@ -112,11 +110,6 @@ private theorem pairUp_map_refOfCode_aux : ∀ Rc : List ℕ,
     refine congrArg₂ List.cons rfl (List.map_congr_left fun s _ => ?_)
     simp only [Function.comp, List.getD_cons_succ, Nat.mul_succ]
 
-theorem pairUp_map_refOfCode (Rc : List ℕ) :
-    pairUp (Rc.map refOfCode) = (List.range (Rc.length / 2)).map fun s =>
-      (refOfCode (Rc.getD (2 * s) 0), refOfCode (Rc.getD (2 * s + 1) 0)) := by
-  exact pairUp_map_refOfCode_aux Rc
-
 theorem slpValsOf_eq {pA pB slp : String} {cS Rc : List ℕ} (hS : slp = strOf cS)
     (hfmt : fmtK cS = true) (hints : eqLN (intsK cS) Rc = true) :
     slpValsOf pA pB slp = f42Nodes (f42Init pA pB) Rc (Rc.length / 2) := by
@@ -124,7 +117,7 @@ theorem slpValsOf_eq {pA pB slp : String} {cS Rc : List ℕ} (hS : slp = strOf c
     rw [hS]; exact parseInts_strL_eq_intsK hfmt
   have h2 : intsK cS = Rc := by simpa [eqLN_eq] using hints
   unfold slpValsOf f42Nodes f42Init
-  rw [h1, h2, pairUp_map_refOfCode]
+  rw [h1, h2, pairUp_map_refOfCode_aux]
 
 theorem refVal_refOfCode (vals : Array Pair) (c : ℕ) :
     refVal vals (refOfCode c) = if c % 2 = 0 then vals[c / 2]! else (vals[c / 2]!).swap := by
@@ -133,15 +126,6 @@ theorem refVal_refOfCode (vals : Array Pair) (c : ℕ) :
   · rw [ite_eq_left h, ite_eq_left h, ite_eq_left (Int.natCast_nonneg _), Int.toNat_natCast]
   · have e : (-(-((c / 2 : ℕ) : ℤ) - 1) - 1) = ((c / 2 : ℕ) : ℤ) := by omega
     rw [ite_eq_right h, ite_eq_right h, ite_eq_right (by omega), e, Int.toNat_natCast]
-
-private theorem push_getElem!_lt {α : Type _} [Inhabited α] (xs : Array α) (x : α) {k : ℕ}
-    (hk : k < xs.size) : (xs.push x)[k]! = xs[k]! := by
-  rw [getElem!_pos (xs.push x) k (by rw [Array.size_push]; omega), getElem!_pos xs k hk,
-    Array.getElem_push_lt hk]
-
-private theorem push_getElem!_eq {α : Type _} [Inhabited α] (xs : Array α) (x : α) :
-    (xs.push x)[xs.size]! = x := by
-  rw [getElem!_pos (xs.push x) xs.size (by rw [Array.size_push]; omega), Array.getElem_push_eq]
 
 private theorem strOf_eq_strL (l : List ℕ) : strOf l = strL l := rfl
 

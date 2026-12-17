@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S152He9R
+import CFSG.Mathlib.GroupTheory.RegularWreathProduct
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -23,14 +25,6 @@ theorem exists_mulEquiv_of_ker_eq {A B : Type*} [Group A] [Group B] {π ψ : A �
     rfl
   rw [h1]
   rfl
-
-theorem card_perm_fin (n : ℕ) : Nat.card (Equiv.Perm (Fin n)) = n.factorial := by
-  rw [Nat.card_perm, Nat.card_fin]
-
-theorem card_wreath_s3 :
-    Nat.card (Equiv.Perm (Fin 3) ≀ᵣ Multiplicative (ZMod 2)) = 72 := by
-  rw [RegularWreathProduct.card, card_perm_fin, W5.card_Q2]
-  norm_num [Nat.factorial]
 
 namespace Ctx15204
 
@@ -78,7 +72,7 @@ theorem thompsonJ_le_S (h15112 : StageLemma15112) (h15206 : StageLemma15206)
     rw [hC] at h1
     obtain ⟨ψ, hψ, hker, ⟨e⟩⟩ := h1
     have hker' : ψ.ker = π.ker := by
-      rw [hker, S152Fin.pCoreOf_subgroupOf, c.wr.ker_eq]
+      rw [hker, subgroupOf_pCoreOf_eq, c.wr.ker_eq]
     obtain ⟨α, hα⟩ := exists_mulEquiv_of_ker_eq c.wr.data.surj hψ hker'
     let J' : Subgroup ↥H := (thompsonJ H).subgroupOf H
     have hQP : J'.map ψ = (J'.map π).map α.toMonoidHom := by

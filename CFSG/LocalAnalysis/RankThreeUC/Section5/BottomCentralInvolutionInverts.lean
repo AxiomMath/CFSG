@@ -84,7 +84,7 @@ theorem inverts {p : ℕ} {P T B : Subgroup G} {e : ℕ}
   have hfix := CentralMovedFixedSubgroup.fixed_eq_one hc he (Subgroup.zpowers y) hne hXT
     hcent hBX
   have hcomm : ∀ a b : P, a * b = b * a := fun a b =>
-    (CentralBinaryBlocks.elemAbelian hc).1.is_comm.comm a b
+    (isElemAbelian_of_binary_rank_counterexample hc).1.is_comm.comm a b
   have hyy : ∀ z : P, y (y z) = z := fun z => by
     have : (y * y) z = z := by
       rw [← pow_two, hy2]; rfl

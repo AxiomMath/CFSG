@@ -164,7 +164,7 @@ theorem psp4_field_component_model {K : Type} [Field K] [Finite K] {p f : ℕ} (
       center (StatedSp 2 (CatalogueBLinearTwoDescent.fixedSubfield K σ)) :=
     (eL.trans eJ).trans ((QuotientGroup.quotientMulEquivOfEq hker).trans
       (QuotientGroup.congr _ _ Θ (Subgroup.map_center_eq Θ)))
-  exact ⟨f / 2, hf2, LieType.CurtisTits.lieModel_of_mulEquiv eQ.symm
+  exact ⟨f / 2, hf2, LieModel.of_mulEquiv eQ.symm
     (Or.inl ⟨by decide, LieType.Universal.Symplectic.statedClassicalModel_center_quotient 2 _
       hadm hk⟩)⟩
 

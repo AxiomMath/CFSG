@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.EvenTrialityTorusCoordinates
 public import CFSG.LieType.Chevalley.GraphFixedRankOneImage
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public noncomputable section
 
@@ -96,7 +97,7 @@ local notation "vec4" x₀:max x₁:max x₂:max x₃:max => d4Tuple x₀ x₁ x
 local notation "σu" => Units.map (RingHom.toMonoidHom (RingEquiv.toRingHom σ))
 
 theorem sigma_eq_self_of_sq_eq (hσ : σ ^ 3 = 1) {A : K} (h : σ A ^ 2 = A ^ 2) : σ A = A := by
-  have h3 : σ (σ (σ A)) = A := by rw [← ringEquiv_pow_three_apply, hσ]; rfl
+  have h3 : σ (σ (σ A)) = A := by rw [← iter_three, hσ]; rfl
   have hsq : (σ A - A) * (σ A + A) = 0 := by linear_combination h
   rcases mul_eq_zero.1 hsq with h0 | h0
   · exact sub_eq_zero.1 h0
@@ -327,7 +328,7 @@ variable {K : Type} [Field K] {σ : K ≃+* K}
 @[expose] def trialityOuterParam (hσ : σ ^ 3 = 1) (a : Kˣ) :
     (orbitField TwistTag.D4 K σ.toRingHom ⟨0, by decide⟩)ˣ :=
   Units.mk0 ⟨a, by
-    rw [orbitField_D4_zero_eq_top σ fun c => by rw [← ringEquiv_pow_three_apply, hσ]; rfl]
+    rw [orbitField_D4_zero_eq_top σ fun c => by rw [← iter_three, hσ]; rfl]
     trivial⟩ fun h => a.ne_zero (congrArg Subtype.val h)
 
 @[expose] def trialityMiddleParam (b : (trialityFixedField K σ.toRingHom)ˣ) :
@@ -381,12 +382,6 @@ theorem eq_HSL_of_smul_one {F : Type} [Field F] {g : SL2 F} {l : Fˣ} (hl : (l :
   rw [hg, coe_HSL, hinv]
   ext i j
   fin_cases i <;> fin_cases j <;> simp
-
-theorem HSL_one {F : Type} [Field F] : HSL (1 : Fˣ) = 1 :=
-  Subtype.ext (by
-    rw [coe_HSL]
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp)
 
 theorem orbitRankOneHom_injective_D4
     (hσ : σ ^ 3 = 1) (a : Fin TwistTag.D4.foldedTag.rank) :
@@ -448,7 +443,7 @@ theorem triality_all_characteristic_faithful_torus_coordinates
         trialityMiddleTorus K σ b * trialityOuterTorus K σ (trialityFixedUnit K σ b)) ∧
     ∀ a : Kˣ, trialityMiddleRep K * trialityOuterTorus K σ a * (trialityMiddleRep K)⁻¹ =
       trialityOuterTorus K σ a * trialityMiddleTorus K σ (trialityNorm σ hσ a) := by
-  have h3 : ∀ c : K, σ (σ (σ c)) = c := fun c => by rw [← ringEquiv_pow_three_apply, hσ]; rfl
+  have h3 : ∀ c : K, σ (σ (σ c)) = c := fun c => by rw [← iter_three, hσ]; rfl
   have hH := graphFixedTorus_eq_graphFixedRootTorus_D4 (K := K) hσ
   let f : Kˣ × (trialityFixedField K σ.toRingHom)ˣ →*
       graphFixedRootTorus TwistTag.D4 K σ.toRingHom :=

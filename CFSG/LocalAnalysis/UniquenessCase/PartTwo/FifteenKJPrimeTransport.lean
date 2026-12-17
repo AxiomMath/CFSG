@@ -93,3 +93,19 @@ theorem s15k_jp_nat_transport {W : Type} [CommGroup W] {ι : Type} [Fintype ι] 
     hact hker⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+
+public theorem s16k_realizes_natOmega_map {W : Type} [CommGroup W] {H : Subgroup (MulAut W)}
+    {I Z : Subgroup W} {ι : Type} [Fintype ι] [DecidableEq ι] {K L : Type} [Field K] [Field L]
+    (φ : K ≃+* L) {QK : (ι → K) → K} {QL : (ι → L) → L}
+    (hQ : ∀ v : ι → K, QL (φ ∘ v) = φ (QK v))
+    (h : (FFModel.nat (StatedOmega QK)).Realizes H I Z) :
+    (FFModel.nat (StatedOmega QL)).Realizes H I Z :=
+  s15k_jp_nat_transport φ (CFSG.ClassicalInvolution.Upgrade.map_statedOmega φ hQ) h
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

@@ -65,20 +65,6 @@ private theorem kgs_Fsp_strictMono {n : ℕ} (hn : 1 ≤ n) :
     StrictMono (fun N => kgs_Fsp N n) :=
   strictMono_nat_of_lt_succ fun N => kgs_Fsp_succ (N := N) hn
 
-private theorem kgs_ggHasLabel_of_mulEquiv {lab : LargeEvenLabel} {R R' : Type}
-    [Group R] [Group R'] (e : R ≃* R') (h : GGHasLabel lab R) : GGHasLabel lab R' :=
-  CFSG.StandardType.largeEvenRawDatum_mono (fun _ _ _ _ ⟨f⟩ => ⟨e.symm.trans f⟩) h
-
-private theorem kgs_b2der_eq {lab : LargeEvenLabel} (hl : LargeEvenInLambda2 lab)
-    (hb : lab.tag = .B2der) : lab = ⟨.B2der, 0, 1⟩ := by
-  obtain ⟨t, r, n⟩ := lab
-  dsimp only at hb
-  subst hb
-  simp only [LargeEvenInLambda2] at hl
-  obtain ⟨-, hr, hn⟩ := hl
-  subst hr hn
-  rfl
-
 theorem kgSymp_holds :
     KGSimpleOn FamSymp := by
   intro p hp hp2 S _ _ lab α K hF hlab hcen hin hαp hα1 hK k f hk hlabK
@@ -128,7 +114,7 @@ theorem kgSymp_holds :
       QuotientGroup.congr _ _ eqJ (Subgroup.map_center_eq eqJ)
     have hlabK' : GGHasLabel ⟨.C, k, f⟩
         (↥(K.map e.toMonoidHom) ⧸ Subgroup.center ↥(K.map e.toMonoidHom)) :=
-      kgs_ggHasLabel_of_mulEquiv eQ hlabK
+      ggTP_hasLabel_of_mulEquiv eQ hlabK
     obtain ⟨-, hcomp⟩ :=
       CFSG.HardMathSupport.Solomon.Coordinator.LieComp.lieCompsCore_conj_sp_card (a6 := False)
         CFSG.HardMathSupport.Solomon.Coordinator.LieComp.slFactorFacts_holds
@@ -154,7 +140,7 @@ theorem kgSymp_holds :
     ·
       obtain ⟨-, -, s, hs2, hne, ⟨eX⟩⟩ := hSp
       have hne' : ¬(s = 2 ∧ Nat.card F = 2) := fun h => hne (by rw [h.1, h.2])
-      have hchar : CharP F 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hcard
+      have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
       obtain ⟨eXZ⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_sp
         (s := s) hs2 hne' hchar eX
       obtain ⟨-, hnf⟩ := kg_sp_of_quot_sp hs2 hcard hne' (eJ.trans eXZ) hk hlabK'
@@ -211,9 +197,9 @@ theorem kgSymp_holds :
     ·
       obtain ⟨-, -, hK2, ⟨eX⟩⟩ := hSp42
       have h360 : Nat.card (X ⧸ Subgroup.center X) = 360 :=
-        CFSG.LocalAnalysis.GLTheoremA.I141F.Cls.card_quot_center_eq_360_of_sp42 hK2 eX.symm
+        K1419.sbc_card_quot_center_a6 hK2 eX.symm
       have h7X : 7 ∣ Nat.card (X ⧸ Subgroup.center X) :=
-        kg_seven_dvd_card_C hk (kgs_ggHasLabel_of_mulEquiv eJ hlabK')
+        kg_seven_dvd_card_C hk (ggTP_hasLabel_of_mulEquiv eJ hlabK')
       have h7360 : 7 ∣ 360 := by
         rw [← h360]
         exact h7X
@@ -226,12 +212,12 @@ theorem kgSymp_holds :
       · exact absurd (Or.inl h) ht
       · exact absurd (Or.inr h) ht
       · exact h
-    have hlab_eq : lab = ⟨.B2der, 0, 1⟩ := kgs_b2der_eq hlab hB2
+    have hlab_eq : lab = ⟨.B2der, 0, 1⟩ := TableCRes.tcDict_label_B2der hlab hB2
     rw [hlab_eq] at hS
     have hM : MarkedModel ⟨.B2der, 0, 1⟩ (S ⧸ Subgroup.center S) :=
       CFSG.LocalAnalysis.GLTheoremA.CanonSubcomp.markedModel_of_hasLabel hS
     have hcardQ : Nat.card (S ⧸ Subgroup.center S) = 360 :=
-      CFSG.LocalAnalysis.GLTheoremA.card_of_B2der hM
+      TableCRes.tcDict_card_B2der hM
     have hcardS : Nat.card S = 360 := by
       rw [hcen] at hcardQ
       rwa [Nat.card_congr (QuotientGroup.quotientBot (G := S)).toEquiv] at hcardQ

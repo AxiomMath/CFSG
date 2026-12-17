@@ -233,7 +233,7 @@ theorem card_CGDot12 : Nat.card ↥CGDot12 = 360 := by
   rw [card_GDot] at h
   omega
 
-private theorem s6_fMat_mulVec_d : fMat *ᵥ (x1 - x2) = -(x1 - x2) := by
+public theorem s6_fMat_mulVec_d : fMat *ᵥ (x1 - x2) = -(x1 - x2) := by
   decide +kernel
 
 private theorem s6_eigen : ∀ e : V6, fMat *ᵥ e = -e → e 5 = 0 → qV e = -1 →

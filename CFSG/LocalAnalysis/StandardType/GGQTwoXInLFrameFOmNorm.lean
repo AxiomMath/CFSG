@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoXInLFrameFGU2
 public import CFSG.RankThree.Classical2.OrthogonalIsotropicUnipotent
 public import CFSG.LocalAnalysis.StandardType.GGQTwoXInLFrameFOmNorm2
 public import CFSG.Mathlib.LinearAlgebra.QuadraticForm.OrthogonalSum
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -22,7 +27,7 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 private lemma sq_ne_self_of_cube {M : Type} [Field M] {c : M} (h2 : (2 : M) = 0)
     (hc3 : c ^ 3 = 1) (hc : c ≠ 1) : c ^ 2 ≠ c := by
   intro h
-  have hquad := frame_sq_add_add_one_eq_zero hc3 hc
+  have hquad := kds_quad hc3 hc
   rw [h] at hquad
   have hcc : c + c = 0 := by rw [← two_mul, h2, zero_mul]
   have hzero : (1 : M) = 0 := by
@@ -36,7 +41,7 @@ private lemma trace_eq_one_of_cube {K M : Type} [Field K] [Finite K] [CharP K 2]
     have hchar : CharP M 2 := (Algebra.charP_iff (K := K) (L := M) 2).mp inferInstance
     exact @CharP.cast_eq_zero M _ 2 hchar
   have hc2 : c ^ 2 ≠ c := sq_ne_self_of_cube h2M hc3 hc
-  rcases CFSG.StandardType.TraceFrame.card_two_eq_zero_or_one hK
+  rcases eq_zero_or_one_of_card_two hK
     (Algebra.trace K M c) with h0 | h1
   · exfalso
     have htrA : ∀ a : K, Algebra.trace K M (algebraMap K M a) = 0 := by
@@ -151,7 +156,7 @@ private lemma normFrame_coord {K M U V : Type} [Field K] [Finite K] [CharP K 2]
   have hq1 : q 1 = 1 := by
     have h1 := hqadd 1 (c i)
     have hsq : 1 + c i = (c i) ^ 2 := by
-      rw [add_comm, @frame_sq_eq_add_one M _ hcharM (c i) (hc3 i) hci1]
+      rw [add_comm, @sq_eq_add_one M _ hcharM (c i) (hc3 i) hci1]
     rw [hsq, hqci2, map_one, one_mul, htrace] at h1
     rw [hqi] at h1
     have hc : (0 : K) = q 1 + 1 := by

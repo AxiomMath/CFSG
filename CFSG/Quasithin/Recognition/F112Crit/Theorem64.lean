@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.QuotientGraph
 public import CFSG.Quasithin.Background.F1Lemma10
 public import CFSG.Quasithin.Background.F2Equiv
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -29,15 +30,6 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem mem_pCore_iff_mem_pCoreOf {H : Subgroup G} (h : ↥H) :
-    h ∈ CFSG.pCore 2 ↥H ↔ (h : G) ∈ pCoreOf 2 H := by
-  constructor
-  · intro hh
-    exact ⟨h, hh, rfl⟩
-  · rintro ⟨n, hn, hnh⟩
-    have : n = h := Subtype.ext hnh
-    exact this ▸ hn
-
 theorem centralizer_pCore_le_of_charTwo {H : Subgroup G} (h : CharTwo H) :
     Subgroup.centralizer ((CFSG.pCore 2 ↥H : Subgroup ↥H) : Set ↥H) ≤ CFSG.pCore 2 ↥H := by
   intro c hc
@@ -45,7 +37,7 @@ theorem centralizer_pCore_le_of_charTwo {H : Subgroup G} (h : CharTwo H) :
     refine ⟨c.2, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
     obtain ⟨n, hn, rfl⟩ := Subgroup.mem_map.mp (SetLike.mem_coe.mp hy)
     exact congrArg Subtype.val ((Subgroup.mem_centralizer_iff.mp hc) n hn)
-  exact (mem_pCore_iff_mem_pCoreOf c).2 (h h1)
+  exact (A38c8.mem_pCore_iff_coe' c).2 (h h1)
 
 theorem exists_mem_zpowers_sup_pCoreOf {K R : Subgroup G} (hRK : R ≤ K) (hR : IsPGroup 2 R)
     (hcyc : ∀ X : Subgroup (oTwoQuot ↥K), IsPGroup 2 X → IsCyclic ↥X) :
@@ -66,7 +58,7 @@ theorem exists_mem_zpowers_sup_pCoreOf {K R : Subgroup G} (hRK : R ≤ K) (hR : 
     rw [map_mul, map_inv, hfk, inv_mul_cancel]
   have h1 : Subgroup.inclusion hRK ((r₀ ^ k)⁻¹ * ⟨r, hr⟩) ∈ CFSG.pCore 2 ↥K :=
     (QuotientGroup.eq_one_iff _).1 hker
-  have h2 := (mem_pCore_iff_mem_pCoreOf _).1 h1
+  have h2 := (A38c8.mem_pCore_iff_coe' _).1 h1
   have e : (((r₀ ^ k)⁻¹ * ⟨r, hr⟩ : ↥R) : G) = ((r₀ : G) ^ k)⁻¹ * r := by
     simp [Subgroup.coe_mul]
   have h3 : ((r₀ : G) ^ k)⁻¹ * r ∈ pCoreOf 2 K := by
@@ -90,7 +82,7 @@ theorem frattini_add_apply {N : Type*} [Group N] {V : Type*} [AddCommGroup V]
   have h1 : α (c ^ k * q) = α c ^ k * q := by rw [map_mul α, map_zpow α, hq]
   rw [hg (c ^ k * q), hg c, h1, ofMul_mul, ofMul_mul, ofMul_zpow, ofMul_zpow, map_add, map_add,
     map_zsmul, map_zsmul, Int.cast_smul_eq_zsmul (ZMod 2), smul_add, add_add_add_comm,
-    CFSG.ComponentClassification.OutcomeLocal.zmod2_add_self (π (Additive.ofMul q)), add_zero]
+    f2_add_self (π (Additive.ofMul q)), add_zero]
 
 end Frattini
 
@@ -140,7 +132,7 @@ theorem comm_mem_pCoreOf (hc : CritAmalgam G₀ G₁ G₂ T Z) {L : Subgroup G} 
   obtain ⟨V, _, _, _, π, ρ, hπs, hπρ, hρk⟩ := exists_frattini_action (H := ↥G₁)
     (centralizer_pCore_le_of_charTwo hc.amalgam.charTwo)
   set a₁ : ↥G₁ := ⟨a, haG₁⟩ with ha₁
-  have hρa : ρ a₁ ≠ 1 := fun h => haR ((mem_pCore_iff_mem_pCoreOf a₁).1 ((hρk a₁).1 h))
+  have hρa : ρ a₁ ≠ 1 := fun h => haR ((A38c8.mem_pCore_iff_coe' a₁).1 ((hρk a₁).1 h))
   have ht : CFSG.ComponentClassification.OutcomeLocal.IsF2Transvection (ρ a₁) := by
     obtain ⟨c, hcR, hcyc'⟩ := hcyc
     obtain ⟨cN, hcN, hcNc⟩ := Subgroup.mem_map.mp hcR
@@ -184,8 +176,8 @@ theorem comm_mem_pCoreOf (hc : CritAmalgam G₀ G₁ G₂ T Z) {L : Subgroup G} 
     intro l
     have h1 : κ₀ l = 1 ↔ (l : G) ∈ pCoreOf 2 G₁ :=
       (hρk (Subgroup.inclusion hL₁ l)).trans
-        (mem_pCore_iff_mem_pCoreOf (Subgroup.inclusion hL₁ l))
-    rw [h1, mem_pCore_iff_mem_pCoreOf l]
+        (A38c8.mem_pCore_iff_coe' (Subgroup.inclusion hL₁ l))
+    rw [h1, A38c8.mem_pCore_iff_coe' l]
     exact ⟨fun h => pCoreOf_inf_le hL₁ ⟨h, l.2⟩,
       fun h => pCoreOf_mono_of_le_normalizer hL₁ hLn h⟩
   let κ : oTwoQuot ↥L →* LinearMap.GeneralLinearGroup (ZMod 2) V :=
@@ -218,7 +210,7 @@ theorem comm_mem_pCoreOf (hc : CritAmalgam G₀ G₁ G₂ T Z) {L : Subgroup G} 
     have h1' : ρ ⟨l, hL₁ hl⟩ * ρ a₁ = ρ a₁ * ρ ⟨l, hL₁ hl⟩ := h1
     rw [h1']
     group
-  exact (mem_pCore_iff_mem_pCoreOf _).1 ((hρk _).1 h2)
+  exact (A38c8.mem_pCore_iff_coe' _).1 ((hρk _).1 h2)
 
 theorem conjClosure_le_ballStab_one (hc : CritAmalgam G₀ G₁ G₂ T Z) {L : Subgroup G}
     (hL₁ : L ≤ G₁) (hLn : G₁ ≤ Subgroup.normalizer (L : Set G)) (hLG : G₁ = L ⊔ (G₁ ⊓ G₂))
@@ -226,7 +218,7 @@ theorem conjClosure_le_ballStab_one (hc : CritAmalgam G₀ G₁ G₂ T Z) {L : S
     (hcyc : ∃ c ∈ pCoreOf 2 G₁, pCoreOf 2 G₁ ≤ Subgroup.zpowers c ⊔ pCoreOf 2 G₂) :
     conjClosure Z G₂ ≤ CosetGeom.ballStab 1 (CosetGeom.γ₀ G₀ G₁ G₂) := by
   by_contra hcon
-  obtain ⟨a, haA, haN⟩ := IsConcreteLE.not_le_iff_exists.mp hcon
+  obtain ⟨a, haA, haN⟩ := not_le_iff_exists_mem_notMem.mp hcon
   apply haN
   rw [hc.ballStab_one_eq]
   refine CFSG.Quasithin.mem_coreIn.2
@@ -296,7 +288,7 @@ theorem exists_mem_zpowers_sup (hs : Setting L₁ L₂ S Z) :
   have hRL₁ : pCoreOf 2 (P₂ L₁ L₂ S) ≤ L₁ := by
     refine hx.trans ?_
     have : conjSub x S ≤ conjSub x L₁ := conjSub_mono x hs.S_le
-    rwa [conjSub_eq_of_mem_normalizer (P₁_le_normalizer hs.hyp hxP)] at this
+    rwa [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (P₁_le_normalizer hs.hyp hxP)] at this
   have := exists_mem_zpowers_sup_pCoreOf hRL₁ (pCoreOf_isPGroup 2 _) hs.cyclic
   rwa [← pCoreOf_P₁ hs.hyp hs.S_le] at this
 

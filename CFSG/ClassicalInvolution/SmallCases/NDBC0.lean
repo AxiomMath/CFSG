@@ -24,8 +24,8 @@ variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
 
 theorem eq_of_modOdd_eq {J J' : Subgroup G} {w : G} (hJ : IsClassicalMember p f J w)
     (hJ' : IsClassicalMember p f J' w) (h : modOdd w J = modOdd w J') : J = J' := by
-  have hsup := sup_involutionOddCore_eq_of_modOdd_eq (isSubnormal_le hJ.subnormal)
-    (isSubnormal_le hJ'.subnormal) h
+  have hsup := sup_involutionOddCore_eq_of_modOdd_eq (IsSubnormal.le hJ.subnormal)
+    (IsSubnormal.le hJ'.subnormal) h
   have hc := isCanonical_of_isClassicalMember hJ
   have hc' := isCanonical_of_isClassicalMember hJ'
   unfold IsCanonical at hc hc'
@@ -79,12 +79,12 @@ theorem exactCore_eq_of_modOdd_eq {N N' : Subgroup G} {l c : G}
   have key : (exactCore c N).subgroupOf (Subgroup.centralizer ({c} : Set G)) =
       (exactCore c N').subgroupOf (Subgroup.centralizer ({c} : Set G)) := by
     refine eq_of_modOdd_eq h1 h2 (le_antisymm ?_ ?_)
-    · refine modOdd_le_of_forall_exists (isSubnormal_le h2.subnormal) fun x hx => ?_
+    · refine modOdd_le_of_forall_exists (IsSubnormal.le h2.subnormal) fun x hx => ?_
       obtain ⟨k, hk, hkx⟩ : oddQuotMk c x ∈ modOdd c (exactCore c N') := h ▸ ⟨x, hx, rfl⟩
       refine ⟨k, hk, ?_⟩
       rw [oddQuotMk, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply] at hkx
       exact QuotientGroup.eq.mp hkx
-    · refine modOdd_le_of_forall_exists (isSubnormal_le h1.subnormal) fun x hx => ?_
+    · refine modOdd_le_of_forall_exists (IsSubnormal.le h1.subnormal) fun x hx => ?_
       obtain ⟨k, hk, hkx⟩ : oddQuotMk c x ∈ modOdd c (exactCore c N) := h.symm ▸ ⟨x, hx, rfl⟩
       refine ⟨k, hk, ?_⟩
       rw [oddQuotMk, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply] at hkx
@@ -101,7 +101,7 @@ theorem modOdd_eq_exactCore {N : Subgroup G} {l c : G} (hN : IsClassicalMember p
     have hnO : n ∈ oddCoreIn (Subgroup.centralizer ({l} : Set G)) :=
       oddCoreIn_le_of_isSubnormal hN.subnormal hn
     have hiC : i ∈ Subgroup.centralizer ({l} : Set G) :=
-      isSubnormal_le hN.subnormal (exactCore_le_left c N hi)
+      IsSubnormal.le hN.subnormal (exactCore_le_left c N hi)
     obtain ⟨n', hn', hn'eq⟩ := hnO
     refine ⟨⟨i, hiC⟩, hi, ?_⟩
     have e : (⟨i * n, hxC⟩ : ↥(Subgroup.centralizer ({l} : Set G))) = ⟨i, hiC⟩ * n' :=

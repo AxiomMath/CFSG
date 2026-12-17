@@ -7,6 +7,17 @@ public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.WittOmega
 public import CFSG.LocalAnalysis.StandardType.GGNbrLSideSpTypeGL
 public import CFSG.RankThree.SubgroupLists.UnitaryThreeFamily
 public import CFSG.LinearAlgebra.UnitaryInvolutionIndex.UnitaryForm
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import CFSG.Mathlib.LinearAlgebra.Matrix.StdBasis
+import CFSG.Mathlib.RingTheory.Trace.Defs
+import CFSG.TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic
+import CFSG.Shared.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -33,44 +44,6 @@ private noncomputable def fepomeJ (n : ℕ) (F : Type) [Field F] (bq cq : F) :
     ↥(spinGroup (fepomeQ n F bq cq)) →* GL (fepomeι n) F :=
   Spin.spinMatrix (fepomeQ n F bq cq)
 
-private lemma fepome_polar_eq_dot {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (Q : QuadraticForm F (ι → F)) (x y : ι → F) :
-    QuadraticMap.polar Q x y =
-      dotProduct x ((LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)).mulVec y) := by
-  have h1 : (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)) =
-      LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Q) := rfl
-  rw [h1]
-  rw [← Matrix.toBilin'_apply' (LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Q)) x y,
-    Matrix.toBilin'_toMatrix', QuadraticMap.polarBilin_apply_apply]
-
-private lemma fepome_isometry_of_quad {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (Q : QuadraticForm F (ι → F)) (M : Matrix ι ι F)
-    (hM : ∀ x : ι → F, Q (M.mulVec x) = Q x) :
-    M.transpose * LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q) * M =
-      LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q) := by
-  have hpol : ∀ x y, QuadraticMap.polar Q (M.mulVec x) (M.mulVec y) =
-      QuadraticMap.polar Q x y := by
-    intro x y
-    rw [QuadraticMap.polar, QuadraticMap.polar, ← Matrix.mulVec_add, hM (x + y), hM x, hM y]
-  apply (LinearEquiv.injective Matrix.toBilin')
-  apply LinearMap.ext
-  intro x
-  apply LinearMap.ext
-  intro y
-  rw [Matrix.toBilin'_apply', Matrix.toBilin'_apply']
-  rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
-    Matrix.vecMul_transpose, ← fepome_polar_eq_dot Q (M.mulVec x) (M.mulVec y),
-    ← fepome_polar_eq_dot Q x y]
-  exact hpol x y
-
-private lemma fepome_polar_of_isometry {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (Q : QuadraticForm F (ι → F)) (M : Matrix ι ι F)
-    (hM : ∀ x : ι → F, Q (M.mulVec x) = Q x) :
-    ∀ x y : ι → F, QuadraticMap.polar Q (M.mulVec x) (M.mulVec y) =
-      QuadraticMap.polar Q x y := by
-  intro x y
-  rw [QuadraticMap.polar, QuadraticMap.polar, ← Matrix.mulVec_add, hM (x + y), hM x, hM y]
-
 private lemma fepome_isUnit_det (n : ℕ) {F : Type} [Field F] [Finite F] {bq cq : F}
     (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) :
     IsUnit (fepomeG n F bq cq).det := by
@@ -88,95 +61,6 @@ private lemma fepome_transpose_G (n : ℕ) (F : Type) [Field F] (bq cq : F) :
   exact (LinearMap.BilinForm.isSymm_toMatrix'_iff_isSymm).mpr
     (LinearMap.BilinForm.IsSymm.mk (fun x y => QuadraticMap.polar_comm _ x y))
 
-private lemma fepome_adjoin_comm {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {S : Set (GL ι F)} (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') :
-    ∀ a ∈ Algebra.adjoin F (Units.val '' S), ∀ b ∈ Algebra.adjoin F (Units.val '' S),
-      Commute a b := by
-  intro a ha b hb
-  have hgen : (Units.val '' S : Set (Matrix ι ι F)) ⊆
-      (Subalgebra.centralizer F (Units.val '' S) : Set (Matrix ι ι F)) := by
-    rintro x ⟨s, hs, rfl⟩
-    refine (Subalgebra.mem_centralizer_iff F).mpr ?_
-    intro y hy
-    rcases hy with ⟨s', hs', rfl⟩
-    have h := congrArg (fun u : GL ι F => (u : Matrix ι ι F)) (hS s' hs' s hs).eq
-    simpa [Units.val_mul] using h
-  have hA : Algebra.adjoin F (Units.val '' S) ≤ Subalgebra.centralizer F (Units.val '' S) :=
-    Algebra.adjoin_le hgen
-  have ha' : a ∈ Subalgebra.centralizer F (Units.val '' S) := hA ha
-  have hgen2 : (Units.val '' S : Set (Matrix ι ι F)) ⊆
-      (Subalgebra.centralizer F ({a} : Set (Matrix ι ι F)) : Set (Matrix ι ι F)) := by
-    rintro x ⟨s, hs, rfl⟩
-    refine (Subalgebra.mem_centralizer_iff F).mpr ?_
-    intro y hy
-    rw [Set.mem_singleton_iff] at hy
-    subst hy
-    have h := (Subalgebra.mem_centralizer_iff F).mp ha' (s : Matrix ι ι F) ⟨s, hs, rfl⟩
-    exact h.symm
-  have hA2 : Algebra.adjoin F (Units.val '' S) ≤
-      Subalgebra.centralizer F ({a} : Set (Matrix ι ι F)) := Algebra.adjoin_le hgen2
-  have hb' : b ∈ Subalgebra.centralizer F ({a} : Set (Matrix ι ι F)) := hA2 hb
-  exact (Subalgebra.mem_centralizer_iff F).mp hb' a (Set.mem_singleton a)
-
-private lemma fepome_statedClassicalModel_congr
-    {H G : Type} [Group H] [Group G] (ξ : H ≃* G)
-    (t : StatedLieTag) (n p f : ℕ)
-    (h : CFSG.Open.StatedClassicalModel H t n p f) :
-    CFSG.Open.StatedClassicalModel G t n p f := by
-  cases t <;> simp only [CFSG.Open.StatedClassicalModel] at h ⊢
-  · rcases h with ⟨hadm, K, hfld, hfin, hcard, ⟨φ⟩⟩
-    exact ⟨hadm, K, hfld, hfin, hcard, ⟨ξ.symm.trans φ⟩⟩
-  · rcases h with ⟨hadm, K, hfld, hfin, hcard, ⟨φ⟩⟩
-    exact ⟨hadm, K, hfld, hfin, hcard, ⟨ξ.symm.trans φ⟩⟩
-  · rcases h with ⟨hadm, K, hfld, hfin, hcard, ⟨φ⟩⟩
-    exact ⟨hadm, K, hfld, hfin, hcard, ⟨ξ.symm.trans φ⟩⟩
-  · rcases h with ⟨hadm, K, hfld, hfin, hcard, ⟨φ⟩⟩
-    exact ⟨hadm, K, hfld, hfin, hcard, ⟨ξ.symm.trans φ⟩⟩
-  · rcases h with ⟨hadm, K, hfld, hfin, hcard, ⟨φ⟩⟩
-    exact ⟨hadm, K, hfld, hfin, hcard, ⟨ξ.symm.trans φ⟩⟩
-  · rcases h with ⟨hadm, K, hfld, hfin, hcard, b, c, hbc, ⟨φ⟩⟩
-    exact ⟨hadm, K, hfld, hfin, hcard, b, c, hbc, ⟨ξ.symm.trans φ⟩⟩
-  all_goals exact h.2.elim
-
-private lemma fepome_quotientCenter
-    {U X : Type} [Group U] [Group X] (ψ : U →* X)
-    (hψ : ψ.ker ≤ Subgroup.center U) {J' : Subgroup U}
-    (hperf : _root_.commutator ↥J' = ⊤) :
-    Nonempty (↥J' ⧸ Subgroup.center ↥J' ≃*
-      ↥(J'.map ψ) ⧸ Subgroup.center ↥(J'.map ψ)) := by
-  let fmap : ↥J' →* ↥(J'.map ψ) :=
-    (ψ.comp J'.subtype).codRestrict (J'.map ψ) (fun x => Subgroup.mem_map_of_mem ψ x.2)
-  have hf : Function.Surjective fmap := by
-    intro y
-    obtain ⟨x, hx, hxy⟩ := Subgroup.mem_map.mp y.2
-    exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩
-  have hkerf : fmap.ker ≤ Subgroup.center ↥J' := by
-    intro x hx
-    rw [MonoidHom.mem_ker] at hx
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have hx1 : ((x : ↥J') : U) ∈ ψ.ker := by
-      rw [MonoidHom.mem_ker]
-      have h := congrArg (fun z : ↥(J'.map ψ) => (z : X)) hx
-      simpa [fmap] using h
-    have hxc := hψ hx1
-    apply Subtype.ext
-    simpa using (Subgroup.mem_center_iff.mp hxc ((y : ↥J') : U))
-  have : Group.IsPerfect ↥J' := ⟨hperf⟩
-  have hcen : Subgroup.center (↥J' ⧸ fmap.ker) =
-      (Subgroup.center ↥J').map (QuotientGroup.mk' fmap.ker) :=
-    (CFSG.ComponentClassification.Quasisimple.center_map_of_central_kernel
-      (QuotientGroup.mk' fmap.ker) (QuotientGroup.mk'_surjective fmap.ker)
-      (by rwa [QuotientGroup.ker_mk'])).symm
-  let e1 : ↥J' ⧸ fmap.ker ≃* ↥(J'.map ψ) :=
-    QuotientGroup.quotientKerEquivOfSurjective fmap hf
-  let e2 : ↥(J'.map ψ) ⧸ Subgroup.center ↥(J'.map ψ) ≃*
-      (↥J' ⧸ fmap.ker) ⧸ Subgroup.center (↥J' ⧸ fmap.ker) :=
-    QuotientGroup.congr (Subgroup.center ↥(J'.map ψ)) (Subgroup.center (↥J' ⧸ fmap.ker))
-      e1.symm (Subgroup.map_center_eq e1.symm)
-  exact ⟨(e2.trans ((QuotientGroup.quotientMulEquivOfEq hcen).trans
-    (QuotientGroup.quotientQuotientEquivQuotient _ _ hkerf))).symm⟩
-
 private lemma fepome_fieldExtCase_of_model
     (f : ℕ) {X : Type} [Group X] (J : Subgroup X)
     {t' : StatedLieTag} {m' f' : ℕ} (hlt : f < f')
@@ -186,11 +70,6 @@ private lemma fepome_fieldExtCase_of_model
   refine ⟨t', m', f', hlt, ?_, ?_⟩
   · exact Or.inl ⟨ht', hmod⟩
   · rintro ⟨-, -, h | h⟩ <;> exact absurd h (by decide)
-
-private lemma fepome_blockField_card {F : Type} [Field F] (f d : ℕ) (hc : Nat.card F = 2 ^ f)
-    {K : Type} [Field K] [Finite K] [Algebra F K]
-    (h : Module.finrank F K = d) : Nat.card K = 2 ^ (f * d) := by
-  rw [Module.natCard_eq_pow_finrank (K := F) (V := K), h, hc, pow_mul]
 
 private lemma fepome_dualPair_star (n : ℕ) {F : Type} [Field F] [Finite F] [CharP F 2]
     {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (_hn : 4 ≤ n)
@@ -226,7 +105,7 @@ private lemma fepome_dualPair_star (n : ℕ) {F : Type} [Field F] [Finite F] [Ch
         Matrix (fepomeι n) (fepomeι n) F)).map (RingHom.id F) =
         ((fepomeJ n F bq cq x : GL (fepomeι n) F) :
           Matrix (fepomeι n) (fepomeι n) F) from rfl]
-    exact fepome_isometry_of_quad (fepomeQ n F bq cq)
+    exact TableC.og_isometry_of_quad (fepomeQ n F bq cq)
       ((fepomeJ n F bq cq x : GL (fepomeι n) F) : Matrix (fepomeι n) (fepomeι n) F)
       (Spin.spinMatrix_mem (fepomeQ n F bq cq) x)
   have hεA : ε ∈ fepomeA n F S := hε.1
@@ -244,7 +123,7 @@ private lemma fepome_dualPair_star (n : ℕ) {F : Type} [Field F] [Finite F] [Ch
       (formAdj (RingHom.id F) (fepomeG n F bq cq) e) = e :=
     Geo.formAdj_formAdj (RingHom.id F) (fun x => rfl) hG hGh e
   have hcommA : ∀ a ∈ fepomeA n F S, ∀ b ∈ fepomeA n F S, Commute a b :=
-    fepome_adjoin_comm hS
+    adjoin_comm hS
   have hestε : formAdj (RingHom.id F) (fepomeG n F bq cq) e * ε =
       formAdj (RingHom.id F) (fepomeG n F bq cq) e := by
     have h2 : formAdj (RingHom.id F) (fepomeG n F bq cq) e =
@@ -263,7 +142,7 @@ private lemma fepome_dualPair_star (n : ℕ) {F : Type} [Field F] [Finite F] [Ch
     · exact hene0 h0
     · exact hne hεe
   have hpair : formAdj (RingHom.id F) (fepomeG n F bq cq) e ≠ e := fun h => hneEst h.symm
-  obtain ⟨horth1, horth2⟩ := Geo.mul_formAdj_eq_zero_of_dualPair (RingHom.id F)
+  obtain ⟨horth1, horth2⟩ := Geo.gDP_mul_formAdj_eq_zero (RingHom.id F)
     (fun x => rfl) hG hGh hSG hS he hpair
   have hsumA : e + formAdj (RingHom.id F) (fepomeG n F bq cq) e ∈ fepomeA n F S :=
     Subalgebra.add_mem _ heA hestA
@@ -684,41 +563,6 @@ private lemma fepome_dualPair_blockActionHom (n : ℕ) {F : Type} [Field F] [Fin
       simp only [LinearEquiv.ofBijective_apply, map_mul, mul_apply_eq_comp] }
   exact ⟨ρ, fun u w => hρ u w⟩
 
-private lemma fepome_fixes_star_of_isometry {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {G M e estar : Matrix ι ι F} (hG : IsUnit G.det) (hMdet : IsUnit M.det)
-    (hMiso : Matrix.transpose M * G * M = G)
-    (_hMe : M * e = e) (heM : e * M = e)
-    (hGest : G * estar = Matrix.transpose e * G) :
-    M * estar = estar := by
-  have hMtdet : IsUnit (Matrix.transpose M).det := by
-    rwa [Matrix.det_transpose]
-  have hA : Matrix.transpose M * G * (M * estar) = Matrix.transpose e * G := by
-    calc Matrix.transpose M * G * (M * estar)
-        = (Matrix.transpose M * G * M) * estar := by rw [← Matrix.mul_assoc]
-      _ = G * estar := by rw [hMiso]
-      _ = Matrix.transpose e * G := hGest
-  have hMinv : (Matrix.transpose M)⁻¹ * Matrix.transpose e = Matrix.transpose e := by
-    rw [← Matrix.transpose_nonsing_inv, ← Matrix.transpose_mul]
-    congr 1
-    have h : (e * M) * M⁻¹ = e := by
-      rw [Matrix.mul_assoc, Matrix.mul_nonsing_inv M hMdet, Matrix.mul_one]
-    rwa [heM] at h
-  have hC : G * (M * estar) = G * estar := by
-    have h := congrArg (fun X => (Matrix.transpose M)⁻¹ * X) hA
-    have hl : (Matrix.transpose M)⁻¹ * (Matrix.transpose M * G * (M * estar))
-        = G * (M * estar) := by
-      rw [Matrix.mul_assoc, ← Matrix.mul_assoc,
-        Matrix.nonsing_inv_mul (Matrix.transpose M) hMtdet, Matrix.one_mul]
-    have hr : (Matrix.transpose M)⁻¹ * (Matrix.transpose e * G) = Matrix.transpose e * G := by
-      rw [← Matrix.mul_assoc, hMinv]
-    rwa [hl, hr, ← hGest] at h
-  have hcancel := congrArg (fun X => G⁻¹ * X) hC
-  have hL : G⁻¹ * (G * (M * estar)) = M * estar := by
-    rw [← Matrix.mul_assoc, Matrix.nonsing_inv_mul G hG, Matrix.one_mul]
-  have hR : G⁻¹ * (G * estar) = estar := by
-    rw [← Matrix.mul_assoc, Matrix.nonsing_inv_mul G hG, Matrix.one_mul]
-  rwa [hL, hR] at hcancel
-
 private lemma fepome_dualPair_blockAction_injective (n : ℕ) {F : Type} [Field F] [Finite F]
     [CharP F 2] {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
     (S : Set (GL (fepomeι n) F))
@@ -758,7 +602,7 @@ private lemma fepome_dualPair_blockAction_injective (n : ℕ) {F : Type} [Field 
       Matrix.isUnits_det_units (fepomeJ n F bq cq (w : ↥(spinGroup (fepomeQ n F bq cq))))
     have hMiso : Matrix.transpose M * fepomeG n F bq cq * M = fepomeG n F bq cq := by
       simpa only [fepomeG] using
-        fepome_isometry_of_quad (fepomeQ n F bq cq) M
+        TableC.og_isometry_of_quad (fepomeQ n F bq cq) M
           (Spin.spinMatrix_mem (fepomeQ n F bq cq)
             (w : ↥(spinGroup (fepomeQ n F bq cq))))
     have hMe : M * e = e := by
@@ -847,7 +691,7 @@ private lemma fepome_polar_formAdj_apply (n : ℕ) {F : Type} [Field F] [Finite 
     QuadraticMap.polar (fepomeQ n F bq cq) x
         (Matrix.mulVec (formAdj (RingHom.id F) (fepomeG n F bq cq) A) y) =
       QuadraticMap.polar (fepomeQ n F bq cq) (Matrix.mulVec A x) y := by
-  rw [fepome_polar_eq_dot, fepome_polar_eq_dot]
+  rw [nbrpom_polar_eq_dot, nbrpom_polar_eq_dot]
   change dotProduct x ((fepomeG n F bq cq).mulVec
         ((formAdj (RingHom.id F) (fepomeG n F bq cq) A).mulVec y)) =
       dotProduct (A.mulVec x) ((fepomeG n F bq cq).mulVec y)
@@ -1059,7 +903,7 @@ private lemma fepome_dualPair_eps_comm (n : ℕ) {F : Type} [Field F] [Finite F]
     ∀ s ∈ S, (s : Matrix (fepomeι n) (fepomeι n) F) * ε =
       ε * (s : Matrix (fepomeι n) (fepomeι n) F) := by
   intro s hs
-  exact (fepome_adjoin_comm hS (s : Matrix (fepomeι n) (fepomeι n) F)
+  exact (adjoin_comm hS (s : Matrix (fepomeι n) (fepomeι n) F)
     (Algebra.subset_adjoin ⟨s, hs, rfl⟩) ε hεA).eq
 
 private lemma fepome_isCompl_eps_compl (n : ℕ) {F : Type} [Field F] [Finite F] [CharP F 2]
@@ -1074,64 +918,6 @@ private lemma fepome_isCompl_eps_compl (n : ℕ) {F : Type} [Field F] [Finite F]
     simp
   rw [hsub, ← LinearMap.IsIdempotentElem.ker_eq_range_one_sub hidem]
   exact LinearMap.IsIdempotentElem.isCompl hidem
-
-private lemma fepome_trace_quadratic_zero {F K : Type} [Field F] [Finite F] [CharP F 2]
-    [Field K] [Finite K] [Algebra F K] (g : K → F) (_hg0 : g 0 = 0)
-    (hgadd : ∀ μ ν : K, g (μ + ν) = g μ + g ν)
-    (hgsmul : ∀ (c : F) (μ : K), g (c • μ) = c ^ 2 * g μ)
-    (lam : K) (hlam : lam ≠ 1) (hinv : ∀ μ : K, g (lam * μ) = g μ) :
-    g 1 = 0 := by
-  classical
-  have hfc : ringChar F = 2 := (ringChar.eq_iff).mpr (inferInstance : CharP F 2)
-  let L : K → F := fun μ => Classical.choose (FiniteField.isSquare_of_char_two hfc (g μ))
-  have hL : ∀ μ : K, (L μ) ^ 2 = g μ := fun μ => by
-    rw [pow_two]
-    exact (Classical.choose_spec (FiniteField.isSquare_of_char_two hfc (g μ))).symm
-  have hLadd : ∀ μ ν : K, L (μ + ν) = L μ + L ν := by
-    intro μ ν
-    apply CharTwo.sq_inj.mp
-    rw [hL (μ + ν), hgadd μ ν, CharTwo.add_sq, ← hL μ, ← hL ν]
-  have hLsmul : ∀ (c : F) (μ : K), L (c • μ) = c * L μ := by
-    intro c μ
-    apply CharTwo.sq_inj.mp
-    rw [hL (c • μ), hgsmul c μ, mul_pow, ← hL μ]
-  have hLinv : ∀ μ : K, L (lam * μ) = L μ := by
-    intro μ
-    apply CharTwo.sq_inj.mp
-    rw [hL (lam * μ), hinv μ, ← hL μ]
-  let Lm : K →ₗ[F] F :=
-    { toFun := L
-      map_add' := hLadd
-      map_smul' := fun c μ => by simpa using hLsmul c μ }
-  have hnd : (Algebra.traceForm F K).Nondegenerate := traceForm_nondegenerate F K
-  obtain ⟨κ, hκ⟩ : ∃ κ : K,
-      (LinearMap.BilinForm.toDual (Algebra.traceForm F K) hnd) κ = Lm :=
-    ⟨(LinearMap.BilinForm.toDual (Algebra.traceForm F K) hnd).symm Lm,
-      LinearEquiv.apply_symm_apply _ _⟩
-  have hκμ : ∀ μ : K, L μ = Algebra.trace F K (κ * μ) := by
-    intro μ
-    have h1 : (LinearMap.BilinForm.toDual (Algebra.traceForm F K) hnd) κ μ = Lm μ :=
-      LinearMap.ext_iff.mp hκ μ
-    rw [LinearMap.BilinForm.toDual_def, Algebra.traceForm_apply] at h1
-    exact h1.symm
-  have hklam : ∀ μ : K, Algebra.trace F K (κ * (lam * μ)) = Algebra.trace F K (κ * μ) := by
-    intro μ
-    rw [← hκμ (lam * μ), ← hκμ μ, hLinv μ]
-  have hzero : κ * (lam - 1) = 0 := by
-    apply hnd.1
-    intro μ
-    have h1 := hklam μ
-    rw [Algebra.traceForm_apply,
-      show (κ * (lam - 1)) * μ = κ * (lam * μ) - κ * μ by ring,
-      map_sub, h1, sub_self]
-  have hk0 : κ = 0 := by
-    rcases mul_eq_zero.mp hzero with h | h
-    · exact h
-    · exact absurd (sub_eq_zero.mp h) hlam
-  have hL1 : L 1 = 0 := by
-    rw [hκμ 1, hk0, zero_mul, map_zero]
-  rw [← hL 1, hL1]
-  simp
 
 private lemma fepome_block_quad_zero (n : ℕ) {F : Type} [Field F] [Finite F] [CharP F 2]
     {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
@@ -1276,9 +1062,9 @@ private lemma fepome_isCompl_e_estar (n : ℕ) {F : Type} [Field F] [Finite F] [
     fepome_dualPair_star n hirr hn S hSU hS (_J' := ⊥) hε he heε hne
   have hεidem : IsIdempotentElem ε := hε.2.1
   have heidem : IsIdempotentElem e := he.2.1
-  have hcommεe : Commute ε e := fepome_adjoin_comm hS ε hε.1 e he.1
+  have hcommεe : Commute ε e := adjoin_comm hS ε hε.1 e he.1
   have hcommεst : Commute ε (formAdj (RingHom.id F) (fepomeG n F bq cq) e) :=
-    fepome_adjoin_comm hS ε hε.1 _ hestA
+    adjoin_comm hS ε hε.1 _ hestA
   have hεe : ε * e = e := by rw [hcommεe.eq, heε]
   have hεst : ε * (formAdj (RingHom.id F) (fepomeG n F bq cq) e) =
       formAdj (RingHom.id F) (fepomeG n F bq cq) e := by rw [hcommεst.eq, hestε]
@@ -1341,11 +1127,6 @@ private lemma fepome_isCompl_e_estar (n : ℕ) {F : Type} [Field F] [Finite F] [
     obtain ⟨w, hw⟩ := x.2
     rw [← hw, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hεidem.eq]
 
-private lemma fepome_formAdj_zero {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (G : Matrix ι ι F) : formAdj (RingHom.id F) G 0 = 0 := by
-  unfold formAdj
-  simp
-
 private noncomputable def fepome_formAdjAlgEquiv (n : ℕ) {F : Type} [Field F] [Finite F]
     [CharP F 2] {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (_hn : 4 ≤ n)
     (S : Set (GL (fepomeι n) F))
@@ -1368,7 +1149,7 @@ private noncomputable def fepome_formAdjAlgEquiv (n : ℕ) {F : Type} [Field F] 
         Matrix (fepomeι n) (fepomeι n) F)).map (RingHom.id F) =
         ((fepomeJ n F bq cq x : GL (fepomeι n) F) :
           Matrix (fepomeι n) (fepomeι n) F) from rfl]
-    exact fepome_isometry_of_quad (fepomeQ n F bq cq)
+    exact TableC.og_isometry_of_quad (fepomeQ n F bq cq)
       ((fepomeJ n F bq cq x : GL (fepomeι n) F) : Matrix (fepomeι n) (fepomeι n) F)
       (Spin.spinMatrix_mem (fepomeQ n F bq cq) x)
   have hmem : ∀ a : A,
@@ -1387,7 +1168,7 @@ private noncomputable def fepome_formAdjAlgEquiv (n : ℕ) {F : Type} [Field F] 
   letI : CommRing A := IsMulCommutative.instCommRing
   have hcommM : ∀ a b : A, Commute (a : Matrix (fepomeι n) (fepomeι n) F)
       (b : Matrix (fepomeι n) (fepomeι n) F) :=
-    fun a b => fepome_adjoin_comm hS a a.2 b b.2
+    fun a b => adjoin_comm hS a a.2 b b.2
   let τ : A →ₐ[F] A :=
   { toFun := fun a =>
       ⟨formAdj (RingHom.id F) (fepomeG n F bq cq) (a : Matrix (fepomeι n) (fepomeι n) F),
@@ -1412,7 +1193,7 @@ private noncomputable def fepome_formAdjAlgEquiv (n : ℕ) {F : Type} [Field F] 
             (a : Matrix (fepomeι n) (fepomeι n) F), hmem a⟩).eq
     map_zero' := by
       apply Subtype.ext
-      exact fepome_formAdj_zero (fepomeG n F bq cq)
+      exact TableC.gbd_formAdj_zero (fepomeG n F bq cq)
     map_add' := by
       intro a b
       apply Subtype.ext
@@ -1469,7 +1250,7 @@ private lemma fepome_estar_prim (n : ℕ) {F : Type} [Field F] [Finite F] [CharP
         Matrix (fepomeι n) (fepomeι n) F)).map (RingHom.id F) =
         ((fepomeJ n F bq cq x : GL (fepomeι n) F) :
           Matrix (fepomeι n) (fepomeι n) F) from rfl]
-    exact fepome_isometry_of_quad (fepomeQ n F bq cq)
+    exact TableC.og_isometry_of_quad (fepomeQ n F bq cq)
       ((fepomeJ n F bq cq x : GL (fepomeι n) F) : Matrix (fepomeι n) (fepomeι n) F)
       (Spin.spinMatrix_mem (fepomeQ n F bq cq) x)
   refine ⟨hestA, hestidem, ?_, ?_⟩
@@ -1485,13 +1266,13 @@ private lemma fepome_estar_prim (n : ℕ) {F : Type} [Field F] [Finite F] [CharP
         formAdj (RingHom.id F) (fepomeG n F bq cq) f := by
       have h := congrArg (formAdj (RingHom.id F) (fepomeG n F bq cq)) hfe
       rw [Geo.formAdj_mul (RingHom.id F) hG, hdouble] at h
-      simpa [h] using (fepome_adjoin_comm hS _ hfadjA e he.1).eq
+      simpa [h] using (adjoin_comm hS _ hfadjA e he.1).eq
     rcases he.2.2.2 (formAdj (RingHom.id F) (fepomeG n F bq cq) f) hfadjA hfadjidem hfadj_e
       with h0 | hee
     · left
       have h := congrArg (formAdj (RingHom.id F) (fepomeG n F bq cq)) h0
       rw [Geo.formAdj_formAdj (RingHom.id F) (fun x => rfl) hG hGh f,
-        fepome_formAdj_zero (fepomeG n F bq cq)] at h
+        TableC.gbd_formAdj_zero (fepomeG n F bq cq)] at h
       exact h
     · right
       have h := congrArg (formAdj (RingHom.id F) (fepomeG n F bq cq)) hee
@@ -1538,7 +1319,7 @@ private lemma fepome_blockDegree_formAdj (n : ℕ) {F : Type} [Field F] [Finite 
         Matrix (fepomeι n) (fepomeι n) F)).map (RingHom.id F) =
         ((fepomeJ n F bq cq x : GL (fepomeι n) F) :
           Matrix (fepomeι n) (fepomeι n) F) from rfl]
-    exact fepome_isometry_of_quad (fepomeQ n F bq cq)
+    exact TableC.og_isometry_of_quad (fepomeQ n F bq cq)
       ((fepomeJ n F bq cq x : GL (fepomeι n) F) : Matrix (fepomeι n) (fepomeι n) F)
       (Spin.spinMatrix_mem (fepomeQ n F bq cq) x)
   have hmemE : formAdj (RingHom.id F) (fepomeG n F bq cq) e ∈ fepomeA n F S :=
@@ -1560,7 +1341,7 @@ private lemma fepome_blockDegree_formAdj (n : ℕ) {F : Type} [Field F] [Finite 
         a * formAdj (RingHom.id F) (fepomeG n F bq cq) e
       rw [Geo.formAdj_mul (RingHom.id F) hG,
         Geo.formAdj_formAdj (RingHom.id F) (fun x => rfl) hG hGh a]
-      exact (fepome_adjoin_comm hS (formAdj (RingHom.id F) (fepomeG n F bq cq) e)
+      exact (adjoin_comm hS (formAdj (RingHom.id F) (fepomeG n F bq cq) e)
         hmemE a ha).eq
     · rintro ⟨y, ⟨a, ha, rfl⟩, rfl⟩
       refine ⟨formAdj (RingHom.id F) (fepomeG n F bq cq) a,
@@ -1569,7 +1350,7 @@ private lemma fepome_blockDegree_formAdj (n : ℕ) {F : Type} [Field F] [Finite 
           formAdj (RingHom.id F) (fepomeG n F bq cq) e =
         formAdj (RingHom.id F) (fepomeG n F bq cq) (a * e)
       rw [Geo.formAdj_mul (RingHom.id F) hG]
-      exact (fepome_adjoin_comm hS
+      exact (adjoin_comm hS
         (formAdj (RingHom.id F) (fepomeG n F bq cq) a)
         (Geo.formAdj_mem_adjoin (RingHom.id F) hG hSG ha)
         (formAdj (RingHom.id F) (fepomeG n F bq cq) e) hmemE).eq
@@ -1621,7 +1402,7 @@ private lemma fepome_star_block_quad_zero (n : ℕ) {F : Type} [Field F] [Finite
         Matrix (fepomeι n) (fepomeι n) F)).map (RingHom.id F) =
         ((fepomeJ n F bq cq x : GL (fepomeι n) F) :
           Matrix (fepomeι n) (fepomeι n) F) from rfl]
-    exact fepome_isometry_of_quad (fepomeQ n F bq cq)
+    exact TableC.og_isometry_of_quad (fepomeQ n F bq cq)
       ((fepomeJ n F bq cq x : GL (fepomeι n) F) : Matrix (fepomeι n) (fepomeι n) F)
       (Spin.spinMatrix_mem (fepomeQ n F bq cq) x)
   let τe := fepome_formAdjAlgEquiv n hirr hn S hSU hS
@@ -1646,8 +1427,8 @@ private lemma fepome_star_block_quad_zero (n : ℕ) {F : Type} [Field F] [Finite
       rw [Geo.formAdj_mul (RingHom.id F) hG,
         Geo.formAdj_formAdj (RingHom.id F) (fun x => rfl) hG hGh
           (a : Matrix (fepomeι n) (fepomeι n) F),
-        fepome_formAdj_zero (fepomeG n F bq cq)] at h1
-      rwa [← (fepome_adjoin_comm hS (a : Matrix (fepomeι n) (fepomeι n) F) a.2
+        TableC.gbd_formAdj_zero (fepomeG n F bq cq)] at h1
+      rwa [← (adjoin_comm hS (a : Matrix (fepomeι n) (fepomeι n) F) a.2
         (formAdj (RingHom.id F) (fepomeG n F bq cq) e) hestA).eq] at h1
     · intro h
       have h1 : formAdj (RingHom.id F) (fepomeG n F bq cq)
@@ -1658,8 +1439,8 @@ private lemma fepome_star_block_quad_zero (n : ℕ) {F : Type} [Field F] [Finite
             (0 : Matrix (fepomeι n) (fepomeι n) F) := by rw [h]
       rw [Geo.formAdj_mul (RingHom.id F) hG,
         Geo.formAdj_formAdj (RingHom.id F) (fun x => rfl) hG hGh e,
-        fepome_formAdj_zero (fepomeG n F bq cq)] at h1
-      rwa [(fepome_adjoin_comm hS e he.1
+        TableC.gbd_formAdj_zero (fepomeG n F bq cq)] at h1
+      rwa [(adjoin_comm hS e he.1
         (formAdj (RingHom.id F) (fepomeG n F bq cq)
           (a : Matrix (fepomeι n) (fepomeι n) F))
         (Geo.formAdj_mem_adjoin (RingHom.id F) hG hSG a.2)).eq] at h1
@@ -1714,9 +1495,9 @@ private lemma fepome_levi_blockMap (n : ℕ) {F : Type} [Field F] [Finite F] [Ch
   have heidem : IsIdempotentElem e := he.2.1
   have honeSub : IsIdempotentElem (1 - ε) := hεidem.one_sub
   have hεe : ε * e = e := by
-    rw [(fepome_adjoin_comm hS ε hε.1 e he.1).eq, heε]
+    rw [(adjoin_comm hS ε hε.1 e he.1).eq, heε]
   have hεest : ε * est = est := by
-    rw [(fepome_adjoin_comm hS ε hε.1 est hestA).eq, hestε]
+    rw [(adjoin_comm hS ε hε.1 est hestA).eq, hestε]
   have he_oneSub : e * (1 - ε) = 0 := by rw [mul_sub, mul_one, heε, sub_self]
   have hest_oneSub : est * (1 - ε) = 0 := by rw [mul_sub, mul_one, hestε, sub_self]
   let eToW : (fepomeι n → F) →ₗ[F] W :=
@@ -1792,13 +1573,6 @@ private lemma fepome_levi_blockMap (n : ℕ) {F : Type} [Field F] [Finite F] [Ch
     simp only [map_zero, Submodule.coe_zero, add_zero, zero_add]
     rfl
 
-private lemma fepome_quad_add_three_expand {F V : Type} [Field F] [AddCommGroup V] [Module F V]
-    (Q : QuadraticForm F V) (a b c : V) :
-    Q (a + b + c) = Q a + Q b + Q c + QuadraticMap.polar Q a b +
-      QuadraticMap.polar Q a c + QuadraticMap.polar Q b c := by
-  rw [QuadraticMap.map_add Q, QuadraticMap.map_add Q, QuadraticMap.polar_add_left]
-  abel
-
 private lemma fepome_polar_epsV_compl (n : ℕ) {F : Type} [Field F] [Finite F] [CharP F 2]
     {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0)
     {ε : Matrix (fepomeι n) (fepomeι n) F} (hεidem : IsIdempotentElem ε)
@@ -1853,9 +1627,9 @@ private lemma fepome_levi_blockMap_isometry (n : ℕ) {F : Type} [Field F] [Fini
   have hεidem : IsIdempotentElem ε := hε.2.1
   have hεadj : formAdj (RingHom.id F) (fepomeG n F bq cq) ε = ε := hε.2.2.2.1
   have hεe : ε * e = e := by
-    rw [(fepome_adjoin_comm hS ε hε.1 e he.1).eq, heε]
+    rw [(adjoin_comm hS ε hε.1 e he.1).eq, heε]
   have hεest : ε * est = est := by
-    rw [(fepome_adjoin_comm hS ε hε.1 est hestA).eq, hestε]
+    rw [(adjoin_comm hS ε hε.1 est hestA).eq, hestε]
   have hrangeE : LinearMap.range (Matrix.mulVecLin e) ≤
       LinearMap.range (Matrix.mulVecLin ε) := by
     rintro x ⟨y, rfl⟩
@@ -2053,10 +1827,10 @@ private lemma fepome_gstar_comm (n : ℕ) {F : Type} [Field F] [Finite F] [CharP
       (s : Matrix (fepomeι n) (fepomeι n) F) := rfl
   have hse : (s : Matrix (fepomeι n) (fepomeι n) F) * e =
       e * (s : Matrix (fepomeι n) (fepomeι n) F) :=
-    (fepome_adjoin_comm hS (s : Matrix (fepomeι n) (fepomeι n) F) hsa.2 e he.1).eq
+    (adjoin_comm hS (s : Matrix (fepomeι n) (fepomeι n) F) hsa.2 e he.1).eq
   have hses : (s : Matrix (fepomeι n) (fepomeι n) F) * est =
       est * (s : Matrix (fepomeι n) (fepomeι n) F) :=
-    (fepome_adjoin_comm hS (s : Matrix (fepomeι n) (fepomeι n) F) hsa.2 est hestA).eq
+    (adjoin_comm hS (s : Matrix (fepomeι n) (fepomeι n) F) hsa.2 est hestA).eq
   have hs_inv' : (s : Matrix (fepomeι n) (fepomeι n) F) *
       ((s⁻¹ : GL (fepomeι n) F) : Matrix (fepomeι n) (fepomeι n) F) = 1 := by
     rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
@@ -2280,14 +2054,14 @@ private lemma fepome_dualPair_levi_comm (n : ℕ) {F : Type} [Field F] [Finite F
     exact hsa.2
   have hse : (s : Matrix (fepomeι n) (fepomeι n) F) * e =
       e * (s : Matrix (fepomeι n) (fepomeι n) F) :=
-    (fepome_adjoin_comm hS (s : Matrix (fepomeι n) (fepomeι n) F) hA e he.1).eq
+    (adjoin_comm hS (s : Matrix (fepomeι n) (fepomeι n) F) hA e he.1).eq
   have hses : (s : Matrix (fepomeι n) (fepomeι n) F) * est =
       est * (s : Matrix (fepomeι n) (fepomeι n) F) :=
-    (fepome_adjoin_comm hS (s : Matrix (fepomeι n) (fepomeι n) F) hA est hestA).eq
+    (adjoin_comm hS (s : Matrix (fepomeι n) (fepomeι n) F) hA est hestA).eq
   have hse1 : (s : Matrix (fepomeι n) (fepomeι n) F) * (1 - ε) =
       (1 - ε) * (s : Matrix (fepomeι n) (fepomeι n) F) := by
     rw [mul_sub, mul_one, sub_mul, one_mul,
-      (fepome_adjoin_comm hS (s : Matrix (fepomeι n) (fepomeι n) F) hA ε hε.1).eq]
+      (adjoin_comm hS (s : Matrix (fepomeι n) (fepomeι n) F) hA ε hε.1).eq]
   have hmat : e + est + (1 - ε) = 1 := by rw [← hsum]; abel
   have hv : Matrix.mulVec e v + Matrix.mulVec est v + Matrix.mulVec (1 - ε) v = v := by
     rw [← Matrix.add_mulVec, ← Matrix.add_mulVec, hmat, Matrix.one_mulVec]
@@ -2408,25 +2182,6 @@ private lemma fepome_dualPair_levi_isometry (n : ℕ) {F : Type} [Field F] [Fini
     fepome_dualPair_levi_comm n hirr hn S hSU hS hε he heε hne hdeg K π hπsurj hπker hπdeg W hW
       hK g gstar hgstar gV horth hfix hact hstar hgstarcomm, hact⟩
 
-private lemma fepome_polar_of_mem_orthogonalGroup {F V : Type} [Field F] [AddCommGroup V]
-    [Module F V] (Q : QuadraticForm F V) {gV : V ≃ₗ[F] V}
-    (horth : gV ∈ TauCeti.QuadraticMap.orthogonalGroup Q) :
-    ∀ u w : V, QuadraticMap.polar Q (gV u) (gV w) = QuadraticMap.polar Q u w := by
-  intro u w
-  have h2 : Q (gV (u + w)) = Q (u + w) :=
-    (TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp horth) (u + w)
-  have hE1 : Q (gV u) + Q (gV w) + QuadraticMap.polar Q (gV u) (gV w) =
-      Q (gV (u + w)) := by
-    rw [map_add, QuadraticMap.map_add Q]
-  have hE2 : Q u + Q w + QuadraticMap.polar Q u w = Q (u + w) :=
-    (QuadraticMap.map_add Q u w).symm
-  have hE : Q (gV u) + Q (gV w) + QuadraticMap.polar Q (gV u) (gV w) =
-      Q u + Q w + QuadraticMap.polar Q u w := hE1.trans (h2.trans hE2.symm)
-  rw [(TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp horth) u,
-    (TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp horth) w] at hE
-  exact add_left_cancel (show (Q u + Q w) + QuadraticMap.polar Q (gV u) (gV w) =
-    (Q u + Q w) + QuadraticMap.polar Q u w from hE)
-
 private lemma fepome_levi_comm_adjoin (n : ℕ) {F : Type} [Field F] [Finite F] [CharP F 2]
     (S : Set (GL (fepomeι n) F))
     (_hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
@@ -2524,75 +2279,6 @@ private lemma fepome_levi_block_action (n : ℕ) {F : Type} [Field F] [Finite F]
     rw [h1, h2, sub_self]
   exact congrArg Subtype.val (sub_eq_zero.mp hz)
 
-private lemma fepome_commSpace_conj {F V₁ V₂ : Type} [Field F] [AddCommGroup V₁] [Module F V₁]
-    [AddCommGroup V₂] [Module F V₂] (Φ : V₁ ≃ₗ[F] V₂) (e : V₁ ≃ₗ[F] V₁) :
-    CFSG.RankThree.OrthogonalInvolutions.commSpace (Φ.symm.trans (e.trans Φ)) =
-      (CFSG.RankThree.OrthogonalInvolutions.commSpace e).map (Φ : V₁ →ₗ[F] V₂) := by
-  ext x
-  constructor
-  · intro hx
-    obtain ⟨v, hv⟩ := CFSG.RankThree.OrthogonalInvolutions.mem_commSpace.mp hx
-    rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply] at hv
-    refine ⟨e (Φ.symm v) - Φ.symm v,
-      CFSG.RankThree.OrthogonalInvolutions.sub_mem_commSpace e (Φ.symm v), ?_⟩
-    simpa [map_sub, Φ.apply_symm_apply] using hv
-  · intro hx
-    rw [Submodule.mem_map] at hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    obtain ⟨u, hu⟩ := CFSG.RankThree.OrthogonalInvolutions.mem_commSpace.mp hy
-    refine CFSG.RankThree.OrthogonalInvolutions.mem_commSpace.mpr ⟨Φ u, ?_⟩
-    rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, Φ.symm_apply_apply, ← map_sub, hu]
-    rfl
-
-private lemma fepome_commSpace_prodCongr {F V₁ V₂ : Type} [Field F] [AddCommGroup V₁]
-    [Module F V₁] [AddCommGroup V₂] [Module F V₂] (φ : V₁ ≃ₗ[F] V₁) (ψ : V₂ ≃ₗ[F] V₂) :
-    CFSG.RankThree.OrthogonalInvolutions.commSpace (φ.prodCongr ψ) =
-      (CFSG.RankThree.OrthogonalInvolutions.commSpace φ).prod
-        (CFSG.RankThree.OrthogonalInvolutions.commSpace ψ) := by
-  ext x
-  constructor
-  · intro hx
-    obtain ⟨v, hv⟩ := CFSG.RankThree.OrthogonalInvolutions.mem_commSpace.mp hx
-    refine ⟨⟨v.1, ?_⟩, ⟨v.2, ?_⟩⟩
-    · have h1 := congrArg Prod.fst hv
-      simpa [LinearEquiv.coe_prodCongr] using h1
-    · have h1 := congrArg Prod.snd hv
-      simpa [LinearEquiv.coe_prodCongr] using h1
-  · rintro ⟨hx1, hx2⟩
-    obtain ⟨v1, hv1⟩ := CFSG.RankThree.OrthogonalInvolutions.mem_commSpace.mp hx1
-    obtain ⟨v2, hv2⟩ := CFSG.RankThree.OrthogonalInvolutions.mem_commSpace.mp hx2
-    refine CFSG.RankThree.OrthogonalInvolutions.mem_commSpace.mpr ⟨(v1, v2), ?_⟩
-    ext <;> simpa [LinearEquiv.coe_prodCongr] using ‹_›
-
-private lemma fepome_finrank_commSpace_prodCongr {F V₁ V₂ : Type} [Field F] [AddCommGroup V₁]
-    [Module F V₁] [AddCommGroup V₂] [Module F V₂] [FiniteDimensional F V₁]
-    [FiniteDimensional F V₂] (φ : V₁ ≃ₗ[F] V₁) (ψ : V₂ ≃ₗ[F] V₂) :
-    Module.finrank F (CFSG.RankThree.OrthogonalInvolutions.commSpace (φ.prodCongr ψ)) =
-      Module.finrank F (CFSG.RankThree.OrthogonalInvolutions.commSpace φ) +
-        Module.finrank F (CFSG.RankThree.OrthogonalInvolutions.commSpace ψ) := by
-  rw [fepome_commSpace_prodCongr, (Submodule.prodEquiv _ _).finrank_eq, Module.finrank_prod]
-
-private lemma fepome_finrank_commSpace_inv {F W : Type} [Field F] [AddCommGroup W] [Module F W]
-    [FiniteDimensional F W] (g : W ≃ₗ[F] W) :
-    Module.finrank F (CFSG.RankThree.OrthogonalInvolutions.commSpace g⁻¹) =
-      Module.finrank F (CFSG.RankThree.OrthogonalInvolutions.commSpace g) := by
-  have hfix : CFSG.RankThree.OrthogonalInvolutions.fixSpace g⁻¹ =
-      CFSG.RankThree.OrthogonalInvolutions.fixSpace g := by
-    ext x
-    rw [CFSG.RankThree.OrthogonalInvolutions.mem_fixSpace,
-      CFSG.RankThree.OrthogonalInvolutions.mem_fixSpace]
-    constructor
-    · intro h
-      calc g x = g (g⁻¹ x) := by congr 1; exact h.symm
-        _ = x := g.apply_symm_apply x
-    · intro h
-      calc g⁻¹ x = g⁻¹ (g x) := by congr 1; exact h.symm
-        _ = x := g.symm_apply_apply x
-  have h1 := CFSG.RankThree.OrthogonalInvolutions.finrank_commSpace_add_finrank_fixSpace g⁻¹
-  have h2 := CFSG.RankThree.OrthogonalInvolutions.finrank_commSpace_add_finrank_fixSpace g
-  rw [hfix] at h1
-  omega
-
 private lemma fepome_finrank_commSpace_dualMap {F W : Type} [Field F] [AddCommGroup W] [Module F W]
     (g : W ≃ₗ[F] W) :
     Module.finrank F (CFSG.RankThree.OrthogonalInvolutions.commSpace g.dualMap) =
@@ -2678,19 +2364,6 @@ private lemma fepome_finrank_commSpace_dual_adjoint (n : ℕ) {F : Type} [Field 
           (g.restrictScalars F)) :=
         fepome_finrank_commSpace_inv (g.restrictScalars F)
 
-private lemma fepome_finrank_commSpace_of_prodCongr {F V W₁ W₂ : Type} [Field F] [AddCommGroup V]
-    [Module F V] [AddCommGroup W₁] [Module F W₁] [AddCommGroup W₂] [Module F W₂]
-    [FiniteDimensional F W₁] [FiniteDimensional F W₂]
-    (e : V ≃ₗ[F] V) (e₁ : W₁ ≃ₗ[F] W₁) (e₂ : W₂ ≃ₗ[F] W₂) (Φ : (W₁ × W₂) ≃ₗ[F] V)
-    (hΦ : e = (LinearEquiv.symm Φ).trans ((e₁.prodCongr e₂).trans Φ)) :
-    Module.finrank F (CFSG.RankThree.OrthogonalInvolutions.commSpace e) =
-      Module.finrank F (CFSG.RankThree.OrthogonalInvolutions.commSpace e₁) +
-        Module.finrank F (CFSG.RankThree.OrthogonalInvolutions.commSpace e₂) := by
-  rw [hΦ, fepome_commSpace_conj Φ (e₁.prodCongr e₂)]
-  rw [LinearEquiv.finrank_map_eq Φ
-      (CFSG.RankThree.OrthogonalInvolutions.commSpace (e₁.prodCongr e₂)),
-    fepome_finrank_commSpace_prodCongr]
-
 private lemma fepome_finrank_commSpace_restrict_isCompl {F V : Type} [Field F] [AddCommGroup V]
     [Module F V] [FiniteDimensional F V] (e : V ≃ₗ[F] V) (p q : Submodule F V)
     (h : IsCompl p q) (_hp : ∀ x ∈ p, e x ∈ p) (_hq : ∀ x ∈ q, e x ∈ q)
@@ -2716,15 +2389,6 @@ private lemma fepome_finrank_commSpace_restrict_isCompl {F V : Type} [Field F] [
       simp [Φ]
     rw [hR, ← hxy, map_add, hep w.1, heq w.2]
   exact fepome_finrank_commSpace_of_prodCongr e ep eq Φ hΦ
-
-private lemma fepome_finrank_commSpace_conj {F V₁ V₂ : Type} [Field F] [AddCommGroup V₁]
-    [Module F V₁] [AddCommGroup V₂] [Module F V₂]
-    (Φ : V₁ ≃ₗ[F] V₂) (e : V₂ ≃ₗ[F] V₂) :
-    Module.finrank F
-        (CFSG.RankThree.OrthogonalInvolutions.commSpace (Φ.trans (e.trans Φ.symm))) =
-      Module.finrank F (CFSG.RankThree.OrthogonalInvolutions.commSpace e) := by
-  rw [show Φ.trans (e.trans Φ.symm) = (Φ.symm).symm.trans (e.trans Φ.symm) from rfl,
-    fepome_commSpace_conj Φ.symm e, LinearEquiv.finrank_map_eq]
 
 private lemma fepome_levi_gVP_action (n : ℕ) {F : Type} [Field F] [Finite F]
     [CharP F 2] {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
@@ -2763,8 +2427,8 @@ private lemma fepome_levi_gVP_action (n : ℕ) {F : Type} [Field F] [Finite F]
   let P : Submodule F (fepomeι n → F) := LinearMap.range (Matrix.mulVecLin ε)
   let q : Submodule F (fepomeι n → F) := LinearMap.range (Matrix.mulVecLin est)
   let r : Submodule F (fepomeι n → F) := LinearMap.range (Matrix.mulVecLin (1 - ε))
-  have hεe : ε * e = e := by rw [(fepome_adjoin_comm hS ε hε.1 e he.1).eq, heε]
-  have hεest : ε * est = est := by rw [(fepome_adjoin_comm hS ε hε.1 est hestA).eq, hestε]
+  have hεe : ε * e = e := by rw [(adjoin_comm hS ε hε.1 e he.1).eq, heε]
+  have hεest : ε * est = est := by rw [(adjoin_comm hS ε hε.1 est hestA).eq, hestε]
   have hWP : W ≤ P := by
     intro x hx
     rw [hW] at hx
@@ -2878,8 +2542,8 @@ private lemma fepome_levi_gVP_dim (n : ℕ) {F : Type} [Field F] [Finite F]
     fepome_dualPair_star n hirr hn S hSU hS (_J' := ⊥) hε he heε hne
   let est : Matrix (fepomeι n) (fepomeι n) F := formAdj (RingHom.id F) (fepomeG n F bq cq) e
   let q : Submodule F (fepomeι n → F) := LinearMap.range (Matrix.mulVecLin est)
-  have hεe : ε * e = e := by rw [(fepome_adjoin_comm hS ε hε.1 e he.1).eq, heε]
-  have hεest : ε * est = est := by rw [(fepome_adjoin_comm hS ε hε.1 est hestA).eq, hestε]
+  have hεe : ε * e = e := by rw [(adjoin_comm hS ε hε.1 e he.1).eq, heε]
+  have hεest : ε * est = est := by rw [(adjoin_comm hS ε hε.1 est hestA).eq, hestε]
   have hWP_range : W ≤ LinearMap.range (Matrix.mulVecLin ε) := by
     intro x hx
     rw [hW] at hx
@@ -3303,48 +2967,6 @@ private lemma fepome_dualPair_blockAction (n : ℕ) {F : Type} [Field F] [Finite
     fepome_dualPair_blockAction_surjective n hirr hn S hSU hS hε he heε hne hdeg K π hπsurj
       hπker hπdeg W hW hK ρ hρ⟩
 
-private lemma fepome_blockLinearEquiv_gl (K : Type) [Field K]
-    (W : Type) [AddCommGroup W] [Module K W] [FiniteDimensional K W] :
-    Nonempty ((W ≃ₗ[K] W) ≃* Matrix.GeneralLinearGroup (Fin (Module.finrank K W)) K) := by
-  exact ⟨(LinearMap.GeneralLinearGroup.generalLinearEquiv K W).symm.trans
-    ((Matrix.GeneralLinearGroup.toLin' (Module.finBasis K W)).symm)⟩
-
-private lemma fepome_isMulCommutative_gl_of_le_one {K : Type} [Field K] {m' : ℕ}
-    (hm' : m' ≤ 1) : IsMulCommutative (Matrix.GeneralLinearGroup (Fin m') K) := by
-  rcases (by omega : m' = 0 ∨ m' = 1) with rfl | rfl
-  · have : Subsingleton (Matrix.GeneralLinearGroup (Fin 0) K) := inferInstance
-    exact isMulCommutative_iff.mpr (fun a b => Subsingleton.elim (a * b) (b * a))
-  · exact isMulCommutative_iff.mpr (fun a b => by
-      apply Units.ext
-      ext i j
-      fin_cases i; fin_cases j;
-        simp [Matrix.mul_apply, mul_comm])
-
-private lemma fepome_rank_two_of_component {G : Type} [Group G] (H : Subgroup G)
-    {J' : Subgroup G} (hJ : IsComponentOf J' ⁅H, H⁆)
-    {K : Type} [Field K] [Finite K] {m' : ℕ}
-    (hiso : Nonempty (↥H ≃* Matrix.GeneralLinearGroup (Fin m') K)) : 2 ≤ m' := by
-  by_contra h
-  have hm' : m' ≤ 1 := by omega
-  have hcommGL := fepome_isMulCommutative_gl_of_le_one (K := K) hm'
-  obtain ⟨φ⟩ := hiso
-  have hcommH : ∀ a b : H, a * b = b * a := by
-    intro a b
-    apply φ.injective
-    rw [map_mul, map_mul]
-    exact (isMulCommutative_iff.mp hcommGL) (φ a) (φ b)
-  have hJleH : J' ≤ H := hJ.1.trans (Subgroup.commutator_le_self H)
-  have : IsMulCommutative ↥J' :=
-    isMulCommutative_iff.mpr (fun a b => Subtype.ext
-      (congrArg (fun h : H => (h : G))
-        (hcommH ⟨(a : G), hJleH a.2⟩ ⟨(b : G), hJleH b.2⟩)))
-  have : Group.IsPerfect ↥J' := Group.IsPerfect.mk hJ.2.2.1
-  have : Nontrivial (↥J' ⧸ Subgroup.center ↥J') := hJ.2.2.2.toNontrivial
-  have : Nontrivial ↥J' := (QuotientGroup.mk'_surjective (Subgroup.center ↥J')).nontrivial
-  have hsub : Subsingleton ↥J' := Group.IsPerfect.subsingleton_of_isMulCommutative
-  obtain ⟨x, y, hxy⟩ := (inferInstance : Nontrivial ↥J')
-  exact hxy (hsub.elim x y)
-
 private lemma fepome_dualPair_blockGroup_iso (n : ℕ) {F : Type} [Field F] [Finite F] [CharP F 2]
     {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
     (f : ℕ) (_hc : Nat.card F = 2 ^ f)
@@ -3380,20 +3002,6 @@ private lemma fepome_dualPair_blockGroup_iso (n : ℕ) {F : Type} [Field F] [Fin
   exact ⟨Module.finrank K W,
     fepome_rank_two_of_component (glBlockCentralizer (fepomeJ n F bq cq) S ε) hJε hiso,
     hiso⟩
-
-private lemma fepome_commutator_iso_SL (m' : ℕ) (hm' : 2 ≤ m') (K : Type) [Field K] [Finite K]
-    (hcond : 3 ≤ m' ∨ ∃ s : Finset K, s.card = 4) :
-    Nonempty (↥(commutator (Matrix.GeneralLinearGroup (Fin m') K)) ≃*
-      Matrix.SpecialLinearGroup (Fin m') K) := by
-  have hGL := GGNbrLSideKit.commutator_generalLinear_eq_statedSL hm' hcond
-  refine ⟨(MulEquiv.subgroupCongr hGL).trans ?_⟩
-  refine ((Subgroup.equivMapOfInjective (⊤ : Subgroup (Matrix.SpecialLinearGroup (Fin m') K))
-    (Matrix.SpecialLinearGroup.toGL (n := Fin m') (R := K))
-    Matrix.SpecialLinearGroup.toGL_injective).trans
-      (MulEquiv.subgroupCongr (by
-        rw [Subgroup.map_top]
-        exact (CFSG.Open.StatedAPI.statedSL_eq_range_toGL m' K).symm))).symm.trans
-    Subgroup.topEquiv
 
 private lemma fepome_dualPair_blockGroup_commutator_sl (n : ℕ) {F : Type} [Field F] [Finite F]
     [CharP F 2] {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
@@ -3615,7 +3223,7 @@ private lemma fepome_selfDual_degree_even (n : ℕ) {F : Type} [Field F] [Finite
         Matrix (fepomeι n) (fepomeι n) F)).map (RingHom.id F) =
         ((fepomeJ n F bq cq x : GL (fepomeι n) F) :
           Matrix (fepomeι n) (fepomeι n) F) from rfl]
-    exact fepome_isometry_of_quad (fepomeQ n F bq cq)
+    exact TableC.og_isometry_of_quad (fepomeQ n F bq cq)
       ((fepomeJ n F bq cq x : GL (fepomeι n) F) : Matrix (fepomeι n) (fepomeι n) F)
       (Spin.spinMatrix_mem (fepomeQ n F bq cq) x)
   have hadj : formAdj (RingHom.id F) (fepomeG n F bq cq) e = e := by
@@ -3672,22 +3280,22 @@ private lemma fepome_selfDual_ker_eq_map (n : ℕ) {F : Type} [Field F] [Finite 
     (hπker : ∀ a, π a = 0 ↔ (a : Matrix (fepomeι n) (fepomeι n) F) * e = 0)
     (hfe : fepome_formAdjAlgEquiv n hirr hn S hSU hS (⟨e, he.1⟩ : fepomeA n F S) =
       ⟨e, he.1⟩) :
-    RingHom.ker π = (RingHom.ker π).map
+    RingHom.ker π.toRingHom = (RingHom.ker π.toRingHom).map
       (fepome_formAdjAlgEquiv n hirr hn S hSU hS : fepomeA n F S →+* fepomeA n F S) := by
   have hinvol : ∀ a : fepomeA n F S,
       fepome_formAdjAlgEquiv n hirr hn S hSU hS
         (fepome_formAdjAlgEquiv n hirr hn S hSU hS a) = a :=
     (fepome_selfDual_adjoint_invol n hirr hn S hSU hS hε he hself).2
-  have hIle : RingHom.ker π ≤ (RingHom.ker π).comap
+  have hIle : RingHom.ker π.toRingHom ≤ (RingHom.ker π.toRingHom).comap
       (fepome_formAdjAlgEquiv n hirr hn S hSU hS : fepomeA n F S →+* fepomeA n F S) := by
     intro a ha
-    rw [Ideal.mem_comap, RingHom.mem_ker]
+    rw [Ideal.mem_comap, RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom]
     rw [hπker]
     change (((fepome_formAdjAlgEquiv n hirr hn S hSU hS a) *
         (⟨e, he.1⟩ : fepomeA n F S) : fepomeA n F S) :
         Matrix (fepomeι n) (fepomeι n) F) = 0
     have hae : a * (⟨e, he.1⟩ : fepomeA n F S) = 0 := by
-      rw [RingHom.mem_ker] at ha
+      rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom] at ha
       rw [hπker] at ha
       rw [← Subtype.coe_inj]
       simpa using ha
@@ -3699,7 +3307,7 @@ private lemma fepome_selfDual_ker_eq_map (n : ℕ) {F : Type} [Field F] [Finite 
     rfl
   apply le_antisymm
   · intro a ha
-    have hmem : fepome_formAdjAlgEquiv n hirr hn S hSU hS a ∈ RingHom.ker π := hIle ha
+    have hmem : fepome_formAdjAlgEquiv n hirr hn S hSU hS a ∈ RingHom.ker π.toRingHom := hIle ha
     have h := Ideal.mem_map_of_mem
       (fepome_formAdjAlgEquiv n hirr hn S hSU hS : fepomeA n F S →+* fepomeA n F S) hmem
     simpa [hinvol a] using h
@@ -3715,18 +3323,18 @@ private lemma fepome_selfDual_tau_kernel_le (n : ℕ) {F : Type} [Field F] [Fini
     (_he : IsPrimIdemIn (fepomeA n F S) e) (_hself : e = ε)
     (K : Type) [Field K] [Finite K] [Algebra F K]
     (π : fepomeA n F S →ₐ[F] K)
-    (hker : RingHom.ker π = (RingHom.ker π).map
+    (hker : RingHom.ker π.toRingHom = (RingHom.ker π.toRingHom).map
       (fepome_formAdjAlgEquiv n hirr hn S hSU hS : fepomeA n F S →+* fepomeA n F S)) :
-    RingHom.ker π ≤ RingHom.ker
-      (π.comp (fepome_formAdjAlgEquiv n hirr hn S hSU hS).toAlgHom) := by
-  have hle : RingHom.ker π ≤ (RingHom.ker π).comap
+    RingHom.ker π.toRingHom ≤ RingHom.ker
+      (π.comp (fepome_formAdjAlgEquiv n hirr hn S hSU hS).toAlgHom).toRingHom := by
+  have hle : RingHom.ker π.toRingHom ≤ (RingHom.ker π.toRingHom).comap
       (fepome_formAdjAlgEquiv n hirr hn S hSU hS : fepomeA n F S →+* fepomeA n F S) := by
     have h := Ideal.le_comap_map
       (f := (fepome_formAdjAlgEquiv n hirr hn S hSU hS : fepomeA n F S →+* fepomeA n F S))
-      (I := RingHom.ker π)
+      (I := RingHom.ker π.toRingHom)
     rwa [← hker] at h
   intro a ha
-  have hmem : a ∈ (RingHom.ker π).comap
+  have hmem : a ∈ (RingHom.ker π.toRingHom).comap
       (fepome_formAdjAlgEquiv n hirr hn S hSU hS : fepomeA n F S →+* fepomeA n F S) := hle ha
   rw [Ideal.mem_comap] at hmem
   rw [RingHom.mem_ker] at hmem ⊢
@@ -3742,15 +3350,15 @@ private lemma fepome_selfDual_ker_map_of_le (n : ℕ) {F : Type} [Field F] [Fini
     (he : IsPrimIdemIn (fepomeA n F S) e) (hself : e = ε)
     (K : Type) [Field K] [Finite K] [Algebra F K]
     (π : fepomeA n F S →ₐ[F] K)
-    (hH : RingHom.ker π ≤ RingHom.ker
-      (π.comp (fepome_formAdjAlgEquiv n hirr hn S hSU hS).toAlgHom)) :
-    RingHom.ker π = (RingHom.ker π).map
+    (hH : RingHom.ker π.toRingHom ≤ RingHom.ker
+      (π.comp (fepome_formAdjAlgEquiv n hirr hn S hSU hS).toAlgHom).toRingHom) :
+    RingHom.ker π.toRingHom = (RingHom.ker π.toRingHom).map
       (fepome_formAdjAlgEquiv n hirr hn S hSU hS : fepomeA n F S →+* fepomeA n F S) := by
   have hinvol : ∀ a : fepomeA n F S,
       fepome_formAdjAlgEquiv n hirr hn S hSU hS
         (fepome_formAdjAlgEquiv n hirr hn S hSU hS a) = a :=
     (fepome_selfDual_adjoint_invol n hirr hn S hSU hS hε he hself).2
-  have hH' : RingHom.ker π ≤ (RingHom.ker π).comap
+  have hH' : RingHom.ker π.toRingHom ≤ (RingHom.ker π.toRingHom).comap
       (fepome_formAdjAlgEquiv n hirr hn S hSU hS : fepomeA n F S →+* fepomeA n F S) := by
     intro a ha
     rw [Ideal.mem_comap]
@@ -3759,7 +3367,7 @@ private lemma fepome_selfDual_ker_map_of_le (n : ℕ) {F : Type} [Field F] [Fini
     exact h
   apply le_antisymm
   · intro a ha
-    have hmem : fepome_formAdjAlgEquiv n hirr hn S hSU hS a ∈ RingHom.ker π := hH' ha
+    have hmem : fepome_formAdjAlgEquiv n hirr hn S hSU hS a ∈ RingHom.ker π.toRingHom := hH' ha
     have h := Ideal.mem_map_of_mem
       (fepome_formAdjAlgEquiv n hirr hn S hSU hS : fepomeA n F S →+* fepomeA n F S) hmem
     simpa [hinvol a] using h
@@ -3775,25 +3383,25 @@ private lemma fepome_selfDual_liftHom_exists (n : ℕ) {F : Type} [Field F] [Fin
     (_he : IsPrimIdemIn (fepomeA n F S) e) (_hself : e = ε)
     (K : Type) [Field K] [Finite K] [Algebra F K]
     (π : fepomeA n F S →ₐ[F] K) (hπsurj : Function.Surjective π)
-    (hker : RingHom.ker π = (RingHom.ker π).map
+    (hker : RingHom.ker π.toRingHom = (RingHom.ker π.toRingHom).map
       (fepome_formAdjAlgEquiv n hirr hn S hSU hS : fepomeA n F S →+* fepomeA n F S)) :
     ∃ fK : K →ₐ[F] K, ∀ a : fepomeA n F S, fK (π a) =
       π (fepome_formAdjAlgEquiv n hirr hn S hSU hS a) := by
-  have hstable : RingHom.ker π ≤ (RingHom.ker π).comap
+  have hstable : RingHom.ker π.toRingHom ≤ (RingHom.ker π.toRingHom).comap
       (fepome_formAdjAlgEquiv n hirr hn S hSU hS : fepomeA n F S →+* fepomeA n F S) := by
     have h := Ideal.le_comap_map
       (f := (fepome_formAdjAlgEquiv n hirr hn S hSU hS : fepomeA n F S →+* fepomeA n F S))
-      (I := RingHom.ker π)
+      (I := RingHom.ker π.toRingHom)
     rwa [← hker] at h
   have hwell : ∀ a a' : fepomeA n F S, π a = π a' →
       π (fepome_formAdjAlgEquiv n hirr hn S hSU hS a) =
       π (fepome_formAdjAlgEquiv n hirr hn S hSU hS a') := by
     intro a a' h
-    have hmem : a - a' ∈ RingHom.ker π := by
-      rw [RingHom.mem_ker, map_sub, h, sub_self]
-    have hmem2 : fepome_formAdjAlgEquiv n hirr hn S hSU hS (a - a') ∈ RingHom.ker π :=
+    have hmem : a - a' ∈ RingHom.ker π.toRingHom := by
+      rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub, h, sub_self]
+    have hmem2 : fepome_formAdjAlgEquiv n hirr hn S hSU hS (a - a') ∈ RingHom.ker π.toRingHom :=
       hstable hmem
-    rw [RingHom.mem_ker, map_sub, map_sub] at hmem2
+    rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub, map_sub] at hmem2
     exact sub_eq_zero.mp hmem2
   let fKfun : K → K := fun x =>
     π (fepome_formAdjAlgEquiv n hirr hn S hSU hS (Classical.choose (hπsurj x)))
@@ -3850,8 +3458,8 @@ private lemma fepome_selfDual_tau_liftHom (n : ℕ) {F : Type} [Field F] [Finite
     (he : IsPrimIdemIn (fepomeA n F S) e) (hself : e = ε)
     (K : Type) [Field K] [Finite K] [Algebra F K]
     (π : fepomeA n F S →ₐ[F] K) (hπsurj : Function.Surjective π)
-    (hH : RingHom.ker π ≤ RingHom.ker
-      (π.comp (fepome_formAdjAlgEquiv n hirr hn S hSU hS).toAlgHom)) :
+    (hH : RingHom.ker π.toRingHom ≤ RingHom.ker
+      (π.comp (fepome_formAdjAlgEquiv n hirr hn S hSU hS).toAlgHom).toRingHom) :
     ∃ fK : K →ₐ[F] K, ∀ a : fepomeA n F S, fK (π a) =
       π (fepome_formAdjAlgEquiv n hirr hn S hSU hS a) := by
   exact fepome_selfDual_liftHom_exists n hirr hn S hSU hS hε he hself K π hπsurj
@@ -3911,8 +3519,8 @@ private lemma fepome_selfDual_tau_lift (n : ℕ) {F : Type} [Field F] [Finite F]
     (he : IsPrimIdemIn (fepomeA n F S) e) (hself : e = ε)
     (K : Type) [Field K] [Finite K] [Algebra F K]
     (π : fepomeA n F S →ₐ[F] K) (hπsurj : Function.Surjective π)
-    (hH : RingHom.ker π ≤ RingHom.ker
-      (π.comp (fepome_formAdjAlgEquiv n hirr hn S hSU hS).toAlgHom)) :
+    (hH : RingHom.ker π.toRingHom ≤ RingHom.ker
+      (π.comp (fepome_formAdjAlgEquiv n hirr hn S hSU hS).toAlgHom).toRingHom) :
     ∃ fK : K →ₐ[F] K, fK.comp fK = AlgHom.id F K ∧
       (∀ a : fepomeA n F S, fK (π a) =
         π (fepome_formAdjAlgEquiv n hirr hn S hSU hS a)) := by
@@ -3952,7 +3560,7 @@ private lemma fepome_selfDual_tau_compat (n : ℕ) {F : Type} [Field F] [Finite 
     (K : Type) [Field K] [Finite K] [Algebra F K]
     (π : fepomeA n F S →ₐ[F] K) (hπsurj : Function.Surjective π)
     (_hπker : ∀ a, π a = 0 ↔ (a : Matrix (fepomeι n) (fepomeι n) F) * e = 0)
-    (hker : RingHom.ker π = (RingHom.ker π).map
+    (hker : RingHom.ker π.toRingHom = (RingHom.ker π.toRingHom).map
       (fepome_formAdjAlgEquiv n hirr hn S hSU hS : fepomeA n F S →+* fepomeA n F S)) :
     ∃ τ : K ≃+* K,
       ∀ a : fepomeA n F S, τ (π a) =
@@ -4044,7 +3652,7 @@ private lemma fepome_selfDual_tau_ne (n : ℕ) {F : Type} [Field F] [Finite F] [
         Matrix (fepomeι n) (fepomeι n) F)).map (RingHom.id F) =
         ((fepomeJ n F bq cq x : GL (fepomeι n) F) :
           Matrix (fepomeι n) (fepomeι n) F) from rfl]
-    exact fepome_isometry_of_quad (fepomeQ n F bq cq)
+    exact TableC.og_isometry_of_quad (fepomeQ n F bq cq)
       ((fepomeJ n F bq cq x : GL (fepomeι n) F) : Matrix (fepomeι n) (fepomeι n) F)
       (Spin.spinMatrix_mem (fepomeQ n F bq cq) x)
   have hgen : ∀ (s : GL (fepomeι n) F) (hs : s ∈ S),
@@ -4442,75 +4050,6 @@ private lemma fepome_selfDual_blockAction_injective (n : ℕ) {F : Type} [Field 
     exact Subtype.ext (Subgroup.mem_bot.mp hker)
   exact mul_inv_eq_one.mp h1
 
-private lemma fepome_selfDual_blockBasis (K : Type) [Field K] (W : Type) [AddCommGroup W]
-    [Module K W] [FiniteDimensional K W] (m' : ℕ) (Φ : W ≃ₗ[K] (Fin m' → K)) :
-    ∃ bW : Module.Basis (Fin m') K W, ∀ i : Fin m', bW i = Φ.symm (Pi.single i 1) := by
-  refine ⟨(Pi.basisFun K (Fin m')).map Φ.symm, ?_⟩
-  intro i
-  rw [Module.Basis.map_apply, Pi.basisFun_apply]
-
-private lemma fepome_selfDual_blockBasis_linearCombination (K : Type) [Field K] (W : Type)
-    [AddCommGroup W] [Module K W] [FiniteDimensional K W] (m' : ℕ) (Φ : W ≃ₗ[K] (Fin m' → K))
-    (bW : Module.Basis (Fin m') K W) (hbW : ∀ i : Fin m', bW i = Φ.symm (Pi.single i 1)) :
-    ∀ v : Fin m' → K, Φ (Fintype.linearCombination K (⇑bW) v) = v := by
-  intro v
-  rw [Fintype.linearCombination_apply]
-  simp only [map_sum, map_smul]
-  have hbWi : ∀ i, Φ (bW i) = Pi.single i 1 := by
-    intro i
-    rw [hbW i]
-    exact Φ.apply_symm_apply _
-  simp only [hbWi]
-  funext j
-  simp [Pi.single_apply, Finset.sum_apply]
-
-private lemma fepome_selfDual_blockMatrixIso_of_basis (K : Type) [Field K] (W : Type)
-    [AddCommGroup W] [Module K W] [FiniteDimensional K W] (m' : ℕ) (Φ : W ≃ₗ[K] (Fin m' → K))
-    (bW : Module.Basis (Fin m') K W) (hbW : ∀ i : Fin m', bW i = Φ.symm (Pi.single i 1)) :
-    ∃ ψ : (W ≃ₗ[K] W) ≃* Matrix.GeneralLinearGroup (Fin m') K,
-      ∀ (e : W ≃ₗ[K] W) (i : Fin m'),
-        Matrix.mulVec ((ψ e : GL (Fin m') K) : Matrix (Fin m') (Fin m') K) (Pi.single i 1) =
-          Φ (e (Φ.symm (Pi.single i 1))) := by
-  let ψ : (W ≃ₗ[K] W) ≃* Matrix.GeneralLinearGroup (Fin m') K :=
-    ((LinearMap.GeneralLinearGroup.generalLinearEquiv K W).symm).trans
-      ((Matrix.GeneralLinearGroup.toLin' bW).symm)
-  refine ⟨ψ, ?_⟩
-  intro e i
-  have htoLin : (Matrix.GeneralLinearGroup.toLin' bW) (ψ e) =
-      (LinearMap.GeneralLinearGroup.generalLinearEquiv K W).symm e := by
-    simp only [ψ, MulEquiv.trans_apply, MulEquiv.apply_symm_apply]
-  have hcoe : ((LinearMap.GeneralLinearGroup.generalLinearEquiv K W).symm e :
-      LinearMap.GeneralLinearGroup K W).toLinearEquiv = e := by
-    change (LinearMap.GeneralLinearGroup.generalLinearEquiv K W)
-      ((LinearMap.GeneralLinearGroup.generalLinearEquiv K W).symm e) = e
-    exact MulEquiv.apply_symm_apply _ _
-  have happ := Matrix.GeneralLinearGroup.toLin'_apply bW (ψ e) (bW i)
-  rw [htoLin, hcoe] at happ
-  rw [Module.Basis.repr_self bW i, hbW i] at happ
-  rw [happ, fepome_selfDual_blockBasis_linearCombination K W m' Φ bW hbW]
-  have harg : (⇑((fun₀ | i => (1 : K)) : Fin m' →₀ K) : Fin m' → K) = Pi.single i 1 :=
-    Finsupp.single_eq_pi_single i 1
-  rw [harg]
-
-private lemma fepome_selfDual_blockMatrixIso (K : Type) [Field K] (W : Type) [AddCommGroup W]
-    [Module K W] [FiniteDimensional K W] (m' : ℕ) (Φ : W ≃ₗ[K] (Fin m' → K)) :
-    ∃ ψ : (W ≃ₗ[K] W) ≃* Matrix.GeneralLinearGroup (Fin m') K,
-      ∀ (e : W ≃ₗ[K] W) (i : Fin m'),
-        Matrix.mulVec ((ψ e : GL (Fin m') K) : Matrix (Fin m') (Fin m') K) (Pi.single i 1) = Φ (e
-            (Φ.symm (Pi.single i 1))) := by
-  obtain ⟨bW, hbW⟩ := fepome_selfDual_blockBasis K W m' Φ
-  exact fepome_selfDual_blockMatrixIso_of_basis K W m' Φ bW hbW
-
-private lemma fepome_selfDual_coord_expansion (K : Type) [Field K] (W : Type) [AddCommGroup W]
-    [Module K W] [FiniteDimensional K W] (m' : ℕ) (Φ : W ≃ₗ[K] (Fin m' → K)) (x : W) :
-    Fintype.linearCombination K
-      (fun i => (((Pi.basisFun K (Fin m')).map Φ.symm) i : W)) (Φ x) = x := by
-  have hbW : ∀ i : Fin m', ((Pi.basisFun K (Fin m')).map Φ.symm) i = Φ.symm (Pi.single i 1) := by
-    intro i
-    rw [Module.Basis.map_apply, Pi.basisFun_apply]
-  exact Φ.injective (fepome_selfDual_blockBasis_linearCombination K W m' Φ
-    ((Pi.basisFun K (Fin m')).map Φ.symm) hbW (Φ x))
-
 private lemma fepome_commutator_le_statedSU (m q : ℕ) (K : Type) [Field K]
     (U : Subgroup (GL (Fin m) K))
     (hU : ∀ A ∈ U,
@@ -4530,15 +4069,6 @@ private lemma fepome_commutator_le_statedSU (m q : ℕ) (K : Type) [Field K]
   have h2 : ((Matrix.GeneralLinearGroup.det A : Kˣ) : K) = 1 := by
     simpa using congrArg (fun u : Kˣ => (u : K)) h
   simpa [Matrix.GeneralLinearGroup.det] using h2
-
-private lemma fepome_statedSU_commutator_self {K : Type} [Field K] [Finite K] {p f : ℕ}
-    [Fact (Nat.Prime p)] (hK : Nat.card K = (p ^ f) ^ 2) {m : ℕ} (hm : 3 ≤ m)
-    (hne : (m, p ^ f) ≠ (3, 2)) :
-    ⁅CFSG.Open.StatedSU m (p ^ f) K, CFSG.Open.StatedSU m (p ^ f) K⁆ =
-      CFSG.Open.StatedSU m (p ^ f) K := by
-  have : Group.IsPerfect ↥(CFSG.Open.StatedSU m (p ^ f) K) :=
-    CFSG.ClassicalGroups.Unitary.isPerfect_statedSU hK hm hne
-  exact Subgroup.commutator_eq_self
 
 private lemma fepome_selfDual_commutatorSU (m'' : ℕ) {p f : ℕ} [Fact (Nat.Prime p)]
     (K : Type) [Field K] [Finite K] (hK : Nat.card K = (p ^ f) ^ 2)
@@ -4560,19 +4090,6 @@ private lemma fepome_selfDual_commutatorSU (m'' : ℕ) {p f : ℕ} [Fact (Nat.Pr
     rw [← hself]
     exact Subgroup.commutator_mono hSUleU hSUleU
   exact ⟨MulEquiv.subgroupCongr (le_antisymm hle hge)⟩
-
-private lemma fepome_commutator_iso {G H : Type} [Group G] [Group H] (e : G ≃* H) :
-    Nonempty (↥(commutator G) ≃* ↥(commutator H)) := by
-  have h : (commutator G).map (e : G →* H) = commutator H := by
-    rw [map_commutator_eq]
-    simp [commutator_def]
-  exact ⟨(e.subgroupMap (commutator G)).trans (MulEquiv.subgroupCongr h)⟩
-
-private lemma fepome_commutator_subtype_iso {G : Type} [Group G] (H : Subgroup G) :
-    Nonempty (↥⁅H, H⁆ ≃* ↥(commutator ↥H)) := by
-  have h := Subgroup.map_subtype_commutator H
-  exact ⟨((Subgroup.equivMapOfInjective (commutator ↥H) H.subtype H.subtype_injective).trans
-    (MulEquiv.subgroupCongr h)).symm⟩
 
 private lemma fepome_selfDual_extension_polarNondegOn_W (n : ℕ) {F : Type} [Field F] [Finite F]
     [CharP F 2] {bq cq : F}
@@ -4662,7 +4179,8 @@ private lemma fepome_selfDual_extension_mem_map (n : ℕ) {F : Type} [Field F] [
     apply LinearMap.ext
     intro x
     simp only [fepomeJ]
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Units.val_mul, Units.val_mul,
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+      Matrix.mulVecLin_apply, Units.val_mul, Units.val_mul,
       ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Spin.spinMatrix_mulVec,
       Spin.spinMatrix_mulVec, hg]
     exact (hcomm h hh x).symm
@@ -4671,8 +4189,8 @@ private lemma fepome_selfDual_extension_mem_map (n : ℕ) {F : Type} [Field F] [
     apply Matrix.toLin'.injective
     apply LinearMap.ext
     intro y
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec,
-      Spin.spinMatrix_mulVec, hg, hEfix y]
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+      Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, Spin.spinMatrix_mulVec, hg, hEfix y]
 
 private lemma fepome_selfDual_blockGroup_blockCardinality
     (n : ℕ) {F : Type} [Field F] [Finite F] [CharP F 2]
@@ -4723,15 +4241,6 @@ private lemma fepome_selfDual_blockGroup_blockCardinality
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ (l * f) := Nat.pow_le_pow_right (by norm_num) hlf2
   omega
-
-private lemma fepome_statedSU_two_perfect {K : Type} [Field K] [Finite K] {p f' : ℕ}
-    [Fact (Nat.Prime p)] (hK : Nat.card K = (p ^ f') ^ 2) (hq : 4 ≤ p ^ f') :
-    Group.IsPerfect ↥(CFSG.Open.StatedSU 2 (p ^ f') K) := by
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K = p ^ (2 * f') := by
-    rw [← Nat.card_eq_fintype_card, hK, ← pow_mul, mul_comm f' 2]
-  have : CharP K p := charP_of_card_eq_prime_pow hcard
-  exact CFSG.RankThree.SubgroupLists.isPerfect_statedSU_two (r := p) (f := f') hK hq
 
 private lemma fepome_selfDual_commutatorSU_two
     (m'' : ℕ) {p f' : ℕ} [Fact (Nat.Prime p)]
@@ -4814,9 +4323,9 @@ private lemma fepome_selfDual_blockGroup_su_of_unitary
       Nonempty (↥⁅glBlockCentralizer (fepomeJ n F bq cq) S ε,
           glBlockCentralizer (fepomeJ n F bq cq) S ε⁆ ≃*
         CFSG.Open.StatedSU (Module.finrank K W) (2 ^ (l * f)) K) := by
-    obtain ⟨i1⟩ := fepome_commutator_subtype_iso (glBlockCentralizer (fepomeJ n F bq cq) S ε)
-    obtain ⟨i2⟩ := fepome_commutator_iso e
-    obtain ⟨i3⟩ := fepome_commutator_subtype_iso ι.range
+    obtain ⟨i1⟩ := nonempty_commutator_sub_equiv (glBlockCentralizer (fepomeJ n F bq cq) S ε)
+    obtain ⟨i2⟩ := mulEquiv_commutator e
+    obtain ⟨i3⟩ := nonempty_commutator_sub_equiv ι.range
     exact ⟨(i1.trans (i2.trans i3.symm)).trans u⟩
   by_cases hm : Module.finrank K W = 2
   · obtain ⟨u⟩ :=
@@ -5005,81 +4514,6 @@ private lemma fepome_selfDual_blockGroup_formRank
       l hl hl2 K π hπsurj hπker hπdeg τ hτcompat hτ2 hτne W hW hK,
     hne⟩
 
-private lemma fepome_hermForm_trace {F E U : Type*} [Field F] [Field E] [Algebra F E] [Finite E]
-    [AddCommGroup U] [Module F U] [Module E U] [IsScalarTower F E U]
-    (β : U →ₗ[F] U →ₗ[F] F) (hβ : ∀ u w, β u w = β w u)
-    (hnd : ∀ u, (∀ w, β u w = 0) → u = 0)
-    (σ : E ≃ₐ[F] E) (hσσ : ∀ z, σ (σ z) = z)
-    (hbal : ∀ (a : E) (u w : U), β (a • u) w = β u (σ a • w)) :
-    ∃ H : U →ₛₗ[σ.toRingHom] U →ₗ[E] E, H.IsSymm ∧ H.SeparatingLeft ∧
-      (∀ u w, Algebra.trace F E (H u w) = β u w) := by
-  classical
-  have hdual : ∀ f : E →ₗ[F] F, ∃ e : E, ∀ c, Algebra.trace F E (e * c) = f c := by
-    intro f
-    obtain ⟨e, he⟩ := ((Algebra.traceForm F E).toDual (traceForm_nondegenerate F E)).surjective f
-    refine ⟨e, fun c => ?_⟩
-    have := LinearMap.congr_fun he c
-    simpa [LinearMap.BilinForm.toDual_def] using this
-  have heq : ∀ {e e' : E}, (∀ c, Algebra.trace F E (e * c) = Algebra.trace F E (e' * c)) → e = e' :=
-      by
-    intro e e' h
-    refine sub_eq_zero.mp ((traceForm_nondegenerate F E).1 (e - e') fun c => ?_)
-    rw [Algebra.traceForm_apply, sub_mul, map_sub, h, sub_self]
-  let ffun (u w : U) : E →ₗ[F] F :=
-    { toFun := fun c => β u (c • w)
-      map_add' := fun c c' => by rw [add_smul, map_add]
-      map_smul' := fun a c => by rw [smul_assoc, map_smul, RingHom.id_apply] }
-  let H₀ : U → U → E := fun u w => Classical.choose (hdual (ffun u w))
-  have hH₀ : ∀ u w c, Algebra.trace F E (H₀ u w * c) = β u (c • w) :=
-    fun u w c => Classical.choose_spec (hdual (ffun u w)) c
-  have htr : ∀ u w, Algebra.trace F E (H₀ u w) = β u w := by
-    intro u w
-    simpa using hH₀ u w 1
-  have haddl : ∀ u u' w, H₀ (u + u') w = H₀ u w + H₀ u' w := by
-    intro u u' w
-    refine heq fun c => ?_
-    rw [add_mul, map_add, hH₀ (u + u') w c, hH₀ u w c, hH₀ u' w c, map_add]
-    rfl
-  have haddr : ∀ u w w', H₀ u (w + w') = H₀ u w + H₀ u w' := by
-    intro u w w'
-    refine heq fun c => ?_
-    rw [add_mul, map_add, hH₀ u (w + w') c, hH₀ u w c, hH₀ u w' c, smul_add, map_add]
-  have hsmulr : ∀ (a : E) u w, H₀ u (a • w) = a * H₀ u w := by
-    intro a u w
-    refine heq fun c => ?_
-    have e : a * H₀ u w * c = H₀ u w * (a * c) := by ring
-    rw [e, hH₀ u (a • w) c, smul_smul, mul_comm, ← hH₀ u w (a * c)]
-  have hsmull : ∀ (a : E) u w, H₀ (a • u) w = σ a * H₀ u w := by
-    intro a u w
-    refine heq fun c => ?_
-    have e : σ a * H₀ u w * c = H₀ u w * (σ a * c) := by ring
-    rw [e, hH₀ (a • u) w c, hbal a u (c • w), smul_smul, ← hH₀ u w (σ a * c)]
-  have hsymm : ∀ u w, H₀ w u = σ (H₀ u w) := by
-    intro u w
-    refine heq fun c => ?_
-    rw [hH₀ w u c]
-    have h1 : β w (c • u) = Algebra.trace F E (H₀ u w * σ c) := by
-      rw [← hβ (c • u) w, hbal c u w, ← hH₀ u w (σ c)]
-    have h3 : Algebra.trace F E (H₀ u w * σ c) = Algebra.trace F E (σ (H₀ u w) * c) := by
-      rw [← Algebra.trace_eq_of_algEquiv σ (H₀ u w * σ c), map_mul, hσσ]
-    rw [h1, h3]
-  have hsep : ∀ u, (∀ w, H₀ u w = 0) → u = 0 := by
-    intro u hu
-    apply hnd u
-    intro w
-    rw [← htr u w, hu w, map_zero]
-  refine ⟨LinearMap.mk₂'ₛₗ σ.toRingHom (RingHom.id E) H₀ ?_ ?_ ?_ ?_, ⟨fun x y => (hsymm x y).symm⟩,
-      ?_, htr⟩
-  · exact haddl
-  · intro l v w
-    exact hsmull l v w
-  · intro v w w'
-    exact haddr v w w'
-  · intro l v w
-    exact hsmulr l v w
-  · intro x hx
-    exact hsep x fun w => by have h := hx w; change H₀ x w = 0 at h; exact h
-
 private lemma fepome_selfDual_blockGroup_descentPolarBilin
     (n : ℕ) {F : Type} [Field F] [Finite F] [CharP F 2]
     {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
@@ -5178,7 +4612,7 @@ private lemma fepome_selfDual_blockGroup_descentTau
     have h := hτcompat (algebraMap F (fepomeA n F S) a)
     rw [hπa, hadj, hπa] at h
     exact h
-  refine ⟨AlgEquiv.ofRingEquiv (f := τ) hτF, ?_, ?_⟩
+  refine ⟨AlgEquiv.ofCommutes (e := τ) hτF, ?_, ?_⟩
   · intro z
     rfl
   · intro z
@@ -5391,42 +4825,6 @@ private lemma fepome_selfDual_blockGroup_descentCoordinateMap
   · intro g i
     simpa only [ι₀, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom] using hψ (ρ g) i
 
-private lemma fepome_selfDual_sesq_isometry_toMatrix {K W : Type} [Field K] [AddCommGroup W]
-    [Module K W] {m : ℕ} {τ : K →+* K} (H : W →ₛₗ[τ] W →ₗ[K] K)
-    (Φ : W ≃ₗ[K] (Fin m → K)) (f : W ≃ₗ[K] W) (A : Matrix (Fin m) (Fin m) K)
-    (hA : ∀ i, A.mulVec (Pi.single i 1) = Φ (f (Φ.symm (Pi.single i 1))))
-    (hiso : ∀ x y, H (f x) (f y) = H x y) :
-    (A.map τ).transpose * (Matrix.of (fun i j => H (Φ.symm (Pi.single i 1))
-      (Φ.symm (Pi.single j 1)))) * A =
-      (Matrix.of (fun i j => H (Φ.symm (Pi.single i 1)) (Φ.symm (Pi.single j 1)))) := by
-  let b : Fin m → W := fun i => Φ.symm (Pi.single i 1)
-  have hcol : ∀ i, (∑ k, A k i • b k) = f (b i) := by
-    intro i
-    apply Φ.injective
-    rw [map_sum]
-    have h1 : ∀ k, Φ (A k i • b k) = A k i • Pi.single k 1 := by
-      intro k
-      rw [map_smul, LinearEquiv.apply_symm_apply]
-    rw [Finset.sum_congr rfl fun k _ => h1 k]
-    rw [← hA i]
-    ext j
-    simp [Matrix.mulVec, Pi.single_apply]
-  ext i j
-  simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.map_apply, Matrix.of_apply]
-  have h1 : ∀ x, (∑ y, τ (A y i) * H (b y) (b x)) = H (f (b i)) (b x) := by
-    intro x
-    rw [← hcol i, map_sum]
-    rw [LinearMap.sum_apply]
-    exact Finset.sum_congr rfl fun y _ => by rw [map_smulₛₗ, LinearMap.smul_apply, smul_eq_mul]
-  have h2 : (∑ x, H (f (b i)) (b x) * A x j) = H (f (b i)) (f (b j)) := by
-    rw [← hcol j, map_sum]
-    exact Finset.sum_congr rfl fun x _ => by
-      rw [LinearMap.map_smul, smul_eq_mul, mul_comm]
-  have h3 : (∑ x, (∑ y, τ (A y i) * H (b y) (b x)) * A x j) =
-      (∑ x, H (f (b i)) (b x) * A x j) :=
-    Finset.sum_congr rfl fun x _ => by rw [h1 x]
-  rw [h3, h2, hiso (b i) (b j)]
-
 private lemma fepome_selfDual_blockGroup_descentJForward
     (n : ℕ) {F : Type} [Field F] [Finite F] [CharP F 2]
     {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
@@ -5565,42 +4963,6 @@ private lemma fepome_selfDual_gram_conjTr {K W : Type} [Field K] [AddCommGroup W
   rw [← hτeq (H (Φ.symm (Pi.single j 1)) (Φ.symm (Pi.single i 1)))]
   exact hHsymm.eq (Φ.symm (Pi.single j 1)) (Φ.symm (Pi.single i 1))
 
-private lemma fepome_selfDual_gram_det_ne_zero {K W : Type} [Field K] [AddCommGroup W] [Module K W]
-    [FiniteDimensional K W] {m : ℕ} {τ : K →+* K}
-    (H : W →ₛₗ[τ] W →ₗ[K] K) (hHsymm : H.IsSymm) (hHnd : H.SeparatingLeft)
-    (Φ : W ≃ₗ[K] (Fin m → K)) :
-    (Matrix.of (fun i j => H (Φ.symm (Pi.single i 1)) (Φ.symm (Pi.single j 1)))).det ≠ 0 := by
-  let h : (Fin m → K) →ₛₗ[τ] (Fin m → K) →ₗ[K] K :=
-    LinearMap.mk₂'ₛₗ τ (RingHom.id K) (fun x y => H (Φ.symm x) (Φ.symm y))
-      (fun x y z => by simp only [map_add, LinearMap.add_apply])
-      (fun a x y => by
-        simp only [map_smul, map_smulₛₗ, LinearMap.smul_apply])
-      (fun x y z => by simp only [map_add])
-      (fun a x y => by
-        simp only [map_smul, RingHom.id_apply])
-  have hnd : h.Nondegenerate := by
-    refine ⟨?_, ?_⟩
-    · intro x hx
-      apply Φ.symm.injective
-      rw [map_zero]
-      apply hHnd (Φ.symm x)
-      intro y
-      simpa only [h, LinearMap.mk₂'ₛₗ_apply, LinearEquiv.symm_apply_apply] using hx (Φ y)
-    · intro y hy
-      apply Φ.symm.injective
-      rw [map_zero]
-      apply hHnd (Φ.symm y)
-      intro x
-      have h2 := hHsymm.eq x (Φ.symm y)
-      rw [show H x (Φ.symm y) = 0 from by
-        simpa only [h, LinearMap.mk₂'ₛₗ_apply, LinearEquiv.symm_apply_apply] using hy (Φ x),
-        map_zero] at h2
-      exact h2.symm
-  have := CFSG.UnitaryInvolutionIndex.det_gram_ne_zero hnd
-  have hgram : CFSG.UnitaryInvolutionIndex.gram h =
-      Matrix.of (fun i j => H (Φ.symm (Pi.single i 1)) (Φ.symm (Pi.single j 1))) := rfl
-  rw [hgram] at this
-  exact this
 private lemma fepome_selfDual_blockGroup_descentNormalization
     (n : ℕ) {F : Type} [Field F] [Finite F] [CharP F 2]
     {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
@@ -5654,115 +5016,6 @@ private lemma fepome_selfDual_blockGroup_descentNormalization
     simp only [Matrix.map_apply, CFSG.LieType.BorelTits.unitaryInvolution_apply]
   rw [hmap]
   exact hP
-
-private lemma fepome_conj_transpose_expansion {K : Type} [Field K] {m : ℕ} (σ : K →+* K)
-    (A X B : Matrix (Fin m) (Fin m) K) :
-    ((A * X * B).map σ).transpose =
-      (B.map σ).transpose * (X.map σ).transpose * (A.map σ).transpose := by
-  rw [Matrix.map_mul, Matrix.map_mul, Matrix.transpose_mul, Matrix.transpose_mul,
-    Matrix.mul_assoc]
-
-private lemma fepome_conj_J_relation {K : Type} [Field K] {m : ℕ} (σ : K →+* K)
-    (J : Matrix (Fin m) (Fin m) K) (A B : Matrix (Fin m) (Fin m) K)
-    (hAB : A * B = 1) (hC : (A.map σ).transpose * J * A = 1) :
-    J = (A.map σ).transpose⁻¹ * B ∧
-      (B.map σ).transpose = (A.map σ).transpose⁻¹ := by
-  have hABσ : (A.map σ) * (B.map σ) = 1 := by
-    rw [← Matrix.map_mul, hAB]
-    ext i j
-    by_cases hij : i = j <;> simp [Matrix.one_apply, hij]
-  have hunit : IsUnit ((A.map σ).transpose).det := by
-    rw [Matrix.det_transpose]
-    exact Matrix.isUnit_det_of_right_inverse hABσ
-  have hBinv : (B.map σ).transpose = (A.map σ).transpose⁻¹ := by
-    have h1 : (B.map σ).transpose * (A.map σ).transpose = 1 := by
-      rw [← Matrix.transpose_mul, hABσ, Matrix.transpose_one]
-    have hA'A : (A.map σ).transpose * ((A.map σ).transpose)⁻¹ = 1 :=
-      Matrix.mul_nonsing_inv _ hunit
-    calc (B.map σ).transpose
-        = (B.map σ).transpose * ((A.map σ).transpose * ((A.map σ).transpose)⁻¹) := by
-          rw [hA'A, Matrix.mul_one]
-      _ = ((B.map σ).transpose * (A.map σ).transpose) * ((A.map σ).transpose)⁻¹ := by
-          rw [Matrix.mul_assoc]
-      _ = ((A.map σ).transpose)⁻¹ := by rw [h1, Matrix.one_mul]
-  refine ⟨?_, hBinv⟩
-  have h1 : (A.map σ).transpose * J = B := by
-    have h := congrArg (fun x => x * B) hC
-    rw [Matrix.mul_assoc, hAB, Matrix.mul_one, Matrix.one_mul] at h
-    exact h
-  rw [← h1, ← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hunit, Matrix.one_mul]
-
-private lemma fepome_conj_forward {K : Type} [Field K] {m : ℕ} (σ : K →+* K)
-    (J : Matrix (Fin m) (Fin m) K) (A B X : Matrix (Fin m) (Fin m) K)
-    (hAB : A * B = 1) (hC : (A.map σ).transpose * J * A = 1)
-    (hX : (X.map σ).transpose * X = 1) :
-    ((A * X * B).map σ).transpose * J * (A * X * B) = J := by
-  obtain ⟨hJ, hB⟩ := fepome_conj_J_relation σ J A B hAB hC
-  have hT := fepome_conj_transpose_expansion σ A X B
-  rw [hT]
-  calc (B.map σ).transpose * (X.map σ).transpose * (A.map σ).transpose * J * (A * X * B)
-      = (B.map σ).transpose * (X.map σ).transpose * ((A.map σ).transpose * J * A) * X * B := by
-        noncomm_ring
-    _ = (B.map σ).transpose * (X.map σ).transpose * 1 * X * B := by rw [hC]
-    _ = (B.map σ).transpose * (X.map σ).transpose * X * B := by rw [Matrix.mul_one]
-    _ = (B.map σ).transpose * ((X.map σ).transpose * X) * B := by noncomm_ring
-    _ = (B.map σ).transpose * 1 * B := by rw [hX]
-    _ = (B.map σ).transpose * B := by rw [Matrix.mul_one]
-    _ = (A.map σ).transpose⁻¹ * B := by rw [hB]
-    _ = J := hJ.symm
-
-private lemma fepome_conj_reverse {K : Type} [Field K] {m : ℕ} (σ : K →+* K)
-    (J : Matrix (Fin m) (Fin m) K) (A B X : Matrix (Fin m) (Fin m) K)
-    (hAB : A * B = 1) (hC : (A.map σ).transpose * J * A = 1)
-    (hY : ((A * X * B).map σ).transpose * J * (A * X * B) = J) :
-    (X.map σ).transpose * X = 1 := by
-  have hABσ : (A.map σ) * (B.map σ) = 1 := by
-    rw [← Matrix.map_mul, hAB]
-    ext i j
-    by_cases hij : i = j <;> simp [Matrix.one_apply, hij]
-  have hunitAT : IsUnit ((A.map σ).transpose).det := by
-    rw [Matrix.det_transpose]
-    exact Matrix.isUnit_det_of_right_inverse hABσ
-  have hunitA : IsUnit A.det := Matrix.isUnit_det_of_right_inverse hAB
-  have hBA : B * A = 1 := by
-    have h : B = A⁻¹ := (Matrix.inv_eq_right_inv hAB).symm
-    rw [h, Matrix.nonsing_inv_mul _ hunitA]
-  obtain ⟨hJ, hB⟩ := fepome_conj_J_relation σ J A B hAB hC
-  have hY2 : (B.map σ).transpose * ((X.map σ).transpose * X) * B = J := by
-    have h0 := hY
-    rw [fepome_conj_transpose_expansion σ A X B] at h0
-    have hr : (B.map σ).transpose * (X.map σ).transpose * (A.map σ).transpose * J *
-          (A * X * B)
-        = (B.map σ).transpose * ((X.map σ).transpose * X) * B := by
-      calc (B.map σ).transpose * (X.map σ).transpose * (A.map σ).transpose * J *
-            (A * X * B)
-          = (B.map σ).transpose * (X.map σ).transpose *
-              ((A.map σ).transpose * J * A) * X * B := by noncomm_ring
-        _ = (B.map σ).transpose * (X.map σ).transpose * 1 * X * B := by rw [hC]
-        _ = (B.map σ).transpose * (X.map σ).transpose * X * B := by rw [Matrix.mul_one]
-        _ = (B.map σ).transpose * ((X.map σ).transpose * X) * B := by noncomm_ring
-    rw [hr] at h0
-    exact h0
-  have hY3 : (A.map σ).transpose⁻¹ * ((X.map σ).transpose * X) * B =
-      (A.map σ).transpose⁻¹ * B := by
-    rw [hB, hJ] at hY2
-    exact hY2
-  have h1 : (A.map σ).transpose⁻¹ * ((X.map σ).transpose * X) =
-      (A.map σ).transpose⁻¹ := by
-    calc (A.map σ).transpose⁻¹ * ((X.map σ).transpose * X)
-        = (A.map σ).transpose⁻¹ * ((X.map σ).transpose * X) * (B * A) := by
-          rw [hBA, Matrix.mul_one]
-      _ = ((A.map σ).transpose⁻¹ * ((X.map σ).transpose * X) * B) * A := by
-          noncomm_ring
-      _ = ((A.map σ).transpose⁻¹ * B) * A := by rw [hY3]
-      _ = (A.map σ).transpose⁻¹ * (B * A) := by noncomm_ring
-      _ = (A.map σ).transpose⁻¹ := by rw [hBA, Matrix.mul_one]
-  have h2 : (X.map σ).transpose * X = 1 := by
-    have h := congrArg (fun M => (A.map σ).transpose * M) h1
-    rw [← Matrix.mul_assoc,
-        Matrix.mul_nonsing_inv ((A.map σ).transpose) hunitAT] at h
-    simpa only [Matrix.one_mul] using h
-  exact h2
 
 private lemma fepome_conj_unitary_iff {K : Type} [Field K] {m : ℕ} (σ : K →+* K)
     (J : Matrix (Fin m) (Fin m) K) (C : GL (Fin m) K)
@@ -5826,159 +5079,6 @@ private lemma fepome_selfDual_blockGroup_descentTransport
     · intro hA
       exact (fepome_conj_unitary_iff σ J C hC A).mp hA
 
-private lemma fepome_dvd_of_pow_sub_one_dvd {a m n : ℕ} (hm : 0 < m) (ha : 1 < a) (h : a ^ m - 1 ∣ a
-    ^ n - 1) : m ∣ n := by
-  rw [Nat.dvd_iff_mod_eq_zero]
-  have hmod1 : a ^ m ≡ 1 [MOD a ^ m - 1] := by
-    rw [Nat.modEq_iff_dvd]
-    refine ⟨-1, ?_⟩
-    rw [Nat.cast_sub (Nat.one_le_pow m a (by omega)), Nat.cast_one]
-    ring
-  have hmodq : (a ^ m) ^ (n / m) ≡ 1 [MOD a ^ m - 1] := by
-    simpa using hmod1.pow (n / m)
-  have hmodmul : (a ^ m) ^ (n / m) * a ^ (n % m) ≡ a ^ (n % m) [MOD a ^ m - 1] := by
-    simpa using hmodq.mul (Nat.ModEq.refl (a ^ (n % m)))
-  have hn_eq : (a ^ m) ^ (n / m) * a ^ (n % m) = a ^ n := by
-    rw [← pow_mul, ← pow_add, Nat.div_add_mod]
-  have hmodn : a ^ n ≡ 1 [MOD a ^ m - 1] := by
-    have h' : (↑(a ^ m - 1) : ℤ) ∣ ↑(a ^ n - 1) := by exact_mod_cast h
-    rw [Nat.cast_sub (Nat.one_le_pow n a (by omega)), Nat.cast_one] at h'
-    rw [Nat.modEq_iff_dvd]
-    have hneg : (↑(a ^ m - 1) : ℤ) ∣ -((↑(a ^ n) : ℤ) - 1) := dvd_neg.mpr h'
-    simpa only [neg_sub, Int.natCast_one] using hneg
-  have hmodr : a ^ (n % m) ≡ 1 [MOD a ^ m - 1] := by
-    have h2 : (a ^ m) ^ (n / m) * a ^ (n % m) ≡ 1 [MOD a ^ m - 1] := by
-      rw [hn_eq]; exact hmodn
-    exact hmodmul.symm.trans h2
-  have hApos : 0 < a ^ m - 1 := Nat.sub_pos_of_lt (Nat.one_lt_pow (Nat.pos_iff_ne_zero.mp hm) ha)
-  have hdvd : a ^ m - 1 ∣ a ^ (n % m) - 1 := by
-    by_cases hA1 : a ^ m - 1 = 1
-    · rw [hA1]; exact one_dvd _
-    · have hle : 1 ≤ a ^ m - 1 := Nat.one_le_iff_ne_zero.mpr (Nat.pos_iff_ne_zero.mp hApos)
-      have hAgt : 1 < a ^ m - 1 := Nat.lt_of_le_of_ne hle (Ne.symm hA1)
-      have hmod : a ^ (n % m) % (a ^ m - 1) = 1 := by
-        have hh := hmodr
-        change a ^ (n % m) % (a ^ m - 1) = 1 % (a ^ m - 1) at hh
-        rwa [Nat.mod_eq_of_lt hAgt] at hh
-      rw [Nat.dvd_iff_mod_eq_zero]
-      have hdec := Nat.div_add_mod (a ^ (n % m)) (a ^ m - 1)
-      rw [hmod] at hdec
-      have hsub : a ^ (n % m) - 1 = (a ^ m - 1) * (a ^ (n % m) / (a ^ m - 1)) := by omega
-      rw [hsub, Nat.mul_mod_right]
-  have hlt : a ^ (n % m) < a ^ m := Nat.pow_lt_pow_right ha (Nat.mod_lt _ hm)
-  have hltA : a ^ (n % m) - 1 < a ^ m - 1 :=
-    Nat.sub_lt_sub_right (Nat.one_le_pow (n % m) a (by omega)) hlt
-  have hzero : a ^ (n % m) - 1 = 0 := Nat.eq_zero_of_dvd_of_lt hdvd hltA
-  have hle2 : a ^ (n % m) ≤ 1 := Nat.sub_eq_zero_iff_le.mp hzero
-  have hge : 1 ≤ a ^ (n % m) := Nat.one_le_pow (n % m) a (by omega)
-  have h1 : a ^ (n % m) = 1 := le_antisymm hle2 hge
-  by_contra hr
-  have h2 : 1 < a ^ (n % m) := Nat.one_lt_pow hr ha
-  omega
-
-private lemma fepome_selfDual_tau_eq_frobenius {F K : Type} [Field F] [Finite F] [CharP F 2] [Field
-    K] [Finite K]
-    [Algebra F K]
-    (f : ℕ) (hc : Nat.card F = 2 ^ f) (l : ℕ) (hl2 : 2 ≤ l)
-    (hdeg : Module.finrank F K = 2 * l)
-    (τ : K ≃+* K) (hτF : ∀ a : F, τ (algebraMap F K a) = algebraMap F K a)
-    (hτ2 : τ ^ 2 = 1) (hτne : τ ≠ 1) :
-    ∀ x : K, τ x = x ^ (2 ^ (l * f)) := by
-  let : Fintype F := Fintype.ofFinite F
-  let : Fintype K := Fintype.ofFinite K
-  have hfpos : 0 < f := by
-    by_contra hf
-    have hf0 : f = 0 := by omega
-    have h2 : 2 ≤ Nat.card F := Nat.succ_le_of_lt Finite.one_lt_card
-    rw [hc, hf0, pow_zero] at h2
-    omega
-  have hcardF : Fintype.card F = 2 ^ f := by rw [← Nat.card_eq_fintype_card, hc]
-  have hcardK : Fintype.card K = (2 ^ f) ^ (2 * l) := by
-    rw [Module.card_eq_pow_finrank (K := F) (V := K), hcardF, hdeg]
-  let σ : K ≃ₐ[F] K := AlgEquiv.ofRingEquiv hτF
-  obtain ⟨i, hi⟩ := FiniteField.exists_forall_apply_eq_pow (k := F) (p := 2) (l := K) σ
-  let e : ℕ := (2 ^ f) ^ i
-  have hi' : ∀ x : K, σ x = x ^ e := by
-    intro x
-    rw [hi x, hc]
-  have hσ2 : ∀ x : K, σ (σ x) = x := by
-    intro x
-    have h := congrFun (congrArg (fun g : K ≃+* K => (g : K → K)) hτ2) x
-    simpa [σ, pow_two] using h
-  have hsq : ∀ x : K, x ^ (e * e) = x := by
-    intro x
-    rw [pow_mul, ← hi' x, ← hi' (σ x), hσ2 x]
-  have h2lt : 1 < (2 : ℕ) ^ f := Nat.one_lt_pow (by omega) (by norm_num)
-  have hunit : ∀ u : Kˣ, u ^ (e * e - 1) = 1 := by
-    intro u
-    have h := hsq (u : K)
-    have hne : e * e ≠ 0 := by
-      have h2 : 0 < e := by dsimp [e]; positivity
-      positivity
-    have h' : (u : K) ^ (e * e - 1) * (u : K) = (u : K) := by
-      rw [pow_sub_one_mul hne]
-      exact h
-    have h1 : (u : K) ^ (e * e - 1) * (u : K) = 1 * (u : K) := by
-      rw [one_mul]; exact h'
-    exact Units.ext (mul_right_cancel₀ (show (u : K) ≠ 0 from u.ne_zero) h1)
-  have hdiv : Fintype.card K - 1 ∣ e * e - 1 :=
-    (FiniteField.forall_pow_eq_one_iff K (e * e - 1)).mp hunit
-  have hee : e * e = (2 ^ f) ^ (2 * i) := by
-    dsimp [e]
-    rw [show (2 ^ f) ^ i * (2 ^ f) ^ i = ((2 ^ f) ^ i) ^ 2 from by rw [pow_two], ← pow_mul]
-    congr 1
-    ring
-  have hdiv2 : (2 ^ f) ^ (2 * l) - 1 ∣ (2 ^ f) ^ (2 * i) - 1 := by
-    rw [hcardK, hee] at hdiv
-    exact hdiv
-  have hkey := fepome_dvd_of_pow_sub_one_dvd (a := 2 ^ f) (m := 2 * l) (n := 2 * i) (by omega) h2lt
-      hdiv2
-  have hli : l ∣ i := (Nat.mul_dvd_mul_iff_left (show 0 < 2 by norm_num)).mp hkey
-  let Q : ℕ := (2 ^ f) ^ l
-  have hQeq : Q = 2 ^ (l * f) := by
-    dsimp [Q]
-    rw [← pow_mul, Nat.mul_comm]
-  have hQ2 : Q * Q = Fintype.card K := by
-    dsimp [Q]
-    rw [show (2 ^ f) ^ l * (2 ^ f) ^ l = ((2 ^ f) ^ l) ^ 2 from by rw [pow_two], ← pow_mul,
-      hcardK]
-    congr 1
-    ring
-  have hCiter : ∀ (m : ℕ) (y : K), y ^ (Fintype.card K ^ m) = y := by
-    intro m
-    induction m with
-    | zero => intro y; simp
-    | succ m ih =>
-        intro y
-        rw [pow_succ, pow_mul, ih, FiniteField.pow_card]
-  have hQ2m : ∀ (m : ℕ) (x : K), x ^ (Q ^ (2 * m)) = x := by
-    intro m x
-    rw [show Q ^ (2 * m) = (Q * Q) ^ m from by rw [pow_mul, pow_two], hQ2]
-    exact hCiter m x
-  have hQodd : ∀ (m : ℕ) (x : K), x ^ (Q ^ (2 * m + 1)) = x ^ Q := by
-    intro m x
-    rw [pow_succ, pow_mul, hQ2m m x]
-  obtain ⟨k, rfl⟩ := hli
-  have hek : e = Q ^ k := by
-    dsimp [e, Q]
-    rw [pow_mul]
-  have hkodd : k % 2 = 1 := by
-    rcases Nat.mod_two_eq_zero_or_one k with h0 | h1
-    · exfalso
-      have hk : k = 2 * (k / 2) := by
-        have := Nat.div_add_mod k 2
-        omega
-      have hx1 : ∀ x : K, τ x = x := by
-        intro x
-        rw [show τ x = σ x from rfl, hi' x, hek, hk, hQ2m (k / 2) x]
-      exact hτne (RingEquiv.ext (fun x => by simpa using hx1 x))
-    · exact h1
-  intro x
-  have hk : k = 2 * (k / 2) + 1 := by
-    have := Nat.div_add_mod k 2
-    omega
-  rw [show τ x = σ x from rfl, hi' x, hek, hk, hQodd (k / 2) x, ← hQeq]
-
 private lemma fepome_selfDual_blockGroup_descentHermitianForm
     (n : ℕ) {F : Type} [Field F] [Finite F] [CharP F 2]
     {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
@@ -6027,36 +5127,6 @@ private lemma fepome_selfDual_blockGroup_descentHermitianForm
   exact ⟨H, hsymm, hsep, htr,
     fepome_selfDual_blockGroup_descentFormInvariant n hirr hn f hc S hSU hS hodd hε hJε he
       heε hself hd4 l hl hl2 K π hπsurj hπker hπdeg τ hτcompat hτ2 hτne W hW hK H htr ρ hρ⟩
-
-private lemma fepome_sesq_expansion {K W : Type} [Field K] [AddCommGroup W] [Module K W]
-    [FiniteDimensional K W] {τ : K →+* K} (H : W →ₛₗ[τ] W →ₗ[K] K)
-    (m : ℕ) (Φ : W ≃ₗ[K] (Fin m → K)) (x y : W) :
-    H x y = ∑ c, ∑ d, τ ((Φ x) c) * H (Φ.symm (Pi.single c 1)) (Φ.symm (Pi.single d 1)) * (Φ y) d :=
-        by
-  let b : Fin m → W := fun i => ((Pi.basisFun K (Fin m)).map Φ.symm) i
-  have hb : ∀ i, b i = Φ.symm (Pi.single i 1) := by
-    intro i
-    change ((Pi.basisFun K (Fin m)).map Φ.symm) i = Φ.symm (Pi.single i 1)
-    rw [Module.Basis.map_apply, Pi.basisFun_apply]
-  have hx : x = ∑ c, (Φ x) c • b c := by
-    conv_lhs => rw [← fepome_selfDual_coord_expansion K W m Φ x]
-    rw [Fintype.linearCombination_apply]
-  have hy : y = ∑ d, (Φ y) d • b d := by
-    conv_lhs => rw [← fepome_selfDual_coord_expansion K W m Φ y]
-    rw [Fintype.linearCombination_apply]
-  conv_lhs => rw [hx, hy]
-  have hH : H (∑ c, (Φ x) c • b c) = ∑ c, H ((Φ x) c • b c) := by rw [map_sum]
-  rw [hH, LinearMap.sum_apply]
-  apply Finset.sum_congr rfl
-  intro c _
-  rw [map_smulₛₗ, LinearMap.smul_apply, smul_eq_mul]
-  have hHc : H (b c) (∑ d, (Φ y) d • b d) = ∑ d, H (b c) ((Φ y) d • b d) := by rw [map_sum]
-  rw [hHc, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro d _
-  rw [LinearMap.map_smul, smul_eq_mul]
-  rw [hb c, hb d]
-  ring
 
 private lemma fepome_selfDual_blockGroup_descentJIsometry
     (n : ℕ) {F : Type} [Field F] [Finite F] [CharP F 2]
@@ -7260,67 +6330,6 @@ private lemma fepome_selfDual_blockGroup_descentJRangeGeData
   rw [h1, hu (Φ.symm (Pi.single j 1))]
   simp [LinearEquiv.apply_symm_apply]
 
-private lemma fepome_selfDual_blockGroup_descentJRangeGe
-    (n : ℕ) {F : Type} [Field F] [Finite F] [CharP F 2]
-    {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
-    (f : ℕ) (hc : Nat.card F = 2 ^ f)
-    (S : Set (GL (fepomeι n) F))
-    (hSU : ∀ s ∈ S, s ∈ (fepomeJ n F bq cq).range)
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    (hodd : ∀ s ∈ S, Odd (orderOf s))
-    {J' : Subgroup ↥(spinGroup (fepomeQ n F bq cq))}
-    {ε e : Matrix (fepomeι n) (fepomeι n) F}
-    (hε : IsPrimAdjIdemIn (RingHom.id F) (fepomeG n F bq cq) (fepomeA n F S) ε)
-    (hJε : IsComponentOf J' ⁅glBlockCentralizer (fepomeJ n F bq cq) S ε,
-      glBlockCentralizer (fepomeJ n F bq cq) S ε⁆)
-    (he : IsPrimIdemIn (fepomeA n F S) e) (heε : e * ε = e) (hself : e = ε)
-    (hd4 : 4 ≤ blockDegree (fepomeA n F S) e)
-    (l : ℕ) (hl : blockDegree (fepomeA n F S) e = 2 * l) (hl2 : 2 ≤ l)
-    (K : Type) [Field K] [Finite K] [Algebra F K]
-    (π : fepomeA n F S →ₐ[F] K) (hπsurj : Function.Surjective π)
-    (hπker : ∀ a, π a = 0 ↔ (a : Matrix (fepomeι n) (fepomeι n) F) * e = 0)
-    (hπdeg : Module.finrank F K = blockDegree (fepomeA n F S) e)
-    (τ : K ≃+* K)
-    (hτcompat : ∀ a : fepomeA n F S, τ (π a) =
-      π (fepome_formAdjAlgEquiv n hirr hn S hSU hS a))
-    (hτ2 : τ ^ 2 = 1) (hτne : τ ≠ 1)
-    (W : Submodule F (fepomeι n → F)) (hW : W = LinearMap.range (Matrix.mulVecLin e))
-    [Module K W] [IsScalarTower F K W] [FiniteDimensional K W]
-    (ρ : glBlockCentralizer (fepomeJ n F bq cq) S ε →* (W ≃ₗ[K] W))
-    (hρ : ∀ (u : glBlockCentralizer (fepomeJ n F bq cq) S ε) (w : W),
-      ((ρ u w : W) : fepomeι n → F) =
-        Matrix.mulVec ((fepomeJ n F bq cq (u : ↥(spinGroup (fepomeQ n F bq cq)))) :
-          Matrix (fepomeι n) (fepomeι n) F) (w : fepomeι n → F))
-    (hK : ∀ (a : fepomeA n F S) (w : W),
-      ((π a • w : W) : fepomeι n → F) =
-        Matrix.mulVec (a : Matrix (fepomeι n) (fepomeι n) F) (w : fepomeι n → F))
-    (Φ : W ≃ₗ[K] (Fin (Module.finrank K W) → K))
-    (hinjρ : Function.Injective ρ)
-    (H : W →ₛₗ[τ.toRingHom] W →ₗ[K] K)
-    (hHinv : ∀ (u : glBlockCentralizer (fepomeJ n F bq cq) S ε) (x y : W),
-      H (ρ u x) (ρ u y) = H x y)
-    (hHtr : ∀ v w : W, Algebra.trace F K (H v w) =
-      QuadraticMap.polar (fepomeQ n F bq cq) (v : fepomeι n → F) (w : fepomeι n → F))
-    (ι₀ : glBlockCentralizer (fepomeJ n F bq cq) S ε →* GL (Fin (Module.finrank K W)) K)
-    (hι₀ : ∀ (g : glBlockCentralizer (fepomeJ n F bq cq) S ε) (i : Fin (Module.finrank K W)),
-      Matrix.mulVec ((ι₀ g : GL (Fin (Module.finrank K W)) K) :
-          Matrix (Fin (Module.finrank K W)) (Fin (Module.finrank K W)) K) (Pi.single i 1) =
-        Φ (ρ g (Φ.symm (Pi.single i 1))))
-    (hτeq : ∀ x : K, τ x = x ^ (2 ^ (l * f))) :
-    ∀ A : GL (Fin (Module.finrank K W)) K,
-      (((A : GL (Fin (Module.finrank K W)) K) :
-          Matrix (Fin (Module.finrank K W)) (Fin (Module.finrank K W)) K).map
-          (fun x => x ^ (2 ^ (l * f)))).transpose *
-        (Matrix.of (fun i j => H (Φ.symm (Pi.single i 1)) (Φ.symm (Pi.single j 1)))) *
-        ((A : GL (Fin (Module.finrank K W)) K) :
-          Matrix (Fin (Module.finrank K W)) (Fin (Module.finrank K W)) K) =
-      (Matrix.of (fun i j => H (Φ.symm (Pi.single i 1)) (Φ.symm (Pi.single j 1)))) →
-      A ∈ ι₀.range := by
-  intro A hA
-  exact fepome_selfDual_blockGroup_descentJRangeGeData n hirr hn f hc S hSU hS hodd hε hJε
-    he heε hself hd4 l hl hl2 K π hπsurj hπker hπdeg τ hτcompat hτ2 hτne W hW ρ hρ hK Φ
-    hinjρ H hHinv hHtr ι₀ hι₀ hτeq A hA
-
 private lemma fepome_selfDual_blockGroup_descentCoordinateUnitary
     (n : ℕ) {F : Type} [Field F] [Finite F] [CharP F 2]
     {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (hn : 4 ≤ n)
@@ -7381,7 +6390,7 @@ private lemma fepome_selfDual_blockGroup_descentCoordinateUnitary
   exact ⟨fepome_selfDual_blockGroup_descentJRangeLe n hirr hn f hc S hSU hS hodd hε hJε he
       heε hself hd4 l hl hl2 K π hπsurj hπker hπdeg τ hτcompat hτ2 hτne W hW hK ρ hρ hinjρ H
       hHinv Φ ι₀ hι₀ hτeq A,
-    fepome_selfDual_blockGroup_descentJRangeGe n hirr hn f hc S hSU hS hodd hε hJε he
+    fepome_selfDual_blockGroup_descentJRangeGeData n hirr hn f hc S hSU hS hodd hε hJε he
       heε hself hd4 l hl hl2 K π hπsurj hπker hπdeg τ hτcompat hτ2 hτne W hW ρ hρ hK Φ hinjρ H
       hHinv hHtr ι₀ hι₀ hτeq A⟩
 
@@ -7592,90 +6601,6 @@ private lemma fepome_selfDual_blockGroup_su (n : ℕ) {F : Type} [Field F] [Fini
       hd4
     l hl hl2 K π hπsurj hπker hπdeg τ hτcompat hτ2 hτne W hW ι hι hU hKcard hm2 hne
 
-private lemma fepome2_scalars_subgroupOf_statedSL_two_eq_bot {K : Type} [Field K] [CharP K 2] :
-    (CFSG.Open.StatedScalars (Fin 2) K).subgroupOf (CFSG.Open.StatedSL 2 K) = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro z hz
-  have hzscal : (z : GL (Fin 2) K) ∈ CFSG.Open.StatedScalars (Fin 2) K := hz
-  rw [CFSG.Open.StatedAPI.statedScalars_eq_center] at hzscal
-  obtain ⟨c, hc⟩ := (Matrix.GeneralLinearGroup.mem_center_iff_val_mem_range_scalar).mp hzscal
-  have hdet : ((z : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).det = 1 :=
-    (CFSG.Open.StatedAPI.mem_statedSL_iff).mp z.2
-  have hc2 : c ^ 2 = 1 := by
-    have h := hdet
-    rw [← hc, Matrix.scalar_apply, Matrix.det_diagonal, Finset.prod_const, Finset.card_univ,
-      Fintype.card_fin] at h
-    exact h
-  have hc1 : c = 1 := by
-    rcases (sq_eq_one_iff.mp hc2) with h | h
-    · exact h
-    · rw [h]; exact CharTwo.neg_eq 1
-  apply Subtype.ext
-  apply Units.ext
-  simp [← hc, hc1, Matrix.scalar_apply, Matrix.diagonal_one]
-
-private lemma fepome2_scalars_subgroupOf_statedSU_two_eq_bot {K : Type} [Field K] [CharP K 2]
-    (q : ℕ) :
-    (CFSG.Open.StatedScalars (Fin 2) K).subgroupOf (CFSG.Open.StatedSU 2 q K) = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro z hz
-  have hzscal : (z : GL (Fin 2) K) ∈ CFSG.Open.StatedScalars (Fin 2) K := hz
-  rw [CFSG.Open.StatedAPI.statedScalars_eq_center] at hzscal
-  obtain ⟨c, hc⟩ := (Matrix.GeneralLinearGroup.mem_center_iff_val_mem_range_scalar).mp hzscal
-  have hzSL : (z : GL (Fin 2) K) ∈ CFSG.Open.StatedSL 2 K :=
-    CFSG.Open.StatedAPI.statedSU_le_statedSL 2 q K z.2
-  have hdet : ((z : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).det = 1 :=
-    (CFSG.Open.StatedAPI.mem_statedSL_iff).mp hzSL
-  have hc2 : c ^ 2 = 1 := by
-    have h := hdet
-    rw [← hc, Matrix.scalar_apply, Matrix.det_diagonal, Finset.prod_const, Finset.card_univ,
-      Fintype.card_fin] at h
-    exact h
-  have hc1 : c = 1 := by
-    rcases (sq_eq_one_iff.mp hc2) with h | h
-    · exact h
-    · rw [h]; exact CharTwo.neg_eq 1
-  apply Subtype.ext
-  apply Units.ext
-  simp [← hc, hc1, Matrix.scalar_apply, Matrix.diagonal_one]
-
-private lemma fepome_selfDual_SU2_to_SL2 {F : Type} [Field F] [CharP F 2] {f : ℕ}
-    (d : ℕ) {K : Type} [Field K] [Finite K] [Algebra F K]
-    (hKcard : Nat.card K = ((2 ^ f) ^ d) ^ 2) :
-    ∃ (K' : Type) (_ : Field K') (_ : Finite K'),
-      Nat.card K' = (2 ^ f) ^ d ∧
-      Nonempty (CFSG.Open.StatedProj (CFSG.Open.StatedSU 2 ((2 ^ f) ^ d) K) ≃*
-        CFSG.Open.StatedProj (CFSG.Open.StatedSL 2 K')) := by
-  classical
-  have : CharP K 2 := charP_of_injective_algebraMap (algebraMap F K).injective 2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let K' : Type := ↥(CFSG.LieType.Steinberg.fixedSubfield K 2 (f * d))
-  have : CharP K' 2 := Subfield.charP (CFSG.LieType.Steinberg.fixedSubfield K 2 (f * d)) 2
-  have hK' : Nat.card K = (2 ^ (f * d)) ^ 2 := by
-    rw [hKcard, ← pow_mul 2 f d]
-  have hcard : Nat.card K' = 2 ^ (f * d) :=
-    CFSG.LieType.Steinberg.card_fixedSubfield (F := K) (p := 2) (f := f * d) hK'
-  refine ⟨K', inferInstance, inferInstance, ?_, ?_⟩
-  · rw [hcard, pow_mul]
-  · obtain ⟨e⟩ := CFSG.RankThree.SubgroupLists.nonempty_sl2_mulEquiv_statedSU_two
-      (K := K) (r := 2) (f := f * d) hK'
-    rw [pow_mul] at e
-    have eSL : ↥(CFSG.Open.StatedSL 2 K') ≃* CFSG.Open.StatedSU 2 ((2 ^ f) ^ d) K :=
-      (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K').symm.trans e
-    have hbotSL : (CFSG.Open.StatedScalars (Fin 2) K').subgroupOf
-        (CFSG.Open.StatedSL 2 K') = ⊥ :=
-      fepome2_scalars_subgroupOf_statedSL_two_eq_bot
-    have hbotSU : (CFSG.Open.StatedScalars (Fin 2) K).subgroupOf
-        (CFSG.Open.StatedSU 2 ((2 ^ f) ^ d) K) = ⊥ :=
-      fepome2_scalars_subgroupOf_statedSU_two_eq_bot ((2 ^ f) ^ d)
-    have projSU : CFSG.Open.StatedProj (CFSG.Open.StatedSU 2 ((2 ^ f) ^ d) K) ≃*
-        CFSG.Open.StatedSU 2 ((2 ^ f) ^ d) K :=
-      (QuotientGroup.quotientMulEquivOfEq hbotSU).trans QuotientGroup.quotientBot
-    have projSL : CFSG.Open.StatedProj (CFSG.Open.StatedSL 2 K') ≃*
-        ↥(CFSG.Open.StatedSL 2 K') :=
-      (QuotientGroup.quotientMulEquivOfEq hbotSL).trans QuotientGroup.quotientBot
-    exact ⟨projSU.trans (eSL.symm.trans projSL.symm)⟩
-
 private lemma fepome_selfDual_component_su_of_blockGroup (n : ℕ) {F : Type} [Field F] [Finite F]
     [CharP F 2] {bq cq : F} (_hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) (_hn : 4 ≤ n)
     (f : ℕ) (hc : Nat.card F = 2 ^ f)
@@ -7739,7 +6664,7 @@ private lemma fepome_selfDual_component_su_of_blockGroup (n : ℕ) {F : Type} [F
       have hperf : Group.IsPerfect ↥(CFSG.Open.StatedSU 2 (2 ^ (l * f)) K) :=
         CFSG.RankThree.SubgroupLists.isPerfect_statedSU_two (r := 2) (f := l * f) hKcard hq4
       obtain ⟨K', hK'field, hK'finite, hK'card, ⟨ePSU₀⟩⟩ :=
-        fepome_selfDual_SU2_to_SL2 (F := F) (f := f) l (K := K) hKcardL
+        fePSU_selfDual_SU2_to_SL2 (F := F) (f := f) l (K := K) hKcardL
       let : Field K' := hK'field
       let : Finite K' := hK'finite
       have ePSU : CFSG.Open.StatedProj (CFSG.Open.StatedSU 2 (2 ^ (l * f)) K) ≃*
@@ -7871,7 +6796,7 @@ private lemma fepome_selfDual_model (n : ℕ) {F : Type} [Field F] [Finite F] [C
     have hexp : (2 ^ f) ^ l = 2 ^ (l * f) := by rw [← pow_mul, mul_comm f l]
     have hKcardL : Nat.card K = ((2 ^ f) ^ l) ^ 2 := by rw [hKcard, hexp]
     obtain ⟨K', hK'field, hK'finite, hK'card, ⟨eSL⟩⟩ :=
-      fepome_selfDual_SU2_to_SL2 (F := F) (f := f) l (K := K) hKcardL
+      fePSU_selfDual_SU2_to_SL2 (F := F) (f := f) l (K := K) hKcardL
     rw [hexp] at eSL
     subst hm2
     have hK'card' : Nat.card K' = 2 ^ (l * f) := by rw [hK'card, hexp]

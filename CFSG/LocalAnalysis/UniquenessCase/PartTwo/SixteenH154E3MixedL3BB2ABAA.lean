@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen21Star
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC34Unique
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5JP
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -18,22 +19,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem s16h_abaa_conjSubgroup_le_of_mem {A M : Subgroup G} (hA : A ≤ M) {x : G}
-    (hx : x ∈ M) : conjSubgroup A x ≤ M := by
-  intro y hy
-  rw [mem_conjSubgroup_iff] at hy
-  have h1 : x⁻¹ * (x * y * x⁻¹) * x ∈ M := M.mul_mem (M.mul_mem (M.inv_mem hx) (hA hy)) hx
-  have e : x⁻¹ * (x * y * x⁻¹) * x = y := by group
-  rwa [e] at h1
-
-omit [Finite G] in
-private theorem s16h_abaa_barSub_sup {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V)
-    {A B : Subgroup G} (hA : A ≤ stabTil V₀ V) (hB : B ≤ stabTil V₀ V) :
-    barSub V₀ V hV (A ⊔ B) = barSub V₀ V hV A ⊔ barSub V₀ V hV B := by
-  unfold barSub
-  rw [Subgroup.subgroupOf_sup hA hB, Subgroup.map_sup]
 
 theorem s16h_e3_l3_two_le_pRank_centralizer_of_ctilde_coprime
     (D : Data G) (_S : s16h_Std D) (_hσ : D.sig = D.sig1)
@@ -71,7 +56,7 @@ theorem s16h_e3_l3_two_le_pRank_centralizer_of_ctilde_coprime
     le_stabTil hnorm h.hyp151.hyp125.pairFacts.le_normalizer₀
   obtain ⟨x, hxM, hxn⟩ := s16c34_exists_not_mem_nBar D h.hyp151 (by rw [hs2]; norm_num)
   let Lx : Subgroup G := conjSubgroup L x
-  have hLxM : Lx ≤ D.M := s16h_abaa_conjSubgroup_le_of_mem h.hyp151.le hxM
+  have hLxM : Lx ≤ D.M := WeakClosure81.nineTwoA_conjSubgroup_le_of_le h.hyp151.le hxM
   let H : Subgroup G := L ⊔ Lx
   have hHM : H ≤ D.M := sup_le h.hyp151.le hLxM
   have hHstab : H ≤ stabTil ⊥ V := sup_le (h.hyp151.le.trans hMs) (hLxM.trans hMs)
@@ -110,7 +95,7 @@ theorem s16h_e3_l3_two_le_pRank_centralizer_of_ctilde_coprime
   have hrankL : CFSG.Open.pRank 3 (barSub ⊥ V hV L) = 1 := by
     refine le_antisymm (hthin 3 Nat.prime_three (by norm_num)) ?_
     rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup]
-    exact CFSG.one_le_pRank_of_dvd_card Nat.prime_three h3dvdL
+    exact s15_Three_one_le_pRank_of_dvd Nat.prime_three h3dvdL
   have hbarRank : 2 ≤ CFSG.Open.pRank 3
       (barSub ⊥ V hV L ⊔ barSub ⊥ V hV Lx) := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -171,7 +156,7 @@ theorem s16h_e3_l3_two_le_pRank_centralizer_of_ctilde_coprime
     rwa [CFSG.SectionRank.pRank_coe_eq_openPRank 3 H,
       CFSG.SectionRank.pRank_coe_eq_openPRank 3 (barSub ⊥ V hV H)] at h12
   have hHrank : 2 ≤ CFSG.Open.pRank 3 H := by
-    rw [hEq, s16h_abaa_barSub_sup hV (h.hyp151.le.trans hMs) (hLxM.trans hMs)]
+    rw [hEq, s16h_barSub_sup hV (h.hyp151.le.trans hMs) (hLxM.trans hMs)]
     exact hbarRank
   refine le_trans hHrank (CFSG.SectionRank.pRank_mono (p := 3) (by norm_num) ?_)
   exact le_inf hHM hHc

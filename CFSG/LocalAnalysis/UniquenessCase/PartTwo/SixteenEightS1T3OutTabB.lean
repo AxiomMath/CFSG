@@ -18,7 +18,7 @@ theorem s16t3_not_three_dvd_outer_b {X : Type} [Group X] [Finite X]
     obtain ⟨K, hF, hfin, hcard, ⟨e⟩⟩ := hX
     let : Field K := hF
     have hK2 : Nat.card K = 2 := by simpa using hcard
-    obtain ⟨f⟩ := s15k_jp_projEquiv hK2 (StatedSL n K)
+    obtain ⟨f⟩ := GLTheoremB.MovingAround.Claims1110m.nonempty_statedProj_equiv_of_card_two_d4cls hK2 (StatedSL n K)
     exact ⟨⟨Nat.prime_two, le_rfl, by omega,
         fun hc => absurd (congrArg Prod.fst hc) (by omega),
         fun hc => absurd (congrArg Prod.fst hc) (by omega)⟩,

@@ -40,7 +40,7 @@ theorem not_two_dvd_index_of_two_elements [Finite G] {T : Subgroup G} (hT : IsPG
       rw [lt_top_iff_ne_top]
       intro hh
       exact hTPeq (le_antisymm hTP (Subgroup.subgroupOf_eq_top.mp hh))
-    obtain ⟨x, hxN, hxT⟩ := _root_.IsConcreteLE.exists_of_lt (hNC (T.subgroupOf (P : Subgroup G)) hproper)
+    obtain ⟨x, hxN, hxT⟩ := _root_.exists_mem_notMem_of_lt (hNC (T.subgroupOf (P : Subgroup G)) hproper)
     have hxN' : (x : G) ∈ normalizer (T : Set G) := by
       have hEq := Subgroup.subgroupOf_normalizer_eq hTP
       rw [← hEq] at hxN

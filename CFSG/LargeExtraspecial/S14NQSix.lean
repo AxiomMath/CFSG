@@ -27,7 +27,7 @@ theorem nqPlus6Stmt_of (hCE : CentralExtInput.{0}) : NQPlus6Stmt := by
   have hNQ : NQHyp S g t := timmesfeld_6_5_nqHyp H C ht ht1 hVQ Dd.hgen Dd.hN0 Dd.hh Dd.hb
   have hRD := timmesfeld_6_5_omega H hNo C ht ht1 hVQ hΩc Dd.hN0 Dd.hh Dd.hb Dd.hX Dd.hE
   have htt : t * t = 1 := mul_self_of_mem_Lbar S H.conj_mem ht
-  have htN := self_mem_Nbar H ht
+  have htN := S5.mem_Nbar_self H ht
   obtain ⟨ht', W, hW, hWs⟩ := hpl
   have hT : ∀ x ∈ W, Dd.Q x = 0 := fun x hx => by
     by_cases hx0 : x = 0

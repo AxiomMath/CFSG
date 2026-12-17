@@ -21,7 +21,7 @@ theorem sift_of {y : Nat} {a : Nat} {s : Bool}
   rw [J2Cn.sift_eq hy, J2Cn.sift_eq (canonK_pcomp hy hu), ← hs]
   exact id
 
-theorem j2 : j2SqrtOK = true := by
+public theorem j2 : j2SqrtOK = true := by
   unfold j2SqrtOK
   rw [j2OuterTbl, J2Cn.tabF (by norm_num : 0 < 42), J2Cn.tabF (by norm_num : 31 < 42),
     J2Cn.tabF (by norm_num : 17 < 42), j2Tbl_eq (by norm_num), j2Tbl_eq (by norm_num),
@@ -35,8 +35,5 @@ public section
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate26102 : CFSG.EvenSporadicStandard.Fin76b.TC3H.j2SqrtOK = true :=
-  CertificateChecks.Batch26102.j2
 
 end Certificates

@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.OrthDfourComm
 public import CFSG.LieType.SeitzGeneration.OrthGenLinear
 public import CFSG.LieType.SeitzGeneration.OrthSdLines
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

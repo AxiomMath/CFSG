@@ -15,17 +15,6 @@ open scoped commutatorElement
 
 namespace GeneratedPerfectCover
 
-theorem Cbar_exists_ne_comm : ∃ a b : Cbar, a * b ≠ b * a := by
-  obtain ⟨-, hnt, -, -⟩ := short_centralizer_generated_quotient_simple
-  obtain ⟨c, hc⟩ := exists_ne (1 : Cbar)
-  have hcz : c ∉ Subgroup.center Cbar := by
-    rw [center_Cbar, Subgroup.mem_bot]
-    exact hc
-  rw [Subgroup.mem_center_iff] at hcz
-  push Not at hcz
-  obtain ⟨d, hd⟩ := hcz
-  exact ⟨d, c, hd⟩
-
 theorem center_Cgen : Subgroup.center Cgen = Zstar := by
   refine le_antisymm (fun z hz => ?_) Zstar_le_center
   have hcen : kappa z ∈ Subgroup.center Cbar := by
@@ -35,18 +24,6 @@ theorem center_Cgen : Subgroup.center Cgen = Zstar := by
     rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz g]
   rw [center_Cbar, Subgroup.mem_bot, ← MonoidHom.mem_ker, ker_kappa] at hcen
   exact hcen
-
-theorem commutator_Cbar : commutator Cbar = ⊤ := by
-  obtain ⟨-, -, hs, -⟩ := short_centralizer_generated_quotient_simple
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Cbar) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := Cbar_exists_ne_comm
-    have hc : ⁅a, b⁆ ∈ commutator Cbar := by
-      rw [commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-    exact hab hc
-  · exact h
 
 theorem exists_mem_commutator_inv_mul_mem_Zstar (g : Cgen) :
     ∃ n ∈ commutator Cgen, n⁻¹ * g ∈ Zstar := by
@@ -105,7 +82,7 @@ theorem short_centralizer_generated_perfect_cover :
     ∃ m : ℕ, Odd m ∧ Nat.card Cgen = 2 ^ 42 * m := by
   obtain ⟨hfin, -, hs, -⟩ := short_centralizer_generated_quotient_simple
   exact ⟨commutator_Cgen, center_Cgen, natCard_Zstar,
-    ⟨QuotientGroup.quotientMulEquivOfEq center_Cgen⟩, hfin, hs, Cbar_exists_ne_comm,
+    ⟨QuotientGroup.quotientMulEquivOfEq center_Cgen⟩, hfin, hs, ComponentClassification.BMCase.exists_mul_ne_mul_Cbar,
     short_centralizer_quotient_sylow_two.2.2.1⟩
 
 end CFSG.Monster.B

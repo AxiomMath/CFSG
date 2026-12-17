@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Hering88NAlphaPrime
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFactsProofOuterPair
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -104,9 +105,9 @@ theorem sWFacts_of_sp4 {G : Type} [Group G] [Finite G] {W M : Subgroup G} {a : G
   have hN := card_quot_theta_eq_of_isSimpleGroup hWM hW_img hS
   have h720 : Nat.card (barCentralizer (Subgroup.zpowers a) M) = 720 := by
     rw [Nat.card_congr ι.toEquiv]
-    exact Item812Res2.card_projSp_two_one
+    exact PGLModel.card_projSp_two_two
   have hle := Subgroup.card_le_of_le
-    (Item87Proof.residual_le (barCentralizer (Subgroup.zpowers a) M))
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self (barCentralizer (Subgroup.zpowers a) M))
   unfold SWFacts
   rw [hN]
   exact ⟨Or.inr h5, Or.inr (Or.inl (hle.trans h720.le))⟩
@@ -124,7 +125,7 @@ theorem sWFacts_of_reeGamma_zero {G : Type} [Group G] [Finite G] {W M : Subgroup
     rw [Nat.card_congr φ.toEquiv, Nat.card_congr (ReeTag.reeFixedEquivReeGamma k' 0).symm.toEquiv]
     exact (card_commutator_reeFixed_zero hk2).1
   have hdvd : Nat.card (inSubgroup perfectResidual (barCentralizer (Subgroup.zpowers a) M)) ∣
-      35942400 := hC ▸ Subgroup.card_dvd_of_le (Item87Proof.residual_le _)
+      35942400 := hC ▸ Subgroup.card_dvd_of_le (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _)
   unfold SWFacts
   rw [hN]
   refine ⟨Or.inr ?_, Or.inr (Or.inr ⟨hge, hle⟩)⟩
@@ -159,7 +160,7 @@ theorem sWFacts_of_isGammaIndex {G : Type} [Group G] [Finite G] {A M : Subgroup 
     · exact KFacts.InducesStdKind.inducesOuterTheta M h' (by decide)
     · exact KFacts.InducesStdKind.inducesOuterTheta M h' (by decide)
   have hWM : inSubgroup perfectResidual (M ⊓ Subgroup.centralizer ({a} : Set G)) ≤ M :=
-    (Item87Proof.residual_le _).trans inf_le_left
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hW_img : imageModTheta M
       (inSubgroup perfectResidual (M ⊓ Subgroup.centralizer ({a} : Set G))) =
       inSubgroup perfectResidual (barCentralizer (Subgroup.zpowers a) M) :=
@@ -192,7 +193,7 @@ theorem xside_facts_of_unitary (h84 : Pair84A) {G : Type} [Group G] [Finite G]
   have hk := h84 G A c L a b X 1 h
   have haN : a ∈ Subgroup.normalizer (X : Set G) :=
     hk.elim (fun h' => h'.mem_normalizer) (fun h' => h'.mem_normalizer)
-  have hWM : sec8J X a ≤ X := (Item87Proof.residual_le _).trans inf_le_left
+  have hWM : sec8J X a ≤ X := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hW_img : imageModTheta X (sec8J X a) =
       inSubgroup perfectResidual (barCentralizer (Subgroup.zpowers a) X) :=
     KFacts.imageModTheta_perfectResidual_centralizer_eq haN ⟨1, by simpa using ha3⟩

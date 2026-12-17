@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueRowsBasic
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapUnique
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotUniqueTypeInner
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotSetup
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -46,25 +49,12 @@ theorem factorization_two_le_of_odd_ker {X G : Type*} [Group X] [Group G] [Finit
     Nat.factorization_eq_zero_of_not_dvd (by have := Nat.odd_iff.1 hodd; omega)
   have hr0 : Nat.card μ.range ≠ 0 := Nat.card_pos.ne'
   have hk0 : Nat.card μ.ker ≠ 0 := Nat.card_pos.ne'
-  rw [← h1, Nat.factorization_mul hk0 hr0, Finsupp.add_apply, hk, zero_add]
-  exact LinearPilot.factorization_two_le_of_dvd (Subgroup.card_dvd_of_le hM) Nat.card_pos.ne'
+  rw [← h1, Nat.factorization_mul hk0 hr0, add_apply, hk, zero_add]
+  exact factorization_two_le_of_dvd (Subgroup.card_dvd_of_le hM) Nat.card_pos.ne'
 
 end Orders
 
 section Induced
-
-theorem ker_eq_center_of_surjective {X Y : Type*} [Group X] [Group Y] (φ : X →* Y)
-    (hs : Function.Surjective φ) (hker : φ.ker ≤ center X) (hZ : center Y = ⊥) :
-    φ.ker = center X := by
-  refine le_antisymm hker fun z hz => ?_
-  rw [MonoidHom.mem_ker]
-  have hc : φ z ∈ center Y := by
-    rw [mem_center_iff]
-    intro y
-    obtain ⟨x, rfl⟩ := hs y
-    rw [← map_mul, ← map_mul, (mem_center_iff.1 hz x)]
-  rw [hZ, mem_bot] at hc
-  exact hc
 
 @[expose] noncomputable def quotientCenterEquivOfSurjective {X Y : Type*} [Group X] [Group Y]
     (φ : X →* Y) (hs : Function.Surjective φ) (hker : φ.ker ≤ center X) (hZ : center Y = ⊥) :
@@ -109,7 +99,7 @@ variable [Finite G]
 theorem card_fixedSubgroup_inducedAut_dvd :
     Nat.card (fixedSubgroup (inducedAut X ψ htX)) ∣
       Nat.card (X ⊓ centralizer ({t} : Set G) : Subgroup G) := by
-  rw [inducedAut, LinearPilot.card_fixedSubgroup_congr]
+  rw [inducedAut, HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
   refine (LinearPilot.card_fixedSubgroup_centerQuotientAut_dvd _).trans ?_
   rw [← F4Pilot.map_fixedSubgroup_normalizerMonoidHom X htX,
     card_map_of_injective X.subtype_injective]
@@ -153,7 +143,7 @@ theorem exists_pair_of_factorNormal (hset : SeitzSetting G L) (e : L ≃* unitar
       Nat.card (perfectCore (fixedSubgroup θ)) * Nat.card (perfectCore (fixedSubgroup θ')) ∣
         Nat.card (unitaryPSU h n) := by
   have := h.finite
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   have hOut : Group.IsSolvable (Outer L) := isSolvable_outer_of_mulEquiv h hn hnq e
   have : Group.IsPerfect A := ⟨hqA.1⟩
   have : Group.IsPerfect B := ⟨hqB.1⟩
@@ -196,14 +186,14 @@ theorem exists_pair_of_factorNormal (hset : SeitzSetting G L) (e : L ≃* unitar
     have hCt := F4Pilot.card_centralizer_dvd_two_mul_card_mulAut e ht
       (CFSG.EvenSmallLie.centralizer_le_normalizer_of_standard hset.standardSetting.standard htC
         ht) hKt
-    have h2 := LinearPilot.factorization_two_le_of_dvd hCt
+    have h2 := factorization_two_le_of_dvd hCt
       (mul_ne_zero two_ne_zero Nat.card_pos.ne')
-    have hdA := LinearPilot.factorization_two_le_of_dvd (card_fixedSubgroup_inducedAut_dvd ψA htA)
+    have hdA := factorization_two_le_of_dvd (card_fixedSubgroup_inducedAut_dvd ψA htA)
       Nat.card_pos.ne'
-    have hdB := LinearPilot.factorization_two_le_of_dvd (card_fixedSubgroup_inducedAut_dvd ψB htB)
+    have hdB := factorization_two_le_of_dvd (card_fixedSubgroup_inducedAut_dvd ψB htB)
       Nat.card_pos.ne'
     rw [Nat.card_prod, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-      Finsupp.add_apply] at h1
+      add_apply] at h1
     rw [← hCA] at hdA
     rw [← hCB] at hdB
     omega

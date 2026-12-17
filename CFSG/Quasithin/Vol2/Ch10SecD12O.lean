@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecD12N
 public import CFSG.Quasithin.Vol2.Ch10SecD12K
 public import CFSG.Quasithin.Vol2.Ch10SecD12M
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -142,7 +143,7 @@ theorem false_three_b (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForS
   obtain ⟨c, hcVM, hcAW'⟩ := exists_c hVg hVW hWW' hA hk hw0 hw0A hW'M
   obtain ⟨u, hu, hcu⟩ := exists_u hVg hVW hWW' hUN hUN' hWU hcVM.1 hcAW'
   have hP := isPGroup_sup_three h37 h38 h1029 h10211 h h3 hc ht htn hk hX hUM hcVM hu hcu
-  exact false_of_isPGroup_sup (B2F.isElemAbelian_mono V1_le_V hV)
-    (B2F.isElemAbelian_mono hWV hVg) inf_le_left hAN hUN hF1 hF4 hA1 hv0 hv0A hw0 hw0A hP
+  exact false_of_isPGroup_sup (Fan86.Sigma3.elem_mono V1_le_V hV)
+    (Fan86.Sigma3.elem_mono hWV hVg) inf_le_left hAN hUN hF1 hF4 hA1 hv0 hv0A hw0 hw0A hP
 
 end CFSG.Quasithin.Vol2.Ch10.SecD

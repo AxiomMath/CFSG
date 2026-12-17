@@ -5,41 +5,13 @@ public import CFSG.LocalAnalysis.SignalizerFunctor.InvariantActions
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 universe actorUniverse groupUniverse
 
 namespace CFSG.SignalizerFunctor.Helpers
-
-theorem mem_sup_of_normalizing
-    {GroupType : Type groupUniverse} [Group GroupType]
-    (normal other : Subgroup GroupType)
-    (normalizes : other ≤ Subgroup.normalizer (normal : Set GroupType))
-    (element : GroupType) :
-    element ∈ normal ⊔ other ↔
-      ∃ first ∈ normal, ∃ second ∈ other, first * second = element := by
-  constructor
-  · intro member
-    let combined := normal ⊔ other
-    have combined_normalizes : combined ≤ Subgroup.normalizer (normal : Set GroupType) :=
-      sup_le Subgroup.le_normalizer normalizes
-    let _normal : (normal.subgroupOf combined).Normal :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr combined_normalizes
-    have internal_whole : normal.subgroupOf combined ⊔ other.subgroupOf combined = ⊤ := by
-      rw [← Subgroup.subgroupOf_sup le_sup_left le_sup_right]
-      exact Subgroup.subgroupOf_self _
-    have internal_member : (⟨element, member⟩ : combined) ∈
-        normal.subgroupOf combined ⊔ other.subgroupOf combined := by
-      rw [internal_whole]
-      trivial
-    obtain ⟨first, first_member, second, second_member, product⟩ :=
-      Subgroup.mem_sup_of_normal_left.mp internal_member
-    exact ⟨first.val, first_member, second.val, second_member,
-      congrArg (fun internal : combined => (internal : GroupType)) product⟩
-  · rintro ⟨first, first_member, second, second_member, rfl⟩
-    exact (normal ⊔ other).mul_mem (Subgroup.mem_sup_left first_member)
-      (Subgroup.mem_sup_right second_member)
 
 theorem fixed_points_normal_product
     (prime : ℕ) (prime_prime : prime.Prime)
@@ -198,3 +170,23 @@ theorem fixed_points_sup_of_normalizing
     Subgroup.map_subgroupOf_eq_of_le le_sup_right]
 
 end CFSG.SignalizerFunctor.Helpers
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open Subgroup
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem inf_sup_eq_sup_inf_of_le_normalizer {L T X : Subgroup G}
+    (hTL : T ≤ Subgroup.normalizer (L : Set G)) (hTX : T ≤ X) :
+    (L ⊔ T) ⊓ X = (L ⊓ X) ⊔ T := by
+  have h := inf_sup_eq_sup_inf_of_le
+    (S := T) (T := L) (U := X) hTX hTL
+  calc (L ⊔ T) ⊓ X = X ⊓ (L ⊔ T) := inf_comm _ _
+    _ = X ⊓ (T ⊔ L) := by rw [sup_comm L T]
+    _ = T ⊔ (X ⊓ L) := h
+    _ = (L ⊓ X) ⊔ T := by rw [inf_comm X L, sup_comm T (L ⊓ X)]
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22

@@ -7,14 +7,20 @@ import CFSG.LocalAnalysis.GH72.Sec4M0
 import CFSG.GroupTheory.ThompsonIndexTwo
 import CFSG.RankThree.GF2n.Tim77.Sec414Basic
 public import CFSG.LocalAnalysis.GH72.G3cFusion
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
+import CFSG.Shared.Open.LocalVocabulary_2
 
 public section
 
 namespace CFSG.GH72
 
 open Subgroup
-open CFSG.CGT.Foote81L6 (card_sup_of_le_normalizer le_normalizer_of_comm
-  mem_sup_iff_of_le_normalizer)
 
 namespace G3bFourOdd
 
@@ -52,8 +58,8 @@ theorem exists_odd_mem_normalizer_not_mem_centralizer {A : Subgroup G} (hAS : A 
     exact (sup_le_sup_right hO2 _) h
   have hTN : (𝔖.S : Subgroup G) ⊓ normalizer (A : Set G) ≤
       normalizer (centralizer (A : Set G) : Set G) := fun t ht =>
-    G4b.mem_normalizer_centralizer (mem_inf.1 ht).2
-  obtain ⟨c₀, hc₀, t, ht, he⟩ := (mem_sup_iff_of_le_normalizer hTN).1 hgi
+    mem_normalizer_centralizer_of_mem (mem_inf.1 ht).2
+  obtain ⟨c₀, hc₀, t, ht, he⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTN).1 hgi
   have hc₀z : c₀ * z = z * c₀ := (mem_centralizer_iff.1 hc₀ z hzA).symm
   have htz : t * z = z * t := mem_centralizer_singleton_iff.1 (hzS (mem_inf.1 ht).1)
   apply hcz
@@ -130,7 +136,7 @@ theorem exists_isolated (h₁ : IsKleinFour 𝔖.S₁)
     intro h
     have hcomm : ∀ a ∈ V₀, ∀ b ∈ V₁, a * b = b * a := fun a ha b hb =>
       (mem_centralizer_iff.1 (mem_inf.1 (hV₀Z ha)).2 b (mem_inf.1 (hV₁Z hb)).1).symm
-    have hcard := card_sup_of_le_normalizer (le_normalizer_of_comm hcomm) h
+    have hcard := inv_card_sup (le_normalizer_of_elementwise_commute hcomm) h
     have hle := card_le_of_le (sup_le hV₀Z hV₁Z)
     rw [hcard, hV₀4, hV₁4, Sec3Setting.center_S_card 𝔖 h₁ hzS₂ hzord hZ₂] at hle
     omega
@@ -182,24 +188,24 @@ theorem exists_mem_normalizer_not_mem_centralizer_center (h₁ : IsKleinFour �
     have h : t ∈ ((𝔖.S : Subgroup G) ⊓ centralizer (𝔖.S : Set G)) ⊓ 𝔖.S₂ :=
       mem_inf.2 ⟨htZ, hsw ▸ hw⟩
     rw [Sec3Setting.center_S_inf_S₂ 𝔖 h₁ hzS₂ hZ₂] at h
-    rcases (CFSG.Timmesfeld.Bridge.mem_zpowers_iff_of_orderOf_eq_two hzord).mp h with h' | h'
+    rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two hzord).mp h with h' | h'
     · exact ht1 h'
     · exact htz h'
   obtain ⟨s', hs', hs'1, hs's⟩ := exists_mem_kleinFour_ne h₁ hs
-  have hs's' : s' * s' = 1 := by rw [← sq]; exact sq_eq_one_of_mem_kleinFour h₁ hs'
+  have hs's' : s' * s' = 1 := by rw [← sq]; exact kleinFour_sq h₁ hs'
   set U : Subgroup G := zpowers s' ⊔ 𝔖.S₂ with hU
   have hs'S₁ : zpowers s' ≤ 𝔖.S₁ := zpowers_le.2 hs'
   have hUS : U ≤ 𝔖.S := sup_le (hs'S₁.trans 𝔖.decomp.le_left) 𝔖.decomp.le_right
   have hcomm₁ : ∀ a ∈ 𝔖.S₁, ∀ b ∈ 𝔖.S₂, a * b = b * a := fun a ha b hb => 𝔖.decomp.comm ha hb
   have hcardU : Nat.card U = 2 * Nat.card 𝔖.S₂ := by
-    rw [hU, card_sup_of_le_normalizer
-      (le_normalizer_of_comm fun a ha b hb => hcomm₁ a (hs'S₁ ha) b hb), Nat.card_zpowers,
+    rw [hU, inv_card_sup
+      (le_normalizer_of_elementwise_commute fun a ha b hb => hcomm₁ a (hs'S₁ ha) b hb), Nat.card_zpowers,
       orderOf_eq_prime (by rw [sq]; exact hs's') hs'1]
     refine eq_bot_iff.2 fun g hg => ?_
     have h : g ∈ 𝔖.S₁ ⊓ 𝔖.S₂ := mem_inf.2 ⟨hs'S₁ (mem_inf.1 hg).1, (mem_inf.1 hg).2⟩
     rwa [𝔖.decomp.inf_eq] at h
   have hcardS : Nat.card (𝔖.S : Subgroup G) = 4 * Nat.card 𝔖.S₂ := by
-    rw [← 𝔖.decomp.sup_eq, card_sup_of_le_normalizer (le_normalizer_of_comm hcomm₁)
+    rw [← 𝔖.decomp.sup_eq, inv_card_sup (le_normalizer_of_elementwise_commute hcomm₁)
       𝔖.decomp.inf_eq, h₁.card_four]
   have hUidx : U.relIndex 𝔖.S = 2 := by
     have h := relIndex_mul_card U (𝔖.S : Subgroup G)
@@ -209,12 +215,12 @@ theorem exists_mem_normalizer_not_mem_centralizer_center (h₁ : IsKleinFour �
   have htU : t ∉ U := by
     intro h
     have hsU : s ∈ U := by
-      have h' := U.mul_mem h (U.inv_mem (mem_sup_right hw : w ∈ U))
+      have h' := U.mul_mem h (U.inv_mem (Subgroup.mem_sup_right hw : w ∈ U))
       rwa [hsw, mul_inv_cancel_right] at h'
     have hsz : s ∈ zpowers s' := by
       rw [← 𝔖.decomp.sup_inf_left hs'S₁ le_rfl]
       exact mem_inf.2 ⟨hsU, hs⟩
-    rcases CFSG.CGT.Foote81L6.TStruct.eq_one_or_eq_of_mem_zpowers hs's' hsz with h' | h'
+    rcases mem_zpowers_involution hs's' hsz with h' | h'
     · exact hs1 h'
     · exact hs's h'.symm
   have ht2 : orderOf t = 2 := orderOf_eq_prime (by rw [sq]; exact htt) ht1
@@ -268,11 +274,11 @@ theorem exists_invariant_complement (h₁ : IsKleinFour 𝔖.S₁) {z u : G} (hz
   have hz1 : z ≠ 1 := fun h => by rw [h, orderOf_one] at hzord; exact absurd hzord (by norm_num)
   have hZsq := Sec3Setting.center_S_sq_eq_one 𝔖 h₁ hzS₂ hzord hZ₂
   have hZ8 : Nat.card Z = 8 := Sec3Setting.center_S_card 𝔖 h₁ hzS₂ hzord hZ₂
-  have hP : CFSG.Open.IsElemAbelian 2 Z := CFSG.CGT.Foote81L6.TStruct.isElemAbelian_two_iff.2 hZsq
+  have hP : CFSG.Open.IsElemAbelian 2 Z := KC.G2Three.Sec1T3.isElemAbelian_iff_sq.2 hZsq
   have huZ : ∀ y ∈ Z, u * y * u⁻¹ ∈ Z := by
     intro y hy
     refine mem_inf.2 ⟨(mem_normalizer_iff.1 huN y).1 (mem_inf.1 hy).1, ?_⟩
-    exact (mem_normalizer_iff.1 (G4b.mem_normalizer_centralizer huN) y).1 (mem_inf.1 hy).2
+    exact (mem_normalizer_iff.1 (mem_normalizer_centralizer_of_mem huN) y).1 (mem_inf.1 hy).2
   obtain ⟨Cs, D, hCP, hDP, hCiff, hDinv, hCD, hDfix, hdec⟩ :=
     CFSG.RankThree.GF2n.Tim77.sec414_elemAbelian_decomp hP hodd huZ
   have hzZ : z ∈ Z := mem_inf.2 ⟨𝔖.decomp.le_right hzS₂,
@@ -284,11 +290,11 @@ theorem exists_invariant_complement (h₁ : IsKleinFour 𝔖.S₁) {z u : G} (hz
   have hZeq : Cs ⊔ D = Z := by
     refine le_antisymm (sup_le hCP hDP) fun y hy => ?_
     obtain ⟨c, hc, d, hd, rfl, -⟩ := hdec y hy
-    exact mul_mem (mem_sup_left hc) (mem_sup_right hd)
+    exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right hd)
   have hcommZ : ∀ a ∈ Cs, ∀ b ∈ D, a * b = b * a := fun a ha b hb =>
     mem_centralizer_iff.1 (mem_inf.1 (hDP hb)).2 a (mem_inf.1 (hCP ha)).1
   have hcard : Nat.card Cs * Nat.card D = 8 := by
-    rw [← hZ8, ← hZeq, card_sup_of_le_normalizer (le_normalizer_of_comm hcommZ) hCDb]
+    rw [← hZ8, ← hZeq, inv_card_sup (le_normalizer_of_elementwise_commute hcommZ) hCDb]
   have hC2 : Nat.card Cs = 2 := by
     have hdvd : Nat.card Cs ∣ 8 := ⟨_, hcard.symm⟩
     have hC1 : Nat.card Cs ≠ 1 := fun h => hz1 (by
@@ -309,7 +315,7 @@ theorem exists_invariant_complement (h₁ : IsKleinFour 𝔖.S₁) {z u : G} (hz
       have hzp : zpowers d = D := eq_of_le_of_card_ge (zpowers_le.2 hd)
         (by rw [hD2, Nat.card_zpowers, orderOf_eq_prime (by rw [sq]; exact hdd) hd1'])
       have hud : u * d * u⁻¹ ∈ zpowers d := hzp ▸ hDinv d hd
-      rcases CFSG.CGT.Foote81L6.TStruct.eq_one_or_eq_of_mem_zpowers hdd hud with h | h
+      rcases mem_zpowers_involution hdd hud with h | h
       · exact hd1' (by
           calc d = u⁻¹ * (u * d * u⁻¹) * u := by group
             _ = 1 := by rw [h]; group)
@@ -333,7 +339,7 @@ theorem exists_invariant_complement (h₁ : IsKleinFour 𝔖.S₁) {z u : G} (hz
     have hmap : D.map (MulAut.conj u).toMonoidHom ≤ D := by
       rintro _ ⟨d, hd, rfl⟩
       exact hDinv d hd
-    rw [G4b.mem_normalizer_iff_map_conj_eq']
+    rw [mem_normalizer_iff_map]
     exact eq_of_le_of_card_ge hmap (by rw [card_map_of_injective (MulAut.conj u).injective])
   ·
     intro hC

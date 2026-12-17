@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeFibreTrans
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeFibreIndep
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeIWChoice
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -20,7 +22,7 @@ theorem nine3_dbar_sq (hc : Nine3Choice V T A K S X p g x) {d : Nine3Hbar V K}
   rw [← hd_eq]
   obtain ⟨g, rfl, -, -⟩ := mem_omegaSet.mp hU.1
   have hsq : (u : G) * (u : G) = 1 := by
-    have h := (isElemAbelian_conjSubgroup' hc.core.hyp7.1 g).2 (u : G) hu
+    have h := (Quasithin.conjSubgroup_isElemAbelian hc.core.hyp7.1 g).2 (u : G) hu
     simpa [pow_two] using h
   have hsqH : (u * u : ↥(nineH V K)) = 1 := Subtype.ext (by simpa using hsq)
   rw [← QuotientGroup.mk_mul, hsqH, QuotientGroup.mk_one]
@@ -83,14 +85,6 @@ theorem nine3_dbar_refl (hc : Nine3Choice V T A K S X p g x) (hρ : Nine3FibreAc
   obtain ⟨c, hc⟩ := nine3_exists_fib hc hρ hU
   exact ⟨c, by rw [← hd_eq]; exact (nine3_mk_mem_dbar hU hρ.le_ker hc hu huR).2⟩
 
-private lemma nine3_two_ne_zero_frame {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    (2 : ZMod p) ≠ 0 := by
-  intro hc
-  have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp hc
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h2
-  · exact hp.ne_one h1
-  · exact hp2 h2
-
 private lemma nine3_zmodRefl_conj_frame (p : ℕ) (s a : ZMod p) :
     zmodRefl p s * zmodRefl p a * zmodRefl p s = zmodRefl p (2 * s - a) := by
   ext i
@@ -107,7 +101,7 @@ private theorem nine3_exists_notMem_pCoreOf_of_mem_omegaIn (hc : Nine3Choice V T
       intro x hx
       by_contra hxR
       exact hcon ⟨x, hx, hxR⟩
-    have hrel := nine3_relIndex_of_mem_omegaIn hc hU
+    have hrel := nine3_relIndex_of_mem_omega hc hU
     have hinf : U ⊓ pCoreOf 2 K = U := inf_eq_left.mpr hle
     rw [hinf, Subgroup.relIndex_self] at hrel
     omega
@@ -339,7 +333,7 @@ theorem nine3_fibreIndep (hc : Nine3Choice V T A K S X p g x) (hI : Nine3IFacts 
   · rw [hc0] at hmem
     exact hzero l hl hne hmem
   · have h2ne : (2 : ZMod p) ≠ 0 :=
-      nine3_two_ne_zero_frame hc.core.hyp.base.prime hc.core.hyp.base.odd
+      two_ne_zero_zmod hc.core.hyp.base.prime hc.core.hyp.base.odd
     have h2c : (2 : ZMod p) * (c / (2 : ZMod p)) = c := by
       rw [div_eq_mul_inv, ← mul_assoc, mul_comm (2 : ZMod p) c, mul_assoc,
         mul_inv_cancel₀ h2ne, mul_one]

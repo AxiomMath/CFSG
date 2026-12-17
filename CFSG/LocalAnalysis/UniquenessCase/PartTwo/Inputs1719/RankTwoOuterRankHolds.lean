@@ -42,7 +42,7 @@ theorem k_RankTwoOuterRank_of
     rw [hEcard] at h1
     exact (dvd_pow_self r two_ne_zero).trans h1
   have hle : L ≤ Opp r M :=
-    (TwelveTwentyThree.le_conjClosure M L).trans (conjClosure_le_opp hL hs hr hr2 hdvd)
+    (UC22.InS3.Campbell340.le_conjClosure_self M L).trans (conjClosure_le_opp hL hs hr hr2 hdvd)
   obtain ⟨x, hxM, hxL, k, hk⟩ := CFSG.LocalAnalysis.RankThreeUC.S15.exists_pElement_not_mem r M L
     fun h => hne (le_antisymm hle h)
   obtain ⟨e⟩ := s13_bar_equiv hL
@@ -107,10 +107,10 @@ theorem k_RankTwoOuterRank_holds : S17.K_RankTwoOuterRank :=
     (fun X _ _ n h hq => by
       rcases h with h | h | h
       · have := CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h
-        exact UC22.uc22p21k_center_eq_bot hq
+        exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
       · have := CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h
-        exact UC22.uc22p21k_center_eq_bot hq
-      · exact S17.center_eq_bot_of_lieModel_g2 h)
+        exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
+      · exact ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.center_eq_bot_of_lieModel_g2 h)
     (fun X _ _ n r h hr hr5 hrn => by
       rcases h with h | h | h
       · exact outerRSplit_two_of_u4 h hr hr5 hrn

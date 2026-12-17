@@ -4,6 +4,10 @@ public import CFSG.GH74.KGroups.TwoM12Inner
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverExternalOuter
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasBActionKernel
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44EndSix
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -12,29 +16,6 @@ open Subgroup CFSG.Blueprint CFSG.ComponentClassification CFSG.ComponentClassifi
 open scoped commutatorElement
 
 namespace CFSG.GH74.GLS.C3.Layer1.Thm1L32.M12O
-
-theorem exists_mul_of_mem_sup_of_commute {G : Type*} [Group G] {A B : Subgroup G}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-        refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-        calc a₁ * b₁ * (a₂ * b₂) = a₁ * (b₁ * a₂) * b₂ := by group
-          _ = a₁ * (a₂ * b₁) * b₂ := by rw [← hAB a₂ ha₂ b₁ hb₁]
-          _ = a₁ * a₂ * (b₁ * b₂) := by group
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by group⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have := hAB a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)
-        calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-          _ = a⁻¹ * b⁻¹ := this.symm }
-  have hle : A ⊔ B ≤ S :=
-    sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by group⟩)
-      (fun b hb => ⟨1, A.one_mem, b, hb, by group⟩)
-  exact hle hx
 
 theorem eq_fixedD_of_perfect
     {R : Subgroup NativeSporadic.M12} (hRD : R ≤ fixedD) (hR : ⁅R, R⁆ = R) (hne : R ≠ ⊥) :
@@ -71,11 +52,6 @@ theorem eq_fixedD_of_perfect
   exact Subgroup.eq_of_le_of_card_ge hRD (by omega)
 
 
-theorem mul_conj_mul_inv' {G : Type*} [Group G] (φ : MulAut G) (k : G) :
-    φ * MulAut.conj k * φ⁻¹ = MulAut.conj (φ k) := by
-  ext a
-  simp [MulAut.conj_apply]
-
 theorem aut_commuting_with_outer
     {α γ : MulAut NativeSporadic.M12} {a : NativeSporadic.M12}
     (ha : α = MulAut.conj a * beta * (MulAut.conj a)⁻¹) (hγ : γ * α = α * γ) :
@@ -94,7 +70,7 @@ theorem aut_commuting_with_outer
   ·
     rw [hx] at hcomm
     have h1 : MulAut.conj (beta x) = MulAut.conj x := by
-      rw [← mul_conj_mul_inv']
+      rw [← Fischer.mul_conj_mul_inv]
       calc beta * MulAut.conj x * beta⁻¹ = (MulAut.conj x * beta) * beta⁻¹ := by rw [hcomm]
         _ = MulAut.conj x := by group
     have hxβ : beta x = x := conj_injective h1
@@ -106,7 +82,7 @@ theorem aut_commuting_with_outer
   ·
     rw [hx] at hcomm
     have h1 : MulAut.conj (beta x) = MulAut.conj x := by
-      rw [← mul_conj_mul_inv', hbinv]
+      rw [← Fischer.mul_conj_mul_inv, hbinv]
       calc beta * MulAut.conj x * beta = beta * (MulAut.conj x * beta) := by group
         _ = (MulAut.conj x * beta) * beta := hcomm.symm
         _ = MulAut.conj x * (beta * beta) := by group
@@ -135,7 +111,7 @@ theorem decomp_fixSub
     intro u hu b hb
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
     exact ((Commute.zpow_left (show Commute elemZ b from hzc b hb) k)).eq
-  obtain ⟨zz, hzz, d, hd, rfl⟩ := exists_mul_of_mem_sup_of_commute hAB hx
+  obtain ⟨zz, hzz, d, hd, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAB hx
   refine ⟨MulAut.conj a zz, ?_, MulAut.conj a d, ⟨d, hd, rfl⟩, by simp [map_mul]⟩
   rintro _ ⟨d', hd', rfl⟩
   have := hAB zz hzz d' hd'
@@ -301,15 +277,6 @@ theorem core
   calc g * p * g⁻¹ = d * (d⁻¹ * (g * p * g⁻¹) * d) * d⁻¹ := by group
     _ = d * p * d⁻¹ := by rw [h3]
 
-
-theorem mem_normalizer_of_forall {Z : Type} [Group Z] [Finite Z] (L : Subgroup Z) (g : Z)
-    (hg : ∀ l ∈ L, g * l * g⁻¹ ∈ L) : g ∈ normalizer (L : Set Z) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hle : L.map (MulAut.conj g).toMonoidHom ≤ L := by
-    rintro _ ⟨l, hl, rfl⟩
-    exact hg l hl
-  exact Subgroup.eq_of_le_of_card_ge hle
-    (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
 
 end CFSG.GH74.GLS.C3.Layer1.Thm1L32.M12O
 

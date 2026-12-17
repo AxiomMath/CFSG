@@ -10,7 +10,6 @@ public section
 namespace CFSG.LocalAnalysis.UniquenessCase.UC22.InS3
 
 open CFSG.Assembly.LowTwoRank TauCeti
-open CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankCls (statedClassical_of_lieModel)
 
 theorem k331c_two_ne_zero {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hf : f ≠ 0) (hK : Nat.card K = p ^ f) : (2 : K) ≠ 0 := by
@@ -41,7 +40,7 @@ theorem k331Idx_A_odd {r : ℕ} {q : PrimePower} (hv : (LieTypeIndex.A r q).Vali
     (hp : q.p ≠ 2) : K331Idx (.lie ⟨.A r q, hv⟩) := by
   intro L _ _ _ _ ⟨e⟩
   have hmodel : StatedClassicalModel L .PSL (r + 1) q.p q.exponent :=
-    statedClassical_of_lieModel (by omega) (CFSG.Models.lieModel_A r q hv e)
+    RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by omega) (CFSG.Models.lieModel_A r q hv e)
   obtain ⟨⟨hpp, hf, -⟩, K, _, _, hK, ⟨eK⟩⟩ := hmodel
   exact k331At_of_proj (k331c_two_ne_zero hpp hp (by omega) hK)
     (by rw [Fintype.card_fin]; omega) eK
@@ -54,7 +53,7 @@ theorem k331Idx_twistedA_odd {r : ℕ} {q : PrimePower} (hv : (LieTypeIndex.twis
   have hf : ValidLieTypeIndex.fieldExponent ⟨.twistedA r q, hv⟩ = q.exponent :=
     LieTypeIndex.fieldExponent_twistedA r q
   have hmodel : StatedClassicalModel L .PSU (r + 1) q.p q.exponent := by
-    have := statedClassical_of_lieModel (by omega) (CFSG.Models.lieModel_twistedA r q hv e)
+    have := RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by omega) (CFSG.Models.lieModel_twistedA r q hv e)
     rwa [hc, hf] at this
   obtain ⟨⟨hpp, hf1, -⟩, K, _, _, hK, ⟨eK⟩⟩ := hmodel
   refine k331At_of_proj (k331c_two_ne_zero hpp hp (f := q.exponent * 2) (by omega) ?_)
@@ -65,17 +64,17 @@ theorem k331Idx_B_two {q : PrimePower} (hv : (LieTypeIndex.B 2 q).Valid) (hp : q
     K331Idx (.lie ⟨.B 2 q, hv⟩) := by
   intro L _ _ _ _ ⟨e⟩
   rcases CFSG.Models.lieModel_B 2 q hv e with hm | hm
-  · obtain ⟨⟨hpp, hf, -⟩, K, _, _, hK, ⟨eK⟩⟩ := statedClassical_of_lieModel (by omega) hm
+  · obtain ⟨⟨hpp, hf, -⟩, K, _, _, hK, ⟨eK⟩⟩ := RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by omega) hm
     exact k331At_of_proj (k331c_two_ne_zero hpp hp (by omega) hK)
       (by rw [Fintype.card_sum, Fintype.card_fin]; omega) eK
-  · obtain ⟨⟨-, -, hn, -⟩, -⟩ := statedClassical_of_lieModel (by omega) hm
+  · obtain ⟨⟨-, -, hn, -⟩, -⟩ := RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by omega) hm
     omega
 
 theorem k331Idx_A_one_even {q : PrimePower} (hv : (LieTypeIndex.A 1 q).Valid) (hp : q.p = 2) :
     K331Idx (.lie ⟨.A 1 q, hv⟩) := by
   intro L _ _ _ h3 ⟨e⟩
   have hmodel : StatedClassicalModel L .PSL (1 + 1) q.p q.exponent :=
-    statedClassical_of_lieModel (by omega) (CFSG.Models.lieModel_A 1 q hv e)
+    RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by omega) (CFSG.Models.lieModel_A 1 q hv e)
   by_cases hf3 : 3 ≤ q.exponent
   · obtain ⟨-, K, _, _, hK, ⟨eK⟩⟩ := hmodel
     rw [hp] at hK

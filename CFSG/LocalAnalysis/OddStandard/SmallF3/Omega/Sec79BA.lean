@@ -15,16 +15,12 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-theorem odd_card_oddCoreIn [Finite G] (K : Subgroup G) : Odd (Nat.card (oddCoreIn K)) := by
-  rw [oddCoreIn, CFSG.inSubgroup, Subgroup.card_map_of_injective K.subtype_injective]
-  exact CFSG.ABGLocalTools.odd_card_oddCore
-
 theorem odd_orderOf_of_mem_oddCoreIn [Finite G] {K : Subgroup G} {x : G}
     (hx : x ∈ oddCoreIn K) : Odd (orderOf x) := by
   rw [oddCoreIn, CFSG.inSubgroup, Subgroup.mem_map] at hx
   obtain ⟨y, hy, hyx⟩ := hx
   have hdvd : orderOf y ∣ Nat.card (CFSG.oddCore ↥K) := Subgroup.orderOf_dvd_natCard _ hy
-  have hodd : Odd (Nat.card (CFSG.oddCore ↥K)) := CFSG.ABGLocalTools.odd_card_oddCore
+  have hodd : Odd (Nat.card (CFSG.oddCore ↥K)) := GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hxy : orderOf x = orderOf y := by
     rw [← hyx]
     exact Subgroup.orderOf_coe y
@@ -39,7 +35,7 @@ theorem le_oddCoreIn_of_normal [Finite G] {K N : Subgroup G} (hNK : N ≤ K)
   have hcard : Nat.card (N.subgroupOf K) = Nat.card N :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNK).toEquiv
   have hodd' : Odd (Nat.card (N.subgroupOf K)) := by rw [hcard]; exact hodd
-  exact CFSG.ABGLocalTools.le_oddCore_of_normal hN hodd' (Subgroup.mem_subgroupOf.mpr hx)
+  exact ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hN hodd' (Subgroup.mem_subgroupOf.mpr hx)
 
 theorem oddCoreIn_normal [Finite G] (K : Subgroup G) :
     oddCoreIn K ≤ K ∧ ((oddCoreIn K).subgroupOf K).Normal := by
@@ -64,7 +60,7 @@ theorem conj_mem_oddCoreIn [Finite G] {K : Subgroup G} {n : G} (hn : n ∈ norma
     exact (Subgroup.mem_normalizer_iff.mp hn z).mp ((oddCoreIn_normal K).1 hz)
   have hoddN : Odd (Nat.card N) := by
     rw [hN, Subgroup.card_map_of_injective (MulAut.conj n).injective]
-    exact odd_card_oddCoreIn K
+    exact s888GT3_odd_card_oddCoreIn K
   have hNnorm : (N.subgroupOf K).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hNK]
     intro a b ha hb
@@ -84,7 +80,7 @@ theorem oddCoreIn_le_of_normal [Finite G] {K M : Subgroup G} (hKM : K ≤ M)
     (hK : (K.subgroupOf M).Normal) : oddCoreIn K ≤ oddCoreIn M := by
   have hMn : M ≤ normalizer (K : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKM).mp hK
-  apply le_oddCoreIn_of_normal ((oddCoreIn_normal K).1.trans hKM) _ (odd_card_oddCoreIn K)
+  apply le_oddCoreIn_of_normal ((oddCoreIn_normal K).1.trans hKM) _ (s888GT3_odd_card_oddCoreIn K)
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer ((oddCoreIn_normal K).1.trans hKM)]
   intro m hm
   rw [Subgroup.mem_normalizer_iff]

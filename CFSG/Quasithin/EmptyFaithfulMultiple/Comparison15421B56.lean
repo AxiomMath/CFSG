@@ -4,6 +4,10 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.Comparison15421Glue
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.EmptyFaithfulMultiple.FFLinear
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -73,7 +77,7 @@ theorem isQuotientOfSQTKCat_autI (hI : CFSG.SectionRank.IsSQTKCat ↥I) :
 include hIV hC in
 theorem b53Hyp_ffJ (hI : CFSG.SectionRank.IsSQTKCat ↥I) : B53Hyp (ffJ (autI hV I)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hJX := FFL.ffJ_le (autI hV I)
+  have hJX := Bridge.TypeList.ffJ_le_self (autI hV I)
   refine ⟨?_, (FFL.ffJ_ffJ _).symm, ?_⟩
   · rw [eq_bot_iff, ← pCoreOf_autI_eq_bot hV hIV hC]
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
@@ -91,25 +95,25 @@ theorem two_dvd_card_statedSL_two (K : Type) [Field K] [Finite K] [CharP K 2] :
     2 ∣ Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 K) := by
   have : Fintype K := Fintype.ofFinite K
   rw [FFL.card_statedSL_two]
-  exact Dvd.dvd.mul_right ((CharP.cast_eq_zero_iff K 2 _).mp (FiniteField.cast_card_eq_zero K)) _
+  exact Dvd.dvd.mul_right ((CharP.cast_eq_zero_iff K 2 _).mp (Nat.cast_card_eq_zero K)) _
 
 theorem two_dvd_card_statedSL_three (K : Type) [Field K] [Finite K] [CharP K 2] :
     2 ∣ Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 K) := by
   have : Fintype K := Fintype.ofFinite K
-  rw [FFL.card_statedSL_three]
+  rw [B5.card_statedSL_three_eq]
   refine Dvd.dvd.mul_right (Dvd.dvd.mul_right (dvd_pow ?_ (by norm_num)) _) _
-  exact (CharP.cast_eq_zero_iff K 2 _).mp (FiniteField.cast_card_eq_zero K)
+  exact (CharP.cast_eq_zero_iff K 2 _).mp (Nat.cast_card_eq_zero K)
 
 theorem two_dvd_card_of_factorList {W : Type} [CommGroup W] {H : Subgroup (MulAut W)}
     (h : B56FactorList ↥H) : 2 ∣ Nat.card ↥H := by
   rcases h with ⟨n, K, _, _, -, hK, ⟨e⟩⟩ | he | ⟨m, K, _, _, -, -, hK, ⟨e⟩⟩
-  · have := FFL.charP_two_of_card hK
+  · have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     rw [Nat.card_congr e.toEquiv]
     exact two_dvd_card_statedSL_two K
   · obtain ⟨e⟩ := he
     rw [Nat.card_congr e.toEquiv, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
     decide
-  · have := FFL.charP_two_of_card hK
+  · have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     rw [Nat.card_congr e.toEquiv]
     exact two_dvd_card_statedSL_three K
 
@@ -151,10 +155,6 @@ theorem false_of_commute_even {K : Subgroup ↥(autI hV I)} (hK : CFSG.IsCompone
   · rw [← Subgroup.coe_pow, hx2, Subgroup.coe_one]
   · exact fun h0 => hx1 (Subtype.ext h0)
 
-theorem card_subgroupOf {Y : Type} [Group Y] {X H : Subgroup Y} (hHX : H ≤ X) :
-    Nat.card ↥(H.subgroupOf X) = Nat.card ↥H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHX).toEquiv
-
 include hIV hC hI ham hF618 hA htr in
 theorem le_ffJ_of_isComponent (hFF : IsFFModule (autI hV I)) {K : Subgroup ↥(autI hV I)}
     (hK : CFSG.IsComponent K) : K ≤ (ffJ (autI hV I)).subgroupOf (autI hV I) := by
@@ -185,7 +185,7 @@ theorem b51Part1_of_isComponent (h56 : AsB56) (hFF : IsFFModule (autI hV I))
     {K : Subgroup ↥(autI hV I)} (hK : CFSG.IsComponent K) :
     CFSG.IsQuasisimple ↥(quasithinGenFitting (ffJ (autI hV I))) ∧
       B51Part1 (ffJ (autI hV I)) (quasithinGenFitting (ffJ (autI hV I))) := by
-  have hJX : (ffJ (autI hV I)) ≤ (autI hV I) := FFL.ffJ_le (autI hV I)
+  have hJX : (ffJ (autI hV I)) ≤ (autI hV I) := Bridge.TypeList.ffJ_le_self (autI hV I)
   have hXJ : (autI hV I) ≤ Subgroup.normalizer ((ffJ (autI hV I)) : Set (MulAut (IntMod V hV))) :=
     FFL.le_normalizer_ffJ (autI hV I)
   have hKJ := le_ffJ_of_isComponent hV hIV hC hI htr ham hF618 hA hFF hK
@@ -205,14 +205,14 @@ theorem b51Part1_of_isComponent (h56 : AsB56) (hFF : IsFFModule (autI hV I))
     have hJ₁J : J₁ ≤ (ffJ (autI hV I)) := hsup ▸ le_sup_left
     have hJ₂J : J₂ ≤ (ffJ (autI hV I)) := hsup ▸ le_sup_right
     have hN₁ : (ffJ (autI hV I)) ≤ Subgroup.normalizer (J₁ : Set (MulAut (IntMod V hV))) :=
-      hsup.symm.le.trans (FFL.sup_le_normalizer hcomm)
+      hsup.symm.le.trans (sup_le_normalizer_GA1 hcomm)
     rcases le_or_commute_subgroupOf hK hXJ hJ₁J hN₁ with hle | hc
     · refine false_of_commute_even hV hIV hC hI htr ham hF618 hA hK
-        (H := J₂.subgroupOf (autI hV I)) (by rwa [card_subgroupOf (hJ₂J.trans hJX)]) ?_
+        (H := J₂.subgroupOf (autI hV I)) (by rwa [toAConfig_aux_card (hJ₂J.trans hJX)]) ?_
       intro k hk h hh
       exact Subtype.ext (hcomm _ (hle hk) _ hh)
     · exact false_of_commute_even hV hIV hC hI htr ham hF618 hA hK
-        (H := J₁.subgroupOf (autI hV I)) (by rwa [card_subgroupOf (hJ₁J.trans hJX)]) hc
+        (H := J₁.subgroupOf (autI hV I)) (by rwa [toAConfig_aux_card (hJ₁J.trans hJX)]) hc
   rcases h56 (IntMod V hV) hV2 (ffJ (autI hV I)) hJ1 hB53 with ⟨hqF, ⟨h1, -⟩, -⟩ | h2 | h3 | h4 | h5
   · exact ⟨hqF, h1⟩
   ·
@@ -242,26 +242,26 @@ theorem b51Part1_of_isComponent (h56 : AsB56) (hFF : IsFFModule (autI hV I))
     have hJ₂J : J₂ ≤ (ffJ (autI hV I)) := hG ▸ le_sup_right.trans le_sup_left
     have hN₁ : (ffJ (autI hV I)) ≤ Subgroup.normalizer (J₁ : Set (MulAut (IntMod V hV))) := by
       rw [hG]
-      refine sup_le (FFL.sup_le_normalizer hcomm) ?_
+      refine sup_le (sup_le_normalizer_GA1 hcomm) ?_
       rw [Subgroup.zpowers_le]
       exact ht₁
     have hN₂ : (ffJ (autI hV I)) ≤ Subgroup.normalizer (J₂ : Set (MulAut (IntMod V hV))) := by
       rw [hG]
-      refine sup_le ((sup_comm J₁ J₂).le.trans (FFL.sup_le_normalizer hcomm')) ?_
+      refine sup_le ((sup_comm J₁ J₂).le.trans (sup_le_normalizer_GA1 hcomm')) ?_
       rw [Subgroup.zpowers_le]
       exact ht₂
     have hK₂ : ∀ k ∈ K, ∀ n ∈ J₂.subgroupOf (autI hV I), k * n = n * k := by
       rcases le_or_commute_subgroupOf hK hXJ hJ₂J hN₂ with hle | hc
       · exfalso
         have h3 : Nat.card ↥K ∣ 3 := by
-          rw [← hc3, ← card_subgroupOf (hJ₂J.trans hJX)]
+          rw [← hc3, ← toAConfig_aux_card (hJ₂J.trans hJX)]
           exact Subgroup.card_dvd_of_le hle
         have h2 := two_dvd_card_of_isQuasisimple hK.1
         have := Nat.dvd_trans h2 h3
         omega
       · exact hc
     have hc6 : Nat.card ↥J₁ = 360 := by
-      rw [Nat.card_congr e₁.toEquiv, FFL.card_alt (by norm_num)]
+      rw [Nat.card_congr e₁.toEquiv, card_altGroup (by norm_num)]
       decide
     rcases le_or_commute_subgroupOf hK hXJ hJ₁J hN₁ with hle | hc
     ·
@@ -288,7 +288,7 @@ theorem b51Part1_of_isComponent (h56 : AsB56) (hFF : IsFFModule (autI hV I))
       have eK : ↥K ≃* ↥(alternatingGroup (Fin 6)) := (MulEquiv.subgroupCongr hKeq).trans e₁'
       have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
       obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := ↥(J₂.subgroupOf (autI hV I))) 3
-        (by rw [card_subgroupOf (hJ₂J.trans hJX), hc3])
+        (by rw [toAConfig_aux_card (hJ₂J.trans hJX), hc3])
       refine false_of_commute_cube hV hIV hC hI htr ham hF618 hA hK eK (y := (y : ↥(autI hV I)))
         ?_ ?_ (fun k hk => hK₂ k hk y y.2)
       · rw [← Subgroup.coe_pow, ← hy, pow_orderOf_eq_one, Subgroup.coe_one]
@@ -297,7 +297,7 @@ theorem b51Part1_of_isComponent (h56 : AsB56) (hFF : IsFFModule (autI hV I))
         rw [this, orderOf_one] at hy
         omega
     · exact false_of_commute_even hV hIV hC hI htr ham hF618 hA hK
-        (H := J₁.subgroupOf (autI hV I)) (by rw [card_subgroupOf (hJ₁J.trans hJX), hc6]; decide) hc
+        (H := J₁.subgroupOf (autI hV I)) (by rw [toAConfig_aux_card (hJ₁J.trans hJX), hc6]; decide) hc
   ·
     exfalso
     obtain ⟨J₁, J₂, hsup, -, hcomm, -, ⟨e₁⟩, -, -, h₂⟩ := h5
@@ -308,8 +308,8 @@ theorem b51Part1_of_isComponent (h56 : AsB56) (hFF : IsFFModule (autI hV I))
       rcases h₂ with ⟨⟨e₂⟩, -⟩ | ⟨n, F, _, _, hF, π, hπ⟩
       · rw [Nat.card_congr e₂.toEquiv]
         exact two_dvd_card_statedSL_three (ZMod 2)
-      · have := FFL.charP_two_of_card hF
-        have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+      · have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
+        have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
         rw [← Nat.card_congr (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).toEquiv]
         exact two_dvd_card_statedSL_two F
     exact hpair J₁ J₂ hsup hcomm h₁ h₂'

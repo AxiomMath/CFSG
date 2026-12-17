@@ -122,7 +122,7 @@ theorem exists_conj_primeFormFieldHom_of_not_inner {ℓ f N p : ℕ} {K : Type} 
   have hx1 : x ≠ 1 := fun h1 => hxD (h1 ▸ one_mem _)
   have hxord : orderOf x = p := orderOf_eq_prime hxp hx1
   obtain ⟨hpf, -, -, -, -, M, hM⟩ :=
-    unitary_prime_semilinear_field_descent' h hN hne hp hp2 x hxord
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hN hne hp hp2 x hxord
       (primeFormFieldFactor h (isPrimeFormGram_one (n := N)) hN hne x) rfl hσord
   set σ := primeFormFieldFactor h (isPrimeFormGram_one (n := N)) hN hne x with hσdef
   have hJp : p ∣ Nat.card (primeSubfieldPSU h hp hp2 hσord N).range :=

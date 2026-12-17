@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergCCSeriesCoset
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -44,7 +46,7 @@ theorem sectionRightConj_sectionRightConj {G : Type*} [Group G] {K L : Subgroup 
     (hL : g ∈ normalizer (L : Set G)) (hg : g * g = 1) (q : K ⧸ L.subgroupOf K) :
     sectionRightConj hK hL (sectionRightConj hK hL q) = q := by
   obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective q
-  let k' : K := ⟨g⁻¹ * k * g, inv_mul_mul_mem_of_mem_normalizer hK k.2⟩
+  let k' : K := ⟨g⁻¹ * k * g, Quasithin.Asc94.conj_mem_of_normalizer hK k.2⟩
   rw [sectionRightConj_mk hK hL k k' rfl, sectionRightConj_mk hK hL k' k ?_]
   have hginv : g⁻¹ = g := inv_eq_of_mul_eq_one_right hg
   change (k : G) = g⁻¹ * (g⁻¹ * k * g) * g
@@ -122,7 +124,7 @@ theorem involution_coset_eq_conj_orbit_of_card_sq {G : Type*} [Group G] [Finite 
     exact hconj w hw hx2
   · rintro ⟨w, hw, rfl⟩
     refine ⟨⟨a⁻¹ * w⁻¹ * a * w,
-      W.mul_mem (inv_mul_mul_mem_of_mem_normalizer haW (W.inv_mem hw)) hw, by group⟩, ?_⟩
+      W.mul_mem (Quasithin.Asc94.conj_mem_of_normalizer haW (W.inv_mem hw)) hw, by group⟩, ?_⟩
     have h := MulEquiv.orderOf_eq (MulAut.conj w⁻¹) a
     rw [MulAut.conj_apply, inv_inv] at h
     rw [h, ha]

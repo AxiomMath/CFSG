@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.SEITZ8.D4Fin
 public import CFSG.RankThree.PartOne.SEITZ8.D4Field
 import CFSG.RankThree.PartOne.SEITZ8.D4Order
 public import CFSG.RankThree.PartOne.SEITZ2.D4Outer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -61,17 +63,6 @@ theorem coe_eGamma {σ : K →+* K}
   exact h2
 
 end Bridge
-
-theorem map_conj_eq_of_mem {G : Type*} [Group G] {A : Subgroup G} {g : G} (hg : g ∈ A) :
-    A.map (MulAut.conj g).toMonoidHom = A := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [MulAut.conj_apply] using A.mul_mem (A.mul_mem hg hx) (A.inv_mem hg)
-  · intro hy
-    refine ⟨g⁻¹ * y * g, A.mul_mem (A.mul_mem (A.inv_mem hg) hy) hg, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
 
 section Pair
 
@@ -155,7 +146,7 @@ theorem pair_big {f0 p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hf0 : 2 ≤ f0)
       hσq := hσq
       stab := stab_of_bridge σ δ hC0 }
   have hg : eGamma hC0 g ∉ Rg σ.toRingHom δ.toRingHom := fun h =>
-    hne (map_conj_eq_of_mem ((mem_fixedSubgroup_iff σ δ hC0 g).2 h))
+    hne (map_conj_self_of_mem ((mem_fixedSubgroup_iff σ δ hC0 g).2 h))
   exact closure_transport (eGamma hC0) _ _ (mem_fixedSubgroup_iff σ δ hC0) g
     (closure_eq_top S (eGamma hC0 g) hg)
 
@@ -200,7 +191,7 @@ theorem subfieldPairD4_of_two (h2 : SubfieldPairD4Two) : SubfieldPairD4 := by
   obtain ⟨δc, hδcdef⟩ : ∃ δc, φ ^ (3 * f') = δc := ⟨_, rfl⟩
   have hδc : ∀ c, δc c = c ^ 2 ^ (3 * f') := fun c => by
     rw [← hδcdef]
-    exact ringAut_pow_apply_of_frobenius hφ _ c
+    exact pow_apply_eq_pow_of_frobenius hφ _ c
   have hδcord : orderOf δc = p := by
     rw [← hδcdef, orderOf_pow_of_dvd (by omega) (by rw [hφord, hff']; exact ⟨p, by ring⟩),
       hφord, hff', show 3 * (p * f') = 3 * f' * p by ring, Nat.mul_div_cancel_left p (by omega)]

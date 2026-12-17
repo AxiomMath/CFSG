@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.StationaryConfinementInverted
 public import CFSG.CharacterTheory.Semidihedral.PrimeOrderCyclicConfinementLift
 public import CFSG.CharacterTheory.Semidihedral.StationaryLayerCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -57,8 +58,8 @@ theorem inverted_prime_order_normalizer_le
   have hVz : V ≤ Subgroup.normalizer (Subgroup.zpowers u : Set G) := by
     rw [hVdef, Subgroup.closure_le]
     rintro x (rfl | rfl)
-    · exact mem_normalizer_zpowers_of_commute htu
-    · exact mem_normalizer_zpowers_of_conj (Or.inr hsu)
+    · exact normalizer_zpowers_of_commute htu
+    · exact ComponentClassification.AS81.HeCompl.mem_normalizer_zpowers_of_conj (Or.inr hsu)
   have hVQ : V ≤ Subgroup.normalizer ((Q : Subgroup Na).map Na.subtype : Set G) := by
     rw [hQ]
     exact hVP
@@ -136,12 +137,12 @@ theorem fixed_supplied_prime_order_normalizer_le
   have hVu : V ≤ Hu := by
     rw [hVdef, Subgroup.closure_le]
     rintro x (rfl | rfl)
-    · exact mem_normalizer_zpowers_of_commute htu
-    · exact mem_normalizer_zpowers_of_conj (Or.inl hsu)
+    · exact normalizer_zpowers_of_commute htu
+    · exact ComponentClassification.AS81.HeCompl.mem_normalizer_zpowers_of_conj (Or.inl hsu)
   obtain ⟨hJN, hJimage, hJY, -⟩ := localCentralizingLayer_facts n hn S0 f0 hG t s ht hnonab
     hcentral hnc p f hp hpodd hf hq.le hmodel hcov
   have hJH : (localCentralizingLayer t).map (C t).subtype ≤ Hu := fun j hj =>
-    mem_normalizer_zpowers_of_commute (layer_commute_odd_core t _ hJN hj huNa)
+    normalizer_zpowers_of_commute (layer_commute_odd_core t _ hJN hj huNa)
   have huR : u ∈ (CFSG.pPrimeCore 2 Hu).map Hu.subtype :=
     le_ambient_core_of_normal_odd Hu (Subgroup.zpowers u) (Subgroup.le_normalizer) le_rfl
       (by rw [Nat.card_zpowers]; exact huodd) (Subgroup.mem_zpowers u)
@@ -200,7 +201,7 @@ theorem fixed_supplied_prime_order_normalizer_le
     have hw1' : w ≠ 1 := fun h => hw1 (Subtype.ext h)
     have hwv : w * v0 ^ k = v0 ^ k * w :=
       congrArg Subtype.val (hab.is_comm.comm ⟨w, hwWts.1⟩ ⟨v0 ^ k, hvF.1.1⟩)
-    have hwCs : w ∈ C s := hconf (mem_normalizer_zpowers_of_commute hwv)
+    have hwCs : w ∈ C s := hconf (normalizer_zpowers_of_commute hwv)
     have hsw : s * w * s⁻¹ = w := by
       rw [(Subgroup.mem_centralizer_singleton_iff.mp hwCs).symm, mul_inv_cancel_right]
     have hts2 : (t * s) * w * (t * s)⁻¹ = w := by
@@ -241,7 +242,7 @@ theorem fixed_supplied_prime_order_normalizer_le
     eq_one_of_orderOf_dvd_odd_prime _ hcentPi hr hrodd hp hrp hcard hord
   have huNs : uC ∈ N s := (QuotientGroup.eq_one_iff uC).mp hnu1
   have hJsH : (localCentralizingLayer s).map (C s).subtype ≤ Hu := fun j hj =>
-    mem_normalizer_zpowers_of_commute (layer_commute_odd_core s _ hJsN hj ⟨uC, huNs, rfl⟩)
+    normalizer_zpowers_of_commute (layer_commute_odd_core s _ hJsN hj ⟨uC, huNs, rfl⟩)
   have hJsY : localCentralizingLayer s ≤ localLayerPreimage s := by
     rw [hYs]
     exact le_sup_left

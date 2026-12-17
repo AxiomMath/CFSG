@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeUC.GN15Steps
 import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.Covered
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15Vocab
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Adapters.GeneralizedFittingTop
 
 public section
 
@@ -16,16 +18,6 @@ open scoped commutatorElement
 section Bookkeeping
 
 variable {G : Type*} [Group G]
-
-private theorem exists_mul_of_mem_sup_of_le_centralizer' {A K : Subgroup G}
-    (hAK : A ≤ Subgroup.centralizer (K : Set G)) {x : G} (hx : x ∈ A ⊔ K) :
-    ∃ a ∈ A, ∃ k ∈ K, x = a * k := by
-  have h := Subgroup.coe_mul_of_left_le_normalizer_right A K
-    (hAK.trans (Subgroup.centralizer_le_normalizer _))
-  have hx' : x ∈ ((A ⊔ K : Subgroup G) : Set G) := hx
-  rw [h] at hx'
-  obtain ⟨a, ha, k, hk, rfl⟩ := hx'
-  exact ⟨a, ha, k, hk, rfl⟩
 
 private theorem le_centralizer_centralizer_self' (B : Subgroup G) :
     B ≤ Subgroup.centralizer (Subgroup.centralizer (B : Set G) : Set G) :=
@@ -124,12 +116,6 @@ section Components
 
 variable {G : Type*} [Group G]
 
-private theorem isComponentOf_conjSub' {L : Subgroup G} (hL : IsComponentOf L ⊤) (g : G) :
-    IsComponentOf (B6.conjSub g L) ⊤ :=
-  (CFSG.isComponent_iff_open _).1
-    (CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj g)
-      ((CFSG.isComponent_iff_open L).2 hL))
-
 @[expose] def gnCompNormalizer (G : Type*) [Group G] : Subgroup G :=
   ⨅ L ∈ {L : Subgroup G | IsComponentOf L ⊤}, Subgroup.normalizer (L : Set G)
 
@@ -142,7 +128,7 @@ theorem normal_gnCompNormalizer : (gnCompNormalizer G).Normal where
   conj_mem k hk g := by
     rw [mem_gnCompNormalizer] at hk ⊢
     intro L hL
-    have h1 := hk _ (isComponentOf_conjSub' hL g⁻¹)
+    have h1 := hk _ (AGLEmbeddingD2.Tits.GN516.isComponentOf_conjSub hL g⁻¹)
     rw [Subgroup.mem_normalizer_iff] at h1 ⊢
     intro x
     have h2 := h1 (g⁻¹ * x * g)

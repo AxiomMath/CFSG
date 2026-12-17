@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma43GoodBeta
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma43Conj
 import CFSG.RankThree.PartTwo.Sec21.FF79Lemma44
 import CFSG.GroupTheory.CoprimeHyperplaneCentralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,11 +26,6 @@ theorem conj_cenS {B : Subgroup G} {n σ : G} (hn : n ∈ Nor B) (hσ : σ ∈ C
     _ = n⁻¹ * (σ * (n * y * n⁻¹)) * n := by rw [h2]
     _ = (n⁻¹ * σ * n) * y := by group
 
-omit [Finite G] in
-theorem orderOf_conj_inv (n σ : G) : orderOf (n⁻¹ * σ * n) = orderOf σ := by
-  have := MulEquiv.orderOf_eq (MulAut.conj n⁻¹) σ
-  simpa [MulAut.conj_apply] using this
-
 theorem good_B0 {b : G} {J B : Subgroup G} {b₁ b₂ : G} (h4 : FF79Sec4 b J B b₁ b₂) {σ : G}
     (hσB : σ ∈ CenS B) (hσo : orderOf σ = 2)
     (hall : ∀ τ ∈ CenS B, orderOf τ = 2 → Good43 τ b ∧ Good43 τ (b₁ * b₂)) :
@@ -40,7 +37,7 @@ theorem good_B0 {b : G} {J B : Subgroup G} {b₁ b₂ : G} (h4 : FF79Sec4 b J B 
   obtain ⟨hβ3, hγo⟩ := s43_beta_gamma h4
   have hc : Commute b₁ b₂ := hb₁b₂
   have hall' := fun n (hn : n ∈ Nor B) => hall _ (conj_cenS (n := n) hn hσB)
-    (by rw [orderOf_conj_inv, hσo])
+    (by rw [orderOf_kconj, hσo])
   have gb : ∀ n ∈ Nor B, Good43 σ (n * b * n⁻¹) := fun n hn => good43_conj n (hall' n hn).1
   have gβ : ∀ n ∈ Nor B, Good43 σ (n * (b₁ * b₂) * n⁻¹) := fun n hn =>
     good43_conj n (hall' n hn).2
@@ -99,8 +96,8 @@ theorem good_B0 {b : G} {J B : Subgroup G} {b₁ b₂ : G} (h4 : FF79Sec4 b J B 
     rintro y (rfl | rfl)
     · exact Subgroup.mem_sup_left (Subgroup.mem_zpowers _)
     · exact Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
-  obtain ⟨u, hu, v, hv, rfl⟩ := s43_mem_sup_of_comm (A := Subgroup.zpowers b₁)
-    (H := Subgroup.zpowers b₂)
+  obtain ⟨u, hu, v, hv, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := Subgroup.zpowers b₁)
+    (C := Subgroup.zpowers b₂)
     (fun a ha h hh => by
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
@@ -134,16 +131,6 @@ theorem good_B0 {b : G} {J B : Subgroup G} {b₁ b₂ : G} (h4 : FF79Sec4 b J B 
     exact g3.of_mul_eq_one (hmul _ hβ3)
 
 omit [Finite G] in
-theorem zpow_eq_one_or_self' {σ : G} (hσ : orderOf σ = 2) (k : ℤ) : σ ^ k = 1 ∨ σ ^ k = σ := by
-  have h := zpow_mod_orderOf σ k
-  rw [hσ] at h
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [← h]; simp [h0]
-  · right
-    rw [← h]; simp [h1]
-
-omit [Finite G] in
 theorem cen_isPLocal {σ : G} (hσ : orderOf σ = 2) : IsPLocal 2 (Cen σ) := by
   have hσ1 : σ ≠ 1 := by
     intro h; rw [h, orderOf_one] at hσ; omega
@@ -158,7 +145,7 @@ theorem cen_isPLocal {σ : G} (hσ : orderOf σ = 2) : IsPLocal 2 (Cen σ) := by
       have h1 : g * σ * g⁻¹ ∈ Subgroup.zpowers σ :=
         (Subgroup.mem_normalizer_iff.mp hg σ).mp (Subgroup.mem_zpowers σ)
       obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h1
-      rcases zpow_eq_one_or_self' hσ k with h2 | h2
+      rcases zpow_eq_one_or_self_of_orderOf_eq_two hσ k with h2 | h2
       · exfalso
         rw [h2] at hk
         apply hσ1
@@ -168,28 +155,6 @@ theorem cen_isPLocal {σ : G} (hσ : orderOf σ = 2) : IsPLocal 2 (Cen σ) := by
         rw [Subgroup.mem_centralizer_singleton_iff]
         calc g * σ = (g * σ * g⁻¹) * g := by group
           _ = σ * g := by rw [← hk]
-
-omit [Finite G] in
-theorem Op_isPGroup (p : ℕ) (H : Subgroup G) : IsPGroup p (Op p H) := by
-  intro z
-  obtain ⟨z', hz', hzz⟩ := Subgroup.mem_map.mp z.2
-  obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup (p := p) (G := ↥H)) ⟨z', hz'⟩
-  refine ⟨k, Subtype.ext ?_⟩
-  have := congrArg (fun w : ↥(pCore p ↥H) => ((w : ↥H) : G)) hk
-  simp only [Subgroup.coe_pow, OneMemClass.coe_one] at this ⊢
-  rw [← hzz]
-  simpa using this
-
-omit [Finite G] in
-theorem Op_conj_mem {p : ℕ} {H : Subgroup G} {g z : G} (hg : g ∈ H) (hz : z ∈ Op p H) :
-    g * z * g⁻¹ ∈ Op p H := by
-  obtain ⟨z', hz', rfl⟩ := Subgroup.mem_map.mp hz
-  refine Subgroup.mem_map.mpr ⟨⟨g, hg⟩ * z' * ⟨g, hg⟩⁻¹, ?_, by simp⟩
-  have : (pCore p ↥H).Normal := CFSG.pCore_normal
-  exact Subgroup.Normal.conj_mem z' hz' ⟨g, hg⟩
-
-omit [Finite G] in
-theorem Op_le (p : ℕ) (H : Subgroup G) : Op p H ≤ H := Subgroup.map_subtype_le _
 
 theorem no_involution {b : G} {J B : Subgroup G} {b₁ b₂ : G} (h4 : FF79Sec4 b J B b₁ b₂)
     (hall : ∀ τ ∈ CenS B, orderOf τ = 2 → Good43 τ b ∧ Good43 τ (b₁ * b₂)) {σ : G}
@@ -208,13 +173,13 @@ theorem no_involution {b : G} {J B : Subgroup G} {b₁ b₂ : G} (h4 : FF79Sec4 
     · exact hb₁B
     · exact hb₂B
   have hEcen : E ≤ Cen σ := fun x hx =>
-    s43_mem_cen (Subgroup.mem_centralizer_iff.mp hσB x (hEB hx)).symm
+    m42_mem_cen (Subgroup.mem_centralizer_iff.mp hσB x (hEB hx)).symm
   have hEcomm : ∀ u ∈ E, ∀ v ∈ E, u * v = v * u := fun u hu v hv => by
-    have := s43_Bcomm h4
+    have := br_Bcomm h4
     exact this u (hEB hu) v (hEB hv)
   have hE : CFSG.Open.IsElemAbelian 3 E :=
     ⟨⟨⟨fun a b => Subtype.ext (hEcomm a.1 a.2 b.1 b.2)⟩⟩, hE3⟩
-  have hRp : IsPGroup 2 R := Op_isPGroup 2 _
+  have hRp : IsPGroup 2 R := FF84.S3.Op_isPGroup 2 _
   have hRnor : Cen σ ≤ Nor R := by
     intro c hc
     rw [Subgroup.mem_normalizer_iff]
@@ -261,7 +226,7 @@ theorem no_involution {b : G} {J B : Subgroup G} {b₁ b₂ : G} (h4 : FF79Sec4 
   have hQ₁ : R ⊓ Cen x ≤ Subgroup.zpowers σ := by
     refine hG (R ⊓ Cen x) (hRp.to_le inf_le_left)
       (fun y hy => Subgroup.mem_inf.mpr ⟨(Subgroup.mem_inf.mp hy).2,
-        Op_le 2 _ (Subgroup.mem_inf.mp hy).1⟩) ?_
+        m42_Op_le 2 _ (Subgroup.mem_inf.mp hy).1⟩) ?_
     intro c hc q hq
     obtain ⟨hcx, hcσ⟩ := Subgroup.mem_inf.mp hc
     obtain ⟨hqR, hqx⟩ := Subgroup.mem_inf.mp hq
@@ -269,8 +234,8 @@ theorem no_involution {b : G} {J B : Subgroup G} {b₁ b₂ : G} (h4 : FF79Sec4 
       Subgroup.mul_mem _ (Subgroup.mul_mem _ hcx hqx) (Subgroup.inv_mem _ hcx)⟩
   intro y hy z hz
   have hz' : z ∈ R ⊓ Cen x := Subgroup.mem_inf.mpr ⟨(Subgroup.mem_inf.mp hz).1,
-    s43_mem_cen (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hz).2 x hxY)⟩
+    m42_mem_cen (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hz).2 x hxY)⟩
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp (hQ₁ hz')
-  exact ((show Commute σ y from s43_cen_comm (hEcen hy)).zpow_left i).eq
+  exact ((show Commute σ y from cen_comm (hEcen hy)).zpow_left i).eq
 
 end CFSG.RankThree.PartTwo.Sec21.FF79

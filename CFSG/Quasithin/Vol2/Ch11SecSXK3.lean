@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecSPGL2
 public import CFSG.Quasithin.Vol2.Ch11SecSFacts2
 public import CFSG.Quasithin.Vol2.Ch11SecSK0d
 public import CFSG.Quasithin.Vol2.Ch11SecSXCard
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,9 +24,9 @@ theorem card_modO2Image_of_odd {Y X : Subgroup G} (hXY : X ≤ Y) (hX : Odd (Nat
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff] at hx
     have hxO : ((x : ↥Y) : G) ∈ pCoreOf 2 Y := by
-      rw [pCoreOf_two_eq_map]
+      rw [C2A3Orbits.pCoreOf_eq_map_pCore]
       exact ⟨_, hx, rfl⟩
-    have hbot := inf_eq_bot_of_odd (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y) hX
+    have hbot := inf_eq_bot_of_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y) hX
     have : ((x : ↥Y) : G) ∈ pCoreOf 2 Y ⊓ X := ⟨hxO, x.2⟩
     rw [hbot, Subgroup.mem_bot] at this
     exact Subtype.ext (Subtype.ext this)
@@ -48,7 +49,7 @@ theorem xOne_k0Of_ne_bot (hT : FactPGL34Torus) (hN : NatFacts) (h1102 : Stmt11_0
   have hK₀Y : k0Of K P₂ ≤ Y := (k0Of_le K P₂).trans hKY
   have hXY : X ≤ Y := hc.a.trans (sup_le le_sup_right (inf_le_right.trans hL₁Y))
   have hSY := h.isSylowTwoOf_inf_sup hN h1102 hc
-  have hOY : pCoreOf 2 Y ≤ T ⊓ K := pCoreOf_two_le_of_isSylowTwoOf hSY
+  have hOY : pCoreOf 2 Y ≤ T ⊓ K := F53Push.pCoreOf_le_of_sylow hSY
   have hQs := isSolvable_pCoreOf_two Y
   have hQ₁ : pCoreOf 2 Y ≤ Subgroup.normalizer (LOf L V₁ : Set G) :=
     hOY.trans (inf_le_left.trans h.T_le_normalizer_L₁)
@@ -66,7 +67,7 @@ theorem xOne_k0Of_ne_bot (hT : FactPGL34Torus) (hN : NatFacts) (h1102 : Stmt11_0
     intro B hBK hBp hQB hBne heq
     apply hBne
     refine le_antisymm hBK ?_
-    have h1 := le_sup_of_modO2Image_le hKY (hBK.trans hKY) (heq ▸ hKR)
+    have h1 := H13.le_sup_of_modO2Image_le hKY (hBK.trans hKY) (heq ▸ hKR)
     calc K = perfectCore K := (perfectCore_eq_self_of_perfect h.perfect).symm
       _ ≤ perfectCore (B ⊔ pCoreOf 2 Y) := perfectCore_mono h1
       _ = B := perfectCore_sup_eq hBp hQs hQB

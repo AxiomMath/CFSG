@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.HFNormal
 public import CFSG.Quasithin.Background.HMathieuFacts
 public import Certificates.Certificate7243
 public import Certificates.Certificate7244
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -13,25 +15,15 @@ open CFSG.Monster.Code CFSG.QuasithinUnique.Setup.X1
 
 variable {V : Type*} [CommGroup V] {L M : Subgroup (MulAut V)}
 
-theorem hf24All :
-    forallGreedyAll pos24s2 inv24s2 predHF24 6 [] = true :=
-  Certificates.certificate7243
-
 theorem hf24Greedy {k : ℕ}
     (hk : k ≤ 6) : forallGreedy T24s2.invols predHF24 k [] = true :=
-  (forallGreedyP_eq pos24s2_eq predHF24 k []).symm.trans (forallGreedyAll_le 6 [] hf24All k hk)
+  (forallGreedyP_eq pos24s2_eq predHF24 k []).symm.trans (forallGreedyAll_le 6 [] Certificates.certificate7243 k hk)
 
 theorem codeFixTab24_get {a : T24s2.Elem} (ha : a * a = 1) :
     codeFixTab24[a.idx]! = fixMasks 11 codeAct24 [a] := by
   rw [codeFixTab24, getElem!_pos _ a.idx (by simpa using a.lt), Array.getElem_ofFn]
   have : T24s2.elemEquiv.symm ⟨a.idx, a.lt⟩ = a := rfl
   simp only [this, ha, ↓reduceIte]
-
-theorem codeFixMasks24_eq {l : List T24s2.Elem}
-    (hl : ∀ a ∈ l, a * a = 1) : codeFixMasks24 l = fixMasks 11 codeAct24 l := by
-  cases l with
-  | nil => rfl
-  | cons a l => rw [codeFixMasks24, codeFixTab24_get (hl a List.mem_cons_self), ← fixMasks_cons]
 
 theorem predHF24_spec {l : List T24s2.Elem} (hl : IndepList l)
     (h : predHF24 l = true) :
@@ -41,7 +33,7 @@ theorem predHF24_spec {l : List T24s2.Elem} (hl : IndepList l)
       (l.length = 6 → Nat.log 2 (fixMasks 11 codeAct24 l).length % 2 = 0 ∧
         normalChainB T24s2 l = true) := by
   have hinv : ∀ a ∈ l, a * a = 1 := (isCommInvol_of_indepList hl).1
-  rw [predHF24, codeFixMasks24_eq hinv] at h
+  rw [predHF24, CertificateChecks.KernelHMathieu.T24.codeFixMasks_eq hinv] at h
   simp only [Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, Bool.not_eq_true',
     decide_eq_false_iff_not, decide_eq_true_eq, bne_iff_ne, ne_eq] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
@@ -92,7 +84,7 @@ theorem chainHF24
   obtain ⟨g, l, hind, hpred, hchain⟩ := exists_chainModel psiC24 (rhoC11_injective _ _) phi24
     (T24s2.toSub_injective _ _) card_T24s2 (fun _ h1 h2 => T24s2.mem_invols h1 h2)
     (hf24Greedy hk) e (map_le_rangeC24 hLM he hA) hAe hcard
-  have hcl := card_of_chainSub hchain (chainAutC24_injective e g) hind
+  have hcl := ASVolI.AppH.chain_card hchain (chainAutC24_injective e g) hind
   rw [hcard] at hcl
   exact ⟨g, l, hind, hpred, hchain, (Nat.pow_right_injective (le_refl 2) hcl).symm⟩
 
@@ -102,23 +94,19 @@ theorem rkIdx_fixV_chainC24 {e : V ≃* W11} {g : ↥AutPerm}
     rkIdx (fixV A) = 11 - Nat.log 2 (fixMasks 11 codeAct24 l).length :=
   (MaskCoords.ofEquiv (twistEquiv e psiC24 g)).rkIdx_of_card (card_fixV (chainActC24 e g) hchain)
 
-theorem rkIdx_le_rkIdx_of_le [Finite V] {U W : Subgroup V} (h : U ≤ W) : rkIdx W ≤ rkIdx U := by
-  unfold rkIdx
-  exact padicValNat_two_le_of_dvd Subgroup.index_ne_zero_of_finite (Subgroup.index_dvd_of_le h)
-
 theorem code24_alphaSet
     [Finite V] (hLM : IsOver L M) (h : MathieuCode24 L ⊤ ⊥) : ∀ k ∈ alphaSet M, 7 ≤ k := by
   rintro k ⟨hk2, U, -, hUk, hkle⟩
-  have : Finite (MulAut V) := finite_mulAut V
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
   obtain ⟨e, he⟩ := code24_std h
-  obtain ⟨E, hEM, hE, hEc⟩ := exists_isElemAbelian_card_pRank (M ⊓ centSub U)
+  obtain ⟨E, hEM, hE, hEc⟩ := ComponentClassification.TwoRankTransport.witness (M ⊓ centSub U)
   have hE2 : IsElemAbelian2 E := isElemAbelian2_iff.2 hE
   have hj6 := code24_card_le hLM h (hEM.trans inf_le_left) hE2 hEc
   obtain ⟨g, l, hind, hpred, hchain, hlen⟩ :=
     chainHF24 hLM he (hEM.trans inf_le_left) hE2 hj6 hEc
   have hr := rkIdx_fixV_chainC24 hchain
   have hUE : U ≤ fixV E := fun u hu x hx => mem_centSub.1 (hEM hx).2 u hu
-  have hle := rkIdx_le_rkIdx_of_le hUE
+  have hle := Quasithin.rkIdx_anti hUE
   have h1 := (predHF24_spec hind hpred).1 (by omega) (by omega)
   omega
 
@@ -172,7 +160,7 @@ theorem oddC24_case
   have hX : ∀ m < 2 ^ 11,
       (MaskCoords.ofEquiv e').vm m ∈ fixV (Subgroup.zpowers z) ↔ act s m = m := by
     intro m hm
-    rw [mem_fixV_zpowers_iff, MaskCoords.ofEquiv_vm]
+    rw [mem_fixV_zpowers_iff_apply, MaskCoords.ofEquiv_vm]
     have h1 : e' (z (e'.symm (toW 11 m))) = toW 11 (act s m) := by
       rw [apply_of_congrHom_eq hgs, MulEquiv.apply_symm_apply, hact m hm]
     have h2 : z (e'.symm (toW 11 m)) = e'.symm (toW 11 (act s m)) := by
@@ -232,7 +220,7 @@ theorem code24_odd_le
 
 theorem code24_betaH
     [Finite V] (hLM : IsOver L M) (h : MathieuCode24 L ⊤ ⊥) : (6 : ℕ∞) ≤ betaH M := by
-  have : Finite (MulAut V) := finite_mulAut V
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
   refine le_betaH_iff_isPGroup.mpr fun U _ hnp => ?_
   obtain ⟨p, hp, hp2, hpdvd⟩ : ∃ p : ℕ, p.Prime ∧ p ≠ 2 ∧ p ∣ Nat.card ↥(M ⊓ centSub U) := by
     by_contra hno
@@ -246,9 +234,9 @@ theorem code24_betaH
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := ↥(M ⊓ centSub U)) p hpdvd
   have hyo : orderOf (y : MulAut V) = p := by rw [Subgroup.orderOf_coe, hy]
   have hUy : U ≤ fixV (Subgroup.zpowers (y : MulAut V)) := fun u hu =>
-    mem_fixV_zpowers_iff.mpr (mem_centSub.mp y.2.2 u hu)
+    mem_fixV_zpowers_iff_apply.mpr (mem_centSub.mp y.2.2 u hu)
   have h6 := (code24_odd_le hLM h y.2.1 hp hp2 hyo).1
-  exact_mod_cast h6.trans (rkIdx_le_rkIdx_of_le hUy)
+  exact_mod_cast h6.trans (Quasithin.rkIdx_anti hUy)
 
 theorem code24_orderOf_ne_nine
     (hLM : IsOver L M) (h : MathieuCode24 L ⊤ ⊥) {y : MulAut V} (hyM : y ∈ M) :
@@ -282,7 +270,7 @@ theorem code24_odd_fact
     [Finite V] (hLM : IsOver L M) (h : MathieuCode24 L ⊤ ⊥) {x : MulAut V} (hxM : x ∈ M)
     (hx1 : x ≠ 1) (hxo : Odd (orderOf x)) (hx6 : rkIdx (fixV (Subgroup.zpowers x)) ≤ 6) :
     orderOf x = 3 ∧ rkIdx (fixV (Subgroup.zpowers x)) = 6 := by
-  have : Finite (MulAut V) := finite_mulAut V
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
   have hn0 : orderOf x ≠ 0 := (orderOf_pos x).ne'
   have hn1 : orderOf x ≠ 1 := fun h1 => hx1 (orderOf_eq_one_iff.1 h1)
   have key : ∀ q : ℕ, q.Prime → q ∣ orderOf x → q = 3 := by
@@ -292,7 +280,7 @@ theorem code24_odd_fact
       exact (Nat.not_even_iff_odd.2 hxo) (even_iff_two_dvd.2 hqn)
     have hyo : orderOf (x ^ (orderOf x / q)) = q := orderOf_pow_orderOf_div hn0 hqn
     have hle : rkIdx (fixV (Subgroup.zpowers (x ^ (orderOf x / q)))) ≤
-        rkIdx (fixV (Subgroup.zpowers x)) := rkIdx_le_rkIdx_of_le (fixV_zpowers_pow_le x _)
+        rkIdx (fixV (Subgroup.zpowers x)) := Quasithin.rkIdx_anti (fixV_zpowers_pow_le x _)
     by_contra hq3
     have := (code24_odd_le hLM h (M.pow_mem hxM _) hq hq2 hyo).2 hq3
     omega

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.ReeStd.Stage
 public import CFSG.LocalAnalysis.EvenSporadicStandard.ReeStd.Sigma
 import CFSG.LocalAnalysis.EvenSporadicStandard.J1.Count
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -39,7 +41,7 @@ theorem class_coset_exists {R : Subgroup G} (hR2 : IsPGroup 2 R) (hSR : S ≤ R)
     rw [Subgroup.disjoint_def]
     intro t htE hty
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hty
-    rcases J1Std.zpow_eq_one_or_self hy2 n with h0 | h1
+    rcases zpow_eq_one_or_eq hy2 n with h0 | h1
     · exact h0
     · exact absurd (h1 ▸ htE) hyE
   have hord : orderOf y = 2 := by

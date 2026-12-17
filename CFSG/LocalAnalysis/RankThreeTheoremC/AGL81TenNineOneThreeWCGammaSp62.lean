@@ -77,13 +77,13 @@ theorem kFactTenNineWCGammaSp62 :
       have h := hc₀ (elt cSg) hσT
       exact beq_iff_eq.2 ((hrep.comm_iff (rep_elt (genB_isoB genB_cSg))).1 h.symm)
     have hZt : inZ t = true := by
-      have h := forall_of_allCheck Certificates.certificate5169 t ht
+      have h := forall_of_allCheck CertificateChecks.KernelSp62L.check5169 t ht
       simpa [hcomm] using h
     have ha₀z := mem_zpowers_z0 hrep hZt
     set y := elt cT6 * z0 * (elt cT6)⁻¹ with hy
     have hyrep : Rep y (mulC cZ cW2) := conjC_cT6_cZ ▸ rep_conj_elt genB_cT6 rep_z0
     have hyT : y ∈ T0 := by
-      have h2 : Rep (z0 * elt cW2) (mulC cZ cW2) := rep_z0.mul (rep_elt (genB_isoB genB_cW2))
+      have h2 : Rep (z0 * elt cW2) (mulC cZ cW2) := rep_z0.mul (rep_elt (genB_isoB CFSG.AGLEmbedding.KFactProofs.Sp62Local.genB_cW2))
       rw [hyrep.eq h2]
       exact T0.mul_mem hz0T hw2T
     have hzσ : ∀ s ∈ Subgroup.zpowers z0, s * elt cSg = elt cSg * s := by

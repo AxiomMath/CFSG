@@ -84,7 +84,7 @@ theorem sq_eq_smul_of_spinAction (h2 : (2 : K) ≠ 0) {σ : K ≃+* K}
     intro A v
     have h := hcomm ((oddFrame 3 K).toHypFrame.longSL2 fin3_zero_ne_one true false A) v
     rwa [spinAction_longSL2, show (oddFrame 3 K).toHypFrame.toFrame fin3_zero_ne_one true false =
-      (frame01 K).swap from toFrame_not _ fin3_zero_ne_one true true] at h
+      (frame01 K).swap from LieType.SeitzGeneration.ExcHigh.toFrame_not' _ fin3_zero_ne_one true true] at h
   have hS : ∀ (s : Bool) (c : K) v,
       F2 (spinAction (quadOdd 3 K) ((oddFrame 3 K).shortRoot 2 s (.ofAdd c)) v) =
         spinAction (quadOdd 3 K) ((oddFrame 3 K).shortRoot 2 s (.ofAdd c)) (F2 v) :=

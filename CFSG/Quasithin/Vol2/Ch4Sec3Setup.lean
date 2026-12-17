@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2Lem424N
 public import CFSG.Quasithin.Vol2.Ch4Sec3Lem431
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -11,18 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin CFSG.Q
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_le_normalizer {L X : Subgroup G}
-    (hX : X ≤ Subgroup.normalizer (L : Set G)) :
-    Nat.card ↥(L ⊔ X) * Nat.card ↥(L ⊓ X) = Nat.card ↥L * Nat.card ↥X := by
-  have h1 : L.relIndex (X ⊔ L) = L.relIndex X := relIndex_sup_eq_of_le_normalizer' hX
-  rw [sup_comm] at h1
-  have h2 := Subgroup.relIndex_mul_card L (L ⊔ X)
-  have h3 := Subgroup.relIndex_mul_card L X
-  rw [inf_eq_left.mpr le_sup_left] at h2
-  rw [← h2, ← h3, h1]
-  ring
 
 @[expose] def IsCand432 (T M L I : Subgroup G) : Prop :=
   L ≤ I ∧ I ≤ L ⊔ (T ⊓ centralizerSection M L (pCoreOf 2 L)) ∧ ¬ IsUniqueM I M
@@ -80,7 +71,7 @@ theorem isSylowTwoOf_Rp :
       (centralizerSection M L (pCoreOf 2 L)) := by
   have hT : IsSylowTwoOf T (M ⊓ Subgroup.normalizer (L : Set G)) := by
     rw [inf_eq_left.mpr s.hyp.normal]
-    exact isSylowTwoOf_of_le s.hyp.sylow s.hyp.T_le
+    exact isSylowTwoOf_of_isSylowTwo s.hyp.sylow s.hyp.T_le
   exact isSylowTwoOf_inf_centralizerSection hT
 
 omit s in
@@ -183,26 +174,26 @@ theorem isGammaStar : IsGammaStar M L (L ⊔ centralizerSection M L (pCoreOf 2 L
   have hI₁M : I₁ ≤ M := hI₁.1.1.trans s.isSigma.1
   set R' := pCoreOf 2 I₁ with hR'
   have hR'C : R' ≤ C := (pCoreOf_facts s.hyp hLI₁ hI₁M).2
-  obtain ⟨P, hP, hR'P⟩ := exists_isSylowTwoOf_ge hR'C (pCoreOf_isPGroup 2 I₁)
+  obtain ⟨P, hP, hR'P⟩ := Loc442Q.exists_sylowTwo_ge hR'C (pCoreOf_isPGroup 2 I₁)
   obtain ⟨c, hc, hcP⟩ := exists_conj_of_isSylowTwoOf s.isSylowTwoOf_Rp hP
   have hcM : c ∈ M := centralizerSection_le_left _ _ _ hc
   have hR'c : R'.map (MulAut.conj c⁻¹).toMonoidHom ≤ Rp := by
     intro x hx
-    rw [mem_map_conj_iff, inv_inv] at hx
+    rw [mem_conj_map, inv_inv] at hx
     have := (hcP _).mp (hR'P hx)
     have e : c⁻¹ * (c * x * c⁻¹) * c = x := by group
     rwa [e] at this
   have hLc : L.map (MulAut.conj c⁻¹).toMonoidHom = L :=
-    map_conj_eq_of_mem_normalizer (s.hyp.normal (M.inv_mem hcM))
+    map_conj_eq_self (s.hyp.normal (M.inv_mem hcM))
   set I' := L ⊔ R'.map (MulAut.conj c⁻¹).toMonoidHom with hI'
   have hI'eq : I' = (L ⊔ R').map (MulAut.conj c⁻¹).toMonoidHom := by
     rw [Subgroup.map_sup, hLc]
   have hcand : IsCand432 T M L I' := by
     refine ⟨le_sup_left, sup_le_sup_left hR'c L, fun hU => ?_⟩
     have hU' := isUniqueM_map_conj hU hcM
-    rw [hI'eq, map_conj_map_conj_inv] at hU'
+    rw [hI'eq, map_conj_cancel] at hU'
     obtain ⟨H₁, hH₁, hH₁M⟩ := hI₁.2
-    exact hH₁M (isUniqueM_le_of_inH
+    exact hH₁M (le_of_isUniqueM
       (isUniqueM_mono hU' (_root_.sup_le hLI₁ (pCoreOf_le 2 I₁)) hI₁M) hH₁)
   have hcard' : Nat.card I' = Nat.card ↥(L ⊔ R') := by
     rw [hI'eq]
@@ -211,8 +202,8 @@ theorem isGammaStar : IsGammaStar M L (L ⊔ centralizerSection M L (pCoreOf 2 L
     (pCoreOf_le 2 I₁).trans (hI₁M.trans s.hyp.normal)
   have hRL : pCoreOf 2 I ≤ Subgroup.normalizer (L : Set G) :=
     (pCoreOf_le 2 I).trans (s.I_le_M.trans s.hyp.normal)
-  have e1 := card_sup_mul_card_inf_of_le_normalizer hR'L
-  have e2 := card_sup_mul_card_inf_of_le_normalizer hRL
+  have e1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hR'L
+  have e2 := GroupTheory.card_sup_mul_card_inf_of_normalizes hRL
   rw [inf_pCoreOf_eq s.hyp hLI₁ hI₁M] at e1
   rw [inf_pCoreOf_eq s.hyp s.L_le_I s.I_le_M, s.sup_pCoreOf] at e2
   have hlt' : Nat.card ↥(pCoreOf 2 I) < Nat.card R' := Subgroup.card_lt_of_lt hlt
@@ -236,20 +227,10 @@ theorem hyp4_2_3N : Hyp4_2_3N G T M L (L ⊔ centralizerSection M L (pCoreOf 2 L
 
 end Setting432
 
-theorem card_eq_of_isSylowTwoOf {A B K : Subgroup G} (hA : IsSylowTwoOf A K)
-    (hB : IsSylowTwoOf B K) : Nat.card A = Nat.card B := by
-  obtain ⟨c, -, hc⟩ := exists_conj_of_isSylowTwoOf hA hB
-  have hBA : B = A.map (MulAut.conj c).toMonoidHom := by
-    ext x
-    rw [mem_map_conj_iff]
-    exact hc x
-  rw [hBA]
-  exact Nat.card_congr (A.equivMapOfInjective _ (MulAut.conj c).injective).toEquiv
-
 theorem isSylowTwoOf_of_card_le {X P K : Subgroup G} (hXK : X ≤ K) (hX : IsPGroup 2 X)
     (hP : IsSylowTwoOf P K) (hcard : Nat.card P ≤ Nat.card X) : IsSylowTwoOf X K := by
-  obtain ⟨Q, hQ, hXQ⟩ := exists_isSylowTwoOf_ge hXK hX
-  have hQX : Nat.card Q ≤ Nat.card X := (card_eq_of_isSylowTwoOf hQ hP).le.trans hcard
+  obtain ⟨Q, hQ, hXQ⟩ := Loc442Q.exists_sylowTwo_ge hXK hX
+  have hQX : Nat.card Q ≤ Nat.card X := (AGLEmbeddingD2.Tits.MsidePrelim.card_eq_of_isSylowTwoOf hQ hP).le.trans hcard
   rw [Subgroup.eq_of_le_of_card_ge hXQ hQX]
   exact hQ
 
@@ -272,7 +253,7 @@ theorem isSylowTwoOf_S (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK) 
     have := (lemma_4_1_4_four h41 s.isSigma s.isGammaStar s.inH s.not_le_M).2
     rwa [h3.oTwoUpper_inf_eq h37 h38 h39 s.inM.2] at this
   have hRHM : R ≤ H ⊓ M := hsyl.1.trans (centralizerSection_le_left _ _ _)
-  obtain ⟨P, hP, hRP⟩ := exists_isSylowTwoOf_ge hRHM (pCoreOf_isPGroup 2 I)
+  obtain ⟨P, hP, hRP⟩ := Loc442Q.exists_sylowTwo_ge hRHM (pCoreOf_isPGroup 2 I)
   have hCHn : H ⊓ M ≤ Subgroup.normalizer (CH : Set G) :=
     le_normalizer_centralizerSection' (inf_le_right.trans s.hyp.normal)
   have hPCH : P ⊓ CH = R := by
@@ -284,16 +265,16 @@ theorem isSylowTwoOf_S (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK) 
     rw [← hPCH]
     exact mem_normalizer_inf (Subgroup.le_normalizer hx) (hCHn (hP.1 hx))
   have hPM : P ≤ M := hP.1.trans inf_le_right
-  obtain ⟨Q, hQ, hPQ⟩ := exists_isSylowTwoOf_ge hPM hP.2.1
-  obtain ⟨c, hc, hcQ⟩ := exists_conj_of_isSylowTwoOf (isSylowTwoOf_of_le s.hyp.sylow s.hyp.T_le) hQ
+  obtain ⟨Q, hQ, hPQ⟩ := Loc442Q.exists_sylowTwo_ge hPM hP.2.1
+  obtain ⟨c, hc, hcQ⟩ := exists_conj_of_isSylowTwoOf (isSylowTwoOf_of_isSylowTwo s.hyp.sylow s.hyp.T_le) hQ
   set φ := (MulAut.conj c⁻¹).toMonoidHom with hφ
   have hPT : P.map φ ≤ T := by
     intro x hx
-    rw [hφ, mem_map_conj_iff, inv_inv] at hx
+    rw [hφ, mem_conj_map, inv_inv] at hx
     have := (hcQ _).mp (hPQ hx)
     simpa [mul_assoc] using this
   have hcM : c⁻¹ ∈ M := M.inv_mem hc
-  have hLc : L.map φ = L := map_conj_eq_of_mem_normalizer (s.hyp.normal hcM)
+  have hLc : L.map φ = L := map_conj_eq_self (s.hyp.normal hcM)
   have hCc : (centralizerSection M L (pCoreOf 2 L)).map φ ≤ centralizerSection M L (pCoreOf 2 L) :=
     map_conj_le_of_mem_normalizer (le_normalizer_centralizerSection' s.hyp.normal hcM)
   have hIc : I.map φ = L ⊔ R.map φ := by
@@ -304,17 +285,17 @@ theorem isSylowTwoOf_S (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK) 
       refine sup_le_sup_left (le_inf ((map_conj_mono hRP c⁻¹).trans hPT) ?_) L
       exact (map_conj_mono (pCoreOf_facts s.hyp s.L_le_I s.I_le_M).2 c⁻¹).trans hCc
     · have := isUniqueM_map_conj hU (M.inv_mem hcM)
-      rwa [hφ, map_conj_inv_map_conj] at this
+      rwa [hφ, StandardType.ggQ2s08t1c_map_conj_map_conj_inv] at this
   have hcardI : Nat.card ↥(I.map φ) = Nat.card I :=
     Nat.card_congr (I.equivMapOfInjective _ (MulAut.conj c⁻¹).injective).toEquiv.symm
   have hInM : InM (I.map φ) (H.map φ) :=
-    ⟨isMaxTwoLocal_map_conj s.inM.1 c⁻¹, map_conj_mono s.inM.2 c⁻¹⟩
+    ⟨quasithinIsMaxTwoLocal_map_conj s.inM.1 c⁻¹, map_conj_mono s.inM.2 c⁻¹⟩
   have hneH : H.map φ ≠ M := by
     intro he
     apply s.ne
     have := congrArg (fun K : Subgroup G => K.map (MulAut.conj c).toMonoidHom) he
     simp only [hφ] at this
-    rw [map_conj_map_conj_inv, map_conj_eq_of_mem_normalizer
+    rw [map_conj_cancel, map_conj_eq_self
       (Subgroup.le_normalizer hc)] at this
     exact this
   have hle := s.card_S_le _ _ hcand hcardI hInM hneH

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesOmega
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -13,10 +17,6 @@ open TauCeti QuadraticMap CFSG.ClassicalInvolution CFSG.ClassicalGroups.Orthogon
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
-
-private lemma aux_zmod3_eq_one_or_neg_one (z : ZMod 3) (hz : z ≠ 0) : z = 1 ∨ z = -1 := by
-  revert z
-  decide
 
 private lemma aux_units_zmod3_comm (a b : (ZMod 3)ˣ) : a * b = b * a := by
   revert a b
@@ -69,7 +69,7 @@ theorem index_commutator_le_four (hQ : Q.Nondegenerate)
         π (TauCeti.QuadraticMap.reflectionOrthogonal Q v) = b := by
     intro v _
     have hv0 : Q v ≠ 0 := (isUnit_of_invertible (Q v)).ne_zero
-    rcases aux_zmod3_eq_one_or_neg_one (Q v) hv0 with hv | hv
+    rcases omm_sign_eq (Q v) hv0 with hv | hv
     · left
       obtain ⟨f, hf⟩ := _root_.QuadraticMap.exists_isometryEquiv_apply_eq_of_map_eq (Q := Q)
         (x := v1) (y := v) (by rw [hv1', hv]) hv0
@@ -130,7 +130,7 @@ theorem index_commutator_le_four (hQ : Q.Nondegenerate)
     intro x
     obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective N x
     have hg : g ∈ H := by rw [hHtop]; exact Subgroup.mem_top g
-    exact CFSG.ClassicalInvolution.eq_one_or_eq_or_eq_mul_of_mem_closure_pair
+    exact closure_pair_subset
       haa hbb hab (Subgroup.mem_comap.1 hg)
   have hle : N.index ≤ 4 := by
     have hcard : Nat.card (O ⧸ N) ≤ 4 := by

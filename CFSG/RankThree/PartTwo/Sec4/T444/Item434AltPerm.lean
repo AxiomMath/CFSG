@@ -38,6 +38,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -79,7 +81,7 @@ theorem factorization_three_pow_mul (k : ℕ) {m : ℕ} (hm : ¬ 3 ∣ m) :
   have hm0 : m ≠ 0 := by
     rintro rfl
     exact hm (dvd_zero 3)
-  rw [Nat.factorization_mul (pow_ne_zero k (by norm_num)) hm0, Finsupp.add_apply,
+  rw [Nat.factorization_mul (pow_ne_zero k (by norm_num)) hm0, add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
 
@@ -166,8 +168,8 @@ theorem F0_eq_range (hf : F0Facts n) : F0 n = (vecHom2 hf).range := by
   · refine sup_le (zpowers_le.mpr ⟨Multiplicative.ofAdd ![1, 0], hf.e1⟩)
       (zpowers_le.mpr ⟨Multiplicative.ofAdd ![0, 1], hf.e2⟩)
   · rintro _ ⟨v, rfl⟩
-    exact mul_mem (pow_mem (mem_sup_left (mem_zpowers _)) _)
-      (pow_mem (mem_sup_right (mem_zpowers _)) _)
+    exact mul_mem (pow_mem (Subgroup.mem_sup_left (mem_zpowers _)) _)
+      (pow_mem (Subgroup.mem_sup_right (mem_zpowers _)) _)
 
 theorem card_F0 (hf : F0Facts n) : Nat.card (F0 n) = 9 := by
   rw [F0_eq_range hf, card_range_of_injective _ (vecHom2_injective hf)]
@@ -214,9 +216,9 @@ theorem A0_eq_range (hf : A0Facts n) : A0 n = (vecHom hf).range := by
       (zpowers_le.mpr ⟨Multiplicative.ofAdd ![0, 1, 0], hf.e2⟩))
       (zpowers_le.mpr ⟨Multiplicative.ofAdd ![0, 0, 1], hf.e3⟩)
   · rintro _ ⟨v, rfl⟩
-    exact mul_mem (mul_mem (pow_mem (mem_sup_left (mem_sup_left (mem_zpowers _))) _)
-      (pow_mem (mem_sup_left (mem_sup_right (mem_zpowers _))) _))
-      (pow_mem (mem_sup_right (mem_zpowers _)) _)
+    exact mul_mem (mul_mem (pow_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers _))) _)
+      (pow_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))) _))
+      (pow_mem (Subgroup.mem_sup_right (mem_zpowers _)) _)
 
 theorem mem_A0 (hf : A0Facts n) {x : Perm (Fin n)} : x ∈ A0 n ↔ ∃ v, vecPerm n v = x := by
   rw [A0_eq_range hf]
@@ -274,11 +276,11 @@ theorem conj_tt_mem_A0 (hf : WFacts n) {x : Perm (Fin n)} (hx : x ∈ A0 n) :
     refine sup_le (sup_le ?_ ?_) ?_ <;> rw [zpowers_le, mem_comap] <;>
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     · rw [hf.conj1]
-      exact mem_sup_left (mem_sup_right (mem_zpowers _))
+      exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
     · rw [hf.conj2]
-      exact mem_sup_right (mem_zpowers _)
+      exact Subgroup.mem_sup_right (mem_zpowers _)
     · rw [hf.conj3]
-      exact mem_sup_left (mem_sup_left (mem_zpowers _))
+      exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers _))
   exact hle hx
 
 theorem tt_mem_normalizer (hf : WFacts n) : tt n ∈ normalizer (A0 n : Set (Perm (Fin n))) := by
@@ -317,7 +319,7 @@ theorem isPGroup_W (hf : WFacts n) : IsPGroup 3 (W n) :=
   IsPGroup.to_sup_of_normal_left' (isPGroup_A0 hf.toA0Facts) (isPGroup_zpowers_tt hf)
     (zpowers_tt_le_normalizer hf)
 
-theorem tt_mem_W : tt n ∈ W n := mem_sup_right (mem_zpowers _)
+theorem tt_mem_W : tt n ∈ W n := Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem tt_notMem_A0 (hf : WFacts n) : tt n ∉ A0 n := by
   rw [mem_A0 hf.toA0Facts]
@@ -412,19 +414,6 @@ section Sylow
 
 variable {G : Type*} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem coe_smul_sylow_eq_map {p : ℕ} [Fact p.Prime] (g : G) (P : Sylow p G) :
-    ((g • P : Sylow p G) : Subgroup G) = (P : Subgroup G).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, Subgroup.mem_map]
-  constructor
-  · intro hx
-    refine ⟨_, hx, ?_⟩
-    rw [MulEquiv.coe_toMonoidHom, ← MulAut.smul_def, smul_inv_smul]
-  · rintro ⟨y, hy, rfl⟩
-    rw [MulEquiv.coe_toMonoidHom, ← MulAut.smul_def, inv_smul_smul]
-    exact hy
-
 theorem card_eq_of_isPGroup_of_le {p : ℕ} [Fact p.Prime] {H : Subgroup G} (hH : IsPGroup p H)
     (hle : p ^ (Nat.card G).factorization p ≤ Nat.card H) :
     Nat.card H = p ^ (Nat.card G).factorization p := by
@@ -432,12 +421,6 @@ theorem card_eq_of_isPGroup_of_le {p : ℕ} [Fact p.Prime] {H : Subgroup G} (hH 
   have h1 := Subgroup.card_le_of_le hP
   rw [Sylow.card_eq_multiplicity] at h1
   omega
-
-theorem card_le_of_isPGroup {p : ℕ} [Fact p.Prime] {H : Subgroup G} (hH : IsPGroup p H) :
-    Nat.card H ≤ p ^ (Nat.card G).factorization p := by
-  obtain ⟨P, hP⟩ := hH.exists_le_sylow
-  have h1 := Subgroup.card_le_of_le hP
-  rwa [Sylow.card_eq_multiplicity] at h1
 
 theorem exists_le_map_conj_of_card {p : ℕ} [Fact p.Prime] {P₀ E : Subgroup G}
     (hP₀ : Nat.card P₀ = p ^ (Nat.card G).factorization p) (hE : IsPGroup p E) :
@@ -469,15 +452,6 @@ end Sylow
 theorem factorization_card_perm {n k m : ℕ} (h : n.factorial = 3 ^ k * m) (hm : ¬ 3 ∣ m) :
     (Nat.card (Perm (Fin n))).factorization 3 = k := by
   rw [Nat.card_perm, Nat.card_fin, h, factorization_three_pow_mul k hm]
-
-theorem factorization_six : (Nat.card (Perm (Fin 6))).factorization 3 = 2 :=
-  factorization_card_perm (m := 80) (by decide) (by decide)
-
-theorem factorization_seven : (Nat.card (Perm (Fin 7))).factorization 3 = 2 :=
-  factorization_card_perm (m := 560) (by decide) (by decide)
-
-theorem factorization_eight : (Nat.card (Perm (Fin 8))).factorization 3 = 2 :=
-  factorization_card_perm (m := 4480) (by decide) (by decide)
 
 theorem factorization_nine : (Nat.card (Perm (Fin 9))).factorization 3 = 4 :=
   factorization_card_perm (m := 4480) (by decide) (by decide)
@@ -581,7 +555,7 @@ theorem W12_le_centralizer_z : W12 12 ≤ centralizer {vecPerm 12 ![1, 1, 1]} :=
   have hzA : vecPerm 12 ![1, 1, 1] ∈ A0 12 := vecPerm_mem_A0 hA _
   have hA0 : A0 12 ≤ centralizer {vecPerm 12 ![1, 1, 1]} := fun x hx =>
     mem_centralizer_singleton_iff.mpr (commute_of_mem_A0 hA hx hzA)
-  have hzW : vecPerm 12 ![1, 1, 1] ∈ W 12 := mem_sup_left hzA
+  have hzW : vecPerm 12 ![1, 1, 1] ∈ W 12 := Subgroup.mem_sup_left hzA
   have hzd := mem_centralizer_singleton_iff.mp (W_le_centralizer_dd hf hzW)
   refine sup_le (sup_le hA0 (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr hf.z_tt.symm)))
     (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr hzd.symm))
@@ -615,7 +589,7 @@ theorem card_W12 : Nat.card (W12 12) = 243 := by
   have hjk' : j ≠ k := by
     rintro rfl
     have heq : W 12 = W12 12 := Subgroup.eq_of_le_of_card_ge hle (by rw [hj, hk])
-    exact dd_notMem_W hf (heq ▸ mem_sup_right (mem_zpowers _))
+    exact dd_notMem_W hf (heq ▸ Subgroup.mem_sup_right (mem_zpowers _))
   have hj4 : 4 ≤ j := by
     by_contra hlt
     have : 3 ^ j ≤ 3 ^ 3 := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -738,3 +712,33 @@ theorem w12Facts : W12Facts where
   z_tt := by decide +kernel
 
 end CFSG.RankThree.PartTwo.Sec4.Item434AltPerm
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec18.Item185Proof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec4.Item434AltPerm
+
+public theorem dd_pow_val_add (x y : ZMod 3) :
+    dd 12 ^ (x + y).val = dd 12 ^ x.val * dd 12 ^ y.val := by
+  revert x y
+  decide +kernel
+
+end CFSG.RankThree.PartTwo.Sec18.Item185Proof
+
+namespace CFSG.RankThree.PartTwo.Sec18.Item185Proof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec4.Item434AltPerm
+
+public theorem commute_dd_vecPerm (w : Fin 3 → ZMod 3) : Commute (dd 12) (vecPerm 12 w) := by
+  have hc1 : Commute (dd 12) (c1 12) := w12Facts.dd_c1
+  have hc2 : Commute (dd 12) (c2 12) := w12Facts.dd_c2
+  have hc3 : Commute (dd 12) (c3 12) := w12Facts.dd_c3
+  unfold vecPerm
+  exact ((hc1.pow_right _).mul_right (hc2.pow_right _)).mul_right (hc3.pow_right _)
+
+end CFSG.RankThree.PartTwo.Sec18.Item185Proof

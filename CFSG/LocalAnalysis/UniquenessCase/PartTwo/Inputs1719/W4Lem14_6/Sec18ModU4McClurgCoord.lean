@@ -44,11 +44,6 @@ private lemma adjIdx_cover (c d : Om6Idx) (hcd : c ≠ d) :
   revert c d
   decide
 
-private lemma wedgeM_transpose_coord {F : Type} [Field F] (v w : Om6Idx → F) :
-    (wedgeM v w)ᵀ = wedgeM v w := by
-  simp only [wedgeM, Matrix.transpose_add, Matrix.transpose_vecMulVec]
-  rw [add_comm]
-
 private lemma wedgeM_single_apply {F : Type} [Field F] (a b c d : Om6Idx) :
     wedgeM (Pi.single a (1 : F)) (Pi.single b 1) c d =
       (if c = a ∧ d = b then (1 : F) else 0) +
@@ -119,7 +114,7 @@ theorem adjOfCoord_mem (F : Type) [Field F] (b : F) (v : Fin 14 → F) :
   have h1 : (Sum.inl 0 : Om6Idx) ≠ Sum.inr (Sum.inl 0) := by decide
   refine ⟨?_, ?_, ?_⟩
   · simp only [adjOfCoord, Matrix.transpose_sub, Matrix.transpose_sum, Matrix.transpose_smul,
-      wedgeM_transpose_coord]
+      wedgeM_transpose]
   · intro i
     simp only [adjOfCoord, Matrix.sub_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
     rw [Finset.sum_eq_zero (fun j _ => by rw [wedgeM_single_diag (h0 j), mul_zero])]

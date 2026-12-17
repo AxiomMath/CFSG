@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.StrongLocalBalanceSpTens
 public import CFSG.ClassicalInvolution.Balance.StrongLocalBalanceSpForms
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -14,25 +15,12 @@ open scoped Matrix
 
 variable {F : Type} [Field F]
 
-theorem exists_sq_add_sq [Finite F] (hodd : ringChar F ≠ 2) (x : F) :
-    ∃ a b : F, a ^ 2 + b ^ 2 = x := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨a, b, hab⟩ : ∃ a b, (Polynomial.X ^ 2 : Polynomial F).eval a +
-      (Polynomial.X ^ 2 - Polynomial.C x).eval b = 0 :=
-    FiniteField.exists_root_sum_quadratic (Polynomial.degree_X_pow 2)
-      (Polynomial.degree_X_pow_sub_C (by decide) _) (FiniteField.odd_card_of_char_ne_two hodd)
-  refine ⟨a, b, ?_⟩
-  rw [← sub_eq_zero]
-  simpa only [Polynomial.eval_C, Polynomial.eval_X, Polynomial.eval_pow, Polynomial.eval_sub,
-    ← add_sub_assoc] using hab
-
 theorem form_sum_right {ι : Type*} (s : Finset ι) (v : Fin 2 ⊕ Fin 2 → F)
     (w : ι → Fin 2 ⊕ Fin 2 → F) : form v (∑ i ∈ s, w i) = ∑ i ∈ s, form v (w i) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simp [form_zero_right]
-  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, form_add_right, ih]
+  | empty => simp [HardMathSupport.Meierfrankenfeld.LieOdd.form_zero_right]
+  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, ih]
 
 theorem eq_zero_of_form_basis (b : Module.Basis (Fin 2 ⊕ Fin 2) F (Fin 2 ⊕ Fin 2 → F))
     {y : Fin 2 ⊕ Fin 2 → F} (h : ∀ i, form y (b i) = 0) : y = 0 := by
@@ -69,7 +57,7 @@ theorem exists_form_mulVec_ne_zero (h2 : (2 : F) ≠ 0) (hx : x * x = negOne) :
   have hbil : ∀ u w, form u (mat 2 F x *ᵥ w) = 0 := by
     intro u w
     have h1 := hcon (u + w)
-    rw [Matrix.mulVec_add, form_add_left, form_add_right, form_add_right, hcon u, hcon w,
+    rw [Matrix.mulVec_add, form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, hcon u, hcon w,
       form_swap hx u w] at h1
     have : (2 : F) * form u (mat 2 F x *ᵥ w) = 0 := by linear_combination h1
     exact (mul_eq_zero.mp this).resolve_left h2
@@ -130,10 +118,10 @@ theorem exists_orth_form_ne_zero (h2 : (2 : F) ≠ 0) (hx : x * x = negOne)
   set u₂ := b (Sum.inr 1) with hu₂
   have k1 := H u₁ hvu₁ (hXvu _ hqu₁)
   have k2 := H u₂ hvu₂ (hXvu _ hqu₂)
-  have k3 := H (u₁ + u₂) (by rw [form_add_right, hvu₁, hvu₂, add_zero])
-    (hXvu _ (by rw [form_add_right, hqu₁, hqu₂, add_zero]))
+  have k3 := H (u₁ + u₂) (by rw [HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, hvu₁, hvu₂, add_zero])
+    (hXvu _ (by rw [HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, hqu₁, hqu₂, add_zero]))
   have k12 : form u₁ (mat 2 F x *ᵥ u₂) = 0 := by
-    rw [Matrix.mulVec_add, form_add_left, form_add_right, form_add_right, k1, k2,
+    rw [Matrix.mulVec_add, form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, k1, k2,
       form_swap hx u₁ u₂] at k3
     have : (2 : F) * form u₁ (mat 2 F x *ᵥ u₂) = 0 := by linear_combination k3
     exact (mul_eq_zero.mp this).resolve_left h2
@@ -169,18 +157,18 @@ theorem exists_swap_frame [Finite F] (hodd : ringChar F ≠ 2) (hx : x * x = neg
   have hvXu : form v (mat 2 F x *ᵥ u) = 0 := by
     rw [← form_mulVec x v (mat 2 F x *ᵥ u), mulVec_mulVec_neg hx, form_neg_right, hXvu, neg_zero]
   have hvw : form v w = 0 := by
-    rw [hw, form_add_right, form_smul_right, form_smul_right, hvu, hvXu]
+    rw [hw, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_right, form_smul_right, hvu, hvXu]
     ring
   have hwv : form w v = 0 := by rw [form_antisymm, hvw, neg_zero]
   have hvXw : form v (mat 2 F x *ᵥ w) = 0 := by
-    rw [hXw, form_add_right, form_smul_right, form_smul_right, form_neg_right, hvXu, hvu]
+    rw [hXw, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_right, form_smul_right, form_neg_right, hvXu, hvu]
     ring
   have hwXv : form w (mat 2 F x *ᵥ v) = 0 := by rw [form_swap hx v w, hvXw]
   have hwXw : form w (mat 2 F x *ᵥ w) = -c := by
     have h1 : form w (mat 2 F x *ᵥ w) = (a ^ 2 + b ^ 2) * c' := by
       have e1 : form (mat 2 F x *ᵥ u) u = -c' := form_antisymm _ _
       rw [hXw, hw]
-      simp only [form_add_left, form_add_right, form_smul_left, form_smul_right, form_neg_right,
+      simp only [form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_left, form_smul_right, form_neg_right,
         form_self, e1]
       rw [← hc'def]
       ring
@@ -190,12 +178,12 @@ theorem exists_swap_frame [Finite F] (hodd : ringChar F ≠ 2) (hx : x * x = neg
   have hvv : form v v = 0 := form_self v
   have hpair : ∀ s t : F, form (v + s • w) (v + t • w) = 0 := by
     intro s t
-    rw [form_add_left, form_add_right, form_add_right, form_smul_left, form_smul_left,
+    rw [form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_left, form_smul_left,
       form_smul_right, form_smul_right, hvv, hvw, hwv, hww]
     ring
   have hpairX : ∀ s t : F, form (v + s • w) (mat 2 F x *ᵥ (v + t • w)) = c * (1 - s * t) := by
     intro s t
-    rw [Matrix.mulVec_add, Matrix.mulVec_smul, form_add_left, form_add_right, form_add_right,
+    rw [Matrix.mulVec_add, Matrix.mulVec_smul, form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right,
       form_smul_left, form_smul_left, form_smul_right, form_smul_right, hvXw, hwXv, hwXw, ← hcdef]
     ring
   have h2c : (2 : F) * c ≠ 0 := mul_ne_zero h2 hc

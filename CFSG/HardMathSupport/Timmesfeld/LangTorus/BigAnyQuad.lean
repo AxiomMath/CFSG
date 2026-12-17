@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyTri
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -20,17 +21,17 @@ variable {τ : Tag}
 theorem not_isRoot_add_of_orth (hτ : SimplyLacedTag τ) {β γ : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
     (hγ : IsRoot τ γ) (h0 : iform β γ = 0) : ¬ IsRoot τ (β + γ) := by
   intro h
-  have h2 := iform_self_eq_two hτ h
-  rw [iform_add_left, iform_add_right, iform_add_right, iform_self_eq_two hτ hβ,
-    iform_self_eq_two hτ hγ, h0, iform_comm γ β, h0] at h2
+  have h2 := outer_iform_self_of_simplyLaced hτ h
+  rw [iform_add_left, iform_add_right, iform_add_right, outer_iform_self_of_simplyLaced hτ hβ,
+    outer_iform_self_of_simplyLaced hτ hγ, h0, iform_comm γ β, h0] at h2
   omega
 
 theorem not_isRoot_sub_of_orth (hτ : SimplyLacedTag τ) {β γ : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
     (hγ : IsRoot τ γ) (h0 : iform β γ = 0) : ¬ IsRoot τ (β - γ) := by
   intro h
-  have h2 := iform_self_eq_two hτ h
-  rw [iform_sub_left, iform_sub_right, iform_sub_right, iform_self_eq_two hτ hβ,
-    iform_self_eq_two hτ hγ, h0, iform_comm γ β, h0] at h2
+  have h2 := outer_iform_self_of_simplyLaced hτ h
+  rw [iform_sub_left, iform_sub_right, iform_sub_right, outer_iform_self_of_simplyLaced hτ hβ,
+    outer_iform_self_of_simplyLaced hτ hγ, h0, iform_comm γ β, h0] at h2
   omega
 
 theorem rootSL2_commute_of_orth' (hτ : SimplyLacedTag τ) {L : Type} [Field L]
@@ -54,7 +55,7 @@ variable {τ : Tag} {w : WeylGroup τ}
 theorem quad_form01 (hw4 : ∀ δ : Fin τ.rank → ℤ, IsRoot τ δ → w • w • δ = -δ)
     {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) : iform γ (w • γ) = 0 := by
   have h1 : iform (w • γ) (w • w • γ) = iform γ (w • γ) := iform_smul w γ (w • γ)
-  rw [hw4 γ hγ, iform_neg_right_tri, iform_comm (w • γ) γ] at h1
+  rw [hw4 γ hγ, CrossChar.iform_neg_snd, iform_comm (w • γ) γ] at h1
   omega
 
 @[expose] def quadOrbit (w : WeylGroup τ) (γ : Fin τ.rank → ℤ) : Set (Fin τ.rank → ℤ) :=
@@ -219,10 +220,10 @@ theorem quadY_ne_one (hτ : SimplyLacedTag τ)
     have : rootDiagUnit τ (quadY w q γ ω) = rootDiagUnit τ (1 : Fin τ.rank → Lˣ) := by
       rw [h, rootDiagUnit_one]
     exact CFSG.LieType.Chevalley.rootDiagUnit_injective this
-  have hc : rootChar (quadY w q γ ω) γ = 1 := by rw [hY, rootChar_one']
+  have hc : rootChar (quadY w q γ ω) γ = 1 := by rw [hY, KE.CTTorus.rootChar_one]
   have hf1 : iform (w • γ) γ = 0 := by rw [iform_comm]; exact quad_form01 hw4 hγ
   unfold quadY at hc
-  rw [rootChar_mul_tuple, rootChar_Hchar, rootChar_Hchar, iform_self_eq_two hτ hγ, hf1,
+  rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, rootChar_Hchar, rootChar_Hchar, outer_iform_self_of_simplyLaced hτ hγ, hf1,
     zpow_zero, mul_one] at hc
   have hz : ω ^ (2 : ℕ) = 1 := by rw [← hc, zpow_ofNat]
   have : Fact p.Prime := ⟨hp⟩
@@ -332,7 +333,7 @@ theorem bigAnyPBig_of_phi4_of_ne_two (hp2 : p ≠ 2) (hMΓ : S.D.model ≤ S.Γ)
   set q := S.D.q with hq
   set ω : Lˣ := rootChar a' γ with hω
   have hωp : ω ^ p = 1 := by
-    rw [hω, ← rootChar_pow, hpow', rootChar_one']
+    rw [hω, ← rootChar_pow, hpow', KE.CTTorus.rootChar_one]
   have hχ : ∀ δ, IsRoot τ δ → rootChar a' (w • δ) = rootChar a' δ ^ q := fun δ hδ => by
     rw [← S.rho_eq_smul_of_frob hFr hΦ hn hδ]
     exact S.frob.rootChar_eq a' htor δ hδ
@@ -341,7 +342,7 @@ theorem bigAnyPBig_of_phi4_of_ne_two (hp2 : p ≠ 2) (hMΓ : S.D.model ≤ S.Γ)
   have h2 : rootChar a' (w • w • γ) = ω ^ q ^ 2 := by
     rw [hχ _ hr1, h1, ← pow_mul, sq]
   have h2' : rootChar a' (w • w • γ) = ω⁻¹ := by
-    rw [hw4 γ hγ, rootChar_neg_tri]
+    rw [hw4 γ hγ, ClassicalInvolution.G2D4Models.rootChar_neg_inv]
   have hω1 : ω ≠ 1 := hχa'
   have hωq : ω ^ (q ^ 2 + 1) = 1 := by
     rw [pow_succ, ← h2, h2', inv_mul_cancel]

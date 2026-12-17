@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3A5Para
 public import CFSG.GroupTheory.AlternatingFive.SylowTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -22,91 +26,7 @@ structure s16h_SL4TwoFrame {W : Type} [CommGroup W] (X L L' T : Subgroup (MulAut
     (L.map (MulAut.conj x).toMonoidHom = L' ∧ L'.map (MulAut.conj x).toMonoidHom = L)
   swap : ∃ t ∈ T, L.map (MulAut.conj t).toMonoidHom = L'
 
-private theorem s16h_sl4tf_mem_of_pow_nine {Y : Type} [Group Y]
-    {X : Subgroup Y} [hN : X.Normal] (hP : IsPGroup 2 (Y ⧸ X)) {y : Y}
-    (hy : y ^ 9 = 1) : y ∈ X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hq9 : (QuotientGroup.mk' X y) ^ 9 = 1 := by
-    rw [← map_pow, hy, map_one]
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hP) (QuotientGroup.mk' X y)
-  have hdvd : orderOf (QuotientGroup.mk' X y) ∣ 9 := orderOf_dvd_of_pow_eq_one hq9
-  have h2k : 2 ^ k ∣ 9 := hk ▸ hdvd
-  have hcop : Nat.Coprime (2 ^ k) 9 := (by norm_num : Nat.Coprime 2 9).pow_left k
-  have h1 : 2 ^ k = 1 := by
-    have hg : Nat.gcd (2 ^ k) 9 = 1 := Nat.coprime_iff_gcd_eq_one.mp hcop
-    rwa [Nat.gcd_eq_left h2k] at hg
-  have hq1 : QuotientGroup.mk' X y = 1 := orderOf_eq_one_iff.mp (hk.trans h1)
-  exact (QuotientGroup.eq_one_iff y).mp hq1
-
-private theorem s16h_sl4tf_mem_sup_of_commute {G : Type} [Group G] {H K : Subgroup G}
-    (hcomm : ∀ a ∈ H, ∀ b ∈ K, a * b = b * a) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ a ∈ H, ∃ b ∈ K, a * b = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hx
-  · rintro x (hx | hx)
-    · exact ⟨x, hx, 1, K.one_mem, by simp⟩
-    · exact ⟨1, H.one_mem, x, hx, by simp⟩
-  · exact ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-  · rintro _ _ _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-    refine ⟨a₁ * a₂, H.mul_mem ha₁ ha₂, b₁ * b₂, K.mul_mem hb₁ hb₂, ?_⟩
-    calc (a₁ * a₂) * (b₁ * b₂) = a₁ * ((a₂ * b₁) * b₂) := by group
-      _ = a₁ * ((b₁ * a₂) * b₂) := by rw [hcomm a₂ ha₂ b₁ hb₁]
-      _ = (a₁ * b₁) * (a₂ * b₂) := by group
-  · rintro _ _ ⟨a, ha, b, hb, rfl⟩
-    refine ⟨a⁻¹, H.inv_mem ha, b⁻¹, K.inv_mem hb, ?_⟩
-    rw [hcomm a ha b hb, mul_inv_rev]
-
-private theorem s16h_sl4tf_norm_card {X : Type} [Group X]
-    (ψ : X ≃* alternatingGroup (Fin 5)) (T : Subgroup X)
-    (hT : IsPGroup 2 T) (hodd : ¬ 2 ∣ T.index) :
-    Nat.card (Subgroup.normalizer (T : Set X)) = 12 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let T' : Subgroup (alternatingGroup (Fin 5)) := T.map ψ.toMonoidHom
-  have hT' : IsPGroup 2 T' := hT.map ψ.toMonoidHom
-  have hodd' : ¬ 2 ∣ T'.index := by
-    rw [Subgroup.index_map_of_bijective ψ.bijective]
-    exact hodd
-  let P : Sylow 2 (alternatingGroup (Fin 5)) := hT'.toSylow hodd'
-  have hP : (P : Subgroup (alternatingGroup (Fin 5))) = T' :=
-    IsPGroup.toSylow_coe hT' hodd'
-  have h12 : Nat.card (Subgroup.normalizer (T' : Set (alternatingGroup (Fin 5)))) = 12 := by
-    rw [← hP]
-    exact CFSG.GroupTheory.AlternatingFive.card_normalizer_sylow_two P
-  have hmap : (Subgroup.normalizer (T : Set X)).map ψ.toMonoidHom =
-      Subgroup.normalizer (T' : Set (alternatingGroup (Fin 5))) := by
-    rw [Subgroup.map_normalizer_eq_of_bijective T ψ.bijective]
-  have hc := Subgroup.card_map_of_injective (f := ψ.toMonoidHom)
-    (K := Subgroup.normalizer (T : Set X)) ψ.injective
-  rw [hmap, h12] at hc
-  exact hc.symm
-
-private theorem s16h_sl4tf_nx_eq {W : Type} [CommGroup W]
-    {X L L' : Subgroup (MulAut W)} (hLL' : L ≠ L')
-    (hperm : ∀ x ∈ X,
-      (L.map (MulAut.conj x).toMonoidHom = L ∧ L'.map (MulAut.conj x).toMonoidHom = L') ∨
-      (L.map (MulAut.conj x).toMonoidHom = L' ∧ L'.map (MulAut.conj x).toMonoidHom = L)) :
-    X ⊓ Subgroup.normalizer (L : Set (MulAut W)) =
-      X ⊓ Subgroup.normalizer (L' : Set (MulAut W)) := by
-  have memN : ∀ {H : Subgroup (MulAut W)} {y : MulAut W},
-      y ∈ Subgroup.normalizer (H : Set (MulAut W)) ↔
-        H.map (MulAut.conj y).toMonoidHom = H := by
-    intro H y
-    rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-    exact Iff.rfl
-  ext y
-  constructor
-  · rintro ⟨hyX, hyN⟩
-    refine ⟨hyX, ?_⟩
-    rcases hperm y hyX with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · exact memN.mpr h2
-    · exact (hLL' ((memN.mp hyN).symm.trans h1)).elim
-  · rintro ⟨hyX, hyN⟩
-    refine ⟨hyX, ?_⟩
-    rcases hperm y hyX with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · exact memN.mpr h1
-    · exact (hLL' (((memN.mp hyN).symm.trans h2).symm)).elim
-
-private theorem s16h_sl4tf_inf_eq_bot {W : Type} [CommGroup W] [Finite W]
+public theorem s16h_sl4tf_inf_eq_bot {W : Type} [CommGroup W] [Finite W]
     {L L' : Subgroup (MulAut W)} (hcomm : ∀ a ∈ L, ∀ b ∈ L', a * b = b * a)
     (hL : IsAlt ↥L 5) (hLL' : L ≠ L') (hcard : Nat.card ↥L' = Nat.card ↥L) :
     L ⊓ L' = ⊥ := by
@@ -176,7 +96,7 @@ theorem s16h_sl4_a5_parabolic_of_two_frame {W : Type} [CommGroup W] [Finite W]
   have hTL'p : IsPGroup 2 ((T ⊓ L).subgroupOf L) :=
     CFSG.Quasithin.A4.isPGroup_subgroupOf_of_le inf_le_right hTLsyl.2.1
   have hTL'odd : ¬ 2 ∣ ((T ⊓ L).subgroupOf L).index := hTLsyl.2.2
-  have hA5 := s16h_sl4tf_norm_card ψ ((T ⊓ L).subgroupOf L) hTL'p hTL'odd
+  have hA5 := s16h_e3_a5_para_norm_card ψ ((T ⊓ L).subgroupOf L) hTL'p hTL'odd
   set BL : Subgroup (MulAut W) :=
     Subgroup.normalizer (T ⊓ L : Subgroup (MulAut W)) ⊓ L with hBLdef
   have hBLsub : BL.subgroupOf L =
@@ -254,7 +174,7 @@ theorem s16h_sl4_a5_parabolic_of_two_frame {W : Type} [CommGroup W] [Finite W]
     exact hcommBL y hy b hb
   have hBcard : Nat.card ↥B = 144 := by
     have h1 : BL.relIndex (BL' ⊔ BL) = BL.relIndex BL' :=
-      CFSG.Quasithin.A4.relIndex_sup_eq_of_le_normalizer' hBL'normBL
+      relIndex_sup_of_le_normalizer_ctl hBL'normBL
     have h2 : BL.relIndex BL' * Nat.card ↥(BL ⊓ BL') = Nat.card ↥BL' :=
       Subgroup.relIndex_mul_card BL BL'
     have h3 : BL.relIndex (BL' ⊔ BL) * Nat.card ↥(BL ⊓ (BL' ⊔ BL)) = Nat.card ↥(BL' ⊔ BL) :=
@@ -268,7 +188,7 @@ theorem s16h_sl4_a5_parabolic_of_two_frame {W : Type} [CommGroup W] [Finite W]
     IsPGroup.to_inf_right (H := B) (K := T) F.t_two
   obtain ⟨j, hj⟩ := hBT2.exists_card_eq
   have hBrelJ : B.relIndex J = B.relIndex T := by
-    have h := CFSG.Quasithin.A4.relIndex_sup_eq_of_le_normalizer' hTBnorm
+    have h := relIndex_sup_of_le_normalizer_ctl hTBnorm
     rwa [show T ⊔ B = J from by rw [hJdef, sup_comm]] at h
   have hBJnorm : (B.subgroupOf J).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer
@@ -320,9 +240,9 @@ theorem s16h_sl4_a5_parabolic_of_two_frame {W : Type} [CommGroup W] [Finite W]
     have hxJ9 : (⟨x, hxJ⟩ : ↥J) ^ 9 = 1 := Subtype.ext (by simpa using hx9)
     have hxB : x ∈ B := by
       have hxBsub : (⟨x, hxJ⟩ : ↥J) ∈ B.subgroupOf J :=
-        s16h_sl4tf_mem_of_pow_nine hPquot hxJ9
+        s16h_e3_tt_mem_of_pow_nine hPquot hxJ9
       exact Subgroup.mem_subgroupOf.mp hxBsub
-    rcases s16h_sl4tf_mem_sup_of_commute hcommBL (by rw [hBdef] at hxB; exact hxB) with
+    rcases exists_mul_of_mem_sup' hcommBL (by rw [hBdef] at hxB; exact hxB) with
       ⟨a, ha, b, hb, hab⟩
     have ha12 : a ^ 12 = 1 := by
       have hd : orderOf a ∣ 12 := by

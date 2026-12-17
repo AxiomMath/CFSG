@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainSplitSylow
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -33,7 +36,7 @@ theorem conj_mem_AX [Finite G] {g : G}
     (hg : g ∈ normalizer ((A ⊔ zpowers t : Subgroup G) : Set G)) {x : G} (hx : x ∈ A) :
     g * x * g⁻¹ ∈ A := by
   have hAt : ∀ y ∈ A, g * y * g⁻¹ ∈ A ⊔ zpowers t := fun y hy =>
-    (mem_normalizer_iff.1 hg y).1 (mem_sup_left hy)
+    (mem_normalizer_iff.1 hg y).1 (Subgroup.mem_sup_left hy)
   have key : ∀ y ∈ A, y * y ≠ 1 → g * y * g⁻¹ ∈ A := by
     intro y hy hy1
     obtain ⟨b, hb, hb' | hb'⟩ := hC.mem_AtX hS (hAt y hy)
@@ -76,7 +79,7 @@ theorem conj_mem_AX [Finite G] {g : G}
 omit hinv in
 theorem wOf_memX [Finite G] {g : G}
     (hg : g ∈ normalizer ((A ⊔ zpowers t : Subgroup G) : Set G)) : wOf t g ∈ A := by
-  have hgt : g * t * g⁻¹ ∈ A ⊔ zpowers t := (mem_normalizer_iff.1 hg t).1 (mem_sup_right
+  have hgt : g * t * g⁻¹ ∈ A ⊔ zpowers t := (mem_normalizer_iff.1 hg t).1 (Subgroup.mem_sup_right
     (mem_zpowers t))
   obtain ⟨b, hb, hb' | hb'⟩ := hC.mem_AtX hS hgt
   · exact absurd (hb' ▸ hb) (hC.conj_not_mem_AX hS g)
@@ -88,7 +91,7 @@ theorem wOf_memX [Finite G] {g : G}
 theorem normalizes_QX [Finite G] {g : G}
     (hg : g ∈ normalizer ((A ⊔ zpowers t : Subgroup G) : Set G)) :
     g ∈ normalizer (Q : Set G) := by
-  refine mem_normalizer_of_conj_mem fun q hq => ?_
+  refine mem_normalizer_of_forall fun q hq => ?_
   refine hC.level.mem_Q _ (hC.conj_mem_AX hS hinv hg (hC.level.Q_le hq)) ?_
   rw [show g * q * g⁻¹ * (g * q * g⁻¹) = g * (q * q) * g⁻¹ by group, hS.rad.Q_mul_self hq]
   group
@@ -116,8 +119,8 @@ theorem cOf_mulX [Finite G] {g h : G}
 omit hinv in
 theorem K_le_N1X [Finite G] :
     P ⊔ zpowers x₀ ≤ normalizer ((A ⊔ zpowers t : Subgroup G) : Set G) := fun y hy =>
-  mem_normalizer_sup (mem_normalizer_of_conj_mem (hC.P_norm y hy))
-    (mem_normalizer_zpowers (hS.commute_of_mem_K hy))
+  mem_normalizer_sup' (mem_normalizer_of_forall (hC.P_norm y hy))
+    (normalizer_zpowers_of_commute (hS.commute_of_mem_K hy))
 
 omit hinv in
 theorem P_le_N1X [Finite G] : P ≤ normalizer ((A ⊔ zpowers t : Subgroup G) : Set G) :=
@@ -162,13 +165,13 @@ theorem mem_NA_of_cOf_eq_zeroX [Finite G] {g : G}
   have hxN : x ∈ normalizer ((A ⊔ zpowers t : Subgroup G) : Set G) :=
     mul_mem (inv_mem (A_le_N1 hb)) hg
   have hxE : x ∈ normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G) :=
-    mem_normalizer_sup (hC.normalizes_QX hS hinv hxN) (mem_normalizer_zpowers hxt)
+    mem_normalizer_sup' (hC.normalizes_QX hS hinv hxN) (normalizer_zpowers_of_commute hxt)
   have hxPt : x ∈ P ⊔ zpowers x₀ ⊔ zpowers t := by
     rw [← hS.shape.normalizer_eq]
     exact ⟨mem_centralizer_singleton_iff.2 hxt, hxE⟩
   have : g = b * x := by simp only [x]; group
   rw [this]
-  exact mul_mem (mem_sup_left hb) (mem_sup_right hxPt)
+  exact mul_mem (Subgroup.mem_sup_left hb) (Subgroup.mem_sup_right hxPt)
 
 omit hC hinv in
 theorem cOf_oneX : cOf ψ t k 1 = 0 := cOf_eq_zero_of_commuteX hS (by group)

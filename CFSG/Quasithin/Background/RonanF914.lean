@@ -52,11 +52,11 @@ theorem UH_Uγ_le_conjSub (h : HypF98 T V L V₁ Vp H) (s : F8Setup T V L H γ �
   obtain ⟨k, hk, l, hl, t, ht, hg⟩ := exists_decomp h s hb
   refine ⟨k, hk, ?_, ?_⟩
   · calc conjClosure Vp H = conjSub k (conjClosure Vp H) :=
-          (F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure Vp H hk)).symm
+          (SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure Vp H hk)).symm
       _ ≤ conjSub k (conjClosure (conjClosure Vp H) L) := conjSub_mono k (le_conjClosure _ L)
   · unfold F8.Uγ
     rw [hg, conjSub_mul, conjSub_mul,
-      F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure Vp H ht)]
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure Vp H ht)]
     exact conjSub_mono k (HypF91.conjSub_le_conjClosure hl)
 
 theorem UH_le_stab_γ (h : HypF98 T V L V₁ Vp H) (s : F8Setup T V L H γ γ' g) :
@@ -226,7 +226,7 @@ theorem F914_1_of_eq_of_case_g_ii (h : HypF98 T V L V₁ Vp H) (hb : F8.b T V L 
     intro w hw
     rw [Subgroup.mem_centralizer_iff]
     intro u hu
-    exact isElemAbelian_comm hVγab (h.Uγ_le_Vγ (hcommle hu)) (hVδ hw)
+    exact StandardType.a8nr_comm_of_mem hVγab (h.Uγ_le_Vγ (hcommle hu)) (hVδ hw)
   have hnorm : conjSub (((g : G) * k)⁻¹)⁻¹ V ≤
       Subgroup.normalizer ((⁅V, Subgroup.zpowers x⁆ : Subgroup G) : Set G) := by
     rw [inv_inv]
@@ -254,6 +254,6 @@ theorem F914_1' (h : HypF98 T V L V₁ Vp H)
     · exact F914_1_of_eq_of_centralizer h hb hC hab
     · exact F914_1_of_eq_of_case_g_ii h hb hii hab
   · intro hb x hx y hy
-    exact isElemAbelian_comm (h.F914_1_of_lt hb) hx hy
+    exact StandardType.a8nr_comm_of_mem (h.F914_1_of_lt hb) hx hy
 
 end CFSG.Quasithin.RonanF914

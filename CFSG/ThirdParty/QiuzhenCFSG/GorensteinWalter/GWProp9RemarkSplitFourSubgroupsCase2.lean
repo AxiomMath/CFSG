@@ -61,7 +61,7 @@ private theorem not_normalizerContainsCPrime_of_eq
   rintro ⟨_hle, hnotle⟩
   exact hnotle (by rw [h])
 
-private theorem split_forces_case2
+public theorem split_forces_case2
     {G : Type u} [Group G] [Finite G]
     (hdihedral : HasDihedralSylowTwo G)
     (Z₀ Z₁ : Subgroup G)
@@ -92,19 +92,5 @@ private theorem split_forces_case2
   · exact False.elim (hfirst hfirst')
   · exact ⟨hsecond.1, hsecond.2.1⟩
   · exact False.elim (hthird hthird')
-
-/-- The classification-independent reduction forced by the split
-four-subgroup hypotheses of the Proposition 9 remark: `G` has a normal
-subgroup of index two and no normal subgroup of index four. -/
-public theorem gw_prop9_remark_splitFourSubgroups_case2
-    {G : Type u} [Group G] [Finite G]
-    (hdihedral : HasDihedralSylowTwo G)
-    (Z₀ Z₁ : Subgroup G)
-    (hZ₀ : IsKleinFour Z₀) (hZ₁ : IsKleinFour Z₁)
-    (hN₀ : NormalizerContainsCPrime Z₀)
-    (hN₁ : cPrime Z₁ = (Subgroup.normalizer (Z₁ : Set G) : Set G)) :
-    (∃ N : Subgroup G, N.Normal ∧ N.index = 2) ∧
-      (¬ ∃ N : Subgroup G, N.Normal ∧ N.index = 4) :=
-  split_forces_case2 hdihedral Z₀ Z₁ hZ₀ hZ₁ hN₀ hN₁
 
 end CFSG.GorensteinWalter

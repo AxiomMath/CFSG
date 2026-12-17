@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusUniqueBoundsCases
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusCoverHR8Unique
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapBoundsLagrangian
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusCoverHR8Graph
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -32,17 +35,17 @@ theorem not_dvd_two_mul_card_mulAut_minus_of_isometry {n : ℕ} (hn : 5 ≤ n)
     ¬ Nat.card (fixedSubgroup (matrixProjectiveConjugationHom _ (matrixIsometryInclusion _ s))) ∣
       2 * Nat.card (MulAut (matrixProjectiveDerived (coordinateQuadMinus n K (by omega) b c))) := by
   intro hdvd
-  obtain ⟨f, hf, hK⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := K)
+  obtain ⟨f, hf, hK⟩ := spFlag_card_eq_two_pow (K := K)
   have hF : Nat.card F = 2 ^ (2 * f) := by rw [hFK, hK, ← pow_mul, mul_comm]
   have := finite_mulAut_matrixProjectiveDerived (coordinateQuadMinus n K (by omega) b c)
   have hAut := factorization_two_card_mulAut_coordinateMinus hf hK (by omega : 4 ≤ n) hirr
   have h2A := factorization_two_two_mul_le
     (Nat.card (MulAut (matrixProjectiveDerived (coordinateQuadMinus n K (by omega) b c))))
   have hvf : f.factorization 2 < f := Nat.factorization_lt 2 (by omega)
-  have hle := factorization_two_le_of_dvd_ne_zero hdvd (mul_ne_zero two_ne_zero Nat.card_pos.ne')
+  have hle := factorization_two_le_of_dvd hdvd (mul_ne_zero two_ne_zero Nat.card_pos.ne')
   by_cases hs1 : s = 1
   · subst hs1
-    rw [map_one, map_one, fixedSubgroup_one_eq_top, Subgroup.card_top,
+    rw [map_one, map_one, Sporadic.ONOddCore.fixedSubgroup_one, Subgroup.card_top,
       card_coordinatePlus (by omega) hF (by omega), factorization_two_ordD (by omega) (by omega)]
       at hle
     have hnn : 20 ≤ n * (n - 1) := by
@@ -76,9 +79,9 @@ theorem omegaMinusInvolutionCentralizerInput_holds {n : ℕ} (hn5 : 5 ≤ n) :
   set Y := MulAut.congr E B with hY
   have hYY : Y * Y = 1 := by rw [hY, ← map_mul, hBB, map_one]
   have hCY : Nat.card (fixedSubgroup Y) = Nat.card (fixedSubgroup B) := by
-    rw [hY, CFSG.ComponentClassification.ExcSelector.fixedSubgroup_congr,
+    rw [hY, ComponentClassification.CatFC.fixedSubgroup_congr_eq,
       Subgroup.card_map_of_injective E.injective]
-  obtain ⟨f, hf, hKf⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := K)
+  obtain ⟨f, hf, hKf⟩ := spFlag_card_eq_two_pow (K := K)
   have hF : Nat.card F = 2 ^ (2 * f) := by rw [hFK, hKf, ← pow_mul, mul_comm]
   rcases involution_cases_omegaPlus_minusForm (by omega : 5 ≤ r + 1) hσ hβ hγ hirrF hYY with
     ⟨s, hss, hsY⟩ | ⟨g, hg, hFg, hdg⟩ | ⟨Θ, hΘ⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.Background.B6Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -65,7 +66,7 @@ theorem le_of_normalizes_of_sylow [Finite G] {L P B T : Subgroup G} (hT : IsSylo
     (hBN : B ≤ Subgroup.normalizer (P : Set G)) : B ≤ P := by
   have hTD : IsSylowTwoOf T (B ⊔ P) :=
     A4.isSylowTwoOf_mono hT (hTP.trans le_sup_right) (sup_le hBL hPL)
-  have h1 : P.relIndex (B ⊔ P) = P.relIndex B := A4.relIndex_sup_eq_of_le_normalizer' hBN
+  have h1 : P.relIndex (B ⊔ P) = P.relIndex B := relIndex_sup_of_le_normalizer_ctl hBN
   have h2 : T.relIndex P * P.relIndex (B ⊔ P) = T.relIndex (B ⊔ P) :=
     Subgroup.relIndex_mul_relIndex T P (B ⊔ P) hTP le_sup_right
   have hodd' : ¬ 2 ∣ T.relIndex (B ⊔ P) := hTD.2.2

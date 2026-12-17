@@ -111,10 +111,6 @@ theorem ofNat'_entP (x t : Nat) :
   revert b0 b1 b2
   decide
 
-theorem ofNat'_toNat (e : GF8) : GF8.ofNat' e.toNat = e := by
-  obtain ⟨⟨v, hv⟩⟩ := e
-  simp [GF8.ofNat', GF8.toNat, Nat.mod_eq_of_lt hv]
-
 theorem ofNat'_entP_packA (A : Array GF8) {t : Nat} (ht : t < 64) :
     GF8.ofNat' (entP (packA A) t) = A.getD t 0 := by
   rw [ofNat'_entP, testBit_packA, testBit_packA, testBit_packA]
@@ -125,7 +121,7 @@ theorem ofNat'_entP_packA (A : Array GF8) {t : Nat} (ht : t < 64) :
   have f1 : (64 + t) / 64 = 1 := by omega
   have f2 : (128 + t) / 64 = 2 := by omega
   rw [e0, e1, e2, f0, f1, f2]
-  conv_rhs => rw [← ofNat'_toNat (A.getD t 0)]
+  conv_rhs => rw [← RankThree.PartTwo.Sec4.Item434G28.ofNat'_toNat' (A.getD t 0)]
   generalize A.getD t 0 = e
   revert e
   decide

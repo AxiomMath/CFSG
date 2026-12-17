@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431SpLift
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.Perfect
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnOutLieCom
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnOutLieFld
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public noncomputable section
 
@@ -91,17 +92,17 @@ theorem perfectCore_Pt (hf : 2 ≤ f) : perfectCore (Pt h) = A2X h ⊔ N2X h := 
   have hc : ⁅Pt h, Pt h⁆ ≤ A2X h ⊔ N2X h := by
     rw [Pt_eq_sup_I2X]
     refine commutator_sup_le_of_comm (I2X_le_normalizer_H h) fun x hx y hy => ?_
-    exact Subtype.ext (miyamotoI2_commute' h hx hy)
-  rw [perfectCore_eq_of_commutator_le hHP hc]
+    exact Subtype.ext (EvenBN.U4.miyamotoI2_commute h hx hy)
+  rw [D4q.Loc.perfectCore_eq_of_commutator_le hHP hc]
   exact perfectCore_eq_self_of_perfect (A2X_sup_N2X_perfect h hf)
 
 theorem centerOf_perfectCore_Ssd_Pt (hf : 2 ≤ f) (F : Subgroup (K ≃+* K)) :
     centerOf (perfectCore (Ssd h (Pt h) (fStab_Pt h) F)) = Ssd h (ZX h) (fStab_ZX h) ⊥ := by
   have hle : Ssd h (Pt h) (fStab_Pt h) ⊥ ≤ Ssd h (Pt h) (fStab_Pt h) F :=
     Ssd_mono h le_rfl bot_le
-  rw [perfectCore_eq_of_commutator_le hle (nst_commutator_Ssd_le h), Ssd_bot_eq_map,
+  rw [D4q.Loc.perfectCore_eq_of_commutator_le hle (nst_commutator_Ssd_le h), Ssd_bot_eq_map,
     perfectCore_map_of_injective _ (conj_hom_injective h), perfectCore_Pt h hf,
-    centerOf_map_of_injective _ (conj_hom_injective h), centerOf_A2X_sup_N2X h hf,
+    ASVolI.burnsideB46_centerOf_map _ (conj_hom_injective h), centerOf_A2X_sup_N2X h hf,
     Ssd_bot_eq_map]
 
 end CFSG.Quasithin.H13.F431.Un.OL

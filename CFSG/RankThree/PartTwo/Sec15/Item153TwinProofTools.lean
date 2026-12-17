@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item134Residual
 import CFSG.RankThree.PartTwo.Sec15.Item152Proof
 import CFSG.RankThree.PartTwo.Sec15.Item157
 import CFSG.RankThree.PartTwo.Sec15.Item152GenProofXTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -42,7 +44,7 @@ theorem hasNonCentralThree_of_isPerfect {Y : Subgroup G}
     have hk : ((x₀ ^ r) ^ 3) ^ 3 ^ e = 1 := by
       rw [← pow_mul, ← pow_mul, show r * (3 * 3 ^ e) = 3 ^ e * r * 3 by ring, pow_mul, ← hor,
         pow_orderOf_eq_one, one_pow]
-    exact Sec13.eq_one_of_pow_three_pow_of_not_dvd hθ.2.2.1 hmem hk
+    exact eq_one_of_mem_of_pow_three_pow hθ.2.2.1 hmem hk
   rw [Subgroup.mem_center_iff] at hēr
   push Not at hēr
   obtain ⟨q, hq⟩ := hēr
@@ -203,7 +205,7 @@ theorem le_normalizer_of_isPerfect_of_le (h : Sec14Std G A c L) (h152 : Item152 
     apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
     show Y.map (MulAut.conj (((k i)⁻¹ * k j : ↥K) : G)).toMonoidHom = Y
     rw [Subgroup.coe_mul, Subgroup.coe_inv, ← Late.map_conj_map_conj, ← heq,
-      Late.map_conj_map_conj, inv_mul_cancel, Late.map_conj_one]
+      Late.map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one]
   rw [← hkf i, ← hkf j]
   exact QuotientGroup.eq.mpr hmem
 

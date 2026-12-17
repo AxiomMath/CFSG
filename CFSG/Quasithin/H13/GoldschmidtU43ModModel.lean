@@ -34,12 +34,12 @@ theorem u43Model_of_checks (hm : modelCheck 820 tabA tabB rels5Codes = true) : U
   have hrepi := rep_invs psi hrep hM (by simp [gensWith])
   have hrid : Rep 820 (idA 820) (psi (1 : X₀)) := by rw [map_one]; exact rep_idA
   have hJ : JW20 mdA mdS mdU mdV mdPhi := JW20.of_eval_rels fun r hrm =>
-    psi_inj ((eqA_iff (rep_evalArr psi hrep hrepi r (rels5_lt5 r hrm)) hrid).1
+    CFSG.LieType.Multipliers.U43.psi_injective ((eqA_iff (rep_evalArr psi hrep hrepi r (rels5_lt5 r hrm)) hrid).1
       (List.all_eq_true.1 hr r hrm))
   have ha : evalG (gen5 mdA mdS mdU mdV mdPhi) [(0, false), (0, false)] = xElt :=
-    psi_inj ((eqA_iff (rep_evalArr psi hrep hrepi _ (by decide)) rep_tabA).1 hA)
+    CFSG.LieType.Multipliers.U43.psi_injective ((eqA_iff (rep_evalArr psi hrep hrepi _ (by decide)) rep_tabA).1 hA)
   have hb : evalG (gen5 mdA mdS mdU mdV mdPhi) surjB = yElt :=
-    psi_inj ((eqA_iff (rep_evalArr psi hrep hrepi _ (by decide)) rep_tabB).1 hB)
+    CFSG.LieType.Multipliers.U43.psi_injective ((eqA_iff (rep_evalArr psi hrep hrepi _ (by decide)) rep_tabB).1 hB)
   refine ⟨mdA, mdS, mdU, mdV, mdPhi, hJ, ?_⟩
   have hgm : ∀ i < 5, gen5 mdA mdS mdU mdV mdPhi i ∈
       Subgroup.closure ({mdA, mdS, mdU, mdV, mdPhi} : Set X₀) := by

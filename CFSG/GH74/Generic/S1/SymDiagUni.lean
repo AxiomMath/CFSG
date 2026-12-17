@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.S1.FrameNormUni
 public import CFSG.RankThree.PartOne.KC.CommonEigenbasis
+import CFSG.Mathlib.RingTheory.OreLocalization.Ring
 
 public section
 
@@ -53,32 +54,15 @@ theorem commute_of_smul_comm {A B : Matrix (Fin 4) (Fin 4) F} (hB : B * B = 1)
 
 theorem det_eq_prod_of_eigen {R : Matrix (Fin 4) (Fin 4) F} (b : Basis (Fin 4) F (Fin 4 → F))
     (μ : Fin 4 → F) (hb : ∀ k, R *ᵥ b k = μ k • b k) : R.det = ∏ k, μ k := by
-  have h1 : LinearMap.toMatrix b b (Matrix.toLin' R) = Matrix.diagonal μ := by
+  have h1 : LinearMap.toMatrix b b R.mulVecLin = Matrix.diagonal μ := by
     ext a c
-    rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply, hb c, map_smul, Basis.repr_self,
-      Finsupp.smul_apply, Finsupp.single_apply, Matrix.diagonal_apply]
+    rw [LinearMap.toMatrix_apply, Matrix.mulVecLin_apply, hb c, map_smul, Basis.repr_self,
+      _root_.smul_apply, Finsupp.single_apply, Matrix.diagonal_apply]
     by_cases hac : a = c
     · subst hac
       simp
-    · simp [hac, Ne.symm hac]
-  rw [← LinearMap.det_toLin' R, ← LinearMap.det_toMatrix b, h1, Matrix.det_diagonal]
-
-theorem pattern_of_prod (h2 : (2 : F) ≠ 0) (a : Fin 4 → F) (ha : ∀ k, a k = 1 ∨ a k = -1)
-    (hprod : ∏ k, a k = -1) :
-    ∃ (ε : F) (i : Fin 4), (ε = 1 ∨ ε = -1) ∧ ∀ k, ε * a k = if k = i then -1 else 1 := by
-  rw [Fin.prod_univ_four] at hprod
-  rcases ha 0 with h0 | h0 <;> rcases ha 1 with h1 | h1 <;> rcases ha 2 with h2' | h2' <;>
-    rcases ha 3 with h3 | h3 <;> rw [h0, h1, h2', h3] at hprod <;>
-    first
-    | exact absurd (by linear_combination hprod : (2 : F) = 0) h2
-    | (refine ⟨1, 0, Or.inl rfl, fun k => ?_⟩; fin_cases k <;> simp [h0, h1, h2', h3]; done)
-    | (refine ⟨1, 1, Or.inl rfl, fun k => ?_⟩; fin_cases k <;> simp [h0, h1, h2', h3]; done)
-    | (refine ⟨1, 2, Or.inl rfl, fun k => ?_⟩; fin_cases k <;> simp [h0, h1, h2', h3]; done)
-    | (refine ⟨1, 3, Or.inl rfl, fun k => ?_⟩; fin_cases k <;> simp [h0, h1, h2', h3]; done)
-    | (refine ⟨-1, 0, Or.inr rfl, fun k => ?_⟩; fin_cases k <;> simp [h0, h1, h2', h3]; done)
-    | (refine ⟨-1, 1, Or.inr rfl, fun k => ?_⟩; fin_cases k <;> simp [h0, h1, h2', h3]; done)
-    | (refine ⟨-1, 2, Or.inr rfl, fun k => ?_⟩; fin_cases k <;> simp [h0, h1, h2', h3]; done)
-    | (refine ⟨-1, 3, Or.inr rfl, fun k => ?_⟩; fin_cases k <;> simp [h0, h1, h2', h3])
+    · simp [hac]
+  rw [← Matrix.det_mulVecLin R, ← LinearMap.det_toMatrix b, h1, Matrix.det_diagonal]
 
 theorem exists_common_eigenbasis (hchar : ringChar F ≠ 2) (R : Fin 4 → Matrix (Fin 4) (Fin 4) F)
     (hR2 : ∀ j, R j * R j = 1) (hcomm : ∀ j k, R j * R k = R k * R j) :
@@ -137,7 +121,7 @@ theorem exists_pattern (hchar : ringChar F ≠ 2) (ρ : Fin 4 → GL (Fin 4) F)
     exact hdet j
   have hpat : ∀ j, ∃ (ε : F) (i : Fin 4), (ε = 1 ∨ ε = -1) ∧
       ∀ k, ε * μ j k = if k = i then -1 else 1 := fun j =>
-    pattern_of_prod h2 (μ j) (hμ j) (hprod j)
+    sign_pattern h2 (μ j) (hμ j) (hprod j)
   choose ε π hε hεπ using hpat
   have hεε : ∀ j, ε j * ε j = 1 := fun j => mul_self_eq_one_iff.2 (hε j)
   have hev : ∀ j k, R j *ᵥ b k = (ε j * if k = π j then -1 else 1) • b k := by
@@ -148,12 +132,12 @@ theorem exists_pattern (hchar : ringChar F ≠ 2) (ρ : Fin 4 → GL (Fin 4) F)
   intro j k hjk
   by_contra hne'
   have hjk' : j ≠ k := fun e => hne' e
-  have hlin : Matrix.toLin' (ε j • R j) = Matrix.toLin' (ε k • R k) := by
+  have hlin : (ε j • R j).mulVecLin = (ε k • R k).mulVecLin := by
     apply b.ext
     intro l
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.smul_mulVec, hb j l,
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.smul_mulVec, Matrix.smul_mulVec, hb j l,
       hb k l, smul_smul, smul_smul, hεπ j l, hεπ k l, hjk]
-  have hmat : ε j • R j = ε k • R k := Matrix.toLin'.injective hlin
+  have hmat : ε j • R j = ε k • R k := Matrix.mulVecLin_injective hlin
   have hRj : R j = (ε j * ε k) • R k := by
     calc R j = (ε j * ε j) • R j := by rw [hεε j, one_smul]
       _ = ε j • (ε j • R j) := by rw [smul_smul]

@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Final.Thm6.L20_14
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.SL2BoundComp
 public import CFSG.LieType.Steinberg.CentralExt.SL2CentrallyClosed
 public import CFSG.GH74.GLS.Stage2.Local.Lemma23e
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -118,13 +119,6 @@ theorem hasSL2Model_comp₂
   hasSL2Model_of_bar hK.le₂ (compData_perf₂ hP hK) hK.bar₂ (compData_central_of_toBar₂ hK) (hK.bar₂ ▸ hP.sl₂)
     (five_le_of_pair hP) hq9
 
-theorem eq_one_of_sq_odd {X : Type} [Group X] {y : X} (h2 : y * y = 1) (hodd : Odd (orderOf y)) : y = 1 := by
-  have h1 : orderOf y ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h2)
-  rcases (Nat.dvd_prime Nat.prime_two).1 h1 with h | h
-  · exact orderOf_eq_one_iff.1 h
-  · rw [h] at hodd
-    exact absurd hodd (by decide)
-
 omit [Finite G] in
 theorem sl2Equiv_of_model {K : Subgroup G} {q : ℕ} (h : HasSL2Model ↥K (fun r => r = q)) :
     ∃ (F : Type) (_ : Field F) (_ : Finite F) (_ : ↥K ≃* Matrix.SpecialLinearGroup (Fin 2) F), Nat.card F = q := by
@@ -185,7 +179,7 @@ theorem compData_card_inf
         (⟨k₁, hK.le₁ hk₁⟩ : ↥(Cen z))⁻¹ * ⟨k₂, hK.le₂ hk₂⟩ := rfl
     rw [this, map_mul, map_inv, hk₁x, hk₂x, inv_mul_cancel]
   have hodd : Odd (orderOf (k₁⁻¹ * k₂)) := by
-    have := odd_orderOf_of_mem_pPrimeCore (X := ↥(Cen z)) hAmem
+    have := IVK.Proofs2.Ivk93M12.odd_orderOf_of_mem_pPrimeCore' (X := ↥(Cen z)) hAmem
     rwa [Subgroup.orderOf_mk] at this
   have hsq : (k₁⁻¹ * k₂) * (k₁⁻¹ * k₂) = 1 := by
     have e1 : k₁⁻¹ * k₁⁻¹ = 1 := by
@@ -196,7 +190,7 @@ theorem compData_card_inf
             _ = k₁⁻¹ * (k₁⁻¹ * k₂) * k₂ := by rw [hc.eq]
             _ = (k₁⁻¹ * k₁⁻¹) * (k₂ * k₂) := by group
       _ = 1 := by rw [e1, hk₂sq, one_mul]
-  have h1 : k₁⁻¹ * k₂ = 1 := eq_one_of_sq_odd hsq hodd
+  have h1 : k₁⁻¹ * k₂ = 1 := eq_one_of_mul_self_of_odd_orderOf hsq hodd
   have hkk : k₁ = k₂ := inv_mul_eq_one.1 h1
   have hkin : k₁ ∈ K₁ ⊓ K₂ := ⟨hk₁, hkk ▸ hk₂⟩
   have hk1 : k₁ ≠ 1 := by

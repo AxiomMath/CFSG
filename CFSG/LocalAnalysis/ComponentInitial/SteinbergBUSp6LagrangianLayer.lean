@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUSp6LagrangianStatem
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUSp6LagrangianTools
 public import CFSG.LocalAnalysis.QuasithinUnique.QTKECore
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public noncomputable section
 
@@ -244,15 +245,15 @@ theorem sp6_lagrangian_layer_conclusion_of
   have hLX := sp6_leviHom_mem φ he z hN₂X hzC hz
   obtain ⟨ha2, hinj, hrange, hJC, hinf, hsup⟩ := sp6_centralizer_facts φ he z hz hLX hzX ψ hψ
   have hXne := sp6X_ne_top φ he z hsimple hnonab hcard hC₂.toIsMulCommutative
-  have hKX := CFSG.QuasithinUnique.isKGroupCat_of_kProper hKP hXne
+  have hKX := EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hKP hXne
   have hKF : CFSG.SectionRank.IsKGroupCat (Sp6F φ he z) := hKX.quotient _
   let eJ : GL (Fin 3) (ZMod 2) ≃* sp6JL φ he z :=
     (MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)
   have hJs : IsSimpleGroup (sp6JL φ he z) := by
-    have := isSimpleGroup_GL_three_two
+    have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
     exact eJ.symm.isSimpleGroup
   have hJn : ∃ x y : sp6JL φ he z, x * y ≠ y * x := by
-    obtain ⟨x, y, hxy⟩ := SteinbergBU.exists_mul_ne_mul_GL_three_two
+    obtain ⟨x, y, hxy⟩ := exists_mul_ne_mul_GL_three_two
     exact ⟨eJ x, eJ y, fun h => hxy (eJ.injective (by rw [map_mul, map_mul, h]))⟩
   have hJ4 : ∃ E : Subgroup (Sp6F φ he z), E ≤ sp6JL φ he z ∧
       CFSG.IsElementaryAbelian 2 E ∧ Nat.card E = 4 := by

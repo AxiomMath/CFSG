@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10Reselect.LineSub
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -8,13 +9,6 @@ namespace CFSG.Quasithin.Vol2.Ch10Reselect
 
 open Matrix
 open scoped commutatorElement
-
-private theorem matrix_eq_one_of_mulVec' {K : Type} [Field K] (M : Matrix (Fin 2) (Fin 2) K)
-    (h : ∀ y : Fin 2 → K, M *ᵥ y = y) : M = 1 := by
-  ext i j
-  have hj := congrFun (h (Pi.single j 1)) i
-  rw [Matrix.mulVec_single_one] at hj
-  simpa [Matrix.one_apply, Pi.single_apply] using hj
 
 namespace UModel
 
@@ -193,7 +187,7 @@ theorem eq_one_of_centralizes_lineJ (M : UModel A U Z L K) {w : Fin 2 → K}
     · exact smul_right_injective (Fin 2 → K) hi h0
     · exact smul_right_injective (Fin 2 → K) hi h1
   have hM : ((M.γ l : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) = 1 :=
-    matrix_eq_one_of_mulVec' _ hgu
+    matrix_eq_one_of_mulVec _ hgu
   exact Matrix.SpecialLinearGroup.ext _ _ fun i j => by
     rw [Matrix.SpecialLinearGroup.coe_one]
     exact congrFun (congrFun hM i) j

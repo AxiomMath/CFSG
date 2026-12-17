@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalSplitPrimeBridge
 public import CFSG.RankThree.Classical.SteinbergBJOrthogonalInnerPlane
 public import CFSG.RankThree.PartOne.KC.OrthogonalDerivedInLayer
 public import CFSG.RankThree.PartOne.KC.OrthogonalSplitPrimeGeneration
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

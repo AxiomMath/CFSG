@@ -24,6 +24,7 @@ public import CFSG.RankThree.PartOne.KE6.Phi6Arith
 public import CFSG.RankThree.PartOne.KF4.KernelTools
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
+import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.Sp6Port419ReadyPart23
 
 @[expose] public section
 
@@ -47,131 +48,9 @@ theorem mapRange_smul_local (f : R →+* S) (r : R) (x : RootModule τ R) :
 
 variable {f : R →+* S}
 
-theorem bc_one :
-    BaseChange f (1 : Module.End R (RootModule τ R)) 1 := fun _ => by simp
-
-theorem bc_zero :
-    BaseChange f (0 : Module.End R (RootModule τ R)) 0 := fun _ => by simp
-
-theorem bc_add {A A' : Module.End R (RootModule τ R)} {B B' : Module.End S (RootModule τ S)}
-    (h : BaseChange f A B) (h' : BaseChange f A' B') :
-    BaseChange f (A + A') (B + B') := fun b => by
-  rw [LinearMap.add_apply, Finsupp.mapRange_add (map_add f), h b, h' b, LinearMap.add_apply]
-
-theorem bc_smul {A : Module.End R (RootModule τ R)} {B : Module.End S (RootModule τ S)}
-    (h : BaseChange f A B) (r : R) : BaseChange f (r • A) (f r • B) := fun b => by
-  rw [LinearMap.smul_apply, mapRange_smul_local, h b, LinearMap.smul_apply]
-
-theorem bc_apply {A : Module.End R (RootModule τ R)} {B : Module.End S (RootModule τ S)}
-    (h : BaseChange f A B) (x : RootModule τ R) :
-    Finsupp.mapRange f f.map_zero (A x) = B (Finsupp.mapRange f f.map_zero x) := by
-  induction x using Finsupp.induction_linear with
-  | zero => simp
-  | add x y hx hy =>
-    rw [map_add, Finsupp.mapRange_add (map_add f), hx, hy, Finsupp.mapRange_add (map_add f),
-      map_add]
-  | single b r =>
-    rw [← Finsupp.smul_single_one, map_smul, mapRange_smul_local, h b, mapRange_smul_local,
-      map_smul]
-    simp
-
-theorem bc_mul {A A' : Module.End R (RootModule τ R)} {B B' : Module.End S (RootModule τ S)}
-    (h : BaseChange f A B) (h' : BaseChange f A' B') :
-    BaseChange f (A * A') (B * B') := fun b => by
-  rw [mul_apply_eq_comp, bc_apply h, h' b, mul_apply_eq_comp]
-
-theorem bc_sum {ι : Type*}
-    (s : Finset ι) {A : ι → Module.End R (RootModule τ R)}
-    {B : ι → Module.End S (RootModule τ S)}
-    (h : ∀ i ∈ s, BaseChange f (A i) (B i)) :
-    BaseChange f (∑ i ∈ s, A i) (∑ i ∈ s, B i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using (bc_zero (τ := τ) (f := f))
-  | insert a s ha ih =>
-    rw [Finset.sum_insert ha, Finset.sum_insert ha]
-    exact bc_add (h a (Finset.mem_insert_self a s))
-      (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
-
 section Certificates
 
-theorem bc_xCoeff
-    (i : Fin τ.rank) (k : ℕ) :
-    BaseChange f (xCoeff τ R i k) (xCoeff τ S i k) :=
-  fun b => mapRange_xCoeff_single f i k b
-
-theorem bc_yCoeff
-    (i : Fin τ.rank) (k : ℕ) :
-    BaseChange f (yCoeff τ R i k) (yCoeff τ S i k) :=
-  fun b => mapRange_yCoeff_single f i k b
-
-theorem bc_xOp
-    (i : Fin τ.rank) (c : R) :
-    BaseChange f (xOp τ R i c) (xOp τ S i (f c)) := by
-  rw [xOp_eq_sum_xCoeff, xOp_eq_sum_xCoeff]
-  refine bc_sum _ fun k _ => ?_
-  rw [← map_pow]
-  exact bc_smul (bc_xCoeff (f := f) i k) _
-
-theorem bc_yOp
-    (i : Fin τ.rank) (c : R) :
-    BaseChange f (yOp τ R i c) (yOp τ S i (f c)) := by
-  rw [yOp_eq_sum_yCoeff, yOp_eq_sum_yCoeff]
-  refine bc_sum _ fun k _ => ?_
-  rw [← map_pow]
-  exact bc_smul (bc_yCoeff (f := f) i k) _
-
-theorem baseChange_letterUnit
-    (f : R →+* S) (l : Letter τ) (c : R) :
-    BaseChange f (letterUnit τ R l c : Module.End R (RootModule τ R))
-      (letterUnit τ S l (f c) : Module.End S (RootModule τ S)) := by
-  unfold letterUnit
-  split_ifs
-  · rw [coe_xUnit, coe_xUnit]
-    exact bc_xOp (f := f) _ _
-  · rw [coe_yUnit, coe_yUnit]
-    exact bc_yOp (f := f) _ _
-
-theorem baseChange_wordUnit
-    (f : R →+* S) (w : List (Letter τ × R)) :
-    BaseChange f (wordUnit τ R w : Module.End R (RootModule τ R))
-      (wordUnit τ S (mapWord f w) : Module.End S (RootModule τ S)) := by
-  induction w with
-  | nil => exact bc_one
-  | cons p w ih =>
-    rw [mapWord, List.map_cons, ← mapWord, wordUnit_cons, wordUnit_cons, Units.val_mul,
-      Units.val_mul]
-    exact bc_mul (baseChange_letterUnit f p.1 p.2) ih
-
 end Certificates
-
-theorem comp_unitCo_wordUnit_no117 {k : Type} [Field k] {D : Type} [CommRing D] [Algebra k D]
-    (z : D →ₐ[k] k) (w : List (Letter τ × D)) :
-    z.comp (unitCo k (wordUnit τ D w)) =
-      (modGLPoint τ k (wordUnit τ k (mapWord (z : D →+* k) w))).ofConv :=
-  comp_unitCo_of_baseChange z _ _ (baseChange_wordUnit (z : D →+* k) w)
-
-theorem isDomainImage_pinnedXCurve_no117 {k : Type} [Field k] [IsAlgClosed k]
-    (α : Fin τ.rank → ℤ) :
-    SeminaireExp3.IsDomainImage k
-      (SeminaireExp3.ZariskiGL.pt '' (modGLZariski τ k '' Set.range (pinnedX τ k α))) := by
-  have hbc : ∀ z : Polynomial k →ₐ[k] k,
-      z.comp (unitCo k (wordUnit τ (Polynomial k)
-          (pinnedWord τ (Polynomial k) α Polynomial.X))) =
-        (modGLPoint τ k (pinnedX τ k α (z Polynomial.X))).ofConv := fun z => by
-    rw [comp_unitCo_wordUnit_no117, mapWord_pinnedWord, wordUnit_pinnedWord]
-    rfl
-  refine ⟨Polynomial k, inferInstance, inferInstance, inferInstance, inferInstance,
-    unitCo k (wordUnit τ (Polynomial k) (pinnedWord τ (Polynomial k) α Polynomial.X)), ?_⟩
-  ext y
-  constructor
-  · rintro ⟨_, ⟨_, ⟨c, rfl⟩, rfl⟩, rfl⟩
-    refine ⟨Polynomial.aeval c, ?_⟩
-    show (Polynomial.aeval c).comp _ = _
-    rw [hbc, Polynomial.aeval_X, pt_modGLZariski]
-  · rintro ⟨z, rfl⟩
-    exact ⟨_, ⟨_, ⟨z Polynomial.X, rfl⟩, rfl⟩, by
-      rw [pt_modGLZariski]; exact (hbc z).symm⟩
 
 theorem isDomainImage_torusCurve_no117 {k : Type} [Field k] [IsAlgClosed k]
     (i : Fin τ.rank) :
@@ -183,7 +62,7 @@ theorem isDomainImage_torusCurve_no117 {k : Type} [Field k] [IsAlgClosed k]
       z.comp (unitCo k (wordUnit τ A (torusWord τ A i u))) =
         (modGLPoint τ k (torusElt τ k i
           (Units.map (z : A →+* k).toMonoidHom u))).ofConv := fun z => by
-    rw [comp_unitCo_wordUnit_no117, mapWord_torusWord, wordUnit_torusWord]
+    rw [LieType.AlgebraicGroups.comp_unitCo_wordUnit, mapWord_torusWord, wordUnit_torusWord]
   refine ⟨A, inferInstance, inferInstance, inferInstance, inferInstance,
     unitCo k (wordUnit τ A (torusWord τ A i u)), ?_⟩
   ext y
@@ -215,7 +94,7 @@ theorem isConnectedAlgebraicSubgroup_torus_sup_rootSpan_no117 {k : Type} [Field 
       (SeminaireExp3.ZariskiGL.pt '' W q) := by
     rintro (i | α)
     · exact isDomainImage_torusCurve_no117 i
-    · exact isDomainImage_pinnedXCurve_no117 α.1
+    · exact LieType.AlgebraicGroups.isDomainImage_pinnedXCurve α.1
   have h1 : ∀ q, (1 : SeminaireExp3.ZariskiGL (Label τ) k) ∈ W q := by
     rintro (i | α)
     · exact ⟨1, ⟨1, torusElt_one i⟩, map_one _⟩

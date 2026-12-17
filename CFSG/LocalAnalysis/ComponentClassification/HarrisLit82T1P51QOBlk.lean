@@ -52,7 +52,7 @@ theorem eq_smul_one_of_commute_matrixDerived [Finite K] (hK : ringChar K ≠ 2) 
       conv_lhs => rw [e]
       rfl
     refine LinearMap.ext fun v => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Matrix.mulVecLin_apply, hgZ,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Matrix.mulVecLin_apply, hgZ,
       mulVec_mulVec, h _ hZ]
   refine ⟨c, Matrix.ext_iff_mulVec.mpr fun v => ?_⟩
   have h1 := congrArg (fun f : (Fin n → K) →ₗ[K] (Fin n → K) => f v) hc

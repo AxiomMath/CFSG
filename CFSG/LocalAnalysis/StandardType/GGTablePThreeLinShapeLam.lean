@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.StandardType.GGTableBTypeATransport
 import CFSG.LocalAnalysis.StandardType.GGTableBTypeALift
 import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusLinearCenter
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -19,27 +20,10 @@ open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.StandardType
 
 
-private lemma scalarGL_coe {N : ℕ} {K : Type} [Field K] (u : Kˣ) :
-    ((Matrix.GeneralLinearGroup.scalar (Fin N) u : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) =
-      (u : K) • 1 := by
-  rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]
-
-private lemma scalarGL_comm {N : ℕ} {K : Type} [Field K] (u : Kˣ) (X : GL (Fin N) K) :
-    Matrix.GeneralLinearGroup.scalar (Fin N) u * X =
-      X * Matrix.GeneralLinearGroup.scalar (Fin N) u := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar]
-  exact Matrix.scalar_comm (↑u) (fun r => Commute.all (↑u) r) (X : Matrix (Fin N) (Fin N) K)
-
 private lemma scalarGL_conj {N : ℕ} {K : Type} [Field K] (u : Kˣ) (X : GL (Fin N) K) :
     Matrix.GeneralLinearGroup.scalar (Fin N) u * X *
       (Matrix.GeneralLinearGroup.scalar (Fin N) u)⁻¹ = X := by
-  rw [scalarGL_comm u X, mul_assoc, mul_inv_cancel, mul_one]
-
-private lemma scalarGL_mul_coe {N : ℕ} {K : Type} [Field K] (u : Kˣ) (X : GL (Fin N) K) :
-    ((Matrix.GeneralLinearGroup.scalar (Fin N) u * X : GL (Fin N) K) :
-        Matrix (Fin N) (Fin N) K) = (u : K) • (X : Matrix (Fin N) (Fin N) K) := by
-  rw [Units.val_mul, scalarGL_coe, smul_mul_assoc, one_mul]
+  rw [scalar_comm_gl u X, mul_assoc, mul_inv_cancel, mul_one]
 
 private lemma one_ne_zero_matrix {N : ℕ} {K : Type} [Field K] (hN : 1 ≤ N) :
     (1 : Matrix (Fin N) (Fin N) K) ≠ 0 := by
@@ -57,20 +41,6 @@ private lemma unit_ne_zero_of_eq_smul {N : ℕ} {K : Type} [Field K] (hN : 1 ≤
     rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
   rw [hX0, zero_mul] at h1
   exact one_ne_zero_matrix hN h1.symm
-
-private lemma scalarGL_injective {N : ℕ} {K : Type} [Field K] (hN : 1 ≤ N) :
-    Function.Injective
-      (fun u : Kˣ => (Matrix.GeneralLinearGroup.scalar (Fin N) u : GL (Fin N) K)) := by
-  intro u v h
-  have h' : ((Matrix.GeneralLinearGroup.scalar (Fin N) u : GL (Fin N) K) :
-        Matrix (Fin N) (Fin N) K) =
-      ((Matrix.GeneralLinearGroup.scalar (Fin N) v : GL (Fin N) K) :
-        Matrix (Fin N) (Fin N) K) := by
-    simpa using congrArg (fun Y : GL (Fin N) K => (Y : Matrix (Fin N) (Fin N) K)) h
-  rw [scalarGL_coe, scalarGL_coe] at h'
-  have h00 := congrFun (congrFun h' ⟨0, by omega⟩) ⟨0, by omega⟩
-  simp [Matrix.smul_apply] at h00
-  exact Units.ext h00
 
 private theorem congr_recipeEquiv_graphAut {K : Type} [Field K] {N : ℕ}
     {A : GL (Fin N) K}
@@ -154,7 +124,7 @@ private lemma conj_of_conj_scalar {N : ℕ} {K : Type} [Field K] (P Q : GL (Fin 
   rw [hQ]
   rw [show P * (Matrix.GeneralLinearGroup.scalar (Fin N) u * d) * P⁻¹ =
       (P * Matrix.GeneralLinearGroup.scalar (Fin N) u) * d * P⁻¹ from by group]
-  rw [← scalarGL_comm u P]
+  rw [← scalar_comm_gl u P]
   group
 
 private lemma scalar_of_smul_scalar {N : ℕ} {K : Type} [Field K] (u v : Kˣ)
@@ -163,7 +133,7 @@ private lemma scalar_of_smul_scalar {N : ℕ} {K : Type} [Field K] (u v : Kˣ)
       (Matrix.GeneralLinearGroup.scalar (Fin N) u * d) =
     Matrix.GeneralLinearGroup.scalar (Fin N) (u * v) * d := by
   rw [← mul_assoc, map_mul]
-  rw [scalarGL_comm v (Matrix.GeneralLinearGroup.scalar (Fin N) u)]
+  rw [scalar_comm_gl v (Matrix.GeneralLinearGroup.scalar (Fin N) u)]
 
 theorem linShape_rank_lambda
     {K : Type} [Field K] [Finite K]
@@ -248,7 +218,7 @@ theorem linShape_rank_lambda
       Matrix.GeneralLinearGroup.scalar (Fin N) (Units.mk0 s (unit_ne_zero_of_eq_smul hN1 hs1))
     have hS : (S : Matrix (Fin N) (Fin N) K) = s • 1 := by
       rw [show S = Matrix.GeneralLinearGroup.scalar (Fin N)
-          (Units.mk0 s (unit_ne_zero_of_eq_smul hN1 hs1)) from rfl, scalarGL_coe, Units.val_mk0]
+          (Units.mk0 s (unit_ne_zero_of_eq_smul hN1 hs1)) from rfl, LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one, Units.val_mk0]
     have hEq : g (a * b) * (g a * g b)⁻¹ = S := by
       apply Units.ext
       rw [hs1, hS]
@@ -294,7 +264,7 @@ theorem linShape_rank_lambda
           Matrix.GeneralLinearGroup.scalar (Fin N) (lamFun a * lamFun b) * d :=
         hlamGL_ab.symm.trans hfinal
       exact mul_right_cancel h'
-    exact scalarGL_injective hN1 hT
+    exact uniCubeRank_scalarGL_injective hN1 hT
   let lam : Ā →* Kˣ := MonoidHom.mk' lamFun hlam_mul
   have hlam_apply : ∀ a : Ā, lam a = lamFun a := fun a => rfl
   refine ⟨lam, g, hg, ?_, ?_⟩

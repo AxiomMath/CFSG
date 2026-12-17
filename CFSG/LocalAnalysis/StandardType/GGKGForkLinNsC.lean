@@ -13,6 +13,9 @@ public import CFSG.LocalAnalysis.StandardType.GGKGForkLattice
 public import CFSG.LocalAnalysis.StandardType.GGForkJrPumpDefs
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRootGenTypeA
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -21,18 +24,7 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag Matrix Polynomial Multiplicative
 
-private theorem ggKGLn_exists_irreducible_dvd_cyclotomic {K : Type} [Field K] {p : ℕ}
-    (hp : p.Prime) :
-    ∃ g : Polynomial K, Irreducible g ∧ g ∣ Polynomial.cyclotomic p K := by
-  have hne : ¬ IsUnit (cyclotomic p K) := by
-    rw [Polynomial.isUnit_iff_degree_eq_zero,
-      degree_eq_natDegree (cyclotomic_ne_zero p K), natDegree_cyclotomic, Nat.totient_prime hp]
-    have := hp.two_le
-    norm_cast
-    omega
-  exact WfDvdMonoid.exists_irreducible_factor hne (cyclotomic_ne_zero p K)
-
-private theorem ggKGLn_card_le_psl_small {d p : ℕ} {K : Type} [Field K] [Finite K]
+public theorem ggKGLn_card_le_psl_small {d p : ℕ} {K : Type} [Field K] [Finite K]
     (hp : p.Prime) (hp2 : p ≠ 2) (hpK0 : (p : K) ≠ 0) (hpq : p ∣ Nat.card K + 1)
     (hd : 1 ≤ d) (hd5 : d ≤ 5) (E : Subgroup (projectiveSL d K)) (hE : IsElemAbelian p E) :
     Nat.card E ≤ p ^ 2 := by
@@ -41,7 +33,7 @@ private theorem ggKGLn_card_le_psl_small {d p : ℕ} {K : Type} [Field K] [Finit
   have : Fact p.Prime := ⟨hp⟩
   have : NeZero p := ⟨hp.ne_zero⟩
   have hpK' : ¬ p ∣ Nat.card K - 1 := SpNS.not_dvd_card_sub_one hp hp2 hpq
-  obtain ⟨g, hg, hgd⟩ := ggKGLn_exists_irreducible_dvd_cyclotomic (K := K) (p := p) hp
+  obtain ⟨g, hg, hgd⟩ := exists_irreducible_dvd_cyclotomic (K := K) (p := p) hp
   have : Fact (Irreducible g) := ⟨hg⟩
   have hζo := CoordSL.root_isPrimitiveRoot (g := g) hp hpK0 hgd
   have hCdet : (CoordSL.rootMat g).det = 1 := CoordSL.det_rootMat hp hpK' hpK0 hgd
@@ -113,7 +105,7 @@ private theorem ggKGLn_card_le_psl_small {d p : ℕ} {K : Type} [Field K] [Finit
     _ = p ^ t := hcard_range
     _ ≤ p ^ 2 := Nat.pow_le_pow_right hp.pos ht2
 
-private theorem ggKGLn_tbGroup_false_of_pRank_le_two {p r : ℕ} {R : Type} [Group R] {I : Set (MulAut R)}
+public theorem ggKGLn_tbGroup_false_of_pRank_le_two {p r : ℕ} {R : Type} [Group R] {I : Set (MulAut R)}
     (hp : p.Prime) (hIp : ∀ φ ∈ I, φ ^ p = 1 → φ ∈ Set.range (MulAut.conj : R →* MulAut R))
     (hZ : Subgroup.center R = ⊥) (hrk : ∀ E : Subgroup R, IsElemAbelian p E → Nat.card E ≤ p ^ 2)
     {L' : Type} [Group L'] [Finite L'] {ψ : L' →* R} {A : Subgroup (MulAut L')}
@@ -185,8 +177,8 @@ theorem ggKGLn_recipeLinear_lattice {d N p : ℕ} (hp : p.Prime) (hpN : p ∣ N 
     rcases Nat.eq_zero_or_pos m with h0 | h0
     · rw [h0, pow_zero] at hK; omega
     · exact h0
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hm hpN
-  have : CharP K 2 := NbrInnerMore.charP_two_of_card_pow hm hK
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hm hpN
+  have : CharP K 2 := LocalAnalysis.UniqueFourCatalog.exc2t_charP_two hm hK
   have hpK : p ∣ Nat.card K + 1 := by rw [hK]; exact hpN
   have hpK' : ¬ p ∣ Nat.card K - 1 := SpNS.not_dvd_card_sub_one hp hp2 hpK
   have hpK0 : (p : K) ≠ 0 := by
@@ -197,7 +189,7 @@ theorem ggKGLn_recipeLinear_lattice {d N p : ℕ} (hp : p.Prime) (hpN : p ∣ N 
   have hZpsl : Subgroup.center (projectiveSL d K) = ⊥ := by
     rcases (show d = 2 ∨ 3 ≤ d by omega) with rfl | h3
     · exact ggKGLn_center_projectiveSL_two (K := K)
-    · exact CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (n := d) (k := K) h3
+    · exact SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (n := d) (K := K) h3
   have hZ : Subgroup.center (LargeEvenProj (LargeEvenSLGroup (Fin d) K)) = ⊥ := by
     have h1 := Subgroup.map_center_eq e
     rw [hZpsl] at h1
@@ -206,7 +198,7 @@ theorem ggKGLn_recipeLinear_lattice {d N p : ℕ} (hp : p.Prime) (hpN : p ∣ N 
       e.injective).mp h1
   have hIp := NbrInnerMore.ggOutdiagPrime_linear (d := d) hp hpK' (by omega)
   have hlift : GGTorusLift p 0 (LargeEvenProj (LargeEvenSLGroup (Fin d) K)) :=
-    TypeA.ggTorusLift_of_mulEquiv e (TypeA.ggTorusLift_zero (TypeA.two_dvd_card_projectiveSL (by omega)))
+    TableBF4.ggTorusLift_of_mulEquiv e (TypeA.ggTorusLift_zero (TypeA.two_dvd_card_projectiveSL (by omega)))
   rcases lt_or_ge d 6 with hd5 | hd6
   · have hd5' : d ≤ 5 := by omega
     refine ⟨0, hlift, ?_⟩

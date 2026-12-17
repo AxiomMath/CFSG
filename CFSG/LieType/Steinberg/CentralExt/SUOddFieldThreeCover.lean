@@ -310,9 +310,9 @@ theorem ker_eq_bot_of_levi_lift {p : ℕ} [Fact p.Prime] {M G E : Type*} [Group 
     refine hP.trans (sup_le ?_ ?_)
     · intro u hu
       obtain ⟨k, hk, rfl⟩ := hKs u hu
-      exact ⟨k, mem_sup_left hk, rfl⟩
+      exact ⟨k, Subgroup.mem_sup_left hk, rfl⟩
     · rintro _ ⟨g, hg, rfl⟩
-      exact ⟨s g, mem_sup_right ⟨g, hg, rfl⟩, hs g⟩
+      exact ⟨s g, Subgroup.mem_sup_right ⟨g, hg, rfl⟩, hs g⟩
   have hle := ker_le_of_sylow_le_map_prime η hη hC hp P (K ⊔ S'.map s) hmap
   refine eq_bot_iff.2 fun z hz => ?_
   have hz' : z ∈ ((K ⊔ S'.map s : Subgroup E) : Set E) := hle hz

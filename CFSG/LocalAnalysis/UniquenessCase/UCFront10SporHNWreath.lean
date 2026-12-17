@@ -2,21 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront10Alt
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.BaseEmb
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.UC22.F10
 
 open CFSG.EvenSporadicStandard.HNRecog Subgroup
-
-private theorem natCard_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  norm_num
-
-private theorem natCard_a5WrTwo : Nat.card A5WrTwo = 7200 := by
-  rw [RegularWreathProduct.card, natCard_alternatingGroup_five,
-    Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-  norm_num
 
 private theorem card_le_two_mul_card_inf_range (L : Subgroup A5WrTwo) :
     Nat.card L ≤ 2 * Nat.card ↥(L ⊓ A5WrTwo.baseEmb.range) := by
@@ -48,13 +40,13 @@ private theorem isSylowTwoOf_of_card_eq_four {P : Subgroup (alternatingGroup (Fi
   have hidx : (P.subgroupOf ⊤).index = P.index := Subgroup.relIndex_top_right P
   rw [hidx]
   have h := Subgroup.card_mul_index P
-  rw [hP, natCard_alternatingGroup_five] at h
+  rw [hP, card_alternatingGroup_fin_five] at h
   omega
 
 private theorem card_map_le_four {L : Subgroup (alternatingGroup (Fin 5))}
     (hL : Nat.card L ∣ 16) : Nat.card L ≤ 4 := by
   have h1 : Nat.card L ∣ Nat.gcd 16 60 :=
-    Nat.dvd_gcd hL (natCard_alternatingGroup_five ▸ Subgroup.card_subgroup_dvd_card L)
+    Nat.dvd_gcd hL (card_alternatingGroup_fin_five ▸ Subgroup.card_subgroup_dvd_card L)
   have hg : Nat.gcd 16 60 = 4 := by norm_num
   rw [hg] at h1
   exact Nat.le_of_dvd (by norm_num) h1
@@ -63,7 +55,7 @@ theorem le_of_isSylowTwoOf_of_not_three_dvd_a5WrTwo {S H : Subgroup A5WrTwo}
     (hS : CFSG.QuasithinUnique.IsSylowTwoOf S ⊤) (hSH : S ≤ H) (h3 : ¬ 3 ∣ Nat.card ↥H) :
     H ≤ S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hG := natCard_a5WrTwo
+  have hG := Section3.card_A5WrTwo_eq
   obtain ⟨-, hS2, hSidx⟩ := hS
   have hidx : (S.subgroupOf ⊤).index = S.index := Subgroup.relIndex_top_right S
   rw [hidx] at hSidx

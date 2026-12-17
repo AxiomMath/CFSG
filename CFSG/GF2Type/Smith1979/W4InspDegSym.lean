@@ -4,6 +4,8 @@ public import CFSG.GF2Type.Smith1979.W4InspDefs
 public import CFSG.GF2Type.Smith1979.W4InspSymOrth
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LargeExtraspecial.S12InspFamSmall
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -14,14 +16,6 @@ namespace CFSG.GF2Type.Smith1979.W4Insp
 
 open Subgroup Module CFSG.LargeExtraspecial
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer equivalence)
-
-set_option synthInstance.maxSize 1000000 in
-set_option synthInstance.maxHeartbeats 1000000 in
-theorem perm_five_no_independent_triple : ∀ a : Equiv.Perm (Fin 5), a * a = 1 → a ≠ 1 →
-    ∀ b : Equiv.Perm (Fin 5), b * b = 1 → b ≠ a → b ≠ 1 → a * b = b * a →
-    ∀ c : Equiv.Perm (Fin 5), c * c = 1 → c ≠ 1 → c ≠ a → c ≠ b → c ≠ a * b →
-      a * c = c * a → b * c = c * b → False := by
-  decide +kernel
 
 theorem card_le_four_of_isElemAbelian_perm_five (E : Subgroup (Equiv.Perm (Fin 5)))
     (hE : CFSG.Open.IsElemAbelian 2 E) : Nat.card E ≤ 2 ^ 2 := by
@@ -52,9 +46,9 @@ theorem card_le_four_of_isElemAbelian_perm_five (E : Subgroup (Equiv.Perm (Fin 5
 theorem card_outer_eq_one_of_perm {X : Type} [Group X] {m : ℕ} (hm : m = 3 ∨ m = 5)
     (φ : X ≃* Equiv.Perm (Fin m)) : Nat.card (Outer X) = 1 := by
   rw [Nat.card_congr (equivalence φ).toEquiv]
-  refine S12Insp5.card_outer_eq_one_of_inner fun ψ => ?_
+  refine S12Insp4.card_outer_eq_one fun ψ => ?_
   rcases hm with rfl | rfl
-  · obtain ⟨c, hc⟩ := CFSG.Quasithin.G11.G118.g118_perm_three_aut_inner ψ
+  · obtain ⟨c, hc⟩ := perm_three_aut_inner ψ
     exact ⟨c, MulEquiv.ext fun x => (hc x).trans (MulAut.conj_apply c x).symm⟩
   · obtain ⟨c, hc⟩ := CFSG.Monster.B.TwoA.sym5_conj_surjective ψ
     exact ⟨c, hc.symm⟩
@@ -66,7 +60,7 @@ theorem false_of_sym3 (hc : Ctx S g t) (φ : S.Xbar12 g ≃* Equiv.Perm (Fin 3))
   have hO := card_outer_eq_one_of_perm (Or.inl rfl) φ
   have h1 : Nat.card (S.Lbar g) ∣ Nat.card S.Mbar := card_dvd_of_le (S.Lbar_le_Mbar g)
   have h2 := Setting.card_Mbar_dvd_card_Xbar12_mul_card_outer hc.hS
-  rw [hO, S12Insp5.card_eq_factorial_of_perm φ] at h2
+  rw [hO, card_of_perm φ] at h2
   have h3 := S.card_Lbar_ge hc.haQ hc.hne
   rw [hc.hw] at h3
   have h4 := Nat.le_of_dvd (by norm_num) (h1.trans h2)

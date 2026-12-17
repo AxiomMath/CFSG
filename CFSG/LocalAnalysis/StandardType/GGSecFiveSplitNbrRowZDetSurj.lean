@@ -33,7 +33,7 @@ private theorem ggDetLin_of_surjective {p : ℕ} [Fact p.Prime] {H H' : Type} [C
       ((f.quotKerEquivOfSurjective hf).symm : _ →ₗ[ZMod p] _)) = S := by
     refine LinearMap.ext fun y => ?_
     obtain ⟨x, rfl⟩ := hf y
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
       LinearMap.quotKerEquivOfSurjective_symm_apply]
     rw [Submodule.mapQ_apply, LinearMap.quotKerEquivOfSurjective_apply_mk, hTS]
   refine Units.ext ?_

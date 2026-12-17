@@ -294,8 +294,8 @@ theorem escape_projImage_slPi (hK : Sec4.PiField π p f K) (hq : Sec4.ModThree �
       rw [Matrix.GeneralLinearGroup.coe_scalar, hs']
       rfl)⟩
   set u : Fin 3 → Kˣ := fun i => if d i = d 0 then ζ else 1 with hu
-  set V : GL (Fin 3) K := TauCeti.diagGL u with hV
-  have hVc : (V : Matrix (Fin 3) (Fin 3) K) = diagonal fun i => (u i : K) := TauCeti.diagGL_coe u
+  set V : GL (Fin 3) K := Matrix.GeneralLinearGroup.diagonal u with hV
+  have hVc : (V : Matrix (Fin 3) (Fin 3) K) = diagonal fun i => (u i : K) := Matrix.GeneralLinearGroup.coe_diagonal_apply u
   set w : GL (Fin 3) K := T⁻¹ * V * T with hw
   have hwc : (w : Matrix (Fin 3) (Fin 3) K) = ti * diagonal (fun i => (u i : K)) * t := by
     rw [hw, Units.val_mul, Units.val_mul, hVc]

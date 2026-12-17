@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -61,38 +62,6 @@ theorem l34g_closure_odd_sl23 :
     · exact odd_order_genV
   exact Subgroup.closure_mono hsub (mem_closure_gen s)
 
-private theorem odd_card_oddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
-private theorem l34g_exists_odd_lift_aux {A C : Type} [Group A] [Group C] [Finite A]
-    (φ : A →* C) (hφ : Function.Surjective φ) {c : C} (hc : Odd (orderOf c)) :
-    ∃ a : A, φ a = c ∧ Odd (orderOf a) := by
-  obtain ⟨a, ha⟩ := hφ c
-  let k : ℕ := ordProj[2] (orderOf a)
-  have hk_ne : k ≠ 0 := (Nat.ordProj_pos (orderOf a) 2).ne'
-  have hk_dvd : k ∣ orderOf a := Nat.ordProj_dvd (orderOf a) 2
-  have hcop : Nat.Coprime k (orderOf c) := by
-    have h2 : Nat.Coprime 2 (orderOf c) := Nat.coprime_two_left.mpr hc
-    simpa [k] using h2.pow_left ((orderOf a).factorization 2)
-  have hodd_ak : Odd (orderOf (a ^ k)) := by
-    have horder : orderOf (a ^ k) = ordCompl[2] (orderOf a) := by
-      rw [orderOf_pow_of_dvd hk_ne hk_dvd]
-    rw [horder]
-    exact Nat.not_even_iff_odd.mp fun hev =>
-      Nat.not_dvd_ordCompl Nat.prime_two (orderOf_pos a).ne' (even_iff_two_dvd.mp hev)
-  have hc_mem : c ∈ Subgroup.zpowers (φ (a ^ k)) := by
-    rw [map_pow, ha]
-    exact mem_zpowers_pow_iff.mpr hcop
-  obtain ⟨u, hu⟩ := Subgroup.mem_zpowers_iff.mp hc_mem
-  refine ⟨(a ^ k) ^ u, ?_, ?_⟩
-  · rw [map_zpow, hu]
-  · exact Odd.of_dvd_nat hodd_ak (by
-      rw [orderOf_zpow]
-      exact Nat.div_dvd_of_dvd (Nat.gcd_dvd_left _ _))
-
 theorem l34g_le_closure_odd {C : Type} [Group C] [Finite C] {B : Subgroup C}
     (hB : IsSL23Mod ↥B) : B ≤ Subgroup.closure {c : C | c ∈ B ∧ Odd (orderOf c)} := by
   obtain ⟨e⟩ := hB
@@ -115,14 +84,14 @@ theorem l34g_le_closure_odd {C : Type} [Group C] [Finite C] {B : Subgroup C}
       have hmk' : (b : ↥B ⧸ oddCore ↥B) = 1 := by simpa using hmk
       exact (QuotientGroup.eq_one_iff (N := oddCore ↥B) b).mp hmk'
     have hodd : Odd (orderOf b) :=
-      Odd.of_dvd_nat (odd_card_oddCore ↥B) (Subgroup.orderOf_dvd_natCard _ hbmem)
+      Odd.of_dvd_nat (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥B) (Subgroup.orderOf_dvd_natCard _ hbmem)
     rw [hModef]
     exact Subgroup.subset_closure hodd
   have hmap : Mo.map π = ⊤ := by
     rw [eq_top_iff, ← l34g_closure_odd_sl23]
     refine (Subgroup.closure_le (Mo.map π)).mpr ?_
     intro g hg
-    obtain ⟨b, hπb, hbodd⟩ := l34g_exists_odd_lift_aux π hπ hg
+    obtain ⟨b, hπb, hbodd⟩ := l34g_exists_odd_lift π hπ hg
     refine ⟨b, ?_, hπb⟩
     rw [hModef]
     exact Subgroup.subset_closure hbodd

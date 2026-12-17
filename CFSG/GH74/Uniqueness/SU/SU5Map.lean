@@ -2,6 +2,7 @@ module
 
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -25,23 +26,6 @@ theorem isElemAbelian_iff {E : Subgroup G} {p : ℕ} :
 
 @[expose] def IsE (n : ℕ) (E : Subgroup G) : Prop :=
   Open.IsElemAbelian 2 E ∧ Nat.card E = 2 ^ n
-
-theorem isElemAbelian_mono {E F : Subgroup G} (h : E ≤ F) (hF : Open.IsElemAbelian 2 F) :
-    Open.IsElemAbelian 2 E := CFSG.Open.IsElemAbelian.mono hF h
-
-theorem le_or_le_of_subset_union {E H K : Subgroup G} (h : ∀ e ∈ E, e ∈ H ∨ e ∈ K) :
-    E ≤ H ∨ E ≤ K := by
-  by_contra hcon
-  rw [not_or] at hcon
-  obtain ⟨h1, h2⟩ := hcon
-  rw [IsConcreteLE.not_le_iff_exists] at h1 h2
-  obtain ⟨e, heE, heH⟩ := h1
-  obtain ⟨e', heE', heK⟩ := h2
-  have heK' : e ∈ K := (h e heE).resolve_left heH
-  have heH' : e' ∈ H := (h e' heE').resolve_right heK
-  rcases h (e * e') (E.mul_mem heE heE') with h3 | h3
-  · exact heH (by simpa using H.mul_mem h3 (H.inv_mem heH'))
-  · exact heK (by simpa using K.mul_mem (K.inv_mem heK') h3)
 
 theorem orderOf_eq_four_iff {M : Type*} [Group M] (m : M) :
     orderOf m = 4 ↔ m * m ≠ 1 ∧ (m * m) * (m * m) = 1 := by
@@ -122,18 +106,6 @@ theorem pRank_eq_of [Finite G] {H : Subgroup G} {n : ℕ} (hex : ∃ E : Subgrou
     rw [hE2] at this
     exact (Nat.pow_le_pow_iff_right (by norm_num)).1 this
 
-theorem card_le_card_of_finset_subset [Finite G] {N : Subgroup G} {s : Finset G}
-    (h : ∀ x ∈ s, x ∈ N) : s.card ≤ Nat.card N := by
-  calc s.card = (s : Set G).ncard := (Set.ncard_coe_finset s).symm
-    _ ≤ (N : Set G).ncard := Set.ncard_le_ncard (fun x hx => h x hx) (Set.toFinite _)
-    _ = Nat.card N := (Nat.card_coe_set_eq (N : Set G)).symm
-
-theorem card_le_card_of_subset_finset {N : Subgroup G} {s : Finset G} (h : ∀ x ∈ N, x ∈ s) :
-    Nat.card N ≤ s.card := by
-  calc Nat.card N = (N : Set G).ncard := Nat.card_coe_set_eq (N : Set G)
-    _ ≤ (s : Set G).ncard := Set.ncard_le_ncard (fun x hx => h x hx) (Set.toFinite _)
-    _ = s.card := Set.ncard_coe_finset s
-
 theorem normal_le_of_class_four [Fintype G] [DecidableEq G] (N U : Subgroup G) (hN : N.Normal)
     (hcard : Nat.card N ≤ 4)
     (hcl : ∀ n ∈ N, n ≠ 1 → n ∉ U → 4 ≤ (Finset.univ.image (fun g : G => g * n * g⁻¹)).card) :
@@ -155,41 +127,9 @@ theorem normal_le_of_class_four [Fintype G] [DecidableEq G] (N U : Subgroup G) (
     apply hn1
     calc n = g⁻¹ * (g * n * g⁻¹) * g := by group
       _ = 1 := by rw [hg]; group
-  have hc := card_le_card_of_finset_subset hsub
+  have hc := card_finset_le_card hsub
   rw [Finset.card_insert_of_notMem h1] at hc
   omega
-
-theorem card_sup_mul_card_inf_of_commute [Finite G] (L R : Subgroup G)
-    (hc : ∀ x ∈ L, ∀ y ∈ R, x * y = y * x) :
-    Nat.card (L ⊔ R : Subgroup G) * Nat.card (L ⊓ R : Subgroup G) = Nat.card L * Nat.card R := by
-  let μ : L × R →* G := MonoidHom.noncommCoprod L.subtype R.subtype fun x y => hc x x.2 y y.2
-  have hμ : ∀ x : L × R, μ x = (x.1 : G) * x.2 := fun _ => rfl
-  have hrange : μ.range = L ⊔ R := by
-    apply le_antisymm
-    · rintro _ ⟨x, rfl⟩
-      rw [hμ]
-      exact mul_mem (Subgroup.mem_sup_left x.1.2) (Subgroup.mem_sup_right x.2.2)
-    · refine sup_le (fun l hl => ⟨(⟨l, hl⟩, 1), by rw [hμ]; simp⟩)
-        (fun r hr => ⟨(1, ⟨r, hr⟩), by rw [hμ]; simp⟩)
-  have hker : Nat.card μ.ker = Nat.card (L ⊓ R : Subgroup G) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨(x.1.1 : G), x.1.1.2, ?_⟩
-        invFun := fun z => ⟨(⟨z, z.2.1⟩, ⟨(z : G)⁻¹, inv_mem z.2.2⟩), ?_⟩
-        left_inv := fun x => ?_
-        right_inv := fun z => rfl }
-    · have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_eq_inv] at h
-      rw [h]
-      exact R.inv_mem x.1.2.2
-    · rw [MonoidHom.mem_ker, hμ]
-      exact mul_inv_cancel _
-    · apply Subtype.ext
-      have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_inv_eq] at h
-      exact Prod.ext rfl (Subtype.ext h)
-  have := Subgroup.card_ker_mul_card_range μ
-  rw [hrange, hker, Nat.card_prod] at this
-  rw [mul_comm]; exact this
 
 end Basic
 
@@ -239,13 +179,6 @@ theorem Zc_map {f : M →* G} (hf : Function.Injective f) (X : Subgroup M) :
     refine ⟨Subgroup.mem_map_of_mem f hm.1, fun h hh => ?_⟩
     obtain ⟨h', hh', rfl⟩ := Subgroup.mem_map.1 hh
     rw [← map_mul, ← map_mul, hm.2 h' hh']
-
-theorem card_range_of_injective {f : M →* G} (hf : Function.Injective f) :
-    Nat.card f.range = Nat.card M :=
-  (Nat.card_congr (MonoidHom.ofInjective hf).toEquiv).symm
-
-theorem exists_eq_map_of_le_range {f : M →* G} {E : Subgroup G} (hE : E ≤ f.range) :
-    ∃ X : Subgroup M, X.map f = E := ⟨E.comap f, Subgroup.map_comap_eq_self hE⟩
 
 end Map
 

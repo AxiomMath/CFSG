@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.TrialityAllCharTorusCoordinates
 public import CFSG.Timmesfeld.Orders.ExceptionalTwisted
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
+import CFSG.Mathlib.Tactic.CancelDenoms.Core
 
 public noncomputable section
 

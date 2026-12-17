@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84A3Ker
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84B1Set
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -73,7 +74,7 @@ theorem gE_eq_one_of_fHom (F : Sec8T84Base) (hE : Sec8E G t L S z g B E)
   have hcomm : ∀ x ∈ B, ∀ y ∈ centerIn L, x * y = y * x := by
     intro x hx y hy
     exact (((sec4_mem_centerIn_iff y).mp hy).2 x (hE.ctx.B_le hx).1).symm
-  obtain ⟨b, hb, c, hc, hbc⟩ := A3.exists_mul_of_comm hcomm hmem
+  obtain ⟨b, hb, c, hc, hbc⟩ := exists_mul_of_mem_sup_of_comm hcomm hmem
   have hcO : c ∈ oddCoreIn (Nsub8 t B) :=
     A3.centerIn_le_oddCoreIn_N F.h8A hE.ctx (A3.isOm6M_ctx hE.ctx) hc
   have hbN : b ∈ Nsub8 t B := sec8t84a1_A_le_N (sec8t84a1_B_le_A hb)

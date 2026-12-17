@@ -8,7 +8,6 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.KacDAll
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeSc
@@ -41,9 +40,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
-public import Certificates.Certificate10050
 public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate13659
@@ -78,6 +75,7 @@ import CFSG.RankThree.PartOne.KE6.Phi6Decomp
 import CFSG.RankThree.PartOne.KE6.Phi6Excl
 import CFSG.RankThree.PartOne.KE6.Phi6Frame
 import CFSG.RankThree.PartOne.KF4.KernelTools
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
 
 public section
 

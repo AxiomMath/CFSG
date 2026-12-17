@@ -16,14 +16,6 @@ theorem wSup_normal (Q : Type) [Group Q] : (wSup Q).Normal := by
   rw [← h]
   exact ⟨n, hn, by simp [MulAut.conj_apply]⟩
 
-theorem isSylowTwoOf_of_le {A : Type*} [Group A] {T P Y : Subgroup A} (hT : IsSylowTwoOf T Y)
-    (hTP : T ≤ P) (hPY : P ≤ Y) : IsSylowTwoOf T P := by
-  refine ⟨hTP, hT.2.1, fun h2 => hT.2.2 ?_⟩
-  have h := Subgroup.relIndex_mul_relIndex T P Y hTP hPY
-  change 2 ∣ T.relIndex Y
-  rw [← h]
-  exact Dvd.dvd.mul_right h2 _
-
 theorem isSylowTwoOf_pCoreOf_of_le_normalizer {A : Type*} [Group A] [Finite A]
     {T P Y : Subgroup A} (hT : IsSylowTwoOf T Y) (hTP : T ≤ P) (hPY : P ≤ Y)
     (hPN : P ≤ Subgroup.normalizer (T : Set A)) : IsSylowTwoOf (pCoreOf 2 P) Y := by
@@ -40,7 +32,7 @@ theorem conj_mem_sylow_of_wCent {A : Type} [Group A] [Finite A] {Y P T : Subgrou
   intro t ht
   have htP : t ∈ P := hTP ht
   have hRT : pCoreOf 2 P ≤ T :=
-    EscapingLocal.pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_le hT hTP hPY)
+    EscapingLocal.pCoreOf_le_of_isSylowTwoOf (Quasithin.SmithC27.isSylowTwoOf_of_le_of_le'' hT hTP hPY)
   obtain ⟨k, hk⟩ := hT.2.1 ⟨t, ht⟩
   have htk : t ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
   have hmem : QuotientGroup.mk' (CFSG.pCore 2 ↥P) ⟨t, htP⟩ ∈

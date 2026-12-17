@@ -6,12 +6,14 @@ public import CFSG.Sporadic.Co1.Module.InvAssemble
 public import CFSG.Monster.GMS.Facts.Co1OddPairs
 public import CFSG.Monster.GMS.Leech.Linear
 public import CFSG.Monster.GMS.S365RootInputs
-public import Certificates.Certificate10044
 public meta import CFSG.Sporadic.Co1.Module.PairsCheck
 public meta import CFSG.Sporadic.Co1.Module.InvData
 public meta import Certificates.Data.CFSGNative.Co1.Involutions
 public import CFSG.Sporadic.Co1.Module.OddFacts
-public import Certificates.Certificate10073Base
+import Certificates.Kernel.Co1M.C10044
+import Certificates.Kernel.Co1M.C10070
+import Certificates.Kernel.Co1M.R10070
+import CFSG.Shared.Sporadic.Co1.Module.InvAssemble
 
 public section
 
@@ -22,9 +24,6 @@ namespace CFSG.Sporadic.Co1.Module.Pairs
 
 open CFSG.Blueprint MulAction CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native
   CFSG.Sporadic.Co1.InvNative
-
-theorem rootCheck_ok : rootCheck = true :=
-  Certificates.certificate10044
 
 theorem orthAll_iff {gs : List ℕ} {u : ℕ} :
     orthAll gs u = true ↔ ∀ g ∈ gs, parity24 (u &&& g) = false := by
@@ -134,7 +133,7 @@ theorem exists_sA :
     ∃ s : NativeSporadic.Co1, matHom s = rowsMatrix 24 rowsSA := by
   obtain ⟨kK, hkK⟩ := exists_gen_family kWord1 kWord2
   have hkK' : ∀ l < kGens.size, matHom (kK l) = rowsMatrix 24 kGens[l]! := hkK
-  obtain ⟨hKs, -⟩ := repOK_facts repOK_A
+  obtain ⟨hKs, -⟩ := repOK_facts CertificateChecks.KernelCo1M.repOK_A70
   exact exists_rep kGens kK hkK' wordA (by rw [hKs]; decide) 7
 
 theorem exists_rootElems :
@@ -171,21 +170,13 @@ namespace S365
 open CFSG.Sporadic.SmallF2
 open scoped Matrix
 open CFSG.Sporadic.Co1.Module (RepFacts rep_facts exists_conj_three_of_chevalley matHom
-  countsOK_facts counts_A repOK_facts repOK_A orderOf_eq_of_orderIs rowsSA v₂)
+  countsOK_facts repOK_facts orderOf_eq_of_orderIs rowsSA v₂)
 open CFSG.Sporadic.Co1.Module.Pairs
 
 @[expose] def Co1RootTransitive : Prop :=
   ∀ r : Co1, IsCo1TwoA r → ∀ u ∈ co1Orbit 0, ∀ u' ∈ co1Orbit 0,
     (∃ v, u = v + co1Act r v) → (∃ v, u' = v + co1Act r v) →
       ∃ c ∈ Subgroup.centralizer ({r} : Set Co1), co1Act c u = u'
-
-theorem co1_classes :
-    ∃ sA sB sC : Co1, RepFacts sA sB sC ∧
-    ∀ s : Co1, orderOf s = 2 → IsConj s sA ∨ IsConj s sB ∨ IsConj s sC := by
-  obtain ⟨sA, sB, sC, hrep⟩ := rep_facts
-  obtain ⟨-, -, hmem, hcls, -⟩ := lattice_quotient_three_involution_classes
-  obtain ⟨c, hc⟩ := exists_conj_three_of_chevalley monoN hmem hcls
-  exact ⟨sA, sB, sC, hrep, co1Inv_classes hrep c hc⟩
 
 theorem isConj_of_fix
     {s t : Co1} (hs : orderOf s = 2) (hsf : (co1Fix s).ncard = 2 ^ 16)
@@ -211,13 +202,13 @@ theorem isConj_of_fix
 theorem sA_facts
     {sA : Co1} (hs : matHom sA = rowsMatrix 24 rowsSA) :
     orderOf sA = 2 ∧ (co1Fix sA).ncard = 2 ^ 16 := by
-  refine ⟨orderOf_eq_of_orderIs hs (by norm_num) (repOK_facts repOK_A).2.2.1, ?_⟩
+  refine ⟨orderOf_eq_of_orderIs hs (by norm_num) (repOK_facts CertificateChecks.KernelCo1M.repOK_A70).2.2.1, ?_⟩
   have hfixset : co1Fix sA = {v : Fin 24 → ZMod 2 | rowsMatrix 24 rowsSA *ᵥ v = v} := by
     ext v
     simp only [co1Fix, Set.mem_ofPred_eq]
     rw [← hs]
     rfl
-  rw [hfixset, (countsOK_facts counts_A).1]
+  rw [hfixset, (countsOK_facts CertificateChecks.KernelCo1M.counts_A70).1]
   norm_num
 
 theorem co1RootTransitive :
@@ -232,7 +223,7 @@ theorem co1RootTransitive :
       exact act_packed m₁ rootRows1 hm₁ x
     · simp only [h0, ite_false, mclAct]
       exact act_packed m₂ rootRows2 hm₂ x
-  have hcheck := rootCheck_ok
+  have hcheck := CertificateChecks.KernelCo1M.c10044_root
   unfold rootCheck at hcheck
   obtain ⟨hc₁, hc₂, hreach⟩ := rootCheckT_spec hcheck hs hm₁ hm₂ hf
   have hcl : Subgroup.closure {m₁, m₂} ≤ Subgroup.centralizer ({sA} : Set Co1) := by

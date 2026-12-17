@@ -7,7 +7,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1KitStruct
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1KitModel
 public import CFSG.Fischer.Uniq.CompTau
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.Bridge
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldAction
@@ -20,7 +19,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1Om6
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -33,7 +31,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1More13A
@@ -42,7 +39,6 @@ public import CFSG.Quasithin.Background.B1MoreEleven
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.C124B51Hyp
 public import CFSG.Quasithin.Background.C124BlkTransfer
@@ -57,6 +53,7 @@ public import CFSG.Sporadic.J4.QTOutChar
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2RootGroups
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -128,7 +125,7 @@ theorem s16c1_omegaGeo2_of_model {W : Type} [CommGroup W] {H : Subgroup (MulAut 
   let Pa : AddSubgroup V₀ := Subgroup.toAddSubgroup' (P.map β.toMonoidHom)
   have hcardPa : Nat.card Pa = 4 := by
     have h2 : Nat.card Pa = Nat.card (P.map β.toMonoidHom) :=
-      CFSG.LocalAnalysis.EvenBN.TrialityD4.TrialityD4Data.card_toAddSubgroup'_eq
+      card_toAdd
         (P.map β.toMonoidHom)
     have h1 : Nat.card (P.map β.toMonoidHom) = Nat.card P :=
       Subgroup.card_map_of_injective (f := β.toMonoidHom) β.injective
@@ -175,7 +172,7 @@ theorem s16c1_omegaIrr_of_model {W : Type} [CommGroup W] {H : Subgroup (MulAut W
   let Sa : AddSubgroup V₀ := Subgroup.toAddSubgroup' (S.map β.toMonoidHom)
   have hcardSa : Nat.card Sa = Nat.card S := by
     have h1 : Nat.card Sa = Nat.card (S.map β.toMonoidHom) :=
-      CFSG.LocalAnalysis.EvenBN.TrialityD4.TrialityD4Data.card_toAddSubgroup'_eq
+      card_toAdd
         (S.map β.toMonoidHom)
     have h2 : Nat.card (S.map β.toMonoidHom) = Nat.card S :=
       Subgroup.card_map_of_injective (f := β.toMonoidHom) β.injective

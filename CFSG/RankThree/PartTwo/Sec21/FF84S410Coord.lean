@@ -11,18 +11,6 @@ open CFSG CFSG.RankThree.PartTwo.Sec21 CFSG.RankThree.PartTwo.Sec21.FF84
 
 variable {G : Type} [Group G]
 
-theorem isEA_of_le {S A : Subgroup G} (hS : IsElementaryAbelian 2 S) (hA : A ≤ S) :
-    IsElementaryAbelian 2 A := by
-  have hcm : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x := fun x hx y hy =>
-    congrArg Subtype.val (IsMulCommutative.is_comm.comm (⟨x, hx⟩ : S) ⟨y, hy⟩)
-  have hsq : ∀ x ∈ S, x ^ 2 = 1 := fun x hx =>
-    elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := S) x hx
-  refine
-    { toIsMulCommutative := ⟨⟨fun a b => Subtype.ext (hcm _ (hA a.2) _ (hA b.2))⟩⟩
-      exponent_dvd_p := ?_ }
-  refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 fun a => Subtype.ext ?_
-  simpa using hsq _ (hA a.2)
-
 theorem coord_exists [Finite G] {S A B C : Subgroup G} (hS : IsElemAb 2 6 S) (hA : A ≤ S)
     (hB : B ≤ S) (hC : C ≤ S) (cA : Nat.card A = 4) (cB : Nat.card B = 4) (cC : Nat.card C = 4)
     (hjoin : A ⊔ B ⊔ C = S) :

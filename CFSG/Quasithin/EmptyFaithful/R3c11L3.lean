@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKL3Core
 public import CFSG.Quasithin.EmptyFaithful.R3c10Bnd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -394,7 +395,7 @@ theorem sylowGood_psl3 {f : ℕ} (hf : 2 ≤ f) (h : IsPSL 3 2 f X) :
   have h0 : IsSylowTwoOf (projUnitriangular 3 K) ⊤ := by
     rw [← hS]
     exact K1.isSylowTwoOf_top_iff.mpr ⟨S.isPGroup, S.not_dvd_index⟩
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top h0 hT'
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq h0 hT'
   rw [← hg]
   exact (sylowGood_projUnitriangular hq).map (MulAut.conj g)
 
@@ -433,7 +434,7 @@ theorem l3_par {L Q V : Subgroup G} {f : ℕ} (hf : 2 ≤ f)
   have hinj : ∀ x : ↥L, x ∈ V.subgroupOf L → π x = 1 → x = 1 := by
     intro x hx h1
     have hxZ : x ∈ Z := by rw [← hker]; exact h1
-    have : (x : G) ∈ centerOf L := SBc2.mem_centerOf_iff_center.mpr hxZ
+    have : (x : G) ∈ centerOf L := C35Pf.mem_centerOf_iff.mpr hxZ
     exact Subtype.ext (hVZ _ (Subgroup.mem_subgroupOf.mp hx) this)
   have hV4' : Nat.card Vbar = 4 := by
     have hinj' : Function.Injective (π.domRestrict (V.subgroupOf L)) := by
@@ -450,7 +451,7 @@ theorem l3_par {L Q V : Subgroup G} {f : ℕ} (hf : 2 ≤ f)
       π l ∈ Subgroup.normalizer (Vbar : Set (↥L ⧸ Z)) := by
     intro l hlV
     have hlV' : l ∈ Subgroup.normalizer ((V.subgroupOf L : Subgroup ↥L) : Set ↥L) :=
-      (SBc2.mem_normalizer_subgroupOf_iff hVL l).mpr hlV
+      (kg7One_mem_normalizer_iff hVL l).mpr hlV
     refine A4.mem_normalizer_of_conj_mem fun vbar hvbar => ?_
     obtain ⟨a, ha, rfl⟩ := hvbar
     refine ⟨l * a * l⁻¹, (Subgroup.mem_normalizer_iff.mp hlV' a).mp ha, ?_⟩
@@ -467,7 +468,7 @@ theorem l3_par {L Q V : Subgroup G} {f : ℕ} (hf : 2 ≤ f)
   have h1 : (⟨g, hgL⟩ : ↥L) ∈ Subgroup.normalizer (P' : Set ↥L) := by
     rw [← hNcomap]
     exact hmem
-  exact (SBc2.mem_normalizer_subgroupOf_iff hPL ⟨g, hgL⟩).mp h1
+  exact (kg7One_mem_normalizer_iff hPL ⟨g, hgL⟩).mp h1
 
 end Par
 

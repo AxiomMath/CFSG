@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGIndepFixLineStep2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -296,26 +297,6 @@ lemma l6kp_shat_mem {p N : ℕ} (σ : Equiv.Perm (Fin (N - 1 + 1)))
     rw [Equiv.Perm.mul_def, Equiv.symm_trans_apply]
     rfl
 
-private lemma l6kp_two_ne_zero {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hdvd : p ∣ 2 := by
-    have hh := (CharP.cast_eq_zero_iff (ZMod p) p 2).mp h
-    simpa using hh
-  have hp2 : p = 2 := by
-    have h := (Nat.prime_two.dvd_iff_eq (Fact.out : p.Prime).ne_one).mp hdvd
-    omega
-  exact hp hp2
-
-private lemma l6kp_neg_one_ne_one {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) :
-    (-1 : ZMod p) ≠ 1 := by
-  intro h
-  have h2 : (2 : ZMod p) = 0 := by
-    have hh : (-1 + 1 : ZMod p) = 1 + 1 := congrArg (fun x => x + 1) h
-    rw [neg_add_cancel] at hh
-    rw [show (1 : ZMod p) + 1 = 2 by norm_num] at hh
-    exact hh.symm
-  exact l6kp_two_ne_zero hp h2
-
 private lemma l6kp_rho_eq_one {p N : ℕ} [Fact p.Prime] (hN : 2 ≤ N) (hp : p ≠ 2)
     {σ : Equiv.Perm (Fin (N - 1 + 1))}
     (hσ : l6kp_rhoHom (p := p) (N := N) σ = 1) : σ = 1 := by
@@ -367,7 +348,7 @@ private lemma l6kp_rho_eq_one {p N : ℕ} [Fact p.Prime] (hN : 2 ≤ N) (hp : p 
   rw [h9, zero_sub] at h7
   by_cases hbi : b = σ i
   · rw [ite_eq_left hbi] at h7
-    exact l6kp_neg_one_ne_one hp h7
+    exact nt1_neg_one_ne_one hp h7
   · rw [ite_eq_right hbi] at h7
     have h0 : (0 : ZMod p) = 1 := by simp at h7
     exact zero_ne_one h0

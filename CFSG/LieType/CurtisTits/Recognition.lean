@@ -10,44 +10,6 @@ open Subgroup
 
 variable {K G : Type*} [Group K] [Group G]
 
-theorem le_center_or_eq_top_of_isQuasisimple (hK : IsQuasisimple K) (N : Subgroup K)
-    [N.Normal] : N ≤ center K ∨ N = ⊤ := by
-  obtain ⟨hperf, hsimple, -⟩ := hK
-  let π : K →* K ⧸ center K := QuotientGroup.mk' (center K)
-  have hπ : Function.Surjective π := QuotientGroup.mk'_surjective _
-  have hNorm : (N.map π).Normal := Subgroup.Normal.map inferInstance π hπ
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map π) with h | h
-  · left
-    intro x hx
-    have hmem : π x ∈ N.map π := ⟨x, hx, rfl⟩
-    rw [h, Subgroup.mem_bot] at hmem
-    simpa [π] using hmem
-  · right
-    have hNZ : ∀ x : K, ∃ n ∈ N, ∃ z ∈ center K, x = n * z := by
-      intro x
-      have hx : π x ∈ N.map π := by rw [h]; exact Subgroup.mem_top _
-      obtain ⟨n, hn, hnx⟩ := hx
-      refine ⟨n, hn, n⁻¹ * x, ?_, by group⟩
-      have : π (n⁻¹ * x) = 1 := by rw [map_mul, map_inv, hnx, inv_mul_cancel]
-      exact (QuotientGroup.eq_one_iff _).mp this
-    have hcomm : ∀ a b : K ⧸ N, a * b = b * a := by
-      intro a b
-      obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective N a
-      obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective N b
-      obtain ⟨n, hn, z, hz, rfl⟩ := hNZ x
-      obtain ⟨m, hm, w, hw, rfl⟩ := hNZ y
-      have hn1 : QuotientGroup.mk' N n = 1 := (QuotientGroup.eq_one_iff n).mpr hn
-      have hm1 : QuotientGroup.mk' N m = 1 := (QuotientGroup.eq_one_iff m).mpr hm
-      simp only [map_mul, hn1, hm1, one_mul]
-      rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz w]
-    have : Group.IsPerfect K := hperf
-    have : IsMulCommutative (K ⧸ N) := ⟨⟨hcomm⟩⟩
-    have : Subsingleton (K ⧸ N) := Group.IsPerfect.subsingleton_of_isMulCommutative
-    rw [eq_top_iff]
-    intro x _
-    have : (QuotientGroup.mk' N x) = 1 := Subsingleton.elim _ _
-    exact (QuotientGroup.eq_one_iff x).mp this
-
 theorem center_quotient_center_eq_bot_of_isQuasisimple (hK : IsQuasisimple K) :
     center (K ⧸ center K) = ⊥ := by
   have : Group.IsPerfect K := hK.1
@@ -57,7 +19,7 @@ variable {φ : K →* G}
 
 theorem ker_le_center_of_isQuasisimple (hK : IsQuasisimple K) (hφ : ∃ k, φ k ≠ 1) :
     φ.ker ≤ center K := by
-  rcases le_center_or_eq_top_of_isQuasisimple hK φ.ker with h | h
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hK φ.ker with h | h
   · exact h
   · obtain ⟨k, hk⟩ := hφ
     exact absurd (MonoidHom.mem_ker.mp (h ▸ Subgroup.mem_top k)) hk
@@ -157,3 +119,63 @@ theorem isQuasisimple_of_surjective (hK : IsQuasisimple K) (hsurj : Function.Sur
     exact fun h => hab (e.injective h)
 
 end CFSG.LieType.CurtisTits
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB.X10Rec
+open CFSG
+open Subgroup
+
+public theorem _root_.CFSG.ComponentClassification.GSThmB.QPUCl.center_eq_pPrimeCore_of_simple {L : Type*} [Group L] [Finite L] (hq : IsQuasisimple L)
+    (hs : IsSimpleGroup (L ⧸ pPrimeCore 2 L)) : center L = pPrimeCore 2 L := by
+  have hOZ : pPrimeCore 2 L ≤ center L := by
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq (pPrimeCore 2 L) with h | h
+    · exact h
+    · exfalso
+      have : Subsingleton (L ⧸ pPrimeCore 2 L) := by
+        rw [h]
+        exact QuotientGroup.subsingleton_quotient_top
+      exact (IsSimpleGroup.toNontrivial (G := L ⧸ pPrimeCore 2 L)).exists_pair_ne.elim
+        fun x hx => hx.elim fun y hxy => hxy (Subsingleton.elim x y)
+  refine le_antisymm (fun z hz => ?_) hOZ
+  set φ : L ⧸ pPrimeCore 2 L →* L ⧸ center L := QuotientGroup.map _ _ (MonoidHom.id L) hOZ
+  have hφs : Function.Surjective φ := by
+    intro y
+    obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (center L) y
+    exact ⟨QuotientGroup.mk x, rfl⟩
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal φ.ker with h | h
+  · have h1 : (QuotientGroup.mk z : L ⧸ pPrimeCore 2 L) ∈ φ.ker := by
+      rw [MonoidHom.mem_ker]
+      exact (QuotientGroup.eq_one_iff z).mpr hz
+    rw [h, mem_bot, QuotientGroup.eq_one_iff] at h1
+    exact h1
+  · exfalso
+    obtain ⟨-, hS, -⟩ := hq
+    obtain ⟨x, y, hxy⟩ := hS.toNontrivial.exists_pair_ne
+    apply hxy
+    obtain ⟨x', rfl⟩ := hφs x
+    obtain ⟨y', rfl⟩ := hφs y
+    have hx : x' ∈ φ.ker := h ▸ mem_top x'
+    have hy : y' ∈ φ.ker := h ▸ mem_top y'
+    rw [MonoidHom.mem_ker] at hx hy
+    rw [hx, hy]
+
+end CFSG.ComponentClassification.GSThmB.X10Rec
+
+namespace CFSG.Quasithin
+
+public theorem isQuasisimple_map_subgroupOf_of_ne_bot {G Γ : Type*} [Group G] [Group Γ] {L X : Subgroup G}
+    (hLX : L ≤ X) (hL : CFSG.IsQuasisimple ↥L) (φ : ↥X →* Γ)
+    (hne : (L.subgroupOf X).map φ ≠ ⊥) : CFSG.IsQuasisimple ↥((L.subgroupOf X).map φ) := by
+  let ψ : ↥L →* ↥((L.subgroupOf X).map φ) :=
+    (φ.comp (Subgroup.inclusion hLX)).codRestrict _
+      (fun l => ⟨⟨(l : G), hLX l.2⟩, Subgroup.mem_subgroupOf.mpr l.2, rfl⟩)
+  have hsurj : Function.Surjective ψ := by
+    intro y
+    obtain ⟨x, hx, hxy⟩ := y.2
+    exact ⟨⟨(x : G), Subgroup.mem_subgroupOf.mp hx⟩, Subtype.ext hxy⟩
+  obtain ⟨y, hy⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hne
+  obtain ⟨l, rfl⟩ := hsurj y
+  exact CFSG.LieType.CurtisTits.isQuasisimple_of_surjective hL hsurj ⟨l, hy⟩
+
+end CFSG.Quasithin

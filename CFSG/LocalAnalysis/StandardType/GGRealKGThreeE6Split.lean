@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRootSL2CoverTorus
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeRootGenKG
 public import CFSG.LocalAnalysis.StandardType.GGKGWeylReflOn
 import CFSG.LocalAnalysis.StandardType.GGTableBExcE6Three
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 

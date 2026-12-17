@@ -25,10 +25,10 @@ theorem z_mem_of_isFourSub {P U : Subgroup G} (hP : RankTwoShape P) {z : G} (hzP
     · obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hs
       exact (Commute.zpow_right (show Commute u z from hzc u (hU.1 hu)) m).eq
     · refine eq_bot_iff.2 fun w hw => ?_
-      rcases mem_zpowers_two hzo hw.2 with h0 | h0
+      rcases eq_one_or_eq_of_mem_zpowers_two hzo hw.2 with h0 | h0
       · simp [h0]
       · exact absurd (h0 ▸ hw.1) hzU
-  have hrk := hcd.pRank_sup hU.2.1 (Th2.isElementaryAbelian_zpowers_of_orderOf_two hzo) le_rfl le_rfl
+  have hrk := hcd.pRank_sup hU.2.1 (isElementaryAbelian_zpowers_of_orderOf_two hzo) le_rfl le_rfl
   rw [pRank_of_isFourSub hU, Th2.pRank_zpowers_of_orderOf_two hzo] at hrk
   have hle : U ⊔ zpowers z ≤ P := sup_le hU.1 (zpowers_le.2 hzP)
   have h1 := C3.Layer1.Back.pRank_mono' hle

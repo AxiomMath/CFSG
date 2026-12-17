@@ -25,6 +25,8 @@ import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma53
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Normal
 import CFSG.SignalizerFunctorTheorem.NonLocal.Cross
 import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -135,7 +137,7 @@ theorem hdRo7CKCoordAux_zeroSet_card_two_false
   have hJq : CFSG.IsQuasisimple ↥J' :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native J').1 hJ'.2.2
   have hJD : J' ≤ D := by
-    rw [← LayerFacts.ggCommutator_eq_of_isQuasisimple hJq]
+    rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hJq]
     exact Subgroup.commutator_mono hfix hfix
   have hDle : D ≤ Subgroup.centralizer ({F.tor c} : Set (StatedSp m (GaloisField 2 1))) :=
     (Subgroup.commutator_le_self H).trans
@@ -184,7 +186,7 @@ theorem hdRo7CKCoordAux_zeroSet_card_two_false
         obtain ⟨b', rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center ↥D) b
         exact hab (by rw [← map_mul, ← map_mul, h a' b'])
       have hZ : Subgroup.center ↥(alternatingGroup (Fin 6)) = ⊥ :=
-        center_eq_bot_of_simple_nonabelian (nonabelian_of_mulEquiv e hDna)
+        GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (exists_noncomm_of_mulEquiv' e hDna)
       refine ⟨(QuotientGroup.congr (Subgroup.center ↥D)
         (Subgroup.center ↥(alternatingGroup (Fin 6))) e ?_).trans ?_⟩
       · rw [CFSG.LocalAnalysis.PowerTwoDegree.map_center_eq e, hZ]

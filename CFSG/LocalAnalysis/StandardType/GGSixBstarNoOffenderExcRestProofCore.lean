@@ -40,10 +40,10 @@ theorem actNoOffender_of_sylow [Finite W] {ρ : W →* Equiv.Perm V} {p : ℕ} (
     ActNoOffender ρ p := by
   intro A hA hA1
   obtain ⟨g, hg⟩ := TableBF4.exists_conj_le_of_not_dvd_index hp hidx
-    (TableB.isPGroup_of_isElemAbelian hA)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA)
   have hne : A.map (MulAut.conj g).toMonoidHom ≠ ⊥ := by
     rwa [Ne, Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj g).injective]
-  have h := hS _ hg (isElemAbelian_map_conj hA g) hne
+  have h := hS _ hg (LocalAnalysis.GLTheoremA.S9.basic_isElemAbelian_map_conj hA g) hne
   rwa [Subgroup.card_map_of_injective (MulAut.conj g).injective, card_fix_map_conj] at h
 
 end Act

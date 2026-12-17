@@ -45,6 +45,9 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -297,38 +300,10 @@ theorem Heis.specialP {F : Type} [Field F] [Finite F] {p n : ℕ} (hp : p.Prime)
           Subtype.ext (Heis.pow_prime_eq_one hp hp2 g.1) }
   · rw [Heis.card_center, hF]
 
-theorem map_center_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (Subgroup.center A).map e.toMonoidHom = Subgroup.center B := by
-  ext y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  simp only [Subgroup.mem_map, Subgroup.mem_center_iff]
-  constructor
-  · rintro ⟨z, hz, hzx⟩ g
-    obtain ⟨w, rfl⟩ := e.surjective g
-    obtain rfl : z = x := e.injective hzx
-    simpa using congrArg e (hz w)
-  · intro h
-    refine ⟨x, fun g => e.injective ?_, rfl⟩
-    simpa using h (e g)
-
-theorem map_frattini_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (frattini A).map e.toMonoidHom = frattini B :=
-  OrderIso.map_radical (MulEquiv.mapSubgroup e)
-
-theorem map_commutator_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Subgroup.map e.toMonoidHom ⁅(⊤ : Subgroup A), ⊤⁆ = ⁅(⊤ : Subgroup B), ⊤⁆ := by
-  rw [Subgroup.map_commutator, Subgroup.map_top_of_surjective _ e.surjective]
-
-theorem map_map_symm {A B : Type*} [Group A] [Group B] (e : A ≃* B) (E : Subgroup B) :
-    (E.map e.symm.toMonoidHom).map e.toMonoidHom = E := by
-  rw [Subgroup.map_map]
-  have : e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id B := by ext x; simp
-  rw [this, Subgroup.map_id]
-
 theorem specialP_of_mulEquiv {p n : ℕ} [Fact p.Prime] {A B : Type} [Group A] [Group B]
     (e : A ≃* B) (h : SpecialP p n A) : SpecialP p n B := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
-  have hc := map_center_mulEquiv e
+  have hc := center_map_mulEquiv e
   refine ⟨fun E' hE' => ?_, ?_, ?_, ?_, ?_⟩
   · have hE : IsElementaryAbelian p ↥(E'.map e.symm.toMonoidHom) := by
       have := hE'
@@ -338,9 +313,9 @@ theorem specialP_of_mulEquiv {p n : ℕ} [Fact p.Prime] {A B : Type} [Group A] [
         (E'.map e.symm.toMonoidHom).index := Subgroup.index_map_equiv _ e
     have hcard : Nat.card ((E'.map e.symm.toMonoidHom).map e.toMonoidHom) =
         Nat.card (E'.map e.symm.toMonoidHom) := Subgroup.card_map_of_injective e.injective
-    rw [map_map_symm] at hi hcard
+    rw [map_symm_map'] at hi hcard
     exact ⟨hi ▸ i1, hcard ▸ i2⟩
-  · rw [← hc, h2, map_commutator_mulEquiv e]
+  · rw [← hc, h2, Quasithin.Vol2.Ch11.SecS.C11P9A.map_commutator_top e]
   · rw [← hc, h3, map_frattini_mulEquiv e]
   · rw [← hc]
     have := h4

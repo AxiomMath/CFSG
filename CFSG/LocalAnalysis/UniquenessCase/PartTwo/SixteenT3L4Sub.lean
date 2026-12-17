@@ -117,7 +117,7 @@ theorem s16t_l4_opp_mem_calC (hS : S16tL4Setting D V₀ V L hV) {Y : Subgroup G}
     CFSG.Open.IsSubnormal.step hYN hYNnormal (CFSG.Open.IsSubnormal.refl (N ⊓ D.M))
   have hsub : CFSG.Open.IsSubnormal Z (N ⊓ D.M) :=
     CFSG.Open.IsSubnormal.step hZY hZnormal hsubYN
-  exact ⟨CFSG.Open.IsSubnormal.step (close16_opp_le 3 Z) (close16_opp_normal 3 Z) hsub,
+  exact ⟨CFSG.Open.IsSubnormal.step (F09.opp_le_self 3 Z) (close16_opp_normal 3 Z) hsub,
     hΨ.opp_perfect, hΨ.opp_quasisimple⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

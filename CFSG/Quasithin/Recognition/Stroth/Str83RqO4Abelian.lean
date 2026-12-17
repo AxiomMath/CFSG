@@ -11,6 +11,9 @@ import CFSG.Quasithin.Recognition.St84.Gen.NatQuotL2
 import TauCeti.Algebra.Group.Subgroup.ModularLaw
 import CFSG.GroupTheory.PCore.OpenTransport
 import CFSG.SignalizerFunctorTheorem.NearModels.PSLTwo.Arithmetic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -28,10 +31,6 @@ namespace Track
 variable {L1 L2 S : Subgroup G} (t : Track L1 L2 S) {X : Subgroup G}
 
 omit [Finite G] in
-private theorem conjSub_eq_self_of_mem {H : Subgroup G} {g : G} (hg : g ∈ H) : conjSub g H = H :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hg)
-
-omit [Finite G] in
 private theorem conjSub_s_Gv_neg_one {s : G} (hs : t.x₁⁻¹ * s ∈ t.Gv 1 ⊓ t.Gv (-1)) :
     conjSub s (t.Gv (-1)) = t.Gv 1 := by
   have hsplit : s = t.x₁ * (t.x₁⁻¹ * s) := by group
@@ -43,7 +42,7 @@ private theorem conjSub_s_Qv_one {s : G} (hs : t.x₁⁻¹ * s ∈ t.Gv 1 ⊓ t.
     conjSub s (t.Qv 1) = t.Qv (-1) := by
   have hsplit : s = t.x₁ * (t.x₁⁻¹ * s) := by group
   rw [hsplit, conjSub_mul,
-    F7.conjSub_eq_of_mem_normalizer ((t.Gv_le_normalizer_Qv 1) hs.1)]
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' ((t.Gv_le_normalizer_Qv 1) hs.1)]
   simpa [conjSub] using t.map_Qv_x₁ 1
 
 omit [Finite G] in
@@ -51,20 +50,20 @@ private theorem conjSub_s_Qv_neg_one {s : G} (hs : t.x₁⁻¹ * s ∈ t.Gv 1 �
     conjSub s (t.Qv (-1)) = t.Qv 1 := by
   have hsplit : s = t.x₁ * (t.x₁⁻¹ * s) := by group
   rw [hsplit, conjSub_mul,
-    F7.conjSub_eq_of_mem_normalizer ((t.Gv_le_normalizer_Qv (-1)) hs.2)]
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' ((t.Gv_le_normalizer_Qv (-1)) hs.2)]
   simpa [conjSub] using t.map_Qv_x₁ (-1)
 
 omit [Finite G] in
 private theorem conjSub_s_Qv_zero {s : G} (hs0 : s ∈ t.MX X 0) :
     conjSub s (t.Qv 0) = t.Qv 0 :=
-  F7.conjSub_eq_of_mem_normalizer ((t.Gv_le_normalizer_Qv 0) hs0.2)
+  SzVB.OddAux.conjSub_eq_of_mem_normalizer' ((t.Gv_le_normalizer_Qv 0) hs0.2)
 
 omit [Finite G] in
 private theorem conjSub_s_MX_neg_one {s : G} (hs0 : s ∈ t.MX X 0)
     (hs : t.x₁⁻¹ * s ∈ t.Gv 1 ⊓ t.Gv (-1)) :
     conjSub s (t.MX X (-1)) = t.MX X 1 := by
   have hNX : conjSub s (Subgroup.normalizer (X : Set G)) = Subgroup.normalizer (X : Set G) :=
-    F7.conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer hs0.1)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (Subgroup.le_normalizer hs0.1)
   rw [show t.MX X (-1) = Subgroup.normalizer (X : Set G) ⊓ t.Gv (-1) from rfl,
     show t.MX X 1 = Subgroup.normalizer (X : Set G) ⊓ t.Gv 1 from rfl,
     conjSub_inf, hNX, t.conjSub_s_Gv_neg_one hs]
@@ -74,7 +73,7 @@ private theorem conjSub_s_EX_one {s : G} (hs0 : s ∈ t.MX X 0)
     (hs : t.x₁⁻¹ * s ∈ t.Gv 1 ⊓ t.Gv (-1)) :
     conjSub s (t.EX X 1) = t.EX X (-1) := by
   have hNX : conjSub s (Subgroup.normalizer (X : Set G)) = Subgroup.normalizer (X : Set G) :=
-    F7.conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer hs0.1)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (Subgroup.le_normalizer hs0.1)
   rw [show t.EX X 1 = (t.Qv 1) ⊓ Subgroup.normalizer (X : Set G) from rfl,
     show t.EX X (-1) = (t.Qv (-1)) ⊓ Subgroup.normalizer (X : Set G) from rfl,
     conjSub_inf, t.conjSub_s_Qv_one hs, hNX]
@@ -84,7 +83,7 @@ private theorem conjSub_s_EX_neg_one {s : G} (hs0 : s ∈ t.MX X 0)
     (hs : t.x₁⁻¹ * s ∈ t.Gv 1 ⊓ t.Gv (-1)) :
     conjSub s (t.EX X (-1)) = t.EX X 1 := by
   have hNX : conjSub s (Subgroup.normalizer (X : Set G)) = Subgroup.normalizer (X : Set G) :=
-    F7.conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer hs0.1)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (Subgroup.le_normalizer hs0.1)
   rw [show t.EX X (-1) = (t.Qv (-1)) ⊓ Subgroup.normalizer (X : Set G) from rfl,
     show t.EX X 1 = (t.Qv 1) ⊓ Subgroup.normalizer (X : Set G) from rfl,
     conjSub_inf, t.conjSub_s_Qv_neg_one hs, hNX]
@@ -113,8 +112,8 @@ private theorem MX_le_normalizer_EX :
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   show conjSub m (t.Qv 1 ⊓ Subgroup.normalizer (X : Set G)) =
     t.Qv 1 ⊓ Subgroup.normalizer (X : Set G)
-  rw [conjSub_inf, F7.conjSub_eq_of_mem_normalizer ((t.Gv_le_normalizer_Qv 1) hmG),
-    F7.conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer hmN)]
+  rw [conjSub_inf, SzVB.OddAux.conjSub_eq_of_mem_normalizer' ((t.Gv_le_normalizer_Qv 1) hmG),
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (Subgroup.le_normalizer hmN)]
 
 omit [Finite G] in
 private theorem MX_le_normalizer_YX :
@@ -130,7 +129,7 @@ private theorem MX_le_normalizer_YX :
 omit [Finite G] in
 private theorem MX_le_normalizer_commutator :
     t.MX X 1 ≤ Subgroup.normalizer (⁅t.EX X 1, t.YX X 1⁆ : Subgroup G) :=
-  CFSG.Quasithin.D14.le_normalizer_commutator t.MX_le_normalizer_EX t.MX_le_normalizer_YX
+  LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator t.MX_le_normalizer_EX t.MX_le_normalizer_YX
 
 omit [Finite G] in
 private theorem commutator_le_EX :
@@ -170,7 +169,7 @@ private theorem K_le_normalizer_EX_neg (hX : t.ArcL X) :
     (t.Gv_le_normalizer_Qv (-1)) (t.K_le_Gv (-1) hk)
   have hN : k ∈ Subgroup.normalizer (Subgroup.normalizer (X : Set G) : Set G) :=
     Subgroup.le_normalizer (hX.K_le hk)
-  rw [conjSub_inf, F7.conjSub_eq_of_mem_normalizer hQ, F7.conjSub_eq_of_mem_normalizer hN]
+  rw [conjSub_inf, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hQ, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hN]
 
 omit [Finite G] in
 private theorem K_le_normalizer_commutator (hMK : t.MX X 1 = t.LX X 1 ⊔ t.K) :
@@ -193,66 +192,13 @@ private theorem conjSub_sqClosure (g : G) (A : Subgroup G) :
       exact ⟨a ^ 2, ⟨a, ha, rfl⟩, map_pow (MulAut.conj g).toMonoidHom a 2⟩
   rw [sqClosure, conjSub, MonoidHom.map_closure, hS, sqClosure]
 
-omit [Finite G] in
-private theorem sqClosure_eq_bot_iff {A : Subgroup G} :
-    sqClosure A = ⊥ ↔ ∀ x ∈ A, x ^ 2 = 1 := by
-  constructor
-  · intro h x hx
-    have hmem : x ^ 2 ∈ sqClosure A := Subgroup.subset_closure ⟨x, hx, rfl⟩
-    rwa [h, Subgroup.mem_bot] at hmem
-  · intro h
-    refine le_antisymm ?_ bot_le
-    rw [sqClosure, Subgroup.closure_le]
-    rintro x ⟨a, ha, rfl⟩
-    exact Subgroup.mem_bot.mpr (h a ha)
-
-omit [Finite G] in
-private theorem isElemAbelian_of_sqClosure_eq_bot {A : Subgroup G}
-    (h : sqClosure A = ⊥) : IsElemAbelian 2 A := by
-  have hsq := sqClosure_eq_bot_iff.mp h
-  exact ⟨⟨⟨fun a b => (Commute.of_orderOf_dvd_two
-    (fun g : A => orderOf_dvd_of_pow_eq_one (Subtype.ext (hsq g g.2))) a b).eq⟩⟩, hsq⟩
-
-omit [Finite G] in
-private theorem sqClosure_mono {A B : Subgroup G} (h : A ≤ B) : sqClosure A ≤ sqClosure B := by
-  rw [sqClosure, sqClosure, Subgroup.closure_le]
-  rintro x ⟨a, ha, rfl⟩
-  exact Subgroup.subset_closure ⟨a, h ha, rfl⟩
-
-omit [Finite G] in
-private theorem sqClosure_sup_eq_right_of_central {H K : Subgroup G}
-    (hHK : H ≤ Subgroup.centralizer (K : Set G)) (hH : sqClosure H = ⊥) :
-    sqClosure (H ⊔ K) = sqClosure K := by
-  refine le_antisymm ?_ (sqClosure_mono le_sup_right)
-  rw [sqClosure, Subgroup.closure_le]
-  rintro x ⟨a, ha, rfl⟩
-  have ha' : a ∈ ((H ⊔ K : Subgroup G) : Set G) := ha
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right H K
-    (hHK.trans (Subgroup.centralizer_le_normalizer _))] at ha'
-  obtain ⟨h, hh, k, hk, rfl⟩ := Set.mem_mul.mp ha'
-  have hcomm : k * h = h * k := Subgroup.mem_centralizer_iff.mp (hHK hh) k hk
-  have hh2 : h * h = 1 := by
-    have := sqClosure_eq_bot_iff.mp hH h hh
-    simpa [pow_two] using this
-  have hsq : (h * k) ^ 2 = k * k := by
-    rw [pow_two]
-    calc (h * k) * (h * k) = h * (k * h) * k := by group
-      _ = h * (h * k) * k := by rw [hcomm]
-      _ = (h * h) * (k * k) := by group
-      _ = k * k := by rw [hh2, one_mul]
-  rw [hsq]
-  exact Subgroup.subset_closure ⟨k, hk, by rw [pow_two]⟩
-
-private theorem oTwoRes_eq_pResidualOf (A : Subgroup G) : oTwoRes A = pResidualOf 2 A :=
-  (oTwoRes_eq_oTwoUpper A).trans (oTwoUpper_eq_pResidualOf A)
-
 private theorem commutator_le_centerOf_EX {a f : ℕ} (hfr : Frame L1 L2 S a f)
     (hq : IsL2Quot f (oTwoQuot ↥(t.LX X 1))) (hc : CharTwo (t.LX X 1))
     (hE : pCoreOf 2 (t.LX X 1) = t.EX X 1) (hP : IsSylowTwoOf (t.PX X) (t.LX X 1))
     (hnc : NoCharNormal (t.PX X) (t.LX X 1)) :
     ⁅t.EX X 1, t.YX X 1⁆ ≤ centerOf (t.EX X 1) ∧
       IsElemAbelian 2 ⁅t.EX X 1, t.YX X 1⁆ := by
-  have hYX : t.YX X 1 = pResidualOf 2 (t.LX X 1) := oTwoRes_eq_pResidualOf _
+  have hYX : t.YX X 1 = pResidualOf 2 (t.LX X 1) := F53.Stellmacher.S29.S29Step7.oTwoRes_eq_pResidualOf _
   have hbaum := CFSG.Quasithin.St84.baumannC_pushZ_L2 (n := f) (X := t.LX X 1)
     (P := t.PX X) (by have := hfr.hf; omega) hc hq hP hnc
   unfold CFSG.Quasithin.F53Push.BaumannC at hbaum
@@ -302,7 +248,7 @@ private theorem commutator_ne_bot {a f : ℕ} (_hfr : Frame L1 L2 S a f)
     Nat.card_congr e.toEquiv
   have h2 : 2 ∣ Nat.card
       (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 f)) :=
-    CFSG.SignalizerFunctorTheorem.NearModels.PSLTwo.two_dvd_natCard_psl2 (GaloisField 2 f)
+    two_dvd_card_PSL2 (GaloisField 2 f)
   rw [← hcard, htriv] at h2
   exact Nat.prime_two.not_dvd_one h2
 
@@ -318,23 +264,6 @@ private theorem K_le_normalizer_PX (hX : t.ArcL X) :
 omit [Finite G] in
 private theorem PX_le_normalizer_PX : t.PX X ≤ Subgroup.normalizer (t.PX X : Set G) :=
   Subgroup.le_normalizer
-
-omit [Finite G] in
-private theorem cj_conjJoin_le_of_le {H Z : Subgroup G} {g : G}
-    (hH : F53Push.cj g H ≤ H) (hZ : F53Push.cj g Z ≤ Z) :
-    F53Push.cj g (F53Push.conjJoin H Z) ≤ F53Push.conjJoin H Z := by
-  rw [F53Push.cj, Subgroup.map_le_iff_le_comap]
-  refine F53Push.conjJoin_le fun h hh => ?_
-  rintro _ ⟨z, hz, rfl⟩
-  rw [Subgroup.mem_comap]
-  have hgh : g * h * g⁻¹ ∈ H := hH (Subgroup.mem_map_of_mem _ hh)
-  have hgz : g * z * g⁻¹ ∈ Z := hZ (Subgroup.mem_map_of_mem _ hz)
-  have hmem := F53Push.cj_le_conjJoin (J := Z) hgh
-    (Subgroup.mem_map_of_mem (MulAut.conj (g * h * g⁻¹)).toMonoidHom hgz)
-  show g * (h * z * h⁻¹) * g⁻¹ ∈ F53Push.conjJoin H Z
-  convert hmem using 1
-  show g * (h * z * h⁻¹) * g⁻¹ = g * h * g⁻¹ * (g * z * g⁻¹) * (g * h * g⁻¹)⁻¹
-  group
 
 private theorem cj_s_closure_t'_K_PX {a f : ℕ}
     (hfr : Frame L1 L2 S a f) (_hX : t.ArcL X) {s t' : G} (hs0 : s ∈ t.MX X 0)
@@ -396,36 +325,6 @@ private theorem closure_t'_K_PX_le_normalizer {a f : ℕ}
   · exact Subgroup.inf_normalizer_le_normalizer_inf
       (Subgroup.mem_inf.mpr ⟨hPNQ hx, t.PX_le_normalizer_PX hx⟩)
 
-omit [Finite G] in
-private theorem cj_sup_cj_eq {V : Subgroup G} {s : G}
-    (hV : s * s ∈ Subgroup.normalizer (V : Set G)) :
-    F53Push.cj s (V ⊔ F53Push.cj s V) = V ⊔ F53Push.cj s V := by
-  have h2 : (F53Push.cj s V).map (MulAut.conj s).toMonoidHom = V := by
-    change F53Push.cj s (F53Push.cj s V) = V
-    rw [F53Push.cj_cj, F53Push.cj_eq_of_mem_normalizer hV]
-  change (V ⊔ F53Push.cj s V).map (MulAut.conj s).toMonoidHom =
-    V ⊔ F53Push.cj s V
-  rw [Subgroup.map_sup, h2]
-  change F53Push.cj s V ⊔ V = V ⊔ F53Push.cj s V
-  rw [sup_comm]
-
-omit [Finite G] in
-private theorem mem_normalizer_conjJoin_of_cj {H Z : Subgroup G} {s : G}
-    (hHnR : H ≤ Subgroup.normalizer (F53Push.conjJoin H Z : Set G))
-    (hcsH : F53Push.cj s H ≤ H)
-    (hZfix : F53Push.cj s Z = Z) (hs2 : s ^ 2 ∈ H) :
-    s ∈ Subgroup.normalizer (F53Push.conjJoin H Z : Set G) := by
-  set R : Subgroup G := F53Push.conjJoin H Z with hRdef
-  have hcsR : F53Push.cj s R ≤ R := by
-    simpa [hRdef] using cj_conjJoin_le_of_le hcsH (le_of_eq hZfix)
-  have hqN : (s ^ 2)⁻¹ ∈ Subgroup.normalizer (R : Set G) :=
-    (Subgroup.normalizer (R : Set G)).inv_mem (by rw [hRdef]; exact hHnR hs2)
-  have hcinvR : F53Push.cj s⁻¹ R ≤ R := by
-    have hsinv : s⁻¹ = s * (s ^ 2)⁻¹ := by group
-    rw [hsinv, ← F53Push.cj_cj, F53Push.cj_eq_of_mem_normalizer hqN]
-    exact hcsR
-  simpa [hRdef] using F7.mem_normalizer_of_conj_le hcsR hcinvR
-
 theorem ArcLMax.not_commutator_le_EX_neg_one {a f : ℕ}
     (hfr : Frame L1 L2 S a f) (hX : t.ArcLMax X)
     (hq : IsL2Quot f (oTwoQuot ↥(t.LX X 1))) (hc : CharTwo (t.LX X 1))
@@ -467,12 +366,12 @@ theorem ArcLMax.not_commutator_le_EX_neg_one {a f : ℕ}
     Subgroup.subset_closure (Set.mem_union_left _ (Set.mem_union_left _ (Set.mem_singleton t')))
   have hcsH : F53Push.cj s H ≤ H := t.cj_s_closure_t'_K_PX hfr hX.1 hs0 hsK hs hst'
   have hZfix : F53Push.cj s Z = Z :=
-    cj_sup_cj_eq (s := s) (hPM hs2 |> fun h => hVnormM h)
+    St84.Setup.cj_sup_cj_eq (t := s) (hPM hs2 |> fun h => hVnormM h)
   set R : Subgroup G := F53Push.conjJoin H Z with hRdef
   have hHnR : H ≤ Subgroup.normalizer (R : Set G) := by
     simpa [hRdef] using F53Push.le_normalizer_conjJoin H Z
   have hsN : s ∈ Subgroup.normalizer (R : Set G) := by
-    refine mem_normalizer_conjJoin_of_cj hHnR hcsH hZfix ?_
+    refine St84.Setup.mem_normalizer_conjJoin_of_cj hHnR hcsH hZfix ?_
     simpa [pow_two] using hPH hs2
   have hHnormE : H ≤ Subgroup.normalizer (E : Set G) :=
     t.closure_t'_K_PX_le_normalizer hfr hX.1 hEP ht' ht'N
@@ -567,7 +466,7 @@ private theorem PX_le_sup_commutator_EX_neg {a f : ℕ}
     t.le_pCoreOf_Gw hfr (by omega) hPp hPGw
   have hXsubR : Xs ≤ pCoreOf 2 (t.Gw (-1) 0) := hXsP.trans hPsubR
   have hKXs : t.K ≤ Subgroup.normalizer (Xs : Set G) :=
-    CFSG.Quasithin.D14.le_normalizer_sup (t.K_le_normalizer_commutator hMK)
+    le_normalizer_sup' (t.K_le_normalizer_commutator hMK)
       (t.K_le_normalizer_EX_neg hX)
   have hnotXs : ¬ Xs ≤ t.Qv (-1) := by
     intro hle
@@ -660,10 +559,10 @@ private theorem sqClosure_EX_eq_sqClosure_EX_neg
       rw [centerOf]
       exact inf_le_right.trans (Subgroup.centralizer_le (s := (D : Set G)) (t := (E : Set G))
         (fun x hx => hx.1)))
-  have hVsq : sqClosure V = ⊥ := sqClosure_eq_bot_iff.mpr hVea.2
+  have hVsq : sqClosure V = ⊥ := St84.Setup.sqClosure_eq_bot_iff.mpr hVea.2
   have hPhiE : sqClosure E = sqClosure D := by
     rw [hDed]
-    exact sqClosure_sup_eq_right_of_central hVcentD hVsq
+    exact St84.Setup.sqClosure_sup_eq_right_of_central hVcentD hVsq
   have hEt2 : conjSub s E = E2 := t.conjSub_s_EX_one hs0 hs
   have hE2t : conjSub s E2 = E := t.conjSub_s_EX_neg_one hs0 hs
   have hDt : conjSub s D = D := by
@@ -718,7 +617,7 @@ private theorem isElemAbelian_EX_of_commutator_ne_bot
   have hBot : H0 = ⊥ := by
     by_contra hne
     exact (hmax H0 hne hH0E hM0N hK0N hsN) htN
-  exact isElemAbelian_of_sqClosure_eq_bot hBot
+  exact St84.Setup.isElemAbelian_of_sqClosure_eq_bot hBot
 
 theorem ArcLMax.isElemAbelian_EX
     {a f : ℕ} (hfr : Frame L1 L2 S a f) (hX : t.ArcLMax X)

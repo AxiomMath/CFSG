@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal207
 import CFSG.RankThree.PartTwo.Sec16.SuzukiSectionProofCyclic
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.SignalizerFunctorTheorem.ElementaryAbelian
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -40,16 +42,6 @@ section GroupTheory
 
 variable {K : Type*} [Group K]
 
-theorem rankAux_mem_center_of_conj_eq_one {y : K} (h : MulAut.conj y = 1) :
-    y ∈ Subgroup.center K := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have h1 : y * g * y⁻¹ = g := by
-    have := congrArg (fun f : MulAut K => f g) h
-    simpa only [MulAut.conj_apply, MulAut.one_apply] using this
-  calc g * y = y * g * y⁻¹ * y := by rw [h1]
-    _ = y * g := by group
-
 variable [Finite K]
 
 omit [Finite K] in
@@ -74,7 +66,7 @@ theorem rankAux_mem_zpowers_of_conj {p : ℕ} (hZ : Nat.Coprime p (Nat.card (Sub
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hkp, one_zpow]
   have hpow : (y * (k ^ i)⁻¹) ^ p = 1 := by
     rw [hcomm.mul_pow, hyp, one_mul, inv_pow, hki, inv_one]
-  have h1 := rankAux_eq_one_of_mem_center hZ (rankAux_mem_center_of_conj_eq_one hc) hpow
+  have h1 := rankAux_eq_one_of_mem_center hZ (mem_center_of_conj_eq_one hc) hpow
   rw [mul_inv_eq_one] at h1
   rw [h1]
   exact Subgroup.zpow_mem_zpowers k i
@@ -88,7 +80,7 @@ theorem rankAux_conj_ne_one {p : ℕ} (hp : p.Prime)
     (hZ : Nat.Coprime p (Nat.card (Subgroup.center K))) {y : K} (hy : orderOf y = p) :
     MulAut.conj y ≠ 1 := by
   intro h
-  have h1 := rankAux_eq_one_of_mem_center hZ (rankAux_mem_center_of_conj_eq_one h)
+  have h1 := rankAux_eq_one_of_mem_center hZ (mem_center_of_conj_eq_one h)
     (hy ▸ pow_orderOf_eq_one y)
   rw [h1, orderOf_one] at hy
   exact hp.one_lt.ne hy
@@ -170,7 +162,7 @@ theorem rankAux_fix {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   ·
     obtain ⟨k₀, hk₀⟩ := hin
     have hk₀p : k₀ ^ p ∈ Subgroup.center K := by
-      apply rankAux_mem_center_of_conj_eq_one
+      apply mem_center_of_conj_eq_one
       rw [map_pow, hk₀, hα]
     obtain ⟨k, hkp, hk⟩ : ∃ k : K, k ^ p = 1 ∧ MulAut.conj k = α := by
       have hm : Nat.Coprime (orderOf (k₀ ^ p)) p :=
@@ -191,7 +183,7 @@ theorem rankAux_fix {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       rw [map_one, Subgroup.zpowers_one_eq_bot, Subgroup.mem_bot]
       exact hnc y hy
     have hko : orderOf k = p := orderOf_eq_prime hkp hk1
-    obtain ⟨P, hP⟩ := (isElemAbelian_zpowers hkp).isPGroup.exists_le_sylow
+    obtain ⟨P, hP⟩ := (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hkp).isPGroup.exists_le_sylow
     have hkP : k ∈ P := hP (Subgroup.mem_zpowers k)
     have : Nontrivial P := ⟨⟨⟨k, hkP⟩, 1, fun h => hk1 (congrArg Subtype.val h)⟩⟩
     have := P.isPGroup.center_nontrivial
@@ -308,11 +300,6 @@ theorem rankAux_exists_complement {X : Type} [Group X] [Finite X] {p : ℕ} (hp 
   rw [hdisj] at h1
   exact h1
 
-theorem rankAux_normalizerMonoidHom_apply {X : Type} [Group X] (K : Subgroup X)
-    (g : ↥(Subgroup.normalizer (K : Set X))) (k : ↥K) :
-    ((K.normalizerMonoidHom g k : ↥K) : X) = g * k * (g : X)⁻¹ := by
-  simp
-
 theorem rankAux_conj_mem_zpowers {X : Type} [Group X] {p : ℕ} {K B : Subgroup X}
     (hSC : IsSCp p ⊤ B) {x : X} (hxN : x ∈ Subgroup.normalizer (K : Set X))
     (hsup : Subgroup.zpowers x ⊔ (B ⊓ Subgroup.centralizer (K : Set X)) = B)
@@ -320,7 +307,7 @@ theorem rankAux_conj_mem_zpowers {X : Type} [Group X] {p : ℕ} {K B : Subgroup 
     MulAut.conj y ∈ Subgroup.zpowers (K.normalizerMonoidHom ⟨x, hxN⟩) := by
   have hBel : IsElemAbelian p B := hSC.2.1
   set ψ := K.normalizerMonoidHom with hψdef
-  have hψ := rankAux_normalizerMonoidHom_apply K
+  have hψ := actN_mk_coe K
   set α : MulAut ↥K := ψ ⟨x, hxN⟩ with hα
   have hyp' : (y : X) ^ p = 1 := by
     rw [← Subgroup.coe_pow, hyp, Subgroup.coe_one]
@@ -339,7 +326,7 @@ theorem rankAux_conj_mem_zpowers {X : Type} [Group X] {p : ℕ} {K B : Subgroup 
       exact (Subgroup.mem_centralizer_iff.mp hc.2 (y : X) y.2).symm
   have hyB : (y : X) ∈ B := by
     have hE : IsElemAbelian p (B ⊔ Subgroup.zpowers (y : X)) :=
-      IsElemAbelian.sup_of_commute hBel (isElemAbelian_zpowers hyp') fun b hb z hz => by
+      IsElemAbelian.sup_of_commute hBel (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hyp') fun b hb z hz => by
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
         have h1 : Commute b (y : X) := Subgroup.mem_centralizer_singleton_iff.mp (hBy hb)
         exact (h1.zpow_right j).eq

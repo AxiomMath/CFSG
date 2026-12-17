@@ -19,15 +19,6 @@ namespace Setup
 
 variable {X : Setup Γ G}
 
-private theorem s46sp4q_pCoreOf_L (X : Setup Γ G) (i : ℤ) : pCoreOf 2 (X.L i) = X.Q i :=
-  (X.hyp.isLocL2_oTwoPrime (X.vert i)).pCoreOf_eq
-
-private theorem s46sp4q_pCoreOf_subgroupOf (L : Subgroup G) :
-    (pCoreOf 2 L).subgroupOf L = CFSG.pCore 2 ↥L := by
-  ext x
-  rw [Subgroup.mem_subgroupOf]
-  exact CFSG.mem_openPCoreOf_iff x
-
 theorem CaseBGen.isLin2Type (B : X.CaseBGen) (h8 : X.CaseBStep8) {i : ℤ} (hi : i = 0 ∨ i = 1) :
     IsLin2Type (X.L i) (X.n i) := by
   classical
@@ -48,7 +39,7 @@ theorem CaseBGen.isLin2Type (B : X.CaseBGen) (h8 : X.CaseBStep8) {i : ℤ} (hi :
     · rw [(B.elem_Q h8 hi).2 x hx]
       exact one_mem _
   have hcore : ∀ x ∈ pCoreOf 2 (X.L i), ∀ e ∈ X.Q i, ⁅x, e⁆ ∈ centerOf (X.L i) := by
-    rw [s46sp4q_pCoreOf_L X i]
+    rw [pCoreOf_L_eq X i]
     intro x hx e he
     rw [commutatorElement_eq_one_iff_mul_comm.mpr (hcomm x hx e he)]
     exact one_mem _
@@ -70,7 +61,7 @@ theorem CaseBGen.isLin2Type (B : X.CaseBGen) (h8 : X.CaseBStep8) {i : ℤ} (hi :
       (T := X.S) hn (X.hyp.isLocL2_oTwoPrime (X.vert i)).quot hsec hnatQ.normal hcore
       hnatQ.index hnt hT (hnatQ.line X.S hT).ge
   have hU : blockU (X.L i) = X.Q i := by
-    rw [blockU, blockQ, s46sp4q_pCoreOf_L X i]
+    rw [blockU, blockQ, pCoreOf_L_eq X i]
     exact B.indec h8 hi
   have hZ : blockZ (X.L i) = centerOf (X.L i) := by
     rw [blockZ, hU]
@@ -83,7 +74,7 @@ theorem CaseBGen.isLin2Type (B : X.CaseBGen) (h8 : X.CaseBStep8) {i : ℤ} (hi :
   · rw [← Nat.card_eq_fintype_card]
     exact GaloisField.card 2 (X.n i) (by omega)
   · rw [hker]
-    exact s46sp4q_pCoreOf_subgroupOf (X.L i)
+    exact subgroupOf_pCoreOf_eq (X.L i)
   · ext u
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, ← MonoidHom.mem_ker, hβker,
       Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, hZ]
@@ -112,19 +103,19 @@ theorem CaseBGen.sp4qLocalData_of_step8 (B : X.CaseBGen) (h8 : X.CaseBStep8) :
       card_inf := ?_ }⟩
   · rw [B.card_S, ← hn]
     ring_nf
-  · rw [s46sp4q_pCoreOf_L X 0, h0, ← hn]
+  · rw [pCoreOf_L_eq X 0, h0, ← hn]
     ring_nf
-  · rw [s46sp4q_pCoreOf_L X 0]
+  · rw [pCoreOf_L_eq X 0]
     exact B.elem_Q h8 (Or.inl rfl)
-  · rw [s46sp4q_pCoreOf_L X 0]
+  · rw [pCoreOf_L_eq X 0]
     exact B.indec h8 (Or.inl rfl)
-  · rw [s46sp4q_pCoreOf_L X 1, h1, ← hn]
+  · rw [pCoreOf_L_eq X 1, h1, ← hn]
     ring_nf
-  · rw [s46sp4q_pCoreOf_L X 1]
+  · rw [pCoreOf_L_eq X 1]
     exact B.elem_Q h8 (Or.inr rfl)
-  · rw [s46sp4q_pCoreOf_L X 1]
+  · rw [pCoreOf_L_eq X 1]
     exact B.indec h8 (Or.inr rfl)
-  · rw [s46sp4q_pCoreOf_L X 0, s46sp4q_pCoreOf_L X 1]
+  · rw [pCoreOf_L_eq X 0, pCoreOf_L_eq X 1]
     exact B.card_Q_inf hn
 
 theorem caseB_sp4q (X : Setup Γ G) (B : X.CaseBGen) :

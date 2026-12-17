@@ -13,6 +13,9 @@ import CFSG.LocalAnalysis.EvenBN.Common.SL2TorusFour
 import CFSG.LocalAnalysis.EvenBN.Common.ProductClosure
 import CFSG.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 public import CFSG.LocalAnalysis.EvenBN.Common.SL2Torus
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public section
 
@@ -93,8 +96,8 @@ theorem mem_sup_zpowers_iff_of_involution {A : Subgroup G} {t : G} (htt : t * t 
       refine ⟨a, ha, ?_⟩
       rw [zpow_add_one, zpow_mul, zpow_two, htt, one_zpow, one_mul]
   · rintro (hx | ⟨a, ha, rfl⟩)
-    · exact mem_sup_left hx
-    · exact mul_mem (mem_sup_left ha) (mem_sup_right (mem_zpowers t))
+    · exact Subgroup.mem_sup_left hx
+    · exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem centralizer_barMap_eq {X : Subgroup G} {t : G} (ht : t ∈ normalizer (X : Set G))
     (htX : t ∉ X) (ht2 : t * t = 1) :
@@ -103,15 +106,15 @@ theorem centralizer_barMap_eq {X : Subgroup G} {t : G} (ht : t ∈ normalizer (X
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
   set C : Subgroup G := X ⊔ zpowers t with hC
   have hXC : X ≤ normalizer (C : Set G) := le_sup_left.trans le_normalizer
-  have htC : t ∈ C := mem_sup_right (mem_zpowers t)
+  have htC : t ∈ C := Subgroup.mem_sup_right (mem_zpowers t)
   have hconj : ∀ k : G, k ∈ normalizer (X : Set G) → k * t * k⁻¹ ∈ C → ∀ c ∈ C,
       k * c * k⁻¹ ∈ C := by
     intro k hk hkt c hc
     rcases (mem_sup_zpowers_iff_of_involution ht2 ht).1 hc with hcX | ⟨a, ha, rfl⟩
-    · exact mem_sup_left ((mem_normalizer_iff.1 hk c).1 hcX)
+    · exact Subgroup.mem_sup_left ((mem_normalizer_iff.1 hk c).1 hcX)
     · have e : k * (a * t) * k⁻¹ = (k * a * k⁻¹) * (k * t * k⁻¹) := by group
       rw [e]
-      exact mul_mem (mem_sup_left ((mem_normalizer_iff.1 hk a).1 ha)) hkt
+      exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.1 hk a).1 ha)) hkt
   ext y
   obtain ⟨g, hg⟩ := QuotientGroup.mk'_surjective (X.subgroupOf (normalizer (X : Set G))) y
   have hy : y = barMap X g := hg.symm
@@ -217,7 +220,7 @@ theorem RankOneData.exactClosure
   have : IsSimpleGroup SL(2, k) := GMSK.sl2_isSimpleGroup h2 hk4
   have : IsSimpleGroup A := α.isSimpleGroup
   have hnab : ∃ x y : A, x * y ≠ y * x := by
-    obtain ⟨x, y, hxy⟩ := GMSK.sl2_exists_mul_ne (K := k)
+    obtain ⟨x, y, hxy⟩ := exists_mul_ne_SL_two (k := k)
     exact ⟨α.symm x, α.symm y, fun e => hxy (by simpa using congrArg α e)⟩
   have hVcomm : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := by
     intro x hx y hy
@@ -302,7 +305,7 @@ theorem exists_conj_unipotent_eq {k : Type} [Field k] (X : SL(2, k))
     intro h0
     subst h0
     simp at hdet
-  refine ⟨(a ^ 2)⁻¹ * t', Common.eq_of_coe_eq ?_⟩
+  refine ⟨(a ^ 2)⁻¹ * t', sl_eq ?_⟩
   rw [Common.coe_mkSL_conj_unipotent, coe_unipotent]
   ext i j
   fin_cases i <;> fin_cases j <;> simp
@@ -418,12 +421,12 @@ theorem RankOneData.sup_eq {M : Type} [Group M] [Finite M] {A : Subgroup M} {k :
   obtain ⟨-, -, hVN, ⟨P, hP⟩, hxor⟩ := hex
   refine le_antisymm (sup_le hVN hAN) ?_
   set T : Subgroup N := (V ⊔ A).subgroupOf N with hT
-  have hTA : ∀ x : N, (x : M) ∈ A → x ∈ T := fun x hx => mem_subgroupOf.2 (mem_sup_right hx)
+  have hTA : ∀ x : N, (x : M) ∈ A → x ∈ T := fun x hx => mem_subgroupOf.2 (Subgroup.mem_sup_right hx)
   have hxV : ∀ x ∈ (P : Subgroup N), (x : M) ∈ V := by
     intro x hx
     rw [← hP]
     exact ⟨x, hx, rfl⟩
-  have hPT : ∀ x ∈ (P : Subgroup N), x ∈ T := fun x hx => mem_subgroupOf.2 (mem_sup_left (hxV x hx))
+  have hPT : ∀ x ∈ (P : Subgroup N), x ∈ T := fun x hx => mem_subgroupOf.2 (Subgroup.mem_sup_left (hxV x hx))
   suffices hTtop : T = ⊤ by
     intro x hx
     have : (⟨x, hx⟩ : N) ∈ T := hTtop ▸ mem_top _
@@ -520,7 +523,7 @@ theorem isSylowOf_normalClosureInNormalizer {G : Type} [Group G] [Finite G]
   have hs := hSyl.card_eq
   have hpos : Nat.card (barSub X N) ≠ 0 := Nat.card_pos.ne'
   rw [← hcN, Nat.factorization_mul hpos (by rw [hm]; positivity), hm,
-    Nat.factorization_pow, Finsupp.add_apply, Finsupp.smul_apply, Nat.Prime.factorization_self
+    Nat.factorization_pow, add_apply, smul_apply, Nat.Prime.factorization_self
       Nat.prime_two, smul_eq_mul, mul_one, pow_add, ← hs, ← hcP, hm]
 
 end CFSG.LocalAnalysis.EvenBN.Common.RankOneLayerRadical

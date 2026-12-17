@@ -154,7 +154,7 @@ theorem ggQTwoXInLU_descent
     have hxK : x ∈ Subgroup.centralizer (K : Set G) := by
       intro k hk
       exact hxcent k (hKX hk)
-    exact ggNbr_x_not_mem_centralizer hnb hxK
+    exact not_mem_centralizer_of_nbr hnb hxK
   obtain ⟨hp3, hcases⟩ := CFSG.StandardType.GGXInL.lup8g_dispatch hS hxL
   clear hp3
   let e_sub : ↥(L.subgroupOf X) ≃* ↥L := Subgroup.subgroupOfEquivOfLe hLX
@@ -163,7 +163,7 @@ theorem ggQTwoXInLU_descent
     QuotientGroup.congr _ _ e_sub (Subgroup.map_center_eq e_sub)
   have hJlabOf : ∀ lab : LargeEvenLabel, GGHasLabel lab (↥L ⧸ Subgroup.center ↥L) →
       GGHasLabel lab (↥((L.subgroupOf X).map ψ) ⧸ Subgroup.center ↥((L.subgroupOf X).map ψ)) :=
-    fun lab h => ggHasLabel_of_mulEquiv eJ (ggHasLabel_of_mulEquiv e_quot.symm h)
+    fun lab h => ggTP_hasLabel_of_mulEquiv eJ (ggTP_hasLabel_of_mulEquiv e_quot.symm h)
   dsimp only [LargeEvenInLambda2] at hLamH
   have hN3 : 3 ≤ rank + 1 := by
     have h2 : 2 ≤ rank := hLamH.2.1

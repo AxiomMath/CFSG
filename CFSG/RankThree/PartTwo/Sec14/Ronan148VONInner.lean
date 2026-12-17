@@ -107,7 +107,7 @@ theorem exists_noncentral_and_sup_eq_of_ON {Q : Type} [Group Q] [Finite Q] {Aq J
       (hAab dq hdA u hu) hd3 hd1 (hA3 u hu) hud
     refine j2Syl_eq_of_nine_lt hA27 h9 le_sup_left
       (sup_le (sup_le (zpowers_le.mpr hdA) (zpowers_le.mpr hu)) (zpowers_le.mpr hv))
-      (mem_sup_right (mem_zpowers v)) hvE
+      (Subgroup.mem_sup_right (mem_zpowers v)) hvE
   have hex : ∀ {E : Subgroup Q}, Nat.card E < 27 → ∃ u ∈ Aq, u ∉ E := by
     intro E hE
     by_contra hall
@@ -222,13 +222,13 @@ theorem exists_noncentral_and_sup_eq_of_ON {Q : Type} [Group Q] [Finite Q] {Aq J
   have ha' : a ∈ Aq ⊓ centralizer (Jq : Set Q) ⊔ Aq ⊓ Jq := by
     have hacg : a = c * g := by rw [hcdef]; group
     rw [hacg]
-    exact mul_mem (mem_sup_left ⟨hcA, hcC⟩) (mem_sup_right ⟨hgAq, hgJ⟩)
+    exact mul_mem (Subgroup.mem_sup_left ⟨hcA, hcC⟩) (Subgroup.mem_sup_right ⟨hgAq, hgJ⟩)
   refine le_antisymm (sup_le inf_le_left inf_le_left) ?_
   calc Aq = zpowers dq ⊔ zpowers (x : Q) ⊔ zpowers a := (hgen hxAq ha hxd haE).symm
     _ ≤ Aq ⊓ centralizer (Jq : Set Q) ⊔ Aq ⊓ Jq := by
       refine sup_le (sup_le ?_ ?_) (zpowers_le.mpr ha')
-      · exact zpowers_le.mpr (mem_sup_right ⟨hdA, hdJ⟩)
-      · exact zpowers_le.mpr (mem_sup_right ⟨hxAq, x.2⟩)
+      · exact zpowers_le.mpr (Subgroup.mem_sup_right ⟨hdA, hdJ⟩)
+      · exact zpowers_le.mpr (Subgroup.mem_sup_right ⟨hxAq, x.2⟩)
 
 end Action
 

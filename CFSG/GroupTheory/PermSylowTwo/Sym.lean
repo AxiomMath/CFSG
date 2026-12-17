@@ -8,14 +8,6 @@ namespace CFSG.GroupTheory.PermSylowTwo
 
 open Equiv Equiv.Perm CFSG.QuasithinUnique
 
-theorem isSylowTwoOf_map_of_injective {G G' : Type*} [Group G] [Group G'] {f : G →* G'}
-    (hf : Function.Injective f) {S A : Subgroup G} (h : IsSylowTwoOf S A) :
-    IsSylowTwoOf (S.map f) (A.map f) := by
-  refine ⟨Subgroup.map_mono h.1, h.2.1.map f, ?_⟩
-  show ¬ 2 ∣ (S.map f).relIndex (A.map f)
-  rw [Subgroup.relIndex_map_map_of_injective S A hf]
-  exact h.2.2
-
 theorem map_cond_of_injective {G G' : Type*} [Group G] [Group G'] {f : G →* G'}
     (hf : Function.Injective f) {S H : Subgroup G}
     (h3 : ¬ 3 ∣ Nat.card H ∨ H ≤ Subgroup.normalizer (S : Set G)) :
@@ -28,11 +20,6 @@ theorem map_cond_of_injective {G G' : Type*} [Group G] [Group G'] {f : G →* G'
     calc H.map f ≤ (Subgroup.normalizer (S : Set G)).map f := Subgroup.map_mono h3
       _ ≤ Subgroup.normalizer ((S.map f : Subgroup G') : Set G') :=
         Subgroup.le_normalizer_map (H := S) f
-
-theorem isSylowTwoOf_map_mulEquiv {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G')
-    {S A : Subgroup G} (h : IsSylowTwoOf S A) :
-    IsSylowTwoOf (S.map φ.toMonoidHom) (A.map φ.toMonoidHom) :=
-  isSylowTwoOf_map_of_injective φ.injective h
 
 theorem exists_isSylowTwoOf_top (G : Type*) [Group G] [Finite G] :
     ∃ R : Subgroup G, IsSylowTwoOf R ⊤ := by
@@ -106,7 +93,7 @@ theorem isPGroup_two_of_sylow_le (α : Type) [Fintype α] [DecidableEq α]
       let P' : Subgroup (Perm Ω) := P.map ψ.toMonoidHom
       let H' : Subgroup (Perm Ω) := H.map ψ.toMonoidHom
       have hP' : IsSylowTwoOf P' ⊤ := by
-        have h := isSylowTwoOf_map_mulEquiv ψ hP
+        have h := Quasithin.H13.isSylowTwoOf_map_mulEquiv614 ψ hP
         rwa [Subgroup.map_top_of_surjective ψ.toMonoidHom ψ.surjective] at h
       have hPH' : P' ≤ H' := Subgroup.map_mono hPH
       have h3' : ¬ 3 ∣ Nat.card H' ∨ H' ≤ Subgroup.normalizer (P' : Set (Perm Ω)) :=
@@ -123,7 +110,7 @@ theorem isPGroup_two_of_sylow_le (α : Type) [Fintype α] [DecidableEq α]
         let P₁ : Subgroup (Perm Ω) := P₀.map (MulAut.conj g).toMonoidHom
         let H₁ : Subgroup (Perm Ω) := H₀.map (MulAut.conj g).toMonoidHom
         have hP₁ : IsSylowTwoOf P₁ ⊤ := by
-          have h := isSylowTwoOf_map_mulEquiv (MulAut.conj g) hP₀
+          have h := Quasithin.H13.isSylowTwoOf_map_mulEquiv614 (MulAut.conj g) hP₀
           rwa [Subgroup.map_top_of_surjective _ (MulAut.conj g).surjective] at h
         have hP₁H₁ : P₁ ≤ H₁ := Subgroup.map_mono hP₀H₀
         have h3₁ : ¬ 3 ∣ Nat.card H₁ ∨ H₁ ≤ Subgroup.normalizer (P₁ : Set (Perm Ω)) :=

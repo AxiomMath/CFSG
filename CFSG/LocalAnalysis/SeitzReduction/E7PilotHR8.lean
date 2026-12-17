@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.E7PilotNeighbourPosition
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotNeighbourStandard
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotHR8
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR8Instances
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -44,9 +48,9 @@ theorem lieModel_quotient_center_map_map_perpLevi_E7 {f : ℕ} (hK : Nat.card K 
       ((((EPilot.perpLevi .E7 K).map e.symm.toMonoidHom).map L.subtype : Subgroup G) ⧸
         center (((EPilot.perpLevi .E7 K).map e.symm.toMonoidHom).map L.subtype))
       .POmegaPlus 6 2 f := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
-  exact LieType.CurtisTits.lieModel_of_mulEquiv
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
+  exact Blueprint.LieModel.of_mulEquiv
     (QuotientGroup.congr _ _ (perpLeviMapEquivE7' e) (Subgroup.map_center_eq _))
     (lieModel_perpLevi_E7_quotient_center hK)
 
@@ -67,11 +71,6 @@ theorem highTorusLine_subgroupOf_le_posJE7 :
     (EPilot.highTorusLine .E7 K).subgroupOf (adjointGroup .E7 K) ≤ posJE7 K :=
   fun _ hx => mem_subgroupOf.2
     (EPilot.highTorusLine_le_highRootSL2 (Or.inr (Or.inl rfl)) (mem_subgroupOf.1 hx))
-
-theorem six_ne_four_pair (f : ℕ) : ((6 : ℕ), f) ≠ (4, 1) := by
-  intro h
-  have := congrArg Prod.fst h
-  norm_num at this
 
 end Facts
 
@@ -109,8 +108,8 @@ theorem neighbour_overgroup_E7_of_standard (hcat : OmegaCatalogueClausesAt 6) {G
           (QuotientGroup.mk' (oddCore (centralizer (X : Set G))) ⟨t, htX⟩)
           ((D.subgroupOf (centralizer (X : Set G))).map
             (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) Lc 6 f := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have hq : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
@@ -118,12 +117,12 @@ theorem neighbour_overgroup_E7_of_standard (hcat : OmegaCatalogueClausesAt 6) {G
   have hnn := not_normal_neighbour_E7_holds hset hf hK e ht hKt hXodd hXJ hDe hsyl
   have hDX : D ≤ centralizer (X : Set G) := hDe ▸ map_perpLevi_le_centralizer_E7 hq e hXJ
   have hXG : centralizer (X : Set G) ≠ ⊤ :=
-    F4Pilot.centralizer_ne_top_of_ne_bot hset.simple hset.nonab hXne
+    centralizer_ne_top_of_ne_bot hset.simple hset.nonab hXne
   have hDq : CFSG.IsQuasisimple D := hDe ▸ isQuasisimple_map_perpLevi_E7 e
   have hDm := lieModel_quotient_center_map_map_perpLevi_E7 hK e (G := G) (L := L)
   have hZD := odd_card_center_map_map_perpLevi_E7 e (G := G) (L := L)
   rw [← hDe] at hDm hZD
-  exact OmegaPilot.neighbour_overgroup_omega (six_ne_four_pair f) hcat hset.kProper hXG htX ht
+  exact OmegaPilot.neighbour_overgroup_omega (six_ne_four_one f) hcat hset.kProper hXG htX ht
     hDX hDq (Or.inl rfl) hDm hZD hcomp hsyl hstd hnn
 
 theorem neighbour_overgroup_E7_nonsplit (hcat : OmegaCatalogueClausesAt 6) {G : Type}
@@ -145,8 +144,8 @@ theorem neighbour_overgroup_E7_nonsplit (hcat : OmegaCatalogueClausesAt 6) {G : 
           (QuotientGroup.mk' (oddCore (centralizer (X : Set G))) ⟨t, htX⟩)
           ((D.subgroupOf (centralizer (X : Set G))).map
             (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) Lc 6 f := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have hq : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
@@ -191,8 +190,8 @@ theorem neighbour_overgroup_E7_of_le_highTorusLine (hcat : OmegaCatalogueClauses
           (QuotientGroup.mk' (oddCore (centralizer (X : Set G))) ⟨t, htX⟩)
           ((D.subgroupOf (centralizer (X : Set G))).map
             (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) Lc 6 f := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have htK : t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) := hKt ▸ mem_zpowers t
   obtain ⟨hcomp, hsyl, hstd⟩ :=
     neighbour_standard_E7_of_le_highTorusLine hset.standard htK.1 ht hKt hK e hc hAT hcA hX htX
@@ -233,7 +232,7 @@ theorem neighbour_overgroup_E7_split (hcat : OmegaCatalogueClausesAt 6) {G : Typ
           (QuotientGroup.mk' (oddCore (centralizer (X : Set G))) ⟨t, htX⟩)
           ((D.subgroupOf (centralizer (X : Set G))).map
             (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) Lc 6 f := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
   have hq : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num

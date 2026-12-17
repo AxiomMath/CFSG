@@ -4,6 +4,7 @@ public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.Models
 import CFSG.Timmesfeld.Bridge.OddLocalRootCore
 public import CFSG.Open.LocalVocabulary
 import CFSG.Timmesfeld.Bridge.OddTranspMain
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -71,7 +72,7 @@ private lemma t_mul_self (h : TwoTransHyp X T α) {t : Equiv.Perm Ω} (ht : t �
 
 omit [Finite Ω] in
 private lemma isPGroup_T (h : TwoTransHyp X T α) : IsPGroup 2 T :=
-  CFSG.Timmesfeld.Bridge.OddLocal.isPGroup_two_of_mul_self fun _t ht => h.t_mul_self ht
+  isPGroup_of_mul_self fun _t ht => h.t_mul_self ht
 
 omit [Finite Ω] in
 private lemma conj_unique_fixed (h : TwoTransHyp X T α) {x : Equiv.Perm Ω}

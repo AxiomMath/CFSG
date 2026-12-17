@@ -6,6 +6,7 @@ public import CFSG.Mathlib.Arithmetic.PowFourSubOne
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.ReeF4ThreeAux.Faithful
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Data.Int.Init
 
 public section
 
@@ -31,7 +32,7 @@ theorem exists_sylowShape_and_reePlane {K : Type} [Field K] [Finite K]
   have hle : 2 ^ (a + 1) ≤ 2 ^ (2 * a + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
   rcases dvd_cases_of_dvd_pow_four_sub_one hp hdvd with h | h | h
   · have hmM : (p : ℤ) ∣ 2 ^ (2 * a + 1) - 1 := by
-      exact_mod_cast int_dvd_sub_one' hq1 h
+      exact_mod_cast int_dvd_sub_one hq1 h
     exact ⟨⟨_, sylowShape_ree_phi1 hK hp hp5 h⟩, exists_plane_phi1 hK hp hp3 hmM⟩
   · have hmM : (p : ℤ) ∣ 2 ^ (2 * a + 1) + 1 := by
       exact_mod_cast Int.natCast_dvd_natCast.2 h
@@ -41,7 +42,7 @@ theorem exists_sylowShape_and_reePlane {K : Type} [Field K] [Finite K]
         exact_mod_cast Int.natCast_dvd_natCast.2 h1
       exact ⟨⟨_, sylowShape_ree_phi4 hK hp hp5 h⟩, exists_plane_phi4p hK hp hp3 hmM⟩
     · have hmM : (p : ℤ) ∣ 2 ^ (2 * a + 1) - 2 ^ (a + 1) + 1 := by
-        exact_mod_cast int_dvd_sub_add_one' hle h1
+        exact_mod_cast int_dvd_sub_add_one hle h1
       exact ⟨⟨_, sylowShape_ree_phi4 hK hp hp5 h⟩, exists_plane_phi4m hK hp hp3 hmM⟩
 
 private theorem exists_good_of_reePlane_reeGamma_F4 {a : ℕ} {K : Type} [Field K] [Finite K]
@@ -65,7 +66,7 @@ private theorem exists_good_of_reePlane_reeGamma_F4 {a : ℕ} {K : Type} [Field 
   obtain ⟨z, hz1, hzker⟩ := exists_planeElt_kernel hp hp2 P hβ
   have hne : rootCharKernel (expTuple (z.1 : (AlgebraicClosure K)ˣ)
       (z.2 : (AlgebraicClosure K)ˣ) P.U) ≠ ∅ :=
-    Set.nonempty_iff_ne_empty.1 ⟨β, hzker⟩
+    Set.ne_empty_iff_nonempty.2 ⟨β, hzker⟩
   obtain ⟨A, Sg, hd⟩ := plane_layer hK hp hp3 P hz1 hne
   have hquasi : CFSG.IsQuasisimple Sg := (layerType_props ha hK hd.2.2.2.2.2).1
   have hpdvd : p ∣ Nat.card Sg := by
@@ -111,7 +112,7 @@ theorem false_of_isElemAbelian_reeGamma_F4_of_not_dvd {K : Type} [Field K] [Fini
     have h0 := Subgroup.card_subgroup_dvd_card E
     rw [hcard] at h0
     exact (dvd_pow_self p two_ne_zero).trans h0
-  have hrank := le_pRank_of_card hp.one_lt E hE.isElementaryAbelian hcard
+  have hrank := RankThree.PartOne.le_pRank_of_elementaryAbelian hp.one_lt E hE.isElementaryAbelian hcard
   rcases (large_Ree_exact_native_order_and_prime_factor_exhaustion a K hK).2 p hp hp3 hdvd with
     h1 | h2 | h3 | h4 | h5
   · exact hndvd (dvd_pow_four_sub_one_of_dvd_factor (Or.inl h1))

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecANatCoord
 public import CFSG.Quasithin.Vol2.Ch10SecATorus
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -60,13 +62,13 @@ theorem centralizes_of_case_one (h37 : Vol2Native.A37ForSQTKCat)
   have hLV : L ≤ Subgroup.normalizer (fsuVM T L I : Set G) :=
     (le_fsuL0 T L).trans (fsuL0_le_normalizer_fsuVM T L I)
   have hLU : L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    le_normalizer_commutator hLV Subgroup.le_normalizer
+    A5.le_normalizer_commutator hLV Subgroup.le_normalizer
   have hL0U : fsuL0 T L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    le_normalizer_commutator (fsuL0_le_normalizer_fsuVM T L I) (fsuL0_le_normalizer hloc)
+    A5.le_normalizer_commutator (fsuL0_le_normalizer_fsuVM T L I) (fsuL0_le_normalizer hloc)
   set φ := conjAct (fsuUL T L I) ⟨y, hL0U hyL0⟩ with hφdef
   have hφl : φ = conjAct (fsuUL T L I) ⟨l, hLU hlL⟩ := by
     ext u
-    rw [coe_conjAct_apply', coe_conjAct_apply']
+    rw [Ch4.G2Ru.conjAct_apply_coe, Ch4.G2Ru.conjAct_apply_coe]
     exact hl u u.2
   have hφ : φ ∈ autOn L (fsuUL T L I) := mem_autOn_iff'.mpr ⟨_, hlL, hφl.symm⟩
   set h := c.eρ.symm ⟨φ, hφ⟩ with hhdef
@@ -83,7 +85,7 @@ theorem centralizes_of_case_one (h37 : Vol2Native.A37ForSQTKCat)
         conjAct (fsuUL T L I) ⟨a, ha⟩ ⟨w, hwU⟩ * (⟨w, hwU⟩ : ↥(fsuUL T L I))⁻¹ ∈
           Ch10.cV1 T L I := by
     intro a ha h
-    rw [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv, coe_conjAct_apply']
+    rw [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv, Ch4.G2Ru.conjAct_apply_coe]
     exact h.2
   have hN : ∀ b : F, ∃ b' : F, h * (c.g⁻¹ * unipSL b * c.g) * h⁻¹ = c.g⁻¹ * unipSL b' * c.g := by
     intro b
@@ -131,7 +133,7 @@ theorem centralizes_of_case_one (h37 : Vol2Native.A37ForSQTKCat)
     rw [← hhφ, hh1, map_one]
     rfl
   have h5 := congrArg (fun f : MulAut ↥(fsuUL T L I) => ((f ⟨u, hu'⟩ : ↥(fsuUL T L I)) : G)) h4
-  simp only [hφdef, coe_conjAct_apply', MulAut.one_apply] at h5
+  simp only [hφdef, Ch4.G2Ru.conjAct_apply_coe, MulAut.one_apply] at h5
   exact h5
 
 end CFSG.Quasithin.Vol2.Ch10.SecA

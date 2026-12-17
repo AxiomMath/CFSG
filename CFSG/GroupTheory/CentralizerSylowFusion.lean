@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GroupTheory.ABGLocalTools.SylowNormalizerGrows
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -9,28 +12,6 @@ namespace CFSG.GroupTheory
 open Subgroup CFSG.ABGLocalTools
 
 variable {G : Type*} [Group G]
-
-theorem card_centralizer_singleton_congr_of_isConj {a b : G} (h : IsConj a b) :
-    Nat.card (centralizer ({a} : Set G)) = Nat.card (centralizer ({b} : Set G)) := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  subst hc
-  have hmap : (centralizer ({a} : Set G)).map (MulAut.conj c).toMonoidHom =
-      centralizer ({c * a * c⁻¹} : Set G) := by
-    ext x
-    simp only [Subgroup.mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom,
-      MulAut.conj_apply]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      calc c * y * c⁻¹ * (c * a * c⁻¹) = c * (y * a) * c⁻¹ := by group
-        _ = c * (a * y) * c⁻¹ := by rw [hy]
-        _ = c * a * c⁻¹ * (c * y * c⁻¹) := by group
-    · intro hx
-      refine ⟨c⁻¹ * x * c, ?_, by group⟩
-      calc c⁻¹ * x * c * a = c⁻¹ * (x * (c * a * c⁻¹)) * c := by group
-        _ = c⁻¹ * (c * a * c⁻¹ * x) * c := by rw [hx]
-        _ = a * (c⁻¹ * x * c) := by group
-  rw [← hmap]
-  exact (Subgroup.card_map_of_injective (MulAut.conj c).injective).symm
 
 variable [Finite G]
 
@@ -113,7 +94,7 @@ theorem not_isConj_of_isSylowOf_inf_centralizer {p : ℕ} [Fact p.Prime] {z y : 
   have hKM : IsSylowOf p K (centralizer ({y} : Set G)) :=
     isSylowOf_of_forall_pElement_normalizer_le hK hN
   have hcard : Nat.card (centralizer ({y} : Set G)) = Nat.card (centralizer ({z} : Set G)) :=
-    (card_centralizer_singleton_congr_of_isConj hconj).symm
+    (natCard_centralizer_eq_of_isConj hconj).symm
   have hKH : K ≤ centralizer ({z} : Set G) := hK.le.trans inf_le_left
   have hKcard : Nat.card K = p ^ (Nat.card (centralizer ({z} : Set G))).factorization p := by
     rw [hKM.card_eq, hcard]

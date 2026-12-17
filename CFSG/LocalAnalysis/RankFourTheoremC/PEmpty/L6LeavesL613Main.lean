@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesDeltaKD
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L617PThree
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L63
 import CFSG.LocalAnalysis.RankThreeTheoremC.ReducedLayer
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
 
 public section
 
@@ -22,7 +23,7 @@ theorem isSimpleGroup_quotient_of_section [(K.subgroupOf H).Normal]
     (h : S622IsSimpleSection H K) : IsSimpleGroup (↥H ⧸ K.subgroupOf H) := by
   obtain ⟨hKH, -, hKne, hmin, -⟩ := h
   have : Nontrivial (↥H ⧸ K.subgroupOf H) := by
-    obtain ⟨g, hgH, hgK⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hKH hKne)
+    obtain ⟨g, hgH, hgK⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hKH hKne)
     refine ⟨⟨(⟨g, hgH⟩ : ↥H), 1, fun h1 => hgK ?_⟩⟩
     have := (QuotientGroup.eq_one_iff (N := K.subgroupOf H) (⟨g, hgH⟩ : ↥H)).mp h1
     exact Subgroup.mem_subgroupOf.mp this

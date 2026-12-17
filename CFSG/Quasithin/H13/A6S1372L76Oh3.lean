@@ -40,7 +40,7 @@ theorem exists_fix_line_sp {W : Type*} [CommGroup W] {Y : Subgroup (MulAut W)}
       (hu : ((π γ : ↥Y) : MulAut W) (u : W) ∈ commV Y), β ⟨_, hu⟩ = spHom γ (β u) :=
     fun γ u hu => hβe0 γ u hu
   have hinj : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   have hβk' : ∀ u : ↥(commV Y), β u = 1 → (u : W) ∈ fixV Y := fun u hu => ((hβk u).1 hu).1
   have : Finite ↥Y := Finite.of_surjective π hs
   have haY' := inv_conj_mem haY
@@ -175,7 +175,7 @@ theorem exists_levi_sp {W : Type*} [CommGroup W] {Y : Subgroup (MulAut W)}
         ((ι A : ↥Y) : MulAut W) (a v₂) * (a v₂)⁻¹ ∈ fixV Y := by
   obtain ⟨g, hfix⟩ := exists_fix_line_sp hY hn2 hF hπ haY hP2 hPodd hPv hPa hv
   have hinj : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   let cg : ↥(CFSG.Assembly.LowTwoRank.StatedSp 2 F) →* ↥(CFSG.Assembly.LowTwoRank.StatedSp 2 F) :=
     { toFun := fun x => g⁻¹ * x * g
       map_one' := by group

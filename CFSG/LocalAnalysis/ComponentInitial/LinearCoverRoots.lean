@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearFieldFourSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFieldFourRoots
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagData
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.CentralSylowTransfer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public noncomputable section
 
@@ -18,31 +20,15 @@ section Commutators
 
 variable {G : Type*} [Group G]
 
-theorem commutatorElement_mul_left_eq (a b c : G) : ⁅a * b, c⁆ = a * ⁅b, c⁆ * a⁻¹ * ⁅a, c⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutatorElement_mul_right_eq (a b c : G) : ⁅a, b * c⁆ = ⁅a, b⁆ * (b * ⁅a, c⁆ * b⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutatorElement_mul_left_of_commute {a b c : G} (h₁ : a * ⁅b, c⁆ = ⁅b, c⁆ * a)
-    (h₂ : ⁅a, c⁆ * ⁅b, c⁆ = ⁅b, c⁆ * ⁅a, c⁆) : ⁅a * b, c⁆ = ⁅a, c⁆ * ⁅b, c⁆ := by
-  rw [commutatorElement_mul_left_eq, h₁, mul_inv_cancel_right, h₂]
-
-theorem commutatorElement_mul_right_of_commute {a b c : G} (h : b * ⁅a, c⁆ = ⁅a, c⁆ * b) :
-    ⁅a, b * c⁆ = ⁅a, b⁆ * ⁅a, c⁆ := by
-  rw [commutatorElement_mul_right_eq, h, mul_inv_cancel_right]
-
 theorem commutatorElement_commutatorElement_eq_sq {x y : G} (hx : x * x * y = y * (x * x))
     (hy : y * y * x = x * (y * y)) :
     ⁅⁅x, y⁆, x⁆ = ⁅x, y⁆ ^ 2 ∧ ⁅⁅x, y⁆, y⁆ = ⁅x, y⁆ ^ 2 := by
   have h1 : x * ⁅x, y⁆ * x⁻¹ = ⁅x, y⁆⁻¹ := by
-    have h := commutatorElement_mul_left_eq x x y
+    have h := commutatorElement_mul_left_eq_conj_mul x x y
     rw [commutatorElement_eq_one_iff_mul_comm.mpr hx] at h
     exact eq_inv_of_mul_eq_one_left h.symm
   have h2 : y * ⁅x, y⁆ * y⁻¹ = ⁅x, y⁆⁻¹ := by
-    have h := commutatorElement_mul_right_eq x y y
+    have h := commutatorElement_mul_right' x y y
     rw [commutatorElement_eq_one_iff_mul_comm.mpr hy.symm] at h
     exact eq_inv_of_mul_eq_one_right h.symm
   constructor
@@ -65,7 +51,7 @@ theorem commutatorElement_mem_of_mem_closure {X : Set G} {R : Subgroup G}
     | mem t ht => exact hX s hs t ht
     | one => rw [commutatorElement_one_right]; exact R.one_mem
     | mul t₁ t₂ ht₁ ht₂ ih₁ ih₂ =>
-      rw [commutatorElement_mul_right_eq]
+      rw [commutatorElement_mul_right']
       exact R.mul_mem ih₁ (hnorm t₁ ht₁ _ ih₂)
     | inv t ht ih =>
       have h' : ⁅s, t⁻¹⁆ = t⁻¹ * ⁅s, t⁆⁻¹ * t⁻¹⁻¹ := by
@@ -77,7 +63,7 @@ theorem commutatorElement_mem_of_mem_closure {X : Set G} {R : Subgroup G}
   | mem s hs => exact hleft s hs h hh
   | one => rw [commutatorElement_one_left]; exact R.one_mem
   | mul g₁ g₂ hg₁ hg₂ ih₁ ih₂ =>
-    rw [commutatorElement_mul_left_eq]
+    rw [commutatorElement_mul_left_eq_conj_mul]
     exact R.mul_mem (hnorm g₁ hg₁ _ ih₂) ih₁
   | inv t ht ih =>
     have h' : ⁅t⁻¹, h⁆ = t⁻¹ * ⁅t, h⁆⁻¹ * t⁻¹⁻¹ := by
@@ -192,7 +178,7 @@ theorem commutatorElement_eq_of_map_eq {x x' y y' : E} (hx : η x = η x') (hy :
   have hcy : y⁻¹ * y' ∈ center E := hker _ (by rw [map_mul, map_inv, hy, inv_mul_cancel])
   calc ⁅x, y⁆ = ⁅x * (x⁻¹ * x'), y * (y⁻¹ * y')⁆ := by
         rw [CentralExtensions.commutator_mul_center_left _ _ _ hcx,
-          CentralExtensions.commutator_mul_center_right _ _ _ hcy]
+          commutatorElement_mul_of_mem_center _ _ _ hcy]
     _ = ⁅x', y'⁆ := by rw [mul_inv_cancel_left, mul_inv_cancel_left]
 
 omit hker in
@@ -376,3 +362,64 @@ end Instances
 end LinearCover
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.GH74.QTGen4.DSGen4.L34
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFieldFour
+
+public theorem cube_units {F : Type} [Field F] (hq : Nat.card F = 4) (t : Fˣ) : (t : F) ^ 3 = 1 :=
+  LinearFieldFour.pow_three_eq_one hq t.ne_zero
+
+end CFSG.GH74.QTGen4.DSGen4.L34
+
+namespace CFSG.LocalAnalysis.ComponentInitial.NonsplitCatalog
+open scoped commutatorElement Pointwise
+variable {E : Type*} {X : Type*} [Group E] [Group X] {θ : E →* X} (hC : θ.ker ≤ Subgroup.center E)
+
+include hC in
+public theorem comm_eq_of_map_eq {x x' y y' : E} (hx : θ x = θ x') (hy : θ y = θ y') :
+    ⁅x, y⁆ = ⁅x', y'⁆ :=
+  LinearCover.HeisenbergRoots.commutatorElement_eq_of_map_eq θ (fun _ hz => hC hz) hx hy
+
+end CFSG.LocalAnalysis.ComponentInitial.NonsplitCatalog
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open CFSG.LocalAnalysis.ComponentInitial.LinearFieldFour
+open Matrix
+variable {F : Type} [Field F]
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open CFSG.LocalAnalysis.ComponentInitial.LinearFieldFour
+open Matrix
+variable {F : Type} [Field F]
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped Pointwise
+variable {F : Type} [Field F]
+
+public lemma wcgapa2_wMat_mem_centralizer (c : F) :
+    LinearFieldFour.wMat c ∈
+      Subgroup.centralizer (LinearFlag.unitriangular 3 F :
+        Set (Matrix.SpecialLinearGroup (Fin 3) F)) := by
+  rw [Subgroup.mem_centralizer_iff]
+  intro u hu
+  apply Subtype.ext
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [LinearFieldFour.coe_wMat, LinearFieldFour.wM, Matrix.mul_apply,
+      Fin.sum_univ_three, hu.2 0, hu.2 1, hu.2 2, hu.1 1 0 (by decide),
+      hu.1 2 0 (by decide), hu.1 2 1 (by decide)]; ring
+
+end CFSG.LocalAnalysis.WeakClosure81

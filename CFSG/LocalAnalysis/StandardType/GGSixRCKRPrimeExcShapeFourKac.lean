@@ -19,11 +19,6 @@ theorem kacCount_E8_four_ne48 : ∀ C : Finset (Option (Fin Tag.E8.rank)), C.car
     kacCount .E8 ![2, 3, 4, 6, 5, 4, 3, 2] C ≠ 48 := by
   decide +kernel
 
-theorem rck_natCast_ne_zero_GGL {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : (p : GGL) ≠ 0 := by
-  intro h
-  have h2 : 2 ∣ p := (CharP.cast_eq_zero_iff GGL 2 p).1 h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).1 h2).symm
-
 theorem rckExc_kac_comp
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {a : Fin Tag.E8.rank → GGLˣ}
     (hpa : rootDiagUnit Tag.E8 a ^ p = 1) (i : KernelComponent (rootCharHom a)) :

@@ -13,14 +13,6 @@ namespace CFSG.ComponentClassification.GSLit
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.UnbalancedCorr
 
-theorem oddCore_eq_pPrimeCore_two (G : Type*) [Group G] : oddCore G = pPrimeCore 2 G := by
-  simp only [oddCore, pPrimeCore, Nat.coprime_two_left]
-
-theorem statedClassicalModel_of_lieModel_psl_two {G : Type} [Group G] {p f : ℕ}
-    (h : Blueprint.LieModel G .PSL 2 p f) :
-    Assembly.LowTwoRank.StatedClassicalModel G .PSL 2 p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-
 theorem statedClassicalModel_of_lieModel_psl_three {G : Type} [Group G] {p f : ℕ}
     (h : Blueprint.LieModel G .PSL 3 p f) :
     Assembly.LowTwoRank.StatedClassicalModel G .PSL 3 p f :=
@@ -113,7 +105,7 @@ theorem two_le_pRank_of_gsUnbalancingTriple (hTB : ThompsonBurgoyneInput)
     (hU : ¬ OutcomeLocal.UOutcome X) {x y : X} {L : Subgroup X}
     (hL : GSUnbalancingTriple x y L) : 2 ≤ pRank 2 ↥L := by
   let e : L ⧸ oddCore L ≃* L ⧸ pPrimeCore 2 L :=
-    QuotientGroup.quotientMulEquivOfEq (oddCore_eq_pPrimeCore_two L)
+    QuotientGroup.quotientMulEquivOfEq (BMCase.gmat_oddCore_eq_pPrimeCore_two L)
   have hA : IsQuasisimple (L ⧸ oddCore L) :=
     (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr e.symm).1
       (isQuasisimple_of_gsUnbalancingTriple hL)
@@ -124,9 +116,59 @@ theorem two_le_pRank_of_gsUnbalancingTriple (hTB : ThompsonBurgoyneInput)
   · exact UnbalancedGS.small_source_models_force_rank_at_least_two hA (Or.inr (Or.inl ⟨e.trans e7⟩))
   · exact UnbalancedGS.small_source_models_force_rank_at_least_two hA
       (Or.inl ⟨p, f, hp, hp.odd_of_ne_two hp2, hf, SectionRank.statedClassicalModel_of_mulEquiv e
-        (statedClassicalModel_of_lieModel_psl_two hmodel)⟩)
+        (FooteLit.statedClassicalModel_of_lieModel_psl_two hmodel)⟩)
   · exact two_le_pRank_of_mulEquiv_he hA (e.trans eHe)
   · exact UnbalancedGS.small_source_models_force_rank_at_least_two hA
       (Or.inr (Or.inr (statedClassicalModel_of_lieModel_psl_three h34)))
 
 end CFSG.ComponentClassification.GSLit
+
+end
+
+namespace CFSG.ComponentClassification.SolMax.L32
+open CFSG
+open Subgroup
+
+public theorem not_dvd_card_quot_pPrimeCore {K : Type*} [Group K] [Finite K] {p : ℕ} (hp : p.Prime)
+    (hp2 : p ≠ 2) (h : ¬ p ∣ Nat.card (K ⧸ Open.fusionZStar K)) :
+    ¬ p ∣ Nat.card (K ⧸ pPrimeCore 2 K) := by
+  classical
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have : Fact p.Prime := ⟨hp⟩
+  intro hdvd
+  have hO : Open.fusionOddCore K = pPrimeCore 2 K := BMCase.gmat_oddCore_eq_pPrimeCore_two K
+  set Q := K ⧸ Open.fusionOddCore K with hQdef
+  let eQ : Q ≃* K ⧸ pPrimeCore 2 K := QuotientGroup.quotientMulEquivOfEq hO
+  have hcardQ : Nat.card Q = Nat.card (K ⧸ pPrimeCore 2 K) := Nat.card_congr eQ.toEquiv
+  have hidx : Nat.card (K ⧸ Open.fusionZStar K) = (center Q).index := by
+    change (Open.fusionZStar K).index = _
+    unfold Open.fusionZStar
+    exact Subgroup.index_comap_of_surjective _ (QuotientGroup.mk'_surjective _)
+  have hmul := (center Q).card_mul_index
+  rw [hcardQ] at hmul
+  rw [← hmul] at hdvd
+  rcases (Nat.Prime.dvd_mul hp).mp hdvd with hZ | hZ
+  ·
+    obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := center Q) p hZ
+    have hzQ : orderOf (z : Q) = p := by rw [Subgroup.orderOf_coe]; exact hz
+    have hn : (zpowers (z : Q)).Normal := ⟨fun x hx g => by
+      obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
+      have hc : g * (z : Q) = (z : Q) * g := (Subgroup.mem_center_iff.mp z.2 g)
+      have hc' : g * (z : Q) ^ k = (z : Q) ^ k * g := ((Commute.zpow_right hc k)).eq
+      rw [hc', mul_inv_cancel_right]
+      exact zpow_mem (mem_zpowers _) k⟩
+    have hcop : Nat.Coprime 2 (Nat.card (zpowers (z : Q))) := by
+      rw [Nat.card_zpowers, hzQ]
+      exact (Nat.coprime_primes Nat.prime_two hp).mpr (Ne.symm hp2)
+    have hle : zpowers (z : Q) ≤ pPrimeCore 2 Q := le_sSup ⟨hn, hcop⟩
+    have hbot : pPrimeCore 2 Q = ⊥ := by
+      have h1 := pPrimeCore_map_iso 2 eQ
+      rw [CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot 2,
+        map_eq_bot_iff_of_injective _ (MulEquiv.injective _)] at h1
+      exact h1
+    rw [hbot, le_bot_iff, zpowers_eq_bot] at hle
+    rw [hle, orderOf_one] at hzQ
+    exact hp.one_lt.ne hzQ
+  · exact h (hidx ▸ hZ)
+
+end CFSG.ComponentClassification.SolMax.L32

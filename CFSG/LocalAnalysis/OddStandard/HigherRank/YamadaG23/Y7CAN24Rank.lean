@@ -60,7 +60,7 @@ theorem n24_rank_three (τ x : GL (Fin 6) (ZMod 2)) (hτ : τ * τ = 1) (hτ1 : 
   rw [← hL]
   have hLapp : ∀ v, L v = N *ᵥ v := by
     intro v
-    rw [hL, Matrix.toLin'_apply]
+    rw [hL, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hLL : ∀ v, L (L v) = 0 := by
     intro v
     rw [hLapp, hLapp, Matrix.mulVec_mulVec, hNN, Matrix.zero_mulVec]

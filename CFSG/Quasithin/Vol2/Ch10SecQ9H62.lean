@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecA11Ord
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListSp4
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_6
 
 public section
 
@@ -17,13 +19,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
     IsMaxParabolic2 (⊤ : Subgroup Y) P → ¬ 2 ∣ (perfectCore P).index
 
 namespace Rank2
-
-theorem odd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n - 1) := by
-  have h : 2 ≤ 2 ^ n := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  obtain ⟨k, hk⟩ : Even (2 ^ n) := (Nat.even_pow.mpr ⟨even_two, by omega⟩)
-  exact ⟨k - 1, by omega⟩
 
 theorem not_two_dvd_index_of_card {Y : Type} [Group Y] [Finite Y] {P : Subgroup Y}
     {a B m c : ℕ} (hP : Nat.card P = 2 ^ a * B) (hm : Odd m)
@@ -40,7 +35,7 @@ theorem not_two_dvd_index_of_card {Y : Type} [Group Y] [Finite Y] {P : Subgroup 
 
 theorem card_mul_of_isPSL3 {Y : Type} [Group Y] [Finite Y] {f : ℕ} (hf : 1 ≤ f)
     (h : IsPSL 3 2 f Y) : ∃ m c : ℕ, Odd m ∧ Nat.card Y * c = 2 ^ (3 * f) * m := by
-  have hc := Ch11.SecA.card_of_isPSL (by norm_num) h
+  have hc := H13.Ch4.L4314Row.card_of_isPSL (by norm_num) h
   have hI : Finset.Icc 2 3 = ({2, 3} : Finset ℕ) := by decide
   rw [hI, Finset.prod_pair (by norm_num), show 3 * (3 - 1) / 2 = 3 by norm_num] at hc
   set q := 2 ^ f with hq
@@ -51,7 +46,7 @@ theorem card_mul_of_isPSL3 {Y : Type} [Group Y] [Finite Y] {f : ℕ} (hf : 1 ≤
   · have h2 : q ^ 2 - 1 = 2 ^ (2 * f) - 1 := by rw [hq, ← pow_mul, mul_comm]
     have h3 : q ^ 3 - 1 = 2 ^ (3 * f) - 1 := by rw [hq, ← pow_mul, mul_comm]
     rw [h2, h3]
-    exact (odd_two_pow_sub_one (by omega)).mul (odd_two_pow_sub_one (by omega))
+    exact (odd_two_pow_sub_one' (by omega)).mul (odd_two_pow_sub_one' (by omega))
   · rw [hc, Nat.div_mul_cancel hd, hq, ← pow_mul, mul_comm f 3]
 
 theorem card_mul_of_isSL3 {Y : Type} [Group Y] [Finite Y] {f : ℕ} (hf : 1 ≤ f)
@@ -77,7 +72,7 @@ theorem card_mul_of_isSL3 {Y : Type} [Group Y] [Finite Y] {f : ℕ} (hf : 1 ≤ 
   · have h2 : q ^ 2 - 1 = 2 ^ (2 * f) - 1 := by rw [hq, ← pow_mul, mul_comm]
     have h3 : q ^ 3 - 1 = 2 ^ (3 * f) - 1 := by rw [hq, ← pow_mul, mul_comm]
     rw [h2, h3]
-    exact (odd_two_pow_sub_one (by omega)).mul (odd_two_pow_sub_one (by omega))
+    exact (odd_two_pow_sub_one' (by omega)).mul (odd_two_pow_sub_one' (by omega))
   · have hpos : 0 < q - 1 := by
       have : 2 ≤ q := by
         rw [hq]
@@ -105,7 +100,7 @@ theorem card_mul_of_isPSp4 {Y : Type} [Group Y] [Finite Y] {f : ℕ} (hf : 1 ≤
   · have h2 : (2 ^ f) ^ (2 * 1) - 1 = 2 ^ (2 * f) - 1 := by rw [← pow_mul, mul_comm]
     have h4 : (2 ^ f) ^ (2 * 2) - 1 = 2 ^ (4 * f) - 1 := by rw [← pow_mul, mul_comm]
     rw [h2, h4]
-    exact (odd_two_pow_sub_one (by omega)).mul (odd_two_pow_sub_one (by omega))
+    exact (odd_two_pow_sub_one' (by omega)).mul (odd_two_pow_sub_one' (by omega))
   · rw [hcard, mul_one, ← pow_mul, show f * 2 ^ 2 = 4 * f by ring]
 
 theorem not_two_dvd_index_perfectCore (hK1 : C10KH.KGRank2ParabolicOrder)
@@ -120,37 +115,6 @@ theorem not_two_dvd_index_perfectCore (hK1 : C10KH.KGRank2ParabolicOrder)
   · obtain ⟨m, c, hm, hY⟩ := card_mul_of_isPSp4 (by omega) h
     exact not_two_dvd_index_of_card ((hK1 Y f hf P hP).2 h) hm hY
   · exact hG2 Y f hf h P hP
-
-theorem isMaxParabolic2_top_of_map {G : Type} [Group G] {L P : Subgroup G}
-    (h : IsMaxParabolic2 L P) : IsMaxParabolic2 (⊤ : Subgroup ↥L) (P.subgroupOf L) := by
-  obtain ⟨hpar, hne, hmax⟩ := h
-  have hPL : P ≤ L := hpar.1
-  refine ⟨?_, ?_, ?_⟩
-  · rw [A312.isParabolic2_top_iff, Subgroup.map_subgroupOf_eq_of_le hPL]
-    exact hpar
-  · intro htop
-    apply hne
-    have := congrArg (Subgroup.map L.subtype) htop
-    rwa [Subgroup.map_subgroupOf_eq_of_le hPL, Subgroup.map_top, Subgroup.range_subtype] at this
-  · intro Q' hQ' hQ'top hPQ'
-    have hQ : IsParabolic2 L (Q'.map L.subtype) := (A312.isParabolic2_top_iff L Q').mp hQ'
-    have hQL : Q'.map L.subtype ≠ L := by
-      intro h
-      apply hQ'top
-      have := congrArg (fun K : Subgroup G => K.subgroupOf L) h
-      simpa [A4.subgroupOf_map_subtype', Subgroup.subgroupOf_self] using this
-    have hPQ : P ≤ Q'.map L.subtype := by
-      have := Subgroup.map_mono (f := L.subtype) hPQ'
-      rwa [Subgroup.map_subgroupOf_eq_of_le hPL] at this
-    have h1 := hmax _ hQ hQL hPQ
-    calc Q' = (Q'.map L.subtype).subgroupOf L := (A4.subgroupOf_map_subtype' L Q').symm
-      _ = P.subgroupOf L := by rw [h1]
-
-theorem perfectCore_subgroupOf {G : Type} [Group G] [Finite G] {L P : Subgroup G} (hPL : P ≤ L) :
-    perfectCore (P.subgroupOf L) = (perfectCore P).subgroupOf L := by
-  have h : (perfectCore (P.subgroupOf L)).map L.subtype = perfectCore P := by
-    rw [map_perfectCore, Subgroup.map_subgroupOf_eq_of_le hPL]
-  rw [← h, A4.subgroupOf_map_subtype']
 
 end Rank2
 

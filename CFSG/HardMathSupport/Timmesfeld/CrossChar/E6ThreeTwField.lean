@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwE6
 public import CFSG.LieType.SeitzGeneration.ExcTorusThreeTwRank
 public import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderTwistedE6Descent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -63,20 +65,20 @@ theorem fieldCoreAt_twistedE6_of_not_mem_inndiag {ℓ f : ℕ} (hℓ : ℓ.Prime
   obtain ⟨T, hTdef⟩ : ∃ T, fr ^ d = T := ⟨_, rfl⟩
   have hT : ∀ c, T c = c ^ ℓ ^ d := fun c => by
     rw [← hTdef]
-    exact ringAut_pow_apply_of_frobenius hfr d c
+    exact pow_apply_eq_pow_of_frobenius hfr d c
   have hT6 : T ^ (2 * 3) = 1 := by
     rw [← hTdef, ← pow_mul, show d * (2 * 3) = orderOf fr by rw [hord, ← hdp]; ring,
       pow_orderOf_eq_one]
   obtain ⟨ε, hεdef⟩ : ∃ ε, T ^ (3 + 1) = ε := ⟨_, rfl⟩
   have hε : ∀ c, ε c = c ^ ℓ ^ (d * (3 + 1)) := fun c => by
     rw [← hεdef, ← hTdef, ← pow_mul]
-    exact ringAut_pow_apply_of_frobenius hfr _ c
+    exact pow_apply_eq_pow_of_frobenius hfr _ c
   have hε3 : ε ^ 3 = 1 := by
     rw [← hεdef, ← pow_mul, show (3 + 1) * 3 = 2 * 3 * 2 by norm_num, pow_mul, hT6, one_pow]
   obtain ⟨κ, hκdef⟩ : ∃ κ, T ^ 2 = κ := ⟨_, rfl⟩
   have hκ : ∀ c, κ c = c ^ ℓ ^ (2 * d) := fun c => by
     rw [← hκdef, ← hTdef, ← pow_mul, mul_comm]
-    exact ringAut_pow_apply_of_frobenius hfr _ c
+    exact pow_apply_eq_pow_of_frobenius hfr _ c
   have hσ₀ : ∀ c, (fixSubfieldRestrict T κ c : K) = (c : K) ^ ℓ ^ d := fun c => by
     rw [coe_fixSubfieldRestrict, hT]
   have hKdp : Nat.card K = ℓ ^ (2 * d * 3) := by rw [hK, ← hdp, mul_assoc]
@@ -123,8 +125,8 @@ theorem fieldCoreAt_twistedE6_of_not_mem_inndiag {ℓ f : ℕ} (hℓ : ℓ.Prime
   have hεo : orderOf ε = 3 := orderOf_eq_prime hε3 hεne
   have hz : Subgroup.zpowers ε = Subgroup.zpowers (Θ x) := by
     refine le_antisymm (Subgroup.zpowers_le.2 ?_) (Subgroup.zpowers_le.2 ?_)
-    · exact mem_zpowers_of_pow_eq_one_of_isCyclic' (by norm_num) hηo hε3
-    · exact mem_zpowers_of_pow_eq_one_of_isCyclic' (by norm_num) hεo
+    · exact mem_zpowers_of_pow_eq_one (by norm_num) hηo hε3
+    · exact mem_zpowers_of_pow_eq_one (by norm_num) hεo
         (by rw [← hηo]; exact pow_orderOf_eq_one _)
   have hzA : Subgroup.zpowers (fieldActor (t := TwistTag.E6) σ ε) =
       Subgroup.zpowers (fieldActor (t := TwistTag.E6) σ (Θ x)) := by

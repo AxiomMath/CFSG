@@ -9,15 +9,10 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF79
 
 open CFSG
 
-theorem isComponent_map_mulEquiv {A B : Type*} [Group A] [Group B] (φ : A ≃* B) {R : Subgroup A}
-    (h : IsComponent R) : IsComponent (R.map φ.toMonoidHom) :=
-  ⟨(IsQuasisimple.congr (R.equivMapOfInjective φ.toMonoidHom φ.injective)).1 h.1,
-    h.2.map φ.surjective⟩
-
 theorem isComponent_map_mulEquiv_iff {A B : Type*} [Group A] [Group B] (φ : A ≃* B)
     (R : Subgroup A) : IsComponent (R.map φ.toMonoidHom) ↔ IsComponent R := by
-  refine ⟨fun h => ?_, isComponent_map_mulEquiv φ⟩
-  have h2 := isComponent_map_mulEquiv φ.symm h
+  refine ⟨fun h => ?_, Quasithin.E6.Spor.isComponent_map_mulEquiv' φ⟩
+  have h2 := Quasithin.E6.Spor.isComponent_map_mulEquiv' φ.symm h
   have : (R.map φ.toMonoidHom).map φ.symm.toMonoidHom = R := by
     ext a
     simp

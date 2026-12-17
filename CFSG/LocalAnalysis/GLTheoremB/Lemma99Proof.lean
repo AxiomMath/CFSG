@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma99Gamma
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma99Glue
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -26,7 +27,7 @@ theorem le_normalizer_of_block (i113 : Input11_3) (hSt : GLStanding G m p) {B M 
     apply hnB
     intro b hb
     have h1 := h ((Subgroup.mem_subgroupOf).2 hb : (⟨b, hBM hb⟩ : ↥M) ∈ B.subgroupOf M)
-    rw [normalizer_subgroupOf_eq hL.1] at h1
+    rw [normalizer_subgroupOf hL.1] at h1
     exact h1
   have hcen := i113 ↥M (isKGroup_of_isKProper hSt.kProper hMtop) p hp hp2 (B.subgroupOf M)
     (glaIsBmax_subgroupOf hSt hB hM.1.1 hBM) (L.subgroupOf M) (glaPComponent_top hL) hnB'

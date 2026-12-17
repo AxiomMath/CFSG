@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.Chevalley.SteinbergBTOddF4Subfield
 public import CFSG.RankThree.Chevalley.G2F4FiniteFieldFixedMatrices
 public import CFSG.LieType.Chevalley.G2ThreeAutomorphismNormalForm
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -96,7 +97,7 @@ theorem three_G2_subfield_normalizer_and_pointwise_automorphism_centralizer {f d
   obtain ⟨fr, hfr, -⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_three hf hK
-  have hfrd : ∀ c, (fr ^ d) c = c ^ 3 ^ d := ringAut_pow_apply_of_frobenius hfr d
+  have hfrd : ∀ c, (fr ^ d) c = c ^ 3 ^ d := pow_apply_eq_pow_of_frobenius hfr d
   have hfrk : ∀ c ∈ k, (fr ^ d) c = c := fun c hc => by
     rw [hfrd]
     exact pow_card_eq_self_of_mem hk hc

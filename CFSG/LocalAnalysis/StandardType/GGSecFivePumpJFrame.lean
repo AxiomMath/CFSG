@@ -10,58 +10,6 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly CFSG.LieType.Universal
 
-private theorem jframe_pair {m : ℕ} {F : Type} [Field F] (hm : 2 ≤ m) {G : Type} [Group G]
-    {ψ : Matrix.SpecialLinearGroup (Fin (m + 1)) F →* G}
-    (hker : ψ.ker ≤ Subgroup.center (Matrix.SpecialLinearGroup (Fin (m + 1)) F)) {b : G}
-    (hb : ∀ γ ∈ (SpecialLinear.rootDatum m F).roots, ∃ h ∈ ggTorus (SpecialLinear.rootDatum m F),
-      ∀ z ∈ (SpecialLinear.rootDatum m F).rootGroup γ, b * ψ z * b⁻¹ = ψ (h * z * h⁻¹)) :
-    ∃ d : Fin (m + 1) → Fˣ, (b, InnerDiagA.diagGL d) ∈ LinFusion.ggInducedPairs ψ := by
-  have key : ∀ (i j : Fin (m + 1)) (hij : i ≠ j), ∃ χ : F, ∀ t : F,
-      b * ψ (Matrix.SpecialLinearGroup.transvection hij t) * b⁻¹ =
-        ψ (Matrix.SpecialLinearGroup.transvection hij (χ * t)) := by
-    intro i j hij
-    obtain ⟨h, hh, hz⟩ := hb _ (InnerDiagA.typeARoot_mem_roots F hij)
-    have hN : h ∈ Subgroup.normalizer (SpecialLinear.rootSubgroup m F hij :
-        Set (Matrix.SpecialLinearGroup (Fin (m + 1)) F)) := by
-      simp only [ggTorus, Subgroup.mem_iInf] at hh
-      have h1 : h ∈ Subgroup.normalizer (SpecialLinear.rootGroup m F (InnerDiagA.typeARoot i j) :
-          Set (Matrix.SpecialLinearGroup (Fin (m + 1)) F)) :=
-        hh _ (InnerDiagA.typeARoot_mem_roots F hij)
-      rwa [InnerDiagA.rootGroup_typeARoot] at h1
-    obtain ⟨χ, hχ⟩ := InnerDiagA.exists_conj_transvection_eq hij hN
-    have hmem : ∀ t : F, Matrix.SpecialLinearGroup.transvection hij t ∈
-        SpecialLinear.rootGroup m F (InnerDiagA.typeARoot i j) := fun t => by
-      rw [InnerDiagA.rootGroup_typeARoot]
-      exact SpecialLinear.transvection_mem_rootSubgroup hij t
-    exact ⟨χ, fun t => by rw [hz _ (hmem t), hχ]⟩
-  choose! χ hχ using key
-  have hne : ∀ i j : Fin (m + 1), i ≠ j → χ i j ≠ 0 := by
-    intro i j hij h0
-    have h1 := hχ i j hij 1
-    rw [h0, zero_mul, Matrix.SpecialLinearGroup.transvection_coeff_zero, map_one] at h1
-    have h2 : ψ (Matrix.SpecialLinearGroup.transvection hij 1) = 1 := by
-      calc ψ (Matrix.SpecialLinearGroup.transvection hij 1)
-          = b⁻¹ * (b * ψ (Matrix.SpecialLinearGroup.transvection hij 1) * b⁻¹) * b := by group
-        _ = 1 := by rw [h1]; group
-    exact one_ne_zero (InnerDiagA.eq_zero_of_transvection_mem_center hij (hker h2))
-  let β : Matrix.SpecialLinearGroup (Fin (m + 1)) F →* G := (MulAut.conj b).toMonoidHom.comp ψ
-  have hβ : ∀ u, β u = b * ψ u * b⁻¹ := fun u => by simp [β]
-  have hχ' : ∀ (i j : Fin (m + 1)) (hij : i ≠ j) (t : F),
-      β (Matrix.SpecialLinearGroup.transvection hij t) =
-        ψ (Matrix.SpecialLinearGroup.transvection hij (χ i j * t)) :=
-    fun i j hij t => (hβ _).trans (hχ i j hij t)
-  obtain ⟨d, hd⟩ := InnerDiagA.exists_diag_of_cocycle (χ := χ) hm
-    (fun _ _ _ hij hjk hik => InnerDiagA.chi_cocycle ψ β hker hχ' hij hjk hik) hne
-  have hβψ : β = ψ.comp (InnerDiagA.conjSL (InnerDiagA.diagGL d)) := by
-    refine MonoidHom.eq_of_eqOn_dense
-      Matrix.SpecialLinearGroup.closure_range_toSpecialLinearGroup_eq_top_of_field ?_
-    rintro _ ⟨⟨i, j, hij, t⟩, rfl⟩
-    rw [Matrix.TransvectionStruct.toSpecialLinearGroup_mk, hχ', MonoidHom.comp_apply,
-      InnerDiagA.conjSL_diagGL_transvection, hd i j hij, Units.val_inv_eq_inv_val,
-      mul_right_comm (χ i j), mul_assoc _ _ ((d j : F))⁻¹, mul_inv_cancel₀ (d j).ne_zero,
-      mul_one]
-  exact ⟨d, LinFusion.mem_ggInducedPairs.mpr fun u => by rw [← hβ, hβψ, MonoidHom.comp_apply]⟩
-
 private theorem jframe_unique {m : ℕ} {F : Type} [Field F] [CharP F 2] {G : Type} [Group G]
     {ψ : Matrix.SpecialLinearGroup (Fin (m + 1)) F →* G}
     (hker : ψ.ker ≤ Subgroup.center (Matrix.SpecialLinearGroup (Fin (m + 1)) F)) {b : G}
@@ -122,7 +70,7 @@ theorem ggDk_exists_diagFrame {m : ℕ} {F : Type} [Field F] [CharP F 2] (hm : 2
   have hrep : ∀ b : ↥Bs, ∃ d : Fin (m + 1) → Fˣ, d 0 = 1 ∧
       ((b : G), InnerDiagA.diagGL d) ∈ LinFusion.ggInducedPairs ψ := by
     intro b
-    obtain ⟨d, hd⟩ := jframe_pair hm hker (hstd b b.2)
+    obtain ⟨d, hd⟩ := jcore_pair hm hker (hstd b b.2)
     refine ⟨fun i => (d 0)⁻¹ * d i, inv_mul_cancel _, ?_⟩
     rw [← LinModel.scalar_mul_diagGL]
     exact LinModel.scalar_mul_mem_ggInducedPairs hd _

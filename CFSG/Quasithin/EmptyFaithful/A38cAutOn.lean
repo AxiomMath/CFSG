@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.A38cBasic
 public import CFSG.Quasithin.Vol2.Ch12Sec2Ident
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -22,24 +23,9 @@ theorem isSimpleGroup_sl_two_pow {F : Type} [Field F] [Fintype F] {n : ℕ} (hn 
   calc 4 = 2 ^ 2 := by norm_num
     _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
 
-theorem center_eq_bot_of_simple_of_card_not_prime {Γ : Type*} [Group Γ] [Finite Γ]
-    [IsSimpleGroup Γ] (h : ¬ (Nat.card Γ).Prime) : Subgroup.center Γ = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Γ) with hb | ht
-  · exact hb
-  · exfalso
-    have : IsMulCommutative Γ := Subgroup.center_eq_top_iff.mp ht
-    exact h IsSimpleGroup.prime_card
-
 section
 
 variable {G : Type} [Group G]
-
-theorem pCoreOf_le_pCoreOf_sup_of_normalizer [Finite G] {K R : Subgroup G}
-    (hR : R ≤ Subgroup.normalizer (K : Set G)) : pCoreOf 2 K ≤ pCoreOf 2 (K ⊔ R) := by
-  refine le_pCoreOf_of_le_normalizer 2 (le_sup_left.trans' (pCoreOf_le 2 K)) ?_
-    (pCoreOf_isPGroup 2 K)
-  refine sup_le (le_normalizer_pCoreOf 2 K) ?_
-  exact hR.trans (normalizer_le_normalizer_pCoreOf 2 K)
 
 theorem oTwoZIn_le_pCoreOf {K : Subgroup G}
     (hZ : Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥) : oTwoZIn K ≤ pCoreOf 2 K := by

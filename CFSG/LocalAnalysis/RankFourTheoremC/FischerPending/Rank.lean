@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.FischerPending.Pair
 public import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityRank
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.RelativePairGeometry
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -34,7 +36,7 @@ theorem ObstructionSetting.exists_mem_normalizer_zpowers_eq (hS : ObstructionSet
     rw [hid, Subgroup.map_id]
     exact Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr hdz)
       (by rw [hcard z hzD hz1, hcard d hdD hd1])
-  obtain ⟨g₀, hg₀N, hg₀M⟩ := IsConcreteLE.not_le_iff_exists.mp hext.obstruction.2.2.2
+  obtain ⟨g₀, hg₀N, hg₀M⟩ := not_le_iff_exists_mem_notMem.mp hext.obstruction.2.2.2
   have hwD : g₀ * z * g₀⁻¹ ∈ D := (mem_normalizer_iff.mp hg₀N z).mp hzD
   have hwz : g₀ * z * g₀⁻¹ ∉ zpowers z := by
     intro hw
@@ -97,7 +99,7 @@ theorem ObstructionSetting.pRank_normalizer_inf_eq_two (hS : ObstructionSetting 
     (P.isPGroup.to_le hDP) (hDH.trans hHM')
   set P'' : Sylow p G := ((m : G)⁻¹) • P' with hP''
   have hDP'' : D ≤ (P'' : Subgroup G) := by
-    rw [hP'', sylow_coe_smul_eq_map]
+    rw [hP'', coe_sylow_smul_eq_map]
     intro d hd
     refine ⟨(m : G) * d * (m : G)⁻¹, hm ⟨d, hd, rfl⟩, ?_⟩
     simp [mul_assoc]

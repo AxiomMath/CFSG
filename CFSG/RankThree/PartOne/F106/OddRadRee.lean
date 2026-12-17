@@ -4,6 +4,13 @@ public import CFSG.RankThree.PartOne.F106.OddRadRadical
 public import CFSG.RankThree.PartOne.KLR.Final
 public import CFSG.RankThree.PartOne.TCF.TitsFixed
 public import CFSG.RankThree.PartOne.F106.OddRadTools
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -71,9 +78,9 @@ theorem oddRadConcl_ree_outer {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Fin
   by_cases hb : 1 ≤ b
   · obtain ⟨-, hcommu, -, -⟩ := ReeTag.ree_generic_fixed_group_perfect ReeTag.F4 b hb
       (fixSubfield β') hbcard
-    have hsimple := Sec66T.isSimpleGroup_reeGamma_F4' hb hbcard
+    have hsimple := StandardType.gff_isSimpleGroup_reeGamma hb hbcard
     have hnab : ∃ u v : ReeTag.F4.reeGamma (fixSubfield β') b, u * v ≠ v * u :=
-      Sec66T.exists_noncomm_of_perfect hcommu
+      exists_mul_ne_of_perfect hcommu
     rw [card_solvableRadical_perfectResidual_eq ε, card_radical_residual_of_simple_nonabelian hnab]
     exact odd_one
   · have hb0 : b = 0 := by omega
@@ -93,7 +100,7 @@ theorem oddRadConcl_ree_outer {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Fin
       rw [Nat.card_congr eN.toEquiv, Sporadic.Schreier.Tits.card_titsD] at hpr
       exact absurd hpr (by norm_num)
     have := hsN
-    rw [card_radical_residual_of_simple_commutator hsN (isPerfect_of_simple_nonabelian hnc)]
+    rw [card_radical_residual_of_simple_commutator hsN (Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnc)]
     exact odd_one
 
 theorem oddRadConcl_ree {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
@@ -103,14 +110,14 @@ theorem oddRadConcl_ree {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
   classical
   by_cases hinn : β ∈ innerAut ↥(ReeTag.F4.reeGamma K a)
   · obtain ⟨t, rfl⟩ := hinn
-    have hsimple := Sec66T.isSimpleGroup_reeGamma_F4' ha hK
+    have hsimple := StandardType.gff_isSimpleGroup_reeGamma ha hK
     obtain ⟨-, hcommu, -, -⟩ := ReeTag.ree_generic_fixed_group_perfect ReeTag.F4 a ha K hK
     have hnab : ∃ u v : ReeTag.F4.reeGamma K a, u * v ≠ v * u :=
-      Sec66T.exists_noncomm_of_perfect hcommu
-    have hZ := center_eq_bot_of_simple_nonabelian hnab
-    have htord : orderOf t = 5 := by rw [← orderOf_conj_eq hZ t]; exact hβ
+      exists_mul_ne_of_perfect hcommu
+    have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
+    have htord : orderOf t = 5 := by rw [← LocalAnalysis.UniquenessCase.UC22.orderOf_conj_eq_of_center_eq_bot hZ t]; exact hβ
     unfold OddRadConcl
-    rw [eqLocus_conj_eq_centralizer t]
+    rw [eqLocus_mulAut_conj t]
     exact oddRad_ree_inner ha hK t htord
   · exact oddRadConcl_ree_outer ha hK β hβ hinn
 

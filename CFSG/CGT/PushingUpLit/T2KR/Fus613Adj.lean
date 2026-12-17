@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.PushingUpLit.T2KR.Fus613N0
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -77,7 +80,7 @@ theorem Cfg.exists_u₀ : ∃ u₀ : G, u₀ ∈ L ∧ u₀ ∈ T' ∧ u₀ * u�
     IsTv H e₁ e₂ u₀ ω := by
   have hω := bs.ω_eq
   have hlam : (ω ^ 2) ^ 2 + ω ^ 2 + 1 = 0 := by
-    linear_combination hω + ω * root_cube hω
+    linear_combination hω + ω * omega_cube hω
   have hlam0 : ω ^ 2 ≠ 0 := pow_ne_zero 2 (root_ne_zero hω)
   obtain ⟨h, hhL, hh1, hh2⟩ := exists_torus_elt bs hlam0
   have hrtv : IsTv H e₁ e₂ r 1 := ⟨bs.r1, by rw [one_smul]; exact bs.r2⟩
@@ -85,7 +88,7 @@ theorem Cfg.exists_u₀ : ∃ u₀ : G, u₀ ∈ L ∧ u₀ ∈ T' ∧ u₀ * u�
   have hu₀L : h * r * h⁻¹ ∈ L := L.mul_mem (L.mul_mem hhL c.r_L) (L.inv_mem hhL)
   have hu₀tv : IsTv H e₁ e₂ (h * r * h⁻¹) ω := by
     have := hrtv.conj_torus c.r_L hhL hlam0 hh1 hh2
-    have e : (ω ^ 2) ^ 2 * 1 = ω := by linear_combination ω * root_cube hω
+    have e : (ω ^ 2) ^ 2 * 1 = ω := by linear_combination ω * omega_cube hω
     rwa [e] at this
   refine ⟨h * r * h⁻¹, hu₀L, c.mem_T'_of_isTv bs hu₀L hu₀tv, ?_, ?_, hu₀tv⟩
   · calc h * r * h⁻¹ * (h * r * h⁻¹) = h * (r * r) * h⁻¹ := by group
@@ -161,7 +164,7 @@ theorem Cfg.exists_u : ∃ u : G, u ∈ L ∧ u ∈ T' ∧ u * u = 1 ∧ r * u =
         _ = u₀ := by rw [← e2, e1]
         _ = u₀ * 1 := by rw [mul_one]
     exact mul_left_cancel e3
-  have h2 : (2 : Fq n) = 0 := two_eq_zero
+  have h2 : (2 : Fq n) = 0 := RankThree.GF2n.Smith81.seg_two
   have h3 : ∀ y : Fin 2 → Fq n, (2 : Fq n) • y = 0 := fun y => by rw [h2, zero_smul]
   obtain ⟨α', β', hw⟩ := bs.span (H.D.ψe v)
   have hvvec : v = H.vec (α' • e₁ + β' • e₂) := by rw [← hw, H.vec_ψe hvV]

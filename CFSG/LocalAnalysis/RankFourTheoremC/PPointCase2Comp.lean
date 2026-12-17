@@ -8,6 +8,10 @@ import CFSG.LocalAnalysis.RankFourTheoremC.PPointAutRank
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointFusion
 import CFSG.LocalAnalysis.RankThreeEvenClassification.InvariantConjugacy
 import CFSG.RankThree.PartOne.D4RC.Burnside
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.SectionRank.TwoGenerators
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -103,7 +107,7 @@ theorem mem_normalizer_of_pow_three (h : Case2Hyp Y x) (hK : IsComponentOf K ⊤
     intro i
     fin_cases i <;> rfl
   have hyB : y ∈ normalizer (B : Set Y) := by
-    refine mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     simp only [hB, Subgroup.map_iSup]
     refine iSup₂_le fun i _ => ?_
     rw [MonoidHom.map_zpowers]
@@ -114,15 +118,15 @@ theorem mem_normalizer_of_pow_three (h : Case2Hyp Y x) (hK : IsComponentOf K ⊤
     exact le_iSup₂ (f := fun (j : Fin 3) (_ : j ∈ (Finset.univ : Finset (Fin 3))) =>
       zpowers (tt j.val)) (i + 1) (Finset.mem_univ _)
   have hBp : IsPGroup 3 B := elementary_isPGroup 3 B hE
-  have hyp : IsPGroup 3 (zpowers y) := elementary_isPGroup 3 _ (isElemAbelian_zpowers hy)
+  have hyp : IsPGroup 3 (zpowers y) := elementary_isPGroup 3 _ (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy)
   have hsup : IsPGroup 3 (zpowers y ⊔ B : Subgroup Y) :=
     hyp.to_sup_of_normal_right' hBp (zpowers_le.mpr hyB)
   obtain ⟨Q, hQ⟩ := hsup.exists_le_sylow
   have := h.abelian Q
-  have hyQ : y ∈ (Q : Subgroup Y) := hQ (mem_sup_left (mem_zpowers y))
+  have hyQ : y ∈ (Q : Subgroup Y) := hQ (Subgroup.mem_sup_left (mem_zpowers y))
   have ht0 : tt 0 = t := by simp [htt]
   have htQ : t ∈ (Q : Subgroup Y) := by
-    refine hQ (mem_sup_right ?_)
+    refine hQ (Subgroup.mem_sup_right ?_)
     rw [← ht0]
     exact le_iSup₂ (f := fun (j : Fin 3) (_ : j ∈ (Finset.univ : Finset (Fin 3))) =>
       zpowers (tt j.val)) (0 : Fin 3) (Finset.mem_univ _) (mem_zpowers _)
@@ -151,7 +155,7 @@ theorem mem_normalizer_of_mem (h : Case2Hyp Y x) (hK : IsComponentOf K ⊤) (hxK
   have hC : K.map (MulAut.conj s).toMonoidHom ≤ centralizer (K : Set Y) :=
     commutator_eq_bot_iff_le_centralizer.mp
       (CFSG.ComponentClassification.LocalComponents.commute_of_ne _ _ hK' hK hne)
-  exact h.ne_one (GL83Generic5MComp.eq_one_of_mem_of_mem_centralizer (h.center_eq_bot hK) hxK
+  exact h.ne_one (thc_eq_one (h.center_eq_bot hK) hxK
     (hC ⟨x, hxK, hs⟩))
 
 theorem exists_decomp (h : Case2Hyp Y x) (hInn : KFactInnerAction) (hK : IsComponentOf K ⊤)
@@ -163,7 +167,7 @@ theorem exists_decomp (h : Case2Hyp Y x) (hInn : KFactInnerAction) (hK : IsCompo
   have hZ := h.center_eq_bot hK
   obtain ⟨hsimple, hnonab⟩ := isSimpleGroup_of_isComponentOf_of_center_eq_bot hK hZ
   have hxp : IsPGroup 3 (zpowers x) :=
-    elementary_isPGroup 3 _ (isElemAbelian_zpowers h.pow_eq_one)
+    elementary_isPGroup 3 _ (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h.pow_eq_one)
   obtain ⟨Q, hQ, P, hP⟩ :=
     GL83Generic5MComp.exists_sylow_le_subgroupOf hxp (zpowers_le.mpr hxN)
   have hxQ : x ∈ (Q : Subgroup Y) := hQ (mem_zpowers x)
@@ -185,7 +189,7 @@ theorem exists_decomp (h : Case2Hyp Y x) (hInn : KFactInnerAction) (hK : IsCompo
   have hrp : r ^ 3 = 1 := by
     have h1 : r ^ 3 * (r⁻¹ * x) ^ 3 = 1 := by
       rw [← hrc.mul_pow, mul_inv_cancel_left, h.pow_eq_one]
-    exact GL83Generic5MComp.eq_one_of_mem_of_mem_centralizer hZ (pow_mem hrQK.2 3)
+    exact thc_eq_one hZ (pow_mem hrQK.2 3)
       ((eq_inv_of_mul_eq_one_left h1) ▸ inv_mem (pow_mem hc 3))
   refine orderOf_eq_prime hrp fun hr1 => hxC ?_
   rwa [hr1, inv_one, one_mul] at hc
@@ -294,7 +298,7 @@ theorem mem_and_pRank_le_one (h : Case2Hyp Y x) (hInn : KFactInnerAction)
   have hPc := h.isCyclic_of_decomp hWC hK hxQ hP hrQK hc hro
   refine ⟨h.mem_of_decomp hK hxQ hP hP1 hPc hrQK hc hro, ?_⟩
   rw [← CFSG.PreuniquenessRankFour.Helpers.pRank_sylow_eq_globalRank 3 Nat.prime_three P]
-  exact pRank_le_one_of_isCyclic Nat.prime_three hPc
+  exact SectionRank.pRank_le_one_of_isCyclic Nat.prime_three hPc
 
 end Case2Hyp
 

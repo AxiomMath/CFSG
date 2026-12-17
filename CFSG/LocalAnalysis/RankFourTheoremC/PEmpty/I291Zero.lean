@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292LinUniDefs
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1111b
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.CenterCyclic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,11 +15,6 @@ open scoped commutatorElement
 namespace I291Zero
 
 section Generic
-
-theorem quasisimple_nontrivial {K : Type} [Group K] (hK : CFSG.Open.IsQuasisimple K) :
-    Nontrivial K := by
-  have : Nontrivial (K ⧸ Subgroup.center K) := hK.2.toNontrivial
-  exact Function.Surjective.nontrivial (QuotientGroup.mk_surjective (s := Subgroup.center K))
 
 theorem normal_le_center_of_quasisimple {K : Type} [Group K] [Finite K]
     (hK : CFSG.Open.IsQuasisimple K) (N : Subgroup K) [N.Normal] (hN : N ≠ ⊤) :
@@ -70,13 +66,6 @@ theorem normal_le_center_of_quasisimple {K : Type} [Group K] [Finite K]
       calc (⊤ : Subgroup K) = _root_.commutator K := hK.1.symm
         _ ≤ N := hcommN
     exact top_le_iff.1 htop
-
-theorem quasisimple_not_isPGroup {K : Type} [Group K] [Finite K] {p : ℕ} [Fact p.Prime]
-    (hK : CFSG.Open.IsQuasisimple K) : ¬ IsPGroup p K := by
-  intro hpg
-  have := quasisimple_nontrivial hK
-  have : Group.IsPerfect K := ⟨hK.1⟩
-  exact Group.IsPerfect.not_isNilpotent K hpg.isNilpotent
 
 theorem component_normal {Y : Type} [Group Y] [Finite Y] {L : Subgroup Y}
     (hL : CFSG.Open.IsComponentOf L ⊤)
@@ -213,7 +202,7 @@ theorem z_mem_normal (cfg : K62B.Cfg p P x z) {N : Subgroup Y} (hNn : N.Normal) 
     rw [← hgord]
     exact pow_orderOf_eq_one _
   obtain ⟨k, hk⟩ := exists_conj_mem_of_isSylowOf cfg.sylow
-    (CFSG.LocalAnalysis.RankFourTheoremC.isPGroup_zpowers_of_pow_prime_eq_one hgp)
+    (ggIsPGroup_zpowers hgp)
   have hgP : k⁻¹ * (g : Y) * k ∈ P := hk _ (Subgroup.mem_zpowers _)
   have hgN : k⁻¹ * (g : Y) * k ∈ N := by
     have := hNn.conj_mem (g : Y) hgY k⁻¹
@@ -314,7 +303,7 @@ theorem kd291LinUniZero_holds : KD291LinUniZero := by
   have hLq : CFSG.Open.IsQuasisimple ↥L := hLcomp.2.2
   have hLn : L.Normal := I291Zero.component_normal hLcomp huniq
   have hLne : L ≠ ⊥ :=
-    (Subgroup.nontrivial_iff_ne_bot L).1 (I291Zero.quasisimple_nontrivial hLq)
+    (Subgroup.nontrivial_iff_ne_bot L).1 (UniquenessCase.PartTwo.s16h_nontrivial_of_isQuasisimple hLq)
   have hdvdL : p ∣ Nat.card ↥L := by
     by_contra hnd
     have hcop : p.Coprime (Nat.card ↥L) := (Nat.Prime.coprime_iff_not_dvd cfg.prime).2 hnd
@@ -335,7 +324,7 @@ theorem kd291LinUniZero_holds : KD291LinUniZero := by
     have hzL : z ∈ L := I291Zero.z_mem_normal cfg hLn hLne
     have hLnR : ¬ L ≤ CFSG.pCore p Y := by
       intro h
-      apply I291Zero.quasisimple_not_isPGroup (p := p) hLq
+      apply I291Zero.quasisimple_not_isPGroup (q := p) hLq
       intro g
       obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup (p := p) (G := Y)) ⟨(g : Y), h g.2⟩
       exact ⟨k, Subtype.ext (by simpa using congrArg Subtype.val hk)⟩
@@ -381,7 +370,7 @@ theorem kd291LinUniZero_holds : KD291LinUniZero := by
           rw [← hg₀Y]
           exact pow_orderOf_eq_one _
         obtain ⟨k, hk⟩ := I291Zero.exists_conj_mem_of_isSylowOf cfg.sylow
-          (CFSG.LocalAnalysis.RankFourTheoremC.isPGroup_zpowers_of_pow_prime_eq_one hgp₀)
+          (ggIsPGroup_zpowers hgp₀)
         set y : Y := k⁻¹ * (g₀ : Y) * k with hy
         have hyP : y ∈ P := hk _ (Subgroup.mem_zpowers _)
         have hyL : y ∈ L := by
@@ -446,7 +435,7 @@ theorem kd291LinUniZero_holds : KD291LinUniZero := by
       have hU₂D : U₂ ≤ D := fun u hu => (hD u).2 ⟨hU₂P' hu, hcU₂ x cfg.x_mem u hu⟩
       have hcomm : ∀ a ∈ U₁, ∀ b ∈ U₂, a * b = b * a := fun a ha b hb =>
         (hRcent b (hU₂R hb) a (hU₁L ha)).symm
-      have hFea := K62B.isElemAbelian_sup hU₁pl.1 hU₂pl.1 hcomm
+      have hFea := GLTheoremB.MovingAround.Inputs2711e.isElemAbelian_sup_of_forall_commute hU₁pl.1 hU₂pl.1 hcomm
       have hFcard : Nat.card ↥(U₁ ⊔ U₂) ≤ p ^ 2 :=
         cfg.card_le_sq_of_comm (sup_le hU₁P' hU₂P') hFea
           (fun e he => ((hD e).1 (sup_le hU₁D hU₂D he)).2)

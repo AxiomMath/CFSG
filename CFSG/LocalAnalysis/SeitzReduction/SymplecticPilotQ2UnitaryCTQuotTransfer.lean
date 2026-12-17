@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQuotTransfer
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphGlobal
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -51,7 +52,7 @@ theorem map_conj_perfectCore_le_nsGlobal {n : ℕ} (e : L ≃* StatedSp n K)
       (QuotientGroup.mk'_surjective _)]
     refine perfectCore_eq_self_of_perfect ?_
     rw [← Subgroup.map_commutator, ← Subgroup.map_commutator,
-      commutator_subgroupOf_eq hPle (F4Pilot.commutator_centralizerPerfectCore _)]
+      perfect_subgroupOf hPle (F4Pilot.commutator_centralizerPerfectCore _)]
   have hlS : l ∈ nsGlobal e := hLS hlL
   set T₀ : Subgroup G := modelToG e (nsTorusSp K k) with hT₀
   have hcent : ∀ y ∈ R, ∀ x ∈ nsTorusSp K k,
@@ -153,7 +154,7 @@ theorem mem_normalizer_nsGlobal_of_conj_centerQuotAction (hset : SeitzSetting G 
       (QuotientGroup.mk'_surjective _)]
     refine perfectCore_eq_self_of_perfect ?_
     rw [← Subgroup.map_commutator, ← Subgroup.map_commutator,
-      commutator_subgroupOf_eq (hPle k) (F4Pilot.commutator_centralizerPerfectCore _)]
+      perfect_subgroupOf (hPle k) (F4Pilot.commutator_centralizerPerfectCore _)]
   have hPsup : ⨆ k, (P k).subgroupOf (nsGlobal e) = ⊤ := by
     apply Subgroup.map_injective (nsGlobal e).subtype_injective
     rw [Subgroup.map_iSup, ← MonoidHom.range_eq_map, Subgroup.range_subtype]

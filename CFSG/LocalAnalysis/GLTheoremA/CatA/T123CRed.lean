@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CFacts
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CTrans
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CLayer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -53,15 +55,6 @@ theorem map_subgroupOf_inf_cx {L : Subgroup G} (hL : L ≤ H) (w : H) :
     rw [hk]
     apply Subtype.ext
     exact (Subgroup.mem_centralizer_iff.1 hgC) (w : G) (Set.mem_singleton _)
-
-theorem map_zpowers_subtype (y : H) : (Subgroup.zpowers y).map H.subtype = Subgroup.zpowers (y : G) := by
-  rw [MonoidHom.map_zpowers]
-  rfl
-
-theorem map_closure_pair (x y : H) :
-    (Subgroup.closure ({x, y} : Set H)).map H.subtype = Subgroup.closure ({(x : G), (y : G)} : Set G) := by
-  rw [MonoidHom.map_closure, Set.image_pair]
-  rfl
 
 end Bookkeeping
 

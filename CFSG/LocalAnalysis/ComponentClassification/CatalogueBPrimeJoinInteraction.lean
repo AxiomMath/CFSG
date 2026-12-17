@@ -91,3 +91,23 @@ theorem distinct_p_components_core_commutation {G : Type*} [Group G] [Finite G]
     fun hquasisimple => commutes_of_quasisimple p K L hK hL hne hquasisimple⟩
 
 end CFSG.ComponentClassification.CatalogueBPrimeJoin
+
+end
+
+namespace CFSG.ComponentClassification.FooteLit
+open CFSG
+open Subgroup
+open scoped commutatorElement
+variable {H : Type} [Group H] [Finite H]
+
+public theorem pLayer_le_normalizer_of_isPComponent {X : Subgroup H} (hX : IsPComponent 2 X) :
+    pLayer H 2 ≤ normalizer (X : Set H) := by
+  apply sSup_le
+  intro M hM
+  by_cases hMX : X = M
+  · rw [← hMX]
+    exact le_normalizer
+  · exact ((CatalogueBPrimeJoin.distinct_p_components_core_commutation 2 Nat.prime_two X M hX
+      hM).2 hMX).1
+
+end CFSG.ComponentClassification.FooteLit

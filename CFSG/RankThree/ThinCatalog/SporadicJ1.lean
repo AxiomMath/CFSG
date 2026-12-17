@@ -4,6 +4,11 @@ public import CFSG.RankThree.ThinCatalog.MathieuThreeRank
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Candidates
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4Local
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocal
+import Certificates.Kernel.LocalQT.SR.HSLocal
+import Certificates.Kernel.LocalQT.SR.HeLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.J2Local
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.RuLocal
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -12,41 +17,13 @@ namespace CFSG.RankThree.ThinCatalog
 open CFSG.Blueprint CFSG.SectionRank
 open scoped commutatorElement
 
-theorem two_le_pRank_of_square_witness {G : Type*} [Group G] [Finite G] {r : ℕ} (hr : r.Prime)
-    {x y : G} (hx : x ^ r = 1) (hy : y ^ r = 1) (hxy : x * y = y * x)
-    (hcard : Nat.card (Subgroup.closure ({x, y} : Set G)) = r ^ 2) :
-    2 ≤ CFSG.Open.pRank r (⊤ : Subgroup G) := by
-  have : Fact r.Prime := ⟨hr⟩
-  have hr2 := hr.two_le
-  have hcyc : ∀ z : G, z ^ r = 1 → Nat.card (Subgroup.zpowers z) ≤ r := fun z hz => by
-    rw [Nat.card_zpowers]
-    exact Nat.le_of_dvd hr.pos (orderOf_dvd_of_pow_eq_one hz)
-  refine CFSG.QuasithinUnique.Vol2Native.EvenWit.two_le_pRank_of_gens hx hy hxy ?_
-    fun n hn => ?_
-  · rintro rfl
-    have hle : Subgroup.closure ({1, y} : Set G) ≤ Subgroup.zpowers y := by
-      rw [Subgroup.closure_le]
-      rintro _ (rfl | rfl)
-      · exact one_mem _
-      · exact Subgroup.mem_zpowers _
-    have := Subgroup.card_le_of_le hle
-    nlinarith [hcyc y hy]
-  · have hle : Subgroup.closure ({x, y} : Set G) ≤ Subgroup.zpowers x := by
-      rw [Subgroup.closure_le]
-      rintro _ (rfl | rfl)
-      · exact Subgroup.mem_zpowers _
-      · rw [← hn]
-        exact Subgroup.npow_mem_zpowers x n
-    have := Subgroup.card_le_of_le hle
-    nlinarith [hcyc x hx]
-
 theorem two_le_pRank_of_cubic_witness {G : Type*} [Group G] [Finite G] {r : ℕ} (hr : r.Prime)
     {x y : G} (hx : x ^ r = 1) (hz1 : ⁅x, y⁆ ≠ 1) (hzx : Commute ⁅x, y⁆ x)
     (hzy : Commute ⁅x, y⁆ y) : 2 ≤ CFSG.Open.pRank r (⊤ : Subgroup G) := by
   have : Fact r.Prime := ⟨hr⟩
   have hzr : ⁅x, y⁆ ^ r = 1 := by
     rw [LocalWitness.commutator_pow_eq hzx, hx, commutatorElement_one_left]
-  refine CFSG.QuasithinUnique.Vol2Native.EvenWit.two_le_pRank_of_gens hx hzr hzx.symm ?_
+  refine SectionRank.two_le_pRank_top_of_commute hx hzr hzx.symm ?_
     fun n hn => ?_
   · rintro rfl
     exact hz1 (commutatorElement_one_left y)
@@ -94,7 +71,7 @@ theorem sqt_sporadic_three_rank_one_is_J1 (S : Type) [Group S] [Finite S] [Nontr
   | J1 => exact ⟨e⟩
   | J2 =>
     have : Finite NativeSporadic.J2 := Finite.of_equiv S e.toEquiv
-    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := J2_sylow3_cubic_witness
+    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CertificateChecks.KernelLocalQT.j2_sylow3
     exact (hno (two_le_pRank_three_of_mulEquiv (G := NativeSporadic.J2) e
       (two_le_pRank_of_cubic_witness h3p hx hz hzx hzy))).elim
   | J4 =>
@@ -104,17 +81,17 @@ theorem sqt_sporadic_three_rank_one_is_J1 (S : Type) [Group S] [Finite S] [Nontr
       (two_le_pRank_of_cubic_witness h3p hx hz hzx hzy))).elim
   | HS =>
     have : Finite NativeSporadic.HS := Finite.of_equiv S e.toEquiv
-    obtain ⟨x, y, -, hx, hy, hxy, hQ, -⟩ := HS_sylow3_square_witness
+    obtain ⟨x, y, -, hx, hy, hxy, hQ, -⟩ := CertificateChecks.KernelLocalQT.hs_sylow3
     exact (hno (two_le_pRank_three_of_mulEquiv (G := NativeSporadic.HS) e
-      (two_le_pRank_of_square_witness h3p hx hy hxy hQ))).elim
+      (QuasithinUnique.Vol2Native.two_le_pRank_of_square_witness h3p hx hy hxy hQ))).elim
   | He =>
     have : Finite NativeSporadic.He := Finite.of_equiv S e.toEquiv
-    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := He_sylow3_cubic_witness
+    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CertificateChecks.KernelLocalQT.he_sylow3
     exact (hno (two_le_pRank_three_of_mulEquiv (G := NativeSporadic.He) e
       (two_le_pRank_of_cubic_witness h3p hx hz hzx hzy))).elim
   | Ru =>
     have : Finite NativeSporadic.Ru := Finite.of_equiv S e.toEquiv
-    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := Ru_sylow3_cubic_witness
+    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow3
     exact (hno (two_le_pRank_three_of_mulEquiv (G := NativeSporadic.Ru) e
       (two_le_pRank_of_cubic_witness h3p hx hz hzx hzy))).elim
   | _ => exact absurd hs (by simp [sqtkSporadicNames])

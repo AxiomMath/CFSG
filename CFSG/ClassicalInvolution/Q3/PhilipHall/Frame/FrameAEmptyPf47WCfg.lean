@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf47WStruc
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf43Sigma
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf45M12Lift
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm3QuotRows
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -39,12 +40,6 @@ private theorem mem_normalizer_closure_of {S : Set T} {g : T} (h : ∀ x, x ∈ 
     · show g * (g⁻¹ * y * g) * g⁻¹ = y
       group
 
-theorem oUpperTwo_le (X : Subgroup T) : oUpperTwo X ≤ X :=
-  (Subgroup.closure_le X).mpr fun _ hx => hx.1
-
-theorem oUpperTwoPrime_le (X : Subgroup T) : oUpperTwoPrime X ≤ X :=
-  (Subgroup.closure_le X).mpr fun _ hx => hx.1
-
 theorem normalizer_le_normalizer_oUpperTwo (X : Subgroup T) :
     Subgroup.normalizer (X : Set T) ≤ Subgroup.normalizer (oUpperTwo X : Set T) := by
   intro g hg
@@ -63,10 +58,6 @@ theorem normalizer_le_normalizer_oUpperTwoPrime (X : Subgroup T) :
     rw [conj_pow, conj_eq_one_iff]
   exact ⟨fun ⟨hx, k, hk⟩ => ⟨hX.mp hx, k, (hp k).mp hk⟩,
     fun ⟨hx, k, hk⟩ => ⟨hX.mpr hx, k, (hp k).mpr hk⟩⟩
-
-theorem oUpperTwoPrime_idem (X : Subgroup T) : oUpperTwoPrime (oUpperTwoPrime X) = oUpperTwoPrime X :=
-  le_antisymm (Subgroup.closure_mono fun _ hx => ⟨oUpperTwoPrime_le X hx.1, hx.2⟩)
-    ((Subgroup.closure_le _).mpr fun _ hx => Subgroup.subset_closure ⟨Subgroup.subset_closure hx, hx.2⟩)
 
 theorem map_oUpperTwo {A B : Type} [Group A] [Group B] [Finite A] (f : A →* B) (X : Subgroup A) :
     (oUpperTwo X).map f = oUpperTwo (X.map f) := by
@@ -116,7 +107,7 @@ variable {T : Type} [Group T]
 @[expose] def wQ (K : Subgroup T) : Subgroup T := oUpperTwoPrime (oUpperTwo (firstFactor K))
 
 theorem wQ_le (K : Subgroup T) : wQ K ≤ firstFactor K :=
-  (oUpperTwoPrime_le _).trans (oUpperTwo_le _)
+  (ComponentClassification.AS81.oUpper_le' _).trans (AGLEmbedding.oUpperTwo_le_self _)
 
 theorem normalizer_le_normalizer_wQ (K : Subgroup T) :
     Subgroup.normalizer (firstFactor K : Set T) ≤ Subgroup.normalizer (wQ K : Set T) :=
@@ -144,123 +135,6 @@ end Cfg
 
 section SecAux
 
-private theorem w_le_oddCore_of_odd {X : Type} [Group X] {N : Subgroup X} [N.Normal]
-    (h : Odd (Nat.card N)) : N ≤ classicalInvolutionOddCore X :=
-  le_sSup ⟨‹N.Normal›, h⟩
-
-private theorem w_odd_card_oddCore (X : Type) [Group X] [Finite X] :
-    Odd (Nat.card (classicalInvolutionOddCore X)) :=
-  CFSG.ComponentClassification.OddCore.odd_card X
-
-private theorem w_secQuot_equiv_of_sup {A X : Type} [Group A] [Group X] [Finite X]
-    (ι : A →* X) (hι : Function.Injective ι) (N : Subgroup X) [N.Normal]
-    (hN : Odd (Nat.card N)) (hsup : ι.range ⊔ N = ⊤) :
-    Nonempty ((A ⧸ classicalInvolutionOddCore A) ≃* (X ⧸ classicalInvolutionOddCore X)) := by
-  have : Finite A := Finite.of_injective ι hι
-  have hNO : N ≤ classicalInvolutionOddCore X := w_le_oddCore_of_odd hN
-  let ψ : A →* X ⧸ classicalInvolutionOddCore X :=
-    (QuotientGroup.mk' (classicalInvolutionOddCore X)).comp ι
-  have hsurj : Function.Surjective ψ := by
-    intro y
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective y
-    have hx : x ∈ ι.range ⊔ N := by
-      rw [hsup]
-      exact Subgroup.mem_top x
-    obtain ⟨g, hg, n, hn, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hx
-    obtain ⟨a, rfl⟩ := hg
-    refine ⟨a, ?_⟩
-    show (QuotientGroup.mk' (classicalInvolutionOddCore X)) (ι a) =
-      (QuotientGroup.mk' (classicalInvolutionOddCore X)) (ι a * n)
-    have h1 : (QuotientGroup.mk' (classicalInvolutionOddCore X)) n = 1 :=
-      (QuotientGroup.eq_one_iff n).mpr (hNO hn)
-    rw [map_mul, h1, mul_one]
-  have hker : ψ.ker = classicalInvolutionOddCore A := by
-    ext a
-    rw [MonoidHom.mem_ker]
-    constructor
-    · intro ha
-      have h1 : ι a ∈ classicalInvolutionOddCore X := (QuotientGroup.eq_one_iff _).mp ha
-      have hPodd : Odd (Nat.card ((classicalInvolutionOddCore X).comap ι)) := by
-        have e1 : Nat.card (((classicalInvolutionOddCore X).comap ι).map ι) =
-            Nat.card ((classicalInvolutionOddCore X).comap ι) :=
-          Subgroup.card_map_of_injective hι
-        have e2 : Nat.card (((classicalInvolutionOddCore X).comap ι).map ι) ∣
-            Nat.card (classicalInvolutionOddCore X) :=
-          Subgroup.card_dvd_of_le (Subgroup.map_comap_le ι _)
-        rw [← e1]
-        exact (w_odd_card_oddCore X).of_dvd_nat e2
-      exact w_le_oddCore_of_odd hPodd h1
-    · intro ha
-      set B : Subgroup X := (classicalInvolutionOddCore A).map ι with hB
-      have hBodd : Odd (Nat.card B) := by
-        rw [hB, Subgroup.card_map_of_injective hι]
-        exact w_odd_card_oddCore A
-      have hDodd : Odd (Nat.card (N ⊔ B : Subgroup X)) :=
-        CFSG.ComponentClassification.OddCore.odd_card_sup N B hN hBodd
-      have hconj : ∀ g ∈ ι.range, ∀ d ∈ N ⊔ B, g * d * g⁻¹ ∈ N ⊔ B := by
-        intro g hg d hd
-        obtain ⟨n', hn', b, hb, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hd
-        obtain ⟨a₀, rfl⟩ := hg
-        obtain ⟨b', hb', rfl⟩ := hb
-        have e : ι a₀ * (n' * ι b') * (ι a₀)⁻¹ =
-            (ι a₀ * n' * (ι a₀)⁻¹) * ι (a₀ * b' * a₀⁻¹) := by
-          rw [map_mul, map_mul, map_inv]
-          group
-        rw [e]
-        exact (N ⊔ B).mul_mem (Subgroup.mem_sup_left (‹N.Normal›.conj_mem n' hn' _))
-          (Subgroup.mem_sup_right ⟨a₀ * b' * a₀⁻¹,
-            (inferInstance : (classicalInvolutionOddCore A).Normal).conj_mem b' hb' a₀, rfl⟩)
-      have hDnormal : (N ⊔ B).Normal := by
-        refine ⟨fun d hd x => ?_⟩
-        have hx : x ∈ ι.range ⊔ N := by
-          rw [hsup]
-          exact Subgroup.mem_top x
-        obtain ⟨g, hg, n, hn, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hx
-        have h1 : n * d * n⁻¹ ∈ N ⊔ B :=
-          (N ⊔ B).mul_mem ((N ⊔ B).mul_mem (Subgroup.mem_sup_left hn) hd)
-            ((N ⊔ B).inv_mem (Subgroup.mem_sup_left hn))
-        have h2 := hconj g hg _ h1
-        have e : g * n * d * (g * n)⁻¹ = g * (n * d * n⁻¹) * g⁻¹ := by group
-        rw [e]
-        exact h2
-      have hDle : N ⊔ B ≤ classicalInvolutionOddCore X := w_le_oddCore_of_odd hDodd
-      exact (QuotientGroup.eq_one_iff _).mpr (hDle (Subgroup.mem_sup_right ⟨a, ha, rfl⟩))
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hker.symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective ψ hsurj)⟩
-
-private theorem w_omegaGen_aStar_restrict {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
-    (hΩ : HypOmegaGen Ω) {K H : Subgroup G} (hH : omegaGen (aStar Ω K) = H) :
-    omegaGen (aStar (restrictFamily Ω H) (K.subgroupOf H)) = ⊤ := by
-  have hMH : ∀ M ∈ aStar Ω K, M ≤ H := fun M hM => hH ▸ le_omegaGen hM
-  have key : ∀ M ∈ aStar Ω K, M.subgroupOf H ∈ aStar (restrictFamily Ω H) (K.subgroupOf H) := by
-    intro M hM
-    induction hM with
-    | refl => exact Relation.ReflTransGen.refl
-    | tail hab hbc ih =>
-      rename_i b c
-      have hbH : b ≤ H := hMH b hab
-      have hcH : c ≤ H := hMH c (hab.tail hbc)
-      refine ih.tail ?_
-      obtain ⟨hcΩ, hA | hA | ⟨htw, hne⟩⟩ := hbc
-      · obtain ⟨zb, zc, hv⟩ := hA
-        exact ⟨subgroupOf_mem_restrictFamily hcΩ hcH,
-          Or.inl ⟨_, _, aViol_restrict_gen hΩ hbH hcH hv⟩⟩
-      · obtain ⟨zc, zb, hv⟩ := hA
-        exact ⟨subgroupOf_mem_restrictFamily hcΩ hcH,
-          Or.inr (Or.inl ⟨_, _, aViol_restrict_gen hΩ hcH hbH hv⟩)⟩
-      · exact ⟨subgroupOf_mem_restrictFamily hcΩ hcH,
-          Or.inr (Or.inr ⟨twinSet_subgroupOf hbH hcH htw,
-            subgroupOf_ne_of_ne hbH hcH hne⟩)⟩
-  have hle : H ≤ (omegaGen (aStar (restrictFamily Ω H) (K.subgroupOf H))).map H.subtype := by
-    refine hH.symm.le.trans (iSup₂_le fun M hM => ?_)
-    have h1 : M.subgroupOf H ≤ omegaGen (aStar (restrictFamily Ω H) (K.subgroupOf H)) :=
-      le_omegaGen (key M hM)
-    have h2 := Subgroup.map_mono (f := H.subtype) h1
-    rwa [Subgroup.map_subgroupOf_eq_of_le (hMH M hM)] at h2
-  apply Subgroup.map_injective H.subtype_injective
-  rw [Subgroup.map_top, Subgroup.range_subtype]
-  exact le_antisymm (Subgroup.map_subtype_le _) hle
-
 theorem w_secQuot_iso_of_quot {Y : Type} [Group Y] [Finite Y] (hQ : Thm3A.Thm3RGroupQuotG Y)
     {Δ : Set (Subgroup Y)} (hΔ : TypeRHyp Δ) {K : Subgroup Y} (hK : K ∈ Δ) (hA : ¬ AEmpty Δ K)
     (hgen : omegaGen (aStar Δ K) = ⊤) (hrow : Thm3RowW Δ (⊤ : Subgroup Y)) :
@@ -286,23 +160,6 @@ theorem w_secQuot_iso_of_quot {Y : Type} [Group Y] [Finite Y] (hQ : Thm3A.Thm3RG
     rw [← hmap]
     exact ⟨Thm3Quot.secQuotMapEquiv hN ⊤⟩
   exact ⟨e.trans f⟩
-
-theorem w_mk_inclusion_injective {G : Type} [Group G] [Finite G] {Ht R : Subgroup G} (hRHt : R ≤ Ht)
-    (hR : IsPGroup 2 R) :
-    Function.Injective ((QuotientGroup.mk' (classicalInvolutionOddCore ↥Ht)).comp
-      (Subgroup.inclusion hRHt)) := by
-  rw [injective_iff_map_eq_one]
-  intro a ha
-  have h1 : Subgroup.inclusion hRHt a ∈ classicalInvolutionOddCore ↥Ht :=
-    (QuotientGroup.eq_one_iff _).mp ha
-  obtain ⟨k, hk⟩ := hR a
-  have hodd : Odd (orderOf (Subgroup.inclusion hRHt a)) :=
-    (CFSG.ComponentClassification.OddCore.odd_card ↥Ht).of_dvd_nat
-      (Subgroup.orderOf_dvd_natCard _ h1)
-  have hk' : (Subgroup.inclusion hRHt a) ^ 2 ^ k = 1 := by rw [← map_pow, hk, map_one]
-  have h3 : Subgroup.inclusion hRHt a = 1 :=
-    orderOf_eq_one_iff.mp (eq_one_of_odd_of_dvd_two_pow hodd (orderOf_dvd_of_pow_eq_one hk'))
-  exact Subgroup.inclusion_injective hRHt (by rw [h3, map_one])
 
 end SecAux
 
@@ -336,7 +193,7 @@ theorem w_secQuot_top_iso (hs : WStd K z J zJ H) :
   have hnA : ¬ AEmpty (restrictFamily (CoreAssembly.conjClass K) H) (K.subgroupOf H) :=
     not_aEmpty_iff.mpr ⟨J.subgroupOf H, _, _, aViol_restrict_gen hΩg hKH hJH hs.viol⟩
   exact w_secQuot_iso_of_quot (Thm3A.thm3RGroupQuotG_of_belowG hs.below hlt) hΔ hKΔ hnA
-    (w_omegaGen_aStar_restrict hΩg hs.hH) hs.row
+    (omegaGen_aStar_restrict hΩg hs.hH) hs.row
 
 theorem w_ht_iso (hs : WStd K z J zJ H) :
     Nonempty (SecQuot (firstFactor K) ≃* G192) := by
@@ -364,7 +221,7 @@ theorem w_ht_iso (hs : WStd K z J zJ H) :
     rw [MonoidHom.range_comp, Subgroup.range_subtype, Subgroup.map_top, Subgroup.inclusion_range]
   have hsup : ι.range ⊔ (oddCoreOf (sigmaGen K)).subgroupOf (firstFactor K) = ⊤ := by
     rw [hrange, ← Subgroup.subgroupOf_sup hHle hNle, hHtsup, Subgroup.subgroupOf_self]
-  obtain ⟨e⟩ := w_secQuot_equiv_of_sup ι hι _ hodd hsup
+  obtain ⟨e⟩ := secQuot_equiv_of_sup ι hι _ hodd hsup
   obtain ⟨f⟩ := w_secQuot_top_iso hs
   exact ⟨e.symm.trans f⟩
 
@@ -479,7 +336,7 @@ theorem z_mem_Q (cfg : WCfg K z J zJ H S) : z ∈ wQ K := by
     Subgroup.subset_closure ⟨oddCoreOf_le_self _ hy,
       (oddCoreOf_odd_natCard _).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hy)⟩
   have hzO2 : z ∈ oUpperTwo (firstFactor K) := by
-    have := (oUpperTwo (firstFactor K)).mul_mem (oUpperTwoPrime_le _ haQ) (hOle hO)
+    have := (oUpperTwo (firstFactor K)).mul_mem (ComponentClassification.AS81.oUpper_le' _ haQ) (hOle hO)
     rwa [mul_inv_cancel_left] at this
   exact Subgroup.subset_closure ⟨hzO2, 1, by rw [pow_one, pow_two]; exact hz.sq⟩
 

@@ -12,10 +12,6 @@ namespace CFSG.Quasithin.H11
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {a : ℕ} {h : Nat.card F = 2 ^ (2 * a)}
 
-theorem mem_fixV_zpowers {V : Type*} [CommGroup V] (t : MulAut V) (v : V) :
-    v ∈ fixV (Subgroup.zpowers t) ↔ t v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 theorem tau_fix_iff (h : Nat.card F = 2 ^ (2 * a)) (v : HV F a) :
     tauAut a h v = v ↔ sg a (hm a v 0 1) = hm a v 0 1 := by
   rw [← hm_eq_iff, hm_tauAut]
@@ -39,10 +35,10 @@ theorem tau_fix_iff (h : Nat.card F = 2 ^ (2 * a)) (v : HV F a) :
       ((Kf a : Subfield F) : Set F) × ((Kf a : Subfield F) : Set F) × ((Kf a : Subfield F) : Set F)
     where
   toFun v := (⟨hm a v.1 0 0, (mem_Kf a).mpr (hm_entry a v.1 0 0)⟩,
-    ⟨hm a v.1 0 1, (mem_Kf a).mpr ((tau_fix_iff h v.1).mp ((mem_fixV_zpowers _ _).mp v.2))⟩,
+    ⟨hm a v.1 0 1, (mem_Kf a).mpr ((tau_fix_iff h v.1).mp ((ASVolI.ChH.mem_fixV_zpowers _ _).mp v.2))⟩,
     ⟨hm a v.1 1 1, (mem_Kf a).mpr (hm_entry a v.1 1 1)⟩)
   invFun p := ⟨hermV a h p.1.1 p.2.1.1 p.2.2.1 ((mem_Kf a).mp p.1.2) ((mem_Kf a).mp p.2.2.2),
-    (mem_fixV_zpowers _ _).mpr ((tau_fix_iff h _).mpr (by
+    (ASVolI.ChH.mem_fixV_zpowers _ _).mpr ((tau_fix_iff h _).mpr (by
       simpa [hm_hermV] using (mem_Kf a).mp p.2.1.2))⟩
   left_inv v := by
     apply Subtype.ext

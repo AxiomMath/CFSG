@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3EUniq
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3ESq
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -91,7 +93,7 @@ theorem nrm_mem_centerT {y : D} (hy : y ∈ centerOf (pCoreOf 2 A)) :
       intro h hh
       rw [Set.mem_singleton_iff] at hh
       subst hh
-      exact (mul_eq_of_conj_eq hτ).symm
+      exact (CFSG.commute_of_conj_eq hτ).symm
   refine Subgroup.mem_centralizer_iff.mpr fun t ht => ?_
   exact (Subgroup.mem_centralizer_iff.mp (hle ht) _ (Set.mem_singleton _)).symm
 
@@ -125,7 +127,7 @@ theorem mem_centerT_of_fixed {y : D} (hy : y ∈ centerOf (pCoreOf 2 A))
       intro h hh
       rw [Set.mem_singleton_iff] at hh
       subst hh
-      exact (mul_eq_of_conj_eq hτ).symm
+      exact (CFSG.commute_of_conj_eq hτ).symm
   refine Subgroup.mem_centralizer_iff.mpr fun t ht => ?_
   exact (Subgroup.mem_centralizer_iff.mp (hle ht) _ (Set.mem_singleton _)).symm
 
@@ -167,7 +169,7 @@ theorem mem_V_of_centerQ_involution {y : D} (hy : y ∈ centerOf (pCoreOf 2 A)) 
     g.eq_zpowers_of_centerT_involution hN (g.nrm_sq hy hy2)
   have hzV : Subgroup.zpowers z ≤ V := Subgroup.zpowers_le.mpr c.z_mem_V
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hNz
-  rcases zpow_eq_one_or_self c.hyp.natural.z_sq k with h | h
+  rcases zpow_sq_eq c.hyp.natural.z_sq k with h | h
   · exact hzV (g.mem_zpowers_of_nrm_eq_one hy hy2 (by rw [← hk, h]))
   · have hz₁Q : g.z₁ ∈ centerOf (pCoreOf 2 A) := c.V_le_centerQ g.z₁_mem
     have hc := Zcomm hy hz₁Q

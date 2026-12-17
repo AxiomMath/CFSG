@@ -253,7 +253,7 @@ theorem isCoatom_stabilizer : IsCoatom (MulAction.stabilizer Hvis fDelta) := by
       htop ▸ Subgroup.mem_top _
     rw [mem_stabilizer_fDelta] at hmem
     exact frameRep_one_ne ((tAmb_smul 0).symm.trans hmem)
-  · obtain ⟨g, hgT, hgS⟩ := IsConcreteLE.exists_of_lt hT
+  · obtain ⟨g, hgT, hgS⟩ := exists_mem_notMem_of_lt hT
     rw [mem_stabilizer_fDelta] at hgS
     have hgf : (g : GLV) • twoΩCls ∈ frameDelta :=
       (smul_mem_frameDelta_iff g.2).2 twoΩCls_mem_frameDelta

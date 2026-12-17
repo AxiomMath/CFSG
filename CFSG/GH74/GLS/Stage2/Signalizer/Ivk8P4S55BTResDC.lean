@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.L52TwoPat
 public import CFSG.GH74.GLS.Stage2.Signalizer.Defs
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L20_14Pair
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.GH74.GLS.Stage2.Local.Lemma23
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -15,19 +19,6 @@ open scoped commutatorElement
 section Conj
 
 variable {X : Type*} [Group X]
-
-theorem conjugate_conjugate_eq (H : Subgroup X) (a b : X) :
-    conjugate (conjugate H a) b = conjugate H (a * b) := by
-  unfold conjugate
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem conjugate_eq_of_mem_normalizer {H : Subgroup X} {a : X}
-    (ha : a ∈ normalizer (H : Set X)) : conjugate H a = H := by
-  unfold conjugate
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mp (inv_mem ha)
 
 end Conj
 
@@ -48,10 +39,10 @@ theorem swaps_mul_mul {L₁ L₂ : Subgroup (CentralizerBar z)} {a b c : G}
     rw [← map_mul, ← map_mul]
     rfl
   refine ⟨habc, ?_, ?_⟩
-  · rw [e, ← conjugate_conjugate_eq, ← conjugate_conjugate_eq,
-      conjugate_eq_of_mem_normalizer ha₁, h1, conjugate_eq_of_mem_normalizer hc₂]
-  · rw [e, ← conjugate_conjugate_eq, ← conjugate_conjugate_eq,
-      conjugate_eq_of_mem_normalizer ha₂, h2, conjugate_eq_of_mem_normalizer hc₁]
+  · rw [e, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul,
+      ComponentClassification.UnbalancedLayer.conjugate_eq_of_mem_normalizer ha₁, h1, ComponentClassification.UnbalancedLayer.conjugate_eq_of_mem_normalizer hc₂]
+  · rw [e, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul,
+      ComponentClassification.UnbalancedLayer.conjugate_eq_of_mem_normalizer ha₂, h2, ComponentClassification.UnbalancedLayer.conjugate_eq_of_mem_normalizer hc₁]
 
 theorem LC_normalizes {S : Subgroup G} {q : ℕ} {L₁ L₂ : Subgroup (CentralizerBar z)}
     (hP : Stage1Pair G z S q L₁ L₂) {r : G} (hr : r ∈ LC z) (hrC : r ∈ Cen z) :
@@ -98,13 +89,6 @@ theorem barOf_zpowers {w : G} (hwC : w ∈ Cen z) :
   unfold barOf
   rw [h1, MonoidHom.map_zpowers]
 
-omit [Finite G] in
-theorem mul_self_eq_one_of_isConj {y : G} (hz2 : z * z = 1) (h : IsConj z y) : y * y = 1 := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  rw [← hc]
-  calc c * z * c⁻¹ * (c * z * c⁻¹) = c * (z * z) * c⁻¹ := by group
-    _ = 1 := by rw [hz2]; group
-
 theorem not_mem_LC_of_isConj {S : Subgroup G} {q : ℕ} {L₁ L₂ : Subgroup (CentralizerBar z)}
     {x₀ : G} (hz : IsCentralInvolution z) (hx : TwoClassData G z S L₁ L₂ q x₀) {y : G}
     (hy2 : y * y = 1) (hyz : y ≠ z) (hyc : IsConj z y) : y ∉ LC z := by
@@ -121,30 +105,6 @@ theorem not_mem_LC_of_isConj {S : Subgroup G} {q : ℕ} {L₁ L₂ : Subgroup (C
   obtain ⟨hxy, -⟩ := hx.invol_L y hyL hord hyz
   exact hx.x_nonCentral
     (P27.Psp4Stage1.isCentralInvolution_of_isConj hz (hyc.trans hxy.symm))
-
-omit [Finite G] in
-theorem inv_mul_mem_of_relIndex_two {R S : Subgroup G} (h2 : R.relIndex S = 2) {a b : G}
-    (ha : a ∈ S) (hb : b ∈ S) (haR : a ∉ R) (hbR : b ∉ R) : a⁻¹ * b ∈ R := by
-  have hidx : (R.subgroupOf S).index = 2 := h2
-  have key := (Subgroup.mul_mem_iff_of_index_two hidx (a := (⟨a, ha⟩ : ↥S)⁻¹)
-    (b := ⟨b, hb⟩)).mpr (by
-      constructor
-      · intro h
-        exact absurd (Subgroup.mem_subgroupOf.mp (inv_mem_iff.mp h)) haR
-      · intro h
-        exact absurd (Subgroup.mem_subgroupOf.mp h) hbR)
-  exact Subgroup.mem_subgroupOf.mp key
-
-theorem z_mem_LC {S : Subgroup G} {q : ℕ} {L₁ L₂ : Subgroup (CentralizerBar z)}
-    (hP : Stage1Pair G z S q L₁ L₂) (hz : orderOf z = 2) : z ∈ LC z := by
-  have hc := toBar_z_mem_center z
-  have h1 : toBar z ⟨z, mem_Cen_self z⟩ ∈ generalizedFitting (CentralizerBar z) := by
-    refine CFSG.centralizer_generalizedFitting_le (CentralizerBar z) ?_
-    rw [Subgroup.mem_centralizer_iff]
-    intro f _
-    exact Subgroup.mem_center_iff.mp hc f
-  rw [hP.fitting] at h1
-  exact mem_LC_of_toBar_mem z (mem_Cen_self z) ⟨1, by simpa using hz⟩ h1
 
 theorem swap_criterion {k : Stage12.Kind} {S : Subgroup G} (ctx : Stage2Ctx G z k S)
     (hnt : ¬ TypeOneCase G k) :

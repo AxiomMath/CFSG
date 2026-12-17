@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.N1322.CoreDefs
 import Mathlib.Tactic.LinearCombination
 public import CFSG.RankThree.PartOne.N1322.Mono
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -110,17 +112,6 @@ theorem mono_sq_eq_one {σ : Perm (Fin 3)} {a : Fin 3 → Kˣ} (h : (mono σ a :
 theorem perm_involution_cases : ∀ σ : Perm (Fin 3), σ * σ = 1 →
     σ = 1 ∨ σ = swap 0 1 ∨ σ = swap 0 2 ∨ σ = swap 1 2 := by decide
 
-theorem fin3_cases3 : ∀ i j k : Fin 3, i ≠ j → i ≠ k → j ≠ k → ∀ m : Fin 3,
-    m = i ∨ m = j ∨ m = k := by decide
-
-theorem unit_sq_eq_one {a : Kˣ} (h : a * a = 1) : a = 1 ∨ a = -1 := by
-  have h1 : ((a : K) - 1) * ((a : K) + 1) = 0 := by
-    have : (a : K) * a = 1 := by simpa using congrArg Units.val h
-    linear_combination this
-  rcases mul_eq_zero.mp h1 with h2 | h2
-  · left; exact Units.ext (by simpa [sub_eq_zero] using h2)
-  · right; exact Units.ext (by simpa [add_eq_zero_iff_eq_neg] using h2)
-
 theorem isRefl_swap {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k)
     (hjk : j ≠ k) (hfix : ∀ x, swap i j x = x ↔ x = k) {a : Fin 3 → Kˣ}
     (h : IsRefl (mono (swap i j) a : GL (Fin 3) K)) : a = aU i j (a i) := by
@@ -145,7 +136,7 @@ theorem isRefl_diag (h2 : (2 : K) ≠ 0) {a : Fin 3 → Kˣ}
   have hsq := mono_sq_eq_one h.sq
   have htr := trace_mono_one (K := K) a
   rw [h.trace_eq] at htr
-  have hu : ∀ j, a j = 1 ∨ a j = -1 := fun j => unit_sq_eq_one (by simpa using hsq.2 j)
+  have hu : ∀ j, a j = 1 ∨ a j = -1 := fun j => eq_one_or_eq_neg_one (by simpa using hsq.2 j)
   have h4 : (4 : K) ≠ 0 := by
     have : (4 : K) = 2 * 2 := by norm_num
     rw [this]; exact mul_ne_zero h2 h2

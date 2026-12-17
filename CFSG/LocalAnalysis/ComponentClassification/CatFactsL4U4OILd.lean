@@ -31,7 +31,7 @@ theorem eq_smul_one_of_comm_rowOHom (δ : kˣ) (h2 : (2 : k) ≠ 0)
       (ψ.symm : hermitianSubmodule (δ : k) →ₗ[k] (Fin 4 → k)) ∘ₗ
       (hc : (Fin 4 → k) →ₗ[k] hermitianSubmodule (δ : k)) with hS
   have hSapp : ∀ y, S y = hc.symm (ψ (B *ᵥ ψ.symm (hc y))) := fun y => by
-    simp [hS, Matrix.toLin'_apply]
+    simp [hS, Matrix.toLin'_apply']
   have hrow : ∀ (g : SpecialLinearGroup (Fin 2) (extension (δ : k))) (v : Fin 4 → k),
       (rowOHom δ ψ g : Matrix (Fin 4) (Fin 4) k) *ᵥ v = ψ.symm (rowOAction δ g (ψ v)) :=
     fun g v => linearConjGL_mulVec ψ _ v
@@ -41,11 +41,11 @@ theorem eq_smul_one_of_comm_rowOHom (δ : kˣ) (h2 : (2 : k) ≠ 0)
         (rowOHom δ ψ g : Matrix (Fin 4) (Fin 4) k) * B →
       LinearMap.toMatrix' S * U = U * LinearMap.toMatrix' S := by
     intro g U hU hBg
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     apply LinearMap.ext
     intro x
-    rw [Matrix.toLin'_mul, Matrix.toLin'_mul, LinearMap.comp_apply, LinearMap.comp_apply,
-      Matrix.toLin'_toMatrix', Matrix.toLin'_apply, Matrix.toLin'_apply, ← hU, hSapp, hSapp,
+    rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, LinearMap.comp_apply, LinearMap.comp_apply,
+      LinearMap.mulVecLin_toMatrix', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← hU, hSapp, hSapp,
       LinearEquiv.apply_symm_apply, ← hU]
     congr 1
     set v := ψ.symm (hc x) with hv
@@ -58,10 +58,10 @@ theorem eq_smul_one_of_comm_rowOHom (δ : kˣ) (h2 : (2 : k) ≠ 0)
   have hM := schur_matrix h2 hM1 hMw hMl
   set c := LinearMap.toMatrix' S 0 0 with hc0
   have hSc : ∀ y, S y = c • y := fun y => by
-    rw [← Matrix.toLin'_toMatrix' S, Matrix.toLin'_apply, hM, Matrix.smul_mulVec,
+    rw [← LinearMap.mulVecLin_toMatrix' S, Matrix.mulVecLin_apply, hM, Matrix.smul_mulVec,
       Matrix.one_mulVec]
-  refine ⟨c, Matrix.toLin'.injective (LinearMap.ext fun v => ?_)⟩
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
+  refine ⟨c, Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)⟩
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
   have h1 := hSc (hc.symm (ψ v))
   rw [hSapp, LinearEquiv.apply_symm_apply, LinearEquiv.symm_apply_apply] at h1
   have h2' := congrArg (fun y => ψ.symm (hc y)) h1

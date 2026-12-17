@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8C12Mono
 public import CFSG.Open.StatedDefs
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -84,7 +85,7 @@ theorem IsSgnS.inv {A : GL (Fin 2 ⊕ Fin 2) K}
     have := congrArg (fun σ : Equiv.Perm (Fin 2 ⊕ Fin 2) => σ k) (kpermS_sq g)
     simpa using this
   simp only [hk]
-  exact pm_mul_self (hε k)
+  exact sq_sign (hε k)
 
 variable (K) in
 @[expose] def sgnGroupS : Subgroup (GL (Fin 2 ⊕ Fin 2) K) where
@@ -107,7 +108,7 @@ theorem sgnS_pow_four {A : GL (Fin 2 ⊕ Fin 2) K} (hA : A ∈ sgnGroupS K) : A 
     rw [monoS_mul, mul_one, ← monoS_one_eq]
     congr 1
     funext k
-    exact pm_mul_self (pm_mul (hε _) (hε _))
+    exact sq_sign (pm_mul (hε _) (hε _))
   have e4 : ∀ M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K, M ^ 4 = (M * M) * (M * M) :=
     fun M => by simp only [pow_succ, pow_zero, one_mul, mul_assoc]
   rw [e4, h2, h4]
@@ -123,7 +124,7 @@ theorem isPGroup_sgnGroupS : IsPGroup 2 ↥(sgnGroupS K) := fun A =>
     rw [monoS_mul, kpermS_sq, ← monoS_one_eq]
     congr 1
     funext k
-    exact pm_mul_self (hε _)
+    exact sq_sign (hε _)
   inv_val := by
     have hk : ∀ k, kpermS g (kpermS g k) = k := fun k => by
       have := congrArg (fun σ : Equiv.Perm (Fin 2 ⊕ Fin 2) => σ k) (kpermS_sq g)
@@ -132,7 +133,7 @@ theorem isPGroup_sgnGroupS : IsPGroup 2 ↥(sgnGroupS K) := fun A =>
     congr 1
     funext k
     simp only [hk]
-    exact pm_mul_self (hε k)
+    exact sq_sign (hε k)
 
 theorem monoGLS_mem_sgnGroupS (g : Fin 4) (ε : Fin 2 ⊕ Fin 2 → K)
     (hε : ∀ i, ε i = 1 ∨ ε i = -1) : monoGLS g ε hε ∈ sgnGroupS K := ⟨g, ε, hε, rfl⟩

@@ -3,6 +3,8 @@ module
 public import CFSG.LinearAlgebra.RootGroupSL.Normalizer
 public import CFSG.LinearAlgebra.RootGroupSL.FpfArith
 public import CFSG.LinearAlgebra.RootGroupSL.SLFacts
+import CFSG.Shared.LinearAlgebra.RootGroupSL.Datum
+import CFSG.Shared.LinearAlgebra.RootGroupSL.FpfArith
 
 public section
 
@@ -14,11 +16,6 @@ variable {k E X : Type} [Field k] [Field E] [Algebra k E] [AddCommGroup X] [Modu
 omit [Finite k] [Finite E] [Module.Finite k X] [CharP k 2] in
 private lemma mem_flagW_iff (v : DSpace E X) : v ∈ flagW k E X ↔ v.2 = 0 := by
   rw [flagW, LinearMap.mem_ker]
-  rfl
-
-omit [Finite k] [Finite E] [Module.Finite k X] [CharP k 2] in
-private lemma mem_flagK_iff (v : DSpace E X) : v ∈ flagK k E X ↔ v.2.2 = 0 := by
-  rw [flagK, LinearMap.mem_ker]
   rfl
 
 omit [Finite k] [Finite E] [Module.Finite k X] [CharP k 2] in
@@ -48,17 +45,9 @@ private lemma blockDiag_one_sub_smul_mem_flagW (g : X ≃ₗ[k] X) (b : E ≃ₗ
     (hg : ∀ x : X, g x = c • x) {v : DSpace E X} (hv : v ∈ flagK k E X) :
     blockDiag (1 : E ≃ₗ[k] E) g b v - c • v ∈ flagW k E X := by
   obtain ⟨a, x, e⟩ := v
-  have h2 : e = 0 := (mem_flagK_iff (a, x, e)).mp hv
+  have h2 : e = 0 := (flagK_coord (a, x, e)).mp hv
   rw [mem_flagW_iff, h2]
   simp [blockDiag, LinearEquiv.prodCongr_apply, hg]
-
-omit [Finite k] [Finite E] [CharP k 2] in
-private lemma mulLeftEquiv_symm_apply (u : Eˣ) (x : E) :
-    (mulLeftEquiv k u).symm x = ((u⁻¹ : Eˣ) : E) * x := by
-  apply (mulLeftEquiv k u).injective
-  rw [LinearEquiv.apply_symm_apply, mulLeftEquiv_apply]
-  rw [Units.val_inv_eq_inv_val u]
-  exact (mul_inv_cancel_left₀ (Units.ne_zero u) x).symm
 
 omit [Finite k] [Module.Finite k X] [CharP k 2] in
 private lemma smulOfUnit_apply' (a : kˣ) (x : X) :
@@ -74,13 +63,6 @@ private lemma det_smulOfUnit_eq (a : kˣ) :
     ext x
     rfl
   rw [h, LinearMap.det_smul, map_one, mul_one]
-
-omit [Finite k] [Finite E] [CharP k 2] in
-private lemma det_mulLeftEquiv_eq_norm (u : Eˣ) :
-    ((LinearEquiv.det (mulLeftEquiv k u) : kˣ) : k) = Algebra.norm k (u : E) := by
-  apply det_mulLeft_eq_norm
-  ext x
-  simp [mulLeftEquiv_apply]
 
 omit [Finite k] [CharP k 2] in
 private lemma mapsTo_flagW_flagK_of_semilinear
@@ -116,7 +98,7 @@ private lemma mapsTo_flagW_flagK_of_semilinear
   · intro v hv
     change v ∈ flagK k E X at hv
     change T v ∈ flagK k E X
-    rw [mem_flagK_iff] at hv ⊢
+    rw [flagK_coord] at hv ⊢
     have h1mem : rootElt k X (1 : E) ∈ (rootSL k E X).map α.toMonoidHom := by
       rw [hR]
       exact rootElt_mem_rootSL 1
@@ -209,7 +191,7 @@ private lemma field_form_Kpart
     σ c = c := by
   obtain ⟨x, hx0⟩ := Module.finrank_pos_iff_exists_ne_zero.mp hX
   let v : DSpace E X := ((0 : E), x, (0 : E))
-  have hvK : v ∈ flagK k E X := (mem_flagK_iff _).mpr rfl
+  have hvK : v ∈ flagK k E X := (flagK_coord _).mpr rfl
   have hTin : T.symm v ∈ flagK k E X := hmapKinv hvK
   set w : DSpace E X := h (T.symm v) - c • (T.symm v) with hw_def
   have hwW : w ∈ flagW k E X := hK _ hTin
@@ -277,7 +259,7 @@ private lemma det_blockSL_eq_one (c' : kˣ) (s : Eˣ)
     rw [Units.val_inv_eq_inv_val, Units.val_pow_eq_pow_val]
     change ((LinearEquiv.det (mulLeftEquiv k s⁻¹) : kˣ) : k) =
       ((c' : k) ^ Module.finrank k X)⁻¹
-    rw [det_mulLeftEquiv_eq_norm]
+    rw [det_mulLeftEquiv]
     rw [show ((s⁻¹ : Eˣ) : E) = (s : E)⁻¹ from Units.val_inv_eq_inv_val s,
       Algebra.norm_inv, hnorm]
   rw [map_one, one_mul, hg, hb, mul_inv_cancel]

@@ -3,6 +3,8 @@ module
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.Tactic.LinearCombination
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239InspL33Check
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -167,12 +169,6 @@ theorem rn_ofN (l : Nat) (hl : l < 19683) (h : ndet l = 1) : rn (ofN l h) = l :=
     Matrix.cons_val_fin_one, Matrix.tail_cons, Matrix.head_fin_const, hv]
   exact this
 
-theorem card_subtype_mem {l : List Nat} (h : l.Nodup) : Nat.card {a // a ∈ l} = l.length := by
-  classical
-  have e : {a // a ∈ l} ≃ ↥l.toFinset :=
-    Equiv.subtypeEquivRight fun a => by simp
-  rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe, List.toFinset_card_of_nodup h]
-
 theorem mem_nL {a : Nat} : a ∈ nL ↔ a < 19683 ∧ ndet a = 1 := by
   unfold nL
   rw [List.mem_filter, List.mem_range]
@@ -189,6 +185,6 @@ theorem card_S3 : Nat.card S3 = 5616 := by
       invFun := fun a => ofN a.1 (mem_nL.1 a.2).2
       left_inv := fun x => rn_inj (rn_ofN _ (mem_nL.1 (rn_mem_nL x)).1 _)
       right_inv := fun a => Subtype.ext (rn_ofN _ (mem_nL.1 a.2).1 _) }
-  rw [Nat.card_congr e, card_subtype_mem nL_nodup, nL_length]
+  rw [Nat.card_congr e, OddStandard.HigherRank.YamadaG23.card_mem_list nL_nodup, nL_length]
 
 end CFSG.QuasithinUnique.Vol2Native.L239.L33Insp

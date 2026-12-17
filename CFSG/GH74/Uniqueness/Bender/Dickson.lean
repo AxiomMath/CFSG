@@ -4,6 +4,10 @@ public import CFSG.GH74.Uniqueness.Bender.Linear
 public import CFSG.GH74.Uniqueness.Bender.Embedding
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BenderGroupFactsAlternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public section
 
@@ -18,18 +22,6 @@ theorem IsStronglyEmbedded.normalizer_le [Finite K] {M : Subgroup K} (hM : IsStr
     normalizer (V : Set K) ≤ M := fun _ hg =>
   IsStronglyEmbedded.mem_of_conj_mem hM hVM
     (fun v hv => hVM ((Subgroup.mem_normalizer_iff.mp hg v).mp hv)) hV2 hV
-
-theorem le_normalizer_of_forall_conj_mem {J V : Subgroup K}
-    (hV : ∀ g ∈ J, ∀ v ∈ V, g * v * g⁻¹ ∈ V) : J ≤ normalizer (V : Set K) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro v
-  constructor
-  · intro hv
-    exact hV g hg v hv
-  · intro hv
-    have := hV g⁻¹ (J.inv_mem hg) _ hv
-    simpa [mul_assoc] using this
 
 theorem BenderType.exists_le_borel_of_normal
     [Finite K] {n i e : ℕ} (h : BenderType K n i e)
@@ -50,7 +42,7 @@ theorem BenderType.exists_le_borel_of_normal
   obtain ⟨t, hc⟩ := h.exists_benderCore Q
   refine ⟨Q, ?_⟩
   have hnorm : J ≤ normalizer (V : Set K) := by
-    apply le_normalizer_of_forall_conj_mem
+    apply le_normalizer_of_forall_conj
     intro g hg v hv
     obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hv
     refine Subgroup.mem_map.mpr ⟨⟨g, hg⟩ * x * ⟨g, hg⟩⁻¹, ?_, ?_⟩
@@ -95,7 +87,7 @@ theorem BenderType.exists_le_borel_of_comm_involutions
     exact hx₀1 hx₀V
   have hV2 : IsPGroup 2 V := IsPGroup.to_le Q₀.isPGroup hVQ
   have hnorm : J ≤ normalizer (V : Set K) := by
-    apply le_normalizer_of_forall_conj_mem
+    apply le_normalizer_of_forall_conj
     intro g hg v hv
     induction hv using Subgroup.closure_induction with
     | mem y hy =>
@@ -113,12 +105,6 @@ theorem BenderType.exists_le_borel_of_comm_involutions
     (IsStronglyEmbedded.normalizer_le hc.strong (hVQ.trans (le_borel _)) hV2 hVne)⟩
 
 section Arithmetic
-
-theorem odd_two_pow_sub_one (m : ℕ) (hm : 1 ≤ m) : Odd (2 ^ m - 1) := by
-  have h2 : 2 ∣ 2 ^ m := dvd_pow_self 2 (by omega)
-  have h1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
-  generalize 2 ^ m = a at *
-  exact ⟨(a - 2) / 2, by omega⟩
 
 theorem odd_two_pow_add_one (m : ℕ) (hm : 1 ≤ m) : Odd (2 ^ m + 1) := by
   have h2 : 2 ∣ 2 ^ m := dvd_pow_self 2 (by omega)
@@ -216,7 +202,7 @@ theorem le_normalizer_zpowers_of_card_eq [Finite K] {J : Subgroup K} {x : K} (hx
       omega
     exact Nat.eq_of_mul_eq_mul_left hpos (by linarith)
   have : X.Normal := Subgroup.normal_of_index_eq_two hidx
-  apply le_normalizer_of_forall_conj_mem
+  apply le_normalizer_of_forall_conj
   intro g hg v hv
   have hvJ : v ∈ J := hle hv
   have hvX : (⟨v, hvJ⟩ : J) ∈ X := hv
@@ -227,13 +213,6 @@ end TorusNormalizer
 section Cases
 
 open CFSG.Glauberman.Dickson CFSG.BenderSuzuki.MatrixGroups
-
-theorem A4_involutions_commute :
-    ∀ a b : alternatingGroup (Fin 4), a * a = 1 → b * b = 1 → a * b = b * a := by
-  decide
-
-theorem A4_exists_involution : ∃ a : alternatingGroup (Fin 4), a * a = 1 ∧ a ≠ 1 := by
-  decide
 
 theorem cyclic_cases {J : Subgroup K} (hcyc : IsCyclic J) (hodd : Odd (Nat.card J)) :
     IsPGroup 2 J ∨ (J ≠ ⊥ ∧ IsCyclic J ∧ Odd (Nat.card J)) := by
@@ -260,7 +239,7 @@ theorem BenderType.linear_subgroup_cases
   set J' : Subgroup (PSL2MatrixGroup (GaloisField 2 n)) := J.map e.toMonoidHom with hJ'
   let eJ : J ≃* J' := MulEquiv.subgroupMap e J
   have hcardJ : Nat.card J = Nat.card J' := Nat.card_congr eJ.toEquiv
-  have hodd1 : Odd (2 ^ n - 1) := odd_two_pow_sub_one n (by omega)
+  have hodd1 : Odd (2 ^ n - 1) := k328dpl2_odd_two_pow_sub_one n (by omega)
   have hodd2 : Odd (2 ^ n + 1) := odd_two_pow_add_one n (by omega)
   have hgcd : Nat.gcd (2 ^ n - 1) 2 = 1 := by
     apply Nat.Coprime.symm
@@ -329,7 +308,7 @@ theorem BenderType.linear_subgroup_cases
     · intro x hx y hy hx2 hy2
       have hxJ : (⟨x, hx⟩ : J) * ⟨x, hx⟩ = 1 := Subtype.ext hx2
       have hyJ : (⟨y, hy⟩ : J) * ⟨y, hy⟩ = 1 := Subtype.ext hy2
-      have h1 := A4_involutions_commute (φ ⟨x, hx⟩) (φ ⟨y, hy⟩)
+      have h1 := commute_altFour (φ ⟨x, hx⟩) (φ ⟨y, hy⟩)
         (by rw [← map_mul, hxJ, map_one]) (by rw [← map_mul, hyJ, map_one])
       have h2 : (⟨x, hx⟩ : J) * ⟨y, hy⟩ = ⟨y, hy⟩ * ⟨x, hx⟩ := by
         apply φ.injective

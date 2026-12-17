@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8Base
 public import Mathlib.Tactic.NormNum.Inv
 public import Mathlib.Tactic.NormNum.Pow
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,12 +12,6 @@ namespace CFSG.Quasithin.Fan86
 namespace Sec8P2F
 
 variable {G : Type*} [Group G]
-
-theorem conj_mul {g : G} (hg : g * g = 1) (x y : G) :
-    g * (x * y) * g = (g * x * g) * (g * y * g) := by
-  rw [show (g * x * g) * (g * y * g) = g * x * (g * g) * y * g by simp only [mul_assoc], hg,
-    mul_one]
-  simp only [mul_assoc]
 
 structure FiveRel (a z : Fin 5 → G) (w : G) : Prop where
   sq_a : ∀ i, a i * a i = 1
@@ -55,9 +50,9 @@ theorem comm_pair : a 2 * a 1 * (a 4 * a 3) = (z 3 * z 2 * w) * (a 1 * a 2 * a 3
   have h21 : a 2 * a 1 = (z 0 * z 3) * (a 1 * a 2) := hR.comm_aa 2 1 (by decide)
   have h43 : a 4 * a 3 = (z 2 * z 0) * (a 3 * a 4) := hR.comm_aa 4 3 (by decide)
   have t2 : a 2 * (z 2 * z 0) * a 2 = z 2 * (z 0 * w) := by
-    rw [conj_mul (hR.sq_a 2), hR.conj_same 2, hR.conj_ne 2 0 (by decide)]
+    rw [xi_mul_conj (hR.sq_a 2), hR.conj_same 2, hR.conj_ne 2 0 (by decide)]
   have t1 : a 1 * (z 2 * (z 0 * w)) * a 1 = (z 2 * w) * ((z 0 * w) * w) := by
-    rw [conj_mul (hR.sq_a 1), conj_mul (hR.sq_a 1), hR.conj_ne 1 2 (by decide),
+    rw [xi_mul_conj (hR.sq_a 1), xi_mul_conj (hR.sq_a 1), hR.conj_ne 1 2 (by decide),
       hR.conj_ne 1 0 (by decide), hR.conj_w 1]
   have hs : a 1 * a 2 * (z 2 * z 0) = (z 2 * w) * ((z 0 * w) * w) * (a 1 * a 2) := by
     calc a 1 * a 2 * (z 2 * z 0) = a 1 * (a 2 * (z 2 * z 0) * a 2) * a 2 := by
@@ -80,7 +75,7 @@ theorem comm_pair : a 2 * a 1 * (a 4 * a 3) = (z 3 * z 2 * w) * (a 1 * a 2 * a 3
 theorem conj_c : a 0 * (z 3 * z 2 * w) * a 0 = z 3 * z 2 * w := by
   have hBw : Commute (z 3) w := hR.comm_zw 3
   have hCw : Commute (z 2) w := hR.comm_zw 2
-  rw [conj_mul (hR.sq_a 0), conj_mul (hR.sq_a 0), hR.conj_ne 0 3 (by decide),
+  rw [xi_mul_conj (hR.sq_a 0), xi_mul_conj (hR.sq_a 0), hR.conj_ne 0 3 (by decide),
     hR.conj_ne 0 2 (by decide), hR.conj_w 0]
   calc z 3 * w * (z 2 * w) * w = z 3 * (w * z 2) * (w * w) := by simp only [mul_assoc]
     _ = z 3 * z 2 * w := by
@@ -109,13 +104,13 @@ theorem fcomm_u_eq {a : Fin 5 → G} {z₀ : G} (hz : z₀ * z₀ = 1) (hsq : �
   constructor
   · unfold fcomm
     rw [hinv, hz']
-    have : z₀ * (a 2 * a 1) * z₀ = a 3 * a 4 := by rw [conj_mul hz, h3, h4]
+    have : z₀ * (a 2 * a 1) * z₀ = a 3 * a 4 := by rw [xi_mul_conj hz, h3, h4]
     calc a 1 * a 2 * z₀ * (a 2 * a 1) * z₀ = a 1 * a 2 * (z₀ * (a 2 * a 1) * z₀) := by
           simp only [mul_assoc]
       _ = a 1 * a 2 * a 3 * a 4 := by rw [this]; simp only [mul_assoc]
   · unfold fcomm
     rw [inv_inv, hinv, hz']
-    have : z₀ * (a 1 * a 2) * z₀ = a 4 * a 3 := by rw [conj_mul hz, h4, h3]
+    have : z₀ * (a 1 * a 2) * z₀ = a 4 * a 3 := by rw [xi_mul_conj hz, h4, h3]
     calc a 2 * a 1 * z₀ * (a 1 * a 2) * z₀ = a 2 * a 1 * (z₀ * (a 1 * a 2) * z₀) := by
           simp only [mul_assoc]
       _ = a 2 * a 1 * (a 4 * a 3) := by rw [this]

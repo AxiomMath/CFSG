@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28OmSpec
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28LocalSylow
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Nat.Init
 
 set_option linter.unusedSectionVars false
 
@@ -18,21 +20,15 @@ theorem neg_mat (A : Matrix (Fin 6) (Fin 6) GF8) : -A = A := by
   ext i j
   rfl
 
-theorem add_self_mat (A : Matrix (Fin 6) (Fin 6) GF8) : A + A = 0 := by
-  have h : ∀ a : GF8, a + a = 0 := by decide
-  ext i j
-  simp only [Matrix.add_apply, Matrix.zero_apply]
-  exact h _
-
 theorem getElem!_invDiag (u : Array ℕ) {t : ℕ} (ht : t < 36) :
     (invDiag u)[t]! = if t % 7 = 0 then u[t]! ^^^ 1 else u[t]! := by
-  rw [invDiag, getElem!_ofFn_nat' _ ht]
+  rw [invDiag, getElem!_ofFn_lt _ ht]
 
 theorem valid_invDiag {u : Array ℕ} (hu : Valid u) : Valid (invDiag u) := by
   refine ⟨by simp [invDiag], fun t ht => ?_⟩
   rw [getElem!_invDiag u ht]
   split_ifs
-  · exact xor_lt8' (hu.2 t ht) (by norm_num)
+  · exact xor_lt8 (hu.2 t ht) (by norm_num)
   · exact hu.2 t ht
 
 theorem decode_invDiag {u : Array ℕ} (hu : Valid u) : decode (invDiag u) = decode u + 1 := by
@@ -52,7 +48,7 @@ theorem decode_invDiag {u : Array ℕ} (hu : Valid u) : decode (invDiag u) = dec
       omega
   by_cases h : i = j
   · have h7 : (6 * i.val + j.val) % 7 = 0 := hdiag.mpr h
-    rw [ite_eq_left h7, ite_eq_left h, ofNat'_xor' (hu.2 _ hlt) (by norm_num)]
+    rw [ite_eq_left h7, ite_eq_left h, Sp48.ofNat_xor (hu.2 _ hlt) (by norm_num)]
     rfl
   · have h7 : ¬ (6 * i.val + j.val) % 7 = 0 := fun h7 => h (hdiag.mp h7)
     rw [ite_eq_right h7, ite_eq_right h]
@@ -104,13 +100,13 @@ theorem rho_inv_mul (g : adjointGroup .G2 K) : M.rho g⁻¹ * M.rho g = 1 := by
 theorem quad_rho_zE (hq : quadOK tzc = true) :
     M.rho (zE M) * M.rho (zE M) + M.rho (zE M) + 1 = 0 := by
   have h := quadOK_spec hq
-  rw [rho_zE, ← decode_mulCode valid_tzc valid_tzc, ← decode_idCode]
+  rw [rho_zE, ← decode_mulCode Certificates.Kernel.CertF8.valid_tzc Certificates.Kernel.CertF8.valid_tzc, ← decode_idCode]
   ext i j
   have hlt : 6 * i.val + j.val < 36 := by omega
-  have hv := valid_mulCode valid_tzc valid_tzc
+  have hv := valid_mulCode Certificates.Kernel.CertF8.valid_tzc Certificates.Kernel.CertF8.valid_tzc
   simp only [decode, Matrix.of_apply, Matrix.add_apply, Matrix.zero_apply]
-  rw [← ofNat'_xor' (hv.2 _ hlt) (valid_tzc.2 _ hlt), ← ofNat'_xor' (by
-    exact xor_lt8' (hv.2 _ hlt) (valid_tzc.2 _ hlt)) (valid_idCode.2 _ hlt), h _ hlt]
+  rw [← Sp48.ofNat_xor (hv.2 _ hlt) (Certificates.Kernel.CertF8.valid_tzc.2 _ hlt), ← Sp48.ofNat_xor (by
+    exact xor_lt8 (hv.2 _ hlt) (Certificates.Kernel.CertF8.valid_tzc.2 _ hlt)) (valid_idCode.2 _ hlt), h _ hlt]
   rfl
 
 theorem conj_quad_aux {R : Type*} [Ring R] (X Xi Z : R) (h1 : Xi * X = 1) (h2 : X * Xi = 1) :

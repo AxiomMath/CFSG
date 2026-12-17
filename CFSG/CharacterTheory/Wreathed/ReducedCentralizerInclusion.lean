@@ -29,20 +29,6 @@ theorem oddCore_map_of_surjective [Finite G] [Finite H]
     rw [← hmap]
     exact Subgroup.map_mono hPle
 
-theorem oddCore_comap_of_surjective [Finite G] [Finite H]
-    (phi : G →* H) (hphi : Function.Surjective phi)
-    (hker : Odd (Nat.card phi.ker)) :
-    (CFSG.oddCore H).comap phi = CFSG.oddCore G := by
-  apply le_antisymm
-  · apply le_sSup
-    exact ⟨Subgroup.Normal.comap inferInstance phi,
-      CyclicOddScalarQuotient.comap_odd_card phi hphi hker _
-        (CFSG.ComponentClassification.OddCore.odd_card H)⟩
-  · intro g hg
-    change phi g ∈ CFSG.oddCore H
-    rw [← oddCore_map_of_surjective phi hphi hker]
-    exact Subgroup.mem_map_of_mem phi hg
-
 @[expose] def reducedSurjectionEquiv [Finite G] [Finite H]
     (phi : G →* H) (hphi : Function.Surjective phi)
     (hker : Odd (Nat.card phi.ker)) :
@@ -55,7 +41,7 @@ theorem oddCore_comap_of_surjective [Finite G] [Finite H]
     change ((phi g : H) : H ⧸ CFSG.oddCore H) = 1 ↔ g ∈ CFSG.oddCore G
     rw [QuotientGroup.eq_one_iff]
     change g ∈ (CFSG.oddCore H).comap phi ↔ g ∈ CFSG.oddCore G
-    rw [oddCore_comap_of_surjective phi hphi hker]
+    rw [OddStandard.SmallF3.Omega.comap_oddCore_eq phi hphi hker]
   exact (QuotientGroup.quotientMulEquivOfEq hk.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective f hf)
 
@@ -143,19 +129,6 @@ theorem reducedNormalInclusion_odd_index [Finite H]
     Odd (reducedNormalInclusion phi hphi hnormal).range.index := by
   rw [reducedNormalInclusion_range]
   exact hindex.of_dvd_nat (Subgroup.index_map_dvd phi.range (QuotientGroup.mk'_surjective _))
-
-theorem involution_mem_normal_of_odd_index
-    (L : Subgroup H) [L.Normal] (hindex : Odd L.index) (t : H)
-    (ht : orderOf t = 2) : t ∈ L := by
-  let q := QuotientGroup.mk' L
-  have hqodd : Odd (Nat.card (H ⧸ L)) := by
-    simpa only [Subgroup.index_eq_card] using hindex
-  have ht2 : t ^ 2 = 1 := ht ▸ pow_orderOf_eq_one t
-  have hqt2 : q t ^ 2 = 1 := by rw [← map_pow, ht2, map_one]
-  have hqt1 : q t = 1 :=
-    (OddNormalQuotientInvolutions.odd_power_eq (q t) hqt2 hqodd).symm.trans
-      (pow_card_eq_one' (x := q t))
-  exact (QuotientGroup.eq_one_iff t).mp hqt1
 
 @[expose] def centralizerInclusion (L : Subgroup H) (t : H) (htL : t ∈ L) :
     Subgroup.centralizer ({(⟨t, htL⟩ : L)} : Set L) →*

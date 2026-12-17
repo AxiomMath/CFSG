@@ -8,8 +8,9 @@ public import CFSG.LieType.Universal.Spin.Twisted.Datum
 public import CFSG.LieType.Universal.SpinOmega.Kernel
 public import CFSG.LieType.Universal.SpinOmega.Range
 public import CFSG.Open.MatrixModelCore
-public import CFSG.LieType.Universal.Spin.Roots
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -18,35 +19,6 @@ namespace CFSG.StandardType.ClassicalPosition
 open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.Assembly.LowTwoRank CFSG.StandardType
 
-private lemma cpOm_polar_eq_dot {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (Q : QuadraticForm F (ι → F)) (x y : ι → F) :
-    QuadraticMap.polar Q x y =
-      dotProduct x ((LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)).mulVec y) := by
-  have h1 : (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)) =
-      LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Q) := rfl
-  rw [h1]
-  rw [← Matrix.toBilin'_apply' (LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Q)) x y,
-    Matrix.toBilin'_toMatrix', QuadraticMap.polarBilin_apply_apply]
-
-private lemma cpOm_dotProduct_mulVec_transpose {ι F : Type} [Fintype ι] [CommSemiring F]
-    (M : Matrix ι ι F) (x y : ι → F) :
-    dotProduct (M.mulVec x) y = dotProduct x (M.transpose.mulVec y) := by
-  exact ((Matrix.dotProduct_mulVec x M.transpose y).trans
-    (by rw [Matrix.vecMul_transpose])).symm
-
-private lemma cpOm_formAdj_id {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (G a : Matrix ι ι F) : formAdj (RingHom.id F) G a = G⁻¹ * a.transpose * G := by
-  unfold formAdj
-  rw [show a.map (⇑(RingHom.id F)) = a from by ext i j; rfl]
-
-private lemma cpOm_formAdj_mulVec {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {G a : Matrix ι ι F} (hG : IsUnit G.det) (y : ι → F) :
-    G.mulVec ((formAdj (RingHom.id F) G a).mulVec y) = a.transpose.mulVec (G.mulVec y) := by
-  have hmat : G * (G⁻¹ * a.transpose * G) = a.transpose * G := by
-    rw [← Matrix.mul_assoc G (G⁻¹ * a.transpose) G,
-      ← Matrix.mul_assoc G G⁻¹ a.transpose, Matrix.mul_nonsing_inv G hG, Matrix.one_mul]
-  rw [cpOm_formAdj_id, Matrix.mulVec_mulVec, hmat, Matrix.mulVec_mulVec]
-
 private lemma cpOm_formAdj_apply {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     (Q : QuadraticForm F (ι → F))
     (hG : IsUnit (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)).det)
@@ -54,40 +26,10 @@ private lemma cpOm_formAdj_apply {ι F : Type} [Fintype ι] [DecidableEq ι] [Fi
     QuadraticMap.polar Q (a.mulVec x) y =
       QuadraticMap.polar Q x ((formAdj (RingHom.id F)
         (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)) a).mulVec y) := by
-  rw [cpOm_polar_eq_dot Q, cpOm_polar_eq_dot Q,
-    cpOm_dotProduct_mulVec_transpose a x
+  rw [nbrpom_polar_eq_dot Q, nbrpom_polar_eq_dot Q,
+    nbrpom_dotProduct_mulVec_transpose a x
       ((LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)).mulVec y),
     cpOm_formAdj_mulVec hG y]
-
-private lemma cpOm_isUnit_det {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (Q : QuadraticForm F (ι → F))
-    (hnd : (QuadraticMap.polarBilin Q).Nondegenerate) :
-    IsUnit (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)).det := by
-  have h1 : (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)) =
-      LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Q) := rfl
-  rw [h1]
-  exact isUnit_iff_ne_zero.mpr (Matrix.nondegenerate_iff_det_ne_zero.mp
-    ((LinearMap.BilinForm.nondegenerate_toMatrix'_iff).mpr hnd))
-
-private lemma cpOm_isometry_of_quad {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (Q : QuadraticForm F (ι → F)) (M : Matrix ι ι F)
-    (hM : ∀ x : ι → F, Q (M.mulVec x) = Q x) :
-    M.transpose * LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q) * M =
-      LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q) := by
-  have hpol : ∀ x y, QuadraticMap.polar Q (M.mulVec x) (M.mulVec y) =
-      QuadraticMap.polar Q x y := by
-    intro x y
-    rw [QuadraticMap.polar, QuadraticMap.polar, ← Matrix.mulVec_add, hM (x + y), hM x, hM y]
-  apply (LinearEquiv.injective Matrix.toBilin')
-  apply LinearMap.ext
-  intro x
-  apply LinearMap.ext
-  intro y
-  rw [Matrix.toBilin'_apply', Matrix.toBilin'_apply']
-  rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
-    Matrix.vecMul_transpose, ← cpOm_polar_eq_dot Q (M.mulVec x) (M.mulVec y),
-    ← cpOm_polar_eq_dot Q x y]
-  exact hpol x y
 
 private lemma cpOm_blk_mul_inv {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     (a : GL ι F) (ε : Matrix ι ι F) (hε : IsIdempotentElem ε)
@@ -166,7 +108,7 @@ private lemma cpOm_quad_blk {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F
       LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q) := by
     rw [show (a : Matrix ι ι F).map (RingHom.id F) = (a : Matrix ι ι F) from by
       ext i j; rfl]
-    exact cpOm_isometry_of_quad Q (a : Matrix ι ι F) ha
+    exact TableC.og_isometry_of_quad Q (a : Matrix ι ι F) ha
   have hAdj : formAdj (RingHom.id F)
       (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)) (a : Matrix ι ι F) =
       ((a⁻¹ : GL ι F) : Matrix ι ι F) :=
@@ -245,7 +187,7 @@ theorem exists_isComponentOf_glBlockCentralizer_POmegaMinus (n : ℕ) {F : Type}
   let G := LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)
   let A := Algebra.adjoin F (Units.val '' S)
   have hG : IsUnit G.det :=
-    cpOm_isUnit_det Q (Spin.nondegenerate_polarBilin_quadMinus_of_finite n F hirr)
+    polarGram_isUnit_det Q (Spin.nondegenerate_polarBilin_quadMinus_of_finite n F hirr)
   have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
   have hker : (Spin.spinMatrix Q).ker = ⊥ :=
     Spin.ker_spinMatrix_quadMinus_eq_bot hirr h2

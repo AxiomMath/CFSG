@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.DW3Split
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -20,9 +23,6 @@ open scoped Pointwise
         exact Subsingleton.elim _ _
       obtain ⟨y, hy⟩ := MonoidHom.mem_range.mp hg
       exact ⟨y, hy⟩⟩
-
-theorem card_sl32 : Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [Nat.card_congr slEquivGL.toEquiv, card_GL_three]
 
 abbrev dihElt (p : Fin 2 × Fin 4) : GL (Fin 3) (ZMod 2) :=
   sU ^ (p.1 : ℕ) * (sU * tU) ^ (p.2 : ℕ)
@@ -71,7 +71,7 @@ theorem dih_isPGroup : IsPGroup 2 dih := by
 
 theorem dih_index_not_dvd : ¬ 2 ∣ dih.index := by
   have h := Subgroup.index_mul_card (H := dih)
-  rw [card_dih, card_GL_three] at h
+  rw [card_dih, card_GL_three_two] at h
   omega
 
 theorem gl32_card_ne_eight (E : Subgroup (GL (Fin 3) (ZMod 2))) (hE : IsElemAbelian 2 E) :
@@ -88,7 +88,7 @@ theorem gl32_card_ne_eight (E : Subgroup (GL (Fin 3) (ZMod 2))) (hE : IsElemAbel
   have hQcard : Nat.card Q = 8 := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 Q.isPGroup
     have hmul := Subgroup.card_mul_index (H := (Q : Subgroup (GL (Fin 3) (ZMod 2))))
-    rw [card_GL_three, hn] at hmul
+    rw [card_GL_three_two, hn] at hmul
     have hle : Nat.card E ≤ Nat.card Q := Subgroup.card_le_of_le hEQ
     rw [h8, hn] at hle
     have hn3 : n ≤ 3 := by
@@ -121,7 +121,7 @@ theorem sl32_card_le_four (R : Subgroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod
   have hRp : IsPGroup 2 R := fun g => ⟨1, Subtype.ext (by simpa using hR.2 g g.2)⟩
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hRp
   have hdvd : Nat.card R ∣ 168 := by
-    rw [← card_sl32]
+    rw [← E9P2.FinL3.card_sl3]
     exact Subgroup.card_subgroup_dvd_card R
   have hle3 : n ≤ 3 := by
     by_contra h

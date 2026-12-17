@@ -3,6 +3,7 @@ module
 public import CFSG.Walter.W67.Section6.Core62E
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.NormalRankTwo
 public import CFSG.Walter.W67.Section6.Core62D
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -155,7 +156,7 @@ theorem exists_U (hS : IsPGroup r S) (hPS : P₀ ⊔ P₁ ≤ S)
     rw [hU, Subgroup.card_map_of_injective S.subtype_injective, hU'c]
   have hSU : S ≤ Subgroup.normalizer (U : Set G) := by
     intro s hs
-    apply JT.mem_normalizer_of_conj_mem
+    apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
     rintro _ ⟨u, hu, rfl⟩
     exact ⟨⟨s, hs⟩ * u * ⟨s, hs⟩⁻¹, hU'n.conj_mem u hu ⟨s, hs⟩, rfl⟩
   have hcomm : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := by

@@ -48,6 +48,7 @@ public import Certificates.Certificate121
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -81,7 +82,7 @@ theorem e7_fund_class (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) :
         isRoot_thetaE7)
   have hRθF : stdRankOne D₇ thetaE7 ∈ fundamentalSubgroups .E7 D₇ :=
     ⟨1, thetaE7, Or.inl hθ, (conjSub_one _).symm⟩
-  exact ⟨hsingle, hRθF, fun R hR => le_antisymm (commutator_self_le R)
+  exact ⟨hsingle, hRθF, fun R hR => le_antisymm (sd_commutator_self_le R)
     (fundPerfect_core .E7 0 p f hp2 trivial hadm (by omega) R hR)⟩
 
 theorem no_central_fund (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {R : Subgroup M₇}
@@ -98,7 +99,7 @@ theorem no_central_fund (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {R : Subgroup M₇}
   have h0 : rankOne (D₇).rootGroup (0 : Fin 7) ∈ fundamentalSubgroups .E7 D₇ :=
     rankOne_mem_fundamental _ (hl a0 trivial)
   obtain ⟨g, hg⟩ := hsingle _ h0 R hR
-  have hW' := linearBlockStandardPair_map_conj hW g
+  have hW' := StandardType.ggLinearBlockPair_map_conj hW g
   rw [hg] at hr
   exact (eq_one_of_mem_center_of_stdPair hW').1 r hr hrc
 

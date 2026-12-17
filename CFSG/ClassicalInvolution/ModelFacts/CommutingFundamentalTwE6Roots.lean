@@ -14,8 +14,6 @@ public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalIsogeny
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Chain
 public import CFSG.ClassicalInvolution.ModelFacts.FundPerfectMain
 public import CFSG.ClassicalInvolution.Models.LinearFrames.Frame
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.Models.UnitaryPairs.Pairs
 public import CFSG.LieType.Chevalley.OddE7AllInvolutionComponents
 public import CFSG.LieType.Ree.SmallReeModelSchreier

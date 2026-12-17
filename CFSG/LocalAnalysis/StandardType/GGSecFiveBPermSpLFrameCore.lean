@@ -17,6 +17,7 @@ import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
 import CFSG.LocalAnalysis.StandardType.GGSecFiveBPermSpLFrameAlign
 import CFSG.LocalAnalysis.StandardType.GGSecFiveBPermSpLFrameSplit
 public import CFSG.LocalAnalysis.StandardType.GGTypeAFarPerm
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -27,56 +28,6 @@ open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LieType.Universal
 
 namespace LFrameCore
 
-private theorem lfc_exists_perm_of_mem_aPermutationFull {n p : ℕ}
-    {a : MulAut (Fin n → Multiplicative (ZMod p))} (ha : a ∈ aPermutationFull n p) :
-    ∃ τ : Equiv.Perm (Fin n), a = SpCoord.permAut τ := by
-  induction ha using Subgroup.closure_induction with
-  | mem a ha =>
-    obtain ⟨i, j, -, rfl⟩ := ha
-    exact ⟨Equiv.swap i j, rfl⟩
-  | one => exact ⟨1, by ext f k; rfl⟩
-  | mul a b _ _ iha ihb =>
-    obtain ⟨σ, rfl⟩ := iha
-    obtain ⟨τ, rfl⟩ := ihb
-    exact ⟨σ * τ, by ext f k; rfl⟩
-  | inv a _ iha =>
-    obtain ⟨σ, rfl⟩ := iha
-    exact ⟨σ⁻¹, by ext f k; rfl⟩
-
-private theorem lfc_ggAutomizer_fix {G : Type} [Group G] {Bs X : Subgroup G} {a : MulAut ↥Bs}
-    (ha : a ∈ ggAutomizer X Bs) (c : ↥Bs) (hc : (c : G) ∈ Subgroup.centralizer (X : Set G)) :
-    a c = c := by
-  have hle : ggAutomizer X Bs ≤ MulAction.stabilizer (MulAut ↥Bs) c := by
-    refine (Subgroup.closure_le _).2 ?_
-    rintro a ⟨g, hgX, -, hg⟩
-    rw [SetLike.mem_coe, MulAction.mem_stabilizer_iff, MulAut.smul_def]
-    apply Subtype.ext
-    rw [hg c, Subgroup.mem_centralizer_iff.mp hc g hgX, mul_inv_cancel_right]
-  exact MulAction.mem_stabilizer_iff.mp (hle ha)
-
-private theorem lfc_eta_const {G : Type} [Group G] {p : ℕ} {Bs X : Subgroup G} {n : ℕ}
-    (eta : ↥Bs ≃* (Fin n → Multiplicative (ZMod p)))
-    (hA : (ggAutomizer X Bs).map (MulAut.congr eta).toMonoidHom = aPermutationFull n p)
-    (c : ↥Bs) (hc : (c : G) ∈ Subgroup.centralizer (X : Set G)) (k k' : Fin n) :
-    eta c k = eta c k' := by
-  by_cases hkk : k = k'
-  · rw [hkk]
-  have hmem : SpCoord.permAut (p := p) (Equiv.swap k k') ∈ aPermutationFull n p :=
-    Subgroup.subset_closure ⟨k, k', hkk, rfl⟩
-  rw [← hA] at hmem
-  obtain ⟨a, ha, hae⟩ := Subgroup.mem_map.mp hmem
-  have h1 : (MulAut.congr eta a) (eta c) = eta c := by
-    change eta (a (eta.symm (eta c))) = eta c
-    rw [MulEquiv.symm_apply_apply, lfc_ggAutomizer_fix ha c hc]
-  have h3 : SpCoord.permAut (p := p) (Equiv.swap k k') (eta c) = eta c := by
-    have h4 := congrArg (fun φ : MulAut _ => φ (eta c)) hae
-    rw [← h4]
-    exact h1
-  have h2 := congrFun h3 k
-  rw [SpCoord.permAut_apply, Function.comp_apply, Equiv.Perm.inv_def, Equiv.symm_swap,
-    Equiv.swap_apply_left] at h2
-  exact h2.symm
-
 section Log
 
 variable {F : Type} [Field F] {p : ℕ} [NeZero p] {ζ : Fˣ} (hζ : IsPrimitiveRoot ζ p)
@@ -86,11 +37,6 @@ private noncomputable def lfcExp (a : ZMod p) : Fˣ :=
 
 private noncomputable def lfcLog (z : Fˣ) : ZMod p :=
   if hz : z ∈ Subgroup.zpowers ζ then hζ.zmodEquivZPowers.symm (Additive.ofMul ⟨z, hz⟩) else 0
-
-include hζ in
-private theorem lfc_mem_zpowers {z : Fˣ} (hz : z ^ p = 1) : z ∈ Subgroup.zpowers ζ := by
-  rw [hζ.zpowers_eq]
-  exact (mem_rootsOfUnity p z).mpr hz
 
 omit [NeZero p] in
 private theorem lfcExp_add (a b : ZMod p) : lfcExp hζ (a + b) = lfcExp hζ a * lfcExp hζ b := by
@@ -140,19 +86,6 @@ private theorem lfcLog_one : lfcLog hζ (1 : Fˣ) = 0 := by
 
 end Log
 
-private theorem lfc_ker_comp_conj {K G : Type*} [Group K] [Group G] {ψ : K →* G}
-    (hker : ψ.ker ≤ Subgroup.center K) (u : K) :
-    (ψ.comp (MulAut.conj u).toMonoidHom).ker ≤ Subgroup.center K := by
-  intro z hz
-  have hc := hker (show ψ (u * z * u⁻¹) = 1 from hz)
-  have hmem := Subgroup.Normal.conj_mem (u * z * u⁻¹) hc u⁻¹
-  simpa [mul_assoc] using hmem
-
-private theorem lfc_range_comp_conj {K G : Type*} [Group K] [Group G] (ψ : K →* G) (u : K) :
-    (ψ.comp (MulAut.conj u).toMonoidHom).range = ψ.range := by
-  rw [MonoidHom.range_comp, MonoidHom.range_eq_top.mpr (MulAut.conj u).surjective,
-    Subgroup.map_top]
-
 end LFrameCore
 
 section Certs
@@ -195,7 +128,7 @@ theorem exists_lFrame_of_innerDiagOn (hMp : GGInnerDiagMpInput) {G : Type} [Grou
       show 2 ≤ m
       omega
     have hmk := hMp G .PSL (m + 1) f ψu hadm hrk hker X hrange _ hmark
-    exact largeEvenMarking_elim_const
+    exact GGDichotomy.marking_elim_const
       (Q := ∀ b ∈ Bs, GGPsiInnerDiag (ggU .PSL (m + 1) f).D ψu b)
       (largeEvenMarking_mono (fun _ _ _ _ _ _ h b hb => h.2 b (h.1.1 hb) (h.1.2 b hb)) hmk)
   have hinn : ∀ b ∈ Bs, ∃ A : GL (Fin (m + 1)) F, (b, A) ∈ LinFusion.ggInducedPairs ψ :=
@@ -265,7 +198,7 @@ theorem exists_lFrame_of_innerDiagOn (hMp : GGInnerDiagMpInput) {G : Type} [Grou
       hcent (Ev v) ⟨lfcExp hζ s, fun k => by rw [← hs k, hM, lfcExp_lfcLog hζ (hδp _ k)]⟩
     refine ⟨v ⟨0, by omega⟩, fun k => ?_⟩
     rw [← hEta_Ev v k, ← hEta_Ev v ⟨0, by omega⟩,
-      lfc_eta_const eta hA (Ev v) hc k ⟨0, by omega⟩]
+      LFrameCore.lfc_eta_const eta hA (Ev v) hc k ⟨0, by omega⟩]
   have hsurj : ∀ y : Fin (m + 1) → ZMod p, ∃ v s, ∀ k, y k = M v k + s := by
     intro y
     obtain ⟨b, c, hbc⟩ := hfull (fun k => lfcExp hζ (y k)) (fun k => lfcExp_pow hζ (y k))
@@ -291,7 +224,7 @@ theorem exists_lFrame_of_innerDiagOn (hMp : GGInnerDiagMpInput) {G : Type} [Grou
         aPermutationFull (m + 1) p := by
       rw [← hA]
       exact Subgroup.mem_map_of_mem _ hα
-    obtain ⟨τ, hτ⟩ := lfc_exists_perm_of_mem_aPermutationFull hmem
+    obtain ⟨τ, hτ⟩ := ulf_exists_perm_of_mem_aPermutationFull hmem
     refine ⟨τ, fun v => ?_⟩
     have hconj : Ev (v ∘ τ.symm) = ggConjAut Bs (hnorm w) (Ev v) := by
       apply eta.injective

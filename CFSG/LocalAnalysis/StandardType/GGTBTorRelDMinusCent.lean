@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSem
 public import CFSG.Quasithin.Vol2.KGFactC31LieSylEig
 public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -57,7 +58,7 @@ theorem coe_torusGL_eq_diagonal (x : Fin m → Kˣ) :
         | Sum.inl (Sum.inl i) => (x i : K)
         | Sum.inl (Sum.inr i) => ((x i)⁻¹ : K)
         | Sum.inr _ => 1) := by
-  rw [torusGL_apply, coe_blockInl, TauCeti.diagGL_coe,
+  rw [torusGL_apply, coe_blockInl, Matrix.GeneralLinearGroup.coe_diagonal_apply,
     show (1 : Matrix (Fin 2) (Fin 2) K) = Matrix.diagonal (fun _ => 1) from
       Matrix.diagonal_one.symm,
     Matrix.fromBlocks_diagonal]
@@ -139,11 +140,6 @@ theorem eq_one_of_isometry_pow_card_sub_one_eq_one {h : GL (Fin 2) K}
   exact orderOf_eq_one_iff.mp horder
 
 @[expose] def pairOf : Fin m ⊕ Fin m → Fin m := Sum.elim (fun i => i) (fun i => i)
-
-omit [Finite K] [CharP K 2] [Fact (Nat.Prime p)] in
-theorem zeta_pow_eq_one {ζ : Kˣ} (hζ : orderOf ζ = p) : ζ ^ p = 1 := by
-  rw [← hζ]
-  exact pow_orderOf_eq_one ζ
 
 omit [Finite K] [CharP K 2] in
 theorem zeta_ne_one {ζ : Kˣ} (hζ : orderOf ζ = p) : ζ ≠ 1 := by
@@ -399,7 +395,7 @@ omit [Finite K] [CharP K 2] in
 theorem coe_torusGL_fromBlocks (x : Fin m → Kˣ) :
     ((torusGL K m x : GL (LargeEvenMinusIdx m) K) :
       Matrix (LargeEvenMinusIdx m) (LargeEvenMinusIdx m) K) =
-      Matrix.fromBlocks (TauCeti.diagGL (pairedUnits x) :
+      Matrix.fromBlocks (Matrix.GeneralLinearGroup.diagonal (pairedUnits x) :
         Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) 0 0 1 := by
   rw [torusGL_apply, coe_blockInl]
 
@@ -606,8 +602,8 @@ theorem centralizer_primeTorusGL {b c : K} {ζ : Kˣ} (hp2 : p ≠ 2) (hζ : ord
   let h : GL (Fin 2) K := unitOfInvertible hmat
   have hcoe : ((h : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) = hmat := rfl
   have hD : (Matrix.diagonal (Sum.elim a d) :
-      Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) = TauCeti.diagGL (pairedUnits x) := by
-    rw [TauCeti.diagGL_coe]
+      Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) = Matrix.GeneralLinearGroup.diagonal (pairedUnits x) := by
+    rw [Matrix.GeneralLinearGroup.coe_diagonal_apply]
     congr 1
     funext w
     rcases w with i | i

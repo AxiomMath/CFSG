@@ -43,7 +43,7 @@ theorem tFrame_cent (h3 : 3 ∣ 2 ^ n + 1) {g : ModGL Tag.E6 Ω} (hL : IsLang Fr
         ⟨g * rootDiagUnit Tag.E6 (zetaVec ζ hζ v) * g⁻¹, hx⟩
       have hr_conj : rgrpConjAut hn hK σ hσ Fr hFr z r = r := by
         rw [← hxeq]; exact hr v hv
-      have hb := rgrpConjAut_baseChangeGL hn hK σ hσ Fr hFr z r
+      have hb := baseChange_rgrpConjAut hn hK σ hσ Fr hFr z r
       have hbase_eq : baseChangeGL (τ := Tag.E6) (algebraMap K Ω)
           (rgrpConjAut hn hK σ hσ Fr hFr z r).1 = r' := by
         rw [show (rgrpConjAut hn hK σ hσ Fr hFr z r).1 = r.1 from congrArg Subtype.val hr_conj]

@@ -466,7 +466,7 @@ private theorem sepK_parts {D zB RB v k P SI : Nat} {zs : List Nat} {terms : Lis
     Nat.eq_of_beq_eq_true hPK, Nat.eq_of_beq_eq_true htl, fun i hi => ?_,
     Nat.eq_of_beq_eq_true hSI⟩
   · have e : (v >>> k) &&& 1 = 1 := Nat.eq_of_beq_eq_true hvk
-    rw [CFSG.KC.J4Q.and_one_bit] at e
+    rw [KC.CTIBq.Aux.shr_and_one] at e
     by_contra hb
     rw [ite_eq_right hb] at e
     exact absurd e (by decide)

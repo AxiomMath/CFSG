@@ -10,6 +10,7 @@ public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.RankThree.PartTwo.KFacts.KSL3PiOrder3TypeC
 public import CFSG.RankThree.PartTwo.Sec4.Statements
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -79,7 +80,7 @@ theorem eq_one_of_commute_of_pow_two_pow (hK : PiField π 2 f K) (hq : ModThree 
       rw [zero_smul] at hc
       rw [hc, det_zero] at hdet
       exact zero_ne_one hdet
-    exact KFacts.mk_eq_one_iff_mem_statedScalars'.mpr (mem_statedScalars_of_eq_smul hc hc0)
+    exact Sec4.mk_eq_one_iff_mem_statedScalars.mpr (mem_statedScalars_of_eq_smul hc hc0)
   have hxh3m : (xh : Matrix (Fin 3) (Fin 3) K) ^ 3 = 1 := by
     rw [← Units.val_pow_eq_pow_val, hxh3, Units.val_one]
   have hzo : orderOf z ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hz
@@ -129,7 +130,7 @@ theorem eq_one_of_commute_of_pow_two_pow' {X : Type} [Group X] {f : ℕ} (hf : 1
     (hiso : Sec4.IsoLThreePi X 2 f) (h9 : ¬ (2 ^ f % 9 = 1 ∨ 2 ^ f % 9 = 8)) {x z : X}
     (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) (hzx : z * x = x * z) {k : ℕ} (hz : z ^ 2 ^ k = 1) :
     z = 1 := by
-  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model hf hiso
+  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi hf hiso
   have h9K := Sec16.not_nine_dvd_card_sub_one hK h9
   set S := projImage (slPi π 3 (2 ^ f) K) with hS
   set ψ : X →* ProjGenLinGroup (Fin 3) K := S.subtype.comp φ.toMonoidHom with hψ
@@ -158,8 +159,8 @@ theorem le_of_le_sup_of_odd {S N X : Subgroup G} (hS2 : IsPGroup 2 S) (hX : ¬ 2
     (hSN : S ≤ Subgroup.normalizer (N : Set G)) (hXN : X ≤ Subgroup.normalizer (N : Set G))
     (hSX : S ≤ N ⊔ X) : S ≤ N := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 := Sec6.card_sup_mul_card_inf hSN
-  have h2 := Sec6.card_sup_mul_card_inf hXN
+  have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hSN
+  have h2 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hXN
   have hle : S ⊔ N ≤ X ⊔ N := sup_le (hSX.trans (sup_comm N X).le) le_sup_right
   have hd : Nat.card (S ⊔ N : Subgroup G) ∣ Nat.card (X ⊔ N : Subgroup G) :=
     Subgroup.card_dvd_of_le hle

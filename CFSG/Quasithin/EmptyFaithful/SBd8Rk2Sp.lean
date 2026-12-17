@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBd8Rk2Std
 import CFSG.Quasithin.Background.GoldschmidtS146RLatSp
 public import CFSG.Quasithin.EmptyFaithful.SBd8Map
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 
 public section
 
@@ -66,13 +67,13 @@ theorem nine_dvd_card_normalizer_unipotent_two {n : ℕ} (hF : Nat.card F = 2 ^ 
 
 theorem famSp4_std {A : Subgroup (MulAut (StatedSp 2 F))} {U K : Subgroup (StatedSp 2 F)}
     (d : OvgData (StatedSp 2 F) A U K) {n : ℕ} (hF : Nat.card F = 2 ^ n) (hn : 2 ≤ n) : False := by
-  have : CharP F 2 := CFSG.Quasithin.R3c.charP_two_of_natCard_eq_two_pow hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have h4 : 4 ≤ Nat.card F := by
     rw [hF]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   have hK4 : ∃ s : Finset F, s.card = 4 := exists_finset_card_four h4
-  exact rank2_false_std d CFSG.Quasithin.SzN2.isSylowTwoOf_unipotent (latShape_sp4 hn hF)
+  exact rank2_false_std d LocalAnalysis.RankThreeUC.S15.unipotent_isSylowTwoOf_top (latShape_sp4 hn hF)
     (CFSG.Quasithin.SzN2.sp4_solvable_overgroup_le_normalizer hK4)
     (normalizer_unipotent_two_ne_top ⟨n, hF⟩) (nine_dvd_card_normalizer_unipotent_two hF)
 

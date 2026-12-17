@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Co1Three.Cen
 public import CFSG.Certificates.Kernel.Co1Three.SlpSound
 public import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -15,10 +16,10 @@ theorem fixFreeK_sound {R B : List Nat} (h : fixFreeK R B = true) {a : Nat} (h0 
   unfold fixFreeK at h
   have h' := CFSG.KS.Raw.Orb.allN_iff.1 h (a - 1) (by
     change a - 1 < Nat.pow 3 (lenL B) - 1
-    rw [lenL_eq]
+    rw [Co1Sub.lenL_eq_length]
     change a - 1 < 3 ^ B.length - 1
     omega)
-  rw [strictB_eq, Nat.succ_eq_add_one, Nat.sub_add_cancel h0] at h'
+  rw [KS.PackFld.strictB_eqP, Nat.succ_eq_add_one, Nat.sub_add_cancel h0] at h'
   intro he
   rw [he, Nat.beq_refl] at h'
   exact Bool.false_ne_true h'

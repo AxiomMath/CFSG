@@ -10,6 +10,8 @@ import CFSG.RankThree.PartOne.S12.Sec15Frattini
 import CFSG.GroupTheory.ConjQuot
 import CFSG.GroupTheory.CommutingConjugatePair
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -28,7 +30,7 @@ theorem mem_of_mk_mem_barOfInter {M D : Subgroup G} (hO2 : pCoreOf 2 D ≤ M) {x
     (hx : QuotientGroup.mk' (CFSG.pCore 2 ↥D) x ∈ barOfInter M D) : (x : G) ∈ M := by
   obtain ⟨y, hy, hyx⟩ := hx
   have h1 : y⁻¹ * x ∈ CFSG.pCore 2 ↥D := QuotientGroup.eq.1 hyx
-  have h2 : ((y⁻¹ * x : ↥D) : G) ∈ M := hO2 ((CFSG.mem_openPCoreOf_iff _).2 h1)
+  have h2 : ((y⁻¹ * x : ↥D) : G) ∈ M := hO2 ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).2 h1)
   have h3 : (y : G) ∈ M := (Subgroup.mem_subgroupOf.1 hy).2
   have h4 : (x : G) = (y : G) * ((y⁻¹ * x : ↥D) : G) := by simp
   rw [h4]
@@ -150,7 +152,7 @@ theorem k_19_21_BN_of_opp
   by_cases hr2 : r = 2
   · subst hr2
     refine k_19_21_BN_of_eq_bot hP ?_
-    have h := CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd hE hAodd
+    have h := RankThree.OddKernel.inf_eq_bot_of_odd hE hAodd
     rwa [inf_eq_left.2 hEA] at h
   obtain ⟨P₀, hP₀, hAP₀⟩ := hP
   have hP₀D : IsSylowOf 2 P₀ D := isSylowOf_of_isParabolicTwo_barOfInter hpar.1 hO2 hP₀
@@ -206,14 +208,14 @@ theorem k_19_21_BN_of_opp
     · rintro ⟨y, hy, rfl⟩
       have hz : e * D.subtype y * e⁻¹ =
           ((Subgroup.normalizerMonoidHom D ⟨e, hEN he⟩ y : ↥D) : G) :=
-        (rhoInf_mk_coe D ⟨e, hEN he⟩ y).symm
+        (actN_mk_coe D ⟨e, hEN he⟩ y).symm
       rw [hz, hmemHt]
       exact (key y).1 hy
     · intro hx
       have hxD : x ∈ D := (Subgroup.mem_normalizer_iff.1 (hEN he) x).2 (hHtD hx)
       have hz : e * x * e⁻¹ =
           ((Subgroup.normalizerMonoidHom D ⟨e, hEN he⟩ ⟨x, hxD⟩ : ↥D) : G) :=
-        (rhoInf_mk_coe D ⟨e, hEN he⟩ ⟨x, hxD⟩).symm
+        (actN_mk_coe D ⟨e, hEN he⟩ ⟨x, hxD⟩).symm
       rw [hz, hmemHt] at hx
       exact (hmemHt ⟨x, hxD⟩).2 ((key _).2 hx)
   have hnHt : (n : G) ∈ normalizer (Ht : Set G) := by
@@ -235,7 +237,7 @@ theorem k_19_21_BN_of_opp
     intro e he
     set w : ↥D := n * Subgroup.normalizerMonoidHom D ⟨e, hEN he⟩ n⁻¹ with hw
     have hwv : (w : G) = (n : G) * e * (n : G)⁻¹ * e⁻¹ := by
-      rw [hw, Subgroup.coe_mul, rhoInf_mk_coe]
+      rw [hw, Subgroup.coe_mul, actN_mk_coe]
       simp [mul_assoc]
     rw [← hwv, hmemHt]
     have hpw : piInf D w = nh * (φ ⟨e, he⟩ nh)⁻¹ := by

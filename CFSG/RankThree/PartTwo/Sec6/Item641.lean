@@ -126,7 +126,7 @@ theorem exists_mem_fourGroups_le {A V : Subgroup G} (hA : CFSG.Assembly.IsElemAb
     (hAV : A ≤ Subgroup.normalizer (V : Set G)) : ∃ U ∈ fourGroups A, U ≤ V := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hV2 : IsPGroup 2 V := Sec5.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 V := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hV
   set W := V ⊓ Subgroup.centralizer (A : Set G) with hW
   by_cases hW4 : 4 ≤ Nat.card W
   ·
@@ -177,7 +177,7 @@ theorem exists_mem_fourGroups_le {A V : Subgroup G} (hA : CFSG.Assembly.IsElemAb
     have haH : a ∉ H := fun haH => haw (by
       rw [Subgroup.mem_centralizer_iff.mp hwH a haH, mul_inv_cancel_right])
     have hle : H ⊔ Subgroup.zpowers a ≤ A := sup_le hHA (Subgroup.zpowers_le.mpr haA)
-    have hlt : H < H ⊔ Subgroup.zpowers a := IsConcreteLE.lt_iff_le_and_exists.mpr
+    have hlt : H < H ⊔ Subgroup.zpowers a := lt_iff_le_and_exists_mem_notMem.mpr
       ⟨le_sup_left, a, Subgroup.mem_sup_right (Subgroup.mem_zpowers a), haH⟩
     have hcard := Subgroup.card_lt_of_lt hlt
     have hdvd := Subgroup.card_dvd_of_le hle

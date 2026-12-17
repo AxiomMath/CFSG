@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.L32A76S2d
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A705b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A76S2b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A76S2c
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -89,7 +90,7 @@ theorem comm_le_preimage_F4 [Fact (IsElemAbelian 2 (tildeOf (fsuV1 T V) (conjClo
   rw [e, map_inv, show C.piU_F4 ⟨u * x * u⁻¹ * x⁻¹, comm_mem_UH hu' hx⟩ =
     commHom (FixR.rho C.h91_F4 ⟨u, hu'⟩) (C.piU_F4 ⟨x, hx⟩) from h]
   refine Subgroup.inv_mem _ ?_
-  rcases eq_one_or_eq_of_mem_zpowers hb2 hρu with h | h
+  rcases mem_zpowers_of_sq hb2 hρu with h | h
   · rw [h, commHom_apply, MulAut.one_apply, mul_inv_cancel]
     exact Subgroup.one_mem _
   · rw [h]

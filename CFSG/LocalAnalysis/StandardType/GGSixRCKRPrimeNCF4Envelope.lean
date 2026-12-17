@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeEnvelopePieces
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPReduction
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -108,15 +109,14 @@ end Shape
 
 section Holds
 
-open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple (rootDiagUnit_pow_eq_one_of_forall)
 
 theorem rckF4Envelope_holds : RCKF4Envelope := by
   intro p hp hp2 S a _ ha1 hap i _
   classical
   have hp2' : p % 2 = 1 := (hp.eq_two_or_odd).resolve_left hp2
   have hℓp : ringChar GGL ≠ p := ringChar_ne_of_pow_eq_one hp hap ha1
-  have hpL : ((p : ℕ) : GGL) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : GGL) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   rcases rckF4_class_shape hp hp2' S hpL hTp ha1 i with ⟨h1, hA⟩ | ⟨hr, hn⟩ | ⟨hr, hn⟩
   ·
     right

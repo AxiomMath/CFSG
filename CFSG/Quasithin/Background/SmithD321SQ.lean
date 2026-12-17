@@ -3,6 +3,10 @@ module
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasicBase
 public import CFSG.Quasithin.Background.SmithD321Q
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -64,11 +68,6 @@ theorem eq_one_of_mem_commV_zpowers (hW : ∀ w : W, w ^ 2 = 1) {d : MulAut W} (
     calc r * r * r * r * r = r * (r * r) * (r * r) := by simp only [mul_assoc]
       _ = r := by rw [← pow_two, h2, mul_one, mul_one]
   rw [← hr5, hNr]
-
-omit [Finite W] in
-theorem mem_stabSub_of_inv {U : Subgroup W} {g : MulAut W} (h : ∀ u ∈ U, g u ∈ U)
-    (h' : ∀ u ∈ U, g⁻¹ u ∈ U) : g ∈ stabSub U :=
-  CFSG.Quasithin.S1417.mem_stabSub_of_forall h h'
 
 theorem isIrrSec_of_order_five (hW : ∀ w : W, w ^ 2 = 1) {R : Subgroup W} (hR : rk ↥R = 4)
     {δ : MulAut ↥R} (hδ5 : δ ^ 5 = 1) (hfix : ∀ r : ↥R, δ r = r → r = 1) :
@@ -249,7 +248,7 @@ theorem commutator_pCoreOf_eq_bot {A : Subgroup (MulAut W)} {r : ℚ}
       rw [e]
       exact Subgroup.subset_closure ⟨g, hg, m w, rfl⟩
     exact hle hr
-  have hdst : (d : MulAut W) ∈ stabSub R := mem_stabSub_of_inv (hRD _ hdD) (hRD _ (D.inv_mem hdD))
+  have hdst : (d : MulAut W) ∈ stabSub R := LocalAnalysis.RankThreeUC.mem_stabSub_of_inv (hRD _ hdD) (hRD _ (D.inv_mem hdD))
   set δ : MulAut ↥R := resHom R ⟨d, hdst⟩ with hδdef
   have hδ5 : δ ^ 5 = 1 := by
     rw [hδdef, ← map_pow]
@@ -265,7 +264,7 @@ theorem commutator_pCoreOf_eq_bot {A : Subgroup (MulAut W)} {r : ℚ}
   have hcyc' : IsCyclic ↥(XMod.eqvAut ↥(Subgroup.zpowers δ) ↥R) :=
     XMod.isCyclic_of_injective_eqvEnd hsimple (XMod.toEqvEnd _ _) XMod.toEqvEnd_injective
   have hmst : ∀ m ∈ Mp, m ∈ stabSub R := fun m hm =>
-    mem_stabSub_of_inv (hRMp m hm) (hRMp _ (Mp.inv_mem hm))
+    LocalAnalysis.RankThreeUC.mem_stabSub_of_inv (hRMp m hm) (hRMp _ (Mp.inv_mem hm))
   have hmeqv : ∀ m (hm : m ∈ Mp),
       resHom R ⟨m, hmst m hm⟩ ∈ XMod.eqvAut ↥(Subgroup.zpowers δ) ↥R := by
     intro m hm
@@ -316,19 +315,6 @@ section Cover
 
 open CFSG.Open CFSG.QuasithinUnique.Vol2Native
 
-private theorem ker_le_frattini_of_forall_map_eq_top_odd {T Q : Type*} [Group T] [Group Q]
-    (ψ : T →* Q) (hψ : Function.Surjective ψ)
-    (hmin : ∀ H : Subgroup T, H.map ψ = ⊤ → H = ⊤) : ψ.ker ≤ frattini T := by
-  refine le_iInf₂ fun H hH => ?_
-  have hH' : IsCoatom H := hH
-  by_contra hKH
-  have hsup : H ⊔ ψ.ker = ⊤ := hH'.2 _ (left_lt_sup.mpr hKH)
-  refine hH'.1 (hmin H (eq_top_iff.mpr fun q _ => ?_))
-  obtain ⟨t, rfl⟩ := hψ q
-  have ht : t ∈ H ⊔ ψ.ker := hsup ▸ Subgroup.mem_top t
-  rw [← Subgroup.comap_map_eq] at ht
-  exact ht
-
 private theorem isNilpotent_ker_lift_of_le_frattini_odd {T Q : Type*} [Group T] [Finite T]
     [Group Q] (ψ : T →* Q) (P : Subgroup T) [P.Normal] (hP : P ≤ ψ.ker)
     (hψ : ψ.ker ≤ frattini T) : Group.IsNilpotent (QuotientGroup.lift P ψ hP).ker := by
@@ -373,7 +359,7 @@ theorem exists_sqtk_cover_odd {Q : Type} [Group Q] [Finite Q] (hQ : IsQuotientOf
     have h2 : H.map S₁.subtype = S₁ := hS₁.eq_of_le h1 (Subgroup.map_subtype_le H)
     refine Subgroup.map_injective S₁.subtype_injective ?_
     rw [h2, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hfr : ψ.ker ≤ frattini ↥S₁ := ker_le_frattini_of_forall_map_eq_top_odd ψ hψ hmin
+  have hfr : ψ.ker ≤ frattini ↥S₁ := ker_le_frattini_of_forall_map_eq_top ψ hψ hmin
   have hP : CFSG.pCore 2 ↥S₁ ≤ ψ.ker := by
     have h1 : (CFSG.pCore 2 ↥S₁).map ψ ≤ CFSG.pCore 2 Q :=
       le_sSup ⟨(CFSG.pCore_normal (p := 2) (G := ↥S₁)).map ψ hψ, CFSG.pCore_isPGroup.map ψ⟩
@@ -728,31 +714,6 @@ theorem comm_of_mem_inf_ker {S Q : Type*} [Group S] [Finite S] [Group Q]
       (key q (Nat.prime_of_mem_primeFactors hq) x hx l hl).symm
   exact ((Subgroup.mem_centralizer_iff.1 (hcen (hRle hk))) l hl).symm
 
-private theorem commRank_mul_pow_mul {M : Type*} [Monoid M] {A B C : M} (hAB : Commute A B)
-    (hAC : Commute A C) (hBC : Commute B C) (i j k i' j' k' : ℕ) :
-    A ^ i * B ^ j * C ^ k * (A ^ i' * B ^ j' * C ^ k') =
-      A ^ (i + i') * B ^ (j + j') * C ^ (k + k') := by
-  have h1 : B ^ j * C ^ k * A ^ i' = A ^ i' * (B ^ j * C ^ k) :=
-    ((hAB.pow_pow i' j).symm.mul_left (hAC.pow_pow i' k).symm).eq
-  have h2 : C ^ k * B ^ j' = B ^ j' * C ^ k := (hBC.pow_pow j' k).symm.eq
-  calc A ^ i * B ^ j * C ^ k * (A ^ i' * B ^ j' * C ^ k')
-      = A ^ i * (B ^ j * C ^ k * A ^ i') * B ^ j' * C ^ k' := by simp only [mul_assoc]
-    _ = A ^ i * (A ^ i' * (B ^ j * C ^ k)) * B ^ j' * C ^ k' := by rw [h1]
-    _ = A ^ i * A ^ i' * B ^ j * (C ^ k * B ^ j') * C ^ k' := by simp only [mul_assoc]
-    _ = A ^ i * A ^ i' * B ^ j * (B ^ j' * C ^ k) * C ^ k' := by rw [h2]
-    _ = A ^ (i + i') * B ^ (j + j') * C ^ (k + k') := by simp only [pow_add, mul_assoc]
-
-private theorem commRank_eq_of_dvd {p i j : ℕ} (hi : i < p) (hj : j < p)
-    (h : p ∣ i + (p - j)) : i = j := by
-  rcases lt_or_ge i j with hij | hji
-  · have := Nat.eq_zero_of_dvd_of_lt h (by omega)
-    omega
-  · have h' : p ∣ i - j := by
-      have := Nat.dvd_sub h (dvd_refl p)
-      rwa [show i + (p - j) - p = i - j by omega] at this
-    have := Nat.eq_zero_of_dvd_of_lt h' (by omega)
-    omega
-
 private theorem commRank_eq_of_mul_pow_eq {M : Type*} [Monoid M] {p : ℕ} {A B C : M}
     (hAB : Commute A B) (hAC : Commute A C) (hBC : Commute B C) (hA : A ^ p = 1)
     (hB : B ^ p = 1) (hC : C ^ p = 1)
@@ -761,11 +722,11 @@ private theorem commRank_eq_of_mul_pow_eq {M : Type*} [Monoid M] {p : ℕ} {A B 
     (hk' : k' < p) (h : A ^ i * B ^ j * C ^ k = A ^ i' * B ^ j' * C ^ k') :
     i = i' ∧ j = j' ∧ k = k' := by
   have key := hind (i + (p - i')) (j + (p - j')) (k + (p - k')) (by
-    rw [← commRank_mul_pow_mul hAB hAC hBC, h, commRank_mul_pow_mul hAB hAC hBC,
+    rw [← pow_mul_pow_mul_pow hAB hAC hBC, h, pow_mul_pow_mul_pow hAB hAC hBC,
       Nat.add_sub_of_le hi'.le, Nat.add_sub_of_le hj'.le, Nat.add_sub_of_le hk'.le, hA, hB, hC,
       mul_one, mul_one])
-  exact ⟨commRank_eq_of_dvd hi hi' key.1, commRank_eq_of_dvd hj hj' key.2.1,
-    commRank_eq_of_dvd hk hk' key.2.2⟩
+  exact ⟨eq_of_dvd_add_sub hi hi' key.1, eq_of_dvd_add_sub hj hj' key.2.1,
+    eq_of_dvd_add_sub hk hk' key.2.2⟩
 
 private theorem commRank_pow_three_le_card {H : Type*} [Group H] {p : ℕ} {Q : Subgroup H}
     [Finite Q] {A B C : H} (hAQ : A ∈ Q) (hBQ : B ∈ Q) (hCQ : C ∈ Q) (hAB : Commute A B)
@@ -800,15 +761,6 @@ private theorem commRank_card_range_le {P H : Type*} [CommGroup P] [Finite P] [G
         rw [mul_comm, h2, h1]
     _ ≤ Nat.card φ.ker * Nat.card g.ker := Nat.mul_le_mul_left _ h3
 
-private theorem commRank_le_pRank_of_card {p : ℕ} (hp : 1 < p) {G : Type*} [Group G] [Finite G]
-    {E : Subgroup G} (hE : CFSG.IsElementaryAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) :
-    k ≤ CFSG.pRank p G := by
-  refine le_csSup ⟨Nat.card G, ?_⟩ ⟨E, hE, hk⟩
-  rintro r ⟨B, -, hB⟩
-  calc r ≤ p ^ r := (Nat.lt_pow_self hp).le
-    _ = Nat.card B := hB.symm
-    _ ≤ Nat.card G := Subgroup.card_le_card_group B
-
 open scoped IsMulCommutative in
 private theorem commRank_le_pRank_of_le_card_ker {p : ℕ} (hp : p.Prime) {G : Type*} [Group G]
     [Finite G] {P : Subgroup G} [IsMulCommutative P] {k : ℕ}
@@ -829,7 +781,7 @@ private theorem commRank_le_pRank_of_le_card_ker {p : ℕ} (hp : p.Prime) {G : T
     Subgroup.card_map_of_injective P.subtype_injective
   obtain ⟨m, hm⟩ := IsPGroup.exists_card_eq (CFSG.IsElementaryAbelian.isPGroup p E)
   have hkm : k ≤ m := (Nat.pow_le_pow_iff_right hp.one_lt).mp (hm ▸ hcard ▸ hk)
-  exact hkm.trans (commRank_le_pRank_of_card hp.one_lt hEA hm)
+  exact hkm.trans (RankThree.GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card hp.one_lt hEA hm)
 
 open scoped IsMulCommutative in
 private theorem commRank_three_le_pRank_of_subgroup {p : ℕ} (hp : p.Prime) {G H : Type*}
@@ -897,26 +849,6 @@ theorem isQuasisimple_of_comm_ker {S Q : Type*} [Group S] [Group Q] (φ : S →*
     ⟨e.symm a, e.symm b, fun h => hab ?_⟩
   have := congrArg e h
   simpa using this
-
-theorem commutator_mul_mul_of_comm {G : Type*} [Group G] {a b c d : G} (hca : c * a = a * c)
-    (hcb : c * b = b * c) (hcd : c * d = d * c) (hda : d * a = a * d) (hdb : d * b = b * d) :
-    ⁅c * a, d * b⁆ = ⁅a, b⁆ := by
-  have hca' : Commute c a := hca
-  have hcb' : Commute c b := hcb
-  have hcd' : Commute c d := hcd
-  have hda' : Commute d a := hda
-  have hdb' : Commute d b := hdb
-  have hC : Commute c (a * (d * b) * a⁻¹) :=
-    (hca'.mul_right (hcd'.mul_right hcb')).mul_right hca'.inv_right
-  have hD : Commute d (a * b * a⁻¹ * b⁻¹) :=
-    ((hda'.mul_right hdb').mul_right hda'.inv_right).mul_right hdb'.inv_right
-  calc ⁅c * a, d * b⁆ = c * (a * (d * b) * a⁻¹) * c⁻¹ * (d * b)⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = a * (d * b) * a⁻¹ * (d * b)⁻¹ := by rw [hC.eq]; group
-    _ = (a * d) * b * a⁻¹ * b⁻¹ * d⁻¹ := by group
-    _ = d * (a * b * a⁻¹ * b⁻¹) * d⁻¹ := by rw [← hda]; group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [hD.eq]; group
-    _ = ⁅a, b⁆ := by rw [commutatorElement_def]
 
 end Cover
 
@@ -993,7 +925,7 @@ theorem eq_one_of_pow_prime {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpL : p �
       rw [e]
       exact conj_mem_conjAutSub t (Subgroup.mem_subgroupOf.1 hφl)
     · intro hz
-      rw [hLt₀, Subgroup.mem_subgroupOf, mem_conjAutSub] at hz
+      rw [hLt₀, Subgroup.mem_subgroupOf, mem_conjAutSub_iff] at hz
       have h1 : t₀⁻¹ * z * t₀ ∈ L₀ := Subgroup.mem_subgroupOf.2 hz
       rw [← hmap] at h1
       obtain ⟨l, hl, hlz⟩ := h1

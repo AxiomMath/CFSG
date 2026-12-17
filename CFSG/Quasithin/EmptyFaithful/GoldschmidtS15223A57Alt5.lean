@@ -17,10 +17,6 @@ namespace S15223
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isPGroup_three_of_isElemAbelian {E : Subgroup G} (hE : IsElemAbelian 3 E) : IsPGroup 3 E :=
-  CFSG.Open.IsElemAbelian.isPGroup hE
-
 namespace Core57
 
 variable {I S K H Mc : Subgroup G} (c : Core57 I S K H Mc)
@@ -76,7 +72,7 @@ theorem false_of_alt5 {X : Subgroup G} (hX : IsBlock2 I X) (h5 : IsAltType X 5) 
     le_sup_right.trans (le_normalizer_pCoreOf 2 _)
   have hS₁2 : IsPGroup 2 S₁ := c.sylow.2.1.to_le inf_le_left
   have hcomm := commutator_eq_bot_of_alt5_odd hX.1 P5 hS₁2 cfg.sylowX₁ cfg.pCoreOf_sup_le_S₁
-    hS₁Q₁ hPQ₁ hPN (isPGroup_three_of_isElemAbelian hP3) ⟨j, hAmax.1 hjA, hjodd⟩
+    hS₁Q₁ hPQ₁ hPN (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hP3) ⟨j, hAmax.1 hjA, hjodd⟩
   refine false_of_centralizes_block c.rank hX.2.1 (hPK.trans c.K_le) hP3 hP9 hX.1 h3 ?_
   intro p hp
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at hcomm

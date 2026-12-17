@@ -8,6 +8,9 @@ public import CFSG.Quasithin.Background.FFC5T2
 public import CFSG.Quasithin.Vol2.Ch3B513NAltB
 public import CFSG.Quasithin.Vol2.Ch3B513NC3A
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -50,9 +53,9 @@ theorem hasGood_of_sym5 (hW : ∀ w : W, w ^ 2 = 1) {G Gi : Subgroup (MulAut W)}
   let π : LG 5 →* ↥H := π₀
   have hr : (FFModel.altDn 5).RealizesVia H Wi C π := hr₀
   obtain ⟨β, hβs, hβk, hβe⟩ := alt_coord hr
-  obtain ⟨hfixG, hcommG, -⟩ := classify_odd (n := 5) (Or.inl rfl) (V_sq' Mod.ut0)
+  obtain ⟨hfixG, hcommG, -⟩ := classify_odd (n := 5) (Or.inl rfl) (CFSG.Quasithin.B3.V_sq Mod.ut0)
     (hasOneChief_natural (by norm_num)) (isIndec_natural (by norm_num))
-  have hHU : commV H ≤ Wi := (commV_mono hHGi).trans (hWi ▸ le_sup_left)
+  have hHU : commV H ≤ Wi := (GroupTheory.commV_mono_g7m hHGi).trans (hWi ▸ le_sup_left)
   have hinvW : ∀ h : ↥H, ∀ u ∈ Wi, (h : MulAut W) u ∈ Wi := hr.2.2.2.1
   have hsup : commV H ⊔ C = Wi := by
     refine le_antisymm (sup_le hHU (hWi ▸ le_sup_right)) ?_
@@ -152,7 +155,7 @@ theorem hasGood_of_transfer_two (hW : ∀ w : W, w ^ 2 = 1) {G G₁ G₂ : Subgr
     intro hbot
     apply hAG₂
     intro x hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hc (hAG hx)
+    obtain ⟨a, ha, b, hb, rfl⟩ := f4g_mem_sup hc (hAG hx)
     have haB : a ∈ B := ⟨ha, b, hb, hx⟩
     rw [hbot, Subgroup.mem_bot] at haB
     rw [haB, one_mul]
@@ -190,7 +193,7 @@ theorem hasGood_of_transfer_two (hW : ∀ w : W, w ^ 2 = 1) {G G₁ G₂ : Subgr
   have hmap : ∀ Y : Subgroup W, Nat.card Y ≤ 2 * Nat.card ↥(fixV (Subgroup.zpowers t) ⊓ Y) →
       Nat.card ↥(Y.map (cmHom t)) ≤ 2 := by
     intro Y hY
-    have e := B1More.card_map_mul_card_inf_ker Y (cmHom t)
+    have e := S143.card_map_mul_card_inf_ker_of_hom Y (cmHom t)
     rw [ker_cmHom, inf_comm] at e
     have hpos' : 0 < Nat.card ↥(fixV (Subgroup.zpowers t) ⊓ Y) := Nat.card_pos
     have : Nat.card ↥(Y.map (cmHom t)) * Nat.card ↥(fixV (Subgroup.zpowers t) ⊓ Y) ≤

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PsuBBasic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -29,7 +30,7 @@ theorem t6psub_specialBlock_le_range (B : primeFormUnitary h (idGram K n))
     (H : UnitaryPrimaryData h.bar (idForm h n) (t6psub_toLin B)) (i : t6psub_Idx h n B) :
     specialBlock (idForm h n) (t6psub_toLin B) (i.1 : K[X]) ≤ (t6psuh_toLinSU h n).range :=
   fun _ hg => t6psuh_mem_range_toLinSU
-    (specialBlock_le_sesqSpecialUnitaryGroup_of_good H (t6psuh_hq h) i.1 i.2 hg)
+    (specialBlock_le_sesqSpecialUnitaryGroup_of_good H (UnitaryHigher.two_le_q h) i.1 i.2 hg)
 
 theorem t6psub_map_block (B : primeFormUnitary h (idGram K n))
     (H : UnitaryPrimaryData h.bar (idForm h n) (t6psub_toLin B)) (i : t6psub_Idx h n B) :
@@ -58,14 +59,14 @@ theorem t6psub_isQuasisimple_block (B : primeFormUnitary h (idGram K n))
     (Subgroup.equivMapOfInjective (t6psub_block B i) (t6psuh_toLinSU h n)
       t6psuh_toLinSU_injective).trans (MulEquiv.subgroupCongr (t6psub_map_block B H i))
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm
-    ((specialBlockFacts_of_good H (t6psuh_hq h) i.1 i.2).quasisimple i.2.1)
+    ((specialBlockFacts_of_good H (UnitaryHigher.two_le_q h) i.1 i.2).quasisimple i.2.1)
 
 theorem t6psub_derived (B : primeFormUnitary h (idGram K n))
     (H : UnitaryPrimaryData h.bar (idForm h n) (t6psub_toLin B)) :
     ∃ k : ℕ, ∀ g ∈ Subgroup.derivedSeries ↥(fixSubgroup (t6psub_actSU h n B)) k,
       (g : ↥(gramSU h (idGram K n))) ∈ ⨆ i : t6psub_Idx h n B, t6psub_block B i := by
   classical
-  have hq := t6psuh_hq h
+  have hq := UnitaryHigher.two_le_q h
   set x := t6psub_toLin B with hx
   set C := fixSubgroup (t6psub_actSU h n B) with hC
   let φ : ↥C →* gl_centralizer x :=
@@ -79,7 +80,7 @@ theorem t6psub_derived (B : primeFormUnitary h (idGram K n))
   have : ∀ b, Group.IsSolvable ↥(ρ b).range := fun b =>
     t6psuh_isSolvable_range_blockRestrict_of_not_good hq H b.1 b.2 φ hφU
   have : Group.IsSolvable ((b : {b : primaryFactors (x : Module.End K (Fin n → K)) //
-      ¬ IsGoodBlock h x b}) → ↥(ρ b).range) := t6psl_isSolvable_pi
+      ¬ IsGoodBlock h x b}) → ↥(ρ b).range) := isSolvable_pi_of_finite
   have : Group.IsSolvable ((b : primaryFactors (x : Module.End K (Fin n → K))) →
       (AdjoinRoot (b : K[X]))ˣ) := inferInstance
   let ψ : ↥C →* ((b : primaryFactors (x : Module.End K (Fin n → K))) →

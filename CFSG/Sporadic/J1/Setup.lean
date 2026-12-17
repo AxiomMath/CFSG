@@ -36,7 +36,7 @@ theorem mat_pow (g : J) (n : ℕ) : mat (g ^ n) = mat g ^ n := by
 theorem mat_injective : Function.Injective mat := fun _ _ e => Subtype.ext (Units.ext e)
 
 theorem closure_ab : Subgroup.closure ({a, b} : Set J) = ⊤ := by
-  have h := CFSG.Certificates.schreier_subtype_generators_generate
+  have h := Subgroup.closure_preimage_eq_top
     ({j1_first_unit, j1_second_unit} : Set (GL (Fin 7) (ZMod 11)))
   convert h using 2
   ext x

@@ -1,6 +1,8 @@
 module
 
-public import Certificates.Certificate6082
+import Certificates.Kernel.KDenseP.TwoPoint.Th
+public import CFSG.Monster.Existence.TwoPoint.ThCheck
+public import CFSG.Monster.Existence.TwoPoint.ThreeRepsDefs
 
 public section
 
@@ -11,10 +13,10 @@ open CFSG.Monster.AxisCount
 theorem thConjOrdCheck_ok :
     wordLin (thRhoT ++ thCAlpha) = wordLin (thCAlpha ++ thWAlpha) ∧
       wordLin (thRhoT ++ thCBeta) = wordLin (thCBeta ++ thWBeta) :=
-  Certificates.certificate6082.1
+  CertificateChecks.KernelKDenseP.TwoPoint.c6082.1
 
 theorem thThreeCCheck_ok :
     wordLin (wordThreeC ++ thWG) = wordLin (thWG ++ thWAB) :=
-  Certificates.certificate6082.2
+  CertificateChecks.KernelKDenseP.TwoPoint.c6082.2
 
 end CFSG.Monster.Existence

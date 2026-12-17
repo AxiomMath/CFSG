@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecAT1Torus
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -24,7 +26,7 @@ theorem exists_torus_element
   have := Fintype.ofFinite F
   have hloc := hyp.fsu.maximal.1
   have hLU : L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    le_normalizer_commutator ((le_fsuL0 T L).trans (fsuL0_le_normalizer_fsuVM T L I))
+    A5.le_normalizer_commutator ((le_fsuL0 T L).trans (fsuL0_le_normalizer_fsuVM T L I))
       Subgroup.le_normalizer
   obtain ⟨a, ha0, ha1⟩ : ∃ a : F, a ≠ 0 ∧ a ≠ 1 := by
     by_contra hcon
@@ -52,7 +54,7 @@ theorem exists_torus_element
     have hy : ∀ u ∈ fsuUL T L I, s * (s' : G)⁻¹ * u * (s * (s' : G)⁻¹)⁻¹ = u := by
       intro u hu
       have e := congrArg (fun f : MulAut ↥(fsuUL T L I) => ((f ⟨u, hu⟩ : ↥(fsuUL T L I)) : G)) h2
-      simp only [coe_conjAct_apply', MulAut.one_apply, Subgroup.coe_mul,
+      simp only [Ch4.G2Ru.conjAct_apply_coe, MulAut.one_apply, Subgroup.coe_mul,
         Subgroup.coe_inv] at e
       exact e
     have hyT := mem_T_of_forall_conj_eq h37 h38 hyp ht htn (L.mul_mem hs (L.inv_mem hs'K.2)) hy
@@ -90,7 +92,7 @@ theorem exists_torus_element
       (pCoreOf_fsuL0_le_T0 hyp.fsu.sylow))
   have hlT0 : (g' : G) ∈ Subgroup.normalizer (T0 T L : Set G) := by
     rw [hT0eq]
-    exact le_normalizer_sup (le_normalizer_sup ((Subgroup.zpowers_le).mpr hlN)
+    exact le_normalizer_sup_of (le_normalizer_sup_of ((Subgroup.zpowers_le).mpr hlN)
       ((Subgroup.zpowers_le).mpr hlLt)) ((Subgroup.zpowers_le).mpr hlO)
       (Subgroup.mem_zpowers _)
   obtain ⟨k, m, hm, hlord⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos (g' : G)).ne'
@@ -100,7 +102,7 @@ theorem exists_torus_element
     exact hm
   have h1' : conjAct (fsuUL T L I) (g' ^ 2 ^ k) = 1 := by
     ext u
-    rw [coe_conjAct_apply', MulAut.one_apply]
+    rw [Ch4.G2Ru.conjAct_apply_coe, MulAut.one_apply]
     simpa using hall u u.2
   rw [map_pow, hg'] at h1'
   have h2 : c.eρ (γ ^ 2 ^ k) = 1 := by

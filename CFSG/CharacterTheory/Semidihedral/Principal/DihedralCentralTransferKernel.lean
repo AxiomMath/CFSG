@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Transfer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_2
 
 public section
 
@@ -23,20 +24,6 @@ theorem transfer_eq_pow_of_conj_mem {G A : Type*} [Group G] [CommGroup A] {H : S
   rw [Subgroup.index_eq_sum_minimalPeriod H (g : G), ← Finset.prod_pow_eq_pow_sum,
     MonoidHom.transfer_eq_prod_quotient_orbitRel_zpowers_quot]
   exact Finset.prod_congr rfl fun q _ => key _ _ _
-
-theorem eq_of_orderOf_eq_two_of_isCyclic {G : Type*} [Group G] [IsCyclic G] [Finite G]
-    {a b : G} (ha : orderOf a = 2) (hb : orderOf b = 2) : a = b := by
-  have hle : Subgroup.zpowers a ≤ Subgroup.zpowers b := by
-    rw [IsCyclic.subgroup_le_iff_card_dvd, Nat.card_zpowers, Nat.card_zpowers, ha, hb]
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (hle (Subgroup.mem_zpowers a))
-  have h : a = b ^ (k % 2) := by
-    rw [← hk, ← zpow_mod_orderOf b k, hb]
-    rfl
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · rw [h0, zpow_zero] at h
-    rw [h, orderOf_one] at ha
-    exact absurd ha (by norm_num)
-  · rwa [h1, zpow_one] at h
 
 theorem mk'_eq_mk'_iff_of_index_two {G : Type*} [Group G] (N : Subgroup G) [N.Normal]
     (hN : N.index = 2) (u v : G) :
@@ -63,7 +50,7 @@ theorem dihedral_central_involution_transfer_kernel {H : Type*} [Group H] [Finit
   intro T
   have hzuniq : ∀ a : (S : Subgroup H), a ∈ A → orderOf a = 2 → a = z := by
     intro a ha ha2
-    have h := eq_of_orderOf_eq_two_of_isCyclic (G := A) (a := ⟨a, ha⟩) (b := ⟨z, hzA⟩)
+    have h := eq_of_orderOf_two (G := A) (a := ⟨a, ha⟩) (b := ⟨z, hzA⟩)
       (by rw [Subgroup.orderOf_mk, ha2]) (by rw [Subgroup.orderOf_mk, hz])
     exact congrArg Subtype.val h
   have hconj : ∀ (u v : (S : Subgroup H)) (g₀ : H), (v : H) = g₀⁻¹ * (u : H) * g₀ →

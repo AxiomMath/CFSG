@@ -32,7 +32,7 @@ theorem isUniversal (hK : Nat.card K = 4) (hm : 4 ≤ m) (d : QTwoModelD K m X) 
     d.strip.isUniversalCompletion d.completion
   have huniv : d.S.IsUniversal :=
     QTwoPhanFamily.isUniversal_of_isUniversalCompletion hK hm
-      (fun i j h => ggCoxeterMatrixD_two_or_three i j h)
+      (fun i j h => ggCoxeterMatrixD_simplyLaced i j h)
       (fun i j k => ggCoxeterMatrixD_not_triangle hm i j k) d.faithful hU
   refine ⟨huniv, ?_⟩
   change (⨆ (i) (j) (_ : CFSG.StandardType.ggCoxeterMatrixD m i j = 3),

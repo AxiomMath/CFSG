@@ -18,6 +18,8 @@ public import CFSG.RankThree.PartTwo.Sec15.Item155ProofDefs
 public import CFSG.RankThree.PartTwo.Sec15.Item156ProofType
 public import CFSG.RankThree.PartTwo.Sec15.Item157
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -35,21 +37,6 @@ theorem subsingleton_quotient_of_eq_top {Q : Type*} [Group Q] {N : Subgroup Q} [
   obtain ⟨v, rfl⟩ := QuotientGroup.mk_surjective v
   rw [QuotientGroup.eq, h]
   exact Subgroup.mem_top _
-
-theorem center_eq_bot_of_isQuasisimple {W : Type*} [Group W] [IsSimpleGroup W]
-    (hq : IsQuasisimple W) : Subgroup.center W = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center W) with h | h
-  · exact h
-  · exfalso
-    have hs : IsSimpleGroup (W ⧸ Subgroup.center W) := hq.2.1
-    have : Subsingleton (W ⧸ Subgroup.center W) := subsingleton_quotient_of_eq_top h
-    exact not_nontrivial_iff_subsingleton.mpr this hs.toNontrivial
-
-theorem center_eq_bot_of_mulEquiv {W S : Type*} [Group W] [Group S] (e : W ≃* S)
-    (hS : Subgroup.center S = ⊥) : Subgroup.center W = ⊥ := by
-  have hmap := Subgroup.map_center_eq e
-  rw [hS] at hmap
-  exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp hmap
 
 theorem nontrivial_of_isTripleCover {U S : Type*} [Group U] [Group S] (hS : Nontrivial S)
     (h : Sec4.IsTripleCover U S) : Nontrivial (U ⧸ Subgroup.center U) := by
@@ -133,7 +120,7 @@ theorem aschbacherSolvableCore_eq_pPrimeCore {X : Type} [Group X] [Finite X]
 
 theorem card_center_le_three_of_isSimpleGroup {W : Type*} [Group W] (hq : IsQuasisimple W)
     (hS : IsSimpleGroup W) : Nat.card (Subgroup.center W) ≤ 3 := by
-  rw [center_eq_bot_of_isQuasisimple hq, Subgroup.card_bot]
+  rw [Quasithin.SmithD37.center_eq_bot_b hq, Subgroup.card_bot]
   norm_num
 
 theorem card_center_le_three_of_mulEquiv_simple {W S : Type*} [Group W] [Group S]
@@ -143,7 +130,7 @@ theorem card_center_le_three_of_mulEquiv_simple {W S : Type*} [Group W] [Group S
 
 theorem card_center_le_three_of_mulEquiv_bot {W S : Type*} [Group W] [Group S] (e : W ≃* S)
     (hS : Subgroup.center S = ⊥) : Nat.card (Subgroup.center W) ≤ 3 := by
-  rw [center_eq_bot_of_mulEquiv e hS, Subgroup.card_bot]
+  rw [GorensteinWalter.center_eq_bot_of_mulEquiv e hS, Subgroup.card_bot]
   norm_num
 
 theorem card_center_le_three_of_isTripleCover {W S : Type*} [Group W] [Group S]
@@ -245,7 +232,7 @@ theorem false_of_case7 {A Y : Subgroup G} [(ker148 A Y).Normal] (hAab : IsMulCom
   have key : ∀ J : Subgroup G, J ≤ Y → img148 A Y J = ⊥ →
       ∀ p f : ℕ, IsZ3PGLThreeAt ↥(img148 A Y (J ⊔ A)) p f → False := by
     intro J hJY hJ p f hZ
-    rw [img148_sup (hJY.trans le_sup_left) hAle, hJ, bot_sup_eq] at hZ
+    rw [Sec14.img148_sup (hJY.trans le_sup_left) hAle, hJ, bot_sup_eq] at hZ
     obtain ⟨a, b, hab⟩ := KFacts.KS14.ks15Z3PGLNonabelian _ p f hZ
     exact hab (img148_comm hAab a b)
   rcases eq_bot_or_eq_bot_of_isQuasisimple hq hN₁ hN₂ hsup' hinf' with h | h

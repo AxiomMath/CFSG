@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y63C1
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.ConjBasic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -45,18 +46,6 @@ private lemma exists_conjSub_inv_le_of_sylow {H T E : Subgroup G} (hT : IsSylowI
   have h4 : (c : G)⁻¹ * e * (c : G) ∈ T := h3 ▸ Subgroup.mem_subgroupOf.mp h2
   simpa [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using h4
 
-omit [Finite G] in
-private lemma y63_conjSub_mul (a b : G) (X : Subgroup G) :
-    conjSub (a * b) X = conjSub a (conjSub b X) := by
-  ext z
-  rw [mem_conjSub, mem_conjSub]
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    exact ⟨b * u * b⁻¹, mem_conjSub.mpr ⟨u, hu, rfl⟩, by group⟩
-  · rintro ⟨v, hv, hz⟩
-    obtain ⟨u, hu, rfl⟩ := mem_conjSub.mp hv
-    exact ⟨u, hu, by rw [← hz]; group⟩
-
 theorem y63_comm_T_le_S (c : Ctx6 G L) (hH : F33Hyp c.s c.e) (hRT : c.s.R = c.s.T) :
     ⁅c.s.T, c.s.T⁆ ≤ c.s.fr.S := by
   have hTeq : c.s.T = c.s.fr.S ⊔ zpowers c.s.t := hRT ▸ y5_R_eq hH
@@ -68,9 +57,9 @@ theorem y63_comm_T_le_S (c : Ctx6 G L) (hH : F33Hyp c.s c.e) (hRT : c.s.R = c.s.
   refine Subgroup.commutator_le.mpr ?_
   intro g₁ hg₁ g₂ hg₂
   obtain ⟨s₁, hs₁, u₁, hu₁, rfl⟩ :=
-    CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.mem_sup_of_commute hcomm hg₁
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hg₁
   obtain ⟨s₂, hs₂, u₂, hu₂, rfl⟩ :=
-    CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.mem_sup_of_commute hcomm hg₂
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hg₂
   have hsu₁ : Commute s₁ u₁ := (commute_iff_eq s₁ u₁).mpr (hcomm s₁ hs₁ u₁ hu₁)
   have hsu₂ : Commute s₁ u₂ := (commute_iff_eq s₁ u₂).mpr (hcomm s₁ hs₁ u₂ hu₂)
   have hu₁s₂ : Commute u₁ s₂ := (commute_iff_eq u₁ s₂).mpr (hcomm s₂ hs₂ u₁ hu₁).symm
@@ -139,7 +128,7 @@ theorem y63_extr_cent {Q T : Subgroup G} {t x : G} (hQ : IsPGroup 2 ↥Q)
       _ = x := hy₀
   · calc centEl Q x = conjSub y₀ D := (conjSub_conjSub_inv y₀ (centEl Q x)).symm
       _ = conjSub y₀ (conjSub c T) := by rw [hD_eq]
-      _ = conjSub (y₀ * c) T := (y63_conjSub_mul y₀ c T).symm
+      _ = conjSub (y₀ * c) T := (y7c_conjSub_mul y₀ c T).symm
 
 theorem y63_not_mem_comm (c : Ctx6 G L) (hH : F33Hyp c.s c.e) (hRT : c.s.R = c.s.T) {x y : G}
     (hy : y * c.s.t * y⁻¹ = x) (hC : centEl (y63Q c) x = conjSub y c.s.T) :

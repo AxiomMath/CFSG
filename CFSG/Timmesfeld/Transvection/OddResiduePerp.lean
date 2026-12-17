@@ -164,7 +164,7 @@ theorem IsMaxFrame.mem_of_mem_map_heis_of_conjSub_eq (h : TransvectionHyp H Δ)
     have hPb : conjSub (P k) b = P k :=
       conjSub_eq_of_mem_map_heis (unitaryInvolution_involutive hFn) hθt hb
     intro hXeq
-    exact (hF.opposite k).ne (conjSub_injective b (hPb.trans hXeq.symm))
+    exact (hF.opposite k).ne (CaseH.conjSub_injective b (hPb.trans hXeq.symm))
   have hPkB : P k ≤ B := by
     rw [← hθt]
     exact Subgroup.map_mono (su3Top_le_X (unitaryInvolution_involutive hFn))

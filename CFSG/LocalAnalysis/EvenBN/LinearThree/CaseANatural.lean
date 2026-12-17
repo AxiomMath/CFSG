@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.CaseANaturalCoord
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesInternal
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public section
 
@@ -18,9 +21,6 @@ section Generic
 open Subgroup
 
 variable {F : Type*} [Field F] {E : Type*} [Field E] [Algebra F E] [CharP E 2]
-
-theorem fin_two_eq_zero_or_one (s : Fin 2) : s = 0 ∨ s = 1 := by
-  fin_cases s <;> simp
 
 theorem tensorRep_pair_fixed {ι : Type*} [Fintype ι] [DecidableEq ι] (e : ι → ℕ) {a b : ι}
     (hab : a ≠ b) (hall : ∀ c, c = a ∨ c = b) (g : SL(2, F))
@@ -52,8 +52,8 @@ theorem tensorRep_pair_fixed {ι : Type*} [Fintype ι] [DecidableEq ι] (e : ι 
       mul_one]
     set M := twistMat E (e a) g
     have hdet := twistMat_det (k := E) (e a) g
-    rcases fin_two_eq_zero_or_one (x' a) with h1 | h1 <;>
-      rcases fin_two_eq_zero_or_one (x' b) with h2 | h2 <;>
+    rcases fin_two_cases (x' a) with h1 | h1 <;>
+      rcases fin_two_cases (x' b) with h2 | h2 <;>
       rw [h1, h2]
     · simp only [ite_true]
       rw [mul_comm (M 0 1) (M 0 0)]
@@ -69,9 +69,9 @@ theorem tensorRep_pair_fixed {ι : Type*} [Fintype ι] [DecidableEq ι] (e : ι 
     by_cases hxe : x a = x b
     · simp [hxe]
     · exfalso
-      rcases fin_two_eq_zero_or_one (x a) with h1 | h1
+      rcases fin_two_cases (x a) with h1 | h1
       · have h2 : x b = 1 := by
-          rcases fin_two_eq_zero_or_one (x b) with h2 | h2
+          rcases fin_two_cases (x b) with h2 | h2
           · exact absurd (h1.trans h2.symm) hxe
           · exact h2
         refine hx.1 (funext fun c => ?_)
@@ -79,7 +79,7 @@ theorem tensorRep_pair_fixed {ι : Type*} [Fintype ι] [DecidableEq ι] (e : ι 
         · rw [h1, h01a]
         · rw [h2, h01b]
       · have h2 : x b = 0 := by
-          rcases fin_two_eq_zero_or_one (x b) with h2 | h2
+          rcases fin_two_cases (x b) with h2 | h2
           · exact h2
           · exact absurd (h1.trans h2.symm) hxe
         refine hx.2 (funext fun c => ?_)
@@ -367,7 +367,7 @@ variable {G : Type} [Group G] {A : Subgroup G} {d : Datum A} {Vi : Subgroup G} {
 
 instance instCommGroupWN (w : WData d Vi q) : CommGroup w.WN :=
   { (inferInstance : Group w.WN) with
-    mul_comm := fun x y => Subtype.ext (Subtype.ext (comm_of_isElemAbelian w.elem
+    mul_comm := fun x y => Subtype.ext (Subtype.ext (RankThreeTheoremC.parity_comm w.elem
       (mem_subgroupOf.mp x.2) (mem_subgroupOf.mp y.2))) }
 
 instance instModuleWN (w : WData d Vi q) : Module (ZMod 2) (Additive w.WN) :=
@@ -396,7 +396,7 @@ theorem coe_actN_apply (w : WData d Vi q) (n : w.N) (x : Additive w.WN) :
     rw [MonoidHom.mem_ker]
     ext x
     rw [coe_actN_apply]
-    rw [comm_of_isElemAbelian w.elem (mem_subgroupOf.mp hy)
+    rw [RankThreeTheoremC.parity_comm w.elem (mem_subgroupOf.mp hy)
       (mem_subgroupOf.mp (Additive.toMul x).2), mul_inv_cancel_right]
     rfl)
 
@@ -790,7 +790,7 @@ theorem exists_complement [Finite G] {f' : ℕ} (hf : 3 ≤ f') {w : WData d Vi 
   set C' : Subgroup w.N := O.comap w.projBar with hC'
   have : C'.Normal := (inferInstance : O.Normal).comap _
   have hWab : ∀ a ∈ w.WN, ∀ b ∈ w.WN, a * b = b * a := fun a ha b hb =>
-    Subtype.ext (comm_of_isElemAbelian w.elem (mem_subgroupOf.mp ha) (mem_subgroupOf.mp hb))
+    Subtype.ext (RankThreeTheoremC.parity_comm w.elem (mem_subgroupOf.mp ha) (mem_subgroupOf.mp hb))
   have hWC : w.WN ≤ C' := fun a ha => by
     rw [hC', mem_comap, (w.projBar_eq_one_iff a).mpr (mem_subgroupOf.mp ha)]
     exact one_mem _
@@ -1120,7 +1120,7 @@ theorem nonempty_sylow_equiv_unipAll [Finite G] {f' : ℕ} (hf : 3 ≤ f') {V₁
     rw [hcardE, Nat.card_congr θ.toEquiv, w.card,
       Nat.factorization_mul (by positivity)
         (Nat.card_pos (α := SpecialLinearGroup (Fin 2) C.F)).ne',
-      Finsupp.add_apply, ← pow_mul, Nat.Prime.factorization_pow Nat.prime_two,
+      add_apply, ← pow_mul, Nat.Prime.factorization_pow Nat.prime_two,
       factorization_card_sl2 (by omega) hFc]
     simp
     ring

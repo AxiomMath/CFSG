@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1SporNum
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3FGSolTop
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36LieInputs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
@@ -37,7 +39,7 @@ theorem knownRowThree_solvable
   have htc : t ∉ center ↥(barH G) := by
     rw [center_barH, mem_subgroupOf]
     exact hnc
-  have htt : t * t = 1 := Subtype.ext (mul_self_eq_one_of_orderOf (orderOf_mk_z hz))
+  have htt : t * t = 1 := Subtype.ext (mul_self_of_orderOf_eq_two (OddStandard.HigherRank.F3.Ident.orderOf_mk_pPrimeCore_two hz))
   have ht2 : orderOf (σ t) = 2 := by
     apply orderOf_eq_prime
     · rw [← map_pow, sq, htt, map_one]
@@ -96,7 +98,7 @@ theorem knownRowThree_solvable
   ·
     obtain ⟨τ, n, p, f, hp, hp2, hadm, hm⟩ := hodd
     have hmY : Blueprint.LieModel ↥(tY G) τ n p f :=
-      GSThmB.OddQuot.lieModel_of_equiv (MulEquiv.subgroupCongr hF) hm
+      Blueprint.LieModel.of_mulEquiv (MulEquiv.subgroupCongr hF) hm
     have := tY_normal (G := G)
     have := barY_normal (G := G)
     have hYodd : Odd (tY G).index := by
@@ -148,7 +150,7 @@ theorem knownRowThree_solvable
       Nat.pow_right_injective (by norm_num : 2 ≤ 3) (hpf.trans (pow_one 3).symm)
     subst hf1
     obtain ⟨eZ⟩ := L35.nonempty_fusionZStar_quotient_equiv ↥(GH74.GLS.oPrimeResidual 2 G)
-    exact .inl (.inl ⟨hY.2, τ, n, 1, GSThmB.OddQuot.lieModel_of_equiv (e₀.symm.trans eZ) hmY⟩)
+    exact .inl (.inl ⟨hY.2, τ, n, 1, Blueprint.LieModel.of_mulEquiv (e₀.symm.trans eZ) hmY⟩)
   ·
     obtain ⟨eM⟩ := hm11
     exact .inr (nonempty_quotient_equiv_m11 hY
@@ -163,7 +165,7 @@ theorem false_of_isQuasisimple_of_sl2Three {Q : Type} [Group Q] (hQ : IsQuasisim
     · exact Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective
   have : Group.IsPerfect Q := hQ.1
   have := LocalCores.isQuasisimple_nontrivial hQ
-  have := subsingleton_of_isPerfect_of_isSolvable (X := Q)
+  have := SolvableKernelContainment.perfect_solvable_subsingleton (G := Q)
   exact false_of_nontrivial_of_subsingleton Q
 
 theorem card_fusionZStar_dvd {L : Type} [Group L]
@@ -176,14 +178,14 @@ theorem card_fusionZStar_dvd {L : Type} [Group L]
   rcases h with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
   · rw [Nat.card_congr e.toEquiv]
     have h1 := Subgroup.card_quotient_dvd_card (center SL(2, ZMod 3))
-    rwa [card_specialLinearGroup_two_zmod_three] at h1
-  · rw [Nat.card_congr e.toEquiv, card_specialLinearGroup_two_zmod_three]
+    rwa [sl23_card] at h1
+  · rw [Nat.card_congr e.toEquiv, sl23_card]
 
 theorem false_of_lieModel_three_of_card_dvd
     {X : Type} [Group X] {τ : Assembly.LowTwoRank.StatedLieTag} {n : ℕ}
     (hm : Blueprint.LieModel X τ n 3 1)
     (hX : Nat.card X ∣ 24) : False := by
-  have hadm := N36.admissible_of_lieModel' hm
+  have hadm := Blueprint.LieModel.admissible hm
   obtain ⟨-, -, hfac⟩ := CatLeafProof.lieOrderFormulasInput X τ n 3 1 hadm hm
   have h2 := SporRow.two_le_lieSylowExponent_three hadm
   have hX0 : Nat.card X ≠ 0 := fun h0 => by

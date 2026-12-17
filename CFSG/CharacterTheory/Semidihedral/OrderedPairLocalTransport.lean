@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.StationaryOddLocalization
 public import CFSG.CharacterTheory.Semidihedral.TwoCoverOddCore
 public import CFSG.CharacterTheory.Semidihedral.Local.PerfectFullLocalFusionSupport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -169,7 +170,7 @@ theorem original_local_data_transport [Finite G] {G' : Type v} [Group G']
       (D.map (C t).subtype).map e.toMonoidHom =
         (D.map c.toMonoidHom).map (C (e t)).subtype := by
     rw [Subgroup.map_map, Subgroup.map_map, hcomp]
-  refine ⟨PerfectLayerNormalization.isomorphism_maps_original_element_centralizer e t,
+  refine ⟨map_centralizer_singleton_eq e t,
     c, a, b, d, l, fun _ => rfl,
     PerfectLayerNormalization.originalCentralizerEquiv_tInC e t,
     PerfectLayerNormalization.originalOddCoreEquiv_coe e t,
@@ -213,12 +214,12 @@ theorem original_layer_hypotheses_transport [Finite G] {G' : Type} [Group G']
     have h := congrArg
       (Subgroup.map (PerfectLayerNormalization.originalReducedQuotientEquiv e t).toMonoidHom)
       hcentral
-    rw [PerfectLayerNormalization.isomorphism_maps_actual_centralizer,
+    rw [map_centralizer_of_equiv,
       PerfectLayerNormalization.isomorphism_maps_actual_generalizedFitting,
       Subgroup.map_bot] at h
     exact h
   exact ⟨d.symm.isSimpleGroup,
-    PerfectLayerNormalization.isomorphism_transports_nonabelian d hnonab,
+    exists_noncomm_of_mulEquiv' d hnonab,
     hcentral', PerfectLayerNormalization.isomorphism_transports_noncyclic_sylows d 2 hnc,
     hp, hpodd, hf, hq, PerfectLayerNormalization.original_psl_two_model_transport d p f hmodel⟩
 
@@ -266,7 +267,7 @@ theorem original_supplied_stationary_covered_sylow_transport [Finite G]
         (Subgroup.normalizer (originalSylowAmbient t P : Set G)).subtype =
           originalSylowAmbient t P := by
     unfold OriginalSylowStationarity at hstationary
-    rw [StationaryOddLocalization.original_oddCore_eq_twoPrimeCore] at hstationary
+    rw [ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore] at hstationary
     exact hstationary
   have hcover' : ((Subgroup.centralizer (originalSylowAmbient t P : Set G)).subgroupOf (C t) ⊓
       originalLayerPreimage t).map (nu t) = originalSection t := by
@@ -277,7 +278,7 @@ theorem original_supplied_stationary_covered_sylow_transport [Finite G]
       e hr t s P hrN hVP hcover' hstationary'
   refine ⟨Q, hQa, hdiv, hVQ, ?_, ?_⟩
   · unfold OriginalSylowStationarity
-    rw [StationaryOddLocalization.original_oddCore_eq_twoPrimeCore]
+    rw [ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore]
     exact hstat
   · rw [← original_sylow_centralizer_restriction]
     exact hcov

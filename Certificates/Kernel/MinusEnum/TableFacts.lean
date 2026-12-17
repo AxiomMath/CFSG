@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.BfsPinSeedSound
 public import CFSG.OddTranspositions.PartThree.Eleven.Minus.PermCheck
 import CFSG.Certificates.Kernel.Spor.PackWord
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Prelude
 
 public section
 
@@ -16,26 +17,15 @@ open CFSG.OddTranspositions.PartThree CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.
 
 local notation "AI" => CFSG.KS.Raw.Orb.allN_iff
 
-theorem and_ofM {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true := by
-  simpa using h
-
-theorem keysM : ∀ p ∈ minusBase, p < 65 := by decide
-
-theorem rowM {k : ℕ} (hk : k < 65) : minusTable[k]! = unpack 65 7 (ME.G k) :=
-  bind.2 k (by rw [nums.1]; exact hk)
-
-theorem gCM {k : ℕ} (hk : k < 65) : canonK 65 7 (mask 7) (65 * 7) (ME.G k) = true :=
-  allN_spec kG k (by rw [nums.1]; exact hk)
-
 theorem permM {k : ℕ} (hk : k < 65) :
     permOK 65 7 (mask 7) (65 * 7) (ME.G k) (pinvS 65 7 (mask 7) (ME.G k)) = true :=
   AI.1 kPermG k hk
 
 theorem conjSeedM : ∀ s ∈ seedS, ∀ j < 65,
     ME.G (pg 7 (mask 7) (ME.G s) j) = cmpM (ME.G s) (cmpM (ME.G j) (ME.G s)) := by
-  obtain ⟨h012, h3⟩ := and_ofM kTabConj
-  obtain ⟨h01, h2⟩ := and_ofM h012
-  obtain ⟨h0, h1⟩ := and_ofM h01
+  obtain ⟨h012, h3⟩ := CFSG.and_of kTabConj
+  obtain ⟨h01, h2⟩ := CFSG.and_of h012
+  obtain ⟨h0, h1⟩ := CFSG.and_of h01
   intro s hs
   simp only [seedS, List.mem_cons, List.not_mem_nil, or_false] at hs
   rcases hs with rfl | rfl | rfl | rfl
@@ -47,7 +37,7 @@ theorem conjSeedM : ∀ s ∈ seedS, ∀ j < 65,
 theorem conjAllM : ∀ i < 65, ∀ j < 65, pg 7 (mask 7) (ME.G i) j < 65 ∧
     ME.G (pg 7 (mask 7) (ME.G i) j) = cmpM (ME.G i) (cmpM (ME.G j) (ME.G i)) := by
   have hD := Nat.eq_of_beq_eq_true kDeriv
-  refine conj_of_seed (D := derivD) (fun k hk => gCM hk) (fun s hs => ?_) conjSeedM
+  refine conj_of_seed (D := derivD) (fun k hk => KernelMinusFrame.gC hk) (fun s hs => ?_) conjSeedM
     (fun k hk => ?_)
   · revert s
     decide
@@ -79,8 +69,8 @@ theorem tabInvol : minusTableInvolCheck () = true := by
   unfold minusTableInvolCheck
   simp only [CFSG.Monster.B.Co2.allLt_iff]
   intro i hi j hj
-  rw [rowM hi, unpack_getElem! (ME.G i) j, ite_eq_left hj,
-    unpack_getElem! (ME.G i) (pg 7 (mask 7) (ME.G i) j), ite_eq_left (rowLtM hi hj)]
+  rw [rowM hi, WordF.getElem!_unpack (ME.G i) j, ite_eq_left hj,
+    WordF.getElem!_unpack (ME.G i) (pg 7 (mask 7) (ME.G i) j), ite_eq_left (rowLtM hi hj)]
   have h := AI.1 (AI.1 kTabInvol i hi) j hj
   simpa using h
 
@@ -89,9 +79,9 @@ theorem tabConj : minusTableConjCheck () = true := by
   simp only [CFSG.Monster.B.Co2.allLt_iff]
   intro i hi j hj
   have hlt' := rowLtM hi hj
-  rw [rowM hi, rowM hj, unpack_getElem! (ME.G i) j, ite_eq_left hj, rowM hlt',
-    compA_unpack (gCM hj) (gCM hi), compA_unpack (gCM hi) (canonK_pcomp (gCM hj) (gCM hi)),
-    eqA_unpack (gCM hlt') (canonK_pcomp (gCM hi) (canonK_pcomp (gCM hj) (gCM hi))), conjM hi hj]
+  rw [rowM hi, rowM hj, WordF.getElem!_unpack (ME.G i) j, ite_eq_left hj, rowM hlt',
+    compA_unpack (KernelMinusFrame.gC hj) (KernelMinusFrame.gC hi), compA_unpack (KernelMinusFrame.gC hi) (canonK_pcomp (KernelMinusFrame.gC hj) (KernelMinusFrame.gC hi)),
+    eqA_unpack (KernelMinusFrame.gC hlt') (canonK_pcomp (KernelMinusFrame.gC hi) (canonK_pcomp (KernelMinusFrame.gC hj) (KernelMinusFrame.gC hi))), conjM hi hj]
   exact Nat.beq_refl _
 
 theorem tabKey : minusTableKeyCheck () = true := by
@@ -116,31 +106,31 @@ theorem tabCheck : minusTableCheck () = true := by
 theorem facS_spec {o s : ℕ} (h : facS o s = true) : ∀ a < 65, ∃ a' < 65, ∃ b' < 240,
     pcomp 65 7 (mask 7) (ME.G s) (facR a) = pcomp 65 7 (mask 7) (facR a') (facK b') := by
   intro a ha
-  obtain ⟨h12, h3⟩ := and_ofM (AI.1 h a ha)
-  obtain ⟨h1, h2⟩ := and_ofM h12
+  obtain ⟨h12, h3⟩ := CFSG.and_of (AI.1 h a ha)
+  obtain ⟨h1, h2⟩ := CFSG.and_of h12
   exact ⟨_, Nat.blt_eq.mp h1, _, Nat.blt_eq.mp h2, Nat.eq_of_beq_eq_true h3⟩
 
 theorem facCanK : ∀ b < 240, canonK 65 7 (mask 7) (65 * 7) (facK b) = true :=
-  AI.1 (and_ofM kFacCan).1
+  AI.1 (CFSG.and_of kFacCan).1
 
 theorem facCanR : ∀ a < 65, canonK 65 7 (mask 7) (65 * 7) (facR a) = true :=
-  AI.1 (and_ofM kFacCan).2
+  AI.1 (CFSG.and_of kFacCan).2
 
 theorem facMul : ∀ b' < 240, ∀ b < 240, ∃ b'' < 240,
     pcomp 65 7 (mask 7) (facK b') (facK b) = facK b'' := by
-  obtain ⟨hAB, hC0⟩ := and_ofM kFacK
-  obtain ⟨hA, hB⟩ := and_ofM hAB
+  obtain ⟨hAB, hC0⟩ := CFSG.and_of kFacK
+  obtain ⟨hA, hB⟩ := CFSG.and_of hAB
   refine mulK_of_gens (nC := 3) (cK := facC) (kk := facT) facCanK (fun c hc => ?_) (fun b hb => ?_)
-  · obtain ⟨h1, h2⟩ := and_ofM (AI.1 hA c hc)
+  · obtain ⟨h1, h2⟩ := CFSG.and_of (AI.1 hA c hc)
     refine ⟨Nat.blt_eq.mp h1, fun b hb => ?_⟩
-    obtain ⟨h3, h4⟩ := and_ofM (AI.1 h2 b hb)
+    obtain ⟨h3, h4⟩ := CFSG.and_of (AI.1 h2 b hb)
     exact ⟨Nat.blt_eq.mp h3, Nat.eq_of_beq_eq_true h4⟩
   · have h := AI.1 hB b hb
     rw [Bool.or_eq_true] at h
     rcases h with h | h
     · exact Or.inl ⟨0, by omega, by rw [Nat.eq_of_beq_eq_true hC0, Nat.eq_of_beq_eq_true h]⟩
-    · obtain ⟨h12, h3⟩ := and_ofM h
-      obtain ⟨h1, h2⟩ := and_ofM h12
+    · obtain ⟨h12, h3⟩ := CFSG.and_of h
+      obtain ⟨h1, h2⟩ := CFSG.and_of h12
       exact Or.inr ⟨_, Nat.blt_eq.mp h2, _, Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h3⟩
 
 theorem facSeed : ∀ s ∈ seedS, ∀ a < 65, ∃ a' < 65, ∃ b' < 240,
@@ -156,7 +146,7 @@ theorem facSeed : ∀ s ∈ seedS, ∀ a < 65, ∃ a' < 65, ∃ b' < 240,
 theorem enumCheck : minusEnumCheck () = true := by
   have hD := Nat.eq_of_beq_eq_true kDeriv
   have hcG : ∀ k < ME.ng, canonK 65 7 (mask 7) (65 * 7) (ME.G k) = true :=
-    fun k hk => gCM (by rw [nums.1] at hk; exact hk)
+    fun k hk => KernelMinusFrame.gC (by rw [nums.1] at hk; exact hk)
   have hcl := cl_of_factor (S := seedS) (D := derivD) (nR := 65) (nK := 240) hcG facCanR facCanK
     facMul facSeed ⟨0, by omega, 0, by omega, Nat.eq_of_beq_eq_true kFacT0⟩ kK ME.run.1
     (by rw [nums.2])

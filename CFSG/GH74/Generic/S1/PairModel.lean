@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.S1.TPairFacts
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorBasic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -20,7 +21,7 @@ theorem linearBlockStandardPair_map_central {F : Type} [Field F] {W U V : Subgro
     LinearBlockStandardPair F (W.map φ) (U.map φ) (V.map φ) := by
   obtain ⟨θ, c, hrange, hker, h'⟩ := h
   have hperf : Group.IsPerfect SL(3, F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   refine ⟨φ.comp θ, c, ?_, ?_, ?_⟩
   · rw [MonoidHom.range_comp, hrange]
   · intro g hg
@@ -32,7 +33,7 @@ theorem linearBlockStandardPair_map_central {F : Type} [Field F] {W U V : Subgro
       apply Subtype.ext
       have := hφ (θ g) hθW hg (w : X) (hrange ▸ w.2)
       exact this.symm
-    exact CFSG.ComponentClassification.OddSelector.mem_center_of_map_mem_center θ.rangeRestrict
+    exact mem_center_of_map_mem_center θ.rangeRestrict
       (by rw [MonoidHom.ker_rangeRestrict]; exact hker) hcen
   · rcases h' with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · left
@@ -62,7 +63,7 @@ theorem unitaryBlockStandardPair_map_central {F : Type} [Field F] [Finite F] {p 
       apply Subtype.ext
       have := hφ (θ g) hθW hg (w : X) (hrange ▸ w.2)
       exact this.symm
-    exact CFSG.ComponentClassification.OddSelector.mem_center_of_map_mem_center θ.rangeRestrict
+    exact mem_center_of_map_mem_center θ.rangeRestrict
       (by rw [MonoidHom.ker_rangeRestrict]; exact hker) hcen
   · rcases h' with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · left
@@ -90,12 +91,6 @@ structure SL3Pair {H : Type} [Group H] (ε : ℤ) (p f : ℕ) (W V : Subgroup H)
 section Lin
 
 variable {F : Type} [Field F] [Finite F] {X : Type} [Group X]
-
-omit [Finite F] in
-theorem LinearBlockStandardPair.symm' {W U V : Subgroup X} (h : LinearBlockStandardPair F W U V) :
-    LinearBlockStandardPair F W V U := by
-  obtain ⟨θ, c, hr, hk, h'⟩ := h
-  exact ⟨θ, c, hr, hk, h'.symm⟩
 
 theorem lin_pair_sl3Pair {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
     (hF : Nat.card F = p ^ f) (h5 : 5 ≤ p ^ f) {W U V : Subgroup X}
@@ -127,11 +122,6 @@ end Lin
 section Uni
 
 variable {F : Type} [Field F] [Finite F] {p f : ℕ} [Fact p.Prime] [CharP F p] {X : Type} [Group X]
-
-theorem UnitaryBlockStandardPair.symm' {W U V : Subgroup X}
-    (h : UnitaryBlockStandardPair F p f W U V) : UnitaryBlockStandardPair F p f W V U := by
-  obtain ⟨θ, c, hr, hk, h'⟩ := h
-  exact ⟨θ, c, hr, hk, h'.symm⟩
 
 theorem uni_pair_sl3Pair (hF : Nat.card F = (p ^ f) ^ 2) (hp2 : p ≠ 2) (hf : 1 ≤ f)
     (h5 : 5 ≤ p ^ f) {W U V : Subgroup X} (hP : UnitaryBlockStandardPair F p f W U V) :

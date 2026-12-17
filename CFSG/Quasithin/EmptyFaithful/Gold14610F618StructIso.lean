@@ -13,15 +13,11 @@ namespace Gold14610
 
 namespace Struct
 
-theorem openIsQuasisimple_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple B :=
-  h.of_mulEquiv e.symm
-
 theorem isHatAlt_of_mulEquiv {n : ℕ} {Y Y' : Type} [Group Y] [Group Y'] (e : Y' ≃* Y)
     (h : F6.IsHatAlt n Y) : F6.IsHatAlt n Y' := by
   obtain ⟨hq, hc, ⟨f⟩⟩ := h
   have hZ : (Subgroup.center Y').map e.toMonoidHom = Subgroup.center Y := Subgroup.map_center_eq e
-  refine ⟨openIsQuasisimple_of_mulEquiv e.symm hq, ?_, ⟨(QuotientGroup.congr _ _ e hZ).trans f⟩⟩
+  refine ⟨RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm hq, ?_, ⟨(QuotientGroup.congr _ _ e hZ).trans f⟩⟩
   rw [← hc, ← hZ]
   exact Nat.card_congr ((Subgroup.center Y').equivMapOfInjective e.toMonoidHom
     e.injective).toEquiv
@@ -67,7 +63,7 @@ theorem idx2Data_of_quasisimple (hq : CFSG.IsQuasisimple D) (hc : F618Core D) : 
     Or.inr ?_⟩
   have := (CFSG.Foundations.SteinbergCA.quasisimple_iff D).2.2.1.mp hq
   exact (CFSG.Foundations.SteinbergCA.quasisimple_iff _).2.2.1.mpr
-    (openIsQuasisimple_of_mulEquiv Subgroup.topEquiv.symm this)
+    (RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv Subgroup.topEquiv.symm this)
 
 theorem Idx2Data.of_mulEquiv {D' : Type} [Group D'] (e : D ≃* D') (h : Idx2Data D') :
     Idx2Data D := by
@@ -82,7 +78,7 @@ theorem Idx2Data.of_mulEquiv {D' : Type} [Group D'] (e : D ≃* D') (h : Idx2Dat
     · refine Or.inr ?_
       have := (CFSG.Foundations.SteinbergCA.quasisimple_iff _).2.2.1.mp hq
       exact (CFSG.Foundations.SteinbergCA.quasisimple_iff _).2.2.1.mpr
-        (openIsQuasisimple_of_mulEquiv f.symm this)
+        (RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv f.symm this)
 
 theorem idx2Data_of_index_two {N : Subgroup D} (hN : N.index = 2) (hcore : F618Core ↥N)
     (hq : IsSimpleGroup ↥N ∨ CFSG.IsQuasisimple ↥N) : Idx2Data D := by

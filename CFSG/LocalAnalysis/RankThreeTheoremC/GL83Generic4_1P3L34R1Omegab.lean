@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34Sign
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34Inspectc
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34c
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34f
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -132,8 +133,8 @@ theorem l34omega_E (hS : Setting G) (hU0 : FullCoreLocal G)
   have hAx : ∀ a ∈ (P : Subgroup G) ⊓ J, a * x = x * a := fun a ha =>
     mem_centralizer_singleton_iff.mp (hJ.le_centralizer ha.2)
   refine ⟨CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting 3 hAel
-    (CFSG.AGLEmbedding.isElemAbelian_zpowers hx3) fun a ha => ?_, ?_⟩
-  · rw [p34_centralizer_zpowers x]
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3) fun a ha => ?_, ?_⟩
+  · rw [centralizer_zpowers' x]
     exact hJ.le_centralizer ha.2
   · rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers Nat.prime_three ((P : Subgroup G) ⊓ J) hx3
       (fun h => hxJ h.2) hAx, hAcard]

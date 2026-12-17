@@ -42,6 +42,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Data.Bool.Basic
 
 public noncomputable section
 
@@ -134,15 +135,6 @@ theorem rep_renameA {k : ℕ} {c π : Array ℕ} {C P : Equiv.Perm (Fin k)} (hc 
     (hinv : isInvA k c (invCand k c) = true) (hπ : Rep k π P) :
     Rep k (renameA k c π) (C * P * C⁻¹) :=
   rep_compA (rep_compA hc hπ) (rep_inv_of_isInvA hc hinv)
-
-theorem nat_any_iff' {n : ℕ} {p : ℕ → Bool} :
-    (Nat.any n fun i _ => p i) = true ↔ ∃ i < n, p i = true := by
-  rw [Nat.any_eq_finRange_any, List.any_eq_true]
-  constructor
-  · rintro ⟨⟨i, hi⟩, -, h⟩
-    exact ⟨i, hi, h⟩
-  · rintro ⟨i, hi, h⟩
-    exact ⟨⟨i, hi⟩, List.mem_finRange _, h⟩
 
 theorem anyLt_iff {n : ℕ} {p : ℕ → Bool} : anyLt n p = true ↔ ∃ i < n, p i = true :=
   nat_any_iff'

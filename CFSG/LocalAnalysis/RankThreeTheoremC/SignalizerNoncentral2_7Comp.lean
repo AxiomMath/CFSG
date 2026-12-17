@@ -36,7 +36,7 @@ theorem commutator_eq_bot_of_le_centralizer {p : ℕ} [Fact p.Prime] (hp2 : p �
     have : Group.IsNilpotent Q := hQp.isNilpotent
     have : Group.IsSolvable Q := inferInstance
     exact ComponentClassification.LocalComponents.commutes_with_solvable_subnormal K Q hK
-      (ComponentClassification.Components.chain_of_mathlib_subnormal hQn.isSubnormal)
+      (IsSubnormal.of_mathlib hQn.isSubnormal)
   have hQC : Q ≤ centralizer (K : Set X) := by
     rw [Subgroup.le_centralizer_iff]
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp hQK

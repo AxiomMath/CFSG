@@ -8,8 +8,6 @@ public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeArr
 public meta import CFSG.Sporadic.Schreier.RuArrays
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42RuCheckInputs
 public import Certificates.Certificate4036
-public meta import CFSG.Foundations
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public meta import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public meta import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -26,6 +24,8 @@ public meta import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.Sporadic.Schreier.RuEnum
 public meta import CFSG.Sporadic.Schreier.RuEnum
+public import CFSG.Foundations.Catalog
+public meta import CFSG.Foundations.Catalog
 
 public section
 

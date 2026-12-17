@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.DiagFamily
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,14 +23,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Lin
 section Lift
 
 variable {n : ℕ} {F : Type} [Field F] [Finite F]
-
-omit [Finite F] in
-theorem glScalar_injective (hn : 0 < n) :
-    Function.Injective (GeneralLinearGroup.scalar (Fin n) : Fˣ →* GL (Fin n) F) := by
-  intro c d h
-  have := congrArg (fun g : GL (Fin n) F => (g : Matrix (Fin n) (Fin n) F) ⟨0, hn⟩ ⟨0, hn⟩) h
-  simp only [GeneralLinearGroup.coe_scalar, scalar_apply, diagonal_apply_eq] at this
-  exact Units.ext this
 
 theorem exists_scalar_eq_commutator (hn : 3 ≤ n) {A B : GL (Fin n) F}
     (h : conjAut n F A * conjAut n F B = conjAut n F B * conjAut n F A) :
@@ -83,14 +76,14 @@ theorem exists_commuting_lifts (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime)
   let α : D →* Fˣ :=
     { toFun := c
       map_one' := by
-        apply glScalar_injective (by omega : 0 < n)
+        apply scalar_injective_fin (by omega : 0 < n)
         obtain ⟨s, hs⟩ := hdiff (L 1) 1 (by rw [hL, map_one]; rfl)
         rw [inv_one, mul_one] at hs
         rw [hc, map_one, ← hs, ← mul_one (GeneralLinearGroup.scalar (Fin n) s),
           hcomm_scalar]
         group
       map_mul' := fun y z => by
-        apply glScalar_injective (by omega : 0 < n)
+        apply scalar_injective_fin (by omega : 0 < n)
         obtain ⟨s, hs⟩ := hdiff (L (y * z)) (L y * L z) (by
           rw [map_mul, hL, hL, hL]; rfl)
         have hLyz : L (y * z) = GeneralLinearGroup.scalar (Fin n) s * (L y * L z) := by
@@ -102,7 +95,7 @@ theorem exists_commuting_lifts (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime)
               group
           _ = (A * L y * A⁻¹ * (L y)⁻¹) * (A * L z * A⁻¹ * (L z)⁻¹) := by
               rw [← hz, ← hcentral (c z) (L y), mul_inv_cancel_right] }
-  have hle := card_le_mul_card_ker' hp (fun h : D => Subtype.ext (hD.2 h h.2)) α
+  have hle := card_le_mul_card_ker hp (fun h : D => Subtype.ext (hD.2 h h.2)) α
   have hker : p ^ 2 ≤ Nat.card α.ker := by
     by_contra hlt
     push Not at hlt

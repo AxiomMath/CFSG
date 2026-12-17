@@ -33,7 +33,7 @@ theorem lf18_3a_of (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
       normIn (innerAut (L ⧸ center L)) (cen s.fr'.B) := by
     rw [jSub_normIn (L := L) hZ hcenBL hcenB2, jSub_self L, s3_jSub_cenB hS hZ s]
   refine jSub_inj (L := L) (V := normIn L s.fr.B) (W := normIn L (cen s.fr.B))
-    inf_le_left inf_le_left (zL_le_normIn hBL) (zL_le_normIn hcenBL) ?_
+    inf_le_left inf_le_left (y7c_zL_le_normIn hBL) (y7c_zL_le_normIn hcenBL) ?_
   rw [e1, e2, hA]
 
 theorem lf18_3b_of (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
@@ -53,7 +53,7 @@ theorem lf18_3b_of (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
       normIn (innerAut (L ⧸ center L)) s.fr'.F := by
     rw [jSub_normIn (L := L) hZ hFL hF2, jSub_self L, s3_jSub_F hS hZ s]
   refine (jSub_le_iff (L := L) (V := normIn L s.fr.B) (W := normIn L s.fr.F)
-    inf_le_left inf_le_left (zL_le_normIn hFL)).mp ?_
+    inf_le_left inf_le_left (y7c_zL_le_normIn hFL)).mp ?_
   rw [e1, eF]
   exact hBleF
 
@@ -72,7 +72,7 @@ theorem lf18_3c_of (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
   refine (secProp_jSub (L := L) (V := normIn L s.fr.B) (N := zL L ⊔ s.fr.B)
     (hV := (inf_le_left : normIn L s.fr.B ≤ L).trans Subgroup.le_normalizer)
     (hNV := ?_) (hK := ?_) (Q := fun Y _ => Nonempty (Y ≃* Equiv.Perm (Fin 3))) ?_).mpr ?_
-  · exact sup_le (zL_le_normIn hBL) (le_inf hBL Subgroup.le_normalizer)
+  · exact sup_le (y7c_zL_le_normIn hBL) (le_inf hBL Subgroup.le_normalizer)
   · intro x hx hxC
     exact Subgroup.mem_sup_left
       ((mem_zL_iff (L := L)).mpr ⟨(inf_le_left : normIn L s.fr.B ≤ L) hx, hxC⟩)

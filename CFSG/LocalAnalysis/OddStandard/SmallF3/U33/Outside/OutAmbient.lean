@@ -30,7 +30,7 @@ theorem conjAut_coe (H : Subgroup G) (g : G) (hg : g ∈ normalizer (H : Set G))
     ((conjAut H g hg h : H) : G) = g * h * g⁻¹ := by
   rfl
 
-private theorem conjAut_congr (H : Subgroup G) {g g' : G}
+public theorem conjAut_congr (H : Subgroup G) {g g' : G}
     (hg : g ∈ normalizer (H : Set G)) (hg' : g' ∈ normalizer (H : Set G)) (h : g = g') :
     conjAut H g hg = conjAut H g' hg' := by
   subst h

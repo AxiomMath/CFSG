@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.ThmCO2Defs
 public import CFSG.Adapters.Involutions
 public import CFSG.GroupTheory.PCore.PrimeCoreImages
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,12 +12,6 @@ namespace CFSG.OddStandard.ThmC.O2.ZN
 open CFSG Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_mul_self {z : G} (hz2 : z * z = 1) : IsPGroup 2 (zpowers z) := by
-  refine IsPGroup.of_card_dvd_pow (n := 1) ?_
-  rw [Nat.card_zpowers]
-  exact orderOf_dvd_of_pow_eq_one (by rw [Nat.pow_one, sq]; exact hz2)
 
 omit [Finite G] in
 theorem mem_sylow_of_central_involution (S : Sylow 2 G) {z : G} (hz : z ∈ center G)
@@ -239,7 +234,7 @@ theorem Z_normal_of_central_involution (hO : pPrimeCore 2 G = ⊥) (S : Sylow 2 
     td.Z.Normal := by
   have hle : zpowers z ≤ center G := zpowers_le.2 hz
   have hn : (zpowers z).Normal := normal_of_le_center hle
-  have hp : IsPGroup 2 (zpowers z) := ZN.isPGroup_zpowers_of_mul_self hz2
+  have hp : IsPGroup 2 (zpowers z) := isPGroup_zpowers_of_mul_self hz2
   have hO' : pPrimeCore 2 (G ⧸ zpowers z) = ⊥ := by
     rw [central_p_subgroup_prime_core_quotient (zpowers z) hle hp, hO, Subgroup.map_bot]
   exact ZN.Z_normal_of_ker (QuotientGroup.mk' (zpowers z)) (QuotientGroup.mk'_surjective _)

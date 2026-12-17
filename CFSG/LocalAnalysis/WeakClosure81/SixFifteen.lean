@@ -15,16 +15,6 @@ variable {G : Type} [Group G] [Finite G]
 
 @[expose] def InCalU (M X : Subgroup G) : Prop := UC22.UniqueMax M X
 
-theorem exists_maxTwoLocal_ge {H : Subgroup G} (hH : IsTwoLocal H) :
-    ∃ N : Subgroup G, rankThreeIsMaxTwoLocal N ∧ H ≤ N := by
-  classical
-  set S : Set (Subgroup G) := {M | IsTwoLocal M ∧ H ≤ M} with hS
-  obtain ⟨M, ⟨hM, hHM⟩, hmax⟩ :=
-    Set.exists_max_image S (fun M => Nat.card M) (Set.toFinite S) ⟨H, hH, le_rfl⟩
-  refine ⟨M, ⟨hM, fun K hK hMK => ?_⟩, hHM⟩
-  have hKS : K ∈ S := ⟨hK, hHM.trans hMK⟩
-  exact (Subgroup.eq_of_le_of_card_ge hMK (hmax K hKS)).symm
-
 omit [Finite G] in
 theorem InCalU.mono {M X Y : Subgroup G} (hM : rankThreeIsMaxTwoLocal M) (hX : InCalU M X)
     (hXY : X ≤ Y) (hYM : Y ≤ M) : InCalU M Y := by
@@ -38,7 +28,7 @@ theorem normalizer_le_of_inCalU {M X R : Subgroup G} (hX : InCalU M X)
     (hXR : X ≤ Subgroup.normalizer (R : Set G)) (hRne : R ≠ ⊥) (hR2 : IsPGroup 2 R) :
     Subgroup.normalizer (R : Set G) ≤ M := by
   have hloc : IsTwoLocal (Subgroup.normalizer (R : Set G)) := ⟨R, hRne, hR2, rfl⟩
-  obtain ⟨N, hN, hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨N, hN, hle⟩ := RankThreeUC.Section12.NonTI.exists_max_above hloc
   have hNX : N ∈ UC22.calMOf X := ⟨hN, hXR.trans hle⟩
   have hX' : UC22.calMOf X = {M} := hX
   rw [hX'] at hNX
@@ -49,7 +39,7 @@ theorem wClos_eq_wClos_succ {V : Subgroup G} (hV : IsElemAbelian 2 V) (i : ℕ) 
     (hi : i + 1 < rk ↥V) :
     E3.wClos V i S = E3.wClos V i (E3.wClos V (i + 1) S) := by
   have hd : Nat.card V = 2 ^ rk ↥V :=
-    card_eq_two_pow_of_isPGroup (B2F.isPGroup_of_isElemAbelian hV)
+    card_eq_two_pow_of_isPGroup (G92.isPGroup_two_of_elem hV)
   refine le_antisymm ?_ (E3.wClos_mono (E3.wClos_le (i + 1) S))
   refine E3.wClos_le_of_forall fun A hA => E3.le_wClos ?_
   exact ⟨(E3.le_wClos hA).trans (SteinbergBS.wClos_le_wClos hV hd (Nat.le_succ i) hi S), hA.2⟩
@@ -57,7 +47,7 @@ theorem wClos_eq_wClos_succ {V : Subgroup G} (hV : IsElemAbelian 2 V) (i : ℕ) 
 theorem cClos_anti {V : Subgroup G} (hV : IsElemAbelian 2 V) {i j : ℕ} (hij : i ≤ j)
     (hjd : j < rk ↥V) (S : Subgroup G) : E3.cClos V j S ≤ E3.cClos V i S := by
   have hd : Nat.card V = 2 ^ rk ↥V :=
-    card_eq_two_pow_of_isPGroup (B2F.isPGroup_of_isElemAbelian hV)
+    card_eq_two_pow_of_isPGroup (G92.isPGroup_two_of_elem hV)
   unfold E3.cClos
   exact inf_le_inf_left S
     (Subgroup.centralizer_le (SteinbergBS.wClos_le_wClos hV hd hij hjd S))
@@ -66,7 +56,7 @@ theorem centerOf_wClos_le_cClos {V : Subgroup G} (hV : IsElemAbelian 2 V) {i j :
     (hij : i ≤ j) (hjd : j < rk ↥V) (S : Subgroup G) :
     centerOf (E3.wClos V j S) ≤ E3.cClos V i S := by
   have hd : Nat.card V = 2 ^ rk ↥V :=
-    card_eq_two_pow_of_isPGroup (B2F.isPGroup_of_isElemAbelian hV)
+    card_eq_two_pow_of_isPGroup (G92.isPGroup_two_of_elem hV)
   rw [E3.cClos]
   refine le_inf (inf_le_left.trans (E3.wClos_le j S)) ?_
   exact inf_le_right.trans
@@ -124,7 +114,7 @@ theorem six_fifteen_two' {V M S : Subgroup G} (hV : IsElemAbelian 2 V)
       (∀ j : ℕ, j ≤ i → Subgroup.centralizer (E3.cClos V j S : Set G) ≤
         Subgroup.centralizer (E3.cClos V i S : Set G)) := by
   have hd : Nat.card V = 2 ^ rk ↥V :=
-    card_eq_two_pow_of_isPGroup (B2F.isPGroup_of_isElemAbelian hV)
+    card_eq_two_pow_of_isPGroup (G92.isPGroup_two_of_elem hV)
   have hW0le : ∀ j : ℕ, j < rk ↥V → E3.wClos V 0 S ≤ E3.wClos V j S := fun j hj =>
     SteinbergBS.wClos_le_wClos hV hd (Nat.zero_le j) hj S
   have hWj_ne : ∀ j : ℕ, j < rk ↥V → E3.wClos V j S ≠ ⊥ := by
@@ -172,7 +162,7 @@ theorem six_fifteen_three {V M S : Subgroup G} (hV : IsElemAbelian 2 V)
     (∀ j : ℕ, j < rk ↥V → Subgroup.normalizer (E3.wClos V j S : Set G) ≤ M) ∧
       (∀ j : ℕ, j ≤ i → Subgroup.centralizer (E3.cClos V (i - j) S : Set G) ≤ M) := by
   have hd : Nat.card V = 2 ^ rk ↥V :=
-    card_eq_two_pow_of_isPGroup (B2F.isPGroup_of_isElemAbelian hV)
+    card_eq_two_pow_of_isPGroup (G92.isPGroup_two_of_elem hV)
   have hW0le : ∀ j : ℕ, j < rk ↥V → E3.wClos V 0 S ≤ E3.wClos V j S := fun j hj =>
     SteinbergBS.wClos_le_wClos hV hd (Nat.zero_le j) hj S
   have hWj_ne : ∀ j : ℕ, j < rk ↥V → E3.wClos V j S ≠ ⊥ := by

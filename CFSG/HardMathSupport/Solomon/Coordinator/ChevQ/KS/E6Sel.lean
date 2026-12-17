@@ -7,6 +7,9 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E6Local
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E6Cent
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E6FieldU3
 import CFSG.LocalAnalysis.GLTheoremA.PartI.BmaxCent
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix
 
 public section
 
@@ -19,16 +22,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
 open scoped commutatorElement
 
 section Algebra
-
-theorem commutator_eq_bot_of_perfect {G : Type*} [Group G] {A B : Subgroup G} (hA : ⁅A, A⁆ = A)
-    (hAB : ⁅A, B⁆ ≤ Subgroup.center G) : ⁅A, B⁆ = ⊥ := by
-  have hZ : ∀ H : Subgroup G, ⁅Subgroup.center G, H⁆ = ⊥ := fun H =>
-    Subgroup.commutator_eq_bot_iff_le_centralizer.2 (Subgroup.center_le_centralizer _)
-  have h1 : ⁅⁅A, B⁆, A⁆ = ⊥ :=
-    eq_bot_iff.2 ((Subgroup.commutator_mono_left hAB).trans (hZ A).le)
-  have h2 : ⁅⁅B, A⁆, A⁆ = ⊥ := by rw [Subgroup.commutator_comm B A]; exact h1
-  have h3 := Subgroup.commutator_commutator_eq_bot_of_rotate (H₁ := A) (H₂ := A) (H₃ := B) h1 h2
-  rwa [hA] at h3
 
 theorem exists_mul_of_mem_iSup_three {Q : Type*} [Group Q] {T : Fin 3 → Subgroup Q}
     (hcomm : ∀ i j, i ≠ j → ∀ u ∈ T i, ∀ v ∈ T j, Commute u v) {z : Q}
@@ -273,14 +266,14 @@ theorem normalized_of_component_of_fixed {X : Type} [Group X] [Finite X]
   set D : Subgroup X := K ⊓ Subgroup.centralizer ({w} : Set X) with hD
   set W : Subgroup X := Subgroup.normalizer (D : Set X) with hW
   have hJW : GLAPComponent 3 W J :=
-    Lemma510Ns.glaPComponent_of_normal_sub Nat.prime_three Subgroup.le_normalizer
+    LocalBalance.l28b_T3_component_of_normal Nat.prime_three Subgroup.le_normalizer
       Subgroup.normal_in_normalizer hJ
   have hJWle : J ≤ W := hJW.1
   have hSC' : IsSCp 3 ⊤ (B.subgroupOf W) := Bal209F4Aux.isSCp_subgroupOf hBD hBSC
   have hJtop : GLAPComponent 3 ⊤ (J.subgroupOf W) :=
     CFSG.LocalAnalysis.GLTheoremA.glaPComponent_top_subgroupOf Nat.prime_three hJW
   have hLie : IsLieQuot ↥(J.subgroupOf W) IsU3EightIndex :=
-    isLieQuot_mulEquiv (Subgroup.subgroupOfEquivOfLe hJWle).symm hJL
+    Dickson.Bal207.Glue.isLieQuot_congr (Subgroup.subgroupOfEquivOfLe hJWle).symm hJL
   have hrank' : GLATwoLocalRank 3 ↥W ≤ CFSG.Open.pRank 3 (B.subgroupOf W) := by
     have h1 := glaTwoLocalRank_subgroup_le Nat.prime_three W
     have h2 := pRank_map_eq_of_injective (by norm_num : 1 < 3) W.subtype W.subtype_injective
@@ -303,13 +296,6 @@ theorem actHom_eq_conj_mk {X : Type} [Group X] {K : Subgroup X} (k : ↥K)
     rw [actHom_mk, MulAut.conj_apply, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_inv,
       ← QuotientGroup.mk_mul]
     congr 1
-
-theorem fixSubgroup_conj_eq_centralizer {Q : Type*} [Group Q] (z : Q) :
-    fixSubgroup (MulAut.conj z) = Subgroup.centralizer ({z} : Set Q) := by
-  ext x
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply,
-    mul_inv_eq_iff_eq_mul]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
 
 theorem isLieQuot_of_centralQuotient_equiv {Y Y' : Type*} [Group Y] [Group Y']
     (e : (Y ⧸ Subgroup.center Y) ≃* (Y' ⧸ Subgroup.center Y'))
@@ -340,26 +326,11 @@ theorem card_center_dvd_three_of_u3 {J : Type} [Group J] [Finite J]
 
 end Multiplier
 
-theorem card_inf_centralizer_eq_card_center {K : Type*} [Group K] (A : Subgroup K) :
-    Nat.card ↥(A ⊓ Subgroup.centralizer (A : Set K)) = Nat.card (Subgroup.center ↥A) := by
-  refine Nat.card_congr
-    { toFun := fun x => ⟨⟨x.1, (Subgroup.mem_inf.1 x.2).1⟩, ?_⟩
-      invFun := fun z => ⟨z.1.1, Subgroup.mem_inf.2 ⟨z.1.2, ?_⟩⟩
-      left_inv := fun x => rfl
-      right_inv := fun z => rfl }
-  · rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 x.2).2 g.1 g.2)
-  · rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    have := Subgroup.mem_center_iff.1 z.2 ⟨h, hh⟩
-    exact congrArg Subtype.val this
-
 theorem commute_of_map_commute_image {G Q : Type*} [Group G] [Group Q] [Finite G] {J₁ : Subgroup G}
     (hperf : ⁅J₁, J₁⁆ = J₁) (π : G →* Q) (hker : π.ker ≤ Subgroup.center G) {u : G}
     (hu : u ∈ J₁) (hc : ∀ s ∈ J₁.map π, Commute s (π u)) : ∀ l ∈ J₁, Commute l u := by
   have hperf' : commutator ↥J₁ = ⊤ := (Subgroup.isPerfect_iff.2 hperf).commutator_eq_top
-  have h := LieComp.comap_center_of_surjective hperf' (π.subgroupMap J₁)
+  have h := StandardType.u3main_comap_center_of_surjective hperf' (π.subgroupMap J₁)
     (MonoidHom.subgroupMap_surjective π J₁) (ker_subgroupMap_le_center π hker J₁)
   have hmem : (⟨u, hu⟩ : ↥J₁) ∈ Subgroup.center ↥J₁ := by
     rw [← h, Subgroup.mem_comap, Subgroup.mem_center_iff]
@@ -453,7 +424,7 @@ theorem exists_fixed_lift {X : Type} [Group X] [Finite X] (hKG : CFSG.Open.IsKGr
   have hTc' : ∀ L : Subgroup (↥K ⧸ Subgroup.center ↥K),
       GLAPComponent 3 (fixSubgroup (actHom K ⟨(k₀ : X), hwN⟩)) L ↔ ∃ i, L = T i := by
     intro L
-    rw [hact, fixSubgroup_conj_eq_centralizer]
+    rw [hact, b3Lie_fixSubgroup_conj]
     exact hTc L
   choose J₁ hmapJ hperfJ hJcomp hJq hJiso using fun i =>
     exists_comp_over hwN ((hTc' (T i)).2 ⟨i, rfl⟩) (hTq i).1
@@ -539,7 +510,7 @@ theorem exists_fixed_lift {X : Type} [Group X] [Finite X] (hKG : CFSG.Open.IsKGr
           _ = ((u 0 * u 1 * u 2 : ↥K) : X) * a := by rw [h1]
       exact (hay.zpow_right n).eq
     have hE : CFSG.Open.IsElemAbelian 3 (B ⊔ Subgroup.zpowers ((u 0 * u 1 * u 2 : ↥K) : X)) :=
-      CFSG.Open.IsElemAbelian.sup_of_commute hBel (CFSG.Open.isElemAbelian_zpowers hy3) hcomm
+      CFSG.Open.IsElemAbelian.sup_of_commute hBel (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy3) hcomm
     have hBeq := hBSC.2.2 _ le_top hE le_sup_left
     exact (le_sup_right.trans hBeq.le) (Subgroup.mem_zpowers _)
   · have e : ∀ i, (QuotientGroup.mk (u i) : ↥K ⧸ Subgroup.center ↥K) = t i := fun i => huπ i
@@ -603,7 +574,7 @@ theorem e6_exists_threeCentral_good (h209U3 : Bal209FourUAt IsU3EightIndex (Fiel
         GLAPComponent 3 (CFSG.RankThree.PartOne.CTP.fixedSubgroup
           (actHom K ⟨(y : X), hBN hyB⟩)) L ↔ ∃ i, L = T i := by
       intro L
-      rw [hyact, fixedSubgroup_eq_fixSubgroup, fixSubgroup_conj_eq_centralizer]
+      rw [hyact, fixedSubgroup_eq_fixSubgroup, b3Lie_fixSubgroup_conj]
       exact hTc L
     obtain ⟨J', -, hJ'c, hJ'q⟩ :=
       threeComponents_lift hq (hBN hyB) hTinj hTc2 (fun i => (hTq i).1)

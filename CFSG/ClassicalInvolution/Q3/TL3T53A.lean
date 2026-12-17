@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL3T52A
 public import CFSG.ClassicalInvolution.Q3.TL3T53
 public import CFSG.ClassicalInvolution.Q3.TL3T51
+import CFSG.Mathlib.Data.Fintype.Perm
 
 public section
 
@@ -15,7 +16,7 @@ variable {n : ℕ}
 theorem perm_eq_one_of_conj_fix' (hn : 5 ≤ n) (w : Wr n)
     (hw : ∀ (α : Finset (Fin n)) (h : α.card = 4) (b : Bool), ∃ b' : Bool,
       conjSub (mkQ n w) (memBar α h b) = memBar α h b') : w.perm = 1 := by
-  refine perm_eq_one_of_fix_four hn fun α h => ?_
+  refine perm_eq_one_of_map_eq hn fun α h => ?_
   obtain ⟨b', hb'⟩ := hw α h true
   obtain ⟨b'', hb''⟩ := exists_conj_memBar_map w α h true
   exact (eq_of_memBar_eq' hn (hb''.symm.trans hb')).symm.symm
@@ -138,7 +139,7 @@ theorem AEIdent.exists_align' {P₁ P₂ Z : Set (Subgroup G)} {N j : ℕ} (hj :
       exact ⟨J₁.φ y, ⟨y, hy, rfl⟩, (hx y).symm⟩
   have hperm := perm_eq_one_of_conj_fix' hj w₀ hfix
   set v := w₀.vec with hv
-  have hw₀ : w₀ = ofVec v := by rw [← ofVec_mul_ofPerm w₀, hperm, ofPerm_one, mul_one]
+  have hw₀ : w₀ = ofVec v := by rw [← TL4.Mdl117.ofVec_mul_ofPerm w₀, hperm, ofPerm_one, mul_one]
   obtain ⟨p, hp⟩ := h₂.miss
   have hgm : mkQ N (ofVec (evenExt c₂ p v)) ∈ I₂.φ.range := by
     rw [I₂.range_eq]
@@ -161,9 +162,9 @@ theorem AEIdent.exists_align' {P₁ P₂ Z : Set (Subgroup G)} {N j : ℕ} (hj :
       rw [hinj₂ _ hmem L' (h₂.sub hL') (by rw [hlab', h1, hlabL'])]
       exact hL'
   have hconjZ : ∀ (y : G) (hy : y ∈ pSpan Z),
-      J₁.φ ⟨(g : G) * y * (g : G)⁻¹, conj_mem_pSpan_of_conj hgZ hy⟩ = J₂.φ ⟨y, hy⟩ := by
+      J₁.φ ⟨(g : G) * y * (g : G)⁻¹, Sec13.conj_mem_pSpan hgZ hy⟩ = J₂.φ ⟨y, hy⟩ := by
     intro y hy
-    set y' : ↥(pSpan Z) := ⟨(g : G) * y * (g : G)⁻¹, conj_mem_pSpan_of_conj hgZ hy⟩ with hy'
+    set y' : ↥(pSpan Z) := ⟨(g : G) * y * (g : G)⁻¹, Sec13.conj_mem_pSpan hgZ hy⟩ with hy'
     have hpre : h₂.pre y' = ofVec v * h₂.pre ⟨y, hy⟩ * (ofVec v)⁻¹ := by
       apply subQ_injective c₂ h₂.miss
       rw [AEIdent.subQ_pre h₂, subQ_apply, ← conj_ofVec_evenExt c₂ hp, map_mul, map_mul,
@@ -183,7 +184,7 @@ theorem AEIdent.exists_align' {P₁ P₂ Z : Set (Subgroup G)} {N j : ℕ} (hj :
     I₁.section_mem_restrict hj hk₁ h₁ hs₁
   have hmem₂ : ∀ τ : alternatingGroup (Fin j),
       (g : G) * ((s₂ (altExt c₂ τ) : ↥(pSpan P₂)) : G) * (g : G)⁻¹ ∈ pSpan Z :=
-    fun τ => conj_mem_pSpan_of_conj hgZ (I₂.section_mem_restrict hj hk₂ h₂ hs₂ τ)
+    fun τ => Sec13.conj_mem_pSpan hgZ (I₂.section_mem_restrict hj hk₂ h₂ hs₂ τ)
   have hJt₁ : ∀ τ, J₁.φ ⟨_, hmem₁ τ⟩ = mkQ j (ofPerm (τ : Equiv.Perm (Fin j))) := by
     intro τ
     rw [hJ₁, AEIdent.restrict_apply]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13SwapSec
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -11,18 +13,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo CFSG.Quasithin CFSG.Open Subgroup
 open scoped commutatorElement
 
 variable {W : Type} [CommGroup W] {X Y : Subgroup (MulAut W)} {U₂ U₁ : Subgroup W}
-
-private theorem w16f_commutator_subgroupOf {G : Type*} [Group G] {S X Y : Subgroup G}
-    (hX : X ≤ S) (hY : Y ≤ S) :
-    (⁅X, Y⁆).subgroupOf S = ⁅X.subgroupOf S, Y.subgroupOf S⁆ := by
-  apply Subgroup.map_injective (f := S.subtype) Subtype.coe_injective
-  simp only [Subgroup.subgroupOf, Subgroup.map_commutator,
-    Subgroup.map_comap_eq_self (f := S.subtype) (H := ⁅X, Y⁆) (by
-      rw [Subgroup.range_subtype]; exact Subgroup.commutator_le_of_le hX hY),
-    Subgroup.map_comap_eq_self (f := S.subtype) (H := X) (by
-      rw [Subgroup.range_subtype]; exact hX),
-    Subgroup.map_comap_eq_self (f := S.subtype) (H := Y) (by
-      rw [Subgroup.range_subtype]; exact hY)]
 
 private theorem w16f_subgroupOf_le_subgroupOf {J : Subgroup W} (hJ : J ≤ U₂) :
     J.subgroupOf U₂ ≤ U₁.subgroupOf U₂ ↔ J ≤ U₁ := by
@@ -69,11 +59,8 @@ private theorem w16f_map_mk_eq_top_iff {J : Subgroup W} (hle : U₁ ≤ U₂) (h
   rw [← QuotientGroup.range_mk', Subgroup.map_eq_range_iff, codisjoint_iff, QuotientGroup.ker_mk',
     ← Subgroup.subgroupOf_sup hJ hle, Subgroup.subgroupOf_eq_top]
 
-private theorem w16f_stableUnder_top (X : Subgroup (MulAut W)) : StableUnder X ⊤ :=
+public theorem w16f_stableUnder_top (X : Subgroup (MulAut W)) : StableUnder X ⊤ :=
   fun _ _ _ _ => Subgroup.mem_top _
-
-private theorem w16f_stableUnder_bot (X : Subgroup (MulAut W)) : StableUnder X ⊥ :=
-  fun _ _ u hu => by rw [Subgroup.mem_bot] at hu ⊢; rw [hu, map_one]
 
 private theorem w16f_stableUnder_secLift_iff (hX : X ≤ secStabAll U₂ U₁)
     (J : Subgroup (SecT U₂ U₁)) :
@@ -109,7 +96,7 @@ theorem secImg_sup (hX : X ≤ secStabAll U₂ U₁) (hY : Y ≤ secStabAll U₂
 theorem secImg_commutator (hX : X ≤ secStabAll U₂ U₁) (hY : Y ≤ secStabAll U₂ U₁) :
     ⁅secImg X U₂ U₁, secImg Y U₂ U₁⁆ = secImg ⁅X, Y⁆ U₂ U₁ := by
   unfold secImg
-  rw [w16f_commutator_subgroupOf hX hY]
+  rw [subgroupOf_commutator_of_le hX hY]
   exact (Subgroup.map_commutator (X.subgroupOf (secStabAll U₂ U₁))
     (Y.subgroupOf (secStabAll U₂ U₁)) (secAut U₂ U₁)).symm
 
@@ -227,7 +214,7 @@ theorem isIrrOn_secImg_iff (hle : U₁ ≤ U₂) (hX : X ≤ secStabAll U₂ U�
     obtain ⟨hlt, -, -, hmax⟩ := h
     rw [IsIrrOn]
     refine ⟨(w16f_secT_bot_lt_top_iff hle).mpr hlt, w16f_stableUnder_top _,
-      w16f_stableUnder_bot _, ?_⟩
+      f4f_stableUnder_bot _, ?_⟩
     intro J hJstab _ _
     have hstab : StableUnder X (w16f_secLift U₂ U₁ J) :=
       (w16f_stableUnder_secLift_iff hX J).mpr hJstab

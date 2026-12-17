@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Certificates.Kernel.SmithL6KWSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Data.Bool.Basic_3
+import CFSG.Shared.Mathlib.Data.Nat.Basic
 
 public section
 
@@ -14,10 +17,10 @@ theorem tvCols_invol {k : Nat} (hk : k < 1953) :
   refine xorAdd_ext (G := fun x => x) (fun a b => by simp only [applyCols_xorL])
     (fun a b => rfl) 20 ?_
   intro m hm
-  obtain ⟨h0, h1, h2⟩ := tri_lt6 m hm
+  obtain ⟨h0, h1, h2⟩ := SmithE.K.tri_lt m hm
   rw [applyCols_powL _ (by rw [tvCols_size]; exact hm), tvCols_get hm,
-    tvCols_wedge3 k (tvApply_lt hk (pow_lt64 h0)) (tvApply_lt hk (pow_lt64 h1))
-      (tvApply_lt hk (pow_lt64 h2)), tvApply_tvApply hk, tvApply_tvApply hk, tvApply_tvApply hk,
+    tvCols_wedge3 k (tvApply_lt hk (KC.Misc.Oq.two_pow_lt h0)) (tvApply_lt hk (KC.Misc.Oq.two_pow_lt h1))
+      (tvApply_lt hk (KC.Misc.Oq.two_pow_lt h2)), tvApply_tvApply hk, tvApply_tvApply hk, tvApply_tvApply hk,
     wedge3_tri m hm]
 
 theorem tvApply_inj {k : Nat} (hk : k < 1953) : Function.Injective (tvApply k) :=
@@ -37,7 +40,7 @@ theorem closeRow_facts {g R W M : Nat} (hg : g < 1953) (hW : ∀ i < 1395, fldW 
   · rw [← hW _ hj, hw, hW i hi, ← applyCols_toArray, Array.toArray_toList]
   · rw [← hM _ hj, hm, hM i hi, setM_imgMaskK (tvP_tvPair hg)]
     exact congrArg (fun f => Finset.image f (setM (wMask i)))
-      (funext fun x => (tvApply_eq_tvA g x).symm)
+      (funext fun x => (CertificateChecks.KernelSmithL6K.tvApply_eq g x).symm)
 
 theorem opp_of_reach {G : List Nat} {R : Nat → Nat → Nat} (hG : ∀ s < G.length, G.getD s 0 < 1953)
     (hRlt : ∀ s < G.length, ∀ i < 1395, R s i < 1395)

@@ -16,7 +16,7 @@ theorem mapsTo_of_normal_sylow (V : Subgroup Y) [V.Normal] (hVcard : Nat.card V 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hfac : (Nat.card Y).factorization 3 = 2 := by
     rw [hY, show (72 : ℕ) = 2 ^ 3 * 3 ^ 2 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Nat.Prime.factorization_pow Nat.prime_three]
     simp
   let Rv : Sylow 3 Y := Sylow.ofCard V (by rw [hVcard, hfac]; norm_num)
@@ -38,7 +38,7 @@ theorem exists_conj_of_fixes (hVcard : Nat.card V = 9)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hfac2 : (Nat.card Y).factorization 2 = 3 := by
     rw [hY, show (72 : ℕ) = 2 ^ 3 * 3 ^ 2 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Nat.Prime.factorization_pow Nat.prime_three]
     simp
   obtain ⟨Q⟩ : Nonempty (Sylow 2 Y) := inferInstance

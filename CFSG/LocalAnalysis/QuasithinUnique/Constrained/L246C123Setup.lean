@@ -6,6 +6,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C123Alt7
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellPrime
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedChar
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -15,46 +21,6 @@ open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup
 open scoped commutatorElement
 
 section Normal
-
-private theorem orderOf_conj' {H : Type*} [Group H] (g x : H) :
-    orderOf (g * x * g⁻¹) = orderOf x := by
-  have := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-  simpa [MulAut.conj_apply] using this
-
-private theorem mem_of_pPrime' {H : Type*} [Group H] [Finite H] {p : ℕ} [Fact p.Prime]
-    {X Y : Subgroup H} (hXY : X ≤ Y) (hXn : (X.subgroupOf Y).Normal)
-    (hp : ∀ y ∈ Y, ∃ a ∈ X, ∃ k : ℕ, (a⁻¹ * y) ^ (p ^ k) = 1) {y : H} (hy : y ∈ Y)
-    (hy' : ¬ p ∣ orderOf y) : y ∈ X := by
-  obtain ⟨a, ha, k, hk⟩ := hp y hy
-  set Xy : Subgroup Y := X.subgroupOf Y
-  have hry : a⁻¹ * y ∈ Y := mul_mem (inv_mem (hXY ha)) hy
-  have hmk : QuotientGroup.mk (s := Xy) ⟨y, hy⟩ = QuotientGroup.mk (s := Xy) ⟨a⁻¹ * y, hry⟩ := by
-    rw [QuotientGroup.eq]
-    show (⟨y, hy⟩ : Y)⁻¹ * ⟨a⁻¹ * y, hry⟩ ∈ Xy
-    rw [Subgroup.mem_subgroupOf]
-    have : y⁻¹ * (a⁻¹ * y) = y⁻¹ * a⁻¹ * y := by group
-    show y⁻¹ * (a⁻¹ * y) ∈ X
-    rw [this]
-    have hconj := hXn.conj_mem (⟨a⁻¹, inv_mem (hXY ha)⟩ : Y)
-      (Subgroup.mem_subgroupOf.mpr (inv_mem ha)) (⟨y⁻¹, inv_mem hy⟩ : Y)
-    have := Subgroup.mem_subgroupOf.mp hconj
-    simpa using this
-  have h1 : orderOf (QuotientGroup.mk (s := Xy) ⟨y, hy⟩) ∣ p ^ k := by
-    apply orderOf_dvd_of_pow_eq_one
-    rw [hmk, ← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-    have : (⟨a⁻¹ * y, hry⟩ : Y) ^ (p ^ k) = 1 := by
-      apply Subtype.ext; simpa using hk
-    rw [this]; exact one_mem _
-  have h2 : orderOf (QuotientGroup.mk (s := Xy) ⟨y, hy⟩) ∣ orderOf y := by
-    have := orderOf_map_dvd (QuotientGroup.mk' Xy) (⟨y, hy⟩ : Y)
-    rw [Subgroup.orderOf_mk] at this
-    exact this
-  have hcop : Nat.Coprime (orderOf y) (p ^ k) :=
-    Nat.Coprime.pow_right _ ((Nat.Prime.coprime_iff_not_dvd Fact.out).2 hy').symm
-  have h3 : orderOf (QuotientGroup.mk (s := Xy) ⟨y, hy⟩) = 1 :=
-    Nat.eq_one_of_dvd_coprimes hcop h2 h1
-  rw [orderOf_eq_one_iff, QuotientGroup.eq_one_iff] at h3
-  exact Subgroup.mem_subgroupOf.mp h3
 
 theorem normal_of_subnormal_of_forall {H : Type*} [Group H] [Finite H] {p : ℕ} [Fact p.Prime]
     {X : Subgroup H} (hX : X.IsSubnormal) (hno : Campbell.NoPQuotient p X)
@@ -73,7 +39,7 @@ theorem normal_of_subnormal_of_forall {H : Type*} [Group H] [Finite H] {p : ℕ}
         apply le_antisymm
         · rw [Subgroup.closure_le]
           intro y hy
-          exact mem_of_pPrime' hXle hXn (fun y _ => hp y) hy.1 hy.2
+          exact mem_of_pPrime hXle hXn (fun y _ => hp y) hy.1 hy.2
         · rw [← hXcl]
           exact Subgroup.closure_mono fun x hx => ⟨hXle hx.1, hx.2⟩
       refine ⟨hXle.trans (hmono (Nat.le_succ i)), ?_⟩
@@ -93,7 +59,7 @@ theorem normal_of_subnormal_of_forall {H : Type*} [Group H] [Finite H] {p : ℕ}
         | mem y hy =>
           apply Subgroup.subset_closure
           refine ⟨hconj y hy.1, ?_⟩
-          rw [orderOf_conj']; exact hy.2
+          rw [Monster.GMS.orderOf_conj_aux]; exact hy.2
         | one => simp
         | mul a b _ _ iha ihb =>
           have := mul_mem iha ihb
@@ -107,15 +73,6 @@ theorem normal_of_subnormal_of_forall {H : Type*} [Group H] [Finite H] {p : ℕ}
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer le_top, top_le_iff,
     Subgroup.normalizer_eq_top_iff] at this
   exact this
-
-theorem isPerfect_of_commutator_eq {G : Type} [Group G] {L : Subgroup G} (h : ⁅L, L⁆ = L) :
-    Group.IsPerfect ↥L := by
-  rw [Group.isPerfect_def]
-  have h1 : (commutator ↥L).map L.subtype = ⁅L, L⁆ := by
-    rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
-  have h2 : (commutator ↥L).map L.subtype = (⊤ : Subgroup ↥L).map L.subtype := by
-    rw [h1, h, Subgroup.map_top, Subgroup.range_subtype]
-  exact Subgroup.map_injective L.subtype_injective h2
 
 end Normal
 
@@ -179,9 +136,9 @@ theorem T_ne_bot : T ≠ ⊥ := by
 theorem normal : Y ≤ Subgroup.normalizer (L : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hL' := subgroupOf_mem_cComp h.comp
-  have hsub : (L.subgroupOf Y).IsSubnormal := A3.subnormal_top_iff.1 (subnormal_of_mem_cComp hL')
+  have hsub : (L.subgroupOf Y).IsSubnormal := IsSubnormal.top_iff.1 (subnormal_of_mem_cComp hL')
   have hperf : Group.IsPerfect ↥(L.subgroupOf Y) :=
-    isPerfect_of_commutator_eq (perfect_of_mem_cComp hL')
+    isPerfect_of_comm_eq_self (perfect_of_mem_cComp hL')
   have hno : Campbell.NoPQuotient 2 ↥(L.subgroupOf Y) := Campbell.NoPQuotient.of_isPerfect hperf
   have hp : ∀ y : ↥Y, ∃ a ∈ L.subgroupOf Y, ∃ k : ℕ, (a⁻¹ * y) ^ (2 ^ k) = 1 := by
     intro y
@@ -223,12 +180,6 @@ theorem exists_pow_mem {y : G} (hy : y ∈ Y) : ∃ k : ℕ, y ^ (2 ^ k) ∈ L :
 
 end Hyp
 
-omit [Finite G] in
-theorem le_cgsIn_of_char {H S C : Subgroup G} (hCS : C ≤ S) (hC : C ≠ ⊥)
-    (hchar : (C.subgroupOf S).Characteristic) :
-    H ⊓ Subgroup.normalizer (C : Set G) ≤ cgsIn H S :=
-  le_iSup_of_le C (le_iSup_of_le hCS (le_iSup_of_le hC (le_iSup_of_le hchar le_rfl)))
-
 namespace Hyp
 
 variable {T Y L : Subgroup G} (h : Hyp T Y L)
@@ -247,7 +198,7 @@ theorem Z_le_V : quasithinOmegaOneCenter T ≤ VZ T Y := le_conjClosure _ _
 theorem V_le_T : VZ T Y ≤ T :=
   (conjClosure_isTwoReducedIn_of_charTwo h.sylow h.charTwo
     (le_refl (quasithinOmegaOneCenter T))).1.trans
-    (inf_le_left.trans (B6.pCoreOf_two_le_of_isSylowTwoOf h.sylow))
+    (inf_le_left.trans (Quasithin.pCoreOf_le_of_isSylowTwoOf h.sylow))
 
 theorem Z_ne_bot : quasithinOmegaOneCenter T ≠ ⊥ := omegaOneCenterOf_ne_bot h.sylow.2.1 h.T_ne_bot
 
@@ -270,11 +221,6 @@ theorem le_cgsIn_of_J_le (hJ : thompsonJ T ≤ Subgroup.centralizer (VZ T Y : Se
     (characteristic_thompsonJ T)
 
 end Hyp
-
-omit [Finite G] in
-theorem coe_conjAct {V : Subgroup G} (g : Subgroup.normalizer (V : Set G)) (v : V) :
-    ((conjAct V g v : V) : G) = g * v * (g : G)⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe V (Subgroup.inclusion le_rfl g) v
 
 structure Main (T Y L : Subgroup G) : Prop where
   hyp : Hyp T Y L
@@ -314,7 +260,7 @@ theorem block : IsBlock2 Y L :=
 theorem U_le_T : blockU L ≤ T :=
   ((m.U_le_Q).trans inf_le_left).trans
     ((A4.pCoreOf_le_of_subnormal 2 (C1GN.isSubnormal_of_isBlock2 m.block)).trans
-      (B6.pCoreOf_two_le_of_isSylowTwoOf m.hyp.sylow))
+      (Quasithin.pCoreOf_le_of_isSylowTwoOf m.hyp.sylow))
 
 theorem exists_fixed : ∃ u₀ ∈ blockU L, u₀ ≠ 1 ∧ ∀ t ∈ T, t * u₀ = u₀ * t := by
   have hTU : T ≤ Subgroup.normalizer (blockU L : Set G) := m.hyp.TY.trans m.YU
@@ -323,7 +269,7 @@ theorem exists_fixed : ∃ u₀ ∈ blockU L, u₀ ≠ 1 ∧ ∀ t ∈ T, t * u�
   obtain ⟨u, hu1, hu⟩ := exists_fixed_ne_one_pgroup hP act (by rw [m.card_U]; norm_num)
   refine ⟨u, u.2, fun h => hu1 (Subtype.ext h), fun t ht => ?_⟩
   have h1 := congrArg Subtype.val (hu ⟨t, ht⟩)
-  have h2 : (act ⟨t, ht⟩ u : G) = t * u * t⁻¹ := coe_conjAct (Subgroup.inclusion hTU ⟨t, ht⟩) u
+  have h2 : (act ⟨t, ht⟩ u : G) = t * u * t⁻¹ := H13.Ch4.G2Ru.conjAct_apply_coe (Subgroup.inclusion hTU ⟨t, ht⟩) u
   rw [h2] at h1
   calc t * (u : G) = t * u * t⁻¹ * t := by group
     _ = u * t := by rw [h1]
@@ -387,7 +333,7 @@ theorem le_centralizer_of_comm_le {E : Subgroup G} (hEY : E ≤ Y)
       hcomm (Subgroup.commutator_mem_commutator hlL hj)
     exact (convI_comm_iff hV l.2 hjN).2 (by simpa [commutatorElement_def] using hc)
   have hnormD : Y ≤ Subgroup.normalizer (D₁ : Set G) := by
-    refine le_normalizer_of_forall_conj fun y hy d hd => ?_
+    refine le_normalizer_of_conj fun y hy d hd => ?_
     obtain ⟨hdY, hdN, hdc⟩ := (hmemD₁ d).1 hd
     have hyN : y ∈ Subgroup.normalizer (VZ T Y : Set G) := m.hyp.YN hy
     have hydN : y * d * y⁻¹ ∈ Subgroup.normalizer (VZ T Y : Set G) :=
@@ -451,7 +397,7 @@ theorem centralizerU_le {y : G} (hy : y ∈ Y) (hc : ∀ u ∈ blockU L, y * u *
   have hDU : Y ⊓ Subgroup.centralizer (blockU L : Set G) ≤
       Subgroup.centralizer (VZ T Y : Set G) := by
     refine m.hyp.red.2.2.2 _ inf_le_left ?_ ?_
-    · refine le_normalizer_of_forall_conj fun x hx d hd => ⟨Y.mul_mem (Y.mul_mem hx hd.1)
+    · refine le_normalizer_of_conj fun x hx d hd => ⟨Y.mul_mem (Y.mul_mem hx hd.1)
         (Y.inv_mem hx), Subgroup.mem_centralizer_iff.2 fun u hu => ?_⟩
       have hu' : x⁻¹ * u * x ∈ blockU L := by
         have := (Subgroup.mem_normalizer_iff.1 (m.YU (Y.inv_mem hx)) u).1 hu

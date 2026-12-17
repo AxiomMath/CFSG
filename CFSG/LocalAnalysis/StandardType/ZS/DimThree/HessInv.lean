@@ -7,6 +7,7 @@ import CFSG.RankThree.PartOne.N1322.CaseConj
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.Ring
 import CFSG.RankThree.PartOne.N1322.CasePair
+import CFSG.Shared.RankThree.PartOne.N1322.CoreDefs
 
 public section
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoOutEnt
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoOutTriD4
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.D4Aux.Normal
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -41,7 +42,7 @@ theorem u42Layer_entrywiseAdjointAut_D4 {d : ℕ} (hd : 1 ≤ d) {K : Type} [Fie
     (σ : K ≃+* K) (hk : Nat.card (fixSubfield σ) = 2 ^ d) :
     U42Layer (entrywiseAdjointAut Tag.D4 σ) False := by
   have : Finite ↥(fixSubfield σ) := Subtype.finite
-  obtain ⟨hs, hnab⟩ := isSimple_adjointD4 (fixSubfield σ)
+  obtain ⟨hs, hnab⟩ := MovingAround.Inputs141d.isSimpleGroup_adjointGroup_D4' (fixSubfield σ)
   exact u42Layer_entrywise σ hs hnab fun h =>
     absurd (eq_of_catalogIs_u4two_lieModel h
       (lieModel_adjointD4 Nat.prime_two hd (fixSubfield σ) hk)).1 (by decide)
@@ -68,7 +69,7 @@ theorem u42Layer_twistedEntrywiseAut_D4_one {d : ℕ} (hd : 1 ≤ d) {K : Type} 
     (CFSG.HardMathSupport.Lang.E6Descent.fixedSubgroupTwistedEntrywiseAutOneEquiv
       TwistTag.D4 σ).trans (MulEquiv.subgroupCongr htw)
   refine u42Layer_of_fixed_equiv _ e hs hnab fun hT => ?_
-  have h1 := CFSG.LocalAnalysis.GLTheoremA.I1431Z.card_eq_of_u4two hT
+  have h1 := CatB.U48.card_of_isU4two hT
   rw [hcard] at h1
   have h2 : 2 ≤ 2 ^ d :=
     calc 2 = 2 ^ 1 := by norm_num
@@ -102,10 +103,10 @@ theorem u42Layer_adjointD4_of_fieldType {f : ℕ} (hf : 1 ≤ f)
   have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_two hf hK
   obtain ⟨d, T, hd0, hdf, hT, hT3, hσT⟩ := exists_frobenius_of_cube Nat.prime_two hf K hK σ hσ3 hσ1
-  rw [d4Graph_zero, mul_one] at hαeq
+  rw [HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at hαeq
   have hK4 : 4 ≤ Nat.card K := by
     rw [hK]
-    exact four_le_card Nat.prime_two (by omega)
+    exact four_le_pow_of_two_le Nat.prime_two (by omega)
   have hKd : Nat.card K = (2 ^ d) ^ 3 := by rw [hK, ← pow_mul, hdf]
   have hfix : Nat.card (fixSubfield T) = 2 ^ d :=
     CFSG.RankThree.PartOne.KGD.card_fixSubfield_cube Nat.prime_two hd0 hKd T hT
@@ -146,7 +147,7 @@ theorem u42Layer_adjointD4_of_graphFieldType {f : ℕ} (hf : 1 ≤ f)
     hK σ hord
   have hK4 : 4 ≤ Nat.card K := by
     rw [hK]
-    exact four_le_card Nat.prime_two (by omega)
+    exact four_le_pow_of_two_le Nat.prime_two (by omega)
   have hKe : Nat.card K = (2 ^ e) ^ 3 := by rw [hK, ← pow_mul, hef]
   have hε' : ε = 1 ∨ ε = 2 := by omega
   rcases hσT with hσ | hσ
@@ -181,7 +182,7 @@ theorem u42Layer_adjointD4_of_graphType {f : ℕ} (hf : 1 ≤ f) (K : Type) [Fie
   obtain ⟨K₃, _, _, Fr, hK₃, hFr, φ, hφ3, hφout, ⟨e⟩⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Dual.exists_dual_fixEquiv hf K hK α
       hα3 g a hε hαeq
-  have := finite_graphFixedRootGroup_D4 Fr
+  have := HardMathSupport.Dickson.Bal207.Fam3D42.finite_graphFixedRootGroup Fr
   exact u42Layer_of_fixEquiv e (u42Layer_three_D4_outer_two hf hK₃ Fr hFr φ hφ3 hφout)
 
 theorem u42Layer_adjointD4_outer {f : ℕ} (hf : 1 ≤ f) (K : Type) [Field K] [Finite K]

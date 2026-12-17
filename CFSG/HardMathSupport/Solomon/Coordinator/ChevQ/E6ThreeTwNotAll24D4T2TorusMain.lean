@@ -220,7 +220,7 @@ theorem d4t2TorusPart_of_spinPerfect
     have h : x ∈ toralCentralizer .E6 L a :=
       rootSpan_rootCharKernel_le_toralCentralizer a (by rw [hUker]; exact hx.1)
     exact (Subgroup.mem_inf.1 h).2
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three h3 (fun h => absurd h (by decide))
+  have hTame := LieSemisimple.langSetup_tame_of_prime S Nat.prime_three h3 (fun h => absurd h (by decide))
     hT hap hd1
   have hPcomp : U ⊓ S.D.model ≤
       sSup {J | CFSG.Open.IsComponentOf J (S.Γ ⊓ Subgroup.centralizer {rootDiagUnit .E6 a})} := by

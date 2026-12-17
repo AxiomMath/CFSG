@@ -7,6 +7,10 @@ public import CFSG.CharacterTheory.BrauerLinearThree.CentralizerSylowSemidihedra
 public import CFSG.CharacterTheory.Semidihedral.ElementStructure
 public import CFSG.LinearAlgebra.LinearGroups.LinearTwo
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -48,16 +52,6 @@ theorem one_le_fac_two_sq_sub_one (hq : Odd q) (hq1 : 1 < q) :
   have := OrderTwoPart.one_le_fac_two_add_one hq
   omega
 
-theorem sub_one_dvd_sq_sub_one (q : ℕ) : q - 1 ∣ q ^ 2 - 1 := by
-  simpa only [one_pow] using Nat.sub_dvd_pow_sub_pow q 1 2
-
-theorem add_one_dvd_sq_sub_one (q : ℕ) : q + 1 ∣ q ^ 2 - 1 :=
-  ⟨q - 1, by
-    rcases Nat.eq_zero_or_pos q with rfl | hq
-    · simp
-    · zify [Nat.one_le_pow 2 q hq, hq]
-      ring⟩
-
 theorem sq_sub_one_eq_two_mul_add_one (t : ℕ) :
     (2 * t + 1) ^ 2 - 1 = 2 * (2 * t + 1 + 1) * t :=
   Nat.sub_eq_of_eq_add (by ring)
@@ -70,7 +64,7 @@ end Arithmetic
 
 theorem exists_unit_orderOf {K : Type*} [Field K] [Finite K] {d : ℕ}
     (hd : d ∣ Nat.card K - 1) : ∃ t : Kˣ, orderOf t = d :=
-  CFSG.BrauerLinearThree.exists_orderOf_eq_of_dvd_natCard (by rwa [Nat.card_units])
+  exists_orderOf_eq_of_dvd_natCard (by rwa [Nat.card_units])
 
 theorem pow_eq_neg_one_of_orderOf {K : Type*} [Field K] {t : Kˣ} {m : ℕ} (hm : 0 < m)
     (ht : orderOf t = 2 * m) : t ^ m = -1 := by
@@ -78,21 +72,6 @@ theorem pow_eq_neg_one_of_orderOf {K : Type*} [Field K] {t : Kˣ} {m : ℕ} (hm 
   have h := orderOf_pow_orderOf_div (x := t) (n := 2) (by rw [ht]; omega)
     (by rw [ht]; exact dvd_mul_right 2 m)
   rwa [ht, Nat.mul_div_cancel_left m two_pos] at h
-
-theorem orderOf_eq_four_of_sq {G : Type*} [Group G] {x y : G} (hxy : x ^ 2 = y)
-    (hy : orderOf y = 2) : orderOf x = 4 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h := orderOf_eq_prime_pow (p := 2) (n := 1) (x := x) ?_ ?_
-  · simpa using h
-  · rw [pow_one, hxy]
-    intro h1
-    rw [h1, orderOf_one] at hy
-    exact absurd hy (by norm_num)
-  · rw [show 2 ^ (1 + 1) = 2 * 2 from rfl, pow_mul, hxy, ← hy, pow_orderOf_eq_one]
-
-theorem orderOf_conj_eq {G : Type*} [Group G] (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  rw [← MulAut.conj_apply]
-  exact orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
 
 section SL2
 
@@ -136,7 +115,7 @@ theorem antiSL_sq (b : Kˣ) :
       Matrix.mul_apply, Fin.sum_univ_two]
 
 theorem orderOf_antiSL (h2 : (2 : K) ≠ 0) (b : Kˣ) : orderOf (antiSL K b) = 4 :=
-  orderOf_eq_four_of_sq (antiSL_sq K b)
+  ComponentClassification.M12Cover.CyclicKernel.orderOf_eq_four_of_sq (antiSL_sq K b)
     (CFSG.Semidihedral.OddFieldSL2.minusIdentity_orderOf K h2)
 
 theorem antiSL_mul_diagSL (b t : Kˣ) :
@@ -332,7 +311,7 @@ theorem exists_unitary_core [Finite K] (hK : Nat.card K = q ^ 2) (hq : q % 4 = 1
   · refine conj_unitary_GL σ _ _ (gram_basisGL σ h2 hσx hr) ?_
     rw [diagGL_coe]
     exact gram_diagonal σ h1 h1'
-  · rw [orderOf_conj_eq, orderOf_injective _ diagGL_injective, Prod.orderOf_mk, hlam]
+  · rw [Monster.GMS.orderOf_conj_aux, orderOf_injective _ diagGL_injective, Prod.orderOf_mk, hlam]
     refine Nat.lcm_eq_left (orderOf_dvd_of_pow_eq_one ?_)
     rw [inv_pow, ← pow_mul, mul_comm, pow_mul, ← hlam, pow_orderOf_eq_one, one_pow, inv_one]
 
@@ -351,7 +330,7 @@ theorem exists_su2_core [Finite K] (hK : Nat.card K = q ^ 2) (hq : Odd q) (hq1 :
         Units.val_neg, Units.val_one, neg_one_mul]
     obtain ⟨ρ, hρ⟩ := exists_unit_orderOf (K := K)
       (d := 2 ^ ((q ^ 2 - 1).factorization 2 - 1))
-      (by rw [hK]; exact (two_pow_dvd_sub_one hq4 hq1).trans (sub_one_dvd_sq_sub_one q))
+      (by rw [hK]; exact (two_pow_dvd_sub_one hq4 hq1).trans (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q))
     have hρ1 : ρ ^ (q - 1) = 1 :=
       orderOf_dvd_iff_pow_eq_one.mp (by rw [hρ]; exact two_pow_dvd_sub_one hq4 hq1)
     have hσρ : σ (ρ : K) = ρ := by
@@ -376,14 +355,14 @@ theorem exists_su2_core [Finite K] (hK : Nat.card K = q ^ 2) (hq : Odd q) (hq1 :
         · rw [hσb, Units.val_inv_eq_inv_val, neg_mul_neg]
           exact mul_inv_cancel₀ b.ne_zero))
     refine ⟨⟨_, hR⟩, ⟨_, hS⟩, ?_, ?_, Subtype.ext (conj_rel_GL _ (antiSL_conj_diagSL K b ρ))⟩
-    · rw [Subgroup.orderOf_mk, orderOf_conj_eq,
+    · rw [Subgroup.orderOf_mk, Monster.GMS.orderOf_conj_aux,
         orderOf_injective _ SpecialLinearGroup.toGL_injective, orderOf_diagSL, hρ]
-    · rw [Subgroup.orderOf_mk, orderOf_conj_eq,
+    · rw [Subgroup.orderOf_mk, Monster.GMS.orderOf_conj_aux,
         orderOf_injective _ SpecialLinearGroup.toGL_injective, orderOf_antiSL K h2]
   ·
     obtain ⟨lam, hlam⟩ := exists_unit_orderOf (K := K)
       (d := 2 ^ ((q ^ 2 - 1).factorization 2 - 1))
-      (by rw [hK]; exact (two_pow_dvd_add_one hq4).trans (add_one_dvd_sq_sub_one q))
+      (by rw [hK]; exact (two_pow_dvd_add_one hq4).trans (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd q))
     have hlam1 : lam ^ (q + 1) = 1 :=
       orderOf_dvd_iff_pow_eq_one.mp (by rw [hlam]; exact two_pow_dvd_add_one hq4)
     have hσlam : σ (lam : K) * lam = 1 := by
@@ -440,7 +419,7 @@ theorem exists_sl2_inverted_pair {F : Type} [Field F] [Finite F] (hF : Odd (Nat.
     have hR : orderOf ((u : SpecialLinearGroup (Fin 2) F) ^ m) = 2 ^ k :=
       orderOf_pow_orderOf_div hu0 hdvd
     have hS : orderOf w = 4 :=
-      orderOf_eq_four_of_sq hw2 (CFSG.Semidihedral.OddFieldSL2.minusIdentity_orderOf F h2)
+      ComponentClassification.M12Cover.CyclicKernel.orderOf_eq_four_of_sq hw2 (CFSG.Semidihedral.OddFieldSL2.minusIdentity_orderOf F h2)
     have hRS := hinv (u ^ m)
     rw [SubgroupClass.coe_pow] at hRS
     exact ⟨(u : SpecialLinearGroup (Fin 2) F) ^ m, w, hR, hS, hRS⟩

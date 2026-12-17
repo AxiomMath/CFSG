@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBUnitDvdAct
 public import CFSG.LocalAnalysis.StandardType.GGTableBStdSub
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallUnitDvdBlock
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -108,7 +110,7 @@ private lemma diag_eq_of_conj_eq (hM : UnitTB.Model φ)
     intro k
     have hk := congrFun (congrFun (hEmat.symm.trans hc) k) k
     simpa only [Matrix.diagonal_apply_eq] using hk
-  obtain ⟨k, hks, hkt⟩ := LineU.exists_not_mem_two hd s t
+  obtain ⟨k, hks, hkt⟩ := exists_ne_ne hd s t
   have hck : c = 1 := by
     have h := hent k
     rw [Equiv.swap_apply_of_ne_of_ne hks hkt, mul_inv_cancel₀ (hu.ne_zero k)] at h
@@ -240,7 +242,7 @@ theorem exists_native_transposition {p : ℕ} (hM : UnitTB.Model φ) (hd : 3 ≤
       simp only [P]
       rw [LineU.coe_permSU, LineU.coe_permGL_matrix, Equiv.swap_inv]
     have h1 : ((P : GL (Fin d) F) : Matrix (Fin d) (Fin d) F) s t = 1 := by
-      rw [hPmat, CFSG.RankThree.Classical.permMatrix_apply']
+      rw [hPmat, permMatrix_apply]
       simp [Equiv.swap_apply_left]
     have h0 : ((P : GL (Fin d) F) : Matrix (Fin d) (Fin d) F) s t = 0 := by
       rw [hc, Matrix.diagonal_apply_ne _ hst]

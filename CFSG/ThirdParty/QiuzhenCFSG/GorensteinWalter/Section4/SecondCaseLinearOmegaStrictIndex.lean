@@ -7,6 +7,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CentralizerSetupFittingNorma
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FixedCentralizerFromNilpotentNormalizer
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PrimeOrderSubgroupIntersection
 import Mathlib.Tactic
+import Mathlib.GroupTheory.IndexNormal
 
 namespace CFSG
 end CFSG
@@ -118,7 +119,7 @@ private theorem secondCase_linear_omega_strict_index_bounds
     rw [od.hp_prime.pow_minFac (by norm_num : 3 ≠ 0)]
   let hfull := full_fixed_subgroups_of_nilpotent_normalizer_eq
     c.U c.FU w.M od.F od.B (od.s : G)
-      (fittingSubgroupOf_isNilpotent c.U)
+      (OddStandard.HigherRank.YamadaG23.litFit_nilpotent c.U)
       (fittingSubgroupOf_isNormalIn c.U)
       od.F_fixed od.B_fixed od.F_normalizer
   let v : SecondCaseLinearOmegaView c w d := {

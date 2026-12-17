@@ -41,6 +41,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -159,9 +161,6 @@ theorem exists_second_one {f : PM d} (hf : f ∈ evenSub d) {a : Fin d} (ha : f 
   rw [h2] at this
   exact absurd this (by decide)
 
-theorem zmod_two_cases (t : ZMod 2) : t = 0 ∨ t = 1 := by
-  revert t; decide
-
 theorem exists_abc {f : ↥(evenSub d)} (hf : (f : PM d) ∉ constSub d) :
     ∃ a b c : Fin d, b ≠ a ∧ f.1 a = 1 ∧ f.1 b = 1 ∧ f.1 c = 0 := by
   have hnc : ∃ i j, f.1 i ≠ f.1 j := by
@@ -170,7 +169,7 @@ theorem exists_abc {f : ↥(evenSub d)} (hf : (f : PM d) ∉ constSub d) :
     exact hf (fun i j => h i j)
   obtain ⟨i, j, hij⟩ := hnc
   have key : ∃ a c, f.1 a = 1 ∧ f.1 c = 0 := by
-    rcases zmod_two_cases (f.1 i) with hi | hi <;> rcases zmod_two_cases (f.1 j) with hj | hj
+    rcases zmod2_cases (f.1 i) with hi | hi <;> rcases zmod2_cases (f.1 j) with hj | hj
     · exact absurd (hi.trans hj.symm) hij
     · exact ⟨j, i, hj, hi⟩
     · exact ⟨i, j, hi, hj⟩
@@ -205,46 +204,14 @@ theorem cycle_step {u0 : ↥(evenSub d)} {a b c : Fin d} (hba : b ≠ a) (hac : 
           simp [pairVec, hbc.symm]
         · rw [swap_apply_of_ne_of_ne hib hic, swap_apply_of_ne_of_ne hia hib]
           simp [pairVec, hib, hic]
-          rcases zmod_two_cases (u0.1 i) with h | h <;> rw [h] <;> decide
-
-theorem exists_even_pair (hd : 4 ≤ d) {b c x y : Fin d} (hbc : b ≠ c) (hxy : x ≠ y) :
-    ∃ σ ∈ alternatingGroup (Fin d), σ b = x ∧ σ c = y := by
-  classical
-  have hxy1 : x ≠ swap b x c := by
-    rw [swap_apply_def]
-    split_ifs with h1 h2
-    · exact absurd h1 hbc.symm
-    · intro h; exact hbc (h.symm.trans h2.symm)
-    · exact fun h => h2 h.symm
-  have hσ0b : (swap (swap b x c) y * swap b x) b = x := by
-    rw [Perm.mul_apply, swap_apply_left, swap_apply_of_ne_of_ne hxy1 hxy]
-  have hσ0c : (swap (swap b x c) y * swap b x) c = y := by
-    rw [Perm.mul_apply, swap_apply_left]
-  by_cases hs : (swap (swap b x c) y * swap b x) ∈ alternatingGroup (Fin d)
-  · exact ⟨_, hs, hσ0b, hσ0c⟩
-  · obtain ⟨p, hp, q, hq, hpq⟩ : ∃ p ∈ ((Finset.univ.erase b).erase c),
-        ∃ q ∈ ((Finset.univ.erase b).erase c), p ≠ q := by
-      apply Finset.one_lt_card.1
-      have h1 : c ∈ Finset.univ.erase b := by simp [hbc.symm]
-      rw [Finset.card_erase_of_mem h1, Finset.card_erase_of_mem (Finset.mem_univ b)]
-      simp
-      omega
-    simp only [Finset.mem_erase, Finset.mem_univ, and_true] at hp hq
-    refine ⟨(swap (swap b x c) y * swap b x) * swap p q, ?_, ?_, ?_⟩
-    · rw [mem_alternatingGroup] at hs ⊢
-      rw [map_mul, sign_swap hpq]
-      rcases Int.units_eq_one_or (sign (swap (swap b x c) y * swap b x)) with h | h
-      · exact absurd h hs
-      · rw [h]; decide
-    · rw [Perm.mul_apply, swap_apply_of_ne_of_ne (Ne.symm hp.2) (Ne.symm hq.2), hσ0b]
-    · rw [Perm.mul_apply, swap_apply_of_ne_of_ne (Ne.symm hp.1) (Ne.symm hq.1), hσ0c]
+          rcases zmod2_cases (u0.1 i) with h | h <;> rw [h] <;> decide
 
 
 theorem pairE_add_self (x y : Fin d) : pairE x y + pairE x y = 0 := by
   apply Subtype.ext
   funext i
   show pairVec x y i + pairVec x y i = 0
-  rcases zmod_two_cases (pairVec x y i) with h | h <;> rw [h] <;> decide
+  rcases zmod2_cases (pairVec x y i) with h | h <;> rw [h] <;> decide
 
 theorem mk_mem_of_pairs (U : AddSubgroup (Heart d))
     (hpairs : ∀ x y : Fin d, x ≠ y → (QuotientAddGroup.mk (pairE x y) : Heart d) ∈ U) :
@@ -288,7 +255,7 @@ theorem mk_mem_of_pairs (U : AddSubgroup (Heart d))
     have : f = 0 := by
       apply Subtype.ext
       funext i
-      rcases zmod_two_cases (f.1 i) with h | h
+      rcases zmod2_cases (f.1 i) with h | h
       · exact h
       · exact absurd h (h0 i)
     rw [this]
@@ -317,7 +284,7 @@ theorem heart_irreducible (hd : 4 ≤ d) (U : AddSubgroup (Heart d))
     exact U.add_mem (hU σ hσ _ huU) huU
   have hall : ∀ x y : Fin d, x ≠ y → (QuotientAddGroup.mk (pairE x y) : Heart d) ∈ U := by
     intro x y hxy
-    obtain ⟨τ, hτ, hτb, hτc⟩ := exists_even_pair hd hbc hxy
+    obtain ⟨τ, hτ, hτb, hτc⟩ := exists_alt_pair hd hbc hxy
     have := hU τ hτ _ h1
     rwa [heartAct_mk, actE_pairE, hτb, hτc] at this
   rw [eq_top_iff]

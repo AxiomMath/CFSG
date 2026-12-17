@@ -13,26 +13,6 @@ open CFSG.Assembly
 
 variable {L' : Type} [Group L']
 
-private theorem conj_apply_mulAut (a : MulAut L') (x : L') :
-    MulAut.conj (a x) = a * MulAut.conj x * a⁻¹ := by
-  ext g
-  simp only [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
-private theorem mem_center_of_conj_eq_one {z : L'} (h : MulAut.conj z = 1) :
-    z ∈ Subgroup.center L' := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have hg : z * g * z⁻¹ = g := by
-    have := congrArg (fun f : MulAut L' => f g) h
-    simpa only [MulAut.conj_apply, MulAut.one_apply] using this
-  calc g * z = z * g * z⁻¹ * z := by rw [hg]
-    _ = z * g := by group
-
-private theorem exists_center_of_conj_eq {x y : L'} (h : MulAut.conj x = MulAut.conj y) :
-    ∃ z ∈ Subgroup.center L', x = y * z :=
-  ⟨y⁻¹ * x, mem_center_of_conj_eq_one (by rw [map_mul, map_inv, h, inv_mul_cancel]),
-    by group⟩
-
 theorem ggTorusWeylElt_of_mem_ggHypCent [Finite L'] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {A : Subgroup (MulAut L')} (hA : IsElemAbelian p A) {n : L'}
     (hn : MulAut.conj n ∈ Subgroup.normalizer (A : Set (MulAut L')))
@@ -145,7 +125,7 @@ theorem ggTorusWeylElt_of_mem_ggHypCent [Finite L'] {p : ℕ} (hp : p.Prime) (hp
       _ = z ^ j * y * y⁻¹ := by rw [← h2]
       _ = z ^ j := by group
   have hypc : y ^ p ∈ Subgroup.center L' :=
-    mem_center_of_conj_eq_one (by rw [map_pow, hconj, hA.2 d hdA'])
+    ii4_mem_center_of_conj_eq_one (by rw [map_pow, hconj, hA.2 d hdA'])
   have e2 : y ^ p * y ^ p = z ^ p := by
     have h4 : n * y ^ p * n⁻¹ = y ^ p := by
       rw [Subgroup.mem_center_iff.mp hypc n]

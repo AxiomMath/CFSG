@@ -11,6 +11,9 @@ import CFSG.CGT.Foote82.FTypeMap
 import CFSG.CGT.Foote82.TheoremD
 import CFSG.LocalAnalysis.WeakClosure81.Eleven
 import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCTI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore_2
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -101,7 +104,7 @@ theorem isSubnormal_of_normalizer_le (hG : IsCharTwoType G)
     intro m hm k hk
     by_cases hmJ : J.map (MulAut.conj m⁻¹).toMonoidHom = J
     · have hmN : m ∈ N := by
-        have h1 : m⁻¹ ∈ Subgroup.normalizer (J : Set G) := mem_normalizer_of_map_conj_eq hmJ
+        have h1 : m⁻¹ ∈ Subgroup.normalizer (J : Set G) := mem_normalizer_of_map_conj_eq_self hmJ
         simpa using hJN (Subgroup.inv_mem _ h1)
       exact N.mul_mem (N.mul_mem hmN (hK₁.le hk)) (N.inv_mem hmN)
     · apply hJN
@@ -143,7 +146,7 @@ theorem isSubnormal_of_normalizer_le (hG : IsCharTwoType G)
     have := hK₁.subnormal.inf_of_le hEN
     rwa [inf_eq_left.mpr hK₁E] at this
   have hE2 : pCoreOf 2 E ≠ ⊥ := fun h =>
-    pCoreOf_ne_bot_of_isFooteBlock hK₁ (le_bot_iff.mp (h ▸ pCoreOf_le_pCoreOf_of_isSubnormal hsubE))
+    pCoreOf_ne_bot_of_isFooteBlock hK₁ (le_bot_iff.mp (h ▸ LocalAnalysis.UniquenessCase.PartOne.Section8.r873s52_pCoreOf_le_pCoreOf_of_isSubnormal hsubE))
   have hK₁M : K₁ ≤ M :=
     hK₁E.trans (Subgroup.le_normalizer.trans (normalizer_le_of_glbIsMaxTwoLocal hM hME hE2))
   have hK₁J : K₁ ≤ J :=

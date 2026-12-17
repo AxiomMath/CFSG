@@ -6,6 +6,9 @@ public import Mathlib.Algebra.Order.Star.Int
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -32,32 +35,6 @@ theorem card_isConj_mul_card_centralizer [Fintype G] [DecidableEq G] (t : G) :
   exact Nat.card_congr ConjAct.ofConjAct.toEquiv
 
 omit [Finite G] in
-theorem card_centralizer_eq_of_isConj {t g : G} (h : IsConj t g) :
-    Nat.card (centralizer ({g} : Set G)) = Nat.card (centralizer ({t} : Set G)) := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  have hmap : (centralizer ({t} : Set G)).map (MulAut.conj c).toMonoidHom =
-      centralizer ({g} : Set G) := by
-    ext y
-    rw [Subgroup.mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
-      ← hc]
-    simp only [MulAut.conj_symm_apply]
-    constructor
-    · intro hy
-      calc y * (c * t * c⁻¹) = c * ((c⁻¹ * y * c) * t) * c⁻¹ := by group
-        _ = c * (t * (c⁻¹ * y * c)) * c⁻¹ := by rw [hy]
-        _ = c * t * c⁻¹ * y := by group
-    · intro hy
-      calc c⁻¹ * y * c * t = c⁻¹ * (y * (c * t * c⁻¹)) * c := by group
-        _ = c⁻¹ * (c * t * c⁻¹ * y) * c := by rw [hy]
-        _ = t * (c⁻¹ * y * c) := by group
-  rw [← hmap, Subgroup.card_map_of_injective (MulAut.conj c).injective]
-
-omit [Finite G] in
-theorem orderOf_eq_of_isConj {a b : G} (h : IsConj a b) : orderOf a = orderOf b := by
-  obtain ⟨c, hc⟩ := h
-  exact SemiconjBy.orderOf_eq _ hc
-
-omit [Finite G] in
 theorem mem_of_sq_eq_one_of_mem_normalizer {S : Sylow 2 G} {s : G} (hs : s ^ 2 = 1)
     (hsN : s ∈ normalizer ((S : Subgroup G) : Set G)) : s ∈ (S : Subgroup G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -71,7 +48,7 @@ theorem mem_of_sq_eq_one_of_mem_normalizer {S : Sylow 2 G} {s : G} (hs : s ^ 2 =
     IsPGroup.to_sup_of_normal_right' hz S.isPGroup hzN
   have heq := S.maximal_isPGroup.eq_of_le hsup le_sup_right
   rw [heq]
-  exact mem_sup_left (mem_zpowers s)
+  exact Subgroup.mem_sup_left (mem_zpowers s)
 
 section Order504
 
@@ -409,7 +386,7 @@ theorem card_centralizer_eq_eight {x t : G} (hx : orderOf x = 7) (ht : orderOf t
     intro g hg
     simp only [hK, hE, Finset.mem_filter, Finset.mem_univ, true_and] at hg ⊢
     have hg' : IsConj t g := hg
-    rw [← orderOf_eq_of_isConj hg', ht]
+    rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hg', ht]
     decide
   have hEcard : E.card ≤ 63 := card_even_orderOf_le hG
   have hK63 : K.card ≤ 63 := (Finset.card_le_card hKE).trans hEcard
@@ -432,7 +409,7 @@ theorem card_centralizer_eq_eight {x t : G} (hx : orderOf x = 7) (ht : orderOf t
       intro g hg
       simp only [hK, Finset.mem_filter, Finset.mem_univ, true_and] at hg
       have hcg : Nat.card (centralizer ({g} : Set G)) = 12 :=
-        (card_centralizer_eq_of_isConj hg).trans h12
+        (fi_card_centralizer_of_isConj hg).trans h12
       obtain ⟨w, hw⟩ := exists_prime_orderOf_dvd_card' (G := centralizer ({g} : Set G)) 3
         (by rw [hcg]; norm_num)
       exact ⟨w, mem_centralizer_singleton_iff.mp w.2, by rw [Subgroup.orderOf_coe]; exact hw⟩
@@ -440,7 +417,7 @@ theorem card_centralizer_eq_eight {x t : G} (hx : orderOf x = 7) (ht : orderOf t
     have hgo : ∀ g ∈ K, orderOf g = 2 := fun g hg => by
       simp only [hK, Finset.mem_filter, Finset.mem_univ, true_and] at hg
       have hg' : IsConj t g := hg
-      rw [← orderOf_eq_of_isConj hg', ht]
+      rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hg', ht]
     have hcube : ∀ g ∈ K, (g * w g) ^ 3 = g := by
       intro g hg
       have hcomm : Commute g (w g) := (hwc g hg).symm
@@ -499,7 +476,7 @@ theorem sq_eq_one_of_mem_sylow_two (S : Sylow 2 G) {s : G} (hs : s ∈ (S : Subg
     · exact absurd (orderOf_eq_one_iff.mp (by simpa using hks)) hs1
     · rw [hks]
       exact Nat.even_pow.mpr ⟨even_two, hk0.ne'⟩
-  have hs2 : orderOf s = 2 := (orderOf_eq_of_isConj (hconj s heven)).symm.trans ht
+  have hs2 : orderOf s = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five (hconj s heven)).symm.trans ht
   rw [← hs2]
   exact pow_orderOf_eq_one s
 
@@ -525,7 +502,7 @@ theorem sylow_two_inf_eq_bot {S S' : Sylow 2 G} (hne : S ≠ S') :
   have hs2 : s ^ 2 = 1 := sq_eq_one_of_mem_sylow_two hG S hsS
   have hso : orderOf s = 2 := orderOf_eq_prime hs2 hs1
   have hcs : Nat.card (centralizer ({s} : Set G)) = 8 :=
-    (card_centralizer_eq_of_isConj (hconj s (by rw [hso]; decide))).trans hct
+    (fi_card_centralizer_of_isConj (hconj s (by rw [hso]; decide))).trans hct
   have hle : ∀ Q : Sylow 2 G, s ∈ (Q : Subgroup G) →
       (Q : Subgroup G) = centralizer ({s} : Set G) := by
     intro Q hsQ

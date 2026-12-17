@@ -12,15 +12,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Solomon.Coordinator
 
-private theorem i147_exists_component_ne_bot {H : Type} [Group H] [Finite H] {p : ℕ}
-    {X : Subgroup H} (h : GLAPLayer p X ≠ ⊥) :
-    ∃ K : Subgroup H, GLAPComponent p X K ∧ K ≠ ⊥ := by
-  by_contra hne
-  push Not at hne
-  apply h
-  unfold GLAPLayer
-  exact le_bot_iff.1 (sSup_le fun K hK => le_of_eq (hne K hK))
-
 private theorem i147_map_centralizer {H S : Type} [Group H] [Group S] [Finite H] {p : ℕ}
     (hp : p.Prime) (ψ : H →* S) (hψ : Function.Surjective ψ) {a : H} (ha : a ^ p = 1)
     (hcop : Nat.Coprime p (Nat.card ψ.ker)) :
@@ -119,7 +110,7 @@ theorem i147At_of {G : Type} [Group G] [Finite G] (h : KD147) : I147At G := by
   obtain ⟨hcenKD, hE9KD, hcompKD⟩ := h (PSimple 3 L₀) hcat
   have hq : CFSG.Open.IsQuasisimple (PQuot 3 L₀) := isQuasisimple_pQuot_of_glaPComponent hp hL
   have hZ : Subgroup.center (PQuot 3 L₀) = ⊥ :=
-    hcenKD (PQuot 3 L₀) hq (I2611.isPGroup_center_pQuot' hp L₀) ⟨MulEquiv.refl _⟩
+    hcenKD (PQuot 3 L₀) hq (l227_isPGroup_center_pQuot hp L₀) ⟨MulEquiv.refl _⟩
   let ψ : ↥L₀ →* PSimple 3 L₀ :=
     (QuotientGroup.mk' (Subgroup.center (PQuot 3 L₀))).comp
       (QuotientGroup.mk' (GLAPPrimeCore 3 ↥L₀))
@@ -159,7 +150,7 @@ theorem i147At_of {G : Type} [Group G] [Finite G] (h : KD147) : I147At G := by
     have hψz3 : ψ z' ^ 3 = 1 := by rw [← map_pow, hz'3, map_one]
     have hψz1 : ψ z' ≠ 1 := fun e => hz'N (hψker z' e)
     have hψord : orderOf (ψ z') = 3 := orderOf_eq_prime hψz3 hψz1
-    obtain ⟨K', hK'c, hK'ne⟩ := i147_exists_component_ne_bot (hcompKD (ψ z') hψord)
+    obtain ⟨K', hK'c, hK'ne⟩ := td4g2_comp_ne_bot (hcompKD (ψ z') hψord)
     have hK'' : GLAPComponent 3 ((Subgroup.centralizer ({z'} : Set ↥L₀)).map ψ) K' := by
       rw [i147_map_centralizer hp ψ hψsurj hz'3 hcop]
       exact hK'c

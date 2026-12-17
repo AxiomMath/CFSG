@@ -41,7 +41,7 @@ theorem isQuasisimple_of_exception [Finite G] (h44 : Sec4.Item4_4)
     Sec6.le_centralizer_of_mem_thetaComponentsAt hX₀
   have hL4 : SectionFourHyp X₀ := by
     have hne : X₀ ≠ ⊤ := fun h =>
-      Sec6.centralizer_ne_top_of_ne_one hG hb1 (top_le_iff.mp (h ▸ hX₀C))
+      Sec17.Proof1711.centralizer_ne_top hG hb1 (top_le_iff.mp (h ▸ hX₀C))
     exact hG.sectionFourHyp hne
   have hAe : IsElemAbelian 3 A := hAS.1.1
   obtain ⟨eX⟩ := eX

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.NPComp
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.NPGen
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -77,7 +79,7 @@ theorem Dbar_of_lift (hNP : KDNP) (h15 : FS79Lemma15Sec G) (hS : NPSetting G X u
     rw [← hcen]
     exact hh.central
   have hbarne : hh.bar ≠ 1 := hS.bar_ne_one hh
-  have heq : hh.bar = hbar := eq_of_mem_zpowers_of_orderOf_eq_two hord hbarmem hbarne
+  have heq : hh.bar = hbar := eq_of_mem_zpowers_of_ne_one hord hbarmem hbarne
   subst hbar
   exact ⟨hord, hcen, hcentA, hsup, hinf⟩
 
@@ -112,7 +114,7 @@ theorem exists_T_eq_zpowers (hNP : KDNP) (h15 : FS79Lemma15Sec G) (hS : NPSettin
   have hbar_unique : ∀ (t : G) (ht : t ∈ T₀), t ≠ 1 →
       oddProj D ⟨t, hTD ht⟩ = hh.bar := by
     intro t ht ht1
-    refine eq_of_mem_zpowers_of_orderOf_eq_two hord (hmem_bar t ht) ?_
+    refine eq_of_mem_zpowers_of_ne_one hord (hmem_bar t ht) ?_
     intro h1
     apply ht1
     have htT : (⟨⟨t, hTD ht⟩, Subgroup.mem_subgroupOf.mpr ht⟩ :

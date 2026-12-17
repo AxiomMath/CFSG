@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Malle.SeitzCube.E6ThreeD4Kernel
 public import CFSG.RankThree.PartOne.KE6.EqpOpp
 public import CFSG.RankThree.PartOne.S11c.G2Torus
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -18,32 +19,11 @@ section Coroot
 
 variable {Ω : Type} [Field Ω]
 
-theorem corootPair_eq_sum {τ : Tag} {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
-    (δ : Fin τ.rank → ℤ) :
-    corootPair β δ = ∑ i, δ i * corootPair β (Pi.single i 1) := by
-  have hp := iform_self_pos_of_isRoot hβ
-  refine mul_right_cancel₀ hp.ne' ?_
-  rw [corootPair_mul hβ δ, Finset.sum_mul]
-  have h1 : ∀ i, iform β (Pi.single i 1 : Fin τ.rank → ℤ) = ∑ a, β a * τ.symmetrizedCartan a i := by
-    intro i
-    simp [iform, Pi.single_apply]
-  have hδ : iform β δ = ∑ i, δ i * iform β (Pi.single i 1) := by
-    have e1 : iform β δ = ∑ j, ∑ a, β a * τ.symmetrizedCartan a j * δ j := by
-      simp only [iform]; exact Finset.sum_comm
-    rw [e1]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [h1 j, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun a _ => by ring
-  rw [hδ, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [mul_assoc, corootPair_mul hβ (Pi.single i 1)]
-  ring
-
 theorem rootSL2_HSL_eq_coroot {β : Fin Tag.E6.rank → ℤ} (hβ : IsRoot Tag.E6 β) (c : Ωˣ) :
     rootSL2 Tag.E6 Ω β (HSL c) =
       rootDiagUnit Tag.E6 (fun k => c ^ corootPair β (Pi.single k 1)) :=
   CFSG.RankThree.PartOne.rootSL2_HSL_eq_rootDiagUnit hβ _
-    (fun δ _ => corootPair_eq_sum hβ δ) c
+    (fun δ _ => CFSG.HardMathSupport.Timmesfeld.CrossChar.corootPair_eq_sum hβ δ) c
 
 theorem rootDiagUnit_prod_coroots_mem_rootSpan {S : Set (Fin Tag.E6.rank → ℤ)}
     (β : Fin 4 → Fin Tag.E6.rank → ℤ) (hβ : ∀ j, IsRoot Tag.E6 (β j))
@@ -128,13 +108,6 @@ theorem e6D4_exp_dvd {p q : ℕ} (hp1 : 1 ≤ p) (hq : p ∣ q ^ 2 + q + 1) (s :
   rw [key]
   exact dvd_add (dvd_mul_of_dvd_left hΦ _) (dvd_mul_right _ _)
 
-theorem prod_zpow_eq_zpow_sum_e6 {G ι : Type*} [CommGroup G] (ξ : G) (s : Finset ι) (f : ι → ℤ) :
-    ∏ i ∈ s, ξ ^ f i = ξ ^ (∑ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, zpow_add]
-
 end Data
 
 section Final
@@ -171,7 +144,7 @@ theorem e6D4_torus_mem_kernel {ζ : Ωˣ} {p q : ℕ} (hp : p.Prime) (hζ : orde
     simp
   rw [h1]
   simp only [← zpow_mul]
-  rw [prod_zpow_eq_zpow_sum_e6, zpow_eq_zpow_iff_modEq, hζ]
+  rw [prodZpowSum, zpow_eq_zpow_iff_modEq, hζ]
   refine (Int.modEq_iff_dvd).2 ?_
   have := e6D4_exp_dvd hp1 hq s k
   rw [← dvd_neg, neg_sub]

@@ -53,7 +53,7 @@ theorem burnsideF4m_F_4_36_U4 :
   obtain ⟨y, hy⟩ := isConj_iff.1 (hconj.trans hfr)
   set H : Subgroup M := conjSub y (MiOne β ε) with hHdef
   have hCH : Subgroup.centralizer ({bM β ε rr} : Set M) ≤ H := by
-    rw [← hy, burnsideF4j_centralizer_conj]
+    rw [← hy, burnsideF4d_Z1_centralizer_conj]
     exact conjSub_mono y hyp.hb
   have hb1 := burnsideF4j_bOne_injective hyp
   have hb2 := burnsideF4j_bTwo_injective hyp

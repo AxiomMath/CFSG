@@ -32,30 +32,12 @@ section Gen
 
 variable {G : Type} [Group G]
 
-theorem conjSub_inf' (g : G) (A B : Subgroup G) :
-    conjSub g (A ⊓ B) = conjSub g A ⊓ conjSub g B :=
-  Subgroup.map_inf A B (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
-
-theorem conjSub_centralizer_singleton' (g c : G) :
-    conjSub g (Subgroup.centralizer ({c} : Set G)) = Subgroup.centralizer ({g * c * g⁻¹} : Set G) := by
-  ext y
-  rw [mem_conjSub_iff, Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc y * (g * c * g⁻¹) = g * ((g⁻¹ * y * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * y * g)) * g⁻¹ := by rw [h]
-      _ = (g * c * g⁻¹) * y := by group
-  · intro h
-    calc g⁻¹ * y * g * c = g⁻¹ * (y * (g * c * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * c * g⁻¹) * y) * g := by rw [h]
-      _ = c * (g⁻¹ * y * g) := by group
-
 variable [Finite G]
 
 theorem conjSub_coreAt_gen (g c : G) (J : Subgroup G) :
     conjSub g (TwinADescent.coreAt c J) = TwinADescent.coreAt (g * c * g⁻¹) (conjSub g J) := by
   unfold TwinADescent.coreAt
-  rw [conjSub_tightCore, conjSub_inf', conjSub_centralizer_singleton']
+  rw [conjSub_tightCore, T3CII.late_conjSub_infE, Sec6Gen.conjSub_centralizer_singleton]
 
 theorem coreAt_mul_eq {L : Subgroup G} {z : G} (hL : L ≤ Subgroup.centralizer ({z} : Set G)) (a : G) :
     TwinADescent.coreAt (a * z) L = TwinADescent.coreAt a L := by
@@ -288,7 +270,7 @@ theorem layer_perfect (C : Ctx Ω K K' W S R R' z t u₁ u₂ a) : Group.IsPerfe
   obtain ⟨hz, hu₁, hu₂, A, A', -, -, hD, -, -⟩ := C.om5
   obtain ⟨fr⟩ := Q3T8.Asc77.C5O.M.exists_frame hD
   have := Q3T6.isPerfect_sp4_of_three_le (K := GaloisField 3 1)
-    Q3T7P25.natCard_gf3.ge
+    CFSG.ClassicalInvolution.Q3.Q3Z.natCard_galoisField_three.ge
   exact Group.IsPerfect.ofSurjective fr.surj
 
 theorem exists_conj_mem_S (C : Ctx Ω K K' W S R R' z t u₁ u₂ a) {w : G}

@@ -118,3 +118,17 @@ end Prod3
           Prod3.Ch K₁ K₂ a r ∧ Prod3.Ci T K₁ K₂ a ∧ Prod3.Cj T K₁ z a)
 
 end CFSG.GH74.GLS.IVK
+
+end
+
+namespace CFSG.GH74.GLS.IVK.Prod3
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {H : Type} [Group H] [Finite H] {K₁ : Subgroup H} {K₂ : Subgroup H} {z : H} {T : Subgroup H} {a : H}
+
+public theorem Hyp.a_mul_a (h : Hyp H K₁ K₂ z T a) : a * a = 1 := by
+  have := pow_orderOf_eq_one a
+  rwa [h.a_ord, sq] at this
+
+end CFSG.GH74.GLS.IVK.Prod3

@@ -3,6 +3,8 @@ module
 public import CFSG.Walter.Bender1970.S38.Main
 import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -31,22 +33,6 @@ theorem le_of_isPerfect_of_odd_index {X : Type*} [Group X] [Finite X] {P N : Sub
   exact hbot
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_conj_le_sylow_of_isPGroup {H : Subgroup G} (T : Sylow 2 G)
-    (hTH : (T : Subgroup G) ≤ H) {V : Subgroup G} (hVH : V ≤ H) (hVp : IsPGroup 2 V) :
-    ∃ h ∈ H, ∀ x ∈ V, h⁻¹ * x * h ∈ (T : Subgroup G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hVp' : IsPGroup 2 (V.subgroupOf H) :=
-    hVp.of_equiv (Subgroup.subgroupOfEquivOfLe hVH).symm
-  obtain ⟨S, hS⟩ := hVp'.exists_le_sylow
-  obtain ⟨h, hh⟩ := MulAction.exists_smul_eq H (T.subtype hTH) S
-  refine ⟨h, h.2, fun x hx => ?_⟩
-  have hxS : (⟨x, hVH hx⟩ : H) ∈ (S : Subgroup H) := hS hx
-  rw [← hh, Sylow.smul_def, Sylow.pointwise_smul_def,
-    Subgroup.mem_pointwise_smul_iff_inv_smul_mem, Sylow.coe_subtype,
-    Subgroup.mem_subgroupOf] at hxS
-  convert hxS using 1
-  simp [MulAut.inv_def, MulAut.conj_symm_apply]
 
 namespace BenderCounterexample
 
@@ -110,13 +96,13 @@ theorem mem_inf_centralizer_of_isCyclic
       _ = h * x * h⁻¹ * y := by group
   have hCH : C ≤ H := inf_le_left
   have hCN : H ≤ Subgroup.normalizer (C : Set G) := fun h hh =>
-    mem_normalizer_of_conj_mem' fun x hx => hCn h hh x hx
+    mem_normalizer_of_forall_conj_mem fun x hx => hCn h hh x hx
   have hKC : ∀ x ∈ K, x ∈ C → x ∈ (Subgroup.center K).map K.subtype := by
     intro x hxK hxC
     refine ⟨⟨x, hxK⟩, Subgroup.mem_center_iff.mpr fun y => ?_, rfl⟩
     exact Subtype.ext ((Subgroup.mem_centralizer_iff.mp hxC.2) y y.2)
   let eK : K ≃* K' := K.equivMapOfInjective c.toMonoidHom c.injective
-  have hK'q : GorensteinWalter.IsQuasisimple K' := isQuasisimple_of_mulEquiv' eK hK.2.2
+  have hK'q : GorensteinWalter.IsQuasisimple K' := Quasithin.Vol2.Ch11.SecS.KF.gwQuasisimple_of_mulEquiv eK hK.2.2
   have hK'q' : CFSG.IsQuasisimple K' :=
     ⟨⟨hK'q.2.1⟩, hK'q.2.2, IsQuasisimple.exists_mul_ne_mul hK'q⟩
   have hKCH : K ⊔ C ≤ H := sup_le hK.1 hCH
@@ -130,7 +116,7 @@ theorem mem_inf_centralizer_of_isCyclic
     have hNn : N.Normal := ⟨fun x hx g => by
       rw [hN, Subgroup.mem_subgroupOf] at hx ⊢
       have hg : (g : G) ∈ Subgroup.normalizer ((K ⊔ C : Subgroup G) : Set G) :=
-        mem_normalizer_sup (hKN g.2) (hCN g.2)
+        mem_normalizer_sup' (hKN g.2) (hCN g.2)
       exact (Subgroup.mem_normalizer_iff.mp hg x).mp hx⟩
     have hNodd : Odd N.index := by
       have h1 : (T : Subgroup G).subgroupOf H ≤ N := fun x hx => hTKC hx
@@ -152,7 +138,7 @@ theorem mem_inf_centralizer_of_isCyclic
     set Q' := Q.map c.toMonoidHom with hQ'
     have hQ'K' : Q' ≤ K' := Subgroup.map_mono inf_le_right
     have hQ'p : IsPGroup 2 Q' := (T.isPGroup.to_le inf_le_left).map c.toMonoidHom
-    obtain ⟨h, hh, hconj⟩ := exists_conj_le_sylow_of_isPGroup T hTH (hQ'K'.trans hK'H) hQ'p
+    obtain ⟨h, hh, hconj⟩ := ComponentClassification.GrSLit.GrS4.exists_conj_le_sylow T hTH (hQ'K'.trans hK'H) hQ'p
     have hQ'card : 4 ≤ Nat.card Q' := by
       rw [hQ', Subgroup.card_map_of_injective c.injective]
       exact hKQ.four_le_card

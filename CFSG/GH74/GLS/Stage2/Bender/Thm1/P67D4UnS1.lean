@@ -24,16 +24,6 @@ section Mult
 
 variable {K : Type} [Field K]
 
-theorem un_conj_xUnit (j : Fin TwistTag.D4.tag.rank) :
-    ∃ μ : Kˣ, ∀ c : K, trialityOpposition K * xUnit TwistTag.D4.tag K j c *
-      (trialityOpposition K)⁻¹ = yUnit TwistTag.D4.tag K j ((μ : K) * c) := by
-  obtain ⟨μ, hμ⟩ := conj_pinnedX_of_smul_eq_neg
-    (trialityOpposition_mem_monomialSubgroup (K := K)) weylQuotientHom_trialityOpposition_smul
-    (isRoot_single TwistTag.D4.tag j)
-  refine ⟨μ, fun c => ?_⟩
-  have h := hμ c
-  rwa [pinnedX_single, pinnedX_neg_single] at h
-
 theorem un_yUnit_injective (j : Fin TwistTag.D4.tag.rank) :
     Function.Injective (yUnit TwistTag.D4.tag K j) := fun a b hab =>
   pinnedX_injective (R := K) (τ := TwistTag.D4.tag) (-Pi.single j 1)
@@ -152,16 +142,6 @@ end Mult
 section Slice
 
 variable {K : Type} [Field K]
-
-theorem un_coe_xPar_single (j : Fin d4.rank) (c : K) :
-    ((xPar (rootOperatorFamily d4) (Pi.single j 1) c : adjointGroup d4 K) : ModGL d4 K) =
-      xUnit d4 K j c := by
-  rw [xPar_simple, RootOperatorFamily.coe_eltElement, RootOperatorFamily.eltUnit_simple]
-
-theorem un_coe_xPar_neg_single (j : Fin d4.rank) (c : K) :
-    ((xPar (rootOperatorFamily d4) (-Pi.single j 1) c : adjointGroup d4 K) : ModGL d4 K) =
-      yUnit d4 K j c := by
-  rw [xPar_neg_simple, RootOperatorFamily.coe_eltElement, RootOperatorFamily.eltUnit_neg_simple]
 
 theorem un_coe_xOuter_one (c d e : K) :
     ((xOuter 1 c d e : adjointGroup d4 K) : ModGL d4 K) =

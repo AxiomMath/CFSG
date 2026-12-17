@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.L32A721Ma
 public import CFSG.Quasithin.H13.L32A721Mb
 public import CFSG.Quasithin.Vol2.Ch12Sec6L11b
 public import CFSG.Quasithin.H13.L32A721b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -120,7 +123,7 @@ theorem isPGroup_of_normal (hF : HypF98 T V L (fsuV1 T V) V (hz T V))
     hXH ⟨hx.1, Subgroup.centralizer_le hV1W hx.2⟩
   have hCXO : X ⊓ Subgroup.centralizer (W : Set G) ≤ pCoreOf 2 X :=
     le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (B2F.le_normalizer_inf Subgroup.le_normalizer (B2F.le_normalizer_centralizer hXW))
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hXW))
       ((pCoreOf_isPGroup 2 (l1 T L V ⊔ T)).to_le hCXR)
   have hOR : pCoreOf 2 X ≤ R := EscapingLocal.pCoreOf_le_of_isSylowTwoOf hsyl
   have hOC : pCoreOf 2 X ≤ Subgroup.centralizer (W : Set G) := by
@@ -156,7 +159,7 @@ theorem isPGroup_of_normal (hF : HypF98 T V L (fsuV1 T V) V (hz T V))
   have hXb : X ≤ Subgroup.normalizer (baum R : Set G) := by
     rw [hb]
     exact (le_normalizer_pCoreOf 2 X).trans
-      (normalizer_le_normalizer_of_characteristic inf_le_left (C1GN.characteristic_baum _))
+      (CFSG.normalizer_le_normalizer_of_characteristic_subgroupOf inf_le_left (C1GN.characteristic_baum _))
   have hXM : X ≤ Subgroup.normalizer (L : Set G) := hXb.trans (E.normalizer_baum_le hF hC137)
   set Y := oTwoUpper N with hY
   have hYN : Y ≤ N := oTwoUpper_le N
@@ -164,7 +167,7 @@ theorem isPGroup_of_normal (hF : HypF98 T V L (fsuV1 T V) V (hz T V))
   have hnot : ¬ mK T V ≤ Subgroup.normalizer (L : Set G) := fun hle =>
     E.S.hz.2.2 (E.hz_le_mK.trans hle)
   obtain ⟨-, h23⟩ := h1338 G T L L (mK T V) Y h.hyp.h13 h.hyp.h13.faithful hInH hnot
-    (by rw [oTwoRes_eq_oTwoUpper, hY, oTwoUpper_oTwoUpper]) (hYN.trans hNK)
+    (by rw [oTwoRes_eq_oTwoUpper, hY, S15221.oTwoUpper_idem_eq]) (hYN.trans hNK)
     (hKN.trans (normalizer_le_normalizer_oTwoUpper N)) (hYN.trans (le_sup_left.trans hXM))
   have hodd : ∀ n ∈ N, Odd (orderOf n) → n = 1 := by
     intro n hn hno

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.RankOne.SL2
 public import Mathlib.Algebra.CharP.Pi
+import CFSG.Mathlib.ModelTheory.Algebra.Field.Basic
 
 public section
 
@@ -27,14 +28,6 @@ theorem coe_diagElt (c : Kˣ) :
     ((diagElt c : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
       !![(c : K), 0; 0, ((c⁻¹ : Kˣ) : K)] := rfl
 
-theorem coe_upperElt (t : K) :
-    ((upperElt K t : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
-      !![1, t; 0, 1] := rfl
-
-theorem coe_lowerElt (t : K) :
-    ((lowerElt K t : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
-      !![1, 0; t, 1] := rfl
-
 theorem diagElt_mul_diagElt (c d : Kˣ) : diagElt c * diagElt d = diagElt (c * d) := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [coe_diagElt, mul_comm]
@@ -46,19 +39,19 @@ theorem diagElt_one : diagElt (1 : Kˣ) = 1 := by
 theorem diagElt_mul_upperElt (c : Kˣ) (t : K) :
     diagElt c * upperElt K t = upperElt K ((c : K) ^ 2 * t) * diagElt c := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_diagElt, coe_upperElt]
+  fin_cases i <;> fin_cases j <;> simp [coe_diagElt, CFSG.Timmesfeld.ARS.CaseH.val_upperElt]
   field_simp
 
 theorem upperElt_mul_diagElt (c : Kˣ) (t : K) :
     upperElt K t * diagElt c = diagElt c * upperElt K (((c⁻¹ : Kˣ) : K) ^ 2 * t) := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_diagElt, coe_upperElt]
+  fin_cases i <;> fin_cases j <;> simp [coe_diagElt, CFSG.Timmesfeld.ARS.CaseH.val_upperElt]
   field_simp
 
 theorem diagElt_mul_lowerElt (c : Kˣ) (t : K) :
     diagElt c * lowerElt K t = lowerElt K (((c⁻¹ : Kˣ) : K) ^ 2 * t) * diagElt c := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_diagElt, coe_lowerElt]
+  fin_cases i <;> fin_cases j <;> simp [coe_diagElt, CFSG.Timmesfeld.ARS.CaseH.val_lowerElt]
   field_simp
 
 theorem upperUnipotent_sup_lowerUnipotent : upperUnipotent K ⊔ lowerUnipotent K = ⊤ := by
@@ -77,7 +70,7 @@ theorem upperUnipotent_sup_lowerUnipotent : upperUnipotent K ⊔ lowerUnipotent 
         (M : Matrix (Fin 2) (Fin 2) K) 1 0) := by
       ext i j
       fin_cases i <;> fin_cases j <;>
-        simp [coe_upperElt, coe_lowerElt, Matrix.mul_apply, Fin.sum_univ_two] <;>
+        simp [CFSG.Timmesfeld.ARS.CaseH.val_upperElt, CFSG.Timmesfeld.ARS.CaseH.val_lowerElt, Matrix.mul_apply, Fin.sum_univ_two] <;>
         field_simp <;> first | ring1 | linear_combination hdet | linear_combination -hdet
     rw [hM]
     exact mul_mem (mul_mem (hU _) (hL _)) (hU _)
@@ -87,7 +80,7 @@ theorem upperUnipotent_sup_lowerUnipotent : upperUnipotent K ⊔ lowerUnipotent 
     rw [det_fin_two, hc, mul_zero, sub_zero] at hdet
     have ha : (M : Matrix (Fin 2) (Fin 2) K) 0 0 ≠ 0 := left_ne_zero_of_mul_eq_one hdet
     have h1 : lowerElt K 1 * M ∈ upperUnipotent K ⊔ lowerUnipotent K := hne _ (by
-      simpa [coe_lowerElt, Matrix.mul_apply, Fin.sum_univ_two, hc] using ha)
+      simpa [CFSG.Timmesfeld.ARS.CaseH.val_lowerElt, Matrix.mul_apply, Fin.sum_univ_two, hc] using ha)
     have h2 : M = (lowerElt K 1)⁻¹ * (lowerElt K 1 * M) := by group
     rw [h2]
     exact mul_mem (inv_mem (hL 1)) h1
@@ -128,25 +121,11 @@ theorem exists_mulVec_eq {v : Fin 2 → K} (hv : v ≠ 0) :
     ext i
     fin_cases i <;> simp [mulVec, dotProduct, Fin.sum_univ_two]
 
-theorem vec2_zero : (![0, 0] : Fin 2 → K) = 0 := by
-  ext i
-  fin_cases i <;> rfl
-
-theorem upperElt_mulVec (t : K) (v : Fin 2 → K) :
-    (upperElt K t : Matrix (Fin 2) (Fin 2) K) *ᵥ v = ![v 0 + t * v 1, v 1] := by
-  ext i
-  fin_cases i <;> simp [coe_upperElt, mulVec, dotProduct, Fin.sum_univ_two]
-
 theorem upperElt_mulVec_sub (t : K) (v : Fin 2 → K) :
     (upperElt K t : Matrix (Fin 2) (Fin 2) K) *ᵥ v - v = ![t * v 1, 0] := by
   rw [upperElt_mulVec]
   ext i
   fin_cases i <;> simp
-
-theorem lowerElt_mulVec (t : K) (v : Fin 2 → K) :
-    (lowerElt K t : Matrix (Fin 2) (Fin 2) K) *ᵥ v = ![v 0, t * v 0 + v 1] := by
-  ext i
-  fin_cases i <;> simp [coe_lowerElt, mulVec, dotProduct, Fin.sum_univ_two]
 
 theorem diagElt_mulVec (c : Kˣ) (v : Fin 2 → K) :
     (diagElt c : Matrix (Fin 2) (Fin 2) K) *ᵥ v = ![(c : K) * v 0, ((c⁻¹ : Kˣ) : K) * v 1] := by
@@ -173,10 +152,10 @@ theorem forall_lowerElt_mulVec_eq_iff (v : Fin 2 → K) :
   constructor
   · intro h
     have := congrFun (h 1) 1
-    rw [lowerElt_mulVec] at this
+    rw [Bridge.Higman.lowerElt_mulVec] at this
     simpa using this
   · intro h t
-    rw [lowerElt_mulVec]
+    rw [Bridge.Higman.lowerElt_mulVec]
     ext i
     fin_cases i <;> simp [h]
 
@@ -235,13 +214,13 @@ theorem upperElt_mul_self (t : K) : upperElt K t * upperElt K t = 1 := by
 theorem weylElt_mul_upperElt_mul_weylElt (t : K) :
     weylElt K * upperElt K t * weylElt K = lowerElt K t := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_weylElt, coe_upperElt, coe_lowerElt]
+  fin_cases i <;> fin_cases j <;> simp [coe_weylElt, CFSG.Timmesfeld.ARS.CaseH.val_upperElt, CFSG.Timmesfeld.ARS.CaseH.val_lowerElt]
 
 theorem upperElt_one_mul_lowerElt_one_mul_upperElt_one :
     upperElt K 1 * lowerElt K 1 * upperElt K 1 = weylElt K := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [coe_weylElt, coe_upperElt, coe_lowerElt, CharTwo.add_self_eq_zero]
+    simp [coe_weylElt, CFSG.Timmesfeld.ARS.CaseH.val_upperElt, CFSG.Timmesfeld.ARS.CaseH.val_lowerElt, CharTwo.add_self_eq_zero]
 
 theorem weylElt_mul_diagElt (c : Kˣ) : weylElt K * diagElt c = diagElt c⁻¹ * weylElt K := by
   ext i j
@@ -385,7 +364,7 @@ theorem natMap_upperElt (r : K) (v : Fin 2 → K) :
     natMap w ((upperElt K r : Matrix (Fin 2) (Fin 2) K) *ᵥ v) = upperElt K r • natMap w v := by
   have hv : (upperElt K r : Matrix (Fin 2) (Fin 2) K) *ᵥ v = ![v 0 + r * v 1, v 1] := by
     ext i
-    fin_cases i <;> simp [coe_upperElt, mulVec, dotProduct, Fin.sum_univ_two]
+    fin_cases i <;> simp [CFSG.Timmesfeld.ARS.CaseH.val_upperElt, mulVec, dotProduct, Fin.sum_univ_two]
   rw [hv]
   simp only [natMap, Matrix.cons_val_zero, Matrix.cons_val_one, smul_add,
     upperElt_smul_natVec hquad, upperElt_smul_weylElt_smul_natVec hquad hfix hw,
@@ -596,7 +575,7 @@ theorem fixed_eq_of_quadratic
     have hs : s ≠ 0 := by
       rintro rfl
       apply hu0
-      rw [← map_zero θ, ← vec2_zero]
+      rw [← map_zero θ, ← vec_zero_two]
     apply Set.Subset.antisymm
     · rw [hCA']
       rintro _ ⟨x, rfl⟩
@@ -616,13 +595,13 @@ theorem fixed_eq_of_quadratic
     have hs : s ≠ 0 := by
       rintro rfl
       apply hv0
-      rw [← map_zero θ, ← vec2_zero]
+      rw [← map_zero θ, ← vec_zero_two]
     apply Set.Subset.antisymm
     · rw [hCA']
       rintro _ ⟨x, rfl⟩
       by_cases hx : x = 0
       · left
-        rw [hx, ← map_zero θ, ← vec2_zero]
+        rw [hx, ← map_zero θ, ← vec_zero_two]
       · right
         refine ⟨diagElt (Units.mk0 x hx * (Units.mk0 s hs)⁻¹),
           ⟨diagElt_mem_normalizer_upperUnipotent _, diagElt_mem_normalizer_lowerUnipotent _⟩, ?_⟩
@@ -633,7 +612,7 @@ theorem fixed_eq_of_quadratic
         fin_cases i <;> simp [hs]
     · rintro _ (rfl | ⟨h, ⟨hA, -⟩, rfl⟩)
       · rw [hCA']
-        exact ⟨0, by dsimp only; rw [vec2_zero, map_zero]⟩
+        exact ⟨0, by dsimp only; rw [vec_zero_two, map_zero]⟩
       · rw [hCA']
         dsimp only
         have hy : ∀ a ∈ upperUnipotent K, a • θ ![s, 0] = θ ![s, 0] :=
@@ -959,7 +938,7 @@ theorem fixed_eq {W CA CB : Set G} (hW : W = Set.range θ)
     ext y
     rw [hCB, Set.mem_ofPred_eq, hθ.mem_fixed_lower_iff hB hBX]
     rfl
-  have hzero : θ ![0, 0] = 1 := by rw [NaturalModule.vec2_zero, hθ.map_zero]
+  have hzero : θ ![0, 0] = 1 := by rw [vec_zero_two, hθ.map_zero]
   refine ⟨fun a ha ha1 => ?_, fun u hu hu1 => ?_, fun v hv hv1 => ?_⟩
   · obtain ⟨t, ht1, hcomm⟩ := hθ.commutatorElement_upper hA hAX ha
     have ht : t ≠ 0 := fun h => ha1 (ht1.2 h)
@@ -1054,3 +1033,43 @@ end IsNaturalModule
 end Conj
 
 end CFSG.Timmesfeld.ARS
+
+end
+
+namespace CFSG.LocalAnalysis.ComponentInitial.EvenLinearTwoModule
+open Matrix
+open CFSG.Timmesfeld
+open CFSG.Timmesfeld.ARS.NaturalModule
+variable {K : Type*} [Field K] [CharP K 2]
+
+public theorem weylElt_inv_eq : (weylElt K)⁻¹ = weylElt K :=
+  inv_eq_of_mul_eq_one_right weylElt_mul_self
+
+end CFSG.LocalAnalysis.ComponentInitial.EvenLinearTwoModule
+
+namespace CFSG.Timmesfeld.Transvection
+open CFSG.Timmesfeld.ARS
+open CFSG.Timmesfeld.ARS.NaturalModule
+open scoped Matrix
+
+public theorem _root_.CFSG.RankThree.GF2n.Stroth80.LBFrame.pow_diagElt {K : Type*} [Field K] (c : Kˣ) (j : ℕ) :
+    diagElt c ^ j = diagElt (c ^ j) := by
+  induction j with
+  | zero => rw [pow_zero, pow_zero, diagElt_one]
+  | succ j ih => rw [pow_succ, ih, diagElt_mul_diagElt, pow_succ]
+
+end CFSG.Timmesfeld.Transvection
+
+namespace CFSG.CGT.PushingUpLit.BHS.NatSL2
+open Matrix
+open CFSG.Timmesfeld.ARS.NaturalModule
+variable {F : Type*} [Field F]
+
+public theorem diagElt_injective : Function.Injective (diagElt : Fˣ → SpecialLinearGroup (Fin 2) F) := by
+  intro c d h
+  apply Units.ext
+  have := congrArg (fun g : SpecialLinearGroup (Fin 2) F =>
+    (g : Matrix (Fin 2) (Fin 2) F) 0 0) h
+  simpa [coe_diagElt] using this
+
+end CFSG.CGT.PushingUpLit.BHS.NatSL2

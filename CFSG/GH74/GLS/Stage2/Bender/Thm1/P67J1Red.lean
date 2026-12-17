@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67AltRed
 public import CFSG.Sporadic.Schreier.J1Outer
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

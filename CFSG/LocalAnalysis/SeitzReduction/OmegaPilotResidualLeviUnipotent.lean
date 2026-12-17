@@ -55,7 +55,7 @@ theorem symm_mem_of_mapsTo [FiniteDimensional K V] {g : V ≃ₗ[K] V} {F : Subm
   intro x hx
   rw [← heq] at hx
   obtain ⟨y, hy, rfl⟩ := hx
-  rw [LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+  rw [LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
   exact hy
 
 theorem sub_one_pow_eq_zero_of_isotropic_flag [FiniteDimensional K V]

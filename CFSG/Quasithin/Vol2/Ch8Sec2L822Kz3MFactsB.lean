@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822Kz3Facts
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822R1
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_11
 
 public section
 
@@ -9,13 +13,6 @@ namespace CFSG.Quasithin.H13
 
 open CFSG.Quasithin
 open scoped commutatorElement
-
-private theorem eq_one_of_pow_three_of_pow_two_pow_kz3b {G : Type*} [Group G] {z : G} (h3 : z ^ 3 = 1)
-    {n : ℕ} (h2 : z ^ 2 ^ n = 1) : z = 1 := by
-  have hcop : Nat.Coprime 3 (2 ^ n) := Nat.Coprime.pow_right _ (by norm_num)
-  have h := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h3) (orderOf_dvd_of_pow_eq_one h2)
-  rw [hcop.gcd_eq_one] at h
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h)
 
 theorem pow_index_mem_commutator_of_central_kz3b {Q : Type*} [Group Q] [Finite Q]
     (hQ : Group.IsPerfect Q) (W : Subgroup Q) {z : Q} (hz : z ∈ Subgroup.center Q) :
@@ -114,7 +111,7 @@ theorem exists_two_complement_of_central_kz3b {M : Type*} [Group M] [Finite M] {
     rw [this]
     exact Subgroup.inv_mem _ (Subgroup.pow_mem _ hk _)
   have hz1 : z ^ 2 ^ n = 1 := Subgroup.disjoint_def.mp hK.disjoint (Subgroup.pow_mem _ hz _) hzn
-  have hz0 : z = 1 := eq_one_of_pow_three_of_pow_two_pow_kz3b hz3 hz1
+  have hz0 : z = 1 := eq_one_of_pow_three_of_pow_two hz3 hz1
   rw [hz0, mul_one]
   exact hk
 
@@ -175,17 +172,6 @@ theorem comap_pCore_eq_sup_ker_kz3b {X B : Type} [Group X] [Finite X] [Group B] 
       · exact IsPGroup.map (CFSG.pCore_isPGroup (p := 2) (G := X)) ρ
     exact Subgroup.map_le_iff_le_comap.mp hle
 
-private theorem alternatingGroup_six_not_comm_kz3b :
-    ¬ ∀ a b : alternatingGroup (Fin 6), a * b = b * a := by
-  have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  have hcard : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-    have h := two_mul_nat_card_alternatingGroup (α := Fin 6)
-    have hperm : Nat.card (Equiv.Perm (Fin 6)) = 720 := by
-      rw [Nat.card_eq_fintype_card, Fintype.card_perm]
-      simp [Nat.factorial]
-    omega
-  exact res822_nonabelian_of_not_prime (by rw [hcard]; norm_num)
-
 theorem isHat_quot_pCore_of_central_cover_kz3b {X B : Type} [Group X] [Finite X] [Group B]
     (ρ : X →* B) (hρ : Function.Surjective ρ) (hZ : ρ.ker ≤ Subgroup.center X)
     (hZ3 : Nat.card ρ.ker = 3) (hperf : Group.IsPerfect X)
@@ -237,7 +223,7 @@ theorem isHat_quot_pCore_of_central_cover_kz3b {X B : Type} [Group X] [Finite X]
       intro s
       obtain ⟨g, rfl⟩ := hσ' s
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hy g]
-    rw [res822_center_bot_of_simple hSnab, Subgroup.mem_bot] at hc
+    rw [center_eq_bot_of_simple_noncomm hSnab, Subgroup.mem_bot] at hc
     exact MonoidHom.mem_ker.mpr hc
   have hctr : Subgroup.center (X ⧸ N) = σ'.ker := le_antisymm hctr_le hctr_ge
   have hinj : Function.Injective ((QuotientGroup.mk' N).comp ρ.ker.subtype) := by
@@ -250,7 +236,7 @@ theorem isHat_quot_pCore_of_central_cover_kz3b {X B : Type} [Group X] [Finite X]
       have h := pow_card_eq_one' (G := ρ.ker) (x := a)
       rw [hZ3] at h
       exact congrArg Subtype.val h
-    exact Subtype.ext (eq_one_of_pow_three_of_pow_two_pow_kz3b h3 h2)
+    exact Subtype.ext (eq_one_of_pow_three_of_pow_two h3 h2)
   have hcardZ : Nat.card (ρ.ker.map (QuotientGroup.mk' N)) = 3 := by
     rw [← hZ3]
     have h := Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv

@@ -5,6 +5,7 @@ public import Certificates.Kernel.B45.C260394YC
 import Certificates.Kernel.Sporadic.ON.Gen
 import CFSG.Certificates.Kernel.Common.Harness
 public import Certificates.Kernel.B45.C260394G
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -27,7 +28,7 @@ theorem dblI3_11 : itemB (nat_lit 3) (nat_lit 11) = true := by quickRfl
 
 theorem dblB3 : dblB (nat_lit 3) = true :=
   (dblB_eq_C (nat_lit 3)).trans (dblBC_of (nat_lit 3)
-    (all12 (P := fun d => itemB (nat_lit 3) d = true)
+    (CFSG.forall_lt_12 (p := fun d => itemB (nat_lit 3) d = true)
       dblI3_0 dblI3_1 dblI3_2 dblI3_3 dblI3_4 dblI3_5 dblI3_6 dblI3_7 dblI3_8 dblI3_9 dblI3_10 dblI3_11))
 
 theorem dblI4_0 : itemB (nat_lit 4) (nat_lit 0) = true := by quickRfl
@@ -45,7 +46,7 @@ theorem dblI4_11 : itemB (nat_lit 4) (nat_lit 11) = true := by quickRfl
 
 theorem dblB4 : dblB (nat_lit 4) = true :=
   (dblB_eq_C (nat_lit 4)).trans (dblBC_of (nat_lit 4)
-    (all12 (P := fun d => itemB (nat_lit 4) d = true)
+    (CFSG.forall_lt_12 (p := fun d => itemB (nat_lit 4) d = true)
       dblI4_0 dblI4_1 dblI4_2 dblI4_3 dblI4_4 dblI4_5 dblI4_6 dblI4_7 dblI4_8 dblI4_9 dblI4_10 dblI4_11))
 
 theorem dblI5_0 : itemB (nat_lit 5) (nat_lit 0) = true := by quickRfl
@@ -63,7 +64,7 @@ theorem dblI5_11 : itemB (nat_lit 5) (nat_lit 11) = true := by quickRfl
 
 theorem dblB5 : dblB (nat_lit 5) = true :=
   (dblB_eq_C (nat_lit 5)).trans (dblBC_of (nat_lit 5)
-    (all12 (P := fun d => itemB (nat_lit 5) d = true)
+    (CFSG.forall_lt_12 (p := fun d => itemB (nat_lit 5) d = true)
       dblI5_0 dblI5_1 dblI5_2 dblI5_3 dblI5_4 dblI5_5 dblI5_6 dblI5_7 dblI5_8 dblI5_9 dblI5_10 dblI5_11))
 
 end CertificateChecks.KernelB45.C260394

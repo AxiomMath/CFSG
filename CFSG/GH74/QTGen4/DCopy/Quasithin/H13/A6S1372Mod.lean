@@ -113,9 +113,9 @@ theorem exists_isFFStarMin_A_plus_F4
   have hV : ∀ v : ↥(conjClosure S.V3 H), v ^ 2 = 1 := fun v =>
     Subtype.ext (by simpa using hab.2 v v.2)
   have hA := C.isA2_A_plus_F4 hNS h13315 h1356two hH hab hhat hNU hna h13314 hLem
-  have hr := (rAV_le_one_iff (Bridge.sec_sq_eq_one hV _ _) hA).2
+  have hr := (rAV_le_one_iff (CGT.PushingUpLit.BHS.sec_sq_eq_one' hV _ _) hA).2
     (C.card_sec_le_A_plus_F4 hNS h13315 h1356two hH hab hhat hNU hna hLem)
-  obtain ⟨B, hBA, hB, -⟩ := B1_4_4_le (Bridge.sec_sq_eq_one hV _ _) hA hr
+  obtain ⟨B, hBA, hB, -⟩ := B1_4_4_le (CGT.PushingUpLit.BHS.sec_sq_eq_one' hV _ _) hA hr
   obtain ⟨B', hB', hB'B⟩ := B1Red.exists_isFFStarMin_below hB
   exact ⟨B', hB', hB'B.trans hBA⟩
 

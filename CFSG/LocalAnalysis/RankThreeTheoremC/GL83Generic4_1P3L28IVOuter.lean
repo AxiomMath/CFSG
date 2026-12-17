@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L28Model
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L28ThreeProved
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Lemma42
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -19,13 +22,6 @@ theorem l28ivC_pow_nine : l28ivC ^ 9 = 1 := by decide +kernel
 theorem l28ivC_pow_three_ne : l28ivC ^ 3 ≠ 1 := by decide +kernel
 
 theorem l28ivC_frob : frobF l28ivC = l28ivC ^ 7 := by decide +kernel
-
-private theorem l28iv_factorization_1512 : (1512 : ℕ).factorization 3 = 3 := by
-  have h3 : 3 ≤ (1512 : ℕ).factorization 3 :=
-    (Nat.prime_three.pow_dvd_iff_le_factorization (by norm_num)).1 (by norm_num)
-  have h4 : ¬ 4 ≤ (1512 : ℕ).factorization 3 := fun h =>
-    absurd ((Nat.prime_three.pow_dvd_iff_le_factorization (by norm_num)).2 h) (by norm_num)
-  omega
 
 theorem l28iv_mem_normalizer_zpowers {A : Type*} [Group A] [Finite A] {a f : A} {k : ℤ}
     (h : f * a * f⁻¹ = a ^ k) : f ∈ normalizer ((zpowers a : Subgroup A) : Set A) := by
@@ -48,12 +44,6 @@ theorem l28iv_mem_normalizer_zpowers {A : Type*} [Group A] [Finite A] {a f : A} 
   have h2 : (w : A) = z := by simpa using h1
   rw [← h2]
   exact w.2
-
-theorem l28iv_mulAut_conj_conj {K : Type*} [Group K] (φ : MulAut K) (c : K) :
-    φ * MulAut.conj c * φ⁻¹ = MulAut.conj (φ c) := by
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.inv_apply,
-    MulEquiv.apply_symm_apply]
 
 theorem l28m_outer_moves_sylow' {K : Type} [Group K] [Finite K] (hK : IsRankThreeL28 K)
     (T : Sylow 3 K) {α : MulAut K} {m : ℕ} (hα3 : α ^ (3 ^ m) = 1)
@@ -99,7 +89,7 @@ theorem l28m_outer_moves_sylow' {K : Type} [Group K] [Finite K] (hK : IsRankThre
     have hSp := IsPGroup.to_sup_of_normal_left' hITp hαp hN
     obtain ⟨k, hk⟩ := hSp.exists_card_eq
     have hle : IT < IT ⊔ zpowers α := lt_of_le_of_ne le_sup_left fun h =>
-      hαIT (h ▸ mem_sup_right (mem_zpowers α))
+      hαIT (h ▸ Subgroup.mem_sup_right (mem_zpowers α))
     have h9 : 3 ^ 2 < 3 ^ k := by
       rw [← hITcard, ← hk]
       exact Subgroup.card_lt_of_lt hle
@@ -119,7 +109,7 @@ theorem l28m_outer_moves_sylow' {K : Type} [Group K] [Finite K] (hK : IsRankThre
     rw [hk, show k = 3 by omega]
     norm_num
   have hS₁card : Nat.card ↥(IT ⊔ zpowers α) = 3 ^ (Nat.card (MulAut K)).factorization 3 := by
-    rw [h27, hAcard, l28iv_factorization_1512]
+    rw [h27, hAcard, fact_1512]
     norm_num
   have hcz : ∀ e ∈ IT, ∀ c ∈ zpowers α, e * c = c * e := by
     intro e he c hc
@@ -161,7 +151,7 @@ theorem l28m_outer_moves_sylow' {K : Type} [Group K] [Finite K] (hK : IsRankThre
       MulEquiv.apply_symm_apply, CFSG.Quasithin.F6.L28Res.frobF_frobF_frobF,
       MulEquiv.symm_apply_apply]
   have hconjc : φ * MulAut.conj c * φ⁻¹ = MulAut.conj c ^ (7 : ℤ) := by
-    rw [l28iv_mulAut_conj_conj, hφc, map_pow]
+    rw [Fischer.mul_conj_mul_inv, hφc, map_pow]
     exact (zpow_natCast _ 7).symm
   have hN := l28iv_mem_normalizer_zpowers hconjc
   have hc9' : MulAut.conj c ^ 9 = 1 := by rw [← map_pow, hc9, map_one]
@@ -208,25 +198,18 @@ theorem l28m_outer_moves_sylow' {K : Type} [Group K] [Finite K] (hK : IsRankThre
       Subtype.ext (hS₁ab _ (f ⟨a, ha⟩).2 _ (f ⟨b, hb⟩).2)
     rw [← map_mul, ← map_mul] at h1
     exact congrArg Subtype.val (f.injective h1)
-  have hcomm := hS₃ab _ (hS₃ (mem_sup_left (mem_zpowers _))) _
-    (hS₃ (mem_sup_right (mem_zpowers φ)))
+  have hcomm := hS₃ab _ (hS₃ (Subgroup.mem_sup_left (mem_zpowers _))) _
+    (hS₃ (Subgroup.mem_sup_right (mem_zpowers φ)))
   have h1 : MulAut.conj (φ c) = MulAut.conj c := by
-    rw [← l28iv_mulAut_conj_conj, ← hcomm, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, ← hcomm, mul_inv_cancel_right]
   exact hc7 (by rw [← hφc]; exact hinj h1)
-
-private theorem l28iv_factorization_504 : (504 : ℕ).factorization 3 = 2 := by
-  have h2 : 2 ≤ (504 : ℕ).factorization 3 :=
-    (Nat.prime_three.pow_dvd_iff_le_factorization (by norm_num)).1 (by norm_num)
-  have h3 : ¬ 3 ≤ (504 : ℕ).factorization 3 := fun h =>
-    absurd ((Nat.prime_three.pow_dvd_iff_le_factorization (by norm_num)).2 h) (by norm_num)
-  omega
 
 theorem l28m_sylow_isCyclic {K : Type} [Group K] [Finite K] (hK : IsRankThreeL28 K)
     (S : Sylow 3 K) : IsCyclic (S : Subgroup K) := by
   have hp3 : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨c, hc⟩ := l28m_exists_order_nine hK
   have hcard : Nat.card (zpowers c) = 3 ^ (Nat.card K).factorization 3 := by
-    rw [Nat.card_zpowers, hc, l28m_card hK, l28iv_factorization_504]
+    rw [Nat.card_zpowers, hc, l28m_card hK, factorization_504_three]
     norm_num
   set S₀ : Sylow 3 K := Sylow.ofCard (zpowers c) hcard with hS₀
   have hcyc : IsCyclic (S₀ : Subgroup K) := by

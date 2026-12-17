@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.CentCyc.Glue
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusLinThreeSetup
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusLinPrimeBlocks
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusHubPrime
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -40,7 +43,7 @@ theorem exists_centCycBar' {Y : Type} [Group Y] [Finite Y] {L J : Subgroup Y}
     Subgroup.mem_centralizer_iff.1 hb a (hJL ha)
   have hρJ : ∀ g : ↥(J ⊔ Subgroup.centralizer (L : Set Y)), ρ g ∈ jBar L J := by
     intro g
-    obtain ⟨a, ha, c, hc, hg⟩ := exists_mul_of_mem_sup_commute hcomm g.2
+    obtain ⟨a, ha, c, hc, hg⟩ := Solomon.Coordinator.i224_mem_sup_of_comm hcomm g.2
     have hg' : g = ⟨a * c, Subgroup.mul_mem_sup ha hc⟩ := Subtype.ext hg
     rw [hg', hρmk a ha c hc]
     exact ⟨⟨a, hJL ha⟩, Subgroup.mem_subgroupOf.2 ha, rfl⟩
@@ -124,7 +127,7 @@ theorem exists_centCycBar' {Y : Type} [Group Y] [Finite Y] {L J : Subgroup Y}
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe (hWJ.trans hJL)).toEquiv
     exact hDhdvd k (hDpart W hWJ hWp k (by rw [← h2]; exact hk.trans h1))
   have hKcyc := cyc_of_sylow_dvd_le hp hDhK hDhcyc hKdvd
-  obtain ⟨l, hl, c, hc, hxlc⟩ := exists_mul_of_mem_sup_commute hcomm hxM
+  obtain ⟨l, hl, c, hc, hxlc⟩ := Solomon.Coordinator.i224_mem_sup_of_comm hcomm hxM
   have hxM' : xM = ⟨l * c, Subgroup.mul_mem_sup hl hc⟩ := Subtype.ext hxlc
   have hvdef : ρ xM = (QuotientGroup.mk ⟨l, hJL hl⟩ : ↥L ⧸ Subgroup.center ↥L) := by
     rw [hxM', hρmk l hl c hc]
@@ -142,20 +145,6 @@ theorem exists_centCycBar' {Y : Type} [Group Y] [Finite Y] {L J : Subgroup Y}
 
 section Top
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem center_top_eq_bot (hZ : Subgroup.center X = ⊥) :
-    Subgroup.center ↥(⊤ : Subgroup X) = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have h1 : (z : X) ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have := Subgroup.mem_center_iff.1 hz ⟨g, Subgroup.mem_top g⟩
-    exact congrArg Subtype.val this
-  rw [hZ, Subgroup.mem_bot] at h1
-  rw [Subgroup.mem_bot]
-  exact Subtype.ext h1
 
 @[expose] noncomputable def topQuotEquiv (hZ : Subgroup.center X = ⊥) :
     ↥(⊤ : Subgroup X) ⧸ Subgroup.center ↥(⊤ : Subgroup X) ≃* X :=
@@ -439,7 +428,7 @@ theorem isCyclic_of_centCycBar_torus_three (hFour : TorusFourCell) (hThree : Tor
       intro k hk
       rw [Set.mem_singleton_iff] at hk
       subst hk
-      have := commutator_commutator_eq_one_of_central (hcen a ha) (hcen b hb)
+      have := comm_comm_eq_one_of_mem_center (hcen a ha) (hcen b hb)
       rw [commutatorElement_eq_one_iff_mul_comm] at this
       exact this.symm
     intro d hd

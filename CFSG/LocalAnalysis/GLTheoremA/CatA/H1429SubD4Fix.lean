@@ -11,7 +11,7 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.Blueprint CFSG.Blueprint.Cheva
   CFSG.Yardstones.Md0ec50421ce4
 open CFSG.HardMathSupport.Dickson.DefCharOuter.Export
 open CFSG.HardMathSupport.Dickson.DefCharOuter.Export.SporthD4
-open CFSG.HardMathSupport.Dickson.I271 (coprime_ker_mulEquiv pSimpleEquiv)
+open CFSG.HardMathSupport.Dickson.I271 (pSimpleEquiv)
 open scoped commutatorElement
 
 @[expose] def NoU42Sub {T : Type} [Group T] (C : Subgroup T) : Prop :=
@@ -248,7 +248,7 @@ theorem noU42At_d4_graphOne {K : Type} [Field K] [Finite K] [CharP K 3]
   have hchar : CharP K₃ 3 :=
     charP_of_injective_algebraMap (algebraMap K K₃).injective 3
   have : Finite (graphFixedRootGroup TwistTag.D4 K₃ Fr.toRingHom) :=
-    finite_graphFixedRootGroup_D4 Fr
+    HardMathSupport.Dickson.Bal207.Fam3D42.finite_graphFixedRootGroup Fr
   have hφfix : NoU42At φ := noU42At_trialityD4_three hf hK₃ Fr hFr φ hφ3 hφo
   have hinjA : Function.Injective (baseChangeAdj (algebraMap K K₃)) := fun u u' h =>
     Subtype.ext (baseChangeGL_injective _ (congrArg Subtype.val h))
@@ -272,7 +272,7 @@ theorem noU42At_d4_graphOne {K : Type} [Field K] [Finite K] [CharP K 3]
   refine NoU42Sub.of_map_injective ι' hι' ?_
   rw [hmap]
   exact NoU42Sub.map_injective (graphFixedInclusion K₃ Fr)
-    (graphFixedInclusion_injective' K₃ Fr) hφfix
+    (HardMathSupport.Dickson.LocalTwoBalance.Cross.graphFixedInclusion_injective K₃ Fr) hφfix
 
 theorem noU42At_d4_graph {K : Type} [Field K] [Finite K] [CharP K 3] (g : adjointGroup Tag.D4 K)
     (a : Fin Tag.D4.rank → Kˣ) (ε : ℕ) (hε0 : 0 < ε) (hε3 : ε < 3)

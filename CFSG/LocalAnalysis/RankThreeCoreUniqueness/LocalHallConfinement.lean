@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.NormalizerClosure
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.ElementaryCoordinates
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeSylowTransitivity
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -10,24 +11,6 @@ open CFSG.Open
 open CFSG.Open
 
 namespace CFSG.RankThreeCoreUniqueness.Helpers
-
-theorem normal_subgroup_sup_sylow_eq_top_of_pGroup_quotient
-    {G : Type*} [Group G] [Finite G] (prime : ℕ) (hprime : prime.Prime)
-    (normalGroup : Subgroup G) (hnormal : normalGroup.Normal)
-    (hquotient : IsPGroup prime (G ⧸ normalGroup)) (sylowGroup : Sylow prime G) :
-    (sylowGroup : Subgroup G) ⊔ normalGroup = ⊤ := by
-  let : Fact prime.Prime := ⟨hprime⟩
-  let : normalGroup.Normal := hnormal
-  let quotientSylow := sylowGroup.mapSurjective (QuotientGroup.mk'_surjective normalGroup)
-  have hquotientTop : (quotientSylow : Subgroup (G ⧸ normalGroup)) = ⊤ := by
-    exact le_antisymm le_top
-      (quotientSylow.maximal_isPGroup.2 (hquotient.to_subgroup ⊤) le_top)
-  have hmap : (sylowGroup : Subgroup G).map (QuotientGroup.mk' normalGroup) = ⊤ := by
-    rw [← Sylow.coe_mapSurjective]
-    exact hquotientTop
-  have hcomap := congrArg (fun subgroup : Subgroup (G ⧸ normalGroup) =>
-    subgroup.comap (QuotientGroup.mk' normalGroup)) hmap
-  rwa [Subgroup.comap_map_eq, QuotientGroup.ker_mk', Subgroup.comap_top] at hcomap
 
 theorem rank_three_hall_overgroup_le
     {G : Type*} [Group G] [Finite G] (prime : ℕ) (hprime : prime.Prime)

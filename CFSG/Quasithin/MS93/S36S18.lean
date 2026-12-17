@@ -360,9 +360,9 @@ theorem ker_trivial_of_natNat (h : PUHyp M T L) {F : Type} [Field F] [Fintype F]
   have hkerP := ker_le_pCore_of_natNat h hV2 hU hVU
   have hlQ : (l : G) ∈ pCoreOf 2 M :=
     pCoreOf_le_pCoreOf_of_le_normalizer h.L_le h.le_normalizer
-      (mem_pCoreOf_of_mem_pCore_two (hkerP hl))
+      (H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 (hkerP hl))
   have hF' : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hF]
-  let _ : CharP F 2 := FFC.charP_two_of_card_pow hF'
+  let _ : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF'
   let _ : Algebra (ZMod 2) F := ZMod.algebra F 2
   set V := Vq M L with hVdef
   set U := Uq M T L with hUdef

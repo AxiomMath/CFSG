@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2Z_RankAuxComm
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeRankTwo
 import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_3
 
 public section
 
@@ -31,7 +34,7 @@ theorem zjr_exists_card_inf_centralizer_ge {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤
     intro b hb
     by_contra hbx
     have hbN : b ∈ normalizer ((V ⊓ centralizer ({a} : Set Y) : Subgroup Y) : Set Y) :=
-      zjr_mem_normalizer_inf_centralizer (hDV hb) (hDcomm b hb a ha)
+      Extraspecial.mem_normalizer_inf_centralizer (hDV hb) (hDcomm b hb a ha)
     have hnc : ¬ (V ⊓ centralizer ({a} : Set Y) : Subgroup Y) ≤ centralizer ({b} : Set Y) :=
       fun h => hbx (zjr_mem_centralizer_singleton.1 (h hx))
     have h27 := zjr_card_fixed_mul_le hp hp5 (hV.to_le inf_le_left) (hDp b hb) hbN hnc
@@ -155,8 +158,8 @@ theorem zjr_main_centralizer {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {Y : Type*
     zjr_B_not_centralized hp hp3 hR3 ha₂p hn₂ h12 ha₂n (h₁ a₂ ha₂D)
   have hnormS₁ : zpowers a₂ ≤ normalizer (S₁ : Set Y) := by
     rw [zpowers_le]
-    exact zjr_mem_normalizer_inf_centralizer hn₂ h12.symm
-  have hB₁S₁ : B₁ ≤ S₁ := CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing _ _ hnormS₁
+    exact Extraspecial.mem_normalizer_inf_centralizer hn₂ h12.symm
+  have hB₁S₁ : B₁ ≤ S₁ := commutator_le_of_normalized _ _ hnormS₁
   set U : Subgroup Y := Z ⊔ B₁ with hU
   have hUS₁ : U ≤ S₁ := sup_le (le_inf hZR hZa₁) hB₁S₁
   have hUR : U ≤ R := hUS₁.trans inf_le_left
@@ -173,7 +176,7 @@ theorem zjr_main_centralizer {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {Y : Type*
   have hU27 : 27 * Nat.card Z ≤ Nat.card U := by omega
   obtain ⟨M, hMU, -, hMcomm, hM27⟩ := zjr_exists_abelian_ambient hZU
     (fun b hb => hexp b (hUR hb)) (fun z hz b hb => hZc z hz b (hUR hb))
-    (fun b hb b' hb' => mem_inf.2 ⟨zjr_commutator_le_self R
+    (fun b hb b' hb' => mem_inf.2 ⟨Subgroup.commutator_le_self R
       (commutator_mem_commutator (hUR hb) (hUR hb')),
       hcl (commutator_mem_commutator (hUR hb) (hUR hb'))⟩) hZnt hU27
   exact ⟨a₁, ha₁D, ha₁1, M, hMU.trans hUS₁, hMcomm, fun x hx => hexp x (hUR (hMU hx)), hM27⟩

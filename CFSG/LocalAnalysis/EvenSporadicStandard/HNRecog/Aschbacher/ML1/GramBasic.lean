@@ -21,14 +21,6 @@ structure FormHyp (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (B : LinearMap.Bilin
 
 variable (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (B : LinearMap.BilinForm (ZMod 2) V) (v : V)
 
-private lemma σ_mul_w (a b : A5) : σ (a, 1) (σ (b, 1) v) = σ (a * b, 1) v := by
-  rw [← mul_apply_eq_comp, ← map_mul, Prod.mk_mul_mk, one_mul]
-
-private lemma σ_comm_apply' (g h : A5 × A5) (hgh : g * h = h * g) (u : V) :
-    σ g (σ h u) = σ h (σ g u) := by
-  have h1 : σ g * σ h = σ h * σ g := by rw [← map_mul, ← map_mul, hgh]
-  rw [← mul_apply_eq_comp, h1, mul_apply_eq_comp]
-
 private lemma σ_one_apply : σ (1, 1) v = v := by
   change σ (1 : A5 × A5) v = v
   rw [map_one, LinearEquiv.one_eq_refl, LinearEquiv.refl_apply]
@@ -46,13 +38,10 @@ theorem B_w (hF : FormHyp σ B) (g h : A5) :
         rw [σ_mul_w σ v g⁻¹ g, inv_mul_cancel, σ_mul_w σ v g⁻¹ h, σ_one_apply σ v]
     _ = gramF σ B v (g⁻¹ * h) := rfl
 
-theorem σ_inl_w (x g : A5) : σ (x, 1) (σ (g, 1) v) = σ (x * g, 1) v :=
-  σ_mul_w σ v x g
-
 theorem σ_inr_w (hv : ∀ x : A5, σ (x, x) v = v) (y g : A5) :
     σ (1, y) (σ (g, 1) v) = σ (g * y⁻¹, 1) v := by
   have hcomm : σ (1, y) (σ (g, 1) v) = σ (g, 1) (σ (1, y) v) :=
-    σ_comm_apply' σ (1, y) (g, 1) (by ext <;> simp [Prod.mk_mul_mk]) v
+    Swap.σ_mul_comm_apply σ (1, y) (g, 1) (by ext <;> simp [Prod.mk_mul_mk]) v
   rw [hcomm]
   have h1 : σ (1, y) v = σ (y⁻¹, 1) v := by
     have heq : ((1, y) : A5 × A5) = (y⁻¹, 1) * (y, y) := by
@@ -65,7 +54,7 @@ theorem σ_diag_w (hv : ∀ x : A5, σ (x, x) v = v) (x g : A5) :
   have heq : ((x, x) : A5 × A5) = (x, 1) * (1, x) := by
     ext <;> simp [Prod.mk_mul_mk]
   rw [heq, map_mul, mul_apply_eq_comp, σ_inr_w σ v hv x g,
-    σ_inl_w σ v x (g * x⁻¹), mul_assoc]
+    σ_mul_w σ v x (g * x⁻¹), mul_assoc]
 
 theorem gramF_conj (hF : FormHyp σ B) (hv : ∀ x : A5, σ (x, x) v = v) (x y : A5) :
     gramF σ B v (y * x * y⁻¹) = gramF σ B v x := by
@@ -86,7 +75,7 @@ theorem span_w (hS : Swap.StdHyp σ) (hv : ∀ x : A5, σ (x, x) v = v) (hv0 : v
       have heq : ((x, y) : A5 × A5) = (x, 1) * (1, y) := by
         ext <;> simp [Prod.mk_mul_mk]
       rw [heq, map_mul, mul_apply_eq_comp, σ_inr_w σ v hv y h,
-        σ_inl_w σ v x (h * y⁻¹)]
+        σ_mul_w σ v x (h * y⁻¹)]
       exact Submodule.subset_span ⟨x * (h * y⁻¹), rfl⟩
     intro u hu
     have hle : U ≤ U.comap (σ (x, y) : V →ₗ[ZMod 2] V) := by

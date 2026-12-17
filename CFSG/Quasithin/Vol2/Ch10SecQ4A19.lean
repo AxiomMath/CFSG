@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.E1Defs
 public import CFSG.Quasithin.Vol2.Ch10SecQ4A3
 public import CFSG.Quasithin.Vol2.Ch10SecQ4A7
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,16 +12,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecF.C10E4
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.C1
 
 variable {G : Type} [Group G] [Finite G] {K J X : Subgroup G}
-
-omit [Finite G] in
-theorem eq_one_of_pow_odd {P : Subgroup G} (hP : IsPGroup 2 P) {c : G} (hc : c ∈ P) {n : ℕ}
-    (hn : Odd n) (hcn : c ^ n = 1) : c = 1 := by
-  obtain ⟨e, he⟩ := hP ⟨c, hc⟩
-  have he' : c ^ 2 ^ e = 1 := by simpa using congrArg Subtype.val he
-  have h1 := orderOf_dvd_of_pow_eq_one hcn
-  have h2 := orderOf_dvd_of_pow_eq_one he'
-  have hcop : Nat.Coprime (2 ^ e) n := Nat.Coprime.pow_left e (Nat.coprime_two_left.mpr hn)
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp (hcop.gcd_eq_one ▸ Nat.dvd_gcd h2 h1))
 
 theorem exists_center_three (hK : IsShort2 K) (hKJ : K ≤ J)
     (hQK : pCoreOf 2 J ≤ Subgroup.normalizer (K : Set G)) (hUQ : blockU K ≤ pCoreOf 2 J)
@@ -89,7 +80,7 @@ theorem exists_center_three (hK : IsShort2 K) (hKJ : K ≤ J)
     have hcQ : c ∈ pCoreOf 2 J := by
       have hcomm := Subgroup.mem_center_iff.mp hj₁c (QuotientGroup.mk ⟨x, hx⟩)
       rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq] at hcomm
-      have hd : (x * g)⁻¹ * (g * x) ∈ pCoreOf 2 J := mem_blockQ_of_mem_pCore hcomm
+      have hd : (x * g)⁻¹ * (g * x) ∈ pCoreOf 2 J := CGT.Foote82.TheoremG.mem_blockQ_of_mem_pCore hcomm
       have h' : c = (x * g) * ((x * g)⁻¹ * (g * x))⁻¹ * (x * g)⁻¹ := by rw [hc]; group
       rw [h']
       exact (Subgroup.mem_normalizer_iff.mp (hPnorm (J.mul_mem hx j₁.2)) _).mp
@@ -101,7 +92,7 @@ theorem exists_center_three (hK : IsShort2 K) (hKJ : K ≤ J)
         rw [conj_pow, pow_orderOf_eq_one, mul_one, mul_inv_cancel]
       rw [hxg, (Commute.mul_pow (Commute.symm hcg) _), pow_orderOf_eq_one, mul_one] at h1
       exact h1
-    have hc1 := eq_one_of_pow_odd hP2 hcQ (hgo ▸ hodd) hcn
+    have hc1 := eq_one_of_pow_odd_of_isPGroup hP2 hcQ (hgo ▸ hodd) hcn
     rw [hc] at hc1
     have := mul_inv_eq_one.mp hc1
     calc x * g = x * g * x⁻¹ * x := by group

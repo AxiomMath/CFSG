@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.QTGen4.Ch7.Rows
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -11,54 +13,6 @@ namespace CFSG.GH74.QTGen4.Ch7
 
 open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.Open CFSG.GH74
 open scoped IsMulCommutative Matrix
-
-theorem card_sup_le_mul_of_comm {W : Type*} [CommGroup W] [Finite W] (A B : Subgroup W) :
-    Nat.card ↥(A ⊔ B) ≤ Nat.card A * Nat.card B := by
-  let φ : A × B →* W :=
-    (A.subtype.comp (MonoidHom.fst A B)) * (B.subtype.comp (MonoidHom.snd A B))
-  have hr : φ.range = A ⊔ B := by
-    apply le_antisymm
-    · rintro _ ⟨⟨a, b⟩, rfl⟩
-      exact Subgroup.mul_mem_sup a.2 b.2
-    · refine sup_le ?_ ?_
-      · intro a ha
-        exact ⟨(⟨a, ha⟩, 1), by simp [φ]⟩
-      · intro b hb
-        exact ⟨(1, ⟨b, hb⟩), by simp [φ]⟩
-  rw [← hr, ← Nat.card_prod]
-  exact Nat.card_le_card_of_surjective φ.rangeRestrict φ.rangeRestrict_surjective
-
-theorem card_mul_le_of_inf_bot {G : Type*} [Group G] [Finite G] {I J V : Subgroup G}
-    (hI : I ≤ V) (hJ : J ≤ V) (h : I ⊓ J = ⊥) : Nat.card I * Nat.card J ≤ Nat.card V := by
-  let ψ : I × J → V := fun p => ⟨(p.1 : G) * p.2, V.mul_mem (hI p.1.2) (hJ p.2.2)⟩
-  have hinj : Function.Injective ψ := by
-    rintro ⟨a, b⟩ ⟨a', b'⟩ hab
-    have h1 : (a : G) * b = a' * b' := congrArg Subtype.val hab
-    have h2 : (a' : G)⁻¹ * a = b' * (b : G)⁻¹ := by
-      calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * (a * b) * (b : G)⁻¹ := by group
-        _ = (a' : G)⁻¹ * (a' * b') * (b : G)⁻¹ := by rw [h1]
-        _ = b' * (b : G)⁻¹ := by group
-    have h3 : (a' : G)⁻¹ * a ∈ I ⊓ J :=
-      ⟨I.mul_mem (I.inv_mem a'.2) a.2, by rw [h2]; exact J.mul_mem b'.2 (J.inv_mem b.2)⟩
-    rw [h, Subgroup.mem_bot, inv_mul_eq_one] at h3
-    have h4 : a = a' := Subtype.ext h3.symm
-    subst h4
-    have h5 : (b : G) = b' := mul_left_cancel h1
-    exact Prod.ext rfl (Subtype.ext h5)
-  rw [← Nat.card_prod]
-  exact Nat.card_le_card_of_injective ψ hinj
-
-theorem card_conjugate' {G : Type*} [Group G] (A : Subgroup G) (g : G) :
-    Nat.card (CFSG.conjugate A g) = Nat.card A := by
-  unfold CFSG.conjugate
-  exact Subgroup.card_map_of_injective (MulEquiv.injective (MulAut.conj g⁻¹))
-
-open CFSG.Quasithin.G6 in
-theorem sq_permMod (n : ℕ) (x : PermMod n) : x * x = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  simp only [toAdd_mul, toAdd_one, Pi.add_apply, Pi.zero_apply]
-  exact CharTwo.add_self_eq_zero _
 
 theorem card_zpowers_le_two {W : Type*} [Group W] (a : W) (h : a * a = 1) :
     Nat.card (Subgroup.zpowers a) ≤ 2 := by
@@ -151,7 +105,7 @@ theorem rowM22Cocode_card (h : MathieuCocode22 (V := V) H ⊤ ⊥) : 1024 ≤ Na
   obtain ⟨x, y, -, h⟩ := h
   have h1 := golay_sec_le h
   have h2 : Nat.card ↥(golayC ⊔ Subgroup.zpowers (pairVec x y)) ≤ 4096 * 2 := by
-    refine (card_sup_le_mul_of_comm _ _).trans (Nat.mul_le_mul (le_of_eq card_golayC) ?_)
+    refine (card_sup_le _ _).trans (Nat.mul_le_mul (le_of_eq card_golayC) ?_)
     exact card_zpowers_le_two _ (sq_permMod 24 _)
   have h3 := card_coreMod_ge
   have h4 := Nat.mul_le_mul_left (Nat.card V) h2
@@ -169,7 +123,7 @@ theorem rowM12_card (h : M12Ten (V := V) H ⊤ ⊥) : 1024 ≤ Nat.card V := by
       rcases hz with rfl | rfl
       · exact Subgroup.mem_sup_left (Subgroup.mem_zpowers _)
       · exact Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
-    refine (Subgroup.card_le_of_le hle).trans ((card_sup_le_mul_of_comm _ _).trans ?_)
+    refine (Subgroup.card_le_of_le hle).trans ((card_sup_le _ _).trans ?_)
     exact Nat.mul_le_mul (card_zpowers_le_two _ (sq_permMod 24 _))
       (card_zpowers_le_two _ (sq_permMod 24 _))
   rw [card_golayC] at h1
@@ -226,21 +180,18 @@ theorem card_sq_le_fsuV_of_twisted (h : IsTwistedPair T L I) :
   obtain ⟨t, -, hsum, hinf, -⟩ := h
   have hI : I ≤ fsuV T I := hsum ▸ le_sup_left
   have hJ : CFSG.conjugate I t ≤ fsuV T I := hsum ▸ le_sup_right
-  have := card_mul_le_of_inf_bot hI hJ hinf
-  rwa [card_conjugate'] at this
+  have := card_mul_le_of_inf_eq_bot hI hJ hinf
+  rwa [LocalAnalysis.GorensteinLyons.card_conjugate_wc] at this
 
 omit [Finite G] [IsMulCommutative ↥(fsuV T I)] in
 theorem card_subgroupOf_fsuV (hI : I ≤ fsuV T I) :
     Nat.card ↥(I.subgroupOf (fsuV T I)) = Nat.card I :=
   Nat.card_congr (Subgroup.subgroupOfEquivOfLe hI).toEquiv
 
-omit [Finite G] [IsMulCommutative ↥(fsuV T I)] in
-theorem I_le_fsuV : I ≤ fsuV T I := CFSG.Quasithin.le_conjClosure I T
-
 theorem not_rowSL3Pair (hV : Nat.card ↥(fsuV T I) ≤ 16) (n : ℕ) : ¬ Row711SL3Pair T L I n := by
   rintro ⟨hpair, K, _, _, hK, h⟩
   have h1 := rowNat_card h
-  rw [card_subgroupOf_fsuV T I (I_le_fsuV T I)] at h1
+  rw [card_subgroupOf_fsuV T I (Vol2.Ch11.OE3.I_le_V T I)] at h1
   have h2 := card_sq_le_fsuV_of_twisted T L I hpair
   have hK2 : 2 ≤ Nat.card K := Finite.one_lt_card
   have h3 : 8 ≤ Nat.card I :=
@@ -253,8 +204,8 @@ theorem not_rowSL3Pair (hV : Nat.card ↥(fsuV T I) ≤ 16) (n : ℕ) : ¬ Row71
 theorem not_rowSp4Pair (hV : Nat.card ↥(fsuV T I) ≤ 16) : ¬ Row711Sp4Pair T L I := by
   rintro ⟨hpair, ⟨n, hn, K, _, _, hK, h⟩ | h⟩
   · have h1 := rowNat_card h
-    rw [card_subgroupOf_fsuV T I (I_le_fsuV T I)] at h1
-    have h5 := Subgroup.card_le_of_le (I_le_fsuV T I)
+    rw [card_subgroupOf_fsuV T I (Vol2.Ch11.OE3.I_le_V T I)] at h1
+    have h5 := Subgroup.card_le_of_le (Vol2.Ch11.OE3.I_le_V T I)
     have h2 : 4 ≤ Nat.card K := by
       rw [hK]
       calc 4 = 2 ^ 2 := by norm_num
@@ -264,14 +215,14 @@ theorem not_rowSp4Pair (hV : Nat.card ↥(fsuV T I) ≤ 16) : ¬ Row711Sp4Pair T
       exact Nat.pow_le_pow_left h2 4
     omega
   · have h1 := rowAlt6_card h
-    rw [card_subgroupOf_fsuV T I (I_le_fsuV T I)] at h1
+    rw [card_subgroupOf_fsuV T I (Vol2.Ch11.OE3.I_le_V T I)] at h1
     have h2 := card_sq_le_fsuV_of_twisted T L I hpair
     nlinarith
 
 theorem not_rowS7Pair (hV : Nat.card ↥(fsuV T I) ≤ 16) : ¬ Row711S7Pair T L I := by
   rintro ⟨hpair, h⟩
   have h1 := rowA7_card h
-  rw [card_subgroupOf_fsuV T I (I_le_fsuV T I)] at h1
+  rw [card_subgroupOf_fsuV T I (Vol2.Ch11.OE3.I_le_V T I)] at h1
   have h2 := card_sq_le_fsuV_of_twisted T L I hpair
   nlinarith
 

@@ -120,7 +120,7 @@ theorem exists_isometry_of_frame {V : Type} [AddCommGroup V] [Module K V]
         (polarSym2 (coordinateQuadPlus 4 K) ∘ Sym2.map ⇑bm') := by
       funext p
       induction p using Sym2.ind with
-      | h a b =>
+      | mk a b =>
         simp only [Function.comp_apply, Sym2.map_mk, polarSym2_sym2Mk, hbm, hbm']
         rw [hpol, polar_pv]
     calc coordinateQuadPlus 4 K ((bm.equiv bm' (Equiv.refl (Fin 3 → Bool))) w)

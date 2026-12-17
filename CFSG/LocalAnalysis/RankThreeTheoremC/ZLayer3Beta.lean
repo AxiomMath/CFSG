@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.ZLayer3Stage
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ZLayer3Transport
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ZLayer3Generation
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaListE2
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.CatalogComponent
 
 public section
 

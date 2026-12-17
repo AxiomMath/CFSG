@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Sub
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -12,31 +15,6 @@ open scoped commutatorElement
 namespace L246C127
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_sup_of_commute' {H K : Subgroup G} (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : G}
-    (hx : x ∈ H ⊔ K) : ∃ h ∈ H, ∃ k ∈ K, x = h * k := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, K.one_mem, (mul_one x).symm⟩
-    · exact ⟨1, H.one_mem, x, hx, (one_mul x).symm⟩
-  | one => exact ⟨1, H.one_mem, 1, K.one_mem, (mul_one 1).symm⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨h₁, hh₁, k₁, hk₁, rfl⟩ := hx
-    obtain ⟨h₂, hh₂, k₂, hk₂, rfl⟩ := hy
-    refine ⟨h₁ * h₂, H.mul_mem hh₁ hh₂, k₁ * k₂, K.mul_mem hk₁ hk₂, ?_⟩
-    have := hc h₂ hh₂ k₁ hk₁
-    calc h₁ * k₁ * (h₂ * k₂) = h₁ * (k₁ * h₂) * k₂ := by group
-      _ = h₁ * (h₂ * k₁) * k₂ := by rw [← this]
-      _ = h₁ * h₂ * (k₁ * k₂) := by group
-  | inv x _ hx =>
-    obtain ⟨h, hh, k, hk, rfl⟩ := hx
-    refine ⟨h⁻¹, H.inv_mem hh, k⁻¹, K.inv_mem hk, ?_⟩
-    have hcm : Commute h k := hc h hh k hk
-    rw [mul_inv_rev]
-    exact (Commute.inv_inv hcm).eq.symm
 
 theorem commutator_le_blockU {K P N : Subgroup G} (hK : IsShort2 K) (hKP : IsSubnormal K P)
     (hNP : N ≤ P) (hNn : (N.subgroupOf P).Normal) (hN2 : IsPGroup 2 N) : ⁅N, K⁆ ≤ blockU K := by
@@ -73,7 +51,7 @@ theorem blockU_le_of_sup_eq {K W₁ : Subgroup G} (hK : IsShort2 K) (hKW₁ : K 
   rw [Subgroup.commutator_le]
   intro u hu k hk
   obtain ⟨w, hw, z, hz, rfl⟩ :=
-    mem_sup_of_commute' (fun a ha b hb => hUab a (hW₁U ha) b (hZU hb)) hu
+    exists_mul_of_mem_sup_of_comm (fun a ha b hb => hUab a (hW₁U ha) b (hZU hb)) hu
   have hzc : z * k = k * z := (Subgroup.mem_centralizer_iff.1 hz.2 k hk).symm
   have e : ⁅w * z, k⁆ = w * (k * w⁻¹ * k⁻¹) := by
     simp only [commutatorElement_def]
@@ -100,7 +78,7 @@ theorem blockU_le_commutator_of_ne_bot {K V : Subgroup G} (hK : IsShort2 K)
   have hZnorm : K ≤ Subgroup.normalizer (blockZ K : Set G) := fun g hg =>
     C1.mem_normalizer_blockZ (Subgroup.le_normalizer hg)
   have hW'norm : K ≤ Subgroup.normalizer ((W ⊔ blockZ K : Subgroup G) : Set G) := fun g hg =>
-    C1.mem_normalizer_sup (hKW hg) (hZnorm hg)
+    mem_normalizer_sup' (hKW hg) (hZnorm hg)
   have hZU : blockZ K ≤ blockU K := inf_le_left
   have hcases := hK.2.2.2.2.2 (W ⊔ blockZ K) le_sup_right (sup_le hle hZU) hW'norm
   rcases hcases with h | h
@@ -127,7 +105,7 @@ include S
 theorem hred : IsTwoReducedIn X (VZ T X) := C1GN.isTwoReducedIn_VZ S.charTwo S.sylow
 
 theorem V_le_T : VZ T X ≤ T :=
-  (le_pCoreOf_of_isTwoReducedIn S.hred).trans (pCoreOf_le_of_isSylowTwoOf S.sylow)
+  (A4.le_pCoreOf_of_isTwoReducedIn S.hred).trans (pCoreOf_le_of_isSylowTwoOf S.sylow)
 
 theorem V_isPGroup : IsPGroup 2 (VZ T X) := S.sylow.2.1.to_le S.V_le_T
 
@@ -176,7 +154,7 @@ theorem blockU_le_VZ (hKZ : ¬ K ≤ Subgroup.centralizer (quasithinOmegaOneCent
     blockU K ≤ VZ T X := by
   refine (S.blockU_le_commutator_VZ hKZ).trans ?_
   have hKV : K ≤ Subgroup.normalizer (VZ T X : Set G) := S.KP.trans (S.PX.trans S.hred.2.1)
-  exact CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing (VZ T X) K hKV
+  exact commutator_le_of_normalized (VZ T X) K hKV
 
 end Setting
 

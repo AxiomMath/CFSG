@@ -7,6 +7,12 @@ public import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.Walter.PSL2Facts.Even
 public import Certificates.Data.A5
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -98,15 +104,15 @@ private theorem r925_psl2_torus_align
         exact hu_ne (Subtype.ext hu)
       obtain ⟨T, huT, hTfamily⟩ := (hpartition (u : PSL2MatrixGroup F) huG).exists
       have hU0leT : U0 ≤ T :=
-        CFSG.BenderSuzuki.lemma114_cyclic_le_unique_partition_family _ hpartition
+        cyclic_le_unique_partition_family _ hpartition
           huG huT hTfamily u.property hU0cyclic
       rcases hTfamily with ⟨g, hTg⟩ | ⟨g, hTg⟩ | ⟨g, hTg⟩
       · exfalso
         have hcop : Nat.Coprime (Nat.card U0) (Nat.card T) := by
           rw [hTg, Subgroup.card_map_of_injective (MulAut.conj g).injective, hPcard, hU0card]
-          exact (CFSG.Glauberman.Dickson.hq_coprime_split_order (Nat.card F)
+          exact (hq_coprime_split_order (Nat.card F)
             Nat.card_pos).symm
-        exact huG (CFSG.Glauberman.Dickson.hmem_eq_one_of_coprime_card U0 T hcop
+        exact huG (hmem_eq_one_of_coprime_card U0 T hcop
           u.property (hU0leT u.property))
       · refine ⟨g, ?_⟩
         calc
@@ -118,7 +124,7 @@ private theorem r925_psl2_torus_align
           rw [hTg, Subgroup.card_map_of_injective (MulAut.conj g).injective, hScard, hU0card]
           exact CFSG.BenderSuzuki.External.hsplit_nonsplit_order_coprime
             (Nat.card F) (Finite.one_lt_card (α := F))
-        exact huG (CFSG.Glauberman.Dickson.hmem_eq_one_of_coprime_card U0 T hcop
+        exact huG (hmem_eq_one_of_coprime_card U0 T hcop
           u.property (hU0leT u.property))
   · by_cases hSbot : S = ⊥
     · have hbotS0 : (⊥ : Subgroup (PSL2MatrixGroup F)) = S0 := by
@@ -136,22 +142,22 @@ private theorem r925_psl2_torus_align
         exact hs0_ne (Subtype.ext hs0)
       obtain ⟨T, hs0T, hTfamily⟩ := (hpartition (s0 : PSL2MatrixGroup F) hs0G).exists
       have hS0leT : S0 ≤ T :=
-        CFSG.BenderSuzuki.lemma114_cyclic_le_unique_partition_family _ hpartition
+        cyclic_le_unique_partition_family _ hpartition
           hs0G hs0T hTfamily s0.property hS0cyclic
       rcases hTfamily with ⟨g, hTg⟩ | ⟨g, hTg⟩ | ⟨g, hTg⟩
       · exfalso
         have hcop : Nat.Coprime (Nat.card S0) (Nat.card T) := by
           rw [hTg, Subgroup.card_map_of_injective (MulAut.conj g).injective, hPcard, hS0card]
-          exact (CFSG.Glauberman.Dickson.hq_coprime_nonsplit_order (Nat.card F)
+          exact (hq_coprime_nonsplit_order (Nat.card F)
             Nat.card_pos).symm
-        exact hs0G (CFSG.Glauberman.Dickson.hmem_eq_one_of_coprime_card S0 T hcop
+        exact hs0G (hmem_eq_one_of_coprime_card S0 T hcop
           s0.property (hS0leT s0.property))
       · exfalso
         have hcop : Nat.Coprime (Nat.card S0) (Nat.card T) := by
           rw [hTg, Subgroup.card_map_of_injective (MulAut.conj g).injective, hUcard, hS0card]
           exact (CFSG.BenderSuzuki.External.hsplit_nonsplit_order_coprime
             (Nat.card F) (Finite.one_lt_card (α := F))).symm
-        exact hs0G (CFSG.Glauberman.Dickson.hmem_eq_one_of_coprime_card S0 T hcop
+        exact hs0G (hmem_eq_one_of_coprime_card S0 T hcop
           s0.property (hS0leT s0.property))
       · refine ⟨g, ?_⟩
         calc
@@ -377,14 +383,10 @@ private theorem r925A5c_card_normalizer :
   rw [e, Nat.card_eq_fintype_card, Fintype.card_subtype]
   decide +kernel
 
-private theorem r925_card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
 private theorem r925A5_index_not_three (W : Subgroup (alternatingGroup (Fin 5)))
     (hW : Nat.card W = 3) : ¬ 3 ∣ W.index := by
   have h := Subgroup.card_mul_index W
-  rw [hW, r925_card_alt5] at h
+  rw [hW, card_alternatingGroup_fin_five] at h
   intro hdvd
   obtain ⟨k, hk⟩ := hdvd
   rw [hk] at h
@@ -427,7 +429,7 @@ private theorem r925_psl2_card_mul_gcd {F : Type} [Field F] [Finite F] :
     rw [Nat.card_congr
         (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (0 : Fin 2)).toEquiv,
       Fintype.card_fin]
-    exact CFSG.Timmesfeld.ClassicalOrders.card_rootsOfUnity_eq_gcd 2
+    exact natCard_rootsOfUnity_eq_gcd 2
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
     (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F))
   rw [CFSG.GorensteinWalter.sl2_card_formula, hcenter] at h
@@ -512,7 +514,7 @@ theorem oddIdxProp_psl2 {K : Type} [Group K] [Finite K] {p f : ℕ}
     ⟨⟨hA5⟩, -⟩ | ⟨m, hmf, ⟨hPSLq⟩⟩ | ⟨m, h2mf, ⟨hPGLq⟩⟩
   ·
     exfalso
-    have hcardN : Nat.card N₁ = 60 := (Nat.card_congr hA5.toEquiv).trans r925_card_alt5
+    have hcardN : Nat.card N₁ = 60 := (Nat.card_congr hA5.toEquiv).trans card_alternatingGroup_fin_five
     by_cases hp2 : p = 2
     · subst hp2
       have hodd : Odd (2 ^ f - 1) :=
@@ -598,7 +600,7 @@ theorem oddIdxProp_psl2 {K : Type} [Group K] [Finite K] {p f : ℕ}
       have hqdvdN : 2 ^ f ∣ Nat.card N₁ :=
         hcop.dvd_of_dvd_mul_right (by rw [hLag]; exact ⟨(2 ^ f) ^ 2 - 1, hKcard⟩)
       have hcardN : Nat.card N₁ = 2 ^ m * ((2 ^ m) ^ 2 - 1) := by
-        rw [Nat.card_congr hPSLq.toEquiv, CFSG.Walter.psl2_even_card hm0]
+        rw [Nat.card_congr hPSLq.toEquiv, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hm0]
       have hdvd : 2 ^ f ∣ 2 ^ m * ((2 ^ m) ^ 2 - 1) := by rw [← hcardN]; exact hqdvdN
       have hoddm : Odd ((2 ^ m) ^ 2 - 1) :=
         Nat.Even.sub_odd

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.ONanE68Lift
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239ListedInputs
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -30,8 +31,6 @@ section Quot
 
 variable {G : Type} [Group G]
 
-theorem pCoreOf_le_self {X : Subgroup G} : pCoreOf 2 X ≤ X := CFSG.openPCoreOf_le 2 X
-
 theorem exists_hexad_lift [Finite G] {M0 : Type} [Group M0] {m : ℕ} (hpar : HexadPar M0 m)
     (hs : IsSimpleGroup (alternatingGroup (Fin m)))
     (hcard : Nat.card (alternatingGroup (Fin m)) = 360 ∨
@@ -50,7 +49,7 @@ theorem exists_hexad_lift [Finite G] {M0 : Type} [Group M0] {m : ℕ} (hpar : He
   have hLX : L ≤ X := le_sup_left
   have hQX : Q ≤ X := le_sup_right
   have hXN : X ≤ Subgroup.normalizer (L : Set G) := sup_le Subgroup.le_normalizer hQN
-  have hZL : pCoreOf 2 L ≤ L := pCoreOf_le_self
+  have hZL : pCoreOf 2 L ≤ L := LocalAnalysis.RankThreeUC.ConstrainedNormalCoreNontrivial.pCoreOf_le
   have hXZ : X ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
     hXN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L)
   set N : Subgroup ↥X := (pCoreOf 2 L).subgroupOf X with hN

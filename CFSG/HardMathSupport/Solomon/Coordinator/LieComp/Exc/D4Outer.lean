@@ -6,6 +6,10 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.D4Residual
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.OrthD4
 import CFSG.RankThree.Chevalley.SteinbergCBTrialityTransposition
 import CFSG.HardMathSupport.Lang.E6Descent.OuterFixed27D4AmbientForm
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_3
+import CFSG.Shared.LieType.Chevalley.NoncentralNormalSolvable
+import CFSG.Shared.RankThree.PartTwo.Census.Carrier.SpinDOdd
 
 public section
 
@@ -19,51 +23,10 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 set_option linter.unusedSectionVars false
 
 
-theorem isEmpty_alt6_of_lieModel_n {G : Type} [Group G] {t : StatedLieTag} {n p f : ℕ}
-    (h : LieModel G t n p f) (hlarge : 4 ≤ lieSylowExponent t n * f) :
-    IsEmpty (G ≃* alternatingGroup (Fin 6)) := by
-  refine ⟨fun e => ?_⟩
-  obtain ⟨-, -, hfac⟩ := lieOrderFormulasInput G t n p f h.admissible h
-  have hp : p.Prime := h.admissible.1
-  have hcard : Nat.card G = 360 := by
-    rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup,
-      Fintype.card_fin]
-    decide
-  rw [hcard] at hfac
-  have hdvd : p ^ ((360 : ℕ).factorization p) ∣ 360 := Nat.ordProj_dvd 360 p
-  rw [hfac] at hdvd
-  exact not_pow_four_dvd_360 hp ((pow_dvd_pow p hlarge).trans hdvd)
-
 section D4Cat
 
 open TauCeti CFSG.Assembly.LowTwoRank CFSG.Yardstones.Md0ec50421ce4
   CFSG.Adapters.RankTwoModelTransports
-
-private theorem nonempty_ringEquiv_fixedField' {K : Type} [Field K] [Fintype K]
-    (d : ValidLieTypeIndex)
-    (hK : Fintype.card K = d.fieldOrder) : Nonempty (K ≃+* ↥d.fixedField) := by
-  have : Finite d.fixedField := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
-  let _ : Fintype d.fixedField := Fintype.ofFinite _
-  have hcard : Fintype.card K = Fintype.card d.fixedField := by
-    rw [← Nat.card_eq_fintype_card (α := d.fixedField), ValidLieTypeIndex.card_fixedField]
-    exact hK
-  exact ⟨FiniteField.ringEquivOfCardEq hcard⟩
-
-private theorem isChevSimple_statedProj_plus' {K : Type} [Field K] [Fintype K] (n : ℕ)
-    (hn : 4 ≤ n) :
-    IsChevSimple (ringChar K) (StatedProj (StatedOmega (StatedQuadPlus n K))) := by
-  obtain ⟨f, hp, hcard⟩ := FiniteField.card K (ringChar K)
-  let q : PrimePower := ⟨ringChar K, f, hp, f.pos⟩
-  have hv : (LieTypeIndex.D n q).Valid := by
-    rw [LieTypeIndex.valid_iff, LieTypeIndex.inStandardRange_iff,
-      LieTypeIndex.isDuplicateRepresentative_iff]
-    exact ⟨hn, not_false⟩
-  obtain ⟨φ⟩ := nonempty_ringEquiv_fixedField' (K := K) ⟨.D n q, hv⟩ (by
-    simp [ValidLieTypeIndex.fieldOrder, q, hcard])
-  exact Or.inl ⟨.lie ⟨.D n q, hv⟩, LieTypeIndex.characteristic_D n q,
-    ⟨(statedProjCongr (glCongr φ) (CFSG.ClassicalInvolution.Upgrade.map_statedOmega φ
-      (CFSG.ClassicalInvolution.Upgrade.statedQuadPlus_comp φ)) (glCongr_statedScalars φ)).trans
-      (CFSG.RankThree.PartTwo.Census.Carrier.SpinD.typeDGroupEquivStatedProj_of_valid n q hv).symm⟩⟩
 
 theorem isChevSimple_adjointGroup_D4 {K : Type} [Field K] [Finite K] :
     IsChevSimple (ringChar K) ↥(adjointGroup Tag.D4 K) ∧
@@ -71,7 +34,7 @@ theorem isChevSimple_adjointGroup_D4 {K : Type} [Field K] [Finite K] :
   classical
   have : Fintype K := Fintype.ofFinite K
   obtain ⟨e⟩ := CFSG.HardMathSupport.Lang.Coordinator.D4Bridge.nonempty_statedProj_equiv_adjointGroup K
-  refine ⟨isChevSimple_congr e (isChevSimple_statedProj_plus' (K := K) 4 le_rfl), ?_⟩
+  refine ⟨LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' e (isChevSimple_statedProj_plus_gen (K := K) 4 le_rfl), ?_⟩
   obtain ⟨f, hp, hcard⟩ := FiniteField.card K (ringChar K)
   have hK : Nat.card K = ringChar K ^ (f : ℕ) := by rw [Nat.card_eq_fintype_card, hcard]
   have hmod : StatedClassicalModel ↥(adjointGroup Tag.D4 K) .POmegaPlus 4 (ringChar K) f :=
@@ -172,20 +135,6 @@ theorem compsFine_fixSubgroup_twistedEntrywiseAut_D4 {ℓ e : ℕ} [Fact ℓ.Pri
     refine CompsFine.of_mulEquiv (MulEquiv.subgroupCongr hfix) ?_
     exact compsFine_of_equiv_cat_trialityD4 hnc q rfl hv (eC.trans eT) eF
 
-theorem exists_frobenius_data_D4 (σ : K ≃+* K) (hσ : σ ≠ 1) (hσ3 : σ ^ 3 = 1) :
-    ∃ (ℓ e : ℕ) (T : K ≃+* K), ℓ.Prime ∧ CharP K ℓ ∧ 1 ≤ e ∧ Nat.card K = ℓ ^ (e * 3) ∧
-      (∀ c, T c = c ^ (ℓ ^ e)) ∧ (σ = T ∨ σ = T⁻¹) := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hpr, hn⟩ := FiniteField.card K (ringChar K)
-  have : Fact (ringChar K).Prime := ⟨hpr⟩
-  have hK : Nat.card K = ringChar K ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hn]
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hord : orderOf σ = 3 := orderOf_eq_prime hσ3 hσ
-  obtain ⟨e, T, he, hef, hT, hσT⟩ :=
-    exists_frobenius_eq_or_inv_of_orderOf_three hpr n.pos K hK σ hord
-  exact ⟨ringChar K, e, T, hpr, ringChar.charP K, he, by rw [hef, hK], hT, hσT⟩
-
 theorem compsFine_of_lang_D4 {ℓ e : ℕ} [Fact ℓ.Prime] [CharP K ℓ] (he : 1 ≤ e)
     (hK : Nat.card K = ℓ ^ (e * 3)) (T : K ≃+* K) (hT : ∀ c, T c = c ^ (ℓ ^ e))
     (g : adjointGroup Tag.D4 K) (a : Fin Tag.D4.rank → Kˣ) (σ : K ≃+* K)
@@ -246,7 +195,7 @@ theorem compsFine_fixSubgroup_entrywiseAdjointAut {q : ℕ} (τ : Tag) (σ : K �
   have hZ : Subgroup.center ↥(adjointGroup τ (fixSubfield σ)) = ⊥ := b3Lie_center_eq_bot hnc
   refine compsFine_of_normal_quasisimple J
     (CFSG.LocalCores.isQuasisimple_of_mulEquiv eJ.symm
-      (LieSemisimple.isQuasisimple_of_isSimpleGroup hs hnc)) hsol
+      (Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hs hnc)) hsol
     ⟨_, inferInstance, inferInstance, lieFactorData_of_simple hnc hchev, eJ.symm.toMonoidHom,
       eJ.symm.surjective, ?_⟩ ?_
   · intro x hx
@@ -262,10 +211,6 @@ section Assembly
 
 open CFSG.Yardstones.Md0ec50421ce4 CFSG.HardMathSupport.Lang.D4Three CFSG.HardMathSupport.Lang.E6Descent
 
-private theorem d4Graph_zero_D4 {K : Type} [Field K] [Finite K] : d4Graph K 0 = 1 :=
-  MulEquiv.ext fun h => Subtype.ext (by
-    rw [coe_d4Graph, pow_zero, one_mul, inv_one, mul_one]; rfl)
-
 theorem compsFine_d4_graph_type (hodd : TrialityOddA2Comps) {ℓ f : ℕ} [Fact ℓ.Prime]
     (hℓ3 : ℓ ≠ 3) (hf : 1 ≤ f) {F : Type} [Field F] [Finite F] [CharP F ℓ]
     (hF : Nat.card F = ℓ ^ f) (g : adjointGroup Tag.D4 F) (a : Fin Tag.D4.rank → Fˣ)
@@ -278,7 +223,7 @@ theorem compsFine_d4_graph_type (hodd : TrialityOddA2Comps) {ℓ f : ℕ} [Fact 
     obtain ⟨K₃, _, _, Fr, hK₃, hFr, φ, hφ3, hφout, ⟨e⟩⟩ :=
       D4Dual.exists_dual_fixEquiv hf F hF _ hα g a hε rfl
     exact (compsFine_triality_outer hodd hℓ3 hf hK₃ Fr hFr φ hφ3 hφout).of_mulEquiv e
-  · obtain ⟨ℓ', e, T, hℓ', hchar', he, hK, hT, hσT⟩ := exists_frobenius_data_D4 σ hσ1 hσ3
+  · obtain ⟨ℓ', e, T, hℓ', hchar', he, hK, hT, hσT⟩ := LieSemisimple.exists_frobenius_data σ hσ1 hσ3
     obtain rfl : ℓ' = ℓ := CharP.eq F hchar' ‹CharP F ℓ›
     refine compsFine_of_lang_D4 he hK T hT g a σ hσT ε (fun j hj => ?_) hα
     refine compsFine_fixSubgroup_twistedEntrywiseAut_D4 he hK T hT j ?_
@@ -298,7 +243,7 @@ theorem compsFine_d4_outer (hodd : TrialityOddA2Comps) {ℓ f : ℕ} [Fact ℓ.P
   obtain ⟨g, a, σ, ε, hε, hσ3, hαeq⟩ := exists_cube_normal_form_sigma α hα
   interval_cases ε
   · have hα' : α = MulAut.conj g * exactNormalAut Tag.D4 F a σ 0 := by
-      rw [hαeq, d4Graph_zero_D4, mul_one]
+      rw [hαeq, LocalAnalysis.GLTheoremB.MovingAround.Inputs141d.d4Graph_zero_eq, mul_one]
     by_cases hσ1 : σ = 1
     · exfalso
       subst hσ1

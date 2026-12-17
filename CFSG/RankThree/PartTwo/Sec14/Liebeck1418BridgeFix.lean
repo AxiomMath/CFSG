@@ -66,7 +66,7 @@ theorem off_centralizer_ne_top (h : Off1418 G A c L S B b E R) :
     rw [hEbot, Subgroup.card_bot] at this
     norm_num at this
   intro htop
-  apply Sec6.centralizer_ne_top_of_ne_one hTF he1
+  apply Sec17.Proof1711.centralizer_ne_top hTF he1
   rw [eq_top_iff, ← htop]
   exact Subgroup.centralizer_le (Set.singleton_subset_iff.mpr heE)
 

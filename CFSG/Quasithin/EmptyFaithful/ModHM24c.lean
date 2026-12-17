@@ -10,18 +10,6 @@ open CFSG.Quasithin.ModH.S24 CFSG.Quasithin.ModH.M24b CFSG.Blueprint CFSG.Quasit
 open CFSG.Quasithin.ModG (ev ev_mem ev_append ev_invW ev_nil ev_cons invW)
 open CFSG.Quasithin
 
-theorem map_c_inv_evg {H : Type*} [Group H] (c : H → ℕ) (comp : ℕ → ℕ → ℕ) (kId : ℕ)
-    (hmul : ∀ x y, c (x * y) = comp (c x) (c y)) (hone : c 1 = kId) (A : List H) (r : ℕ)
-    (hA : ∀ l < r, A.getD (l + r) 1 = (A.getD l 1)⁻¹) (ws : List (List ℕ))
-    (hw : ∀ w ∈ ws, ∀ l ∈ w, l < 2 * r) :
-    ((ws.map (ev A)).map fun x => x⁻¹).map c = ws.map fun w => evcg comp kId (A.map c) (invW r w) := by
-  rw [List.map_map, List.map_map]
-  apply List.map_congr_left
-  intro w hw'
-  simp only [Function.comp]
-  rw [← ev_invW hA w (hw w hw')]
-  exact c_evg c comp kId hmul hone A _
-
 theorem alph_inv : ∀ l < 2, alph.getD (l + 2) 1 = (alph.getD l 1)⁻¹ := by
   intro l hl
   interval_cases l <;> rfl

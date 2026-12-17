@@ -31,16 +31,9 @@ theorem chi_selGen_apply
   refine Finset.sum_congr rfl fun u _ => ?_
   rw [packetQ_numerAt, numer_eq_numerAt]
 
-theorem finite_Cbar :
-    Finite Cbar := short_centralizer_generated_quotient_simple.1
-
-theorem isSimpleGroup_Cbar :
-    IsSimpleGroup Cbar :=
-  short_centralizer_generated_quotient_simple.2.2.1
-
 theorem lamS_stable :
     ∀ s : Cbar, ∀ x ∈ Lam Rbasis, chi s x ∈ Lam Rbasis := by
-  have := finite_Cbar
+  have := CFSG.Monster.B.instFiniteCbar
   exact lam_stable Rbasis chi selGen closure_selGen chi_selGen_apply
 
 theorem fbarS_fixed

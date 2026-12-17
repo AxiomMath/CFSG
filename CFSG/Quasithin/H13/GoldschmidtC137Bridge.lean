@@ -15,58 +15,10 @@ open scoped IsMulCommutative commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem le_normalizer_blockU (L : Subgroup G) : L ≤ normalizer (blockU L : Set G) := by
-  have hQ : ∀ g ∈ L, ∀ q ∈ blockQ L, g * q * g⁻¹ ∈ blockQ L := fun g hg q hq =>
-    (Subgroup.mem_normalizer_iff.1
-      (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L hg) q).1 hq
-  have key : ∀ g ∈ L, ∀ x ∈ blockU L, g * x * g⁻¹ ∈ blockU L := by
-    intro g hg x hx
-    unfold blockU at hx ⊢
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      obtain ⟨q, hq, l, hl, rfl⟩ := hx
-      have : g * ⁅q, l⁆ * g⁻¹ = ⁅g * q * g⁻¹, g * l * g⁻¹⁆ := by
-        simp only [commutatorElement_def]
-        group
-      rw [this]
-      exact Subgroup.commutator_mem_commutator (hQ g hg q hq) (L.mul_mem (L.mul_mem hg hl)
-        (L.inv_mem hg))
-    | one => simp
-    | mul x y _ _ hx hy =>
-      have : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-      rw [this]
-      exact Subgroup.mul_mem _ hx hy
-    | inv x _ hx =>
-      have : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-      rw [this]
-      exact Subgroup.inv_mem _ hx
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => key g hg h hh, fun hh => ?_⟩
-  have := key g⁻¹ (L.inv_mem hg) _ hh
-  simpa [mul_assoc] using this
-
-theorem conjAct_val (V : Subgroup G) (g : ↥(normalizer (V : Set G))) (x : ↥V) :
-    ((conjAct V g x : ↥V) : G) = g * x * (g : G)⁻¹ :=
-  CFSG.Quasithin.AutOn.coe_conjAct_apply V g x
-
-theorem permAct_allOnes_eq (σ : Equiv.Perm (Fin 6)) :
-    G6.permAct 6 σ (G6.allOnes 6) = G6.allOnes 6 := rfl
-
-theorem mem_pCoreOf_iff_gc (L : Subgroup G) (x : ↥L) :
-    (x : G) ∈ pCoreOf 2 L ↔ x ∈ CFSG.pCore 2 ↥L := by
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have : y = x := Subtype.ext hyx
-    rwa [← this]
-  · intro hx
-    exact ⟨x, hx, rfl⟩
-
 theorem isA6Block_of_isAltBlockType {L : Subgroup G} (h : IsAltBlockType L 6) :
     H13.IsA6Block L := by
   obtain ⟨hshort, α, hα, hker, β, hβs, hβk, hβe⟩ := h
-  have hLN := le_normalizer_blockU L
+  have hLN := C1GN.le_normalizer_blockU' L
   have hU : blockU L ≤ blockQ L ⊓ centralizer (blockQ L : Set G) := hshort.2.2.1.1
   have hcomm : IsMulCommutative ↥(blockU L) := ⟨⟨fun a b => Subtype.ext
     ((Subgroup.mem_centralizer_iff.1 (hU a.2).2 b (hU b.2).1).symm)⟩⟩
@@ -76,7 +28,7 @@ theorem isA6Block_of_isAltBlockType {L : Subgroup G} (h : IsAltBlockType L 6) :
   have hφs : Function.Surjective φ := A6.autOnHom_surjective hLN
   have hφv : ∀ (l : ↥L) (u : ↥(blockU L)),
       (((φ l : ↥(autOn L (blockU L))) : MulAut ↥(blockU L)) u : G) = l * u * (l : G)⁻¹ :=
-    fun l u => conjAct_val _ _ _
+    fun l u => M22F.conjAct_apply_m22f _ _ _
   have hφk : α.ker ≤ φ.ker := by
     intro l hl
     rw [hker] at hl

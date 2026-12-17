@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.BProg.B3.KG531Defs
 public import CFSG.GH74.Generic.S1.KL5Ord
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -42,7 +44,7 @@ theorem card_mul_dvd_of_commute_disjoint {S : Type} [Group S] {A B C : Subgroup 
 theorem card_psl_two {X : Type} [Group X] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hX : StatedClassicalModel X .PSL 2 p f) :
     Nat.card X = p ^ f * (p ^ (2 * f) - 1) / 2 := by
-  have hq := CFSG.GH74.Generic.S1.kl5_odd_pow (f := f) hp hp2
+  have hq := odd_pow_mod_two (f := f) hp hp2
   have hm := CFSG.GH74.Generic.S1.kl5_card_mul_gcd_psl (n := 2) le_rfl hX
   have hq1 : 2 ∣ p ^ f - 1 := by omega
   rw [show 2 * (2 - 1) / 2 = 1 from rfl, show Finset.Icc 2 2 = ({2} : Finset ℕ) by decide,
@@ -58,13 +60,13 @@ theorem card_sl_two {X : Type} [Group X] {p f : ℕ}
 
 theorem sq_dvd_expr {q : ℕ} (hq : q % 2 = 1) :
     q ^ 2 ∣ (q * (q ^ 2 - 1) / 2) * (q * (q ^ 2 - 1)) := by
-  obtain ⟨m, hm⟩ := CFSG.GH74.Generic.S1.kl5_eight_dvd_sq_sub_one hq
+  obtain ⟨m, hm⟩ := kl5_eight_dvd_sq_sub_one hq
   rw [hm, show q * (8 * m) = 2 * (q * (4 * m)) by ring, Nat.mul_div_cancel_left _ (by norm_num)]
   exact ⟨32 * m ^ 2, by ring⟩
 
 theorem thirty_two_dvd_expr {q : ℕ} (hq : q % 2 = 1) :
     32 ∣ (q * (q ^ 2 - 1) / 2) * (q * (q ^ 2 - 1)) := by
-  obtain ⟨m, hm⟩ := CFSG.GH74.Generic.S1.kl5_eight_dvd_sq_sub_one hq
+  obtain ⟨m, hm⟩ := kl5_eight_dvd_sq_sub_one hq
   rw [hm, show q * (8 * m) = 2 * (q * (4 * m)) by ring, Nat.mul_div_cancel_left _ (by norm_num)]
   exact ⟨q ^ 2 * m ^ 2, by ring⟩
 
@@ -128,7 +130,7 @@ theorem not_dvd_of_card {N : ℕ} (h9 : ¬ 259200 ∣ N) (h27 : ¬ 3 ^ 6 ∣ N)
   have hf : f ≠ 0 := by
     rintro rfl
     simp at h5
-  have hq := CFSG.GH74.Generic.S1.kl5_odd_pow (f := f) hp hp2
+  have hq := odd_pow_mod_two (f := f) hp hp2
   have hpow : p ^ (2 * f) = (p ^ f) ^ 2 := by rw [← pow_mul, mul_comm]
   have hsq : p ^ (2 * f) ∣ N := by
     rw [hpow]

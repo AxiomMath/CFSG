@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.CommonEigenbasis
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -14,15 +15,6 @@ variable {K : Type} [Field K]
 @[expose] noncomputable def chT (T g : GL (Fin 6) K) (i : Fin 6) : K :=
   ((T⁻¹ * g * T : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) i i
 
-theorem diag_entry_mul {M N : Matrix (Fin 6) (Fin 6) K}
-    (hM : ∀ i j, i ≠ j → M i j = 0) (_hN : ∀ i j, i ≠ j → N i j = 0) (i : Fin 6) :
-    (M * N) i i = M i i * N i i := by
-  rw [Matrix.mul_apply, Finset.sum_eq_single i]
-  · intro k _ hk
-    rw [hM i k (Ne.symm hk), zero_mul]
-  · intro hi
-    exact absurd (Finset.mem_univ i) hi
-
 theorem conj_mul_eq (T g g' : GL (Fin 6) K) :
     T⁻¹ * (g * g') * T = (T⁻¹ * g * T) * (T⁻¹ * g' * T) := by
   group
@@ -34,7 +26,7 @@ theorem chT_mul (P : Subgroup (GL (Fin 6) K)) (T : GL (Fin 6) K)
     chT T (g * g') i = chT T g i * chT T g' i := by
   unfold chT
   rw [conj_mul_eq, Units.val_mul]
-  exact diag_entry_mul (hdiag g hg) (hdiag g' hg') i
+  exact diag_mul_apply (hdiag g hg) (hdiag g' hg') i
 
 theorem chT_one (T : GL (Fin 6) K) (i : Fin 6) : chT T 1 i = 1 := by
   unfold chT

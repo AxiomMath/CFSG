@@ -55,7 +55,7 @@ theorem fieldActor_trace_fixed
       (y : ModGL TwistTag.D4.tag K) * baseChangeGL δ.toRingHom (r : ModGL TwistTag.D4.tag K) *
         (y : ModGL TwistTag.D4.tag K)⁻¹ := by
     rw [hη, MulAut.mul_apply, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_mul,
-      Subgroup.coe_inv, coe_fieldActor, units_map_entrywiseHom_eq_baseChangeGL]
+      Subgroup.coe_inv, coe_fieldActor, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
   rw [hr] at h1
   have h2 := congrArg (fun g : ModGL TwistTag.D4.tag K =>
     LinearMap.trace K (RootModule TwistTag.D4.tag K)

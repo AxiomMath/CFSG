@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W19Five
 public import CFSG.Quasithin.Background.A4V
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -12,14 +13,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_of_conj_mem_fin {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr (Subgroup.eq_of_le_of_card_ge hle
-    (Subgroup.card_map_of_injective (MulAut.conj g).injective).ge)
 
 theorem normalizer_le_rankThreeGamma_of_isElemAbelian {R Q : Subgroup G} (hQR : Q ≤ R)
     (hQ : IsElemAbelian 2 Q) (hQ1 : Q ≠ ⊥) :
@@ -91,7 +84,7 @@ theorem conj_eq_of_mem_M (c : MinCex193 D V₀ V p X) {v : G} (hv : v ∈ V₀) 
 theorem mem_M_of_conj_eq (c : MinCex193 D V₀ V p X) {v : G} (hv : v ∈ V₀)
     (hV₀ : ∀ x ∈ V₀, x = 1 ∨ x = v) {n : G} (hn : n * v * n⁻¹ = v) : n ∈ D.M := by
   have h1 : n ∈ normalizer (V₀ : Set G) := by
-    refine mem_normalizer_of_conj_mem_fin fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     rcases hV₀ x hx with h | h
     · rw [h]
       simp
@@ -121,7 +114,7 @@ theorem eq_one_of_centralizes_normalizer_Z193 (c : MinCex193 D V₀ V p X) {a : 
   obtain ⟨g, hgN, hgM⟩ := c.exists_mem_normalizer_Z
   apply hgM
   apply hΓ
-  refine mem_normalizer_of_conj_mem_fin fun x hx => ?_
+  refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
   have : g * a ^ k * g⁻¹ = a ^ k := by
     rw [← conj_zpow, hfix g hgN]
@@ -163,7 +156,7 @@ theorem mem_M_of_normalizes_fixed (c : MinCex193 D V₀ V p X) {Y : Subgroup G}
       _ = y * t := by rw [this]
   have hYe : IsElemAbelian 2 Y := CFSG.Open.IsElemAbelian.mono c.isElemAbelian_Z193 hY
   exact c.gamma ((normalizer_le_rankThreeGamma_of_isElemAbelian hcen hYe hY1)
-    (mem_normalizer_of_conj_mem_fin hn))
+    (mem_normalizer_of_forall_conj_mem hn))
 
 end MinCex193
 

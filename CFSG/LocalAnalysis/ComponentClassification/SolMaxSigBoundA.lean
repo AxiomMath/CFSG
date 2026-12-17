@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigExact
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigPerm
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxPumpNotLie
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
 
 public section
 
@@ -73,14 +74,6 @@ theorem pPrimeCore_eq_ker {L Q : Type*} [Group L] [Finite L] [Group Q] [Finite Q
       exact (Nat.not_even_iff_odd.mpr (h2.of_dvd_nat h1)) hQ
   · exact le_sSup ⟨inferInstance, Nat.coprime_two_left.mpr hker⟩
 
-theorem eq_of_factorial_div_two_eq' {a b : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b)
-    (h : a.factorial / 2 = b.factorial / 2) : a = b := by
-  have h2a : 2 ∣ a.factorial := Nat.dvd_factorial (by norm_num) ha
-  have h2b : 2 ∣ b.factorial := Nat.dvd_factorial (by norm_num) hb
-  have h1 : a.factorial = b.factorial := by
-    rw [← Nat.div_mul_cancel h2a, ← Nat.div_mul_cancel h2b, h]
-  exact (Nat.factorial_inj (by omega)).mp h1
-
 variable {X : Type} [Group X]
 
 namespace Sig36
@@ -102,7 +95,7 @@ theorem exists_perm_of_pumped (hT13 : Sol76T13.SolomonThm13Simple)
           τ * (θ (x : ↥M ⧸ pPrimeCore 2 ↥M) : Perm (Fin m)) * τ⁻¹) ∧
       (∀ x : ↥M, (x : X) ∈ J → ∀ ω, τ ω ≠ ω →
         ((θ (x : ↥M ⧸ pPrimeCore 2 ↥M) : alternatingGroup (Fin m)) : Perm (Fin m)) ω = ω) ∧
-      τ.support.card + n = m := by
+      τ.supportFinset.card + n = m := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hn9 := S.nine_le
@@ -141,7 +134,7 @@ theorem exists_perm_of_pumped (hT13 : Sol76T13.SolomonThm13Simple)
   set Fβ := fixedSubgroup β with hFβdef
   have hmemF : ∀ x : ↥M, x ∈ F ↔ (x : X) ∈ centralizer ({t} : Set X) := by
     intro x
-    rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, mem_centralizer_singleton_iff]
+    rw [CatFC.nfdc_mem_fixedSubgroup, mem_centralizer_singleton_iff]
     constructor
     · intro hx
       have h1 := congrArg Subtype.val hx
@@ -245,7 +238,7 @@ theorem exists_perm_of_pumped (hT13 : Sol76T13.SolomonThm13Simple)
       exact ⟨⟨x, hx⟩, rfl⟩
     have hJ'perf : Group.IsPerfect ↥J' := by
       have : Group.IsPerfect ↥J :=
-        (Subgroup.isPerfect_iff).mpr (UnbalancedCorr.commutator_eq_of_isPComponent
+        (Subgroup.isPerfect_iff).mpr (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn
           S.pair.1.2.1 S.pair.1.2.2.1)
       exact Group.IsPerfect.ofSurjective (f := (subgroupOfEquivOfLe hJM).symm.toMonoidHom)
         (subgroupOfEquivOfLe hJM).symm.surjective
@@ -265,12 +258,12 @@ theorem exists_perm_of_pumped (hT13 : Sol76T13.SolomonThm13Simple)
         alternatingGroup.nontrivial_of_three_le_card (by omega)
       exact false_of_nontrivial_of_subsingleton (alternatingGroup ↥Φ)
     obtain ⟨eZ⟩ := GrSLit.nonempty_fusionZStar_equiv_of_surjective' f hf hJ'q hPO
-    have hZJ' := fusionZStar_eq_of_alt (by omega) eJ'
+    have hZJ' := EvenPump.fusionZStar_eq_of_alt (by omega) eJ'
     have eA : alternatingGroup ↥Φ ≃* alternatingGroup (Fin n) :=
       eP.symm.trans (eZ.symm.trans ((QuotientGroup.quotientMulEquivOfEq hZJ').trans eJ'))
     have h1 := card_of_mulEquiv_alt (by omega) eA
     rw [nat_card_alternatingGroup] at h1
-    have h2 := eq_of_factorial_div_two_eq' (by omega) (by omega) h1
+    have h2 := factorial_div_two_inj (by omega) (by omega) h1
     rw [Nat.card_eq_fintype_card, Fintype.card_coe] at h2
     exact h2
   refine ⟨θ, τ, hτ2, fun x => ?_, fun x hx ω hω => hsupp (π x) ⟨x, hx, rfl⟩ ω hω, ?_⟩
@@ -279,8 +272,8 @@ theorem exists_perm_of_pumped (hT13 : Sol76T13.SolomonThm13Simple)
       τ * ((π x : alternatingGroup (Fin m)) : Perm (Fin m)) * τ⁻¹
     rw [← h1, hβτ]
     rfl
-  · have hsupp' : τ.support = Finset.univ.filter fun x => ¬ τ x = x := rfl
-    have h1 : Φ.card + τ.support.card = m := by
+  · have hsupp' : τ.supportFinset = Finset.univ.filter fun x => ¬ τ x = x := rfl
+    have h1 : Φ.card + τ.supportFinset.card = m := by
       rw [hsupp', hΦ, Finset.card_filter_add_card_filter_not, Finset.card_univ,
         Fintype.card_fin]
     omega

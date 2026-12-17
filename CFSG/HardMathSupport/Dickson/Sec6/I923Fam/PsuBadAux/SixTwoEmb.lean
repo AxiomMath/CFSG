@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.PsuBadAux.SixTwoGroup
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Unitary2DBase
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -57,7 +58,7 @@ theorem xi6_injective (hq : ℓ ^ f = 2) (i₀ : Fin 6) : Function.Injective (xi
     have h1 : c = 1 := by
       have := congrArg (fun g : GL (Fin 6) K => ((g : Matrix (Fin 6) (Fin 6) K)) i₀ i₀) hc
       rw [coe_phi6, frameEmb_cframe6_left, ite_eq_left rfl,
-        scalar_coe_eq_smul_one, Matrix.smul_apply,
+        val_scalar_gl, Matrix.smul_apply,
         Matrix.one_apply_eq, smul_eq_mul, mul_one] at this
       exact Units.ext this.symm
     have hphi : phi6 h i₀ Y = 1 := by

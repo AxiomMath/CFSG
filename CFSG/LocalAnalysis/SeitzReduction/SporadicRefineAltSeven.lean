@@ -12,6 +12,9 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdSmallSylow
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupFix
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupNum
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecStdAlt
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -24,41 +27,12 @@ open CFSG.SeitzReduction.LinearPilot (FixedCentralizerTwoSmall)
 
 section Alt
 
-theorem card_alt_seven {Y : Type} [Group Y] (e : Y ≃* alternatingGroup (Fin 7)) :
-    Nat.card Y = 2520 := by
-  rw [OddStandard.AltStdSec.card_eq_of_equiv_alt (by norm_num) e]
-  decide
-
-theorem card_quotient_center_alt_seven {Y : Type} [Group Y]
-    (e : Y ≃* alternatingGroup (Fin 7)) : Nat.card (Y ⧸ center Y) = 2520 := by
-  have hz : center Y = ⊥ := OddStandard.AltStdSec.center_eq_bot_of_alt (by norm_num) e
-  rw [Nat.card_congr
-    ((QuotientGroup.quotientMulEquivOfEq hz).trans QuotientGroup.quotientBot).toEquiv]
-  exact card_alt_seven e
-
 theorem smallCentralQuotient_of_alt_seven {Y : Type} [Group Y]
     (e : Y ≃* alternatingGroup (Fin 7)) :
     ComponentClassification.RestrictedStd.SmallCentralQuotient Y := by
-  have hz : center Y = ⊥ := OddStandard.AltStdSec.center_eq_bot_of_alt (by norm_num) e
+  have hz : center Y = ⊥ := center_eq_bot_of_mulEquiv_alt (by norm_num) e
   exact Or.inr (Or.inl
     ⟨((QuotientGroup.quotientMulEquivOfEq hz).trans QuotientGroup.quotientBot).trans e⟩)
-
-theorem card_centralizer_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (x : X) :
-    Nat.card (centralizer ({x} : Set X)) = Nat.card (centralizer ({e x} : Set Y)) := by
-  have hmap : (centralizer ({x} : Set X)).map e.toMonoidHom = centralizer ({e x} : Set Y) := by
-    ext y
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hz
-      rw [mem_centralizer_singleton_iff]
-      simpa only [MulEquiv.coe_toMonoidHom] using hz.map e.toMonoidHom
-    · intro hy
-      refine ⟨e.symm y, ?_, by simp⟩
-      rw [mem_centralizer_singleton_iff] at hy
-      rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-      apply e.injective
-      rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hy]
-  rw [← hmap, Subgroup.card_map_of_injective e.injective]
 
 theorem card_centralizer_alt_seven {c : alternatingGroup (Fin 7)} (hc2 : c * c = 1)
     (hc1 : c ≠ 1) : Nat.card (centralizer ({c} : Set (alternatingGroup (Fin 7)))) = 24 := by
@@ -68,12 +42,12 @@ theorem card_centralizer_alt_seven {c : alternatingGroup (Fin 7)} (hc2 : c * c =
   have hc1' : c' ≠ 1 := fun h => hc1 (Subtype.ext h)
   have hcA : c' ∈ alternatingGroup (Fin 7) := c.2
   have hs := OddStandard.AltStdSec.card_support_eq_two_mul_card_cycleType hc2'
-  have hsl : c'.support.card ≤ 7 := by
-    have := Finset.card_le_univ c'.support
+  have hsl : c'.supportFinset.card ≤ 7 := by
+    have := Finset.card_le_univ c'.supportFinset
     rwa [Fintype.card_fin] at this
   have hk0 : Multiset.card c'.cycleType ≠ 0 := by
     intro h0
-    rw [h0, mul_zero, Finset.card_eq_zero, Equiv.Perm.support_eq_empty_iff] at hs
+    rw [h0, mul_zero, Finset.card_eq_zero, Equiv.Perm.supportFinset_eq_empty_iff] at hs
     exact hc1' hs
   have hkeven : Even (Multiset.card c'.cycleType) := by
     have hsg := OddStandard.AltStdSmall.sign_eq_neg_one_pow_of_mul_self hc2'
@@ -145,7 +119,7 @@ theorem on_outer_false_of_alt_seven
   have := hN
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hDcard : Nat.card D = 2520 := card_alt_seven eD
+  have hDcard : Nat.card D = 2520 := card_of_iso eD
   obtain ⟨d, hd⟩ := exists_prime_orderOf_dvd_card' (G := D) 2 (by rw [hDcard]; norm_num)
   set t : S := ((d : fixedSubgroup τ) : S) with htdef
   have ht : orderOf t = 2 := by rw [htdef, Subgroup.orderOf_coe, Subgroup.orderOf_coe, hd]
@@ -254,7 +228,7 @@ theorem false_of_sporadic_alt_seven {S : Type} [Group S] [Finite S] (hS : IsSimp
     rintro rfl
     rw [orderOf_one] at hτ
     omega
-  have hDcard : Nat.card D = 2520 := card_alt_seven eD
+  have hDcard : Nat.card D = 2520 := card_of_iso eD
   have hdvdC : 2520 ∣ Nat.card (fixedSubgroup τ) := hDcard ▸ card_subgroup_dvd_card D
   have hdvdS : 2520 ∣ Nat.card S := hdvdC.trans (card_subgroup_dvd_card _)
   obtain ⟨s, ⟨e⟩⟩ := hsp
@@ -272,7 +246,7 @@ theorem false_of_sporadic_alt_seven {S : Type} [Group S] [Finite S] (hS : IsSimp
     by_cases hin : τ ∈ (MulAut.conj : S →* MulAut S).range
     · obtain ⟨u, rfl⟩ := hin
       have hu := orderOf_eq_two_of_conj_of_simple hS hna hτ
-      rw [Nat.card_congr (MulEquiv.subgroupCongr (fixedSubgroup_conj_eq_centralizerOf u)).toEquiv]
+      rw [Nat.card_congr (MulEquiv.subgroupCongr (ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer u)).toEquiv]
         at hdvdC
       rcases j2_card_centralizer e hu with h | h <;> rw [h] at hdvdC <;> norm_num at hdvdC
     · rw [j2_card_fixedSubgroup_outer e hτ hin] at hdvdC

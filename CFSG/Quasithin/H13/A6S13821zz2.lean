@@ -68,7 +68,6 @@ public import CFSG.Quasithin.H13.A6S13821b
 public import CFSG.Quasithin.H13.A6S13821zl
 public import CFSG.Quasithin.H13.A6S13825w
 public import CFSG.Quasithin.H13.A7Nat1238QTabA7
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.H13.L32AC36i
 public import CFSG.Quasithin.H13.L32AC36m
 public import CFSG.Quasithin.H13.L32AC47p
@@ -106,10 +105,8 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5112Lie
 public import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralizer
 public import CFSG.SignalizerFunctorTheorem.NonLocal.Cross
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Statements
+public import Certificates.Certificate7014
 
 public section
 
@@ -172,7 +169,7 @@ theorem mem_QH_of_secMap_conj (hK₀ : conjClosure K T = K)
     (secMap_eq_one_iff hF hV₁I hIU (⟨_, (Subgroup.mem_normalizer_iff.mp
       ((le_conjClosure K T).trans hirr.1 hx) i).mp hi⟩ * (⟨i, hi⟩ : ↥I)⁻¹)).mp
       (by rw [map_mul, map_inv, h i hi, mul_inv_cancel])
-  rw [QuotientGroup.eq_one_iff, A6L24.mem_pCore_iff'] at h2
+  rw [QuotientGroup.eq_one_iff, szN4_mem_pCore_iff] at h2
   exact hOQ h2
 
 include hF hV₁I hIU in

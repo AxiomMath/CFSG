@@ -15,7 +15,7 @@ section Tools
 
 theorem charTwo_map_mulEquiv {K A : Type*} [Group K] [Group A] (e : K ≃* A) {X : Subgroup K}
     (h : CharTwo X) : CharTwo (X.map e.toMonoidHom) := by
-  rw [charTwo_iff_internal] at h ⊢
+  rw [Quasithin.F6.charTwo_iff_centralizer_le] at h ⊢
   exact CFSG.RankThreeCoreUniqueness.Helpers.self_centralizing_pCore_of_mulEquiv 2
     (X.equivMapOfInjective e.toMonoidHom e.injective) h
 
@@ -24,7 +24,7 @@ theorem not_charTwo_of_normal_odd {A : Type*} [Group A] [Finite A] {C N : Subgro
     ¬ CharTwo C := by
   intro hC
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hint := charTwo_iff_internal.mp hC
+  have hint := Quasithin.F6.charTwo_iff_centralizer_le.mp hC
   have hchar : CFSG.IsCharacteristicP 2 C := by
     rw [CFSG.IsCharacteristicP]
     exact hint
@@ -103,18 +103,29 @@ theorem pCoreOf_eq_bot_of_involution_products {A : Type*} [Group A] [Finite A] {
     have := (Nat.Prime.dvd_of_dvd_pow (by norm_num) hdvd2 : 3 ∣ 2)
     omega
 
-theorem map_centralizer_singleton {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (a : X) :
-    (Subgroup.centralizer ({a} : Set X)).map e.toMonoidHom = Subgroup.centralizer ({e a} : Set Y) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [MulEquiv.coe_toMonoidHom] using hx.map (e : X →* Y)
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hy]
-
 end Tools
 
 end CFSG.QuasithinUnique.Ch1
+
+end
+
+namespace CFSG.AGLEmbeddingD2.Tits.MsidePrelim
+open CFSG.Open
+open CFSG.QuasithinUnique
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem generalizedFitting_eq_pCore_of_charTwo [Finite G] {X : Subgroup G} (h : CharTwo X) :
+    CFSG.generalizedFitting ↥X = CFSG.pCore 2 ↥X := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  refine (CFSG.isCharacteristicP_iff_generalizedFitting_eq_pCore ↥X 2).mp ?_
+  intro x hx
+  have hx' : (x : G) ∈ X ⊓ Subgroup.centralizer (pCoreOf 2 X : Set G) := by
+    refine Subgroup.mem_inf.mpr ⟨x.2, Subgroup.mem_centralizer_iff.mpr ?_⟩
+    rintro _ ⟨r, hr, rfl⟩
+    exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hx r hr)
+  obtain ⟨y, hy, hyx⟩ := h hx'
+  rwa [← Subtype.ext hyx]
+
+end CFSG.AGLEmbeddingD2.Tits.MsidePrelim

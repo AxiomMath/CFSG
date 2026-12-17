@@ -71,15 +71,6 @@ private lemma ggQ2d6l_coord_mem_W6 {G : Type} [Group G] [Finite G] {Bs K : Subgr
   rw [← hmap]
   exact Subgroup.mem_map.mpr ⟨φ, hφ, rfl⟩
 
-private lemma ggQ2d6l_lin_coroot {G : Type} [Group G] [Finite G] {Bs K : Subgroup G} {y : G}
-    {N : GGQ2NbrDatum 3 Bs K} {b : N.Λ} {hy : y ∈ Bs} (Fr : GGQ2D6Frame N b hy)
-    (φ : MulAut ↥Bs) (i : Fin 6) :
-    ggLin (p := 3) N.model φ (N.coroot (Fr.e i)) = Fr.F.symm (ggCoord N Fr.F φ (hvec i)) := by
-  rw [ggQ2_d6_coord_apply, Fr.F.symm_apply_apply]
-  congr 1
-  apply Fr.F.injective
-  rw [Fr.F_coroot, LinearEquiv.apply_symm_apply]
-
 private lemma ggQ2d6l_lin_u {G : Type} [Group G] [Finite G] {Bs K : Subgroup G} {y : G}
     {N : GGQ2NbrDatum 3 Bs K} {b : N.Λ} {hy : y ∈ Bs} (Fr : GGQ2D6Frame N b hy)
     (φ : MulAut ↥Bs) :
@@ -143,7 +134,7 @@ theorem ggQ2d6_normForm {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x :
   have hw6 : w6 ∈ W6 := ggQ2d6l_coord_mem_W6 Fr hwg
   refine ⟨w6, hw6, c * m, mul_ne_zero hc hm, π', hπ, fun i => ?_⟩
   have happ := hwapply (Fr.e i)
-  rw [ggQ2d6l_lin_coroot Fr φg i, hφgeq, ← hwgeq, ← hπ'e i] at happ
+  rw [qd6n_lin_coroot Fr φg i, hφgeq, ← hwgeq, ← hπ'e i] at happ
   have hF : Fr.F (ggLin (p := 3) N.model wg (N.coroot (Fr.e (π' i)))) = w6 (hvec (π' i)) := by
     have hc' : N.coroot (Fr.e (π' i)) = Fr.F.symm (hvec (π' i)) := by
       apply Fr.F.injective

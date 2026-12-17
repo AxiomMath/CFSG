@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.PairedBinaryLinearThreeTensorO
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Aut
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixFusionOrbits
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
 
 public noncomputable section
 
@@ -30,7 +32,7 @@ theorem tau_ne_conj (s : S) : tau ≠ MulAut.conj s := by
   rw [← glGraphAut_eq_tau]
   exact CFSG.QuasithinUnique.Setup.Family.glGraphAut_ne_conj s
 
-theorem center_S : Subgroup.center S = ⊥ := CFSG.QuasithinUnique.Setup.Family.center_GL32
+theorem center_S : Subgroup.center S = ⊥ := RankThreeTheoremC.KFactProofs.Campbell.lie2_center_GL32
 
 theorem eq_one_of_forall_conj {s : S} (h : ∀ g : S, s * g * s⁻¹ = g) : s = 1 := by
   have hs : s ∈ Subgroup.center S := Subgroup.mem_center_iff.2 fun g => by
@@ -160,7 +162,7 @@ theorem map_mul_toMonoidHom (α β : MulAut K) (L : Subgroup K) :
 
 theorem map_L₁ (α : MulAut K) : L₁.map α.toMonoidHom = L₁ ∨ L₁.map α.toMonoidHom = L₂ := by
   have : IsSimpleGroup S :=
-    CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.FusionOrbits.isSimpleGroup_GL_three_two
+    ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   set M := L₁.map α.toMonoidHom with hM
   have hL₁n : L₁.Normal := ⟨fun x hx y => mem_L₁.2 (by
     rw [Prod.snd_mul, Prod.snd_mul, Prod.snd_inv, mem_L₁.1 hx, mul_one, mul_inv_cancel])⟩

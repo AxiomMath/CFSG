@@ -34,7 +34,7 @@ theorem uc22r3e5_piBarInf_eq {D : Data G} {Y : Subgroup G} (hY : Y ∈ calC D.M)
       CFSG.Open.pCoreOf 2 D.M := h (l : G) l.2
   have hpc : (⟨b * (l : G) * b⁻¹ * (y * (l : G) * y⁻¹)⁻¹, hmem⟩ : ↥Y) ∈
       CFSG.pCore 2 ↥Y :=
-    (CFSG.mem_openPCoreOf_iff (⟨_, hmem⟩ : ↥Y)).mp
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨_, hmem⟩ : ↥Y)).mp
       (CFSG.GroupTheory.inf_pCoreOf_le_pCoreOf 2 hY.1.le ⟨hmem, hM⟩)
   have h1 : piBarInf Y ⟨b * (l : G) * b⁻¹ * (y * (l : G) * y⁻¹)⁻¹, hmem⟩ = 1 := by
     have hr : (⟨b * (l : G) * b⁻¹ * (y * (l : G) * y⁻¹)⁻¹, hmem⟩ : ↥Y) ∈
@@ -110,8 +110,8 @@ theorem uc22r3e5_centralizes {D : Data G} {Y : Subgroup G} (hY : Y ∈ calC D.M)
     rwa [solvableRadical_eq_pCore_of_center_bar2_eq_bot hY.2.2 hZ] at hrad
   have hle : ((⟨b * x * b⁻¹, hmem⟩ : ↥Y) * (⟨x, hx⟩ : ↥Y)⁻¹ : G) ∈
       CFSG.Open.pCoreOf 2 D.M :=
-    uc22ine229_pCoreOf_le_of_isSubnormal hY.1
-      ((CFSG.mem_openPCoreOf_iff _).mpr hpc)
+    Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hY.1
+      ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mpr hpc)
   simpa using hle
 
 theorem uc22r3e5_inner_eq_one {D : Data G} {Y : Subgroup G} (hY : Y ∈ calC D.M) {n : ℕ}

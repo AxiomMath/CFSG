@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zMSol
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P2Sec2
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -41,7 +42,7 @@ theorem input14614SolE9_of_list (h35 : Lemma1435)
   have hr3X : CFSG.Open.pRank 3 (⊤ : Subgroup ↥X) ≤ 2 :=
     (CFSG.SectionRank.isStronglyQuasithin_iff.mp hSQ) 3 Nat.prime_three (by norm_num)
   have hr3 : CFSG.Open.pRank 3 (⊤ : Subgroup (↥X ⧸ R)) ≤ 2 := by
-    rw [CFSG.SectionRank.pRank_quotient_two_group R hRp Nat.prime_three (by norm_num)]
+    rw [H13.Ch4.CentK.pRank_quotient_two_top R hRp Nat.prime_three (by norm_num)]
     exact hr3X
   set K : Subgroup G := oTwoUpper H with hKdef
   have hKH : K ≤ H := oTwoUpper_le H

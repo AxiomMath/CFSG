@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3Rank
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3FixLift
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3FixLiftSP
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3L3K
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -54,14 +55,14 @@ theorem s16h_e3_l3_three_unique (D : Data G) (S : s16h_Std D) (hr3 : CFSG.Open.e
   have h3r : 3 ≤ CFSG.Open.pRank 3 D.M :=
     hp.elim (fun h3 => S.hx.three_le 3 h3) fun h' => h'.2
   obtain ⟨E, hEM, hEab, hEcard⟩ := c23_exists_elemAbelian_card_pow (p := 3) (M := D.M) (k := 3)
-    Nat.prime_three (by rw [UC6.groupPRank_eq_pRank]; omega)
+    Nat.prime_three (by rw [UniqueFourCatalog.groupPRank_eq_pRank]; omega)
   obtain ⟨Eb, hEbX, hEbab, hEbcard⟩ :=
     s16h_e3_bar_rank_ge D h.hyp16.hyp125 h3C ⟨E, hEM, hEab, hEcard⟩
   have hrank : ∀ E' : Subgroup (MulAut (Vtil V₀ V hV)), E' ≤ Mbar D.M V₀ V hV →
       IsElemAbelian 3 E' → Nat.card ↥E' ≤ 27 := fun E' hE' hab => by
     have := s16h_e3_bar_card_le D h.hyp16.hyp125 Nat.prime_three h3C hp3 E' hE' hab
     simpa using this
-  have hfix := s16h_e3_l3_three_false F hL hsum htrans hrank
+  have hfix := s16h_e3_l3_three_asm F hL hsum htrans hrank
     ⟨Eb, hEbX, hEbab, by simpa using hEbcard⟩
   have hfix' : ∀ w : Vtil V₀ V hV, w ∈ wTil V₀ V hV L → w ≠ 1 →
       ∃ E : Subgroup (MulAut (Vtil V₀ V hV)), E ≤ Mbar D.M V₀ V hV ∧ IsElemAbelian 3 E ∧

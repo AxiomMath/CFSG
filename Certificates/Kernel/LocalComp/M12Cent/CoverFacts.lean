@@ -4,6 +4,9 @@ public import Certificates.Kernel.LocalComp.M12Cent.Cover
 public import Certificates.Kernel.LocalComp.M12Cent.Facts
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.SporSch.ConjClosureSpec
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Certificates.Kernel.SporSch.ChainKPack
+import Certificates.Kernel.SporSch.Mathieu.M12Facts
 
 public section
 
@@ -15,9 +18,6 @@ open CFSG CFSG.Sporadic CFSG.Sporadic.Schreier CFSG.Certificates CFSG.Sporadic.M
 open CFSG.Sporadic.Schreier.Native CFSG.Monster.B.Mathieu CFSG.ComponentClassification.M12Cover
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.M11 CFSG.KS.MEnum CFSG.KS.SporSch.MOC
 open CFSG.KS.SporSch.CodesImg CFSG.KC.Child3 CFSG.ClassicalInvolution.Q3.TL4.E3S3M12
-
-theorem kRw0 : abOK (m12InvRepWords.getD 0 []) = true := by quickRfl
-theorem kRw1 : abOK (m12InvRepWords.getD 1 []) = true := by quickRfl
 
 theorem kRb1 : Nat.beq (abWordK 12 4 (mask 4) (pidn 12 4) PA (pinvS 12 4 (mask 4) PA) PB
     (pinvS 12 4 (mask 4) PB) (m12InvRepWords.getD 0 [])) (T1.E (lget T1.OFF 0)) = true := by
@@ -80,8 +80,8 @@ theorem genOK_of_genK {gs : List (Equiv.Perm (Fin 12))} {S SI : Nat → Nat} {g 
     {d : GenDatum} (h : genK S SI g d = true) : genOK gs d = true := by
   simp only [genK, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨hxw, hsw⟩, hcm⟩, hpx⟩, haw⟩, hbw⟩, ha⟩, hb⟩ := h
-  have hx := abWordK_rep sz12 imgA imgB pA pB hxw
-  have hs := evalCodes_img sz12 hg hp one12 (hgl ▸ hsw)
+  have hx := SporSch.MOC.abWordK_rep' KernelSporSch.M12OC.szOK' imgA imgB pA pB hxw
+  have hs := evalCodes_img KernelSporSch.M12OC.szOK' hg hp one12 (hgl ▸ hsw)
   have hg' : ∀ j < (gs ++ [evalCodes [m12gA, m12gB] d.xw]).length,
       imageList ((gs ++ [evalCodes [m12gA, m12gB] d.xw]).getD j 1) =
         (unpack 12 4 (extP S g (xK d) j)).toList := by
@@ -107,13 +107,13 @@ theorem genOK_of_genK {gs : List (Equiv.Perm (Fin 12))} {S SI : Nat → Nat} {g 
     · rw [ite_eq_right hl, ite_eq_right hl]
       exact hpx
   have hl' : (gs ++ [evalCodes [m12gA, m12gB] d.xw]).length = g + 1 := by simp [hgl]
-  have hA := evalCodes_img sz12 hg' hp' one12 (hl' ▸ haw)
-  have hB := evalCodes_img sz12 hg' hp' one12 (hl' ▸ hbw)
+  have hA := evalCodes_img KernelSporSch.M12OC.szOK' hg' hp' one12 (hl' ▸ haw)
+  have hB := evalCodes_img KernelSporSch.M12OC.szOK' hg' hp' one12 (hl' ▸ hbw)
   rw [Nat.eq_of_beq_eq_true ha] at hA
   rw [Nat.eq_of_beq_eq_true hb] at hB
   unfold genOK
   simp only
-  rw [commT_of_commK hx hs hcm, toTable_eq_arrTable_of_img hA, toTable_eq_arrTable_of_img imgA,
+  rw [SporSch.MOC.commT_of_commK' hx hs hcm, toTable_eq_arrTable_of_img hA, toTable_eq_arrTable_of_img imgA,
     toTable_eq_arrTable_of_img hB, toTable_eq_arrTable_of_img imgB,
     CFSG.KS.SporSch.ClsSpec.tblEq_self, CFSG.KS.SporSch.ClsSpec.tblEq_self]
   rfl
@@ -144,8 +144,8 @@ theorem ord_data {gs : List (Equiv.Perm (Fin 12))} {S SI : Nat → Nat} {D : Lis
       bAnd(canonK 12 4 (mask 4) (12 * 4) (E (lget OFF (i + 1))),
         ordIs 12 4 (mask 4) (pidn 12 4) (E (lget OFF (i + 1))) (2 - 1))) = true) :
     (D.all fun d => ordTest 12 2 (toTable (evalCodes gs d.sw))) = true := by
-  have h := ord_all sz12 (reps := (D.map GenDatum.sw).map (evalCodes gs)) (e := 2)
-    (Ps := fun i => E (lget OFF (i + 1))) (by simp) (reps_img sz12 hg hp one12 hk) ho
+  have h := ExcGlue.ord_all KernelSporSch.M12OC.szOK' (reps := (D.map GenDatum.sw).map (evalCodes gs)) (e := 2)
+    (Ps := fun i => E (lget OFF (i + 1))) (by simp) (reps_img KernelSporSch.M12OC.szOK' hg hp one12 hk) ho
     (by norm_num)
   simpa [List.all_map, Function.comp_def] using h
 
@@ -172,26 +172,26 @@ theorem cover_img {gs : List (Equiv.Perm (Fin 12))} {S SI : Nat → Nat} {D : Li
       imageList ((coverReps gs (evalCodes [m12gA, m12gB] wr) D).getD i 1) =
         (unpack 12 4 (E (lget OFF i))).toList := by
   intro i hi
-  have hri := reps_img sz12 hg hp one12 hk
+  have hri := reps_img KernelSporSch.M12OC.szOK' hg hp one12 hk
   have e : coverReps gs (evalCodes [m12gA, m12gB] wr) D =
       evalCodes [m12gA, m12gB] wr :: (D.map GenDatum.sw).map (evalCodes gs) := by
     simp [coverReps, List.map_map, Function.comp_def]
   rw [e] at hi ⊢
   rcases i with _ | i
-  · rw [List.getD_cons_zero, abWordK_rep sz12 imgA imgB pA pB hw, Nat.eq_of_beq_eq_true hr]
+  · rw [List.getD_cons_zero, SporSch.MOC.abWordK_rep' KernelSporSch.M12OC.szOK' imgA imgB pA pB hw, Nat.eq_of_beq_eq_true hr]
   · rw [List.getD_cons_succ]
     exact hri i (by simpa using hi)
 
 theorem m12InvReps_getD (j : Nat) (hj : j < 2) :
     m12InvReps.getD j 1 = evalCodes [m12gA, m12gB] (m12InvRepWords.getD j []) :=
-  getD_map_of_lt _ [] 1 (by simpa [m12InvRepWords] using hj)
+  CFSG.getD_map_of_lt _ [] 1 (by simpa [m12InvRepWords] using hj)
 
 theorem chkCover1_eq : chkCover1 () = true := by
-  have himg := cover_img (D := gen1Data) img1 kP1 kRw0 kRb1 kWs1
+  have himg := cover_img (D := gen1Data) img1 kP1 KernelSporSch.M12OC.rep0a kRb1 kWs1
   rw [← m12InvReps_getD 0 (by norm_num)] at himg
   obtain ⟨h1, -⟩ := repsOK_of_img (cap := 1000) (X := cosetOrderTables m12CentQ1 1 2)
     (by decide : k1Gens.length = 4) img1 (fun j hj => allN_spec kP1 j hj)
-    (fun j hj => and_of_bAnd (allN_spec kC1 j hj))
+    (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec kC1 j hj))
     (by decide : (coverReps k1Gens (m12InvReps.getD 0 1) gen1Data).length = T1.CS.length)
     (fun i hi => himg i (lt_of_lt_of_eq hi (by decide))) kTOff1 kTPos1 cntY1
     (fun j hj => allN_spec kT1 j hj)
@@ -200,11 +200,11 @@ theorem chkCover1_eq : chkCover1 () = true := by
   exact ord_data img1 kP1 kWs1 kOs1
 
 theorem chkCover2_eq : chkCover2 () = true := by
-  have himg := cover_img (D := gen2Data) img3 kP3 kRw1 kRb3 kWs3
+  have himg := cover_img (D := gen2Data) img3 kP3 KernelSporSch.M12OC.rep1a kRb3 kWs3
   rw [← m12InvReps_getD 1 (by norm_num)] at himg
   obtain ⟨h1, -⟩ := repsOK_of_img (cap := 1000) (X := cosetOrderTables m12CentQ2 1 2)
     (by decide : k3Gens.length = 3) img3 (fun j hj => allN_spec kP3 j hj)
-    (fun j hj => and_of_bAnd (allN_spec kC3 j hj))
+    (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec kC3 j hj))
     (by decide : (coverReps k3Gens (m12InvReps.getD 1 1) gen2Data).length = T3.CS.length)
     (fun i hi => himg i (lt_of_lt_of_eq hi (by decide))) kTOff3 kTPos3 cntY3
     (fun j hj => allN_spec kT3 j hj)

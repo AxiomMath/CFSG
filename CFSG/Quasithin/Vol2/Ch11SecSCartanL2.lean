@@ -10,10 +10,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 SecA
 
 variable {G : Type} [Group G] {T L I V₁ V₂ X : Subgroup G} {n : ℕ}
 
-theorem autOn_bot (V : Subgroup G) : autOn ⊥ V = ⊥ := by
-  unfold autOn
-  simp
-
 structure TransportData (T L I V₁ V₂ X : Subgroup G) : Prop where
   hXV : X ≤ Subgroup.normalizer (fsuV T I : Set G)
   hXC : X ⊓ Subgroup.centralizer (fsuV T I : Set G) = ⊥
@@ -53,7 +49,7 @@ theorem eq {Y Z : Subgroup G} (hY : Y ≤ X) (hZ : Z ≤ X)
 theorem le_sup {Y Z : Subgroup G} (hY : Y ≤ X) (hZ : Z ≤ X)
     (h : autOn X (fsuV T I) ≤ autOn Y (fsuV T I) ⊔ autOn Z (fsuV T I)) : X ≤ Y ⊔ Z := by
   refine d.le le_rfl (sup_le hY hZ) ?_
-  rwa [autOn_sup (hY.trans d.hXV) (hZ.trans d.hXV)]
+  rwa [S127.Mod.autOn_sup (hY.trans d.hXV) (hZ.trans d.hXV)]
 
 end TransportData
 
@@ -70,9 +66,9 @@ theorem cartanL_of_concl (d : TransportData T L I V₁ V₂ X)
     exact hb
   · set Y := X ⊓ LOf L V₁ ⊓ sectionCentralizer (LOf L V₂) (pCoreOf 2 (LOf L V₂))
     have hYX : Y ≤ X := inf_le_left.trans inf_le_left
-    have h1' : autOn Y (fsuV T I) ≤ autOn (X ⊓ LOf L V₁) (fsuV T I) := autOn_mono inf_le_left
+    have h1' : autOn Y (fsuV T I) ≤ autOn (X ⊓ LOf L V₁) (fsuV T I) := SmithC27.autOn_mono' inf_le_left
     have h2' : autOn Y (fsuV T I) ≤ autOn (xOne X (LOf L V₂)) (fsuV T I) :=
-      autOn_mono (le_inf hYX inf_le_right)
+      SmithC27.autOn_mono' (le_inf hYX inf_le_right)
     rw [d.e₁] at h1'
     rw [d.f₂] at h2'
     have h3' : autOn Y (fsuV T I) ≤ autOn ⊥ (fsuV T I) := by
@@ -100,7 +96,7 @@ theorem cartanSp4_of_fourDiag (d : TransportData T L I V₁ V₂ X)
   · rw [← d.f₁, ← d.e₂, e]
   · rw [← d.f₁, ← d.f₂, e]
   · rw [← d.e₂, ← d.f₂, e]
-  · have hE' : autOn E (fsuV T I) ≤ autOn X (fsuV T I) := autOn_mono hE
+  · have hE' : autOn E (fsuV T I) ≤ autOn X (fsuV T I) := SmithC27.autOn_mono' hE
     rcases hall _ hE' (by rw [d.card hE, hE3]) with h | h | h | h
     · exact Or.inl (d.eq hE hi1 (h.trans d.e₁.symm))
     · exact Or.inr (Or.inl (d.eq hE hx1 (h.trans d.f₁.symm)))

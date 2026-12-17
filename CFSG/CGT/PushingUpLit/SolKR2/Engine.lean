@@ -7,6 +7,7 @@ public import CFSG.CGT.T75O.Orders
 public import CFSG.CGT.T75G.Sec68Main
 public import CFSG.RankThree.GF2n.L34TwoLocalProj
 public import CFSG.CGT.Timmesfeld75.Sec68FromCorB
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -26,18 +27,6 @@ structure Cfg81 {G : Type} [Group G] (R : Set (Subgroup G)) (A U : Subgroup G) :
 section Helpers
 
 namespace Engine
-
-theorem exists_ne_zero_one_field {E : Type} [Field E] [Finite E] (h : 3 ≤ Nat.card E) :
-    ∃ l : E, l ≠ 0 ∧ l ≠ 1 := by
-  by_contra hcon
-  push Not at hcon
-  have hsurj : Function.Surjective fun b : Bool => if b then (1 : E) else 0 := fun l => by
-    by_cases hl : l = 0
-    · exact ⟨false, by simp [hl]⟩
-    · exact ⟨true, by simp [hcon l hl]⟩
-  have h1 := Nat.card_le_card_of_surjective _ hsurj
-  rw [Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at h1
-  omega
 
 end Engine
 
@@ -95,7 +84,7 @@ theorem hyp_of_simple [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) {t
       have hG2 : IsPGroup 2 G := fun g => by
         obtain ⟨k, hk⟩ := h2 ⟨g, h ▸ Subgroup.mem_top g⟩
         exact ⟨k, congrArg Subtype.val hk⟩
-      have hcen := center_eq_bot_of_simple_nonabelian G hnab
+      have hcen := RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.center_eq_bot_of_simple_nonabelian G hnab
       have : Nontrivial (Subgroup.center G) := hG2.center_nontrivial
       rw [hcen] at this
       exact absurd this (not_nontrivial (⊥ : Subgroup G))
@@ -189,7 +178,7 @@ theorem false_of_setup {A₀ P P' : Subgroup G} (S : CaseH.Setup R A A₀ P P')
       subst hm1
       exact h23 ⟨by rw [hq]; norm_num, by rw [hL]; norm_num⟩
     have hω : ∃ ω : GaloisField 2 m, ω ≠ 0 ∧ ω ≠ 1 :=
-      Engine.exists_ne_zero_one_field (by
+      exists_ne_zero_ne_one_of_three_le_card (by
         rw [hE]
         calc 3 ≤ 2 ^ 2 := by norm_num
           _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) h2)
@@ -255,7 +244,7 @@ theorem false_of_hyp (h : R2 M B) {t : G} (hs : CorB.Setup t)
     obtain ⟨A₀, P, P', S⟩ := CaseH.exists_setup hARS hH' hT hA h3
     exact (Cfg81.ofR2 h hARS.root).false_of_setup S h23
   · obtain ⟨f, -, -, hLM⟩ := CFSG.CGT.T75G.caseL_psl3 hARS hno hA hmax
-    have hm2 := statedClassicalModel_of_lieModel_of_ne_zero (by norm_num) hLM
+    have hm2 := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hLM
     exact h.ne (CFSG.RankThree.GF2n.L34.isElemAbelian_of_le_of_isMaximalTwoLocal_L3 hm2 h.H.max
       h.H.le h.H.normal h.H.two)
 

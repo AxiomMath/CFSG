@@ -40,7 +40,7 @@ theorem exists_offender_of {T K Y W : Subgroup G} [IsMulCommutative ↥W]
       intro hAC
       have h0 : autOn A W = ⊥ := autI_eq_bot_of_le_centralizer hWe hAC
       rw [h0, commutator_bot_right] at hKA
-      refine not_commute_of_isQuasisimple hq fun a ha b hb => ?_
+      refine not_commute_of_isQuasisimple1527d hq fun a ha b hb => ?_
       rw [← hKA, mem_bot] at ha hb
       rw [ha, hb]
     have hoff : IsFFOffender Y W A := ⟨isMaxElemAbelian_of_isSylowTwoOf hTsyl hA, hAC⟩
@@ -50,7 +50,7 @@ theorem exists_offender_of {T K Y W : Subgroup G} [IsMulCommutative ↥W]
     have hbot : ∀ A : Subgroup G, IsMaxElemAbelian T A →
         autOn A W ≤ centralizer (autOn K W : Set (MulAut ↥W)) := by
       intro A hA
-      rcases Vol2.Ch11.SecC.B51.commutator_eq_or_eq_bot hq (hnorm A hA.1) with h1 | h1
+      rcases commutator_eq_or_eq_bot1527d hq (hnorm A hA.1) with h1 | h1
       · exact absurd h1 (hex A hA)
       · rw [commutator_eq_bot_iff_le_centralizer] at h1
         intro x hx
@@ -64,7 +64,7 @@ theorem exists_offender_of {T K Y W : Subgroup G} [IsMulCommutative ↥W]
       refine iSup₂_le fun A hA => ?_
       intro a ha
       have haN : a ∈ normalizer (W : Set G) := hTW (hA.1 ha)
-      exact ⟨⟨a, haN⟩, hbot A hA (Setup.mem_autOn_iff.2 ⟨⟨a, haN⟩, ha, rfl⟩), rfl⟩
+      exact ⟨⟨a, haN⟩, hbot A hA (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨a, haN⟩, ha, rfl⟩), rfl⟩
     apply hKW
     rw [hJ, commutator_le]
     intro l hl j hj
@@ -80,28 +80,17 @@ section B56
 
 variable {V : Type} [CommGroup V] [Finite V]
 
-omit [Finite V] in
-theorem commV_bot : commV (⊥ : Subgroup (MulAut V)) = ⊥ := by
-  rw [eq_bot_iff, commV, closure_le]
-  rintro _ ⟨g, hg, v, rfl⟩
-  rw [mem_bot] at hg
-  subst hg
-  simp
-
-theorem card_statedSL_three_two : Nat.card ↥(Assembly.LowTwoRank.StatedSL 3 (ZMod 2)) = 168 :=
-  CFSG.Open.StatedAPI.card_statedSL_three_zmod_two
-
 theorem false_of_b56Piece_bot {W C : Subgroup V} (h : B56Piece (⊥ : Subgroup (MulAut V)) W C) :
     False := by
   rcases h with ⟨hW, h'⟩ | ⟨hW, h'⟩ | ⟨⟨e⟩, -, -, -, -⟩
-  · rw [commV_bot, bot_sup_eq] at hW
+  · rw [Insp9.commV_bot', bot_sup_eq] at hW
     subst hW
-    exact not_b56Piece_self (Or.inl ⟨by rw [commV_bot, bot_sup_eq], h'⟩)
-  · rw [commV_bot, bot_sup_eq] at hW
+    exact not_b56Piece_self (Or.inl ⟨by rw [Insp9.commV_bot', bot_sup_eq], h'⟩)
+  · rw [Insp9.commV_bot', bot_sup_eq] at hW
     subst hW
-    exact not_b56Piece_self (Or.inr (Or.inl ⟨by rw [commV_bot, bot_sup_eq], h'⟩))
+    exact not_b56Piece_self (Or.inr (Or.inl ⟨by rw [Insp9.commV_bot', bot_sup_eq], h'⟩))
   · have h1 := Nat.card_congr e.toEquiv
-    rw [card_bot, card_statedSL_three_two] at h1
+    rw [card_bot, StatedAPI.card_statedSL_three_zmod_two] at h1
     exact absurd h1 (by norm_num)
 
 omit [Finite V] in
@@ -116,7 +105,7 @@ theorem eq_bot_of_factor {J K A B : Subgroup (MulAut V)} (hKA : K ≤ A) (hAB : 
     rw [hAB, mem_bot] at h1
     simpa using h1
   have hBn : (B.subgroupOf J).Normal := (normal_subgroupOf_iff_le_normalizer hBJ).2 hJB
-  have := CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 B J hBJ hBn hB2
+  have := RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 B J hBJ hBn hB2
   rw [hO2] at this
   exact le_bot_iff.1 this
 
@@ -189,15 +178,15 @@ theorem b56Case1_of_pow_two {J K : Subgroup (MulAut V)} (hKJ : K ≤ J)
       subst hb
       rcases h₂ with ⟨⟨e₂⟩, -⟩ | ⟨n, F, _, _, -, π, hR⟩
       · have h3 := Nat.card_congr e₂.toEquiv
-        rw [card_bot, card_statedSL_three_two] at h3
+        rw [card_bot, StatedAPI.card_statedSL_three_zmod_two] at h3
         exact absurd h3 (by norm_num)
-      · rw [commV_bot] at hR
+      · rw [Insp9.commV_bot'] at hR
         exact InternalSec.false_of_realizesVia_nat hR bot_le
     · have hb := eq_bot_of_factor h (by rw [inf_comm]; exact hinf) (hsup ▸ le_sup_left) hJ₁ hO2
         h2
       subst hb
       have h3 := Nat.card_congr e₁.toEquiv
-      rw [card_bot, card_statedSL_three_two] at h3
+      rw [card_bot, StatedAPI.card_statedSL_three_zmod_two] at h3
       exact absurd h3 (by norm_num)
 
 end B56

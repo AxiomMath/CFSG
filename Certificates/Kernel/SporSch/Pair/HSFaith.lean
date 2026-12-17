@@ -10,6 +10,8 @@ import all Init.Data.Nat.Fold
 import all Init.Data.Range.Basic
 import all Init.Data.Array.Basic
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import CFSG.Certificates.Kernel.SporSch.F2PayRun
 
 public section
 
@@ -101,12 +103,12 @@ theorem vecMulN_unpack (M v : Nat) : vecMulN 20 (unpack 20 20 M) v = vmU M v := 
 theorem rowsA_eq : CFSG.Sporadic.HS.Native.hsData.rowsA = unpack 20 20 (PHSM 0) := by
   have e : CFSG.Sporadic.HS.Native.hsData.rowsA = rowsOfPayload 20 CFSG.Sporadic.HS.Native.seedA :=
     rfl
-  rw [e, PHSSeedA.eq, payRun_eq, Nat.eq_of_beq_eq_true ra]
+  rw [e, PHSSeedA.eq, F2P.payRun_rowsHS, Nat.eq_of_beq_eq_true ra]
 
 theorem rowsB_eq : CFSG.Sporadic.HS.Native.hsData.rowsB = unpack 20 20 (PHSM 1) := by
   have e : CFSG.Sporadic.HS.Native.hsData.rowsB = rowsOfPayload 20 CFSG.Sporadic.HS.Native.seedB :=
     rfl
-  rw [e, PHSSeedB.eq, payRun_eq, Nat.eq_of_beq_eq_true rb]
+  rw [e, PHSSeedB.eq, F2P.payRun_rowsHS, Nat.eq_of_beq_eq_true rb]
 
 theorem bits_unpack {X : Nat} (hX : X < 2 ^ 20) : bitsOfList 20 (unpack 20 1 X).toList = X := by
   apply Nat.eq_of_testBit_eq
@@ -147,10 +149,10 @@ theorem bits_eq : hsVectors.map (bitsOfList 20) = BA := by
 theorem img_get (l : Nat) (hl : l < 8) (i : Nat) (hi : i < 3850) :
     (hsStrongArrs[l]!)[i]! = img l i ∧ img l i < 3850 := by
   have hI := (invEqK_sound (allN_spec PHSCert.perm l hl)).2
-  rw [PHSCert.arr_eq l hl, PairGen.unpack_get hi]
+  rw [PHSCert.arr_eq l hl, SporSch.unpack_getT hi]
   refine ⟨rfl, ?_⟩
   have := PairGen.lt_of_isInvA hI hi
-  rwa [PairGen.unpack_get hi] at this
+  rwa [SporSch.unpack_getT hi] at this
 
 theorem mulA (v : Nat) : mulVecRows 20 CFSG.Sporadic.HS.Native.hsData.rowsA v = vmU (PHSM 2) v := by
   rw [rowsA_eq, mulVecRows, tA, vecMulN_unpack]

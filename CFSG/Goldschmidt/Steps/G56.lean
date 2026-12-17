@@ -2,6 +2,12 @@ module
 
 public import CFSG.Goldschmidt.Steps.G56Main
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.NormalizerEqOfNontrivialNormalInCoatom
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,15 +17,6 @@ open CFSG.GorensteinWalter CFSG.Walter
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_sup_le_of_le_normalizer {H N : Subgroup G}
-    (h : H ≤ Subgroup.normalizer (N : Set G)) :
-    Nat.card (H ⊔ N : Subgroup G) ≤ Nat.card H * Nat.card N := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_surjective
-    (fun q : H × N => (⟨q.1 * q.2, Subgroup.mul_mem_sup q.1.2 q.2.2⟩ : ↥(H ⊔ N))) fun x => ?_
-  obtain ⟨u, hu, v, hv, huv⟩ := mem_sup_of_le_normalizer h x.2
-  exact ⟨(⟨u, hu⟩, ⟨v, hv⟩), Subtype.ext huv⟩
 
 omit [Finite G] in
 theorem isElementaryAbelian_subgroupOf {E P : Subgroup G} {p : ℕ}
@@ -51,7 +48,7 @@ theorem exists_normal_isElemAbelian {P : Subgroup G} {p : ℕ} (hp : p.Prime) (h
       (B := E₃.subgroupOf P) ?_
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE₃P).toEquiv, hE₃c]
   have hPc : ¬ IsCyclic P := fun hcyc => not_isCyclic_of_isElemAbelian hp hE₃
-    (by rw [hE₃c]; exact Nat.pow_le_pow_right hp.pos (by norm_num)) (isCyclic_of_le hE₃P hcyc)
+    (by rw [hE₃c]; exact Nat.pow_le_pow_right hp.pos (by norm_num)) (burnsideA315x_cyclic_of_le hE₃P hcyc)
   obtain ⟨X, hXP, hXc, hXexp, hXN⟩ := exists_noncyclic_exponent_le hp hp2 hPp hPc
   obtain ⟨z, hzX, x, hxX, hz1, hzC, hxz, hxP, -, -⟩ := exists_typePP hp hp2 hPp hXP
     (P.le_normalizer.trans hXN) hXexp hXc (t := 1) (mul_one 1) (Subgroup.one_mem _)
@@ -59,10 +56,10 @@ theorem exists_normal_isElemAbelian {P : Subgroup G} {p : ℕ} (hp : p.Prime) (h
   set E₂ := Subgroup.zpowers z ⊔ Subgroup.zpowers x with hE₂def
   have hzx : Subgroup.zpowers z ≤ Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) :
       Set G) := by
-    rw [centralizer_zpowers_eq', Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
+    rw [centralizer_zpowers_om, Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
     exact ((Subgroup.mem_centralizer_iff.mp hzC) x (hXP hxX)).symm
-  have hE₂ : CFSG.Open.IsElemAbelian p E₂ := isElemAbelian_sup (isElemAbelian_zpowers
-    (hXexp z hzX)) (isElemAbelian_zpowers (hXexp x hxX)) hzx
+  have hE₂ : CFSG.Open.IsElemAbelian p E₂ := isElemAbelian_sup (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers
+    (hXexp z hzX)) (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers (hXexp x hxX)) hzx
   have hE₂P : E₂ ≤ P := sup_le (Subgroup.zpowers_le.mpr (hXP hzX))
     (Subgroup.zpowers_le.mpr (hXP hxX))
   have hzp : Nat.card (Subgroup.zpowers z) = p := by
@@ -72,7 +69,7 @@ theorem exists_normal_isElemAbelian {P : Subgroup G} {p : ℕ} (hp : p.Prime) (h
     rw [Nat.card_zpowers, orderOf_eq_prime (hXexp x hxX) hx1]
   have hE₂c : Nat.card E₂ = p ^ 2 := by
     refine le_antisymm ?_ ?_
-    · have := card_sup_le_of_le_normalizer (hzx.trans (Subgroup.centralizer_le_normalizer _))
+    · have := v_card_sup_le (hzx.trans (Subgroup.centralizer_le_normalizer _))
       rwa [hzp, hxp, ← pow_two] at this
     · have hlt : Subgroup.zpowers z < E₂ := lt_of_le_of_ne le_sup_left fun h =>
         hxz (h ▸ (le_sup_right : Subgroup.zpowers x ≤ E₂) (Subgroup.mem_zpowers x))
@@ -80,7 +77,7 @@ theorem exists_normal_isElemAbelian {P : Subgroup G} {p : ℕ} (hp : p.Prime) (h
       rwa [hzp, ← pow_two] at hge
   have hPE₂ : P ≤ Subgroup.normalizer (E₂ : Set G) := by
     intro g hg
-    apply Bender35.mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq_self
     have hle : E₂.map (MulAut.conj g).toMonoidHom ≤ E₂ := by
       rw [Subgroup.map_le_iff_le_comap]
       refine sup_le (Subgroup.zpowers_le.mpr ?_) (Subgroup.zpowers_le.mpr ?_)
@@ -103,7 +100,7 @@ theorem exists_normal_isElemAbelian {P : Subgroup G} {p : ℕ} (hp : p.Prime) (h
   obtain ⟨B, hBn, hBel, hBc, -⟩ :=
     exists_normal_elementaryAbelian_card_p3_containing_rank_two_normal hp2 hPp hrank hE₂mem
   refine ⟨B.map P.subtype, Subgroup.map_subtype_le B,
-    le_normalizer_of_isNormalIn (isNormalIn_map_subtype P B), ⟨?_, ?_⟩, ?_⟩
+    GorensteinWalter.le_normalizer_of_isNormalIn_local (isNormalIn_map_subtype P B), ⟨?_, ?_⟩, ?_⟩
   · exact Subgroup.map_isMulCommutative _ _
   · rintro _ ⟨b, hb, rfl⟩
     exact congrArg Subtype.val (elemPow_eq_one_of_isElementaryAbelian (A := B) b hb)
@@ -121,7 +118,7 @@ theorem card_le_of_commutator_mem {K I : Subgroup G} (hKc : IsMulCommutative K) 
       map_one' := Subtype.ext (by simp)
       map_mul' := fun k₁ k₂ => Subtype.ext (by
         show ⁅(k₁ : G) * k₂, x⁆ = ⁅(k₁ : G), x⁆ * ⁅(k₂ : G), x⁆
-        exact commutatorElement_mul_left_of_commute (hcomm _ k₁.2 _ (hmem k₂ k₂.2))
+        exact commutatorElement_mul_left_eq_mul_of_commute (hcomm _ k₁.2 _ (hmem k₂ k₂.2))
           (hcomm _ (hmem k₁ k₁.2) _ (hmem k₂ k₂.2))) }
   have hker : φ.ker = (Subgroup.centralizer ({x} : Set G)).subgroupOf K := by
     ext k
@@ -160,7 +157,7 @@ theorem exists_isElemAbelian_of_card_inf_centralizer {P K : Subgroup G} {p : ℕ
       rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
       intro c hc
       exact Subgroup.mem_centralizer_singleton_iff.mp hc.2
-    have hE := isElemAbelian_sup (isElemAbelian_zpowers hxp) (isElemAbelian_of_le hK inf_le_left)
+    have hE := isElemAbelian_sup (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hxp) (isElemAbelian_of_le hK inf_le_left)
       hxC
     have hEP : Subgroup.zpowers x ⊔ C ≤ P :=
       sup_le (Subgroup.zpowers_le.mpr hxP) (inf_le_left.trans hKP)
@@ -275,11 +272,11 @@ theorem G56_of
     have : ⁅k, x⁆ = k * (x * k⁻¹ * x⁻¹) := by rw [commutatorElement_def]; group
     rw [this]
     exact K.mul_mem hk ((Subgroup.mem_normalizer_iff.mp (hPK hxP) _).mp (K.inv_mem hk))
-  have hP'P : ⁅P, P⁆ ≤ P := Bender35.commutator_self_le P
+  have hP'P : ⁅P, P⁆ ≤ P := sd_commutator_self_le P
   by_cases hP'c : IsCyclic (⁅P, P⁆ : Subgroup G)
   ·
     have hI : Nat.card (K ⊓ ⁅P, P⁆ : Subgroup G) ≤ p :=
-      Bender35.card_le_of_isCyclic_of_pow_eq_one hp (isCyclic_of_le inf_le_right hP'c)
+      Bender35.card_le_of_isCyclic_of_pow_eq_one hp (burnsideA315x_cyclic_of_le inf_le_right hP'c)
         (isElemAbelian_of_le hKel inf_le_left).2
     have hCK : ∀ x ∈ P,
         p ^ 2 ≤ Nat.card (K ⊓ Subgroup.centralizer ({x} : Set G) : Subgroup G) := by
@@ -297,7 +294,7 @@ theorem G56_of
     have hNc : ¬ IsCyclic N := by
       intro hcyc
       have hQN : Q ≤ N := le_inf inf_le_right Subgroup.le_normalizer
-      obtain ⟨⟨q, hqQ⟩, hgen⟩ := (isCyclic_of_le hQN hcyc).exists_zpow_surjective
+      obtain ⟨⟨q, hqQ⟩, hgen⟩ := (burnsideA315x_cyclic_of_le hQN hcyc).exists_zpow_surjective
       have hQq : Q = Subgroup.zpowers q := by
         refine le_antisymm (fun y hy => ?_) (Subgroup.zpowers_le.mpr hqQ)
         obtain ⟨k, hk⟩ := hgen ⟨y, hy⟩
@@ -307,11 +304,11 @@ theorem G56_of
         refine ⟨hKP hc.1, ?_⟩
         rw [hQq]
         refine Subgroup.centralizer_le_normalizer _ ?_
-        rw [centralizer_zpowers_eq']
+        rw [centralizer_zpowers_om]
         exact Subgroup.mem_centralizer_singleton_iff.mpr
           (Subgroup.mem_centralizer_singleton_iff.mp hc.2)
       exact not_isCyclic_of_isElemAbelian hp (isElemAbelian_of_le hKel inf_le_left)
-        (hCK q hqQ.2) (isCyclic_of_le hCN hcyc)
+        (hCK q hqQ.2) (burnsideA315x_cyclic_of_le hCN hcyc)
     obtain ⟨E, hEN, hE, hEc⟩ := exists_isElemAbelian_card_sq hp hp2 (hPp.to_le inf_le_left) hNc
     refine hfinal E (hEN.trans inf_le_left) hE hEc (fun e he => ?_) (fun e he he1 => ?_)
     · exact mem_normalizer_of_mem_normalizer_inf_qCoreOf hp hYF hYsn (hEN he).1 (hEN he).2

@@ -26,7 +26,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
   (isCyclic_outer_of_lieModel_PSU4)
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5 (bar2EquivOfPCore)
-open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Om8Excl (card_isAlt_five)
 open CFSG.RankThree.PartTwo.Sec15.Proof15Res8Diag (eq_top_of_isPerfect_five)
 open CFSG.RankThree.PartTwo.Sec21
   (ks222U4Even ks222U5 isSimpleGroup_projSL_two card_projSL_two)
@@ -55,7 +54,7 @@ private theorem pCore_two_eq_bot_of_isSimpleGroup_of_isAlt_five {H : Type} [Grou
     intro hs
     have h1 : Nat.card (H ⧸ CFSG.pCore 2 H) = 1 :=
       Nat.card_eq_one_iff_unique.mpr ⟨hs, ⟨1⟩⟩
-    have h60 := card_isAlt_five h
+    have h60 := PartTwo.s15_Three_card_alt_five h
     omega
   have : (CFSG.pCore 2 H).Normal := CFSG.pCore_normal
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.pCore 2 H) with hbot | htop
@@ -119,7 +118,7 @@ private theorem false_of_isU5_of_isAlt_five {X : Type} [Group X] [Finite X]
         exact pCore_two_eq_bot_of_isSimpleGroup_of_isAlt_five (H := ↥(JOf A)) hAlt
       calc Nat.card ↥(JOf A) = Nat.card (Bar2 (JOf A)) :=
             (Nat.card_congr (bar2EquivOfPCore hpc).toEquiv).symm
-        _ = 60 := card_isAlt_five hAlt
+        _ = 60 := PartTwo.s15_Three_card_alt_five hAlt
     · have hpc : CFSG.pCore 2 ↥(JOf A) = ⊥ := by
         have hLie : CFSG.Blueprint.LieModel ↥(JOf A) .PSU 3 2 2 :=
           Or.inl ⟨by decide, hSt⟩
@@ -129,7 +128,7 @@ private theorem false_of_isU5_of_isAlt_five {X : Type} [Group X] [Finite X]
         exact pCore_two_eq_bot_of_isSimpleGroup_of_isAlt_five (H := ↥(JOf A)) hAlt
       calc Nat.card ↥(JOf A) = Nat.card (Bar2 (JOf A)) :=
             (Nat.card_congr (bar2EquivOfPCore hpc).toEquiv).symm
-        _ = 60 := card_isAlt_five hAlt
+        _ = 60 := PartTwo.s15_Three_card_alt_five hAlt
   rcases hJ with h1 | hSt
   · obtain ⟨e1⟩ := h1
     have hcardSL : Nat.card (projSL 2 (GaloisField 2 4)) = 4080 := by
@@ -161,7 +160,7 @@ private theorem u4_shape_projSL_of_isAlt_five {X : Type} [Group X] [Finite X] {n
   have hcardJ : Nat.card ↥(JOf A) = 60 := by
     calc Nat.card ↥(JOf A) = Nat.card (Bar2 (JOf A)) :=
           (Nat.card_congr (bar2EquivOfPCore hpc).toEquiv).symm
-      _ = 60 := card_isAlt_five hAlt
+      _ = 60 := PartTwo.s15_Three_card_alt_five hAlt
   have hEq : 2 ^ n * ((2 ^ n) ^ 2 - 1) = 60 := by
     calc 2 ^ n * ((2 ^ n) ^ 2 - 1) =
           Nat.card (projSL 2 (GaloisField 2 n)) := (card_projSL_two n (by omega)).symm
@@ -185,7 +184,7 @@ private theorem false_of_u4_shape_projSL_sq {X : Type} [Group X] [Finite X] {n :
   have hcardJ : Nat.card ↥(JOf A) = 60 := by
     calc Nat.card ↥(JOf A) = Nat.card (Bar2 (JOf A)) :=
           (Nat.card_congr (bar2EquivOfPCore hpc).toEquiv).symm
-      _ = 60 := card_isAlt_five hAlt
+      _ = 60 := PartTwo.s15_Three_card_alt_five hAlt
   have hEq : 2 ^ (2 * n) * ((2 ^ (2 * n)) ^ 2 - 1) = 60 := by
     calc 2 ^ (2 * n) * ((2 ^ (2 * n)) ^ 2 - 1) =
           Nat.card (projSL 2 (GaloisField 2 (2 * n))) :=
@@ -325,7 +324,7 @@ private theorem eq_bot_of_isPerfect_mulAut {X : Type} [Group X] [Finite X]
       _ ≤ ⁅(⊤ : Subgroup (MulAut X)), ⊤⁆ := Subgroup.commutator_mono le_top le_top
       _ = commutator (MulAut X) := (_root_.commutator_def (MulAut X)).symm
       _ ≤ CFSG.ComponentClassification.OuterAutomorphisms.inner X :=
-          CFSG.LocalAnalysis.GLTheoremA.HDesc.commutator_le_inner_of_isCyclic hcycOut
+          HardMathSupport.Dickson.Sec6.I1431.t6outreef4_commutator_le_inner hcycOut
   let Y' := ConjPreimage Y
   obtain ⟨hY'perf, hY'J, hY'u⟩ :=
     comap_conj_perfect_le_J h4 hYinner hY hYA hYu

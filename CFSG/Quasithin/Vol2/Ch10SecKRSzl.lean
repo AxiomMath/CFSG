@@ -98,7 +98,7 @@ theorem Conf.false_of_altCoord (c : Conf T L I t w J)
     rcases hcase with h3c | h5
     · obtain ⟨y, hyLt, hy3, hyw⟩ := Conf.exists_y_of_case3 c h37 h38 h1011 h3c
       have hyJ : y ∈ J := Conf.mem_J_of_orderOf_three' c h38 h318 h36' hE eJ
-        (CFSG.LocalCores.isQuasisimple_of_mulEquiv e5 (isQuasisimple_of_open' hq))
+        (CFSG.LocalCores.isQuasisimple_of_mulEquiv e5 (B1Red.isQuasisimple_of_open hq))
         (center_SL_eq_bot 5) three_dvd_card_SL5 two_le_pRank_SL5 hK7L5 hyw hy3
       exact Conf.false_of_y_X14 c h37 C.ρ hker hX hqX hyLt hy3 hyJ
     · exact Conf.false_of_alt_flag_five c h1011 h5 C hV1W hker h1 h4 hX

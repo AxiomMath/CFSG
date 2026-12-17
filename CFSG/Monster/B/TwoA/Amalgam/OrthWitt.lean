@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailModelCoordinates
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherIncidenceGraph
 public import CFSG.Monster.B.TwoA.Sp8.QuadForm
 public import CFSG.Monster.B.TwoA.Sp8.GenActionHomBase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -150,14 +151,11 @@ end Through
 
 abbrev qTail2 : QuadraticForm (ZMod 2) (Fin 2 → ZMod 2) := minusTailForm (ZMod 2) 1 1
 
-theorem sq_add_one_mul_add_one_ne_zero : ∀ s : ZMod 2, s ^ 2 + 1 * s + 1 ≠ 0 := by
-  decide
-
 theorem anisotropic_qTail2 : qTail2.Anisotropic :=
-  anisotropic_minusTailForm sq_add_one_mul_add_one_ne_zero
+  anisotropic_minusTailForm omHirrZ
 
 theorem nondegenerate_qTail2 : (polarBilin qTail2).Nondegenerate :=
-  nondegenerate_minusTailForm sq_add_one_mul_add_one_ne_zero
+  nondegenerate_minusTailForm omHirrZ
 
 theorem exists_ne_zero_fin_two : ∃ a : Fin 2 → ZMod 2, a ≠ 0 :=
   ⟨Pi.single 0 1, fun h => by simpa using congrFun h 0⟩

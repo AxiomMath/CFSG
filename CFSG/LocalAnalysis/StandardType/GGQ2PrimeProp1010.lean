@@ -7,22 +7,17 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2PrimeStepTwo
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
 public import CFSG.Assembly.Subnormal
 public import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LargeExtraspecial.S5Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
 namespace CFSG.GGQ2Prime
 
 open Subgroup CFSG.Open CFSG.Models CFSG.Assembly CFSG.StandardType
-
-theorem rawDatumLegacy_exists {lab : LargeEvenLabel} {Q : LargeEvenRawCont}
-    (h : LargeEvenRawDatumLegacy lab Q) : ∃ (R : Type) (_ : Group R) (I F : Set (MulAut R)),
-      Q R I F := by
-  obtain ⟨tag, rank, n⟩ := lab
-  cases tag <;> dsimp only [LargeEvenRawDatumLegacy] at h <;> (try split_ifs at h) <;>
-    (repeat' (obtain ⟨_, h⟩ := h)) <;> exact ⟨_, _, _, _, h⟩
 
 theorem ggThmIHyp_unpack {G : Type} [Group G] [Finite G]
     {p : ℕ} {B L : Subgroup G} {x : G} (hG : GGThmIHyp p B x L) :
@@ -194,7 +189,7 @@ theorem prop_10_10_not_component {G : Type} [Group G] [Finite G] {B L X Xk Tk : 
     rfl
   have hfix : (O1ppXBar x zn X).map (MulAut.conj τ).toMonoidHom = O1ppXBar x zn X := by
     by_contra hne
-    have hc' := CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hc (mem_top τ)
+    have hc' := CGT.Foote82.BranchAAux.isComponentOf_conj hc (mem_top τ)
     obtain ⟨K, hF, hfin, hK, ⟨e⟩⟩ := lieModel_PSU_four h.Xk_model
     obtain ⟨a, b, hab⟩ := hU4 K hF hfin hK
     apply hab
@@ -225,9 +220,9 @@ theorem prop_10_10_not_component {G : Type} [Group G] [Finite G] {B L X Xk Tk : 
     apply e.symm.injective
     apply Subtype.ext
     simpa [map_mul, ha', hb'] using hab'
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro g hg
-  obtain ⟨a, ha, o, ho, rfl⟩ := exists_mul_of_mem_sup hXO hg
+  obtain ⟨a, ha, o, ho, rfl⟩ := gmh_exists_mul_of_mem_sup hXO hg
   have hto : t * o * t⁻¹ ∈ O := (mem_normalizer_iff.1 (hHO htH) o).1 ho
   have hta : π ⟨t * a * t⁻¹, mul_mem (mul_mem htH (h.X_le ha)) (inv_mem htH)⟩ ∈
       O1ppXBar x zn X := by
@@ -239,6 +234,6 @@ theorem prop_10_10_not_component {G : Type} [Group G] [Finite G] {B L X Xk Tk : 
   simp only [Subgroup.coe_mul, InvMemClass.coe_inv] at hk
   have : t * (a * o) * t⁻¹ = a₂ * ((a₂ : G)⁻¹ * (t * a * t⁻¹)) * (t * o * t⁻¹) := by group
   rw [this]
-  exact mul_mem (mul_mem (mem_sup_left ha₂X) (mem_sup_right hk)) (mem_sup_right hto)
+  exact mul_mem (mul_mem (Subgroup.mem_sup_left ha₂X) (Subgroup.mem_sup_right hk)) (Subgroup.mem_sup_right hto)
 
 end CFSG.GGQ2Prime

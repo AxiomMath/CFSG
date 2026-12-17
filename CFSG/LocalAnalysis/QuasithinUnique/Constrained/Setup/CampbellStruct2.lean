@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellStruct1
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellCalc
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -46,15 +48,8 @@ theorem Fcore_le_core : Fcore G ≤ CFSG.pCore 2 G := Fcore_le_thompsonJ.trans t
 
 theorem Fcore_commute {x y : G} (hx : x ∈ Fcore G) (hy : y ∈ Fcore G) [Finite G] : x * y = y * x := by
   obtain ⟨hxQ, hxA⟩ := mem_Fcore_iff.mp hx
-  obtain ⟨A₀, hA₀⟩ := exists_maxElem (CFSG.pCore 2 G)
-  exact (isElemAbelian_iff.mp hA₀.2.1).1 x (hxA A₀ hA₀) y ((mem_Fcore_iff.mp hy).2 A₀ hA₀)
-
-theorem eq_one_of_forall_smul_eq' {k : Type*} [Field k] {g : Matrix.SpecialLinearGroup (Fin 2) k}
-    (hall : ∀ w : Fin 2 → k, g • w = w) : g = 1 := by
-  ext i j
-  have := congrFun (hall (Pi.single j 1)) i
-  rw [Matrix.SpecialLinearGroup.smul_def] at this
-  simpa [Matrix.mulVec, dotProduct, Pi.single_apply, Matrix.one_apply] using this
+  obtain ⟨A₀, hA₀⟩ := Quasithin.exists_isMaxElemAbelian (CFSG.pCore 2 G)
+  exact (B6.isElemAbelian_iff.mp hA₀.2.1).1 x (hxA A₀ hA₀) y ((mem_Fcore_iff.mp hy).2 A₀ hA₀)
 
 end Basic
 
@@ -68,7 +63,7 @@ namespace IsNatBase
 theorem mem_core_of_centralizes_Ecore [Finite G] [Finite k] (h : IsNatBase S ρ (Ecore G) ψ) {a : G}
     (haS : a ∈ (S : Subgroup G)) (hc : ∀ e ∈ Ecore G, a * e = e * a) : a ∈ CFSG.pCore 2 G := by
   have hρ : ρ a = 1 := by
-    apply eq_one_of_forall_smul_eq'
+    apply eq_one_of_forall_smul_vec
     intro w
     obtain ⟨e, he⟩ := h.ψ_surj (Multiplicative.ofAdd w)
     have h1 := h.ψ_equiv a e e (by
@@ -126,7 +121,7 @@ theorem Ecore_le_Fcore [Finite G] [Finite k] (h : IsSeed S ρ (Ecore G) ψ) : Ec
 
 theorem thompsonJ_core_le_thompsonJ_sylow [Finite G] [Finite k] (h : IsSeed S ρ (Ecore G) ψ) :
     thompsonJ (CFSG.pCore 2 G) ≤ thompsonJ (S : Subgroup G) :=
-  thompsonJ_le_of_forall fun A hA => maxElem_le_thompsonJ (h.max_core_facts.1 A hA)
+  thompsonJ_le_of_forall fun A hA => B6.le_thompsonJ (h.max_core_facts.1 A hA)
 
 theorem isMaxElemAbelian_core_of_not_le [Finite G] [Finite k] (h : IsSeed S ρ (Ecore G) ψ)
     {A : Subgroup G} (hA : IsMaxElemAbelian (S : Subgroup G) A) (hAQ : ¬ A ≤ CFSG.pCore 2 G) :
@@ -180,7 +175,7 @@ theorem inf_centralizer_Fcore [Finite G] [Finite k] (h : IsSeed S ρ (Ecore G) �
   · rintro a ⟨haA, haQ⟩
     refine ⟨haA, Subgroup.mem_centralizer_iff.mpr fun f hf => ?_⟩
     obtain ⟨A', hA', hle, -⟩ := h.exists_core_max hA
-    exact (isElemAbelian_iff.mp hA'.2.1).1 f ((mem_Fcore_iff.mp hf).2 A' hA') a (hle ⟨haA, haQ⟩)
+    exact (B6.isElemAbelian_iff.mp hA'.2.1).1 f ((mem_Fcore_iff.mp hf).2 A' hA') a (hle ⟨haA, haQ⟩)
 
 theorem inf_core_sup_Fcore_of_not_le [Finite G] [Finite k] (h : IsSeed S ρ (Ecore G) ψ)
     {A : Subgroup G} (hA : IsMaxElemAbelian (S : Subgroup G) A) (hAQ : ¬ A ≤ CFSG.pCore 2 G) :
@@ -264,7 +259,7 @@ theorem commutator_A_Fcore [Finite G] [Finite k] (h : IsSeed S ρ (Ecore G) ψ) 
     intro a ha f hf
     rw [h.Fcore_eq_Vmod_sup hA] at hf
     obtain ⟨v, hv, w, hw, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hf
-    have hwa : Commute a w := (isElemAbelian_iff.mp hA.2.1).1 a ha w hw.1
+    have hwa : Commute a w := (B6.isElemAbelian_iff.mp hA.2.1).1 a ha w hw.1
     have h1 : w * a⁻¹ = a⁻¹ * w := hwa.inv_left.eq.symm
     have : ⁅a, v * w⁆ = ⁅a, v⁆ := by
       simp only [commutatorElement_def]
@@ -281,7 +276,7 @@ theorem commutator_A_Fcore_of_le [Finite G] {A : Subgroup G}
   rw [eq_bot_iff, Subgroup.commutator_le]
   intro a ha f hf
   have hfA := Fcore_le_of_le_core hA hAQ hf
-  have : a * f = f * a := (isElemAbelian_iff.mp hA.2.1).1 a ha f hfA
+  have : a * f = f * a := (B6.isElemAbelian_iff.mp hA.2.1).1 a ha f hfA
   rw [Subgroup.mem_bot]
   simp only [commutatorElement_def]
   calc a * f * a⁻¹ * f⁻¹ = (f * a) * a⁻¹ * f⁻¹ := by rw [this]
@@ -294,7 +289,7 @@ theorem Hone_map_eq_top [Finite G] [Finite k] (h : IsSeed S ρ (Ecore G) ψ) :
   obtain ⟨ℓ, hℓ⟩ := h.exists_rootGrp_eq
   have : rootGrp ℓ ≤ (Hone S).map ρ := by
     rw [← hℓ, ← hmap]
-    exact Subgroup.map_mono ((maxElem_le_thompsonJ hA).trans Subgroup.le_normalClosure)
+    exact Subgroup.map_mono ((B6.le_thompsonJ hA).trans Subgroup.le_normalClosure)
   exact h.map_eq_top_of_normal_of_rootGrp_le this
 
 theorem Hone_sup_core [Finite G] [Finite k] (h : IsSeed S ρ (Ecore G) ψ) :
@@ -335,7 +330,7 @@ theorem commutator_thompsonJ_Fcore [Finite G] [Finite k] (h : IsSeed S ρ (Ecore
     exact Subgroup.commutator_le.mpr fun f hf x hx => (hle hx).2 f hf
   · obtain ⟨A, hA, hAQ⟩ := h.exists_max_outside
     rw [← h.commutator_A_Fcore hA hAQ]
-    exact Subgroup.commutator_mono (maxElem_le_thompsonJ hA) le_rfl
+    exact Subgroup.commutator_mono (B6.le_thompsonJ hA) le_rfl
 
 open scoped commutatorElement in
 theorem commutator_Hone_Fcore [Finite G] [Finite k] (h : IsSeed S ρ (Ecore G) ψ) :
@@ -382,7 +377,7 @@ theorem commutator_Hone_Fcore [Finite G] [Finite k] (h : IsSeed S ρ (Ecore G) �
 theorem mem_Fcore_of_central_involution [Finite G] [Finite k] (h : IsSeed S ρ (Ecore G) ψ)
     {s : G} (hs : s ∈ (S : Subgroup G)) (hc : ∀ t ∈ (S : Subgroup G), s * t = t * s)
     (hs2 : s ^ 2 = 1) : s ∈ Fcore G := by
-  obtain ⟨A₀, hA₀⟩ := exists_maxElem (CFSG.pCore 2 G)
+  obtain ⟨A₀, hA₀⟩ := Quasithin.exists_isMaxElemAbelian (CFSG.pCore 2 G)
   have hmem : ∀ A : Subgroup G, IsMaxElemAbelian (CFSG.pCore 2 G) A → s ∈ A := by
     intro A hA
     refine maxElem_mem_of_centralizer (h.max_core_facts.1 A hA) hs
@@ -456,7 +451,7 @@ theorem Campbell_Thompson_center_module_structure [Finite G] [Finite k]
       have hf' : f ∈ A' := (mem_Fcore_iff.mp hf).2 A' hA'
       rw [Subgroup.mem_bot]
       simp only [commutatorElement_def]
-      have := (isElemAbelian_iff.mp hA'.2.1).1 y hy' f hf'
+      have := (B6.isElemAbelian_iff.mp hA'.2.1).1 y hy' f hf'
       calc y * f * y⁻¹ * f⁻¹ = (f * y) * y⁻¹ * f⁻¹ := by rw [this]
         _ = 1 := by group
     · apply le_antisymm
@@ -465,7 +460,7 @@ theorem Campbell_Thompson_center_module_structure [Finite G] [Finite k]
             refine sup_le_sup_left ?_ _
             rintro w ⟨hwA, hwF⟩
             refine ⟨hwF, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
-            exact (isElemAbelian_iff.mp hA.2.1).1 y (hYA hy) w hwA
+            exact (B6.isElemAbelian_iff.mp hA.2.1).1 y (hYA hy) w hwA
       · exact sup_le (Vmod_le_Ecore.trans h.Ecore_le_Fcore) inf_le_left
 
 end IsSeed
@@ -473,3 +468,41 @@ end IsSeed
 end Seed
 
 end CFSG.QuasithinUnique.Setup.Campbell
+
+end
+
+namespace CFSG.QuasithinUnique.Setup.CampbellJ
+open CFSG.QuasithinUnique.Setup.Campbell
+variable {G : Type*} [Group G] [Finite G] {k : Type*} [Field k] [Finite k] {S : Sylow 2 G} {ρ : G →* Matrix.SpecialLinearGroup (Fin 2) k} {ψ : Ecore G →* Multiplicative (Fin 2 → k)}
+
+public theorem inf_centralizer_Hone_le_center_Six2 (h : IsSeed S ρ (Ecore G) ψ) :
+    Vmod G ⊓ Subgroup.centralizer (Hone S : Set G) ≤ Subgroup.center G := by
+  intro z hz
+  rw [Subgroup.mem_center_iff]
+  intro g
+  have hg : g ∈ Hone S ⊔ CFSG.pCore 2 G := by rw [h.Hone_sup_core]; trivial
+  obtain ⟨j, hj, q, hq, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hg
+  have h1 : j * z = z * j := Subgroup.mem_centralizer_iff.mp hz.2 j hj
+  have h2 : q * z = z * q := Ecore_commute_core hq (Vmod_le_Ecore hz.1)
+  calc j * q * z = j * (q * z) := by group
+    _ = j * (z * q) := by rw [h2]
+    _ = (j * z) * q := by group
+    _ = (z * j) * q := by rw [h1]
+    _ = z * (j * q) := by group
+
+end CFSG.QuasithinUnique.Setup.CampbellJ
+
+namespace CFSG.Quasithin.PartnerCore
+open Subgroup
+open CFSG
+open CFSG.QuasithinUnique.Setup.Campbell
+open scoped LinearAlgebra.Projectivization commutatorElement
+variable {G : Type*} [Group G] [Finite G] {Fp : Subgroup G}
+
+public theorem cj_fp_le_thompsonJ_core (hFJ : Fp ≤ thompsonJ (CFSG.pCore 2 G)) (g : G) :
+    cj Fp g ≤ thompsonJ (CFSG.pCore 2 G) := by
+  have h1 := cj_mono (g := g) hFJ
+  rw [cj_eq_self_of_normal (Y := thompsonJ (CFSG.pCore 2 G))] at h1
+  exact h1
+
+end CFSG.Quasithin.PartnerCore

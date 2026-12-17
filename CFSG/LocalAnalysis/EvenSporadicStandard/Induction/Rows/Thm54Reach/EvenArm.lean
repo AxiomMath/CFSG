@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Thm54Reach.
 public import CFSG.Blueprint.LieModelAPI
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCatEvenOuter
 public import CFSG.LocalAnalysis.EvenBN.GMSK.CatEvenBenderOuter
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,17 +19,6 @@ open CFSG.SeitzReduction.SymplecticPilot (CatSp2mEvenOuterExact)
 open CFSG.SeitzReduction.UnitaryPilot (CatSUmEvenOuterAt)
 open CFSG.SeitzReduction.LinearPilot (CatSLmEvenOuterAt)
 open CFSG.LocalAnalysis.EvenBN.GMSK.CatEvenBender (EvenOuterListOf)
-
-theorem exists_orderOf_eq_two_of_isPGroup {G : Type} [Group G] [Finite G] {U : Subgroup G}
-    (hU : IsPGroup 2 U) (hne : U ≠ ⊥) : ∃ z ∈ U, orderOf z = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial U := (Subgroup.nontrivial_iff_ne_bot U).2 hne
-  obtain ⟨n, hn, hcard⟩ := hU.nontrivial_iff_card.1 inferInstance
-  have hdvd : 2 ∣ Nat.card U := by
-    rw [hcard]
-    exact dvd_pow_self 2 hn.ne'
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := U) 2 hdvd
-  exact ⟨x, x.2, by rw [← hx, Subgroup.orderOf_coe]⟩
 
 theorem false_of_involution_centralizes
     (hEI : ∀ (T : Type) [Group T], EvenLieType T → ∀ u : T, orderOf u = 2 →
@@ -116,7 +106,7 @@ theorem evenArm_result (E : EvenArmInputs) (hO : LieOrderFormulasInput)
   rcases hT with ⟨n, hn, hSz⟩ | ⟨m, hm, hP | hP | hP | hP | hP⟩
   ·
     have hSzD : SuzukiModel (↥D ⧸ center ↥D) 2 (2 * n + 1) :=
-      suzukiModel_of_mulEquiv' eQ.symm hSz
+      SectionRank.QTK.suzuki_mulEquiv eQ.symm hSz
     have hLie : LieModel (↥D ⧸ center ↥D) .twistedB2 0 2 (2 * n + 1) :=
       Or.inr (Or.inr (Or.inr ⟨rfl, rfl, hSzD⟩))
     have hN := E.sz (2 * n + 1) N hS hna hev σ hσ hout D hD hLie
@@ -125,7 +115,7 @@ theorem evenArm_result (E : EvenArmInputs) (hO : LieOrderFormulasInput)
   ·
     have hZ : center P = ⊥ := E.spCover hq hodd (hP.statedClassicalModel (by decide))
     have hDsp : LieModel ↥D .PSp 2 2 m :=
-      LieModel.of_mulEquiv e.symm (LieModel.of_quotient_center hZ hP)
+      LieModel.of_mulEquiv e.symm (GH74.E2.lieModel_of_center_bot hZ hP)
     obtain ⟨hov, -⟩ := E.sp N hS hna hev σ hσ hout m D hD hDsp
     have h7 : ¬ 7 ∣ m := fun h => h29 ((dvd29_card_psp hP).2 h)
     rcases hov with h | h | h | h | h | h | h

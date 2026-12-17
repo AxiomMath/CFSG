@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrBalanceBasic
 public import CFSG.LocalAnalysis.StandardType.GGFieldNbr
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L122ACore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,19 +42,6 @@ theorem ggLBalanceInput_of_milestone
 section Prelim
 
 variable {G : Type} [Group G]
-
-theorem centralizer_singleton_ne_top_of_isSimpleGroup [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) {y : G} (hy : y ≠ 1) :
-    Subgroup.centralizer ({y} : Set G) ≠ ⊤ := by
-  intro htop
-  have hz : y ∈ Subgroup.center G := Subgroup.mem_center_iff.mpr fun g =>
-    Subgroup.mem_centralizer_singleton_iff.mp (htop ▸ Subgroup.mem_top g)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · rw [h, Subgroup.mem_bot] at hz
-    exact hy hz
-  · obtain ⟨a, b, hab⟩ := hnab
-    have hb : b ∈ Subgroup.center G := h ▸ Subgroup.mem_top b
-    exact hab (Subgroup.mem_center_iff.mp hb a)
 
 theorem lBalanceIsKGroup_of_kProper (hK : KProper InCatalog G) {X : Subgroup G} (hX : X ≠ ⊤) :
     CFSG.Open.lBalanceIsKGroup ↥X :=
@@ -98,7 +89,7 @@ theorem isComponentOf_inf_centralizer_of_stdSub {p : ℕ} {B : Subgroup G} {x : 
     rw [hCD, ← inf_assoc, inf_eq_left.mpr hL.1]
   rw [hLD] at hJc
   have h := isComponentOf_of_isSubnormal_of_isComponentOf hJc
-    (LocalAnalysis.ComponentInitial.assembly_isSubnormal_inf hL.2.1
+    (IsSubnormal.inf hL.2.1
       (Subgroup.centralizer ({y} : Set G)))
   rwa [inf_comm (Subgroup.centralizer ({x} : Set G))] at h
 
@@ -159,7 +150,7 @@ theorem not_le_centralizer_of_ggNbr
   have hKC : K ≤ Subgroup.centralizer (K : Set G) := by
     refine hnbr.2.2.1.trans (iSup₂_le fun a ha => ?_)
     have ha' : a⁻¹ ∈ Subgroup.normalizer (Subgroup.centralizer (K : Set G) : Set G) :=
-      normalizer_le_normalizer_centralizer K (hNK (Subgroup.inv_mem _ ha))
+      normalizer_le_normalizer_CE K (hNK (Subgroup.inv_mem _ ha))
     calc J.map (MulAut.conj a⁻¹).toMonoidHom ≤
           (Subgroup.centralizer (K : Set G)).map (MulAut.conj a⁻¹).toMonoidHom :=
         Subgroup.map_mono hJC
@@ -179,7 +170,7 @@ theorem le_of_ggNbr_of_le_sup_centralizer
   have hxK : x ∈ Subgroup.normalizer (K : Set G) := hBK hS.2.1
   have hJY := isComponentOf_inf_centralizer_of_stdSub hS hDJ.1 hnbr.2.1
   rcases isComponentOf_le_or_commutator_eq_bot hJY
-      (LocalAnalysis.ComponentInitial.assembly_isSubnormal_inf hKc.2.1
+      (IsSubnormal.inf hKc.2.1
         (Subgroup.centralizer ({x} : Set G))) with h | h
   · exact h.trans inf_le_left
   · exfalso
@@ -201,7 +192,7 @@ theorem le_normalizer_of_ggNbr_of_noncentral_fixed
     hI.2.2.2.2.2.2.2 (isNeighborOf_of_ggNbr hDJ hnbr)
   have hJc := isComponentOf_inf_centralizer_of_stdSub hS hDJ.1 hnbr.2.1
   rcases isComponentOf_le_or_commutator_eq_bot hJc
-      (LocalAnalysis.ComponentInitial.assembly_isSubnormal_inf hKc.2.1
+      (IsSubnormal.inf hKc.2.1
         (Subgroup.centralizer ({x} : Set G))) with hJK | hcomm
   · exact hJK.trans (inf_le_left.trans Subgroup.le_normalizer)
   · obtain ⟨z, hz, hznc⟩ := hfixed
@@ -209,12 +200,12 @@ theorem le_normalizer_of_ggNbr_of_noncentral_fixed
     have hjy : j * y = y * j :=
       Subgroup.mem_centralizer_singleton_iff.mp ((hJc.1 hj).1)
     have hjline : j ∈ Subgroup.normalizer (Subgroup.zpowers y : Set G) := by
-      apply mem_normalizer_iff_map_conj.mpr
+      apply sz32b_mem_normalizer_iff_map.mpr
       rw [MonoidHom.map_zpowers]
       change Subgroup.zpowers (j * y * j⁻¹) = Subgroup.zpowers y
       rw [hjy, mul_inv_cancel_right]
     rcases map_conj_eq_or_le_centralizer hKc hjline with heq | hcen
-    · exact mem_normalizer_iff_map_conj.mpr heq
+    · exact sz32b_mem_normalizer_iff_map.mpr heq
     · have hzj : z * j = j * z :=
         Subgroup.mem_centralizer_iff.mp
           ((Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm) hj) z hz
@@ -332,7 +323,7 @@ theorem le_of_ggNbr (hL : GGLBalanceInput) {p : ℕ} {B : Subgroup G} {x : G}
     le_sSup (lBalanceIsPComponent_of_isComponentOf hJY (not_le_lBalancePrimeCore_of_dvd hpJ))
   have hYX := lBalancePLayer_inf_centralizer_le_of_input hL hp
     (lBalanceIsKGroup_of_kProper hKP
-      (centralizer_singleton_ne_top_of_isSimpleGroup hnab hnbr.1.2.2.1)) hxX hxp
+      (centralizer_ne_top hnab hnbr.1.2.2.1)) hxX hxp
   rw [largeEvenPLayer_eq_lBalancePLayer] at hEK
   exact le_of_ggNbr_of_le_sup_centralizer hI hDJ hnbr ((hJE.trans hYX).trans hEK)
 
@@ -404,7 +395,7 @@ theorem normalizer_inf_le_of_ggNbr (hL : GGLBalanceInput) {p : ℕ} {B : Subgrou
   have hJK' : J ≤ K.map (MulAut.conj g).toMonoidHom := by
     rw [← map_conj_eq_of_mem_normalizer hgJ]
     exact Subgroup.map_mono (le_of_ggNbr hL hI hDJ hpJ hnbr)
-  exact mem_normalizer_iff_map_conj.mpr (ggNbr_eq_of_le hL hI hDJ hpJ hnbr hK' hJK')
+  exact sz32b_mem_normalizer_iff_map.mpr (ggNbr_eq_of_le hL hI hDJ hpJ hnbr hK' hJK')
 
 theorem normalizer_inf_normalizer_le_of_ggNbr (hL : GGLBalanceInput) {p : ℕ} {B : Subgroup G}
     {x : G} {L D J : Subgroup G} (hI : GGThmIHyp p B x L) (hDJ : LargeEvenStdSub p B x L D J)
@@ -417,14 +408,14 @@ theorem normalizer_inf_normalizer_le_of_ggNbr (hL : GGLBalanceInput) {p : ℕ} {
   have hND : Subgroup.normalizer (Subgroup.zpowers x : Set G) ⊓
       Subgroup.normalizer (Subgroup.zpowers y : Set G) ≤ Subgroup.normalizer (D : Set G) := by
     rintro g ⟨hgx, hgy⟩
-    rw [mem_normalizer_iff_map_conj, hnbr.2.1, closure_pair_eq_sup, Subgroup.map_sup,
+    rw [sz32b_mem_normalizer_iff_map, hnbr.2.1, ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers, Subgroup.map_sup,
       map_conj_eq_of_mem_normalizer hgx, map_conj_eq_of_mem_normalizer hgy]
   have hNJ : Subgroup.normalizer (Subgroup.zpowers x : Set G) ⊓
       Subgroup.normalizer (Subgroup.zpowers y : Set G) ≤ Subgroup.normalizer (J : Set G) := by
     rw [hDJ.1.2.2.2.2.1]
     exact le_normalizer_of_map_conj_le fun g hg => map_conj_largeEvenLayer_le
-      (mem_normalizer_inf (mem_normalizer_of_sstar' hS hnc hg.1)
-        (normalizer_le_normalizer_centralizer D (hND hg)))
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_of_sstar' hS hnc hg.1)
+        (normalizer_le_normalizer_CE D (hND hg)))
   intro g hg
   exact normalizer_inf_le_of_ggNbr hL hI hDJ hpJ hnbr ⟨hg.2, hNJ hg⟩
 
@@ -514,7 +505,7 @@ omit [Finite G] in
 theorem mem_normalizer_largeEvenPPrimeCoreOf {p : ℕ} {A : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (A : Set G)) :
     g ∈ Subgroup.normalizer (LargeEvenPPrimeCoreOf p A : Set G) := by
-  rw [mem_normalizer_iff_map_conj, ← largeEvenPPrimeCoreOf_map_conj,
+  rw [sz32b_mem_normalizer_iff_map, ← largeEvenPPrimeCoreOf_map_conj,
     map_conj_eq_of_mem_normalizer hg]
 
 theorem le_normalizer_of_largeEvenStandardType {p : ℕ} {B : Subgroup G} {x : G}
@@ -533,7 +524,7 @@ theorem le_normalizer_of_stdSub {p : ℕ} {B : Subgroup G} {x : G} {L D J : Subg
     exact congrArg Subtype.val (hS.1.1.1.is_comm.comm (⟨d, hDJ.1 hd⟩ : ↥B) ⟨b, hb⟩)
   rw [hDJ.2.2.2.2.1]
   exact le_normalizer_of_map_conj_le fun g hg => map_conj_largeEvenLayer_le
-    (mem_normalizer_inf_centralizer (le_normalizer_of_largeEvenStandardType hst hg) (hBD hg))
+    (l94_normalizes_inf (le_normalizer_of_largeEvenStandardType hst hg) (hBD hg))
 
 omit [Finite G] in
 theorem commutator_le_of_le_sup {p : ℕ} {A J : Subgroup G} {x : G}
@@ -644,7 +635,7 @@ theorem ggNbr_of_pComponent {p : ℕ} {B : Subgroup G} {x : G} {L D J : Subgroup
   have hd1 : d ≠ 1 := by
     rintro rfl
     have hD' : D = Subgroup.zpowers x := by
-      rw [hD, closure_pair_eq_sup, Subgroup.zpowers_one_eq_bot, sup_bot_eq]
+      rw [hD, ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers, Subgroup.zpowers_one_eq_bot, sup_bot_eq]
     have hcard := hDJ.1.2.2.1
     rw [hD', Nat.card_zpowers] at hcard
     have hle := Nat.le_of_dvd hp.pos (orderOf_dvd_of_pow_eq_one hxp)
@@ -677,7 +668,7 @@ theorem ggNbr_of_pComponent {p : ℕ} {B : Subgroup G} {x : G} {L D J : Subgroup
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
       exact ((Commute.zpow_left hxd k).symm).eq.symm
     have hb' : b ∈ ((Subgroup.zpowers x : Set G) * (Subgroup.zpowers d : Set G)) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left _ _ hdN, ← closure_pair_eq_sup, ← hD]
+      rw [← Subgroup.coe_mul_of_right_le_normalizer_left _ _ hdN, ← ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers, ← hD]
       exact hbD
     obtain ⟨u, hu, e, he, rfl⟩ := hb'
     have heA : e ∈ Subgroup.centralizer (A : Set G) := hzdA he

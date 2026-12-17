@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec4N6SL27CL1
 public import CFSG.Quasithin.Vol2.Ch12Sec4N6SL27Perf
 public import CFSG.Quasithin.Vol2.Ch12Sec4N6SL27Transfer
 public import CFSG.Quasithin.Vol2.Ch12Sec4N6SL27Hstr
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -15,32 +17,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.Quasithin.L3 CFSG.LieType.Bore
 open scoped IsMulCommutative Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_sup {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ y : G, y ∈ Subgroup.normalizer (A : Set G) → y ∈ Subgroup.normalizer (B : Set G) →
-      ∀ g ∈ A ⊔ B, y * g * y⁻¹ ∈ A ⊔ B := by
-    intro y hyA hyB
-    have hA' := Subgroup.mem_normalizer_iff.1 hyA
-    have hB' := Subgroup.mem_normalizer_iff.1 hyB
-    have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj y).toMonoidHom := by
-      refine sup_le ?_ ?_
-      · intro a ha
-        exact Subgroup.mem_sup_left ((hA' a).1 ha)
-      · intro b hb
-        exact Subgroup.mem_sup_right ((hB' b).1 hb)
-    intro g hg
-    exact hle hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · exact key x hA hB g
-  · intro hg
-    have h1 := key x⁻¹ (Subgroup.inv_mem _ hA) (Subgroup.inv_mem _ hB) _ hg
-    have e : x⁻¹ * (x * g * x⁻¹) * x⁻¹⁻¹ = g := by group
-    rwa [e] at h1
 
 namespace Ctx
 
@@ -92,7 +68,7 @@ theorem mem_L1_sup_of_central (hcomm : ⁅pCoreOf 2 (L ⊔ T), L⁆ = V) {d : G}
       ∀ k ∈ c.L1 ⊔ V, g * k * g⁻¹ ∈ c.L1 ⊔ V := by
     intro g hg k hk
     have hgN : g ∈ Subgroup.normalizer ((c.L1 ⊔ V : Subgroup G) : Set G) :=
-      mem_normalizer_sup (c.mem_N_L1 (Subgroup.le_normalizer hg.1) hg.2)
+      mem_normalizer_sup_of_mem (c.mem_N_L1 (Subgroup.le_normalizer hg.1) hg.2)
         (c.f.normalizes hg.1)
     exact (Subgroup.mem_normalizer_iff.1 hgN k).1 hk
   set H : Subgroup ↥L := (L ⊓ Subgroup.normalizer (E : Set G)).subgroupOf L with hH

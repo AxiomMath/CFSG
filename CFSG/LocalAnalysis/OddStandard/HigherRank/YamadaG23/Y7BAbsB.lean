@@ -13,41 +13,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem relIndex_sup_eq_of_le_normalizer {D T : Subgroup G}
-    (hT : T ≤ Subgroup.normalizer (D : Set G)) : D.relIndex (T ⊔ D) = D.relIndex T := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hT
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hT
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient T D hT).toEquiv.symm
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_le_normalizer {H K : Subgroup G}
-    (h : H ≤ normalizer (K : Set G)) :
-    Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) = Nat.card ↥H * Nat.card ↥K := by
-  have h1 : K.relIndex (H ⊔ K) * Nat.card ↥(K ⊓ (H ⊔ K)) = Nat.card ↥(H ⊔ K) :=
-    Subgroup.relIndex_mul_card (H := K) (K := H ⊔ K)
-  rw [inf_of_le_left le_sup_right] at h1
-  have h2 : (H ⊓ K).relIndex H * Nat.card ↥((H ⊓ K) ⊓ H) = Nat.card ↥H :=
-    Subgroup.relIndex_mul_card (H := H ⊓ K) (K := H)
-  rw [inf_of_le_left inf_le_left] at h2
-  have h3 : K.relIndex (H ⊔ K) = (H ⊓ K).relIndex H := by
-    rw [relIndex_sup_eq_of_le_normalizer h, Subgroup.inf_relIndex_left]
-  calc Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K)
-      = (K.relIndex (H ⊔ K) * Nat.card ↥K) * Nat.card ↥(H ⊓ K) := by rw [h1]
-    _ = Nat.card ↥K * ((H ⊓ K).relIndex H * Nat.card ↥(H ⊓ K)) := by rw [h3]; ring
-    _ = Nat.card ↥K * Nat.card ↥H := by rw [h2]
-    _ = Nat.card ↥H * Nat.card ↥K := by ring
-
-omit [Finite G] in
-theorem mem_sup_iff_exists_mul_of_le_normalizer {H K : Subgroup G}
-    (h : H ≤ normalizer (K : Set G)) {x : G} :
-    x ∈ H ⊔ K ↔ ∃ a ∈ H, ∃ b ∈ K, x = a * b := by
-  change x ∈ (↑(H ⊔ K) : Set G) ↔ ∃ a ∈ H, ∃ b ∈ K, x = a * b
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right H K h, Set.mem_mul]
-  constructor
-  · rintro ⟨a, ha, b, hb, hab⟩; exact ⟨a, ha, b, hb, hab.symm⟩
-  · rintro ⟨a, ha, b, hb, rfl⟩; exact ⟨a, ha, b, hb, rfl⟩
-
-omit [Finite G] in
 theorem mem_sup_iff_exists_mul_of_le_normalizer' {H K : Subgroup G}
     (h : H ≤ normalizer (K : Set G)) {x : G} :
     x ∈ H ⊔ K ↔ ∃ b ∈ K, ∃ a ∈ H, x = b * a := by

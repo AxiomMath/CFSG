@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.NDB2Vertex
 public import CFSG.ClassicalInvolution.SmallCases.NDB5Model
 public import CFSG.ClassicalInvolution.SmallCases.NDB5Res
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -106,7 +108,7 @@ theorem conj_range_eq {Ω : Set (Subgroup G)} {z : G} (Cx : XCtx p f Ω z)
     ⟨i, hi⟩ | hcomm
   · obtain ⟨j, hj⟩ := hD'Q i
     have hSj : S' = (Cx.psi j).range := hi.trans hj.symm
-    rcases Seed.eq_or_eq_of_card_two hcard hne j with rfl | rfl
+    rcases eq_cases_of_card_two hcard hne j with rfl | rfl
     · exfalso
       have hU := Cx.isUniqueInvolution_modOdd Cx.K_tq Cx.K_cl
       have hmem : c * w * c⁻¹ ∈ modOdd z (exactCore z Cx.K) := by
@@ -153,9 +155,9 @@ theorem exists_vertexLayer {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω) (h
       VertexLayer Ω K₁ K₂ K₃ z₁ z₂ z₃ t₁ t₂ t₃ (normalizesLayer_exactFamily hΩ.conjInvariant) D
         i₀ i₁ R₂ R₃ r₂ r₃ ι L := by
   classical
-  have hz₁c := isCentralInvolution_of_isClassicalMember hz₁
-  have hz₂c := isCentralInvolution_of_isClassicalMember hz₂
-  have hz₃c := isCentralInvolution_of_isClassicalMember hz₃
+  have hz₁c := IsClassicalMember.isCentralInvolution hz₁
+  have hz₂c := IsClassicalMember.isCentralInvolution hz₂
+  have hz₃c := IsClassicalMember.isCentralInvolution hz₃
   have hc2 := ExactLayer.isPGroup_zpowers_of_sq_eq_one hz₁c.sq
   have hzC : z₁ ∈ Subgroup.centralizer ({z₁} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr rfl
@@ -213,10 +215,10 @@ theorem exists_vertexLayer {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω) (h
     rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, pow_two, ht, hz]
   have ht₂E : t₂ ∈ exactCore z₁ K₂ := Vertex.mem_exactCore_of_isPGroup hΩ hp hq hc2 hK₂ ht₂
     (Subgroup.mem_centralizer_singleton_iff.mp ht₂C)
-    (Vertex.isPGroup_zpowers_of_pow_four (h4 hsq₂ hz₂c.sq))
+    (burnsideA315y_isPGroup_zpowers (h4 hsq₂ hz₂c.sq))
   have ht₃E : t₃ ∈ exactCore z₁ K₃ := Vertex.mem_exactCore_of_isPGroup hΩ hp hq hc2 hK₃ ht₃
     (Subgroup.mem_centralizer_singleton_iff.mp ht₃C)
-    (Vertex.isPGroup_zpowers_of_pow_four (h4 hsq₃ hz₃c.sq))
+    (burnsideA315y_isPGroup_zpowers (h4 hsq₃ hz₃c.sq))
   obtain ⟨r₂, hr₂R, hr₂⟩ : oddQuotMk z₁ ⟨t₂, ht₂C⟩ ∈ R₂.map ψ₁ := by
     rw [hR₂img]
     exact oddQuotMk_mem_modOdd ht₂E ht₂C
@@ -247,7 +249,7 @@ theorem exists_vertexLayer {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω) (h
     obtain ⟨k, hk, hkr⟩ := hmem
     rw [map_mul, map_mul, hx, ← hkr, ← map_mul, ← map_mul]
     exact congrArg (oddQuotMk z₁) (Subtype.ext
-      ((isCentralInvolution_of_isClassicalMember hu).central _ (exactCore_le_left z₁ N hk)))
+      ((IsClassicalMember.isCentralInvolution hu).central _ (exactCore_le_left z₁ N hk)))
   have hR₂₃ : R₂ ≠ R₃ := by
     intro h
     have hU := Cx.isUniqueInvolution_modOdd hK₂ hz₂
@@ -364,7 +366,7 @@ theorem exists_vertexLayer {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω) (h
       orderOf_eq_two := hz₁.orderOf_eq_two
       mem := hz₁L
       perfect := finite_perfectResidualOf_isPerfect W
-      subnormal := isSubnormal_of_normal_subgroupOf hle hnorm
+      subnormal := Quasithin.A3.subnormal_of_normal hle hnorm
       nonempty_equiv := hequiv }
   have himgτ : ∀ h, modOdd z₁ (perfectResidualOf W) = perfectResidualOf (ψ₁.range ⊓
       Subgroup.centralizer ({oddQuotMk z₁ ⟨t₂ * t₃, h⟩} : Set (OddQuot z₁))) := by

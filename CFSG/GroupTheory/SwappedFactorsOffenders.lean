@@ -12,26 +12,6 @@ open scoped Pointwise
 
 variable {G : Type*} [Group G]
 
-private lemma mem_normalizer_of_forall_conj_mem [Finite G] {H : Subgroup G} {x : G}
-    (h : ∀ w ∈ H, x * w * x⁻¹ ∈ H) :
-    x ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨w, hw, rfl⟩
-    simpa [MulAut.conj_apply] using h w hw
-  · rw [Subgroup.card_map_of_injective (MulAut.conj x).injective]
-
-private lemma exists_mul_of_mem_sup_of_le_centralizer {A B : Subgroup G}
-    (hAB : A ≤ Subgroup.centralizer (B : Set G)) {z : G} (hz : z ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = z := by
-  have hnorm : A ≤ Subgroup.normalizer (B : Set G) :=
-    hAB.trans (Subgroup.centralizer_le_normalizer _)
-  have hcoe : ((A ⊔ B : Subgroup G) : Set G) = (A : Set G) * (B : Set G) :=
-    Subgroup.coe_mul_of_left_le_normalizer_right A B hnorm
-  have hz' : z ∈ (A : Set G) * (B : Set G) := by
-    rwa [← hcoe]
-  simpa only [Set.mem_mul, SetLike.mem_coe] using hz'
-
 theorem centralizer_sup_eq_inf_centralizer {A B : Subgroup G} :
     Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) =
       Subgroup.centralizer (A : Set G) ⊓ Subgroup.centralizer (B : Set G) := by
@@ -408,8 +388,8 @@ theorem eq_of_isElementaryAbelian_of_noOffenders [Finite G] {n : ℕ}
         rcases hperm x hxP with hfirst | hsecond
         · exfalso
           apply hxP₀
-          exact ⟨⟨hxP, mem_normalizer_of_forall_conj_mem hfirst.1⟩,
-            mem_normalizer_of_forall_conj_mem hfirst.2⟩
+          exact ⟨⟨hxP, CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem hfirst.1⟩,
+            CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem hfirst.2⟩
         · exact hsecond
       have hxmap₁ : W₁.map (MulAut.conj x) = W₂ := by
         apply Subgroup.eq_of_le_of_card_ge
@@ -454,8 +434,8 @@ theorem eq_of_isElementaryAbelian_of_noOffenders [Finite G] {n : ℕ}
         rcases hperm y (hYP hyY) with hfirst | hsecond
         · exfalso
           apply hyP
-          exact ⟨⟨hYP hyY, mem_normalizer_of_forall_conj_mem hfirst.1⟩,
-            mem_normalizer_of_forall_conj_mem hfirst.2⟩
+          exact ⟨⟨hYP hyY, CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem hfirst.1⟩,
+            CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem hfirst.2⟩
         · exact hsecond
       have hmul_mem : ∀ y ∈ Y, y ∉ P₀ →
           y * x ∈ P ⊓ Subgroup.normalizer (W₁ : Set G) ⊓
@@ -463,12 +443,12 @@ theorem eq_of_isElementaryAbelian_of_noOffenders [Finite G] {n : ℕ}
         intro y hyY hyP
         have hySwap := hswap_of_not_mem y hyY hyP
         refine ⟨⟨P.mul_mem (hYP hyY) hxP, ?_⟩, ?_⟩
-        · apply mem_normalizer_of_forall_conj_mem
+        · apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
           intro w hw
           have hcalc : (y * x) * w * (y * x)⁻¹ = y * (x * w * x⁻¹) * y⁻¹ := by group
           rw [hcalc]
           exact hySwap.2 _ (hxswap.1 w hw)
-        · apply mem_normalizer_of_forall_conj_mem
+        · apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
           intro w hw
           have hcalc : (y * x) * w * (y * x)⁻¹ = y * (x * w * x⁻¹) * y⁻¹ := by group
           rw [hcalc]
@@ -496,7 +476,7 @@ theorem eq_of_isElementaryAbelian_of_noOffenders [Finite G] {n : ℕ}
           refine ⟨?_, hz.2⟩
           refine ⟨hz.1, ?_⟩
           refine ⟨⟨hYP hz.1, ?_⟩, ?_⟩
-          · apply mem_normalizer_of_forall_conj_mem
+          · apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
             intro w hw
             have h := Subgroup.mem_centralizer_iff.mp hz.2 w (hW₁_le hw)
             have hcalc : z * w * z⁻¹ = w := by
@@ -504,7 +484,7 @@ theorem eq_of_isElementaryAbelian_of_noOffenders [Finite G] {n : ℕ}
                 _ = w := by group
             rw [hcalc]
             exact hw
-          · apply mem_normalizer_of_forall_conj_mem
+          · apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
             intro w hw
             have h := Subgroup.mem_centralizer_iff.mp hz.2 w (hW₂_le hw)
             have hcalc : z * w * z⁻¹ = w := by

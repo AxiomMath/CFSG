@@ -6,6 +6,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -94,8 +95,6 @@ instance (m : Mat4) : Decidable (IsP0 m) := inferInstanceAs (Decidable (m = _))
 @[expose] def vDual : Mat4 := !![1, 0, 0, 0; 0, 1, 0, 0; -1, 0, 1, 0; 1, 0, -1, 1]
 
 @[expose] def zDual : Mat4 := !![1, 0, 0, 0; 0, 1, 0, 0; 0, 0, 1, 0; -1, 0, 0, 1]
-
-theorem three_eq_zero : (3 : ZMod 3) = 0 := by decide
 
 theorem det_uMat (a b c d : ZMod 3) : (uMat a b c d).det = 1 := by
   rw [Matrix.det_of_isUpperTriangular]

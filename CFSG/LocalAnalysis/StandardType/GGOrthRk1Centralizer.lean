@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.StandardType.GGOrthRk1Iso
 import CFSG.LocalAnalysis.StandardType.GGOrthRk1Theta
 import CFSG.LocalAnalysis.StandardType.GGOrthRk1ModelTwo
 import CFSG.Adapters.SpecialLinearPerfect
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -19,44 +20,6 @@ open CFSG.RankThree.Classical2 (orthDerived)
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V]
-
-omit [Finite K] in
-private theorem sl2_closure_involutions_eq_top :
-    Subgroup.closure {g : Matrix.SpecialLinearGroup (Fin 2) K | g ^ 2 = 1} = ⊤ := by
-  rw [eq_top_iff]
-  rw [← Matrix.SpecialLinearGroup.closure_range_toSpecialLinearGroup_eq_top_of_field
-    (K := K) (ι := Fin 2)]
-  refine Subgroup.closure_mono ?_
-  rintro g ⟨t, rfl⟩
-  obtain ⟨i, j, hij, c⟩ := t
-  rw [Matrix.TransvectionStruct.toSpecialLinearGroup_mk]
-  change (Matrix.SpecialLinearGroup.transvection hij c) ^ 2 = 1
-  have h := Matrix.SpecialLinearGroup.transvection_add (F := K) hij c c
-  rw [CharTwo.add_self_eq_zero, Matrix.SpecialLinearGroup.transvection_coeff_zero] at h
-  rw [pow_two]
-  exact h.symm
-
-omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
-private theorem orthDerived_le_orthogonalGroup (Q : QuadraticForm K V) :
-    orthDerived Q ≤ TauCeti.QuadraticMap.orthogonalGroup Q := by
-  rw [orthDerived, Subgroup.commutator_le]
-  intro g₁ h₁ g₂ h₂
-  rw [commutatorElement_def]
-  exact (TauCeti.QuadraticMap.orthogonalGroup Q).mul_mem
-    ((TauCeti.QuadraticMap.orthogonalGroup Q).mul_mem
-      ((TauCeti.QuadraticMap.orthogonalGroup Q).mul_mem h₁ h₂)
-      ((TauCeti.QuadraticMap.orthogonalGroup Q).inv_mem h₁))
-    ((TauCeti.QuadraticMap.orthogonalGroup Q).inv_mem h₂)
-
-omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
-private theorem exists_end_of_mapsTo {M : Type*} [AddCommGroup M] [Module K M]
-    {φ : M →ₗ[K] V} (hφ : Function.Injective φ) {y : V ≃ₗ[K] V}
-    (hy : ∀ v : M, y (φ v) ∈ LinearMap.range φ) :
-    ∃ h : M →ₗ[K] M, ∀ v, φ (h v) = y (φ v) := by
-  refine ⟨((LinearEquiv.ofInjective φ hφ).symm : LinearMap.range φ →ₗ[K] M) ∘ₗ
-    LinearMap.codRestrict (LinearMap.range φ) (y.toLinearMap ∘ₗ φ) hy, ?_⟩
-  intro v
-  simp
 
 omit [Finite K] in
 theorem TBJOmData.rankOne_le_range {Q : QuadraticForm K V} {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
@@ -80,7 +43,7 @@ theorem TBJOmData.rankOne_le_range {Q : QuadraticForm K V} {p : ℕ} [Fact p.Pri
   obtain ⟨m, hym⟩ := hym
   have hc : Rk1Block Δ.c p := TBJOmData.rk1Block hp2 Δ
   have hyO : y ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=
-    orthDerived_le_orthogonalGroup Q hyΩ
+    OmMv.orthDerived_le_O Q hyΩ
   have hmapsto := (TBJOmData.centralizer_mapsTo Δ hfix i j hyC).2
   have hfix2 : ∀ k : Fin r, k ≠ i → k ≠ j → ∀ u ∈ Δ.F.U k, y u = u :=
     fun k hki hkj => TBJOmData.centralizer_two_fix hp2 Δ hfix i j hyC hym k hki hkj

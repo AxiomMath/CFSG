@@ -70,13 +70,4 @@ theorem sec11_model_of [Finite G] (hp : Asc82Pre11) {t : G} {L S : Subgroup G} {
   exact ⟨hm, hAlt, ht, htz, hmB, hmemQ, hQact, hQsurj,
     sec11_T_set hm hTM ht htz hcl, hcenTA, sec11_card_T hm hAlt hctx.sylowT hAT hcenTA⟩
 
-theorem Sec11Model.cent_T_Q [Finite G] (hp : Asc82Pre11) {t : G} {L S : Subgroup G} {z : G}
-    {K1 K2 T R : Subgroup G} (hctx : Sec11Ctx G t L S z K1 K2 T R)
-    {Alt : Subgroup (Equiv.Perm (Fin 6))} {φ : (Fin 6 → ZMod 2) → G}
-    (hm : Sec11Model t L S z K1 K2 T Alt φ) :
-    (Alt = alternatingGroup (Fin 6) ∧ secCTQ K1 K2 T = zpowers t ⊔ zpowers z) ∨
-      (Alt = ⊤ ∧ ∃ r : G, orderOf r = 2 ∧ secCTQ K1 K2 T = zpowers t ⊔ zpowers r ∧
-        IsD8 (secCTQ K1 K2 T) ∧ ∀ v, r * φ v * r⁻¹ = φ (permVec (Equiv.swap 0 1) v)) :=
-  sec11_cent_T_Q hp hctx hm
-
 end CFSG.OddStandard.SmallF3.Omega

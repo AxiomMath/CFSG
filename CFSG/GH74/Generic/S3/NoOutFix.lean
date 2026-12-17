@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedGraphSymm
 public import CFSG.GH74.Generic.S3.V1InnerUni
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GH74.Generic.S3.NbrR
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -53,7 +54,7 @@ theorem lin_outer_fixed_perfect [Finite F] {p f : ℕ} (hp : p.Prime) (hp2 : p �
     ∃ P : Subgroup (projectiveSL 3 F), P ≠ ⊥ ∧ ⁅P, P⁆ = P ∧ ∀ s ∈ P, c s = s := by
   classical
   have hodd : Odd (Nat.card F) := by rw [hFc]; exact (hp.odd_of_ne_two hp2).pow
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have hF2 : ringChar F ≠ 2 := fun h => h2 (by
     have : CharP F 2 := h ▸ ringChar.charP F
     exact CharTwo.two_eq_zero)
@@ -135,7 +136,7 @@ theorem outerFixPerfect_PSU {K : Type} [Group K] [Finite K] {p f : ℕ} (hp : p.
     (h5 : 5 ≤ p ^ f) (hX : StatedClassicalModel K .PSU 3 p f) : OuterFixPerfect K := by
   intro σ hσ2 hout
   obtain ⟨N, hN⟩ := ((libData_uni hp hp2 h5) K hX).2 σ hσ2 hout
-  refine ⟨N, ?_, CFSG.GH74.KGroups.Bal.commutator_self_of_quasisimple hN.quasisimple, hN.fixed⟩
+  refine ⟨N, ?_, HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hN.quasisimple, hN.fixed⟩
   intro hbot
   have : Nontrivial ↥N := CFSG.LocalCores.isQuasisimple_nontrivial hN.quasisimple
   obtain ⟨a, ha⟩ := exists_ne (1 : ↥N)
@@ -147,8 +148,8 @@ variable {G : Type} [Group G] [Finite G] {t : StatedLieTag} {p f : ℕ} {x y : G
 
 theorem NbrData.outerFixPerfect (hnd : NbrData G t p f x y Iw Iv) : OuterFixPerfect (↥Iw ⧸ center ↥Iw) := by
   rcases hnd.tag with rfl | rfl
-  · exact outerFixPerfect_PSL hnd.prime.1 hnd.prime.2.1 hnd.prime.2.2 (stated_of_lieModel_PSL hnd.model_w)
-  · exact outerFixPerfect_PSU hnd.prime.1 hnd.prime.2.1 hnd.prime.2.2 (stated_of_lieModel_PSU hnd.model_w)
+  · exact outerFixPerfect_PSL hnd.prime.1 hnd.prime.2.1 hnd.prime.2.2 (BProg.B2.T4.T4OutCore.stated_PSL hnd.model_w)
+  · exact outerFixPerfect_PSU hnd.prime.1 hnd.prime.2.1 hnd.prime.2.2 (BProg.B2.T4.T4OutCore.stated_PSU hnd.model_w)
 
 end Nbr
 

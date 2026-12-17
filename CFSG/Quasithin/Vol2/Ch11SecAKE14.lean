@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecAKDe
 public import CFSG.Quasithin.Background.SmithB42G2Id
 public import CFSG.RankThree.PartOne.S11d.PSLRank
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListSp4
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -17,7 +18,7 @@ namespace C10KH
 
 theorem nonabelian_of_two_le_pRank {X : Type} [Group X] [Finite X] [IsSimpleGroup X] {p : ℕ}
     (hp : p.Prime) (h : 2 ≤ CFSG.Open.pRank p (⊤ : Subgroup X)) : ∃ a b : X, a * b ≠ b * a := by
-  apply nonabelian_of_simple
+  apply nonab_of_simple_card
   intro hpr
   obtain ⟨E, -, -, hE⟩ := CFSG.SectionRank.exists_pRank hp.one_lt (⊤ : Subgroup X)
   have h1 : p ^ 2 ∣ Nat.card X :=
@@ -36,20 +37,12 @@ theorem card_center_sl3_dvd (K : Type) [Field K] [Finite K] :
   refine Monoid.exponent_dvd_of_forall_pow_eq_one fun g => ?_
   exact Subtype.ext ((mem_rootsOfUnity 3 _).mp g.2)
 
-theorem ne_two_of_dvd_two_pow_sub_one {n p : ℕ} (hn : 1 ≤ n) (hd : p ∣ 2 ^ n - 1) : p ≠ 2 := by
-  rintro rfl
-  have h2 : 2 ^ n % 2 = 0 := by
-    obtain ⟨g, rfl⟩ : ∃ g, n = g + 1 := ⟨n - 1, by omega⟩
-    rw [pow_succ, Nat.mul_mod_left]
-  have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  omega
-
 
 theorem list2_pRank {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 2 ≤ n)
     (h : List11_1_1Two X n) {p : ℕ} (hp : p.Prime) (hd : p ∣ 2 ^ n - 1) :
     2 ≤ CFSG.Open.pRank p (⊤ : Subgroup X) := by
   have : Fact p.Prime := ⟨hp⟩
-  have hp2 := ne_two_of_dvd_two_pow_sub_one (by omega) hd
+  have hp2 := uc22p218c_ne_two_of_dvd (by omega) hd
   have hdd : p ∣ 2 ^ (2 * n) - 1 := hd.trans (by
     rw [pow_mul']
     simpa using Nat.sub_dvd_pow_sub_pow (2 ^ n) 1 2)
@@ -97,7 +90,7 @@ theorem list2_pRank {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 2 ≤ n)
   ·
     have hn3 : 2 ^ n = (2 ^ (n / 3)) ^ 3 := by
       rw [← pow_mul, Nat.div_mul_cancel h3]
-    rw [hn3, C11P9B.pow_three_sub_one _ Nat.one_le_two_pow] at hd
+    rw [hn3, cube_sub_one _ Nat.one_le_two_pow] at hd
     exact two_le_pRank_is3D4 h hp ((Nat.Prime.dvd_mul hp).mp hd)
 
 

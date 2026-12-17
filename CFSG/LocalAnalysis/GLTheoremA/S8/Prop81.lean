@@ -17,26 +17,6 @@ namespace S8
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ}
 
-theorem lie_characteristic_prime (d : TauCeti.LieTypeIndex) : d.characteristic.Prime := by
-  cases d with
-  | A _ q => simpa using q.prime_p
-  | twistedA _ q => simpa using q.prime_p
-  | B _ q => simpa using q.prime_p
-  | C _ q => simpa using q.prime_p
-  | D _ q => simpa using q.prime_p
-  | twistedD _ q => simpa using q.prime_p
-  | E6 q => simpa using q.prime_p
-  | E7 q => simpa using q.prime_p
-  | E8 q => simpa using q.prime_p
-  | F4 q => simpa using q.prime_p
-  | G2 q => simpa using q.prime_p
-  | twistedE6 q => simpa using q.prime_p
-  | trialityD4 q => simpa using q.prime_p
-  | suzuki _ => simpa using Nat.prime_two
-  | reeG2 _ => simpa using Nat.prime_three
-  | reeF4 _ => simpa using Nat.prime_two
-  | tits => simpa using Nat.prime_two
-
 theorem not_sporadic (hc : S8Ctx G p) (hOut : SporadicOuterLeTwo) (h66 : I66At) (h1017 : I1017At G p)
     (h1016 : I1016RowAt G p) (h301 : I301AAt G p) (hTim : TimmesfeldAt) (hNo5 : No5PumpupAt) (in83 : Inputs83 G p)
     (in84 : Inputs84 G p) (in8910 : Inputs8910 G p) {B : Subgroup G} {x : G} {L : Subgroup G}
@@ -54,7 +34,7 @@ theorem not_sporadic (hc : S8Ctx G p) (hOut : SporadicOuterLeTwo) (h66 : I66At) 
   · subst h5
     have hp5 : p = 5 := hrow.1
     subst hp5
-    exact cfg_five hc in8910 hTim hNo5 hx h82.hL (normalizer_of_unique h82.hL h82.huniq) hrow hodd cfg
+    exact cfg_five hc in8910 hTim hNo5 hx h82.hL (le_normalizer_of_unique_glaPComponent h82.hL h82.huniq) hrow hodd cfg
   · have hp3 : p = 3 := by
       have := hrow.1
       cases row <;> simp_all [Row.prime]
@@ -85,7 +65,7 @@ theorem prop81 (hc : S8Ctx G p) (hOut : SporadicOuterLeTwo) (h66 : I66At) (h1017
     by_cases hch : d.1.characteristic = 2
     · exact Or.inl ⟨.lie d, hch, ⟨e⟩⟩
     · exact absurd (Or.inl ⟨.lie d, rfl, ⟨e⟩⟩)
-        (hc.stage6 B x L h d.1.characteristic (lie_characteristic_prime d.1) hch)
+        (hc.stage6 B x L h d.1.characteristic (TauCeti.LieTypeIndex.characteristic_prime d.1) hch)
 
 end S8
 

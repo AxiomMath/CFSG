@@ -40,6 +40,7 @@ public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import CFSG.Timmesfeld.Outcome
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -55,20 +56,6 @@ open CFSG.Assembly.LowTwoRank CFSG.Models CFSG.Blueprint.Chevalley CFSG.TauCetiB
   ∀ (X : Type) [Group X] [Finite X] (t : StatedLieTag) (p f : ℕ), LieModel X t 0 p f →
     ¬ ExceptionalCovered t → 3 ∣ Nat.card X →
       ThreeTwoWitness X ∨ 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X)
-
-theorem not_three_dvd_suzuki_order' (a : ℕ) :
-    ¬ 3 ∣ (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) * ((2 ^ (2 * a + 1)) ^ 2 + 1) := by
-  have hq : 2 ^ (2 * a + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  generalize 2 ^ (2 * a + 1) = q at hq ⊢
-  have hq2 : q ^ 2 % 3 = 1 := by
-    rw [Nat.pow_mod, hq]
-  generalize q ^ 2 = q2 at hq2 ⊢
-  intro h
-  rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h with h | h
-  · rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h with h | h <;> omega
-  · omega
 
 section Helpers
 
@@ -160,7 +147,7 @@ theorem exceptionalLieCensus_of_rest
       (BenderSuzuki.Catalog.groupEquivSuzukiMatrixGroup hv).trans
         (ShultStronglyClosedTI.SuzukiModel.suzukiGroupEquivSuzukiMatrixGroup hK).symm
     rw [Nat.card_congr (e.trans e₂).toEquiv, CFSG.LieType.Ree.suzuki_order hK] at h3
-    exact not_three_dvd_suzuki_order' m h3
+    exact not_three_dvd_suzuki_order m h3
   ·
     cases idx <;> simp only [NamesTag] at hnames
     rename_i q

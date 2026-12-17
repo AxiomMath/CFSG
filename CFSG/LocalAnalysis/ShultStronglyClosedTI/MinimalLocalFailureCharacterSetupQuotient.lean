@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -28,10 +29,6 @@ theorem eq_one_of_odd_orderOf_mul {Q J : Subgroup G}
   have hcop : Nat.Coprime (orderOf c) n :=
     (Nat.Coprime.pow_left m (Nat.coprime_two_left.mpr hodd)).coprime_dvd_left hdvd2
   exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd hcop hdvd)
-
-theorem mk'_eq_one_iff {C Q : Subgroup G} [(Q.subgroupOf C).Normal] (x : C) :
-    QuotientGroup.mk' (Q.subgroupOf C) x = 1 ↔ (x : G) ∈ Q := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
 
 theorem mk'_injOn {C Q J : Subgroup G} [(Q.subgroupOf C).Normal] (hQJ : Q ⊓ J = ⊥)
     {a b : C} (ha : (a : G) ∈ J) (hb : (b : G) ∈ J)

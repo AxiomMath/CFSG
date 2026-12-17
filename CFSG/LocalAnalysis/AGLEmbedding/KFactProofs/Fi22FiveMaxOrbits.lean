@@ -1,9 +1,10 @@
 module
 
-public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveChain
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveMaxAbstract
-public import Certificates.Certificate9555
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveWords
+import Certificates.Kernel.Sporadic.Fi22.C9554Sound
+import Certificates.Kernel.Sporadic.Fi22.Or9555Main
+public import Certificates.Certificate9554
 
 public section
 
@@ -17,7 +18,7 @@ theorem closure_le_stab {G₁ G₂ : fi22P}
     (h₁ : Rep 3510 g1A G₁.1) (h₂ : Rep 3510 g2A G₂.1) :
     Subgroup.closure ({G₁, G₂} : Set fi22P) ≤
       MulAction.stabilizer fi22P (finSet 3510 s0Arr.toList) := by
-  obtain ⟨⟨hf1, hf2⟩, -⟩ := Certificates.certificate9555 G₁.1 G₂.1 h₁ h₂
+  obtain ⟨⟨hf1, hf2⟩, -⟩ := CertificateChecks.KernelSpor.Or9555.orbit_pieces G₁.1 G₂.1 h₁ h₂
   have hs0l : s0Arr.toList = s0List := by simp [s0Arr]
   rw [Subgroup.closure_le, Set.insert_subset_iff, Set.singleton_subset_iff]
   refine ⟨?_, ?_⟩
@@ -36,7 +37,7 @@ theorem orbit_pieces
         (∀ j, E j ⊆ MulAction.orbit (Subgroup.closure ({G₁, G₂} : Set fi22P))
           ((![1, A, B, C] : Fin 4 → Equiv.Perm (Fin 3510)) j • finSet 3510 s0Arr.toList)) ∧
         (∀ j, (E j).ncard = (![1, 1575, 22400, 37800] : Fin 4 → ℕ) j) := by
-  obtain ⟨-, hrest⟩ := Certificates.certificate9555 G₁.1 G₂.1 h₁ h₂
+  obtain ⟨-, hrest⟩ := CertificateChecks.KernelSpor.Or9555.orbit_pieces G₁.1 G₂.1 h₁ h₂
   obtain ⟨A, hAP, hA⟩ := exists_rep_evalW (w := [1]) (by decide)
   obtain ⟨B, hBP, hB⟩ := exists_rep_evalW (w := [2]) (by decide)
   obtain ⟨E, hfin, hdisj, hsub, hcard⟩ := hrest A B hA hB
@@ -66,7 +67,7 @@ theorem closure_maximal
   set S₀ : Set (Fin 3510) := finSet 3510 s0Arr.toList with hS₀
   have hΓstab : Γ ≤ MulAction.stabilizer fi22P S₀ := closure_le_stab h₁ h₂
   have hΓcard : 1045094400 ≤ Nat.card Γ := by
-    have h1 := card_closure_ge h₁ h₂
+    have h1 := CertificateChecks.KernelSpor.Fi22C9554.card_ge h₁ h₂
     have h2 : Γ.map fi22P.subtype =
         Subgroup.closure ({G₁.1, G₂.1} : Set (Equiv.Perm (Fin 3510))) := by
       rw [hΓ, MonoidHom.map_closure, Set.image_pair]

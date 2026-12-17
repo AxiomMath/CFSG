@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB45HM22Check
 public import CFSG.Quasithin.Background.SmithB45HM22Brauer
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 public section
 

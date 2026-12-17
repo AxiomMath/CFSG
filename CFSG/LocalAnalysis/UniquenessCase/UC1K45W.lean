@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45Setup
 public import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -9,11 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UCK.UC46
 
 open Subgroup
 open scoped commutatorElement
-
-theorem isMulCommutative_of_mulEquiv {M N : Type*} [Group M] [Group N] (e : M ≃* N)
-    (h : IsMulCommutative N) : IsMulCommutative M :=
-  IsMulCommutative.of_comm fun x y =>
-    e.injective (by rw [map_mul, map_mul]; exact h.is_comm.comm _ _)
 
 theorem eq_two_of_mul_pow_two_eq_four_mul {C Z d : ℕ} (h : C = Z * 2 ^ d) (h4 : C = 4 * Z)
     (hZ : 0 < Z) : d = 2 := by

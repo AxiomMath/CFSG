@@ -30,7 +30,7 @@ theorem sporPair_Ly_five (hOut : SporadicOuterLeTwo)
   obtain ⟨e⟩ := hS
   have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hq.2
   have hloc : IsLocallyOneBalancedAbs 5 (↥K ⧸ Subgroup.center ↥K) :=
-    isLocallyOneBalancedAbs_Ly_five hOut hBr _ hq.2 (exists_noncomm_of_isQuasisimple hq) ⟨e⟩
+    isLocallyOneBalancedAbs_Ly_five hOut hBr _ hq.2 (LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq) ⟨e⟩
   let eK : ↥K ≃* NativeSporadic.Carrier .Ly :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.trans
       (e.trans (hBr .Ly).some.symm)

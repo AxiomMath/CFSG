@@ -6,6 +6,8 @@ public import Certificates.Kernel.Sporadic.Fi24Sev.CjB
 public import Certificates.Kernel.Sporadic.Fi24Sev.RelB
 public import CFSG.Certificates.Kernel.Spor.Fi24SevBSound
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Spor.FixCount
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -59,7 +61,7 @@ theorem wordElt_pw (u : List ℕ) : ∀ n, wordElt (pw u n) = wordElt u ^ n
   | 0 => rfl
   | n + 1 => by
     change wordElt (u ++ pw u n) = _
-    rw [wordElt_append, wordElt_pw u n, pow_succ']
+    rw [Fi24Pump.wordElt_append, wordElt_pw u n, pow_succ']
 
 theorem pw_lt {u : List ℕ} (hu : ∀ l ∈ u, l < 26) : ∀ n, ∀ l ∈ pw u n, l < 26
   | 0 => fun _ h => absurd h List.not_mem_nil
@@ -74,11 +76,6 @@ theorem cP_pw (u : List ℕ) : ∀ (n x : ℕ), cP NW NT (pw u n) x = (cP NW NT 
   | n + 1, x => by
     change cP NW NT (u ++ pw u n) x = _
     rw [cP_append, cP_pw u n x, Function.iterate_succ_apply']
-
-theorem app_lt {u v : List ℕ} (hu : ∀ l ∈ u, l < 26) (hv : ∀ l ∈ v, l < 26) : ∀ l ∈ u ++ v, l < 26 :=
-  fun l hl => (List.mem_append.1 hl).elim (hu l) (hv l)
-
-theorem nil_lt : ∀ l ∈ ([] : List ℕ), l < 26 := fun _ h => absurd h List.not_mem_nil
 
 theorem eq_of_eqOK (hB : Bridge) {ps : List (List ℕ × List ℕ)} (h : eqOK NW NT ps = true)
     {u v : List ℕ} (hp : (u, v) ∈ ps) (hu : ∀ l ∈ u, l < 26) (hv : ∀ l ∈ v, l < 26) :
@@ -126,7 +123,7 @@ theorem cube_facts (hB : Bridge) :
     (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self)))
     (app_lt C_lt Y_lt) (app_lt Y_lt C_lt)
   have n1 := ne_of_neOK hB hn List.mem_cons_self C_lt nil_lt
-  simp only [wordElt_pw, wordElt_append, X_eq hB, Y_eq hB, C_eq hB, wordElt_nil] at e1 e2 e3 e4 n1
+  simp only [wordElt_pw, Fi24Pump.wordElt_append, X_eq hB, Y_eq hB, C_eq hB, wordElt_nil] at e1 e2 e3 e4 n1
   have hy7 : sev 66 ^ 7 = 1 := by
     have h := (relOK_spec CFSG.KD.Fi24Sev.Ck.relA_t).1
     have hw := CFSG.KD.Fi24Sev.Cent.sideA.1
@@ -167,18 +164,18 @@ theorem mW_eq (hB : Bridge) : ∀ (w : List ℕ), (∀ l ∈ w, ∃ e ∈ SL, e.
     have hland : Nat.land l 1 = l % 2 := Nat.and_one_is_mod l
     rw [hsh, hland, List.map_cons, List.prod_cons]
     by_cases hev : l % 2 = 0
-    · rw [beq_of hev, lIf_true]
-      refine ⟨by rw [wordElt_append, ih1, findU_eq hB hk]; simp [pairG, hev], app_lt (findU_lt hk) ih2⟩
-    · rw [beq_ne hev, lIf_false]
+    · rw [beq_t hev, lIf_true]
+      refine ⟨by rw [Fi24Pump.wordElt_append, ih1, findU_eq hB hk]; simp [pairG, hev], app_lt (findU_lt hk) ih2⟩
+    · rw [CFSG.KS.Fi24Net.beq_false hev, lIf_false]
       have hp : pairG sev l = (sev (l / 2))⁻¹ := by simp [pairG, hev]
       refine ⟨?_, app_lt (CFSG.KD.Fi24ThreeO.invC_lt (findU_lt hk)) ih2⟩
-      rw [wordElt_append, ih1, wordElt_invC hB (findU_lt hk), findU_eq hB hk, hp]
+      rw [Fi24Pump.wordElt_append, ih1, wordElt_invC hB (findU_lt hk), findU_eq hB hk, hp]
 
 theorem cubeW_eq (hB : Bridge) (t : ℕ) :
     wordElt (cubeW SL t) = cube7 t ∧ ∀ l ∈ cubeW SL t, l < 26 := by
   unfold cubeW
   refine ⟨?_, app_lt (pw_lt X_lt _) (app_lt (pw_lt Y_lt _) (pw_lt C_lt _))⟩
-  rw [wordElt_append, wordElt_append, wordElt_pw, wordElt_pw, wordElt_pw]
+  rw [Fi24Pump.wordElt_append, Fi24Pump.wordElt_append, wordElt_pw, wordElt_pw, wordElt_pw]
   change wordElt CFSG.KD.Fi24SevB.X ^ _ * (wordElt CFSG.KD.Fi24SevB.Y ^ _ *
     wordElt CFSG.KD.Fi24SevB.C ^ _) = _
   rw [X_eq hB, Y_eq hB, C_eq hB, ← mul_assoc]
@@ -206,12 +203,12 @@ theorem conj_facts (hB : Bridge) {t : ℕ} (ht : t ∈ [3, 21, 49, 56, 63, 70, 7
     · exact findU_lt hasC
     · exact findU_lt hasY
   have e3 := wordElt_eq_of_cb hB (app_lt hm eclt) (app_lt hR hm) h3
-  rw [wordElt_append, wordElt_append, ec, ← hM] at e3
+  rw [Fi24Pump.wordElt_append, Fi24Pump.wordElt_append, ec, ← hM] at e3
   have hr : (fi24SevenData.conj[c.1]!).1 = c.2.1 := by rw [hconj]
   rw [e3, hr]
   by_cases h0 : c.2.1 = 0
-  · rw [beq_of h0, lIf_true, findU_eq hB hasY, ite_eq_left (by rw [h0]; rfl)]
-  · rw [beq_ne h0, lIf_false, findU_eq hB hasC, ite_eq_right (by
+  · rw [beq_t h0, lIf_true, findU_eq hB hasY, ite_eq_left (by rw [h0]; rfl)]
+  · rw [CFSG.KS.Fi24Net.beq_false h0, lIf_false, findU_eq hB hasC, ite_eq_right (by
       intro h
       exact h0 (beq_iff_eq.1 h))]
 
@@ -280,10 +277,10 @@ theorem elt_facts (hB : Bridge) :
   have n5 := ne_of_neOK hB hN (by simp) (pw_lt hu4 2) nil_lt
   have n6 := ne_of_neOK hB hN (by simp) hu2 nil_lt
   have n7 := ne_of_neOK hB hN (by simp) hu3 nil_lt
-  simp only [wordElt_pw, wordElt_append, Y_eq hB, wordElt_nil] at e1 e2 e3 e6 e7 e8
-  simp only [wordElt_pw, wordElt_append, Y_eq hB, C_eq hB, wordElt_nil] at e9 e10 e11 e12 e13
-  simp only [wordElt_pw, wordElt_append, X_eq hB, Y_eq hB, C_eq hB] at e14 e15 e16 e17
-  simp only [wordElt_pw, wordElt_append, wordElt_nil] at n1 n2 n3 n4 n5 n6 n7
+  simp only [wordElt_pw, Fi24Pump.wordElt_append, Y_eq hB, wordElt_nil] at e1 e2 e3 e6 e7 e8
+  simp only [wordElt_pw, Fi24Pump.wordElt_append, Y_eq hB, C_eq hB, wordElt_nil] at e9 e10 e11 e12 e13
+  simp only [wordElt_pw, Fi24Pump.wordElt_append, X_eq hB, Y_eq hB, C_eq hB] at e14 e15 e16 e17
+  simp only [wordElt_pw, Fi24Pump.wordElt_append, wordElt_nil] at n1 n2 n3 n4 n5 n6 n7
   exact ⟨e1, e2, e3, e6, e7, n1, n2, n3, n4, e8, n5, e9, e10, n6, e11, e14, e15, e12, n7, e13, e16, e17⟩
 
 theorem fix_facts (hB : Bridge) :
@@ -302,8 +299,8 @@ theorem fix_facts (hB : Bridge) :
   have e4 := eq_of_eqOK hB hE (u := uvW) (v := uW ++ vW) (by simp) huv (app_lt hu hv)
   have e5 := eq_of_eqOK hB hE (u := uv2W) (v := uW ++ (vW ++ vW)) (by simp) huv2
     (app_lt hu (app_lt hv hv))
-  rw [wordElt_append] at e4
-  rw [wordElt_append, wordElt_append, ← mul_assoc] at e5
+  rw [Fi24Pump.wordElt_append] at e4
+  rw [Fi24Pump.wordElt_append, Fi24Pump.wordElt_append, ← mul_assoc] at e5
   rw [← e5, ← e4, ← Y_eq hB, ← C_eq hB]
   exact ⟨fix_count hB hu CFSG.KD.Fi24SevB.Ck.fU_t, fix_count hB hv CFSG.KD.Fi24SevB.Ck.fV_t,
     fix_count hB huv CFSG.KD.Fi24SevB.Ck.fUV_t, fix_count hB huv2 CFSG.KD.Fi24SevB.Ck.fUV2_t,

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A721Mf
 public import CFSG.Quasithin.H13.L32A721Md
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -21,7 +22,7 @@ theorem mk_mem_normalizer {X : Subgroup G} (k : ↥(mK T V))
     QuotientGroup.mk' (CFSG.pCore 2 ↥(mK T V)) k ∈ Subgroup.normalizer
       ((modO2Image (mK T V) X : Subgroup (↥(mK T V) ⧸ CFSG.pCore 2 ↥(mK T V))) :
         Set (↥(mK T V) ⧸ CFSG.pCore 2 ↥(mK T V))) := by
-  refine mem_normalizer_of_conj_mem_721 fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   obtain ⟨a, ha, rfl⟩ := mem_modO2Image_iff.mp hx
   refine mem_modO2Image_iff.mpr ⟨k * a * k⁻¹, ?_, by simp⟩
   exact (Subgroup.mem_normalizer_iff.mp hk _).mp ha
@@ -51,7 +52,7 @@ theorem exists_lift_normalizes (hO : pCoreOf 2 (mK T V) = pCoreOf 2 (hz T V))
       (mk_eq_one_iff_mK _).mpr (by simpa using huQ)
     rw [map_mul, map_inv, inv_mul_eq_one] at e
     exact e.symm
-  refine ⟨(y₀ : G) ^ u, hyK, hπy, hu3, mem_normalizer_of_conj_mem_721 fun r hr => ?_⟩
+  refine ⟨(y₀ : G) ^ u, hyK, hπy, hu3, mem_normalizer_of_forall fun r hr => ?_⟩
   have hrK : r ∈ mK T V := E.hz_le_mK (E.r1_le_hz hr)
   have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥(mK T V)) (⟨(y₀ : G) ^ u, hyK⟩ * ⟨r, hrK⟩ *
       (⟨(y₀ : G) ^ u, hyK⟩)⁻¹) ∈ modO2Image (mK T V) (pCoreOf 2 (l1 T L V ⊔ T)) := by
@@ -73,7 +74,7 @@ theorem mem_pCoreOf_L_of_comm {β : G} (hβL : β ∈ L)
     (hβc : ∀ l ∈ L, β * l * β⁻¹ * l⁻¹ ∈ pCoreOf 2 L) : β ∈ pCoreOf 2 L := by
   have hMod := stmtL32NModule_of_inputs E.h1332 E.h1334
   have h := E.S.hyp
-  have h13322 := stmt13_3_2_two_of E.h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 E.h1332
   obtain ⟨-, -, -, hV1, -⟩ := hMod G T L V h.hyp h.fsu
   obtain ⟨⟨z, hzV1⟩, hz1, -⟩ := (Nat.card_eq_two_iff' (1 : ↥(fsuV1 T V))).mp hV1
   have hz1' : z ≠ 1 := fun e => hz1 (Subtype.ext e)
@@ -99,7 +100,7 @@ theorem exists_l1_centralizerMod (hO : pCoreOf 2 (mK T V) = pCoreOf 2 (hz T V)) 
       x₀⁻¹ * y ∈ centralizerMod (pCoreOf 2 L) (Subgroup.normalizer (L : Set G)) L := by
   have hMod := stmtL32NModule_of_inputs E.h1332 E.h1334
   have h := E.S.hyp
-  have h13322 := stmt13_3_2_two_of E.h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 E.h1332
   have hX := E.isPOnePlusTwo_kbar
   obtain ⟨-, -, -, hV1, -⟩ := hMod G T L V h.hyp h.fsu
   obtain ⟨⟨z, hzV1⟩, hz1, -⟩ := (Nat.card_eq_two_iff' (1 : ↥(fsuV1 T V))).mp hV1
@@ -136,7 +137,7 @@ theorem exists_l1_centralizerMod (hO : pCoreOf 2 (mK T V) = pCoreOf 2 (hz T V)) 
         (⟨y, hyK⟩ * ⟨l, hlK⟩ * (⟨y, hyK⟩)⁻¹ * (⟨l, hlK⟩)⁻¹) = 1 := by
       rw [map_mul, map_mul, map_mul, map_inv, map_inv, e, mul_inv_cancel]
     rw [mk_eq_one_iff_mK, hO] at h3
-    rw [pCoreOf_eq_inf_pCoreOf E.l1_le_hz E.hz_le_normalizer_l1]
+    rw [S152Y.pCoreOf_eq_inf_of_normalizer E.l1_le_hz E.hz_le_normalizer_l1]
     exact ⟨hL, by simpa using h3⟩
   have hcS : c ∈ SL3.Stab0 ∧ c ^ 3 = 1 := by
     refine sl3_mem_stab0_of_comm c hc21 fun a ha ha3 => ?_

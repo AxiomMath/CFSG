@@ -1,8 +1,9 @@
 module
 
-public import Certificates.Certificate15103
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuPi7
 public import CFSG.Sporadic.Bridge.RuSurjBase
+import Certificates.Kernel.GMS78.W103
+public import Certificates.Data.GMS78RuPi7RuData
 
 public section
 
@@ -10,21 +11,6 @@ namespace CFSG.ComponentClassification.GMS78.RuPi7
 
 open CFSG.Sporadic.SmallF2 CFSG.Sporadic.Th CFSG.Sporadic.Bridge CFSG.Sporadic.Bridge.VecSurj
 open CFSG.CosetTable
-
-theorem lift_mk_eq_wordProd {G : Type*} [Group G] {m : ℕ} (x : ℕ → G) (w : List (Fin m × Bool)) :
-    FreeGroup.lift (fun i : Fin m => x i.val) (FreeGroup.mk w) =
-      wordProd x (w.map fun l => (l.1.val, l.2)) := by
-  induction w with
-  | nil => rfl
-  | cons l w ih =>
-    rw [show FreeGroup.mk (l :: w) = FreeGroup.mk [l] * FreeGroup.mk w from rfl, map_mul, ih]
-    obtain ⟨i, s⟩ := l
-    cases s
-    · rw [show FreeGroup.mk [(i, false)] = (FreeGroup.of i)⁻¹ from rfl, map_inv,
-        FreeGroup.lift_apply_of]
-      simp [wordProd]
-    · rw [show FreeGroup.mk [(i, true)] = FreeGroup.of i from rfl, FreeGroup.lift_apply_of]
-      simp [wordProd]
 
 noncomputable abbrev pi7Img : ℕ → J CFSG.Sporadic.Ru.Native.ruData :=
   img pi7RuSpec (seedG CFSG.Sporadic.Ru.Native.ruData)
@@ -34,7 +20,7 @@ noncomputable def pi7ToJ :
   PresentedGroup.toGroup (f := fun i : Fin 7 => pi7Img i.val) fun r hr => by
     obtain ⟨w, hw, rfl⟩ := List.mem_map.1 hr
     rw [lift_mk_eq_wordProd]
-    exact Certificates.certificate15103.1 w hw
+    exact CertificateChecks.KernelGMS78.W.certificate.1 w hw
 
 theorem pi7ToJ_of (i : Fin 7) :
     pi7ToJ (PresentedGroup.of i) = pi7Img i.val :=
@@ -69,16 +55,16 @@ theorem pi7ToJ_surjective : Function.Surjective pi7ToJ := by
   rw [← MonoidHom.range_eq_top, eq_top_iff, ← closure_ab CFSG.Sporadic.Ru.Native.ruData,
     Subgroup.closure_le]
   rintro x (rfl | rfl)
-  · rw [← Certificates.certificate15103.2.1]
+  · rw [← CertificateChecks.KernelGMS78.W.certificate.2.1]
     exact wordG_mem_range (by decide)
-  · rw [← Certificates.certificate15103.2.2]
+  · rw [← CertificateChecks.KernelGMS78.W.certificate.2.2]
     exact wordG_mem_range (by decide)
 
 theorem pi7ToJ_bijective :
     Function.Bijective pi7ToJ := by
   have := card_pi7_le.1
   exact pi7ToJ_surjective.bijective_of_nat_card_le
-    (card_pi7_le.2.trans CFSG.Sporadic.Bridge.Ru.card_J.ge)
+    (card_pi7_le.2.trans Quasithin.H13.LocDbl.RuCert.ru_card.ge)
 
 noncomputable def pi7EquivJ :
     Pi7 ≃* J CFSG.Sporadic.Ru.Native.ruData :=

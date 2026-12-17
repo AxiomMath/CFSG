@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.Defs
+import CFSG.LieType.Chevalley.OrthogonalUnionBruhat
 
 public section
 
@@ -10,15 +11,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
 open CFSG.HardMathSupport.Timmesfeld.LangTorus Matrix
 
 variable {τ : Tag} {M M' : Type*} [CommGroup M] [CommGroup M']
-
-theorem eqvGen_map' {α β : Type*} {R : α → α → Prop} {R' : β → β → Prop} (f : α → β)
-    (hf : ∀ x y, R x y → R' (f x) (f y)) {x y : α} (h : Relation.EqvGen R x y) :
-    Relation.EqvGen R' (f x) (f y) := by
-  induction h with
-  | rel x y h => exact Relation.EqvGen.rel _ _ (hf x y h)
-  | refl x => exact Relation.EqvGen.refl _
-  | symm x y _ ih => exact Relation.EqvGen.symm _ _ ih
-  | trans x y z _ _ ih1 ih2 => exact Relation.EqvGen.trans _ _ _ ih1 ih2
 
 theorem exists_componentRoots_perm {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
     {χ' : Multiplicative (Fin τ.rank → ℤ) →* M'} (ρ : Equiv.Perm (Fin τ.rank → ℤ))
@@ -67,13 +59,6 @@ theorem exists_componentRoots_perm {χ : Multiplicative (Fin τ.rank → ℤ) �
       (α : Fin τ.rank → ℤ) ⬝ᵥ (τ.symmetrizedCartan *ᵥ (β : Fin τ.rank → ℤ)) ≠ 0) F hF
       (Quotient.exact hi))⟩
 
-theorem eq_of_mem_componentRoots {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
-    {i j : KernelComponent χ} {α : Fin τ.rank → ℤ} (hi : α ∈ componentRoots χ i)
-    (hj : α ∈ componentRoots χ j) : i = j := by
-  obtain ⟨h1, rfl⟩ := hi
-  obtain ⟨h2, rfl⟩ := hj
-  rfl
-
 theorem exists_componentRoots_iterate {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
     (ρ : Equiv.Perm (Fin τ.rank → ℤ)) (hker : kernelRoots χ = ρ '' kernelRoots χ)
     (hform : ∀ α ∈ kernelRoots χ, ∀ β ∈ kernelRoots χ, iform (ρ α) (ρ β) = iform α β)
@@ -105,7 +90,7 @@ theorem componentOrbitLength_eq_of_first {χ : Multiplicative (Fin τ.rank → �
     · intro h
       obtain ⟨i', hi'⟩ := exists_componentRoots_iterate ρ hker hform i s
       have h1 : (⇑ρ)^[s] γ ∈ componentRoots χ i' := hi' ▸ Set.mem_image_of_mem _ hγ
-      rw [← hi', eq_of_mem_componentRoots h1 h]
+      rw [← hi', LieType.Chevalley.eq_of_mem_componentRoots h1 h]
   have hmem : e ∈ {s : ℕ | 0 < s ∧ (⇑ρ)^[s] '' componentRoots χ i = componentRoots χ i} :=
     ⟨he, (key e).2 hin⟩
   unfold componentOrbitLength

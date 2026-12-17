@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim79Hyper
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -32,25 +33,6 @@ theorem Hyp79.isCentralProductOfL3_classGroup (H : Hyp79 M V Q) {U : Subgroup G}
   refine ⟨k, ?_⟩
   rw [← hQF]
   exact hk
-
-omit [Finite G] in
-theorem commute_of_closure {S T : Set G} (h : ∀ x ∈ S, ∀ y ∈ T, x * y = y * x) :
-    ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure T, x * y = y * x := by
-  have h1 : ∀ x ∈ S, ∀ y ∈ Subgroup.closure T, x * y = y * x := by
-    intro x hx y hy
-    have hle : Subgroup.closure T ≤ Subgroup.centralizer ({x} : Set G) :=
-      (Subgroup.closure_le _).mpr fun t ht =>
-        Subgroup.mem_centralizer_iff.mpr fun z hz => by
-          rw [Set.mem_singleton_iff.mp hz]
-          exact h x hx t ht
-    have := Subgroup.mem_centralizer_iff.mp (hle hy) x rfl
-    exact this
-  intro x hx y hy
-  have hle : Subgroup.closure S ≤
-      Subgroup.centralizer ((Subgroup.closure T : Subgroup G) : Set G) :=
-    (Subgroup.closure_le _).mpr fun s hs =>
-      Subgroup.mem_centralizer_iff.mpr fun z hz => (h1 s hs z hz).symm
-  exact (Subgroup.mem_centralizer_iff.mp (hle hx) y hy).symm
 
 omit [Finite G] in
 theorem isCentralProductOf_of_fintype {P : Subgroup G → Prop} {Q Z : Subgroup G} {ι : Type}
@@ -108,7 +90,7 @@ theorem Hyp79.exists_isCentralProductOfL3 (H : Hyp79 M V Q) :
   have hFcomm : ∀ c c' : ι, c ≠ c' → ∀ x ∈ classGroup V Q (Dm (rep c)).γ,
       ∀ y ∈ classGroup V Q (Dm (rep c')).γ, x * y = y * x := by
     intro c c' hcc' x hx y hy
-    refine commute_of_closure ?_ x hx y hy
+    refine d4_closure_commute ?_ x hx y hy
     rintro x (hx | hx) y (hy | hy)
     · exact H.V_central hx (H.V_le_Q hy)
     · obtain ⟨U', hU', hyU'⟩ := Set.mem_iUnion₂.mp hy

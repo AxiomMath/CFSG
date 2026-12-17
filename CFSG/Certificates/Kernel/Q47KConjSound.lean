@@ -4,6 +4,8 @@ public import CFSG.Certificates.Kernel.Q47KRunSound
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.BfsPinSetSound
 public import CFSG.Certificates.Kernel.HexaKGlue
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Prelude
 
 public section
 
@@ -167,7 +169,7 @@ theorem runK_prod (hsz : szOK n w = true) (hP : ∀ k < ng, PP n w (G k)) {S : L
 theorem gen_PP {gD : Nat} {GD : Nat → Nat} {a : Nat} (pD : ∀ k < gD, PP n w (GD k))
     (pa : PP n w a) : ∀ k < gD + 1, PP n w (nIf(Nat.blt k gD, GD k, a)) := by
   intro k hk
-  rw [nIf_ite]
+  rw [nIf_eq]
   split
   · next h => exact pD k (Nat.blt_eq.mp h)
   · exact pa
@@ -184,16 +186,16 @@ theorem runK_sub {gD fD fa fb : Nat} {GD : Nat → Nat} {a b d e : Nat} (hsz : s
       HexaK.mul n w (GD k) y ∈ runK n w (gD + 1) (fun k => nIf(Nat.blt k gD, GD k, a)) fa := by
     intro y hy k hk
     have := cl y hy k (by omega)
-    rwa [nIf_ite, ite_eq_left (Nat.blt_eq.mpr hk)] at this
+    rwa [nIf_eq, ite_eq_left (Nat.blt_eq.mpr hk)] at this
   have hacl : ∀ y ∈ runK n w (gD + 1) (fun k => nIf(Nat.blt k gD, GD k, a)) fa,
       HexaK.mul n w a y ∈ runK n w (gD + 1) (fun k => nIf(Nat.blt k gD, GD k, a)) fa := by
     intro y hy
     have := cl y hy gD (by omega)
-    rwa [nIf_ite, ite_eq_right (by rw [Nat.blt_eq]; omega)] at this
+    rwa [nIf_eq, ite_eq_right (by rw [Nat.blt_eq]; omega)] at this
   have prod := runK_prod hsz pD pL hDcl fD
   have pDL := runK_PP hsz pD fD
   refine runK_ind _ (pidn_mem_runK fa) (fun k hk y hy => ?_) fb
-  rw [nIf_ite]
+  rw [nIf_eq]
   split
   · next h => exact hDcl y hy k (Nat.blt_eq.mp h)
   · rw [hb, mulK_assoc (pDL d hd) (pL y hy), mulK_assoc pa (pL y hy)]
@@ -254,7 +256,7 @@ theorem clsC_addT2 {c : Cls} {S : List Nat}
       (runK 64 7 (Nat.succ c.gD) (fun k => nIf(Nat.blt k c.gD, c.GD k, x)) 200).length = 96)
     (t : Nat) : clsC (addT2 c S) t = clsC c t := by
   unfold clsC addT2 clsAt
-  simp only [HexaK.orB_eq, memK_append]
+  simp only [HeAutK.oB_eq, memK_append]
   cases h : memK S t
   · rw [Bool.or_false]
   · rw [memK_eq] at h

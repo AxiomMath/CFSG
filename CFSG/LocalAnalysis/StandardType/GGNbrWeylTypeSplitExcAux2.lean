@@ -53,7 +53,7 @@ theorem ggWTSX_largeEvenLabelAll_weylTypeW_G2
     TableBF4.ggTorusLift_of_mulEquiv (TableBExc.recipeEquiv .G2 K)
       (TableBExc.ggTorusLift_adjoint (τ := .G2) (by decide) hp hp2 hpq
         (TableBExc.isUnit_det_cartan_of_eq hp det_cartan_G2 (Nat.coprime_one_left p))),
-    ggWTSX_weylTypeW_of_card_lt hcard⟩
+    ggWTVac_ggTorusWeylTypeW_of_card_lt hcard⟩
 
 theorem ggWTSX_recipeChevalleyExc_weylTypeW
     {τ : Tag} {n p : ℕ}

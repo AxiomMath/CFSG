@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.StandardType.GGE6DepKNoTv
 public import CFSG.LocalAnalysis.StandardType.GGE6DepKRefl
 public import CFSG.LocalAnalysis.StandardType.GGE6DepExtractK
 public import CFSG.LocalAnalysis.StandardType.GGE6DepKClassForm
+import CFSG.Shared.LocalAnalysis.StandardType.GGE6DepModelActs
 
 public section
 
@@ -77,7 +78,7 @@ theorem ggE6Dep_glueK_gen {Bs K : Subgroup G} {y : G} (hyBs : y ∈ Bs) (hy1 : y
     | none => exact hρa
     | some l => exact hρrefl l.1
   have hρ'y : ∀ o, ρ' o ⟨y, hyBs⟩ = ⟨y, hyBs⟩ := fun o =>
-    ggAutomizer_fix_of_centralizes hyBs hKy (ρ' o) (hρ'mem o)
+    ggResII_automizer_fix hyBs hKy (ρ' o) (hρ'mem o)
   obtain ⟨k, hk, hkgen⟩ :=
     ggE6Dep_extractK hyBs hy1 hy3 hcardBs hκ ρ' hρ'refl hρ'y hgen'
   obtain ⟨M, hκM, hM5, hMonto, hMy, hMker⟩ := kappa_matrix hyBs hκ hyι
@@ -88,9 +89,9 @@ theorem ggE6Dep_glueK_gen {Bs K : Subgroup G} {y : G} (hyBs : y ∈ Bs) (hy1 : y
       rw [hKgen]
       exact Subgroup.closure_mono Set.subset_union_left hφcl
     have hφy : φ ⟨y, hyBs⟩ = ⟨y, hyBs⟩ :=
-      ggAutomizer_fix_of_centralizes hyBs hKy φ hφA
+      ggResII_automizer_fix hyBs hKy φ hφA
     have hφrefl : GGIsReflection 3 φ :=
-      ggIsReflection_of_actsAs hφact (gS_mul_self i) (card_gS i)
+      ggIsReflection_of_actsAs hφact (gS_mul_self_all i) (card_gS i)
     obtain ⟨k_i, hk_i_mem, hk_i_act⟩ := hκ.2.2.2.1 φ hφA
     have hk_i_refl36 : k_i ∈ refl36 :=
       ggE6Dep_frameK_refl hyBs hy1 hy3 hcardBs hκ hφrefl hφy hk_i_mem hk_i_act
@@ -108,11 +109,11 @@ theorem ggE6Dep_glueK_gen {Bs K : Subgroup G} {y : G} (hyBs : y ∈ Bs) (hy1 : y
     have hmul : ActsAs ι (ρa * ρa) (Ma * Ma) := hMa.mul hMa
     have hρa2 : ρa * ρa = 1 := by rw [← pow_two]; exact hρa.1
     rw [hρa2] at hmul
-    exact actsAs_inj hmul (ActsAs.one ι)
+    exact actsAs_eq_of hmul (ActsAs.one ι)
   have hMay : Ma.mulVec (kY c) = kY c := by
     have h := hMa ⟨y, hyBs⟩
     rw [show ρa ⟨y, hyBs⟩ = ⟨y, hyBs⟩ from
-      ggAutomizer_fix_of_centralizes hyBs hKy ρa (by
+      ggResII_automizer_fix hyBs hKy ρa (by
         rw [hKgen]
         exact Subgroup.subset_closure (Or.inr rfl)), hyι] at h
     rw [← kY_eq c] at h

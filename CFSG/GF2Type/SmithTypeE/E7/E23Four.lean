@@ -13,8 +13,7 @@ namespace CFSG.GF2Type.SmithTypeE.E7
 open Subgroup CFSG.Open CFSG.LargeExtraspecial CFSG.LargeExtraspecial.S14
 open CFSG.SmithD6 (wt tvCols applyCols)
 open CFSG.GF2Type.SmithTypeE.DMod (code32)
-open CFSG.LargeExtraspecial.S14.SME (inv_eq_of_isConj mem_Qa_iff mem_Qa_symm mem_M_conj_iff
-  isConj_of_cl_eq)
+open CFSG.LargeExtraspecial.S14.SME (inv_eq_of_isConj mem_Qa_symm mem_M_conj_iff isConj_of_cl_eq)
 open scoped MatrixGroups
 
 @[expose] def InE (k i : Nat) : Prop := ∃ c < 2 ^ 32, applyCols (tvCols k) c ^^^ c = wt i
@@ -131,7 +130,7 @@ theorem exists_mem_Qa_of_class (hF : E23FourFacts7) (h33 : SmithE7E33) (h34a : S
   obtain ⟨v, hv, hvQ, hvQa⟩ := h33 G S hw hU g hxM hxQ
   have hvz : v ≠ S.z := by
     rintro rfl
-    exact SMF.conj_z_not_mem_QG S hxQ ((mem_Qa_iff S g S.z).mp hvQa)
+    exact SMF.conj_z_not_mem_QG S hxQ ((Quasithin.H13.AS91.mem_Qa_iff_conj S g S.z).mp hvQa)
   obtain ⟨i₀, hi₀, hvi⟩ := h2a v hv hvQ hvz
   have hcomm := mem_commQt_of_mem_Qa h34a S hw hU hxM hxQ hvQ hvQa
   obtain ⟨c, hc, hcv⟩ := code_mem_commQt hxM hA hcomm
@@ -140,10 +139,10 @@ theorem exists_mem_Qa_of_class (hF : E23FourFacts7) (h33 : SmithE7E33) (h34a : S
   obtain ⟨m, hmM, hmx, hmw⟩ :=
     exists_centralizer_word hF h34b S hw hU h5 hx hxM hxQ hA w hw'
   have hm' : g⁻¹ * m * g ∈ S.M := (mem_M_conj_iff S g m).mpr hmx
-  have hvg : g⁻¹ * v * g ∈ S.QG := (mem_Qa_iff S g v).mp hvQa
+  have hvg : g⁻¹ * v * g ∈ S.QG := (Quasithin.H13.AS91.mem_Qa_iff_conj S g v).mp hvQa
   refine ⟨m * v * m⁻¹, hv.trans (isConj_iff.mpr ⟨m, rfl⟩), S.conj_mem_QG hmM hvQ, ?_, ?_⟩
   · rw [hmw v hvQ, hvi, hwi]
-  · rw [mem_Qa_iff, show g⁻¹ * (m * v * m⁻¹) * g =
+  · rw [Quasithin.H13.AS91.mem_Qa_iff_conj, show g⁻¹ * (m * v * m⁻¹) * g =
       (g⁻¹ * m * g) * (g⁻¹ * v * g) * (g⁻¹ * m * g)⁻¹ by group]
     exact S.conj_mem_QG hm' hvg
 
@@ -194,7 +193,7 @@ theorem smithE7E23Four_of (hF : E23FourFacts7) (hM : SmithE7Model) (h33 : SmithE
   obtain ⟨gb, hgb⟩ := isConj_iff.mp hb
   have hbx' : gx⁻¹ * (gb * S.z * gb⁻¹) * gx ∈ S.QG := by
     rw [hgb]
-    exact (mem_Qa_iff S gx b).mp hbx
+    exact (Quasithin.H13.AS91.mem_Qa_iff_conj S gx b).mp hbx
   have hbxne : gb * S.z * gb⁻¹ ≠ gx * S.z * gx⁻¹ := by
     rw [hgb, hgx]
     exact fun h => hxQ (h ▸ hbQ)
@@ -209,7 +208,7 @@ theorem smithE7E23Four_of (hF : E23FourFacts7) (hM : SmithE7Model) (h33 : SmithE
       exact fun h => hyQ (h ▸ hbQ)
     have := mem_Qa_symm S hQ hne
     rw [hgb] at this
-    exact hbQy ((mem_Qa_iff S gy b).mpr this)
+    exact hbQy ((Quasithin.H13.AS91.mem_Qa_iff_conj S gy b).mpr this)
   have hy₁ : IsConj S.z (gb⁻¹ * y * gb) :=
     isConj_iff.mpr ⟨gb⁻¹ * gy, by rw [← hgy]; group⟩
   have hy₁M : gb⁻¹ * y * gb ∈ S.M := by
@@ -218,9 +217,9 @@ theorem smithE7E23Four_of (hF : E23FourFacts7) (hM : SmithE7Model) (h33 : SmithE
   have hx₁Q : (gb⁻¹ * gx) * S.z * (gb⁻¹ * gx)⁻¹ ∈ S.QG := by
     rw [show (gb⁻¹ * gx) * S.z * (gb⁻¹ * gx)⁻¹ = gb⁻¹ * x * gb by rw [← hgx]; group]
     exact hxQb
-  have h24b := (mem_Qa_iff S (gb⁻¹ * gx) _).mp (h24 G S hw hU _ (gb⁻¹ * gx) hy₁ hy₁M hyQb hx₁Q)
+  have h24b := (Quasithin.H13.AS91.mem_Qa_iff_conj S (gb⁻¹ * gx) _).mp (h24 G S hw hU _ (gb⁻¹ * gx) hy₁ hy₁M hyQb hx₁Q)
   have hx' : y * x * y⁻¹ ∈ S.Qa gx := by
-    rw [mem_Qa_iff, show gx⁻¹ * (y * x * y⁻¹) * gx = (gb⁻¹ * gx)⁻¹ * ((gb⁻¹ * y * gb) *
+    rw [Quasithin.H13.AS91.mem_Qa_iff_conj, show gx⁻¹ * (y * x * y⁻¹) * gx = (gb⁻¹ * gx)⁻¹ * ((gb⁻¹ * y * gb) *
       ((gb⁻¹ * gx) * S.z * (gb⁻¹ * gx)⁻¹) * (gb⁻¹ * y * gb)⁻¹) * (gb⁻¹ * gx) by
       rw [← hgx]; group]
     exact h24b

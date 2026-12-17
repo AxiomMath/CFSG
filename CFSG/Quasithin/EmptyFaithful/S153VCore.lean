@@ -4,6 +4,10 @@ public import CFSG.Quasithin.EmptyFaithful.ModFA5J
 public import CFSG.Quasithin.EmptyFaithful.S153VFin
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCS2Split
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCPf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -31,9 +35,9 @@ variable {G : Type} [Group G] [Finite G] {I S Iz K₁ K₂ : Subgroup G}
 omit [Finite G] in
 theorem pf_eq_one_of_mem_blockQ {L : Subgroup G} (P : AppC.A5Pi L) {e : G} (he : e ∈ blockQ L) :
     P.toPiData.pf e = 1 := by
-  have heL : e ∈ L := C1.blockQ_le L he
+  have heL : e ∈ L := Setup.Campbell.blockQ_le_self L he
   rw [P.toPiData.pf_eq (Subgroup.le_normalizer heL), P.hπα e heL]
-  have h1 : (⟨e, heL⟩ : ↥L) ∈ CFSG.pCore 2 ↥L := (AppC.mem_pCore_iff_mem_blockQ _).mpr he
+  have h1 : (⟨e, heL⟩ : ↥L) ∈ CFSG.pCore 2 ↥L := (ModA5.mem_pCore_iff_mem_blockQ' _).mpr he
   rw [← P.hαk, MonoidHom.mem_ker] at h1
   rw [h1]
   rfl
@@ -47,7 +51,7 @@ omit [Finite G] in
 theorem centralizes_blockU_of_comm_mem {L : Subgroup G} (P : AppC.A5Pi L) {q : G} (hqN : q ∈ Subgroup.normalizer (L : Set G))
     (hq : ∀ k ∈ L, q * k * q⁻¹ * k⁻¹ ∈ blockQ L) : ∀ u ∈ blockU L, q * u * q⁻¹ = u := by
   have hpf1 : P.toPiData.pf q = 1 := by
-    refine A5.Delta5.cent_alt _ (fun σ hσ => ?_)
+    refine cent_alt _ (fun σ hσ => ?_)
     obtain ⟨k, hk⟩ := P.hα ⟨σ, Equiv.Perm.mem_alternatingGroup.mpr hσ⟩
     have hkσ : P.toPiData.pf (k : G) = σ := by
       rw [pf_eq_alpha P k.2]
@@ -62,7 +66,7 @@ theorem centralizes_blockU_of_comm_mem {L : Subgroup G} (P : AppC.A5Pi L) {q : G
     have hmem := hq k k.2
     have e2 : q * k * q⁻¹ = (q * k * q⁻¹ * (k : G)⁻¹) * k := by group
     have hmemN : q * k * q⁻¹ * (k : G)⁻¹ ∈ Subgroup.normalizer (L : Set G) :=
-      Subgroup.le_normalizer (C1.blockQ_le L hmem)
+      Subgroup.le_normalizer (Setup.Campbell.blockQ_le_self L hmem)
     have e3 : P.toPiData.pf (q * k * q⁻¹) = P.toPiData.pf k := by
       rw [e2, P.toPiData.pf_mul hmemN hkN, pf_eq_one_of_mem_blockQ P hmem, one_mul]
     rw [e3, hkσ] at e1
@@ -99,9 +103,9 @@ theorem I_le_normalizer_dsub : I ≤ Subgroup.normalizer ((dsub S K₁ K₂ : Su
   rw [c.gen]
   refine sup_le ?_ ?_
   · intro s hs
-    exact C5.mem_normalizer_inf (Subgroup.le_normalizer hs)
-      (C5.mem_normalizer_centralizer (c.S_le_normalizer_sup hs))
-  · exact Lin2.le_normalizer_of_commute (A := dsub S K₁ K₂) (B := K₁ ⊔ K₂)
+    exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hs)
+      (mem_normalizer_centralizer_of_mem (c.S_le_normalizer_sup hs))
+  · exact le_normalizer_of_elementwise_commute (A := dsub S K₁ K₂) (A' := K₁ ⊔ K₂)
       (fun d hd x hx => (K_le_centralizer_dsub x hx d hd).symm)
 
 omit [Finite G] in
@@ -116,7 +120,7 @@ theorem pCoreK_le_pCore : pCoreOf 2 (K₁ ⊔ K₂) ≤ pCoreOf 2 I :=
 theorem Q₀_le_pCoreI : pCoreOf 2 K₁ ⊔ pCoreOf 2 K₂ ≤ pCoreOf 2 I := by
   have hQ₂ : IsPGroup 2 (pCoreOf 2 K₁ ⊔ pCoreOf 2 K₂ : Subgroup G) :=
     (pCoreOf_isPGroup 2 K₁).to_sup_of_normal_right' (pCoreOf_isPGroup 2 K₂)
-      (Lin2.le_normalizer_of_commute (A := pCoreOf 2 K₂) (B := pCoreOf 2 K₁)
+      (le_normalizer_of_elementwise_commute (A := pCoreOf 2 K₂) (A' := pCoreOf 2 K₁)
         (fun p hp a ha => (c.comm a (pCoreOf_le 2 K₁ ha) p (pCoreOf_le 2 K₂ hp)).symm))
   exact le_pCoreOf_of_le_normalizer 2
     (sup_le ((pCoreOf_le 2 K₁).trans c.le₁) ((pCoreOf_le 2 K₂).trans c.le₂))
@@ -125,7 +129,7 @@ theorem Q₀_le_pCoreI : pCoreOf 2 K₁ ⊔ pCoreOf 2 K₂ ≤ pCoreOf 2 I := by
 theorem pCoreK₁_le_pCoreK : pCoreOf 2 K₁ ≤ pCoreOf 2 (K₁ ⊔ K₂) :=
   le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 K₁).trans le_sup_left)
     (sup_le (le_normalizer_pCoreOf 2 K₁)
-      (Lin2.le_normalizer_of_commute (A := pCoreOf 2 K₁) (B := K₂)
+      (le_normalizer_of_elementwise_commute (A := pCoreOf 2 K₁) (A' := K₂)
         (fun p hp a ha => c.comm p (pCoreOf_le 2 K₁ hp) a ha)))
     (pCoreOf_isPGroup 2 K₁)
 
@@ -138,16 +142,16 @@ theorem comm_mem_blockU {q : G} (hq : q ∈ pCoreOf 2 I) {k : G} (hk : k ∈ K�
   C1.commutator_mem_blockU_double c.blk₁.1 c.comm c.le₁ c.I_le_normalizer_sup hq hk
 
 omit [Finite G] in
-theorem U₁_le_K₁ : blockU K₁ ≤ K₁ := (C1.blockQ_le K₁).trans' (C1.blockU_le_blockQ c.blk₁.1)
+theorem U₁_le_K₁ : blockU K₁ ≤ K₁ := (Setup.Campbell.blockQ_le_self K₁).trans' (H13.Ch4.G2Ru.blockU_le_blockQ c.blk₁.1)
 
 omit [Finite G] in
-theorem U₂_le_K₂ : blockU K₂ ≤ K₂ := (C1.blockQ_le K₂).trans' (C1.blockU_le_blockQ c.blk₂.1)
+theorem U₂_le_K₂ : blockU K₂ ≤ K₂ := (Setup.Campbell.blockQ_le_self K₂).trans' (H13.Ch4.G2Ru.blockU_le_blockQ c.blk₂.1)
 
 theorem U₁_le_pCoreI : blockU K₁ ≤ pCoreOf 2 I :=
-  (C1.blockU_le_blockQ c.blk₁.1).trans (le_sup_left.trans c.Q₀_le_pCoreI)
+  (H13.Ch4.G2Ru.blockU_le_blockQ c.blk₁.1).trans (le_sup_left.trans c.Q₀_le_pCoreI)
 
 theorem U₂_le_pCoreI : blockU K₂ ≤ pCoreOf 2 I :=
-  (C1.blockU_le_blockQ c.blk₂.1).trans (le_sup_right.trans c.Q₀_le_pCoreI)
+  (H13.Ch4.G2Ru.blockU_le_blockQ c.blk₂.1).trans (le_sup_right.trans c.Q₀_le_pCoreI)
 
 theorem Q_centralizes₁ {q : G} (hq : q ∈ pCoreOf 2 I) : ∀ u ∈ blockU K₁, q * u * q⁻¹ = u := by
   obtain ⟨α, hα, hαk, -⟩ := c.a5₁
@@ -155,7 +159,7 @@ theorem Q_centralizes₁ {q : G} (hq : q ∈ pCoreOf 2 I) : ∀ u ∈ blockU K�
   refine centralizes_blockU_of_comm_mem P
     (c.Q_le_R.trans c.R_le_normalizer₁ hq) ?_
   intro k hk
-  exact C1.blockU_le_blockQ c.blk₁.1 (c.comm_mem_blockU hq hk)
+  exact H13.Ch4.G2Ru.blockU_le_blockQ c.blk₁.1 (c.comm_mem_blockU hq hk)
 
 theorem exists_split_Q {q : G} (hq : q ∈ pCoreOf 2 I) :
     ∃ d ∈ dsub S K₁ K₂, ∃ u₁ ∈ blockU K₁, ∃ u₂ ∈ blockU K₂, q = d * (u₁ * u₂) := by
@@ -215,8 +219,8 @@ theorem pCoreOf_eq : pCoreOf 2 I = dsub S K₁ K₂ ⊔ pCoreOf 2 (K₁ ⊔ K₂
   refine le_antisymm (fun q hq => ?_) (sup_le c.dsub_le_pCore c.pCoreK_le_pCore)
   obtain ⟨d, hd, u₁, hu₁, u₂, hu₂, rfl⟩ := c.exists_split_Q hq
   exact mul_mem (Subgroup.mem_sup_left hd) (mul_mem (Subgroup.mem_sup_right
-    (c.pCoreK₁_le_pCoreK ((C1.blockU_le_blockQ c.blk₁.1) hu₁)))
-    (Subgroup.mem_sup_right (c.pCoreK₂_le_pCoreK ((C1.blockU_le_blockQ c.blk₂.1) hu₂))))
+    (c.pCoreK₁_le_pCoreK ((H13.Ch4.G2Ru.blockU_le_blockQ c.blk₁.1) hu₁)))
+    (Subgroup.mem_sup_right (c.pCoreK₂_le_pCoreK ((H13.Ch4.G2Ru.blockU_le_blockQ c.blk₂.1) hu₂))))
 
 end A5Cfg
 

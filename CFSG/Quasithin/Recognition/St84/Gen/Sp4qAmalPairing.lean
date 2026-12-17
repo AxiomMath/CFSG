@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.F1Hyp
 
 import CFSG.Quasithin.Recognition.St84.Gen.Sp4qAmalLocal
 import CFSG.Quasithin.Recognition.St84.Gen.SL2Semilinear
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -27,36 +28,6 @@ private lemma sp4RadMat_mulVec_second_of_upper {F : Type*} [Field F] {M : SL(2, 
     ((sp4RadMat M).mulVec v) 1 = μ ^ 2 * v 1 := by
   rw [sp4RadMat_mulVec]
   simp [h10, h00, h2]
-
-private lemma exists_unit_ne_one (hf : 2 ≤ f) :
-    ∃ lam : (GaloisField 2 f)ˣ, lam ≠ 1 := by
-  classical
-  let F := GaloisField 2 f
-  let : Fintype F := Fintype.ofFinite F
-  have hcardF : Fintype.card F = 2 ^ f := by
-    rw [Fintype.card_eq_nat_card, GaloisField.card 2 f (by omega : f ≠ 0)]
-  have hf1 : 1 < f := Nat.lt_of_lt_of_le (by norm_num) hf
-  have hgt : 2 < Fintype.card F := by
-    rw [hcardF]
-    calc 2 = 2 ^ 1 := by norm_num
-      _ < 2 ^ f := Nat.pow_lt_pow_right (by norm_num) hf1
-  have hnot : ∃ x : F, x ∉ ({0, 1} : Finset F) := by
-    by_contra h
-    push Not at h
-    have hsub : (Finset.univ : Finset F) ⊆ ({0, 1} : Finset F) := by
-      intro x _
-      exact h x
-    have hle := Finset.card_le_card hsub
-    have hpair : ({0, 1} : Finset F).card ≤ 2 := by simp
-    have hle' : Fintype.card F ≤ 2 := by simpa using hle
-    omega
-  obtain ⟨x, hx⟩ := hnot
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
-  refine ⟨Units.mk0 x hx.1, ?_⟩
-  intro h
-  apply hx.2
-  have hval := congrArg Units.val h
-  simpa using hval
 
 private lemma second_coord_eq_zero_of_mem_inf (hH : Hyp111 L1 L2 S)
     (hD : Sp4qLocalData L1 L2 S f) (c : Sp4VertexCoord L1 S (GaloisField 2 f))
@@ -97,7 +68,7 @@ private lemma exists_blockZ_right_datum (hf : 2 ≤ f) (hH : Hyp111 L1 L2 S)
         !![lam, r; 0, lam⁻¹] ∧
       (∀ w : ↥(blockZ L2), (b : G) * (w : G) * (b : G)⁻¹ ∈ pCoreOf 2 L1) := by
   classical
-  obtain ⟨nu, hnu1⟩ := exists_unit_ne_one (f := f) hf
+  obtain ⟨nu, hnu1⟩ := ggKGCent_exists_units_ne_one (f := f) hf
   obtain ⟨b, hbN, r, hbα⟩ := c₁.exists_mem_normalizer (hD.le_left hH) nu
   let lam : GaloisField 2 f := (nu : GaloisField 2 f)
   have hlam1 : lam ≠ 1 := by

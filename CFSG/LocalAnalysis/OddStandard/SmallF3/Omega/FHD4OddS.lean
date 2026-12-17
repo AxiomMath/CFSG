@@ -19,7 +19,7 @@ local notation "Q₄" => quadPlus 4 (GaloisField 3 1)
 theorem fh_simFamO_neg_one_one : FHSimFamO (-1) 1 := by
   intro a hsim ha2 β hodd hβ
   have hK : Nat.card 𝔽₃ = 3 :=
-    CFSG.ClassicalInvolution.ModelFacts.TG3.natCard_galoisField_three
+    Q3Z.natCard_galoisField_three
   obtain ⟨-, h2⟩ := three_eq_zero_two_ne_zero_of_card_eq_three hK
   have haa : a * a = 1 := LinearEquiv.ext fun v => by
     rw [mul_apply_eq_comp, ha2, one_smul]

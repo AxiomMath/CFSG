@@ -14,15 +14,6 @@ open Subgroup CFSG.RankThree.Literature.FSmith
 variable {C C' : Type} [Group C] [Group C'] {Q : Subgroup C} {Q' : Subgroup C'}
   [hQn : Q.Normal] [hQn' : Q'.Normal]
 
-private lemma mulEquiv_symm_mem_center {G H : Type*} [Group G] [Group H]
-    (φ : G ≃* H) {c : H} (hc : c ∈ Subgroup.center H) :
-    φ.symm c ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff] at hc ⊢
-  intro x
-  apply φ.injective
-  simp only [map_mul, MulEquiv.apply_symm_apply]
-  exact hc (φ x)
-
 theorem exists_conj_compat [Finite Q'] (hE' : IsExtraspecialPGroup 2 Q') (φ₀ : ↥Q ≃* ↥Q')
     (l : C) (l' : C')
     (h : ∀ x : ↥Q, φ₀ (conjAut hQn l x) * (conjAut hQn' l' (φ₀ x))⁻¹ ∈ Subgroup.center ↥Q') :
@@ -65,7 +56,7 @@ theorem exists_conj_compat' [Finite Q] (hE : IsExtraspecialPGroup 2 Q) (φ₀ : 
     have hx := h x
     have hc : φ₀.symm (φ₀ (conjAut hQn l x) *
         (conjAut hQn' l' (φ₀ x))⁻¹) ∈ Subgroup.center ↥Q :=
-      mulEquiv_symm_mem_center φ₀ hx
+      symm_mem_center_of_mulEquiv φ₀ hx
     simpa [μ₁, ν₁, MulEquiv.trans_apply] using hc
   have hγ₁ : ∀ y : ↥Q, γ₁ y * y⁻¹ ∈ Subgroup.center ↥Q := by
     intro y

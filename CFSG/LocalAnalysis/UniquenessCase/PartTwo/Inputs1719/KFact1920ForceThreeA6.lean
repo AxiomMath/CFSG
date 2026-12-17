@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.Defs
 import CFSG.RankThree.PartTwo.Sec19.Item19Res4ProofTripleA6
 import CFSG.GF2Type.Smith1979W3.CaseD.Jordan
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -62,7 +63,7 @@ theorem exists_noncommute_three_of_isA6ModZ3 {X : Type} [Group X] [Finite X]
   have hπ_surj : Function.Surjective π :=
     e.surjective.comp (QuotientGroup.mk'_surjective (N := Z))
   have hcardX : Nat.card X = 1080 := card_eq_of_isTripleA6 htriple
-  have hcardA : Nat.card A = 360 := card_alternatingGroup_six'
+  have hcardA : Nat.card A = 360 := CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hker_eq : π.ker = Z := by
     ext x
     constructor

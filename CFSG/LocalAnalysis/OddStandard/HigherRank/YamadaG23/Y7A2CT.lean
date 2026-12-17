@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7A1ModC
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,23 +12,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-omit [Finite G] in
-private lemma y7a_t_commutator_inv {t m : G} (ht : t * t = 1) :
-    t * ⁅m, t⁆ * t⁻¹ = ⁅m, t⁆⁻¹ := by
-  have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  have h1 : t * ⁅m, t⁆ * t⁻¹ = t * m * t * m⁻¹ := by
-    calc t * ⁅m, t⁆ * t⁻¹
-        = t * (m * t * m⁻¹ * t⁻¹) * t⁻¹ := by rw [commutatorElement_def]
-      _ = t * (m * t * m⁻¹ * t) * t := by rw [htinv]
-      _ = t * m * t * m⁻¹ := by
-            calc t * (m * t * m⁻¹ * t) * t
-                = t * m * t * m⁻¹ * (t * t) := by group
-              _ = t * m * t * m⁻¹ := by rw [ht, mul_one]
-  rw [h1]
-  calc t * m * t * m⁻¹ = t⁻¹ * m * t⁻¹ * m⁻¹ := by rw [htinv]
-    _ = (m * t * m⁻¹ * t)⁻¹ := by group
-    _ = ⁅m, t⁆⁻¹ := by rw [commutatorElement_def, htinv]
 
 theorem y7a_comm_t_mem (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5)
     {X Y : Subgroup G} (hXA : X ≤ c.s.fr.A)
@@ -59,7 +43,7 @@ theorem y7a_comm_t_mem (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts
     rw [haeq']
     exact (hxw.mul_right hxv.inv_right).symm.eq)
   have htw : c.s.t * ⁅m, c.s.t⁆ * c.s.t⁻¹ = ⁅m, c.s.t⁆⁻¹ :=
-    y7a_t_commutator_inv (y7a_t_sq h)
+    seven_eight_core_pre_inv_commutator_self (y7a_t_sq h)
   have hta : c.s.t * a * c.s.t⁻¹ = a := by
     have hcomm := s3_comm_t_of_mem_A c.s ha
     rw [← hcomm]

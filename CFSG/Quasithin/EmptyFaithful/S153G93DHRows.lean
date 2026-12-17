@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.HSzNPrime
 public import CFSG.Quasithin.Background.HMathieuFacts
 public import CFSG.RankThree.CentralLiftU.UnitaryThreeEven
 public import CFSG.CharacterTheory.Burnside
+import CFSG.Shared.Quasithin.EmptyFaithful.S153G93DCtx
 
 public section
 
@@ -26,16 +27,6 @@ theorem conj_mem (h : Ctx1 W G₀ K a S z) {y : MulAut W} (hy : y ∈ G₀) {l :
   · have e : k * a * l * (k * a)⁻¹ = k * (a * l * a⁻¹) * k⁻¹ := by group
     rw [e]
     exact K.mul_mem (K.mul_mem hk (h.aN l hl)) (K.inv_mem hk)
-
-theorem G₀_le_normalizer (h : Ctx1 W G₀ K a S z) :
-    G₀ ≤ Subgroup.normalizer (K : Set (MulAut W)) := fun y hy => by
-  rw [Subgroup.mem_normalizer_iff]
-  intro l
-  refine ⟨fun hl => conj_mem h hy hl, fun hl => ?_⟩
-  have h1 := conj_mem h (G₀.inv_mem hy) hl
-  have e : y⁻¹ * (y * l * y⁻¹) * (y⁻¹)⁻¹ = l := by group
-  rw [e] at h1
-  exact h1
 
 theorem mParam_G₀_le_two (h : Ctx1 W G₀ K a S z) : E3.mParam G₀ ≤ 2 :=
   mParam_le_two h.a_mem h.a1 h.a2 h.rk
@@ -76,21 +67,21 @@ theorem oneSU3_holds : OneSU3 := by
   obtain ⟨m, hm⟩ := hm
   rcases Nat.lt_or_ge m 2 with hm2 | hm2
   · exact false_of_su3_lt_two h hm hm2
-  · have hM := (CFSG.Quasithin.H.H2_SU3 hm2 hm h.K_le (G₀_le_normalizer h)).1
+  · have hM := (CFSG.Quasithin.H.H2_SU3 hm2 hm h.K_le (SL2N.le_normalizer_of_ctx1 h)).1
     have hle := mParam_G₀_le_two h
     omega
 
 theorem oneSz_holds : OneSz := by
   intro W _ _ G₀ K S a z h hf
   obtain ⟨f, hf⟩ := hf
-  obtain ⟨h2f, h3f⟩ := CFSG.Quasithin.H.H3_Sz_mParam hf h.K_le (G₀_le_normalizer h)
+  obtain ⟨h2f, h3f⟩ := CFSG.Quasithin.H.H3_Sz_mParam hf h.K_le (SL2N.le_normalizer_of_ctx1 h)
   have hle := mParam_G₀_le_two h
   omega
 
 theorem oneM22Code_holds :
     OneM22Code := by
   intro W _ _ G₀ K S a z h hK
-  have h3 := CFSG.Quasithin.H.Mathieu.code22_mParam ⟨h.K_le, G₀_le_normalizer h⟩ hK
+  have h3 := CFSG.Quasithin.H.Mathieu.code22_mParam ⟨h.K_le, SL2N.le_normalizer_of_ctx1 h⟩ hK
   have hle := mParam_G₀_le_two h
   omega
 

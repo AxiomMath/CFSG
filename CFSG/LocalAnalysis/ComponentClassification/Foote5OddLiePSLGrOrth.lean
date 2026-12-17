@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLiePSLGrSp
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLOrth
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -11,16 +12,6 @@ open CFSG Subgroup Matrix CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.ComponentClassification.Burgoyne.PSL
 
 variable {n : ℕ} {K : Type} [Field K]
-
-theorem conj_mem_commutator_self {G : Type*} [Group G] {I : Subgroup G} {H X : G} (hH : H ∈ I)
-    (hX : X ∈ ⁅I, I⁆) : H * X * H⁻¹ ∈ ⁅I, I⁆ := by
-  have hle : I.map (MulAut.conj H).toMonoidHom ≤ I := by
-    rintro _ ⟨Y, hY, rfl⟩
-    exact mul_mem (mul_mem hH hY) (inv_mem hH)
-  have h1 : (⁅I, I⁆).map (MulAut.conj H).toMonoidHom ≤ ⁅I, I⁆ := by
-    rw [map_commutator]
-    exact commutator_mono hle hle
-  exact h1 ⟨X, hX, rfl⟩
 
 variable [Finite K]
 
@@ -88,7 +79,7 @@ theorem eq_one_orth_data (hK : ringChar K ≠ 2) (hn : 3 ≤ n)
     apply Subgroup.map_injective SpecialLinearGroup.toGL_injective
     rw [map_commutator, hmapΩ, hperf]
   intro r hr
-  have hodd := odd_orderOf_of_mem hRodd hr
+  have hodd := SectionRank.OddCover.odd_orderOf_of_mem hRodd hr
   have hfix : ∀ g ∈ ΩS, r (proj n K g) = proj n K g := fun g hg =>
     fix_of_le_iSup (fun i g hg => fix_of_component hinj (graphLiftAut A)
       (conjAut_mul_dualAut_proj A) (hcomp i) hRodd hRi hRc hr hg) (hΩsup hg)

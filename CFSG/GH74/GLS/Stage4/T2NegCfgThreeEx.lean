@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage4.T2NegCfgThreeDefs
 public import CFSG.GH74.GLS.Stage4.T2FourBuild
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -195,8 +196,8 @@ theorem negSkel_exists {G : Type} [Group G] [Finite G] {Gs : Type} [Group Gs] {q
   have htt : t * t = 1 := hRem.sq
   have hodd₁ : Odd (Nat.card F₁) := by rw [hSet.card₁]; exact hSet.odd₁
   have hodd₂ : Odd (Nat.card F₂) := by rw [hSet.card₂]; exact hSet.odd₂
-  have h2₁ : (2 : F₁) ≠ 0 := two_ne_zero_of_odd_card hodd₁
-  have h2₂ : (2 : F₂) ≠ 0 := two_ne_zero_of_odd_card hodd₂
+  have h2₁ : (2 : F₁) ≠ 0 := two_ne_zero_of_odd_card' hodd₁
+  have h2₂ : (2 : F₂) ≠ 0 := two_ne_zero_of_odd_card' hodd₂
   obtain ⟨e₁, g₁, hns₁, hact₁⟩ := hRem.diag₁
   obtain ⟨e₂, g₂, hns₂, hact₂⟩ := hRem.diag₂
   obtain ⟨φ₁, hinj₁, hrange₁, hneg₁, hτ₁, hsq₁⟩ :=

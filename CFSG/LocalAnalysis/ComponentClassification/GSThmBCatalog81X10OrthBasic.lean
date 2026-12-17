@@ -2,6 +2,10 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Open.StatedAPI
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -28,18 +32,11 @@ namespace E8Triple
 
 variable {G H : Type*} [Group G] [Group H] {u v w : G}
 
-theorem sq_of_comm {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
-    a * b * (a * b) = 1 := by
-  calc a * b * (a * b) = a * (b * a) * b := by group
-    _ = a * (a * b) * b := by rw [hab]
-    _ = (a * a) * (b * b) := by group
-    _ = 1 := by rw [ha, hb, one_mul]
+theorem sq_uv (h : E8Triple u v w) : u * v * (u * v) = 1 := mul_mul_self_eq_one h.sq_u h.sq_v h.comm_uv
 
-theorem sq_uv (h : E8Triple u v w) : u * v * (u * v) = 1 := sq_of_comm h.sq_u h.sq_v h.comm_uv
+theorem sq_uw (h : E8Triple u v w) : u * w * (u * w) = 1 := mul_mul_self_eq_one h.sq_u h.sq_w h.comm_uw
 
-theorem sq_uw (h : E8Triple u v w) : u * w * (u * w) = 1 := sq_of_comm h.sq_u h.sq_w h.comm_uw
-
-theorem sq_vw (h : E8Triple u v w) : v * w * (v * w) = 1 := sq_of_comm h.sq_v h.sq_w h.comm_vw
+theorem sq_vw (h : E8Triple u v w) : v * w * (v * w) = 1 := mul_mul_self_eq_one h.sq_v h.sq_w h.comm_vw
 
 theorem comm_uv_w (h : E8Triple u v w) : u * v * w = w * (u * v) := by
   calc u * v * w = u * (v * w) := by group
@@ -49,7 +46,7 @@ theorem comm_uv_w (h : E8Triple u v w) : u * v * w = w * (u * v) := by
     _ = w * (u * v) := by group
 
 theorem sq_uvw (h : E8Triple u v w) : u * v * w * (u * v * w) = 1 :=
-  sq_of_comm h.sq_uv h.sq_w h.comm_uv_w
+  mul_mul_self_eq_one h.sq_uv h.sq_w h.comm_uv_w
 
 theorem map (h : E8Triple u v w) (φ : G →* H) (hφ : ∀ g, g * g = 1 → φ g = 1 → g = 1) :
     E8Triple (φ u) (φ v) (φ w) where
@@ -73,33 +70,6 @@ theorem map_injective (h : E8Triple u v w) (φ : G →* H) (hφ : Function.Injec
 
 end E8Triple
 
-theorem eq_of_isCyclic {C : Type*} [Group C] [Finite C] [IsCyclic C] {a b : C}
-    (ha : a * a = 1) (hb : b * b = 1) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  classical
-  have : Fintype C := Fintype.ofFinite C
-  by_contra hab
-  have hle := IsCyclic.card_pow_eq_one_le (α := C) (n := 2) (by norm_num)
-  have hsub : ({1, a, b} : Finset C) ⊆ Finset.univ.filter (fun x : C => x ^ 2 = 1) := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    rw [Finset.mem_filter]
-    refine ⟨Finset.mem_univ _, ?_⟩
-    rcases hx with rfl | rfl | rfl
-    · exact one_pow 2
-    · rw [sq]
-      exact ha
-    · rw [sq]
-      exact hb
-  have h1 : (1 : C) ∉ ({a, b} : Finset C) := by
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨Ne.symm ha1, Ne.symm hb1⟩
-  have hcard : ({1, a, b} : Finset C).card = 3 := by
-    rw [Finset.card_insert_of_notMem h1, Finset.card_pair_eq_two_iff.mpr hab]
-  have h3 := Finset.card_le_card hsub
-  have h4 : (Finset.univ.filter (fun x : C => x ^ 2 = 1)).card ≤ 2 := by
-    convert hle
-  omega
-
 theorem false_of_cyclic_index_two {G : Type*} [Group G] {P₀ : Subgroup G} [Finite P₀] {y : G}
     (hy : y ∈ P₀) (hcard : Nat.card P₀ = 2 * orderOf y) {u v w : G} (hu : u ∈ P₀) (hv : v ∈ P₀)
     (hw : w ∈ P₀) (h : E8Triple u v w) : False := by
@@ -118,7 +88,7 @@ theorem false_of_cyclic_index_two {G : Type*} [Group G] {P₀ : Subgroup G} [Fin
   have hmul := fun a b => mul_mem_iff_of_index_two (H := C) hidx (a := a) (b := b)
   have huniq : ∀ a b : P₀, a ∈ C → b ∈ C → a * a = 1 → b * b = 1 → a ≠ 1 → b ≠ 1 → a = b := by
     intro a b ha hb ha2 hb2 ha1 hb1
-    have e := eq_of_isCyclic (C := C) (a := ⟨a, ha⟩) (b := ⟨b, hb⟩) (Subtype.ext ha2)
+    have e := eq_of_mul_self_eq_one_of_isCyclic (G := C) (a := ⟨a, ha⟩) (b := ⟨b, hb⟩) (Subtype.ext ha2)
       (Subtype.ext hb2) (fun h' => ha1 (congrArg Subtype.val h')) (fun h' => hb1
         (congrArg Subtype.val h'))
     exact congrArg Subtype.val e
@@ -163,52 +133,6 @@ section PSL
 
 variable {F : Type} [Field F]
 
-theorem det_eq_one_of_mem_statedSL {A : GL (Fin 2) F} (hA : A ∈ StatedSL 2 F) :
-    (A : Matrix (Fin 2) (Fin 2) F).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hA
-
-theorem eq_one_or_neg_one_of_sq (h2 : (2 : F) ≠ 0) {A : Matrix (Fin 2) (Fin 2) F}
-    (hdet : A.det = 1) (hA : A * A = 1) : A = 1 ∨ A = -1 := by
-  have e : ∀ i j, (A * A) i j = (1 : Matrix (Fin 2) (Fin 2) F) i j := fun i j => by rw [hA]
-  have e00 := e 0 0
-  have e01 := e 0 1
-  have e10 := e 1 0
-  have e11 := e 1 1
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_eq,
-    Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by decide),
-    Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide)] at e00 e01 e10 e11
-  rw [Matrix.det_fin_two] at hdet
-  have htr : A 0 0 + A 1 1 ≠ 0 := by
-    intro h0
-    have h11 : A 1 1 = -A 0 0 := by linear_combination h0
-    rw [h11] at hdet e11
-    have : (2 : F) = 0 := by linear_combination -hdet - e00
-    exact h2 this
-  have hb : A 0 1 = 0 := by
-    have : A 0 1 * (A 0 0 + A 1 1) = 0 := by linear_combination e01
-    exact (mul_eq_zero.1 this).resolve_right htr
-  have hc : A 1 0 = 0 := by
-    have : A 1 0 * (A 0 0 + A 1 1) = 0 := by linear_combination e10
-    exact (mul_eq_zero.1 this).resolve_right htr
-  have e00' : A 0 0 * A 0 0 = 1 := by rw [hb, zero_mul, add_zero] at e00; exact e00
-  have hdet' : A 0 0 * A 1 1 = 1 := by rw [hb, zero_mul, sub_zero] at hdet; exact hdet
-  have ha : A 0 0 = 1 ∨ A 0 0 = -1 := by
-    have : (A 0 0 - 1) * (A 0 0 + 1) = 0 := by linear_combination e00'
-    rcases mul_eq_zero.1 this with h | h
-    · left
-      linear_combination h
-    · right
-      linear_combination h
-  rcases ha with ha | ha
-  · left
-    have hd : A 1 1 = 1 := by rw [ha, one_mul] at hdet'; exact hdet'
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [ha, hb, hc, hd]
-  · right
-    have hd : A 1 1 = -1 := by linear_combination -hdet' + (A 1 1) * ha
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [ha, hb, hc, hd]
-
 theorem sq_eq_neg_one_of_statedProj (h2 : (2 : F) ≠ 0) (X : StatedSL 2 F)
     (hX2 : (QuotientGroup.mk X : StatedProj (StatedSL 2 F)) *
       (QuotientGroup.mk X : StatedProj (StatedSL 2 F)) = 1)
@@ -216,7 +140,7 @@ theorem sq_eq_neg_one_of_statedProj (h2 : (2 : F) ≠ 0) (X : StatedSL 2 F)
     ((X : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) * (X : GL (Fin 2) F) = -1 := by
   rw [← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff, mem_subgroupOf] at hX2
   obtain ⟨c, hc⟩ := hX2
-  have hdet := det_eq_one_of_mem_statedSL X.2
+  have hdet := HardMathSupport.Solomon.LocalBalance.Lemma26Ns.wp1_det_eq_one_of_mem X.2
   have hcm : ((X : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) * (X : GL (Fin 2) F) =
       (c : F) • (1 : Matrix (Fin 2) (Fin 2) F) := by
     have e := congrArg Units.val hc
@@ -303,8 +227,8 @@ theorem false_of_statedProjSL (h2 : (2 : F) ≠ 0) {x y z : StatedProj (StatedSL
       _ = -((A * A) * (B * B) * (C * C)) := by simp only [Matrix.mul_assoc]
       _ = 1 := by rw [hAA, hBB, hCC]; simp
   have hdet : (A * B * C).det = 1 := by
-    rw [Matrix.det_mul, Matrix.det_mul, hA, hB, hC, det_eq_one_of_mem_statedSL X.2,
-      det_eq_one_of_mem_statedSL Y.2, det_eq_one_of_mem_statedSL Z.2, one_mul, one_mul]
+    rw [Matrix.det_mul, Matrix.det_mul, hA, hB, hC, HardMathSupport.Solomon.LocalBalance.Lemma26Ns.wp1_det_eq_one_of_mem X.2,
+      HardMathSupport.Solomon.LocalBalance.Lemma26Ns.wp1_det_eq_one_of_mem Y.2, HardMathSupport.Solomon.LocalBalance.Lemma26Ns.wp1_det_eq_one_of_mem Z.2, one_mul, one_mul]
   apply h.ne_uvw
   rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff, mem_subgroupOf]
   have hval : (((X * Y * Z : StatedSL 2 F) : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =

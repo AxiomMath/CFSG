@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsL2Eight
 public import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsL2Glue
 public import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsNN
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6D61
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_3
 
 public noncomputable section
 
@@ -102,11 +103,11 @@ theorem inner_autOrderIn_le_three {K B : Subgroup X}
   set A : Subgroup X := B ⊓ N with hA
   have hAB : A ≤ B := inf_le_left
   have hAN : A ≤ N := inf_le_right
-  have hAel : IsElemAbelian 3 A := elem_mono hBel hAB
+  have hAel : IsElemAbelian 3 A := IsElemAbelian.mono hBel hAB
   let θ : ↥N →* MulAut ↥K := K.normalizerMonoidHom
   let Ā : Subgroup (MulAut ↥K) := (A.subgroupOf N).map θ
   have hĀel : IsElemAbelian 3 Ā :=
-    CFSG.SectionRank.isElemAbelian_map (i271_isElemAbelian_subgroupOf N hAel) θ
+    CFSG.SectionRank.isElemAbelian_map (RankThree.PartTwo.Sec4.Item434SporE81.isElemAbelian_subgroupOf N hAel) θ
   have hker : θ.ker = (Subgroup.centralizer (K : Set X)).subgroupOf N :=
     Subgroup.normalizerMonoidHom_ker (H := K)
   have hcardĀ : Nat.card Ā = autOrderIn B K := by

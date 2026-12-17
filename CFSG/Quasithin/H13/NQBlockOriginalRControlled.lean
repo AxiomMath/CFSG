@@ -7,6 +7,12 @@ public import CFSG.Quasithin.H13.NQCoreRadicalEscape
 public import CFSG.Quasithin.H13.NQBlockFiveModelRigidity
 public import CFSG.Quasithin.H13.NQBlockCharNormalizerEscape
 public import CFSG.Quasithin.H13.QRCThreeFreeRankOneStep
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
 
 public section
 
@@ -61,19 +67,19 @@ theorem three_le_pRank_R {T L M : Subgroup G} (h : QTNQ T L M)
   have hKVK : K ≤ normalizer (VK : Set G) := by
     intro k hk
     have hkΩ : k ∈ normalizer (Ω : Set G) :=
-      mem_normalizer_of_conj_mem (hKΩ k hk) fun w hw => by
+      mem_normalizer_of_both (hKΩ k hk) fun w hw => by
         have := hKΩ k⁻¹ (K.inv_mem hk) w hw
         rwa [inv_inv] at this
     have hkC : k ∈ normalizer (centralizer (R : Set G) : Set G) :=
-      mem_normalizer_of_conj_mem (fun c hc => conj_mem_centralizer_of_normalizer (hKR hk) hc)
+      mem_normalizer_of_both (fun c hc => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hKR hk) hc)
         fun c hc => by
-          have := conj_mem_centralizer_of_normalizer (hKR (K.inv_mem hk)) hc
+          have := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hKR (K.inv_mem hk)) hc
           rwa [inv_inv] at this
-    exact mem_normalizer_commutator (mem_normalizer_inf hkΩ hkC) (le_normalizer hk)
+    exact mem_normalizer_commutator_of_mem (mem_normalizer_inf_of_mem hkΩ hkC) (le_normalizer hk)
   set φ : ↥K →* MulAut ↥VK := VK.normalizerMonoidHom.comp (Subgroup.inclusion hKVK) with hφdef
   have hker : φ.ker = CFSG.pCore 2 ↥K := by
     ext k
-    rw [MonoidHom.mem_ker, mem_pCore_iff_mem_pCoreOf, ← hKC]
+    rw [MonoidHom.mem_ker, szN4_mem_pCore_iff, ← hKC]
     constructor
     · intro h1
       refine mem_inf.mpr ⟨k.2, mem_centralizer_iff.mpr fun v hv => ?_⟩
@@ -110,7 +116,7 @@ theorem three_le_pRank_R {T L M : Subgroup G} (h : QTNQ T L M)
     CFSG.IsElementaryAbelian.subgroupOf hVKR
   have hcardsub : Nat.card ↥(VK.subgroupOf R) = 2 ^ k := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVKR).toEquiv, hk]
-  exact hk3.trans (CFSG.LieType.SteinbergBR.le_pRank_of_card one_lt_two _ hsub hcardsub)
+  exact hk3.trans (RankThree.PartOne.le_pRank_of_elementaryAbelian one_lt_two _ hsub hcardsub)
 
 omit [Finite G] in
 theorem normalizer_le_normalizer_omegaOneCenter {R : Subgroup G} (J : Subgroup ↥R) :
@@ -120,10 +126,10 @@ theorem normalizer_le_normalizer_omegaOneCenter {R : Subgroup G} (J : Subgroup �
       ∀ z ∈ (CFSG.omegaOneCenter J).map R.subtype, g * z * g⁻¹ ∈
         (CFSG.omegaOneCenter J).map R.subtype := by
     rintro g hg _ ⟨y, hy, rfl⟩
-    obtain ⟨hyJ, hyc, hy2⟩ := mem_omegaOneCenter_iff'.mp hy
+    obtain ⟨hyJ, hyc, hy2⟩ := QRC.mem_omegaOneCenter_iff.mp hy
     obtain ⟨y', hy'J, hy'e⟩ := (mem_normalizer_iff.mp hg _).mp (mem_map_of_mem R.subtype hyJ)
     have hy'e' : (y' : G) = g * y * g⁻¹ := hy'e
-    refine ⟨y', mem_omegaOneCenter_iff'.mpr ⟨hy'J, fun x hx => ?_, ?_⟩, hy'e⟩
+    refine ⟨y', QRC.mem_omegaOneCenter_iff.mpr ⟨hy'J, fun x hx => ?_, ?_⟩, hy'e⟩
     · obtain ⟨x', hx'J, hx'e⟩ := (mem_normalizer_iff''.mp hg _).mp (mem_map_of_mem R.subtype hx)
       have hx'e' : (x' : G) = g⁻¹ * x * g := hx'e
       apply Subtype.ext
@@ -142,19 +148,8 @@ theorem normalizer_le_normalizer_omegaOneCenter {R : Subgroup G} (J : Subgroup �
       change g * (y : G) ^ 2 * g⁻¹ = 1
       rw [this, mul_one, mul_inv_cancel]
   intro g hg
-  refine mem_normalizer_of_conj_mem (hfwd g hg) fun z hz => ?_
+  refine mem_normalizer_of_both (hfwd g hg) fun z hz => ?_
   have := hfwd g⁻¹ (inv_mem hg) z hz
-  rwa [inv_inv] at this
-
-omit [Finite G] in
-theorem le_normalizer_map_of_normal {V : Subgroup G} {D : Subgroup ↥V} (hD : D.Normal) :
-    V ≤ normalizer (D.map V.subtype : Set G) := by
-  have hfwd : ∀ v ∈ V, ∀ z ∈ D.map V.subtype, v * z * v⁻¹ ∈ D.map V.subtype := by
-    rintro v hv _ ⟨d, hd, rfl⟩
-    exact ⟨⟨v, hv⟩ * d * ⟨v, hv⟩⁻¹, hD.conj_mem d hd ⟨v, hv⟩, rfl⟩
-  intro v hv
-  refine mem_normalizer_of_conj_mem (hfwd v hv) fun z hz => ?_
-  have := hfwd v⁻¹ (inv_mem hv) z hz
   rwa [inv_inv] at this
 
 theorem originalRControlledThompson_of
@@ -204,7 +199,7 @@ theorem originalRControlledThompson_of
     CFSG.Quasithin.SteinbergBK.higher_elementary_thompson_intersections_and_central_involutions
       (S := ↥R) hR2
   have hcharT : ∀ C : Subgroup ↥R, C.Characteristic → T ≤ normalizer (C.map R.subtype : Set G) :=
-    fun C _ => hTR.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic C)
+    fun C _ => hTR.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map C)
   by_cases hJQ : nqHigherThompson R 0 ≤ Q
   ·
     refine ⟨0, Nat.zero_le _, hctrl _ (map_subtype_le _) ?_ ?_ (hcharT _ (hchar 0).1)⟩
@@ -221,14 +216,14 @@ theorem originalRControlledThompson_of
           (S := ↥R') hR'2
       set e := Subgroup.subgroupOfEquivOfLe hQR with hedef
       have : ((CFSG.higherElemThompson (↥R') 0).map e.toMonoidHom).Characteristic :=
-        characteristic_map_mulEquiv e (hchar' 0).1
+        characteristic_map_equiv e (hchar' 0).1
       have hJeq : ((CFSG.higherElemThompson (↥R') 0).map e.toMonoidHom).map Q.subtype =
           nqHigherThompson R 0 := by
         rw [nqHigherThompson, ← heq, Subgroup.map_map, Subgroup.map_map]
         rfl
       rw [← hJeq]
       exact (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 V).trans
-        (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+        (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   ·
     obtain ⟨A, hA, hAQ⟩ : ∃ A ∈ CFSG.higherElemThompsonFamily (↥R) 0, ¬ A.map R.subtype ≤ Q := by
       by_contra hall
@@ -252,8 +247,8 @@ theorem originalRControlledThompson_of
       (MulEquiv.subgroupCongr hScoe).trans (Subgroup.subgroupOfEquivOfLe hRV) with he'def
     have he' : ∀ x : ↥(S : Subgroup ↥V), ((e' x : ↥R) : G) = ((x : ↥V) : G) := fun _ => rfl
     have hcharV : IsCharacteristicP 2 ↥V :=
-      QuasithinUnique.EscapingLocal.isCharacteristicP_of_charTwo hVc
-    have hmS : CFSG.pRank 2 ↥(S : Subgroup ↥V) = CFSG.pRank 2 ↥R := pRank_mulEquiv e' 2
+      Ch3E213M.isCharacteristicP_of_charTwo hVc
+    have hmS : CFSG.pRank 2 ↥(S : Subgroup ↥V) = CFSG.pRank 2 ↥R := AGLEmbeddingD2.Tits.OrdinaryProofs.pRank_congr_transport e' 2
     set A'' : Subgroup ↥V := A'.subgroupOf V with hA''def
     have hA'V : A' ≤ V := hA'R.trans hRV
     have hA''el : CFSG.IsElementaryAbelian 2 ↥A'' := CFSG.IsElementaryAbelian.subgroupOf hA'V
@@ -262,7 +257,7 @@ theorem originalRControlledThompson_of
         Subgroup.card_map_of_injective R.subtype_injective, hAcard, Nat.sub_zero]
     have hpc : CFSG.pCore 2 ↥V = Q.subgroupOf V := by
       ext v
-      rw [Subgroup.mem_subgroupOf, hQdef, ← mem_pCore_iff_mem_pCoreOf]
+      rw [Subgroup.mem_subgroupOf, hQdef, ← szN4_mem_pCore_iff]
     have hA''Q : (A'' ⊓ CFSG.pCore 2 ↥V).relIndex A'' = 2 := by
       have e1 : A'' ⊓ CFSG.pCore 2 ↥V = (A' ⊓ Q).subgroupOf V := by
         rw [hpc]
@@ -275,11 +270,11 @@ theorem originalRControlledThompson_of
       have hNC : closure {g | ∃ v ∈ V, ∃ a ∈ A', g = v * a * v⁻¹} ≤ N'.map V.subtype := by
         rw [closure_le]
         rintro _ ⟨v, hv, a, ha, rfl⟩
-        refine ⟨⟨v, hv⟩ * ⟨a, hA'V ha⟩ * ⟨v, hv⟩⁻¹, mem_sup_left ?_, rfl⟩
+        refine ⟨⟨v, hv⟩ * ⟨a, hA'V ha⟩ * ⟨v, hv⟩⁻¹, Subgroup.mem_sup_left ?_, rfl⟩
         exact (normalClosure_normal (s := (A'' : Set ↥V))).conj_mem _
           (subset_normalClosure (Subgroup.mem_subgroupOf.mpr ha)) _
       have hRN : R ≤ N'.map V.subtype := fun r hr =>
-        ⟨⟨r, hRV hr⟩, mem_sup_right (by rw [hScoe]; exact Subgroup.mem_subgroupOf.mpr hr), rfl⟩
+        ⟨⟨r, hRV hr⟩, Subgroup.mem_sup_right (by rw [hScoe]; exact Subgroup.mem_subgroupOf.mpr hr), rfl⟩
       have hVN : V ≤ N'.map V.subtype := sup_le (hgen.trans (sup_le hNC hRN)) hRN
       rw [eq_top_iff]
       intro v _
@@ -295,7 +290,7 @@ theorem originalRControlledThompson_of
       rfl
     have hVE1 : V ≤ normalizer (E1 : Set G) := by
       rw [← hE1eq]
-      exact le_normalizer_map_of_normal hDn
+      exact le_normalizer_map_subtype_of_normal hDn
     have hE1ne : E1 ≠ ⊥ := by
       intro h0
       apply (hlow 1 1 le_rfl (by omega)).2.2.2.2.2.2.2

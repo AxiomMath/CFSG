@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBJOmBlock
 public import CFSG.LocalAnalysis.StandardType.GGTBJTypeDDefs
 public import CFSG.LocalAnalysis.StandardType.GGTBJOmAutomizerAux
 public import CFSG.LocalAnalysis.StandardType.GGTBJOmOddSign
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -85,7 +86,7 @@ theorem TBJOmData.torusAut_top_nf [Fact p.Prime] (hp2 : p ≠ 2) (Δ : TBJOmData
   have hp : p.Prime := Fact.out
   have hneg : (-1 : ZMod p) ≠ 1 := by
     intro h
-    have h2 := coord_two_ne_zero hp hp2
+    have h2 := two_ne_zero_zmod hp hp2
     apply h2
     have h' := congrArg (fun x : ZMod p => x + 1) h
     simpa only [neg_add_cancel, ← two_mul, mul_one] using h'.symm

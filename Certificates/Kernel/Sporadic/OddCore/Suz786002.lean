@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSSuzOuter
 public import Certificates.Kernel.Sporadic.OddCore.Suz786002KS
 public import Certificates.Kernel.Sporadic.OddCore.Suz26681
 import CFSG.Certificates.Kernel.CentSubSound
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -26,12 +27,12 @@ theorem pt_mul {p q : Nat} {g h : Equiv.Perm (Fin 42)} (hp : Pt p g) (hq : Pt q 
     Pt (Suz786002.mul p q) (g * h) := by
   refine ⟨CFSG.KC.BfsPin.canonK_pcomp hp.1 hq.1, ?_⟩
   change TabRep (unpack 42 6 (pcomp 42 6 (mask 6) p q)) (g * h)
-  rw [← CFSG.KC.L34KSnd.comp_unpack' hp.1 hq.1]
+  rw [← KD.LQT.HO.comp_unp hp.1 hq.1]
   exact hp.2.comp hq.2
 
 theorem pt_one : Pt (pidn 42 6) 1 := by
   refine ⟨CFSG.KC.L34KSnd.canon_pidn hsz42, ?_⟩
-  rw [← CFSG.KC.L34KSnd.idTab_unpack' hsz42]
+  rw [← PEnum.idTab_unpack hsz42]
   exact TabRep.idTab
 
 theorem scan {i : Nat} (hi : i < SK0.cnt) :
@@ -40,7 +41,7 @@ theorem scan {i : Nat} (hi : i < SK0.cnt) :
   refine scanSl_spec (f := ptOK (pidn 42 6) RA RB (SuzSV 0)) hN (by decide) (fun s hs => ?_) i hi
   have h1 := scAll s hs
   unfold scSl at h1
-  simpa only [CFSG.KC.L34Scan.strictB_app] using h1
+  simpa only [CFSG.KS.PF.strictB_eqP] using h1
 
 section Perms
 
@@ -102,12 +103,12 @@ theorem roots_ok {j : Nat} (hj : j < 2) :
   have hr := pt_RP hj
   have hd := pt_DL
   have hk : rootOK DL (pidn 42 6) (RP j) = true := by
-    obtain ⟨h0, h1⟩ := CFSG.KC.L34KSnd.andB_iff.1 kRoot
+    obtain ⟨h0, h1⟩ := KC.SortTree.andB_true_iff.1 kRoot
     interval_cases j
     · exact h0
     · exact h1
   unfold rootOK at hk
-  obtain ⟨hc, h4⟩ := CFSG.KC.L34KSnd.andB_iff.1 hk
+  obtain ⟨hc, h4⟩ := KC.SortTree.andB_true_iff.1 hk
   refine ⟨((hr.2.comp hd.2).eq_iff (hd.2.comp hr.2)).1
     ((CFSG.KC.L34KSnd.commPt_iff hr.1 hd.1).1 hc), ?_⟩
   have hp := pt_mul (pt_mul hr hr) (pt_mul hr hr)
@@ -123,7 +124,7 @@ theorem exists_pt {y : Equiv.Perm (Fin 42)} (hy : y ∈ rho0.range) :
     exact ht
   obtain ⟨i, hi, rfl⟩ := exists_getElem!_of_mem ht'
   rw [size_pts] at hi
-  rw [pts_get' hi] at hrep
+  rw [KC.L34Inv.pts_get' hi] at hrep
   exact ⟨i, hi, SuzK0.pt_canon hi, hrep⟩
 
 theorem mem_suzD_of_mem_range {y : Equiv.Perm (Fin 42)} (hy : y ∈ rho0.range)
@@ -131,7 +132,7 @@ theorem mem_suzD_of_mem_range {y : Equiv.Perm (Fin 42)} (hy : y ∈ rho0.range)
   obtain ⟨i, hi, hx⟩ := exists_pt hy
   have hpt := scan hi
   unfold ptOK at hpt
-  obtain ⟨hcs, -⟩ := CFSG.KC.L34KSnd.andB_iff.1 hpt
+  obtain ⟨hcs, -⟩ := KC.SortTree.andB_true_iff.1 hpt
   obtain ⟨k, hk, hxk⟩ := centSubK_sound hx.1 (fun c hc' => (pt_RP hc').1) hcs fun c hc' =>
     ((hx.2.comp (pt_RP hc').2).eq_iff ((pt_RP hc').2.comp hx.2)).2 (hc c hc')
   obtain ⟨z, hz, hpz⟩ := pt_ZP hk
@@ -148,7 +149,7 @@ theorem not_comm_of_mem_coset {σ : Equiv.Perm (Fin 42)} (hσ : TabRep suzTabV0 
   have hsx := pt_mul ⟨SuzOut.sv_parts.2.1, hσ⟩ hx
   have hpt := scan hi
   unfold ptOK at hpt
-  obtain ⟨-, hoff⟩ := CFSG.KC.L34KSnd.andB_iff.1 hpt
+  obtain ⟨-, hoff⟩ := KC.SortTree.andB_true_iff.1 hpt
   unfold offK at hoff
   have hall : (allN 2 fun c => commPt 42 6 (pcomp 42 6 (mask 6) (SuzSV 0) (SK0.T i))
       (roots RA RB c)) = true :=

@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.GMS.S365CenterModel
 public import CFSG.Monster.GMS.S365
 public import CFSG.Monster.GMS.S4FamilyDefs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -56,13 +57,6 @@ theorem centralizer_inf_inf_eq_of_inKlein {x y c : G} (hc : InKlein x y c) :
   · rintro ⟨hx, hy⟩
     exact ⟨⟨hx, hy⟩, commute_of_inKlein hx hy hc⟩
 
-theorem conj_commute_iff (g k x : G) :
-    g * k * g⁻¹ * (g * x * g⁻¹) = g * x * g⁻¹ * (g * k * g⁻¹) ↔ k * x = x * k := by
-  have e1 : g * k * g⁻¹ * (g * x * g⁻¹) = g * (k * x) * g⁻¹ := by group
-  have e2 : g * x * g⁻¹ * (g * k * g⁻¹) = g * (x * k) * g⁻¹ := by group
-  rw [e1, e2]
-  exact conj_eq_conj_iff g _ _
-
 theorem centerIn_conj {x y t : G} (h : CenterIn x y t) (g : G) :
     CenterIn (g * x * g⁻¹) (g * y * g⁻¹) (g * t * g⁻¹) := by
   intro h' hh' hcen
@@ -80,7 +74,7 @@ theorem centerIn_conj {x y t : G} (h : CenterIn x y t) (g : G) :
     have e1 : g * k * g⁻¹ * (g * m * g⁻¹) = g * (k * m) * g⁻¹ := by group
     have e2 : g * m * g⁻¹ * (g * k * g⁻¹) = g * (m * k) * g⁻¹ := by group
     rw [e1, e2] at h1
-    exact (conj_eq_conj_iff g _ _).1 h1
+    exact (HardMathSupport.Dickson.I271.TabFi23.conj_eq_iff g _ _).1 h1
   obtain ⟨c, hc, hkc⟩ := mem_eightSet_iff.1 (h k ((hmem k).1 hh') hkcen)
   refine mem_eightSet_iff.2 ⟨g * c * g⁻¹, hc.conj g, ?_⟩
   rcases hkc with h1 | h1
@@ -159,7 +153,7 @@ theorem tripleCenter_of
   intro x b t hx hb ht ho h hh hcen
   have hl : IsLineTriple a x b := ⟨hx, hb.1, hb.2⟩
   have hK := S365.isKlein_of_isLineTriple hG.1.1 hl
-  have htt : t * t = 1 := mul_self_eq_one_of_orderOf ho
+  have htt : t * t = 1 := mul_self_of_orderOf_eq_two ho
   obtain ⟨htx', htb'⟩ := Subgroup.mem_inf.1 ht
   have htx : t * x = x * t := Subgroup.mem_centralizer_singleton_iff.1 htx'
   have htb : t * b = b * t := Subgroup.mem_centralizer_singleton_iff.1 htb'

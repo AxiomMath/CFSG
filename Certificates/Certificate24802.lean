@@ -23,8 +23,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG.EvenSporadicStandard.M22Std.OutCheck in
-theorem certificate24802 : uniqRepOK s0Tabs f1Tabs s0Reps = true :=
-  CertificateChecks.Batch24802.uniqRepOK_0
-
 end Certificates

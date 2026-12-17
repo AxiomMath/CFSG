@@ -102,7 +102,7 @@ theorem cen_iso_of (hc : Config G L t) (h3 : RuThreeFacts L) {r : G} (hrL : r �
           = (↑(tCen hc hrL) * c) * (c : CenG r ⧸ O)⁻¹ * (↑(tCen hc hrL))⁻¹ := by rw [hcomm]
         _ = 1 := by group
     obtain ⟨s, hsO, hs⟩ := exists_lift (tCen_mul_self hc hrL)
-      (fun n hn => odd_orderOf_of_mem_oddCore hn) hn
+      (fun n hn => OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore hn) hn
     refine ⟨⟨s⁻¹ * c, hs⟩, Subtype.ext ?_⟩
     rw [hΨ]
     have hs1 : (QuotientGroup.mk s : CenG r ⧸ O) = 1 := (QuotientGroup.eq_one_iff s).2 hsO

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBKGF2CoreNoCyclicIndexTwo
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBLSymplecticSmallCritical
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,21 +17,6 @@ open CFSG.SectionRank.Ccomm (ThompsonCritical)
 namespace SteinbergBK
 
 variable {G : Type*} [Group G]
-
-theorem eq_of_orderOf_eq_two_of_isCyclic_subgroup {X : Subgroup G} [Finite X] (hX : IsCyclic X)
-    {x y : G} (hx : x ∈ X) (hy : y ∈ X) (hx2 : orderOf x = 2) (hy2 : orderOf y = 2) : x = y :=
-  congrArg Subtype.val (eq_of_orderOf_eq_two_of_isCyclic (X := X) (u := ⟨x, hx⟩) (v := ⟨y, hy⟩)
-    (by rw [Subgroup.orderOf_mk]; exact hx2) (by rw [Subgroup.orderOf_mk]; exact hy2))
-
-theorem exists_orderOf_eq_two_of_ne_bot [Finite G] {X : Subgroup G} (hX : IsPGroup 2 X)
-    (hne : X ≠ ⊥) : ∃ x ∈ X, orderOf x = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := hX.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    exact hne (Subgroup.eq_bot_of_card_eq X (by rw [hn, pow_zero]))
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := X) 2 (by rw [hn]; exact dvd_pow_self 2 hn0)
-  exact ⟨x, x.2, by rw [Subgroup.orderOf_coe]; exact hx⟩
 
 theorem card_mulAut_mul_two_of_isCyclic {X : Type*} [Group X] [Finite X] [IsCyclic X] {k : ℕ}
     (hk : 1 ≤ k) (hX : Nat.card X = 2 ^ k) : Nat.card (MulAut X) * 2 = 2 ^ k := by
@@ -66,7 +55,7 @@ theorem involution_mem_centralizer_of_le_normalizer [Finite G] {X Y : Subgroup G
     intro h
     rw [h, card_bot] at hker
     omega
-  obtain ⟨a, ha, ha2⟩ := exists_orderOf_eq_two_of_ne_bot hkerY hkerne
+  obtain ⟨a, ha, ha2⟩ := ABGTheoremB.exists_orderOf_eq_two hkerY hkerne
   have haY : (a : G) = y := eq_of_orderOf_eq_two_of_isCyclic_subgroup hYc a.2 hy
     (by rw [Subgroup.orderOf_coe]; exact ha2) hy2
   rw [← haY, mem_centralizer_iff]
@@ -97,30 +86,6 @@ theorem nonempty_prod_mulEquiv_sup {H K : Subgroup G}
       (by rw [range_subtype, range_subtype])
   exact ⟨(MonoidHom.ofInjective hf).trans (MulEquiv.subgroupCongr hrange)⟩
 
-theorem normalizer_le_normalizer_map_of_characteristic {Q : Subgroup G} {Z₀ : Subgroup Q}
-    (hZ₀ : Z₀.Characteristic) :
-    normalizer (Q : Set G) ≤ normalizer ((Z₀.map Q.subtype : Subgroup G) : Set G) := by
-  intro g hg
-  let σ : MulAut Q := Q.normalizerMonoidHom ⟨g, hg⟩
-  have hσ : ∀ x : Q, ((σ x : Q) : G) = g * x * g⁻¹ := fun x =>
-    normalizerMonoidHom_apply_apply_coe _ _ _
-  have hfix : ∀ x : Q, σ x ∈ Z₀ ↔ x ∈ Z₀ := fun x => by
-    conv_rhs => rw [← hZ₀.fixed σ]
-    rfl
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨x₀, hx₀, rfl⟩
-    exact ⟨σ x₀, (hfix x₀).mpr hx₀, hσ x₀⟩
-  · rintro ⟨y₀, hy₀, hy⟩
-    have hxQ : x ∈ Q := by
-      have h1 : g * x * g⁻¹ ∈ Q := by rw [← hy]; exact y₀.2
-      exact ((mem_normalizer_iff.mp hg) x).mpr h1
-    refine ⟨⟨x, hxQ⟩, (hfix _).mp ?_, rfl⟩
-    have h2 : σ ⟨x, hxQ⟩ = y₀ := Subtype.ext (by rw [hσ]; exact hy.symm)
-    rw [h2]
-    exact hy₀
-
 theorem coe_mem_centralizer_map_iff {Q : Subgroup G} {Z₀ : Subgroup Q} (q : Q) :
     (q : G) ∈ centralizer ((Z₀.map Q.subtype : Subgroup G) : Set G) ↔
       q ∈ centralizer (Z₀ : Set Q) := by
@@ -133,7 +98,7 @@ theorem coe_mem_centralizer_map_iff {Q : Subgroup G} {Z₀ : Subgroup Q} (q : Q)
 
 end SteinbergBK
 
-open SteinbergBK
+open CFSG.LocalAnalysis.GorensteinLyons.SteinbergBK
 
 theorem gf2_critical_center_and_exponent_four_reduction
     {G : Type*} [Group G] [Finite G]
@@ -231,7 +196,7 @@ theorem gf2_critical_center_and_exponent_four_reduction
     · exact h
   have hZk : Nat.card Z = 2 ^ k := (Nat.card_congr eZ.toEquiv).symm.trans hk
   have hMNZ : M ≤ normalizer (Z : Set G) :=
-    hMNQ.le.trans (normalizer_le_normalizer_map_of_characteristic hZchar)
+    hMNQ.le.trans (normalizer_le_normalizer_map_subtype_of_char hZchar)
   have hconj_ord : ∀ g x : G, orderOf (g * x * g⁻¹) = orderOf x := fun g x => by
     simpa only [MulAut.conj_apply] using MulEquiv.orderOf_eq (MulAut.conj g) x
   have hNZM : normalizer (Z : Set G) ≤ M := by
@@ -305,7 +270,7 @@ theorem gf2_critical_center_and_exponent_four_reduction
       · rw [hEc, MonoidHom.map_zpowers, coe_subtype]
   ·
     set Y := conjugate Z g with hYdef
-    have hYmem : ∀ y, y ∈ Y ↔ g * y * g⁻¹ ∈ Z := fun y => mem_conjugate_iff_conj_mem
+    have hYmem : ∀ y, y ∈ Y ↔ g * y * g⁻¹ ∈ Z := fun y => GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv
     have hzgY : g⁻¹ * (z₀ : G) * g ∈ Y := inv_mul_mul_mem_conjugate hzZ
     have hzg2 : orderOf (g⁻¹ * (z₀ : G) * g) = 2 := by
       have h1 := hconj_ord g⁻¹ z₀
@@ -340,7 +305,7 @@ theorem gf2_critical_center_and_exponent_four_reduction
       by_cases hb : Z ⊓ Y = ⊥
       · exact Or.inr hb
       left
-      obtain ⟨y, hy, hy2⟩ := exists_orderOf_eq_two_of_ne_bot ((hQ2.to_le hZQ).to_le inf_le_left) hb
+      obtain ⟨y, hy, hy2⟩ := ABGTheoremB.exists_orderOf_eq_two ((hQ2.to_le hZQ).to_le inf_le_left) hb
       have h1 : y = z₀ := huniqZ y hy.1 hy2
       have h2 : y = g⁻¹ * z₀ * g := huniqY y hy.2 hy2
       have hgM : g ∈ M := by

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A5W1623Tw
 public import CFSG.Quasithin.H13.A5W1623End
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -33,10 +35,6 @@ theorem card_fixV_autOn [Finite G] {B W : Subgroup G} [IsMulCommutative ↥W]
     (hBW : B ≤ Subgroup.normalizer (W : Set G)) :
     Nat.card ↥(fixV (autOn B W)) = Nat.card ↥(W ⊓ Subgroup.centralizer (B : Set G)) :=
   CFSG.Quasithin.AutOn.card_fixV_autOn_eq hBW
-
-theorem card_fixV_map_conj {V : Type} [CommGroup V] (X : Subgroup (MulAut V)) (a : MulAut V) :
-    Nat.card ↥(fixV (X.map (MulAut.conj a).toMonoidHom)) = Nat.card ↥(fixV X) :=
-  CFSG.Quasithin.ConjTransport.card_fixV_map_conj X a
 
 end Bookkeeping
 
@@ -145,7 +143,7 @@ theorem b51Hyp_plus (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
     rw [S.HK_eq_sup hLvK] at hy
     obtain ⟨k₀, hk₀, s, hs, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hT).mp hy
     obtain ⟨k', hk', hpow⟩ :=
-      CFSG.LieType.Chevalley.exists_mul_pow_eq_mul_pow hk₀ (hT hs) (2 ^ e)
+      mul_pow_mem_of_normalizes hk₀ (hT hs) (2 ^ e)
     have hs1 : s ^ 2 ^ e = 1 := by
       have h1 := orderOf_dvd_natCard (⟨s, hs⟩ : ↥S.Tv)
       rw [he, Subgroup.orderOf_mk] at h1
@@ -155,7 +153,7 @@ theorem b51Hyp_plus (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
   have h2 : ∀ y ∈ J, ∃ m : ℕ, y ^ 2 ^ m ∈ S.plus K := fun y hy =>
     InternalSec.autOn_two_of hKW h2' y (jStar_le (S.Tv_le_HK K) hy)
   have hFJ : quasithinGenFitting J = S.plus K :=
-    InternalSec.quasithinGenFitting_eq_of_two_pow hNJ hJn (B1Red.isQuasisimple_to_open hq) h2 hO2
+    InternalSec.quasithinGenFitting_eq_of_two_pow hNJ hJn (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq) h2 hO2
   have hZ : centerOf J ≤ S.plus K := hFJ ▸ InternalSec.centerOf_le_quasithinGenFitting J
   have hS : SQTKGroup ↥(S.plus K) := InternalSec.sqtkGroup_autOn hKW
     (InternalSec.sqtkGroup_mono (S.sqtkGroup_HK h1222 h517 hF hKG hT) hKH) hker

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivSpTag
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -47,9 +48,9 @@ theorem altFactorPDivInput_holds : AltFactorPDivInput := by
       (H : Matrix (Fin d) (Fin d) D))) → Group.IsSolvable (matUnitary hT) ∨
         ∃ X : Subgroup (GL (Fin d) D), X ≤ matUnitary hT ∧ ⁅X, X⁆ = X ∧
           Nat.card D ^ 2 - 1 ∣ Nat.card X := fun hq =>
-    Or.inr ⟨matUnitary hT, le_rfl, LayerFacts.ggCommutator_eq_of_isQuasisimple
+    Or.inr ⟨matUnitary hT, le_rfl, HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self
       (CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hq), hdvdU⟩
-  rcases card_eq_two_or_four_le (D := D) with hD2 | hD4
+  rcases spFlag_card_eq_two_or_four_le (K := D) with hD2 | hD4
   · by_cases h6 : 6 ≤ d
     · exact hquasi (CFSG.RankThree.PartOne.KCSpIsotypic.isQuasisimple_sesqUnitaryGroup_of_alt hB
         hn (by omega) (Or.inr (Or.inr ⟨hD2, by omega⟩)))
@@ -71,7 +72,7 @@ theorem altFactorPDivInput_holds : AltFactorPDivInput := by
           (MulEquiv.subgroupCongr (Subgroup.map_subtype_commutator U))
       have hqS : CFSG.IsQuasisimple ↥⁅U, U⁆ := CFSG.LocalCores.isQuasisimple_of_mulEquiv eS' hq
       refine ⟨⁅U, U⁆, Subgroup.commutator_le_self U,
-        LayerFacts.ggCommutator_eq_of_isQuasisimple hqS, ?_⟩
+        HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hqS, ?_⟩
       rw [hD2, show (2 : ℕ) ^ 2 - 1 = 3 by norm_num] at hdvdU ⊢
       obtain ⟨w, hw⟩ := exists_prime_orderOf_dvd_card' (G := ↥U) 3 hdvdU
       have hwc : w ∈ commutator ↥U :=
@@ -166,7 +167,7 @@ theorem hermFactorPDivInput_holds : HermFactorPDivInput := by
         (hq4 (by rw [hfr] at h; omega))⟩
     let eSU := ((gramSU hE G).equivMapOfInjective _ Matrix.GeneralLinearGroup.toLin.injective).trans
       (MulEquiv.subgroupCongr (map_toLin_gramSU hE G))
-    refine ⟨gramSU hE G, hSU, LayerFacts.ggCommutator_eq_of_isQuasisimple
+    refine ⟨gramSU hE G, hSU, HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self
       (CFSG.LocalCores.isQuasisimple_of_mulEquiv eSU.symm hq), ?_⟩
     have hSUcard := (CFSG.LinearGroups.unitary_full_group_order hE hBs hBl hfr (by omega)).2.1
     have h1 : 1 ≤ (2 ^ f') ^ 2 := Nat.one_le_pow _ _ (by positivity)

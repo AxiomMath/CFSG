@@ -4,12 +4,13 @@ public import Certificates.Kernel.SporSch.Ru.Pres
 public import CFSG.Certificates.Kernel.SporSch.RuPresSound
 public import CFSG.Certificates.Kernel.Spor.PresCardK
 public import CFSG.Sporadic.Bridge.RuSurj
-public import Certificates.Certificate9129
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.BfsPinUnpack
 public import CFSG.Certificates.Kernel.Spor.PresCard
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.Nat.Basic
+import Certificates.Kernel.Ru.Bridge
 
 public section
 
@@ -27,26 +28,14 @@ theorem ws_relK : allN 12 (fun r => wordEqL (wAt WS r) (wAt (ruRels ()) r)) = tr
 theorem ws_rel : ∀ r < 12, wAt WS r = (ruRels ()).getD r [] := fun r hr => by
   rw [wordEqL_sound (allN_spec ws_relK r hr), wAt_eq]
 
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem blt_true {a b : Nat} (h : a < b) : Nat.blt a b = true := by simpa [Nat.blt_eq] using h
-
-theorem blt_false {a b : Nat} (h : b ≤ a) : Nat.blt a b = false := by
-  cases e : Nat.blt a b
-  · rfl
-  · exact absurd (Nat.lt_of_lt_of_le (by simpa [Nat.blt_eq] using e) h) (Nat.lt_irrefl a)
-
 theorem permId : invEqK 4060 12 (mask 12) (4060 * 12) (pidn 4060 12) (pidn 4060 12) = true := by
   quickRfl
-
-theorem hidA : idA 4060 = unpack 4060 12 (pidn 4060 12) := (idK_sound idOK).symm
 
 @[expose] noncomputable def gx (i : Nat) : Equiv.Perm (Fin 4060) :=
   permOfArr 4060 (unpack 4060 12 (Ug i))
 
 theorem gx_ge {i : Nat} (h : 3 ≤ i) : gx i = 1 := by
-  have eU : Ug i = pidn 4060 12 := by rw [Ug, blt_false h]
+  have eU : Ug i = pidn 4060 12 := by rw [Ug, CFSG.blt_f h]
   have hinv := (invEqK_sound permId).2
   rw [← hidA] at hinv
   rw [gx, eU, ← hidA]
@@ -59,8 +48,8 @@ theorem gen_facts (i : Nat) : Rep 4060 (unpack 4060 12 (Ug i)) (gx i) ∧
   rcases Nat.lt_or_ge i 3 with h | h
   · obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 (allN_spec gensOK i h)
     obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h2
-    have eU : Ug i = U i := by rw [Ug, blt_true h]
-    have eUI : UIg i = UI i := by rw [UIg, blt_true h]
+    have eU : Ug i = U i := by rw [Ug, CFSG.blt_t h]
+    have eUI : UIg i = UI i := by rw [UIg, CFSG.blt_t h]
     obtain ⟨_, hinv⟩ := invEqK_sound h1
     have hp := rep_permOfArr hinv
     refine ⟨?_, ?_, by rw [eU]; exact h3, by rw [eUI]; exact h4⟩
@@ -68,8 +57,8 @@ theorem gen_facts (i : Nat) : Rep 4060 (unpack 4060 12 (Ug i)) (gx i) ∧
       exact hp.1
     · rw [gx, eU, eUI]
       exact hp.2
-  · have eU : Ug i = pidn 4060 12 := by rw [Ug, blt_false h]
-    have eUI : UIg i = pidn 4060 12 := by rw [UIg, blt_false h]
+  · have eU : Ug i = pidn 4060 12 := by rw [Ug, CFSG.blt_f h]
+    have eUI : UIg i = pidn 4060 12 := by rw [UIg, CFSG.blt_f h]
     refine ⟨?_, ?_, by rw [eU]; exact idCanon, by rw [eUI]; exact idCanon⟩
     · rw [eU, ← hidA, gx_ge h]
       exact rep_idA
@@ -89,14 +78,14 @@ theorem word_rep {r : Nat} (hr : r < 14) :
     (T := fun q => TT (16 * r + q)) hlen (Nat.eq_of_beq_eq_true he) fun q hq => ?_).1
   have h := JC.all (10 * r + q) (by change 10 * r + q < 140; omega)
   unfold jobF at h
-  rw [strictB_eq', strictB_eq'] at h
+  rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq] at h
   have e1 : Nat.div (10 * r + q) 10 = r := by
     change (10 * r + q) / 10 = r
     omega
   have e2 : Nat.mod (10 * r + q) 10 = q := by
     change (10 * r + q) % 10 = q
     omega
-  rw [e1, e2, blt_true hq] at h
+  rw [e1, e2, CFSG.blt_t hq] at h
   rw [← takeL_eq, ← dropL_eq]
   exact Nat.eq_of_beq_eq_true h
 
@@ -144,7 +133,7 @@ theorem card_ruP_le : Nat.card ruP ≤ 145926144000 := by
       exact wordProd_mem gx_mem _
     · rw [h1]
       exact wordProd_mem gx_mem _
-  obtain ⟨hfin, hcard⟩ := (Certificates.certificate9129)
+  obtain ⟨hfin, hcard⟩ := (KernelRu.ru)
   have hgc : TauCeti.SporadicName.Ru.presentation.generatorCount = 3 :=
     CFSG.Sporadic.Bridge.Ru.generatorCount_eq
   have hfin' : Finite TauCeti.SporadicName.Ru.presentation.Group := hfin

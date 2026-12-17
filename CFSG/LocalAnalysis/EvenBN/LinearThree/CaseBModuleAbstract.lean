@@ -6,6 +6,10 @@ public import CFSG.CGT.Timmesfeld75.Lemma27
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonSplitTorus
 public import Certificates.Certificate113
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -94,14 +98,6 @@ section Unitriangular
 
 variable {K : Type*} [Field K]
 
-open CFSG.LocalAnalysis.ComponentInitial in
-theorem sl2Upper_mul_self [CharP K 2] (a : K) : sl2Upper K a * sl2Upper K a = 1 := by
-  rw [← sl2Upper_add, CharTwo.add_self_eq_zero, sl2Upper_zero]
-
-open CFSG.LocalAnalysis.ComponentInitial in
-theorem sl2Lower_mul_self [CharP K 2] (a : K) : sl2Lower K a * sl2Lower K a = 1 := by
-  rw [← sl2Lower_add, CharTwo.add_self_eq_zero, sl2Lower_zero]
-
 theorem sl2Upper_ne_one {a : K} (ha : a ≠ 0) : sl2Upper K a ≠ 1 := by
   intro h
   have := congrArg (fun B : SL(2, K) => (B : Matrix (Fin 2) (Fin 2) K) 0 1) h
@@ -122,28 +118,15 @@ open CFSG.LocalAnalysis.ComponentInitial in
 theorem sl2Lower_comm (a b : K) : sl2Lower K a * sl2Lower K b = sl2Lower K b * sl2Lower K a := by
   rw [← sl2Lower_add, ← sl2Lower_add, add_comm]
 
-theorem sl2Diag_mul (s t : Kˣ) : sl2Diag K (s * t) = sl2Diag K s * sl2Diag K t := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_comm]
-
-theorem sl2Diag_one : sl2Diag K 1 = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
 theorem sl2Diag_pow (t : Kˣ) (n : ℕ) : sl2Diag K (t ^ n) = sl2Diag K t ^ n := by
   induction n with
-  | zero => rw [pow_zero, pow_zero, sl2Diag_one]
-  | succ n ih => rw [pow_succ, pow_succ, sl2Diag_mul, ih]
+  | zero => rw [pow_zero, pow_zero, RepresentationTheory.SL2SplitTorus.sl2Diag_one_aux]
+  | succ n ih => rw [pow_succ, pow_succ, RepresentationTheory.SL2SplitTorus.sl2Diag_mul_aux, ih]
 
 theorem sl2Diag_mul_weyl (t : Kˣ) :
     sl2Diag K t * sl2Weyl K 1 = sl2Weyl K 1 * sl2Diag K t⁻¹ := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp
-
-theorem sl2Diag_mulVec (t : Kˣ) (v : Fin 2 → K) :
-    (sl2Diag K t : Matrix (Fin 2) (Fin 2) K) *ᵥ v = ![(t : K) * v 0, ((t⁻¹ : Kˣ) : K) * v 1] := by
-  ext i
-  fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
 theorem sl2Diag_ne_one {t : Kˣ} (ht : (t : K) ≠ 1) : sl2Diag K t ≠ 1 := by
   intro h
@@ -157,12 +140,6 @@ namespace SwapData
 
 variable {K : Type*} [Field K] {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
 variable (S : SwapData K M)
-
-theorem add_self (m : M) : m + m = 0 := by
-  rw [← two_smul (ZMod 2) m]
-  exact (show (2 : ZMod 2) = 0 from rfl) ▸ zero_smul _ m
-
-theorem neg_eq (m : M) : -m = m := neg_eq_of_add_eq_zero_right (add_self m)
 
 theorem τ_τ (m : M) : S.τ (S.τ m) = m := by
   rw [← mul_apply_eq_comp, S.τ_mul_self, one_apply_eq_self]
@@ -222,18 +199,8 @@ theorem mem_fixY {m : M} : m ∈ S.fixY ↔ ∀ B, S.β B m = m := by
 theorem mem_fixτ {m : M} : m ∈ S.fixτ ↔ S.τ m = m := by
   simp [fixτ, sub_eq_zero]
 
-theorem natural_fixed {v : Fin 2 → K}
-    (hv : ∀ B : SL(2, K), (B : Matrix (Fin 2) (Fin 2) K) *ᵥ v = v) : v = 0 := by
-  have h1 := congrFun (hv (sl2Upper K 1)) 0
-  have h2 := congrFun (hv (sl2Lower K 1)) 1
-  simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two] at h1 h2
-  ext i
-  fin_cases i
-  · exact h2
-  · exact h1
-
 theorem τ_sub_mem (m : M) : S.τ (S.τ m - m) = S.τ m - m := by
-  rw [map_sub, S.τ_τ, ← neg_sub, neg_eq]
+  rw [map_sub, S.τ_τ, ← neg_sub, neg_eq_self']
 
 theorem eq_zero_of_δ_fixed {m : M} (hm : ∀ B, S.α B (S.β B m) = m) : m = 0 := by
   have key : ∀ x : M, S.τ x = x → (∀ B, S.α B (S.β B x) = x) → x = 0 := by
@@ -370,7 +337,7 @@ theorem sub_one_sq {B : SL(2, K)} (hB : B * B = 1) (m : M) :
   have hBB : S.β B (S.β B m) = m := by
     rw [← mul_apply_eq_comp, ← map_mul, hB, map_one, one_apply_eq_self]
   simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, hBB]
-  rw [sub_eq_add_neg _ (S.β B m - m), neg_sub, add_self]
+  rw [sub_eq_add_neg _ (S.β B m - m), neg_sub, f2_add_self]
 
 theorem range_le_Zof {B : SL(2, K)} (hB : B * B = 1) :
     LinearMap.range (S.β B - 1) ≤ S.Zof B := by
@@ -483,8 +450,8 @@ theorem Zof_eq_of_commute (hX : S.fixX = ⊥) {B B' : SL(2, K)} (hB : B * B = 1)
 theorem Zup_Zlow (hX : S.fixX = ⊥) (hY : S.fixY = ⊥) :
     S.Zof (sl2Upper K 1) ⊓ S.Zof (sl2Lower K 1) = ⊥ ∧
       S.Zof (sl2Upper K 1) ⊔ S.Zof (sl2Lower K 1) = ⊤ := by
-  have hu1 := sl2Upper_mul_self (K := K) 1
-  have hl1 := sl2Lower_mul_self (K := K) 1
+  have hu1 := ClassicalGroups.F2Fixed.sl2Upper_mul_self (E := K) 1
+  have hl1 := ClassicalGroups.F2Fixed.sl2Lower_mul_self (E := K) 1
   have hu1' := sl2Upper_ne_one (K := K) one_ne_zero
   have hl1' := sl2Lower_ne_one (K := K) one_ne_zero
   have hup : ∀ a : K, S.Zof (sl2Upper K 1) ≤ S.Zof (sl2Upper K a) := by
@@ -492,14 +459,14 @@ theorem Zup_Zlow (hX : S.fixX = ⊥) (hY : S.fixY = ⊥) :
     by_cases ha : a = 0
     · rw [ha, CFSG.LocalAnalysis.ComponentInitial.sl2Upper_zero, S.Zof_one]
       exact le_top
-    · exact (S.Zof_eq_of_commute hX hu1 hu1' (sl2Upper_mul_self a) (sl2Upper_ne_one ha)
+    · exact (S.Zof_eq_of_commute hX hu1 hu1' (ClassicalGroups.F2Fixed.sl2Upper_mul_self a) (sl2Upper_ne_one ha)
         (sl2Upper_comm 1 a)).le
   have hlow : ∀ a : K, S.Zof (sl2Lower K 1) ≤ S.Zof (sl2Lower K a) := by
     intro a
     by_cases ha : a = 0
     · rw [ha, CFSG.LocalAnalysis.ComponentInitial.sl2Lower_zero, S.Zof_one]
       exact le_top
-    · exact (S.Zof_eq_of_commute hX hl1 hl1' (sl2Lower_mul_self a) (sl2Lower_ne_one ha)
+    · exact (S.Zof_eq_of_commute hX hl1 hl1' (ClassicalGroups.F2Fixed.sl2Lower_mul_self a) (sl2Lower_ne_one ha)
         (sl2Lower_comm 1 a)).le
   have hne : S.Zof (sl2Upper K 1) ≠ S.Zof (sl2Lower K 1) := by
     intro heq
@@ -766,12 +733,6 @@ section Contradiction
 
 variable [Finite K] [CharP K 2] [Finite M]
 
-omit [Finite K] in
-theorem eq_one_of_sq_eq_one {a : K} (ha : a ^ 2 = 1) : a = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have : (a - 1) ^ 2 = 0 := by linear_combination ha - a * h2 + h2
-  exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp this)
-
 omit [Finite K] [CharP K 2] [Finite M] in
 theorem eigen_δ {v : M} (hv : v ≠ 0) (e : ℕ)
     (he : S.α (sl2Diag K (Units.mk0 S.c S.c_ne_zero))
@@ -782,7 +743,7 @@ theorem eigen_δ {v : M} (hv : v ≠ 0) (e : ℕ)
       S.c ^ e = S.c ∨ S.c ^ e = S.c⁻¹ := by
     intro x hτ hx0 hxe
     obtain ⟨a, rfl⟩ := S.exists_ι x hτ
-    rw [S.δ_ι, S.h₀_pow_ι, hh, sl2Diag_mulVec] at hxe
+    rw [S.δ_ι, S.h₀_pow_ι, hh, Quasithin.F112R.St84.diag_mulVec] at hxe
     have he' := S.ι_injective hxe
     have ha : a ≠ 0 := fun h0 => hx0 (by rw [h0, map_zero])
     by_cases h0 : a 0 = 0
@@ -815,7 +776,7 @@ theorem eq_zero_of_odd (g : Module.End (ZMod 2) M) {n : ℕ} (hn : Odd n) (hg : 
   have h1 := hpow n
   rw [hg, one_apply_eq_self, left_eq_add] at h1
   obtain ⟨m, rfl⟩ := hn
-  have h2 : (2 * m) • u = 0 := by rw [two_mul, add_nsmul, add_self]
+  have h2 : (2 * m) • u = 0 := by rw [two_mul, add_nsmul, f2_add_self]
   rw [succ_nsmul, h2, zero_add] at h1
   exact h1
 
@@ -829,13 +790,13 @@ theorem hc_pow : S.hc ^ orderOf S.c = 1 := by
   rw [hc, ← sl2Diag_pow]
   have : Units.mk0 S.c S.c_ne_zero ^ orderOf S.c = 1 :=
     Units.ext (by rw [Units.val_pow_eq_pow_val, Units.val_mk0, pow_orderOf_eq_one, Units.val_one])
-  rw [this, sl2Diag_one]
+  rw [this, RepresentationTheory.SL2SplitTorus.sl2Diag_one_aux]
 
 omit [Finite K] [CharP K 2] [Finite M] in
 theorem hc_mul_weyl : S.hc * sl2Weyl K 1 = sl2Weyl K 1 * S.hc⁻¹ := by
   rw [hc, sl2Diag_mul_weyl]
   congr 1
-  rw [eq_inv_iff_mul_eq_one, ← sl2Diag_mul, inv_mul_cancel, sl2Diag_one]
+  rw [eq_inv_iff_mul_eq_one, ← RepresentationTheory.SL2SplitTorus.sl2Diag_mul_aux, inv_mul_cancel, RepresentationTheory.SL2SplitTorus.sl2Diag_one_aux]
 
 omit [CharP K 2] [Finite M] in
 theorem odd_orderOf_c : Odd (orderOf S.c) := by
@@ -899,15 +860,15 @@ theorem eigen_alt {Z : Submodule (ZMod 2) M} (hZX : ∀ B, ∀ z ∈ Z, S.α B z
       _ = _ := by rw [hyy, mul_one]
   have hsq : S.c ^ k * S.c ^ j = S.c ^ k * (S.c ^ j)⁻¹ → S.c ^ j = 1 := by
     intro h3
-    apply eq_one_of_sq_eq_one
+    apply gmb_eq_one_of_sq_eq_one
     have h4 : S.c ^ j = (S.c ^ j)⁻¹ := mul_left_cancel₀ hk0 h3
     rw [sq]
     nth_rewrite 2 [h4]
     exact hyy
   rcases e1 with e1 | e1 <;> rcases e2 with e2 | e2
   · exact Or.inr (hsq (e1.trans e2.symm))
-  · exact Or.inl (eq_one_of_sq_eq_one (by rw [← hprod, e1, e2, hcc]))
-  · exact Or.inl (eq_one_of_sq_eq_one (by rw [← hprod, e1, e2, mul_comm, hcc]))
+  · exact Or.inl (gmb_eq_one_of_sq_eq_one (by rw [← hprod, e1, e2, hcc]))
+  · exact Or.inl (gmb_eq_one_of_sq_eq_one (by rw [← hprod, e1, e2, mul_comm, hcc]))
   · exact Or.inr (hsq (e1.trans e2.symm))
 
 theorem fixY_ne_bot : S.fixY ≠ ⊥ := by
@@ -920,9 +881,9 @@ theorem fixY_ne_bot : S.fixY ≠ ⊥ := by
     rw [hY, Submodule.mem_bot] at h1
     rw [Submodule.mem_bot, ← S.τ_τ m, h1, map_zero]
   obtain ⟨-, hsup⟩ := S.Zup_Zlow hX hY
-  have hu1 := sl2Upper_mul_self (K := K) 1
+  have hu1 := ClassicalGroups.F2Fixed.sl2Upper_mul_self (E := K) 1
   have hu1' := sl2Upper_ne_one (K := K) one_ne_zero
-  have hl1 := sl2Lower_mul_self (K := K) 1
+  have hl1 := ClassicalGroups.F2Fixed.sl2Lower_mul_self (E := K) 1
   have hl1' := sl2Lower_ne_one (K := K) one_ne_zero
   set Zu := S.Zof (sl2Upper K 1) with hZu
   set Zl := S.Zof (sl2Lower K 1) with hZl
@@ -936,7 +897,7 @@ theorem fixY_ne_bot : S.fixY ≠ ⊥ := by
       rw [hc, CFSG.LocalAnalysis.ComponentInitial.sl2Diag_mul_upper, ← mul_pow, ← hcu,
         Units.mul_inv, one_pow]
     have hne : ((cu⁻¹ : Kˣ) : K) ^ 2 ≠ 0 := pow_ne_zero _ (Units.ne_zero _)
-    have hZ := S.Zof_eq_of_commute hX hu1 hu1' (sl2Upper_mul_self _) (sl2Upper_ne_one hne)
+    have hZ := S.Zof_eq_of_commute hX hu1 hu1' (ClassicalGroups.F2Fixed.sl2Upper_mul_self _) (sl2Upper_ne_one hne)
       (sl2Upper_comm _ _)
     have hz' : z ∈ S.Zof (sl2Upper K (((cu⁻¹ : Kˣ) : K) ^ 2)) := hZ ▸ hz
     rw [S.mem_Zof] at hz' ⊢
@@ -948,7 +909,7 @@ theorem fixY_ne_bot : S.fixY ≠ ⊥ := by
       congr 2
       simp
     have hne : (-1 : K) ≠ 0 := neg_ne_zero.mpr one_ne_zero
-    have hZ := S.Zof_eq_of_commute hX hu1 hu1' (sl2Upper_mul_self _) (sl2Upper_ne_one hne)
+    have hZ := S.Zof_eq_of_commute hX hu1 hu1' (ClassicalGroups.F2Fixed.sl2Upper_mul_self _) (sl2Upper_ne_one hne)
       (sl2Upper_comm _ _)
     have hz' : z ∈ S.Zof (sl2Upper K (-1)) := hZ ▸ hz
     rw [S.mem_Zof] at hz' ⊢

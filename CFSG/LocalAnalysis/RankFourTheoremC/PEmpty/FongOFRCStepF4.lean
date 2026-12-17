@@ -5,6 +5,7 @@ import CFSG.RankThree.PartOne.KLC.EigF4
 import CFSG.RankThree.PartOne.KE.CTCasesF4
 import CFSG.RankThree.PartOne.KE.CTMain
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.TableGeneric
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -36,7 +37,7 @@ theorem untwCrossRankStep_F4 : UntwCrossRankStep Tag.F4 := by
   have hcong := natCast_card_eq_of_pow (p := p) hK hk
   have hpk : ¬ p ∣ Nat.card k := by
     rw [hk]
-    exact OFRC.not_dvd_pow_of_ne hp hℓ hne
+    exact not_dvd_pow hp hℓ hne
   have hlow : ∀ e : ℕ, (e = 1 ∨ e = 2 ∨ e = 3 ∨ e = 4 ∨ e = 6) →
       (p : ℤ) ∣ (exhaustionPhi e).eval (Nat.card K : ℤ) →
       2 ≤ CFSG.Open.pRank p (⊤ : Subgroup (adjointGroup Tag.F4 k)) := by

@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExclusionsTwo
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCharPGen
 public import CFSG.GH74.Orders.LieType
 public import CFSG.RankThree.PartOne.CTP.SeitzExcModels
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -80,13 +81,11 @@ section ThFive
 
 theorem kcThFive_holds : KCThFive :=
   kcThFive_of_noncomm CFSG.RankThree.PartOne.CTP.hasNoncommPair_Th
-    (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Th).some
+    (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Th).some
 
 end ThFive
 
 section CharP
-
-theorem kcCharPGen_holds : CharPGen := charPGen
 
 end CharP
 
@@ -97,7 +96,7 @@ section Exceptional
 theorem stronglyEmbeddedPSL2KFact_of_excParabolicFive (hP : ExcParabolicPlaneFive) :
     StronglyEmbeddedPSL2KFact :=
   stronglyEmbeddedPSL2KFact_of_inputs_five (seitzInnerExFive_of_excParabolicFive hP)
-    kcCharPGen_holds kcFiveParts_holds kcSporadicOrders_holds kcThFive_holds
+    CFSG.AGLEmbedding.charPGen kcFiveParts_holds kcSporadicOrders_holds kcThFive_holds
 
 theorem stronglyEmbeddedPSL2KFact_of_excFiveResiduals (hR : ExcFiveResiduals) :
     StronglyEmbeddedPSL2KFact :=

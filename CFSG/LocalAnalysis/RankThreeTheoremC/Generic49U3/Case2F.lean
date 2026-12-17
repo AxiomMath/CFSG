@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case2Center
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5MComp
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5Reduced3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -30,37 +32,6 @@ private theorem exists_ne_one_zOf (h : Case2Data p P T D F x) : ∃ t ∈ zOf T,
   have : Nontrivial (zOf T) := Finite.one_lt_card_iff_nontrivial.mp hc
   obtain ⟨⟨t, ht⟩, ht1⟩ := exists_ne (1 : zOf T)
   exact ⟨t, ht, fun e => ht1 (Subtype.ext e)⟩
-
-omit [Finite Y] in
-private theorem mem_map_conj_iff (L : Subgroup Y) (g y : Y) :
-    y ∈ L.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ L := by
-  rw [Subgroup.mem_map_equiv]
-  simp [MulAut.conj_symm_apply]
-
-omit [Finite Y] in
-private theorem center_map_conj_ne_bot {L : Subgroup Y} (g : Y) (hc : center L ≠ ⊥) :
-    center (L.map (MulAut.conj g).toMonoidHom) ≠ ⊥ := by
-  obtain ⟨⟨⟨a, haL⟩, hac⟩, ha1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hc
-  have hcomm : ∀ b ∈ L, b * a = a * b := fun b hb =>
-    congrArg Subtype.val (mem_center_iff.mp hac ⟨b, hb⟩)
-  have hmem : g * a * g⁻¹ ∈ L.map (MulAut.conj g).toMonoidHom := by
-    rw [mem_map_conj_iff]
-    have e : g⁻¹ * (g * a * g⁻¹) * g = a := by group
-    rw [e]
-    exact haL
-  refine Subgroup.ne_bot_iff_exists_ne_one.mpr ⟨⟨⟨g * a * g⁻¹, hmem⟩, ?_⟩, ?_⟩
-  · rw [mem_center_iff]
-    rintro ⟨b, hb⟩
-    apply Subtype.ext
-    have hb' : g⁻¹ * b * g ∈ L := (mem_map_conj_iff L g b).mp hb
-    have h1 := hcomm _ hb'
-    show b * (g * a * g⁻¹) = g * a * g⁻¹ * b
-    calc b * (g * a * g⁻¹) = g * ((g⁻¹ * b * g) * a) * g⁻¹ := by group
-      _ = g * (a * (g⁻¹ * b * g)) * g⁻¹ := by rw [h1]
-      _ = g * a * g⁻¹ * b := by group
-  · intro e
-    have e1 : g * a * g⁻¹ = 1 := congrArg (fun z => z.1.1) e
-    exact ha1 (Subtype.ext (Subtype.ext (conj_eq_one_iff.mp e1)))
 
 theorem exists_central_line (h : Case2Data p P T D F x) {L : Subgroup Y} (hL : IsComponentOf L ⊤) :
     ∃ t ∈ zOf T, ∃ j : ℕ, t * x ^ j ∈ L ∧ t * x ^ j ≠ 1 := by
@@ -150,7 +121,7 @@ theorem exists_stabilizer (h : Case2Data p P T D F x) {L : Subgroup Y} (hL : IsC
   · rw [mem_set_normalizer_iff]
     intro y
     have h1 : ∀ y, (f i)⁻¹ * y * f i ∈ L ↔ (f j)⁻¹ * y * f j ∈ L := fun y => by
-      rw [← mem_map_conj_iff, ← mem_map_conj_iff]
+      rw [← gamma_le_of_le_lift_aux_mem_map_conj, ← gamma_le_of_le_lift_aux_mem_map_conj]
       exact Iff.of_eq (congrArg (fun S : Subgroup Y => y ∈ S) hKij)
     have h2 := h1 (f j * y * (f j)⁻¹)
     have e1 : (f j)⁻¹ * (f j * y * (f j)⁻¹) * f j = y := by group
@@ -196,7 +167,7 @@ theorem F_mem_normalizer (h : Case2Data p P T D F x) {L : Subgroup Y} (hL : IsCo
   set L' : Subgroup Y := L.map (MulAut.conj f).toMonoidHom with hL'def
   have hL' : IsComponentOf L' ⊤ :=
     (CFSG.ComponentClassification.LocalComponents.equiv_iff (MulAut.conj f) L).mpr hL
-  have hmem' : ∀ y, y ∈ L' ↔ f⁻¹ * y * f ∈ L := fun y => mem_map_conj_iff L f y
+  have hmem' : ∀ y, y ∈ L' ↔ f⁻¹ * y * f ∈ L := fun y => gamma_le_of_le_lift_aux_mem_map_conj L f y
   have hne : L ≠ L' := by
     intro e
     apply hfN
@@ -209,9 +180,9 @@ theorem F_mem_normalizer (h : Case2Data p P T D F x) {L : Subgroup Y} (hL : IsCo
     (mem_centralizer_iff.mp (commutator_eq_bot_iff_le_centralizer.mp hLL ha) b hb).symm
   have hZL : center L = ⊥ := by
     by_contra hc
-    exact hne (h.eq_of_center_ne_bot hL hL' hc (center_map_conj_ne_bot f hc))
+    exact hne (h.eq_of_center_ne_bot hL hL' hc (GL83P3U3RemarkAux.Case2Data3.center_map_conj_ne_bot f hc))
   have hinf : ∀ w, w ∈ L → w ∈ L' → w = 1 := fun w hwL hwL' =>
-    CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5MComp.eq_one_of_mem_of_mem_centralizer
+    thc_eq_one
       hZL hwL (mem_centralizer_iff.mpr fun g hg => hcomm g hg w hwL')
   obtain ⟨t, ht, j, huL, hu1⟩ := h.exists_central_line hL
   have hxj : x ^ j ∈ D := D.pow_mem h.pdata.x_mem j

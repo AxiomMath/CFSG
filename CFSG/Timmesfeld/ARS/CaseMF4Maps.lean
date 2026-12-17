@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.ARS.CaseMFrame
 public import CFSG.Timmesfeld.ARS.CaseMLieInputs
 public import CFSG.Timmesfeld.ARS.CaseERoots
+import CFSG.Mathlib.LinearAlgebra.Matrix.Transvection
 
 public section
 
@@ -157,27 +158,19 @@ section Block
 
 variable {F : Type} [Field F]
 
-private theorem transvection_zero_one (c : F) :
-    Matrix.transvection (0 : Fin 2) 1 c = !![1, c; 0, 1] := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.transvection]
-
-private theorem transvection_one_zero (c : F) :
-    Matrix.transvection (1 : Fin 2) 0 c = !![1, 0; c, 1] := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.transvection]
-
 theorem blockHom_tv_upper (i : Fin 2) (c : F) :
     SL.blockHom F i (tv 0 1 c) = tv i.castSucc i.succ c := by
   rw [tv_of_ne (by decide), tv_of_ne (Fin.castSucc_lt_succ (i := i)).ne]
   apply Subtype.ext
   change SL.blockMat i (Matrix.transvection 0 1 c) = Matrix.transvection _ _ c
-  rw [transvection_zero_one, SL.blockMat_transvection_upper]
+  rw [burnsideAut_transvection_zero_one, SL.blockMat_transvection_upper]
 
 theorem blockHom_tv_lower (i : Fin 2) (c : F) :
     SL.blockHom F i (tv 1 0 c) = tv i.succ i.castSucc c := by
   rw [tv_of_ne (by decide), tv_of_ne (Fin.castSucc_lt_succ (i := i)).ne']
   apply Subtype.ext
   change SL.blockMat i (Matrix.transvection 1 0 c) = Matrix.transvection _ _ c
-  rw [transvection_one_zero, SL.blockMat_transvection_lower]
+  rw [burnsideAut_transvection_one_zero, SL.blockMat_transvection_lower]
 
 end Block
 
@@ -206,7 +199,7 @@ theorem iSup_rankOne_eq_top {D : UniversalRootDatum K} {n : Fin D.rank → K}
     posLift_mem _ _ _ L (fun k => hk k (hct.n_mem k)) w
   rw [eq_top_iff, ← hct.iSup_eq_top]
   refine iSup₂_le fun γ hγ => ?_
-  obtain ⟨w, i, rfl⟩ := exists_eq_weylAction_single hdiv hγ
+  obtain ⟨w, i, rfl⟩ := StandardType.exists_eq_weylAction hdiv hγ
   rw [← actsAs_nrep hct w _
     ((Steinberg.RootSystem.ofCartan D.isFiniteType D.divisible).single_mem i)]
   rintro _ ⟨x, hx, rfl⟩

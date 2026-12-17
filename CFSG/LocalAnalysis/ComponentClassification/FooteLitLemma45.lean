@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma45Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -16,16 +20,10 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
     (∀ x ∈ E, x ^ 2 = 1) ∧ Nat.card E = 8 ∧ E ≤ coreActionKernel A ∧ M = footeME L E
 
 omit [Finite G] in
-theorem card_conjugate_eq_card (F : Subgroup G) (k : G) :
-    Nat.card (conjugate F k) = Nat.card F := by
-  unfold conjugate
-  exact Subgroup.card_map_of_injective (MulAut.conj k⁻¹).injective
-
-omit [Finite G] in
 theorem sq_eq_one_of_mem_conjugate {F : Subgroup G} (hF2 : ∀ x ∈ F, x ^ 2 = 1) (k : G) :
     ∀ x ∈ conjugate F k, x ^ 2 = 1 := by
   intro x hx
-  rw [mem_conjugate_iff] at hx
+  rw [SolAltLit.mem_conjugate_iff_conj] at hx
   have h1 := hF2 _ hx
   calc x ^ 2 = k⁻¹ * (k * x * k⁻¹) ^ 2 * k := by rw [sq, sq]; group
     _ = 1 := by rw [h1]; group
@@ -39,7 +37,7 @@ theorem le_of_conjugate_le {X Y : Subgroup G} {k : G} (h : conjugate X k ≤ con
 omit [Finite G] in
 theorem conjugate_le_of_forall {F T : Subgroup G} {k : G} (h : ∀ a ∈ F, k⁻¹ * a * k ∈ T) :
     conjugate F k ≤ T := fun x hx => by
-  rw [mem_conjugate_iff] at hx
+  rw [SolAltLit.mem_conjugate_iff_conj] at hx
   have h1 := h _ hx
   rwa [show k⁻¹ * (k * x * k⁻¹) * k = x by group] at h1
 
@@ -76,7 +74,7 @@ theorem foote_lemma_4_5_i (h : FooteSec4 G L) {M : Subgroup G} (hM : IsFooteM L 
       (oddResidualIn_eq_self_of_isPComponent hKmax.1.2.1 hKmax.1.2.2).ge
     have hKcov : K ≤ T ⊔ oddCoreIn K := by
       have h1 := le_oddResidualIn_inf_centralizer_sup hb2 (zpowers_le.mpr hbK) hKres
-      rwa [centralizer_zpowers_eq] at h1
+      rwa [centralizer_zpowers'] at h1
     have hOK : oddCoreIn K ≤ oddCoreIn M := oddCoreIn_le_of_sup hKM hsup
     have hMcov : M ≤ T ⊔ oddCoreIn M := by
       calc M = K ⊔ oddCoreIn M := hsup.symm
@@ -102,7 +100,7 @@ theorem foote_lemma_4_5_i (h : FooteSec4 G L) {M : Subgroup G} (hM : IsFooteM L 
         Odd.of_dvd_nat (odd_card_oddCoreIn M) (card_dvd_of_le inf_le_left)
       have hgsup : g ∈ O ⊔ footeF L b := by
         rw [← hto]
-        exact mul_mem (mem_sup_right (hTB ht)) (mem_sup_left (mem_inf.mpr ⟨ho, hob⟩))
+        exact mul_mem (Subgroup.mem_sup_right (hTB ht)) (Subgroup.mem_sup_left (mem_inf.mpr ⟨ho, hob⟩))
       exact mem_of_two_element_of_mem_sup
         (fun x hx => le_normalizer_of_mem_footeFamilyOf h.huniq hB hBF (mem_inf.mp hx).2)
         (by rw [oddResidualIn_eq_bot_of_odd hOodd]; exact bot_le) hgsup h2
@@ -112,7 +110,7 @@ theorem foote_lemma_4_5_i (h : FooteSec4 G L) {M : Subgroup G} (hM : IsFooteM L 
   have ha2 : IsPGroup 2 (zpowers a) := by
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, ha, pow_one]
-  obtain ⟨k, hkC, hk⟩ := exists_conj_le_of_isSylowOf hS (zpowers_le.mpr haC) ha2
+  obtain ⟨k, hkC, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hS (zpowers_le.mpr haC) ha2
   have hbS : k⁻¹ * a * k ∈ S := hk a (mem_zpowers a)
   have hb : orderOf (k⁻¹ * a * k) = 2 := by
     rw [show k⁻¹ * a * k = MulAut.conj k⁻¹ a by rw [MulAut.conj_apply, inv_inv],
@@ -131,9 +129,9 @@ theorem foote_lemma_4_5_i (h : FooteSec4 G L) {M : Subgroup G} (hM : IsFooteM L 
     exact congrArg (fun X => footeFixed X (k⁻¹ * a * k)) hMk.symm
   rw [hFk] at h1 h2 h3 h4
   rw [hfix] at h1
-  refine ⟨conjugate_injective h1, ?_, ?_, ?_⟩
+  refine ⟨RankThree.PartTwo.Sec14.Res6Order.conjugate_injective h1, ?_, ?_, ?_⟩
   · apply le_of_conjugate_le (k := k)
-    rw [hMk, UnbalancedLayer.conjugate_sup, hOk]
+    rw [hMk, SeitzReduction.F4Pilot.conjugate_sup_eq_sup_conjugate, hOk]
     exact h2
   · have h5 := h3.conjugate k⁻¹
     rwa [inv_inv, show k * (k⁻¹ * a * k) * k⁻¹ = a by group, conjugate_conjugate_inv] at h5
@@ -147,24 +145,24 @@ theorem foote_lemma_4_5_ii (h : FooteSec4 G L) {M : Subgroup G} (hM : IsFooteM L
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨e, S, -, -, hKmax, hKF, hS, hSK, -, -, hall, -⟩ := hM.sylow h
   have hFp : IsPGroup 2 F := IsPGroup.of_card (n := 3) (by rw [hF8]; norm_num)
-  obtain ⟨k, hkC, hk⟩ := exists_conj_le_of_isSylowOf hS hFC hFp
+  obtain ⟨k, hkC, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hS hFC hFp
   have hMk : conjugate M k = M := conjugate_eq_of_mem_normalizer hkC.1
   have hF'S : conjugate F k ≤ S := conjugate_le_of_forall hk
   have hF'2 := sq_eq_one_of_mem_conjugate hF2 k
-  have hF'8 : Nat.card (conjugate F k) = 8 := by rw [card_conjugate_eq_card, hF8]
+  have hF'8 : Nat.card (conjugate F k) = 8 := by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hF8]
   have hF' : footeME L (conjugate F k) = M := hall _ hF'S hF'2 hF'8
   have hFM : footeME L F = M := by
-    apply conjugate_injective (g := k)
+    apply RankThree.PartTwo.Sec14.Res6Order.conjugate_injective (g := k)
     rw [← footeME_conjugate h.huniq, hF', hMk]
   refine ⟨hFM, fun W hW hWF => ?_⟩
   have hspec := footeME_spec h hKmax hKF (isMulCommutative_of_sq_eq_one hF'2) hF'2 hF'8
     (hF'S.trans hSK.le)
   have hW' : IsKleinFour (conjugate W k) :=
-    isKleinFour_of_card_eq_four (by rw [card_conjugate_eq_card, hW.card_four])
-      (sq_eq_one_of_mem_conjugate (fun x hx => sq_eq_one_of_isKleinFour hW hx) k)
+    isKleinFour_of_card_eq_four (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hW.card_four])
+      (sq_eq_one_of_mem_conjugate (fun x hx => kleinFour_sq hW hx) k)
   have h1 := hspec.2.2 _ hW' (map_mono hWF)
   rw [hF'] at h1
-  apply conjugate_injective (g := k)
+  apply RankThree.PartTwo.Sec14.Res6Order.conjugate_injective (g := k)
   rw [← footeME_conjugate h.huniq, ← h1, hMk]
 
 theorem foote_lemma_4_5_iii (h : FooteSec4 G L) {M : Subgroup G} (hM : IsFooteM L M)
@@ -176,10 +174,10 @@ theorem foote_lemma_4_5_iii (h : FooteSec4 G L) {M : Subgroup G} (hM : IsFooteM 
     rw [← conjugate_eq_of_mem_normalizer hg]
     exact map_mono hFX
   have h1 := (foote_lemma_4_5_ii h hM (sq_eq_one_of_mem_conjugate hF2 g)
-    (by rw [card_conjugate_eq_card, hF8]) (hFg.trans hXC)).1
+    (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hF8]) (hFg.trans hXC)).1
   have h2 := (foote_lemma_4_5_ii h hM hF2 hF8 (hFX.trans hXC)).1
   rw [footeME_conjugate h.huniq, h2] at h1
-  exact mem_normalizer_of_conjugate_eq h1
+  exact CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' h1
 
 theorem foote_lemma_4_5_iii_four (h : FooteSec4 G L) {M : Subgroup G} (hM : IsFooteM L M)
     {W F : Subgroup G} (hW : IsKleinFour W) (hF2 : ∀ x ∈ F, x ^ 2 = 1) (hF8 : Nat.card F = 8)
@@ -187,7 +185,7 @@ theorem foote_lemma_4_5_iii_four (h : FooteSec4 G L) {M : Subgroup G} (hM : IsFo
     normalizer (W : Set G) ≤ normalizer (M : Set G) := by
   intro g hg
   have hWM := (foote_lemma_4_5_ii h hM hF2 hF8 hFC).2 W hW hWF
-  apply mem_normalizer_of_conjugate_eq
+  apply CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq'
   rw [← hWM, ← footeME_conjugate h.huniq, conjugate_eq_of_mem_normalizer hg]
 
 theorem footeF_le_of_card_eight (h : FooteSec4 G L) {M : Subgroup G} (hM : IsFooteM L M)
@@ -235,9 +233,9 @@ theorem foote_lemma_4_5_iv (h : FooteSec4 G L) {M : Subgroup G} (hM : IsFooteM L
   have hNT : ∀ X T : Subgroup G, F ≤ X → X ≤ coreActionKernel M → IsSylowOf 2 T X →
       normalizer (T : Set G) ≤ normalizer (M : Set G) := by
     intro X T hFX hXC hT
-    obtain ⟨k, -, hk⟩ := exists_conj_le_of_isSylowOf hT hFX hFp
+    obtain ⟨k, -, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hT hFX hFp
     exact foote_lemma_4_5_iii h hM (hT.le.trans hXC) (sq_eq_one_of_mem_conjugate hF2 k)
-      (by rw [card_conjugate_eq_card, hF8]) (conjugate_le_of_forall hk)
+      (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hF8]) (conjugate_le_of_forall hk)
   have hX₁ : F ≤ coreActionKernel M ⊓ coreActionKernel B :=
     le_inf (hFC.trans inf_le_left) hFB
   have hX₂ : F ≤ coreActionKernel M ⊓ coreActionKernel B ⊓ centralizer ({a} : Set G) :=
@@ -265,7 +263,7 @@ theorem foote_lemma_4_5_iv (h : FooteSec4 G L) {M : Subgroup G} (hM : IsFooteM L
   · obtain ⟨T, hT⟩ := exists_isSylowOf 2 (coreActionKernel M ⊓ coreActionKernel B ⊓
       centralizer ({a} : Set G))
     obtain ⟨P, hP, -, hPT⟩ := exists_isSylowOf_le_normalizer (hiv2 T hT) inf_le_right
-      (fun x hx => mem_normalizer_inf' (mem_normalizer_coreActionKernel (hBN hx))
+      (fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_coreActionKernel (hBN hx))
         (le_normalizer hx))
     exact ⟨P, hP, hPT.trans (hNT _ T hX₂ (inf_le_left.trans inf_le_left) hT)⟩
 

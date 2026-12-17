@@ -57,7 +57,7 @@ theorem exists_conj_eq_entrywiseAdjointAut_D4 {ℓ f d : ℕ} [Fact ℓ.Prime] [
   set x : ModGL Tag.D4 L :=
     baseChangeGL (algebraMap K L) ((g : ModGL Tag.D4 K) * rootDiagUnit Tag.D4 a) with hxdef
   have hx : x ∈ adjointGroup Tag.D4 L := by
-    rw [hxdef, map_mul, baseChangeGL_rootDiagUnit]
+    rw [hxdef, map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact mul_mem (baseChangeGL_mem_adjointGroup _ g.2)
       (exceptional_Lang_adjoint_diagonal_lift Tag.D4 L _).1
   have hβx : ∀ u : adjointGroup Tag.D4 K, baseChangeGL (algebraMap K L)
@@ -87,7 +87,7 @@ theorem twentySeven_dvd_fixedSubgroup_D4_field {ℓ f : ℕ} [Fact ℓ.Prime] (h
     rintro rfl
     exact hα (hαeq ▸ mem_inner_of_normal_form_one g a (hαeq ▸ hα3))
   obtain ⟨d, T, hd0, hdf, hT, hT3, hσT⟩ := exists_frobenius_of_cube hℓ hf K hK σ hσ3 hσ1
-  rw [d4Graph_zero, mul_one] at hαeq
+  rw [Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at hαeq
   have hK4 : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num

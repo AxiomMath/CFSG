@@ -38,7 +38,7 @@ theorem wordR_mem (hsz : szOK n w = true) {H : Subgroup (Equiv.Perm (Fin n))} {l
     change permB n w (pcomp n w (mask w) (lf (L o)) (wordR n w lf L len (o + 1))) = true ∧
       permOfArr n (unpack n w (pcomp n w (mask w) (lf (L o)) (wordR n w lf L len (o + 1)))) ∈ H
     rw [permOfArr_pcomp hsz c1 h1]
-    exact ⟨permB_pcomp hsz c1 h1, H.mul_mem c2 h2⟩
+    exact ⟨Wit3.permB_mul hsz c1 h1, H.mul_mem c2 h2⟩
 
 theorem wordT_mem (hsz : szOK n w = true) {H : Subgroup (Equiv.Perm (Fin n))} {lf O L : ℕ → ℕ}
     (hl : ∀ l, permB n w (lf l) = true ∧ permOfArr n (unpack n w (lf l)) ∈ H) (t : ℕ) :
@@ -56,9 +56,9 @@ theorem inv_facts (hsz : szOK n w = true) {p r : ℕ}
     permOfArr_eq_of_rep hr⟩
   · exact (PF.canon_facts hc).2.2.2 i hi
   · have ea : pg w (mask w) r a = ((permOfArr n (unpack n w p))⁻¹ ⟨a, ha⟩ : ℕ) := by
-      rw [← hr ⟨a, ha⟩, unpack_getElem!, ite_eq_left ha]
+      rw [← hr ⟨a, ha⟩, WordF.getElem!_unpack, ite_eq_left ha]
     have eb : pg w (mask w) r b = ((permOfArr n (unpack n w p))⁻¹ ⟨b, hb⟩ : ℕ) := by
-      rw [← hr ⟨b, hb⟩, unpack_getElem!, ite_eq_left hb]
+      rw [← hr ⟨b, hb⟩, WordF.getElem!_unpack, ite_eq_left hb]
     have := (permOfArr n (unpack n w p))⁻¹.injective (Fin.ext (ea.symm.trans (e.trans eb)))
     exact congrArg Fin.val this
 
@@ -368,7 +368,7 @@ theorem fjK_sound {n w A B AI BI ng N m nBig nX INV : ℕ}
         rw [e]
       · exact ⟨px, Or.inl rfl⟩
       · exact ⟨py, Or.inr (Or.inl rfl)⟩
-      · exact ⟨permB_pcomp hsz px py, Or.inr (Or.inr (permOfArr_pcomp hsz px py))⟩
+      · exact ⟨Wit3.permB_mul hsz px py, Or.inr (Or.inr (permOfArr_pcomp hsz px py))⟩
     obtain ⟨s1, s2⟩ := sel (NCX k)
     obtain ⟨t1, t2⟩ := sel (NCY k)
     refine ⟨hj, Nat.eq_of_beq_eq_true h2, pz, pzi, ezi, ?_, ?_⟩

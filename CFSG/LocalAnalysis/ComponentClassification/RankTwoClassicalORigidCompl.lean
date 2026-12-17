@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidChar
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -121,7 +123,7 @@ theorem exists_conj_mem_torus {t : K} (ht0 : t ≠ 0) (ht1 : t ≠ 1) {A : SL(2,
     simp
   rw [hAA', map_inv, ← qEGL_zero oe Q₂, hqu, commutatorElement_def, inv_inv] at hqc
   have hc := qEGL_zero_commute_of_mem_oXt (oe := oe) (Q₂ := Q₂) e
-    (mem_sup_left (qEGL_mem_oQE oe Q₂ u' 0))
+    (Subgroup.mem_sup_left (qEGL_mem_oQE oe Q₂ u' 0))
   refine ⟨(qEGL oe Q₂ u' 0)⁻¹, inv_mem (qEGL_mem_oQE oe Q₂ u' 0), e, ?_⟩
   have hh : h₀ = qEGL oe Q₂ u' 0 * oRhoTwoGL oe A * (qEGL oe Q₂ u' 0)⁻¹ * qEGL oe Q₂ 0 e := by
     calc h₀ = oRhoTwoGL oe A * ((oRhoTwoGL oe A)⁻¹ * h₀) := by group
@@ -152,9 +154,9 @@ theorem le_of_mul_qEGL_zero_mem {B H : Subgroup (GL ι K)} (hB : ⁅B, B⁆ = B)
   have h1 : ⁅b₁ * qEGL oe Q₂ 0 a₁, b₂ * qEGL oe Q₂ 0 a₂⁆ ∈ H := by
     rw [commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem ha₁ ha₂) (inv_mem ha₁)) (inv_mem ha₂)
-  rwa [commutatorElement_mul_mul_of_commute' (qEGL_zero_commute_of_mem_oXt a₁ (hBX hb₂))
+  rwa [comm_mul_comm (qEGL_zero_commute_of_mem_oXt a₁ (hBX hb₂))
     (qEGL_zero_commute_of_mem_oXt a₂ (hBX hb₁))
-    (qEGL_zero_commute_of_mem_oXt a₁ (mem_sup_left (qEGL_mem_oQE oe Q₂ 0 a₂)))] at h1
+    (qEGL_zero_commute_of_mem_oXt a₁ (Subgroup.mem_sup_left (qEGL_mem_oQE oe Q₂ 0 a₂)))] at h1
 
 theorem eq_oL₀_of_mem (hSL : commutator SL(2, K) = ⊤)
     (hperf₂ : commutator (StatedOmega ⇑Q₂) = ⊤)
@@ -177,7 +179,7 @@ theorem eq_oL₀_of_mem (hSL : commutator SL(2, K) = ⊤)
       rw [commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem hg₁ hg₂) (inv_mem hg₁)) (inv_mem hg₂)
     exact commutatorElement_eq_one_iff_mul_comm.mp (hHQ _ h2 h1)
-  have hdL : oRhoTwoGL oe A ∈ oL₀ oe Q₂ := mem_sup_left ⟨A, rfl⟩
+  have hdL : oRhoTwoGL oe A ∈ oL₀ oe Q₂ := Subgroup.mem_sup_left ⟨A, rfl⟩
   have hdq : (oRhoTwoGL oe A)⁻¹ * (oRhoTwoGL oe A * qEGL oe Q₂ 0 e) ∈ oQE oe Q₂ := by
     rw [inv_mul_cancel_left]
     exact qEGL_mem_oQE oe Q₂ 0 e
@@ -191,7 +193,7 @@ theorem eq_oL₀_of_mem (hSL : commutator SL(2, K) = ⊤)
       exact commutator_range_of_perfect _ hperf₂
     refine le_of_mul_qEGL_zero_mem hperfB (le_sup_right.trans hLX) fun b hb => ?_
     obtain ⟨Y, hY, rfl⟩ := hb
-    have hbL : oKappaGL oe Y ∈ oL₀ oe Q₂ := mem_sup_right ⟨Y, hY, rfl⟩
+    have hbL : oKappaGL oe Y ∈ oL₀ oe Q₂ := Subgroup.mem_sup_right ⟨Y, hY, rfl⟩
     obtain ⟨g, hg, hgq⟩ := hcov _ hbL
     obtain ⟨u, c, hu⟩ := (mem_oQE oe Q₂).mp hgq
     have hgd := hcomm hg hd hbL hdL hgq hdq (commute_oKappaGL_oRhoTwoGL Y A).eq
@@ -220,14 +222,14 @@ theorem eq_oL₀_of_mem (hSL : commutator SL(2, K) = ⊤)
     refine le_of_mul_qEGL_zero_mem (commutator_range_of_perfect _ hSL)
       (le_sup_left.trans hLX) fun a ha => ?_
     obtain ⟨A₁, rfl⟩ := ha
-    have haL : oRhoTwoGL oe A₁ ∈ oL₀ oe Q₂ := mem_sup_left ⟨A₁, rfl⟩
+    have haL : oRhoTwoGL oe A₁ ∈ oL₀ oe Q₂ := Subgroup.mem_sup_left ⟨A₁, rfl⟩
     obtain ⟨g, hg, hgq⟩ := hcov _ haL
     obtain ⟨u, c, hu⟩ := (mem_oQE oe Q₂).mp hgq
     have hqb : ∀ Y ∈ StatedOmega ⇑Q₂,
         oKappaGL oe Y * qEGL oe Q₂ u c = qEGL oe Q₂ u c * oKappaGL oe Y := by
       intro Y hY
       have hbH : oKappaGL oe Y ∈ H := hB ⟨Y, hY, rfl⟩
-      have hbL : oKappaGL oe Y ∈ oL₀ oe Q₂ := mem_sup_right ⟨Y, hY, rfl⟩
+      have hbL : oKappaGL oe Y ∈ oL₀ oe Q₂ := Subgroup.mem_sup_right ⟨Y, hY, rfl⟩
       have hb1 : (oKappaGL oe Y)⁻¹ * oKappaGL oe Y ∈ oQE oe Q₂ := by
         rw [inv_mul_cancel]
         exact one_mem _
@@ -261,8 +263,8 @@ theorem exists_conj_eq_oL₀ (hSL : commutator SL(2, K) = ⊤)
   have hQX : oQE oe Q₂ ≤ oXt oe Q₂ := le_sup_left
   have hLX : oL₀ oe Q₂ ≤ oXt oe Q₂ := le_sup_right
   have hN := oXt_le_normalizer_oQE (oe := oe) (Q₂ := Q₂) hQ
-  obtain ⟨A, hA⟩ := exists_torusSL ht0
-  obtain ⟨h₀, hh₀, hq₀⟩ := hcov _ (mem_sup_left ⟨A, rfl⟩ : oRhoTwoGL oe A ∈ oL₀ oe Q₂)
+  obtain ⟨A, hA⟩ := exists_diag_sl2 ht0
+  obtain ⟨h₀, hh₀, hq₀⟩ := hcov _ (Subgroup.mem_sup_left ⟨A, rfl⟩ : oRhoTwoGL oe A ∈ oL₀ oe Q₂)
   obtain ⟨x, hxQ, e, hxe⟩ := exists_conj_mem_torus hQ ht0 ht1 hA hq₀
   have hconjx : ∀ g, (MulAut.conj x).toMonoidHom g = x * g * x⁻¹ := fun g => by
     rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]

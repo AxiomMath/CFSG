@@ -15,11 +15,6 @@ namespace CFSG.StandardType
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmesfeld.Torality
   CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-theorem rootChar_mul_left {L : Type} [Field L]
-    (a b : Fin Tag.E6.rank → Lˣ) (v : Fin Tag.E6.rank → ℤ) :
-    rootChar (a * b) v = rootChar a v * rootChar b v := by
-  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
-
 theorem rootChar_one_left {L : Type} [Field L] (v : Fin Tag.E6.rank → ℤ) :
     rootChar (1 : Fin Tag.E6.rank → Lˣ) v = 1 := by
   simp [rootChar]
@@ -29,24 +24,19 @@ theorem rootChar_pow_left {L : Type} [Field L]
     rootChar (a ^ n) v = (rootChar a v) ^ n := by
   induction n with
   | zero => simp [rootChar_one_left]
-  | succ n ih => rw [pow_succ, rootChar_mul_left, ih, pow_succ]
-
-theorem rootChar_neg_left {L : Type} [Field L]
-    (a : Fin Tag.E6.rank → Lˣ) (v : Fin Tag.E6.rank → ℤ) :
-    rootChar a (-v) = (rootChar a v)⁻¹ := by
-  simp only [rootChar, Pi.neg_apply, zpow_neg, Finset.prod_inv_distrib]
+  | succ n ih => rw [pow_succ, ExcFrames.rootChar_mul_E6, ih, pow_succ]
 
 @[expose] def charHom {L : Type} [Field L] (α : Fin Tag.E6.rank → ℤ) :
     (Fin Tag.E6.rank → Lˣ) →* Lˣ where
   toFun t := rootChar t α
   map_one' := rootChar_one_left α
-  map_mul' a b := rootChar_mul_left a b α
+  map_mul' a b := ExcFrames.rootChar_mul_E6 a b α
 
 @[expose] def charHomPair {L : Type} [Field L] (α β : Fin Tag.E6.rank → ℤ) :
     (Fin Tag.E6.rank → Lˣ) →* Lˣ × Lˣ where
   toFun t := (rootChar t α, rootChar t β)
   map_one' := by ext <;> simp [rootChar_one_left]
-  map_mul' a b := by ext <;> simp [rootChar_mul_left]
+  map_mul' a b := by ext <;> simp [ExcFrames.rootChar_mul_E6]
 
 theorem a1roots_char_eq_one {L : Type} [Field L]
     (t : Fin Tag.E6.rank → Lˣ) {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot .E6 γ)
@@ -56,7 +46,7 @@ theorem a1roots_char_eq_one {L : Type} [Field L]
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hδ
   rcases hδ with rfl | rfl
   · exact ⟨hγ, hγ1⟩
-  · exact ⟨IsRoot.neg hγ, by rw [rootChar_neg_left, hγ1, inv_one]⟩
+  · exact ⟨IsRoot.neg hγ, by rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.rootChar_neg_aux, hγ1, inv_one]⟩
 
 theorem a2roots_char_eq_one {L : Type} [Field L]
     (t : Fin Tag.E6.rank → Lˣ) {α β : Fin Tag.E6.rank → ℤ}
@@ -67,12 +57,12 @@ theorem a2roots_char_eq_one {L : Type} [Field L]
   simp only [a2roots, Set.mem_insert_iff, Set.mem_singleton_iff] at hδ
   rcases hδ with rfl | rfl | rfl | rfl | rfl | rfl
   · exact ⟨hα, hα1⟩
-  · exact ⟨IsRoot.neg hα, by rw [rootChar_neg_left, hα1, inv_one]⟩
+  · exact ⟨IsRoot.neg hα, by rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.rootChar_neg_aux, hα1, inv_one]⟩
   · exact ⟨hβ, hβ1⟩
-  · exact ⟨IsRoot.neg hβ, by rw [rootChar_neg_left, hβ1, inv_one]⟩
+  · exact ⟨IsRoot.neg hβ, by rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.rootChar_neg_aux, hβ1, inv_one]⟩
   · exact ⟨hαβ, by rw [rootChar_add, hα1, hβ1, one_mul]⟩
   · exact ⟨IsRoot.neg hαβ,
-      by rw [rootChar_neg_left, rootChar_add, hα1, hβ1, one_mul, inv_one]⟩
+      by rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.rootChar_neg_aux, rootChar_add, hα1, hβ1, one_mul, inv_one]⟩
 
 theorem findIdx_witnesses_eq_length
     {α : Fin Tag.E6.rank → ℤ} (hα : ¬ IsRoot .E6 α) :

@@ -4,6 +4,8 @@ module
 public import CFSG.Sporadic.ON.LinesBase
 
 public import CFSG.Sporadic.ON.Chain
+import Certificates.Kernel.Sporadic.ON2.Assemble
+import Certificates.Kernel.Sporadic.ONC.GroupBase
 
 public section
 
@@ -22,9 +24,9 @@ theorem line_parts : ap lineT 0 = 0 ∧
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨h0, h1⟩, h2⟩ := h
   refine ⟨h0, fun j hj => ?_, fun k hk => ?_⟩
-  · have := (allIn_eq_true.1 h1) j (Nat.zero_le _) hj
+  · have := (KS.PK.mth_allIn_iff.1 h1) j (Nat.zero_le _) hj
     simpa using this
-  · have := (allIn_eq_true.1 h2) k (Nat.zero_le _) hk
+  · have := (KS.PK.mth_allIn_iff.1 h2) k (Nat.zero_le _) hk
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, Bool.or_eq_true] at this
     exact ⟨this.1.1, this.1.2, this.2⟩
 
@@ -36,14 +38,14 @@ theorem P_negF
 
 theorem negF_negF (k : Fin nPts) : negF (negF k) = k := by
   apply Fin.ext
-  apply P_injective _ (negF (negF k)).isLt _ k.isLt
+  apply CertificateChecks.KernelSpor.ONC.P_injective0 _ (negF (negF k)).isLt _ k.isLt
   rw [P_negF, P_negF]
   exact neg_neg _
 
 theorem smul_negF
     (g : J) (k : Fin nPts) : g • negF k = negF (g • k) := by
   apply Fin.ext
-  apply P_injective _ (g • negF k).isLt _ (negF (g • k)).isLt
+  apply CertificateChecks.KernelSpor.ONC.P_injective0 _ (g • negF k).isLt _ (negF (g • k)).isLt
   rw [P_smul, P_negF, P_negF, P_smul, smul_vec, smul_vec]
   exact Matrix.mulVec_neg _ _
 
@@ -130,7 +132,7 @@ theorem support_parts :
     simp only [Bool.and_eq_true, decide_eq_true_eq] at this
     rw [getElem!_pos checkVecs s hs]
     exact this
-  · have := (allIn_eq_true.1 h3) t (Nat.zero_le _) ht
+  · have := (KS.PK.mth_allIn_iff.1 h3) t (Nat.zero_le _) ht
     rw [Array.any_eq_true] at this
     obtain ⟨s, hs, hst⟩ := this
     exact ⟨s, hs, by rw [getElem!_pos checkVecs s hs]; exact hst⟩
@@ -200,7 +202,7 @@ theorem eq_one_of_fix_lines
       funext j
       exact (neg_one_mul (P k.val j)).symm
   have hQ : ∀ t : Fin 154, chainQ[t.val]! < nPts := fun t =>
-    chainQ_lt (by rw [chainQ_size]; exact t.isLt)
+    CertificateChecks.KernelSpor.ONC.chainQ_lt0 (by rw [CertificateChecks.KernelSpor.ON2.chainQ_size]; exact t.isLt)
   let ε : Fin 154 → ZMod 3 := fun t => sg ⟨chainQ[t.val]!, hQ t⟩
   have hε : ∀ t, mat g *ᵥ Umat t = ε t • Umat t := fun t => by
     rw [Umat_row]; exact hsg ⟨chainQ[t.val]!, hQ t⟩

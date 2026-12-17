@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Spor.PK.Cls
 import Mathlib.Data.List.Nodup
 import Mathlib.Data.List.Perm.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -162,10 +163,6 @@ theorem nodup_of_increasing {SP c : Nat}
   · obtain ⟨d, rfl⟩ : ∃ d, x = y + d + 1 := ⟨x - y - 1, by omega⟩
     exact absurd hxy.symm (Nat.ne_of_lt (mono d y hx))
 
-private theorem testBit_or_shiftLeft (M q i : Nat) :
-    (M ||| 1 <<< q).testBit i = (M.testBit i || decide (q = i)) := by
-  rw [Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow]
-
 private theorem fold_spec (c : Nat) (q : Nat → Nat) (f : Nat → Nat → Nat)
     (hf : ∀ M k, f M k =
       if q k < c ∧ M.testBit (q k) = false then M ||| 1 <<< q k else M ||| 1 <<< c) (j : Nat) :
@@ -185,7 +182,7 @@ private theorem fold_spec (c : Nat) (q : Nat → Nat) (f : Nat → Nat → Nat)
     by_cases hcond : q j < c ∧ M.testBit (q j) = false
     · rw [ite_eq_left hcond]
       intro hc
-      rw [testBit_or_shiftLeft, Bool.or_eq_false_iff] at hc
+      rw [testBit_or_one_shiftLeft, Bool.or_eq_false_iff] at hc
       obtain ⟨hlt, hinj, hbits⟩ := ih hc.1
       refine ⟨?_, ?_, ?_⟩
       · intro k hk
@@ -206,7 +203,7 @@ private theorem fold_spec (c : Nat) (q : Nat → Nat) (f : Nat → Nat → Nat)
           exact Bool.false_ne_true this
         · rfl
       · intro i
-        rw [testBit_or_shiftLeft, Bool.or_eq_true, hbits i, decide_eq_true_eq]
+        rw [testBit_or_one_shiftLeft, Bool.or_eq_true, hbits i, decide_eq_true_eq]
         constructor
         · rintro (⟨k, hk, hki⟩ | h)
           · exact ⟨k, Nat.lt_succ_of_lt hk, hki⟩
@@ -217,7 +214,7 @@ private theorem fold_spec (c : Nat) (q : Nat → Nat) (f : Nat → Nat → Nat)
           · exact Or.inr hki
     · rw [ite_eq_right hcond]
       intro hc
-      rw [testBit_or_shiftLeft, Bool.or_eq_false_iff] at hc
+      rw [testBit_or_one_shiftLeft, Bool.or_eq_false_iff] at hc
       simp at hc
 
 private theorem perm_map_of_inj {c : Nat} {f g q : Nat → Nat} (hlt : ∀ k < c, q k < c)

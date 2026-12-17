@@ -1,22 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
 open CFSG.Open
 
 namespace CFSG.ComponentClassification.OrdinaryComponentTransport
-
-theorem subgroupOf_subtype_map {G : Type*} [Group G]
-    (overgroup : Subgroup G) (component : Subgroup overgroup) :
-    (component.map overgroup.subtype).subgroupOf overgroup = component := by
-  ext member
-  constructor
-  · rintro ⟨lift, hlift, heq⟩
-    rwa [show lift = member from Subtype.ext heq] at hlift
-  · intro hmember
-    exact Subgroup.mem_map_of_mem overgroup.subtype hmember
 
 theorem subtype_image_component {G : Type*} [Group G]
     (overgroup : Subgroup G) (component : Subgroup overgroup)
@@ -31,11 +23,11 @@ theorem subgroupOf_iff {G : Type*} [Group G]
   let equivalence := Subgroup.subgroupOfEquivOfLe hle
   constructor
   · intro hcomponent
-    exact ⟨Components.mathlib_subnormal_of_chain hcomponent.2.1 Subgroup.IsSubnormal.top,
-      Components.quasisimple_of_equiv equivalence.symm hcomponent.2.2⟩
+    exact ⟨IsSubnormal.mathlib hcomponent.2.1 Subgroup.IsSubnormal.top,
+      Open.IsQuasisimple.of_mulEquiv equivalence.symm hcomponent.2.2⟩
   · rintro ⟨hsubnormal, hquasisimple⟩
-    exact ⟨le_top, Components.chain_of_mathlib_subnormal hsubnormal,
-      Components.quasisimple_of_equiv equivalence hquasisimple⟩
+    exact ⟨le_top, IsSubnormal.of_mathlib hsubnormal,
+      Open.IsQuasisimple.of_mulEquiv equivalence hquasisimple⟩
 
 theorem restrict_nested {G : Type*} [Group G]
     (component smaller larger : Subgroup G) (hcomponentSmaller : component ≤ smaller)

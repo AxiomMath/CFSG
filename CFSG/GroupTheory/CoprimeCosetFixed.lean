@@ -3,25 +3,13 @@ module
 public import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.GroupTheory.SemidirectProduct
 import CFSG.GH74.GLS.Stage1.Thm6.Sec13.Fixed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
 namespace CFSG.GroupTheory
 
 open CFSG.GH74.GLS.Stage1.Thm6.Sec13
-
-private theorem conj_pow_mem {G : Type*} [Group G] {N : Subgroup G} {f : G}
-    (hN : ∀ n ∈ N, f * n * f⁻¹ ∈ N) (k : ℕ) :
-    ∀ n ∈ N, f ^ k * n * (f ^ k)⁻¹ ∈ N := by
-  induction k with
-  | zero =>
-    intro n hn
-    simpa using hn
-  | succ k ih =>
-    intro n hn
-    rw [pow_succ]
-    have h := ih (f * n * f⁻¹) (hN n hn)
-    simpa [mul_assoc] using h
 
 private theorem conj_pow_coset_mem {G : Type*} [Group G] {N : Subgroup G} {f g : G}
     (hN : ∀ n ∈ N, f * n * f⁻¹ ∈ N)

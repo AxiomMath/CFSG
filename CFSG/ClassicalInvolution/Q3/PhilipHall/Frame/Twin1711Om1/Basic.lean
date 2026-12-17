@@ -109,11 +109,6 @@ theorem Wp_le : Om1Facts.Wp ≤ wPlus := by
   rw [SetLike.mem_coe, Om1Facts.E, permOfArr_wA hw'.1]
   exact wordPerm_mem_wPlus hw'.1 hw'.2
 
-theorem evenSub_mask {m : ℕ} (hm : m < 256) (he : framePop m % 2 = 0) :
-    frameDecode m ∈ evenSub := by
-  rw [mem_evenSub_iff_frameWt, frameWt_frameDecode m hm]
-  exact he
-
 @[expose] noncomputable def eW (m : ℕ) : WP :=
   if h : m < 256 ∧ framePop m % 2 = 0 then
     ⟨frameElt (frameDecode m), (frameElt_mem_wPlus_iff _).2 (evenSub_mask h.1 h.2)⟩

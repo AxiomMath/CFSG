@@ -6,6 +6,11 @@ public import CFSG.GH74.Orders.LieType
 public import CFSG.Sporadic.J1
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.Quasithin.Background.A3StructureDefs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Open.Defs_3
 
 public section
 
@@ -23,67 +28,8 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.Timmesfeld CFSG.Timm
     (∃ e, 2 ≤ e ∧ m = ordG2 (2 ^ e)) ∨ m = 6048 ∨ (∃ e, 1 ≤ e ∧ m = ordTrialityD4 (2 ^ e)) ∨
     (∃ k, 1 ≤ k ∧ m = ordTwistedF4 (2 ^ (2 * k + 1))) ∨ m = ordTits
 
-theorem ordA_one_two_pow {n : ℕ} (hn : 1 ≤ n) : ordA 1 (2 ^ n) = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-  have h : Nat.gcd 2 (2 ^ n - 1) = 1 := Nat.coprime_two_left.mpr (odd_two_pow_sub_one hn)
-  unfold ordA
-  rw [show 1 * (1 + 1) / 2 = 1 by rfl, pow_one, show Finset.Icc 2 (1 + 1) = {2} by rfl,
-    Finset.prod_singleton, show (1 + 1 : ℕ) = 2 by rfl, h, Nat.div_one]
-
-theorem two_mul_ordA_one_of_odd {p : ℕ} (hp : Odd p) : 2 * ordA 1 p = p * (p ^ 2 - 1) := by
-  have h2 : 2 ∣ p - 1 := by
-    obtain ⟨k, rfl⟩ := hp
-    exact ⟨k, by omega⟩
-  have hdvd : 2 ∣ p * (p ^ 2 - 1) :=
-    Dvd.dvd.mul_left (h2.trans (Nat.sub_one_dvd_pow_sub_one p 2)) p
-  unfold ordA
-  rw [show 1 * (1 + 1) / 2 = 1 by rfl, pow_one, show Finset.Icc 2 (1 + 1) = {2} by rfl,
-    Finset.prod_singleton, show (1 + 1 : ℕ) = 2 by rfl, Nat.gcd_eq_left h2,
-    Nat.mul_div_cancel' hdvd]
-
-theorem ordA_two_eq (q : ℕ) :
-    ordA 2 q = q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) / Nat.gcd 3 (q - 1) := by
-  unfold ordA
-  rw [show 2 * (2 + 1) / 2 = 3 by rfl, show Finset.Icc 2 (2 + 1) = {2, 3} by rfl,
-    Finset.prod_pair (by norm_num)]
-
-theorem ordTwistedA_three_eq {q : ℕ} (hq : 1 ≤ q) :
-    ordTwistedA 3 q = q ^ 6 * ((q ^ 2 - 1) * (q ^ 3 + 1) * (q ^ 4 - 1)) / Nat.gcd 4 (q + 1) := by
-  unfold ordTwistedA
-  rw [show 3 * (3 + 1) / 2 = 6 by rfl, show Finset.Icc 2 (3 + 1) = {2, 3, 4} by rfl,
-    Finset.prod_insert (by decide), Finset.prod_pair (by norm_num),
-    toNat_pow_sub_neg_one_pow_of_even hq (by decide),
-    toNat_pow_sub_neg_one_pow_of_odd (by decide), toNat_pow_sub_neg_one_pow_of_even hq (by decide)]
-  congr 1
-  ring
-
-theorem ordTwistedA_four_eq {q : ℕ} (hq : 1 ≤ q) :
-    ordTwistedA 4 q =
-      q ^ 10 * ((q ^ 2 - 1) * (q ^ 3 + 1) * (q ^ 4 - 1) * (q ^ 5 + 1)) / Nat.gcd 5 (q + 1) := by
-  unfold ordTwistedA
-  rw [show 4 * (4 + 1) / 2 = 10 by rfl, show Finset.Icc 2 (4 + 1) = {2, 3, 4, 5} by rfl,
-    Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_pair (by norm_num),
-    toNat_pow_sub_neg_one_pow_of_even hq (by decide),
-    toNat_pow_sub_neg_one_pow_of_odd (by decide), toNat_pow_sub_neg_one_pow_of_even hq (by decide),
-    toNat_pow_sub_neg_one_pow_of_odd (by decide)]
-  congr 1
-  ring
-
-theorem ordBC_two_two_pow {e : ℕ} (he : 1 ≤ e) :
-    ordBC 2 (2 ^ e) = (2 ^ e) ^ 4 * (((2 ^ e) ^ 2 - 1) * ((2 ^ e) ^ 4 - 1)) := by
-  have h : Nat.gcd 2 (2 ^ e - 1) = 1 := Nat.coprime_two_left.mpr (odd_two_pow_sub_one he)
-  unfold ordBC
-  rw [h, Nat.div_one, show 2 * 2 = 4 by rfl, show Finset.Icc 1 2 = {1, 2} by rfl,
-    Finset.prod_pair (by norm_num)]
-
 theorem two_part_ordA_one {n : ℕ} (hn : 1 ≤ n) : ∃ r, Odd r ∧ ordA 1 (2 ^ n) = 2 ^ n * r :=
-  ⟨_, by rw [← pow_mul]; exact odd_two_pow_sub_one (by omega), ordA_one_two_pow hn⟩
-
-theorem two_part_ordSuzuki {f : ℕ} (hf : 1 ≤ f) :
-    ∃ r, Odd r ∧ ordSuzuki (2 ^ f) = 2 ^ (f * 2) * r :=
-  (profile_ordSuzuki hf).two
-
-theorem two_part_ordA_two {e : ℕ} (he : 1 ≤ e) : ∃ r, Odd r ∧ ordA 2 (2 ^ e) = 2 ^ (e * 3) * r :=
-  (profile_ordA (n := 2) (by norm_num) he).two
+  ⟨_, by rw [← pow_mul]; exact odd_two_pow_sub_one (by omega), Vol2.Ch11.SecB.ordA_one_two_pow_eq hn⟩
 
 theorem two_part_ordTwistedA_three {e : ℕ} (he : 1 ≤ e) :
     ∃ r, Odd r ∧ ordTwistedA 3 (2 ^ e) = 2 ^ (e * 6) * r :=
@@ -92,12 +38,6 @@ theorem two_part_ordTwistedA_three {e : ℕ} (he : 1 ≤ e) :
 theorem two_part_ordTwistedA_four {e : ℕ} (he : 1 ≤ e) :
     ∃ r, Odd r ∧ ordTwistedA 4 (2 ^ e) = 2 ^ (e * 10) * r :=
   (profile_ordTwistedA (n := 4) (by norm_num) he).two
-
-theorem two_part_ordBC_two {e : ℕ} (he : 1 ≤ e) : ∃ r, Odd r ∧ ordBC 2 (2 ^ e) = 2 ^ (e * 4) * r :=
-  (profile_ordBC (n := 2) he).two
-
-theorem two_part_ordG2 {e : ℕ} (he : 1 ≤ e) : ∃ r, Odd r ∧ ordG2 (2 ^ e) = 2 ^ (e * 6) * r :=
-  (profile_ordG2 he).two
 
 theorem two_part_ordTrialityD4 {e : ℕ} (he : 1 ≤ e) :
     ∃ r, Odd r ∧ ordTrialityD4 (2 ^ e) = 2 ^ (e * 12) * r :=
@@ -112,7 +52,7 @@ theorem ne_of_two_part {m m' N N' : ℕ} (h : ∃ r, Odd r ∧ m = 2 ^ N * r)
   rintro rfl
   obtain ⟨r, hr, hm⟩ := h
   obtain ⟨r', hr', hm'⟩ := h'
-  exact hne (eq_of_two_pow_mul_odd hr hr' (hm.symm.trans hm'))
+  exact hne (eq_of_pow_mul_odd hr hr' (hm.symm.trans hm'))
 
 theorem prim_not_dvd_two_pow {p k : ℕ} (hp : IsPrimitivePrimeDivisor p k) (hk : 0 < k) (a : ℕ) :
     ¬ p ∣ 2 ^ a := fun h =>
@@ -120,7 +60,7 @@ theorem prim_not_dvd_two_pow {p k : ℕ} (hp : IsPrimitivePrimeDivisor p k) (hk 
 
 theorem prim_not_dvd_sub_one {p k : ℕ} (hp : IsPrimitivePrimeDivisor p k) (hk : 0 < k)
     {e i : ℕ} (hei : 0 < e * i) (hlt : e * i < k) : ¬ p ∣ (2 ^ e) ^ i - 1 := fun h =>
-  Nat.not_dvd_of_pos_of_lt hei hlt ((PrimDiv.dvd_pow_sub_one_iff hp hk e i).1 h)
+  Nat.not_dvd_of_pos_of_lt hei hlt ((SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk e i).1 h)
 
 theorem prim_not_dvd_add_one {p k : ℕ} (hp : IsPrimitivePrimeDivisor p k) (hk : 0 < k)
     {e i : ℕ} (hei : 0 < e * i) (hlt : 2 * (e * i) < k) : ¬ p ∣ (2 ^ e) ^ i + 1 := fun h =>
@@ -130,7 +70,7 @@ theorem exists_prim_dvd_ordA_one {n : ℕ} (hn : 1 ≤ n) (hn3 : n ≠ 3) :
     ∃ p, IsPrimitivePrimeDivisor p (2 * n) ∧ p ∣ ordA 1 (2 ^ n) := by
   obtain ⟨p, hp⟩ := exists_isPrimitivePrimeDivisor (k := 2 * n) (by omega) (by omega)
   refine ⟨p, hp, ?_⟩
-  rw [ordA_one_two_pow hn, ← pow_mul, mul_comm n 2]
+  rw [Vol2.Ch11.SecB.ordA_one_two_pow_eq hn, ← pow_mul, mul_comm n 2]
   exact dvd_mul_of_dvd_right hp.dvd _
 
 theorem exists_prim_dvd_ordSuzuki {f : ℕ} (hf : 1 ≤ f) :
@@ -147,7 +87,7 @@ theorem prim_not_dvd_ordA_two {e p k : ℕ} (he : 1 ≤ e) (hp : IsPrimitivePrim
     (hk : e * 3 < k) : ¬ p ∣ ordA 2 (2 ^ e) := by
   intro h
   have hk0 : 0 < k := by omega
-  rw [ordA_two_eq] at h
+  rw [Vol2.Ch11.SecB.ordA_two_eq_formula] at h
   have hd : Nat.gcd 3 (2 ^ e - 1) ∣ (2 ^ e) ^ 3 * (((2 ^ e) ^ 2 - 1) * ((2 ^ e) ^ 3 - 1)) :=
     (Nat.gcd_dvd_right _ _).trans (Dvd.dvd.mul_left (Dvd.dvd.mul_right
       (by simpa using Nat.sub_one_dvd_pow_sub_one (2 ^ e) 2) _) _)
@@ -210,7 +150,7 @@ theorem ne_of_two_part_prim {m m' N N' : ℕ} (h : ∃ r, Odd r ∧ m = 2 ^ N * 
   intro hm
   obtain ⟨r, hr, hmr⟩ := h
   obtain ⟨r', hr', hmr'⟩ := h'
-  have hNN : N = N' := eq_of_two_pow_mul_odd hr hr' (hmr.symm.trans (hm.trans hmr'))
+  have hNN : N = N' := eq_of_pow_mul_odd hr hr' (hmr.symm.trans (hm.trans hmr'))
   subst hNN
   obtain ⟨p, hp, hpm⟩ := hprim h3
   exact hnot p _ hp (by omega) (hm ▸ hpm)
@@ -220,7 +160,7 @@ theorem two_pow_le_of_dvd_ordA_one {p N : ℕ} (hp : Odd p) (hp3 : 3 ≤ p)
   obtain ⟨a, rfl⟩ := hp
   rcases N with _ | N
   · simp
-  have h2 := two_mul_ordA_one_of_odd ⟨a, rfl⟩
+  have h2 := ComponentClassification.CatFactsL4U4.two_mul_ordA_one ⟨a, rfl⟩
   have hsq : (2 * a + 1) ^ 2 - 1 = 2 * 2 * (a * (a + 1)) := by
     have : (2 * a + 1) ^ 2 = 2 * 2 * (a * (a + 1)) + 1 := by ring
     omega
@@ -248,7 +188,7 @@ theorem two_pow_le_of_dvd_ordA_one {p N : ℕ} (hp : Odd p) (hp3 : 3 ≤ p)
 
 theorem ordA_one_ge {p M : ℕ} (hp : Odd p) (hM : M ≤ p + 1) :
     (M - 1) * ((M - 1) ^ 2 - 1) ≤ 2 * ordA 1 p := by
-  rw [two_mul_ordA_one_of_odd hp]
+  rw [ComponentClassification.CatFactsL4U4.two_mul_ordA_one hp]
   have h1 : M - 1 ≤ p := by omega
   exact Nat.mul_le_mul h1 (Nat.sub_le_sub_right (Nat.pow_le_pow_left h1 2) 1)
 
@@ -272,17 +212,6 @@ theorem two_mul_lt_of_le {b M c : ℕ} (hb : b ≤ M * ((M - 1) * c)) (hc : 2 * 
     _ < (k + 2 - 1) * ((k + 2) * k) :=
         Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_pos_left (by omega) (by omega)) (by omega)
 
-theorem two_mul_pow_add_two_lt {q k m : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) (hkm : k + 2 ≤ m) :
-    2 * q ^ k + 2 < q ^ m := by
-  have h1 : q ^ k * q ^ 2 ≤ q ^ m := by
-    rw [← pow_add]
-    exact Nat.pow_le_pow_right (by omega) hkm
-  have h2 : 4 ≤ q ^ 2 := by nlinarith
-  have h3 : 2 ≤ q ^ k := le_trans hq (Nat.le_self_pow (by omega) q)
-  nlinarith
-
-theorem two_le_two_pow {e : ℕ} (he : 1 ≤ e) : 2 ≤ 2 ^ e := Nat.one_lt_two_pow (by omega)
-
 theorem ordA_two_small {e : ℕ} (he : 2 ≤ e) :
     2 * ordA 2 (2 ^ e) < (2 ^ (e * 3) - 1) * ((2 ^ (e * 3) - 1) ^ 2 - 1) := by
   rw [pow_mul]
@@ -292,7 +221,7 @@ theorem ordA_two_small {e : ℕ} (he : 2 ≤ e) :
   generalize 2 ^ e = q at hq4 ⊢
   refine two_mul_lt_of_le (c := q ^ 2) ?_ ?_
   · calc ordA 2 q ≤ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) := by
-          rw [ordA_two_eq]
+          rw [Vol2.Ch11.SecB.ordA_two_eq_formula]
           exact Nat.div_le_self _ _
       _ ≤ q ^ 3 * ((q ^ 3 - 1) * q ^ 2) := by
           rw [mul_comm (q ^ 2 - 1)]
@@ -318,7 +247,7 @@ theorem ordTwistedA_three_small {e : ℕ} (he : 1 ≤ e) :
     zify [a1, a2]
     nlinarith
   calc ordTwistedA 3 q ≤ q ^ 6 * ((q ^ 2 - 1) * (q ^ 3 + 1) * (q ^ 4 - 1)) := by
-        rw [ordTwistedA_three_eq hq1]
+        rw [GH74.Generic.BProg.B2.T1G2.ordTwistedA_three_eq hq1]
         exact Nat.div_le_self _ _
     _ ≤ q ^ 6 * ((q ^ 6 - 1) * q ^ 4) :=
         Nat.mul_le_mul_left _ (Nat.mul_le_mul h1 (Nat.sub_le _ _))
@@ -342,7 +271,7 @@ theorem ordTwistedA_four_small {e : ℕ} (he : 1 ≤ e) :
     zify [a5, a10]
     ring
   calc ordTwistedA 4 q ≤ q ^ 10 * ((q ^ 2 - 1) * (q ^ 3 + 1) * (q ^ 4 - 1) * (q ^ 5 + 1)) := by
-        rw [ordTwistedA_four_eq hq1]
+        rw [GH74.Generic.BProg.B2.T1G2.ordTwistedA_four_eq hq1]
         exact Nat.div_le_self _ _
     _ ≤ q ^ 10 * (q ^ 5 * (q ^ 5 - 1) * (q ^ 5 + 1)) :=
         Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ (Nat.mul_le_mul h1 h2))
@@ -350,7 +279,7 @@ theorem ordTwistedA_four_small {e : ℕ} (he : 1 ≤ e) :
 
 theorem ordBC_two_small {e : ℕ} (he : 1 ≤ e) :
     2 * ordBC 2 (2 ^ e) < (2 ^ (e * 4) - 1) * ((2 ^ (e * 4) - 1) ^ 2 - 1) := by
-  rw [ordBC_two_two_pow he, pow_mul]
+  rw [GroupTheory.ordBC_two_two_pow he, pow_mul]
   have hq2 := two_le_two_pow he
   generalize 2 ^ e = q at hq2 ⊢
   refine two_mul_lt_of_le (c := q ^ 2) ?_ (two_mul_pow_add_two_lt hq2 (by norm_num) le_rfl)
@@ -428,7 +357,7 @@ theorem ordA_one_two_pow_not_rankTwoOrder {n : ℕ} (hn : 2 ≤ n) :
     exists_prim_dvd_ordA_one (by omega)
   rintro (⟨e, he, h⟩ | ⟨e, he, h⟩ | ⟨e, he, h⟩ | ⟨e, he, h⟩ | h | ⟨e, he, h⟩ | h | ⟨e, he, h⟩ |
     ⟨k, hk, h⟩ | h)
-  · exact ne_of_two_part_prim hm (two_part_ordA_two (by omega)) (by omega) (by omega) hprim
+  · exact ne_of_two_part_prim hm (L1295B.two_part_ordA_two (by omega)) (by omega) (by omega) hprim
       (fun p k hp hk => prim_not_dvd_ordA_two (by omega) hp hk) h
   · exact ordA_ne_ordTwistedA le_rfl (by omega) (by norm_num) he h
   · exact ordA_ne_ordTwistedA le_rfl (by omega) (by norm_num) he h
@@ -438,7 +367,7 @@ theorem ordA_one_two_pow_not_rankTwoOrder {n : ℕ} (hn : 2 ≤ n) :
       revert h
       decide +kernel
     · exact ne_of_two_part hm ⟨45, by decide, by norm_num⟩ h3 h
-  · exact ne_of_two_part_prim hm (two_part_ordG2 (by omega)) (by omega) (by omega) hprim
+  · exact ne_of_two_part_prim hm (L1295B.two_part_ordG2 (by omega)) (by omega) (by omega) hprim
       (fun p k hp hk => prim_not_dvd_ordG2 (by omega) hp hk) h
   · by_cases h5 : n = 5
     · subst h5
@@ -457,19 +386,19 @@ theorem ordA_one_two_pow_not_rankTwoOrder {n : ℕ} (hn : 2 ≤ n) :
 
 theorem ordSuzuki_not_rankTwoOrder {f : ℕ} (hf : Odd f) (hf3 : 3 ≤ f) :
     ¬ RankTwoOrder (ordSuzuki (2 ^ f)) := by
-  have hm := two_part_ordSuzuki (f := f) (by omega)
+  have hm := L1295B.two_part_ordSuzuki (n := f) (by omega)
   have hprim : f * 2 ≠ 3 →
       ∃ p, IsPrimitivePrimeDivisor p (2 * (f * 2)) ∧ p ∣ ordSuzuki (2 ^ f) :=
     fun _ => exists_prim_dvd_ordSuzuki (by omega)
   rintro (⟨e, he, h⟩ | ⟨e, he, h⟩ | ⟨e, he, h⟩ | ⟨e, he, h⟩ | h | ⟨e, he, h⟩ | h | ⟨e, he, h⟩ |
     ⟨k, hk, h⟩ | h)
-  · exact ne_of_two_part_prim hm (two_part_ordA_two (by omega)) (by omega) (by omega) hprim
+  · exact ne_of_two_part_prim hm (L1295B.two_part_ordA_two (by omega)) (by omega) (by omega) hprim
       (fun p k hp hk => prim_not_dvd_ordA_two (by omega) hp hk) h
   · exact ordSuzuki_ne_ordTwistedA hf hf3 (by norm_num) he h
   · exact ordSuzuki_ne_ordTwistedA hf hf3 (by norm_num) he h
   · exact ordSuzuki_ne_ordBC_two hf he h
   · exact ne_of_two_part (N' := 3) hm ⟨45, by decide, by norm_num⟩ (by omega) h
-  · exact ne_of_two_part_prim hm (two_part_ordG2 (by omega)) (by omega) (by omega) hprim
+  · exact ne_of_two_part_prim hm (L1295B.two_part_ordG2 (by omega)) (by omega) (by omega) hprim
       (fun p k hp hk => prim_not_dvd_ordG2 (by omega) hp hk) h
   · exact ne_of_two_part (N' := 5) hm ⟨189, by decide, by norm_num⟩ (by omega) h
   · exact ne_of_two_part_prim hm (two_part_ordTrialityD4 he) (by omega) (by omega) hprim
@@ -482,12 +411,12 @@ theorem j1_not_rankTwoOrder : ¬ RankTwoOrder 175560 := by
   have hm : ∃ r, Odd r ∧ 175560 = 2 ^ 3 * r := ⟨21945, by decide, by norm_num⟩
   rintro (⟨e, he, h⟩ | ⟨e, he, h⟩ | ⟨e, he, h⟩ | ⟨e, he, h⟩ | h | ⟨e, he, h⟩ | h | ⟨e, he, h⟩ |
     ⟨k, hk, h⟩ | h)
-  · exact ne_of_two_part hm (two_part_ordA_two (by omega)) (by omega) h
+  · exact ne_of_two_part hm (L1295B.two_part_ordA_two (by omega)) (by omega) h
   · exact ne_of_two_part hm (two_part_ordTwistedA_three he) (by omega) h
   · exact ne_of_two_part hm (two_part_ordTwistedA_four he) (by omega) h
-  · exact ne_of_two_part hm (two_part_ordBC_two he) (by omega) h
+  · exact ne_of_two_part hm (GroupTheory.two_part_ordBC_two he) (by omega) h
   · norm_num at h
-  · exact ne_of_two_part hm (two_part_ordG2 (by omega)) (by omega) h
+  · exact ne_of_two_part hm (L1295B.two_part_ordG2 (by omega)) (by omega) h
   · norm_num at h
   · exact ne_of_two_part hm (two_part_ordTrialityD4 he) (by omega) h
   · exact ne_of_two_part hm (two_part_ordTwistedF4 (by omega)) (by omega) h
@@ -501,12 +430,12 @@ theorem ordA_one_prime_not_rankTwoOrder {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) :
     fun ⟨r, _, hr⟩ hlt => ordA_one_ne_of_two_pow hp hp3 ⟨r, hr⟩ hlt
   rintro (⟨e, he, h⟩ | ⟨e, he, h⟩ | ⟨e, he, h⟩ | ⟨e, he, h⟩ | h | ⟨e, he, h⟩ | h | ⟨e, he, h⟩ |
     ⟨k, hk, h⟩ | h)
-  · exact key (two_part_ordA_two (by omega)) (ordA_two_small he) h
+  · exact key (L1295B.two_part_ordA_two (by omega)) (ordA_two_small he) h
   · exact key (two_part_ordTwistedA_three he) (ordTwistedA_three_small he) h
   · exact key (two_part_ordTwistedA_four he) (ordTwistedA_four_small he) h
-  · exact key (two_part_ordBC_two he) (ordBC_two_small he) h
+  · exact key (GroupTheory.two_part_ordBC_two he) (ordBC_two_small he) h
   ·
-    have h2 := two_mul_ordA_one_of_odd (hp.odd_of_ne_two (by omega))
+    have h2 := ComponentClassification.CatFactsL4U4.two_mul_ordA_one (hp.odd_of_ne_two (by omega))
     rw [h] at h2
     have hp10 : p < 10 := by
       by_contra hc
@@ -515,7 +444,7 @@ theorem ordA_one_prime_not_rankTwoOrder {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) :
         Nat.mul_le_mul h10 (by have := Nat.pow_le_pow_left h10 2; omega)
       omega
     interval_cases p <;> revert hp h2 <;> decide
-  · exact key (two_part_ordG2 (by omega)) (ordG2_small (by omega)) h
+  · exact key (L1295B.two_part_ordG2 (by omega)) (ordG2_small (by omega)) h
   · exact key (N := 5) ⟨189, by decide, by norm_num⟩ (by norm_num) h
   · exact key (two_part_ordTrialityD4 he) (ordTrialityD4_small he) h
   · exact key (two_part_ordTwistedF4 (by omega)) (ordTwistedF4_small (by omega)) h
@@ -536,12 +465,12 @@ theorem rankTwoOrder_ne_one {m : ℕ} (h : RankTwoOrder m) : m ≠ 1 := by
     norm_num at h2
   rcases h with ⟨e, he, rfl⟩ | ⟨e, he, rfl⟩ | ⟨e, he, rfl⟩ | ⟨e, he, rfl⟩ | rfl | ⟨e, he, rfl⟩ |
     rfl | ⟨e, he, rfl⟩ | ⟨k, hk, rfl⟩ | rfl
-  · exact key (by omega) (two_part_ordA_two (by omega))
+  · exact key (by omega) (L1295B.two_part_ordA_two (by omega))
   · exact key (by omega) (two_part_ordTwistedA_three he)
   · exact key (by omega) (two_part_ordTwistedA_four he)
-  · exact key (by omega) (two_part_ordBC_two he)
+  · exact key (by omega) (GroupTheory.two_part_ordBC_two he)
   · norm_num
-  · exact key (by omega) (two_part_ordG2 (by omega))
+  · exact key (by omega) (L1295B.two_part_ordG2 (by omega))
   · norm_num
   · exact key (by omega) (two_part_ordTrialityD4 he)
   · exact key (by omega) (two_part_ordTwistedF4 (by omega))

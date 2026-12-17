@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sz32Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -153,17 +156,17 @@ theorem szb_mem_Q {a c y : X} {n ν : ℤ} (R : SzbRel a c y n ν) {Q : Subgroup
     exact hle hq
   · rintro ⟨i, j, k, rfl⟩
     rw [hgen]
-    exact mul_mem (mul_mem (mem_sup_left (mem_sup_left (zpow_mem_zpowers _ _)))
-      (mem_sup_left (mem_sup_right (zpow_mem_zpowers _ _))))
-      (mem_sup_right (pow_mem (mem_zpowers y) k))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left (zpow_mem_zpowers _ _)))
+      (Subgroup.mem_sup_left (Subgroup.mem_sup_right (zpow_mem_zpowers _ _))))
+      (Subgroup.mem_sup_right (pow_mem (mem_zpowers y) k))
 
 theorem szb_nf_eq {a c y : X} {n ν : ℤ} (R : SzbRel a c y n ν) {i j i' j' : ℤ} {k k' : ℕ}
     (h : a ^ i * c ^ j * y ^ k = a ^ i' * c ^ j' * y ^ k') :
     (orderOf a : ℤ) ∣ i - i' ∧ (orderOf c : ℤ) ∣ j - j' ∧ (5 : ℤ) ∣ (k : ℤ) - k' := by
   have hu : a ^ i * c ^ j ∈ zpowers a ⊔ zpowers c :=
-    mul_mem (mem_sup_left (zpow_mem_zpowers a i)) (mem_sup_right (zpow_mem_zpowers c j))
+    mul_mem (Subgroup.mem_sup_left (zpow_mem_zpowers a i)) (Subgroup.mem_sup_right (zpow_mem_zpowers c j))
   have hu' : a ^ i' * c ^ j' ∈ zpowers a ⊔ zpowers c :=
-    mul_mem (mem_sup_left (zpow_mem_zpowers a i')) (mem_sup_right (zpow_mem_zpowers c j'))
+    mul_mem (Subgroup.mem_sup_left (zpow_mem_zpowers a i')) (Subgroup.mem_sup_right (zpow_mem_zpowers c j'))
   have hy : y ^ ((k : ℤ) - k') = (a ^ i * c ^ j)⁻¹ * (a ^ i' * c ^ j') := by
     rw [zpow_sub, zpow_natCast, zpow_natCast]
     calc y ^ k * (y ^ k')⁻¹ = (a ^ i * c ^ j)⁻¹ * ((a ^ i * c ^ j) * y ^ k) * (y ^ k')⁻¹ := by
@@ -308,10 +311,6 @@ theorem szb_rel_of_pres {Q : Subgroup X} {a c y x : X} (hQ : Sz32QPres Q a c y x
     exact Subgroup.mem_bot.1 hm
   y_not := hQ.y_not
 
-theorem szb_conj_zpow {y u : X} {m : ℤ} (h : y * u * y⁻¹ = u ^ m) (i : ℤ) :
-    y * u ^ i * y⁻¹ = u ^ (m * i) := by
-  rw [← conj_zpow, h, ← zpow_mul]
-
 theorem szb_swap_data {Q : Subgroup X} {a x g : X} (hg : g ∈ Subgroup.normalizer (Q : Set X))
     (ha : a ∈ Q)
     (hswap : (Subgroup.zpowers x).map (MulAut.conj g).toMonoidHom = Subgroup.zpowers (a ^ 5)) :
@@ -406,7 +405,7 @@ theorem szb_swap_t {Q : Subgroup X} {a c y x g : X} {n ν s t : ℤ} {m : ℕ}
   have hz₁Q : ∀ q ∈ Q, q * z₁ = z₁ * q := szb_central_of_gens hgen hz₁a hz₁c hz₁y
   have hz₁mem : z₁ ∈ Q := by
     rw [hgen]
-    exact mem_sup_left (mem_sup_right (zpow_mem_zpowers c _))
+    exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (zpow_mem_zpowers c _))
   set z₂ : X := g * z₁ * g⁻¹ with hz₂
   have hz₂Q : z₂ ∈ Q := (Subgroup.mem_normalizer_iff.1 hg z₁).1 hz₁mem
   have hz₂y : z₂ * y = y * z₂ := by
@@ -805,13 +804,13 @@ theorem szb_x_eq {c x : X} (hoc : orderOf c = 25) (hx : x ∈ zpowers c) (hxo : 
     rwa [← hxp] at this
 
 theorem szb_b2_a_mem {Q : Subgroup X} {a c y : X} {s t : ℤ} (H : SzbB2 Q a c y s t) : a ∈ Q := by
-  rw [H.gen]; exact mem_sup_left (mem_sup_left (mem_zpowers a))
+  rw [H.gen]; exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers a))
 
 theorem szb_b2_c_mem {Q : Subgroup X} {a c y : X} {s t : ℤ} (H : SzbB2 Q a c y s t) : c ∈ Q := by
-  rw [H.gen]; exact mem_sup_left (mem_sup_right (mem_zpowers c))
+  rw [H.gen]; exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers c))
 
 theorem szb_b2_y_mem {Q : Subgroup X} {a c y : X} {s t : ℤ} (H : SzbB2 Q a c y s t) : y ∈ Q := by
-  rw [H.gen]; exact mem_sup_right (mem_zpowers y)
+  rw [H.gen]; exact Subgroup.mem_sup_right (mem_zpowers y)
 
 theorem szb_b2_Q0_mul_comm {Q : Subgroup X} {a c y : X} {s t : ℤ} (H : SzbB2 Q a c y s t)
     {u v : X} (hu : u ∈ sz32Q0 a c) (hv : v ∈ sz32Q0 a c) : u * v = v * u := by
@@ -1080,11 +1079,6 @@ theorem szb_exists_l {k : ℤ} (k' : ℤ) (hk : ¬ (5 : ℤ) ∣ k) :
   have hc : (((-(k' * u)) % 5).toNat : ℤ) = (-(k' * u)) % 5 := Int.toNat_of_nonneg h0
   rw [hc]
   exact ⟨-(k' * w) - k * ((-(k' * u)) / 5), by linear_combination k * hl - k' * huw⟩
-
-theorem szb_comm_of_isMulComm {B : Subgroup X} (hB : IsMulCommutative B) {u v : X} (hu : u ∈ B)
-    (hv : v ∈ B) : u * v = v * u := by
-  have := hB
-  exact congrArg Subtype.val (mul_comm' (⟨u, hu⟩ : B) ⟨v, hv⟩)
 
 theorem szb_b2_Q0_unique {Q : Subgroup X} {a c y : X} {s t : ℤ} (H : SzbB2 Q a c y s t)
     (B : Subgroup X) (hBQ : B ≤ Q) (hB : IsMulCommutative B) (hcard : 5 ^ 4 ≤ Nat.card B) :

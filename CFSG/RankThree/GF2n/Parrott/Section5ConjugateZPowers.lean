@@ -7,24 +7,9 @@ public section
 namespace CFSG.RankThree.GF2n.Parrott
 
 open CFSG CFSG.ABGLocalTools Subgroup
-open CFSG.GH74.GLS.C3.Layer1.Back (card_conjugate' isSylowOf_conjugate
-  conjugate_centralizer_singleton)
-open CFSG.GroupTheory (centralizer_zpowers_eq)
+open CFSG.GH74.GLS.C3.Layer1.Back (isSylowOf_conjugate conjugate_centralizer_singleton)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem conjugate_centralizer_singleton_eq_of_conjugate_zpowers {a b g : G}
-    (h : CFSG.conjugate (Subgroup.zpowers a) g = Subgroup.zpowers b) :
-    CFSG.conjugate (Subgroup.centralizer ({a} : Set G)) g =
-      Subgroup.centralizer ({b} : Set G) := by
-  have hzp : Subgroup.zpowers (g⁻¹ * a * g) = Subgroup.zpowers b := by
-    rw [← h, CFSG.conjugate, MonoidHom.map_zpowers]
-    congr 1
-    change g⁻¹ * a * g = MulAut.conj g⁻¹ a
-    rw [MulAut.conj_apply, inv_inv]
-  rw [conjugate_centralizer_singleton,
-    ← centralizer_zpowers_eq (g⁻¹ * a * g), ← centralizer_zpowers_eq b, hzp]
 
 theorem conjugate_zpowers_ne_of_elementaryAbelian_or_card {a b : G} {Ta : Subgroup G}
     (hTa : IsSylowOf 2 Ta (centralizer ({a} : Set G))) (hTac : Nat.card Ta = 2 ^ 7)
@@ -39,10 +24,10 @@ theorem conjugate_zpowers_ne_of_elementaryAbelian_or_card {a b : G} {Ta : Subgro
   · intro hconj
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hS : IsSylowOf 2 (CFSG.conjugate Ta g) (centralizer ({b} : Set G)) := by
-      rw [← conjugate_centralizer_singleton_eq_of_conjugate_zpowers hconj]
+      rw [← conjugate_centralizer_singleton_eq hconj]
       exact isSylowOf_conjugate hTa g
     have h7 : (2 : ℕ) ^ 7 = 2 ^ 5 := by
-      rw [← hTac, ← card_conjugate' Ta g, hS.card_eq, ← hT.card_eq, hTc]
+      rw [← hTac, ← GH74.GLS.Stage1.Thm3.Sec8.conjugate_card Ta g, hS.card_eq, ← hT.card_eq, hTc]
     norm_num at h7
 
 end CFSG.RankThree.GF2n.Parrott

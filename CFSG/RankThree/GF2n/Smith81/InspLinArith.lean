@@ -41,13 +41,6 @@ public section
 
 namespace CFSG.RankThree.GF2n.Smith81.Insp
 
-theorem dvd_of_mul_dvd_mul_left' {e f d : ℕ} (hf : 0 < f) (h : e * f ∣ f * d) : e ∣ d := by
-  rw [mul_comm] at h
-  exact Nat.dvd_of_mul_dvd_mul_left hf h
-
-theorem odd_dvd_of_dvd_two_mul {e i : ℕ} (he : Odd e) (h : e ∣ 2 * i) : e ∣ i :=
-  (Nat.Coprime.dvd_of_dvd_mul_left (Nat.coprime_comm.mp (Nat.coprime_two_left.mpr he))) h
-
 theorem exists_odd_near (n : ℕ) (hn : 4 ≤ n) : ∃ e, Odd e ∧ n - 1 ≤ e ∧ e ≤ n ∧ 3 ≤ e := by
   rcases Nat.even_or_odd n with h | h
   · refine ⟨n - 1, ?_, le_rfl, Nat.sub_le n 1, by omega⟩

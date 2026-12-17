@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem20Pick
 public import CFSG.Quasithin.Vol2.Ch11SecA11Ord
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_6
 
 public section
 
@@ -39,17 +44,6 @@ theorem false_of_coprime_odd_dvd {N p a b : ℕ}
   rw [hab] at h1
   exact hpp.one_lt.ne' (Nat.dvd_one.mp h1)
 
-theorem odd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n - 1) := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
-  have hx : 1 ≤ 2 ^ k := Nat.one_le_two_pow
-  rw [pow_succ]
-  exact ⟨2 ^ k - 1, by omega⟩
-
-theorem sq_sub_one_eq {x : ℕ} (hx : 1 ≤ x) : x ^ 2 - 1 = (x - 1) * (x + 1) := by
-  obtain ⟨y, rfl⟩ := Nat.exists_eq_add_of_le' hx
-  have e : (y + 1) ^ 2 = y * (y + 1 + 1) + 1 := by ring
-  rw [e, Nat.add_sub_cancel, Nat.add_sub_cancel]
-
 theorem false_of_isPSL_two_two {X : Type} [Group X] {n p : ℕ} (h : IsPSL 2 2 n X)
     (hX : ∀ r : ℕ, r.Prime → r ∣ Nat.card X → r = 2 ∨ r = p) : False := by
   have hn : 1 < n := by
@@ -58,15 +52,15 @@ theorem false_of_isPSL_two_two {X : Type} [Group X] {n p : ℕ} (h : IsPSL 2 2 n
     have h1 : n = 1 := by omega
     subst h1
     exact hne (by simp)
-  have hodd : Odd (2 ^ n - 1) := odd_two_pow_sub_one (by omega)
-  have hc := Vol2.Ch11.SecA.card_of_isPSL (by norm_num) h
+  have hodd : Odd (2 ^ n - 1) := odd_two_pow_sub_one' (by omega)
+  have hc := Ch4.L4314Row.card_of_isPSL (by norm_num) h
   have hg : Nat.gcd 2 (2 ^ n - 1) = 1 := Nat.coprime_two_left.mpr hodd
   rw [hg, Nat.div_one, Finset.Icc_self, Finset.prod_singleton] at hc
   norm_num at hc
   have h4 : 4 ≤ 2 ^ n := by
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  have hfac := sq_sub_one_eq (x := 2 ^ n) (by omega)
+  have hfac := outerResidual_sq_sub_one (a := 2 ^ n) (by omega)
   refine false_of_coprime_odd_dvd hX (a := 2 ^ n - 1) (b := 2 ^ n + 1) ?_ ?_ (by omega)
     (by omega) hodd ?_ ?_
   · rw [hc, hfac]
@@ -103,7 +97,7 @@ theorem false_of_isSz {X : Type} [Group X] {n p : ℕ}
   · rw [hc]
     exact dvd_mul_left _ _
   · have e : q ^ 2 + 1 = 2 + (q + 1) * (q - 1) := by
-      rw [mul_comm, ← sq_sub_one_eq (by omega)]
+      rw [mul_comm, ← outerResidual_sq_sub_one (by omega)]
       omega
     rw [e, Nat.coprime_add_mul_right_right]
     exact (Nat.coprime_two_left.mpr hodd1).symm
@@ -117,7 +111,7 @@ variable {G : Type} [Group G]
 theorem mem_normalizer_conjugate_iff {V : Subgroup G} {g h : G} :
     g ∈ Subgroup.normalizer (CFSG.conjugate V h : Set G) ↔
       h * g * h⁻¹ ∈ Subgroup.normalizer (V : Set G) := by
-  simp only [Subgroup.mem_normalizer_iff, Lem21Post.mem_conjugate_iff]
+  simp only [Subgroup.mem_normalizer_iff, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   constructor
   · intro H w
     have h1 := H (h⁻¹ * w * h)
@@ -141,20 +135,6 @@ theorem eq_one_of_pow_four {h : G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hhp
     simpa using this
   rw [hc] at h1
   exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h1)
-
-theorem mem_of_sq_mem {K : Subgroup G} {h : G} {p : ℕ} (hpodd : Odd p) (hhp : h ^ p = 1)
-    (h2 : h ^ 2 ∈ K) : h ∈ K := by
-  obtain ⟨k, hk⟩ := hpodd
-  have e : h = (h ^ 2) ^ (k + 1) := by
-    rw [← pow_mul]
-    calc h = h ^ (p + 1) := by rw [pow_succ, hhp, one_mul]
-      _ = h ^ (2 * (k + 1)) := by rw [hk]; ring_nf
-  rw [e]
-  exact K.pow_mem h2 _
-
-theorem inv_conj_pow (a b : G) (n : ℕ) : (a⁻¹ * b * a) ^ n = a⁻¹ * b ^ n * a := by
-  have e : ∀ c : G, a⁻¹ * c * a = a⁻¹ * c * a⁻¹⁻¹ := fun c => by rw [inv_inv]
-  rw [e, e, conj_pow]
 
 variable [Finite G]
 
@@ -279,7 +259,7 @@ theorem coprimePick_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     intro r hr hrH
     rw [hpq]
     exact hZq r hr hrH
-  obtain ⟨v₀, hv₀V, hv₀O⟩ := IsConcreteLE.not_le_iff_exists.mp (h12218 G T L V hyp hNE H hHs)
+  obtain ⟨v₀, hv₀V, hv₀O⟩ := not_le_iff_exists_mem_notMem.mp (h12218 G T L V hyp hNE H hHs)
   have hv₀H : v₀ ∈ H := hTH (hVT hv₀V)
   have hv₀1 : v₀ ≠ 1 := fun h0 => hv₀O (h0 ▸ Subgroup.one_mem _)
   obtain ⟨y, hyH, hy1, hyodd, hyinv⟩ :
@@ -321,7 +301,7 @@ theorem coprimePick_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     have := (Subgroup.mem_normalizer_iff.mp (hTV (T.inv_mem htT)) v₀).mp hv₀V
     simpa using this
   have hhH : h ∈ H := H.mul_mem (H.mul_mem (H.inv_mem (hTH htT)) hh₀H) (hTH htT)
-  have hhp : h ^ p = 1 := by rw [hh, inv_conj_pow, hh₀p, mul_one, inv_mul_cancel]
+  have hhp : h ^ p = 1 := by rw [hh, conj_pow_inv, hh₀p, mul_one, inv_mul_cancel]
   have hh1 : h ≠ 1 := by
     intro h0
     have h0' : h₀ = 1 := by
@@ -372,7 +352,7 @@ theorem coprimePick_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     have e : v * (h⁻¹ * v * h) = h ^ 2 := by
       calc v * (h⁻¹ * v * h) = (v * h⁻¹ * v) * h := by group
         _ = h ^ 2 := by rw [hvh', pow_two]
-    have hw2 : (h⁻¹ * v * h) ^ 2 = 1 := by rw [inv_conj_pow, hv2, mul_one, inv_mul_cancel]
+    have hw2 : (h⁻¹ * v * h) ^ 2 = 1 := by rw [conj_pow_inv, hv2, mul_one, inv_mul_cancel]
     have h4 : h ^ 4 = 1 := by
       calc h ^ 4 = (v * (h⁻¹ * v * h)) ^ 2 := by rw [e, ← pow_mul]
         _ = v ^ 2 * (h⁻¹ * v * h) ^ 2 := hc.mul_pow 2
@@ -393,10 +373,10 @@ theorem coprimePick_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
         ((Subgroup.normalizer (V : Set G)).inv_mem (Subgroup.le_normalizer hvV)) hN
       simpa using this
     have h3 : h⁻¹ ∈ Subgroup.normalizer (V : Set G) :=
-      mem_of_sq_mem hpodd (by rw [inv_pow, hhp, inv_one]) h2
+      CFSG.mem_of_sq_mem hpodd (by rw [inv_pow, hhp, inv_one]) h2
     exact hhN (by simpa using (Subgroup.normalizer (V : Set G)).inv_mem h3)
   set A := CFSG.conjugate V h with hAdef
-  have hAmem : ∀ y : G, y ∈ A ↔ h * y * h⁻¹ ∈ V := fun y => Lem21Post.mem_conjugate_iff
+  have hAmem : ∀ y : G, y ∈ A ↔ h * y * h⁻¹ ∈ V := fun y => ASVolI.ChIJK.burnsideI2BN_mem_conjugate
   have hU0ne : ASInputs.tiU V A ≠ ⊥ := by
     have hZV := Lem7.omegaOneCenter_inf_ne_bot hyp.sylow.1 hVT hTV hyp.irrPlus.2.1 hV2
     obtain ⟨⟨z, hzZ, hzV⟩, hz1'⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hZV
@@ -447,7 +427,7 @@ theorem coprimePick_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
   have hTIV : IsTISetIn V ⊤ := by
     refine ⟨le_top, fun g _ hg => ?_⟩
     rcases hTI g with h1 | h1
-    · exact absurd (Lem20Pick.mem_normalizer_of_conjugate_eq h1) hg
+    · exact absurd (CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' h1) hg
     · exact h1
   have hAV : A ≠ V := fun h1 => hvN (h1 ▸ Subgroup.le_normalizer hvV)
   have hVA : V ⊓ A = ⊥ := (hTI h).resolve_left hAV
@@ -462,12 +442,12 @@ theorem coprimePick_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     have hk : ∀ y : G, (h * g * h⁻¹) * (h * y * h⁻¹) * (h * g * h⁻¹)⁻¹ =
         h * (g * y * g⁻¹) * h⁻¹ := fun y => by group
     have hy2' : h * x * h⁻¹ ∈ CFSG.conjugate V (h * g * h⁻¹) := by
-      rw [Lem21Post.mem_conjugate_iff, hk]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hk]
       exact hy2
     rcases hTI (h * g * h⁻¹) with h1 | h1
     · exfalso
       apply hg
-      have hkN := Lem20Pick.mem_normalizer_of_conjugate_eq h1
+      have hkN := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' h1
       rw [Subgroup.mem_normalizer_iff] at hkN ⊢
       intro y
       rw [hAmem, hAmem, ← hk]

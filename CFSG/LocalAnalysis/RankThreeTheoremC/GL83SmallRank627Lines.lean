@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankFusion
 import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityReduction
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -40,7 +41,7 @@ theorem exists_mem_normalizer_conj_zpowers (hS : Setting G) {p : ℕ} {P : Sylow
   obtain ⟨d, hdeq⟩ : ∃ d, d = h * x * h⁻¹ * x⁻¹ := ⟨_, rfl⟩
   have hd : d ∈ zpowers z := by rw [hdeq]; exact hcomm h hh
   have hd1 : d ≠ 1 := by rw [hdeq]; exact hne
-  have hdp : d ^ p = 1 := hB.isElemAbelian.2 d (mem_sup_right hd)
+  have hdp : d ^ p = 1 := hB.isElemAbelian.2 d (Subgroup.mem_sup_right hd)
   have hdz : zpowers d = zpowers z := by
     refine Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr hd) ?_
     rw [Nat.card_zpowers, Nat.card_zpowers, orderOf_eq_prime hdp hd1,
@@ -68,7 +69,7 @@ theorem exists_mem_normalizer_conj_zpowers (hS : Setting G) {p : ℕ} {P : Sylow
   have ha1 : a ≠ 1 := by
     rintro rfl
     exact hyZ (by simpa using hc)
-  have hap : a ^ p = 1 := hB.isElemAbelian.2 a (mem_sup_left ha)
+  have hap : a ^ p = 1 := hB.isElemAbelian.2 a (Subgroup.mem_sup_left ha)
   have haz : zpowers a = zpowers x := by
     refine Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr ha) ?_
     rw [Nat.card_zpowers, Nat.card_zpowers, orderOf_eq_prime hap ha1,
@@ -77,7 +78,7 @@ theorem exists_mem_normalizer_conj_zpowers (hS : Setting G) {p : ℕ} {P : Sylow
     have hxa : x ∈ zpowers a := by rw [haz]; exact mem_zpowers x
     exact (Submonoid.mem_powers_iff _ _).mp (mem_powers_iff_mem_zpowers.mpr hxa)
   have hac : Commute a c := congrArg Subtype.val
-    (hB.isElemAbelian.1.is_comm.comm ⟨a, mem_sup_left ha⟩ ⟨c, mem_sup_right hc⟩)
+    (hB.isElemAbelian.1.is_comm.comm ⟨a, Subgroup.mem_sup_left ha⟩ ⟨c, Subgroup.mem_sup_right hc⟩)
   obtain ⟨k, hk⟩ : ∃ k : ℕ, d ^ k = c ^ u := by
     have hcu : c ^ u ∈ zpowers d := by rw [hdz]; exact pow_mem hc u
     exact (Submonoid.mem_powers_iff _ _).mp (mem_powers_iff_mem_zpowers.mpr hcu)
@@ -116,7 +117,7 @@ theorem normalizer_plane_le_normalizer_zpowers (hS : Setting G) {p : ℕ} {P : S
   have hBP : zpowers x ⊔ zpowers z ≤ (P : Subgroup G) := hB.isIsolatedPlane.1
   intro g hg
   have hz'B : g * z * g⁻¹ ∈ zpowers x ⊔ zpowers z :=
-    (mem_normalizer_iff.mp hg z).mp (mem_sup_right (mem_zpowers z))
+    (mem_normalizer_iff.mp hg z).mp (Subgroup.mem_sup_right (mem_zpowers z))
   by_cases hz' : g * z * g⁻¹ ∈ zpowers z
   ·
     refine mem_normalizer_iff_map_conj_eq.mpr (Subgroup.eq_of_le_of_card_ge ?_
@@ -181,8 +182,8 @@ theorem centralizer_plane_le (hS : Setting G) {p : ℕ} {P : Sylow p G} {M : Sub
     (hz : SmallRankCentral P z) :
     centralizer ((zpowers x ⊔ zpowers z : Subgroup G) : Set G) ≤ M := by
   have hzB : ({z} : Set G) ⊆ ((zpowers x ⊔ zpowers z : Subgroup G) : Set G) :=
-    Set.singleton_subset_iff.mpr (mem_sup_right (mem_zpowers z))
-  exact (centralizer_le hzB).trans ((centralizer_singleton_le_normalizer_zpowers z).trans
+    Set.singleton_subset_iff.mpr (Subgroup.mem_sup_right (mem_zpowers z))
+  exact (centralizer_le hzB).trans ((ggCentralizer_le_normalizer_zpowers z).trans
     (normalizer_zpowers_le_of_largeObstruction_empty hS hsit.mem_sigmaA hsit.isCoreMaxLocal
       hsit.largeObstruction_empty hz.mem hz.centralizes hz.ne_one hz.pow_eq_one))
 

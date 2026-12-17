@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecEE3Q
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -78,7 +81,7 @@ theorem tauS_mem (S : Finset (Fin 4)) : D.tauS S ∈ D.P₁ ⊔ D.P₂ := by
 
 theorem exists_tauS {p : MulAut (IntMod (fsuVM T L I) (SecA.isElemAbelian_fsuVM hyp))}
     (hp : p ∈ D.P₁ ⊔ D.P₂) : ∃ S, D.tauS S = p := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup (A := D.P₁) (B := D.P₂)
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := D.P₁) (R := D.P₂)
     (fun a ha b hb => D.comm a ha.1 b hb.1) hp
   obtain ⟨x, y, hxy⟩ := exists_pr _ ((D.memP₁ a ha.1).mp ha)
   obtain ⟨z, w, hzw⟩ := exists_pr _ ((D.memP₂ b hb.1).mp hb)

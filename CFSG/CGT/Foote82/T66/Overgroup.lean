@@ -14,11 +14,6 @@ open CFSG.Open CFSG.Quasithin.G11
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 
-theorem isComponentOf_of_le_of_le {Γ : Type*} [Group Γ] {L K H : Subgroup Γ}
-    (hL : IsComponentOf L K) (hLH : L ≤ H) (hHK : H ≤ K) : IsComponentOf L H :=
-  CFSG.Assembly.isComponentOf_iff_open.1
-    ((CFSG.Assembly.isComponentOf_iff_open.2 hL).of_le_of_le hLH hHK)
-
 omit [Finite V] in
 theorem normalClosure_mono_left {Γ₁ Γ₂ L : Subgroup (GLV V)} (h : Γ₁ ≤ Γ₂) :
     normalClosure Γ₁ L ≤ normalClosure Γ₂ L := by
@@ -27,24 +22,14 @@ theorem normalClosure_mono_left {Γ₁ Γ₂ L : Subgroup (GLV V)} (h : Γ₁ �
   exact ⟨γ, h hγ, l, hl, rfl⟩
 
 omit [Finite V] in
-theorem normalClosure_le_self {Γ L : Subgroup (GLV V)} (hL : L ≤ Γ) : normalClosure Γ L ≤ Γ := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨γ, hγ, l, hl, rfl⟩
-  exact Γ.mul_mem (Γ.mul_mem hγ (hL hl)) (Γ.inv_mem hγ)
-
-omit [Finite V] in
 theorem layerIn_subgroupOf (G : Subgroup (GLV V)) :
     (layerIn G).subgroupOf G = CFSG.layer ↥G :=
   Subgroup.comap_map_eq_self_of_injective G.subtype_injective _
 
 omit [Finite V] in
-theorem layerIn_le (G : Subgroup (GLV V)) : layerIn G ≤ G :=
-  Subgroup.map_subtype_le _
-
-omit [Finite V] in
 theorem isSubnormal_layerIn (G : Subgroup (GLV V)) : IsSubnormal (layerIn G) G := by
   have : (CFSG.layer ↥G).Characteristic := CFSG.LocalCores.layer_characteristic
-  refine .step (layerIn_le G) ?_ (.refl G)
+  refine .step (BranchB.layerIn_le G) ?_ (.refl G)
   rw [layerIn_subgroupOf]
   infer_instance
 
@@ -62,11 +47,6 @@ theorem le_layerIn_of_isComponentOf {G Q : Subgroup (GLV V)} (hQ : IsComponentOf
     Q ≤ layerIn G := by
   rw [layerIn_eq_sSup]
   exact le_sSup hQ
-
-theorem commutator_eq_self_of_isQuasisimple {Γ : Type*} [Group Γ] {Q : Subgroup Γ}
-    (hQ : CFSG.Open.IsQuasisimple ↥Q) : ⁅Q, Q⁆ = Q := by
-  have : Group.IsPerfect ↥Q := ⟨hQ.1⟩
-  exact Subgroup.isPerfect_iff.mp this
 
 theorem Setup6Irr.le_layerIn_of_perfect {G S L Q : Subgroup (GLV V)} (h : Setup6Irr G S L)
     (hQG : Q ≤ G) (hQ : ⁅Q, Q⁆ = Q) : Q ≤ layerIn G := by
@@ -103,11 +83,11 @@ theorem Setup6Irr.layerIn_eq_of_le {G S L X : Subgroup (GLV V)} (h : Setup6Irr G
   constructor
   · intro hQ
     have hQE : Q ≤ layerIn G :=
-      h.le_layerIn_of_perfect (hQ.1.trans hXG) (commutator_eq_self_of_isQuasisimple hQ.2.2)
+      h.le_layerIn_of_perfect (hQ.1.trans hXG) (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hQ.2.2)
     have hQE' : IsSubnormal Q (layerIn G) := by
       have := hQ.2.1.inf (layerIn G)
       rwa [inf_eq_left.2 hQE, inf_eq_right.2 hEX] at this
-    exact ⟨hQE.trans (layerIn_le G), hQE'.trans (isSubnormal_layerIn G), hQ.2.2⟩
+    exact ⟨hQE.trans (BranchB.layerIn_le G), hQE'.trans (isSubnormal_layerIn G), hQ.2.2⟩
   · intro hQ
     exact isComponentOf_of_le_of_le hQ ((le_layerIn_of_isComponentOf hQ).trans hEX) hXG
 
@@ -119,7 +99,7 @@ theorem Extremal.eq_of_le {G S L X R : Subgroup (GLV V)} (h : Extremal G S L) (h
   have hlt : X < G := lt_of_le_of_ne hXG hne
   have hLX : L ≤ X := hcomp.1.trans inf_le_left
   have hgen : X = normalClosure X L ⊔ R := by
-    refine le_antisymm ?_ (sup_le (normalClosure_le_self hLX) hRX)
+    refine le_antisymm ?_ (sup_le (BridgeG.normalClosure_le hLX) hRX)
     calc X = layerIn G ⊔ R := hX
       _ = normalClosure (layerIn G) L ⊔ R := by rw [h.setup.normalClosure_layerIn]
       _ ≤ normalClosure X L ⊔ R := sup_le_sup_right (normalClosure_mono_left hEX) R
@@ -149,10 +129,10 @@ theorem Extremal.eq_layerIn_sup_of_isComponentOf {G S L R : Subgroup (GLV V)} (h
     G = layerIn G ⊔ R := by
   have hLE : L ≤ layerIn G := h.setup.toSetup6.le_layerIn
   have hLC : L ≤ Subgroup.centralizer (R : Set (GLV V)) := hcomp.1.trans inf_le_right
-  have hX := h.eq_of_le (X := layerIn G ⊔ R) (sup_le (layerIn_le G) hRG) le_sup_left hR
+  have hX := h.eq_of_le (X := layerIn G ⊔ R) (sup_le (BranchB.layerIn_le G) hRG) le_sup_left hR
     le_sup_right
     (isComponentOf_of_le_of_le hcomp (le_inf (hLE.trans le_sup_left) hLC)
-      (inf_le_inf_right _ (sup_le (layerIn_le G) hRG))) rfl
+      (inf_le_inf_right _ (sup_le (BranchB.layerIn_le G) hRG))) rfl
   exact hX.symm
 
 theorem Extremal.of_isComponentOf {G S L R : Subgroup (GLV V)} (h : Extremal G S L)
@@ -161,10 +141,10 @@ theorem Extremal.of_isComponentOf {G S L R : Subgroup (GLV V)} (h : Extremal G S
     Extremal G R L := by
   have hLG : L ≤ G := hcomp.1.trans inf_le_left
   have hgen : G = normalClosure G L ⊔ R := by
-    refine le_antisymm ?_ (sup_le (normalClosure_le_self hLG) hRG)
+    refine le_antisymm ?_ (sup_le (BridgeG.normalClosure_le hLG) hRG)
     calc G = layerIn G ⊔ R := h.eq_layerIn_sup_of_isComponentOf hR hRG hcomp
       _ = normalClosure (layerIn G) L ⊔ R := by rw [h.setup.normalClosure_layerIn]
-      _ ≤ normalClosure G L ⊔ R := sup_le_sup_right (normalClosure_mono_left (layerIn_le G)) R
+      _ ≤ normalClosure G L ⊔ R := sup_le_sup_right (normalClosure_mono_left (BranchB.layerIn_le G)) R
   exact
     { kProper := h.kProper
       setup :=

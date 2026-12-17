@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S152NWreath
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -26,18 +29,6 @@ local instance instDecEqW3D : DecidableEq W3 := fun a b =>
 
 theorem sW_mul_self : ∀ τ : Equiv.Perm (Fin 3), τ * τ = 1 → sW τ * sW τ = 1 := by
   decide +kernel
-
-theorem ofAdd_one_ne : Multiplicative.ofAdd (1 : ZMod 2) ≠ 1 := by decide
-
-theorem z2_cases (k : Multiplicative (ZMod 2)) : k = 1 ∨ k = Multiplicative.ofAdd 1 := by
-  revert k
-  decide
-
-theorem ofAdd_one_mul_self : Multiplicative.ofAdd (1 : ZMod 2) * Multiplicative.ofAdd 1 = 1 := by
-  decide
-
-theorem ofAdd_one_inv : (Multiplicative.ofAdd (1 : ZMod 2))⁻¹ = Multiplicative.ofAdd 1 := by
-  decide
 
 theorem ofAdd_one_pow_odd {m : ℕ} (hm : Odd m) :
     Multiplicative.ofAdd (1 : ZMod 2) ^ m = Multiplicative.ofAdd 1 := by
@@ -114,11 +105,11 @@ theorem right_map_eq_one {P : Type} [Group P] (φ : P →* W3) (σ : Monoid.End 
     fact_a τ _ (hK _) hτ (hsq k r hr)
   have hRinv : ∀ k : ℕ, (φ ((σ ^ k) r⁻¹)).right = Multiplicative.ofAdd 1 := fun k => by
     rw [map_inv, map_inv, RegularWreathProduct.inv_right, hR k]
-    exact ofAdd_one_inv
+    exact cSideShape_sigma_inv
   have hs₁r : (φ s₁).right = 1 := by rw [hs₁]; rfl
   have hs : (φ (σ s₁)).right = 1 := by
     by_contra hne
-    have hne' := (z2_cases (φ (σ s₁)).right).resolve_left hne
+    have hne' := (zmodTwo_cases (φ (σ s₁)).right).resolve_left hne
     have hsq1 : φ (σ s₁) * φ (σ s₁) = 1 := by
       rw [← map_mul, ← map_mul]
       apply hσ
@@ -137,7 +128,7 @@ theorem right_map_eq_one {P : Type} [Group P] (φ : P →* W3) (σ : Monoid.End 
       have h1 := hk m
       have h2 : (σ ^ m) s₁ = s₁ := by rw [hσm]; rfl
       rw [h2, hs₁r, ofAdd_one_pow_odd hm] at h1
-      exact ofAdd_one_ne h1.symm
+      exact ofAdd_one_ne_one h1.symm
     rcases fact_b τ hτ _ (hK r) hr _ (hK _) hsq1 hne' with h | h
     · exact key r hR (by rw [h, map_mul, hs₁])
     · exact key r⁻¹ hRinv (by rw [h, map_mul, map_inv, hs₁])

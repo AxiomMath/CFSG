@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem14413d
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14413c
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -49,7 +51,7 @@ theorem XCtx_F4.mk'_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4) (h1222
     (h : Hyp14310One G T L V) (hext : CFSG.IsExtraspecialPGroup 2 ↥(fsuU T V))
     (hV₂ : IsL32NPlane T V V₂) (hgP : g ∈ p128 T L V) (hgH : g ∉ l32nH T V)
     (hX : IsY1442 T V V₂ g X) : XCtx_F4 G T L V V₂ X g := by
-  have h13322 := stmt13_3_2_two_of_stmt13_3_2_F4 h1332
+  have h13322 := stmt13_3_2_two_of_F4 h1332
   have hV := stmtL32NModule_of_inputs_F4 h1332 h1334
   have hs := h.setting1282One_F4 h13322 hV hV₂
   obtain ⟨-, hV8, hVN, -, -⟩ := hV G T L V h.hyp h.fsu

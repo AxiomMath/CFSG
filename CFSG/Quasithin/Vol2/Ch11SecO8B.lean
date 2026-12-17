@@ -23,7 +23,7 @@ theorem factB42SL3_holds : FactB42SL3 := by
 theorem factB42Sp4_holds : FactB42Sp4 := by
   intro F _ _ n hn hF V _ _ _ H U Z ⟨e⟩ hB
   have hH : Nat.card ↥H = 2 ^ (4 * n) * ((2 ^ (4 * n) - 1) * (2 ^ (2 * n) - 1)) := by
-    rw [Nat.card_congr e.toEquiv, B51.card_Sp4_eq_pow hF, mul_comm (2 ^ (2 * n) - 1)]
+    rw [Nat.card_congr e.toEquiv, Ch10.SecA.card_Sp4_pow hF, mul_comm (2 ^ (2 * n) - 1)]
   rcases O8.b42_cases (by omega) (by omega) (by omega) hH hB with
     ⟨m, h1, h2, -⟩ | ⟨m, h1, -, hm⟩ | ⟨m, h1, h2, -⟩
   · omega

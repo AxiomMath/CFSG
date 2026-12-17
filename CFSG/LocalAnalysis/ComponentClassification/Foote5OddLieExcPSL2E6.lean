@@ -42,7 +42,7 @@ theorem noPSL2Odd_e6_toral_D5_component
   have hMeq := eq_of_isComponent_of_normal_quasisimple hq hsolv hM
   let e : M ≃* subsystemGroup .E6 K e6LeviD5 := (MulEquiv.subgroupCongr hMeq).trans (e₂.trans e₁)
   exact noPSL2Odd_of_lieModel hO hp2 (by unfold ExcCompTag; decide) (by decide) hadm
-    (lieModel_of_mulEquiv (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)) hlie)
+    (Blueprint.LieModel.of_mulEquiv (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)) hlie)
 
 theorem noPSL2Odd_e6_toral_A5_component
     (hO : LieOrderFormulasInput)
@@ -76,8 +76,8 @@ theorem noPSL2Odd_e6_toral_A5_component
   obtain ⟨-, ⟨eQ⟩, -, hfin⟩ := odd_arbitrary_root_pair_SL2_p_components .E6 K hK2 isRoot_hiE6
   have hQmap : (rootGroup (rootOperatorFamily .E6) K hiE6 ⊔
       rootGroup (rootOperatorFamily .E6) K (-hiE6)).map (adjointGroup .E6 K).subtype = Q := by
-    rw [Subgroup.map_sup, map_subtype_rootGroup _ isRoot_hiE6,
-      map_subtype_rootGroup _ (IsRoot.neg isRoot_hiE6)]
+    rw [Subgroup.map_sup, StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ isRoot_hiE6,
+      StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ (IsRoot.neg isRoot_hiE6)]
   have hcomm' : Commutes (⨆ k, rankOne (adjDatum (rootOperatorFamily .E6) K).rootGroup
       (e6A5Node k)) (rootGroup (rootOperatorFamily .E6) K hiE6 ⊔
         rootGroup (rootOperatorFamily .E6) K (-hiE6)) :=
@@ -107,7 +107,7 @@ theorem noPSL2Odd_e6_toral_A5_component
       NoPSL2Odd M := fun h => by
     let e : M ≃* H := (MulEquiv.subgroupCongr h).trans (Subgroup.subgroupOfEquivOfLe hHX)
     exact noPSL2Odd_of_lieModel hO hp2 (by unfold ExcCompTag; decide) (by decide) hadm
-      (lieModel_of_mulEquiv (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)) hlieH)
+      (Blueprint.LieModel.of_mulEquiv (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)) hlieH)
   by_cases h5 : 5 ≤ Nat.card K
   · have hc2 : Nat.card K ≠ 2 := by omega
     have hc3 : Nat.card K ≠ 3 := by omega

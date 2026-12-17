@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.JonesParshallSmallSL
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,38 +12,9 @@ namespace CFSG.Quasithin.H13.VolI
 
 open CFSG.Quasithin CFSG.Quasithin.JonesParshall Matrix
 
-theorem zmod2_add_self (u : ZMod 2) : u + u = 0 := by
-  revert u
-  decide
-
-theorem zmod2_val_nsmul (y : ZMod 2) : (y.val : ℕ) • (1 : ZMod 2) = y := by
-  revert y
-  decide
-
-theorem zmod2_cocycle (p t r : ZMod 2) : p + t = r + t + (p + r) := by
-  revert p t r
-  decide
-
-theorem zmod2_swap (p q r t : ZMod 2) (h : p + q = r + t) : p + r = q + t := by
-  revert p q r t
-  decide
-
-theorem zmod2_add_neg (u : ZMod 2) : u + -u = 0 := by
-  revert u
-  decide
-
 theorem zmod2_neg_eq_zero (u : ZMod 2) (h : u = 0) : -u = 0 := by
   rw [h]
   decide
-
-theorem zmod2_eq_one_of_ne_zero (u : ZMod 2) (h : u ≠ 0) : u = 1 := by
-  revert u
-  decide
-
-theorem zmod2_one_add_one : (1 : ZMod 2) + 1 = 0 := by decide
-
-theorem zmod2_neg {ι : Type*} (m : ι → ZMod 2) : -m = m :=
-  funext fun i => ZMod.neg_eq_self_mod_two (m i)
 
 theorem muF2_apply' {n : ℕ} (s : SpecialLinearGroup (Fin n) (ZMod 2)) (v : Fin n → ZMod 2) :
     muF2 n s v = (s : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ v := by
@@ -68,27 +41,27 @@ theorem formCocycle_dot (hfix : ∀ g a, π a = 0 → ρA g a = a) {s : ι → A
     (fun u v => by simp only [map_add]; abel)
   have hc : ∀ v, c v = a (ρA g⁻¹ v) + a v := fun _ => rfl
   have hc0 : ∀ v, π v = 0 → c v = 0 := fun v hv => by
-    rw [hc, hfix g⁻¹ v hv, zmod2_add_self]
+    rw [hc, hfix g⁻¹ v hv, two_add_self]
   set y := π v with hy
   let v' : A := ∑ i, (y i).val • s i
   have hv' : π v' = y := by
     simp only [v', map_sum, map_nsmul, hs]
     funext j
     simp only [Finset.sum_apply, Pi.smul_apply, Pi.single_apply, smul_ite, smul_zero,
-      Finset.sum_ite_eq, Finset.mem_univ, ite_true, zmod2_val_nsmul]
+      Finset.sum_ite_eq, Finset.mem_univ, ite_true, val_nsmul_one]
   have hdiff : π (v + v') = 0 := by
     rw [map_add, hv', ← hy]
     funext j
-    exact zmod2_add_self (y j)
+    exact two_add_self (y j)
   have h1 := hc0 _ hdiff
   rw [map_add] at h1
   have h1' : c v = c v' := by
-    have := zmod2_swap (c v) (c v') 0 0 (by rw [h1, zero_add])
+    have := zswap (c v) (c v') 0 0 (by rw [h1, zero_add])
     simpa using this
   rw [← hc, h1']
   simp only [v', map_sum, map_nsmul, dotProduct, formCocycle]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [nsmul_eq_mul, mul_comm, ← zmod2_val_nsmul (y i), nsmul_eq_mul, mul_one]
+  rw [nsmul_eq_mul, mul_comm, ← val_nsmul_one (y i), nsmul_eq_mul, mul_one]
   simp [hc]
 
 theorem formCocycle_mul (hfix : ∀ g a, π a = 0 → ρA g a = a)
@@ -99,7 +72,7 @@ theorem formCocycle_mul (hfix : ∀ g a, π a = 0 → ρA g a = a)
   have e1 : formCocycle ρA s a (g * h) i =
       formCocycle ρA s a g i + (a (ρA h⁻¹ (ρA g⁻¹ (s i))) + a (ρA g⁻¹ (s i))) := by
     simp only [formCocycle, _root_.mul_inv_rev, map_mul]
-    exact zmod2_cocycle _ _ _
+    exact zcocycle _ _ _
   have e2 : a (ρA h⁻¹ (ρA g⁻¹ (s i))) + a (ρA g⁻¹ (s i)) =
       ((μ g⁻¹)ᵀ *ᵥ formCocycle ρA s a h) i := by
     rw [formCocycle_dot hfix hs, hπρ, hs, dotProduct_mulVec, ← Matrix.mulVec_transpose,
@@ -168,7 +141,7 @@ theorem exists_invariant_of_mem_B1A (hν : ∀ g x, ν (θ g) x = (μ g⁻¹)ᵀ
     rw [inv_inv] at h3
     have h4 : a (ρA g v) + a v = φ (ρA g v) + φ v := by rw [h1, h2, h3]
     simp only [AddMonoidHom.add_apply]
-    exact zmod2_swap _ _ _ _ h4
+    exact zswap _ _ _ _ h4
   · simp [hφ, hv]
 
 end Forms
@@ -349,8 +322,8 @@ theorem card_le_two_of_card_Z1A [Finite W] [Finite G'] (hν : ∀ g x, ν (θ g)
       have h120 : Additive.ofMul (z₁ * z₂) ≠ 0 := fun h => h12 (Additive.ofMul.injective h)
       obtain ⟨g, hg⟩ := Module.Projective.exists_dual_ne_zero (ZMod 2) h120
       have hfz : f (Additive.ofMul (z₁ * z₂)) = 0 := by
-        rw [ofMul_mul, map_add, zmod2_eq_one_of_ne_zero _ hf, zmod2_eq_one_of_ne_zero _ hf2,
-          zmod2_one_add_one]
+        rw [ofMul_mul, map_add, zmod2_eq_one _ hf, zmod2_eq_one _ hf2,
+          one_add_one_zmod_two]
       refine ⟨f.toAddMonoidHom, g.toAddMonoidHom, ⟨z₁, hz₁, hf⟩,
         ⟨z₁ * z₂, mul_mem hz₁ hz₂, hg⟩, z₁ * z₂, mul_mem hz₁ hz₂, ?_⟩
       show f (Additive.ofMul (z₁ * z₂)) + g (Additive.ofMul (z₁ * z₂)) ≠ 0

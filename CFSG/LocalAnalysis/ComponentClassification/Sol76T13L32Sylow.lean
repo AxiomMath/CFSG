@@ -31,7 +31,7 @@ theorem exists_sylow_normalized {H S : Subgroup G} (hSN : S ≤ normalizer (H : 
     have h01 := h0.symm.trans h1
     exact absurd h01 (by decide)
   obtain ⟨P, hP⟩ := hS.nonempty_fixed_point_of_prime_not_dvd_card (Sylow 2 ↥H) hcard
-  refine ⟨P, le_normalizer_of_forall_conj_mem fun s hs g hg => ?_⟩
+  refine ⟨P, LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun s hs g hg => ?_⟩
   obtain ⟨x, hx, rfl⟩ := mem_map.mp hg
   have hfix : (⟨s, hs⟩ : ↥S) • P = P := hP ⟨s, hs⟩
   have h1 : (⟨s, hs⟩ : ↥S) • x ∈ (((⟨s, hs⟩ : ↥S) • P : Sylow 2 ↥H) : Subgroup ↥H) := by

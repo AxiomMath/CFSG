@@ -39,7 +39,7 @@ theorem mem_scriptY4_L_of_not22 (h135 : Item135Simple) (h142 : Concl142R) (h138 
     Sec16.eq_oPrimeResidualOf_of_isSimpleGroup (Sec6.isPerfect_of_mem_thetaComponentsAt hLc)
       hsimp h3,
     le_antisymm hLΔ (delta_le L), h135 G A c L h.toSec13Data (Or.inl ⟨p, e, hp, he, hiso⟩)⟩
-  refine centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian h.toSec13Data.ne_one ?_
+  refine AGLEmbedding.centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian h.toSec13Data.ne_one ?_
   rw [eq_top_iff, ← htop]
   exact h.toSec13Data.le_centralizer
 
@@ -86,7 +86,7 @@ theorem step1517Con_at (h153 : Item153Main A (lB A)) (hobs : Claim153Obs A (lB A
   have hwL : w ∈ Subgroup.normalizer (L : Set G) :=
     Sec16.normalizer_zpowers_le_normalizer_L h h3 (normalizer_le_of_omegaA_eq hΩ hw)
   have hLY₁ : L ≤ Y₁ := by
-    rw [← Late.map_conj_eq_of_mem_normalizer hwL, hY₁def]
+    rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hwL, hY₁def]
     exact Subgroup.map_mono hLY₀
   have hYN : Y ≤ Subgroup.normalizer (Y₁ : Set G) := by
     rw [hYL]
@@ -111,13 +111,6 @@ theorem step1517_at (h135 : Item135Simple) (h142 : Concl142R) (h138 : Item138N)
     · exact step1517Con_at h153 hobs h1411 hq0 h hctx Y₀ hY₀ hYY hLY₀
   exact ⟨hno, hsimp G A c L h Y hctx hno⟩
 
-theorem step1516_at (h : Sec15R G A c L) (h153 : Item153Main A (lB A))
-    (hobs : Claim153Obs A (lB A)) (h149 : Item149 A (lB A)) (h1411 : Item1411_1 A (lB A))
-    (hloc : Claim1411Local A (lB A)) : Step1516 A (lB A) c L := by
-  intro Y hctx
-  obtain ⟨-, -, -, -, -, -, -, -, hΩ⟩ := hctx.concl1515
-  exact Proof1515Res.step1516_of_mem h h153 hobs h149 h1411 hloc hctx.mem_y0Star hΩ
-
 theorem step1518_at (h1516 : Step1516 A (lB A) c L) (h1517 : Step1517 A (lB A) c L)
     (hTL : Step1518TL) (hN : KS1518Norm) (h : Sec15R G A c L) : Step1518 A (lB A) c L := by
   intro Y hctx p e _ he hiso
@@ -136,7 +129,7 @@ theorem step1518_at (h1516 : Step1516 A (lB A) c L) (h1517 : Step1517 A (lB A) c
   have hθ := Proof1520.theta_eq_bot_of_isSimpleGroup h.mem_thetaComponentsAt hs
   have hisoL : Sec4.IsoLThreePi ↥L p 2 := Proof1520.isoLThreePi_of_theta_eq_bot hθ hiso
   have hM : IsLThreeEpsAt ↥((L ⊓ Y).subgroupOf L) p 1 :=
-    IsLThreeEpsAt.of_mulEquiv (Subgroup.subgroupOfEquivOfLe inf_le_left).symm hLY
+    Main148.isLThreeEpsAt_congr148 (Subgroup.subgroupOfEquivOfLe inf_le_left).symm hLY
   have hT2 : IsPGroup 2 ↥(S ⊓ H) := (isPiSubgroup_piOf_iff Nat.prime_two _).mp hT.prop.2
   have hU2 : IsPGroup 2 ↥((S ⊓ H ⊓ L).subgroupOf L) :=
     (hT2.to_le inf_le_left).of_equiv (Subgroup.subgroupOfEquivOfLe inf_le_right).symm

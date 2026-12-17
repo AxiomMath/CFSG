@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoDFourDefs
 public import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoDFourAux
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.TriD4OuterAux.Two
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6Proof
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -22,7 +23,7 @@ theorem not_pullDatum_d4_of_threeA (h3A : DFourThreeAKill) {K : Type} [Field K] 
     (β : MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) (hβ : orderOf β = 3) :
     ¬ PullDatum β := by
   intro h
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   by_cases hin : β ∈ (MulAut.conj : graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*
     MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)).range
   · obtain ⟨x, rfl, hx3, hx1⟩ := exists_conj_of_isInnerAut hinj hβ hin

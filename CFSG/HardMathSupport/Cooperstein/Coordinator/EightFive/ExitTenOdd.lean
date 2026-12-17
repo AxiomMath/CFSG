@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.ExitQuot
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.ExitTenCore
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.StepPairOdd
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -41,7 +43,7 @@ theorem conj_viaEmbedding (ι : Fin m ↪ Fin n) (g : ↥(permSetStab (Set.range
       viaEmbedding_apply, Perm.mul_apply, Perm.mul_apply]
   · have hgx : (g : Perm (Fin n))⁻¹ x ∉ Set.range ι := fun h => hx (((g⁻¹).2 x).1 h)
     rw [Perm.mul_apply, Perm.mul_apply, viaEmbedding_apply_of_notMem _ _ _ hgx,
-      perm_apply_inv_apply, viaEmbedding_apply_of_notMem _ _ _ hx]
+      CFSG.perm_apply_inv_self, viaEmbedding_apply_of_notMem _ _ _ hx]
 
 end Perm
 
@@ -253,14 +255,14 @@ theorem exitTenOdd : ExitTenOdd := by
                   ((x : MulAut V) ((x : MulAut V) v) * (x : MulAut V) v) := by ac_rfl
         rw [hxu]
         exact ⟨(xW : MulAut ↥(fixV (Subgroup.zpowers (τ : MulAut V)))) ⟨_, hu⟩ *
-          (⟨_, hu⟩ : ↥(fixV (Subgroup.zpowers (τ : MulAut V))))⁻¹, mul_inv_mem_commV hxWL _, rfl⟩
+          (⟨_, hu⟩ : ↥(fixV (Subgroup.zpowers (τ : MulAut V))))⁻¹, H13.M338.gen_mem_commV hxWL _, rfl⟩
       · obtain ⟨w', hw', rfl⟩ := hw
         have h1 : (xW : MulAut ↥(fixV (Subgroup.zpowers (τ : MulAut V)))) w' = w' :=
           Subtype.ext hxw
         have h2 : w' ∈ fixV (Subgroup.zpowers
             (xW : MulAut ↥(fixV (Subgroup.zpowers (τ : MulAut V))))) ⊓
               commV (altPre (autSubLift (restrictHom ψ ι _ le_rfl) hDW hC)) :=
-          ⟨mem_fixV_zpowers_iff.2 h1, hw'⟩
+          ⟨Quasithin.mem_fixV_zpowers_iff_apply.2 h1, hw'⟩
         rw [hE2 xW hxW3, Subgroup.mem_bot] at h2
         rw [h2]
         rfl
@@ -268,7 +270,7 @@ theorem exitTenOdd : ExitTenOdd := by
         (ψ z).IsThreeCycle → ψ z p = p → ψ z q = q → (x : MulAut V) * z = z * x →
         fixV (Subgroup.zpowers (x : MulAut V)) ≤ fixV (Subgroup.zpowers (z : MulAut V)) := by
       intro x z hx3 hxp hxq hz3 hzp hzq hxz c hc
-      rw [mem_fixV_zpowers_iff] at hc ⊢
+      rw [Quasithin.mem_fixV_zpowers_iff_apply] at hc ⊢
       have h1 := (hEU z hz3 hzp hzq).1 c
       have h2 : (x : MulAut V) ((z : MulAut V) c * c⁻¹) = (z : MulAut V) c * c⁻¹ := by
         have h3 : (x : MulAut V) ((z : MulAut V) c) = (z : MulAut V) ((x : MulAut V) c) := by
@@ -369,7 +371,7 @@ theorem exitTenOdd : ExitTenOdd := by
       · rw [Perm.mul_apply, swap_apply_left, swap_apply_of_ne_of_ne hr₁.1 (Ne.symm hι01)]
     have hcσ : Nat.card (fixV (Subgroup.zpowers (σ : MulAut V))) =
         Nat.card (fixV (Subgroup.zpowers (τ : MulAut V))) := by
-      rw [← hgσ, card_fixV_zpowers_conj]
+      rw [← hgσ, LocalAnalysis.WeakClosure81.GF2Reps13Alt.card_fixV_zpowers_conj]
     have hσidx : (fixV (Subgroup.zpowers (σ : MulAut V))).index ≤ 2 := by
       have h1 := (fixV (Subgroup.zpowers (σ : MulAut V))).index_mul_card
       rw [hcσ] at h1
@@ -391,7 +393,7 @@ theorem exitTenOdd : ExitTenOdd := by
           (fixV (Subgroup.zpowers (σ : MulAut V))).subgroupOf
             (fixV (Subgroup.zpowers (τ : MulAut V))) := by
         ext w
-        rw [mem_fixV_zpowers_iff, Subgroup.mem_subgroupOf, mem_fixV_zpowers_iff]
+        rw [Quasithin.mem_fixV_zpowers_iff_apply, Subgroup.mem_subgroupOf, Quasithin.mem_fixV_zpowers_iff_apply]
         exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
       rw [heq]
       show (fixV (Subgroup.zpowers (σ : MulAut V))).relIndex

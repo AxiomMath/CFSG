@@ -2,24 +2,13 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4D3Inn
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4AutStab
+import CFSG.Shared.Quasithin.EmptyFaithful.S1421Inputs
 
 public section
 
 namespace CFSG.Quasithin.D4Hex
 
 open CFSG.LargeExtraspecial.S63 CFSG.Quasithin
-
-theorem mem_autStab_H_of_apply_z {β : MulAut D} (h : β d4z = d4z) : β ∈ autStab d4H := by
-  intro x
-  rw [mem_d4H_iff_mul_z, mem_d4H_iff_mul_z]
-  constructor
-  · intro hx
-    have := congrArg β hx
-    rwa [map_mul, map_mul, h] at this
-  · intro hx
-    apply β.injective
-    rw [map_mul, map_mul, h]
-    exact hx
 
 section Outer
 
@@ -36,7 +25,7 @@ theorem exists_aut_stab_not_inner (hne : (MulAut.conj : D →* MulAut D).range �
   rw [← smul_pt_def, hg, zElt_zero] at h1
   rw [zElt_zero] at hj
   have hgz : α d4z = g * d4z * g⁻¹ := hj.trans h1
-  refine ⟨(MulAut.conj g)⁻¹ * α, mem_autStab_H_of_apply_z ?_, fun hmem => hα ?_⟩
+  refine ⟨(MulAut.conj g)⁻¹ * α, mem_autStab_H_of_fix ?_, fun hmem => hα ?_⟩
   · rw [MulAut.mul_apply, hgz, ← map_inv, MulAut.conj_apply]
     group
   · simpa using (MulAut.conj : D →* MulAut D).range.mul_mem ⟨g, rfl⟩ hmem

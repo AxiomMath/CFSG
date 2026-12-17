@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulSection
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -207,18 +208,6 @@ section Pair
 variable {Y₂ Y₁ F Z : Subgroup G} [(F.subgroupOf Y₂).Normal] [(F.subgroupOf Y₁).Normal]
   [(Z.subgroupOf F).Normal]
 
-theorem comm_mul_eq {x y f f' : G} (h1 : f * y = y * f) (h2 : f * f' = f' * f)
-    (h3 : f' * x⁻¹ = x⁻¹ * f') :
-    x * f * (y * f') * (x * f)⁻¹ * (y * f')⁻¹ = x * y * x⁻¹ * y⁻¹ := by
-  calc x * f * (y * f') * (x * f)⁻¹ * (y * f')⁻¹
-      = x * (f * y) * f' * f⁻¹ * x⁻¹ * f'⁻¹ * y⁻¹ := by group
-    _ = x * (y * f) * f' * f⁻¹ * x⁻¹ * f'⁻¹ * y⁻¹ := by rw [h1]
-    _ = x * y * (f * f') * f⁻¹ * x⁻¹ * f'⁻¹ * y⁻¹ := by group
-    _ = x * y * (f' * f) * f⁻¹ * x⁻¹ * f'⁻¹ * y⁻¹ := by rw [h2]
-    _ = x * y * (f' * x⁻¹) * f'⁻¹ * y⁻¹ := by group
-    _ = x * y * (x⁻¹ * f') * f'⁻¹ * y⁻¹ := by rw [h3]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
 @[expose] noncomputable def secPair (hmem : ∀ x ∈ Y₂, ∀ y ∈ Y₁, x * y * x⁻¹ * y⁻¹ ∈ F) :
     ↥Y₂ ⧸ F.subgroupOf Y₂ → ↥Y₁ ⧸ F.subgroupOf Y₁ → ↥F ⧸ Z.subgroupOf F :=
   fun v w => QuotientGroup.mk ⟨(Quotient.out v : Y₂) * (Quotient.out w : Y₁) *
@@ -246,7 +235,7 @@ theorem secPair_mk (hmem : ∀ x ∈ Y₂, ∀ y ∈ Y₁, x * y * x⁻¹ * y⁻
   rw [ha, hb]
   change (x : G) * a * ((y : G) * b) * ((x : G) * a)⁻¹ * ((y : G) * b)⁻¹ =
     (x : G) * y * (x : G)⁻¹ * (y : G)⁻¹
-  refine comm_mul_eq (hc₁ _ haF y y.2).symm (hc₂ _ hbF a (hFY₂ haF)) ?_
+  refine RankThree.PartTwo.Sec19.SimsC198.commutator_mul_commute (hc₁ _ haF y y.2).symm (hc₂ _ hbF a (hFY₂ haF)) ?_
   have hxb : Commute (x : G) (b : G) := hc₂ _ hbF x x.2
   exact hxb.inv_left.eq.symm
 

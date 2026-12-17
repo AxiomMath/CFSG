@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -72,7 +73,7 @@ theorem comm_card_complement {p : ℕ} (hp : p.Prime) (hexp : ∀ a : A, a ^ p =
     intro g
     rw [show h * g * h⁻¹ = g by rw [mul_comm h g, mul_inv_cancel_right]]
   have hmul : Nat.card C * Nat.card H = Nat.card A := by
-    have h := card_sup_mul_card_inf_of_le_normalizer hnorm
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
     rw [hCtop, hCH, Subgroup.card_top, Subgroup.card_bot, mul_one] at h
     exact h.symm
   have hpC : p < Nat.card C := by
@@ -111,17 +112,13 @@ section Ambient
 
 variable {M : Type} [Group M]
 
-private theorem elemAbelian_of_comm_exp {p : ℕ} {E : Subgroup M}
-    (hc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (hp : ∀ x ∈ E, x ^ p = 1) : IsElemAbelian p E :=
-  ⟨⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩, hp⟩
-
 theorem exists_sq_complement {p : ℕ} (hp : p.Prime) [Finite M] {P H : Subgroup M}
     (hP : IsElemAbelian p P) (hlt : p * Nat.card ↥(P ⊓ H) < Nat.card ↥P) :
     ∃ D : Subgroup M, D ≤ P ∧ IsElemAbelian p D ∧ Nat.card D = p ^ 2 ∧ D ⊓ H = ⊥ := by
   classical
   let : CommGroup ↥P :=
     { (inferInstance : Group ↥P) with
-      mul_comm := fun a b => Subtype.ext (isElemAbelian_commute hP a.2 b.2) }
+      mul_comm := fun a b => Subtype.ext (RankThreeUC.S15.tiPair_comm hP a.2 b.2) }
   have hexp : ∀ a : ↥P, a ^ p = 1 := fun a => Subtype.ext (hP.2 a.1 a.2)
   have hcardHA : Nat.card ↥((P ⊓ H).subgroupOf P) = Nat.card ↥(P ⊓ H) :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
@@ -132,7 +129,7 @@ theorem exists_sq_complement {p : ℕ} (hp : p.Prime) [Finite M] {P H : Subgroup
     · intro a ha b hb
       obtain ⟨a', -, rfl⟩ := Subgroup.mem_map.1 ha
       obtain ⟨b', -, rfl⟩ := Subgroup.mem_map.1 hb
-      exact isElemAbelian_commute hP a'.2 b'.2
+      exact RankThreeUC.S15.tiPair_comm hP a'.2 b'.2
     · intro x hx
       obtain ⟨k, hkD, rfl⟩ := Subgroup.mem_map.1 hx
       have hk : k ^ p = 1 := hDexp k hkD

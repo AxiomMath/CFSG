@@ -62,7 +62,7 @@ theorem cfg5e2_pCoreOf_le_centralizer_component
           (Subgroup.topEquiv (G := ↥C)).surjective)
     have hge : 1 ≤ CFSG.pRank 3 (↥C ⧸ center ↥C) := by
       rw [CFSG.SectionRank.pRank_eq_open_pRank_top]
-      exact CFSG.one_le_pRank_of_dvd_card Nat.prime_three h3dvd
+      exact PartTwo.s15_Three_one_le_pRank_of_dvd Nat.prime_three h3dvd
     have hle : CFSG.pRank 3 (↥C ⧸ center ↥C) ≤ 1 :=
       CFSG.RankThree.PartTwo.Sec4.Res417Three.pRank_le_one_of_not_dvd (by
         have h9 := not_nine_dvd_card_quotient_center h.normal_Y h.card_Y h27 hC

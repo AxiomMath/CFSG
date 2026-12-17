@@ -159,7 +159,7 @@ theorem kFactTripleAltSixHTwo_holds : KFactTripleAltSixHTwo := by
     have := congrArg (fun H : Subgroup Y => Nat.card H) h
     simp only [Nat.card_zpowers, hz, hEc] at this
     norm_num at this
-  obtain ⟨x, hxE, hxz⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x, hxE, hxz⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hDxz := eq_sup_zpowers_of_card hEc' hz hzE hxE hxz
   obtain ⟨l, c, hlL, hcC, hl3, hc3, hlc⟩ := hdec (hE.2 x hxE)
   have hcl : c * l = l * c := (mem_centralizer_iff.1 hcC l hlL).symm

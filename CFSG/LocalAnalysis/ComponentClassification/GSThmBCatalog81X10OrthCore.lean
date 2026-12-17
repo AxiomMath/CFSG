@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXKlOrth2
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10OrthO2
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10OrthO2Split
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10OrthPc
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -26,22 +27,6 @@ open CFSG.ComponentClassification.Burgoyne.PSL (signMat diagGL coe_diagGL)
 
 variable {K : Type} [Field K]
 
-theorem even_of_skew (h2 : (2 : K) ≠ 0) {d : ℕ} {R S : GL (Fin d) K}
-    (hSR : (S : Matrix (Fin d) (Fin d) K)ᵀ * R = (-1 : K) • ((R : Matrix (Fin d) (Fin d) K) * S)) :
-    Even d := by
-  by_contra hodd
-  have hodd' : Odd d := Nat.not_even_iff_odd.1 hodd
-  have e := congrArg Matrix.det hSR
-  rw [Matrix.det_mul, Matrix.det_transpose, Matrix.det_smul, Matrix.det_mul, Fintype.card_fin,
-    hodd'.neg_one_pow] at e
-  have hS := (Matrix.isUnits_det_units S).ne_zero
-  have hR := (Matrix.isUnits_det_units R).ne_zero
-  have : (2 : K) * ((S : Matrix (Fin d) (Fin d) K).det * (R : Matrix (Fin d) (Fin d) K).det) =
-      0 := by linear_combination e
-  rcases mul_eq_zero.1 this with h | h
-  · exact h2 h
-  · exact mul_ne_zero hS hR h
-
 theorem even_of_nonsquare {d : ℕ} {S : GL (Fin d) K} {c : K} (hc : ¬ IsSquare c)
     (hS2 : (S : Matrix (Fin d) (Fin d) K) * S = c • 1) : Even d := by
   by_contra hodd
@@ -55,19 +40,6 @@ theorem even_of_nonsquare {d : ℕ} {S : GL (Fin d) K} {c : K} (hc : ¬ IsSquare
   field_simp
   calc c * (c ^ m) ^ 2 = c ^ (2 * m + 1) := by ring
     _ = _ := by rw [← e]; ring
-
-theorem oκ_sgnPair_eq_one {d : ℕ} (h2 : (2 : K) ≠ 0) {w : Fin d → K} (hw : ∀ i, w i ≠ 0)
-    {J : Finset (Fin d)} (hJ : J = ∅ ∨ J = Finset.univ) : oκ _ (sgnPair h2 hw J) = 1 := by
-  rw [← map_one (oκ (oQ (diagGL hw)))]
-  rcases hJ with rfl | rfl
-  · refine oκ_eq_of_left_eq (c := 1) rfl ?_
-    rw [map_one, one_mul]
-    exact C.signGL_empty
-  · refine oκ_eq_of_left_eq (c := -1) rfl ?_
-    apply Units.ext
-    change signMat K Finset.univ = _
-    ext i j
-    simp [signMat, Matrix.diagonal_apply]
 
 variable [Finite K]
 
@@ -160,9 +132,9 @@ theorem card_of_inner (hK : ringChar K ≠ 2) {ℓ e : ℕ} (hℓ : ℓ.Prime) (
     apply hs1
     exact (MulAut.congr (oTransport Str 1 hStr)).injective (by rw [h1, map_one])
   have hJ : J.Nonempty :=
-    Finset.nonempty_iff_ne_empty.2 fun h => hne (oκ_sgnPair_eq_one h2 hw (Or.inl h))
-  have hJc : Jᶜ.Nonempty := Finset.nonempty_iff_ne_empty.2 fun h =>
-    hne (oκ_sgnPair_eq_one h2 hw (Or.inr (Finset.compl_eq_empty_iff _ |>.1 h)))
+    Finset.ne_empty_iff_nonempty.1 fun h => hne (DX.oκ_sgnPair_eq_one h2 hw (Or.inl h))
+  have hJc : Jᶜ.Nonempty := Finset.ne_empty_iff_nonempty.1 fun h =>
+    hne (DX.oκ_sgnPair_eq_one h2 hw (Or.inr (Finset.compl_eq_empty_iff _ |>.1 h)))
   have hNF : ∀ I : Finset (Fin d), (I = J ∨ I = Jᶜ) → 3 ≤ I.card → BlockNF w I := by
     rintro I (rfl | rfl) h3
     · exact hNF₁ (by rw [hJdef, card_famJ] at h3; exact h3)

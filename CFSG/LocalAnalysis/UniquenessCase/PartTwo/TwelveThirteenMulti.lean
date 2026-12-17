@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteenAlt
 public import CFSG.Open.Defs
 import CFSG.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -11,29 +14,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen
 open Equiv Equiv.Perm Subgroup CFSG.Open
 
 variable {K : Type} [Group K] [Finite K]
-
-omit [Finite K] in
-theorem card_sup_dvd_of_commute {A B : Subgroup K} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    Nat.card (A ⊔ B : Subgroup K) ∣ Nat.card A * Nat.card B := by
-  have hc : ∀ (a : A) (b : B), Commute (A.subtype a) (B.subtype b) := fun a b => hAB a a.2 b b.2
-  have hrange : (MonoidHom.noncommCoprod A.subtype B.subtype hc).range = A ⊔ B := by
-    rw [MonoidHom.noncommCoprod_range, range_subtype, range_subtype]
-  rw [← hrange, ← Nat.card_prod]
-  exact Subgroup.card_range_dvd _
-
-omit [Finite K] in
-theorem card_sup_of_commute {A B : Subgroup K} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    (hinf : A ⊓ B = ⊥) : Nat.card (A ⊔ B : Subgroup K) = Nat.card A * Nat.card B := by
-  have hc : ∀ (a : A) (b : B), Commute (A.subtype a) (B.subtype b) := fun a b => hAB a a.2 b b.2
-  have hrange : (MonoidHom.noncommCoprod A.subtype B.subtype hc).range = A ⊔ B := by
-    rw [MonoidHom.noncommCoprod_range, range_subtype, range_subtype]
-  have hinj : Function.Injective (MonoidHom.noncommCoprod A.subtype B.subtype hc) := by
-    rw [MonoidHom.noncommCoprod_injective]
-    refine ⟨A.subtype_injective, B.subtype_injective, ?_⟩
-    rw [range_subtype, range_subtype, disjoint_iff]
-    exact hinf
-  rw [← hrange, ← Nat.card_prod]
-  exact Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm
 
 theorem isElemAbelian_of_le_sup_of_commute {A B : Subgroup K}
     (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
@@ -103,27 +83,6 @@ theorem isElemAbelian_of_le_sup_of_commute {A B : Subgroup K}
   · obtain ⟨q, hq, rfl⟩ := hlift x hx
     rw [← map_pow, hexp q hq, map_one]
 
-private theorem isQuasisimple_alternatingGroup {n : ℕ} (hn : 5 ≤ n) :
-    CFSG.Open.IsQuasisimple (alternatingGroup (Fin n)) := by
-  have hcard : 5 ≤ Nat.card (Fin n) := by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; exact hn
-  have : IsSimpleGroup (alternatingGroup (Fin n)) := alternatingGroup.isSimpleGroup hcard
-  have hc : center (alternatingGroup (Fin n)) = ⊥ := alternatingGroup.center_eq_bot (by omega)
-  let eq : alternatingGroup (Fin n) ⧸ center (alternatingGroup (Fin n)) ≃*
-      alternatingGroup (Fin n) := (QuotientGroup.quotientMulEquivOfEq hc).trans
-    QuotientGroup.quotientBot
-  refine ⟨?_, eq.isSimpleGroup⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator (alternatingGroup (Fin n))) with
-    h | h
-  · exfalso
-    have htop : center (alternatingGroup (Fin n)) = ⊤ := by
-      refine eq_top_iff.2 fun a _ => mem_center_iff.2 fun b => ?_
-      have hab : _ ∈ commutator (alternatingGroup (Fin n)) :=
-        commutator_mem_commutator (mem_top b) (mem_top a)
-      rw [h, mem_bot] at hab
-      exact commutatorElement_eq_one_iff_mul_comm.1 hab
-    exact bot_ne_top (hc.symm.trans htop)
-  · exact h
-
 omit [Finite K] in
 theorem isComponentOf_of_mulEquiv {X : Subgroup K} {n : ℕ} (hn : 5 ≤ n)
     (hXsn : CFSG.Open.IsSubnormal X ⊤) (e : X ≃* alternatingGroup (Fin n)) :
@@ -147,20 +106,6 @@ theorem commute_of_map_conj_ne {X : Subgroup K} {n : ℕ} (hn : 5 ≤ n)
   have hxy := commutator_mem_commutator hx hy
   rw [h1, mem_bot] at hxy
   exact commutatorElement_eq_one_iff_mul_comm.1 hxy
-
-omit [Finite K] in
-private theorem map_conj_mul (H : Subgroup K) (g h : K) :
-    (H.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      H.map (MulAut.conj (g * h)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-omit [Finite K] in
-private theorem map_conj_one (H : Subgroup K) : H.map (MulAut.conj (1 : K)).toMonoidHom = H := by
-  ext x
-  simp
 
 private theorem map_conj_eq_iff (H : Subgroup K) (g : K) :
     H.map (MulAut.conj g).toMonoidHom = H ↔ g ∈ normalizer (H : Set K) := by
@@ -192,7 +137,7 @@ theorem inf_map_conj_eq_bot {X : Subgroup K} {n : ℕ} (hn : 5 ≤ n)
     (hXsn : CFSG.Open.IsSubnormal X ⊤) (e : X ≃* alternatingGroup (Fin n)) {g : K}
     (hg : X.map (MulAut.conj g).toMonoidHom ≠ X) :
     X ⊓ X.map (MulAut.conj g).toMonoidHom = ⊥ := by
-  have h1 : X.map (MulAut.conj (1 : K)).toMonoidHom = X := map_conj_one X
+  have h1 : X.map (MulAut.conj (1 : K)).toMonoidHom = X := conj_map_one X
   have hcomm := commute_of_map_conj_ne hn hXsn e (g := 1) (h := g) (by rw [h1]; exact hg.symm)
   rw [eq_bot_iff]
   rintro z ⟨hzX, hzg⟩
@@ -226,7 +171,7 @@ theorem exists_subgroup_of_not_le_normalizer {X T : Subgroup K} {n : ℕ} (hn : 
       X.map (MulAut.conj a).toMonoidHom = X.map (MulAut.conj t).toMonoidHom → c a = c t := by
     intro a t ha ht hat
     have hs : t⁻¹ * a ∈ normalizer (X : Set K) := by
-      rw [← map_conj_eq_iff, ← map_conj_mul, hat, map_conj_mul, inv_mul_cancel, map_conj_one]
+      rw [← map_conj_eq_iff, ← map_conj_mul, hat, map_conj_mul, inv_mul_cancel, conj_map_one]
     have hsJ : t⁻¹ * a ∈ normalizer (J₁ : Set K) := hSJ₁ ⟨T.mul_mem (T.inv_mem ht) ha, hs⟩
     calc c a = J₁.map (MulAut.conj a).toMonoidHom := hcdef a
       _ = (J₁.map (MulAut.conj (t⁻¹ * a)).toMonoidHom).map (MulAut.conj t).toMonoidHom := by
@@ -237,7 +182,7 @@ theorem exists_subgroup_of_not_le_normalizer {X T : Subgroup K} {n : ℕ} (hn : 
     rw [hcdef] at hP
     have hle : P.map (MulAut.conj a⁻¹).toMonoidHom ≤ J₁ := by
       have := map_mono (f := (MulAut.conj a⁻¹).toMonoidHom) hP
-      rwa [map_conj_mul, inv_mul_cancel, map_conj_one] at this
+      rwa [map_conj_mul, inv_mul_cancel, conj_map_one] at this
     have h := isElemAbelian_comap (f := (MulAut.conj a⁻¹).toMonoidHom)
       (MulAut.conj a⁻¹).injective (hel _ hle (hP3.map _))
     rwa [comap_map_eq_self_of_injective (f := (MulAut.conj a⁻¹).toMonoidHom)
@@ -279,7 +224,7 @@ theorem exists_subgroup_of_not_le_normalizer {X T : Subgroup K} {n : ℕ} (hn : 
       have hcomm : ∀ x ∈ c a, ∀ y ∈ F.sup c, x * y = y * x := fun x hx y hy =>
         mem_centralizer_iff.1 (hcen hy) x hx
       refine ⟨fun p hp hdvd => ?_, isElemAbelian_of_le_sup_of_commute hcomm (hela a) ih2⟩
-      rcases (Nat.Prime.dvd_mul hp).1 (hdvd.trans (card_sup_dvd_of_commute hcomm)) with h | h
+      rcases (Nat.Prime.dvd_mul hp).1 (hdvd.trans (natCard_sup_dvd_of_commute_pair hcomm)) with h | h
       · rw [hcard a] at h
         exact h23 p hp h
       · exact ih1 p hp h
@@ -293,24 +238,24 @@ theorem exists_subgroup_of_not_le_normalizer {X T : Subgroup K} {n : ℕ} (hn : 
       rw [← map_le_iff_le_comap, hcdef, map_conj_mul, ← hcdef]
       exact Finset.le_sup ((hmemFs _).2 (T.mul_mem hs ((hmemFs t).1 ht)))
     exact mem_normalizer_fintype fun h hh => hle hh
-  · obtain ⟨t, htT, htN⟩ := IsConcreteLE.not_le_iff_exists.1 hTX
+  · obtain ⟨t, htT, htN⟩ := not_le_iff_exists_mem_notMem.1 hTX
     have hXt : X.map (MulAut.conj t).toMonoidHom ≠ X := fun h =>
       htN ((map_conj_eq_iff X t).1 h)
     have hcomm := commute_of_map_conj_ne (by omega) hXsn e (g := 1) (h := t)
-      (by rw [map_conj_one]; exact hXt.symm)
+      (by rw [conj_map_one]; exact hXt.symm)
     have hJ₁t : ∀ x ∈ J₁, ∀ y ∈ c t, x * y = y * x := by
       intro x hx y hy
       rw [hcdef] at hy
-      exact hcomm x (by rw [map_conj_one]; exact hJ₁X hx) y (map_mono hJ₁X hy)
+      exact hcomm x (by rw [conj_map_one]; exact hJ₁X hx) y (map_mono hJ₁X hy)
     have hinf : J₁ ⊓ c t = ⊥ := by
       rw [eq_bot_iff, ← inf_map_conj_eq_bot (by omega) hXsn e hXt, hcdef]
       exact inf_le_inf hJ₁X (map_mono hJ₁X)
     have hsup : J₁ ⊔ c t ≤ Fs.sup c := by
       refine sup_le ?_ (Finset.le_sup ((hmemFs t).2 htT))
       have := Finset.le_sup (f := c) ((hmemFs 1).2 T.one_mem)
-      rwa [hcdef, map_conj_one] at this
+      rwa [hcdef, conj_map_one] at this
     have h81 : 81 ∣ Nat.card (J₁ ⊔ c t : Subgroup K) := by
-      rw [card_sup_of_commute hJ₁t hinf, hcard]
+      rw [card_sup_eq_mul hJ₁t hinf, hcard]
       exact (by norm_num : (81 : ℕ) ∣ 9 * 9).trans (mul_dvd_mul hJ₁9 hJ₁9)
     exact (by norm_num : (27 : ℕ) ∣ 81).trans (h81.trans (Subgroup.card_dvd_of_le hsup))
 

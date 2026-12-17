@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.F134LieSp4Borel
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
 
 public section
 

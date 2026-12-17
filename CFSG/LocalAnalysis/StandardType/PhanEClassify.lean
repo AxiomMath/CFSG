@@ -33,7 +33,7 @@ variable {ι : Type} {M : CoxeterMatrix ι} {W : Type} [Group W] (cs : CoxeterSy
 
 @[expose] def buildingOver (J : Set ι) : ChamberSystem ↥J C where
   adj j y z := panelRel cs δ j y z
-  equivalence _ := Relation.EqvGen.is_equivalence _
+  equivalence _ := Relation.EqvGen.equivalence _
 
 variable (K : Type) [Field K] [Finite K] (f : ℕ) [CharP K 2] (t : C → C) (J : Set ι) (a : C)
 

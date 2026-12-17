@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CenterHopf
 public import CFSG.Quasithin.Background.G119Group
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Adapters.SpecialLinearPerfect
 
 public section
 
@@ -13,13 +15,6 @@ open scoped commutatorElement
 private theorem isPerfect_GL32 :
     Group.IsPerfect (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2)) :=
   CFSG.Quasithin.G11.g119_isPerfect_generalLinearGroup_zmod2 (n := 3) (by norm_num)
-
-private theorem center_GL32_eq_bot :
-    Subgroup.center (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2)) = ⊥ := by
-  rw [Matrix.GeneralLinearGroup.center_eq_range_scalar, eq_bot_iff]
-  rintro _ ⟨r, rfl⟩
-  rw [Subsingleton.elim r 1, map_one]
-  exact Subgroup.one_mem _
 
 theorem y7c_schur_quot
     (hM : Nat.card (CFSG.Open.griessHopfMultiplier
@@ -86,7 +81,7 @@ theorem y7c_schur_quot
           Subgroup.center (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2)) :=
         Subgroup.map_center_le_center hφsurj
       have hbot : φ y ∈ (⊥ : Subgroup (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2))) := by
-        rw [← center_GL32_eq_bot]
+        rw [← center_GL_three_zmod_two_eq_bot]
         exact hle hyle
       rw [← hφker, MonoidHom.mem_ker]
       simpa using hbot

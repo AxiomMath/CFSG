@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecO8HB
 public import CFSG.Quasithin.Vol2.Ch11SecE44Nat
 public import CFSG.Quasithin.Vol2.Ch11SecE44Pre
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -42,7 +45,7 @@ theorem exists_isHallTwoPrimeOf_inf_normalizer {T : Subgroup G} (hT : quasithinI
   refine exists_isHallTwoPrimeOf (S := T ⊓ B) inf_le_right
     (fun b hb => Subgroup.inf_normalizer_le_normalizer_inf ⟨hBT hb, Subgroup.le_normalizer hb⟩)
     (hT.1.to_le inf_le_left) ?_
-  rw [Subgroup.inf_relIndex_right, ← relIndex_sup_eq hBT]
+  rw [Subgroup.inf_relIndex_right, ← relIndex_sup_right_of_le_normalizer hBT]
   have h2 : ¬ 2 ∣ T.relIndex (B ⊔ T) := fun h2 =>
     hT.2 (h2.trans (Subgroup.relIndex_dvd_index_of_le le_sup_right))
   exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp h2)
@@ -63,14 +66,6 @@ theorem le_normalizer_conjClosure_of {Z H X : Subgroup G}
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   exact Subgroup.eq_of_le_of_card_ge key
     (by rw [Subgroup.card_map_of_injective (MulAut.conj x).injective])
-
-omit [Finite G] in
-theorem conj_mem_centralizer {V : Subgroup G} {x c : G}
-    (hx : x ∈ Subgroup.normalizer (V : Set G)) (hc : c ∈ Subgroup.centralizer (V : Set G)) :
-    x * c * x⁻¹ ∈ Subgroup.centralizer (V : Set G) :=
-  (Subgroup.mem_normalizer_iff.mp ((Subgroup.normal_subgroupOf_iff_le_normalizer
-    (Subgroup.centralizer_le_normalizer _)).mp
-      (Subgroup.normal_subgroupOf_centralizer_normalizer _) hx) c).mp hc
 
 variable {T L I V₁ X : Subgroup G} {n : ℕ}
 
@@ -125,7 +120,7 @@ theorem exists_conj_centralized_torus (hT44 : SecE.Facts44) (h331 : Stmt3_3_1)
     rw [← SecA.centralizer_eq_pCoreOf h1102 h]
     refine ⟨L.mul_mem ((Subgroup.mem_normalizer_iff.mp (hDL hd) x).mp hxL) (L.inv_mem hxL), ?_⟩
     rw [hmem]
-    exact Subgroup.mul_mem _ (hDC hd) (conj_mem_centralizer hxV (Subgroup.inv_mem _ (hDC hd)))
+    exact Subgroup.mul_mem _ (hDC hd) (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hxV (Subgroup.inv_mem _ (hDC hd)))
   obtain ⟨u, hu, hXu⟩ := exists_conj_centralized hPp hD.2.1 hX.2.1 hDP hXP hDX
   exact ⟨u, hu.2, hXu⟩
 

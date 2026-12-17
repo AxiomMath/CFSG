@@ -14,22 +14,6 @@ open Matrix CFSG.Quasithin.JonesParshall
 
 variable {K : Type} [Field K]
 
-theorem mul_self_eq_one_of_mulVec_eq [CharP K 2] {M : Matrix (Fin 2) (Fin 2) K} (hdet : M.det = 1)
-    {x : Fin 2 → K} (hx : x ≠ 0) (hMx : M *ᵥ x = x) : M * M = 1 := by
-  have hsing : (M - 1).det = 0 := by
-    have h1 : (M - 1) *ᵥ x = 0 := by rw [sub_mulVec, hMx, one_mulVec, sub_self]
-    exact Matrix.exists_mulVec_eq_zero_iff.1 ⟨x, hx, h1⟩
-  rw [det_fin_two] at hdet hsing
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  simp only [Matrix.sub_apply, one_apply_eq, one_apply_ne (show (0 : Fin 2) ≠ 1 by decide),
-    one_apply_ne (show (1 : Fin 2) ≠ 0 by decide), sub_zero] at hsing
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  · linear_combination M 0 0 * (hdet - hsing) - hdet + (M 0 0 - 1) * h2
-  · linear_combination M 0 1 * (hdet - hsing) + M 0 1 * h2
-  · linear_combination M 1 0 * (hdet - hsing) + M 1 0 * h2
-  · linear_combination M 1 1 * (hdet - hsing) - hdet + (M 1 1 - 1) * h2
-
 @[expose] def e₁ : Fin 2 → K := ![1, 0]
 
 theorem eq_uMat_of_smul_e₁ {g : SL2 K} (hg : g • (e₁ : Fin 2 → K) = e₁) :
@@ -118,7 +102,7 @@ theorem card_fixed_le [Finite K] {g : SL2 K} (hg : g ≠ 1) :
   let W : Submodule K (Fin 2 → K) :=
     LinearMap.ker (Matrix.toLin' ((g : Matrix (Fin 2) (Fin 2) K) - 1))
   have hmem : ∀ w, w ∈ W ↔ g • w = w := fun w => by
-    simp only [W, LinearMap.mem_ker, Matrix.toLin'_apply, sub_mulVec, one_mulVec, sub_eq_zero]
+    simp only [W, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, sub_mulVec, one_mulVec, sub_eq_zero]
     rfl
   have hW : W ≠ ⊤ := by
     intro htop

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Z8Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5C3qP510Main
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5ZConj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -45,7 +46,7 @@ theorem sec5z8_sq_ne (hy : Sec5B59Hyp) (h55 : Asc82Lemma55) (h58d : Asc82Lemma58
   have ht'2 : orderOf t' = 2 := by
     rw [hkt]
     rw [show k * t * k⁻¹ = (k⁻¹)⁻¹ * t * k⁻¹ by rw [inv_inv]]
-    rw [orderOf_conjugate_eq, h.involution]
+    rw [GF2Type.CenterFour.orderOf_conj_eq', h.involution]
   have ht't'1 : t' * t' = 1 := by
     have h1 := pow_orderOf_eq_one t'
     rwa [ht'2, pow_two] at h1

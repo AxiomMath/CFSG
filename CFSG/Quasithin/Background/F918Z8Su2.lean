@@ -27,13 +27,6 @@ theorem suz_card_ge {X : Type} [Group X]
   calc 20161 ≤ 64 * 7 * 65 := by norm_num
     _ ≤ t ^ 2 * (t - 1) * (t ^ 2 + 1) := Nat.mul_le_mul (Nat.mul_le_mul h1 h2) h3
 
-theorem d321s_rk_le_one_of_card_le_two {G : Type*} [Group G] [Finite G] (h : Nat.card G ≤ 2) :
-    rk G ≤ 1 := by
-  unfold rk
-  have hpos : 0 < Nat.card G := Nat.card_pos
-  generalize Nat.card G = n at h hpos
-  interval_cases n <;> simp [padicValNat]
-
 theorem d321s_comm_aux {G : Type*} [CommGroup G] (p q r : G) :
     (p * q⁻¹) * (r * p⁻¹) * (q * r⁻¹) = 1 := by
   calc (p * q⁻¹) * (r * p⁻¹) * (q * r⁻¹) = (p * p⁻¹) * (q * q⁻¹) * (r * r⁻¹) := by ac_rfl
@@ -59,7 +52,7 @@ theorem suz_rk_ge_five
     rw [h.fix] at this
     simpa using this
   have hfaith := CaseIISec.faithful hsimp hWΛ hnt
-  have hΛs : Λ ≤ stabSub W := le_stabSub_of_forall_mem hWΛ
+  have hΛs : Λ ≤ stabSub W := RonanD34.leStab_of_inv hWΛ
   have hcard := card_autSub_mul hΛs
   rw [hfaith, Subgroup.card_bot, mul_one] at hcard
   by_contra hlt
@@ -325,7 +318,7 @@ theorem suz_order_three
     rw [hw2, one_mul] at hprod
     exact hprod
   have hrk5 : 5 ≤ rk ↥W := suz_rk_ge_five h hsz hWΛ hW0
-  have hAW : A ≤ stabSub W := le_stabSub_of_forall_mem hWA
+  have hAW : A ≤ stabSub W := RonanD34.leStab_of_inv hWA
   have hhalf := suz_half_fixed (W := W) (C := W ⊓ fixV A) hx3 ha₁x hWx hfree inf_le_left
     (fun c hc => hc.2 a₁ ha₁) hexp
   have hUA : commSub W A ≠ ⊥ := by

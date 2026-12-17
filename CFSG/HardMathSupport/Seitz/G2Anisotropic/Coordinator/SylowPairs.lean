@@ -1,8 +1,13 @@
 module
 
 public import CFSG.HardMathSupport.Seitz.G2Anisotropic.ExceptionsTransport.FamilyReduction
-public import CFSG.HardMathSupport.Seitz.Proving.CentralizerPairTransport
 public import CFSG.Blueprint.Catalog
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElemAbelianClosure
+public import CFSG.HardMathSupport.Seitz.G2Anisotropic.ExceptionsTransport.PlaneFromCentralizers
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -44,8 +49,8 @@ theorem CentralizerPairGenerationSylow.of_mulEquiv {H : Type*} [Group H] {p : �
     simpa [map_zpow] using this
   have htop := h Q _ hzQ hzcQ hz1' hzp' _ heQ he1' hep' hez'
   have hmap := congrArg (Subgroup.map φ.toMonoidHom) htop
-  rw [Subgroup.map_sup, CFSG.HardMathSupport.Seitz.Proving.map_centralizer_singleton,
-    CFSG.HardMathSupport.Seitz.Proving.map_centralizer_singleton, MulEquiv.apply_symm_apply,
+  rw [Subgroup.map_sup, map_centralizer_singleton_eq,
+    map_centralizer_singleton_eq, MulEquiv.apply_symm_apply,
     MulEquiv.apply_symm_apply, Subgroup.map_top_of_surjective _ φ.surjective] at hmap
   exact hmap
 
@@ -53,7 +58,7 @@ theorem exists_sylow_central_in_plane [Finite G] {p : ℕ} [hp : Fact p.Prime]
     (hrank : RankLE2 p G) {F : Subgroup G} (hF : IsElemAbelian p F) (hcard : Nat.card F = p ^ 2) :
     ∃ P : Sylow p G, F ≤ P ∧ ∃ z ∈ F, z ≠ 1 ∧ z ^ p = 1 ∧ ∀ x ∈ P, x * z = z * x := by
   classical
-  obtain ⟨P, hFP⟩ := (isPGroup_of_pow_eq_one hF.2).exists_le_sylow
+  obtain ⟨P, hFP⟩ := (Curtis.NaturalModuleCensus.AltIb.isPGroup_of_pow_eq_one hF.2).exists_le_sylow
   have hPp : IsPGroup p (P : Subgroup G) := P.isPGroup
   have hPnt : Nontrivial (P : Subgroup G) := by
     have hle : Nat.card F ≤ Nat.card (P : Subgroup G) := Subgroup.card_le_of_le hFP
@@ -86,7 +91,7 @@ theorem exists_sylow_central_in_plane [Finite G] {p : ℕ} [hp : Fact p.Prime]
   have hwF : w ∈ F := by
     set F' := Subgroup.closure ((F : Set G) ∪ {w}) with hF'
     have hF'ab : IsElemAbelian p F' := by
-      refine isElemAbelian_closure ?_ ?_
+      refine IsElemAbelian.closure_of_commute ?_ ?_
       · rintro a (ha | ha) b (hb | hb)
         · exact hF.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩ |> congrArg Subtype.val
         · rw [Set.mem_singleton_iff] at hb; subst hb; exact hwc a (hFP ha)
@@ -107,7 +112,7 @@ theorem planeGen_of_pairGenerationSylow [Finite G] (hZ : Subgroup.center G = ⊥
     (E : Subgroup (MulAut G)) (hE : IsElemAbelian p E) (hcard : Nat.card E = p ^ 2)
     (hin : E ≤ (MulAut.conj : G →* MulAut G).range) : PlaneGen E := by
   classical
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   set F : Subgroup G := E.comap (MulAut.conj : G →* MulAut G) with hFdef
   have hFE : F.map (MulAut.conj : G →* MulAut G) = E := Subgroup.map_comap_eq_self hin
   have hFcard : Nat.card F = p ^ 2 := by

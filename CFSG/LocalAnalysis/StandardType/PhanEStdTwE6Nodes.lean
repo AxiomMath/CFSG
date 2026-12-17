@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBE6IndTwistWeyl
 public import CFSG.LocalAnalysis.StandardType.GGRootDetectTwE6Torus
 public import CFSG.LocalAnalysis.StandardType.GGTwInndiagRootBridge
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotOrth
+import CFSG.Shared.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 
 public noncomputable section
 
@@ -109,7 +110,7 @@ theorem exists_e6_fixed_primitive_root_with_params {k : Type} [Field k]
   obtain ⟨P, hP, hPu, hPl⟩ := e6Data_valid.exists_sl2Hom K i
   let E := (fixedGroup K σ.toRingHom).subtype
   have hEP : E.comp phi = P.comp (Matrix.SpecialLinearGroup.map e) := by
-    apply MonoidHom.eq_of_eqOn_dense closure_sl2Upper_sl2Lower_eq_top
+    apply MonoidHom.eq_of_eqOn_dense HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2_closure_eq_top
     rintro _ (⟨c, rfl⟩ | ⟨c, rfl⟩)
     · change (phi (sl2Upper c) : e6Data_valid.minGroup K) =
         P (Matrix.SpecialLinearGroup.map e (sl2Upper c))
@@ -121,7 +122,7 @@ theorem exists_e6_fixed_primitive_root_with_params {k : Type} [Field k]
       exact hl c
   have hσP : (sigma K σ.toRingHom).comp P =
       P.comp (Matrix.SpecialLinearGroup.map σ.toRingHom) := by
-    apply MonoidHom.eq_of_eqOn_dense closure_sl2Upper_sl2Lower_eq_top
+    apply MonoidHom.eq_of_eqOn_dense HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2_closure_eq_top
     rintro _ (⟨c, rfl⟩ | ⟨c, rfl⟩)
     · change sigma K σ.toRingHom (P (sl2Upper c)) =
         P (Matrix.SpecialLinearGroup.map σ.toRingHom (sl2Upper c))

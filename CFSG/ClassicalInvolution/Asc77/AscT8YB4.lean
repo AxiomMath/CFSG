@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT8YB3
 public import CFSG.ClassicalInvolution.Asc77.AscP1SevenTwelve
 import CFSG.StronglyEmbedded.UniqueCosetFixedEng
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -99,7 +100,7 @@ theorem fixesUniqueCoset_zt (hs : Std8 p f Ω K J S R T W z t) (hμ : MuIsoWylD4
           calc z * t = g * (g⁻¹ * (z * t) * g) * g⁻¹ := by group
             _ = 1 := by rw [h1]; group
         exact T8.zt_ne_one hs.noTwins hs.hJ hs.hz hs.ht this)
-  obtain ⟨y, hyH, hyS⟩ := T8.exists_conj_into_sylow S hSH hg hb2
+  obtain ⟨y, hyH, hyS⟩ := exists_conj_into_sylow S hSH hg hb2
   have h1 : (g * y⁻¹)⁻¹ * (z * t) * (g * y⁻¹) ∈ (S : Subgroup G) := by
     have : (g * y⁻¹)⁻¹ * (z * t) * (g * y⁻¹) = y * (g⁻¹ * (z * t) * g) * y⁻¹ := by group
     rwa [this]

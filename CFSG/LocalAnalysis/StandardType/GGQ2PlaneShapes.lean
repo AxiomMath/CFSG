@@ -28,10 +28,6 @@ noncomputable section
         (∃ (a : Fin t) (e : V t), e a = 0 ∧ (∀ i, i ≠ a → e i ≠ 0) ∧ c = .extension e ∧
           U = Submodule.span F {unitVec t a, e})
 
-private lemma pls_sq_eq_one (a : F) (ha : a ≠ 0) : a * a = 1 := by
-  revert a
-  decide
-
 private lemma pls_eq_one_or_neg_one (a : F) (ha : a ≠ 0) : a = 1 ∨ a = -1 := by
   revert a
   decide

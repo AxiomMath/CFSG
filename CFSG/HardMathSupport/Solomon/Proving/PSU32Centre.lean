@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Solomon.Proving.SU32Diagonal
 public import CFSG.HardMathSupport.Solomon.Proving.QuotientCentre
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_3
 
 public section
 
@@ -121,7 +123,7 @@ theorem eq_smul_one_of_relations {K : Type} [Field K] (M : Matrix (Fin 3) (Fin 3
 
 theorem one_add_one_eq_zero_of_card_four (K : Type) [Field K] [Finite K] (hK : Nat.card K = 4) :
     (1 : K) + 1 = 0 := by
-  have := charP_two_of_card_four K hK
+  have := charTwo_of_card_four K hK
   rw [← CharP.cast_eq_zero K 2]
   norm_num
 
@@ -233,23 +235,8 @@ theorem center_stated_proj_su_three_two_eq_bot (K : Type) [Field K] [Finite K]
     exact Matrix.det_zero
   exact Subgroup.mem_subgroupOf.2 (mem_statedScalars_of_eq_smul_one _ l hl0 hl)
 
-theorem center_eq_bot_of_mulEquiv_center {Y G : Type} [Group Y] [Group G] (e : Y ≃* G)
-    (hG : Subgroup.center G = ⊥) : Subgroup.center Y = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hc : e z ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨y, rfl⟩ := e.surjective g
-    rw [Subgroup.mem_center_iff] at hz
-    rw [← map_mul, ← map_mul, hz y]
-  rw [hG, Subgroup.mem_bot] at hc
-  rw [Subgroup.mem_bot]
-  apply e.injective
-  rw [hc, map_one]
-
 theorem center_eq_bot_of_su_three_two (K : Type) [Field K] [Finite K] (hK : Nat.card K = 4)
     (Y : Type) [Group Y] (e : Y ≃* StatedProj (StatedSU 3 2 K)) : Subgroup.center Y = ⊥ :=
-  center_eq_bot_of_mulEquiv_center e (center_stated_proj_su_three_two_eq_bot K hK)
+  center_bot_of_mulEquiv e (center_stated_proj_su_three_two_eq_bot K hK)
 
 end CFSG.HardMathSupport.Solomon.Proving

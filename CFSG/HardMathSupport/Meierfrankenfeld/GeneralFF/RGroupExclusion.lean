@@ -116,7 +116,7 @@ theorem false_of_moving_rGroup (hρ : Function.Injective ρ) {r : ℕ} (hr : r.P
       simpa using this
     have h2 : resGL ρ H U hinv ⟨k, hKH hkK⟩ * resGL ρ H U hinv ⟨b, hBH hbB⟩ =
         resGL ρ H U hinv ⟨b, hBH hbB⟩ * resGL ρ H U hinv ⟨k, hKH hkK⟩ :=
-      commutator_eq_one_iff.1 h1
+      commutatorElement_eq_one_iff_mul_comm.1 h1
     have h3 := congrArg (fun f : U ≃ₗ[ZMod 2] U => ((f ⟨u, hu⟩ : U) : W)) h2
     exact hne h3.symm
   have hres := CFSG.QuasithinUnique.Setup.Layer.nilpotent_offender_natural_S3_factors.{0, 0, 0}

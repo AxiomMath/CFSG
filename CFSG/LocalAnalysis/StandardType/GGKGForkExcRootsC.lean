@@ -25,11 +25,6 @@ private theorem ggKGEc_rootChar_zetaPow_eq_one_iff_charVal {τ : Tag} {p : ℕ} 
   push_cast
   simp only [ZMod.natCast_zmod_val]
 
-private theorem ggKGEc_redMod_add {τ : Tag} {p : ℕ} (v v' : Fin τ.rank → ℤ) :
-    TableBExc.redMod τ p (v + v') = TableBExc.redMod τ p v + TableBExc.redMod τ p v' := by
-  funext i
-  simp [TableBExc.redMod, Pi.add_apply]
-
 private theorem ggKGEc_torusAct_add {τ : Tag} {p : ℕ} [NeZero p] (w : WeylGroup τ)
     (x y : Fin τ.rank → ZMod p) :
     TableBExc.torusAct τ p w (x + y) =
@@ -37,10 +32,10 @@ private theorem ggKGEc_torusAct_add {τ : Tag} {p : ℕ} [NeZero p] (w : WeylGro
   rw [TableBExc.torusAct, TableBExc.torusAct, TableBExc.torusAct]
   have h : TableBExc.redMod τ p (TableBExc.liftMod τ p (x + y)) =
       TableBExc.redMod τ p (TableBExc.liftMod τ p x + TableBExc.liftMod τ p y) := by
-    rw [TableBExc.redMod_liftMod, ggKGEc_redMod_add, TableBExc.redMod_liftMod,
+    rw [TableBExc.redMod_liftMod, NoTvAut.redMod_add, TableBExc.redMod_liftMod,
       TableBExc.redMod_liftMod]
   have h2 := TableBExc.redMod_smul_eq (τ := τ) (p := p) w h
-  rw [smul_add, ggKGEc_redMod_add] at h2
+  rw [smul_add, NoTvAut.redMod_add] at h2
   exact h2
 
 private theorem ggKGEc_isElemAbelian_zpowers {τ : Tag} {p : ℕ} {v : WeylGroup τ}
@@ -234,7 +229,7 @@ private theorem ggKGEc_rootReflection_mem_familyStabilizer {τ : Tag} {k : Type}
     (Classical.choose (isRoot_iff_exists_smul_single.1 hγ))
     (Classical.choose (Classical.choose_spec (isRoot_iff_exists_smul_single.1 hγ))) v
   have hspec := Classical.choose_spec (Classical.choose_spec (isRoot_iff_exists_smul_single.1 hγ))
-  rw [hc, hspec, rootChar_sub, rootChar_zsmul, hker i, one_zpow, inv_one, mul_one]
+  rw [hc, hspec, rootChar_sub, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hker i, one_zpow, inv_one, mul_one]
 
 private theorem ggKGEc_eq_one_of_fixRoot
     {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 ∨ τ = .F4)

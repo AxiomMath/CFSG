@@ -6,6 +6,7 @@ public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.Quasithin.Background.A3Structure38Basic
 public import CFSG.Quasithin.Background.A3StructureBasic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -188,15 +189,15 @@ theorem nonnormal_package (hF : A38Facts) {G : Type} [Group G] (hG : SQTKHyp G)
   have := hG.finite
   obtain ⟨t₀, ht₀⟩ := exists_not_mem_normalizer hnorm
   have hcomm₀ : ⁅L, L.map (MulAut.conj t₀).toMonoidHom⁆ = ⊥ :=
-    h37 L hL _ (cComp_conj hL) (fun h => ht₀ (map_conj_eq_iff.mp h.symm))
+    h37 L hL _ (cComp_conj hL) (fun h => ht₀ (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h.symm))
   have hqs := isQuasisimple_of_commuting_conj hG hL (h36 L hL) hcomm₀
-  have hcomp : CFSG.IsComponent L := ⟨hqs, A3.subnormal_top_iff.mp (subnormal_of_mem_cComp hL)⟩
+  have hcomp : CFSG.IsComponent L := ⟨hqs, IsSubnormal.top_iff.mp (subnormal_of_mem_cComp hL)⟩
   have hO2 : CFSG.pCore 2 ↥L = ⊥ := hG.pCore_two_of_subnormal (subnormal_of_mem_cComp hL)
   obtain ⟨t, ht, hconj, hlist⟩ :=
     part12_strong hF G (isQuasithin_of_sqtk hG) hG.kgroup hcomp hO2 hnorm
   have hLt : L.map (MulAut.conj t).toMonoidHom ∈ cComp (⊤ : Subgroup G) := cComp_conj hL
   have hcomm : ⁅L, L.map (MulAut.conj t).toMonoidHom⁆ = ⊥ :=
-    h37 L hL _ hLt (fun h => ht (map_conj_eq_iff.mp h.symm))
+    h37 L hL _ hLt (fun h => ht (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h.symm))
   rcases hlist with ⟨hZ, htypes⟩ | ⟨-, h3⟩
   · refine ⟨t, ht, hconj, hcomm, ?_, ?_⟩
     · refine eq_bot_iff.mpr fun x hx => ?_
@@ -232,14 +233,6 @@ theorem nonnormal_package (hF : A38Facts) {G : Type} [Group G] (hG : SQTKHyp G)
     have := hG.pRank_le (L ⊔ L.map (MulAut.conj t).toMonoidHom) Nat.prime_three (by norm_num)
     omega
 
-theorem map_conj_mul (g h : G) (K : Subgroup G) :
-    K.map (MulAut.conj (g * h)).toMonoidHom =
-      (K.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  rw [mem_map_conj, mem_map_conj, mem_map_conj]
-  have : (g * h)⁻¹ * x * (g * h) = h⁻¹ * (g⁻¹ * x * g) * h := by group
-  rw [this]
-
 theorem index_normalizer_eq_two {L : Subgroup G} {t : G}
     (hconj : ∀ g : G, L.map (MulAut.conj g).toMonoidHom = L ∨
       L.map (MulAut.conj g).toMonoidHom = L.map (MulAut.conj t).toMonoidHom)
@@ -254,9 +247,9 @@ theorem index_normalizer_eq_two {L : Subgroup G} {t : G}
     simpa using this
   · refine Or.inl ⟨?_, hb⟩
     have hbt : L.map (MulAut.conj b).toMonoidHom = L.map (MulAut.conj t).toMonoidHom :=
-      (hconj b).resolve_left fun h => hb (map_conj_eq_iff.mp h)
+      (hconj b).resolve_left fun h => hb (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h)
     have hone : ∀ K : Subgroup G, K.map (MulAut.conj (1 : G)).toMonoidHom = K := fun K =>
-      map_conj_eq_iff.mpr (Subgroup.one_mem _)
+      LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (Subgroup.one_mem _)
     have hbb : L.map (MulAut.conj (b * b)).toMonoidHom = L := by
       rcases hconj (b * b) with h | h
       · exact h
@@ -265,14 +258,14 @@ theorem index_normalizer_eq_two {L : Subgroup G} {t : G}
           h.trans hbt.symm
         have h1 : L.map (MulAut.conj (b⁻¹ * (b * b))).toMonoidHom =
             (L.map (MulAut.conj (b * b)).toMonoidHom).map (MulAut.conj b⁻¹).toMonoidHom :=
-          map_conj_mul _ _ _
+          swap_map_conj_mul _ _ _
         have h2 : L.map (MulAut.conj (b⁻¹ * b)).toMonoidHom =
             (L.map (MulAut.conj b).toMonoidHom).map (MulAut.conj b⁻¹).toMonoidHom :=
-          map_conj_mul _ _ _
+          swap_map_conj_mul _ _ _
         rw [hL, ← h2, inv_mul_cancel, hone, show b⁻¹ * (b * b) = b by group] at h1
-        exact hb (map_conj_eq_iff.mp h1)
-    apply map_conj_eq_iff.mp
-    rw [map_conj_mul, ← hbt, ← map_conj_mul]
+        exact hb (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h1)
+    apply LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp
+    rw [swap_map_conj_mul, ← hbt, ← swap_map_conj_mul]
     exact hbb
 
 theorem a38_part3 (hF : A38Facts) {G : Type} [Group G] (hG : SQTKHyp G) (h36 : A36Statement G)
@@ -280,7 +273,7 @@ theorem a38_part3 (hF : A38Facts) {G : Type} [Group G] (hG : SQTKHyp G) (h36 : A
   have := hG.finite
   intro L hL
   have hone : ∀ K : Subgroup G, K.map (MulAut.conj (1 : G)).toMonoidHom = K := fun K =>
-    map_conj_eq_iff.mpr (Subgroup.one_mem _)
+    LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (Subgroup.one_mem _)
   by_cases hnorm : L.Normal
   · have hnmem : ∀ g : G, g ∈ Subgroup.normalizer (L : Set G) := fun g => by
       rw [Subgroup.normalizer_eq_top_iff.mpr hnorm]
@@ -289,7 +282,7 @@ theorem a38_part3 (hF : A38Facts) {G : Type} [Group G] (hG : SQTKHyp G) (h36 : A
     · ext K'
       constructor
       · rintro ⟨s, -, hs⟩
-        exact hs.trans (map_conj_eq_iff.mpr (hnmem s))
+        exact hs.trans (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hnmem s))
       · intro h
         exact ⟨1, T.one_mem, h.trans (hone L).symm⟩
     · refine Set.eq_singleton_iff_unique_mem.mpr ⟨cComp_mem_of_le hL le_sup_left le_top,
@@ -320,7 +313,7 @@ theorem a38_part3 (hF : A38Facts) {G : Type} [Group G] (hG : SQTKHyp G) (h36 : A
       exact h4 h3
     obtain ⟨t, htT, htn⟩ := hexists
     have hLt : L.map (MulAut.conj t).toMonoidHom = L.map (MulAut.conj t₀).toMonoidHom :=
-      (hconj t).resolve_left fun h => htn (map_conj_eq_iff.mp h)
+      (hconj t).resolve_left fun h => htn (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h)
     have hXnorm : (L ⊔ L.map (MulAut.conj t₀).toMonoidHom).Normal := by
       rw [← conjClosure_eq_sup hconj]
       exact Subgroup.normalizer_eq_top_iff.mp (eq_top_iff.mpr (le_normalizer_conjClosure L ⊤))

@@ -207,7 +207,7 @@ theorem idiag_component_eq {p : ℕ} {X : Subgroup G} {𝒞 : Set (Subgroup G)}
     have hc : Commute g₁ g₂ := hcentral g₁ hg₁ g₂ (hL.1 hg₂)
     rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_commute]
     exact hc
-  have hperf := i25_commutator_eq hL.2.2
+  have hperf := AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hL.2.2
   rw [hLcomm] at hperf
   exact (Subgroup.nontrivial_iff_ne_bot _).1 (Quasisimple.nontrivial hL.2.2) hperf.symm
 
@@ -273,13 +273,6 @@ section Action
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem idiag_elemAbelian_zpowers {p : ℕ} {d : G} (hdp : d ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers d) := by
-  refine ⟨inferInstance, fun x hx => ?_⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hdp, one_zpow]
-
 theorem idiag_trans {p : ℕ} {A D X : Subgroup G} {𝒞 : Set (Subgroup G)} {d : G}
     (hp : p.Prime) (hD : IsElemAbelian p D) (hAD : A ≤ D) (hidx : A.relIndex D = p)
     (hd : d ∈ D) (hdA : d ∉ A) (hdX : d ∈ X) (hAX : ∀ a ∈ A, ∀ x ∈ X, a * x = x * a)
@@ -340,18 +333,6 @@ end Action
 section Lift
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem idiag_mem_core_of_mk_eq_one {p : ℕ} {X : Subgroup G} {u : G} (hu : u ∈ X)
-    (h : (QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨u, hu⟩ : ↥X ⧸ GLAPPrimeCore p ↥X) = 1) :
-    u ∈ GLAPPrimeCoreOf p X := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h
-  exact Subgroup.mem_map.2 ⟨⟨u, hu⟩, h, rfl⟩
-
-theorem idiag_core_inf_le {p : ℕ} (hp : p.Prime) {X H : Subgroup G} (hHX : H ≤ X) :
-    GLAPPrimeCoreOf p X ⊓ H ≤ GLAPPrimeCoreOf p H := by
-  have h1 := CFSG.HardMathSupport.Solomon.LocalBalance.gLAPPrimeCoreOf_inf_le hp X H
-  rwa [inf_eq_right.2 hHX] at h1
 
 theorem idiag_centMod {p : ℕ} (hp : p.Prime) {X C : Subgroup G} (hC : GLAPComponent p X C)
     {n : G} (hnX : n ∈ X)
@@ -505,8 +486,8 @@ theorem idiag_layer_le_barX {p : ℕ} (hp : p.Prime) {X H J : Subgroup G}
     (hquasi : CFSG.Open.IsQuasisimple ↥Dl) (hJDl : barX p X J ≤ Dl) :
     Dl ≤ barX p X J := by
   have hsn : IsSubnormal (barX p X J) Dl :=
-    isSubnormal_of_le_of_le (isSubnormal_barX p (C := X) hJ.2.1) hJDl hDle
-  rcases i183v_eq_or_le_center hsn hquasi with h | h
+    Quasithin.A3.subnormal_of_le_of_le (isSubnormal_barX p (C := X) hJ.2.1) hJDl hDle
+  rcases HardMathSupport.Solomon.UniquenessMaximal.isSubnormal_eq_or_le_center hsn hquasi with h | h
   · exact h.symm.le
   · exfalso
     have hab : ⁅barX p X J, barX p X J⁆ = ⊥ := by
@@ -839,7 +820,7 @@ theorem i183DiagAt_holds (G : Type) [Group G] [Finite G] (p : ℕ) : I183DiagAt 
   obtain ⟨Z, hZn, hZc, ⟨φ⟩⟩ := hI25a _ (idiag_barX_isComponent hcomp hC₁)
   have hDq : CFSG.Open.IsQuasisimple ↥Dl := by
     rw [hDl]
-    exact Components.quasisimple_of_equiv φ
+    exact Open.IsQuasisimple.of_mulEquiv φ
       (Quasisimple.central_quotient (idiag_barX_isComponent hcomp hC₁).2.2 Z hZc)
   have hDJ : Dl ≤ barX p X J :=
     idiag_layer_le_barX hp hJ hJX hHX hDlbar hDq hJDl

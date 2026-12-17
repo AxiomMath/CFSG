@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRes2Shape
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512Main
 public import CFSG.Quasithin.EmptyFaithful.Gap6R2Equiv
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -17,13 +18,13 @@ theorem NonBorelK.core_of_concl319 (h : quasithinQTFE14Cat G T Mc) (hK : NonBore
     ⁅omegaOneCenterOf (thompsonJi T 1), oTwoUpper K⁆ = ⊥ := by
   have hmp : MinParabolic K T N := hK.minParabolic
   have hTH : T ≤ K := hK.T_le_K
-  have hQT : pCoreOf 2 K ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hmp.isSylow
+  have hQT : pCoreOf 2 K ≤ T := pCoreOf_le_of_isSylowTwoOf hmp.isSylow
   obtain ⟨A, hA⟩ := hc.exists_A
   obtain ⟨L, N', hst, hnc, -⟩ := S152Fin.exists_noncentral_of_series hc.chief (by norm_num : 1 ≤ 2)
   have hshape := hc.shape trivial L N' hst hnc
   have hK' : ¬ oTwoUpper K ≤ cSecIn K L N' := S152L08.not_oTwoUpper_le_cSecIn hst hshape
   have hctx : X1512.ShapeCtx T N K (conjClosure (V154 T Mc M) K) L N' A :=
-    ⟨hmp, hc.elemAbelian, hst, hnc, hA.1.1, hA.1.2.1, X1512.not_le_pCoreOf_of_isMinOffender hQT hA,
+    ⟨hmp, hc.elemAbelian, hst, hnc, hA.1.1, hA.1.2.1, IsMinOffender.not_le hQT hA,
       hc.count_four A hA L N' hst hnc,
       B6.le_thompsonJ (B6.isMaxElemAbelian_of_sylow hmp.isSylow hA.1)⟩
   obtain ⟨x, hxH, hxP, hx3, hxA, hxinv⟩ := X1512.shapeDatum_of_shape hctx hK' hshape

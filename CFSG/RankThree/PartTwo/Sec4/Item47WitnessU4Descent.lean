@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeForm
 import CFSG.RankThree.PartTwo.KFacts.AutPSLOrderThree
 import CFSG.LieType.Steinberg.CentralExt.HermitianBasis
 import CFSG.RankThree.SteinbergR3ELinearTwoFieldDescent
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 

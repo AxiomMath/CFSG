@@ -8,11 +8,12 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2L84Syl
 public import CFSG.GH74.GLS.C3.Layer1.Th2HYStruct
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma55
 public import Certificates.Kernel.ThCent.Leaves
-public import CFSG.GH74.GLS.C3.Layer1.Th2L83Gen
 public import CFSG.GH74.GLS.C3.Layer1.Th2P73
 public import CFSG.GH74.GLS.C3.Layer1.Th2P812
 public import CFSG.GH74.GLS.C3.Layer1.Th2P812Rows
 public import CFSG.GH74.Generic.BProg.B3.S3Ctx29
+import CFSG.Adapters.StatedPSLTwo
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -122,8 +123,8 @@ theorem center_kBar_eq_bot {b : G} {J : Subgroup G}
     rcases hty with ⟨⟨e⟩⟩ | ⟨r, m, -, -, -, hlie⟩
     · have : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
       exact e.isSimpleGroup
-    · exact ComponentClassification.GSThmB.isSimpleGroup_of_lieModel_psl_two hlie
-  exact center_eq_bot_of_isSimple hs hq
+    · exact LieModel.isSimpleGroup_psl_two hlie
+  exact Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hs hq
 
 end S3Sec29A1
 

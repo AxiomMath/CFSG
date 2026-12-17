@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.FusionControl
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,7 +21,7 @@ theorem exists_hom_of_index_two {H : Type*} [Group H] (K : Subgroup H) (hK : K.i
   have hcard : Nat.card (H ⧸ K) = 2 := by
     rw [← Subgroup.index_eq_card]
     exact hK
-  let e : H ⧸ K ≃* ℤˣ := mulEquivOfPrimeCardEq (p := 2) hcard card_units_int
+  let e : H ⧸ K ≃* ℤˣ := mulEquivOfPrimeCardEq (p := 2) hcard lyCardUnitsInt
   refine ⟨e.toMonoidHom.comp (QuotientGroup.mk' K), fun h => ?_⟩
   simp only [MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom, Function.comp_apply,
     QuotientGroup.mk'_apply]
@@ -169,19 +172,6 @@ theorem diag_comm (hw : WreathPair z R S) {r : G} (hr : r ∈ R) :
 
 end WreathPair
 
-theorem eq_one_or_eq_of_orderOf_eq_two {x b : G} (hx : orderOf x = 2) (hb : b ∈ zpowers x) :
-    b = 1 ∨ b = x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-  have h := zpow_mod_orderOf x k
-  rw [hx] at h
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [← h]
-    simp [h0]
-  · right
-    rw [← h]
-    simp [h1]
-
 theorem false_of_wreath [Finite G] (hG : ∀ ψ : G →* ℤˣ, ψ = 1) {z : G} (hord : orderOf z = 2)
     {R : Subgroup G} {k m : ℕ} (hm : Odd m)
     (hC : Nat.card (centralizer ({z} : Set G)) = 2 ^ (k + 1) * m) (hR : Nat.card R = 2 ^ k)
@@ -290,7 +280,7 @@ theorem false_of_wreath [Finite G] (hG : ∀ ψ : G →* ℤˣ, ψ = 1) {z : G} 
   have hdisj : Disjoint D (zpowers z) := by
     rw [Subgroup.disjoint_def]
     intro x hxD hxz
-    rcases eq_one_or_eq_of_orderOf_eq_two hord hxz with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hord hxz with h | h
     · exact h
     · exfalso
       rw [h] at hxD

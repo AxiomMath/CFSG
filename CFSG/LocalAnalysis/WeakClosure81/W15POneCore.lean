@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenOne
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -69,7 +70,7 @@ theorem sup_nVSub_bSub_inf_centralizer_mul_eq_bot [Finite G] {V : Subgroup G}
       _ = v⁻¹ * (d * b) * v := by rw [h1]
   have hxd : x * d * x⁻¹ = ⁅x, d⁆ * d := by rw [commutatorElement_def]; group
   have hxb : x * b * x⁻¹ = b := by
-    rw [CFSG.CGT.Timmesfeld75.elemAbelian_mul_comm (isElemAbelian_conjSubgroup' hV g) hx
+    rw [CFSG.CGT.Timmesfeld75.elemAbelian_mul_comm (Quasithin.conjSubgroup_isElemAbelian hV g) hx
       (mem_bSub.mp hb).1]
     group
   have hvd : v⁻¹ * d * v = d := by
@@ -132,8 +133,8 @@ theorem nVSub_le_of_commutator_mem [Finite G] {V O : Subgroup G} {g : G}
     apply hD
     rw [nVSub, h]
     exact inf_eq_left.mpr Subgroup.le_normalizer
-  obtain ⟨v, hvV, hvD⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne inf_le_left hD)
-  obtain ⟨x, hxW, hxB⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne inf_le_left hB)
+  obtain ⟨v, hvV, hvD⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne inf_le_left hD)
+  obtain ⟨x, hxW, hxB⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne inf_le_left hB)
   have hPab : IsElemAbelian 2 (nVSub V g ⊔ bSub V g) :=
     isElemAbelian_sup_nVSub_bSub hV hTI hg
   have hcommP : ∀ a ∈ nVSub V g ⊔ bSub V g, ∀ b ∈ nVSub V g ⊔ bSub V g,

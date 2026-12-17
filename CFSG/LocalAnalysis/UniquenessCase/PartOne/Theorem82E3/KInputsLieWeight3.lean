@@ -7,6 +7,7 @@ import CFSG.GroupTheory.WeirSylow.UniqueE27Symplectic
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811Centre
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811CoordsSignedCompare
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811ModelUnpack
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -14,32 +15,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3
 
 open CFSG.Open CFSG.LinearAlgebra CFSG.ClassicalGroups.Symplectic Subgroup
 open scoped MatrixGroups
-
-private theorem weightThree_isQuasisimple_sl2 {F : Type} [Field F] [Finite F]
-    (h4 : 4 ≤ Nat.card F) : CFSG.IsQuasisimple SL(2, F) := by
-  obtain ⟨a, ha, hasq⟩ := CFSG.ClassicalModels.exists_ne_zero_sq_ne_one_of_four_le_card F h4
-  have hperf : Group.IsPerfect SL(2, F) := ⟨Matrix.SL2.commutator_eq_top ha hasq⟩
-  have hsimple : IsSimpleGroup (SL(2, F) ⧸ center SL(2, F)) :=
-    Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4
-  refine ⟨hperf, hsimple, ?_⟩
-  by_contra hc
-  have hcomm : IsMulCommutative (SL(2, F) ⧸ center SL(2, F)) :=
-    ⟨⟨fun x y => by_contra fun hxy => hc ⟨x, y, hxy⟩⟩⟩
-  exact Group.IsPerfect.not_isMulCommutative _ hcomm
-
-private theorem weightThree_sl2_center_eq_bot {F : Type} [Field F] [CharP F 2] :
-    center SL(2, F) = ⊥ := by
-  refine eq_bot_iff.mpr fun A hA => ?_
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have h5 : (r - 1) ^ 2 = 0 := by linear_combination hr + (1 - r) * h2
-  have hr1 : r = 1 := sub_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h5)
-  subst hr1
-  rw [Subgroup.mem_bot]
-  ext i j
-  have := congrFun (congrFun hrA i) j
-  simpa [Matrix.scalar_apply, Matrix.one_apply] using this.symm
 
 theorem k7Sp6Weight3_holds :
     K7Sp6Weight3 := by
@@ -53,7 +28,7 @@ theorem k7Sp6Weight3_holds :
   obtain ⟨K, _, _, _, hK, hK3, ⟨e⟩⟩ :=
     Theorem82.ModelUnpack.exists_model_of_lieModel_psp (by decide) hm
   have hs := isCubeRootBlock_cubeRootBlockStd
-    (Theorem82.ModelUnpack.three_ne_zero_of_charP (K := K) Nat.prime_two (by decide))
+    (od_three_ne_zero_of_charP (K := K) Nat.prime_two (by decide))
   have hN : (StatedScalars (Fin 3 ⊕ Fin 3) K).subgroupOf (StatedSp 3 K) = ⊥ :=
     StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot
   obtain ⟨g, hg⟩ := (Sp6ThreeLocal.c₀_signedCoords hs).exists_conj_eq_of_model _
@@ -104,7 +79,7 @@ theorem k7Sp6Weight3_holds :
     change φ _ * φ (Sp6ThreeLocal.weightThreeSL z) = φ (Sp6ThreeLocal.weightThreeSL z) * φ _
     rw [← map_mul, ← map_mul, (Sp6ThreeLocal.commute_c₀_point_111_weightThreeSL hs z).eq]
   · have hcen : Nat.card (center ↥χ.range) = 1 := by
-      rw [Nat.card_congr (Subgroup.centerCongr eK).toEquiv, weightThree_sl2_center_eq_bot,
+      rw [Nat.card_congr (Subgroup.centerCongr eK).toEquiv, center_SL2_eq_bot',
         Subgroup.card_bot]
     have hcard := Subgroup.card_eq_card_quotient_mul_card_subgroup (center ↥χ.range)
     rw [hcen, mul_one, Nat.card_congr eK.toEquiv] at hcard

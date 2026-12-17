@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.A2ModSLb
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -18,40 +20,12 @@ theorem exists_dotProduct_eq_one {v : Fin n → ZMod 2} (hv : v ≠ 0) :
   obtain ⟨i, hi⟩ := exists_apply_eq_one_of_ne_zero hv
   exact ⟨Pi.single i 1, by rw [single_dotProduct, one_mul, hi]⟩
 
-theorem exists_dotProduct_eq_one_two {v w : Fin n → ZMod 2} (hv : v ≠ 0) (hw : w ≠ 0) :
-    ∃ ψ : Fin n → ZMod 2, ψ ⬝ᵥ v = 1 ∧ ψ ⬝ᵥ w = 1 := by
-  obtain ⟨ψ₁, h₁⟩ := exists_dotProduct_eq_one hv
-  rcases zmodTwo_eq_zero_or_one (ψ₁ ⬝ᵥ w) with h₁w | h₁w
-  · obtain ⟨ψ₂, h₂⟩ := exists_dotProduct_eq_one hw
-    rcases zmodTwo_eq_zero_or_one (ψ₂ ⬝ᵥ v) with h₂v | h₂v
-    · exact ⟨ψ₁ + ψ₂, by rw [add_dotProduct, h₁, h₂v, add_zero],
-        by rw [add_dotProduct, h₁w, h₂, zero_add]⟩
-    · exact ⟨ψ₂, h₂v, h₂⟩
-  · exact ⟨ψ₁, h₁, h₁w⟩
-
-theorem exists_dotProduct_eq_zero_eq_one {v w : Fin n → ZMod 2} (hw : w ≠ 0) (hwv : w ≠ v) :
-    ∃ ψ : Fin n → ZMod 2, ψ ⬝ᵥ v = 0 ∧ ψ ⬝ᵥ w = 1 := by
-  obtain ⟨χ₁, h₁⟩ := exists_dotProduct_eq_one hw
-  rcases zmodTwo_eq_zero_or_one (χ₁ ⬝ᵥ v) with h₁v | h₁v
-  · exact ⟨χ₁, h₁v, h₁⟩
-  have hvw : v + w ≠ 0 := fun h => hwv (by
-    rw [add_eq_zero_iff_eq_neg, ZModModule.neg_eq_self] at h
-    exact h.symm)
-  obtain ⟨χ₂, h₂⟩ := exists_dotProduct_eq_one hvw
-  rw [dotProduct_add] at h₂
-  rcases zmodTwo_eq_zero_or_one (χ₂ ⬝ᵥ v) with h₂v | h₂v
-  · rw [h₂v, zero_add] at h₂
-    exact ⟨χ₂, h₂v, h₂⟩
-  · rw [h₂v, add_eq_left] at h₂
-    exact ⟨χ₁ + χ₂, by rw [add_dotProduct, h₁v, h₂v]; rfl,
-      by rw [add_dotProduct, h₁, h₂, add_zero]⟩
-
 theorem exists_dotProduct_eq_zero_eq_one_eq_one {v w w' : Fin n → ZMod 2} (hw : w ≠ 0)
     (hwv : w ≠ v) (hw' : w' ≠ 0) (hw'v : w' ≠ v) :
     ∃ ψ : Fin n → ZMod 2, ψ ⬝ᵥ v = 0 ∧ ψ ⬝ᵥ w = 1 ∧ ψ ⬝ᵥ w' = 1 := by
-  obtain ⟨ψ₁, h₁v, h₁w⟩ := exists_dotProduct_eq_zero_eq_one hw hwv
+  obtain ⟨ψ₁, h₁v, h₁w⟩ := exists_dot_zero_one hw hwv
   rcases zmodTwo_eq_zero_or_one (ψ₁ ⬝ᵥ w') with h₁w' | h₁w'
-  · obtain ⟨ψ₂, h₂v, h₂w'⟩ := exists_dotProduct_eq_zero_eq_one hw' hw'v
+  · obtain ⟨ψ₂, h₂v, h₂w'⟩ := exists_dot_zero_one hw' hw'v
     rcases zmodTwo_eq_zero_or_one (ψ₂ ⬝ᵥ w) with h₂w | h₂w
     · exact ⟨ψ₁ + ψ₂, by rw [add_dotProduct, h₁v, h₂v, add_zero],
         by rw [add_dotProduct, h₁w, h₂w, add_zero], by rw [add_dotProduct, h₁w', h₂w', zero_add]⟩

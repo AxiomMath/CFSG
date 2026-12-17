@@ -42,10 +42,6 @@ theorem bform_inA_inA (A B : symMat) :
   rw [bform_apply]
   simp
 
-theorem bform_inX_inX (x y : SpaceX) : bform (inX x) (inX y) = x ⬝ᵥ y := by
-  rw [bform_apply]
-  simp [dotProduct]
-
 theorem eq_zero_of_trace_mul_self {M : Matrix (Fin 24) (Fin 24) ℚ} (hM : Mᵀ = M)
     (h : trace (M * M) = 0) : M = 0 := by
   have hs : trace (M * M) = ∑ i, ∑ j, M i j ^ 2 := by
@@ -234,7 +230,7 @@ theorem resA_UmatS (hf : IsParityAut f) (c : ShortIdx) :
 theorem apply_Xlift (hf : IsParityAut f) {r : Q} (hr : IsShortCoord (coordOf r)) :
     f (inX (Xlift r)) = inX ((sgn (centralCoord r) * hf.lineSign ⟨coordOf r, hr⟩) •
       Xlift (rep (hf.lineMap ⟨coordOf r, hr⟩).1)) := by
-  rw [hf.apply_inX, Xlift_eq hr, map_smul, hf.resX_single, Xlift_rep_eq, smul_smul]
+  rw [hf.apply_inX, Xlift_eq hr, map_smul, hf.resX_single, Visible.Xlift_rep, smul_smul]
 
 end IsParityAut
 

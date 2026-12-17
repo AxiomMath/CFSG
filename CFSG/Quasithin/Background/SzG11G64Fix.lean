@@ -13,23 +13,20 @@ open CFSG.Quasithin.G64 CFSG.Assembly.LowTwoRank
 
 variable {V : Type} [CommGroup V]
 
-theorem card_statedSL_three_zmod2 : Nat.card ↥(StatedSL 3 (ZMod 2)) = 168 :=
-  CFSG.Open.StatedAPI.card_statedSL_three_zmod_two
-
 theorem false_of_symCore_factorType {n : ℕ} (hn : n = 6 ∨ n = 8) {H : Subgroup (MulAut V)}
     {U : Subgroup V} (hc : G64.SymmetricCore H U ⊥ n) (hf : G64.FactorType H) : False := by
   obtain ⟨π, hπ⟩ := hc
   have hinj : Function.Injective π :=
-    RealizesVia.injective_of_faithful' (symCore_faithful (by omega)) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (symCore_faithful (by omega)) hπ
   have hH : Nat.card H = Nat.card (Equiv.Perm (Fin n)) :=
     (Nat.card_congr (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).toEquiv).symm
   rw [Nat.card_perm, Nat.card_fin] at hH
   rcases hf with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
   · have := Nat.card_congr e.toEquiv
-    rw [card_statedSL_two (K := ZMod 2) (by simp), hH] at this
+    rw [GroupTheory.card_statedSL_two_eq_six_ba3s (K := ZMod 2) (by simp), hH] at this
     rcases hn with rfl | rfl <;> simp [Nat.factorial] at this
   · have := Nat.card_congr e.toEquiv
-    rw [card_statedSL_three_zmod2, hH] at this
+    rw [Open.StatedAPI.card_statedSL_three_zmod_two, hH] at this
     rcases hn with rfl | rfl <;> simp [Nat.factorial] at this
   · have := Nat.card_congr e.toEquiv
     rw [Nat.card_perm, Nat.card_fin, hH] at this

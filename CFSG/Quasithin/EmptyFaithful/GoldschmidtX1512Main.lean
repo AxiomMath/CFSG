@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512Wr
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512Core
 public import CFSG.Quasithin.EmptyFaithful.LRed9Quad
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512Build
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -15,11 +16,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 namespace X1512
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem not_le_pCoreOf_of_isMinOffender {T H V A : Subgroup G} (hQT : pCoreOf 2 H ≤ T)
-    (hA : IsMinOffender T H V A) : ¬ A ≤ pCoreOf 2 H := fun hle =>
-  hA.2.1 ⟨hle, hA.1.2.1, fun B hBQ hB => hA.1.2.2 B (hBQ.trans hQT) hB⟩
 
 theorem shapeDatum_of_shape {T P H U L N A : Subgroup G} (c : ShapeCtx T P H U L N A)
     (hK : ¬ oTwoUpper H ≤ cSecIn H L N) (hshape : ChiefFactorShape H L N) :
@@ -43,13 +39,13 @@ theorem core_of_concl319 {T Mc M H : Subgroup G} (h : quasithinQTFE14Cat G T Mc)
   have hmp : MinParabolic H T (H ⊓ M) :=
     S152L08.minParabolic_of_hStar hs hH h159.seven_normalizer
   have hTH : T ≤ H := hH.1.1
-  have hQT : pCoreOf 2 H ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hmp.isSylow
+  have hQT : pCoreOf 2 H ≤ T := pCoreOf_le_of_isSylowTwoOf hmp.isSylow
   obtain ⟨A, hA⟩ := hc.exists_A
   obtain ⟨L, N, hst, hnc, -⟩ := S152Fin.exists_noncentral_of_series hc.chief (by norm_num : 1 ≤ 2)
   have hshape := hc.shape trivial L N hst hnc
   have hK : ¬ oTwoUpper H ≤ cSecIn H L N := S152L08.not_oTwoUpper_le_cSecIn hst hshape
   have hctx : ShapeCtx T (H ⊓ M) H (conjClosure (V154 T Mc M) H) L N A :=
-    ⟨hmp, hc.elemAbelian, hst, hnc, hA.1.1, hA.1.2.1, not_le_pCoreOf_of_isMinOffender hQT hA,
+    ⟨hmp, hc.elemAbelian, hst, hnc, hA.1.1, hA.1.2.1, IsMinOffender.not_le hQT hA,
       hc.count_four A hA L N hst hnc,
       B6.le_thompsonJ (B6.isMaxElemAbelian_of_sylow hmp.isSylow hA.1)⟩
   obtain ⟨x, hxH, hxP, hx3, hxA, hxinv⟩ := shapeDatum_of_shape hctx hK hshape

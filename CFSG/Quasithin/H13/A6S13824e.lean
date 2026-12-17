@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A6S13824d
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C123Alt7B
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -47,7 +48,7 @@ theorem relIndex_le_index7
   classical
   by_cases hF : F ≤ pCoreOf 2 H
   · rw [Subgroup.relIndex_eq_one.2 (le_inf le_rfl hF)]
-    exact Nat.pos_of_ne_zero (relIndex_ne_zero' _ _)
+    exact Nat.pos_of_ne_zero (Stroth.s1_relIndex_ne_zero _ _)
   obtain ⟨r, hr2, hbound, hcard⟩ := hs.card_le_index_pow7 hirr hαs hρk hρ1 hFH hF hFc hFs
   set A := autSec (autOn F X) ⊤ (W.subgroupOf X) with hAdef
   have hA : Nat.card A = (F ⊓ pCoreOf 2 H).relIndex F := hs.card_autSec hFH

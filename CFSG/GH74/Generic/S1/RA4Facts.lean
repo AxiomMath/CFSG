@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.S1.Props
 public import CFSG.GH74.Generic.S1.RInvClasses
 public import CFSG.GH74.Generic.S1.RCard
 public import CFSG.GH74.Generic.S1.RSP
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -22,7 +23,7 @@ theorem factorization_range_eq {S H : Type} [Group S] [Finite S] [Group H] (ψ :
     apply Nat.factorization_eq_zero_of_not_dvd
     intro h2
     exact (Nat.not_even_iff_odd.2 hker) (even_iff_two_dvd.2 h2)
-  rw [← h, Nat.factorization_mul (Nat.card_pos).ne' (Nat.card_pos).ne', Finsupp.add_apply, h1,
+  rw [← h, Nat.factorization_mul (Nat.card_pos).ne' (Nat.card_pos).ne', add_apply, h1,
     zero_add]
 
 theorem odd_card_ker {S H : Type} [Group S] [Finite S] [Group H] (ψ : S →* H)
@@ -80,7 +81,7 @@ theorem s1A4Facts_lin {G : Type} [Group G] [Finite G] {x : G} {K : Subgroup (Cen
   have hperf : ⁅(⨆ i, J i : Subgroup G), (⨆ i, J i : Subgroup G)⁆ = (⨆ i, J i : Subgroup G) :=
     Subgroup.isPerfect_iff.1 hqs.1
   have hoddF : Odd (Nat.card F) := by
-    have h2 : ringChar F ≠ 2 := ringChar_ne_two_of_two_ne_zero h2F
+    have h2 : ringChar F ≠ 2 := LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2F
     have := Fintype.ofFinite F
     have := FiniteField.odd_card_of_char_ne_two h2
     rw [Nat.card_eq_fintype_card]

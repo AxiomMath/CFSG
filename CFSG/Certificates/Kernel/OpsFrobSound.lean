@@ -18,7 +18,7 @@ theorem frobCheck_of_sim {M V₀ V : Type} [Inhabited M] {O₀ : Ops M V₀} {O 
     (hE : ∀ e, e ≤ 7 → S.E e) (htest : S.T D.test)
     (h : frobG O S.pw D.test a t = true) : O₀.frobCheck D = true := by
   unfold frobG at h
-  rw [forceB_eq] at h
+  rw [J3Rec.forceB_eq] at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   have hc : ∀ i, i ≤ 7 → S.R (O₀.conjSeven (O₀.regsOf D.seedA D.seedB D.nregs D.prog)[D.ra]!

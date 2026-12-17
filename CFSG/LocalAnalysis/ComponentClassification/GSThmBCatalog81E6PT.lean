@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Orders.LieType
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog8Sp4
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GSThmBCatalog8Sp4
 
 public section
 
@@ -11,17 +13,10 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 
 variable {X : Type} [Group X]
 
-theorem card_sec8J {Y : Type} [Group Y] {p f : ℕ} (h : IsSec8JType Y p f) :
-    Nat.card Y = Open.ordA 1 (p ^ (2 * f)) := by
-  rcases h with hL | ⟨rfl, rfl, ⟨eA⟩⟩
-  · exact GH74.card_of_lieModel_PSL (by norm_num) hL
-  · rw [Nat.card_congr eA.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
-    decide
-
 theorem ordA_dvd_card_fstar [Finite X] {J : Subgroup X} {p f : ℕ}
     (hJt : IsSec8JType (J ⧸ pPrimeCore 2 J) p f) (hJF : J ≤ generalizedFitting X) :
     Open.ordA 1 (p ^ (2 * f)) ∣ Nat.card (generalizedFitting X) := by
-  rw [← card_sec8J hJt]
+  rw [← Catalog82A10.card_sec8 hJt]
   exact (Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_dvd_of_le hJF)
 
 theorem ordBC_two_mul {q : ℕ} (hq : Odd q) :
@@ -68,12 +63,6 @@ theorem le_card_socle {Y : Type} [Group Y] {p f : ℕ} (hp : p.Prime) (hp2 : p �
   · rw [Nat.card_congr eA.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
     decide
 
-theorem commutator_eq_of_isPComp {C M : Subgroup X} (hMC : M ≤ C)
-    (hM : IsPComponent 2 (M.subgroupOf C)) : ⁅M, M⁆ = M := by
-  have h := Subgroup.isPerfect_iff.mp (CatalogueBAlternating.pComponent_perfect hM)
-  have h2 := congrArg (Subgroup.map C.subtype) h
-  rwa [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hMC] at h2
-
 theorem le_card_of_socle [Finite X] {K : Subgroup X} {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hf : 1 ≤ f) (hKt : IsSec8Socle (K ⧸ pPrimeCore 2 K) p f) : 20160 ≤ Nat.card K :=
   (le_card_socle hp hp2 hf hKt).trans
@@ -87,17 +76,6 @@ theorem le_derivedSeries_of_perfect' (K : Subgroup X) (hK : ⁅K, K⁆ = K) (n :
     rw [Subgroup.derivedSeries_succ, ← hK]
     exact Subgroup.commutator_mono ih ih
 
-theorem conjNormal_injective' (N : Subgroup X) [N.Normal] (hC : centralizer (N : Set X) = ⊥) :
-    Function.Injective (MulAut.conjNormal : X →* MulAut N) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro t ht
-  rw [← hC, mem_centralizer_iff]
-  intro g hg
-  have h1 := congrArg (fun φ : MulAut N => ((φ ⟨g, hg⟩ : N) : X)) (MonoidHom.mem_ker.mp ht)
-  simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h1
-  calc g * t = t * g * t⁻¹ * t := by rw [h1]
-    _ = t * g := by group
-
 theorem le_fstar_of_perfect {G : Type*} [Group G]
     (hC : centralizer (generalizedFitting X : Set X) = ⊥) (e : ↥(generalizedFitting X) ≃* G)
     {n : ℕ} (hG : Subgroup.derivedSeries (MulAut G) n ≤ (MulAut.conj : G →* MulAut G).range)
@@ -106,7 +84,7 @@ theorem le_fstar_of_perfect {G : Type*} [Group G]
     (LocalCores.generalized_fitting_characteristic (G := X)).2
   set φ : X →* MulAut G := (MulAut.congr e).toMonoidHom.comp MulAut.conjNormal with hφdef
   have hφ : Function.Injective φ :=
-    (MulAut.congr e).injective.comp (conjNormal_injective' _ hC)
+    (MulAut.congr e).injective.comp (conjNormal_injective_of_centralizer_eq_bot _ hC)
   intro k hk
   have h1 : φ k ∈ Subgroup.derivedSeries (MulAut G) n :=
     Subgroup.map_derivedSeries_le_derivedSeries φ n ⟨k, le_derivedSeries_of_perfect' K hK n hk, rfl⟩
@@ -132,20 +110,5 @@ theorem eq_one_of_card_le [Finite X] {K : Subgroup X} {b : X}
     exact (mem_centralizer_iff.mp (hKb hy) b rfl).symm
   rw [hC, mem_bot] at hb
   exact hb
-
-theorem sq_dvd_ordA' {q : ℕ} (hq : Odd q) : q ^ 2 ∣ Open.ordA 1 (q ^ 2) := by
-  obtain ⟨k, rfl⟩ := hq
-  have hg : Nat.gcd 2 ((2 * k + 1) ^ 2 - 1) = 2 := by
-    rw [show (2 * k + 1) ^ 2 - 1 = 2 * (2 * k * k + 2 * k) by ring_nf; omega]
-    exact Nat.gcd_mul_right_right _ 2
-  have h2 : 2 ∣ ((2 * k + 1) ^ 2) ^ 2 - 1 :=
-    ⟨2 * ((2 * k + 1) ^ 2 * (k * k + k)) + 2 * k * k + 2 * k, by ring_nf; omega⟩
-  rw [Open.ordA, hg, show Finset.Icc 2 (1 + 1) = {2} by rfl, Finset.prod_singleton,
-    show 1 * (1 + 1) / 2 = 1 by rfl, pow_one, Nat.mul_div_assoc _ h2]
-  exact Dvd.intro _ rfl
-
-theorem sq_dvd_of_sq_dvd_two_pow_mul {q a M : ℕ} (hq : Odd q) (h : q ^ 2 ∣ 2 ^ a * M) :
-    q ^ 2 ∣ M :=
-  (Nat.Coprime.pow 2 a (Nat.coprime_two_right.mpr hq)).dvd_of_dvd_mul_left h
 
 end CFSG.ComponentClassification.GSThmB.P211

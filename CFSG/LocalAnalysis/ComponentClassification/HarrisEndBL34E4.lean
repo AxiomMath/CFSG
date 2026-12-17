@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL34Fuse
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL34Graph
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -9,15 +10,6 @@ namespace CFSG.ComponentClassification.HarrisLit
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer CFSG.ABGLocalTools HarrisEnd
 open Standing.Setup42
-
-theorem EndB.eq_one_or_eq_of_mem_zpowers_sq {G : Type*} [Group G] {u x : G} (hu : u ^ 2 = 1)
-    (hx : x ∈ zpowers u) : x = 1 ∨ x = u := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  rcases Int.even_or_odd' k with ⟨n, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_ofNat, hu, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_ofNat, hu, one_zpow, one_mul, zpow_one]
 
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {p f : ℕ} {S : Subgroup X}
   {w z : X} {V : Subgroup X} {i j : ℕ}
@@ -29,7 +21,7 @@ theorem EndB.exists_conj_xt (hKF : AutPSL2FusionInput) (hs : Setting46e t L p f 
     {x : X} (hxD : x ∈ S ⊓ L) (hx2 : x ^ 2 = 1) (hx1 : x ≠ 1) :
     ∃ c : X, c * t * c⁻¹ = x * t := by
   have htM := hs.setup.t_mem_centralizer_beta i j
-  have htS : t ∈ S := hs.setup.T_le (mem_sup_left (mem_sup_left (mem_zpowers t)))
+  have htS : t ∈ S := hs.setup.T_le (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t)))
   have hzt : z * t = t * z := hs.setup.z_comm htS |>.symm
   have ht2 : t ^ 2 = 1 := by rw [← hs.standing.config.orderOf_eq]; exact pow_orderOf_eq_one t
   have hz2 : z ^ 2 = 1 := by rw [← hs.setup.z_order]; exact pow_orderOf_eq_one z
@@ -197,7 +189,7 @@ theorem exists_lambda (hL : LLayer hs π)
   have hcB : hs.setup.tBar i j * l * (hs.setup.tBar i j)⁻¹ ∉ Bb := by
     intro h
     apply hlB
-    rcases EndB.eq_one_or_eq_of_mem_zpowers_sq hβ2 h with h1 | h1
+    rcases mem_zpowers_of_sq hβ2 h with h1 | h1
     · have : l = 1 := by
         calc l = (hs.setup.tBar i j)⁻¹ * (hs.setup.tBar i j * l * (hs.setup.tBar i j)⁻¹) *
             hs.setup.tBar i j := by group
@@ -225,7 +217,7 @@ theorem exists_lambda (hL : LLayer hs π)
       rw [inv_inv, mem_subgroupOf] at this
       exact this) hlB, fun h => absurd (by rw [mem_subgroupOf] at h; exact h) hcB⟩
   rw [mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv] at hmem
-  rcases EndB.eq_one_or_eq_of_mem_zpowers_sq hβ2 hmem with h1 | h1
+  rcases mem_zpowers_of_sq hβ2 hmem with h1 | h1
   · exact absurd (by rw [inv_mul_eq_one] at h1; exact h1.symm) hlt
   · refine ⟨l, hlZ, ?_⟩
     calc hs.setup.tBar i j * l * (hs.setup.tBar i j)⁻¹ =
@@ -283,7 +275,7 @@ theorem exists_conj_zt_of_E4
   have hzE : zb ∈ layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) :=
     hs.KBar_le_layer ⟨⟨z, hzM⟩, hzK, rfl⟩
   have htM := hs.setup.t_mem_centralizer_beta i j
-  have htS : t ∈ S := hs.setup.T_le (mem_sup_left (mem_sup_left (mem_zpowers t)))
+  have htS : t ∈ S := hs.setup.T_le (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t)))
   have hzt : zb * tb = tb * zb := EndB.mk_comm hzM htM (hs.setup.z_comm htS).symm
   have hz2 : z ^ 2 = 1 := by rw [← hs.setup.z_order]; exact pow_orderOf_eq_one z
   have hzb2 : zb * zb = 1 := by rw [← sq]; exact EndB.mk_sq hzM hz2
@@ -357,7 +349,7 @@ theorem exists_conj_zt_of_E4
   have hdB : d ∈ zpowers bb := by
     rw [hbbdef, ← hL.h412.pCore_inf_centralizer]
     exact mem_inf.mpr ⟨hdQ, hdt⟩
-  rcases EndB.eq_one_or_eq_of_mem_zpowers_sq hs.betaBar_sq hdB with hd1 | hd1
+  rcases mem_zpowers_of_sq hs.betaBar_sq hdB with hd1 | hd1
   · refine ⟨eb, ?_⟩
     rw [hetb, hd1, one_mul]
   · refine ⟨l⁻¹ * eb, ?_⟩

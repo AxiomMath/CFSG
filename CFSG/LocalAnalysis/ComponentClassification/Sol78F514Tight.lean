@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitQuotientChain
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitSylowTools
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public noncomputable section
 
@@ -35,16 +37,11 @@ theorem even_of_involution {X : Subgroup Y} {i : Y} (hi : i ∈ X) (hi2 : i * i 
   rw [h2] at h
   exact even_iff_two_dvd.mpr h
 
-omit [Finite Y] in
-theorem not_mem_of_odd {N : Subgroup Y} (hN : Odd (Nat.card N)) {i : Y} (hi2 : i * i = 1)
-    (hi1 : i ≠ 1) : i ∉ N := fun hiN =>
-  (Nat.not_even_iff_odd.mpr hN) (even_of_involution hiN hi2 hi1)
-
 theorem exists_conj_mem_of_isSylowOf {K R : Subgroup Y} (hR : IsSylowOf 2 R K) {i : Y}
     (hiK : i ∈ K) (hi2 : i * i = 1) (hi1 : i ≠ 1) : ∃ k ∈ K, k⁻¹ * i * k ∈ R := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hkK, hk⟩ := FooteLit.exists_conj_le_of_isSylowOf hR (zpowers_le_of_mem hiK)
-    (FooteLit.isPGroup_zpowers_of_orderOf (orderOf_eq_prime (by rw [sq]; exact hi2) hi1))
+  obtain ⟨k, hkK, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hR (zpowers_le_of_mem hiK)
+    (isPGroup_zpowers_of_orderOf_two (orderOf_eq_prime (by rw [sq]; exact hi2) hi1))
   exact ⟨k, hkK, hk i (mem_zpowers i)⟩
 
 theorem mem_normalizer_of_even {K R : Subgroup Y} (hR : IsSylowOf 2 R K) {c₁ c₂ : Y}

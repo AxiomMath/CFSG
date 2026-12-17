@@ -4,6 +4,11 @@ public import CFSG.Quasithin.H13.NQRigidWMRestrict
 public import CFSG.Quasithin.H13.NQRigidBridge
 public import CFSG.Quasithin.H13.NQRigidWMCase1
 public import CFSG.Quasithin.H13.NQRigidWMGroups
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.H13.NQSetupDefs
 
 public section
 
@@ -17,10 +22,6 @@ open scoped IsMulCommutative commutatorElement
 section CommV
 
 variable {V : Type} [CommGroup V]
-
-theorem mem_commV_of_normalizes {X : Subgroup (MulAut V)} {g : MulAut V}
-    (hg : ∀ x ∈ X, g * x * g⁻¹ ∈ X) {u : V} (hu : u ∈ commV X) : g u ∈ commV X :=
-  CFSG.Quasithin.commV_apply_mem_of_normalizes hg hu
 
 theorem fix_commV_of_gen {X : Subgroup (MulAut V)} {g : MulAut V}
     (hg : ∀ x ∈ X, ∀ v : V, g (x v * v⁻¹) = x v * v⁻¹) {u : V} (hu : u ∈ commV X) : g u = u := by
@@ -51,7 +52,7 @@ theorem autOn_faithful_commV_of {L W U : Subgroup G} [IsMulCommutative ↥W]
     refine mem_inf.mpr ⟨mul_mem (mul_mem c.2 (mem_inf.mp hx).1) (inv_mem c.2), fun u hu => ?_⟩
     have hcK : ∀ y ∈ K, (c⁻¹ : MulAut ↥W) * y * (c⁻¹ : MulAut ↥W)⁻¹ ∈ K := fun y hy =>
       mul_mem (mul_mem (inv_mem c.2) hy) (inv_mem (inv_mem c.2))
-    have h1 : (c : MulAut ↥W)⁻¹ u ∈ commV K := mem_commV_of_normalizes hcK hu
+    have h1 : (c : MulAut ↥W)⁻¹ u ∈ commV K := CGT.PushingUpLit.CGT6.commV_invariant_norm hcK hu
     show ((c : MulAut ↥W) * x * (c : MulAut ↥W)⁻¹) u = u
     rw [MulAut.mul_apply, MulAut.mul_apply, (mem_inf.mp hx).2 _ h1, ← MulAut.mul_apply,
       mul_inv_cancel, MulAut.one_apply]
@@ -73,13 +74,13 @@ theorem autOn_faithful_commV_of {L W U : Subgroup G} [IsMulCommutative ↥W]
     have hmem : (⟨_, hlK⟩ : ↥K) ∈ N := by rw [ht]; trivial
     have hfx := (mem_inf.mp (mem_subgroupOf.mp hmem)).2 w hw
     have h2 := congrArg (fun z : ↥W => (z : G)) hfx
-    simp only [coe_conjAct_apply] at h2
+    simp only [Ch4.G2Ru.conjAct_apply_coe] at h2
     calc l * (w : G) = l * w * l⁻¹ * l := by group
       _ = w * l := by rw [h2]
 
 theorem autOn_faithful_commV (h : QTNQ T L M) {k : MulAut ↥(qtnqVc M)}
     (hk : k ∈ autOn L (qtnqVc M)) (hfix : ∀ u ∈ commV (autOn L (qtnqVc M)), k u = u) : k = 1 := by
-  have hLW : L ≤ normalizer (qtnqVc M : Set G) := h.l_le.trans (qtnqVc_isTwoReducedIn M).2.1
+  have hLW : L ≤ normalizer (qtnqVc M : Set G) := h.l_le.trans (NQCore.isTwoReducedIn_qtnqVc M).2.1
   obtain ⟨s, -, -, hKs, -, -⟩ := autOn_qtnqVc_data h
   obtain ⟨-, -, -, -, ⟨hU1, -, -, -⟩, -⟩ :=
     NQTerm.nonquasisimple_normalizer_internal_module_properties h
@@ -263,7 +264,7 @@ theorem centralizer_factor_eq_one [Finite V] {X K : Subgroup (MulAut V)} (hf : B
     (hnab : ∃ a b : ↥K, a * b ≠ b * a) (hK60 : 60 ≤ Nat.card ↥K)
     {g : MulAut V} (hg : g ∈ X) (hgc : ∀ k ∈ K, g * k = k * g) : g = 1 := by
   rcases hf with ⟨n, F, _, _, hn1, hF, ⟨e⟩⟩ | he | ⟨m, F, _, _, -, hmodd, hF, ⟨e⟩⟩
-  · have hcP := FFC.charP_two_of_card_pow hF
+  · have hcP := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     have h4 : 4 ≤ Nat.card F := by
       by_contra h4
       have hn1' : n = 1 := by
@@ -272,10 +273,10 @@ theorem centralizer_factor_eq_one [Finite V] {X K : Subgroup (MulAut V)} (hf : B
         omega
       subst hn1'
       have hle : Nat.card ↥K ≤ Nat.card ↥X := Subgroup.card_le_of_le hKX
-      rw [Nat.card_congr e.toEquiv, card_statedSL_two1527d, hF] at hle
+      rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage4.Rest.ng_card_statedSL, hF] at hle
       norm_num at hle
       omega
-    have : IsSimpleGroup ↥(StatedSL 2 F) := isSimpleGroup_statedSL_two_charTwo h4
+    have : IsSimpleGroup ↥(StatedSL 2 F) := Ch4.CentK.isSimpleGroup_statedSL2_S3 h4
     exact centralizer_eq_one_of_mulEquiv_simple e hKX hn hnab hg hgc
   · obtain ⟨e⟩ := he
     exact centralizer_eq_one_of_mulEquiv_perm_five e hKX hn hKs hnab hg hgc
@@ -337,7 +338,7 @@ theorem fix_commV_case3 {J K : Subgroup (MulAut V)} (h3 : B56Case3 J) (hKJ : K �
       commV A ≤ WA → commV B ≤ WB → XMod.IsInv ↥J WB → WA ⊓ WB = fixV J → d u = u := by
     intro A B WA WB hAB hcAB hfA hKA hWA hWB hinvB hinf
     obtain ⟨a, ha, b, hb, rfl⟩ :=
-      (B19Aux.mem_sup_iff_of_le_normalizer (le_normalizer_of_commute hcAB)).1 (hAB ▸ hd)
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcAB)).1 (hAB ▸ hd)
     have hac : ∀ k ∈ K, a * k = k * a := by
       intro k hk
       have h1 := hdc k hk
@@ -376,7 +377,7 @@ theorem fix_commV_case5 {J K : Subgroup (MulAut V)} (h5 : B56Case5 J) (hKJ : K �
       commV A ⊓ commV B = ⊥ → d u = u := by
     intro A B hAB hcAB hcen hKA hinf
     obtain ⟨a, ha, b, hb, rfl⟩ :=
-      (B19Aux.mem_sup_iff_of_le_normalizer (le_normalizer_of_commute hcAB)).1 (hAB ▸ hd)
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcAB)).1 (hAB ▸ hd)
     have hac : ∀ k ∈ K, a * k = k * a := by
       intro k hk
       have h1 := hdc k hk
@@ -387,12 +388,12 @@ theorem fix_commV_case5 {J K : Subgroup (MulAut V)} (h5 : B56Case5 J) (hKJ : K �
     have ha1 : a = 1 := hcen a ha hac
     subst ha1
     rw [one_mul]
-    have hcK : commV K ≤ commV A := commV_le_commV hKA
+    have hcK : commV K ≤ commV A := GroupTheory.commV_mono_g7m hKA
     have huA : u ∈ commV A := hcK hu
     have hbA : ∀ x ∈ A, b * x * b⁻¹ ∈ A := fun x hx => by
       rw [← hcAB x hx b hb, mul_inv_cancel_right]
       exact hx
-    have h1 : b u ∈ commV A := mem_commV_of_normalizes hbA huA
+    have h1 : b u ∈ commV A := CGT.PushingUpLit.CGT6.commV_invariant_norm hbA huA
     have h2 : b u * u⁻¹ ∈ commV A ⊓ commV B :=
       mem_inf.mpr ⟨mul_mem h1 (inv_mem huA), subset_closure ⟨b, hb, u, rfl⟩⟩
     rw [hinf, mem_bot] at h2
@@ -409,17 +410,17 @@ theorem fix_commV_case5 {J K : Subgroup (MulAut V)} (h5 : B56Case5 J) (hKJ : K �
     rcases h₂ with ⟨⟨e₂⟩, -⟩ | ⟨n, F, _, _, hF, π, hπ⟩
     · exact centralizer_eq_one_of_mulEquiv_simple e₂ h hn₂ hnab ha hac
     · let e₂ : ↥(StatedSL 2 F) ≃* ↥G₂ :=
-        MulEquiv.ofBijective π ⟨FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ, hπ.1⟩
-      have hcP := FFC.charP_two_of_card_pow hF
+        MulEquiv.ofBijective π ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ, hπ.1⟩
+      have hcP := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
       have h4 : 4 ≤ Nat.card F := by
         by_contra h4
         have hle : Nat.card ↥K ≤ Nat.card ↥G₂ := Subgroup.card_le_of_le h
-        rw [card_eq_of_nat_realizes1527d hπ, card_statedSL_two1527d] at hle
+        rw [card_eq_of_nat_realizes1527d hπ, GH74.GLS.Stage4.Rest.ng_card_statedSL] at hle
         have h3 : Nat.card F ≤ 3 := by omega
         have h5 : Nat.card F * (Nat.card F ^ 2 - 1) ≤ 3 * (3 ^ 2 - 1) :=
           Nat.mul_le_mul h3 (Nat.sub_le_sub_right (Nat.pow_le_pow_left h3 2) 1)
         omega
-      have : IsSimpleGroup ↥(StatedSL 2 F) := isSimpleGroup_statedSL_two_charTwo h4
+      have : IsSimpleGroup ↥(StatedSL 2 F) := Ch4.CentK.isSimpleGroup_statedSL2_S3 h4
       exact centralizer_eq_one_of_mulEquiv_simple e₂.symm h hn₂ hnab ha hac
 
 end Cases35
@@ -443,10 +444,10 @@ theorem explicitModule_of_restrict
   set W := qtnqVc M with hW
   set K := autOn L W with hK
   set J := ffJ (autOn M W) with hJdef
-  have hred := qtnqVc_isTwoReducedIn M
+  have hred := NQCore.isTwoReducedIn_qtnqVc M
   have hLW : L ≤ normalizer (W : Set G) := h.l_le.trans hred.2.1
   obtain ⟨s, hs, hs5, hKs, hcard, hKq⟩ := autOn_qtnqVc_data h
-  have hnab : ∃ a b : ↥K, a * b ≠ b * a := exists_noncomm_of_isQuasisimple hKq
+  have hnab : ∃ a b : ↥K, a * b ≠ b * a := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hKq
   have hJ53 : B53Hyp J :=
     b53Hyp_ffJ_autOn hred.2.1 (sqtkGroup_of_qtnq h) (Setup.pCoreOf_autOn_eq_bot hred)
   set D : Subgroup (MulAut ↥W) := J ⊓ centralizer (K : Set (MulAut ↥W)) with hD
@@ -501,9 +502,9 @@ theorem oblRigidWholeModule_of_thompson
     (hJ : ⁅L, (CFSG.elemThompson T 2).map T.subtype⁆ = L) : QTNQExplicitModule L M := by
   obtain ⟨A, hA, hLA, hKJ, hn, -, hAJ, hcases⟩ := b56_qtnq h56 h hJ
   obtain ⟨s, hs, hs5, hKs, hcard, hKq⟩ := autOn_qtnqVc_data h
-  have hnab := exists_noncomm_of_isQuasisimple hKq
+  have hnab := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hKq
   have hK60 : 60 ≤ Nat.card ↥(autOn L (qtnqVc M)) := by
-    have := psl_mono hs5
+    have := mul_sq_sub_one_mono hs5
     norm_num at this
     omega
   rcases hcases with h1 | ⟨⟨e⟩, -⟩ | h3 | h4 | h5
@@ -525,7 +526,7 @@ theorem oblRigidWholeModule_of_thompson
         ⟨fun k hk x => mem_subgroupOf.mpr (hn x (hG₁J x.2) k (mem_subgroupOf.mp hk))⟩
       rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((autOn L (qtnqVc M)).subgroupOf G₁)
         with hb | ht
-      · apply ne_bot_of_isSimpleGroup hKs
+      · apply ne_bot_of_simple hKs
         rw [eq_bot_iff]
         intro k hk
         have : (⟨k, hK1 hk⟩ : ↥G₁) ∈ (autOn L (qtnqVc M)).subgroupOf G₁ := mem_subgroupOf.mpr hk
@@ -535,7 +536,7 @@ theorem oblRigidWholeModule_of_thompson
       · have hKG : autOn L (qtnqVc M) = G₁ :=
           le_antisymm hK1 (subgroupOf_eq_top.mp ht)
         have h360 : Nat.card ↥(autOn L (qtnqVc M)) = 360 := by
-          rw [hKG, Nat.card_congr e₁.toEquiv, card_alternatingGroup1527d 6 (by norm_num)]
+          rw [hKG, Nat.card_congr e₁.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
           norm_num [Nat.factorial]
         rw [h360] at hcard
         exact psl_ne_720 hs (by omega)

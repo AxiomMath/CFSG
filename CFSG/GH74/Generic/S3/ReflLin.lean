@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.S3.Rank5
 public import CFSG.GH74.GLS.LU.Ident
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -61,7 +63,7 @@ theorem central_inv_eq_neg_one {G : Type} [Group G] (ι : SL(2, F) →* G)
     apply hinj
     rw [map_mul, map_mul]
     exact hcc _ ⟨B, rfl⟩
-  rcases sl2_center_eq hA with rfl | rfl
+  rcases GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center hA with rfl | rfl
   · exfalso
     rw [map_one, orderOf_one] at hord
     omega

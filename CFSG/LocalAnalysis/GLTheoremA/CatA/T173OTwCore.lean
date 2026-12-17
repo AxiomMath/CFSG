@@ -63,7 +63,7 @@ theorem exists_component_block_su6Levi {f : ℕ} (hf : 2 ≤ f) {K : Type} [Fiel
   have hcent_eq : Subgroup.centralizer ({⟨d, hdS⟩} : Set Q) =
       (Subgroup.centralizer ({d} : Set (ModGL TwistTag.E6.tag K)) ⊓ S).subgroupOf S := by
     rw [← Subgroup.map_subtype_inj (H := S)]
-    rw [CFSG.LocalAnalysis.ComponentInitial.map_subtype_centralizer_singleton]
+    rw [map_subtype_centralizer]
     rw [Subgroup.subgroupOf_map_subtype, inf_comm]
     rw [inf_assoc, inf_idem]
   have hKbarAss : CFSG.Assembly.IsComponentOf (Kb.subgroupOf S)
@@ -181,7 +181,7 @@ private theorem isComponentOf_stdLayer_map {F : Type} [Field F] {σ : F ≃+* F}
       CFSG.Assembly.isComponentOf_iff_open.mpr hd.2.2.2.1
     have h := (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_iff
       (f := C0.subtype) C0.subtype_injective).mpr hcompA
-    rw [CFSG.LocalAnalysis.ComponentInitial.map_subtype_centralizer_singleton] at h
+    rw [map_subtype_centralizer] at h
     exact CFSG.Assembly.isComponentOf_iff_open.mp h
   have hcompS : IsComponentOf ((stdLayer d).map C0.subtype)
       ((C0 ⊓ Subgroup.centralizer ({((d : ↥C0) : ModGL TwistTag.E6.tag F)} :

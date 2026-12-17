@@ -5,6 +5,7 @@ public import CFSG.CharacterTheory.PSL2Table.BlocksProduct
 public import CFSG.CharacterTheory.PSL2Table.BlocksDefect
 public import CFSG.Walter.ReeOrder.Ward.Columns
 public import CFSG.Walter.ReeOrder.Ward.Eta
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -165,7 +166,7 @@ theorem global_projection {χ : G → ℂ} (hχ : χ ∈ BlocksIrr G) (x : G) :
 theorem smt (h2 : (2 : BlocksAlgInt) ∈ m) {χ : G → ℂ} (hχ : χ ∈ BlocksIrr G) {y : L}
     (hy : Odd (orderOf y)) :
     S.fP χ y = if χ ∈ BlocksPrincipalBlock m G then S.σ χ y else 0 := by
-  have : CharP (BlocksAlgInt ⧸ m) 2 := charP_two m hm h2
+  have : CharP (BlocksAlgInt ⧸ m) 2 := KleinFourBlocks.charP_two_of_two_mem m hm h2
   have hclass : BlocksIsClassFunction χ :=
     blocksVChar_isClassFunction (AddSubgroup.subset_closure hχ)
   have hsmt := CFSG.BlockBasics.principal_local_section_projection 2 Nat.prime_two m G S.J
@@ -187,7 +188,7 @@ theorem smt (h2 : (2 : BlocksAlgInt) ∈ m) {χ : G → ℂ} (hχ : χ ∈ Block
     refine ⟨S.κ y, rfl, (S.κ_comm y), ⟨1, by rw [S.orderOf_J, pow_one]⟩, orderOf_pos _, ?_⟩
     rw [S.orderOf_κ]
     exact Nat.coprime_two_right.mpr hy
-  have h := key _ (CFSG.BlockBasics.centralizer_zpowers_eq_centralizer_singleton S.J)
+  have h := key _ (centralizer_zpowers_om S.J)
     ⟨S.J * S.κ y, hx⟩ hpart
   have hres : (fun x : Subgroup.centralizer ({S.J} : Set G) => χ x) = S.res χ := rfl
   rw [hres, S.local_projection m h2 hχ y hx, global_projection m hχ] at h
@@ -197,8 +198,8 @@ theorem smt (h2 : (2 : BlocksAlgInt) ∈ m) {χ : G → ℂ} (hχ : χ ∈ Block
 theorem inner_fP_Φ1 (χ : G → ℂ) : BlocksInnerProduct (S.fP χ) S.W.Φ1 = S.d1 χ := by
   obtain ⟨i11, -, -, i14, i21, -, -, i24, i31, -, -, i34, i41, -, -, i44⟩ :=
     S.W.inner_principal
-  simp only [fP, WardL.Φ1, blocksInnerProduct_add_left, blocksInnerProduct_smul_left,
-    blocksInnerProduct_sub_right, blocksInnerProduct_smul_right, WardL.conj_e, i11, i14, i21,
+  simp only [fP, WardL.Φ1, Semidihedral.Principal.GL2OddKernel.ip_add_left, Semidihedral.Principal.blocksInnerProduct_left_smul,
+    Wreathed.SquareRootSmallCharacterRigidity.innerProduct_sub_right, blocksInnerProduct_smul_right, WardL.conj_e, i11, i14, i21,
     i24, i31, i34, i41, i44, d1]
   push_cast
   ring
@@ -206,8 +207,8 @@ theorem inner_fP_Φ1 (χ : G → ℂ) : BlocksInnerProduct (S.fP χ) S.W.Φ1 = S
 theorem inner_fP_Φ2 (χ : G → ℂ) : BlocksInnerProduct (S.fP χ) S.W.Φ2 = S.d2 χ := by
   obtain ⟨-, i12, -, i14, -, i22, -, i24, -, i32, -, i34, -, i42, -, i44⟩ :=
     S.W.inner_principal
-  simp only [fP, WardL.Φ2, blocksInnerProduct_add_left, blocksInnerProduct_smul_left,
-    blocksInnerProduct_add_right, blocksInnerProduct_smul_right, map_neg, WardL.conj_e, i12,
+  simp only [fP, WardL.Φ2, Semidihedral.Principal.GL2OddKernel.ip_add_left, Semidihedral.Principal.blocksInnerProduct_left_smul,
+    Wreathed.SquareRootSmallCharacterRigidity.innerProduct_add_right, blocksInnerProduct_smul_right, map_neg, WardL.conj_e, i12,
     i14, i22, i24, i32, i34, i42, i44, d2]
   push_cast
   ring
@@ -215,8 +216,8 @@ theorem inner_fP_Φ2 (χ : G → ℂ) : BlocksInnerProduct (S.fP χ) S.W.Φ2 = S
 theorem inner_fP_Φ3 (χ : G → ℂ) : BlocksInnerProduct (S.fP χ) S.W.Φ3 = S.d3 χ := by
   obtain ⟨-, -, i13, i14, -, -, i23, i24, -, -, i33, i34, -, -, i43, i44⟩ :=
     S.W.inner_principal
-  simp only [fP, WardL.Φ3, blocksInnerProduct_add_left, blocksInnerProduct_smul_left,
-    blocksInnerProduct_add_right, blocksInnerProduct_smul_right, map_neg, WardL.conj_e, i13,
+  simp only [fP, WardL.Φ3, Semidihedral.Principal.GL2OddKernel.ip_add_left, Semidihedral.Principal.blocksInnerProduct_left_smul,
+    Wreathed.SquareRootSmallCharacterRigidity.innerProduct_add_right, blocksInnerProduct_smul_right, map_neg, WardL.conj_e, i13,
     i14, i23, i24, i33, i34, i43, i44, d3]
   push_cast
   ring
@@ -224,7 +225,7 @@ theorem inner_fP_Φ3 (χ : G → ℂ) : BlocksInnerProduct (S.fP χ) S.W.Φ3 = S
 theorem inner_fP_other (χ : G → ℂ) {θ : L → ℂ} (hθ : θ ∈ S.W.RFam ∨ θ ∈ S.W.SFam) :
     BlocksInnerProduct (S.fP χ) θ = 0 := by
   obtain ⟨a1, a2, a3, a4, -, -, -, -⟩ := S.W.inner_principal_other hθ
-  simp only [fP, blocksInnerProduct_add_left, blocksInnerProduct_smul_left, a1, a2, a3, a4]
+  simp only [fP, Semidihedral.Principal.GL2OddKernel.ip_add_left, Semidihedral.Principal.blocksInnerProduct_left_smul, a1, a2, a3, a4]
   ring
 
 theorem d_zero_of_not_principal (h2 : (2 : BlocksAlgInt) ∈ m) {χ : G → ℂ}
@@ -253,7 +254,7 @@ theorem dRS_zero_of_principal (h2 : (2 : BlocksAlgInt) ∈ m) {χ : G → ℂ}
     rw [S.inner_ΦR hχ hθ, S.inner_fP_other χ (Or.inl hθ)] at h
     exact_mod_cast h
   · have h := inner_eq_of_odd hodd (fun y hy => S.W.ΦS_even hθ hy)
-    rw [S.inner_ΦS hχ hθ, WardL.ΦS, blocksInnerProduct_add_right,
+    rw [S.inner_ΦS hχ hθ, WardL.ΦS, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_add_right,
       S.inner_fP_other χ (Or.inr hθ), S.inner_fP_other χ (Or.inr (S.W.sbar_mem θ hθ)),
       add_zero] at h
     exact_mod_cast h

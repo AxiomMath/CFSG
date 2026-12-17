@@ -3,6 +3,10 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.I18_10Reduced
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Inputs710
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CatalogSchreier
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -99,7 +103,7 @@ theorem i1810_centralizer_le (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier)
     rw [CFSG.pPrimeCore_eq_bot_iff]
     intro K hK hKc
     have hle : K.comap π ≤ V :=
-      le_sSup ⟨hK.comap π, by rw [i1810_card_comap_mk V K]; exact Nat.Coprime.mul_right hVp hKc⟩
+      le_sSup ⟨hK.comap π, by rw [card_comap_mk_eq_mul V K]; exact Nat.Coprime.mul_right hVp hKc⟩
     rw [eq_bot_iff, ← Subgroup.map_comap_eq_self_of_surjective hπ K]
     exact (Subgroup.map_mono hle).trans (le_of_eq ((Subgroup.map_eq_bot_iff V).2 hker.ge))
   have hZp : Subgroup.center (Λ ⧸ V) ≤ CFSG.Open.pCore p (Λ ⧸ V) := by

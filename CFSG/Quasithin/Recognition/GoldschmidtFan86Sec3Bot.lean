@@ -60,17 +60,6 @@ theorem conj_mem_map_of_characteristic {E H : Subgroup G} (hEH : E ≤ H) (K : S
   rw [hfix, Subgroup.mem_subgroupOf] at this
   exact ⟨_, this, rfl⟩
 
-theorem mem_normalizer_map_of_normal {H : Subgroup G} (K : Subgroup ↥H) [K.Normal] {g : G}
-    (hg : g ∈ H) : g ∈ Subgroup.normalizer ((K.map H.subtype : Subgroup G) : Set G) := by
-  have key : ∀ g' : ↥H, ∀ u ∈ K.map H.subtype, (g' : G) * u * (g' : G)⁻¹ ∈ K.map H.subtype := by
-    rintro g' _ ⟨k, hk, rfl⟩
-    exact ⟨g' * k * g'⁻¹, Subgroup.Normal.conj_mem k hk g', by simp⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro u
-  refine ⟨key ⟨g, hg⟩ u, fun hu => ?_⟩
-  have := key ⟨g, hg⟩⁻¹ _ hu
-  simpa [mul_assoc] using this
-
 theorem conj_mem_zpowers_of_normal {H : Subgroup G} {x : G} (hx : x ∈ H)
     (hn : (Subgroup.zpowers (⟨x, hx⟩ : ↥H)).Normal) {h : G} (hh : h ∈ H) :
     h * x * h⁻¹ ∈ Subgroup.zpowers x := by

@@ -39,6 +39,10 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -52,20 +56,6 @@ namespace Alg
 section General
 
 variable {n : ℕ} [NeZero n]
-
-theorem n_ne_zero : ((n : ℕ) : ZMod (2 * n)) ≠ 0 := by
-  intro h
-  rw [ZMod.natCast_eq_zero_iff] at h
-  have h1 := Nat.le_of_dvd (NeZero.pos n) h
-  have h2 := NeZero.pos n
-  omega
-
-omit [NeZero n] in
-theorem n_add_n : ((n : ℕ) : ZMod (2 * n)) + ((n : ℕ) : ZMod (2 * n)) = 0 := by
-  have h := ZMod.natCast_self (2 * n)
-  rw [Nat.cast_mul, Nat.cast_ofNat] at h
-  rw [← two_mul]
-  exact h
 
 theorem two_mul_eq_zero_iff {x : ZMod (2 * n)} :
     2 * x = 0 ↔ x = 0 ∨ x = ((n : ℕ) : ZMod (2 * n)) := by
@@ -101,64 +91,8 @@ section QuatGeneral
 
 variable {n : ℕ} [NeZero n]
 
-omit [NeZero n] in
-theorem inv_a (i : ZMod (2 * n)) : (a i : QuaternionGroup n)⁻¹ = a (-i) :=
-  inv_eq_of_mul_eq_one_right (by rw [a_mul_a, add_neg_cancel, a_zero])
-
-omit [NeZero n] in
-theorem inv_xa (i : ZMod (2 * n)) :
-    (xa i : QuaternionGroup n)⁻¹ = xa (((n : ℕ) : ZMod (2 * n)) + i) :=
-  inv_eq_of_mul_eq_one_right (by
-    rw [xa_mul_xa, show ((n : ℕ) : ZMod (2 * n)) + (((n : ℕ) : ZMod (2 * n)) + i) - i =
-      ((n : ℕ) : ZMod (2 * n)) + ((n : ℕ) : ZMod (2 * n)) by ring, n_add_n, a_zero])
-
-omit [NeZero n] in
-theorem a_pow (i : ZMod (2 * n)) (k : ℕ) :
-    (a i : QuaternionGroup n) ^ k = a ((k : ZMod (2 * n)) * i) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, ih, a_mul_a]
-    congr 1
-    push_cast
-    ring
-
 theorem a_eq_pow (i : ZMod (2 * n)) : (a i : QuaternionGroup n) = (a 1) ^ i.val := by
   rw [a_one_pow, ZMod.natCast_zmod_val]
-
-theorem mem_zpowers_a_one_iff (x : QuaternionGroup n) :
-    x ∈ Subgroup.zpowers (a 1 : QuaternionGroup n) ↔ ∃ i, x = a i := by
-  constructor
-  · intro hx
-    rw [← mem_powers_iff_mem_zpowers, Submonoid.mem_powers_iff] at hx
-    obtain ⟨k, hk⟩ := hx
-    exact ⟨k, by rw [← hk, a_one_pow]⟩
-  · rintro ⟨i, rfl⟩
-    rw [a_eq_pow i]
-    exact Subgroup.pow_mem _ (Subgroup.mem_zpowers _) _
-
-omit [NeZero n] in
-theorem a_n_mul_self :
-    (a ((n : ℕ) : ZMod (2 * n)) : QuaternionGroup n) * a ((n : ℕ) : ZMod (2 * n)) = 1 := by
-  rw [a_mul_a, n_add_n, a_zero]
-
-theorem a_n_ne_one : (a ((n : ℕ) : ZMod (2 * n)) : QuaternionGroup n) ≠ 1 := fun h =>
-  n_ne_zero (a.inj (h.trans a_zero.symm))
-
-theorem eq_of_mul_self_eq_one_aux (p : QuaternionGroup n) (hp : p * p = 1) :
-    p = 1 ∨ p = a ((n : ℕ) : ZMod (2 * n)) := by
-  rcases p with i | i
-  · rw [a_mul_a, ← a_zero] at hp
-    have h := a.inj hp
-    rw [← two_mul] at h
-    rcases two_mul_eq_zero_iff.mp h with h | h
-    · left
-      rw [h, a_zero]
-    · right
-      rw [h]
-  · exfalso
-    rw [xa_mul_xa, add_sub_cancel_right, ← a_zero] at hp
-    exact n_ne_zero (a.inj hp)
 
 omit [NeZero n] in
 theorem commutator_a_xa (k : ZMod (2 * n)) :
@@ -166,19 +100,6 @@ theorem commutator_a_xa (k : ZMod (2 * n)) :
   rw [commutatorElement_def, inv_a, inv_xa, a_mul_xa, xa_mul_a, xa_mul_xa]
   congr 1
   linear_combination (n_add_n (n := n))
-
-theorem orderOf_eq_four_of_mul_self {G : Type*} [Group G] {y z : G} (h : y * y = z)
-    (hz2 : z * z = 1) (hz1 : z ≠ 1) : orderOf y = 4 := by
-  have h1 : ¬ y ^ 2 ^ 1 = 1 := by
-    rw [pow_one, sq, h]
-    exact hz1
-  have h2 : y ^ 2 ^ (1 + 1) = 1 := by
-    have e4 : y ^ 2 ^ (1 + 1) = (y * y) * (y * y) := by
-      rw [show (2 : ℕ) ^ (1 + 1) = 4 by norm_num]
-      simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-    rw [e4, h, hz2]
-  rw [orderOf_eq_prime_pow h1 h2]
-  norm_num
 
 end QuatGeneral
 
@@ -232,7 +153,7 @@ theorem z_mul_self :
 
 theorem z_ne_one : ((e.symm (QuaternionGroup.a (2 ^ (r - 2))) : ↥Q) : G) ≠ 1 := by
   rw [z_eq, ← coe_symm_one e, Ne, coe_symm_inj]
-  exact a_n_ne_one
+  exact ClassicalInvolution.Q3.TL4.LinkDisc.B2b.quat_a_n_ne_one
 
 end Transport
 
@@ -280,7 +201,7 @@ theorem eq_of_mul_self_eq_one {y : G} (hy : y ∈ Q) (h : y * y = 1) :
   obtain ⟨x, rfl⟩ := exists_coe_symm e hy
   rw [coe_symm_mul, ← coe_symm_one e, coe_symm_inj] at h
   rw [z_eq, ← coe_symm_one e, coe_symm_inj, coe_symm_inj]
-  exact eq_of_mul_self_eq_one_aux x h
+  exact quat_invol x h
 
 theorem eq_xc_of_cyclic_index_two (hr : 4 ≤ r) {U : Subgroup G} (hUQ : U ≤ Q)
     (hc : IsCyclic ↥U) (hi : U.relIndex Q = 2) : U = xc e := by

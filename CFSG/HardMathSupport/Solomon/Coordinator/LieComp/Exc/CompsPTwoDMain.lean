@@ -161,11 +161,11 @@ theorem exists_dFrames (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (
     intro c d h
     obtain ⟨ρ, σ, hfr, h01, h12⟩ := hframes (F := L) (l c) (l d) h
     have e2 : iform (σ 0 2) (σ 0 2) = 2 :=
-      CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ (hfr.isRoot 0 2 (by decide))
+      Dickson.Sec6.I1431.excOth_iform_self hτ (hfr.isRoot 0 2 (by decide))
     have h1 : iform (σ 0 1) (σ 0 1) = 2 :=
-      CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ (hfr.isRoot 0 1 (by decide))
+      Dickson.Sec6.I1431.excOth_iform_self hτ (hfr.isRoot 0 1 (by decide))
     have h2 : iform (σ 1 2) (σ 1 2) = 2 :=
-      CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ (hfr.isRoot 1 2 (by decide))
+      Dickson.Sec6.I1431.excOth_iform_self hτ (hfr.isRoot 1 2 (by decide))
     rw [← hfr.add 0 1 2, iform_add_left, iform_add_right, iform_add_right,
       iform_comm (σ 1 2) (σ 0 1), h1, h2] at e2
     rw [← h01, ← h12]
@@ -178,7 +178,7 @@ theorem exists_dFrames (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (
     by_cases hcd : c = d
     · subst hcd
       rw [ite_eq_left rfl]
-      exact CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ (K.isRoot_extRoot _)
+      exact Dickson.Sec6.I1431.excOth_iform_self hτ (K.isRoot_extRoot _)
     · rw [ite_eq_right hcd]
       by_cases hedge : (c.val + 1 = d.val ∧ d.val + 1 < n') ∨ (d.val + 1 = c.val ∧ c.val + 1 < n') ∨
           (c.val + 3 = n' ∧ d.val + 1 = n') ∨ (d.val + 3 = n' ∧ c.val + 1 = n')
@@ -257,7 +257,7 @@ theorem rationalLieType_of_map_eq {G : Type} [Group G] (φ : G ≃* G) {R C : Su
     (R.equivMapOfInjective φ.toMonoidHom φ.injective).trans (MulEquiv.subgroupCongr h)
   let g : (↥R ⧸ Subgroup.center ↥R) ≃* (↥C ⧸ Subgroup.center ↥C) :=
     QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)
-  exact ⟨isChevSimple_congr g.symm hC.1, ⟨fun f => hC.2.false (g.symm.trans f)⟩⟩
+  exact ⟨LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' g.symm hC.1, ⟨fun f => hC.2.false (g.symm.trans f)⟩⟩
 
 end CompsPTwoDMain
 

@@ -1,15 +1,14 @@
 module
 
 public import CFSG.LieType.Steinberg.CentralExt.TrialityLift
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Algebra.Order.Group.Unbundled.Int
 
 public section
 
 namespace CFSG.Quasithin.H13.F431.D4q.F48
 
 open CFSG.LieType.Steinberg.CentralExt.TrialityClosed CFSG.LieType.Steinberg.TwistedD4
-
-theorem not_dvd_of_abs_lt {N z : ℤ} (hz : z ≠ 0) (h : |z| < N) : ¬ N ∣ z :=
-  fun hd => hz (Int.eq_zero_of_abs_lt_dvd hd h)
 
 section Arith
 
@@ -68,7 +67,7 @@ theorem exists_fpf {σ : K →+* K} {q : ℕ} (hq : 4 ≤ q) (hK : Nat.card K = 
   have hqz : (4 : ℤ) ≤ q := by exact_mod_cast hq
   have key : ∀ z : ℤ, ¬ ((q : ℤ) ^ 3 - 1) ∣ z → g ^ z ≠ 1 := fun z hz h =>
     hz (hN ▸ (orderOf_dvd_iff_zpow_eq_one.2 h))
-  have hσu : ∀ u : Kˣ, Units.map σ.toMonoidHom u = u ^ q := units_map_eq_pow hσq
+  have hσu : ∀ u : Kˣ, Units.map σ.toMonoidHom u = u ^ q := RankThree.PartOne.KE.CTTorus.map_units_eq_pow hσq
   have hσz : ∀ (z : ℤ), Units.map σ.toMonoidHom (g ^ z) = g ^ (z * q) := fun z => by
     rw [map_zpow, hσu, ← zpow_natCast, ← zpow_mul, mul_comm]
   set s0 : Kˣ := g ^ ((q : ℤ) ^ 2 + q + 1) with hs0

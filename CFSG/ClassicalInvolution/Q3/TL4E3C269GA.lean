@@ -22,17 +22,6 @@ section Quot
 
 variable {H : Type} [Group H] [Finite H]
 
-theorem eq_one_of_mem_oddCore {w : H} (hw : w ∈ classicalInvolutionOddCore H)
-    (hw2 : w * w = 1) : w = 1 := by
-  have hodd := CFSG.ComponentClassification.OddCore.odd_card H
-  have h1 : orderOf w ∣ Nat.card (classicalInvolutionOddCore H) :=
-    Subgroup.orderOf_dvd_natCard _ hw
-  have h2 : orderOf w ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hw2)
-  rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at h1
-    exact absurd (even_iff_two_dvd.mpr h1) (Nat.not_even_iff_odd.mpr hodd)
-
 theorem centralizer_mk_le_map {t : H} (ht : t * t = 1) :
     Subgroup.centralizer ({QuotientGroup.mk' (classicalInvolutionOddCore H) t} :
         Set (H ⧸ classicalInvolutionOddCore H)) ≤
@@ -149,7 +138,7 @@ theorem mk_conj_ne {t x : H} (ht : t * t = 1) (hcomm : x * t * x⁻¹ * t = t * 
       _ = x * t * x⁻¹ * (x * t * x⁻¹ * t) * t := by rw [hcomm]
       _ = x * t * x⁻¹ * (x * t * x⁻¹) * (t * t) := by group
       _ = 1 := by rw [hs2, ht, one_mul]
-  rw [eq_one_of_mem_oddCore hz hz2, mul_one] at hzeq
+  rw [ConnectedA2.eq_one_of_mem_classicalOddCore_of_sq hz hz2, mul_one] at hzeq
   exact hne hzeq
 
 omit [Finite H] in

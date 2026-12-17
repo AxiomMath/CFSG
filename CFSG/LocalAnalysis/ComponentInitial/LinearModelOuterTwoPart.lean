@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LocalAnalysis.ComponentInitial.LinearTwoOuterOrder
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearOuterOrder
 public import CFSG.LocalAnalysis.ComponentInitial.LinearArithmetic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public noncomputable section
 
@@ -12,27 +13,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial
 open Finset LinearFlag
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.Assembly.LowTwoRank
-
-theorem ordProj_two_eq_one_of_odd {m : ℕ} (hm : Odd m) : ordProj[2] m = 1 := by
-  rw [Nat.factorization_eq_zero_of_not_dvd (fun h => by rcases hm with ⟨k, rfl⟩; omega),
-    pow_zero]
-
-theorem ordProj_two_two_pow (k : ℕ) : ordProj[2] (2 ^ k) = 2 ^ k := by
-  rw [Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
-
-theorem ordProj_two_prod {ι : Type*} (s : Finset ι) (g : ι → ℕ) (hg : ∀ i ∈ s, g i ≠ 0) :
-    ordProj[2] (∏ i ∈ s, g i) = ∏ i ∈ s, ordProj[2] (g i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-    rw [prod_insert ha, prod_insert ha,
-      Nat.ordProj_mul 2 (hg a (mem_insert_self a s))
-        (prod_ne_zero_iff.mpr fun i hi => hg i (mem_insert_of_mem hi)),
-      ih fun i hi => hg i (mem_insert_of_mem hi)]
-
-theorem ordProj_two_le_of_dvd {m k : ℕ} (hk : k ≠ 0) (h : m ∣ k) : ordProj[2] m ≤ ordProj[2] k :=
-  Nat.le_of_dvd (Nat.ordProj_pos _ _) (Nat.ordProj_dvd_ordProj_of_dvd hk h 2)
 
 theorem card_scalars_eq_gcd (K : Type*) [Field K] [Finite K] {n : ℕ} (hn : 1 ≤ n) :
     Nat.card (scalars n K) = Nat.gcd n (Nat.card K - 1) := by
@@ -108,20 +88,20 @@ theorem linear_model_outer_two_part_bound (T : Type) [Group T] (n p f : ℕ)
   have hfbounds := (lie_order_two_adic_arithmetic).2.2 f hf
   have hf2pos : 0 < ordProj[2] f := Nat.ordProj_pos f 2
   have hd2pos : 0 < ordProj[2] d := Nat.ordProj_pos d 2
-  have h2 : ordProj[2] 2 = 2 := ordProj_two_two_pow 1
+  have h2 : ordProj[2] 2 = 2 := ordProj_two_pow 1
   rcases eq_or_ne p 2 with rfl | hp2
   ·
     have hqeven : Even q := (Nat.even_pow' (by omega)).mpr even_two
     have hP1 : ordProj[2] P = 1 := by
       rw [hPprod]
-      refine prod_eq_one fun j hj => ordProj_two_eq_one_of_odd ?_
+      refine prod_eq_one fun j hj => ordProj_two_of_odd ?_
       have hqje : Even (q ^ j) := (Nat.even_pow' (by simp at hj; omega)).mpr hqeven
       exact Nat.Even.sub_odd (by have := hqj j hj; omega) hqje odd_one
     have hd1 : ordProj[2] d = 1 := by
-      refine ordProj_two_eq_one_of_odd (Odd.of_dvd_nat ?_ (Nat.gcd_dvd_right n (q - 1)))
+      refine ordProj_two_of_odd (Odd.of_dvd_nat ?_ (Nat.gcd_dvd_right n (q - 1)))
       exact Nat.Even.sub_odd (by omega) hqeven odd_one
     have ha : ordProj[2] (Nat.card T) = 2 ^ (f * N) := by
-      rw [hd1, mul_one, hP1, mul_one, hq, ← pow_mul, ordProj_two_two_pow] at h2adic
+      rw [hd1, mul_one, hP1, mul_one, hq, ← pow_mul, ordProj_two_pow] at h2adic
       exact h2adic
     rcases (show n = 2 ∨ 3 ≤ n by omega) with rfl | h3
     · have hN1 : N = 1 := by norm_num [hN]
@@ -153,7 +133,7 @@ theorem linear_model_outer_two_part_bound (T : Type) [Group T] (n p f : ℕ)
       exact ⟨by omega, by omega⟩
   ·
     have hqodd : Odd q := (hp.odd_of_ne_two hp2).pow
-    have hqN1 : ordProj[2] (q ^ N) = 1 := ordProj_two_eq_one_of_odd hqodd.pow
+    have hqN1 : ordProj[2] (q ^ N) = 1 := ordProj_two_of_odd hqodd.pow
     rw [hqN1, one_mul] at h2adic
     have h8 := ((lie_order_two_adic_arithmetic).1 p f hp hp2 hf).2
     rw [← hq] at h8

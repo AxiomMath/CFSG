@@ -19,12 +19,6 @@ namespace CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterSevenCensus
 
 open CFSG.Monster.AxisCount CFSG.Monster.Generated CFSG.YGroups.Y443 CFSG.YGroups.Y443Native CFSG.AGLEmbedding.Norton.MON5_7 CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterSevenData CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterSevenChecks CFSG.HardMathSupport.Timmesfeld.SporadicBalance.PcRegular CFSG.HardMathSupport.Timmesfeld.SporadicBalance.PcSylow CFSG.HardMathSupport.Foote.E27 _root_.Timmesfeld.PcReg _root_.Timmesfeld.PcFus _root_.Timmesfeld.Mon7
 
-theorem gw_powL' (k : ℕ) (w : List Native.Gen) : gw (powL k w) = gw w ^ k :=
-  CFSG.KC.KDenseP.MonSeven.AutGen.gw_powL k w
-
-theorem gw_Wrho (wo : List ℕ) : gw (Wrho wo) = (wo.map fun k => gw (wq[k]!)).prod :=
-  CFSG.KC.KDenseP.MonSeven.AutGen.gw_Wrho wo
-
 section Checks
 
 @[expose, reducible] noncomputable def gq (k : ℕ) : Gmat := gw wq[k]!
@@ -48,7 +42,7 @@ theorem gq_aut {a i : ℕ} (ha : a < 2) (hi : i < 6) :
       unfold autPairs
       exact List.mem_flatMap.2
         ⟨a, List.mem_range.2 ha, List.mem_map.2 ⟨i, List.mem_range.2 hi, rfl⟩⟩)
-  rw [gw_append, gw_append, gw_Wrho] at h
+  rw [gw_append, gw_append, CFSG.KC.KDenseP.MonSeven.AutGen.gw_Wrho] at h
   rw [mul_inv_eq_iff_eq_mul]
   exact h
 
@@ -109,13 +103,13 @@ section Rat
 theorem rat_dG : ∃ c : Gmat, c * dG * c⁻¹ = dG ^ 3 := by
   have h := agreeAll_sound (Certificates.certificate13695.2.2)
     (dW ++ ratDW, ratDW ++ powL 3 dW) (by simp [ratPairs])
-  rw [gw_append, gw_append, gw_powL'] at h
+  rw [gw_append, gw_append, AGLEmbedding.Norton.MON11_13.gw_powL] at h
   exact ⟨gw ratDW, by rw [mul_inv_eq_iff_eq_mul]; exact h⟩
 
 theorem rat_zG : ∃ c : Gmat, c * zG * c⁻¹ = zG ^ 3 := by
   have h := agreeAll_sound (Certificates.certificate13695.2.2)
     (zW ++ ratZW, ratZW ++ powL 3 zW) (by simp [ratPairs])
-  rw [gw_append, gw_append, gw_powL'] at h
+  rw [gw_append, gw_append, AGLEmbedding.Norton.MON11_13.gw_powL] at h
   exact ⟨gw ratZW, by rw [mul_inv_eq_iff_eq_mul]; exact h⟩
 
 end Rat
@@ -185,7 +179,7 @@ theorem isConj_gq_five :
   have h0 := orb_conj (k := 0) (by norm_num)
   have e : gw (Wrho orbWord[0]!) = gq 5 := by
     have : orbWord[0]! = [5] := by decide +kernel
-    rw [this, gw_Wrho]
+    rw [this, CFSG.KC.KDenseP.MonSeven.AutGen.gw_Wrho]
     simp [gq]
   have hk : orbKind[0]! = true := by decide +kernel
   rw [e, hk, ite_eq_left rfl] at h0
@@ -208,7 +202,7 @@ theorem cl_targets :
   intro t ht
   obtain ⟨k, hk, hw⟩ := orbWord_targets t ht
   have h := orb_conj hk
-  rw [gw_Wrho, hw] at h
+  rw [CFSG.KC.KDenseP.MonSeven.AutGen.gw_Wrho, hw] at h
   rw [← CFSG.KC.KDenseP.MonSeven.AutGen.prod_vWord]
   unfold Cl
   split_ifs at h

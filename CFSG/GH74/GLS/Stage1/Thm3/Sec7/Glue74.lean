@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Glue74b
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Core74
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Glue74a
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -89,12 +91,12 @@ theorem inv_classes_S (hII : II4_4_4_center) (hg : IG_10_32_P) (h : Cfg7 G z S K
   by_cases hxY : x ∈ (Pof S K₁ ⊔ Pof S K₂) ⊔ zpowers t
   · exact h.cls_Y0 hII hg x hxY hx
   · have hle := h.Y0_relIndex hII hc73
-    have hpos := C73.relIndex_pos ((Pof S K₁ ⊔ Pof S K₂) ⊔ zpowers t) S
+    have hpos := relIndex_pos_of_finite ((Pof S K₁ ⊔ Pof S K₂) ⊔ zpowers t) S
     have hne : ((Pof S K₁ ⊔ Pof S K₂) ⊔ zpowers t).relIndex S ≠ 1 := fun h1 =>
       hxY (Subgroup.relIndex_eq_one.1 h1 hxS)
     have hidx : ((Pof S K₁ ⊔ Pof S K₂) ⊔ zpowers t).relIndex S = 2 := by omega
     obtain ⟨g, hgY, -⟩ := h.transfer hII ((Pof S K₁ ⊔ Pof S K₂) ⊔ zpowers t) x (h.Y0_le hII) hidx
-      hxS hxY (mul_self_eq_one_of_orderOf_eq_two hx)
+      hxS hxY (mul_self_of_orderOf_eq_two hx)
     have hord : orderOf (g⁻¹ * x * g) = 2 := by
       have := orderOf_injective (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective x
       simpa [MulAut.conj_apply, hx] using this
@@ -107,8 +109,8 @@ theorem inv_classes (hII : II4_4_4_center) (hg : IG_10_32_P) (h : Cfg7 G z S K�
     (hc73 : Concl73 z S K₁ K₂) : ∀ x : G, orderOf x = 2 → IsConj z x ∨ IsConj (t * z) x := by
   intro x hx
   have hM := h.m4 hII
-  have hx2 : x * x = 1 := mul_self_eq_one_of_orderOf_eq_two hx
-  have hx1 : x ≠ 1 := ne_one_of_orderOf_eq_two hx
+  have hx2 : x * x = 1 := mul_self_of_orderOf_eq_two hx
+  have hx1 : x ≠ 1 := fendel_ne_one hx
   obtain ⟨P', hP', hxP'⟩ := M.exists_syl2In_ge (M.isPGroup_zpowers_of_sq hx2 hx1)
     (le_top : zpowers x ≤ ⊤)
   obtain ⟨cc, -, hcc⟩ := hM.S_top.exists_conj hP'

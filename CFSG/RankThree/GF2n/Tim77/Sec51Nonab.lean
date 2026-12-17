@@ -3,6 +3,11 @@ module
 public import CFSG.RankThree.GF2n.Tim77.Sec51Basic
 public import CFSG.RankThree.GF2n.Tim77.Sec32b
 public import CFSG.RankThree.GF2n.Tim77.Sec43Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -25,7 +30,7 @@ theorem Prop24Setup.tr_of_mem_Lb [Finite G] {A Ab L Lb M : Subgroup G}
 theorem Prop24Setup.eq_one_of_mem_Ab_of_centralizes [Finite G] {A Ab L Lb M : Subgroup G}
     (S : Prop24Setup A Ab L Lb M) {w : G} (hw : w ∈ Ab) (hc : ∀ x ∈ A, w * x = x * w) :
     w = 1 := by
-  obtain ⟨t, htA, htL⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.L_le S.ne)
+  obtain ⟨t, htA, htL⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne S.L_le S.ne)
   have ht1 : t ≠ 1 := fun h => htL (h ▸ L.one_mem)
   have hwLb : w ∈ Lb := S.mem_Lb_of_commute hw htA ht1 (hc t htA)
   have hwL : w ∈ L := S.mem_L_of_commute_M htA htL (S.Lb_le_M hwLb) (hc t htA).symm
@@ -52,7 +57,7 @@ variable [Finite G] {A Abar S₀ B S : Subgroup G} {h a b : G}
 
 theorem normalizer_A0_le (H : Sec51Bad A Abar S₀ B S h a b) :
     normalizer (Section3.A0 A Abar : Set G) ≤ normalizer (A : Set G) :=
-  sec51_normalizer_le H.ctx.hyp.ti H.ctx.setup.L_le H.ctx.a0_ne_bot
+  CGT.T75G.normalizer_le_of_isTI H.ctx.hyp.ti H.ctx.setup.L_le H.ctx.a0_ne_bot
 
 theorem h_mem_normalizer_A (H : Sec51Bad A Abar S₀ B S h a b) : h ∈ normalizer (A : Set G) :=
   H.normalizer_A0_le (H.hSN H.hh)
@@ -67,10 +72,10 @@ theorem tr_a (H : Sec51Bad A Abar S₀ B S h a b) : Sec51Tr A (Section3.A0 A Aba
 theorem v_ctx (H : Sec51Bad A Abar S₀ B S h a b) :
     Sec3Ctx A (conjSubgroup h Abar) (conjSubgroup h S₀) (conjSubgroup h B) := by
   have := H.ctx.conj h
-  rwa [conjSubgroup_eq_self_iff.mpr H.h_mem_normalizer_A] at this
+  rwa [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr H.h_mem_normalizer_A] at this
 
 theorem a_mem_V (H : Sec51Bad A Abar S₀ B S h a b) : a ∈ conjSubgroup h Abar :=
-  (conjSubgroup_le_conj_iff h).2 H.ctx.setup.Lb_le H.ha
+  (Tim78.EndHelp.conj_le_conj_iff h).2 H.ctx.setup.Lb_le H.ha
 
 omit [Finite G] in
 theorem a_ne_one (H : Sec51Bad A Abar S₀ B S h a b) : a ≠ 1 := by
@@ -115,7 +120,7 @@ theorem a_not_mem_normalizer (H : Sec51Bad A Abar S₀ B S h a b) :
   exact hw1 (H.ctx.setup.eq_one_of_mem_Ab_of_centralizes hw fun x hx => H.w_centralizes hx)
 
 theorem conj_a_ne (H : Sec51Bad A Abar S₀ B S h a b) : conjSubgroup a Abar ≠ Abar := fun e =>
-  H.a_not_mem_normalizer (conjSubgroup_eq_self_iff.mp e)
+  H.a_not_mem_normalizer (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp e)
 
 theorem b_mem_normalizer_conj (H : Sec51Bad A Abar S₀ B S h a b) :
     b ∈ normalizer (conjSubgroup a Abar : Set G) := by
@@ -158,7 +163,7 @@ theorem abar0_le_L (H : Sec51Bad A Abar S₀ B S h a b) {L L' M' : Subgroup G}
   have hβS : β ∈ S := H.hAb0S hβ
   have hmem : β * (a * β * a⁻¹) ∈ S :=
     S.mul_mem hβS (S.mul_mem (S.mul_mem haS hβS) (S.inv_mem haS))
-  have h1 : β * (a * β * a⁻¹) = 1 := sec51_eq_one_of_odd H.hS hmem hodd
+  have h1 : β * (a * β * a⁻¹) = 1 := Quasithin.F53Push.eq_one_of_odd_of_mem H.hS hmem hodd
   have h2 : a * β * a⁻¹ = β⁻¹ := eq_inv_of_mul_eq_one_right h1
   have h3 : a * β * a⁻¹ ∈ Abar ⊓ conjSubgroup a Abar :=
     Subgroup.mem_inf.mpr ⟨by rw [h2]; exact Abar.inv_mem hβĀ, hβ'C⟩
@@ -177,7 +182,7 @@ theorem L_eq (H : Sec51Bad A Abar S₀ B S h a b) {L L' M' : Subgroup G}
   have hle := H.abar0_le_L P
   refine le_antisymm (fun e he => ?_) hle
   by_contra heAb0
-  obtain ⟨β₀, hβ₀, hβ₀0⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne H.ctx.setup.Lb_le
+  obtain ⟨β₀, hβ₀, hβ₀0⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne H.ctx.setup.Lb_le
     H.ctx.setup.Lb_ne)
   have heĀ : e ∈ Abar := P.L_le he
   have hmul : β₀ * e ∈ Section3.Abar0 A Abar :=
@@ -246,7 +251,7 @@ theorem centralizes_fixed (H : Sec51Bad A Abar S₀ B S h a b) {L L' M' : Subgro
   have he'2 : e' * e' = 1 := P.sq_A (P.L_le he'L)
   have hei : e⁻¹ = e := inv_eq_of_mul_eq_one_right he2
   have he'i : e'⁻¹ = e' := inv_eq_of_mul_eq_one_right he'2
-  obtain ⟨α, hαA, hαA0⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hQ.L_le hQ.ne)
+  obtain ⟨α, hαA, hαA0⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hQ.L_le hQ.ne)
   have hα2 : α * α = 1 := hQ.sq_A hαA
   have hαi : α⁻¹ = α := inv_eq_of_mul_eq_one_right hα2
   have hκ : α * e * α⁻¹ * e⁻¹ ∈ Section3.A0 A Abar := hQ.commutator_mem_L hαA heAb0
@@ -317,11 +322,11 @@ theorem nonab_core (H : Sec51Bad A Abar S₀ B S h a b) {L L' M' : Subgroup G}
     rwa [inv_inv] at this
   have hc₁1 : g⁻¹ * β * g ≠ 1 := by
     intro e
-    exact hβ1 ((conj_eq_one_iff_t77 g⁻¹ β).1 (by rwa [inv_inv]))
+    exact hβ1 ((conj_eq_one_iff' g⁻¹ β).1 (by rwa [inv_inv]))
   have haNT : a ∈ normalizer (conjSubgroup g⁻¹ Abar : Set G) :=
     mem_normalizer_of_commute_of_isTI hTTI hc₁T hc₁1 hcomm
   have haM : a ∈ normalizer (M' : Set G) := sec51_swap_M ha2 P
-  have haT₀ := mem_normalizer_inf haNT haM
+  have haT₀ := ABGLocalTools.mem_normalizer_inf haNT haM
   have hconjL : ∀ y ∈ Abar, y ∈ Section3.Abar0 A Abar → g⁻¹ * y * g ∈
       conjSubgroup g⁻¹ Abar ⊓ M' := by
     intro y hy hy0
@@ -332,13 +337,13 @@ theorem nonab_core (H : Sec51Bad A Abar S₀ B S h a b) {L L' M' : Subgroup G}
         (P.L_le_M (hLeq ▸ hy0))
       rwa [inv_inv] at this
   have hT₀ne : (conjSubgroup g⁻¹ Abar ⊓ M') ≠ ⊥ := by
-    obtain ⟨ℓ, hℓ, hℓ1⟩ := Subgroup.exists_mem_ne_one_of_ne_bot P.ne_bot
+    obtain ⟨ℓ, hℓ, hℓ1⟩ := exists_ne_one_of_ne_bot P.ne_bot
     intro hbot
     have hmem := hconjL ℓ (P.L_le hℓ) (hLeq ▸ hℓ)
     rw [hbot, Subgroup.mem_bot] at hmem
-    exact hℓ1 ((conj_eq_one_iff_t77 g⁻¹ ℓ).1 (by rwa [inv_inv]))
+    exact hℓ1 ((conj_eq_one_iff' g⁻¹ ℓ).1 (by rwa [inv_inv]))
   obtain ⟨t, htT₀, ht1, hat⟩ := exists_ne_one_commute
-    (sec51_isElemAbelian_of_le hTel inf_le_left) hT₀ne haT₀ ha2
+    (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hTel inf_le_left) hT₀ne haT₀ ha2
   have htT : t ∈ conjSubgroup g⁻¹ Abar := (Subgroup.mem_inf.mp htT₀).1
   have htM : t ∈ M' := (Subgroup.mem_inf.mp htT₀).2
   obtain ⟨hLL', hL'L⟩ := sec51_swap_L ha2 P
@@ -399,7 +404,7 @@ theorem nonab_core (H : Sec51Bad A Abar S₀ B S h a b) {L L' M' : Subgroup G}
         · exact Subgroup.mem_centralizer_iff.mpr fun y hy => (hVT v hv y hy).symm
       exact (Subgroup.mem_centralizer_iff.mp (hle hu) y hy).symm) H.v_ctx.a0_ne_bot
   have hAN' : A ≤ normalizer (conjSubgroup h Abar : Set G) :=
-    le_normalizer_of_comm fun u hu v hv => hAV u hu v hv
+    shift_le_normalizer_of_comm fun u hu v hv => hAV u hu v hv
   apply H.v_ctx.a0_ne
   unfold Section3.A0 normalizerIn
   exact le_antisymm inf_le_left (le_inf le_rfl hAN')
@@ -410,7 +415,7 @@ theorem nonab_false (H : Sec51Bad A Abar S₀ B S h a b) {L L' M' : Subgroup G}
   have hLeq := H.L_eq P
   have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha2
   obtain ⟨β, hβĀ, hβ0⟩ :=
-    _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne H.ctx.setup.Lb_le H.ctx.setup.Lb_ne)
+    _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne H.ctx.setup.Lb_le H.ctx.setup.Lb_ne)
   have hβL : β ∉ L := by
     rw [hLeq]
     exact hβ0

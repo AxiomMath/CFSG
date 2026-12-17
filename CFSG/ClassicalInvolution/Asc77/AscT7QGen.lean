@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7DRGrp
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,28 +14,6 @@ section Meta
 
 variable {Q : Type*} [Group Q]
 
-theorem mem_normalizer_zpowers {a g : Q} (h1 : g * a * g⁻¹ ∈ Subgroup.zpowers a)
-    (h2 : g⁻¹ * a * g ∈ Subgroup.zpowers a) :
-    g ∈ Subgroup.normalizer ((Subgroup.zpowers a : Subgroup Q) : Set Q) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-    have : g * a ^ k * g⁻¹ = (g * a * g⁻¹) ^ k := by rw [conj_zpow]
-    rw [this]
-    exact Subgroup.zpow_mem _ h1 k
-  · intro hh
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hh
-    have e : h = (g⁻¹ * a * g) ^ k := by
-      have : (g⁻¹ * a * g) ^ k = g⁻¹ * a ^ k * g := by
-        have := conj_zpow (a := g⁻¹) (b := a) (i := k)
-        simpa using this
-      rw [this, hk]
-      group
-    rw [e]
-    exact Subgroup.zpow_mem _ h2 k
-
 theorem genLE_two_of_gen_normalizes {a x : Q} (hgen : Subgroup.closure ({a, x} : Set Q) = ⊤)
     (hxa : x * a * x⁻¹ ∈ Subgroup.zpowers a) (hxa' : x⁻¹ * a * x ∈ Subgroup.zpowers a)
     (B : Subgroup Q) : GenLE B 2 := by
@@ -43,14 +23,14 @@ theorem genLE_two_of_gen_normalizes {a x : Q} (hgen : Subgroup.closure ({a, x} :
     rw [← hgen, Subgroup.closure_le]
     intro g hg
     rcases hg with rfl | hg
-    · refine mem_normalizer_zpowers ?_ ?_ <;>
+    · refine mem_normalizer_zpowers_of_conj ?_ ?_ <;>
         · have : g * g * g⁻¹ = g := by group
           have h2 : g⁻¹ * g * g = g := by group
           first | rw [this] | rw [h2]
           exact Subgroup.mem_zpowers g
     · rw [Set.mem_singleton_iff] at hg
       rw [hg]
-      exact mem_normalizer_zpowers hxa hxa'
+      exact mem_normalizer_zpowers_of_conj hxa hxa'
   have hAn : A.Normal := Subgroup.normalizer_eq_top_iff.mp hN
   have hker : (QuotientGroup.mk' A).ker = A := QuotientGroup.ker_mk' _
   have h1 : GenLE (B ⊓ (QuotientGroup.mk' A).ker) 1 :=

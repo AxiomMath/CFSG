@@ -4,8 +4,6 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThirteenAIn
 public import Certificates.Data.M13L33Rels
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThirteenInputs
 public import CFSG.YGroups.DCE.MaximalB
-public import CFSG.YGroups.Y443.Native.AlignB
-public import CFSG.YGroups.Y443.Native.AlignW
 public import CFSG.YGroups.Y443.Native.CosetData
 public import CFSG.YGroups.Y443.Native.Image
 

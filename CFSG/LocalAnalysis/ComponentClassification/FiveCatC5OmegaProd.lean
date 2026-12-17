@@ -98,13 +98,13 @@ theorem orth_prod_left {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 5 ^ f)
     have hsol : Group.IsSolvable ↥(TauCeti.QuadraticMap.orthogonalGroup Q₁) :=
       ((CatalogueBOrthogonalAssembly.odd_orthogonal_all_dimensional_isometry_p_components hodd Q₁
         hQ₁).2 (by omega)).1
-    exact LocalAnalysis.ComponentInitial.not_isComponent_of_isSolvable _ hρc
+    exact GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable _ hρc
   have hmodel := orthogonal_component_models Nat.prime_five (by norm_num) hf hK Q₁ hQ₁ h3 hρc
   obtain ⟨hd4, -⟩ := le_four_of_modelIn_orthTuples hmodel hA₁
   have h3₂ : 3 ≤ Module.finrank K W₂ := by omega
   obtain ⟨C₂, hC₂⟩ := exists_component_orthogonal hodd hK3 Q₂ hQ₂ h3₂
   refine ⟨C₂.map (MonoidHom.inr _ _), isComponent_map_inr hC₂, fun heq => ?_⟩
-  apply CatLeafProof.ne_bot_of_isQuasisimple hM.1
+  apply LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hM.1
   rw [eq_bot_iff]
   intro x hx
   have h1 : x.1 = 1 := by

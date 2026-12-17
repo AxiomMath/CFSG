@@ -21,7 +21,7 @@ theorem quasithinO2QuotientIso_LT_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_
   have htop : autOn (L ⊔ T) V = ⊤ := by
     have h1 : autOn L V = ⊤ := autOn_eq_top_of_hyp1281One S'.h1281_F4
     rw [eq_top_iff, ← h1]
-    exact autOn_mono le_sup_left
+    exact SBc17.autOn_mono_left le_sup_left
   exact quasithinO2QuotientIso_SL3_of (sup_le S'.LV_F4 S'.TV_F4) (fun v hv => S'.sq_V_F4 hv)
     (by rw [S'.card_V_F4]; norm_num) htop S'.isPGroup_cent_sup_F4
 

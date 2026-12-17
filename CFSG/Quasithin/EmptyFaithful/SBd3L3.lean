@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd3L3Fin
 public import CFSG.Quasithin.EmptyFaithful.SBd2L3Branch2
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -120,7 +121,7 @@ theorem core_borel {W : Subgroup SL3} (hW : Group.IsSolvable ↥W)
     ⁅oTwoUpper W, upperTriangular 3 (ZMod 2)⁆ = oTwoUpper W := by
   set B := upperTriangular 3 (ZMod 2) with hB
   have hX : Group.IsSolvable ↥(W ⊔ B) :=
-    F1.isSolvable_sup_of_le_normalizer hW (F1.isSolvable_of_isPGroup_two isPGroup_borel) hBW
+    AGLEmbeddingD2.Tits.GN516.Indep.isSolvable_sup_of_le_normalizer hW (H13.S126T2.isSolvable_of_isPGroup isPGroup_borel) hBW
   have h24 : 24 ∣ Nat.card ↥(W ⊔ B) := by
     have h8 : 8 ∣ Nat.card ↥(W ⊔ B) := card_borel ▸ Subgroup.card_dvd_of_le (le_sup_right : B ≤ W ⊔ B)
     have h3' : 3 ∣ Nat.card ↥(W ⊔ B) := h3.trans (Subgroup.card_dvd_of_le le_sup_left)
@@ -132,7 +133,7 @@ theorem core_borel {W : Subgroup SL3} (hW : Group.IsSolvable ↥W)
     let e : ↥(W ⊔ B) ≃* SL3 := (MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv
     exact Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective
   obtain ⟨i, hi⟩ : (borelOvergroupCuts (W ⊔ B)).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro hI
     apply hnotTop
     rw [hXeq, hI, flagStabilizer_empty]
@@ -244,7 +245,7 @@ theorem lift_commutator {K : Type} [Group K] {φ : H →* K} (hker : IsPGroup 2 
     exact Subgroup.mul_mem_sup hk ⟨hkerel, hkw'⟩
   have hle := SBd2.oTwoUpper_le_of_le_sup_two hcover (hker.to_le inf_le_left)
     (inf_le_right.trans (le_normalizer_commutator_left W S₀))
-  exact ((A4.oTwoUpper_oTwoUpper Z₀).symm.le : W ≤ oTwoUpper W).trans hle
+  exact ((Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' Z₀).symm.le : W ≤ oTwoUpper W).trans hle
 
 end Lift
 

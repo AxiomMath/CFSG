@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRKill2
 import CFSG.LocalAnalysis.AGLEmbedding.AscEightFive
 import CFSG.LocalAnalysis.AGLEmbedding.AscEightSix
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -15,7 +19,7 @@ open CFSG.Open CFSG.AGLEmbedding CFSG.QuasithinUnique CFSG.RankThreeCoreUniquene
 theorem false_of_card_alt {X : Type} [Group X] (h : Nat.card X = 9999360) {m : ℕ}
     (hm5 : 5 ≤ m) (hm : m ≤ 16) (e : X ≃* alternatingGroup (Fin m)) : False := by
   have h1 := (Nat.card_congr e.toEquiv).symm.trans h
-  rw [card_alt_fin (by omega)] at h1
+  rw [card_altGroup (by omega)] at h1
   interval_cases m <;> norm_num [Nat.factorial] at h1
 
 section Shape
@@ -70,7 +74,7 @@ theorem engineBlock_of_shape (hK2 : KFactOrthogonalTwoLieRank) (hK3 : KFactNineT
       by_cases hr3 : 3 ≤ Open.pRank 3 L
       · exact hK3 G M S L hKM hA hw hnot1 hnS hT3' hr3 hsolv
       · have hr2 : Open.pRank 3 L = 2 := by omega
-        have hp2 := PrimePower.p_eq_two_of_card_eq_two hq2
+        have hp2 := p_eq_two_of_card_eq_two hq2
         have hd : IsClassicalOrG2Index d.1 := by
           rcases hD with h | h | ⟨-, h⟩ <;> rw [h] <;> simp [IsClassicalOrG2Index, hp2]
         have hrk : Open.pRank 3 (⊤ : Subgroup (TauCeti.CFSGIndex.lie d).Group) = 2 := by omega
@@ -117,7 +121,7 @@ theorem pairTwoBadShape2Residue_of_cited (h93 : Asc81bNineThree) (hD2 : D1NoXBlo
   have hLF' := CFSG.LocalAnalysis.RankThreeTheoremC.aschbacherLocalFactorization_proved
   have h85 : Asc81bEightFive := asc81bEightFive_of_factorization hLF'
   have h86 : Asc81bEightSix :=
-    asc81bEightSix_of_bhs CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
+    CFSG.AGLEmbedding.asc81bEightSix_of_tenThree CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
   have hX : NoXBlockFor G := hD2.noXBlockFor hctx.glob.toD1Global
   obtain ⟨hshape, hnot⟩ := hbad
   have hw : IsWeakSBlock M (pCoreOf 2 H) L := by

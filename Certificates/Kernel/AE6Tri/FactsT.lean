@@ -16,12 +16,6 @@ open CFSG.EvenSmallLie.OmegaEight (omegaT)
 open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S
 open scoped Pointwise
 
-theorem band_t {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
 theorem map_letter {L : Nat} {A : Finset (Fin 8)} (hA : ∀ i : Fin 8, bit L i.val = true ↔ i ∈ A) :
     (ae6LetterSub ↑A).map omegaT.subtype = lsub gP L := by
   rw [ae6LetterSub, MonoidHom.map_closure, lsub]
@@ -38,7 +32,7 @@ theorem card_letter {L : Nat} {A : Finset (Fin 8)} (hA : ∀ i : Fin 8, bit L i.
   rw [← map_letter hA, Subgroup.card_map_of_injective omegaT.subtype_injective]
 
 theorem card_v0_ge : 1290240 ≤ Nat.card (ae6ModelV 0) := by
-  obtain ⟨h1, h2⟩ := band_t (a := rowsOK RG orbV0 253 0 true)
+  obtain ⟨h1, h2⟩ := SporSch.CodesImg.bAnd_true (a := rowsOK RG orbV0 253 0 true)
     (b := Nat.beq (chainCnt orbV0) 1290240) kOrbV0
   have h := rowsOK_sound gRep h1
   rw [Nat.eq_of_beq_eq_true h2] at h
@@ -46,7 +40,7 @@ theorem card_v0_ge : 1290240 ≤ Nat.card (ae6ModelV 0) := by
   exact h
 
 theorem card_e0_ge : 86016 ≤ Nat.card (ae6LetterSub ↑(ae6EdgeLetters 0 1)) := by
-  obtain ⟨h1, h2⟩ := band_t (a := rowsOK RG orbE0 125 0 true)
+  obtain ⟨h1, h2⟩ := SporSch.CodesImg.bAnd_true (a := rowsOK RG orbE0 125 0 true)
     (b := Nat.beq (chainCnt orbE0) 86016) kOrbE0
   have h := rowsOK_sound gRep h1
   rw [Nat.eq_of_beq_eq_true h2] at h
@@ -134,10 +128,10 @@ theorem distE_letters : ∀ e : Fin 3, ∀ w ∈ Certificates.AE6CertB.distE e, 
 
 theorem kDistV' : ∀ e : Fin 3,
     distB RG (distV.getD e.val []) (triB.getD (ae6EdgeL e).val []) = true := by
-  obtain ⟨h0, h12⟩ := band_t (a := distB RG (distV.getD 0 []) (triB.getD 1 []))
+  obtain ⟨h0, h12⟩ := SporSch.CodesImg.bAnd_true (a := distB RG (distV.getD 0 []) (triB.getD 1 []))
     (b := bAnd(distB RG (distV.getD 1 []) (triB.getD 2 []),
       distB RG (distV.getD 2 []) (triB.getD 2 []))) kDistV
-  obtain ⟨h1, h2⟩ := band_t (a := distB RG (distV.getD 1 []) (triB.getD 2 []))
+  obtain ⟨h1, h2⟩ := SporSch.CodesImg.bAnd_true (a := distB RG (distV.getD 1 []) (triB.getD 2 []))
     (b := distB RG (distV.getD 2 []) (triB.getD 2 [])) h12
   intro e
   fin_cases e
@@ -145,10 +139,10 @@ theorem kDistV' : ∀ e : Fin 3,
 
 theorem kDistE' : ∀ e : Fin 3,
     distB RG (distE.getD e.val []) (triB.getD (Certificates.AE6CertB.triEM e).val []) = true := by
-  obtain ⟨h0, h12⟩ := band_t (a := distB RG (distE.getD 0 []) (triB.getD 2 []))
+  obtain ⟨h0, h12⟩ := SporSch.CodesImg.bAnd_true (a := distB RG (distE.getD 0 []) (triB.getD 2 []))
     (b := bAnd(distB RG (distE.getD 1 []) (triB.getD 1 []),
       distB RG (distE.getD 2 []) (triB.getD 0 []))) kDistE
-  obtain ⟨h1, h2⟩ := band_t (a := distB RG (distE.getD 1 []) (triB.getD 1 []))
+  obtain ⟨h1, h2⟩ := SporSch.CodesImg.bAnd_true (a := distB RG (distE.getD 1 []) (triB.getD 1 []))
     (b := distB RG (distE.getD 2 []) (triB.getD 0 [])) h12
   intro e
   fin_cases e

@@ -67,7 +67,7 @@ theorem twE6Corner_posUnipotent_prod (a : Fin TwistTag.E6.tag.rank → Kˣ) :
     twE6Corner_orbitProd a ∈ posUnipotent TwistTag.E6.tag K := by
   refine Subgroup.list_prod_mem _ fun x hx => ?_
   obtain ⟨i, -, rfl⟩ := List.mem_map.1 hx
-  exact xUnit_mem_posUnipotent i _
+  exact SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent i _
 
 theorem twE6Corner_rootCoord_prod (a : Fin TwistTag.E6.tag.rank → Kˣ)
     (j : Fin TwistTag.E6.tag.rank) :

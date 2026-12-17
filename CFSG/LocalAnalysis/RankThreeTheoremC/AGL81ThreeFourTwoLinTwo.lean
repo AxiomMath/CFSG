@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanRankOneDickson
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoInf
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoTools
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAssembly
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -29,7 +30,7 @@ theorem linTwo_catalog_facts {p : ℕ} (hp : p.Prime) {q : TauCeti.PrimePower}
   change x = _ at hd
   subst hd
   have hS := CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv (MulEquiv.refl _)
-  have := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hS
+  have := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hS
   refine ⟨inferInstance, ?_, classical_model_outer_solvable hS⟩
   have : Finite (TauCeti.CFSGIndex.lie ⟨.A 1 q, hv⟩).Group := Finite.of_equiv _ eP.symm.toEquiv
   have hT := (psl2GF_sylow p q.exponent (by omega) (default : Sylow p (PSL2GF p q.exponent))).2
@@ -43,7 +44,7 @@ theorem linTwo_isSolvable_of_sylow_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hL : Nonempty (L ≃* (TauCeti.CFSGIndex.lie d).Group)) (T : Sylow p L) (H : Subgroup L)
     (hTH : (T : Subgroup L) ≤ H) (hH : H ≠ ⊤) : Group.IsSolvable H := by
   have : Fact p.Prime := ⟨hp⟩
-  have := CFSG.Adapters.certificate43_holds
+  have := certificate43_holds
   obtain ⟨e₁⟩ := hL
   obtain ⟨e₂⟩ := nonempty_mulEquiv_psl2GF_of_isLinTwoIndex (p := p) (n := q.exponent)
     (d := d) ⟨q, hd, hqp, rfl⟩

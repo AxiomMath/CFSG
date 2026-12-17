@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixPointRadicalRelativeUniqueness
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixRadicalLabels
 public import CFSG.LocalAnalysis.ComponentInitial.BinaryOddQuadraticFiveSplitting
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -68,7 +70,7 @@ theorem polarBilin_ptQuad :
     ptQuad_apply, LinearMap.BilinForm.restrict_apply]
   change _ = b w w'
   rw [form_pointSpan he]
-  simp only [Submodule.coe_add, map_add, Finsupp.add_apply]
+  simp only [Submodule.coe_add, map_add, add_apply]
   ring
 
 omit he in
@@ -233,11 +235,11 @@ theorem mem_ptSub_iff {x : G} :
     obtain ⟨a, ha, s, hs, rfl⟩ := (mem_sup_of_le_centralizer
       (FusionOrbits.zpowers_le_centralizer_pullSub φ hzC _)).1 hx
     obtain ⟨v, rfl⟩ := (mem_ptA_iff he hb φ).1 ha
-    rcases FusionOrbits.eq_one_or_eq_of_mem_zpowers hz hs with rfl | rfl
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hz hs with rfl | rfl
     · exact ⟨v, 0, by rw [zPow_zero]⟩
     · exact ⟨v, 1, by rw [zPow_one]⟩
   · rintro ⟨v, ε, rfl⟩
-    exact mul_mem (mem_sup_left ((mem_ptA_iff he hb φ).2 ⟨v, rfl⟩)) (mem_sup_right (zPow_mem z ε))
+    exact mul_mem (Subgroup.mem_sup_left ((mem_ptA_iff he hb φ).2 ⟨v, rfl⟩)) (Subgroup.mem_sup_right (zPow_mem z ε))
 
 theorem range_ptHom : (ptHom he hb φ hzC hz).range = ptSub φ z hb e := by
   ext x

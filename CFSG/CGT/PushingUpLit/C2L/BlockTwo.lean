@@ -5,6 +5,10 @@ import CFSG.CGT.PushingUpLit.T2KSW.StrongEmb
 import CFSG.Timmesfeld.Bridge.RootSetsSyl
 import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderSuzukiBorel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.CGT.Timmesfeld75.L2Defs
 
 public section
 
@@ -35,7 +39,7 @@ theorem exists_mulEquiv_SL2_of_isTI {Y : Type} [Group Y] [Finite Y]
     rcases hcq P with hcyc | ⟨r, -, ⟨e⟩⟩
     · exact CFSG.Timmesfeld.Bridge.not_isCyclic_of_mul_self hexp hq hcyc
     · have : NeZero (2 ^ (r - 2)) := ⟨pow_ne_zero _ two_ne_zero⟩
-      exact CFSG.Timmesfeld.Bridge.not_quaternion_of_mul_self hexp e
+      exact not_quaternion_of_mul_self hexp e
   have hNtop : N = ⊤ := hgen N fun y hy => by
     obtain ⟨j, hj⟩ := hNodd
     have hpow : y ^ N.index ∈ N := Subgroup.pow_index_mem N y
@@ -59,7 +63,7 @@ theorem exists_mulEquiv_SL2_of_isTI {Y : Type} [Group Y] [Finite Y]
     have hdvd : orderOf y ∣ 2 ^ 1 := orderOf_dvd_of_pow_eq_one (by rw [pow_one, pow_two, hy])
     obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
     have hp : IsPGroup 2 (Subgroup.zpowers y) := IsPGroup.of_card (by rw [Nat.card_zpowers, hk])
-    obtain ⟨h, -, hh⟩ := CFSG.CGT.PushingUpLit.T2KSW.exists_mem_conj_mem_of_isSylowOf hPtop
+    obtain ⟨h, -, hh⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hPtop
       (le_top : Subgroup.zpowers y ≤ ⊤) hp
     have hyP : h⁻¹ * y * h ∈ (P : Subgroup Y) := hh y (Subgroup.mem_zpowers y)
     have hmM : h⁻¹ * m * h ∈ M := by simpa using hMn.conj_mem m hm h⁻¹
@@ -88,7 +92,7 @@ theorem exists_mulEquiv_SL2_of_isTI {Y : Type} [Group Y] [Finite Y]
     rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     rw [← map_mul, ← map_mul]
     congr 1
-    exact CFSG.Timmesfeld.Bridge.mul_comm_of_forall_mul_self hexp hx hy
+    exact comm_of_sq hexp hx hy
   have hmapM : (M.subgroupOf (⊤ : Subgroup Y)).map
       (Subgroup.topEquiv : (⊤ : Subgroup Y) ≃* Y).toMonoidHom = M := by
     ext x
@@ -105,7 +109,7 @@ theorem exists_mulEquiv_SL2_of_isTI {Y : Type} [Group Y] [Finite Y]
     · exfalso
       have e' : Y ⧸ M ≃* PSU3 2 f := eQ.symm.trans e
       have : Finite (PSU3 2 f) := Finite.of_surjective e' e'.surjective
-      refine CFSG.Timmesfeld.Bridge.false_of_fusionBenderBorel
+      refine T2KSW.false_of_fusionBenderBorel_of_abelian
         ((bender_psu3_borel_full f hf).map_mulEquiv e'.symm) ?_ (by norm_num)
         (hQp.toSylow hQi) hQcomm
       calc 2 = 2 ^ 1 := rfl
@@ -113,7 +117,7 @@ theorem exists_mulEquiv_SL2_of_isTI {Y : Type} [Group Y] [Finite Y]
     · exfalso
       have e' : Y ⧸ M ≃* Sz a := eQ.symm.trans e
       have : Finite (Sz a) := Finite.of_surjective e' e'.surjective
-      refine CFSG.Timmesfeld.Bridge.false_of_fusionBenderBorel
+      refine T2KSW.false_of_fusionBenderBorel_of_abelian
         ((bender_suzuki_borel_full a ha).map_mulEquiv e'.symm) ?_ le_rfl
         (hQp.toSylow hQi) hQcomm
       calc 2 = 2 ^ 1 := rfl
@@ -174,17 +178,6 @@ theorem exists_mulEquiv_SL2_of_isTI {Y : Type} [Group Y] [Finite Y]
   have hφ : (φ₀.trans (MulAut.conj g)).toMonoidHom =
       (MulAut.conj g).toMonoidHom.comp φ₀.toMonoidHom := MonoidHom.ext fun _ => rfl
   rw [hφ, ← Subgroup.map_map, hgU]
-
-private theorem utri_eq_upperUnipotent' (F : Type) [Field F] :
-    CFSG.CGT.Timmesfeld75.utri F = upperUnipotent F := by
-  ext g
-  rw [CFSG.CGT.Timmesfeld75.mem_utri_iff, mem_upperUnipotent_iff F]
-  have e : ∀ s : F, CFSG.CGT.Timmesfeld75.utriElt s = upperElt F s := fun s =>
-    CFSG.CGT.Timmesfeld75.sl2_ext (by simp [CFSG.CGT.Timmesfeld75.utriElt_apply_00, upperElt])
-      (by simp [CFSG.CGT.Timmesfeld75.utriElt_apply_01, upperElt])
-      (by simp [CFSG.CGT.Timmesfeld75.utriElt_apply_10, upperElt])
-      (by simp [CFSG.CGT.Timmesfeld75.utriElt_apply_11, upperElt])
-  simp only [e]
 
 theorem exists_normal_mulEquiv_SL2_of_isTI {X : Type} [Group X]
     [Finite X] (B : Sylow 2 X) {n : ℕ} (hn : 2 ≤ n) (hcard : Nat.card (B : Subgroup X) = 2 ^ n)
@@ -305,7 +298,7 @@ theorem exists_normal_mulEquiv_SL2_of_isTI {X : Type} [Group X]
   have hL2 : CFSG.CGT.Timmesfeld75.IsL2Pair ↥Y (PY : Subgroup ↥Y) (2 ^ n) := by
     refine ⟨GaloisField 2 n, inferInstance, inferInstance, inferInstance, φ,
       GaloisField.card 2 n (by omega), ?_⟩
-    rw [hPY, hφ', utri_eq_upperUnipotent']
+    rw [hPY, hφ', RankThree.GF2n.Tim77.utri_eq_upperUnipotent]
   have hPQ : PY ≠ Qg g := fun h => hg (hQeq g h.symm)
   have htop := hL2.sup_sylow_eq_top hPQ
   have h4 := congrArg (Subgroup.map Y.subtype) htop

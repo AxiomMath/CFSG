@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveRest
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrArith
 public import TauCeti.LinearAlgebra.Matrix.Cartan.Classical
 public import TauCeti.LinearAlgebra.IntegralLattice.RootLattice.TypeD.SimpleRoots
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -118,10 +119,10 @@ private theorem alg_unitGauge_ne_zero {K : Type*} [Field K] {ι : Type*} [Decida
   intro i
   induction hd : depth i using Nat.strong_induction_on generalizing i with
   | ind n ih =>
-    rw [alg_unitGauge.eq_1]
-    split
-    · exact one_ne_zero
-    · rename_i hi
+    by_cases hi : i = root
+    · rw [alg_unitGauge.eq_1, dite_eq_left hi]
+      exact one_ne_zero
+    · rw [alg_unitGauge_eq_of_ne_root P par root depth hdepth hi]
       have hine : i ≠ par i := by
         intro heq
         have h1 : depth (par i) < depth i := hdepth i hi
@@ -207,20 +208,6 @@ theorem exists_unit_gauge_of_tree {K : Type*} [Field K] {ι : Type*} [DecidableE
     · rw [h1]
       simpa using
         alg_unitGauge_inv_mul_of_par_symm A P par root depth hP1 hpar hdepth h1 hjr hpj
-
-private theorem alg_linearIndependent_of_det_ne_zero {K V Γ : Type*} [Field K] [AddCommGroup V]
-    [Module K V] [Fintype Γ] [DecidableEq Γ] (h : Γ → V) (α : Γ → Module.Dual K V)
-    (hdet : (Matrix.of fun i j => α i (h j)).det ≠ 0) : LinearIndependent K h := by
-  rw [Fintype.linearIndependent_iff]
-  intro g hg
-  have hv : Matrix.mulVec (Matrix.of fun i j => α i (h j)) g = 0 := by
-    ext i
-    have hi := congrArg (α i) hg
-    simp only [map_sum, map_smul, smul_eq_mul, map_zero] at hi
-    simp only [Matrix.mulVec, dotProduct, Matrix.of_apply, Pi.zero_apply]
-    rw [← hi]
-    exact Finset.sum_congr rfl fun j _ => mul_comm _ _
-  exact fun i => congrFun (Matrix.eq_zero_of_mulVec_eq_zero hdet hv) i
 
 theorem le_finrank_add_one_of_cartanA {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     [Module.Finite (ZMod p) V] {r : ℕ} (h : Fin r → V) (α : Fin r → Module.Dual (ZMod p) V)

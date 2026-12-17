@@ -6,7 +6,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsEightPre
 public import CFSG.GroupTheory.PGroup.ExistsNeOneCommute
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
-public import TauCeti.GroupTheory.ExponentPrime
+public import TauCeti.GroupTheory.ExponentPrime.Basic
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -73,7 +74,7 @@ theorem mem_uniqueSet_of_le_barPreimage' (c : Ctx23L D Ch) (h1930 : H1930 D)
       rw [← h6 h1930 c]
       exact hqsig
     exact mem_uniqueSet_of_isStronglyPEmbedded hq (hsp q hq1)
-      (hXP.trans (uc22p21c_barPreimage_le D.M Dbar)) hXne hXq
+      (hXP.trans (PartTwo.s13_barPreimage_le D.M Dbar)) hXne hXq
   · obtain ⟨p, hp⟩ := hsig
     exact mem_uniqueSet_of_le_barPreimage c h1930 h71 hp hq hq2 hqsig hDn hDq hDnc hDexp
       hDcl hXne hXq hXP
@@ -183,7 +184,7 @@ theorem pCore_inf_centralizer_bar_eq_bot_of_inverted (c : Ctx23L D Ch)
     exists_mem_pCore_pow_eq_prime_of_commute hp hx.1 hx1 hxb
   obtain ⟨X, hXne, hXq, hXd, hXP⟩ :=
     exists_qSubgroup_le_barPreimage_of_commute hdM hd hp hp2 hyne hypow hyb hyP
-  have hXM : X ≤ D.M := hXP.trans (uc22p21c_barPreimage_le D.M _)
+  have hXM : X ≤ D.M := hXP.trans (PartTwo.s13_barPreimage_le D.M _)
   have hXU : X ∈ uniqueSet D.M :=
     mem_uniqueSet_of_isStronglyPEmbedded hp (hsp p hp1) hXM hXne hXq
   exact not_mem_uniqueSet_of_inverted D hZM hdM hd hdZ ht hp hXq hXd hXU

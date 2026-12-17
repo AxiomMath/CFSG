@@ -4,26 +4,15 @@ public import Certificates.Data.Kernel.SporSch.IntLines
 public import CFSG.Certificates.Kernel.LocalQTCovTParse
 import CFSG.Certificates.Kernel.Common.StrSplit
 import CFSG.Certificates.Kernel.YModel.TextSound
+import CFSG.Init.Data.String.Bootstrap
+import CFSG.Init.Data.String.Defs
+import CFSG.Init.Data.String.Search
 
 public section
 
 namespace CFSG.KC.IntLines
 
 open CFSG.KC.LQT.Cov
-
-theorem toInt?_nil : (String.ofList []).toInt? = none := by
-  rw [String.toInt?_eq_none_iff]
-  apply Bool.eq_false_iff.2
-  intro h
-  rw [String.isInt_iff] at h
-  rcases h with h | ⟨t, ht, -⟩
-  · rw [String.isNat_iff] at h
-    exact h.1 rfl
-  · have e := congrArg String.length ht
-    have h1 : ("-" : String).length = 1 := by decide
-    have h0 : (String.ofList []).length = 0 := by decide
-    simp only [String.length_append, h1, h0] at e
-    omega
 
 theorem intsSK_sound : ∀ (ts : List (List Char)) (xs : List Int), intsSK ts = some xs →
     ts.filterMap (fun t => (String.ofList t).toInt?) = xs
@@ -49,21 +38,21 @@ theorem intsSK_sound : ∀ (ts : List (List Char)) (xs : List Int), intsSK ts = 
 theorem line_parse {l : List Char} {xs : List Int} (h : intsSK (tokK l) = some xs) :
     ((String.ofList l).splitOn " ").filterMap String.toInt? = xs ∧ lineInts l = xs := by
   refine ⟨?_, ?_⟩
-  · rw [CFSG.KC.LQT.Cov.Parse.sp_eq, CFSG.KC.Str.splitOn_ofList, List.filterMap_map,
+  · rw [space_eq, CFSG.KC.Str.splitOn_ofList, List.filterMap_map,
       ← CFSG.KC.LQT.Cov.Parse.tokK_eq]
     exact intsSK_sound _ xs h
   · unfold lineInts
     rw [h]
 
 theorem nonEmpty_eq (l : List Char) : (!(String.ofList l).isEmpty) = nonEmpty l := by
-  rw [CFSG.KC.YModel.TextSem.isEmpty_ofList]
+  rw [ofList_isEmpty]
   cases l <;> rfl
 
 theorem lines_parse {α : Type} {cs : List Char} (h : textOK cs = true) (f : List Int → α) :
     (((String.ofList cs).splitOn "\n").filter (fun s => !s.isEmpty)).map
         (fun s => f ((s.splitOn " ").filterMap String.toInt?)) =
       (linesNE cs).map (fun l => f (lineInts l)) := by
-  rw [CFSG.KC.LQT.Cov.Parse.nl_eq, CFSG.KC.Str.splitOn_ofList, ← CFSG.KC.LQT.Cov.Parse.linesK_eq,
+  rw [nl_eq, CFSG.KC.Str.splitOn_ofList, ← CFSG.KC.LQT.Cov.Parse.linesK_eq,
     List.filter_map, List.map_map]
   have e : ((fun s : String => !s.isEmpty) ∘ String.ofList) = nonEmpty := funext nonEmpty_eq
   rw [e]

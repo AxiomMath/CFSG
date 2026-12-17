@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB44Loc
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB44Qmax
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB44Root
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB44Weyl
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -30,29 +34,11 @@ theorem nonempty_centerQuotient_equiv {K L : Type*} [Group K] [Group L]
       obtain ⟨y, rfl⟩ := hψ l
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hx y]
     · intro hx
-      refine mem_center_of_commutator_mem_center hK fun y => hker ?_
+      refine mem_center_of_commutator_mem_center_of_perfect hK fun y => hker ?_
       rw [MonoidHom.mem_ker, map_commutatorElement]
       exact commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp hx (ψ y)).symm
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hcenter).trans
     (QuotientGroup.quotientKerEquivOfSurjective _ ((QuotientGroup.mk'_surjective _).comp hψ))⟩
-
-theorem commutator_self_eq_of_commutator_eq_top {G : Type*} [Group G] {A : Subgroup G}
-    (h : commutator ↥A = ⊤) : ⁅A, A⁆ = A := by
-  have h1 : ⁅(⊤ : Subgroup ↥A), (⊤ : Subgroup ↥A)⁆ = ⊤ := by
-    rw [← commutator_def]; exact h
-  have h2 := congrArg (Subgroup.map A.subtype) h1
-  rw [Subgroup.map_commutator] at h2
-  have h3 : (⊤ : Subgroup ↥A).map A.subtype = A := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rwa [h3] at h2
-
-theorem commutator_top_of_perfect {G : Type*} [Group G] {H : Subgroup G} (h : ⁅H, H⁆ = H) :
-    ⁅(⊤ : Subgroup ↥H), (⊤ : Subgroup ↥H)⁆ = ⊤ := by
-  apply Subgroup.map_injective H.subtype_injective
-  rw [Subgroup.map_commutator]
-  have h3 : (⊤ : Subgroup ↥H).map H.subtype = H := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rw [h3, h]
 
 end Generic
 
@@ -185,10 +171,10 @@ theorem CommonSylow.model_of_comm (h : Hyp G A) (hZ₁ : c₁.OddCoreCentral)
     refine Subgroup.commutator_le.mpr fun x hx y hy => ?_
     have hcz : ∀ u ∈ δ.range, ∀ z ∈ A ⊓ centralizer (A : Set G), u * z = z * u :=
       fun u hu z hz => mem_centralizer_iff.mp hz.2 u (hDA hu)
-    obtain ⟨d₁, hd₁, z₁, hz₁, rfl⟩ := mem_sup_of_forall_comm (O := δ.range)
-      (E := A ⊓ centralizer (A : Set G)) hcz (sup_le_sup_right hVσ _ (W.gen hx))
-    obtain ⟨d₂, hd₂, z₂, hz₂, rfl⟩ := mem_sup_of_forall_comm (O := δ.range)
-      (E := A ⊓ centralizer (A : Set G)) hcz (sup_le_sup_right hVσ _ (W.gen hy))
+    obtain ⟨d₁, hd₁, z₁, hz₁, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := δ.range)
+      (C := A ⊓ centralizer (A : Set G)) hcz (sup_le_sup_right hVσ _ (W.gen hx))
+    obtain ⟨d₂, hd₂, z₂, hz₂, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := δ.range)
+      (C := A ⊓ centralizer (A : Set G)) hcz (sup_le_sup_right hVσ _ (W.gen hy))
     have hz₁₂ : ⁅z₁, z₂⁆ = 1 :=
       commutatorElement_eq_one_iff_mul_comm.mpr (mem_centralizer_iff.mp hz₁.2 z₂ hz₂.1).symm
     rw [commutator_mul_of_comm (hcz d₁ hd₁ z₁ hz₁).symm.symm.symm (hcz d₂ hd₂ z₁ hz₁).symm
@@ -219,9 +205,9 @@ theorem CommonSylow.model_of_comm (h : Hyp G A) (hZ₁ : c₁.OddCoreCentral)
     have hg := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm g.2
     exact Subtype.ext (mem_centralizer_iff.mp hg _ hxG₂).symm
   have hK : ⁅(⊤ : Subgroup ↥(M₁ ⊔ N₁)), (⊤ : Subgroup ↥(M₁ ⊔ N₁))⁆ = ⊤ :=
-    commutator_top_of_perfect (perfect_sup CS.F₁.perfect₁ CS.F₂.perfect₁)
+    top_perfect (perfect_sup CS.F₁.perfect₁ CS.F₂.perfect₁)
   obtain ⟨E⟩ := nonempty_centerQuotient_equiv hK δ' hsurj hker
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv E.symm h.model
+  exact LieModel.of_mulEquiv E.symm h.model
 
 end CS
 

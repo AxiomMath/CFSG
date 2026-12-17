@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec16.ResGapProofFiveAlg
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.Tactic.Polynomial.Basic
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -25,15 +27,11 @@ variable {U Φ : Subgroup G}
 theorem conjU_coe (g : G) (hg : g ∈ normalizer (U : Set G)) (u : ↥U) :
     ((conjU g hg u : ↥U) : G) = g * u * g⁻¹ := rfl
 
-theorem normal_subgroupOf (hΦU : Φ ≤ U) (hUΦ : U ≤ normalizer (Φ : Set G)) :
-    (Φ.subgroupOf U).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer hΦU).mpr hUΦ
-
 @[expose] noncomputable def conjQ (hΦU : Φ ≤ U) (hUΦ : U ≤ normalizer (Φ : Set G)) (g : G)
     (hgU : g ∈ normalizer (U : Set G)) (hgΦ : g ∈ normalizer (Φ : Set G)) :
-    haveI := normal_subgroupOf hΦU hUΦ
+    haveI := normal_subgroupOf_of_le_normalizer_set hΦU hUΦ
     ↥U ⧸ Φ.subgroupOf U →* ↥U ⧸ Φ.subgroupOf U :=
-  haveI := normal_subgroupOf hΦU hUΦ
+  haveI := normal_subgroupOf_of_le_normalizer_set hΦU hUΦ
   QuotientGroup.map (Φ.subgroupOf U) (Φ.subgroupOf U) (conjU g hgU) (by
     intro u hu
     rw [Subgroup.mem_comap, Subgroup.mem_subgroupOf, conjU_coe]
@@ -41,36 +39,22 @@ theorem normal_subgroupOf (hΦU : Φ ≤ U) (hUΦ : U ≤ normalizer (Φ : Set G
 
 theorem conjQ_mk (hΦU : Φ ≤ U) (hUΦ : U ≤ normalizer (Φ : Set G)) (g : G)
     (hgU : g ∈ normalizer (U : Set G)) (hgΦ : g ∈ normalizer (Φ : Set G)) (u : ↥U) :
-    haveI := normal_subgroupOf hΦU hUΦ
+    haveI := normal_subgroupOf_of_le_normalizer_set hΦU hUΦ
     conjQ hΦU hUΦ g hgU hgΦ (u : ↥U ⧸ Φ.subgroupOf U) =
       ((conjU g hgU u : ↥U) : ↥U ⧸ Φ.subgroupOf U) := by
-  have := normal_subgroupOf hΦU hUΦ
+  have := normal_subgroupOf_of_le_normalizer_set hΦU hUΦ
   exact QuotientGroup.map_mk _ _ _ _ _
 
 theorem mk_eq_mk_iff (hΦU : Φ ≤ U) (hUΦ : U ≤ normalizer (Φ : Set G)) (a b : ↥U) :
-    haveI := normal_subgroupOf hΦU hUΦ
+    haveI := normal_subgroupOf_of_le_normalizer_set hΦU hUΦ
     ((a : ↥U ⧸ Φ.subgroupOf U) = (b : ↥U ⧸ Φ.subgroupOf U)) ↔ (a : G)⁻¹ * b ∈ Φ := by
-  have := normal_subgroupOf hΦU hUΦ
+  have := normal_subgroupOf_of_le_normalizer_set hΦU hUΦ
   rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
   simp
 
 end Quot
 
 variable [Finite G]
-
-theorem mem_normalizer_of_conj_mem {K : Subgroup G} {g : G}
-    (h : ∀ k ∈ K, g * k * g⁻¹ ∈ K) : g ∈ normalizer (K : Set G) := by
-  rw [mem_normalizer_iff]
-  intro k
-  refine ⟨fun hk => h k hk, fun hk => ?_⟩
-  let f : K → K := fun a => ⟨g * a * g⁻¹, h a a.2⟩
-  have hf : Function.Injective f := fun a b hab => by
-    have h1 : g * (a : G) * g⁻¹ = g * b * g⁻¹ := congrArg Subtype.val hab
-    exact Subtype.ext (mul_left_cancel (mul_right_cancel h1))
-  obtain ⟨a, ha⟩ := (Finite.injective_iff_surjective.mp hf) ⟨g * k * g⁻¹, hk⟩
-  have h1 : g * (a : G) * g⁻¹ = g * k * g⁻¹ := congrArg Subtype.val ha
-  rw [← mul_left_cancel (mul_right_cancel h1)]
-  exact a.2
 
 theorem conj_mem_or {U Φ : Subgroup G} {x c : G} (hΦU : Φ ≤ U)
     (hUΦ : U ≤ normalizer (Φ : Set G)) (hcomm : ∀ a ∈ U, ∀ b ∈ U, ⁅a, b⁆ ∈ Φ)
@@ -84,7 +68,7 @@ theorem conj_mem_or {U Φ : Subgroup G} {x c : G} (hΦU : Φ ≤ U)
     (∀ u ∈ U, (c * u * c⁻¹)⁻¹ * ((x * u * x⁻¹) * (x⁻¹ * u * x)) ∈ Φ) ∨
       (∀ u ∈ U, (c * u * c⁻¹)⁻¹ * ((x ^ 2 * u * (x ^ 2)⁻¹) * ((x ^ 2)⁻¹ * u * x ^ 2)) ∈ Φ) := by
   classical
-  have hN := normal_subgroupOf hΦU hUΦ
+  have hN := normal_subgroupOf_of_le_normalizer_set hΦU hUΦ
   set N := Φ.subgroupOf U with hNdef
   have hQcomm : ∀ a b : ↥U ⧸ N, a * b = b * a := by
     intro a b
@@ -211,7 +195,7 @@ theorem conj_mem_or {U Φ : Subgroup G} {x c : G} (hΦU : Φ ≤ U)
           Additive.ofMul ((conjU g hgU u : ↥U) : ↥U ⧸ N) ∈ V) →
         g ∈ normalizer (VG : Set G) := by
       intro g hgU hg
-      refine mem_normalizer_of_conj_mem fun k hk => ?_
+      refine mem_normalizer_of_forall fun k hk => ?_
       have hkU : k ∈ U := hVGU hk
       have hkV := (hmemVG ⟨k, hkU⟩).mp hk
       exact (hmemVG (conjU g hgU ⟨k, hkU⟩)).mpr (hg ⟨k, hkU⟩ hkV)

@@ -42,7 +42,7 @@ theorem ggBstarNbrNormalInput_of_lBalance (hL : GGLBalanceInput) (hP : GGStdSubP
   intro G _ _ p B Bs x L D J hcfg y K hnbr
   obtain ⟨hI, hBs, hDJ⟩ := hcfg
   have hBsC : Bs ≤ Subgroup.centralizer (Bs : Set G) := fun b hb =>
-    Subgroup.mem_centralizer_iff.mpr fun c hc => mul_comm_of_isElemAbelian hBs.2.1 hc hb
+    Subgroup.mem_centralizer_iff.mpr fun c hc => Open.IsElemAbelian.comm hBs.2.1 hc hb
   exact (le_inf (le_normalizer_zpowers_of_le (hBs.1 hI.2.2.2.2.2.2.1.2.1) hBsC)
     (le_normalizer_zpowers_of_le (hBs.1 hnbr.1.2.1) hBsC)).trans
     (normalizer_inf_normalizer_le_of_ggNbr hL hI hDJ (hP G p B x L D J hI hDJ) (ha₀ G p B x L hI)

@@ -11,32 +11,6 @@ namespace TableBUF
 
 variable {K : Type} [Field K]
 
-theorem ringEquiv_apply_eq_of_pow_eq_one {p : ℕ} (hp : p.Prime) {φ : K ≃+* K} (hφ : φ ^ p = 1)
-    {ζ : K} (hζ : ζ ^ p = 1) : φ ζ = ζ := by
-  have := Fact.mk hp
-  have : NeZero p := ⟨hp.ne_zero⟩
-  by_cases h1 : ζ = 1
-  · rw [h1, map_one]
-  have hord : orderOf ζ = p := orderOf_eq_prime hζ h1
-  have hprim : IsPrimitiveRoot ζ p := hord ▸ IsPrimitiveRoot.orderOf ζ
-  obtain ⟨i, -, hi⟩ := hprim.eq_pow_of_pow_eq_one (ξ := φ ζ) (by rw [← map_pow, hζ, map_one])
-  have hk : ∀ k : ℕ, (φ ^ k) ζ = ζ ^ i ^ k := by
-    intro k
-    induction k with
-    | zero => rw [pow_zero, pow_zero, pow_one]; rfl
-    | succ k ih =>
-      rw [pow_succ', RingAut.mul_apply, ih, map_pow, ← hi, ← pow_mul, pow_succ', mul_comm]
-  have h2 : ζ ^ i ^ p = ζ ^ i := by
-    have h3 : ((i ^ p : ℕ) : ZMod p) = ((i : ℕ) : ZMod p) := by
-      push_cast
-      exact ZMod.pow_card _
-    have h4 : i ^ p % p = i % p := (ZMod.natCast_eq_natCast_iff' _ _ _).mp h3
-    rw [← pow_mod_orderOf ζ (i ^ p), ← pow_mod_orderOf ζ i, hord, h4]
-  have h4 := hk p
-  rw [hφ, h2] at h4
-  rw [← hi]
-  exact h4.symm
-
 @[expose] def partNorm (φ : K ≃+* K) (δ : K) (k : ℕ) : K :=
   ∏ i ∈ Finset.range k, (φ ^ i) δ
 

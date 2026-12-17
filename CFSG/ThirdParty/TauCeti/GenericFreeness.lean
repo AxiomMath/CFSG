@@ -171,58 +171,11 @@ section Reduced
 
 variable {R : Type*} (M : Type*) [CommRing R] [IsReduced R] [AddCommGroup M] [Module R M]
 
-/-- Over a reduced ring, every module is free at each minimal prime, where the localization of
-the ring is a field. -/
-theorem mem_freeLocus_of_mem_minimalPrimes {p : Ideal R} (hp : p ∈ minimalPrimes R) :
-    ⟨p, hp.1.1⟩ ∈ freeLocus R M := by
-  have := hp.1.1
-  have : Ring.KrullDimLE 0 (Localization.AtPrime p) := .of_isLocalization p hp _
-  let : Field (Localization.AtPrime p) := Ring.KrullDimLE.isField_of_isReduced.toField
-  exact Module.Free.of_divisionRing _ _
-
 end Reduced
 
 section Filtration
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-
-/-- A module is free at every prime at which all subquotients `N (j + 1) ⧸ N j` of an exhaustive
-increasing filtration `⊥ = N 0 ≤ N 1 ≤ ⋯` are free.
-
-No finiteness is assumed, so this applies to filtrations of modules that are not finitely
-generated over the base ring. -/
-theorem iInter_freeLocus_subquotient_subset_freeLocus (N : ℕ → Submodule R M)
-    (hN : Monotone N) (h0 : N 0 = ⊥) (htop : ⨆ j, N j = ⊤) :
-    ⋂ j, freeLocus R (N (j + 1) ⧸ (N j).submoduleOf (N (j + 1))) ⊆ freeLocus R M := by
-  intro p hp
-  rw [Set.mem_iInter] at hp
-  let S := p.asIdeal.primeCompl
-  let Rp := Localization.AtPrime p.asIdeal
-  let L : ℕ → Submodule Rp (LocalizedModule S M) := fun j ↦ (N j).localized S
-  have hL : Monotone L := fun _ _ hij ↦
-    (Submodule.localized'gi Rp S (LocalizedModule.mkLinearMap S M)).gc.monotone_l (hN hij)
-  refine CFSG.ThirdParty.TauCeti.Module.Free.of_filtration L hL (by simp [L, h0])
-    (by simp only [L]; rw [← Submodule.localized'_iSup, htop, Submodule.localized'_top])
-    fun j ↦ ?_
-  -- Localize the subquotient through the localization of `N (j + 1)`.
-  let g := (N (j + 1)).toLocalized' Rp S (LocalizedModule.mkLinearMap S M)
-  let W := (N j).submoduleOf (N (j + 1))
-  have hcoe (m : N (j + 1)) (s : S) :
-      ((IsLocalizedModule.mk' g m s : L (j + 1)) : LocalizedModule S M) =
-        IsLocalizedModule.mk' (LocalizedModule.mkLinearMap S M) (m : M) s := by
-    rw [eq_comm, IsLocalizedModule.mk'_eq_iff, ← Submodule.coe_smul_of_tower,
-      IsLocalizedModule.mk'_cancel', Submodule.toLocalized'_apply_coe]
-  have heq : W.localized' Rp S g = (L j).submoduleOf (L (j + 1)) := by
-    ext x
-    rw [Submodule.mem_localized']
-    constructor
-    · rintro ⟨m, hm, s, rfl⟩
-      exact ⟨m, hm, s, (hcoe m s).symm⟩
-    · rintro ⟨m, hm, s, hx⟩
-      exact ⟨⟨m, hN j.le_succ hm⟩, hm, s, Subtype.ext ((hcoe _ s).trans hx)⟩
-  have hfree : Module.Free Rp (L (j + 1) ⧸ W.localized' Rp S g) :=
-    (mem_freeLocus_of_isLocalization p Rp _ (W.toLocalizedQuotient' Rp S g)).mp (hp j)
-  exact Module.Free.of_equiv (Submodule.quotEquivOfEq _ _ heq)
 
 end Filtration
 
@@ -231,15 +184,6 @@ end Module
 namespace PrimeSpectrum
 
 variable {R : Type*} [CommSemiring R]
-
-/-- A subset of the prime spectrum containing every minimal prime is dense: every nonempty open
-set contains a minimal prime, namely a generization of any of its points. -/
-theorem dense_of_forall_mem_minimalPrimes {s : Set (PrimeSpectrum R)}
-    (hs : ∀ (p : Ideal R) (hp : p ∈ minimalPrimes R), ⟨p, hp.1.1⟩ ∈ s) : Dense s := by
-  refine dense_iff_inter_open.mpr fun U hU ⟨x, hx⟩ ↦ ?_
-  obtain ⟨q, hq, hqx⟩ := Ideal.exists_minimalPrimes_le (J := x.asIdeal) bot_le
-  have hspec : (⟨q, hq.1.1⟩ : PrimeSpectrum R) ⤳ x := (le_iff_specializes _ _).mp hqx
-  exact ⟨_, hspec.mem_open hU hx, hs q hq⟩
 
 end PrimeSpectrum
 
@@ -336,7 +280,7 @@ theorem freeLocus_mem_nhds_polynomial {R : Type uR} [CommRing R] [Algebra A R]
   have hU : U ∈ 𝓝 ⟨p, hp.1.1⟩ :=
     (isOpen_biInter_finset fun _ _ ↦ isOpen_interior).mem_nhds <| Set.mem_iInter₂.mpr
       fun j _ ↦ mem_interior_iff_mem_nhds.mpr (hR ((Fin t → R) ⧸ K j) p hp)
-  refine Filter.mem_of_superset hU (subset_trans ?_ (iInter_freeLocus_subquotient_subset_freeLocus
+  refine Filter.mem_of_superset hU (subset_trans ?_ (Module.iInter_freeLocus_subquotient_subset_freeLocus
     N (fun _ _ hij ↦ hFmono hij) (by simp [N, hF0]) ?_))
   · intro q hq
     rw [Set.mem_iInter]
@@ -373,49 +317,6 @@ theorem freeLocus_mem_nhds_of_surjective {R S : Type*} [CommRing R] [CommRing S]
   have : Module.Finite R M := Module.Finite.trans S M
   exact hR M p hp
 
-/-- **Generic freeness.** Let `A` be a reduced Noetherian ring, `B` a finitely generated
-`A`-algebra and `M` a finite `B`-module. Then `M` is free over `A` on a neighbourhood of every
-minimal prime of `A`.
-
-For a Noetherian domain `A` this means that there is a nonzero `a : A` such that `M_q` is free
-over `A_q` for every prime `q` not containing `a`. -/
-theorem freeLocus_mem_nhds_of_mem_minimalPrimes [IsNoetherianRing A] [IsReduced A]
-    {B : Type*} [CommRing B] [Algebra A B] [Algebra.FiniteType A B]
-    (M : Type uM) [AddCommGroup M] [Module A M] [Module B M] [IsScalarTower A B M]
-    [Module.Finite B M] {p : Ideal A} (hp : p ∈ minimalPrimes A) :
-    freeLocus A M ∈ 𝓝 ⟨p, hp.1.1⟩ := by
-  -- Finite modules over polynomial rings in finitely many variables.
-  have key (n : ℕ) : ∀ (N : Type uA) [AddCommGroup N] [Module (MvPolynomial (Fin n) A) N]
-      [Module A N] [IsScalarTower A (MvPolynomial (Fin n) A) N]
-      [Module.Finite (MvPolynomial (Fin n) A) N] (p : Ideal A) (hp : p ∈ minimalPrimes A),
-      freeLocus A N ∈ 𝓝 ⟨p, hp.1.1⟩ := by
-    induction n with
-    | zero =>
-      intro N _ _ _ _ _ p hp
-      have : Module.Finite A (MvPolynomial (Fin 0) A) :=
-        Module.Finite.equiv (MvPolynomial.isEmptyAlgEquiv A (Fin 0)).symm.toLinearEquiv
-      have : Module.Finite A N := Module.Finite.trans (MvPolynomial (Fin 0) A) N
-      have : FinitePresentation A N := Module.finitePresentation_of_finite A N
-      exact isOpen_freeLocus.mem_nhds (mem_freeLocus_of_mem_minimalPrimes N hp)
-    | succ n ih =>
-      exact freeLocus_mem_nhds_of_surjective (MvPolynomial.finSuccEquiv A n).symm.toAlgHom
-        (MvPolynomial.finSuccEquiv A n).symm.surjective (freeLocus_mem_nhds_polynomial ih)
-  obtain ⟨n, f, hf⟩ := Algebra.FiniteType.iff_quotient_mvPolynomial''.mp ‹Algebra.FiniteType A B›
-  refine freeLocus_mem_nhds_of_surjective (aevalTower f 0) (fun b ↦ ?_)
-    (freeLocus_mem_nhds_polynomial (key n)) M p hp
-  obtain ⟨q, rfl⟩ := hf b
-  exact ⟨C q, aevalTower_C _ _ _⟩
-
-/-- **Generic freeness.** Let `A` be a reduced Noetherian ring, `B` a finitely generated
-`A`-algebra and `M` a finite `B`-module. Then `M` is free over `A` on a dense open subset of
-`Spec A`. -/
-theorem dense_interior_freeLocus_of_finiteType [IsNoetherianRing A] [IsReduced A]
-    {B : Type*} [CommRing B] [Algebra A B] [Algebra.FiniteType A B]
-    (M : Type uM) [AddCommGroup M] [Module A M] [Module B M] [IsScalarTower A B M]
-    [Module.Finite B M] : Dense (interior (freeLocus A M)) :=
-  CFSG.ThirdParty.TauCeti.PrimeSpectrum.dense_of_forall_mem_minimalPrimes fun _ hp ↦
-    mem_interior_iff_mem_nhds.mpr (freeLocus_mem_nhds_of_mem_minimalPrimes (B := B) M hp)
-
 end Module
 
 attribute [local instance] RingHom.ker_isPrime
@@ -425,45 +326,6 @@ namespace CommHopfAlgCat
 universe u v
 
 variable {k : Type u} [Field k] {H K : _root_.CommHopfAlgCat.{v} k}
-
-/-- A dominant homomorphism from a finite-type affine group to a reduced finite-type affine
-group over an algebraically closed field is faithfully flat. The source may be nonreduced, and
-the homomorphism need not be finite. -/
-theorem faithfullyFlat_of_dominant [IsAlgClosed k] [Algebra.FiniteType k H] [IsReduced H]
-    [Algebra.FiniteType k K] (f : H ⟶ K)
-    (hdom : DenseRange (PrimeSpectrum.comap f.hom.toAlgHom.toRingHom)) :
-    f.hom.toAlgHom.toRingHom.FaithfullyFlat := by
-  let := f.hom.toAlgHom.toAlgebra
-  have : IsScalarTower k H K := .of_algebraMap_eq fun x ↦ (f.hom.toAlgHom.commutes x).symm
-  have : Algebra.FiniteType H K := .of_restrictScalars_finiteType k H K
-  have : IsNoetherianRing H := Algebra.FiniteType.isNoetherianRing k H
-  have : Nontrivial H := (Bialgebra.counitAlgHom k H).toRingHom.domain_nontrivial
-  have hd := hdom.comp (TauCeti.denseRange_kernelPoint (k := k) (A := K))
-    (PrimeSpectrum.continuous_comap f.hom.toAlgHom.toRingHom)
-  -- Generic freeness gives a dense open set over which `K` is free; dominance and density of
-  -- rational points give a rational point of the source lying over it.
-  obtain ⟨g, hg⟩ := hd.exists_mem_open isOpen_interior
-    (CFSG.ThirdParty.TauCeti.Module.dense_interior_freeLocus_of_finiteType
-      (A := H) (B := K) K).nonempty
-  have := (AlgHom.kernelPoint g).isPrime
-  have hlocal : Module.Flat H
-      (Localization.AtPrime (AlgHom.kernelPoint g).asIdeal) :=
-    PrimeSpectrum.flat_localization_of_comap_mem_freeLocus (AlgHom.kernelPoint g)
-      (interior_subset hg)
-  have hflat : f.hom.toAlgHom.toRingHom.Flat := by
-    apply (TauCeti.CommHopfAlgCat.flat_iff_flat_localization_augmentation f).mpr
-    apply (TauCeti.CommHopfAlgCat.flat_localization_kernel_iff f (toConv g)).mp
-    rw [← RingHom.algebraMap_toAlgebra f.hom.toAlgHom.toRingHom,
-      ← IsScalarTower.algebraMap_eq H K, RingHom.flat_algebraMap_iff]
-    -- Transport the prime together with its primality proof, so localization instances agree.
-    have hp : (AlgHom.kernelPoint g : PrimeSpectrum K) =
-        ⟨RingHom.ker g.toRingHom, RingHom.ker_isPrime _⟩ :=
-      PrimeSpectrum.ext (AlgHom.kernelPoint_asIdeal g)
-    exact (congrArg (fun p : PrimeSpectrum K ↦
-      Module.Flat H (Localization.AtPrime p.asIdeal)) hp).mp hlocal
-  have hinj : Function.Injective f.hom :=
-    (RingHom.denseRange_comap_iff_injective _).mp hdom
-  exact (TauCeti.CommHopfAlgCat.faithfullyFlat_iff_flat_of_injective f hinj).mpr hflat
 
 end CommHopfAlgCat
 

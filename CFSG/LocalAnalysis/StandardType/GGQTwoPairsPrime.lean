@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoAbsorbPrime
 public import CFSG.LocalAnalysis.StandardType.GGQTwoPairsLK
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,25 +18,7 @@ private theorem ggQ2nP_automizer_ne_bot {G : Type} [Group G] {Bs J : Subgroup G}
   rw [hbot, Subgroup.card_bot] at hCav
   exact absurd hCav (by norm_num)
 
-private theorem ggQ2nP_conjAut_conj_apply {G : Type} [Group G] {Bs : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (Bs : Set G)) (t : MulAut ↥Bs) (b : ↥Bs) :
-    (((ggConjAut Bs hg * t * (ggConjAut Bs hg)⁻¹) b : ↥Bs) : G) =
-      g * (t ⟨g⁻¹ * b * g, ((ggConjAut Bs hg)⁻¹ b).2⟩ : G) * g⁻¹ := by
-  rw [MulAut.mul_apply, MulAut.mul_apply, ggConjAut_apply]
-  rfl
-
-private theorem ggQ2nP_mem_ggInduced_map_conj {G : Type} [Group G] {Bs X : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (Bs : Set G)) {t : MulAut ↥Bs} (ht : t ∈ ggInduced X Bs) :
-    ggConjAut Bs hg * t * (ggConjAut Bs hg)⁻¹ ∈
-      ggInduced (X.map (MulAut.conj g).toMonoidHom) Bs := by
-  obtain ⟨k, hkX, hkN, hk⟩ := ht
-  refine ⟨g * k * g⁻¹, ⟨k, hkX, rfl⟩, ?_, fun b => ?_⟩
-  · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hkN) (Subgroup.inv_mem _ hg)
-  · rw [ggQ2nP_conjAut_conj_apply hg, hk]
-    simp only
-    group
-
-private theorem ggQ2nP_commutator_conj_iff_aux {G : Type} [Group G] [Finite G] (p : ℕ)
+public theorem ggQ2nP_commutator_conj_iff_aux {G : Type} [Group G] [Finite G] (p : ℕ)
     (X : Subgroup G) (g b : G) :
     (⁅X.map (MulAut.conj g).toMonoidHom, Subgroup.zpowers b⁆ : Subgroup G) ≤
         LargeEvenPPrimeCoreOf p (X.map (MulAut.conj g).toMonoidHom) ↔
@@ -50,43 +33,6 @@ private theorem ggQ2nP_commutator_conj_iff_aux {G : Type} [Group G] [Finite G] (
     group
   rw [heq, largeEvenPPrimeCoreOf_map_conj]
   exact map_conj_le_map_conj_iff g
-
-private theorem ggQ2nP_commutator_zpowers_le {G : Type} [Group G] {X P : Subgroup G} {c : G}
-    (hcP : c ∈ Subgroup.normalizer (P : Set G))
-    (h : ∀ x ∈ X, ⁅x, c⁆ ∈ P) :
-    ⁅X, Subgroup.zpowers c⁆ ≤ P := by
-  rw [Subgroup.commutator_le]
-  intro x hx z hz
-  have hT : ∀ z ∈ Subgroup.zpowers c, ⁅x, z⁆ ∈ P := by
-    let T : Subgroup G :=
-      { carrier := {z : G | z ∈ Subgroup.normalizer (P : Set G) ∧ ⁅x, z⁆ ∈ P}
-        one_mem' := ⟨Subgroup.one_mem _, by simp⟩
-        mul_mem' := by
-          intro y z hy hz
-          obtain ⟨hyN, hyP⟩ := hy
-          obtain ⟨hzN, hzP⟩ := hz
-          refine ⟨Subgroup.mul_mem _ hyN hzN, ?_⟩
-          have h1 : ⁅x, y * z⁆ = ⁅x, y⁆ * (y * ⁅x, z⁆ * y⁻¹) := by
-            rw [commutatorElement_def, commutatorElement_def]
-            group
-          rw [h1]
-          exact P.mul_mem hyP ((Subgroup.mem_normalizer_iff.mp hyN _).mp hzP)
-        inv_mem' := by
-          intro y hy
-          obtain ⟨hyN, hyP⟩ := hy
-          refine ⟨Subgroup.inv_mem _ hyN, ?_⟩
-          have h1 : ⁅x, y⁻¹⁆ = y⁻¹ * ⁅x, y⁆⁻¹ * y := by
-            rw [commutatorElement_def, commutatorElement_def]
-            group
-          have h2 : y⁻¹ * ⁅x, y⁆ * y ∈ P := by
-            have h3 := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hyN) _).mp hyP
-            simpa only [inv_inv] using h3
-          rw [h1]
-          simpa only [mul_inv_rev, inv_inv, mul_assoc] using Subgroup.inv_mem _ h2 }
-    have hcT : c ∈ T := ⟨hcP, h x hx⟩
-    intro z hz
-    exact (Subgroup.zpowers_le.mpr hcT hz).2
-  exact hT z hz
 
 private theorem ggQ2nP_nbr_basic {G : Type} [Group G] [Finite G] (hLB : GGLBalanceInput)
     (hP : GGStdSubPrimeInput) {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
@@ -103,7 +49,7 @@ private theorem ggQ2nP_nbr_basic {G : Type} [Group G] [Finite G] (hLB : GGLBalan
   have hJq : CFSG.Assembly.IsQuasisimple ↥J := hStdSub.1.2.2.2.2.2.1.2.2
   have hJJ : ⁅J, J⁆ = J := commutator_self_eq_of_isQuasisimple hJq
   have hBsL : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hIDAll.1
+    ggInnerDiagOn_le_normalizer hIDAll.1
   have hcomm : ∀ a ∈ Bs, ∀ b ∈ Bs, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hBsabel.1.is_comm.comm (⟨a, ha⟩ : ↥Bs) ⟨b, hb⟩)
   have hBsJ : Bs ≤ Subgroup.normalizer (J : Set G) :=
@@ -121,7 +67,7 @@ private theorem ggQ2nP_nbr_basic {G : Type} [Group G] [Finite G] (hLB : GGLBalan
     GGDichotomy.le_normalizer_of_pComponent hBsy hKpc hJK hJJ hpJ hBsJ
   exact ⟨hyBs, hy1, hKpc, hBsK⟩
 
-private theorem ggQ2nP_nbr_Z_aux {G : Type} [Group G] [Finite G] (hLB : GGLBalanceInput)
+public theorem ggQ2nP_nbr_Z_aux {G : Type} [Group G] [Finite G] (hLB : GGLBalanceInput)
     (hP : GGStdSubPrimeInput) {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
     (hHyp : GGCorFiveTwentyHyp p B Bs x L D J) {y : G} {K : Subgroup G}
     (hnbr : GGNbr p B x D J y K) :
@@ -226,7 +172,7 @@ theorem ggStdPair'_nbr {G : Type} [Group G] [Finite G] (hLB : GGLBalanceInput)
     intro c
     constructor
     · intro hc
-      exact ⟨hc.1, ggQ2nP_commutator_zpowers_le
+      exact ⟨hc.1, ggQ2x_commutator_zpowers_le
         (mem_normalizer_largeEvenPPrimeCoreOf (hBsK hc.1)) hc.2⟩
     · rintro ⟨hcBs, hcomm⟩
       exact ⟨hcBs, fun x hx => (Subgroup.commutator_le.mp hcomm) x hx c (Subgroup.mem_zpowers c)⟩
@@ -294,13 +240,6 @@ theorem ggStdPair'_nbr {G : Type} [Group G] [Finite G] (hLB : GGLBalanceInput)
       exact ⟨g, hJK hgJ, hgN, hgφ⟩
   exact ⟨hyBs, hy1, hKpc, hBsK, hgoal, hCav.trans (Subgroup.card_dvd_of_le hmono)⟩
 
-theorem ggStdPair'_nbr_Z {G : Type} [Group G] [Finite G] (hLB : GGLBalanceInput)
-    (hP : GGStdSubPrimeInput) {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
-    (hHyp : GGCorFiveTwentyHyp p B Bs x L D J) {y : G} {K : Subgroup G}
-    (hnbr : GGNbr p B x D J y K) :
-    ∀ b ∈ B, ⁅K, Subgroup.zpowers b⁆ ≤ LargeEvenPPrimeCoreOf p K → b ∈ Subgroup.zpowers y :=
-  ggQ2nP_nbr_Z_aux hLB hP hHyp hnbr
-
 theorem ggStdPair'_conj {G : Type} [Group G] [Finite G] {p : ℕ} {Bs X : Subgroup G} {w g : G}
     (hg : g ∈ Subgroup.normalizer (Bs : Set G)) (h : GGStdPair' p Bs w X) :
     GGStdPair' p Bs (g * w * g⁻¹) (X.map (MulAut.conj g).toMonoidHom) := by
@@ -317,13 +256,13 @@ theorem ggStdPair'_conj {G : Type} [Group G] [Finite G] {p : ℕ} {Bs X : Subgro
   · rw [← CFSG.LocalAnalysis.ComponentInitial.map_conj_centralizer_singleton g w]
     exact largeEvenPComponent_map_conj' h.2.2.1 g
   · intro b hb
-    rw [mem_normalizer_iff_map_conj]
+    rw [sz32b_mem_normalizer_iff_map]
     have hbg : g⁻¹ * b * g ∈ Bs := by
       have hm := Subgroup.mem_map_of_mem (MulAut.conj g⁻¹).toMonoidHom hb
       rw [map_conj_eq_of_mem_normalizer (Subgroup.inv_mem _ hg)] at hm
       simpa [MulAut.conj_apply] using hm
-    rw [map_conj_map_conj]
-    rw [show b * g = g * (g⁻¹ * b * g) by group, ← map_conj_map_conj,
+    rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
+    rw [show b * g = g * (g⁻¹ * b * g) by group, ← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj,
       map_conj_eq_of_mem_normalizer (h.2.2.2.1 hbg)]
   · let e : ↥Bs ≃ ↥Bs := ggConjAut Bs (Subgroup.inv_mem _ hg)
     have he : ∀ b : ↥Bs, ((e b : ↥Bs) : G) = g⁻¹ * b * g := by
@@ -350,7 +289,7 @@ theorem ggStdPair'_conj {G : Type} [Group G] [Finite G] {p : ℕ} {Bs X : Subgro
         ggAutomizer (X.map (MulAut.conj g).toMonoidHom) Bs := by
       rw [ggAutomizer_eq X Bs, ggAutomizer_eq (X.map (MulAut.conj g).toMonoidHom) Bs]
       rintro _ ⟨t, ht, rfl⟩
-      exact ggQ2nP_mem_ggInduced_map_conj hg ht
+      exact ggQ2x_mem_ggInduced_map_conj hg ht
     have hdvd : Nat.card ↥(ggAutomizer X Bs) ∣
         Nat.card ↥(ggAutomizer (X.map (MulAut.conj g).toMonoidHom) Bs) := by
       calc Nat.card ↥(ggAutomizer X Bs)
@@ -360,13 +299,6 @@ theorem ggStdPair'_conj {G : Type} [Group G] [Finite G] {p : ℕ} {Bs X : Subgro
         _ ∣ Nat.card ↥(ggAutomizer (X.map (MulAut.conj g).toMonoidHom) Bs) :=
             Subgroup.card_dvd_of_le hle
     exact h.2.2.2.2.2.trans hdvd
-
-theorem ggStdPair'_commutator_conj_iff {G : Type} [Group G] [Finite G] (p : ℕ) (X : Subgroup G)
-    (g b : G) :
-    ⁅X.map (MulAut.conj g).toMonoidHom, Subgroup.zpowers b⁆ ≤
-        LargeEvenPPrimeCoreOf p (X.map (MulAut.conj g).toMonoidHom) ↔
-      ⁅X, Subgroup.zpowers (g⁻¹ * b * g)⁆ ≤ LargeEvenPPrimeCoreOf p X := by
-  exact ggQ2nP_commutator_conj_iff_aux p X g b
 
 theorem ggStdPair'_unique {G : Type} [Group G] [Finite G] (hLB : GGLBalanceInput) {p : ℕ}
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}

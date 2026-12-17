@@ -89,9 +89,6 @@ theorem irreducible_of_conj (g : OLq) (x : L2)
     have : w ∈ U.comap (trW g x) := by rw [h]; trivial
     exact this
 
-theorem kOp_injective (g : OLq) : Function.Injective (kOp g) := fun a b h => by
-  rw [← kOp_inv_apply g a, h, kOp_inv_apply]
-
 theorem trW_injective (g : OLq) (x : L2) : Function.Injective (trW g x) := by
   rw [← LinearMap.ker_eq_bot, eq_bot_iff]
   intro w hw

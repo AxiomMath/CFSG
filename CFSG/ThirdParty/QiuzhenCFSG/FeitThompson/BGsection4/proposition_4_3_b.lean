@@ -91,7 +91,7 @@ private theorem CFSG.pth_mul_eq_mul_pows_of_derived_le_omega₁
         have hpascal : Nat.choose (p + 1) 3 = Nat.choose p 2 + Nat.choose p 3 := by
           simpa [Nat.add_comm] using Nat.choose_succ_succ p 2
         rw [hpascal]
-        exact dvd_add (prime_dvd_choose_two (p := p) hpodd) hpdvd_choose3
+        exact dvd_add (CFSG.proposition_3_9_prime_dvd_choose_two (p := p) hpodd) hpdvd_choose3
       have hdu_choose : du ^ Nat.choose (p + 1) 3 = 1 := by
         rcases hpdvd_chooseSucc3 with ⟨k, hk⟩
         calc

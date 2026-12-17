@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Wong77.ModFacts
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM23
+import Certificates.Kernel.SporSch.Mathieu.M23Facts
 
 public section
 
@@ -39,7 +40,7 @@ theorem orderOf_rep1 : orderOf rep1 = 2 := by
 theorem m23_involution_conj :
     ∀ u : Carrier .M23, orderOf u = 2 → ∃ c : Carrier .M23, u = c * rep1 * c⁻¹ := by
   have hn : (23 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨hok, -, -⟩ := m23_oddcore_cover
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M23OC.cover
   rw [m23InvReps_eq] at hok
   have hA : m23PermA ∈ m23Certificate.originalSubgroup := m23_gens_mem _ (by simp)
   have hB : m23PermB ∈ m23Certificate.originalSubgroup := m23_gens_mem _ (by simp)

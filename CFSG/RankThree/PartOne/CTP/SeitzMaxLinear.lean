@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.CTP.SeitzMaxAbstract
 public import CFSG.RankThree.PartOne.CTP.SeitzLinearOuter
 public import CFSG.RankThree.PartOne.KC.LinearPrimeSubfieldFixedGroup
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -95,7 +96,7 @@ theorem eq_one_of_central_range (hn3 : 3 ≤ n) (k : Subfield K) {x : projective
     apply hinj
     rw [map_mul, map_mul]
     exact (hc _ ⟨g, rfl⟩).symm
-  rw [CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot hn3, Subgroup.mem_bot] at hz
+  rw [SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' hn3, Subgroup.mem_bot] at hz
   rw [hz, map_one]
 
 end Fixed

@@ -12,26 +12,6 @@ namespace O1218Proof
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isTwoLocal_normalizer_pCoreOf {H : Subgroup G} (h : pCoreOf 2 H ≠ ⊥) :
-    IsTwoLocal (Subgroup.normalizer (pCoreOf 2 H : Set G)) ∧
-      H ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) := by
-  refine ⟨⟨pCoreOf 2 H, h, (CFSG.pCore_isPGroup (p := 2) (G := ↥H)).map H.subtype, rfl⟩, ?_⟩
-  have hN : ((pCoreOf 2 H).subgroupOf H).Normal := by
-    have : (pCoreOf 2 H).subgroupOf H = CFSG.pCore 2 H :=
-      Subgroup.comap_map_eq_self_of_injective H.subtype_injective _
-    rw [this]
-    exact CFSG.pCore_normal (p := 2) (G := ↥H)
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.map_subtype_le _)).mp hN
-
-theorem exists_maxTwoLocal_ge {H : Subgroup G} (hH : IsTwoLocal H) :
-    ∃ N : Subgroup G, rankThreeIsMaxTwoLocal N ∧ H ≤ N := by
-  classical
-  obtain ⟨M, ⟨hM, hHM⟩, hmax⟩ := Set.exists_max_image {K : Subgroup G | IsTwoLocal K ∧ H ≤ K}
-    (fun K => Nat.card K) (Set.toFinite _) ⟨H, hH, le_rfl⟩
-  exact ⟨M, ⟨hM, fun K hK hMK =>
-    (Subgroup.eq_of_le_of_card_ge hMK (hmax K ⟨hK, hHM.trans hMK⟩)).symm⟩, hHM⟩
-
 theorem le_of_isTwoLocal_of_mem_sigmaA (hS : Standing G) (hUC : rankThreeUC G) {p : ℕ}
     (hp : p ∈ rankThreeSigmaA G) {M : Subgroup G} (hM : rankThreeIsMaxTwoLocal M)
     {E : Subgroup G} (hEM : E ≤ M) (hE : IsElemAbelian p E) (hEc : Nat.card E = p ^ 2)
@@ -61,7 +41,7 @@ theorem O1218_of (hO1211 : O1211) (hO1521b : O1521b) : O1218 := by
   · exact hHN.trans (O1218Proof.le_of_isTwoLocal_of_mem_sigmaA hS hUC hpσ.1 hM hEM hE hEc hN2 hEH0)
   · by_cases hp3 : p = 3
     · subst hp3
-      obtain ⟨H1, hH1, hH0H1⟩ := O1218Proof.exists_maxTwoLocal_ge hN2
+      obtain ⟨H1, hH1, hH0H1⟩ := Section12.NonTI.exists_max_above hN2
       by_cases hH1M : H1 = M
       · exact hHN.trans (hH0H1.trans hH1M.le)
       · exfalso

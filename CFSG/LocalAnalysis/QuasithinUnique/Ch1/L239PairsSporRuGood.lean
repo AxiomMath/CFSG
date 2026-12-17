@@ -1,8 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporRuGen
-public import Certificates.Certificate4096
 public import CFSG.Sporadic.Schreier.RuPair
+import Certificates.Kernel.SporSch.Ru.Good4096
+public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporRuGoodInputs
 
 public noncomputable section
 
@@ -12,25 +13,13 @@ open CFSG.Sporadic.RuSchreier CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.
   CFSG.Certificates.Native Equiv
 open scoped commutatorElement
 
-theorem ne_one_of_eqA_false {n : ℕ} {t : Array ℕ} {g : Perm (Fin n)} (ht : Rep n t g)
-    (h : eqA n t (idA n) = false) : g ≠ 1 := fun hg => by
-  have := (eqA_iff ht rep_idA).2 hg
-  rw [h] at this
-  exact Bool.false_ne_true this
-
-theorem ne_of_eqA_false {n : ℕ} {t u : Array ℕ} {g h : Perm (Fin n)} (ht : Rep n t g)
-    (hu : Rep n u h) (he : eqA n t u = false) : g ≠ h := fun hgh => by
-  have := (eqA_iff ht hu).2 hgh
-  rw [he] at this
-  exact Bool.false_ne_true this
-
 theorem rep_ruCInv : ∀ h < 2, Rep 4060 #[ruInv ruC0A, ruInv ruC1A][h]! ([ruC0, ruC1].getD h 1)⁻¹ :=
-  rep_pair_getD_inv (rep_ruInv rep_ruC0 ruBasic_check.2.2.2.2.2.2.1)
+  EvenSporadicStandard.Induction.TMemFi22Cert.rep_getD_two_inv (rep_ruInv rep_ruC0 ruBasic_check.2.2.2.2.2.2.1)
     (rep_ruInv rep_ruC1 ruBasic_check.2.2.2.2.2.2.2.1)
 
 theorem rep_ruWC {w : List ℤ} (hw : lettersOK 2 w = true) :
     Rep 4060 (ruWC w) (evalSigned [ruC0, ruC1] w) :=
-  rep_wordA_evalSigned (k := 2) (rep_pair_getD rep_ruC0 rep_ruC1) rep_ruCInv w hw
+  rep_wordA_evalSigned (k := 2) (EvenSporadicStandard.Induction.TMemFi22Cert.rep_getD_two rep_ruC0 rep_ruC1) rep_ruCInv w hw
 
 theorem rep_ruWN {w : List ℤ} (hw : lettersOK 2 w = true) :
     Rep 4060 (ruWN w) (evalSigned [ruNs0, ruNs1] w) :=
@@ -47,7 +36,7 @@ theorem ruC_witness_check :
     eqA 4060 (powA 4060 ruCCA 5) (idA 4060) = true ∧ eqA 4060 ruCCA (idA 4060) = false ∧
     eqA 4060 (compA 4060 ruXCA ruXCA) (idA 4060) = false ∧
     eqA 4060 (compA 4060 ruJGensA[0]! ruCCA) (compA 4060 ruCCA ruJGensA[0]!) = false :=
-  Certificates.certificate4096.1
+  CertificateChecks.KernelSporSch.RuGd.facts.1
 
 theorem rep_ruBC : Rep 4060 ruBCA ruBC := rep_powA (rep_ruWC (by decide)) 2
 
@@ -74,7 +63,7 @@ theorem ruC_comm_sq : ⁅ruJGens.getD 0 1, ruBC⁆ * ⁅ruJGens.getD 0 1, ruBC�
   exact ne_one_of_eqA_false (rep_compA hX hX) ruC_witness_check.2.2.2.2.2.2.1
 
 theorem ruC_noncomm : ruJGens.getD 0 1 * ruCC ≠ ruCC * ruJGens.getD 0 1 :=
-  ne_of_eqA_false (rep_compA rep_ruUJ rep_ruCC) (rep_compA rep_ruCC rep_ruUJ)
+  LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row.ne_of_eqA_eq_false (rep_compA rep_ruUJ rep_ruCC) (rep_compA rep_ruCC rep_ruUJ)
     ruC_witness_check.2.2.2.2.2.2.2
 
 @[expose] def ruCN : Perm (Fin 4060) := evalSigned [ruNs0, ruNs1] [1, 2] ^ 2
@@ -86,7 +75,7 @@ theorem ruN_witness_check :
     eqA 4060 (powA 4060 ruCNA 7) (idA 4060) = true ∧ eqA 4060 ruCNA (idA 4060) = false ∧
     eqA 4060 (compA 4060 ruXNA ruXNA) (idA 4060) = false ∧
     eqA 4060 (compA 4060 ruKGensA[0]! ruCNA) (compA 4060 ruCNA ruKGensA[0]!) = false :=
-  Certificates.certificate4096.2
+  CertificateChecks.KernelSporSch.RuGd.facts.2
 
 theorem rep_ruCN : Rep 4060 ruCNA ruCN := rep_powA (rep_ruWN (by decide)) 2
 
@@ -111,7 +100,7 @@ theorem ruN_comm_sq : ⁅ruKGens.getD 0 1, ruNs1⁆ * ⁅ruKGens.getD 0 1, ruNs1
   exact ne_one_of_eqA_false (rep_compA hX hX) ruN_witness_check.2.2.2.2.2.2.1
 
 theorem ruN_noncomm : ruKGens.getD 0 1 * ruCN ≠ ruCN * ruKGens.getD 0 1 :=
-  ne_of_eqA_false (rep_compA rep_ruUK rep_ruCN) (rep_compA rep_ruCN rep_ruUK)
+  LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row.ne_of_eqA_eq_false (rep_compA rep_ruUK rep_ruCN) (rep_compA rep_ruCN rep_ruUK)
     ruN_witness_check.2.2.2.2.2.2.2
 
 theorem getD_mem_ruJGens {j : ℕ} (hj : j < 6) : ruJGens.getD j 1 ∈ ruJ := by

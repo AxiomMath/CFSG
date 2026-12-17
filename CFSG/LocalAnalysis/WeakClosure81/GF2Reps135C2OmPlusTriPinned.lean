@@ -30,7 +30,7 @@ theorem exists_trialityPinned [Finite F] [CharP F 2] :
   have hadm : StatedLieAdmissible .POmegaPlus 4 2 f := ⟨Nat.prime_two, f.pos, le_refl 4⟩
   have hnt : ∃ (k : Fin 4) (c : F), Steinberg.SpinPlus.x 4 F hn3 (sroot (triPerm k)) c ≠ 1 := by
     obtain ⟨l, hl, hl'⟩ := hD.sl2 (triPerm 0)
-    refine ⟨0, 1, fun h => tv_zero_one_one_ne_one (hl ?_)⟩
+    refine ⟨0, 1, fun h => ClassicalInvolution.WeakCT.tv01_ne_one (hl ?_)⟩
     rw [map_one, ← h, ← (hx' _ 1).1]
     exact (hl' 1).1
   obtain ⟨Ψ, hu, hv, hsurj, -⟩ := exists_surjective_of_simplyLacedFrame

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainZ4Check
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Coh
+import Certificates.Kernel.OmegaEight.Chain4Eval
 
 public section
 
@@ -150,7 +151,7 @@ theorem prodW_sub (C C' : ℕ → Mat6) (w : List ℕ) :
 theorem urMat6_fst_eq (C : ℕ → Mat6) (w : List ℕ) :
     (urMat6 ε C w).1 = toMat 6 6 (wordRows ε w) := by
   induction w with
-  | nil => exact toMat_id6'.symm
+  | nil => exact Stage1.toMat_id6.symm
   | cons s w ih => rw [urMat6, ih, wordRows, toMat_bmul, genMat]
 
 @[expose] def c0Mat (s : ℕ) : Mat6 := toMat 6 6 (c0Rows ε s)
@@ -212,19 +213,19 @@ theorem prodW_c0_rel {w : List ℕ} (hw : w ∈ extRels ε) : prodW ε (c0Mat ε
   rw [← toMat4_prod4, h w hw, toMat4_one4]
 
 theorem wordRows_kWord : wordRows .minus kWord = kRows := by
-  have h := kCheck_spec
+  have h := CertificateChecks.KernelO8.z4_kCheck
   simp only [kCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact h.1
 
 theorem kRows_sq :
     toMat 6 6 kRows * toMat 6 6 kRows = toMat 6 6 (s0Get .minus (zIdx .minus)) := by
-  have h := kCheck_spec
+  have h := CertificateChecks.KernelO8.z4_kCheck
   simp only [kCheck, Bool.and_eq_true, beq_iff_eq] at h
   rw [← toMat_bmul, h.2]
 
 theorem exists_sqrt (x : Fin 6 → ZMod 4) (hx : (1 + kTil * kTil) *ᵥ x = 0) :
     ∃ v, (1 + kTil) *ᵥ v = x ∨ (1 - kTil) *ᵥ v = x := by
-  have h := sqCheck_spec
+  have h := CertificateChecks.KernelO8.z4_sqCheck
   simp only [sqCheck, Bool.and_eq_true, List.all_eq_true, beq_iff_eq, List.mem_range,
     Bool.or_eq_true, Bool.not_eq_true', List.any_eq_true] at h
   obtain ⟨hwit, hcov⟩ := h
@@ -249,5 +250,21 @@ theorem exists_sqrt (x : Fin 6 → ZMod 4) (hx : (1 + kTil * kTil) *ᵥ x = 0) :
     · left
       rw [hb, ite_eq_left rfl, toMat4_add4, toMat4_one4] at hv
       exact hv
+
+end CFSG.EvenSmallLie.OmegaEight.Chain
+
+end
+
+namespace CFSG.EvenSmallLie.OmegaEight.Chain
+open Matrix
+open Stage1
+
+public theorem lift4_one : lift4 (1 : Mat6) = 1 := by
+  ext i j
+  by_cases h : i = j
+  · subst h
+    simp only [lift4, map_apply, one_apply_eq]
+    rfl
+  · simp [lift4, h]
 
 end CFSG.EvenSmallLie.OmegaEight.Chain

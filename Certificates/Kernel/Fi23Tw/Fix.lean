@@ -23,11 +23,9 @@ open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThreeFi23 (t3)
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 
-theorem w2_eq' : CFSG.KD.Fi23Q.t3R 2 = CFSG.KD.Fi23Cls.w2 := by decide
-
 theorem fix_iff (r : Fin 31671) : t3 2 • r = r ↔ r.val ∈ L2 := by
   have hL := fixK_spec (ch17338scan2_ok : fixK G CFSG.KD.Fi23Cls.w2 L2 = true)
-  have hact := act_t3 (c := 2) (by norm_num) w2_eq'
+  have hact := act_t3 (c := 2) (by norm_num) CertificateChecks.KernelFi23Cls.w2_eq
   rw [← hL, List.mem_filter, List.mem_range, Nat.beq_eq, hact r.val r.2, idx_of_lt _ r.2]
   exact ⟨fun h => ⟨r.2, congrArg Fin.val h⟩, fun h => Fin.ext h.2⟩
 

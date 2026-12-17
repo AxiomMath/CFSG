@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L822R3
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822Kz3Facts
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822Kz3LzCore
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822Kz3LzSyl
+import CFSG.Shared.Foundations.Basic_3
 
 public section
 
@@ -44,7 +45,7 @@ theorem kzLzInput_kz2_holds
     KzLzInput_kz2 := by
   intro G _ _ T L I hyp h731 h821 hc hrow hrowM hnot0 H hH hVH z hz1 hzV _ _ hTz
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := le_normalizer_of_case82 h711n hyp hrow
-  have hL0 : fsuL0 T L = L := fsuL0_eq_of_le_normalizer hTL
+  have hL0 : fsuL0 T L = L := Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer hTL
   have hLV : L ≤ Subgroup.normalizer (fsuV T I : Set G) := by
     obtain ⟨-, hN⟩ := stmtFSUModule_of_eight h3228 G T L I hyp.fsu
     rw [hL0] at hN
@@ -139,7 +140,7 @@ theorem kzLzInput_kz2_holds
     have hA6Lz : IsAlt 6 (↥Lz ⧸ CFSG.pCore 2 ↥Lz) := ⟨eLz.trans eA6⟩
     have hqs : CFSG.IsQuasisimple (↥Lz ⧸ CFSG.pCore 2 ↥Lz) := by
       obtain ⟨e6⟩ := hA6Lz
-      exact isQuasisimple_of_isAlt6_kz3 e6
+      exact HardMathSupport.Cooperstein.AlternatingGeometry.E0Sub.isQuasisimple_of_alt e6
     have hcc := quasithinIsCComponent_kz3 hLzperf hLzne hLzT hqs
     exact ⟨Lz, hLzC, hLzT, hcc, fun _ => hA6Lz, fun h => absurd hNT h⟩
   ·

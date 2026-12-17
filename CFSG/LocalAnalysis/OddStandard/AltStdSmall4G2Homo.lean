@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4G2Defs
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4G2Mat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -19,13 +23,8 @@ variable {k : ℕ}
 theorem exists_natCast (x : ZMod (2 ^ k)) : ∃ m : ℕ, m < 2 ^ k ∧ x = m :=
   ⟨x.val, ZMod.val_lt x, (ZMod.natCast_zmod_val x).symm⟩
 
-theorem two_pow_eq_zero : (2 : ZMod (2 ^ k)) ^ k = 0 := by
-  have h := ZMod.natCast_self (2 ^ k)
-  push_cast at h
-  exact h
-
 theorem two_pow_pred_mul_two (hk : 1 ≤ k) : (2 : ZMod (2 ^ k)) ^ (k - 1) * 2 = 0 := by
-  rw [← pow_succ, Nat.sub_add_cancel hk, two_pow_eq_zero]
+  rw [← pow_succ, Nat.sub_add_cancel hk, CFSG.OddStandard.AltStdSmall4.G2.two_pow_self_eq_zero]
 
 theorem two_pow_mul_eq_zero_iff (hk : 1 ≤ k) (x : ZMod (2 ^ k)) :
     (2 : ZMod (2 ^ k)) ^ (k - 1) * x = 0 ↔ ∃ y, x = 2 * y := by
@@ -122,10 +121,6 @@ theorem mul3_mul3 {a b c a' b' c' : G} (h1 : Commute c a') (h2 : Commute c b')
     (h3 : Commute b a') : a * b * c * (a' * b' * c') = a * a' * (b * b') * (c * c') := by
   simp only [mul_assoc]
   rw [h1.left_comm, h2.left_comm, h3.left_comm]
-
-theorem mul3_pow {a b c : G} (hab : Commute a b) (hac : Commute a c) (hbc : Commute b c)
-    (m : ℕ) : (a * b * c) ^ m = a ^ m * b ^ m * c ^ m := by
-  rw [(hac.mul_left hbc).mul_pow, hab.mul_pow]
 
 end Mul3
 
@@ -249,7 +244,7 @@ theorem pow_two_pow_of_coords {a : G} (ha : a ∈ A) : a ^ 2 ^ k = 1 := by
   obtain ⟨x, rfl⟩ := exists_el_eq ι ha
   rw [← el_nsmul, el_eq_one_iff]
   funext i
-  simp only [Pi.smul_apply, nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat, Homo.two_pow_eq_zero,
+  simp only [Pi.smul_apply, nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat, CFSG.OddStandard.AltStdSmall4.G2.two_pow_self_eq_zero,
     zero_mul, Pi.zero_apply]
 
 theorem card_of_coords : Nat.card A = 2 ^ (3 * k) := by
@@ -384,17 +379,6 @@ section Sup
 
 variable {G : Type} [Group G] {z : G}
 
-theorem zpow_eq_one_or_eq (hz2 : z * z = 1) (j : ℤ) : z ^ j = 1 ∨ z ^ j = z := by
-  have hz2' : z ^ (2 : ℤ) = 1 := by rw [zpow_two, hz2]
-  have hj : z ^ j = z ^ (j % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv j 2, _root_.zpow_add, _root_.zpow_mul, hz2',
-      _root_.one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one j with h | h
-  · left
-    rw [hj, h, zpow_zero]
-  · right
-    rw [hj, h, zpow_one]
-
 theorem mem_sup_zpowers_iff {A : Subgroup G} (hzN : z ∈ normalizer (A : Set G))
     (hz2 : z * z = 1) {x : G} : x ∈ A ⊔ zpowers z ↔ x ∈ A ∨ x * z ∈ A := by
   constructor
@@ -413,43 +397,10 @@ theorem mem_sup_zpowers_iff {A : Subgroup G} (hzN : z ∈ normalizer (A : Set G)
       rw [h, mul_assoc, hz2, mul_one]
       exact ha
   · rintro (hx | hx)
-    · exact mem_sup_left hx
+    · exact Subgroup.mem_sup_left hx
     · have : x = x * z * z⁻¹ := by group
       rw [this]
-      exact mul_mem (mem_sup_left hx) (inv_mem (mem_sup_right (mem_zpowers z)))
-
-theorem card_sup_of_inf_eq_bot {A B : Subgroup G} (hB : B ≤ normalizer (A : Set G))
-    (hAB : A ⊓ B = ⊥) : Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  have hm := Subgroup.coe_mul_of_right_le_normalizer_left A B hB
-  let f : A × B → (A ⊔ B : Subgroup G) := fun p =>
-    ⟨p.1 * p.2, mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨a, b⟩ ⟨a', b'⟩ h
-      have h1 : (a : G) * b = a' * b' := congrArg Subtype.val h
-      have h2 : (a' : G)⁻¹ * a ∈ A ⊓ B := by
-        refine Subgroup.mem_inf.2 ⟨mul_mem (inv_mem a'.2) a.2, ?_⟩
-        have : (a' : G)⁻¹ * a = b' * (b : G)⁻¹ := by
-          calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * (a * b) * (b : G)⁻¹ := by group
-            _ = (a' : G)⁻¹ * (a' * b') * (b : G)⁻¹ := by rw [h1]
-            _ = b' * (b : G)⁻¹ := by group
-        rw [this]
-        exact mul_mem b'.2 (inv_mem b.2)
-      rw [hAB, mem_bot] at h2
-      have ha : (a : G) = a' := by
-        calc (a : G) = a' * ((a' : G)⁻¹ * a) := by group
-          _ = a' := by rw [h2, mul_one]
-      have hb : (b : G) = b' := by
-        rw [ha] at h1
-        exact mul_left_cancel h1
-      exact Prod.ext (Subtype.ext ha) (Subtype.ext hb)
-    · rintro ⟨x, hx⟩
-      have hx' : x ∈ (A : Set G) * (B : Set G) := by
-        rw [← hm]
-        exact hx
-      obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.1 hx'
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  rw [← Nat.card_eq_of_bijective f hf, Nat.card_prod]
+      exact mul_mem (Subgroup.mem_sup_left hx) (inv_mem (Subgroup.mem_sup_right (mem_zpowers z)))
 
 variable {k : ℕ} {A : Subgroup G} (ι : A ≃* Multiplicative (Fin 3 → ZMod (2 ^ k)))
 include ι
@@ -494,7 +445,7 @@ theorem normalizer_sup_le (hk : 2 ≤ k) (hz : ZAct z k A) (hz2 : z * z = 1) :
       b ^ 2 ^ (k - 1) ≠ 1 → g * b * g⁻¹ ∈ A := by
     intro g hg b hb hb1
     by_contra hgb
-    have h1 : g * b * g⁻¹ ∈ A ⊔ zpowers z := (mem_normalizer_iff.1 hg b).1 (mem_sup_left hb)
+    have h1 : g * b * g⁻¹ ∈ A ⊔ zpowers z := (mem_normalizer_iff.1 hg b).1 (Subgroup.mem_sup_left hb)
     have h2 := pow_eq_one_of_not_mem ι hk hz hz2 h1 hgb
     rw [conj_pow] at h2
     apply hb1
@@ -583,7 +534,7 @@ theorem card_sup_zpowers (hk : 2 ≤ k) (hz : ZAct z k A) (hz2 : z * z = 1) :
       exact one_mem _
     · rw [h1] at hyA
       exact absurd hyA hzA
-  rw [card_sup_of_inf_eq_bot (zpowers_le.2 (hz.mem_normalizer hz2)) hinf, Nat.card_zpowers,
+  rw [ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot (zpowers_le.2 (hz.mem_normalizer hz2)) hinf, Nat.card_zpowers,
     hord, mul_comm]
 
 end ECoords
@@ -592,9 +543,9 @@ section Mat
 
 theorem matrix_ext_mulVec {R : Type*} [CommRing R] {M N : Matrix (Fin 3) (Fin 3) R}
     (h : ∀ x, M *ᵥ x = N *ᵥ x) : M = N := by
-  have : Matrix.toLin' M = Matrix.toLin' N :=
-    LinearMap.ext fun x => by rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h]
-  exact Matrix.toLin'.injective this
+  have : M.mulVecLin = N.mulVecLin :=
+    LinearMap.ext fun x => by rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, h]
+  exact Matrix.mulVecLin_injective this
 
 variable {G : Type} [Group G] {k : ℕ} {A : Subgroup G}
   (ι : A ≃* Multiplicative (Fin 3 → ZMod (2 ^ k)))

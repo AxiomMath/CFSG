@@ -22,18 +22,15 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Monster.Code.Weights
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.Background.B1Restrict
 public import CFSG.Quasithin.Background.B4Statement
 public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
@@ -53,10 +50,8 @@ import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Outer
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35AltConf
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35AltSmall
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Props
-import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73Props
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74Defs
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Solomon
-import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma36Inputs
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma412
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46d
@@ -157,6 +152,9 @@ import CFSG.RankThree.PartTwo.Sec4.Item420
 import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210SetupGlobal
 import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210SetupOrbit
 import CFSG.Sporadic.Schreier.J4SNoCompCover
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
 
 public section
 
@@ -172,7 +170,7 @@ theorem natParMax_of_isL2 {W : Type} [CommGroup W] [Finite W] {H S X : Subgroup 
     (hXlt : X < H) : X = H ⊓ stabSub (fixV S) := by
   have : Finite (MulAut W) := Finite.of_injective _ MulEquiv.toEquiv_injective
   have : Finite ↥H := inferInstance
-  have hm : 2 ≤ m := s13_two_le_of_isL2 hH
+  have hm : 2 ≤ m := two_le_of_isL2 hH
   have hSX : S ≤ X := (le_inf hS.le Subgroup.le_normalizer).trans
     ((inf_normalizer_le_inf_stabSub H S).trans hXge)
   let Y : Subgroup ↥H := X.subgroupOf H
@@ -199,7 +197,7 @@ theorem natParMax_of_isOmegaMinus_four {W : Type} [CommGroup W] [Finite W]
     have hKgt : 1 < Nat.card K := Finite.one_lt_card_iff_nontrivial.mpr inferInstance
     rw [hKcard] at hKgt
     exact Nat.one_le_iff_ne_zero.mpr (Nat.one_lt_two_pow_iff.mp hKgt)
-  exact natParMax_of_isL2 (S18.isL2_of_isOmegaMinus_four hn hΩ) hS hXge hXlt
+  exact natParMax_of_isL2 (KOB.isL2_of_isOmegaMinus_four hn hΩ) hS hXge hXlt
 
 theorem maximal_of_map_eq {G G' : Type} [Group G] [Group G'] (φ : G ≃* G') {P : Subgroup G}
     {P' : Subgroup G'} (h : P.map φ.toMonoidHom = P')

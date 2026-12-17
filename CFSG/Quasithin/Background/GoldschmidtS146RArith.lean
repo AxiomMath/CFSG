@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.B69Num
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Alt
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
 
 public section
 
@@ -11,12 +13,6 @@ namespace CFSG.Quasithin.GoldS146R
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 
 section Arith
-
-theorem sq_sub_one_eq (x : ℕ) (hx : 1 ≤ x) : x ^ 2 - 1 = (x - 1) * (x + 1) := by
-  obtain ⟨y, rfl⟩ : ∃ y, x = y + 1 := ⟨x - 1, by omega⟩
-  have : (y + 1) ^ 2 = y * (y + 1 + 1) + 1 := by ring
-  rw [this]
-  simp
 
 theorem arith_psl_two_two {p n : ℕ} (hp : p.Prime) (hmod : p % 8 = 1 ∨ p % 8 = 7) (hn : 2 ≤ n)
     (h : p * (p ^ 2 - 1) = 2 * (2 ^ n * ((2 ^ n) ^ 2 - 1))) : False := by
@@ -27,7 +23,7 @@ theorem arith_psl_two_two {p n : ℕ} (hp : p.Prime) (hmod : p % 8 = 1 ∨ p % 8
   have hp3 : 3 ≤ p := by
     have := hp.two_le
     omega
-  have hxs : x ^ 2 - 1 = (x - 1) * (x + 1) := sq_sub_one_eq x (by omega)
+  have hxs : x ^ 2 - 1 = (x - 1) * (x + 1) := sq_sub_one x (by omega)
   have hdvd : p ∣ 2 * x * ((x - 1) * (x + 1)) := by
     have h1 : p ∣ p * (p ^ 2 - 1) := Dvd.intro _ rfl
     rw [h, hxs] at h1
@@ -100,26 +96,6 @@ theorem two_pow_odd_mod_three {a : ℕ} : 2 ^ (2 * a + 1) % 3 = 2 := by
     have : 2 ^ (2 * (k + 1) + 1) = 4 * 2 ^ (2 * k + 1) := by ring
     omega
 
-theorem not_three_dvd_card_isSz {X : Type} [Group X] {n : ℕ}
-    (h : IsSz n X) : ¬ 3 ∣ Nat.card X := by
-  obtain ⟨-, b, hb, F, _, _, hfb, hF, ⟨e⟩⟩ := h
-  have hF' : Nat.card F = 2 ^ (2 * b + 1) := by rw [hF, hfb]
-  have hc := CFSG.LieType.Ree.suzuki_order hF'
-  rw [Nat.card_congr e.toEquiv, hc]
-  have hq : 2 ^ (2 * b + 1) % 3 = 2 := two_pow_odd_mod_three
-  set q := 2 ^ (2 * b + 1) with hqdef
-  have hq1 : 1 ≤ q := Nat.one_le_pow _ _ (by norm_num)
-  intro hd
-  have h3 : Nat.Prime 3 := Nat.prime_three
-  have hq2 : q ^ 2 % 3 = 1 := by
-    rw [Nat.pow_mod, hq]
-  rcases (Nat.Prime.dvd_mul h3).mp hd with hd | hd
-  · rcases (Nat.Prime.dvd_mul h3).mp hd with hd | hd
-    · have : 3 ∣ q := h3.dvd_of_dvd_pow hd
-      omega
-    · omega
-  · omega
-
 theorem three_dvd_card_isPSL_two_odd {X : Type} [Group X] {p : ℕ} (h : IsPSL 2 p 1 X)
     (hmod : p % 8 = 1 ∨ p % 8 = 7) : 3 ∣ Nat.card X := by
   have hp : p.Prime := h.1.1
@@ -161,7 +137,7 @@ theorem false_of_shape_card_eq_psl_two_odd
       subst this
       exact hadm.2.2.2.1 (by simp)
     exact key n hn2 (card_isPSL_two_two hn)
-  · apply not_three_dvd_card_isSz hn
+  · apply H13.A6.SzCase.not_three_dvd_of_isSz hn
     rw [hcard]
     exact three_dvd_card_isPSL_two_odd hY hmod
   · have h2 := Ch1.statedClassicalModel_psl_two_four_of_alternating_five X h5

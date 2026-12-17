@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.A3Aut.SBBase
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -12,42 +13,9 @@ open CFSG.LieType.Ree.LargeReeCover (pairedTorusHom pairedTorusHom_apply f4i tor
   torusPair_apply torusPair_mem_reeGamma)
 open scoped commutatorElement
 
-theorem burnsideAut_not_isSolvable_of_isSimpleGroup {S : Type*} [Group S] [IsSimpleGroup S]
-    (h : ∃ x y : S, x * y ≠ y * x) : ¬ Group.IsSolvable S := by
-  obtain ⟨x, y, hxy⟩ := h
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with hb | ht
-  · exfalso
-    apply hxy
-    have hmem : ⁅x, y⁆ ∈ commutator S := by
-      rw [commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top x) (Subgroup.mem_top y)
-    rw [hb, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-    exact hmem
-  · have : Group.IsPerfect S := ⟨ht⟩
-    exact Group.IsPerfect.not_isSolvable S
-
-theorem burnsideAut_uSL_one_ne_one {K : Type*} [Field K] : uSL (1 : K) ≠ 1 := by
-  intro h
-  have h1 := congrArg (fun g : SL2 K => (g : Matrix (Fin 2) (Fin 2) K) 0 1) h
-  simp [uSL] at h1
-
 section LargeRee
 
 variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
-
-theorem burnsideAut_rankOneTorusTwo_le_reeFixedTorus
-    (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    LargeReeInvolution.rankOneTorusTwo K a ≤ F4.reeFixedTorus K a := by
-  rintro _ ⟨u, rfl⟩
-  have h1 : torusPair (K := K) a (1, u) = pairedTorusHom (K := K) a (f4i 1) (f4i 2) u := by
-    rw [torusPair_apply, pairedTorusHom_apply]
-    simp [torusElt_one]
-  have h2 : pairedTorusHom (K := K) a (f4i 1) (f4i 2) u ∈ torusGroup F4.tag K := by
-    rw [pairedTorusHom_apply]
-    exact mul_mem (torusElt_mem_torusGroup _ _) (torusElt_mem_torusGroup _ _)
-  refine Subgroup.mem_inf.2 ⟨h2, ?_⟩
-  rw [← h1]
-  exact torusPair_mem_reeGamma a hK (1, u)
 
 theorem burnsideAut_reeLocalBlock_one_eq
     (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
@@ -70,7 +38,7 @@ theorem burnsideAut_reeLocalBlock_one_eq
     rintro _ ((hx | hx) | hx)
     · exact Subgroup.le_normalizer (Subgroup.mem_sup_left hx)
     · exact reeFixedTorus_le_normalizer_reeLocalBlock ⟨1, by decide⟩
-        (burnsideAut_rankOneTorusTwo_le_reeFixedTorus hK hx)
+        (LargeReeInvolution.rankOneTorusTwo_le hK hx)
     · rw [Set.mem_singleton_iff] at hx
       subst hx
       have hmap : (F4.reeLocalBlock K a ⟨1, by decide⟩).map
@@ -80,7 +48,7 @@ theorem burnsideAut_reeLocalBlock_one_eq
         unfold reeLocalBlock
         rw [Subgroup.map_sup, map_conj_reeFixedOrbitUnipotent, map_conj_reeFixedOrbitNegUnipotent,
           sup_comm]
-      exact CFSG.LieType.Chevalley.mem_normalizer_of_map_eq hmap
+      exact mem_normalizer_of_map_conj_eq' hmap
   have := (LargeReeInvolution.isSimpleGroup_rankOneGroupTwo ha hK).1
   have := hnorm
   have hdich : (F4.reeLocalBlock K a ⟨1, by decide⟩).subgroupOf
@@ -126,7 +94,7 @@ theorem burnsideAut_reeLocalBlock_not_isSolvable
     rw [h2]
     obtain ⟨hs, hnc⟩ := LargeReeInvolution.isSimpleGroup_rankOneGroupTwo ha hK
     have := hs
-    exact burnsideAut_not_isSolvable_of_isSimpleGroup hnc
+    exact q_not_solvable_of_simple hnc
 
 theorem burnsideAut_solvBorel_largeRee
     (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
@@ -175,7 +143,7 @@ theorem burnsideAut_isSylowTwoOf_reeFixedPosUnipotent
   obtain ⟨w₀, hw₀⟩ := Finite.exists_max (coxeterSystem F4.tag).length
   obtain ⟨PU, hPU⟩ := (large_Ree_Sylow_opposition F4 a K w₀ hw₀).1
   rw [← hPU]
-  exact CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow PU
+  exact Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow PU
 
 end LargeRee
 

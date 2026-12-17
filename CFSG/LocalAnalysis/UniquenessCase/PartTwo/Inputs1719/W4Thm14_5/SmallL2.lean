@@ -14,6 +14,8 @@ import CFSG.Quasithin.Background.SmithB45L2Main
 import CFSG.Quasithin.Background.E3MParamAttained
 import CFSG.Quasithin.Background.RonanE42Small
 import CFSG.Quasithin.Vol2.Ch11SecOE2D
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -96,7 +98,7 @@ theorem le_of_isElemAbelian2_of_not_even {F : Type} [Field F] [Finite F] [CharP 
   set A₀ := A.map (binPsi θ).toMonoidHom with hA₀
   have : CFSG.IsElementaryAbelian 2 ↥A₀ := (Actor.isElemAbelian2_iff_map θ A).1 hA
   have : CFSG.IsElementaryAbelian 2 ↥(toUnits A₀) :=
-    isElementaryAbelian_of_equiv (toUnitsEquiv A₀) inferInstance
+    H13.NQBlock.isElementaryAbelian_of_mulEquiv_symm (toUnitsEquiv A₀) inferInstance
   have hAN' : toUnits A₀ ≤ Subgroup.normalizer
       ((B45L2.repOf θ φ).toHomUnits.range : Set (Module.End (ZMod 2) W)ˣ) := by
     rw [B45L2.repOf_range]
@@ -135,7 +137,7 @@ theorem card_fixV_le_pow_relIndex [Finite I] (hI : ∀ w : I, w ^ 2 = 1)
   by_cases hAB : A ≤ B
   · obtain rfl : B = A := le_antisymm hBA hAB
     simp only [Subgroup.relIndex_self, pow_one, le_refl]
-  · obtain ⟨a, haA, haB⟩ := IsConcreteLE.not_le_iff_exists.mp hAB
+  · obtain ⟨a, haA, haB⟩ := not_le_iff_exists_mem_notMem.mp hAB
     set B' := B ⊔ Subgroup.zpowers a with hB'
     have hBB' : B ≤ B' := le_sup_left
     have hB'A : B' ≤ A := sup_le hBA (Subgroup.zpowers_le.mpr haA)
@@ -289,7 +291,7 @@ theorem not_mem_aSet_two_of_l2Eight {F : Type} [Field F] [Fintype F] [CharP F 2]
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group⟩
     exact ⟨φ.symm (φ ⟨a, haL⟩), ⟨φ ⟨a, haL⟩, hS, rfl⟩, by simp⟩
-  have hAp : IsPGroup 2 ↥A := E3.isPGroup_of_isElemAbelian2 hA
+  have hAp : IsPGroup 2 ↥A := IsElemAbelian2.isPGroup hA
   obtain ⟨r, hr⟩ := (IsPGroup.iff_card (p := 2)).mp hAp
   have hr1 : 1 ≤ r := by
     rcases Nat.eq_zero_or_pos r with h0 | h0
@@ -356,7 +358,7 @@ theorem k14_5SmallFor_l2 :
     CFSG.LocalAnalysis.EvenBN.GMSK.card_eq_ordSuzuki_of_lieModel_twistedB2 h) hq hS hN
   subst e
   obtain ⟨F, _, _, hF, ⟨φ⟩⟩ := CFSG.Quasithin.Vol2.Ch11.OE2.exists_sl2_of_lieModel hS
-  have : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have : Fintype F := Fintype.ofFinite F
   have hF' : Fintype.card F = 2 ^ n := by rw [← Nat.card_eq_fintype_card, hF]
   obtain ⟨W, _, _, _, ⟨θ⟩⟩ := Actor.exists_binModel_of_binary (V := I) fun v => by
@@ -384,7 +386,7 @@ theorem k14_5SmallFor_l2 :
       rw [UC22.K147L2Fac.natCard_eq_two_pow]
       exact Nat.pow_lt_pow_right (by norm_num) (by omega)
     rcases CFSG.RankThree.GF2n.Tim81.Sec2.isNaturalModule_or_isOrthModule_or_of_card_lt
-        (by omega) hF' (B45L2.repOf θ φ) (B45L2.repOf_nontrivial θ φ) (UC22.K147L2Fac.rootSub F)
+        (by omega) hF' (B45L2.repOf θ φ) (SmithD37.repOf_ne_one θ φ) (UC22.K147L2Fac.rootSub F)
         (fun u hu => UC22.K147L2Fac.mul_self_of_mem_rootSub hu)
         (UC22.K147L2Fac.natCard_rootSub.trans hF') hlt with
       hnat | ⟨l, hl, hnl, horth⟩ | ⟨l, hnl, hW, hfixR⟩
@@ -393,7 +395,7 @@ theorem k14_5SmallFor_l2 :
       exact Or.inl ⟨l, Or.inr (Or.inl ⟨isOmegaMinus_of_natOmegaMinus_four hNat, hNat⟩),
         Or.inr hnl⟩
     ·
-      have hW8 : Module.finrank (ZMod 2) W = 8 * l := UC22.K147L2Fac.finrank_eq_of_natCard hW
+      have hW8 : Module.finrank (ZMod 2) W = 8 * l := H13.C1294.finrank_of_natCard hW
       have hl1 : l = 1 := by omega
       subst hl1
       have hn3' : n = 3 := by omega
@@ -409,7 +411,7 @@ theorem k14_5SmallFor_l2 :
         · omega
       ·
         have hEnd := CFSG.RankThree.GF2n.Tim81.Sec2.card_fixedSub_eq_card_endRing (by norm_num)
-          hF' (B45L2.repOf θ φ) (B45L2.repOf_nontrivial θ φ) (UC22.K147L2Fac.rootSub F)
+          hF' (B45L2.repOf θ φ) (SmithD37.repOf_ne_one θ φ) (UC22.K147L2Fac.rootSub F)
           (fun u hu => UC22.K147L2Fac.mul_self_of_mem_rootSub hu)
           (UC22.K147L2Fac.natCard_rootSub.trans hF')
         rw [hfixR] at hEnd
@@ -417,7 +419,7 @@ theorem k14_5SmallFor_l2 :
         refine CFSG.Quasithin.RonanE42.aParam_le_of_aSet_empty X 1 fun A =>
           not_mem_aSet_two_of_l2Eight hF' hI θ hLX hLn hirr φ hI8 (fun S hS2 hScard => ?_) A
         rw [CFSG.RankThree.GF2n.Tim81.Sec2.card_fixedSub_eq_card_endRing (by norm_num) hF'
-          (B45L2.repOf θ φ) (B45L2.repOf_nontrivial θ φ) S hS2 hScard, ← hEnd, pow_one]
+          (B45L2.repOf θ φ) (SmithD37.repOf_ne_one θ φ) S hS2 hScard, ← hEnd, pow_one]
   ·
     have hNat := natOmegaMinus_of_isOrthModule (by omega) hs θ φ horth
     exact Or.inl ⟨s, Or.inr (Or.inl ⟨isOmegaMinus_of_natOmegaMinus_four hNat, hNat⟩), Or.inr hns⟩

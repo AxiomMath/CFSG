@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_8.XmuTransport
+import CFSG.Mathlib.Data.Fintype.Card
 
 namespace CFSG
 end CFSG

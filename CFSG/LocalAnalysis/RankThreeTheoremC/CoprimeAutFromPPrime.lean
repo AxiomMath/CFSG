@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Foote.Bridges.CoprimeAut
 public import CFSG.LocalAnalysis.AGLEmbedding.SPLMSidePPrime
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5KFacts
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SemidirectProduct
 
 public section
 
@@ -14,8 +17,8 @@ theorem kFactCoprimeAutEvenCentralizer_of_pPrimeCompP
     (h : CFSG.AGLEmbedding.KFactPPrimeCompInvolutionP) :
     CFSG.LocalAnalysis.RankThreeTheoremC.KFactCoprimeAutEvenCentralizer := by
   intro p hp hp2 K _ _ hS hnc hcat hpK φ hφp hφ1
-  have hZ : Subgroup.center K = ⊥ := center_eq_bot_of_simple hS hnc
-  have hPK : Group.IsPerfect K := isPerfect_of_simple hS hnc
+  have hZ : Subgroup.center K = ⊥ := center_eq_bot_of_simple' hS hnc
+  have hPK : Group.IsPerfect K := isPerfect_of_simple_nonab hS hnc
   have hφfin : IsOfFinOrder φ := isOfFinOrder_iff_pow_eq_one.mpr ⟨p, hp.pos, hφp⟩
   have : Finite (Subgroup.zpowers φ) := finite_zpowers.mpr hφfin
   have : Finite (K ⋊[zpowersAction K φ] ↥(Subgroup.zpowers φ)) :=

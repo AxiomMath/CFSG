@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.Stroth.MoufangBN2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

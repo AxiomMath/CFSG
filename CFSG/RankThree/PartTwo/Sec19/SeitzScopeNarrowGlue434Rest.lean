@@ -8,6 +8,7 @@ public import CFSG.RankThree.PartTwo.Sec19.SeitzScopeNarrowGlue
 public import CFSG.RankThree.PartTwo.Sec4.Census.BridgeG2
 public import CFSG.RankThree.PartTwo.Sec4.Census.CoverSLThree46
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzRest
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 

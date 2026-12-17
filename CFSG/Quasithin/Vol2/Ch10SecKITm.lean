@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieCoprime
 public import CFSG.Quasithin.Vol2.Ch10SecKITd
 public import CFSG.Quasithin.Vol2.Ch10SecKITf
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,11 +12,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecB.C10KH
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Quasithin.Vol2.Ch10.SecF
 
 variable {G : Type} [Group G] [Finite G] {M T L X : Subgroup G} {n : ℕ}
-
-omit [Finite G] in
-theorem modO2Image_mono {A B : Subgroup G} (hAB : A ≤ B) : modO2Image L A ≤ modO2Image L B := by
-  rintro _ ⟨x, hx, rfl⟩
-  exact ⟨x, Subgroup.mem_subgroupOf.mpr (hAB (Subgroup.mem_subgroupOf.mp hx)), rfl⟩
 
 theorem le_centralizer_pCoreOf (hT : IsSylowTwoOf T M) (hL : L ∈ cComp M) (hX : X ∈ lFamily T)
     (hXL : X ≤ L) (h : IsNatBlock X n) (hA : X ⊓ pCoreOf 2 L = ⊥)
@@ -35,7 +31,7 @@ theorem le_centralizer_pCoreOf (hT : IsSylowTwoOf T M) (hL : L ∈ cComp M) (hX 
   have hCL : C ≤ L := inf_le_left
   have hLC : L ≤ Subgroup.normalizer (C : Set G) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hg,
-      Vol2Native.L239.Lie.normalizer_le_normalizer_centralizer Q (hLQ hg)⟩
+      normalizer_le_centralizer_normalizer Q (hLQ hg)⟩
   have hCbn : (modO2Image L C).Normal := by
     constructor
     intro y hy g
@@ -45,11 +41,11 @@ theorem le_centralizer_pCoreOf (hT : IsSylowTwoOf T M) (hL : L ∈ cComp M) (hX 
     exact (Subgroup.mem_normalizer_iff.mp (hLC l.2) c).mp (Subgroup.mem_subgroupOf.mp hc)
   have hq' : CFSG.Open.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L) :=
     ⟨Group.isPerfect_def.mp hq.1, hq.2.1⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq'
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq'
       (modO2Image L C) with hle | htop
   · exfalso
     have hXb : modO2Image L X ≤ Subgroup.center _ :=
-      (modO2Image_mono (le_inf hXL hXC)).trans hle
+      (H13.L32A.modO2Image_mono (le_inf hXL hXC)).trans hle
     obtain ⟨e⟩ := xbar_equiv_of_inf_eq_bot hXL hA
     have hab : X ≤ Subgroup.centralizer (X : Set G) := by
       intro x hx
@@ -90,7 +86,7 @@ theorem pCore_eq_bot (hT : IsSylowTwoOf T M) (hL : L ∈ cComp M) (hX : X ∈ lF
   have : N.Normal := CFSG.pCore_normal
   have hNc : ∀ x ∈ N, ∀ l : ↥L, x * l = l * x := by
     intro x hx l
-    have hxQ : (x : G) ∈ pCoreOf 2 L := (C1Pack.coe_mem_pCoreOf_iff L x).mpr hx
+    have hxQ : (x : G) ∈ pCoreOf 2 L := (H13.U3.GC137.mem_pCoreOf_iff_gc L x).mpr hx
     have := Subgroup.mem_centralizer_iff.mp (hLC l.2) _ hxQ
     exact Subtype.ext this
   have : IsMulCommutative ↥N :=
@@ -99,7 +95,7 @@ theorem pCore_eq_bot (hT : IsSylowTwoOf T M) (hL : L ∈ cComp M) (hX : X ∈ lF
   have hNK : N ⊓ K = ⊥ := by
     refine eq_bot_iff.mpr fun x hx => ?_
     have h1 : (x : G) ∈ X ⊓ pCoreOf 2 L :=
-      ⟨Subgroup.mem_subgroupOf.mp hx.2, (C1Pack.coe_mem_pCoreOf_iff L x).mpr hx.1⟩
+      ⟨Subgroup.mem_subgroupOf.mp hx.2, (H13.U3.GC137.mem_pCoreOf_iff_gc L x).mpr hx.1⟩
     rw [hA, Subgroup.mem_bot] at h1
     exact (Subgroup.mem_bot).mpr (Subtype.ext h1)
   have hcomap : N ⊔ K = (modO2Image L X).comap (QuotientGroup.mk' N) := by

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153H33
 public import CFSG.Quasithin.EmptyFaithful.S153D52
 public import CFSG.Quasithin.EmptyFaithful.S153D26
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoOfNoComponent
 
 public section
 
@@ -86,7 +87,7 @@ theorem input33CharTwoSup_holds (h113 : StageLemma14113) : Input33CharTwoSup := 
   have hodd : oddCoreIn (L₁ ⊔ (Yp ⊔ Sgp153 T V₁)) = ⊥ :=
     S153D.input15311Eight_of_stages h113 G T Mc M V₁ V₂ Yp t c.hyp _ hX
   have hsolv : Group.IsSolvable ↥(Yp ⊔ Sgp153 T V₁) := S153D.isSolvable_Yp_sup' h113 c.hyp
-  refine DoubleA3.charTwo_of_no_component (fun K hK => ?_) hodd
+  refine H13.Sec1216Gen.charTwo_of_no_component (fun K hK => ?_) hodd
   have hperf : Group.IsPerfect ↥K := (BenderBranch.isQuasisimple_of_isComponentIn hK).1
   have hKL₁ : K ≤ L₁ := le_of_isPerfect_of_le_sup_solvable hN hK.1
   exact DoubleA3.not_isComponentIn_of_charTwo hcL K

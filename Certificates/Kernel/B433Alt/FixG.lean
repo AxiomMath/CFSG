@@ -90,19 +90,23 @@ end CFSG.KD.B4AX
 namespace CFSG.KD.B4AX
 
 theorem relA1 : relAF (nat_lit 1) = true :=
-  relAF_of (nat_lit 1) (nat_lit 3) SA1 (by decide) rfl rfl
+  relAF_of (nat_lit 1) (nat_lit 3) SA1 (by decide) (by simp only [SA1, List.getD_cons_zero])
+    (by simp only [SA1, List.getD_cons_succ, List.getD_cons_zero])
     (CFSG.KC.B4A.allLt3 (p := fun k => pcS (nat_lit 3) (nat_lit 1) SA1 k = true)
     pA1_0 pA1_1 pA1_2)
 theorem relB1 : relBF (nat_lit 1) = true :=
-  relBF_of (nat_lit 1) (nat_lit 3) SB1 (by decide) rfl rfl
+  relBF_of (nat_lit 1) (nat_lit 3) SB1 (by decide) (by simp only [SB1, List.getD_cons_zero])
+    (by simp only [SB1, List.getD_cons_succ, List.getD_cons_zero])
     (CFSG.KC.B4A.allLt3 (p := fun k => pcS (nat_lit 3) (nat_lit 1) SB1 k = true)
     pB1_0 pB1_1 pB1_2)
 theorem relA2 : relAF (nat_lit 2) = true :=
-  relAF_of (nat_lit 2) (nat_lit 2) SA2 (by decide) rfl rfl
+  relAF_of (nat_lit 2) (nat_lit 2) SA2 (by decide) (by simp only [SA2, List.getD_cons_zero])
+    (by simp only [SA2, List.getD_cons_succ, List.getD_cons_zero])
     (CFSG.KC.B4A.allLt2 (p := fun k => pcS (nat_lit 2) (nat_lit 2) SA2 k = true)
     pA2_0 pA2_1)
 theorem relB2 : relBF (nat_lit 2) = true :=
-  relBF_of (nat_lit 2) (nat_lit 2) SB2 (by decide) rfl rfl
+  relBF_of (nat_lit 2) (nat_lit 2) SB2 (by decide) (by simp only [SB2, List.getD_cons_zero])
+    (by simp only [SB2, List.getD_cons_succ, List.getD_cons_zero])
     (CFSG.KC.B4A.allLt2 (p := fun k => pcS (nat_lit 2) (nat_lit 2) SB2 k = true)
     pB2_0 pB2_1)
 

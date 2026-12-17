@@ -6,16 +6,10 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBLinTwoTBMain
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeATransport
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7CLCoordAux
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7CLCoordModelD
-public import Certificates.Certificate1
 public import Certificates.Certificate13604
-public import Certificates.Certificate13605
 public import Certificates.Certificate13657
 public import Certificates.Certificate13691
-public import Certificates.Certificate13720
-public import Certificates.Certificate13721
-public import Certificates.Certificate13722
-public import Certificates.Certificate13723
-public import Certificates.Certificate13724
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -23,16 +17,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.StandardType.HdRo7C
-
-private theorem largeEvenRawDatumLegacy_exists {lab : LargeEvenLabel} {Q : LargeEvenRawCont}
-    (h : LargeEvenRawDatumLegacy lab Q) :
-    ∃ (R : Type) (_ : Group R) (I F : Set (MulAut R)), Q R I F := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t <;> dsimp only [LargeEvenRawDatumLegacy] at h
-  all_goals try split_ifs at h
-  all_goals first
-    | (obtain ⟨K, _, _, _, b, c, _, hq⟩ := h; exact ⟨_, _, _, _, hq⟩)
-    | (obtain ⟨K, _, _, _, hq⟩ := h; exact ⟨_, _, _, _, hq⟩)
 
 theorem GGResHyp.false_of_exact3_linTwo_rank_five_six
     {G : Type} [Group G] [Finite G]
@@ -55,7 +39,7 @@ theorem GGResHyp.false_of_exact3_linTwo_rank_five_six
             ∀ b ∈ Bs, ∃ φ ∈ I, LargeEvenInduces θ (fun l l' : ↥L =>
               (l' : G) = b⁻¹ * (l : G) * b) φ
   have hrawQ : LargeEvenRawDatumLegacy lab' Q := hraw
-  obtain ⟨R, hR, I, F, hQ⟩ := largeEvenRawDatumLegacy_exists (Q := Q) hrawQ
+  obtain ⟨R, hR, I, F, hQ⟩ := GGQ2Prime.rawDatumLegacy_exists (Q := Q) hrawQ
   have hlab'_eq : lab' = lab := hQ.2.2.choose_spec.1.2
   subst lab'
   obtain ⟨t, l, n⟩ := lab

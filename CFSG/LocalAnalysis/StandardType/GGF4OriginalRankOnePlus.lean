@@ -64,7 +64,7 @@ theorem exists_b3_torus_automizer {F : Type} [Field F] [Finite F] [CharP F 2]
   have hT : ∃ T : Submodule F V, finrank F T = 3 ∧ ∀ v ∈ T, Q v = 0 :=
     OrthRestOdd.exists_totallySingular_three Q hQ (by omega)
   obtain ⟨r, τ, _, _, _, _, hτinj, hτrange, hperm, _, hnorm, hchar⟩ :=
-    OrthTorus.exists_torus_frame_full hp2 (Or.inr hpq) hQ hT hAO hApow hAcomm hmax hne
+    OrthTorus.exists_torus_frame_aux hp2 (Or.inr hpq) hQ hT hAO hApow hAcomm hmax hne
   have hr : r = 3 := by
     have hτcard : Nat.card A = p ^ r := by
       rw [← hτrange, MonoidHom.range_eq_map, Subgroup.card_map_of_injective hτinj,

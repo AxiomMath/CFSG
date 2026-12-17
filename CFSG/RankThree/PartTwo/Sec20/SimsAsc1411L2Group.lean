@@ -3,6 +3,9 @@ module
 public import CFSG.Assembly.RankThreeEvenDefs
 import CFSG.CharacterTheory.Semidihedral.FixedFieldData
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldFullAutomorphism
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -13,12 +16,6 @@ open scoped MatrixGroups
 section Helpers
 
 variable {F : Type} [Field F]
-
-private theorem map_map_eq (σ τ : F ≃+* F) (g : SL(2, F)) :
-    Matrix.SpecialLinearGroup.map σ.toRingHom (Matrix.SpecialLinearGroup.map τ.toRingHom g) =
-      Matrix.SpecialLinearGroup.map (σ * τ).toRingHom g := by
-  ext i j
-  simp [Matrix.SpecialLinearGroup.map_apply_coe]
 
 private theorem map_one_eq (g : SL(2, F)) :
     Matrix.SpecialLinearGroup.map (1 : F ≃+* F).toRingHom g = g := by
@@ -43,7 +40,7 @@ private theorem exists_semilinear_decomposition {n : ℕ} (hn : 1 ≤ n) (hF : N
     show g = (p * Matrix.SpecialLinearGroup.map σ.toRingHom p) *
       Matrix.SpecialLinearGroup.map (σ * σ).toRingHom g *
         (p * Matrix.SpecialLinearGroup.map σ.toRingHom p)⁻¹
-    rw [← map_map_eq]
+    rw [← sl_map_map]
     conv_lhs => rw [← hg g, hpσ (α g), hpσ g]
     simp only [map_mul, map_inv]
     group
@@ -90,28 +87,9 @@ private theorem exists_fixed_vector [CharP F 2] {σ : F ≃+* F} {p : SL(2, F)}
     · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
       linear_combination e10
 
-private theorem exists_sl_first_column {w : Fin 2 → F} (hw : w ≠ 0) :
-    ∃ g : SL(2, F), (g : Matrix (Fin 2) (Fin 2) F).mulVec ![1, 0] = w := by
-  by_cases h0 : w 0 = 0
-  · have h1 : w 1 ≠ 0 := fun h1 => hw (by
-      funext i
-      fin_cases i
-      · exact h0
-      · exact h1)
-    refine ⟨⟨!![0, -(w 1)⁻¹; w 1, 0], by simp [Matrix.det_fin_two_of, h1]⟩, ?_⟩
-    ext i
-    fin_cases i
-    · simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two] using h0.symm
-    · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  · refine ⟨⟨!![w 0, 0; w 1, (w 0)⁻¹], by simp [Matrix.det_fin_two_of, h0]⟩, ?_⟩
-    ext i
-    fin_cases i
-    · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-    · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
 private theorem exists_sl_eigen {w : Fin 2 → F} (hw : w ≠ 0) (u : Fˣ) :
     ∃ x : SL(2, F), (x : Matrix (Fin 2) (Fin 2) F).mulVec w = (u : F) • w := by
-  obtain ⟨g, hg⟩ := exists_sl_first_column hw
+  obtain ⟨g, hg⟩ := exists_sl_mulVec_one_zero_eq hw
   let T : SL(2, F) := ⟨!![(u : F), 0; 0, ((u⁻¹ : Fˣ) : F)], by simp [Matrix.det_fin_two_of]⟩
   refine ⟨g * T * g⁻¹, ?_⟩
   have hginv : ((g⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F).mulVec w = ![1, 0] := by
@@ -172,16 +150,6 @@ private theorem pow_eq_one_of_mulVec_eq {y : SL(2, F)} {w : Fin 2 → F} (hw : w
   simp only [Pi.smul_apply, smul_eq_mul] at h2
   exact mul_right_cancel₀ (by simpa using hi) (by rw [one_mul]; exact h2.symm)
 
-private theorem zpow_apply_eq_self {σ : F ≃+* F} {x : F} (h : σ x = x) (j : ℤ) :
-    (σ ^ j) x = x := by
-  induction j using Int.induction_on with
-  | zero => simp
-  | succ j ih => rw [_root_.zpow_add_one, RingAut.mul_apply, h, ih]
-  | pred j ih =>
-    rw [_root_.zpow_sub_one]
-    have : σ⁻¹ x = x := σ.symm_apply_eq.mpr h.symm
-    rw [RingAut.mul_apply, this, ih]
-
 open CFSG.Semidihedral.FixedFieldData in
 private theorem exists_generator_pow_dvd [Finite F] [CharP F 2] {n : ℕ} (hn : 1 ≤ n)
     (hF : Nat.card F = 2 ^ n) {σ : F ≃+* F} (hσ2 : σ * σ = 1) (hσ1 : σ ≠ 1) :
@@ -209,7 +177,7 @@ private theorem exists_generator_pow_dvd [Finite F] [CharP F 2] {n : ℕ} (hn : 
     rw [mem_fixedSubfield_iff]
     rintro ⟨a, ha⟩
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-    exact zpow_apply_eq_self hσk j
+    exact ringZpow_apply_eq_self hσk j
   have hz0 : (⟨(u : F) ^ k, hmem⟩ : FixedPoints.subfield (Subgroup.zpowers σ) F) ≠ 0 :=
     fun h => pow_ne_zero k hu0 (congrArg Subtype.val h)
   have : Fintype (FixedPoints.subfield (Subgroup.zpowers σ) F) := Fintype.ofFinite _
@@ -265,7 +233,7 @@ noncomputable def slTwoEquivProjSL (F : Type) [Field F] [CharP F 2] :
         rw [MonoidHom.mem_ker] at hA ⊢
         exact congrArg Subtype.val hA
       rw [Matrix.SpecialLinearGroup.toPGL_ker,
-        CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField.sl2_center_eq_bot] at h
+        ShultStronglyClosedTI.linearCover_sl_center_eq_bot] at h
       exact h,
      by
       rintro ⟨x, hx⟩

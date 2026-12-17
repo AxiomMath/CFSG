@@ -1,13 +1,13 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabFi23Cent
-public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabFi23O7
 public import Certificates.Certificate17339
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabFi23O7Leaf
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabFi23O7Rec
 public import CFSG.RankThree.PartOne.N143.SecRankHard
 public import CFSG.RankThree.PartOne.N143.SectionCenter
 public import CFSG.RankThree.PartOne.N143.SectionReduce
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -99,7 +99,7 @@ theorem shapeRkAt_of_data_solvable {G : Type} [Group G] [Finite G] {p : ℕ} (hp
     let e : ↥(⊤ : Subgroup G) ≃* G := Subgroup.topEquiv
     have hmap := map_glaPPrimeCoreOf_of_injective p e.toMonoidHom e.injective
       (Subgroup.centralizer ({x'} : Set ↥(⊤ : Subgroup G)))
-    rw [map_centralizer_singleton e x'] at hmap
+    rw [lmap_centralizer e x'] at hmap
     have hex : e x' = x := rfl
     rw [hex, hcore] at hmap
     have h2 : GLAPPrimeCoreOf p (Subgroup.centralizer ({x'} : Set ↥(⊤ : Subgroup G))) = ⊥ :=
@@ -144,9 +144,9 @@ theorem shapeRkAt_t3_zero : ShapeRkAt 3 (LeafType 3) (fun _ _ => True) (t3 0) :=
       Subgroup.centralizer ({t3 0} : Set CFSG.Sporadic.Fi23.J) := by
     rw [Subgroup.closure_le]
     rintro g (⟨i, rfl⟩ | hg)
-    · exact cen_iff' (hzc i)
+    · exact mem_centralizer_singleton_of_comm (hzc i)
     · rw [Set.mem_singleton_iff.1 hg]
-      exact cen_iff' rfl
+      exact mem_centralizer_singleton_of_comm rfl
   have hcard : Nat.card ↥(Subgroup.closure (Set.range s ∪ {t3 0})) ≤ 3 * 4585351680 := by
     have h1 := Subgroup.card_le_of_le hcl'
     rw [hcardC] at h1
@@ -180,7 +180,7 @@ theorem shapeRkAt_t3_zero : ShapeRkAt 3 (LeafType 3) (fun _ _ => True) (t3 0) :=
       · rw [Set.mem_singleton_iff.1 hg]
         refine Subgroup.mem_normalizer_iff.2 fun h => ?_
         have hcomm : ∀ l ∈ L, t3 0 * l * (t3 0)⁻¹ = l := fun l hl => by
-          have h1 := cen_iff (hLC hl)
+          have h1 := comm_of_mem_centralizer (hLC hl)
           calc t3 0 * l * (t3 0)⁻¹ = (l * t3 0) * (t3 0)⁻¹ := by rw [h1]
             _ = l := by group
         constructor

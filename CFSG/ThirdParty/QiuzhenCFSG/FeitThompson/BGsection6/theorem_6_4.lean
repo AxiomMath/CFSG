@@ -54,4 +54,36 @@ public theorem CFSG.mem_normalizer_of_conjBy_eq_local
 
 universe u64
 
+namespace CFSG.Section13
+universe u
 
+public theorem section13_normalizer_le_of_conjBy_eq
+    {G : Type u} [Group G]
+    {M U V : Subgroup G} {d : G}
+    (hdM : d ∈ M)
+    (hEq : V = U.conjBy d)
+    (hNormV : Subgroup.normalizer (V : Set G) ≤ M) :
+    Subgroup.normalizer (U : Set G) ≤ M := by
+  intro n hn
+  let a : G := d * n * d⁻¹
+  have hUn : U.conjBy n = U :=
+    conjBy_eq_of_mem_normalizer_local (G := G) hn
+  have haNormV : a ∈ Subgroup.normalizer (V : Set G) := by
+    apply mem_normalizer_of_conjBy_eq_local (G := G)
+    calc
+      V.conjBy a = (U.conjBy d).conjBy a := by rw [hEq]
+      _ = U.conjBy (a * d) := Subgroup.conjBy_conjBy U d a
+      _ = U.conjBy (d * n) := by
+        congr 1
+        simp [a, mul_assoc]
+      _ = (U.conjBy n).conjBy d :=
+        (Subgroup.conjBy_conjBy U n d).symm
+      _ = U.conjBy d := by rw [hUn]
+      _ = V := hEq.symm
+  have haM : a ∈ M := hNormV haNormV
+  have hn_eq : n = d⁻¹ * a * d := by
+    simp [a, mul_assoc]
+  rw [hn_eq]
+  exact M.mul_mem (M.mul_mem (M.inv_mem hdM) haM) hdM
+
+end CFSG.Section13

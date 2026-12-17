@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryOddCoverSplit
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public noncomputable section
 
@@ -179,7 +181,7 @@ theorem conj_conj_eq_of_commute {B : GL (Fin r) K} {e : E}
     rw [MonoidHom.mem_ker, map_mul, map_inv, hge, inv_mul_cancel])
   calc g * (e * x * e⁻¹) * g⁻¹ = (e * g) * (((e * g)⁻¹ * (g * e)) * x *
         ((e * g)⁻¹ * (g * e))⁻¹) * (e * g)⁻¹ := by group
-    _ = e * (g * x * g⁻¹) * e⁻¹ := by rw [conj_eq_of_mem_center hc]; group
+    _ = e * (g * x * g⁻¹) * e⁻¹ := by rw [center_conj_eq hc]; group
 
 theorem conj_mem_complement {B : GL (Fin r) K} {e : E}
     (he : θ e = hypProj h r 1 (lHom h r B)) (hAB : A * B = B * A) {y : E}
@@ -221,7 +223,7 @@ theorem IsN.conj_torus_vec {x : Fin r → K} {m g : E} (hm : IsN θ x m) (d : Fi
 theorem mem_preV_of_torus {d : Fin r → Kˣ} (hd : ∀ k, (∏ i, (d i : K))⁻¹ * d k ≠ 1) {g : E}
     (hg : θ g = hypProj h r 1 (lHom h r (hTorusGL d))) {y : E} (hy : y ∈ preN θ) :
     y * (g * y * g⁻¹) * (g * (g * y * g⁻¹) * g⁻¹) ∈ preV θ := by
-  have hK := card_eq_four h
+  have hK := UnitarySixFieldTwoAut.natCard_eq_four h
   obtain ⟨x, hx⟩ := mem_preN.mp hy
   have h1 := hx.conj_torus_vec d hg
   have h2 := h1.conj_torus_vec d hg
@@ -242,7 +244,7 @@ theorem exists_radical_complement [Finite E] (h2 : ∀ c, θ c = 1 → c ^ 2 = 1
       ∀ (A : SpecialLinearGroup (Fin r) K) (u : E),
         θ u = hypProj h r 1 (lHom h r (SpecialLinearGroup.toGL A)) →
           ∀ y, y ∈ M₀ ↔ u * y * u⁻¹ ∈ M₀ := by
-  have hK := card_eq_four h
+  have hK := UnitarySixFieldTwoAut.natCard_eq_four h
   obtain ⟨Vt, hVt⟩ := exists_herm_complement hθ hC h2 hr
   obtain ⟨w, hw1, hw2, -⟩ := exists_unit_ne_one hK
   set dd : Fin r → Fin r → Fin r → Kˣ := fun a b => Pi.mulSingle a w * Pi.mulSingle b w with hdd
@@ -306,7 +308,7 @@ theorem exists_radical_complement [Finite E] (h2 : ∀ c, θ c = 1 → c ^ 2 = 1
   | one =>
     intro u hu y
     rw [map_one, map_one, map_one] at hu
-    rw [conj_eq_of_mem_center (hC hu)]
+    rw [center_conj_eq (hC hu)]
   | mul A B _ _ ihA ihB =>
     intro u hu y
     obtain ⟨uA, huA⟩ := hθ (hypProj h r 1 (lHom h r (SpecialLinearGroup.toGL A)))

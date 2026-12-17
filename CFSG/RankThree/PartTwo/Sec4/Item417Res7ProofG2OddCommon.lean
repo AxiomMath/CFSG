@@ -19,8 +19,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.SmithB42G2FNat
 public import CFSG.Quasithin.Background.SmithB42G2FOff
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.Quasithin.Vol2.Ch11G2Q8LineGen
 public import CFSG.Quasithin.Vol2.Ch11SecBFacts22
 public import CFSG.Quasithin.Vol2.Ch11SecBFacts22G
@@ -32,7 +30,8 @@ public import CFSG.RankThree.PartTwo.Sec12.Notation
 public import CFSG.RankThree.PartTwo.Sec8.Pairs
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.Sporadic.Schreier.J4SProfileNode
-public import Certificates.Certificate8026Base
+public import Certificates.Certificate7014
+public import Certificates.Data.CFSGNative.H13.J4Data
 
 public section
 
@@ -89,7 +88,7 @@ theorem g2LongestWeyl_smul_eq_neg (v : Fin Tag.G2.rank → ℤ) : g2LongestWeyl 
     g2LongestWeyl_smul_g2r, smul_neg, smul_neg, neg_add]
 
 theorem g2LongestWeyl_mul_self : g2LongestWeyl * g2LongestWeyl = 1 :=
-  weyl_G2_ext (by rw [mul_smul, g2LongestWeyl_smul_eq_neg, g2LongestWeyl_smul_eq_neg, neg_neg,
+  ComponentClassification.RankTwoExceptional.weyl_eq_of_smul (by rw [mul_smul, g2LongestWeyl_smul_eq_neg, g2LongestWeyl_smul_eq_neg, neg_neg,
     one_smul]) (by rw [mul_smul, g2LongestWeyl_smul_eq_neg, g2LongestWeyl_smul_eq_neg, neg_neg,
     one_smul])
 
@@ -105,7 +104,7 @@ theorem g2_longest_conj_rootDiagUnit (c : Fin Tag.G2.rank → Lˣ) :
     canonicalRep (coxeterSystem .G2) L g2LongestWeyl * rootDiagUnit .G2 c *
       (canonicalRep (coxeterSystem .G2) L g2LongestWeyl)⁻¹ = rootDiagUnit .G2 c⁻¹ :=
   ((rootDiagUnit_eq_conj_canonicalRep_iff c⁻¹ c g2LongestWeyl).mpr fun v => by
-    rw [g2LongestWeyl_smul_eq_neg, rootChar_neg_eq_inv, rootChar_inv_apply, inv_inv]).symm
+    rw [g2LongestWeyl_smul_eq_neg, ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, HardMathSupport.C14Torus.rootChar_inv_left, inv_inv]).symm
 
 
 
@@ -136,7 +135,7 @@ theorem baseChangeGL_rootDiagUnit_mulSingle {σ : L →+* L} {ζ : Lˣ} (hζ : �
     (i : Fin Tag.G2.rank) :
     baseChangeGL σ (rootDiagUnit .G2 (Pi.mulSingle i ζ)) =
       rootDiagUnit .G2 (Pi.mulSingle i ζ)⁻¹ := by
-  rw [baseChangeGL_rootDiagUnit]
+  rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   congr 1
   funext j
   by_cases hj : j = i

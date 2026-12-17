@@ -62,7 +62,7 @@ theorem noPSL2Odd_pairSpan_A1
       obtain ⟨k, hk⟩ := hodd
       omega
     have := (hfin.1 h3').1
-    exact LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hq
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq
       (Group.isSolvable_of_isSolvable_injective (f := e₀.toMonoidHom) e₀.injective)
 
 theorem noPSL2Odd_pairSpan_A7

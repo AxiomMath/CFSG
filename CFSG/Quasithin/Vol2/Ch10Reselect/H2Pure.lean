@@ -10,13 +10,8 @@ open Matrix
 
 variable {K : Type*} [Field K]
 
-private lemma h2_bPerm_one : bPerm K (1 : GL (Fin 2) K) = 1 := by
-  apply Equiv.ext
-  intro v
-  simp [bPerm_apply]
-
 private lemma h2_phi_one_one_one : phi K 1 1 1 = 1 := by
-  simp [phi, sigmaPerm_one, h2_bPerm_one]
+  simp [phi, sigmaPerm_one, uniq_bPerm_one]
 
 private lemma h2_rho_eq_one {g : Matrix.SpecialLinearGroup (Fin 2) K} (h : rhoSL K g = 1) :
     g = 1 := by
@@ -43,7 +38,7 @@ theorem rhoSL_injective : Function.Injective (rhoSL K) := by
   exact (injective_iff_map_eq_one (rhoSL K)).2 fun _ hg => h2_rho_eq_one hg
 
 theorem rhoSL_eq_phi (g : Matrix.SpecialLinearGroup (Fin 2) K) : rhoSL K g = phi K g 1 1 := by
-  simp [phi, sigmaPerm_one, h2_bPerm_one]
+  simp [phi, sigmaPerm_one, uniq_bPerm_one]
 
 theorem bPerm_eq_phi (B : GL (Fin 2) K) : bPerm K B = phi K 1 1 B := by
   simp [phi, sigmaPerm_one]
@@ -63,7 +58,7 @@ theorem phi_one_pow (σ : RingAut K) (B : GL (Fin 2) K) (n : ℕ) :
 
 theorem bPerm_pow (B : GL (Fin 2) K) (n : ℕ) : bPerm K B ^ n = bPerm K (B ^ n) := by
   induction n with
-  | zero => simp [h2_bPerm_one]
+  | zero => simp [uniq_bPerm_one]
   | succ n ih => rw [pow_succ, ih, ← bPerm_mul, ← pow_succ]
 
 theorem eq_one_of_bPerm_eq_one {B : GL (Fin 2) K} (h : bPerm K B = 1) : B = 1 := by
@@ -85,9 +80,5 @@ theorem eq_one_of_bPerm_eq_one {B : GL (Fin 2) K} (h : bPerm K B = 1) : B = 1 :=
   apply Units.ext
   ext i j
   fin_cases i <;> fin_cases j <;> simp [a00, a01, a10, a11]
-
-theorem bPerm_comm_rhoSL (B : GL (Fin 2) K) (g : Matrix.SpecialLinearGroup (Fin 2) K) :
-    bPerm K B * rhoSL K g = rhoSL K g * bPerm K B := by
-  exact bPerm_rho B g
 
 end CFSG.Quasithin.Vol2.Ch10Reselect

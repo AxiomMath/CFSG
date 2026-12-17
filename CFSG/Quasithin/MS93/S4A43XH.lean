@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S4A43XG
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition84Residual
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -64,21 +65,6 @@ section Index
 variable {G : Type} [Group G] {K V Z : Subgroup G} {F : Type} [Field F]
   {φ : ↥K →* ↥(StatedSL 3 F)}
 
-private theorem relIndex_eq_of_isSum' (h : IsSumOfNaturalModulesVia K V Z φ false 1) :
-    Z.relIndex V = Nat.card F ^ 3 := by
-  have hker : (secHom h).ker = Z.subgroupOf V := by
-    ext v
-    rw [MonoidHom.mem_ker, secHom_apply, ofAdd_eq_one, secVec_eq_zero_iff,
-      Subgroup.mem_subgroupOf]
-  have hsurj : Function.Surjective (secHom h) := by
-    intro y
-    obtain ⟨v, hv⟩ := secVec_surjective h (Multiplicative.toAdd y)
-    exact ⟨v, by rw [secHom_apply, hv]; rfl⟩
-  rw [Subgroup.relIndex, ← hker, Subgroup.index_ker, MonoidHom.range_eq_top.mpr hsurj,
-    Subgroup.card_top]
-  change Nat.card (Fin 3 → F) = _
-  rw [Nat.card_fun, Nat.card_eq_fintype_card (α := Fin 3), Fintype.card_fin]
-
 end Index
 
 section Vcirc
@@ -88,7 +74,7 @@ variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G} (h : PUHyp M T L)
 theorem stab_le_normalizer_vcirc_sup_zm (μ : Vtx (puAmalgam h.le)) :
     stab (puAmalgam h.le) μ ≤ Subgroup.normalizer ((Vcirc h.le L μ ⊔ ZM (puAmalgam h.le) μ :
       Subgroup (puAmalgam h.le).Universal) : Set (puAmalgam h.le).Universal) :=
-  (le_inf (le_normalizer_commutator (stab_le_normalizer_vv h μ) (stab_le_normalizer_ltil h μ))
+  (le_inf (CFSG.le_normalizer_commutator_of (stab_le_normalizer_vv h μ) (stab_le_normalizer_ltil h μ))
     (stab_le_normalizer_zm _ μ)).trans (Subgroup.inf_normalizer_le_normalizer_sup _ _)
 
 end Vcirc
@@ -177,7 +163,7 @@ theorem false_of_commutator_vcirc_eq_bot {μ : Vtx 𝔛} (hμ : IsMVtx 𝔛 μ) 
   have hcomm_mul_left : ∀ (v w : ↥P) (t : ↥(Qv 𝔛 μ)),
       ⁅((v * w : ↥P) : 𝔘), (t : 𝔘)⁆ = ⁅(w : 𝔘), (t : 𝔘)⁆ * ⁅(v : 𝔘), (t : 𝔘)⁆ := by
     intro v w t
-    rw [Subgroup.coe_mul, commutatorElement_mul_left_eq,
+    rw [Subgroup.coe_mul, commutatorElement_mul_left_eq_conj_mul,
       hcen _ (hmem w w.2 t t.2) v (hPs v.2)]
   have hcomm_mul_right : ∀ (v : ↥P) (t s : ↥(Qv 𝔛 μ)),
       ⁅(v : 𝔘), ((t * s : ↥(Qv 𝔛 μ)) : 𝔘)⁆ = ⁅(v : 𝔘), (t : 𝔘)⁆ * ⁅(v : 𝔘), (s : 𝔘)⁆ := by
@@ -315,7 +301,7 @@ theorem false_of_commutator_vcirc_eq_bot {μ : Vtx 𝔛} (hμ : IsMVtx 𝔛 μ) 
     exact Finite.of_injective _ (Subgroup.inclusion_injective
       ((hPV.trans (vv_le_qv h c.hb hμ)).trans (qv_le_qv _ h.hyp20 hμ hρ)))
   have h3 := index_le_card_of_forall Θ.range hker
-  rw [← Subgroup.relIndex, relIndex_eq_of_isSum' hnat, Nat.card_eq_fintype_card, hcard] at h3
+  rw [← Subgroup.relIndex, relIndex_eq_of_isSum hnat, Nat.card_eq_fintype_card, hcard] at h3
   have := h3.trans hR
   have hq2 : Fintype.card F ^ 2 < Fintype.card F ^ 3 := Nat.pow_lt_pow_right hq (by norm_num)
   omega
@@ -329,7 +315,7 @@ private theorem uloc_inf_dloc' (μ : Vtx 𝔛) : Uloc h.le L μ ⊓ Dloc h.le L 
 theorem card_uloc {μ : Vtx 𝔛} (hμ : IsMVtx 𝔛 μ) :
     Nat.card ↥(Uloc h.le L μ) = Fintype.card F ^ 3 := by
   obtain ⟨ψ, -, hψ⟩ := exists_natural_Uloc h c.via hμ
-  rw [← Subgroup.relIndex_bot_left, relIndex_eq_of_isSum' hψ, Nat.card_eq_fintype_card]
+  rw [← Subgroup.relIndex_bot_left, relIndex_eq_of_isSum hψ, Nat.card_eq_fintype_card]
 
 theorem mem_nablaSet_of_mem_nablaSet {α μ : Vtx 𝔛} (hα : IsMVtx 𝔛 α)
     (hd : (puAmalgam h.le).treeGraph.dist α μ = 2) (hαμ : α ∈ nablaSet h.le L μ) :
@@ -351,10 +337,10 @@ theorem mem_nablaSet_of_mem_nablaSet {α μ : Vtx 𝔛} (hα : IsMVtx 𝔛 α)
   have hNn : stab 𝔛 α ≤ Subgroup.normalizer ((ZM 𝔛 μ ⊔ ZM 𝔛 α : Subgroup 𝔘) : Set 𝔘) := by
     rw [stab_eq_ltil_sup_qv h c.full hα]
     refine sup_le ?_ ?_
-    · exact le_normalizer_sup_of_comm_le ((ltil_le_stab h _).trans (stab_le_normalizer_zm _ _))
+    · exact le_normalizer_sup_of_commutator_le ((ltil_le_stab h _).trans (stab_le_normalizer_zm _ _))
         (((Subgroup.commutator_mono hZB le_rfl).trans (commutator_bloc_le h c.hb hα)).trans
           le_sup_right)
-    · exact le_normalizer_sup_of_comm_le ((qv_le_stab _ _).trans (stab_le_normalizer_zm _ _))
+    · exact le_normalizer_sup_of_commutator_le ((qv_le_stab _ _).trans (stab_le_normalizer_zm _ _))
         (((Subgroup.commutator_mono hZV le_rfl).trans (c.commutator_vv_qv_le_zm hα)).trans
           le_sup_right)
   set Y : Subgroup 𝔘 :=
@@ -388,20 +374,20 @@ theorem mem_nablaSet_of_mem_nablaSet {α μ : Vtx 𝔛} (hα : IsMVtx 𝔛 α)
   have hVcα : Vcirc h.le L α ≤ Vv 𝔛 α := Subgroup.le_normalizer_iff_commutator_le_left.mp
     ((ltil_le_stab h α).trans (stab_le_normalizer_vv h α))
   have hVcαn : stab 𝔛 α ≤ Subgroup.normalizer (Vcirc h.le L α : Set 𝔘) :=
-    le_normalizer_commutator (stab_le_normalizer_vv h α) (stab_le_normalizer_ltil h α)
+    CFSG.le_normalizer_commutator_of (stab_le_normalizer_vv h α) (stab_le_normalizer_ltil h α)
   have hVcμn : stab 𝔛 μ ≤ Subgroup.normalizer (Vcirc h.le L μ : Set 𝔘) :=
-    le_normalizer_commutator (stab_le_normalizer_vv h μ) (stab_le_normalizer_ltil h μ)
+    CFSG.le_normalizer_commutator_of (stab_le_normalizer_vv h μ) (stab_le_normalizer_ltil h μ)
   have hQαμ : Qv 𝔛 α ≤ stab 𝔛 μ := hQαρ.trans (qv_le_stab_of_adj _ hρμ)
   have hWn : stab 𝔛 α ≤
       Subgroup.normalizer ((Vcirc h.le L μ ⊔ Vcirc h.le L α : Subgroup 𝔘) : Set 𝔘) := by
     rw [stab_eq_ltil_sup_qv h c.full hα]
     refine sup_le ?_ ?_
-    · exact le_normalizer_sup_of_comm_le ((ltil_le_stab h α).trans hVcαn)
+    · exact le_normalizer_sup_of_commutator_le ((ltil_le_stab h α).trans hVcαn)
         ((Subgroup.commutator_mono hVcμ le_rfl).trans (hi.2.trans le_sup_right))
     · exact (le_inf (hQαμ.trans hVcμn) ((qv_le_stab _ α).trans hVcαn)).trans
         (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   set X : Subgroup 𝔘 := ⁅Vcirc h.le L μ ⊔ Vcirc h.le L α, Y⁆ with hXdef
-  have hXn : stab 𝔛 α ≤ Subgroup.normalizer (X : Set 𝔘) := le_normalizer_commutator hWn hYn
+  have hXn : stab 𝔛 α ≤ Subgroup.normalizer (X : Set 𝔘) := CFSG.le_normalizer_commutator_of hWn hYn
   have hHμ := (c.concl432 hμM).2 α hαμ
   rw [hρgeo] at hHμ
   have hHμU : Hloc h.le L μ ≤ Uloc h.le L α := hHμ.1 ▸ hHμ.2 ▸ c.usup_le_uloc hα hαρ
@@ -413,7 +399,7 @@ theorem mem_nablaSet_of_mem_nablaSet {α μ : Vtx 𝔛} (hα : IsMVtx 𝔛 α)
     sup_le (hHμU.trans (uloc_le_zm h c.full hα)) hHαZ
   have hQαn : Qv 𝔛 α ≤ Subgroup.normalizer
       ((Hloc h.le L μ ⊔ Hloc h.le L α : Subgroup 𝔘) : Set 𝔘) :=
-    le_normalizer_of_le_centralizer (Subgroup.le_centralizer_iff.mp
+    le_normalizer_of_le_centralizer' (Subgroup.le_centralizer_iff.mp
       (hHZ.trans (zm_le_centralizer_qv _ h.hyp20 hα)))
   have hVμα : Vv 𝔛 μ ≤ Qv 𝔛 α :=
     vv_le_qv_of_dist h hμM (by rw [tdist_comm, hd]; omega)
@@ -425,7 +411,7 @@ theorem mem_nablaSet_of_mem_nablaSet {α μ : Vtx 𝔛} (hα : IsMVtx 𝔛 α)
   have hDn : stab 𝔛 α ≤ Subgroup.normalizer (Dloc h.le L α : Set 𝔘) :=
     stab_le_normalizer_puTrans h.le (S4A.Dq_normal h) α
   have hUn : stab 𝔛 α ≤ Subgroup.normalizer (Uloc h.le L α : Set 𝔘) :=
-    stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α
+    stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α
   have hUs : Uloc h.le L α ≤ stab 𝔛 α := puTrans_le_stab h.le _ α
   have hUD := c.uloc_inf_dloc' α
   have hdec : ∀ x ∈ X, ∃ a ∈ Hloc h.le L μ, ∃ d ∈ Dloc h.le L α, a * d = x := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Census.Spin.WitnessTDPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Ring.MinimalAxioms
 
 public section
 
@@ -89,32 +91,6 @@ theorem family_witness_normal {M : Type*} [Group M] {H : Subgroup M} {p k : ℕ}
     rw [hdetect e fun a => hz _ (hy a), map_one]
   · intro e he x hx
     exact (Subgroup.mem_normalizer_iff.mp (hN he) x).mp hx
-
-theorem mem_normalizer_closure {G : Type*} [Group G] {S : Set G} {g : G} (hg : g * g = 1)
-    (h : ∀ s ∈ S, g * s * g⁻¹ ∈ Subgroup.closure S) :
-    g ∈ Subgroup.normalizer (Subgroup.closure S : Set G) := by
-  have hgi : g⁻¹ = g := inv_eq_of_mul_eq_one_right hg
-  have key : ∀ x ∈ Subgroup.closure S, g * x * g⁻¹ ∈ Subgroup.closure S := fun x hx => by
-    induction hx using Subgroup.closure_induction with
-    | mem s hs => exact h s hs
-    | one => simp
-    | mul a b _ _ ha hb =>
-      have e : g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
-      rw [e]
-      exact Subgroup.mul_mem _ ha hb
-    | inv a _ ha =>
-      have e : g * a⁻¹ * g⁻¹ = (g * a * g⁻¹)⁻¹ := by group
-      rw [e]
-      exact Subgroup.inv_mem _ ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key x, fun hx => ?_⟩
-  have e : x = g * (g * x * g⁻¹) * g⁻¹ := by
-    rw [hgi]
-    calc x = g * g * x * (g * g) := by rw [hg, one_mul, mul_one]
-      _ = g * (g * x * g) * g := by group
-  rw [e]
-  exact key _ hx
 
 namespace RootData
 
@@ -285,20 +261,20 @@ theorem three_witness_blocks_normal (hchar : (2 : K) = 0) {β : Type*} [Fintype 
     (P : Subgroup (rootData n hn K).G) (hPD : P ≤ ⁅fixedSubgroup F, fixedSubgroup F⁆)
     (hP2 : IsPGroup 2 P) (hPz : ∃ x ∈ P, ∃ z ∈ ⁅fixedSubgroup F, fixedSubgroup F⁆, x * z ≠ z * x)
     (hPn : ∀ (b : β) (g : (rootData n hn K).G),
-      ((rootData n hn K).mat g = 1 + intMap K (rootIntMatrix n hn (.inl (i b))) ∨
-        (rootData n hn K).mat g = 1 + intMap K (rootIntMatrix n hn (.inr (i b))) ∨
+      ((rootData n hn K).mat g = 1 + intMap K (rootIntMatrix n hn (.inl (i b).rev)) ∨
+        (rootData n hn K).mat g = 1 + intMap K (rootIntMatrix n hn (.inr (i b).rev)) ∨
         (rootData n hn K).mat g = 1 + intMap K (MP b) ∨
         (rootData n hn K).mat g = 1 + intMap K (NP b)) →
       g ∈ Subgroup.normalizer (P : Set (rootData n hn K).G)) :
     HasWitness (DerivedCentralQuotient (fixedSubgroup F)) 3 (Fintype.card β * 2) := by
-  have hne : ∀ b, i b ≠ j b := fun b => fin_ne (by have := hij b; omega)
+  have hne : ∀ b, i b ≠ j b := fun b => Fin.ne_of_val_ne (by have := hij b; omega)
   have hlt : ∀ b, i b < j b := fun b => by rw [Fin.lt_def]; have := hij b; omega
   choose gP hgPD hgP using fun b => (hMPR b).memD 1 L.one_mem
   choose gN hgND hgN using fun b => (hNPR b).memD 1 L.one_mem
   let MX : β × Fin 2 → Matrix (Fin (dimension n)) (Fin (dimension n)) ℤ :=
-    fun p => ![rootIntMatrix n hn (.inl (i p.1)), MP p.1] p.2
+    fun p => ![rootIntMatrix n hn (.inl (i p.1).rev), MP p.1] p.2
   let MY : β × Fin 2 → Matrix (Fin (dimension n)) (Fin (dimension n)) ℤ :=
-    fun p => ![rootIntMatrix n hn (.inr (i p.1)), NP p.1] p.2
+    fun p => ![rootIntMatrix n hn (.inr (i p.1).rev), NP p.1] p.2
   let sX : Fin 2 → Bool := ![false, true]
   let sY : Fin 2 → Bool := ![true, false]
   let cX : β × Fin 2 → Cl n := fun p =>
@@ -502,7 +478,7 @@ theorem normalizer_of_cl (hchar : (2 : K) = 0) {pg : Fin 4 → (rootData n hn K)
     g ∈ Subgroup.normalizer (Subgroup.closure (Set.range pg) : Set (rootData n hn K).G) := by
   have hZZ : intMap K MZ * intMap K MZ = 0 := by
     rw [← intMap_mul, (hZ.mul hZ).eq_zero hzz, intMap_zero]
-  refine mem_normalizer_closure (mul_self_of_mat hchar hg hZZ) ?_
+  refine mem_normalizer_closure_of_involution (mul_self_of_mat hchar hg hZZ) ?_
   rintro _ ⟨k, rfl⟩
   obtain ⟨hs, ho⟩ := hout k
   have hZXZ : intMap K MZ * intMap K (M k) * intMap K MZ = 0 := by
@@ -538,25 +514,25 @@ theorem hasWitness_five_gen (hF : (rootData n hn K).IsFrobenius σ F)
   have v2 : c2.val = 2 := rfl
   have vA : (forkA n hn).val = 3 := by show n - 2 = 3; omega
   have vB : (forkB n hn).val = 4 := by show n - 1 = 4; omega
-  have n01 : c0 ≠ c1 := fin_ne (by omega)
-  have n10 : c1 ≠ c0 := fin_ne (by omega)
-  have n20 : c2 ≠ c0 := fin_ne (by omega)
-  have n21 : c2 ≠ c1 := fin_ne (by omega)
-  have n12 : c1 ≠ c2 := fin_ne (by omega)
-  have n2A : c2 ≠ forkA n hn := fin_ne (by omega)
-  have nAB : forkA n hn ≠ forkB n hn := fin_ne (by omega)
-  have nB2 : forkB n hn ≠ c2 := fin_ne (by omega)
-  have nBA : forkB n hn ≠ forkA n hn := fin_ne (by omega)
-  have nB1 : forkB n hn ≠ c1 := fin_ne (by omega)
-  have nA1 : forkA n hn ≠ c1 := fin_ne (by omega)
-  have nA2 : forkA n hn ≠ c2 := fin_ne (by omega)
-  have nB0 : forkB n hn ≠ c0 := fin_ne (by omega)
-  have nA0 : forkA n hn ≠ c0 := fin_ne (by omega)
-  have n1B : c1 ≠ forkB n hn := fin_ne (by omega)
-  have n1A : c1 ≠ forkA n hn := fin_ne (by omega)
+  have n01 : c0 ≠ c1 := Fin.ne_of_val_ne (by omega)
+  have n10 : c1 ≠ c0 := Fin.ne_of_val_ne (by omega)
+  have n20 : c2 ≠ c0 := Fin.ne_of_val_ne (by omega)
+  have n21 : c2 ≠ c1 := Fin.ne_of_val_ne (by omega)
+  have n12 : c1 ≠ c2 := Fin.ne_of_val_ne (by omega)
+  have n2A : c2 ≠ forkA n hn := Fin.ne_of_val_ne (by omega)
+  have nAB : forkA n hn ≠ forkB n hn := Fin.ne_of_val_ne (by omega)
+  have nB2 : forkB n hn ≠ c2 := Fin.ne_of_val_ne (by omega)
+  have nBA : forkB n hn ≠ forkA n hn := Fin.ne_of_val_ne (by omega)
+  have nB1 : forkB n hn ≠ c1 := Fin.ne_of_val_ne (by omega)
+  have nA1 : forkA n hn ≠ c1 := Fin.ne_of_val_ne (by omega)
+  have nA2 : forkA n hn ≠ c2 := Fin.ne_of_val_ne (by omega)
+  have nB0 : forkB n hn ≠ c0 := Fin.ne_of_val_ne (by omega)
+  have nA0 : forkA n hn ≠ c0 := Fin.ne_of_val_ne (by omega)
+  have n1B : c1 ≠ forkB n hn := Fin.ne_of_val_ne (by omega)
+  have n1A : c1 ≠ forkA n hn := Fin.ne_of_val_ne (by omega)
   have hM0 := isIntOp_chainF hn (j := c1) (k := c2) (by omega)
   have hM0R : (rootData n hn K).RootOpIn ⁅fixedSubgroup F, fixedSubgroup F⁆
-      (RootData.fixedField σ) (intMap K (rootIntMatrix n hn (.inr c1))) :=
+      (RootData.fixedField σ) (intMap K (rootIntMatrix n hn (.inr c1.rev))) :=
     RootOpIn.of_y (R := rootData n hn K) c1 fun u hu => hDy c1 u hu
   have hw1 : chainWeyl (polarizationBasis n) c0 c1 * (crD n c2 * anD n c1) =
       crD n c2 * anD n c0 * chainWeyl (polarizationBasis n) c0 c1 := by
@@ -601,7 +577,8 @@ theorem hasWitness_five_gen (hF : (rootData n hn K).IsFrobenius σ F)
     rw [intMap_neg']
     exact hM02R.neg
   let M : Fin 4 → Matrix (Fin (dimension n)) (Fin (dimension n)) ℤ :=
-    ![rootIntMatrix n hn (.inr c1), wlMat hn c0 * rootIntMatrix n hn (.inr c1) * wlInv hn c0,
+    ![rootIntMatrix n hn (.inr c1.rev),
+      wlMat hn c0 * rootIntMatrix n hn (.inr c1.rev) * wlInv hn c0,
       -M12, -M02]
   let vk : Fin 4 → Cl n := ![anD n c1, anD n c0, crD n c1, crD n c0]
   let pc : Fin 4 → Cl n := fun k => crD n c2 * vk k
@@ -692,16 +669,16 @@ theorem hasWitness_five_gen (hF : (rootData n hn K).IsFrobenius σ F)
   let b := polarizationBasis n
   have hzE : Commute (crD n c0 * anD n c1) (crD n c2) :=
     (show Commute (crD n c2) (crD n c0 * anD n c1) from
-      commute_mul_of_anticomm₂ (cr_cr b c2 c0) (cr_an b n21)).symm
+      mul_comm_of_anticomm (cr_cr b c2 c0) (cr_an b n21)).symm
   have hzF : Commute (crD n c1 * anD n c0) (crD n c2) :=
     (show Commute (crD n c2) (crD n c1 * anD n c0) from
-      commute_mul_of_anticomm₂ (cr_cr b c2 c1) (cr_an b n20)).symm
+      mul_comm_of_anticomm (cr_cr b c2 c1) (cr_an b n20)).symm
   have hzT : Commute (crD n c0 * crD n c1) (crD n c2) :=
     (show Commute (crD n c2) (crD n c0 * crD n c1) from
-      commute_mul_of_anticomm₂ (cr_cr b c2 c0) (cr_cr b c2 c1)).symm
+      mul_comm_of_anticomm (cr_cr b c2 c0) (cr_cr b c2 c1)).symm
   have hzT' : Commute (anD n c1 * anD n c0) (crD n c2) :=
     (show Commute (crD n c2) (anD n c1 * anD n c0) from
-      commute_mul_of_anticomm₂ (cr_an b n21) (cr_an b n20)).symm
+      mul_comm_of_anticomm (cr_an b n21) (cr_an b n20)).symm
   have houtE : ∀ k, crD n c0 * anD n c1 * pc k * (crD n c0 * anD n c1) = 0 ∧
       (crD n c0 * anD n c1 * pc k - pc k * (crD n c0 * anD n c1) = 0 ∨
         ∃ k', crD n c0 * anD n c1 * pc k - pc k * (crD n c0 * anD n c1) = pc k' ∨
@@ -792,13 +769,15 @@ theorem hasWitness_five_gen (hF : (rootData n hn K).IsFrobenius σ F)
     have h2 : 3 ≤ p₂.val := by rcases hp₂ with rfl | rfl <;> omega
     show Commute _ (crD n c2 * vk k)
     rw [hs]
-    exact commute_gens s₁ s₂ true s (fin_ne (by omega)) (fin_ne (by omega)) (fin_ne (by omega))
-      (fin_ne (by omega))
+    exact commute_gens s₁ s₂ true s (Fin.ne_of_val_ne (by omega)) (Fin.ne_of_val_ne (by omega)) (Fin.ne_of_val_ne (by omega))
+      (Fin.ne_of_val_ne (by omega))
   have hPn : ∀ (b' : Fin 2) (g : (rootData n hn K).G),
-      ((rootData n hn K).mat g = 1 + intMap K (rootIntMatrix n hn (.inl (I b'))) ∨
-        (rootData n hn K).mat g = 1 + intMap K (rootIntMatrix n hn (.inr (I b'))) ∨
-        (rootData n hn K).mat g = 1 + intMap K (![Xt, rootIntMatrix n hn (.inl (forkB n hn))] b') ∨
-        (rootData n hn K).mat g = 1 + intMap K (![Yt, rootIntMatrix n hn (.inr (forkB n hn))] b')) →
+      ((rootData n hn K).mat g = 1 + intMap K (rootIntMatrix n hn (.inl (I b').rev)) ∨
+        (rootData n hn K).mat g = 1 + intMap K (rootIntMatrix n hn (.inr (I b').rev)) ∨
+        (rootData n hn K).mat g =
+          1 + intMap K (![Xt, rootIntMatrix n hn (.inl (forkB n hn).rev)] b') ∨
+        (rootData n hn K).mat g =
+          1 + intMap K (![Yt, rootIntMatrix n hn (.inr (forkB n hn).rev)] b')) →
       g ∈ Subgroup.normalizer (Subgroup.closure (Set.range pg) : Set (rootData n hn K).G) := by
     intro b' g hg
     fin_cases b'
@@ -825,10 +804,10 @@ theorem hasWitness_five_gen (hF : (rootData n hn K).IsFrobenius σ F)
       have hv : b₁.val ≠ b₂.val := fun h => hbb (Fin.ext h)
       have := b₁.isLt
       have := b₂.isLt
-      exact ⟨fin_ne (by rw [hIv, hIv]; omega), fin_ne (by rw [hIv, hJv]; omega),
-        fin_ne (by rw [hJv, hIv]; omega), fin_ne (by rw [hJv, hJv]; omega)⟩)
-    (fun b' => hR (I b') 1 h1L) ![Xt, rootIntMatrix n hn (.inl (forkB n hn))]
-    ![Yt, rootIntMatrix n hn (.inr (forkB n hn))]
+      exact ⟨Fin.ne_of_val_ne (by rw [hIv, hIv]; omega), Fin.ne_of_val_ne (by rw [hIv, hJv]; omega),
+        Fin.ne_of_val_ne (by rw [hJv, hIv]; omega), Fin.ne_of_val_ne (by rw [hJv, hJv]; omega)⟩)
+    (fun b' => hR (I b') 1 h1L) ![Xt, rootIntMatrix n hn (.inl (forkB n hn).rev)]
+    ![Yt, rootIntMatrix n hn (.inr (forkB n hn).rev)]
     (fun b' => by fin_cases b'; exacts [hXt, isIntOp_forkE hn])
     (fun b' => by fin_cases b'; exacts [hYt, isIntOp_forkF hn])
     (fun b' => by

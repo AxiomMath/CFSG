@@ -111,7 +111,7 @@ theorem four_dvd_ggAutomizer_frameBlock
   have hcardWbig : 1 < Nat.card ↥(TableBUD.frameWeights h Q hQ (by omega) 3 E) := by
     rw [hcardW]
     calc 1 < 3 ^ 1 := by norm_num
-      _ ≤ 3 ^ (d - 2) := pow_le_pow_right' (by norm_num) (by omega)
+      _ ≤ 3 ^ (d - 2) := pow_le_pow_right (by norm_num) (by omega)
   have hNontriv : Nontrivial ↥(TableBUD.frameWeights h Q hQ (by omega) 3 E) :=
     (Finite.one_lt_card_iff_nontrivial).mp hcardWbig
   obtain ⟨w0, hw0mem, hw0ne⟩ :=

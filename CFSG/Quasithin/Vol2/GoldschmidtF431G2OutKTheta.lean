@@ -27,11 +27,6 @@ theorem finite_ringAut {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n) : Fini
   obtain ⟨Fr, -, -, -, h4⟩ := exists_frobenius hn hK
   exact Nat.finite_of_card_ne_zero (by rw [h4]; omega)
 
-theorem isCyclic_ringAut {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n) :
-    IsCyclic (K ≃+* K) := by
-  obtain ⟨Fr, -, -, h3, -⟩ := exists_frobenius hn hK
-  exact isCyclic_iff_exists_zpowers_eq_top.2 ⟨Fr, h3⟩
-
 end Galois
 
 section Theta

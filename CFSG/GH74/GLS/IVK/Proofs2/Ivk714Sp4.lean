@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk714Tr
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk714Sp4Aux
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4TCClass
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -13,32 +14,9 @@ open SymplecticHigher SymplecticFlag Subgroup
 open CFSG.ComponentClassification CFSG.ComponentClassification.CatFactsSp4
 open scoped MatrixGroups
 
-theorem sp4_eight_dvd {n : ℕ} (hn : Odd n) : 8 ∣ n ^ 2 - 1 := by
-  obtain ⟨m, rfl⟩ := hn
-  obtain ⟨c, hc⟩ := Nat.even_mul_succ_self m
-  have e : (2 * m + 1) ^ 2 - 1 = 4 * (m * (m + 1)) := by
-    have : (2 * m + 1) ^ 2 = 4 * (m * (m + 1)) + 1 := by ring
-    omega
-  rw [e, hc]
-  exact ⟨c, by ring⟩
-
-theorem sp4_sixteen_dvd {n : ℕ} (hn : Odd n) : 16 ∣ n ^ 4 - 1 := by
-  have h8 := sp4_eight_dvd hn
-  have hsq : Odd (n ^ 2) := hn.pow
-  obtain ⟨m, hm⟩ := hsq
-  have h1 : 1 ≤ n ^ 2 := by omega
-  have e : n ^ 4 - 1 = (n ^ 2 - 1) * (n ^ 2 + 1) := by
-    have : n ^ 4 = n ^ 2 * n ^ 2 := by ring
-    rw [this]
-    zify [h1, show 1 ≤ n ^ 2 * n ^ 2 from Nat.one_le_iff_ne_zero.mpr (by positivity)]
-    ring
-  rw [e]
-  have h2 : 2 ∣ n ^ 2 + 1 := ⟨m + 1, by omega⟩
-  exact (Nat.mul_dvd_mul h8 h2 : 8 * 2 ∣ (n ^ 2 - 1) * (n ^ 2 + 1))
-
 theorem sp4_dvd_field_card {k : ℕ} (hk : Odd k) :
     128 ∣ k ^ 4 * ((k ^ 2 - 1) * (k ^ 4 - 1)) :=
-  Dvd.dvd.mul_left (Nat.mul_dvd_mul (sp4_eight_dvd hk) (sp4_sixteen_dvd hk) :
+  Dvd.dvd.mul_left (Nat.mul_dvd_mul (Nat.eight_dvd_sq_sub_one_of_odd hk) (sixteen_dvd_fourth_sub hk) :
     8 * 16 ∣ (k ^ 2 - 1) * (k ^ 4 - 1)) _
 
 variable {F : Type} [Field F]
@@ -53,7 +31,7 @@ theorem ivk714_sp4_core [Finite F] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h
     (o : ℕ) (ho : Odd o) (hJcard : Nat.card J = 2520 * o) : False := by
   have hodd : Odd (Nat.card F) := odd_card_of_card_eq hp hp2 hK
   have hqodd : Odd (p ^ f) := hK ▸ hodd
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have h4 : 4 ≤ Nat.card F := by omega
   have h5F : 5 ≤ Nat.card F := by omega
   have hchar : ringChar F ≠ 2 := by
@@ -156,7 +134,7 @@ theorem ivk714_sp4_core [Finite F] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h
         have hμd : Amᵀ * formJ 2 F * Am = (d : F) • formJ 2 F := by rw [hdm]; exact hμ
         obtain ⟨hQ, -⟩ := fixOf_conjSp_nonsquare hp hp2 hf hK A d.ne_zero hdsq hAA hμd
         obtain ⟨E, _, _, hEcard, ⟨eSL⟩⟩ :=
-          ivk714_fixOf_conjSp_nonsquare_sl2 hp hp2 hf hK A d.ne_zero hdsq hAA hμd
+          GSThmB.ConfP.exists_fixOf_equiv_SL2 hp hp2 hf hK A d.ne_zero hdsq hAA hμd
         have hθα : ∀ g, α (proj 2 F g) = proj 2 F (conjSp 2 F A g) := fun g => by
           rw [hα', conjAut_proj]
         have hJeq := eq_map_fixOf_of_isPComponent (conjSp 2 F A) hθα hQ hJX hJ

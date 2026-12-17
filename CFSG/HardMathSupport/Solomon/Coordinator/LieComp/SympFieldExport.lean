@@ -19,35 +19,6 @@ open CFSG.RankThree.PartOne.KCSpComm (mem_spFixedGroup spFixedGroup_fieldAut_eq_
 open CFSG.ComponentClassification.PresentationLocal (sympFour isSimpleGroup_commutator_sympFour)
 open scoped commutatorElement
 
-private theorem isSubnormal_inf {G : Type*} [Group G] {H K : Subgroup G} (h : IsSubnormal H K)
-    (N : Subgroup G) : IsSubnormal (H ⊓ N) (K ⊓ N) := by
-  induction h with
-  | refl H => exact IsSubnormal.refl _
-  | @step H M K hle hnormal _ ih =>
-    refine IsSubnormal.step (inf_le_inf_right N hle) ?_ ih
-    rw [Subgroup.normal_subgroupOf_iff (inf_le_inf_right N hle)]
-    rw [Subgroup.normal_subgroupOf_iff hle] at hnormal
-    rintro h m ⟨hh, hhN⟩ ⟨hm, hmN⟩
-    exact ⟨hnormal h m hh hm, N.mul_mem (N.mul_mem hmN hhN) (N.inv_mem hmN)⟩
-
-private theorem eq_bot_or_top_of_isSubnormal_simple {S : Type*} [Group S] [IsSimpleGroup S]
-    {L : Subgroup S} (h : IsSubnormal L ⊤) : L = ⊥ ∨ L = ⊤ := by
-  suffices ∀ M K : Subgroup S, IsSubnormal M K → K = ⊤ → M = ⊥ ∨ M = ⊤ from this L ⊤ h rfl
-  intro M K hMK
-  induction hMK with
-  | refl => intro hK; exact Or.inr hK
-  | @step H M K hle hnormal _ ih =>
-    intro hK
-    rcases ih hK with hM | hM
-    · left
-      exact le_bot_iff.1 (hM ▸ hle)
-    · subst hM
-      have hN : H.Normal := by
-        rw [Subgroup.normal_subgroupOf_iff hle] at hnormal
-        exact ⟨fun x hx g => hnormal x g hx (Subgroup.mem_top g)⟩
-      have := hN
-      exact IsSimpleGroup.eq_bot_or_eq_top_of_normal H
-
 private theorem eq_of_isComponentOf_of_simple {S : Type*} [Group S] {C N K : Subgroup S}
     (hNC : N ≤ C) (hN : IsSimpleGroup ↥N) (hcomm : ⁅C, C⁆ ≤ N) (hK : IsComponentOf K C) :
     K = N := by
@@ -58,7 +29,7 @@ private theorem eq_of_isComponentOf_of_simple {S : Type*} [Group S] {C N K : Sub
       _ ≤ ⁅C, C⁆ := Subgroup.commutator_mono hKC hKC
       _ ≤ N := hcomm
   have hsubN : IsSubnormal K N := by
-    have := isSubnormal_inf hsub N
+    have := IsSubnormal.inf hsub N
     rwa [inf_eq_left.2 hKN, inf_eq_right.2 hNC] at this
   have hsubN' : IsSubnormal (K.subgroupOf N) ⊤ := by
     have := LieSemisimple.isSubnormal_comap_of_injective N.subtype N.subtype_injective
@@ -66,7 +37,7 @@ private theorem eq_of_isComponentOf_of_simple {S : Type*} [Group S] {C N K : Sub
     change IsSubnormal (K.subgroupOf N) (N.subgroupOf N) at this
     rwa [Subgroup.subgroupOf_self] at this
   have := hN
-  rcases eq_bot_or_top_of_isSubnormal_simple hsubN' with h | h
+  rcases IsSubnormal.eq_bot_or_top hsubN' with h | h
   · exfalso
     have hK1 : K = ⊥ := by
       rw [eq_bot_iff]
@@ -181,7 +152,7 @@ private theorem ringChar_eq_two_of_card_descentField {K : Type} [Field K] [Finit
     exact hk2
   have hc2 : ringChar ↥(descentField σ) = 2 := by
     apply CharP.ringChar_of_prime_eq_zero Nat.prime_two
-    have := FiniteField.cast_card_eq_zero ↥(descentField σ)
+    have := Nat.cast_card_eq_zero ↥(descentField σ)
     rwa [hk2'] at this
   exact (Algebra.ringChar_eq (descentField σ) K).symm.trans hc2
 

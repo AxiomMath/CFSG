@@ -84,11 +84,11 @@ theorem thFive_isConj_c5
     (ht : IsPGroup 5 (Subgroup.zpowers t)) (ht1 : t ≠ 1) : IsConj c5 t := by
   have : Finite J := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Th.Max3.natCard_J]; norm_num)
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  refine sporKRest_isConj_of_cube (c := c5) thFive_facts.x_pow thFive_facts.y_pow rfl
-    thFive_facts.cx thFive_facts.cy thFive_facts.inj ?_ thFive_facts.conj ht ht1
+  refine sporKRest_isConj_of_cube (c := c5) Certificates.certificate16949.x_pow Certificates.certificate16949.y_pow rfl
+    Certificates.certificate16949.cx Certificates.certificate16949.cy Certificates.certificate16949.inj ?_ Certificates.certificate16949.conj ht ht1
   rw [CFSG.Sporadic.Th.Max3.natCard_J,
     show (90745943887872000 : ℕ) = 5 ^ 3 * 725967551102976 by norm_num,
-    CFSG.HardMathSupport.Timmesfeld.SporadicBalance.CommutingPair.factorization_pow_mul Nat.prime_five 3 _
+    factorization_pow_mul' Nat.prime_five 3 _
       (by norm_num)]
 
 end Th

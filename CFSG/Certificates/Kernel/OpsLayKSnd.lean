@@ -3,6 +3,14 @@ module
 public import Certificates.Data.Kernel.OpsLayKNorm
 public import CFSG.Certificates.Kernel.LocalCompOps3Snd.Bridge
 public import CFSG.Certificates.Kernel.LocalCompOps3Snd.Native
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -12,40 +20,15 @@ open CFSG.KC.LQT CFSG.KS.Ord CFSG.SectionRank CFSG.SectionRank.Native
   CFSG.KC.LocalComp.Ops3Snd
 open scoped Matrix
 
-private theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem beq_false {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
-
-private theorem beq_true {a b : ℕ} (h : a = b) : Nat.beq a b = true := by
-  subst h
-  exact Nat.beq_refl a
-
 theorem ne_of_not_beq {a b : ℕ} (h : (!Nat.beq a b) = true) : a ≠ b := by
   cases hb : Nat.beq a b
   · exact Nat.ne_of_beq_eq_false hb
   · rw [hb] at h
     exact absurd h (by decide)
 
-theorem getD_eq_of_lt {α : Type} {l : List α} {n : ℕ} (d : α) (hn : n < l.length) :
-    l.getD n d = l[n] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hn, Option.getD_some]
-
-theorem ofFn_getElem! {α : Type} [Inhabited α] {N : ℕ} (f : Fin N → α) {i : ℕ} (hi : i < N) :
-    (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
-
 theorem lt_of_all {l : List ℕ} {m : ℕ} (h : l.all (decide <| · < m) = true) {x : ℕ}
     (hx : x ∈ l) : x < m :=
   of_decide_eq_true (List.all_eq_true.1 h x hx)
-
-theorem any_mono {α : Type} {l : List α} {p q : α → Bool}
-    (h : ∀ k ∈ l, p k = true → q k = true) (hp : l.any p = true) : l.any q = true := by
-  obtain ⟨k, hk, hpk⟩ := List.any_eq_true.1 hp
-  exact List.any_eq_true.2 ⟨k, hk, h k hk hpk⟩
 
 @[expose] def LRel (c : Lay) (X : Array FV) (x : ℕ) : Prop :=
   Canon c.p c.d c.w x ∧ WFb c.d X ∧ CFSG.F3.Native.toMat c.d X = mat3 c x
@@ -77,7 +60,7 @@ theorem rel_decode {c : Lay} (hc : c.ok = true) (hp : c.p = 3) {M : ℕ} {l : Li
   rw [mM, ← hs]
   exact (spec3b c.d).toMat_decode s
 
-private theorem powN_succ (c : Lay) (f X e : ℕ) :
+public theorem powN_succ (c : Lay) (f X e : ℕ) :
     powN c (f + 1) X e =
       Bool.rec (motive := fun _ => ℕ)
         (Bool.rec (motive := fun _ => ℕ)
@@ -92,7 +75,7 @@ private theorem powN_succ (c : Lay) (f X e : ℕ) :
             Bool.rec (motive := fun _ => ℕ) Y (c.mul X Y) (Nat.beq (e % 2) 1))
         X (Nat.beq e 1))
       c.ONE (Nat.beq e 0) = _
-  simp only [strictN_eq]
+  simp only [KS.Ord.strictN_eqO]
 
 theorem powN_spec {c : Lay} (hc : c.ok = true) (hp : c.p = 3) :
     ∀ (f : ℕ) {X : ℕ} (e : ℕ), Canon c.p c.d c.w X → e < 2 ^ f →
@@ -107,21 +90,21 @@ theorem powN_spec {c : Lay} (hc : c.ok = true) (hp : c.p = 3) :
     · rcases (by omega : e = 0 ∨ e = 1) with rfl | rfl
       · exact ⟨(mat3_one c hc hp).1, by rw [pow_zero]; exact (mat3_one c hc hp).2⟩
       · exact ⟨hX, (pow_one _).symm⟩
-    · rw [beq_false (show e ≠ 0 by omega), beq_false (show e ≠ 1 by omega)]
+    · rw [nbeqF (show e ≠ 0 by omega), nbeqF (show e ≠ 1 by omega)]
       obtain ⟨cX2, mX2⟩ := mat3_mul c hc hp hX hX
       have he2 : e / 2 < 2 ^ f := by rw [pow_succ] at he; omega
       obtain ⟨cY, mY⟩ := powN_spec hc hp f (e / 2) cX2 he2
       have mY' : mat3 c (powN c f (c.mul X X) (e / 2)) = mat3 c X ^ (2 * (e / 2)) := by
         rw [mY, mX2, ← pow_two, ← pow_mul]
       rcases Nat.mod_two_eq_zero_or_one e with ho | ho
-      · rw [beq_false (show e % 2 ≠ 1 by omega)]
+      · rw [nbeqF (show e % 2 ≠ 1 by omega)]
         show Canon c.p c.d c.w (powN c f (c.mul X X) (e / 2)) ∧
           mat3 c (powN c f (c.mul X X) (e / 2)) = mat3 c X ^ e
         refine ⟨cY, ?_⟩
         rw [mY']
         congr 1
         omega
-      · rw [beq_true ho]
+      · rw [beq_t ho]
         show Canon c.p c.d c.w (c.mul X (powN c f (c.mul X X) (e / 2))) ∧
           mat3 c (c.mul X (powN c f (c.mul X X) (e / 2))) = mat3 c X ^ e
         obtain ⟨cZ, mZ⟩ := mat3_mul c hc hp hX cY
@@ -211,16 +194,6 @@ theorem forall₂_length {α β : Type} {R : α → β → Prop} {Xs : List α} 
   induction h with
   | nil => rfl
   | cons _ _ ih => simp [ih]
-
-theorem all_of_forall₂ {α β : Type} {R : α → β → Prop} {P : α → Bool} {p : β → Bool}
-    (hPp : ∀ X x, R X x → p x = true → P X = true) {Xs : List α} {xs : List β}
-    (h : List.Forall₂ R Xs xs) : xs.all p = true → Xs.all P = true := by
-  induction h with
-  | nil => intro _; rfl
-  | cons hX _ ih =>
-    intro hp
-    rw [List.all_cons, Bool.and_eq_true] at hp ⊢
-    exact ⟨hPp _ _ hX hp.1, ih hp.2⟩
 
 theorem forall₂_get {c : Lay} {Xs : List (Array FV)} {xs : List ℕ}
     (h : List.Forall₂ (LRel c) Xs xs) {i : ℕ} (hi : i < xs.length) :
@@ -350,12 +323,12 @@ theorem lcorr_init {c : Lay} (hc : c.ok = true) (hp : c.p = 3) {A B n : ℕ} {LA
   rw [hlen] at hr
   have e1 : getR c (initR c A B n) r = if r = 0 then A else if r = 1 then B else c.ONE := by
     unfold getR initR
-    rw [getD_eq_of_lt _ (by simpa using hr), List.getElem_map, List.getElem_range]
+    rw [Mtx.getD_of_lt _ (by simpa using hr), List.getElem_map, List.getElem_range]
   have e2 : ((ops3 c.d).initRegs ((ops3 c.d).decode sA) ((ops3 c.d).decode sB) n)[r]! =
       if r = 0 then (ops3 c.d).decode sA else if r = 1 then (ops3 c.d).decode sB
         else (ops3 c.d).one := by
     unfold Ops.initRegs
-    rw [ofFn_getElem! _ hr]
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hr]
   rw [e1, e2]
   by_cases h0 : r = 0
   · rw [ite_eq_left h0, ite_eq_left h0]
@@ -510,7 +483,7 @@ theorem normalFormOK_of {c : Lay} (hc : c.ok = true) (hp : c.p = 3) (b : ℕ)
   rw [List.mem_range, Array.size_ofFn] at hi
   rw [List.mem_range] at hj
   have hi' : i < b ^ xs.length := hlen ▸ hi
-  rw [ofFn_getElem! _ hi, ofFn_getElem! _ (lt_trans hj hi)]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (lt_trans hj hi)]
   have hne := hpw j i (by simp only [List.length_map, List.length_range]; omega)
     (by simp only [List.length_map, List.length_range]; omega) hj
   simp only [List.getElem_map, List.getElem_range] at hne
@@ -560,9 +533,9 @@ theorem normGens_of {c : Lay} (hc : c.ok = true) (hp : c.p = 3) {Rf : List ℕ}
   rw [List.mem_range] at hj
   rw [Bool.and_eq_true] at hkj
   have hgj : gens[j]! = gens.getD j 0 := by
-    rw [getElem!_pos gens j hj, getD_eq_of_lt _ hj]
+    rw [getElem!_pos gens j hj, Mtx.getD_of_lt _ hj]
   have hg : gens.getD j 0 < nregs := by
-    rw [getD_eq_of_lt _ hj]
+    rw [Mtx.getD_of_lt _ hj]
     exact hgens _ (List.getElem_mem hj)
   have hG := hL.2 (gens.getD j 0) (by rw [hlen]; exact hg)
   rw [hgj, Bool.and_eq_true, Bool.and_eq_true]

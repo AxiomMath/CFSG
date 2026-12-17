@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithfulMultiple.InputD15
 public import CFSG.Quasithin.Background.D15Four
 public import CFSG.Quasithin.Background.D15Solv
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 

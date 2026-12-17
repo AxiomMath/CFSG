@@ -46,7 +46,7 @@ theorem l41_e8_of (h : L41GPh5 t L S x₁ x₂ lam rho)
     refine Subgroup.mem_inf.mpr ⟨hEN he, ?_⟩
     rw [Subgroup.mem_centralizer_iff]
     intro f hf
-    exact l41_e8_comm hEe (hFE hf) he
+    exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hEe (hFE hf) he
   have hEW : E ⊓ ctxW t x₁ x₂ = fourGrp x₁ x₂ := by
     apply le_antisymm
     · intro w hw
@@ -82,7 +82,7 @@ theorem l41_e8_of (h : L41GPh5 t L S x₁ x₂ lam rho)
     have hvinvN : v⁻¹ ∈ l41N t x₁ x₂ := (l41N t x₁ x₂).inv_mem hvN
     have hFn := h.normalizerFacts.normal_F2.2
     have he' : v * e * v⁻¹ ∈ E := d.mem_conj he (h𝒮.le hv)
-    have hinv' : (v * e * v⁻¹)⁻¹ = v * e * v⁻¹ := l41_e8_inv hEe he'
+    have hinv' : (v * e * v⁻¹)⁻¹ = v * e * v⁻¹ := Omega.local_u_inv hEe he'
     have hbr : ⁅e, v⁆ = e * (v * e * v⁻¹) := by
       rw [commutatorElement_def]
       calc e * v * e⁻¹ * v⁻¹ = e * (v * e * v⁻¹)⁻¹ := by group

@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.RankOne.Points
 public import CFSG.Timmesfeld.Basic
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -74,7 +75,7 @@ theorem pow_half_mem {x g u w : X} (hu : u ∈ A.map (MulAut.conj x).toMonoidHom
         push_cast
         ring
       rw [heq]
-      exact conj_mem_map_conj _ hu
+      exact LargeExtraspecial.DW.Sm77.conj_mem_map_conj _ hu
     · refine ⟨r ^ (-(j : ℤ)) * g, ?_⟩
       rw [map_conj_mul]
       have hw' : w = u * r := by rw [hr, ← mul_assoc, huu, one_mul]
@@ -89,7 +90,7 @@ theorem pow_half_mem {x g u w : X} (hu : u ∈ A.map (MulAut.conj x).toMonoidHom
               rw [← mul_assoc, ← zpow_add]; congr 2; push_cast; ring
           _ = u * r ^ (2 * j + 1) := by rw [← hur, zpow_natCast]
       rw [heq]
-      exact conj_mem_map_conj _ hw
+      exact LargeExtraspecial.DW.Sm77.conj_mem_map_conj _ hw
   obtain ⟨y, hy⟩ := hconj
   by_cases huz1 : u * z = 1
   · have : z = u := by
@@ -137,11 +138,6 @@ theorem mem_map_conj_one {a : X} (ha : a ∈ A) : a ∈ A.map (MulAut.conj (1 : 
   rwa [map_conj_one]
 
 omit h in
-theorem _root_.CFSG.Timmesfeld.RankOne.mul_mul_cancel_of_mul_self {x : X} (hx : x * x = 1)
-    (y : X) : x * (x * y) = y := by
-  rw [← mul_assoc, hx, one_mul]
-
-omit h in
 theorem map_conj_mul_of {H K : Subgroup X} {g g' : X}
     (h' : H.map (MulAut.conj g').toMonoidHom = K) :
     H.map (MulAut.conj (g * g')).toMonoidHom = K.map (MulAut.conj g).toMonoidHom := by
@@ -152,8 +148,8 @@ theorem mul_pow_three [Finite X] {a b : X} (ha : a ∈ A) (ha1 : a ≠ 1) (hb : 
     (a * b) ^ 3 = 1 := by
   have haa : a * a = 1 := h.sq a ha
   have hbb : b * b = 1 := h.symm.sq b hb
-  have haa' := RankOne.mul_mul_cancel_of_mul_self haa
-  have hbb' := RankOne.mul_mul_cancel_of_mul_self hbb
+  have haa' := iii_e_mul_e haa
+  have hbb' := iii_e_mul_e hbb
   have hab' : B.map (MulAut.conj a).toMonoidHom = A.map (MulAut.conj b).toMonoidHom := hab.symm
   have e1 : A.map (MulAut.conj (b * a * b)).toMonoidHom = B := by
     rw [map_conj_mul_of hab, ← map_conj_mul, mul_assoc, haa, mul_one, map_conj_of_mem hb]
@@ -173,7 +169,7 @@ theorem mul_pow_three [Finite X] {a b : X} (ha : a ∈ A) (ha1 : a ≠ 1) (hb : 
     simp only [mul_inv_rev, inv_eq_of_mul_eq_one_right haa, inv_eq_of_mul_eq_one_right hbb,
       mul_assoc, haa, mul_one]
   have hwaw : w * a * w⁻¹ ∈ A := by
-    have := conj_mem_map_conj w ha
+    have := LargeExtraspecial.DW.Sm77.conj_mem_map_conj w ha
     rwa [hwA] at this
   have hww : w * w ∈ A := by
     have heq : w * w = w * a * w⁻¹ * a := by
@@ -215,8 +211,8 @@ theorem mul_mul_eq [Finite X] {a b : X} (ha : a ∈ A) (ha1 : a ≠ 1) (hb : b �
     a * b * a = b * a * b := by
   have haa : a * a = 1 := h.sq a ha
   have hbb : b * b = 1 := h.symm.sq b hb
-  have haa' := RankOne.mul_mul_cancel_of_mul_self haa
-  have hbb' := RankOne.mul_mul_cancel_of_mul_self hbb
+  have haa' := iii_e_mul_e haa
+  have hbb' := iii_e_mul_e hbb
   have h3 := h.mul_pow_three ha ha1 hb hab
   calc a * b * a = (a * b) ^ 3 * (b * a * b) := by
         simp only [pow_succ, pow_zero, one_mul, mul_assoc, hbb, hbb', haa', mul_one]
@@ -235,7 +231,7 @@ theorem mul_mul_mem_weylSet [Finite X] {a b : X} (ha : a ∈ A) (ha1 : a ≠ 1) 
     a * b * a ∈ weylSet A B := by
   have haa : a * a = 1 := h.sq a ha
   have hbb : b * b = 1 := h.symm.sq b hb
-  have haa' := RankOne.mul_mul_cancel_of_mul_self haa
+  have haa' := iii_e_mul_e haa
   refine ⟨?_, ⟨b, ?_⟩, ?_⟩
   · intro h1
     have hb1 : b = 1 := by
@@ -244,7 +240,7 @@ theorem mul_mul_mem_weylSet [Finite X] {a b : X} (ha : a ∈ A) (ha1 : a ≠ 1) 
     rw [hb1, map_conj_one] at hab
     exact h.map_conj_ne ha hab.symm
   · rw [h.mul_mul_eq ha ha1 hb hab]
-    have := conj_mem_map_conj b ha
+    have := LargeExtraspecial.DW.Sm77.conj_mem_map_conj b ha
     rwa [inv_eq_of_mul_eq_one_right hbb] at this
   · rw [map_conj_mul_of (map_conj_of_mem ha), map_conj_mul, hab, ← map_conj_mul, haa,
       map_conj_one]
@@ -259,7 +255,7 @@ theorem exists_eq_mul_weyl_mul [Finite X] {b : X} (hb : b ∈ B) (hb1 : b ≠ 1)
   obtain ⟨a, ha, ha1, hab⟩ := h.moufang' b hb hb1
   refine ⟨a, ha, a * b * a, h.mul_mul_mem_weylSet ha ha1 hb hab.symm, ?_⟩
   have haa : a * a = 1 := h.sq a ha
-  have haa' := RankOne.mul_mul_cancel_of_mul_self haa
+  have haa' := iii_e_mul_e haa
   simp only [mul_assoc, haa, haa', mul_one]
 
 theorem mul_mul_mem_weylSet_of_mem {n m : X} (hn : n ∈ weylSet A B) (hm : m ∈ weylSet A B) :
@@ -271,7 +267,7 @@ theorem mul_mul_mem_weylSet_of_mem {n m : X} (hn : n ∈ weylSet A B) (hm : m �
     calc m = n⁻¹ * (n * m * n⁻¹) * n := by group
       _ = 1 := by rw [h1]; group
   · rw [map_conj_mul]
-    exact conj_mem_map_conj n hg
+    exact LargeExtraspecial.DW.Sm77.conj_mem_map_conj n hg
   · rw [map_conj_mul, map_conj_mul, inv_eq_of_mul_eq_one_right (h.mul_self_of_mem_weylSet hn),
       hn.2.2, h.map_conj_B_of_mem_weylSet ⟨hm1, ⟨g, hg⟩, hmA⟩, hn.2.2]
 
@@ -324,17 +320,17 @@ theorem conj_mem_hua {n k : X} (hn : n ∈ weylSet A B) (hk : k ∈ hua A B) :
     refine ⟨n * m * n⁻¹, h.mul_mul_mem_weylSet_of_mem hn hm,
       n * m' * n⁻¹, h.mul_mul_mem_weylSet_of_mem hn hm', ?_⟩
     simp [mul_assoc]
-  exact hle (conj_mem_map_conj n hk)
+  exact hle (LargeExtraspecial.DW.Sm77.conj_mem_map_conj n hk)
 
 theorem normalizer_inf_eq_hua [Finite X] :
     Subgroup.normalizer (A : Set X) ⊓ Subgroup.normalizer (B : Set X) = hua A B := by
   obtain ⟨n, hn⟩ := h.weylSet_nonempty
   have hnn : n * n = 1 := h.mul_self_of_mem_weylSet hn
   have hninv : n⁻¹ = n := inv_eq_of_mul_eq_one_right hnn
-  have hnn' := RankOne.mul_mul_cancel_of_mul_self hnn
+  have hnn' := iii_e_mul_e hnn
   have hHN := h.hua_le
   have hkA : ∀ k ∈ hua A B, ∀ a ∈ A, k * a * k⁻¹ ∈ A := fun k hk a ha => by
-    have := conj_mem_map_conj k ha
+    have := LargeExtraspecial.DW.Sm77.conj_mem_map_conj k ha
     rwa [map_conj_eq_self_iff.2 (Subgroup.mem_inf.1 (hHN hk)).1] at this
   let Y : Set X := {y | (∃ a ∈ A, ∃ k ∈ hua A B, y = a * k) ∨
     (∃ a ∈ A, ∃ a' ∈ A, ∃ k ∈ hua A B, y = a * n * a' * k)}
@@ -355,7 +351,7 @@ theorem normalizer_inf_eq_hua [Finite X] :
         refine Or.inl ⟨a, ha, n * k * n, hkn k hk, ?_⟩
         simp only [mul_one, mul_assoc]
       have hb : n * a' * n ∈ B := by
-        have := conj_mem_map_conj n ha'
+        have := LargeExtraspecial.DW.Sm77.conj_mem_map_conj n ha'
         rwa [hn.2.2, hninv] at this
       have hb1 : n * a' * n ≠ 1 := by
         intro h1
@@ -364,7 +360,7 @@ theorem normalizer_inf_eq_hua [Finite X] :
           _ = 1 := by rw [h1, mul_one, hnn]
       obtain ⟨a₁, ha₁, m, hm, hbeq⟩ := h.exists_eq_mul_weyl_mul hb hb1
       have hmm : m * m = 1 := h.mul_self_of_mem_weylSet hm
-      have hmm' := RankOne.mul_mul_cancel_of_mul_self hmm
+      have hmm' := iii_e_mul_e hmm
       have hminv : m⁻¹ = m := inv_eq_of_mul_eq_one_right hmm
       have hnm : n * m ∈ hua A B := Subgroup.subset_closure ⟨n, hn, m, hm, rfl⟩
       refine Or.inr ⟨a * a₁, A.mul_mem ha ha₁, (n * m) * a₁ * (n * m)⁻¹,

@@ -32,7 +32,7 @@ open CFSG CFSG.Open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley
 theorem rk2KRank : Rk2KRank := by
   intro K _ _ lab p hK hp hp2
   have hG : CFSG.Open.GriessAllModelsStatement :=
-    CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+    CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
   rcases lab with ⟨t, l, n⟩
   cases t
   · exact rk2KRank_classical hG hK hp hp2 (by simp)

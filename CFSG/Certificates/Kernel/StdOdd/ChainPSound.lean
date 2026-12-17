@@ -8,6 +8,7 @@ import CFSG.Certificates.Kernel.Common.Harness
 public import Mathlib.Algebra.Group.Submonoid.Membership
 import Std.Tactic.BVDecide.Normalize.BitVec
 import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -59,14 +60,6 @@ theorem nthN_replicate (x : ℕ) : ∀ n c, nthN (List.replicate n x) c = if c <
 
 theorem c0P_eq : c0P = packP (List.replicate 156 1) := Nat.eq_of_beq_eq_true (by quickRfl)
 
-theorem one_testBit' (j : ℕ) : (1 : ℕ).testBit j = decide (j = 0) := by
-  rw [← Nat.pow_zero 2, Nat.testBit_two_pow]
-  simp [eq_comm]
-
-theorem ite_testBit (q : Prop) [Decidable q] (x j : ℕ) :
-    (if q then x else 0).testBit j = (decide q && x.testBit j) := by
-  split_ifs with h <;> simp [h]
-
 theorem testBit_rep {x : ℕ} (hx : x < 2 ^ 156) (p : ℕ) :
     (x * c0P).testBit p = (decide (p / 156 < 156) && x.testBit (p % 156)) := by
   have hb : Bd (List.replicate 156 x) := fun c => by
@@ -80,7 +73,7 @@ theorem testBit_rep {x : ℕ} (hx : x < 2 ^ 156) (p : ℕ) :
 theorem testBit_c0P (p : ℕ) :
     c0P.testBit p = (decide (p / 156 < 156) && decide (p % 156 = 0)) := by
   have := testBit_rep (x := 1) (by decide) p
-  rw [Nat.one_mul, one_testBit'] at this
+  rw [Nat.one_mul, testBit_one'] at this
   exact this
 
 @[expose] def selL (M : ℕ) : ℕ → List ℕ
@@ -104,7 +97,7 @@ theorem land_c0P (M : ℕ) : M &&& c0P = packP (selL M 156) := by
   apply Nat.eq_of_testBit_eq
   intro p
   rw [Nat.testBit_and, testBit_c0P, testBit_packP _ (bd_selL M 156), nthN_selL, ite_testBit,
-    one_testBit']
+    testBit_one']
   by_cases h2 : p % 156 = 0
   · have e : 156 * (p / 156) = p := by omega
     rw [e]

@@ -29,6 +29,10 @@ public import CFSG.RankThree.GroupTheory.SteinbergBYRelativeCores
 public import CFSG.RankThree.GroupTheory.SteinbergCDRankOneAutPrimes
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -144,38 +148,6 @@ theorem tmOver_card_conj {N S : Subgroup G} {g : G} (hg : ∀ x, x ∈ N ↔ g *
   rw [h, Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 omit [Finite G] in
-theorem tmOver_map_normalizerMonoidHom {E : Subgroup G} (g : Subgroup.normalizer (E : Set G))
-    (K : Subgroup E) :
-    (K.map (E.normalizerMonoidHom g).toMonoidHom).map E.subtype =
-      (K.map E.subtype).map (MulAut.conj (g : G)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
-omit [Finite G] in
-theorem tmOver_le_normalizer {H N : Subgroup G} (hNn : ∀ h ∈ H, ∀ x ∈ N, h * x * h⁻¹ ∈ N) :
-    H ≤ Subgroup.normalizer (N : Set G) := fun g hg => by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact hNn g hg x
-  · intro hx
-    have h1 := hNn g⁻¹ (H.inv_mem hg) _ hx
-    rwa [show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x by group] at h1
-
-omit [Finite G] in
-theorem tmOver_map_conj_eq {H N : Subgroup G} (hNn : ∀ h ∈ H, ∀ x ∈ N, h * x * h⁻¹ ∈ N) {h : G}
-    (hh : h ∈ H) : N.map (MulAut.conj h).toMonoidHom = N := by
-  ext y
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact hNn h hh x hx
-  · intro hy
-    refine ⟨h⁻¹ * y * h, ?_, by group⟩
-    have h1 := hNn h⁻¹ (H.inv_mem hh) y hy
-    rwa [inv_inv] at h1
-
-omit [Finite G] in
 theorem tmOver_comm_of_solvable {H N : Subgroup G} (hNn : ∀ h ∈ H, ∀ x ∈ N, h * x * h⁻¹ ∈ N)
     (hN1 : N ≠ ⊥)
     (hmin : ∀ N' : Subgroup G, N' ≤ N → (∀ h ∈ H, ∀ x ∈ N', h * x * h⁻¹ ∈ N') → N' = ⊥ ∨ N' = N)
@@ -185,7 +157,7 @@ theorem tmOver_comm_of_solvable {H N : Subgroup G} (hNn : ∀ h ∈ H, ∀ x ∈
   have hinv : ∀ h ∈ H, ∀ x ∈ ⁅N, N⁆, h * x * h⁻¹ ∈ ⁅N, N⁆ := by
     intro h hh x hx
     have h1 : ⁅N, N⁆.map (MulAut.conj h).toMonoidHom = ⁅N, N⁆ := by
-      rw [Subgroup.map_commutator, tmOver_map_conj_eq hNn hh]
+      rw [Subgroup.map_commutator, LocalAnalysis.UniquenessCase.UC22.uc22p22qi_map_eq_of_conj_mem hNn hh]
     rw [← h1]
     exact ⟨x, hx, rfl⟩
   rcases hmin _ hle hinv with h | h
@@ -288,20 +260,6 @@ theorem tmOver_iSup_le_normalizer {r : ℕ} {T : Fin r → Subgroup G}
           _ = x * y * x⁻¹ := by group
       rw [h2]
       exact hy
-
-omit [Finite G] in
-theorem tmOver_commute_of_inf_eq_bot {A B : Subgroup G} (hAB : A ≤ Subgroup.normalizer (B : Set G))
-    (hBA : B ≤ Subgroup.normalizer (A : Set G)) (h : A ⊓ B = ⊥) :
-    ∀ a ∈ A, ∀ b ∈ B, a * b = b * a := by
-  intro a ha b hb
-  have h1 : a * b * a⁻¹ * b⁻¹ ∈ A ⊓ B := by
-    refine ⟨?_, ?_⟩
-    · have := A.mul_mem ha ((Subgroup.mem_normalizer_iff.mp (hBA hb) a⁻¹).mp (A.inv_mem ha))
-      rwa [show a * (b * a⁻¹ * b⁻¹) = a * b * a⁻¹ * b⁻¹ by group] at this
-    · exact B.mul_mem ((Subgroup.mem_normalizer_iff.mp (hAB ha) b).mp hb) (B.inv_mem hb)
-  rw [h, Subgroup.mem_bot] at h1
-  calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
-    _ = b * a := by rw [h1, one_mul]
 
 omit [Finite G] in
 theorem tmOver_eq_bot_or_eq_of_simple {T X : Subgroup G} [IsSimpleGroup T] (hXT : X ≤ T)
@@ -582,7 +540,7 @@ theorem inf_ne_bot (hD : TmOverData G E m N₀) {H N : Subgroup G}
   intro hNE
   classical
   have hMN : Subgroup.normalizer (E : Set G) ≤ Subgroup.normalizer (N : Set G) :=
-    hMH.le.trans (tmOver_le_normalizer hNn)
+    hMH.le.trans (le_normalizer_of_conj hNn)
   have hNM : N ⊓ Subgroup.normalizer (E : Set G) = ⊥ := by
     refine hD.eq_bot_of_inf_eq_bot inf_le_right
       (fun g hg x hx => ⟨hNn g (hMH.le hg) x hx.1, Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hx.2)
@@ -781,7 +739,7 @@ theorem isSimpleGroup_of_le (hD : TmOverData G E m N₀) {H N : Subgroup G}
       exact iSup_le fun j => (Subgroup.le_centralizer_iff.mpr (hle j))
     intro x hx y hy
     exact (Subgroup.mem_centralizer_iff.mp (hNC hy) x hx)
-  have hMN : M ≤ Subgroup.normalizer (N : Set G) := hMH.le.trans (tmOver_le_normalizer hNn)
+  have hMN : M ≤ Subgroup.normalizer (N : Set G) := hMH.le.trans (le_normalizer_of_conj hNn)
   have hperm : ∀ g ∈ M, ∀ i, ∃ j, (T i).map (MulAut.conj g).toMonoidHom = T j := by
     intro g hg i
     have := hsimp i
@@ -837,7 +795,7 @@ theorem isSimpleGroup_of_le (hD : TmOverData G E m N₀) {H N : Subgroup G}
     rw [← hj', ← hgj, Subgroup.map_map, map_mul]
     rfl
   have hEmap : ∀ g ∈ M, E.map (MulAut.conj g).toMonoidHom = E := fun g hg =>
-    tmOver_map_conj_eq (H := M) (fun h hh x hx => (Subgroup.mem_normalizer_iff.mp hh x).mp hx) hg
+    LocalAnalysis.UniquenessCase.UC22.uc22p22qi_map_eq_of_conj_mem (M := M) (fun h hh x hx => (Subgroup.mem_normalizer_iff.mp hh x).mp hx) hg
   let X : Set E := {e | e ≠ 1 ∧ ∃ j ∈ O, (e : G) ∈ T j}
   have hXinv : ∀ g : Subgroup.normalizer (E : Set G), ∀ x ∈ X, E.normalizerMonoidHom g x ∈ X := by
     rintro g x ⟨hx1, j, hj, hxj⟩

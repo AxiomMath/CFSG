@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecDTL
 public import CFSG.GroupTheory.GLnTwoSplitting.Transvection
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,7 +12,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.Quasithin.G31
 
 open Module CFSG.GroupTheory.GLnTwoSplitting CFSG.Open CFSG.Quasithin.ASInputs
-open CFSG.Quasithin.Vol2.Ch10.SecD (mem_zpowers_iff_of_sq)
 
 variable {V : Type} [CommGroup V] [Module (ZMod 2) (Additive V)]
 
@@ -47,7 +47,7 @@ theorem linAutHom_injective : Function.Injective (linAutHom (V := V)) := by
   zero_mem' := ⟨rfl, by rw [transvection_zero_form]; exact Subgroup.one_mem _⟩
   smul_mem' := by
     rintro c φ ⟨hφ, hφm⟩
-    rcases zmod_two_eq_zero_or_one c with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · rw [zero_smul]
       exact ⟨rfl, by rw [transvection_zero_form]; exact Subgroup.one_mem _⟩
     · rw [one_smul]
@@ -87,7 +87,7 @@ theorem exists_transvection_eq (hV : ∀ v : V, v ^ 2 = 1) {x : V} (hx : x ≠ 1
   have hrange : ∀ w : Additive V,
       linAutHom g w - w ∈ Submodule.span (ZMod 2) {Additive.ofMul x} := by
     intro w
-    rcases (mem_zpowers_iff_of_sq (hV x)).1 (hg (Additive.toMul w)) with h1 | h1
+    rcases (Subgroup.mem_zpowers_iff_of_sq_eq_one (hV x)).1 (hg (Additive.toMul w)) with h1 | h1
     · have : linAutHom g w - w = 0 := by
         rw [linAutHom_apply, sub_eq_zero]
         apply Additive.toMul.injective
@@ -111,7 +111,7 @@ theorem exists_transvection_eq (hV : ∀ v : V, v ^ 2 = 1) {x : V} (hx : x ≠ 1
     rw [LinearEquiv.toSpanNonzeroSingleton_apply] at this
     exact congrArg Subtype.val this
   have hφx : φ (Additive.ofMul x) = 0 := by
-    rcases zmod_two_eq_zero_or_one (φ (Additive.ofMul x)) with h0 | h1
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (φ (Additive.ofMul x)) with h0 | h1
     · exact h0
     · exfalso
       have h2 := hφ (Additive.ofMul x)
@@ -127,7 +127,7 @@ theorem mem_zpowers_of_eq {x : V} {g : MulAut V} {φ : Dual (ZMod 2) (Additive V
     g v * v⁻¹ ∈ Subgroup.zpowers x := by
   have h1 := LinearEquiv.congr_fun hg (Additive.ofMul v)
   rw [linAutHom_apply, transvection_apply] at h1
-  rcases zmod_two_eq_zero_or_one (φ (Additive.ofMul v)) with h0 | h0
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (φ (Additive.ofMul v)) with h0 | h0
   · rw [h0, zero_smul, add_zero] at h1
     rw [show g v = v from Additive.ofMul.injective h1, mul_inv_cancel]
     exact Subgroup.one_mem _

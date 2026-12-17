@@ -23,25 +23,6 @@ private def threeCycleA5 : alternatingGroup (Fin 5) :=
 private def permSignFin (σ : Equiv.Perm (Fin 5)) : ℤˣ :=
   ∏ j, ∏ i ∈ Finset.Iio j, (if σ i < σ j then 1 else -1)
 
-theorem card_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
-theorem exists_orderOf_eq_three_a5 : ∃ x : alternatingGroup (Fin 5), orderOf x = 3 := by
-  refine ⟨threeCycleA5, ?_⟩
-  have : Fact (Nat.Prime 3) := ⟨by decide⟩
-  apply orderOf_eq_prime
-  · decide
-  · decide
-
-theorem exists_orderOf_eq_five_a5 : ∃ x : alternatingGroup (Fin 5), orderOf x = 5 := by
-  refine ⟨⟨finRotate 5,
-    Equiv.Perm.finRotate_bit1_mem_alternatingGroup (n := 2)⟩, ?_⟩
-  simp only [Subgroup.orderOf_mk]
-  rw [(isCycle_finRotate_of_le (n := 5) (by norm_num : 2 ≤ 5)).orderOf,
-    support_finRotate_of_le (n := 5) (by norm_num : 2 ≤ 5)]
-  simp
-
 theorem commutator_eq_self_of_equiv_a5 {X : Type*} [Group X] (F : Subgroup X)
     (e : F ≃* alternatingGroup (Fin 5)) : ⁅F, F⁆ = F := by
   rw [← Subgroup.isPerfect_iff]

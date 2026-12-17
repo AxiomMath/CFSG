@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecBK6I
 public import CFSG.Quasithin.Vol2.Ch11SecBK6C
 public import CFSG.Quasithin.Vol2.Ch11SecBK6H
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -26,7 +27,7 @@ theorem sl3_act_formula {K : Type} [Field K] {W : Type} [CommGroup W]
         (((g⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ f w) 2 •
           ![b, c, 0] := by
   rw [hf.act3, gconj_mulVec, ginv_g_mulVec, coe_uSL, uMat_mulVec]
-  refine KGNat.vec3_eq ?_ ?_ ?_ <;> simp <;> ring
+  refine vec3_ext ?_ ?_ ?_ <;> simp <;> ring
 
 section Tools
 

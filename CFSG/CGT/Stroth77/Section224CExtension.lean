@@ -171,26 +171,6 @@ theorem int_eq_zero_of_two_mul_mul_two_pow_pred_modEq {m : ℕ} (hm : 1 ≤ m) {
   calc a * (2 * 2 ^ (m - 1)) = 2 * (a * 2 ^ (m - 1)) := by ring
     _ ≡ 0 [ZMOD 2 ^ (m + 1)] := h
 
-theorem type100_uM_mulVec (v : Fin 3 → ℤ) :
-    Type100.uM *ᵥ v = ![v 0, v 2, v 1] := by
-  funext i
-  fin_cases i <;>
-    simp [Type100.uM, uMat, ofCols, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
-
-theorem type100_rhoM_mulVec (v : Fin 3 → ℤ) :
-    Type100.ρM *ᵥ v = ![v 0 - 2 * v 2, -v 2, v 1 - v 2] := by
-  funext i
-  fin_cases i <;>
-    simp [Type100.ρM, ofCols, Matrix.mulVec, dotProduct, Fin.sum_univ_three] <;> ring
-
-theorem type100_uvM_mulVec (v : Fin 3 → ℤ) :
-    Type100.uvM *ᵥ v = ![-3 * v 0 + 2 * v 1 + 2 * v 2, -2 * v 0 + v 1 + 2 * v 2,
-      -2 * v 0 + 2 * v 1 + v 2] := by
-  funext i
-  fin_cases i <;>
-    simp [Type100.uvM, Type100.uvA, Type100.tM, Type100.ρM, ofCols, Matrix.mulVec,
-      dotProduct, Fin.sum_univ_three]
-
 
 theorem t100_compat_uv (m : ℕ) : Compat (StrothTypeIndex.t100 m).k Type100.uvM := by
   change Compat (Type100.k m) Type100.uvM
@@ -273,10 +253,10 @@ theorem two_torsion_solution (m : ℕ) (hm : 2 ≤ m)
   rw [matAct_ofInt] at h1
   have hE2c2 : ε' 2 * 2 ^ m ≡ ε 1 * 2 ^ m [ZMOD 2 ^ (m + 1)] := by
     have h := (Torus.ofInt_eq_ofInt_iff.mp h2) 2
-    simpa [StrothTypeIndex.k, Type100.k, type100_uM_mulVec, Nat.add_sub_cancel] using h
+    simpa [StrothTypeIndex.k, Type100.k, uM_mulVec, Nat.add_sub_cancel] using h
   have hE3c2 : ε' 2 * 2 ^ m ≡ (ε 1 - ε 2) * 2 ^ m [ZMOD 2 ^ (m + 1)] := by
     have h := (Torus.ofInt_eq_ofInt_iff.mp h3) 2
-    simpa [StrothTypeIndex.k, Type100.k, type100_rhoM_mulVec, Nat.add_sub_cancel, sub_mul] using h
+    simpa [StrothTypeIndex.k, Type100.k, rhoM_mulVec, Nat.add_sub_cancel, sub_mul] using h
   have hε'2 : ε' 2 = ε 1 :=
     int_eq_of_modEq_two (hε' 2) (hε 1) (int_modEq_two_of_mul_two_pow_modEq hE2c2)
   have hε2 : ε 2 = 0 := by

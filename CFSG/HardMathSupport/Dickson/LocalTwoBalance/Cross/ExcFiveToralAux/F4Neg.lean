@@ -38,7 +38,7 @@ theorem innerPlaneBalance_adjointF4_of_negBalance {p : ℕ} (hp : p.Prime) (hp5 
   have hq2 : 2 ≤ Nat.card K := Finite.one_lt_card
   have hK0 : ((Nat.card K : ℕ) : L) = 0 := by
     have : Fintype K := Fintype.ofFinite K
-    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, FiniteField.cast_card_eq_zero K,
+    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, Nat.cast_card_eq_zero K,
       map_zero]
   have : NeZero (((Nat.card K + 1 : ℕ)) : L) := ⟨by
     rw [Nat.cast_add, hK0, zero_add, Nat.cast_one]
@@ -68,7 +68,7 @@ theorem innerPlaneBalance_adjointF4_of_negBalance {p : ℕ} (hp : p.Prime) (hp5 
   have hfac : (Nat.card (adjointGroup Tag.F4 K)).factorization p =
       (Nat.card S).factorization p := by
     rw [card_adjointGroup_F4, factorization_ordF4_of_dvd_add_one hp hp5 hq2 hpq,
-      hScard, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
+      hScard, Nat.factorization_pow, smul_apply, smul_eq_mul,
       show Tag.F4.rank = 4 from rfl]
   have hconjS : ∀ A : Subgroup (adjointGroup Tag.F4 K), IsPGroup p A →
       ∃ c : adjointGroup Tag.F4 K, ∀ x ∈ A, c * x * c⁻¹ ∈ S := by

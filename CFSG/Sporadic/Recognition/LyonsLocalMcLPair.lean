@@ -45,8 +45,8 @@ theorem pairSel_iff {a b : Table} {x g : Equiv.Perm (Fin 275)} (ha : Rep 275 a x
   have h1 := ordTest_iff_perm hb (by norm_num : 0 < 3)
   have h2 := fixedPtCount_eq hb
   have h3 := tblEq_idT_iff (by norm_num : 275 < 2 ^ 32) hb
-  have h4 := tblEq_iff_eq hb ha
-  have h5 := tblEq_iff_eq hb (Rep.compT ha ha)
+  have h4 := KS.Tbl.tblEq_iff_eq hb ha
+  have h5 := KS.Tbl.tblEq_iff_eq hb (Rep.compT ha ha)
   simp only [pairSel, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true']
   constructor
   · rintro ⟨⟨⟨⟨ho, hf⟩, hi⟩, hx⟩, hxx⟩

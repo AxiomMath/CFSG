@@ -5,8 +5,6 @@ public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismDa
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNormalizeSp
 public import CFSG.Timmesfeld.Transvection.PresSp
 public import CFSG.GroupTheory.LocalCores.Fitting
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCorePrimeCore
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalDescentEndpoint
@@ -43,6 +41,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfi
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+public import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
 
 public section
 
@@ -54,73 +54,17 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.LieType.Universal.Symplectic
 
 variable {n : ℕ} {F : Type} [Field F]
 
-theorem E_map (σ : F ≃+* F) (r : RootSubgroupIndex n) : (E F r).map σ = E F r := by
-  cases r with
-  | positiveLong i =>
-      ext a b
-      simp [E, Matrix.map_apply, Matrix.single_apply]
-  | negativeLong i =>
-      ext a b
-      simp [E, Matrix.map_apply, Matrix.single_apply]
-  | difference i j hij =>
-      ext a b
-      simp [E, Matrix.map_apply, Matrix.single_apply]
-  | positiveSum i j hij =>
-      ext a b
-      simp [E, Matrix.map_apply, Matrix.single_apply]
-  | negativeSum i j hij =>
-      ext a b
-      simp [E, Matrix.map_apply, Matrix.single_apply]
-
-theorem fieldSp_elt (σ : F ≃+* F) (r : RootSubgroupIndex n) (c : F) :
-    fieldSp n F σ (elt r c) = elt r (σ c) := by
-  apply mat_injective
-  rw [mat_apply, coe_fieldSp, ← mat_apply (elt r c), mat_elt, mat_elt]
-  have hmap : (1 + c • E F r).map (σ : F → F) = 1 + σ c • E F r := by
-    calc
-      (1 + c • E F r).map (σ : F → F)
-          = (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F).map (σ : F → F) +
-              (c • E F r).map (σ : F → F) :=
-            Matrix.map_add (σ : F → F) (fun a b => map_add σ a b) _ _
-      _ = 1 + σ c • (E F r).map (σ : F → F) := by
-            rw [Matrix.map_one (σ : F → F) (map_zero σ) (map_one σ),
-              Matrix.map_smul' (σ : F → F) c (E F r) (fun a b => map_mul σ a b)]
-      _ = 1 + σ c • E F r := by
-            rw [E_map σ r]
-  exact hmap
-
-theorem conj_elt_eq_of_conj_elt_one {g : StatedSp n F} {r : RootSubgroupIndex n}
-    (h : g * elt r 1 * g⁻¹ = elt r 1) (c : F) : g * elt r c * g⁻¹ = elt r c := by
-  apply mat_injective
-  have hmat : mat n F g * (1 + E F r) * mat n F g⁻¹ = 1 + E F r := by
-    have h' := congrArg (mat n F) h
-    rwa [map_mul, map_mul, mat_elt, one_smul] at h'
-  have hMM' : mat n F g * mat n F g⁻¹ = 1 := by
-    rw [← map_mul, mul_inv_cancel, map_one]
-  have hExp : mat n F g * (1 + E F r) * mat n F g⁻¹
-      = 1 + mat n F g * E F r * mat n F g⁻¹ := by
-    rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, hMM']
-  have hE : mat n F g * E F r * mat n F g⁻¹ = E F r := by
-    have h1 := hmat
-    rw [hExp] at h1
-    exact add_left_cancel h1
-  rw [map_mul, map_mul, mat_elt]
-  have hExp2 : mat n F g * (1 + c • E F r) * mat n F g⁻¹
-      = 1 + mat n F g * (c • E F r) * mat n F g⁻¹ := by
-    rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, hMM']
-  rw [hExp2, Matrix.mul_smul, Matrix.smul_mul, hE]
-
 theorem eq_refl_of_conj_fieldSp_elt {g : StatedSp n F} {σ : F ≃+* F} {r : RootSubgroupIndex n}
     (h : ∀ c : F, g * fieldSp n F σ (elt r c) * g⁻¹ = elt r c) : σ = RingEquiv.refl F := by
   have h1 : g * elt r 1 * g⁻¹ = elt r 1 := by
     have h' := h 1
-    rwa [fieldSp_elt, map_one] at h'
+    rwa [spFieldSp_elt, map_one] at h'
   have hc : ∀ c : F, g * elt r c * g⁻¹ = elt r c :=
     fun c => conj_elt_eq_of_conj_elt_one h1 c
   apply RingEquiv.ext
   intro c
   have h2 := h c
-  rw [fieldSp_elt] at h2
+  rw [spFieldSp_elt] at h2
   have h3 := hc (σ c)
   exact elt_injective r (h3.symm.trans h2)
 

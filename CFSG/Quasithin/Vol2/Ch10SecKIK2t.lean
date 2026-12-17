@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecKIK2s
 public import CFSG.Quasithin.Vol2.Ch10SecC9S5e
 public import CFSG.Quasithin.Vol2.Ch10SecKIK2m
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -44,7 +46,7 @@ theorem concl_b_of
       obtain ⟨f⟩ := nonempty_equiv_of_ker_eq_bot π hπ (Subgroup.card_eq_one.mp h1)
       have hX : Nat.card X = 7560 := by
         rw [Nat.card_congr f.toEquiv, Subgroup.card_eq_card_quotient_mul_card_subgroup
-          (Subgroup.center Y), h3, Nat.card_congr e.toEquiv, card_alternatingGroup1527d 7
+          (Subgroup.center Y), h3, Nat.card_congr e.toEquiv, SecA.card_alt 7
           (by norm_num)]
         decide
       have := (b56Card_of_list hlist).cond (v := 3) (u := 945) (by rw [hX]; norm_num)

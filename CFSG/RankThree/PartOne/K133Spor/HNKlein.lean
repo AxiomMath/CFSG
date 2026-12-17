@@ -2,7 +2,6 @@ module
 
 public import CFSG.RankThree.PartOne.K133Spor.HN
 public import CFSG.RankThree.PartOne.K133Spor.HNClassA
-public import Certificates.Certificate14998
 public import CFSG.Sporadic.HNOddCore.Fusion
 public import CFSG.Sporadic.HNOddCore.FusB
 public import CFSG.Sporadic.HNOddCore.ThreeInvol
@@ -17,13 +16,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.IG1114
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CommutatorNormalizer
 public import CFSG.Walter.ReeOrder.JT.Section7B
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate116
 public import Certificates.Certificate119
 public import Certificates.Certificate122
 public import Certificates.Certificate123
-public import Certificates.Certificate2
 public import Certificates.Certificate42
 public import Certificates.Certificate43
 public import Certificates.Certificate45
@@ -34,6 +31,7 @@ public import Certificates.Certificate68
 public import Certificates.Certificate72
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import Certificates.Kernel.HS100.PairFacts
 
 public section
 
@@ -98,7 +96,7 @@ theorem hnClass_aJ
   exact K133Spor.hnClassA D hDab hD5 hDc
     (fun d hd => Subgroup.mem_centralizer_singleton_iff.2 (hDa d hd))
     (Subgroup.mem_centralizer_singleton_iff.2 ht'a) ht'2 ht'1 ht'ne hDt'
-    Certificates.certificate14998
+    CertificateChecks.KernelHS100.hsPairFree
 
 theorem hnCore
     (hA : HNClass aJ) (hB : HNClass t4J) (D V : Subgroup JH)

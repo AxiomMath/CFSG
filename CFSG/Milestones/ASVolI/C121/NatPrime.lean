@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.C121.J
 public import CFSG.Quasithin.Background.B610
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,10 +17,6 @@ theorem burnsideC121_conj_mul_inv_mem {Y W : Subgroup Ω} {k v : Ω} (hk : k ∈
     k * v * k⁻¹ * v⁻¹ ∈ ⁅W, Y⁆ := by
   rw [Subgroup.commutator_comm]
   exact Subgroup.commutator_mem_commutator hk hv
-
-theorem burnsideC121_commutator_le {Y W : Subgroup Ω} (hYW : Y ≤ Subgroup.normalizer (W : Set Ω)) :
-    ⁅W, Y⁆ ≤ W :=
-  Subgroup.le_normalizer_iff_commutator_le_left.mp hYW
 
 namespace burnsideC121_NatD
 
@@ -45,7 +42,7 @@ theorem exists_commutator_beta (hYW : Y ≤ Subgroup.normalizer (W : Set Ω)) (h
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   have hαs : Function.Surjective D.α := by
-    rw [← MonoidHom.range_eq_top, D.αr, CFSG.Quasithin.C126.Nat.commutator_sl2_eq_top h4]
+    rw [← MonoidHom.range_eq_top, D.αr, Vol2.KGNat.commutator_SL2_eq_top h4]
   obtain ⟨v₁, hv₁⟩ := D.βs (Multiplicative.ofAdd ![0, x 0])
   obtain ⟨v₂, hv₂⟩ := D.βs (Multiplicative.ofAdd ![x 1, 0])
   obtain ⟨a₁, ha₁⟩ := hαs (CFSG.Quasithin.SL2Model.e12 1)
@@ -75,7 +72,7 @@ theorem isNaturalL2Prime (hn : 2 ≤ n) : IsNaturalL2Prime n Y W := by
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   have hαs : Function.Surjective D.α := by
-    rw [← MonoidHom.range_eq_top, D.αr, CFSG.Quasithin.C126.Nat.commutator_sl2_eq_top h4]
+    rw [← MonoidHom.range_eq_top, D.αr, Vol2.KGNat.commutator_SL2_eq_top h4]
   have hYW := c.Y_le_normalizer_W
   have hUW : ⁅W, Y⁆ ≤ W := burnsideC121_commutator_le hYW
   let ε := CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 F

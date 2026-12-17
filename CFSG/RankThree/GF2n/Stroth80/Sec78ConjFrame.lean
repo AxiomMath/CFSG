@@ -74,7 +74,7 @@ theorem sec7ctr_IsA2_conj {g : G} (hgQ : conjSubgroup g Q = Q) (hgZ : conjSubgro
     {a : G} (ha : IsA2 Q Z a) : IsA2 Q Z (g * a * g⁻¹) := by
   unfold IsA2 at ha ⊢
   obtain ⟨hN, hQa, hsq, hcard, hab⟩ := ha
-  have hgN : g ∈ Subgroup.normalizer (Q : Set G) := conjSubgroup_eq_self_iff.mp hgQ
+  have hgN : g ∈ Subgroup.normalizer (Q : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hgQ
   have hmemQ : ∀ x : G, g * x * g⁻¹ ∈ Q ↔ x ∈ Q := by
     intro x
     have h1 := mem_conjSubgroup (g := g) (T := Q) (x := g * x * g⁻¹)
@@ -96,7 +96,7 @@ theorem sec7ctr_IsA2_conj {g : G} (hgQ : conjSubgroup g Q = Q) (hgZ : conjSubgro
       ((Subgroup.normalizer (Q : Set G)).inv_mem hgN)
   · rw [conj_pow]
     exact (hmemQ _).mpr hsq
-  · rw [hU, CFSG.CGT.Timmesfeld75.card_conjSubgroup]
+  · rw [hU, natCard_conjSubgroup]
     exact hcard
   · rw [hC]
     exact CFSG.CGT.Timmesfeld75.isElemAbelian_conjSubgroup hab g

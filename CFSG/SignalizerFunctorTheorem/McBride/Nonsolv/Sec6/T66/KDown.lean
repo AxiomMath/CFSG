@@ -3,6 +3,9 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515.Core
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T66.Normalizer
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.SolQuot.Sol
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -18,13 +21,13 @@ theorem kOf_inf_centralizer_le_sSup_diff {X : Subgroup Γ} (hsol : sol X = ⊥)
     kOf X ⊓ Subgroup.centralizer ((sSup T : Subgroup Γ) : Set Γ) ≤ sSup (lcal X \ T) := by
   have hK := isDirectProduct_lcal_kOf hsol
   have hcomm : ∀ x ∈ sSup T, ∀ y ∈ sSup (lcal X \ T), Commute x y :=
-    L514.commute_of_forall_commute_sSup fun J₁ hJ₁ J₂ hJ₂ x hx y hy =>
+    commute_of_forall_commute_sSup fun J₁ hJ₁ J₂ hJ₂ x hx y hy =>
       hK.commute J₁ (hT hJ₁) J₂ hJ₂.1 (fun h => hJ₂.2 (h ▸ hJ₁)) x hx y hy
   have hsup : kOf X = sSup T ⊔ sSup (lcal X \ T) := by
     rw [← hK.sSup_eq, ← sSup_union, Set.union_sdiff_cancel hT]
   rintro z ⟨hzK, hzC⟩
   rw [hsup] at hzK
-  obtain ⟨t, ht, u, hu, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp hzK
+  obtain ⟨t, ht, u, hu, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hcomm).mp hzK
   have htT : t ∈ Subgroup.centralizer ((sSup T : Subgroup Γ) : Set Γ) := by
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
@@ -57,15 +60,6 @@ theorem kOf_inf_centralizer_le_sSup_diff {X : Subgroup Γ} (hsol : sol X = ⊥)
   rw [h4, one_mul]
   exact hu
 
-omit [Finite Γ] in
-theorem kUp_eq_sSup_lcalA {A X : Subgroup Γ} (hsol : sol X = ⊥) :
-    kUp X A = sSup (lcalA X A) := by
-  have h : mcalA X A = lcalA X A := by
-    unfold mcalA lcalA
-    rw [mcal_eq_lcal_of_sol_eq_bot hsol]
-  unfold kUp
-  rw [h, sSup_eq_iSup]
-
 theorem isSolvable_kDown_inf_kOf_inf_centralizer_of_sol_eq_bot {p : ℕ} {A X : Subgroup Γ}
     (h : KSetting p A X) (hsol : sol X = ⊥) :
     Group.IsSolvable (kDown X A ⊓ kOf X ⊓ Subgroup.centralizer (A : Set Γ) : Subgroup Γ) := by
@@ -74,15 +68,15 @@ theorem isSolvable_kDown_inf_kOf_inf_centralizer_of_sol_eq_bot {p : ℕ} {A X : 
       (kOf_inf_centralizer_le_sSup_diff hsol (lcalA_subset X A))
     rw [Subgroup.mem_centralizer_iff]
     intro k hk
-    exact (T515ab.mul_comm_of_mem_kDown hsol hz.1 ((kUp_eq_sSup_lcalA hsol).symm ▸ hk)).symm
+    exact (T515ab.mul_comm_of_mem_kDown hsol hz.1 ((T515cd.kUp_eq_sSup_lcalA hsol).symm ▸ hk)).symm
   have hdp : IsDirectProduct (lcal X \ lcalA X A) (sSup (lcal X \ lcalA X A)) :=
-    isDirectProduct_of_subset (isDirectProduct_lcal_kOf hsol) Set.sdiff_subset
+    Near.Thm210.isDirectProduct_of_subset (isDirectProduct_lcal_kOf hsol) Set.sdiff_subset
   have hsolv := isSolvable_inf_centralizer_of_isDirectProduct hdp
     (fun a ha _ hJ' => map_conj_mem_lcal_diff_lcalA hJ' (h.normalizes ha) (Or.inl ha))
     (fun J' hJ' => (isSolvable_inf_centralizer_iff_smear h.normalizes hJ'.1).mpr (by
       by_contra hns
       exact hJ'.2 ⟨hJ'.1, hns⟩))
-  exact isSolvable_of_le (inf_le_inf_right _ h1) hsolv
+  exact isSolvable_of_le_of_isSolvable (inf_le_inf_right _ h1) hsolv
 
 theorem isSolvable_kDown_inf_kOf_inf_centralizer {p : ℕ} {A X : Subgroup Γ}
     (h : KSetting p A X) :
@@ -116,7 +110,7 @@ theorem kDown_eq_bot_of_kDown_inf_kOf_eq_bot {A X : Subgroup Γ}
     intro J hJ
     by_contra hJA
     have hc : ∀ x ∈ sSup ({J} : Set (Subgroup Γ)), ∀ y ∈ sSup (lcalA X A), Commute x y :=
-      L514.commute_of_forall_commute_sSup fun J₁ hJ₁ J₂ hJ₂ x hx y hy => by
+      commute_of_forall_commute_sSup fun J₁ hJ₁ J₂ hJ₂ x hx y hy => by
         rw [Set.mem_singleton_iff] at hJ₁
         subst hJ₁
         exact hK.commute J₁ hJ J₂ (lcalA_subset X A hJ₂) (fun hh => hJA (hh ▸ hJ₂)) x hx y hy
@@ -124,11 +118,11 @@ theorem kDown_eq_bot_of_kDown_inf_kOf_eq_bot {A X : Subgroup Γ}
     have hJk : J ≤ kDown X A := fun x hx => by
       refine mem_kDown_iff.mpr ⟨lcal_le hJ hx, fun k hk => ?_⟩
       rw [hsol, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-      exact (hc x hx k ((kUp_eq_sSup_lcalA hsol).symm ▸ hk)).eq
+      exact (hc x hx k ((T515cd.kUp_eq_sSup_lcalA hsol).symm ▸ hk)).eq
     exact ne_bot_of_not_isMulCommutative (mem_lcal_iff.mp hJ).2.2.2
       (le_bot_iff.mp (h1 ▸ le_inf hJk (hK.le hJ)))
   have hkUp : kUp X A = kOf X := by
-    rw [kUp_eq_sSup_lcalA hsol, ← hK.sSup_eq]
+    rw [T515cd.kUp_eq_sSup_lcalA hsol, ← hK.sSup_eq]
     exact congrArg sSup (Set.Subset.antisymm (lcalA_subset X A) hall)
   refine eq_bot_iff.mpr fun g hg => ?_
   have hgC : g ∈ Subgroup.centralizer (kOf X : Set Γ) := by

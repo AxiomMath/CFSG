@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureNoncentralSylowGeometry
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionMaximalPrimeClass
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionThreePointClassFreeSylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -73,7 +74,7 @@ theorem noncentralSylow_triple_odd_invariant_sylow
     (V.subgroupOf K) (V.subgroupOf K) zK hzorder hodd le_rfl hcentral P₀ hPnorm
   have hinternalindex : (Subgroup.centralizer ({zK} : Set K)).relIndex (V.subgroupOf K) =
       C.relIndex V := by
-    rw [centralizer_in_subgroup_eq_ambient_restriction, Subgroup.relIndex_subgroupOf hVK]
+    rw [centralizer_subgroupOf_singleton, Subgroup.relIndex_subgroupOf hVK]
   rw [hinternalindex] at hformula
   have hindexpos : C.relIndex V ≠ 0 := by
     change (C.subgroupOf V).index ≠ 0

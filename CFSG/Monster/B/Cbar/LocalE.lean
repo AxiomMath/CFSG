@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Monster.B.Cbar.LocalAux
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -120,11 +122,6 @@ theorem rStar_mul_self : rStar * rStar = 1 := by
   have := sq_eq_one_of_isShort isShortCoord_rStar
   rwa [pow_two] at this
 
-theorem eq_of_mul_eq_one' {G : Type*} [Group G] {a b : G} (hb : b * b = 1) (h : a * b = 1) :
-    a = b := by
-  calc a = a * b * b := by rw [mul_assoc, hb, mul_one]
-    _ = b := by rw [h, one_mul]
-
 theorem eq_mul_of_mul_eq' {G : Type*} [Group G] {a b c : G} (hb : b * b = 1) (h : a * b = c) :
     a = c * b := by
   calc a = a * b * b := by rw [mul_assoc, hb, mul_one]
@@ -159,26 +156,21 @@ theorem phi0_coordOf_eq_v_iff (q : Q) :
   rw [h1, phi0_coordOf_eq_zero_iff]
   constructor
   · rintro (h | h)
-    · exact .inl (eq_of_mul_eq_one' (G := Q) rStar_mul_self h)
+    · exact .inl (mul_eq_one_imp (G := Q) rStar_mul_self h)
     · exact .inr (eq_mul_of_mul_eq' (G := Q) rStar_mul_self h)
   · rintro (rfl | rfl)
     · exact .inl rStar_mul_self
     · exact .inr (mul_mul_cancel' (G := Q) rStar_mul_self)
-
-theorem phi0_conjQ (p : Pvis) (q : Q) :
-    phi0 (coordOf (conjQ p q)) = modTwoEnd p.1.2 (phi0 (coordOf q)) :=
-  ((toAdd_phi_mk _).symm.trans (phi_conjQ p q)).trans
-    (congrArg (modTwoEnd p.1.2) (toAdd_phi_mk q))
 
 theorem kappa_rho_eq_one_iff {q : Q} (hq : rhoEquiv q ∈ Cgen) :
     kappa ⟨rhoEquiv q, hq⟩ = 1 ↔ q = 1 ∨ q = rStar := by
   rw [kappa_eq_one_iff]
   constructor
   · rintro (h | h)
-    · exact .inl (rhoEquiv_injective ((congrArg Subtype.val h).trans rhoEquiv_one'.symm))
+    · exact .inl (rhoEquiv_injective ((congrArg Subtype.val h).trans Short.rhoEquiv_one.symm))
     · exact .inr (rhoEquiv_injective (congrArg Subtype.val h))
   · rintro (rfl | rfl)
-    · exact .inl (Subtype.ext rhoEquiv_one')
+    · exact .inl (Subtype.ext Short.rhoEquiv_one)
     · exact .inr rfl
 
 theorem kappa_rho_eq_xbar_iff {q : Q} (hq : rhoEquiv q ∈ Cgen) :
@@ -275,15 +267,6 @@ theorem inv_conj_eq_of_eq {G : Type*} [Group G] {a b x y : G} (h : a = b)
   subst h
   rwa [inv_inv] at hx
 
-theorem conjQ_rStar_of_mem_Jstar {p : Pvis} (hp : thetaEquiv p ∈ Jstar) :
-    conjQ p rStar = rStar := by
-  have hc : thetaEquiv p * tStar = tStar * thetaEquiv p :=
-    Subgroup.mem_centralizer_singleton_iff.1 hp.2
-  have h1 := Short.thetaEquiv_conj_rhoEquiv p rStar
-  have h2 : thetaEquiv p * rhoEquiv rStar * (thetaEquiv p)⁻¹ = rhoEquiv rStar :=
-    (congrArg (· * (thetaEquiv p)⁻¹) hc).trans (mul_inv_cancel_right tStar (thetaEquiv p))
-  exact rhoEquiv_injective (h1.symm.trans h2)
-
 theorem conjQ_mem_centralizer {p : Pvis} (hp : conjQ p rStar = rStar) {q : Q}
     (hq : q ∈ Subgroup.centralizer {rStar}) : conjQ p q ∈ Subgroup.centralizer {rStar} :=
   mem_centralizer_of_map (conjQ p) hp hq
@@ -304,7 +287,7 @@ theorem psiBar_conj {g e : Cbar} (hg : g ∈ Jbar) (he : e ∈ Ebar) :
     conjQ_mem_centralizer (conjQ_rStar_of_mem_Jstar hp'J) hq
   have h2 : (g₀ : SpaceB ≃ₗ[ℚ] SpaceB)⁻¹ * rhoEquiv q * (g₀ : SpaceB ≃ₗ[ℚ] SpaceB) =
       rhoEquiv (conjQ p⁻¹ q) :=
-    inv_conj_eq_of_eq hp (conj_eq_of_eq' (thetaEquiv_inv p) (Short.thetaEquiv_conj_rhoEquiv p⁻¹ q))
+    inv_conj_eq_of_eq hp (conj_eq_of_eq' (thetaEquiv_inv p) (Visible.thetaEquiv_conj_rhoEquiv p⁻¹ q))
   have h3 : g₀⁻¹ * ⟨rhoEquiv q, rhoEquiv_mem_Cgen hq⟩ * g₀ =
       (⟨rhoEquiv (conjQ p⁻¹ q), rhoEquiv_mem_Cgen hq'⟩ : Cgen) := Subtype.ext h2
   have h4 : (kappa g₀)⁻¹ * kappa ⟨rhoEquiv q, rhoEquiv_mem_Cgen hq⟩ * kappa g₀ =
@@ -355,3 +338,20 @@ theorem mem_Ebar_of_conj_trivial {g : Cbar} (hg : g ∈ Jbar)
   exact hmem
 
 end CFSG.Monster.B
+
+end
+
+namespace CFSG.Monster.B.CTIB
+open CFSG.Monster
+open CFSG.Monster.Griess
+open CFSG.Monster.SpinLattice
+open CFSG.Monster.Spin
+open CFSG.Monster.B
+
+public theorem phi0_conj_mul_inv (a b : Q) : phi0 (coordOf (a⁻¹ * b * a * b⁻¹)) = 0 := by
+  rw [phi0_coordOf_mul, phi0_coordOf_mul, phi0_coordOf_mul, phi0_coordOf_inv, phi0_coordOf_inv]
+  have h : ∀ x y : L2, x + y + x + y = 0 := fun x y => by
+    rw [show x + y + x + y = (x + y) + (x + y) by abel, ZModModule.add_self]
+  exact h _ _
+
+end CFSG.Monster.B.CTIB

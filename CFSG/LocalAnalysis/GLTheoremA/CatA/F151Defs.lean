@@ -221,3 +221,11 @@ structure ShapePieces : Prop where
 end CFSG.LocalAnalysis.GLTheoremA.F151
 
 end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.F151
+
+public theorem openQuasisimple_of_cfg {G : Type} [Group G] [Finite G] {p : ℕ} {L J E : Subgroup G}
+    {d : G} (h : Shape15Cfg p L J E d) : CFSG.Open.IsQuasisimple ↥L :=
+  ⟨h.qs.1.commutator_eq_top, h.qs.2.1⟩
+
+end CFSG.LocalAnalysis.GLTheoremA.F151

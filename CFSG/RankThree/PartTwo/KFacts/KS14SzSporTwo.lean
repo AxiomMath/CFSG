@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzSporTools
 import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -325,7 +326,7 @@ theorem he_commute (h3 : ¬ 3 ∣ Nat.card G) (e : G ≃* Sporadic.hePresentatio
   have hab : Commute a (b⁻¹ * a * b) :=
     commute_of_involutions haa hconj (by rw [← hc2]; group)
   have h12 : Commute (b * a * b⁻¹) (b ^ 2 * a * (b ^ 2)⁻¹) := by
-    have := (commute_conj hab (b ^ 2)).symm
+    have := (Commute.conj hab (b ^ 2)).symm
     convert this using 1
     group
   have hsq : (b * a * b⁻¹ * (b ^ 2 * a * (b ^ 2)⁻¹)) ^ 2 = 1 := by

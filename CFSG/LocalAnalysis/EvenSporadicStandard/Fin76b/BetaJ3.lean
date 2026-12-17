@@ -3,8 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.BetaHom
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.J3
 public import CFSG.Sporadic.SmallOddCore.J2CentralizerD
-public import Certificates.Certificate24602
 public import Certificates.Certificate24603
+import Certificates.Kernel.Sporadic.OddCore.C24602F
 
 public section
 
@@ -27,7 +27,7 @@ theorem card_centralizer_beta :
     (Pr := fun g => ∀ d ∈ [tp 6156 (j3BetaTbl 7)], g * d = d * g) j3ChainArrays (by norm_num)
     PairJ3.chain_check.1 j3_groups (fun w g hw _ => commW_iff hgs hw)
   have hcnt : PairJ3.parCount (commW 6156 [natArr (j3BetaTbl 7)]) PairJ3.blocks = 1080 :=
-    Certificates.certificate24602
+    CertificateChecks.KernelSpor.C24602.countComm
   rw [show blocksOf 6156 (rawLevels 6156 j3StrongArrs PairJ3.baseArr) PairJ3.groups =
     PairJ3.blocks from rfl, ← PairJ3.parCount_eq, hcnt, ← j3P_eq_original] at hcount
   rw [← hcount]
@@ -56,7 +56,7 @@ theorem betaFor_j3P :
     card_centralizer_beta
   have hrep := ctuc_j3_involution_centralizer_data.1 9 (by norm_num)
   have htt : tp 6156 (j3BetaTbl 8) = tp 6156 (j3CentTbl 9) :=
-    (tblEq_iff_eq (rep_tp ht) hrep).1 heq
+    (KS.Tbl.tblEq_iff_eq (rep_tp ht) hrep).1 heq
   rw [← htt]
   exact ⟨htX, hbX, Subtype.ext hcomm, hβ⟩
 
@@ -65,7 +65,7 @@ theorem exists_conj_t0
     ∀ t : ↥j3P, orderOf t = 2 → ∃ g : ↥j3P, t = g * ⟨tp 6156 (j3CentTbl 9), ht0⟩ * g⁻¹ := by
   intro t ht2
   obtain ⟨hP0, -, -, -, hP1, -, -, hcls⟩ := HypOne.J3.class_data
-  obtain ⟨g, hg, hv | hv⟩ := hcls (t : Equiv.Perm (Fin 6156)) (mem_sup_left t.2) (by
+  obtain ⟨g, hg, hv | hv⟩ := hcls (t : Equiv.Perm (Fin 6156)) (Subgroup.mem_sup_left t.2) (by
     rw [Subgroup.orderOf_coe]; exact ht2)
   · exact ⟨⟨g, hg⟩, Subtype.ext hv⟩
   · exfalso

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerTagsExcToral
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsExcSixEMain
+import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerTagsOmega
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -30,15 +33,6 @@ theorem isPGroup_zpowers_of_pow_eq_one {H : Type*} [Group H] {g : H} {p : ℕ} (
   · rintro _ ⟨k, rfl⟩ _ ⟨l, rfl⟩
     exact zpow_mul_comm g k l
 
-theorem mem_autFix_zpowers {α : MulAut C} {x : C} :
-    x ∈ autFix (Subgroup.zpowers α) ↔ α x = x := by
-  refine ⟨fun h => h α (Subgroup.mem_zpowers α), fun h β hβ => ?_⟩
-  have hst : Subgroup.zpowers α ≤ MulAction.stabilizer (MulAut C) x := by
-    rw [Subgroup.zpowers_le, MulAction.mem_stabilizer_iff, MulAut.smul_def]
-    exact h
-  have := hst hβ
-  rwa [MulAction.mem_stabilizer_iff, MulAut.smul_def] at this
-
 theorem ggNotExcThree_of_isComponentOf_model [Finite L] [Finite G] {π : L →* C}
     (hπ : Function.Surjective π) (hπker : π.ker ≤ Subgroup.center L)
     (hodd : Odd (Nat.card π.ker)) {ψ : L →* G} (hker : ψ.ker ≤ π.ker) {y : G}
@@ -56,7 +50,7 @@ theorem ggNotExcThree_of_isComponentOf_model [Finite L] [Finite G] {π : L →* 
     rintro _ ⟨⟨u, rfl⟩, hu⟩
     refine ⟨u, ?_, rfl⟩
     change π u ∈ autFix (Subgroup.zpowers α)
-    rw [mem_autFix_zpowers]
+    rw [LayerPDivExc.mem_autFix_zpowers]
     refine (hα u u ?_).symm
     rw [← Subgroup.mem_centralizer_singleton_iff.mp hu]
     group
@@ -67,7 +61,7 @@ theorem ggNotExcThree_of_isComponentOf_model [Finite L] [Finite G] {π : L →* 
     have hz : ∀ {u u' : L}, u ∈ M → ψ u' = y * ψ u * y⁻¹ → u⁻¹ * u' ∈ Subgroup.center L := by
       intro u u' hu hu'
       refine hπker ?_
-      have hfix : α (π u) = π u := mem_autFix_zpowers.mp hu
+      have hfix : α (π u) = π u := LayerPDivExc.mem_autFix_zpowers.mp hu
       rw [MonoidHom.mem_ker, map_mul, map_inv, hα u u' hu', hfix, inv_mul_cancel]
     obtain ⟨y₁', hy₁'⟩ := exists_conj_eq hyN y₁
     obtain ⟨y₂', hy₂'⟩ := exists_conj_eq hyN y₂
@@ -79,8 +73,8 @@ theorem ggNotExcThree_of_isComponentOf_model [Finite L] [Finite G] {π : L →* 
       calc ⁅y₁', y₂'⁆ = ⁅y₁ * (y₁⁻¹ * y₁'), y₂ * (y₂⁻¹ * y₂')⁆ := by
             rw [mul_inv_cancel_left, mul_inv_cancel_left]
         _ = ⁅y₁, y₂⁆ := by
-            rw [commutatorElement_mul_central_left (hz hy₁ hy₁'),
-              commutatorElement_mul_central_right (hz hy₂ hy₂')]
+            rw [CFSG.StandardType.LayerSixE.commutatorElement_mul_central_left (hz hy₁ hy₁'),
+              TwoLocalAt.commutatorElement_mul_center_right (hz hy₂ hy₂')]
     rw [hc] at hconj
     calc ψ ⁅y₁, y₂⁆ * y = y * ψ ⁅y₁, y₂⁆ * y⁻¹ * y := by rw [← hconj]
       _ = y * ψ ⁅y₁, y₂⁆ := by group
@@ -93,7 +87,7 @@ theorem ggNotExcThree_of_isComponentOf_model [Finite L] [Finite G] {π : L →* 
     rw [Subgroup.normal_subgroupOf_iff hC₀H]
     rintro _ k ⟨s, hs, rfl⟩ hk
     obtain ⟨u, hu, rfl⟩ := hHM hk
-    exact ⟨u * s * u⁻¹, LayerSixE.conj_mem_commutator_self hu hs,
+    exact ⟨u * s * u⁻¹, twE6Two_conj_mem_commutator hu hs,
       by rw [map_mul, map_mul, map_inv]⟩
   have hcommH : ⁅H, H⁆ ≤ (⁅M, M⁆).map ψ := by
     rw [Subgroup.map_commutator]
@@ -114,37 +108,6 @@ section Toral
 
 
 variable {τ : Tag} {K : Type} [Field K]
-
-theorem isSubCoreFamily_famCentralizer [Finite K] [CharP K 2]
-    (F : Set (Fin τ.rank → Kˣ)) {t : Kˣ} (ht : (t : K) ^ 2 ≠ 1)
-    (hW : ∃ k, LayerFacts.ggDer (famStabilizerSubgroup F) k ≤ famReflectionGroup F) :
-    LayerCores.IsSubCoreFamily (famCentralizer F)
-      (fun i => (componentRootSpan K (famChar F) i).comap (adjointGroup τ K).subtype) := by
-  classical
-  obtain ⟨k, hk⟩ := hW
-  have hHQM := torus_sup_rootSpan_le_map_famCentralizer (K := K) F
-  have hYN := map_famWeylReps_le_normalizer (K := K) F
-  have hMle := map_famCentralizer_le_sup (K := K) F
-  have hMN : (famCentralizer F).map (adjointGroup τ K).subtype ≤ Subgroup.normalizer
-      ((torusGroup τ K ⊔ rootSpan τ K (famKernel F) : Subgroup (ModGL τ K)) :
-        Set (ModGL τ K)) :=
-    hMle.trans (sup_le Subgroup.le_normalizer hYN)
-  have hder : LayerFacts.ggDer ((famCentralizer F).map (adjointGroup τ K).subtype) (k + 1) ≤
-      rootSpan τ K (famKernel F) := by
-    rw [LayerFacts.ggDer_succ]
-    have h1 := (LayerFacts.ggDer_mono hMle k).trans ((ggDer_sup_le_of_le_normalizer hYN k).trans
-      (sup_le le_rfl (ggDer_map_famWeylReps_le hk)))
-    exact (Subgroup.commutator_mono h1 h1).trans
-      (commutator_torus_sup_rootSpan_le fun α hα => hα.1)
-  have hsup : ⨆ i, componentRootSpan K (famChar F) i = rootSpan τ K (famKernel F) := by
-    rw [iSup_componentRootSpan, kernelRoots_famChar]
-  have hfam := isSubCoreFamily_of_le_of_normal (isSubCoreFamily_torus_sup_rootSpan F ht) hHQM
-    (fun u hu s hs => (Subgroup.mem_normalizer_iff.1 (hMN hu) s).1 hs)
-    ⟨k + 1, by rw [hsup]; exact hder⟩
-  have h := hfam.comap (adjointGroup τ K).subtype (adjointGroup τ K).subtype_injective (by
-    rintro _ ⟨g, -, rfl⟩
-    exact ⟨g, rfl⟩)
-  rwa [Subgroup.comap_map_eq_self_of_injective (adjointGroup τ K).subtype_injective] at h
 
 theorem ggNotExcThree_of_isComponentOf_autFix_toral [Finite K] [CharP K 2]
     (hK4 : 4 ≤ Nat.card K) (hW : GGWeylFamQuotSolvInput τ) (hsmall : GGExcSmallCompOrderInput)
@@ -170,11 +133,11 @@ theorem ggNotExcThree_of_isComponentOf_autFix_toral [Finite K] [CharP K 2]
     · exact hW K p hp hp2 _ hpow hdvd
     · exact ⟨0, famStabilizer_subset_closure_of_coprime hp _ hpow hdvd⟩
   obtain ⟨t, htt⟩ := exists_unit_sq_ne_one hK4
-  have hfam := isSubCoreFamily_famCentralizer F htt hWF
+  have hfam := LayerPDivExc.isSubCoreFamily_famCentralizer F htt hWF
   rw [← Subgroup.map_id (famCentralizer F)] at hX'
   obtain ⟨i, hi⟩ := LayerPDiv.exists_eq_map_of_isComponentOf_sub (MonoidHom.id _)
     (by rw [MonoidHom.ker_id]; exact bot_le) le_rfl
-    (by rw [Subgroup.subgroupOf_self]; infer_instance) (LayerFacts.ggCommutator_self_le _) hfam hX'
+    (by rw [Subgroup.subgroupOf_self]; infer_instance) (Subgroup.commutator_le_self _) hfam hX'
   rw [hi, Subgroup.map_id, ggCQ_comap_of_injective _ (adjointGroup τ K).subtype_injective (by
     rw [Subgroup.range_subtype]; exact rootSpan_le_adjointGroup K _)]
   exact ggNotExcThree_componentRootSpan hK4 fun hr hs => hsmall τ K _ _ _ hr hs
@@ -202,7 +165,7 @@ theorem ggLayerNotExcThreeTag_E6_of_inputs (hW : GGWeylFamQuotSolvInput .E6)
   subst hrange
   have : Finite ↥(e6Data_valid.minGroup (GaloisField 2 f)) :=
     CFSG.LieType.Steinberg.CentralExt.FieldFour.finite_minGroup' e6Data_valid
-  have hK4 := TagsExc.four_le_card_galoisField hf
+  have hK4 := ggSecFiveBFour_le_card_galois hf
   have hodd : Odd (Nat.card (e6Isogeny (GaloisField 2 f)).ker) := by
     have h2 := CFSG.ClassicalInvolution.ModelFacts.ChevAut.e6Isogeny_not_dvd_card_ker
       (GaloisField 2 f) (p := 2)

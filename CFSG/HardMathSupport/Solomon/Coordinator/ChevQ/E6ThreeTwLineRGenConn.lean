@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Co
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E6CentTorus
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6RegularCentralizer
 public import CFSG.LocalAnalysis.RankThreeTheoremC.LayerNormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -41,16 +43,6 @@ theorem pow_mem_of_mul_pow_eq_one {G : Type*} [Group G] {N : Subgroup G} {t r₀
   rw [eq_inv_of_mul_eq_one_left hk.symm]
   exact N.inv_mem hn
 
-theorem mem_of_pow_mem_of_coprime {G : Type*} [Group G] {M : Subgroup G} {t : G} {a b : ℕ}
-    (hab : a.Coprime b) (ha : t ^ a ∈ M) (hb : t ^ b ∈ M) : t ∈ M := by
-  obtain ⟨u, v, huv⟩ := Nat.isCoprime_iff_coprime.2 hab
-  have key : t = (t ^ a) ^ u * (t ^ b) ^ v := by
-    rw [← zpow_natCast t a, ← zpow_natCast t b, ← zpow_mul, ← zpow_mul, ← zpow_add]
-    have h : (a : ℤ) * u + (b : ℤ) * v = 1 := by linarith [huv]
-    rw [h, zpow_one]
-  rw [key]
-  exact M.mul_mem (M.zpow_mem ha u) (M.zpow_mem hb v)
-
 theorem mem_of_mul_pow_eq_one {G : Type*} [Group G] {N : Subgroup G} {t r₀ : G}
     (ht : t ∈ Subgroup.normalizer (N : Set G)) (hr₀ : r₀ ∈ N) {m : ℕ}
     (hm : (t * r₀) ^ m = 1) (hcop : m.Coprime (orderOf t)) : t ∈ N := by
@@ -72,7 +64,7 @@ theorem mem_of_relIndex_dvd_three {G : Type*} [Group G] {J H : Subgroup G}
     obtain ⟨d, hd⟩ := hidx
     rw [hd, pow_mul]
     exact J.pow_mem hpow d
-  exact mem_of_pow_mem_of_coprime (Nat.Coprime.pow_left m hr).symm h3
+  exact mem_of_pow_mem_of_pow_mem (Nat.Coprime.pow_left m hr).symm h3
     (by rw [hcm]; exact J.one_mem)
 
 section Conn
@@ -124,7 +116,7 @@ theorem mem_layer_of_connFixed {N : Set ℕ} (hN : ∀ n ∈ N, TwE6ConnFixed n)
     rw [map_mul, map_mul, hh, hh']
     exact congrArg Subtype.val (hcube.elemAbelian.1.is_comm.comm ⟨f, hfE⟩ ⟨e, heE⟩)
   have : Fintype K := Fintype.ofFinite K
-  obtain ⟨hp, ff, hf, hqf⟩ := prime_ringChar_and_eq_pow_of_card_sq K q hcube.card_field hq2
+  obtain ⟨hp, ff, hf, hqf⟩ := LieType.SeitzGeneration.ExcHighThree.exists_pow_ringChar_of_card_sq K q hcube.card_field hq2
   have hK' : Nat.card K = (ringChar K ^ ff) ^ 2 := by rw [← hqf]; exact hcube.card_field
   have hσ' : ∀ c, σ c = c ^ (ringChar K ^ ff) := by intro c; rw [← hqf]; exact hcube.frob c
   have hpℓ : 3 ≠ ringChar K := fun h' => hcube.char_ne_three h'.symm
@@ -147,7 +139,7 @@ theorem mem_layer_of_connFixed {N : Set ℕ} (hN : ∀ n ∈ N, TwE6ConnFixed n)
   have hq2' : S.D.q ≠ 2 := by rw [hDq, ← hqf]; exact hcube.ne_two
   have hcompfix : (fixedPoints (Subgroup.zpowers f)).map ι =
       S.Γ ⊓ Subgroup.centralizer {rootDiagUnit Tag.E6 a} := by
-    rw [← hh, ← fixSubgroup_eq_fixedPoints, map_fixSubgroup_eq_of_conj ι hinjι _ _ hca, hrange]
+    rw [← hh, ← fixSubgroup_eq_fixedPoints, LocalAnalysis.GLTheoremA.S267.Gen.map_fixSubgroup_eq_of_embedding ι hinjι _ _ hca, hrange]
   have hcomp : ∀ i : KernelComponent (rootCharHom a),
       CFSG.IsQuasisimple (rationalComponent S.ρ S.Γ (rootCharHom a) i) →
       CFSG.Open.IsComponentOf ((rationalComponent S.ρ S.Γ (rootCharHom a) i).comap ι)
@@ -163,7 +155,7 @@ theorem mem_layer_of_connFixed {N : Set ℕ} (hN : ∀ n ∈ N, TwE6ConnFixed n)
     have hcompR : CFSG.Open.IsComponentOf (rationalComponent S.ρ S.Γ (rootCharHom a) i)
         (S.Γ ⊓ Subgroup.centralizer {rootDiagUnit Tag.E6 a}) := by
       obtain ⟨hle, hsub⟩ := langSubnormal_of_mem_torus S haT i
-      exact ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub, open_isQuasisimple hq⟩
+      exact ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub, LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq⟩
     have := isComponentOf_comap_of_injective ι hinjι (hcompR.1.trans hCd) hCd hcompR
     rwa [hcomapfix] at this
   set comps : Subgroup (twistedE6RootGroup K σ) :=

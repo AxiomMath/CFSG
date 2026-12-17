@@ -51,17 +51,14 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1952
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.KacE
 import CFSG.LocalAnalysis.StandardType.GGCompFieldLieModel
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxExc2
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPTwoDChainO
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwRigid
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSUFrame
@@ -74,7 +71,6 @@ public import CFSG.RankThree.PartOne.KE.E7FiveBlock
 public import CFSG.RankThree.PartOne.KE.E8D4Family
 public import CFSG.RankThree.PartOne.KE.SLnShape
 public import CFSG.RankThree.PartOne.KE.ThreeA1Group
-public import Certificates.Certificate10050
 public import Certificates.Certificate8117
 import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Rank1
 import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Generic
@@ -114,6 +110,8 @@ import CFSG.RankThree.Lattice.SteinbergBIE6Qplus
 import CFSG.RankThree.PartOne.KEXC.Basic
 import CFSG.RankThree.PartOne.TCX.Ree.Perm
 import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -146,8 +144,8 @@ theorem langRatField_outerE
   have hℓp : ringChar L ≠ p := by
     rw [ringChar.eq L 2]
     exact fun h => hp2 h.symm
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hm : componentOrbitLength S.ρ (componentRoots (rootCharHom a) i) = 1 :=
     S.componentOrbitLength_eq_one_of_five_leT hT i (by have := hE.1; omega)
   have h2 : ringChar L = 2 := ringChar.eq L 2

@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec11.KS11Lie7ProofCent
 import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusFour
 import CFSG.GH74.GLS.IVK.Proofs2.Ivk41R
 import CFSG.Foundations.SteinbergCADefinitionNodes
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -24,7 +26,7 @@ private theorem k329inudat_normalizer_le_normalizer_pCoreOf {G : Type*} [Group G
     have hconj : ∀ x : G, (MulAut.conj g).toMonoidHom x = g * x * g⁻¹ := fun _ => rfl
     have hfix : M.map (MulAut.conj g).toMonoidHom = M :=
       Subgroup.mem_normalizer_iff_map_conj_eq.mp hg
-    refine CFSG.ClassicalGroups.PCoreSection.le_pCoreOf ?_ ?_ ?_
+    refine ASVolI.ChH.le_pCoreOf_of_isPGroup_normal ?_ ?_ ?_
     · calc (CFSG.Open.pCoreOf 3 M).map (MulAut.conj g).toMonoidHom
           ≤ M.map (MulAut.conj g).toMonoidHom :=
             Subgroup.map_mono (CFSG.ClassicalGroups.PCoreSection.pCoreOf_le 3 M)
@@ -64,7 +66,7 @@ theorem k329in_udatum_normal_three (S : Type) [Group S] [Finite S] (u : S)
   have hN₀n' : ∀ x ∈ M, ∀ y ∈ N₀, x * y * x⁻¹ ∈ N₀ :=
     fun x hx y hy => (Subgroup.normal_subgroupOf_iff hN₀M).mp hN₀n y x hy hx
   have hN₀le : N₀ ≤ CFSG.Open.pCoreOf 3 M :=
-    CFSG.ClassicalGroups.PCoreSection.le_pCoreOf hN₀M hN₀n' hN₀p
+    ASVolI.ChH.le_pCoreOf_of_isPGroup_normal hN₀M hN₀n' hN₀p
   have hCM : Subgroup.centralizer ({u} : Set S) ≤ Subgroup.normalizer (M : Set S) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hMC).mp hMn
   refine ⟨CFSG.Open.pCoreOf 3 M, (CFSG.ClassicalGroups.PCoreSection.pCoreOf_le 3 M).trans hMC,
@@ -244,7 +246,7 @@ private theorem k329inog2_Q_adjoint
     have hBC := CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof.g2ThreeBCentMinus_holds
       (K := K) h3 hK4 z' hg hz'3 hz'1
     have : CharP K 2 :=
-      CFSG.GH74.GLS.IVK.Proofs2.Ivk41R.charP_of_natCard_eq_pow Nat.prime_two
+      Theorem82.ModelUnpack.charP_of_card_eq_pow Nat.prime_two
         (show Nat.card K = 2 ^ 3 by rw [hcard]; norm_num)
     have hS0C : CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof.g2ShortSL2 K ≤
         Subgroup.centralizer ({z'} : Set ↥(CFSG.Blueprint.Chevalley.adjointGroup .G2 K)) := by
@@ -254,7 +256,7 @@ private theorem k329inog2_Q_adjoint
     have hS0simple : IsSimpleGroup
         ↥(CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof.g2ShortSL2 K) := by
       have hSL2 : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) K) :=
-        CFSG.RankThree.PartOne.KCOrthogonal.sl2_isSimpleGroup (F := K) hK4
+        Quasithin.H.Om4.sl2_isSimple (K := K) hK4
       obtain ⟨e⟩ :=
         CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof.nonempty_mulEquiv_g2ShortSL2 (K := K)
       exact (MulEquiv.isSimpleGroup_congr e).mp hSL2

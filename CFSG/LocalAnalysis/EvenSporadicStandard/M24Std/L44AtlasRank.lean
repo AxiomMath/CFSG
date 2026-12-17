@@ -31,7 +31,7 @@ theorem card_le_of_exponent_three {G : Type*} [Group G] [Finite G] {m : ℕ} (hm
     omega
   have hfac : (Nat.card G).factorization 3 = 4 := by
     rw [hcard, Nat.factorization_mul (by positivity) (by rintro rfl; exact hm (dvd_zero 3)),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three]
+      add_apply, Nat.Prime.factorization_pow Nat.prime_three]
     simp [Nat.factorization_eq_zero_of_not_dvd hm]
   have hS81 : Nat.card S = 3 ^ (Nat.card G).factorization 3 := by
     rw [hfac, hk]

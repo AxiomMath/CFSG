@@ -1,8 +1,5 @@
 module
 
-public import Certificates.Certificate13605
-public import Certificates.Certificate13721
-public import Certificates.Certificate13723
 public import CFSG.LocalAnalysis.StandardType.GGTBJE8LeviClass
 public import CFSG.LocalAnalysis.StandardType.GGTBJE8LeviStab
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotAlignLevi
@@ -23,18 +20,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open scoped Matrix
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem e7Lift_det : ((CartanMatrix.E 7)).det = 2 := by
-  rw [← CFSG.LieType.Chevalley.laplaceDet_eq_det]
-  decide +kernel
-
-private theorem e7Lift_two_ne_zero (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) :
-    (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h2
-  · exact (Fact.out : p.Prime).ne_one h1
-  · exact hp2 h2
 
 section
 
@@ -240,9 +225,9 @@ theorem ggTBJE7Levi_mem_closure_of_fix
             ((CartanMatrix.E 7)).map (Int.cast : ℤ → ZMod p) := by
           ext j k
           simpa using hpair j k
-        rw [hmat, ← Int.cast_det, e7Lift_det]
+        rw [hmat, ← Int.cast_det, CartanMatrix.E₇_det]
         simpa using e7Lift_two_ne_zero p hp2
-      exact linearIndependent_of_det_ne_zero h α hdet
+      exact alg_linearIndependent_of_det_ne_zero h α hdet
     have hli : LinearIndependent (ZMod p) (fun j : Fin Tag.E7.rank => h j) := hli8
     have hH : (∑ j, (((w • c) j : ZMod p)) • h j) =
         ∑ j, ((c j : ZMod p)) • h j := by
@@ -294,7 +279,7 @@ private theorem e7Lift_exists_section {G : Type} [Group G] {p : ℕ} [Fact p.Pri
     have hmat : M = ((CartanMatrix.E 7)).map (Int.cast : ℤ → ZMod p) := by
       ext i j
       exact hpair i j
-    rw [hmat, ← Int.cast_det, e7Lift_det]
+    rw [hmat, ← Int.cast_det, CartanMatrix.E₇_det]
     norm_num
   have hMunit : IsUnit M.det := by
     rw [hMdet]

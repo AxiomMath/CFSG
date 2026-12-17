@@ -199,7 +199,7 @@ theorem oddCodim_sl3 [Finite G] [IsMulCommutative ↥V] [Finite K] [CharP K 2]
       rw [A.2, ← hTA, ← hμ] at hdet
       exact hμ1 hdet.symm
   have hC : ∀ w ∈ fixV (Subgroup.zpowers (SecA.conjV V x hxV)), T (f w) = f w :=
-    fun w hw => by rw [← hT, mem_fixV_zpowers.mp hw]
+    fun w hw => by rw [← hT, mem_fixV_zpowers_iff_apply.mp hw]
   have h3 := le_rkIdx_add hV hf hC hM hbound
   omega
 

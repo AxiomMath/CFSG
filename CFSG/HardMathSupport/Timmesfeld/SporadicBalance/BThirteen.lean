@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThirteenCore
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThirteenCap
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThirteenFacts
 public import CFSG.RankThree.OddKernel.SporadicKernelRestrictionB
+import CFSG.Shared.Monster.Existence.DLevelRank
 
 public section
 
@@ -18,32 +19,11 @@ open Subgroup CFSG.Blueprint CFSG.Monster.GMS CFSG.Monster.Existence
   CFSG.EvenSporadicStandard.HypOne.BabyHyp.B68
 
 
-theorem babyInv_zero_of_rank_1860 {X : NativeSporadic.B} (hX : orderOf X = 2)
-    (hr : Matrix.rank (X.val.val - 1) = 1860) : BabyInv 0 X := by
-  have hfin : Finite NativeSporadic.B := CFSG.Monster.B.Pinned.finite_B
-  obtain ⟨-, -, -, -, -, -, -, -, -, hB, -, b1, b0, b5, b3⟩ :=
-    CFSG.Monster.B.CTIB.native_four_involution_classes
-  obtain ⟨i, ⟨hi, hc⟩, -⟩ := hB X hX
-  have hrk := rank_sub_one_of_isConj hc
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hi
-  rcases hi with rfl | rfl | rfl | rfl
-  · have hconv : CFSG.Monster.B.CTIB.iotaEquiv.symm (CFSG.Monster.B.CTIB.rs 1) = babyRep 1 := by
-      unfold babyRep
-      rfl
-    rw [hconv] at hc
-    exact Inv.of_isConj babyInv_zero_babyRep_one hc.symm
-  · rw [hr, b0] at hrk
-    exact absurd hrk (by norm_num)
-  · rw [hr, b5] at hrk
-    exact absurd hrk (by norm_num)
-  · rw [hr, b3] at hrk
-    exact absurd hrk (by norm_num)
-
 theorem bThirteenOddCore_holds : BThirteenOddCore := by
   intro x hx K hKx hKn hodd h13
   have hfin : Finite NativeSporadic.B := CFSG.Monster.B.Pinned.finite_B
   have hp2 : ¬ 13 ^ 2 ∣ Nat.card NativeSporadic.B := by
-    rw [CFSG.RankThree.OddKernel.card_B_eq]
+    rw [ComponentClassification.CatLeaf.card_nativeB']
     norm_num
   have P := b13_parts
   have inv : ∀ {t : NativeSporadic.B}, t * t = 1 → t ≠ 1 →
@@ -52,7 +32,7 @@ theorem bThirteenOddCore_holds : BThirteenOddCore := by
     have h2' : orderOf t = 2 := by
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       exact orderOf_eq_prime (by rw [pow_two]; exact h1) h2
-    exact babyInv_zero_of_rank_1860 h2' h3
+    exact BSeven.babyInv_zero_of_rank_1860 h2' h3
   refine BThirteen.eq_bot_of_conj hp2 P.order_x hx ?_ hKx hKn hodd h13
   intro K hKx hKn hodd h13
   exact BThirteen.eq_bot_of_data (N := babyCentOrder) (sz := babyOrbitSize)

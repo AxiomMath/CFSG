@@ -37,7 +37,8 @@ theorem mulVec_eq_of_commute_transvection {K : Type} [Field K] [CharP K 2] {ι :
     unfold Matrix.rank at hrk
     obtain ⟨v, hv0, hv⟩ := finrank_eq_one_iff'.mp hrk
     refine ⟨(v : ι → K), fun h => hv0 (Subtype.ext h), fun y => ?_⟩
-    obtain ⟨c, hc⟩ := hv ⟨N *ᵥ y, ⟨y, rfl⟩⟩
+    obtain ⟨c, hc⟩ := hv ⟨N *ᵥ y, by
+      rw [← Matrix.range_mulVecLin]; exact ⟨y, rfl⟩⟩
     exact ⟨c, (congrArg Subtype.val hc).symm⟩
   choose a ha using hu
   have hβneg : ∀ x y : ι → K, x ⬝ᵥ J *ᵥ y = -(y ⬝ᵥ J *ᵥ x) := fun x y => by

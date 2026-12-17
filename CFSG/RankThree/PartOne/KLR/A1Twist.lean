@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartOne.KE.A1Action
 public import CFSG.RankThree.PartOne.KLR.CoreGroup
 public import CFSG.RankThree.PartOne.KLR.TwistClosure
 public import CFSG.RankThree.PartOne.KLR.TwistPerm
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -17,16 +19,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 
 section Basic
 
-
-theorem dualRoot_neg {γ : Fin ReeTag.F4.tag.rank → ℤ} (hγ : IsRoot ReeTag.F4.tag γ) :
-    ReeTag.F4.dualRoot (-γ) = -ReeTag.F4.dualRoot γ := by
-  funext j
-  have hdvd : ReeTag.F4.quadForm γ ∣ 2 * ReeTag.F4.dualMapInt γ j :=
-    Int.dvd_of_emod_eq_zero ((ReeTag.rootDualityCheck_spec hγ).2.1 j)
-  have h1 : ReeTag.F4.dualMapInt (-γ) j = -ReeTag.F4.dualMapInt γ j := by
-    simp [ReeTag.dualMapInt]
-  simp only [ReeTag.dualRoot, Pi.neg_apply, h1, ReeTag.quadForm_neg]
-  rw [mul_neg, Int.neg_ediv_of_dvd hdvd]
 
 theorem quadForm_dualRoot_of_long {γ : Fin ReeTag.F4.tag.rank → ℤ}
     (hγ : IsRoot ReeTag.F4.tag γ) (h4 : ReeTag.F4.quadForm γ = 4) :
@@ -68,7 +60,7 @@ theorem dualRoot_smul_sign {γ : Fin ReeTag.F4.tag.rank → ℤ} (hγ : IsRoot R
     ReeTag.F4.dualRoot (s • γ) = s • ReeTag.F4.dualRoot γ := by
   rcases hs with rfl | rfl
   · rw [one_smul, one_smul]
-  · rw [neg_one_smul, neg_one_smul, dualRoot_neg hγ]
+  · rw [neg_one_smul, neg_one_smul, Chevalley.dualRoot_neg_F4 hγ]
 
 theorem tau_smul_sign (w : WeylGroup ReeTag.F4.tag) {γ : Fin ReeTag.F4.tag.rank → ℤ}
     (hγ : IsRoot ReeTag.F4.tag γ) {s : ℤ} (hs : s = 1 ∨ s = -1) :
@@ -204,7 +196,7 @@ theorem rootSL2_uSL_charTwo (β : Fin ReeTag.F4.tag.rank → ℤ) (z : L) :
 theorem rootSL2_vSL_charTwo {β : Fin ReeTag.F4.tag.rank → ℤ} (hβ : IsRoot ReeTag.F4.tag β)
     (z : L) : rootSL2 ReeTag.F4.tag L β (vSL z) = pinnedX ReeTag.F4.tag L (-β) z := by
   obtain ⟨ε, hε, h⟩ := exists_rootSL2_vSL_eq (K := L) hβ
-  rw [h z, eq_one_of_mul_self_eq_one_charTwo hε, one_mul]
+  rw [h z, PartTwo.Census.eq_one_of_mul_self_eq_one hε, one_mul]
 
 theorem A1Pair.fp2_pinnedX (h : A1Pair i j) (hK : Nat.card K = 2 ^ (2 * a + 1))
     {n' : ModGL ReeTag.F4.tag L} {w' : WeylGroup ReeTag.F4.tag} (hperm : PermAct n' w')
@@ -318,11 +310,11 @@ theorem A1Pair.exists_twist [IsAlgClosed L] (h : A1Pair i j) (hK : Nat.card K = 
       · rw [hG₂u, hε, one_smul]
         show _ = rootSL2 ReeTag.F4.tag L (Pi.single i 1)
           (Matrix.SpecialLinearGroup.map D.Frq (uSL c))
-        rw [map_uSL, rootSL2_uSL_charTwo]
+        rw [HardMathSupport.Solomon.Coordinator.LieComp.CompsPTwoDDatum.map_uSL', rootSL2_uSL_charTwo]
       · rw [hG₂v, hε, one_smul]
         show _ = rootSL2 ReeTag.F4.tag L (Pi.single i 1)
           (Matrix.SpecialLinearGroup.map D.Frq (vSL c))
-        rw [map_vSL, rootSL2_vSL_charTwo hα]
+        rw [HardMathSupport.Solomon.Coordinator.LieComp.CompsPTwoDDatum.map_vSL', rootSL2_vSL_charTwo hα]
     rw [← hG₂, hEq]
     simp [conjSL_one]
   · obtain ⟨P₀, hP₀⟩ := exists_WSL_twist (K := K) (L := L) D.Frq D.Frq_pow
@@ -336,13 +328,13 @@ theorem A1Pair.exists_twist [IsAlgClosed L] (h : A1Pair i j) (hK : Nat.card K = 
         show _ = rootSL2 ReeTag.F4.tag L (Pi.single i 1)
           (conjSL (Matrix.SpecialLinearGroup.toGL (WSL : SL2 L))
             (Matrix.SpecialLinearGroup.map D.Frq (uSL c)))
-        rw [map_uSL, conjSL_toGL, WSL_mul_uSL_mul_inv', rootSL2_vSL_charTwo hα,
+        rw [HardMathSupport.Solomon.Coordinator.LieComp.CompsPTwoDDatum.map_uSL', conjSL_toGL, WSL_mul_uSL_mul_inv', rootSL2_vSL_charTwo hα,
           CharTwo.neg_eq (D.Frq c)]
       · rw [hG₂v, hε, neg_one_smul, neg_neg]
         show _ = rootSL2 ReeTag.F4.tag L (Pi.single i 1)
           (conjSL (Matrix.SpecialLinearGroup.toGL (WSL : SL2 L))
             (Matrix.SpecialLinearGroup.map D.Frq (vSL c)))
-        rw [map_vSL, conjSL_toGL, WSL_mul_vSL_mul_inv', rootSL2_uSL_charTwo,
+        rw [HardMathSupport.Solomon.Coordinator.LieComp.CompsPTwoDDatum.map_vSL', conjSL_toGL, WSL_mul_vSL_mul_inv', rootSL2_uSL_charTwo,
           CharTwo.neg_eq (D.Frq c)]
     rw [← hG₂, hEq]
     rfl

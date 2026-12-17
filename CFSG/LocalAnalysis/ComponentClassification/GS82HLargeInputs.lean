@@ -92,7 +92,7 @@ theorem gs82LargeStatement_of_inputs (hD' : GS82PumpInputs.TheoremDPrime)
   obtain ⟨hsimple, hnonab, hKP, hcat, -, -⟩ := hamb
   have := hsimple
   have hKg : ∀ v : X, orderOf v = 2 → SectionRank.IsKGroupCat ↥(centralizer ({v} : Set X)) :=
-    fun v hv => isKGroupCat_of_ne_top' hKP (Helpers.centralizer_ne_top_of_involution X hnonab v hv)
+    fun v hv => EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hKP (Helpers.centralizer_ne_top_of_involution X hnonab v hv)
   have hTypK : TypChev r ↥K :=
     typChev_of_gs82HConfig hP3 hr hr2 he hq h (hKg t h.1)
   have hodd : Odd (r ^ e) := (hr.odd_of_ne_two hr2).pow

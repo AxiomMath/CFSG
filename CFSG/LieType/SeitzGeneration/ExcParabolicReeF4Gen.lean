@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.SeitzGeneration.ExcParabolicReeF4Levi
 public import CFSG.LieType.SeitzGeneration.ExcParabolicReeF4Parab
 public import CFSG.LieType.SeitzGeneration.ExcParabolicModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LieType.Ree.LocalBlockSylowAction
 
 public section
 
@@ -45,7 +47,7 @@ theorem map_conj_reeFixedOrbitUnipotent_longest {w₀ : WeylGroup F4.tag}
     simp only [smul_longest hw₀]
   rw [himg] at hU
   rw [reeFixedOrbitUnipotent, Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective, hU,
-    map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hn)]
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hn)]
   rfl
 
 
@@ -110,7 +112,7 @@ theorem reeGamma_le_iSup_centralizer_of_le_levi
     intro k
     by_cases hk : k = j
     · subst hk
-      exact fun m hm => mem_normalizer_sup_of_mem (hLV (Subgroup.mem_sup_left hm))
+      exact fun m hm => mem_normalizer_sup' (hLV (Subgroup.mem_sup_left hm))
         (hLV' (Subgroup.mem_sup_left hm))
     · exact (hMW k hk).trans Subgroup.le_normalizer
   have hΓN : F4.reeGamma K a ≤

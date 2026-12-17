@@ -14,6 +14,7 @@ import CFSG.LocalAnalysis.StandardType.GGRecipeFieldSpUUnitary
 import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitaryField
 import CFSG.ClassicalGroups.Unitary.Simple
 import CFSG.LocalAnalysis.StandardType.KGLangTorusSpan
+import CFSG.Mathlib.Algebra.Group.Hom.Defs
 
 public section
 
@@ -172,51 +173,6 @@ private theorem kgLangCUniAux_conj {d n : ℕ} {𝕂 : Type} [Field 𝕂]
       (LocalAnalysis.ComponentInitial.UnitaryHigher.primeFormFieldU h
         (LocalAnalysis.ComponentInitial.UnitaryHigher.isPrimeFormGram_one (K := 𝕂) (n := d)) σ A),
     LocalAnalysis.ComponentInitial.UnitaryHigher.primeFormField_conj_eq]
-
-private theorem kgLangCUniAux_prod_range_cyclic {M : Type*} [Monoid M] {p : ℕ} (hp : 0 < p)
-    (S : Monoid.End M) (hS : S ^ p = 1) (f : ℕ → M) (hf : ∀ i, f (i+1) = S (f i))
-    (hcomm : ∀ i, f i * f 0 = f 0 * f i) :
-    ((List.range p).map (fun i => f (i+1))).prod = ((List.range p).map f).prod := by
-  have hfp : f p = f 0 := by
-    have h : ∀ i, f i = (S ^ i) (f 0) := by
-      intro i
-      induction i with
-      | zero => simp
-      | succ i ih => rw [hf, ih, pow_succ']; rfl
-    rw [h p, hS]
-    rfl
-  have hcomm0 : ∀ l : List ℕ, (∀ i ∈ l, f i * f 0 = f 0 * f i) →
-      (l.map f).prod * f 0 = f 0 * (l.map f).prod := by
-    intro l
-    induction l with
-    | nil => simp
-    | cons i l ih =>
-        intro hl
-        have hi : f i * f 0 = f 0 * f i := hl i List.mem_cons_self
-        have hl' : ∀ j ∈ l, f j * f 0 = f 0 * f j :=
-          fun j hj => hl j (List.mem_cons_of_mem i hj)
-        simp only [List.map_cons, List.prod_cons]
-        calc (f i * (l.map f).prod) * f 0
-            = f i * ((l.map f).prod * f 0) := by rw [mul_assoc]
-          _ = f i * (f 0 * (l.map f).prod) := by rw [ih hl']
-          _ = (f i * f 0) * (l.map f).prod := by rw [mul_assoc]
-          _ = (f 0 * f i) * (l.map f).prod := by rw [hi]
-          _ = f 0 * (f i * (l.map f).prod) := by rw [mul_assoc]
-  have hC : ((List.range (p - 1)).map (fun i => f (i+1))).prod * f 0 =
-      f 0 * ((List.range (p - 1)).map (fun i => f (i+1))).prod := by
-    have h := hcomm0 ((List.range (p - 1)).map (fun i => i+1)) (fun i _ => hcomm i)
-    rwa [List.map_map] at h
-  have hp1 : p = (p - 1) + 1 := (Nat.succ_pred_eq_of_pos hp).symm
-  have hA : ((List.range p).map (fun i => f (i+1))).prod =
-      ((List.range (p - 1)).map (fun i => f (i+1))).prod * f p := by
-    conv_lhs => rw [hp1]
-    rw [List.prod_range_succ, show p - 1 + 1 = p by omega]
-  have hB : ((List.range p).map f).prod =
-      f 0 * ((List.range (p - 1)).map (fun i => f (i+1))).prod := by
-    conv_lhs => rw [hp1]
-    rw [List.prod_range_succ']
-  rw [hA, hB, hfp]
-  exact hC
 
 private theorem kgLangCUniAux_mapEquiv_pow_val {𝕂 : Type} [Field 𝕂] (σ : 𝕂 ≃+* 𝕂)
     (i : ℕ) (x : 𝕂ˣ) :
@@ -390,7 +346,7 @@ private theorem kgLangCUniAux_prod_range_cyclic_aut {M : Type*} [Monoid M] {p : 
           rw [ih]
           rfl
     rw [h p, hS]; rfl
-  exact kgLangCUniAux_prod_range_cyclic hp Send hSp f hf hcomm
+  exact kgLangCLinAux_prod_range_cyclic hp Send hSp f hf hcomm
 
 private theorem kgLangCUniAux_mem_units_image {ι 𝕂 : Type} [Fintype ι] [DecidableEq ι]
     [Field 𝕂] (B : Subalgebra 𝕂 (Matrix ι ι 𝕂)) [Finite ↥B]
@@ -437,7 +393,7 @@ theorem kgLangC_torusInput_unitary {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {d n
     rw [hn0, pow_zero] at h𝕂
     have h2 := Finite.one_lt_card (α := 𝕂)
     omega
-  let h : LocalAnalysis.ComponentInitial.UnitaryFieldData 2 n 𝕂 := unitaryFieldData_of_card hn h𝕂
+  let h : LocalAnalysis.ComponentInitial.UnitaryFieldData 2 n 𝕂 := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn h𝕂
   have : CharP 𝕂 2 := h.charP
   have hd1 : 1 ≤ d := by omega
   have : Nonempty (Fin d) := ⟨⟨0, by omega⟩⟩
@@ -1037,7 +993,7 @@ theorem kgLangTorusDatumCont_unitary {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {d
     rw [hn0, pow_zero] at h𝕂
     have h2 := Finite.one_lt_card (α := 𝕂)
     omega
-  let h : LocalAnalysis.ComponentInitial.UnitaryFieldData 2 n 𝕂 := unitaryFieldData_of_card hn h𝕂
+  let h : LocalAnalysis.ComponentInitial.UnitaryFieldData 2 n 𝕂 := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn h𝕂
   have : CharP 𝕂 2 := h.charP
   have hd1 : 1 ≤ d := by omega
   have hp3 : 3 ≤ p := by

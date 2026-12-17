@@ -149,18 +149,6 @@ theorem ThLocalWitness.toLocalIn {L : Subgroup G} {S₀ A₀ B₀ : Subgroup ↥
     rw [hf'val _ ha0] at this
     simpa using this
 
-theorem zpow_eq_one_or_self {z : G} (hz : z ^ 2 = 1) (k : ℤ) : z ^ k = 1 ∨ z ^ k = z := by
-  have h1 : z ^ k = z ^ (k % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 2]
-    rw [zpow_add, zpow_mul]
-    have : z ^ (2 : ℤ) = 1 := by exact_mod_cast hz
-    rw [this, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [h1, h, zpow_zero]
-  · right
-    rw [h1, h, zpow_one]
-
 section
 
 variable {L S A B : Subgroup G} {z : G}
@@ -168,7 +156,7 @@ variable {L S A B : Subgroup G} {z : G}
 theorem ThLocalIn.isThSylow (W : ThLocalIn L S A B z) : IsThSylow L S :=
   ⟨W.S_le, W.pgroup, W.maximal, fun x hx hc => by
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 (W.center_le x hx hc)
-    rcases zpow_eq_one_or_self W.z_sq k with h | h
+    rcases rankBound_zpow_cases W.z_sq k with h | h
     · rw [h, one_pow]
     · rw [h, W.z_sq]⟩
 
@@ -182,7 +170,7 @@ theorem ThLocalIn.z_central [Finite G] (W : ThLocalIn L S A B z) :
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 (W.center_le _ w.1.2 hwc)
   have hw1 : (w.1.1 : G) ≠ 1 := fun h => hw (Subtype.ext (Subtype.ext h))
   have hwz : (w.1.1 : G) = z := by
-    rcases zpow_eq_one_or_self W.z_sq k with h | h
+    rcases rankBound_zpow_cases W.z_sq k with h | h
     · exact absurd (hk.symm.trans h) hw1
     · exact hk.symm.trans h
   intro y hy

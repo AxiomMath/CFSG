@@ -73,7 +73,7 @@ theorem uniLabel_cases (hRig : GGLabelRigidInput) {J : Type} [Group J] [Finite J
       obtain ⟨b, rfl⟩ : ∃ b, a = b + 1 := ⟨a - 1, by omega⟩
       have hiso : GGLabelIso labJ ⟨.twA, b, m⟩ :=
         hRig labJ ⟨.twA, b, m⟩ (J ⧸ Subgroup.center J) hlab
-          (Y10GInnUni.largeEvenInLambda2_twA hm (by omega) fun hb => by omega) hhas
+          (StandardType.ggTUClA_lambda2_twA hm (by omega) fun hb => by omega) hhas
           (Y10GInnUni.ggHasLabel_twA hE (φ.trans ψ))
       left
       rw [Y10GInnLin.canonLabel_eq_of_ggLabelIso hiso]

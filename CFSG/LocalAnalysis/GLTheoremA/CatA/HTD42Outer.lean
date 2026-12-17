@@ -51,6 +51,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofL364
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzOther
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzRest
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RowsProofSeitzSz
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -91,7 +92,7 @@ theorem TD42OuterFix_holds : TD42OuterFix := by
   intro S _ _ hS D hD _ hDn
   obtain ⟨q, hv, hq2, ⟨e⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.lieIndex_isTD4two hS
   obtain ⟨h1, h2⟩ :=
-    primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num) (hq2.trans (by norm_num))
+    primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num) (hq2.trans (by norm_num))
   obtain ⟨hmod, -⟩ := CFSG.AGLEmbedding.ChevOuter.exists_model_equiv ⟨.trialityD4 q, hv⟩ q h1 h2 rfl e
   have : IsSimpleGroup S := (CFSG.LieType.Simplicity.fam_3d4_simplicity S 2 1 hmod).2
   obtain ⟨⟨eT⟩, hZ, hA⟩ :=

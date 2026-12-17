@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcEight
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcRoot
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,7 +27,7 @@ theorem sec3_of_conj_ne (hA : Hyp31 A) (hR : IsSylowOf 2 R (centralizer (A : Set
     (hQ : rightConjugate R y ≤ centralizer (R : Set G)) (hne : rightConjugate R y ≠ R) :
     Sec3 A R (rightConjugate R y) y := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨hA, hR, fun hyN => hne ?_, AschbacherTheorem3.isSylowOf_rightConjugate hR y, hQ⟩
+  refine ⟨hA, hR, fun hyN => hne ?_, J2End.isSylowOf_conj hR y, hQ⟩
   have hKy : rightConjugate (centralizer (A : Set G)) y = centralizer (A : Set G) := by
     rw [← centralizer_rightConjugate, (rightConjugate_eq_self_iff A y).2 hyN]
   have hQK : rightConjugate R y ≤ centralizer (A : Set G) := by
@@ -53,9 +58,9 @@ theorem exists_sec3_otherClass (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08
       ∃ (hsN : s ∈ normalizer (A : Set G)) (w : C), w ∈ P ∧ ψ ⟨s, hsN⟩ = MulAut.conj w := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   set Z := zx x₀ with hZdef
   have hTel := hc.elemT h32
   have hact : ∀ (R' T' : Subgroup G) (g' : G), Sec3 A R' T' g' → ∀ t ∈ T', t ≠ 1 →
@@ -156,8 +161,8 @@ theorem exists_sec3_otherClass (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08
     have htK : t ∈ rightConjugate (centralizer (A : Set G)) g := hc.sylowT.le ht
     rw [mem_rightConjugate_iff] at htAg htK
     have hodd : Odd (orderOf (g * t * g⁻¹)) :=
-      RankTwoL3Even.odd_orderOf_of_mem hZ (mem_inf.2 ⟨htAg, htK⟩)
-    have h1 : g * t * g⁻¹ = 1 := RankTwoL3Even.eq_one_of_odd_of_pow_two hodd (k := 1)
+      ABGTheoremB.odd_orderOf_of_mem hZ (mem_inf.2 ⟨htAg, htK⟩)
+    have h1 : g * t * g⁻¹ = 1 := eq_one_of_odd_orderOf hodd (n := 1)
       (by rw [pow_one, conj_pow, hTel.2 t ht, mul_one, mul_inv_cancel])
     calc t = g⁻¹ * (g * t * g⁻¹) * g := by group
       _ = 1 := by rw [h1]; group
@@ -224,7 +229,7 @@ theorem exists_sec3_otherClass (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08
     intro t' ht'
     exact (hTT₂ t' ht' u hu)
   have hT''inf : R'' ⊓ T'' = ⊥ := by
-    rw [hR'', hT'', ← RankTwoClassical.rightConjugate_inf, eq_bot_iff]
+    rw [hR'', hT'', ← AschbacherTheorem3.rightConjugate_inf, eq_bot_iff]
     intro v hv
     rw [mem_rightConjugate_iff] at hv
     rw [mem_bot]
@@ -234,7 +239,7 @@ theorem exists_sec3_otherClass (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08
   have hc'' : Sec3 A R'' T'' h := by
     have hsylT : IsSylowOf 2 T'' (rightConjugate (centralizer (A : Set G)) h) := by
       rw [hT''eq, hKh]
-      exact AschbacherTheorem3.isSylowOf_rightConjugate hc.sylowT _
+      exact J2End.isSylowOf_conj hc.sylowT _
     have hne : T'' ≠ R'' := by
       intro he
       have hT''ne : T'' ≠ ⊥ := by
@@ -309,7 +314,7 @@ theorem exists_sec3_otherClass (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08
     congr 1
     group
   have hR₁C : rightConjugate R g⁻¹ ≤ centralizer ((R'' ⊔ T'' : Subgroup G) : Set G) := by
-    refine AS76b.le_centralizer_sup ?_ ?_
+    refine ClassicalInvolution.Q3.TL4.le_centralizer_sup ?_ ?_
     · rw [hR'', centralizer_rightConjugate]
       exact map_mono (le_centralizer_iff.1 hc.le_centralizer)
     · rw [hT'', centralizer_rightConjugate]
@@ -330,7 +335,7 @@ theorem exists_sec3_otherClass (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08
     have h1 := map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hQC
     change rightConjugate (rightConjugate R'' x) g ≤
       rightConjugate (centralizer (rightConjugate R g⁻¹ : Set G)) g at h1
-    rwa [← centralizer_rightConjugate, RankTwoClassical.rightConjugate_inv_rightConjugate] at h1
+    rwa [← centralizer_rightConjugate, Asc76.L28.rightConjugate_inv_cancel'] at h1
   have hsK : s ∉ centralizer (A : Set G) := by
     intro hsK
     apply hw1

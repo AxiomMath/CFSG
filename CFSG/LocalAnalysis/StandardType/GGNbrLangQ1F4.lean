@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGReverseMarking
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.SFM2Marking
 import CFSG.GroupTheory.ConjKerCenter
 import CFSG.HardMathSupport.Solomon.Coordinator.B3SporGen
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -47,7 +48,7 @@ theorem largeEvenMarking_component_adjointF4
     have hs : s ∈ (MulAut.conj :
         ↥(adjointGroup .F4 K) →* MulAut ↥(adjointGroup .F4 K)).ker :=
       MonoidHom.mem_ker.2 h
-    rw [CFSG.GroupTheory.ker_conj_eq_center, hZ, Subgroup.mem_bot] at hs
+    rw [LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj, hZ, Subgroup.mem_bot] at hs
     exact hs1 hs
   have hX' : CFSG.Open.IsComponentOf X
       (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj s)) := by
@@ -193,7 +194,7 @@ private theorem q1F4_marking_component
     CFSG.Assembly.isComponentOf_iff_open.mpr hJ
   have hmap : CFSG.Assembly.IsComponentOf X
       ((ggAutFixedSubgroup u).map e.toMonoidHom) :=
-    CFSG.ComponentClassification.SymmetricLocal.isComponentOf_map_of_injective
+    E6ThreeModel.isComponentOf_map_of_injective
       e.toMonoidHom e.injective hJ_asm
   have hfix : ggAutFixedSubgroup (MulAut.conj ru) = Subgroup.centralizer ({ru} : Set _) := by
     ext x

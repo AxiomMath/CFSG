@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.A78S4.Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -54,7 +56,7 @@ theorem exists_torus₁ {z₂ z₂' : G} (hz₂ : z₂ ∈ Z₂) (hz₂1 : z₂ 
     exact P.symm.zc_inj fr hy Z₂.one_mem h1
   have ht : fr.c z₂' / fr.c z₂ ≠ 0 := div_ne_zero (hc0 z₂' hz₂' hz₂'1) (hc0 z₂ hz₂ hz₂1)
   obtain ⟨x, hxL, hxJ, hxW, -, hxN⟩ := fr.torus ht
-  refine ⟨x, hxL, hxJ, P.symm.zc_inj fr (P.conj_Z₂ (mem_normalizer_of_conj_le hxW) hz₂) hz₂' ?_⟩
+  refine ⟨x, hxL, hxJ, P.symm.zc_inj fr (P.conj_Z₂ (od_mem_normalizer_of_conj_subset hxW) hz₂) hz₂' ?_⟩
   rw [(hxN z₂ (P.Z₂_le_N hz₂)).2]
   field_simp [hc0 z₂ hz₂ hz₂1]
 
@@ -73,7 +75,7 @@ theorem u_conj {u u' : G} (hu : UType V W Z Z₂ u) (hu' : UType V W Z Z₂ u') 
   have hyJ' : ∀ j ∈ V ⊔ W, y * j * y⁻¹ ∈ V ⊔ W := fun j hj => by
     have := hyJ j (by rw [sup_comm]; exact hj)
     rwa [sup_comm] at this
-  refine ⟨y * x, mul_mem (mem_normalizer_of_conj_le hyJ') (mem_normalizer_of_conj_le hxJ), ?_⟩
+  refine ⟨y * x, mul_mem (od_mem_normalizer_of_conj_subset hyJ') (od_mem_normalizer_of_conj_subset hxJ), ?_⟩
   calc y * x * (z * z₂) * (y * x)⁻¹ = y * ((x * z * x⁻¹) * (x * z₂ * x⁻¹)) * y⁻¹ := by group
     _ = (y * z * y⁻¹) * (y * z₂' * y⁻¹) := by rw [hxzc, hxz]; group
     _ = z' * z₂' := by rw [hyz, hyzc]
@@ -192,7 +194,7 @@ theorem inv_class_V {x : G} (hx : x ∈ V) (_hx1 : x ≠ 1) :
     have h2 := P.side₁.T_le_Z
     have : x = l⁻¹ * (l * x * l⁻¹) * l⁻¹⁻¹ := by group
     rw [this]
-    exact conj_mem_of_mem_normalizer (D.le_normalizer_K (inv_mem hl)) h1)
+    exact conj_mem_of_mem_normalizer' (D.le_normalizer_K (inv_mem hl)) h1)
   obtain ⟨z, hz, z₂, hz₂, hdec⟩ := P.exists_decomp hZ hlxN
   have hz₂1 : z₂ ≠ 1 := fun h1 => hlxZ (by rw [← hdec, h1, mul_one]; exact hz)
   refine ⟨l⁻¹, ?_⟩

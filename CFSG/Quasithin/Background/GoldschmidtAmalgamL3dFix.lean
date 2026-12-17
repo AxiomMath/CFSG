@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3dCrit
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -26,7 +29,7 @@ theorem exists_T_fixed (cr : Crit A B z V) (g : Gens A B z V) (h : GoldHyp3 A B 
     by_cases htQ : t ∈ pCoreOf 2 A
     · exact cr.q_conj_c₂₃ g h hU htQ
     · have h1 : t * τ⁻¹ ∈ pCoreOf 2 A :=
-        mul_inv_mem_of_relIndex_two h.gold.relIndex_pCoreOf_T_left ht hτ htQ hτQ
+        mul_inv_mem_of_relIndex_eq_two h.gold.relIndex_pCoreOf_T_left ht hτ htQ hτQ
       calc t * g.c₂₃ * t⁻¹ = (t * τ⁻¹) * (τ * g.c₂₃ * τ⁻¹) * (t * τ⁻¹)⁻¹ := by group
         _ = (t * τ⁻¹) * g.c₂₃ * (t * τ⁻¹)⁻¹ := by rw [hτc]
         _ = g.c₂₃ := cr.q_conj_c₂₃ g h hU h1
@@ -247,9 +250,9 @@ theorem false_of_B_fixed (g : Gens A B z V) (h : GoldHyp3 A B z V) {ω : D}
     refine Subgroup.zpowers_le.mpr ?_
     exact h.gold.pCoreOf_left_le (h.conjClosure_le_pCoreOf_left hεU)
   have hAN : A ≤ Subgroup.normalizer (Subgroup.zpowers ε : Set D) := fun a ha =>
-    mem_normalizer_zpowers_of_mul_comm (mul_eq_of_conj_eq (hεA a ha))
+    normalizer_zpowers_of_commute (CFSG.commute_of_conj_eq (hεA a ha))
   have hBN : B ≤ Subgroup.normalizer (Subgroup.zpowers ε : Set D) := fun b hb =>
-    mem_normalizer_zpowers_of_mul_comm (mul_eq_of_conj_eq (hεB b hb))
+    normalizer_zpowers_of_commute (CFSG.commute_of_conj_eq (hεB b hb))
   have hbot := h.gold.eq_bot_of_normalizes hAN hBN hN
   have hε1 : ε = 1 := by
     have : ε ∈ Subgroup.zpowers ε := Subgroup.mem_zpowers ε

@@ -44,10 +44,10 @@ theorem coboundary_le_four_of_natBlock {G : Type} [Group G] [Finite G] {H T M₂
       constructor
       · intro hkw
         have h3 : k⁻¹ • (k • w) ∈ CFSG.Quasithin.commV K :=
-          apply_mem_commV_of_mem (inv_mem hk) hkw
+          CGT.PushingUpLit.BHS5.map_mem_commV_of_mem (inv_mem hk) hkw
         rwa [inv_smul_smul] at h3
       · intro hw
-        exact apply_mem_commV_of_mem hk hw
+        exact CGT.PushingUpLit.BHS5.map_mem_commV_of_mem hk hw
     · constructor
       · intro hkw
         have h3 : k⁻¹ • (k • w) = k • w :=
@@ -78,14 +78,14 @@ theorem coboundary_le_four_of_natBlock {G : Type} [Group G] [Finite G] {H T M₂
   have h1 : ∀ K ∈ 𝓗, K ≠ K₀ → ∀ k ∈ K, ∀ w ∈ CFSG.Quasithin.commV K₀, k • w = w :=
     fun K hK hne k hk w hw => hctx.act_commV_of_ne hK₀ hK (Ne.symm hne) hk hw
   have h2 : ∀ k ∈ K₀, ∀ w ∈ CFSG.Quasithin.commV K₀, k • w ∈ CFSG.Quasithin.commV K₀ :=
-    fun k hk w hw => apply_mem_commV_of_mem hk hw
+    fun k hk w hw => CGT.PushingUpLit.BHS5.map_mem_commV_of_mem hk hw
   obtain ⟨k, hkK₀, hkagree⟩ :=
     exists_agree_of_mem_iSup 𝓗 K₀ (CFSG.Quasithin.commV K₀) h1 h2 _ hcY
   have hagree : ∀ w ∈ CFSG.Quasithin.commV K₀,
       chiefPsi (Setting.hHL hstep) (Setting.hHN hstep) ⟨c, hc⟩ w = k w :=
     fun w hw => hkagree w hw
   have hkU : ∀ u ∈ CFSG.Quasithin.commV K₀, k u ∈ CFSG.Quasithin.commV K₀ :=
-    fun u hu => apply_mem_commV_of_mem hkK₀ hu
+    fun u hu => CGT.PushingUpLit.BHS5.map_mem_commV_of_mem hkK₀ hu
   have hsq : ∀ u ∈ CFSG.Quasithin.commV K₀, k (k u) = u := by
     intro u hu
     have e1 : k u = chiefPsi (Setting.hHL hstep) (Setting.hHN hstep) ⟨c, hc⟩ u :=

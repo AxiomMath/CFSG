@@ -14,7 +14,6 @@ public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Assembly.QuasithinDefs
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma32
@@ -169,7 +168,7 @@ theorem twE6Cov_exists_statedSU {X : Type} [Group X] [Finite X] (hX : CFSG.Open.
   have hcard3 : Nat.card (hopfMultiplier (X ⧸ Subgroup.center X)) = 3 :=
     twE6Cov_card_hopfMultiplier_PSU_three hK64 eY
   have hdvd : Nat.card (Subgroup.center X) ∣ 3 :=
-    (CFSG.RankThree.PerfectCover.card_center_dvd_hopf hperf).trans hcard3.dvd
+    (EvenBN.UnitaryFiveTwo.card_center_dvd_card_hopfMultiplier_of_perfect hperf).trans hcard3.dvd
   have hHperf : Group.IsPerfect ↥(CFSG.Open.StatedSU 3 8 K) :=
     (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (F := K) (p := 2) (f := 3)
       (n := 3) (by rw [hK64]; norm_num) le_rfl (by norm_num)).1.1

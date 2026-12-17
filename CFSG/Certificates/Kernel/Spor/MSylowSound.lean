@@ -4,6 +4,10 @@ public import Certificates.Data.Kernel.Spor.MSylow
 public import CFSG.Certificates.Kernel.Spor.PCountSound
 public import CFSG.Sporadic.Schreier.MathieuSylowAutSpec
 public import CFSG.Certificates.Kernel.SporSch.ClassOneSound
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Init.Data.List.Control
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -15,9 +19,6 @@ open CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native CFSG.Sporadic.Th CFSG
 variable {n : Nat}
 
 theorem strictP_eq (y : Nat) (k : Nat → List Nat × List Nat) : strictP y k = k y := by
-  cases y <;> rfl
-
-theorem strictL_eq (y : Nat) (k : Nat → List Nat) : strictL y k = k y := by
   cases y <;> rfl
 
 theorem getDN_eq : ∀ (L : List Nat) (i d : Nat), getDN L i d = L.getD i d
@@ -70,7 +71,7 @@ theorem wordV_pk (hn : n ≤ 16) (vs : List (Equiv.Perm (Fin n))) : ∀ w : List
       pk (wordValue vs w)
   | [] => by rw [wordValue_nil']; rfl
   | l :: w => by
-    rw [wordV_cons, strictN_eq, wordV_pk hn vs w, letP_pk hn, pk_mul hn, wordValue_cons',
+    rw [wordV_cons, strictN_eq, wordV_pk hn vs w, letP_pk hn, pk_mul hn, Monster.B.Mathieu.wordValue_cons,
       letterValue_eq, getD_map_inv]
 
 theorem wordI_pk (hn : n ≤ 16) (vs : List (Equiv.Perm (Fin n))) : ∀ w : List Int,
@@ -80,7 +81,7 @@ theorem wordI_pk (hn : n ≤ 16) (vs : List (Equiv.Perm (Fin n))) : ∀ w : List
   | l :: w => by
     rw [wordI_cons, strictN_eq, wordI_pk hn vs w]
     show pcomp n 4 (mask 4) _ (letP _ ((vs.map (·⁻¹)).map pk) (vs.map pk) l) = _
-    rw [letP_pk hn, pk_mul hn, wordValue_cons', letterValue_eq, mul_inv_rev, getD_map_inv]
+    rw [letP_pk hn, pk_mul hn, Monster.B.Mathieu.wordValue_cons, letterValue_eq, mul_inv_rev, getD_map_inv]
     split_ifs <;> simp
 
 theorem slpRun_cons (w m I : Nat) (d : List Int) (ds : List (List Int)) (vs vis : List Nat) :
@@ -229,15 +230,6 @@ theorem rep_tblWord' (hn : n < 2 ^ 32) {Ts : List Table} {gs : List (Equiv.Perm 
     (h : List.Forall₂ (Rep n) Ts gs) (w : List Int) : Rep n (tblWord n Ts w).1 (wordValue gs w) :=
   rep_tblWord hn h w (tblWord_flag hn h w)
 
-theorem exists_of_forall₂ {α β : Type*} {R : α → β → Prop} :
-    ∀ {l₁ : List α} {l₂ : List β}, List.Forall₂ R l₁ l₂ → ∀ x ∈ l₁, ∃ y ∈ l₂, R x y
-  | _, _, .nil, _, hx => absurd hx List.not_mem_nil
-  | _, _, .cons hab h, x, hx => by
-    rcases List.mem_cons.1 hx with rfl | hx
-    · exact ⟨_, List.mem_cons_self, hab⟩
-    · obtain ⟨y, hy, hr⟩ := exists_of_forall₂ h x hx
-      exact ⟨y, List.mem_cons_of_mem _ hy, hr⟩
-
 theorem allEqP_map (f g : List Int → Nat) : ∀ es : List (List Int), (∀ e ∈ es, f e = g e) →
     allEqP (es.map f) (es.map g) = true
   | [], _ => rfl
@@ -291,9 +283,6 @@ theorem clRun_ge (w m : Nat) (gs : List Nat) : ∀ (f h : Nat) (E : List Nat), E
   | f + 1, h, E, hE => by
     rw [clRun_succ, ite_eq_right (by omega), clRun_ge w m gs f (h + 1) E (by omega)]
 
-theorem getD_eq_getElem' {L : List Nat} {i : Nat} (hi : i < L.length) : L.getD i 0 = L[i] := by
-  simp [hi]
-
 @[expose] def SimA (n : Nat) (A : Array Table) (E : List Nat) : Prop :=
   E.length = A.size ∧ ∀ i < A.size, ∀ σ : Equiv.Perm (Fin n), Rep n A[i]! σ → E.getD i 0 = pk σ
 
@@ -330,7 +319,7 @@ theorem sim_inner_step (hn : n ≤ 16) (hG : ∀ l < G.size, Rep n G[l]! (gg l))
       have hi' : i < s.2.1.size := hS.1 ▸ hi
       obtain ⟨σ, hσ⟩ := hg i hi'
       have := hS.2 i hi' σ hσ
-      rw [getD_eq_getElem' hi, hiE] at this
+      rw [getD0_of_lt hi, hiE] at this
       refine ⟨i, hi', ?_⟩
       rw [← pk_inj hn this] at hσ
       exact CFSG.KS.ClassOne.key_eq_of_rep hσ hTr
@@ -339,7 +328,7 @@ theorem sim_inner_step (hn : n ≤ 16) (hG : ∀ l < G.size, Rep n G[l]! (gg l))
       have hσe : σ = τ * gg j := CFSG.KS.Tbl.key_inj hσ hTr hk
       have := hS.2 i hi σ hσ
       rw [← hS.1] at hi
-      rw [getD_eq_getElem' hi] at this
+      rw [getD0_of_lt hi] at this
       rw [← hσe, ← this]
       exact List.getElem_mem hi
   simp only [innerBody] at e
@@ -357,11 +346,11 @@ theorem sim_inner_step (hn : n ≤ 16) (hG : ∀ l < G.size, Rep n G[l]! (gg l))
     change Rep n (s.2.1.push (compT n s.2.1[h]! G[j]!))[i]! σ at hσ
     rw [Array.size_push] at hi
     rcases Nat.lt_succ_iff_lt_or_eq.1 hi with a | rfl
-    · rw [push_lt a] at hσ
+    · rw [ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt a] at hσ
       have hi' : i < E.length := hS.1 ▸ a
-      rw [getD_eq_getElem' (by simp; omega), List.getElem_append_left hi', ← getD_eq_getElem' hi']
+      rw [getD0_of_lt (by simp; omega), List.getElem_append_left hi', ← getD0_of_lt hi']
       exact hS.2 i a σ hσ
-    · rw [push_eq] at hσ
+    · rw [BfsReplay.push_eq] at hσ
       have hσe : σ = τ * gg j := CFSG.KS.Tbl.key_inj hσ hTr rfl
       rw [← hS.1, hσe]
       simp
@@ -390,7 +379,7 @@ theorem sim_inner (hn : n ≤ 16) (hG : ∀ l < G.size, Rep n G[l]! (gg l)) (hGp
       refine ⟨s'', e, hI'', by omega, he'.trans he, ?_⟩
       have ht : Gp.take (j + 1) = Gp.take j ++ [Gp.getD j 0] := by
         rw [List.take_add_one, List.getElem?_eq_getElem (by omega),
-          getD_eq_getElem' (show j < Gp.length by omega)]
+          getD0_of_lt (show j < Gp.length by omega)]
         rfl
       rw [ht, clAdd_append, clAdd_cons', hGv j hj, pk_mul hn]
       exact hS'')
@@ -412,7 +401,7 @@ theorem sim_outer (hn : n ≤ 16) (hG : ∀ l < G.size, Rep n G[l]! (gg l)) (hGp
     refine ⟨by simp [initSt], fun i hi σ hσ => ?_⟩
     have hi0 : i = 0 := by simp [initSt] at hi; omega
     subst hi0
-    have h1 : σ = 1 := CFSG.KS.ClassOne.rep_unique hσ (by simpa [initSt] using Rep.idT (G := Equiv.Perm (Fin n)) hn32)
+    have h1 : σ = 1 := EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hσ (by simpa [initSt] using Rep.idT (G := Equiv.Perm (Fin n)) hn32)
     rw [h1]
     rfl
   refine forIn_range'_done cap 0 (initSt n (idT n)) (outerBody n (fun l y => compT n y G[l]!) G.size)
@@ -455,13 +444,13 @@ theorem mulClosure_sim (hn : n ≤ 16) (hG : ∀ l < G.size, Rep n G[l]! (gg l))
   refine ⟨?_, ?_, hS, a5⟩
   · unfold mulTreeOK
     simp only [Bool.and_eq_true, decide_eq_true_eq]
-    refine ⟨⟨a1, by rw [a4]; exact CFSG.KS.ClassOne.tblEq_refl _⟩, allIn_eq_true.2 fun k hk1 hk2 => ?_⟩
+    refine ⟨⟨a1, by rw [a4]; exact SporSch.ClsSpec.tblEq_self _⟩, PK.mth_allIn_iff.2 fun k hk1 hk2 => ?_⟩
     obtain ⟨t1, t2, t3⟩ := a8 k (by omega) hk2
     simp only [Bool.and_eq_true, decide_eq_true_eq]
     refine ⟨⟨t1, t2⟩, ?_⟩
     have t3' : s.2.1[k]! = compT n s.2.1[s.2.2.1[k]!]! G[s.2.2.2[k]!]! := t3
     rw [← t3']
-    exact CFSG.KS.ClassOne.tblEq_refl _
+    exact SporSch.ClsSpec.tblEq_self _
   · apply CFSG.KS.Tbl.keysDistinct_of_nodup
     rw [List.nodup_iff_injective_get]
     intro i j hij
@@ -501,13 +490,13 @@ theorem sylowAutP_sound (hn : n ≤ 16) (a b z : Equiv.Perm (Fin n)) (ds es : Li
       (es.map fun e => pk (wordValue (slpVals a b ds) e)).getD l 0 = pk (gg l) := by
     intro l hl
     rw [hGsize] at hl
-    rw [getD_eq_getElem' (by simpa using hl), List.getElem_map, hgg, List.getD_eq_getElem?_getD,
+    rw [getD0_of_lt (by simpa using hl), List.getElem_map, hgg, List.getD_eq_getElem?_getD,
       List.getElem?_eq_getElem hl, Option.getD_some]
   have hGi : ∀ l < (sylowGens n (toTable a) (toTable b) ds es).size,
       (es.map fun e => pk (wordValue (slpVals a b ds) e)⁻¹).getD l 0 = pk (gg l)⁻¹ := by
     intro l hl
     rw [hGsize] at hl
-    rw [getD_eq_getElem' (by simpa using hl), List.getElem_map, hgg, List.getD_eq_getElem?_getD,
+    rw [getD0_of_lt (by simpa using hl), List.getElem_map, hgg, List.getD_eq_getElem?_getD,
       List.getElem?_eq_getElem hl, Option.getD_some]
   obtain ⟨htree, hkeys, hsim, hgood⟩ := mulClosure_sim hn hG hGp hGv cap
   unfold sylowAutP at h
@@ -526,22 +515,22 @@ theorem sylowAutP_sound (hn : n ≤ 16) (a b z : Equiv.Perm (Fin n)) (ds es : Li
     have hj' : j < C.1.size := hsim.1 ▸ hj
     obtain ⟨τ, hτ⟩ := hgood j hj'
     have := hsim.2 j hj' τ hτ
-    rw [getD_eq_getElem' hj, hjE] at this
+    rw [getD0_of_lt hj, hjE] at this
     rw [getElem!_pos C.1 j hj', ← pk_inj hn this] at hτ
     exact ⟨j, hj', hτ⟩
   have inE : ∀ i < C.1.size, ∀ σ : Equiv.Perm (Fin n), Rep n C.1[i]! σ → pk σ ∈ E := by
     intro i hi σ hσ
     have := hsim.2 i hi σ hσ
-    rw [getD_eq_getElem' (hsim.1 ▸ hi)] at this
+    rw [getD0_of_lt (hsim.1 ▸ hi)] at this
     rw [← this]
     exact List.getElem_mem _
   have hGpm : ∀ l < G.size, pk (gg l) ∈ Gp := by
     intro l hl
-    rw [← hGv l hl, getD_eq_getElem' (hGp ▸ hl)]
+    rw [← hGv l hl, getD0_of_lt (hGp ▸ hl)]
     exact List.getElem_mem _
   have hGim : ∀ l < G.size, pk (gg l)⁻¹ ∈ es.map fun e => pk (wordValue (slpVals a b ds) e)⁻¹ := by
     intro l hl
-    rw [← hGi l hl, getD_eq_getElem' (by simpa [hGsize] using hl)]
+    rw [← hGi l hl, getD0_of_lt (by simpa [hGsize] using hl)]
     exact List.getElem_mem _
   have hInvG : ∀ l < G.size, (G.map (invT n))[l]! = invT n G[l]! := by
     intro l hl
@@ -605,7 +594,7 @@ theorem survF_sound (hn : n ≤ 16) (Q : RawSchreierDatum n) (a b z : Equiv.Perm
   have hz := rep_toTable hn32 z
   simp only [survivorsOK, List.all_eq_true]
   intro y hy
-  obtain ⟨g, hg, hyg⟩ := exists_of_forall₂ (forall₂_orderTables hn32 Q hmb) y hy
+  obtain ⟨g, hg, hyg⟩ := forall₂_mem_left (forall₂_orderTables hn32 Q hmb) y hy
   rw [List.mem_reverse, List.mem_filter, decide_eq_true_eq] at hg
   obtain ⟨hgQ, hgo⟩ := hg
   have hV := rep_tblSlp' hn32 ha hyg ds

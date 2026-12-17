@@ -11,12 +11,6 @@ open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin.Fan86.Univ
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
 
 omit [Finite G] in
-theorem imM_relIndex (hTM : T ≤ M) (K : Subgroup G) {K' : Subgroup G} (hK' : K' ≤ M) :
-    (imM hTM K).relIndex (imM hTM K') = K.relIndex K' := by
-  rw [imM, imM, Subgroup.relIndex_map_map_of_injective _ _ (puAmalgam hTM).ofA_injective,
-    Subgroup.relIndex_subgroupOf hK']
-
-omit [Finite G] in
 theorem pull_offender (hTM : T ≤ M) {E' : Subgroup (puAmalgam hTM).Universal}
     {Q W : Subgroup G} (hWM : W ≤ M) (hET : E' ≤ imM hTM T)
     (hE : IsElemAbelian 2 E') (hEQ : ¬ E' ≤ imM hTM Q)
@@ -53,8 +47,8 @@ theorem pull_offender (hTM : T ≤ M) {E' : Subgroup (puAmalgam hTM).Universal}
   · have hc : Subgroup.centralizer (E' : Set (puAmalgam hTM).Universal) ⊓ imM hTM W =
         imM hTM (W ⊓ Subgroup.centralizer (E : Set G)) := by
       rw [imM_inf_centralizer hTM W hEM, himE, inf_comm]
-    rw [← Subgroup.inf_relIndex_right, hc, imM_relIndex hTM _ hWM, ← himE,
-      imM_relIndex hTM _ hEM] at hrel
+    rw [← Subgroup.inf_relIndex_right, hc, imM_relIndex' hTM _ hWM, ← himE,
+      imM_relIndex' hTM _ hEM] at hrel
     rwa [inf_comm, Subgroup.inf_relIndex_right] at hrel
 
 theorem PUHyp.exists_offender (h : PUHyp M T L) :

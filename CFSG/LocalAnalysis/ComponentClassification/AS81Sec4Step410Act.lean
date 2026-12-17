@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.KGroups.Cover
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveOddCore
 public import CFSG.LocalAnalysis.ComponentInitial.CLSFourGroupLinearThreeFour
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -79,12 +80,6 @@ theorem oneOne_mul_self :
         (Multiplicative.ofAdd 1, Multiplicative.ofAdd 1) = 1 := by
   decide
 
-theorem eq_one_of_pow_coprime {M : Type*} [Monoid M] {x : M} {m n : ℕ}
-    (h : Nat.Coprime m n) (hm : x ^ m = 1) (hn : x ^ n = 1) : x = 1 := by
-  have h1 := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hm) (orderOf_dvd_of_pow_eq_one hn)
-  rw [h.gcd_eq_one, Nat.dvd_one, orderOf_eq_one_iff] at h1
-  exact h1
-
 section L34
 
 variable {k : Type*} [Field k] {σ : k ≃+* k}
@@ -141,10 +136,10 @@ theorem exists_psi_eq_beta (hk : Nat.card k = 4)
       have h2 : g w ^ 2 ^ n = 1 := by rw [← map_pow, hn, map_one]
       rw [hgw, ← map_pow, ← map_one SemidirectProduct.inl] at h2
       exact SemidirectProduct.inl_injective h2
-    have h3 : (g w).left ^ 3 = 1 := units_pow_three hk _
+    have h3 : (g w).left ^ 3 = 1 := units_pow_three_of_card_four hk _
     have h4 : (g w).left = 1 := by
       have hco : Nat.Coprime (2 ^ n) 3 := Nat.Coprime.pow_left _ (by norm_num)
-      exact eq_one_of_pow_coprime hco h1 h3
+      exact RankThree.PartTwo.Sec16.Step163Alt.eq_one_of_pow_eq_one_of_coprime hco h1 h3
     rw [hgw, h4, map_one]
   have hrange : (ρ.comp g).range = ⊤ := by
     have h1 := card_eq_card_quotient_mul_card_subgroup (ρ.comp g).ker
@@ -182,12 +177,12 @@ theorem exists_psi_eq_beta (hk : Nat.card k = 4)
   have h1 : ((g w).left * (g w).left) ^ 2 ^ m = 1 := by
     rw [pow_succ', pow_mul, sq, hsq, ← map_pow, ← map_one SemidirectProduct.inl] at hn'
     exact SemidirectProduct.inl_injective hn'
-  have h3 : ((g w).left * (g w).left) ^ 3 = 1 := units_pow_three hk _
+  have h3 : ((g w).left * (g w).left) ^ 3 = 1 := units_pow_three_of_card_four hk _
   have h4 : (g w).left * (g w).left = 1 := by
     have hco : Nat.Coprime (2 ^ m) 3 := Nat.Coprime.pow_left _ (by norm_num)
-    exact eq_one_of_pow_coprime hco h1 h3
+    exact RankThree.PartTwo.Sec16.Step163Alt.eq_one_of_pow_eq_one_of_coprime hco h1 h3
   have h5 : (g w).left = 1 := by
-    have h6 := units_pow_three hk (g w).left
+    have h6 := units_pow_three_of_card_four hk (g w).left
     calc (g w).left = (g w).left ^ 3 * ((g w).left * (g w).left)⁻¹ := by group
       _ = 1 := by rw [h6, h4]; group
   change g w = _
@@ -206,7 +201,7 @@ theorem exists_eq_conj_mul_diag (hσ : ∀ a, σ a = a ^ 2) (hk : Nat.card k = 4
       refine Prod.ext ?_ ?_ <;> show Multiplicative.ofAdd _ = Multiplicative.ofAdd 0 <;>
         congr 1 <;> revert x y <;> decide
     have hco : Nat.Coprime (3 ^ j) 2 := Nat.Coprime.pow_left _ (by norm_num)
-    exact eq_one_of_pow_coprime hco h1 h2
+    exact RankThree.PartTwo.Sec16.Step163Alt.eq_one_of_pow_eq_one_of_coprime hco h1 h2
   refine ⟨?_, (Ψ γ).left, ?_⟩
   · exact Classical.choose (show γ * (conjAut 3 k (diagGL (Ψ γ).left))⁻¹ ∈
         (MulAut.conj : projectiveSL 3 k →* MulAut (projectiveSL 3 k)).range by

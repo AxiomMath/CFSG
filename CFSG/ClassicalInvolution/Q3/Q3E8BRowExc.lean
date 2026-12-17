@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Uniform.U8Shape
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6PerpClassical
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -61,7 +62,7 @@ theorem noTE6Config3_of_hasLayer3 {t : StatedLieTag} {n : ℕ} (hfund : Generic.
     (fun R hR => (hsl2 R hR).elim fun φ => ModelFacts.gen3_of_equiv_sl2 φ)
     (fun R hR hab => ?_) hP (hlayer R₀ hR₀)
   obtain ⟨φ⟩ := hsl2 R hR
-  apply Uniform.sl2_exists_not_comm (GaloisField 3 1)
+  apply sl2_not_comm (GaloisField 3 1)
   intro A B
   apply φ.symm.injective
   rw [map_mul, map_mul]

@@ -5,6 +5,7 @@ public import CFSG.RankThree.Chevalley.SteinbergBIRootSL2Tools
 public import CFSG.Blueprint.ChevalleyRootArtifact
 public import CFSG.LieType.Chevalley.LangStronglyOrthogonalCommute
 public import CFSG.HardMathSupport.Seitz.Proving.OrderThreeSLConj
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 set_option linter.unusedSectionVars false
 
@@ -125,9 +126,9 @@ theorem conj_pair [Finite K] (h3 : 3 ∣ Nat.card K + 1) :
         rootSL2 .G2 K gC B := by
   set M := Coordinator.orderThreeSL K with hM
   have hv : x0 K * rootSL2 .G2 K gV M * (x0 K)⁻¹ ∈ (rootSL2 .G2 K gR).range := by
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot isRoot_gR]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq isRoot_gR]
     apply x0_range_v
-    rw [← CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot isRoot_gV]; exact ⟨M, rfl⟩
+    rw [← ComponentClassification.ExcSelector.range_rootSL2_eq isRoot_gV]; exact ⟨M, rfl⟩
   obtain ⟨A₁, hA₁⟩ := hv
   have hinjV := CFSG.RankThree.Chevalley.rootSL2_injective_of_field (τ := .G2) (K := K) gV
   have hinjR := CFSG.RankThree.Chevalley.rootSL2_injective_of_field (τ := .G2) (K := K) gR
@@ -144,9 +145,9 @@ theorem conj_pair [Finite K] (h3 : 3 ∣ Nat.card K + 1) :
     exact orderThreeSL_ne_one (hinjV (h1.trans (map_one _).symm))
   obtain ⟨S, hS⟩ := Proving.exists_conj_eq_orderThreeSL h3 hcube hA1
   have hea : x0 K * rootSL2 .G2 K gA M * (x0 K)⁻¹ ∈ (rootSL2 .G2 K gC).range := by
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot isRoot_gC]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq isRoot_gC]
     apply x0_range_a
-    rw [← CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot isRoot_gA]; exact ⟨M, rfl⟩
+    rw [← ComponentClassification.ExcSelector.range_rootSL2_eq isRoot_gA]; exact ⟨M, rfl⟩
   obtain ⟨B, hB⟩ := hea
   have hx0 : x0 K ∈ adjointGroup .G2 K := by
     unfold x0
@@ -165,20 +166,6 @@ theorem conj_pair [Finite K] (h3 : 3 ∣ Nat.card K + 1) :
     rw [hB] at hc ⊢
     rw [hc]; group
 
-
-theorem exists_ne_zero_ne_one [Finite K] (hK : 3 ≤ Nat.card K) : ∃ t : K, t ≠ 0 ∧ t ≠ 1 := by
-  classical
-  have := Fintype.ofFinite K
-  by_contra! h
-  have hle : Fintype.card K ≤ ({0, 1} : Finset K).card := by
-    rw [← Finset.card_univ]
-    exact Finset.card_le_card fun t _ => by
-      by_cases h0 : t = 0
-      · simp [h0]
-      · simp [h t h0]
-  have := Finset.card_le_two (a := (0 : K)) (b := 1)
-  rw [Nat.card_eq_fintype_card] at hK
-  omega
 
 theorem three_ne_zero_of_dvd [Finite K] (h3 : 3 ∣ Nat.card K + 1) : (3 : K) ≠ 0 := by
   intro h
@@ -220,14 +207,14 @@ theorem centralizer_sup_top [Finite K] (h3 : 3 ∣ Nat.card K + 1) (hK : 3 ≤ N
   have hcomm_zr : ∀ h ∈ (rootSL2 .G2 K gC).range, h * zr K = zr K * h := fun h hh =>
     (commute_L_r_c _ hzr_range _ hh).symm
   have hUc : ∀ t : K, pinnedX .G2 K gC t ∈ (rootSL2 .G2 K gC).range := fun t => by
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot isRoot_gC]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq isRoot_gC]
     exact Subgroup.mem_sup_left (Subgroup.subset_closure ⟨t, rfl⟩)
   have hUnc : ∀ t : K, pinnedX .G2 K (-gC) t ∈ (rootSL2 .G2 K gC).range := fun t => by
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot isRoot_gC]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq isRoot_gC]
     exact Subgroup.mem_sup_right (Subgroup.subset_closure ⟨t, rfl⟩)
   have hle : adjointGroup .G2 K ≤ H := by
     refine adjointGroup_le_of_centralizer H ?_ ?_ ?_ ?_ ?_
-      (exists_ne_zero_ne_one hK) (three_ne_zero_of_dvd h3)
+      (exists_ne_zero_ne_one_of_three_le_card hK) (three_ne_zero_of_dvd h3)
     · intro t
       have e : xUnit .G2 K iR t = rootSL2 .G2 K gR (uSL t) := by
         rw [rootSL2_gR, simpleRootSL2_uSL]

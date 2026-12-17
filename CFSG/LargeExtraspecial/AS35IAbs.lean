@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35IHyp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -9,45 +11,6 @@ namespace CFSG.LargeExtraspecial.Asc22
 open Subgroup
 
 variable {X : Type} [Group X]
-
-theorem mem_map_conj {H : Subgroup X} {g y : X} :
-    y ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ H := by
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [mul_assoc] using hx
-  · intro hy
-    exact ⟨g⁻¹ * y * g, hy, by simp [mul_assoc]⟩
-
-theorem card_sup_mul_card_inf {A B : Subgroup X}
-    (hB : B ≤ normalizer (A : Set X)) :
-    Nat.card (A ⊔ B : Subgroup X) * Nat.card (A ⊓ B : Subgroup X) = Nat.card A * Nat.card B := by
-  set Nr := normalizer (A : Set X)
-  have hAN : A ≤ Nr := le_normalizer
-  have : (A.subgroupOf Nr).Normal := normal_in_normalizer
-  have hc : ∀ Y : Subgroup X, Y ≤ Nr → Nat.card (Y.subgroupOf Nr) = Nat.card Y := fun Y hY =>
-    Nat.card_congr (subgroupOfEquivOfLe hY).toEquiv
-  have h1 := relIndex_mul_card (H := A.subgroupOf Nr) (K := B.subgroupOf Nr ⊔ A.subgroupOf Nr)
-  have h2 := relIndex_mul_card (H := A.subgroupOf Nr) (K := B.subgroupOf Nr)
-  rw [relIndex_sup_right, inf_of_le_left (le_sup_right : A.subgroupOf Nr ≤ _)] at h1
-  rw [inf_comm] at h2
-  have hsup : B.subgroupOf Nr ⊔ A.subgroupOf Nr = (A ⊔ B).subgroupOf Nr := by
-    rw [sup_comm]
-    exact (subgroupOf_sup hAN hB).symm
-  have hinf : B.subgroupOf Nr ⊓ A.subgroupOf Nr = (A ⊓ B).subgroupOf Nr := by
-    ext
-    simp [mem_subgroupOf, and_comm]
-  rw [hsup] at h1
-  rw [hinf] at h2
-  rw [hc _ (sup_le hAN hB)] at h1
-  rw [hc A hAN] at h1
-  rw [hc _ hB] at h2
-  rw [hc _ (inf_le_left.trans hAN)] at h2
-  calc Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B)
-      = ((A.subgroupOf Nr).relIndex (B.subgroupOf Nr) * Nat.card A) *
-          Nat.card ↥(A ⊓ B) := by rw [h1]
-    _ = Nat.card A * ((A.subgroupOf Nr).relIndex (B.subgroupOf Nr) * Nat.card ↥(A ⊓ B)) := by
-          ring
-    _ = Nat.card A * Nat.card B := by rw [h2]
 
 structure AbsTI (X : Type) [Group X] (Q M : Subgroup X) : Prop where
   sq : ∀ x ∈ Q, x * x = 1
@@ -96,7 +59,7 @@ theorem comm_commutator_of_sq {a b : X} (ha : a * a = 1) (hb : b * b = 1)
 theorem eq_one_of_conj_mem {g : X} (hg : g ∉ M) {x : X} (hx : x ∈ Q) (hgx : g * x * g⁻¹ ∈ M) :
     x = 1 := by
   set Qg := Q.map (MulAut.conj g).toMonoidHom with hQg
-  have mQg : ∀ y, y ∈ Qg ↔ g⁻¹ * y * g ∈ Q := fun y => mem_map_conj
+  have mQg : ∀ y, y ∈ Qg ↔ g⁻¹ * y * g ∈ Q := fun y => mem_conj_map
   have sqQg : ∀ y ∈ Qg, y * y = 1 := by
     intro y hy
     have := h.sq _ ((mQg y).1 hy)
@@ -116,7 +79,7 @@ theorem eq_one_of_conj_mem {g : X} (hg : g ∉ M) {x : X} (hx : x ∈ Q) (hgx : 
       _ = 1 := by rw [h1]; group
   set L : Subgroup X := Q ⊓ M.map (MulAut.conj g).toMonoidHom with hL
   set L₁ : Subgroup X := Qg ⊓ M with hL₁
-  have mL : ∀ l, l ∈ L ↔ l ∈ Q ∧ g⁻¹ * l * g ∈ M := fun l => by rw [hL, mem_inf, mem_map_conj]
+  have mL : ∀ l, l ∈ L ↔ l ∈ Q ∧ g⁻¹ * l * g ∈ M := fun l => by rw [hL, mem_inf, mem_conj_map]
   have mL₁ : ∀ l, l ∈ L₁ ↔ l ∈ Qg ∧ l ∈ M := fun l => by rw [hL₁, mem_inf]
   have normg : ∀ m, g⁻¹ * m * g ∈ M → ∀ y ∈ Qg, m * y * m⁻¹ ∈ Qg := by
     intro m hm y hy
@@ -136,7 +99,7 @@ theorem eq_one_of_conj_mem {g : X} (hg : g ∉ M) {x : X} (hx : x ∈ Q) (hgx : 
     calc l * l₁ = l * l₁ * l⁻¹ * l₁⁻¹ * (l₁ * l) := by group
       _ = l₁ * l := by rw [h1, one_mul]
   set W := L ⊔ L₁ with hW
-  have mW : ∀ w, w ∈ W ↔ ∃ l ∈ L, ∃ l₁ ∈ L₁, w = l * l₁ := fun w => mem_sup_of_commute commLL
+  have mW : ∀ w, w ∈ W ↔ ∃ l ∈ L, ∃ l₁ ∈ L₁, w = l * l₁ := fun w => mem_sup_iff_mul_of_commute commLL
   have pW : IsPGroup 2 W := by
     intro w
     obtain ⟨l, hl, l₁, hl₁, hw⟩ := (mW w).1 w.2
@@ -219,7 +182,7 @@ theorem eq_one_of_conj_mem {g : X} (hg : g ∉ M) {x : X} (hx : x ∈ Q) (hgx : 
     exact normalizer_eq_top_iff.1 htop
   have hW1 := h.o2 W hWn pW
   have hmem : g * x * g⁻¹ ∈ W :=
-    mem_sup_right ((mL₁ _).2 ⟨(mQg _).2 (by simpa [mul_assoc] using hx), hgx⟩)
+    Subgroup.mem_sup_right ((mL₁ _).2 ⟨(mQg _).2 (by simpa [mul_assoc] using hx), hgx⟩)
   rw [hW1, mem_bot] at hmem
   calc x = g⁻¹ * (g * x * g⁻¹) * g := by group
     _ = 1 := by rw [hmem]; group

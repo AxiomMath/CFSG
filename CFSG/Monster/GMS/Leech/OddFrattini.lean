@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.GMS.Leech.OddLift
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,10 +11,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.Monster.GMS
 
 open CFSG.Blueprint.NativeSporadic
-
-private theorem orderOf_conj_aux {G : Type*} [Group G] (g x : G) :
-    orderOf (g * x * g⁻¹) = orderOf x :=
-  (SemiconjBy.orderOf_eq g (show g * x = g * x * g⁻¹ * g by group)).symm
 
 namespace LeechSystem
 

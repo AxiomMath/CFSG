@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsIIASix
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3HexRest
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3Main
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3ThreeA6Sylow
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -103,7 +104,7 @@ theorem d1CaseTwoRest3A6Residual_of_inputsK (hk : D1CaseTwoKFacts3 G)
   · obtain ⟨w, hwR, hwC, hwK, hwo, -, -, -, hΩP, -, -⟩ := hKax
     have hstr := D1CaseTwoData3.rstruct hk.out hk.seitzCyc hk.caseTwoLocal hk.inv hk.schreier
       hk.sylow kFactL28AutThree hd hz hnSP hout hB0 hwR hwC hwK hwo
-    refine false_of_threeASix_cubeN h kFactBlockThreeASix_holds hcyc hzM hz3 hCz hin hrk hL hZ
+    refine false_of_threeASix_cubeN h CFSG.AGLEmbedding.kFactBlockThreeASix_of_exp hcyc hzM hz3 hCz hin hrk hL hZ
       hA6 (fun a ha haS haL hpow h3 =>
         hS G M (pCoreOf 2 H) L h.isKGroup.1 h.asc81bHyp hL hZ hA6 hs a ha haS haL hpow h3)
       hd.cfg.ext.le_P h.toD1Escape.le_H hwR hwo hΩP ?_
@@ -123,13 +124,13 @@ theorem d1CaseTwoRest3A6Residual_of_inputsK (hk : D1CaseTwoKFacts3 G)
       Subgroup.comap_map_eq_self_of_injective R.subtype_injective _
     show (B.subgroupOf R).index ≤ 3
     rw [e]
-    exact TwoRest3A6.index_centralizer_barM_le_three h kFactBlockThreeASix_holds
+    exact TwoRest3A6.index_centralizer_barM_le_three h CFSG.AGLEmbedding.kFactBlockThreeASix_of_exp
       hk.eightFive hk.eightSix hk.nineThree hk.noXBlock hcyc hzM hz3 hCz hin hrk hL hZ hA6 hc hs
       hRP
   obtain ⟨E, hER, hE, hEcard⟩ := CFSG.GH74.Uniqueness.SU.SU1.exists_isElemAbelian_of_le_pRank
     Nat.prime_three h.toD1Escape.three_le_pRank
   have hrelE : B.relIndex E ≤ 3 := (Subgroup.relIndex_le_of_le_right hER
-    (CFSG.GH74.Uniqueness.SU.SU1.relIndex_ne_zero_of_finite B R)).trans hidx
+    (relIndex_ne_zero_of_finite' B R)).trans hidx
   have hmul := Subgroup.relIndex_mul_card (H := B) (K := E)
   rw [hEcard] at hmul
   obtain ⟨j, hj, hcj⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp
@@ -138,7 +139,7 @@ theorem d1CaseTwoRest3A6Residual_of_inputsK (hk : D1CaseTwoKFacts3 G)
     by_contra hlt
     interval_cases j <;> rw [hcj] at hmul <;> omega
   obtain ⟨F, hFBE, hF, hFcard⟩ := CFSG.GH74.Uniqueness.SU.SU1.exists_subgroup_card
-    Nat.prime_three (CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.mono inf_le_right hE) hj2 hcj
+    Nat.prime_three (RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono inf_le_right hE) hj2 hcj
   have hFP : F ≤ (P : Subgroup G) := (hFBE.trans inf_le_left).trans (hBR.trans hRP)
   have hEC : E ≤ F ⊔ ((P : Subgroup G) ⊓ Subgroup.centralizer (F : Set G)) := fun x hx =>
     Subgroup.mem_sup_right ⟨hRP (hER hx), Subgroup.mem_centralizer_iff.mpr fun f hf => by

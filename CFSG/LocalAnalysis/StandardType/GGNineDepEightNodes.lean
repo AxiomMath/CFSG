@@ -72,7 +72,7 @@ theorem ggTwoNode_L_weyl {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime
     rw [hsub, h2, h3] at h1
     omega
   let σ : Fin (N - 1) ≃ ΛL := (Fintype.equivFinOfCardEq hcard).symm
-  exact ⟨ML.reindex σ.symm, l05nBL_weyl_reindex hWML σ.symm,
+  exact ⟨ML.reindex σ.symm, l05nTn_weyl_reindex hWML σ.symm,
     ⟨(ML.reindexGroupEquiv σ.symm).trans fL⟩⟩
 
 end CFSG.StandardType

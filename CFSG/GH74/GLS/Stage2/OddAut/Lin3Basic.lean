@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -12,22 +13,11 @@ section Scalar
 
 variable {K : Type*} [Field K]
 
-theorem coe_scalar_smul (u : Kˣ) :
-    ((GeneralLinearGroup.scalar (Fin 3) u : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
-      (u : K) • (1 : Matrix (Fin 3) (Fin 3) K) := by
-  rw [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]
-
 theorem scalar_commute (u : Kˣ) (g : GL (Fin 3) K) :
     Commute (GeneralLinearGroup.scalar (Fin 3) u : GL (Fin 3) K) g := by
   apply Units.ext
   show (GeneralLinearGroup.scalar (Fin 3) u : GL (Fin 3) K).1 * g.1 = g.1 * (GeneralLinearGroup.scalar (Fin 3) u : GL (Fin 3) K).1
   rw [coe_scalar_smul, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one]
-
-theorem scalar_injective : Function.Injective (GeneralLinearGroup.scalar (Fin 3) : Kˣ →* GL (Fin 3) K) := by
-  intro u v h
-  have h1 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 0 0) h
-  simp only [coe_scalar_smul, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one] at h1
-  exact Units.ext h1
 
 theorem det_scalar (u : Kˣ) :
     GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 3) u : GL (Fin 3) K) = u ^ 3 := by
@@ -58,7 +48,7 @@ theorem comm_scalar_pow {a b : GL (Fin 3) K} {u : Kˣ} {r : ℕ} {β : Kˣ}
   have h3 : a * GeneralLinearGroup.scalar (Fin 3) β * a⁻¹ = GeneralLinearGroup.scalar (Fin 3) β := by
     rw [← (scalar_commute β a).eq, mul_inv_cancel_right]
   rw [h3, ← map_pow, ← map_mul] at h1
-  have := scalar_injective h1
+  have := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twPlane_scalar_injective h1
   have h5 : u ^ r * β = 1 * β := by rw [one_mul]; exact this.symm
   exact mul_right_cancel h5
 

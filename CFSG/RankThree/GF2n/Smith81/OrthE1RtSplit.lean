@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.GF2n.Smith81.OrthE1Steps
 public import CFSG.RankThree.GF2n.Smith81.OrthSL2Cube
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Gaschutz
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -161,12 +164,12 @@ theorem e1SplitCore {R N Q L : Subgroup G} {q : ℕ} [(Q.subgroupOf R).Normal]
   set Nb : Subgroup (↥R ⧸ Q.subgroupOf R) := bar R Q N with hNb
   set Lb : Subgroup (↥R ⧸ Q.subgroupOf R) := bar R Q L with hLb
   have hNbcard : Nat.card Nb = q := by
-    have h := bar_card_mul_card_of_le (M := R) (Q := Q) (S := N) hQN hNR
+    have h := Tim37.card_bar_mul_card_of_le (M := R) (Q := Q) (S := N) hQN hNR
     have h' : Nat.card Nb * Nat.card Q = q * Nat.card Q := by
       rw [h, hNcard, mul_comm]
     exact Nat.eq_of_mul_eq_mul_right hQpos h'
   have hLbcard : Nat.card Lb = q ^ 3 := by
-    have h := bar_card_mul_card_of_le (M := R) (Q := Q) (S := L) hQL hLR
+    have h := Tim37.card_bar_mul_card_of_le (M := R) (Q := Q) (S := L) hQL hLR
     have h' : Nat.card Lb * Nat.card Q = q ^ 3 * Nat.card Q := by
       rw [h, hLcard, mul_comm]
     exact Nat.eq_of_mul_eq_mul_right hQpos h'
@@ -441,7 +444,7 @@ theorem e1SplitCore {R N Q L : Subgroup G} {q : ℕ} [(Q.subgroupOf R).Normal]
   have hLX_card : Nat.card ↥(L ⊓ X) = Nat.card Q * q ^ 2 := by
     have hQS : Q ≤ L ⊓ X := le_inf hQL hQX
     have hSR : L ⊓ X ≤ R := inf_le_left.trans hLR
-    have hbar := bar_card_mul_card_of_le (M := R) (Q := Q) (S := L ⊓ X) hQS hSR
+    have hbar := Tim37.card_bar_mul_card_of_le (M := R) (Q := Q) (S := L ⊓ X) hQS hSR
     have hbareq : bar R Q (L ⊓ X) = Lb ⊓ D := by
       ext z
       constructor
@@ -470,7 +473,7 @@ theorem e1SplitCore {R N Q L : Subgroup G} {q : ℕ} [(Q.subgroupOf R).Normal]
         have hd' : d = a⁻¹ * r := by rw [had]; group
         rw [hd']
         exact Lb.mul_mem (Lb.inv_mem (hNbLb ha)) hr
-      have hLbeq := orth_card_mul_of_inf_eq_bot (hNR := hNbLb) (hXR := inf_le_left) hNX' hdec'
+      have hLbeq := card_eq_mul_of_factor (hNR := hNbLb) (hXR := inf_le_left) hNX' hdec'
       rw [hNbcard, hLbcard] at hLbeq
       have h3 : q * q ^ 2 = q * Nat.card ↥(Lb ⊓ D) := by
         rw [← hLbeq]
@@ -484,11 +487,6 @@ theorem e1SplitCore {R N Q L : Subgroup G} {q : ℕ} [(Q.subgroupOf R).Normal]
       (QuotientGroup.quotientKerEquivOfSurjective θ hθsurj)⟩⟩
   exact ⟨X, hQX, hXR, hNX, hNXR, hXnorm, hPerfX, hRQ, hLdec, hNL, hLX_card, hQuot⟩
 
-
-theorem e1SplitTopPerfect {Γ : Type} [Group Γ] (W : Subgroup Γ)
-    (h : ⁅W, W⁆ = W) : ⁅(⊤ : Subgroup W), (⊤ : Subgroup W)⁆ = ⊤ := by
-  apply Subgroup.map_injective (f := W.subtype) W.subtype_injective
-  rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype, h]
 
 theorem e1_split_base (h34 : Stroth34Statement) (hC : NtCentralStatement)
     {M Q Z B : Subgroup G} {t : G} (hH : E1Hyp M Q Z B t)
@@ -512,7 +510,7 @@ theorem e1_split_base (h34 : Stroth34Statement) (hC : NtCentralStatement)
     Subgroup.normal_subgroupOf_of_le_normalizer fun x hx => hc.hyp.Q_normal.2 (hc.Rt_le_M t hx)
   have : (Q.subgroupOf M).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hc.hyp.Q_normal.2
   have hQN : Q ≤ Nt M (LB M Q B) t := orth_Q_le_Nt hc hH.mem
-  have hNR : Nt M (LB M Q B) t ≤ Rt M (LB M Q B) t := orth_Nt_le_Rt _ _ _
+  have hNR : Nt M (LB M Q B) t ≤ Rt M (LB M Q B) t := SubCfg.Nt_le_Rt _ _ _
   have hLR : LB M Q B ≤ Rt M (LB M Q B) t := le_Rt _ hH.mem
   have hQL : Q ≤ LB M Q B := sec39_Q_le_LB
   have hN2 : IsPGroup 2 ↥((Nt M (LB M Q B) t).subgroupOf (Rt M (LB M Q B) t)) :=
@@ -554,7 +552,7 @@ theorem e1_plus_all (h34 : Stroth34Statement) (hC : NtCentralStatement)
       Nat.card P = Nat.card Z ^ 2 :=
     fun P => (hsylKF P).trans (by rw [hKE])
   obtain ⟨hQuot, b1, b2, b3, b4, b5, b6, b7⟩ :=
-    e1_split_base h34 hC hH hNc (e1SplitTopPerfect _ hperfKF) hsyl e
+    e1_split_base h34 hC hH hNc (perfect_top_of_commutator_eq _ hperfKF) hsyl e
   obtain ⟨hQn, ⟨isoX⟩⟩ := hQuot
   exact ⟨⟨b1, b2, b3, b4, b5, b6, b7⟩, hQn, KE, hFE, hFinE, hKE, ⟨isoX⟩⟩
 
@@ -574,7 +572,7 @@ theorem e1_minus_all (h34 : Stroth34Statement) (hC : NtCentralStatement)
       Nat.card P = Nat.card Z ^ 2 :=
     fun P => (hsylKF P).trans (by rw [hKE])
   obtain ⟨hQuot, b1, b2, b3, b4, b5, b6, b7⟩ :=
-    e1_split_base h34 hC hH hNc (e1SplitTopPerfect _ hperfKF) hsyl e
+    e1_split_base h34 hC hH hNc (perfect_top_of_commutator_eq _ hperfKF) hsyl e
   obtain ⟨hQn, ⟨isoX⟩⟩ := hQuot
   exact ⟨⟨b1, b2, b3, b4, b5, b6, b7⟩, hQn, KE, hFE, hFinE, hKE, b, c, hirr, ⟨isoX⟩⟩
 

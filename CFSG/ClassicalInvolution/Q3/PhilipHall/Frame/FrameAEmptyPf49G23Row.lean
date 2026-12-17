@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf49G3Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -60,7 +61,7 @@ theorem conj_of_oddQuot_involutions_conj {H : Subgroup T} {z : T}
   have hx'2 : x' * x' = 1 := Subtype.ext hx2
   have hne : ∀ y : ↥H, y * y = 1 → (y : T) ≠ 1 →
       QuotientGroup.mk' (classicalInvolutionOddCore ↥H) y ≠ 1 := fun y hy2 hy1 h =>
-    hy1 (congrArg Subtype.val (T3Typed.eq_one_of_mul_self_of_mem_odd hodd
+    hy1 (congrArg Subtype.val (eq_one_of_sq_eq_one_of_mem_odd hodd
       ((QuotientGroup.eq_one_iff _).mp h) hy2))
   obtain ⟨c, hc⟩ := hconj (QuotientGroup.mk' (classicalInvolutionOddCore ↥H) z')
     (QuotientGroup.mk' (classicalInvolutionOddCore ↥H) x') (by rw [← map_mul, hz'2, map_one])

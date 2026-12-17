@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L828TPtAct
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -119,11 +121,6 @@ theorem odd_mem_I (S : Ob5KN I K U y) (g : G) (hg : g ∈ I ⊔ CFSG.Open.pCoreO
   rw [← hdecomp] at hfinal
   exact hfinal
 
-omit [Finite G] in
-theorem orderOf_conj' (n g : G) : orderOf (n * g * n⁻¹) = orderOf g := by
-  have := orderOf_injective (MulAut.conj n).toMonoidHom (MulEquiv.injective _) g
-  simpa using this
-
 theorem K_norm (S : Ob5KN I K U y) : ∀ κ ∈ K, ∀ p ∈ CFSG.Open.pCoreOf 2 I,
     κ * p * κ⁻¹ ∈ CFSG.Open.pCoreOf 2 I := by
   classical
@@ -142,13 +139,13 @@ theorem K_norm (S : Ob5KN I K U y) : ∀ κ ∈ K, ∀ p ∈ CFSG.Open.pCoreOf 2
   set Oset : Set G := {g | g ∈ I ⊔ CFSG.Open.pCoreOf 2 K ∧ Odd (orderOf g)} with hOdef
   have hS_K : ∀ κ ∈ K, ∀ g ∈ Oset, κ * g * κ⁻¹ ∈ Oset := by
     intro κ hκ g hg
-    exact ⟨hJ κ hκ g hg.1, by rw [orderOf_conj']; exact hg.2⟩
+    exact ⟨hJ κ hκ g hg.1, by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hg.2⟩
   have hS_I : ∀ i ∈ I, ∀ g ∈ Oset, i * g * i⁻¹ ∈ Oset := by
     intro i hi g hg
     have hiJ : i ∈ I ⊔ CFSG.Open.pCoreOf 2 K := (le_sup_left : I ≤ I ⊔ CFSG.Open.pCoreOf 2 K) hi
     refine ⟨(I ⊔ CFSG.Open.pCoreOf 2 K).mul_mem ((I ⊔ CFSG.Open.pCoreOf 2 K).mul_mem hiJ hg.1)
       ((I ⊔ CFSG.Open.pCoreOf 2 K).inv_mem hiJ), ?_⟩
-    rw [orderOf_conj']
+    rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
     exact hg.2
   set X : Subgroup G := Subgroup.closure Oset with hXdef
   have hX_K : ∀ κ ∈ K, ∀ x ∈ X, κ * x * κ⁻¹ ∈ X := fun κ hκ => conj_closure κ Oset (hS_K κ hκ)

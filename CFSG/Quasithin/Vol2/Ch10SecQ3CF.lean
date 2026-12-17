@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CE
 public import CFSG.Quasithin.Vol2.Ch10SecQ34B0
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -157,7 +158,7 @@ theorem factRankSL3_holds : FactRankSL3 := by
   intro G _ _ L n p hn hp hp2 hpq hL
   have : NeZero p := ⟨hp.ne_zero⟩
   rcases hL with ⟨-, K, _, _, hK, ⟨e⟩⟩ | ⟨K, _, _, hK, ⟨e⟩⟩
-  · obtain ⟨ζ, hζ⟩ := exists_unit_orderOf hp (by rw [hK]; exact hpq)
+  · obtain ⟨ζ, hζ⟩ := RankThree.Chevalley.exists_units_orderOf_eq_of_dvd_card_sub_one hp (by rw [hK]; exact hpq)
     have hζp : ζ ^ p = 1 := hζ ▸ pow_orderOf_eq_one ζ
     by_cases hp3 : p = 3
     · subst hp3
@@ -167,7 +168,7 @@ theorem factRankSL3_holds : FactRankSL3 := by
     · exact exists_elemAbelian_of_injective
         (e.symm.toMonoidHom.comp ((projSL3 K).comp (diagZMod ζ hζp)))
         (e.symm.injective.comp (diagZModProj_injective hp hp3 hζ hζp))
-  · obtain ⟨ζ, hζ⟩ := exists_unit_orderOf hp (by rw [hK]; exact hpq)
+  · obtain ⟨ζ, hζ⟩ := RankThree.Chevalley.exists_units_orderOf_eq_of_dvd_card_sub_one hp (by rw [hK]; exact hpq)
     have hζp : ζ ^ p = 1 := hζ ▸ pow_orderOf_eq_one ζ
     exact exists_elemAbelian_of_injective (e.symm.toMonoidHom.comp (diagZMod ζ hζp))
       (e.symm.injective.comp (diagZMod_injective hζ hζp))

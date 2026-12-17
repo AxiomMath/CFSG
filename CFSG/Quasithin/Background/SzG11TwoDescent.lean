@@ -1,28 +1,13 @@
 module
 
 public import CFSG.Quasithin.Background.SzG11NCGalois
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
 namespace CFSG.Quasithin.G11.SzG11S.Two
 
 open CFSG.Quasithin.SzG11NC
-
-theorem two_eq_zero_of_card_four {E : Type} [Field E] [Finite E] (hE : Nat.card E = 4) :
-    (2 : E) = 0 := by
-  have : Fintype E := Fintype.ofFinite E
-  obtain ⟨p, hp⟩ := CharP.exists E
-  obtain ⟨n, hpp, hn⟩ := FiniteField.card E p
-  have hcard : Fintype.card E = 4 := by rw [← Nat.card_eq_fintype_card]; exact hE
-  have h4 : p ^ (n : ℕ) = 4 := by rw [← hn]; exact hcard
-  have hp2 : p = 2 := by
-    have hdvd : p ∣ 2 ^ 2 := by
-      have : p ∣ p ^ (n : ℕ) := dvd_pow_self p n.ne_zero
-      rw [h4] at this
-      simpa using this
-    exact (Nat.prime_dvd_prime_iff_eq hpp Nat.prime_two).1 (hpp.dvd_of_dvd_pow hdvd)
-  subst hp2
-  simpa using CharP.cast_eq_zero E 2
 
 section
 

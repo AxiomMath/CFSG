@@ -12,10 +12,6 @@ open CFSG.RankThree.PartOne.KCUnitaryModel (idGram)
 
 variable {L : Type} [Group L] {F : Type} [Field F] {m : ℕ}
 
-private lemma p9u7a_glAut_inv_apply (τ : F ≃+* F) (X : GL (Fin m) F) :
-    glAut τ (glAut τ⁻¹ X) = X := by
-  rw [← MulAut.mul_apply, ← map_mul, mul_inv_cancel, map_one, MulAut.one_apply]
-
 private lemma p9u7a_mul_glAut_conj (g : GL (Fin m) F) (τ : F ≃+* F)
     (E X : GL (Fin m) F) :
     (g * glAut τ E * g⁻¹) * (g * glAut τ X * g⁻¹) * (g * glAut τ E * g⁻¹)⁻¹ =
@@ -43,7 +39,7 @@ private lemma p9u7a_exists_glAut_preimage (h : UnitaryFieldData 2 1 F)
     have := InndiagSU.semilin_mem h (Subgroup.one_mem _) τ⁻¹ ⟨_, hx⟩
     simpa using this
   refine ⟨⟨glAut τ⁻¹ (g⁻¹ * (v : GL (Fin m) F) * g), hmem⟩, rfl, ?_⟩
-  exact p9u7a_glAut_inv_apply τ (g⁻¹ * (v : GL (Fin m) F) * g)
+  exact SUModel.glAut_glAut_inv τ (g⁻¹ * (v : GL (Fin m) F) * g)
 
 private lemma p9u7a_conj_mem_of_mem (h : UnitaryFieldData 2 1 F)
     {g : GL (Fin m) F} (hg : g ∈ primeFormUnitary h (idGram F m))

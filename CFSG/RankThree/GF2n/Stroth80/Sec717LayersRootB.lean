@@ -124,13 +124,13 @@ theorem Ctx.sec717_T_irred (hZcard : Sec7ZCardStatement) (hZc : Sec7CentreMpStat
     replace hu : u ∈ Vt M (LB M Q B) B Z t ∧ M₀.π u ∈ U := hu
     have hrM : r ∈ M := hc.Rt_le_M t hr
     have hrH : QuotientGroup.mk' (Q.subgroupOf M) ⟨r, hrM⟩ ∈ bar M Q (H0 M Z) :=
-      (mk_mem_bar_iff_sec4 hQH _).mpr (hc.Rt_le_H0 t hr)
+      (mk_mem_bar_iff hQH _).mpr (hc.Rt_le_H0 t hr)
     refine (show r * u * r⁻¹ ∈ Vt M (LB M Q B) B Z t ∧ M₀.π (r * u * r⁻¹) ∈ U from ⟨?_, ?_⟩)
     · exact (Subgroup.mem_normalizer_iff.mp (hc.Rt_normalizes_Vt ht hr) u).mp hu.1
     have h := hφπ ⟨r, hrM⟩ hrH u (hVtQ hu.1)
     rw [show ((⟨r, hrM⟩ : ↥M) : G) = r from rfl] at h
     rw [h]
-    exact hU _ (Subgroup.mem_subgroupOf.mpr ((mk_mem_bar_iff_sec4 hQR _).mpr hr)) _ hu.2
+    exact hU _ (Subgroup.mem_subgroupOf.mpr ((mk_mem_bar_iff hQR _).mpr hr)) _ hu.2
   rcases sec7VtIrred_holds G M Q Z B hc n t hs Ut' hZU hUV hRU with h | h
   · left
     refine (Submodule.eq_bot_iff U).mpr fun w hw => ?_
@@ -171,19 +171,19 @@ theorem Ctx.sec717_RN_simple (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec7Hyp 
   let π' : ↥(Rt M (LB M Q B) t) →* ↥(bar M Q (H0 M Z)) :=
     MonoidHom.codRestrict ((QuotientGroup.mk' (Q.subgroupOf M)).comp
       (Subgroup.inclusion (hc.Rt_le_M t))) (bar M Q (H0 M Z)) fun x =>
-        (mk_mem_bar_iff_sec4 hQH _).mpr (hc.Rt_le_H0 t x.2)
+        (mk_mem_bar_iff hQH _).mpr (hc.Rt_le_H0 t x.2)
   have hπ'R : ∀ x, π' x ∈ (bar M Q (Rt M (LB M Q B) t)).subgroupOf (bar M Q (H0 M Z)) :=
-    fun x => Subgroup.mem_subgroupOf.mpr ((mk_mem_bar_iff_sec4 hQR _).mpr x.2)
+    fun x => Subgroup.mem_subgroupOf.mpr ((mk_mem_bar_iff hQR _).mpr x.2)
   have hπ'N : ∀ x, π' x ∈ (bar M Q (hc.CN t)).subgroupOf (bar M Q (H0 M Z)) ↔
       (x : G) ∈ hc.CN t := fun x => by
     rw [Subgroup.mem_subgroupOf]
-    exact mk_mem_bar_iff_sec4 hQN _
+    exact mk_mem_bar_iff hQN _
   have hlift : ∀ r ∈ (bar M Q (Rt M (LB M Q B) t)).subgroupOf (bar M Q (H0 M Z)),
       ∃ x, π' x = r := by
     intro r hr
     obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) (r : Mbar M Q)
     have hyR : (y : G) ∈ Rt M (LB M Q B) t :=
-      (mk_mem_bar_iff_sec4 hQR y).mp (hy ▸ Subgroup.mem_subgroupOf.mp hr)
+      (mk_mem_bar_iff hQR y).mp (hy ▸ Subgroup.mem_subgroupOf.mp hr)
     exact ⟨⟨(y : G), hyR⟩, Subtype.ext hy⟩
   have hker : ∀ x, ρ x = 1 ↔ (x : G) ∈ hc.CN t := fun x => by
     rw [← MonoidHom.mem_ker, hρker, Subgroup.mem_subgroupOf]

@@ -10,6 +10,11 @@ public import CFSG.Adapters.SpecialLinearPerfect
 public import CFSG.RankThree.GF2n.Stroth80.Sec39Rt
 public import CFSG.RankThree.GF2n.Stroth80.Sec3Stmt
 public import CFSG.RankThree.GF2n.Stroth80.Sec9Defs
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -31,20 +36,6 @@ theorem map_eq_top_of_sup {S : Type*} [Group S] (θ : H →* S) (hθ : Function.
   have h1 : (C ⊔ R₀).map θ = ⊤ := by rw [hcov, Subgroup.map_top_of_surjective θ hθ]
   rwa [Subgroup.map_sup, (Subgroup.map_eq_bot_iff R₀).mpr hR₀, sup_bot_eq] at h1
 
-theorem comm_mul_right_eq {a b k : H} (h : k * b = b * k) : ⁅a * k, b⁆ = ⁅a, b⁆ := by
-  simp only [commutatorElement_def, mul_inv_rev]
-  rw [show a * k * b * (k⁻¹ * a⁻¹) * b⁻¹ = a * (k * b) * k⁻¹ * a⁻¹ * b⁻¹ by group, h]
-  group
-
-theorem comm_mul_right_eq' {a b k : H} (h : k * a = a * k) : ⁅a, b * k⁆ = ⁅a, b⁆ := by
-  have h' : k * a⁻¹ = a⁻¹ * k := by
-    calc k * a⁻¹ = a⁻¹ * (a * k) * a⁻¹ := by group
-      _ = a⁻¹ * (k * a) * a⁻¹ := by rw [h]
-      _ = a⁻¹ * k := by group
-  simp only [commutatorElement_def, mul_inv_rev]
-  rw [show a * (b * k) * a⁻¹ * (k⁻¹ * b⁻¹) = a * b * (k * a⁻¹) * k⁻¹ * b⁻¹ by group, h']
-  group
-
 theorem commutator_commutator_eq {C K : Subgroup H}
     (hcov : ∀ c ∈ C, ∃ y ∈ ⁅C, C⁆, y⁻¹ * c ∈ K) (hK : ∀ k ∈ K, ∀ c ∈ C, c * k = k * c) :
     ⁅⁅C, C⁆, ⁅C, C⁆⁆ = ⁅C, C⁆ := by
@@ -61,7 +52,7 @@ theorem commutator_commutator_eq {C K : Subgroup H}
     (hK _ hk₁ _ (C.mul_mem (hYC hy₂) hk₂C)).symm
   have a2 : (y₂⁻¹ * c₂) * y₁ = y₁ * (y₂⁻¹ * c₂) := (hK _ hk₂ _ (hYC hy₁)).symm
   have key : ⁅c₁, c₂⁆ = ⁅y₁, y₂⁆ := by
-    rw [e₁, e₂, comm_mul_right_eq a1, comm_mul_right_eq' a2]
+    rw [e₁, e₂, commutator_mul_left_of_commute a1, commutator_mul_right_of_commute a2]
   rw [key]
   exact Subgroup.commutator_mem_commutator hy₁ hy₂
 
@@ -160,11 +151,6 @@ theorem eq_one_of_transfer [Finite H] {Y P : Subgroup H} (hY : ⁅Y, Y⁆ = Y) (
     Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hodd)
   exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp (hcop.gcd_eq_one ▸ Nat.dvd_gcd hd2 hd1))
 
-theorem exists_odd_pow [Finite H] (h₀ : H) : ∃ a : ℕ, Odd (orderOf (h₀ ^ (2 ^ a))) := by
-  obtain ⟨a, m, hm, he⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos h₀).ne'
-  refine ⟨a, Odd.of_dvd_nat hm (orderOf_dvd_of_pow_eq_one ?_)⟩
-  rw [← pow_mul, ← he, pow_orderOf_eq_one]
-
 theorem split_abstract [Finite H] {S : Type*} [Group S] [Finite S]
     (R₀ : Subgroup H) [R₀.Normal] (θ : H →* S) (hθ : Function.Surjective θ) (hker : θ.ker = R₀)
     (hperf : commutator S = ⊤) (hcover : Subgroup.centralizer (R₀ : Set H) ⊔ R₀ = ⊤)
@@ -204,7 +190,7 @@ theorem split_abstract [Finite H] {S : Type*} [Group S] [Finite S]
     rw [this]
     exact Subgroup.mul_mem_sup hy hr
   obtain ⟨h₀, hh₀Y, hh₀⟩ := hlift d
-  obtain ⟨a, ha⟩ := exists_odd_pow h₀
+  obtain ⟨a, ha⟩ := AGLEmbeddingD2.GN.exists_pow_two_odd h₀
   set h := h₀ ^ (2 ^ a) with hhdef
   have hhY : h ∈ Y := Y.pow_mem hh₀Y _
   set U := L.map θ with hUdef
@@ -307,11 +293,6 @@ theorem dElt_pow (z : Fˣ) (n : ℕ) : dElt z ^ n = dElt (z ^ n) := by
   | zero => rw [pow_zero, pow_zero, dElt_one']
   | succ n ih => rw [pow_succ, ih, ← dElt_mul', ← pow_succ]
 
-theorem uElt_injective : Function.Injective (uElt (F := F)) := by
-  intro s t h
-  have := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F) 0 1) h
-  simpa [uElt] using this
-
 theorem dElt_conj (z : Fˣ) (t : F) : dElt z * uElt t * (dElt z)⁻¹ = uElt ((z : F) * z * t) := by
   rw [dElt_mul_uElt, mul_assoc, mul_inv_cancel, mul_one]
 
@@ -365,7 +346,7 @@ theorem exists_torus [Fintype F] [CharP F 2] (hF : 4 ≤ Fintype.card F) (U : Su
       have := congrArg (fun g => x⁻¹ * g * x) hfix
       simpa [mul_assoc] using this
     have h2 : (w * w - 1) * t = 0 := by
-      have := uElt_injective h1
+      have := QuasithinUnique.Setup.SL2Modules.uElt_injective h1
       linear_combination this
     have ht : t = 0 := (mul_eq_zero.mp h2).resolve_left (sub_ne_zero.mpr hww)
     rw [ht, CFSG.QuasithinUnique.Setup.SL2Modules.uElt_zero, mul_one, mul_inv_cancel]
@@ -391,16 +372,6 @@ end Torus
 section ProdSimple
 
 variable {S : Type} [Group S]
-
-theorem eq_one_of_central [IsSimpleGroup S] (hS : ∃ a b : S, a * b ≠ b * a) {s : S}
-    (hs : ∀ u : S, s * u = u * s) : s = 1 := by
-  have hmem : s ∈ Subgroup.center S := Subgroup.mem_center_iff.mpr fun u => (hs u).symm
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · rw [h] at hmem; exact hmem
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hS
-    have ha : a ∈ Subgroup.center S := h ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
 
 theorem normal_prod_cases [IsSimpleGroup S] (hS : ∃ a b : S, a * b ≠ b * a)
     (N : Subgroup (S × S)) [N.Normal] (hbot : N ≠ ⊥) (htop : N ≠ ⊤) :
@@ -550,15 +521,6 @@ theorem card_le_of_isPGroup_statedSL {K : Type} [Field K] [Finite K] [CharP K 2]
     rw [hq]; exact dvd_pow_self 2 m.ne_zero
   exact HS9.le_of_two_pow_dvd_mul_sq_sub_one h2 Nat.card_pos hdvd
 
-theorem comm_of_mul_self {X : Type*} [Group X] {L : Subgroup X} (h : ∀ a ∈ L, a * a = 1) :
-    ∀ a ∈ L, ∀ b ∈ L, a * b = b * a := by
-  intro a ha b hb
-  have hab := h _ (L.mul_mem ha hb)
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_left (h a ha)
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_left (h b hb)
-  calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_left hab).symm
-    _ = b * a := by rw [mul_inv_rev, ha', hb']
-
 theorem factor (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec9Hyp hc n t) {x : G}
     (hxL : x ∈ LB M Q B) (hxN : x ∉ hc.CN t) (hlt : Sec9R0 hc t x < Rt M (LB M Q B) t) :
     ∃ (K : Type) (_ : Field K) (_ : Finite K) (_ : CharP K 2), Nat.card K = Nat.card Z ∧
@@ -568,9 +530,9 @@ theorem factor (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec9Hyp hc n t) {x : G
   obtain ⟨K, fK, finK, hch, hK, ψ, hψs, hψk⟩ := HS9.exists_psi91 hs
   have h4 : 4 ≤ Nat.card K := by rw [hK]; exact hc.hyp.q4
   have : IsSimpleGroup ↥(StatedSL 2 K) :=
-    CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_two_charTwo h4
+    Quasithin.H13.Ch4.CentK.isSimpleGroup_statedSL2_S3 h4
   have hnonab : ∃ a b : ↥(StatedSL 2 K), a * b ≠ b * a :=
-    sec9_nonabelian_of_commutator_eq_top
+    simpleFactors_exists_noncomm
       (statedSL_quasisimple_of_card 2 K le_rfl h4).1.commutator_eq_top
   have ht : t ∈ LB M Q B := hs.toSec5.mem
   have hxR : x ∈ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) ht hxL
@@ -702,7 +664,7 @@ theorem split_of_elem (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
   have hQR : Q ≤ R := hc.Q_le_Rt ht
   have hQR₀ : Q ≤ R₀ := Q_le_Sec9R0 hc ht x
   have hR₀R : R₀ ≤ R := Sec9R0_le_Rt hc hxR
-  have hQN : Q ≤ N := sec9_Q_le_CN hc ht
+  have hQN : Q ≤ N := endgO_Q_le_CN hc ht
   have hNR : N ≤ R := sec9_CN_le_Rt hc t
   have hRM : R ≤ M := hc.Rt_le_M t
   have hLR : LB M Q B ≤ R := le_Rt (M := M) (LB M Q B) ht
@@ -711,9 +673,9 @@ theorem split_of_elem (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
   have h4 : 4 ≤ Nat.card K := by rw [hK]; exact hc.hyp.q4
   have hqpos : 0 < Nat.card K := Nat.card_pos
   have hsimp : IsSimpleGroup ↥(StatedSL 2 K) :=
-    CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_two_charTwo h4
+    Quasithin.H13.Ch4.CentK.isSimpleGroup_statedSL2_S3 h4
   have hnonab : ∃ a b : ↥(StatedSL 2 K), a * b ≠ b * a :=
-    sec9_nonabelian_of_commutator_eq_top
+    simpleFactors_exists_noncomm
       (statedSL_quasisimple_of_card 2 K le_rfl h4).1.commutator_eq_top
   have hQn : (Q.subgroupOf R).Normal := ⟨fun a ha g => by
     rw [Subgroup.mem_subgroupOf] at ha ⊢
@@ -768,7 +730,7 @@ theorem split_of_elem (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
     (CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card K h4).commutator_eq_top
   have hcen1 : ∀ g : ↥R, π g ∈ Subgroup.centralizer (Rb₀ : Set _) → (ψ g).1 = 1 := by
     intro g hg
-    refine Split92.eq_one_of_central hnonab fun u => ?_
+    refine eq_one_of_forall_commute_of_simple hnonab fun u => ?_
     obtain ⟨r, hr⟩ := hψs (u, 1)
     have hrR₀ : π r ∈ Rb₀ := (hmemRb₀ r).mpr ((hψR₀ r).mpr (by rw [hr]))
     have h1 := Subgroup.mem_centralizer_iff.mp hg (π r) hrR₀
@@ -822,7 +784,7 @@ theorem split_of_elem (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
     exact ⟨g, hker, rfl⟩
   set Lb := ((LB M Q B).subgroupOf R).map π with hLb
   have hLcomm : ∀ a ∈ Lb, ∀ b ∈ Lb, a * b = b * a := by
-    refine comm_of_mul_self fun a ha => ?_
+    refine comm_of_sq_one fun a ha => ?_
     obtain ⟨l, hl, rfl⟩ := ha
     rw [← map_mul, hπone]
     have := hc.sq_mem_Q_of_mem_LB (Subgroup.mem_subgroupOf.mp hl)

@@ -46,14 +46,14 @@ theorem seitzSimpleStmt_of_psu_three_three {S : Type} [Group S] [Finite S]
   have hScard : Nat.card S = 6048 :=
     CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_three h
   have hSsimple : IsSimpleGroup S :=
-    CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel h
+    OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple h
   have hOut : Nat.card (Outer S) = 2 :=
     CFSG.AGLEmbedding.card_outer_eq_two_of_model_psu_three_three h
   have hOutdvd : Nat.card (Outer S) ∣ 2 := by rw [hOut]
   have hZ : Subgroup.center S = ⊥ :=
     center_eq_bot_of_simple_nonprime hScard (by norm_num)
   have hinj : Function.Injective (MulAut.conj : S →* MulAut S) :=
-    conj_injective_of_center_eq_bot hZ
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ
   refine seitzSimpleStmt_of_vacuous hSsimple ?_ ?_
   · rw [hScard]
     norm_num

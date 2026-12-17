@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiCoordsAut
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiStartBasic
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -14,37 +16,12 @@ section General
 
 variable {G : Type*} [Group G]
 
-theorem mem_normalizer_sup {H K : Subgroup G} {g : G} (hH : g ∈ normalizer (H : Set G))
-    (hK : g ∈ normalizer (K : Set G)) : g ∈ normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  have key : ∀ g' ∈ normalizer (H : Set G) ⊓ normalizer (K : Set G), ∀ x ∈ H ⊔ K,
-      g' * x * g'⁻¹ ∈ H ⊔ K := by
-    intro g' hg' x hx
-    have hle : H ⊔ K ≤ (H ⊔ K).comap (MulAut.conj g').toMonoidHom := by
-      refine sup_le (fun y hy => mem_comap.mpr ?_) (fun y hy => mem_comap.mpr ?_)
-      · have h1 : g' * y * g'⁻¹ ∈ H := (mem_normalizer_iff.mp (mem_inf.mp hg').1 y).mp hy
-        simpa [MulAut.conj_apply] using (le_sup_left : H ≤ H ⊔ K) h1
-      · have h1 : g' * y * g'⁻¹ ∈ K := (mem_normalizer_iff.mp (mem_inf.mp hg').2 y).mp hy
-        simpa [MulAut.conj_apply] using (le_sup_right : K ≤ H ⊔ K) h1
-    simpa [MulAut.conj_apply] using hle hx
-  have hg : g ∈ normalizer (H : Set G) ⊓ normalizer (K : Set G) := mem_inf.mpr ⟨hH, hK⟩
-  refine mem_normalizer_iff.mpr fun x => ⟨key g hg x, fun hx => ?_⟩
-  have h1 := key g⁻¹ (inv_mem hg) _ hx
-  simpa [mul_assoc] using h1
-
 theorem card_le_of_isPGroup_of_le [Finite G] {p : ℕ} [Fact p.Prime] {P H : Subgroup G}
     (hP : IsPGroup p P) (hPH : P ≤ H) : Nat.card P ≤ p ^ (Nat.card H).factorization p := by
   have hP' : IsPGroup p (P.subgroupOf H) := hP.of_equiv (subgroupOfEquivOfLe hPH).symm
   obtain ⟨Q, hQ⟩ := hP'.exists_le_sylow
   rw [← Nat.card_congr (subgroupOfEquivOfLe hPH).toEquiv, ← Sylow.card_eq_multiplicity Q]
   exact Subgroup.card_le_of_le hQ
-
-theorem mem_map_conj_inv_iff {T : Subgroup G} {g y : G} :
-    y ∈ T.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * y * g⁻¹ ∈ T := by
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    simpa [mul_assoc] using hz
-  · intro hy
-    exact ⟨g * y * g⁻¹, hy, by simp [mul_assoc]⟩
 
 theorem exists_conj_eq_of_card_le [Finite G] {t g : G} {T P : Subgroup G}
     (hT : T ≤ centralizer ({t} : Set G))
@@ -57,7 +34,7 @@ theorem exists_conj_eq_of_card_le [Finite G] {t g : G} {T P : Subgroup G}
       Nat.card (centralizer ({t} : Set G)) := card_centralizer_inv_mul_mul t g
   have hT'H : T.map (MulAut.conj g⁻¹).toMonoidHom ≤ centralizer ({g⁻¹ * t * g} : Set G) := by
     intro y hy
-    have h1 := hT (mem_map_conj_inv_iff.mp hy)
+    have h1 := hT (mem_conjMap.mp hy)
     rw [← conj_mem_centralizer_conj_iff t g] at h1
     rwa [show g⁻¹ * (g * y * g⁻¹) * g = y by group] at h1
   have hcT' : Nat.card (T.map (MulAut.conj g⁻¹).toMonoidHom) = Nat.card T :=
@@ -73,7 +50,7 @@ theorem exists_conj_eq_of_card_le [Finite G] {t g : G} {T P : Subgroup G}
   · have hcs : c * (g⁻¹ * t * g) = g⁻¹ * t * g * c := mem_centralizer_singleton_iff.mp hcC
     calc (g * c⁻¹)⁻¹ * t * (g * c⁻¹) = c * (g⁻¹ * t * g) * c⁻¹ := by group
       _ = g⁻¹ * t * g := by rw [hcs, mul_inv_cancel_right]
-  · rw [hc y, mem_map_conj_inv_iff]
+  · rw [hc y, mem_conjMap]
     constructor <;> intro hy <;> simpa [mul_assoc] using hy
 
 theorem exists_mem_normalizer_inv_mul_mem_of_isSylowOf [Finite G] {p : ℕ} [Fact p.Prime]
@@ -110,7 +87,7 @@ theorem exists_mem_normalizer_inv_mul_mem_of_isSylowOf [Finite G] {p : ℕ} [Fac
     exact h1
   have hRkC : R.map (MulAut.conj k⁻¹).toMonoidHom ≤ C := by
     intro y hy
-    have hy' : k * y * k⁻¹ ∈ R := mem_map_conj_inv_iff.mp hy
+    have hy' : k * y * k⁻¹ ∈ R := mem_conjMap.mp hy
     have hyr : y = k⁻¹ * (k * y * k⁻¹) * k := by group
     refine ⟨?_, ?_⟩
     · rw [hyr]
@@ -128,7 +105,7 @@ theorem exists_mem_normalizer_inv_mul_mem_of_isSylowOf [Finite G] {p : ℕ} [Fac
   obtain ⟨-, hcN⟩ := hcC
   refine ⟨k * c, mem_normalizer_iff''.mpr fun w => ?_, ?_⟩
   · have h1 := hc (k⁻¹ * w * k)
-    rw [mem_map_conj_inv_iff, show k * (k⁻¹ * w * k) * k⁻¹ = w by group] at h1
+    rw [mem_conjMap, show k * (k⁻¹ * w * k) * k⁻¹ = w by group] at h1
     rw [h1]
     constructor <;> intro hw <;> simpa [mul_assoc] using hw
   · have e : (k * c)⁻¹ * t * (k * c) = c⁻¹ * (k⁻¹ * t * k) * c := by group

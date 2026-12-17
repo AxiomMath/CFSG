@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneLinearAssemblyLift
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneFinkelsteinNonabelian
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -40,7 +41,7 @@ theorem le_card_inf_centralizer (h : LinearPushChain t d T A f m C) (hf : 2 ≤ 
     {w : G} (hw : w ∈ C (m + 1)) :
     2 ^ (f * (m + 1)) ≤ 2 ^ f * Nat.card (C (m + 1) ⊓ centralizer ({w} : Set G) : Subgroup G) := by
   set I : Set G := (fun a => a * w) '' (A : Set G) with hI
-  have hcount := card_le_mul_card_inf_centralizer_of_conj_mem (C (m + 1)) w I (fun s hs =>
+  have hcount := card_le_card_mul_of_conj (C (m + 1)) w I (fun s hs =>
     ⟨s * w * s⁻¹ * w⁻¹, h.commutator_mem_base hf htt hdfix s hs w hw, by group⟩)
   have hIc : Nat.card I ≤ 2 ^ f := by
     rw [Nat.card_coe_set_eq]

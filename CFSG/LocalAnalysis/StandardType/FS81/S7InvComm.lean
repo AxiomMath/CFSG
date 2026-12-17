@@ -2,12 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.RootE8Defs
 public import Certificates.Certificate3951
-public import Certificates.Certificate8064
 import CFSG.LocalAnalysis.StandardType.FS81.S7R120
 import CFSG.LocalAnalysis.StandardType.FS81.S7AutAt
 import CFSG.LocalAnalysis.StandardType.FS81.S7ModelIdent
 import CFSG.LocalAnalysis.StandardType.FS81.RootD6ModelDefs
 import CFSG.LocalAnalysis.StandardType.FS81.Realized
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -23,7 +23,7 @@ private theorem e8InvCommAt_of
     ∀ s ∈ Y, orderOf s = 2 → ∃ y ∈ Y, Commute s (y * b * y⁻¹) := by
   intro s hs hs2
   obtain ⟨ι, hι, hιrange⟩ := exists_injective_hom_range_eq_of_isEm_eight hEm
-  have hK : Nat.card (GaloisField 2 1) = 2 := natCard_galoisField_two_one
+  have hK : Nat.card (GaloisField 2 1) = 2 := card_galoisField_two_one
   have h120' : (normalizerLines ι.range E b).ncard = 120 := by
     rw [hιrange]; exact h120
   have hEY' : E ≤ ι.range := by rwa [hιrange]

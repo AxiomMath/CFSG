@@ -438,11 +438,6 @@ theorem card_submodule_line (p : ℙ k (Fin 2 → k)) :
     Nat.card p.submodule = Nat.card k := by
   rw [Module.natCard_eq_pow_finrank (K := k), p.finrank_submodule, pow_one]
 
-omit [Field k] in
-theorem card_fin_two_pi : Nat.card (Fin 2 → k) = Nat.card k ^ 2 := by
-  rw [Nat.card_pi]
-  simp [Finset.prod_const, sq]
-
 
 theorem pt0_ne_pt1 : (pt0 : ℙ k (Fin 2 → k)) ≠ pt1 := by
   intro h01
@@ -477,3 +472,53 @@ theorem submodule_inf_eq_bot {p m : ℙ k (Fin 2 → k)} (h : p ≠ m) {w : Fin 
 end SL2
 
 end CFSG.QuasithinUnique.Setup.Campbell
+
+end
+
+namespace CFSG.StandardType.ClassicalPosition
+
+public theorem bmdual_eq_scalar_of_commute_sl (r f : ℕ)
+    {M : Matrix (Fin r) (Fin r) (GaloisField 2 f)}
+    (h : ∀ g : Matrix.SpecialLinearGroup (Fin r) (GaloisField 2 f),
+      (g : Matrix (Fin r) (Fin r) (GaloisField 2 f)) * M =
+        M * (g : Matrix (Fin r) (Fin r) (GaloisField 2 f))) :
+    ∃ l : GaloisField 2 f, M = l • (1 : Matrix (Fin r) (Fin r) (GaloisField 2 f)) := by
+  have hs : M ∈ Set.range (Matrix.scalar (Fin r) :
+      GaloisField 2 f → Matrix (Fin r) (Fin r) (GaloisField 2 f)) := by
+    refine Matrix.mem_range_scalar_of_commute_single (fun i j hij => ?_)
+    have h1 := h (Matrix.SpecialLinearGroup.transvection hij 1)
+    rw [CFSG.LinearGroups.coe_transvection hij 1, add_mul, mul_add, one_mul, mul_one] at h1
+    exact (add_right_injective _ h1 : _)
+  obtain ⟨l, hl⟩ := hs
+  refine ⟨l, ?_⟩
+  rw [← hl]
+  ext i j
+  by_cases hij : i = j <;> simp [Matrix.scalar_apply, hij]
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.StandardType.ClassicalPosition
+
+public theorem bmdual_eq_zero_of_transpose_mul_eq_rect
+    {r r' : ℕ} (f : ℕ) (hr : 2 ≤ r)
+    {B : Matrix (Fin r) (Fin r') (GaloisField 2 f)}
+    (h : ∀ g : Matrix.SpecialLinearGroup (Fin r) (GaloisField 2 f),
+      Matrix.transpose (g : Matrix (Fin r) (Fin r) (GaloisField 2 f)) * B = B) :
+    B = 0 := by
+  ext i l
+  have : 1 < Fintype.card (Fin r) := by rw [Fintype.card_fin]; omega
+  obtain ⟨j, hji⟩ : ∃ j : Fin r, j ≠ i := Fintype.exists_ne_of_one_lt_card this i
+  have hij : i ≠ j := hji.symm
+  let E : Matrix (Fin r) (Fin r) (GaloisField 2 f) := Matrix.single j i 1
+  have h1 := congrFun (congrFun (h (Matrix.SpecialLinearGroup.transvection hij 1)) j) l
+  rw [CFSG.LinearGroups.coe_transvection hij 1, Matrix.transpose_add, Matrix.transpose_one,
+    Matrix.transpose_single] at h1
+  have h1' : B j l + (E * B) j l = B j l := by
+    rw [Matrix.add_mul, Matrix.one_mul, Matrix.add_apply] at h1
+    simpa only [E] using h1
+  have hsingle : (E * B) j l = B i l := by
+    simp [E, Matrix.mul_apply, Matrix.single_apply]
+  rw [hsingle] at h1'
+  exact add_left_cancel (show B j l + B i l = B j l + 0 by simpa using h1')
+
+end CFSG.StandardType.ClassicalPosition

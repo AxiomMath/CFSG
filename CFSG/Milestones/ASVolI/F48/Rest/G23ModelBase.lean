@@ -4,11 +4,9 @@ module
 public import CFSG.Milestones.ASVolI.F48.Rest.G23FactsBase
 public import CFSG.RankThree.PartTwo.Census.Carrier.G2Three
 public import CFSG.Quasithin.H13.ModelsG2
-public import Certificates.Certificate7760
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.CharacterTheory.Semidihedral.Local.FourQuaternionAutomorphisms
-public import CFSG.ClassicalGroups
 public import CFSG.GH74.Statements
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpExclusion
@@ -28,7 +26,6 @@ public import CFSG.Milestones.ASVolI.F48.Rest.G23Pres
 public import CFSG.Milestones.ASVolI.F48.Rest.Perm
 public import CFSG.Milestones.ASVolI.F48.Small.Base
 public import CFSG.Milestones.ASVolI.F4Native
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.Recognition.CertTwoLocalPair
@@ -41,6 +38,11 @@ public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsModF4
 public import CFSG.RankThree.PartOne.KC.EvenSymplecticFourRootAxisNormalizers
 public import CFSG.Sporadic.Schreier.J4SSylow
 public import Certificates.Kernel.J4Count.FixCE
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import Certificates.Kernel.G23F48.Restate
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 @[expose] public section
 
@@ -128,21 +130,13 @@ def burnsideF48t_dv (v : Array ℕ) : Fin 14 → ZMod 3 :=
 def burnsideF48t_dm (A : Array ℕ) : Matrix (Fin 14) (Fin 14) (ZMod 3) :=
   Matrix.of fun i j => ((A[14 * (i : ℕ) + j]! : ℕ) : ZMod 3)
 
-theorem burnsideF48t_list_sum_range {M : Type*} [AddCommMonoid M] (f : ℕ → M) (n : ℕ) :
-    ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.map_append, List.sum_append, Finset.sum_range_succ, ih]
-    simp
-
 theorem burnsideF48t_dv_mulVec (A v : Array ℕ) :
     burnsideF48t_dv (burnsideF48t_g23MulVec A v) = burnsideF48t_dm A *ᵥ burnsideF48t_dv v := by
   funext i
   simp only [burnsideF48t_dv, burnsideF48t_g23MulVec, burnsideF48t_dm, Matrix.mulVec, dotProduct,
     Matrix.of_apply]
   rw [getElem!_ofFn_nat _ i.2, ZMod.natCast_mod, burnsideF48t_g23Dot, Nat.cast_list_sum,
-    List.map_map, burnsideF48t_list_sum_range, ← Fin.sum_univ_eq_sum_range]
+    List.map_map, sum_map_range, ← Fin.sum_univ_eq_sum_range]
   refine Finset.sum_congr rfl fun k _ => ?_
   simp only [Function.comp_apply, Nat.cast_mul]
 
@@ -292,15 +286,10 @@ theorem burnsideF48t_g23_ptsGen {k : ℕ} (hk : k < 4) (i : Fin 728) :
     (burnsideF48t_g23Pts ())[((burnsideF48t_g23γ k i : Fin 728) : ℕ)]! =
       burnsideF48t_g23Norm
         (burnsideF48t_g23MulVec (burnsideF48t_g23Mats ())[k]! (burnsideF48t_g23Pts ())[(i : ℕ)]!) :=
-  Certificates.certificate7760.2.2.2 k hk i
+  KC.G23F48.facts7760.2.2.2 k hk i
 
 def burnsideF48t_g23vec (k : ℕ) : Fin 14 → ZMod 3 :=
   burnsideF48t_dv (burnsideF48t_g23Pts ())[k]!
-
-theorem burnsideF48t_cast_three_inj {a b : ℕ} (ha : a < 3) (hb : b < 3)
-    (h : (a : ZMod 3) = (b : ZMod 3)) : a = b := by
-  have := congrArg ZMod.val h
-  rwa [ZMod.val_cast_of_lt ha, ZMod.val_cast_of_lt hb] at this
 
 def burnsideF48t_g23Pt (k : Fin 728) : Set (Fin 14 → ZMod 3) :=
   {burnsideF48t_g23vec k, (2 : ZMod 3) • burnsideF48t_g23vec k}

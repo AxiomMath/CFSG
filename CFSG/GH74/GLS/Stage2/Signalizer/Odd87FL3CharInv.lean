@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.KGroups.L3EpsBlockLin
 public import CFSG.GH74.KGroups.L3EpsWreath
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -52,31 +53,6 @@ theorem dNeg_mulVec (v : Fin 3 → F) :
     ((dNeg : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) *ᵥ v = ![-v 0, -v 1, v 2] := by
   funext i
   fin_cases i <;> simp [coe_dNeg, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
-
-theorem exists_sl2_mulVec {u x : Fin 2 → F} (hu : u ≠ 0) (hx : x ≠ 0) :
-    ∃ A : SL(2, F), (A : Matrix (Fin 2) (Fin 2) F) *ᵥ u = x := by
-  have hcop : ∀ w : Fin 2 → F, w ≠ 0 → IsCoprime (w 0) (w 1) := by
-    intro w hw
-    by_cases h0 : w 0 = 0
-    · have h1 : w 1 ≠ 0 := fun h1 => hw (by ext i; fin_cases i <;> simp [h0, h1])
-      exact ⟨0, (w 1)⁻¹, by simp [h1]⟩
-    · exact ⟨(w 0)⁻¹, 0, by simp [h0]⟩
-  obtain ⟨gu, hgu0, hgu1⟩ := (hcop u hu).exists_SL2_col 0
-  obtain ⟨gx, hgx0, hgx1⟩ := (hcop x hx).exists_SL2_col 0
-  have hu' : (gu : Matrix (Fin 2) (Fin 2) F) *ᵥ ![1, 0] = u := by
-    ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, hgu0, hgu1]
-  have hx' : (gx : Matrix (Fin 2) (Fin 2) F) *ᵥ ![1, 0] = x := by
-    ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, hgx0, hgx1]
-  have h1 : ((gu⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) *ᵥ u = ![1, 0] := by
-    rw [← hu', Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
-      Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
-  refine ⟨gx * gu⁻¹, ?_⟩
-  rw [Matrix.SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec, h1, hx']
-
-theorem exists_sl2_vecMul {u x : Fin 2 → F} (hu : u ≠ 0) (hx : x ≠ 0) :
-    ∃ A : SL(2, F), u ᵥ* (A : Matrix (Fin 2) (Fin 2) F) = x := by
-  obtain ⟨B, hB⟩ := exists_sl2_mulVec hu hx
-  exact ⟨B.transpose, by rw [Matrix.SpecialLinearGroup.coe_transpose, Matrix.vecMul_transpose, hB]⟩
 
 theorem invariant_subspace_cases (h2 : (2 : F) ≠ 0) (W : Submodule F (Fin 3 → F))
     (hW : ∀ g ∈ CenD F, ∀ v ∈ W, (g : Matrix (Fin 3) (Fin 3) F) *ᵥ v ∈ W) :
@@ -131,7 +107,7 @@ theorem invariant_subspace_cases (h2 : (2 : F) ≠ 0) (W : Submodule F (Fin 3 �
       · simpa using congrFun h 0
       · simpa using congrFun h 1
       · simpa using hx
-    obtain ⟨A, hA⟩ := exists_sl2_mulVec hu' hx'
+    obtain ⟨A, hA⟩ := exists_sl2_mulVec_eq hu' hx'
     have hbu : ((bSL A : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) *ᵥ u = x := by
       have h0 := congrFun hA 0
       have h1 := congrFun hA 1

@@ -64,7 +64,7 @@ theorem dvd_card_outer_of_not_mem [Finite X] {S : Subgroup X} [S.Normal]
     rcases (Nat.dvd_prime hp).mp h2 with h | h
     · exact absurd (orderOf_eq_one_iff.mp h) h1
     · exact h
-  have : Finite (Outer ↥S) := A318P.finite_outer _
+  have : Finite (Outer ↥S) := LocalAnalysis.UniquenessCase.UC22.uc22p22g_finite_outer _
   exact h3 ▸ orderOf_dvd_natCard (φ y)
 
 theorem le_of_odd_commutator [Finite X] {S R Q : Subgroup X} [S.Normal]
@@ -82,7 +82,7 @@ theorem le_of_odd_commutator [Finite X] {S R Q : Subgroup X} [S.Normal]
       _ ≤ commutator (Outer ↥S) := by
         rw [commutator_def]
         exact Subgroup.commutator_mono le_top le_top
-  have : Finite (Outer ↥S) := A318P.finite_outer _
+  have : Finite (Outer ↥S) := LocalAnalysis.UniquenessCase.UC22.uc22p22g_finite_outer _
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (hR.map φ)
   have h3 : Nat.card ↥(R.map φ) ∣ Nat.card ↥(commutator (Outer ↥S)) := Subgroup.card_dvd_of_le h1
   rw [hk] at h3

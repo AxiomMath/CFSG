@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.CFSGNative.ExcCensus.Core
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExcRawInternal
+import CFSG.Init.Data.Nat.Fold
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -150,28 +152,8 @@ theorem mem_ofMask_land {n n' : ℕ} {t : Root m} :
     t ∈ ofMask m (n &&& n') ↔ t ∈ ofMask m n ∧ t ∈ ofMask m n' := by
   simp
 
-private theorem card_filter_univ_fin (r : ℕ) (p : ℕ → Bool) :
-    (Finset.univ.filter (fun t : Fin r => p t = true)).card = (List.range r).countP p := by
-  have hcard : ∀ n : ℕ, (Finset.univ.filter (fun t : Fin n => p t = true)).card
-      = ∑ t : Fin n, (if p t then 1 else 0 : ℕ) := by
-    intro n
-    rw [Finset.card_filter]
-  induction r with
-  | zero => simp
-  | succ r ih =>
-    calc (Finset.univ.filter (fun t : Fin (r + 1) => p t = true)).card
-        = ∑ t : Fin (r + 1), (if p t then 1 else 0 : ℕ) := hcard (r + 1)
-      _ = (∑ t : Fin r, (if p t then 1 else 0 : ℕ)) + (if p r then 1 else 0 : ℕ) := by
-          rw [Fin.sum_univ_castSucc]
-          simp
-      _ = (Finset.univ.filter (fun t : Fin r => p t = true)).card + (if p r then 1 else 0 : ℕ) := by
-          rw [hcard r]
-      _ = (List.range r).countP p + (if p r then 1 else 0 : ℕ) := by rw [ih]
-      _ = (List.range (r + 1)).countP p := by
-          rw [List.range_succ, List.countP_append, List.countP_singleton]
-
 theorem card_ofMask (m : Fin 6) (n : ℕ) : (ofMask m n).card = Chk.cardN (nroots m) n :=
-  card_filter_univ_fin (nroots m) (fun t => n.testBit t)
+  card_filter_fin (nroots m) (fun t => n.testBit t)
 
 theorem vanish_span_pair {v y : V m} {t : Root m} :
     Vanish m (Submodule.span (ZMod 3) {v, y}) t ↔ root m t v = 0 ∧ root m t y = 0 := by
@@ -185,19 +167,6 @@ theorem vanish_span_pair {v y : V m} {t : Root m} :
 theorem mem_iff_vanish_of_occurs {U : Submodule (ZMod 3) (V m)} {c : Finset (Root m)}
     (hc : occurs m U c) (hcent : cent m c = U) (t : Root m) : t ∈ c ↔ Vanish m U t :=
   ⟨hc.2.1 t, mem_of_occurs_of_cent_eq hc hcent⟩
-
-theorem nat_all_iff {n : ℕ} {f : (i : ℕ) → i < n → Bool} :
-    Nat.all n f = true ↔ ∀ i (h : i < n), f i h = true := by
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h i hi
-    exact h ⟨i, hi⟩ (List.mem_finRange _)
-  · intro h x _
-    exact h x.val x.isLt
-
-theorem int_emod_three_eq_zero_iff (z : ℤ) : z % 3 = 0 ↔ (z : ZMod 3) = 0 := by
-  rw [← Int.dvd_iff_emod_eq_zero, ZMod.intCast_zmod_eq_zero_iff_dvd]
-  norm_num
 
 theorem maskN_testBit (r : ℕ) (p : ℕ → Bool) (j : ℕ) :
     (Chk.maskN r p).testBit j = true ↔ j < r ∧ p j = true := by
@@ -313,7 +282,7 @@ theorem evA_cast (hT : Chk.tabsOK m T = true) (t : ℕ) (ht : t < nroots m) (c :
 
 private theorem evA_zero_iff (hT : Chk.tabsOK m T = true) (t : ℕ) (ht : t < nroots m) (c : ℕ) :
     Chk.evA T (dim m) t c = 0 ↔ root m ⟨t, ht⟩ (vec m c) = 0 := by
-  rw [Chk.evA, int_emod_three_eq_zero_iff, evA_cast hT t ht c]
+  rw [Chk.evA, RootFacts.int_emod_three_eq_zero_iff, evA_cast hT t ht c]
 
 theorem tabsOK_zm (hT : Chk.tabsOK m T = true) {c : ℕ} (hc : c < 3 ^ dim m) (t : ℕ) :
     (T.zm[c]!).testBit t = true ↔ ∃ h : t < nroots m, root m ⟨t, h⟩ (vec m c) = 0 := by
@@ -342,7 +311,7 @@ private theorem rtEq_f_zmod {T : Chk.Tabs} {d t' u t : ℕ} {ε : ℤ}
   have h1 : (((T.f[t']!)[k]! - ε * ((T.f[t]!)[k]! - ((T.pair[t]!)[u]!) * ((T.f[u]!)[k]!))) % 3
       == 0) = true := ((Bool.and_eq_true _ _).mp (nat_all_iff.mp h k hk)).1
   rw [beq_iff_eq] at h1
-  have h2 := (int_emod_three_eq_zero_iff _).mp h1
+  have h2 := (RootFacts.int_emod_three_eq_zero_iff _).mp h1
   push_cast at h2
   exact sub_eq_zero.mp h2
 
@@ -354,11 +323,11 @@ private theorem rtEq_h_zmod {T : Chk.Tabs} {d t' u t : ℕ} {ε : ℤ}
   have h1 : (((T.h[t']!)[k]! - ε * ((T.h[t]!)[k]! - ((T.pair[u]!)[t]!) * ((T.h[u]!)[k]!))) % 3
       == 0) := ((Bool.and_eq_true _ _).mp (nat_all_iff.mp h k hk)).2
   rw [beq_iff_eq] at h1
-  have h2 := (int_emod_three_eq_zero_iff _).mp h1
+  have h2 := (RootFacts.int_emod_three_eq_zero_iff _).mp h1
   push_cast at h2
   exact sub_eq_zero.mp h2
 
-private theorem sum_eps_sub_distrib {ι : Type*} [Fintype ι] (a b v : ι → ZMod 3) (ε p : ZMod 3) :
+public theorem sum_eps_sub_distrib {ι : Type*} [Fintype ι] (a b v : ι → ZMod 3) (ε p : ZMod 3) :
     (∑ k, (ε * (a k - p * b k)) * v k) = ε * ((∑ k, a k * v k) - p * ∑ k, b k * v k) := by
   have h1 : (∑ k, (ε * (a k - p * b k)) * v k)
       = ∑ k, (ε * (a k * v k) - (ε * p) * (b k * v k)) :=
@@ -375,11 +344,6 @@ private theorem sum_eps_sub_distrib {ι : Type*} [Fintype ι] (a b v : ι → ZM
 
 private theorem eps_mul_mul_self {ε x : ZMod 3} (h : ε * ε = 1) : ε * x * ε = x := by
   rw [mul_comm (ε * x) ε, ← mul_assoc, h, one_mul]
-
-theorem root_reflection (m : Fin 6) (t u : Root m) (v : V m) :
-    root m t (reflection m u v) = root m t v - (pairing m t u : ZMod 3) * root m u v := by
-  rw [reflection_apply, map_sub, map_smul, pairing_eq, smul_eq_mul,
-    mul_comm ((root m u) v) ((pairing m t u : ZMod 3))]
 
 theorem root_rt (hT : Chk.tabsOK m T = true) (u t t' : Root m) (ε : ℤ)
     (h : Chk.rtEq T (dim m) t'.val u.val t.val ε = true) (v : V m) :
@@ -444,3 +408,13 @@ end
 end CFSG.StandardType.GGQ2Frame.ExcRaw
 
 end
+
+namespace CFSG.StandardType.GGQ2Frame.ExcRaw
+variable {m : Fin 6}
+
+public theorem ofMask_or (a b : ℕ) :
+    ofMask m (a ||| b) = ofMask m a ∪ ofMask m b := by
+  ext t
+  simp [ofMask, Nat.testBit_or]
+
+end CFSG.StandardType.GGQ2Frame.ExcRaw

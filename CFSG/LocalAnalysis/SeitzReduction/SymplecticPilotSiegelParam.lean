@@ -42,7 +42,7 @@ theorem spFieldMap_mem_siegelLevi (ι : K →+* F) {x : StatedSp n K} (hx : x �
 theorem diagSp_mul_leviEmbedSL_mul_inv (s : Fin n → Fˣ) (A : SL(n, F)) :
     diagSp F n s * leviEmbedSL F n A * (diagSp F n s)⁻¹ =
       leviEmbedSL F n (CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation n F
-        (TauCeti.diagGL s) A) := by
+        (Matrix.GeneralLinearGroup.diagonal s) A) := by
   rw [leviEmbedSL, MonoidHom.comp_apply, MonoidHom.comp_apply, diagSp, MonoidHom.comp_apply,
     CFSG.ComponentClassification.CatalogueBHigherLinearAction.toGL_slConjugation, map_mul, map_mul,
     map_inv]
@@ -88,10 +88,6 @@ theorem siegelTorus_le_stringTorusSp (B : Finset (Fin n)) :
     siegelTorus K n ≤ stringTorusSp K B := by
   rintro _ ⟨s, rfl⟩
   exact ⟨fun _ => s, fun _ _ _ _ => rfl, rfl⟩
-
-theorem liftParam_id (t : Fin n → Kˣ) : liftParam (RingHom.id K) t = t := by
-  funext i
-  exact Units.ext rfl
 
 theorem perfectCore_siegelLevi_inf_centralizer_stringTorus [Finite F] (ι : K →+* F) {κ : Kˣ}
     (hκ : κ * κ ≠ 1) {B : Finset (Fin n)}

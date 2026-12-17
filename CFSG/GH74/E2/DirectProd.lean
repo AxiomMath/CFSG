@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.E2.Cl2Rank
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -51,7 +52,7 @@ theorem prodSupHom_bijective (A B : Subgroup G) (hcomm : ∀ a ∈ A, ∀ b ∈ 
       exact mul_left_cancel h3
     exact Prod.ext (Subtype.ext hp1) (Subtype.ext hp2)
   · rintro ⟨x, hx⟩
-    obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_commute hcomm).1 hx
+    obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm hcomm).1 hx
     exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
 
 @[expose] noncomputable def prodSupEquiv (A B : Subgroup G)

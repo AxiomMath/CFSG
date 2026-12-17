@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.NonToralCoreNorm
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest4
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 

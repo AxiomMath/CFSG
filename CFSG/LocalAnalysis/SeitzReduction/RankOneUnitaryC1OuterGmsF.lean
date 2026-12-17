@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmsOut
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -23,8 +26,8 @@ theorem sup_V_comm {W : Subgroup G} (hWT₁ : W ≤ szT₁ L T)
   have hL := hW.level
   have hWVN : W ≤ normalizer (V : Set G) := fun y hy => hL.muOne_T₁_le_normalizer hS (hWT₁ hy)
   intro a ha b hb
-  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := ncyc_exists_mul_of_mem_sup hWVN ha
-  obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := ncyc_exists_mul_of_mem_sup hWVN hb
+  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := gmh_exists_mul_of_mem_sup hWVN ha
+  obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := gmh_exists_mul_of_mem_sup hWVN hb
   have c1 : a₁ * b₂ = b₂ * a₁ := hL.muOne_T₁_comm hS (hWT₁ ha₁) hb₂
   have c2 : a₂ * b₁ = b₁ * a₂ := (hL.muOne_T₁_comm hS (hWT₁ hb₁) ha₂).symm
   have c3 : a₁ * b₁ = b₁ * a₁ := hWab a₁ ha₁ b₁ hb₁
@@ -55,14 +58,14 @@ theorem F_sq {c : G} (hc : c ∈ U₁ ⊓ centralizer ({t * w} : Set G)) : c ^ 2
   have hcE := hW.F_le hW'iff hc
   have hWVN : W' ≤ normalizer (V : Set G) := fun y hy =>
     hW.level.muOne_T₁_le_normalizer hW.step (hW'T₁ hy)
-  obtain ⟨a₁, ha₁, a₂, ha₂, hae⟩ := ncyc_exists_mul_of_mem_sup hWVN hcE
+  obtain ⟨a₁, ha₁, a₂, ha₂, hae⟩ := gmh_exists_mul_of_mem_sup hWVN hcE
   have hab := hW.sup_V_comm hW'T₁ hW'ab
   have hinv : (t * w) * c * (t * w)⁻¹ = c⁻¹ := by
     rw [← hae, show (t * w) * (a₁ * a₂) * (t * w)⁻¹ =
       ((t * w) * a₁ * (t * w)⁻¹) * ((t * w) * a₂ * (t * w)⁻¹) by group, hW'inv a₁ ha₁,
       hW.tw_inv ha₂, ← mul_inv_rev]
     congr 1
-    exact (hab _ (mem_sup_right ha₂) _ (mem_sup_left ha₁))
+    exact (hab _ (Subgroup.mem_sup_right ha₂) _ (Subgroup.mem_sup_left ha₁))
   have hcomm : c * (t * w) = (t * w) * c := mem_centralizer_singleton_iff.mp (mem_inf.mp hc).2
   have hcc : c = c⁻¹ := by
     rw [← hinv, ← hcomm, mul_inv_cancel_right]
@@ -93,7 +96,7 @@ theorem card_F : Nat.card (U₁ ⊓ centralizer ({t * w} : Set G) : Subgroup G) 
   have hEU₁ : E ≤ U₁ := sup_le (hW'T₁.trans hW.T₁_le_U₁) hVU₁
   have hFE : F ≤ E := hW.F_le hW'iff
   have hEcard : Nat.card E = (2 ^ f) ^ 3 := by
-    have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := V) (B := W') hWVN
     have hinf : V ⊓ W' = szA₁ (szT₁ L T) := le_antisymm
       (fun z hz => mem_szA₁.mpr ⟨hW'T₁ (mem_inf.mp hz).2,
@@ -105,12 +108,12 @@ theorem card_F : Nat.card (U₁ ⊓ centralizer ({t * w} : Set G) : Subgroup G) 
     ring
   have hinvE : ∀ c ∈ E, (t * w) * c * (t * w)⁻¹ = c⁻¹ := by
     intro c hc
-    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := ncyc_exists_mul_of_mem_sup hWVN hc
+    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := gmh_exists_mul_of_mem_sup hWVN hc
     rw [show (t * w) * (a₁ * a₂) * (t * w)⁻¹ =
       ((t * w) * a₁ * (t * w)⁻¹) * ((t * w) * a₂ * (t * w)⁻¹) by group, hW'inv a₁ ha₁,
       hW.tw_inv ha₂, ← mul_inv_rev]
     congr 1
-    exact hab _ (mem_sup_right ha₂) _ (mem_sup_left ha₁)
+    exact hab _ (Subgroup.mem_sup_right ha₂) _ (Subgroup.mem_sup_left ha₁)
   let φ : E →* E := MonoidHom.mk' (fun x => x ^ 2) (fun a b => by
     apply Subtype.ext
     simp only [Subgroup.coe_mul, SubgroupClass.coe_pow]
@@ -141,13 +144,13 @@ theorem card_F : Nat.card (U₁ ⊓ centralizer ({t * w} : Set G) : Subgroup G) 
       · rintro ⟨_, ⟨x, rfl⟩, rfl⟩
         change ((φ x : E) : G) ∈ _
         rw [hφ]
-        obtain ⟨a₁, ha₁, a₂, ha₂, hae⟩ := ncyc_exists_mul_of_mem_sup hWVN x.2
-        rw [← hae, (show Commute a₁ a₂ from hab _ (mem_sup_left ha₁) _ (mem_sup_right ha₂)).mul_pow]
+        obtain ⟨a₁, ha₁, a₂, ha₂, hae⟩ := gmh_exists_mul_of_mem_sup hWVN x.2
+        rw [← hae, (show Commute a₁ a₂ from hab _ (Subgroup.mem_sup_left ha₁) _ (Subgroup.mem_sup_right ha₂)).mul_pow]
         exact mul_mem (hsqT₁ a₁ (hW'T₁ ha₁)) (hL.muOne_sq_mem_szA₁_of_mem_V hS ha₂)
       · intro hz
         obtain ⟨y, hyW, hyy⟩ := hW'sq z hz
-        refine ⟨φ ⟨y, mem_sup_left hyW⟩, ⟨_, rfl⟩, ?_⟩
-        change ((φ ⟨y, mem_sup_left hyW⟩ : E) : G) = z
+        refine ⟨φ ⟨y, Subgroup.mem_sup_left hyW⟩, ⟨_, rfl⟩, ?_⟩
+        change ((φ ⟨y, Subgroup.mem_sup_left hyW⟩ : E) : G) = z
         rw [hφ, sq]
         exact hyy
     rw [← hA₁card, ← hmap, card_map_of_injective E.subtype_injective]
@@ -166,7 +169,7 @@ theorem not_conj_mem_F_sup (g : G) :
   set F := U₁ ⊓ centralizer ({t * w} : Set G) with hFdef
   set x := g * t * g⁻¹ with hxdef
   have htw2 : (t * w) * (t * w) = 1 := by rw [← sq]; exact hW.tw_sq
-  have htwF : t * w ∉ F := fun h' => hW.tw_not_mem (mem_sup_left
+  have htwF : t * w ∉ F := fun h' => hW.tw_not_mem (Subgroup.mem_sup_left
     (hW.level.muOne_mem_T₁_of_mem_T hS (mem_inf.mp h').1 hW.tw_mem))
   have htwN : t * w ∈ normalizer (F : Set G) :=
     mem_normalizer_of_forall_inv_mul_mul_mem fun e he => by
@@ -179,7 +182,7 @@ theorem not_conj_mem_F_sup (g : G) :
   set B := F ⊔ zpowers (t * w) with hBdef
   have hBmem : ∀ b ∈ B, ∃ e ∈ zpowers (t * w), ∃ c ∈ F, e * c = b := fun b hb => by
     rw [hBdef, sup_comm] at hb
-    exact ncyc_exists_mul_of_mem_sup (zpowers_le.mpr htwN) hb
+    exact gmh_exists_mul_of_mem_sup (zpowers_le.mpr htwN) hb
   have hcommF : ∀ e ∈ zpowers (t * w), ∀ c ∈ F, e * c = c * e := fun e he c hc =>
     (commute_of_mem_zpowers he (mem_centralizer_singleton_iff.mp (mem_inf.mp hc).2)).symm
   have hBab : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := by
@@ -201,7 +204,7 @@ theorem not_conj_mem_F_sup (g : G) :
     intro b hb
     obtain ⟨e, he, c, hc, rfl⟩ := hBmem b hb
     rw [(show Commute e c from hcommF e he c hc).mul_pow, hW.F_sq hc, mul_one]
-    rcases mem_zpowers_involution_eq_one_or_eq hW.tw_sq he with h1 | h1
+    rcases mem_zpowers_of_sq hW.tw_sq he with h1 | h1
     · rw [h1, one_pow]
     · rw [h1, hW.tw_sq]
   have hBcard : Nat.card B = 2 * (2 ^ f) ^ 2 := by
@@ -245,7 +248,7 @@ theorem conj_t_mem_of_commute_tw (g : G) (hxS : g * t * g⁻¹ ∈ U ⊔ T)
   have htv : t * (t * w) = (t * w) * t := by rw [mul_assoc t w t, hwt]
   have hwv : w * (t * w) = (t * w) * w := by rw [← mul_assoc, hwt]
   rcases hW.mem_cases hxS with h1 | h1 | h1 | ⟨n, h1⟩
-  · exact (hW.not_conj_mem_F_sup g (mem_sup_left (hcF x h1 hxv))).elim
+  · exact (hW.not_conj_mem_F_sup g (Subgroup.mem_sup_left (hcF x h1 hxv))).elim
   · left
     have hu2 : (x * t⁻¹ * t) ^ 2 = 1 := by rw [inv_mul_cancel_right]; exact hx2
     have huV : x * t⁻¹ ∈ V := hL.muOne_mem_V_of_sq_eq_one hS hc hW.mu hK hμ h1 hu2
@@ -306,7 +309,7 @@ theorem conj_t_mem_of_commute_tw (g : G) (hxS : g * t * g⁻¹ ∈ U ⊔ T)
       · exfalso
         rw [← two_mul, pow_mul, hx2, one_pow, one_mul] at h1
         have h1' : t * w ∈ U₁ := by simpa using inv_mem h1
-        exact hW.tw_not_mem (mem_sup_left (hL.muOne_mem_T₁_of_mem_T hS h1' hW.tw_mem))
+        exact hW.tw_not_mem (Subgroup.mem_sup_left (hL.muOne_mem_T₁_of_mem_T hS h1' hW.tw_mem))
       · rwa [pow_succ, pow_mul, hx2, one_pow, one_mul] at h1
     have hucomm : x * (t * w)⁻¹ * (t * w) = (t * w) * (x * (t * w)⁻¹) := by
       calc x * (t * w)⁻¹ * (t * w) = x := by group
@@ -315,7 +318,7 @@ theorem conj_t_mem_of_commute_tw (g : G) (hxS : g * t * g⁻¹ ∈ U ⊔ T)
     have huF := hcF _ hxv' hucomm
     apply hW.not_conj_mem_F_sup g
     rw [show g * t * g⁻¹ = x * (t * w)⁻¹ * (t * w) by rw [hxdef]; group]
-    exact mul_mem (mem_sup_left huF) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left huF) (Subgroup.mem_sup_right (mem_zpowers _))
 
 end U3C1OuterSwapHigh
 

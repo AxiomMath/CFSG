@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77Nat16Fix
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -112,7 +113,7 @@ theorem fDet_ρ (g : SL(2, F)) : fDet Φ (ρ g) = 1 := by
   have h2 := coordMap_ρ hΦ g (0, 1)
   simp only [fDet, fMatrix, Matrix.det_fin_two_of, h1, h2, natHom_apply, mul_one, mul_zero,
     add_zero, zero_add]
-  exact det_entries g
+  exact entries_det g
 
 theorem exists_eq_of_linear_det (n : GL (Fin 8) (ZMod 2))
     (hlin : IsSemilinear 0 (fun w => Φ ((n : Matrix (Fin 8) (Fin 8) (ZMod 2)) *ᵥ Φ.symm w)))

@@ -14,6 +14,7 @@ public import Certificates.Certificate17951
 public import Certificates.Certificate8952
 public import Certificates.Certificate8953
 public import Certificates.Certificate19953
+import CFSG.Shared.Quasithin.Recognition.CertU33DcPG
 
 
 public section
@@ -25,30 +26,19 @@ open scoped commutatorElement
 
 local notation "Amb" => quasithinZorn (ZMod 2) ≃ₗ[ZMod 2] quasithinZorn (ZMod 2)
 
-theorem cmat_u33ImgL (i : Fin 5) : cmat (u33ImgL i) = u33Mats i :=
-  Certificates.certificate17002.1 i
-
-theorem u33Mats_mul_inv (i : Fin 5) :
-    u33Mats i * u33MatsInv i = 1 ∧ u33MatsInv i * u33Mats i = 1 :=
-  Certificates.certificate17002.2.1 i
-
 theorem cmat_u33ImgL_inv
     (i : Fin 5) : cmat (u33ImgL i)⁻¹ = u33MatsInv i := by
   calc cmat (u33ImgL i)⁻¹ = (u33MatsInv i * u33Mats i) * cmat (u33ImgL i)⁻¹ := by
-        rw [(u33Mats_mul_inv i).2, Matrix.one_mul]
+        rw [(CertificateChecks.Batch17002.u33Mats_mul_inv_1 i).2, Matrix.one_mul]
     _ = u33MatsInv i * (cmat (u33ImgL i) * cmat (u33ImgL i)⁻¹) := by
-        rw [Matrix.mul_assoc, cmat_u33ImgL]
+        rw [Matrix.mul_assoc, CertificateChecks.Batch17002.cmat_u33ImgL_0]
     _ = u33MatsInv i := by rw [← map_mul, mul_inv_cancel, map_one, Matrix.mul_one]
 
 theorem cmat_u33ImgL_cond (i : Fin 5) (b : Bool) :
     cmat (cond b (u33ImgL i) (u33ImgL i)⁻¹) = cond b (u33Mats i) (u33MatsInv i) := by
   cases b
   · exact cmat_u33ImgL_inv i
-  · exact cmat_u33ImgL i
-
-theorem u33Mats_rels : ∀ w ∈ u33PresRels,
-    (w.map fun x : Fin 5 × Bool => cond x.2 (u33Mats x.1) (u33MatsInv x.1)).prod = 1 :=
-  Certificates.certificate17002.2.2
+  · exact CertificateChecks.Batch17002.cmat_u33ImgL_0 i
 
 noncomputable def u33HomL : U33G →* ↥(cayleyGroup (ZMod 2)) :=
   PresentedGroup.toGroup (f := u33ImgL) (by
@@ -60,7 +50,7 @@ noncomputable def u33HomL : U33G →* ↥(cayleyGroup (ZMod 2)) :=
         fun x : Fin 5 × Bool => cond x.2 (u33Mats x.1) (u33MatsInv x.1) :=
       funext fun x => cmat_u33ImgL_cond x.1 x.2
     rw [hl]
-    exact u33Mats_rels w hw)
+    exact CertificateChecks.Batch17002.u33Mats_rels_2 w hw)
 
 theorem u33HomL_of
     (i : Fin 5) : u33HomL (PresentedGroup.of i) = u33ImgL i := by
@@ -79,27 +69,15 @@ theorem u33HomL_injective
     have h1 : u33HomL (PresentedGroup.of (2 : Fin 5)) = 1 := hmem
     rw [u33HomL_of] at h1
     have h2 := congrArg cmat h1
-    rw [cmat_u33ImgL, map_one] at h2
+    rw [CertificateChecks.Batch17002.cmat_u33ImgL_0, map_one] at h2
     exact absurd h2 Certificates.certificate17951.1
 
 theorem u33Pres_nonabelian :
     ∃ x y : U33G, x * y ≠ y * x := by
   refine ⟨PresentedGroup.of 3, PresentedGroup.of 2, fun h => ?_⟩
   have h1 := congrArg (fun z : U33G => cmat (u33HomL z)) h
-  simp only [map_mul, u33HomL_of, cmat_u33ImgL] at h1
+  simp only [map_mul, u33HomL_of, CertificateChecks.Batch17002.cmat_u33ImgL_0] at h1
   exact absurd h1 Certificates.certificate17951.2.1
-
-theorem center_u33Pres_eq_bot
-    : Subgroup.center U33G = ⊥ := by
-  have := isSimpleGroup_u33Pres
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center U33G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := u33Pres_nonabelian
-    have hx : x ∈ Subgroup.center U33G := by
-      rw [h]
-      trivial
-    exact hxy ((Subgroup.mem_center_iff.1 hx y).symm)
 
 theorem wordEval_mem_of_forall_mem {G : Type*} [Group G] (S : Subgroup G) {k : ℕ}
     (gens : Fin k → G) (h : ∀ i, gens i ∈ S) (w : List (Fin k)) : wordEval gens w ∈ S := by
@@ -117,13 +95,13 @@ theorem map_wordEval_hom {G H : Type*} [Group G] [Group H] (f : G →* H) {k : �
 theorem g2a_eq_word
     : g2a = wordEval u33ImgL [2, 3, 4, 3, 3, 4] := by
   apply cmat_injective
-  rw [cmat_g2a, cmat_wordEval u33ImgL u33Mats cmat_u33ImgL]
+  rw [cmat_g2a, cmat_wordEval u33ImgL u33Mats CertificateChecks.Batch17002.cmat_u33ImgL_0]
   exact Certificates.certificate17951.2.2.1
 
 theorem g2b_eq_word
     : g2b = wordEval u33ImgL [1, 4, 3, 2, 4, 3, 4, 3, 1, 0] := by
   apply cmat_injective
-  rw [cmat_g2b, cmat_wordEval u33ImgL u33Mats cmat_u33ImgL]
+  rw [cmat_g2b, cmat_wordEval u33ImgL u33Mats CertificateChecks.Batch17002.cmat_u33ImgL_0]
   exact Certificates.certificate17951.2.2.2
 
 noncomputable def u33HomA
@@ -169,7 +147,7 @@ noncomputable def u33EquivSubG2
 theorem outAbelian_u33Pres
     : OutAbelian U33G := by
   have : Finite U33G := (Nat.finite_of_card_ne_zero (by rw [card_u33Pres]; norm_num))
-  exact outAbelian_of_card_mulAut_le center_u33Pres_eq_bot
+  exact outAbelian_of_card_mulAut_le LocalAnalysis.UniquenessCase.PartTwo.sixteenC8SpinG2_center_u33G
     (by rw [card_u33Pres]; exact card_mulAut_u33Pres_le)
 
 theorem outAbelian_subG2

@@ -18,8 +18,6 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma13fc
 public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.LU.Ident
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Equiv
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
@@ -60,6 +58,9 @@ public import CFSG.Sporadic.Th.Simple
 public import CFSG.Sporadic.ThSchreier.AutCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.Walter.W67.Section5.Lemma57
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
 
 public section
 
@@ -204,9 +205,9 @@ theorem gen_split_three (B g : Matrix (Fin 4) (Fin 4) K3)
   have hF4 : Nat.card (ZMod 3) % 4 = 3 := by simp
   obtain ⟨P, d, hd, hBP, hgP⟩ := GenLocL4Out.split_frame hF4 B g hBt hdet hgg hg1 hgm1 hgdet hgB
   have hPP : (P : Matrix (Fin 4) (Fin 4) K3) * ((P⁻¹ : GL (Fin 4) K3) : Matrix (Fin 4) (Fin 4) K3) = 1 :=
-    GenLocL4Out.PiP' P
+    coe_mul_inv P
   have hPiP : ((P⁻¹ : GL (Fin 4) K3) : Matrix (Fin 4) (Fin 4) K3) * (P : Matrix (Fin 4) (Fin 4) K3) = 1 :=
-    GenLocL4Out.PPi P
+    coe_inv_mul P
   have hgP' : g * (P : Matrix (Fin 4) (Fin 4) K3) = (P : Matrix (Fin 4) (Fin 4) K3) * GenLocL4ThreeMat.tM := hgP
   have hg_eq : g = (P : Matrix (Fin 4) (Fin 4) K3) * GenLocL4ThreeMat.tM *
       ((P⁻¹ : GL (Fin 4) K3) : Matrix (Fin 4) (Fin 4) K3) := by

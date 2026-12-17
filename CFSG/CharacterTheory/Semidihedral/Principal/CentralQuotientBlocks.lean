@@ -29,16 +29,16 @@ theorem quotientKernelGenerators_mem_center (S : Type*) [CommRing S] (hZ : Z ≤
   intro g c
   set z : H := ((Fintype.equivFin Z).symm i : H)
   have hz : z ∈ Subgroup.center H := hZ ((Fintype.equivFin Z).symm i).2
-  have hiff : z = c * g * c⁻¹ ↔ z = g := by
+  have hiff : c * g * c⁻¹ = z ↔ g = z := by
     have hz' : c * z = z * c := Subgroup.mem_center_iff.mp hz c
     constructor
     · intro h
       have h2 : c * z = c * g := by
-        rw [hz', h]
+        rw [hz', ← h]
         group
-      exact mul_left_cancel h2
+      exact (mul_left_cancel h2).symm
     · intro h
-      rw [← h, hz', mul_inv_cancel_right]
+      rw [h, hz', mul_inv_cancel_right]
   simp only [MonoidAlgebra.coeff_single, Finsupp.single_apply, hiff]
 
 theorem mapDomainRingHom_quotient_surjective (S : Type*) [CommRing S] :
@@ -81,7 +81,7 @@ theorem ker_mapDomainRingHom_quotient_eq_span (S : Type*) [CommRing S] :
       have hsum : ∑ g ∈ Finset.univ.filter (fun g : H => (g : H ⧸ Z) = q), x.coeff g = 0 := by
         rw [Finset.sum_filter]
         have h0 := hcoeff.symm
-        simp only [QuotientGroup.mk'_apply, Finsupp.coe_zero, Pi.zero_apply] at h0
+        simp only [QuotientGroup.mk'_apply, FunLike.coe_zero, Pi.zero_apply] at h0
         convert h0 using 2 with g
         by_cases hg : (g : H ⧸ Z) = q <;> simp [hg]
       rw [hsum, MonoidAlgebra.single_zero]

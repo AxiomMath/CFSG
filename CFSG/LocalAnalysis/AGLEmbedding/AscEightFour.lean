@@ -19,7 +19,7 @@ theorem sl2_two (F : Type) [Field F] [Fintype F] {n : ℕ} (hn : 1 ≤ n)
     (hcard : Fintype.card F = 2 ^ n) :
     ∃ t : Matrix.SpecialLinearGroup (Fin 2) F, t ^ 2 = 1 ∧ t ≠ 1 := by
   have h2 : (2 : F) = 0 := by
-    have h := FiniteField.cast_card_eq_zero F
+    have h := Nat.cast_card_eq_zero F
     rw [hcard, Nat.cast_pow, Nat.cast_ofNat] at h
     exact (pow_eq_zero_iff (by omega)).mp h
   have hdet : (!![1, 1; 0, 1] : Matrix (Fin 2) (Fin 2) F).det = 1 := by
@@ -187,7 +187,7 @@ theorem asc81bEightFour_of_cgtBlock (hCGT : AschbacherLocalCGTBlock) : Asc81bEig
     have h2 : ∀ b : ↥B, ∀ k : ℕ, (b : G) ^ 2 ^ k = 1 → (b : G) ∈ pCoreOf 2 B :=
       fun b k hk => mem_blockQ_of_pow hBP b.2 hk
     refine ⟨B, hBP.trans pGrp_le, ?_, ?_⟩
-    · have h1 := isSubnormal_inf hBsn (pGrp X)
+    · have h1 := ComponentClassification.GSThmB.Eight2.Three.open_inf hBsn (pGrp X)
       rw [inf_eq_left.mpr hBP, inf_eq_right.mpr pGrp_le_hGrp] at h1
       exact isSubnormal_trans_normal h1 pGrp_le pGrp_normal
     · rcases htype with ⟨n, hn, hlin⟩ | ⟨n, hn, halt⟩

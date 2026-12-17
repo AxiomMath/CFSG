@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W183K3Side
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -78,32 +81,6 @@ theorem Br3TwoComp.comm_X_mem (h : Br3TwoComp Y T L₁ L₂) {a b : LGL 2 V}
   rw [← hc_def]
   exact h.mem_kStar_of_cent hcY hc₁ hc₂
 
-omit [Finite V] in
-private theorem w183K3SideB_orderOf_odd_of_mem_quasiCentre {L : Subgroup (LGL 2 V)}
-    (hodd : Odd (Nat.card ↥(Subgroup.center ↥L))) {z : LGL 2 V} (hz : z ∈ quasiCentre L) :
-    Odd (orderOf z) := by
-  obtain ⟨hzL, hzc⟩ := mem_quasiCentre.mp hz
-  have hmem : (⟨z, hzL⟩ : ↥L) ∈ Subgroup.center ↥L := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact Subtype.ext (hzc (y : LGL 2 V) y.2).symm
-  have hdvd : orderOf (⟨⟨z, hzL⟩, hmem⟩ : ↥(Subgroup.center ↥L)) ∣
-      Nat.card ↥(Subgroup.center ↥L) := orderOf_dvd_natCard _
-  have heq : orderOf (⟨⟨z, hzL⟩, hmem⟩ : ↥(Subgroup.center ↥L)) = orderOf z :=
-    (Subgroup.orderOf_coe (G := ↥L) (H := Subgroup.center ↥L) _).symm.trans
-      (Subgroup.orderOf_mk (H := L) z hzL)
-  rw [heq] at hdvd
-  exact Odd.of_dvd_nat hodd hdvd
-
-private theorem w183K3SideB_mem_of_sq_mem_of_odd {G : Type*} [Group G] {H : Subgroup G} {x : G}
-    (hx2 : x * x ∈ H) (hodd : Odd (orderOf x)) : x ∈ H := by
-  obtain ⟨s, hs⟩ := hodd
-  have hpow : x = (x * x) ^ (s + 1) := by
-    rw [← pow_two, ← pow_mul, show 2 * (s + 1) = orderOf x + 1 by omega, pow_succ,
-      pow_orderOf_eq_one, one_mul]
-  rw [hpow]
-  exact Subgroup.pow_mem H hx2 (s + 1)
-
 theorem Br3TwoComp.comm_X_of_sq_eq_one (h : Br3TwoComp Y T L₁ L₂) {a b : LGL 2 V}
     (ha : a ∈ Y ⊓ Subgroup.centralizer (L₂ : Set (LGL 2 V)))
     (hb : b ∈ Y ⊓ Subgroup.centralizer (L₁ : Set (LGL 2 V))) (ha2 : a * a = 1)
@@ -117,7 +94,7 @@ theorem Br3TwoComp.comm_X_of_sq_eq_one (h : Br3TwoComp Y T L₁ L₂) {a b : LGL
   have hk : k ∈ quasiCentre L₁ ⊔ quasiCentre L₂ := by
     rw [hk_eq]
     simpa only [ha'inv, hb'inv] using h.comm_X_mem ha hb
-  obtain ⟨z₁, hz₁, z₂, hz₂, hz₁z₂⟩ := w183two_exists_mul_of_mem_sup hcommZ hk
+  obtain ⟨z₁, hz₁, z₂, hz₂, hz₁z₂⟩ := mem_sup_of_comm hcommZ hk
   have hu : a * z₁ * a⁻¹ ∈ quasiCentre L₁ := by
     rw [mem_quasiCentre]
     refine ⟨h.core₁.normal a ha z₁ (quasiCentre_le L₁ hz₁), fun l hl => ?_⟩
@@ -196,10 +173,10 @@ theorem Br3TwoComp.comm_X_of_sq_eq_one (h : Br3TwoComp Y T L₁ L₂) {a b : LGL
     have h2 : z₁ * z₁ = z₂⁻¹ * (b * z₂ * b⁻¹)⁻¹ := by rw [← h1]; group
     rw [h2]
     exact (quasiCentre L₂).mul_mem ((quasiCentre L₂).inv_mem hz₂) ((quasiCentre L₂).inv_mem hv)
-  have hz₂_odd : Odd (orderOf z₂) := w183K3SideB_orderOf_odd_of_mem_quasiCentre h.odd₂ hz₂
-  have hz₁_odd : Odd (orderOf z₁) := w183K3SideB_orderOf_odd_of_mem_quasiCentre h.odd₁ hz₁
-  have hz₂Z₁ : z₂ ∈ quasiCentre L₁ := w183K3SideB_mem_of_sq_mem_of_odd hz₂sq hz₂_odd
-  have hz₁Z₂ : z₁ ∈ quasiCentre L₂ := w183K3SideB_mem_of_sq_mem_of_odd hz₁sq hz₁_odd
+  have hz₂_odd : Odd (orderOf z₂) := w183K3Core_orderOf_odd_of_mem_quasiCentre h.odd₂ hz₂
+  have hz₁_odd : Odd (orderOf z₁) := w183K3Core_orderOf_odd_of_mem_quasiCentre h.odd₁ hz₁
+  have hz₂Z₁ : z₂ ∈ quasiCentre L₁ := GH74.GLS.Stage2.Signalizer.Ivk8.ka_odd_mem_of_sq_mem hz₂sq hz₂_odd
+  have hz₁Z₂ : z₁ ∈ quasiCentre L₂ := GH74.GLS.Stage2.Signalizer.Ivk8.ka_odd_mem_of_sq_mem hz₁sq hz₁_odd
   have hkZ₁ : k ∈ quasiCentre L₁ := by
     rw [← hz₁z₂]
     exact (quasiCentre L₁).mul_mem hz₁ hz₂Z₁

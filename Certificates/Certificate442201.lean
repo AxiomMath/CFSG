@@ -62,8 +62,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG.EvenSporadicStandard.HNRecog.Simple2S5 in
-theorem certificate442201 : bridgeOK = true :=
-  CertificateChecks.Batch442201.bridge_0
-
 end Certificates

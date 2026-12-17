@@ -4,6 +4,7 @@ public import Certificates.Kernel.CoreD2K.Tits.Checks
 public import Certificates.Kernel.Sporadic.Tits.Words2264
 public import CFSG.Certificates.Kernel.CoreD2K.Pairs
 public import CFSG.LocalAnalysis.StandardType.TitsGeneratorsBase
+import CFSG.Shared.Sporadic.Schreier.TitsCert_2
 
 public section
 
@@ -38,7 +39,7 @@ theorem titsD_eq_pair :
 
 theorem coreGenerationOf_titsD_three : CoreGenerationOf ↥titsD 3 := by
   rw [titsD_eq_pair]
-  exact coreGenerationOf_of_pchecks (V := titsV) k_sz k_gens k_pairs k_norm Nat.prime_three tab0
+  exact coreGenerationOf_of_pchecks (V := titsV) KernelEvenBN.szOK1755 k_gens k_pairs k_norm Nat.prime_three tab0
     tab1
 
 end CertificateChecks.KernelCoreD2K.Tits

@@ -14,7 +14,7 @@ variable {K : Type} [Group K] [Finite K]
 
 theorem eq_one_of_mem_oddCore_of_mul_self {o : K} (ho : o ∈ CFSG.oddCore K) (ho2 : o * o = 1) :
     o = 1 := by
-  have hodd : Odd (Nat.card (CFSG.oddCore K)) := CFSG.ABGLocalTools.odd_card_oddCore
+  have hodd : Odd (Nat.card (CFSG.oddCore K)) := GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hord : orderOf o ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact ho2)
   have hoddo : Odd (orderOf o) := by
     rw [← Subgroup.orderOf_mk o ho]
@@ -23,14 +23,6 @@ theorem eq_one_of_mem_oddCore_of_mul_self {o : K} (ho : o ∈ CFSG.oddCore K) (h
   · exact orderOf_eq_one_iff.mp h
   · rw [h] at hoddo
     exact absurd hoddo (by decide)
-
-theorem inf_oddCore_eq_bot_of_isPGroup {P : Subgroup K} (hP : IsPGroup 2 P) :
-    P ⊓ CFSG.oddCore K = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard ?_))
-  obtain ⟨n, hn⟩ := hP.exists_card_eq
-  rw [hn]
-  exact Nat.Coprime.pow_left n (Nat.coprime_two_left.mpr CFSG.ABGLocalTools.odd_card_oddCore)
 
 end Abstract
 

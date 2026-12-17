@@ -20,15 +20,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.KProper
 public import CFSG.LocalAnalysis.ComponentClassification.LabeledBlockPermutation
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Open.GorensteinHaradaSectionalRankFourMilestoneDefs
 public import CFSG.Sporadic.Schreier.J4SOrder
 public import CFSG.Sporadic.Suz.Setup
 public import CFSG.Sporadic.Suz.W64Spec
 public import CFSG.Sporadic.Th.Chain
 public import CFSG.Sporadic.ThSchreier.AutCore
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.Walter.Defs
@@ -36,6 +33,19 @@ public import Certificates.Kernel.SporSch.Th.Key2311
 public import Certificates.Kernel.SporSch.Th.Orb2315
 public import Certificates.Kernel.SporSch.Th.Plane2320
 public import TauCeti.LinearAlgebra.QuadraticForm.Prod
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -49,11 +59,6 @@ open KD7 KD8ab Sec8
 
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : L2Data t L}
   {C : A.CaseKD} {S : KDBase A C} {T₁ : Subgroup X}
-
-omit [Finite X] in
-theorem inv_conj_of_inv {w a b : X} (hw : w⁻¹ = w) (h : w * a * w⁻¹ = b) : w⁻¹ * a * w = b := by
-  rw [hw] at h ⊢
-  exact h
 
 namespace VSide
 
@@ -87,7 +92,7 @@ theorem comm_mem {a b : X} (ha : a ∈ V.D.S₁) (hb : b ∈ V.D.S₁) :
 
 theorem mem_E0w {c : X} (hc : c ∈ S.E0 V.yi V.ki ⊔ zpowers V.D.w₁) :
     c ∈ S.E0 V.yi V.ki ∨ c * V.D.w₁⁻¹ ∈ S.E0 V.yi V.ki :=
-  Sec7.mem_or_of_mem_sup_zpowers (V.mem_normalizer_E0 (V.D.S₁_le V.w₁_mem_S₁))
+  mem_or_of_mem_sup_zpowers (V.mem_normalizer_E0 (V.D.S₁_le V.w₁_mem_S₁))
     (by rw [V.w₁_sq]; exact one_mem _) hc
 
 theorem mem_E0_cases {e : X} (he : e ∈ S.E0 V.yi V.ki) :
@@ -192,7 +197,7 @@ theorem kappa_eq : V.D.w₂ * V.D.w₁ * V.D.w₂⁻¹ * V.D.w₁⁻¹ = 1 ∨
     rw [hκc, show V.D.w₁ * (c * V.yi) * V.D.w₁⁻¹ = (V.D.w₁ * c * V.D.w₁⁻¹) *
       (V.D.w₁ * V.yi * V.D.w₁⁻¹) by group, hcw, V.w₁_conj_yi] at hb
     have hcB := V.zk_le_B h
-    have hcy : c * V.yi = V.yi * c := central_of_mem_B S hcB V.yi_mem_TE
+    have hcy : c * V.yi = V.yi * c := KD46.comm_B_TE S hcB V.yi_mem_TE
     have hcc : c * c = 1 := by rw [← pow_two, sq_of_mem_B S hcB]
     rw [show c * V.yi * (c * (V.yi * V.ki)) = (c * V.yi) * c * V.yi * V.ki by group, hcy,
       mul_assoc V.yi, hcc, mul_one, V.yi_sq, one_mul] at hb
@@ -224,11 +229,11 @@ theorem w₂_conj_vN : P.V.D.w₂ * P.V.vN * P.V.D.w₂⁻¹ = P.V.vN * (P.V.yi 
     intro hle
     have heq : P.V.D.C₁ = K :=
       Subgroup.eq_of_le_of_card_ge hle (by rw [P.V.D.card_C₁, P.V.card_kt])
-    have ht : t ∈ P.V.D.C₁ := heq ▸ mem_sup_right (mem_zpowers _)
+    have ht : t ∈ P.V.D.C₁ := heq ▸ Subgroup.mem_sup_right (mem_zpowers _)
     have h1 := P.V.D.C₁_comm t ht P.V.D.w₁ P.V.w₁_mem_Q0
     apply P.V.D.w₁_comm_t
     rw [← h1]; group
-  obtain ⟨c, hc, hcK⟩ := IsConcreteLE.not_le_iff_exists.mp hC₁
+  obtain ⟨c, hc, hcK⟩ := not_le_iff_exists_mem_notMem.mp hC₁
   have hcC := P.V.D.C₁_le hc
   have hcw₁ := P.V.D.C₁_comm c hc P.V.D.w₁ P.V.w₁_mem_Q0
   have hcw₂ := P.V.D.C₁_comm c hc P.V.D.w₂ P.V.w₂_mem_Q0

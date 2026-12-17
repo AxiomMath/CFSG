@@ -46,7 +46,7 @@ theorem rootChar_smul_eq_of_single
   have hs : FourGroupChevalley.rootChar b (Pi.single i 1) = b i := by
     have := FourGroupChevalley.rootChar_nsmul_single b i 1
     rwa [one_smul, pow_one] at this
-  rw [rootChar_zsmul, rootChar_zsmul, h i, hs]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, h i, hs]
 
 theorem conj_mono
     (w : WeylGroup ReeTag.F4.tag) (S1 S2 : Lˣ) {m1 m2 n1 n2 : Fin ReeTag.F4.tag.rank → ℤ}

@@ -6,6 +6,12 @@ public import Mathlib.GroupTheory.Perm.Cycle.Type
 import CFSG.CGT.PushingUpLit.BHSSym.Coxeter
 import CFSG.GroupTheory.SmallSymmetric
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Logic.Equiv.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -83,13 +89,13 @@ section Pairs
 variable {α : Type*} [Fintype α] [DecidableEq α] {σ : Perm α}
 
 theorem exists_pair_cons (hσ : ∀ x, σ (σ x) = x) {l : List α} (hnd : l.Nodup)
-    (hcl : ∀ x ∈ l, σ x ∈ l ∧ σ x ≠ x) (hlt : l.length < σ.support.card) :
+    (hcl : ∀ x ∈ l, σ x ∈ l ∧ σ x ≠ x) (hlt : l.length < σ.supportFinset.card) :
     ∃ a, σ a ≠ a ∧ (σ a :: a :: l).Nodup ∧
       ∀ x ∈ σ a :: a :: l, σ x ∈ σ a :: a :: l ∧ σ x ≠ x := by
   obtain ⟨a, ha, hal⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := l.toFinset) (t := σ.support) (lt_of_le_of_lt (List.toFinset_card_le l) hlt)
+    (s := l.toFinset) (t := σ.supportFinset) (lt_of_le_of_lt (List.toFinset_card_le l) hlt)
   rw [List.mem_toFinset] at hal
-  have ha' : σ a ≠ a := Perm.mem_support.1 ha
+  have ha' : σ a ≠ a := Perm.mem_supportFinset_iff.1 ha
   have hσa : σ a ∉ l := fun h => hal (by simpa [hσ] using (hcl _ h).1)
   refine ⟨a, ha', List.nodup_cons.2 ⟨by simp [ha', hσa], List.nodup_cons.2 ⟨hal, hnd⟩⟩, ?_⟩
   intro x hx
@@ -100,15 +106,15 @@ theorem exists_pair_cons (hσ : ∀ x, σ (σ x) = x) {l : List α} (hnd : l.Nod
   · obtain ⟨h1, h2⟩ := hcl x hx
     exact ⟨by simp [h1], h2⟩
 
-theorem exists_conj_four_dvd_of_two_fixed (hσ : ∀ x, σ (σ x) = x) (h4 : 4 ≤ σ.support.card)
-    (h2 : 2 ≤ σ.supportᶜ.card) : ∃ τ : Perm α, IsConj σ τ ∧ 4 ∣ orderOf (σ * τ) := by
+theorem exists_conj_four_dvd_of_two_fixed (hσ : ∀ x, σ (σ x) = x) (h4 : 4 ≤ σ.supportFinset.card)
+    (h2 : 2 ≤ σ.supportFinsetᶜ.card) : ∃ τ : Perm α, IsConj σ τ ∧ 4 ∣ orderOf (σ * τ) := by
   obtain ⟨a1, -, n1, c1⟩ := exists_pair_cons hσ (l := []) (by simp) (by simp)
     (by simp only [List.length_nil]; omega)
   obtain ⟨a2, -, n2, c2⟩ := exists_pair_cons hσ n1 c1
     (by simp only [List.length_cons, List.length_nil]; omega)
   obtain ⟨p, hp, q, hq, hpq⟩ := Finset.one_lt_card.1 h2
-  have hpf : σ p = p := Perm.notMem_support.1 (Finset.mem_compl.1 hp)
-  have hqf : σ q = q := Perm.notMem_support.1 (Finset.mem_compl.1 hq)
+  have hpf : σ p = p := Perm.notMem_supportFinset_iff.1 (Finset.mem_compl.1 hp)
+  have hqf : σ q = q := Perm.notMem_supportFinset_iff.1 (Finset.mem_compl.1 hq)
   have hpl : p ∉ σ a2 :: a2 :: σ a1 :: a1 :: [] := fun h => (c2 p h).2 hpf
   have hql : q ∉ p :: σ a2 :: a2 :: σ a1 :: a1 :: [] := fun h => by
     rcases List.mem_cons.1 h with rfl | h
@@ -121,8 +127,8 @@ theorem exists_conj_four_dvd_of_two_fixed (hσ : ∀ x, σ (σ x) = x) (h4 : 4 �
     fin_cases i <;> simp [u, std6_apply, hσ, hpf, hqf])
   exact ⟨τ, hτ, orderOf_std6 ▸ hdvd⟩
 
-theorem exists_conj_six_dvd_of_one_fixed (hσ : ∀ x, σ (σ x) = x) (h6 : 6 ≤ σ.support.card)
-    (h1 : 1 ≤ σ.supportᶜ.card) : ∃ τ : Perm α, IsConj σ τ ∧ 6 ∣ orderOf (σ * τ) := by
+theorem exists_conj_six_dvd_of_one_fixed (hσ : ∀ x, σ (σ x) = x) (h6 : 6 ≤ σ.supportFinset.card)
+    (h1 : 1 ≤ σ.supportFinsetᶜ.card) : ∃ τ : Perm α, IsConj σ τ ∧ 6 ∣ orderOf (σ * τ) := by
   obtain ⟨a1, -, n1, c1⟩ := exists_pair_cons hσ (l := []) (by simp) (by simp)
     (by simp only [List.length_nil]; omega)
   obtain ⟨a2, -, n2, c2⟩ := exists_pair_cons hσ n1 c1
@@ -130,7 +136,7 @@ theorem exists_conj_six_dvd_of_one_fixed (hσ : ∀ x, σ (σ x) = x) (h6 : 6 �
   obtain ⟨a3, -, n3, c3⟩ := exists_pair_cons hσ n2 c2
     (by simp only [List.length_cons, List.length_nil]; omega)
   obtain ⟨p, hp⟩ := Finset.card_pos.1 h1
-  have hpf : σ p = p := Perm.notMem_support.1 (Finset.mem_compl.1 hp)
+  have hpf : σ p = p := Perm.notMem_supportFinset_iff.1 (Finset.mem_compl.1 hp)
   have hpl : p ∉ σ a3 :: a3 :: σ a2 :: a2 :: σ a1 :: a1 :: [] := fun h => (c3 p h).2 hpf
   have nd := List.nodup_cons.2 ⟨hpl, n3⟩
   let u : Fin 7 → α := ![p, σ a3, a3, σ a2, a2, σ a1, a1]
@@ -139,7 +145,7 @@ theorem exists_conj_six_dvd_of_one_fixed (hσ : ∀ x, σ (σ x) = x) (h6 : 6 �
     fin_cases i <;> simp [u, std7_apply, hσ, hpf])
   exact ⟨τ, hτ, orderOf_std7 ▸ hdvd⟩
 
-theorem exists_conj_four_dvd_of_four_pairs (hσ : ∀ x, σ (σ x) = x) (h8 : 8 ≤ σ.support.card) :
+theorem exists_conj_four_dvd_of_four_pairs (hσ : ∀ x, σ (σ x) = x) (h8 : 8 ≤ σ.supportFinset.card) :
     ∃ τ : Perm α, IsConj σ τ ∧ 4 ∣ orderOf (σ * τ) := by
   obtain ⟨a1, -, n1, c1⟩ := exists_pair_cons hσ (l := []) (by simp) (by simp)
     (by simp only [List.length_nil]; omega)
@@ -166,11 +172,6 @@ theorem false_of_dvd_orderOf_mul {G : Type*} [Group G] {C : Set G} (hC : IsOddTr
   rcases hC.2 σ hσ τ hτ with h | ⟨j, hj⟩
   · exact absurd (Nat.le_of_dvd two_pos (hm.trans h)) (by omega)
   · omega
-
-theorem exists_cycleType_replicate_two {α : Type*} [Fintype α] [DecidableEq α] {σ : Perm α}
-    (h : orderOf σ = 2) : ∃ k, σ.cycleType = Multiset.replicate (k + 1) 2 := by
-  have := cycleType_prime_order (σ := σ) (by rw [h]; exact Nat.prime_two)
-  rwa [h] at this
 
 theorem sign_eq_of_cycleType_replicate {α : Type*} [Fintype α] [DecidableEq α] {σ : Perm α}
     {k : ℕ} (h : σ.cycleType = Multiset.replicate k 2) : sign σ = (-1) ^ k := by
@@ -252,18 +253,6 @@ theorem mul_self_eq_one_of_mem {C : Set X} (hC : IsOddTransp C) {c : X} (hc : c 
   rw [← sq]
   exact orderOf_dvd_iff_pow_eq_one.1 (by rw [hC.1 c hc])
 
-theorem commute_of_mul_self_eq_one {a b : X} (ha : a * a = 1) (hb : b * b = 1)
-    (h : a * b * (a * b) = 1) : a * b = b * a := by
-  have h' := inv_eq_of_mul_eq_one_right h
-  rwa [mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb, eq_comm] at h'
-
-theorem orderOf_mul_eq_two {a b : Y} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a)
-    (hne : a ≠ b) : orderOf (a * b) = 2 := by
-  refine orderOf_eq_prime (p := 2) ?_ fun h => hne ?_
-  · rw [(show Commute a b from hab).mul_pow, sq a, sq b, ha, hb, one_mul]
-  · rw [eq_comm, ← inv_eq_of_mul_eq_one_right ha]
-    exact eq_inv_of_mul_eq_one_right h
-
 theorem commute_of_map_commute (π : X →* Y) {C : Set X} (hC : IsOddTransp C) {a b : X}
     (ha : a ∈ C) (hb : b ∈ C) (hcomm : π a * π b = π b * π a) (hne : π a ≠ π b) :
     a * b = b * a := by
@@ -277,7 +266,7 @@ theorem commute_of_map_commute (π : X →* Y) {C : Set X} (hC : IsOddTransp C) 
     rcases hC.2 a ha b hb with h | ⟨l, hl⟩
     · exact h
     · omega
-  exact commute_of_mul_self_eq_one (mul_self_eq_one_of_mem hC ha) (mul_self_eq_one_of_mem hC hb)
+  exact comm_of_sq_eq_one (mul_self_eq_one_of_mem hC ha) (mul_self_eq_one_of_mem hC hb)
     (by rw [← sq]; exact orderOf_dvd_iff_pow_eq_one.1 hdvd)
 
 theorem pow_three_of_map (π : X →* Y) (hker : π.ker ≤ Subgroup.center X) {C : Set X}
@@ -428,7 +417,7 @@ theorem triples_braid : ∀ i j : Fin 5, j.val = i.val + 1 →
 theorem triples_comm : ∀ i j : Fin 5, i.val + 2 ≤ j.val →
     triples i * triples j = triples j * triples i := by decide +kernel
 
-theorem triples_card : ∀ i, (triples i).support.card = 6 := by decide +kernel
+theorem triples_card : ∀ i, (triples i).supportFinset.card = 6 := by decide +kernel
 
 theorem triples_ne_zero_one : triples 0 ≠ triples 1 := by decide +kernel
 
@@ -472,12 +461,12 @@ theorem isSwap_or_triple_of_isOddTransp {n : ℕ} (hn : 5 ≤ n) {C : Set (Equiv
   have hord : orderOf σ₀ = 2 := hC.1 σ₀ hmem
   obtain ⟨k, hk⟩ := exists_cycleType_replicate_two hord
   obtain ⟨m, hm⟩ := odd_of_closure_eq_top (by omega) hk hgen
-  have hsupp : σ₀.support.card = 2 * (k + 1) := by
+  have hsupp : σ₀.supportFinset.card = 2 * (k + 1) := by
     rw [← sum_cycleType, hk, Multiset.sum_replicate, smul_eq_mul, mul_comm]
-  have hcompl : σ₀.supportᶜ.card = n - 2 * (k + 1) := by
+  have hcompl : σ₀.supportFinsetᶜ.card = n - 2 * (k + 1) := by
     rw [Finset.card_compl, Fintype.card_fin, hsupp]
-  have hle : σ₀.support.card ≤ n := by
-    simpa using Finset.card_le_univ σ₀.support
+  have hle : σ₀.supportFinset.card ≤ n := by
+    simpa using Finset.card_le_univ σ₀.supportFinset
   have hsq : σ₀ * σ₀ = 1 := mul_self_eq_one_of_mem hC hmem
   have hinv : ∀ x, σ₀ (σ₀ x) = x := fun x => by
     simpa using congrArg (fun f : Perm (Fin n) => f x) hsq
@@ -486,7 +475,7 @@ theorem isSwap_or_triple_of_isOddTransp {n : ℕ} (hn : 5 ≤ n) {C : Set (Equiv
   by_cases hk0 : k = 0
   · left
     intro σ hσ
-    refine Perm.card_support_eq_two.1 ?_
+    refine Perm.card_supportFinset_eq_two.1 ?_
     rw [← sum_cycleType, hcyc σ hσ, hk0]
     simp
   · right
@@ -512,7 +501,7 @@ theorem isSwap_of_isOddTransp_class_three {C : Set (Equiv.Perm (Fin 3))}
   have hsq : σ * σ = 1 := by
     have h := pow_orderOf_eq_one σ
     rwa [hord, pow_two] at h
-  exact CFSG.GroupTheory.isSwap_of_mul_self_eq_one_fin_three σ hne hsq
+  exact isSwap_of_mul_self_eq_one_fin_three σ hne hsq
 
 theorem isSwap_of_isOddTransp_class_four {C : Set (Equiv.Perm (Fin 4))}
     (hC : IsOddTransp C) (hcls : ∃ σ₀ : Equiv.Perm (Fin 4), C = {g | IsConj σ₀ g})
@@ -527,7 +516,7 @@ theorem isSwap_of_isOddTransp_class_four {C : Set (Equiv.Perm (Fin 4))}
     rwa [hord, pow_two] at h
   have hsupp4 := CFSG.GroupTheory.card_support_eq_four_of_mul_self_eq_one_not_isSwap_fin_four
     σ hne hsq hns
-  obtain ⟨k, hk⟩ := CentralSymSplit.exists_cycleType_replicate_two hord
+  obtain ⟨k, hk⟩ := exists_cycleType_replicate_two hord
   have hsum := Equiv.Perm.sum_cycleType σ
   rw [hk, hsupp4, Multiset.sum_replicate, smul_eq_mul] at hsum
   have hk1 : k = 1 := by omega

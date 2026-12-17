@@ -63,3 +63,13 @@ inductive Witness
 @[expose] def Pt.unit (P : Pt) (i : Nat) : Vec := (List.range P.D).map fun j => if j = i then 1 else 0
 
 end CFSG.TwoNodeSmall
+
+end
+
+namespace CFSG.TwoNodeSmall.LaneSound
+
+public theorem applyWord_append (P : Pt) (u w : Word) (v : Vec) :
+    P.applyWord (u ++ w) v = P.applyWord u (P.applyWord w v) := by
+  simp only [Pt.applyWord, List.foldr_append]
+
+end CFSG.TwoNodeSmall.LaneSound

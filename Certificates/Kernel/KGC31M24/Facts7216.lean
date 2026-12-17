@@ -12,11 +12,11 @@ public import CFSG.Certificates.Kernel.Common.ForallChunks
 public import CFSG.Quasithin.Vol2.KGFactC31M24Data
 import Mathlib.Tactic.IntervalCases
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.HeModelKSound
 public import CFSG.Certificates.Kernel.HexaKSound
 public import CFSG.Certificates.Kernel.SporSch.ChainKElem
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutCheckBase
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -57,7 +57,7 @@ theorem inv_facts {j : Nat} (hj : j < RI.N) :
   have h := invOK_all j hj
   simp only [invOne, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
-  exact ⟨PP_of_permOK hsz h1, h2, h3, h4, h5⟩
+  exact ⟨PP_of_permOK CertificateChecks.KernelSporSch.M24OC.szOK' h1, h2, h3, h4, h5⟩
 
 theorem gens_bind : (pairTables m24gA m24gB).size = 2 ∧ (pairTables m24gA⁻¹ m24gB⁻¹).size = 2 ∧
     ∀ l < 2, (pairTables m24gA m24gB)[l]! = arrTable 24 (unpack 24 5 (RI.GP l)) ∧
@@ -74,13 +74,13 @@ theorem gens_bind : (pairTables m24gA m24gB).size = 2 ∧ (pairTables m24gA⁻¹
       rw [Nat.eq_of_beq_eq_true g0]
       exact CFSG.KS.SporSch.CodesImg.toTable_eq_arrTable_of_img imgA
     · change toTable m24gA⁻¹ = _
-      exact CFSG.KS.SporSch.CodesImg.toTable_eq_arrTable_of_img (invK_rep imgA i0)
+      exact CFSG.KS.SporSch.CodesImg.toTable_eq_arrTable_of_img (SporSch.MOC.invK_rep' imgA i0)
   · refine ⟨?_, ?_⟩
     · change toTable m24gB = _
       rw [Nat.eq_of_beq_eq_true g1]
       exact CFSG.KS.SporSch.CodesImg.toTable_eq_arrTable_of_img imgB
     · change toTable m24gB⁻¹ = _
-      exact CFSG.KS.SporSch.CodesImg.toTable_eq_arrTable_of_img (invK_rep imgB i1)
+      exact CFSG.KS.SporSch.CodesImg.toTable_eq_arrTable_of_img (SporSch.MOC.invK_rep' imgB i1)
 
 theorem gens_canon : ∀ l < 2, canonK 24 5 (mask 5) (24 * 5) (RI.GP l) = true ∧
     canonK 24 5 (mask 5) (24 * 5) (RI.GIP l) = true := by
@@ -133,7 +133,7 @@ theorem orb5 : orbCheck 24 5 invs [x5T] cands5 = true := by
     Bool.true_and, List.all_eq_true]
   intro t ht
   obtain ⟨j, hj, rfl⟩ := mem_invs t ht
-  rw [orbOne_tabP hsz ppX5 (inv_facts hj).1 ppC5]
+  rw [orbOne_tabP CertificateChecks.KernelSporSch.M24OC.szOK' ppX5 (inv_facts hj).1 ppC5]
   exact (inv_facts hj).2.1
 
 theorem orb7 : orbCheck 24 7 invs [x7T] cands7 = true := by
@@ -142,7 +142,7 @@ theorem orb7 : orbCheck 24 7 invs [x7T] cands7 = true := by
     Bool.true_and, List.all_eq_true]
   intro t ht
   obtain ⟨j, hj, rfl⟩ := mem_invs t ht
-  rw [orbOne_tabP hsz ppX7 (inv_facts hj).1 ppC7]
+  rw [orbOne_tabP CertificateChecks.KernelSporSch.M24OC.szOK' ppX7 (inv_facts hj).1 ppC7]
   exact (inv_facts hj).2.2.1
 
 theorem act11 : actCheck 24 11 invs [x11T] = true := by
@@ -217,12 +217,12 @@ theorem chainQ : ChainK 24 5 qGen qChainW (#v[1, 0] : Vector (Fin 24) 2)
 
 theorem mem_allTables_q : ∀ T ∈ allTables qChain, ∃ j < 128, T = tabP 24 5 (qE j) := by
   intro T hT
-  obtain ⟨g, hg, hRep⟩ := exists_mem_of_forall₂_right
+  obtain ⟨g, hg, hRep⟩ := CFSG.forall₂_mem_left
     (forall₂_allTables_elem chainQ (by decide) (by decide)) T hT
   rw [List.mem_reverse, List.mem_map] at hg
   obtain ⟨j, hj, rfl⟩ := hg
   refine ⟨j, ?_, eq_tabP_of_rep (by norm_num) (allTables_size _ T hT) hRep
-    (CFSG.KC.KGC31P.imageList_of_prep (prep_elemK chainQ j))⟩
+    (SporSch.MOC.imageList_of_prep (prep_elemK chainQ j))⟩
   rw [List.mem_range, Nat.eq_of_beq_eq_true kQN] at hj
   exact hj
 
@@ -242,11 +242,11 @@ theorem frame_of (k : Nat) (fr : List (ℕ × List ℤ)) (hk : (List.range 128).
   have h := List.all_eq_true.1 hk j (List.mem_range.2 hj)
   simp only [frOne, Bool.and_eq_true] at h
   obtain ⟨hp, hf⟩ := h
-  have hq : PP 24 5 (qE j) := PP_of_permOK hsz hp
+  have hq : PP 24 5 (qE j) := PP_of_permOK CertificateChecks.KernelSporSch.M24OC.szOK' hp
   have hcd : PP 24 5 (cnd k) := ppw' _
   simp only [Function.comp_apply]
   rw [hc, invT_tabP hcd, conjTab_tabP hcd hcd.pinv hq,
-    frameOne_tabP hsz ppX7 (PP_pcj hcd hcd.pinv hq) (ppcAll hcd ppU5) (ppfC fr)]
+    frameOne_tabP CertificateChecks.KernelSporSch.M24OC.szOK' ppX7 (PP_pcj hcd hcd.pinv hq) (ppcAll hcd ppU5) (ppfC fr)]
   exact hf
 
 open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Native

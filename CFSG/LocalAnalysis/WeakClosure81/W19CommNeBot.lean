@@ -218,7 +218,7 @@ private theorem false_of_conj_data (c : MinCex193 D V₀ V p X) (hVX : ⁅V, X�
   have hcardS : Nat.card ↥S = Nat.card ↥V * Nat.card ↥V := by
     rw [show S = V ⊔ D' from rfl, W19Aux.card_sup_of_perm hInter hpermD']
     have hD'c : Nat.card ↥D' = Nat.card ↥V := by
-      rw [hD'eq, E3.card_conjSubgroup]
+      rw [hD'eq, S153E.card_conjSubgroup153]
     rw [hD'c]
   let P : Subgroup G := S ⊓ D.M
   have hPS : P ≤ S := inf_le_left
@@ -234,7 +234,7 @@ private theorem false_of_conj_data (c : MinCex193 D V₀ V p X) (hVX : ⁅V, X�
   have hSnil : Group.IsNilpotent ↥S := hS2.isNilpotent
   have hgrow : P.subgroupOf S < Subgroup.normalizer (P.subgroupOf S) :=
     Group.normalizerCondition_of_isNilpotent (G := ↥S) _ hPlt
-  obtain ⟨n, hnN, hnP⟩ := _root_.IsConcreteLE.exists_of_lt hgrow
+  obtain ⟨n, hnN, hnP⟩ := _root_.exists_mem_notMem_of_lt hgrow
   have hnN' : (n : G) ∈ normalizer (P : Set G) := by
     rw [← Subgroup.subgroupOf_normalizer_eq hPS, Subgroup.mem_subgroupOf] at hnN
     exact hnN
@@ -268,7 +268,7 @@ private theorem false_of_conj_data (c : MinCex193 D V₀ V p X) (hVX : ⁅V, X�
   have hcardVn : Nat.card ↥(V ⊔ Vn) = Nat.card ↥V * Nat.card ↥V := by
     rw [W19Aux.card_sup_of_perm hInterVn hpermVn]
     have hVnc : Nat.card ↥Vn = Nat.card ↥V := by
-      rw [show Vn = conjSubgroup V n from rfl, E3.card_conjSubgroup]
+      rw [show Vn = conjSubgroup V n from rfl, S153E.card_conjSubgroup153]
     rw [hVnc]
   have hVPVn : V ⊔ Vn ≤ P := sup_le hVleP hVnleP
   have hPStrict : P < S := lt_of_le_of_ne hPS hPne

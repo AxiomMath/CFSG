@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.McLThree.Defs
 public import CFSG.Certificates.Kernel.McLNineSound
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -236,12 +237,12 @@ theorem mcl3K_sound {ws : List (List Nat)} {WA WB WC : List Nat} {jw : Nat}
     exact Nat.eq_of_beq_eq_true hm1p
   ·
     obtain ⟨hsa, hrest⟩ := (bAnd_iff _ _).1 hag
-    rw [CFSG.KS.MulH.strictB_eq''] at hrest
+    rw [PackFld.strictB_eqP] at hrest
     obtain ⟨e3, e1, hg⟩ := (by simpa only [bAnd_iff] using hrest :
       Nat.beq (pwK 3 (wK F wa)) idK = true ∧ bIf(Nat.beq (wK F wa) idK, false, true) = true ∧
         strictB (wK F wg) (fun g' => Nat.beq (pcK g' (wK F wa))
           (pcK (pcK (wK F wa) (wK F wa)) g')) = true)
-    rw [CFSG.KS.MulH.strictB_eq''] at hg
+    rw [PackFld.strictB_eqP] at hg
     have pA := PR.word hF wa hwa
     have pG := PR.word hF wg hwg
     refine ⟨stabK_spec hF hwa hsa, (pA.pow 3).beq PR.one |>.1 e3, fun hh => ?_,

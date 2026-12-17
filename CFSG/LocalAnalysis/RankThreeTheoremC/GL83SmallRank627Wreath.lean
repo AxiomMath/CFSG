@@ -103,7 +103,7 @@ private theorem zpowers_eq_map_conj_of {x y g : G}
   · rw [h, zpowers_inv]
 
 omit [Finite G] in
-private theorem wreath_card_le_of_isMulCommutative {P : Subgroup G} (e : P ≃* W₃)
+public theorem wreath_card_le_of_isMulCommutative {P : Subgroup G} (e : P ≃* W₃)
     {B : Subgroup G} (hBP : B ≤ P) (hB : IsMulCommutative B) : Nat.card B ≤ 27 := by
   let ι : W₃ →* G := P.subtype.comp e.symm.toMonoidHom
   have hιinj : Function.Injective ι := P.subtype_injective.comp e.symm.injective

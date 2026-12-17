@@ -9,6 +9,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtY15111Set17B
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtY15111Triple
 public import CFSG.Quasithin.EmptyFaithful.S152He13C
 public import CFSG.Quasithin.EmptyFaithful.S141Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -33,21 +34,6 @@ theorem exists_z0 {T Mc M : Subgroup G} (h1515 : Lemma1515Concl T Mc M)
         rw [hb] at hz
         rw [Subgroup.mem_bot.mp hz]
         simp
-
-theorem eq_of_card_two {A : Subgroup G} (hA : Nat.card A = 2) {a b : G} (ha : a ∈ A) (hb : b ∈ A)
-    (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  by_contra hne
-  have h3 : ({1, a, b} : Set G).ncard = 3 :=
-    Set.ncard_eq_three.mpr ⟨1, a, b, Ne.symm ha1, Ne.symm hb1, hne, rfl⟩
-  have hsub : ({1, a, b} : Set G) ⊆ (A : Set G) := by
-    intro y hy
-    rcases hy with rfl | rfl | rfl
-    · exact A.one_mem
-    · exact ha
-    · exact hb
-  have hle := Set.ncard_le_ncard hsub (Set.toFinite _)
-  have hA' : (A : Set G).ncard = Nat.card A := (Nat.card_coe_set_eq (A : Set G)).symm
-  omega
 
 theorem rigidContradiction {T Mc M H D : Subgroup G} (hq : quasithinQTFE14Cat G T Mc)
     (h1416 : StageLemma1416) (h1515 : Lemma1515Concl T Mc M) (h19 : Lemma1519Concl T Mc M)
@@ -192,11 +178,11 @@ theorem rigidContradiction {T Mc M H D : Subgroup G} (hq : quasithinQTFE14Cat G 
               _ = y := by rw [hyz]; group
           rw [this]
           exact hy
-        exact hz10 (eq_of_card_two s.Z0_card (hmem _ hz1V hz1c) (hmem _ hz0V hzc) hz11 hz01)
+        exact hz10 (eq_of_card_two_subgroup s.Z0_card (hmem _ hz1V hz1c) (hmem _ hz0V hzc) hz11 hz01)
     have hzN : z ∈ Subgroup.normalizer (V : Set G) := mem_normalizer_iff_cjSub_eq.mpr hcjV
     have hzT : z ∈ T := hHM ▸ ⟨s.dp.zH, ctx.normalizer_eq ▸ hzN⟩
     obtain ⟨k, hk⟩ := hT2 ⟨z, hzT⟩
-    exact s.dp.z1 (E2.eq_one_of_odd_orderOf_of_pow_two_pow s.dp.zodd
+    exact s.dp.z1 (eq_one_of_odd_of_pow s.dp.zodd
       (by simpa using congrArg Subtype.val hk))
 
 theorem input15111Y_of_coreFree (h15 : StageLemma1515CE) (h158 : StageLemma1518)

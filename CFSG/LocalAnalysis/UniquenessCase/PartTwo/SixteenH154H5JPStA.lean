@@ -3,6 +3,7 @@ module
 public import CFSG.Milestones.ASVolI.H6
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,10 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin Subgroup CFSG.ASVolI.ChH
 
 variable {W : Type} [CommGroup W]
-
-private theorem s16jp_zmod2_cases (k : ZMod 2) : k = 0 ∨ k = 1 := by
-  revert k
-  decide
 
 private theorem s16jp_permModAct_single {Γ : Type} [Group Γ] [DecidableEq Γ] (γ x : Γ)
     (c : ZMod 2) :
@@ -49,7 +46,7 @@ private theorem s16jp_hom_ext_basis {G : Type*} [Group G] {ι : Type*} [Fintype 
     | insert j s hj ih =>
       rw [Finset.sum_insert hj, ofAdd_add, map_mul, map_mul, ih]
       congr 1
-      rcases s16jp_zmod2_cases (v j) with h0 | h1
+      rcases zmod2_cases (v j) with h0 | h1
       · rw [h0]; simp
       · rw [h1]; exact h j
   have := hs Finset.univ
@@ -86,8 +83,8 @@ private def s16jp_gHom {V : Type} [CommGroup V] {L : Subgroup (MulAut V)} {U : S
   map_one' := by simp
   map_mul' := fun y z => by
     have h10 : (1 : ZMod 2) ≠ 0 := by decide
-    rcases s16jp_zmod2_cases (Multiplicative.toAdd y) with hy | hy <;>
-      rcases s16jp_zmod2_cases (Multiplicative.toAdd z) with hz | hz
+    rcases zmod2_cases (Multiplicative.toAdd y) with hy | hy <;>
+      rcases zmod2_cases (Multiplicative.toAdd z) with hz | hz
     · simp [toAdd_mul, hy, hz]
     · simp [toAdd_mul, hy, hz, h10]
     · simp [toAdd_mul, hy, hz, h10]

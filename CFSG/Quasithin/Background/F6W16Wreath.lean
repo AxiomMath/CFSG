@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F6CatRecogTools2
 public import CFSG.CharacterTheory.Semidihedral.ElementOrders
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -101,7 +102,7 @@ theorem involutionCount_semidihedral_four :
       obtain ⟨⟨i, e⟩, rfl⟩ := (CFSG.Semidihedral.coordinateEquiv 4 hn).symm.surjective g
       rw [Equiv.apply_symm_apply]
       change orderOf (CFSG.Semidihedral.element 4 hn i e) = 2 ↔ _
-      rcases CFSG.Semidihedral.exponent_cases e with rfl | rfl
+      rcases zmod2_cases e with rfl | rfl
       · rw [CFSG.Semidihedral.rotation_involution_iff]
         simp
       · rw [CFSG.Semidihedral.outside_involution_iff]

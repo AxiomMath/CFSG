@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSLSmallClass
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSLSmallInner4
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -46,9 +48,6 @@ theorem pureGraphSmall_of_three_four
 section Assembly
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem two_ne_zero_of_odd_card' (hodd : Odd (Nat.card K)) : (2 : K) ≠ 0 :=
-  Ring.two_ne_zero (CatalogueBHigherLinearInner.ringChar_ne_two_of_odd_card K hodd)
 
 theorem normal_form_ge_three {n : ℕ} (hn : 3 ≤ n)
     (σ : MulAut (ProjectiveSpecialLinearGroup (Fin n) K)) :
@@ -149,7 +148,7 @@ theorem smallStmt_PSL_four (hgraph : PureGraphSmall) (hK : Nat.card K = 3)
     exact SmallStmt.of_eq hB (small_inner_four hK (hB ▸ hσ))
   · rcases normal_form_ge_three (by norm_num : 3 ≤ 4) σ with
       ⟨A, τ, hAτ⟩ | ⟨A, hA⟩ | ⟨A, τ, hτ, hAτ⟩
-    · have hτ : τ = 1 := eq_one_of_card_three hK τ
+    · have hτ : τ = 1 := ringEquiv_eq_one hK τ
       have h1 : σ = innerDiagonalAction 4 K A := by
         rw [hAτ, hτ, CatalogueBLinearSemilinear.semilinearAction_one_field]
       exact SmallStmt.of_eq h1 (small_inner_four hK (h1 ▸ hσ))
@@ -157,7 +156,7 @@ theorem smallStmt_PSL_four (hgraph : PureGraphSmall) (hK : Nat.card K = 3)
       intro D hD
       exact hgraph (f := 1) (by rw [hK]; norm_num) (by norm_num)
         (Or.inr (Or.inr (Or.inl ⟨rfl, rfl, rfl⟩))) A (hA ▸ hσ) D hD
-    · exact absurd (eq_one_of_card_three hK τ) hτ
+    · exact absurd (ringEquiv_eq_one hK τ) hτ
 
 end Assembly
 

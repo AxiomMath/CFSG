@@ -29,16 +29,6 @@ theorem le_normalizer_of_isMaximalLocal (hK : LocalSQTK G) (h37 : Vol2Native.A37
       (le_conjClosure L T)
   rwa [hcl] at h1
 
-omit [Finite G] in
-theorem pCoreOf_ne_bot_of_isTwoLocal {H : Subgroup G} (hH : IsTwoLocal H) : pCoreOf 2 H ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hP1, hP2, rfl⟩ := hH
-  intro hbot
-  apply hP1
-  have hle : P ≤ pCoreOf 2 (normalizer (P : Set G)) :=
-    CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 le_normalizer le_rfl hP2
-  exact le_bot_iff.mp (hbot ▸ hle)
-
 theorem sylowNormalizedMaximalLocalUniqueNormalizer_of (h37 : Vol2Native.A37ForSQTKCat)
     (h38 : Vol2Native.A38ForSQTKCat) (h39 : Vol2Native.A39ForSQTKCat) :
     U3.SylowNormalizedMaximalLocalUniqueNormalizer := by

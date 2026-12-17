@@ -41,11 +41,11 @@ theorem catSp2mSporadicResidual_two : CatSp2mSporadicResidual 2 := by
         rw [(Sporadic.ThSchreier.ctuc_Th_full_automorphism_group.2 S ⟨e⟩).1]
         exact Subgroup.mem_top σ
       obtain ⟨u, rfl⟩ := hinn
-      have hB := ComponentClassification.CatLeaf.isComponent_map_mulEquiv
-        (MulEquiv.subgroupCongr (F4Pilot.fixedSubgroup_conj u)) hD
+      have hB := Quasithin.E6.Spor.isComponent_map_mulEquiv'
+        (MulEquiv.subgroupCongr (ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer u)) hD
       exact ComponentClassification.RestrictedStd.Spor.compsSatisfy_of_charP
         ((Sporadic.ThSchreier.ctuc_Th_inner_involution_centralizers_characteristic_two.2.2 S
-          ⟨e⟩).1 u (OmegaPilot.orderOf_eq_two_of_conj hS hna hσ)).1
+          ⟨e⟩).1 u (SporadicRefine.orderOf_eq_two_of_conj_of_simple hS hna hσ)).1
         (fun (_ : Type) [Group _] => False) _ hB
     · exact SporadicRefine.sp4_false_of_fi24 hS hna e hσ (.inr rfl) hD hDm
     · exact SporadicRefine.sp4_false_of_baby hS hna e hσ (.inr rfl) hD hDm

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.CTP.ExtA
 public import CFSG.Dihedral.Glauberman.DicksonMaxUp
 public import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -20,31 +22,6 @@ theorem card_psl2_charTwo (L : Type) [Field L] [Finite L] [CharP L 2] :
     Nat.card (PSL2MatrixGroup L) = Nat.card L * (Nat.card L ^ 2 - 1) := by
   rw [Nat.card_congr (pslTwoEquivSL L).toEquiv]
   exact CFSG.LieType.Steinberg.card_specialLinearGroup_fin_two L
-
-theorem dvd_of_card_dvd {k m : ℕ} (hk : 1 ≤ k)
-    (h : 2 ^ k * ((2 ^ k) ^ 2 - 1) ∣ 2 ^ m * ((2 ^ m) ^ 2 - 1)) : k ∣ m := by
-  have hu : (2 ^ k) ^ 2 - 1 ∣ 2 ^ m * ((2 ^ m) ^ 2 - 1) := (Dvd.intro_left _ rfl).trans h
-  have hodd : Nat.Coprime ((2 ^ k) ^ 2 - 1) (2 ^ m) := by
-    apply Nat.Coprime.pow_right
-    have h2 : (2 ^ k) ^ 2 - 1 = 2 ^ (2 * k) - 1 := by rw [← pow_mul, mul_comm]
-    rw [h2]
-    refine Nat.coprime_two_right.mpr (Nat.Even.sub_odd Nat.one_le_two_pow ?_ odd_one)
-    have : 2 * k ≠ 0 := by omega
-    exact Nat.even_pow.mpr ⟨even_two, this⟩
-  have hv : (2 ^ k) ^ 2 - 1 ∣ (2 ^ m) ^ 2 - 1 := hodd.dvd_of_dvd_mul_left hu
-  have h2k : (2 ^ k) ^ 2 - 1 = 2 ^ (2 * k) - 1 := by rw [← pow_mul, mul_comm]
-  have h2m : (2 ^ m) ^ 2 - 1 = 2 ^ (2 * m) - 1 := by rw [← pow_mul, mul_comm]
-  rw [h2k, h2m] at hv
-  have hg := Nat.pow_sub_one_gcd_pow_sub_one 2 (2 * k) (2 * m)
-  rw [Nat.gcd_eq_left hv] at hg
-  have hpos1 : 1 ≤ 2 ^ (2 * k) := Nat.one_le_two_pow
-  have hpos2 : 1 ≤ 2 ^ (Nat.gcd (2 * k) (2 * m)) := Nat.one_le_two_pow
-  have hpow : 2 ^ (2 * k) = 2 ^ (Nat.gcd (2 * k) (2 * m)) := by omega
-  have hgk : 2 * k = Nat.gcd (2 * k) (2 * m) := Nat.pow_right_injective (le_refl 2) hpow
-  have : 2 * k ∣ 2 * m := by
-    rw [hgk]
-    exact Nat.gcd_dvd_right _ _
-  exact Nat.dvd_of_mul_dvd_mul_left (by norm_num) this
 
 theorem isSolvable_of_isCyclic (G : Type*) [Group G] [IsCyclic G] : Group.IsSolvable G := by
   refine Group.isSolvable_of_comm (fun a b => ?_)
@@ -114,7 +91,7 @@ theorem sl2_subfield_coatom {X : Type} [Group X] {k : ℕ}
       rw [h0, mul_zero, hHscard] at hcard
       omega
     have : NeZero z := ⟨hz0⟩
-    have := CFSG.LinearGroups.isSolvable_dihedralGroup z
+    have := isSolvable_dihedralGroup z
     exact (hHsns (Group.isSolvable_of_surjective (f := eD.symm.toMonoidHom)
       eD.symm.surjective)).elim
   ·

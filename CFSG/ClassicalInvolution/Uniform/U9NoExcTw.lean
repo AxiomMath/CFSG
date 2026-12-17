@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Uniform.U9NoExcCore
 public import CFSG.ClassicalInvolution.Uniform.U8Twist
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -41,7 +42,7 @@ theorem twistedR_normalizes_rankOneFix (hp : p ≠ 2)
     rootSpan TwistTag.E6.tag k (kernelRoots (signMaskChar TwistTag.E6.tag 2)) with hMk
   set Fk := frobTwistGL TwistTag.E6.tag k p e (diagramMap TwistTag.E6 k) with hFk
   have hMG : Mk ≤ adjointGroup TwistTag.E6.tag k :=
-    sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   set c := h * diagramMap TwistTag.E6 k with hc_def
   have hdn : diagramMap TwistTag.E6 k ∈
       Subgroup.normalizer (torusGroup TwistTag.E6.tag k : Set (ModGL TwistTag.E6.tag k)) :=
@@ -184,7 +185,7 @@ theorem noTwinExc3_twistedE6 (hadm : StatedLieAdmissible .twistedE6 n 3 1) :
   set K0 := GaloisField 3 (2 * 1) with hK0
   set k := AlgebraicClosure K0 with hk
   have hChark : CharP k 3 := charP_of_injective_algebraMap (algebraMap K0 k).injective 3
-  have halg := CFSG.LieType.AlgebraicGroups.isAlgebraic_zmod_of_isAlgClosure 3 K0 k
+  have halg := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' 3 K0 k
   set Φ := CFSG.ClassicalInvolution.ModelFacts.twistedE6Phi 3 1 k with hΦ
   set Rθ : Subgroup (CFSG.LieType.Steinberg.Exceptional.twistedE6Group 3 1) :=
     twistedRootGroup K0 (CFSG.LieType.Steinberg.Exceptional.frobQ 3 1) (proj e6Theta) ⊔
@@ -212,8 +213,8 @@ theorem noTwinExc3_twistedE6 (hadm : StatedLieAdmissible .twistedE6 n 3 1) :
     exact gen3_of_equiv_sl2 φ
   obtain ⟨e₀⟩ := CFSG.ClassicalInvolution.ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups
     hp2 hfund hadm (by decide) (by decide) hRθmem
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_natCard_galoisField_three_one
-  have hK3 : Nat.card (GaloisField 3 1) = 3 := natCard_galoisField_three_one
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have hK3 : Nat.card (GaloisField 3 1) = 3 := Q3.Q3Z.natCard_galoisField_three
   let e'' : ↥(rankOneFix 3 k 1) ≃* SL(2, GaloisField 3 1) :=
     (MulEquiv.subgroupCongr hmap).symm.trans
       (((Rθ.equivMapOfInjective Φ hΦinj).symm).trans e₀)

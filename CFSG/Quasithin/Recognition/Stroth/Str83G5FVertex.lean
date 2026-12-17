@@ -37,7 +37,7 @@ theorem sz_vertex {K : Type} [Field K] [Finite K]
     (CFSG.Quasithin.H13.oTwoQuotCongr (MulEquiv.subgroupCongr hsup1)).trans
       ((oTwoQuotSupEquiv hF).trans (eSz.trans (suzukiGroupEquivSz a K hK).symm))
   have hSylTop : IsSylowTwoOf (S.subgroupOf (L1 ⊔ S)) ⊤ :=
-    CFSG.Quasithin.H13.NQCat.A314D.isSylowTwoOf_top_subgroupOf hSyl1
+    isSylowTwoOf_top_subgroupOf hSyl1
   have hP : IsSylowTwoOf ((szSbar L1 L2 S).map e0.toMonoidHom) ⊤ := by
     have h := CFSG.Quasithin.isSylowTwoOf_top_map_of_surjective hSylTop
       (QuotientGroup.mk' (pCore 2 ↥(L1 ⊔ S))) (QuotientGroup.mk'_surjective _)

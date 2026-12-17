@@ -9,25 +9,6 @@ namespace CFSG.SectionRank.QTK.CoverB
 
 open Subgroup CFSG.Blueprint CFSG.Blueprint.Multiplier CFSG.Assembly.LowTwoRank
 
-theorem card_generic_exceptional (t : StatedLieTag) (n p f : ℕ) :
-    Nat.card (generic t n p f × exceptional t n p f) =
-      ((genericOrders t n p f).1 * (genericOrders t n p f).2) *
-        ((exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2) := by
-  simp only [generic, exceptional, Nat.card_prod,
-    Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod _) ≃ _), Nat.card_zmod]
-
-theorem card_center_dvd_card_hopfMultiplier {Q : Type} [Group Q] [Group.IsPerfect Q] :
-    Nat.card (center Q) ∣
-      Nat.card (RankThree.PerfectCover.hopfMultiplier (Q ⧸ center Q)) := by
-  have hker : (QuotientGroup.mk' (center Q)).ker = center Q := QuotientGroup.ker_mk' _
-  have hmap := RankThree.PerfectCover.map_hopfMultiplier_hopfLift (QuotientGroup.mk' (center Q))
-    (QuotientGroup.mk'_surjective _) hker.le
-  have h := Subgroup.card_map_dvd (H := RankThree.PerfectCover.hopfMultiplier (Q ⧸ center Q))
-    (RankThree.PerfectCover.hopfLift (QuotientGroup.mk' (center Q))
-      (QuotientGroup.mk'_surjective _) hker.le)
-  rw [hmap, hker] at h
-  exact h
-
 theorem card_center_dvd_table
     {K : Type} [Group K] [Finite K] (hK : CFSG.IsQuasisimple K) {t : StatedLieTag}
     {n ℓ f : ℕ} (hm : LieModel (K ⧸ center K) t n ℓ f) :
@@ -35,9 +16,9 @@ theorem card_center_dvd_table
       ((exceptionalOrders t n ℓ f).1 * (exceptionalOrders t n ℓ f).2) := by
   have : Group.IsPerfect K := hK.1
   obtain ⟨-, ⟨e⟩⟩ := CFSG.Milestones.cl_lit_griess_schur_multipliers_all_native_models _ t n ℓ f hm
-  have h1 := card_center_dvd_card_hopfMultiplier (Q := K)
+  have h1 := CentreFact.LayerPair.card_center_dvd_card_hopfMultiplier_quotient (Q := K)
   rw [Nat.card_congr (RankThree.PerfectCover.hopfMultiplierEquivGriess _).symm.toEquiv,
-    Nat.card_congr e.toEquiv, card_generic_exceptional] at h1
+    Nat.card_congr e.toEquiv, GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional'] at h1
   exact h1
 
 theorem odd_prime_dvd_table {t : StatedLieTag} {n ℓ f r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)

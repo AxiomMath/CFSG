@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListFlag5
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem335
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -69,12 +70,12 @@ theorem isMSPair_or {T M L D : Subgroup G} (h : Hyp331 G T M L D) {Y : Subgroup 
       exact not_isSolvable_of_mem_cComp hcomp
         (Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hYT)
           (Subgroup.inclusion_injective hYT))
-    · exact (F6.pCoreOf_eq_self_of_isPGroup hT2).symm
+    · exact (EmptyFaithfulMultiple.L1547.pCoreOf_eq_self hT2).symm
   · right
     push Not at hMS3
     obtain ⟨C, hCT, hC, hchar, hYC⟩ := hMS3
     have hDC : D ≤ Subgroup.normalizer (C : Set G) :=
-      h.DN.trans (Hyp331.normalizer_le_normalizer_of_characteristic hCT hchar)
+      h.DN.trans (normalizer_le_normalizer_of_characteristic hCT hchar)
     have hle : C ≤ pCoreOf 2 (Y ⊔ T ⊔ D) :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
         (hCT.trans (le_sup_right.trans le_sup_left)) (sup_le hYC hDC) (h.sylow.1.to_le hCT)

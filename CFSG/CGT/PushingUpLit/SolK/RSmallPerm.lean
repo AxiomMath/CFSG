@@ -60,28 +60,28 @@ theorem exists_third_fixed (hd : Odd d) {s : Perm (Fin d)} (hs : s * s = 1) {a b
     (hab : a ≠ b) (ha : s a = a) (hb : s b = b) : ∃ p : Fin d, s p = p ∧ p ≠ a ∧ p ≠ b := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := 2) (n := 1) (σ := s) (by
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := 2) (n := 1) (σ := s) (by
     rw [pow_one, pow_two]
     exact hs)
   by_contra hcon
   push Not at hcon
-  have hsub : s.supportᶜ ⊆ {a, b} := by
+  have hsub : s.supportFinsetᶜ ⊆ {a, b} := by
     intro p hp
     have hp' : s p = p := by
       have := Finset.mem_compl.1 hp
-      rwa [Equiv.Perm.mem_support, not_not] at this
+      rwa [Equiv.Perm.mem_supportFinset_iff, not_not] at this
     by_cases hpa : p = a
     · simp [hpa]
     · have := hcon p hp' hpa
       simp [this]
-  have hge : ({a, b} : Finset (Fin d)) ⊆ s.supportᶜ := by
+  have hge : ({a, b} : Finset (Fin d)) ⊆ s.supportFinsetᶜ := by
     intro p hp
     simp only [Finset.mem_insert, Finset.mem_singleton] at hp
-    rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not]
+    rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not]
     rcases hp with rfl | rfl
     · exact ha
     · exact hb
-  have h2 : s.supportᶜ = {a, b} := Finset.Subset.antisymm hsub hge
+  have h2 : s.supportFinsetᶜ = {a, b} := Finset.Subset.antisymm hsub hge
   rw [h2, Finset.card_pair hab] at hmod
   have hodd : Odd (Fintype.card (Fin d)) := by simpa using hd
   have : Even (Fintype.card (Fin d)) := by

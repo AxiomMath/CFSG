@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTypeABstarFarProofLin
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,9 +21,9 @@ theorem linRefl_stab_fix (hp2 : p ≠ 2) (T : Equiv.Perm α →* (V ≃ₗ[ZMod 
     {a b : α} (hab : a ≠ b) {v : V} (hv : T (Equiv.swap a b) v = -v) :
     ∀ σ : Equiv.Perm α, σ a = a → σ b = b → T σ v = v := by
   intro σ
-  suffices H : ∀ n : ℕ, ∀ σ : Equiv.Perm α, σ.support.card = n →
+  suffices H : ∀ n : ℕ, ∀ σ : Equiv.Perm α, σ.supportFinset.card = n →
       σ a = a → σ b = b → T σ v = v by
-    exact H σ.support.card σ rfl
+    exact H σ.supportFinset.card σ rfl
   intro n
   induction n using Nat.strong_induction_on with
   | _ n ih =>
@@ -62,13 +63,13 @@ theorem linRefl_stab_fix (hp2 : p ≠ 2) (T : Equiv.Perm α →* (V ≃ₗ[ZMod 
       have hσ'b : σ' b = b := by
         rw [hσ', hτ]
         simp [hb, Equiv.swap_apply_of_ne_of_ne hxb.symm hyb.symm]
-      have hlt : σ'.support.card < n := by
+      have hlt : σ'.supportFinset.card < n := by
         rw [← hcard]
         have hσ'_eq : σ' = Equiv.swap x (σ x) * σ := by
           rw [hσ', hτ, hy]
         rw [hσ'_eq]
-        exact Equiv.Perm.card_support_swap_mul hx
-      have hind : T σ' v = v := ih σ'.support.card hlt σ' rfl hσ'a hσ'b
+        exact Equiv.Perm.card_supportFinset_swap_mul hx
+      have hind : T σ' v = v := ih σ'.supportFinset.card hlt σ' rfl hσ'a hσ'b
       have hnodup : [x, y, a, b].Nodup := by
         simp [List.nodup_cons, hxy, hxa, hxb, hya, hyb, hab]
       have hdisj : Equiv.Perm.Disjoint (Equiv.swap x y) (Equiv.swap a b) :=
@@ -212,7 +213,7 @@ theorem isSwap_of_isLinRefl (hp2 : p ≠ 2) (T : Equiv.Perm α →* (V ≃ₗ[ZM
   have htwo : (2 : ZMod p) • v₁ = 0 := by
     rw [two_smul]
     exact hsum
-  exact hv₁ne ((smul_eq_zero.mp htwo).resolve_left (zmod_two_ne_zero hp2))
+  exact hv₁ne ((smul_eq_zero.mp htwo).resolve_left (two_ne_zero_of_ne_two hp2))
 
 end PermRefl
 

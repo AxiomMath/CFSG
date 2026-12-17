@@ -5,38 +5,27 @@ public import CFSG.Monster.B.Co2Catalog
 public import CFSG.Monster.B.Cbar.SylowTwo
 public import CFSG.Monster.B.Final.Assembly
 public import CFSG.Sporadic.Co2Inv
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate3027
 public import CFSG.Certificates.InvariantMerge
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.NumberTheory.ZetaValues
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -54,13 +43,6 @@ open CFSG.Sporadic.Co2Inv (Co2InvolutionInput co2_involution_input)
 local notation "MatB" => Matrix (Fin 4370) (Fin 4370) (ZMod 2)
 local notation "βr" s => ((betaRow Dyadic.betaS s : MatBˣ) : MatB)
 
-theorem rank_conj_sub_one {m : ℕ} {A P B : Matrix (Fin m) (Fin m) (ZMod 2)} (hAB : A * B = 1) :
-    (A * P * B - 1).rank = (P - 1).rank := by
-  have e : A * P * B - 1 = A * (P - 1) * B := by
-    rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, hAB]
-  rw [e, Matrix.rank_mul_eq_left_of_isUnit_det _ _ (Matrix.isUnit_det_of_left_inverse hAB),
-    Matrix.rank_mul_eq_right_of_isUnit_det _ _ (Matrix.isUnit_det_of_right_inverse hAB)]
-
 theorem rank_inv_transpose {m : ℕ} {N : Matrix (Fin m) (Fin m) (ZMod 2)} (hN : IsUnit N.det) :
     ((N⁻¹)ᵀ - 1).rank = (N - 1).rank := by
   have e1 : (N⁻¹)ᵀ - 1 = (N⁻¹ - 1)ᵀ := by rw [Matrix.transpose_sub, Matrix.transpose_one]
@@ -75,7 +57,7 @@ theorem rank_kvMat_sub_one {v : L2} (B : Module.Basis (Fin 22) (ZMod 2) (Wv v)) 
     ext i j
     simp only [Matrix.transpose_apply, LinearMap.toMatrix_apply, one_apply_eq_self, map_sub,
       Module.Basis.repr_self, Matrix.sub_apply, kvMat_apply, Matrix.one_apply,
-      Finsupp.single_apply]
+      Finsupp.single_apply, @eq_comm _ j i]
   rw [e, Matrix.rank_transpose, Matrix.rank_eq_finrank_range_toLin _ B B, Matrix.toLin_toMatrix]
 
 theorem finrank_wAct_congr {a b : L2} (h : a = b) (k : Kstab a) (k' : Kstab b)
@@ -113,9 +95,6 @@ theorem rank_psiCo2
     (k : KS) : ((psiCo2 k).val.val - 1).rank = rkW k := by
   rw [psiCo2, MulEquiv.trans_apply, rank_co2, kvM, rank_kvMat_sub_one, rkW]
   exact finrank_wAct_congr hv0 k _ rfl
-
-theorem orderOf_two_iff {G : Type*} [Group G] {g : G} : orderOf g = 2 ↔ g * g = 1 ∧ g ≠ 1 := by
-  rw [orderOf_eq_prime_iff, sq]
 
 theorem rank_co2_conj {P Q : NativeSporadic.Co2} (h : IsConj P Q) :
     (P.val.val - 1).rank = (Q.val.val - 1).rank := by
@@ -207,7 +186,7 @@ theorem rkW_hs
   have he : ∀ i, (fun i : Fin 22 => (eS gSeq i).unop) i ∈ Ebar :=
     fun i => eS_mem gSeq gSeq_zero_mem gSeq_mem_Jbar i
   have hM := kvMat_of_conj (fun i : Fin 22 => (eS gSeq i).unop) he
-    (linearIndependent_eE betaS_explicit) (Jbar.inv_mem (hs_mem_Jbar hk)) (quotM k) (fun i => by
+    (linearIndependent_eE CFSG.Monster.B.betaS_explicit) (Jbar.inv_mem (hs_mem_Jbar hk)) (quotM k) (fun i => by
       have h := psiS_conj_hs hk i
       rw [psiS_of_mem (conj_mem_Qs (hs_mem_Jbar hk) (es_mem i))] at h
       simp only [psiS_es] at h
@@ -219,7 +198,7 @@ theorem rkW_hs
         conj_mem_Qs (hs_mem_Jbar hk) (es_mem i)⟩) hA)).trans ?_
       show psiBar _ = Multiplicative.ofAdd (∑ j, quotM k i j • Multiplicative.toAdd (psiBar (eE j)))
       rw [← h, ofAdd_toAdd])
-  rw [rkW, ← rank_kvMat_sub_one (psiBasis _ he (linearIndependent_eE betaS_explicit)), piH_apply]
+  rw [rkW, ← rank_kvMat_sub_one (psiBasis _ he (linearIndependent_eE CFSG.Monster.B.betaS_explicit)), piH_apply]
   rw [hM, rank_quotM hk]
 
 theorem rkW_one : rkW 1 = 0 := by
@@ -380,7 +359,7 @@ theorem four_classes
 
 theorem iotaS_surjective :
     Function.Surjective iotaS :=
-  iota_surjective Dyadic.betaS betaS_explicit.injective gSeq betaS_explicit.gen gSeq_last
+  iota_surjective Dyadic.betaS CFSG.Monster.B.betaS_explicit.injective gSeq CFSG.Monster.B.betaS_explicit.gen gSeq_last
     gSeq_zero_mem gSeq_mem_Jbar iotaS iotaS_beta
 
 @[expose] noncomputable def iotaEquiv :

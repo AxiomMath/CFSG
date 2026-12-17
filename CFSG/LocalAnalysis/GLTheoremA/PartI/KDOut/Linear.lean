@@ -49,7 +49,7 @@ theorem outTwoTowerAt_primeFormP {ℓ f : ℕ} {K : Type} [Field K] (hU : Unitar
       MulAut (primeFormP hU ((1 : GL (Fin N) K) : Matrix (Fin N) (Fin N) K))).range).Normal :=
     inner_normal _
   refine ⟨primeFormD hU ((1 : GL (Fin N) K) : Matrix (Fin N) (Fin N) K),
-    fun γ α _ => OuterDerived.commutator_mem_primeFormD hU hN hq γ α,
+    fun γ α _ => GH74.Generic.BProg.B2.T4.T4OutCore.commutator_mem_primeFormD' hU hN hq γ α,
     fun α ⟨k, hk⟩ δ hδ ⟨m, hm⟩ => ?_⟩
   exact commutator_mem_of_isCyclic_quotient_two hcyc hp hp2 hk hδ hm
 

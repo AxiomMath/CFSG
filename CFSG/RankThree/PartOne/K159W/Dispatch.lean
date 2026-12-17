@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.K159F.CenterRankFive
 public import CFSG.RankThree.PartOne.K159W.WeylPSU
 import CFSG.RankThree.PartOne.S10.EmbeddingTransport
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.GriessAllModelsStatement
 
 public section
 
@@ -13,17 +16,6 @@ open CFSG CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.Blueprint.Multiplier CFSG.
   CFSG.RankThree.PartOne.K159F
 open scoped MatrixGroups
 open CFSG.Blueprint.NativeSporadic (Carrier)
-
-theorem normalizer_map_mulEquiv {K L : Type} [Group K] [Group L] (e : K ≃* L) {R : Subgroup K}
-    {n : K} (hn : n ∈ Subgroup.normalizer (R : Set K)) :
-    e n ∈ Subgroup.normalizer ((R.map e.toMonoidHom : Subgroup L) : Set L) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  have hmem : ∀ x' : K, e x' ∈ R.map e.toMonoidHom ↔ x' ∈ R := fun x' =>
-    ⟨fun ⟨r, hr, h⟩ => e.injective h ▸ hr, fun hx => ⟨x', hx, rfl⟩⟩
-  rw [hmem, ← map_mul, ← map_inv, ← map_mul, hmem]
-  exact Subgroup.mem_normalizer_iff.1 hn x
 
 theorem ElemAbWeyl.of_mulEquiv {p : ℕ} {K L : Type} [Group K] [Group L] (e : K ≃* L)
     (h : ElemAbWeyl p K) : ElemAbWeyl p L := by
@@ -62,9 +54,9 @@ theorem ElemAbWeyl.of_mulEquiv {p : ℕ} {K L : Type} [Group K] [Group L] (e : K
       rw [← map_mul, ← map_mul, hRc a ha b hb]
     · rw [Subgroup.card_map_of_injective e.injective]
       exact hRcard
-    · exact ⟨e n₃, normalizer_map_mulEquiv e hn₃N, hcen 3 n₃ hn₃c, e b₃, ⟨b₃, hb₃R, rfl⟩,
+    · exact ⟨e n₃, s9g2_normalizer_map e hn₃N, hcen 3 n₃ hn₃c, e b₃, ⟨b₃, hb₃R, rfl⟩,
         hmv n₃ b₃ hb₃⟩
-    · exact ⟨e n₅, normalizer_map_mulEquiv e hn₅N, hcen 5 n₅ hn₅c, e b₅, ⟨b₅, hb₅R, rfl⟩,
+    · exact ⟨e n₅, s9g2_normalizer_map e hn₅N, hcen 5 n₅ hn₅c, e b₅, ⟨b₅, hb₅R, rfl⟩,
         hmv n₅ b₅ hb₅⟩
 
 section Classical
@@ -78,7 +70,7 @@ theorem elemAbWeyl_psl {p ℓ n f : ℕ} (hp : p.Prime) (hp3 : 3 < p)
   classical
   have hp2 : p ≠ 2 := by omega
   obtain ⟨⟨hℓ, hf, hn2, -⟩, k, _, hkfin, hk, ⟨e⟩⟩ := hmod
-  have hp5 := five_le_of_prime' hp hp3
+  have hp5 := five_le_of_prime hp hp3
   have hn5 : 5 ≤ n := le_trans hp5 (Nat.le_of_dvd (by omega) hpn)
   have := Fintype.ofFinite k
   have : Fact ℓ.Prime := ⟨hℓ⟩
@@ -131,7 +123,7 @@ theorem elemAbWeyl_psu {p ℓ n f : ℕ} (hp : p.Prime) (hp3 : 3 < p)
   classical
   have hp2 : p ≠ 2 := by omega
   obtain ⟨⟨hℓ, hf, hn3, -⟩, k, _, hkfin, hk, ⟨e⟩⟩ := hmod
-  have hp5 := five_le_of_prime' hp hp3
+  have hp5 := five_le_of_prime hp hp3
   have hn5 : 5 ≤ n := le_trans hp5 (Nat.le_of_dvd (by omega) hpn)
   have : Fact p.Prime := ⟨hp⟩
   have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData ℓ f k :=
@@ -182,7 +174,7 @@ theorem elemAbWeyl_of_model
     (hmod : StatedClassicalModel (K ⧸ Subgroup.center K) t n ℓ f) {p : ℕ} (hp : p.Prime)
     (hp3 : 3 < p) (hpZ : p ∣ Nat.card (Subgroup.center K))
     (hodd : Odd (Nat.card (Subgroup.center K))) : ElemAbWeyl p K := by
-  have hdvd := card_center_dvd_of_model hGA hK hmod
+  have hdvd := Quasithin.RonanF918.card_center_dvd_table_of_model hGA hK hmod
   rcases prime_dvd_table hp hp3 (hpZ.trans hdvd) with ⟨rfl, hpn, hpq⟩ | ⟨rfl, hpn, hpq⟩
   · exact elemAbWeyl_psl hp hp3 hpZ hodd hmod hpn hpq
   · exact elemAbWeyl_psu hp hp3 hpZ hodd hmod hpn hpq
@@ -201,7 +193,7 @@ theorem centerWeylFive_of_residual_trim
 
   intro X _ _ he hKX O _ hQq p hp hp3 hpZ hodd
   set Q := X ⧸ O with hQ
-  have hQK : CFSG.IsKGroup Q := EmbeddingTransport.isKGroup_quotient hKX _
+  have hQK : CFSG.IsKGroup Q := IsKGroup.quotient hKX _
   have hqt : CFSG.IsQuasisimple (⊤ : Subgroup Q) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.topEquiv : (⊤ : Subgroup Q) ≃* Q).symm hQq
   have hsimple' : IsSimpleGroup ((⊤ : Subgroup Q) ⧸ Subgroup.center (⊤ : Subgroup Q)) := hqt.2.1

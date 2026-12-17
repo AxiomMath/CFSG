@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.DWCaseIISSection
 public import CFSG.LargeExtraspecial.DWCaseIIBConfig
 public import CFSG.LargeExtraspecial.DWTransCaseI
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 

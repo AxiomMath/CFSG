@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.H13.A6Nu
 public import CFSG.Quasithin.Background.F9Dual
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -10,11 +15,6 @@ namespace CFSG.Quasithin.H13.A6
 open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.F7
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem two_pow_mod_three_of_odd {d : ℕ} (hd : Odd d) : 2 ^ d % 3 = 2 := by
-  obtain ⟨m, rfl⟩ := hd
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
 
 theorem exists_two_pow_sub_eq_four_pow {a b : ℕ} (hba : b ≤ a) (h : 2 ^ a % 3 = 2 ^ b % 3) :
     ∃ k : ℕ, 2 ^ (a - b) = 4 ^ k := by
@@ -27,7 +27,7 @@ theorem exists_two_pow_sub_eq_four_pow {a b : ℕ} (hba : b ≤ a) (h : 2 ^ a % 
       have h3 : 3 ∣ 2 ^ b := Nat.dvd_of_mod_eq_zero h0
       have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
       omega
-    rw [e, Nat.mul_mod, two_pow_mod_three_of_odd hodd] at h
+    rw [e, Nat.mul_mod, two_pow_mod_three_odd hodd] at h
     have hlt : 2 ^ b % 3 < 3 := Nat.mod_lt _ (by norm_num)
     generalize 2 ^ b % 3 = r at h hb hlt
     omega
@@ -153,39 +153,6 @@ section F97
 
 variable {T V L V₁ Vp H : Subgroup G}
 
-omit [Finite G] in
-theorem normalizes_of_conj_mem {X Y : Subgroup G} (h : ∀ l ∈ X, ∀ y ∈ Y, l * y * l⁻¹ ∈ Y) :
-    X ≤ Subgroup.normalizer (Y : Set G) := by
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h l hl y, fun hy => ?_⟩
-  have := h l⁻¹ (X.inv_mem hl) _ hy
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem mem_normalizer_inf_of {g : G} {A B : Subgroup G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro y
-  rw [Subgroup.mem_inf, Subgroup.mem_inf]
-  exact and_congr (hA y) (hB y)
-
-omit [Finite G] in
-theorem conj_centralizer_mem {V : Subgroup G} {l y : G}
-    (hl : l ∈ Subgroup.normalizer (V : Set G)) (hy : y ∈ Subgroup.centralizer (V : Set G)) :
-    l * y * l⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hy ⊢
-  intro v hv
-  have hv' : l⁻¹ * v * l ∈ V := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hl) v).mp hv
-    simpa using this
-  have key := hy _ hv'
-  calc v * (l * y * l⁻¹) = l * ((l⁻¹ * v * l) * y) * l⁻¹ := by group
-    _ = l * (y * (l⁻¹ * v * l)) * l⁻¹ := by rw [key]
-    _ = l * y * l⁻¹ * v := by group
-
 theorem commF91_conj_right (h : HypF91 T V L V₁ Vp H) {k x u : G} (hk : k ∈ H)
     (hx : x ∈ pCoreOf 2 H) (hu : u ∈ conjClosure Vp H) (hkx : k * x * k⁻¹ = x) :
     x * (k * u * k⁻¹) * x⁻¹ * (k * u * k⁻¹)⁻¹ = x * u * x⁻¹ * u⁻¹ := by
@@ -197,10 +164,6 @@ theorem commF91_conj_left (h : HypF91 T V L V₁ Vp H) {k x u : G} (hk : k ∈ H
     (k * x * k⁻¹) * u * (k * x * k⁻¹)⁻¹ * u⁻¹ = x * u * x⁻¹ * u⁻¹ := by
   have := h.commutator_conj hk hx hu
   rwa [hku] at this
-
-omit [Finite G] in
-theorem mul_self_eq_inv_of_cube {c : G} (hc : c ^ 3 = 1) : c * c = c⁻¹ := by
-  rw [eq_inv_iff_mul_eq_one, ← pow_three', hc]
 
 theorem nu_dual_F97 (h : HypF91 T V L V₁ Vp H) (hU : IsElemAbelian 2 (conjClosure Vp H)) {c : G}
     (hcH : c ∈ H) (hc : c ^ 3 = 1) :
@@ -223,20 +186,20 @@ theorem nu_dual_F97 (h : HypF91 T V L V₁ Vp H) (hU : IsElemAbelian 2 (conjClos
   have hHU : H ≤ Subgroup.normalizer (U : Set G) := le_normalizer_conjClosure Vp H
   have hc2 := mul_self_eq_inv_of_cube hc
   have hcinvH : c⁻¹ ∈ H := H.inv_mem hcH
-  have hV₁ : IsElemAbelian 2 V₁ := isElemAbelian_mono h.elemAbelian h.V₁_le_V
+  have hV₁ : IsElemAbelian 2 V₁ := RankThree.PartTwo.Sec5.isElemAbelian_of_le h.elemAbelian h.V₁_le_V
   have hV₁3 : ∀ w ∈ V₁, w * w * w = w := by
     intro w hw
     have h2 := hV₁.2 w hw
     rw [sq] at h2
     rw [h2, one_mul]
   have hHQC : H ≤ Subgroup.normalizer (QC : Set G) :=
-    normalizes_of_conj_mem fun k hk x hx =>
+    le_normalizer_of_conj fun k hk x hx =>
       ⟨(Subgroup.mem_normalizer_iff.mp (hHQ hk) x).mp hx.1,
-        conj_centralizer_mem (hHU hk) hx.2⟩
+        EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hHU hk) hx.2⟩
   have hHZ : H ≤ Subgroup.normalizer (Z : Set G) :=
-    normalizes_of_conj_mem fun k hk x hx =>
+    le_normalizer_of_conj fun k hk x hx =>
       ⟨(Subgroup.mem_normalizer_iff.mp (hHU hk) x).mp hx.1,
-        conj_centralizer_mem (hHQ hk) hx.2⟩
+        EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hHQ hk) hx.2⟩
   have hA'QC : A' ≤ Subgroup.normalizer (QC : Set G) := fun a ha =>
     hHQC (hQH (mem_cfix.1 ha).1)
   have hB'Z : B' ≤ Subgroup.normalizer (Z : Set G) := fun b hb =>
@@ -249,7 +212,7 @@ theorem nu_dual_F97 (h : HypF91 T V L V₁ Vp H) (hU : IsElemAbelian 2 (conjClos
     · intro e
       calc x * u * x⁻¹ * u⁻¹ = (u * x) * x⁻¹ * u⁻¹ := by rw [e]
         _ = 1 := by group
-  let _ : CommGroup ↥B' := commGroupOfElemAbelian (isElemAbelian_mono hU inf_le_left)
+  let _ : CommGroup ↥B' := commGroupOfElemAbelian (RankThree.PartTwo.Sec5.isElemAbelian_of_le hU inf_le_left)
   let _ : CommGroup ↥V₁ := commGroupOfElemAbelian hV₁
   have hB : ∀ b : ↥B', b ^ 2 = 1 := fun b => Subtype.ext (by
     simpa using hU.2 b (mem_cfix.1 b.2).1)
@@ -285,7 +248,7 @@ theorem nu_dual_F97 (h : HypF91 T V L V₁ Vp H) (hU : IsElemAbelian 2 (conjClos
               (c * u * c⁻¹) * (c * (c * u * c⁻¹) * c⁻¹) * (c * (c⁻¹ * u * c⁻¹⁻¹) * c⁻¹) := by
                 group
             _ = (c * u * c⁻¹) * (c⁻¹ * u * c⁻¹⁻¹) * u := by rw [e1, e2]
-        have hab := isElemAbelian_comm hU (U.mul_mem hu1 hu2) hu
+        have hab := StandardType.a8nr_comm_of_mem hU (U.mul_mem hu1 hu2) hu
         calc c * f = (c * f * c⁻¹) * c := by group
           _ = (c * u * c⁻¹) * (c⁻¹ * u * c⁻¹⁻¹) * u * c := by rw [hcf]
           _ = f * c := by rw [hab, hfdef]; group
@@ -358,7 +321,7 @@ theorem nu_dual_F97 (h : HypF91 T V L V₁ Vp H) (hU : IsElemAbelian 2 (conjClos
         have w1 := h.commutator_mem_V₁ hx hu
         have w2 := h.commutator_mem_V₁ hx1 hu
         have w3 := h.commutator_mem_V₁ hx2 hu
-        have hc12 := isElemAbelian_comm hV₁ w1 (V₁.mul_mem w2 w3)
+        have hc12 := StandardType.a8nr_comm_of_mem hV₁ w1 (V₁.mul_mem w2 w3)
         have heq : (c * a₀ * c⁻¹) * u * (c * a₀ * c⁻¹)⁻¹ * u⁻¹ = a₀ * u * a₀⁻¹ * u⁻¹ := by
           rw [hp2, ha₀def, hp1, mul_assoc (x * u * x⁻¹ * u⁻¹), hc12]
         have hm := h.commutator_mul_left (Q.inv_mem ha₀Q) hca₀Q hu
@@ -395,8 +358,8 @@ theorem nu_dual_F97 (h : HypF91 T V L V₁ Vp H) (hU : IsElemAbelian 2 (conjClos
         left_inv := fun b => rfl
         right_inv := fun b => rfl }
   rw [radA, radB] at key
-  have e1 := card_sup_mul_card_inf' hA'QC
-  have e2 := card_sup_mul_card_inf' hB'Z
+  have e1 := card_sup_mul_card_inf_of_normalizes hA'QC
+  have e2 := card_sup_mul_card_inf_of_normalizes hB'Z
   have e3 : Nat.card Q * Nat.card Z = Nat.card U * Nat.card QC := h.F97_card_mul hU
   have r1 := Subgroup.relIndex_mul_card (A' ⊔ QC) Q
   have r2 := Subgroup.relIndex_mul_card (B' ⊔ Z) U

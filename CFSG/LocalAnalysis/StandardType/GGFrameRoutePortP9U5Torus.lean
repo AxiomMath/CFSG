@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortP9U7
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylUnitaryCover
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -13,17 +16,6 @@ open Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 variable {F : Type} [Field F] {m : ℕ}
 
 namespace P9U5
-
-private lemma p9u5a_units_card (hF : Nat.card F = 4) : Nat.card Fˣ = 3 := by
-  rw [Nat.card_units, hF]
-
-private lemma p9u5a_units_cube (hF : Nat.card F = 4) (x : Fˣ) : x ^ 3 = 1 := by
-  have h := pow_card_eq_one' (x := x)
-  rwa [p9u5a_units_card hF] at h
-
-private lemma p9u5a_units_cube_val (hF : Nat.card F = 4) (x : Fˣ) : (x : F) ^ 3 = 1 := by
-  have h := congrArg (fun y : Fˣ => (y : F)) (p9u5a_units_cube hF x)
-  rwa [Units.val_pow_eq_pow_val, Units.val_one] at h
 
 private def p9u5a_tup (n : ℕ) (s : Fin n → Fˣ) : Fin (n + 3) → Fˣ :=
   fun j =>
@@ -67,7 +59,7 @@ private lemma p9u5a_tup_prod (hF : Nat.card F = 4) (n : ℕ) (s : Fin n → Fˣ)
   have h1 : p9u5a_tup n s (Fin.natAdd n 1) = ∏ i, s i := p9u5a_tup_P' n s
   have h2 : p9u5a_tup n s (Fin.natAdd n 2) = 1 := p9u5a_tup_last n s
   rw [hleft, h0, h1, h2, mul_one, ← pow_three]
-  exact p9u5a_units_cube hF (∏ i : Fin n, s i)
+  exact unit_pow_three hF (∏ i : Fin n, s i)
 
 private def p9u5a_tupM (hm : 3 ≤ m) (s : Fin (m - 3) → Fˣ) : Fin m → Fˣ :=
   fun j => p9u5a_tup (m - 3) s (Fin.cast (by omega : m = (m - 3) + 3) j)
@@ -106,7 +98,7 @@ private lemma p9u5a_tupM_prod (hF : Nat.card F = 4) (hm : 3 ≤ m)
 
 private lemma p9u5a_tupM_cube (hF : Nat.card F = 4) (hm : 3 ≤ m)
     (s : Fin (m - 3) → Fˣ) (j : Fin m) : (p9u5a_tupM hm s j : F) ^ 3 = 1 :=
-  p9u5a_units_cube_val hF _
+  GH74.QTGen4.DSGen4.L34.cube_units hF _
 
 private lemma p9u5a_tupM_prod_val (hF : Nat.card F = 4) (hm : 3 ≤ m)
     (s : Fin (m - 3) → Fˣ) : ∏ j : Fin m, (p9u5a_tupM hm s j : F) = 1 := by
@@ -228,10 +220,6 @@ theorem swap_mul_self (h : UnitaryFieldData 2 1 F) (hm : 3 ≤ m) :
   apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_one, p9u5a_swap_val, p9u5a_swapGL_mul_self]
 
-private lemma p9u5a_permMatrix_apply (π : Equiv.Perm (Fin m)) (a b : Fin m) :
-    π.permMatrix F a b = if π a = b then 1 else 0 := by
-  simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply]
-
 theorem swap_not_scalar (h : UnitaryFieldData 2 1 F) (hm : 3 ≤ m) :
     ¬ ∃ c : F, (((swap h hm : ↥(unitarySU 2 1 F m)) : GL (Fin m) F) :
       Matrix (Fin m) (Fin m) F) = diagonal (fun _ => c) := by
@@ -248,7 +236,7 @@ theorem swap_not_scalar (h : UnitaryFieldData 2 1 F) (hm : 3 ≤ m) :
     have h'' : m - 3 = m - 3 + 1 := congrArg Fin.val h'
     omega
   have hentry := congrFun (congrFun h2 (p9u5a_i0 hm)) (p9u5a_i1 hm)
-  rw [p9u5a_permMatrix_apply, ite_eq_left (Equiv.swap_apply_left _ _),
+  rw [permMatrix_apply, ite_eq_left (Equiv.swap_apply_left _ _),
     Matrix.diagonal_apply_ne _ hij] at hentry
   exact one_ne_zero hentry
 

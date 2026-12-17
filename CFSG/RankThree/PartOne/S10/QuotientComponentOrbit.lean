@@ -6,6 +6,7 @@ import CFSG.RankThree.PartOne.S10.CyclicSemisimpleSectionOrbit
 import CFSG.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 import CFSG.LocalAnalysis.RankThreeEvenClassification.InvariantConjugacy
 import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -23,12 +24,6 @@ theorem map_conj_map_conj_zpow (M : Subgroup Y) (x : Y) (n : ℤ) :
     (M.map (MulAut.conj (x ^ n)).toMonoidHom).map (MulAut.conj x).toMonoidHom =
       M.map (MulAut.conj (x ^ (n + 1))).toMonoidHom := by
   rw [← RankThreeEvenClassification.Helpers.subgroup_map_conj_mul, ← zpow_one_add, add_comm]
-
-theorem exists_pow_eq_zpow [Finite Y] (x : Y) (k : ℤ) : ∃ n : ℕ, x ^ n = x ^ k :=
-  ⟨(k % (orderOf x : ℤ)).toNat, by
-    rw [← zpow_natCast, Int.toNat_of_nonneg (Int.emod_nonneg _ (by
-      have := orderOf_pos x
-      omega)), zpow_mod_orderOf]⟩
 
 theorem mulEquiv_apply_mem_center_iff (ν : Y ≃* Y) (q : Y) : ν q ∈ center Y ↔ q ∈ center Y := by
   simpa only [← SetLike.mem_coe, Subgroup.coe_center] using
@@ -150,7 +145,7 @@ theorem orbit_card_le_of_generated {G : Type} [Group G] [Finite G] {m : ℕ}
     intro C D
     obtain ⟨a, ha⟩ := exists_eq_subgroupOf_of_isComponent_iSup A hAcomp C.2
     obtain ⟨b, hb⟩ := exists_eq_subgroupOf_of_isComponent_iSup A hAcomp D.2
-    obtain ⟨n, hn⟩ := exists_pow_eq_zpow x (b - a)
+    obtain ⟨n, hn⟩ := Quasithin.C1Pack5.exists_pow_eq_zpow x (b - a)
     refine ⟨n, fun s => ?_⟩
     obtain ⟨k, rfl⟩ := hιs s
     have hAab : (A a).map (MulAut.conj (x ^ n)).toMonoidHom = A b := by
@@ -192,7 +187,7 @@ theorem quotient_component_orbit_bound_of (h2 : CyclicSemisimpleSectionOrbitBoun
   intro G _ _ m hm N _ r hr x hx L hL hmove d hd
   have : IsSimpleGroup (L ⧸ center L) := hL.1.2.1
   have hnab : ∃ a b : L ⧸ center L, a * b ≠ b * a := hL.1.2.2
-  obtain ⟨q, hq, hq2, hqdvd⟩ := exists_odd_prime_dvd_card_of_nonabelian_simple hnab
+  obtain ⟨q, hq, hq2, hqdvd⟩ := exists_odd_prime_dvd_card hnab
   have h2L : 2 ∣ Nat.card (L ⧸ center L) :=
     (CFSG.ComponentClassification.SimpleEvenOrder.nonabelian_simple_even hnab).1.two_dvd
   have hqL : 2 * q ∣ Nat.card (L ⧸ center L) :=

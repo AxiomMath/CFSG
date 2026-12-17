@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveUnitaryLocalComponent
 public import CFSG.GH74.Generic.BProg.B3.S3T4L5A
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -120,7 +122,7 @@ theorem exists_sign_mem_summand [FiniteDimensional E V] (hB : B.IsSymm) {A W : S
   have hAs : (B.domRestrict₁₂ A A).IsSymm := ⟨fun x y => hB.eq x y⟩
   obtain ⟨b, hb⟩ := h.exists_orthonormal_basis (M := A) hAs hsepA
   refine ⟨b, fun i => ?_⟩
-  obtain ⟨j, hj⟩ := exists_fin_ne hA2 i
+  obtain ⟨j, hj⟩ := exists_ne_of_two_le hA2 i
   set d : Fin (finrank E A) → E := signs i j with hd
   set D : Module.End E A := Matrix.toLin b b (Matrix.diagonal d) with hD
   have hDb : ∀ k, D (b k) = d k • b k := by
@@ -174,13 +176,13 @@ theorem mul_eq_smul_of_summand_eq (hp : p ≠ 2) [FiniteDimensional E V] (hB : B
       summandUnitarySet B (eigenPlus l₂ (unitaryOp T₂)) (eigenMinus l₂ (unitaryOp T₂))) :
     unitaryOp T₁ * unitaryOp T₂ = (l₁ * l₂) • 1 := by
   have := h.finite
-  have h2 := two_ne_zero_of_odd h hp
+  have h2 := S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp
   obtain ⟨horth₁, hsep₁, -, -⟩ := exists_split_centralizer_equiv hp hB hBl hl₁ hAA₁ hN₁
   obtain ⟨horth₂, hsep₂, -, -⟩ := exists_split_centralizer_equiv hp hB hBl hl₂ hAA₂ hN₂
   have hc₁ : IsCompl (eigenPlus l₁ (unitaryOp T₁)) (eigenMinus l₁ (unitaryOp T₁)) :=
-    isCompl_ker_sub_one_ker_add_one h2 (invSMulOp_mul_self hl₁ hAA₁)
+    isCompl_ker_sq_one h2 (invSMulOp_mul_self hl₁ hAA₁)
   have hc₂ : IsCompl (eigenPlus l₂ (unitaryOp T₂)) (eigenMinus l₂ (unitaryOp T₂)) :=
-    isCompl_ker_sub_one_ker_add_one h2 (invSMulOp_mul_self hl₂ hAA₂)
+    isCompl_ker_sq_one h2 (invSMulOp_mul_self hl₂ hAA₂)
   obtain ⟨b₁, hb₁⟩ := exists_sign_mem_summand hB hc₁ horth₁ hsep₁ hm₁
   obtain ⟨b₂, hb₂⟩ := exists_sign_mem_summand hB hc₂ horth₂ hsep₂ hm₂
   set S : Set (V →ₗ[E] V) := unitaryOp '' summandUnitarySet B (eigenPlus l₁ (unitaryOp T₁))

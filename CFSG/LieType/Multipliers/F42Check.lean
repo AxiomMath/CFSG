@@ -1,7 +1,8 @@
 module
 
 public import CFSG.F3.Spec
-public import Certificates.Certificate12046
+import Certificates.Kernel.Misc.F42Bridge
+public import CFSG.LieType.Multipliers.F42Data
 
 public section
 
@@ -12,17 +13,17 @@ open scoped commutatorElement
 
 theorem lifts_check :
     (List.range 48).all (liftOK lifts) = true :=
-  Certificates.certificate12046.1
+  KD.Misc.F42.facts.1
 
 theorem pairs_check : pairsOK lifts = true :=
-  Certificates.certificate12046.2.1
+  KD.Misc.F42.facts.2.1
 
 theorem words_check :
     (List.range 48).all (wordOK lifts) = true :=
-  Certificates.certificate12046.2.2.1
+  KD.Misc.F42.facts.2.2.1
 
 theorem neg_check : negOK lifts 0 35 = true :=
-  Certificates.certificate12046.2.2.2
+  KD.Misc.F42.facts.2.2.2
 
 @[expose] def Good (X : Array V) : Prop := X.size = 52 ∧ RowsWF X
 

@@ -3,6 +3,10 @@ module
 public import Certificates.Data.SmithB45ExcL33
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -30,8 +34,6 @@ omit [CharP K 3] in
 theorem natCast_mod_three [CharP K 3] (n : ℕ) : ((n % 3 : ℕ) : K) = n :=
   (CharP.cast_eq_mod K 3 n).symm
 
-theorem three_eq_zero : (3 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 3
-
 theorem toK_mul (x y : M3) : (M3.mul x y).toK K = x.toK K * y.toK K := by
   simp only [M3.toK, M3.mul, Matrix.mul_fin_three, natCast_mod_three, Nat.cast_add, Nat.cast_mul]
 
@@ -46,7 +48,7 @@ theorem toK_one : M3.one.toK K = 1 := by
   fin_cases i <;> fin_cases j <;> simp [M3.toK, M3.one]
 
 theorem toK_negOne : M3.negOne.toK K = -1 := by
-  have h2 : (2 : K) = -1 := by linear_combination (three_eq_zero (K := K))
+  have h2 : (2 : K) = -1 := by linear_combination (Walter.Ree.Hopkins.three_eq_zero (k := K))
   ext i j
   fin_cases i <;> fin_cases j <;> simp [M3.toK, M3.negOne, h2]
 
@@ -62,7 +64,7 @@ theorem toK_det (x : M3) : ((M3.det x : ℕ) : K) = (x.toK K).det := by
     Matrix.cons_val_two, Matrix.empty_val', Matrix.cons_val_fin_one, Matrix.head_cons,
     Matrix.tail_cons, Matrix.head_fin_const]
   linear_combination ((x.a : K) * x.f * x.h + x.b * x.d * x.i + x.b * x.f * x.g +
-    x.c * x.e * x.g) * three_eq_zero (K := K)
+    x.c * x.e * x.g) * Walter.Ree.Hopkins.three_eq_zero (k := K)
 
 theorem R_mul (x y : M3) : (M3.mul x y).R :=
   ⟨Nat.mod_lt _ (by norm_num), Nat.mod_lt _ (by norm_num), Nat.mod_lt _ (by norm_num),
@@ -163,25 +165,13 @@ theorem coe_sigA (A : GL (Fin 3) K) (x : SpecialLinearGroup (Fin 3) K) :
   rw [CatalogueBHigherLinearAction.slConjugation_matrix, CatalogueBGraphForm.slGraphAut_matrix]
 
 omit [CharP K 3] in
-theorem coe_mul_coe_inv (x : SpecialLinearGroup (Fin 3) K) :
-    (x : Matrix (Fin 3) (Fin 3) K) * ((x⁻¹ : SpecialLinearGroup (Fin 3) K) :
-      Matrix (Fin 3) (Fin 3) K) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one]
-
-omit [CharP K 3] in
-theorem coe_inv_mul_coe (x : SpecialLinearGroup (Fin 3) K) :
-    ((x⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
-      (x : Matrix (Fin 3) (Fin 3) K) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one]
-
-omit [CharP K 3] in
 theorem coe_inv_eq {x : SpecialLinearGroup (Fin 3) K} {Y : Matrix (Fin 3) (Fin 3) K}
     (h : (x : Matrix (Fin 3) (Fin 3) K) * Y = 1) :
     ((x⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = Y := by
   calc ((x⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)
       = ((x⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
           ((x : Matrix (Fin 3) (Fin 3) K) * Y) := by rw [h, Matrix.mul_one]
-    _ = Y := by rw [← Matrix.mul_assoc, coe_inv_mul_coe, Matrix.one_mul]
+    _ = Y := by rw [← Matrix.mul_assoc, slCoeInvMul, Matrix.one_mul]
 
 omit [CharP K 3] in
 theorem mul_eq_of_form {X Xi M : Matrix (Fin 3) (Fin 3) K} (hXiX : Xi * X = 1)
@@ -191,23 +181,13 @@ theorem mul_eq_of_form {X Xi M : Matrix (Fin 3) (Fin 3) K} (hXiX : Xi * X = 1)
     _ = M * Xiᵀ := by rw [h]
 
 omit [CharP K 3] in
-theorem coe_mul_coe_inv_GL (A : GL (Fin 3) K) :
-    (A : Matrix (Fin 3) (Fin 3) K) * ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = 1 := by
-  rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-
-omit [CharP K 3] in
-theorem coe_inv_mul_coe_GL (A : GL (Fin 3) K) :
-    ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * (A : Matrix (Fin 3) (Fin 3) K) = 1 := by
-  rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
-
-omit [CharP K 3] in
 theorem sigA_eq_self {A : GL (Fin 3) K} {x : SpecialLinearGroup (Fin 3) K}
     (hx : (x : Matrix (Fin 3) (Fin 3) K) * A * (x : Matrix (Fin 3) (Fin 3) K)ᵀ = A) :
     sigA A x = x := by
   apply Subtype.ext
   show ((sigA A x : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = x
-  rw [coe_sigA, ← mul_eq_of_form (coe_inv_mul_coe x) hx, Matrix.mul_assoc,
-    coe_mul_coe_inv_GL, Matrix.mul_one]
+  rw [coe_sigA, ← mul_eq_of_form (slCoeInvMul x) hx, Matrix.mul_assoc,
+    gl_mul_inv, Matrix.mul_one]
 
 omit [CharP K 3] in
 theorem conj_sigA_eq_self {A : GL (Fin 3) K} {t x : SpecialLinearGroup (Fin 3) K}
@@ -216,7 +196,7 @@ theorem conj_sigA_eq_self {A : GL (Fin 3) K} {t x : SpecialLinearGroup (Fin 3) K
     t * sigA A x * t⁻¹ = x := by
   apply Subtype.ext
   show ((t * sigA A x * t⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = x
-  have key := mul_eq_of_form (coe_inv_mul_coe x) hx
+  have key := mul_eq_of_form (slCoeInvMul x) hx
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_sigA]
   calc (t : Matrix (Fin 3) (Fin 3) K) * ((A : Matrix (Fin 3) (Fin 3) K) *
         ((x⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)ᵀ *
@@ -232,7 +212,7 @@ theorem conj_sigA_eq_self {A : GL (Fin 3) K} {t x : SpecialLinearGroup (Fin 3) K
           ((t⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) := by
         rw [← key]; simp only [Matrix.mul_assoc]
     _ = x := by
-        rw [coe_mul_coe_inv_GL, Matrix.mul_one, Matrix.mul_assoc, coe_mul_coe_inv, Matrix.mul_one]
+        rw [gl_mul_inv, Matrix.mul_one, Matrix.mul_assoc, slCoeMulInv, Matrix.mul_one]
 
 omit [CharP K 3] in
 theorem sigA_eq_inv {A : GL (Fin 3) K} {y : SpecialLinearGroup (Fin 3) K}
@@ -244,14 +224,14 @@ theorem sigA_eq_inv {A : GL (Fin 3) K} {y : SpecialLinearGroup (Fin 3) K}
   set Y : Matrix (Fin 3) (Fin 3) K := ↑y
   set Yi : Matrix (Fin 3) (Fin 3) K := ((y⁻¹ : SpecialLinearGroup (Fin 3) K) :
     Matrix (Fin 3) (Fin 3) K)
-  have hYiY : Yi * Y = 1 := coe_inv_mul_coe y
+  have hYiY : Yi * Y = 1 := slCoeInvMul y
   have key : (A : Matrix (Fin 3) (Fin 3) K) * Yiᵀ = Yi * A := by
     calc (A : Matrix (Fin 3) (Fin 3) K) * Yiᵀ = Yi * (Y * A) * Yiᵀ := by
           rw [← Matrix.mul_assoc Yi Y, hYiY, Matrix.one_mul]
       _ = Yi * A * (Yi * Y)ᵀ := by
           rw [hy, Matrix.transpose_mul]; simp only [Matrix.mul_assoc]
       _ = Yi * A := by rw [hYiY, Matrix.transpose_one, Matrix.mul_one]
-  rw [coe_sigA, key, Matrix.mul_assoc, coe_mul_coe_inv_GL, Matrix.mul_one]
+  rw [coe_sigA, key, Matrix.mul_assoc, gl_mul_inv, Matrix.mul_one]
 
 omit [CharP K 3] in
 theorem form_of_sigA_eq_self {A : GL (Fin 3) K} {t : SpecialLinearGroup (Fin 3) K}
@@ -267,8 +247,8 @@ theorem form_of_sigA_eq_self {A : GL (Fin 3) K} {t : SpecialLinearGroup (Fin 3) 
     _ = A * Tiᵀ * (((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * A) * Tᵀ := by
         simp only [Matrix.mul_assoc]
     _ = A * (T * Ti)ᵀ := by
-        rw [coe_inv_mul_coe_GL, Matrix.mul_one, Matrix.mul_assoc, ← Matrix.transpose_mul]
-    _ = A := by rw [coe_mul_coe_inv, Matrix.transpose_one, Matrix.mul_one]
+        rw [gl_inv_mul, Matrix.mul_one, Matrix.mul_assoc, ← Matrix.transpose_mul]
+    _ = A := by rw [slCoeMulInv, Matrix.transpose_one, Matrix.mul_one]
 
 end SL3
 

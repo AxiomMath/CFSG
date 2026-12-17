@@ -2,6 +2,9 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.Quasithin.Background.FFC12E
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -266,7 +269,7 @@ theorem stab_le_M {X T M L : Subgroup (MulAut V)} (hmp : MinParabolic X T M)
       ∀ y ∈ L, t * y * t⁻¹ ∈ C := by
     intro t ht hn y hy
     have htX : t ∈ X := hTX ht
-    have hL' : CFSG.Open.IsComponentOf (B6.conjSub t L) X := B113.isComponentOf_conj hL htX
+    have hL' : CFSG.Open.IsComponentOf (B6.conjSub t L) X := CGT.Foote82.BranchAAux.isComponentOf_conj hL htX
     have hne : L ≠ B6.conjSub t L := by
       intro heq
       apply hn
@@ -301,7 +304,7 @@ theorem stab_le_M {X T M L : Subgroup (MulAut V)} (hmp : MinParabolic X T M)
     Subgroup.subset_closure (show y ∈ gens from ⟨1, T.one_mem, y, hy, by simp⟩)
   have hTn : T ≤ Subgroup.normalizer (J : Set (MulAut V)) := by
     intro t ht
-    apply CFSG.Quasithin.B69.mem_normalizer_closure_of_gens
+    apply mem_normalizer_closure_of_conj
     · rintro x ⟨s, hs, y, hy, rfl⟩
       exact Subgroup.subset_closure
         (show t * (s * y * s⁻¹) * t⁻¹ ∈ gens from ⟨t * s, T.mul_mem ht hs, y, hy, by group⟩)

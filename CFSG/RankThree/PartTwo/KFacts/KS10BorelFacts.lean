@@ -4,6 +4,7 @@ import CFSG.LieType.Steinberg.Collection
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.RankThree.PartTwo.KFacts.K73L27
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2RootSylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -26,19 +27,6 @@ theorem psl2_conj_sl2Diag {l : K} (hl : l ≠ 0) (x : K) :
       psl2QuotientMap K (sl2UpperUnipotent (l ^ 2 * x)) := by
   rw [← map_inv, ← map_mul, ← map_mul, sl2Borel_conj_upperUnipotent (sl2Diag_mem_borel hl)]
   rfl
-
-theorem eq_of_psl2Upper_eq {s t : K}
-    (h : psl2QuotientMap K (sl2UpperUnipotent s) = psl2QuotientMap K (sl2UpperUnipotent t)) :
-    s = t := by
-  have hq : psl2QuotientMap K (sl2UpperUnipotent (s - t)) = 1 := by
-    rw [sub_eq_add_neg, ← sl2UpperUnipotent_mul, map_mul, ← sl2UpperUnipotent_inv, map_inv, h,
-      mul_inv_cancel]
-  have hcenter : sl2UpperUnipotent (s - t) ∈ Subgroup.center (SL(2, K)) :=
-    (QuotientGroup.eq_one_iff _).mp hq
-  have hscalar := Matrix.SpecialLinearGroup.scalar_eq_self_of_mem_center hcenter (0 : Fin 2)
-  have h01 := congrFun (congrFun hscalar (0 : Fin 2)) (1 : Fin 2)
-  apply sub_eq_zero.mp
-  simpa [sl2UpperUnipotent] using h01.symm
 
 theorem sl2Diag_pow_mem_center {l : K} (hl : l ≠ 0) {n : ℕ} (hn : l ^ n = -1) :
     sl2Diag hl ^ n ∈ Subgroup.center (SL(2, K)) := by
@@ -89,11 +77,11 @@ theorem exists_psl2_torus_thirteen :
     · intro h1
       have h2 := psl2_conj_sl2Diag hl0 1
       rw [h1, one_mul, inv_one, mul_one, mul_one] at h2
-      exact hl2 (eq_of_psl2Upper_eq h2).symm
+      exact hl2 (LocalAnalysis.RankFourTheoremC.PPointFrobenius.tlUnipInj h2).symm
   · intro u hu hfix
     obtain ⟨t, rfl⟩ := (mem_psl2UpperUnipotentSubgroup_iff u).mp hu
     rw [psl2_conj_sl2Diag] at hfix
-    have h1 := eq_of_psl2Upper_eq hfix
+    have h1 := LocalAnalysis.RankFourTheoremC.PPointFrobenius.tlUnipInj hfix
     have ht : t = 0 := by
       have h2 : ((g : K) ^ 2 - 1) * t = 0 := by rw [sub_mul, one_mul, h1, sub_self]
       rcases mul_eq_zero.mp h2 with h | h

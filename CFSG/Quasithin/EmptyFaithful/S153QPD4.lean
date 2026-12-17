@@ -189,7 +189,7 @@ theorem false_of_unitriangular_normalizes_sl5 (hF : Nat.card F = 2)
       by_contra hcon
       have h23 : 2 ≤ i ∧ i ≤ 3 := by omega
       refine false_of_stable_five hF (g := (((a : ↥X) : SpecialLinearGroup (Fin 5) F) : Matrix (Fin 5) (Fin 5) F))
-        ?_ ?_ (W := flagSpace 5 F i) (fun w hw => mulVec_mem_of_mem_stabilizer hmem hw) ?_ ?_
+        ?_ ?_ (W := flagSpace 5 F i) (fun w hw => StandardType.GGLinRad.stabilizer_mulVec_mem hmem hw) ?_ ?_
       · rw [← Matrix.SpecialLinearGroup.coe_pow, hga5, Matrix.SpecialLinearGroup.coe_one]
       · exact fun h => hga1 (Subtype.ext h)
       · rw [finrank_flagSpace hi5.le]; exact h23.1

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431L3LieTorus
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpBorel
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2BorelL3
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -218,12 +219,6 @@ theorem conjAut_nuDiag_dMat {F : Type} [Field F] (s t t1 t2 : Fˣ) :
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Matrix.diagonal_apply] <;> field_simp
 
-theorem coe_sl_map_apply {F : Type} [Field F] (σ : F ≃+* F)
-    (g : Matrix.SpecialLinearGroup (Fin 3) F) (i j : Fin 3) :
-    ((Matrix.SpecialLinearGroup.map σ.toRingHom g : Matrix.SpecialLinearGroup (Fin 3) F) :
-      Matrix (Fin 3) (Fin 3) F) i j = σ ((g : Matrix (Fin 3) (Fin 3) F) i j) :=
-  rfl
-
 theorem fieldAut_xP {F : Type} [Field F] (σ : F ≃+* F) (a : F) :
     fieldAut 3 F σ (xP a) = xP (σ a) := by
   unfold xP
@@ -231,7 +226,7 @@ theorem fieldAut_xP {F : Type} [Field F] (σ : F ≃+* F) (a : F) :
   congr 1
   apply Subtype.ext
   ext i j
-  fin_cases i <;> fin_cases j <;> rw [coe_sl_map_apply] <;> simp [xMat, xM]
+  fin_cases i <;> fin_cases j <;> rw [map_entry] <;> simp [xMat, xM]
 
 theorem fieldAut_yP {F : Type} [Field F] (σ : F ≃+* F) (b : F) :
     fieldAut 3 F σ (yP b) = yP (σ b) := by
@@ -240,7 +235,7 @@ theorem fieldAut_yP {F : Type} [Field F] (σ : F ≃+* F) (b : F) :
   congr 1
   apply Subtype.ext
   ext i j
-  fin_cases i <;> fin_cases j <;> rw [coe_sl_map_apply] <;> simp [yMat, yM]
+  fin_cases i <;> fin_cases j <;> rw [map_entry] <;> simp [yMat, yM]
 
 theorem fieldAut_wP {F : Type} [Field F] (σ : F ≃+* F) (c : F) :
     fieldAut 3 F σ (wP c) = wP (σ c) := by
@@ -249,10 +244,7 @@ theorem fieldAut_wP {F : Type} [Field F] (σ : F ≃+* F) (c : F) :
   congr 1
   apply Subtype.ext
   ext i j
-  fin_cases i <;> fin_cases j <;> rw [coe_sl_map_apply] <;> simp [wMat, wM]
-
-theorem cube_units {F : Type} [Field F] (hq : Nat.card F = 4) (t : Fˣ) : (t : F) ^ 3 = 1 :=
-  LinearFieldFour.pow_three_eq_one hq t.ne_zero
+  fin_cases i <;> fin_cases j <;> rw [map_entry] <;> simp [wMat, wM]
 
 theorem sq_units_eq_inv {F : Type} [Field F] (hq : Nat.card F = 4) (t : Fˣ) : t ^ 2 = t⁻¹ := by
   apply Units.ext

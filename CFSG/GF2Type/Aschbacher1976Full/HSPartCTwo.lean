@@ -2,6 +2,8 @@ module
 
 public import CFSG.GF2Type.Aschbacher1976Full.HSInterfaces
 public import CFSG.GF2Type.Aschbacher1976Full.HSPartCGen
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.GF2Type.Aschbacher1976Full.WidthCore
 
 public section
 
@@ -114,17 +116,17 @@ theorem orderOf_yBar_mul_ne_four (hD : Width.Z4Data z 2 Z A) (hz : orderOf z = 2
   have hay : (y : G) ∈ ((zpowers a ⊔ zpowers c).comap (qmk z)).map (Hz z).subtype := by
     refine ⟨y, Subgroup.mem_comap.mpr ?_, rfl⟩
     rw [← ha]
-    exact mem_sup_left (mem_zpowers a)
+    exact Subgroup.mem_sup_left (mem_zpowers a)
   have hay' : (y' : G) ∈ ((zpowers a ⊔ zpowers c).comap (qmk z)).map (Hz z).subtype := by
     refine ⟨y', Subgroup.mem_comap.mpr ?_, rfl⟩
     rw [← ha']
     have : a' = a * c := by rw [hc, ← mul_assoc, ha2, one_mul]
     rw [this]
-    exact Subgroup.mul_mem _ (mem_sup_left (mem_zpowers a)) (mem_sup_right (mem_zpowers c))
-  obtain ⟨g, hg⟩ := exists_conj hu.1
-  obtain ⟨g', hg'⟩ := exists_conj hu'.1
-  have hZu : ZF u = conjugate Z g := by rw [hg]; exact ZF_conj hD hz hF2 g
-  have hZu' : ZF u' = conjugate Z g' := by rw [hg']; exact ZF_conj hD hz hF2 g'
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (mem_zpowers a)) (Subgroup.mem_sup_right (mem_zpowers c))
+  obtain ⟨g, hg⟩ := exists_inv_conj hu.1
+  obtain ⟨g', hg'⟩ := exists_inv_conj hu'.1
+  have hZu : ZF u = conjugate Z g := by rw [hg]; exact ZF_conj_eq hD hz hF2 g
+  have hZu' : ZF u' = conjugate Z g' := by rw [hg']; exact ZF_conj_eq hD hz hF2 g'
   have hle : conjugate Z g ≤ ((zpowers a ⊔ zpowers c).comap (qmk z)).map (Hz z).subtype := by
     rw [← hZu, hy]
     exact zpowers_le.mpr hay

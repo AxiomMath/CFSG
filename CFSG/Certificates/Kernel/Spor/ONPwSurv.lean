@@ -4,6 +4,9 @@ public import CFSG.Certificates.Kernel.Spor.ONPwSound
 public import Certificates.Data.Kernel.Spor.ONPwPathK
 public import Mathlib.Data.Set.Card
 import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Order.Basic
 
 public section
 
@@ -15,23 +18,11 @@ private theorem sB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases 
 
 private theorem sN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
 
-private theorem nbeq {a b : Nat} (h : Bool.not (Nat.beq a b) = true) : a ≠ b := by
-  intro e
-  rw [e, Nat.beq_refl] at h
-  exact absurd h (by decide)
-
 private theorem bIf_or' {a b c : Bool} (h : Bool.rec (motive := fun _ => Bool) b a c = true) :
     (c = true ∧ a = true) ∨ (c = false ∧ b = true) := by
   cases c
   · exact Or.inr ⟨rfl, h⟩
   · exact Or.inl ⟨rfl, h⟩
-
-private theorem allBlk0 {f : Nat → Bool} {len : Nat} (h : allBlk 0 f len = true) :
-    ∀ l < len, f l = true := by
-  intro l hl
-  have e := allBlk_spec h l hl
-  have z : Nat.add 0 l = l := Nat.zero_add l
-  rwa [z] at e
 
 private theorem allBlk_intro {b : Nat} {f : Nat → Bool} : ∀ {len : Nat},
     (∀ l < len, f (Nat.add b l) = true) → allBlk b f len = true
@@ -44,11 +35,6 @@ private theorem allBlk_intro0 {f : Nat → Bool} {len : Nat} (h : ∀ l < len, f
     have z : Nat.add 0 l = l := Nat.zero_add l
     rw [z]
     exact h l hl
-
-private theorem fldE (h o m : Nat) :
-    Nat.land (Nat.shiftRight h o) (2 ^ m - 1) = h / 2 ^ o % 2 ^ m := by
-  rw [← Nat.shiftRight_eq_div_pow]
-  exact Nat.and_two_pow_sub_one_eq_mod _ m
 
 private theorem lc_ok {c m : Nat} (h : c < 2 * m) :
     letterOfCode c ≠ 0 ∧ (letterOfCode c).natAbs ≤ m := by
@@ -67,7 +53,7 @@ theorem codes_Lm {v m : Nat} (h : codesLt v (2 * m) = true) : Lm m (wd v) := by
   unfold codesLt at h
   unfold wd
   refine decW_Lm fun i hi => ?_
-  have e := Nat.blt_eq.mp (allBlk0 h i hi)
+  have e := Nat.blt_eq.mp (Co1Row26683.allBlk0 h i hi)
   have f : Nat.land (Nat.shiftRight (Nat.shiftRight v 8) (Nat.mul 4 i)) 15 =
       (Nat.shiftRight v 8 >>> (4 * i)) % 16 := Nat.and_two_pow_sub_one_eq_mod _ 4
   exact f.symm.trans_lt e
@@ -132,9 +118,9 @@ theorem lP_mem (hK : ∀ k < 7, g k ∈ K) (hP : PwItems D) {pv : Nat} (hv : Lm 
 
 private theorem at_pts {f : Nat → Bool} (h : allBlk 0 (fun s => strictB (bP s) f) 3 = true) :
     f 0 = true ∧ f 227759 = true ∧ f 100817 = true := by
-  have h0 : strictB (bP 0) f = true := allBlk0 h 0 (by decide)
-  have h1 : strictB (bP 1) f = true := allBlk0 h 1 (by decide)
-  have h2 : strictB (bP 2) f = true := allBlk0 h 2 (by decide)
+  have h0 : strictB (bP 0) f = true := Co1Row26683.allBlk0 h 0 (by decide)
+  have h1 : strictB (bP 1) f = true := Co1Row26683.allBlk0 h 1 (by decide)
+  have h2 : strictB (bP 2) f = true := Co1Row26683.allBlk0 h 2 (by decide)
   rw [sB] at h0 h1 h2
   exact ⟨h0, h1, h2⟩
 
@@ -145,7 +131,7 @@ theorem mode0_sound (hR : Rp TT UU g 7) (hP : PwItems D) {pv k e v : Nat} (he : 
   obtain ⟨hlt, hne⟩ := (bAnd_iff _ _).1 h
   obtain ⟨p, rfl⟩ : ∃ p : Fin 245520, (p : Nat) = v := ⟨⟨v, Nat.blt_eq.mp hlt⟩, rfl⟩
   intro hc
-  apply nbeq hne
+  apply ne_of_not_beq hne
   simp only [sN]
   rw [iT_eq (rp_e hR hP he) (pw_lm3 hP 61) p, lA_eq hR hP hv k (wv (bE g D e) (wd (D 61)) p),
     lA_eq hR hP hv k p, cjA_eq hR hP (j := 6) (by omega)]
@@ -179,7 +165,7 @@ theorem mode1_sound (hR : Rp TT UU g 7) (hP : PwItems D) (hK : ∀ k < 7, g k �
     apply Fin.ext
     rw [e1, ← hinv]
     rfl
-  obtain ⟨q0, q1, q2⟩ := at_pts (allBlk0 hall j hj)
+  obtain ⟨q0, q1, q2⟩ := at_pts (Co1Row26683.allBlk0 hall j hj)
   have hxK : xp g D ∈ K := cj_mem hK hP (by omega)
   refine sep_eq hS (mul_mem (mul_mem (lP_mem hK hP hv k)
     (hV_mem hK hP (pw_lm3 hP (13 + 3 * e + j)))) (inv_mem (lP_mem hK hP hv k))) (mul_mem (mul_mem (pow_mem hxK _) (sI_mem hK hP (by omega)))
@@ -231,7 +217,7 @@ theorem mode2_sound (hR : Rp TT UU g 7) (hP : PwItems D) (hK : ∀ k < 7, g k �
     cases Nat.beq j 0
     · exact hW_eq hR hP L2 x
     · exact hW_eq hR hP L0 x
-  apply nbeq hmv
+  apply ne_of_not_beq hmv
   refine (pw_eq (fun x => fW_eq (A := fun j => hW TT UU D (nIf(Nat.beq j 0, u0, u2)))
     (a := fun j => hV g D (nIf(Nat.beq j 0, u0, u2))) hA (fun j hj x => kA_eq hR hP hj x) x)
       8 p).trans ?_
@@ -324,11 +310,6 @@ private theorem tup_ext {m A B : Nat} (hA : A < 2 ^ (7 * m)) (hB : B < 2 ^ (7 * 
     rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hA hp),
       Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hB hp)]
 
-private theorem land_lt (x m : Nat) : Nat.land x (Nat.sub (Nat.shiftLeft 1 m) 1) < 2 ^ m := by
-  have s : Nat.shiftLeft 1 m = 2 ^ m := (Nat.shiftLeft_eq 1 m).trans (Nat.one_mul _)
-  rw [s]
-  exact (Nat.and_two_pow_sub_one_eq_mod x m).trans_lt (Nat.mod_lt _ (Nat.two_pow_pos m))
-
 private theorem tupOf_lt (D : Nat → Nat) (i : Nat) : tupOf D i < 2 ^ (7 * 51) :=
   land_lt (D (80 + i)) (7 * 51)
 
@@ -383,7 +364,7 @@ theorem node_parts {i : Nat} (h : nodeOK D i = true) :
   · rcases bIf_or' h1 with ⟨-, ha⟩ | ⟨hc, -⟩
     · have ha' : rootOK D (tupOf D i) = true := ha
       unfold rootOK at ha'
-      exact fun t ht => Nat.eq_of_beq_eq_true (allBlk0 ha' t ht)
+      exact fun t ht => Nat.eq_of_beq_eq_true (Co1Row26683.allBlk0 ha' t ht)
     · subst hi
       exact absurd hc (by decide)
   · rcases bIf_or' h1 with ⟨hc, -⟩ | ⟨-, ha⟩
@@ -391,7 +372,7 @@ theorem node_parts {i : Nat} (h : nodeOK D i = true) :
       omega
     · obtain ⟨hp, ha⟩ := (bAnd_iff _ _).1 ha
       exact ⟨Nat.blt_eq.mp hp, Nat.lt_succ_of_le Nat.and_le_right,
-        fun t ht => Nat.eq_of_beq_eq_true (allBlk0 ha t ht)⟩
+        fun t ht => Nat.eq_of_beq_eq_true (Co1Row26683.allBlk0 ha t ht)⟩
 
 theorem sig_parts {i : Nat} (h : sigOK D i (nSig D i) = true) :
     nSig D i < 20160 ∧ (i + 1 < 20160 → tupOf D (nSig D i) < tupOf D (nSig D (i + 1))) := by
@@ -508,7 +489,7 @@ theorem path_tup (H : TreeH TT UU D g Mg L ρ) {pv n : Nat} (hv : Lm 2 (wd pv))
   intro t ht x hx
   unfold pathOK at h
   simp only [sB] at h
-  have e := Nat.eq_of_beq_eq_true (allBlk0 h t ht)
+  have e := Nat.eq_of_beq_eq_true (Co1Row26683.allBlk0 h t ht)
   have r0 : tf (tupOf D 0) t = (x : Nat) := (root_tf H t ht).trans hx.symm
   refine e.symm.trans ((congrArg (iT (rL D) (rLU D) pv) r0).trans
     ((iT_eq (rp_blkL H.rp H.items H.blk H.memM H.rho) hv x).trans ?_))
@@ -574,7 +555,7 @@ theorem recs_spec {i e cp r : Nat} (h : recsAt D i e cp r = true) : ∀ k < 4,
       Nat.land (D (rB (cp + 4 * r + k))) 2097151 = i + e * 32768 + k * 524288 := by
   intro k hk
   unfold recsAt at h
-  have h' := allBlk0 h k hk
+  have h' := Co1Row26683.allBlk0 h k hk
   simp only [sB] at h'
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h'
   refine ⟨Nat.blt_eq.mp h1, (Nat.eq_of_beq_eq_true h2).trans ?_⟩
@@ -588,9 +569,9 @@ theorem hdr {h i e k : Nat} (hh : Nat.land h 2097151 = i + e * 32768 + k * 52428
     (hi : i < 32768) (he : e < 16) (_hk : k < 4) :
     fld(h, 0, 32767) = i ∧ fld(h, 15, 15) = e ∧ fld(h, 19, 3) = k := by
   have m : Nat.land h 2097151 = h % 2097152 := Nat.and_two_pow_sub_one_eq_mod h 21
-  have f0 : fld(h, 0, 32767) = h / 1 % 32768 := fldE h 0 15
-  have f1 : fld(h, 15, 15) = h / 32768 % 16 := fldE h 15 4
-  have f2 : fld(h, 19, 3) = h / 524288 % 4 := fldE h 19 2
+  have f0 : fld(h, 0, 32767) = h / 1 % 32768 := fld_eq_mod h 0 15
+  have f1 : fld(h, 15, 15) = h / 32768 % 16 := fld_eq_mod h 15 4
+  have f2 : fld(h, 19, 3) = h / 524288 % 4 := fld_eq_mod h 19 2
   rw [m] at hh
   rw [f0, f1, f2]
   refine ⟨by omega, by omega, by omega⟩

@@ -27,8 +27,8 @@ theorem commute_of_commV_le {X Y : Subgroup (MulAut V)} (h₁ : commV X ≤ fixV
     (h₂ : commV Y ≤ fixV X) : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x := by
   intro x hx y hy
   ext v
-  have e₁ : y (x v * v⁻¹) = x v * v⁻¹ := h₁ (G6.mem_commV_of_mem hx v) y hy
-  have e₂ : x (y v * v⁻¹) = y v * v⁻¹ := h₂ (G6.mem_commV_of_mem hy v) x hx
+  have e₁ : y (x v * v⁻¹) = x v * v⁻¹ := h₁ (AGLEmbeddingD2.GN.mem_commV_gen' hx v) y hy
+  have e₂ : x (y v * v⁻¹) = y v * v⁻¹ := h₂ (AGLEmbeddingD2.GN.mem_commV_gen' hy v) x hx
   have e₃ : x (y v) = y v * v⁻¹ * x v := by
     have h := map_mul x (y v * v⁻¹) v
     rw [e₂, inv_mul_cancel_right] at h
@@ -55,7 +55,7 @@ theorem apply_mem_fixV_of_comm {a : MulAut V} {B : Subgroup (MulAut V)}
 theorem commV_le_fixV_of_sup_eq_top {X Y : Subgroup (MulAut V)}
     (hc : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) (hsup : fixV X ⊔ fixV Y = ⊤) :
     commV X ≤ fixV Y := by
-  refine G6.commV_le_iff.2 fun x hx v => ?_
+  refine FixVLat.commV_le_iff.2 fun x hx v => ?_
   have hv : v ∈ fixV X ⊔ fixV Y := by rw [hsup]; exact Subgroup.mem_top v
   obtain ⟨p, hp, q, hq, rfl⟩ := Subgroup.mem_sup.1 hv
   have h1 : x (p * q) * (p * q)⁻¹ = x q * q⁻¹ := by
@@ -76,27 +76,6 @@ end Module
 section GroupTools
 
 variable {Γ : Type*} [Group Γ]
-
-theorem card_sup_le_mul_of_le_normalizer [Finite Γ] {H K : Subgroup Γ}
-    (h : H ≤ Subgroup.normalizer (K : Set Γ)) :
-    Nat.card ↥(H ⊔ K) ≤ Nat.card H * Nat.card K := by
-  have hmul := Subgroup.coe_mul_of_left_le_normalizer_right H K h
-  let f : H × K → ↥(H ⊔ K) := fun p => ⟨(p.1 : Γ) * p.2,
-    Subgroup.mul_mem _ (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩
-  have hf : Function.Surjective f := by
-    rintro ⟨z, hz⟩
-    have hz' : z ∈ (H : Set Γ) * (K : Set Γ) := by
-      rw [← hmul]
-      exact hz
-    obtain ⟨x, hx, y, hy, rfl⟩ := hz'
-    exact ⟨(⟨x, hx⟩, ⟨y, hy⟩), rfl⟩
-  have := Nat.card_le_card_of_surjective f hf
-  rwa [Nat.card_prod] at this
-
-theorem card_lt_of_le_of_ne [Finite Γ] {H K : Subgroup Γ} (hle : H ≤ K) (hne : H ≠ K) :
-    Nat.card H < Nat.card K :=
-  lt_of_le_of_ne (Subgroup.card_le_of_le hle)
-    fun h => hne (Subgroup.eq_of_le_of_card_ge hle h.ge)
 
 theorem exists_normal_lt_of_isPGroup [Finite Γ] {L H : Subgroup Γ} (hL : IsPGroup 2 L)
     (hHL : H ≤ L) (hne : H ≠ L) :
@@ -172,19 +151,6 @@ theorem conjSub_eq_of_comm {g : Γ} {H : Subgroup Γ} (h : ∀ x ∈ H, g * x = 
       calc g⁻¹ * z * g = g⁻¹ * (z * g) := by rw [mul_assoc]
         _ = z := by rw [← this]; group
     rwa [e]
-
-theorem mem_normalizer_of_conjSub_eq {g : Γ} {H : Subgroup Γ} (h : conjSub g H = H) :
-    g ∈ Subgroup.normalizer (H : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have := mem_conjSub_of_mem (g := g) hx
-    rwa [h] at this
-  · intro hx
-    have h1 : g * x * g⁻¹ ∈ conjSub g H := by rw [h]; exact hx
-    rw [mem_conjSub_iff] at h1
-    simpa [mul_assoc] using h1
 
 end GroupTools
 

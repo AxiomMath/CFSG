@@ -10,6 +10,7 @@ public import Certificates.Data.Seitz77Sec27SmallU42
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.SporSch.ChainKOdd
+import CFSG.Shared.Certificates.Kernel.Sporadic.PSp45.Facts
 
 public section
 
@@ -22,22 +23,6 @@ open CFSG.Sporadic.Schreier.Native CFSG.Monster.B.Mathieu CFSG.ComponentClassifi
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.M11 CFSG.KS.MEnum CFSG.KS.SporSch.MOC
 open CFSG.KS.SporSch.MBT
 open CFSG.GH74.KGroups CFSG.GH74.KGroups.NativeChecks CFSG.KGroups.Native CFSG.Monster.B.Co2
-
-theorem c6129P_le_A : QP45.originalSubgroup ≤ QA45.originalSubgroup := by
-  have hA : QA45.originalSubgroup = Subgroup.closure {g | g ∈ [tab x45, tab y45, tab f45]} := by
-    rw [qa_eq, certificate_originalSubgroup]
-  rw [qp_eq, certificate_originalSubgroup, Subgroup.closure_le, hA]
-  intro g hg
-  have hg' : g ∈ [tab x45, tab y45] := hg
-  apply Subgroup.subset_closure
-  change g ∈ [tab x45, tab y45, tab f45]
-  rcases List.mem_cons.1 hg' with h | h
-  · rw [h]
-    exact List.mem_cons_self
-  · rcases List.mem_cons.1 h with h | h
-    · rw [h]
-      exact List.mem_cons_of_mem _ List.mem_cons_self
-    · exact absurd h List.not_mem_nil
 
 theorem a45Tot2 : Nat.beq (sumOrdK 45 6 (mask 6) (ordK A45Q.LR 4) A45B.XL A45B.CL 2
     A45B.XL.length) 891 = true := by quickRfl

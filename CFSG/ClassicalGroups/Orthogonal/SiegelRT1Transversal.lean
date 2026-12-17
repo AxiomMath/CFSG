@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.SiegelRT1Basic
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -90,7 +91,7 @@ theorem eq_span_pair_of_transversal
   obtain ⟨y, hyLA, hy0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hLA'
   obtain ⟨hyL, hyA'⟩ := Submodule.mem_inf.mp hyLA
   obtain ⟨c, hc⟩ := exists_smul_of_polar_eq_zero hA'2 hAA' hxA hx0 hx'A' hx'0 hxx' hyA'
-    (polar_eq_zero_of_totallySingular hLs hxL hyL)
+    (polar_eq_zero_of_totally_singular hLs hxL hyL)
   have hc0 : c ≠ 0 := by
     rintro rfl
     apply hy0

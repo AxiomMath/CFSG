@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1PairCover
 
 import CFSG.Certificates.Kernel.LocalQTSylProved
 import CFSG.Certificates.Kernel.LocalQTTab2KSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Mathlib.Basic.IsEmpty.Defs_2
+import CFSG.Shared.Mathlib.Data.Nat.Notation_2
 
 public section
 
@@ -191,8 +195,6 @@ end Cover
 
 section Count
 
-private theorem letN_eq (y : ℕ) (k : ℕ → ℕ) : letN y k = k y := by cases y <;> rfl
-
 private noncomputable def bd (f : ℕ × ℕ → ℕ × ℕ → ℕ) : List (ℕ × ℕ) → List (ℕ × ℕ) → ℕ → ℕ :=
   List.rec (motive := fun _ => List (ℕ × ℕ) → ℕ → ℕ)
     (fun h acc => List.rec (motive := fun _ => ℕ) acc (fun _ _ _ => Nat.add acc 1099511627776) h)
@@ -209,7 +211,7 @@ private theorem bd_cons_cons (f : ℕ × ℕ → ℕ × ℕ → ℕ) (x : ℕ ×
     (qs : List (ℕ × ℕ)) (acc : ℕ) :
     bd f (x :: xs) (q :: qs) acc = bd f xs qs (acc + f x q) := by
   show letN (Nat.add acc (f x q)) (bd f xs qs) = _
-  rw [letN_eq]
+  rw [CM.letN_eq']
   rfl
 
 private theorem bd_ge (f : ℕ × ℕ → ℕ × ℕ → ℕ) (xs : List (ℕ × ℕ)) :
@@ -285,7 +287,7 @@ variable {n : ℕ} {H : Subgroup (Perm (Fin n))} (gA gB : H) {cA cB : ℕ}
 
 private theorem sqK_succ (n x a : ℕ) : sqK n x (a + 1) = sqK n (P.mul n x x) a := by
   have : sqK n x (a + 1) = letN (P.mul n x x) (fun y => sqK n y a) := rfl
-  rw [this, letN_eq]
+  rw [this, CM.letN_eq']
 
 private theorem sqK_H (hn : n ≤ 32) (a : ℕ) : ∀ x : H, sqK n (cH H x) a = cH H (x ^ (2 ^ a)) := by
   induction a with
@@ -304,13 +306,13 @@ theorem sylG2_sound' (hA : codeP (gA : Perm (Fin n)) = cA) (hB : codeP (gB : Per
       (∀ x ∈ sylowList H gA gB rgw rwords, x ^ (2 ^ a) = 1) := by
   unfold sylG2K at h
   have hn : n ≤ 32 := by
-    simp only [CFSG.KC.LQT.S.allBs_cons, CFSG.KC.LQT.S.allBs_nil, P.andB_iff] at h
+    simp only [CFSG.KC.LQT.A6.allBs_cons', CFSG.KC.LQT.S.allBs_nil, P.andB_iff] at h
     exact Nat.le_of_ble_eq_true h.1
   rw [rlK_eq gA gB hn hA hB, gens_eq gA gB hn hA hB] at h
-  simp only [CFSG.KC.LQT.S.allBs_cons, CFSG.KC.LQT.S.allBs_nil, P.andB_iff] at h
+  simp only [CFSG.KC.LQT.A6.allBs_cons', CFSG.KC.LQT.S.allBs_nil, P.andB_iff] at h
   obtain ⟨-, h2, h3, h4, h5, h6, -⟩ := h
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · rw [P.beq_iff, CFSG.KC.LQT.S.lenL_eq, List.length_map] at h2
+  · rw [beq_eq_true, Misc.M12Hyp.lenL_eq, List.length_map] at h2
     exact h2
   · exact List.Nodup.of_map _ (CFSG.KC.LQT.T2.nodup_of_distinctS h3)
   · rw [CFSG.KC.LQT.S.memL_iff, cH_one, mem_map_cH hn] at h4
@@ -335,7 +337,7 @@ theorem pairLen_sound' (hA : codeP (gA : Perm (Fin n)) = cA) (hB : codeP (gB : P
     (pairG (invG (sylowList H gA gB rgw rwords))).length = c := by
   rw [rlK_eq gA gB hn hA hB, invK_eq hn, pairK_eq hn] at h
   unfold lenIs at h
-  rw [P.beq_iff, lenK_eq, List.length_map] at h
+  rw [beq_eq_true, Cov.Eqns.lenK_eq, List.length_map] at h
   exact h
 
 private theorem toNatK_eq (z : ℤ) : toNatK z = z.toNat := by
@@ -362,12 +364,12 @@ theorem g1okP_sound' (hA : codeP (gA : Perm (Fin n)) = cA) (hB : codeP (gB : Per
         true := by
   rw [rlK_eq gA gB hn hA hB, zks_eq gA gB hn hA hB poolW] at h
   unfold g1okPK at h
-  have hall := (recAnd _ G1).1 h
+  have hall := (MiscCoset.T46W.Aux.listAnd_iff _ G1).1 h
   unfold g1ok
   rw [List.all_eq_true]
   intro e he
   have h1 := hall e he
-  rw [P.andB_iff, P.beq_iff, lenK_eq, getK_H, conjP_eq] at h1
+  rw [P.andB_iff, beq_eq_true, Cov.Eqns.lenK_eq, getK_H, conjP_eq] at h1
   rw [Bool.and_eq_true]
   refine ⟨by simpa using h1.1, ?_⟩
   have := (witK_iff hn [(sylowList H gA gB rgw rwords).getD e.1 1]
@@ -383,12 +385,12 @@ theorem g2okP_sound' (hA : codeP (gA : Perm (Fin n)) = cA) (hB : codeP (gB : Per
         true := by
   rw [rlK_eq gA gB hn hA hB, zks_eq gA gB hn hA hB poolW] at h
   unfold g2okPK at h
-  have hall := (recAnd _ G2).1 h
+  have hall := (MiscCoset.T46W.Aux.listAnd_iff _ G2).1 h
   unfold g2ok
   rw [List.all_eq_true]
   intro e he
   have h1 := hall e he
-  rw [P.andB_iff, P.beq_iff, lenK_eq, getK_H, getK_H, conjP_eq] at h1
+  rw [P.andB_iff, beq_eq_true, Cov.Eqns.lenK_eq, getK_H, getK_H, conjP_eq] at h1
   rw [Bool.and_eq_true]
   refine ⟨by simpa using h1.1, ?_⟩
   have := (witK_iff hn [(sylowList H gA gB rgw rwords).getD e.1 1,
@@ -416,7 +418,7 @@ private theorem badOne_zero {n : ℕ} {RL : List ℕ} {RP : List (ℕ × ℕ)} {
     · rw [hb2] at h
       change (1099511627776 : ℕ) = 0 at h
       omega
-    · rw [P.andB_iff, P.letB_eq, P.andB_iff] at hb2
+    · rw [P.andB_iff, Misc.E6Std.letB_eq', P.andB_iff] at hb2
       exact ⟨rfl, hb2.1, hb2.2.1, hb2.2.2⟩
 
 private theorem RP_get (Rl : List H) (G2 : List (ℕ × ℕ × List (List ℤ) × List ℕ)) {i : ℕ}
@@ -457,8 +459,8 @@ theorem bad_sound' (hA : codeP (gA : Perm (Fin n)) = cA) (hB : codeP (gB : Perm 
       (lenK G2) (Prod.map (cH H) (cH H) x) q) _ hs hlen ?_) hle
   intro x q _ h0
   obtain ⟨h1, h2, h3, h4⟩ := badOne_zero h0
-  rw [P.blt_iff, lenK_eq] at h1
-  rw [P.blt_iff, CFSG.KC.LQT.S.lenL_eq, List.length_map] at h2
+  rw [blt_eq_true, Cov.Eqns.lenK_eq] at h1
+  rw [blt_eq_true, Misc.M12Hyp.lenL_eq, List.length_map] at h2
   simp only [Prod.map_fst, Prod.map_snd] at h3 h4
   rw [getK_H, RP_get Rl G2 h1] at h3 h4
   simp only [Prod.map_fst, Prod.map_snd] at h3 h4
@@ -468,22 +470,13 @@ theorem bad_sound' (hA : codeP (gA : Perm (Fin n)) = cA) (hB : codeP (gB : Perm 
   rw [hcov]
   rfl
 
-private theorem img_lt32S (s i : ℕ) : P.img s i < 32 := by
-  rw [P.img_eq]
-  exact Nat.mod_lt _ (by omega)
-
-private theorem img_mulS {s t i : ℕ} (hi : i < n) :
-    P.img (P.mul n s t) i = P.img s (P.img t i) := by
-  unfold P.mul
-  rw [P.img_eq, P.ofFn_eq, P.E_digit (fun _ _ => img_lt32S _ _) hi]
-
 private theorem ptEqS_iff (a b c d : ℕ) : ∀ m : ℕ,
     ptEqS m a b c d = true ↔ ∀ i < m, P.img a (P.img b i) = P.img c (P.img d i)
   | 0 => ⟨fun _ i hi => absurd hi (Nat.not_lt_zero _), fun _ => rfl⟩
   | m + 1 => by
     have e : ptEqS (m + 1) a b c d = CFSG.KC.Ord.andB
         (Nat.beq (P.img a (P.img b m)) (P.img c (P.img d m))) (ptEqS m a b c d) := rfl
-    rw [e, P.andB_iff, P.beq_iff, ptEqS_iff a b c d m]
+    rw [e, P.andB_iff, beq_eq_true, ptEqS_iff a b c d m]
     constructor
     · rintro ⟨h1, h2⟩ i hi
       rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
@@ -494,7 +487,7 @@ private theorem ptEqS_iff (a b c d : ℕ) : ∀ m : ℕ,
 
 private theorem ptEqS_eq (a b c d : ℕ) :
     ptEqS n a b c d = Nat.beq (P.mul n a b) (P.mul n c d) := by
-  rw [Bool.eq_iff_iff, ptEqS_iff, P.beq_iff]
+  rw [Bool.eq_iff_iff, ptEqS_iff, beq_eq_true]
   constructor
   · intro h
     unfold P.mul
@@ -555,7 +548,7 @@ private theorem badOneS_zero {n : ℕ} {RL : List ℕ} {RP : List (ℕ × ℕ)} 
     · rw [hb2] at h
       change (1099511627776 : ℕ) = 0 at h
       omega
-    · rw [P.andB_iff, P.letB_eq, P.letB_eq, P.letB_eq, P.andB_iff, ptEqS_eq, ptEqS_eq] at hb2
+    · rw [P.andB_iff, Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', P.andB_iff, ptEqS_eq, ptEqS_eq] at hb2
       have e : getK (getK (blk32 m RP) (Nat.div q.1 32) []) (Nat.mod q.1 32) (0, 0) =
           getK RP q.1 (0, 0) := blk32_get _ m RP q.1 hm
       rw [e] at hb2
@@ -592,9 +585,9 @@ theorem badSK_sound' (hA : codeP (gA : Perm (Fin n)) = cA) (hB : codeP (gB : Per
         (getK (Rl.map (cH H)) e.1 (P.one n), getK (Rl.map (cH H)) e.2.1 (P.one n)))
       (lenK G2) (Prod.map (cH H) (cH H) x) q) _ hs hlen ?_) hle
   intro x q _ h0
-  obtain ⟨h1, h2, h3, h4⟩ := badOneS_zero (by rw [List.length_map, lenK_eq]; omega) h0
-  rw [P.blt_iff, lenK_eq] at h1
-  rw [P.blt_iff, CFSG.KC.LQT.S.lenL_eq, List.length_map] at h2
+  obtain ⟨h1, h2, h3, h4⟩ := badOneS_zero (by rw [List.length_map, Cov.Eqns.lenK_eq]; omega) h0
+  rw [blt_eq_true, Cov.Eqns.lenK_eq] at h1
+  rw [blt_eq_true, Misc.M12Hyp.lenL_eq, List.length_map] at h2
   simp only [Prod.map_fst, Prod.map_snd] at h3 h4
   rw [getK_H, RP_get Rl G2 h1] at h3 h4
   simp only [Prod.map_fst, Prod.map_snd] at h3 h4

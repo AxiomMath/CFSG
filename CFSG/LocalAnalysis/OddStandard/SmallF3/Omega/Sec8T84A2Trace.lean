@@ -3,22 +3,11 @@ module
 public import Mathlib.LinearAlgebra.Trace
 
 import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
-
-private lemma zmod2_add_add_self {A : Type*} [AddCommGroup A] [Module (ZMod 2) A] (a b : A) :
-    (a + b) + b = a := by
-  rw [add_assoc, ZModModule.add_self, add_zero]
-
-private lemma zmod2_add_add_add_add_self {A : Type*} [AddCommGroup A] [Module (ZMod 2) A]
-    (a b c : A) : (((a + b) + c) + b) + c = a := by
-  calc (((a + b) + c) + b) + c
-      = ((a + b) + c) + (b + c) := add_assoc _ _ _
-    _ = ((a + b) + c) + (c + b) := by rw [add_comm b c]
-    _ = (a + b) + b := ZModModule.add_add_add_cancel (a + b) c b
-    _ = a := zmod2_add_add_self a b
 
 theorem sec8t84a2_trace_split {M V : Type*} [AddCommGroup M] [Module (ZMod 2) M]
     [AddCommGroup V] [Module (ZMod 2) V] [Module.Finite (ZMod 2) V]
@@ -98,13 +87,13 @@ theorem sec8t84a2_trace_split {M V : Type*} [AddCommGroup M] [Module (ZMod 2) M]
         (c x v) • (LinearMap.id : V →ₗ[ZMod 2] V) := by
       ext w
       simp only [LinearMap.add_apply, LinearEquiv.conj_apply_apply, LinearMap.comp_apply,
-        LinearEquiv.coe_coe, LinearMap.smulRight_apply, LinearMap.smul_apply, LinearMap.id_apply]
+        LinearEquiv.coe_toLinearMap, LinearMap.smulRight_apply, LinearMap.smul_apply, LinearMap.id_apply]
       have h1 := hE1 x v ((ρ x).symm w)
       rw [LinearEquiv.apply_symm_apply] at h1
       exact h1
     have htr := congrArg (LinearMap.trace (ZMod 2) V) hE
     simp only [map_add, map_smul, LinearMap.trace_conj', LinearMap.trace_smulRight,
-      LinearMap.trace_id, LinearMap.comp_apply, LinearEquiv.coe_coe,
+      LinearMap.trace_id, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_apply_apply] at htr
     rw [hfin, smul_zero, add_zero] at htr
     exact htr

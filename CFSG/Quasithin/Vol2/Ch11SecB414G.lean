@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecB414D
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -179,7 +181,7 @@ theorem exists_twAdj_equiv [Fintype F] (hF : Fintype.card F = 4) [Finite U]
       ρ g (Φ v) = Φ (((g : Matrix (Fin 3) (Fin 3) F).det) ^ k • adG g v) := by
   obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_ne_one hF
   have hω3 := pow_three_eq_one hF hω0 hω1
-  have : Nontrivial U := ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr).1
+  have : Nontrivial U := ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp hirr).1
   obtain ⟨k, hk, hne⟩ : ∃ k < 3, ∃ v, projC ρ Φ₀ hω0 (ω ^ k) v ≠ 0 := by
     by_contra hcon
     push Not at hcon

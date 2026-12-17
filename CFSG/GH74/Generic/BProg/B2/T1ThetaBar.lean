@@ -7,6 +7,7 @@ import CFSG.GH74.Generic.BProg.B2.Lemma83Bar
 import CFSG.GH74.Generic.BProg.B1.Lift0
 import CFSG.RankThree.PartTwo.Sec14.Notation
 public import CFSG.GH74.Generic.BProg.Theta32
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,9 +22,6 @@ variable {G : Type} [Group G] [Finite G] {x : G} {K A M P Q : Subgroup G}
 namespace T1ThetaBar
 
 abbrev rho (M : Subgroup G) : ↥M →* Mbar M := QuotientGroup.mk' (pPrimeCore 2 ↥M)
-
-theorem odd_card_pPrimeCore (M : Subgroup G) : Odd (Nat.card ↥(pPrimeCore 2 ↥M)) :=
-  Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := ↥M))
 
 omit [Finite G] in
 theorem isElementaryAbelian_barIn {S : Subgroup G} (hSM : S ≤ M)
@@ -41,30 +39,26 @@ theorem A_le_normalizer_thetaHalf (hs : Stage2Setup G x K A M P Q) :
   exact Subgroup.le_normalizer.trans (normalizer_le_normalizer_thetaHalf_one hAe3 hbal.1 hbal.2
     ⟨le_rfl, hAe3.2.1, by omega⟩)
 
-theorem centralizer_zpowers_eq {R : Type*} [Group R] (r : R) :
-    centralizer ((zpowers r : Subgroup R) : Set R) = centralizer ({r} : Set R) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
 theorem barIn_pPrimeCoreOf_centralizer_le {d : ↥M} (hd : IsPGroup 2 ↥(zpowers d)) :
     barIn M (pPrimeCoreOf 2 (centralizer ({(d : G)} : Set G))) ≤
       pPrimeCoreOf 2 (centralizer ({rho M d} : Set (Mbar M))) := by
   refine CFSG.RankThree.PartTwo.Sec14.le_pPrimeCoreOf ?_ ?_
-    (Nat.coprime_two_left.2 (Lemma83Bar.odd_card_barIn (TwoThin.card_pPrimeCoreOf_odd _)))
+    (Nat.coprime_two_left.2 (Lemma83Bar.odd_card_barIn (Stage2.Signalizer.L52Two.odd_card_O _)))
   · rintro _ ⟨y, hy, rfl⟩
     have hyC : (y : G) ∈ centralizer ({(d : G)} : Set G) :=
-      TwoThin.pPrimeCoreOf_le _ (show (y : G) ∈ pPrimeCoreOf 2 (centralizer ({(d : G)} : Set G))
+      Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ (show (y : G) ∈ pPrimeCoreOf 2 (centralizer ({(d : G)} : Set G))
         from hy)
     rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     rw [← map_mul, ← map_mul]
     exact congrArg (rho M) (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hyC))
   · intro c hc
     have hcent := B1.map_centralizer_eq_centralizer_map_of_isPGroup (pPrimeCore 2 ↥M)
-      (odd_card_pPrimeCore M) hd
+      (SU.SU7.Bar.odd_pPrimeCore M) hd
     have hc' : c ∈ (centralizer ((zpowers d : Subgroup ↥M) : Set ↥M)).map (rho M) := by
-      rw [hcent, MonoidHom.map_zpowers, centralizer_zpowers_eq]
+      rw [hcent, MonoidHom.map_zpowers, centralizer_zpowers_om]
       exact hc
     obtain ⟨g, hg, rfl⟩ := hc'
-    rw [centralizer_zpowers_eq] at hg
+    rw [centralizer_zpowers_om] at hg
     have hgC : (g : G) ∈ centralizer ({(d : G)} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.2
         (congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.1 hg))
@@ -114,7 +108,7 @@ theorem thetaBar_data (hs : Stage2Setup G x K A M P Q) :
       rintro _ ⟨m, hm, rfl⟩
       exact hE₀le hm
     have hE'el : CFSG.IsElementaryAbelian 2 ↥(E₀.map M.subtype) :=
-      Th2Sig6.isElementaryAbelian_of_le hAel hE'A
+      RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hAel hE'A
     have hE'r : 2 ≤ pRank 2 ↥(E₀.map M.subtype) := by
       have hbar : barIn M (E₀.map M.subtype) = E₀.map (T1ThetaBar.rho M) := by
         have : (E₀.map M.subtype).subgroupOf M = E₀ :=
@@ -124,7 +118,7 @@ theorem thetaBar_data (hs : Stage2Setup G x K A M P Q) :
       rw [← Lemma83Bar.pRank_barIn (Subgroup.map_subtype_le E₀) (hE₀p.map M.subtype), hbar]
       exact hEr2
     have hcent := B1.map_centralizer_eq_centralizer_map_of_isPGroup (pPrimeCore 2 ↥M)
-      (T1ThetaBar.odd_card_pPrimeCore M) hE₀p
+      (SU.SU7.Bar.odd_pPrimeCore M) hE₀p
     have hc' : c ∈ (centralizer (E₀ : Set ↥M)).map (T1ThetaBar.rho M) := by
       rw [hcent]
       exact hc
@@ -156,13 +150,13 @@ theorem thetaBar_le_iSup_core (hs : Stage2Setup G x K A M P Q) :
     have hdM : d ∈ M := hAM hd.1
     have hYM : pPrimeCoreOf 2 (centralizer ({d} : Set G)) ≤ M :=
       pPrimeCoreOf_le_of_inU0 (inU0_A hs) fun a ha => Subgroup.mem_centralizer_singleton_iff.2
-        (Th2Sig8.mul_comm_of_isElementaryAbelian hAel ha hd.1)
+        (LocalAnalysis.RankThreeUC.S15.GN15.FFO.elem_mul_comm hAel ha hd.1)
     have hdp : IsPGroup 2 ↥(zpowers (⟨d, hdM⟩ : ↥M)) :=
       (hApg.comap_subtype (K := M)).to_le (Subgroup.zpowers_le.2 hd.1)
     have h1 := T1ThetaBar.barIn_pPrimeCoreOf_centralizer_le hdp
     have hmem : T1ThetaBar.rho M ⟨d, hdM⟩ ∈ barIn M (A ⊓ K) := ⟨⟨d, hdM⟩, hd, rfl⟩
     have hne : T1ThetaBar.rho M ⟨d, hdM⟩ ≠ 1 := fun h => hd1 (congrArg Subtype.val
-      (Lemma83Bar.injOn_mk_of_isPGroup hdp ⟨d, hdM⟩ (Subgroup.mem_zpowers _) h))
+      (Thm2Comp.eq_one_of_isPGroup hdp ⟨d, hdM⟩ (Subgroup.mem_zpowers _) h))
     have h2 : pPrimeCoreOf 2 (centralizer ({T1ThetaBar.rho M ⟨d, hdM⟩} : Set (Mbar M))) ≤ J :=
       le_iSup₂_of_le (T1ThetaBar.rho M ⟨d, hdM⟩) ⟨hmem, hne⟩ le_rfl
     exact ⟨⟨y, hYM hy⟩, h2 (h1 ⟨⟨y, hYM hy⟩, hy, rfl⟩), rfl⟩

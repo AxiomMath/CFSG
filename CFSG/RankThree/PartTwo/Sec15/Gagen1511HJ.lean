@@ -41,7 +41,7 @@ theorem isHJPoint_of_isThreeCentralIn (h134 : Item134) (h48 : Sec4.Item4_8)
   have hbA : b ∈ A := (zpowers_mem_omegaA_iff.mp hbΩ).1
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({d} : Set G)) :=
     h.toTheoremFourHyp.sectionFourHyp
-      (centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd1)
+      (AGLEmbedding.centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd1)
   have hJq := residual_inf_centralizer_quasisimple_of_quot h415 hθ3 hθs hJ hdL hd1
     ⟨S, hdS, hSd⟩
   obtain ⟨K, hK, hJK⟩ :=
@@ -89,6 +89,6 @@ theorem false_of_isThreeCentralIn (h134 : Item134) (h48 : Sec4.Item4_8)
   have hLxL : Lx = L := Proof1515.eq_of_mem_lA_of_zpowers_eq h h3 hx.symm hLx
   rw [hLxL] at hJx
   obtain ⟨ψ⟩ := hJx
-  exact KFacts.KS14.ks17J2NotList.1 p e (Proof1515.isoLThreePi_congr ψ hiso)
+  exact KFacts.KS14.ks17J2NotList.1 p e (isoLThreePi_of_mulEquiv' ψ hiso)
 
 end CFSG.RankThree.PartTwo.Sec15.Proof1511Point

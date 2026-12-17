@@ -4,6 +4,14 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Lem20Stmts
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem12
 public import CFSG.Quasithin.Vol2.Ch12Sec2Cases
 public import CFSG.Quasithin.Vol2.Ch11SecA02Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -15,65 +23,9 @@ namespace Lem24
 
 variable {G : Type} [Group G]
 
-theorem det_eq_one_zmod_two {n : ℕ} (A : GL (Fin n) (ZMod 2)) :
-    (A : Matrix (Fin n) (Fin n) (ZMod 2)).det = 1 := by
-  have h : Matrix.GeneralLinearGroup.det A = 1 := Subsingleton.elim _ _
-  have := congrArg Units.val h
-  rwa [Matrix.GeneralLinearGroup.val_det_apply, Units.val_one] at this
-
-theorem toGL_bijective_zmod_two (n : ℕ) :
-    Function.Bijective (Matrix.SpecialLinearGroup.toGL :
-      Matrix.SpecialLinearGroup (Fin n) (ZMod 2) →* GL (Fin n) (ZMod 2)) := by
-  refine ⟨fun a b h => ?_, fun A => ?_⟩
-  · apply Matrix.SpecialLinearGroup.ext
-    intro i j
-    have := congrArg (fun M : GL (Fin n) (ZMod 2) => (M : Matrix (Fin n) (Fin n) (ZMod 2)) i j) h
-    simpa using this
-  · exact ⟨⟨(A : Matrix (Fin n) (Fin n) (ZMod 2)), det_eq_one_zmod_two A⟩, Units.ext rfl⟩
-
 noncomputable def glEquivSL (n : ℕ) :
     GL (Fin n) (ZMod 2) ≃* Matrix.SpecialLinearGroup (Fin n) (ZMod 2) :=
-  (MulEquiv.ofBijective _ (toGL_bijective_zmod_two n)).symm
-
-theorem commutatorElement_mul_center {E : Type*} [Group E] {a b c d : E}
-    (hc : c ∈ Subgroup.center E) (hd : d ∈ Subgroup.center E) : ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-  have hc' := Subgroup.mem_center_iff.mp hc
-  have hd' := Subgroup.mem_center_iff.mp hd
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev, mul_inv_rev]
-  calc a * c * (b * d) * (c⁻¹ * a⁻¹) * (d⁻¹ * b⁻¹)
-      = a * (c * (b * d) * c⁻¹) * a⁻¹ * (d⁻¹ * b⁻¹) := by group
-    _ = a * (b * d) * a⁻¹ * (d⁻¹ * b⁻¹) := by rw [← hc' (b * d), mul_inv_cancel_right]
-    _ = a * b * (d * a⁻¹) * (d⁻¹ * b⁻¹) := by group
-    _ = a * b * (a⁻¹ * d) * (d⁻¹ * b⁻¹) := by rw [hd' a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem le_center_of_normal_of_ne_top {E : Type*} [Group E] (hE : CFSG.IsQuasisimple E)
-    {N : Subgroup E} [hN : N.Normal] (hNt : N ≠ ⊤) : N ≤ Subgroup.center E := by
-  obtain ⟨hper, hs, -⟩ := hE
-  have hmap : (N.map (QuotientGroup.mk' (Subgroup.center E))).Normal :=
-    hN.map _ (QuotientGroup.mk'_surjective _)
-  have := hs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map (QuotientGroup.mk' (Subgroup.center E)))
-    with h | h
-  · rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-    exact h
-  · exfalso
-    apply hNt
-    have hsup : ∀ x : E, ∃ y ∈ N, ∃ z ∈ Subgroup.center E, y * z = x := by
-      intro x
-      have hx : QuotientGroup.mk' (Subgroup.center E) x ∈
-          N.map (QuotientGroup.mk' (Subgroup.center E)) := h ▸ Subgroup.mem_top _
-      obtain ⟨y, hy, hyx⟩ := hx
-      refine ⟨y, hy, y⁻¹ * x, ?_, by group⟩
-      rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hyx
-      exact hyx
-    rw [eq_top_iff, ← hper.commutator_eq_top]
-    rw [commutator, Subgroup.commutator_le]
-    intro a _ b _
-    obtain ⟨y₁, hy₁, z₁, hz₁, rfl⟩ := hsup a
-    obtain ⟨y₂, hy₂, z₂, hz₂, rfl⟩ := hsup b
-    rw [commutatorElement_mul_center hz₁ hz₂, commutatorElement_def]
-    exact N.mul_mem (N.mul_mem (N.mul_mem hy₁ hy₂) (N.inv_mem hy₁)) (N.inv_mem hy₂)
+  (MulEquiv.ofBijective _ (toGL_bijective n)).symm
 
 theorem injective_of_quasisimple
     {E : Type*} [Group E] [Finite E] (hE : CFSG.IsQuasisimple E)
@@ -88,7 +40,7 @@ theorem injective_of_quasisimple
     obtain ⟨g, hg⟩ := exists_ne (1 : Matrix.SpecialLinearGroup (Fin n) (ZMod 2))
     obtain ⟨x, rfl⟩ := hπ g
     exact hg ((MonoidHom.mem_ker).mp (h ▸ Subgroup.mem_top x))
-  have hcen : π.ker ≤ Subgroup.center E := le_center_of_normal_of_ne_top hE hK
+  have hcen : π.ker ≤ Subgroup.center E := RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hE hK
   have hodd : Odd (Nat.card π.ker) := by
     rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
     intro h2
@@ -118,7 +70,7 @@ theorem injective_of_quasisimple
     intro a _ b _
     have ha : a = s (π a) * ((s (π a))⁻¹ * a) := by group
     have hb : b = s (π b) * ((s (π b))⁻¹ * b) := by group
-    rw [ha, hb, commutatorElement_mul_center (hk a) (hk b), ← map_commutatorElement]
+    rw [ha, hb, CFSG.commutatorElement_mul_center (hk a) (hk b), ← map_commutatorElement]
     exact ⟨_, rfl⟩
   intro x y hxy
   obtain ⟨u, rfl⟩ : ∃ u, s u = x := (MonoidHom.mem_range).mp (hrange ▸ Subgroup.mem_top x)
@@ -149,7 +101,7 @@ theorem nonempty_coords {V : Subgroup G} [Finite ↥V] (hVc : ∀ x ∈ V, ∀ y
     (hV2 : ∀ v ∈ V, v ^ 2 = 1) {n : ℕ} (hcard : Nat.card V = 2 ^ n) :
     Nonempty (↥V ≃* Multiplicative (Fin n → ZMod 2)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary
+  exact nonempty_mulEquiv_of_elementary
     (fun a b => Subtype.ext (hVc a a.2 b b.2)) (fun a => Subtype.ext (by simpa using hV2 a a.2))
     hcard
 
@@ -253,37 +205,6 @@ theorem transvAxis_ne_bot {W : Type*} [CommGroup W] (hW2 : ∀ w : W, w ^ 2 = 1)
   rw [h2] at h1
   exact ha1 (mul_eq_left.mp h1)
 
-theorem exists_mul_of_mem_sup_normal {L T : Subgroup G} (hTL : T ≤ Subgroup.normalizer (L : Set G))
-    {x : G} (hx : x ∈ L ⊔ T) : ∃ l ∈ L, ∃ t ∈ T, l * t = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact ⟨y, hy, 1, T.one_mem, mul_one y⟩
-    · exact ⟨1, L.one_mem, y, hy, one_mul y⟩
-  | one => exact ⟨1, L.one_mem, 1, T.one_mem, mul_one 1⟩
-  | mul x y _ _ ihx ihy =>
-    obtain ⟨l, hl, t, ht, rfl⟩ := ihx
-    obtain ⟨l', hl', t', ht', rfl⟩ := ihy
-    refine ⟨l * (t * l' * t⁻¹), L.mul_mem hl ((Subgroup.mem_normalizer_iff.mp (hTL ht) l').mp hl'),
-      t * t', T.mul_mem ht ht', by group⟩
-  | inv x _ ih =>
-    obtain ⟨l, hl, t, ht, rfl⟩ := ih
-    refine ⟨t⁻¹ * l⁻¹ * t⁻¹⁻¹, (Subgroup.mem_normalizer_iff.mp (hTL (T.inv_mem ht)) l⁻¹).mp
-      (L.inv_mem hl), t⁻¹, T.inv_mem ht, by group⟩
-
-theorem exists_pow_eq_mul_pow {N : Subgroup G} {y c : G} (hy : y ∈ N)
-    (hc : c ∈ Subgroup.normalizer (N : Set G)) (m : ℕ) : ∃ z ∈ N, (y * c) ^ m = z * c ^ m := by
-  induction m with
-  | zero => exact ⟨1, N.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨z, hz, hzm⟩ := ih
-    have hcm : c ^ m ∈ Subgroup.normalizer (N : Set G) := Subgroup.pow_mem _ hc m
-    refine ⟨z * (c ^ m * y * (c ^ m)⁻¹),
-      N.mul_mem hz ((Subgroup.mem_normalizer_iff.mp hcm y).mp hy), ?_⟩
-    rw [pow_succ, hzm, pow_succ]
-    group
-
 theorem commutator_mem_of_mem_pCoreOf
     [Finite G] {T L V U : Subgroup G}
     (hyp : Hyp1223 G T L V) (hTV : T ≤ Subgroup.normalizer (V : Set G))
@@ -355,10 +276,10 @@ theorem commutator_mem_of_mem_pCoreOf
     exact eq_bot_iff.mpr ((A4.autOn_mono hUN).trans h.le)
   have hC2 : ∀ c ∈ L ⊔ T, c ∈ Subgroup.centralizer (V : Set G) → ∃ k : ℕ, c ^ 2 ^ k = 1 := by
     intro c hc hcV
-    obtain ⟨l, hl, t, ht, rfl⟩ := exists_mul_of_mem_sup_normal hyp.normalizes hc
+    obtain ⟨l, hl, t, ht, rfl⟩ := sixK_mem_sup_factor hyp.normalizes hc
     obtain ⟨k, hk⟩ := hyp.sylow.1 ⟨t, ht⟩
     have hk' : t ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    obtain ⟨z, hz, hzc⟩ := exists_pow_eq_mul_pow hl (hyp.normalizes ht) (2 ^ k)
+    obtain ⟨z, hz, hzc⟩ := exists_pow_eq_mul hl (hyp.normalizes ht) (2 ^ k)
     rw [hk', mul_one] at hzc
     have hzC : z ∈ L ⊓ Subgroup.centralizer (V : Set G) :=
       ⟨hz, hzc ▸ Subgroup.pow_mem _ hcV _⟩
@@ -385,7 +306,7 @@ theorem commutator_mem_of_mem_pCoreOf
       have hcLT : y⁻¹ * x ∈ L ⊔ T :=
         (L ⊔ T).mul_mem ((L ⊔ T).inv_mem (hNLT hyN)) (Subgroup.mem_sup_left hx)
       obtain ⟨k, hk⟩ := hC2 _ hcLT hc
-      obtain ⟨z, hz, hzx⟩ := exists_pow_eq_mul_pow hyN (hNN hcLT) (2 ^ k)
+      obtain ⟨z, hz, hzx⟩ := exists_pow_eq_mul hyN (hNN hcLT) (2 ^ k)
       refine ⟨k, L.pow_mem hx _, ?_⟩
       have hx' : y * (y⁻¹ * x) = x := by group
       rw [← hx', hzx, hk, mul_one]
@@ -445,11 +366,11 @@ theorem blockU_eq
   have hLV := le_normalizer_of_hyp1223 hyp
   have hVL : V ≤ L := by
     rw [← commutator_eq_of_hyp1223 hyp]
-    exact Lem12.commutator_le_of_le_normalizer (hVT.trans hyp.normalizes)
+    exact commutator_le_right_of_le_normalizer (hVT.trans hyp.normalizes)
   have hVQ : V ≤ pCoreOf 2 L :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hVL hLV (hyp.sylow.1.to_le hVT)
   have hQL : pCoreOf 2 L ≤ pCoreOf 2 (L ⊔ T) :=
-    Lem12.pCoreOf_le_pCoreOf_of_normal le_sup_left (sup_le Subgroup.le_normalizer hyp.normalizes)
+    S1549D.pCoreOf_le_pCoreOf_of_normalizes le_sup_left (sup_le Subgroup.le_normalizer hyp.normalizes)
   have hK1 := commutator_mem_of_mem_pCoreOf hyp hTV hred hn e htop hUT hQU hUV
   refine le_antisymm ?_ ?_
   · rw [blockU, blockQ, Subgroup.commutator_le]
@@ -465,7 +386,7 @@ theorem isShort2 [Finite G] {T L V : Subgroup G} (hyp : Hyp1223 G T L V)
   have hLV := le_normalizer_of_hyp1223 hyp
   have hVL : V ≤ L := by
     rw [← commutator_eq_of_hyp1223 hyp]
-    exact Lem12.commutator_le_of_le_normalizer (hVT.trans hyp.normalizes)
+    exact commutator_le_right_of_le_normalizer (hVT.trans hyp.normalizes)
   have hVQ : V ≤ pCoreOf 2 L :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hVL hLV (hyp.sylow.1.to_le hVT)
   have hQV : pCoreOf 2 L ≤ Subgroup.centralizer (V : Set G) :=
@@ -514,7 +435,7 @@ theorem isMatrixBlockType [Finite G] {T L V : Subgroup G} (hyp : Hyp1223 G T L V
   set ψ := CFSG.SectionRank.Ccomm.elemAutEquivGL e with hψ
   set α : ↥L →* ↥(CFSG.Assembly.LowTwoRank.StatedSL n (ZMod 2)) :=
     (ψ.toMonoidHom.comp (A4.actionOn V L hLV)).codRestrict _
-      (fun x => Subgroup.subset_closure (det_eq_one_zmod_two _)) with hα
+      (fun x => Subgroup.subset_closure (det_eq_one_of_zmod_two _)) with hα
   have hαv : ∀ x : ↥L, ((α x : ↥(CFSG.Assembly.LowTwoRank.StatedSL n (ZMod 2))) :
       GL (Fin n) (ZMod 2)) = ψ (A4.actionOn V L hLV x) := fun _ => rfl
   refine ⟨α, fun A => ?_, ?_, ?_⟩
@@ -572,7 +493,7 @@ theorem lem12224Block_of
     simpa using congrArg Subtype.val (hV2' ⟨v, hv⟩)
   obtain ⟨e⟩ := nonempty_coords hVc hV2 hV
   have hUT : U ≤ T := hUO.trans
-    (B6.pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hHs.1.1))
+    (pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_isSylowTwo hyp.sylow hHs.1.1))
   have hQU' : ∀ q ∈ pCoreOf 2 (L ⊔ T), ∀ u ∈ U, ⁅q, u⁆ ∈ V := fun q hq u hu =>
     (hQU (Subgroup.commutator_mem_commutator hq hu)).2
   have hA : ((U ⊓ V).subgroupOf V).index = 2 := hidx

@@ -1,7 +1,6 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Wong77.ClsData
-public import Certificates.Data.Kernel.RangeSplit
 
 public section
 

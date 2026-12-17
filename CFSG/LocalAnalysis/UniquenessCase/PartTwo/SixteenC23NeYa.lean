@@ -168,7 +168,7 @@ private theorem c23ne_ya_barSub_eq_bot {D : Data G} {V₀ V L : Subgroup G} {hV 
   have hgen : ∃ v₀ ∈ c23Omega (wTil V₀ V hV L) (wTil V₀ V hV (conjSubgroup L x)),
       v₀ ∈ fixV (barSub V₀ V hV K) := by
     obtain ⟨u, -, hu1, hufix⟩ := s15_Lin_exists_ne_one_mem_fixV hKb2
-      (s15_Infra_vtil_sq_eq_one V₀ V hV) htop (fun _ _ y _ => Subgroup.mem_top y)
+      (s15_LP_vtil_sq_eq_one V₀ V hV) htop (fun _ _ y _ => Subgroup.mem_top y)
     by_cases huOm : u ∈ c23Omega (wTil V₀ V hV L) (wTil V₀ V hV (conjSubgroup L x))
     · exact ⟨u, huOm, hufix⟩
     · have hu' : u ∈ wTil V₀ V hV L ∨ u ∈ wTil V₀ V hV (conjSubgroup L x) := by
@@ -305,7 +305,7 @@ private theorem c23ne_ya_barSub_eq_bot {D : Data G} {V₀ V L : Subgroup G} {hV 
         intro h
         apply hyw
         have hw2 : w * w = 1 := by
-          simpa [pow_two] using s15_Infra_vtil_sq_eq_one V₀ V hV w
+          simpa [pow_two] using s15_LP_vtil_sq_eq_one V₀ V hV w
         calc y = y * 1 := (mul_one y).symm
           _ = y * (w * w) := by rw [hw2]
           _ = y * w * w := by rw [mul_assoc]
@@ -316,12 +316,12 @@ private theorem c23ne_ya_barSub_eq_bot {D : Data G} {V₀ V L : Subgroup G} {hV 
       have h3 : (y * z) * ((y * w) * z) ∈ fixV (barSub V₀ V hV K) :=
         (fixV (barSub V₀ V hV K)).mul_mem h1 h2
       have hw2 : w * w = 1 := by
-        simpa [pow_two] using s15_Infra_vtil_sq_eq_one V₀ V hV w
+        simpa [pow_two] using s15_LP_vtil_sq_eq_one V₀ V hV w
       have hzy : (y * z) * ((y * w) * z) = w := by
         have hy2 : y * y = 1 := by
-          simpa [pow_two] using s15_Infra_vtil_sq_eq_one V₀ V hV y
+          simpa [pow_two] using s15_LP_vtil_sq_eq_one V₀ V hV y
         have hz2 : z * z = 1 := by
-          simpa [pow_two] using s15_Infra_vtil_sq_eq_one V₀ V hV z
+          simpa [pow_two] using s15_LP_vtil_sq_eq_one V₀ V hV z
         calc (y * z) * ((y * w) * z)
             = (y * z) * (y * z) * w := by ac_rfl
           _ = (y * y) * (z * z) * w := by ac_rfl
@@ -717,7 +717,7 @@ theorem c23ne_exists_q0 {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAbelian
       exact c23_core_card_top hctx.core
     rw [hCVt_index2, hV₀index] at hdvd
     norm_num at hdvd
-  obtain ⟨v, hvCVt, hvV0⟩ := IsConcreteLE.not_le_iff_exists.1 hCVt_not_le_V₀
+  obtain ⟨v, hvCVt, hvV0⟩ := not_le_iff_exists_mem_notMem.1 hCVt_not_le_V₀
   have hvV : v ∈ V := (Subgroup.mem_inf.1 hvCVt).1
   have hclosure_le : Subgroup.closure {x : G | ∃ m ∈ D.M, x = m * v * m⁻¹} ≤ CVt := by
     rw [Subgroup.closure_le]

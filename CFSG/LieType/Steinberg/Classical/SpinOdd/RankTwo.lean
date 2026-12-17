@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Steinberg.Classical.SpinOdd.Commutator
 public import CFSG.LieType.Steinberg.Classical.SpinOdd.Unipotent
+import CFSG.Mathlib.Algebra.Ring.Int.Units
 
 public noncomputable section
 
@@ -206,7 +207,7 @@ theorem rankTwo (hn : 2 ≤ n) {O : CommOrder (Φ n K)}
     have hγ : γ ∈ roots (isFiniteType_cartanB n) ∅ := roots_of_isRootVec (Or.inr hrep.isShort)
     have hsum : δ + 2 • γ = Pi.single i 1 := by
       apply toStdB_injective n
-      rw [toStdB_add, toStdB_nsmul', hrep.add_two_nsmul_eq, toStdB_single_of_lt n hk]
+      rw [toStdB_add, OddCT.toStdB_nsmul, hrep.add_two_nsmul_eq, toStdB_single_of_lt n hk]
       simp only [boolSign_true, Bool.not_true, boolSign_false, Pi.single_neg, sub_eq_add_neg, i']
     have hne : δ + γ ≠ 0 := fun h => by
       have := congrArg (toStdB n) h

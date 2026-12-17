@@ -269,35 +269,14 @@ theorem card_graph : Nat.card (Subgroup.closure
   have h2 : Nat.card ↥(grSub.map grProj) * 2 = 1290240 * 2 := h
   exact Nat.eq_of_mul_eq_mul_right (by norm_num) h2
 
-theorem kQ8_pair : Q8Rel ((k0Gens ()).getD 0 1) ((k0Gens ()).getD 1 1) :=
-  Certificates.certificate517531.2.2.2.1
-
-theorem coe_kw1 : ((ae6Word [2, 4, 2, 0, 2, 6, 2, 4, 2, 0, 2, 6] : AE6Om) :
-    Equiv.Perm (Fin 360)) = (k0Gens ()).getD 0 1 := by
-  rw [coe_ae6Word]
-  rfl
-
-theorem coe_kw2 : ((ae6Word [0, 2, 4, 0, 2, 0, 6, 2, 0, 2, 4, 2, 6] : AE6Om) :
-    Equiv.Perm (Fin 360)) = (k0Gens ()).getD 1 1 := by
-  rw [coe_ae6Word]
-  rfl
-
 theorem q8Rel_K0 : Q8Rel (ae6Word [2, 4, 2, 0, 2, 6, 2, 4, 2, 0, 2, 6] : AE6Om)
     (ae6Word [0, 2, 4, 0, 2, 0, 6, 2, 0, 2, 4, 2, 6]) :=
-  q8Rel_of_coe (by rw [coe_kw1, coe_kw2]; exact kQ8_pair)
+  q8Rel_of_coe (by rw [coe_kw1, coe_kw2]; exact CertificateChecks.KernelAE6E8.kq8)
 
 theorem card_ae6ModelK : Nat.card ae6ModelK = 8 := by
   obtain ⟨e⟩ :=
     CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7Cert.nonempty_closure_pair_mulEquiv q8Rel_K0
   rw [ae6ModelK, Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
-
-theorem diag_rels (c : Fin 2) :
-    ∀ r ∈ A6.curtisRels, A6.curtisEval (List.ofFn fun i => A6.curtisGen (ae6Diag c i)) r = 1 :=
-  Certificates.certificate517531.2.2.2.2.1 c
-
-theorem diag_twins (c : Fin 2) (s : Fin 3) :
-    ae6Word ((ae6KWord s).map (ae6Diag c)) ∈ ae6Twin (ae6DiagTwin c) :=
-  Certificates.certificate517531.2.2.2.2.2 c s
 
 end CertB
 
@@ -362,6 +341,6 @@ end CertB
 theorem ae6AE8Fin_proved : AE6AE8Fin :=
   ⟨CertB.ae6AEGen_mem, CertB.closure_mkQ_ae6AEGen, A6h1.card_ae6AE8, CertB.card_ae6ModelV0,
     CertB.card_graph, CertB.card_ae6ModelK, CertB.ae8_members, CertB.ae8_conj, CertB.ae8_trans,
-    fun c => ⟨CertB.diag_rels c, CertB.diag_twins c⟩⟩
+    fun c => ⟨CertificateChecks.KernelAE6E8.diagRels c, CertificateChecks.KernelAE6E8.diagTwins c⟩⟩
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S

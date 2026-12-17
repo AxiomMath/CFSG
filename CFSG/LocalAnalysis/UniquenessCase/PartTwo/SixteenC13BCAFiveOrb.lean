@@ -2,51 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC13BCAFiveOmEq
 import CFSG.RankThree.GF2n.Smith81.Lin31TwoAlg
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open Matrix CFSG.Open CFSG.Quasithin.G11.P3Ortho.Om4
-
-private theorem s16c13bcA_sl2_vec_e0 {K : Type} [Field K] {x : Fin 2 → K} (hx : x ≠ 0) :
-    ∃ A : Matrix.SpecialLinearGroup (Fin 2) K,
-      (A : Matrix (Fin 2) (Fin 2) K) *ᵥ (![1, 0] : Fin 2 → K) = x := by
-  by_cases h0 : x 0 = 0
-  · have h1 : x 1 ≠ 0 := by
-      intro h1
-      apply hx
-      funext i
-      fin_cases i <;> simp [h0, h1]
-    refine ⟨⟨!![0, -(x 1)⁻¹; x 1, 0], ?_⟩, ?_⟩
-    · rw [Matrix.det_fin_two]
-      simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one]
-      rw [zero_mul, zero_sub, neg_mul, neg_neg, inv_mul_cancel₀ h1]
-    · funext i
-      fin_cases i <;>
-        rw [Matrix.mulVec_apply_eq_sum, Fin.sum_univ_two] <;>
-        simp [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Fin.zero_eta, Fin.mk_one, h0]
-  · refine ⟨⟨!![x 0, 0; x 1, (x 0)⁻¹], ?_⟩, ?_⟩
-    · rw [Matrix.det_fin_two]
-      simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one]
-      rw [zero_mul, sub_zero, mul_inv_cancel₀ h0]
-    · funext i
-      fin_cases i <;>
-        rw [Matrix.mulVec_apply_eq_sum, Fin.sum_univ_two] <;>
-        simp [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Fin.zero_eta, Fin.mk_one]
-
-private theorem s16c13bcA_sl2_vec_transitive {K : Type} [Field K]
-    {x y : Fin 2 → K} (hx : x ≠ 0) (hy : y ≠ 0) :
-    ∃ A : Matrix.SpecialLinearGroup (Fin 2) K,
-      (A : Matrix (Fin 2) (Fin 2) K) *ᵥ x = y := by
-  obtain ⟨Ax, hAx⟩ := s16c13bcA_sl2_vec_e0 hx
-  obtain ⟨Ay, hAy⟩ := s16c13bcA_sl2_vec_e0 hy
-  refine ⟨Ay * Ax⁻¹, ?_⟩
-  have hinv : ((Ax⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) :
-      Matrix (Fin 2) (Fin 2) K) *ᵥ x = (![1, 0] : Fin 2 → K) := by
-    rw [← hAx, Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
-      Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
-  rw [Matrix.SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec, hinv, hAy]
 
 private theorem s16c13bcA_det_eq_zero_of_odd_orbit {K : Type} [Field K] [Finite K] [CharP K 2]
     (hK : Nat.card K = 4) {v : Fin 2 ⊕ Fin 2 → K} (_hv : v ≠ 0)
@@ -90,7 +53,7 @@ private theorem s16c13bcA_det_eq_zero_of_odd_orbit {K : Type} [Field K] [Finite 
     exact Subtype.ext hγ1
   have hdvd : Nat.card (MulAction.stabilizer Ω v) ∣ 60 := by
     have h := Subgroup.card_dvd_of_injective s hs
-    rwa [s16c13bcA_card_sl2_four hK] at h
+    rwa [card_sl2_four hK] at h
   obtain ⟨t, ht⟩ := hdvd
   have hOS : Nat.card (MulAction.orbit Ω v) * Nat.card (MulAction.stabilizer Ω v) = 3600 := by
     rw [Nat.card_eq_fintype_card (α := MulAction.orbit Ω v),
@@ -123,11 +86,11 @@ theorem s16c13bcA_omega_orbit_unique {K : Type} [Field K] [Finite K] [CharP K 2]
   have hX₁ : toMat K v₁ ≠ 0 := fun h => h₁ ((toMat K).map_eq_zero_iff.mp h)
   have hX₂ : toMat K v₂ ≠ 0 := fun h => h₂ ((toMat K).map_eq_zero_iff.mp h)
   obtain ⟨n₁, u₁, hn₁, hu₁, hv₁⟩ :=
-    CFSG.RankThree.GF2n.Smith81.exists_vecMulVec_of_det_eq_zero hX₁ hdet₁
+    ClassicalInvolution.RouteD.Exotic.exists_vecMulVec_of_det_eq_zero hX₁ hdet₁
   obtain ⟨n₂, u₂, hn₂, hu₂, hv₂⟩ :=
-    CFSG.RankThree.GF2n.Smith81.exists_vecMulVec_of_det_eq_zero hX₂ hdet₂
-  obtain ⟨A, hA⟩ := s16c13bcA_sl2_vec_transitive hn₁ hn₂
-  obtain ⟨C, hC⟩ := s16c13bcA_sl2_vec_transitive hu₁ hu₂
+    ClassicalInvolution.RouteD.Exotic.exists_vecMulVec_of_det_eq_zero hX₂ hdet₂
+  obtain ⟨A, hA⟩ := exists_sl2_mulVec_eq hn₁ hn₂
+  obtain ⟨C, hC⟩ := exists_sl2_mulVec_eq hu₁ hu₂
   let B : Matrix.SpecialLinearGroup (Fin 2) K := (Matrix.SpecialLinearGroup.transpose C)⁻¹
   have hBinv : ((B⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) :
       Matrix (Fin 2) (Fin 2) K) = (C : Matrix (Fin 2) (Fin 2) K).transpose := by

@@ -38,7 +38,7 @@ omit [Finite G] in
 theorem stab_le_normalizer_Wn (δ : Geo H M) : stab δ ≤ Subgroup.normalizer (Wn δ : Set G) := by
   intro x hx
   obtain ⟨hmem, hfix⟩ := mem_stab.mp hx
-  apply mem_normalizer_of_conjSub_eq
+  apply SBc13.mem_normalizer_of_conjSub_eq_self
   have := Wn_smul (⟨x, hmem⟩ : ↥(H ⊔ M)) δ
   rw [hfix] at this
   exact this.symm
@@ -50,8 +50,8 @@ variable {α : Geo H M}
 theorem dist_eq_two_of_nbr (hA : F53Amalgam H M S) (hs : Sit43 α) {μ l : Geo H M}
     (hμ : μ ∈ nbrs α) (hl : l ∈ nbrs μ) (hne : l ≠ α) : dist l α = 2 := by
   have hμv : vtype μ = true := vtype_true_of_adj hs.vα hμ
-  have hlμ : dist l μ = 1 := dist_eq_one_iff_adj.mpr (nbrs_symm hl)
-  have hμα : dist μ α = 1 := dist_eq_one_iff_adj.mpr (nbrs_symm hμ)
+  have hlμ : dist l μ = 1 := dist_eq_one_iff_adj.mpr (S42B1.nbrs_symm hl)
+  have hμα : dist μ α = 1 := dist_eq_one_iff_adj.mpr (S42B1.nbrs_symm hμ)
   have h1 := dist_triangle hA.amalgam.gen l μ α
   have h0 : dist l α ≠ 0 := fun h => hne ((dist_eq_zero_iff hA.amalgam.gen).mp h)
   have h1' : dist l α ≠ 1 := by
@@ -93,3 +93,19 @@ end Sit43
 end F53.Stellmacher.S43
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.F53.Stellmacher.S43.Even.C18
+open CFSG.Quasithin.F53Mod
+open CosetGeom
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G} {S : Subgroup G} {α : Geo H M}
+
+public theorem isSec_Wn (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
+    (hb : 4 ≤ bMin H M) : IsSec (stab α) (Zv α) (Wn α) := by
+  have hW := hs.w17Hyp hA h26 hb
+  exact ⟨hs.Zv_le_Wn hA h26, stab_le_normalizer_Wn α, stab_le_normalizer_Zv hA α,
+    fun _ hx _ hy => hW.comm_le (Subgroup.commutator_mem_commutator hx hy), hW.sq_mem⟩
+
+end CFSG.Quasithin.F53.Stellmacher.S43.Even.C18

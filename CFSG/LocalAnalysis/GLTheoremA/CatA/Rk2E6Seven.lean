@@ -91,7 +91,7 @@ theorem rk2_twoLocal7_E6two {G : Type} [Group G] [Finite G] {K : Subgroup G}
     (h : LabelOf K ⟨.E6, 0, 1⟩) : GLATwoLocalRank 7 ↥K ≤ 2 := by
   obtain ⟨F, hF, hFin, hcard, hordK, ⟨e⟩⟩ := rk2_E6two_equiv h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP F 2 := CFSG.LieType.BorelTits.charP_of_natCard_eq (K := F) (p := 2) (f := 1) (by simpa using hcard)
+  have : CharP F 2 := SectionRank.charP_of_natCard_eq_pow (F := F) (p := 2) (f := 1) (by simpa using hcard)
   have hN := rk2_noSylow_E6_seven hcard
   have hY : Nat.card ↥(adjointGroup Tag.E6 F) = ordE6 (2 ^ 1) := by
     rw [← hordK]

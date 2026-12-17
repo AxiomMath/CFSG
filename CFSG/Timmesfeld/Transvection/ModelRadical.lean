@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Transvection.ModelRankSp
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -78,10 +79,6 @@ theorem mat_mulVec_mat_inv_mulVec (g : StatedSp n F) (v : Fin n ⊕ Fin n → F)
 theorem eq_of_mat_mulVec_eq {g h : StatedSp n F}
     (H : ∀ v, SpExtras.mat n F g *ᵥ v = SpExtras.mat n F h *ᵥ v) : g = h :=
   SpExtras.mat_injective (Matrix.ext_iff_mulVec.2 H)
-
-theorem vec_add_self [CharP F 2] (v : Fin n ⊕ Fin n → F) : v + v = 0 := by
-  ext i
-  simp [CharTwo.add_self_eq_zero]
 
 theorem IsTransGroup.exists_eq_smul {u v : Fin n ⊕ Fin n → F} {X : Subgroup (StatedSp n F)}
     (hu : IsTransGroup u X) (hv : IsTransGroup v X) (hu0 : u ≠ 0) :
@@ -240,7 +237,7 @@ theorem exists_mem_spRad_mulVec_eq [CharP F 2] {a v v' : Fin n ⊕ Fin n → F}
     simp
   · rw [hact, hu]
     simp
-  · rw [hact, hv, hw, one_smul, mul_one, add_assoc, ← add_assoc v v, vec_add_self, zero_add,
+  · rw [hact, hv, hw, one_smul, mul_one, add_assoc, ← add_assoc v v, add_self_vec, zero_add,
       ← add_smul, CharTwo.add_self_eq_zero, zero_smul, add_zero]
 
 @[expose] def NoTwoPowerStmt (n : ℕ) (F : Type) [Field F] [CharP F 2] : Prop :=

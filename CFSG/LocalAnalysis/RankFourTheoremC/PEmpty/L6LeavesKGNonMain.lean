@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKGNonLift
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKGMain
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKGNonDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,20 +13,13 @@ open CFSG.Open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KGQ Subgroup
 
 variable {A : Type} [Group A] [Finite A] {p : ℕ} {Kb Sb Bb Mb : Subgroup A} {z : A}
 
-omit [Finite A] in
-theorem mem_normalizer_zpowers_of_commute {a b : A} (h : b * a = a * b) :
-    b ∈ normalizer (zpowers a : Set A) :=
-  KGB.mem_normalizer_of_commute fun t ht => by
-    obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp ht
-    exact (Commute.zpow_right (show Commute b a from h) i).eq
-
 theorem mem_Mb_of_commute (c : KQCfg A p Kb Sb Bb Mb z) {s : A} (hs : s ∈ Sb) (hs1 : s ≠ 1)
     (hS : ∀ t ∈ Sb, t * s = s * t) (hB : ∀ b ∈ Bb, b * s = s * b) {x : A}
     (hx : x * s = s * x) : x ∈ Mb :=
   c.cover (zpowers s) (zpowers_le.mpr hs) (fun h => hs1 (zpowers_eq_bot.mp h))
-    (fun t ht => mem_normalizer_zpowers_of_commute (hS t ht))
-    (fun b hb => mem_normalizer_zpowers_of_commute (hB b hb))
-    (mem_normalizer_zpowers_of_commute hx)
+    (fun t ht => UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hS t ht))
+    (fun b hb => UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hB b hb))
+    (UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hx)
 
 theorem act_range_le_normalizer (c : KQCfg A p Kb Sb Bb Mb z) :
     (act Bb c.B_le_K).range ≤ normalizer ((act Sb c.S_le_K).range : Set (MulAut ↥Kb)) := by

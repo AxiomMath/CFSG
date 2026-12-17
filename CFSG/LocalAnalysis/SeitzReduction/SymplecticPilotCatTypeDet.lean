@@ -24,7 +24,7 @@ theorem sp2mEvenTypeDetClassical_of_sp2mEvenTypeDet {m : ℕ} (h : Sp2mEvenTypeD
 
 theorem admissible_of_lieModel_PSp {X : Type} [Group X] {m f : ℕ} (h : LieModel X .PSp m 2 f) :
     1 ≤ f ∧ 2 ≤ m ∧ (m, 2 ^ f) ≠ (2, 2) := by
-  obtain ⟨-, hf, hm, h22⟩ := F4Pilot.statedLieAdmissible_of_lieModel h
+  obtain ⟨-, hf, hm, h22⟩ := LieModel.admissible h
   exact ⟨hf, hm, h22⟩
 
 theorem not_lieModel_PSp_two_two_one {X : Type} [Group X] : ¬ LieModel X .PSp 2 2 1 :=
@@ -35,7 +35,7 @@ theorem lieModel_PSp_two_unique_classicalOrSuzuki_of_card_eq
     {n f' : ℕ} (ht : t ∈ classicalTags ∨ t = .twistedB2) (h : LieModel Y t n 2 f')
     (hcard : Nat.card Y = Nat.card X) : t = .PSp ∧ n = m ∧ f' = f := by
   obtain ⟨hf, hm, -⟩ := admissible_of_lieModel_PSp hX
-  refine evenLieOrder_eq_ordBC (F4Pilot.statedLieAdmissible_of_lieModel h) hm hf ?_
+  refine evenLieOrder_eq_ordBC (LieModel.admissible h) hm hf ?_
   rw [← F4Pilot.card_eq_evenLieOrder_of_classicalOrSuzuki ht h, hcard,
     F4Pilot.card_eq_evenLieOrder_of_mem_classicalTags (by decide) hX]
   rfl
@@ -57,7 +57,7 @@ theorem lieModel_PSp_two_unique_of_card_eq {X Y : Type} [Group X] [Group Y] {m f
     (hX : LieModel X .PSp m 2 f) {t : StatedLieTag} {n f' : ℕ} (h : LieModel Y t n 2 f')
     (hcard : Nat.card Y = Nat.card X) : t = .PSp ∧ n = m ∧ f' = f := by
   obtain ⟨hf, hm, -⟩ := admissible_of_lieModel_PSp hX
-  refine evenLieOrder_eq_ordBC (F4Pilot.statedLieAdmissible_of_lieModel h) hm hf ?_
+  refine evenLieOrder_eq_ordBC (LieModel.admissible h) hm hf ?_
   rw [← F4Pilot.card_eq_evenLieOrder h, hcard, F4Pilot.card_eq_evenLieOrder hX]
   rfl
 

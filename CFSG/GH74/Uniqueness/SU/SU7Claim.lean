@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU7Bar
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.GH74.Uniqueness.SU.KInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -12,32 +15,7 @@ open Subgroup CFSG.GH74.Uniqueness.SU.SU4 CFSG.GH74.Uniqueness.SU.SU5 CFSG.Bluep
 
 namespace Gen
 
-theorem normal_generalizedFitting (X : Type*) [Group X] : (CFSG.generalizedFitting X).Normal := by
-  rw [CFSG.generalizedFitting_eq_componentClassification]
-  exact CFSG.ComponentClassification.GeneralizedFitting.normal X
-
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_centralizer {U : Subgroup G} {n : G} (hn : n ∈ normalizer (U : Set G)) :
-    n ∈ normalizer ((centralizer (U : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ n ∈ normalizer (U : Set G), ∀ h ∈ centralizer (U : Set G),
-      n * h * n⁻¹ ∈ centralizer (U : Set G) := by
-    intro n hn h hh
-    rw [mem_centralizer_iff] at hh ⊢
-    intro p hp
-    have hp' : n⁻¹ * p * n ∈ U := by
-      refine (mem_normalizer_iff.1 hn (n⁻¹ * p * n)).2 ?_
-      have : n * (n⁻¹ * p * n) * n⁻¹ = p := by group
-      rw [this]; exact hp
-    have h1 := hh _ hp'
-    calc p * (n * h * n⁻¹) = n * ((n⁻¹ * p * n) * h) * n⁻¹ := by group
-      _ = n * (h * (n⁻¹ * p * n)) * n⁻¹ := by rw [h1]
-      _ = n * h * n⁻¹ * p := by group
-  rw [mem_normalizer_iff]
-  intro h
-  refine ⟨key n hn h, fun h2 => ?_⟩
-  have := key n⁻¹ ((normalizer (U : Set G)).inv_mem hn) _ h2
-  simpa [mul_assoc] using this
 
 end Gen
 
@@ -72,7 +50,7 @@ theorem isSylowOf_T (hH : Hyp184 S U M) :
   have hSN : (S : Subgroup G) ≤ normalizer (U : Set G) := hH.normal
   have h2 := h1.of_le hSN le_top
   have h3 := h2.inf_of_le_normalizer (N := centralizer (U : Set G))
-    (Subgroup.centralizer_le_normalizer _) (fun n hn => Gen.mem_normalizer_centralizer hn)
+    (Subgroup.centralizer_le_normalizer _) (fun n hn => mem_normalizer_centralizer_of_mem hn)
   rw [inf_comm] at h3
   exact h3
 
@@ -117,7 +95,7 @@ theorem xbar_not_mem (hKI3 : K.KI3) (hH : Hyp184 S U M) (hconf : Conf18H S M V x
   intro hxF
   have hGH : SU0.GHGroup (Mbar M) :=
     SU0.GHGroup.of_kgh_quotient hH.kgh hH.maximal.1 (pPrimeCore 2 ↥M)
-  have hO : pPrimeCore 2 (Mbar M) = ⊥ := CFSG.GH74.GLS.pPrimeCore_quotient_eq_bot ↥M
+  have hO : pPrimeCore 2 (Mbar M) = ⊥ := pPrimeCore_quotient_pPrimeCore ↥M
   have hxord : orderOf (xbar M x hconf.x_mem) = 2 :=
     orderOf_proj_eq_two M hconf.x_mem (Base.x_mul_self hconf) (Base.x_ne_one hconf)
   obtain ⟨-, -, hsyl⟩ := hKI3 (Mbar M) hGH hO hLie _ hxF hxord
@@ -195,7 +173,7 @@ theorem proj_mem_normalizer (hKI3 : K.KI3) (hH : Hyp184 S U M) (hconf : Conf18H 
       rw [hzb]; exact orderOf_proj_eq_two M hzM hz2 (Base.z_ne_one hconf)
     have hGH : SU0.GHGroup (Mbar M) :=
       SU0.GHGroup.of_kgh_quotient hH.kgh hH.maximal.1 (pPrimeCore 2 ↥M)
-    have hO : pPrimeCore 2 (Mbar M) = ⊥ := CFSG.GH74.GLS.pPrimeCore_quotient_eq_bot ↥M
+    have hO : pPrimeCore 2 (Mbar M) = ⊥ := pPrimeCore_quotient_pPrimeCore ↥M
     obtain ⟨-, -, hsyl⟩ := hKI3 (Mbar M) hGH hO hLie zb hzF hzord
     have hP₁ : ABGLocalTools.IsSylowOf 2
         (centralizer ({zb} : Set (Mbar M)) ⊓ generalizedFitting (Mbar M))
@@ -223,7 +201,7 @@ theorem proj_mem_normalizer (hKI3 : K.KI3) (hH : Hyp184 S U M) (hconf : Conf18H 
       congr 1
       exact Subtype.ext hgz
     rw [← hgb]
-    apply Gen.mem_normalizer_of_conj_le
+    apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
     intro y hy
     rw [hEq] at hy ⊢
     refine Subgroup.mem_inf.2 ⟨?_, hFn.conj_mem _ (Subgroup.mem_inf.1 hy).2 _⟩
@@ -272,7 +250,7 @@ theorem claim_A (hKI3 : K.KI3) (hH : Hyp184 S U M) (hconf : Conf18H S M V x z)
     (huU : u ∈ U) (hu1 : u ≠ 1) (huz : u ≠ z) : a ∈ U := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hJ := Base.j2facts hH hconf hcl
-  have hxS := Base.x_mem_S hconf
+  have hxS := Conf18H.x_mem_S hconf
   have hxM : x ∈ M := hconf.x_mem
   have hzU : z ∈ U := (Base.mem_Zc_iff hH hconf hcl z).1 hJ.z_mem
   have hz1 := Base.z_ne_one hconf
@@ -363,7 +341,7 @@ theorem claim_A (hKI3 : K.KI3) (hH : Hyp184 S U M) (hconf : Conf18H S M V x z)
         have : g * y * g⁻¹ = y' := by
           rw [← hyy']; simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group
         rw [this]; exact hy'
-      exact hNA (Gen.mem_normalizer_of_conj_le hcl')
+      exact hNA (StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem hcl')
     · have hcl' : ∀ y ∈ A, (g * x)⁻¹ * y * ((g * x)⁻¹)⁻¹ ∈ A := by
         intro y hy
         have hyAg : g⁻¹ * y * g ∈ Ag := ⟨y, hy, by simp⟩
@@ -375,7 +353,7 @@ theorem claim_A (hKI3 : K.KI3) (hH : Hyp184 S U M) (hconf : Conf18H S M V x z)
           have h2 : a' = x⁻¹ * (g⁻¹ * y * g) * x := by rw [← h1]; group
           rw [h2]; group
         rw [this]; exact ha'
-      have hgxN : (g * x)⁻¹ ∈ normalizer (A : Set G) := Gen.mem_normalizer_of_conj_le hcl'
+      have hgxN : (g * x)⁻¹ ∈ normalizer (A : Set G) := StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem hcl'
       have hgxN' : g * x ∈ normalizer (A : Set G) := by
         simpa using (normalizer (A : Set G)).inv_mem hgxN
       have hgxM : g * x ∈ M := hNA hgxN'
@@ -390,7 +368,7 @@ theorem claim (hKI3 : K.KI3) (hH : Hyp184 S U M) (hconf : Conf18H S M V x z)
     (huz : u ≠ z) : a ∈ U := by
   have hJ := Base.j2facts hH hconf hcl
   obtain ⟨A, B, hL, hAx, -, -, -, -⟩ := hJ.AB
-  have hxS := Base.x_mem_S hconf
+  have hxS := Conf18H.x_mem_S hconf
   have hxx := Base.x_mul_self hconf
   have ha1 : a ≠ 1 := by
     intro h

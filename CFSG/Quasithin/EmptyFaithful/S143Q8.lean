@@ -27,19 +27,9 @@ theorem mem_centerOf_iff_mem_center {x : G} :
     exact ⟨hxU, Subgroup.mem_centralizer_iff.mpr fun g hg =>
       congrArg Subtype.val (Subgroup.mem_center_iff.mp hxc ⟨g, hg⟩)⟩
 
-theorem centerOf_eq_map_center_subtype (U : Subgroup G) :
-    centerOf U = (Subgroup.center ↥U).map U.subtype := by
-  ext x
-  rw [mem_centerOf_iff_mem_center, Subgroup.mem_map]
-  constructor
-  · rintro ⟨hx, hc⟩
-    exact ⟨⟨x, hx⟩, hc, rfl⟩
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, hy⟩
-
 theorem isQ8Sq_card_centerOf (h : IsQ8Sq ↥U) : Nat.card ↥(centerOf U) = 2 := by
   obtain ⟨d⟩ := Q8SqData.nonempty_of_isQ8Sq h
-  rw [centerOf_eq_map_center_subtype, Subgroup.card_subtype]
+  rw [A1c.centerOf_eq_map_center, Subgroup.card_subtype]
   exact d.card_center
 
 theorem isQ8Sq_comm_mem_centerOf (h : IsQ8Sq ↥U) :
@@ -107,7 +97,7 @@ theorem lemma_14_3_19_one {G : Type} [Group G] [Finite G] {T M : Subgroup G} {g 
   have hUQ : ∀ u ∈ uOfL22 T M, u ∈ pCoreOf 2 (mcOf T) := fun u hu => by
     have hQ : tmk (quasithinOmegaOneCenter T) ⟨u, hcc hu⟩ ∈
         tildeOf (quasithinOmegaOneCenter T) (pCoreOf 2 (mcOf T)) :=
-      omegaOneCenterOf_le _ ((secImg_le_iff.1 hU) ⟨u, hcc hu⟩ hu)
+      RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ ((secImg_le_iff.1 hU) ⟨u, hcc hu⟩ hu)
     exact (secMk_mem_secImg_iff hA.V₁_le_pCoreOf).1 hQ
   have hUH : ∀ u ∈ uOfL22 T M, u ∈ mcOf T := fun u hu => pCoreOf_le 2 _ (hUQ u hu)
   have hZU : ∀ z ∈ quasithinOmegaOneCenter T, z ∈ centerOf (uOfL22 T M) := fun z hz =>

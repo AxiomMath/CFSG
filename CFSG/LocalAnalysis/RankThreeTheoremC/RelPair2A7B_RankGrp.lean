@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
 import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2A7B_RankMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -33,11 +34,6 @@ theorem sup_eq_of_relIndex_eq [Finite G] {X S₀ V : Subgroup G} (hXV : X ≤ V)
   rw [hcard, ← h2]
   rw [hX] at h1
   nlinarith
-
-theorem natCard_subgroupOf_eq_inf (U X : Subgroup G) :
-    Nat.card (U.subgroupOf X) = Nat.card (U ⊓ X : Subgroup G) := by
-  rw [← Subgroup.inf_subgroupOf_right]
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
 
 theorem rank_step [Finite G] {M X S₀ U : Subgroup G} {z a b : G}
     (hX2 : IsPGroup 2 X) (hMX : M ≤ normalizer (X : Set G))

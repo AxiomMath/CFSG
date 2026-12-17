@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.Extremal
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNoSPTransvect
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallBOneChar
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -36,7 +38,7 @@ theorem exists_mem_normalizer_not_mem_zpowers {p : ℕ} [Fact p.Prime] {Q' T : S
   have hgn : g ^ p ^ n = 1 := by simpa using congrArg Subtype.val hn
   exact hQC ⟨hgQ, Subgroup.mem_centralizer_singleton_iff.mpr
     (commute_of_mem_normalizer_zpowers_of_pow_prime_pow Fact.out hzp
-      (mem_normalizer_zpowers_of_mem_zpowers hgz) hgn).eq⟩
+      (mem_normalizer_zpowers_of_mem hgz) hgn).eq⟩
 
 omit [Finite G] in
 theorem mem_zpowers_sup_zpowers_iff {t z : G} (htz : Commute t z) {e : G} :
@@ -99,7 +101,7 @@ theorem twoCore_inf_centralizer_ne_bot (hchar : IsCharTwoType G) {M : Subgroup G
         (le_sup_right : Subgroup.zpowers z ≤ E) hbotE
       rwa [Nat.card_zpowers, Nat.card_zpowers, htp, hzp, ← sq] at h
   have hxE : x ∈ Subgroup.normalizer (E : Set G) := by
-    apply mem_normalizer_of_conj_map_le
+    apply CFSG.mem_normalizer_of_map_conj_le
     rintro _ ⟨e, he, rfl⟩
     have heT := hET he
     have hxeT : x * e * x⁻¹ ∈ T := (Subgroup.mem_normalizer_iff.mp hxN e).mp heT

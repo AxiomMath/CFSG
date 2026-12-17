@@ -14,13 +14,6 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 variable {n : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2] {H : Type*} [Group H]
 
 omit [Finite F] [CharP F 2] in
-theorem slConjugation_toGL (g h : SpecialLinearGroup (Fin n) F) :
-    CatalogueBHigherLinearAction.slConjugation n F (SpecialLinearGroup.toGL g) h =
-      g * h * g⁻¹ := by
-  apply SpecialLinearGroup.toGL_injective
-  rw [CatalogueBHigherLinearAction.toGL_slConjugation, map_mul, map_mul, map_inv]
-
-omit [Finite F] [CharP F 2] in
 theorem descendAut_injective (hn : 3 ≤ n) :
     Function.Injective (LinearFlag.descendAut n F) := by
   intro Φ Ψ h
@@ -46,25 +39,6 @@ theorem slFieldAut_mul_slConjugation (σ : F ≃+* F) (A : GL (Fin n) F) :
           (CatalogueBHigherLinearField.slFieldAut (Fin n) F σ)⁻¹) *
           CatalogueBHigherLinearField.slFieldAut (Fin n) F σ := by
         rw [mul_assoc, inv_mul_cancel, mul_one]
-    _ = _ := by rw [h]
-
-omit [Finite F] [CharP F 2] in
-theorem slGraphAut_mul_slConjugation (A : GL (Fin n) F) :
-    CatalogueBGraphForm.slGraphAut n F *
-        CatalogueBHigherLinearAction.slConjugation n F A =
-      CatalogueBHigherLinearAction.slConjugation n F
-          (GeneralLinearGroup.inverseTranspose A) *
-        CatalogueBGraphForm.slGraphAut n F := by
-  have h := LinearFlag.slGraph_mul_slConjugation_mul_slGraph (K := F) (n := n) A
-  have hδ : CatalogueBGraphForm.slGraphAut n F * CatalogueBGraphForm.slGraphAut n F = 1 :=
-    LinearFlag.slGraph_mul_slGraph (K := F) (n := n)
-  calc CatalogueBGraphForm.slGraphAut n F *
-        CatalogueBHigherLinearAction.slConjugation n F A
-      = (CatalogueBGraphForm.slGraphAut n F *
-          CatalogueBHigherLinearAction.slConjugation n F A *
-          CatalogueBGraphForm.slGraphAut n F) *
-          CatalogueBGraphForm.slGraphAut n F := by
-        rw [mul_assoc, hδ, mul_one]
     _ = _ := by rw [h]
 
 omit [Finite F] [CharP F 2] in
@@ -298,7 +272,7 @@ theorem stdAut_toGL_one (x : SpecialLinearGroup (Fin n) F) :
   intro g
   rw [CFSG.QuasithinUnique.K1.stdAut, pow_zero, mul_one]
   simp only [MulAut.mul_apply, map_one, MulAut.one_apply, MulAut.conj_apply]
-  exact slConjugation_toGL x g
+  exact ClassicalInvolution.Balance.StrongBalance.Linear.slConjugation_toGL x g
 
 omit [CharP F 2] in
 theorem fieldPart_graphPart_range (hker : π.ker ≤ scalars n F) (hn : 3 ≤ n)

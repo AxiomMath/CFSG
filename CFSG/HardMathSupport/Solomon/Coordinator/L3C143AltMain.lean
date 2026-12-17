@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143Defs
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltCent
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltFin
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltSn
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -73,7 +74,7 @@ theorem c143Alt_holds : C143Alt := by
     omega
   ·
     let ᾱ : MulAut (Y ⧸ Subgroup.center Y) :=
-      QuotientGroup.congr (Subgroup.center Y) (Subgroup.center Y) α (map_center_mulEquiv α)
+      QuotientGroup.congr (Subgroup.center Y) (Subgroup.center Y) α (center_map_mulEquiv α)
     have hᾱ : ∀ y : Y, ᾱ (QuotientGroup.mk y) = QuotientGroup.mk (α y) := fun y => rfl
     have hᾱk : ∀ (k : ℕ) (y : Y), (ᾱ ^ k) (QuotientGroup.mk y) = QuotientGroup.mk ((α ^ k) y) := by
       intro k

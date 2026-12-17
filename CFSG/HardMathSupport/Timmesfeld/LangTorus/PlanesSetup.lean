@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TorusAtUntw
 public import CFSG.LieType.SeitzGeneration.ExcTorusTors
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -71,13 +72,13 @@ theorem exists_langSetup_untw_of_datum (hF : FrobeniusOnRoots) (d : ℕ)
     (baseChangeGL_injective _).comp (Subgroup.subtype_injective _)
   have hd := langDescent_untw (K := K) (L := L) d hτ hFr D hD hp hp3 hperf'
   have hK0 : ((Nat.card K : ℕ) : L) = 0 := by
-    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, FiniteField.cast_card_eq_zero K,
+    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, Nat.cast_card_eq_zero K,
       map_zero]
   have hqpow : IsPrimePow D.q ∧ ((D.q : ℕ) : L) = 0 :=
     ⟨by rw [show D.q = Fintype.card K from Nat.card_eq_fintype_card]
         exact FiniteField.isPrimePow_card K, hK0⟩
   obtain ⟨S, hSD, -⟩ := exists_langSetup_of_descent_nosylow hF D hp
-    (Or.inl (five_le_of_three_lt hp hp3)) hqpow hpq ι hι hd
+    (Or.inl (five_le_of_prime hp hp3)) hqpow hpq ι hι hd
   exact ⟨S, hSD, hSD ▸ hd⟩
 
 end Untw

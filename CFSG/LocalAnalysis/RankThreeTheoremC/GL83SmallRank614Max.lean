@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank614ExtDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank614Reduce
 import CFSG.LocalAnalysis.AGLEmbedding.Signalizer
 import CFSG.Goldschmidt.Steps.G310Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -78,22 +80,6 @@ theorem exists_conj_le_normalizer_of_isMax (hS : Setting G) (hU0 : FullCoreLocal
   rw [hTc, ← Subgroup.map_equiv_normalizer_eq]
   exact map_mono hPS
 
-private theorem max614_exists_mem_normalizer_not_mem {p : ℕ} [Fact p.Prime] {Q R : Subgroup G}
-    (hR : IsPGroup p R) (hQR : Q < R) : ∃ y ∈ R, y ∈ normalizer (Q : Set G) ∧ y ∉ Q := by
-  have : Group.IsNilpotent R := hR.isNilpotent
-  have hlt : Q.subgroupOf R < ⊤ := by
-    refine lt_of_le_of_ne le_top fun h => hQR.ne ?_
-    exact le_antisymm hQR.le (Subgroup.subgroupOf_eq_top.mp h)
-  have hgrow := Group.normalizerCondition_of_isNilpotent (G := R) _ hlt
-  obtain ⟨y, hyN, hyQ⟩ := IsConcreteLE.exists_of_lt hgrow
-  rw [← Subgroup.subgroupOf_normalizer_eq hQR.le, Subgroup.mem_subgroupOf] at hyN
-  exact ⟨y, y.2, hyN, fun h => hyQ (Subgroup.mem_subgroupOf.mpr h)⟩
-
-omit [Finite G] in
-private theorem max614_card_eq_eighty_one {P : Subgroup G} (e : P ≃* W₃) : Nat.card P = 81 := by
-  rw [Nat.card_congr e.toEquiv, RegularWreathProduct.card, wreath_card_zmod_three]
-  norm_num
-
 theorem isMax_top_of_isMax (hS : Setting G) (hU0 : FullCoreLocal G) (hD2 : TheoremD2 G)
     {P : Sylow 3 G} {M : Subgroup G} (hsit : SmallRankSituation G 3 P M)
     (hsolv : Group.IsSolvable M) (e : (P : Subgroup G) ≃* W₃) {x z : G}
@@ -107,7 +93,7 @@ theorem isMax_top_of_isMax (hS : Setting G) (hU0 : FullCoreLocal G) (hD2 : Theor
   obtain ⟨-, hR2, hBR⟩ := hR
   by_contra hne
   have hlt : T < R := lt_of_le_of_ne hTR (Ne.symm hne)
-  obtain ⟨y, hyR, hyN, hyT⟩ := max614_exists_mem_normalizer_not_mem hR2 hlt
+  obtain ⟨y, hyR, hyN, hyT⟩ := kx_exists_mem_normalizer_not_mem_of_lt hR2 hlt
   set L : Subgroup G := normalizer (T : Set G)
   have hL : IsTwoLocal L := ⟨T, hT1, hT2, rfl⟩
   obtain ⟨g, hgM, hYL⟩ := exists_conj_le_normalizer_of_isMax hS hU0 hsit hsolv hx hz hT
@@ -120,7 +106,7 @@ theorem isMax_top_of_isMax (hS : Setting G) (hU0 : FullCoreLocal G) (hD2 : Theor
   have hY3 : IsPGroup 3 Y := P.isPGroup.map _
   have hYc : Nat.card Y = 81 := by
     rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-    exact max614_card_eq_eighty_one e
+    exact wreathR_card_eq_eighty_one e
   have hLM : L ≤ M := le_of_twentySeven_le_card hS hU0 hD2 hsit hsolv e hL hYL hYM hY3 (by omega)
   have hBL : B ≤ normalizer (L : Set G) := hBT.trans le_normalizer
   have hR₁ : IsTwoInvariantIn B M (R ⊓ L) :=

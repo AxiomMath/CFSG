@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Item82OneProofMax
 import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 import CFSG.RankThree.PartTwo.Sec8.Outer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -19,15 +22,11 @@ open CFSG.Assembly (IsElemAbelian)
 @[expose] def OuterThreeRankTwo (X : Type*) [Group X] : Prop :=
   ∀ Γ : Subgroup (MulAut X), IsElemAbelian 3 Γ → (∃ τ ∈ Γ, ¬ IsInnerAut τ) → Nat.card Γ ≤ 9
 
-theorem isElemAbelian_map {X Y : Type*} [Group X] [Group Y] {p : ℕ} {Γ : Subgroup X}
-    (hΓ : IsElemAbelian p Γ) (f : X →* Y) : IsElemAbelian p (Γ.map f) :=
-  CFSG.SectionRank.isElemAbelian_map hΓ _
-
 theorem NoE9.of_mulEquiv {X Y : Type*} [Group X] [Group Y] (hY : NoE9 Y) (e : X ≃* Y) :
     NoE9 X := by
   intro E hE
   rw [← Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective]
-  exact hY _ (isElemAbelian_map hE _)
+  exact hY _ (Quasithin.H.ZTrans.isElemAbelian_map_hom hE _)
 
 theorem OuterThreeRankTwo.of_mulEquiv {X Y : Type*} [Group X] [Group Y]
     (hY : OuterThreeRankTwo Y) (e : X ≃* Y) : OuterThreeRankTwo X := by
@@ -36,7 +35,7 @@ theorem OuterThreeRankTwo.of_mulEquiv {X Y : Type*} [Group X] [Group Y]
   have hinj : Function.Injective f := (MulAut.congr e).injective
   have hcard : Nat.card (Γ.map f) = Nat.card Γ := Subgroup.card_map_of_injective hinj
   rw [← hcard]
-  refine hY _ (isElemAbelian_map hΓ f) ⟨f τ, Subgroup.mem_map_of_mem f hτΓ, fun h => hτ ?_⟩
+  refine hY _ (Quasithin.H.ZTrans.isElemAbelian_map_hom hΓ f) ⟨f τ, Subgroup.mem_map_of_mem f hτΓ, fun h => hτ ?_⟩
   exact (isInnerAut_congr e τ).mp h
 
 theorem isElemAbelian_autThetaQuot {G : Type} [Group G] [Finite G] {A L : Subgroup G}
@@ -86,7 +85,7 @@ theorem nine_le_card_inf_inner (h : Hyp81 G A c L a) (h81 : Nat.card A = 81)
     hcyc τ β (Item82OneProof.commute_of_mem_autThetaQuot hAe hτΓ hβ)
       (Item82OneProof.pow_three_of_mem_autThetaQuot hAe hτΓ)
       (Item82OneProof.pow_three_of_mem_autThetaQuot hAe hβ) hτout
-  have hle3 := card_le_three_mul_card_inf_of_forall_pow_mul_mem hτΓ hk
+  have hle3 := card_le_three_mul_card_inf_of_pow_mul_mem hτΓ hk
   rw [card_autThetaQuot_eq_27 h h81 hAN] at hle3
   omega
 
@@ -115,7 +114,7 @@ theorem false_of_noE9 (h : Hyp81 G A c L a) (h81 : Nat.card A = 81)
     (hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥)
     (hE9 : NoE9 (Sec8.barCentralizer (Subgroup.zpowers a) L)) : False := by
   have hAe := h.mem_partTwoF.1
-  have hinj := Item82OneProof.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   set ι : L ⧸ aschbacherSolvableCore 3 L →* MulAut (L ⧸ aschbacherSolvableCore 3 L) :=
     MulAut.conj with hι
   set Γ := autThetaQuot A L with hΓ
@@ -143,7 +142,7 @@ theorem false_of_noE9 (h : Hyp81 G A c L a) (h81 : Nat.card A = 81)
       (Subgroup.mem_comap.mp hx).1).eq
     apply hinj
     change MulAut.conj (τ x) = MulAut.conj x
-    rw [← mul_mulAutConj_mul_inv]
+    rw [← Fischer.mul_conj_mul_inv]
     change τ * ι x * τ⁻¹ = ι x
     rw [hcomm, mul_inv_cancel_right]
   have hcard : Nat.card (X.subgroupOf (Sec8.barCentralizer (Subgroup.zpowers a) L)) =

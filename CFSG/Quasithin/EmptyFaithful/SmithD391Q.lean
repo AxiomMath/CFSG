@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.F918M0
 public import CFSG.Quasithin.Background.F918N6
 public import CFSG.Quasithin.EmptyFaithful.S153ZP
 public import CFSG.Quasithin.EmptyFaithful.SmithD391Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -97,8 +98,8 @@ theorem not_iso_tildeQ (hD : D3Std M L T L V) (hlt : V < orbSup T V)
   have hmap : sec35Img VT C (t • V) = (sec35Img VT C V).map (n2Rho VT C tg).toMonoidHom :=
     (n2_map_rho_sec35Img tg V).symm
   rw [hmap] at hisoX
-  have h3 := hZ.homog _ htX 1 (one_mem _) (by rw [n6_map_one]; exact hisoX)
-  rw [n6_map_one] at h3
+  have h3 := hZ.homog _ htX 1 (one_mem _) (by rw [n5_map_one]; exact hisoX)
+  rw [n5_map_one] at h3
   have h4 : tilde L ⊤ (t • V) = tilde L ⊤ V := by
     rw [← map_iotaQ_sec35Img L htV, ← map_iotaQ_sec35Img L hV₀, hmap, h3]
   obtain ⟨-, hVcomm, -, -⟩ := mem_irrPlus_top_iff.1 hD.hyp.irr
@@ -107,7 +108,7 @@ theorem not_iso_tildeQ (hD : D3Std M L T L V) (hlt : V < orbSup T V)
     rw [commOf_eq_commSub]
     exact hVcomm
   have h5 := smul_eq_of_tilde_eq (W := (⊤ : Subgroup W)) (d391_T_le hD) hcomm htT h4
-  exact htn (mem_stabSub_iff_map_eq.2 h5)
+  exact htn (StabLat.mem_stabSub_iff_map.2 h5)
 
 theorem injective_twoClass_tildeQ (hD : D3Std M L T L V) (h5 : D35Five L V) :
     letI := qAct hD.hyp.Mp_normal

@@ -13,15 +13,6 @@ section Basic
 
 variable {τ : Tag}
 
-theorem height_neg' (β : Fin τ.rank → ℤ) : height (-β) = -height β := by
-  simp [height]
-
-theorem height_sub' (α β : Fin τ.rank → ℤ) : height (α - β) = height α - height β := by
-  simp [height, Finset.sum_sub_distrib]
-
-theorem height_add' (α β : Fin τ.rank → ℤ) : height (α + β) = height α + height β := by
-  simp [height, Finset.sum_add_distrib]
-
 theorem simplyLaced_of (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) :
     τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8 := by
   rcases hτ with h | h | h
@@ -36,15 +27,9 @@ theorem isRoot_decodeVec {c : ℕ} (h : c ∈ τ.rootCertificate.roots) :
   refine ⟨k, hk, ?_⟩
   simp [RootCertificate.root, hk, hkc]
 
-theorem symmetrizedCartan_eq_cartan_of_E (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) :
-    τ.symmetrizedCartan = τ.cartan := by
-  rcases hτ with rfl | rfl | rfl <;>
-  · change Tag.symmetrizer _ * Tag.cartan _ = _
-    rw [show Tag.symmetrizer _ = 1 from rfl, one_mul]
-
 theorem dotProduct_symmetrizedCartan_eq_heisForm (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     (x : Fin τ.rank → ℤ) : x ⬝ᵥ (τ.symmetrizedCartan *ᵥ x) = heisForm τ x x := by
-  rw [symmetrizedCartan_eq_cartan_of_E hτ]
+  rw [LieType.Chevalley.symmetrizedCartan_eq_of_E hτ]
   simp only [heisForm, dotProduct, mulVec]
 
 theorem not_isRoot_of_heisForm_ne
@@ -95,7 +80,7 @@ theorem HeisFacts.of_codeFacts
     have e2 := (h4 d hd).2
     have e3 : height (decodeVec (τ := τ) d) =
         height (heisα0 τ) - height (decodeVec (τ := τ) c) := by
-      rw [hdc, height_sub']
+      rw [hdc, LieType.Chevalley.height_sub]
     have e4 : height (decodeVec (τ := τ) c) = ∑ j, decodeVec (τ := τ) c j := rfl
     have e5 : height (decodeVec (τ := τ) d) = ∑ j, decodeVec (τ := τ) d j := rfl
     have e6 : height (heisα0 τ) = ∑ j, heisα0 τ j := rfl

@@ -86,16 +86,6 @@ theorem inner_sq_central {L : Subgroup G} {z l : G} (hz2 : z ^ 2 = 1) (hl : l �
   calc (l * l) * x = (l * l) * ((l * l)⁻¹ * x * (l * l)) := by rw [← h3]
     _ = x * (l * l) := by group
 
-theorem inner_sq_eq_one_of_center_bot {L : Subgroup G} {z l : G} (hZ : Subgroup.center ↥L = ⊥)
-    (hz2 : z ^ 2 = 1) (hl : l ∈ L) (h : ∀ x ∈ L, z⁻¹ * x * z = l⁻¹ * x * l) : l * l = 1 := by
-  have hc := inner_sq_central hz2 hl h
-  have hmem : (⟨l * l, L.mul_mem hl hl⟩ : ↥L) ∈ Subgroup.center ↥L := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (hc g g.2).symm
-  rw [hZ] at hmem
-  exact congrArg Subtype.val (Subgroup.mem_bot.1 hmem)
-
 theorem inner_ne_one {L : Subgroup G} {z l : G} (h : ∀ x ∈ L, z⁻¹ * x * z = l⁻¹ * x * l)
     (hnc : ∃ x ∈ L, z⁻¹ * x * z ≠ x) : l ≠ 1 := by
   intro h1

@@ -9,11 +9,6 @@ namespace CFSG.Quasithin.E6.Alt.A6
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts CFSG.QuasithinUnique.DoubleA3
   CFSG.QuasithinUnique.Unc25A6 CFSG.Quasithin.E6.Bar
 
-theorem isSimpleGroup_X0 : IsSimpleGroup X0 := by
-  obtain ⟨ψ, -⟩ := exists_psl_equiv
-  have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  exact ψ.isSimpleGroup
-
 theorem card_X0 : Nat.card X0 = 360 := card_psl29
 
 theorem gen_six : ⨆ β ∈ InvSet Dsub, fixedSub β = ⊤ := by
@@ -32,7 +27,7 @@ theorem gen_six : ⨆ β ∈ InvSet Dsub, fixedSub β = ⊤ := by
     rw [card_fixedSub]
     exact h24₂
   by_contra hne
-  have hsimple := isSimpleGroup_X0
+  have hsimple := CFSG.QuasithinUnique.Unc25A6.isSimple_X0
   have hcore : M.normalCore = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal M.normalCore with h | h
     · exact h

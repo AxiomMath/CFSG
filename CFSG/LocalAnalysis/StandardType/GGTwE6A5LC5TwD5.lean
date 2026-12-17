@@ -25,7 +25,7 @@ theorem ggTwE6A5LAt_symplectic_five {lab : LargeEvenLabel} (hlab : LargeEvenInLa
     intro Q hQ
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     obtain ⟨K, _, _, hK, hq⟩ := hQ
-    have := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     refine ⟨K, inferInstance, inferInstance, hK, hq, ?_⟩
     intro hR hna hfin s n hsI hs3 hs1 h3n hgn J₁ hJ₁ hmark
     obtain ⟨x, rfl⟩ := matConjImage_gsp_subset_inn (K := K) 5 hsI

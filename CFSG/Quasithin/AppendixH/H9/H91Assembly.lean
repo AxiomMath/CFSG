@@ -89,17 +89,6 @@ private theorem H91Clause4_congr {n : ℕ} {T T' : Subgroup (MulAut (PairN n))} 
   subst hT h₁ h₂
   exact h
 
-private theorem mem_perpN_zpowers_iff {n : ℕ} {x y : PairN n} :
-    x ∈ perpN n (Subgroup.zpowers y) ↔ polarN n x y = 0 := by
-  refine ⟨fun h => mem_perpN.mp h y (Subgroup.mem_zpowers y), fun h => ?_⟩
-  rw [mem_perpN]
-  intro s hs
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hs
-  rw [zpow_eq_zpow_emod' k (pairN_sq y)]
-  rcases Int.emod_two_eq_zero_or_one k with h2 | h2
-  · simp [h2, polarN_comm x 1, polarN_one_left]
-  · simpa [h2] using h
-
 private theorem polarN_pairVec_ez {m : ℕ} (b : Fin (m + 1) → ZMod 2) :
     polarN (m + 1) (pairVec 0 b) (pairVec (ez m) 0) = b 0 := by
   rw [polarN_pairVec]
@@ -176,7 +165,7 @@ theorem h91_clause4 (n : ℕ) (hn : n = 4 ∨ n = 5) (T : Subgroup (MulAut (Pair
     obtain ⟨_, _, _, h4, _⟩ := clause3_normal m hm
     rw [h4]
     refine Subgroup.mem_inf.mpr ⟨hmem2, ?_⟩
-    rw [mem_perpN_zpowers_iff, hab, polarN_pairVec_ez, hb0]
+    rw [VectorStabilizer.mem_perpN_zpowers_iff, hab, polarN_pairVec_ez, hb0]
   obtain ⟨u, hu, hue, huv⟩ := exists_T0_inf_Lg_apply_V2 m (b := ez m) (b' := b) (by simp [ez]) hb
   have h4 : H91Clause4 (m + 1) (T0 (m + 1)) (pairVec (ez m) 0) (pairVec 0 b) := by
     have h5 := (H91Clause4_conj (m + 1) hu.2 (T0 (m + 1)) (pairVec (ez m) 0)

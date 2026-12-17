@@ -714,3 +714,89 @@ theorem ggDepA_small_false {p N : ℕ} [Fact p.Prime] (hcells : GGDepASmallCells
     l05nPT_conj_move_fix θ g g' hg'eq htv.2⟩
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem lr7sv_form_apply {p N : ℕ} (f v : GGDepAE p N) :
+    ggDepAform f v = ggDepAdot f v := by
+  simp [ggDepAform, ggDepAdot, smul_eq_mul]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma l05nNB_dot_smul_left {p N : ℕ} (k : ZMod p) (a v : GGDepAE p N) :
+    ggDepAdot (k • a) v = k * ggDepAdot a v := by
+  simp only [ggDepAdot, Pi.smul_apply, smul_eq_mul, mul_assoc]
+  rw [← Finset.mul_sum]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma l05nNA_dot_sub {p N : ℕ} (a v w : GGDepAE p N) :
+    ggDepAdot a (v - w) = ggDepAdot a v - ggDepAdot a w := by
+  simp only [ggDepAdot, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma l05nNB_dot_sub_left {p N : ℕ} (a b v : GGDepAE p N) :
+    ggDepAdot (a - b) v = ggDepAdot a v - ggDepAdot b v := by
+  simp only [ggDepAdot, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma l05nNB_dot_smul {p N : ℕ} (a : GGDepAE p N) (k : ZMod p) (v : GGDepAE p N) :
+    ggDepAdot a (k • v) = k * ggDepAdot a v := by
+  rw [← lr7sv_form_apply a (k • v), map_smul, lr7sv_form_apply a v]
+  simp
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma l05nDB_ext_basis {p N : ℕ} {T U : Module.End (ZMod p) (GGDepAE p N)}
+    (h : ∀ k : Fin N, T (Pi.single k (1 : ZMod p)) = U (Pi.single k (1 : ZMod p))) :
+    T = U := by
+  apply (Pi.basisFun (ZMod p) (Fin N)).ext
+  intro k
+  simpa using h k
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma l05nNC_refl_conj {p N : ℕ} (c f gc gf : GGDepAE p N)
+    (h : ggDepAdot gf gc = 2) :
+    ggDepARefl gc gf * ggDepARefl c f * ggDepARefl gc gf =
+      ggDepARefl (c - ggDepAdot gf c • gc) (f - ggDepAdot f gc • gf) := by
+  apply LinearMap.ext; intro v
+  ext j
+  simp only [mul_apply_eq_comp, l05nPT_refl_apply, Pi.sub_apply, Pi.smul_apply,
+    l05nNA_dot_sub, l05nNB_dot_smul, l05nNB_dot_sub_left, l05nNB_dot_smul_left, h]
+  ring
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma l05nPC_refl_mul_same {p N : ℕ} (c f1 f2 : GGDepAE p N)
+    (h1 : ggDepAdot f1 c = 2) (_h2 : ggDepAdot f2 c = 2) :
+    ggDepARefl c f1 * ggDepARefl c f2 =
+      1 + (ggDepAform (f2 - f1)).smulRight c := by
+  apply LinearMap.ext; intro v
+  ext j
+  have hone : (1 : Module.End (ZMod p) (GGDepAE p N)) v = v := rfl
+  simp only [mul_apply_eq_comp, l05nPT_refl_apply, LinearMap.add_apply,
+    LinearMap.smulRight_apply, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
+    l05nNA_dot_sub, l05nNB_dot_smul, l05nNB_dot_sub_left, lr7sv_form_apply, h1]
+  rw [hone]
+  ring
+
+end CFSG.StandardType

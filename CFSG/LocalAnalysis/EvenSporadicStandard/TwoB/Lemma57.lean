@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Lattice57
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Fixed57
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.XStruct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,32 +17,6 @@ open Subgroup CFSG.Blueprint.NativeSporadic CFSG.EvenSporadicStandard.TwoFi22
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem exists_mem_normalizer_not_mem [Finite G] {P R : Subgroup G} (hP : IsPGroup 2 P)
-    (hlt : R < P) : ∃ u ∈ P, u ∈ normalizer (R : Set G) ∧ u ∉ R := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnil : Group.IsNilpotent ↥P := hP.isNilpotent
-  have hne : R.subgroupOf P < ⊤ := by
-    refine lt_top_iff_ne_top.2 (fun h => hlt.not_ge ?_)
-    exact Subgroup.subgroupOf_eq_top.1 h
-  have hlt' := Group.normalizerCondition_of_isNilpotent _ hne
-  obtain ⟨y, hyN, hyH⟩ := IsConcreteLE.exists_of_lt hlt'
-  have hRP : R ≤ P := hlt.le
-  refine ⟨(y : G), y.2, ?_, fun h => hyH (mem_subgroupOf.2 h)⟩
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have := (mem_normalizer_iff.1 hyN ⟨h, hRP hh⟩).1 (mem_subgroupOf.2 hh)
-    exact mem_subgroupOf.1 this
-  · intro hh
-    have hhP : h ∈ P := by
-      have h1 : (y : G)⁻¹ * ((y : G) * h * (y : G)⁻¹) * (y : G) ∈ P :=
-        mul_mem (mul_mem (inv_mem y.2) (hRP hh)) y.2
-      have e : (y : G)⁻¹ * ((y : G) * h * (y : G)⁻¹) * (y : G) = h := by group
-      rwa [e] at h1
-    have := (mem_normalizer_iff.1 hyN ⟨h, hhP⟩).2 (mem_subgroupOf.2 hh)
-    exact mem_subgroupOf.1 this
 
 theorem commutator_mem_zpowers_of_extraspecial [Finite G] {R : Subgroup G}
     (hext : CFSG.IsExtraspecialPGroup 2 ↥R) {z : G} (hzR : z ∈ R) (hz2 : orderOf z = 2)
@@ -196,7 +173,7 @@ theorem Level55.psub_le_rsub (d : Level55 G t z) (h54 : IsTwoConstrained (centZ 
   obtain ⟨x, hxP, hxn, hxz, hxt, hxN, hxK, hx2⟩ := d.exists_x_of_lt hlt
   have hNC : normPair z t ≤ centZ z := d.normPair_le_centZ h54 hxz hxt
   have hLat := d.lattice57 h54 hxz hxt hxN hxK hx2 hxn hext
-  obtain ⟨u₀, hu₀P, hu₀N, hu₀R⟩ := exists_mem_normalizer_not_mem (isPGroup_O2In (centZ z)) hRP
+  obtain ⟨u₀, hu₀P, hu₀N, hu₀R⟩ := exists_mem_normalizer_not_mem_of_lt' (isPGroup_O2In (centZ z)) hRP
   set U : Subgroup G := Psub z ⊓ normalizer (Rsub z t : Set G) with hUdef
   have hUP : IsPGroup 2 U := (isPGroup_O2In (centZ z)).to_le inf_le_left
   have hRU : Rsub z t ≤ U := le_inf hle le_normalizer

@@ -14,24 +14,6 @@ section Field
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem ringEquiv_mem_zpowers_of_fixes (σ τ : F ≃+* F) (h : ∀ a : F, σ a = a → τ a = a) :
-    τ ∈ Subgroup.zpowers σ := by
-  classical
-  let G := Subgroup.zpowers σ
-  have hfix : ∀ r : FixedPoints.subfield G F, τ (r : F) = r := fun r =>
-    h r (by
-      have := r.2 ⟨σ, Subgroup.mem_zpowers σ⟩
-      exact this)
-  let τ' : F →ₐ[FixedPoints.subfield G F] F :=
-    { τ.toRingHom with commutes' := fun r => hfix r }
-  obtain ⟨g, hg⟩ := (FixedPoints.toAlgHom_bijective G F).2 τ'
-  have : τ = (g : F ≃+* F) := by
-    ext x
-    have := DFunLike.congr_fun hg x
-    exact this.symm
-  rw [this]
-  exact g.2
-
 end Field
 
 section Transvection

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDelDecomp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -12,26 +15,6 @@ open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup
 open scoped Multiplicative MatrixGroups LinearAlgebra.Projectivization
 
 section Seed
-
-theorem mem_normalizer_zpowers_of_conj_mem {Γ : Type*} [Group Γ] {g t : Γ}
-    (h1 : g * t * g⁻¹ ∈ Subgroup.zpowers t) (h2 : g⁻¹ * t * g ∈ Subgroup.zpowers t) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers t : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · rintro ⟨k, rfl⟩
-    rw [← conj_zpow]
-    exact Subgroup.zpow_mem _ h1 k
-  · rintro ⟨k, hk⟩
-    have hk' : t ^ k = g * h * g⁻¹ := hk
-    have hh : h = g⁻¹ * (t ^ k) * g := by
-      rw [hk']
-      group
-    rw [hh]
-    have := conj_zpow (a := g⁻¹) (b := t) (i := k)
-    rw [inv_inv] at this
-    rw [← this]
-    exact Subgroup.zpow_mem _ h2 k
 
 theorem conj_symm_mem_zpowers_of_mem_normalizer {Γ P : Type*} [Group Γ] [Group P] {B : Subgroup Γ}
     (ψ : ↥B ≃* P) {t g : P} (hg : g ∈ Subgroup.normalizer (Subgroup.zpowers t : Set P))
@@ -61,7 +44,7 @@ theorem exists_seed_perm {a b c d ω : Ω} (hab : a ≠ b) (hac : a ≠ c) (had 
   · rw [Subgroup.closure_le]
     rintro s (rfl | rfl)
     · rw [SetLike.mem_coe]
-      refine mem_normalizer_zpowers_of_conj_mem ?_ ?_
+      refine mem_normalizer_zpowers_of_conj614 ?_ ?_
       · have : Equiv.swap a b * (Equiv.swap a b * Equiv.swap a ω) * (Equiv.swap a b)⁻¹ =
             (Equiv.swap a b * Equiv.swap a ω)⁻¹ := by simp
         rw [this]
@@ -76,7 +59,7 @@ theorem exists_seed_perm {a b c d ω : Ω} (hab : a ≠ b) (hac : a ≠ c) (had 
       have hc2 : Commute (Equiv.swap c d) (Equiv.swap a ω) :=
         (swap_disjoint hac had hωc hωd).commute.symm
       have hc : Commute (Equiv.swap c d) (Equiv.swap a b * Equiv.swap a ω) := hc1.mul_right hc2
-      refine mem_normalizer_zpowers_of_conj_mem ?_ ?_
+      refine mem_normalizer_zpowers_of_conj614 ?_ ?_
       · rw [hc.mul_inv_cancel]
         exact Subgroup.mem_zpowers _
       · have : (Equiv.swap c d)⁻¹ * (Equiv.swap a b * Equiv.swap a ω) * Equiv.swap c d =
@@ -124,13 +107,13 @@ theorem exists_seed_subgroup {Γ ι : Type*} [Group Γ] (B A : ι → Subgroup �
         exact ⟨⟨y, hyB⟩, hy, rfl⟩
       have hg := htnorm hyA
       have hg' := Subgroup.inv_mem _ hg
-      refine mem_normalizer_zpowers_of_conj_mem ?_ ?_
+      refine mem_normalizer_zpowers_of_conj614 ?_ ?_
       · exact conj_symm_mem_zpowers_of_mem_normalizer ψ hg ⟨y, hyB⟩ rfl
       · have := conj_symm_mem_zpowers_of_mem_normalizer ψ hg' ⟨y, hyB⟩⁻¹ (by simp)
         simpa using this
     · have hyB : y ∈ B j := hAB j hy
       have hcm := hcomm j hj (x : Γ) x.2 y hyB
-      refine mem_normalizer_zpowers_of_conj_mem ?_ ?_
+      refine mem_normalizer_zpowers_of_conj614 ?_ ?_
       · have : y * (x : Γ) * y⁻¹ = x := by
           rw [← hcm]
           group

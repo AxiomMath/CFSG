@@ -203,7 +203,7 @@ theorem even_omega_field_actual (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f)
     obtain ⟨eZ⟩ := GrSLit.nonempty_fusionZStar_equiv_of_simple hM'
       ((MulEquiv.subgroupCongr hM'eq).trans ((eNY.trans eJ.symm).trans eY))
     exact ⟨Or.inl ⟨τ', n, f / 2, hadm,
-      LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm hlie⟩, hM'simple⟩
+      Blueprint.LieModel.of_mulEquiv eZ.symm hlie⟩, hM'simple⟩
   have hPtrans := LocalAnalysis.ComponentInitial.isPComponent_map_of_isPComponent 2
     (fixedInnerEquiv hcj α) hM
   refine ⟨evenLieConclusion_of_mulEquiv (fixedInnerEquiv hcj α)
@@ -252,7 +252,7 @@ theorem even_omega_outer_actual_cases (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (
     exact (orderOf_injective (MulAut.congr β⁻¹).toMonoidHom (MulAut.congr β⁻¹).injective
       α).trans hα
   have hγo : β⁻¹ * α * β ∉ OuterAutomorphisms.inner (matrixProjectiveDerived Q) := by
-    rw [← hc, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [← hc, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hout
   let eβ : fixedSubgroup α ≃* fixedSubgroup (β⁻¹ * α * β) :=
     (fixedSubgroupCongrEquiv β⁻¹ α).trans (MulEquiv.subgroupCongr (congrArg fixedSubgroup hc))
@@ -326,7 +326,7 @@ theorem even_omega_outer_evenLieConclusion (hf : 1 ≤ f) (hK : Nat.card K = 2 ^
     Finite.of_injective Units.val Units.val_injective
   rcases even_omega_outer_fixed_cases hf hK hn hQ hT hE hconj α hα hout with
     hch | ⟨⟨Φ⟩⟩ | ⟨-, h⟩
-  · exact absurd hM (not_isPComponent_of_isCharacteristicP hch M)
+  · exact absurd hM (Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hch M)
   · exact evenLieConclusion_of_mulEquiv Φ
       (fun M' hM' => evenLieConclusion_statedSp hf hK (by omega) M' hM') hM
   · exact h M hM
@@ -339,7 +339,7 @@ theorem evenOrthogonal_outer_fixed_cases {t : StatedLieTag}
       (IsCharacteristicP 2 (fixedSubgroup α) ∨ Nonempty (fixedSubgroup α ≃* StatedSp (n - 1) K) ∨
         ((∃ σ : K ≃+* K, σ ≠ 1) ∧
           ∀ M : Subgroup (fixedSubgroup α), IsPComponent 2 M → EvenLieConclusion M)) := by
-  have hC : StatedClassicalModel J t n 2 f := EvenOrthSelector.statedModel_of_lieModel
+  have hC : StatedClassicalModel J t n 2 f := HarrisLit.T1.F3FG.lieModel_classical
     (by rcases ht with rfl | rfl <;> decide) hm
   have hf : 1 ≤ f := hadm.2.1
   have hn : 4 ≤ n := by rcases ht with rfl | rfl <;> exact hadm.2.2
@@ -349,7 +349,7 @@ theorem evenOrthogonal_outer_fixed_cases {t : StatedLieTag}
   have hβ : orderOf (MulAut.congr e α) = 2 :=
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α).trans hα
   have hβo : MulAut.congr e α ∉ OuterAutomorphisms.inner (matrixProjectiveDerived Q) := by
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   let eα := fixedSubgroupCongrEquiv e α
   refine ⟨K, inferInstance, inferInstance, hK, ?_⟩
@@ -363,7 +363,7 @@ theorem evenOuterFamilyInput_of_orthogonal {t : StatedLieTag}
     (ht : t = .POmegaPlus ∨ t = .POmegaMinus) : EvenOuterFamilyInput t := by
   intro J _ n f hadm hm α hα hαo P hP
   change EvenLieConclusion P
-  have hC : StatedClassicalModel J t n 2 f := EvenOrthSelector.statedModel_of_lieModel
+  have hC : StatedClassicalModel J t n 2 f := HarrisLit.T1.F3FG.lieModel_classical
     (by rcases ht with rfl | rfl <;> decide) hm
   obtain ⟨K₀, _, _, Q₀, -, -, -, -, -, ⟨e⟩⟩ := EvenOrthSelector.exists_coordinate_witness ht hC
   have : Finite J := Finite.of_equiv _ e.symm.toEquiv
@@ -372,7 +372,7 @@ theorem evenOuterFamilyInput_of_orthogonal {t : StatedLieTag}
   have : Finite (GL (Fin (n - 1) ⊕ Fin (n - 1)) K) :=
     Finite.of_injective Units.val Units.val_injective
   rcases hcases with hch | ⟨⟨Φ⟩⟩ | ⟨-, h⟩
-  · exact absurd hP (not_isPComponent_of_isCharacteristicP hch P)
+  · exact absurd hP (Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hch P)
   · exact evenLieConclusion_of_mulEquiv Φ
       (fun M hM => evenLieConclusion_statedSp hadm.2.1 hK (by omega) M hM) hP
   · exact h P hP

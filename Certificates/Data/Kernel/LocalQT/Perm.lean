@@ -129,3 +129,34 @@ open CFSG.KC.Ord
 end CFSG.KC.LQT.P
 
 end
+
+namespace CFSG.KD.LQT.T2Rec
+open CFSG.KC.LQT.P
+
+public theorem _root_.CFSG.KC.Misc.E6Std.letB_eq' (y : Nat) (k : Nat → Bool) : letB y k = k y := by
+  cases y <;> rfl
+
+end CFSG.KD.LQT.T2Rec
+
+namespace CFSG.KC.Misc.O62
+open CFSG.KC.LQT.P (letB impB allN anyN allL anyL)
+
+public theorem impB_eq (a b : Bool) : impB a b = (!a || b) := by cases a <;> rfl
+
+end CFSG.KC.Misc.O62
+
+namespace CFSG.KC.Misc.Ext
+open CFSG.KC.LQT.P
+
+public theorem impB_iff {a b : Bool} : impB a b = true ↔ (a = true → b = true) := by
+  cases a <;> cases b <;> simp [impB]
+
+end CFSG.KC.Misc.Ext
+
+namespace CFSG.KC.LQT.PH
+
+public theorem impB_true {a b : Bool} (h : CFSG.KC.LQT.P.impB a b = true) (ha : a = true) : b = true := by
+  subst ha
+  exact h
+
+end CFSG.KC.LQT.PH

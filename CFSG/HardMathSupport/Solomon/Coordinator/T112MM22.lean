@@ -10,13 +10,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalBalance
 open Equiv
 
-theorem t112m_natCard_m22 : Nat.card TauCeti.SporadicName.M22.Group = 443520 := by
-  obtain ⟨e⟩ := CFSG.Sporadic.Bridge.M22.nonempty_mulEquiv
-  have h1 := CFSG.Sporadic.Bridge.M22.tauCeti_finite_card_le.2
-  have h2 := CFSG.Sporadic.Bridge.M22.le_card_native
-  rw [Nat.card_congr e.toEquiv] at h2
-  omega
-
 theorem t112m_sylow_hatM22 {K : Type*} [Group K] [Finite K] (h : IsHatMTwentyTwo K)
     (R : Sylow 3 K) :
     Nat.card ↥(R : Subgroup K) = 27 ∧
@@ -24,7 +17,7 @@ theorem t112m_sylow_hatM22 {K : Type*} [Group K] [Finite K] (h : IsHatMTwentyTwo
       ∀ r ∈ (R : Subgroup K), r ^ 3 = 1 := by
   obtain ⟨hc, hZ, ⟨e⟩⟩ := h
   refine t112m_sylow_cover hc hZ e (m := 49280) ?_ (by norm_num) R
-  exact t112m_natCard_m22.trans (by norm_num)
+  exact LocalAnalysis.GLTheoremA.i112d_card_m22.trans (by norm_num)
 
 @[irreducible] def t112mA : Perm (Fin 22) :=
   List.formPerm [0, 12] * List.formPerm [1, 7] * List.formPerm [2, 15] * List.formPerm [3, 11] *

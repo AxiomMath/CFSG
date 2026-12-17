@@ -11,6 +11,12 @@ import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 public import CFSG.RankThree.PartTwo.Sec14.Item1446
 public import CFSG.RankThree.PartTwo.Sec15.Item15Statements
 public import CFSG.RankThree.PartTwo.Sec17.Item17Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.Sec6.Item612Basic
 
 public section
 
@@ -22,57 +28,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.ABGLocalTools (IsSylowOf)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conj_eq_or_eq_inv {c x : G} (hc : orderOf c = 3)
-    (hx : x ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G)) :
-    x * c * x⁻¹ = c ∨ x * c * x⁻¹ = c⁻¹ := by
-  have hc3 : c ^ 3 = 1 := by rw [← hc]; exact pow_orderOf_eq_one c
-  have hc1 : c ≠ 1 := by
-    intro h
-    rw [h, orderOf_one] at hc
-    omega
-  have hmem : x * c * x⁻¹ ∈ Subgroup.zpowers c :=
-    (Subgroup.mem_normalizer_iff.mp hx c).mp (Subgroup.mem_zpowers c)
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hmem
-  have h3 : ((orderOf c : ℕ) : ℤ) = 3 := by rw [hc]; norm_num
-  have hm' : c ^ (m % 3) = x * c * x⁻¹ := by rw [← hm, ← h3, zpow_mod_orderOf]
-  have hlt : m % 3 < 3 := Int.emod_lt_of_pos m (by norm_num)
-  have hge : 0 ≤ m % 3 := Int.emod_nonneg m (by norm_num)
-  set j := m % 3 with hj
-  interval_cases j
-  · exfalso
-    apply hc1
-    rw [zpow_zero, eq_comm, mul_inv_eq_one, mul_eq_left] at hm'
-    exact hm'
-  · left
-    rw [zpow_one] at hm'
-    exact hm'.symm
-  · right
-    rw [← hm', eq_inv_iff_mul_eq_one, show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast,
-      ← pow_succ, hc3]
-
-omit [Finite G] in
-theorem mem_centralizer_of_mem_normalizer {c x : G} (hc : orderOf c = 3)
-    (hx : x ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G)) {k : ℕ} (hxk : x ^ 3 ^ k = 1) :
-    x ∈ Subgroup.centralizer ({c} : Set G) := by
-  have hx2 : x ^ 2 * c * (x ^ 2)⁻¹ = c := by
-    rcases conj_eq_or_eq_inv hc hx with h1 | h1
-    · calc x ^ 2 * c * (x ^ 2)⁻¹ = x * (x * c * x⁻¹) * x⁻¹ := by rw [pow_two]; group
-        _ = c := by rw [h1, h1]
-    · calc x ^ 2 * c * (x ^ 2)⁻¹ = x * (x * c * x⁻¹) * x⁻¹ := by rw [pow_two]; group
-        _ = x * c⁻¹ * x⁻¹ := by rw [h1]
-        _ = (x * c * x⁻¹)⁻¹ := by group
-        _ = c := by rw [h1, inv_inv]
-  have hx2C : x ^ 2 ∈ Subgroup.centralizer ({c} : Set G) := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc x ^ 2 * c = x ^ 2 * c * (x ^ 2)⁻¹ * x ^ 2 := by group
-      _ = c * x ^ 2 := by rw [hx2]
-  obtain ⟨t, ht⟩ : Odd (3 ^ k) := Odd.pow (by decide)
-  have hxeq : x = (x ^ 2) ^ (t + 1) := by
-    rw [← pow_mul, show 2 * (t + 1) = 3 ^ k + 1 by omega, pow_succ, hxk, one_mul]
-  rw [hxeq]
-  exact pow_mem hx2C _
 
 theorem item175_of_sylow {A T : Subgroup G} {c : G} (hc : orderOf c = 3) (hA : IsE27 A)
     (hT : IsSylowOf 3 T (Subgroup.centralizer ({c} : Set G)))
@@ -87,7 +42,7 @@ theorem item175_of_sylow {A T : Subgroup G} {c : G} (hc : orderOf c = 3) (hA : I
   have hc3 : c ^ 3 = 1 := by rw [← hc]; exact pow_orderOf_eq_one c
   have hCH : Subgroup.centralizer ({c} : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    centralizer_singleton_le_normalizer_zpowers c
+    ggCentralizer_le_normalizer_zpowers c
   set x := g * c * g⁻¹ with hxdef
   have hxH : x ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
     hg ⟨c, Subgroup.mem_zpowers c, rfl⟩
@@ -100,7 +55,7 @@ theorem item175_of_sylow {A T : Subgroup G} {c : G} (hc : orderOf c = 3) (hA : I
       rw [hxdef, mul_inv_eq_one, mul_eq_left] at h1
       rw [h1, orderOf_one] at hc
       omega))
-  obtain ⟨Q, hQ, hxQ⟩ := Item134SylowBarProof.exists_isSylowOf_le
+  obtain ⟨Q, hQ, hxQ⟩ := Ronan148D.exists_isSylowOf_ge
     (Subgroup.zpowers_le.mpr hxC) hx3'
   obtain ⟨m, hmC, hQm⟩ := Item134SylowBarProof.exists_conj_of_isSylowOf hT hQ
   have hxT : m⁻¹ * x * m ∈ T := by
@@ -127,7 +82,7 @@ theorem item175_of_sylow {A T : Subgroup G} {c : G} (hc : orderOf c = 3) (hA : I
     Subgroup.mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (hE₀ab.1.is_comm.comm ⟨e, he⟩ ⟨c, hcE₀⟩))
   have hE₀3 : IsPGroup 3 E₀ := hA.isPGroup.map _
-  obtain ⟨Q', hQ', hE₀Q'⟩ := Item134SylowBarProof.exists_isSylowOf_le hE₀C hE₀3
+  obtain ⟨Q', hQ', hE₀Q'⟩ := Ronan148D.exists_isSylowOf_ge hE₀C hE₀3
   obtain ⟨m', hm'C, hQm'⟩ := Item134SylowBarProof.exists_conj_of_isSylowOf hT hQ'
   set E := E₀.map (MulAut.conj m'⁻¹).toMonoidHom with hEdef
   have hET : E ≤ T := by
@@ -152,7 +107,7 @@ theorem item175_of_sylow {A T : Subgroup G} {c : G} (hc : orderOf c = 3) (hA : I
   obtain ⟨ℓ', hℓ'C, hℓ'A⟩ := hii E hET hEab hE27 hcE
   set y := ℓ' * m'⁻¹ * k⁻¹ with hydef
   have hyA : A.map (MulAut.conj y).toMonoidHom = A := by
-    rw [hydef, map_conj_mul, map_conj_mul, ← hE₀, ← hEdef, hℓ'A]
+    rw [hydef, map_conj_mul_eq, map_conj_mul_eq, ← hE₀, ← hEdef, hℓ'A]
   have hyN : y ∈ Subgroup.normalizer (A : Set G) := mem_normalizer_of_map_conj_eq' hyA
   have hyH : y ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
     have hmem : (Subgroup.zpowers c).map (MulAut.conj y).toMonoidHom ∈ omegaA A :=
@@ -167,7 +122,7 @@ theorem item175_of_sylow {A T : Subgroup G} {c : G} (hc : orderOf c = 3) (hA : I
     have : g = m * ℓ⁻¹ * k⁻¹⁻¹ := by rw [inv_inv, hkdef]; group
     rw [this]
     exact mul_mem (mul_mem (hCH hmC) (inv_mem (hCH hℓC))) (inv_mem hkH)
-  exact Late.map_conj_eq_of_mem_normalizer hgH
+  exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hgH
 
 theorem sylow_facts_of_eq_omegaOneThree {A T : Subgroup G} {c : G} (hA : IsE27 A)
     (hAT : A = omegaOneThree T) :
@@ -179,7 +134,7 @@ theorem sylow_facts_of_eq_omegaOneThree {A T : Subgroup G} {c : G} (hA : IsE27 A
     exact Subgroup.subset_closure ⟨hx, hx3⟩
   refine ⟨fun x hx hx3 => ⟨1, one_mem _, by rw [one_mul, inv_one, mul_one]; exact hle x hx hx3⟩,
     fun E hET hE hE27 _ => ⟨1, one_mem _, ?_⟩⟩
-  rw [map_conj_one]
+  rw [LieType.Steinberg.map_conj_one]
   exact Subgroup.eq_of_le_of_card_ge (fun e he => hle e (hET he) (hE.2 e he))
     (by rw [hA.2, hE27])
 
@@ -276,7 +231,7 @@ theorem exists_zpow_mul_of_pow_eq_one
   have hcA : c ∈ A := hAeq ▸ (le_sup_left : Subgroup.zpowers c ≤ _) (Subgroup.mem_zpowers c)
   have hcL : ∀ y ∈ L, c * y = y * c := fun y hy =>
     (Subgroup.mem_centralizer_singleton_iff.mp (hLc hy)).symm
-  have hcY : c ∈ Y := ⟨hAT hcA, mem_thetaQuotCentralizer_of_commute hcL⟩
+  have hcY : c ∈ Y := ⟨hAT hcA, Ronan138S.mem_thetaQuotCentralizer_of_commute hcL⟩
   set S' := (T ⊓ L).subgroupOf L with hS'
   have hS'3 : IsPGroup 3 S' := (hT3.to_le inf_le_left).comap_of_injective L.subtype
     L.subtype_injective
@@ -339,7 +294,7 @@ theorem exists_zpow_mul_of_pow_eq_one
   obtain ⟨n, hn⟩ := hT3 ⟨x, hxT⟩
   have hxn : x ^ 3 ^ n = 1 := by simpa using congrArg Subtype.val hn
   have hxS : x ∈ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) :=
-    le_normalizer_inf (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer hxT))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer hxT))
       (Subgroup.zpowers_le.mpr (hTL hxT)) (Subgroup.mem_zpowers x)
   obtain ⟨s, hs, hsY⟩ :=
     exists_inv_mul_mem_thetaQuotCentralizer_of_inner hZ hinn hS (hTL hxT) hxS hxn
@@ -373,7 +328,7 @@ theorem inf_le_of_exponent {A T L : Subgroup G} {c : G} (hAF : A ∈ partTwoF G)
     T ⊓ L ≤ A := by
   have hE : CFSG.Assembly.IsElemAbelian 3 (T ⊓ L) :=
     ⟨⟨⟨fun a b => Subtype.ext (hab a a.2 b b.2)⟩⟩, hexp⟩
-  have hB := isElemAbelian_sup_zpowers hE hc3 fun e he =>
+  have hB := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hE hc3 fun e he =>
     Subgroup.mem_centralizer_singleton_iff.mp (hLc he.2)
   have hAB : A ≤ (T ⊓ L) ⊔ Subgroup.zpowers c := by
     rw [hAeq]
@@ -392,7 +347,7 @@ theorem sylow_facts_of_inf_le {A T L : Subgroup G} {c : G} (hA : IsE27 A) (hcA :
     exact mul_mem (zpow_mem hcA k) (hle hs)
   refine ⟨fun x hx hx3 => ⟨1, one_mem _, by rw [one_mul, inv_one, mul_one]; exact hmem x hx hx3⟩,
     fun E hET hE hE27 _ => ⟨1, one_mem _, ?_⟩⟩
-  rw [map_conj_one]
+  rw [LieType.Steinberg.map_conj_one]
   exact Subgroup.eq_of_le_of_card_ge (fun e he => hmem e (hET he) (hE.2 e he))
     (by rw [hA.2, hE27])
 
@@ -474,7 +429,7 @@ theorem sylow_facts_of_j2
   have hcA : c ∈ A := hAeq ▸ (le_sup_left : Subgroup.zpowers c ≤ _) (Subgroup.mem_zpowers c)
   have hZ : Subgroup.center (↥L ⧸ aschbacherSolvableCore 3 ↥L) = ⊥ := by
     obtain ⟨φJ⟩ := hJ
-    exact center_eq_bot_of_mulEquiv φJ (KFacts.KS14.center_nativeJ2_eq_bot h415)
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv φJ (KFacts.KS14.center_nativeJ2_eq_bot h415)
   have hinn : ∀ σ : MulAut (↥L ⧸ aschbacherSolvableCore 3 ↥L), ∀ k : ℕ, σ ^ 3 ^ k = 1 →
       ∃ q, MulAut.conj q = σ := fun σ k hσ =>
     Item134SylowBarProof.mem_range_conj_of_pow_three_pow hJ σ hσ
@@ -495,7 +450,7 @@ theorem sylow_facts_of_j2
     obtain ⟨g, hgL, hg⟩ := KFacts.KS14.j2_exists_conjugate_of_card_twentySeven_of_quot h415 hN3
       hJ hzC hcL hc3 hAle hE hcA hcE hA.2 hE27
     refine ⟨g, hLc hgL, ?_⟩
-    rw [hg, conjugate, map_conj_map_conj, mul_inv_cancel, map_conj_one]
+    rw [hg, conjugate, map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one]
   refine ⟨fun x hx hx3 => ?_, fun E hET hE hE27 hcE => hconj E ?_ hcE hE27⟩
   · obtain ⟨k, s, hs, hs3, rfl⟩ := hdec x hx hx3
     by_cases hs1 : s = 1

@@ -4,6 +4,7 @@ public import CFSG.Walter.J1.Weights
 public import CFSG.Walter.J1.Arith
 public import CFSG.Walter.J1.CountSeven
 public import CFSG.Walter.J1.SevenIndex
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -259,7 +260,7 @@ theorem card_eq : Nat.card G = 175560 := by
       set L := N ⊓ Subgroup.centralizer ({t'} : Set G)
       have hNA : Nat.card N = Nat.card A * Nat.card L := h.card_normalizer_eq hy₀1 hy₀c ht' ht'y
       have hidx : Nat.card A ∣ N.index - 1 := h.dvd_index_sub_one hy₀1 hy₀c ht' ht'y
-      have ht'N : t' ∈ N := mem_normalizer_of_conj_mem fun a ha => by
+      have ht'N : t' ∈ N := mem_normalizer_of_forall fun a ha => by
         rw [h.inv_of_mem_centralizer hy₀1 hy₀c ht' ht'y a ha]
         exact A.inv_mem ha
       have hL120 : Nat.card L ∣ 120 := by

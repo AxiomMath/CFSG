@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec15.Item1520StepsProofTools
 public import CFSG.RankThree.PartTwo.Sec15.Item1520StepsProofDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -84,11 +85,11 @@ theorem step1522Conj_of (h1517 : Step1517R) (h138 : Item138N) (hT : KS1522TorusM
     exact Subgroup.zpow_mem_zpowers c k
   set E : Subgroup ↥L := A.subgroupOf L with hE
   have hEab : CFSG.Assembly.IsElemAbelian 3 E :=
-    isElemAbelian_subgroupOf L h.toSec13Data.isElemAbelian
+    LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614B1.isElemAbelian_subgroupOf L h.toSec13Data.isElemAbelian
   have hE9 : Nat.card ↥E = 9 := by
     rw [hE, ← Subgroup.inf_subgroupOf_right, card_subgroupOf_inf, h9AL]
   set P' : Subgroup ↥L := P.subgroupOf L with hP'
-  have hP'ab : CFSG.Assembly.IsElemAbelian p P' := isElemAbelian_subgroupOf L hP.2.2.2.1
+  have hP'ab : CFSG.Assembly.IsElemAbelian p P' := LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614B1.isElemAbelian_subgroupOf L hP.2.2.2.1
   have hP'card : Nat.card ↥P' = p ^ 2 := by
     rw [hP', Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPL).toEquiv, hP.2.2.2.2.1]
   have hEN : E ≤ Subgroup.normalizer (P' : Set ↥L) := by

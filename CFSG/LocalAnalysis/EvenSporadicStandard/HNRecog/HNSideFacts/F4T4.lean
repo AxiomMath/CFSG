@@ -26,7 +26,7 @@ theorem isConj_hnT4_hnEquivJ_symm_t4J :
     simpa using this)
   rcases hn_involution_cover _ hsq hne with h | h
   · exfalso
-    have h1 := card_centralizer_eq_of_isConj' (X := NativeSporadic.HN) h
+    have h1 := ASVolI.burnsideF4ja_card_centralizer_of_isConj (G := NativeSporadic.HN) h
     have h3 := hn_card_centralizer_t2
     have h2 : Nat.card (centralizer ({hnEquivJ.symm t4J} : Set NativeSporadic.HN)) = 3686400 := by
       rw [@card_centralizer_of_mulEquiv_apply NativeSporadic.HN JH Units.instGroup

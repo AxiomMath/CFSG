@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU8Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -31,29 +32,6 @@ structure ActData (A L AC : Subgroup G) (n : ℕ) : Prop where
     ∀ a ∈ A, g * a * g⁻¹ = a
 
 omit [Finite G] in
-theorem mem_normalizer_subgroupOf {H A : Subgroup G} (hAH : A ≤ H) (g : ↥H) :
-    g ∈ normalizer ((A.subgroupOf H : Subgroup ↥H) : Set ↥H) ↔
-      (g : G) ∈ normalizer (A : Set G) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h x
-    by_cases hxH : x ∈ H
-    · have := h ⟨x, hxH⟩
-      simpa [Subgroup.mem_subgroupOf] using this
-    · have h1 : x ∉ A := fun hx => hxH (hAH hx)
-      have h2 : (g : G) * x * (g : G)⁻¹ ∉ A := fun hx => by
-        apply hxH
-        have := hAH hx
-        have hg := g.2
-        have : x = (g : G)⁻¹ * ((g : G) * x * (g : G)⁻¹) * g := by group
-        rw [this]
-        exact H.mul_mem (H.mul_mem (H.inv_mem hg) ‹_›) hg
-      exact ⟨fun hx => absurd hx h1, fun hx => absurd hx h2⟩
-  · intro h x
-    have := h (x : G)
-    simpa [Subgroup.mem_subgroupOf] using this
-
-omit [Finite G] in
 theorem ActData.of_liftOut {H L A : Subgroup G} (hLH : L ≤ H) (hAH : A ≤ H)
     [(L.subgroupOf H).Normal] {n : ℕ}
     (hout : Lift.LiftOut (pPrimeCore 2 ↥H) (L.subgroupOf H) (A.subgroupOf H) n) :
@@ -70,7 +48,7 @@ theorem ActData.of_liftOut {H L A : Subgroup G} (hLH : L ≤ H) (hAH : A ≤ H)
   have hA' : ∀ x : ↥H, x ∈ A.subgroupOf H ↔ (x : G) ∈ A := fun x => Subgroup.mem_subgroupOf
   have hL' : ∀ x : ↥H, x ∈ L.subgroupOf H ↔ (x : G) ∈ L := fun x => Subgroup.mem_subgroupOf
   have hnorm : ∀ g : ↥H, g ∈ normalizer ((A.subgroupOf H : Subgroup ↥H) : Set ↥H) ↔
-      (g : G) ∈ normalizer (A : Set G) := mem_normalizer_subgroupOf hAH
+      (g : G) ∈ normalizer (A : Set G) := kg7One_mem_normalizer_iff hAH
   refine ⟨hout.two_le, inf_le_left, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · have h1 := hout.card_AL
     have h2 : (A ⊓ L).subgroupOf H = A.subgroupOf H ⊓ L.subgroupOf H := by
@@ -155,7 +133,7 @@ theorem Hyp20A.liftHyp (hyp : Hyp20A z S L A) [(L.subgroupOf (Hz z)).Normal] {n 
     (hBT : BenderType ↥(hbarImage (Hz z) L) n i e) :
     Lift.LiftHyp (pPrimeCore 2 ↥(Hz z)) (L.subgroupOf (Hz z)) (A.subgroupOf (Hz z)) n i e := by
   have hAH := hyp.A_le_H
-  refine ⟨odd_card_core (Hz z), ?_, ?_, ?_, ?_, hBT⟩
+  refine ⟨SU7.Bar.odd_pPrimeCore (Hz z), ?_, ?_, ?_, ?_, hBT⟩
   · intro a ha
     have := hyp.A_elem.2 (a : G) (Subgroup.mem_subgroupOf.mp ha)
     exact Subtype.ext (by simpa [sq] using this)

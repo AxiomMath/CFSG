@@ -19,7 +19,7 @@ theorem exists_normalizing_sq_mem {G : Type*} [Group G] [Finite G] {P T : Subgro
     exact mem_subgroupOf.mp hx'
   have : Group.IsNilpotent ↥T := hT.isNilpotent
   have hnc : NormalizerCondition ↥T := Group.normalizerCondition_of_isNilpotent (G := ↥T)
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt (hnc _ hI)
+  obtain ⟨x, hxN, hxnot⟩ := exists_mem_notMem_of_lt (hnc _ hI)
   have hxN' : (x : G) ∈ normalizer (P : Set G) := by
     have hxsub : x ∈ (normalizer (P : Set G)).subgroupOf T := by
       rw [subgroupOf_normalizer_eq hPT]

@@ -89,15 +89,6 @@ theorem card_suzukiU
     Nat.card (suzukiU a K) = 2 ^ (2 * (2 * a + 1)) := by
   rw [(suzuki_unipotent_structure hK).2.1, ← pow_mul, mul_comm]
 
-theorem isPGroup_suzukiU
-    (hK : Nat.card K = 2 ^ (2 * a + 1)) : IsPGroup 2 (suzukiU a K) :=
-  IsPGroup.of_card (card_suzukiU hK)
-
-theorem suzukiB_le_normalizer
-    (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    suzukiB a K ≤ Subgroup.normalizer (suzukiU a K : Set (suzukiGroup a K)) :=
-  sup_le Subgroup.le_normalizer (suzukiT_le_normalizer hK)
-
 theorem le_suzukiB_of_permute
     (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
     {B₀ : Subgroup (suzukiGroup a K)} (hab : ∀ x ∈ B₀, ∀ y ∈ B₀, x * y = y * x)
@@ -110,7 +101,7 @@ theorem le_suzukiB_of_permute
   have : Finite (suzukiGroup a K) := finite_suzukiGroup hK
   obtain ⟨h2, -⟩ := suzuki_frob_data a hK
   set U := suzukiU a K with hU
-  have hUp := isPGroup_suzukiU hK
+  have hUp := AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar.suzukiU_isPGroup hK
   have hq8 : 8 ≤ 2 ^ (2 * a + 1) := by
     calc 8 = 2 ^ 3 := by norm_num
       _ ≤ 2 ^ (2 * a + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -185,7 +176,7 @@ theorem pow_eq_one_of_mem_suzukiB
     exact congrArg Subtype.val h1
   obtain ⟨u', hu', he⟩ := hpow (2 ^ (2 * a + 1) - 1)
   rw [htq, mul_one] at he
-  obtain ⟨j, hj⟩ := isPGroup_suzukiU hK ⟨u', hu'⟩
+  obtain ⟨j, hj⟩ := AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar.suzukiU_isPGroup hK ⟨u', hu'⟩
   have hu'j : u' ^ 2 ^ j = 1 := congrArg Subtype.val hj
   have hcop : Nat.Coprime (orderOf (u * t)) (2 ^ j) :=
     Nat.Coprime.pow_right j (Nat.coprime_two_right.mpr hodd)
@@ -236,10 +227,10 @@ theorem mem_natImage_of_two_pow
       rw [pow_succ, toAddMap_mul, hc, ih, Matrix.mulVec_smul, smul_smul, Matrix.mulVec_mulVec]
       simp only [pow_succ]
   have hM : (c ^ 2 ^ j) • (S ^ 2 ^ j) = 1 := by
-    refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
+    refine Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)
     have h1 := hpow (2 ^ j) v
     rw [hgj, toAddMap_one] at h1
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
     exact h1.symm
   have hdet : (c ^ 2 ^ j) ^ 4 = 1 := by
     have h1 := congrArg Matrix.det hM
@@ -284,8 +275,8 @@ theorem exists_scalHom_mul (ha : 1 ≤ a)
   obtain ⟨s, c, hc⟩ := exists_smul_of_linear ha hK hA (isSemilinear_matAut A)
   have hM : (A : Matrix (Fin 4) (Fin 4) K) =
       c • (((s : suzukiGroup a K) : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) := by
-    refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.smul_mulVec, ← hc v, toAddMap_matAut]
+    refine Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.smul_mulVec, ← hc v, toAddMap_matAut]
   have hc0 : c ≠ 0 := by
     rintro rfl
     have h1 := A.mul_inv
@@ -541,7 +532,7 @@ theorem le_nPrime (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
   have hνinj : Function.Injective ν := natAut_injective _
   obtain ⟨-, hTab, hTcard, hTN, -, -, -, -⟩ := suzuki_borel_structure hK
   obtain ⟨Usyl, hUsyl⟩ := SuzukiModel.exists_sylow_eq_suzukiU (a := a) hK
-  have hU₁p : IsPGroup 2 ((suzukiU a K).map ν) := (isPGroup_suzukiU hK).map ν
+  have hU₁p : IsPGroup 2 ((suzukiU a K).map ν) := (AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar.suzukiU_isPGroup hK).map ν
   have hU₁X : (suzukiU a K).map ν ≤ X := (Subgroup.map_le_range _ _).trans hX1
   obtain ⟨S, hS, hU₁S⟩ := exists_isSylowIn_ge 2 hU₁X hU₁p
   have hSL : S ≤ natImage (suzukiGroup a K) := fun s hs => by

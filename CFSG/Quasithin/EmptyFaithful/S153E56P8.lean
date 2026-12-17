@@ -116,12 +116,12 @@ theorem mem_autOn_X_iff {B : Subgroup G} (hBU : B ≤ UH153 T M V₁ Mc)
       ∃ (x : G) (hx : x ∈ Xgp153 T M V₁ Mc y), ∀ w : ↥(tildeOf (quasithinOmegaOneCenter T) B),
         ((g w : ↥(tildeOf (quasithinOmegaOneCenter T) B)) : Gz T) =
           ((rhoX S hx ⟨w, secImg_mono hBU w.2⟩ : Ut T M V₁ Mc) : Gz T) := by
-  rw [mem_autOn_iff]
+  rw [AutOn.mem_autOn_iff]
   constructor
   · rintro ⟨s', hs', rfl⟩
     obtain ⟨n, hnX, hn⟩ := mem_tilde_iff.1 hs'
     refine ⟨(n : G), hnX, fun w => ?_⟩
-    rw [conjAct_apply_coe']
+    rw [AutOn.coe_conjAct_apply]
     have h1 := rho_apply_coe S.cx n ⟨w, secImg_mono hBU w.2⟩
     change _ = ((rho S.cx n ⟨w, secImg_mono hBU w.2⟩ : Ut T M V₁ Mc) : Gz T)
     rw [h1, ← hn]
@@ -129,7 +129,7 @@ theorem mem_autOn_X_iff {B : Subgroup G} (hBU : B ≤ UH153 T M V₁ Mc)
     refine ⟨⟨smk T ⟨x, X_le_NZ S hx⟩, secMk_mem_normalizer_secImg (hXB hx)⟩,
       secMk_mem_secImg hx, ?_⟩
     ext w
-    rw [conjAct_apply_coe']
+    rw [AutOn.coe_conjAct_apply]
     have h1 := rho_apply_coe S.cx ⟨x, X_le_NZ S hx⟩ ⟨w, secImg_mono hBU w.2⟩
     show _ = ((g w : ↥(tildeOf (quasithinOmegaOneCenter T) B)) : Gz T)
     rw [hg w]
@@ -137,7 +137,7 @@ theorem mem_autOn_X_iff {B : Subgroup G} (hBU : B ≤ UH153 T M V₁ Mc)
 
 theorem tildeE_comm (a b : ↥(tildeOf (quasithinOmegaOneCenter T) (Egp153 T M V₁ Mc y))) :
     a * b = b * a :=
-  Subtype.ext (B2F.isElemAbelian_comm S.cx.hF.isElemAbelian_tilde
+  Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm S.cx.hF.isElemAbelian_tilde
     (secImg_mono (E_le_U S) a.2) (secImg_mono (E_le_U S) b.2))
 
 theorem tildeE_sq (a : ↥(tildeOf (quasithinOmegaOneCenter T) (Egp153 T M V₁ Mc y))) : a * a = 1 := by

@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Spor.PK.PermOf
 public import CFSG.Certificates.Kernel.Spor.PK.NatChain
 public import CFSG.Certificates.SchreierChainOrder
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -80,19 +81,12 @@ private theorem rs_invL_lt {NL l : Nat} (hNL : NL % 2 = 0) (hl : l < NL) : invL 
   unfold invL
   split <;> omega
 
-private theorem rs_getD_lt {bs : List Nat} {n : Nat} (hn : 0 < n) (hbs : ∀ b ∈ bs, b < n)
-    (i : Nat) : bs.getD i 0 < n := by
-  by_cases hi : i < bs.length
-  · exact hbs _ (by simp [List.getD_eq_getElem?_getD, hi])
-  · rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by omega)]
-    exact hn
-
 private theorem rs_lvAt_inv (hF : PairsOK n F NL) {bs : List Nat} (hn : 0 < n)
     (hbs : ∀ b ∈ bs, b < n) {i l : Nat} (hl : l ∈ lvAt F NL bs i) : invL l ∈ lvAt F NL bs i := by
   rw [rs_mem_lvAt] at hl ⊢
   obtain ⟨hlt, hfix⟩ := hl
   refine ⟨rs_invL_lt hF.1 hlt, fun j hj => ?_⟩
-  have hx := rs_getD_lt hn hbs j
+  have hx := cg_getD_lt hn hbs j
   have hfj := hfix j hj
   rw [(hF.2 l hlt).2 _ hx]
   conv_lhs => rw [← hfj]
@@ -143,43 +137,15 @@ private structure RsInv (lv : List Nat) (s : BS) : Prop where
   par_lt : ∀ k, 0 < k → k < s.pts.length → s.par.getD k 0 < k
   lab_mem : ∀ k, 0 < k → k < s.pts.length → s.lab.getD k 0 ∈ lv
 
-private theorem rs_getD_append_single (l : List Nat) (q k : Nat) :
-    (l ++ [q]).getD k 0 = if k = l.length then q else l.getD k 0 := by
-  by_cases h1 : k < l.length
-  · rw [ite_eq_right (by omega)]
-    simp only [List.getD_eq_getElem?_getD]
-    rw [List.getElem?_append_left h1]
-  · by_cases h2 : k = l.length
-    · subst h2
-      simp [List.getD_eq_getElem?_getD]
-    · rw [ite_eq_right h2]
-      simp only [List.getD_eq_getElem?_getD]
-      rw [List.getElem?_append_right (by omega), List.getElem?_eq_none (by simp; omega),
-        List.getElem?_eq_none (by omega)]
-
-private theorem rs_trans_congr {F : Nat → Nat → Nat} {s s' : BS} :
-    ∀ k, (∀ j ≤ k, s'.par.getD j 0 = s.par.getD j 0 ∧ s'.lab.getD j 0 = s.lab.getD j 0) →
-      BS.trans F s' k = BS.trans F s k := by
-  intro k
-  induction k using Nat.strongRecOn with
-  | _ k ih =>
-    intro hk
-    funext x
-    have h1 := hk k (Nat.le_refl k)
-    rw [BS.trans.eq_1 F s', BS.trans.eq_1 F s, h1.1, h1.2]
-    by_cases hc : 0 < k ∧ s.par.getD k 0 < k
-    · rw [dite_eq_left hc, dite_eq_left hc, ih _ hc.2 (fun j hj => hk j (by omega))]
-    · rw [dite_eq_right hc, dite_eq_right hc]
-
 private abbrev rsSnoc (s : BS) (q h l : Nat) : BS := ⟨s.pts ++ [q], s.par ++ [h], s.lab ++ [l]⟩
 
 private theorem rs_snoc_trans_old {F : Nat → Nat → Nat} {s : BS}
     (hpar : s.par.length = s.pts.length) (hlab : s.lab.length = s.pts.length) {q h l k : Nat}
     (hk : k < s.pts.length) :
     BS.trans F (rsSnoc s q h l) k = BS.trans F s k := by
-  refine rs_trans_congr k fun j hj => ?_
+  refine bs_trans_congr k fun j hj => ?_
   show (s.par ++ [h]).getD j 0 = s.par.getD j 0 ∧ (s.lab ++ [l]).getD j 0 = s.lab.getD j 0
-  rw [rs_getD_append_single, rs_getD_append_single, ite_eq_right (by omega), ite_eq_right (by omega)]
+  rw [bs_getD_append_single, bs_getD_append_single, ite_eq_right (by omega), ite_eq_right (by omega)]
   exact ⟨rfl, rfl⟩
 
 private theorem rs_snoc_trans_new {F : Nat → Nat → Nat} {s : BS}
@@ -190,10 +156,10 @@ private theorem rs_snoc_trans_new {F : Nat → Nat → Nat} {s : BS}
   rw [BS.trans.eq_1]
   have h1 : (rsSnoc s q h l).par.getD s.pts.length 0 = h := by
     show (s.par ++ [h]).getD s.pts.length 0 = h
-    rw [rs_getD_append_single, ite_eq_left hpar.symm]
+    rw [bs_getD_append_single, ite_eq_left hpar.symm]
   have h2 : (rsSnoc s q h l).lab.getD s.pts.length 0 = l := by
     show (s.lab ++ [l]).getD s.pts.length 0 = l
-    rw [rs_getD_append_single, ite_eq_left hlab.symm]
+    rw [bs_getD_append_single, ite_eq_left hlab.symm]
   have hc : 0 < s.pts.length ∧ (rsSnoc s q h l).par.getD s.pts.length 0 < s.pts.length :=
     ⟨hpos, by rw [h1]; exact hh⟩
   rw [dite_eq_left hc, h1, h2, rs_snoc_trans_old hpar hlab hh]
@@ -222,7 +188,7 @@ private theorem rs_inv_snoc {lv : List Nat} {s : BS} (hs : RsInv lv s) {q h l : 
     simp only [List.length_append, List.length_singleton] at hk'
     have hlp := hs.len_par
     show (s.par ++ [h]).getD k 0 < k
-    rw [rs_getD_append_single]
+    rw [bs_getD_append_single]
     by_cases hkc : k = s.par.length
     · rw [ite_eq_left hkc]
       omega
@@ -232,17 +198,12 @@ private theorem rs_inv_snoc {lv : List Nat} {s : BS} (hs : RsInv lv s) {q h l : 
     simp only [List.length_append, List.length_singleton] at hk'
     have hlp := hs.len_lab
     show (s.lab ++ [l]).getD k 0 ∈ lv
-    rw [rs_getD_append_single]
+    rw [bs_getD_append_single]
     by_cases hkc : k = s.lab.length
     · rw [ite_eq_left hkc]
       exact hl
     · rw [ite_eq_right hkc]
       exact hs.lab_mem k hk (by omega)
-
-private theorem rs_letter_of_mem {F : Nat → Nat → Nat} {h p l : Nat} {s : BS} (hm : F l p ∈ s.pts) :
-    BS.letter F h p s l = s := by
-  unfold BS.letter
-  rw [ite_eq_left hm]
 
 private theorem rs_letter_of_not_mem {F : Nat → Nat → Nat} {h p l : Nat} {s : BS}
     (hm : F l p ∉ s.pts) : BS.letter F h p s l = rsSnoc s (F l p) h l := by
@@ -252,7 +213,7 @@ private theorem rs_letter_of_not_mem {F : Nat → Nat → Nat} {h p l : Nat} {s 
 private theorem rs_letter_inv {F : Nat → Nat → Nat} {lv : List Nat} {s : BS} (hs : RsInv lv s)
     {h p l : Nat} (hh : h < s.pts.length) (hl : l ∈ lv) : RsInv lv (BS.letter F h p s l) := by
   by_cases hm : F l p ∈ s.pts
-  · rw [rs_letter_of_mem hm]
+  · rw [bs_letter_of_mem hm]
     exact hs
   · rw [rs_letter_of_not_mem hm]
     exact rs_inv_snoc hs hm hh hl
@@ -260,30 +221,22 @@ private theorem rs_letter_inv {F : Nat → Nat → Nat} {lv : List Nat} {s : BS}
 private theorem rs_letter_pts (F : Nat → Nat → Nat) (h p l : Nat) (s : BS) :
     ∃ u, (BS.letter F h p s l).pts = s.pts ++ u := by
   by_cases hm : F l p ∈ s.pts
-  · exact ⟨[], by rw [rs_letter_of_mem hm, List.append_nil]⟩
+  · exact ⟨[], by rw [bs_letter_of_mem hm, List.append_nil]⟩
   · exact ⟨[F l p], by rw [rs_letter_of_not_mem hm]⟩
 
 private theorem rs_letter_mem (F : Nat → Nat → Nat) (h p l : Nat) (s : BS) :
     F l p ∈ (BS.letter F h p s l).pts := by
   by_cases hm : F l p ∈ s.pts
-  · rw [rs_letter_of_mem hm]
+  · rw [bs_letter_of_mem hm]
     exact hm
   · rw [rs_letter_of_not_mem hm]
     simp
-
-private theorem rs_letter_getD {F : Nat → Nat → Nat} {h p l : Nat} {s : BS} {k : Nat}
-    (hk : k < s.pts.length) : (BS.letter F h p s l).pts.getD k 0 = s.pts.getD k 0 := by
-  by_cases hm : F l p ∈ s.pts
-  · rw [rs_letter_of_mem hm]
-  · rw [rs_letter_of_not_mem hm]
-    simp only [List.getD_eq_getElem?_getD]
-    rw [List.getElem?_append_left hk]
 
 private theorem rs_letter_trans {F : Nat → Nat → Nat} {lv : List Nat} {s : BS} {h p l k : Nat}
     (hs : RsInv lv s) (hk : k < s.pts.length) :
     BS.trans F (BS.letter F h p s l) k = BS.trans F s k := by
   by_cases hm : F l p ∈ s.pts
-  · rw [rs_letter_of_mem hm]
+  · rw [bs_letter_of_mem hm]
   · rw [rs_letter_of_not_mem hm]
     exact rs_snoc_trans_old hs.len_par hs.len_lab hk
 
@@ -304,10 +257,6 @@ private theorem rs_trans_perm {F : Nat → Nat → Nat} {lv : List Nat} {s : BS}
         rw [BS.trans, dite_eq_right hc]
       rw [e]
       exact isPermN_id n
-
-private theorem rs_trans_zero {F : Nat → Nat → Nat} {s : BS} : BS.trans F s 0 = fun x => x := by
-  funext x
-  rw [BS.trans, dite_eq_right (by simp)]
 
 private structure RsRep (n : Nat) (F : Nat → Nat → Nat) (s : BS) (h : Nat)
     (q : SchreierOrbitState n) : Prop where
@@ -350,7 +299,7 @@ private theorem rs_rep_init (F : Nat → Nat → Nat) (b : Fin n) :
   refine ⟨?_, ?_, ?_⟩
   · simp [SchreierOrbitState.keys, SchreierOrbitState.initial]
   · have : permOf n (BS.trans F (⟨[b.val], [0], [0]⟩ : BS) 0) = 1 := by
-      rw [rs_trans_zero]
+      rw [bs_trans_zero]
       exact (permOf_eq_one_iff (isPermN_id n)).2 (fun _ _ => rfl)
     simp [SchreierOrbitState.initial, this]
   · simp [SchreierOrbitState.initial]
@@ -364,7 +313,7 @@ private theorem rs_letter_rep {lv : List Nat} (hF : ∀ l ∈ lv, IsPermN n (F l
   have hFl := hF l hl
   have hy : (permOf n (F l) x).val = F l p := by rw [permOf_apply hFl, hx]
   by_cases hm : F l p ∈ s.pts
-  · rw [rs_letter_of_mem hm]
+  · rw [bs_letter_of_mem hm]
     have hsome : (q.transversal? (permOf n (F l) x)).isSome = true :=
       (rs_rep_isSome hr _).2 (by rw [hy]; exact hm)
     rw [SchreierOrbitState.discover_of_assigned _ _ _ hsome]
@@ -419,7 +368,7 @@ private theorem rs_letters_rep {lv : List Nat} (hF : ∀ l ∈ lv, IsPermN n (F 
       simp only [List.length_append]
       omega
     have hp' : (BS.letter F h p s l).pts.getD h 0 = p := by
-      rw [rs_letter_getD hh, hp]
+      rw [bs_letter_getD hh, hp]
     have hT' : BS.trans F (BS.letter F h p s l) h = T := by
       rw [rs_letter_trans hs hh, hT]
     obtain ⟨hI, ⟨u1, hu1⟩, hmem, hR⟩ := ih hsub' _ _ (rs_letter_inv hs hh hl)

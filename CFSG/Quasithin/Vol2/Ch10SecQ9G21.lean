@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ9G10
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -14,7 +16,7 @@ theorem card_eight_of_sylow {P : Subgroup L3.Γ} (hP : IsSylowTwoOf P ⊤) : Nat
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := hP.2.1.exists_card_eq
   have h1 := Subgroup.card_mul_index P
-  rw [card_SL_three_two, hk] at h1
+  rw [E9P2.FinL3.card_sl3, hk] at h1
   have h2 : ¬ 2 ∣ P.index := by
     have := hP.2.2
     rwa [show (P.subgroupOf ⊤).index = P.index from Subgroup.relIndex_top_right P] at this

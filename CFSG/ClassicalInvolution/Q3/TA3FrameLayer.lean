@@ -21,22 +21,15 @@ section Transport
 
 variable {X X' : Type} [Group X] [Group X']
 
-theorem map_centralizer (e : X ≃* X') (t : X) :
-    (Subgroup.centralizer ({e t} : Set X')).map e.symm.toMonoidHom =
-      Subgroup.centralizer ({t} : Set X) := by
-  ext x
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_symm, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, commute_map_iff e.injective]
-
 theorem isComponentOf_map (e : X ≃* X') {t : X} {K : Subgroup X'}
     (hK : IsComponentOf K (Subgroup.centralizer ({e t} : Set X'))) :
     IsComponentOf (K.map e.symm.toMonoidHom) (Subgroup.centralizer ({t} : Set X)) := by
-  refine ⟨?_, ?_, ComponentClassification.Components.quasisimple_of_equiv
+  refine ⟨?_, ?_, Open.IsQuasisimple.of_mulEquiv
     (K.equivMapOfInjective _ e.symm.injective).symm hK.2.2⟩
-  · rw [← map_centralizer e t]
+  · rw [← f4lm_map_centralizer e t]
     exact Subgroup.map_mono hK.1
-  · rw [← map_centralizer e t]
-    exact ComponentClassification.Components.chain_map _ hK.2.1
+  · rw [← f4lm_map_centralizer e t]
+    exact LocalAnalysis.GLTheoremA.I142N.isSubnormal_map _ hK.2.1
 
 theorem LayerExcludesQ8.of_mulEquiv (e : X ≃* X') {t : X} (h : LayerExcludesQ8 X' (e t)) :
     LayerExcludesQ8 X t := by
@@ -86,12 +79,12 @@ theorem false_of_layerExcludesQ8 [T.Normal] (hL : IsClassicalMember3 L z) (hTL :
     apply Subtype.ext
     exact Subgroup.mem_centralizer_singleton_iff.mp (hL.le_centralizer (hφLT x).1)
   · have hK : IsComponentOf (K'.map T.subtype) (T ⊓ Subgroup.centralizer ({z} : Set Y)) := by
-      refine ⟨?_, ?_, ComponentClassification.Components.quasisimple_of_equiv
+      refine ⟨?_, ?_, Open.IsQuasisimple.of_mulEquiv
         (K'.equivMapOfInjective _ T.subtype_injective).symm hK'.2.2⟩
       · rw [← map_centralizer_subtype (z' := ⟨z, mem_of_member hL hTL h3⟩)]
         exact Subgroup.map_mono hK'.1
       · rw [← map_centralizer_subtype (z' := ⟨z, mem_of_member hL hTL h3⟩)]
-        exact ComponentClassification.Components.chain_map _ hK'.2.1
+        exact LocalAnalysis.GLTheoremA.I142N.isSubnormal_map _ hK'.2.1
     exact Subtype.ext (commute_of_isComponentOf hL hK _ (hφLT x).1 _ ⟨k, hk, rfl⟩)
 
 end Member
@@ -107,14 +100,7 @@ theorem isComponentOf_of_normal {C K : Subgroup X} (hKC : K ≤ C) (hn : (K.subg
 theorem isQuasisimple_of_equiv_sl2 {K : Subgroup X} {F : Type} [Field F] [Finite F]
     (h4 : 4 ≤ Nat.card F) (e : K ≃* SL(2, F)) : CFSG.Open.IsQuasisimple K := by
   obtain ⟨hp, hs, -⟩ := GH74.GLS.IVK.GHInv.isQuasisimple_sl2 h4
-  exact ComponentClassification.Components.quasisimple_of_equiv e ⟨hp.commutator_eq_top, hs⟩
-
-theorem commute_of_mem_sup {g : X} {K₁ K₂ : Subgroup X} (h₁ : ∀ k ∈ K₁, g * k = k * g)
-    (h₂ : ∀ k ∈ K₂, g * k = k * g) : ∀ h ∈ K₁ ⊔ K₂, g * h = h * g := by
-  have hle : K₁ ⊔ K₂ ≤ Subgroup.centralizer ({g} : Set X) :=
-    sup_le (fun k hk => Subgroup.mem_centralizer_singleton_iff.mpr (h₁ k hk).symm)
-      (fun k hk => Subgroup.mem_centralizer_singleton_iff.mpr (h₂ k hk).symm)
-  exact fun h hh => (Subgroup.mem_centralizer_singleton_iff.mp (hle hh)).symm
+  exact Open.IsQuasisimple.of_mulEquiv e ⟨hp.commutator_eq_top, hs⟩
 
 theorem layerExcludesQ8_of_cent {t : X} {K : Subgroup X}
     (hK : IsComponentOf K (Subgroup.centralizer ({t} : Set X)))

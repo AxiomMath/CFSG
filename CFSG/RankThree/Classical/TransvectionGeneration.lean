@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.Classical.TransvectionReciprocalPair
 public import CFSG.LinearAlgebra.LinearGroups.Generation
+import CFSG.Mathlib.LinearAlgebra.Transvection.Basic
+import CFSG.Mathlib.LinearAlgebra.LinearIndependent.Basic
 
 public section
 
@@ -25,13 +27,6 @@ noncomputable def basis3 : Basis (Fin 3) F V :=
 
 theorem basis3_apply (i : Fin 3) : basis3 hli hspan i = ![v, w, z] i :=
   Basis.mk_apply _ _ _
-
-include hli in
-theorem pair_li : LinearIndependent F ![v, w] := by
-  have := hli.comp (fun i : Fin 2 => (Fin.castSucc i : Fin 3)) (Fin.castSucc_injective 2)
-  convert this using 1
-  ext i
-  fin_cases i <;> rfl
 
 noncomputable def zstar : Dual F V := (basis3 hli hspan).coord 2
 
@@ -158,7 +153,7 @@ theorem symm_apply_of_apply_eq {h : V ≃ₗ[F] V} (hz : h z = z) : h.symm z = z
 
 theorem conj_lo {h : V ≃ₗ[F] V} (hz : h z = z) (ψ : Dual F V) (hψ : ψ z = 0) :
     h * lo z ψ hψ * h⁻¹ = lo z (ψ.comp (h.symm : V →ₗ[F] V)) (by
-      rw [LinearMap.comp_apply, LinearEquiv.coe_coe, symm_apply_of_apply_eq hz, hψ]) := by
+      rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, symm_apply_of_apply_eq hz, hψ]) := by
   ext x
   rw [mul_apply_eq_comp, mul_apply_eq_comp, lo_apply, lo_apply, map_add, map_smul, hz]
   change h (h.symm x) + ψ (h.symm x) • z = x + ψ (h.symm x) • z
@@ -266,23 +261,23 @@ theorem exists_mem_comp_eq_vstar {ψ : Dual F V} (hψz : ψ z = 0) (hψ : ψ ≠
   · obtain ⟨h, hh, hv, hw, hz⟩ := exists_mem_mat hli hext !![(ψ v)⁻¹, -ψ w; 0, ψ v]
       (by simp [Matrix.det_fin_two, h0])
     refine ⟨h, hh, hz, dual_ext hli hspan ?_ ?_ ?_⟩
-    · simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, hv, vstar_v]
+    · simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hv, vstar_v]
       simp [h0]
-    · simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, hw, vstar_w]
+    · simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hw, vstar_w]
       simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
         Matrix.empty_val', Matrix.cons_val_fin_one, map_add, map_smul, smul_eq_mul]
       ring
-    · simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, hz, hψz, vstar_z]
+    · simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hz, hψz, vstar_z]
   · push Not at h0
     have h1 : ψ w ≠ 0 := hne.resolve_left (not_not.mpr h0)
     obtain ⟨h, hh, hv, hw, hz⟩ := exists_mem_mat hli hext !![0, -ψ w; (ψ w)⁻¹, 0]
       (by simp [Matrix.det_fin_two, h1])
     refine ⟨h, hh, hz, dual_ext hli hspan ?_ ?_ ?_⟩
-    · simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, hv, vstar_v]
+    · simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hv, vstar_v]
       simp [h1]
-    · simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, hw, vstar_w]
+    · simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hw, vstar_w]
       simp [h0]
-    · simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, hz, hψz, vstar_z]
+    · simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hz, hψz, vstar_z]
 
 include hli hspan hext in
 theorem lo_mem_of_lo_mem {ψ₀ : Dual F V} (hψ₀z : ψ₀ z = 0) (hψ₀ : ψ₀ ≠ 0)
@@ -327,11 +322,6 @@ theorem exists_pair_of_zstar {x : V} (hx : zstar hli hspan x = 0) :
       zero_add] at this
     exact this
   exact ⟨α, β, by rw [hγ, zero_smul, add_zero]⟩
-
-theorem transvection_symm_apply {c : V} {ψ : Dual F V} (h : ψ c = 0) (x : V) :
-    (LinearEquiv.transvection h).symm x = x - ψ x • c := by
-  rw [LinearEquiv.symm_apply_eq, LinearEquiv.transvection.apply, map_sub, map_smul, h,
-    smul_eq_mul, mul_zero, sub_zero, sub_add_cancel]
 
 theorem IsTransvectionWith.conj {τ : V ≃ₗ[F] V} {c : V} {ψ : Dual F V}
     (ht : IsTransvectionWith τ c ψ) (σ : V ≃ₗ[F] V) :
@@ -717,7 +707,7 @@ theorem prime_three_space_irreducible_transvection_generation [FiniteDimensional
       have hlin : (slAct bV (Matrix.SpecialLinearGroup.transvection hij c) : V →ₗ[ZMod p] V) =
           LinearMap.transvection (c • bV.coord j) (bV i) := by
         refine bV.ext fun k => ?_
-        rw [LinearEquiv.coe_coe, slAct_apply_basis, LinearMap.transvection.apply,
+        rw [LinearEquiv.coe_toLinearMap, slAct_apply_basis, LinearMap.transvection.apply,
           CFSG.LinearGroups.coe_transvection, LinearMap.smul_apply, Basis.coord_apply,
           Basis.repr_self, smul_eq_mul]
         simp only [Matrix.add_apply, Matrix.one_apply, Matrix.single_apply, add_smul,

@@ -1,7 +1,5 @@
 module
 
-public import CFSG.Certificates.Kernel.BabyMonster.E35Fact
-public import CFSG.Certificates.Kernel.BabyMonster.E35.All
 public import CFSG.Certificates.Kernel.BabyMonster.Fi23.Check3
 public import CFSG.Certificates.Kernel.BabyMonster.Fi23.Check8
 public import CFSG.Certificates.Kernel.BabyMonster.Chain4
@@ -29,18 +27,10 @@ open scoped Matrix
 local notation "MX" => stripMat CFSG.KC.BM.E35.x
 local notation "MG" => stripMat CFSG.KC.BM.E35.g
 
-theorem mulA {A B C : List Nat} (hA : wfMat A = true) (hB : wfMat B = true)
-    (h : AllStrips [B] A C) : stripMat A * stripMat B = stripMat C := by
-  simpa using stripMat_mul_of_allStrips (Ws := [B]) (by simp [hB]) hA h
-
 theorem mulB {A B C D : List Nat} (hA : wfMat A = true) (hB : wfMat B = true)
     (hC : wfMat C = true) (h : AllStrips [B, C] A D) :
     stripMat A * stripMat B * stripMat C = stripMat D := by
   simpa using stripMat_mul_of_allStrips (Ws := [B, C]) (by simp [hB, hC]) hA h
-
-theorem oneA {A B : List Nat} (hA : wfMat A = true) (hB : wfMat B = true)
-    (h : AllStrips [B] A idStrips) : stripMat A * stripMat B = 1 := by
-  simpa using stripMat_mul_eq_one (Ws := [B]) (by simp [hB]) hA h
 
 theorem eqA {A B C D : List Nat} (hA : wfMat A = true) (hB : wfMat B = true)
     (hC : wfMat C = true) (hD : wfMat D = true) (h : AllStrips2 [B] [D] A C) :
@@ -119,7 +109,7 @@ theorem P_ne : (MX * MG ^ 9) ^ 4 * MX * MG ^ 4 ≠ 1 := by
       vrow (rowOf (nat_lit 1) (nat_lit 0)) ᵥ* MX ᵥ* stripMat gi ᵥ* MX ᵥ* stripMat gi ᵥ* MX ᵥ*
         stripMat gi ᵥ* MX ᵥ* stripMat gi ᵥ* MX ᵥ* stripMat g4 := by
     have hn : ∀ X, mulW [] X = X := fun _ => rfl
-    simp only [mulW_cons, hn, mulS_rows wf_g4 _ h64, mulS_rows wf_gi _ h64,
+    simp only [F4.mulW_cons, hn, mulS_rows wf_g4 _ h64, mulS_rows wf_gi _ h64,
       mulS_rows wf_x _ h64]
   have hp : MX * stripMat gi * MX * stripMat gi * MX * stripMat gi * MX * stripMat gi * MX *
       stripMat g4 = 1 := by

@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec11.KS11LieProofSylow
 import CFSG.RankThree.PartTwo.Sec6.Item65UsedTools
 import CFSG.RankThree.PartTwo.Sec12.ONanKS128Diag
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldFixed
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -21,23 +24,6 @@ open Matrix
 section Matrices
 
 variable {K : Type} [Field K]
-
-theorem pow_eq_self_of_mod_three {τ : K} (hτ : τ ^ 3 = 1) {r : ℕ} (hr : r % 3 = 1) :
-    τ ^ r = τ := by
-  rw [← Nat.div_add_mod r 3, hr, pow_add, pow_mul, hτ, one_pow, one_mul, pow_one]
-
-theorem frobGL_diagTau {τ : K} (hτ : τ ^ 3 = 1) {σ : K ≃+* K} (hστ : σ τ = τ) :
-    frobGL σ (diagTau hτ) = diagTau hτ := by
-  apply Units.ext
-  rw [coe_frobGL, coe_diagTau]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [hστ]
-
-theorem frobGL_cycThree (σ : K ≃+* K) : frobGL σ (cycThree : GL (Fin 3) K) = cycThree :=
-  CFSG.RankThree.PartTwo.Sec12.KS128Move.frobGL_cycThree σ
-
-theorem cycThree_pow_three : (cycThree : GL (Fin 3) K) ^ 3 = 1 :=
-  CFSG.RankThree.PartTwo.Sec4.cycThree_pow_three
 
 theorem mk_diagTau_mul_mk_cycThree {τ : K} (hτ : τ ^ 3 = 1) (hτ0 : τ ≠ 0) :
     ProjGenLinGroup.mk (diagTau hτ) * ProjGenLinGroup.mk (cycThree : GL (Fin 3) K) =
@@ -96,7 +82,7 @@ theorem false_of_field {Y K : Subgroup G} {c : G} (hcN : c ∈ Subgroup.normaliz
   have := hKf.finite
   have : Fact p.Prime := ⟨hKf.prime⟩
   obtain ⟨φ₀, hφ₀, hφ₀3⟩ := exists_frob hKf hf
-  have hψ : σ = φ₀ ∨ σ = φ₀ ^ 2 := eq_or_eq_sq_of_pow hφ₀ hσ
+  have hψ : σ = φ₀ ∨ σ = φ₀ ^ 2 := eq_or_eq_sq_of_pow' hφ₀ hσ
   have hΨ3 := frobGL_three' hφ₀3 hψ
   set τc := Sec4.thetaQuotMulAut Y (Sec4.compAction Y ⟨c, hcN⟩) with hτc
   set α := MulAut.congr φ τc with hαdef
@@ -308,7 +294,7 @@ theorem false_of_field {Y K : Subgroup G} {c : G} (hcN : c ∈ Subgroup.normaliz
           (show (slPi π 3 (p ^ f₀) K₀).map ι = Q by rw [hιL, hQeq]))
       have hQq : IsQuasisimple Q :=
         CFSG.LocalCores.isQuasisimple_of_mulEquiv eQ (Sec13.isQuasisimple_slPi hK₀ hq₀)
-      rcases Sec6.subnormal_le_center_or_eq_top_of_isQuasisimple hQq hP with hPZ | hPtop
+      rcases OddStandard.SmallF3.Omega.subnormal_le_center_or_eq_top_of_isQuasisimple' hQq hP with hPZ | hPtop
       · exact (hK₁abel _ hPZ (le_of_eq hmapcomap.symm)).elim
       · rintro _ ⟨B, rfl⟩
         have : B ∈ K₁.comap ρ := hPtop ▸ Subgroup.mem_top B
@@ -380,10 +366,10 @@ theorem false_of_field {Y K : Subgroup G} {c : G} (hcN : c ∈ Subgroup.normaliz
     · exact hq₀
   have hστ : σ τ = τ := by
     rcases hσ with hσ | hσ
-    · rw [hσ, pow_eq_self_of_mod_three hτ hr1]
-    · rw [hσ, pow_eq_self_of_mod_three hτ (by rw [Nat.pow_mod, hr1])]
-  have hdQ : diagTau hτ ∈ Q := ⟨diagTau_mem_slPi hπ hq' hτ, frobGL_diagTau hτ hστ⟩
-  have hcQ : (cycThree : GL (Fin 3) Kf) ∈ Q := ⟨cycThree_mem_slPi hπ, frobGL_cycThree σ⟩
+    · rw [hσ, pow_eq_self_of_cube hτ hr1]
+    · rw [hσ, pow_eq_self_of_cube hτ (by rw [Nat.pow_mod, hr1])]
+  have hdQ : diagTau hτ ∈ Q := ⟨diagTau_mem_slPi hπ hq' hτ, Sec15.Sylow155R3.frobGL_diagTau_of_fix hτ hστ⟩
+  have hcQ : (cycThree : GL (Fin 3) Kf) ∈ Q := ⟨cycThree_mem_slPi hπ, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.frobGL_cycThree σ⟩
   set u : F := ρ ⟨diagTau hτ, hdQ⟩ with hu
   set v : F := ρ ⟨cycThree, hcQ⟩ with hv
   have hcoeρ : ∀ B : Q, (((ρ B : F) : projImage (slPi π 3 (p ^ f) Kf)) :
@@ -403,7 +389,7 @@ theorem false_of_field {Y K : Subgroup G} {c : G} (hcN : c ∈ Subgroup.normaliz
     rw [this, map_one]
   have hv3 : v ^ 3 = 1 := by
     rw [hv, ← map_pow]
-    have : (⟨cycThree, hcQ⟩ : Q) ^ 3 = 1 := Subtype.ext cycThree_pow_three
+    have : (⟨cycThree, hcQ⟩ : Q) ^ 3 = 1 := Subtype.ext Sec13.RonanItem137PGL.cycThree_cube
     rw [this, map_one]
   have hu1 : u ≠ 1 := by
     intro h1

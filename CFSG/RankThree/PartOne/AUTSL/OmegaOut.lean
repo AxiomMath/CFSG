@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.AUTSL.OmegaModel
 public import CFSG.RankThree.PartOne.AUTSL.FrobDickson
 public import CFSG.RankThree.PartOne.AUTSL.CycInv
 public import CFSG.RankThree.PartOne.S11d.OutOrthogonal
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.FieldTheory.Perfect
 
 public section
 
@@ -90,7 +92,7 @@ theorem exists_pair_of_aut (hQ : ∃ v, Q v ≠ 0) (htop : matrixProjectiveImage
   obtain ⟨g, hg⟩ := (mem_matrixProjectiveImage_iff _ _).1 hmem
   refine ⟨g, MulEquiv.ext fun A => ?_⟩
   have h1 : Φ (α A) = Φ (matrixDerivedConjugation Q g A) := by
-    have h2 : MulAut.congr Φ α (Φ A) = Φ (α A) := congr_apply_apply' Φ α A
+    have h2 : MulAut.congr Φ α (Φ A) = Φ (α A) := mulAut_congr_apply_apply Φ α A
     rw [← h2, ← hg]
     show matrixProjectiveConjugation _ g (matrixProjectiveProjection _ A) =
       matrixProjectiveProjection _ _
@@ -120,7 +122,7 @@ theorem scalar_of_conjAct_eq_one (hnd : Q.polarBilin.Nondegenerate)
 
 theorem exists_frob_pow (σ : K ≃+* K) : ∃ i : ℕ, σ = (frobeniusEquiv K 2) ^ i := by
   let _ : Algebra (ZMod 2) K := ZMod.algebra K 2
-  let σ' : K ≃ₐ[ZMod 2] K := AlgEquiv.ofRingEquiv (f := σ) (fun x => by
+  let σ' : K ≃ₐ[ZMod 2] K := AlgEquiv.ofCommutes (e := σ) (fun x => by
     have h : (σ.toRingHom.comp (algebraMap (ZMod 2) K) : ZMod 2 →+* K) =
         algebraMap (ZMod 2) K := RingHom.ext_zmod _ _
     exact congrArg (fun φ : ZMod 2 →+* K => φ x) h)
@@ -176,7 +178,7 @@ theorem exists_frobenius_class (n : ℕ) (hn4 : 4 ≤ n) (b c : K)
           reflAut (Qm n hn4 b c) w hw = ν * τ ^ f := by
   have hn : 1 ≤ n := by omega
   obtain ⟨hnd, hT⟩ := regular_coordinateQuadMinus n K b c hn4 hirr
-  have hQ : ∃ v, Qm n hn4 b c v ≠ 0 := exists_ne_zero_of_polar_nondegenerate (by omega) _ hnd
+  have hQ : ∃ v, Qm n hn4 b c v ≠ 0 := cM1_exists_Q_ne_zero (by omega) _ hnd
   have hAP := coordinate_minus_point_action_properties n K b c hn4 hirr
   have htop := CFSG.RankThree.PartOne.KCOrthogonalAut.matrixProjectiveImage_eq_top_minus K n hn4 b c
     hirr
@@ -317,3 +319,31 @@ theorem reflAut_mem_of_two_power (n : ℕ) (hn4 : 4 ≤ n) (b c : K)
 end Structure
 
 end CFSG.RankThree.PartOne.AUTSL
+
+end
+
+namespace CFSG.StandardType.AutOm
+open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+open CFSG.RankThree.PartOne.AUTSL
+open QuadraticMap
+variable {K : Type} [Field K] [Finite K] [CharP K 2] {d : ℕ} {Q : QuadraticForm K (Fin d → K)}
+
+omit [Finite K] in
+public theorem reflAut_apply_eq_iff (hnd : Q.polarBilin.Nondegenerate) {w : Fin d → K} (hw : Q w = 1)
+    (hw0 : Q w ≠ 0) (X : matrixDerived Q) :
+    reflAut Q w hw0 X = X ↔
+      Matrix.mulVec ((X : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) w = w := by
+  have hXO : (X : GL (Fin d) K) ∈ matrixIsometries Q := matrixDerived_le_isometries _ X.2
+  rw [← comm_reflMat_iff hnd hXO hw hw0]
+  constructor
+  · intro h
+    have h' := congrArg Subtype.val h
+    rw [reflAut_apply_val] at h'
+    calc (X : GL (Fin d) K) * reflMat Q w hw0 =
+        reflMat Q w hw0 * X * (reflMat Q w hw0)⁻¹ * reflMat Q w hw0 := by rw [h']
+      _ = _ := by rw [inv_mul_cancel_right]
+  · intro h
+    apply Subtype.ext
+    rw [reflAut_apply_val, ← h, mul_inv_cancel_right]
+
+end CFSG.StandardType.AutOm

@@ -57,7 +57,7 @@ theorem radPhi_eq_one_iff (g : ↥(radQ h)) : radPhi h g = 1 ↔ (g : hypSU h 2 
     apply Subtype.ext
     apply hypSU_ext h
     rw [coe_sElt]
-    exact sMat_zero_u4 h
+    exact H13.Sec53F.Unit.sMat_zero_zero_zero h
   map_mul' c c' := by
     apply Subtype.ext
     apply hypSU_ext h

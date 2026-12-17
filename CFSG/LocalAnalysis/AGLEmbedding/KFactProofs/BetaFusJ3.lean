@@ -13,14 +13,9 @@ open CFSG.ComponentClassification.OuterAutomorphisms CFSG.RankThree.PartOne.Stro
 open CFSG.RankThree.PartOne.CTP CFSG.RankThree.PartOne.CTP.Fus CFSG.SectionRank
 open CFSG.SectionRank.Native CFSG.Blueprint
 
-theorem j3_beta_fus3_check :
-    fusCheck (ops2 80) NativeSporadic.J3Seed1 NativeSporadic.J3Seed2
-      betaJ3P3N betaJ3P3Prog betaJ3P3 = true :=
-  Certificates.certificate9470
-
 theorem fusionGenerationOf_J3_three :
     FusionGenerationOf NativeSporadic.J3 3 :=
-  fusionGenerationOf_of_check (spec2 80) (D := betaJ3P3) Nat.prime_three j3_beta_fus3_check
+  fusionGenerationOf_of_check (spec2 80) (D := betaJ3P3) Nat.prime_three Certificates.certificate9470
 
 theorem sporadicBetaData_J3 :
     SporadicBetaData (NativeSporadic.Carrier .J3) := by

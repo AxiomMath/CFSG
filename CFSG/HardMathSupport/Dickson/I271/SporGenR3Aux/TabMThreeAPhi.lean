@@ -29,8 +29,8 @@ theorem yM_yGen
 theorem yM_evalWord
     (hG : Gmat = AutO) (w : List ℕ) (hw : ∀ c ∈ w, c < 11) :
     yM hG (evalWord (yGen 4 4 2) w) = evalWord (refT hG) w := by
-  rw [Relabel.map_evalWord]
-  exact evalWord_congr fun c hc => yM_yGen hG (hw c hc)
+  rw [KC.B433Alt.omS_map_evalWord]
+  exact KC.B433Alt.omS_evalWord_congr fun c hc => yM_yGen hG (hw c hc)
 
 theorem yM_yF0
     (hG : Gmat = AutO) : yM hG (evalWord (yGen 4 4 2) yF0) = tGriess := by

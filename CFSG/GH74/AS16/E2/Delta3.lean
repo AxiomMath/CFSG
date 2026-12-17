@@ -4,6 +4,8 @@ public import CFSG.GH74.AS16.E2.Std
 public import CFSG.GH74.AS16.E2.Data2
 public import CFSG.GH74.AS16.Notation1641
 public import CFSG.GH74.AS16.DeltaNonempty
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,30 +15,12 @@ open Subgroup CFSG CFSG.ComponentClassification.AschbacherTightEmbedding
   CFSG.ComponentClassification.LiteratureLocal.TightCommuting CFSG.ABGLocalTools
 open CFSG.GH74.E2 hiding Hyp
 open CFSG.GH74.AS16 (Pair LNormal InDelta lemma1642_one delta_nonempty inDelta_rightConjugate
-  conjugate_centralizer conjugate_centralizer_singleton isCompIn_conj conjugate_eq_self_iff
-  zpow_eq_one_or_self)
+  conjugate_centralizer_singleton isCompIn_conj)
 open CFSG.GH74.Uniqueness (S_CorZD)
 
 section Pure
 
 variable {G : Type*} [Group G]
-
-theorem eq_one_or_of_card_two {X : Subgroup G} (hcard : Nat.card X = 2) {z : G} (hz : z ∈ X)
-    (hz1 : z ≠ 1) : ∀ x ∈ X, x = 1 ∨ x = z := by
-  have hfin : Finite X := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
-  have hord : orderOf z = 2 := by
-    have hdvd : orderOf z ∣ 2 := hcard ▸ Subgroup.orderOf_dvd_natCard X hz
-    rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h
-    · exact absurd (orderOf_eq_one_iff.1 h) hz1
-    · exact h
-  have hz2 : z ^ 2 = 1 := hord ▸ pow_orderOf_eq_one z
-  have hX : zpowers z = X := by
-    refine Subgroup.eq_of_le_of_card_ge ((zpowers_le).2 hz) ?_
-    rw [Nat.card_zpowers, hord, hcard]
-  intro x hx
-  rw [← hX] at hx
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-  exact zpow_eq_one_or_self hz2 k
 
 theorem subset_pair_of_cent3 {L R : Subgroup G} {v j : G}
     (hvL : v ∈ L) (hjD : j ∈ centralizer (L : Set G)) (hrR : v * j ∈ R)
@@ -95,7 +79,7 @@ theorem card_eq_two_of_cent [Finite G] {TC R : Subgroup G} {z v j : G}
     (hj : j ∈ TC ⊓ centralizer (R : Set G))
     (hzTC : ∀ c ∈ TC, c * z = z * c) (hvc : ∀ c ∈ TC, c * v = v * c)
     (hRsub : ∀ ρ ∈ R, ρ = 1 ∨ ρ = v * j) : Nat.card ↥TC = 2 := by
-  have hjz : j = 1 ∨ j = z := eq_one_or_of_card_two hcard hz hz1 j hj
+  have hjz : j = 1 ∨ j = z := card_two_subgroup hcard hz hz1 j hj
   have hjc : ∀ c ∈ TC, c * j = j * c := by
     intro c hc
     rcases hjz with h | h
@@ -133,7 +117,7 @@ theorem exists_delta_sylow_le_T [Finite G] {T : Sylow 2 G} {z : G} {L K' : Subgr
   obtain ⟨R₀, hR₀⟩ := exists_isSylowOf 2 (K' ⊓ normalizer (C : Set G))
   have hH : normalizer (C : Set G) = normalizer (L : Set G) := hS.2.2.2.1
   have hR₀H : R₀ ≤ normalizer (L : Set G) := hH ▸ (hR₀.le.trans inf_le_right)
-  obtain ⟨T', hT', hR₀T'⟩ := exists_isSylowOf_ge hR₀H hR₀.isPGroup
+  obtain ⟨T', hT', hR₀T'⟩ := EvenSporTransfer.exists_isSylowOf_ge hR₀H hR₀.isPGroup
   obtain ⟨k, hk, hkconj⟩ := (hp.isSylowOf_normalizer hN).exists_mem_conj hT'
   have hkC : k ∈ normalizer (C : Set G) := hH ▸ hk
   have hRle : rightConjugate R₀ k ≤ (T : Subgroup G) := by
@@ -146,36 +130,11 @@ theorem exists_delta_sylow_le_T [Finite G] {T : Sylow 2 G} {z : G} {L K' : Subgr
   have hN' : rightConjugate (normalizer (C : Set G)) k = normalizer (C : Set G) :=
     (rightConjugate_eq_self_iff _ k).mpr (le_normalizer hkC)
   have hinfeq : rightConjugate (K' ⊓ normalizer (C : Set G)) k =
-      rightConjugate K' k ⊓ normalizer (C : Set G) := by rw [rightConjugate_inf, hN']
+      rightConjugate K' k ⊓ normalizer (C : Set G) := by rw [ComponentClassification.GoldschmidtFour.rightConjugate_inf, hN']
   refine ⟨rightConjugate K' k, rightConjugate R₀ k, inDelta_rightConjugate hK' hkC, ?_, hRle⟩
   rw [← hinfeq]
   refine isSylowOf_of_card (rightConjugate_mono k hR₀.le) ?_
   rw [rightConjugate_card, rightConjugate_card, hR₀.card_eq]
-
-theorem map_conj_centralizer (L : Subgroup G) (g : G) :
-    (centralizer (L : Set G)).map (MulAut.conj g).toMonoidHom =
-      centralizer ((L.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [mem_centralizer_iff]
-    rintro _ ⟨l, hl, rfl⟩
-    have h1 := mem_centralizer_iff.1 hy l hl
-    show g * l * g⁻¹ * (g * y * g⁻¹) = g * y * g⁻¹ * (g * l * g⁻¹)
-    calc g * l * g⁻¹ * (g * y * g⁻¹) = g * (l * y) * g⁻¹ := by group
-      _ = g * (y * l) * g⁻¹ := by rw [h1]
-      _ = g * y * g⁻¹ * (g * l * g⁻¹) := by group
-  · intro hx
-    refine ⟨g⁻¹ * x * g, mem_centralizer_iff.2 fun l hl => ?_,
-      by show g * (g⁻¹ * x * g) * g⁻¹ = x; group⟩
-    have := mem_centralizer_iff.1 hx (g * l * g⁻¹) ⟨l, hl, rfl⟩
-    calc l * (g⁻¹ * x * g) = g⁻¹ * ((g * l * g⁻¹) * x) * g := by group
-      _ = g⁻¹ * (x * (g * l * g⁻¹)) * g := by rw [this]
-      _ = (g⁻¹ * x * g) * l := by group
-
-theorem map_conj_eq_conjugate (H : Subgroup G) (g : G) :
-    H.map (MulAut.conj g).toMonoidHom = conjugate H g⁻¹ := by
-  simp [conjugate]
 
 end Conj
 
@@ -189,7 +148,7 @@ theorem Cfg.card_tC_eq_two (hZD : S_CorZD) (h : Cfg G T z L)
     Nat.card ↥((T : Subgroup G) ⊓ centralizer (L : Set G)) = 2 := by
   classical
   have he := h.quasithin
-  have hZ' := center_trivial hZ
+  have hZ' := eq_one_of_mem_centralizer_of_center_eq_bot hZ
   have hstd := h.isStandard hterm hZ hL3
   have hN := h.lNormal
   obtain ⟨K₀, hK₀⟩ := delta_nonempty hZD h.hyp.simple h.hyp.nonabelian hstd
@@ -234,7 +193,7 @@ theorem Cfg.card_tC_eq_two (hZD : S_CorZD) (h : Cfg G T z L)
   set L' : Subgroup G := L.map (MulAut.conj g).toMonoidHom with hL'
   have hK'C : K' = centralizer (L' : Set G) := by
     rw [hg, hL']
-    exact map_conj_centralizer L g
+    exact shapeConj_map_centralizer L g
   have hrL' : r ∈ centralizer (L' : Set G) := by rw [← hK'C]; exact hRK' hrR
   have hrK : r ∈ (centralizer (L : Set G)).map (MulAut.conj g).toMonoidHom := by
     rw [← hg]; exact hRK' hrR
@@ -244,7 +203,7 @@ theorem Cfg.card_tC_eq_two (hZD : S_CorZD) (h : Cfg G T z L)
     exact ((MulAut.conj g).orderOf_eq y).symm
   have hcomp : IsCompCen r L' := by
     have h3 := isCompIn_conj (hterm.2.2.2 y hy2 hyD) g⁻¹
-    rw [conjugate_centralizer_singleton, ← map_conj_eq_conjugate] at h3
+    rw [conjugate_centralizer_singleton, ← CGT.PushingUpLit.CGT6.Nine7.map_conj_eq_conjugate] at h3
     have e : g⁻¹⁻¹ * y * g⁻¹ = r := by
       rw [inv_inv]
       exact hyr
@@ -255,7 +214,7 @@ theorem Cfg.card_tC_eq_two (hZD : S_CorZD) (h : Cfg G T z L)
     have hxC : x ∈ Cen r := mem_Cen'.2 hx
     have hc := conjugate_eq_of_unique hcomp
       (fun K'' hK'' => h.uniq r hr2 K'' L' hK'' hcomp) hxC
-    exact (conjugate_eq_self_iff L' x).1 hc
+    exact (ASVolI.burnsideI8h_conjugate_eq_iff L' x).1 hc
   have hZ'' : ∀ x ∈ L', x ∈ centralizer (L' : Set G) → x = 1 := by
     intro x hxL hxC
     obtain ⟨l, hl, rfl⟩ := hxL

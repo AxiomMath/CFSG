@@ -188,7 +188,7 @@ theorem isSection_of_nbCover [Finite K] [CharP K 2] (hk : Nat.card k = 2)
   have hYm : Y.map (MulAut.conj (m : ModGL TwistTag.E6.tag K)⁻¹).toMonoidHom =
       A.map (MulAut.conj ((m⁻¹ * m' : graphFixedRootGroup TwistTag.E6 K σ) :
         ModGL TwistTag.E6.tag K)).toMonoidHom := by
-    rw [Subgroup.coe_mul, Subgroup.coe_inv, map_conj_mul]
+    rw [Subgroup.coe_mul, Subgroup.coe_inv, map_conj_mul_eq]
   have hYD : Y.map (MulAut.conj (m : ModGL TwistTag.E6.tag K)⁻¹).toMonoidHom ≤ su6Levi σ := by
     rw [hYm]
     exact hmm.trans (rootRankOneGroup_ovlRoot_le_su6Levi hι p)

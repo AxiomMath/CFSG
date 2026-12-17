@@ -56,7 +56,7 @@ theorem exists_elemAbelian_above_of_isTwoConnectedIn [Fact p.Prime] {M D B : Sub
     · have hXeq : X = D := eq_of_le_plane hD hXY.1 hXD
       subst hXeq
       obtain ⟨-, hYnc, hXC⟩ := hXY
-      have hEel : IsElemAbelian p (X ⊔ Y) := isElemAbelian_sup_of_commute hD.1 hYnc.2.1 hXC
+      have hEel : IsElemAbelian p (X ⊔ Y) := AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hD.1 hYnc.2.1 hXC
       refine ⟨X ⊔ Y, sup_le hDnc.1 hYnc.1, hEel, le_sup_left, ?_⟩
       obtain ⟨k, hk⟩ : ∃ k : ℕ, Nat.card (X ⊔ Y : Subgroup G) = p ^ k :=
         exists_card_eq_pow (fun x => ⟨1, Subtype.ext (by simpa using hEel.2 x x.2)⟩)

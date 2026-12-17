@@ -58,7 +58,7 @@ theorem mat_equivStatedSp (g : TauCeti.GLSymplecticFin n F) :
 theorem mat_equiv_diagonal (t : Fin n → Fˣ) :
     mat n F (equivStatedSp n F (TauCeti.GLSymplecticFin.diagonal t)) =
       Matrix.diagonal (Sum.elim (fun i => (t i : F)) (fun i => (((t i)⁻¹ : Fˣ) : F))) := by
-  rw [mat_equivStatedSp, coe_diagonal, TauCeti.diagGL_coe, Matrix.submatrix_diagonal_equiv]
+  rw [mat_equivStatedSp, coe_diagonal, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.submatrix_diagonal_equiv]
   congr 1
   funext a
   rcases a with i | i
@@ -128,7 +128,7 @@ theorem mat_elt (r : RootSubgroupIndex n) (c : F) : mat n F (elt r c) = 1 + c �
     rw [RootSubgroupIndex.hom_positiveSum, positiveSumShortRootHom_apply, toAdd_ofAdd,
       coe_positiveSumShortRootUnit, Units.val_mul, TauCeti.coe_transvectionUnit,
       TauCeti.coe_transvectionUnit, Matrix.transvection, Matrix.transvection, add_mul, one_mul,
-      mul_add, mul_one, Matrix.single_mul_single_of_ne _ _ _ _ (finSumFinEquiv_inr_ne_inl j j)]
+      mul_add, mul_one, Matrix.single_mul_single_of_ne _ _ _ _ (Fin.finSumFinEquiv_inr_ne_inl j j)]
     ext a b
     simp only [E, Matrix.submatrix_apply, Matrix.add_apply, key, key1, Matrix.smul_apply,
       smul_eq_mul, Matrix.single_apply]
@@ -138,7 +138,7 @@ theorem mat_elt (r : RootSubgroupIndex n) (c : F) : mat n F (elt r c) = 1 + c �
     rw [RootSubgroupIndex.hom_negativeSum, negativeSumShortRootHom_apply, toAdd_ofAdd,
       coe_negativeSumShortRootUnit, Units.val_mul, TauCeti.coe_transvectionUnit,
       TauCeti.coe_transvectionUnit, Matrix.transvection, Matrix.transvection, add_mul, one_mul,
-      mul_add, mul_one, Matrix.single_mul_single_of_ne _ _ _ _ (finSumFinEquiv_inl_ne_inr j j)]
+      mul_add, mul_one, Matrix.single_mul_single_of_ne _ _ _ _ (Fin.finSumFinEquiv_inl_ne_inr j j)]
     ext a b
     simp only [E, Matrix.submatrix_apply, Matrix.add_apply, key, key1, Matrix.smul_apply,
       smul_eq_mul, Matrix.single_apply]
@@ -482,3 +482,192 @@ theorem lvl_of_E_ne_zero {r : RootSubgroupIndex n} {a b : Fin n ⊕ Fin n} (h : 
   lvl_sub_eq_of_wt_sub_eq ((hasDeg_E r a b h).trans (wt_pos1 r).symm)
 
 end CFSG.LieType.Universal.Symplectic.SpExtras
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3Z
+open CFSG.Assembly.LowTwoRank
+open CFSG.LieType.Universal.Symplectic (equivStatedSp)
+open CFSG.LieType.Universal.Symplectic.SpExtras (elt elt_add elt_zero)
+open TauCeti.GLSymplecticFin (RootSubgroupIndex eq_top_of_adjacent_of_long differenceShortRootUnit differenceShortRootHom_apply positiveLongRootTransvectionUnit positiveLongRootTransvectionHom_apply negativeLongRootTransvectionUnit negativeLongRootTransvectionHom_apply)
+
+public theorem elt_mem_of_one {n : ℕ} (H : Subgroup (StatedSp n (ZMod 3)))
+    (r : RootSubgroupIndex n) (h : elt r (1 : ZMod 3) ∈ H) (c : ZMod 3) : elt r c ∈ H := by
+  have hnat : ∀ k : ℕ, elt r (k : ZMod 3) ∈ H := by
+    intro k
+    induction k with
+    | zero => simp [elt_zero]
+    | succ k ih => rw [Nat.cast_succ, elt_add]; exact H.mul_mem ih h
+  rw [← ZMod.natCast_zmod_val c]
+  exact hnat _
+
+end CFSG.ClassicalInvolution.Q3.Q3Z
+
+namespace CFSG.StandardType.CompatSp
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.Symplectic
+open CFSG.LieType.Universal.Symplectic.SpExtras
+open TauCeti.GLSymplecticFin
+variable {n : ℕ} {F : Type} [Field F]
+
+public theorem diag_conj_elt (t : Fin n → Fˣ) (r : RootSubgroupIndex n) (c : F) :
+    equivStatedSp n F (diagonal t) * elt r c * (equivStatedSp n F (diagonal t))⁻¹ =
+      elt r ((r.character t : F) * c) := by
+  simp only [elt]
+  rw [← map_inv, ← map_mul, ← map_mul, diagonal_mul_rootSubgroup_mul_inv]
+  rfl
+
+end CFSG.StandardType.CompatSp
+
+namespace CFSG.StandardType.ClassicalPosition
+
+public theorem gSpr_mat_inv_mul {n : ℕ} {F : Type} [Field F] (u : ↥(CFSG.Open.StatedSp n F)) :
+    (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u⁻¹) *
+      (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) = 1 := by
+  rw [← map_mul, inv_mul_cancel, map_one]
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.StandardType.ClassicalPosition
+
+public theorem gSpr_mat_mul_inv {n : ℕ} {F : Type} [Field F] (u : ↥(CFSG.Open.StatedSp n F)) :
+    (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) *
+      (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u⁻¹) = 1 := by
+  rw [← map_mul, mul_inv_cancel, map_one]
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.StandardType.KGCentSp
+open CFSG.Open
+open CFSG.LieType.Universal.Symplectic
+open CFSG.LieType.Universal.Symplectic.SpExtras
+open TauCeti.GLSymplecticFin
+variable {n : ℕ} {F : Type} [Field F]
+
+public theorem conj_elt_eq_of_conj_elt_one {g : StatedSp n F} {r : RootSubgroupIndex n}
+    (h : g * elt r 1 * g⁻¹ = elt r 1) (c : F) : g * elt r c * g⁻¹ = elt r c := by
+  apply mat_injective
+  have hmat : mat n F g * (1 + E F r) * mat n F g⁻¹ = 1 + E F r := by
+    have h' := congrArg (mat n F) h
+    rwa [map_mul, map_mul, mat_elt, one_smul] at h'
+  have hMM' : mat n F g * mat n F g⁻¹ = 1 := by
+    rw [← map_mul, mul_inv_cancel, map_one]
+  have hExp : mat n F g * (1 + E F r) * mat n F g⁻¹
+      = 1 + mat n F g * E F r * mat n F g⁻¹ := by
+    rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, hMM']
+  have hE : mat n F g * E F r * mat n F g⁻¹ = E F r := by
+    have h1 := hmat
+    rw [hExp] at h1
+    exact add_left_cancel h1
+  rw [map_mul, map_mul, mat_elt]
+  have hExp2 : mat n F g * (1 + c • E F r) * mat n F g⁻¹
+      = 1 + mat n F g * (c • E F r) * mat n F g⁻¹ := by
+    rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, hMM']
+  rw [hExp2, Matrix.mul_smul, Matrix.smul_mul, hE]
+
+end CFSG.StandardType.KGCentSp
+
+namespace CFSG.LargeExtraspecial.A2Mod.FrC
+open Matrix
+open CFSG.Assembly.LowTwoRank
+open CFSG.LieType.Universal.Symplectic
+variable {k : ℕ} {F : Type} [Field F]
+
+public theorem _root_.CFSG.RankThree.GF2n.Tim79a.tim79a_spMat_inj {x y : StatedSp k F} (h : SpExtras.mat k F x = SpExtras.mat k F y) : x = y :=
+  SpExtras.mat_injective h
+
+end CFSG.LargeExtraspecial.A2Mod.FrC
+
+namespace CFSG.ComponentClassification.CatLeafProof
+open Matrix
+open CFSG.Assembly.LowTwoRank
+open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_apply mat_elt E)
+open scoped MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem det_mat_statedSp_two (g : StatedSp 2 F) : (mat 2 F g).det = 1 := by
+  rw [mat_apply]
+  exact SymplecticGroup.det_eq_one (TauCeti.GLSymplectic.mem_iff_mem_symplecticGroup.mp
+    ((CFSG.ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic (n := 2) (K := F)).le g.2))
+
+end CFSG.ComponentClassification.CatLeafProof
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecA.C11P9B
+open Matrix
+open CFSG.Quasithin
+open CFSG.Assembly.LowTwoRank
+open CFSG.LieType.Universal.Symplectic.SpExtras (mat)
+variable {K : Type} [Field K]
+
+public theorem mat_conj_mulVec (g X : StatedSp 2 K) (x : Fin 2 ⊕ Fin 2 → K) :
+    mat 2 K (g * X * g⁻¹) *ᵥ x = mat 2 K g *ᵥ (mat 2 K X *ᵥ (mat 2 K g⁻¹ *ᵥ x)) := by
+  rw [map_mul, map_mul, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
+
+end CFSG.Quasithin.Vol2.Ch11.SecA.C11P9B
+
+namespace CFSG.StandardType.ClassicalPosition
+open Matrix
+open CFSG.LieType.Universal
+open CFSG.StandardType
+
+public theorem gSpr_conj_add_vecMulVec {n : ℕ} {F : Type} [Field F]
+    (u : ↥(CFSG.Open.StatedSp n F)) (x y x' y' : Fin n ⊕ Fin n → F) (c : F)
+    (h : GL (Fin n ⊕ Fin n) F)
+    (hh : (h : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
+      1 + c • (Matrix.vecMulVec x y + Matrix.vecMulVec x' y')) :
+    (((MulAut.conj (u : GL (Fin n ⊕ Fin n) F)) h : GL (Fin n ⊕ Fin n) F) :
+        Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
+      1 + c • (Matrix.vecMulVec
+          ((CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) *ᵥ x)
+          (y ᵥ* (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u⁻¹)) +
+        Matrix.vecMulVec ((CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) *ᵥ x')
+          (y' ᵥ* (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u⁻¹))) := by
+  rw [show (MulAut.conj (u : GL (Fin n ⊕ Fin n) F)) h =
+      (u : GL (Fin n ⊕ Fin n) F) * h * (u : GL (Fin n ⊕ Fin n) F)⁻¹ from rfl]
+  rw [Units.val_mul, Units.val_mul]
+  change (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) *
+      (h : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
+      (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u⁻¹) = _
+  rw [hh]
+  simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, Matrix.mul_smul, Matrix.smul_mul,
+    Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, gSpr_mat_mul_inv]
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.StandardType.ClassicalPosition
+open Matrix
+open CFSG.LieType.Universal
+open CFSG.StandardType
+
+public theorem gSpr_conj_vecMulVec {n : ℕ} {F : Type} [Field F]
+    (u : ↥(CFSG.Open.StatedSp n F)) (x y : Fin n ⊕ Fin n → F) (c : F)
+    (h : GL (Fin n ⊕ Fin n) F)
+    (hh : (h : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) = 1 + c • Matrix.vecMulVec x y) :
+    (((MulAut.conj (u : GL (Fin n ⊕ Fin n) F)) h : GL (Fin n ⊕ Fin n) F) :
+        Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
+      1 + c • Matrix.vecMulVec
+        ((CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) *ᵥ x)
+        (y ᵥ* (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u⁻¹)) := by
+  rw [show (MulAut.conj (u : GL (Fin n ⊕ Fin n) F)) h =
+      (u : GL (Fin n ⊕ Fin n) F) * h * (u : GL (Fin n ⊕ Fin n) F)⁻¹ from rfl]
+  rw [Units.val_mul, Units.val_mul]
+  change (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) *
+      (h : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
+      (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u⁻¹) = _
+  rw [hh]
+  simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, Matrix.mul_smul, Matrix.smul_mul,
+    Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, gSpr_mat_mul_inv]
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.StandardType.AutPSp
+open CFSG.LieType.Universal.Symplectic.SpExtras
+open Matrix
+variable {n : ℕ} {K : Type} [Field K]
+
+public theorem map_E (σ : K ≃+* K) (ρ : TauCeti.GLSymplecticFin.RootSubgroupIndex n) :
+    (E K ρ).map σ = E K ρ := by
+  cases ρ <;> ext a b <;> simp only [E, Matrix.map_apply, Matrix.sub_apply, Matrix.add_apply,
+    Matrix.single_apply] <;> split_ifs <;> simp
+
+end CFSG.StandardType.AutPSp

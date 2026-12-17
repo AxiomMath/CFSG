@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.A5Y1367e
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -16,7 +18,7 @@ variable {Γ : Type} [Group Γ] [Finite Γ]
 theorem eq_of_subnormal_qs {N M : Subgroup Γ} (hNM : IsSubnormal N M)
     (hqN : CFSG.IsQuasisimple ↥N) (hqM : CFSG.IsQuasisimple ↥M) : N = M := by
   have hle : N ≤ M := A3.subnormal_le hNM
-  have hM : IsComponentOf M M := ⟨le_rfl, IsSubnormal.refl M, B1Red.isQuasisimple_to_open hqM⟩
+  have hM : IsComponentOf M M := ⟨le_rfl, IsSubnormal.refl M, LocalAnalysis.GLTheoremA.T263.DX.open_of_native hqM⟩
   rcases B113.component_le_or_commutator_eq_bot hM hNM with h | h
   · exact le_antisymm hle h
   · exfalso
@@ -150,7 +152,7 @@ theorem two_components_cases {J N N' : Subgroup (MulAut V)} (hN : IsComponentOf 
       have hMM : M ≤ G₁ ⊔ G₂ := by
         rw [← hp]
         exact (Subgroup.commutator_mono hM.1 hM.1).trans
-          (commutator_le_of_zpowers hJt (mem_normalizer_sup ht₁ ht₂))
+          (commutator_le_of_zpowers hJt (Vol2.Ch10.SecA.Six.mem_normalizer_sup ht₁ ht₂))
       rcases le_or_le_of_component rfl hc (isComponentOf_of_le hM hMM hMJ) with h | h
       · exact eq_of_subnormal_qs (A3.subnormal_of_le_of_le hM.2.1 h (le_sup_left.trans hMJ))
           hqM hqG
@@ -163,9 +165,9 @@ theorem two_components_cases {J N N' : Subgroup (MulAut V)} (hN : IsComponentOf 
     have hf₂ : B56FactorList ↥G₂ := by
       rcases hG₂ with ⟨⟨e₂⟩, -⟩ | ⟨n, F, _, _, hF, π, hπ⟩
       · exact factorList_of_sl3_two e₂
-      · have hi := realizesVia_injective_of_faithful (FFModel.nat_faithful _) hπ
+      · have hi := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
         let e₂ := MulEquiv.ofBijective π ⟨hi, hπ.1⟩
-        exact Or.inl ⟨n, F, inferInstance, inferInstance, two_le_of_field hF, hF, ⟨e₂.symm⟩⟩
+        exact Or.inl ⟨n, F, inferInstance, inferInstance, one_le_of_card_field hF, hF, ⟨e₂.symm⟩⟩
     exact hfac hsup hinf hc (factorList_of_sl3_two e₁) hf₂
 
 end List

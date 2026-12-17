@@ -81,7 +81,7 @@ theorem false_of_conj_a5Root_rev [Finite K] [CharP K 2] {d : ModGL .E6 K}
       d * pinnedX .E6 K (a5Root (Fin.rev 0) (Fin.rev i)) 1 * d⁻¹ =
         pinnedX .E6 K (a5Root i 0) 1) :
     False := by
-  have hdC : d ∈ adjointGroup .E6 K := rootSpan_le_adjointGroup_E6 _ hd
+  have hdC : d ∈ adjointGroup .E6 K := RankThree.Lattice.e6RootSpan_le_adjointGroup _ hd
   have hdD : (⟨d, hdC⟩ : adjointGroup .E6 K) ∈ a5Levi K := mem_a5Levi_iff.2 hd
   rw [← range_slToAdjointE6] at hdD
   obtain ⟨B, hB⟩ := hdD

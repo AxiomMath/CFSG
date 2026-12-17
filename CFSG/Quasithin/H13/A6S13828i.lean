@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.A6S13828h
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -145,14 +148,14 @@ theorem card_UL_le (D : S.LineData ρ β) (hg : S.GData g) (hc : S.CData c) (hγ
   have hX2 := S.conjSub_Xs_le_UL D hg hc hγ hΘ hg.L
   have hX3 := S.conjSub_Xs_le_UL D hg hc hγ hΘ (L.pow_mem hg.L 2)
   have hcX : Nat.card ↥X = 1024 := S.card_Xs D hγ
-  have hcX2 : Nat.card ↥(conjSub g X) = 1024 := by rw [card_conjSub, hcX]
-  have hcX3 : Nat.card ↥(conjSub (g ^ 2) X) = 1024 := by rw [card_conjSub, hcX]
+  have hcX2 : Nat.card ↥(conjSub g X) = 1024 := by rw [Loc442Q.card_conjSub_eq, hcX]
+  have hcX3 : Nat.card ↥(conjSub (g ^ 2) X) = 1024 := by rw [Loc442Q.card_conjSub_eq, hcX]
   have hU0 : Nat.card ↥(S.U0 g) = 256 := S.card_U0 D hg.L hg.N hg.H hγ hΘ
   have hU0X : S.U0 g ≤ X := S.U0_le_Xs D hg.L hg.N hg.H hγ hΘ
   have hU0X' : ∀ k : ℕ, S.U0 g ≤ conjSub (g ^ k) X := fun k => by
     rw [← S.conjSub_pow_U0 D hg k]
     exact conjSub_mono _ hU0X
-  have h12 := card_sup_mul_card_inf'
+  have h12 := card_sup_mul_card_inf_of_normalizes
     (S.le_normalizer_of_le_UL D hg hc hγ hΘ hX2 hX1)
   have hi12 : 256 ≤ Nat.card ↥(conjSub g X ⊓ X) := by
     rw [← hU0]
@@ -160,7 +163,7 @@ theorem card_UL_le (D : S.LineData ρ β) (hg : S.GData g) (hc : S.CData c) (hγ
   rw [hcX2, hcX] at h12
   have hs12 : Nat.card ↥(conjSub g X ⊔ X) ≤ 4096 := by nlinarith
   have hY : conjSub g X ⊔ X ≤ UL := sup_le hX2 hX1
-  have h3 := card_sup_mul_card_inf' (S.le_normalizer_of_le_UL D hg hc hγ hΘ hX3 hY)
+  have h3 := card_sup_mul_card_inf_of_normalizes (S.le_normalizer_of_le_UL D hg hc hγ hΘ hX3 hY)
   have hi3 : 256 ≤ Nat.card ↥(conjSub (g ^ 2) X ⊓ (conjSub g X ⊔ X)) := by
     rw [← hU0]
     exact Subgroup.card_le_of_le (le_inf (hU0X' 2) (hU0X.trans le_sup_right))
@@ -186,14 +189,14 @@ theorem not_normalizes_VH (hF : HypF98 T V L (fsuV1 T V) S.V3 S.G1) (hG1 : S.G1 
     rw [h, S.normalizer_V1] at this
     exact hgH this.2
   · have hLT : L ⊔ T ≤ N := h ▸ inf_le_right
-    have hU2 : IsPGroup 2 ↥(conjClosure V S.G1) := isPGroup_of_isElemAbelian hF.F911_2
+    have hU2 : IsPGroup 2 ↥(conjClosure V S.G1) := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.F911_2
     have hU1 : conjClosure V S.G1 ≠ ⊥ := by
       intro h0
       have := le_conjClosure V S.G1 S.z_mem_V
       rw [h0, Subgroup.mem_bot] at this
       exact S.z_ne_one this
     have hloc : IsTwoLocal N := ⟨_, hU1, hU2, rfl⟩
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hMeq := S.uniqueM.2 M' ⟨hM', hLT.trans hle⟩
     exact hG1.2.2 (hMeq ▸ hG1N.trans hle)
 
@@ -260,7 +263,7 @@ theorem Xs_ne_UL (D : S.LineData ρ β) (hg : S.GData g) (hγ : S.IsGamma ρ γ)
     intro ω
     rw [vec6_decomp ω, ofAdd_sum]
     refine Subgroup.prod_mem _ fun p _ => ?_
-    rcases zmodTwo_cases (ω p) with h | h
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (ω p) with h | h
     · rw [h, zero_smul, ofAdd_zero]
       exact Img.one_mem
     · rw [h, one_smul, ← pl_single p]
@@ -281,7 +284,7 @@ theorem Xs_ne_UL (D : S.LineData ρ β) (hg : S.GData g) (hγ : S.IsGamma ρ γ)
     exact (I.mul_mem hqI hxI').2
   have heq : conjSub g (conjClosure V S.G1) = (conjClosure V S.G1) := by
     refine (Subgroup.eq_of_le_of_card_ge hVg ?_).symm
-    rw [card_conjSub]
+    rw [Loc442Q.card_conjSub_eq]
   refine S.not_normalizes_VH D.hF D.hG1 hg.L hg.H (Subgroup.mem_normalizer_iff.2 fun y => ?_)
   constructor
   · intro hy

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearUnitaryField
 import CFSG.LocalAnalysis.ComponentInitial.FieldUnitaryNorm
 import CFSG.ClassicalGroups.PCoreSection
 import CFSG.Quasithin.Recognition.St84.Gen.AmalVertexLocal
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 

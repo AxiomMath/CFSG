@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.DiagonalLink
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.CoverE8Rank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -85,7 +87,7 @@ theorem eq_of_le_of_catalog [Finite G] (hKP : CFSG.Assembly.KProper CFSG.Bluepri
         ⁅Subgroup.inclusion hKL k₁, Subgroup.inclusion hKL k₂⁆ := by
       rw [mem_center_iff.1 hz₁ (Subgroup.inclusion hKL k₁),
         mem_center_iff.1 hz₂ (Subgroup.inclusion hKL k₂)]
-      exact commutatorElement_mul_central_of_mem hz₁ hz₂ _ _
+      exact commutatorElement_mul_central' hz₁ hz₂ _ _
     rw [e1, Subgroup.mem_subgroupOf]
     simpa [commutatorElement_def] using K.mul_mem (K.mul_mem (K.mul_mem k₁.2 k₂.2)
       (K.inv_mem k₁.2)) (K.inv_mem k₂.2)

@@ -137,7 +137,7 @@ theorem twist_trivial
   · exact h
   · exfalso
     have hw : (e.2.1.map d1BGk).prod = (e.2.2.map d1BGk).prod :=
-      eq_of_val_rows (d1Word_val _) (d1Word_val _) heq
+      eq_of_rows (d1Word_val _) (d1Word_val _) heq
     have hD := congrArg (chartD φ ρ) hw
     have hmem : ∀ w : List ℕ, ∀ x ∈ w.map d1BGk, x ∈ Ax25 := fun w x hx => by
       obtain ⟨g, -, rfl⟩ := List.mem_map.1 hx

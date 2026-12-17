@@ -32,6 +32,7 @@ public import CFSG.LocalAnalysis.EvenBN.Common.CommutatorFixed
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T158Facts
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Bridge
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Prop123
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -42,54 +43,8 @@ open CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.S10
 open CFSG.Assembly (LargeEvenLabel LargeEvenInLambda2)
 open CFSG.StandardType (markTag markRank markChar markDeg)
 
-private theorem t158Inn_eq_twA_two_three {lab : LargeEvenLabel} (ht : markTag lab = .PSU)
-    (hr : markRank lab = 3) (hc : markChar lab = 2) (hf : markDeg lab = 3) :
-    lab = ⟨.twA, 2, 3⟩ := by
-  obtain ⟨t, r, n⟩ := lab
-  cases t <;> simp only [markTag, markRank, markChar, markDeg] at ht hr hc hf <;>
-    (try split_ifs at ht hr hc hf) <;> simp_all
-
-private theorem t158Inn_twA_two_of_canonLabel {lab : LargeEvenLabel}
-    (h : (canonLabel lab).tag = .twA ∧ (canonLabel lab).rank = 2) :
-    lab.tag = .twA ∧ lab.rank = 2 := by
-  obtain ⟨t, r, n⟩ := lab
-  cases t <;> simp only [canonLabel] at h ⊢ <;> (try split_ifs at h) <;> simp_all
-
-private theorem t158Inn_eight_eq (q : TauCeti.PrimePower) (h : q.card = 8) : q.p = 2 ∧ q.exponent = 3 := by
-  have hdvd : q.p ∣ q.card := by
-    rw [TauCeti.PrimePower.card_def]
-    exact dvd_pow_self q.p q.exponent_pos.ne'
-  rw [h] at hdvd
-  have h2 : q.p ∣ 2 := q.prime_p.dvd_of_dvd_pow (n := 3) (by norm_num; exact hdvd)
-  have hp : q.p = 2 := (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 h2
-  refine ⟨hp, ?_⟩
-  have h8 : q.p ^ q.exponent = 8 := (TauCeti.PrimePower.card_def q).symm.trans h
-  rw [hp, show (8 : ℕ) = 2 ^ 3 by norm_num] at h8
-  exact Nat.pow_right_injective le_rfl h8
-
 section Sec_t158Inn_hasLabel_u38
 
-
-theorem t158Inn_hasLabel_u38 {G : Type} [Group G] [Finite G] {X J : Subgroup G} (hJ : GLAPComponent 3 X J)
-    (hq : CFSG.Open.IsQuasisimple ↥J) (hU : catalogIs (PSimple 3 J) S9.isU3eight) :
-    Y10F.HasLabel ↥J (fun l => l = ⟨.twA, 2, 3⟩) := by
-  obtain ⟨eJ⟩ := I141F.centerQuot_equiv_pSimple Nat.prime_three hJ hq
-  obtain ⟨q, hv, hq8, ⟨e8⟩⟩ := CatB.lieIndex_isU3eight hU
-  obtain ⟨hp2, he3⟩ := t158Inn_eight_eq q hq8
-  have hm := CFSG.Models.lieModel_twistedA 2 q hv (eJ.trans e8)
-  have hc : TauCeti.ValidLieTypeIndex.characteristic ⟨.twistedA 2 q, hv⟩ = q.p :=
-    TauCeti.LieTypeIndex.characteristic_twistedA 2 q
-  have hf : TauCeti.ValidLieTypeIndex.fieldExponent ⟨.twistedA 2 q, hv⟩ = q.exponent :=
-    TauCeti.LieTypeIndex.fieldExponent_twistedA 2 q
-  rw [hc, hf, hp2, he3] at hm
-  have hb : CFSG.Blueprint.LieModel (↥J ⧸ Subgroup.center ↥J) .PSU (2 + 1) 2 3 :=
-    CFSG.StandardType.ChevTwo.blueprintLieModel_of_modelsLieModel
-      (by simp [CFSG.Blueprint.classicalTags]) hm
-  obtain ⟨hperf, lab, hlab, hraw⟩ := CFSG.StandardType.Canonical.largeEvenMarking_of_lieModel_centerQuot hq.1 hb
-  obtain ⟨R, _, I, F, -, -, -, ht, hr, hc', hf'⟩ := CFSG.StandardType.Canonical.largeEvenRawDatum_exists hraw
-  have hlab' : lab = ⟨.twA, 2, 3⟩ := t158Inn_eq_twA_two_three ht hr hc' hf'
-  exact ⟨hperf, lab, hlab, CFSG.StandardType.Canonical.largeEvenRawDatum_mono
-    (fun R _ I F ⟨hs, hna, θ, _⟩ => ⟨hs, hna, θ, hlab'⟩) hraw⟩
 
 end Sec_t158Inn_hasLabel_u38
 
@@ -127,7 +82,7 @@ theorem t158Inn_field_label {Ω : Type} [Group Ω] [Finite Ω] {S L : Subgroup �
     (Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (Subgroup.center (PQuot 3 S)))
       (QuotientGroup.mk'_surjective _)).commutator_eq_top
   obtain ⟨hN, hmk⟩ := hF
-  have hmk' := FP.canon_marking_and_labelAll_simple'
+  have hmk' := I2015.largeEvenMarking_and_all
     (P' := fun _ R _ I F => CFSG.StandardType.GGRawInnField 3 R I F ∧ CFSG.StandardType.GGRawFieldCentral R I F)
     (fun lab hlab => ((MI.canonRawInnAny (by norm_num) hlab).and (FP.canonRawFieldCentral hlab)).mono
       fun R _ I F h _ _ => h) hmk
@@ -208,7 +163,7 @@ theorem t158Inn_field_label {Ω : Type} [Group Ω] [Finite Ω] {S L : Subgroup �
     rcases hne with h | h
     · exact h h1
     · exact h rfl
-  have hxp : IsPGroup 3 (Subgroup.zpowers x) := isPGroup_zpowers_of_pow_eq_one hx3
+  have hxp : IsPGroup 3 (Subgroup.zpowers x) := ggIsPGroup_zpowers hx3
   have hJ' := glaPComponent_chevTransfer Nat.prime_three hN hxp hL
   obtain ⟨eJ⟩ := nonempty_pSimple_equiv_chevTransfer Nat.prime_three hN hxp hL
   have hU' : catalogIs (PSimple 3 (chevTransfer 3 S L)) S9.isU3eight := I2018.catalogIs_congr' eJ hU
@@ -226,12 +181,12 @@ theorem t158Inn_field_label {Ω : Type} [Group Ω] [Finite Ω] {S L : Subgroup �
     hsimple hna d ⟨e⟩ 3 Nat.prime_three (by decide) (by rw [hd]; decide) β hβ3 hβ1
   have hJle := hpil (chevTransfer 3 S L) hJβ.1 (CFSG.LocalAnalysis.GLTheoremB.glaPComponent_perfect hJβ)
   have hJc := (CFSG.HardMathSupport.Solomon.Coordinator.glaPComponent_isComponent_of_le_layer hJβ hJle).1
-  have hlabJ := t158Inn_hasLabel_u38 hJβ hJc.2.2 hU'
+  have hlabJ := I2018Core.hasLabel_of_u3eight hJβ hJc.2.2 hU'
   obtain ⟨hn, htag, hrank⟩ := t158Inn_fldPiece (PSimple 3 S) 3 β (chevTransfer 3 S L) lab ⟨.twA, 2, 3⟩
     Nat.prime_three (by norm_num) hcen hFK hnot hβ3 hlabJ hJβ
   have hc3 : canonLabel (⟨.twA, 2, 3⟩ : LargeEvenLabel) = ⟨.twA, 2, 3⟩ := rfl
   rw [hc3] at hn htag hrank
-  obtain ⟨ht, hr⟩ := t158Inn_twA_two_of_canonLabel ⟨htag, hrank⟩
+  obtain ⟨ht, hr⟩ := I2018Core.eq_twA_two_of_canonLabel ⟨htag, hrank⟩
   have hlab9 : lab = ⟨.twA, 2, 9⟩ := by
     obtain ⟨t, r, n⟩ := lab
     simp only at ht hr

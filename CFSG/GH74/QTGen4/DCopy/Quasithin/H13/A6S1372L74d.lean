@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.H13.A6S1372L74d
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1372L76N3c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6Set14
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -44,16 +48,16 @@ theorem sixteen_mul_nu_U0_le_F4 (h13314 : Stmt13_3_14_F4)
       Subgroup.centralizer (conjClosure S.V3 H : Set G) : Subgroup G) : Set G) := by
     intro x hx
     have hxH := hQH (mem_cfix.1 hx).1
-    exact mem_normalizer_inf_of (hHQ hxH) (normalizes_of_conj_mem (X := H) (fun l hl y hy =>
-      conj_centralizer_mem (hHU hl) hy) hxH)
+    exact mem_normalizer_inf_of (hHQ hxH) (le_normalizer_of_conj (T := H) (fun l hl y hy =>
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hHU hl) hy) hxH)
   have hU0U : conjClosure S.V3 H ⊓ Subgroup.centralizer (pCoreOf 2 H : Set G) ≤
       conjClosure S.V3 H := inf_le_left
   have hNU0 : cfix c (conjClosure S.V3 H) ≤ Subgroup.normalizer ((conjClosure S.V3 H ⊓
       Subgroup.centralizer (pCoreOf 2 H : Set G) : Subgroup G) : Set G) := by
     intro x hx
     have hxH := hQH (hF.conjClosure_Vp_le_pCoreOf (mem_cfix.1 hx).1)
-    exact mem_normalizer_inf_of (hHU hxH) (normalizes_of_conj_mem (X := H) (fun l hl y hy =>
-      conj_centralizer_mem (hHQ hl) hy) hxH)
+    exact mem_normalizer_inf_of (hHU hxH) (le_normalizer_of_conj (T := H) (fun l hl y hy =>
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hHQ hl) hy) hxH)
   have hdual := nu_dual_F97 hF hab hcH hc3
   have hC : nu c (pCoreOf 2 H) =
       (cfix c (conjClosure S.V3 H) ⊔ (conjClosure S.V3 H ⊓
@@ -65,8 +69,8 @@ theorem sixteen_mul_nu_U0_le_F4 (h13314 : Stmt13_3_14_F4)
   have hcU : c ∈ Subgroup.normalizer (conjClosure S.V3 H : Set G) := hHU hcH
   have hcU0 : c ∈ Subgroup.normalizer ((conjClosure S.V3 H ⊓
       Subgroup.centralizer (pCoreOf 2 H : Set G) : Subgroup G) : Set G) :=
-    mem_normalizer_inf_of hcU (normalizes_of_conj_mem (X := H) (fun l hl y hy =>
-      conj_centralizer_mem (hHQ hl) hy) hcH)
+    mem_normalizer_inf_of hcU (le_normalizer_of_conj (T := H) (fun l hl y hy =>
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hHQ hl) hy) hcH)
   have hcv : c * S.v2 * c⁻¹ * S.v2⁻¹ ∉ conjClosure S.V3 H ⊓
       Subgroup.centralizer (pCoreOf 2 H : Set G) := by
     intro h

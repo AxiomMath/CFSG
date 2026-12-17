@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsBase
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.LocalAnalysis.GLTheoremB.InputPiGenProof
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_3
 
 public section
 
@@ -18,12 +19,6 @@ open scoped commutatorElement
 section AltDiv
 
 variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {p : ℕ} [Fact p.Prime]
-
-omit [Fintype Ω] [DecidableEq Ω] [Fact (Nat.Prime p)] in
-theorem i271h_comm_of_mem_elemAbelian {A : Subgroup (Perm Ω)} (hA : IsElemAbelian p A) {a b : Perm Ω}
-    (ha : a ∈ A) (hb : b ∈ A) : a * b = b * a := by
-  have := hA.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩
-  exact congrArg Subtype.val this
 
 omit [Fintype Ω] [DecidableEq Ω] [Fact (Nat.Prime p)] in
 theorem i271h_isPGroup_of_elemAbelian {A : Subgroup (Perm Ω)} (hel : IsElemAbelian p A) :
@@ -73,7 +68,7 @@ theorem i271h_perm_orbit_translation_mem {A : Subgroup (Perm Ω)}
       simp only [Perm.mul_apply]
       rw [hz2 x hx, hz2 (a x) hax]
   have hE : IsElemAbelian p (A ⊔ Subgroup.zpowers z) :=
-    GL83.PiGen.isElemAbelian_sup hel (GL83.PiGen.isElemAbelian_zpowers hzp)
+    IsElemAbelian.sup_of_commute hel (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzp)
       (fun a ha k hk => by
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
         exact ((Commute.zpow_right (hcomm a ha) n)).eq)
@@ -154,7 +149,7 @@ theorem i271h_perm_no_fixed_point {A : Subgroup (Perm Ω)} (hA : IsSCp p (⊤ : 
         exact hx (h2 ▸ h)
       rw [hĉ2 x hx, hĉ2 (a x) hax]
   have hE : IsElemAbelian p (A ⊔ Subgroup.zpowers ĉ) :=
-    GL83.PiGen.isElemAbelian_sup hel (GL83.PiGen.isElemAbelian_zpowers hĉp)
+    IsElemAbelian.sup_of_commute hel (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hĉp)
       (fun a ha k hk => by
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
         exact ((Commute.zpow_right (hcomm a ha) n)).eq)
@@ -318,7 +313,7 @@ theorem i271h_map_permHom_isSCp {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K B 
   rw [← hπ]
   refine ⟨le_top, ?_, ?_⟩
   · exact CFSG.SectionRank.isElemAbelian_map
-      (i271_isElemAbelian_subgroupOf (Subgroup.normalizer (K : Set X)) hBel) π
+      (RankThree.PartTwo.Sec4.Item434SporE81.isElemAbelian_subgroupOf (Subgroup.normalizer (K : Set X)) hBel) π
   · intro E _ hE hAE
     refine le_antisymm ?_ hAE
     intro σ hσ
@@ -370,7 +365,7 @@ theorem i271h_map_permHom_isSCp {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K B 
       calc b * (y : X) = b * (y : X) * b⁻¹ * b := by group
         _ = (y : X) * b := by rw [hy']
     have hEl : IsElemAbelian p (B ⊔ Subgroup.zpowers (k : X)) :=
-      GL83.PiGen.isElemAbelian_sup hBel (GL83.PiGen.isElemAbelian_zpowers hkp)
+      IsElemAbelian.sup_of_commute hBel (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hkp)
         (fun b hb z hz => by
           obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
           exact (Commute.zpow_right (hcomm b hb) m).eq)
@@ -396,7 +391,7 @@ theorem i271h_center_eq_bot_of_ne_six {K : Type} [Group K] [Finite K]
   have hp3 : 3 ≤ p := by have := hp.two_le; omega
   by_cases hp3' : p = 3
   · subst hp3'
-    rcases CFSG.AGLEmbedding.eq_six_or_seven_of_center hn e hp hp2 hZ (isPGroup_center hp hcore)
+    rcases CFSG.AGLEmbedding.eq_six_or_seven_of_center hn e hp hp2 hZ (Lemma55Ns.t4_isPGroup_center hp hcore)
       with h | h
     · exact hn6 h
     · exact h73 ⟨rfl, h⟩

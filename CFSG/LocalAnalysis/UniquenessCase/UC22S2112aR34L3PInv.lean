@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6S846g
 import CFSG.LocalAnalysis.AGLEmbedding.RankTools
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR2Alpha
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -16,29 +18,10 @@ open scoped MatrixGroups
 
 variable {G : Type} [Group G]
 
-private theorem dvd_card_conj {L : Subgroup G} {g x : G} {q : ℕ}
-    (h : q ∣ Nat.card ↥(L ⊓ centralizer ({g⁻¹ * x * g} : Set G))) :
-    q ∣ Nat.card ↥(L.map (MulAut.conj g).toMonoidHom ⊓ centralizer ({x} : Set G)) := by
-  rw [← card_map_of_injective (f := (MulAut.conj g).toMonoidHom) (MulEquiv.injective _)] at h
-  refine h.trans (card_dvd_of_le ?_)
-  rintro _ ⟨y, hy, rfl⟩
-  rw [SetLike.mem_coe, mem_inf, mem_centralizer_singleton_iff] at hy
-  refine mem_inf.2 ⟨mem_map_of_mem _ hy.1, mem_centralizer_singleton_iff.2 ?_⟩
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  calc g * y * g⁻¹ * x = g * (y * (g⁻¹ * x * g)) * g⁻¹ := by group
-    _ = g * (g⁻¹ * x * g * y) * g⁻¹ := by rw [hy.2]
-    _ = x * (g * y * g⁻¹) := by group
-
 private theorem inducedBarInfAutHom_pow_eq_one {L : Subgroup G} {g : G}
     (hg : g ∈ normalizer (L : Set G)) {n : ℕ} (h : g ^ n = 1) :
     inducedBarInfAutHom L ⟨g, hg⟩ ^ n = 1 := by
   rw [← map_pow, show (⟨g, hg⟩ : ↥(normalizer (L : Set G))) ^ n = 1 from Subtype.ext h, map_one]
-
-private theorem mem_normalizer_zpowers {X : Type*} [Group X] {β γ : X}
-    (h : γ * β * γ⁻¹ = β ∨ γ * β * γ⁻¹ = β⁻¹) : γ ∈ normalizer (zpowers β : Set X) := by
-  rw [mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers, _root_.MonoidHom.coe_ofClass, MulAut.conj_apply]
-  rcases h with h | h <;> rw [h]
-  exact zpowers_inv
 
 variable [Finite G]
 
@@ -54,8 +37,8 @@ private theorem two_le_pRank_of_ne {M L L' C : Subgroup G} {q : ℕ} (hq : q.Pri
     have hxo : orderOf (x : G) = q := by rw [Subgroup.orderOf_coe, hx]
     rw [show Open.pRank q (barImage M X) = Open.pRank q X from
       CFSG.AGLEmbedding.pRank_barM_eq hq hq2 M X hXM]
-    exact UC6S846.le_pRank' hq (zpowers_le.2 x.2)
-      (CFSG.Open.isElemAbelian_zpowers (by rw [← hxo]; exact pow_orderOf_eq_one _))
+    exact GLTheoremA.S11.y10xE_le_pRank hq (zpowers_le.2 x.2)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hxo]; exact pow_orderOf_eq_one _))
       (by rw [Nat.card_zpowers, hxo, pow_one])
   have hA := h1 _ (inf_le_left.trans hL.1.le) h
   have hB := h1 _ (inf_le_left.trans hL'.1.le) h'
@@ -95,11 +78,11 @@ theorem uc22s2112l3p_false_of_ne {D : Data G} {Ch : Choice2011 G} (hσ : UC6S846
   rw [pow_one] at hpS
   obtain ⟨E, hEL, hEel, hEc⟩ := UC6S846.exists_elemAbelian_card_of_le_pRank hp hpL
   have h4 := UC6S846.calCRankTwice D.M L hL
-    (fun h => hne (UC6S846.mem_normalizer_iff_map_conj.1 (h hg))) p hp hp2 hZ E hEL hEel 2 hEc
+    (fun h => hne (sz32b_mem_normalizer_iff_map.1 (h hg))) p hp hp2 hZ E hEL hEel 2 hEc
   have hpσ := hσ.four_mem p hp hp2 (by omega)
   have hMs := UC6S846.sp_of_mem_sig hσ (UC6S846.not_solvable_of_mem_calC hL) hpσ
   have hL' : L.map (MulAut.conj g).toMonoidHom ∈ calC D.M := UC6S846.calC_map D.M _
-    (UC6S846.mem_normalizer_iff_map_conj.1 (le_normalizer hg)) hL
+    (sz32b_mem_normalizer_iff_map.1 (le_normalizer hg)) hL
   obtain ⟨hHne, hHM, -, hCH⟩ := uc22s2112r2_normalizer hH c hL.1.le hbB hbp
   obtain ⟨-, -, -, hCH'⟩ := uc22s2112r2_normalizer hH c hL'.1.le hbB hbp
   have hpL0 : p ∣ Nat.card ↥(L ⊓ centralizer ({b} : Set G)) :=
@@ -131,12 +114,12 @@ theorem uc22s2112l3p_normalizes {D : Data G} {Ch : Choice2011 G} (hσ : UC6S846.
       g ∈ normalizer (L : Set G) := fun g hg hpg => by
     by_contra hgN
     exact uc22s2112l3p_false_of_ne hσ hKF7 hH c hL hp11 hZ hpL hbB hbp hD0 hD0perf f0 hf0 hg
-      (fun h => hgN (UC6S846.mem_normalizer_iff_map_conj.2 h)) (dvd_card_conj hpg)
+      (fun h => hgN (sz32b_mem_normalizer_iff_map.2 h)) (dvd_card_conj hpg)
   refine ⟨fun τ hτT => key τ (D.sylowM.le hτT) ?_, key t htM ?_⟩
   ·
     have hbτ : b ∈ normalizer ((L.map (MulAut.conj τ).toMonoidHom : Subgroup G) : Set G) :=
       h5 hH { c with B := c.B0, hB := c.hB0, hle := le_rfl } _ (UC6S846.calC_map D.M _
-        (UC6S846.mem_normalizer_iff_map_conj.1 (le_normalizer (D.sylowM.le hτT))) hL) hbB
+        (sz32b_mem_normalizer_iff_map.1 (le_normalizer (D.sylowM.le hτT))) hL) hbB
     have hb' : τ⁻¹ * b * τ ∈ normalizer (L : Set G) := by
       rw [mem_normalizer_iff]
       intro l
@@ -199,7 +182,7 @@ theorem uc22s2112l3p_false_of_inv {D : Data G} {L : Subgroup G} {b : G}
       (normalizer (L : Set G)).subtype
   have hmem : ∀ (g : G) (hg : g ∈ normalizer (L : Set G)),
       (θ ⟨g, hg⟩ * β * (θ ⟨g, hg⟩)⁻¹ = β ∨ θ ⟨g, hg⟩ * β * (θ ⟨g, hg⟩)⁻¹ = β⁻¹) → g ∈ H :=
-    fun g hg h => ⟨⟨g, hg⟩, mem_normalizer_zpowers h, rfl⟩
+    fun g hg h => ⟨⟨g, hg⟩, PartTwo.Inputs1719.SevenFour.mem_normalizer_zpowers_of_conj h, rfl⟩
   have hTH : D.T ≤ H := fun τ hτ =>
     hmem τ (hTN hτ) (Or.inl (by rw [← hcomm τ (hTN hτ) hτ, mul_inv_cancel_right]))
   have hθt : θ ⟨t, htN⟩ * β * (θ ⟨t, htN⟩)⁻¹ = β⁻¹ := by

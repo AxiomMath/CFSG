@@ -6,6 +6,7 @@ public import CFSG.Quasithin.MS93.S38ETypes
 public import CFSG.Quasithin.MS93.MSPLevi
 public import CFSG.Quasithin.MS93.S36SpEType
 public import CFSG.Quasithin.MS93.S38ESecMod
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -95,7 +96,7 @@ theorem ker_le_ker_of_isIrrRep (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
   have hKM : K.subgroupOf M = ρ.ker :=
     Subgroup.comap_map_eq_self_of_injective M.subtype_injective ρ.ker
   have hQK : pCoreOf 2 M ≤ K := fun q hq =>
-    ⟨⟨q, pCoreOf_le' M hq⟩, MonoidHom.mem_ker.2 (hρ.pCore _ hq), rfl⟩
+    ⟨⟨q, LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hq⟩, MonoidHom.mem_ker.2 (hρ.pCore _ hq), rfl⟩
   set N := ρ.ker.map a with hNdef
   have hNn : N.Normal := (MonoidHom.normal_ker ρ).map a hd.2.2.1
   have hNim : S5.imSp a K = N := by rw [S5.imSp, hKM]
@@ -133,7 +134,7 @@ theorem ker_le_ker_of_isIrrRep (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
 theorem card_imSp_le (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
     {S : Type} [CommGroup S] {ρ : ↥M →* MulAut S} (hρ : S38E.IsIrrRep L ρ) (E : Subgroup G) :
     Nat.card (S5.imSp a E) ≤ Nat.card ((E.subgroupOf M).map ρ) := by
-  rw [S5.imSp, S38E.card_map_eq_relIndex_ker, S38E.card_map_eq_relIndex_ker]
+  rw [S5.imSp, card_map_eq_relIndex, card_map_eq_relIndex]
   refine Subgroup.relIndex_le_of_le_left (ker_le_ker_of_isIrrRep h hd hρ) ?_
   unfold Subgroup.relIndex
   exact Subgroup.index_ne_zero_of_finite
@@ -146,7 +147,7 @@ theorem card_lstar_of_sp4Data (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a) 
   have hO : CFSG.pCore 2 ↥L ≤ f.ker := by
     intro y hy
     have hyM : (y : G) ∈ pCoreOf 2 M :=
-      pCoreOf_le_pCoreOf_of_le_normalizer h.L_le h.le_normalizer (mem_pCoreOf_of_mem_pCore_two hy)
+      pCoreOf_le_pCoreOf_of_le_normalizer h.L_le h.le_normalizer (H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 hy)
     obtain ⟨m, hm, hmy⟩ := S5.IsSp4Data.pCoreOf_le_kerG hd h hyM
     rw [MonoidHom.mem_ker, hf, MonoidHom.comp_apply]
     have : Subgroup.inclusion h.L_le y = m := Subtype.ext hmy.symm

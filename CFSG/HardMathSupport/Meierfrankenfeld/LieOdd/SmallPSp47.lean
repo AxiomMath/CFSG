@@ -138,7 +138,7 @@ theorem noIrrFFOffender_psp47 (hK : Nat.card K = 7) :
   obtain ⟨y, hy⟩ := exists_orderOf_four_psp47 hK
   have hr : ∀ B : Subgroup (StatedProj (StatedSp 2 K)), (∀ x ∈ B, ∀ z ∈ B, x * z = z * x) →
       (∀ x ∈ B, x * x = 1) → Nat.card B ≤ 2 ^ 7 :=
-    FFToolkit.rank_le_two_pow_pred_of_orderOf_four (k := 8) hProj ⟨270112, by norm_num⟩ hy
+    FFToolkit.card_le_two_pow_pred_of_orderOf_four (k := 8) hProj ⟨270112, by norm_num⟩ hy
   have hord2 : orderOf (2 : ZMod 7) = 3 := by
     apply orderOf_eq_prime <;> decide
   refine noIrrFFOffender_of_route_A (r := 7) (ρ := 9) (p := 7) (n := 0) hcent hcard2
@@ -160,7 +160,7 @@ end Group
 
 theorem noIrrFFOffender_smallPSp47 {q : PrimePower} (hv : (LieTypeIndex.B 2 q).Valid)
     (h7 : q.card = 7) : NoIrrFFOffender (CFSGIndex.lie ⟨.B 2 q, hv⟩).Group := by
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField
+  have := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField
     (⟨.B 2 q, hv⟩ : ValidLieTypeIndex)
   have hK : Nat.card ↥(ValidLieTypeIndex.fixedField (⟨.B 2 q, hv⟩ : ValidLieTypeIndex)) = 7 := by
     rw [ValidLieTypeIndex.card_fixedField]

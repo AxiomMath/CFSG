@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324Ctx
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3323C23
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -19,7 +21,7 @@ variable {G : Type} [Group G]
 theorem b2_ne_one : b2 ≠ 1 := by
   intro h1
   have h2 := b2_check.2
-  rw [h1, L3.act_one, vec_add_self] at h2
+  rw [h1, L3.act_one, Vol2.Ch10.SecC.vec_add_self'] at h2
   exact e12_check.1 h2.symm
 
 theorem exists_moved_dual {F : Type} [Field F] {g : GL (Fin 3) F} (hg : g ≠ 1) :
@@ -27,8 +29,8 @@ theorem exists_moved_dual {F : Type} [Field F] {g : GL (Fin 3) F} (hg : g ≠ 1)
   by_contra hcon
   push Not at hcon
   apply hg
-  have hM : moduleAct true g = 1 := Matrix.toLin'.injective (LinearMap.ext fun u => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.one_mulVec]
+  have hM : moduleAct true g = 1 := Matrix.mulVecLin_injective (LinearMap.ext fun u => by
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.one_mulVec]
     exact hcon u)
   simp only [moduleAct, ite_true, Matrix.transpose_eq_one] at hM
   have h1 : g⁻¹ = 1 := Units.ext (by rw [hM, Units.val_one])
@@ -85,7 +87,7 @@ theorem false_case3
     ⟨(hVL hx).1, Subgroup.centralizer_le hQq (hVL hx).2⟩
   have hz₀W : z₀ ∈ W := hVLW hz₀VL
   have hLVL : L ≤ Subgroup.normalizer ((⁅vPlus L T, L⁆ : Subgroup G) : Set G) := fun ℓ hℓ =>
-    Main3324.mem_normalizer_comm
+    mem_normalizer_commutator_of_mem
       (((le_conjClosure L T).trans (le_normalizer_conjClosure _ _)) hℓ)
       (Subgroup.le_normalizer hℓ)
   have hWVL : W ≤ ⁅vPlus L T, L⁆ :=
@@ -99,7 +101,7 @@ theorem false_case3
     obtain ⟨ℓ, rfl⟩ := hα₃s γ
     exact ⟨_, rhoV_eq βW hLZ α₃ hβWe ℓ⟩
   have hTZ : T ≤ Subgroup.centralizer (Z : Set G) :=
-    CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T
+    A5.T_le_centralizer_omegaOneCenter T
   have hcz : ∀ {u : G}, u ∈ Z → ∀ t ∈ T, t * u * t⁻¹ = u := fun hu t ht => by
     have := Subgroup.mem_centralizer_iff.mp (hTZ ht) _ hu
     rw [← this]
@@ -132,7 +134,7 @@ theorem false_case3
     exact hD
   have hXN : ∀ {S : Subgroup G}, L ≤ Subgroup.normalizer (S : Set G) →
       X ≤ Subgroup.normalizer ((X ⊓ S : Subgroup G) : Set G) :=
-    fun hS x hx => ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer hx) (hS (hXL hx))
+    fun hS x hx => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx) (hS (hXL hx))
   have hW1 : NCAtMost X ⊥ (X ⊓ W) 1 := by
     have := Ctx3324.ncAtMost_inf (X := X) (c := 1) (bot_le : (⊥ : Subgroup G) ≤ W)
       (by rw [Sec3323.relIndex_one hF β₁ hβ₁s hβ₁k]; norm_num)

@@ -12,6 +12,8 @@ import CFSG.LocalAnalysis.StandardType.GGWitOrthClassR53Aux4
 import CFSG.LocalAnalysis.StandardType.GGWitOrthClassR35Aux2
 import CFSG.LocalAnalysis.StandardType.GGWitOrthClassR34Aux2
 import CFSG.LocalAnalysis.StandardType.GGWitOrthClassR34Aux4
+import CFSG.LocalAnalysis.StandardType.GGWitOrthNormalAux
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -35,24 +37,6 @@ private theorem owR53_coord {n : ℕ} (hn : n = 3) (w : Fin n → ZMod 5) (hw : 
   · exact Or.inr (owR53_neg_half w (hw 0) (hw 1) (hw 2) c hc hsq)
   · exact Or.inl (owR53_weyl_half w (hw 0) (hw 1) (hw 2) c hc hsq)
 
-theorem wit_orthClass_cr {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U : Type} [AddCommGroup U] [Module (ZMod p) U] [Module.Finite (ZMod p) U]
-    (Q : QuadraticForm (ZMod p) U) (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (c : ZMod p) (hc : c ≠ 0) {A : Subgroup (U ≃ₗ[ZMod p] U)} (hA : A = closure (ClassRefl p Q c))
-    (hp5 : 5 ≤ p) (hd : 4 ≤ Module.finrank (ZMod p) U) :
-    ∀ r ∈ A, IsRefl p r → WitCR p A r :=
-  owCc_wit_orthClass_cr hp hp2 Q hQ c hc hA hp5 hd
-
-theorem wit_orthClass_dim3 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U : Type} [AddCommGroup U] [Module (ZMod p) U] [Module.Finite (ZMod p) U]
-    (Q : QuadraticForm (ZMod p) U) (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (c : ZMod p) (hc : c ≠ 0) {A : Subgroup (U ≃ₗ[ZMod p] U)} (hA : A = closure (ClassRefl p Q c))
-    (hp7 : 7 ≤ p) (hd : Module.finrank (ZMod p) U = 3) :
-    WitNEG3 p A ∨ ∀ r ∈ A, IsRefl p r → WitCR p A r :=
-  owD3_wit_orthClass_dim3 hp hp2 Q hQ c hc hA hp7 hd
-
-theorem wit_orthClass_l51 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U : Type} [AddCommGroup U] [Module (ZMod p) U] [Module.Finite (ZMod p) U]
-    (Q : QuadraticForm (ZMod p) U) (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (c : ZMod p) (hc : c ≠ 0) {A : Subgroup (U ≃ₗ[ZMod p] U)} (hA : A = closure (ClassRefl p Q c))
-    (hp3 : p = 3) (hd : 6 ≤ Module.finrank (ZMod p) U) :
-    ∀ r ∈ A, IsRefl p r → WitL51 p A r := by
-  exact owC5_wit_orthClass_l51 hp hp2 Q hQ c hc hA hp3 hd
-
 theorem wit_orthClass_three_three {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U : Type} [AddCommGroup U] [Module (ZMod p) U] [Module.Finite (ZMod p) U]
     (Q : QuadraticForm (ZMod p) U) (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (c : ZMod p) (hc : c ≠ 0) {A : Subgroup (U ≃ₗ[ZMod p] U)} (hA : A = closure (ClassRefl p Q c)) (hai : AbsIrred p A)
     (hp3 : p = 3) (hd : Module.finrank (ZMod p) U = 3) : LinWeyl p A := by
@@ -67,7 +51,7 @@ theorem wit_orthClass_three_three {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U : 
   have hA' : A' = closure (ClassRefl p Q' c) := rfl
   obtain ⟨φ, hφ⟩ := @wit_classRefl_transport p hp hp2 U
     (Fin (Module.finrank (ZMod p) U) → ZMod p) _ _ _ _ Q Q' e he c A A' hA hA'
-  have hai' : AbsIrred p A' := @wit_absIrred_transport p hp U
+  have hai' : AbsIrred p A' := @owNm_absIrred_transport_aux p hp U
     (Fin (Module.finrank (ZMod p) U) → ZMod p) _ _ _ _ e A A' φ hφ hai
   have hlin' : LinWeyl p A' := owR33_coord_linWeyl hp hp3 hd hw c hc hai'
   exact wit_linWeyl_transport e φ hφ hlin'
@@ -107,7 +91,7 @@ private theorem owR34_coord_diag {d : ℕ} (hd : d = 4) (w : Fin d → ZMod 3) (
       (@ClassRefl 3 (Fin 4 → ZMod 3) (Pi.addCommGroup)
         (Pi.Function.module (Fin 4) (ZMod 3) (ZMod 3)) (owR34_QQ w) c))
   rw [← owR34_classRefl_smul w c hc]
-  exact owR34_linWeyl_vec (c⁻¹ • w) (fun i => owR34_zmod3_eq_one_or_two ((c⁻¹ • w) i) (by
+  exact owR34_linWeyl_vec (c⁻¹ • w) (fun i => zmod3_eq_one_or_two ((c⁻¹ • w) i) (by
     simp only [Pi.smul_apply, smul_eq_mul]
     exact mul_ne_zero (inv_ne_zero hc) (hw i)))
 

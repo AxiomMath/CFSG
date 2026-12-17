@@ -90,13 +90,4 @@ theorem lift_ker_le_center {L' R : Type} [Group L'] [Group R] (ψ : L' →* R)
   rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
     (Subgroup.mem_center_iff.mp (hc hz)) l]
 
-theorem quotient_commutator_eq_top {L' : Type} [Group L'] (hL : commutator L' = ⊤)
-    (K₂ : Subgroup L') [K₂.Normal] : commutator (L' ⧸ K₂) = ⊤ := by
-  have hmap : Subgroup.map (QuotientGroup.mk' K₂) (commutator L') = commutator (L' ⧸ K₂) := by
-    change Subgroup.map (QuotientGroup.mk' K₂) ⁅(⊤ : Subgroup L'), ⊤⁆ =
-      ⁅(⊤ : Subgroup (L' ⧸ K₂)), ⊤⁆
-    rw [Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective K₂)]
-  rw [← hmap, hL, Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective K₂)]
-
 end CFSG.StandardType.SCFourOdd

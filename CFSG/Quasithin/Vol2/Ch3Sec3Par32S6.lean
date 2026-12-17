@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3S6Sylow
 public import CFSG.Quasithin.Vol2.Ch3Sec3A6Inputs
 public import CFSG.Quasithin.Vol2.Ch3Sec3Par32S6Pack
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -210,32 +211,32 @@ theorem w2_mem_alt : w2 ∈ alternatingGroup (Fin 6) := by
 theorem codes_R1 : elemsR1.map code = codesR1 := by decide +kernel
 theorem nodup_R1 : codesR1.Nodup := by decide
 theorem invol_R1 : ∀ s ∈ gensR1, s * s = 1 :=
-  CFSG.Permutation.FinPack.sq_of_KL Par32Pack.h16 _ Par32Pack.cGR1 _ (by decide +kernel)
+  CFSG.Permutation.FinPack.sq_of_KL six_le _ Par32Pack.cGR1 _ (by decide +kernel)
     Par32Pack.enc_one (by decide +kernel)
 theorem rmul_R1 : ∀ x ∈ elemsR1, ∀ s ∈ gensR1, code (x * s) ∈ codesR1 := by
   intro x hx s hs
   rw [← codes_R1]
-  exact List.mem_map.2 ⟨_, CFSG.Permutation.FinPack.mul_mem_of_K Par32Pack.h16 _ _ Par32Pack.cR1
+  exact List.mem_map.2 ⟨_, CFSG.Permutation.FinPack.mul_mem_of_K six_le _ _ Par32Pack.cR1
     Par32Pack.cGR1 (by decide +kernel) (by decide +kernel) (by decide +kernel) x hx s hs, rfl⟩
 theorem sq_R1 : ∀ x ∈ elemsR1, x * x = 1 :=
-  CFSG.Permutation.FinPack.sq_of_KL Par32Pack.h16 _ Par32Pack.cR1 _ (by decide +kernel)
+  CFSG.Permutation.FinPack.sq_of_KL six_le _ Par32Pack.cR1 _ (by decide +kernel)
     Par32Pack.enc_one (by decide +kernel)
 theorem elemsP1_eq : elemsP1 = elemsR1.flatMap fun r => elemsK1.map (r * ·) := by
   decide +kernel
 theorem codes_P1 : elemsP1.map code = codesP1 := by decide +kernel
 theorem nodup_P1 : codesP1.Nodup := by decide
 theorem invol_1 : ∀ s ∈ gens1, s * s = 1 :=
-  CFSG.Permutation.FinPack.sq_of_KL Par32Pack.h16 _ Par32Pack.cG1 _ (by decide +kernel)
+  CFSG.Permutation.FinPack.sq_of_KL six_le _ Par32Pack.cG1 _ (by decide +kernel)
     Par32Pack.enc_one (by decide +kernel)
 theorem rmul_P1 : ∀ x ∈ elemsP1, ∀ s ∈ gens1, code (x * s) ∈ codesP1 := by
   intro x hx s hs
   rw [← codes_P1]
-  exact List.mem_map.2 ⟨_, CFSG.Permutation.FinPack.mul_mem_of_K Par32Pack.h16 _ _ Par32Pack.cP1
+  exact List.mem_map.2 ⟨_, CFSG.Permutation.FinPack.mul_mem_of_K six_le _ _ Par32Pack.cP1
     Par32Pack.cG1 (by decide +kernel) (by decide +kernel) (by decide +kernel) x hx s hs, rfl⟩
 theorem conj_R1 : ∀ g ∈ gens1, ∀ r ∈ elemsR1, code (g * r * g) ∈ codesR1 := by
   intro g hg r hr
   rw [← codes_R1]
-  exact List.mem_map.2 ⟨_, CFSG.Permutation.FinPack.conj_mem_of_K Par32Pack.h16 _ _ Par32Pack.cG1
+  exact List.mem_map.2 ⟨_, CFSG.Permutation.FinPack.conj_mem_of_K six_le _ _ Par32Pack.cG1
     Par32Pack.cR1 (by decide +kernel) (by decide +kernel) (by decide +kernel) g hg r hr, rfl⟩
 
 theorem mem_r1_iff (x : Equiv.Perm (Fin 6)) : x ∈ r1 ↔ x ∈ elemsR1 := by
@@ -399,32 +400,32 @@ theorem comm_not_mem_r1 : (t1 * s1)⁻¹ * (s1 * t1) ∉ r1 := by
 theorem codes_R2 : elemsR2.map code = codesR2 := by decide +kernel
 theorem nodup_R2 : codesR2.Nodup := by decide
 theorem invol_R2 : ∀ s ∈ gensR2, s * s = 1 :=
-  CFSG.Permutation.FinPack.sq_of_KL Par32Pack.h16 _ Par32Pack.cGR2 _ (by decide +kernel)
+  CFSG.Permutation.FinPack.sq_of_KL six_le _ Par32Pack.cGR2 _ (by decide +kernel)
     Par32Pack.enc_one (by decide +kernel)
 theorem rmul_R2 : ∀ x ∈ elemsR2, ∀ s ∈ gensR2, code (x * s) ∈ codesR2 := by
   intro x hx s hs
   rw [← codes_R2]
-  exact List.mem_map.2 ⟨_, CFSG.Permutation.FinPack.mul_mem_of_K Par32Pack.h16 _ _ Par32Pack.cR2
+  exact List.mem_map.2 ⟨_, CFSG.Permutation.FinPack.mul_mem_of_K six_le _ _ Par32Pack.cR2
     Par32Pack.cGR2 (by decide +kernel) (by decide +kernel) (by decide +kernel) x hx s hs, rfl⟩
 theorem sq_R2 : ∀ x ∈ elemsR2, x * x = 1 :=
-  CFSG.Permutation.FinPack.sq_of_KL Par32Pack.h16 _ Par32Pack.cR2 _ (by decide +kernel)
+  CFSG.Permutation.FinPack.sq_of_KL six_le _ Par32Pack.cR2 _ (by decide +kernel)
     Par32Pack.enc_one (by decide +kernel)
 theorem elemsP2_eq : elemsP2 = elemsR2.flatMap fun r => elemsK2.map (r * ·) := by
   decide +kernel
 theorem codes_P2 : elemsP2.map code = codesP2 := by decide +kernel
 theorem nodup_P2 : codesP2.Nodup := by decide
 theorem invol_2 : ∀ s ∈ gens2, s * s = 1 :=
-  CFSG.Permutation.FinPack.sq_of_KL Par32Pack.h16 _ Par32Pack.cG2 _ (by decide +kernel)
+  CFSG.Permutation.FinPack.sq_of_KL six_le _ Par32Pack.cG2 _ (by decide +kernel)
     Par32Pack.enc_one (by decide +kernel)
 theorem rmul_P2 : ∀ x ∈ elemsP2, ∀ s ∈ gens2, code (x * s) ∈ codesP2 := by
   intro x hx s hs
   rw [← codes_P2]
-  exact List.mem_map.2 ⟨_, CFSG.Permutation.FinPack.mul_mem_of_K Par32Pack.h16 _ _ Par32Pack.cP2
+  exact List.mem_map.2 ⟨_, CFSG.Permutation.FinPack.mul_mem_of_K six_le _ _ Par32Pack.cP2
     Par32Pack.cG2 (by decide +kernel) (by decide +kernel) (by decide +kernel) x hx s hs, rfl⟩
 theorem conj_R2 : ∀ g ∈ gens2, ∀ r ∈ elemsR2, code (g * r * g) ∈ codesR2 := by
   intro g hg r hr
   rw [← codes_R2]
-  exact List.mem_map.2 ⟨_, CFSG.Permutation.FinPack.conj_mem_of_K Par32Pack.h16 _ _ Par32Pack.cG2
+  exact List.mem_map.2 ⟨_, CFSG.Permutation.FinPack.conj_mem_of_K six_le _ _ Par32Pack.cG2
     Par32Pack.cR2 (by decide +kernel) (by decide +kernel) (by decide +kernel) g hg r hr, rfl⟩
 
 theorem mem_r2_iff (x : Equiv.Perm (Fin 6)) : x ∈ r2 ↔ x ∈ elemsR2 := by
@@ -512,16 +513,16 @@ theorem comm_not_mem_r2 : (w2 * b1)⁻¹ * (b1 * w2) ∉ r2 := by
   decide +kernel
 
 theorem inter_check : ∀ x ∈ elemsR1, x ∈ elemsR2 → x ∈ S6Syl.elemsA :=
-  CFSG.Permutation.FinPack.inter_of_K Par32Pack.h16 _ _ _ Par32Pack.cR1 Par32Pack.cR2
+  CFSG.Permutation.FinPack.inter_of_K six_le _ _ _ Par32Pack.cR1 Par32Pack.cR2
     Par32Pack.cA (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem inter_check' : ∀ x ∈ S6Syl.elemsA, x ∈ elemsR1 ∧ x ∈ elemsR2 := by
   have hA : (S6Syl.elemsA.map CFSG.Permutation.FinPack.enc == Par32Pack.cA) = true := by
     decide +kernel
   intro x hx
-  exact ⟨CFSG.Permutation.FinPack.sub_of_KL Par32Pack.h16 _ _ Par32Pack.cA Par32Pack.cR1 hA
+  exact ⟨CFSG.Permutation.FinPack.sub_of_KL six_le _ _ Par32Pack.cA Par32Pack.cR1 hA
       (by decide +kernel) (by decide +kernel) x hx,
-    CFSG.Permutation.FinPack.sub_of_KL Par32Pack.h16 _ _ Par32Pack.cA Par32Pack.cR2 hA
+    CFSG.Permutation.FinPack.sub_of_KL six_le _ _ Par32Pack.cA Par32Pack.cR2 hA
       (by decide +kernel) (by decide +kernel) x hx⟩
 
 theorem r1_inf_r2 : r1 ⊓ r2 = aBar2 := by
@@ -545,18 +546,5 @@ theorem eq_of_mem_r1_inf_r2 {x : Equiv.Perm (Fin 6)} (hx : x ∈ r1 ⊓ r2)
 
 theorem card_fix_a1 : (Finset.univ.filter fun v : Vec4 => act a1 v = v).card = 4 := by
   decide +kernel
-
-theorem eq_alternatingGroup_or_eq_top {H : Subgroup (Equiv.Perm (Fin 6))}
-    (hH : alternatingGroup (Fin 6) ≤ H) : H = alternatingGroup (Fin 6) ∨ H = ⊤ := by
-  have hdvd := Subgroup.index_dvd_of_le hH
-  rw [alternatingGroup.index_eq_two] at hdvd
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h2
-  · exact Or.inr (Subgroup.index_eq_one.mp h1)
-  · left
-    have e1 := Subgroup.card_mul_index H
-    have e2 := Subgroup.card_mul_index (alternatingGroup (Fin 6))
-    rw [h2] at e1
-    rw [alternatingGroup.index_eq_two] at e2
-    exact (Subgroup.eq_of_le_of_card_ge hH (by omega)).symm
 
 end CFSG.Quasithin.H13.Par32

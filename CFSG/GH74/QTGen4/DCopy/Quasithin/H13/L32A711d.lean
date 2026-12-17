@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32A711d
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A711c
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -20,14 +22,14 @@ include C
 theorem bD_le_F4 : bD T L V H₂ V₂ ≤ d1 T L H₂ V₂ := sup_le C.I2_le_d1_F4 (pCoreOf_le 2 _)
 
 theorem d1_le_NbD_F4 : d1 T L H₂ V₂ ≤ Subgroup.normalizer (bD T L V H₂ V₂ : Set G) := fun _ hg =>
-  F6.mem_normalizer_sup (C.d1_le_NI2_F4 hg) (le_normalizer_pCoreOf 2 _ hg)
+  mem_normalizer_sup' (C.d1_le_NI2_F4 hg) (le_normalizer_pCoreOf 2 _ hg)
 
 theorem O2d1_le_O2b_F4 : pCoreOf 2 (d1 T L H₂ V₂) ≤ pCoreOf 2 (bD T L V H₂ V₂) :=
   le_pCoreOf_of_le_normalizer 2 le_sup_right (C.bD_le_F4.trans (le_normalizer_pCoreOf 2 _))
     (pCoreOf_isPGroup 2 _)
 
 theorem pB_F4 : pCoreOf 2 (bD T L V H₂ V₂) = pCoreOf 2 (d1 T L H₂ V₂) :=
-  le_antisymm (U3.pCoreOf_le_pCoreOf C.bD_le_F4 C.d1_le_NbD_F4) C.O2d1_le_O2b_F4
+  le_antisymm (S1549D.pCoreOf_le_pCoreOf_of_normalizes C.bD_le_F4 C.d1_le_NbD_F4) C.O2d1_le_O2b_F4
 
 theorem bD_S3_F4 : quasithinO2QuotientIso (bD T L V H₂ V₂) (Equiv.Perm (Fin 3)) :=
   U3.quasithinO2QuotientIso_of_sup le_sup_left (C.bD_le_F4.trans C.d1_le_NI2_F4)
@@ -69,7 +71,7 @@ theorem bD_cent_F4 :
   have hKB : K ≤ bD T L V H₂ V₂ := inf_le_left
   have hBN : bD T L V H₂ V₂ ≤ Subgroup.normalizer (K : Set G) := fun _ hg =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hg,
-      mem_normalizer_centralizer' (C.d1_le_NV2_F4 (C.bD_le_F4 hg))⟩
+      mem_normalizer_centralizer_of_mem_normalizer (C.d1_le_NV2_F4 (C.bD_le_F4 hg))⟩
   have h3 : 3 ∣ K.relIndex (bD T L V H₂ V₂) :=
     dvd_relIndex_of_pow_mem hKB hBN C.l_mem_bD_F4 Nat.prime_three
       (by rw [C.hl3]; exact one_mem _) (fun h => C.l_not_cent_F4 h.2)
@@ -121,7 +123,7 @@ theorem aD_S3_F4 : quasithinO2QuotientIso (aD T L H₂ V₂) (Equiv.Perm (Fin 3)
   U3.quot_S3_of_index_three C.aD_syl_F4 C.aD_idx_F4 C.aD_nn_F4
 
 theorem pA_F4 : pCoreOf 2 (aD T L H₂ V₂) = aD T L H₂ V₂ ⊓ pCoreOf 2 (d1 T L H₂ V₂) :=
-  le_antisymm (le_inf (pCoreOf_le 2 _) (U3.pCoreOf_le_pCoreOf inf_le_left C.d1_le_NaD_F4))
+  le_antisymm (le_inf (pCoreOf_le 2 _) (S1549D.pCoreOf_le_pCoreOf_of_normalizes inf_le_left C.d1_le_NaD_F4))
     (U3.inf_pCoreOf_le_pCoreOf_of_le inf_le_left)
 
 theorem d1_S3S3_F4 :

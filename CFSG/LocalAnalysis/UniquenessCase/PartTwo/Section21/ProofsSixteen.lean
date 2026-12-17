@@ -21,12 +21,7 @@ private theorem isL2_of_isAlt_five {X : Type} [Group X] {n : ℕ} (h : IsAlt X n
     IsL2 X 2 := by
   subst hn
   obtain ⟨e⟩ := h
-  exact CFSG.Quasithin.H13.A5.lieModel_of_alternating_five e
-
-private theorem calC_ne_top {D : Data G} {L : Subgroup G} (hL : L ∈ calC D.M) : L ≠ ⊤ := by
-  intro htop
-  have hLM : L ≤ D.M := CFSG.Open.IsSubnormal.le hL.1
-  exact uc22p20a_M_ne_top D (top_le_iff.mp (htop ▸ hLM))
+  exact OddStandard.Seitz77.lieModel_of_alt e
 
 private theorem barInf_isCatalogGroup {D : Data G} {L : Subgroup G}
     (hL : L ∈ calC D.M) : CFSG.Open.IsCatalogGroup (BarInf L) := by

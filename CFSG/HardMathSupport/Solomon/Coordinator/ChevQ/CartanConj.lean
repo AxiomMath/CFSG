@@ -2,6 +2,10 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6FourRank
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Gen2318
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -86,16 +90,6 @@ theorem conj_eq_of_sylow_unique {p n : ℕ} [Fact p.Prime] [Finite X] (N : Subgr
 
 end Sylow
 
-theorem finite_mulAut (S : Type) [Group S] [Finite S] : Finite (MulAut S) :=
-  inferInstanceAs (Finite (S ≃* S))
-
-theorem inn_normal (S : Type) [Group S] : ((MulAut.conj : S →* MulAut S).range).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨a, rfl⟩ := MonoidHom.mem_range.1 hn
-  refine MonoidHom.mem_range.2 ⟨g a, ?_⟩
-  ext x
-  simp [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply, mul_assoc]
-
 theorem cartan_of_four_sl2 {F : Type} [Field F] [Finite F] {S : Type} [Group S] (h4 : Nat.card F = 4)
     (ψ : Fin 4 → SL(2, F) →* S) (hψ : ∀ i, Function.Injective (ψ i))
     (hc : ∀ i j, i ≠ j → ∀ A B, Commute (ψ i A) (ψ j B)) :
@@ -104,7 +98,7 @@ theorem cartan_of_four_sl2 {F : Type} [Field F] [Finite F] {S : Type} [Group S] 
       ∃ U : Subgroup S, U ≠ ⊥ ∧ IsPGroup 2 ↥U ∧ ∀ φ ∈ A, ∀ u ∈ U, φ u ∈ U := by
   obtain ⟨w, hw0, hw⟩ := TwE6FourRankAux.exists_sq_add_add_one h4
   obtain ⟨A, U, hA, hAcard, hU0, hU2, hAN, hcen⟩ :=
-    TwE6FourRankAux.partI_of_four (TwE6FourRankAux.two_eq_zero_of_natCard h4) hw0 hw ψ hψ hc
+    TwE6FourRankAux.partI_of_four (two_eq_zero_of_natCard h4) hw0 hw ψ hψ hc
   have : IsMulCommutative A := hA.1
   let κ : A →* MulAut S := (MulAut.conj : S →* MulAut S).comp A.subtype
   have hκinj : Function.Injective κ := by
@@ -184,8 +178,8 @@ end CartanConjAux
 theorem twE6FourRankInnerConj_of_sylow (h : TwE6FourSylowRankUnique) : TwE6FourRankInnerConj := by
   intro S _ _ d hd hiso E F hEi hFi hEc hFc hEn hFn
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Finite (MulAut S) := CartanConjAux.finite_mulAut S
-  have := CartanConjAux.inn_normal S
+  have : Finite (MulAut S) := quotFiniteMulAut S
+  have := ggInn_normal S
   exact CartanConjAux.conj_eq_of_sylow_unique (p := 3) (n := 4)
     (N := (MulAut.conj : S →* MulAut S).range)
     (fun P E' F' hE' hF' hEi' hFi' hEc' hFc' hEn' hFn' =>
@@ -203,8 +197,8 @@ theorem gen2318RankFour_of_sylow (hU : Gen2318RankFourSylowUniq) (hC : Gen2318Ra
     Gen2318RankFour := by
   intro S _ _ d hd hiso E hEi hEc hEn
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Finite (MulAut S) := CartanConjAux.finite_mulAut S
-  have := CartanConjAux.inn_normal S
+  have : Finite (MulAut S) := quotFiniteMulAut S
+  have := ggInn_normal S
   obtain ⟨A, hAi, hAc, hAn, U, hU0, hU2, hUn⟩ := hC S d hd hiso
   obtain ⟨g, hg⟩ := CartanConjAux.conj_eq_of_sylow_unique (p := 3) (n := 4)
     (N := (MulAut.conj : S →* MulAut S).range)

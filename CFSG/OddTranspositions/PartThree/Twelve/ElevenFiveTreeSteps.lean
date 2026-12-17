@@ -49,7 +49,7 @@ private lemma fiveForm_add_smul_self (k : ℕ) (ε : Bool) (a b : ZMod 5)
     fiveForm k ε (a • x + b • y) (a • x + b • y) =
       a ^ 2 * fiveForm k ε x x + 2 * a * b * fiveForm k ε x y +
         b ^ 2 * fiveForm k ε y y := by
-  rw [fiveForm_add_left, fiveForm_add_right, fiveForm_add_right,
+  rw [fiveForm_add_left', fiveForm_add_right, fiveForm_add_right,
     fiveForm_smul_smul, fiveForm_smul_smul, fiveForm_smul_smul, fiveForm_smul_smul,
     fiveForm_comm k ε y x]
   ring
@@ -57,7 +57,7 @@ private lemma fiveForm_add_smul_self (k : ℕ) (ε : Bool) (a b : ZMod 5)
 private lemma fiveForm_add_smul_left (k : ℕ) (ε : Bool) (a b : ZMod 5)
     (x y z : Fin (k + 1) → ZMod 5) :
     fiveForm k ε (a • x + b • y) z = a * fiveForm k ε x z + b * fiveForm k ε y z := by
-  rw [fiveForm_add_left, fiveForm_smul_left, fiveForm_smul_left]
+  rw [fiveForm_add_left', fiveForm_smul_left, fiveForm_smul_left]
 
 private lemma fiveForm_sub_smul_self (k : ℕ) (ε : Bool) (c : ZMod 5)
     (x y : Fin (k + 1) → ZMod 5) :
@@ -94,7 +94,7 @@ theorem exists_fiveNondeg_hyperplane {k : ℕ} {ε : Bool}
     have hxy := h (x + y) (add_mem hx hy)
     have hx0 := h x hx
     have hy0 := h y hy
-    rw [fiveForm_add_left, fiveForm_add_right, fiveForm_add_right,
+    rw [fiveForm_add_left', fiveForm_add_right, fiveForm_add_right,
       hx0, hy0, fiveForm_comm k ε y x] at hxy
     have h2 : (2 : ZMod 5) * fiveForm k ε x y = 0 := by
       ring_nf at hxy ⊢
@@ -507,10 +507,10 @@ theorem exists_e11G3_path {k : ℕ} {ε : Bool} {W : Submodule (ZMod 5) (Fin (k 
       mul_zero, mul_zero, add_zero]
   have hB10 : fiveForm k ε (b0 + u) b0 = q := by rw [fiveForm_comm]; exact hB01
   have hB11 : fiveForm k ε (b0 + u) (b0 + u) = q := by
-    rw [fiveForm_add_left, fiveForm_add_right, fiveForm_add_right, hB00, hb0u, huNb0, huQ]
+    rw [fiveForm_add_left', fiveForm_add_right, fiveForm_add_right, hB00, hb0u, huNb0, huQ]
     ring
   have hB12 : fiveForm k ε (b0 + u) ((2 * q) • u' + (4 : ZMod 5) • u) = 2 * q := by
-    rw [fiveForm_add_left, fiveForm_add_right, fiveForm_add_right, fiveForm_smul_right,
+    rw [fiveForm_add_left', fiveForm_add_right, fiveForm_add_right, fiveForm_smul_right,
       fiveForm_smul_right, fiveForm_smul_right, fiveForm_smul_right, hb0u', hb0u, hBuu', huQ]
     ring
   have hB20 : fiveForm k ε ((2 * q) • u' + (4 : ZMod 5) • u) b0 = 0 := by

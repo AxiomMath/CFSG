@@ -56,6 +56,6 @@ theorem i67Cover_of_autAt
 
 theorem i67Cover_holds :
        I67Cover :=
-  i67Cover_of_autAt (i107AutAt_holds (rk2InnRank_of_kRank rk2KRank) outRank107_holds)
+  i67Cover_of_autAt (CFSG.LocalAnalysis.GLTheoremA.i107AutAt_of_rk2 (rk2InnRank_of_kRank rk2KRank) outRank107_holds)
 
 end CFSG.LocalAnalysis.GLTheoremA

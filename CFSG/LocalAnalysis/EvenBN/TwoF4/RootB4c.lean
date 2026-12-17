@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.RootB4W
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public noncomputable section
 
@@ -96,7 +98,7 @@ theorem isLift5_mul {x x' : G} {c e : h.K} (hx : d.IsLift5 x c) (hx' : d.IsLift5
   set w12 := h.elt (rootElt h.K h.a Idx.i5.center (largeReeSigma h.a e * c)) with hw12
   have hw12W : w12 ∈ d.W12 := d.V12_le_W12 (h.elt_rootElt_mem_V .i12 _)
   have e1 : ⁅x * x', h.t⁆ = β * v' * z' * v * z := by
-    rw [commutatorElement_mul_left_eq, hxt', hxt, hβ]
+    rw [commutatorElement_mul_left_eq_conj_mul, hxt', hxt, hβ]
     simp only [commutatorElement_def]
     have hz'c : x * z' = z' * x := (d.W12_mul_comm hx'.2 hx.1).symm
     calc x * (v' * z') * x⁻¹ * (v * z) = x * v' * (z' * x⁻¹) * (v * z) := by group
@@ -190,15 +192,15 @@ theorem V5_sup_W12_le_centralizer_B1 : h.V .i5 ⊔ d.W12 ≤ centralizer (d.B1 :
     fun z hz => mem_centralizer_iff.2 fun y hy => d.B1_comm hy (d.W12_le_B1 hz)
 
 theorem comm_W_W11 {x y : G} (hx : x ∈ d.W) (hy : y ∈ d.W11) : ⁅x, y⁆ = 1 := by
-  have hyB : y ∈ d.B2 := mem_sup_right (d.W11_le_B1 hy)
+  have hyB : y ∈ d.B2 := Subgroup.mem_sup_right (d.W11_le_B1 hy)
   have hS1 : ∀ {z : G}, z ∈ d.W → ⁅z, y⁆ ∈ h.S₁ := fun hz => (d.W_le_B4 hz).2.2.2.1 y hyB
   have hS12 : h.S₁ ≤ h.S₂ := h.S₁_le_S₂_le_S₃_le_S₄_le_S.1
   have hmul : ∀ z ∈ d.W, ∀ z' ∈ d.W, ⁅z * z', y⁆ = ⁅z, y⁆ * ⁅z', y⁆ := fun z hz z' hz' => by
-    rw [commutatorElement_mul_left_eq, ← mem_centralizer_iff.1 (d.W_le_B4 hz).2.1 _
+    rw [commutatorElement_mul_left_eq_conj_mul, ← mem_centralizer_iff.1 (d.W_le_B4 hz).2.1 _
       (hS12 (hS1 hz')), mul_inv_cancel_right]
     exact h.R₁_comm (h.S₁_le_R₁ (hS1 hz')) (h.S₁_le_R₁ (hS1 hz))
   have hconst : ∀ z ∈ d.W, ∀ u ∈ h.V .i5 ⊔ d.W12, ⁅z * u, y⁆ = ⁅z, y⁆ := fun z _ u hu => by
-    rw [commutatorElement_mul_left_eq, commutatorElement_eq_one_iff_mul_comm.2
+    rw [commutatorElement_mul_left_eq_conj_mul, commutatorElement_eq_one_iff_mul_comm.2
       (mem_centralizer_iff.1 (d.V5_sup_W12_le_centralizer_B1 hu) y (d.W11_le_B1 hy)).symm]
     group
   have hequiv : ∀ τ : h.Kˣ × h.Kˣ, torusPair h.a τ ∈ torusHi h.K h.a .i6 → ∀ z ∈ d.W,
@@ -249,7 +251,7 @@ theorem Kp_le_normalizer_imIn {M : Subgroup G} (hM : M ≤ d.B4)
     conv_rhs => rw [← hkt]
     group
   intro k hk
-  refine mem_normalizer_of_conj_mem (key hk) fun v hv => ?_
+  refine mem_normalizer_of_both (key hk) fun v hv => ?_
   have := key (inv_mem hk) v hv
   rwa [inv_inv] at this
 
@@ -277,12 +279,12 @@ theorem B4_le_centralizer_B1 : d.B4 ≤ centralizer (d.B1 : Set G) := by
   set Z := d.B4 ⊓ centralizer (d.B1 : Set G) with hZ
   have hZB : Z ≤ d.B4 := inf_le_left
   have hZK : h.Kp ≤ normalizer (Z : Set G) := fun k hk =>
-    mem_normalizer_inf (d.Kp_le_normalizer_B4 hk)
-      (mem_normalizer_centralizer (d.Kp_le_normalizer_B1 hk))
+    mem_normalizer_inf_of_mem (d.Kp_le_normalizer_B4 hk)
+      (mem_normalizer_centralizer_of_mem (d.Kp_le_normalizer_B1 hk))
   have hS4B1 : h.S₄ ≤ centralizer (d.B1 : Set G) :=
     (h.S₂_le_S₃_le_S₄_le_S.2.2.1).trans (le_centralizer_iff.1 d.B1_le_centralizer_S)
   have hB2B1 : d.B2 ≤ centralizer (d.B1 : Set G) := fun b hb =>
-    mem_centralizer_iff.2 fun y hy => d.B2_comm (mem_sup_right hy) hb
+    mem_centralizer_iff.2 fun y hy => d.B2_comm (Subgroup.mem_sup_right hy) hb
   have hQ : d.Q4 ≤ Z := le_inf d.Q4_le_B4 (sup_le hS4B1 hB2B1)
   have hW : d.W ≤ Z := le_inf d.W_le_B4 d.W_le_centralizer_B1
   have himK := d.Kp_le_normalizer_imIn hZB hZK
@@ -292,7 +294,7 @@ theorem B4_le_centralizer_B1 : d.B4 ≤ centralizer (d.B1 : Set G) := by
     · obtain ⟨b, hb, hbt⟩ := d.exists_B2_comm_t hv
       exact ⟨b, hQ (d.B2_le_Q4 hb), 1, one_mem _, by rw [mul_one, hbt]⟩
     · obtain ⟨c, hcW, -, hc⟩ := d.exists_W_B4_comm_t hu
-      exact ⟨c, hW hcW, (u⁻¹ * ⁅c, h.t⁆)⁻¹, inv_mem (mem_sup_right (d.W12_le_B1 hc)), by group⟩
+      exact ⟨c, hW hcW, (u⁻¹ * ⁅c, h.t⁆)⁻¹, inv_mem (Subgroup.mem_sup_right (d.W12_le_B1 hc)), by group⟩
   have := d.eq_B4_of_S₄_le_imIn hZB hQ hS
   rw [← this]
   exact inf_le_right
@@ -322,11 +324,11 @@ theorem eq_A1_of_le {E : Subgroup G} (hEA : E ≤ d.A1) (hR : h.R₁ ≤ E) (hW 
     conv_lhs => rw [← hjt]
     group
   have hnorm : ∀ {j : G}, j ∈ h.J → j ∈ normalizer (M : Set G) := fun {j} hj =>
-    mem_normalizer_of_conj_mem (hconj hj) fun v hv => by
+    mem_normalizer_of_both (hconj hj) fun v hv => by
       have := hconj (inv_mem hj) v hv
       rwa [inv_inv] at this
   have h1J : h.elt (rootElt h.K h.a .i1 1) ∈ h.J :=
-    h.P_sup_Tsyl_le_J_Kp.1 (mem_sup_left (h.V_le_P .i1 (h.elt_rootElt_mem_V .i1 1)))
+    h.P_sup_Tsyl_le_J_Kp.1 (Subgroup.mem_sup_left (h.V_le_P .i1 (h.elt_rootElt_mem_V .i1 1)))
   have hMeq : M = h.R₁ := by
     by_contra hne
     have hle := h.le_V12_of_invariant hMR (fun b hb => hnorm (h.H_le_J hb)) (hnorm h1J)
@@ -350,8 +352,8 @@ theorem A1_le_centralizer_A1 : d.A1 ≤ centralizer (d.A1 : Set G) := by
     (le_inf d.R₁_le_A1 (le_centralizer_iff.1 d.A1_le_centralizer_R₁))
     (le_inf d.W11_le_A1 fun y hy => mem_centralizer_iff.2 fun x hx =>
       (mem_centralizer_iff.1 (d.B4_le_centralizer_B1 (d.A1_le_B4 hx)) y (d.W11_le_B1 hy)).symm)
-    fun j hj => mem_normalizer_inf (d.J_le_normalizer_A1 hj)
-      (mem_normalizer_centralizer (d.J_le_normalizer_A1 hj))
+    fun j hj => mem_normalizer_inf_of_mem (d.J_le_normalizer_A1 hj)
+      (mem_normalizer_centralizer_of_mem (d.J_le_normalizer_A1 hj))
   exact fun x hx => (hE.ge hx).2
 
 theorem A1_comm {x y : G} (hx : x ∈ d.A1) (hy : y ∈ d.A1) : x * y = y * x :=
@@ -368,7 +370,7 @@ theorem A1_mul_self {x : G} (hx : x ∈ d.A1) : x * x = 1 := by
   have hE := d.eq_A1_of_le (E := E) (fun y hy => hy.1)
     (fun y hy => ⟨d.R₁_le_A1 hy, h.R₁_mul_self hy⟩)
     (fun y hy => ⟨d.W11_le_A1 hy, d.W11_mul_self hy⟩)
-    fun j hj => mem_normalizer_of_conj_mem
+    fun j hj => mem_normalizer_of_both
       (fun y hy => ⟨d.conj_J_mem_A1 hj hy.1, by
         rw [show j * y * j⁻¹ * (j * y * j⁻¹) = j * (y * y) * j⁻¹ by group, hy.2]; group⟩)
       fun y hy => ⟨by simpa using d.conj_J_mem_A1 (inv_mem hj) hy.1, by
@@ -486,8 +488,8 @@ theorem B4_le_centralizer_B2 : d.B4 ≤ centralizer (d.B2 : Set G) := by
   set Z := d.B4 ⊓ centralizer (d.B2 : Set G) with hZ
   have hZB : Z ≤ d.B4 := inf_le_left
   have hZK : h.Kp ≤ normalizer (Z : Set G) := fun k hk =>
-    mem_normalizer_inf (d.Kp_le_normalizer_B4 hk)
-      (mem_normalizer_centralizer (d.Kp_le_normalizer_B2 hk))
+    mem_normalizer_inf_of_mem (d.Kp_le_normalizer_B4 hk)
+      (mem_normalizer_centralizer_of_mem (d.Kp_le_normalizer_B2 hk))
   have hQ : d.Q4 ≤ Z := le_inf d.Q4_le_B4
     (sup_le (le_centralizer_iff.1 d.B2_le_centralizer_S₄) d.B2_le_centralizer_B2)
   have hA : d.A1 ≤ Z := le_inf d.A1_le_B4 fun x hx =>

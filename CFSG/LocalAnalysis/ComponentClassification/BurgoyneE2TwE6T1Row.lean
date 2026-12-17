@@ -235,7 +235,7 @@ theorem burgTorusFor_t1 (hp2 : p ≠ 2) (hf : 1 ≤ f) (h5 : 5 ≤ p ^ f)
         exact inv_mem hvc) x hx
       rwa [← rootDiagUnit_inv, inv_inv] at h
     · have hχ := hS'χ c hcS
-      rw [CFSG.ComponentClassification.CatLeafProof.rootChar_single'] at hχ
+      rw [RankThree.PartOne.KE.CTTorus.rootChar_single] at hχ
       have h4 : c (t1Node 4) = 1 := by rwa [hχ, one_mul] at h24
       have hc1 : c = 1 := by
         funext i

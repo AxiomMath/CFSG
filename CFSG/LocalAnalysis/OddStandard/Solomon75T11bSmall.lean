@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75T11bOrders
 public import CFSG.LocalAnalysis.OddStandard.Solomon75GH71Succ
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -13,7 +15,7 @@ theorem not_eight_of_alt {G : Type} [Group G] {n : ℕ} (hn8 : 8 ≤ n) (hn11 : 
     (e : G ≃* alternatingGroup (Fin n)) : (Nat.card G).factorization 2 ≠ 8 := by
   intro hv
   have hc : Nat.card G = n.factorial / 2 :=
-    (Nat.card_congr e.toEquiv).trans (natCard_alternatingGroup_fin (by omega))
+    (Nat.card_congr e.toEquiv).trans (card_altGroup (by omega))
   interval_cases n
   all_goals exact false_of_card_eq_of_factorization hv hc (by decide +kernel)
 
@@ -39,10 +41,6 @@ end Small
 section Sporadic
 
 
-theorem card_nativeM23 : Nat.card NativeSporadic.M23 = 10200960 := by
-  rw [CFSG.Sporadic.Mathieu.nativeM23_eq]
-  exact (Nat.card_eq_fintype_card (α := CFSG.M23.M23Group.H0)).trans CFSG.M23.M23Group.card_M23
-
 theorem not_eight_of_sporadic {G : Type} [Group G]
     (h : IsSporadic G .M12 ∨ IsSporadic G .M22 ∨ IsSporadic G .M23 ∨ IsSporadic G .J1 ∨
       IsSporadic G .J2 ∨ IsSporadic G .J3 ∨ IsSporadic G .McL) :
@@ -56,7 +54,7 @@ theorem not_eight_of_sporadic {G : Type} [Group G]
       (CFSG.Sporadic.Mathieu.card_M22 : Nat.card (NativeSporadic.Carrier .M22) = 443520))
       (by decide +kernel)
   · exact false_of_card_eq_of_factorization hv ((Nat.card_congr e.toEquiv).trans
-      (card_nativeM23 : Nat.card (NativeSporadic.Carrier .M23) = 10200960))
+      (Sporadic.Schreier.m23_card : Nat.card (NativeSporadic.Carrier .M23) = 10200960))
       (by decide +kernel)
   · exact false_of_card_eq_of_factorization hv ((Nat.card_congr e.toEquiv).trans
       (CFSG.Sporadic.J1.card_J1 : Nat.card (NativeSporadic.Carrier .J1) = 175560))

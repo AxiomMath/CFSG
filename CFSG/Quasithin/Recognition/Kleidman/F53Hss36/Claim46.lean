@@ -36,7 +36,7 @@ theorem claim6 {μ : Geo H M} (hμ : μ ∈ nbrs α') (hVQ : Vn β ≤ Qv μ) :
   have hc4 : Nat.card (((Vn β).subgroupOf (stab α')).map θ) = 4 := by
     rw [C.card_map_theta hθk C.Vn_beta_le_stab]; exact C.claim5.2.1
   have hQμ : Qv μ ≤ stab α' ⊓ stab μ := by
-    have := Qv_le_inf C.hA (mem_nbrs_comm hμ)
+    have := Qv_le_inf C.hA (S42B1.nbrs_symm hμ)
     rwa [inf_comm] at this
   have hsub : ((Vn β).subgroupOf (stab α')).map θ ≤
       ((stab α' ⊓ stab μ).subgroupOf (stab α')).map θ :=

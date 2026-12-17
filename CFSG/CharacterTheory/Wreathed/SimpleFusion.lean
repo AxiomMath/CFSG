@@ -5,6 +5,7 @@ public import CFSG.Adapters.QiuzhenLegacy.Compat.G7.ConjugationFamily
 public import CFSG.CharacterTheory.Wreathed.ActualLocalActions
 public import CFSG.CharacterTheory.Semidihedral.InvolutionFusion
 public import CFSG.LocalAnalysis.RankTwoShapes.CentralMovement
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public noncomputable section
 
@@ -403,15 +404,6 @@ theorem modelBaseSylowQuotient_conjugate_eq_of_v_order_two [Finite G]
   change modelSwapProjection S e (x / y) = 1
   rw [div_eq_mul_inv, map_mul, map_inv, hpres, mul_comm, modelSwap_inv_mul_cancel]
 
-theorem commutator_eq_top_of_nonabelian_simple [IsSimpleGroup G]
-    (hnonab : ∃ a b : G, a * b ≠ b * a) : commutator G = ⊤ := by
-  have hnormal : (commutator G).Normal := inferInstance
-  rcases hnormal.eq_bot_or_eq_top with h | h
-  · have hcomm := isMulCommutative_iff.mp ((commutator_eq_bot_iff G).mp h)
-    obtain ⟨a, b, hab⟩ := hnonab
-    exact (hab (hcomm a b)).elim
-  · exact h
-
 theorem modelBase_proper_in_sylow {n : ℕ}
     (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n)) : modelBase S e ≠ (S : Subgroup G) := by
   intro h
@@ -431,7 +423,7 @@ theorem modelVNormalizer_order_ne_two_of_simple [Finite G] [IsSimpleGroup G]
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hF : (S : Subgroup G).focalSubgroup = S := by
     rw [← Subgroup.commutator_inf_eq_focalSubgroup S,
-      commutator_eq_top_of_nonabelian_simple hnonab, top_inf_eq]
+      commutator_eq_top_of_simple hnonab, top_inf_eq]
   have hle : (S : Subgroup G) ≤ modelBase S e := by
     rw [← hF]
     exact model_base_contains_focal_of_v_order_two n hn S e hcard

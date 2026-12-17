@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S143IF
 public import CFSG.Quasithin.EmptyFaithful.S143Fuse
 public import CFSG.Quasithin.EmptyFaithful.S143IE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -30,7 +31,7 @@ theorem Counter.conj_mem_qOf_of_not_commute (c18a : Concl18a T M g) {t₀ s y z 
   have hzV : z ∈ VZ T M := Hyp1281Two.omegaOneCenter_le_VZ T M hz
   have hzs : z * s = s * z := Subgroup.mem_centralizer_iff.mp (hTH hsT) z hz
   have hVab : ∀ a ∈ VZ T M, ∀ b ∈ VZ T M, a * b = b * a := fun a ha b hb =>
-    mul_comm_of_sq_eq_one (fun w hw => c.VZ_sq hw) ha hb
+    comm_of_sq (fun w hw => c.VZ_sq hw) ha hb
   have hzC : z ∈ VZ T M ⊓ Subgroup.centralizer ({s} : Set G) :=
     ⟨hzV, Subgroup.mem_centralizer_singleton_iff.mpr hzs⟩
   have hCcard : Nat.card ↥(VZ T M ⊓ Subgroup.centralizer ({s} : Set G)) = 2 := by
@@ -88,7 +89,7 @@ theorem Counter.conj_mem_qOf_of_not_commute (c18a : Concl18a T M g) {t₀ s y z 
         _ = y * (z * w) * y⁻¹ := by group
     exact mul_left_cancel (mul_right_cancel h1)
   have hP'8 : Nat.card ↥(conjSubgroup (rOf T M ⊓ Subgroup.centralizer ({s} : Set G)) y) = 8 := by
-    rw [S143.card_conjSubgroup, hP8]
+    rw [H13.Sec1217.card_conj1217, hP8]
   have huniq : ∀ w ∈ conjSubgroup (rOf T M ⊓ Subgroup.centralizer ({s} : Set G)) y,
       w * w = 1 → w ≠ 1 → w = y⁻¹ * z * y := by
     intro w hw hw2 hw1

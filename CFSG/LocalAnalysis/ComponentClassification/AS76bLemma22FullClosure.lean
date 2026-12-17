@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma22FullClosureBasic
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma38Core
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Thm5
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.AschbacherComponentTypeTheorem5MilestoneDefs
 
 public section
 
@@ -44,7 +46,7 @@ theorem mem_centralizer_of_centralizes {D M : Subgroup G} (hM : ⁅M, M⁆ = M) 
     (ht : aschbacherThm5Centralizes (aschbacherThm5Core D) (M ⊔ aschbacherThm5Core D) t) :
     t ∈ centralizer (M : Set G) := by
   have hc : ∀ m ∈ M, ∃ c ∈ aschbacherThm5Core D, t⁻¹ * m * t = m * c⁻¹ := fun m hm =>
-    ⟨t⁻¹ * m⁻¹ * t * m, ht m (mem_sup_left hm), by group⟩
+    ⟨t⁻¹ * m⁻¹ * t * m, ht m (Subgroup.mem_sup_left hm), by group⟩
   have hkey : M ≤ centralizer ({t} : Set G) := by
     rw [← hM, commutator_le]
     intro m₁ h₁ m₂ h₂
@@ -165,14 +167,14 @@ theorem componentBars_ne : componentBars L (conj L g) 0 ≠ componentBars L (con
   have hpre := congrArg (aschbacherThm5Preimage (L ⊔ conj L g)) h
   rw [preimage_componentBars_zero, preimage_componentBars_one] at hpre
   have hLA : L ≤ conj L g := by
-    refine le_of_forall_mem_mul (commutator_self_eq hS.quasisimple) le_sup_left
+    refine le_of_forall_mem_mul (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hS.quasisimple) le_sup_left
       (fun o ho x hx => hS.commute_of_mem_core ho hx) fun l hl => ?_
-    have hl' : l ∈ conj L g ⊔ aschbacherThm5Core (L ⊔ conj L g) := hpre ▸ mem_sup_left hl
-    obtain ⟨a, ha, o, ho, hao⟩ := exists_mul_of_mem_sup_of_le_normalizer
+    have hl' : l ∈ conj L g ⊔ aschbacherThm5Core (L ⊔ conj L g) := hpre ▸ Subgroup.mem_sup_left hl
+    obtain ⟨a, ha, o, ho, hao⟩ := ABGTheoremB.exists_mul_of_mem_sup
       (hS.core_le_centralizer_conj.trans (centralizer_le_normalizer _)) hl'
     exact ⟨a, ha, o, ho, hao⟩
   have hLeq : L = conj L g := eq_of_le_of_card_ge hLA (by rw [card_conj])
-  exact not_le_centralizer_self hS.quasisimple (hLeq.le.trans hS.conj_le)
+  exact EvenSmallLie.UnitarySix.YamadaEnd.not_le_centralizer_self_of_quasisimple hS.quasisimple (hLeq.le.trans hS.conj_le)
 
 theorem hyp61 :
     AschbacherTheorem5.Hyp61 G (L ⊔ conj L g) 2 (componentBars L (conj L g)) := by
@@ -250,17 +252,17 @@ theorem hyp61 :
     rw [hxe] at hti
     rw [hze] at htj
     exact hS.mem_normalizer_sup_of_conj_mem hx hz ht1 hk
-      (mem_centralizer_of_centralizes (commutator_self_eq (isQuasisimple_conj hS.quasisimple x))
+      (mem_centralizer_of_centralizes (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple (isQuasisimple_conj hS.quasisimple x))
         (hD x hx) hcomm hti)
-      (mem_centralizer_of_centralizes (commutator_self_eq (isQuasisimple_conj hS.quasisimple z))
+      (mem_centralizer_of_centralizes (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple (isQuasisimple_conj hS.quasisimple z))
         (hD z hz) hcomm htj)
   ·
     intro i w X hX hXi
     obtain ⟨x, hx, hxe⟩ := hpre i
     rw [hxe] at hXi
     have hle : conj L x ≤ X :=
-      le_of_forall_mem_mul (commutator_self_eq (isQuasisimple_conj hS.quasisimple x)) (hD x hx)
-        hcomm fun m hm => hXi m (mem_sup_left hm)
+      le_of_forall_mem_mul (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple (isQuasisimple_conj hS.quasisimple x)) (hD x hx)
+        hcomm fun m hm => hXi m (Subgroup.mem_sup_left hm)
     have hwx : conj L (w * x) ≤ normalizer ((L ⊔ conj L g : Subgroup G) : Set G) := by
       rw [← conj_conj]
       calc conj (conj L x) w ≤ conj X w := map_mono hle

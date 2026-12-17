@@ -53,7 +53,7 @@ theorem exists_adj_adj_of_ediam_le_two {V : Type*} {X : SimpleGraph V} (hdiam : 
   · have h2 : ¬ 2 < X.edist u v := not_lt.mpr (X.edist_le_ediam.trans hdiam)
     rw [SimpleGraph.two_lt_edist_iff] at h2
     obtain ⟨w, hw⟩ : (X.commonNeighbors u v).Nonempty :=
-      Set.nonempty_iff_ne_empty.mpr fun he => h2 ⟨huv, h, he⟩
+      Set.ne_empty_iff_nonempty.mp fun he => h2 ⟨huv, h, he⟩
     exact ⟨w, (X.mem_commonNeighbors).mp hw⟩
 
 theorem neighborSet_smul_of_adj_smul_iff {V K : Type*} [Group K] [MulAction K V]

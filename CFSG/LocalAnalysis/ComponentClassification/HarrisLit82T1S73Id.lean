@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Steinberg.CentralExt.SpinSevenThree
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -37,7 +38,7 @@ theorem spinSeven_three_exists_section {K : Type} [Field K] [Finite K] (hK : Nat
       intro a _ b _
       obtain ⟨d₁, hd₁, h₁⟩ := hdecomp a
       obtain ⟨d₂, hd₂, h₂⟩ := hdecomp b
-      have e := LieType.Steinberg.commutatorElement_mul_mul_of_mem_center (hcen h₁) (hcen h₂)
+      have e := commutatorElement_mul_central' (hcen h₁) (hcen h₂)
         d₁ d₂
       rw [inv_mul_cancel_right, inv_mul_cancel_right] at e
       rw [e]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowF8Pieces
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1LinCoreTransfer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -24,9 +26,6 @@ section Congr
 
 variable {S P : Type*} [Group S] [Group P]
 
-theorem congr_apply' (e : S ≃* P) (φ : MulAut S) (x : P) :
-    MulAut.congr e φ x = e (φ (e.symm x)) := rfl
-
 theorem mem_fixSubgroup_congr (e : S ≃* P) (φ : MulAut S) (x : P) :
     x ∈ fixSubgroup (MulAut.congr e φ) ↔ e.symm x ∈ fixSubgroup φ := by
   rw [mem_fixSubgroup, mem_fixSubgroup, congr_apply']
@@ -37,11 +36,6 @@ theorem mem_fixSubgroup_congr (e : S ≃* P) (φ : MulAut S) (x : P) :
   · intro h
     rw [h]
     simp
-
-theorem congr_conj (e : S ≃* P) (s : S) :
-    MulAut.congr e (MulAut.conj s) = MulAut.conj (e s) := by
-  ext x
-  simp [MulAut.conj_apply]
 
 end Congr
 
@@ -74,9 +68,9 @@ theorem datum_of_equiv {S P : Type} [Group S] [Group P] (e : S ≃* P) (A : Subg
     exact (mem_fixSubgroup_congr e c x).1 (hHc hx)
   · rw [hT]
     exact CFSG.SignalizerFunctorTheorem.TransportA.isSubnormal_map e.symm hsub
-  · exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+  · exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (H.equivMapOfInjective (e.symm : P →* S) e.symm.injective) hq
-  · rw [← card_quotient_center_mulEquiv' e.symm H]
+  · rw [← card_quotient_center_mulEquiv e.symm H]
     exact hdvd
 
 theorem hyp_transport {S P : Type} [Group S] [Group P] [Finite S] [Finite P] (e : S ≃* P)
@@ -88,16 +82,16 @@ theorem hyp_transport {S P : Type} [Group S] [Group P] [Finite S] [Finite P] (e 
         CFSG.Open.pRank 3 E + 1 ≤ CFSG.Open.pRank 3 (A.map (MulAut.congr e : MulAut S →* MulAut P))) ∧
     ¬ A.map (MulAut.congr e : MulAut S →* MulAut P) ≤ innAutDerived P := by
   obtain ⟨hAab, -, -, -, hout, hnot⟩ := hA
-  refine ⟨isElemAbelian_map_gen _ hAab, ?_, ?_⟩
+  refine ⟨StandardType.ExcFrames.isElemAbelian_map_frame _ hAab, ?_, ?_⟩
   · rintro aP haP haPn E hE hEab
     obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.1 haP
     have han : a ∉ (MulAut.conj : S →* MulAut S).range := by
       rintro ⟨s, rfl⟩
-      exact haPn ⟨e s, (congr_conj e s).symm⟩
+      exact haPn ⟨e s, (congr_conj_eq e s).symm⟩
     have hfix : E.map (e.symm : P →* S) ≤ fixSubgroup a := by
       rintro _ ⟨x, hx, rfl⟩
       exact (mem_fixSubgroup_congr e a x).1 (hE hx)
-    have h1 := hout a ha han (E.map (e.symm : P →* S)) hfix (isElemAbelian_map_gen _ hEab)
+    have h1 := hout a ha han (E.map (e.symm : P →* S)) hfix (StandardType.ExcFrames.isElemAbelian_map_frame _ hEab)
     have h2 := pRank_map_mulEquiv (p := 3) e.symm E
     have h3 := pRank_map_mulEquiv (p := 3) (MulAut.congr e) A
     rw [h2] at h1

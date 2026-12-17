@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KAdj.SU4Parabolic
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KSU44.FixedLine
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23d.ReduceLine
 import CFSG.LocalAnalysis.UniquenessCase.UC22P21c
+import CFSG.Shared.Quasithin.H13.U4ParPoint
 
 public section
 
@@ -22,14 +23,6 @@ open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (flagStabilizer)
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.LocalAnalysis.UniquenessCase.UC22.KAdjE
 open CFSG.LocalAnalysis.UniquenessCase.UC22.KSUE
-
-private lemma fixed_ie1_of_mem_hypUnitriangular {a : ℕ} {K : Type} [Field K]
-    {h : UnitaryFieldData 2 a K} {g : ↥(hypSU h 2 0)} (hg : g ∈ hypUnitriangular h 2 0) :
-    (((g : GL (HypIndex 2 0) K) : Matrix (HypIndex 2 0) (HypIndex 2 0) K) *ᵥ
-      (Pi.single ie1 1 : HypIndex 2 0 → K)) = Pi.single ie1 1 := by
-  have h := (KSUE.fixed_hypUnitriangular_iff h (Pi.single ie1 1 : HypIndex 2 0 → K)).mpr
-    ⟨1, by rw [one_smul]⟩
-  exact h g hg
 
 private lemma su4Coroot_one {a : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 a K) :
     su4Coroot h (1 : Kˣ) = 1 := by
@@ -43,7 +36,7 @@ private lemma mem_hypBorel_of_mem_hinf_vecStab {a : ℕ} {K : Type} [Field K]
       KTabC.vecStab (hypSU h 2 0).subtype (Pi.single ie1 1 : HypIndex 2 0 → K)) :
     t ∈ hypBorel h 2 0 := by
   obtain ⟨htQα, htVec⟩ := Subgroup.mem_inf.mp ht
-  have htQα' : t ∈ flagStabilizer h 2 0 {2} := uc22p21c_Hinf_le _ htQα
+  have htQα' : t ∈ flagStabilizer h 2 0 {2} := uc22s209_hinf_le _ htQα
   have htfix : (((t : GL (HypIndex 2 0) K) : Matrix (HypIndex 2 0) (HypIndex 2 0) K) *ᵥ
       (Pi.single ie1 1 : HypIndex 2 0 → K)) = Pi.single ie1 1 := by
     simpa using KTabC.mem_vecStab.mp htVec
@@ -74,8 +67,8 @@ theorem su4_eq_one_of_mem_hinf_vecStab {a : ℕ} {K : Type} [Field K]
     suo_conj_mem_hinf he_mem.2 ht.1
   have hdiag := su4_diag_mul_eq_one_of_mem_hinf h hconjHinf (hypTorus_le_hypBorel h hetor)
   obtain ⟨c, hc⟩ := su4_exists_eq_coroot_of_mem_hypTorus h hetor hdiag
-  have hefix := fixed_ie1_of_mem_hypUnitriangular heU
-  have heinvfix := fixed_ie1_of_mem_hypUnitriangular (Subgroup.inv_mem _ heU)
+  have hefix := KSUE.mulVec_single_ie1_eq_self_S04 heU
+  have heinvfix := KSUE.mulVec_single_ie1_eq_self_S04 (Subgroup.inv_mem _ heU)
   have hcmat : (((su4Coroot h c : ↥(hypSU h 2 0)) : GL (HypIndex 2 0) K) :
       Matrix (HypIndex 2 0) (HypIndex 2 0) K) =
       (((e : GL (HypIndex 2 0) K) : Matrix (HypIndex 2 0) (HypIndex 2 0) K) *

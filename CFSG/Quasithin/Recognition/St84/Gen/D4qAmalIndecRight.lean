@@ -31,7 +31,6 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesCentralQuo
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21FinDS
 import CFSG.Quasithin.Background.C1PackS15212C
 import CFSG.Quasithin.Background.C1PackS1531Top
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F7TwoFix
 import CFSG.Quasithin.Background.F918H5
@@ -75,6 +74,8 @@ import CFSG.Sporadic.J4.QT2LocMain
 import CFSG.Sporadic.J4.QT2LocRadMain
 import CFSG.Sporadic.Schreier.MathieuOddCore
 import CFSG.Sporadic.Schreier.TitsOuterTwo
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -118,10 +119,6 @@ private theorem d4qIR_finrank_le {T W : Type} [Group T] [AddCommGroup W] [Module
   have h2 := Submodule.finrank_mono hle
   have h3 : Module.finrank (ZMod 2) X ≤ Module.finrank (ZMod 2) W := Submodule.finrank_le X
   omega
-
-private theorem d4qIR_zmod_two (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
 
 private theorem d4qIR_card_invariants_le (hf : 2 ≤ f) {K H : Subgroup G}
     (hd : D4qVertexOneData (pCoreOf 2 L1) (centerOf (pCoreOf 2 L1)) K H f) {W : Type}
@@ -167,8 +164,8 @@ private theorem d4qIR_card_invariants_le (hf : 2 ≤ f) {K H : Subgroup G}
     simp [ρ']
   have : Fact ρ'.IsIrreducible := by
     refine ⟨?_⟩
-    rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
-    obtain ⟨hnt, hinv⟩ := (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff
+    rw [Setup.SL2Modules.isIrreducible_iff]
+    obtain ⟨hnt, hinv⟩ := (Setup.SL2Modules.isIrreducible_iff
       (leviRep le_sup_left s)).mp (hd.isIrreducible_leviRep hf s)
     refine ⟨hnt, fun U hU => hinv U ?_⟩
     intro k u hu
@@ -327,7 +324,7 @@ private theorem d4qIR_card_subgroupOf_ge (hf : 2 ≤ f) (hH : Hyp111 L1 L2 S)
       rw [ofAdd_add]
       exact mul_mem hx hy
     | smul c x _ hx =>
-      rcases d4qIR_zmod_two c with rfl | rfl
+      rcases zmod2_cases c with rfl | rfl
       · simp
       · simpa using hx
   have hYcard : 2 ^ (8 * f) ≤ Nat.card Y := by
@@ -367,7 +364,7 @@ private theorem d4qIR_comm_mem_center (hD : D4qLocalData L1 L2 S f) :
   simpa [commutatorElement_def] using hmem
 
 omit [Finite G] in
-private theorem d4qIR_card_centerOf_right (hD : D4qLocalData L1 L2 S f) :
+public theorem d4qIR_card_centerOf_right (hD : D4qLocalData L1 L2 S f) :
     Nat.card (centerOf (pCoreOf 2 L2)) = 2 ^ (2 * f) := by
   obtain ⟨F, hField, hFintype, hFcard, α, -, -, β, hβ, hker, -⟩ := hD.nat_right
   let := hField
@@ -440,7 +437,7 @@ theorem D4qLocalData.le_pCoreOf_left_of_commutator_le (hf : 2 ≤ f) (hH : Hyp11
   have hNB := hD.bigB_le_normalizer hH h1
   have hB1B : borelOf L1 S ≤ bigB L1 L2 S := le_sup_left.trans le_sup_left
   have hBKc : borelOf L1 S ≤ Subgroup.normalizer (Kc : Set G) := by
-    refine le_normalizer_of_forall_conj_mem_of_mem fun b hb κ hκ => ?_
+    refine le_normalizer_of_forall_conj fun b hb κ hκ => ?_
     obtain ⟨hκS, hκ⟩ := (hmemKc κ).mp hκ
     have hbB := hB1B hb
     have hbS : b ∈ Subgroup.normalizer (S : Set G) := (Subgroup.mem_inf.mp (hNB hbB)).2
@@ -527,7 +524,7 @@ theorem D4qLocalData.eq_one_of_mem_trivOTwoQuot (hf : 2 ≤ f) (hH : Hyp111 L1 L
       mul_mem ((Subgroup.mem_normalizer_iff.mp hkZ1 z).mp hz) (inv_mem hz)⟩
   have hDQ : D ≤ pCoreOf 2 L1 := fun x hx => ((hmemD x).mp hx).1
   have hLD : L1 ≤ Subgroup.normalizer (D : Set G) := by
-    refine le_normalizer_of_forall_conj_mem_of_mem fun l hl x hx => ?_
+    refine le_normalizer_of_forall_conj fun l hl x hx => ?_
     obtain ⟨hxQ, hxz⟩ := (hmemD x).mp hx
     have ha : k * l * k⁻¹ * l⁻¹ ∈ pCoreOf 2 L1 := (mem_trivOTwoQuot.mp hk).2 l hl
     have hx' : l * x * l⁻¹ ∈ pCoreOf 2 L1 :=

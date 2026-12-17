@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem516TD
 public import CFSG.Quasithin.EmptyFaithful.S151Statements
+import CFSG.Shared.Quasithin.Vol2.Ch3Sec1Defs
 
 public section
 

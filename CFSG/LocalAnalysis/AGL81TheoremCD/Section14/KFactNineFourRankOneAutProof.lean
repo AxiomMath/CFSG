@@ -43,20 +43,14 @@ public import Certificates.Certificate117
 public import Certificates.Certificate118
 public import Certificates.Certificate122
 public import Certificates.Certificate123
-public import Certificates.Certificate3017
 public import Certificates.Certificate3084
-public import Certificates.Certificate3170
 public import Certificates.Certificate3951
 public import Certificates.Certificate8024
 public import Certificates.Certificate8032
 public import Certificates.Certificate8033
-public import Certificates.Certificate9123
 public import Certificates.Certificate9125
-public import Certificates.Certificate9126
 public import Certificates.Certificate9212
 public import Certificates.Certificate9215
-public import Certificates.Certificate9216
-public import Certificates.Certificate9357
 public import Certificates.Certificate10095
 public import Certificates.Certificate14954
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactNineThreeListRankOneProof
@@ -67,7 +61,6 @@ import CFSG.RankThree.PartOne.K159.AutSzIso
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.CharacterTheory.Wreathed.OddKernelSylowQuotient
-public import CFSG.ClassicalGroups
 public import CFSG.Goldschmidt.Statements
 public import CFSG.Goldschmidt.StatementsG3
 public import CFSG.Goldschmidt.StatementsH
@@ -81,7 +74,6 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81CZeroLeaves
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenSevenCfgOf
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAlt
-public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAtProof
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseOne3ACentralBaseXQ
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseThree3LinTwo
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3CentralU
@@ -107,12 +99,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 public import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 public import CFSG.Sporadic.Bridge.J4SurjInputs
 public import CFSG.Sporadic.Bridge.McLSurj
-public import CFSG.Sporadic.Presentation.J4
-public import CFSG.Sporadic.Presentation.M24Exact
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J4SProfileNode
-public import Certificates.Certificate10095Base
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 import CFSG.Certificates.CosetTableCompactPresented
 import CFSG.LieType.Chevalley.EvenRootCommutatorF4
@@ -130,25 +118,18 @@ import CFSG.Sporadic.Fi24.SepSpec
 import CFSG.Sporadic.Fi24.Simple
 import CFSG.Sporadic.He
 import CFSG.Sporadic.ON.ActionBase
-import CFSG.Sporadic.ON.CertificateBase
 import CFSG.Sporadic.ON.ChainBase
 import CFSG.Sporadic.ON.LinesBase
 import CFSG.Sporadic.ON.PrimitiveBase
-import CFSG.Sporadic.ON.SimpleBase
-import CFSG.Sporadic.Presentation.Fi24PrimeExact
-import CFSG.Sporadic.Presentation.HeExact
-import CFSG.Sporadic.Presentation.ONan
-import Certificates.Certificate1016Base
 import Certificates.Certificate291111
-import Certificates.Certificate3171
-import Certificates.Certificate3171Base
-import Certificates.Certificate9207
 import Certificates.Certificate9209
-import Certificates.Certificate9210
-import Certificates.Certificate9211
-import Certificates.Certificate9217
-import Certificates.Certificate9217Base
 import Certificates.Certificate9218
+import CFSG.Sporadic.J3
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import Certificates.Certificate9113
+import Certificates.Certificate9127
+import Certificates.Data.CFSGNative.Bridge.ONGPL
 
 public section
 

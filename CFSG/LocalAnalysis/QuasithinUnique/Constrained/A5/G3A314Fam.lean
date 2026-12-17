@@ -89,51 +89,23 @@ public import Certificates.Certificate116
 public import Certificates.Certificate117
 public import Certificates.Certificate120
 public import Certificates.Certificate123
-public import Certificates.Certificate2262
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2270
-public import Certificates.Certificate3017
-public import Certificates.Certificate3029
 public import Certificates.Certificate3084
-public import Certificates.Certificate3086
-public import Certificates.Certificate3119
 public import Certificates.Certificate3120
-public import Certificates.Certificate3139
-public import Certificates.Certificate3167
-public import Certificates.Certificate3168
-public import Certificates.Certificate3172
 public import Certificates.Certificate4051
 public import Certificates.Certificate4058
 public import Certificates.Certificate4079
-public import Certificates.Certificate8010
-public import Certificates.Certificate8011
-public import Certificates.Certificate8012
-public import Certificates.Certificate8013
-public import Certificates.Certificate8014
-public import Certificates.Certificate8015
-public import Certificates.Certificate8016
-public import Certificates.Certificate8017
 public import Certificates.Certificate8018
 public import Certificates.Certificate8019
 public import Certificates.Certificate8020
-public import Certificates.Certificate8021
-public import Certificates.Certificate8022
 public import Certificates.Certificate8024
-public import Certificates.Certificate8025
-public import Certificates.Certificate8026
-public import Certificates.Certificate8027
-public import Certificates.Certificate8028
 public import Certificates.Certificate8029
-public import Certificates.Certificate8030
-public import Certificates.Certificate8031
 public import Certificates.Certificate8032
 public import Certificates.Certificate8033
 public import Certificates.Certificate4082
 public import Certificates.Certificate4083
 public import Certificates.Certificate4084
-public import Certificates.Certificate4139
 public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeThree
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCCases
@@ -142,7 +114,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
 public import CFSG.Quasithin.Background.A3Structure314
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3
 public import CFSG.Quasithin.Background.A3Structure36BCases
 public import CFSG.Quasithin.Background.A3Structure36BCommon
@@ -155,6 +126,7 @@ public import CFSG.Quasithin.Background.C2Inputs
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CPrime
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralAut
+import CFSG.Shared.Milestones.CL_LIT_SQTK_simple_listBase
 
 public section
 
@@ -257,7 +229,7 @@ theorem noDelta5_quasisimple
     (hT : ThreeCoverFactCat) (hM : A314ModelFacts) (hR : Delta5Residual)
     (X : Type) [Group X] [Finite X] (hq : CFSG.IsQuasisimple X) (hS : IsSQTKCat X)
     (hO : CFSG.pCore 2 X = ⊥) : NoDelta5In X := by
-  have hodd : Odd (Nat.card (Subgroup.center X)) := A36A.odd_card_center hO
+  have hodd : Odd (Nat.card (Subgroup.center X)) := SteinbergCD.odd_card_center_of_pCore_eq_bot hO
   have hstep : CatalogStepConclusion X := catalogStepHyp X hq hS hodd
   have hnonab : ∃ a b : X ⧸ Subgroup.center X, a * b ≠ b * a := hq.2.2
   have hlist : CFSG.Milestones.SQTKSimpleList (X ⧸ Subgroup.center X) :=
@@ -266,7 +238,7 @@ theorem noDelta5_quasisimple
   rcases hstep.1 with h1 | h3
   · have hZbot : Subgroup.center X = ⊥ := Subgroup.eq_bot_of_card_eq _ h1
     exact noDelta5_of_sqtkSimpleList hM hR hq
-      (CFSG.QuasithinUnique.Ch1.sqtkSimpleList_of_mulEquiv
+      (F6.sqtkSimpleList_of_mulEquiv
         (CFSG.QuasithinUnique.Ch1.mulEquivQuotientOfCenterEqBot hZbot) hlist)
   · exact noDelta5_of_coverList hM hR hq (hT X hq h3 hlist)
 

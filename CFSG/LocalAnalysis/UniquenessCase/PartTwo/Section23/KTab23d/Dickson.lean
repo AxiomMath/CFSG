@@ -32,7 +32,7 @@ theorem isSolvable_normalizer_sylow_of_isL2 {X : Type} [Group X] [Finite X] {m :
   obtain ⟨K, hField, hFinite, hKcard, ⟨e⟩⟩ := nonempty_mulEquiv_sl2_of_isL2 hX
   let : Field K := hField
   let : Finite K := hFinite
-  have : CharP K 2 := uc22p22d_charP_two (by omega) hKcard
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two (by omega) hKcard
   have hK4 : 4 ≤ Nat.card K := by
     rw [hKcard]
     calc 4 = 2 ^ 2 := by norm_num

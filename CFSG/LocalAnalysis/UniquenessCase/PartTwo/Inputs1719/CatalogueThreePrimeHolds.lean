@@ -89,7 +89,7 @@ theorem k_CatalogueThreePrimeSz_holds :
     MulEquiv.ofBijective f ⟨hfinj, hf⟩
   have hodd : Odd (Nat.card (Subgroup.center N)) := uc22p20p_odd_center_bar2 J
   have hSzN : CFSG.Blueprint.SuzukiModel (N ⧸ Subgroup.center N) 2 n :=
-    CFSG.SectionRank.suzukiModel_of_mulEquiv e.symm hn
+    EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e.symm hn
   have hSz : CFSG.Blueprint.SuzukiModel N 2 n :=
     CFSG.Quasithin.H13.P31Sz.suzukiModel_of_odd_center hodd hSzN
   exact ⟨n, CFSG.Blueprint.LieModel.twistedB2_iff.2 ⟨rfl, hSz⟩⟩

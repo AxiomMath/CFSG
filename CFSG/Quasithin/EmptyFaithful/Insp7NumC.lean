@@ -20,25 +20,10 @@ namespace Insp7
   ∃ s : TauCeti.SporadicName, (s = .M11 ∨ s = .M12 ∨ s = .M22 ∨ s = .M23 ∨ s = .J2) ∧
     Nonempty ((L ⧸ CFSG.pCore 2 L) ≃* NativeSporadic.Carrier s)
 
-theorem pCore_le_center_of_quasisimple {L : Type} [Group L] [Finite L] (hq : CFSG.IsQuasisimple L) :
-    CFSG.pCore 2 L ≤ Subgroup.center L := by
-  have hN : (CFSG.pCore 2 L).Normal := CFSG.pCore_normal
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq hN with h | h
-  · exfalso
-    have hp : IsPGroup 2 (CFSG.pCore 2 L) := CFSG.pCore_isPGroup
-    rw [h] at hp
-    have hL : IsPGroup 2 L := hp.of_equiv (Subgroup.topEquiv : (⊤ : Subgroup L) ≃* L)
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hnil : Group.IsNilpotent L := hL.isNilpotent
-    have hnt : Nontrivial L := CFSG.LocalCores.isQuasisimple_nontrivial hq
-    have hperf : Group.IsPerfect L := hq.1
-    exact Group.IsPerfect.not_isSolvable L inferInstance
-  · exact h
-
 theorem bigDvd_of_cover {L : Type} [Group L] [Finite L] (hq : CFSG.IsQuasisimple L)
     (h : 2 ^ 9 ∣ Nat.card (L ⧸ CFSG.pCore 2 L)) : BigDvd L := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hQZ : CFSG.pCore 2 L ≤ Subgroup.center L := pCore_le_center_of_quasisimple hq
+  have hQZ : CFSG.pCore 2 L ≤ Subgroup.center L := GH74.GLS.Stage2.Signalizer.Odd87.SubAbs.pCore_le_center_of_quasisimple hq
   obtain ⟨P⟩ : Nonempty (Sylow 2 ↥(Subgroup.center L)) := inferInstance
   set T : Subgroup L := (P : Subgroup ↥(Subgroup.center L)).map (Subgroup.center L).subtype with hT
   have hTZ : T ≤ Subgroup.center L := by

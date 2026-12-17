@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiCoverBoundSylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -147,7 +149,7 @@ theorem cover_facts :
   rw [IsPGroup.toSylow_coe] at key
   obtain ⟨hker3, hCe, hAcomm, hAmap, -, β, hβval, hβ₁, hβ₂, hspan, hβT, -⟩ := key
   have hkerA : η.ker ≤ ⁅(suzukiU 1 K).comap η, (suzukiU 1 K).comap η⁆ :=
-    hker3.le.trans (Subgroup.commutator_mono (commutator_le_self _) le_rfl)
+    hker3.le.trans (Subgroup.commutator_mono (Subgroup.commutator_le_self _) le_rfl)
   refine ⟨hkerA, hCe, hAcomm, hAmap, ?_⟩
   have hW : ∀ w : K, suzukiSElt 1 K 0 w ∈ ⁅suzukiU 1 K, suzukiU 1 K⁆ :=
     suzukiSElt_zero_mem_commutator hK ha
@@ -419,7 +421,7 @@ theorem card_quotient :
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
     ((⁅(suzukiU 1 K).comap η, (suzukiU 1 K).comap η⁆).subgroupOf ((suzukiU 1 K).comap η))
   rw [card_P hK hη hC2,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (commutator_le_self _)).toEquiv,
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (Subgroup.commutator_le_self _)).toEquiv,
     card_A hK hη hC hC2] at h
   omega
 
@@ -512,15 +514,15 @@ theorem conj_range :
     have hc : ∀ a : A₀, ⁅(p : E), (a : E)⁆ ∈ η.ker := fun a => hcommC p p.2 a a.2
     refine ⟨AddMonoidHom.mk' (fun a => lg ⁅(p : E), ((Additive.toMul a : A₀) : E)⁆)
       fun a b => ?_, fun a ha => ?_, ?_⟩
-    · rw [toMul_add, Subgroup.coe_mul, commutatorElement_mul_right_eq,
+    · rw [toMul_add, Subgroup.coe_mul, commutatorElement_mul_right',
         conj_eq_self_of_mem_center _ (hC (hc _)), hlg_mul _ (hc _) _ (hc _)]
     · rw [AddMonoidHom.mk'_apply, toMul_ofMul, ha,
-        commutatorElement_eq_one_of_mem_center_right _ (hC hzk)]
+        ecp_comm_center_right _ (hC hzk)]
       simp [hlg]
     · funext a
       rw [AddMonoidHom.mk'_apply, toMul_ofMul, ← hlg_pow _ (hc a)]
       change (p : E) * a * (p : E)⁻¹ = _
-      rw [EvenCoverPairing.conj_eq_commutatorElement_mul]
+      rw [conj_eq_commutator_mul]
       exact (Subgroup.mem_center_iff.mp (hC (hc a)) a).symm
   have hcard : Nat.card (Set.range Φ) = 8 := by
     rw [← Nat.card_congr (Setoid.quotientKerEquivRange Φ)]
@@ -632,7 +634,7 @@ theorem main_comap {P : Subgroup E} (hP : P = (suzukiU 1 K).comap η) :
       by_cases h1 : a = 1
       · rw [h1]
         exact one_mem _
-      · exact Subgroup.subset_closure ⟨commutator_le_self _ ha,
+      · exact Subgroup.subset_closure ⟨Subgroup.commutator_le_self _ ha,
           orderOf_eq_prime (sq_eq_one_of_mem hK hη hC hC2 ha) h1⟩
 
 end Shear

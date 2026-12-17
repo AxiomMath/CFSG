@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelSchreier
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.StronglyEmbedded.ParityCriterion
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -42,11 +43,11 @@ theorem ggRawFieldConj_suzuki (ha : 1 ≤ a)
   suffices key : ∀ H : Subgroup (GL (Fin 4) K), H = suzukiGroup a K →
       GGRawFieldConj p (LargeEvenCenterQuot H) (LargeEvenInnSet _)
         (LargeEvenMatFieldImage (LargeEvenCenterMk H)) from
-    key _ (largeEvenSzGroup_eq a K)
+    key _ (Assembly.largeEvenSzGroup_eq_suzukiGroup a K)
   intro H hH
   subst hH
   intro _ _ u hu f hf huf hpow
-  have hZ := CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot ha hK
+  have hZ := Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hK
   set e := centerQuotEquivOfBot hZ with he
   set Ψ := MulAut.congr e with hΨ
   have hFΨ : ∀ φ ∈ LargeEvenMatFieldImage (LargeEvenCenterMk (suzukiGroup a K)),
@@ -70,7 +71,7 @@ theorem ggRawFieldConj_suzuki (ha : 1 ≤ a)
     rintro ⟨y, hy⟩
     apply huf
     refine ⟨e.symm y, Ψ.injective ?_⟩
-    rw [hΨ, mulAut_congr_conj, MulEquiv.apply_symm_apply]
+    rw [hΨ, congr_conj_eq, MulEquiv.apply_symm_apply]
     exact hy
   have hα1 : α ≠ 1 := fun h1 => hαinn ⟨1, by rw [map_one, h1]⟩
   have : Fact p.Prime := ⟨hp⟩
@@ -88,7 +89,7 @@ theorem ggRawFieldConj_suzuki (ha : 1 ≤ a)
   ·
     apply Ψ.injective
     have hu' : Ψ (MulAut.conj (e.symm h⁻¹)) = MulAut.conj h⁻¹ := by
-      rw [hΨ, mulAut_congr_conj, MulEquiv.apply_symm_apply]
+      rw [hΨ, congr_conj_eq, MulEquiv.apply_symm_apply]
     have hR : Ψ (MulAut.conj (e.symm h⁻¹) * Ψ.symm (szFieldAut a K σ) *
         (MulAut.conj (e.symm h⁻¹))⁻¹) = MulAut.conj h⁻¹ * szFieldAut a K σ *
           (MulAut.conj h⁻¹)⁻¹ := by

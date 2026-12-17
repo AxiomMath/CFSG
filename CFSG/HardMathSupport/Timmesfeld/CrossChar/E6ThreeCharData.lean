@@ -363,3 +363,43 @@ set_option maxRecDepth 100000
           t == List.range Tag.E6.rank || e6ScTest e6Certificate S.vec t
 
 end CFSG.HardMathSupport.Timmesfeld.CrossChar
+
+end
+
+namespace CFSG.StandardType.KG87B
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.HardMathSupport.Timmesfeld.Steinberg
+open scoped MatrixGroups Matrix Pointwise
+
+public theorem kerCount_reps : ∀ ρ < 8, ((rootFinset Tag.E6).filter fun α =>
+    triPairing (vec3 (τ := .E6) (e6ThreeReps.getD ρ [])) α = 0).card =
+      [72, 40, 40, 30, 22, 22, 24, 18].getD ρ 0 := by
+  decide +kernel
+
+end CFSG.StandardType.KG87B
+
+namespace CFSG.LieType.SeitzGeneration.ExcWideThree
+open CFSG.LieType.SeitzGeneration
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.Steinberg
+
+public theorem passing_stab_repA : e6ThreeStab7.passing e6Certificate =
+    [[1, 5, 68, 64, 2, 0], [5, 0, 4, 65, 68, 1], List.range Tag.E6.rank] := by
+  decide +kernel
+
+end CFSG.LieType.SeitzGeneration.ExcWideThree
+
+namespace CFSG.StandardType.TwE6FrameFixPpd
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.Steinberg
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.StandardType
+
+public theorem passing6 : e6ThreeStab6.passing e6Certificate =
+    [[33, 35, 71, 28, 4, 3], List.range Tag.E6.rank, [68, 51, 47, 5, 4, 28]] := by
+  decide +kernel
+
+end CFSG.StandardType.TwE6FrameFixPpd

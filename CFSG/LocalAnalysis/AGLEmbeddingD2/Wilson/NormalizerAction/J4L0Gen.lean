@@ -2,7 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4Slp
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.ThetaDefs
-public import Certificates.Certificate12611
+import Certificates.Kernel.J4M2.C12611
+import Certificates.Kernel.J4Q.Mat
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4C0pKData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4C0pKData
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4L0GenData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4L0GenData
 
 public noncomputable section
 
@@ -35,15 +40,13 @@ theorem z0_mem_closure_of_prod {p : ℕ} (hp : p.Prime) {a b : J}
 section Main
 
 
-theorem l0OK_true : l0OK = true := Certificates.certificate12611
-
 theorem l0OK_parts :
     l0Prog.all (Instr.lt l0N) = true ∧ cEOK = true ∧ gamZ0OK = true ∧
     O.eq (O.mul gamZ0 gamZ0) O.one = true ∧ l0Elt 160 7 = true ∧ l0Elt 161 7 = true ∧
     l0Elt 162 11 = true ∧ l0Elt 163 11 = true ∧
     O.eq (O.pow (mulP (l0P 160) (l0P 161)).1 7) gamZ0 = true ∧
     O.eq (O.pow (mulP (l0P 162) (l0P 163)).1 11) gamZ0 = true := by
-  have h := l0OK_true
+  have h := CertificateChecks.KernelJ4Gam.l0OK_ok
   unfold l0OK at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩ := h
@@ -69,7 +72,7 @@ theorem rep_z0_of (h1 : gamZ0OK = true) (h2 : O.eq (O.mul gamZ0 gamZ0) O.one = t
     rw [getElem!_pos gamZ0 i hg] at e
     simpa [pairRows, gamZ0P] using e
   have hMx : Mx z0 = CFSG.Sporadic.SmallF2.rowsMatrix 112 gamZ0 := by
-    rw [← CFSG.Quasithin.J4M2.rowsMatrix_zM matFacts, hzM, rowsMatrix_pairRows]
+    rw [← CFSG.Quasithin.J4M2.rowsMatrix_zM CertificateChecks.KernelJ4Q.matFacts, hzM, rowsMatrix_pairRows]
     rfl
   have hwf : Sp.WF gamZ0 := hsz
   have hz : Sp.toMat gamZ0 = φ z0 := hMx.symm

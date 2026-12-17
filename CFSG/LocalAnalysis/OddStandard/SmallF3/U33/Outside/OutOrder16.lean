@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutFpfComm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,7 +16,7 @@ theorem abelian_of_card_sixteen {G : Type} [Group G] [Finite G] (h16 : Nat.card 
   have : Nontrivial G :=
     Finite.one_lt_card_iff_nontrivial.mp (by rw [h16]; norm_num)
   have hZmod : Nat.card (center G) % 3 = 1 :=
-    card_mod_three_of_fpf ρ hρ hfpf (center G) (fun z hz => rho_mem_center ρ hz)
+    card_mod_three_of_fpf ρ hρ hfpf (center G) (fun z hz => CFSG.aut_mem_center ρ hz)
   have hZdv : Nat.card (center G) ∣ 16 := by
     simpa [h16] using Subgroup.card_subgroup_dvd_card (center G)
   have hZcases : Nat.card (center G) = 1 ∨ Nat.card (center G) = 4 ∨

@@ -7,6 +7,7 @@ public import CFSG.Monster.NormalChain
 public import CFSG.Monster.Existence.Monolith
 public import CFSG.LocalAnalysis.GLTheoremA.S8.Defs
 public import CFSG.LargeExtraspecial.BridgeNat
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -31,13 +32,13 @@ private theorem map_center_map_subtype {C : Subgroup G} (P : Subgroup C) :
     (center ↥(P.map C.subtype)).map (P.map C.subtype).subtype =
       ((center ↥P).map P.subtype).map C.subtype := by
   ext x
-  rw [CFSG.Monster.mem_map_center_iff]
+  rw [Quasithin.SteinbergBQ.mem_map_center_subtype]
   constructor
   · rintro ⟨⟨c, hc, rfl⟩, hx⟩
-    refine ⟨c, CFSG.Monster.mem_map_center_iff.2 ⟨hc, fun y hy => Subtype.ext ?_⟩, rfl⟩
+    refine ⟨c, Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨hc, fun y hy => Subtype.ext ?_⟩, rfl⟩
     exact hx _ ⟨y, hy, rfl⟩
   · rintro ⟨c, hc, rfl⟩
-    obtain ⟨hcP, hcc⟩ := CFSG.Monster.mem_map_center_iff.1 hc
+    obtain ⟨hcP, hcc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.1 hc
     refine ⟨⟨c, hcP, rfl⟩, ?_⟩
     rintro _ ⟨y, hy, rfl⟩
     exact congrArg Subtype.val (hcc y hy)

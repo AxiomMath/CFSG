@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.Defs
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.BlockDegreeParity
 public import CFSG.Assembly.Defs
 public import Mathlib.LinearAlgebra.Matrix.Rank
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -11,37 +12,6 @@ namespace CFSG.StandardType.TableC
 
 open CFSG.Assembly
 open CFSG.StandardType.ClassicalPosition
-
-private lemma gbr_adjoin_comm {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {S : Set (GL ι F)} (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') :
-    ∀ a ∈ Algebra.adjoin F (Units.val '' S), ∀ b ∈ Algebra.adjoin F (Units.val '' S),
-      a * b = b * a := by
-  have hcommS : (Units.val '' S : Set (Matrix ι ι F)).Pairwise Commute := by
-    rintro a ⟨s, hs, rfl⟩ b ⟨s', hs', rfl⟩ _
-    show (s : Matrix ι ι F) * (s' : Matrix ι ι F) = (s' : Matrix ι ι F) * (s : Matrix ι ι F)
-    rw [← Units.val_mul, ← Units.val_mul]
-    exact congrArg Units.val (hS s hs s' hs').eq
-  intro a ha b hb
-  have : IsMulCommutative (Algebra.adjoin F (Units.val '' S)) :=
-    Algebra.isMulCommutative_adjoin F hcommS
-  have h := mul_comm' (⟨a, ha⟩ : Algebra.adjoin F (Units.val '' S))
-    (⟨b, hb⟩ : Algebra.adjoin F (Units.val '' S))
-  simpa only [Subalgebra.coe_mul] using congrArg Subtype.val h
-
-private lemma gbr_commute_adjoin {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {S : Set (GL ι F)} {g : Matrix ι ι F}
-    (hg : ∀ s ∈ S, g * (s : Matrix ι ι F) = (s : Matrix ι ι F) * g) :
-    ∀ a ∈ Algebra.adjoin F (Units.val '' S), g * a = a * g := by
-  intro a ha
-  refine Algebra.adjoin_induction (p := fun x _ => g * x = x * g) ?_ ?_ ?_ ?_ ha
-  · rintro x ⟨s, hs, rfl⟩
-    exact hg s hs
-  · intro r
-    rw [Algebra.algebraMap_eq_smul_one, Matrix.mul_smul, Matrix.smul_mul, mul_one, one_mul]
-  · intro x y _ _ hx hy
-    rw [mul_add, add_mul, hx, hy]
-  · intro x y _ _ hx hy
-    rw [← mul_assoc, hx, mul_assoc, hy, ← mul_assoc]
 
 private noncomputable def gbr_mulRight {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     (A : Subalgebra F (Matrix ι ι F)) (e : Matrix ι ι F) : A →ₗ[F] Matrix ι ι F where
@@ -83,7 +53,7 @@ private lemma gbr_blockDegree_eq_finrank_range {ι F : Type} [Fintype ι] [Decid
   unfold blockDegree
   rw [gbr_range_mulRight]
 
-private lemma gbr_exists_mul_sub_one {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
+public lemma gbr_exists_mul_sub_one {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     [Finite F] [CharP F 2] {S : Set (GL ι F)}
     (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') (hodd : ∀ s ∈ S, Odd (orderOf s))
     {e : Matrix ι ι F} (he : IsPrimIdemIn (Algebra.adjoin F (Units.val '' S)) e)
@@ -107,7 +77,7 @@ private lemma gbr_exists_mul_sub_one {ι F : Type} [Fintype ι] [DecidableEq ι]
   refine ⟨(bA : Matrix ι ι F), bA.2, ?_⟩
   exact (hπker ⟨(bA : Matrix ι ι F) * a - 1, hmem⟩).mp hπ0
 
-private lemma gbr_not_isQuasisimple_bot {M : Type} [Group M] :
+public lemma gbr_not_isQuasisimple_bot {M : Type} [Group M] :
     ¬ IsQuasisimple (⊥ : Subgroup M) := by
   rintro ⟨-, hsimple⟩
   have : Subsingleton (↥(⊥ : Subgroup M)) :=
@@ -212,7 +182,8 @@ private lemma gbr_range_eq_of_lt_of_ne {ι F : Type} [Fintype ι] [DecidableEq �
     LinearMap.range (gbr_mulVecMap (Algebra.adjoin F (Units.val '' S)) w) =
       LinearMap.range e.mulVecLin := by
   have hlt' : Module.finrank F (LinearMap.range e.mulVecLin) <
-      2 * blockDegree (Algebra.adjoin F (Units.val '' S)) e := hlt
+      2 * blockDegree (Algebra.adjoin F (Units.val '' S)) e := by
+    rw [Matrix.finrank_range_mulVecLin]; exact hlt
   by_contra hne
   have hle : LinearMap.range (gbr_mulVecMap (Algebra.adjoin F (Units.val '' S)) w) ≤
       LinearMap.range e.mulVecLin := gbr_range_le hS he hw
@@ -288,7 +259,7 @@ private lemma gbr_range_eq_of_lt_of_ne {ι F : Type} [Fintype ι] [DecidableEq �
   rw [hsup] at hfin_le
   omega
 
-private lemma gbr_thin_of_lt {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] [Finite F]
+public lemma gbr_thin_of_lt {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] [Finite F]
     [CharP F 2] {S : Set (GL ι F)} (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
     (hodd : ∀ s ∈ S, Odd (orderOf s)) {e : Matrix ι ι F}
     (he : IsPrimIdemIn (Algebra.adjoin F (Units.val '' S)) e)
@@ -306,10 +277,10 @@ private lemma gbr_thin_of_lt {ι F : Type} [Fintype ι] [DecidableEq ι] [Field 
   obtain ⟨w, hw, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hWe_ne
   have hWeq := gbr_range_eq_of_lt_of_ne hS hodd he hlt hw hw0
   have hd := gbr_finrank_range hS hodd he hw hw0
-  rw [hWeq] at hd
+  rw [hWeq, Matrix.finrank_range_mulVecLin] at hd
   exact hd
 
-private lemma gbr_thin_action {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] [Finite F]
+public lemma gbr_thin_action {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] [Finite F]
     [CharP F 2] {S : Set (GL ι F)} (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
     (hodd : ∀ s ∈ S, Odd (orderOf s)) {e : Matrix ι ι F}
     (he : IsPrimIdemIn (Algebra.adjoin F (Units.val '' S)) e)
@@ -318,7 +289,8 @@ private lemma gbr_thin_action {ι F : Type} [Fintype ι] [DecidableEq ι] [Field
     (hg : ∀ a ∈ Algebra.adjoin F (Units.val '' S), g * a = a * g) :
     ∃ a ∈ Algebra.adjoin F (Units.val '' S), g * e = a * e := by
   have hthin' : Module.finrank F (LinearMap.range e.mulVecLin) =
-      blockDegree (Algebra.adjoin F (Units.val '' S)) e := hthin
+      blockDegree (Algebra.adjoin F (Units.val '' S)) e := by
+    rw [Matrix.finrank_range_mulVecLin]; exact hthin
   have hWe_ne : LinearMap.range e.mulVecLin ≠ ⊥ := by
     intro hbot
     have hfun : e.mulVec = (0 : Matrix ι ι F).mulVec := by
@@ -380,19 +352,7 @@ private noncomputable def gbr_formAdjEquiv {ι F : Type} [Fintype ι] [Decidable
   left_inv a := Geo.formAdj_formAdj (RingHom.id F) (fun x => rfl) hG hGh a
   right_inv a := Geo.formAdj_formAdj (RingHom.id F) (fun x => rfl) hG hGh a
 
-private lemma gbr_rank_formAdj_id {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {G M : Matrix ι ι F} (hG : IsUnit G.det) :
-    Matrix.rank (formAdj (RingHom.id F) G M) = Matrix.rank M := by
-  have h1 : Matrix.rank (G⁻¹ * Matrix.transpose M * G) =
-      Matrix.rank (G⁻¹ * Matrix.transpose M) :=
-    Matrix.rank_mul_eq_left_of_isUnit_det G (G⁻¹ * Matrix.transpose M) hG
-  have h2 : Matrix.rank (G⁻¹ * Matrix.transpose M) = Matrix.rank (Matrix.transpose M) :=
-    Matrix.rank_mul_eq_right_of_isUnit_det G⁻¹ (Matrix.transpose M)
-      (Matrix.isUnit_nonsing_inv_det G hG)
-  have hmap : M.map (RingHom.id F) = M := Matrix.map_id M
-  rw [formAdj, hmap, h1, h2, Matrix.rank_transpose]
-
-private lemma gbr_blockDegree_formAdj {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
+public lemma gbr_blockDegree_formAdj {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     [Finite F]
     {G : Matrix ι ι F} (hG : IsUnit G.det)
     (hGh : Matrix.transpose (G.map (RingHom.id F)) = G)
@@ -452,7 +412,7 @@ private lemma gbr_blockDegree_formAdj {ι F : Type} [Fintype ι] [DecidableEq ι
     gbr_blockDegree_eq_finrank_range A e]
   exact hmain.symm
 
-private lemma gbr_isPrim_formAdj {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] [Finite F]
+public lemma gbr_isPrim_formAdj {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] [Finite F]
     {G : Matrix ι ι F} (hG : IsUnit G.det)
     (hGh : Matrix.transpose (G.map (RingHom.id F)) = G)
     {S : Set (GL ι F)} (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
@@ -562,7 +522,7 @@ theorem isPrimIdemIn_eq_or_add_formAdj {ι F : Type} [Fintype ι] [DecidableEq �
         (Subalgebra.add_mem _ he.1 hAdj.1) hfidem hfadj hfε).resolve_left hfne
     exact ⟨hf.symm, hzero⟩
 
-private lemma gbr_commutator_kills {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
+public lemma gbr_commutator_kills {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     [Finite F] [CharP F 2] {S : Set (GL ι F)} (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
     (hodd : ∀ s ∈ S, Odd (orderOf s)) {e : Matrix ι ι F}
     (he : IsPrimIdemIn (Algebra.adjoin F (Units.val '' S)) e)
@@ -621,7 +581,7 @@ theorem two_mul_blockDegree_le_rank_gram {ι : Type} [Fintype ι] [DecidableEq �
   have hAdj_prim : IsPrimIdemIn A (formAdj (RingHom.id F) Jm e) := by
     simpa [A] using gbr_isPrim_formAdj (G := Jm) hG hGh hS hSU' he
   have hrank_adj : Matrix.rank (formAdj (RingHom.id F) Jm e) = Matrix.rank e :=
-    gbr_rank_formAdj_id (G := Jm) (M := e) hG
+    NbrLeaf.rank_formAdj (G := Jm) (M := e) hG
   have hdeg_adj : blockDegree A (formAdj (RingHom.id F) Jm e) = blockDegree A e := by
     simpa [A] using gbr_blockDegree_formAdj (G := Jm) hG hGh hS hSU' he.1
   have hAdj_thin : Matrix.rank (formAdj (RingHom.id F) Jm e) =

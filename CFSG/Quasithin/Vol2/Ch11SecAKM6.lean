@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecAKM5
 public import CFSG.Quasithin.Vol2.Ch11SecAKE12
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_5
 
 public section
 
@@ -15,7 +19,7 @@ theorem not_dvd_GL6_of {X : Type} [Group X] [Finite X] (hZ : Nat.card (Subgroup.
     {r : ℕ} (hr3 : Nat.Coprime r 3) (hdvd : r ∣ Nat.card X) (hn : ¬ r ∣ 20158709760) :
     ¬ Nat.card (X ⧸ Subgroup.center X) ∣
       Nat.card (Matrix.GeneralLinearGroup (Fin 6) (ZMod 2)) := by
-  rw [card_GL6]
+  rw [card_GL_six]
   intro h
   apply hn
   have h1 := (Subgroup.center X).card_eq_card_quotient_mul_card_subgroup
@@ -53,7 +57,7 @@ theorem factModulesList3Order_holds : FactModulesList3Order := by
         ((Nat.coprime_primes hp Nat.prime_two).mpr hp2) h3)
     refine C10KH.not_dvd_GL6_of hZ ?_ hpX fun hd => ?_
     · exact (Nat.coprime_primes hp Nat.prime_three).mpr (by rintro rfl; norm_num at h5)
-    · rcases C10KH.prime_dvd_GL6 hp hd with rfl | rfl | rfl | rfl | rfl <;> revert h5 h8 <;> decide
+    · rcases prime_dvd_card_GL_six hp hd with rfl | rfl | rfl | rfl | rfl <;> revert h5 h8 <;> decide
   ·
     have hc : Nat.card X = 7800 := by
       rw [H13.NotLie.card_psl2 h]
@@ -77,12 +81,12 @@ theorem factModulesList3Order_holds : FactModulesList3Order := by
   · cases s
     ·
       have hc : Nat.card X = 126000 := by
-        have h1 := C11P9B.card_mul_gcd_of_isPSU3 (X := X) h
+        have h1 := B69.card_psu_three_mul (X := X) h
         norm_num at h1
         omega
       exact C10KH.not_dvd_GL6_of hZ hc125 (by rw [hc]; norm_num) hn125
     ·
-      have hc := H13.NotLie.card_psl35 h
+      have hc := S146zX.card_isPSL_three_five h
       exact C10KH.not_dvd_GL6_of hZ hc125 (by rw [hc]; norm_num) hn125
   ·
     obtain ⟨e⟩ := h
@@ -96,7 +100,7 @@ theorem factModulesList3Order_holds : FactModulesList3Order := by
     exact C10KH.not_dvd_GL6_of hZ hc11 (by rw [hc]; norm_num) hn11
   ·
     obtain ⟨e⟩ := h
-    have hc : Nat.card X = 10200960 := (Nat.card_congr e.toEquiv).trans card_nativeM23_1522
+    have hc : Nat.card X = 10200960 := (Nat.card_congr e.toEquiv).trans Sporadic.Schreier.m23_card
     exact C10KH.not_dvd_GL6_of hZ hc11 (by rw [hc]; norm_num) hn11
   ·
     obtain ⟨e⟩ := h

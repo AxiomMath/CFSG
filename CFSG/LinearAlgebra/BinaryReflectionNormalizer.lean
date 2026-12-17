@@ -2,6 +2,9 @@ module
 
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,25 +14,6 @@ open Module QuadraticMap
 open TauCeti.QuadraticMap (orthogonalGroup)
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem zmod2_add_self (a : ZMod 2) : a + a = 0 := by
-  revert a
-  decide
-
-theorem zmod2_eq_zero_of_ne_one : ∀ z : ZMod 2, z ≠ 1 → z = 0 := by decide
-
-theorem zmod2_neg (z : ZMod 2) : -z = z := by
-  revert z
-  decide
-
-theorem zmod2_eq_of_add_eq_zero {a b : ZMod 2} (h : a + b = 0) : a = b := by
-  rw [eq_neg_of_add_eq_zero_left h, zmod2_neg]
-
-theorem zmod2_vec_add_self (x : V) : x + x = 0 := by
-  rw [← two_smul (ZMod 2) x, show (2 : ZMod 2) = 0 by decide, zero_smul]
-
-theorem zmod2_polar_self (q : QuadraticForm (ZMod 2) V) (x : V) : polar q x x = 0 := by
-  rw [polar_self, two_smul, zmod2_add_self]
 
 theorem polar_map_of_mem_orthogonalGroup {q : QuadraticForm (ZMod 2) V} {g : V ≃ₗ[ZMod 2] V}
     (hg : g ∈ orthogonalGroup q) (x y : V) : polar q (g x) (g y) = polar q x y := by
@@ -52,7 +36,7 @@ theorem rank_one_isometry_eq_transvection [FiniteDimensional (ZMod 2) V]
       LinearMap.mem_range_self _ _⟩
     refine ⟨c, ?_⟩
     have h1 := congrArg Subtype.val hc
-    simp only [SetLike.val_smul, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply]
+    simp only [SetLike.val_smul, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply]
       at h1
     rw [← hvdef] at h1
     rw [h1]
@@ -60,21 +44,21 @@ theorem rank_one_isometry_eq_transvection [FiniteDimensional (ZMod 2) V]
   obtain ⟨y, hy⟩ : ∃ y, a y = y + v := by
     obtain ⟨y, hy⟩ := LinearMap.mem_range.1 v'.2
     refine ⟨y, ?_⟩
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply] at hy
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply] at hy
     rw [hvdef, ← hy]
     abel
   have hrel : ∀ x c, a x = x + c • v → polar q x v = c * polar q v y := by
     intro x c hx
     have h1 := polar_map_of_mem_orthogonalGroup ha x y
     rw [hx, hy, polar_add_left, polar_add_right, polar_add_right, polar_smul_left,
-      polar_smul_left, zmod2_polar_self, smul_eq_mul, smul_eq_mul, mul_zero, add_zero] at h1
+      polar_smul_left, polar_self_zmod, smul_eq_mul, smul_eq_mul, mul_zero, add_zero] at h1
     have h2 : polar q x v + c * polar q v y = 0 := by
       rw [add_assoc] at h1
       exact add_eq_left.1 h1
     exact zmod2_eq_of_add_eq_zero h2
   have hvy : polar q v y = 1 := by
     by_contra hne
-    have h0 : polar q v y = 0 := zmod2_eq_zero_of_ne_one _ hne
+    have h0 : polar q v y = 0 := ClassicalInvolution.Q3.Sec13.Polar.polar_zmod2_ne_one _ hne
     apply hv0
     apply hnd.1 v
     intro x
@@ -119,8 +103,8 @@ theorem binary_reflection_normalizer_small_rank_obstruction [FiniteDimensional (
     mul_mem ((Subgroup.mem_normalizer_iff.1 haN g).1 hg) (inv_mem hg)
   have haa : ∀ x, a (a x) = x := by
     intro x
-    rw [ha' (a x), ha' x, polar_add_left, polar_smul_left, zmod2_polar_self, smul_eq_mul,
-      mul_zero, add_zero, add_assoc, zmod2_vec_add_self, add_zero]
+    rw [ha' (a x), ha' x, polar_add_left, polar_smul_left, polar_self_zmod, smul_eq_mul,
+      mul_zero, add_zero, add_assoc, f2_add_self, add_zero]
   have hainv : ∀ x, a⁻¹ x = a x := by
     intro x
     change a.symm x = a x
@@ -141,12 +125,12 @@ theorem binary_reflection_normalizer_small_rank_obstruction [FiniteDimensional (
       smul_eq_mul]
   have hpv : ∀ x, polar q ((a * g * a⁻¹ * g⁻¹) x) v = polar q x v + polar q x (g v) * s := by
     intro x
-    rw [hc, polar_add_left, polar_add_left, polar_smul_left, polar_smul_left, zmod2_polar_self,
+    rw [hc, polar_add_left, polar_add_left, polar_smul_left, polar_smul_left, polar_self_zmod,
       smul_eq_mul, smul_eq_mul, mul_zero, add_zero]
   have hpw : ∀ x, polar q ((a * g * a⁻¹ * g⁻¹) x) (g v) =
       polar q x (g v) + (polar q x v + polar q x (g v) * s) * s := by
     intro x
-    rw [hc, polar_add_left, polar_add_left, polar_smul_left, polar_smul_left, zmod2_polar_self,
+    rw [hc, polar_add_left, polar_add_left, polar_smul_left, polar_smul_left, polar_self_zmod,
       smul_eq_mul, smul_eq_mul, mul_zero, add_zero, polar_comm q v (g v)]
   have hrank : finrank (ZMod 2) (LinearMap.range
       (((a * g * a⁻¹ * g⁻¹ : V ≃ₗ[ZMod 2] V) : V →ₗ[ZMod 2] V) - LinearMap.id)) ≤ 2 := by
@@ -154,7 +138,7 @@ theorem binary_reflection_normalizer_small_rank_obstruction [FiniteDimensional (
         (((a * g * a⁻¹ * g⁻¹ : V ≃ₗ[ZMod 2] V) : V →ₗ[ZMod 2] V) - LinearMap.id) ≤
         Submodule.span (ZMod 2) ((({g v, v} : Finset V)) : Set V) := by
       rintro _ ⟨x, rfl⟩
-      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply]
+      simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply]
       rw [hc, add_assoc, add_sub_cancel_left]
       exact add_mem (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
         (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))

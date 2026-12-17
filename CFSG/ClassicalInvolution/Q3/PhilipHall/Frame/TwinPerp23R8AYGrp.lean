@@ -7,12 +7,6 @@ public section
 
 namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.AY
 
-theorem isPGroup_zpowers_of_pow_eq_one {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) {g : G} {a : ℕ}
-    (h : g ^ p ^ a = 1) : IsPGroup p (Subgroup.zpowers g) := by
-  have hd : orderOf g ∣ p ^ a := orderOf_dvd_of_pow_eq_one h
-  obtain ⟨b, -, hb⟩ := (Nat.dvd_prime_pow hp).mp hd
-  exact IsPGroup.of_card (n := b) (by rw [Nat.card_zpowers, hb])
-
 section Quot
 
 variable {H : Type} [Group H] [Finite H]

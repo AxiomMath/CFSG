@@ -84,27 +84,6 @@ theorem two_core_quotient_image {H : Type*} [Group H] [Finite H] {A Z : Subgroup
   · exact absurd h Finite.one_lt_card.ne'
   · exact h.trans (card_dvd_of_le (hBQ.trans hQF))
 
-theorem elemThompson_two_ne_bot {R : Type*} [Group R] [Finite R] [Nontrivial R]
-    (hR : IsPGroup 2 R) : CFSG.elemThompson R 2 ≠ ⊥ := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2
-    (hR.card_eq_or_dvd.resolve_left Finite.one_lt_card.ne')
-  have hBcard : Nat.card (zpowers x) = 2 := by rw [Nat.card_zpowers, hx]
-  have hB : IsElementaryAbelian 2 (zpowers x) :=
-    { toIsMulCommutative := inferInstance
-      exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun g => by
-        rw [← hBcard]
-        exact pow_card_eq_one' }
-  have h1 := CFSG.Quasithin.BlueprintB2.card_le_pow_pRank hB
-  obtain ⟨A, hA, hAcard⟩ := CFSG.Quasithin.BlueprintB2.exists_card_eq_pow_pRank R 2
-  have hAJ := CFSG.Quasithin.BlueprintB2.le_elemThompson (A := A) ⟨hA, hAcard⟩
-  intro hJ
-  rw [hJ, le_bot_iff] at hAJ
-  rw [hAJ, card_bot] at hAcard
-  rw [hBcard, ← hAcard] at h1
-  omega
-
 theorem le_perfectResidual_map_of_isPerfect {H : Type*} [Group H] [Finite H] {Y A : Subgroup H}
     (hY : Group.IsPerfect Y) (hYA : Y ≤ A) : Y ≤ (CFSG.perfectResidual A).map A.subtype := by
   have hYperf : Group.IsPerfect (Y.subgroupOf A) := by
@@ -321,7 +300,7 @@ theorem thompson_center_subgroups {H : Type*} [Group H] [Finite H] {R : Subgroup
   have hnt : Nontrivial R := (nontrivial_iff_ne_bot R).mpr hR1
   have hC₁ : (CFSG.elemThompson R 2).map R.subtype ≠ ⊥ := by
     rw [Ne, map_eq_bot_iff_of_injective _ R.subtype_injective]
-    exact elemThompson_two_ne_bot hR2
+    exact CGT.PushingUp.elemThompson_ne_bot_two hR2
   have hC₁sub : ((CFSG.elemThompson R 2).map R.subtype).subgroupOf R = CFSG.elemThompson R 2 := by
     rw [Subgroup.subgroupOf, comap_map_eq_self_of_injective R.subtype_injective]
   have hC₁c : (((CFSG.elemThompson R 2).map R.subtype).subgroupOf R).Characteristic := by

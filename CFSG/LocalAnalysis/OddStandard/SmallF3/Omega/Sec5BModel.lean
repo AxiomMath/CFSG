@@ -110,3 +110,38 @@ theorem Sec5Model58.not_subset_L (hm : Sec5Model58 t L z r A φ)
     exact hm.r_not_mem_L (hB'L hrB')
 
 end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {z : G} {r : G} {A : Subgroup G} {φ : (Fin 6 → ZMod 2) → G}
+
+omit [Finite G] in
+public theorem perm6_mul_comm (hm : Sec5Model58 t L z r A φ) (v w : Fin 6 → ZMod 2) :
+    φ v * φ w = φ w * φ v := by
+  calc φ v * φ w = φ (v + w) := (hm.perm.map_add v w).symm
+    _ = φ (w + v) := by rw [add_comm]
+    _ = φ w * φ v := hm.perm.map_add w v
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {z : G} {r : G} {B : Subgroup G} {A : Subgroup G} {φ : (Fin 6 → ZMod 2) → G}
+
+public theorem sec5b_tM_block (_hR : Sec5RCtx G t L S z r B A)
+    (hm : Sec5Model58 t L z r A φ) (k : ℕ) :
+    wclass φ k ⊆ conjClassIn (normalizer (A : Set G)) t ∨
+      conjClassIn (normalizer (A : Set G)) t ∩ wclass φ k = ∅ := by
+  by_cases h : (conjClassIn (normalizer (A : Set G)) t ∩ wclass φ k).Nonempty
+  · left
+    refine hm.perm.wclass_subset_of_inter ?_ h
+    intro a ha x hx
+    rcases ha with ⟨_, haM⟩
+    rcases hx with ⟨m, hmM, rfl⟩
+    exact ⟨a * m, mul_mem haM hmM, by group⟩
+  · right
+    exact Set.not_nonempty_iff_eq_empty.mp h
+
+end CFSG.OddStandard.SmallF3.Omega

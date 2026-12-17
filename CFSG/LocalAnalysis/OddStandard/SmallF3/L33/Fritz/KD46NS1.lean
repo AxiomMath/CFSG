@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD46NInv
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7NS1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD46NQ0T
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -26,7 +29,7 @@ theorem u_sq : D.u ^ 2 = 1 := by
   rcases D.u_eq with h | h <;> rw [h]
   · exact I.ui_sq
   · have hc : t * I.ui = I.ui * t := ((comm_tE S) I.ui_mem_TE).symm
-    rw [(Commute.mul_pow hc 2), (t_sq' (A := A)), I.ui_sq, one_mul]
+    rw [(Commute.mul_pow hc 2), (SD.t_sq (A := A)), I.ui_sq, one_mul]
 
 theorem u_not_mem_Q₁ : D.u ∉ D.Q₁ := by
   intro h
@@ -70,16 +73,16 @@ theorem T₁_eq : R = S.TE ⊔ zpowers D.v ⊔ zpowers D.w₁ := by
     mem_sup_zpowers_iff hvN hv2
   have hw₁N : D.w₁ ∈ normalizer ((S.TE ⊔ zpowers D.v : Subgroup X) : Set X) := by
     have hwN : D.w₁ ∈ normalizer (S.TE : Set X) := H.le_normalizer D.w₁_T₁
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     rcases hmem.mp hx with h | h
-    · exact mem_sup_left ((mem_normalizer_iff.mp hwN x).mp h)
+    · exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp hwN x).mp h)
     · have e : D.w₁ * x * D.w₁⁻¹ = (D.v * D.w₁ * D.v⁻¹ * D.w₁⁻¹)⁻¹ * D.v *
           (D.w₁ * (D.v⁻¹ * x) * D.w₁⁻¹) := by group
       rw [e, D.v_w₁, I.wV_inv]
-      exact mul_mem (mul_mem (mem_sup_left (I.E_le_TE (I.wV_mem _))) (mem_sup_right
-        (mem_zpowers _))) (mem_sup_left ((mem_normalizer_iff.mp hwN _).mp h))
+      exact mul_mem (mul_mem (Subgroup.mem_sup_left (I.E_le_TE (I.wV_mem _))) (Subgroup.mem_sup_right
+        (mem_zpowers _))) (Subgroup.mem_sup_left ((mem_normalizer_iff.mp hwN _).mp h))
   have hw₁2 : D.w₁ ^ 2 ∈ S.TE ⊔ zpowers D.v := by
-    rw [Rl.rel.sq1]; exact mem_sup_left (I.E_le_TE (I.wV_mem _))
+    rw [Rl.rel.sq1]; exact Subgroup.mem_sup_left (I.E_le_TE (I.wV_mem _))
   have hw₁T : D.w₁ ∉ S.TE ⊔ zpowers D.v := by
     intro h
     rcases hmem.mp h with h' | h'
@@ -107,12 +110,12 @@ include Rl in
 theorem normalizer_W {g : X} (hg0 : g ∈ normalizer (S.E0 I.yi I.ki : Set X))
     (hg1 : g * D.w₁ * g⁻¹ ∈ S.E0 I.yi I.ki ⊔ zpowers D.w₁) :
     g ∈ normalizer ((S.E0 I.yi I.ki ⊔ zpowers D.w₁ : Subgroup X) : Set X) := by
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   rcases Rl.rel.mem_M₁_iff.mp hx with h | h
-  · exact mem_sup_left ((mem_normalizer_iff.mp hg0 x).mp h)
+  · exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp hg0 x).mp h)
   · have e : g * x * g⁻¹ = (g * D.w₁ * g⁻¹) * (g * (D.w₁⁻¹ * x) * g⁻¹) := by group
     rw [e]
-    exact mul_mem hg1 (mem_sup_left ((mem_normalizer_iff.mp hg0 _).mp h))
+    exact mul_mem hg1 (Subgroup.mem_sup_left ((mem_normalizer_iff.mp hg0 _).mp h))
 
 include Rl in
 theorem S₁_commutator_mem : ∀ a ∈ D.S₁, ∀ b ∈ D.S₁,
@@ -123,14 +126,14 @@ theorem S₁_commutator_mem : ∀ a ∈ D.S₁, ∀ b ∈ D.S₁,
     rw [D.S₁_eq Rl]
     refine sup_le (sup_le (sup_le (sup_le (fun e he => subset_closure (Or.inl he)) ?_) ?_) ?_) ?_
     all_goals exact zpowers_le.mpr (subset_closure (Or.inr (by simp)))
-  have hE0W : ∀ {e : X}, e ∈ S.E0 I.yi I.ki → e ∈ W := fun he => mem_sup_left he
-  have hw₁W : D.w₁ ∈ W := mem_sup_right (mem_zpowers _)
+  have hE0W : ∀ {e : X}, e ∈ S.E0 I.yi I.ki → e ∈ W := fun he => Subgroup.mem_sup_left he
+  have hw₁W : D.w₁ ∈ W := Subgroup.mem_sup_right (mem_zpowers _)
   have hN : ∀ g ∈ s, g ∈ normalizer (W : Set X) := by
     intro g hg
     rcases hg with hg | hg
     · obtain ⟨p, rfl⟩ := I.eq_wV hg
       refine D.normalizer_W Rl (I.mem_normalizer_E0 (Mat.of_mem_centralizer
-        (I.E_le_centralizer hg)) (fun a b d => by rw [lin_bas_self])) ?_
+        (I.E_le_centralizer hg)) (fun a b d => by rw [CFSG.ComponentClassification.HSFLit.A7Base.Inst.lin_bas_self])) ?_
       obtain ⟨f, hf, hf'⟩ := conj_E Rl.rel.m1 (fun e => (E_conj_E0 D.ε e).1) (M1C_sq D.ε) p
       rw [hf']; exact mul_mem hw₁W (hE0W hf)
     · simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
@@ -174,7 +177,7 @@ theorem S₁_commutator_mem : ∀ a ∈ D.S₁, ∀ b ∈ D.S₁,
     all_goals first
       | (group; exact one_mem _)
       | assumption
-      | exact comm_symm (by assumption)
+      | exact comm_mem_symm (by assumption)
   have hgE : ∀ a ∈ ({D.v, D.w₁, D.w₂, D.u} : Set X), ∀ p : V4,
       I.wV p * a * (I.wV p)⁻¹ * a⁻¹ ∈ W := by
     intro a ha p
@@ -191,7 +194,7 @@ theorem S₁_commutator_mem : ∀ a ∈ D.S₁, ∀ b ∈ D.S₁,
     · obtain ⟨p, rfl⟩ := I.eq_wV ha
       exact hgE b hb p
     · obtain ⟨p, rfl⟩ := I.eq_wV hb
-      exact comm_symm (hgE a ha p)
+      exact comm_mem_symm (hgE a ha p)
     · exact hgg a ha b hb
   intro a ha b hb
   exact comm_mem_of_closure hNc hgen a (hS ha) b (hS hb)
@@ -284,12 +287,12 @@ theorem Q₁_char (hε : D.ε = 0) (hs : Rl.s1 = 1 ∨ Rl.s4 = 1) {n : X}
   have hE0 : ∀ {m : X}, m ∈ normalizer (D.S₁ : Set X) → ∀ e ∈ S.E0 I.yi I.ki,
       m * e * m⁻¹ ∈ S.E0 I.yi I.ki := by
     intro m hm e he
-    refine conj_mem_closure (fun g hg => ?_) he
+    refine RankThree.PartTwo.Sec21.Hering233i.conj_mem_of_mem_closure (fun g hg => ?_) he
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
     have hg2 : (m * g * m⁻¹) ^ 2 = 1 := by
       rw [conj_pow]
       rcases hg with rfl | rfl | rfl
-      · rw [(z_sq S)]; group
+      · rw [(KD7.z_sq S)]; group
       · rw [I.yi_sq]; group
       · rw [I.ki_sq]; group
     refine hinv ?_ hg2

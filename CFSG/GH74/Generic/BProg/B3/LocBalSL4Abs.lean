@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B3.Obs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -20,14 +21,9 @@ variable {X : Type} [Group X]
 theorem coe_phi {H : Subgroup (MulAut X)} (hH : (MulAut.conj : X →* MulAut X).range ≤ H) (x : X) :
     ((phi hH x : ↥H) : MulAut X) = MulAut.conj x := rfl
 
-theorem aut_mul_conj_mul_inv (σ : MulAut X) (w : X) :
-    σ * MulAut.conj w * σ⁻¹ = MulAut.conj (σ w) := by
-  ext x
-  simp [MulAut.conj_apply]
-
 theorem commute_conj_of_fix (σ : MulAut X) {w : X} (hw : σ w = w) :
     σ * MulAut.conj w = MulAut.conj w * σ := by
-  have h := aut_mul_conj_mul_inv σ w
+  have h := mul_conj_mul_inv σ w
   rw [hw, mul_inv_eq_iff_eq_mul] at h
   exact h
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGResIDisp.C4
 public import CFSG.LocalAnalysis.StandardType.GGResQTwoPacked
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -186,22 +188,22 @@ theorem hcell_C4b0c3_2_2 :
 theorem hwits_C4b0c3 :
     GGResQTwoCellCheckAll (CartanMatrix.C 4) 0 3 (-1) (-1) wits_C4b0c3 := by
   intro u v
-  rcases ggResQTwoZMod3_cases u with rfl | rfl | rfl
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases u with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_C4b0c3_0_0) (by rfl)]
       exact hcell_C4b0c3_0_0
     · rw [ggResQTwoCellAt_of_find (w := w_C4b0c3_0_1) (by rfl)]
       exact hcell_C4b0c3_0_1
     · rw [ggResQTwoCellAt_of_find (w := w_C4b0c3_0_2) (by rfl)]
       exact hcell_C4b0c3_0_2
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_C4b0c3_1_0) (by rfl)]
       exact hcell_C4b0c3_1_0
     · rw [ggResQTwoCellAt_of_find (w := w_C4b0c3_1_1) (by rfl)]
       exact hcell_C4b0c3_1_1
     · rw [ggResQTwoCellAt_of_find (w := w_C4b0c3_1_2) (by rfl)]
       exact hcell_C4b0c3_1_2
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_C4b0c3_2_0) (by rfl)]
       exact hcell_C4b0c3_2_0
     · rw [ggResQTwoCellAt_of_find (w := w_C4b0c3_2_1) (by rfl)]
@@ -343,22 +345,22 @@ theorem hcell_C4b3c0_2_2 :
 theorem hwits_C4b3c0 :
     GGResQTwoCellCheckAll (CartanMatrix.C 4) 3 0 (-1) (-1) wits_C4b3c0 := by
   intro u v
-  rcases ggResQTwoZMod3_cases u with rfl | rfl | rfl
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases u with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c0_0_0) (by rfl)]
       exact hcell_C4b3c0_0_0
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c0_0_1) (by rfl)]
       exact hcell_C4b3c0_0_1
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c0_0_2) (by rfl)]
       exact hcell_C4b3c0_0_2
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c0_1_0) (by rfl)]
       exact hcell_C4b3c0_1_0
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c0_1_1) (by rfl)]
       exact hcell_C4b3c0_1_1
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c0_1_2) (by rfl)]
       exact hcell_C4b3c0_1_2
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c0_2_0) (by rfl)]
       exact hcell_C4b3c0_2_0
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c0_2_1) (by rfl)]
@@ -500,22 +502,22 @@ theorem hcell_C4b3c0w12_2_2 :
 theorem hwits_C4b3c0w12 :
     GGResQTwoCellCheckAll (CartanMatrix.C 4) 3 0 (-1) (-2) wits_C4b3c0w12 := by
   intro u v
-  rcases ggResQTwoZMod3_cases u with rfl | rfl | rfl
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases u with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c0w12_0_0) (by rfl)]
       exact hcell_C4b3c0w12_0_0
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c0w12_0_1) (by rfl)]
       exact hcell_C4b3c0w12_0_1
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c0w12_0_2) (by rfl)]
       exact hcell_C4b3c0w12_0_2
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c0w12_1_0) (by rfl)]
       exact hcell_C4b3c0w12_1_0
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c0w12_1_1) (by rfl)]
       exact hcell_C4b3c0w12_1_1
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c0w12_1_2) (by rfl)]
       exact hcell_C4b3c0w12_1_2
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c0w12_2_0) (by rfl)]
       exact hcell_C4b3c0w12_2_0
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c0w12_2_1) (by rfl)]
@@ -657,22 +659,22 @@ theorem hcell_C4b3c0w21_2_2 :
 theorem hwits_C4b3c0w21 :
     GGResQTwoCellCheckAll (CartanMatrix.C 4) 3 0 (-2) (-1) wits_C4b3c0w21 := by
   intro u v
-  rcases ggResQTwoZMod3_cases u with rfl | rfl | rfl
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases u with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c0w21_0_0) (by rfl)]
       exact hcell_C4b3c0w21_0_0
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c0w21_0_1) (by rfl)]
       exact hcell_C4b3c0w21_0_1
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c0w21_0_2) (by rfl)]
       exact hcell_C4b3c0w21_0_2
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c0w21_1_0) (by rfl)]
       exact hcell_C4b3c0w21_1_0
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c0w21_1_1) (by rfl)]
       exact hcell_C4b3c0w21_1_1
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c0w21_1_2) (by rfl)]
       exact hcell_C4b3c0w21_1_2
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c0w21_2_0) (by rfl)]
       exact hcell_C4b3c0w21_2_0
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c0w21_2_1) (by rfl)]
@@ -814,22 +816,22 @@ theorem hcell_C4b3c1_2_2 :
 theorem hwits_C4b3c1 :
     GGResQTwoCellCheckAll (CartanMatrix.C 4) 3 1 (-1) (-1) wits_C4b3c1 := by
   intro u v
-  rcases ggResQTwoZMod3_cases u with rfl | rfl | rfl
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases u with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c1_0_0) (by rfl)]
       exact hcell_C4b3c1_0_0
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c1_0_1) (by rfl)]
       exact hcell_C4b3c1_0_1
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c1_0_2) (by rfl)]
       exact hcell_C4b3c1_0_2
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c1_1_0) (by rfl)]
       exact hcell_C4b3c1_1_0
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c1_1_1) (by rfl)]
       exact hcell_C4b3c1_1_1
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c1_1_2) (by rfl)]
       exact hcell_C4b3c1_1_2
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c1_2_0) (by rfl)]
       exact hcell_C4b3c1_2_0
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c1_2_1) (by rfl)]
@@ -979,22 +981,22 @@ theorem hcell_C4b3c2_2_2 :
 theorem hwits_C4b3c2 :
     GGResQTwoCellCheckAll (CartanMatrix.C 4) 3 2 (-1) (-1) wits_C4b3c2 := by
   intro u v
-  rcases ggResQTwoZMod3_cases u with rfl | rfl | rfl
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases u with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c2_0_0) (by rfl)]
       exact hcell_C4b3c2_0_0
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c2_0_1) (by rfl)]
       exact hcell_C4b3c2_0_1
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c2_0_2) (by rfl)]
       exact hcell_C4b3c2_0_2
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c2_1_0) (by rfl)]
       exact hcell_C4b3c2_1_0
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c2_1_1) (by rfl)]
       exact hcell_C4b3c2_1_1
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c2_1_2) (by rfl)]
       exact hcell_C4b3c2_1_2
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c2_2_0) (by rfl)]
       exact hcell_C4b3c2_2_0
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c2_2_1) (by rfl)]
@@ -1144,22 +1146,22 @@ theorem hcell_C4b3c2w12_2_2 :
 theorem hwits_C4b3c2w12 :
     GGResQTwoCellCheckAll (CartanMatrix.C 4) 3 2 (-1) (-2) wits_C4b3c2w12 := by
   intro u v
-  rcases ggResQTwoZMod3_cases u with rfl | rfl | rfl
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases u with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c2w12_0_0) (by rfl)]
       exact hcell_C4b3c2w12_0_0
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c2w12_0_1) (by rfl)]
       exact hcell_C4b3c2w12_0_1
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c2w12_0_2) (by rfl)]
       exact hcell_C4b3c2w12_0_2
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c2w12_1_0) (by rfl)]
       exact hcell_C4b3c2w12_1_0
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c2w12_1_1) (by rfl)]
       exact hcell_C4b3c2w12_1_1
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c2w12_1_2) (by rfl)]
       exact hcell_C4b3c2w12_1_2
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c2w12_2_0) (by rfl)]
       exact hcell_C4b3c2w12_2_0
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c2w12_2_1) (by rfl)]
@@ -1309,22 +1311,22 @@ theorem hcell_C4b3c2w21_2_2 :
 theorem hwits_C4b3c2w21 :
     GGResQTwoCellCheckAll (CartanMatrix.C 4) 3 2 (-2) (-1) wits_C4b3c2w21 := by
   intro u v
-  rcases ggResQTwoZMod3_cases u with rfl | rfl | rfl
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases u with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c2w21_0_0) (by rfl)]
       exact hcell_C4b3c2w21_0_0
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c2w21_0_1) (by rfl)]
       exact hcell_C4b3c2w21_0_1
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c2w21_0_2) (by rfl)]
       exact hcell_C4b3c2w21_0_2
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c2w21_1_0) (by rfl)]
       exact hcell_C4b3c2w21_1_0
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c2w21_1_1) (by rfl)]
       exact hcell_C4b3c2w21_1_1
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c2w21_1_2) (by rfl)]
       exact hcell_C4b3c2w21_1_2
-  · rcases ggResQTwoZMod3_cases v with rfl | rfl | rfl
+  · rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases v with rfl | rfl | rfl
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c2w21_2_0) (by rfl)]
       exact hcell_C4b3c2w21_2_0
     · rw [ggResQTwoCellAt_of_find (w := w_C4b3c2w21_2_1) (by rfl)]

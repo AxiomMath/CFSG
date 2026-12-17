@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81FieldOrd
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification_2
 
 public section
 
@@ -15,12 +18,6 @@ universe u
 
 variable {F : Type u} [Field F]
 
-theorem eq_one_or_eq_neg_one {y : Fˣ} (h : y * y = 1) : y = 1 ∨ y = -1 := by
-  have h' : (y : F) * y = 1 := by rw [← Units.val_mul, h, Units.val_one]
-  rcases mul_self_eq_one_iff.mp h' with h1 | h1
-  · exact Or.inl (Units.ext h1)
-  · exact Or.inr (Units.ext (by rw [h1, Units.val_neg, Units.val_one]))
-
 theorem twist_fu_of_mul_self {b : Fˣ} (hb : b * b = 1) (ε : Bool) (σ : F ≃+* F) :
     twist F ε (fu F σ b) = b := by
   have hfu : fu F σ b = b := by
@@ -31,11 +28,6 @@ theorem twist_fu_of_mul_self {b : Fˣ} (hb : b * b = 1) (ε : Bool) (σ : F ≃+
   cases ε
   · rfl
   · exact inv_eq_of_mul_eq_one_right hb
-
-theorem twist_zpow (ε : Bool) (a : Fˣ) (j : ℤ) : twist F ε (a ^ j) = twist F ε a ^ j := by
-  cases ε
-  · rfl
-  · exact (inv_zpow a j).symm
 
 theorem nm_conj_sw (c : Fˣ) (ε : Bool) (τ : F ≃+* F) :
     nm F c ε τ * nm F 1 true 1 * (nm F c ε τ)⁻¹ = nm F (c * c) true 1 := by
@@ -92,7 +84,7 @@ theorem not_mem_commutator (hodd : IsOddPrimePower (Nat.card F)) (hsq : IsSquare
     (hxg : x⁻¹ * g * x = z * g) :
     x * nm F 1 true 1 * x⁻¹ * (nm F 1 true 1)⁻¹ ∉
       ⁅(stdT F).map (incl F), (stdT F).map (incl F)⁆ := by
-  have h2 := two_ne_zero_of_isOddPrimePower hodd
+  have h2 := GorensteinWalter.two_ne_zero_of_isOddPrimePower_card hodd
   set μ := stdGen F ^ 2 with hμ
   have hμord : orderOf μ = 2 ^ (twoVal F - 1) := orderOf_stdGen_sq hodd
   have h4 : 2 ^ 2 ≤ 2 ^ (twoVal F - 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -189,7 +181,7 @@ theorem not_mem_commutator (hodd : IsOddPrimePower (Nat.card F)) (hsq : IsSquare
     group
   have hcd : c = d * μ ^ j := by rw [hd, inv_mul_cancel_right]
   have hψc' : twist F δ (fu F σ c) = c := by
-    rw [hcd, map_mul, twist_mul, twist_fu_of_mul_self hdd, map_zpow, twist_zpow, hψμ]
+    rw [hcd, map_mul, twist_mul, twist_fu_of_mul_self hdd, map_zpow, AutL2Facts.twist_zpow, hψμ]
   have hc : (2 : F) * c = 0 := by
     have := congrArg (fun u : Fˣ => (u : F)) (hψc'.symm.trans hψc)
     simp only [Units.val_neg] at this
@@ -206,7 +198,7 @@ theorem exists_equiv_std {Y : Type*} [Group Y] [Finite Y] (e₀ : Y ≃* PSL2 F)
   obtain ⟨h, hh⟩ := MulAction.exists_smul_eq (PSL2 F) (stdSylow F hodd hsq hq4) (sylowMap e₀ T)
   have hmem : ∀ d : PSL2 F, d ∈ (T : Subgroup Y).map e₀.toMonoidHom ↔ h⁻¹ * d * h ∈ stdT F := by
     intro d
-    rw [← coe_sylowMap, ← hh, mem_smul_sylow_iff, coe_stdSylow]
+    rw [← coe_sylowMap, ← hh, GH74.GLS.Bg.L1621.mem_smul_sylow, coe_stdSylow]
   refine ⟨e₀.trans (MulAut.conj h⁻¹), ?_⟩
   ext s
   constructor

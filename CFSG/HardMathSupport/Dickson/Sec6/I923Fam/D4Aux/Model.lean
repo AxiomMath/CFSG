@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.D4TrialityAu
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Aux.LieArith
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Aux.Transfer
 public import CFSG.RankThree.PartOne.S11c.Sec66ClassCommon
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -34,30 +36,14 @@ theorem lieModel_adjointD4 {ℓ d : ℕ} (hℓ : ℓ.Prime) (hd : 1 ≤ d) (k : 
   exact (CFSG.RankThree.PartOne.Sec66T.lieModel_classical_iff (by decide)).mpr
     ⟨⟨hℓ, hd, le_rfl⟩, k, inferInstance, inferInstance, hk, ⟨e.symm⟩⟩
 
-theorem isSimple_adjointD4 (k : Type) [Field k] [Finite k] :
-    IsSimpleGroup (adjointGroup Tag.D4 k) ∧ ∃ a b : adjointGroup Tag.D4 k, a * b ≠ b * a := by
-  obtain ⟨e⟩ := nonempty_matrixProjective_equiv_adjointGroup k
-  obtain ⟨hnd, hT⟩ := regular_coordinateQuadPlus (K := k) (n := 4) (by norm_num)
-  obtain ⟨hs, a, b, hab⟩ := matrix_simple_nonabelian (by norm_num) hnd hT
-  have := hs
-  refine ⟨e.symm.isSimpleGroup, e a, e b, fun h => hab (e.injective ?_)⟩
-  rw [map_mul, map_mul]
-  exact h
-
 theorem not_typeL2_adjointD4 (hO : LieOrderFormulasInput) {ℓ d : ℕ} (hℓ : ℓ.Prime) (hd : 1 ≤ d)
     (k : Type) [Field k] [Finite k] (hk : Nat.card k = ℓ ^ d) :
     ∀ r : ℕ, 10 ≤ r → ¬ IsTypeL2 r (adjointGroup Tag.D4 k) := by
   intro r hr
-  obtain ⟨hs, hnab⟩ := isSimple_adjointD4 k
+  obtain ⟨hs, hnab⟩ := LocalAnalysis.GLTheoremB.MovingAround.Inputs141d.isSimpleGroup_adjointGroup_D4' k
   exact not_typeL2_of_lieModel hO ⟨hℓ, hd, le_rfl⟩ (lieModel_adjointD4 hℓ hd k hk) (by decide)
-    (by simp) (center_eq_bot_of_simple hnab) hr
+    (by simp) (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab) hr
 
 end Model
-
-theorem noL2Layer_of_fixSubgroup_eq {P : Type} [Group P] {β γ : MulAut P}
-    (h : fixSubgroup β = fixSubgroup γ) (hγ : NoL2Layer γ) : NoL2Layer β := by
-  unfold NoL2Layer at hγ ⊢
-  rw [h]
-  exact hγ
 
 end CFSG.HardMathSupport.Dickson.Sec6.I923.D4Aux

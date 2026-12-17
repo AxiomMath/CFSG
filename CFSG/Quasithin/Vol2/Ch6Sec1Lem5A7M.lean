@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5Even7
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesAlt
 public import CFSG.Quasithin.Background.G6Natural
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -216,7 +218,7 @@ theorem le_six_of_gen_ch615 {b : ℕ} (hb1 : 1 ≤ b) (hb6 : b ≤ 6) (hb5 : b �
   have hbig : ∀ j : ℕ, j < 12 → Even7.Lm 5 ⊔ Even7.Lm b ≤ Even7.Lm j →
       Even7.sizes.getD j 0 < 2520 → False := fun j hj hle hlt => by
     have hc := Subgroup.card_le_of_le (hgen.trans hle)
-    rw [Even7.card_alt, Even7.card_Lm_ch615 hj] at hc
+    rw [card_alt7, Even7.card_Lm_ch615 hj] at hc
     omega
   interval_cases b
   · exact Even7.le_six_ch615 (by norm_num) (by norm_num) (by norm_num)
@@ -256,30 +258,16 @@ theorem sq_of_mem_qSub {x : Perm (Fin 7)} (hx : x ∈ qSub) : x * x = 1 := by
   have := List.all_eq_true.mp q_checks.2.2.1 x hx
   simpa using this
 
-theorem mem_normalizer_of_conj_mem_ch615 {G : Type*} [Group G] [Finite G] {Q : Subgroup G} {g : G}
-    (h : ∀ q ∈ Q, g * q * g⁻¹ ∈ Q) : g ∈ Subgroup.normalizer (Q : Set G) := by
-  classical
-  let f : Q → Q := fun r => ⟨g * r * g⁻¹, h r r.2⟩
-  have hf : Function.Injective f := fun a b hab => by
-    have := congrArg Subtype.val hab
-    exact Subtype.ext (by simpa [f] using this)
-  refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨fun hx => h x hx, fun hx => ?_⟩
-  obtain ⟨r, hr⟩ := (Finite.injective_iff_surjective.mp hf) ⟨_, hx⟩
-  have hr' : g * r * g⁻¹ = g * x * g⁻¹ := congrArg Subtype.val hr
-  have : (r : G) = x := mul_left_cancel (mul_right_cancel hr')
-  rw [← this]
-  exact r.2
-
 theorem commutator_closure_le_ch615 {G : Type*} [Group G] [Finite G] {s t : Set G}
     {Q : Subgroup G} (hs : ∀ x ∈ s, ∀ q ∈ Q, x * q * x⁻¹ ∈ Q)
     (ht : ∀ y ∈ t, ∀ q ∈ Q, y * q * y⁻¹ ∈ Q) (hst : ∀ x ∈ s, ∀ y ∈ t, ⁅x, y⁆ ∈ Q) :
     ⁅Subgroup.closure s, Subgroup.closure t⁆ ≤ Q := by
   have hsN : Subgroup.closure s ≤ Subgroup.normalizer (Q : Set G) := by
     rw [Subgroup.closure_le]
-    exact fun x hx => mem_normalizer_of_conj_mem_ch615 (hs x hx)
+    exact fun x hx => mem_normalizer_of_forall (hs x hx)
   have htN : Subgroup.closure t ≤ Subgroup.normalizer (Q : Set G) := by
     rw [Subgroup.closure_le]
-    exact fun y hy => mem_normalizer_of_conj_mem_ch615 (ht y hy)
+    exact fun y hy => mem_normalizer_of_forall (ht y hy)
   have hconj : ∀ g ∈ Subgroup.normalizer (Q : Set G), ∀ q ∈ Q, g * q * g⁻¹ ∈ Q :=
     fun g hg q hq => (Subgroup.mem_normalizer_iff.mp hg q).mp hq
   have step1 : ∀ x ∈ Subgroup.closure s, ∀ y ∈ t, ⁅x, y⁆ ∈ Q := by

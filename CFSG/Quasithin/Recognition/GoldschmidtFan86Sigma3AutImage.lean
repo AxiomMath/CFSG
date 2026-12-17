@@ -2,17 +2,13 @@ module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sigma3AutWrap
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sigma3AutKey2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
 namespace CFSG.Quasithin.Fan86.Sigma3
 
 open DihedralGroup
-
-theorem isKleinFour_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hA : IsKleinFour A) : IsKleinFour B :=
-  ⟨(Nat.card_congr e.toEquiv).symm.trans hA.card_four,
-    (Monoid.exponent_eq_of_mulEquiv e).symm.trans hA.exponent_two⟩
 
 variable {H : Type*} [Group H] {S V D Q0 : Subgroup H}
 

@@ -104,3 +104,14 @@ abbrev P24 : Type := Equiv.Perm (Fin 24)
       (Γ ≠ M22g a b → ConjSymNatural (MY Γ ((O.erase a).erase b)) (KY Γ ((O.erase a).erase b)) 6 ⊤))
 
 end CFSG.Quasithin.RonanH143
+
+end
+
+namespace CFSG.Quasithin.RonanH143
+
+public theorem mem_conjSubg_iff {c x : P24} {A : Subgroup P24} :
+    x ∈ conjSubg c A ↔ c⁻¹ * x * c ∈ A := by
+  unfold conjSubg
+  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
+
+end CFSG.Quasithin.RonanH143

@@ -91,20 +91,6 @@ private noncomputable def stabilizerCommuterEquiv
     apply Subtype.ext
     rfl
 
-private theorem classCard_mul_commuterCard_eq_groupCard
-    {G : Type u} [Group G] [Finite G] (g : G) :
-    Nat.card (ConjClasses.mk g).carrier *
-        Nat.card {x : G // x * g = g * x} = Nat.card G := by
-  classical
-  let : Fintype G := Fintype.ofFinite G
-  have hst := MulAction.card_orbit_mul_card_stabilizer_eq_card_group (ConjAct G) g
-  have hst' : Fintype.card (ConjClasses.mk g).carrier *
-      Fintype.card (MulAction.stabilizer (ConjAct G) g) = Fintype.card G := by
-    simpa [ConjAct.orbit_eq_carrier_conjClasses] using hst
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  rw [Fintype.card_congr (stabilizerCommuterEquiv g)] at hst'
-  exact hst'
-
 /-- Suzuki, *Group Theory II*, Chapter 6, formula (1.15). -/
 public theorem suzuki_ch6_formula_1_15
     {G : Type u} [Group G] [Finite G]
@@ -273,7 +259,7 @@ public theorem suzuki_ch6_formula_1_15
     simp
   have hclassCard :
       Nat.card Ck.carrier * Nat.card {z : G // z * xk = xk * z} = Nat.card G := by
-    simpa [hxk_mk] using classCard_mul_commuterCard_eq_groupCard xk
+    simpa [hxk_mk] using Theory.Character.class_card_mul_centralizer_card xk
   have hclassCard_cast :
       (Nat.card Ck.carrier : ℂ) *
           (Nat.card {z : G // z * xk = xk * z} : ℂ) = (Nat.card G : ℂ) := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Chevalley.E6GraphInnerCosetGeneric
 public import CFSG.LieType.Chevalley.E6GraphRootPairDichotomy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -131,7 +133,7 @@ theorem final_of_not_isPGroup
   have hXj : (thetaRankOneGroup ι).map
       (MulAut.conj (b'' * diagramMap TwistTag.E6 E)).toMonoidHom = thetaRankOneGroup ι := by
     rw [← hj'', inv_inv, map_conj_mul, map_conj_mul, ← hH, hnorm, hH, ← map_conj_mul,
-      inv_mul_cancel, map_conj_one]
+      inv_mul_cancel, map_conj_one']
   have hPN : (diagramMap TwistTag.E6 E)⁻¹ ∈
       Subgroup.normalizer (thetaRankOneGroup ι : Set (ModGL TwistTag.E6.tag E)) := by
     refine mem_normalizer_of_map_eq (map_conj_of_forall fun x hx => ?_)

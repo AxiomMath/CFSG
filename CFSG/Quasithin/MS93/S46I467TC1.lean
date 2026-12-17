@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S46I467TDec
 public import CFSG.Quasithin.MS93.S4AFMain
 public import CFSG.Quasithin.MS93.S46Ker
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -38,14 +39,14 @@ theorem natSplit_quot_t (hF : Nat.card F = 2 ^ n) (hX2 : ∀ x : X, x ^ 2 = 1) (
   have htop : ∀ h, ∀ x ∈ (⊤ : Subgroup X), ρ h x ∈ (⊤ : Subgroup X) :=
     fun _ _ _ => Subgroup.mem_top _
   have hker₀ := ker_le_ker_secRho hQ ρ htop hKinv fun q hq w _ =>
-    G6.mem_commV_of_mem (Subgroup.mem_map.mpr ⟨q, hq, rfl⟩) w
+    AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_map.mpr ⟨q, hq, rfl⟩) w
   have hnt₀ : ∃ h y, secRho ρ htop hKinv h y ≠ y :=
     secRho_nt_of_not_le (L := ⊤) ρ (by rw [← MonoidHom.range_eq_map]; exact hnt)
   have hcomm' : Nat.card (commV ((Subgroup.zpowers (ψ a)).map (liftRho ψ hψ _ hker₀))) ≤
       Nat.card F := by
     rw [← MonoidHom.map_zpowers, map_liftRho]
     exact (card_commV_sec_le ρ htop hKinv le_top (Subgroup.zpowers a)).trans hcomm
-  exact natSplit_core ψ hψ ρ htop hKinv hker₀ (transvDecomp hF (sec_sq hX2) _
+  exact natSplit_core ψ hψ ρ htop hKinv hker₀ (transvDecomp hF (Vol2.Ch10.SecB.B48.sq_eq_one hX2) _
     (liftRho_nt hψ hker₀ hnt₀) ha1 ha2 hcomm')
 
 end SplitT
@@ -81,7 +82,7 @@ theorem isC1_of_transv {F : Type} [Field F] [Fintype F]
   have hAs : A ≤ stab _ δ := hAT.trans (qv_le_stab_of_adj _ hδβ.symm)
   have hZV := zm_le_vv h hδ
   have hQs : Qv (puAmalgam h.le) δ ≤ stab _ δ := qv_le_stab _ δ
-  have : Finite ↥(stab (puAmalgam h.le) δ) := finite_stab h hδ
+  have : Finite ↥(stab (puAmalgam h.le) δ) := S310.finite_stab_of_isMVtx h hδ
   have : Finite ↥(Vv (puAmalgam h.le) δ) := Finite.of_injective _
     (Subgroup.inclusion_injective ((vv_le_qv h hb hδ).trans hQs))
   obtain ⟨ψ₀, hψ₀s, hψ₀⟩ := exists_natural_Uloc h hφ hδ
@@ -120,7 +121,7 @@ theorem isC1_of_transv {F : Type} [Field F] [Fintype F]
     rwa [pow_two] at this
   have hcomma : Nat.card (commV ((Subgroup.zpowers
       (⟨a₀, hAs ha₀A⟩ : ↥(stab (puAmalgam h.le) δ))).map ρ)) ≤ Nat.card F := by
-    refine le_trans (Subgroup.card_le_of_le (G6.commV_mono (Subgroup.map_mono ?_))) hcomm
+    refine le_trans (Subgroup.card_le_of_le (H13.Mat.commV_mono_mat (Subgroup.map_mono ?_))) hcomm
     rw [Subgroup.zpowers_le]
     exact Subgroup.mem_subgroupOf.mpr ha₀A
   have hN : ¬ commV (Lh.map ρ) ≤ commV (Q.map ρ) := by
@@ -131,7 +132,7 @@ theorem isC1_of_transv {F : Type} [Field F] [Fintype F]
     exact le_sup_left.trans h1
   obtain ⟨C, hKC, hCfix, hPC, hPiC, F', iF', fF', hFF', τ, β', hτs, hβ's, hβ'k, hβ'e⟩ :=
     natSplit_quot_t hFn hX2 (toSL3 ψ₀) hψs hQ ρ ha1 ha2 hcomma
-      (fun h' => hN ((G6.commV_mono (Subgroup.map_le_range ρ Lh)).trans h'))
+      (fun h' => hN ((H13.Mat.commV_mono_mat (Subgroup.map_le_range ρ Lh)).trans h'))
   have hKq := pre_commV hρ hπk hZV hπs hQs
   have hKP : pre π (commV ρ.range) =
       ⁅Vv (puAmalgam h.le) δ, stab (puAmalgam h.le) δ⁆ ⊔ ZM (puAmalgam h.le) δ := by
@@ -153,6 +154,6 @@ theorem isC1_of_transv {F : Type} [Field F] [Fintype F]
   · exact (specialLinearGroupEquivStatedSL 3 F').surjective.comp hτs
   · rw [← hKP, ← hKq]
     exact isSumOfNaturalModulesVia_pre hρ hπs (fun k x hx => commV_inv ρ k hx)
-      (G6.commV_mono (Subgroup.map_le_range ρ Q)) τ β' hβ's hβ'k hβ'e
+      (H13.Mat.commV_mono_mat (Subgroup.map_le_range ρ Q)) τ β' hβ's hβ'k hβ'e
 
 end CFSG.Quasithin.MS93.S46.I467T

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Models.LinearPairs.Pairs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -533,7 +534,7 @@ theorem IsInvChain.exists_frame (h2 : (2 : F) ≠ 0) (hI : IsInvChain I k) (hk :
   have hcol : ∀ j, col j ∈ chainFam I k (ε j) := hP
   have hcol0 : ∀ j, col j ≠ 0 := by
     intro j h0
-    have hinv := coe_inv_mul_coe P
+    have hinv := sl_coe_inv_mul P
     have hmv : (P : Matrix (Fin N) (Fin N) F) *ᵥ (Pi.single j (1 : F)) = col j := by
       ext a; simp [col]
     have h1 : (((P⁻¹ : SL(N, F)) : Matrix (Fin N) (Fin N) F) * (P : Matrix (Fin N) (Fin N) F)) *ᵥ

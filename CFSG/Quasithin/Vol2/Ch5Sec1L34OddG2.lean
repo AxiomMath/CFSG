@@ -222,7 +222,7 @@ theorem eq_or_eq_of_D_le_normalizer (hI : L2OddInnerFact) (hF : L2TorusFact) {W 
   have hε : c.ε ⟨(d : G) * w * (d : G)⁻¹, hdwV⟩ 1 = c.ε ⟨v, hv⟩ 1 := by
     have h1 : c.ε ⟨(d : G) * w * (d : G)⁻¹, hdwV⟩ = c.act d (c.ε ⟨w, hwV⟩) := by
       rw [c.act_ε]
-      exact congrArg c.ε (Subtype.ext (by rw [conjAct_apply_coe]))
+      exact congrArg c.ε (Subtype.ext (by rw [Ch4.G2Ru.conjAct_apply_coe]))
     rw [h1, hd, div_mul_cancel₀ _ hw1]
   have hq : v * ((d : G) * w * (d : G)⁻¹)⁻¹ ∈ W := by
     refine hW1 ((hmemZ₁ ⟨_, V.mul_mem hv (V.inv_mem hdwV)⟩).mpr ?_)

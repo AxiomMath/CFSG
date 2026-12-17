@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E58F
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,13 +18,6 @@ section XData
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ : Subgroup G} {t : G}
   {N₁ N₂ : Subgroup (MulAut ↥(VZ T M))} {g : G} {s : ℕ} {y t₁ : G}
-
-omit [Group G] [Finite G] in
-theorem sq_eq_one_pi {n : ℕ} (v : Multiplicative (Fin n → ZMod 2)) : v ^ 2 = 1 := by
-  rw [pow_two]
-  apply Multiplicative.toAdd.injective
-  funext i
-  simp [CharTwo.add_self_eq_zero]
 
 theorem XS_data {cx : Ctx15350 T Mc M V₁ V₂ t} (c : Chain15356 cx N₁ N₂ g s y t₁) :
     XS T M V₁ Mc y ≤ HStar153 T M V₁ Mc ∧
@@ -151,7 +145,7 @@ theorem exists_fixed_T {cx : Ctx15350 T Mc M V₁ V₂ t} (c : Chain15356 cx N�
     have hSigH : XS T M V₁ Mc y ⊔ XS' T M V₁ Mc y t₁ ⊔ Subgroup.zpowers (ttOf cx ht₁) ≤
         HStar153 T M V₁ Mc :=
       sup_le (A_le_HStar cx c) (Subgroup.zpowers_le.2 (tt_mem_HStar cx ht₁))
-    obtain ⟨S, hS, hSigS⟩ := A4.exists_isSylowTwoOf_ge hSigH hSig2
+    obtain ⟨S, hS, hSigS⟩ := Loc442Q.exists_sylowTwo_ge hSigH hSig2
     obtain ⟨h, -, hconj⟩ := A4.exists_conj_of_isSylowTwoOf hS (S153E.isSylowTwoOf_HStar_T cx)
     have hSfix : ∀ v : ↥(tildeOf (quasithinOmegaOneCenter T) (UH153 T M V₁ Mc)),
         (∀ x ∈ XStar153 T M V₁ Mc T, x v = v) → ∀ s' ∈ S, s' (h⁻¹ v) = h⁻¹ v := by

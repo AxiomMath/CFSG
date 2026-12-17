@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigCoverGen
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36V
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36Z
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSmallA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,7 +30,7 @@ theorem sup_core_eq_of_cover [Finite X] {N K : Subgroup X} {r : ℕ}
   have h2 : (x : X) = (y : X) * ((y⁻¹ * ⟨x, hx⟩ : ↥N) : X) := by
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_cancel_left]
   rw [h2]
-  exact mul_mem (mem_sup_left hyK) (mem_sup_right ⟨_, h1, rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_left hyK) (Subgroup.mem_sup_right ⟨_, h1, rfl⟩)
 
 variable {M : Subgroup X} {r : ℕ} {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin r)}
   {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin r)}
@@ -95,7 +98,7 @@ theorem exists_center_involution_commute [Finite X] {Q : Subgroup X} (hQ2 : IsPG
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Z : Subgroup X := Q ⊓ centralizer (Q : Set X) with hZdef
   have hsZ : s ∈ normalizer (Z : Set X) :=
-    inf_mem_normalizer' hsQ (Sol78H.mem_normalizer_centralizer hsQ)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hsQ (mem_normalizer_centralizer_of_mem_normalizer hsQ)
   have hZeven : Even (Nat.card Z) := by
     have : Nontrivial ↥Q := (Subgroup.nontrivial_iff_ne_bot Q).mpr hQ1
     have hc := hQ2.center_nontrivial
@@ -172,11 +175,11 @@ theorem false_of_cover_of_centralizer [Finite X] (S : Sig36 X t J n e E D)
       exact hρ.conj_mem_coreActionKernel (by omega) (hHN (hYH y.2)) hy'K
   have hsimple : IsSimpleGroup (alternatingGroup (Fin n)) := by
     have h1 := isSimpleGroup_fixAlt (τ := (1 : Perm (Fin n)))
-      (by rw [Perm.support_one, Finset.card_empty]; omega)
+      (by rw [Perm.supportFinset_one, Finset.card_empty]; omega)
     have h2 : fixAlt (1 : Perm (Fin n)) = ⊤ := by
       rw [eq_top_iff]
       intro k _
-      rw [mem_fixAlt, Perm.support_one, Finset.compl_empty]
+      rw [mem_fixAlt, Perm.supportFinset_one, Finset.compl_empty]
       exact Finset.subset_univ _
     rw [h2] at h1
     exact (Subgroup.topEquiv).symm.isSimpleGroup
@@ -193,7 +196,7 @@ theorem false_of_cover_of_centralizer [Finite X] (S : Sig36 X t J n e E D)
     set A := (Y.subgroupOf (normalizer (M : Set X))).map ρ with hAdef
     have hYNM : Y ≤ normalizer (M : Set X) := hYH.trans hHN
     have hcardY := card_eq_of_alt (by omega) θY
-    have hk₁ := card_eq_card_map_mul_card_inf_ker' ρ (Y.subgroupOf (normalizer (M : Set X)))
+    have hk₁ := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker ρ (Y.subgroupOf (normalizer (M : Set X)))
     have hYs' : Nat.card (Y.subgroupOf (normalizer (M : Set X))) = Nat.card Y :=
       Nat.card_congr (subgroupOfEquivOfLe hYNM).toEquiv
     have hinf : Nat.card (Y.subgroupOf (normalizer (M : Set X)) ⊓ ρ.ker : Subgroup _) ≤
@@ -231,11 +234,11 @@ theorem false_of_cover_of_centralizer [Finite X] (S : Sig36 X t J n e E D)
     apply hs1
     apply Equiv.ext
     intro v
-    have h4 : 4 ≤ n - (1 : Perm (Fin n)).support.card := by
-      rw [Perm.support_one, Finset.card_empty]
+    have h4 : 4 ≤ n - (1 : Perm (Fin n)).supportFinset.card := by
+      rw [Perm.supportFinset_one, Finset.card_empty]
       omega
-    have h5 : v ∉ (1 : Perm (Fin n)).support := by
-      rw [Perm.support_one]
+    have h5 : v ∉ (1 : Perm (Fin n)).supportFinset := by
+      rw [Perm.supportFinset_one]
       exact Finset.notMem_empty v
     refine apply_eq_of_commute_fixAlt h4 (fun b _ => ?_) h5
     obtain ⟨y, hy, hyb⟩ := hAlt b.2

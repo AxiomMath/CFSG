@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7BAlpha
 public import CFSG.ClassicalInvolution.Asc77.AscT7BSetup
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,16 +15,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 namespace T7B
 
 variable {G : Type} [Group G]
-
-theorem conjSub_closure_three (g a b c : G) :
-    conjSub g (Subgroup.closure ({a, b, c} : Set G)) =
-      Subgroup.closure ({g * a * g⁻¹, g * b * g⁻¹, g * c * g⁻¹} : Set G) := by
-  unfold conjSub
-  rw [MonoidHom.map_closure, Set.image_insert_eq, Set.image_insert_eq, Set.image_singleton]
-  rfl
-
-theorem orderOf_conj' (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  simpa using MulEquiv.orderOf_eq (MulAut.conj g) x
 
 variable [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
 
@@ -53,9 +45,9 @@ theorem exists_sylow_triple {K K' K₃ : Subgroup G} {z u₁ u₂ u₃ : G}
   set Z₁ := Subgroup.zpowers u₁ with hZ₁
   set Z₂ := Subgroup.zpowers u₂ with hZ₂
   set Z₃ := Subgroup.zpowers u₃ with hZ₃
-  have p₁ : IsPGroup 2 ↥Z₁ := T7A.isPGroup_zpowers_of_orderOf_four h.hu₁.2
-  have p₂ : IsPGroup 2 ↥Z₂ := T7A.isPGroup_zpowers_of_orderOf_four h.hu₂.2
-  have p₃ : IsPGroup 2 ↥Z₃ := T7A.isPGroup_zpowers_of_orderOf_four h.hu₃.2
+  have p₁ : IsPGroup 2 ↥Z₁ := isPGroup_zpowers_of_orderOf_four h.hu₁.2
+  have p₂ : IsPGroup 2 ↥Z₂ := isPGroup_zpowers_of_orderOf_four h.hu₂.2
+  have p₃ : IsPGroup 2 ↥Z₃ := isPGroup_zpowers_of_orderOf_four h.hu₃.2
   have cm : ∀ {a b : G}, a * b = b * a → Commutes (Subgroup.zpowers a) (Subgroup.zpowers b) := by
     intro a b hab x hx y hy
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
@@ -201,9 +193,9 @@ theorem conj (h : Hyp22 p f Ω K K' K₃ z u₁ u₂ u₃) {g : G} (hg : g * z *
       hK₃ := twinSet_conj hΩ.conjInvariant h.hK₃ g
       hK₃K := fun e => h.hK₃K (conjSub_injective g e)
       hK₃K' := fun e => h.hK₃K' (conjSub_injective g e)
-      hu₁ := ⟨conj_mem_conjSub h.hu₁.1, by rw [T7B.orderOf_conj']; exact h.hu₁.2⟩
-      hu₂ := ⟨conj_mem_conjSub h.hu₂.1, by rw [T7B.orderOf_conj']; exact h.hu₂.2⟩
-      hu₃ := ⟨conj_mem_conjSub h.hu₃.1, by rw [T7B.orderOf_conj']; exact h.hu₃.2⟩
+      hu₁ := ⟨conj_mem_conjSub h.hu₁.1, by rw [orderOf_conj_mul_inv_eq]; exact h.hu₁.2⟩
+      hu₂ := ⟨conj_mem_conjSub h.hu₂.1, by rw [orderOf_conj_mul_inv_eq]; exact h.hu₂.2⟩
+      hu₃ := ⟨conj_mem_conjSub h.hu₃.1, by rw [orderOf_conj_mul_inv_eq]; exact h.hu₃.2⟩
       hB := ?_ }
   rw [hB]
   refine ⟨by rw [natCard_conjSub]; exact h.hB.1, fun x hx => ?_⟩

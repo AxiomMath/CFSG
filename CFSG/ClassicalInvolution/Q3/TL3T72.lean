@@ -8,6 +8,9 @@ public import CFSG.ClassicalInvolution.Q3.TL3T37
 public import CFSG.ClassicalInvolution.Q3.TL3T43
 public import CFSG.ClassicalInvolution.Q3.TL3T54
 public import CFSG.ClassicalInvolution.Q3.TL4AECoverB
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -67,7 +70,7 @@ private theorem sum_pairVec_of_iff {α : Finset (Fin n)} {a c : Fin n} (h : a �
   rw [sum_pairVec_eq]
   by_cases ha : a ∈ α
   · rw [ite_eq_left ha, ite_eq_left (h.mp ha)]
-    exact zmod_two_add_self _
+    exact zmod2_add_self _
   · rw [ite_eq_right ha, ite_eq_right fun hc => ha (h.mpr hc)]
     exact zero_add _
 
@@ -95,7 +98,7 @@ private theorem exists_pair_odd_even (hn : (5 ≤ n ∧ n ≤ 7) ∨ 9 ≤ n) {�
       by_contra h'
       push Not at h'
       exact hne (Finset.eq_of_subset_of_card_le h' (by omega))
-    obtain ⟨c, hc⟩ := AE.Block4.exists_not_mem (s := γ ∪ α) (by
+    obtain ⟨c, hc⟩ := exists_not_mem (s := γ ∪ α) (by
       have := Finset.card_union_le γ α
       omega)
     rw [Finset.mem_union, not_or] at hc

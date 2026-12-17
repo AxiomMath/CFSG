@@ -11,16 +11,6 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.ComponentClassification
 
 variable {F : Type} [Field F]
 
-theorem conjAut_toGL (A : SpecialLinearGroup (Fin 3) F) :
-    conjAut 3 F (Matrix.SpecialLinearGroup.toGL A) = MulAut.conj (proj 3 F A) := by
-  ext u
-  obtain ⟨g, rfl⟩ := proj_surjective 3 F u
-  rw [conjAut_proj, MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul]
-  congr 1
-  apply Subtype.ext
-  rw [coe_slConjugation, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  rfl
-
 variable {τ : F}
 
 theorem map_diagTau (hτ : τ ^ 3 = 1) (ρ : F ≃+* F) (hρ : ρ τ = τ) :
@@ -103,12 +93,6 @@ theorem phase_conj_cycThree (hτ0 : τ ≠ 0) :
       simp [Matrix.mul_apply, Fin.sum_univ_three, diagonal_apply] <;> grind
   rw [h]
   group
-
-theorem phase_mul_diagTau : phaseGL hτ * diagTau hτ = diagTau hτ * phaseGL hτ := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, coe_phaseGL, coe_diagTau]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
 
 end Relations
 

@@ -29,10 +29,6 @@ theorem ne_two_of_coprime_card_of_simple_nonabelian {X : Type*} [Group X] [Finit
 @[expose] def NoOddOuter (X : Type*) [Group X] : Prop :=
   ∀ p : ℕ, p.Prime → p ≠ 2 → ¬ p ∣ Nat.card X → ¬ p ∣ Nat.card (Outer X)
 
-theorem card_outer_eq_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    Nat.card (Outer X) = Nat.card (Outer Y) :=
-  Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv
-
 theorem NoOddOuter.of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
     (h : NoOddOuter Y) : NoOddOuter X := fun p hp hp2 hpX hpO => by
   refine h p hp hp2 (by rwa [← Nat.card_congr e.toEquiv]) ?_

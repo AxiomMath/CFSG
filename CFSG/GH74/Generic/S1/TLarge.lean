@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.S1.RCard
 public import CFSG.GH74.Generic.S1.SymNbhd
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -38,7 +39,7 @@ theorem lt_card_statedSL_four {F : Type} [Field F] [Finite F] (hF : 4 ≤ Nat.ca
 theorem lt_card_statedSU_four {F : Type} [Field F] [Finite F] {q : ℕ} (hF : Nat.card F = q ^ 2)
     (hq : 5 ≤ q) : 12130560 < Nat.card ↥(StatedSU 4 q F) := by
   obtain ⟨p, f, h, rfl⟩ := rcard_exists_unitaryFieldData hF
-  have hform := rcard_card_statedSU h (n := 4) (by norm_num)
+  have hform := LocalAnalysis.UniquenessCase.PartOne.Section8.int_card_statedSU h (n := 4) (by norm_num)
   rw [show Finset.Icc 2 4 = {2, 3, 4} by decide, Finset.prod_insert (by decide),
     Finset.prod_insert (by decide), Finset.prod_singleton] at hform
   set Q : ℕ := p ^ f with hQ

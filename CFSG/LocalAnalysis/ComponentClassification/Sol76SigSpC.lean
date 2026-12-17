@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76SigSpB
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76R12Sp4
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4CoverMult
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -69,7 +70,7 @@ theorem exists_conj_mem_of_isKleinFour [Finite F] (hF : ringChar F ≠ 2)
   have hsq : ∀ y ∈ E, y * y = 1 := fun y hy => by
     rw [← sq]
     exact Sig.sq_eq_one_of_isKleinFour hE hy
-  obtain ⟨a, haE, ha1⟩ := exists_mem_ne_one_of_isKleinFour hE
+  obtain ⟨a, haE, ha1⟩ := exists_ne_one_of_isKleinFour hE
   obtain ⟨b, hbE, hbz⟩ := exists_not_mem_zpowers_of_isKleinFour hE haE
   have hb1 : b ≠ 1 := fun h => hbz (h ▸ one_mem _)
   have hab : a ≠ b := fun h => hbz (h ▸ mem_zpowers a)

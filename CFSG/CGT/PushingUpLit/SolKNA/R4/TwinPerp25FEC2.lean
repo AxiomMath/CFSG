@@ -184,7 +184,7 @@ theorem ec_twin_both (hr : 4 ≤ r) (hP : PerpHypR r n Y R S t)
       have h5 : conjSub s' R' ≤ J ⊓ (S₁ : Subgroup Y) := le_inf h1 h2
       rwa [hJR] at h5
     refine Subgroup.eq_of_le_of_card_ge (hle s hsS hsJ) ?_
-    rw [AscL62.natCard_conjSub]
+    rw [NDB.NDBG.card_conjSub]
   have hΩ : HypOmegaGen (CoreAssembly.conjClass (tightCore R)) := hs.stand.hyp
   have hR₁ : IsSylow2In R₁ (tightCore R) :=
     T7F25.Asc77.T7C.isSylow2In_of_mem_RSet_of_le hΩ hK hyp.hR.1 hyp.hR.2.1

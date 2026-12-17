@@ -17,7 +17,7 @@ theorem isHat_G :
   have hq : CFSG.Open.quasithinM22 = CFSG.Blueprint.NativeSporadic.M22 := rfl
   have h := HatM22.isHat_hatM22Γ₀
   rw [hq] at h
-  exact isHat_of_mulEquiv' hatEquivG' h
+  exact H12Pf.isHat_of_mulEquiv hatEquivG' h
 
 theorem card_mulAut_G_le :
     Nat.card (MulAut ↥H12Cert.G) ≤ 2 * 443520 := by
@@ -27,7 +27,7 @@ theorem card_mulAut_G_le :
   have hq' : CFSG.Open.IsQuasisimple ↥H12Cert.G := ⟨Group.IsPerfect.commutator_eq_top, hq.2.1⟩
   have hidx := index_inn_le hq' ⟨f⟩
   have h1 := Subgroup.card_mul_index (MulAut.conj : ↥H12Cert.G →* MulAut ↥H12Cert.G).range
-  rw [card_inn, Nat.card_congr f.toEquiv, CFSG.Sporadic.Schreier.m22_card] at h1
+  rw [card_inn, Nat.card_congr f.toEquiv, CFSG.Sporadic.Mathieu.card_M22] at h1
   rw [← h1, mul_comm]
   exact Nat.mul_le_mul_right _ hidx
 
@@ -152,7 +152,7 @@ theorem exists_linearEquiv_m22
   have hWc : Nat.card (Multiplicative V) = 4096 := hV
   set L := N.map (toMulAutV V) with hLdef
   have hL : IsHat ↥L (CFSG.Blueprint.NativeSporadic.Carrier .M22) :=
-    isHat_of_mulEquiv' (N.equivMapOfInjective _ toMulAutV_injective) hN
+    H12Pf.isHat_of_mulEquiv (N.equivMapOfInjective _ toMulAutV_injective) hN
   obtain ⟨ψ, θ, hψθ⟩ := exists_model_of_isHat hW2 hWc hL
   let ea : V ≃+ (Fin 12 → ZMod 2) := AddEquiv.toMultiplicative.symm θ
   let e : V ≃ₗ[ZMod 2] (Fin 12 → ZMod 2) := ea.toLinearEquiv fun c x => ZMod.map_smul ea c x
@@ -231,7 +231,7 @@ theorem exists_linearEquiv_m22_of_normal
     rw [Module.natCard_eq_pow_finrank (K := ZMod 2), hd, Nat.card_zmod]
     norm_num
   refine exists_linearEquiv_m22 hV Γ (N.map Γ.subtype) ?_
-    (isHat_of_mulEquiv' (N.equivMapOfInjective _ Γ.subtype_injective) hN) hc
+    (H12Pf.isHat_of_mulEquiv (N.equivMapOfInjective _ Γ.subtype_injective) hN) hc
   rintro γ hγ _ ⟨n, hn, rfl⟩
   exact ⟨⟨γ, hγ⟩ * n * ⟨γ, hγ⟩⁻¹, hNn.conj_mem n hn ⟨γ, hγ⟩, rfl⟩
 

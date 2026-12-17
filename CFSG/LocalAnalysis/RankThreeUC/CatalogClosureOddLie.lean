@@ -122,14 +122,6 @@ theorem cube_free_6048 : ∀ p : ℕ, p.Prime → p ≠ 2 → p ∉ ({3} : Finse
   simp only [Finset.mem_insert, Finset.mem_singleton] at hp
   rcases hp with rfl | rfl | rfl <;> norm_num
 
-theorem cube_free_4245696 :
-    ∀ p : ℕ, p.Prime → p ≠ 2 → p ∉ ({3} : Finset ℕ) → ¬ p ^ 3 ∣ 4245696 := by
-  refine not_pow_three_dvd_of_primeFactors (by norm_num) {2, 3, 7, 13} _
-    (by norm_num [Nat.primeFactors]) ?_
-  intro p hp
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hp
-  rcases hp with rfl | rfl | rfl | rfl <;> norm_num
-
 theorem cube_free_3265920 :
     ∀ p : ℕ, p.Prime → p ≠ 2 → p ∉ ({3} : Finset ℕ) → ¬ p ^ 3 ∣ 3265920 := by
   refine not_pow_three_dvd_of_primeFactors (by norm_num) {2, 3, 5, 7} _
@@ -242,7 +234,7 @@ theorem Standing.false_of_G2 (hS : Standing G) (q : PrimePower)
   · have hK : Nat.card (ZMod 3) = q.card := by
       rw [Nat.card_zmod, PrimePower.card_def, h3, he1, pow_one]
     obtain ⟨b⟩ := CFSG.TauCetiBridge.untwistedBridge_G2 q hv hp2 (ZMod 3) hK
-    refine hS.false_of_card (e.trans b.symm) (N := 4245696) {3} ?_ ?_ cube_free_4245696
+    refine hS.false_of_card (e.trans b.symm) (N := 4245696) {3} ?_ ?_ UniqueFourCatalog.oddExc_cube_free_4245696
     · rw [Nat.card_congr Carrier.G2Three.adjointQuotientEquivR3.toEquiv]
       exact Carrier.G2Three.card_R3
     · intro _ r hr _ _
@@ -265,7 +257,7 @@ theorem Standing.false_of_B_two (hS : Standing G) (q : PrimePower)
     (e : G ≃* (CFSGIndex.lie ⟨.B 2 q, hv⟩).Group) : False := by
   have hdup := (LieTypeIndex.isDuplicateRepresentative_iff _).not.mp
     ((LieTypeIndex.valid_iff _).1 hv).2
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.B 2 q, hv⟩
+  have := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.B 2 q, hv⟩
   have hcard :
       Nat.card ↥(ValidLieTypeIndex.fixedField ⟨.B 2 q, hv⟩) = q.p ^ q.exponent := by
     rw [ValidLieTypeIndex.card_fixedField]

@@ -60,7 +60,7 @@ private lemma sz5e1_lcm_indicator {D : Type} [Group D] (P : Subgroup D) [Decidab
   simp only [ite_true, hx1, ite_false]
   decide
 
-private theorem sz5e1_lcm_form {D : Type} [Group D] [Finite D] (P : Subgroup D) [P.Normal]
+public theorem sz5e1_lcm_form {D : Type} [Group D] [Finite D] (P : Subgroup D) [P.Normal]
     (hPc : ∀ p ∈ P, ∀ d : D, p * d = d * p)
     (hΩ : ∀ p ∈ P, ∀ q ∈ P, p ^ 2 = 1 → q ^ 2 = 1 → p = 1 ∨ q = 1 ∨ p = q)
     (Z : Subgroup (D ⧸ P)) (hZ8 : Nat.card Z = 8)
@@ -554,16 +554,6 @@ private theorem sz5e1_lcm_form {D : Type} [Group D] [Finite D] (P : Subgroup D) 
     have h3 : ⁅a, b⁆ = 1 := by rw [h1, h2]; rfl
     exact commutatorElement_eq_one_iff_mul_comm.mp h3
 
-theorem sz5e1_lift_comm {D : Type} [Group D] [Finite D] (P : Subgroup D) [P.Normal]
-    (hPc : ∀ p ∈ P, ∀ d : D, p * d = d * p)
-    (hΩ : ∀ p ∈ P, ∀ q ∈ P, p ^ 2 = 1 → q ^ 2 = 1 → p = 1 ∨ q = 1 ∨ p = q)
-    (Z : Subgroup (D ⧸ P)) (hZ8 : Nat.card Z = 8)
-    (hZc : ∀ a ∈ Z, ∀ b ∈ Z, a * b = b * a) (hZ2 : ∀ a ∈ Z, a ^ 2 = 1)
-    (yb : D ⧸ P) (hy7 : orderOf yb = 7) (hyZ : ∀ z ∈ Z, yb * z * yb⁻¹ ∈ Z)
-    (hyf : ∀ z ∈ Z, yb * z * yb⁻¹ = z → z = 1) :
-    ∀ a b : D, (a : D ⧸ P) ∈ Z → (b : D ⧸ P) ∈ Z → a * b = b * a := by
-  exact sz5e1_lcm_form P hPc hΩ Z hZ8 hZc hZ2 yb hy7 hyZ hyf
-
 theorem sz5e1_lift {D : Type} [Group D] [Finite D] (P : Subgroup D) [P.Normal]
     (hPc : ∀ p ∈ P, ∀ d : D, p * d = d * p) (hP2 : IsPGroup 2 P)
     (hΩ : ∀ p ∈ P, ∀ q ∈ P, p ^ 2 = 1 → q ^ 2 = 1 → p = 1 ∨ q = 1 ∨ p = q)
@@ -631,7 +621,7 @@ theorem sz5e1_lift {D : Type} [Group D] [Finite D] (P : Subgroup D) [P.Normal]
   set Ê : Subgroup D := Z.comap (QuotientGroup.mk' P) with hÊdef
   have hÊ_comm : ∀ a b : D, a ∈ Ê → b ∈ Ê → a * b = b * a := by
     intro a b ha hb
-    exact sz5e1_lift_comm P hPc hΩ Z hZ8 hZc hZ2 yb hy7 hyZ hyf a b ha hb
+    exact sz5e1_lcm_form P hPc hΩ Z hZ8 hZc hZ2 yb hy7 hyZ hyf a b ha hb
   have hyq' : (QuotientGroup.mk' P) y = yb := by
     rw [QuotientGroup.mk'_apply]
     exact hyq

@@ -27,16 +27,6 @@ section Leaves
 
 variable {ℓ f : ℕ} {X : Type} [Field X] [Finite X] {σ : X ≃+* X}
 
-theorem card_fixSubfield_odd (P : D4ParOdd ℓ f X σ) : Nat.card (fixSubfield σ) = ℓ ^ f := by
-  have hσ' : ∀ c, σ.toRingHom c = c ^ ((ℓ ^ f) ^ 1) := fun c => by rw [pow_one]; exact P.frob c
-  have h := card_orbitField_D4_orientation P.prime P.one_le P.card (Or.inl rfl) hσ'
-    ⟨1, by decide⟩
-  rw [show (TwistTag.D4.orbit ⟨1, by decide⟩).card = 1 by decide, pow_one] at h
-  rw [← h]
-  refine Nat.card_congr (Equiv.subtypeEquivRight fun c => ?_)
-  rw [mem_orbitField, show (TwistTag.D4.orbit ⟨1, by decide⟩).card = 1 by decide, pow_one]
-  rfl
-
 theorem three_le_enatCard_fixSubfield_odd (P : D4ParOdd ℓ f X σ) :
     (3 : ℕ∞) ≤ ENat.card (fixSubfield σ) := by
   rw [ENat.card_eq_coe_natCard, card_fixSubfield_odd P]
@@ -62,16 +52,10 @@ theorem trialityG2InclOdd_d4FixedG2EquivAll (P : D4ParOdd ℓ f X σ)
       (three_le_enatCard_fixSubfield_odd P) g)) = _
   rw [MulEquiv.symm_apply_apply]
 
-theorem fixSubfieldRestrict_toRingHom_eq_id_odd (σ : X ≃+* X) :
-    (fixSubfieldRestrict σ σ).toRingHom = RingHom.id (fixSubfield σ) :=
-  RingHom.ext fun c => Subtype.ext (by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, coe_fixSubfieldRestrict]
-    exact c.2)
-
 theorem trialityFixImage_eq_trialityFieldImage_odd :
     trialityFixImage σ = trialityFieldImage σ σ := by
   unfold trialityFixImage trialityFieldImage
-  rw [d4_twistedFixedGroup_id_eq_graphFixedRootGroup, fixSubfieldRestrict_toRingHom_eq_id_odd]
+  rw [d4_twistedFixedGroup_id_eq_graphFixedRootGroup, Seitz.TrialityOdd.Inner.fixSubfieldRestrict_toRingHom_eq_id]
 
 theorem mem_range_trialityFixIncl_iff_odd (P : D4ParOdd ℓ f X σ) (g : C0 σ) :
     g ∈ (trialityFixIncl σ).range ↔ tauAut σ g = g := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.Thm1AutA7
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -16,7 +18,7 @@ open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.IVK
 theorem omegaData_of_isFAut {Kb : Type} [Group Kb] [Finite Kb] {σ : MulAut Kb}
     (hσ2 : orderOf σ = 2) (h : P34.IsFAutL2A7 Kb σ) : OmegaData Kb σ := by
   obtain ⟨hne, ⟨F, _, _, e, -, hσ⟩ | ⟨⟨e7⟩, hσ⟩⟩ := h
-  · have := IVK.ringAut_isCyclic F
+  · have := isCyclic_ringEquiv F
     obtain ⟨τ, rfl⟩ := hσ
     have hτ2 : orderOf τ = 2 := by
       rw [← orderOf_injective (fieldAutHom e) (fieldAutHom_injective e) τ]

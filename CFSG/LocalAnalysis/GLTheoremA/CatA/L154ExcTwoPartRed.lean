@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T158FgExc
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcHolds
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -49,7 +51,7 @@ theorem l154_eq_of_centMod {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S : Sub
     exact Subgroup.mem_centralizer_singleton_iff.2 h1
   have hJS : GLAPComponent p S J := by rwa [inf_eq_left.2 hcen] at hJ
   exact l154_eq_of_subnormal_quasisimple hJS.2.1 hqS (glaPComponent_perfect hJS)
-    (CFSG.HardMathSupport.Solomon.LocalBalance.glaPComponent_ne_bot hJS)
+    (MovingAround.glaPComponent_ne_bot' hJS)
 
 theorem l154_exists_d4any {X : Type} [Group X] (h : catalogIs X isD4any) :
     ∃ (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.D 4 q).Valid), q.p = 2 ∧
@@ -129,13 +131,13 @@ theorem compTwoPart3D4_ree : CompTwoPart3D4 l154ExcRee := by
   obtain ⟨a, K, _, _, _, θ, s, φ, ha, hK, hs, -, -, -, hindx, hindy⟩ :=
     l154_ree_setup Nat.prime_three (by norm_num) hSn hqS hSp hc hQ hxp hyp hxy hInn hF hcm
   have : Finite (CFSG.LieType.Ree.ReeTag.F4.reeGamma K a) := Subtype.finite
-  have hxN := l154_mem_normalizer_of_normal hSn x
+  have hxN := CFSG.normalizer_of_normal hSn x
   have hJS : J ≤ S := hJ.1.trans inf_le_left
   have hTc := l154_JImage_glaPComponent Nat.prime_three hxp hxN hJ θ (MulAut.conj s) hindx
   have hTeq := l154_ree_T_eq_centralizer_three ha hK hs hTc
   have hqT : CFSG.Open.IsQuasisimple ↥(l154JImage 3 S J θ) := by
     rw [hTeq]
-    exact CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple
+    exact T263.DX.open_of_native
       (CFSG.RankThree.PartTwo.Sec19.SimsC198.reeGamma_isQuasisimple_centralizer ha hK s hs)
   obtain ⟨-, e₀, -, -⟩ := l154_JImage_equiv Nat.prime_three hSp hJ hJS hJy θ φ hindy hqT
   obtain ⟨Q, hv, hQ2, ⟨f⟩⟩ := l154_exists_d4any hD4

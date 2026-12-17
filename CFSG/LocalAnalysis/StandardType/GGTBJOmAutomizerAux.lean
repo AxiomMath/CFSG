@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTBJOmBlock
 public import CFSG.LocalAnalysis.StandardType.GGTBJOmBlockZ
 public import CFSG.LocalAnalysis.StandardType.GGTBJTypeDDefs
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyOrthExcEven
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.Logic.Godel.GodelBetaFunction
 
 public section
 
@@ -69,12 +71,6 @@ theorem tbjA_eq_permAut_mul_diagAut {u : MulAut (Fin r → Multiplicative (ZMod 
 theorem tbjA_permAut_swap_mem (S : Finset (Fin r)) {a b : Fin r} (hab : a ≠ b) (ha : a ∈ S)
     (hb : b ∈ S) : permAut (p := p) (Equiv.swap a b) ∈ permSupportedAut r p S :=
   Subgroup.subset_closure ⟨a, ha, b, hb, hab, rfl⟩
-
-theorem tbjA_permSupportedAut_le_signedSupportedAut (S : Finset (Fin r)) :
-    permSupportedAut r p S ≤ signedSupportedAut r p S := by
-  refine Subgroup.closure_le _ |>.mpr ?_
-  rintro u ⟨a, ha, b, hb, hab, rfl⟩
-  exact Subgroup.subset_closure (Or.inr ⟨a, ha, b, hb, hab, rfl⟩)
 
 theorem tbjA_permSupportedAut_le_evenSignedSupportedAut (S : Finset (Fin r)) :
     permSupportedAut r p S ≤ evenSignedSupportedAut r p S := by
@@ -176,7 +172,7 @@ theorem tbjA_mem_signedSupportedAut_of {u : MulAut (Fin r → Multiplicative (ZM
     (hu : ∀ f i, toAdd (u f (π i)) = ε i * toAdd (f i)) :
     u ∈ signedSupportedAut r p S := by
   have hperm : permAut π ∈ signedSupportedAut r p S :=
-    tbjA_permSupportedAut_le_signedSupportedAut S
+    TypeBDatum.tbSh_perm_le S
       (tbjA_permAut_mem_permSupportedAut_of_fixes S π hπ)
   have hdiag : diagAut ε (fun i => coord_sign_mul_self (hε i)) ∈ signedSupportedAut r p S :=
     tbjA_diagAut_mem_signedSupportedAut_of_support S ε hε hεS
@@ -275,7 +271,7 @@ theorem tbjA_mem_evenSignedSupportedAut_of [Fact p.Prime] (hp2 : p ≠ 2)
   have hp : p.Prime := Fact.out
   have hneg : (-1 : ZMod p) ≠ 1 := by
     intro h
-    have h2 := coord_two_ne_zero hp hp2
+    have h2 := two_ne_zero_zmod hp hp2
     apply h2
     have h' := congrArg (fun x : ZMod p => x + 1) h
     simpa only [neg_add_cancel, ← two_mul, mul_one] using h'.symm
@@ -366,45 +362,6 @@ theorem tbjA_mem_twistedPermAut_of [Fact p.Prime] {u : MulAut (Fin r → Multipl
   change g * permAut π * g⁻¹ = u
   rw [hu_eq, hg]
 
-theorem tbjA_exists_mem_of_card_centralizer_le {p r : ℕ} (hp : p.Prime) {G : Type} [Group G]
-    (τ : (Fin r → Multiplicative (ZMod p)) →* G) (f₀ : Fin r → Multiplicative (ZMod p))
-    (J : Subgroup G) (P : Fin r → Prop)
-    (hcent : ∀ f : Fin r → Multiplicative (ZMod p),
-      (∃ m : ZMod p, ∀ i, P i → toAdd (f i) = m * toAdd (f₀ i)) →
-        ∀ j ∈ J, τ f * j = j * τ f)
-    (hcount : p ^ 2 * Nat.card {f : Fin r → Multiplicative (ZMod p) //
-      ∀ j ∈ J, τ f * j = j * τ f} ≤ p ^ r) :
-    ∃ i, P i := by
-  classical
-  have : NeZero p := ⟨hp.ne_zero⟩
-  let C : Set (Fin r → Multiplicative (ZMod p)) := {f | ∀ j ∈ J, τ f * j = j * τ f}
-  have hcount' : p ^ 2 * Nat.card {f // f ∈ C} ≤ p ^ r := hcount
-  by_contra hPempty
-  have hPfalse : ∀ i, ¬P i := fun i hi => hPempty ⟨i, hi⟩
-  have huniv : ∀ f : Fin r → Multiplicative (ZMod p), f ∈ C := by
-    intro f
-    exact hcent f ⟨0, fun i hi => absurd hi (hPfalse i)⟩
-  have hle1 : Nat.card (Fin r → Multiplicative (ZMod p)) ≤ Nat.card {f // f ∈ C} :=
-    Nat.card_le_card_of_injective (fun f => ⟨f, huniv f⟩)
-      (fun a b hab => Subtype.ext_iff.mp hab)
-  have hle2 : Nat.card {f // f ∈ C} ≤ Nat.card (Fin r → Multiplicative (ZMod p)) :=
-    Nat.card_le_card_of_injective Subtype.val Subtype.val_injective
-  have hcardC : Nat.card {f // f ∈ C} = p ^ r := by
-    rw [← ggTBJSpC_card_coord p r]
-    exact le_antisymm hle2 hle1
-  rw [hcardC] at hcount'
-  have hpm_pos : 0 < p ^ r := pow_pos hp.pos r
-  have hle : p ^ 2 ≤ 1 := Nat.le_of_mul_le_mul_right (by
-    calc p ^ 2 * p ^ r ≤ p ^ r := hcount'
-      _ = 1 * p ^ r := by ring) hpm_pos
-  have hp2' : 4 ≤ p ^ 2 := by nlinarith [hp.two_le]
-  omega
-
-theorem tbjA_le_card_of_pow_le {p r n : ℕ} (hp : p.Prime) {I : Finset (Fin r)}
-    (hI : I.card ≤ r) (h : p ^ (n + (r - I.card)) ≤ p ^ r) : n ≤ I.card := by
-  have h' := (Nat.pow_le_pow_iff_right hp.one_lt).mp h
-  omega
-
 theorem tbjA_le_card_class_of_centralizer {p r k : ℕ} (hp : p.Prime) {G : Type} [Group G]
     (τ : (Fin r → Multiplicative (ZMod p)) →* G) (f₀ : Fin r → Multiplicative (ZMod p))
     (J : Subgroup G) (P : Fin r → Prop)
@@ -441,79 +398,6 @@ theorem tbjA_le_card_class_of_centralizer {p r k : ℕ} (hp : p.Prime) {G : Type
     exact Nat.card_le_card_of_injective e he
   have hle : p ^ (k + (r - I.card)) ≤ p ^ r := by
     rw [pow_add]
-    exact (Nat.mul_le_mul_left _ hcard1).trans hcount
-  rw [hcardI]
-  exact tbjA_le_card_of_pow_le hp (by simpa using Finset.card_le_univ I) hle
-
-theorem tbjA_two_le_card_class_of_centralizer {p r : ℕ} (hp : p.Prime) {G : Type} [Group G]
-    (τ : (Fin r → Multiplicative (ZMod p)) →* G) (f₀ : Fin r → Multiplicative (ZMod p))
-    (J : Subgroup G) (P : Fin r → Prop)
-    (hcent : ∀ f : Fin r → Multiplicative (ZMod p),
-      (∃ m : ZMod p, ∀ i, P i → toAdd (f i) = m * toAdd (f₀ i)) →
-        ∀ j ∈ J, τ f * j = j * τ f)
-    (hcount : p ^ 2 * Nat.card {f : Fin r → Multiplicative (ZMod p) //
-      ∀ j ∈ J, τ f * j = j * τ f} ≤ p ^ r) :
-    2 ≤ Nat.card {i : Fin r // P i} :=
-  tbjA_le_card_class_of_centralizer hp τ f₀ J P hcent hcount
-
-theorem tbjA_exists_coord_ne_zero_of_ne_zero {p r : ℕ} (hp : p.Prime) {G : Type} [Group G]
-    (τ : (Fin r → Multiplicative (ZMod p)) →* G) (f₀ : Fin r → Multiplicative (ZMod p))
-    (J : Subgroup G) (a : ZMod p) (P : Fin r → Prop) (ha : a ≠ 0)
-    (hP : ∀ i, P i → toAdd (f₀ i) = a ∨ toAdd (f₀ i) = -a)
-    (hcent : ∀ f : Fin r → Multiplicative (ZMod p),
-      (∃ m : ZMod p, ∀ i, P i → toAdd (f i) = m * toAdd (f₀ i)) →
-        ∀ j ∈ J, τ f * j = j * τ f)
-    (hcount : p ^ 2 * Nat.card {f : Fin r → Multiplicative (ZMod p) //
-      ∀ j ∈ J, τ f * j = j * τ f} ≤ p ^ r) :
-    ∃ i, P i ∧ toAdd (f₀ i) ≠ 0 := by
-  obtain ⟨i₀, hi₀P⟩ := tbjA_exists_mem_of_card_centralizer_le hp τ f₀ J P hcent hcount
-  refine ⟨i₀, hi₀P, ?_⟩
-  rcases hP i₀ hi₀P with h | h
-  · rwa [h]
-  · rw [h]
-    exact neg_ne_zero.mpr ha
-
-theorem tbjA_three_le_card_class_of_ne_zero {p r : ℕ} (hp : p.Prime) {G : Type} [Group G]
-    (τ : (Fin r → Multiplicative (ZMod p)) →* G) (f₀ : Fin r → Multiplicative (ZMod p))
-    (J : Subgroup G) (a : ZMod p) (P : Fin r → Prop) (ha : a ≠ 0)
-    (hP : ∀ i, P i → toAdd (f₀ i) = a ∨ toAdd (f₀ i) = -a)
-    (hcent : ∀ f : Fin r → Multiplicative (ZMod p),
-      (∃ m : ZMod p, ∀ i, P i → toAdd (f i) = m * toAdd (f₀ i)) →
-        ∀ j ∈ J, τ f * j = j * τ f)
-    (hcount : p ^ 2 * Nat.card {f : Fin r → Multiplicative (ZMod p) //
-      ∀ j ∈ J, τ f * j = j * τ f} ≤ p ^ r) :
-    3 ≤ Nat.card {i : Fin r // P i} := by
-  classical
-  have : Fact p.Prime := Fact.mk hp
-  have : NeZero p := ⟨hp.ne_zero⟩
-  let C : Set (Fin r → Multiplicative (ZMod p)) := {f | ∀ j ∈ J, τ f * j = j * τ f}
-  let I : Finset (Fin r) := Finset.univ.filter P
-  have hcardI : Nat.card {i : Fin r // P i} = I.card := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-  obtain ⟨i₀, hi₀P, ht₀⟩ :=
-    tbjA_exists_coord_ne_zero_of_ne_zero hp τ f₀ J a P ha hP hcent hcount
-  have hi₀ : i₀ ∈ I := by simpa [I] using hi₀P
-  let e : ZMod p × ({i // i ∉ I} → Multiplicative (ZMod p)) → {f // f ∈ C} :=
-    fun cg => ⟨fun i => if h : i ∈ I then ofAdd (cg.1 * toAdd (f₀ i)) else cg.2 ⟨i, h⟩,
-      hcent _ ⟨cg.1, fun i hi => by simp [show i ∈ I by simpa [I] using hi]⟩⟩
-  have hcard2 : Nat.card (ZMod p × ({i // i ∉ I} → Multiplicative (ZMod p))) =
-      p ^ (1 + (r - I.card)) := by
-    rw [Nat.card_prod, Nat.card_fun, ggTBJSpC_card_subtype_notMem,
-      Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod p) ≃ ZMod p),
-      Nat.card_zmod, pow_add, pow_one]
-  have hcard1 : p ^ (1 + (r - I.card)) ≤ Nat.card {f // f ∈ C} := by
-    rw [← hcard2]
-    refine Nat.card_le_card_of_injective e ?_
-    rintro ⟨m, g⟩ ⟨m', g'⟩ hgg
-    have h1 := congrFun (congrArg Subtype.val hgg)
-    have hm : m = m' := mul_right_cancel₀ ht₀ (by
-      simpa [e, hi₀] using congrArg Multiplicative.toAdd (h1 i₀))
-    have hg : g = g' := by
-      funext x
-      simpa [e, x.2] using h1 x.1
-    rw [hm, hg]
-  have hle : p ^ (3 + (r - I.card)) ≤ p ^ r := by
-    rw [show 3 + (r - I.card) = 2 + (1 + (r - I.card)) by omega, pow_add]
     exact (Nat.mul_le_mul_left _ hcard1).trans hcount
   rw [hcardI]
   exact tbjA_le_card_of_pow_le hp (by simpa using Finset.card_le_univ I) hle
@@ -573,7 +457,7 @@ theorem tbjA_fixed_of_mem_twistedPermAut {S : Finset (Fin r)} (s : Fin r → ZMo
   by_cases hS : S = ∅
   · subst hS
     exact ⟨0, fun i hi => absurd hi (Finset.notMem_empty i)⟩
-  · obtain ⟨i₀, hi₀⟩ := Finset.nonempty_iff_ne_empty.mpr hS
+  · obtain ⟨i₀, hi₀⟩ := Finset.ne_empty_iff_nonempty.mp hS
     refine ⟨toAdd (f i₀) * s i₀, fun i hi => ?_⟩
     by_cases hii : i = i₀
     · rw [hii, mul_assoc, hs i₀, mul_one]

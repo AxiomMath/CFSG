@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindUnitaryParam
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.ClassicalGroups.Symplectic.Model
 
 public section
 
@@ -34,7 +37,7 @@ theorem exists_conj_eq_of_range_eq_fixedSubgroup_two {k K₀ : Type} [Field k] [
     ∃ (y : P) (ι : K₀ ≃+* k) (κ : StatedSp 2 K₀ →* StatedSp 2 K₀),
       (κ = MonoidHom.id _ ∨ κ = tauSp) ∧ θ y = y ∧
         ∀ x, y * ε x * y⁻¹ = υ (statedSpMap (ι : K₀ →+* k) 2 (κ x)) := by
-  obtain ⟨ι₀⟩ := nonempty_ringEquiv_of_natCard_eq' (A := K₀) (B := k) hcard
+  obtain ⟨ι₀⟩ := ClassicalInvolution.ModelFacts.nonempty_ringEquiv_of_natCard_eq (F := K₀) (F' := k) hcard
   have hle : ε.range ≤ υ.range := by
     rw [hυr]
     rintro _ ⟨x, rfl⟩
@@ -120,7 +123,7 @@ theorem exists_param_of_proj_two {f r : ℕ} [Finite K₀] [CharP K₀ 2] (e : L
   have hK4 : 4 ≤ Nat.card K₀ := hKc ▸ four_le_two_pow hf
   have : Finite K' := h.finite
   have := CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer.fixedField_finite h
-  have := CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer.fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   set π := QuotientGroup.mk' (normOneScalars h (gramSU h (C₀ : Matrix (Fin r) (Fin r) K')) r)
     with hπdef
   set ε := complSpToNeighbourCore e hK4 (by omega : 1 ≤ 2) k with hεdef
@@ -135,7 +138,7 @@ theorem exists_param_of_proj_two {f r : ℕ} [Finite K₀] [CharP K₀ 2] (e : L
       apply hεinj
       rw [map_mul, map_mul]
       exact mem_center_iff.mp hc (ε y)
-    rw [center_statedSp_eq_bot 2] at hxc
+    rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot 2] at hxc
     exact hxc
   have hfix : ∀ x, primeFormFieldHom h hC (UnitaryPilot.barRingEquiv h) ((ρ'.comp ε) x) =
       (ρ'.comp ε) x := by
@@ -183,7 +186,7 @@ theorem exists_param_of_proj_two {f r : ℕ} [Finite K₀] [CharP K₀ 2] (e : L
     rw [hg₀, map_one, eq_comm, hπdef, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
     exact normOneScalars_le_center h _ _ h1
   · intro x
-    have : Group.IsPerfect (StatedSp 2 K₀) := isPerfect_statedSp_of_four_le hK4 2
+    have : Group.IsPerfect (StatedSp 2 K₀) := SymplecticSixCover.isPerfect_statedSp_of_four_le hK4 2
     have heq := LinearPilot.eq_of_comp_eq_of_ker_le_center (S := StatedSp 2 K₀) hρ₁ker
       (φ := Φ₀.comp (μ.comp ((statedSpMap (ι : K₀ →+* h.fixedField) 2).comp κ)))
       (ψ := ε) (fun x => by
@@ -243,7 +246,7 @@ theorem exists_unitaryNeighbourParam_three {f : ℕ} [Finite K₀] [CharP K₀ 2
     (hφ x).trans (UnitaryPilot.barRingEquiv_apply h' x).symm
   subst hφb
   have hk2 : CharP h'.fixedField 2 :=
-    CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer.fixedField_charP h'
+    Quasithin.H13.U4Par.charP_fixedField h'
   have hq : ¬(2 * 2 = 3 ∧ 2 ^ f = 2) := fun h3 => by omega
   obtain ⟨ι, κ, Φ, hκ, hrange, hker, hN1, hN3⟩ := exists_param_of_proj_two e hKc hf htC k h' hC
     (gramSU_exists_section_of_central h' hC (by omega) hf) (isPerfect_gramSU h' hC (by omega))

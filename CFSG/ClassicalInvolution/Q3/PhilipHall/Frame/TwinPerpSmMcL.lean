@@ -18,6 +18,6 @@ theorem leaf_mcl {n : ℕ} : TwinLeafS n fun F _ => NativeSporadic.IsSporadic F 
     have := h.core.simple
     obtain ⟨e⟩ := hF
     exact false_of_outTwoCyclic_of_noTwinPair h
-      (Nobq.OutTwoCyclic.of_mulEquiv e outTwoCyclic_mcl) (not_twinPair_mcl ⟨e⟩)
+      (Nobq.OutTwoCyclic.of_mulEquiv e CFSG.ClassicalInvolution.Nobq.outTwoCyclic_McL) (not_twinPair_mcl ⟨e⟩)
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small

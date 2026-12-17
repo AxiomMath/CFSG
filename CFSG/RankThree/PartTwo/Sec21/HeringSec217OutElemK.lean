@@ -156,7 +156,7 @@ theorem OutSecond.exists_v (h45 : Sec4.Item4_5) {a : G} {U₀ K : Subgroup G}
       (Subgroup.eq_of_le_of_card_ge hIle (by rw [hcard360K, hI360])).symm
     obtain ⟨v, hvK', hvN, hvD, hvC, hvord, hav, hvI, hv4⟩ := hKcov.exists_u hθK hAK hvK
     rw [hIeq] at hvI hv4
-    refine ⟨v, hvK', hvN, ?_, ?_, hvord, hav, hvI, mem_normalizer_inf_out hvN hvI, hv4⟩
+    refine ⟨v, hvK', hvN, ?_, ?_, hvord, hav, hvI, mem_normalizer_inf_of_mem hvN hvI, hv4⟩
     · rwa [hdsymm] at hvD
     · intro hc'
       apply hvC

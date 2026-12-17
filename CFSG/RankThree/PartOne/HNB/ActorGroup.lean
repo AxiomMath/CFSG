@@ -6,6 +6,10 @@ import CFSG.RankThree.GroupTheory.SteinbergBMVanishingFullPerfectSupplement
 import CFSG.RankThree.PartOne.S10.AmbientTheta
 public import CFSG.RankThree.GroupTheory.SteinbergBMSectionTenSetup
 public import CFSG.RankThree.GroupTheory.ThetaComponents
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -62,12 +66,12 @@ theorem c_mul_y : d.c * d.y = d.y * d.c := (d.commute_c_of_mem_L d.y_mem_L).symm
 theorem x_mul_y : d.x * d.y = d.y * d.x := (d.commute_x_of_mem_K d.y_mem_K).symm
 
 theorem B_le_centralizer_zpowers_y : d.B ≤ Subgroup.centralizer (Subgroup.zpowers d.y : Set G) :=
-  sup_le (zpowers_le_centralizer_zpowers d.c_mul_y)
-    (zpowers_le_centralizer_zpowers d.x_mul_y)
+  sup_le (zpowers_le_centralizer d.c_mul_y)
+    (zpowers_le_centralizer d.x_mul_y)
 
 theorem zpowers_c_le_centralizer_zpowers_x :
     Subgroup.zpowers d.c ≤ Subgroup.centralizer (Subgroup.zpowers d.x : Set G) :=
-  zpowers_le_centralizer_zpowers d.c_mul_x
+  zpowers_le_centralizer d.c_mul_x
 
 theorem zpowers_inf_L_eq_bot_iff_mem {u : G} (hu : u ∈ Subgroup.zpowers d.c) (huL : u ∈ L) :
     u = 1 := by
@@ -199,7 +203,7 @@ theorem centralizer_K_inf_A0_le_B {a : G} (ha : a ∈ d.A0) (hK : ∀ k ∈ d.K,
         _ = (b⁻¹ * b) * (u * k) := by group
         _ = u * k := by group
     have := d.N.hKsimple
-    rw [SteinbergBM.center_eq_bot_of_isSimpleGroup d.N.hKnonab] at hcen
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative d.N.hKnonab] at hcen
     exact congrArg Subtype.val (Subgroup.mem_bot.mp hcen)
   rw [hu1, mul_one]
   exact hb
@@ -219,7 +223,7 @@ theorem sectionTen_A0 [Finite G] (h : SteinbergBM.SectionTenSetup G 5 A) :
     exact absurd h2 (by norm_num)
   · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, d.N.ht2]; norm_num)
   · intro a ha
-    exact mem_normalizer_zpowers_of_commute
+    exact normalizer_zpowers_of_commute
       (Subgroup.mem_centralizer_singleton_iff.mp (d.A0_le_centralizer_t ha))
 
 end ActorGroup
@@ -260,7 +264,7 @@ theorem exists_actorGroup_of_nativeData {G : Type} [Group G] [Finite G] {A L : S
       have hlc : (l : G) * c = c * l :=
         Subgroup.mem_centralizer_singleton_iff.mp (hcL l.2)
       exact ((Commute.zpow_right (show Commute (l : G) c from hlc) n)).eq.symm ▸ rfl
-    rw [SteinbergBM.center_eq_bot_of_isSimpleGroup hLn] at hcen
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hLn] at hcen
     exact congrArg Subtype.val (Subgroup.mem_bot.mp hcen)
   obtain ⟨σ⟩ := N.hYsl
   obtain ⟨g, hg⟩ := exists_orderOf_five_sl2

@@ -52,13 +52,6 @@ theorem rcl_card_fix_split {k : Type} [Field k] [Finite k] [Algebra k L] {q : �
   rw [hrange, ← rcl_card_SL3_field k hk hq]
   exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
 
-theorem rcl_card_statedSU_three {F : Type} [Field F] [Finite F] {p f : ℕ} [Fact p.Prime]
-    [CharP F p] (hF : Nat.card F = (p ^ f) ^ 2) :
-    Nat.card (StatedSU 3 (p ^ f) F) = (p ^ f) ^ 3 * ((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1) := by
-  rw [← SUid_eq_statedSU hF 3]
-  obtain ⟨P₃, hP₃⟩ := exists_wittMatrix hF 3
-  rw [← Nat.card_congr (conjEquiv P₃ hP₃).toEquiv, card_SU_three hF]
-
 theorem rcl_card_fix_unitary {k : Type} [Field k] [Algebra k L] [IsAlgClosure k L] {ℓ f : ℕ}
     (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hk : Nat.card k = ℓ ^ f)
     (Φ' : SL(3, L) ≃* SL(3, L)) (H : SL(3, L))
@@ -105,6 +98,6 @@ theorem rcl_card_fix_unitary {k : Type} [Field k] [Algebra k L] [IsAlgClosure k 
       exact ⟨Matrix.SpecialLinearGroup.toGL Z, hZ, by simp [MulAut.conj_apply, map_mul, map_inv]⟩
   rw [hrange, Subgroup.card_map_of_injective (MulAut.conj H).injective]
   rw [← Nat.card_congr (MonoidHom.ofInjective (statedSUToSL_injective F 3 (ℓ ^ f))).toEquiv]
-  exact rcl_card_statedSU_three hFcard
+  exact SectionRank.OddCover.card_statedSU_three hFcard
 
 end CFSG.RankThree.PartOne.D4RC

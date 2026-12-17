@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsFusion
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsBalance
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsSplit
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -68,7 +71,7 @@ theorem entrywise_dV_eq_inv {ω : Kˣ} (hω : orderOf ω = 3) {σ : K →+* K}
     (hσω : σ (ω : K) = (ω : K) ^ 2) (x : Fin τ.rank → ZMod 3) :
     Units.map (entrywiseHom σ) (dV ω x) = (dV ω x)⁻¹ := by
   change baseChangeGL σ (rootDiagUnit τ (torV ω x)) = _
-  rw [baseChangeGL_rootDiagUnit]
+  rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   have h : (fun i => Units.map σ.toMonoidHom (torV ω x i)) =
       fun i => (torV ω x i) ^ 2 := by
     funext i
@@ -216,7 +219,7 @@ theorem mem_innerAut_of_fix_E8 (hK : Nat.card K = 4) {ω : Kˣ} (hω : orderOf �
     {x : Fin Tag.E8.rank → ZMod 3} (hx : x ≠ 0) (α : MulAut (adjointGroup Tag.E8 K))
     (hfix : ∀ y ∈ Subgroup.centralizer {dG (dV_mem_E8 ω) x}, α y = y) :
     α ∈ innerAut (adjointGroup Tag.E8 K) := by
-  have : CharP K 2 := charP_two_of_card_four hK
+  have : CharP K 2 := FieldFourCover.charP_two_of_card hK
   obtain ⟨hnf, Θ, hΘ, -, hker, -⟩ :=
     even_E7_E8_exact_inner_field_automorphism_normal_form (f := 2) (by norm_num) K
       (by rw [hK]; norm_num) Tag.E8 (Or.inr rfl)
@@ -242,7 +245,7 @@ theorem innerOneBalanceThree_E8_four
     (hK : Nat.card K = 4) : InnerOneBalanceThree (adjointGroup Tag.E8 K) := by
   have : Finite (ModGL Tag.E8 K) := finite_modGL
   obtain ⟨ω, hω⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3
-    (by rw [card_units_four hK])
+    (by rw [card_units_three hK])
   refine innerOneBalanceThree_of_toral (mulAut_conj_injective_adjointGroup (τ := Tag.E8) (K := K))
     {t | ∃ x : Fin Tag.E8.rank → ZMod 3, x ≠ 0 ∧ t = dG (dV_mem_E8 ω) x} ?_ ?_ ?_
   · intro s hs3 hs1
@@ -275,7 +278,7 @@ theorem mem_innerAut_of_fix_F4 (hK : Nat.card K = 4) {ω : Kˣ}
     (α : MulAut (adjointGroup Tag.F4 K))
     (hfix : ∀ y ∈ Subgroup.centralizer {dG (dV_mem_F4 ω) x}, α y = y) :
     α ∈ innerAut (adjointGroup Tag.F4 K) := by
-  have : CharP K 2 := charP_two_of_card_four hK
+  have : CharP K 2 := FieldFourCover.charP_two_of_card hK
   have : CharP K ReeTag.F4.prime := ‹CharP K 2›
   obtain ⟨-, hnf, ⟨Θ, hΘ, -, hker⟩, -, -, heven, -⟩ :=
     even_F4_exact_automorphism_normal_form (f := 2) (by norm_num) K (by rw [hK]; norm_num)
@@ -329,7 +332,7 @@ theorem innerOneBalanceThree_F4_four
     (hK : Nat.card K = 4) : InnerOneBalanceThree (adjointGroup Tag.F4 K) := by
   have : Finite (ModGL Tag.F4 K) := finite_modGL
   obtain ⟨ω, hω⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3
-    (by rw [card_units_four hK])
+    (by rw [card_units_three hK])
   refine innerOneBalanceThree_of_toral (mulAut_conj_injective_adjointGroup (τ := Tag.F4) (K := K))
     {t | ∃ x : Fin Tag.F4.rank → ZMod 3, x ≠ 0 ∧ t = dG (dV_mem_F4 ω) x} ?_ ?_ ?_
   · intro s hs3 hs1

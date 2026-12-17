@@ -20,7 +20,7 @@ theorem normalizer_V_le_F4 (h432 : Stmt4_3_2_F4) (h : Hyp6Sec2 G T M L V) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact le_of_isUniqueM_of_le_twoLocal (h.toHyp611.isUniqueM_F4 h432)
     h.toHyp611.sup_le_normalizer ⟨V, h.toHyp611.ne_bot,
-      B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian, rfl⟩
+      G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian, rfl⟩
 
 theorem normalizer_ZS_le_F4 (h432 : Stmt4_3_2_F4) (h : Hyp6Sec2 G T M L V) :
     Subgroup.normalizer (ch6ZS T L V : Set G) ≤ Subgroup.normalizer (V : Set G) := by
@@ -45,7 +45,7 @@ theorem stmt6_2_3_F4 (h432 : Stmt4_3_2_F4) (h6111 : Stmt6_1_11_F4) :
       (le_inf h.T_le h.toHyp611.T_le_normalizer) le_top
   have hgMV : conjSubgroup V g ≤ ch6MV M V := le_inf (hgV.trans (h.normalizer_V_le_F4 h432)) hgV
   have hg2 : IsPGroup 2 (conjSubgroup V g) :=
-    (B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian).map _
+    (G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian).map _
   obtain ⟨m, hm, hle⟩ := F7.isSylowTwoOf_exists_conj_le hTMV hgMV hg2
 
   have hmV : m ∈ Subgroup.normalizer (V : Set G) := hm.2
@@ -56,7 +56,7 @@ theorem stmt6_2_3_F4 (h432 : Stmt4_3_2_F4) (h6111 : Stmt6_1_11_F4) :
     rw [hW]
     have := conjSub_mono m⁻¹ hle
     rwa [conjSub_conjSub_inv] at this
-  have hVm : conjSub m⁻¹ V = V := conjSub_eq_of_mem_normalizer' (Subgroup.inv_mem _ hmV)
+  have hVm : conjSub m⁻¹ V = V := zl_conjSub_eq (Subgroup.inv_mem _ hmV)
   have hcomm : ⁅V, conjSubgroup V (g * m)⁆ = conjSub m⁻¹ ⁅V, conjSubgroup V g⁆ := by
     rw [hW, conjSub_commutator', hVm]
   have hne' : ⁅V, conjSubgroup V (g * m)⁆ ≠ ⊥ := by
@@ -79,12 +79,12 @@ theorem stmt6_2_3_F4 (h432 : Stmt4_3_2_F4) (h6111 : Stmt6_1_11_F4) :
 
   have hcV : conjSubgroup V c = V := by
     show conjSub c⁻¹ V = V
-    exact conjSub_eq_of_mem_normalizer'
+    exact zl_conjSub_eq
       (Subgroup.inv_mem _ (h.centralizer_ZS_le_normalizer_V hc))
   rw [hcW, hcV] at hne'
   apply hne'
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.mpr fun v hv =>
     Subgroup.mem_centralizer_iff.mpr fun w hw =>
-      B2F.isElemAbelian_comm h.toHyp611.isElemAbelian hw hv
+      LocalAnalysis.RankThreeTheoremC.parity_comm h.toHyp611.isElemAbelian hw hv
 
 end CFSG.Quasithin.H13

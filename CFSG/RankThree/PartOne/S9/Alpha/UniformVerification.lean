@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.S9.StatementsSylow
 public import CFSG.RankThree.PartOne.S9.Alpha.VerificationReduction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -38,11 +41,11 @@ theorem sectionNineUniformAlphaVerification_of (hPSR : ProperSubgroupResidual)
     exact hPCB G p hsec hgood A hA hAcard c hc hc1 D hDA hDcard hcD
   · intro c hc hc1 B hBA hBcard t htB ht1
     have hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
-      SteinbergBY.mul_comm_of_isMulCommutative hx hy
+      suzPlane_mul_comm_of_mem hx hy
     have hcord : orderOf c = p := SteinbergBY.orderOf_eq_of_isElementaryAbelian hp hc hc1
     have hAC : A ≤ normalizer (zpowers c : Set G) := fun x hx =>
       Subgroup.centralizer_le_normalizer _ (by
-        rw [← SteinbergBY.centralizer_singleton_eq_centralizer_zpowers,
+        rw [← centralizer_singleton_eq_centralizer_zpowers,
           mem_centralizer_singleton_iff]
         exact (hcomm x hx c hc))
     have hBel : IsElementaryAbelian p B := AlphaTheory.isElementaryAbelian_of_le_alpha hA hBA

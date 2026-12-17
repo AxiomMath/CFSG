@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GammaProof.Basic
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -26,7 +27,7 @@ theorem gamma_rows (H : GammaHyps a z) {b y t : G} (hb : IsConj a b) (hy : y ∈
       (∃ c ∈ orb6A a b, (b * c) ^ 3 = y ∧ Gxy b c ≤ Gxyz b y t) := by
   have hyb : b * y = y * b := H.comm_of_orb2A hb hy
   have hyt : y * t = t * y := H.comm_of_orb2A hy.1 ht
-  have hy' : y ∈ orb2A b b := (gamma_orb2A_eq hb b).symm ▸ hy
+  have hy' : y ∈ orb2A b b := (AutGamma.orb2A_rep hb b).symm ▸ hy
   have hT : TableIVFacts b z := H.hT4 b z hb (IsConj.refl z)
   have hF5b : IsF5Type b z := isF5Type_of_isConj H.h hb (IsConj.refl z)
   rcases eq_or_ne t b with htb | htb
@@ -111,7 +112,7 @@ theorem gamma_rows_classes (H : GammaHyps a z) {b y t : G} (hb : IsConj a b)
       t ∈ orb4A a z b := by
   have hyb : b * y = y * b := H.comm_of_orb2A hb hy
   have hyt : y * t = t * y := H.comm_of_orb2A hy.1 ht
-  have hy' : y ∈ orb2A b b := (gamma_orb2A_eq hb b).symm ▸ hy
+  have hy' : y ∈ orb2A b b := (AutGamma.orb2A_rep hb b).symm ▸ hy
   have hT : TableIVFacts b z := H.hT4 b z hb (IsConj.refl z)
   have hF5b : IsF5Type b z := isF5Type_of_isConj H.h hb (IsConj.refl z)
   rcases eq_or_ne t b with htb | htb

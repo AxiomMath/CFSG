@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35DSixThreeC
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 

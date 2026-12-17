@@ -4,6 +4,12 @@ public import CFSG.Quasithin.H13.L32A767l
 public import CFSG.Quasithin.Background.C1GNNotation
 public import CFSG.Quasithin.H13.L32A767g
 public import CFSG.Quasithin.H13.L32A767h
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -12,25 +18,6 @@ namespace CFSG.Quasithin.H13.L32A
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
-
-omit [Finite G] in
-theorem mem_normalizer_sup_of_mem {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ h : G, h ∈ Subgroup.normalizer (A : Set G) → h ∈ Subgroup.normalizer (B : Set G) →
-      A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj h).toMonoidHom := by
-    intro h hhA hhB
-    refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-    · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hhA a).mp ha)
-    · exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hhB b).mp hb)
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact key g hA hB hx
-  · intro hx
-    have := key g⁻¹ (inv_mem hA) (inv_mem hB) hx
-    simpa [mul_assoc] using this
 
 omit [Finite G] in
 theorem T_le_normalizer_R1 : T ≤ Subgroup.normalizer
@@ -89,7 +76,7 @@ theorem fsuV1_le_omegaOneCenter_R1 (h : Hyp147 G T L V) (hMod : StmtL32NModule)
     EscapingLocal.pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_le h le_sup_right)
   have hV1c : ∀ a ∈ fsuV1 T V, ∀ b ∈ fsuV1 T V, a * b = b * a := by
     intro a ha b hb
-    have := normalizer_eq_centralizer_of_card_two hV1
+    have := CFSG.normalizer_eq_centralizer_of_card_two hV1
     have hbN : b ∈ Subgroup.normalizer (fsuV1 T V : Set G) := Subgroup.le_normalizer hb
     rw [this] at hbN
     exact Subgroup.mem_centralizer_iff.mp hbN a ha
@@ -133,7 +120,7 @@ theorem R1_inf_centralizer_eq (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 
       inf_hz_le_R1 h hMod h63 ⟨hx.1, Subgroup.centralizer_le hV1E hx.2⟩
     refine le_pCoreOf_of_le_normalizer 2 inf_le_left (fun x hx => ?_)
       ((pCoreOf_isPGroup 2 _).to_le hCH)
-    refine mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx) ?_
+    refine mem_normalizer_inf_of (Subgroup.le_normalizer hx) ?_
     refine mem_normalizer_of_forall_conj_mem fun c hc => ?_
     rw [Subgroup.mem_centralizer_iff] at hc ⊢
     intro e he
@@ -154,7 +141,7 @@ theorem not_thompsonJ_le (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm
       (conjClosure (quasithinOmegaOneCenter (pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T)))
         (dK T V ⊔ pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T)) : Set G) := by
   intro hJ
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   set R := pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T) with hR
   set X := dK T V ⊔ R with hX
   set E' := conjClosure (quasithinOmegaOneCenter R) X with hE'
@@ -169,7 +156,7 @@ theorem not_thompsonJ_le (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm
   have hXb : X ≤ Subgroup.normalizer (baum R : Set G) := by
     rw [hb]
     exact (le_normalizer_pCoreOf 2 X).trans
-      (normalizer_le_normalizer_of_characteristic (inf_le_left) (C1GN.characteristic_baum _))
+      (CFSG.normalizer_le_normalizer_of_characteristic_subgroupOf (inf_le_left) (C1GN.characteristic_baum _))
   have hXM := hXb.trans (normalizer_baum_R1_le h hMod h63 h1222 h1332 h1334 hF hC137)
   obtain ⟨d, hd, hd1, hodd⟩ := exists_odd_mem_dK h hMod h63 hN
   have hdT := inf_dK_le_T h hMod h63 h13322 ⟨hd, hXM (Subgroup.mem_sup_left hd)⟩

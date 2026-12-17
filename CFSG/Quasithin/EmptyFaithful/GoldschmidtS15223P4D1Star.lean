@@ -6,12 +6,12 @@ public import CFSG.Quasithin.EmptyFaithful.A38c5Ker
 public import CFSG.Quasithin.EmptyFaithful.SBd8Abs
 public import CFSG.Quasithin.EmptyFaithful.S153D51
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4GRank
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Open CFSG.Assembly.LowTwoRank
-open CFSG.Quasithin.S15223P4.G (le_normalizer_V pCoreOf_le_centralizer not_le_centralizer_V
-  inf_centralizer_eq_pCoreOf)
+open CFSG.Quasithin.S15223P4.G (le_normalizer_V not_le_centralizer_V inf_centralizer_eq_pCoreOf)
 
 namespace CFSG.Quasithin.S15223P4.D1
 
@@ -99,7 +99,7 @@ theorem exists_quotEquiv (hcover : AsA36NoOddCover) (c : P4Ctx T Mc M H B₀ I X
     Nonempty (OTwoQuot X ≃* SL3F2) := by
   have hF' : Fintype.card F = 2 ^ 1 := by rw [hF]; norm_num
   have hXN := le_normalizer_V X M I
-  have hker := pCoreOf_le_centralizer c
+  have hker := B.pCoreOf_X_le_centralizer_V c
   have hsq : SQTKGroup (↥X ⧸ CFSG.pCore 2 ↥X) :=
     S153D.sqtkGroup_quot_pCore (IsSQTKIn.mono c.hyp.sqtk c.X_le_I)
   have hH : IsL345Type ↥(autOn X (P4V M I X)) :=
@@ -129,7 +129,7 @@ theorem isMaxParabolic2_inf_M (hcover : AsA36NoOddCover) (c : P4Ctx T Mc M H B�
   have hker : f₁.ker = (rhoOf ψ).ker := by
     ext x
     rw [MonoidHom.mem_ker, rhoOf_ker, hf₁, A4.actionOn_eq_one_iff hXV x,
-      SBc16.mem_pCore_iff_coe X x, ← hCV]
+      ASVolI.burnsideJ7_mem_pCore_iff X x, ← hCV]
     exact ⟨fun h => ⟨x.2, h⟩, fun h => h.2⟩
   have hXI : X ≤ I := c.X_le_I
   have hsub : (M ⊓ I ⊓ X).subgroupOf X = (X ⊓ M).subgroupOf X := by
@@ -147,14 +147,14 @@ theorem isMaxParabolic2_inf_M (hcover : AsA36NoOddCover) (c : P4Ctx T Mc M H B�
     ((X ⊓ M).subgroupOf X)).mp hpar
   rw [Subgroup.map_top_of_surjective _ hρ] at h3
   have hA : IsSylowTwoOf (sOf152 T Mc M B₀ ⊓ X) X :=
-    S153D.isSylowTwoOf_inf_of_isSubnormal (subnormal_of_mem_cComp c.comp) c.sylow
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp c.comp) c.sylow
   have hO2 : pCoreOf 2 X ≤ X ⊓ M :=
     (pCoreOf_le_of_isSylowTwoOf hA).trans (le_inf (inf_le_right) (inf_le_left.trans
       (S_le_T152.trans (T_le_M152 c.setting))))
   have hkP : (rhoOf ψ).ker ≤ (X ⊓ M).subgroupOf X := by
     rw [rhoOf_ker]
     intro x hx
-    exact hO2 ((SBc16.mem_pCore_iff_coe X x).mp hx)
+    exact hO2 ((ASVolI.burnsideJ7_mem_pCore_iff X x).mp hx)
   have h4 := isMaxParabolic2_of_map_of_ker_le (rhoOf ψ) hρ hk hkP h3
   have h5 := A312.isMaxParabolic2_top_map X ((X ⊓ M).subgroupOf X) h4
   rwa [Subgroup.map_subgroupOf_eq_of_le inf_le_left] at h5

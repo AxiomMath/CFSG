@@ -2,6 +2,13 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3320S7c
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3320S7b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -64,7 +71,7 @@ theorem inf_pCoreOf_le :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left ?_ ?_
   · intro y hy
-    exact ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer hy)
+    exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hy)
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ (Y_le_B hy))
   · exact (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_right
 
@@ -104,14 +111,14 @@ theorem le_pCoreOf_of_chief (hA : AS_A_1_31) (hB : IsB₀ X T D B₀)
       inf_pCoreOf_le ⟨(conjClosure X D).mul_mem ((conjClosure X D).inv_mem (hUY hu)) hzY,
         hle ⟨(conjClosure X D).mul_mem ((conjClosure X D).inv_mem (hUY hu)) hzY, h1⟩⟩
     have hzU : z ∈ U := by
-      refine mem_of_odd_of_mem_sup (S := pCoreOf 2 (conjClosure X D))
+      refine Vol2.Ch10.SecD.mem_of_odd_of_mem_sup (S := pCoreOf 2 (conjClosure X D))
         ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans hc.2.2.1)
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) ?_ hzo
       have e : z = u * (u⁻¹ * z) := by group
       rw [e]
       exact Subgroup.mul_mem_sup hu h2
     obtain ⟨k, hk⟩ := hc.2.2.2.2.2 z hzU
-    exact Lem3328.mem_of_pow_odd hzo (by rw [pow_orderOf_eq_one]; exact V.one_mem) hk
+    exact mem_of_pow_odd hzo (by rw [pow_orderOf_eq_one]; exact V.one_mem) hk
 
 omit H in
 theorem exists_orderOf_eq_p [(B₀.subgroupOf (X ⊔ T ⊔ D)).Normal] {p : ℕ} (hp : p.Prime)
@@ -150,7 +157,7 @@ theorem exists_moved (hA : AS_A_1_31) (hB : IsB₀ X T D B₀)
   have hyC : y ∈ C := (hmemC y).mpr ⟨hyY, hcon⟩
   have hCY : C ≤ conjClosure X D := inf_le_left
   have hYC : conjClosure X D ≤ Subgroup.normalizer (C : Set G) := by
-    refine Main3324.le_normalizer_of_conj fun y' hy' z hz => ?_
+    refine CFSG.le_normalizer_of_conj fun y' hy' z hz => ?_
     obtain ⟨hzY, hz'⟩ := (hmemC z).mp hz
     refine (hmemC _).mpr ⟨(conjClosure X D).mul_mem ((conjClosure X D).mul_mem hy' hzY)
       ((conjClosure X D).inv_mem hy'), fun u hu => ?_⟩
@@ -196,7 +203,7 @@ theorem exists_moved (hA : AS_A_1_31) (hB : IsB₀ X T D B₀)
     have h3 : c⁻¹ * z ∈ conjClosure X D :=
       (conjClosure X D).mul_mem ((conjClosure X D).inv_mem hcY) hzY
     have h2 : c⁻¹ * z ∈ conjClosure X D ⊓ pCoreOf 2 (X ⊔ T ⊔ D) := ⟨h3, hle ⟨h3, h1⟩⟩
-    refine mem_of_odd_of_mem_sup (S := conjClosure X D ⊓ pCoreOf 2 (X ⊔ T ⊔ D))
+    refine Vol2.Ch10.SecD.mem_of_odd_of_mem_sup (S := conjClosure X D ⊓ pCoreOf 2 (X ⊔ T ⊔ D))
       (inf_le_left.trans hYC) ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_right)
       ?_ hzo
     have e : z = c * (c⁻¹ * z) := by group
@@ -248,7 +255,7 @@ theorem pCoreOf_le_commutator : pCoreOf 2 X ≤ ⁅pCoreOf 2 X, X⁆ := by
   have hPX : pCoreOf 2 X ≤ X := CFSG.LieType.BorelTits.pCoreOf_le 2 X
   have hXP : X ≤ Subgroup.normalizer (pCoreOf 2 X : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X
-  have hQP : ⁅pCoreOf 2 X, X⁆ ≤ pCoreOf 2 X := commutator_le_of_le_normalizer hXP
+  have hQP : ⁅pCoreOf 2 X, X⁆ ≤ pCoreOf 2 X := comm_le_of_le_normalizer hXP
   have hXQ : X ≤ Subgroup.normalizer ((⁅pCoreOf 2 X, X⁆ : Subgroup G) : Set G) := by
     intro g hg
     rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
@@ -261,12 +268,12 @@ theorem pCoreOf_le_commutator : pCoreOf 2 X ≤ ⁅pCoreOf 2 X, X⁆ := by
       (N := X ⊓ pCoreOf 2 (X ⊔ T)) inf_le_left ?_ ?_
       ⟨X.mul_mem hx' (X.inv_mem (X.pow_mem hxX j)), hj⟩⟩
     · intro y hy
-      exact ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer hy)
+      exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hy)
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X ⊔ T) (Subgroup.mem_sup_left hy))
     · exact (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_right
   set N := ⁅pCoreOf 2 X, X⁆ ⊔ Subgroup.zpowers x with hN
   have hPN : pCoreOf 2 X ≤ Subgroup.normalizer (N : Set G) := by
-    refine Main3324.le_normalizer_of_conj fun s hs n hn => ?_
+    refine CFSG.le_normalizer_of_conj fun s hs n hn => ?_
     have hmap : N.map (MulAut.conj s).toMonoidHom ≤ N := by
       rw [hN, Subgroup.map_sup]
       refine sup_le ?_ ?_
@@ -294,7 +301,7 @@ theorem pCoreOf_le_commutator : pCoreOf 2 X ≤ ⁅pCoreOf 2 X, X⁆ := by
   intro s hs
   have hzQ : Subgroup.zpowers x ≤ Subgroup.normalizer ((⁅pCoreOf 2 X, X⁆ : Subgroup G) : Set G) :=
     (Subgroup.zpowers_le).mpr (hXQ hxX)
-  obtain ⟨q, hq, e, he, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hzQ).mp (hXleN (hPX hs))
+  obtain ⟨q, hq, e, he, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hzQ).mp (hXleN (hPX hs))
   have heP : e ∈ pCoreOf 2 X := by
     have := (pCoreOf 2 X).mul_mem ((pCoreOf 2 X).inv_mem (hQP hq)) hs
     simpa using this
@@ -326,7 +333,7 @@ theorem star_J_eq_top (hA : AS_A_1_31) (hB : IsB₀ X T D B₀)
     exact sup_le (sup_le (le_sup_left.trans le_sup_left) le_sup_right)
       (sup_le (le_sup_right.trans le_sup_left) le_sup_right)
   have hTJ : T ≤ Subgroup.normalizer ((X ⊔ conjByElt g X : Subgroup G) : Set G) := fun t ht =>
-    ChiefCount.mem_normalizer_sup (H.hTX ht) (H.T_le_normalizer_conj H.hTX hg ht)
+    mem_normalizer_sup' (H.hTX ht) (H.T_le_normalizer_conj H.hTX hg ht)
   have hJT : (X ⊔ conjByElt g X) ⊔ T ≤
       Subgroup.normalizer ((X ⊔ conjByElt g X : Subgroup G) : Set G) :=
     sup_le Subgroup.le_normalizer hTJ
@@ -409,7 +416,7 @@ theorem hasSecNC_three (hA : AS_A_1_31) (hB : IsB₀ X T D B₀)
       (N := X ⊓ pCoreOf 2 (X ⊔ T)) inf_le_left ?_ ?_
       ⟨X.mul_mem hx' (X.inv_mem (X.pow_mem hxX j)), hj⟩)⟩
     · intro y hy
-      exact ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer hy)
+      exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hy)
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X ⊔ T) (Subgroup.mem_sup_left hy))
     · exact (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_right
   have hxU : x ∈ Subgroup.normalizer (U : Set G) := hc.2.2.1 (hXY hxX)
@@ -417,7 +424,7 @@ theorem hasSecNC_three (hA : AS_A_1_31) (hB : IsB₀ X T D B₀)
   have hSC : ∀ C : Subgroup G, V ≤ C → C ≤ U →
       pCoreOf 2 (conjClosure X D) ≤ Subgroup.normalizer (C : Set G) := by
     intro C hVC hCU
-    refine Main3324.le_normalizer_of_conj fun s hs c hc' => ?_
+    refine CFSG.le_normalizer_of_conj fun s hs c hc' => ?_
     have h1 := hVC (hSfix s hs c (hCU hc'))
     have e : s * c * s⁻¹ = c * (c⁻¹ * (s * c * s⁻¹)) := by group
     rw [e]
@@ -540,11 +547,11 @@ theorem hasNoncentralTwoChief_Y (hB : IsB₀ X T D B₀) (hY : conjClosure X D �
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _) (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)
     h0
   have hYP : ⁅conjClosure X D, pCoreOf 2 (X ⊔ T ⊔ D)⁆ ≤ pCoreOf 2 (conjClosure X D) := by
-    refine (le_inf (commutator_le_of_le_normalizer
+    refine (le_inf (comm_le_of_le_normalizer
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans H.hBY)) ?_).trans
       (inf_pCoreOf_le (X := X) (T := T) (D := D))
     rw [Subgroup.commutator_comm]
-    exact commutator_le_of_le_normalizer
+    exact comm_le_of_le_normalizer
       (Y_le_B.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _))
   have h1 : ⁅⁅conjClosure X D, pCoreOf 2 (X ⊔ T ⊔ D)⁆, conjClosure X D⁆ = ⊥ :=
     le_bot_iff.mp ((Subgroup.commutator_mono hYP le_rfl).trans hQc)

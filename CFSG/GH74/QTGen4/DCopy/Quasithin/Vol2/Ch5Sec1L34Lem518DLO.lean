@@ -80,7 +80,7 @@ theorem false_of_outer_F4 (hPF : L34ParabolicFact) (hTA : L34TwoAutFact)
     exact hxMK.1
 
   have hcharM : CharTwo M :=
-    charTwo_of_inH' hh.qtke hh.sylow ⟨hh.T_le, pCoreOf_ne_bot_of_isTwoLocal hh.maxTwoLocal.1⟩
+    charTwo_of_inH' hh.qtke hh.sylow ⟨hh.T_le, NQCore.pCoreOf_ne_bot_of_isTwoLocal hh.maxTwoLocal.1⟩
   have hcharMp := h.charTwo_Mp_F4 h5114
   have hDMp : D ⊔ (T ⊓ L) ≤ Subgroup.normalizer (oTwoUpper H : Set G) :=
     sup_le hD (inf_le_left.trans hTMp)
@@ -107,7 +107,7 @@ theorem false_of_outer_F4 (hPF : L34ParabolicFact) (hTA : L34TwoAutFact)
     have hloc : IsTwoLocal (Subgroup.normalizer
         (pCoreOf 2 (K₂ ⊔ L ⊔ pCoreOf 2 (D ⊔ B ⊔ T)) : Set G)) :=
       ⟨_, hne, pCoreOf_isPGroup 2 _, rfl⟩
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hsup : K₂ ⊔ L ⊔ pCoreOf 2 (D ⊔ B ⊔ T) ≤ M' := (le_normalizer_pCoreOf 2 _).trans hle
     have hM'eq : M' = M :=
       (h432 G T M L hh.simple hh.nonabelian hh.qtke hh.sylow hh.maxTwoLocal hh.T_le hh.maximal
@@ -130,7 +130,7 @@ theorem false_of_outer_F4 (hPF : L34ParabolicFact) (hTA : L34TwoAutFact)
   have hqt : IsQuasithinSub (K₂ ⊔ L ⊔ pCoreOf 2 (D ⊔ B ⊔ T)) := by
     intro p hp hp2 R _ hR' hR2
     exact (CFSG.SectionRank.pRank_mono hp.one_lt inf_le_right).trans
-      (pRank_le_two_of_isTwoLocal hh.qtke hp hp2 ⟨R, hR', hR2, rfl⟩)
+      (Ch4.pRank_le_two_of_isTwoLocal hh.qtke hp hp2 ⟨R, hR', hR2, rfl⟩)
   have hnorm : ((pCoreOf 2 (D ⊔ B ⊔ T)).subgroupOf
       (pCoreOf 2 (D ⊔ B ⊔ T) ⊔ borelOf L (pCoreOf 2 (D ⊔ B ⊔ T)))).Normal := by
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr ?_

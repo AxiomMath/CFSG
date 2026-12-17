@@ -11,115 +11,15 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoSpanOfDet
 public import CFSG.LocalAnalysis.StandardType.GGQTwoNoF4
 public import CFSG.LocalAnalysis.StandardType.GGQTwoBridgeWeyl
 import CFSG.LocalAnalysis.StandardType.GGQTwoTBWNormModelA
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.GGQTwoLin
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly Module QTwoLin
-
-private theorem ggQ2gn_gamma_of_normalizer_le {G : Type} [Group G] [Finite G] {p : ℕ}
-    {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} (u : ↥Bs)
-    (h : Subgroup.normalizer (Bs : Set G) ≤ Subgroup.normalizer (ggG0 p B x L D J : Set G)) :
-    GGGammaAt p B Bs x L D J u := by
-  intro φ hφ _
-  rw [mem_ggAutomizer_iff] at hφ ⊢
-  obtain ⟨g, -, hgN, hg⟩ := hφ
-  exact ⟨g, h hgN, hgN, hg⟩
-
-private theorem ggQ2gn_alpha_xV {p : ℕ} [Fact p.Prime] (hp : p = 3) (D : GGQ2Lin p) (e : D.ι)
-    (xV : D.V)
-    (hfix : ∀ v : D.V, (∀ g ∈ D.parab {k | k ≠ e}, g v = v) ↔
-      v ∈ Submodule.span (ZMod p) {xV}) :
-    ∀ j : {k // k ≠ e}, D.root j xV = 0 := by
-  have h2ne : (2 : ZMod p) ≠ 0 := by
-    have : CharP (ZMod p) 3 := by
-      rw [← hp]
-      infer_instance
-    exact two_ne_zero_of_charP_three
-  intro j
-  have hxV : xV ∈ Submodule.span (ZMod p) {xV} := Submodule.mem_span_singleton_self xV
-  have hmem : D.simpleRefl j ∈ D.parab {k | k ≠ e} :=
-    Subgroup.subset_closure ⟨j.1, j.2, rfl⟩
-  have hfixj : D.simpleRefl j xV = xV := (hfix xV).mpr hxV _ hmem
-  have happ : D.simpleRefl j xV = xV - D.root j xV • D.coroot j :=
-    Module.reflection_apply (h := D.root_coroot_self j) xV
-  have hsmul : D.root j xV • D.coroot j = 0 := by
-    rw [happ] at hfixj
-    exact sub_eq_self.mp hfixj
-  rcases smul_eq_zero.mp hsmul with h | h
-  · exact h
-  · exfalso
-    exact h2ne (by
-      calc (2 : ZMod p) = D.root j (D.coroot j) := (D.root_coroot_self j).symm
-        _ = D.root j 0 := by rw [h]
-        _ = 0 := map_zero (D.root j))
-
-private theorem ggQ2gn_g1_stable {G : Type} [Group G] {Bs : Subgroup G} {x : G} (hx : x ∈ Bs)
-    {u : ↥Bs} (hu : Subgroup.zpowers (u : G) = Subgroup.zpowers x) {φ : MulAut ↥Bs}
-    (hφu : φ u ∈ Subgroup.zpowers u) :
-    φ ⟨x, hx⟩ ∈ Subgroup.zpowers (⟨x, hx⟩ : ↥Bs) := by
-  obtain ⟨r, hr⟩ := Subgroup.mem_zpowers_iff.mp hφu
-  have hxmem : x ∈ Subgroup.zpowers (u : G) := by
-    rw [hu]
-    exact Subgroup.mem_zpowers x
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hxmem
-  have hux : (⟨x, hx⟩ : ↥Bs) = u ^ k := by
-    apply Subtype.ext
-    rw [Subgroup.coe_zpow, hk]
-  rw [Subgroup.mem_zpowers_iff]
-  refine ⟨r, ?_⟩
-  calc (⟨x, hx⟩ : ↥Bs) ^ r = (u ^ k) ^ r := by rw [hux]
-    _ = u ^ (k * r) := (zpow_mul u k r).symm
-    _ = u ^ (r * k) := by rw [mul_comm]
-    _ = (u ^ r) ^ k := zpow_mul u r k
-    _ = (φ u) ^ k := by rw [hr]
-    _ = φ (u ^ k) := (map_zpow φ u k).symm
-    _ = φ ⟨x, hx⟩ := by rw [← hux]
-
-private lemma ggQ2gn_zsmul_model {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} {x y : G} {D L J K : Subgroup G} (M : GGQTwoModel p Bs x y D L J K)
-    (n : ℤ) (b : ↥Bs) :
-    M.model (n • Additive.ofMul b) = n • M.model (Additive.ofMul b) :=
-  (M.model.toAddMonoidHom).map_zsmul n (Additive.ofMul b)
-
-private lemma ggQ2gn_model_mem_span {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} {x y : G} {D L J K : Subgroup G} (M : GGQTwoModel p Bs x y D L J K)
-    (c d : ↥Bs) (h : c ∈ Subgroup.zpowers d) :
-    M.model (Additive.ofMul c) ∈ Submodule.span (ZMod p) {M.model (Additive.ofMul d)} := by
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp h
-  rw [← hm, ofMul_zpow, ggQ2gn_zsmul_model M m d]
-  rw [← Int.cast_smul_eq_zsmul (R := ZMod p)]
-  exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
-
-private lemma ggQ2gn_kernel_eq_zero {p : ℕ} [Fact p.Prime] {Γ : Type} [Fintype Γ]
-    [DecidableEq Γ] (N : Matrix Γ Γ (ZMod p)) (hdet : N.det ≠ 0) (κ : Γ → ZMod p)
-    (hκ : ∀ i, ∑ j, N i j * κ j = 0) : κ = 0 := by
-  have h0 : N.mulVec κ = 0 := by
-    funext i
-    simp only [Matrix.mulVec, dotProduct]
-    exact hκ i
-  exact Matrix.eq_zero_of_mulVec_eq_zero hdet h0
-
-private lemma ggQ2gn_F4_coxeter {ι : Type} [Fintype ι] [DecidableEq ι]
-    (N : CoxeterMatrix ι) (C : Matrix ι ι ℤ) (h : GGIntCartan N C)
-    (a : ι) (e : Fin 4 ≃ {k // k ≠ a})
-    (hC : (∀ i j : Fin 4, C (e i) (e j) = CartanMatrix.F₄ i j) ∨
-          (∀ i j : Fin 4, C (e i) (e j) = CartanMatrix.F₄ j i)) :
-    ∀ i j : Fin 4, N (e i) (e j) = CoxeterMatrix.F₄ i j := by
-  intro i j
-  by_cases hij : i = j
-  · subst hij
-    exact (CoxeterMatrix.diagonal N (e i)).trans
-      (CoxeterMatrix.diagonal CoxeterMatrix.F₄ i).symm
-  · have hne : (e i : ι) ≠ (e j : ι) := fun hh => hij (e.injective (Subtype.ext hh))
-    have h2 := h.2 (e i) (e j) hne
-    rcases hC with hC | hC <;>
-      (fin_cases i <;> fin_cases j <;>
-        (rcases h2 with ⟨hm, hcond⟩ | ⟨hm, hcond⟩ | ⟨hm, hcond⟩ | ⟨hm, hcond⟩ <;>
-          first
-            | (rw [hm]; decide +kernel)
-            | (exfalso; simp only [hC] at hcond; revert hcond; decide +kernel)))
 
 theorem ggQ2_gammaNbr_holds (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
     (h1 : GGQTwoModelInput) (h1b : GGQTwoNoTwoNodeIndInput) (h5 : GGQTwoCentralizerInput)
@@ -134,7 +34,7 @@ theorem ggQ2_gammaNbr_holds (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
   by_cases hrow : ∃ (y : G) (K : Subgroup G), GGNbr 3 B x D J y K ∧
       ((GGQTwoTwoNodeRowAt 3 L J ∧ x ∉ L) ∨ (GGQTwoTwoNodeRowAt 3 K J ∧ y ∉ K))
   · obtain ⟨y, K, hnb, h⟩ := hrow
-    exact ggQ2gn_gamma_of_normalizer_le u (hnode rfl hS hI1 hnb h)
+    exact ggQ2gc_gamma_of_normalizer_le u (hnode rfl hS hI1 hnb h)
   have hnr : ∀ (y : G) (K : Subgroup G), GGNbr 3 B x D J y K →
       ¬ (GGQTwoTwoNodeRowAt 3 L J ∨ GGQTwoTwoNodeRowAt 3 K J) := by
     intro y K hnb h
@@ -173,19 +73,19 @@ theorem ggQ2_gammaNbr_holds (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
   have hV := ggQ2_span_of_det M hdet0
   intro φ hφ hφu
   have hφy : φ ⟨y, M.hy⟩ ∈ Subgroup.zpowers (⟨y, M.hy⟩ : ↥Bs) :=
-    ggQ2gn_g1_stable M.hy hu' hφu
+    ggQ2xa_x_stable M.hy hu' hφu
   have hφyV : ggLin (p := 3) M.model φ M.yV ∈ Submodule.span (ZMod 3) {M.yV} := by
     have h1 : ggLin (p := 3) M.model φ M.yV =
         M.model (Additive.ofMul (φ ⟨y, M.hy⟩)) := by
       rw [GGQTwoModel.yV, ggLin_apply_ofMul]
     rw [h1]
-    exact ggQ2gn_model_mem_span M (φ ⟨y, M.hy⟩) ⟨y, M.hy⟩ hφy
+    exact ggQ2gc_model_mem_span M (φ ⟨y, M.hy⟩) ⟨y, M.hy⟩ hφy
   have hfix1 := (ggQ2_fixed_lin M).1
   have hfix2 := (ggQ2_fixed_lin M).2
   have hxα : ∀ j : {k // k ≠ M.a}, M.root j M.xV = 0 :=
-    ggQ2gn_alpha_xV rfl M.toLin M.a M.xV hfix1
+    ggQ2gc_alpha_xV rfl M.toLin M.a M.xV hfix1
   have hyα : ∀ j : {k // k ≠ M.b}, M.root j M.yV = 0 :=
-    ggQ2gn_alpha_xV rfl M.toLin M.b M.yV hfix2
+    ggQ2gc_alpha_xV rfl M.toLin M.b M.yV hfix2
   have hyne : y ≠ 1 := hnb.1.2.2.1
   have hy0 : M.yV ≠ 0 := by
     intro h
@@ -216,7 +116,7 @@ theorem ggQ2_gammaNbr_holds (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
                 (fun i : {k // k ≠ M.b} => (i : M.ι))) := rfl
       rw [hmap, ← RingHom.map_det]
       exact hdet0
-    have hκzero : κ = 0 := ggQ2gn_kernel_eq_zero _ hdet' κ hκ0
+    have hκzero : κ = 0 := ggQ2gc_kernel_eq_zero _ hdet' κ hκ0
     apply hy0
     have hzero : ∑ j : {k // k ≠ M.b}, κ j • M.coroot j = 0 := by
       rw [hκzero]; simp
@@ -298,10 +198,10 @@ theorem ggQ2_gammaNbr_holds (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
         · exact hgraph hS rfl hI1 hxL hnb M ⟨k, hk, f, hf⟩ hV φ hφ hφyV π μ c w
             hScaled hw hT hπa hsm
         · obtain ⟨i, j, hij⟩ := ggQ2_no_F4_leaf M.coxeter M.isWeyl M.b f
-          exact absurd (ggQ2gn_F4_coxeter M.coxeter M.cartan M.isCartan M.b f
+          exact absurd (ggQ2gc_F4_coxeter M.coxeter M.cartan M.isCartan M.b f
             (Or.inl hf) i j) hij
         · obtain ⟨i, j, hij⟩ := ggQ2_no_F4_leaf M.coxeter M.isWeyl M.b f
-          exact absurd (ggQ2gn_F4_coxeter M.coxeter M.cartan M.isCartan M.b f
+          exact absurd (ggQ2gc_F4_coxeter M.coxeter M.cartan M.isCartan M.b f
             (Or.inr hf) i j) hij
 
 end CFSG.StandardType

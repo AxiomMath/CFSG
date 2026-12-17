@@ -6,6 +6,7 @@ import CFSG.RankThree.GF2n.Tim81.Sec6.KWModule
 import CFSG.RankThree.GF2n.Tim81.Sec5.SigmaData
 import CFSG.RankThree.GF2n.Tim81.Sec6.S61
 public import CFSG.RankThree.GF2n.Tim81.Sec6.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -62,8 +63,8 @@ theorem Sec6Hyp.mem_xOf_of_mem_Pc_sup_xOf (hS : Sec6Hyp M V) {g : G}
     · obtain ⟨p, hp, hpz⟩ := hS.res.i5a M V hS.sec5 (hOf M V g) g z hSg hz hzV
       rw [hpz]
       exact conjSubgroup_le_of_le_of_mem le_sup_right (Subgroup.mem_sup_left hp)
-  obtain ⟨y, hy, a, ha, rfl⟩ := exists_mul_of_mem_sup (V := Pc M V)
-    (U := conjSubgroup g V) ((hS.sec5.le_M_of_mem_sigmaSet hA).1.trans h.toHyp.le_normalizer_Pc)
+  obtain ⟨y, hy, a, ha, rfl⟩ := exists_mul_of_sup (N := Pc M V)
+    (H := conjSubgroup g V) ((hS.sec5.le_M_of_mem_sigmaSet hA).1.trans h.toHyp.le_normalizer_Pc)
     (sup_le le_sup_left hWPA hbPW)
   by_cases ha1 : a = 1
   · subst a

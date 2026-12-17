@@ -30,25 +30,11 @@ private theorem ggNbrLSideRSExcU4_formQ_toRat (τ : Tag) (x y : Fin τ.rank → 
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   ring
 
-private theorem ggNbrLSideRSExcU4_posDef_symmetrizedCartan_int (τ : Tag) :
-    τ.symmetrizedCartan.PosDef := by
-  classical
-  rw [Matrix.posDef_iff_dotProduct_mulVec]
-  refine ⟨?_, fun x hx => ?_⟩
-  · ext i j
-    simp only [Matrix.conjTranspose_apply, star_trivial]
-    exact (symmetrizedCartan_symm τ i j).symm
-  · have hpos := iform_self_pos hx
-    have e : dotProduct (star x) (Matrix.mulVec τ.symmetrizedCartan x) = iform x x := by
-      simp only [dotProduct, Matrix.mulVec, star_trivial, iform, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
-    rwa [e]
-
 private theorem ggNbrLSideRSExcU4_formQ_pos (τ : Tag)
     {x : Fin τ.rank → ℚ} (hx : x ≠ 0) :
     0 < ggNbrLSideRSExcU4_formQ τ x x := by
   have hPD := TauCeti.Matrix.posDef_map_intCast
-    (ggNbrLSideRSExcU4_posDef_symmetrizedCartan_int τ)
+    (HardMathSupport.C14IdxDet.posDef_symmetrizedCartan_int τ)
   have h := hPD.dotProduct_mulVec_pos hx
   simpa [ggNbrLSideRSExcU4_formQ, Matrix.toBilin'_apply', star_trivial] using h
 

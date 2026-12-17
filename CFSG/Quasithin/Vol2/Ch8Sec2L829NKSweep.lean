@@ -8,6 +8,7 @@ public import CFSG.HardMathSupport.Timmesfeld.FieldBonus.Classify
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF146Case2aB
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS4L3
 public import CFSG.Quasithin.Background.E2TwoNoNStmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -42,7 +43,7 @@ theorem nk_uout_of_borel {Q : Type} [Group Q] {Ks MKs : Subgroup Q} (hB : E2.IsB
   have e : MKs.subgroupOf Ks = Subgroup.normalizer ((S.subgroupOf Ks : Subgroup ↥Ks) : Set ↥Ks) := by
     ext b
     rw [hMKs, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
-      mem_normalizer_subgroupOf_cs5 hS.1 b]
+      kg7One_mem_normalizer_iff hS.1 b]
     exact ⟨fun h => h.2, fun h => ⟨b.2, h⟩⟩
   rw [e]
   exact hleaf _ hS'
@@ -93,7 +94,7 @@ theorem nk_star_sylow {G : Type} [Group G] [Finite G] {H T M K : Subgroup G}
     (hT : IsSylowTwoOf T H) (hKc : K ∈ cComp H) :
     IsSylowTwoOf (E2.star M H (T ⊓ K)) (E2.star M H K) :=
   CFSG.Quasithin.F146Field.Case2a.isSylowTwoOf_star (le_of_mem_cComp hKc)
-    (CFSG.Quasithin.A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hKc) hT)
+    (L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hKc) hT)
 
 theorem sweep_noKantor (hL : NKLeaves)
     {G : Type} [Group G] [Finite G] {H T M K : Subgroup G}

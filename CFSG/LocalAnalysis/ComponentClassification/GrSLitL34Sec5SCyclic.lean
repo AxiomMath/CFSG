@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SFixed
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Inputs217
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -54,7 +56,7 @@ theorem l34CyclicPumpUpExclusion_of_catalog (hcat : L34CyclicProperFixedCatalog)
   have := hsimple
   have hbtop : centralizer ({b} : Set G) ≠ ⊤ := by
     intro htop
-    have hZ := CatLeaf.center_eq_bot_of_simple hna
+    have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
     have hbZ : b ∈ center G :=
       mem_center_iff.mpr fun g => mem_centralizer_singleton_iff.mp (htop ▸ mem_top g)
     rw [hZ, mem_bot] at hbZ
@@ -71,8 +73,8 @@ theorem l34CyclicPumpUpExclusion_of_catalog (hcat : L34CyclicProperFixedCatalog)
     rw [← pRank_fusionZStar_congr eO]
     exact hrank
   exact hex G hG a b M T ha hb hab hMb hMp hMa hTM hTp hlt htype hrank
-    (hcat _ hMq (HeK.isPGroup_center_quotient M) hcatQ σ hσ P hPF hP hPne
-      (LieType.CurtisTits.lieModel_of_mulEquiv eZ htype) hrankP)
+    (hcat _ hMq (FooteLit.isPGroup_center_quotient_pPrimeCore M) hcatQ σ hσ P hPF hP hPne
+      (Blueprint.LieModel.of_mulEquiv eZ htype) hrankP)
 
 theorem gsWeakMaximalComponent_of_cyclicExclusion (hS : SchreierFor Blueprint.Catalog)
     (hCT : L34ProperFixedCenterTrivial) (hPFS : L34ProperFixedSimpleRank)
@@ -82,7 +84,7 @@ theorem gsWeakMaximalComponent_of_cyclicExclusion (hS : SchreierFor Blueprint.Ca
     (htype : IsL34Type (K ⧸ Open.fusionZStar K)) : GSWeakMaximalComponent K := by
   obtain ⟨hsimple, hna, hK, -, -, -, hHe, -⟩ := id hG
   have := hsimple
-  have hZ := CatLeaf.center_eq_bot_of_simple hna
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   refine ⟨⟨b, hb, hKb, hKp⟩, fun M hM => ?_⟩
   induction hM with
   | refl => exact ⟨MulEquiv.refl _⟩
@@ -96,12 +98,12 @@ theorem gsWeakMaximalComponent_of_cyclicExclusion (hS : SchreierFor Blueprint.Ca
       rw [h1, orderOf_one] at h2
       omega
     have htypeL : IsL34Type (L' ⧸ Open.fusionZStar L') :=
-      LieType.CurtisTits.lieModel_of_mulEquiv e₁ htype
+      Blueprint.LieModel.of_mulEquiv e₁ htype
     rcases gsWeakCorr_type_dichotomy hS hK hC hb'Z with he | ⟨hMa, hTM, hTp, hlt, ⟨e⟩⟩
     · obtain ⟨e₂⟩ := he
       exact ⟨e₁.trans e₂⟩
     · exfalso
-      have htypeT := LieType.CurtisTits.lieModel_of_mulEquiv e htypeL
+      have htypeT := Blueprint.LieModel.of_mulEquiv e htypeL
       by_cases hr : pRank 2 ↥(Open.fusionZStar ↥(gsFixedLayer L' b')) ≤ 1
       · exact hEx G hG a' b' M' _ hC.1 hC.2.1 hC.2.2.1 hC.2.2.2.2.2.1 hC.2.2.2.2.2.2.1 hMa hTM hTp
           hlt htypeT hr

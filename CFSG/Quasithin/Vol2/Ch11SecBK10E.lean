@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBK10D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem not_isCoprimePrimeAut_of_pair {J S D : Subgroup G} {t : G} (hS2 : IsPGro
     (hcM : c ∈ Subgroup.normalizer ((J.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G))
     (hcD : ∀ d ∈ D, c * d * c⁻¹ = d) : ¬ IsCoprimePrimeAut (rhoX J ⟨c, hc⟩) := by
   set M := J.map (MulAut.conj t).toMonoidHom with hMdef
-  have hmemM : ∀ x, x ∈ M ↔ t⁻¹ * x * t ∈ J := fun x => mem_map_conj_iff
+  have hmemM : ∀ x, x ∈ M ↔ t⁻¹ * x * t ∈ J := fun x => burnsideJ27_mem_map_conj
   have hnorm : ∀ {n : G}, n ∈ Subgroup.normalizer (J : Set G) → ∀ x, x ∈ J ↔ n * x * n⁻¹ ∈ J :=
     fun hn x => Subgroup.mem_normalizer_iff.mp hn x
   have htt : t * t ∈ Subgroup.normalizer (J : Set G) := by

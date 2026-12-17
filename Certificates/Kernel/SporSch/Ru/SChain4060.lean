@@ -28,7 +28,6 @@ theorem baseOK : allN 2 (fun t => Nat.beq (ruBaseArr 4060 ruS4060ChainBase)[t]!
 theorem perm : allN 6 (fun j => permOK 4060 12 (mask 12) (4060 * 12) (RuS4.S j) (RuS4.SI j)) =
     true := by quickRfl
 
-theorem cnt0 : Nat.beq (rcnt (RuS4.LR 0)) 2048 = true := by quickRfl
 theorem cnt1 : Nat.beq (rcnt (RuS4.LR 1)) 8 = true := by quickRfl
 
 end CertificateChecks.KernelSporSch.RuS4M

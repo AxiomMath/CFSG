@@ -35,7 +35,7 @@ theorem reach_of_spread {γ : localGroup D z} (hγ : γ ∈ localSet D z)
     rw [← map_mul, show y * y = 1 from Subtype.ext (hD.mul_self_eq_one hy.1), map_one]
   rcases spread hργ (ρ y) hyy with h | ⟨t, ht, hyt⟩
   · have h1 : Commute y c := hcomm y c hy hc (by rw [hρc]; exact h)
-    exact reach_of_commute hc.1 hy.1 (commute_coe_iff.mpr h1.symm)
+    exact reach_of_commute hc.1 hy.1 (commute_coe_iff_of_subgroup.mpr h1.symm)
   · obtain ⟨k, rfl⟩ := hρ t
     have hkc : k * c * k⁻¹ = c := hinj _ _ (conj_mem_localSet hN k hc) hc (by
       rw [map_mul, map_mul, map_inv, hρc, ht, mul_inv_cancel_right])
@@ -46,7 +46,7 @@ theorem reach_of_spread {γ : localGroup D z} (hγ : γ ∈ localSet D z)
       rw [map_mul, map_mul, map_inv]
       exact hyt)
     exact reach_trans h1 (reach_of_commute (conj_mem_localSet hN k hγ).1 hy.1
-      (commute_coe_iff.mpr h3).symm)
+      (commute_coe_iff_of_subgroup.mpr h3).symm)
 
 include hN hρ hinj hc hρc in
 theorem exists_gamma {a : G} (haz : Commute a z) (φ : MulAut (localGroup D z))
@@ -71,7 +71,7 @@ theorem exists_gamma {a : G} (haz : Commute a z) (φ : MulAut (localGroup D z))
     calc a * ((k * c * k⁻¹ : localGroup D z) : G)
         = a * ((k * c * k⁻¹ : localGroup D z) : G) * a⁻¹ * a := by group
       _ = ((k * c * k⁻¹ : localGroup D z) : G) * a := by rw [h1]
-  · have h1 : Commute (ρ c) (ρ (k * c * k⁻¹)) := (commute_coe_iff.mp h).map ρ
+  · have h1 : Commute (ρ c) (ρ (k * c * k⁻¹)) := (commute_coe_iff_of_subgroup.mp h).map ρ
     rw [hρc, hργ] at h1
     exact not_commute_c0 hγA h1.eq.symm
 

@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.Misc.Sp6
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneOqData
 public import Mathlib.Algebra.GroupWithZero.Nat
 public import Mathlib.Algebra.NeZero
+import CFSG.Shared.Mathlib.Algebra.GroupWithZero.Nat_3
 
 public section
 
@@ -12,27 +13,11 @@ namespace CFSG.KC.Misc.Sp6.Snd
 open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.Misc CFSG.KC.Misc.O62 CFSG.KC.Misc.Sp6
 open CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOne
 
-theorem andB_eq_true {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> simp [andB]
-
-theorem orB_eq_true {a b : Bool} : orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> cases b <;> simp [orB]
-
-theorem notB_eq_true {a : Bool} : notB a = true ↔ a = false := by
-  cases a <;> simp [notB]
-
-theorem impB_eq_true {a b : Bool} : impB a b = true ↔ (a = true → b = true) := by
-  cases a <;> cases b <;> simp [impB]
-
-theorem letB_eq (y : ℕ) (k : ℕ → Bool) : letB y k = k y := by cases y <;> rfl
-
-theorem letN_eq (y : ℕ) (k : ℕ → ℕ) : letN y k = k y := by cases y <;> rfl
-
 theorem allN_eq_true {m : ℕ} {f : ℕ → Bool} : allN m f = true ↔ ∀ i < m, f i = true := by
   induction m with
   | zero => simp [show allN 0 f = true from rfl]
   | succ m ih =>
-    rw [show allN (m + 1) f = andB (f m) (allN m f) from rfl, andB_eq_true, ih]
+    rw [show allN (m + 1) f = andB (f m) (allN m f) from rfl, KS.SlpPc.slw_and, ih]
     constructor
     · rintro ⟨h1, h2⟩ i hi
       by_cases hlt : i < m
@@ -46,7 +31,7 @@ theorem anyN_eq_true {m : ℕ} {f : ℕ → Bool} : anyN m f = true ↔ ∃ i < 
   induction m with
   | zero => simp [show anyN 0 f = false from rfl]
   | succ m ih =>
-    rw [show anyN (m + 1) f = orB (f m) (anyN m f) from rfl, orB_eq_true, ih]
+    rw [show anyN (m + 1) f = orB (f m) (anyN m f) from rfl, KS.SlpPc.slw_or, ih]
     constructor
     · rintro (h | ⟨i, hi, h⟩)
       · exact ⟨m, by omega, h⟩
@@ -61,21 +46,7 @@ theorem allL_eq_true {l : List ℕ} {f : ℕ → Bool} : allL l f = true ↔ ∀
   induction l with
   | nil => simp [show allL [] f = true from rfl]
   | cons x t ih =>
-    rw [show allL (x :: t) f = andB (f x) (allL t f) from rfl, andB_eq_true, ih]
-    constructor
-    · rintro ⟨h1, h2⟩ y hy
-      rcases List.mem_cons.mp hy with rfl | hy
-      · exact h1
-      · exact h2 y hy
-    · intro h
-      exact ⟨h x (by simp), fun y hy => h y (by simp [hy])⟩
-
-theorem allLL_eq_true {L : List (List ℕ)} {f : List ℕ → Bool} :
-    allLL L f = true ↔ ∀ x ∈ L, f x = true := by
-  induction L with
-  | nil => simp [show allLL [] f = true from rfl]
-  | cons x t ih =>
-    rw [show allLL (x :: t) f = andB (f x) (allLL t f) from rfl, andB_eq_true, ih]
+    rw [show allL (x :: t) f = andB (f x) (allL t f) from rfl, KS.SlpPc.slw_and, ih]
     constructor
     · rintro ⟨h1, h2⟩ y hy
       rcases List.mem_cons.mp hy with rfl | hy
@@ -100,7 +71,7 @@ theorem memN_eq_true {x : ℕ} {l : List ℕ} : memN x l = true ↔ x ∈ l := b
     | cons z t ih =>
       show orB (Nat.beq x z) (List.rec (motive := fun _ => Bool) false
         (fun z _ ih => orB (Nat.beq x z) ih) t) = true ↔ _
-      rw [orB_eq_true, ih]
+      rw [KS.SlpPc.slw_or, ih]
       constructor
       · rintro (h | h)
         · exact List.mem_cons.mpr (Or.inl (Nat.eq_of_beq_eq_true h))
@@ -109,7 +80,7 @@ theorem memN_eq_true {x : ℕ} {l : List ℕ} : memN x l = true ↔ x ∈ l := b
         rcases List.mem_cons.mp h with h | h
         · exact Or.inl (by simp [h])
         · exact Or.inr h
-  rw [memN, letB_eq]
+  rw [memN, E6Std.letB_eq']
   exact key l
 
 theorem eqLN_eq_true {a b : List ℕ} : eqLN a b = true ↔ a = b := by
@@ -123,7 +94,7 @@ theorem eqLN_eq_true {a b : List ℕ} : eqLN a b = true ↔ a = b := by
     | nil => exact ⟨fun h => (Bool.false_ne_true h).elim, fun h => absurd h (by simp)⟩
     | cons y s =>
       show andB (Nat.beq x y) (eqLN t s) = true ↔ x :: t = y :: s
-      rw [andB_eq_true, ih]
+      rw [KS.SlpPc.slw_and, ih]
       constructor
       · rintro ⟨h1, h2⟩
         have hxy : x = y := Nat.eq_of_beq_eq_true h1
@@ -172,17 +143,12 @@ theorem hasB_eq (M i : ℕ) : hasB M i = M.testBit i := by
   · simp only [↓reduceIte, Nat.blt_eq]
     exact Nat.two_pow_pos i
 
-theorem bitK_eq (x k : ℕ) : bitK x k = if x.testBit k then 1 else 0 := by
-  show x >>> k &&& 1 = _
-  rw [Nat.shiftRight_eq_div_pow, Nat.and_one_is_mod, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (x / 2 ^ k) with h | h <;> simp [h]
-
 theorem popN_eq (M n : ℕ) : popN M n = ((List.range n).filter fun i => M.testBit i).length := by
   induction n with
   | zero => rfl
   | succ n ih =>
     show popN M n + bitK M n = _
-    rw [ih, bitK_eq, List.range_succ, List.filter_append, List.length_append]
+    rw [ih, O62.bitK_eq, List.range_succ, List.filter_append, List.length_append]
     by_cases h : M.testBit n <;> simp [h]
 
 theorem land_mask_eq_zero_iff {A C : ℕ} (hA : A < 2 ^ 128) :
@@ -220,7 +186,7 @@ theorem land_mask_eq_zero_iff {A C : ℕ} (hA : A < 2 ^ 128) :
 
 theorem tupOK_iff {l : List ℕ} : tupOK l = true ↔ IsTup l := by
   show andB (Nat.beq (lenN l) 6) (allL l fun x => Nat.blt x 64) = true ↔ IsTup l
-  rw [andB_eq_true, lenN_eq, allL_eq_true]
+  rw [KS.SlpPc.slw_and, lenN_eq, allL_eq_true]
   simp [IsTup]
 
 theorem codeL_eq_codeT (l : List ℕ) : codeL l = codeT l := by

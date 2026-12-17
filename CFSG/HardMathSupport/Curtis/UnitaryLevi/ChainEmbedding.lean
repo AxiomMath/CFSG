@@ -6,6 +6,8 @@ public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.RingTheory.Henselian
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.SimpleRing.Principal
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -83,16 +85,6 @@ theorem finrank_perpQuot_eq [FiniteDimensional K V] (hσ : Function.Surjective �
     (Submodule.comapSubtypeEquivOfLe hP).finrank_eq
   have h3 := finrank_orthogonalBilin_eq hσ hB P
   omega
-
-theorem coe_inv_apply_apply (g : LinearMap.GeneralLinearGroup K V) (v : V) :
-    ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) ((g : Module.End K V) v) = v := by
-  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
-  rfl
-
-theorem coe_apply_inv_apply (g : LinearMap.GeneralLinearGroup K V) (v : V) :
-    (g : Module.End K V) (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) v) = v := by
-  rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel]
-  rfl
 
 @[expose] def isoStab (B : V →ₛₗ[σ] V →ₗ[K] K) (P : Submodule K V) :
     Subgroup (LinearMap.GeneralLinearGroup K V) where
@@ -194,7 +186,7 @@ structure ChainStabData (B : V →ₛₗ[σ] V →ₗ[K] K) (s : ℕ) (W : ℕ �
 theorem scalar_unique {g : Module.End K V} {X Y : Submodule K V} (hlt : Y < X) {c c' : K}
     (hc : ∀ v ∈ X, g v - c • v ∈ Y) (hc' : ∀ v ∈ X, g v - c' • v ∈ Y) : c = c' := by
   by_contra hne
-  obtain ⟨v, hvX, hvY⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨v, hvX, hvY⟩ := exists_mem_notMem_of_lt hlt
   have h1 : (c' - c) • v ∈ Y := by
     have := Y.sub_mem (hc v hvX) (hc' v hvX)
     rwa [sub_sub_sub_cancel_left, ← sub_smul] at this

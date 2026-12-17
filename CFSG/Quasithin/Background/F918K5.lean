@@ -73,18 +73,11 @@ private theorem isShapeGroup_of_isPSL_two_seven {X : Type} [Group X]
     MulEquiv.ofBijective _ CFSG.LocalAnalysis.ComponentInitial.bijective_toGL_three_zmod_two
   exact Or.inr (Or.inr ⟨(((e'.trans f₁).trans e₄.symm).trans e₃.symm)⟩)
 
-private theorem exists_mul_ne_of_isSimpleGroup_of_not_prime {X : Type} [Group X]
-    (hs : IsSimpleGroup X) (hp : ¬ (Nat.card X).Prime) : ∃ a b : X, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  let _ : CommGroup X := { ‹Group X› with mul_comm := fun a b => hc a b }
-  exact hp IsSimpleGroup.prime_card
-
 private theorem not_prime_ordA_one {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p) :
     ¬ (ordA 1 p).Prime := by
   intro hN
   have hodd : Odd p := hp.odd_of_ne_two (by omega)
-  have h2 := H13.VolI.two_mul_ordA_one_of_odd hodd
+  have h2 := ComponentClassification.CatFactsL4U4.two_mul_ordA_one hodd
   have hdvd : p ∣ ordA 1 p := by
     rcases (Nat.Prime.dvd_mul hp).mp (⟨p ^ 2 - 1, h2⟩ : p ∣ 2 * ordA 1 p) with h | h
     · have := Nat.le_of_dvd (by norm_num) h

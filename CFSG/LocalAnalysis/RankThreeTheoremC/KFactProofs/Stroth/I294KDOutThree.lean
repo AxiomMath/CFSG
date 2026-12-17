@@ -18,6 +18,7 @@ public import CFSG.RankThree.PartOne.S11d.OutExceptional
 public import CFSG.RankThree.PartOne.S11d.OutOrthogonal
 public import CFSG.RankThree.PartOne.S11d.OutSymplectic
 public import CFSG.Sporadic.Schreier.TitsOuter
+import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.OrthOdd
 
 public section
 
@@ -122,15 +123,15 @@ theorem pGoodOut_three_or_of_lieModel (hD4 : D4ThreeRankFour) (hE6 : E6ThreeRank
             have := hcl.1.2.2.1
             omega
           exact nice (outPNice_PSp_ge_three_odd hp hp2 hn3 hcl)
-      · exact nice (outPNice_POmegaOdd_of_ne_two hp hp2 hcl)
+      · exact nice (HardMathSupport.Timmesfeld.Tables.T1b.outPNice_POmegaOdd_all hp hp2 hcl)
       · by_cases hn4 : n = 4
         · subst hn4
           exact Or.inr (Or.inr (hD4 K ℓ f hcl))
         · have hn5 : 5 ≤ n := by
             have := hcl.1.2.2
             omega
-          exact nice (outPNice_POmegaPlus_ge_five_of_ne_two hp hp2 hn5 hcl)
-      · exact nice (outPNice_POmegaMinus_of_ne_two hp hp2 hcl)
+          exact nice (HardMathSupport.Timmesfeld.Tables.T1b.outPNice_POmegaPlus_all_ge_five hp hp2 hn5 hcl)
+      · exact nice (HardMathSupport.Timmesfeld.Tables.T1b.outPNice_POmegaMinus_all hp hp2 hcl)
       all_goals exact hcl.2.elim
     · simp only [chevalleyExceptionalTags, Finset.mem_insert, Finset.mem_singleton] at ht
       rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl

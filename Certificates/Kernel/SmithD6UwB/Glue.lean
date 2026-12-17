@@ -5,6 +5,8 @@ public import Certificates.Kernel.SmithD6Uw.Glue
 public import Certificates.Kernel.SmithD6Kc.Facts
 import all Certificates.Data.SmithD6Uw
 import all Certificates.Kernel.SmithD6UwB.Facts
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 set_option maxRecDepth 100000
 
@@ -66,13 +68,13 @@ theorem memR_of_planeL {s : ℕ} {B P : Array ℕ} (hs : s < 2 ^ 64)
   obtain ⟨-, -, -, hann, hpiv⟩ := planeL_sound h
   have hB : ∀ m < 6, B[m]! < 4096 := fun m hm => by
     refine (hann _ ?_).1
-    rw [getElem!_eq_getD_toList, List.getD_eq_getElem _ _ (by
+    rw [CFSG.KC.LQT.BW.Pf.arr_getN, List.getD_eq_getElem _ _ (by
       rw [(planeL_sound h).2.1]; exact hm)]
     exact List.getElem_mem _
   have hxe : x = xorComb B d := eq_of_dec12_eq hx (xorComb_lt hB d) hdx
   rcases P with ⟨ps⟩
   have hp : ∀ j < 6, ∀ k < 6, B[k]!.testBit (ps.getD j 0) = (k == j) := fun j hj k hk => by
-    rw [getElem!_eq_getD_toList]
+    rw [CFSG.KC.LQT.BW.Pf.arr_getN]
     exact hpiv j hj k hk
   have hc : coefOf ⟨ps⟩ (xorComb B d) = d := by
     apply Nat.eq_of_testBit_eq
@@ -219,7 +221,7 @@ include hW hpb hpp in
 theorem uw7E0_eq : uw7E0 () = JB.bE0 := by
   have hlt := bE0_facts.1
   unfold uw7E0
-  rw [CertificateChecks.SmithD6Stab.find?_range hlt ((e0_pred_iff hW hpb hpp hlt).2 rfl)
+  rw [CFSG.find?_range hlt ((e0_pred_iff hW hpb hpp hlt).2 rfl)
     fun a ha => Bool.eq_false_iff.2 fun h =>
       Nat.ne_of_lt ha ((e0_pred_iff hW hpb hpp (Nat.lt_trans ha hlt)).1 h)]
   rfl
@@ -278,7 +280,7 @@ theorem ubK_model {j : ℕ} (hj : j < 75735) :
     constructor
     · intro h
       obtain ⟨y, hy, hyx⟩ := List.mem_map.1 h
-      rwa [← exC_inj (wtC_lt_mem hy) (Nat.xor_lt_two_pow (by norm_num) hsj) hyx]
+      rwa [← exC_inj (SmithD6Adj.lt_of_mem hy) (Nat.xor_lt_two_pow (by norm_num) hsj) hyx]
     · intro h
       exact List.mem_map_of_mem h
   have hb63 : Nat.beq (Nat.land (Nat.shiftRight (exC s) 63) 1) 1 = (exC s).testBit 63 := by
@@ -338,7 +340,7 @@ theorem uw7BReps_eq {c : ℕ} (hc : c < 3) : (uw7BReps ())[c]! = ubRep (c + 1) :
     have := ubFirst a (by rw [hn64]; exact ha') (by rw [h]; omega)
     rw [h] at this
     omega
-  have hf := CertificateChecks.SmithD6Stab.find?_range
+  have hf := CFSG.find?_range
     (p := fun a => uw7InB JB.bE0 a && uw7BCls JB.bE0 a == c + 1) hlt
     (by simp only [bkey hW hlt, hcls, beq_self_eq_true]) hfirst
   unfold uw7BReps

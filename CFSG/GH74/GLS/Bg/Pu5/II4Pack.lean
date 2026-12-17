@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Lifted.Dict
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,17 +13,6 @@ open CFSG.GH74.GLS.Stage1.Thm2.Recip (innOf)
 section Basic
 
 variable {Q : Type} [Group Q]
-
-theorem ii4_mem_center_of_conj_eq_one {c : Q} (h : MulAut.conj c = 1) : c ∈ Subgroup.center Q := by
-  rw [Subgroup.mem_center_iff]
-  intro x
-  have h1 := congrArg (fun ρ : MulAut Q => ρ x) h
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc x * c = (c * x * c⁻¹) * c := by rw [h1]
-    _ = c * x := by group
-
-theorem ii4_conj_eq_one_iff_mem_center {c : Q} : MulAut.conj c = 1 ↔ c ∈ Subgroup.center Q :=
-  ⟨ii4_mem_center_of_conj_eq_one, conj_eq_one_of_mem_center⟩
 
 theorem ii4_exists_central_ne_one (hO : HatOK Q) : ∃ z ∈ Subgroup.center Q, z ≠ 1 := by
   have hcard : Nat.card (Subgroup.center Q) = 2 := hO.sl2.2

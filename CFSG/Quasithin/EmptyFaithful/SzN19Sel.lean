@@ -5,6 +5,7 @@ public import CFSG.LieType.SteinbergBRSmallAltSylow
 public import CFSG.Quasithin.Background.S1549CIn
 public import CFSG.LieType.SteinbergBROddSylowCore
 public import CFSG.Quasithin.EmptyFaithful.SBd8SmallU33
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -57,7 +58,7 @@ theorem normalizer_inf_le_of_list
       exact (SBd8.trioShape_U33 hG2 hU).1
   intro x hx
   have h1 : (⟨x, hx.2⟩ : ↥X) ∈ Subgroup.normalizer ((S.subgroupOf X : Subgroup ↥X) : Set ↥X) :=
-    (SBd8.mem_normalizer_subgroupOf_iff hS.1 ⟨x, hx.2⟩).mpr hx.1
+    (kg7One_mem_normalizer_iff hS.1 ⟨x, hx.2⟩).mpr hx.1
   rw [hN] at h1
   exact Subgroup.mem_subgroupOf.mp h1
 

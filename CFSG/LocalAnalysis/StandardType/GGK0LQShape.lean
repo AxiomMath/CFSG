@@ -25,15 +25,6 @@ open CFSG.Blueprint.Chevalley
   | (.G2, _) => 12
   | _ => 0
 
-private theorem lk0xlqshape_marks_length (T : GGKacType) :
-    (k0DiagOf T).marks.length = (absTag T).rank + 1 := by
-  cases T <;> rfl
-
-private theorem lk0xlqshape_marks_pos (T : GGKacType)
-    (i : Fin (k0DiagOf T).marks.length) :
-    0 < (k0DiagOf T).marks.getD i.val 0 := by
-  cases T <;> fin_cases i <;> decide
-
 private def lk0xlqshape_iOf (n : ℕ) (c : List ℕ) : ℕ :=
   ((List.range n).filter (fun i => decide (i ∉ c))).headD 0
 
@@ -359,7 +350,7 @@ private theorem lk0xlqshape_gen_inSpan (T : GGKacType) {c : List ℕ}
   by_cases hc0 : 0 ∈ c
   · have hi_pos := lk0xlqshape_iOf_pos T hproper hc0
     have hi_rank : lk0xlqshape_iOf (k0DiagOf T).marks.length c - 1 < (absTag T).rank := by
-      have := lk0xlqshape_marks_length T; omega
+      have := GGK0MarkedKacIface1587.k0Kac_marks_length T; omega
     rw [lk0xlqshape_inSpan_eq_true T hc0]
     refine ⟨?_, ?_⟩
     · rw [lk0xlqshape_vcoord_ext T x hi_rank]
@@ -433,7 +424,7 @@ private theorem lk0xlqshape_inSpan_spec (T : GGKacType) {c : List ℕ}
     obtain ⟨hdiv, heq⟩ := hin'
     have hmi_ne : (((k0DiagOf T).marks.getD
         (lk0xlqshape_iOf (k0DiagOf T).marks.length c) 0 : ℕ) : ℤ) ≠ 0 := by
-      have hp := lk0xlqshape_marks_pos T ⟨lk0xlqshape_iOf (k0DiagOf T).marks.length c,
+      have hp := lk0xlqroots_marks_pos T ⟨lk0xlqshape_iOf (k0DiagOf T).marks.length c,
         lk0xlqshape_iOf_lt T hproper⟩
       exact_mod_cast ne_of_gt hp
     have hn0 : lk0xlqshape_coeff (absTag T) (k0DiagOf T) c v 0 *
@@ -554,6 +545,7 @@ private theorem lk0xlqshape_sign_combination (T : GGKacType) {c : List ℕ}
               rw [hx']
               simp
 
+set_option maxHeartbeats 1000000 in
 private theorem lk0xlqshape_check (T : GGKacType) :
     (∀ zero ∈ (List.range (k0DiagOf T).marks.length).sublists,
       zero.length < (k0DiagOf T).marks.length →

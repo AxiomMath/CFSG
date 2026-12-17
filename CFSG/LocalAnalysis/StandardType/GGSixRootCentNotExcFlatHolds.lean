@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRCSShadowSpRigid
 public import CFSG.LocalAnalysis.StandardType.GGRCSShadowAlt
 public import CFSG.LocalAnalysis.StandardType.GGRCSShadowFi22
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentNotExcOrthAll
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -37,7 +38,7 @@ theorem ggRootCentAutKNotExcFlatInput_holds : GGRootCentAutKNotExcFlatInput := b
     have h2 := hch.2.2.2.2.1
     rw [h, orderOf_one] at h2
     exact absurd h2 (by norm_num)
-  have hNtop := ggStepTwo_centralizer_ne_top hctx.1.2.1 hr1
+  have hNtop := centralizer_ne_top hctx.1.2.1 hr1
   have hKP : KProper InCatalog G := hctx.1.2.2.1
   have hcat := ggRCS_inCatalog_center_quot hKP hNtop _ hK
   have hker : (QuotientGroup.mk'

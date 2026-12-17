@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Outer
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7Sp4b
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public noncomputable section
 
@@ -76,7 +78,7 @@ theorem eq_of_mul_J₁ {X Y : Matrix (Fin 2) (Fin 2) K} (h : X * J₁ = Y * J₁
   exact h'
 
 theorem transpose_mul_J₁_mul_eq (k : Matrix (Fin 2) (Fin 2) K) : kᵀ * J₁ * k = k.det • J₁ :=
-  transpose_mul_J₁_mul k
+  transpose_mul_gram_two_mul k
 
 theorem transpose_mul_self_of_comm {k : Matrix (Fin 2) (Fin 2) K} (hk : k.det = 1)
     (h : k * J₁ = J₁ * k) : kᵀ * k = 1 := by
@@ -191,10 +193,6 @@ theorem phiD_of_anti (h2 : (2 : K) ≠ 0) (z : Gauss K) {k : Matrix (Fin 2) (Fin
     (hk : k.det ≠ 0) (h : k * J₁ = -(J₁ * k)) : phiD z k = gaussEmb z * k := by
   rw [phiD, ite_eq_right (not_comm_of_anti h2 hk h)]
 
-theorem gaussEmb_transpose_mul_self' (z : Gauss K) :
-    (gaussEmb z)ᵀ * gaussEmb z = QuadraticAlgebra.norm z • (1 : Matrix (Fin 2) (Fin 2) K) :=
-  gaussEmb_transpose_mul_self z
-
 theorem phiD_orth (h2 : (2 : K) ≠ 0) {z : Gauss K} (hz : QuadraticAlgebra.norm z = -1)
     {k : Matrix.SpecialLinearGroup (Fin 2) K} (hk : k ∈ G1 K) :
     (phiD z (k : Matrix (Fin 2) (Fin 2) K))ᵀ * phiD z (k : Matrix (Fin 2) (Fin 2) K) = 1 := by
@@ -202,7 +200,7 @@ theorem phiD_orth (h2 : (2 : K) ≠ 0) {z : Gauss K} (hz : QuadraticAlgebra.norm
   · rw [phiD_of_comm z h]
     exact transpose_mul_self_of_comm k.2 h
   · rw [phiD_of_anti h2 z (det_ne_zero_of_SL k) h, transpose_mul, Matrix.mul_assoc,
-      ← Matrix.mul_assoc _ (gaussEmb z), gaussEmb_transpose_mul_self', hz, Matrix.smul_mul,
+      ← Matrix.mul_assoc _ (gaussEmb z), gaussEmb_transpose_mul_self, hz, Matrix.smul_mul,
       Matrix.one_mul, Matrix.mul_smul, transpose_mul_self_of_anti k.2 h, smul_neg, neg_smul,
       one_smul, neg_neg]
 
@@ -412,7 +410,7 @@ theorem exists_D0 [Finite K] (hodd : Odd (Nat.card K))
     ∃ T : Sylow 2 (Lsub K), ∃ D : Subgroup (StatedProj (StatedSp 2 K)),
       D ≤ centralizer {u2 K} ⊓ centralizer (Lsub K : Set (StatedProj (StatedSp 2 K))) ∧
       Nonempty (↥D ≃* ↥(T : Subgroup (Lsub K))) := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hdvd : 2 ∣ Nat.card (Lsub K) := by
     have := orderOf_dvd_natCard (⟨w0 K, w0_mem_Lsub⟩ : Lsub K)
     rwa [Subgroup.orderOf_mk, orderOf_w0] at this
@@ -420,7 +418,7 @@ theorem exists_D0 [Finite K] (hodd : Odd (Nat.card K))
     (fun z hz => by
       obtain ⟨l, hl, hlz⟩ := exists_conj_w0 hpp z.2 (by rw [Subgroup.orderOf_coe, hz])
       exact ⟨⟨l, hl⟩, Subtype.ext hlz⟩)
-  obtain ⟨a, b, hab⟩ := exists_sq_add_sq_eq h2 (-1)
+  obtain ⟨a, b, hab⟩ := GH74.GLS.Stage2.Final.ModelBlock.exists_sq_add_sq h2 (-1)
   have hz : QuadraticAlgebra.norm (⟨a, b⟩ : Gauss K) = -1 := by
     rw [QuadraticAlgebra.norm_def]
     change a * a + 0 * a * b - (-1) * b * b = -1
@@ -455,7 +453,7 @@ theorem cfSp4D : GSThmB.CFSp4D := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, -, K, _, _, hK, ⟨e⟩⟩ := CFSG.GH74.Generic.lieModel_psp_data hY
   have hodd := odd_card_of_card_eq hp hp2 hK
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hpp : CFSG.GorensteinWalter.IsOddPrimePower (Nat.card K) :=
     ⟨p, f, hp, hp.odd_of_ne_two hp2, hf, hK⟩
   obtain ⟨φ, hφ⟩ := exists_model_conj hodd (u := e t) (by rw [MulEquiv.orderOf_eq, ht])
@@ -463,7 +461,7 @@ theorem cfSp4D : GSThmB.CFSp4D := by
   have hψt : ψ t = u1 K ∨ ψ t = u2 K := hφ
   have hM' := isPComponent_map_subgroupOf 2 ψ hMt hM
   have hMX' := Subgroup.map_mono (f := ψ.toMonoidHom) hMt
-  rw [map_centralizer_singleton] at hM' hMX'
+  rw [map_centralizer_singleton_eq] at hM' hMX'
   rcases hψt with h | h <;> rw [h] at hM' hMX'
   · exact absurd hZ (center_ne_bot_of_map ψ (center_ne_bot_of_u1 h2
       (pComponent_centralizer_u1 hodd hMX' hM').1))

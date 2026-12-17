@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB45MatIndM23Gen
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -22,9 +23,10 @@ theorem lin_c34
 theorem wmap_c34 :
     ∀ w : List Bool, wmap (fun b => lin 34 (c34 b)) w = Matrix.toLin' (rep34 (wordG m22a m22b w))
   | [] => by
-    rw [wmap, wordG, map_one, Matrix.toLin'_one]
+    rw [wmap, wordG, map_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
   | b :: w => by
-    rw [wmap, wmap_c34 w, lin_c34, wordG, map_mul, Matrix.toLin'_mul]
+    rw [wmap, wmap_c34 w, lin_c34, wordG, map_mul, Matrix.toLin'_apply', Matrix.toLin'_apply',
+      Matrix.toLin'_apply', Matrix.mulVecLin_mul]
 
 theorem lin_amalMat
     (w : ℕ) :
@@ -47,7 +49,7 @@ theorem hasArr_iota22_w22b (w : ℕ) :
 theorem amal_rel :
     m23g false * iota22 (w22b amalHP1) = iota22 (w22b amalH1) * m23g false ∧
       m23g false * iota22 (w22b amalHP2) = iota22 (w22b amalH2) * m23g false := by
-  have h := amal34_checks
+  have h := Certificates.certificate260434
   rw [amalOK, Bool.and_eq_true] at h
   have hrel := h.1
   rw [amalRelOK] at hrel
@@ -69,7 +71,7 @@ theorem amal_homZero :
     homZeroOK 34 (fun z => if z then amalMat c34 amalHP2 else amalMat c34 amalHP1)
       (fun z => if z then amalMat c34 amalH2 else amalMat c34 amalH1) amalU (amalGW.map decW)
       amalMasks (amalP1.map decW) (amalP2.map decW) amalL1 amalL2 = true := by
-  have h := amal34_checks
+  have h := Certificates.certificate260434
   rw [amalOK, Bool.and_eq_true] at h
   have hc : (fun z : Bool => if z then packCols (tab34 m22b) else packCols (tab34 m22a)) = c34 := by
     funext z
@@ -120,7 +122,7 @@ theorem m23_not34 {X : Type} [AddCommGroup X] [Module (ZMod 2) X] [Finite X]
       rw [matrixBaseChange_apply, RingHom.coe_id, Matrix.map_id] at h1
       change ((e.symm (Matrix.toLin' (rep34 g) v) : Y.toSubmodule) : X) =
         ρ (iota22 g) ((e.symm v : Y.toSubmodule) : X)
-      rw [Matrix.toLin'_apply, h1]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, h1]
       rfl
     let S : Vec 34 →ₗ[ZMod 2] Vec 34 :=
       E.symm.toLinearMap ∘ₗ ρ (m23g false) ∘ₗ E.toLinearMap

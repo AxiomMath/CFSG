@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotPositionB
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
 
 public section
 
@@ -314,7 +315,7 @@ theorem exists_conj_of_leviAutOfAut_wRadical_one {M : Subgroup (StatedSp (1 + 3)
       siegPair_one_three_mem_wRadical
     obtain ⟨qq, hqq⟩ : ∃ qq : (wRadical K (1 : Fin (1 + 3)) 2 ⊔ M : Subgroup (StatedSp (1 + 3) K)),
         (qq : StatedSp (1 + 3) K) = siegPair K (1 : Fin (1 + 3)) 3 1 :=
-      ⟨⟨_, mem_sup_left hq₀Q⟩, rfl⟩
+      ⟨⟨_, Subgroup.mem_sup_left hq₀Q⟩, rfl⟩
     obtain ⟨X, hX⟩ : ∃ X : StatedSp (1 + 3) K, X = (β qq : StatedSp (1 + 3) K) := ⟨_, rfl⟩
     have hXQ : X ∈ wRadical K (1 : Fin (1 + 3)) 2 := by
       rw [hX]

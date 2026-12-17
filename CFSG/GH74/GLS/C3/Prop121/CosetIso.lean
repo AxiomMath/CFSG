@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -12,11 +14,6 @@ namespace CosetIso
 
 variable {G : Type} [Group G]
 
-theorem card_alt (m : ℕ) (hm : 2 ≤ m) :
-    Nat.card (alternatingGroup (Fin m)) = m.factorial / 2 := by
-  have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.2 hm
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-
 theorem exists_stab_iso {n : ℕ} (hn : 5 ≤ n) {K L : Subgroup G} (hKL : K ≤ L)
     (lam : ↥L ≃* alternatingGroup (Fin (n + 1))) (eK : ↥K ≃* alternatingGroup (Fin n))
     (hperf : commutator ↥L = ⊤) :
@@ -25,9 +22,9 @@ theorem exists_stab_iso {n : ℕ} (hn : 5 ≤ n) {K L : Subgroup G} (hKL : K ≤
         ((lam' l : alternatingGroup (Fin (n + 1))) : Perm (Fin (n + 1))) 0 = 0 := by
   classical
   have hL : Nat.card L = (n + 1).factorial / 2 := by
-    rw [Nat.card_congr lam.toEquiv, card_alt _ (by omega)]
+    rw [Nat.card_congr lam.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt _ (by omega)]
   have hK : Nat.card K = n.factorial / 2 := by
-    rw [Nat.card_congr eK.toEquiv, card_alt _ (by omega)]
+    rw [Nat.card_congr eK.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt _ (by omega)]
   set K' : Subgroup ↥L := K.subgroupOf L with hK'def
   have hK'card : Nat.card ↥K' = Nat.card ↥K :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKL).toEquiv
@@ -117,13 +114,13 @@ theorem isThreeCycle_of_fixed {σ : Perm (Fin 6)} (h3 : σ ^ 3 = 1) (h1 : σ ≠
     rcases (Nat.dvd_prime Nat.prime_three).1 hd with h | h
     · omega
     · exact h
-  have hsupp : σ.support.card ≤ 5 := by
-    have h2 : σ.support ⊆ Finset.univ.erase 0 := by
+  have hsupp : σ.supportFinset.card ≤ 5 := by
+    have h2 : σ.supportFinset ⊆ Finset.univ.erase 0 := by
       intro x hx
       simp only [Finset.mem_erase, Finset.mem_univ, and_true]
       rintro rfl
-      exact (Equiv.Perm.mem_support.1 hx) hp
-    calc σ.support.card ≤ (Finset.univ.erase (0 : Fin 6)).card := Finset.card_le_card h2
+      exact (Equiv.Perm.mem_supportFinset_iff.1 hx) hp
+    calc σ.supportFinset.card ≤ (Finset.univ.erase (0 : Fin 6)).card := Finset.card_le_card h2
       _ = 5 := by simp
   have hne : σ.cycleType ≠ 0 := fun h => h1 (Equiv.Perm.cycleType_eq_zero.1 h)
   have hsum := Equiv.Perm.sum_cycleType σ

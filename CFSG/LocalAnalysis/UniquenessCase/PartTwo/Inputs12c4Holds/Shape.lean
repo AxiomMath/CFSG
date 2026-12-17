@@ -35,7 +35,7 @@ private theorem isG2Der_of_isG2Cover
   have hLieK : CFSG.Blueprint.LieModel (X ⧸ Subgroup.center X) .G2 0 2 f :=
     (CFSG.Blueprint.LieModel.chevalleyExceptional_iff (by decide)).2 ⟨rfl, h⟩
   have hLieX : CFSG.Blueprint.LieModel X .G2 0 2 f :=
-    CFSG.Blueprint.LieModel.of_quotient_center hZ hLieK
+    GH74.E2.lieModel_of_center_bot hZ hLieK
   exact ⟨f, Or.inr ⟨hf, hLieX⟩⟩
 
 private theorem isG2Der_one_of_isPSU331
@@ -45,7 +45,7 @@ private theorem isG2Der_one_of_isPSU331
   have hLieK : CFSG.Blueprint.LieModel (X ⧸ Subgroup.center X) .PSU 3 3 1 :=
     (CFSG.Blueprint.LieModel.classical_iff (by decide)).2 h
   have hZ := CFSG.LieType.Multipliers.center_eq_bot_of_lieModel_psu_three_three hX hLieK
-  have hLieX := CFSG.Blueprint.LieModel.of_quotient_center hZ hLieK
+  have hLieX := GH74.E2.lieModel_of_center_bot hZ hLieK
   exact ⟨1, Or.inl ⟨rfl, hLieX⟩⟩
 
 theorem classicalEvenAltG2Der_of_ffConclusion

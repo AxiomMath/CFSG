@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.N1322.CoreDefs
 public import CFSG.RankThree.PartOne.NF7H.Statement
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -75,16 +76,6 @@ theorem mulVec_conj_symm (x : GL (Fin 3) K) (v : Fin 3 → K) :
         ((P : Matrix (Fin 3) (Fin 3) K) *ᵥ v)) := by
   rw [Units.val_mul, Units.val_mul, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
 
-theorem mulVec_inv_mulVec (v : Fin 3 → K) :
-    ((P⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ ((P : Matrix (Fin 3) (Fin 3) K) *ᵥ v) =
-      v := by
-  rw [Matrix.mulVec_mulVec, Units.inv_mul, Matrix.one_mulVec]
-
-theorem mulVec_mulVec_inv (v : Fin 3 → K) :
-    (P : Matrix (Fin 3) (Fin 3) K) *ᵥ (((P⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ v) =
-      v := by
-  rw [Matrix.mulVec_mulVec, Units.mul_inv, Matrix.one_mulVec]
-
 @[expose] def CoreData.conj (d : CoreData K) : CoreData K where
   X := d.X.map (cj P).toMonoidHom
   D := cj P '' d.D
@@ -107,7 +98,7 @@ theorem MonoHyp.conj {d : CoreData K} (h : MonoHyp d) : MonoHyp (d.conj P) := by
     refine ⟨μ, ?_⟩
     have h2 : (x : Matrix (Fin 3) (Fin 3) K) *ᵥ ((P : Matrix (Fin 3) (Fin 3) K) *ᵥ d.c) =
         μ • ((P : Matrix (Fin 3) (Fin 3) K) *ᵥ d.c) := hμ
-    rw [mulVec_conj_symm, h2, Matrix.mulVec_smul, mulVec_inv_mulVec]
+    rw [mulVec_conj_symm, h2, Matrix.mulVec_smul, glInv_mulVec]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, h.n_mem, ?_, ?_, ?_, ?_, ?_⟩
   ·
     rintro g hg
@@ -147,18 +138,18 @@ theorem MonoHyp.conj {d : CoreData K} (h : MonoHyp d) : MonoHyp (d.conj P) := by
     intro h0
     apply h.c_ne
     have := congrArg (fun w => ((P⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ w) h0
-    simpa [hc, mulVec_inv_mulVec] using this
+    simpa [hc, glInv_mulVec] using this
   ·
     intro l hl
     rw [hL] at hl
     have e : P * (P⁻¹ * l * P) * P⁻¹ = l := by group
     have h1 := mulVec_conj P (P⁻¹ * l * P) ((P : Matrix (Fin 3) (Fin 3) K) *ᵥ d.c)
-    rw [e, mulVec_inv_mulVec, h.c_fix _ hl] at h1
+    rw [e, glInv_mulVec, h.c_fix _ hl] at h1
     exact h1
   ·
     intro v hv hinv
     set w := ((P⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ v with hw
-    have hwv : (P : Matrix (Fin 3) (Fin 3) K) *ᵥ w = v := mulVec_mulVec_inv P v
+    have hwv : (P : Matrix (Fin 3) (Fin 3) K) *ᵥ w = v := gl_mulVec_inv P v
     have hw0 : w ≠ 0 := by
       intro h0; apply hv; rw [← hwv, h0, Matrix.mulVec_zero]
     obtain ⟨μ, hμ⟩ := h.lines w hw0 (by

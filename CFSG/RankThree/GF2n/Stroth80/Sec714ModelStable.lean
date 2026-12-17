@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec7TailStmt
 import CFSG.RankThree.GF2n.Stroth80.Sec52aProof
 public import CFSG.RankThree.GF2n.Stroth80.Sec5Main
 public import CFSG.RankThree.GF2n.Stroth80.Sec714ModelLin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -19,28 +20,6 @@ variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
   {b : M₀.E}
 
 omit [Finite G] in
-theorem card_sup_mul_inf {X : Type} [Group X] {A C : Subgroup X}
-    (h : A ≤ Subgroup.normalizer (C : Set X)) :
-    Nat.card ↥(A ⊔ C) * Nat.card ↥(A ⊓ C) = Nat.card A * Nat.card C := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  have e := Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient A C h).toEquiv
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (C.subgroupOf A)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (C.subgroupOf (A ⊔ C))
-  have h3 : Nat.card (C.subgroupOf A) = Nat.card ↥(A ⊓ C) :=
-    Nat.card_congr
-      { toFun := fun x => ⟨x.1.1, x.1.2, x.2⟩
-        invFun := fun y => ⟨⟨y.1, y.2.1⟩, y.2.2⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-  have h4 : Nat.card (C.subgroupOf (A ⊔ C)) = Nat.card C :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h3] at h1
-  rw [h4, ← e] at h2
-  rw [h1, h2]
-  ring
-
-omit [Finite G] in
 theorem card_mul_of_isOppDecomp {P I L₁ L₂ A₁ A₂ : Subgroup G}
     (hd : IsOppDecomp P I L₁ L₂ A₁ A₂) : Nat.card P * Nat.card I = Nat.card A₁ * Nat.card A₂ := by
   obtain ⟨-, hA₁P, hIA₂, hA₂P, hsup, hinf, hcomm, -⟩ := hd
@@ -51,7 +30,7 @@ theorem card_mul_of_isOppDecomp {P I L₁ L₂ A₁ A₂ : Subgroup G}
       group
     rw [key]
     exact A₂.mul_mem (hIA₂ (hcomm a (hA₁P ha) c (hA₂P hc))) hc
-  have h := card_sup_mul_inf hnorm
+  have h := nfCard_sup_mul_card_inf hnorm
   rw [hsup, hinf] at h
   exact h
 
@@ -78,23 +57,6 @@ theorem commute_mk_of_mem_LB (hc : Ctx M Q Z B) (l l' : ↥M) (hl : (l : G) ∈ 
   rw [h4, mul_inv_rev, ha, hc']
 
 omit [(Q.subgroupOf M).Normal] in
-theorem conj_mem_CN (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) {r x : G}
-    (hr : r ∈ Rt M (LB M Q B) t) (hx : x ∈ hc.CN t) : r * x * r⁻¹ ∈ hc.CN t := by
-  rw [Ctx.mem_CN] at hx ⊢
-  refine ⟨(Rt M (LB M Q B) t).mul_mem ((Rt M (LB M Q B) t).mul_mem hr hx.1)
-    ((Rt M (LB M Q B) t).inv_mem hr), fun v hv => ?_⟩
-  have hv' : r⁻¹ * v * r ∈ Vt M (LB M Q B) B Z t := by
-    have := (Subgroup.mem_normalizer_iff.mp
-      (hc.Rt_normalizes_Vt ht ((Rt M (LB M Q B) t).inv_mem hr)) v).mp hv
-    simpa using this
-  have e : ⁅r * x * r⁻¹, v⁆ = r * ⁅x, r⁻¹ * v * r⁆ * r⁻¹ := by
-    simp only [commutatorElement_def]
-    group
-  rw [e]
-  exact (Subgroup.mem_normalizer_iff.mp (hc.hyp.Z_normal.2 (hc.Rt_le_M t hr)) _).mp
-    (hx.2 _ hv')
-
-omit [(Q.subgroupOf M).Normal] in
 theorem conj_Wt_eq (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) {r : G}
     (hr : r ∈ Rt M (LB M Q B) t) :
     conjSubgroup r (Wt Q (Vt M (LB M Q B) B Z t)) = Wt Q (Vt M (LB M Q B) B Z t) := by
@@ -105,16 +67,16 @@ theorem conj_Wt_eq (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) {r : G}
     have e : x = s * (s⁻¹ * x * s) * s⁻¹ := by group
     rw [e]
     exact conj_mem_Wt (hc.hyp.Q_normal.2 (hc.Rt_le_M t hs)) (hc.Rt_normalizes_Vt ht hs) hx'
-  exact Subgroup.eq_of_le_of_card_ge (hle r hr) (by rw [card_conjSubgroup])
+  exact Subgroup.eq_of_le_of_card_ge (hle r hr) (by rw [natCard_conjSubgroup])
 
 omit [(Q.subgroupOf M).Normal] in
 theorem conj_CN_eq (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) {r : G}
     (hr : r ∈ Rt M (LB M Q B) t) : conjSubgroup r (hc.CN t) = hc.CN t := by
-  refine Subgroup.eq_of_le_of_card_ge (fun x hx => ?_) (by rw [card_conjSubgroup])
+  refine Subgroup.eq_of_le_of_card_ge (fun x hx => ?_) (by rw [natCard_conjSubgroup])
   have hx' : r⁻¹ * x * r ∈ hc.CN t := mem_conjSubgroup.mp hx
   have e : x = r * (r⁻¹ * x * r) * r⁻¹ := by group
   rw [e]
-  exact conj_mem_CN hc ht hr hx'
+  exact Ctx.CN_conj_mem hc ht hr hx'
 
 section Fix
 
@@ -145,7 +107,7 @@ theorem pi_mem_fixSub_iff (hS : IsTensorSetup hc n M₀ ρ b) (t : G) {L : Subgr
     rw [commutatorElement_def]
     exact Q.mul_mem ((Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 m.2) x).mp hxQ)
       (Q.inv_mem hxQ)
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   rw [mem_fixSub]
   constructor
   · rintro ⟨-, h⟩ l hl
@@ -235,9 +197,9 @@ theorem card_deltaGrp_mul (h310chi : Stroth310ChiStatement) (h52a : Stroth52aSta
     · intro h1
       have h2 : delta hS t (QuotientGroup.mk ⟨(x : G), hPM x x.2⟩) (mem_bar_H0_of_Rt hc hxR) =
           0 := congrArg Multiplicative.toAdd h1
-      exact (mk_mem_bar_iff_sec4 (M := M) hQZ0 ⟨(x : G), hPM x x.2⟩).mp (h.mp h2)
+      exact (mk_mem_bar_iff (M := M) hQZ0 ⟨(x : G), hPM x x.2⟩).mp (h.mp h2)
     · intro h1
-      have h2 := h.mpr ((mk_mem_bar_iff_sec4 (M := M) hQZ0 ⟨(x : G), hPM x x.2⟩).mpr h1)
+      have h2 := h.mpr ((mk_mem_bar_iff (M := M) hQZ0 ⟨(x : G), hPM x x.2⟩).mpr h1)
       show Multiplicative.ofAdd _ = Multiplicative.ofAdd 0
       exact congrArg Multiplicative.ofAdd h2
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker
@@ -281,7 +243,7 @@ theorem conj_fix_eq (hc : Ctx M Q Z B) {t r : G} (ht : t ∈ LB M Q B)
     conjSubgroup r ((QB B ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊔ Vt M (LB M Q B) B Z t) =
       (QB (conjSubgroup r B) ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊔ Vt M (LB M Q B) B Z t := by
   rw [conjSubgroup_sup_eq_sup, conjSubgroup_inf, ← QB_conj, conj_Wt_eq hc ht hr,
-    conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hr)]
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hr)]
 
 omit [(Q.subgroupOf M).Normal] in
 theorem conj_LB_inf_CN (hc : Ctx M Q Z B) {t r : G} (ht : t ∈ LB M Q B)
@@ -308,8 +270,8 @@ theorem card_fix_mul_Z0 (h310chi : Stroth310ChiStatement) (h51 : Stroth51Stateme
     rfl rfl rfl
   have hprodN := card_mul_of_isOppDecomp hdN
   have hprodW := card_mul_of_isOppDecomp hdW
-  rw [← conj_fix_eq hc ht hr.mem, card_conjSubgroup] at hprodW
-  rw [← conj_LB_inf_CN hc ht hr.mem, card_conjSubgroup, hLL'] at hprodN
+  rw [← conj_fix_eq hc ht hr.mem, natCard_conjSubgroup] at hprodW
+  rw [← conj_LB_inf_CN hc ht hr.mem, natCard_conjSubgroup, hLL'] at hprodN
   set q := Nat.card Z
   set a := Nat.card ↥((QB B ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊔ Vt M (LB M Q B) B Z t)
   set v := Nat.card ↥(Vt M (LB M Q B) B Z t)
@@ -363,7 +325,7 @@ theorem smul_mem_deltaGrp_LB (h34 : Stroth34Statement) (hRoot : Stroth310RootSta
     (hc.card_of_3_3 hs.toSec5.width (by have := hs.toSec5.n_gt; omega) hs.toSec5.noA2
       (stroth_3_3 hc hs.toSec5.width (by have := hs.toSec5.n_gt; omega))).2
   have hcardC : Nat.card ↥(Q ⊓ QB (conjSubgroup r B)) = Nat.card Z ^ (n + 1) := by
-    rw [QB_conj, ← hc.conj_Q_eq hrM, ← conjSubgroup_inf, card_conjSubgroup]
+    rw [QB_conj, ← hc.conj_Q_eq hrM, ← conjSubgroup_inf, natCard_conjSubgroup]
     exact hcard33
   obtain ⟨T, hT⟩ := hcC.exists_submodule_inf_QB hs.toSec5.width hcardC hS.model
   obtain ⟨b', -, -, hB', -, -⟩ := hc.dictB hS.model
@@ -473,10 +435,10 @@ theorem smul_mem_deltaGrp_LB (h34 : Stroth34Statement) (hRoot : Stroth310RootSta
     · intro he
       obtain ⟨x, hxA, hxQ, rfl⟩ := M₀.mem_img.mp he
       exact (hfix₁ x (sup_le inf_le_right hVW hxA)).mpr hxA
-  have hZA : Z ≤ (QB B ⊓ W) ⊔ V := le_sup_of_le_right sec39_Z_le_Vt
+  have hZA : Z ≤ (QB B ⊓ W) ⊔ V := le_sup_of_le_right aux_Z_le_Vt
   have hAQ : (QB B ⊓ W) ⊔ V ≤ Q := sup_le (inf_le_right.trans inf_le_left) (hc.Vt_le_Q t)
   have hcA := M₀.card_eq hAQ hZA
-  have hcV := M₀.card_eq (hc.Vt_le_Q t) sec39_Z_le_Vt
+  have hcV := M₀.card_eq (hc.Vt_le_Q t) aux_Z_le_Vt
   have hVle : hc.VtSub hS.model t ≤ fixSub hS t (LB M Q B) hLR := by
     intro v hv
     refine ⟨?_, fun l hl => ?_⟩
@@ -568,7 +530,7 @@ theorem exists_delta_smul (h34 : Stroth34Statement) (hRoot : Stroth310RootStatem
   obtain ⟨c', hc'', hΔc⟩ := hstab _ ⟨⟨r⁻¹ * c * r, hc₀M⟩, hc₀, rfl⟩ k
   let rb : Mbar M Q := QuotientGroup.mk (⟨r, hrM⟩ : ↥M)
   have hrb : rb ∈ bar M Q (Rt M (LB M Q B) t) := mk_mem_bar _ hr.mem
-  have hc'N : r * (c' : G) * r⁻¹ ∈ hc.CN t := conj_mem_CN hc ht hr.mem hc''.2
+  have hc'N : r * (c' : G) * r⁻¹ ∈ hc.CN t := Ctx.CN_conj_mem hc ht hr.mem hc''.2
   have hcbar : rb * QuotientGroup.mk c' * rb⁻¹ ∈ bar M Q (hc.CN t) := by
     have e : rb * QuotientGroup.mk c' * rb⁻¹ =
         QuotientGroup.mk (⟨r * (c' : G) * r⁻¹, hNM _ hc'N⟩ : ↥M) := by

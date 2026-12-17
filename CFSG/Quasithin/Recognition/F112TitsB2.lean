@@ -5,6 +5,11 @@ public import CFSG.Quasithin.Background.F1Basic
 
 import CFSG.GroupTheory.HyperplaneGeneration
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -23,10 +28,10 @@ theorem comm_sup_inf_centralizer_eq_of_coprime [Finite L] {X A : Subgroup L}
     (hX : Group.IsSolvable X) :
     ⁅X, A⁆ ⊔ (X ⊓ Subgroup.centralizer (A : Set L)) = X := by
   let : MulDistribMulAction ↥A ↥X := Subgroup.conjMulDistribMulActionOfLeNormalizer A X hAX
-  have hX₀X : ⁅X, A⁆ ≤ X := E1.commutator_le_of_le_normalizer hAX
-  have hAX₀ := E1.le_normalizer_commutator_right hAX
+  have hX₀X : ⁅X, A⁆ ≤ X := comm_le_of_le_normalizer hAX
+  have hAX₀ := AGLEmbedding.le_normalizer_commutator_of_le_normalizer hAX
   have hN₀n : ((⁅X, A⁆).subgroupOf X).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hX₀X).mpr E1.le_normalizer_commutator_left
+    (Subgroup.normal_subgroupOf_iff_le_normalizer hX₀X).mpr s2a2_le_normalizer_commutator
   have hN₀inv : ∀ a : ↥A, ∀ x ∈ (⁅X, A⁆).subgroupOf X, a • x ∈ (⁅X, A⁆).subgroupOf X := by
     intro a x hx
     exact (Subgroup.mem_normalizer_iff.mp (hAX₀ a.2) (x : L)).mp hx
@@ -66,9 +71,6 @@ section S3
 
 open Equiv
 
-theorem s3_exists_ne (τ : Perm (Fin 3)) : ∃ s : Perm (Fin 3), s ≠ 1 ∧ s ≠ τ := by
-  revert τ; decide +kernel
-
 theorem s3_conj_third (τ s : Perm (Fin 3)) (hτ : τ * τ = 1) (hτ1 : τ ≠ 1) (hs1 : s ≠ 1) (hsτ : s ≠ τ) :
     τ * (s * τ * s⁻¹) * τ ≠ 1 ∧ τ * (s * τ * s⁻¹) * τ ≠ τ := by
   have key : ∀ τ s : Perm (Fin 3), (τ * τ = 1 ∧ τ ≠ 1 ∧ s ≠ 1 ∧ s ≠ τ) →
@@ -86,13 +88,6 @@ theorem s3_prod_three (τ σ : Perm (Fin 3)) (hτ : τ * τ = 1) (hσ : σ * σ 
   have key : ∀ τ σ : Perm (Fin 3), (τ * τ = 1 ∧ σ * σ = 1 ∧ τ ≠ 1 ∧ σ ≠ 1 ∧ τ ≠ σ) →
       ((τ * σ) ^ 3 = 1 ∧ τ * σ ≠ 1) := by decide +kernel
   exact key τ σ ⟨hτ, hσ, hτ1, hσ1, hne⟩
-
-theorem s3_gen_two (τ σ x : Perm (Fin 3)) (hτ : τ * τ = 1) (hσ : σ * σ = 1) (hτ1 : τ ≠ 1) (hσ1 : σ ≠ 1)
-    (hne : τ ≠ σ) : x = 1 ∨ x = τ ∨ x = σ ∨ x = τ * σ ∨ x = σ * τ ∨ x = τ * σ * τ := by
-  have key : ∀ τ σ x : Perm (Fin 3), (τ * τ = 1 ∧ σ * σ = 1 ∧ τ ≠ 1 ∧ σ ≠ 1 ∧ τ ≠ σ) →
-      (x = 1 ∨ x = τ ∨ x = σ ∨ x = τ * σ ∨ x = σ * τ ∨ x = τ * σ * τ) := by
-    set_option synthInstance.maxSize 2048 in decide +kernel
-  exact key τ σ x ⟨hτ, hσ, hτ1, hσ1, hne⟩
 
 theorem s3_gen_three (c τ x : Perm (Fin 3)) (hc : c ^ 3 = 1) (hc1 : c ≠ 1) (hτ : τ * τ = 1) (hτ1 : τ ≠ 1) :
     x = 1 ∨ x = c ∨ x = c * c ∨ x = τ ∨ x = c * τ ∨ x = c * c * τ := by
@@ -209,7 +204,7 @@ theorem exists_data [Finite L] (hπ : Function.Surjective π) {T : Subgroup L} (
     have huK : u ∈ K := Subgroup.mem_sup_right (Subgroup.subset_closure (by simp))
     have hu₂K : u₂ ∈ K := Subgroup.mem_sup_right (Subgroup.subset_closure (by simp))
     have hkerK : π.ker ≤ K := le_sup_left
-    rcases s3_gen_two (π u) (π u₂) (π x) hτ hπu₂2 hu1 hπu₂1 (Ne.symm hπu₂τ) with h | h | h | h | h | h
+    rcases perm3c (π u) (π u₂) (π x) hτ hπu₂2 hu1 hπu₂1 (Ne.symm hπu₂τ) with h | h | h | h | h | h
     · exact hkerK (show x ∈ π.ker from h)
     · exact mem_of_pi_eq π hkerK huK h
     · exact mem_of_pi_eq π hkerK hu₂K h
@@ -386,7 +381,7 @@ theorem B2Hyp.X_le_ker (H : B2Hyp π T Q U V Z) (D : B2Data π U u y d) : Xsub Q
 
 theorem B2Hyp.mem_normalizer_X_U (H : B2Hyp π T Q U V Z) {g : L} (hg : g ∈ U) :
     g ∈ Subgroup.normalizer (Xsub Q U y : Set L) := by
-  apply E1.mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro x hx
   have hx' := mem_Xsub.mp hx
   have h1 := H.comm_V_left hg (H.hUQ hx'.1)
@@ -396,7 +391,7 @@ theorem B2Hyp.mem_normalizer_X_U (H : B2Hyp π T Q U V Z) {g : L} (hg : g ∈ U)
 
 theorem B2Hyp.mem_normalizer_X_Uy (H : B2Hyp π T Q U V Z) (D : B2Data π U u y d) {g : L}
     (hg : y * g * y⁻¹ ∈ U) : g ∈ Subgroup.normalizer (Xsub Q U y : Set L) := by
-  apply E1.mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro x hx
   have hx' := mem_Xsub.mp hx
   have h1 := H.comm_V_right D hg hx'.2
@@ -406,7 +401,7 @@ theorem B2Hyp.mem_normalizer_X_Uy (H : B2Hyp π T Q U V Z) (D : B2Data π U u y 
 
 theorem B2Hyp.mem_normalizer_X_ker (H : B2Hyp π T Q U V Z) {g : L} (hg : g ∈ π.ker) :
     g ∈ Subgroup.normalizer (Xsub Q U y : Set L) := by
-  apply E1.mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro x hx
   have hx' := mem_Xsub.mp hx
   rw [mem_Xsub]
@@ -558,7 +553,7 @@ def Wsub (π : L →* Perm (Fin 3)) (U : Subgroup L) (y : L) : Subgroup L :=
 theorem B2Hyp.N₀_le_normalizer_N₁ (H : B2Hyp π T Q U V Z) (D : B2Data π U u y d) :
     (U ⊓ π.ker) ≤ Subgroup.normalizer ((conjc y U ⊓ π.ker : Subgroup L) : Set L) := by
   intro a ha
-  apply E1.mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro b hb
   have h1 := H.comm_N₁ D ha.2 hb
   have h2 : a * b * a⁻¹ = (a * b * a⁻¹ * b⁻¹) * b := by group
@@ -644,9 +639,9 @@ theorem B2Hyp.closure_prop (H : B2Hyp π T Q U V Z) (D : B2Data π U u y d) {g :
   | mem x hx =>
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
     rcases hx with rfl | rfl
-    · exact ⟨E1.mem_normalizer_of_conj_mem fun w hw => H.u_conj_W D hw,
+    · exact ⟨mem_normalizer_of_forall fun w hw => H.u_conj_W D hw,
         fun r hr => Subgroup.mem_sup_left (H.comm_u_mem D hr)⟩
-    · refine ⟨E1.mem_normalizer_of_conj_mem fun w hw => H.u₂_conj_W D hw, fun r hr => ?_⟩
+    · refine ⟨mem_normalizer_of_forall fun w hw => H.u₂_conj_W D hw, fun r hr => ?_⟩
       have h1 : y⁻¹ * r * y ∈ π.ker := by simpa using ker_conj π hr y⁻¹
       have h2 := B2Hyp.conj_y_N₀ D (H.comm_u_mem D h1)
       have e : r * (y * u * y⁻¹) * r⁻¹ * (y * u * y⁻¹)⁻¹ =
@@ -703,7 +698,7 @@ theorem B2Hyp.V_cent_d (H : B2Hyp π T Q U V Z) (D : B2Data π U u y d) {v : L} 
   have hP : Nat.card (Subgroup.zpowers d) = 3 := by rw [Nat.card_zpowers, hord]
   have hPN : Subgroup.zpowers d ≤ Subgroup.normalizer (V : Set L) := by
     rw [Subgroup.zpowers_le]
-    exact E1.mem_normalizer_of_conj_mem fun x hx => H.hVn d x hx
+    exact mem_normalizer_of_forall fun x hx => H.hVn d x hx
   have hmod := card_modEq_card_inf_centralizer_prime hP hPN
   rw [H.hV4] at hmod
   set C : Subgroup L := V ⊓ Subgroup.centralizer (Subgroup.zpowers d : Set L) with hC
@@ -776,7 +771,7 @@ theorem B2Hyp.ker_eq_Hc_W (H : B2Hyp π T Q U V Z) (D : B2Data π U u y d) {r : 
     rw [sup_comm, hdec]; exact hr
   have hnorm : (π.ker ⊓ Subgroup.centralizer (Subgroup.zpowers d : Set L)) ≤
       Subgroup.normalizer ((⁅π.ker, Subgroup.zpowers d⁆ : Subgroup L) : Set L) :=
-    inf_le_left.trans E1.le_normalizer_commutator_left
+    inf_le_left.trans s2a2_le_normalizer_commutator
   obtain ⟨c, hc, a, ha, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_le_normalizer hnorm).mp hr'
   exact ⟨c, hc, a, H.comm_zpowers_le_W D ha, rfl⟩
 
@@ -823,7 +818,7 @@ theorem B2Hyp.X_mem_Hc_V (H : B2Hyp π T Q U V Z) (D : B2Data π U u y d) {x : L
     rw [sup_comm, hdec]; exact hx
   have hnorm : (Xsub Q U y ⊓ Subgroup.centralizer (Subgroup.zpowers d : Set L)) ≤
       Subgroup.normalizer ((⁅Xsub Q U y, Subgroup.zpowers d⁆ : Subgroup L) : Set L) :=
-    inf_le_left.trans E1.le_normalizer_commutator_left
+    inf_le_left.trans s2a2_le_normalizer_commutator
   obtain ⟨c, hc, a, ha, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_le_normalizer hnorm).mp hx'
   have hle : ⁅Xsub Q U y, Subgroup.zpowers d⁆ ≤ V := by
     rw [Subgroup.commutator_le]
@@ -841,7 +836,7 @@ def Nn (π : L →* Perm (Fin 3)) (d : L) (V : Subgroup L) : Subgroup L := Hc π
 theorem B2Hyp.mem_Nn (H : B2Hyp π T Q U V Z) {n : L} :
     n ∈ Nn π d V ↔ ∃ c ∈ Hc π d, ∃ v ∈ V, n = c * v := by
   refine F1.mem_sup_iff_exists_mul_of_le_normalizer (fun g _ => ?_)
-  exact E1.mem_normalizer_of_conj_mem fun x hx => H.hVn g x hx
+  exact mem_normalizer_of_forall fun x hx => H.hVn g x hx
 
 omit [Finite L] in
 theorem B2Hyp.Hc_le_ker (π : L →* Perm (Fin 3)) (d : L) : Hc π d ≤ π.ker := inf_le_left
@@ -926,13 +921,13 @@ theorem B2Hyp.Nn_normal (H : B2Hyp π T Q U V Z) (D : B2Data π U u y d) (l : L)
     l ∈ Subgroup.normalizer ((Nn π d V : Subgroup L) : Set L) := by
   have hle : π.ker ⊔ Subgroup.closure ({u, d} : Set L) ≤
       Subgroup.normalizer ((Nn π d V : Subgroup L) : Set L) := by
-    refine sup_le (fun g hg => E1.mem_normalizer_of_conj_mem fun n hn => H.ker_conj_Nn D hg hn) ?_
+    refine sup_le (fun g hg => mem_normalizer_of_forall fun n hn => H.ker_conj_Nn D hg hn) ?_
     rw [Subgroup.closure_le]
     intro g hg
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
     rcases hg with rfl | rfl
-    · exact E1.mem_normalizer_of_conj_mem fun n hn => H.u_conj_Nn D hn
-    · exact E1.mem_normalizer_of_conj_mem fun n hn => H.d_conj_Nn hn
+    · exact mem_normalizer_of_forall fun n hn => H.u_conj_Nn D hn
+    · exact mem_normalizer_of_forall fun n hn => H.d_conj_Nn hn
   rw [D.hgen'] at hle
   exact hle (Subgroup.mem_top l)
 

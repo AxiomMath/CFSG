@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.A6CK.Walk
 public import CFSG.Certificates.Kernel.A6CK.Keys
 import Mathlib.Tactic.Choose
 public import CFSG.Certificates.Kernel.A6CK.Sort
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.GetElem
 
 public section
 
@@ -18,11 +20,6 @@ theorem get!_map_toArray (E : List Nat) {i : Nat} (hi : i < E.length) :
     (E.map decM).toArray[i]! = decM (E.getD i 0) := by
   rw [getElem!_pos _ i (by simpa using hi)]
   simp [List.getD_eq_getElem?_getD, hi]
-
-theorem get!_range_toArray (f : Nat → Nat) {N i : Nat} (hi : i < N) :
-    ((List.range N).map f).toArray[i]! = f i := by
-  rw [getElem!_pos _ i (by simpa using hi)]
-  simp
 
 theorem rec_of_walk {stepK : Nat → Nat → Nat} {stepM : Nat → Mat → Mat} {K x0 N : Nat}
     {E : List Nat} {C : List (List Nat)} (hw : walkK stepK K x0 N E C = true)
@@ -72,7 +69,7 @@ theorem rec_of_walk {stepK : Nat → Nat → Nat} {stepM : Nat → Mat → Mat} 
     by_cases hi0 : i = 0
     · simp [hi0]
     · obtain ⟨h1, h2, h3⟩ := hH i (by omega) hi
-      rw [get!_range_toArray pr hi, get!_range_toArray lb hi, get!_map_toArray E (by omega),
+      rw [arr_get' pr hi, arr_get' lb hi, get!_map_toArray E (by omega),
         get!_map_toArray E (by omega), h3, (hstep _ h2 _ (hval _ (by omega))).2]
       simp [h1, h2, eqP_self]
 
@@ -150,10 +147,6 @@ theorem pairsAK_spec (g0 : Nat) (K0 F : List Nat) : ∀ (A : List Nat) (KA : Lis
     rcases List.mem_cons.1 ha' with rfl | ha'
     · exact ⟨Ka, h.1⟩
     · exact pairsAK_spec g0 K0 F A KA h.2 a' ha'
-
-theorem getD_mem {E : List Nat} {l : Nat} (hl : l < E.length) : E.getD l 0 ∈ E := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hl, Option.getD_some]
-  exact List.getElem_mem hl
 
 theorem filter_decM {L : List Nat} {a : Nat} (hL : ∀ c ∈ L, validK c = true)
     (ha : validK a = true) :

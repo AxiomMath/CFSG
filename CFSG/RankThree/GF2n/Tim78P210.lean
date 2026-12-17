@@ -78,7 +78,7 @@ theorem prop24Setup (h0 : ∀ x ∈ nrm B₀ B₁, x * x = 1)
       (x ∈ Subgroup.normalizer (PartTwo.omegaOneSub B : Set G) ↔
         x ∈ Subgroup.normalizer (B : Set G)) := by
     intro B hBc hBti hL1 x
-    rw [← conjSubgroup_eq_self_iff, ← conjSubgroup_eq_self_iff, ← omegaOneSub_conj hBc]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, ← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, ← omegaOneSub_conj hBc]
     constructor
     · intro h
       refine conjSubgroup_eq_of_isTI hBti fun hbot => hL1 ?_

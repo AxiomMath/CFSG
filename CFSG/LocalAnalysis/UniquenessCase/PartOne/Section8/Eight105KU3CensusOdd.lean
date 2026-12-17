@@ -10,6 +10,7 @@ import CFSG.CGT.PushingUpLit.SolK.GenFour
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch512Small
 import CFSG.LocalAnalysis.EvenBN.GMS.GoldschmidtTypeInvolution
 import CFSG.LocalAnalysis.SeitzReduction.RankOneLinearData
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -135,7 +136,7 @@ private theorem false_of_sectionalTwoRankLE_three {X : Type} [Group X] [Finite X
     change 2 ^ 3 < Nat.card ↥(Q : Subgroup (Bar2 K))
     rw [hQcard]
     exact Nat.pow_lt_pow_right (by norm_num) (by omega)
-  have : IsMulCommutative ↥Q := CFSG.BenderSuzuki.isMulCommutative_of_forall_sq_one hA
+  have : IsMulCommutative ↥Q := isMulCommutative_of_forall_sq_one hA
   let : CommGroup ↥Q := IsMulCommutative.instCommGroup
   exact CFSG.LocalAnalysis.WeakClosure81.not_sectionalTwoRankLE_of_injective_of_sq_eq_one
     hA hcard (Q : Subgroup (Bar2 K)).subtype (Q : Subgroup (Bar2 K)).subtype_injective hBar

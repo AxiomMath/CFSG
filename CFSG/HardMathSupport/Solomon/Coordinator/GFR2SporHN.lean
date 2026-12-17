@@ -3,7 +3,6 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporComp
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporCrit
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.HNWitness
-public import Certificates.Certificate36905
 import CFSG.Sporadic.HNSchreier.InvolSpec
 import CFSG.Sporadic.HNSchreier.Seeds
 import CFSG.Sporadic.HNSchreier.Simple
@@ -62,17 +61,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.RankThree.Native.ONSevenDefs
 public import CFSG.RankThree.Native.ONSevenRestrict
 public import CFSG.RankThree.PartOne.SPOR.OuterSimple
@@ -90,15 +79,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate16018
 public import Certificates.Certificate2173
-public import Certificates.Certificate2178
-public import Certificates.Certificate2179
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
 public import Certificates.Certificate8137
@@ -106,10 +88,18 @@ public import Certificates.Certificate8138
 public import Certificates.Certificate8139
 public import Certificates.Certificate8140
 public import Certificates.Certificate8141
-public import Certificates.Certificate8145
 public import Certificates.Certificate8146
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.QuadraticForm.Prod
+import Certificates.Kernel.SporSch.HN.G3
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate7014
+public import CFSG.Sporadic.Schreier.J4SProfile
+public meta import CFSG.Sporadic.Schreier.J4SProfile
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public import Certificates.Data.CFSGNative.H13.J4Data
+public import Certificates.Data.HNG3Order
+public meta import Certificates.Data.HNG3Order
 
 public section
 
@@ -120,31 +110,13 @@ open CFSG.Blueprint CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance
   CFSG.HardMathSupport.Timmesfeld.Tables.Census CFSG.HardMathSupport.Timmesfeld.SporadicBalance
   CFSG.Sporadic.HNSchreier CFSG.Sporadic.HNSchreier.Native CFSG.Sporadic.He.Native
 
-private theorem subgroupOf_commutator_self {G : Type*} [Group G] (C : Subgroup G) :
-    ⁅C, C⁆.subgroupOf C = commutator C := by
-  rw [← Subgroup.map_subtype_commutator C, Subgroup.subgroupOf,
-    Subgroup.comap_map_eq_self_of_injective C.subtype_injective]
-
-private theorem commutator_self_le {G : Type*} [Group G] (C : Subgroup G) : ⁅C, C⁆ ≤ C := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact C.mul_mem (C.mul_mem (C.mul_mem ha hb) (C.inv_mem ha)) (C.inv_mem hb)
-
-private theorem le_commutator_of_perfect {G : Type*} [Group G] {C H : Subgroup G} (hH : H ≤ C)
-    (hperf : commutator ↥H = ⊤) : H ≤ ⁅C, C⁆ := by
-  have h1 : ⁅H, H⁆ = H := by
-    rw [← Subgroup.map_subtype_commutator H, hperf, Subgroup.map_top, Subgroup.range_subtype]
-  calc H = ⁅H, H⁆ := h1.symm
-    _ ≤ ⁅C, C⁆ := Subgroup.commutator_mono hH hH
-
 private theorem false_of_isHatSix_of_derived_simple {G : Type*} [Group G] [Finite G]
     {C K : Subgroup G} (hK : IsComponentOf K C) (h : IsHatSix ↥K)
     (hs : IsSimpleGroup ↥⁅C, C⁆) (hcard : Nat.card ↥⁅C, C⁆ ≠ 1080) : False := by
   have hN : (⁅C, C⁆.subgroupOf C).Normal := by
     rw [subgroupOf_commutator_self]; infer_instance
-  have hKN : K = ⁅C, C⁆ := component_eq_of_normal_simple hK (commutator_self_le C) hN hs
-    (fun H hH hperf => le_commutator_of_perfect hH hperf)
+  have hKN : K = ⁅C, C⁆ := component_eq_of_normal_simple hK (Subgroup.commutator_le_self C) hN hs
+    (fun H hH hperf => le_commutator_of_perfect' hH hperf)
   apply hcard
   rw [← hKN]
   exact card_of_isHatSix h
@@ -164,20 +136,6 @@ private theorem false_of_isHatSix_of_card_29160 {G : Type*} [Group G] [Finite G]
   exact false_of_isHatSix_of_elem hK h hg (by rw [hord, hrel]; norm_num)
     (by rw [hord]; norm_num) (by rw [hord]; norm_num)
 
-private theorem map_centralizer_singleton_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (x : G) : (Subgroup.centralizer ({x} : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ({e x} : Set H) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact hz.map e.toMonoidHom
-  · intro hy
-    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact hy
-
 private theorem no_hatSix_of_derived {G S : Type*} [Group G] [Group S] [Finite S] (ψ : G ≃* S)
     {x : G} {s : S} (hψ : ψ x = s) {K : Subgroup S}
     (hK : IsComponentOf K (Subgroup.centralizer ({s} : Set S))) (h : IsHatSix ↥K)
@@ -186,7 +144,7 @@ private theorem no_hatSix_of_derived {G S : Type*} [Group G] [Group S] [Finite S
       1080) : False := by
   have hC : Subgroup.centralizer ({s} : Set S) =
       (Subgroup.centralizer ({x} : Set G)).map ψ.toMonoidHom := by
-    rw [← hψ, map_centralizer_singleton_mulEquiv]
+    rw [← hψ, map_centralizer_singleton_eq]
   have hcomm : ⁅Subgroup.centralizer ({s} : Set S), Subgroup.centralizer ({s} : Set S)⁆ =
       (⁅Subgroup.centralizer ({x} : Set G), Subgroup.centralizer ({x} : Set G)⁆).map
         ψ.toMonoidHom := by
@@ -204,7 +162,7 @@ private theorem no_hatSix_of_order_ten {G S : Type*} [Group G] [Group S] [Finite
     (hw : w ∈ Subgroup.centralizer ({x} : Set G)) (hord : orderOf w = 10) : False := by
   have hCs : Subgroup.centralizer ({s} : Set S) =
       (Subgroup.centralizer ({x} : Set G)).map ψ.toMonoidHom := by
-    rw [← hψ, map_centralizer_singleton_mulEquiv]
+    rw [← hψ, map_centralizer_singleton_eq]
   refine false_of_isHatSix_of_card_29160 hK h ?_ (g := ψ w) ?_ ?_
   · rw [hCs, Subgroup.card_map_of_injective ψ.injective, hC]
   · rw [hCs]
@@ -214,7 +172,7 @@ private theorem no_hatSix_of_order_ten {G S : Type*} [Group G] [Group S] [Finite
 
 theorem orderOf_g3J_pow_three :
     orderOf (g3J ^ 3) = 10 := by
-  have h := Certificates.certificate36905
+  have h := CertificateChecks.KernelSporSch.HNG3.g3_ok
   unfold HN3.g3OrderChecks HN3.g3Mat at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   rw [← mRegs_eq, ← mH_eq, ← mHi_eq] at h
@@ -284,7 +242,7 @@ theorem sporNoPumpup_HN
     @MulEquiv.isSimpleGroup _ _ _ _ fam_hn_certified_simplicity.2 e0
   have : Finite (TauCeti.CFSGIndex.sporadic .HN).Group := Finite.of_equiv _ e0.symm.toEquiv
   refine sporNoPumpup_of_components hSpM hOG hOut ?_ ?_ ?_ ?_
-  · rw [Nat.card_congr e0.toEquiv, card_HN]
+  · rw [Nat.card_congr e0.toEquiv, CFSG.Sporadic.HN.card_HN]
     norm_num [sporOrd, orderHN]
   · exact sporadicOPrimeHolds_HN_three _ ⟨e0⟩
   · intro s hs K hK h

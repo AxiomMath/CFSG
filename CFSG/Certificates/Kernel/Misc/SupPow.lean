@@ -1,26 +1,14 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
 namespace CFSG.KC.SupPow
 
 open Subgroup
-
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] {A : Subgroup G} [Finite A] {g : G}
-    (h : ∀ a ∈ A, g * a * g⁻¹ ∈ A) : g ∈ normalizer (A : Set G) := by
-  rw [mem_normalizer_iff]
-  intro b
-  refine ⟨h b, fun hb => ?_⟩
-  let f : A → A := fun a => ⟨g * a * g⁻¹, h a a.2⟩
-  have hf : Function.Injective f := fun a a' e => by
-    have e' : g * (a : G) * g⁻¹ = g * (a' : G) * g⁻¹ := congrArg Subtype.val e
-    exact Subtype.ext (by simpa using e')
-  obtain ⟨a, ha⟩ := (Finite.injective_iff_surjective.1 hf) ⟨_, hb⟩
-  have e : g * (a : G) * g⁻¹ = g * b * g⁻¹ := congrArg Subtype.val ha
-  have e2 : (a : G) = b := by simpa using e
-  exact e2 ▸ a.2
 
 theorem pow_succ_dvd_card_sup {G : Type*} [Group G] [Finite G] {p k : ℕ} [hp : Fact p.Prime]
     (A : Subgroup G) (hA : Nat.card A = p ^ k) {g : G} (hn : ∀ a ∈ A, g * a * g⁻¹ ∈ A)
@@ -30,7 +18,7 @@ theorem pow_succ_dvd_card_sup {G : Type*} [Group G] [Finite G] {p k : ℕ} [hp :
   have hord : orderOf g = p := orderOf_eq_prime hgp hg1
   have hZ : IsPGroup p (zpowers g) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hord, pow_one])
-  have hle : zpowers g ≤ normalizer (A : Set G) := zpowers_le.2 (mem_normalizer_of_conj_mem hn)
+  have hle : zpowers g ≤ normalizer (A : Set G) := zpowers_le.2 (StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem hn)
   have hK : IsPGroup p ↥(A ⊔ zpowers g) := IsPGroup.to_sup_of_normal_left' hAp hZ hle
   obtain ⟨m, hm⟩ := hK.exists_card_eq
   have hAK : A ≤ A ⊔ zpowers g := le_sup_left

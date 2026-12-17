@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsUnitaryFi
 import all CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsUnitaryFixBase
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsUnitaryLift
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Quandle
 
 public section
 

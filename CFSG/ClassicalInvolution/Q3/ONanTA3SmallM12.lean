@@ -4,22 +4,13 @@ public import CFSG.ClassicalInvolution.Q3.ONanTA3SmallVerdictSound
 public import CFSG.ClassicalInvolution.Q3.TA3SmallModelM12
 public import Certificates.Certificate9747
 public import Certificates.Certificate9748
+import Certificates.Kernel.SporSch.Mathieu.M12MFacts
 
 public section
 
 namespace CFSG.ClassicalInvolution.Q3.TA3
 
 open CFSG.GH74.KGroups CFSG.Sporadic.Schreier CFSG.ComponentClassification.M12Cover Check
-
-theorem m12_check_9747 :
-    verdictCheck 100 [(1 : Equiv.Perm (Fin 24))] (elemsT m12D) true (pickReps (elemsT m12D)) =
-      true :=
-  Certificates.certificate9747
-
-theorem m12_check_9748 :
-    verdictCheck 100 (elemsT m12D) (elemsT m12D ++ (elemsT m12D).map (fun d => m12Sigma * d))
-      false (pickReps (elemsT m12D ++ (elemsT m12D).map (fun d => m12Sigma * d))) = true :=
-  Certificates.certificate9748
 
 theorem concreteLeaf_m12 :
     ConcreteLeaf (Equiv.Perm (Fin 24)) blockGroup autModel := by
@@ -57,7 +48,7 @@ theorem concreteLeaf_m12 :
       (fun y => by
         rw [List.mem_singleton, Subgroup.mem_bot]
         exact ⟨fun h => Subtype.val_injective (by simpa using h), fun h => by simp [h]⟩)
-      Subgroup.normal_bot hNtop hE3b m12_check_9747 hd.order R S hd hc hE2
+      Subgroup.normal_bot hNtop hE3b Certificates.certificate9747 hd.order R S hd hc hE2
   ·
     have hXA' : X = autModel := Subgroup.eq_of_le_of_card_ge hXA (by rw [hk, hA])
     subst hXA'
@@ -75,17 +66,17 @@ theorem concreteLeaf_m12 :
         · rintro (hm | ⟨d, hd', rfl⟩)
           · exact ⟨⟨m, mem_autModel.2 (Or.inl hm)⟩, rfl⟩
           · refine ⟨⟨m12Sigma * d, mem_autModel.2 (Or.inr ?_)⟩, rfl⟩
-            rw [← mul_assoc, CFSG.ComponentClassification.M12Cover.sigma_mul_self, one_mul]
+            rw [← mul_assoc, CertificateChecks.KernelSporSch.M12MOC.ssq, one_mul]
             exact (mem_elemsT m12D m12D_check.1 d).1 hd'
         · rintro ⟨⟨y, hy⟩, rfl⟩
           rcases mem_autModel.1 hy with hy' | hy'
           · exact Or.inl hy'
           · exact Or.inr ⟨m12Sigma * y, (mem_elemsT m12D m12D_check.1 _).2 hy',
-              by rw [← mul_assoc, CFSG.ComponentClassification.M12Cover.sigma_mul_self, one_mul]
+              by rw [← mul_assoc, CertificateChecks.KernelSporSch.M12MOC.ssq, one_mul]
                  rfl⟩)
       (by norm_num) (N := N) (LN := elemsT m12D)
       (fun y => by rw [mem_elemsT m12D m12D_check.1, hNdef, Subgroup.mem_subgroupOf]; rfl) hN
-      hNtop (fun h => absurd h (by decide)) m12_check_9748 hd.order R S hd hc hE2
+      hNtop (fun h => absurd h (by decide)) Certificates.certificate9748 hd.order R S hd hc hE2
 
 section Leaf
 

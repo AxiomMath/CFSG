@@ -14,6 +14,7 @@ public import CFSG.Quasithin.Vol2.KGFactOut
 public import CFSG.Quasithin.Vol2.KGFact1295
 public import CFSG.Quasithin.Vol2.KGFact1297
 public import CFSG.Quasithin.Vol2.Ch12Sec9Producer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 

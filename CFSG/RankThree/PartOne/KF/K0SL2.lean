@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KF.K0Eigen
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -182,20 +183,12 @@ theorem sl2U_sup_sl2L : sl2U F ⊔ sl2L F = ⊤ := by
     exact S.mul_mem (S.inv_mem (Subgroup.mem_sup_right (mem_sl2L.2 ⟨_, rfl⟩))) h'
   · exact key A hc
 
-theorem coe_inv_mul_coe (P : GL (Fin 2) F) :
-    ((P⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) * (P : Matrix (Fin 2) (Fin 2) F) = 1 := by
-  rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
-
-theorem coe_mul_coe_inv (P : GL (Fin 2) F) :
-    (P : Matrix (Fin 2) (Fin 2) F) * ((P⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = 1 := by
-  rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-
 @[expose] def conjSLFun (P : GL (Fin 2) F) (A : SpecialLinearGroup (Fin 2) F) :
     SpecialLinearGroup (Fin 2) F :=
   ⟨((P⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) * (A : Matrix (Fin 2) (Fin 2) F) *
       (P : Matrix (Fin 2) (Fin 2) F), by
     rw [Matrix.det_mul, Matrix.det_mul, A.2, mul_one]
-    have h := congrArg Matrix.det (coe_inv_mul_coe P)
+    have h := congrArg Matrix.det (glInv_mul P)
     rwa [Matrix.det_mul, Matrix.det_one] at h⟩
 
 theorem coe_conjSLFun (P : GL (Fin 2) F) (A : SpecialLinearGroup (Fin 2) F) :
@@ -208,7 +201,7 @@ theorem coe_conjSLFun (P : GL (Fin 2) F) (A : SpecialLinearGroup (Fin 2) F) :
   toFun := conjSLFun P
   map_one' := by
     apply Subtype.ext
-    rw [coe_conjSLFun, Matrix.SpecialLinearGroup.coe_one, Matrix.mul_one, coe_inv_mul_coe]
+    rw [coe_conjSLFun, Matrix.SpecialLinearGroup.coe_one, Matrix.mul_one, glInv_mul]
   map_mul' A B := by
     apply Subtype.ext
     rw [coe_conjSLFun, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
@@ -218,7 +211,7 @@ theorem coe_conjSLFun (P : GL (Fin 2) F) (A : SpecialLinearGroup (Fin 2) F) :
         = ((P⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) * (A : Matrix (Fin 2) (Fin 2) F) *
             ((P : Matrix (Fin 2) (Fin 2) F) * ((P⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F)) *
             (B : Matrix (Fin 2) (Fin 2) F) * (P : Matrix (Fin 2) (Fin 2) F) := by
-          rw [coe_mul_coe_inv, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+          rw [mul_glInv, Matrix.mul_one]; simp only [Matrix.mul_assoc]
       _ = _ := by simp only [Matrix.mul_assoc]
 
 theorem conjSLFun_conjSLFun_inv (P : GL (Fin 2) F) (A : SpecialLinearGroup (Fin 2) F) :
@@ -229,7 +222,7 @@ theorem conjSLFun_conjSLFun_inv (P : GL (Fin 2) F) (A : SpecialLinearGroup (Fin 
         (A : Matrix (Fin 2) (Fin 2) F) *
         (((P⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) * (P : Matrix (Fin 2) (Fin 2) F)) := by
           simp only [Matrix.mul_assoc]
-    _ = A := by rw [coe_inv_mul_coe, Matrix.one_mul, Matrix.mul_one]
+    _ = A := by rw [glInv_mul, Matrix.one_mul, Matrix.mul_one]
 
 @[expose] def conjSLEquiv (P : GL (Fin 2) F) :
     SpecialLinearGroup (Fin 2) F ≃* SpecialLinearGroup (Fin 2) F :=
@@ -324,7 +317,7 @@ theorem exists_diag_conj {p : ℕ} (hp : 0 < p) (hpodd : Odd p) {ζ : F} (hζ : 
   apply Subtype.ext
   have hPval : (P : Matrix (Fin 2) (Fin 2) F) = Pm := rfl
   have hinv : ((P⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) * Pm = 1 := by
-    rw [← hPval]; exact coe_inv_mul_coe P
+    rw [← hPval]; exact glInv_mul P
   rw [coe_conjSLFun, hPval, ← hM, Matrix.mul_assoc, hMP, ← Matrix.mul_assoc, hinv, Matrix.one_mul]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [sl2Diag]

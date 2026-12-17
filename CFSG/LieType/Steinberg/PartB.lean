@@ -43,3 +43,122 @@ structure ChevalleyExtras (D : UniversalRootDatum K) (k : Type*) [Field k]
     Pi.single i 1 = δ + j • γ ∧ IsUnit (C δ γ (1, j) : k)
 
 end CFSG.LieType.Steinberg
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2
+open CFSG.LieType.Steinberg
+open Matrix
+variable {k : Type*} [Field k]
+
+public theorem sl2L_coe (c : k) :
+    ((sl2Lower c : Matrix.SpecialLinearGroup (Fin 2) k) : Matrix (Fin 2) (Fin 2) k) =
+      !![1, 0; c, 1] := rfl
+
+end CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2
+open CFSG.LieType.Steinberg
+open Matrix
+variable {k : Type*} [Field k]
+
+public theorem sl2U_coe (c : k) :
+    ((sl2Upper c : Matrix.SpecialLinearGroup (Fin 2) k) : Matrix (Fin 2) (Fin 2) k) =
+      !![1, c; 0, 1] := rfl
+
+end CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2
+
+namespace CFSG.ClassicalInvolution.WeakCT
+open CFSG.LieType
+open scoped commutatorElement MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem _root_.CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Upper' (c : F) :
+    ((Steinberg.sl2Upper c : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = !![1, c; 0, 1] := rfl
+
+end CFSG.ClassicalInvolution.WeakCT
+
+namespace CFSG.RankThree.PartOne.SEITZ3
+open CFSG.LieType.Steinberg
+variable {F : Type*} [Field F]
+
+public theorem _root_.CFSG.ABGTheoremB.sl2Lower_zero' : sl2Lower (0 : F) = 1 := by
+  apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [sl2Lower]
+
+end CFSG.RankThree.PartOne.SEITZ3
+
+namespace CFSG.RankThree.PartOne.SEITZ3
+open CFSG.LieType.Steinberg
+variable {F : Type*} [Field F]
+
+public theorem _root_.CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2Upper_zero' : sl2Upper (0 : F) = 1 := by
+  apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [sl2Upper]
+
+end CFSG.RankThree.PartOne.SEITZ3
+
+namespace CFSG.Timmesfeld.ARS.CaseH.Coords
+open scoped commutatorElement
+open Matrix
+open CFSG.LieType.Steinberg
+variable {F : Type} {E : Type} [Field F] [Field E] [CharP E 2] [CharP F 2]
+
+end CFSG.Timmesfeld.ARS.CaseH.Coords
+
+namespace CFSG.Timmesfeld.ARS.CaseH.Coords
+open scoped commutatorElement
+open Matrix
+open CFSG.LieType.Steinberg
+variable {F : Type} {E : Type} [Field F] [Field E] [CharP E 2] [CharP F 2]
+
+end CFSG.Timmesfeld.ARS.CaseH.Coords
+
+namespace CFSG.ClassicalInvolution.WeakCT
+open CFSG.LieType
+open scoped commutatorElement MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem _root_.CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Lower' (c : F) :
+    ((Steinberg.sl2Lower c : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = !![1, 0; c, 1] := rfl
+
+end CFSG.ClassicalInvolution.WeakCT
+
+namespace CFSG.ClassicalInvolution.Phan.PhanE
+open scoped MatrixGroups
+variable {Fld : Type} [Field Fld]
+
+public theorem q2nPE_weylMat :
+    ((CFSG.LieType.Steinberg.sl2Upper 1 * CFSG.LieType.Steinberg.sl2Lower (-1) *
+      CFSG.LieType.Steinberg.sl2Upper 1 : SL(2, Fld)) : Matrix (Fin 2) (Fin 2) Fld) =
+      !![0, 1; -1, 0] := by
+  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [CFSG.LieType.Steinberg.sl2Upper, CFSG.LieType.Steinberg.sl2Lower,
+      Matrix.mul_apply, Fin.sum_univ_two]
+
+end CFSG.ClassicalInvolution.Phan.PhanE
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2
+open CFSG.LieType.Steinberg
+open Matrix
+variable {k : Type*} [Field k]
+
+public theorem sl2Lower_inv' (a : k) : (sl2Lower a)⁻¹ = sl2Lower (-a) := by
+  refine inv_eq_of_mul_eq_one_right (Subtype.ext ?_)
+  simp only [Matrix.SpecialLinearGroup.coe_mul, sl2L_coe, Matrix.mul_fin_two]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp
+
+end CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2
+
+namespace CFSG.ComponentClassification.RankTwoClassical
+open Matrix
+open CFSG.LieType.Steinberg (sl2Upper sl2Lower)
+open scoped MatrixGroups
+variable {K : Type} [Field K]
+
+public theorem sl2Upper_injective : Function.Injective (sl2Upper : K → SL(2, K)) := fun a b h => by
+  have := congrFun (congrFun (congrArg Subtype.val h) 0) 1
+  simpa [sl2Upper] using this
+
+end CFSG.ComponentClassification.RankTwoClassical

@@ -9,7 +9,6 @@ import CFSG.Open.PGLModelStated
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.Chevalley.LangRootArithmetic
@@ -31,6 +30,9 @@ import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompl
 import CFSG.RankThree.PartTwo.Sec6.Item612Core
 import CFSG.RankThree.PartTwo.Sec6.Statements
 import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.RankThree.PartTwo.Sec13.Item136PGL
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -52,8 +54,8 @@ theorem exists_e9_of_commute {X : Type} [Group X] [Finite X] {y z : X} (hy3 : y 
     exact (Commute.zpow_zpow (Commute.symm hzy) i j).eq
   refine ⟨Subgroup.zpowers y ⊔ Subgroup.zpowers z,
     Subgroup.mem_sup_left (Subgroup.mem_zpowers y),
-    Ronan148W.isElemAbelian_sup_of_commute (Ronan148W.isElemAbelian_zpowers hy3)
-      (Ronan148W.isElemAbelian_zpowers hz3) hcomm, ?_⟩
+    HardMathSupport.Solomon.Coordinator.fi_elemAbelian_sup (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hy3)
+      (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hz3) hcomm, ?_⟩
   have hz1 : z ≠ 1 := fun h => hz (h ▸ Subgroup.one_mem _)
   have hoy : orderOf y = 3 := orderOf_eq_prime hy3 hy1
   have hoz : orderOf z = 3 := orderOf_eq_prime hz3 hz1
@@ -70,7 +72,7 @@ theorem exists_e9_of_commute {X : Type} [Group X] [Finite X] {y z : X} (hy3 : y 
         rw [heq]
         exact Subgroup.mem_zpowers z
       exact hz hzI.1
-  have hcard := Sec6.card_sup_mul_card_inf (Ronan148W.le_normalizer_of_commute hcomm)
+  have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (shift_le_normalizer_of_comm hcomm)
   rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, hoy, hoz] at hcard
   exact hcard
 
@@ -297,7 +299,7 @@ theorem exists_commute_not_mem_zpowers_projSU {f : ℕ} (hf : 1 ≤ f) (h9 : 9 �
       (CFSG.Open.StatedSU 3 (2 ^ f) (GaloisField 2 (2 * f))).map ProjGenLinGroup.mk := by
     exact (SetLike.ext_iff.mp (CFSG.PGLModel.projImage_statedSU 3 2 f) _).mpr y.2
   obtain ⟨A, hAS, hAy⟩ := Subgroup.mem_map.mp hy'
-  obtain ⟨hAu, hAdet⟩ := CFSG.HardMathSupport.Foote.ModuleExclusions.unitary_of_mem_statedSU
+  obtain ⟨hAu, hAdet⟩ := Sec13.KF135Proof.FamOdd.unitary_det_of_mem_statedSU
     hU.bar (fun _ => rfl) hAS
   have hA3c : A ^ 3 ∈ Subgroup.center (GL (Fin 3) (GaloisField 2 (2 * f))) := by
     rw [← ProjGenLinGroup.mk_eq_one, map_pow, hAy]

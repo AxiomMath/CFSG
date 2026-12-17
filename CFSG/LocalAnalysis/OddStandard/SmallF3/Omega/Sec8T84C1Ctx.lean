@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84C1Set
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84C6Str
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,7 +22,7 @@ theorem Abar_le_range (F : Sec8T84Base) (hE : Sec8E G t L S z g B E) :
   have hind_m : B89.Induces B m (sec1011_conjAut B m hmB) := B89.induces_conjAut B hmB
   have hαL : sec1011_conjAut B m hmB ∈ autIn L B := B89.mem_autIn_of_induces hmL hind_m
   have hαC : sec1011_conjAut B m hmB ∈ autIn (centralizer ({t} : Set G)) B :=
-    B89.autIn_mono hLt hαL
+    autIn_mono_left hLt hαL
   obtain ⟨x, hx, hind_x⟩ := B89.exists_lift F.h8A hE hαC
   have hxX : x ∈ normalizer (E : Set G) := hx.1
   have hxN : x ∈ Nsub8 t B := B89.XCt_le_N hE hx
@@ -58,7 +59,7 @@ theorem autIn_eq (F : Sec8T84Base) (h89 : Asc82Lemma89) (hE : Sec8E G t L S z g 
     decide
   have : Finite ↥(autIn (centralizer ({t} : Set G)) B) :=
     Nat.finite_of_card_ne_zero (by rw [hcardC]; norm_num)
-  exact Subgroup.eq_of_le_of_card_ge (B89.autIn_mono hLt)
+  exact Subgroup.eq_of_le_of_card_ge (autIn_mono_left hLt)
     (le_of_eq (by rw [hcardC, hcardL]))
 
 theorem cent_range (F : Sec8T84Base) (h89 : Asc82Lemma89) (hE : Sec8E G t L S z g B E) :
@@ -72,7 +73,7 @@ theorem cent_range (F : Sec8T84Base) (h89 : Asc82Lemma89) (hE : Sec8E G t L S z 
     rw [map_mul, map_mul, map_mul, map_inv, map_inv, hκt, hcomm]
     group
   have hcm : (x : G) * t * (x : G)⁻¹ * t⁻¹ ∈ centralizer (E : Set G) := by
-    have h := (kappa_eq_one_iff E (x * xt * x⁻¹ * xt⁻¹)).mp hcomm1
+    have h := (ggL45_rhoK_eq_one_iff E (x * xt * x⁻¹ * xt⁻¹)).mp hcomm1
     simpa [xt] using h
   obtain ⟨c', hc'cent, hc'comm⟩ := F.hCX G t L S z g B E hE (x : G) x.2 hcm
   have hc'n : c' ∈ normalizer (E : Set G) :=
@@ -87,7 +88,7 @@ theorem cent_range (F : Sec8T84Base) (h89 : Asc82Lemma89) (hE : Sec8E G t L S z 
   let yN : ↥(normalizer (E : Set G)) := ⟨y, hyX⟩
   have hκy : E.normalizerMonoidHom yN = E.normalizerMonoidHom x := by
     have h : yN = x * ⟨c', hc'n⟩ := Subtype.ext rfl
-    rw [h, map_mul, (kappa_eq_one_iff E ⟨c', hc'n⟩).mpr hc'cent, mul_one]
+    rw [h, map_mul, (ggL45_rhoK_eq_one_iff E ⟨c', hc'n⟩).mpr hc'cent, mul_one]
   have hβ : sec1011_conjAut B y hyB ∈ autIn L B := by
     have h1 : sec1011_conjAut B y hyB ∈ autIn (centralizer ({t} : Set G)) B :=
       B89.mem_autIn_of_induces (Subgroup.mem_centralizer_singleton_iff.mpr hyct)

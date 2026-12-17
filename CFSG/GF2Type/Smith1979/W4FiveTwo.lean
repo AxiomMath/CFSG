@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GF2Type.Smith1979.W4FiveOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -20,7 +22,7 @@ theorem Lbar_le_normalizer_of_isComponentOf_w4 (hsw : ¬ Nonempty (SwapData S g)
     {Z : Subgroup S.O} (hZ : IsComponentOf Z S.Mbar) :
     S.Lbar g ≤ normalizer (Z : Set S.O) := by
   intro t ht
-  refine S4.mem_normalizer_of_map_conj_eq ?_
+  refine mem_normalizer_of_map_conj_eq' ?_
   by_contra hne
   exact hsw ⟨⟨Z, t, hZ, ht, hne⟩⟩
 
@@ -31,11 +33,11 @@ theorem Mbar0_le_normalizer_of_isComponentOf_w4 (hsw : ¬ Nonempty (SwapData S g
   have hhM : (S.ρ h)⁻¹ ∈ S.Mbar := S.Mbar.inv_mem ⟨h, rfl⟩
   have hl' : (S.ρ h)⁻¹ * l * S.ρ h ∈ S.Lbar g := (mem_Lbar_mul_iff S h g).mp hl
   have hN := mem_normalizer_iff.mp
-    (Lbar_le_normalizer_of_isComponentOf_w4 hsw (isComponentOf_map_conj hZ hhM) hl')
+    (Lbar_le_normalizer_of_isComponentOf_w4 hsw (CGT.Foote82.BranchAAux.isComponentOf_conj hZ hhM) hl')
   rw [mem_normalizer_iff]
   intro y
   have := hN ((S.ρ h)⁻¹ * y * S.ρ h)
-  rw [mem_map_conj_iff, mem_map_conj_iff, inv_inv] at this
+  rw [mem_map_conj_iff', mem_map_conj_iff', inv_inv] at this
   have e1 : S.ρ h * ((S.ρ h)⁻¹ * y * S.ρ h) * (S.ρ h)⁻¹ = y := by group
   have e2 : S.ρ h * ((S.ρ h)⁻¹ * l * S.ρ h * ((S.ρ h)⁻¹ * y * S.ρ h) *
       ((S.ρ h)⁻¹ * l * S.ρ h)⁻¹) * (S.ρ h)⁻¹ = l * y * l⁻¹ := by group

@@ -112,20 +112,12 @@ theorem card_m22Zero : Nat.card m22Zero = 1330560 := by
 @[expose] noncomputable def equivZero : ↥H12Cert.G ≃* ↥m22Zero :=
   H12Cert.G.equivMapOfInjective (MulAut.conj conjP).toMonoidHom (MulAut.conj conjP).injective
 
-theorem isHat_of_mulEquiv' {A B S : Type} [Group A] [Group B] [Group S] (e : A ≃* B)
-    (h : IsHat A S) : IsHat B S := by
-  obtain ⟨hq, hc, ⟨f⟩⟩ := h
-  have hcen : (Subgroup.center A).map (e : A →* B) = Subgroup.center B := Subgroup.map_center_eq e
-  refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e hq, ?_,
-    ⟨(QuotientGroup.congr _ _ e hcen).symm.trans f⟩⟩
-  rw [← hcen, Subgroup.card_map_of_injective e.injective, hc]
-
 theorem isHat_m22Zero :
     IsHat ↥m22Zero ↥CFSG.Blueprint.NativeSporadic.M22 := by
   have hq : CFSG.Open.quasithinM22 = CFSG.Blueprint.NativeSporadic.M22 := rfl
   have h := isHat_hatM22Γ₀
   rw [hq] at h
-  exact isHat_of_mulEquiv' (hatEquivG'.trans equivZero) h
+  exact H12Pf.isHat_of_mulEquiv (hatEquivG'.trans equivZero) h
 
 theorem index_m22Zero :
     (m22Zero.subgroupOf L1442M.m22).index = 2 := by

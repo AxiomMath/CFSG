@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.OddCoreTransvection
 import CFSG.LocalAnalysis.AGLEmbeddingD2.PrimeBlocksD2
 public import CFSG.LocalAnalysis.AGLEmbedding.ComponentRank
 public import CFSG.LocalAnalysis.AGLEmbedding.ZZPrimeDefs
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.ConjPowInjective
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -49,7 +51,7 @@ theorem isElemAbelian (h : D2TransData p M H R X A) : IsElemAbelian p X :=
     fun x hx => h.A_exp x (h.le_A hx)⟩
 
 theorem isElemAbelian_barM (h : D2TransData p M H R X A) : IsElemAbelian p (barM M X) :=
-  AGLPair.isElemAbelian_barM_of_isElemAbelian h.isElemAbelian
+  LocalAnalysis.RankThreeTheoremC.isElemAbelian_barM h.isElemAbelian
 
 theorem card_barM (h : D2TransData p M H R X A) : Nat.card (barM M X) = p := by
   have hXM : X ≤ M := h.le_M
@@ -110,7 +112,7 @@ theorem false_of_oddCore_not_centralized (h : D2TransData p M H R X A) (hD1 : D1
   have hbN : b ∈ Subgroup.normalizer (A : Set G) := h.mem_normalizer_of_trans hbA
   have hSgN : (⊤ : Subgroup (↥M ⧸ CFSG.pCore 2 ↥M)) ≤ Subgroup.normalizer (Sg : Set _) :=
     (Subgroup.normalizer_eq_top (H := Sg)).ge
-  obtain ⟨ζb, hζbX, hζb⟩ := IsConcreteLE.not_le_iff_exists.mp hns
+  obtain ⟨ζb, hζbX, hζb⟩ := not_le_iff_exists_mem_notMem.mp hns
   obtain ⟨⟨ζ, hζM⟩, hζ, rfl⟩ := hζbX
   have hζX : ζ ∈ X := Subgroup.mem_subgroupOf.mp hζ
   have hζ1 : mk ⟨ζ, hζM⟩ ≠ 1 := fun h1 => hζb (h1 ▸ Subgroup.one_mem _)
@@ -160,7 +162,7 @@ theorem false_of_oddCore_not_centralized (h : D2TransData p M H R X A) (hD1 : D1
     stmtOddCoreRankTransvection hs hs2 hp hp5 hsp Sg (barM M A) (mk ⟨ζ, hζM⟩) (mk ⟨b, hbM⟩)
       (mk ⟨a₀, ha₀M⟩) CFSG.pCore_isPGroup (le_top.trans hSgN) hAc hAexp
       (barM_mono h.le_A (Subgroup.mem_map_of_mem _ hζ)) (hSgN (Subgroup.mem_top _))
-      (mem_normalizer_barM hbM hbN) hbζ htrans
+      (LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hbM hbN) hbζ htrans
       (Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr ha₀)) hmove' hζb
   have hSgK : Sg ≤ barM M (H ⊓ M) :=
     h.pair.le_barM_inf_of_le_centralizer
@@ -192,7 +194,7 @@ theorem pow_six_mem_normalizer_weakSBlock (hD1 : D1For G)
   have htS : t ∈ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
     (h.pair.inf_eq_inf_normalizer_twoCore ▸ ht).2
   refine pow_six_mem_normalizer_of_bound fun m hmove => ?_
-  have hinj := injective_map_conj_pow_aux' (L := L) (t := t) (m := m) hmove
+  have hinj := AGLEmbedding.injective_map_conj_pow (L := L) (t := t) (m := m) hmove
   have h1 := h.pair.card_le_pRank_three_of_blocks hB3
     (fun i : Fin m => L.map (MulAut.conj (t ^ (i : ℕ))).toMonoidHom)
     (fun i => hL.map_conj (M.pow_mem htM _) (Subgroup.pow_mem _ htS _)) hinj
@@ -240,9 +242,9 @@ theorem barM_le_centralizer_of_weakSBlock (hD1 : D1For G) (h84 : Asc81bEightFour
   set xb := mk ⟨x, hxM⟩ with hxb
   set yb := mk ⟨(t ^ e) ^ j, hι2M⟩ with hyb
   have hxbN : xb ∈ Subgroup.normalizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
-    mem_normalizer_barM hxM (hXL hxX)
+    LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hxM (hXL hxX)
   have hybN : yb ∈ Subgroup.normalizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
-    mem_normalizer_barM hι2M hι2L
+    LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hι2M hι2L
   have hyb2 : ∃ k : ℕ, yb ^ 2 ^ k = 1 := by
     refine ⟨k, ?_⟩
     have : (⟨(t ^ e) ^ j, hι2M⟩ : M) ^ 2 ^ k = 1 := Subtype.ext (by simpa using hjk)
@@ -261,7 +263,7 @@ theorem barM_le_centralizer_of_weakSBlock (hD1 : D1For G) (h84 : Asc81bEightFour
   have hsup := hKin (↥M ⧸ CFSG.pCore 2 ↥M) (barM M L) hL.component hcat p hp hp5
     (h.pair.twoGenInner_hyp h85 h93 hD2 hL hP) xb hclos ⟨1, by simpa using hxbp⟩
   exact h.pair.mem_centralizer_of_mem_sup h84 h86 hD2 hL hP hsup
-    (mem_normalizer_barM hxM hxS) (k := 1) (by simpa using hxbp)
+    (LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hxM hxS) (k := 1) (by simpa using hxbp)
 
 theorem pCore_ne_bot_of_components (h : D2TransData p M H R X A) (hD1 : D1For G) (hp5 : 5 ≤ p)
     (h84 : Asc81bEightFour) (hD2 : NoXBlockFor G)

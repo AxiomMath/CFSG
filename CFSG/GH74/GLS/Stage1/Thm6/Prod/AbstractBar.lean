@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm6.Prod.Resid
 public import CFSG.GH74.M12.HypGroup
 import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -64,7 +65,7 @@ theorem BarCfg.pCore_eq [Finite Γ] (c : BarCfg R z) : pCore 2 Γ = R := by
     have hQn : (pCore 2 Γ).Normal := pCore_normal
     have hQ2 : IsPGroup 2 ↥(pCore 2 Γ) := pCore_isPGroup
     have hmapn : ((pCore 2 Γ).map c.phi).Normal := Subgroup.Normal.map hQn c.phi c.phi_surj
-    have hbot := CFSG.GH74.M12.Hyp.eq_bot_of_normal_isPGroup_perm_three
+    have hbot := normal_isPGroup_perm_three_eq_bot
       ((pCore 2 Γ).map c.phi) (hQ2.map c.phi)
     have hmem : c.phi q ∈ (pCore 2 Γ).map c.phi := ⟨q, hq, rfl⟩
     rw [hbot, Subgroup.mem_bot] at hmem
@@ -76,13 +77,10 @@ theorem BarCfg.fitting_eq [Finite Γ] (c : BarCfg R z) (h : pPrimeCore 2 Γ = �
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [Fitting_eq_pcore Γ 2 h, c.pCore_eq]
 
-theorem layer_eq_bot_of_isSolvable' {G : Type*} [Group G] [Group.IsSolvable G] : layer G = ⊥ :=
-  CFSG.WholeGroup.layer_eq_bot_of_isSolvable
-
 theorem BarCfg.generalizedFitting_eq [Finite Γ] (c : BarCfg R z) (h : pPrimeCore 2 Γ = ⊥) :
     generalizedFitting Γ = R := by
   have := c.isSolvable
-  rw [generalizedFitting, layer_eq_bot_of_isSolvable', sup_bot_eq, c.fitting_eq h]
+  rw [generalizedFitting, WholeGroup.layer_eq_bot_of_isSolvable, sup_bot_eq, c.fitting_eq h]
 
 
 theorem BarCfg.commutator_eq [Finite Γ] (c : BarCfg R z) (X : Sylow 3 Γ) :

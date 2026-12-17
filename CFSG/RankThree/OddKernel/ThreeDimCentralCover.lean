@@ -4,6 +4,8 @@ public import CFSG.RankThree.OddKernel.UnitriangularFlag
 public import CFSG.RankThree.Classical.TransvectionGeneration
 public import CFSG.LocalAnalysis.SectionRank.OddCover.PrimeThree
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Centralization
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -170,22 +172,6 @@ theorem card_le_sq_of_commute [FiniteDimensional (ZMod p) V] (hV : finrank (ZMod
   rw [hcard, sq]
   exact Nat.mul_le_mul hrange hker
 
-theorem isPerfect_of_isSimpleGroup {S : Type*} [Group S] [IsSimpleGroup S]
-    (hnab : ∃ a b : S, a * b ≠ b * a) : Group.IsPerfect S := by
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have hc : ⁅a, b⁆ ∈ commutator S := Subgroup.commutator_mem_commutator (mem_top a) (mem_top b)
-    rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-    exact hc
-  · exact h
-
-theorem mem_statedSL_iff' {n : ℕ} {L : Type} [Field L] (A : GL (Fin n) L) :
-    A ∈ CFSG.Assembly.LowTwoRank.StatedSL n L ↔ (A : Matrix (Fin n) (Fin n) L).det = 1 :=
-  CFSG.Open.StatedAPI.mem_statedSL_iff
-
 theorem prime_three_dimensional_simple_module_central_cover (hp3 : 3 < p) {S : Type*} [Group S]
     [Finite S] [IsSimpleGroup S] (hnab : ∃ a b : S, a * b ≠ b * a)
     (hV : finrank (ZMod p) V = 3) (ι : S →* (V ≃ₗ[ZMod p] V)) (hι : Function.Injective ι)
@@ -198,7 +184,7 @@ theorem prime_three_dimensional_simple_module_central_cover (hp3 : 3 < p) {S : T
   classical
   have : FiniteDimensional (ZMod p) V := Module.finite_of_finrank_pos (by omega)
   have hp2 : p ≠ 2 := by omega
-  have : Group.IsPerfect S := isPerfect_of_isSimpleGroup hnab
+  have : Group.IsPerfect S := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab
   have hSL : ∀ h ∈ ι.range, LinearMap.det h.toLinearMap = 1 := by
     rintro _ ⟨s, rfl⟩
     have hdet := perfect_hom_eq_one_of_range_comm (LinearEquiv.det.comp ι)
@@ -296,7 +282,7 @@ theorem prime_three_dimensional_simple_module_central_cover (hp3 : 3 < p) {S : T
         rw [LinearMap.det_toMatrix]
       have hmap : ι.range.map T.toMonoidHom = CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod p) := by
         ext A
-        rw [mem_map, mem_statedSL_iff']
+        rw [mem_map, SubgroupLists.mem_statedSL_iff]
         constructor
         · rintro ⟨g, hg, rfl⟩
           rw [MulEquiv.coe_toMonoidHom, hTdet]

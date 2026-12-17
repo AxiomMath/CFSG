@@ -10,6 +10,10 @@ import CFSG.ClassicalGroups.Symplectic.Sp4ElemAbelianPlus
 import CFSG.LocalAnalysis.ComponentInitial.SymplecticModelOuterTwoPart
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87EngAb
 import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossRank
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ListedOddRankProj
+import CFSG.Shared.Open.Defs_3
 
 public section
 
@@ -21,40 +25,6 @@ open CFSG.SectionRank.ClassicalEven (torusDiag torusDiag_mem_SL torusDiag_mem_SU
   prod_torusVec torusVec_pow torusVec_one)
 
 variable {X : Type} [Group X]
-
-private theorem toNat_even_sub_one {q i : ℕ} (hq : 1 ≤ q) (hi : Even i) :
-    (((q : ℤ) ^ i - (-1 : ℤ) ^ i)).toNat = q ^ i - 1 := by
-  rw [hi.neg_one_pow]
-  rw [show ((q : ℤ) ^ i - 1) = ((q ^ i - 1 : ℕ) : ℤ) by
-    rw [Nat.cast_sub (Nat.one_le_pow i q hq)]
-    push_cast
-    ring]
-  exact Int.toNat_natCast _
-
-private theorem toNat_odd_add_one {q i : ℕ} (hi : Odd i) :
-    (((q : ℤ) ^ i - (-1 : ℤ) ^ i)).toNat = q ^ i + 1 := by
-  rw [hi.neg_one_pow, sub_neg_eq_add]
-  rw [show ((q : ℤ) ^ i + 1) = ((q ^ i + 1 : ℕ) : ℤ) by
-    push_cast
-    ring]
-  exact Int.toNat_natCast _
-
-private theorem ordA_three_eq (q : ℕ) :
-    ordA 3 q = q ^ 6 * ((q ^ 2 - 1) * (q ^ 3 - 1) * (q ^ 4 - 1)) / Nat.gcd 4 (q - 1) := by
-  simp [ordA, Finset.prod_Icc_succ_top, Nat.mul_assoc]
-
-private theorem ordTwistedA_three_eq {q : ℕ} (hq : 1 ≤ q) :
-    ordTwistedA 3 q =
-      q ^ 6 * ((q ^ 2 - 1) * (q ^ 3 + 1) * (q ^ 4 - 1)) / Nat.gcd 4 (q + 1) := by
-  rw [ordTwistedA, show Finset.Icc 2 (3 + 1) = {2, 3, 4} from rfl, Finset.prod_insert (by decide),
-    Finset.prod_pair (by norm_num), toNat_even_sub_one hq (by decide),
-    toNat_odd_add_one (by decide), toNat_even_sub_one hq (by decide),
-    show 3 * (3 + 1) / 2 = 6 from rfl, show (3 : ℕ) + 1 = 4 from rfl, Nat.mul_assoc]
-
-private theorem ordBC_two_eq (q : ℕ) :
-    ordBC 2 q = q ^ 4 * ((q ^ 2 - 1) * (q ^ 4 - 1)) / Nat.gcd 2 (q - 1) := by
-  rw [ordBC, show Finset.Icc 1 2 = ({1, 2} : Finset ℕ) from rfl, Finset.prod_pair (by norm_num),
-    show (2 : ℕ) * 1 = 2 from rfl, show (2 : ℕ) * 2 = 4 from rfl]
 
 theorem LieModel.two_le_pRank_psl4_of_dvd [Finite X] {p f r : ℕ} (h : LieModel X .PSL 4 p f)
     (hr : r.Prime) (hr2 : r ≠ 2) (hrq : r ∣ p ^ f - 1) :
@@ -340,7 +310,7 @@ theorem LieModel.three_thousand_six_hundred_lt_card_psl4 {p f : ℕ}
       _ ≤ p ^ f := le_trans h2 (Nat.pow_le_pow_left h1 f)
   rw [h.card_eq_lieOrd (by norm_num : (4 : ℕ) ≠ 0)]
   change 3600 < ordA 3 (p ^ f)
-  rw [ordA_three_eq]
+  rw [LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.gomiOddD_ordA_three_eq]
   rcases eq_or_lt_of_le hq2 with hq | hq
   · rw [← hq]
     norm_num
@@ -391,7 +361,7 @@ theorem LieModel.three_thousand_six_hundred_lt_card_psu4 {p f : ℕ}
       _ ≤ p ^ f := le_trans h2 (Nat.pow_le_pow_left h1 f)
   rw [h.card_eq_lieOrd (by norm_num : (4 : ℕ) ≠ 0)]
   change 3600 < ordTwistedA 3 (p ^ f)
-  rw [ordTwistedA_three_eq hq1]
+  rw [GH74.Generic.BProg.B2.T1G2.ordTwistedA_three_eq hq1]
   rcases eq_or_lt_of_le hq2 with hq | hq
   · rw [← hq]
     decide
@@ -442,7 +412,7 @@ theorem LieModel.three_thousand_six_hundred_lt_card_psp4 {p f : ℕ}
     exact hne (by rw [hpq])
   rw [h.card_eq_lieOrd (by norm_num : (2 : ℕ) ≠ 0)]
   change 3600 < ordBC 2 (p ^ f)
-  rw [ordBC_two_eq]
+  rw [LocalAnalysis.UniquenessCase.UC6.N588.ordBC_two_eq]
   have hq3 : 3 ≤ p ^ f := by
     rcases eq_or_lt_of_le hq2 with hq | hq
     · exact absurd hq.symm hne2

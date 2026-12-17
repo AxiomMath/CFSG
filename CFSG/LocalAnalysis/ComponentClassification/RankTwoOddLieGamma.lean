@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bHypII
 public import CFSG.LocalAnalysis.ComponentClassification.Quasisimple
 public import CFSG.GroupTheory.HyperplaneGeneration
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -31,23 +34,6 @@ theorem Hyp46.exists_of (hT : NoncyclicFaithful T B) (hK : SylowInTightTwoNilpot
   obtain ⟨hel, h4, hN, hC⟩ := hT
   obtain ⟨X, hX, hTX, hnil, htight⟩ := hK
   exact ⟨X, hel, h4, hN, hC, hX, hTX, hnil, htight⟩
-
-theorem mem_normalizer_of_mem_normalizer_subgroupOf {X M : Subgroup H} (hXM : X ≤ M) {y : M}
-    (hy : y ∈ normalizer ((X.subgroupOf M : Subgroup M) : Set M)) :
-    (y : H) ∈ normalizer (X : Set H) := by
-  rw [mem_normalizer_iff] at hy ⊢
-  intro g
-  constructor
-  · intro hg
-    have h1 := (hy ⟨g, hXM hg⟩).mp (mem_subgroupOf.mpr hg)
-    simpa [mem_subgroupOf] using h1
-  · intro hg
-    have hgM : g ∈ M := by
-      have h2 : (y : H) * g * (y : H)⁻¹ ∈ M := hXM hg
-      have h3 := M.mul_mem (M.mul_mem (M.inv_mem y.2) h2) y.2
-      simpa [mul_assoc] using h3
-    have h4 := (hy ⟨g, hgM⟩).mpr (by simpa [mem_subgroupOf] using hg)
-    simpa [mem_subgroupOf] using h4
 
 theorem Hyp46.le_X (h : Hyp46 B T X) : T ≤ X := h.sylow.le
 
@@ -81,7 +67,7 @@ theorem Hyp46.mem_normalizer_of_mem [Finite H] (h : Hyp46 B T X) {y : H} (hy : y
   set M := T ⊔ B
   set y' : M := ⟨y, hy⟩
   have hy'N : y' ∉ normalizer ((X.subgroupOf M : Subgroup M) : Set M) := fun hN =>
-    hyN (mem_normalizer_of_mem_normalizer_subgroupOf h.le_sup hN)
+    hyN (AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf h.le_sup hN)
   have hodd := h.tight.2 y' hy'N
   set x' : M := ⟨x, h.le_sup hxX⟩
   have hmem : x' ∈ X.subgroupOf M ⊓ rightConjugate (X.subgroupOf M) y' :=
@@ -148,7 +134,7 @@ theorem Hyp46.restrict [Finite H] (h : Hyp46 B T X) {B' : Subgroup H} (hB' : B' 
     even_iff_two_dvd.mpr ((even_iff_two_dvd.mp h.even_card).trans (card_dvd_of_le hTX))
   exact ⟨h.elem, h.four_le, hTB', hfaith, inf_le_right, h.sylow.of_le hTX inf_le_left,
     h.twoNilpotent.mono inf_le_left,
-    tightlyEmbedded_inf_subgroupOf (sup_le_sup_left hB' T) h.tight heven⟩
+    StandardSubgroupAPI.tightlyEmbedded_inf_subgroupOf_of_le (sup_le_sup_left hB' T) h.tight heven⟩
 
 theorem le_iSup_inf_centralizer_of_odd [Finite H] {T Q C : Subgroup H} (hT : IsElemAbelian 2 T)
     (h4 : 4 ≤ Nat.card T) (hodd : Odd (Nat.card Q)) (hTQ : T ≤ normalizer (Q : Set H))
@@ -231,7 +217,7 @@ theorem Hyp46.false_of_le_normalizer [Finite H] (h : Hyp46 B T X) (hB : Open.IsQ
     obtain ⟨hyB, hyX⟩ := Subgroup.mem_inf.mp hy
     exact Subgroup.mem_inf.mpr ⟨B.mul_mem (B.mul_mem b.2 hyB) (B.inv_mem b.2),
       (mem_normalizer_iff.mp (hle b.2) y).mp hyX⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hB
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hB
       ((B ⊓ X).subgroupOf B) with hc | htop
   ·
     have hYC : B ⊓ X ≤ centralizer (B : Set H) := by

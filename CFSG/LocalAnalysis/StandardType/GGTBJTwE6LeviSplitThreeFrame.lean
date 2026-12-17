@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTBJTwE6LeviSplitThreeFrameAux
 public import CFSG.LocalAnalysis.StandardType.GGTorusF4Split
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6RankOuter
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -48,7 +49,7 @@ theorem twE6Split_frame
     exact hp.ne_one hζo.symm
   have hfixcard : Nat.card (fixField σ) = 2 ^ n :=
     E6RelativeTorus.natCard_fixField σ (by omega) hK hσ
-  obtain ⟨l⟩ := F4SplitTorus.exists_unitValue_equiv (K := fixField σ)
+  obtain ⟨l⟩ := exists_unitValue_equiv (K := fixField σ)
   rw [hfixcard] at l
   obtain ⟨B, hCB, hBC⟩ := exists_int_matrix_inverse_mod_of_isUnit_det
     (m := 2 ^ n - 1) CartanMatrix.F₄ (by
@@ -68,7 +69,7 @@ theorem twE6Split_frame
   have hconj : Function.Injective (MulAut.conj :
       ↥(graphFixedRootGroup TwistTag.E6 K σ) →*
         MulAut ↥(graphFixedRootGroup TwistTag.E6 K σ)) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hcenter
+    conj_injective_of_center_bot hcenter
   obtain ⟨hnN, -, e, he⟩ := tw3f_markedWeyl σ hp2 hζo hζ hζσ
   let eNat : CoxeterMatrix.F₄.Group ≃*
       ↥(ggAutomizer (⊤ : Subgroup ↥(graphFixedRootGroup TwistTag.E6 K σ)) E0) :=

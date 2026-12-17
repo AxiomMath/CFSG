@@ -10,6 +10,8 @@ public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -65,28 +67,6 @@ theorem relIndex_eq_three {H : Type*} [Group H] {E F : Subgroup H} (hFE : F ≤ 
   norm_num at h
   omega
 
-theorem mulAut_eq_one_of_central_diff {J : Type*} [Group J] (hJ : commutator J = ⊤)
-    (φ : MulAut J) (h : ∀ x : J, φ x * x⁻¹ ∈ Subgroup.center J) : φ = 1 := by
-  let lam : J →* Subgroup.center J :=
-    { toFun := fun x => ⟨φ x * x⁻¹, h x⟩
-      map_one' := by
-        apply Subtype.ext
-        simp
-      map_mul' := fun a b => by
-        apply Subtype.ext
-        have hb := Subgroup.mem_center_iff.1 (h b)
-        show φ (a * b) * (a * b)⁻¹ = (φ a * a⁻¹) * (φ b * b⁻¹)
-        calc φ (a * b) * (a * b)⁻¹ = φ a * ((φ b * b⁻¹) * a⁻¹) := by rw [map_mul]; group
-          _ = φ a * (a⁻¹ * (φ b * b⁻¹)) := by rw [← hb a⁻¹]
-          _ = (φ a * a⁻¹) * (φ b * b⁻¹) := by group }
-  have hker : commutator J ≤ lam.ker := Group.Abelianization.commutator_le_ker lam
-  rw [hJ] at hker
-  ext x
-  have h1 : lam x = 1 := hker (Subgroup.mem_top x)
-  have h2 : φ x * x⁻¹ = 1 := congrArg Subtype.val h1
-  show φ x = x
-  exact mul_inv_eq_one.1 h2
-
 noncomputable def quotCenterHom (J : Type*) [Group J] :
     MulAut J →* MulAut (J ⧸ Subgroup.center J) where
   toFun φ := QuotientGroup.congr (Subgroup.center J) (Subgroup.center J) φ
@@ -109,7 +89,7 @@ theorem quotCenterHom_injective {J : Type*} [Group J] (hJ : commutator J = ⊤) 
     Function.Injective (quotCenterHom J) := by
   rw [injective_iff_map_eq_one]
   intro φ hφ
-  refine mulAut_eq_one_of_central_diff hJ φ (fun x => ?_)
+  refine eq_one_of_mul_inv_mem_center hJ φ (fun x => ?_)
   have h1 : quotCenterHom J φ (x : J ⧸ Subgroup.center J) = (x : J ⧸ Subgroup.center J) := by
     simp [hφ]
   rw [quotCenterHom_mk] at h1
@@ -127,37 +107,6 @@ theorem quotCenterHom_injective {J : Type*} [Group J] (hJ : commutator J = ⊤) 
     rw [mul_inv_rev, inv_inv, key]
   rw [hfin]
   exact Subgroup.inv_mem _ hc
-
-theorem commutatorElement_mul_central_left {J : Type*} [Group J] (g k z : J)
-    (hz : z ∈ Subgroup.center J) : ⁅g * z, k⁆ = ⁅g, k⁆ := by
-  have hk : z * k * z⁻¹ = k := by
-    rw [← Subgroup.mem_center_iff.1 hz k, mul_inv_cancel_right]
-  have e : ⁅g * z, k⁆ = g * (z * k * z⁻¹) * g⁻¹ * k⁻¹ := by
-    rw [commutatorElement_def]
-    group
-  rw [e, hk, commutatorElement_def]
-
-theorem commutatorElement_mul_central_right {J : Type*} [Group J] (g k z : J)
-    (hz : z ∈ Subgroup.center J) : ⁅g, k * z⁆ = ⁅g, k⁆ := by
-  have hg : z * g⁻¹ * z⁻¹ = g⁻¹ := by
-    rw [← Subgroup.mem_center_iff.1 hz g⁻¹, mul_inv_cancel_right]
-  have e : ⁅g, k * z⁆ = g * k * (z * g⁻¹ * z⁻¹) * k⁻¹ := by
-    rw [commutatorElement_def]
-    group
-  rw [e, hg, commutatorElement_def]
-
-theorem eq_top_of_mul_center {J : Type*} [Group J] (hJ : commutator J = ⊤) {H : Subgroup J}
-    (hH : ∀ x : J, ∃ h ∈ H, ∃ z ∈ Subgroup.center J, x = h * z) : H = ⊤ := by
-  have hcomm : commutator J ≤ H := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro g₁ _ g₂ _
-    obtain ⟨h₁, hh₁, z₁, hz₁, rfl⟩ := hH g₁
-    obtain ⟨h₂, hh₂, z₂, hz₂, rfl⟩ := hH g₂
-    rw [commutatorElement_mul_central_left h₁ (h₂ * z₂) z₁ hz₁,
-      commutatorElement_mul_central_right h₁ h₂ z₂ hz₂, commutatorElement_def]
-    exact H.mul_mem (H.mul_mem (H.mul_mem hh₁ hh₂) (H.inv_mem hh₁)) (H.inv_mem hh₂)
-  rw [hJ] at hcomm
-  exact top_le_iff.1 hcomm
 
 theorem exists_fixed_mul_center {J : Type*} [Group J] [Finite J] (δ : MulAut J)
     (hδ : δ ^ 3 = 1) (hZ : ¬ 3 ∣ Nat.card (Subgroup.center J)) (x : J)

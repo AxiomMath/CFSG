@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch1Sec3Solvable
 public import CFSG.Quasithin.Background.FFC4Rank
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822R1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -69,7 +70,7 @@ theorem kzLiftPowThree_kz3 {X : Type} [Group X] [Finite X] (N : Subgroup X) [N.N
     obtain ⟨r, -, rfl⟩ := hs
     exact r.2
   have hcard : Nat.card (S.map (QuotientGroup.mk' N)) = Nat.card S := by
-    apply Ch1Sec3.card_map_of_inf_ker_eq_bot
+    apply card_map_of_inf_ker
     rw [QuotientGroup.ker_mk']
     exact hSN
   exact Subgroup.eq_of_le_of_card_ge hsub (by rw [hcard, hSc, hA])
@@ -195,13 +196,5 @@ theorem kzHomTrivialOfPerfect_kz3 {K M : Type} [Group K] [Group M] (f : K →* M
   have hk : f k ∈ f.range := MonoidHom.mem_range.mpr ⟨k, rfl⟩
   rw [h, Subgroup.mem_bot] at hk
   exact hk
-
-theorem kzTopCommutatorOfPerfect_kz3 {G : Type} [Group G] {K' : Subgroup G}
-    (hK : ⁅K', K'⁆ = K') : ⁅(⊤ : Subgroup K'), (⊤ : Subgroup K')⁆ = ⊤ := by
-  have hmap : Subgroup.map K'.subtype (⊤ : Subgroup K') = K' := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  apply Subgroup.map_injective (Subgroup.subtype_injective K')
-  rw [Subgroup.map_commutator, hmap]
-  exact hK
 
 end CFSG.Quasithin.H13

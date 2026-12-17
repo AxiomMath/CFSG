@@ -13,13 +13,6 @@ namespace CFSG.EvenSmallLie.TwoE6.Stroth23Inner
 open Subgroup CFSG.Monster CFSG.Monster.B CFSG.Monster.B.GSide CFSG.Monster.B.TwoA
   CFSG.Monster.B.TwoA.Amalgam CFSG.Monster.B.TwoA.Sp8
 
-theorem commute_conj {X : Type*} [Group X] (g : X) {a b : X} (h : Commute a b) :
-    Commute (g * a * g⁻¹) (g * b * g⁻¹) := by
-  show g * a * g⁻¹ * (g * b * g⁻¹) = g * b * g⁻¹ * (g * a * g⁻¹)
-  calc g * a * g⁻¹ * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by group
-    _ = g * (b * a) * g⁻¹ := by rw [h.eq]
-    _ = g * b * g⁻¹ * (g * a * g⁻¹) := by group
-
 @[expose] noncomputable def PS : Subgroup Shat := HS ⊓ cEdgeFix
 
 theorem mem_PS_iff {x : Shat} : x ∈ PS ↔ x ∈ HS ∧ x ∈ cEdgeFix := Iff.rfl
@@ -79,9 +72,9 @@ theorem exists_tau (hΦ : PhiData Φ) (hv : g * Φ (clabelS cv0) * g⁻¹ = Φ (
   have h2 : Commute (Φ q) (Φ (clabelS cv0)) :=
     (hΦ.commute_iff hqH clabelS_cv0_mem_HS).2 ((commute_clabelS_iff_mem cv0 q).2 hqA.1)
   obtain ⟨q', hq'H, hq'⟩ :=
-    hΦ.cent _ ((congrArg (Commute (g * Φ q * g⁻¹)) hw).mp (commute_conj g h1))
+    hΦ.cent _ ((congrArg (Commute (g * Φ q * g⁻¹)) hw).mp (LieType.SeitzGeneration.ExcWideThree.HeisA.commute_conj g h1))
   have h3 : Commute (g * Φ q * g⁻¹) (Φ (clabelS cw0)) :=
-    (congrArg (Commute (g * Φ q * g⁻¹)) hv).mp (commute_conj g h2)
+    (congrArg (Commute (g * Φ q * g⁻¹)) hv).mp (LieType.SeitzGeneration.ExcWideThree.HeisA.commute_conj g h2)
   have h4 : Commute (Φ q') (Φ (clabelS cw0)) :=
     (congrArg (fun t => Commute t (Φ (clabelS cw0))) hq').mpr h3
   exact ⟨q', mem_PS_iff.2 ⟨hq'H, HS_le hq'H, (commute_clabelS_iff_mem cw0 q').1
@@ -103,7 +96,7 @@ theorem tau_injective (hΦ : PhiData Φ) {τ : PS → Shat} (hτ : ∀ q, Φ (τ
 
 theorem conj_swap_clabelS {s : Shat} (hs0 : cvMul cv0 s = cw0) (hs1 : cvMul cw0 s = cv0) :
     s⁻¹ * clabelS cw0 * s⁻¹⁻¹ = clabelS cv0 ∧ s⁻¹ * clabelS cv0 * s⁻¹⁻¹ = clabelS cw0 := by
-  rw [inv_inv, ← GSide.clabelS_cvMul, ← GSide.clabelS_cvMul, hs0, hs1]
+  rw [inv_inv, ← Amalgam.clabelS_cvMul, ← Amalgam.clabelS_cvMul, hs0, hs1]
   exact ⟨rfl, rfl⟩
 
 theorem PhiData.exists_localData (hΦ : PhiData Φ)

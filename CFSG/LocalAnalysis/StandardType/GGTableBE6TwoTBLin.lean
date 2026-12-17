@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBE6TwoPilotAct
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6ThreeTwoTorus
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,10 +14,6 @@ open TableBExc.E6Three E6TwoPilot
 namespace E6TwoTB
 
 abbrev V : Type := Fin 4 → ZMod 3
-
-theorem zmod3_cases (a : ZMod 3) : a = 0 ∨ a = 1 ∨ a = 2 := by
-  revert a
-  decide
 
 theorem sub_refl_eq_update (i : Fin 4) (v : V) :
     v - reflFunE6Two i v • Pi.single i 1 = Function.update v i (-(v i)) := by
@@ -31,7 +29,7 @@ theorem sub_refl_eq_update (i : Fin 4) (v : V) :
 theorem single_mem_of_ne_zero (G : AddSubgroup V) (i : Fin 4) {a : ZMod 3} (ha : a ≠ 0)
     (h : (Pi.single i a : V) ∈ G) (b : ZMod 3) : (Pi.single i b : V) ∈ G := by
   have h1 : (Pi.single i (1 : ZMod 3) : V) ∈ G := by
-    rcases zmod3_cases a with rfl | rfl | rfl
+    rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases a with rfl | rfl | rfl
     · exact absurd rfl ha
     · exact h
     · have e : (Pi.single i (1 : ZMod 3) : V) = Pi.single i 2 + Pi.single i 2 := by
@@ -39,7 +37,7 @@ theorem single_mem_of_ne_zero (G : AddSubgroup V) (i : Fin 4) {a : ZMod 3} (ha :
         rfl
       rw [e]
       exact G.add_mem h h
-  rcases zmod3_cases b with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases b with rfl | rfl | rfl
   · rw [show ((Pi.single i (0 : ZMod 3)) : V) = 0 from Pi.single_zero i]
     exact G.zero_mem
   · exact h1
@@ -182,7 +180,7 @@ theorem exists_smul_of_commute (f : V → V) (hadd : ∀ v w, f (v + w) = f v + 
     · exact hl3
   have hsingle : ∀ (j : Fin 4) (a : ZMod 3), f (Pi.single j a) = Pi.single j (l 0 * a) := by
     intro j a
-    rcases zmod3_cases a with rfl | rfl | rfl
+    rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases a with rfl | rfl | rfl
     · rw [Pi.single_zero, f0, mul_zero, Pi.single_zero]
     · rw [mul_one, hfs j, hlall j]
     · have e : (Pi.single j (2 : ZMod 3) : V) = Pi.single j 1 + Pi.single j 1 := by

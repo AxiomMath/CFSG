@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointP.FusionOdd
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointP.FusionEven
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -52,7 +53,7 @@ theorem mem_zpowers_of_conjLine [hp : Fact p.Prime] [CharP F p] (hp2 : p ≠ 2) 
 theorem eq_zpowers_of_conj [hp : Fact p.Prime] [CharP F p] (hp2 : p ≠ 2) {L : Subgroup G}
     (hL : L ∈ ConjLines W x) : L = zpowers x := by
   obtain ⟨hLW, g, hg⟩ := hL
-  have hLy : L = zpowers (g * x * g⁻¹) := by rw [hg, map_conj_zpowers']
+  have hLy : L = zpowers (g * x * g⁻¹) := by rw [hg, a10yK_map_conj_zpowers]
   have hyL : g * x * g⁻¹ ∈ L := by rw [hLy]; exact mem_zpowers _
   have hy1 : g * x * g⁻¹ ≠ 1 := conj_ne_one h.x_ne_one g
   have hyx := h.mem_zpowers_of_conjLine hp2 (hLW hyL) ⟨g, hLy.symm.trans hg⟩

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Certificates.Kernel.Co2InvS.Mat
 public import CFSG.Certificates.Kernel.Co2InvS.BfsS
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 set_option exponentiation.threshold 600
 
@@ -38,8 +42,8 @@ theorem rec_spec {k : Nat} (h : recOK CF G Y FW N k = true) :
     intro g t e
     unfold edgeK at e
     rw [andK_eq, Bool.and_eq_true] at e
-    exact ⟨blt_iff.1 e.1, Nat.eq_of_beq_eq_true e.2⟩
-  refine ⟨fun j hj => ?_, blt_iff.1 hm, Nat.eq_of_beq_eq_true hr, hs, fun hi => ?_⟩
+    exact ⟨blt_eq_true.1 e.1, Nat.eq_of_beq_eq_true e.2⟩
+  refine ⟨fun j hj => ?_, blt_eq_true.1 hm, Nat.eq_of_beq_eq_true hr, hs, fun hi => ?_⟩
   · interval_cases j
     · exact edge e0
     · exact edge e1
@@ -47,55 +51,19 @@ theorem rec_spec {k : Nat} (h : recOK CF G Y FW N k = true) :
     · exact edge e3
     · exact edge e4
   · have hi' : involK (elemOf (recAt CF k)) = true := hi
-    rwa [implK_eq, iteT hi'] at hf
+    rwa [implK_eq, KS.PF.iteT hi'] at hf
 
 end Rec
-
-theorem sorted_inj {N : Nat} {σ f : Nat → Nat} (hs : ∀ i < N, σ i < N)
-    (hlt : ∀ i, i + 1 < N → f (σ i) < f (σ (i + 1))) :
-    ∀ a < N, ∀ b < N, f a = f b → a = b := by
-  have mono : ∀ i j, i < j → j < N → f (σ i) < f (σ j) := by
-    intro i j hij hj
-    induction j with
-    | zero => omega
-    | succ j ih =>
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hij with h | h
-      · exact lt_trans (ih h (by omega)) (hlt j hj)
-      · subst h
-        exact hlt i hj
-  have sinj : ∀ i < N, ∀ j < N, f (σ i) = f (σ j) → i = j := by
-    intro i hi j hj e
-    rcases lt_trichotomy i j with h | h | h
-    · exact absurd e (ne_of_lt (mono i j h hj))
-    · exact h
-    · exact absurd e (ne_of_gt (mono j i h hi))
-  have himg : (Finset.range N).image σ = Finset.range N := by
-    apply Finset.eq_of_subset_of_card_le
-    · intro x hx
-      obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 hx
-      exact Finset.mem_range.2 (hs i (Finset.mem_range.1 hi))
-    · rw [Finset.card_image_of_injOn]
-      intro i hi j hj e
-      exact sinj i (Finset.mem_range.1 hi) j (Finset.mem_range.1 hj) (by rw [e])
-  have surj : ∀ a < N, ∃ i < N, σ i = a := by
-    intro a ha
-    have : a ∈ (Finset.range N).image σ := by rw [himg]; exact Finset.mem_range.2 ha
-    obtain ⟨i, hi, e⟩ := Finset.mem_image.1 this
-    exact ⟨i, Finset.mem_range.1 hi, e⟩
-  intro a ha b hb e
-  obtain ⟨i, hi, rfl⟩ := surj a ha
-  obtain ⟨j, hj, rfl⟩ := surj b hb
-  rw [sinj i hi j hj e]
 
 theorem stK_cases (t m : Nat) : stK t m = if t < m then m else if t = m then m + 1 else BAD := by
   unfold stK
   rw [selN_eq, selN_eq]
   by_cases h1 : t < m
-  · rw [blt_iff.2 h1, iteT rfl, iteT h1]
-  · rw [blt_false h1, iteF Bool.false_ne_true, iteF h1]
+  · rw [blt_eq_true.2 h1, KS.PF.iteT rfl, KS.PF.iteT h1]
+  · rw [blt_false h1, KS.PF.iteF Bool.false_ne_true, KS.PF.iteF h1]
     by_cases h2 : t = m
-    · rw [h2, Nat.beq_refl, iteT rfl, iteT rfl]
-    · rw [beq_false h2, iteF Bool.false_ne_true, iteF h2]
+    · rw [h2, Nat.beq_refl, KS.PF.iteT rfl, KS.PF.iteT rfl]
+    · rw [nbeqF h2, KS.PF.iteF Bool.false_ne_true, KS.PF.iteF h2]
 
 theorem BAD_eq : BAD = 2 ^ 19 := rfl
 
@@ -108,7 +76,7 @@ theorem stK_step {E : Nat → Nat → Nat} {i j m : Nat} (ht : E i j < BAD) (hm 
   · simp only [rStep]
     split_ifs at h ⊢ <;> first | rfl | omega
   · subst h
-    rw [iteT ht]
+    rw [KS.PF.iteT ht]
 
 theorem rowK_rRow {E : Nat → Nat → Nat} {i m m' : Nat} (hE : ∀ j < 5, E i j < BAD) (hm : m < BAD)
     (h : rowK m (E i 0) (E i 1) (E i 2) (E i 3) (E i 4) = m') (hm' : m' < BAD) :
@@ -169,14 +137,14 @@ theorem Lf_inj (hR : Recs CF G Y FW N) : ∀ a < N, ∀ b < N, Lf CF a = Lf CF b
     have h := (rec_spec (hR.ok i hi)).2.2.2.1
     unfold sortK at h
     rw [andK_eq, Bool.and_eq_true] at h
-    exact blt_iff.1 h.1
+    exact blt_eq_true.1 h.1
   have hlt : ∀ i, i + 1 < N →
       elemAt CF (sOf (recAt CF i)) < elemAt CF (sOf (recAt CF (i + 1))) := by
     intro i hi
     have h := (rec_spec (hR.ok i (by omega))).2.2.2.1
     unfold sortK at h
-    rw [andK_eq, Bool.and_eq_true, implK_eq, blt_iff.2 hi, iteT rfl] at h
-    exact blt_iff.1 h.2
+    rw [andK_eq, Bool.and_eq_true, implK_eq, blt_eq_true.2 hi, KS.PF.iteT rfl] at h
+    exact blt_eq_true.1 h.2
   have hinj := sorted_inj (f := elemAt CF) hs hlt
   intro a ha b hb e
   exact hinj a ha b hb (unpack_inj (elemAt_lt CF a) (elemAt_lt CF b) e)
@@ -195,13 +163,13 @@ theorem Mf_row (hR : Recs CF G Y FW N) : ∀ k < N, k < Mf CF N k ∧
       some (Mf CF N (k + 1)) := by
   intro k hk
   obtain ⟨-, hm, hr, -, -⟩ := rec_spec (hR.ok k hk)
-  have e1 : Mf CF N k = mOf (recAt CF k) := iteT hk
+  have e1 : Mf CF N k = mOf (recAt CF k) := KS.PF.iteT hk
   have e2 : Mf CF N (k + 1) = nextM CF N k := by
     unfold Mf nextM
     rw [selN_eq]
     by_cases h : k + 1 < N
-    · rw [iteT h, blt_iff.2 h, iteT rfl]
-    · rw [iteF h, blt_false h, iteF Bool.false_ne_true]
+    · rw [KS.PF.iteT h, blt_eq_true.2 h, KS.PF.iteT rfl]
+    · rw [KS.PF.iteF h, blt_false h, KS.PF.iteF Bool.false_ne_true]
   refine ⟨by rw [e1]; exact hm, ?_⟩
   rw [hR.gsize, e1, e2]
   refine rowK_rRow (fun j _ => fld19_lt _ _) (fld19_lt _ _) hr ?_
@@ -223,9 +191,9 @@ theorem enum_facts (hR : Recs CF G Y FW N) :
   refine bfsS_replay (Lf_inj hR) (Lf_tbl hR) ?_ (M := Mf CF N) ?_ ?_ (Mf_row hR)
   · rw [Lf, hR.zero, ← idRows_eq]
   · unfold Mf
-    rw [iteT hR.pos, hR.one]
+    rw [KS.PF.iteT hR.pos, hR.one]
   · unfold Mf
-    rw [iteF (Nat.lt_irrefl N)]
+    rw [KS.PF.iteF (Nat.lt_irrefl N)]
 
 end Enum
 

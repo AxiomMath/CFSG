@@ -3,7 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246A7Perm
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
+public import CFSG.Foundations.Catalog
 
 public section
 

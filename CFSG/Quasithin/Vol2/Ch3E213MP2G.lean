@@ -96,7 +96,7 @@ theorem pkgSzPaired
     exact Subgroup.comap_map_eq_self_of_injective (Subgroup.subtype_injective _) _
   have hcard : (kerIn (M ⊓ Ch3n.pairI V (g : G)⁻¹) (Ch3n.pairI V (g : G)⁻¹)).relIndex
       (Ch3n.pairI V (g : G)⁻¹) = Nat.card L₁ := by
-    rw [hker, ← hIX, relIndex_pCoreOf_map_subtype, P4.card_quotient_pCore_eq hψs hψk']
+    rw [hker, ← hIX, relIndex_pCoreOf_map_subtype, P3.card_quotient_pCore_eq hψs hψk']
   refine ⟨(g : G)⁻¹, H.inv_mem g.2, hpair, hc2, hne, ?_⟩
   rcases hmodel with ⟨ℓ, hℓ, hℓ2, -, -, hcardL⟩ | ⟨b, hb, ⟨eL⟩⟩
   · exact relIndex_le_of_dihedral hpair hc2 hℓ hℓ2 (a := 1) le_rfl

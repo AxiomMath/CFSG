@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1OutE6Untw
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6IsoPlaneLarge
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieI5LowTw
+import CFSG.Mathlib.Algebra.Group.Defs
 
 set_option linter.unusedSectionVars false
 
@@ -34,7 +35,7 @@ theorem inner_of_twistedE6_of_not_dvd {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 �
     rw [hker]
     exact le_sup_left
   have hxk : x ∈ Θ.ker :=
-    y1out_innAutDerived_le_ker_of_comm Θ (fun a b => y1out_mul_comm_of_isCyclic a b) hinn hx
+    y1out_innAutDerived_le_ker_of_comm Θ (fun a b => comm_of_isCyclic a b) hinn hx
   rw [hker] at hxk
   have hdiag : twistedE6Diag K σ ≤ inner (twistedE6RootGroup K σ) := by
     have hq := card_twistedE6Diag_map_le_gcd (q := ℓ ^ f) K hK σ hσ

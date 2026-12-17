@@ -15,6 +15,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PrimeOrderSubgroupIntersecti
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma27QuotientIndex
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 namespace CFSG
 end CFSG
@@ -311,7 +312,7 @@ public theorem secondCase_a7_inverted_subgroup_not_normal_Hhat
       (FU_le_fittingSubgroupOf_Hhat_of_centralizerStructure c h26)
   have hUleNX : c.U ≤ Subgroup.normalizer (X : Set G) := by
     have hUleNUe : c.U ≤ Subgroup.normalizer (Ue : Set G) :=
-      hUleHe.trans (le_normalizer_of_isNormalIn hUeNormalHe)
+      hUleHe.trans (le_normalizer_of_isNormalIn_local hUeNormalHe)
     exact (le_inf Subgroup.le_normalizer hUleNUe).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   have hKeLeUe : Ke ≤ Ue := by
@@ -334,15 +335,15 @@ public theorem secondCase_a7_inverted_subgroup_not_normal_Hhat
       _ = (od.s : G) := by simp [mul_assoc]
   have hsNX : (od.s : G) ∈ Subgroup.normalizer (X : Set G) := by
     have hsNU : (od.s : G) ∈ Subgroup.normalizer (c.U : Set G) :=
-      le_normalizer_of_isNormalIn hUnormal hsHhat
+      le_normalizer_of_isNormalIn_local hUnormal hsHhat
     have hsNUe : (od.s : G) ∈ Subgroup.normalizer (Ue : Set G) :=
-      le_normalizer_of_isNormalIn hUeNormalHe hsHe
+      le_normalizer_of_isNormalIn_local hUeNormalHe hsHe
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hsNU, hsNUe⟩
   let V : Subgroup G := twoCoreOf c.Hhat
   have hkleinBranch := secondCase_a7_klein_branch hmin c w d hA7 hmodel
   have hkleinCore : IsKleinFour (pCore 2 c.Hhat) := hkleinBranch.1
   have hVK : IsKleinFour V := by
-    simpa [V] using firstCase_klein_V_klein c hkleinCore
+    simpa [V] using twoCoreOf_isKleinFour_of_centralizerStructure c hkleinCore
   have hVnormal : IsNormalIn V c.Hhat := by
     dsimp [V, twoCoreOf]
     refine ⟨Subgroup.map_subtype_le (pCore 2 c.Hhat), ?_⟩

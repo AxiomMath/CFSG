@@ -16,27 +16,11 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.LieType.AlgebraicGroups
 
 
-private theorem q2cOrb_rho_add {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
-    (S : LangSetup τ L p₀) (x y : Fin τ.rank → ℤ) :
-    S.ρ (x + y) = S.ρ x + S.ρ y := by
-  have h : ∀ z, iform (S.ρ (x + y) - S.ρ x - S.ρ y) (S.ρ z) = 0 := by
-    intro z
-    rw [iform_sub_left, iform_sub_left, S.frob.iform_eq, S.frob.iform_eq, S.frob.iform_eq,
-      iform_add_left]
-    ring
-  have h0 := h (S.ρ.symm (S.ρ (x + y) - S.ρ x - S.ρ y))
-  rw [Equiv.apply_symm_apply] at h0
-  have h1 : S.ρ (x + y) - S.ρ x - S.ρ y = 0 := by
-    by_contra hne
-    exact (iform_self_pos hne).ne' h0
-  rw [sub_sub, sub_eq_zero] at h1
-  exact h1
-
 private noncomputable def q2cOrb_rhoLinMap {τ : Tag} {L : Type} [Field L] [IsAlgClosed L]
     {p₀ : ℕ} (S : LangSetup τ L p₀) :
     (Fin τ.rank → ℤ) →ₗ[ℤ] (Fin τ.rank → ℤ) :=
   (AddMonoidHom.mk' (S.ρ : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ))
-    (q2cOrb_rho_add S)).toIntLinearMap
+    (LangSetup.rho_add S)).toIntLinearMap
 
 private theorem q2cOrb_finrank_span_eq_compRank {τ : Tag} (Ψ : Set (Fin τ.rank → ℤ))
     (hΨ : Ψ.Finite) : Module.finrank ℤ (Submodule.span ℤ Ψ) = compRank Ψ := by
@@ -129,7 +113,7 @@ private theorem q2cOrb_orth_iterate {τ : Tag} {L : Type} [Field L] [IsAlgClosed
     rw [h2] at h1
     have h3 := (Set.image_injective.2 (S.ρ.injective.iterate k)) h1
     exact hmin (l - k) (by omega) (by omega) h3.symm
-  exact iform_eq_zero_of_mem_componentRoots hne hxk hyl
+  exact LieType.Chevalley.iform_eq_zero_of_ne_class hne hxk hyl
 
 theorem componentOrbitLength_mul_compRank_le {τ : Tag} {L : Type} [Field L] [IsAlgClosed L]
     [CharP L 2] {p₀ : ℕ} (S : LangSetup τ L p₀) {a : Fin τ.rank → Lˣ}

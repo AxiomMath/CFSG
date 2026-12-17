@@ -25,13 +25,13 @@ theorem mem_tailBorel_of_diag {g : ((Fin r ⊕ Fin r → K) × A) ≃ₗ[K] ((Fi
   · rw [tailFlag, Submodule.map_span, span_le]
     rintro _ ⟨_, ⟨j, hj, rfl⟩, rfl⟩
     obtain ⟨c, -, hc⟩ := hg j
-    rw [LinearEquiv.coe_coe, hc]
+    rw [LinearEquiv.coe_toLinearMap, hc]
     exact Submodule.smul_mem _ _ (subset_span ⟨j, hj, rfl⟩)
   · rw [tailFlag, span_le]
     rintro _ ⟨j, hj, rfl⟩
     obtain ⟨c, hc0, hc⟩ := hg j
     refine ⟨c⁻¹ • hypVec K A (.inl j), Submodule.smul_mem _ _ (subset_span ⟨j, hj, rfl⟩), ?_⟩
-    rw [LinearEquiv.coe_coe, map_smul, hc, smul_smul, inv_mul_cancel₀ hc0, one_smul]
+    rw [LinearEquiv.coe_toLinearMap, map_smul, hc, smul_smul, inv_mul_cancel₀ hc0, one_smul]
 
 theorem prodHom_rootElt_mem (β : Fin r → ℤ) (t : K) :
     prodHom A (rootElt r K β t) ∈ orthElementaryGroup (quadTail r qA) := by

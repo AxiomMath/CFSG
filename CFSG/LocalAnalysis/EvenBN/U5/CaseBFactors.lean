@@ -2,6 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBModel
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -59,7 +67,7 @@ theorem exists_isSylowOf_ne {k : Type*} [Field k] [Finite k] {m : ℕ} (hk : Nat
   · exact ⟨R, hRs, hPR⟩
   let g : Matrix.SpecialLinearGroup (Fin 2) k := ⟨!![1, 0; 1, 1], by simp [Matrix.det_fin_two]⟩
   set y : X := φ.symm g with hy
-  refine ⟨R.map (MulAut.conj (y : G)).toMonoidHom, Prelim.isSylowOf_map_conj hRs y.2, ?_⟩
+  refine ⟨R.map (MulAut.conj (y : G)).toMonoidHom, UniquenessCase.PartTwo.s16c7_isSylowOf_conj hRs y.2, ?_⟩
   intro heq
   have h10 : (g : Matrix (Fin 2) (Fin 2) k) 1 0 ≠ 0 := by simp [g]
   have hsup := EvenLinearTwoModule.upperUnipotent_sup_map_conj_eq_top h10
@@ -124,7 +132,7 @@ theorem commutator_Kc : ⁅c.Kc, c.Kc⁆ = c.Kc :=
   commutator_normalClosureIn (c.X_le_L₁ hB) (c.commutator_X hB.hyp)
 
 theorem map_conj_t_L₁ : d.L₁.map (MulAut.conj d.t).toMonoidHom = d.L₁ :=
-  map_conj_eq_of_mem_normalizer hB.hyp.t_mem_normalizer_L₁
+  map_conj_eq_of_mem_normalizer' hB.hyp.t_mem_normalizer_L₁
 
 theorem Kt_le_L₁ : c.Kt ≤ d.L₁ := by
   rw [← map_conj_t_L₁ hB]
@@ -150,8 +158,8 @@ theorem X_le_normalizer_D : c.X ≤ normalizer (d.D : Set G) :=
 
 theorem L₁_le_normalizer_D_sup_X : d.L₁ ≤ normalizer ((d.D ⊔ c.X : Subgroup G) : Set G) := by
   rw [hB.L₁_eq]
-  refine sup_le (fun x hx => le_normalizer (mem_sup_left hx)) fun m hm => ?_
-  exact Common.mem_normalizer_sup (hB.hyp.L₁_le_normalizer_D (hB.M₁_le_L₁ hm))
+  refine sup_le (fun x hx => le_normalizer (Subgroup.mem_sup_left hx)) fun m hm => ?_
+  exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hB.hyp.L₁_le_normalizer_D (hB.M₁_le_L₁ hm))
     (c.M₁_le_normalizer_X hm)
 
 theorem Kc_le_D_sup_X : c.Kc ≤ d.D ⊔ c.X :=
@@ -161,7 +169,7 @@ theorem Uc_eq : d.Uc c.S c.X = d.D ⊔ (c.X ⊓ c.S) := by
   have e : d.D ⊔ d.Kc c.X = d.D ⊔ c.X :=
     le_antisymm (sup_le le_sup_left (c.Kc_le_D_sup_X hB)) (sup_le_sup_left (c.X_le_Kc hB) _)
   rw [Uc, e, inf_comm]
-  exact sup_inf_eq_of_le (c.D_le_S hB) (c.X_le_normalizer_D hB)
+  exact ABGTheoremB.sup_inf_eq_of_le_normalizer (c.D_le_S hB) (c.X_le_normalizer_D hB)
 
 theorem commutatorElement_mem_F {a b : G} (ha : a ∈ d.D) (hb : b ∈ d.D) :
     a * b * a⁻¹ * b⁻¹ ∈ d.F := by
@@ -189,9 +197,9 @@ theorem centerIn_Uc :
   apply le_antisymm
   · rintro z ⟨hzU, hzc⟩
     obtain ⟨e, he, x, hx, rfl⟩ :=
-      exists_mul_of_mem_sup_of_le_normalizer (inf_le_left.trans (c.X_le_normalizer_D hB)) hzU
+      ABGTheoremB.exists_mul_of_mem_sup (inf_le_left.trans (c.X_le_normalizer_D hB)) hzU
     have hcD : ∀ a ∈ d.D, a * (e * x) = (e * x) * a := fun a ha =>
-      mem_centralizer_iff.1 hzc a (mem_sup_left ha)
+      mem_centralizer_iff.1 hzc a (Subgroup.mem_sup_left ha)
     have hx1 : x = 1 := by
       refine c.eq_one_of_mem_X hB (Subgroup.mem_inf.1 hx).1 fun a ha => ?_
       have e1 : x * a * x⁻¹ = e⁻¹ * a * e := by
@@ -205,11 +213,11 @@ theorem centerIn_Uc :
     subst hx1
     simp only [mul_one] at hcD hzc ⊢
     refine Subgroup.mem_inf.2 ⟨?_, mem_centralizer_iff.2 fun y hy =>
-      mem_centralizer_iff.1 hzc y (mem_sup_right hy)⟩
+      mem_centralizer_iff.1 hzc y (Subgroup.mem_sup_right hy)⟩
     rw [← hB.centerIn_D]
     exact ⟨he, mem_centralizer_iff.2 fun a ha => by simpa using hcD a ha⟩
   · rintro z ⟨hzF, hzc⟩
-    refine ⟨mem_sup_left (hB.F_le_D hzF), mem_centralizer_iff.2 fun y hy => ?_⟩
+    refine ⟨Subgroup.mem_sup_left (hB.F_le_D hzF), mem_centralizer_iff.2 fun y hy => ?_⟩
     have hle : d.D ⊔ (c.X ⊓ c.S) ≤ centralizer ({z} : Set G) := sup_le
       (fun a ha => mem_centralizer_singleton_iff.2
         (mem_centralizer_iff.1 (hB.D_le_centralizer_F ha) z hzF).symm)
@@ -235,7 +243,7 @@ theorem isSylowOf_Y_inf_S : IsSylowOf 2 (c.Y ⊓ c.S) c.Y := by
 theorem map_conj_t_X_inf_S :
     (c.X ⊓ c.S).map (MulAut.conj d.t).toMonoidHom = c.Y ⊓ c.S := by
   rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj d.t).injective, c.map_conj_t_X hB.hyp,
-    map_conj_eq_of_mem_normalizer (c.t_mem_normalizer_S hB)]
+    map_conj_eq_of_mem_normalizer' (c.t_mem_normalizer_S hB)]
 
 theorem lt_card_F_X :
     2 ^ (2 * (2 * f)) < Nat.card (d.F ⊓ centralizer ((c.X ⊓ c.S : Subgroup G) : Set G) :
@@ -247,7 +255,7 @@ theorem lt_card_F_Y :
     2 ^ (2 * (2 * f)) < Nat.card (d.F ⊓ centralizer ((c.Y ⊓ c.S : Subgroup G) : Set G) :
       Subgroup G) := by
   rw [← c.map_conj_t_X_inf_S hB, Prelim.inf_centralizer_map_conj hB.hyp.t_mem_normalizer_F,
-    Prelim.card_map_conj]
+    card_map_conj]
   exact c.lt_card_F_X hB
 
 theorem F_inf_centralizer_X_inf_centralizer_Y :
@@ -256,7 +264,7 @@ theorem F_inf_centralizer_X_inf_centralizer_Y :
   rintro z ⟨⟨hzF, hzX⟩, hzY⟩
   refine Subgroup.mem_inf.2 ⟨hzF, ?_⟩
   have hz : z ∈ centralizer ((c.X ⊔ c.Y : Subgroup G) : Set G) := by
-    rw [Prelim.centralizer_sup_eq]
+    rw [centralizer_sup_eq_inf]
     exact Subgroup.mem_inf.2 ⟨hzX, hzY⟩
   rw [c.X_sup_Y] at hz
   exact centralizer_le (SetLike.coe_subset_coe.2 d.N₁_le_M₁) hz
@@ -280,24 +288,24 @@ theorem F_eq : c.F₁ ⊔ c.F₂ = d.F ∧ c.F₁ ⊓ c.F₂ = ⊥ ∧
 
 theorem L₁_le_normalizer_F₁ : d.L₁ ≤ normalizer (c.F₁ : Set G) := by
   rw [hB.L₁_eq]
-  refine sup_le (fun a ha => mem_normalizer_of_mem_centralizer'
+  refine sup_le (fun a ha => mem_normalizer_of_mem_centralizer
     (centralizer_le (SetLike.coe_subset_coe.2 inf_le_left) (hB.D_le_centralizer_F ha))) ?_
   intro m hm
-  exact Common.mem_normalizer_inf (hB.L₁_le_normalizer_F (hB.M₁_le_L₁ hm))
-    (normalizer_le_normalizer_centralizer _ (c.M₁_le_normalizer_X hm))
+  exact mem_normalizer_inf_of_mem (hB.L₁_le_normalizer_F (hB.M₁_le_L₁ hm))
+    (normalizer_le_centralizer_normalizer _ (c.M₁_le_normalizer_X hm))
 
 theorem L₁_le_normalizer_F₂ : d.L₁ ≤ normalizer (c.F₂ : Set G) := by
   rw [hB.L₁_eq]
-  refine sup_le (fun a ha => mem_normalizer_of_mem_centralizer'
+  refine sup_le (fun a ha => mem_normalizer_of_mem_centralizer
     (centralizer_le (SetLike.coe_subset_coe.2 inf_le_left) (hB.D_le_centralizer_F ha))) ?_
   intro m hm
-  exact Common.mem_normalizer_inf (hB.L₁_le_normalizer_F (hB.M₁_le_L₁ hm))
-    (normalizer_le_normalizer_centralizer _ (c.M₁_le_normalizer_Y hm))
+  exact mem_normalizer_inf_of_mem (hB.L₁_le_normalizer_F (hB.M₁_le_L₁ hm))
+    (normalizer_le_centralizer_normalizer _ (c.M₁_le_normalizer_Y hm))
 
 theorem Kc_le_centralizer_F₁ : c.Kc ≤ centralizer (c.F₁ : Set G) :=
   normalClosureIn_le (fun x hx => mem_centralizer_iff.2 fun _ hz =>
       (mem_centralizer_iff.1 (Subgroup.mem_inf.1 hz).2 x hx).symm)
-    ((c.L₁_le_normalizer_F₁ hB).trans (normalizer_le_normalizer_centralizer _))
+    ((c.L₁_le_normalizer_F₁ hB).trans (normalizer_le_centralizer_normalizer _))
 
 theorem F_inf_centralizer_Kc : d.F ⊓ centralizer (c.Kc : Set G) = c.F₁ := by
   apply le_antisymm
@@ -350,7 +358,7 @@ theorem commutatorElement_mem_F_of_mem {a b : G} (ha : a ∈ c.Kc) (hb : b ∈ c
     ⁅a, b⁆ ∈ d.F := by
   obtain ⟨-, hinf, -⟩ := hB.sec3_12 c.k inferInstance inferInstance c.card_k c.ψ
   rw [← hinf]
-  refine Subgroup.mem_inf.2 ⟨mem_sup_right ?_, mem_sup_right ?_⟩
+  refine Subgroup.mem_inf.2 ⟨Subgroup.mem_sup_right ?_, Subgroup.mem_sup_right ?_⟩
   · have : b * a⁻¹ * b⁻¹ ∈ c.Kc :=
       (mem_normalizer_iff.1 (c.L₁_le_normalizer_Kc (c.Kt_le_L₁ hB hb)) _).1 (inv_mem ha)
     rw [commutatorElement_def, show a * b * a⁻¹ * b⁻¹ = a * (b * a⁻¹ * b⁻¹) by group]
@@ -364,15 +372,15 @@ theorem exists_mul_F {z : G} (hz : z ∈ d.F) : ∃ z₁ ∈ c.F₁, ∃ z₂ �
   obtain ⟨hsup, -⟩ := c.F_eq hB
   have hFc := hB.hyp.isElementaryAbelian_F hB.gms
   rw [← hsup] at hz
-  exact exists_mul_of_mem_sup_of_commute (fun x hx y hy =>
-    Prelim.mul_comm_of_mem hFc (Subgroup.mem_inf.1 hx).1 (Subgroup.mem_inf.1 hy).1) hz
+  exact y_mem_sup_of_commute (fun x hx y hy =>
+    Sporadic.LySchreier.ea_comm hFc (Subgroup.mem_inf.1 hx).1 (Subgroup.mem_inf.1 hy).1) hz
 
 theorem commute_of_mem_Kc_of_mem_Kt {a b : G} (ha : a ∈ c.Kc) (hb : b ∈ c.Kt) :
     a * b = b * a := by
   obtain ⟨-, hinf, -⟩ := c.F_eq hB
   have hFc := hB.hyp.isElementaryAbelian_F hB.gms
   have hFab : ∀ x ∈ d.F, ∀ y ∈ d.F, x * y = y * x := fun _ hx _ hy =>
-    Prelim.mul_comm_of_mem hFc hx hy
+    Sporadic.LySchreier.ea_comm hFc hx hy
   have h2 : ⁅a, b⁆ ∈ c.F₂ := by
     refine commutatorElement_mem_of_perfect (c.commutator_Kc hB) hFab
       (fun k hk z hz => (mem_normalizer_iff.1 (hB.L₁_le_normalizer_F (c.Kc_le_L₁ hk)) z).1 hz)
@@ -394,7 +402,7 @@ theorem commute_of_mem_Kc_of_mem_Kt {a b : G} (ha : a ∈ c.Kc) (hb : b ∈ c.Kt
     · obtain ⟨z₁, hz₁, z₂, hz₂, rfl⟩ := c.exists_mul_F hB hz
       have e1 : k * z₂ * k⁻¹ = z₂ := by
         rw [← mem_centralizer_iff.1 (c.Kt_le_centralizer_F₂ hB hk) z₂ hz₂, mul_inv_cancel_right]
-      have hcomm : z₁ * z₂ = z₂ * z₁ := Prelim.mul_comm_of_mem hFc (Subgroup.mem_inf.1 hz₁).1
+      have hcomm : z₁ * z₂ = z₂ * z₁ := Sporadic.LySchreier.ea_comm hFc (Subgroup.mem_inf.1 hz₁).1
         (Subgroup.mem_inf.1 hz₂).1
       have e2 : (z₁ * z₂)⁻¹ * (k * (z₁ * z₂) * k⁻¹) = z₁⁻¹ * (k * z₁ * k⁻¹) := by
         rw [hcomm]
@@ -423,7 +431,7 @@ theorem Kc_inf_Kt : c.Kc ⊓ c.Kt = ⊥ := by
   rintro z ⟨hzK, hzKt⟩
   have hzF : z ∈ d.F := by
     rw [← hinf]
-    exact Subgroup.mem_inf.2 ⟨mem_sup_right hzK, mem_sup_right hzKt⟩
+    exact Subgroup.mem_inf.2 ⟨Subgroup.mem_sup_right hzK, Subgroup.mem_sup_right hzKt⟩
   have hz₁ : z ∈ c.F₁ := by
     rw [← c.F_inf_centralizer_Kc hB]
     exact Subgroup.mem_inf.2 ⟨hzF, c.Kt_le_centralizer_Kc hB hzKt⟩

@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerAbelian
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericCaseLayer
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -27,16 +30,6 @@ theorem le_of_isPGroup_two_of_le_centralizer (hD1 : TheoremD1 G) {p : ℕ}
   exact (hLW.trans (centralizer_le_normalizer _)).trans
     (le_of_three_le_pRank_inf hD1 hp hM hH hrank)
 
-omit [Finite G] in
-theorem le_normalizer_inf {A B E : Subgroup G} (hA : E ≤ normalizer (A : Set G))
-    (hB : E ≤ normalizer (B : Set G)) : E ≤ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  intro g hg
-  have hA' := Subgroup.mem_normalizer_iff.mp (hA hg)
-  have hB' := Subgroup.mem_normalizer_iff.mp (hB hg)
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA' h, hB' h]
-
 theorem pCoreOf_two_inf_centralizer_layer_eq_bot (hS : Setting G) (hD1 : TheoremD1 G) {p : ℕ}
     (hp : p ∈ rankThreeSigmaA G) {P : Sylow p G} {M : Subgroup G} (hM : IsCoreMaxLocal p P M)
     {x : G} (hx : IsGenericPoint p P M x)
@@ -53,10 +46,10 @@ theorem pCoreOf_two_inf_centralizer_layer_eq_bot (hS : Setting G) (hD1 : Theorem
     (E := (P : Subgroup G) ⊓ centralizer ({x} : Set G))
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).to_inf_left) hne
     (Subgroup.le_centralizer_iff.mp inf_le_right) (inf_le_left.trans hPM) ?_ hrk.ge)
-  refine le_normalizer_inf ((inf_le_left.trans hPM).trans
+  refine le_normalizer_inf_of ((inf_le_left.trans hPM).trans
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M)) ?_
   exact inf_le_right.trans ((le_normalizer_rankThreeLayer _).trans
-    (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup _))
+    (normalizer_le_centralizer_normalizer _))
 
 theorem layer_data_of_isGenericPoint {p : ℕ} [Fact p.Prime] {P : Sylow p G} {M : Subgroup G}
     {x : G} (hx : IsGenericPoint p P M x) {m : ℕ} (hm : 2 ≤ m)

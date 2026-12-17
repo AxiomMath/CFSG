@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseB
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseModE
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -16,34 +18,6 @@ namespace F53.Stellmacher.S43
 open CosetGeom Equiv Mod6
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
-
-omit [Finite G] in
-theorem inv_mul_mem_of_relIndex_two {N K : Subgroup G} (h : N.relIndex K = 2) {a b : G}
-    (ha : a ∈ K) (hb : b ∈ K) (hna : a ∉ N) (hnb : b ∉ N) : a⁻¹ * b ∈ N := by
-  obtain ⟨c, hc⟩ := Subgroup.index_eq_two_iff.mp h
-  have key : ∀ z : G, (hz : z ∈ K) → z ∉ N → (⟨z⁻¹, K.inv_mem hz⟩ : ↥K) * c ∈ N.subgroupOf K := by
-    intro z hz hzN
-    have hx : (⟨z⁻¹, K.inv_mem hz⟩ : ↥K) ∉ N.subgroupOf K := fun h' =>
-      hzN (by simpa using N.inv_mem (Subgroup.mem_subgroupOf.mp h'))
-    rcases hc ⟨z⁻¹, K.inv_mem hz⟩ with ⟨h1, _⟩ | ⟨h1, _⟩
-    · exact h1
-    · exact absurd h1 hx
-  have h1 := key a ha hna
-  have h2 := key b hb hnb
-  have h3 := (N.subgroupOf K).mul_mem h1 ((N.subgroupOf K).inv_mem h2)
-  have h4 : (⟨a⁻¹, K.inv_mem ha⟩ : ↥K) * c * ((⟨b⁻¹, K.inv_mem hb⟩ : ↥K) * c)⁻¹ =
-      ⟨a⁻¹, K.inv_mem ha⟩ * ⟨b⁻¹, K.inv_mem hb⟩⁻¹ := by group
-  rw [h4] at h3
-  simpa using Subgroup.mem_subgroupOf.mp h3
-
-omit [Finite G] in
-theorem sq_mem_of_relIndex_two {N K : Subgroup G} (h : N.relIndex K = 2) {x : G}
-    (hx : x ∈ K) : x * x ∈ N := by
-  by_cases hN : x ∈ N
-  · exact N.mul_mem hN hN
-  · have hN' : x⁻¹ ∉ N := fun h' => hN (by simpa using N.inv_mem h')
-    have := inv_mul_mem_of_relIndex_two h (K.inv_mem hx) hx hN' hN
-    simpa using this
 
 theorem smul_mem_nbrs_of_mem_stab (g : ↥(H ⊔ M)) {δ w : Geo H M} (hg : (g : G) ∈ stab δ)
     (hw : w ∈ nbrs δ) : g • w ∈ nbrs δ := by
@@ -118,7 +92,7 @@ theorem smul_ne_self (hA : F53Amalgam H M S) (hl : l ∈ nbrs δ) {d : G} (hd : 
   have hdl : d ∈ stab l := mem_stab_of_smul_eq h
   have hE : d ∈ stab l ⊓ stab δ := ⟨hdl, hd⟩
   have hP : IsPGroup 2 (stab l ⊓ stab δ : Subgroup G) :=
-    (sylow_stab_inf_left hA (nbrs_symm hl)).2.1
+    (sylow_stab_inf_left hA (S42B1.nbrs_symm hl)).2.1
   obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hP) ⟨d, hE⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h3 : orderOf d = 3 := orderOf_eq_prime hd3 hd1
@@ -166,14 +140,14 @@ theorem Yv_le_comm (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
   have hlv : vtype l = false := vtype_false_of_adj hδ hl
   have h1 := hs.Yv_eq_comm_comm hA h26 hδ hl
   rw [hs.comm_Qv_eq hA h26 hδ hl, h1]
-  exact comm_comm_le_comm (quot_stab_five hA hlv) (sylow_stab_inf_left hA (nbrs_symm hl))
+  exact comm_comm_le_comm (quot_stab_five hA hlv) (sylow_stab_inf_left hA (S42B1.nbrs_symm hl))
     (hs.of_vtype_false hlv).orth
 
 theorem comm_le_Zv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     (hδ : vtype δ = true) (hl : l ∈ nbrs δ) : ⁅Zv l, Qv δ⁆ ≤ Zv l := by
   have hlv : vtype l = false := vtype_false_of_adj hδ hl
   rw [hs.comm_Qv_eq hA h26 hδ hl]
-  exact comm_le (quot_stab_five hA hlv) (sylow_stab_inf_left hA (nbrs_symm hl))
+  exact comm_le (quot_stab_five hA hlv) (sylow_stab_inf_left hA (S42B1.nbrs_symm hl))
     (hs.of_vtype_false hlv).orth
 
 theorem relIndex_Yv_comm (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
@@ -223,10 +197,6 @@ theorem comm_Zv_inf_centralizer (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs
     (hQstl.trans (le_normalizer_pCoreOf 2 (stab l))) (hQstl.trans (stab_le_normalizer_Zv hA l))
   rw [← hs.Qv_sup_Qst hA h26 hδ hl, h1]
   exact hs.comm_Zv_Qst hA h26 hδ hl
-
-omit [Finite G] in
-theorem Zv_le_Vn_nbrs (hl : l ∈ nbrs δ) : Zv l ≤ Vn δ :=
-  le_iSup₂_of_le (f := fun (m : Geo H M) (_ : m ∈ nbrs δ) => Zv m) l hl le_rfl
 
 theorem Zv_decomp (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     (hδ : vtype δ = true) (hl : l ∈ nbrs δ) {u₀ u₁ : G} (h0 : u₀ ∈ ⁅Zv l, Qv δ⁆)
@@ -283,7 +253,7 @@ theorem mem_centralizer_of_comm (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs
   by_contra hhC
   have hV := isElemAbelian_Vn hA hb δ
   have hVc : ∀ a ∈ Vn δ, ∀ b ∈ Vn δ, a * b = b * a := fun a ha b hb' =>
-    isElemAbelian_comm hV ha hb'
+    StandardType.a8nr_comm_of_mem hV ha hb'
   have hYV : Yv δ ≤ Vn δ := (Yv_le_Zv hl).trans (Zv_le_Vn_nbrs hl)
   have hCV : ⁅Zv l, Qv δ⁆ ≤ Vn δ := (hs.comm_le_Zv hA h26 hδ hl).trans (Zv_le_Vn_nbrs hl)
   have hnY := hs.stab_le_normalizer_Yv hA h26 hδ
@@ -359,7 +329,7 @@ theorem edge_action (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
   · simp only [hC, ↓reduceIte]
     have hV := isElemAbelian_Vn hA hb δ
     have hVc : ∀ a ∈ Vn δ, ∀ b ∈ Vn δ, a * b = b * a := fun a ha b hb' =>
-      isElemAbelian_comm hV ha hb'
+      StandardType.a8nr_comm_of_mem hV ha hb'
     have hCV : ⁅Zv l, Qv δ⁆ ≤ Vn δ := (hs.comm_le_Zv hA h26 hδ hl).trans (Zv_le_Vn_nbrs hl)
     have hcomm : Commute u₀ u₁ := hVc _ (hCV h0) _ (Zv_le_Vn_nbrs hl h1)
     have hc : h * u₁ * h⁻¹ * u₁⁻¹ ∈ ⁅Zv l, Qv δ⁆ := hs.edge_C hA h26 hδ hl h1 hh
@@ -416,7 +386,7 @@ theorem exists_frame (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α
     · exact ⟨2, by rw [lv2, h]⟩
   have hV := isElemAbelian_Vn hA hb δ
   have hVc : ∀ a ∈ Vn δ, ∀ b ∈ Vn δ, a * b = b * a := fun a ha b hb' =>
-    isElemAbelian_comm hV ha hb'
+    StandardType.a8nr_comm_of_mem hV ha hb'
   have hVs : ∀ a ∈ Vn δ, a * a = 1 := fun a ha => by
     have := isElemAbelian_pow_eq_one hV ha
     simpa [pow_two] using this
@@ -551,7 +521,7 @@ theorem exists_frame (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α
     exact ⟨Equiv.ofBijective f hbij, fun i => by rw [Equiv.ofBijective_apply]; exact (hf i).symm⟩
   have hCy2 := (hs.relIndex_centralizer_Yv hA h26 hδ hl).1
   have hdCy : d ∈ stab δ ⊓ Subgroup.centralizer (Yv δ : Set G) := by
-    have h := sq_mem_of_relIndex_two hCy2 hg0
+    have h := ClassicalInvolution.Disconnected.AschTight.Sec7.mul_self_mem_of_relIndex_two hCy2 hg0
     have e : d = (d * d) * (d * d) := by
       have h4 : d * d * (d * d) = d ^ 3 * d := by
         simp only [pow_succ, pow_zero, one_mul, mul_assoc]
@@ -658,7 +628,7 @@ theorem exists_frame (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α
     rwa [chi_eq_false hdCy] at this
   obtain ⟨s, hsQ, hsQ'⟩ := hs29.exists_q
   have hsl : s ∈ stab l := pCoreOf_le 2 _ hsQ
-  have hsδ : s ∈ stab δ := Qv_le_stab_of_mem_nbrs hA (nbrs_symm hl) hsQ
+  have hsδ : s ∈ stab δ := Qv_le_stab_of_mem_nbrs hA (S42B1.nbrs_symm hl) hsQ
   have hsswap := hs29.smul_swap (⟨s, stab_le l hsl⟩ : ↥(H ⊔ M)) hsl hsδ hsQ'
   have hsfix : (⟨s, stab_le l hsl⟩ : ↥(H ⊔ M)) • l = l := smul_eq_of_mem_stab hsl
   have a2 : D.Acts s (swap 1 2) false := by
@@ -705,7 +675,7 @@ theorem exists_frame (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α
 theorem mem_centralizer_of_pow_three (hA : F53Amalgam H M S) (h26 : Hss26AAt H M)
     (hs : Sit43 α) (hδ : vtype δ = true) (hl : l ∈ nbrs δ) {d : G} (hd : d ∈ stab δ)
     (hd3 : d ^ 3 = 1) : d ∈ stab δ ⊓ Subgroup.centralizer (Yv δ : Set G) := by
-  have h := sq_mem_of_relIndex_two (hs.relIndex_centralizer_Yv hA h26 hδ hl).1 hd
+  have h := ClassicalInvolution.Disconnected.AschTight.Sec7.mul_self_mem_of_relIndex_two (hs.relIndex_centralizer_Yv hA h26 hδ hl).1 hd
   have e : d = (d * d) * (d * d) := by
     have h4 : d * d * (d * d) = d ^ 3 * d := by
       simp only [pow_succ, pow_zero, one_mul, mul_assoc]
@@ -915,3 +885,16 @@ end Sit43
 end F53.Stellmacher.S43
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.F53.Stellmacher.S43.Even.E20A
+open CosetGeom
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G}
+
+omit [Finite G] in
+public theorem A_le_Vst {δ l : Geo H M} (hl : l ∈ nbrs δ) : ⁅Zv l, Qv δ⁆ ≤ Vst δ :=
+  Subgroup.commutator_mono (Sit43.Zv_le_Vn_nbrs hl) le_rfl
+
+end CFSG.Quasithin.F53.Stellmacher.S43.Even.E20A

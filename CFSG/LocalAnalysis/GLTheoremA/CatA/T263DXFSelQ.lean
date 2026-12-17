@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXSelQ
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXTw
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXHardDefs
 import all CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXTw
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.HardMathSupport.Timmesfeld.CrossChar.E6ThreeDiagTwisted
 
 public section
 
@@ -24,7 +26,7 @@ theorem exists_comp_of_twistedE6_q
     (hPβ : P ≤ fixSubgroup β) (hP2 : IsPGroup 2 ↥P) (hP1 : P ≠ ⊥) :
     ∃ J : Subgroup ↥(twistedE6RootGroup K σ), IsComponentOf J (fixSubgroup β) ∧ ⁅P, J⁆ ≠ ⊥ ∧
       P ≤ J ⊔ (fixSubgroup β ⊓ Subgroup.centralizer (J : Set ↥(twistedE6RootGroup K σ))) := by
-  have hK2 : ringChar K = 2 := ringChar_eq_two_of_card_eq_pow (n := f * 2)
+  have hK2 : ringChar K = 2 := exc_ringChar_two (n := f * 2)
     (by rw [hK, ← pow_mul])
   have : Finite ↥(twistedE6RootGroup K σ) := Subtype.finite
   obtain ⟨h, rfl⟩ := mem_range_twistedE6InndiagConj_of_mem_innAutDerived Nat.prime_two hf hK σ hσ

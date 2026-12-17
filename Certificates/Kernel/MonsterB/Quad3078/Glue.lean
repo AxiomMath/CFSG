@@ -4,6 +4,7 @@ module
 public import Certificates.Kernel.MonsterB.Quad3078.Twin
 public import CFSG.Certificates.Kernel.MonsterB.PairBfsSound
 public import CFSG.Certificates.Kernel.BabyMonster.OrbTreeWSound
+import CFSG.Init.Core
 
 public section
 
@@ -27,8 +28,8 @@ theorem zdK_iff (p : ℕ) :
   have e : zdK ZM p = andB (Nat.beq (bitK ZM (p / 256)) 1)
       (andB (Nat.beq (bitK ZM (p % 256)) 1) (notB (Nat.beq (p / 256) (p % 256)))) := rfl
   have hn : ∀ b : Bool, notB b = true ↔ b = false := by decide
-  rw [e, andB_eq_true, andB_eq_true, beq_iff, beq_iff, bitK_eq, bitK_eq, hn, Bool.eq_false_iff,
-    Ne, beq_iff]
+  rw [e, Pkt.pkt_andB_eq_true, Pkt.pkt_andB_eq_true, CFSG.beq_eq_true, CFSG.beq_eq_true, bitK_eq, bitK_eq, hn, Bool.eq_false_iff,
+    Ne, CFSG.beq_eq_true]
   cases ZM.testBit (p / 256) <;> cases ZM.testBit (p % 256) <;> simp
 
 @[expose] noncomputable def zSet : Finset ℕ := (Finset.range 256).filter fun a => ZM.testBit a = true

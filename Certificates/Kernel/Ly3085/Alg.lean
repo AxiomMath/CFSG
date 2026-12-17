@@ -38,9 +38,9 @@ theorem a_mB : sB = OM (RW 2) := by
   change CFSG.Blueprint.NativeSporadic.decode 5 111 1 CFSG.Blueprint.NativeSporadic.LySeed2 = _
   rw [CFSG.KD.BrLy.LySeedB.eq, h]
 
-theorem a_v1 : validM 5 147852 L H (RW 1) = true := (andT' (andT' d1_end).2).2
+theorem a_v1 : validM 5 147852 L H (RW 1) = true := (CFSG.KS.Mat3.andB_true3 (CFSG.KS.Mat3.andB_true3 d1_end).2).2
 
-theorem a_v2 : validM 5 147852 L H (RW 2) = true := (andT' (andT' d2_end).2).2
+theorem a_v2 : validM 5 147852 L H (RW 2) = true := (CFSG.KS.Mat3.andB_true3 (CFSG.KS.Mat3.andB_true3 d2_end).2).2
 
 theorem a_prod {r x y : Nat} (hx : validM 5 147852 L H (RW x) = true)
     (hy : validM 5 147852 L H (RW y) = true) (h : Nat.beq (RW r) (mul (RW x) (RW y)) = true) :
@@ -134,7 +134,7 @@ theorem alg_tree (M : Matrix (Fin 111) (Fin 111) (ZMod 5)) (cA : Commute M (OM (
   obtain ⟨-, cAT, eAT⟩ := tpose_sound consts (hnb := rfl) tpose1
   obtain ⟨-, cBT, eBT⟩ := tpose_sound consts (hnb := rfl) tpose2
   obtain ⟨hVc, -⟩ := rowsBasis_sound' consts (hnb := rfl) basisc
-  have hV0 : Vc 0 = vrow := Nat.eq_of_beq_eq_true (andT' treec).1
+  have hV0 : Vc 0 = vrow := Nat.eq_of_beq_eq_true (CFSG.KS.Mat3.andB_true3 treec).1
   have hv0 : VCanon 5 111 12 vrow := by
     rw [← hV0]
     exact hVc 0 (by norm_num)
@@ -161,18 +161,9 @@ theorem alg_rows (M : Matrix (Fin 111) (Fin 111) (ZMod 5)) (c : ZMod 5)
   rw [← this]
   exact Finset.sum_congr rfl fun k _ => mul_comm _ _
 
-theorem scalar_of_rows {n : Type*} [Fintype n] [DecidableEq n] {R Ri M : Matrix n n (ZMod 5)}
-    {c : ZMod 5} (hR : R * Ri = 1) (hRM : R * Mᵀ = c • R) : M = c • 1 := by
-  have hRi := mul_eq_one_comm.mp hR
-  have hT : Mᵀ = c • 1 := by
-    calc Mᵀ = Ri * R * Mᵀ := by rw [hRi, Matrix.one_mul]
-      _ = c • 1 := by rw [Matrix.mul_assoc, hRM, Matrix.mul_smul, hRi]
-  have := congrArg Matrix.transpose hT
-  rwa [Matrix.transpose_transpose, Matrix.transpose_smul, Matrix.transpose_one] at this
-
 theorem alg_basis (M : Matrix (Fin 111) (Fin 111) (ZMod 5)) (c : ZMod 5)
     (h : ∀ i < 111, M *ᵥ toVec 5 111 12 (Vc i) = c • toVec 5 111 12 (Vc i)) : M = c • 1 :=
-  scalar_of_rows (rowsBasis_sound' consts (hnb := rfl) basisc).2 (alg_rows M c h)
+  KernelHN.scalar_of_rows (rowsBasis_sound' consts (hnb := rfl) basisc).2 (alg_rows M c h)
 
 theorem commutant_scalar : ∀ M : Matrix (Fin 111) (Fin 111) (ZMod 5), M * sA = sA * M →
     M * sB = sB * M → ∃ c : ZMod 5, M = c • 1 := by

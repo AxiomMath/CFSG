@@ -3,6 +3,7 @@ module
 import Mathlib.Data.Nat.Choose.Dvd
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_2_a
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_2_b
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG
 end CFSG
@@ -58,14 +59,9 @@ public theorem CFSG.commutator_mul_factors_eq_of_commute
     {G : Type*} [Group G] {a b t d : G}
     (htb : Commute t b) (htd : Commute t d) (had : Commute a d) :
     ⁅a * t, b * d⁆ = ⁅a, b⁆ := by
-  rw [commutator_mul_right, commutator_mul_left]
+  rw [commutatorElement_mul_right_eq_mul_conj, commutatorElement_mul_left_eq_conj_mul]
   rw [htb.commutator_eq, (had.mul_left htd).commutator_eq]
   simp [mul_assoc]
-
-public theorem CFSG.conjugate_eq_commutator_mul {G : Type*} [Group G] (a b : G) :
-    a * b * a⁻¹ = ⁅a, b⁆ * b := by
-  rw [commutatorElement_def]
-  group
 
 public theorem CFSG.lowerCentralSeries_two_le_center_of_class3
     {R : Type*} [Group R] (hclass : NilpotencyClassLe 3 R) :
@@ -121,7 +117,7 @@ public theorem CFSG.commutator_pow_formula
                 exact (Subgroup.mem_center_iff.mp hcainv) a
       calc
         ⁅u ^ (n + 1), w⁆ = u ^ n * ⁅u, w⁆ * (u ^ n)⁻¹ * ⁅u ^ n, w⁆ := by
-          rw [pow_succ, commutator_mul_left]
+          rw [pow_succ, commutatorElement_mul_left_eq_conj_mul]
         _ = ((c ^ n)⁻¹ * a) * ((c ^ Nat.choose n 2)⁻¹ * a ^ n) := by
           rw [huconj, commutator_pow_formula htr n]
         _ = (c ^ n)⁻¹ * (c ^ Nat.choose n 2)⁻¹ * (a * a ^ n) := by
@@ -229,7 +225,7 @@ public theorem CFSG.mul_pow_formula_front {G : Type*} [Group G] {u v : G}
         calc
           v ^ n * u = (v ^ n * u * (v ^ n)⁻¹) * v ^ n := by simp [mul_assoc]
           _ = ⁅v ^ n, u⁆ * u * v ^ n := by
-            rw [conjugate_eq_commutator_mul]
+            rw [CFSG.conj_eq_commutator_mul]
           _ = ((e ^ Nat.choose n 2)⁻¹ * c ^ n) * u * v ^ n := by
             rw [commutator_pow_formula hcv n]
       have hcu_pow :
@@ -437,16 +433,10 @@ public theorem CFSG.mul_pow_formula_front {G : Type*} [Group G] {u v : G}
                   hchoose3b
                 simpa [A, B, C, mul_assoc] using hmain
 
-public theorem CFSG.prime_dvd_choose_two {p : ℕ} [Fact p.Prime] (hpodd : p ≠ 2) :
-    p ∣ Nat.choose p 2 := by
-  have hpprime : Nat.Prime p := Fact.out
-  have hlt : 2 < p := lt_of_le_of_ne hpprime.two_le (Ne.symm hpodd)
-  exact Nat.Prime.dvd_choose_self hpprime (k := 2) (by decide) hlt
-
 public theorem CFSG.choose_two_pow_eq_one
     {M : Type*} [Group M] {p : ℕ} [Fact p.Prime] {c : M}
     (hpodd : p ≠ 2) (hc : c ^ p = 1) : c ^ Nat.choose p 2 = 1 := by
-  rcases prime_dvd_choose_two (p := p) hpodd with ⟨k, hk⟩
+  rcases CFSG.proposition_3_9_prime_dvd_choose_two (p := p) hpodd with ⟨k, hk⟩
   calc
     c ^ Nat.choose p 2 = c ^ (p * k) := by simp [hk]
     _ = (c ^ p) ^ k := by rw [pow_mul]
@@ -515,7 +505,7 @@ public theorem CFSG.pth_mul_eq_one_of_class3
     have hpascal : Nat.choose (p + 1) 3 = Nat.choose p 2 + Nat.choose p 3 := by
       simpa [Nat.add_comm] using Nat.choose_succ_succ p 2
     rw [hpascal]
-    exact dvd_add (prime_dvd_choose_two (p := p) hpodd) hpdvd_choose3
+    exact dvd_add (CFSG.proposition_3_9_prime_dvd_choose_two (p := p) hpodd) hpdvd_choose3
   have hdu_choose : du ^ Nat.choose (p + 1) 3 = 1 := by
     rcases hpdvd_chooseSucc3 with ⟨k, hk⟩
     calc

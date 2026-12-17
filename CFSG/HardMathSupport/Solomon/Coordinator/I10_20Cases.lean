@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.I10_20Basic
 import CFSG.Quasithin.Background.G8Dihedral
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_6_8
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -109,15 +110,6 @@ section CaseB
 
 variable {X : Type} [Group X] [Finite X] {K : Type} [Group K]
 
-theorem i1020_commutator_top [IsSimpleGroup K] (hnc : ∃ a b : K, a * b ≠ b * a) :
-    ⁅(⊤ : Subgroup K), (⊤ : Subgroup K)⁆ = ⊤ := by
-  rw [← commutator_def]
-  refine (IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator K)).resolve_left fun h => ?_
-  obtain ⟨a, b, hab⟩ := hnc
-  have hc := (commutator_eq_bot_iff_center_eq_top K).1 h
-  have : b ∈ center K := hc ▸ mem_top b
-  exact hab (mem_center_iff.1 this a)
-
 theorem i1020_exists_orderOf_not_mem {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {L Y : Subgroup X}
     (hLperf : ⁅L, L⁆ = L) (hLY : L ≤ centralizer (Y : Set X)) (hqL : q ∣ Nat.card L) :
     ∃ x ∈ L, orderOf x = q ∧ x ∉ Y := by
@@ -177,7 +169,7 @@ theorem i1020_caseB [IsSimpleGroup K] (hnc : ∃ a b : K, a * b ≠ b * a) {q : 
   have hLperf : ⁅L, L⁆ = L := by
     have hle : ⁅L, L⁆ ≤ L := commutator_le_self L
     refine eq_of_le_of_card_ge hle (hLmin _ ⟨hle.trans hLC, fun m hm => hLi m (hle hm), ?_⟩)
-    rw [map_commutator, hLψ, i1020_commutator_top hnc]
+    rw [map_commutator, hLψ, commutator_top_eq_top hnc]
   have hqL : q ∣ Nat.card L := by
     refine hqK.trans ?_
     have h1 := card_map_dvd L ψ

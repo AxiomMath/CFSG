@@ -96,7 +96,7 @@ theorem mem_Nbar_of_sq_mem (hNQ : NQIrredStmt) [IsSimpleGroup G] {t : S.O} {c : 
     (hx : x ∈ Ct S t) (hx2 : x * x ∈ Nbar S g t)
     (hxR : ∀ r ∈ Rbar S g t, x * r * x⁻¹ * r⁻¹ ∈ Nbar S g t) : x ∈ Nbar S g t := by
   have haQ := hSt.hyp4.conj_mem
-  have htN : t ∈ Nbar S g t := S6.self_mem_Nbar hSt.hyp4 hSt.mem
+  have htN : t ∈ Nbar S g t := S5.mem_Nbar_self hSt.hyp4 hSt.mem
   have htc : ∀ y ∈ Nbar S g t, t * y = y * t := fun y hy =>
     (commute_of_mem_Rbar haQ (Nbar_le_Rbar hy)).symm
   have hcen : ∀ c : Nbar S g t, c ∈ center (Nbar S g t) → (c : S.O) ∈ zpowers t :=
@@ -108,7 +108,7 @@ theorem mem_Nbar_of_sq_mem (hNQ : NQIrredStmt) [IsSimpleGroup G] {t : S.O} {c : 
     (fun r hr => commute_of_mem_Rbar haQ hr)
     (fun D h1 h2 h3 => hNQ G S g t c hSt hocc hext h8b h6 D h1 h2 h3))
   · intro a ha b hb
-    have := hcen _ (CFSG.RankThree.Literature.FSmith.commutatorElement_mem_center hext
+    have := hcen _ (LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center hext
       ⟨a, ha⟩ ⟨b, hb⟩)
     simpa [commutatorElement_def] using this
   · intro a ha

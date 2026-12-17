@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec10.Item101
 public import CFSG.RankThree.PartTwo.KFacts.KS10Wreath
 public import CFSG.RankThree.PartTwo.KFacts.K73Direct
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -32,7 +35,7 @@ theorem mem_thetaQuotCentralizer_iff_barAct {x : G} (hx : x ∈ Subgroup.normali
 
 theorem barAct_of_mem {y : G} (hy : y ∈ L) (hyN : y ∈ Subgroup.normalizer (L : Set G)) :
     barAct L ⟨y, hyN⟩ = MulAut.conj ((⟨y, hy⟩ : L) : L ⧸ aschbacherSolvableCore 3 L) :=
-  Sec11.thetaQuotMulAut_compAction_of_mem L hy
+  AGLEmbeddingD2.Wilson.Coordinator.KF418.thetaQuot_eq_conj L hy
 
 omit [Finite G] in
 theorem exists_zpow_mul_of_mem_sup_zpowers' {H : Subgroup G} {x : G}
@@ -42,17 +45,6 @@ theorem exists_zpow_mul_of_mem_sup_zpowers' {H : Subgroup G} {x : G}
   obtain ⟨w, hw, z, hz, rfl⟩ := hy
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
   exact ⟨k, z, hz, rfl⟩
-
-omit [Finite G] in
-theorem zpow_cases_of_pow_three {x : G} (hx : x ^ 3 = 1) (k : ℤ) :
-    x ^ k = 1 ∨ x ^ k = x ∨ x ^ k = x ^ 2 := by
-  have hx' : x ^ (3 : ℤ) = 1 := by exact_mod_cast hx
-  rw [zpow_eq_zpow_emod k hx']
-  have hk : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hk with hk | hk | hk <;> rw [hk]
-  · exact Or.inl (zpow_zero x)
-  · exact Or.inr (Or.inl (zpow_one x))
-  · exact Or.inr (Or.inr (by rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast]))
 
 theorem Sec10Std.a_mem_normalizer_inf (h : Sec10Std G A c L a R) :
     a ∈ Subgroup.normalizer ((R ⊓ L : Subgroup G) : Set G) := by
@@ -71,7 +63,7 @@ theorem Sec10Std.card_T (h : Sec10Std G A c L a R) :
   have hN : Subgroup.zpowers a ≤ Subgroup.normalizer ((R ⊓ L : Subgroup G) : Set G) :=
     Subgroup.zpowers_le.mpr (h.a_mem_normalizer_inf)
   rw [sup_comm, GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hN
-    (disjoint_zpowers_of_pow_three ha3 fun haRL => h.a_not_mem_L haRL.2), h.card_inf,
+    (CFSG.disjoint_zpowers_of_not_mem ha3 fun haRL => h.a_not_mem_L haRL.2), h.card_inf,
     Nat.card_zpowers, orderOf_eq_prime ha3 ha1]
 
 theorem Sec10Std.T_inf_Z (h : Sec10Std G A c L a R) :
@@ -95,7 +87,7 @@ theorem Sec10Std.T_inf_Z (h : Sec10Std G A c L a R) :
   have hinner : KFacts.IsInnerAut (barAct L ⟨a, haN⟩ ^ k) := by
     rw [eq_inv_of_mul_eq_one_left h1, ← map_inv]
     exact ⟨_, rfl⟩
-  rcases zpow_cases_of_pow_three ha3 k with hk | hk | hk
+  rcases Sec15.Sylow155R3.zpow_cases_of_pow_three ha3 k with hk | hk | hk
   · rw [hk, one_mul] at htZ ⊢
     exact h.eq_one_of_mem_inf_thetaQuotCentralizer hy.1 hy.2 htZ
   · exfalso
@@ -419,7 +411,7 @@ theorem rank3II_10_2 (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) : Item102 := by
           have h1 := Subgroup.card_le_of_le hle
           rw [h.card_inf, Nat.card_zpowers, hdo] at h1
           norm_num at h1
-        rcases zpow_cases_of_pow_three ha3 k with hk | hk | hk
+        rcases Sec15.Sylow155R3.zpow_cases_of_pow_three ha3 k with hk | hk | hk
         · exact hk
         · exact absurd (fun y hy => hk ▸ hak y hy) hnot
         · exfalso
@@ -479,7 +471,7 @@ theorem rank3II_10_2 (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) : Item102 := by
         rw [hx3, ← pow_mul, ← pow_succ, show n - 1 + 1 = n by omega, ← hgord, pow_orderOf_eq_one]
       have hx3c : x ^ 3 ∈ Subgroup.zpowers c :=
         h.mem_zpowers_of_mem_thetaQuotCentralizer (Z.pow_mem hxZ 3).1 (Z.pow_mem hxZ 3).2 hx39
-      have hcx := KFacts.mem_zpowers_of_mem_zpowers_of_ne_one' h.orderOf_c hx3c hx31
+      have hcx := mem_zpowers_of_orderOf_eq_prime h.orderOf_c hx3c hx31
       obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hcx
       refine ⟨x ^ k, Z.zpow_mem hxZ k, ?_⟩
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hk]
@@ -511,9 +503,9 @@ theorem rank3II_10_2 (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) : Item102 := by
         (by rw [Subgroup.card_map_of_injective σ.injective])
     refine ⟨hchar, Sec12.isSylowOf_of_normalizer_le h.isSylowOf le_top ?_⟩
     rintro n ⟨-, hn⟩
-    apply Sec10.mem_normalizer_zpowers_of_conj_mem
+    apply mem_normalizer_zpowers
     have h1 := hσc (R.normalizerMonoidHom ⟨n, hn⟩)
-    rwa [Sec4.normalizerMonoidHom_apply_coe] at h1
+    rwa [StandardType.GGRootNorm.coe_normalizerMonoidHom] at h1
 
 end CFSG.RankThree.PartTwo.Sec10
 

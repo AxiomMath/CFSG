@@ -78,8 +78,8 @@ private theorem toMatrix_binarySymplecticTransvection
     (1 : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) (ZMod 2)) i j +
       vecMulVec (e.repr u) (e.repr u ᵥ* (fromBlocks 0 1 (-1) 0 :
         Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) (ZMod 2))) i j
-  rw [map_add, map_smul, Finsupp.add_apply, Finsupp.smul_apply, Basis.repr_self,
-    Finsupp.single_eq_pi_single, Pi.single_apply, Matrix.one_apply, Matrix.vecMulVec_apply,
+  rw [map_add, map_smul, add_apply, _root_.smul_apply, Basis.repr_self,
+    Finsupp.coe_single, Pi.single_apply, Matrix.one_apply, Matrix.vecMulVec_apply,
     b0_basis_apply he, smul_eq_mul]
   split_ifs <;> ring
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.LU.Local.Setup
 public import CFSG.GH74.GLS.LU.Local.Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -10,18 +11,6 @@ namespace CFSG.GH74.GLS.LU.Local
 open Subgroup CFSG CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.GH74.GLS
 
 variable {G : Type} [Group G]
-
-theorem odd_orderOf_pPrimeCoreOf [Finite G] {X : Subgroup G} {a : G} (ha : a ∈ pPrimeCoreOf 2 X) :
-    Odd (orderOf a) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨a', ha', rfl⟩ := Subgroup.mem_map.mp ha
-  have hcop : Nat.Coprime 2 (Nat.card (pPrimeCore 2 ↥X)) := pPrimeCore_coprime_card
-  have hd : orderOf a' ∣ Nat.card (pPrimeCore 2 ↥X) := Subgroup.orderOf_dvd_natCard _ ha'
-  have hodd : Odd (orderOf a') :=
-    Nat.coprime_two_left.1 (Nat.Coprime.coprime_dvd_right hd hcop)
-  have h2 : orderOf ((a' : ↥X) : G) = orderOf a' := Subgroup.orderOf_coe _
-  rw [show (X.subtype a' : G) = ((a' : ↥X) : G) from rfl, h2]
-  exact hodd
 
 theorem normalizer_iSup_of {ι : Type*} (Y : ι → Subgroup G) {x : G}
     (hx : ∀ i, (Y i).map (MulAut.conj x).toMonoidHom = Y i) :

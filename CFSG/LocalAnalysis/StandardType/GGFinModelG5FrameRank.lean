@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGFinModelG5RankOne
 public import CFSG.LocalAnalysis.StandardType.GGFinModelG5LangDatum
 public import CFSG.LocalAnalysis.StandardType.GGLangTorusAssembly
 public import CFSG.LocalAnalysis.StandardType.GGLatPermExc
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -18,45 +19,6 @@ open CFSG.StandardType CFSG.StandardType.GGFinModel CFSG.Open CFSG.Assembly CFSG
   CFSG.LieType.Chevalley.E6GraphLevi CFSG.LieType.Chevalley.E6GraphInvolution
 
 section FrameRank
-
-private theorem g5_sl2Upper_eq_uSL (c : GGL) : sl2Upper GGL c = uSL c := rfl
-private theorem g5_sl2Lower_eq_vSL (c : GGL) : sl2Lower GGL c = vSL c := rfl
-
-private theorem g5_HSL_conj_uSL {M : Type*} [Field M] (a : Mˣ) (c : M) :
-    (HSL a : SL2 M) * uSL c * (HSL a)⁻¹ = uSL ((a : M) ^ 2 * c) := by
-  rw [mul_inv_eq_iff_eq_mul]
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  fin_cases i <;> fin_cases j <;> simp [HSL, uSL, Matrix.mul_apply, Fin.sum_univ_two]
-  field_simp
-
-private theorem g5_HSL_conj_vSL {M : Type*} [Field M] (a : Mˣ) (c : M) :
-    (HSL a : SL2 M) * vSL c * (HSL a)⁻¹ = vSL (((a⁻¹ : Mˣ) : M) ^ 2 * c) := by
-  rw [mul_inv_eq_iff_eq_mul]
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  fin_cases i <;> fin_cases j <;> simp [HSL, vSL, Matrix.mul_apply, Fin.sum_univ_two]
-  field_simp
-
-private theorem g5_map_uSL (f : ℕ) (c : GGL) :
-    Matrix.SpecialLinearGroup.map (ggFrobT f) (uSL c) = uSL (c ^ 2 ^ f) := by
-  apply Subtype.ext
-  show (↑(Matrix.SpecialLinearGroup.map (ggFrobT f) (uSL c)) : Matrix (Fin 2) (Fin 2) GGL) =
-    (↑(uSL (c ^ 2 ^ f)) : Matrix (Fin 2) (Fin 2) GGL)
-  rw [Matrix.SpecialLinearGroup.map_apply_coe]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.map_apply, ggFrobT_apply, uSL]
-
-private theorem g5_map_vSL (f : ℕ) (c : GGL) :
-    Matrix.SpecialLinearGroup.map (ggFrobT f) (vSL c) = vSL (c ^ 2 ^ f) := by
-  apply Subtype.ext
-  show (↑(Matrix.SpecialLinearGroup.map (ggFrobT f) (vSL c)) : Matrix (Fin 2) (Fin 2) GGL) =
-    (↑(vSL (c ^ 2 ^ f)) : Matrix (Fin 2) (Fin 2) GGL)
-  rw [Matrix.SpecialLinearGroup.map_apply_coe]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.map_apply, ggFrobT_apply, vSL]
 
 private theorem g5_frobSL2_surjective (f : ℕ) :
     Function.Surjective (Matrix.SpecialLinearGroup.map (ggFrobT f) :
@@ -79,47 +41,12 @@ private theorem g5_frobSL2_surjective (f : ℕ) :
       rw [g5_sl2Lower_eq_vSL, g5_map_vSL, hc']
   exact hle hgen
 
-private theorem g5_eq_one_of_commute_uSL_vSL {L : Type*} [Field L] [CharP L 2] {Y : SL2 L}
-    (hu : uSL 1 * Y = Y * uSL 1) (hv : vSL 1 * Y = Y * vSL 1) : Y = 1 := by
-  have hum := congrArg (fun g : SL2 L => (g : Matrix (Fin 2) (Fin 2) L)) hu
-  have hvm := congrArg (fun g : SL2 L => (g : Matrix (Fin 2) (Fin 2) L)) hv
-  simp only [Matrix.SpecialLinearGroup.coe_mul] at hum hvm
-  have hscal := CFSG.RankThree.QuadraticSL2.eq_scalar_of_commute
-    (Y : Matrix (Fin 2) (Fin 2) L) hum.symm hvm.symm
-  have hdet : (Y : Matrix (Fin 2) (Fin 2) L).det = 1 := Y.2
-  have h1 : (Y : Matrix (Fin 2) (Fin 2) L) 0 0 = 1 := by
-    rw [hscal] at hdet
-    simp [Matrix.scalar_apply] at hdet
-    rcases hdet with h | h
-    · exact h
-    · rw [h]
-      exact CharTwo.neg_eq (1 : L)
-  refine Subtype.ext ?_
-  rw [hscal, h1]
-  simp
-
 private theorem g5_latGram_gram_eq_iform
     {t : StatedLieTag} (f : ℕ) (ht : GGExcFive t)
     (α β : Fin (ggU (absTag t) 6 f).D.rank → ℤ) :
     latGram (gram t f) α β =
       iform (ggLangReidx (rank_eq_langTag f ht) α) (ggLangReidx (rank_eq_langTag f ht) β) := by
   rcases ht with rfl | rfl | rfl | rfl | rfl <;> rfl
-
-private theorem g5_reidx_single {R N : ℕ} (h : R = N) (j : Fin R) :
-    ggLangReidx h (Pi.single j (1:ℤ)) = Pi.single (Fin.cast h j) (1:ℤ) := by
-  funext i
-  rw [ggLangReidx, Pi.single_apply, Pi.single_apply]
-  by_cases h1 : Fin.cast h.symm i = j
-  · have h2 : i = Fin.cast h j := by
-      have := congrArg (Fin.cast h) h1
-      simpa using this
-    rw [ite_eq_left h1, ite_eq_left h2]
-  · have h2 : i ≠ Fin.cast h j := by
-      intro hc
-      apply h1
-      have := congrArg (Fin.cast h.symm) hc
-      simpa using this
-    rw [ite_eq_right h1, ite_eq_right h2]
 
 private theorem g5_corootCoord_eq
     {t : StatedLieTag} {p f : ℕ} [NeZero p] (ht : GGExcFive t)
@@ -128,7 +55,7 @@ private theorem g5_corootCoord_eq
     corootCoord p (gram t f) β j =
       ((corootPair (ggLangReidx (rank_eq_langTag f ht) β)
         (Pi.single (Fin.cast (rank_eq_langTag f ht) j) (1:ℤ)) : ℤ) : ZMod p) := by
-  have hsingle := g5_reidx_single (rank_eq_langTag f ht) j
+  have hsingle := g5_ggLangReidx_single (rank_eq_langTag f ht) j
   have hden : latGram (gram t f) β β =
       iform (ggLangReidx (rank_eq_langTag f ht) β) (ggLangReidx (rank_eq_langTag f ht) β) :=
     g5_latGram_gram_eq_iform f ht β β
@@ -170,11 +97,6 @@ private theorem g5_rootChar_ggParam_eq_one_iff {τ : Tag} {R p : ℕ} [NeZero p]
     exact Finset.sum_congr rfl fun i _ => mul_comm _ _
   rw [← hcast]
 
-private theorem g5_rootChar_neg {τ : Tag} {E : Type} [Field E] (b : Fin τ.rank → Eˣ)
-    (β : Fin τ.rank → ℤ) : rootChar b (-β) = (rootChar b β)⁻¹ := by
-  have h := rootChar_sub b 0 β
-  rwa [zero_sub, rootChar_zero, one_mul] at h
-
 private theorem g5_rootDiagUnit_conj_rootSL2
     {τ : Tag} {E : Type} [Field E] (h2 : (2 : E) = 0)
     (b : Fin τ.rank → Eˣ) {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (s : Eˣ)
@@ -196,10 +118,10 @@ private theorem g5_rootDiagUnit_conj_rootSL2
     intro c
     show rootDiagUnit τ b * rootSL2 τ E β (vSL c) * (rootDiagUnit τ b)⁻¹ =
       rootSL2 τ E β (HSL s * vSL c * (HSL s)⁻¹)
-    rw [rootSL2_vSL_of_two h2 hβ, g5_HSL_conj_vSL, rootSL2_vSL_of_two h2 hβ,
+    rw [rootSL2_vSL_of_two h2 hβ, LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot.LeviAux.HSL_mul_vSL_mul_inv, rootSL2_vSL_of_two h2 hβ,
       rootDiagUnit_conj_pinnedX b (IsRoot.neg hβ)]
     have hneg : rootChar b (-β) = (s⁻¹) ^ 2 := by
-      rw [g5_rootChar_neg, ← hs]
+      rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, ← hs]
       group
     rw [hneg]
     simp
@@ -326,11 +248,6 @@ private theorem g5_Z_mem_ratSL2
   exact hFrZ
 
 
-private theorem g5_HSL_one {M : Type*} [Field M] : (HSL (1 : Mˣ) : SL2 M) = 1 := by
-  refine Subtype.ext ?_
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [HSL]
-
 private theorem g5_HSL_injective {M : Type*} [Field M] :
     Function.Injective (HSL : Mˣ → SL2 M) := by
   intro a b h
@@ -386,24 +303,10 @@ private theorem g5_rootDiagUnit_coroot_eq
   simpa using hbridge
 
 
-private theorem g5_HSL_mul {M : Type*} [Field M] (a b : Mˣ) :
-    (HSL a : SL2 M) * HSL b = HSL (a * b) := by
-  refine Subtype.ext ?_
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul]
-  fin_cases i <;> fin_cases j <;>
-    simp [HSL, Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
-
 private def g5_HSL_hom (M : Type*) [Field M] : Mˣ →* SL2 M where
   toFun := HSL
-  map_one' := g5_HSL_one
-  map_mul' := fun a b => (g5_HSL_mul a b).symm
-
-private theorem g5_orderOf_HSL {M : Type*} [Field M] (a : Mˣ) :
-    orderOf (HSL a : SL2 M) = orderOf a :=
-  orderOf_injective (g5_HSL_hom M) (fun x y h => by
-    apply g5_HSL_injective
-    simpa [g5_HSL_hom] using h) a
+  map_one' := RankThree.Automorphisms.HSL_one_eq_one
+  map_mul' := fun a b => (SeitzReduction.TwistedE6Pilot.HSL_mul_HSL_eq a b).symm
 
 theorem ggG5_frame_normalizer
     {t : StatedLieTag} {p f : ℕ} [NeZero p] {ht : GGExcFive t} {C : Type}
@@ -547,7 +450,7 @@ theorem ggG5_frame_centralizer_iff
       calc HSL s = F.z⁻¹ * (F.z * HSL s * F.z⁻¹) * F.z := by group
         _ = F.z⁻¹ * 1 * F.z := by rw [h]
         _ = 1 := by group
-    have hs1 : s = 1 := g5_HSL_injective (by rw [hHs, g5_HSL_one])
+    have hs1 : s = 1 := g5_HSL_injective (by rw [hHs, RankThree.Automorphisms.HSL_one_eq_one])
     have hrc : rootChar (ggParam (rank_eq_langTag f ht) ζ (Multiplicative.toAdd z).1)
         (ggLangReidx (rank_eq_langTag f ht) β) = 1 := by
       rw [← hs, hs1]
@@ -565,10 +468,10 @@ theorem ggG5_frame_centralizer_iff
       rw [Units.val_pow_eq_pow_val, Units.val_one, pow_two] at hv
       exact hv
     have hs1 : s = 1 := Units.ext
-      (eq_one_of_mul_self_eq_one_of_two_eq_zero h2 hs2)
+      (eq_one_of_mul_self_eq_one_char_two h2 hs2)
     have hZ1 : F.z * HSL s * F.z⁻¹ = 1 := by
       rw [hs1]
-      simp [g5_HSL_one]
+      simp [RankThree.Automorphisms.HSL_one_eq_one]
     intro y hy
     obtain ⟨A, hA, hxy⟩ := hy
     subst hxy
@@ -641,7 +544,7 @@ theorem ggG5_frame_pelt
     have hconj : SemiconjBy F.z (HSL ζ : SL2 GGL) (F.z * HSL ζ * F.z⁻¹) := by
       show F.z * HSL ζ = (F.z * HSL ζ * F.z⁻¹) * F.z
       group
-    rw [(hconj.orderOf_eq F.z).symm, g5_orderOf_HSL, hT.ζ_order]
+    rw [(hconj.orderOf_eq F.z).symm, SeitzReduction.F4Pilot.orderOf_HSL, hT.ζ_order]
 
 
 end FrameRank

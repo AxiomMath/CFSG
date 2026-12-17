@@ -15,10 +15,6 @@ namespace GoldAmL3
 
 variable {D : Type*} [Group D] [Finite D] {A B : Subgroup D} {z : D} {V : Subgroup D}
 
-theorem relIndex_ne_zero_of_finite (H K : Subgroup D) : H.relIndex K ≠ 0 := by
-  show (H.subgroupOf K).index ≠ 0
-  exact Subgroup.index_ne_zero_of_finite
-
 namespace GoldHyp3
 
 variable (h : GoldHyp3 A B z V)

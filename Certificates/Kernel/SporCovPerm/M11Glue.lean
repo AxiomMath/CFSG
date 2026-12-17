@@ -11,6 +11,7 @@ public import Mathlib.GroupTheory.GroupAction.Quotient
 import Mathlib
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 public import CFSG.Quasithin.Background.E1Solv
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -36,9 +37,6 @@ theorem hBi : ∀ x < 11, fBi x = idx 11 m11b⁻¹ x :=
   inv_of_left hB (by decide +kernel)
 
 theorem bs_eq : bs = List.range 11 := by decide +kernel
-
-theorem blt_iff {a b : ℕ} : Nat.blt a b = true ↔ a < b := by
-  rw [Nat.blt_eq]
 
 theorem mem_bs {x : ℕ} (hx : x ∈ bs) : x < 11 := by
   rw [bs_eq] at hx
@@ -179,7 +177,7 @@ theorem pair_cover {x y : Fin 11} (hxy : x < y) (h01 : ¬(x = 0 ∧ y = 1)) :
   have h := h x.val x.isLt
   rw [allLt_iff] at h
   have h := h y.val y.isLt
-  have hlt : Nat.blt x.val y.val = true := blt_iff.2 hxy
+  have hlt : Nat.blt x.val y.val = true := blt_eq_true.2 hxy
   have h01' : (Nat.beq x.val 0 && Nat.beq y.val 1) = false := by
     rw [Bool.and_eq_false_iff, ← Bool.not_eq_true, ← Bool.not_eq_true, Nat.beq_eq, Nat.beq_eq]
     by_contra hc
@@ -252,7 +250,7 @@ theorem chN_facts : (∀ t < 143, key (nW t) < key (nW (t + 1))) ∧ ∀ t < 144
   have h := parts.2.2.1
   unfold chN at h
   rw [Bool.and_eq_true, allLt_iff, allLt_iff] at h
-  exact ⟨fun t ht => blt_iff.1 (h.1 t ht), h.2⟩
+  exact ⟨fun t ht => blt_eq_true.1 (h.1 t ht), h.2⟩
 
 theorem mem_table {g : 𝔾} (hg : g ∈ N) : ∃ t < 144, g = ev (nW t) := by
   by_contra hc
@@ -486,7 +484,7 @@ theorem cent :
     exact absurd h (by decide)
   · rw [hb, _root_.Bool.cond_true] at h
     rw [mem_S_iff]
-    exact ⟨_, blt_iff.1 hb, (E_sound h).symm⟩
+    exact ⟨_, blt_eq_true.1 hb, (E_sound h).symm⟩
 
 theorem chG_facts : pf F.N1 = true ∧ pf F.N2 = true ∧ E (F.N1 ++ F.N1i) [] = true ∧
     E (F.N2 ++ F.N2i) [] = true ∧ ∀ i < 2, E (nthW F.H i ++ nthW F.HI i) [] = true ∧
@@ -572,16 +570,6 @@ theorem N_max : ∀ Y : Subgroup 𝔾, N ≤ Y → Y = N ∨ Y = ⊤ := by
     · exact gen_top 0 (by norm_num)
     · exact gen_top 1 (by norm_num)
   exact sporKRest_stabilizer_maximal ({0, 1} : Finset (Fin 11)) hsL hcover hgen
-
-theorem m11_exists_sylow :
-    ∃ S₀ : Sylow 3 ↥NativeSporadic.M11,
-      (∀ Y : Subgroup ↥NativeSporadic.M11,
-        Subgroup.normalizer ((S₀ : Subgroup ↥NativeSporadic.M11) : Set ↥NativeSporadic.M11) ≤ Y →
-          Y = Subgroup.normalizer ((S₀ : Subgroup ↥NativeSporadic.M11) : Set ↥NativeSporadic.M11) ∨
-            Y = ⊤) ∧
-      IsPGroup 3 ↥(CFSG.generalizedFitting
-        ↥(Subgroup.normalizer ((S₀ : Subgroup ↥NativeSporadic.M11) : Set ↥NativeSporadic.M11))) :=
-  sporKRest_exists_sylow_of_normalizer S N card_M11 card_S card_N norm_eq cent N_max
 
 end CFSG.KD.SporCovPerm.M11
 

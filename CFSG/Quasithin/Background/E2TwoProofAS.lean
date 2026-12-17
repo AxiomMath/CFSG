@@ -51,9 +51,6 @@ theorem eq_nine_of_pow {p f : ℕ} (hp : p.Prime) (hf : f = 1 ∨ f = 2) (h : p 
       nlinarith [hp.two_le]
     exact ⟨this, rfl⟩
 
-theorem isSp4Prime_one_iff {Y : Type} [Group Y] : E2.IsSp4Prime 1 Y ↔ IsAlt 6 Y := by
-  simp [E2.IsSp4Prime]
-
 theorem isSp4Prime_of_ne {Y : Type} [Group Y] {n : ℕ} (hn : n ≠ 1) :
     E2.IsSp4Prime n Y ↔ IsPSp4 2 n Y := by
   simp [E2.IsSp4Prime, hn]

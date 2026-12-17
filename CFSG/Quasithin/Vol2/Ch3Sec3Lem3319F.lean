@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3319E
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsL52Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -20,20 +21,6 @@ open CFSG.QuasithinUnique.Vol2Native.L239.L52 (blkSLTwo blkSLTwo_coe)
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Group G] in
-theorem index_fixV_le_card {W : Type} [CommGroup W] [Finite W] {X A : Subgroup (MulAut W)}
-    (hA : IsFFStarOffender X A) : (fixV A).index ≤ Nat.card A := by
-  have h := hA.2.2.2 ⊥ bot_le
-  rw [B1.card_bot_mul_card_fixV, B1.card_eq_index_mul A] at h
-  exact Nat.le_of_mul_le_mul_right h Nat.card_pos
-
-omit [Group G] in
-theorem relIndex_fixV_le_index {W : Type} [CommGroup W] [Finite W] (A : Subgroup (MulAut W))
-    (U : Subgroup W) : (fixV A).relIndex U ≤ (fixV A).index := by
-  have := Subgroup.relIndex_le_of_le_right (H := fixV A) (le_top : U ≤ ⊤)
-    (by rw [Subgroup.relIndex_top_right]; exact Subgroup.index_ne_zero_of_finite)
-  rwa [Subgroup.relIndex_top_right] at this
 
 omit [Group G] in
 theorem zmod2_cases : ∀ x y : ZMod 2, x = 0 ∨ y = 0 ∨ x = y := by decide
@@ -144,10 +131,10 @@ theorem false_of_extSq
       Set G) := by
     intro t ht
     have hTTL : t ∈ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) :=
-      ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer ht) (hTL ht)
-    exact ChiefCount.mem_normalizer_inf (hTL ht)
-      (normalizer_le_normalizer_centralizer _ (ChiefCount.mem_normalizer_inf (hTV ht)
-        (normalizer_le_normalizer_centralizer _ hTTL)))
+      mem_normalizer_inf_of_mem (Subgroup.le_normalizer ht) (hTL ht)
+    exact mem_normalizer_inf_of_mem (hTL ht)
+      (normalizer_le_centralizer_normalizer _ (mem_normalizer_inf_of_mem (hTV ht)
+        (normalizer_le_centralizer_normalizer _ hTTL)))
   have hTY : T ≤ Subgroup.normalizer (Y : Set G) := by
     rw [hYdef, L3316.liftCore, ← hPre]
     exact hTH.trans (normalizer_le_normalizer_perfectCore _)
@@ -169,7 +156,7 @@ theorem false_of_extSq
     rw [Nat.card_fun, Nat.card_zmod, Nat.card_fin]
   have hoffW : 2 ^ 10 ≤ Nat.card ↥B * Nat.card ↥(fixV B ⊓ W) := by
     have h1 := Subgroup.relIndex_mul_card (fixV B) W
-    have h2 := (relIndex_fixV_le_index B W).trans (index_fixV_le_card hB)
+    have h2 := (B513N.relIndex_fixV_le_index B W).trans (B42A57.index_fixV_le hB)
     rw [← hcardW, ← h1]
     exact Nat.mul_le_mul_right _ h2
   have hker : ∀ l : ↥L, α l = 1 ↔ conjOf V L hLV l = 1 := fun l => by
@@ -277,7 +264,7 @@ theorem false_of_extSq
     have hyN : conjOf V L hLV ⟨y, hYL hy⟩ ∈ autOn (Y ⊔ T) V :=
       ⟨Subgroup.inclusion hLV ⟨y, hYL hy⟩, Subgroup.mem_subgroupOf.mpr (le_sup_left (a := Y) hy),
         rfl⟩
-    have hKN := autOn_le_normalizer (V := V)
+    have hKN := autOn_le_normalizer_82 (V := V)
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (Y ⊔ T)) hyN
     rw [map_mul, map_mul, map_inv]
     exact (Subgroup.mem_normalizer_iff.mp hKN _).mp hl

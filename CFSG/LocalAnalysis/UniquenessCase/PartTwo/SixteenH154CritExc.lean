@@ -42,19 +42,10 @@ theorem s16h_false_of_Z7_six_three (D : Data G) (S : s16h_Std D) (hσ : D.sig = 
   have hgt : MBarGT D.M V₀ V (D.k + 1) := by
     rw [hk]
     exact (h.hyp16.hyp125.mBarGT_iff_lt_mBar 2).2
-      (s16h_two_lt_mParam_of_Z7_six (s15_Infra_vtil_sq_eq_one V₀ V _) hW hind hLp hrk)
+      (s16h_two_lt_mParam_of_Z7_six (s15_LP_vtil_sq_eq_one V₀ V _) hW hind hLp hrk)
   exact s16h_not_mBarGT_of_bar D S.hSig S.h61 S.h63 S.h77 S.h869 S.h111 S.h112 S.hThin S.hCyc
     S.h127 S.h126 S.h1211 S.h111W S.h6161ii hσ h.hyp16 hp7 (by norm_num) hXn hXe hXd
     (by norm_num) (fun _ => by norm_num) hX3 hgt
-
-private theorem s16h_v1Sub_eq_of_odd_card_Z3 (D : Data G) {V₀ V L : Subgroup G}
-    (hV : IsElemAbelian 2 V) (hodd : Odd (Nat.card ↥(lBar V₀ V hV L))) :
-    v1Sub D.M V₀ V hV L = V₀ := by
-  by_cases h0 : V₀ = ⊥
-  · subst h0
-    exact s16c167_v1Sub_eq_bot_of_inf_fixV D hV rfl
-      (s16c167_wTil_inf_fixV_eq_bot_of_odd hV L hodd)
-  · exact v1Sub_of_ne_bot D.M V₀ V hV L h0
 
 theorem s16h_unique₁_of_Z3_six_two (D : Data G) (S : s16h_Std D)
     (h4 : 3 < CFSG.Open.evenRank G) (hσ : D.sig = D.sig1)

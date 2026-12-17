@@ -7,29 +7,30 @@ public import CFSG.LieType.Steinberg.CentralExt.GriessClassical
 public import CFSG.RankThree.PartOne.KF.ClsCenter
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3Setup
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Adapters.LieModelOrders
+import CFSG.Shared.LieType.Simplicity.Classical
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
 namespace CFSG.OddStandard.AltStdSec
 
 open Subgroup CFSG.OddStandard.AltStdBal CFSG.Blueprint CFSG.Blueprint.NativeSporadic
-open CFSG.SeitzReduction (SeitzSetting seitzSetting_of quotientCenterMulEquiv lieModel_of_mulEquiv)
+open CFSG.SeitzReduction (SeitzSetting seitzSetting_of quotientCenterMulEquiv)
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (projectiveSL)
-
-theorem card_of_lieModel_l44 {W : Type} [Group W] (h : LieModel W .PSL 4 2 2) :
-    Nat.card W = 987033600 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_four_four (h.statedClassicalModel (by decide))
 
 theorem not_evenStandardException_of_card_eq_l44
     {Q : Type} [Group Q] (hQ : Nat.card Q = 987033600) :
     ¬ Recognition.Exact.EvenStandardException Q := by
   classical
   rintro (h1 | h1 | h1 | ⟨K, _, _, hK, ⟨e⟩⟩ | ⟨K, _, _, hK, ⟨e⟩⟩ | h1 | h1 | h1)
-  · rw [EvenSmallLie.Child3.card_of_lieModel_classical (by norm_num) h1] at hQ
+  · rw [LieModel.card_eq_lieOrd (by norm_num) h1] at hQ
     exact absurd hQ (by decide)
-  · rw [EvenSmallLie.Child3.card_of_lieModel_classical (by norm_num) h1] at hQ
+  · rw [LieModel.card_eq_lieOrd (by norm_num) h1] at hQ
     exact absurd hQ (by decide)
-  · rw [EvenSmallLie.Child3.card_of_lieModel_classical (by norm_num) h1] at hQ
+  · rw [LieModel.card_eq_lieOrd (by norm_num) h1] at hQ
     exact absurd hQ (by decide)
   · have hle : Nat.card Q ≤ Fintype.card K ^ 16 := by
       rw [Nat.card_congr e.toEquiv]
@@ -56,9 +57,9 @@ theorem not_evenStandardException_of_card_eq_l44
       exact mul_mem (mul_mem (mul_mem ha hc) (inv_mem ha)) (inv_mem hc)
     rw [hQ] at hle
     exact absurd hle (by norm_num)
-  · rw [EvenSmallLie.Child3.card_of_lieModel_classical (by norm_num) h1] at hQ
+  · rw [LieModel.card_eq_lieOrd (by norm_num) h1] at hQ
     exact absurd hQ (by decide)
-  · rw [EvenSmallLie.Child3.card_of_lieModel_classical (by norm_num) h1] at hQ
+  · rw [LieModel.card_eq_lieOrd (by norm_num) h1] at hQ
     exact absurd hQ (by decide)
   · obtain ⟨e⟩ := h1
     rw [Nat.card_congr e.toEquiv] at hQ
@@ -71,7 +72,7 @@ theorem center_eq_bot_of_l44
     [Finite K] [Group W] [Finite W] (hK : Group.IsPerfect K) (e : K ⧸ center K ≃* W)
     (h : LieModel W .PSL 4 2 2) : center K = ⊥ := by
   have hsc : Assembly.LowTwoRank.StatedClassicalModel W .PSL 4 2 2 :=
-    ComponentClassification.CatLeaf.statedClassicalModel_of_lieModel_psl h
+    GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL h
   obtain ⟨hcomm, ⟨eM⟩⟩ := LieType.Steinberg.CentralExt.GriessClassical.psl_row hsc
   have hWperf : Group.IsPerfect W := ⟨hcomm⟩
   let p : K →* W := e.toMonoidHom.comp (QuotientGroup.mk' (center K))
@@ -109,8 +110,8 @@ theorem shapeTwoTenL44Excl_holds : ShapeTwoTenL44Excl := by
   obtain ⟨hx2, -, hx1⟩ := swap_elt_facts h d T e hx hτ
   have hxord : orderOf x = 2 := orderOf_eq_prime (by rw [pow_two]; exact hx2) hx1
   obtain ⟨W, hWN, hCW, -, hLie⟩ := hL
-  have hWs : IsSimpleGroup W := CFSG.SeitzReduction.LinearPilot.isSimpleGroup_of_lieModel_PSL hLie
-  have hWc := card_of_lieModel_l44 hLie
+  have hWs : IsSimpleGroup W := ONanRec.isSimpleGroup_of_lieModel_PSL hLie
+  have hWc := EvenSporadicStandard.HSStd.Zassenhaus.Outer.card_psl_four_two hLie
   have hWp : ¬ (Nat.card W).Prime := by
     rw [hWc]
     intro hp
@@ -121,11 +122,11 @@ theorem shapeTwoTenL44Excl_holds : ShapeTwoTenL44Excl := by
   have hZ : center K = ⊥ := center_eq_bot_of_l44 hKperf eK hLie
   have eKW : K ≃* W := (quotientCenterMulEquiv hZ).symm.trans eK
   obtain ⟨F, _, _, hF4, ⟨eW⟩⟩ := exists_projectiveSL_of_lieModel_four hLie
-  have : CharP F 2 := charP_two_of_card_four hF4
-  have hLMq : LieModel (K ⧸ center K) .PSL 4 2 2 := lieModel_of_mulEquiv eK.symm hLie
+  have : CharP F 2 := LocalAnalysis.ComponentInitial.FieldFourCover.charP_two_of_card hF4
+  have hLMq : LieModel (K ⧸ center K) .PSL 4 2 2 := LieModel.of_mulEquiv eK.symm hLie
   have hcardq : Nat.card (K ⧸ center K) = 987033600 := (Nat.card_congr eK.toEquiv).trans hWc
   have hadm : Assembly.LowTwoRank.StatedLieAdmissible .PSL 4 2 2 :=
-    (ComponentClassification.CatLeaf.statedClassicalModel_of_lieModel_psl hLie).1
+    (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hLie).1
   obtain ⟨S, hS⟩ := hK.cyclicSylow
   have : IsSimpleGroup G := h.std.simple
   have hset : SeitzSetting G K := seitzSetting_of h.std.nonab h.std.kProper hK.standard hK.oddCore

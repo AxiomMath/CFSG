@@ -6,6 +6,7 @@ import all CFSG.GF2Type.Smith1979.GammaU.Bridge
 public import CFSG.GF2Type.Smith1979.CaseI25Weights
 public import CFSG.GF2Type.Smith1979.GammaU.Bridge
 public import CFSG.GF2Type.Smith1979.IdxFourIdentMonPlanes
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,27 +19,9 @@ open CFSG.GF2Type.Smith1979.GammaU MonAux
 
 namespace FrameAux
 
-theorem eq_zero_of_theta0_eq {x : V12} (h : theta0 x = x) : x = 0 := by
-  have key : ∀ a b : ZMod 2, b = a → a + b = b → a = 0 ∧ b = 0 := by decide
-  have hp := fun i => key (x (lo i)) (x (hi i)) ((theta0_lo x i).symm.trans (congrFun h (lo i)))
-    ((theta0_hi x i).symm.trans (congrFun h (hi i)))
-  exact ext_lo_hi (fun i => (hp i).1) (fun i => (hp i).2)
-
 theorem theta0_theta0 (x : V12) : theta0 (theta0 x) = theta0 x + x := by
   refine ext_lo_hi (fun i => ?_) (fun i => ?_) <;>
     simp only [theta0_lo, theta0_hi, Pi.add_apply] <;> ring
-
-theorem q0_theta0 (x : V12) : q0 (theta0 x) = q0 x := (mem_gammaU.1 theta0e_mem_gammaU).1 x
-
-theorem f0_map {g : G12} (hg : g ∈ gammaU) (x y : V12) : f0 (g x) (g y) = f0 x y := by
-  rw [← polar_q0, ← polar_q0]
-  simp only [QuadraticMap.polar, ← map_add, (mem_gammaU.1 hg).1]
-
-theorem f0_add_right (x y z : V12) : f0 x (y + z) = f0 x y + f0 x z := by
-  rw [← polar_q0Form, ← polar_q0Form, ← polar_q0Form, QuadraticMap.polar_add_right]
-
-theorem f0_zero_right (x : V12) : f0 x 0 = 0 := by
-  rw [← polar_q0Form, QuadraticMap.polar_zero_right]
 
 theorem thPair_iterate (k : ℕ) (p : ZMod 2 × ZMod 2) : thPair^[k] p = omegaPow (k : ZMod 3) p := by
   induction k with
@@ -155,35 +138,35 @@ theorem exists_frame
       have h3 := hH3 j
       rw [h, Subgroup.index_top] at h3
       exact absurd h3 (by norm_num)
-    obtain ⟨a, hai, haj⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+    obtain ⟨a, hai, haj⟩ := not_le_iff_exists_mem_notMem.mp hnle
     obtain ⟨n, hnH, hnV⟩ := hkey j a
     have hav : ρ a v = v := (LemmaW.mem_fixedSpace (rep ρ)).mp
       ((LemmaW.mem_weightSpace_iff (rep ρ) hA3 (H i) v).mp hv).1 a hai
     have h1 : ∀ u ∈ V j, f0 v u = f0 v ((⇑theta0)^[n % 3] u) := fun u hu => by
-      rw [← f0_map (hρg a) v u, hav, hnV u hu,
+      rw [← FLStructAux.f0_map (hρg a) v u, hav, hnV u hu,
         (show Function.IsPeriodicPt (⇑theta0) 3 u from theta0_theta0_theta0 u).iterate_mod_apply]
     have hn : n % 3 = 1 ∨ n % 3 = 2 := by
       have : ¬ 3 ∣ n := fun h => haj (hnH.mpr h)
       omega
     rcases hn with hn | hn
     · have h := h1 (theta0 w) (hVθ j hw)
-      rw [hn, Function.iterate_one, theta0_theta0, f0_add_right] at h
+      rw [hn, Function.iterate_one, theta0_theta0, f0_add_right'] at h
       linear_combination -h
     · have h := h1 (theta0 (theta0 w)) (hVθ j (hVθ j hw))
       rw [hn, show (⇑theta0)^[2] (theta0 (theta0 w)) = theta0 (theta0 (theta0 (theta0 w))) from rfl,
-        theta0_theta0 (theta0 (theta0 w)), theta0_theta0_theta0, f0_add_right] at h
+        theta0_theta0 (theta0 (theta0 w)), theta0_theta0_theta0, f0_add_right'] at h
       linear_combination -h
   have hex : ∀ i, ∃ v ∈ V i, q0 v = 1 := by
     intro i
     by_contra hne
     push Not at hne
     have hz : ∀ v ∈ V i, q0 v = 0 := fun v hv =>
-      (zmod2_eq_zero_or_eq_one _).resolve_right (hne v hv)
+      (zmod2_cases _).resolve_right (hne v hv)
     have hbot : V i = ⊥ := by
       refine (Submodule.eq_bot_iff _).mpr fun v hv => eq_zero_of_f0 fun y => ?_
       have hy : y ∈ ⨆ j, V j := by rw [htop]; exact Submodule.mem_top
       refine Submodule.iSup_induction V (motive := fun y => f0 v y = 0) hy (fun j w hw => ?_)
-        (f0_zero_right v) (fun y z hy hz => by rw [f0_add_right, hy, hz, add_zero])
+        (KC.GUO.f0_zero_right v) (fun y z hy hz => by rw [f0_add_right', hy, hz, add_zero])
       by_cases hij : i = j
       · rw [← hij] at hw
         rw [← polar_q0]
@@ -195,9 +178,9 @@ theorem exists_frame
   choose bv hbvV hbvq using hex
   obtain ⟨b, hb⟩ : ∃ b : ℕ → V12, ∀ i : Fin 6, b i = bv i :=
     ⟨fun n => if h : n < 6 then bv ⟨n, h⟩ else 0, fun i => dite_eq_left i.isLt⟩
-  have hθq : ∀ v, q0Form (theta0 v) = q0Form v := q0_theta0
+  have hθq : ∀ v, q0Form (theta0 v) = q0Form v := SigmaP.q0_theta0
   have hθ3 : ∀ v, theta0 (theta0 (theta0 v)) = v := theta0_theta0_theta0
-  have hfix : ∀ v, theta0 v = v → v = 0 := fun v h => eq_zero_of_theta0_eq h
+  have hfix : ∀ v, theta0 v = v → v = 0 := fun v h => StepA.theta0_fix h
   have hfam : IsFam q0Form theta0 6 b := by
     refine ⟨fun n hn => ?_, fun n hn m hm hnm => ?_⟩
     · rw [show b n = bv ⟨n, hn⟩ from hb ⟨n, hn⟩, q0Form_apply]

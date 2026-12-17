@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.DefiningCharacteristicDimension
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PrimeRecognition
 public import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -162,17 +163,6 @@ theorem central_odd_cover_degree_two_kernel_descent (hF : 4 ≤ Nat.card F)
 end OriginalKernel
 
 section OrderArithmetic
-
-theorem sl2_order_strictMonoOn :
-    StrictMonoOn (fun q : ℕ => q * (q ^ 2 - 1)) (Set.Ici 1) := by
-  intro a ha b _ hab
-  have ha2 : 1 ≤ a ^ 2 := by nlinarith only [show 1 ≤ a from ha]
-  exact Nat.mul_lt_mul_of_lt_of_lt hab
-    (Nat.sub_lt_sub_right ha2 (Nat.pow_left_strictMono (by decide : 2 ≠ 0) hab))
-
-theorem sl2_order_injective {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
-    (h : a * (a ^ 2 - 1) = b * (b ^ 2 - 1)) : a = b :=
-  sl2_order_strictMonoOn.injOn ha hb h
 
 theorem prime_power_eq_prime_parameters {p ℓ f : ℕ} (hp : p.Prime) (hℓ : ℓ.Prime)
     (hf : 1 ≤ f) (h : p ^ f = ℓ) : p = ℓ ∧ f = 1 := by
@@ -394,7 +384,7 @@ theorem prime_field_degree_two_central_cover_action
         GeneralLinearGroup (Fin 2) k).range ∧ p ^ f = ℓ := by
     intro hdiv
     have hactual := perfect_prime_field_defining_image hℓ hℓodd hk ρ.range hH hdiv
-    refine ⟨hactual, sl2_order_injective hqpos (Nat.le_trans (by decide : 1 ≤ 2) hℓ.two_le) ?_⟩
+    refine ⟨hactual, eq_of_mul_sq_sub_one_eq hqpos (Nat.le_trans (by decide : 1 ≤ 2) hℓ.two_le) ?_⟩
     rw [← hcard, hactual, actual_specialLinear_subgroup_card, hk]
   have htame : ¬ ℓ ∣ Nat.card ρ.range → p ^ f = 5 ∧ Nat.card ρ.range = 120 := by
     intro hdiv
@@ -412,7 +402,7 @@ theorem prime_field_degree_two_central_cover_action
       intro a
       exact (GeneralLinearGroup.scalar_commute (-1 : kˣ) a).symm
     have h120 := perfect_linear_two_tame_image_card hℓ ρ.range hH z hz hπz hdiv
-    refine ⟨sl2_order_injective hqpos (by decide : 1 ≤ 5) ?_, h120⟩
+    refine ⟨eq_of_mul_sq_sub_one_eq hqpos (by decide : 1 ≤ 5) ?_, h120⟩
     rw [← hcard, h120]
     norm_num
   have hcase : p ^ f = 5 ∨ p ^ f = ℓ := by

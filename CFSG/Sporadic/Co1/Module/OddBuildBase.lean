@@ -208,9 +208,6 @@ theorem PZ_get (k l : ℕ) (hl : l < (PZ k).size) : (PZ k)[l]! = idRows 24 := by
   rw [getElem!_pos (PZ k) l hl]
   simp [PZ]
 
-theorem finite_co1 : Finite NativeSporadic.Co1 :=
-  Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Co1.card_Co1]; norm_num)
-
 theorem oddCount_zero {ords : Array ℕ} (h : oddCount ords = 0) {i : ℕ} (hi : i < ords.size) :
     ords[i]! % 2 = 1 → ords[i]! = 1 := by
   unfold oddCount at h

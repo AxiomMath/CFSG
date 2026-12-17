@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.A6S1357
 public import CFSG.Quasithin.H13.A5S132
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.End_2
 
 public section
 
@@ -38,8 +42,6 @@ theorem nondegFix : ∀ a b : P6, InW4 a → InW4 b → dot a b = 1 → NondegFi
 theorem k0_facts : (∀ y : P6, InW2 y → act4f (swap 0 1 * swap 2 3) y = y) ∧
     swap (0 : Fin 6) 1 * swap 2 3 ≠ 1 := by
   decide +kernel
-
-theorem zmod2_cases : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
 
 namespace Setting4
 
@@ -112,7 +114,7 @@ theorem isSylowTwoOf_CTV :
     IsSylowTwoOf (T ⊓ Subgroup.centralizer (V : Set G)) (Subgroup.centralizer (V : Set G)) :=
   A4.isSylowTwoOf_inf_normal (A5.isSylowTwoOf_of_le S.h13.sylow S.frame.T_le)
     (Subgroup.centralizer_le_normalizer (V : Set G))
-    (A5.normalizer_le_normalizer_centralizer' V)
+    (normalizer_le_normalizer_CE V)
 
 theorem normalizer_CTV_le :
     Subgroup.normalizer ((T ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) ≤
@@ -132,7 +134,7 @@ theorem normalizer_CTV_le :
     omega
   have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 (L ⊔ T) : Set G)) :=
     ⟨_, hne, CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have := S.uniqueM.2 M' ⟨hM', (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _).trans hle⟩
   exact this ▸ hle
 
@@ -177,16 +179,16 @@ theorem not_nondegenerate
     exact conjSub_mono g inf_le_right
   have hP2 : IsPGroup 2 P := F7.isPGroup_conjSub (S.h13.sylow.1.to_le inf_le_left)
   have hQP : Nat.card Q < Nat.card P := by
-    rw [hPdef, A5.card_conjSub']
+    rw [hPdef, GH74.QTGen4.DSGen4.dsa6_card_conjSub]
     exact S.card_CTV_lt
-  obtain ⟨S', hS', hQS'⟩ := A4.exists_isSylowTwoOf_ge hQC hQ2
+  obtain ⟨S', hS', hQS'⟩ := Loc442Q.exists_sylowTwo_ge hQC hQ2
   obtain ⟨x, -, hx⟩ := F7.isSylowTwoOf_exists_conj_le hS' hPC hP2
   have hPS' : Nat.card P ≤ Nat.card S' :=
-    (Subgroup.card_le_of_le hx).trans (A5.card_conjSub' x S').le
+    (Subgroup.card_le_of_le hx).trans (GH74.QTGen4.DSGen4.dsa6_card_conjSub x S').le
   have hlt : Q < S' := lt_of_le_of_ne hQS' fun h => by
     rw [h] at hQP
     omega
-  obtain ⟨s, hsS', hsQ, hsN⟩ := A5.exists_mem_normalizer_not_mem hS'.2.1 hlt
+  obtain ⟨s, hsS', hsQ, hsN⟩ := exists_mem_normalizer_of_lt hS'.2.1 hlt
   have hsM : s ∈ Subgroup.normalizer (L : Set G) := S.normalizer_CTV_le hsN
   have hsC : s ∈ Subgroup.centralizer (W : Set G) := hS'.1 hsS'
   have hWne : W ≠ ⊥ := by
@@ -210,7 +212,7 @@ theorem not_nondegenerate
     exact congrArg Subtype.val h
   have h4 : (S.frame.ρ ⟨s, hsV⟩) ^ 4 = 1 := by
     obtain ⟨k, hk⟩ := hS'.2.1 ⟨s, hsS'⟩
-    refine pow_four_of_pow_two_pow (k := k) ?_
+    refine RankThree.Native.ONTriple.perm_six_pow_four_of (n := k) ?_
     rw [← map_pow]
     have : (⟨s, hsV⟩ : ↥(Subgroup.normalizer (V : Set G))) ^ 2 ^ k = 1 :=
       Subtype.ext (by simpa using congrArg Subtype.val hk)
@@ -230,7 +232,7 @@ theorem lemma13_5_6_two_of_A6
     (hW : conjSub g S.V2 ≤ V) : ∃ l ∈ L, conjSub g S.V2 = conjSub l S.V2 := by
   classical
   set W := conjSub g S.V2 with hWdef
-  have hcardW : Nat.card W = 4 := by rw [hWdef, A5.card_conjSub', S.card_V2]
+  have hcardW : Nat.card W = 4 := by rw [hWdef, GH74.QTGen4.DSGen4.dsa6_card_conjSub, S.card_V2]
   obtain ⟨a, haW, ha1⟩ : ∃ a ∈ W, a ≠ 1 := by
     by_contra h
     push Not at h
@@ -297,7 +299,7 @@ theorem lemma13_5_6_two_of_A6
           hinj ⟨x, hxV⟩ (⟨a, hW haW⟩ * ⟨b, hW hbW⟩) (by rw [map_mul]; exact h)
         rw [hxab]
         exact W.mul_mem haW hbW
-    · rw [hcardW, A5.card_conjSub', S.card_V2]
+    · rw [hcardW, GH74.QTGen4.DSGen4.dsa6_card_conjSub, S.card_V2]
   · exact absurd hd (S.not_nondegenerate h1222 hA g hW haW hbW)
 
 end Setting4

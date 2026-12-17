@@ -42,3 +42,28 @@ structure Sec10Ctx (G : Type) [Group G] [Finite G] (t : G) (L S : Subgroup G) (z
   normalizer (secA t S L : Set G)
 
 end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem sec10T_mem_secK0_of_mem_inf_of_odd {t z x : G}
+    (hx : x ∈ centralizer ({t} : Set G) ⊓ centralizer ({z} : Set G))
+    (hodd : Odd (orderOf x)) : x ∈ secK0 t z := by
+  unfold secK0 oTwoRes
+  exact Subgroup.subset_closure ⟨hx, hodd⟩
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem sec11_K0_le (t z : G) :
+    secK0 t z ≤ centralizer ({t} : Set G) ⊓ centralizer ({z} : Set G) := by
+  unfold secK0 oTwoRes
+  exact (Subgroup.closure_le _).mpr (fun x hx => hx.1)
+
+end CFSG.OddStandard.SmallF3.Omega

@@ -24,12 +24,8 @@ public import CFSG.CGT.PushingUpLit.BHS.SymNatDefs
 public import CFSG.CGT.Timmesfeld75.Statements
 public import CFSG.Holt.Centralizer
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
@@ -104,7 +100,6 @@ import CFSG.HardMathSupport.Timmesfeld.Tables.Census.Klein
 import CFSG.LargeExtraspecial.BridgeSetting
 import CFSG.LargeExtraspecial.GLRMain
 import CFSG.LargeExtraspecial.O62Model
-import CFSG.LargeExtraspecial.OrthoF2
 import CFSG.LargeExtraspecial.S111ADisj
 import CFSG.LargeExtraspecial.S3cOddCore
 import CFSG.LargeExtraspecial.S3cSix
@@ -138,9 +133,7 @@ import CFSG.Quasithin.Background.A3Structure319
 import CFSG.Quasithin.Background.C1PackS15212C
 import CFSG.Quasithin.Background.C1PackS1531Top
 import CFSG.Quasithin.Background.C2PushThree
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Cyclic
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F7TwoDefs
@@ -188,7 +181,6 @@ import CFSG.RankThree.PartOne.KE.ThreeA1Group
 import CFSG.Timmesfeld.Moufang.Three
 import CFSG.Timmesfeld.Special.TwoCore
 import CFSG.Walter.Ree.Thompson2.BaseFin
-import CFSG.Walter.ReeOrder.WardLocal
 import CFSG.Walter.W67.Section8.Prop83
 import Certificates.Certificate1953
 import Certificates.Certificate1954
@@ -205,6 +197,9 @@ import Certificates.Certificate7009
 import Certificates.Certificate7010
 import Certificates.Certificate7011
 import Certificates.Certificate9530
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -232,7 +227,7 @@ theorem kFactSz32MulAutThreeFree_holds :
   have hM : CFSG.Blueprint.SuzukiModel Y 2 5 :=
     CFSG.RankThree.PartOne.CTP.suzukiModel_of_isoLie 2 hiso
   have hcard : Nat.card Y = 32537600 :=
-    CFSG.HardMathSupport.Dickson.Bal207.card_of_suzukiModel_two_five hM
+    GLTheoremA.S265.s265e_fin_card_sz32 hM
   have : IsSimpleGroup Y := (CFSG.LieType.Simplicity.fam_2b2_simplicity Y 2 5 hM).2
   have hnab : ∃ a b : Y, a * b ≠ b * a := by
     by_contra h
@@ -242,9 +237,9 @@ theorem kFactSz32MulAutThreeFree_holds :
     rw [hcard] at hprime
     exact (by norm_num : ¬ Nat.Prime 32537600) hprime
   have hZ : Subgroup.center Y = ⊥ :=
-    CFSG.RankThree.PartOne.K159F.center_eq_bot_of_simple hnab
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
-    CFSG.RankThree.PartOne.K159F.conj_injective_of_center_eq_bot hZ
+    conj_inj_of_center_bot hZ
   have hInnerCard : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.inner Y) =
       Nat.card Y :=
     (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
@@ -269,9 +264,9 @@ private theorem card_outer_psl28 {X : Type} [Group X] [Finite X]
   have hnab : ∃ a b : X, a * b ≠ b * a :=
     CFSG.GF2Type.Smith1979.OmegaPlus.exists_ne_comm_of_mulEquiv_psl28 e
   have hZ : Subgroup.center X = ⊥ :=
-    CFSG.RankThree.PartOne.K159F.center_eq_bot_of_simple hnab
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hinj : Function.Injective (MulAut.conj : X →* MulAut X) :=
-    CFSG.RankThree.PartOne.K159F.conj_injective_of_center_eq_bot hZ
+    conj_inj_of_center_bot hZ
   have hInnerCard : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.inner X) =
       Nat.card X :=
     (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
@@ -324,7 +319,7 @@ private theorem card_eq_three_pow_factorization {X : Type} [Group X] [Finite X]
     Nat.card A = 3 ^ (Nat.card X).factorization 3 := by
   have hfac : (504 : ℕ).factorization 3 = 2 := by
     rw [show (504 : ℕ) = 3 ^ 2 * 56 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     simp
@@ -337,7 +332,7 @@ theorem card_ne_nine_of_isElemAbelian_of_psl28 {X : Type} [Group X] [Finite X]
   classical
   intro h9
   have hcardPSL : Nat.card (CFSG.AGLEmbedding.PSL2GF 2 3) = 504 := by
-    have h := CFSG.Walter.psl2_even_card (f := 3) (by norm_num : (3 : ℕ) ≠ 0)
+    have h := EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := 3) (by norm_num : (3 : ℕ) ≠ 0)
     rw [show CFSG.AGLEmbedding.PSL2GF 2 3 = PSL(2, GaloisField 2 3) from rfl, h]
     norm_num
   have hX : Nat.card X = 504 := (Nat.card_congr e.toEquiv).trans hcardPSL
@@ -346,7 +341,7 @@ theorem card_ne_nine_of_isElemAbelian_of_psl28 {X : Type} [Group X] [Finite X]
   have hnab : ∃ a b : X, a * b ≠ b * a :=
     CFSG.GF2Type.Smith1979.OmegaPlus.exists_ne_comm_of_mulEquiv_psl28 e
   have hZ : Subgroup.center X = ⊥ :=
-    CFSG.RankThree.PartOne.K159F.center_eq_bot_of_simple hnab
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have eQ : X ⧸ Subgroup.center X ≃* PSL(2, GaloisField 2 3) :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans (QuotientGroup.quotientBot.trans e)
   obtain ⟨y, hy⟩ :=

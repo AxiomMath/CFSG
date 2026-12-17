@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4D1MBase
 public import CFSG.ClassicalInvolution.Q3.AE.E64
 public import CFSG.ClassicalInvolution.Q3.TL4D1Facts
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -34,13 +35,9 @@ theorem sum_pairVec (j k : Fin n) : ∑ x, pairVec j k x = 0 := by
     Finset.mem_univ, ite_true]
   decide
 
-theorem ofVec_mul_self (u : Fin n → ZMod 2) : ofVec u * ofVec u = 1 := by
-  rw [ofVec_mul_ofVec]
-  exact Wr.ext (funext fun x => zmod_two_add_self (u x)) rfl
-
 theorem comm_pairVec (a : Wr n) {i j k : Fin n} (hi : a.perm i = i) (hk : a.perm k = j) :
     a * ofVec (pairVec i k) * a⁻¹ * (ofVec (pairVec i k))⁻¹ = ofVec (pairVec j k) := by
-  rw [conj_ofVec, pairVec_comp_symm, hi, hk, inv_eq_of_mul_eq_one_right (ofVec_mul_self _),
+  rw [PhilipHall.Frame.TwinThinPf10.conj_ofVec, pairVec_comp_symm, hi, hk, inv_eq_of_mul_eq_one_right (ofVec_mul_self _),
     ofVec_mul_ofVec, pairVec_add]
 
 theorem mkQ_mem_aeBarOver {P : Subgroup (Equiv.Perm (Fin n))} {a : Wr n} (ha : a ∈ aeSubOver P) :
@@ -75,14 +72,8 @@ theorem aeBarOver_perfect {P : Subgroup (Equiv.Perm (Fin n))}
     rwa [commutatorElement_def, ← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul,
       comm_pairVec (ofPerm g) hgi hgk] at hc
   rintro _ ⟨a, ha, rfl⟩
-  rw [eq_ofVec_mul_ofPerm a, map_mul]
+  rw [PhilipHall.Frame.TwinPerpV3.A6S.CertB.eq_ofVec_mul_ofPerm a, map_mul]
   exact Subgroup.mul_mem _ (mem_of_pairVec hpair ha.1.1) (hperm _ ha.2)
-
-theorem mul_self_of_permBar_eq_one {x : AEQ n} (hx : permBar n x = 1) : x * x = 1 := by
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective x
-  have hb : b.perm = 1 := by rw [← permBar_mkQ]; exact hx
-  show mkQ n b * mkQ n b = 1
-  rw [← map_mul, vecSub_mul_self hb, map_one]
 
 theorem exists_odd_of_not_isPGroup {G : Type} [Group G] [Finite G] {N : Subgroup G}
     (h : ¬ IsPGroup 2 N) : ∃ y ∈ N, Odd (orderOf y) ∧ y ≠ 1 := by

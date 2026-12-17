@@ -4,6 +4,8 @@ public import CFSG.CGT.PushingUpLit.CGT6.EmbEndNat
 public import CFSG.CGT.PushingUpLit.CGT6M.FiveKernel
 public import CFSG.CGT.PushingUpLit.CGT6M.FiveInspCover
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512DeltaA
+import CFSG.Shared.CGT.PushingUpLit.CGT6.Props
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -17,15 +19,6 @@ open scoped commutatorElement
 section Bound
 
 variable {V : Type} [CommGroup V] [Finite V]
-
-theorem card_models_sixteen :
-    Nat.card (Multiplicative (Fin 2 → Fq 2)) = 16 ∧ Nat.card ↥(G6.coreMod 5) = 16 := by
-  refine ⟨?_, ?_⟩
-  · rw [Nat.card_congr (Multiplicative.toAdd : Multiplicative (Fin 2 → Fq 2) ≃ _), Nat.card_fun,
-      GaloisField.card 2 2 (by norm_num)]
-    simp
-  · rw [Quasithin.X1512.card_coreMod (Or.inr rfl)]
-    norm_num
 
 theorem card_commV_le_sixteen_of_ysl2 (hV : ∀ v : V, v ^ 2 = 1) {Y : Subgroup (MulAut V)}
     (hperf : ⁅Y, Y⁆ = Y)
@@ -88,7 +81,7 @@ theorem end4Small_six
     (fun h1 => hy1 (congrArg Subtype.val h1)) (Subtype.ext hy5)
     (CGT6M.card_le_sixteen_fixSub_of_comm hV Y hyY hy5 hU) ?_ hQ
   intro hsp
-  have hqs := isQuasisimple_of_open hq
+  have hqs := E2.isQuasisimple_of_open hq
   have h5 := hS ↥(conjClosure Y G) hqs hsp 5 Nat.prime_five (by norm_num)
   have h11 := hS ↥(conjClosure Y G) hqs hsp 11 (by norm_num) (by norm_num)
   rw [hπk]

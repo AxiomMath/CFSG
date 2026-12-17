@@ -435,7 +435,7 @@ private theorem huppert_IV_3_4_transfer_to_grun_quotient_kernel_inf_sylow_le_gru
         exact Quotient.out_eq' δ
       let ω0f : {ω : Ω // orbitBlock ω = δ} := ⟨ω0, hω0_block⟩
       have hblock_out_eq (ω : Ω) : (Quotient.mk'' ω.out : Δ) = orbitBlock ω := by
-        refine Quotient.inductionOn' ω ?_
+        refine Quotient.inductionOn ω ?_
         intro a
         have hblock_mk : orbitBlock (Quotient.mk'' a : Ω) = (Quotient.mk'' a : Δ) := by
           simp [orbitBlock]
@@ -510,7 +510,7 @@ private theorem huppert_IV_3_4_transfer_to_grun_quotient_kernel_inf_sylow_le_gru
       let blockCycles : Type u := {ω : Ω // orbitBlock ω = δ}
       let blockPower : ℕ := ∑ ω : blockCycles, cycleLength ω.1
       have hblock_out_eq (ω : Ω) : (Quotient.mk'' ω.out : Δ) = orbitBlock ω := by
-        refine Quotient.inductionOn' ω ?_
+        refine Quotient.inductionOn ω ?_
         intro a
         have hblock_mk : orbitBlock (Quotient.mk'' a : Ω) = (Quotient.mk'' a : Δ) := by
           simp [orbitBlock]

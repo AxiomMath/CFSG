@@ -5,6 +5,8 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwap
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -158,7 +160,7 @@ theorem map_conj_fst_le_centralizer (O O' : Subgroup G) :
 theorem commutator_fst {O : Subgroup G} (hO : O ≤ D) (hperf : ⁅O, O⁆ = O) :
     ⁅P.fst O, P.fst O⁆ = P.fst O :=
   LinearPilot.commutator_map_eq_of_commutator_eq _
-    (CFSG.SeitzReduction.commutator_subgroupOf_eq_self hO hperf)
+    (commutator_subgroupOf_self hO hperf)
 
 theorem mul_conj_mem_of_mem_fst {O : Subgroup G} {y : G} (hy : y ∈ P.fst O) :
     y * (t * y * t⁻¹) ∈ O := by
@@ -179,7 +181,7 @@ theorem map_prod_eq_fst_sup (O : Subgroup G) :
     obtain ⟨ha, hb⟩ := Subgroup.mem_prod.1 hab
     have e : ((a, b) : D × D) = (a, 1) * (1, b) := by ext <;> simp
     rw [e, map_mul]
-    refine mul_mem (mem_sup_left ⟨a, ha, rfl⟩) (mem_sup_right ?_)
+    refine mul_mem (Subgroup.mem_sup_left ⟨a, ha, rfl⟩) (Subgroup.mem_sup_right ?_)
     refine ⟨P.Ψ (b, 1), ⟨b, hb, rfl⟩, ?_⟩
     change t * P.Ψ (b, 1) * t⁻¹ = P.Ψ (1, b)
     rw [P.swap]
@@ -354,7 +356,7 @@ theorem agreeOn_or_flipOn_of_map_prod_eq (P : SwapParam t D) (P' : SwapParam t D
   have hd : ∀ a : O, P'.restr hO' (a, a) = P.restr hO (a, a) := fun a => by
     rw [SwapParam.restr_apply, SwapParam.restr_apply, P'.diag, P.diag]
     rfl
-  rcases eq_or_eq_comp_prodComm_of_range_eq (eq_one_of_forall_mul_comm_of_center_eq_bot hZ)
+  rcases eq_or_eq_comp_prodComm_of_range_eq (center_trivial_of_eq_bot hZ)
       (P.restr_injective hO hZ) (P'.restr_injective hO' hZ)
       (by rw [P.range_restr, P'.range_restr, hmap]) hd with h | h
   · left
@@ -554,3 +556,31 @@ theorem agreeOn_or_flipOn_of_neighbours {D' : Subgroup G} (P : SwapParam t D)
 end Overlap
 
 end CFSG.SeitzReduction.SeitzQ2
+
+end
+
+namespace CFSG.SeitzReduction.E8Pilot
+open Subgroup
+open CFSG.SeitzReduction.SeitzQ2 (SwapParam AgreeOn FlipOn)
+variable {G : Type*} [Group G] {t : G} {D : Subgroup G}
+
+public theorem swapParam_flip_range (P : SwapParam t D) : P.flip.Ψ.range = P.Ψ.range := by
+  ext x
+  constructor
+  · rintro ⟨⟨a, b⟩, rfl⟩
+    exact ⟨(b, a), rfl⟩
+  · rintro ⟨⟨a, b⟩, rfl⟩
+    exact ⟨(b, a), rfl⟩
+
+end CFSG.SeitzReduction.E8Pilot
+
+namespace CFSG.SeitzReduction.E8Pilot
+open Subgroup
+open CFSG.SeitzReduction.SeitzQ2 (SwapParam AgreeOn FlipOn)
+variable {G : Type*} [Group G] {t : G} {D : Subgroup G}
+
+public theorem swapParam_flip_injective (P : SwapParam t D) (hinj : Function.Injective P.Ψ) :
+    Function.Injective P.flip.Ψ :=
+  hinj.comp (MulEquiv.prodComm : D × D ≃* D × D).injective
+
+end CFSG.SeitzReduction.E8Pilot

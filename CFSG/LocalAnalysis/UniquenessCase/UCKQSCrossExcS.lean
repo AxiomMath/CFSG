@@ -8,6 +8,7 @@ public import CFSG.LieType.SeitzGeneration.ExcTorusTwE6Three
 public import CFSG.LieType.SeitzGeneration.ExcTorusTwE6Four
 public import CFSG.RankThree.PartOne.K128.D4Syl
 public import CFSG.LocalAnalysis.UniquenessCase.UCKQSDispatch
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -19,21 +20,12 @@ theorem PCentralAbelianAt.of_pRank_le_one' {K : Type} [Group K] [Finite K] {p : 
     (h : CFSG.pRank p K ≤ 1) : PCentralAbelianAt K p :=
   PCentralAbelianAt.of_pRank_le_one hp2 (by rwa [← CFSG.SectionRank.pRank_eq_open_pRank_top])
 
-theorem qsExcS_card_lt_of_no_elemAbelian {G : Type} [Group G] {p k : ℕ} (hp : p.Prime)
-    (hno : ∀ E : Subgroup G, CFSG.Open.IsElemAbelian p E → Nat.card E = p ^ k → False)
-    (F : Subgroup G) (hF : CFSG.Open.IsElemAbelian p F) : Nat.card F < p ^ k := by
-  by_contra h
-  push Not at h
-  obtain ⟨F', hF'⟩ := Sylow.exists_subgroup_card_pow_prime_of_le_card hp hF.isPGroup h
-  refine hno (F'.map F.subtype) (hF.mono (Subgroup.map_subtype_le F')) ?_
-  rw [Subgroup.card_map_of_injective F.subtype_injective, hF']
-
 theorem qsExcS_rankLE1_of_no_plane {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     (hno : ∀ E : Subgroup G, CFSG.Open.IsElemAbelian p E → Nat.card E = p ^ 2 → False) :
     CFSG.LieType.SeitzGeneration.RankLE1 p G := by
   intro F hF
   have : Fact p.Prime := ⟨hp⟩
-  have hlt := qsExcS_card_lt_of_no_elemAbelian hp hno F hF
+  have hlt := RankThreeTheoremC.WeakClosureHeis.card_lt_of_no_elemAbelian hp hno F hF
   obtain ⟨j, hj⟩ := hF.isPGroup.exists_card_eq
   rw [hj] at hlt ⊢
   have : j < 2 := (Nat.pow_lt_pow_iff_right hp.one_lt).1 hlt
@@ -137,16 +129,10 @@ section Suzuki
 private local instance : DecidableEq (Equiv.Perm (Fin 3)) :=
   Fintype.decidableEqEquivFintype
 
-private theorem qsExcS_certificate43_of_decide :
-      ∀ s t : Equiv.Perm (Fin 3),
-        (s ≠ 1 ∧ s ^ 2 = 1) → (t ≠ 1 ∧ t ^ 2 = 1) → s ≠ t →
-          (s * t) ^ 3 = 1 ∧ s * t ≠ 1 := by
-  decide +kernel
-
 theorem pcaLieCross_twistedB2 : PCALieCrossAt .twistedB2 := by
   intro K _ _ _ _ _ ℓ f _ hmodel p hp _ hpℓ _
   have : Fact p.Prime := ⟨hp⟩
-  have := qsExcS_certificate43_of_decide
+  have := certificate43_holds
   have hS : SuzukiModel K ℓ f := by
     rcases hmodel with ⟨ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, -, hS⟩
     · exact absurd ht (by decide)
@@ -165,19 +151,6 @@ theorem pcaLieCross_twistedB2 : PCALieCrossAt .twistedB2 := by
   infer_instance
 
 end Suzuki
-
-theorem qsExcS_factorization_titsOrder_le (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) :
-    (17971200 : ℕ).factorization p ≤ 3 := by
-  by_contra h
-  push Not at h
-  have h4 : p ^ 4 ∣ 17971200 := (hp.pow_dvd_iff_le_factorization (by norm_num)).2 h
-  have hle : p ^ 4 ≤ 17971200 := Nat.le_of_dvd (by norm_num) h4
-  have hp65 : p ≤ 65 := by
-    by_contra hc
-    push Not at hc
-    have : 66 ^ 4 ≤ p ^ 4 := Nat.pow_le_pow_left hc 4
-    omega
-  interval_cases p <;> norm_num at h4
 
 section Tits
 
@@ -202,11 +175,6 @@ open CFSG.RankThree.Chevalley (exhaustionPhi exact_E_type_and_triality_cross_pri
 
 open CFSG.RankThree.PartOne.K128 (sylowShape_D4 pRank_le_one_D4_twelve dvd_phiNat_of_dvd_cycloVal)
 
-
-theorem qsExcS_degCountTw_eq_two {e : ℕ} (h : degCountTw e = 2) : e = 3 ∨ e = 4 := by
-  have h60 := le_sixty_of_degCountTw_pos (e := e) (by omega)
-  have key : ∀ e ≤ 60, degCountTw e = 2 → e = 3 ∨ e = 4 := by decide
-  exact key e h60 h
 
 section TwistedE6
 
@@ -242,7 +210,7 @@ theorem qsExcS_pca_twistedE6_group {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ 
     by_cases h1 : degCountTw e ≤ 1
     · exact PCentralAbelianAt.of_rankLE1 (by omega)
         (rankLE1_twistedE6 hℓ hf F hF σ hσ hp hpq (by rw [he]; exact h1))
-    · rcases qsExcS_degCountTw_eq_two (e := e) (by omega) with rfl | rfl
+    · rcases RankThreeTheoremC.WeakClosureHeis.degCountTw_eq_two' (e := e) (by omega) with rfl | rfl
       · exact PCentralAbelianAt.of_sylowTorus (sylowTorus_twistedE6_three hℓ hf F hF σ hσ hp he)
       · exact PCentralAbelianAt.of_sylowTorus (sylowTorus_twistedE6_four hℓ hf F hF σ hσ hp he)
 

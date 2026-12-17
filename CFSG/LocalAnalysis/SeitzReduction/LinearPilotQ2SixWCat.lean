@@ -66,7 +66,7 @@ theorem catalog_center_quotient_of_kProper_of_onto
     change QuotientGroup.mk' (center Kc) (ψ _) = QuotientGroup.mk' (center Kc) k
     congr 1
     exact Subtype.ext hh
-  exact EvenSmallLie.CatalogOrders.catalog_of_kProper_of_surjective hKP M hMtop _ hKc.2.2 φ hφ
+  exact EvenSporadicStandard.Induction.Hyp.catalog_of_kProper_of_surjective hKP M hMtop _ hKc.2.2 φ hφ
 
 theorem lieModel_quotient_center_map_of_ne_bot {H Y : Type} [Group H] [Group Y] (φ : H →* Y)
     {D : Subgroup H} (hDq : CFSG.IsQuasisimple D) {m f : ℕ}
@@ -82,7 +82,7 @@ theorem lieModel_quotient_center_map_of_ne_bot {H Y : Type} [Group H] [Group Y] 
   obtain ⟨e₂⟩ := LocalAnalysis.ComponentInitial.center_quotient_equiv_of_surjective hDq
     (φ.subgroupMap D) (φ.subgroupMap_surjective _)
     (LieType.CurtisTits.ker_le_center_of_isQuasisimple hDq hnt)
-  exact LieType.CurtisTits.lieModel_of_mulEquiv e₂ hDm
+  exact LieModel.of_mulEquiv e₂ hDm
 
 theorem normalizer_ne_top_of_isSimpleGroup (hG : IsSimpleGroup G)
     (hnonab : ∃ a b : G, a * b ≠ b * a) {W : Subgroup G} (hW : W ≠ ⊥)

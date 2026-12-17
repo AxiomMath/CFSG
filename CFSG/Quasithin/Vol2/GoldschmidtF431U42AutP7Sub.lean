@@ -60,3 +60,11 @@ theorem gens_check : (∀ i ∈ gi1, i < Al1.length) ∧
   decide +kernel
 
 end CFSG.Quasithin.H13.F431.U42Aut
+
+end
+
+namespace CFSG.Quasithin.H13.F431.U42Aut
+
+public theorem F_mem_A2h : fhatA ∈ A2h := ⟨fhatL, A_cent_check.2.2.2.2.2.1, repL_fhat⟩
+
+end CFSG.Quasithin.H13.F431.U42Aut

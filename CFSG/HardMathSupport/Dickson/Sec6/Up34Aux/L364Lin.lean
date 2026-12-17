@@ -50,6 +50,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -337,16 +338,6 @@ section Perfect
 
 variable {K : Type*} [Field K] [Finite K] {V : Type*} [AddCommGroup V] [Module K V]
 
-theorem perfect_hom_trivial' {G A : Type*} [Group G] [CommGroup A] [hG : Group.IsPerfect G]
-    (f : G →* A) (x : G) : f x = 1 := by
-  have hx : x ∈ commutator G := by simp
-  have h : commutator G ≤ f.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement]
-    simp [commutatorElement_def]
-  exact h hx
-
 omit [Finite K] in
 theorem perfect_fixes_line {D : Subgroup (Module.End K V)ˣ} (hD : ⁅D, D⁆ = D) {L : Submodule K V}
     (hL : Module.finrank K L = 1)
@@ -389,7 +380,7 @@ theorem perfect_fixes_line {D : Subgroup (Module.End K V)ˣ} (hD : ⁅D, D⁆ = 
   intro d hd x hx
   obtain ⟨c, hc⟩ := hl ⟨x, hx⟩
   have hx' : x = c • (l : V) := (congrArg Subtype.val hc).symm
-  have hχ : a ⟨d, hd⟩ = 1 := perfect_hom_trivial' χ ⟨d, hd⟩
+  have hχ : a ⟨d, hd⟩ = 1 := eq_one_of_perfect χ ⟨d, hd⟩
   rw [hx', map_smul, ha ⟨d, hd⟩, hχ]
   simp
 
@@ -500,7 +491,7 @@ theorem cyclic_of_reducible (hK : Nat.card K % 3 = 1) {L M : Submodule K V} (hLM
   have hdetD : ∀ d ∈ D, LinearMap.det (d : Module.End K V) = 1 := by
     intro d hd
     have : Group.IsPerfect D := Subgroup.isPerfect_iff.2 hD
-    have := perfect_hom_trivial' ((Units.map (LinearMap.det : Module.End K V →* K)).comp D.subtype)
+    have := eq_one_of_perfect ((Units.map (LinearMap.det : Module.End K V →* K)).comp D.subtype)
       ⟨d, hd⟩
     simpa using congrArg (fun u : Kˣ => (u : K)) this
   have hdet : ∀ s : S, LinearEquiv.det (ρ s) = 1 := by

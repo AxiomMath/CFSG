@@ -13,16 +13,16 @@ namespace CertificateChecks.Batch3702
 
 open CFSG.EvenSmallLie.UnitarySix.YamadaN2
 
-private theorem commDecCheck_eq_true_0 : commDecCheck = true := by
+public theorem commDecCheck_eq_true_0 : commDecCheck = true := by
   decide +kernel
 
-private theorem uIdCheck_eq_true_1 : uIdCheck = true := by
+public theorem uIdCheck_eq_true_1 : uIdCheck = true := by
   decide +kernel
 
-private theorem lIdCheck_eq_true_2 : lIdCheck = true := by
+public theorem lIdCheck_eq_true_2 : lIdCheck = true := by
   decide +kernel
 
-private theorem tlCheck_eq_true_3 : tlCheck = true := by
+public theorem tlCheck_eq_true_3 : tlCheck = true := by
   decide +kernel
 
 end CertificateChecks.Batch3702

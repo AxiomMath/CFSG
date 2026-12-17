@@ -64,12 +64,6 @@ theorem commutingProductEquiv_apply {G : Type*} [Group G]
     (hdisjoint : Disjoint A B) (pair : A × B) :
     (commutingProductEquiv A B hcommutes hdisjoint pair).val = pair.1.val * pair.2.val := rfl
 
-theorem commutingProduct_card {G : Type*} [Group G]
-    (A B : Subgroup G) (hcommutes : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    (hdisjoint : Disjoint A B) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  rw [← Nat.card_congr (commutingProductEquiv A B hcommutes hdisjoint).toEquiv, Nat.card_prod]
-
 @[expose] def relativeNormalizer {G : Type*} [Group G] (T S : Subgroup G) : Subgroup G :=
   Subgroup.normalizer (T : Set G) ⊓ S
 

@@ -46,7 +46,7 @@ theorem exists_normalizing_element_outside {group : Type*} [Group group]
     rw [Subgroup.map_subgroupOf_eq_of_le contains, ← MonoidHom.range_eq_map, Subgroup.subtype_range] at mapped
     exact normalizerProduct_ne_product normal subgroup not_normalizes mapped
   have internal_lt := condition (small.subgroupOf ambient) (lt_top_iff_ne_top.mpr proper)
-  obtain ⟨value, value_mem, value_outside⟩ := IsConcreteLE.exists_of_lt internal_lt
+  obtain ⟨value, value_mem, value_outside⟩ := exists_mem_notMem_of_lt internal_lt
   have ambient_normalizes : value.val ∈ Subgroup.normalizer (small : Set group) := by
     rw [← Subgroup.subgroupOf_normalizer_eq contains] at value_mem
     exact value_mem

@@ -4,6 +4,10 @@ public import CFSG.GH74.GLS.IVK.Lifted.SL2KGroup
 public import CFSG.Walter.PSL2Facts.Even
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Even.Aut
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -62,7 +66,7 @@ theorem l3_exists_psl2_section [CharP K 2] {D Q : Type} [Group D] [Group Q] [IsS
   have hker_sq : ∀ x : D₁, φ x = 1 → (x : D) ^ 2 = 1 := fun x hx => by
     have h1 : φ₀ x ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) :=
       (QuotientGroup.eq_one_iff _).1 hx
-    rw [CFSG.Walter.sl2_center_eq_bot_of_charTwo, Subgroup.mem_bot] at h1
+    rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.mem_bot] at h1
     apply hψ
     apply Units.ext
     exact congrArg (fun g : Matrix.SpecialLinearGroup (Fin 2) K =>
@@ -106,11 +110,11 @@ theorem l3_card_of_quotient_psl2_even {m : ℕ} (hm : m ≠ 0) {S : Type} [Group
   by_cases h1 : m = 1
   · exfalso
     subst h1
-    apply not_isSolvable_of_simple_nonabelian hab
+    apply mcl_not_solvable_of_simple hab
     have hc : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 1)) = 2 ^ 1 * 3 ^ 1 := by
       rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hcard]
       norm_num
-    have hsl := isSolvable_of_card_two_three hc
+    have hsl := OddStandard.SmallF3.Omega.cl_isSolvable_of_natCard hc
     have hpsl : Group.IsSolvable (PSL2MatrixGroup (GaloisField 2 1)) :=
       Group.isSolvable_of_surjective (QuotientGroup.mk'_surjective
         (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 1))))
@@ -121,7 +125,7 @@ theorem l3_card_of_quotient_psl2_even {m : ℕ} (hm : m ≠ 0) {S : Type} [Group
         _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) (by omega)
     have hsimple : IsSimpleGroup (PSL2MatrixGroup (GaloisField 2 m)) :=
       Matrix.ProjectiveSpecialLinearGroup.rank_two_simple (by rw [hcard]; exact h4)
-    have hinj := injective_of_surjective_simple σ hσ
+    have hinj := injective_of_simple σ hσ
     rw [← Nat.card_congr (Equiv.ofBijective σ ⟨hinj, hσ⟩),
       Nat.card_congr (CFSG.Walter.psl2MulEquivSL2OfCharTwo (K := GaloisField 2 m)).toEquiv,
       CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hcard, ← pow_mul, mul_comm m 2,
@@ -141,12 +145,12 @@ theorem l3_card_simple_section_psl2_even {F : Type} [Field F] [Finite F] {f : �
     rw [h0] at hm
     exact zero_dvd_iff.1 hm)
   rcases psl2_subgroup_dichotomy hF Hb with hsolv | hA5 | ⟨m, hm, hPSL⟩ | ⟨m, hm, hPGL⟩
-  · exact absurd (Group.isSolvable_of_surjective hρ) (not_isSolvable_of_simple_nonabelian hab)
+  · exact absurd (Group.isSolvable_of_surjective hρ) (mcl_not_solvable_of_simple hab)
   · left
     obtain ⟨e⟩ := hA5
     have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     have hs : Function.Surjective (ρ.comp e.symm.toMonoidHom) := hρ.comp e.symm.surjective
-    have hinj := injective_of_surjective_simple (ρ.comp e.symm.toMonoidHom) hs
+    have hinj := injective_of_simple (ρ.comp e.symm.toMonoidHom) hs
     rw [← Nat.card_congr (Equiv.ofBijective _ ⟨hinj, hs⟩), Nat.card_eq_fintype_card,
       card_alternatingGroup, Fintype.card_fin]
     decide

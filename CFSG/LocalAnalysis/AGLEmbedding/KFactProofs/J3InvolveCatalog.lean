@@ -65,7 +65,7 @@ theorem sporadic_eq_j3
   case He => exact absurd h' (not_dvd_of_card_eq CFSG.Sporadic.He.fam_he_order.1 (by decide))
   case Ru => exact absurd h' (not_dvd_of_card_eq CFSG.Sporadic.Ru.card_Ru (by decide))
   case Suz => exact absurd h' (not_dvd_of_card_eq CFSG.Sporadic.Suz.card_Suz (by decide))
-  case ONan => exact absurd h' (not_dvd_of_card_eq CFSG.Sporadic.ON.card_ON (by decide))
+  case ONan => exact absurd h' (not_dvd_of_card_eq CFSG.Sporadic.ON.card_ON_eq (by decide))
   case Co1 => exact absurd h' (not_dvd_of_card_eq CFSG.Sporadic.Co1.card_Co1 (by decide))
   case Co2 => exact absurd h' (not_dvd_of_card_eq CFSG.Sporadic.Co2.card_Co2 (by decide))
   case Co3 => exact absurd h' (not_dvd_of_card_eq CFSG.Sporadic.Co3.card_Co3 (by decide))
@@ -74,9 +74,9 @@ theorem sporadic_eq_j3
   case Fi24Prime =>
     exact absurd h' (not_dvd_of_card_eq CFSG.Sporadic.Fi24.card_Fi24prime (by decide))
   case HN => exact absurd h' (not_dvd_of_card_eq CFSG.Sporadic.HN.card_HN (by decide))
-  case Ly => exact absurd h' (not_dvd_of_card_eq CFSG.Sporadic.Ly.card_Ly (by decide))
+  case Ly => exact absurd h' (not_dvd_of_card_eq CFSG.Sporadic.Ly.card_Ly' (by decide))
   case Th =>
-    exact absurd h' (not_dvd_of_card_eq CFSG.RankThree.PartOne.CTP.card_Th (by decide))
+    exact absurd h' (not_dvd_of_card_eq CFSG.Sporadic.Th.card_nativeTh_kernel (by decide))
   case B => exact absurd h' (not_dvd_of_card_eq CFSG.Monster.Existence.card_nativeB (by decide))
   case M => exact absurd ((twentyfive_dvd_card_of_mulEquiv_M e).trans hdvd) (by norm_num)
 

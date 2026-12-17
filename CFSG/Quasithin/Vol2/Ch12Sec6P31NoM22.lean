@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6P31SecFB
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31SecNS2
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31SecA8
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31SecLift
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -77,9 +79,6 @@ section Residual
 
 variable {G : Type} [Group G]
 
-theorem oThreePrimeResidual_le (X : Subgroup G) : oThreePrimeResidual X ≤ X :=
-  (Subgroup.closure_le _).2 fun _ hx => hx.1
-
 theorem le_normalizer_oThreePrimeResidual (X : Subgroup G) :
     X ≤ Subgroup.normalizer (oThreePrimeResidual X : Set G) := by
   have key : ∀ g ∈ X, ∀ x ∈ oThreePrimeResidual X, g * x * g⁻¹ ∈ oThreePrimeResidual X := by
@@ -140,12 +139,6 @@ theorem nParam_ne_zero_of_pCoreOf_ne_bot {H : Subgroup G} (h : pCoreOf 2 H ≠ �
   obtain ⟨a, ha⟩ := E1.odd_of_nParam_le_zero (le_of_eq h0)
   have := two_dvd_card_of_pCoreOf_ne_bot h
   omega
-
-theorem nat_card_A6 : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
-theorem nat_card_A8 : Nat.card ↥(alternatingGroup (Fin 8)) = 20160 := S126L1a.card_A8
 
 end Setting
 
@@ -252,7 +245,7 @@ theorem noM22_w31_of (h1222 : Stmt12_2_2) (h1228 : Stmt12_2_8) (hE114 : E114Used
   have h360 : 360 ∣ Nat.card ↥J := by
     have h1 : 360 ∣ Nat.card ↥(oThreePrimeResidual B) := by
       have := Subgroup.card_dvd_of_surjective hψ
-      rwa [nat_card_A6] at this
+      rwa [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at this
     have h2 := h1.trans (Subgroup.card_dvd_of_le hBt)
     let f : ↥(J.subgroupOf H) →* ↥(S126.star H J) :=
       (QuotientGroup.mk' (CFSG.pCore 2 ↥H)).subgroupMap (J.subgroupOf H)
@@ -292,7 +285,7 @@ theorem noM22_w31_of (h1222 : Stmt12_2_2) (h1228 : Stmt12_2_8) (hE114 : E114Used
     exact absurd h2 (by decide)
   obtain ⟨e⟩ := AllNS.nonempty_equiv hAllA8 inferInstance hnab8
   have := Nat.card_congr e.toEquiv
-  rw [nat_card_A8, nat_card_A6] at this
+  rw [card_alt8, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at this
   omega
 
 end Main

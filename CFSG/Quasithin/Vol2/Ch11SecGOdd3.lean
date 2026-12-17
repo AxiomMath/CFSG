@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecGOdd2
 public import CFSG.Quasithin.Vol2.Ch11SecDFacts2
 public import CFSG.Quasithin.Vol2.Ch11SecAKind
 public import CFSG.Quasithin.Vol2.Ch11SecD551D
+import CFSG.Shared.Quasithin.Background.E3Defs
 
 public section
 
@@ -83,7 +84,7 @@ theorem conjClosure_lOf_kOf (h1110 : Stmt11_1_0) (h1112 : Stmt11_1_2) (h : Hyp11
     SecD.lOf_ne_bot h1110 h hV₁ (le_bot_iff.mp (h0 ▸ le_conjClosure _ _))
   by_contra hne
   exact hK.2.2.2 _ (lt_of_le_of_ne hK'le hne) hK'1
-    (SecD.conjClosure_perfect (perfectCore_perfect _)) hsub
+    (L827X.LBCaseBGlue2.conjClosure_commutator_glue2 (perfectCore_perfect _)) hsub
 
 theorem false_of_transv_kt (hTrans : FactTransv11_5_8) (hCard : SecD.CardVFact)
     (hTI : SecD.PointsTIFact) (h331 : Stmt3_3_1) (h1102 : Stmt11_0_2) (h1110 : Stmt11_1_0)
@@ -101,7 +102,7 @@ theorem false_of_transv_kt (hTrans : FactTransv11_5_8) (hCard : SecD.CardVFact)
   set UH := conjClosure V₃ H₁ with hUHdef
   have hV₃V := SecA.IsVi.le_fsuV hV₃
   have hY : IsElemAbelian 2 UH :=
-    F7.isElemAbelian_mono (isElemAbelian_U h1157 h hV₁) (conjClosure_mono hV₃V le_rfl)
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le (isElemAbelian_U h1157 h hV₁) (conjClosure_mono hV₃V le_rfl)
   have hYH : UH ≤ H₁ := conjClosure_le fun x hx v hv =>
     H₁.mul_mem (H₁.mul_mem hx ((hV₃V.trans ((SecA.fsuV_le_T h).trans le_sup_right)) hv))
       (H₁.inv_mem hx)
@@ -197,7 +198,7 @@ theorem false_of_odd (hCor : R1CorankFact) (h331 : Stmt3_3_1)
       rw [conjSub_inf, conjSub_conjSub_inv, ← conjSub_centralizer] at h2
       exact le_inf inf_le_left h2
     refine (E3.mQuot_mono h1).trans ?_
-    have h3 := mQuot_conjSub g⁻¹ (conjSub g UH) (conjSub g UH ⊓ pCoreOf 2 H₁)
+    have h3 := H13.mQuot_conjSub_ch62 g⁻¹ (conjSub g UH) (conjSub g UH ⊓ pCoreOf 2 H₁)
     rw [conjSub_inf, conjSub_conjSub_inv] at h3
     rw [h3]
     exact hidx

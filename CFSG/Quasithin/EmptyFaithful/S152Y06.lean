@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152Y02
 public import CFSG.Quasithin.EmptyFaithful.S14117Star
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -19,21 +20,10 @@ section Images
 variable {M X Y : Subgroup G}
 
 omit [Finite G] in
-theorem commutator_subgroupOf_eq (hX : X ≤ M) (hY : Y ≤ M) :
-    ⁅X, Y⁆.subgroupOf M = ⁅X.subgroupOf M, Y.subgroupOf M⁆ := by
-  have h1 : ⁅X, Y⁆ ≤ M := (Subgroup.commutator_le).mpr fun x hx y hy => by
-    rw [commutatorElement_def]
-    exact M.mul_mem (M.mul_mem (M.mul_mem (hX hx) (hY hy)) (M.inv_mem (hX hx)))
-      (M.inv_mem (hY hy))
-  apply Subgroup.map_injective M.subtype_injective
-  rw [Subgroup.map_subgroupOf_eq_of_le h1, Subgroup.map_commutator,
-    Subgroup.map_subgroupOf_eq_of_le hX, Subgroup.map_subgroupOf_eq_of_le hY]
-
-omit [Finite G] in
 theorem imageOTwoQuot_commutator (hX : X ≤ M) (hY : Y ≤ M) :
     imageOTwoQuot M ⁅X, Y⁆ = ⁅imageOTwoQuot M X, imageOTwoQuot M Y⁆ := by
   unfold imageOTwoQuot
-  rw [commutator_subgroupOf_eq hX hY, Subgroup.map_commutator]
+  rw [commutator_subgroupOf_insp hX hY, Subgroup.map_commutator]
 
 theorem imageOTwoQuot_oTwoUpper (hX : X ≤ M) :
     imageOTwoQuot M (oTwoUpper X) = oTwoUpper (imageOTwoQuot M X) := by
@@ -51,11 +41,6 @@ theorem imageOTwoQuot_le_normalizer (hn : X ≤ Subgroup.normalizer (Y : Set G))
     (Subgroup.mem_normalizer_iff.mp (hn hxX) y).mp hyY, ?_⟩
   show (QuotientGroup.mk (⟨x, hxM⟩ * ⟨y, hyM⟩ * ⟨x, hxM⟩⁻¹ : ↥M) : OTwoQuot M) = _
   rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-
-omit [Finite G] in
-theorem imageOTwoQuot_isPGroup (hX : X ≤ M) (h2 : IsPGroup 2 X) :
-    IsPGroup 2 (imageOTwoQuot M X) :=
-  (A4.isPGroup_subgroupOf_of_le hX h2).map _
 
 end Images
 
@@ -84,9 +69,9 @@ theorem map_piStar_imageOTwoQuot (h : Data T Mc M) {X : Subgroup G} (hX : X ≤ 
   constructor
   · rintro ⟨u, hu, rfl⟩
     obtain ⟨x, hxM, hxX, rfl⟩ := mem_imageOTwoQuot_iff.mp hu
-    exact mem_autOn_iff_exists.mpr ⟨x, h.hMV hxM, hxX, rfl⟩
+    exact FLc.mem_autOn_iff.mpr ⟨x, h.hMV hxM, hxX, rfl⟩
   · intro ha
-    obtain ⟨x, hx, hxX, rfl⟩ := mem_autOn_iff_exists.mp ha
+    obtain ⟨x, hx, hxX, rfl⟩ := FLc.mem_autOn_iff.mp ha
     exact ⟨QuotientGroup.mk ⟨x, hX hxX⟩, mem_imageOTwoQuot_iff.mpr ⟨x, hX hxX, hxX, rfl⟩, rfl⟩
 
 theorem imageOTwoQuot_inf_centralizer (h : Data T Mc M) {X : Subgroup G} :

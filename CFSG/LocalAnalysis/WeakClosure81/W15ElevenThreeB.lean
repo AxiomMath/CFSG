@@ -13,29 +13,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem normalizer_inf_centralizer {R W : Subgroup G}
-    (hR : R ≤ normalizer (W : Set G)) :
-    R ≤ normalizer ((R ⊓ centralizer (W : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ r ∈ R, ∀ x ∈ R ⊓ centralizer (W : Set G),
-      r * x * r⁻¹ ∈ R ⊓ centralizer (W : Set G) := by
-    intro r hr x hx
-    refine Subgroup.mem_inf.2 ⟨R.mul_mem (R.mul_mem hr (Subgroup.mem_inf.1 hx).1)
-      (R.inv_mem hr), ?_⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    have hw' : r⁻¹ * w * r ∈ W := by
-      simpa using (Subgroup.mem_normalizer_iff.1 (hR (R.inv_mem hr)) w).1 hw
-    have hc := Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hx).2 _ hw'
-    calc w * (r * x * r⁻¹) = r * ((r⁻¹ * w * r) * x) * r⁻¹ := by group
-      _ = r * (x * (r⁻¹ * w * r)) * r⁻¹ := by rw [hc]
-      _ = r * x * r⁻¹ * w := by group
-  intro r hr
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key r hr x, fun hx => ?_⟩
-  simpa [mul_assoc] using key r⁻¹ (R.inv_mem hr) _ hx
-
 namespace Cfg1511
 
 variable {M V₀ V U S H P Q₀ R : Subgroup G} {p : ℕ}
@@ -55,7 +32,7 @@ theorem inf_centralizer_eq (c : Cfg1511 M V₀ V U S H P Q₀ p)
   have hSC : S ≤ centralizer (U : Set G) := c.cex.S_le_centralizer
   have hSA : S ≤ R ⊓ centralizer (U : Set G) := le_inf hSR hSC
   have hAMC : R ⊓ centralizer (U : Set G) ≤ M ⊓ centralizer (U : Set G) :=
-    le_inf (inf_le_left.trans (hR.le.trans (cTilde_le_M M V₀ V))) inf_le_right
+    le_inf (inf_le_left.trans (hR.le.trans (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V))) inf_le_right
   have hA2 : IsPGroup 2 ↥(R ⊓ centralizer (U : Set G)) := hR.isPGroup.to_le inf_le_left
   have hrel : S.relIndex (R ⊓ centralizer (U : Set G)) *
       (R ⊓ centralizer (U : Set G)).relIndex (M ⊓ centralizer (U : Set G)) =

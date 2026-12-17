@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.G11
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,9 +17,6 @@ open scoped TensorProduct
 theorem tenMulF4_tmul (c : GaloisField 2 2) (a : ↥(permCore 6)) (b : GaloisField 2 2) :
     tenMulF4 c (a ⊗ₜ b) = a ⊗ₜ (c * b) := by
   simp [tenMulF4]
-
-theorem ten_add_self {V : Type} [AddCommGroup V] [Module (ZMod 2) V] (x : V) : x + x = 0 := by
-  rw [← two_smul (ZMod 2) x, show (2 : ZMod 2) = 0 from rfl, zero_smul]
 
 theorem ten_fixed_free {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     (β : (↥(permCore 6) ⊗[ZMod 2] GaloisField 2 2) →ₗ[ZMod 2] V)
@@ -39,7 +37,7 @@ theorem ten_fixed_free {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
       rw [tenMulF4_tmul, add_mul, one_mul, TensorProduct.tmul_add, map_add, hmul]
     | add x y hx hy => rw [map_add, map_add, hx, hy, map_add, map_add]; abel
   obtain ⟨w, rfl⟩ := hsurj v
-  have h0 : β (tenMulF4 (ω + 1) w) = 0 := by rw [hM, hv, ten_add_self]
+  have h0 : β (tenMulF4 (ω + 1) w) = 0 := by rw [hM, hv, add_self_V]
   obtain ⟨b, hb⟩ := (hker _).1 h0
   have hN : ∀ w' : ↥(permCore 6) ⊗[ZMod 2] GaloisField 2 2,
       tenMulF4 (ω + 1)⁻¹ (tenMulF4 (ω + 1) w') = w' := by
@@ -176,21 +174,10 @@ theorem ten_key {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
   · rcases hbool (bas.coord 0 b) with hc | hc <;> rw [hc] at hp <;> simp at hp <;> simp [hp]
   · rcases hbool (bas.coord 1 b) with hc | hc <;> rw [hc] at hq <;> simp at hq <;> simp [hq]
 
-theorem ten_sub_eq_add {M : Type} [AddCommGroup M] [Module (ZMod 2) M] (x y : M) :
-    x - y = x + y := by
-  rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_left (ten_add_self y)]
-
 theorem ten_cancel3 {M : Type} [AddCommGroup M] (hM : ∀ x : M, x + x = 0) (x y z : M) :
     x + y + (z + y) = x + z := by
   calc x + y + (z + y) = (x + z) + (y + y) := by abel
     _ = x + z := by rw [hM, add_zero]
-
-theorem ten_fin6_add_self : ∀ x : Fin 6 → ZMod 2, x + x = 0 := fun x => by
-  funext k
-  rw [Pi.add_apply, Pi.zero_apply]
-  revert k
-  suffices h : ∀ r : ZMod 2, r + r = 0 from fun k => h (x k)
-  decide
 
 theorem ten_permAct_single {n : ℕ} (σ : Equiv.Perm (Fin n)) (i : Fin n) (r : ZMod 2) :
     permAct σ (Pi.single i r) = Pi.single (σ i) r := by
@@ -202,14 +189,6 @@ theorem ten_permAct_add {n : ℕ} (σ : Equiv.Perm (Fin n)) (x y : Fin n → ZMo
   funext k
   rfl
 
-theorem ten_permAct_mem {n : ℕ} (σ : Equiv.Perm (Fin n)) {x : Fin n → ZMod 2}
-    (h : x ∈ permCore n) : permAct σ x ∈ permCore n := by
-  have hx : ∑ k, x k = 0 := h
-  show ∑ k, permAct σ x k = 0
-  simp only [permAct]
-  rw [Equiv.sum_comp σ⁻¹ x]
-  exact hx
-
 theorem ten_pair_mem {n : ℕ} {i j : Fin n} (_h : i ≠ j) :
     (Pi.single i (1 : ZMod 2) + Pi.single j 1 : Fin n → ZMod 2) ∈ permCore n := by
   show ∑ k, (Pi.single i (1 : ZMod 2) + Pi.single j 1 : Fin n → ZMod 2) k = 0
@@ -220,14 +199,14 @@ theorem ten_pair_mem {n : ℕ} {i j : Fin n} (_h : i ≠ j) :
 theorem ten_inner_three_le {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
     (β : (↥(permCore 6) ⊗[ZMod 2] GaloisField 2 2) →ₗ[ZMod 2] V)
     (hker : ∀ t, β t = 0 ↔ ∃ b : GaloisField 2 2, t = CFSG.ASVolI.ChG.onesCore6 ⊗ₜ b)
-    (σ : Equiv.Perm (Fin 6)) (hσ2 : σ * σ = 1) (hσc : σ.support.card = 4)
+    (σ : Equiv.Perm (Fin 6)) (hσ2 : σ * σ = 1) (hσc : σ.supportFinset.card = 4)
     (e : V ≃ₗ[ZMod 2] V)
     (hequ : ∀ (a a' : ↥(permCore 6)) (b : GaloisField 2 2),
       (a' : Fin 6 → ZMod 2) = permAct σ (a : Fin 6 → ZMod 2) → β (a' ⊗ₜ b) = e (β (a ⊗ₜ b))) :
     3 ≤ Module.finrank (ZMod 2) (LinearMap.range (e.toLinearMap - LinearMap.id)) := by
   classical
-  set S := σ.support with hS
-  have hmem : ∀ x, x ∈ S ↔ σ x ≠ x := fun x => Equiv.Perm.mem_support
+  set S := σ.supportFinset with hS
+  have hmem : ∀ x, x ∈ S ↔ σ x ≠ x := fun x => Equiv.Perm.mem_supportFinset_iff
   have hinv : ∀ x, σ (σ x) = x := fun x => by
     have h := congrArg (fun g : Equiv.Perm (Fin 6) => g x) hσ2
     simpa [Equiv.Perm.mul_apply] using h
@@ -276,11 +255,11 @@ theorem ten_inner_three_le {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Fini
   have hσU : permAct σ U + U = A := by
     rw [hU, ten_permAct_add, ten_permAct_single, ten_permAct_single, hσf, hA,
       add_comm (Pi.single a (1 : ZMod 2) : Fin 6 → ZMod 2) (Pi.single (σ a) 1)]
-    exact ten_cancel3 ten_fin6_add_self _ _ _
+    exact ten_cancel3 w6_add_self _ _ _
   have hσW : permAct σ W + W = B := by
     rw [hW, ten_permAct_add, ten_permAct_single, ten_permAct_single, hσf, ← hd, hB,
       add_comm (Pi.single c (1 : ZMod 2) : Fin 6 → ZMod 2) (Pi.single d 1)]
-    exact ten_cancel3 ten_fin6_add_self _ _ _
+    exact ten_cancel3 w6_add_self _ _ _
   obtain ⟨ω, h0, h1⟩ : ∃ ω : GaloisField 2 2, ω ≠ 0 ∧ ω ≠ 1 := by
     by_contra hcon
     push Not at hcon
@@ -298,9 +277,9 @@ theorem ten_inner_three_le {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Fini
   obtain ⟨Ac, hAc⟩ : ∃ x : ↥(permCore 6), (x : Fin 6 → ZMod 2) = A := ⟨⟨A, hAm⟩, rfl⟩
   obtain ⟨Bc, hBc⟩ : ∃ x : ↥(permCore 6), (x : Fin 6 → ZMod 2) = B := ⟨⟨B, hBm⟩, rfl⟩
   obtain ⟨σU, hσUd⟩ : ∃ x : ↥(permCore 6), (x : Fin 6 → ZMod 2) = permAct σ U :=
-    ⟨⟨_, ten_permAct_mem σ hUm⟩, rfl⟩
+    ⟨⟨_, permAct_mem_permCore_nine σ hUm⟩, rfl⟩
   obtain ⟨σW, hσWd⟩ : ∃ x : ↥(permCore 6), (x : Fin 6 → ZMod 2) = permAct σ W :=
-    ⟨⟨_, ten_permAct_mem σ hWm⟩, rfl⟩
+    ⟨⟨_, permAct_mem_permCore_nine σ hWm⟩, rfl⟩
   have hσUc : σU + Uc = Ac := Subtype.ext (by rw [Submodule.coe_add, hσUd, hUc, hAc]; exact hσU)
   have hσWc : σW + Wc = Bc := Subtype.ext (by rw [Submodule.coe_add, hσWd, hWc, hBc]; exact hσW)
   have hequU1 := hequ Uc σU 1 (by rw [hσUd, hUc])
@@ -309,15 +288,15 @@ theorem ten_inner_three_le {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Fini
   have hy1 : ((e.toLinearMap - LinearMap.id : V →ₗ[ZMod 2] V) (β (Uc ⊗ₜ[ZMod 2] (1 : GaloisField 2 2)))) =
       β (Ac ⊗ₜ[ZMod 2] (1 : GaloisField 2 2)) := by
     simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap]
-    rw [← hequU1, ten_sub_eq_add, ← map_add, ← TensorProduct.add_tmul, hσUc]
+    rw [← hequU1, sub_V, ← map_add, ← TensorProduct.add_tmul, hσUc]
   have hy2 : ((e.toLinearMap - LinearMap.id : V →ₗ[ZMod 2] V) (β (Wc ⊗ₜ[ZMod 2] (1 : GaloisField 2 2)))) =
       β (Bc ⊗ₜ[ZMod 2] (1 : GaloisField 2 2)) := by
     simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap]
-    rw [← hequW1, ten_sub_eq_add, ← map_add, ← TensorProduct.add_tmul, hσWc]
+    rw [← hequW1, sub_V, ← map_add, ← TensorProduct.add_tmul, hσWc]
   have hy3 : ((e.toLinearMap - LinearMap.id : V →ₗ[ZMod 2] V) (β (Uc ⊗ₜ[ZMod 2] ω))) =
       β (Ac ⊗ₜ[ZMod 2] ω) := by
     simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap]
-    rw [← hequUω, ten_sub_eq_add, ← map_add, ← TensorProduct.add_tmul, hσUc]
+    rw [← hequUω, sub_V, ← map_add, ← TensorProduct.add_tmul, hσUc]
   have hli : LinearIndependent (ZMod 2)
       ![β (Ac ⊗ₜ[ZMod 2] (1 : GaloisField 2 2)), β (Bc ⊗ₜ[ZMod 2] (1 : GaloisField 2 2)),
         β (Ac ⊗ₜ[ZMod 2] ω)] := by

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.OddStandard.SporadicRow.AnyMain
 public import CFSG.RankThree.PartTwo.Sec4.Census.WiringInputs
 public import CFSG.LocalAnalysis.SeitzReduction.GLS3OddHolds
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEvenOuter
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 

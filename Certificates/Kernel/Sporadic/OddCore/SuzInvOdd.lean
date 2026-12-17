@@ -12,6 +12,7 @@ import all CFSG.Sporadic.SuzOddCore.InvArrays
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 meta import CFSG.Sporadic.SuzOddCore.Arrays
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -132,11 +133,6 @@ theorem odd_run {i os cnt ob k : Nat} {cs : List Char} (hs : invText i = String.
       omega
     rw [ex]
 
-theorem blt_false {a b : Nat} (h : b ≤ a) : Nat.blt a b = false := by
-  cases hb : Nat.blt a b
-  · rfl
-  · exact absurd (Eq.mp Nat.blt_eq hb) (by omega)
-
 theorem run_all {i k : Nat} (hi : i < 4) (hk : k < invRunCount i) :
     invRun i k = unpack 1782 11 (runP i k) := by
   interval_cases i
@@ -144,25 +140,25 @@ theorem run_all {i k : Nat} (hi : i < 4) (hk : k < invRunCount i) :
     change _ = unpack 1782 11 (nIf(Nat.blt k 82, SuzInvT0.F k, SuzInvO (Nat.add 0 (Nat.sub k 82))))
     rcases Nat.lt_or_ge k 82 with h | h
     · rw [SuzInv.run_eq0 h, Eq.mpr Nat.blt_eq h]
-    · rw [odd_run (i := 0) (os := 82) (cnt := 10) (ob := 0) SuzInvT0.eq odd0 h (by omega), blt_false h]
+    · rw [odd_run (i := 0) (os := 82) (cnt := 10) (ob := 0) SuzInvT0.eq odd0 h (by omega), CFSG.blt_f h]
   · change k < 71 at hk
     change _ = unpack 1782 11
       (nIf(Nat.blt k 44, SuzInvT1.F k, SuzInvO (Nat.add 10 (Nat.sub k 44))))
     rcases Nat.lt_or_ge k 44 with h | h
     · rw [SuzInv.run_eq1 h, Eq.mpr Nat.blt_eq h]
-    · rw [odd_run (i := 1) (os := 44) (cnt := 27) (ob := 10) SuzInvT1.eq odd1 h (by omega), blt_false h]
+    · rw [odd_run (i := 1) (os := 44) (cnt := 27) (ob := 10) SuzInvT1.eq odd1 h (by omega), CFSG.blt_f h]
   · change k < 40 at hk
     change _ = unpack 1782 11
       (nIf(Nat.blt k 20, SuzInvT2.F k, SuzInvO (Nat.add 37 (Nat.sub k 20))))
     rcases Nat.lt_or_ge k 20 with h | h
     · rw [SuzInv.run_eq2 h, Eq.mpr Nat.blt_eq h]
-    · rw [odd_run (i := 2) (os := 20) (cnt := 20) (ob := 37) SuzInvT2.eq odd2 h (by omega), blt_false h]
+    · rw [odd_run (i := 2) (os := 20) (cnt := 20) (ob := 37) SuzInvT2.eq odd2 h (by omega), CFSG.blt_f h]
   · change k < 62 at hk
     change _ = unpack 1782 11
       (nIf(Nat.blt k 36, SuzInvT3.F k, SuzInvO (Nat.add 57 (Nat.sub k 36))))
     rcases Nat.lt_or_ge k 36 with h | h
     · rw [SuzInv.run_eq3 h, Eq.mpr Nat.blt_eq h]
-    · rw [odd_run (i := 3) (os := 36) (cnt := 26) (ob := 57) SuzInvT3.eq odd3 h (by omega), blt_false h]
+    · rw [odd_run (i := 3) (os := 36) (cnt := 26) (ob := 57) SuzInvT3.eq odd3 h (by omega), CFSG.blt_f h]
 
 theorem perm_all {i k : Nat} (hi : i < 4) (hk : k < invRunCount i) :
     ∃ r, invEqK 1782 11 (mask 11) (1782 * 11) (runP i k) r = true := by

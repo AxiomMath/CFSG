@@ -2,9 +2,16 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.SpEightTransvections
 public import CFSG.Fischer.Classification.Symplectic.OrthoGen
-public import CFSG.LieType.Universal.Spin
 public import CFSG.LieType.Steinberg.Extras
 public import CFSG.LieType.Universal.SymplecticRoots
+public import CFSG.LieType.Universal.Spin.OddCT.Commutator
+public import CFSG.LieType.Universal.Spin.OddCT.RankOne
+public import CFSG.LieType.Universal.Spin.PlusCT.Commutator
+public import CFSG.LieType.Universal.Spin.PlusCT.RankOne
+public import CFSG.LieType.Universal.Spin.PlusCT.Weyl
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -25,7 +32,7 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 
 theorem polar_quadPlus_four (u v : Vec) :
     QuadraticMap.polar (CFSG.LieType.Universal.Spin.quadPlus 4 (ZMod 2)) u v = omega u v := by
-  rw [CFSG.LieType.Universal.Spin.polar_quadPlus, omega_eq_sum]
+  rw [CFSG.LieType.Universal.Spin.polar_quadPlus, CFSG.StandardType.SpEight.omega_coord]
   exact Finset.sum_congr rfl fun i _ => by ring
 
 theorem tvGL_eq_orthTransvectionGL {w : Vec} (hw : Q0 w = 1) :
@@ -37,7 +44,7 @@ theorem tvGL_eq_orthTransvectionGL {w : Vec} (hw : Q0 w = 1) :
   refine Matrix.ext_of_mulVec_single fun i => ?_
   rw [tvGL_mulVec, ← CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply,
     CFSG.Fischer.Classification.toLinEquiv_orthTransvectionGL,
-    CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_map_eq_one hw' (Pi.single i 1),
+    LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hw' (Pi.single i 1),
     polar_quadPlus_four (Pi.single i 1) w]
 
 theorem orthogonalGroup_quadPlus_four_eq_closure_reflect :
@@ -68,7 +75,7 @@ theorem closure_reflect_comap_le_closure_tvGL :
   · rw [SetLike.mem_coe, CFSG.ClassicalGroups.Orthogonal.reflect_of_map_eq_zero hv, map_one]
     exact one_mem _
   · have hv1 : CFSG.LieType.Universal.Spin.quadPlus 4 (ZMod 2) v = 1 :=
-      CFSG.ClassicalGroups.Orthogonal.zmod_two_eq_one_of_ne_zero hv
+      zmod_two_eq_one hv
     have hQ0v : Q0 v = 1 := by rw [← coe_quadPlus_four]; exact hv1
     have heq : (CFSG.ClassicalGroups.Orthogonal.toLinEquiv Idx (ZMod 2)).symm.toMonoidHom
         (CFSG.ClassicalGroups.Orthogonal.reflect

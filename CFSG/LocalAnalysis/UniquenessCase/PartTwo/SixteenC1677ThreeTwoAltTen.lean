@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1TwoCommonFam
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1677ThreeAltRank
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 
 public section
 
@@ -23,7 +24,7 @@ theorem s168e3_two_alt_three_dvd_kbar {D : Data G} {V₀ V L : Subgroup G}
   have hE₀ := hF.natFacts.endUnits J₀ hJ₀
   have hE₁ := hF.natFacts.endUnits J₁ hJ₁
   have hHX := s16e_two_lStar_le D c.setting.hyp151 hV
-  obtain ⟨e⟩ := s16e_two_lStar_equiv D c.std.h1217 c.setting.hyp151 hV
+  obtain ⟨e⟩ := Sixteen21.nonempty_lStar_equiv_lBar D c.std.h1217 c.setting.hyp151 hV
   have hAut' : Nat.card (MulAut ↥(lStar D.M V₀ V hV L)) ≤
       2 * Nat.card ↥(lStar D.M V₀ V hV L) := by
     rw [Nat.card_congr (MulAut.congr e).toEquiv, Nat.card_congr e.toEquiv]

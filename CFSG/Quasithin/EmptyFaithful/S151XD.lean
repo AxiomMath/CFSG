@@ -29,7 +29,7 @@ theorem not_caseTwoA_15122 {T Mc Z₁ L : Subgroup G} (hL : IsL1519 Mc Z₁ L)
   rintro ⟨hblock, htype, -⟩
   apply hL.not_le
   exact h21 hL.comp (Or.inl ⟨hchar, ⟨hblock.1, le_of_mem_cComp hL.comp,
-    (isSubnormal_iff_subgroupOf (le_of_mem_cComp hL.comp)).mp (subnormal_of_mem_cComp hL.comp)⟩,
+    (IsSubnormal.iff_subgroupOf (le_of_mem_cComp hL.comp)).mp (subnormal_of_mem_cComp hL.comp)⟩,
     htype⟩)
 
 @[expose] def Input15122NoBorel : Prop :=

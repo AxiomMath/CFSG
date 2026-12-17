@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT8ZA2
 public import CFSG.ClassicalInvolution.Asc77.AscIH8Model
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -37,24 +38,6 @@ theorem commutator_mul_central {c d : K} (a b : K) (hc : c ∈ Subgroup.center K
     _ = d * (a * b * a⁻¹ * b⁻¹) * d⁻¹ := by group
     _ = a * b * a⁻¹ * b⁻¹ := key d _ hd
     _ = ⁅a, b⁆ := by simp only [commutatorElement_def]
-
-theorem mem_center_of_forall_commutator_mem_center (hperf : Group.IsPerfect K) {ω : K}
-    (h : ∀ k : K, ⁅ω, k⁆ ∈ Subgroup.center K) : ω ∈ Subgroup.center K := by
-  have hle : commutator K ≤ Subgroup.centralizer ({ω} : Set K) := by
-    rw [commutator_def]
-    refine Subgroup.commutator_le.mpr fun a _ b _ => ?_
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have ea : ω * a * ω⁻¹ = ⁅ω, a⁆ * a := by simp [commutatorElement_def]
-    have eb : ω * b * ω⁻¹ = ⁅ω, b⁆ * b := by simp [commutatorElement_def]
-    have e : ω * ⁅a, b⁆ * ω⁻¹ = ⁅a, b⁆ := by
-      calc ω * ⁅a, b⁆ * ω⁻¹ = ⁅ω * a * ω⁻¹, ω * b * ω⁻¹⁆ := by
-            simp only [commutatorElement_def]; group
-        _ = ⁅⁅ω, a⁆ * a, ⁅ω, b⁆ * b⁆ := by rw [ea, eb]
-        _ = ⁅a, b⁆ := commutator_mul_central a b (h a) (h b)
-    exact (mul_inv_eq_iff_eq_mul.mp e).symm
-  have htop : commutator K = ⊤ := Group.isPerfect_def.mp hperf
-  rw [htop, top_le_iff, Subgroup.centralizer_eq_top_iff_subset] at hle
-  exact hle (Set.mem_singleton ω)
 
 end Perfect
 
@@ -101,7 +84,7 @@ theorem datum_center_le_map_center (M : Ih8Model p f Φ .POmegaPlus 4 e)
     Subgroup.center X ≤ (Subgroup.center (modelUniv .POmegaPlus 4 p e Fact.out).K).map M.ψ := by
   intro x hx
   obtain ⟨ω, rfl⟩ := M.surj x
-  refine ⟨ω, mem_center_of_forall_commutator_mem_center hF.perfect fun k => ?_, rfl⟩
+  refine ⟨ω, comm_central_mem_center hF.perfect fun k => ?_, rfl⟩
   apply M.ker_le_center
   rw [MonoidHom.mem_ker, map_commutatorElement]
   have h := Subgroup.mem_center_iff.mp hx (M.ψ k)

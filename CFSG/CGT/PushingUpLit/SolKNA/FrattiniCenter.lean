@@ -123,14 +123,14 @@ theorem eq_of_forall_comm_mem {G : Type} [Group G] [Finite G] {K R N : Subgroup 
       have hpow := pow_eq_one_of_conj_eq_comm_mul (k := k) (q := q) hnk (by group)
         (pow_orderOf_eq_one k)
       have hn1 : q⁻¹ * k * q * k⁻¹ = 1 :=
-        CFSG.RankThree.GF2n.Tim78.eq_one_of_odd_of_isPGroup hN2 hn
+        Quasithin.F53Push.eq_one_of_odd_of_mem hN2 hn
           (Odd.of_dvd_nat hko (orderOf_dvd_of_pow_eq_one hpow))
       have h2 : k * q = q * k := by
         calc k * q = q * (q⁻¹ * k * q * k⁻¹) * k := by group
           _ = q * k := by rw [hn1]; group
       exact h2.symm
     have hkP : k ∈ pCoreOf 2 K := hC ⟨hk, Subgroup.mem_centralizer_iff.mpr hcent⟩
-    exact CFSG.RankThree.GF2n.Tim78.eq_one_of_odd_of_isPGroup hP2 hkP hko
+    exact Quasithin.F53Push.eq_one_of_odd_of_mem hP2 hkP hko
   have h2elt : ∀ x ∈ K, ∃ j : ℕ, x ^ 2 ^ j = 1 := by
     intro x hx
     obtain ⟨a, hao, ha1⟩ := CFSG.RankThree.GF2n.Tim78.exists_odd_orderOf_pow x
@@ -197,12 +197,12 @@ theorem STSetting.inf_centralizer_pCoreOf_le (S : STSetting G K) :
           (Commute.inv_right (show Commute u a from hcu)).eq (by rw [← hu]; group)
           (by rw [inv_pow, pow_orderOf_eq_one, inv_one])
       have hou : Odd (orderOf u) := Odd.of_dvd_nat hao (orderOf_dvd_of_pow_eq_one hu1)
-      have hu' : u = 1 := CFSG.RankThree.GF2n.Tim78.eq_one_of_odd_of_isPGroup hQ2 huQ hou
+      have hu' : u = 1 := Quasithin.F53Push.eq_one_of_odd_of_mem hQ2 huQ hou
       have h2 : a⁻¹ * q * a = q := by rw [hw, hu', mul_one]
       calc q * a = a * (a⁻¹ * q * a) := by group
         _ = a * q := by rw [h2]
     have haQ : a ∈ pCoreOf 2 M := S.fstar ⟨hKM haK, Subgroup.mem_centralizer_iff.mpr hcommq⟩
-    exact CFSG.RankThree.GF2n.Tim78.eq_one_of_odd_of_isPGroup hQ2 haQ hao
+    exact Quasithin.F53Push.eq_one_of_odd_of_mem hQ2 haQ hao
   set C := K ⊓ Subgroup.centralizer (pCoreOf 2 K : Set G) with hC
   have hC2 : IsPGroup 2 C := by
     intro c

@@ -65,7 +65,7 @@ theorem not_normalizer_le_of_noInvariantLineSCr {p r : ℕ} {B Bs : Subgroup G} 
   set EB : Subgroup Bs := E.subgroupOf Bs with hEB
   set Λ : Subgroup (MulAut L) := EB.map γ with hΛ
   have hΛA : Λ ≤ γ.range := Subgroup.map_le_range _ _
-  have hEA : IsElemAbelian p E := isElemAbelian_mono hBs hEBs
+  have hEA : IsElemAbelian p E := RankThree.PartTwo.Sec5.isElemAbelian_of_le hBs hEBs
   have hEN : E ≤ Subgroup.normalizer (L : Set G) := hEBs.trans hN
   have hcE := card_range_ggGamma_mul_of hp hEA hxE hS.2.2.1 hLx hS.2.2.2.2 hEN
   have hΛE : Λ = ((ggGamma L hEN).range) := by

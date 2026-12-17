@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSuNsRootGenDefs
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyUModel
 public import CFSG.LocalAnalysis.StandardType.GGNbrFrameOneCoord
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -125,7 +127,7 @@ theorem torusMapUOf_injective (hp : p.Prime) (hpd : ¬ p ∣ d) (hd : 3 ≤ d)
     intro a b
     by_cases hab : a = b
     · rw [hab]
-    · obtain ⟨m, hma, hmb⟩ := SURep.exists_ne_ne hd a b
+    · obtain ⟨m, hma, hmb⟩ := exists_ne_ne hd a b
       set g : ↥(unitarySU 2 n K d) := SURep.swapU h a b with hgdef
       have hgcoe : (g : GL (Fin d) K) = permGL (Equiv.swap a b) := by
         rw [hgdef, coe_swapU_eq_permGL]
@@ -343,7 +345,7 @@ theorem isReflection_conj_swapU (hp : p.Prime) (hpq : p ∣ 2 ^ n + 1)
     GGIsReflection p (ggConjAut A (conj_swapU_mem_normalizer h hM i j)) := by
   obtain ⟨u, hord, huq⟩ := exists_orderOf_eq_norm_one (ℓ := 2) (f := n) h hp hpq
   have hu : u ^ p = 1 := hord ▸ pow_orderOf_eq_one u
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one h.one_le hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one h.one_le hpq
   rw [ggConjAut_swapU_eq_of h hp hpd hd hφker hM hu hord huq i j]
   refine ggIsReflection_congr (torusEquivUOf h hp hpd hd hφker hM hu hord huq) ?_ ?_
   · rw [sq, ← permAutV_mul, Equiv.swap_mul_self, permAutV_one]
@@ -358,7 +360,7 @@ theorem pair_eq_of_ggConjAut_eq_swapU (hp : p.Prime) (hpq : p ∣ 2 ^ n + 1)
     ({i, j} : Finset (Fin d)) = {k, l} := by
   obtain ⟨u, hord, huq⟩ := exists_orderOf_eq_norm_one (ℓ := 2) (f := n) h hp hpq
   have hu : u ^ p = 1 := hord ▸ pow_orderOf_eq_one u
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one h.one_le hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one h.one_le hpq
   have h1 : MulAut.congr (torusEquivUOf h hp hpd hd hφker hM hu hord huq)
       (permAutV (Equiv.swap i j)) =
       MulAut.congr (torusEquivUOf h hp hpd hd hφker hM hu hord huq)

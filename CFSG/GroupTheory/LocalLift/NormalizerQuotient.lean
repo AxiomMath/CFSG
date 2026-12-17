@@ -5,6 +5,7 @@ import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.GroupTheory.SteinbergBKOddNoncyclicRankTwo
 import CFSG.LocalAnalysis.SectionRank.TwoGenerators
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -14,18 +15,6 @@ open scoped Pointwise
 
 variable {H H' : Type*} [Group H] [Group H'] [Finite H]
 
-omit [Finite H] in
-private theorem comap_le_of_le_map (π : H →* H') {M : Subgroup H}
-    (hker : π.ker ≤ M) {R' : Subgroup H'} (hR'M : R' ≤ M.map π) :
-    R'.comap π ≤ M := by
-  intro x hx
-  obtain ⟨m, hm, hmx⟩ := Subgroup.mem_map.mp (hR'M hx)
-  have hxm : x * m⁻¹ ∈ π.ker := by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, hmx, mul_inv_cancel]
-  have hx' : x = (x * m⁻¹) * m := by group
-  rw [hx']
-  exact M.mul_mem (hker hxm) hm
-
 private theorem exists_isSylowOf_map_eq {r : ℕ} [Fact r.Prime] (π : H →* H')
     (hπ : Function.Surjective π) {M : Subgroup H} (hker : π.ker ≤ M) {R' : Subgroup H'}
     (hR'p : IsPGroup r R') (hR'M : R' ≤ M.map π) :
@@ -33,7 +22,7 @@ private theorem exists_isSylowOf_map_eq {r : ℕ} [Fact r.Prime] (π : H →* H'
       R.map π = R' := by
   classical
   let W : Subgroup H := R'.comap π
-  have hWM : W ≤ M := comap_le_of_le_map π hker hR'M
+  have hWM : W ≤ M := RankThree.PartTwo.Sec10.Item107Proof.comap_le_of_le_map π hker hR'M
   have hWmap : W.map π = R' := Subgroup.map_comap_eq_self_of_surjective hπ R'
   have hR'fin : Finite ↥R' := by
     have : Finite ↥(M.map π) :=
@@ -74,7 +63,7 @@ theorem normalizer_le_map_of_forall {r : ℕ} [Fact r.Prime] (π : H →* H')
     Subgroup.normalizer (R' : Set H') ≤ M.map π := by
   classical
   let W : Subgroup H := R'.comap π
-  have hWM : W ≤ M := comap_le_of_le_map π hker hR'M
+  have hWM : W ≤ M := RankThree.PartTwo.Sec10.Item107Proof.comap_le_of_le_map π hker hR'M
   obtain ⟨R, hRsyl, hRM, hRmap⟩ := exists_isSylowOf_map_eq π hπ hker hR'p hR'M
   have hNR : Subgroup.normalizer (R : Set H) ≤ M :=
     hN R hRsyl.isPGroup hRM hRmap

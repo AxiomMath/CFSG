@@ -101,11 +101,6 @@ theorem t4_ne_neg {β β' : Fin d4.rank → ℤ} (hβ : IsT4Frame β) (hβ' : Is
     β ≠ -β' := by
   rcases hβ with rfl | rfl | rfl | rfl <;> rcases hβ' with rfl | rfl | rfl | rfl <;> decide
 
-theorem iform_self_d4
-    {ε : Fin d4.rank → ℤ} (hε : IsRoot d4 ε) : iform ε ε = 2 := by
-  obtain ⟨k, hk⟩ := iform_self_of_isRoot hε
-  rw [hk, symmetrizer_d4, mul_one]
-
 theorem commute_rootSubgroup_t4
     {β β' : Fin d4.rank → ℤ} (hβ : IsT4Frame β)
     (hβ' : IsT4Frame β') (hne : β' ≠ β) {s : ℤ} (hs : s = 1 ∨ s = -1) :

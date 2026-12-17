@@ -44,12 +44,6 @@ theorem s16c1614_invariant_of_alternatingNatural {W : Type*} [CommGroup W]
     ∀ a ∈ H, ∀ u ∈ U, a u ∈ U :=
   s16c1614_invariant_of_realizes h
 
-theorem s16c1614_invariant_of_binaryNaturalSL {W : Type*} [CommGroup W]
-    {H : Subgroup (MulAut W)} {U Z : Subgroup W} {d a : ℕ} (h : BinaryNaturalSL H U Z d a) :
-    ∀ x ∈ H, ∀ u ∈ U, x u ∈ U := by
-  obtain ⟨K, _, _, -, hR⟩ := h
-  exact s16c1614_invariant_of_realizes hR
-
 theorem s16c1614_altDn_seven_faithful (γ : ↥(alternatingGroup (Fin 7))) (hγ : γ ≠ 1) :
     ∃ m ∈ (FFModel.altDn 7).sec,
       m⁻¹ * (FFModel.altDn 7).act γ m ∉ (FFModel.altDn 7).ker := by

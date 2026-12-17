@@ -33,10 +33,10 @@ theorem false_of_one_le_rAV (hV : ∀ v : V, v ^ 2 = 1) {X A L : Subgroup (MulAu
     B19Aux.conj_mem_of_le_normalizer hAnL ha hl
   have hA₁ := a_stab_irr hV hA hL hLA h₁
   have hA₂ := a_stab_irr hV hA hL hLA h₂
-  have hAW₁ : A ≤ stabSub W₁ := B1.le_stabSub_of_invariant hA₁
-  have hAW₂ : A ≤ stabSub W₂ := B1.le_stabSub_of_invariant hA₂
+  have hAW₁ : A ≤ stabSub W₁ := le_stabSub_of_forall hA₁
+  have hAW₂ : A ≤ stabSub W₂ := le_stabSub_of_forall hA₂
   have hAU : A ≤ stabSub (fixV L) :=
-    B1.le_stabSub_of_invariant (B1Red.fixV_inv_of_normalizes hAn)
+    le_stabSub_of_forall (B1Red.fixV_inv_of_normalizes hAn)
   have hAel : IsElemAbelian2 A := hA.1.2.2.1
   have hB₁ := not_le_centSec_of_irr hL hAn hLA h₁ hA₁
   have hB₂ := not_le_centSec_of_irr hL hAn hLA h₂ hA₂
@@ -79,9 +79,9 @@ theorem one_le_rAV_of_qOf (hV : ∀ v : V, v ^ 2 = 1) {X A L : Subgroup (MulAut 
   have hAn : ∀ a ∈ A, ∀ l ∈ L, a * l * a⁻¹ ∈ L := fun a ha l hl =>
     B19Aux.conj_mem_of_le_normalizer hAnL ha hl
   have hA₁ := a_stab_irr hV hA hL hLA hW
-  have hAW : A ≤ stabSub W := B1.le_stabSub_of_invariant hA₁
+  have hAW : A ≤ stabSub W := le_stabSub_of_forall hA₁
   have hAZ : A ≤ stabSub (W ⊓ fixV L) :=
-    B1.le_stabSub_of_invariant (isInv_inf hA₁ (B1Red.fixV_inv_of_normalizes hAn))
+    le_stabSub_of_forall (isInv_inf hA₁ (B1Red.fixV_inv_of_normalizes hAn))
   have hAel : IsElemAbelian2 A := hA.1.2.2.1
   have hB : ¬ A ≤ centSec W (W ⊓ fixV L) := by
     rw [centSec_inf]

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGF4QGeFourPlusPosition
 public import CFSG.LocalAnalysis.StandardType.GGF4QGeFourPlusRankOneNative
 import CFSG.LieType.BorelTits.LeviOrder
+import CFSG.Init.Core
 
 public section
 
@@ -492,7 +493,7 @@ theorem plusMember_native {G : Type} [Group G] [Finite G] {p : ℕ} {Bs X : Subg
         have := congrFun ((hfixiff b').mp hb') j
         rw [OmPlusFrame.spAct_one_apply, hj, neg_one_mul] at this
         have h2' : 2 * cv b' j = 0 := by linear_combination -this
-        exact (mul_eq_zero.mp h2').resolve_left (OmPlusFrame.two_ne_zero_zmod hp2)
+        exact (mul_eq_zero.mp h2').resolve_left (two_ne_zero_of_ne_two hp2)
       have hgenkl : ∀ k l : Fin 3, k ≠ l → k ≠ j → l ≠ j → ∀ b' : ↥Bs, φ b' = b' → ∃ m n : ℕ,
           ℓΩ b' = τΩ (Pi.mulSingle k (ofAdd 1)) ^ m * τΩ (Pi.mulSingle l (ofAdd 1)) ^ n := by
         intro k l hkl hkj hlj b' hb'
@@ -503,7 +504,7 @@ theorem plusMember_native {G : Type} [Group G] [Finite G] {p : ℕ} {Bs X : Subg
         intro m
         rw [htoAdd_mul, htoAdd_pow, htoAdd_pow, htoAdd_single, htoAdd_single, ZMod.natCast_zmod_val,
           ZMod.natCast_zmod_val]
-        rcases OmPlusFrame.fin_three_cases hkl hkj hlj m with rfl | rfl | rfl
+        rcases cases_three hkl hkj hlj m with rfl | rfl | rfl
         · simp [hkl, cv]
         · simp [Ne.symm hkl, cv]
         · have h0 := hfixj b' hb'
@@ -585,7 +586,7 @@ theorem plusMember_native {G : Type} [Group G] [Finite G] {p : ℕ} {Bs X : Subg
         intro m
         rw [htoAdd_mul, htoAdd_pow, htoAdd_pow, htoAdd_mul, htoAdd_single, htoAdd_single,
           htoAdd_single, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val]
-        rcases OmPlusFrame.fin_three_cases hij hik hjk m with rfl | rfl | rfl
+        rcases cases_three hij hik hjk m with rfl | rfl | rfl
         · simp [hij, hik, cv]
         · simp [Ne.symm hij, hjk, cv]
         · simp only [cv] at hvk
@@ -597,7 +598,7 @@ theorem plusMember_native {G : Type} [Group G] [Finite G] {p : ℕ} {Bs X : Subg
         refine ⟨ba, (hfixiff ba).mpr ?_, ?_⟩
         · rw [hba]
           funext m
-          rcases OmPlusFrame.fin_three_cases hij hik hjk m with rfl | rfl | rfl
+          rcases cases_three hij hik hjk m with rfl | rfl | rfl
           · rw [(hcoordv _).2.2]
           · rw [(hcoordv _).2.1, Pi.single_eq_of_ne (Ne.symm hik), Pi.single_eq_of_ne (Ne.symm hij),
               mul_zero]
@@ -621,7 +622,7 @@ theorem plusMember_native {G : Type} [Group G] [Finite G] {p : ℕ} {Bs X : Subg
         refine ⟨bs, (hfixiff bs).mpr ?_, ?_⟩
         · rw [hbs]
           funext m
-          rcases OmPlusFrame.fin_three_cases hij hik hjk m with rfl | rfl | rfl
+          rcases cases_three hij hik hjk m with rfl | rfl | rfl
           · rw [(hcoordv _).2.2]
           · rw [(hcoordv _).2.1]
             simp [Ne.symm hjk, hηη]
@@ -635,7 +636,7 @@ theorem plusMember_native {G : Type} [Group G] [Finite G] {p : ℕ} {Bs X : Subg
           have := congrFun hbs m
           simp only [cv] at this
           rw [this]
-          rcases OmPlusFrame.fin_three_cases hij hik hjk m with rfl | rfl | rfl
+          rcases cases_three hij hik hjk m with rfl | rfl | rfl
           · simp [hij, hik]
           · simp [hjk]
           · simp [Ne.symm hjk]

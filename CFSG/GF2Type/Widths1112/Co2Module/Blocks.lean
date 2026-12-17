@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Widths1112.Co2Module.Idempotents
 public import Mathlib.LinearAlgebra.Dimension.OrzechProperty
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -270,7 +271,7 @@ theorem exists_fixed_mem_range_eK {g : Γ} {A : Matrix (Fin 4) (Fin 4) (ZMod 3)}
   obtain ⟨y, hy, hy0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
   by_cases hx : y + ρ g y = 0
   · refine ⟨y, hy, hy0, ?_⟩
-    have h2 := add_self_eq_zero_of_zmod2 y
+    have h2 := f2_add_self y
     exact add_left_cancel (hx.trans h2.symm)
   · refine ⟨y + ρ g y, Submodule.add_mem _ hy (hinv y hy), hx, ?_⟩
     rw [map_add, hT2, add_comm]
@@ -280,7 +281,7 @@ theorem apply_sq_of_mem_range_eK {w v₀ : F3Vec} (hv₀ : w ⬝ᵥ v₀ ≠ 0) 
     (hy : y ∈ LinearMap.range (eK ρ ι w)) :
     ρ (ι v₀) (ρ (ι v₀) y) = y + ρ (ι v₀) y := by
   have h := one_add_apply_eq_zero ρ ι hv₀ hy
-  have h2 := add_self_eq_zero_of_zmod2 (y + ρ (ι v₀) y)
+  have h2 := f2_add_self (y + ρ (ι v₀) y)
   exact add_left_cancel (h.trans h2.symm)
 
 end Basis

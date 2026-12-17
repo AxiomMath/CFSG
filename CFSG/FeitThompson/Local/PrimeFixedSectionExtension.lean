@@ -13,6 +13,7 @@ import CFSG.FeitThompson.Local.ControlledPlaneCentralizersPrimeCore
 import CFSG.FeitThompson.Local.ThreePrimeComplementDecomposition
 import CFSG.FeitThompson.Representations.ChiefActionKernelNormalQuotientLayers
 import CFSG.FeitThompson.Foundations.MinimalNormalSolvableElemAbelian
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -354,7 +355,7 @@ theorem commutator_le_of_inf_centralizer_le_of_natCard_eq_prime [Finite X] [Grou
   have hTV : T ≤ V := hTA.trans hAV
   have hDV : D ≤ V := hDA.trans hAV
   have hIA : I ≤ A := hIT.trans hTA
-  have hRNA : R ≤ normalizer (A : Set X) := le_normalizer_sup hRNT hRND
+  have hRNA : R ≤ normalizer (A : Set X) := le_normalizer_sup' hRNT hRND
   have hVNI : V ≤ normalizer (I : Set X) := sup_le (sup_le hTNI hDNI) hRNI
   have hVNA : V ≤ normalizer (A : Set X) := sup_le le_normalizer hRNA
   have hconjT : ∀ g ∈ R, ∀ t ∈ T, g * t * g⁻¹ ∈ T := le_normalizer_iff.1 hRNT

@@ -3,6 +3,7 @@ module
 public import CFSG.Permutation.FiveTransitive.A9SmallOrbitQuotient
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Algebra.Order.Star.Int
+import Mathlib.Algebra.Group.Pointwise.Set.Card
 
 public section
 

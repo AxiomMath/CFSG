@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec6Syl
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec6Q
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S5E
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -24,7 +25,7 @@ theorem card_T (h : d.Hyp) (hK : ∀ v ∈ d.V₂, ∀ m ∈ d.M, m * v * m⁻¹
     (hKY : ∀ m ∈ d.M, m ∈ normalizer (d.Y : Set G)) :
     Nat.card ↥(d.P ⊔ zpowers d.t) = 2 ^ 21 := by
   have hN : zpowers d.t ≤ normalizer (d.P : Set G) := zpowers_le.2 h.t_mem_normalizer_P
-  have e := PGrp.card_sup_mul_card_inf hN
+  have e := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hN
   have hinf : zpowers d.t ⊓ d.P = ⊥ := by
     refine eq_bot_iff.2 fun x hx => ?_
     obtain ⟨hxt, hxP⟩ := Subgroup.mem_inf.1 hx
@@ -53,7 +54,7 @@ theorem isSylowOf_T (h : d.Hyp) (hKl : d.KLinear) (hH : d.H ≤ d.L ⊔ zpowers 
     exact hx
   have hTX : d.P ⊔ zpowers d.t ≤ normalizer (d.R₃ : Set G) := by
     rw [hX]
-    exact sup_le le_sup_right (zpowers_le.2 (mem_sup_left htNh))
+    exact sup_le le_sup_right (zpowers_le.2 (Subgroup.mem_sup_left htNh))
   have hNhP : Nh ⊓ d.P = d.S := by
     refine le_antisymm (fun x hx => ?_) (fun x hx => ?_)
     · obtain ⟨⟨_, hxH⟩, hxP⟩ := Subgroup.mem_inf.1 hx
@@ -65,7 +66,7 @@ theorem isSylowOf_T (h : d.Hyp) (hKl : d.KLinear) (hH : d.H ≤ d.L ⊔ zpowers 
       exact Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨d.S.le_normalizer hx, hxPH.2⟩, hxPH.1⟩
   have hcardX : Nat.card ↥(normalizer (d.R₃ : Set G)) * Nat.card ↥d.S =
       Nat.card ↥Nh * Nat.card ↥d.P := by
-    have e := PGrp.card_sup_mul_card_inf (A := Nh) (B := d.P)
+    have e := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf (A := Nh) (B := d.P)
       (fun x hx => h.NHS_le_normalizer_P hx)
     rwa [hNhP, ← hX] at e
   rw [d.card_S, h.card_P hK hKY] at hcardX
@@ -93,7 +94,7 @@ theorem isSylowOf_T (h : d.Hyp) (hKl : d.KLinear) (hH : d.H ≤ d.L ⊔ zpowers 
     rcases h.eq_one_or_eq_t hxt with rfl | rfl
     · exact one_mem _
     · exact absurd hxL h.t_not_mem_L
-  have hLcard := PGrp.card_sup_mul_card_inf hLN
+  have hLcard := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hLN
   rw [hinfL, Subgroup.card_bot, mul_one, h.card_zpowers_t] at hLcard
   have hL : Nat.card ↥d.L = 13685760 := by rw [Nat.card_congr d.η.toEquiv, card_SU52.1]
   have hHcard : Nat.card ↥d.H = 2 * 13685760 := by
@@ -164,7 +165,7 @@ theorem mem_normalizer_S₃_of_T (h : d.Hyp) (hKl : d.KLinear) {n : G}
     n ∈ normalizer (d.S₃ : Set G) := by
   refine mem_normalizer_fintype fun x hx => ?_
   rw [← h.commutator_T_eq_S₃ hKl] at hx ⊢
-  exact conj_mem_commutator_self_of_mem_normalizer hn hx
+  exact CFSG.conj_mem_commutator_of_mem_normalizer hn hx
 
 theorem mem_normalizer_Y_of_T (h : d.Hyp) (hKl : d.KLinear) {n : G}
     (hn : n ∈ normalizer ((d.P ⊔ zpowers d.t : Subgroup G) : Set G)) :
@@ -182,7 +183,7 @@ theorem mem_normalizer_Y_of_T (h : d.Hyp) (hKl : d.KLinear) {n : G}
   refine Subgroup.mem_inf.2 ⟨(mem_normalizer_iff.1 hnSN y).1 (h.Y_le_S₃ hy),
     mem_centralizer_iff.2 fun r hr => ?_⟩
   have hr' : n⁻¹ * r * n ∈ ⁅d.S₃, d.S₃⁆ := by
-    have := conj_mem_commutator_self_of_mem_normalizer (inv_mem hnSN) hr
+    have := CFSG.conj_mem_commutator_of_mem_normalizer (inv_mem hnSN) hr
     rwa [inv_inv] at this
   have hyc := mem_centralizer_iff.1 hyC _ hr'
   calc r * (n * y * n⁻¹) = n * ((n⁻¹ * r * n) * y) * n⁻¹ := by group
@@ -223,7 +224,7 @@ theorem map_conj_P_eq_P (h : d.Hyp) (hKl : d.KLinear) {n : G}
     rw [hP'def, Subgroup.card_map_of_injective (MulAut.conj n).injective, h.card_P hK hKY]
   have hle : P' ≤ d.P := by
     by_contra hcon
-    obtain ⟨y, hyP', hyP⟩ := IsConcreteLE.not_le_iff_exists.1 hcon
+    obtain ⟨y, hyP', hyP⟩ := not_le_iff_exists_mem_notMem.1 hcon
     obtain ⟨z, hz, rfl⟩ := hyP'
     have hyT : (MulAut.conj n).toMonoidHom z ∈ d.P ⊔ zpowers d.t := hP'T ⟨z, hz, rfl⟩
     set y : G := (MulAut.conj n).toMonoidHom z with hydef
@@ -275,7 +276,7 @@ theorem map_conj_P_eq_P (h : d.Hyp) (hKl : d.KLinear) {n : G}
       refine ⟨(n⁻¹ * x * n) * w₀ * (n⁻¹ * x * n)⁻¹, hc, ?_⟩
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
-    have e := PGrp.card_sup_mul_card_inf hPN'
+    have e := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hPN'
     rw [h.card_P hK hKY, hcardP'] at e
     have h1 : Nat.card ↥(d.P ⊔ P') ≤ 2 ^ 21 :=
       hcT ▸ Subgroup.card_le_of_le (sup_le hPT hP'T)
@@ -294,7 +295,7 @@ theorem normalizer_T_le_normalizer_R₃ (h : d.Hyp) (hKl : d.KLinear) :
   have hPeq := h.P_eq_P₀ hK hKY
   have hPmap := h.map_conj_P_eq_P hKl hn
   have hnS₃ := h.mem_normalizer_S₃_of_T hKl hn
-  have htT : d.t ∈ d.P ⊔ zpowers d.t := mem_sup_right (mem_zpowers _)
+  have htT : d.t ∈ d.P ⊔ zpowers d.t := Subgroup.mem_sup_right (mem_zpowers _)
   have hutT : n * d.t * n⁻¹ ∈ d.P ⊔ zpowers d.t := (mem_normalizer_iff.1 hn d.t).1 htT
   have hnP : n * d.t * n⁻¹ ∉ d.P := by
     intro hP
@@ -327,17 +328,17 @@ theorem normalizer_T_le_normalizer_R₃ (h : d.Hyp) (hKl : d.KLinear) :
     h.mem_S₃_of_theta_mem_V₃ hK (hPeq ▸ hpP) (hθ ▸ hQ1s p hpP)
   have hutR : n * d.t * n⁻¹ ∈ d.R₃ := by
     rw [hu, h.R₃_eq_S₃_sup]
-    exact mul_mem (mem_sup_left hpS₃) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left hpS₃) (Subgroup.mem_sup_right (mem_zpowers _))
   refine mem_normalizer_fintype fun x hx => ?_
   rw [h.R₃_eq_S₃_sup] at hx ⊢
   rcases (mem_sup_zpowers_iff h.t_mul_t fun k hk => h.t_conj_mem_S₃ hk).1 hx with h1 | h1
-  · exact mem_sup_left ((mem_normalizer_iff.1 hnS₃ x).1 h1)
+  · exact Subgroup.mem_sup_left ((mem_normalizer_iff.1 hnS₃ x).1 h1)
   · have e : n * x * n⁻¹ = (n * (x * d.t) * n⁻¹) * (n * d.t * n⁻¹) := by
       calc n * x * n⁻¹ = n * (x * d.t * d.t) * n⁻¹ := by
             rw [mul_assoc x d.t d.t, h.t_mul_t, mul_one]
         _ = _ := by group
     rw [e]
-    refine mul_mem (mem_sup_left ((mem_normalizer_iff.1 hnS₃ _).1 h1)) ?_
+    refine mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.1 hnS₃ _).1 h1)) ?_
     have := hutR
     rwa [h.R₃_eq_S₃_sup] at this
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.K133C.SpForm
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -85,7 +86,7 @@ theorem eichM_mul_self (h : PolarQuad Q J) {s w : ι → K} (hsw : bf J s w = 0)
     rw [Units.val_mul, ← mulVec_mulVec, ha, hb]
   inv_mem' := fun {a} ha v => by
     have := ha (((a⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ v)
-    rw [mulVec_inv_mulVec] at this
+    rw [sec52b_GL_mulVec_inv] at this
     exact this.symm
 
 theorem bf_map_of_mem_orthSub (h : PolarQuad Q J) {g : GL ι K} (hg : g ∈ orthSub Q) (x y : ι → K) :
@@ -123,10 +124,10 @@ theorem conj_eichGL (h : PolarQuad Q J) {g : GL ι K} (hg : g ∈ orthSub Q) {s 
   intro y
   have h1 := hiso (((g⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ y) s
   have h2 := hiso (((g⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ y) w
-  rw [mulVec_inv_mulVec] at h1 h2
+  rw [sec52b_GL_mulVec_inv] at h1 h2
   rw [Units.val_mul, Units.val_mul, ← mulVec_mulVec, ← mulVec_mulVec, coe_eichGL h hsw,
     eichM_mulVec, mulVec_add, mulVec_add, mulVec_add, mulVec_smul, mulVec_smul, mulVec_smul,
-    mulVec_inv_mulVec, ← h1, ← h2, coe_eichGL h hgsw, eichM_mulVec, hQw]
+    sec52b_GL_mulVec_inv, ← h1, ← h2, coe_eichGL h hgsw, eichM_mulVec, hQw]
 
 theorem eichGL_inj (h : PolarQuad Q J) {s w w' : ι → K} (hs0 : s ≠ 0) (hsw : bf J s w = 0)
     (hsw' : bf J s w' = 0) (heq : eichGL h s w = eichGL h s w') : ∃ c : K, w' - w = c • s := by

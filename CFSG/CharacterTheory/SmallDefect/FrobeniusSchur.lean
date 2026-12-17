@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection1.PFsection1_5
 public import CFSG.CharacterTheory.Blocks.IrreducibleCharacterBasis
+import CFSG.Mathlib.RepresentationTheory.Basic
 
 public section
 

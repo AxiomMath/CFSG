@@ -28,7 +28,7 @@ private theorem labF_eq_of_act {x : List ℕ} (_hx : ∀ p ∈ x, p < n) {f : �
   exact List.map_congr_left h
 
 private theorem letter_mem_stab {i : ℕ} (hi : i < P.C.ng) :
-    P.els.getD (2 + i) 1 ∈ stab (Γ := Γ) (n := n) hlaw P.hΔ := by
+    P.els.getD (2 + i) 1 ∈ stab (Γ := Γ) (n := n) QuasithinUnique.Ch1.SporLat.ptLab_lawful P.hΔ := by
   rw [mem_stab]
   have hns : i < P.C.ns := by
     have := ng_le_ns P
@@ -37,7 +37,7 @@ private theorem letter_mem_stab {i : ℕ} (hi : i < P.C.ng) :
     (f := P.C.L (2 + i)) (fun p hp => (P.act_letter (by omega) (delta_lt P hp)).symm)]
   exact sLet_fixes P hns
 
-private theorem S_le_stab : P.S ≤ stab (Γ := Γ) (n := n) hlaw P.hΔ := by
+private theorem S_le_stab : P.S ≤ stab (Γ := Γ) (n := n) QuasithinUnique.Ch1.SporLat.ptLab_lawful P.hΔ := by
   rw [S, Subgroup.closure_le]
   intro x hx
   obtain ⟨i, hi, hxi⟩ := List.mem_iff_getElem.mp hx
@@ -58,31 +58,31 @@ private theorem S_le_stab : P.S ≤ stab (Γ := Γ) (n := n) hlaw P.hΔ := by
 
 private theorem fibre_stab (g0 : Γ) :
     Nat.card {g : Γ // lab n ptLab P.C.Δ g = lab n ptLab P.C.Δ g0} =
-      Nat.card ↥(stab (Γ := Γ) (n := n) hlaw P.hΔ) := by
+      Nat.card ↥(stab (Γ := Γ) (n := n) QuasithinUnique.Ch1.SporLat.ptLab_lawful P.hΔ) := by
   classical
   have : Fintype Γ := Fintype.ofFinite Γ
-  have : Fintype ↥(stab (Γ := Γ) (n := n) hlaw P.hΔ) := Fintype.ofFinite _
+  have : Fintype ↥(stab (Γ := Γ) (n := n) QuasithinUnique.Ch1.SporLat.ptLab_lawful P.hΔ) := Fintype.ofFinite _
   rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
   refine Fintype.card_congr ?_
   exact
     { toFun := fun g =>
-        (⟨g.1⁻¹ * g0, (lab_eq_iff hlaw P.hΔ g.1 g0).mp g.2⟩ :
-          ↥(stab (Γ := Γ) (n := n) hlaw P.hΔ))
+        (⟨g.1⁻¹ * g0, (lab_eq_iff QuasithinUnique.Ch1.SporLat.ptLab_lawful P.hΔ g.1 g0).mp g.2⟩ :
+          ↥(stab (Γ := Γ) (n := n) QuasithinUnique.Ch1.SporLat.ptLab_lawful P.hΔ))
       invFun := fun s => (⟨g0 * (s : Γ)⁻¹, by
         have hs' : lab n ptLab P.C.Δ (s : Γ)⁻¹ = P.C.Δ := by
-          rw [← mem_stab (Γ := Γ) (n := n) hlaw P.hΔ]
-          exact (stab (Γ := Γ) (n := n) hlaw P.hΔ).inv_mem s.2
-        rw [lab_mul hlaw P.hΔ, hs']
+          rw [← mem_stab (Γ := Γ) (n := n) QuasithinUnique.Ch1.SporLat.ptLab_lawful P.hΔ]
+          exact (stab (Γ := Γ) (n := n) QuasithinUnique.Ch1.SporLat.ptLab_lawful P.hΔ).inv_mem s.2
+        rw [lab_mul QuasithinUnique.Ch1.SporLat.ptLab_lawful P.hΔ, hs']
         rfl⟩ :
         {g : Γ // lab n ptLab P.C.Δ g = lab n ptLab P.C.Δ g0})
       left_inv := fun g => by ext; group
       right_inv := fun s => by ext; group }
 
 private theorem GOrb_card_mul :
-    P.GOrb.card * Nat.card ↥(stab (Γ := Γ) (n := n) hlaw P.hΔ) = Nat.card Γ := by
+    P.GOrb.card * Nat.card ↥(stab (Γ := Γ) (n := n) QuasithinUnique.Ch1.SporLat.ptLab_lawful P.hΔ) = Nat.card Γ := by
   classical
   have : Fintype Γ := Fintype.ofFinite Γ
-  have : Fintype ↥(stab (Γ := Γ) (n := n) hlaw P.hΔ) := Fintype.ofFinite _
+  have : Fintype ↥(stab (Γ := Γ) (n := n) QuasithinUnique.Ch1.SporLat.ptLab_lawful P.hΔ) := Fintype.ofFinite _
   have hmaps : Set.MapsTo (fun g : Γ => lab n ptLab P.C.Δ g)
       ↑(Finset.univ : Finset Γ) ↑P.GOrb := by
     intro g _
@@ -92,7 +92,7 @@ private theorem GOrb_card_mul :
     Finset.card_eq_sum_card_fiberwise hmaps
   have h2 : ∀ M ∈ P.GOrb,
       (Finset.univ.filter (fun g : Γ => lab n ptLab P.C.Δ g = M)).card =
-        Nat.card ↥(stab (Γ := Γ) (n := n) hlaw P.hΔ) := by
+        Nat.card ↥(stab (Γ := Γ) (n := n) QuasithinUnique.Ch1.SporLat.ptLab_lawful P.hΔ) := by
     intro M hM
     rw [mem_GOrb] at hM
     obtain ⟨g0, rfl⟩ := hM
@@ -114,16 +114,16 @@ private theorem N_pos : 0 < P.C.N := by
 
 private theorem GOrb_card_le : P.GOrb.card ≤ P.C.N := by
   classical
-  have : Fintype ↥(stab (Γ := Γ) (n := n) hlaw P.hΔ) := Fintype.ofFinite _
+  have : Fintype ↥(stab (Γ := Γ) (n := n) QuasithinUnique.Ch1.SporLat.ptLab_lawful P.hΔ) := Fintype.ofFinite _
   have hincl : Function.Injective
-      (fun s : ↥P.S => (⟨s.1, S_le_stab P s.2⟩ : ↥(stab (Γ := Γ) (n := n) hlaw P.hΔ))) :=
-    fun a b h => Subtype.ext (congrArg (fun x : ↥(stab (Γ := Γ) (n := n) hlaw P.hΔ) => (x : Γ)) h)
-  have hcard : Nat.card ↥P.S ≤ Nat.card ↥(stab (Γ := Γ) (n := n) hlaw P.hΔ) :=
+      (fun s : ↥P.S => (⟨s.1, S_le_stab P s.2⟩ : ↥(stab (Γ := Γ) (n := n) QuasithinUnique.Ch1.SporLat.ptLab_lawful P.hΔ))) :=
+    fun a b h => Subtype.ext (congrArg (fun x : ↥(stab (Γ := Γ) (n := n) QuasithinUnique.Ch1.SporLat.ptLab_lawful P.hΔ) => (x : Γ)) h)
+  have hcard : Nat.card ↥P.S ≤ Nat.card ↥(stab (Γ := Γ) (n := n) QuasithinUnique.Ch1.SporLat.ptLab_lawful P.hΔ) :=
     Nat.card_le_card_of_injective _ hincl
   have hS : Nat.card ↥P.S = P.s := S_card P
   have h1 := GOrb_card_mul P
   have h3 : P.GOrb.card * P.s ≤ P.C.N * P.s := by
-    calc P.GOrb.card * P.s ≤ P.GOrb.card * Nat.card ↥(stab (Γ := Γ) (n := n) hlaw P.hΔ) := by
+    calc P.GOrb.card * P.s ≤ P.GOrb.card * Nat.card ↥(stab (Γ := Γ) (n := n) QuasithinUnique.Ch1.SporLat.ptLab_lawful P.hΔ) := by
           rw [hS] at hcard
           exact Nat.mul_le_mul_left _ hcard
       _ = Nat.card Γ := h1
@@ -135,27 +135,27 @@ private theorem GOrb_card_eq : P.GOrb.card = P.C.N := by
   rw [← card_unionSx P]
   exact Finset.card_le_card (unionSx_subset_GOrb P)
 
-private theorem stab_card : Nat.card ↥(stab (Γ := Γ) (n := n) hlaw P.hΔ) = P.s := by
+private theorem stab_card : Nat.card ↥(stab (Γ := Γ) (n := n) QuasithinUnique.Ch1.SporLat.ptLab_lawful P.hΔ) = P.s := by
   have h1 := GOrb_card_mul P
   rw [GOrb_card_eq P, P.hN] at h1
   exact Nat.eq_of_mul_eq_mul_left (N_pos P) h1
 
-private theorem stab_eq_S : stab (Γ := Γ) (n := n) hlaw P.hΔ = P.S := by
+private theorem stab_eq_S : stab (Γ := Γ) (n := n) QuasithinUnique.Ch1.SporLat.ptLab_lawful P.hΔ = P.S := by
   classical
   have : Fintype Γ := Fintype.ofFinite Γ
   have hS_card : (Finset.univ.filter (fun x : Γ => x ∈ P.S)).card = Nat.card ↥P.S := by
     rw [Nat.card_eq_fintype_card, ← Fintype.card_subtype]
   have hstab_card :
-      (Finset.univ.filter (fun x : Γ => x ∈ stab (Γ := Γ) (n := n) hlaw P.hΔ)).card =
-        Nat.card ↥(stab (Γ := Γ) (n := n) hlaw P.hΔ) := by
+      (Finset.univ.filter (fun x : Γ => x ∈ stab (Γ := Γ) (n := n) QuasithinUnique.Ch1.SporLat.ptLab_lawful P.hΔ)).card =
+        Nat.card ↥(stab (Γ := Γ) (n := n) QuasithinUnique.Ch1.SporLat.ptLab_lawful P.hΔ) := by
     rw [Nat.card_eq_fintype_card, ← Fintype.card_subtype]
   have hsub : (Finset.univ.filter (fun x : Γ => x ∈ P.S)) ⊆
-      (Finset.univ.filter (fun x : Γ => x ∈ stab (Γ := Γ) (n := n) hlaw P.hΔ)) := by
+      (Finset.univ.filter (fun x : Γ => x ∈ stab (Γ := Γ) (n := n) QuasithinUnique.Ch1.SporLat.ptLab_lawful P.hΔ)) := by
     intro x hx
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,
       S_le_stab P (Finset.mem_filter.mp hx).2⟩
   have hcard : (Finset.univ.filter
-        (fun x : Γ => x ∈ stab (Γ := Γ) (n := n) hlaw P.hΔ)).card ≤
+        (fun x : Γ => x ∈ stab (Γ := Γ) (n := n) QuasithinUnique.Ch1.SporLat.ptLab_lawful P.hΔ)).card ≤
       (Finset.univ.filter (fun x : Γ => x ∈ P.S)).card := by
     rw [hS_card, hstab_card, stab_card P, S_card P]
   have heq := Finset.eq_of_subset_of_card_le hsub hcard
@@ -170,7 +170,7 @@ private theorem stab_eq_S : stab (Γ := Γ) (n := n) hlaw P.hΔ = P.S := by
     exact S_le_stab P hx
 
 theorem lab_eq_iff_S (g : Γ) : lab n ptLab P.C.Δ g = P.C.Δ ↔ g ∈ P.S := by
-  rw [← mem_stab (Γ := Γ) (n := n) hlaw P.hΔ, ← stab_eq_S P]
+  rw [← mem_stab (Γ := Γ) (n := n) QuasithinUnique.Ch1.SporLat.ptLab_lawful P.hΔ, ← stab_eq_S P]
 
 theorem cover_rec (g : Γ) :
     ∃ r ∈ P.recs, ∃ s ∈ P.S, ∃ t ∈ P.S, g = s * evalElt P.els r.w * t := by
@@ -189,7 +189,7 @@ theorem cover_rec (g : Γ) :
     exact lab_lab P.hΔ s (evalElt P.els r.w)
   have hmem : g⁻¹ * (s * evalElt P.els r.w) ∈ P.S := by
     rw [← lab_eq_iff_S P]
-    exact (lab_eq_iff hlaw P.hΔ g (s * evalElt P.els r.w)).mp hlab
+    exact (lab_eq_iff QuasithinUnique.Ch1.SporLat.ptLab_lawful P.hΔ g (s * evalElt P.els r.w)).mp hlab
   refine ⟨r, hr, s, hs, (g⁻¹ * (s * evalElt P.els r.w))⁻¹, P.S.inv_mem hmem, ?_⟩
   group
 

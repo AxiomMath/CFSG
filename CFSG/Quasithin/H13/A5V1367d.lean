@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.A5V1367c
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -66,7 +68,7 @@ theorem triv_of_mem_W2 {J G₁ G₂ : Subgroup (MulAut U)} {W₁ W₂ : Subgroup
     rw [← e]
     exact h1
   intro j hj
-  obtain ⟨a, ha, b, hb, rfl⟩ := S153L.comp_exists_mul hc (hsup ▸ hj)
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (hsup ▸ hj)
   have hb' := hG₂ b hb
   have ha' := hG₁ a ha
   have e : (a * b) u * u⁻¹ = a (b u * u⁻¹) * (a u * u⁻¹) := by
@@ -150,7 +152,7 @@ theorem exists_normalizer_thompsonJ (h1222 : Stmt12_2_2)
         ⟨k, hGU hkG⟩ * ⟨g, hGU hgG⟩ * (⟨k, hGU hkG⟩)⁻¹ from rfl, map_mul, map_mul, map_inv]
       exact (Subgroup.mem_normalizer_iff.mp hkq _).mp hgq
     intro y hy
-    refine B6.mem_normalizer_of_forall_mem (key y hy) fun g hg => ?_
+    refine r5e_mem_normalizer_of_conj (key y hy) fun g hg => ?_
     have := key y⁻¹ (Y.inv_mem hy) g hg
     rwa [inv_inv] at this
   have hTY : S.Tv ≤ Y := by
@@ -158,7 +160,7 @@ theorem exists_normalizer_thompsonJ (h1222 : Stmt12_2_2)
     have htG := S.Tv_le_Gv ht
     refine S.mem_preGv.2 ⟨htG, ?_⟩
     have hts : conjAct S.Uv ⟨t, hGU htG⟩ ∈ autOn S.Tv S.Uv :=
-      Setup.mem_autOn_iff.2 ⟨⟨t, hGU htG⟩, ht, rfl⟩
+      CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨t, hGU htG⟩, ht, rfl⟩
     rw [Subgroup.mem_normalizer_iff]
     intro q
     rw [hQ, Subgroup.mem_inf, Subgroup.mem_inf,
@@ -171,14 +173,14 @@ theorem exists_normalizer_thompsonJ (h1222 : Stmt12_2_2)
     have hjT : j ∈ S.Tv := B6.thompsonJ_le S.Tv hj
     have hjG := S.Tv_le_Gv hjT
     refine S.mem_preGv.2 ⟨hjG, ?_, ?_⟩
-    · exact Setup.mem_autOn_iff.2 ⟨⟨j, hGU hjG⟩, hjT, rfl⟩
-    · exact S.autOn_thompsonJ_le_JGv (Setup.mem_autOn_iff.2 ⟨⟨j, hGU hjG⟩, hj, rfl⟩)
+    · exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨j, hGU hjG⟩, hjT, rfl⟩
+    · exact S.autOn_thompsonJ_le_JGv (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨j, hGU hjG⟩, hj, rfl⟩)
   have hTX : IsSylowTwoOf (S.Tv ⊓ X) X := B6.isSylowTwoOf_inf_normal hTY' hXY hYX
-  obtain ⟨⟨g, hgN⟩, hgG, rfl⟩ := Setup.mem_autOn_iff.1 hxG
+  obtain ⟨⟨g, hgN⟩, hgG, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hxG
   have hgY : g ∈ Y := S.mem_preGv.2 ⟨hgG, hxN⟩
   obtain ⟨n, hnX, k, ⟨hkY, hkN⟩, hgnk⟩ := exists_mul_normalizer_of_sylow hXY hYX hTX hgY
   have hJ : thompsonJ (S.Tv ⊓ X) = thompsonJ S.Tv :=
-    B6.thompsonJ_eq_of_le (le_inf (B6.thompsonJ_le S.Tv) hJX) inf_le_left
+    GammaExtra.thompsonJ_eq_of_le (le_inf (B6.thompsonJ_le S.Tv) hJX) inf_le_left
   have hkJ : k ∈ Subgroup.normalizer (thompsonJ S.Tv : Set G) := by
     rw [← hJ]
     exact normalizer_le_normalizer_thompsonJ _ hkN
@@ -217,7 +219,7 @@ theorem exists_normalizer_baum (h1222 : Stmt12_2_2)
         _ = h * (x * (h⁻¹ * e * h)) * h⁻¹ := by rw [hc]
         _ = h * x * h⁻¹ * e := by group
     intro h hh
-    refine B6.mem_normalizer_of_forall_mem (key h hh) fun x hx => ?_
+    refine r5e_mem_normalizer_of_conj (key h hh) fun x hx => ?_
     have := key h⁻¹ (H.inv_mem hh) x hx
     rwa [inv_inv] at this
   have hTH : S.Tv ≤ H := le_inf S.Tv_le_Gv
@@ -256,7 +258,7 @@ theorem forall_Uv_of_zU [IsMulCommutative ↥S.Uv] {J : Subgroup (MulAut ↥S.Uv
     intro g hg j hj
     set a := conjAct S.Uv ⟨g, S.Gv_le_normalizer_Uv hg⟩ with ha
     have haG : a ∈ autOn (Subgroup.centralizer ({S.v12} : Set G)) S.Uv :=
-      Setup.mem_autOn_iff.2 ⟨⟨g, S.Gv_le_normalizer_Uv hg⟩, hg, rfl⟩
+      CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨g, S.Gv_le_normalizer_Uv hg⟩, hg, rfl⟩
     have hconjJ : ∀ k ∈ J, a⁻¹ * k * a ∈ J := by
       intro k hk
       have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ (hJ haG)) k).mp hk
@@ -275,7 +277,7 @@ theorem forall_Uv_of_zU [IsMulCommutative ↥S.Uv] {J : Subgroup (MulAut ↥S.Uv
     rintro _ ⟨g, hg, z', hz', rfl⟩
     rcases S.mem_V1.1 hz' with rfl | rfl
     · simp
-    · exact ⟨_, hconj g hg, by rw [Subgroup.coe_subtype, InternalSec.coe_conjAct_apply]; rfl⟩
+    · exact ⟨_, hconj g hg, by rw [Subgroup.coe_subtype, Ch4.G2Ru.conjAct_apply_coe]; rfl⟩
   intro j hj u
   obtain ⟨m, hm, hmu⟩ := hle u.2
   have : m = u := Subtype.ext hmu

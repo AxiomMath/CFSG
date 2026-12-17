@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrVocA
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrVocB
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrVocC
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrSec
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -15,16 +16,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement
 
 variable {Γ₁ Γ₂ : Type} [Group Γ₁] [Group Γ₂] [Finite Γ₁] [Finite Γ₂] {f : Γ₁ →* Γ₂}
-
-omit [Finite Γ₁] [Finite Γ₂] in
-private lemma map_closure_singleton (x : Γ₁) :
-    closure ({(f x)} : Set Γ₂) = (closure ({x} : Set Γ₁)).map f := by
-  rw [← Set.image_singleton, ← MonoidHom.map_closure]
-
-omit [Finite Γ₁] [Finite Γ₂] in
-private lemma map_closure_pair (x y : Γ₁) :
-    closure ({f x, f y} : Set Γ₂) = (closure ({x, y} : Set Γ₁)).map f := by
-  rw [← Set.image_pair, ← MonoidHom.map_closure]
 
 omit [Finite Γ₁] [Finite Γ₂] in
 private lemma map_closure_triple (x y z : Γ₁) :
@@ -75,7 +66,7 @@ theorem f14c_map_iff (hf : Function.Injective f) (gf : GFrame Γ₁) :
     rw [hB]
     change cen (gf.B.map f) ⊔ closure ({(f gf.h₀)} : Set Γ₂) =
       (cen gf.B ⊔ closure ({gf.h₀} : Set Γ₁)).map f
-    rw [cen_map hf gf.B, map_closure_singleton, Subgroup.map_sup]
+    rw [cen_map hf gf.B, CFSG.closure_singleton_map, Subgroup.map_sup]
   have hD1 : closure ({(gf.map f).a₁ * (gf.map f).b₂, (gf.map f).b₁ * (gf.map f).a₂,
       (gf.map f).z} : Set Γ₂)
       = (closure ({gf.a₁ * gf.b₂, gf.b₁ * gf.a₂, gf.z} : Set Γ₁)).map f := by
@@ -136,7 +127,7 @@ theorem f14c_map_iff (hf : Function.Injective f) (gf : GFrame Γ₁) :
         rw [hS, zSeries_map hf 2 gf.S]
         change (zSeries 2 gf.S).map f ⊔ closure ({(f gf.h₀)} : Set Γ₂)
           = (zSeries 2 gf.S ⊔ closure ({gf.h₀} : Set Γ₁)).map f
-        rw [map_closure_singleton, Subgroup.map_sup]
+        rw [CFSG.closure_singleton_map, Subgroup.map_sup]
       rw [hZ2, hS, hZ, hA]
       exact secProp_maxElem_map hf gf.S gf.Z gf.A (zSeries 2 gf.S ⊔ closure {gf.h₀})
     · have hZ2 : zSeries 2 (gf.map f).S ⊔ closure ({(gf.map f).h₀} : Set Γ₂)
@@ -144,7 +135,7 @@ theorem f14c_map_iff (hf : Function.Injective f) (gf : GFrame Γ₁) :
         rw [hS, zSeries_map hf 2 gf.S]
         change (zSeries 2 gf.S).map f ⊔ closure ({(f gf.h₀)} : Set Γ₂)
           = (zSeries 2 gf.S ⊔ closure ({gf.h₀} : Set Γ₁)).map f
-        rw [map_closure_singleton, Subgroup.map_sup]
+        rw [CFSG.closure_singleton_map, Subgroup.map_sup]
       rw [hZ2]
       exact nonempty_equiv_map hf (zSeries 2 gf.S ⊔ closure ({gf.h₀} : Set Γ₁))
         (Multiplicative (ZMod 2) × DihedralGroup 4)

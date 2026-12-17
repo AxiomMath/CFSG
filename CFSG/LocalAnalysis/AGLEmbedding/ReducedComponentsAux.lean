@@ -31,7 +31,7 @@ theorem coprime_le_centralizer_of_forall_pow_eq_one {X : Type*} [Group X] [Finit
     | one => exact smul_one a
     | mul x y _ _ hx hy => rw [smul_mul', hx, hy]
     | inv x _ hx => rw [smul_inv', hx]
-  have htriv := theorem_1_11 (G := Q) (A := L) hp2 hL hΩ
+  have htriv := theorem_1_11_direct (G := Q) (A := L) hp2 hL hΩ
   intro y hy
   rw [Subgroup.mem_centralizer_iff]
   intro x hx

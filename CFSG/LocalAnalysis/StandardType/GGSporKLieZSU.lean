@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSporKLieZQuot
 import CFSG.HardMathSupport.Foote.ModuleExclusions.PSUAlg
 import CFSG.LocalAnalysis.ComponentInitial.LinearUnitaryField
 import CFSG.GroupTheory.CoprimeActionSupport.PrimePowerSquareRoot
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -13,23 +15,11 @@ namespace CFSG.StandardType.SporadicShape
 
 open CFSG CFSG.Open CFSG.StandardType.ClassicalBlocks Matrix
 
-private lemma l937z_suu_scalar_units_injective {K : Type} [Field K] {n : ℕ} (hn : 1 ≤ n) :
-    Function.Injective
-      (Matrix.GeneralLinearGroup.scalar (Fin n) : Kˣ →* GL (Fin n) K) := by
-  intro c d h
-  have h' : Matrix.scalar (Fin n) (c : K) = Matrix.scalar (Fin n) (d : K) := by
-    have := congrArg (fun g : GL (Fin n) K => (g : Matrix (Fin n) (Fin n) K)) h
-    simpa [Matrix.GeneralLinearGroup.coe_scalar] using this
-  let i : Fin n := ⟨0, hn⟩
-  have h2 := congrFun (congrFun h' i) i
-  apply Units.ext
-  simpa [Matrix.scalar_apply] using h2
-
 private lemma l937z_suu_scalar_step {K : Type} [Field K] {n q : ℕ} (hn : 1 ≤ n)
     {fb : K →+* K} (hfbq : ∀ x : K, fb x = x ^ q) {c : Kˣ}
     (hc : Matrix.GeneralLinearGroup.scalar (Fin n) c ∈ StatedSU n q K) :
     fb (c : K) * (c : K) = 1 := by
-  have h1 := (CFSG.HardMathSupport.Foote.ModuleExclusions.unitary_of_mem_statedSU
+  have h1 := (RankThree.PartTwo.Sec13.KF135Proof.FamOdd.unitary_det_of_mem_statedSU
     fb hfbq hc).1
   rw [Matrix.GeneralLinearGroup.coe_scalar] at h1
   have hmap : (Matrix.scalar (Fin n) (c : K)).map (⇑fb) =
@@ -45,26 +35,11 @@ private lemma l937z_suu_scalar_step {K : Type} [Field K] {n q : ℕ} (hn : 1 ≤
   have h2 := congrFun (congrFun h1 i) i
   simpa using h2
 
-private lemma l937z_suu_map_centralizer_singleton {G H : Type*} [Group G] [Group H]
-    (e : G ≃* H) (a : G) :
-    (Subgroup.centralizer ({a} : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ({e a} : Set H) := by
-  apply le_antisymm
-  · simpa [Set.image_singleton] using
-      Subgroup.map_centralizer_le_centralizer_image ({a} : Set G) e.toMonoidHom
-  · rintro y hy
-    rw [Subgroup.mem_map]
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hy
-
 private noncomputable def l937z_suu_centralizerMulEquiv {G H : Type*} [Group G] [Group H]
     (e : G ≃* H) (a : G) :
     ↥(Subgroup.centralizer ({a} : Set G)) ≃* ↥(Subgroup.centralizer ({e a} : Set H)) :=
   (MulEquiv.subgroupMap e (Subgroup.centralizer ({a} : Set G))).trans
-    (MulEquiv.subgroupCongr (l937z_suu_map_centralizer_singleton e a))
+    (MulEquiv.subgroupCongr (map_centralizer_singleton_eq e a))
 
 private lemma l937z_suu_comap_centralizer_subtype {G : Type*} [Group G] (H : Subgroup G)
     (a : ↥H) :
@@ -149,20 +124,6 @@ private lemma l937z_suu_map_pCoreOf_injective {G H : Type*} [Group G] [Group H]
   rw [← he, Subgroup.map_map]
   congr 1
 
-private lemma l937z_suu_map_pCoreOf_subgroupOf {G : Type*} [Group G] {X N : Subgroup G}
-    (h : X ≤ N) :
-    (pCoreOf 2 (X.subgroupOf N)).map N.subtype = pCoreOf 2 X := by
-  rw [pCoreOf, pCoreOf, Subgroup.map_map]
-  let e : ↥(X.subgroupOf N) ≃* ↥X :=
-    { toFun := fun x => ⟨(x : ↥N), x.2⟩
-      invFun := fun x => ⟨⟨(x : G), h x.2⟩, x.2⟩
-      left_inv := fun x => Subtype.ext rfl
-      right_inv := fun x => Subtype.ext rfl
-      map_mul' := fun x y => Subtype.ext rfl }
-  have hcomp : N.subtype.comp (X.subgroupOf N).subtype = X.subtype.comp e.toMonoidHom := by
-    ext x; rfl
-  rw [hcomp, ← Subgroup.map_map, pCore_map_iso 2 e]
-
 private lemma l937z_suu_pCoreOf_le_of_normal {G : Type*} [Group G] {A M : Subgroup G}
     (hle : A ≤ M) (hN : (A.subgroupOf M).Normal) :
     pCoreOf 2 A ≤ pCoreOf 2 M := by
@@ -219,40 +180,11 @@ private lemma l937z_suu_exists_unitaryFieldData {K : Type} [Field K] [Finite K] 
   intro x
   rw [CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData.bar_apply, ← hq]
 
-private lemma l937z_suu_GUFull_eq_primeFormUnitary {E : Type} [Field E] {m p f Q : ℕ}
-    (h : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData p f E)
-    (hbar : ∀ x : E, h.bar x = x ^ Q) :
-    GUFull m Q E =
-      CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.primeFormUnitary h
-        (CFSG.RankThree.PartOne.KCUnitaryModel.idGram E m) := by
-  apply le_antisymm
-  · rw [GUFull, Subgroup.closure_le]
-    intro A hA
-    rw [Set.mem_ofPred_eq] at hA
-    change A ∈ CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.primeFormUnitary h
-      (CFSG.RankThree.PartOne.KCUnitaryModel.idGram E m)
-    rw [CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.mem_primeFormUnitary]
-    have hmap : (A : Matrix (Fin m) (Fin m) E).map h.bar =
-        (A : Matrix (Fin m) (Fin m) E).map (· ^ Q) := by
-      ext i j; simp only [Matrix.map_apply, hbar]
-    rw [hmap]
-    simpa only [CFSG.RankThree.PartOne.KCUnitaryModel.idGram, Units.val_one,
-      Matrix.mul_one] using hA
-  · intro A hA
-    refine Subgroup.subset_closure ?_
-    rw [Set.mem_ofPred_eq]
-    have hA' := (CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.mem_primeFormUnitary.mp hA)
-    have hmap : (A : Matrix (Fin m) (Fin m) E).map h.bar =
-        (A : Matrix (Fin m) (Fin m) E).map (· ^ Q) := by
-      ext i j; simp only [Matrix.map_apply, hbar]
-    rw [CFSG.RankThree.PartOne.KCUnitaryModel.idGram, Units.val_one, Matrix.mul_one] at hA'
-    rwa [hmap] at hA'
-
 private lemma l937z_suu_SU_eq {K : Type} [Field K] [Finite K] [CharP K 2] (n q : ℕ)
     (hK : Nat.card K = q ^ 2) :
     StatedSU n q K = GUFull n q K ⊓ (Matrix.GeneralLinearGroup.det : GL (Fin n) K →* Kˣ).ker := by
   obtain ⟨p, d, h, hbar⟩ := l937z_suu_exists_unitaryFieldData q hK
-  rw [l937z_suu_GUFull_eq_primeFormUnitary h hbar]
+  rw [ClassicalBlocks.ggJS2_GUFull_eq_primeFormUnitary h hbar]
   apply le_antisymm
   · rw [StatedSU, Subgroup.closure_le]
     rintro A ⟨hdet, huni⟩
@@ -413,7 +345,7 @@ theorem pCoreSevenTrivial_StatedSU {K : Type} [Field K] [Finite K] [CharP K 2] (
     have hea : e ⟨xGU, ha⟩ = x := Subtype.ext rfl
     have hmap := l937z_suu_map_pCoreOf_injective e.toMonoidHom e.injective
       (Subgroup.centralizer ({⟨xGU, ha⟩} : Set ↥((StatedSU n q K).subgroupOf (GUFull n q K))))
-    rw [l937z_suu_map_centralizer_singleton e ⟨xGU, ha⟩] at hmap
+    rw [map_centralizer_singleton_eq e ⟨xGU, ha⟩] at hmap
     have hfin : pCoreOf 2
         (Subgroup.centralizer ({e ⟨xGU, ha⟩} : Set ↥(StatedSU n q K))) = ⊥ := by
       rw [← hmap, hSUbot, Subgroup.map_bot]

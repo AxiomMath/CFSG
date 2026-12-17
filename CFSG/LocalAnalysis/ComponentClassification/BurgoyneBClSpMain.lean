@@ -140,7 +140,7 @@ theorem noL2At_sp_conjAut {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (
       (((linA A : LinearMap.GeneralLinearGroup K (Fin r ⊕ Fin r → K)) :
         Module.End K (Fin r ⊕ Fin r → K)) w) = μ * pairedSympForm K r v w := by
     intro v w
-    rw [linA_apply, linA_apply, form_similitude hJμ]
+    rw [linA_apply, linA_apply, SymplecticHigher.pairedSympForm_mulVec_of_formJ hJμ]
   have hratio := UnitaryHigher.multiplier_ratio SymplecticFlag.pairedSympForm_nondegenerate hd0
     (linA_mul_self hAA) hAμ
   have hμd : μ = d ∨ μ = -d := by

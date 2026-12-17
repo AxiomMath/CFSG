@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32A727c
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Quasithin.Vol2.Ch1ModO2
 
 public section
 
@@ -48,7 +50,7 @@ theorem not_isPGroup_l1_star (S : Setting147 G T L V H) (h1332 : Stmt13_3_2)
     obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp (Dvd.intro _ hc)
     exact IsPGroup.of_card hi
   have hTL1 : modO2Image H T ≤ Subgroup.normalizer (L1s : Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
-    modO2Image_le_normalizer' (Setting147.T_le_N_l1 S h1332)
+    L1293.modO2Image_le_normalizer (Setting147.T_le_N_l1 S h1332)
   have hNn : (K ⊔ L1s).Normal := by
     have htop : (⊤ : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) ≤
         Subgroup.normalizer ((K ⊔ L1s : Subgroup _) : Set _) := by
@@ -57,8 +59,8 @@ theorem not_isPGroup_l1_star (S : Setting147 G T L V H) (h1332 : Stmt13_3_2)
         modO2Image_sup hl1H hTH, modO2Image_pre] at e
       rw [e]
       refine sup_le (fun k hk => mem_normalizer_sup_of_normal hKn hk) (sup_le ?_ ?_)
-      · exact fun l hl => mem_normalizer_sup (hKN l) (Subgroup.le_normalizer hl)
-      · exact fun t ht => mem_normalizer_sup (hKN t) (hTL1 ht)
+      · exact fun l hl => mem_normalizer_sup' (hKN l) (Subgroup.le_normalizer hl)
+      · exact fun t ht => mem_normalizer_sup' (hKN t) (hTL1 ht)
     exact Subgroup.normalizer_eq_top_iff.mp (eq_top_iff.mpr htop)
   exact hLP (le_sup_right.trans (le_sSup ⟨hNn, hN3⟩))
 

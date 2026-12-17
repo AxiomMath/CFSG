@@ -3,6 +3,7 @@ module
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22qo
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -81,7 +82,7 @@ theorem uc22p22qza_normalizer_le_centralizer (R : Sylow p X) (hR : IsCyclic (R :
     have hle : zpowers (k ^ m) ≤ normalizer ((R : Subgroup X) : Set X) := zpowers_le.2 (pow_mem hk m)
     have hsup : (R : Subgroup X) ⊔ zpowers (k ^ m) = (R : Subgroup X) :=
       (R.maximal_isPGroup.eq_of_le (R.isPGroup.to_sup_of_normal_left' hpg hle) le_sup_left).symm
-    have hmem : k ^ m ∈ (R : Subgroup X) ⊔ zpowers (k ^ m) := mem_sup_right (mem_zpowers _)
+    have hmem : k ^ m ∈ (R : Subgroup X) ⊔ zpowers (k ^ m) := Subgroup.mem_sup_right (mem_zpowers _)
     rwa [hsup] at hmem
   have hkm' : k ^ m ∈ centralizer (R : Set X) := by
     rw [mem_centralizer_iff]
@@ -115,17 +116,6 @@ end Burnside
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem uc22p22qza_comm_of_isCyclic {H : Subgroup G} (hH : IsCyclic H) {x y : G} (hx : x ∈ H)
-    (hy : y ∈ H) : x * y = y * x := by
-  have := hH
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := ↥H)
-  obtain ⟨i, hi⟩ := mem_zpowers_iff.1 (hg ⟨x, hx⟩)
-  obtain ⟨j, hj⟩ := mem_zpowers_iff.1 (hg ⟨y, hy⟩)
-  have h1 : x = ((g ^ i : H) : G) := by rw [hi]
-  have h2 : y = ((g ^ j : H) : G) := by rw [hj]
-  rw [h1, h2, ← Subgroup.coe_mul, ← Subgroup.coe_mul, zpow_mul_comm]
-
 theorem uc22p22qza_fpf_of_mem_centralizer {p : ℕ} [Fact p.Prime] {M P P₀ : Subgroup G}
     (hcl : uniqueFourClauseTwo M P P₀ p)
     {d : G} (hd : d ∈ centralizer (uniqueFourLayer (centralizer (P₀ : Set G)) : Set G))
@@ -138,10 +128,10 @@ theorem uc22p22qza_fpf_of_mem_centralizer {p : ℕ} [Fact p.Prime] {M P P₀ : S
   set C : Subgroup G := centralizer (P₀ : Set G) with hC
   set E : Subgroup G := uniqueFourLayer C with hE
   set K : Subgroup G := C ⊓ centralizer (E : Set G) with hK
-  have hEC : E ≤ C := uc22p22q_layer_le C
+  have hEC : E ≤ C := RankThreeTheoremC.rankThreeLayer_le C
   have hP₀cyc : IsCyclic P₀ := isCyclic_of_prime_card hcard
   have hP₀K : P₀ ≤ K := fun z hz =>
-    ⟨mem_centralizer_iff.2 fun y hy => uc22p22qza_comm_of_isCyclic hP₀cyc hy hz,
+    ⟨mem_centralizer_iff.2 fun y hy => mul_comm_of_isCyclic hP₀cyc hy hz,
       mem_centralizer_iff.2 fun l hl => ((mem_centralizer_iff.1 (hEC hl)) z hz).symm⟩
   have hKn : ∀ c ∈ C, ∀ x ∈ K, c * x * c⁻¹ ∈ K := by
     intro c hc x hx
@@ -168,7 +158,7 @@ theorem uc22p22qza_fpf_of_mem_centralizer {p : ℕ} [Fact p.Prime] {M P P₀ : S
     have := hHc
     have heq : (zpowers u).subgroupOf (zpowers u ⊔ P₀) = P₀.subgroupOf (zpowers u ⊔ P₀) :=
       IsCyclic.subgroup_eq_iff_card_eq.2 (hcu.trans hcP.symm)
-    have h2 : (⟨u, mem_sup_left (mem_zpowers u)⟩ : ↥(zpowers u ⊔ P₀)) ∈
+    have h2 : (⟨u, Subgroup.mem_sup_left (mem_zpowers u)⟩ : ↥(zpowers u ⊔ P₀)) ∈
         (zpowers u).subgroupOf (zpowers u ⊔ P₀) := mem_subgroupOf.2 (mem_zpowers u)
     rw [heq] at h2
     exact mem_subgroupOf.1 h2
@@ -182,7 +172,7 @@ theorem uc22p22qza_fpf_of_mem_centralizer {p : ℕ} [Fact p.Prime] {M P P₀ : S
       rw [h1, orderOf_one] at hup
       exact hp.ne_one hup.symm
     have htu : t * d ^ (orderOf d / p) = d ^ (orderOf d / p) * t := Commute.pow_right htd _
-    exact hfpf _ (mem_sup_right huP₀) hu1 t ht htu
+    exact hfpf _ (Subgroup.mem_sup_right huP₀) hu1 t ht htu
   ·
     obtain ⟨R⟩ := (inferInstance : Nonempty (Sylow p ↥K))
     have hRc : IsCyclic (R : Subgroup ↥K) := by
@@ -238,6 +228,6 @@ theorem uc22p22qza_fpf_of_mem_centralizer {p : ℕ} [Fact p.Prime] {M P P₀ : S
       rw [hc]
       exact (Nat.Prime.coprime_iff_not_dvd hp).2 hNp
     have hdN' : d ∈ N' := hmem d ⟨hdc, hd⟩ hpd
-    exact hfpf d (mem_sup_left (hN'Q hdN')) hd1 t ht htd
+    exact hfpf d (Subgroup.mem_sup_left (hN'Q hdN')) hd1 t ht htd
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

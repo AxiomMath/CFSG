@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.M12AscModel
 public import CFSG.Quasithin.Recognition.M12AscLocalCore
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -30,7 +31,7 @@ theorem q32Data_pCore (hyp : Asc03Hyp G z) :
   have hzP1 : zP ≠ 1 := fun h => hz1 (congrArg (fun w : ↥P => (w : ↥(ascH z))) h)
   have hcen : ∀ w ∈ Subgroup.center ↥P, w = 1 ∨ w = zP := by
     intro w hw
-    have := eq_one_or_eq_of_card_two hcard (a := (⟨zP, hzPc⟩ : ↥(Subgroup.center ↥P)))
+    have := two_elems_of_card_two hcard (a := (⟨zP, hzPc⟩ : ↥(Subgroup.center ↥P)))
       (by intro h; exact hzP1 (congrArg Subtype.val h)) ⟨w, hw⟩
     rcases this with h | h
     · left; exact congrArg Subtype.val h

@@ -15,15 +15,6 @@ open CFSG.ABGLocalTools (IsSylowOf)
 
 variable {G : Type} [Group G]
 
-theorem inf_pCoreOf_le' [Finite G] {H X V : Subgroup G} (hXH : X ≤ H) (hVX : V ≤ X) :
-    V ⊓ pCoreOf 2 H ≤ pCoreOf 2 X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine le_trans (le_inf inf_le_right (inf_le_left.trans hVX))
-    (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right ?_
-      ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).to_le inf_le_left))
-  exact (le_inf (hXH.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H))
-    Subgroup.le_normalizer).trans Subgroup.inf_normalizer_le_normalizer_inf
-
 theorem kerIn_map_eq_bot {G' : Type} [Group G'] {f : G' →* G} (hf : Function.Injective f)
     {P Y : Subgroup G'} (h : kerIn P Y = ⊥) : kerIn (P.map f) (Y.map f) = ⊥ := by
   rw [eq_bot_iff]

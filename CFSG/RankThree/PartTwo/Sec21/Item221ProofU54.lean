@@ -27,7 +27,7 @@ theorem su54LocalRankFive :
     have hp : Group.IsPerfect (Q ⧸ Subgroup.center Q) :=
       Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
     exact not_subsingleton _
-      (subsingleton_of_isPerfect_of_isSolvable hp (Group.isSolvable_of_comm h))
+      (ComponentClassification.HarrisLit.L35.subsingleton_of_isPerfect_of_isSolvable hp (Group.isSolvable_of_comm h))
   have hq : CFSG.IsQuasisimple Q := ⟨hQ, hs, hnab⟩
   have hZ5 : IsPGroup 5 (Subgroup.center Q) := IsPGroup.of_card (n := 1) (by rw [h5]; norm_num)
   have hM := CFSG.SectionRank.statedClassicalModel_of_mulEquiv e

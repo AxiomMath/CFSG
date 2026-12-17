@@ -84,19 +84,6 @@ theorem exists_swap_of_small_image (hd : Odd d) {σ : Perm (Fin d)} {j : ℕ} (h
     · rw [h, swap_apply_left]
     · rw [h, swap_apply_right, hbb]
 
-theorem exists_ne_ne (hd : 3 ≤ d) (a b : Fin d) : ∃ p : Fin d, p ≠ a ∧ p ≠ b := by
-  classical
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin d)) ⊆ {a, b} := fun p _ => by
-    by_cases hpa : p = a
-    · simp [hpa]
-    · simp [h p hpa]
-  have h1 := Finset.card_le_card hsub
-  have h2 : ({a, b} : Finset (Fin d)).card ≤ 2 := Finset.card_le_two
-  rw [Finset.card_univ, Fintype.card_fin] at h1
-  omega
-
 theorem swap_pairVec_value {a b p : Fin d} (hpa : p ≠ a) (hpb : p ≠ b) :
     (pairVec a p)⁻¹ * coreAct d (swap a b) (pairVec a p) = pairVec a b := by
   rw [pairVec_inv, coreAct_pairVec, swap_apply_left, swap_apply_of_ne_of_ne hpa hpb]

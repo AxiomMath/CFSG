@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoS5Defs
 public import TauCeti.LinearAlgebra.Matrix.Cartan.Classical
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -15,21 +16,21 @@ private lemma ggQ2ge_fin_ne (n a b : ℕ) (ha : a < n) (hb : b < n) (h : a ≠ b
   exact h (by simpa [Fin.ext_iff] using hh)
 
 private lemma ggQ2ge_D_left {k : ℕ} (hk : 2 ≤ k) :
-    CartanMatrix.D (2 * k) ⟨2 * k - 3, by omega⟩ ⟨2 * k - 4, by omega⟩ = -1 := by
-  unfold CartanMatrix.D
-  simp only [Matrix.of_apply, Fin.ext_iff]
+    (CartanMatrix.D (2 * k)).submatrix Fin.rev Fin.rev ⟨2 * k - 3, by omega⟩
+      ⟨2 * k - 4, by omega⟩ = -1 := by
+  simp only [D_apply']
   split_ifs <;> omega
 
 private lemma ggQ2ge_D_mid {k : ℕ} (hk : 2 ≤ k) :
-    CartanMatrix.D (2 * k) ⟨2 * k - 3, by omega⟩ ⟨2 * k - 2, by omega⟩ = -1 := by
-  unfold CartanMatrix.D
-  simp only [Matrix.of_apply, Fin.ext_iff]
+    (CartanMatrix.D (2 * k)).submatrix Fin.rev Fin.rev ⟨2 * k - 3, by omega⟩
+      ⟨2 * k - 2, by omega⟩ = -1 := by
+  simp only [D_apply']
   split_ifs <;> omega
 
 private lemma ggQ2ge_D_right {k : ℕ} (hk : 2 ≤ k) :
-    CartanMatrix.D (2 * k) ⟨2 * k - 3, by omega⟩ ⟨2 * k - 1, by omega⟩ = -1 := by
-  unfold CartanMatrix.D
-  simp only [Matrix.of_apply, Fin.ext_iff]
+    (CartanMatrix.D (2 * k)).submatrix Fin.rev Fin.rev ⟨2 * k - 3, by omega⟩
+      ⟨2 * k - 1, by omega⟩ = -1 := by
+  simp only [D_apply']
   split_ifs <;> omega
 
 private lemma ggQ2ge_A_char (n : ℕ) : ∀ x y : Fin n, x ≠ y →
@@ -129,7 +130,7 @@ private theorem ggQ2ge_card_eq {ι : Type} [Fintype ι] [DecidableEq ι] {e₀ :
 
 private theorem ggQ2ge_D_four {ι : Type} [Fintype ι] [DecidableEq ι] (C : Matrix ι ι ℤ)
     (e₀ : ι) {k : ℕ} (hk : 2 ≤ k) (f : Fin (2 * k) ≃ {i // i ≠ e₀})
-    (hf : ∀ i j, C (f i) (f j) = CartanMatrix.D (2 * k) i j) :
+    (hf : ∀ i j, C (f i) (f j) = (CartanMatrix.D (2 * k)).submatrix Fin.rev Fin.rev i j) :
     ∃ a b c d : ι, a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d ∧
       C a b ≠ 0 ∧ C a c ≠ 0 ∧ C a d ≠ 0 := by
   refine ⟨f ⟨2 * k - 3, by omega⟩, f ⟨2 * k - 4, by omega⟩, f ⟨2 * k - 2, by omega⟩,
@@ -246,7 +247,7 @@ private lemma ggQ2ge_unique_e7 {ι : Type} (C : Matrix ι ι ℤ) (e : Fin 7 ≃
 
 theorem ggQ2g_no_D_complement {ι : Type} [Fintype ι] [DecidableEq ι] (C : Matrix ι ι ℤ) (e₀ : ι)
     {k : ℕ} (hk : 2 ≤ k) (f : Fin (2 * k) ≃ {i // i ≠ e₀})
-    (hf : ∀ i j, C (f i) (f j) = CartanMatrix.D (2 * k) i j) :
+    (hf : ∀ i j, C (f i) (f j) = (CartanMatrix.D (2 * k)).submatrix Fin.rev Fin.rev i j) :
     (¬ ∃ (n : ℕ) (e : Fin n ≃ ι), 1 ≤ n ∧ ((∀ i j, C (e i) (e j) = CartanMatrix.A n i j) ∨
         (2 ≤ n ∧ ((∀ i j, C (e i) (e j) = CartanMatrix.B n i j) ∨
           (∀ i j, C (e i) (e j) = CartanMatrix.C n i j))))) ∧
@@ -287,7 +288,7 @@ theorem ggQ2g_no_D_complement {ι : Type} [Fintype ι] [DecidableEq ι] (C : Mat
 theorem ggQ2g_classE7 {ι : Type} [Fintype ι] [DecidableEq ι] (C : Matrix ι ι ℤ) (e : Fin 7 ≃ ι)
     (he : ∀ i j, C (e i) (e j) = CartanMatrix.E 7 i j) (e₀ c : ι) (hce : c ≠ e₀)
     (hcl : ∃! d, d ≠ c ∧ C c d ≠ 0) {k : ℕ} (hk : 2 ≤ k) (f : Fin (2 * k) ≃ {i // i ≠ e₀})
-    (hf : ∀ i j, C (f i) (f j) = CartanMatrix.D (2 * k) i j) :
+    (hf : ∀ i j, C (f i) (f j) = (CartanMatrix.D (2 * k)).submatrix Fin.rev Fin.rev i j) :
     k = 3 ∧ e₀ = e 0 ∧ (c = e 1 ∨ c = e 6) := by
   have hcard : Fintype.card ι = 2 * k + 1 := ggQ2ge_card_eq f
   have h7 : Fintype.card ι = 7 := by rw [← Fintype.card_congr e, Fintype.card_fin]
@@ -299,9 +300,11 @@ theorem ggQ2g_classE7 {ι : Type} [Fintype ι] [DecidableEq ι] (C : Matrix ι �
     change e.symm (f i) = e.symm (f j) at h
     have h1 : (f i : ι) = (f j : ι) := e.symm.injective h
     exact f.injective (Subtype.ext h1)
-  have hg : ∀ i j : Fin 6, CartanMatrix.E 7 (g i) (g j) = CartanMatrix.D 6 i j := by
+  have hg : ∀ i j : Fin 6, CartanMatrix.E 7 (g i) (g j) =
+      (CartanMatrix.D 6).submatrix Fin.rev Fin.rev i j := by
     intro i j
-    change CartanMatrix.E 7 (e.symm (f i)) (e.symm (f j)) = CartanMatrix.D 6 i j
+    change CartanMatrix.E 7 (e.symm (f i)) (e.symm (f j)) =
+        (CartanMatrix.D 6).submatrix Fin.rev Fin.rev i j
     rw [← he (e.symm (f i)) (e.symm (f j))]
     simpa using hf i j
   have hg3 : g 3 = 3 := by

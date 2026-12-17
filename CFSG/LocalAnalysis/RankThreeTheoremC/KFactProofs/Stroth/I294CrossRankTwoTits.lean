@@ -15,7 +15,6 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsB
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma213Weak
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma55
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
-public import Certificates.Kernel.J4Count.FixCPairBase1
 public import CFSG.GH74.KGroups.L3EpsOutExp
 public import CFSG.GH74.KGroups.L3EpsNoNormalThree
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
@@ -167,7 +166,7 @@ theorem i294CrossThreeRankTwoOn_Tits :
   subst hd'
   obtain ⟨e0⟩ := e
   obtain ⟨h2, -⟩ := CFSG.Sporadic.Schreier.Tits.AT_Tits_model_Schreier L 2 1
-    (CFSG.HardMathSupport.Timmesfeld.DefChar.lot_reeTitsModel_tits_of_index hv e0)
+    (HardMathSupport.Cooperstein.Coordinator.reeTitsModel_tits_of_lie hv e0)
   obtain ⟨k, hk⟩ := hα
   have hk3 : (α : Outer L) ^ 3 ^ k = 1 := by
     rw [← QuotientGroup.mk_pow, hk, QuotientGroup.mk_one]

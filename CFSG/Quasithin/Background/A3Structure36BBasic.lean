@@ -55,7 +55,7 @@ theorem radical_ne_top (h : A36BHyp X) : CFSG.solvableRadical X ≠ ⊤ := by
   exact (not_nontrivial_iff_subsingleton.2 this) IsSimpleGroup.toNontrivial
 
 theorem fitting_le_radical [Finite X] : CFSG.fittingSubgroup X ≤ CFSG.solvableRadical X :=
-  A3.le_solvableRadical inferInstance inferInstance
+  Timmesfeld.Bridge.le_solvableRadical' inferInstance inferInstance
 
 theorem odd_card_fitting (h : A36BHyp X) : Odd (Nat.card (CFSG.fittingSubgroup X)) := by
   have := h.finite

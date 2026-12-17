@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSpNonsplitFrameBlock
+import CFSG.Mathlib.LinearAlgebra.BilinearMap
 
 public section
 
@@ -55,7 +56,7 @@ theorem orthogonal_invariant_of_pow {ℓ : ℕ} (hℓ : 1 ≤ ℓ) {x : Module.E
       intro v hv
       rw [pow_succ', mul_apply_eq_comp]
       exact hP _ (ih v hv)
-  exact orthogonal_invariant (y' := x ^ (ℓ - 1)) (pow_pred_mul hℓ hxℓ) (bilin_pow_pow hxB _)
+  exact orthogonal_invariant (y' := x ^ (ℓ - 1)) (pow_pred_mul hℓ hxℓ) (isom_pow hxB _)
     (hpow (ℓ - 1))
 
 end Frame

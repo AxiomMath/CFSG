@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614K136Layer
 public import Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -55,29 +56,6 @@ theorem three_dvd_card_SL2 [CharP F 2] [Finite F] : 3 ∣ Nat.card SL(2, F) := b
 @[expose] def upperSL2 : SL(2, F) := mkSL F !![1, 1; 0, 1] (by simp [det_fin_two])
 
 @[expose] def lowerSL2 : SL(2, F) := mkSL F !![1, 0; 1, 1] (by simp [det_fin_two])
-
-theorem SL2_nonabelian : ∃ a b : SL(2, F), a * b ≠ b * a := by
-  refine ⟨upperSL2 F, lowerSL2 F, fun h => ?_⟩
-  have := congrArg (fun A : SL(2, F) => (A : Matrix (Fin 2) (Fin 2) F) 1 1) h
-  simp only [coe_SL_mul, upperSL2, lowerSL2, coe_mkSL] at this
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at this
-
-theorem center_SL2_eq_bot [CharP F 2] : Subgroup.center SL(2, F) = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hA'⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  rw [Fintype.card_fin] at hr
-  have h0 : (r - 1) ^ 2 = 0 := by rw [sub_pow_char, hr, one_pow, sub_self]
-  have hr1 : r = 1 := sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 h0)
-  rw [Subgroup.mem_bot]
-  rw [hr1, map_one] at hA'
-  exact Subtype.ext hA'.symm
-
-theorem isSimpleGroup_SL2 [CharP F 2] (h4 : 4 ≤ Nat.card F) : IsSimpleGroup SL(2, F) := by
-  have := Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4
-  exact ((QuotientGroup.quotientMulEquivOfEq (center_SL2_eq_bot F)).trans
-    QuotientGroup.quotientBot).symm.isSimpleGroup
 
 @[expose] def diagSL2 : Fˣ →* SL(2, F) where
   toFun t := mkSL F !![(t : F), 0; 0, ((t⁻¹ : Fˣ) : F)] (by
@@ -313,7 +291,7 @@ theorem le_pPrimeCore_three_of_sq {X : Type*} [Group X] [Finite X] {U : Subgroup
 theorem card_SL2_dvd_pLayer_A [Finite F] [CharP F 2] (h4 : 4 ≤ Nat.card F) {X : Type*}
     [Group X] [Finite X] (φ : X ≃* parA F) : Nat.card SL(2, F) ∣ Nat.card (CFSG.pLayer X 3) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : IsSimpleGroup SL(2, F) := isSimpleGroup_SL2 F h4
+  have : IsSimpleGroup SL(2, F) := CGT.PushingUpLit.A78.isSimpleGroup_SL2_charTwo F h4
   set Y : Subgroup X := ((cornerA F).comp φ.toMonoidHom).ker with hY
   set U : Subgroup X := ((leviA F).comp φ.toMonoidHom).ker with hU
   have : Y.Normal := MonoidHom.normal_ker _
@@ -349,12 +327,12 @@ theorem card_SL2_dvd_pLayer_A [Finite F] [CharP F 2] (h4 : 4 ≤ Nat.card F) {X 
     apply φ.injective
     rw [map_mul, map_one]
     exact sq_eq_one_of_mem_ker_leviA F (MonoidHom.mem_ker.1 hu)
-  exact card_dvd_card_pLayer 3 Y (SL2_nonabelian F) (three_dvd_card_SL2 F) ψ hψ hker
+  exact card_dvd_card_pLayer 3 Y (SL2_not_comm F) (three_dvd_card_SL2 F) ψ hψ hker
 
 theorem card_SL2_dvd_pLayer_B [Finite F] [CharP F 2] (h4 : 4 ≤ Nat.card F) {X : Type*}
     [Group X] [Finite X] (φ : X ≃* parB F) : Nat.card SL(2, F) ∣ Nat.card (CFSG.pLayer X 3) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : IsSimpleGroup SL(2, F) := isSimpleGroup_SL2 F h4
+  have : IsSimpleGroup SL(2, F) := CGT.PushingUpLit.A78.isSimpleGroup_SL2_charTwo F h4
   set Y : Subgroup X := ((cornerB F).comp φ.toMonoidHom).ker with hY
   set U : Subgroup X := ((leviB F).comp φ.toMonoidHom).ker with hU
   have : Y.Normal := MonoidHom.normal_ker _
@@ -390,6 +368,6 @@ theorem card_SL2_dvd_pLayer_B [Finite F] [CharP F 2] (h4 : 4 ≤ Nat.card F) {X 
     apply φ.injective
     rw [map_mul, map_one]
     exact sq_eq_one_of_mem_ker_leviB F (MonoidHom.mem_ker.1 hu)
-  exact card_dvd_card_pLayer 3 Y (SL2_nonabelian F) (three_dvd_card_SL2 F) ψ hψ hker
+  exact card_dvd_card_pLayer 3 Y (SL2_not_comm F) (three_dvd_card_SL2 F) ψ hψ hker
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614K136

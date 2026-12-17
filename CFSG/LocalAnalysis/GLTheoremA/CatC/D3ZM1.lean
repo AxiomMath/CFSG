@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZB2
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZP6
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZSyl
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 set_option linter.unusedSectionVars false
 

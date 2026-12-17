@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.RankThree.CentralCover.FourGroupWitness
 public import CFSG.RankThree.PGroups.ZJCenterIntersection
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -17,42 +19,6 @@ open CFSG.Assembly.RankThreeEven (localRank)
 open scoped Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_of_map_conj_eq {L : Subgroup G} {g h : G}
-    (heq : L.map (MulAut.conj g).toMonoidHom = L.map (MulAut.conj h).toMonoidHom) :
-    h⁻¹ * g ∈ normalizer (L : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    obtain ⟨y', hy', hyy'⟩ : (MulAut.conj g).toMonoidHom y ∈ L.map (MulAut.conj h).toMonoidHom :=
-      heq ▸ mem_map_of_mem _ hy
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyy'
-    have e : h⁻¹ * g * y * (h⁻¹ * g)⁻¹ = y' := by
-      rw [show y' = h⁻¹ * (h * y' * h⁻¹) * h by group, hyy']
-      group
-    rw [e]
-    exact hy'
-  · intro hy
-    obtain ⟨y', hy', hyy'⟩ : (MulAut.conj h).toMonoidHom (h⁻¹ * g * y * (h⁻¹ * g)⁻¹) ∈
-        L.map (MulAut.conj g).toMonoidHom :=
-      heq ▸ mem_map_of_mem _ hy
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyy'
-    have e : y' = y := by
-      have h2 : g * y' * g⁻¹ = g * y * g⁻¹ := by
-        rw [hyy']
-        group
-      simpa using h2
-    rw [← e]
-    exact hy'
-
-theorem mem_normalizer_of_map_conj_eq_self {L : Subgroup G} {g : G}
-    (heq : L.map (MulAut.conj g).toMonoidHom = L) : g ∈ normalizer (L : Set G) := by
-  have h := mem_normalizer_of_map_conj_eq (L := L) (g := g) (h := 1) (by
-    rw [heq]
-    ext y
-    simp)
-  rwa [inv_one, one_mul] at h
 
 theorem eq_one_of_mem_map_conj {L : Subgroup G}
     (hc : ∀ y ∈ L, y ∈ centralizer (L : Set G) → y = 1) (g : G) :
@@ -87,7 +53,7 @@ theorem card_sup_zpowers_of_le_centralizer {q : ℕ} {W K : Subgroup G}
     rw [mem_bot]
     exact hK y (zpowers_le.2 hvK hy.2) (hWK hy.1)
   refine ⟨?_, PGroups.isMulCommutative_sup_zpowers hWc hvc, fun w hw => ?_⟩
-  · rw [CentralCover.card_sup_eq_mul_of_le_normalizer hle hdisj, Nat.card_zpowers, hv]
+  · rw [inv_card_sup hle hdisj, Nat.card_zpowers, hv]
   · have hw' : w ∈ (W : Set G) * (zpowers v : Set G) := by
       rw [← coe_mul_of_right_le_normalizer_left W _ hle]
       exact hw
@@ -170,10 +136,10 @@ theorem normal_three_core_forces_center_free_component_normalization
   set L₂ := L.map (MulAut.conj (x ^ 2)).toMonoidHom with hL₂def
   have hL₁ : IsComponent L₁ := LocalCores.isComponent_map_mulEquiv _ hL
   have hL₂ : IsComponent L₂ := LocalCores.isComponent_map_mulEquiv _ hL
-  have h01 : L ≠ L₁ := fun h => hxL (mem_normalizer_of_map_conj_eq_self h.symm)
-  have h02 : L ≠ L₂ := fun h => hxL (hsq (mem_normalizer_of_map_conj_eq_self h.symm))
+  have h01 : L ≠ L₁ := fun h => hxL (mem_normalizer_of_map_conj_eq' h.symm)
+  have h02 : L ≠ L₂ := fun h => hxL (hsq (mem_normalizer_of_map_conj_eq' h.symm))
   have h12 : L₁ ≠ L₂ := fun h => hxL (by
-    have h' := mem_normalizer_of_map_conj_eq h.symm
+    have h' := inv_mul_mem_normalizer_of_map_eq h.symm
     rwa [pow_two, inv_mul_cancel_left] at h')
   have c01 : L ≤ centralizer (L₁ : Set G) := commutator_eq_bot_iff_le_centralizer.1
     ((LocalCores.distinct_components_commute hL hL₁).resolve_left h01)

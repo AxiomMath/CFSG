@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.SummaryAux2
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Arith
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -111,7 +113,7 @@ theorem GoodPrime.ne
     · exact key 3 (by rw [hc]; norm_num) dvd_rfl
     · exact key 3 (by rw [hc]; norm_num) dvd_rfl
     · refine NearSolvable.not_three_dvd_suzuki
-        (NearSolvable.two_pow_mod_three (odd_two_mul_add_one n)) ?_
+        (two_pow_mod_three_odd (odd_two_mul_add_one n)) ?_
       rw [← NearSolvable.card_sz n, ← Nat.card_congr e.toEquiv]
       exact hrX
     · exact key 3 (by rw [hc]; norm_num) dvd_rfl
@@ -223,7 +225,7 @@ theorem exists_good_prime
       (by rw [hthe]; exact hL)
   have hg1 : GoodPrime r (MulAut.congr ψ φ₀) := hr.congr ψ
   have hg2 : GoodPrime r φ :=
-    hg1.of_orderOf_eq hNS (by rw [orderOf_congr, hφ₀]) hφ
+    hg1.of_orderOf_eq hNS (by rw [gdf_orderOf_congr, hφ₀]) hφ
   exact d.goodComp hL hφ hC hC₀ hM hg2
 
 end Component

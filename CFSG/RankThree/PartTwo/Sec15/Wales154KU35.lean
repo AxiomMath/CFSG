@@ -8,6 +8,7 @@ import CFSG.GH74.Generic.BProg.B2.PumpupTableOutU3
 import CFSG.Quasithin.Vol2.KGFactAutSylowU35Syl
 import CFSG.Quasithin.Background.F6W16Wreath
 import CFSG.RankThree.PartTwo.Sec16.Item16Res9ProofA10
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -181,7 +182,7 @@ theorem not_fix_seven {Q : Type} [Group Q] [Finite Q] (hQ : StatedClassicalModel
     refine ⟨hGD.conj_mem y hσy n, fun hn => ?_⟩
     have h := hGD.conj_mem y⁻¹ hσy' _ hn
     rwa [show y⁻¹ * (y * n * y⁻¹) * y⁻¹⁻¹ = n by group] at h
-  have hmod := CFSG.RankThree.PartTwo.Sec16.Res9A10.card_modEq_card_inf_centralizer
+  have hmod := card_modEq_inf_centralizer
     (p := 7) (D := Subgroup.zpowers y) (V := N)
     (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hy, pow_one]))
     (Subgroup.zpowers_le.mpr hyN)

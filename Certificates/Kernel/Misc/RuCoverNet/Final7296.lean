@@ -12,6 +12,8 @@ import CFSG.Sporadic.Presentation.RuExactInputs
 import CFSG.LieType.Multipliers.CoverWords
 import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Rudvalis
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -137,8 +139,8 @@ section Main
 theorem phi_base : ∀ c < 2, CFSG.KC.YModel.Sch.Good 14 16240 (CFSG.KD.RuCoverNet7296.V c) := by
   intro c hc
   interval_cases c
-  · exact psi_good hRho (j := 3) (by decide)
-  · exact psi_good hRho (j := 4) (by decide)
+  · exact psi_good KernelCosetJ.RhoRu.check (j := 3) (by decide)
+  · exact psi_good KernelCosetJ.RhoRu.check (j := 4) (by decide)
 
 theorem phi_chain : ∀ j < 22, CFSG.KC.YModel.Sch.Good 14 16240 (CFSG.KD.RuCoverNet7296.V j) ∧
     ∀ i, j = 2 + i → Φ j = CFSG.KC.YModel.Sch.cpermL 14 16240 CFSG.KD.RuCoverNet7296.V
@@ -321,19 +323,9 @@ theorem inEta_of {w : List ℤ} {k : Nat} (hk : k < 80) (hw : lettersOK 2 w = tr
 
 end Tables
 
-theorem blt_t {a b : Nat} (h : a < b) : Nat.blt a b = true := by
-  rw [Nat.blt_eq]
-  exact h
-
-theorem blt_f {a b : Nat} (h : b ≤ a) : Nat.blt a b = false := by
-  cases e : Nat.blt a b
-  · rfl
-  · rw [Nat.blt_eq] at e
-    omega
-
 theorem memW_a (a i : Nat) (ha : a < 6) (hi : i < 6) :
     CFSG.KC.Misc.RuCoverNet.memW (6 * a + i) = jW a ++ fW i ++ invW (jW a) := by
-  have h1 : Nat.blt (6 * a + i) 36 = true := blt_t (by omega)
+  have h1 : Nat.blt (6 * a + i) 36 = true := CFSG.blt_t (by omega)
   have h2 : (6 * a + i) / 6 = a := by omega
   have h3 : (6 * a + i) % 6 = i := by omega
   unfold CFSG.KC.Misc.RuCoverNet.memW
@@ -341,26 +333,21 @@ theorem memW_a (a i : Nat) (ha : a < 6) (hi : i < 6) :
 
 theorem memW_b (a : Nat) (ha : a < 6) :
     CFSG.KC.Misc.RuCoverNet.memW (36 + a) = jW a ++ jW a := by
-  have h1 : Nat.blt (36 + a) 36 = false := blt_f (by omega)
-  have h2 : Nat.blt (36 + a) 42 = true := blt_t (by omega)
+  have h1 : Nat.blt (36 + a) 36 = false := CFSG.blt_f (by omega)
+  have h2 : Nat.blt (36 + a) 42 = true := CFSG.blt_t (by omega)
   have h3 : 36 + a - 36 = a := by omega
   unfold CFSG.KC.Misc.RuCoverNet.memW
   rw [h1, h2, h3]
 
 theorem memW_c (a b : Nat) (ha : a < 6) (hb : b < 6) :
     CFSG.KC.Misc.RuCoverNet.memW (42 + (6 * a + b)) = commW (jW a) (jW b) := by
-  have h1 : Nat.blt (42 + (6 * a + b)) 36 = false := blt_f (by omega)
-  have h2 : Nat.blt (42 + (6 * a + b)) 42 = false := blt_f (by omega)
-  have h3 : Nat.blt (42 + (6 * a + b)) 78 = true := blt_t (by omega)
+  have h1 : Nat.blt (42 + (6 * a + b)) 36 = false := CFSG.blt_f (by omega)
+  have h2 : Nat.blt (42 + (6 * a + b)) 42 = false := CFSG.blt_f (by omega)
+  have h3 : Nat.blt (42 + (6 * a + b)) 78 = true := CFSG.blt_t (by omega)
   have h4 : (42 + (6 * a + b) - 42) / 6 = a := by omega
   have h5 : (42 + (6 * a + b) - 42) % 6 = b := by omega
   unfold CFSG.KC.Misc.RuCoverNet.memW
   rw [h1, h2, h3, h4, h5]
-
-theorem beq_false {s t : Nat} (h : s ≠ t) : Nat.beq s t = false := by
-  cases e : Nat.beq s t
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
 
 section Fam
 
@@ -447,7 +434,7 @@ theorem eta_of {t0 : Array ℕ} (r0 : Rep 16240 t0 (Φ 0)) :
       · subst h0
         rfl
       · have hn := hn7296 c hc
-        rw [beq_false h0] at hn
+        rw [CFSG.nbeqF h0] at hn
         have hne : eqA 16240 (wordA 16240 #[tA, tB] #[invCand 16240 tA, invCand 16240 tB]
             (etaW 6 c)) (idA 16240) = false :=
           Bool.eq_false_iff.2 fun he => evNe (B.2.1 c hc) (L.1 c hc) (by decide) hn
@@ -489,7 +476,7 @@ theorem cos_of : ccCosets 16240 #[tA, tB] #[invCand 16240 tA, invCand 16240 tB] 
       have h1 : (16 * s + t) / 16 = s := by omega
       have h2 : (16 * s + t) % 16 = t := by omega
       have hg := hg7296 (16 * s + t) hk
-      rw [h1, h2, beq_false hst] at hg
+      rw [h1, h2, CFSG.nbeqF hst] at hg
       unfold CFSG.KC.Misc.RuCoverNet.cosU CFSG.KC.Misc.RuCoverNet.cosV at hg
       rw [h1, h2] at hg
       rw [List.any_eq_true]

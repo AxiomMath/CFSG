@@ -297,10 +297,6 @@ theorem eq_smul_one_of_lam {g : Matrix (Fin 24) (Fin 24) ℚ} {c : ℚ}
     _ = N * (c • Λ) := by rw [mul_assoc, hΛg]
     _ = c • 1 := by rw [Matrix.mul_smul, hNΛ]
 
-theorem classOf_of_mem {u : Fin 24 → ℤ} (hu : u ∈ codeLattice C) :
-    classOf u = Submodule.Quotient.mk (⟨u, hu⟩ : codeLatticeSubgroup allOnes_mem_C) := by
-  rw [classOf, dite_eq_left hu]
-
 theorem latVec_mem_minVecs (g : latticeO) {u : Fin 24 → ℤ} (hu : u ∈ minVecs) :
     latVec (mat g) u ∈ minVecs := by
   refine ⟨(latVec_spec g hu.1).1, ?_⟩

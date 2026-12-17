@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.LargeReeAmbientPositiveCentralizer
 public import CFSG.LieType.Chevalley.ChevalleySplitBN
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public noncomputable section
 
@@ -108,7 +109,7 @@ theorem f4_mem_of_commute_rootElts
   have hcover : ∀ i ∈ f4PosList, decide (i = 44 ∨ i = 47) = false → i ∈ f4KillOrder := by
     decide
   refine ⟨c 44, c 47, ?_⟩
-  rw [← list_prod_map_filter_of_eq_one f4PosList (fun i => decide (i = 44 ∨ i = 47)) _
+  rw [← classDescent_prod_map_filter f4PosList (fun i => decide (i = 44 ∨ i = 47)) _
     (fun i hi hne => by rw [h0 i (hcover i hi hne), f4x_zero]),
     show f4PosList.filter (fun i => decide (i = 44 ∨ i = 47)) = [44, 47] by decide]
   simp
@@ -243,7 +244,7 @@ theorem sylow_facts_of_mulEquiv_F4
   have hFcard : Nat.card F = 2 ^ 24 * 197358525 := (Nat.card_congr e.toEquiv).trans hAcard
   have hfac : ∀ n : ℕ, n = 2 ^ 24 * 197358525 → n.factorization 2 = 24 := by
     rintro n rfl
-    rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   set Q₀ : Subgroup A := (posUnipotent .F4 (ZMod 2)).subgroupOf A with hQ₀

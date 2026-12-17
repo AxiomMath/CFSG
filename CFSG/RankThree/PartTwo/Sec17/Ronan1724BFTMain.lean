@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec17.Ronan1724BFTLift
 import CFSG.LocalAnalysis.SectionRank.Sporadic.J2Local
 import CFSG.CharacterTheory.Semidihedral.ElementaryActionTransport
 public import CFSG.Open.LocalVocabulary
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.J2Local
 
 public section
 
@@ -29,7 +30,7 @@ theorem j2NotSectionOfGLFourPrimeToThree_holds :
       MulEquiv.coe_toMonoidHom, MulEquiv.map_eq_one_iff, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff]
   obtain ⟨a, b, c, ha, -, hab, hca, hcb, hcard27, -, -, hc⟩ :=
-    CFSG.SectionRank.J2_sylow3_cubic_witness
+    CertificateChecks.KernelLocalQT.j2_sylow3
   obtain ⟨x, y, g, hx, hzx, hzy, hz1, hg⟩ :=
     Ronan1724BFT.exists_lift_heisenberg_inverting π hπ (by rw [hπker]; exact hN)
       (IsPGroup.of_card hcard27) ha hab hca hcb hc

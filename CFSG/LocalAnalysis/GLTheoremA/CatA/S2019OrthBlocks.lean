@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019SpModels
 public import CFSG.RankThree.PartOne.KC.OrthogonalBlockDet
 public import CFSG.RankThree.PartOne.KC.OrthogonalSelfDualBlock
 import CFSG.RankThree.PartOne.KC.OrthogonalDerivedInLayer
+import CFSG.Mathlib.RingTheory.LocalRing.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic_2
 
 public section
 
@@ -48,7 +50,7 @@ theorem exists_orth_of_modelPair {R : Type*} [CommRing R] {W : Submodule K V} [M
   have hsub : ∀ (g : A) (v : W), (((g : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) (v : V) =
       (((((φ g : Γ) : LinearMap.GeneralLinearGroup R W) : W →ₗ[R] W) - 1) v : V) := by
     intro g v
-    rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, hact,
+    rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, hact,
       LinearMap.sub_apply, one_apply_eq_self, Submodule.coe_sub]
   refine ⟨uA, u'A, Subgroup.commutator_mem_commutator dA.2 τA.2,
     Subgroup.commutator_mem_commutator dA.2 τ'A.2, by rw [hφu]; exact hsq, ?_, m, m.2, ?_, ?_⟩
@@ -103,38 +105,6 @@ section Paired
 variable {K V : Type*} [Field K] [Finite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
   {Q : QuadraticForm K V} {p : ℕ} {x : V ≃ₗ[K] V}
 
-private theorem sq_inv_sub_one_eq_zero' {R : Type*} [Ring R] (u : Rˣ) (hu : ((u : R) - 1) ^ 2 = 0) :
-    (((u⁻¹ : Rˣ) : R) - 1) ^ 2 = 0 := by
-  have hab : (u : R) * ((u⁻¹ : Rˣ) : R) = 1 := u.mul_inv
-  have hba : ((u⁻¹ : Rˣ) : R) * (u : R) = 1 := u.inv_mul
-  have e1 : ((u⁻¹ : Rˣ) : R) - 1 = -(((u : R) - 1) * ((u⁻¹ : Rˣ) : R)) := by
-    rw [sub_mul, hab, one_mul, neg_sub]
-  have e2 : ((u⁻¹ : Rˣ) : R) * ((u : R) - 1) = ((u : R) - 1) * ((u⁻¹ : Rˣ) : R) := by
-    rw [mul_sub, sub_mul, hba, hab, mul_one, one_mul]
-  calc (((u⁻¹ : Rˣ) : R) - 1) ^ 2
-      = ((u : R) - 1) * (((u⁻¹ : Rˣ) : R) * ((u : R) - 1)) * ((u⁻¹ : Rˣ) : R) := by
-        rw [sq, e1, neg_mul_neg, mul_assoc, mul_assoc, mul_assoc]
-    _ = ((u : R) - 1) ^ 2 * (((u⁻¹ : Rˣ) : R) * ((u⁻¹ : Rˣ) : R)) := by
-        rw [e2, sq, mul_assoc, mul_assoc, mul_assoc]
-    _ = 0 := by rw [hu, zero_mul]
-
-private theorem sq_inv_sub_one_eq_zero_gl' {E M : Type*} [CommRing E] [AddCommGroup M] [Module E M]
-    (u : LinearMap.GeneralLinearGroup E M) (hu : ((u : M →ₗ[E] M) - 1) ^ 2 = 0) :
-    (((u⁻¹ : LinearMap.GeneralLinearGroup E M) : M →ₗ[E] M) - 1) ^ 2 = 0 :=
-  sq_inv_sub_one_eq_zero' u hu
-
-omit [Finite K] in
-private theorem eq_zero_of_orbit_others (hx : OddOrderIsometry Q p x) {h : K[X]}
-    (hh : h ∈ primaryFactors x.toLinearMap) {f : V →ₗ[K] V}
-    (h1 : ∀ v ∈ primaryComponent x.toLinearMap h, f v = 0)
-    (h2 : ∀ v ∈ primaryComponent x.toLinearMap (reciprocalPolynomial h), f v = 0)
-    (h3 : ∀ v ∈ othersSpace x.toLinearMap h, f v = 0) : f = 0 := by
-  have hle : orbitSpace x.toLinearMap h ⊔ othersSpace x.toLinearMap h ≤ LinearMap.ker f :=
-    sup_le (sup_le (fun v hv => LinearMap.mem_ker.2 (h1 v hv))
-      (fun v hv => LinearMap.mem_ker.2 (h2 v hv))) (fun v hv => LinearMap.mem_ker.2 (h3 v hv))
-  rw [(hx.isCompl_orbit_others hh).sup_eq_top, top_le_iff, LinearMap.ker_eq_top] at hle
-  exact hle
-
 omit [Finite K] in
 theorem exists_quad_specialBlock_paired (hx : OddOrderIsometry Q p x) {h : K[X]}
     [Fact (Irreducible h)] (hh : h ∈ primaryFactors x.toLinearMap)
@@ -169,7 +139,7 @@ theorem exists_quad_specialBlock_paired (hx : OddOrderIsometry Q p x) {h : K[X]}
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr hiso
   have hcomm : Commute ((uA : V ≃ₗ[K] V) : V →ₗ[K] V) x.toLinearMap :=
     LinearMap.ext fun v => hcx v
-  have hGi := sq_inv_sub_one_eq_zero_gl' (φ uA) hγ
+  have hGi := sq_inv_sub_one_eq_zero_gl (φ uA) hγ
   have hinvact : ∀ v (hv : v ∈ primaryComponent x.toLinearMap h),
       (uA : V ≃ₗ[K] V).symm v = (((((φ uA)⁻¹ : BlockGL x h) :
         Module.End (AdjoinRoot h) (primaryComponent x.toLinearMap h)) ⟨v, hv⟩ :
@@ -189,7 +159,7 @@ theorem exists_quad_specialBlock_paired (hx : OddOrderIsometry Q p x) {h : K[X]}
     have h1 := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hmemO
       ((uA : V ≃ₗ[K] V).symm v) y
     rw [LinearEquiv.apply_symm_apply] at h1
-    rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe,
+    rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap,
       QuadraticMap.polar_sub_right, h1, hinvact v hv, LinearMap.sub_apply, one_apply_eq_self,
       Submodule.coe_sub, QuadraticMap.polar_sub_left]
   have hpres : ∀ y ∈ primaryComponent x.toLinearMap (reciprocalPolynomial h),
@@ -209,7 +179,7 @@ theorem exists_quad_specialBlock_paired (hx : OddOrderIsometry Q p x) {h : K[X]}
   · intro v hv
     have h1 : (uA : V ≃ₗ[K] V) v = v := hoth v hv
     have h0 : (((uA : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) v = 0 := by
-      rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, h1, sub_self]
+      rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, h1, sub_self]
     rw [sq, mul_apply_eq_comp, h0, map_zero]
 
 end Paired
@@ -325,7 +295,7 @@ theorem exists_quad_specialBlock_selfDual (hx : OddOrderIsometry Q p x) (hp2 : O
   · intro v hv
     have h1 : (uA : V ≃ₗ[K] V) v = v := hoth v hv
     have h0 : (((uA : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) v = 0 := by
-      rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, h1, sub_self]
+      rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, h1, sub_self]
     rw [sq, mul_apply_eq_comp, h0, map_zero]
 
 end SelfDual

@@ -9,9 +9,7 @@ public import CFSG.Sporadic.Th.Max3.AllConj
 public import CFSG.Sporadic.Th.Max3.Quotient
 public import CFSG.Sporadic.ThSchreier.AutAssembly
 public import Certificates.Kernel.ThCent.Leaves
-public import Certificates.Certificate10088Base
-public import Certificates.Certificate10089Base
-public import Certificates.Certificate10091Base
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -77,7 +75,7 @@ theorem centralizer_a_eq_M :
       intro x y hxy
       have hxy' : c * x * c⁻¹ = c * y * c⁻¹ := hxy
       simpa using hxy'
-    rw [← hc, ← CFSG.Sporadic.ThSchreier.centralizer_map_conj c a]
+    rw [← hc, ← map_conj_cen c a]
     exact (Subgroup.card_map_of_injective hinj).symm
   have e2 : Nat.card (Subgroup.centralizer ({e (gen 0)} : Set J)) =
       Nat.card (Subgroup.centralizer ({gen 0} : Set P)) := by

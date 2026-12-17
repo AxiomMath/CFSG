@@ -4,8 +4,6 @@ public import CFSG.Quasithin.Background.E1Defs
 public import CFSG.Quasithin.Background.A1bBasic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification
 public import Mathlib.GroupTheory.SpecificGroups.KleinFour
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate43
 
 import CFSG.GroupTheory.InvertedTorusCoset
@@ -40,7 +38,6 @@ public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.Quasithin.Background.A1bGroups
 public import CFSG.Quasithin.Background.Basic
-import CFSG.Foundations
 import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 import CFSG.LocalAnalysis.ComponentClassification.GeneralizedFitting
 import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -60,20 +57,15 @@ import CFSG.LocalAnalysis.SectionRank.SQT
 import CFSG.Quasithin.Background.G11Basic
 import CFSG.Quasithin.EmptyFaithful.E22PGen
 import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.ClassFunction
-import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.TheoremC
 import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
-import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CoprimeActionNontrivialTransfer
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseComponentData
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2S0LeQuotientTorus
-import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character
-import CFSG.Walter.Bender1970.S2
 import CFSG.Walter.Bender1970.S3.Basic
-import CFSG.Walter.PSL2Facts
 import Certificates.Certificate10
 import Certificates.Certificate100
 import Certificates.Certificate101
@@ -100,6 +92,20 @@ import Certificates.Certificate96
 import Certificates.Certificate97
 import Certificates.Certificate98
 import Certificates.Certificate99
+import CFSG.Foundations.Catalog
+import CFSG.Walter.Bender1970.S2.AutEven
+import CFSG.Walter.Bender1970.S2.AutJR
+import CFSG.Walter.Bender1970.S2.AutOdd
+import CFSG.Walter.Bender1970.S2.Generation
+import CFSG.Walter.Bender1970.S2.Involutions
+import CFSG.Walter.Bender1970.S2.OddCentralizerSubgroup
+import CFSG.Walter.Bender1970.S2.TwoSubgroup
+import CFSG.Walter.PSL2Facts.FieldAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -107,7 +113,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.E1 CFSG.Quasithin.E22L2 CFSG.GorensteinWalter
 open scoped Pointwise commutatorElement
-open CFSG.CGT.PushingUpLit.SolKAb (forall_mul_comm_of_isCyclic)
 
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [Finite K]
 
@@ -125,7 +130,7 @@ private theorem exists_isKleinFour_mem_notMem_zpowers {G : Type*} [Group G]
     rw [Nat.card_zpowers, hz2, hB4] at hcard
     omega
   obtain ⟨b, hbB, hbz⟩ := hbexists
-  exact ⟨b, hbB, hbz, CFSG.ComponentClassification.FooteLit.sq_eq_one_of_isKleinFour hB hbB,
+  exact ⟨b, hbB, hbz, kleinFour_sq hB hbB,
     fun h => hbz (h.symm ▸ Subgroup.one_mem _)⟩
 
 omit [Fact (Nat.Prime p)] in
@@ -142,7 +147,7 @@ private theorem torus_le_genEi
     U ≤ S ⊔ (⨆ I ∈ {I : Subgroup (PSL2 K) |
       IsE 1 ⊤ S B I ∧ EOne ↥I (B.subgroupOf I)}, I) := by
   have hSD : S ≤ Subgroup.centralizer ({z} : Set (PSL2 K)) := hSylD.le
-  have hUcomm : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x := forall_mul_comm_of_isCyclic hUc
+  have hUcomm : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x := comm_of_isCyclic_subgroup hUc
   have hsup : ((⨆ r ∈ (Nat.card ↥U).primeFactors,
       ((default : Sylow r ↥U) : Subgroup ↥U)) : Subgroup ↥U).map U.subtype = U := by
     rw [Sylow.iSup_sylow_eq_top (G := ↥U), ← MonoidHom.range_eq_map, Subgroup.range_subtype]
@@ -182,7 +187,7 @@ private theorem torus_le_genEi
     have hbInvP : ∀ x ∈ P, b * x * b⁻¹ = x⁻¹ := fun x hx => hbInv x (hPU hx)
     have hcomm_b : ⁅P, Subgroup.zpowers b⁆ = P :=
       CFSG.Walter.commutator_zpowers_eq_self_of_conj_eq_inv hbN hbInvP hPodd
-    have hcomm_le : ⁅P, B⁆ ≤ P := E1.commutator_le_of_le_normalizer hBN
+    have hcomm_le : ⁅P, B⁆ ≤ P := comm_le_of_le_normalizer hBN
     have hcomm_ge : P ≤ ⁅P, B⁆ :=
       hcomm_b.ge.trans (Subgroup.commutator_mono_right (Subgroup.zpowers_le.mpr hbB))
     have hcomm : ⁅P, B⁆ = P := le_antisymm hcomm_le hcomm_ge
@@ -225,7 +230,7 @@ private theorem exists_inverting_mem_of_isKleinFour
     CFSG.Quasithin.Vol2.Ch11.SecU1.L3I.eq_mul_of_mem_sup_zpowers hww hwinv hbUsup hbU
   refine ⟨b, hbB, hbU, u, huU, hb_eq, ?_⟩
   exact CFSG.Quasithin.Vol2.Ch11.SecU1.L3I.inverts_of_mem_sup_zpowers
-    (forall_mul_comm_of_isCyclic hUc) hww hwinv hbUsup hbU
+    (comm_of_isCyclic_subgroup hUc) hww hwinv hbUsup hbU
 
 omit [Fact (Nat.Prime p)] in
 private theorem centralizer_le_genEi
@@ -260,7 +265,7 @@ private theorem centralizer_le_genEi
     fun P hPU => by
       rw [hC]
       exact CFSG.GroupTheory.sup_zpowers_le_normalizer_of_inverting
-        (forall_mul_comm_of_isCyclic hUc) hww hwinv hPU
+        (comm_of_isCyclic_subgroup hUc) hww hwinv hPU
   have hUC : U ≤ Subgroup.centralizer ({z} : Set (PSL2 K)) := by
     rw [hC]
     exact le_sup_left
@@ -357,7 +362,7 @@ private theorem exists_inverting_of_centralizer_torus
     CFSG.Quasithin.Vol2.Ch11.SecU1.L3I.eq_mul_of_mem_sup_zpowers hwbw hwbInv hzUbsup hzUb
   exact ⟨v, hvUb, hz_eq,
     CFSG.Quasithin.Vol2.Ch11.SecU1.L3I.inverts_of_mem_sup_zpowers
-      (forall_mul_comm_of_isCyclic hUbc) hwbw hwbInv hzUbsup hzUb⟩
+      (comm_of_isCyclic_subgroup hUbc) hwbw hwbInv hzUbsup hzUb⟩
 
 private theorem isKleinFour_le_normalizer_of_inverting
     {B Ub : Subgroup (PSL2 K)} {b z : PSL2 K} (hB4 : Nat.card ↥B = 4)
@@ -368,7 +373,7 @@ private theorem isKleinFour_le_normalizer_of_inverting
     B ≤ Subgroup.normalizer (Ub : Set (PSL2 K)) := by
   have hzN : z ∈ Subgroup.normalizer (Ub : Set (PSL2 K)) :=
     (CFSG.GroupTheory.sup_zpowers_le_normalizer_of_inverting
-      (forall_mul_comm_of_isCyclic hUbc) (by simpa [pow_two] using hz2) hzInvUb le_rfl)
+      (comm_of_isCyclic_subgroup hUbc) (by simpa [pow_two] using hz2) hzInvUb le_rfl)
       (Subgroup.mem_sup_right (Subgroup.mem_zpowers z))
   have hbN : b ∈ Subgroup.normalizer (Ub : Set (PSL2 K)) :=
     Subgroup.centralizer_le_normalizer (Ub : Set (PSL2 K))
@@ -420,7 +425,7 @@ private theorem exists_member_not_le_centralizer_card_four
     exact hxC.symm
   have hzb_z : z ∉ Subgroup.zpowers b := by
     intro hzpb
-    rcases e22pl2pgl_mem_zpowers_involution (by simpa [pow_two] using hb2) hzpb with h | h
+    rcases mem_zpowers_involution (by simpa [pow_two] using hb2) hzpb with h | h
     · exact hzI.1 h
     · exact hbz (h ▸ Subgroup.mem_zpowers z)
   have hBN : B ≤ Subgroup.normalizer (Ub : Set (PSL2 K)) :=
@@ -436,7 +441,7 @@ private theorem exists_member_not_le_centralizer_card_four
   have hUbτsolv : Group.IsSolvable ↥(Ub ⊔ tauOf ⊤ S B) :=
     CFSG.GroupTheory.isSolvable_sup_of_isPGroup_of_le_normalizer
       (Group.isSolvable_of_comm fun x y => Subtype.ext
-        (forall_mul_comm_of_isCyclic hUbc x x.2 y y.2))
+        (comm_of_isCyclic_subgroup hUbc x x.2 y y.2))
       (hS.isPGroup.to_le (E1.tauOf_le ⊤ S B)) hτUb
   have : Group.IsSolvable ↥(Ub ⊔ tauOf ⊤ S B) := hUbτsolv
   have hP₀le : P₀ ⊔ tauOf ⊤ S B ≤ Ub ⊔ tauOf ⊤ S B :=
@@ -460,7 +465,7 @@ private theorem pCoreOf_top_eq_bot_of_psl2 (hK : Nat.card K = p) (hp : 11 ≤ p)
   have hpc : CFSG.pCore 2 (PSL2 K) = ⊥ :=
     CFSG.CGT.PushingUpLit.SolKAb.pCore_two_eq_bot_of_simple_of_nonabelian
       CFSG.ABGLocalTools.psl2_exists_not_commute
-  rw [CFSG.Quasithin.E1.pCoreOf_top_eq 2 (PSL2 K)]
+  rw [B6.pCoreOf_top 2 (PSL2 K)]
   exact hpc
 
 private theorem exists_dihedral_sylow_data (hodd : IsOddPrimePower (Nat.card K))
@@ -496,7 +501,7 @@ theorem psl2_prime_sup_isE_one_and_eOne_eq_top
       ((Fact.out : p.Prime).odd_of_ne_two hp2) (by norm_num : 0 < 1)
   have hB4 : Nat.card ↥B = 4 := IsKleinFour.card_four
   have hBab : IsElemAbelian 2 B := ⟨IsKleinFour.isMulCommutative,
-    fun _ hx => CFSG.ComponentClassification.FooteLit.sq_eq_one_of_isKleinFour hB hx⟩
+    fun _ hx => kleinFour_sq hB hx⟩
   have hO2 : pCoreOf 2 (⊤ : Subgroup (PSL2 K)) = ⊥ := pCoreOf_top_eq_bot_of_psl2 hK hp
   obtain ⟨m, e, hm1⟩ := exists_dihedral_sylow_data hodd hS
   have finish : ∀ {z : PSL2 K} {I : Subgroup (PSL2 K)}, orderOf z = 2 →

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -14,45 +16,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 section Central
 
 variable {G : Type*} [Group G] {u v z : G}
-
-theorem mul_mul_central (hzc : ∀ w : G, z * w = w * z) (a b : G) : a * (z * b) = z * (a * b) := by
-  rw [← mul_assoc, ← hzc a, mul_assoc]
-
-theorem mul_pow_comm_central (hzc : ∀ w : G, z * w = w * z) (huv : u * v = z * (v * u)) (k : ℕ) :
-    u * v ^ k = z ^ k * (v ^ k * u) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    calc u * v ^ (k + 1) = (u * v ^ k) * v := by rw [pow_succ, mul_assoc]
-      _ = z ^ k * (v ^ k * u) * v := by rw [ih]
-      _ = z ^ k * (v ^ k * (u * v)) := by simp only [mul_assoc]
-      _ = z ^ k * (v ^ k * (z * (v * u))) := by rw [huv]
-      _ = z ^ k * (z * (v ^ k * (v * u))) := by rw [mul_mul_central hzc]
-      _ = z ^ (k + 1) * (v ^ (k + 1) * u) := by
-        rw [pow_succ, pow_succ]
-        simp only [mul_assoc]
-
-theorem mul_pow_central (hzc : ∀ w : G, z * w = w * z) (huv : u * v = z * (v * u)) (n : ℕ) :
-    (u * v) ^ n = z⁻¹ ^ n.choose 2 * (u ^ n * v ^ n) := by
-  have hcz : ∀ w : G, Commute z w := fun w => hzc w
-  have hpow : ∀ (m : ℕ) (w : G), z⁻¹ ^ m * w = w * z⁻¹ ^ m := fun m w =>
-    ((hcz w).inv_left.pow_left m).eq
-  have hv : ∀ k : ℕ, v ^ k * u = z⁻¹ ^ k * (u * v ^ k) := fun k => by
-    have h := mul_pow_comm_central hzc huv k
-    rw [inv_pow]
-    exact eq_inv_mul_iff_mul_eq.mpr h.symm
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    calc (u * v) ^ (n + 1) = (u * v) ^ n * (u * v) := pow_succ _ _
-      _ = z⁻¹ ^ n.choose 2 * (u ^ n * v ^ n) * (u * v) := by rw [ih]
-      _ = z⁻¹ ^ n.choose 2 * (u ^ n * (v ^ n * u) * v) := by simp only [mul_assoc]
-      _ = z⁻¹ ^ n.choose 2 * (u ^ n * (z⁻¹ ^ n * (u * v ^ n)) * v) := by rw [hv n]
-      _ = z⁻¹ ^ n.choose 2 * (z⁻¹ ^ n * (u ^ n * (u * v ^ n)) * v) := by
-        rw [mul_mul_central (hpow n)]
-      _ = z⁻¹ ^ (n + 1).choose 2 * (u ^ (n + 1) * v ^ (n + 1)) := by
-        rw [Nat.choose_succ_succ', Nat.choose_one_right, add_comm n, pow_add]
-        simp only [mul_assoc, pow_succ]
 
 theorem mul_pow_three_of_commutator_central (hz : u * v * u⁻¹ * v⁻¹ = z)
     (hzc : ∀ w : G, z * w = w * z) (hz3 : z ^ 3 = 1) : (u * v) ^ 3 = u ^ 3 * v ^ 3 := by
@@ -79,7 +42,7 @@ theorem exists_conj_of_card_nine {L : Type} [Group L] [Finite L] {m : ℕ} (hLm 
     have := Nat.card_pos (α := L)
     omega
   have hf : (Nat.card L).factorization 3 = 2 := by
-    rw [hLm, Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply,
+    rw [hLm, Nat.factorization_mul (by norm_num) hm0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hm3, add_zero,
       show (9 : ℕ) = 3 ^ 2 by norm_num, Nat.Prime.factorization_pow Nat.prime_three]
     simp
@@ -93,14 +56,6 @@ theorem exists_conj_of_card_nine {L : Type} [Group L] [Finite L] {m : ℕ} (hLm 
   rw [← h1, Subgroup.mem_smul_pointwise_iff_exists, Subgroup.mem_map]
   simp [MulAut.conj_apply]
 
-theorem mem_map_conj_iff {G : Type*} [Group G] (P : Subgroup G) (g x : G) :
-    x ∈ P.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ P := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h
-    exact ⟨g⁻¹ * x * g, h, by simp [MulAut.conj_apply, mul_assoc]⟩
-
 theorem HatData.irr_all {L : Type} [Group L] [Finite L] (hL : HatData L) {P : Subgroup L}
     (hP : Nat.card P = 9) : CFSG.Open.IsElemAbelian 3 P ∧
       ∃ n ∈ Subgroup.normalizer (P : Set L), ∀ Λ : Subgroup L, Λ ≤ P → Nat.card Λ = 3 →
@@ -112,7 +67,7 @@ theorem HatData.irr_all {L : Type} [Group L] [Finite L] (hL : HatData L) {P : Su
   refine ⟨CFSG.SectionRank.isElemAbelian_map hP₀el _, g * n₀ * g⁻¹, ?_, ?_⟩
   · rw [Subgroup.mem_normalizer_iff] at hn₀ ⊢
     intro x
-    rw [mem_map_conj_iff, mem_map_conj_iff]
+    rw [ffTorus_mem_map_conj_iff, ffTorus_mem_map_conj_iff]
     have h1 : g⁻¹ * (g * n₀ * g⁻¹ * x * (g * n₀ * g⁻¹)⁻¹) * g = n₀ * (g⁻¹ * x * g) * n₀⁻¹ := by
       group
     rw [h1]
@@ -120,7 +75,7 @@ theorem HatData.irr_all {L : Type} [Group L] [Finite L] (hL : HatData L) {P : Su
   · intro Λ hΛP hΛ heq
     have hΛ' : Λ.map (MulAut.conj g⁻¹).toMonoidHom ≤ P₀ := by
       rintro _ ⟨y, hy, rfl⟩
-      have := (mem_map_conj_iff P₀ g y).1 (hΛP hy)
+      have := (ffTorus_mem_map_conj_iff P₀ g y).1 (hΛP hy)
       simpa [MulAut.conj_apply] using this
     have hc' : Nat.card (Λ.map (MulAut.conj g⁻¹).toMonoidHom) = 3 := by
       rw [Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, hΛ]
@@ -175,7 +130,7 @@ theorem no_order_nine {S : Type} [Group S] [Finite S] (hZ : Nat.card (Subgroup.c
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup Z, hLm, hZ]
     ring
   have hfS : (Nat.card S).factorization 3 = 3 := by
-    rw [hS, Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply,
+    rw [hS, Nat.factorization_mul (by norm_num) hm0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hm3, add_zero,
       show (27 : ℕ) = 3 ^ 3 by norm_num, Nat.Prime.factorization_pow Nat.prime_three]
     simp

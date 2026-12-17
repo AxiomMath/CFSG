@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ZStar.PrincipalRegularPower
 public import CFSG.LocalAnalysis.ZStar.TransferReduction
+import CFSG.Shared.Mathlib.GroupTheory.Index_6
 
 public section
 

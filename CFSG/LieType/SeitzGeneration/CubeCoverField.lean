@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.CubeCoverE6All24
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -136,7 +137,7 @@ theorem seitzHyperGamma_eq_top_of_cover_overgroups {K S : Type*} [Group K] [Grou
     have h2 := congrArg (Subgroup.comap π) hMtop
     rw [Subgroup.comap_map_eq, hπker, Subgroup.comap_top] at h2
     exact h2
-  exact eq_top_of_sup_center_eq_top hperf hsup
+  exact eq_top_of_sup_center hperf hsup
 
 theorem exists_overgroupData_of_conj_coprime {S : Type*} [Group S] {D E : Subgroup (MulAut S)}
     [D.Normal] {x y ψ : MulAut S} (hψ : ψ * x * ψ⁻¹ = y) {J : Subgroup S}

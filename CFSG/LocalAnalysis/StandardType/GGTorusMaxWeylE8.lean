@@ -8,17 +8,8 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.E78Sylow
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
-public import CFSG.ClassicalGroups
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointActionModels
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusBorelModel
@@ -29,11 +20,17 @@ public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
 public import TauCeti.LinearAlgebra.QuadraticForm.Prod
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
 
 public section
 
@@ -163,16 +160,12 @@ theorem tmW8_rangeRestrict_bijective :
   rw [Fintype.bijective_iff_surjective_and_card]
   refine ⟨tmW8_hom.rangeRestrict_surjective, ?_⟩
   rw [Fintype.card_eq_nat_card, Fintype.card_eq_nat_card, tmW8_range_eq,
-    CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.card_weylGroup_E8', card_wE8]
+    NoOffExc.card_weyl_E8, card_wE8]
 
 @[expose] noncomputable def tmW8_equiv :
     WeylGroup Tag.E8 ≃* wE8 :=
   (MulEquiv.ofBijective tmW8_hom.rangeRestrict tmW8_rangeRestrict_bijective).trans
     (MulEquiv.subgroupCongr tmW8_range_eq)
-
-theorem tmW8_map_commutator_subtype {G : Type*} [Group G] (H : Subgroup G) :
-    (commutator ↥H).map H.subtype = ⁅H, H⁆ := by
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 theorem tmW8_map_commutator :
     (commutator (WeylGroup Tag.E8)).map tmW8_equiv.toMonoidHom = commutator ↥wE8 := by
@@ -186,7 +179,7 @@ theorem tmW8_map_commutator :
     ((MulEquiv.subgroupCongr tmW8_map_commutator).trans
       ((Subgroup.equivMapOfInjective (commutator ↥wE8) wE8.subtype
           wE8.subtype_injective).trans
-        ((MulEquiv.subgroupCongr (tmW8_map_commutator_subtype wE8)).trans
+        ((MulEquiv.subgroupCongr (Subgroup.map_subtype_commutator wE8)).trans
           (MulEquiv.subgroupCongr commutator_wE8))))
 
 theorem tmW8_card_commutator :
@@ -208,7 +201,7 @@ theorem tmW8_card_le_of_ker_le {P : Type*} [Group P] [Finite P] {Z : Subgroup P}
 theorem tmW8_ker_sup_eq_top {P : Type*} [Group P] {Z : Subgroup P} [Z.Normal]
     [IsSimpleGroup (P ⧸ Z)] {M : Type*} [Group M] (f : P →* M) (hk : ¬ f.ker ≤ Z) :
     f.ker ⊔ Z = ⊤ := by
-  obtain ⟨x, hxker, hxZ⟩ := IsConcreteLE.not_le_iff_exists.mp hk
+  obtain ⟨x, hxker, hxZ⟩ := not_le_iff_exists_mem_notMem.mp hk
   have : (f.ker.map (QuotientGroup.mk' Z)).Normal :=
     Subgroup.Normal.map inferInstance _ (QuotientGroup.mk'_surjective _)
   have htop : f.ker.map (QuotientGroup.mk' Z) = ⊤ := by

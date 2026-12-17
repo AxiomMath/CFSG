@@ -10,6 +10,8 @@ public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFourPresentation
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -19,26 +21,6 @@ open CFSG.Open CFSG.Quasithin CFSG.SectionRank
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem cjSub_eq_of_mem_normalizer {H : Type*} [Group H] {g : H} {A : Subgroup H}
-    (hg : g ∈ Subgroup.normalizer (A : Set H)) : cjSub g A = A := by
-  refine le_antisymm (cjSub_le hg le_rfl) ?_
-  calc A = cjSub g (cjSub g⁻¹ A) := (cjSub_cjSub_inv g A).symm
-    _ ≤ cjSub g A := cjSub_mono (cjSub_le (inv_mem hg) le_rfl)
-
-omit [Finite G] in
-theorem mem_normalizer_of_cjSub_eq {H : Type*} [Group H] {g : H} {A : Subgroup H}
-    (h : cjSub g A = A) : g ∈ Subgroup.normalizer (A : Set H) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h, mem_cjSub]
-    simpa [mul_assoc] using hx
-  · intro hx
-    rw [← h, mem_cjSub] at hx
-    simpa [mul_assoc] using hx
 
 omit [Finite G] in
 theorem commutator_eq_of_autI_eq {V : Subgroup G} (hV : IsElemAbelian 2 V) {A B : Subgroup G}
@@ -101,7 +83,7 @@ theorem le_normalizer_blockU_of_alt7 (hB42 : L238.AltBlockStatementJCat (G := G)
     hnotKC (hKLJ.trans h)
   have S' : Setting X T X L := ⟨hX, hT, le_rfl, hT.1, hL⟩
   have hc : Subgroup.center ↥(autI hV L) = ⊥ :=
-    center_eq_bot_of_mulEquiv eL (alternatingGroup.center_eq_bot (by simp))
+    GorensteinWalter.center_eq_bot_of_mulEquiv eL (alternatingGroup.center_eq_bot (by simp))
   have hXL : X ≤ Subgroup.normalizer (L : Set G) := by
     rcases hB42 X T L hX hSQ hT hL hULV hJN hnotLJ ⟨7, hm, by norm_num, hLalt⟩ with hchi | hexc
     · rcases hchi.2 with ⟨e, he, hlin⟩ | ⟨m', -, hm3, hAlt⟩
@@ -130,7 +112,7 @@ theorem le_normalizer_blockU_of_alt7 (hB42 : L238.AltBlockStatementJCat (G := G)
   intro n hn
   have hnX : n ∈ X := hNX hn
   have hnV : n ∈ Subgroup.normalizer (VZ T X : Set G) := hXV hnX
-  have hnL : cjSub n L = L := cjSub_eq_of_mem_normalizer (hXL hnX)
+  have hnL : cjSub n L = L := B2F.cjSub_eq_of_mem_normalizer (hXL hnX)
   have hnT : n ∈ Subgroup.normalizer (T : Set G) := hNT hn
   set B := autI hV (cjSub n K) with hBdef
   have hBmap : (autI hV K).map (MulAut.conj (convI hV ⟨n, hnV⟩)).toMonoidHom = B :=
@@ -144,13 +126,13 @@ theorem le_normalizer_blockU_of_alt7 (hB42 : L238.AltBlockStatementJCat (G := G)
   have hDA : autI hV T ⊓ autI hV L ≤ Subgroup.normalizer (autI hV K : Set _) := by
     intro d hd
     obtain ⟨t, htT, rfl⟩ := (mem_autI hV).1 hd.1
-    apply mem_normalizer_of_cjSub_eq
+    apply F6.GoldAmLab7.mem_normalizer_of_cjSub_eq
     show (autI hV K).map (MulAut.conj (convI hV t)).toMonoidHom = autI hV K
-    rw [autI_cjSub hV t.2 K, cjSub_eq_of_mem_normalizer (hTK htT)]
+    rw [autI_cjSub hV t.2 K, B2F.cjSub_eq_of_mem_normalizer (hTK htT)]
   have hDB : autI hV T ⊓ autI hV L ≤ Subgroup.normalizer (B : Set _) := by
     intro d hd
     obtain ⟨t, htT, rfl⟩ := (mem_autI hV).1 hd.1
-    apply mem_normalizer_of_cjSub_eq
+    apply F6.GoldAmLab7.mem_normalizer_of_cjSub_eq
     show (autI hV (cjSub n K)).map (MulAut.conj (convI hV t)).toMonoidHom = autI hV (cjSub n K)
     rw [autI_cjSub hV t.2 (cjSub n K)]
     have hs : n⁻¹ * (t : G) * n ∈ T := by
@@ -162,18 +144,18 @@ theorem le_normalizer_blockU_of_alt7 (hB42 : L238.AltBlockStatementJCat (G := G)
       have e : (n⁻¹ * (t : G) * n)⁻¹ * (n⁻¹ * x * n) * (n⁻¹ * (t : G) * n) =
           n⁻¹ * ((t : G)⁻¹ * x * (t : G)) * n := by group
       rw [e]
-    rw [e1, cjSub_eq_of_mem_normalizer (hTK hs)]
+    rw [e1, B2F.cjSub_eq_of_mem_normalizer (hTK hs)]
   have key : autI hV K = B :=
     CFSG.Quasithin.C58NS.Emb.eq_of_normalized_of_equiv eL hAL hBL eK eB hsyl hDA hDB
   have hKV : K ≤ Subgroup.normalizer (VZ T X : Set G) := S.hKN
   have hKnV : cjSub n K ≤ Subgroup.normalizer (VZ T X : Set G) :=
     cjSub_le (Subgroup.le_normalizer hnV) hKV
   have hcomm := commutator_eq_of_autI_eq hV hKV hKnV key
-  apply mem_normalizer_of_cjSub_eq
+  apply F6.GoldAmLab7.mem_normalizer_of_cjSub_eq
   rw [hU]
   have e2 : cjSub n ⁅VZ T X, K⁆ = ⁅cjSub n (VZ T X), cjSub n K⁆ := by
     unfold cjSub
     rw [Subgroup.map_commutator]
-  rw [e2, cjSub_eq_of_mem_normalizer hnV, ← hcomm]
+  rw [e2, B2F.cjSub_eq_of_mem_normalizer hnV, ← hcomm]
 
 end CFSG.QuasithinUnique.L246C127.Emb

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryTorus
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyUModel
 public import CFSG.LocalAnalysis.StandardType.GGTableBNoncyclic
 public import CFSG.LocalAnalysis.StandardType.GGNbrReflGenNonSplitClassical
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -21,7 +22,7 @@ theorem ggURow_recipe_permFrame
       Q R I F ∧ ∃ r, GGTorusLift p r R ∧ GGTorusPermFrameW p r R I := by
   obtain ⟨K, _, _, hK, hQ⟩ := hQ
   refine ⟨K, inferInstance, inferInstance, hK, hQ, ?_⟩
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have := (TableBU.unitaryFieldData_of_card hK hn).charP
   have hdq : (d, 2 ^ n) ≠ (3, 2) := by
     rintro h
@@ -47,14 +48,14 @@ theorem ggURow_labelAll_frame
   · subst ht
     subst hl
     exact ggURow_recipe_permFrame hp hpq hlab.1 (by norm_num)
-      (nbrC_not_dvd_four hp (TableBU.ne_two_of_dvd_two_pow_add_one hlab.1 hpq)) hQ
+      (SectionRank.QTK.not_dvd_four_of_odd_prime hp (ne_two_of_dvd_two_pow_add_one hlab.1 hpq)) hQ
 
 theorem ggURow_labelAllGuard_frame
     {p : ℕ} (hp : p.Prime) {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
     (h : GGTBRowR5U p lab) :
     LargeEvenLabelAll lab (LargeEvenSimpleGuard fun R _ I _ =>
       ∃ r, GGTorusLift p r R ∧ GGTorusPermFrameW p r R I) :=
-  nbrC_labelAll_guard (ggURow_labelAll_frame hp hlab h)
+  tm_labelAll_guard (ggURow_labelAll_frame hp hlab h)
 
 end CFSG.StandardType
 

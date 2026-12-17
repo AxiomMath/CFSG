@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFamSLRecogDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.RecogD
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.RecogE
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialPoly
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.OuterField

@@ -2,10 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeTenCase234
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeTenSmallCards
-public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeTenA7CertificateFacts
 public import CFSG.RankThree.PartTwo.KFacts.KS14MathieuAutCore
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2A7_Struct
 public import TauCeti.GroupTheory.QuotientGroup.MulAut
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C123SylowA7
 
 public section
 
@@ -46,7 +47,7 @@ theorem characteristic_of_normal_card_two_of_iso {X : Type} [Group X] [Finite X]
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hMq2
       have hquot : Nat.card (X ⧸ N) = 2520 := by
-        rw [Nat.card_congr e.toEquiv, natCard_alternatingGroup_fin_seven]
+        rw [Nat.card_congr e.toEquiv, card_alt7]
       have h3 : 3 ∣ 2 ^ k := by
         rw [← hk, Subgroup.card_top, hquot]
         norm_num
@@ -146,7 +147,7 @@ theorem dvd_card_of_threeTenCase2SmallType {X : Type} [Group X] [Finite X]
   have : Fact d.Prime := ⟨hd⟩
   have hdodd : Odd d := hd.odd_of_ne_two hd2
   have hAutA7 : Nat.card (MulAut (alternatingGroup (Fin 7))) = 5040 :=
-    CFSG.RankThree.PartTwo.KFacts.KS14.card_mulAut_alternatingGroup_seven
+    EvenSporadicStandard.HSStd.InvCent.Harada.card_mulAut_alt_seven
   have hdvdA7 : d ∣ Nat.card (MulAut (alternatingGroup (Fin 7))) := by
     by_contra hnot
     obtain ⟨α, hαd⟩ := exists_prime_orderOf_dvd_card' d hdvd
@@ -464,7 +465,7 @@ theorem card_normalizer_sylow_seven {X : Type} [Group X] [Finite X]
       (P.map (e.toMonoidHom.comp (QuotientGroup.mk' N))) = 7 := by
     rw [card_map_quotient_of_coprime hcopPN e, hPcard]
   rw [card_normalizer_eq_two_mul_normalizer_image hNcard hNcenter e P hcop,
-    a7_normalizer_card_seven _ hmapcard]
+    CFSG.QuasithinUnique.L246.C123.normalizer_card_of_card_seven _ hmapcard]
 
 
 theorem dvd_card_normalizer_of_card_nine (Q : Subgroup (alternatingGroup (Fin 7)))
@@ -475,7 +476,7 @@ theorem dvd_card_normalizer_of_card_nine (Q : Subgroup (alternatingGroup (Fin 7)
     rw [CFSG.QuasithinUnique.L246.C123.card_A7,
       show (2520 : ℕ) = 3 ^ 2 * 280 by norm_num,
       Nat.factorization_mul (by norm_num) (by norm_num),
-      Nat.Prime.factorization_pow Nat.prime_three, Finsupp.add_apply,
+      Nat.Prime.factorization_pow Nat.prime_three, add_apply,
       Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   have hPcard : Nat.card eNineA =
@@ -537,7 +538,7 @@ theorem dvd_card_normalizer_sylow_three {X : Type} [Group X] [Finite X]
   have hfac3 : (5040 : ℕ).factorization 3 = 2 := by
     rw [show (5040 : ℕ) = 3 ^ 2 * 560 by norm_num,
       Nat.factorization_mul (by norm_num) (by norm_num),
-      Nat.Prime.factorization_pow Nat.prime_three, Finsupp.add_apply,
+      Nat.Prime.factorization_pow Nat.prime_three, add_apply,
       Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   have hEcard : Nat.card E = 9 := by

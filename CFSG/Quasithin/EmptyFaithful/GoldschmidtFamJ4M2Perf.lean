@@ -4,25 +4,14 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2Hat
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4Red
 import CFSG.Quasithin.Background.A3Structure312Quotient
 import CFSG.Monster.B.Short.Extraspecial
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
 namespace CFSG.Quasithin.J4M2
 
 open scoped commutatorElement
-
-theorem commutator_eq_top_of_commutator_eq_self {G : Type*} [Group G] {B : Subgroup G}
-    (h : ⁅B, B⁆ = B) : commutator ↥B = ⊤ := by
-  refine Subgroup.map_injective B.subtype_injective ?_
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype, h]
-
-theorem commutator_quotient_eq_top {X : Type*} [Group X] (V : Subgroup X) [V.Normal]
-    (h : commutator X = ⊤) : commutator (X ⧸ V) = ⊤ := by
-  have hsurj : Function.Surjective (QuotientGroup.mk' V) := QuotientGroup.mk'_surjective V
-  have h1 : ⁅(⊤ : Subgroup (X ⧸ V)), ⊤⁆ =
-      Subgroup.map (QuotientGroup.mk' V) ⁅(⊤ : Subgroup X), ⊤⁆ := by
-    rw [Subgroup.map_commutator, Subgroup.map_top_of_surjective _ hsurj]
-  rw [commutator_def, h1, ← commutator_def, h, Subgroup.map_top_of_surjective _ hsurj]
 
 theorem isHat_quotient_of_surjective {X A S : Type} [Group X] [Finite X] [Group A] [Group S]
     (ψ : X →* A) (hψ : Function.Surjective ψ) (V : Subgroup X) [V.Normal] (hVψ : V ≤ ψ.ker)
@@ -47,7 +36,7 @@ theorem isHat_quotient_of_surjective {X A S : Type} [Group X] [Finite X] [Group 
     calc Nat.card A * Nat.card V * Nat.card ψ'.ker = Nat.card X := by rw [h3, h2]; ring
       _ = Nat.card A * (3 * Nat.card V) := by rw [h1, hcard]
       _ = Nat.card A * Nat.card V * 3 := by ring
-  exact isHat_of_quotient_of_normal_order_three (commutator_quotient_eq_top V hperf) ψ'.ker hW
+  exact isHat_of_quotient_of_normal_order_three (bridge_commutator_quot_eq_top V hperf) ψ'.ker hW
     ((QuotientGroup.quotientKerEquivOfSurjective ψ' hψ').trans e) hS hnab
 
 theorem eq_of_mem_cComp_of_map {G S : Type*} [Group G] [Finite G] [Group S] [Finite S]
@@ -124,7 +113,7 @@ theorem isExt_extraspecial_hat_of_surjective {G A S' : Type} [Group G] [Finite G
   · have hQ2 : IsExtraspecial2 6 ↥Q := ⟨hQext.isExtraspecial, by rw [hQcard]⟩
     exact IsExtraspecial2.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hQB0).symm hQ2
   · exact isHat_quotient_of_surjective ψ hψ (Q.subgroupOf B0) hVψ
-      (commutator_eq_top_of_commutator_eq_self hperf) hcard e hS' hnab
+      (H13.Ch4.E443.F4411.commutator_eq_top_of_perfect hperf) hcard e hS' hnab
 
 theorem shape_of_mem_cComp {G S S' : Type} [Group G] [Finite G] [Group S] [Finite S] [Group S']
     (M : Subgroup G) (ρ : ↥M →* S) (A : Subgroup S) (e : ↥A ≃* S')

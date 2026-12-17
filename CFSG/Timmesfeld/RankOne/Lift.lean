@@ -4,6 +4,7 @@ public import CFSG.Timmesfeld.RankOne.Bender
 public import CFSG.Timmesfeld.RankOne.Quotient
 public import CFSG.Timmesfeld.RankOne.Center
 public import CFSG.Timmesfeld.RankOne.SL2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -22,7 +23,7 @@ theorem pointKernel_le_center : pointKernel A ≤ Subgroup.center X := by
   have hAk : ∀ a ∈ A, a * k = k * a := by
     intro a ha
     have h1 : k * a * k⁻¹ * a⁻¹ ∈ A := by
-      have := conj_mem_map_conj k ha
+      have := LargeExtraspecial.DW.Sm77.conj_mem_map_conj k ha
       rw [map_conj_eq_self_iff.2 (Subgroup.mem_inf.1 hkN).1] at this
       exact A.mul_mem this (A.inv_mem ha)
     have h2 : k * a * k⁻¹ * a⁻¹ ∈ pointKernel A := by
@@ -37,7 +38,7 @@ theorem pointKernel_le_center : pointKernel A ≤ Subgroup.center X := by
   have hBk : ∀ b ∈ B, b * k = k * b := by
     intro b hb
     have h1 : k * b * k⁻¹ * b⁻¹ ∈ B := by
-      have := conj_mem_map_conj k hb
+      have := LargeExtraspecial.DW.Sm77.conj_mem_map_conj k hb
       rw [map_conj_eq_self_iff.2 (Subgroup.mem_inf.1 hkN).2] at this
       exact B.mul_mem this (B.inv_mem hb)
     have h2 : k * b * k⁻¹ * b⁻¹ ∈ pointKernel A := by

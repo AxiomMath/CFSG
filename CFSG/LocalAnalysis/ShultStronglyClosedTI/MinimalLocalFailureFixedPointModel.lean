@@ -62,7 +62,7 @@ theorem fixed_point_model_at_member
   obtain ⟨hr_fail, -, -⟩ := minimalLocalFailure_at_point_class_member h hrc
   have hrD : r ∈ involutionPointClass z := point_subgroup_class h.local_datum hQclass hrQ
   have hQH : Q ≤ H := point_subgroup_le h.local_datum.distinguished_mem hQclass
-  have hEab : IsElemAbelian 2 E := isElemAbelian_of_le hQ inf_le_left
+  have hEab : IsElemAbelian 2 E := RankThree.S4Free.isElemAbelian_of_le hQ inf_le_left
   obtain ⟨hrank, hstrong, -, hRL, hRH, hRLR, hcenter, hcoreM, -, hmodel, horbitL⟩ :=
     class_hull_rank_two hr_fail hcomm hsmallerR1 (lt_top_iff_ne_top.mpr hYtop) hr.2 hYH hEab
       hE4 hEL
@@ -96,7 +96,7 @@ theorem fixed_point_model_at_member
         (fusionStronglyEmbedded.to_native hstrong) hrM hrinv hxM hxinv
       have hxD : (x : G) ∈ involutionPointClass z := by
         rw [← hg]
-        exact conj_mem_pointClass hrD (g : G)
+        exact ComponentClassification.AschbacherStrongEmbedding.class_conj_mem hrD (g : G)
       have hxQ : (x : G) ∈ (Q : Set G) \ {1} := by
         rw [← class_inter_point h.local_datum hQclass]
         exact ⟨hxD, hxM⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBc6Sl2
 public import CFSG.Quasithin.EmptyFaithful.SBc5BlockAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -35,7 +36,7 @@ theorem overgroup_of_cover {n : ℕ} (hH : IsPSL 2 2 n H) (ψ : A →* H) (hψ :
     intro d hd
     have h1 : ψ d ∈ Subgroup.normalizer ((Q.map ψ : Subgroup H) : Set H) :=
       h (Subgroup.mem_map_of_mem ψ hd)
-    rw [← SBc5.map_normalizer_eq_of_ker_le ψ hψ hker] at h1
+    rw [← normalizer_map_of_ker_le ψ hψ hker] at h1
     obtain ⟨x, hx, hxd⟩ := h1
     have hk : x⁻¹ * d ∈ ψ.ker := by
       rw [MonoidHom.mem_ker, map_mul, map_inv, hxd, inv_mul_cancel]

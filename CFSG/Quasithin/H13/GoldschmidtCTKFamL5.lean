@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtCTKFamL5Orb
 public import CFSG.Quasithin.H13.GoldschmidtCTKFamCore
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -9,19 +10,9 @@ namespace CFSG.Quasithin.H13.CTK
 
 open CFSG.Assembly.LowTwoRank
 
-theorem units_subsingleton {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    Subsingleton Kˣ := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have h := Fintype.card_units (α := K)
-  have h2 : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card, hK]
-  rw [h2] at h
-  have h1 : Fintype.card Kˣ = 1 := h
-  exact Fintype.card_le_one_iff_subsingleton.1 h1.le
-
 theorem statedSL_eq_top {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
     StatedSL 5 K = ⊤ := by
-  have := units_subsingleton hK
+  have := Monster.Existence.Compat.subsingleton_units_of_card_two hK
   rw [eq_top_iff]
   intro A _
   apply Subgroup.subset_closure
@@ -31,7 +22,7 @@ theorem statedSL_eq_top {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
 
 theorem scalars_trivial {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) {g : GL (Fin 5) K}
     (hg : g ∈ StatedScalars (Fin 5) K) : g = 1 := by
-  have := units_subsingleton hK
+  have := Monster.Existence.Compat.subsingleton_units_of_card_two hK
   obtain ⟨c, rfl⟩ := hg
   rw [Subsingleton.elim c 1, map_one]
 

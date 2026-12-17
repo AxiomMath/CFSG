@@ -24,6 +24,9 @@ import Mathlib.Tactic.NormNum.Ordinal
 import Mathlib.Tactic.NormNum.Parity
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
+import CFSG.Init.Prelude
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import CFSG.Shared.Certificates.Kernel.Co1M.GmsPathSound
 
 public section
 
@@ -32,23 +35,13 @@ namespace CFSG.KC.GmsPath
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.M1F2 CFSG.KC.Co1F2 CFSG.Sporadic.SmallF2.Native
   CFSG.Sporadic.Co1.EdgeSqNative CFSG.Sporadic.Co1.S365UNative
 
-theorem unpackR_rowF (M j : Nat) (hj : j < 24) :
-    (unpackR 24 M)[j]?.getD 0 = rowF 24 M j := by
-  simp only [unpackR, Array.getElem?_ofFn, hj, ↓reduceDIte, Option.getD_some]
-  change M / 2 ^ (24 * j) % 2 ^ 24 = (M >>> (j * 24)) &&& (1 <<< 24 - 1)
-  rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow,
-    Nat.mul_comm j 24]
-
-theorem vecMulN_unpackR (M v : Nat) : vecMulN 24 (unpackR 24 M) v = vmF 24 M v :=
-  vecMulN_eq_vmF (fun j hj => unpackR_rowF M j hj) v
-
 theorem anyPar_iff (YL : List Nat) (a : Nat) :
     anyPar YL a = true ↔ ∃ y ∈ YL, parF (a &&& y) = true := by
   induction YL with
   | nil => exact ⟨fun h => Bool.noConfusion h, fun ⟨_, h, _⟩ => absurd h List.not_mem_nil⟩
   | cons y L ih =>
     change orB (parF (Nat.land a y)) (anyPar L a) = true ↔ _
-    rw [orB_eq, Bool.or_eq_true, ih, List.exists_mem_cons_iff]
+    rw [HeAutK.oB_eq, Bool.or_eq_true, ih, List.exists_mem_cons_iff]
     rfl
 
 theorem memFst_iff (ALP : List (Nat × Nat)) (a : Nat) :
@@ -58,7 +51,7 @@ theorem memFst_iff (ALP : List (Nat × Nat)) (a : Nat) :
   | cons e L ih =>
     obtain ⟨x, c⟩ := e
     change orB (Nat.beq x a) (memFst L a) = true ↔ _
-    rw [orB_eq, Bool.or_eq_true, ih, beq_dec, decide_eq_true_iff]
+    rw [HeAutK.oB_eq, Bool.or_eq_true, ih, cen_beq, decide_eq_true_iff]
     constructor
     · rintro (rfl | ⟨c', h⟩)
       · exact ⟨c, List.mem_cons_self⟩
@@ -75,7 +68,7 @@ theorem crdOK_spec {D : Nat} {ALP : List (Nat × Nat)} (h : crdOK D ALP = true) 
   | cons e L ih =>
     obtain ⟨x, c'⟩ := e
     change andB (Nat.beq (vmF 24 D x) c') (crdOK D L) = true at h
-    rw [andB_eq, Bool.and_eq_true, beq_dec, decide_eq_true_iff] at h
+    rw [andB_eq, Bool.and_eq_true, cen_beq, decide_eq_true_iff] at h
     rcases List.mem_cons.1 hm with hm | hm
     · obtain ⟨rfl, rfl⟩ := Prod.mk.inj hm
       exact h.1
@@ -89,7 +82,7 @@ theorem pairsK_spec {FM cb : Nat} {g : Nat → Bool} {ALP : List (Nat × Nat)}
   | cons e L ih =>
     obtain ⟨x, c'⟩ := e
     change andB (orB (notB (bit FM (Nat.xor c' cb))) (g x)) (pairsK FM cb g L) = true at h
-    rw [andB_eq, Bool.and_eq_true, orB_eq, notB_eq] at h
+    rw [andB_eq, Bool.and_eq_true, HeAutK.oB_eq, O8.PA.ctNotB_eq] at h
     rcases List.mem_cons.1 hm with hm | hm
     · obtain ⟨rfl, rfl⟩ := Prod.mk.inj hm
       have h1 := h.1
@@ -102,7 +95,7 @@ theorem bChk_spec {T F0 FM : Nat} {BA ALP : List (Nat × Nat)} {b cb : Nat}
     (hb : bit FM (Nat.xor c cb) = true) :
     ∃ y, memPre BA b = some y ∧ y ^^^ vmF 24 T y = b ∧ parF (a &&& vmF 24 F0 y) = true := by
   unfold bChk at h
-  rw [orB_eq, Bool.or_eq_true] at h
+  rw [HeAutK.oB_eq, Bool.or_eq_true] at h
   rcases h with h | h
   · exact absurd (pairsK_spec h hm hb) Bool.false_ne_true
   · revert h
@@ -114,7 +107,7 @@ theorem bChk_spec {T F0 FM : Nat} {BA ALP : List (Nat × Nat)} {b cb : Nat}
       intro h
       change andB (Nat.beq (Nat.xor y (vmF 24 T y)) b) (strictB (vmF 24 F0 y) fun z =>
         pairsK FM cb (fun a => parF (Nat.land a z)) ALP) = true at h
-      rw [andB_eq, Bool.and_eq_true, beq_dec, decide_eq_true_iff, strictB_eq] at h
+      rw [andB_eq, Bool.and_eq_true, cen_beq, decide_eq_true_iff, SurjK.Pf.strictB_m] at h
       exact ⟨y, rfl, h.1, pairsK_spec h.2 hm hb⟩
 
 theorem edgeV_spec {T D F0 FM : Nat} {YL : List Nat} {BA ALP : List (Nat × Nat)} {v : Nat}
@@ -124,9 +117,9 @@ theorem edgeV_spec {T D F0 FM : Nat} {YL : List Nat} {BA ALP : List (Nat × Nat)
   change orB (notB (Nat.beq (vmF 24 T v) v)) (strictB (vmF 24 D v) fun cb => andB (bit FM cb)
       (andB (orB (anyPar YL v) (memFst ALP v)) (bChk T F0 FM BA ALP v cb))) = true at h
   have hb : Nat.beq (vmF 24 T v) v = true := by
-    rw [beq_dec, decide_eq_true_iff]
+    rw [cen_beq, decide_eq_true_iff]
     exact hf
-  rw [hb, strictB_eq, orB_eq, notB_eq, andB_eq, andB_eq, orB_eq, Bool.not_true, Bool.false_or,
+  rw [hb, SurjK.Pf.strictB_m, HeAutK.oB_eq, O8.PA.ctNotB_eq, andB_eq, andB_eq, HeAutK.oB_eq, Bool.not_true, Bool.false_or,
     Bool.and_eq_true, Bool.and_eq_true, Bool.or_eq_true] at h
   exact ⟨h.1, h.2.1.imp_right (memFst_iff ALP v).1, h.2.2⟩
 
@@ -145,11 +138,11 @@ theorem edgeCheckN_of {qr f0t pts : Array Nat} {pos : Array UInt32} {n : Nat} {S
       vmF 24 T v = v := by
     intro v
     unfold CFSG.Sporadic.Co1.InvNative.isFixedN
-    rw [vecMulN_unpackR, beq_iff_eq]
+    rw [CertificateChecks.KernelCo1M.vec_unpack, beq_iff_eq]
   have bilE : ∀ a y, bil0N f0t a y = parF (a &&& vmF 24 F0 y) := by
     intro a y
     unfold bil0N
-    rw [hf0, vecMulN_unpackR, parity24N_eq]
+    rw [hf0, CertificateChecks.KernelCo1M.vec_unpack, parity24N_eq]
   have hin : ∀ w, CFSG.Sporadic.Co1.S365Native.inPtsN pts pos n w = true → ∃ i < n, P i = w := by
     intro w hw
     unfold CFSG.Sporadic.Co1.S365Native.inPtsN at hw
@@ -188,7 +181,7 @@ theorem edgeCheckN_of {qr f0t pts : Array Nat} {pos : Array UInt32} {n : Nat} {S
       simp only [Bool.and_eq_true, beq_iff_eq]
       refine ⟨?_, (bilE _ _).trans hpar⟩
       unfold onePlus
-      rw [vecMulN_unpackR]
+      rw [CertificateChecks.KernelCo1M.vec_unpack]
       exact hyb
     · left
       left

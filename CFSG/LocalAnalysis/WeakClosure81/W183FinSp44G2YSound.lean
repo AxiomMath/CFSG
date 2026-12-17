@@ -26,31 +26,13 @@ theorem w183finSp44G2Y_g2Pool_length : g2Pool.length = 202 := by decide +kernel
 theorem w183finSp44G2Y_rows_bound : g2Rows.all (fun R => R.all (fun e => e ≤ 606)) = true := by
   decide +kernel
 
-theorem w183finSp44G2Y_invs_nodup : invs.Nodup := by decide +kernel
-
-theorem w183finSp44G2Y_invsA_ne {i j : Nat} (hi : i < n127) (hj : j < n127) (hij : i < j) :
-    invsA[i]! ≠ invsA[j]! := by
-  intro h
-  have hi' : i < invs.length := hi
-  have hj' : j < invs.length := hj
-  have h1 : invsA[i]! = invs[i]'hi' := by
-    rw [invsA, List.getElem!_toArray, List.getElem!_eq_getElem?_getD,
-      ← List.getD_eq_getElem?_getD]
-    exact (List.getElem_eq_getD (l := invs) (i := i) (h := hi') default).symm
-  have h2 : invsA[j]! = invs[j]'hj' := by
-    rw [invsA, List.getElem!_toArray, List.getElem!_eq_getElem?_getD,
-      ← List.getD_eq_getElem?_getD]
-    exact (List.getElem_eq_getD (l := invs) (i := j) (h := hj') default).symm
-  exact absurd ((List.Nodup.getElem_inj_iff w183finSp44G2Y_invs_nodup (hi := hi')
-    (hj := hj')).mp (by rw [← h1, ← h2]; exact h)) (ne_of_lt hij)
-
 theorem w183finSp44G2Y_invsA_ne_pair {p : Nat × Nat} (hp : p ∈ pairsL) :
     invsA[p.1]! ≠ invsA[p.2]! := by
   obtain ⟨h12, h2, -⟩ := (mem_pairsL_iff p).mp hp
   have h2n : p.2 < n127 := by
     have : n127 = 127 := invs_length
     rwa [this]
-  exact w183finSp44G2Y_invsA_ne (lt_trans h12 h2n) h2n h12
+  exact w183finSp44_invsA_ne (lt_trans h12 h2n) h2n h12
 
 theorem w183finSp44G2Y_gmulE_ne_one {p : Nat × Nat} (hp : p ∈ pairsL) :
     gmulE invsA[p.1]! invsA[p.2]! ≠ oneE := by
@@ -58,7 +40,7 @@ theorem w183finSp44G2Y_gmulE_ne_one {p : Nat × Nat} (hp : p ∈ pairsL) :
   have hva := w183finSp44G2Y_valid_a hp
   have hvb := w183finSp44G2Y_valid_b hp
   have hb2 : autOf invsA[p.2]! * autOf invsA[p.2]! = 1 :=
-    w183finSp44G2Y_autOf_self_of_klein hp (w183finSp44G2Y_mem_klein_iff.mpr
+    w183finSp44G2Y_autOf_self_of_klein hp (w183finSp44_mem_klein_iff.mpr
       (Or.inr (Or.inr (Or.inl rfl))))
   have hauto : autOf invsA[p.1]! = autOf invsA[p.2]! := by
     have h1 : autOf (gmulE invsA[p.1]! invsA[p.2]!) = 1 := by rw [h, autOf_oneE]
@@ -92,10 +74,10 @@ theorem w183finSp44G2Y_getD_ne_one {p : Nat × Nat} (hp : p ∈ pairsL) {i : Nat
   intro hone
   rw [hone] at hmem
   rcases List.mem_cons.mp hmem with h | h
-  · exact w183finSp44G2Y_ne_one_of_mem_invs (w183finSp44G2Y_mem_invsA
+  · exact w183finSp44_ne_one_of_mem_invs (w183finSp44_invsA_mem
       (w183finSp44G2Y_lt_n127_a hp)) h.symm
   · rcases List.mem_cons.mp h with h | h
-    · exact w183finSp44G2Y_ne_one_of_mem_invs (w183finSp44G2Y_mem_invsA
+    · exact w183finSp44_ne_one_of_mem_invs (w183finSp44_invsA_mem
         (w183finSp44G2Y_lt_n127_b hp)) h.symm
     · rcases List.mem_cons.mp h with h | h
       · exact w183finSp44G2Y_gmulE_ne_one hp h.symm
@@ -105,7 +87,7 @@ theorem w183finSp44G2Y_valid_of_mem_map_conj {p : Nat × Nat} (hp : p ∈ pairsL
     (hg : validB g = true) {z : El}
     (hz : z ∈ (klein invsA[p.1]! invsA[p.2]!).map (conjE g)) : validB z = true := by
   obtain ⟨w, hw, rfl⟩ := List.mem_map.mp hz
-  exact validB_conjE hg (w183finSp44G2Y_valid_klein (w183finSp44G2Y_valid_a hp)
+  exact validB_conjE hg (w183finSp44G3_valid_klein (w183finSp44G2Y_valid_a hp)
     (w183finSp44G2Y_valid_b hp) hw)
 
 theorem w183finSp44G2Y_exists_autOf_of_mem_map_conj {p : Nat × Nat} (hp : p ∈ pairsL)
@@ -115,7 +97,7 @@ theorem w183finSp44G2Y_exists_autOf_of_mem_map_conj {p : Nat × Nat} (hp : p ∈
     ∃ z, z ∈ (klein invsA[p.1]! invsA[p.2]!).map (conjE g) ∧ autOf z = α := by
   obtain ⟨s, hs, rfl⟩ := Subgroup.mem_map.mp hα
   obtain ⟨w, hw, rfl⟩ := (mem_kleinSub_iff hp s).mp hs
-  have hvw := w183finSp44G2Y_valid_klein (w183finSp44G2Y_valid_a hp)
+  have hvw := w183finSp44G3_valid_klein (w183finSp44G2Y_valid_a hp)
     (w183finSp44G2Y_valid_b hp) hw
   refine ⟨conjE g w, List.mem_map.mpr ⟨w, hw, rfl⟩, ?_⟩
   change autOf (conjE g w) = autOf g * autOf w * (autOf g)⁻¹
@@ -218,8 +200,8 @@ theorem w183finSp44G2Y_exists_z_rel {p : Nat × Nat} (hp : p ∈ pairsL) {g1 g2 
   have hva := w183finSp44G2Y_valid_a hp
   have hvb := w183finSp44G2Y_valid_b hp
   obtain ⟨sc, hsc, hscs⟩ := (mem_kleinSub_iff hp s).mp hs
-  have hvsc := w183finSp44G2Y_valid_klein hva hvb hsc
-  rcases w183finSp44G2Y_mem_klein_iff.mp hsc with h | h | h | h
+  have hvsc := w183finSp44G3_valid_klein hva hvb hsc
+  rcases w183finSp44_mem_klein_iff.mp hsc with h | h | h | h
   · refine ⟨1, Subgroup.one_mem _, ?_⟩
     rw [← hscs, h, autOf_oneE]
     simp
@@ -319,13 +301,13 @@ theorem w183finSp44G2Y_not_isTISub_of_check_aux {p : Nat × Nat} (hp : p ∈ pai
     have hmem : [invsA[p.1]!, invsA[p.2]!, gmulE invsA[p.1]! invsA[p.2]!][(e - 1) % 3] ∈
         [invsA[p.1]!, invsA[p.2]!, gmulE invsA[p.1]! invsA[p.2]!] := List.getElem_mem _
     rcases List.mem_cons.mp hmem with h | h
-    · rw [h]; exact w183finSp44G2Y_mem_klein_iff.mpr (Or.inr (Or.inl rfl))
+    · rw [h]; exact w183finSp44_mem_klein_iff.mpr (Or.inr (Or.inl rfl))
     · rcases List.mem_cons.mp h with h | h
-      · rw [h]; exact w183finSp44G2Y_mem_klein_iff.mpr (Or.inr (Or.inr (Or.inl rfl)))
+      · rw [h]; exact w183finSp44_mem_klein_iff.mpr (Or.inr (Or.inr (Or.inl rfl)))
       · rcases List.mem_cons.mp h with h | h
-        · rw [h]; exact w183finSp44G2Y_mem_klein_iff.mpr (Or.inr (Or.inr (Or.inr rfl)))
+        · rw [h]; exact w183finSp44_mem_klein_iff.mpr (Or.inr (Or.inr (Or.inr rfl)))
         · simp at h
-  have htvalid : validB t = true := w183finSp44G2Y_valid_klein hva hvb htmem
+  have htvalid : validB t = true := w183finSp44G3_valid_klein hva hvb htmem
   have htne : t ≠ oneE := by
     rw [ht]
     exact w183finSp44G2Y_getD_ne_one hp hj
@@ -341,7 +323,7 @@ theorem w183finSp44G2Y_not_isTISub_of_check_aux {p : Nat × Nat} (hp : p ∈ pai
     have key : ∀ x : El, x ∈ klein invsA[p.1]! invsA[p.2]! →
         memK (klein invsA[p.1]! invsA[p.2]!) (conjE g x) = true := by
       intro x hx
-      have hvx := w183finSp44G2Y_valid_klein hva hvb hx
+      have hvx := w183finSp44G3_valid_klein hva hvb hx
       have hmem' : autOf (conjE g x) ∈ kleinSub invsA[p.1]! invsA[p.2]! := by
         have h2 : autOf g * autOf x * (autOf g)⁻¹ ∈ kleinSub invsA[p.1]! invsA[p.2]! :=
           (Subgroup.mem_normalizer_iff.mp hmem) (autOf x) |>.mp
@@ -353,13 +335,13 @@ theorem w183finSp44G2Y_not_isTISub_of_check_aux {p : Nat × Nat} (hp : p ∈ pai
     · have hmf : memK (klein invsA[p.1]! invsA[p.2]!) (conjE g invsA[p.1]!) = false := by
         simpa using h
       have hcontra := key invsA[p.1]!
-        (w183finSp44G2Y_mem_klein_iff.mpr (Or.inr (Or.inl rfl)))
+        (w183finSp44_mem_klein_iff.mpr (Or.inr (Or.inl rfl)))
       rw [hmf] at hcontra
       exact Bool.false_ne_true hcontra
     · have hmf : memK (klein invsA[p.1]! invsA[p.2]!) (conjE g invsA[p.2]!) = false := by
         simpa using h
       have hcontra := key invsA[p.2]!
-        (w183finSp44G2Y_mem_klein_iff.mpr (Or.inr (Or.inr (Or.inl rfl))))
+        (w183finSp44_mem_klein_iff.mpr (Or.inr (Or.inr (Or.inl rfl))))
       rw [hmf] at hcontra
       exact Bool.false_ne_true hcontra
   exact hnot (hTI (autOf t) htA htne' (autOf g) hcomm)
@@ -417,7 +399,7 @@ theorem w183finSp44G2Y_corConfig_of_check_aux {p : Nat × Nat} (hp : p ∈ pairs
     have key : ∀ x : El, x ∈ klein invsA[p.1]! invsA[p.2]! →
         memK (klein invsA[p.1]! invsA[p.2]!) (conjE y x) = true := by
       intro x hx
-      have hvx := w183finSp44G2Y_valid_klein hva hvb hx
+      have hvx := w183finSp44G3_valid_klein hva hvb hx
       have hmem : autOf (conjE y x) ∈ kleinSub invsA[p.1]! invsA[p.2]! := by
         rw [← heq]
         exact Subgroup.mem_map.mpr ⟨autOf x,
@@ -428,13 +410,13 @@ theorem w183finSp44G2Y_corConfig_of_check_aux {p : Nat × Nat} (hp : p ∈ pairs
     · have hmf : memK (klein invsA[p.1]! invsA[p.2]!) (conjE y invsA[p.1]!) = false := by
         simpa using h
       have hcontra := key invsA[p.1]!
-        (w183finSp44G2Y_mem_klein_iff.mpr (Or.inr (Or.inl rfl)))
+        (w183finSp44_mem_klein_iff.mpr (Or.inr (Or.inl rfl)))
       rw [hmf] at hcontra
       exact Bool.false_ne_true hcontra
     · have hmf : memK (klein invsA[p.1]! invsA[p.2]!) (conjE y invsA[p.2]!) = false := by
         simpa using h
       have hcontra := key invsA[p.2]!
-        (w183finSp44G2Y_mem_klein_iff.mpr (Or.inr (Or.inr (Or.inl rfl))))
+        (w183finSp44_mem_klein_iff.mpr (Or.inr (Or.inr (Or.inl rfl))))
       rw [hmf] at hcontra
       exact Bool.false_ne_true hcontra
   · intro s hs
@@ -445,17 +427,17 @@ theorem w183finSp44G2Y_corConfig_of_check_aux {p : Nat × Nat} (hp : p ∈ pairs
         Subgroup.normalizer ((kleinSub invsA[p.1]! invsA[p.2]!).map
           (MulAut.conj (autOf gA)).toMonoidHom : Set (MulAut S4)) :=
       hle ((w183finSp44G2Y_autOf_mem_kleinSub hp hva).mpr
-        (w183finSp44G2Y_mem_klein_iff.mpr (Or.inr (Or.inl rfl))))
+        (w183finSp44_mem_klein_iff.mpr (Or.inr (Or.inl rfl))))
     have hbN : autOf invsA[p.2]! ∈
         Subgroup.normalizer ((kleinSub invsA[p.1]! invsA[p.2]!).map
           (MulAut.conj (autOf gA)).toMonoidHom : Set (MulAut S4)) :=
       hle ((w183finSp44G2Y_autOf_mem_kleinSub hp hvb).mpr
-        (w183finSp44G2Y_mem_klein_iff.mpr (Or.inr (Or.inr (Or.inl rfl)))))
+        (w183finSp44_mem_klein_iff.mpr (Or.inr (Or.inr (Or.inl rfl)))))
     have hsa := w183finSp44G2Y_sameSet_map_conjE_of_mem_normalizer hp hgA hva
-      (w183finSp44G2Y_gmulE_self_of_mem_invs (w183finSp44G2Y_mem_invsA
+      (w183finSp44_gmulE_self_of_mem_invs (w183finSp44_invsA_mem
         (w183finSp44G2Y_lt_n127_a hp))) haN
     have hsb := w183finSp44G2Y_sameSet_map_conjE_of_mem_normalizer hp hgA hvb
-      (w183finSp44G2Y_gmulE_self_of_mem_invs (w183finSp44G2Y_mem_invsA
+      (w183finSp44_gmulE_self_of_mem_invs (w183finSp44_invsA_mem
         (w183finSp44G2Y_lt_n127_b hp))) hbN
     rcases h2 with h | h
     · have hmf : sameSet (List.map (conjE invsA[p.1]!) A'c) A'c = false := by

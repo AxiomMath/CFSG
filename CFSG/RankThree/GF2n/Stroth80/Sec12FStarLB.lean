@@ -122,7 +122,7 @@ theorem stroth12FStarLB_holds : Stroth12FStarLBStatement := by
       ∀ c ∈ LB M Q B, g * c * g⁻¹ ∈ LB M Q B := by
     intro g hgM hgB c hc'
     have h1 := hc.LB_conj hgM
-    rw [conjSubgroup_eq_self_iff.mpr hgB] at h1
+    rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hgB] at h1
     have h2 : g * c * g⁻¹ ∈ conjSubgroup g (LB M Q B) := mem_conjSubgroup.mpr (by
       have e : g⁻¹ * (g * c * g⁻¹) * g = c := by group
       rw [e]

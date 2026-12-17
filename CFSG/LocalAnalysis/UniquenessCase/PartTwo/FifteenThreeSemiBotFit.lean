@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeSemiBotSpan
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeB2
 public import CFSG.GroupTheory.Fitting.MulEquiv
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15412Module
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -256,7 +257,7 @@ theorem s15_semiBot_commSub_wTil_fitting (h1217 : R1217 D) (h : Hyp151 D V₀ V 
   have hwtF : wTil V₀ V hV L = commSub ⊤ F := by
     rw [hwt, hsup]
   have hcop := CFSG.Quasithin.EmptyFaithfulMultiple.L15412.commSub_commSub_eq
-    (s15_Infra_vtil_sq_eq_one V₀ V hV) (Y := F) (s15_semiBot_odd_card_fitting h)
+    (s15_LP_vtil_sq_eq_one V₀ V hV) (Y := F) (s15_semiBot_odd_card_fitting h)
   rw [hwtF]
   simpa [F, Lb] using hcop
 

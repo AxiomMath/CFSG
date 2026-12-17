@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecABasicProd
 public import CFSG.Quasithin.Background.B2FactorizationResidual
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -10,31 +11,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecB
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem inf_pCoreOf_eq_of_normal {K X : Subgroup G} (hKX : K ≤ X)
-    (hXK : X ≤ Subgroup.normalizer (K : Set G)) : K ⊓ pCoreOf 2 X = pCoreOf 2 K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine le_antisymm ?_ (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 K) ?_)
-  · refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
-      ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X).to_le inf_le_right)
-    intro k hk
-    rw [Subgroup.mem_normalizer_iff]
-    intro z
-    have h1 := Subgroup.mem_normalizer_iff.mp
-      (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X (hKX hk)) z
-    have h2 : z ∈ K ↔ k * z * k⁻¹ ∈ K := by
-      constructor
-      · intro hz
-        exact K.mul_mem (K.mul_mem hk hz) (K.inv_mem hk)
-      · intro hz
-        have := K.mul_mem (K.mul_mem (K.inv_mem hk) hz) hk
-        simpa [mul_assoc] using this
-    simp only [Subgroup.mem_inf]
-    rw [h1, h2]
-  · exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      ((CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans hKX)
-      (hXK.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K))
-      (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
 
 theorem exists_pair_prod (hK : LocalSQTK G) (h37 : Vol2Native.A37ForSQTKCat)
     {H K₁ K₂ : Subgroup G} (hH : pCoreOf 2 H ≠ ⊥) (h₁ : K₁ ∈ cComp H) (h₂ : K₂ ∈ cComp H)
@@ -60,8 +36,8 @@ theorem exists_pair_prod (hK : LocalSQTK G) (h37 : Vol2Native.A37ForSQTKCat)
       ((hcomm.trans inf_le_right).trans (CFSG.LieType.BorelTits.pCoreOf_le 2 K₂))
   have hN₁ : K₁ ⊔ K₂ ≤ Subgroup.normalizer (K₁ : Set G) := sup_le Subgroup.le_normalizer h21
   have hN₂ : K₁ ⊔ K₂ ≤ Subgroup.normalizer (K₂ : Set G) := sup_le h12 Subgroup.le_normalizer
-  have hinf₁ := inf_pCoreOf_eq_of_normal le_sup_left hN₁
-  have hinf₂ := inf_pCoreOf_eq_of_normal le_sup_right hN₂
+  have hinf₁ := SecA.inf_pCoreOf_eq_of_normal le_sup_left hN₁
+  have hinf₂ := SecA.inf_pCoreOf_eq_of_normal le_sup_right hN₂
   have hs₁ : K₁ ⊓ (K₂ ⊔ O) = pCoreOf 2 K₁ :=
     SecA.inf_sup_pCoreOf_eq hc₁ le_sup_left le_sup_right hOK hN₁ (le_sup_left.trans hNO)
       (hcomm.trans inf_le_left) hinf₁
@@ -69,9 +45,9 @@ theorem exists_pair_prod (hK : LocalSQTK G) (h37 : Vol2Native.A37ForSQTKCat)
     SecA.inf_sup_pCoreOf_eq hc₂ le_sup_right le_sup_left hOK hN₂ (le_sup_right.trans hNO)
       ((Subgroup.commutator_comm K₂ K₁).le.trans (hcomm.trans inf_le_right)) hinf₂
   obtain ⟨φ₁, hsj₁, hk₁, hK₁₁, hK₂₁⟩ := SecA.exists_proj le_sup_left le_sup_right hOK
-    (sup_le le_sup_left (le_sup_left.trans le_sup_right)) (SecA.le_normalizer_sup hN₂ hNO) hs₁
+    (sup_le le_sup_left (le_sup_left.trans le_sup_right)) (le_normalizer_sup_of hN₂ hNO) hs₁
   obtain ⟨φ₂, hsj₂, hk₂, hK₂₂, hK₁₂⟩ := SecA.exists_proj le_sup_right le_sup_left hOK
-    (sup_le (le_sup_left.trans le_sup_right) le_sup_left) (SecA.le_normalizer_sup hN₁ hNO) hs₂
+    (sup_le (le_sup_left.trans le_sup_right) le_sup_left) (le_normalizer_sup_of hN₁ hNO) hs₂
   have hint : (K₂ ⊔ O) ⊓ (K₁ ⊔ O) = O := by
     refine le_antisymm (fun x hx => ?_) (le_inf le_sup_right le_sup_right)
     have hx2 : x ∈ ((K₁ ⊔ O : Subgroup G) : Set G) := hx.2

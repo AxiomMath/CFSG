@@ -4,6 +4,8 @@ public import CFSG.Assembly.LargeEvenDefs
 public import CFSG.LocalAnalysis.LargeEvenClassification.WeakCoreAbsorption
 public import CFSG.LocalAnalysis.LargeEvenClassification.WeakCoreInternal
 public import CFSG.GH74.EvenRank
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport_2
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -97,7 +99,7 @@ theorem weak_core_sylow_saturation_and_locality [Finite G] {p : ℕ} (hp : p.Pri
       exact Set.mem_mul.mpr ⟨(w : G)⁻¹, inv_mem w.2, (w : G) * g, hwg, by group⟩
     · rintro _ ⟨w, hw, n, hn, rfl⟩
       exact mul_mem (le_normalizer hw) (hNPW hn)
-  obtain ⟨E, hEP, hE, hEcard⟩ := pRank_witness hp.one_lt (P : Subgroup G)
+  obtain ⟨E, hEP, hE, hEcard⟩ := GH74.Uniqueness.SU.SU1.exists_pRank hp.one_lt (P : Subgroup G)
   have hEW : E ≤ weakTwoGeneratedPCore p (P : Subgroup G) := hEP.trans hPW
   have hWbot : weakTwoGeneratedPCore p (P : Subgroup G) ≠ ⊥ := by
     intro h
@@ -114,7 +116,7 @@ theorem weak_core_sylow_saturation_and_locality [Finite G] {p : ℕ} (hp : p.Pri
   · intro E' K k hE'W hE' hE'card hk hK hE'K
     exact rank_three_normalized_coprime_le_weak_core hp P hPrank E' K hE' hE'card hk hE'W hK hE'K
   · intro hchar
-    have hcharOpen : CFSG.Open.IsCharTwoType G := CFSG.GH74.isCharTwoType_iff.mpr hchar
+    have hcharOpen : CFSG.Open.IsCharTwoType G := Assembly.isCharTwoType_iff_isCharacteristicPType.mpr hchar
     have hY : ∀ Y : Subgroup G, CFSG.IsPLocal 2 Y → weakTwoGeneratedPCore p (P : Subgroup G) ≤ Y →
         CFSG.Assembly.pCoreOf 2 Y ≠ ⊥ ∧
           CFSG.Assembly.pCoreOf 2 Y ≤ CFSG.Assembly.pCoreOf 2 (weakTwoGeneratedPCore p P) ∧

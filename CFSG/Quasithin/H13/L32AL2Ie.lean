@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.Background.F1Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -9,15 +14,6 @@ namespace CFSG.Quasithin.H13.L32A.L2
 open CFSG.QuasithinUnique
 
 variable {X : Type*} [Group X]
-
-theorem mem_normalizer_of_forall_conj_mem [Finite X] {Λ : Subgroup X} {g : X}
-    (h : ∀ l ∈ Λ, g * l * g⁻¹ ∈ Λ) : g ∈ Subgroup.normalizer (Λ : Set X) := by
-  have hle : Λ.map (MulAut.conj g).toMonoidHom ≤ Λ := by
-    rintro _ ⟨l, hl, rfl⟩
-    exact h l hl
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  exact Subgroup.eq_of_le_of_card_ge hle
-    (le_of_eq (Subgroup.card_map_of_injective (MulAut.conj g).injective).symm)
 
 theorem le_of_isSylowTwoOf_of_le [Finite X] {U Y R : Subgroup X} (hU : IsSylowTwoOf U Y)
     (hRY : R ≤ Y) (hR : IsPGroup 2 R) (hUR : U ≤ R) : R ≤ U := by
@@ -36,39 +32,12 @@ theorem le_of_isSylowTwoOf_of_le [Finite X] {U Y R : Subgroup X} (hU : IsSylowTw
   rw [← h1, h4]
   exact Dvd.dvd.mul_right (dvd_pow_self 2 h6) _
 
-theorem eq_one_of_mem_of_inf_eq_bot {K C : Subgroup X} (hKC : K ⊓ C = ⊥) {a : X} (haK : a ∈ K)
-    (haC : a ∈ C) : a = 1 := by
-  have h : a ∈ K ⊓ C := ⟨haK, haC⟩
-  rwa [hKC, Subgroup.mem_bot] at h
-
-theorem eq_and_eq_of_mul_eq_mul {K C : Subgroup X} (hKC : K ⊓ C = ⊥) {k k' c c' : X}
-    (hk : k ∈ K) (hk' : k' ∈ K) (hc : c ∈ C) (hc' : c' ∈ C) (h : k * c = k' * c') :
-    k = k' ∧ c = c' := by
-  have h1 : k'⁻¹ * k = c' * c⁻¹ := by
-    calc k'⁻¹ * k = k'⁻¹ * (k * c) * c⁻¹ := by group
-      _ = k'⁻¹ * (k' * c') * c⁻¹ := by rw [h]
-      _ = c' * c⁻¹ := by group
-  have h2 : k'⁻¹ * k = 1 :=
-    eq_one_of_mem_of_inf_eq_bot hKC (mul_mem (inv_mem hk') hk) (h1 ▸ mul_mem hc' (inv_mem hc))
-  have hkk : k = k' := by
-    calc k = k' * (k'⁻¹ * k) := by group
-      _ = k' := by rw [h2, mul_one]
-  subst hkk
-  exact ⟨rfl, mul_left_cancel h⟩
-
 theorem pow_eq_one_and_of_mul {K C : Subgroup X} (hKC : K ⊓ C = ⊥)
     (hcomm : ∀ a ∈ K, ∀ b ∈ C, a * b = b * a) {k c : X} (hk : k ∈ K) (hc : c ∈ C) {n : ℕ}
     (h : (k * c) ^ n = 1) : k ^ n = 1 ∧ c ^ n = 1 := by
   rw [(show Commute k c from hcomm k hk c hc).mul_pow] at h
-  exact eq_and_eq_of_mul_eq_mul hKC (pow_mem hk n) (one_mem K) (pow_mem hc n) (one_mem C)
+  exact eq_of_mul_eq_mul hKC (pow_mem hk n) (one_mem K) (pow_mem hc n) (one_mem C)
     (h.trans (mul_one 1).symm)
-
-theorem exists_mul_of_mem_sup_comm {K C : Subgroup X} (hcomm : ∀ a ∈ K, ∀ b ∈ C, a * b = b * a)
-    {g : X} (hg : g ∈ K ⊔ C) : ∃ k ∈ K, ∃ c ∈ C, g = k * c := by
-  have hCN : C ≤ Subgroup.normalizer (K : Set X) := fun b hb =>
-    Subgroup.centralizer_le_normalizer _
-      (Subgroup.mem_centralizer_iff.mpr fun a ha => hcomm a ha b hb)
-  exact (F1.mem_sup_iff_exists_mul_of_normalizes hCN).1 hg
 
 theorem commute_and_of_mul {K C : Subgroup X} (hKC : K ⊓ C = ⊥)
     (hcomm : ∀ a ∈ K, ∀ b ∈ C, a * b = b * a) {k k' c c' : X} (hk : k ∈ K) (hk' : k' ∈ K)
@@ -81,11 +50,8 @@ theorem commute_and_of_mul {K C : Subgroup X} (hKC : K ⊓ C = ⊥)
     rw [mul_assoc k' c', ← mul_assoc c' k c, ← hcomm k hk c' hc']
     group
   rw [e1, e2] at h
-  exact eq_and_eq_of_mul_eq_mul hKC (mul_mem hk hk') (mul_mem hk' hk) (mul_mem hc hc')
+  exact eq_of_mul_eq_mul hKC (mul_mem hk hk') (mul_mem hk' hk) (mul_mem hc hc')
     (mul_mem hc' hc) h
-
-theorem zpow_pow_three_eq_one {a : X} (ha : a ^ 3 = 1) (j : ℤ) : (a ^ j) ^ 3 = 1 := by
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ha, one_zpow]
 
 section Key
 
@@ -132,7 +98,7 @@ theorem le_of_mem_of_cubes (hKC : K ⊓ C = ⊥) (hcomm : ∀ a ∈ K, ∀ b ∈
   have hzN : Subgroup.zpowers x ≤ Subgroup.normalizer (Q : Set X) :=
     Subgroup.zpowers_le.mpr hxQ
   obtain ⟨q, hq, w, hw, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hzN).1 (hΛQx hzΛ)
-  obtain ⟨qk, hqk, qc, hqc, rfl⟩ := exists_mul_of_mem_sup_comm hcomm (hQKC hq)
+  obtain ⟨qk, hqk, qc, hqc, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hQKC hq)
   have hwK : w ∈ K := Subgroup.zpowers_le.mpr hxK hw
   have e : qk * qc * w = qk * w * qc := by
     rw [mul_assoc, (hcomm w hwK qc hqc).symm, ← mul_assoc]
@@ -154,14 +120,14 @@ theorem comp_mem_normalizer (hKC : K ⊓ C = ⊥) (hcomm : ∀ a ∈ K, ∀ b �
     (hQKC : Q ≤ K ⊔ C) {k c : X} (hk : k ∈ K) (hc : c ∈ C) (hx : x = k * c) :
     k ∈ Subgroup.normalizer (Λ : Set X) := by
   have hkx : k * x = x * k := by rw [hx, mul_assoc, ← hcomm k hk c hc]
-  refine mem_normalizer_of_forall_conj_mem fun l hl => ?_
+  refine mem_normalizer_of_forall fun l hl => ?_
   have hzN : Subgroup.zpowers x ≤ Subgroup.normalizer (Q : Set X) :=
     Subgroup.zpowers_le.mpr hxQ
   obtain ⟨q, hq, w, hw, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hzN).1 (hΛQx hl)
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
   have hkxn : k * x ^ n * k⁻¹ = x ^ n := by
     rw [(Commute.zpow_right (show Commute k x from hkx) n).eq, mul_inv_cancel_right]
-  obtain ⟨qk, hqk, qc, hqc, rfl⟩ := exists_mul_of_mem_sup_comm hcomm (hQKC hq)
+  obtain ⟨qk, hqk, qc, hqc, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hQKC hq)
   have hqN := hΘΛ (mem_of_mul_mem hKC hcomm hΘ2 hSyl hqk hqc (hQΘ hq))
   have hcq : c * qk = qk * c := (hcomm qk hqk c hc).symm
   have hkqc : k * qc = qc * k := hcomm k hk qc hqc
@@ -196,15 +162,15 @@ theorem mem_normalizer_of_commute (hKC : K ⊓ C = ⊥) (hcomm : ∀ a ∈ K, �
   have hCK : C ⊓ K = ⊥ := by rw [inf_comm]; exact hKC
   have hQCK : Q ≤ C ⊔ K := by rw [sup_comm]; exact hQKC
   have hCnorm : ∀ {b : X}, b ∈ C → Λ ≤ K → b ∈ Subgroup.normalizer (Λ : Set X) := fun hb hle =>
-    mem_normalizer_of_forall_conj_mem fun l hl => by
+    mem_normalizer_of_forall fun l hl => by
       rw [← hcomm l (hle hl) _ hb, mul_inv_cancel_right]
       exact hl
   have hKnorm : ∀ {a : X}, a ∈ K → Λ ≤ C → a ∈ Subgroup.normalizer (Λ : Set X) := fun ha hle =>
-    mem_normalizer_of_forall_conj_mem fun l hl => by
+    mem_normalizer_of_forall fun l hl => by
       rw [hcomm _ ha l (hle hl), mul_inv_cancel_right]
       exact hl
-  obtain ⟨k, hk, c, hc, hxkc⟩ := exists_mul_of_mem_sup_comm hcomm (hΛKC hxΛ)
-  obtain ⟨k', hk', c', hc', rfl⟩ := exists_mul_of_mem_sup_comm hcomm hyKC
+  obtain ⟨k, hk, c, hc, hxkc⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hΛKC hxΛ)
+  obtain ⟨k', hk', c', hc', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hyKC
   rw [hxkc] at hxy hx3
   obtain ⟨hkk, hcc⟩ := commute_and_of_mul hKC hcomm hk hk' hc hc' hxy
   obtain ⟨hk3, hc3⟩ := pow_eq_one_and_of_mul hKC hcomm hk hc hx3
@@ -220,7 +186,7 @@ theorem mem_normalizer_of_commute (hKC : K ⊓ C = ⊥) (hcomm : ∀ a ∈ K, �
         (by rw [hxkc]; exact one_mem C)
       have hbot : Λ = ⊥ := le_bot_iff.mp ((le_inf hle hleC).trans hKC.le)
       rw [hbot]
-      exact mem_normalizer_of_forall_conj_mem fun l hl => by
+      exact mem_normalizer_of_forall fun l hl => by
         rw [Subgroup.mem_bot] at hl ⊢
         rw [hl, mul_one, mul_inv_cancel]
     · rw [← hxkc] at hk'z
@@ -237,7 +203,7 @@ theorem mem_normalizer_of_commute (hKC : K ⊓ C = ⊥) (hcomm : ∀ a ∈ K, �
     have hk''3 : (k' * (k ^ j)⁻¹) ^ 3 = 1 := by
       have hc1 : Commute k' (k ^ j)⁻¹ :=
         (Commute.zpow_right (show Commute k' k from hkk.symm) j).inv_right
-      rw [hc1.mul_pow, hk'3, one_mul, inv_pow, zpow_pow_three_eq_one hk3 j, inv_one]
+      rw [hc1.mul_pow, hk'3, one_mul, inv_pow, zpow_pow_three hk3 j, inv_one]
     have hk''c : k * (k' * (k ^ j)⁻¹) = (k' * (k ^ j)⁻¹) * k :=
       ((show Commute k k' from hkk).mul_right
         ((Commute.zpow_right (Commute.refl k) j).inv_right)).eq

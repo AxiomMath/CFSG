@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Hering611SGenB
 public import CFSG.RankThree.PartTwo.Sec11.FixedCentralizer
 public import CFSG.RankThree.PartTwo.KFacts.K73Lines
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,14 +23,6 @@ private theorem closure_pair_pow_three {c d z : G} (hcd : c * d = d * c)
   have hc : Commute (c ^ i) (d ^ j) := (show Commute c d from hcd).pow_pow i j
   rw [hc.mul_pow, ← pow_mul, ← pow_mul, mul_comm i, mul_comm j, pow_mul, pow_mul, hc3, hd3,
     one_pow, one_pow, one_mul]
-
-omit [Finite G] in
-private theorem isPGroup_three_of_pow_three {H : Subgroup G} (h : ∀ x ∈ H, x ^ 3 = 1) :
-    IsPGroup 3 H := by
-  intro g
-  refine ⟨1, Subtype.ext ?_⟩
-  rw [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
-  exact h g.1 g.2
 
 theorem exists_lift_fusion {L : Subgroup G} {b d : G} (hdN : d ∈ Subgroup.normalizer (L : Set G))
     (hd3 : d ^ 3 = 1) (hbL : b ∈ L) (hb3 : b ^ 3 = 1) (hbd : b * d = d * b) {u₀ : G}

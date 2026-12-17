@@ -132,7 +132,7 @@ private theorem i167CLin_block_exists_aux4 {K : Type} [Field K] [Finite K] {n : 
     have := congrFun hab i
     simpa [MonoidHom.mulSingle_apply] using this
   refine ⟨i, hM'top, ?_⟩
-  have h1 := CFSG.LieType.SemisimpleCentralizers.Held.commutator_eq_self_of_isComponentOf_top hM'top
+  have h1 := AGLEmbedding.commutator_eq_self_of_component hM'top
   have h2 := Subgroup.commutator_mono hi hi
   rw [h1] at h2
   exact h2.trans (CFSG.LieType.SemisimpleCentralizers.Held.commutator_factorSub_le (H := fun k => GL (Fin (B.d k)) (B.D k))
@@ -191,9 +191,9 @@ private theorem i167CLin_block_exists_aux6 {K : Type} [Field K] [Finite K] {n : 
       rw [hMeq] at ha
       obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp ha
       obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-      have hy1 := CFSG.LieType.SemisimpleCentralizers.Held.eq_one_of_mem_statedSL_of_le_one (by omega) hy
+      have hy1 := RankThree.GF2n.Smith81.eq_one_of_mem_statedSL (by omega) hy
       rw [hy1, map_one, map_one]
-    exact CFSG.LieType.SemisimpleCentralizers.Held.not_isQuasisimple_of_comm
+    exact Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp.TensorAux.not_isQuasisimple_of_comm
       (fun a b => Subtype.ext (by simp [hall a a.2, hall b b.2])) hM.2.2
   exact ⟨i, hd2, hMeq⟩
 
@@ -373,10 +373,10 @@ private theorem i167CLin_block_fixed_aux9 {K : Type} [Field K] [Finite K] {n : �
       LinearMap.range (Matrix.toLin' (i167CLin_block_fixed_aux1 B i)) := by
   apply le_antisymm
   · intro v hv
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hv
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hv
     rw [LinearMap.mem_range]
     refine ⟨v, ?_⟩
-    rw [Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     have hzero : ∀ j, j ≠ i → i167CLin_block_fixed_aux1 B j *ᵥ v = 0 := by
       intro j hji
       set U := B.Φ (Pi.single j (Matrix.scalar (Fin (B.d j)) ((c j - 1)⁻¹))) with hU
@@ -388,13 +388,14 @@ private theorem i167CLin_block_fixed_aux9 {K : Type} [Field K] [Finite K] {n : �
       have hGE : G *ᵥ (E *ᵥ v) = E *ᵥ (G *ᵥ v) := by
         have h : Matrix.toLin' (G * E) = Matrix.toLin' (E * G) := by rw [hcomm]
         have h2 := congrArg (fun f : (Fin n → K) →ₗ[K] (Fin n → K) => f v) h
-        simpa only [Matrix.toLin'_mul, LinearMap.comp_apply, Matrix.toLin'_apply] using h2
+        simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.comp_apply, Matrix.mulVecLin_apply] using h2
       have hcomp : Matrix.toLin' E = Matrix.toLin' U ∘ₗ (Matrix.toLin' G ∘ₗ Matrix.toLin' E) := by
         conv_lhs => rw [hE]
-        rw [Matrix.toLin'_mul, Matrix.toLin'_mul]
+        simp only [Matrix.toLin'_apply']
+        rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul]
       have hEv : E *ᵥ v = U *ᵥ (G *ᵥ (E *ᵥ v)) := by
         have := congrArg (fun f : (Fin n → K) →ₗ[K] (Fin n → K) => f v) hcomp
-        simpa only [LinearMap.comp_apply, Matrix.toLin'_apply] using this
+        simpa only [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
       have hGv : G *ᵥ (E *ᵥ v) = 0 := by rw [hGE, hv]; simp
       calc E *ᵥ v = U *ᵥ (G *ᵥ (E *ᵥ v)) := hEv
         _ = 0 := by rw [hGv]; simp
@@ -402,7 +403,9 @@ private theorem i167CLin_block_fixed_aux9 {K : Type} [Field K] [Finite K] {n : �
       rw [← Matrix.sum_mulVec, i167CLin_block_fixed_aux4, Matrix.one_mulVec]
     exact (hvsum.trans (Fintype.sum_eq_single i hzero)).symm
   · rintro v ⟨u, rfl⟩
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec,
+    rw [LinearMap.mem_ker]
+    simp only [Matrix.toLin'_apply']
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec,
       i167CLin_block_fixed_aux6 B hc i, hi]
     simp
 
@@ -423,7 +426,8 @@ private theorem i167CLin_block_fixed_aux12 {K : Type} [Field K] [Finite K] {n : 
       ((Matrix.toLin' Y) ∘ₗ (i167CLin_block_fixed_aux10 B i)) := by
     rw [i167CLin_block_fixed_aux10]
     conv_lhs => rw [hY]
-    rw [Matrix.toLin'_mul, Matrix.toLin'_mul, LinearMap.comp_assoc]
+    simp only [Matrix.toLin'_apply']
+    rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, LinearMap.comp_assoc]
   rw [h]
   exact ⟨(Matrix.toLin' Y) ((i167CLin_block_fixed_aux10 B i) v), rfl⟩
 
@@ -491,7 +495,7 @@ private theorem i167CLin_block_fixed_aux_e_idem {K : Type} [Field K] [Finite K] 
   change Matrix.toLin' (i167CLin_block_fixed_aux1 B i) ∘ₗ
       Matrix.toLin' (i167CLin_block_fixed_aux1 B i) =
     Matrix.toLin' (i167CLin_block_fixed_aux1 B i)
-  rw [← Matrix.toLin'_mul, i167CLin_block_fixed_aux2]
+  rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, i167CLin_block_fixed_aux2]
 
 private theorem i167CLin_block_fixed_aux_e_id {K : Type} [Field K] [Finite K] {n : ℕ} {g : GL (Fin n) K}
     (B : LinBlock K g) (i : Fin B.r) :
@@ -522,7 +526,8 @@ private theorem i167CLin_block_fixed_aux15buildg {K : Type} [Field K] [Finite K]
     rw [h1, h2]
   apply B.Φrange w
   apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_mul, Matrix.toLin'_mul, hw, htilde_comm_g]
+  simp only [Matrix.toLin'_apply'] at hw htilde_comm_g ⊢
+  rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, hw, htilde_comm_g]
 
 private theorem i167CLin_block_fixed_aux15buildcorner {K : Type} [Field K] [Finite K] {n : ℕ}
     {g : GL (Fin n) K} (B : LinBlock K g) (i : Fin B.r)
@@ -573,17 +578,19 @@ private theorem i167CLin_block_fixed_aux15buildA {K : Type} [Field K] [Finite K]
   let w : Matrix (Fin n) (Fin n) K := LinearMap.toMatrix' htilde
   have hw : Matrix.toLin' w = htilde := by
     change Matrix.toLin' (LinearMap.toMatrix' htilde) = htilde
-    rw [Matrix.toLin'_toMatrix']
+    rw [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
   have he_g : e ∘ₗ Matrix.toLin' (g : Matrix (Fin n) (Fin n) K) = e := by
     change Matrix.toLin' (i167CLin_block_fixed_aux1 B i) ∘ₗ
         Matrix.toLin' (g : Matrix (Fin n) (Fin n) K) =
       Matrix.toLin' (i167CLin_block_fixed_aux1 B i)
-    rw [← Matrix.toLin'_mul, (i167CLin_block_fixed_aux16 B hc hi).2]
+    simp only [Matrix.toLin'_apply']
+    rw [← Matrix.mulVecLin_mul, (i167CLin_block_fixed_aux16 B hc hi).2]
   have hg_e : Matrix.toLin' (g : Matrix (Fin n) (Fin n) K) ∘ₗ e = e := by
     change Matrix.toLin' (g : Matrix (Fin n) (Fin n) K) ∘ₗ
         Matrix.toLin' (i167CLin_block_fixed_aux1 B i) =
       Matrix.toLin' (i167CLin_block_fixed_aux1 B i)
-    rw [← Matrix.toLin'_mul, (i167CLin_block_fixed_aux16 B hc hi).1]
+    simp only [Matrix.toLin'_apply']
+    rw [← Matrix.mulVecLin_mul, (i167CLin_block_fixed_aux16 B hc hi).1]
   have htilde_corner : htilde = e ∘ₗ (htilde ∘ₗ e) :=
     i167CLin_block_fixed_aux15buildcorner B i (fun v => rfl) (fun v => rfl)
   have hw_mem : w ∈ Set.range B.Φ :=
@@ -609,7 +616,9 @@ private theorem i167CLin_block_fixed_aux15 {K : Type} [Field K] [Finite K] {n : 
     i167CLin_block_fixed_aux15buildA B hc hi h
   have hYw : Y * w = w * Y := i167CLin_block_fixed_aux15a B i y hw_mem
   have hYh : Matrix.toLin' Y ∘ₗ htilde = htilde ∘ₗ Matrix.toLin' Y := by
-    rw [← hw, ← Matrix.toLin'_mul, ← Matrix.toLin'_mul, hYw]
+    rw [← hw]
+    simp only [Matrix.toLin'_apply']
+    rw [← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul, hYw]
   have hY'_apply : ∀ x : W, (Y' x : (Fin n → K)) = Matrix.toLin' Y (x : (Fin n → K)) := by
     intro x
     rfl
@@ -634,7 +643,8 @@ private theorem i167CLin_block_fixed_aux18mem {K : Type} [Field K] [Finite K] {n
       Matrix.toLin' (i167CLin_block_fixed_aux1 B i) ∘ₗ
       (Matrix.toLin' (B.Φ (Pi.single i x)) ∘ₗ Matrix.toLin' (i167CLin_block_fixed_aux1 B i))
     conv_lhs => rw [i167CLin_block_fixed_aux14 B i x]
-    rw [Matrix.toLin'_mul, Matrix.toLin'_mul, LinearMap.comp_assoc]
+    simp only [Matrix.toLin'_apply']
+    rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, LinearMap.comp_assoc]
   rw [h2]
   exact ⟨(Matrix.toLin' (B.Φ (Pi.single i x))) ((i167CLin_block_fixed_aux10 B i) v), rfl⟩
 
@@ -654,7 +664,7 @@ private theorem i167CLin_block_fixed_aux18inj {K : Type} [Field K] [Finite K] {n
     change Matrix.toLin' (i167CLin_block_fixed_aux1 B i) ∘ₗ
         Matrix.toLin' (i167CLin_block_fixed_aux1 B i) =
       Matrix.toLin' (i167CLin_block_fixed_aux1 B i)
-    rw [← Matrix.toLin'_mul, i167CLin_block_fixed_aux2]
+    rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, i167CLin_block_fixed_aux2]
   have he_id' : ∀ y : (Fin n → K), y ∈ i167CLin_block_fixed_aux11 B i →
       (i167CLin_block_fixed_aux10 B i) y = y := by
     rintro y ⟨u, rfl⟩
@@ -667,7 +677,8 @@ private theorem i167CLin_block_fixed_aux18inj {K : Type} [Field K] [Finite K] {n
       Matrix.toLin' (i167CLin_block_fixed_aux1 B i) ∘ₗ
       (Matrix.toLin' (B.Φ (Pi.single i x)) ∘ₗ Matrix.toLin' (i167CLin_block_fixed_aux1 B i))
     conv_lhs => rw [i167CLin_block_fixed_aux14 B i x]
-    rw [Matrix.toLin'_mul, Matrix.toLin'_mul, LinearMap.comp_assoc]
+    simp only [Matrix.toLin'_apply']
+    rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, LinearMap.comp_assoc]
   have h1 : Matrix.toLin' (B.Φ (Pi.single i x)) = Matrix.toLin' (B.Φ (Pi.single i y)) := by
     apply LinearMap.ext
     intro v
@@ -704,7 +715,8 @@ private theorem i167CLin_block_fixed_aux15buildB {K : Type} [Field K] [Finite K]
   obtain ⟨w', hw'⟩ := hw_mem
   have hw_corner : w = i167CLin_block_fixed_aux1 B i * w * i167CLin_block_fixed_aux1 B i := by
     apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, Matrix.toLin'_mul, hw]
+    simp only [Matrix.toLin'_apply'] at hw ⊢
+    rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, hw]
     exact htilde_corner
   have hw_eq : w = B.Φ (Pi.single i (w' i)) := by
     rw [hw_corner, ← hw']
@@ -765,7 +777,8 @@ private theorem i167CLin_block_fixed_aux17a {K : Type} [Field K] [Finite K] {n :
     exact hYeq.symm
   have hYcompose : Matrix.toLin' Y = Matrix.toLin' Y ∘ₗ e := by
     change Matrix.toLin' Y = Matrix.toLin' Y ∘ₗ Matrix.toLin' (i167CLin_block_fixed_aux1 B i)
-    rw [← Matrix.toLin'_mul, hYmul]
+    simp only [Matrix.toLin'_apply']
+    rw [← Matrix.mulVecLin_mul, hYmul]
   calc Matrix.toLin' Y v = Matrix.toLin' Y (e v) := by
         conv_lhs => rw [hYcompose]
         rw [LinearMap.comp_apply]
@@ -961,7 +974,7 @@ theorem i167CLin_block_fixed_triv {K : Type} [Field K] [Finite K] {n : ℕ} {g :
   obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.mp hm
   obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hz
   obtain ⟨u, rfl⟩ := LinearMap.mem_range.mp hv
-  rw [Matrix.toLin'_apply]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hv0 : (((B.θ (MonoidHom.mulSingle (fun j => GL (Fin (B.d j)) (B.D j)) i x) : GL (Fin n) K) :
         Matrix (Fin n) (Fin n) K) - 1) *ᵥ (((g : Matrix (Fin n) (Fin n) K) - 1) *ᵥ u) = 0 := by
     rw [Matrix.mulVec_mulVec, i167CLin_block_fixed_triv_aux1 B hc hi x, Matrix.zero_mulVec]

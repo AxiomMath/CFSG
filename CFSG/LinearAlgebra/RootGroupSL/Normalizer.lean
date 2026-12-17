@@ -11,12 +11,6 @@ open CFSG.Open
 
 variable {k E X : Type} [Field k] [Field E] [Algebra k E] [AddCommGroup X] [Module k X]
 
-private lemma add_self_eq_zero_of_charTwo (K : Type*) [Field K] [CharP K 2]
-    {A : Type*} [AddCommGroup A] [Module K A] (x : A) : x + x = 0 := by
-  calc x + x = (1 : K) • x + (1 : K) • x := by rw [one_smul]
-    _ = ((1 : K) + 1) • x := (add_smul _ _ _).symm
-    _ = 0 := by rw [CharTwo.add_self_eq_zero (1 : K), zero_smul]
-
 private def rootEquivSubOne (t : E) : DSpace E X →ₗ[k] DSpace E X :=
   (rootEquiv k X t : DSpace E X →ₗ[k] DSpace E X) - (1 : DSpace E X →ₗ[k] DSpace E X)
 
@@ -282,13 +276,13 @@ theorem blockSL_mem_normalizer_iff [Finite E] (a : E ≃ₗ[k] E) (g : X ≃ₗ[
 
 private lemma unipElt_zero_sq [CharP k 2] (ψ : E →ₗ[k] E) :
     unipElt (0 : X →ₗ[k] E) (0 : E →ₗ[k] X) ψ ^ 2 = 1 := by
-  rw [pow_two, unipElt_mul]
-  simp [unipElt_zero, add_self_eq_zero_of_charTwo k]
+  rw [pow_two, unipElt_mul_aux]
+  simp [unipElt_zero, LocalAnalysis.GLTheoremA.S172C.Rank.vec_add_self k]
 
 private lemma unipElt_sq [CharP k 2] (φ : X →ₗ[k] E) (χ : E →ₗ[k] X) (ψ : E →ₗ[k] E) :
     unipElt φ χ ψ ^ 2 = unipElt 0 0 (φ ∘ₗ χ) := by
-  rw [pow_two, unipElt_mul, add_self_eq_zero_of_charTwo k φ,
-    add_self_eq_zero_of_charTwo k χ, add_self_eq_zero_of_charTwo k ψ, zero_add]
+  rw [pow_two, unipElt_mul_aux, LocalAnalysis.GLTheoremA.S172C.Rank.vec_add_self k φ,
+    LocalAnalysis.GLTheoremA.S172C.Rank.vec_add_self k χ, LocalAnalysis.GLTheoremA.S172C.Rank.vec_add_self k ψ, zero_add]
 
 private lemma unipElt_pow_four [CharP k 2] (φ : X →ₗ[k] E) (χ : E →ₗ[k] X) (ψ : E →ₗ[k] E) :
     unipElt φ χ ψ ^ 4 = 1 := by
@@ -309,18 +303,6 @@ theorem isPGroup_QK [CharP k 2] : IsPGroup 2 (QK k E X) := by
   rw [show ((g : SpecialLinearGroup k (DSpace E X)) : DSpace E X ≃ₗ[k] DSpace E X) =
       unipElt φ χ ψ from hg_eq]
   exact unipElt_pow_four φ χ ψ
-
-private theorem le_pCoreOf_of_normal {G : Type*} [Group G] {p : ℕ} {N H : Subgroup G}
-    (hNH : N ≤ H) (hN : (N.subgroupOf H).Normal) (hp : IsPGroup p N) :
-    N ≤ pCoreOf p H := by
-  have hsub : IsPGroup p (N.subgroupOf H) :=
-    hp.of_equiv (Subgroup.subgroupOfEquivOfLe hNH).symm
-  have hcore : N.subgroupOf H ≤ CFSG.pCore p ↥H := by
-    rw [CFSG.pCore_eq_iSup]
-    exact le_iSup_of_le (N.subgroupOf H) (le_iSup_of_le hN (le_iSup_of_le hsub le_rfl))
-  intro x hx
-  refine Subgroup.mem_map.mpr ⟨⟨x, hNH hx⟩, ?_, rfl⟩
-  exact hcore (Subgroup.mem_subgroupOf.mpr hx)
 
 theorem QK_le_pCoreOf_normalizer [CharP k 2] :
     QK k E X ≤
@@ -355,6 +337,6 @@ theorem QK_le_pCoreOf_normalizer [CharP k 2] :
       have hqM' := hqM ((n : DSpace E X ≃ₗ[k] DSpace E X).symm v)
       have h := (mem_flagK_iff_of_mem_normalizer hn _).mpr hqM'
       simpa [mul_apply_eq_comp, LinearEquiv.coe_inv, map_sub] using h
-  exact le_pCoreOf_of_normal hNH hQKn isPGroup_QK
+  exact le_pCoreOf_of_normal_aux hNH hQKn isPGroup_QK
 
 end CFSG.LinearAlgebra.RootGroupSL

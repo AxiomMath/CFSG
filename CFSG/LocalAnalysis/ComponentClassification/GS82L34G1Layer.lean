@@ -38,9 +38,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CB10
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CIA0
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CIA0Defs
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CIRed
-public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82Final
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82FinalA
-public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82FinalB
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82SecondCentral
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7U4Lift
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBSections
@@ -53,9 +51,10 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Thm11Defs
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeGroup
 public import CFSG.Sporadic.Suz.Setup
 public import CFSG.Sporadic.Suz.W64Spec
-public import CFSG.Sporadic.ThSchreier.Max3ActionBase1
 public import CFSG.Sporadic.ThSchreier.Rigidity
-public import Certificates.Certificate10091Base
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -198,18 +197,6 @@ section Abstract
 
 variable {H : Type*} [Group H] {Z : Subgroup H}
 
-theorem commutator_mul_central_left {g k z : H} (hz : z ∈ center H) : ⁅g * z, k⁆ = ⁅g, k⁆ := by
-  have h1 : z * k * z⁻¹ = k := by rw [← (mem_center_iff.1 hz k), mul_inv_cancel_right]
-  calc ⁅g * z, k⁆ = g * (z * k * z⁻¹) * g⁻¹ * k⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = ⁅g, k⁆ := by rw [h1, commutatorElement_def]
-
-theorem commutator_mul_central_right {g k z : H} (hz : z ∈ center H) : ⁅g, k * z⁆ = ⁅g, k⁆ := by
-  have h1 : z * g⁻¹ * z⁻¹ = g⁻¹ := by rw [← (mem_center_iff.1 hz g⁻¹), mul_inv_cancel_right]
-  calc ⁅g, k * z⁆ = g * k * (z * g⁻¹ * z⁻¹) * k⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = ⁅g, k⁆ := by rw [h1, commutatorElement_def]
-
 theorem conj_eq_mul_central {d g : H} :
     d⁻¹ * g * d = g * ((d * g)⁻¹ * (g * d)) := by group
 
@@ -220,8 +207,8 @@ theorem commutator_comm_of_central (hZ : Z ≤ center H) {d g h : H}
     calc d⁻¹ * ⁅g, h⁆ * d = ⁅d⁻¹ * g * d, d⁻¹ * h * d⁆ := by
           simp only [commutatorElement_def]; group
       _ = ⁅g, h⁆ := by
-          rw [conj_eq_mul_central, conj_eq_mul_central, commutator_mul_central_left (hZ hg),
-            commutator_mul_central_right (hZ hh)]
+          rw [conj_eq_mul_central, conj_eq_mul_central, StandardType.TwoLocalAt.commutatorElement_mul_center_left (hZ hg),
+            StandardType.TwoLocalAt.commutatorElement_mul_center_right (hZ hh)]
   calc ⁅g, h⁆ * d = d * (d⁻¹ * ⁅g, h⁆ * d) := by group
     _ = d * ⁅g, h⁆ := by rw [key]
 
@@ -263,13 +250,6 @@ theorem conj_mem_X1 {x k : G4} (hx : x ∈ centralizer ({π dSL} : Set G4)) (hk 
   rw [← map_inv, ← map_mul, ← map_mul]
   exact mem_map_of_mem _ (mem_cent_iff.2 (conj_comm_of_central
     (scalars_le_center 4 (ZMod 7)) (proj_mem_Cd.1 hx) (mem_cent_iff.1 hg)))
-
-theorem map_commutator_eq_one {K M : Type*} [Group K] [CommMonoid M] (f : K →* M) (a b : K) :
-    f ⁅a, b⁆ = 1 := by
-  rw [commutatorElement_def, map_mul, map_mul, map_mul]
-  calc f a * f b * f a⁻¹ * f b⁻¹ = f (a * a⁻¹) * f (b * b⁻¹) := by
-        rw [map_mul, map_mul]; ac_rfl
-    _ = 1 := by simp
 
 theorem commutator_X1_le : ⁅X1, X1⁆ ≤ blockImage := by
   rw [commutator_le]
@@ -340,7 +320,7 @@ theorem beta2_injective : Function.Injective beta2 := by
 theorem card_zmod7 : Nat.card (ZMod 7) = 7 := Nat.card_zmod 7
 
 instance : Group.IsPerfect SL(2, ZMod 7) :=
-  (GH74.Generic.BProg.B1.PilotS3.isQuasisimple_sl2 (F := ZMod 7) (by rw [card_zmod7]; norm_num)).1
+  (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 (F := ZMod 7) (by rw [card_zmod7]; norm_num)).1
 
 theorem B1_perfect : ⁅B1, B1⁆ = B1 := by
   have : Group.IsPerfect B1 := Group.IsPerfect.range beta1
@@ -371,7 +351,7 @@ theorem blockImage_le_sup : blockImage ≤ B1 ⊔ B2 := by
   rintro _ ⟨⟨a, b⟩, rfl⟩
   show π (blk a b) ∈ B1 ⊔ B2
   rw [proj_blk_eq]
-  exact mul_mem (mem_sup_left ⟨a, rfl⟩) (mem_sup_right ⟨b, rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_left ⟨a, rfl⟩) (Subgroup.mem_sup_right ⟨b, rfl⟩)
 
 theorem B1_le_blockImage : B1 ≤ blockImage := by
   rintro _ ⟨a, rfl⟩; exact mem_blockImage.2 ⟨a, 1, (beta1_apply a).symm⟩
@@ -416,16 +396,6 @@ theorem conj_mem_B2 {x b : G4} (hx : x ∈ blockImage) (hb : b ∈ B2) : x * b *
   rw [proj_blk_eq, beta_comm p q, _root_.mul_inv_rev, map_mul, map_mul, map_inv,
     mul_assoc (beta2 q) (beta1 p) (beta2 a), beta_comm p a]
   group
-
-theorem subnormal_of_chain {X : Type*} [Group X] {B S C : Subgroup X} (hBS : B ≤ S) (_hSC : S ≤ C)
-    (hB : ∀ s ∈ S, ∀ b ∈ B, s * b * s⁻¹ ∈ B) (hS : ∀ c ∈ C, ∀ s ∈ S, c * s * c⁻¹ ∈ S) :
-    (B.subgroupOf C).IsSubnormal := by
-  have hSn : (S.subgroupOf C).Normal :=
-    ⟨fun n hn g => mem_subgroupOf.2 (hS g.1 g.2 n.1 (mem_subgroupOf.1 hn))⟩
-  refine IsSubnormal.step _ (S.subgroupOf C) (subgroupOf_mono C hBS) hSn.isSubnormal
-    ⟨fun n hn g => ?_⟩
-  rw [mem_subgroupOf, mem_subgroupOf] at hn ⊢
-  exact hB ((g : C) : X) (mem_subgroupOf.1 g.2) _ hn
 
 theorem isPCompIn_of_subnormal_sl2 {X : Type*} [Group X] [Finite X] {B C : Subgroup X}
     (hBC : B ≤ C) (hsub : (B.subgroupOf C).IsSubnormal) (e : ↥B ≃* SL(2, ZMod 7)) :
@@ -577,7 +547,7 @@ theorem pPrimeCore_blockImage : pPrimeCore 2 ↥blockImage = ⊥ := by
   rw [← hpq] at hcomm1 hcomm2
   have hsq := sq_eq_one_of_comm hcomm1 hcomm2
   have hn2 : n ^ 2 = 1 := Subtype.ext (by rw [Subgroup.coe_pow, ← hpq, hsq]; rfl)
-  have hodd := GH74.Generic.BProg.B1.PilotS3.odd_orderOf_of_mem_pPrimeCore hn
+  have hodd := X11.odd_orderOf_of_mem_core hn
   have hdvd := orderOf_dvd_of_pow_eq_one hn2
   have : orderOf n = 1 := by
     rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThreeBData
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -29,14 +31,6 @@ theorem eeq_complete {x y : E} (h : toE x = toE y) : _root_.Timmesfeld.M3B.eeq x
   have h1 : (toE x).1 = (toE y).1 := congrArg Prod.fst h
   have h2 : (toE x).2 = (toE y).2 := congrArg Prod.snd h
   exact ⟨fun i _ => toZ_injective (congrFun h1 i), toZ_injective h2⟩
-
-theorem adEq_complete {D D' : AD} (h : toD D = toD D') :
-    _root_.Timmesfeld.M3B.adEq D D' = true := by
-  unfold _root_.Timmesfeld.M3B.adEq
-  simp only [Bool.and_eq_true, List.all_eq_true, beq_iff_eq]
-  have h1 : (toD D).1 = (toD D').1 := congrArg Prod.fst h
-  have h2 : (toD D).2 = (toD D').2 := congrArg Prod.snd h
-  exact ⟨fun i _ => eeq_complete (congrFun h1 i), toZ_injective h2⟩
 
 section Datum
 
@@ -90,7 +84,7 @@ theorem zconj_eq {t : Gmat} {D : AD} (ht : IsAct tbSys t (toD D)) (x y : E) :
 theorem lam_eq_one {x : Gmat} {D : ActD 12} (h : IsAct tbSys x D) (h3 : x ^ 3 = 1) : D.2 = 1 := by
   have h2 : x⁻¹ * tbw * x = tbw ^ D.2.val := h.2
   have e1 : ∀ m : ℕ, x⁻¹ * tbw ^ m * x = tbw ^ (D.2.val * m) := fun m => by
-    rw [← conj_pow_inv, h2, ← pow_mul]
+    rw [← Wreathed.BrauerWong.inv_conj_pow, h2, ← pow_mul]
   have e3 : x⁻¹ * (x⁻¹ * (x⁻¹ * tbw * x) * x) * x = tbw := by
     have : x⁻¹ * (x⁻¹ * (x⁻¹ * tbw * x) * x) * x = (x ^ 3)⁻¹ * tbw * x ^ 3 := by
       rw [pow_three, mul_inv_rev, mul_inv_rev]; group

@@ -11,14 +11,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LocalAnalysis.ComponentInitial
   CFSG.LieType.AlgebraicGroups
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
-theorem pComponent_quasisimple_of_ambient {M : Type*} [Group M] {X : Subgroup M} {ℓ : ℕ}
-    (h : ∀ L : Subgroup M, L ≤ X → CFSG.IsPComponent ℓ (L.subgroupOf X) → CFSG.IsQuasisimple L)
-    (J : Subgroup X) (hJ : CFSG.IsPComponent ℓ J) : CFSG.IsQuasisimple J := by
-  have hJL : (J.map X.subtype).subgroupOf X = J :=
-    Subgroup.comap_map_eq_self_of_injective X.subtype_injective J
-  have hq := h (J.map X.subtype) (Subgroup.map_subtype_le J) (by rw [hJL]; exact hJ)
-  exact (isQuasisimple_congr (J.equivMapOfInjective X.subtype X.subtype_injective)).2 hq
-
 theorem inner_involution_fixed_p_components
     {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hf : 1 ≤ f) (K : Type) [Field K] [Finite K] (hK : Nat.card K = (p ^ f) ^ 3)

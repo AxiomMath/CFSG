@@ -27,11 +27,15 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingTr
 public import CFSG.LocalAnalysis.ComponentInitial.BlockOvergroupDichotomy
 public import CFSG.LocalAnalysis.ComponentInitial.GeneralizedFittingProduct
 public import CFSG.LocalAnalysis.ComponentInitial.PerfectOuterInjection
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_1_12
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -98,7 +102,7 @@ theorem Cfg.component_center_bot (hF : fittingSubgroup H = ⊥) {T : Sylow 2 H} 
     intro g hg
     exact (Subgroup.mem_centralizer_singleton_iff.mp (hle hg)).symm
   have hzF : z ∈ fittingSubgroup H := by
-    apply CFSG.ComponentClassification.UnbalancedLayer.center_layer_le_fittingSubgroup
+    apply WholeGroup.center_layer_le_fittingSubgroup
     refine ⟨⟨z, hzE⟩, ?_, rfl⟩
     exact Subgroup.mem_center_iff.mpr (fun g => Subtype.ext (hcentral g g.2).symm)
   rw [hF] at hzF
@@ -131,7 +135,7 @@ theorem exists_E4_in_component {L : Subgroup H}
   obtain ⟨E', -, hE'el, hE'card⟩ := SU1.exists_isElemAbelian_of_le_pRank Nat.prime_two
     (H := (⊤ : Subgroup ↥L)) (k := 2) h2
   refine ⟨E'.map L.subtype, Subgroup.map_subtype_le E', ?_, ?_⟩
-  · rw [SU1.isElemAbelian_iff] at hE'el ⊢
+  · rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff] at hE'el ⊢
     obtain ⟨hc, hp⟩ := hE'el
     constructor
     · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
@@ -203,18 +207,18 @@ theorem Cfg.component_normalized_of_centerless {T : Sylow 2 H} {x : H}
     rw [← hEcard]
     exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
   have hVel : Open.IsElemAbelian 2 V := by
-    rw [SU1.isElemAbelian_iff]
+    rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
     constructor
     · rintro _ ⟨e₁, rfl⟩ _ ⟨e₂, rfl⟩
       rw [← map_mul, ← map_mul]
       congr 1
       apply Subtype.ext
-      exact (SU1.isElemAbelian_iff.mp hEel).1 _ e₁.2 _ e₂.2
+      exact (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hEel).1 _ e₁.2 _ e₂.2
     · rintro _ ⟨e, rfl⟩
       rw [← map_pow]
       have : e ^ 2 = 1 := by
         apply Subtype.ext
-        simpa using (SU1.isElemAbelian_iff.mp hEel).2 _ e.2
+        simpa using (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hEel).2 _ e.2
       rw [this, map_one]
   have hVx : ∀ v ∈ V, v * x = x * v := by
     rintro _ ⟨e, rfl⟩
@@ -298,7 +302,7 @@ theorem exists_fixed_involution_of_even {X : Subgroup H} (hX : 2 ∣ Nat.card X)
     rw [hY]; exact h2
   obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := ↥(X ⊓ centralizer ({x} : Set H))) 2 hdvd
   have hg' : orderOf (g : H) = 2 := by rw [Subgroup.orderOf_coe]; exact hg
-  refine ⟨(g : H), (Subgroup.mem_inf.mp g.2).1, ?_, mul_self_eq_one_of_orderOf_two hg', ?_⟩
+  refine ⟨(g : H), (Subgroup.mem_inf.mp g.2).1, ?_, mul_self_eq_one_of_orderOf_eq_two hg', ?_⟩
   · intro h1; rw [h1, orderOf_one] at hg'; omega
   · have h1 := Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp g.2).2
     calc x * (g : H) * x⁻¹ = (g : H) * x * x⁻¹ := by rw [← h1]
@@ -309,17 +313,13 @@ theorem Cfg.x_notMem_component {T : Sylow 2 H} {x : H} (h : Cfg H T x) {L : Subg
     (hL : IsComponent L) : x ∉ L :=
   h.x_notMem_of_perfect (Subgroup.isPerfect_iff.mp hL.1.1)
 
-omit [Finite H] in
-theorem isElemAbelian_of_class {K : Type} [Group K] (V : Subgroup K) [IsElementaryAbelian 2 V] :
-    Open.IsElemAbelian 2 V := CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mpr inferInstance
-
 theorem four_group_fixed_of_inner {K : Type} [Group K] [Finite K] [IsSimpleGroup K]
     (hnab : ∃ a b : K, a * b ≠ b * a) (G : K) (hG2 : (MulAut.conj G) ^ 2 = 1) :
     ∃ V : Subgroup K, (∀ v ∈ V, MulAut.conj G v = v) ∧ Open.IsElemAbelian 2 V ∧ Nat.card V = 4 := by
   obtain ⟨V, hV, hVel, hVcard⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.FixedFourGroup.exists_four_group_le_fixedSubgroup_conj
       hnab G hG2
-  exact ⟨V, fun v hv => hV hv, isElemAbelian_of_class V, hVcard⟩
+  exact ⟨V, fun v hv => hV hv, Quasithin.H13.U3.isElemAbelian_of_isElementaryAbelian' V, hVcard⟩
 
 open CFSG.LocalCores in
 theorem Cfg.component_not_inner_of_centerless {T : Sylow 2 H} {x : H} (h : Cfg H T x)
@@ -344,7 +344,7 @@ theorem Cfg.component_not_inner_of_centerless {T : Sylow 2 H} {x : H} (h : Cfg H
   obtain ⟨V, hVfix, hVel', hVcard⟩ := four_group_fixed_of_inner hnab G hG2
   set W : Subgroup H := V.map L.subtype with hW
   have hWel : Open.IsElemAbelian 2 W := by
-    rw [SU1.isElemAbelian_iff] at hVel' ⊢
+    rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff] at hVel' ⊢
     obtain ⟨hc, hp⟩ := hVel'
     constructor
     · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
@@ -416,7 +416,7 @@ theorem Cfg.component_unique (hF : fittingSubgroup H = ⊥) {T : Sylow 2 H} {x :
   have huv : u * v = v * u := (Subgroup.mem_centralizer_iff.mp huC v hvL).symm
   have hnot : v ∉ zpowers u := by
     intro hmem
-    rcases LemmaYAux.eq_one_or_eq_of_mem_zpowers hu2 hmem with h1 | h1
+    rcases mem_zpowers_involution hu2 hmem with h1 | h1
     · exact hv1 h1
     · apply hu1
       refine hZL u (by rw [← h1]; exact hvL) (fun l hl => ?_)
@@ -441,9 +441,9 @@ theorem Cfg.component_unique (hF : fittingSubgroup H = ⊥) {T : Sylow 2 H} {x :
     have hcomm' : ∀ a ∈ zpowers u, ∀ b ∈ zpowers v, a * b = b * a := by
       rintro a ⟨m, rfl⟩ b ⟨n, rfl⟩
       exact ((Commute.zpow_zpow (show Commute u v from huv) m n)).eq
-    obtain ⟨a, ha, b, hb, hab⟩ := SU1.mem_sup_of_commute hcomm' hx
-    rcases LemmaYAux.eq_one_or_eq_of_mem_zpowers hu2 ha with ha1 | ha1
-    · rcases LemmaYAux.eq_one_or_eq_of_mem_zpowers hv2 hb with hb1 | hb1
+    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_comm hcomm' hx
+    rcases mem_zpowers_involution hu2 ha with ha1 | ha1
+    · rcases mem_zpowers_involution hv2 hb with hb1 | hb1
       ·
         have := h.x2
         rw [ha1, hb1, one_mul] at hab
@@ -452,7 +452,7 @@ theorem Cfg.component_unique (hF : fittingSubgroup H = ⊥) {T : Sylow 2 H} {x :
       ·
         rw [ha1, hb1, one_mul] at hab
         exact h.x_notMem_component hL (hab ▸ hvL)
-    · rcases LemmaYAux.eq_one_or_eq_of_mem_zpowers hv2 hb with hb1 | hb1
+    · rcases mem_zpowers_involution hv2 hb with hb1 | hb1
       ·
         rw [ha1, hb1, mul_one] at hab
         apply h.component_not_inner hF hL hxL
@@ -513,7 +513,7 @@ theorem Cfg.fstar_simple (hF : fittingSubgroup H = ⊥) {T : Sylow 2 H} {x : H} 
       calc x * v = x * v * x⁻¹ * x := by group
         _ = v * x := by rw [hxv]
     exact SU1.le_pRank (p := 2) (by norm_num) hle
-      (SU1.isElemAbelian_zpowers (by rw [pow_two]; exact hv2))
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [pow_two]; exact hv2))
       (k := 1) (by rw [Nat.card_zpowers, hvo]; norm_num)
 
 end CFSG.GH74.Uniqueness.SU.K.R3

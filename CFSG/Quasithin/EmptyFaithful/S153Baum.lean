@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153Sub
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -11,36 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin.S1417
 section Generic
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem eq_of_inf_normalizer_le {P S : Subgroup G} (hP : IsPGroup 2 P) (hSP : S ≤ P)
-    (hN : P ⊓ Subgroup.normalizer (S : Set G) ≤ S) : S = P := by
-  by_contra hne
-  have hIPlt : S.subgroupOf P < ⊤ := by
-    refine lt_top_iff_ne_top.2 fun htop => hne ?_
-    refine le_antisymm hSP fun x hx => ?_
-    have : (⟨x, hx⟩ : P) ∈ S.subgroupOf P := by rw [htop]; trivial
-    exact Subgroup.mem_subgroupOf.mp this
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hnc : NormalizerCondition P := Group.normalizerCondition_of_isNilpotent (G := P)
-  have hlt : S.subgroupOf P < Subgroup.normalizer ((S.subgroupOf P : Subgroup P) : Set P) :=
-    hnc _ hIPlt
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt hlt
-  have hxNorm : (x : G) ∈ Subgroup.normalizer (S : Set G) := by
-    have hxsub : x ∈ (Subgroup.normalizer (S : Set G)).subgroupOf P := by
-      rw [Subgroup.subgroupOf_normalizer_eq hSP]
-      exact hxN
-    exact Subgroup.mem_subgroupOf.mp hxsub
-  exact hxnot (Subgroup.mem_subgroupOf.mpr (hN ⟨x.2, hxNorm⟩))
-
-theorem isSylowTwoOf_of_normalizer_le {K S M : Subgroup G} (hSK : S ≤ K)
-    (hNM : Subgroup.normalizer (S : Set G) ≤ M) (hSyl : IsSylowTwoOf S (K ⊓ M)) :
-    IsSylowTwoOf S K := by
-  rw [A4.isSylowTwoOf_iff_maximal] at hSyl ⊢
-  refine ⟨hSK, hSyl.2.1, fun P hPK hP hSP => ?_⟩
-  have h1 : P ⊓ Subgroup.normalizer (S : Set G) ≤ S :=
-    hSyl.2.2 _ (le_inf (inf_le_left.trans hPK) (inf_le_right.trans hNM)) hP.to_inf_left
-      (le_inf hSP Subgroup.le_normalizer)
-  exact (eq_of_inf_normalizer_le hP hSP h1).ge
 
 end Generic
 
@@ -84,12 +56,6 @@ section Model
 variable {G : Type} [Group G] [Finite G] {V M T : Subgroup G} (hV : IsElemAbelian 2 V)
   {L₁ L₂ : Subgroup (MulAut (IntMod V hV))} {tb : MulAut (IntMod V hV)}
 
-theorem card_le_of_isFFStarOffender {W : Type*} [CommGroup W] [Finite W]
-    {X A : Subgroup (MulAut W)} (hA : IsFFStarOffender X A) :
-    Nat.card W ≤ Nat.card A * Nat.card (fixV A) := by
-  have := hA.card_le (bot_le : (⊥ : Subgroup (MulAut W)) ≤ A)
-  rwa [B1.card_bot_mul_card_fixV] at this
-
 theorem autI_thompsonJ_eq (hS : OfourStruct (autI hV M) L₁ L₂ tb) (hTM : T ≤ M)
     (hMN : M ≤ Subgroup.normalizer (V : Set G)) (hVT : V ≤ T)
     (hJ : ¬ thompsonJ T ≤ Subgroup.centralizer (V : Set G))
@@ -105,11 +71,11 @@ theorem autI_thompsonJ_eq (hS : OfourStruct (autI hV M) L₁ L₂ tb) (hTM : T �
   apply le_antisymm
   · refine iSup_le fun B => iSup_le fun hB => iSup_le fun hBT => ?_
     have hFF := offenderImages_isFFStarOffender hV hVT hTN hB
-    exact (hoff B hBT hFF.2.1 hFF.2.2.1 (card_le_of_isFFStarOffender hFF)).1
+    exact (hoff B hBT hFF.2.1 hFF.2.2.1 (B1.card_mul_card_fixV_of_isFFStarOffender_ge hFF)).1
   · obtain ⟨B₀, hB₀⟩ := (offenderImages_nonempty_iff_not_le hV).2 hJ
     have hFF₀ := offenderImages_isFFStarOffender hV hVT hTN hB₀
     have hτT : τ ∈ autI hV T := hF.τ_T
-    have hcl := (hoff B₀ hFF₀.1 hFF₀.2.1 hFF₀.2.2.1 (card_le_of_isFFStarOffender hFF₀)).2
+    have hcl := (hoff B₀ hFF₀.1 hFF₀.2.1 hFF₀.2.2.1 (B1.card_mul_card_fixV_of_isFFStarOffender_ge hFF₀)).2
     have hs : s₁ ∈ ffJP (offenderImages hV T) (autI hV T) ∧
         s₂ ∈ ffJP (offenderImages hV T) (autI hV T) := by
       have hB₁ := offenderImages_conj hV hB₀ hτT
@@ -231,7 +197,7 @@ theorem omegaOneCenter_inf_eq (hS : OfourStruct (autI hV M) L₁ L₂ tb) (hTM :
   apply le_antisymm
   · rintro x ⟨hxE, hxV⟩
     rw [← hCeq]
-    exact ⟨hxV, A4.centerOf_le_centralizer _ (A4.omegaOneCenterOf_le_centerOf _ hxE)⟩
+    exact ⟨hxV, A4.centerOf_le_centralizer _ (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hxE)⟩
   · intro x hx
     refine ⟨?_, hx.1⟩
     rw [(omegaOne_centralizer_thompsonJ T).2]
@@ -265,7 +231,7 @@ theorem OfourStruct.isElemAbelian_inf_sup (h : OfourStruct X L₁ L₂ t)
       · rw [hx]; exact hF.sylow.s₁_mem_S
       · rw [Set.mem_singleton_iff.mp hx]; exact hF.sylow.s₂_mem_S
   rw [hEq]
-  refine B2F.isElemAbelian_closure ?_ ?_
+  refine Sporadic.Th.Max3.Rank.isElemAbelian_closure ?_ ?_
   · rintro a (ha | ha) b (hb | hb)
     · rw [ha, hb]
     · rw [ha, Set.mem_singleton_iff.mp hb]; exact hF.comm
@@ -347,7 +313,7 @@ theorem isSylowTwoOf_nS (hS : OfourStruct (autI hV M) L₁ L₂ tb) (hTM : T ≤
       le_antisymm (inf_le_inf_right _ hAM) fun x hx => ⟨hCA hx, hx.2⟩
     rw [e1, e2]
     exact A4.isSylowTwoOf_inf_normal hT inf_le_left
-      (B2F.le_normalizer_inf Subgroup.le_normalizer (B2F.le_normalizer_centralizer hMN))
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hMN))
   have h2 : IsSylowTwoOf (autI hV S) (autI hV A) := by
     rw [hSbar]
     exact A4.isSylowTwoOf_mono (hS.isSylow_sup hsyl) (hSbar ▸ autI_mono hV hSA) hAbar
@@ -400,7 +366,7 @@ theorem isSylowTwoOf_nS_normalizer (hS : OfourStruct (autI hV M) L₁ L₂ tb) (
       (inf_le_inf_left M ((Subgroup.centralizer_le hV₁V).trans
         (Subgroup.centralizer_le_normalizer _)))
       ((autI_nS hV hS le_rfl).le.trans inf_le_right)
-  exact isSylowTwoOf_of_normalizer_le inf_le_right hNM
+  exact H13.Sec1215.isSylowTwoOf_of_normalizer_le inf_le_right hNM
     (by rw [inf_comm (Subgroup.normalizer (V₁ : Set G)) M]; exact hSyl)
 
 theorem isSylowTwoOf_nS_centralizer (hS : OfourStruct (autI hV M) L₁ L₂ tb) (hTM : T ≤ M)
@@ -425,7 +391,7 @@ theorem isSylowTwoOf_nS_centralizer (hS : OfourStruct (autI hV M) L₁ L₂ tb) 
       (le_inf (inf_le_left.trans hTM) hSC) inf_le_left
       (inf_le_inf_left M (Subgroup.centralizer_le (inf_le_left.trans hV₁V)))
       (autI_inf_centralizer_le hV hS hTM hMN hsyl)
-  exact isSylowTwoOf_of_normalizer_le hSC hNM
+  exact H13.Sec1215.isSylowTwoOf_of_normalizer_le hSC hNM
     (by rw [inf_comm (Subgroup.centralizer
       ((V₁ ⊓ Subgroup.centralizer (S : Set G) : Subgroup G) : Set G)) M]; exact hSyl)
 
@@ -435,14 +401,6 @@ end Syl
 namespace Hyp153
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ : Subgroup G} {t : G}
-
-omit [Finite G] in
-private theorem thompsonJ_le_baum_self (T : Subgroup G) : thompsonJ T ≤ baum T := by
-  intro j hj
-  refine ⟨(iSup_le fun _ => iSup_le fun hA => hA.1 : thompsonJ T ≤ T) hj,
-    Subgroup.mem_centralizer_iff.2 fun e he => ?_⟩
-  exact (Subgroup.mem_centralizer_iff.mp
-    (A4.centerOf_le_centralizer _ (A4.omegaOneCenterOf_le_centerOf _ he)) j hj).symm
 
 theorem lemma_15_3_5 (h : Hyp153 G T Mc M) (D : Decomp153 T M V₁ V₂ t) :
     (thompsonJ T ≤ Subgroup.centralizer (VZ T M : Set G) ∧
@@ -469,14 +427,14 @@ theorem lemma_15_3_5 (h : Hyp153 G T Mc M) (D : Decomp153 T M V₁ V₂ t) :
     have hBS := baum_le_nS_of_not_le hV hS h.T_le h.le_normalizer h.VZ_le_T hJ hsyl
     have hBbar : autI hV (baum T) = autI hV (thompsonJ T) :=
       le_antisymm ((autI_mono hV hBS).trans (hSbar.trans hJbar.symm).le)
-        (autI_mono hV (thompsonJ_le_baum_self T))
+        (autI_mono hV (C1GN.thompsonJ_le_baum T))
     refine ⟨hBbar, hJbar.trans hSbar.symm, ?_, ?_, ?_⟩
     · have hS4 : Nat.card ↥(autI hV T ⊓ (L₁ ⊔ L₂)) = 4 := hS.card_S hsyl
       have hEA := hS.isElemAbelian_inf_sup hsyl
       rw [← hSbar] at hS4 hEA
       exact ⟨hEA, hS4⟩
     · exact omegaOneCenter_inf_eq hV hS h.T_le h.le_normalizer h.VZ_le_T hJ hsyl
-    · exact ⟨B2F.isElemAbelian_mono inf_le_left h.elemAbelian, D.card_ZS h⟩
+    · exact ⟨Fan86.Sigma3.elem_mono inf_le_left h.elemAbelian, D.card_ZS h⟩
 
 
 theorem baum_le_nS (h : Hyp153 G T Mc M) (D : Decomp153 T M V₁ V₂ t) :

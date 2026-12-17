@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscQuot614Comm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -26,19 +27,11 @@ namespace AscQuot
     rw [← Subgroup.comap_map_eq_self_of_injective K.subtype_injective Q, this]
     exact le_refl _
 
-private theorem isSylow2In_map_subtype' [Finite G] (K : Subgroup G) (P : Sylow 2 ↥K) :
-    IsSylow2In ((P : Subgroup ↥K).map K.subtype) K := by
-  refine ⟨Subgroup.map_subtype_le _, P.isPGroup.map _, fun V' hV'K hV'2 hle => ?_⟩
-  have hQV : (P : Subgroup ↥K) ≤ V'.subgroupOf K := fun x hx => hle ⟨x, hx, rfl⟩
-  have hcomap : V'.subgroupOf K = (P : Subgroup ↥K) :=
-    P.maximal_isPGroup.eq_of_ge hV'2.comap_subtype hQV
-  rw [← Subgroup.map_subgroupOf_eq_of_le hV'K, hcomap]
-
 private theorem natCard_isSylow2In' [Finite G] (K : Subgroup G) :
     Nat.card {R : Subgroup G // IsSylow2In R K} = Nat.card (Sylow 2 ↥K) := by
   refine Nat.card_congr
     { toFun := fun R => sylowOfIsSylow2In' R.2
-      invFun := fun P => ⟨(P : Subgroup ↥K).map K.subtype, isSylow2In_map_subtype' K P⟩
+      invFun := fun P => ⟨(P : Subgroup ↥K).map K.subtype, isSylow2In_map_subtype K P⟩
       left_inv := fun R => ?_
       right_inv := fun P => ?_ }
   · exact Subtype.ext (Subgroup.map_subgroupOf_eq_of_le R.2.1)
@@ -61,13 +54,13 @@ theorem exists_sylow_normalized' [Finite G] {M W : Subgroup G} (hW : IsPGroup 2 
   obtain ⟨P, hP, hfix⟩ := exists_fixed_conjSub hW hinv hodd
   exact ⟨P, hP, hfix⟩
 
-private theorem isSylowOf_of_isSylow2In' [Finite G] {V P : Subgroup G} (h : IsSylow2In V P) :
+public theorem isSylowOf_of_isSylow2In' [Finite G] {V P : Subgroup G} (h : IsSylow2In V P) :
     CFSG.ABGLocalTools.IsSylowOf 2 V P :=
   ⟨sylowOfIsSylow2In' h, by
     show (V.subgroupOf P).map P.subtype = V
     rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr h.1]⟩
 
-private theorem isSylow2In_of_isSylowOf' [Finite G] {V P : Subgroup G}
+public theorem isSylow2In_of_isSylowOf' [Finite G] {V P : Subgroup G}
     (h : CFSG.ABGLocalTools.IsSylowOf 2 V P) : IsSylow2In V P :=
   ⟨h.le, h.isPGroup, fun _ hV'P hV'2 hle => h.eq_of_le hle hV'P hV'2⟩
 
@@ -203,7 +196,7 @@ theorem commutes_of_quot [Finite G] (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : Hyp
   have hV₁card : Nat.card V₁ = 2 * Nat.card ↥(J ⊓ W) := by
     rw [← hR'card, hV₁.natCard_eq hR'J']
   have hvT : v ∈ (J ⊓ W) ⊔ Subgroup.zpowers v := Subgroup.mem_sup_right (Subgroup.mem_zpowers v)
-  rcases eq_or_eq_of_natCard_eq_two_mul le_sup_left hTV₁ hV₁card with hT | hT
+  rcases eq_or_eq_of_between le_sup_left hTV₁ hV₁card with hT | hT
   · have hvW : v ∈ W := by
       rw [hT] at hvT
       exact hvT.2

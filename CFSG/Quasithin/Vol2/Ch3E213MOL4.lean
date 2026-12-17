@@ -5,6 +5,9 @@ public import CFSG.LieType.Steinberg.CentralExt.LinearPerfect
 public import CFSG.Quasithin.Background.E2TwoProofFam
 public import CFSG.Quasithin.Background.E2TwoProofY
 public import CFSG.Quasithin.Vol2.Ch3E213MDefs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -42,12 +45,6 @@ theorem ker_eq_bot_of_section {E Q : Type*} [Group E] [Group Q] (hperf : commuta
     show e * (σ (π e))⁻¹ = e
     rw [MonoidHom.mem_ker.mp he, map_one, inv_one, mul_one]
   rw [Subgroup.mem_bot, ← h2, h1]
-
-theorem commutator_eq_top_of_perfect {G : Type*} [Group G] {K : Subgroup G} (hK : ⁅K, K⁆ = K) :
-    commutator ↥K = ⊤ := by
-  apply Subgroup.map_injective K.subtype_injective
-  rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype, hK]
 
 variable {G : Type} [Group G] [Finite G] {H T M V K : Subgroup G}
 
@@ -109,7 +106,7 @@ theorem kerIn_le_pCoreOf (hS : Setting H T M V K) (hC2 : Case2 H T M K)
         group
       rw [h2]
       exact h1
-    have hperfK : commutator ↥K = ⊤ := commutator_eq_top_of_perfect hS.mem_cComp.2.1
+    have hperfK : commutator ↥K = ⊤ := H13.Ch4.E443.F4411.commutator_eq_top_of_perfect hS.mem_cComp.2.1
     have hperfE : commutator (↥K ⧸ N) = ⊤ := by
       have h := Subgroup.map_commutator (⊤ : Subgroup ↥K) ⊤ (QuotientGroup.mk' N)
       rw [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective N)] at h
@@ -148,7 +145,7 @@ theorem kerIn_le_pCoreOf (hS : Setting H T M V K) (hC2 : Case2 H T M K)
   have hxKU : x ∈ pCoreOf 2 H ⊔ K := by
     rw [sup_comm]
     exact ((hC2.2 x).mp hx).1
-  obtain ⟨u, hu, k, hk, rfl⟩ := E2P.exists_mul_of_mem_sup_of_le_normalizer' hUn hxKU
+  obtain ⟨u, hu, k, hk, rfl⟩ := sixK_mem_sup_factor hUn hxKU
   have hkJ : k ∈ kerIn M H := by
     have := (kerIn M H).mul_mem ((kerIn M H).inv_mem (hUJ hu)) hx
     simpa using this

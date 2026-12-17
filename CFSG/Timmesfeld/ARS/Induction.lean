@@ -76,7 +76,7 @@ theorem IsConfig.lieModel_A_two {G : Type} [Group G] [Finite G] {R : Set (Subgro
       · exact ⟨tv 2 1 c, (hψ c).2.2.2⟩
   obtain ⟨a, ha, ha1⟩ := hR.exists_ne_one (hX.memA 0)
   obtain ⟨g, hg⟩ := hsurj a
-  exact ⟨f, hf, hcard, lieModel_of_center_eq_bot hZ (lieModel_quotient_of_surjective
+  exact ⟨f, hf, hcard, LocalAnalysis.ComponentInitial.BinarySymplecticSix.Degree64.SteinbergCH.lieModel_of_center_eq_bot hZ (lieModel_quotient_of_surjective
     (SpecialLinear.isQuasisimple 2 F le_rfl) (lieModel_SL3_quotient Nat.prime_two hf hF) hsurj
     ⟨g, by rw [hg]; exact ha1⟩)⟩
 

@@ -26,25 +26,12 @@ variable {G : Type} [Group G] [Finite G]
 namespace PGroupL515
 
 omit [Finite G] in
-theorem isPGroup_of_pow_eq_one {p : ℕ} {H : Subgroup G} (h : ∀ x ∈ H, x ^ p = 1) :
-    IsPGroup p H := fun x => ⟨1, by rw [pow_one]; exact Subtype.ext (h x x.2)⟩
-
-omit [Finite G] in
-theorem mem_map_conj_iff {H : Subgroup G} {m t : G} :
-    t ∈ H.map (MulAut.conj m).toMonoidHom ↔ m⁻¹ * t * m ∈ H := by
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hh
-  · intro ht
-    exact ⟨m⁻¹ * t * m, ht, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-omit [Finite G] in
 theorem normalizer_le_of_conj {H M : Subgroup G} {m : G} (hm : m ∈ M)
     (h : normalizer ((H.map (MulAut.conj m).toMonoidHom : Subgroup G) : Set G) ≤ M) :
     normalizer (H : Set G) ≤ M := by
   intro g hg
   have h1 := h (conj_mem_normalizer (T := H.map (MulAut.conj m).toMonoidHom) (T₀ := H)
-    (fun t => mem_map_conj_iff) hg)
+    (fun t => mem_conj_map) hg)
   have e : g = m⁻¹ * (m * g * m⁻¹) * m := by group
   rw [e]
   exact M.mul_mem (M.mul_mem (M.inv_mem hm) h1) hm
@@ -86,7 +73,7 @@ theorem pGroupLemmaFiveOneFive_of (h1 : PGroupRankTwoCharSubgroup G)
     have hE3C : E3 ≤ centralizer (E : Set G) := hE3le.trans inf_le_left
     have hEC3 : E ≤ centralizer (E3 : Set G) := Subgroup.le_centralizer_iff.mp hE3C
     have hKp : IsPGroup p (E ⊔ E3 : Subgroup G) :=
-      (isPGroup_of_pow_eq_one hEe.2).to_sup_of_normal_right' (isPGroup_of_pow_eq_one hE3e.2)
+      (BrauerLinearThree.isPGroup_of_forall_pow hEe.2).to_sup_of_normal_right' (BrauerLinearThree.isPGroup_of_forall_pow hE3e.2)
         (hEC3.trans ((Subgroup.centralizer_le_normalizer _)))
     obtain ⟨m, hm, hmK⟩ := exists_mem_conj_le_sylow V hVM (sup_le hEM (hE3le.trans inf_le_right))
       hKp
@@ -165,7 +152,7 @@ theorem pGroupLemmaFiveOneFive_of (h1 : PGroupRankTwoCharSubgroup G)
       have : (⟨x, hx⟩ : V) ∈ R.subgroupOf V := htop ▸ Subgroup.mem_top _
       exact Subgroup.mem_subgroupOf.mp this
     have : Group.IsNilpotent V := V.isPGroup.isNilpotent
-    obtain ⟨x, hxN, hxR⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    obtain ⟨x, hxN, hxR⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
     rw [← subgroupOf_normalizer_eq hRV, Subgroup.mem_subgroupOf] at hxN
     exact hxR (Subgroup.mem_subgroupOf.mpr (hNR x x.2 hxN))
   have := pRank_mono hp1 hVR

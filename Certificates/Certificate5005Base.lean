@@ -26,7 +26,7 @@ namespace CertificateChecks.Batch5005
 private theorem sd16_nonabelian_0 : ∃ x y : SD16M, x * y ≠ y * x := 
   ⟨modelR 4 (by norm_num), modelS 4 (by norm_num), by decide +kernel⟩
 
-private theorem sd16_central_involutions_aux_1 : ∀ x y z : SD16M, IsCentralInv16 x → IsCentralInv16 y →
+public theorem sd16_central_involutions_aux_1 : ∀ x y z : SD16M, IsCentralInv16 x → IsCentralInv16 y →
     IsCentralInv16 z → x = y ∨ x = z ∨ y = z := by
   decide +kernel
 

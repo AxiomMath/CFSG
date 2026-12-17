@@ -79,12 +79,12 @@ theorem exists_conj_of_autIn_sl23 {E F M : Subgroup G} {x : G} (hxE : x ∈ E) (
     intro γ hγ w hw
     obtain ⟨m, hN, hM, rfl⟩ := Sec4.mem_autIn_iff.mp hγ
     refine ⟨?_, ?_⟩
-    · rw [Sec4.normalizerMonoidHom_apply_coe]
+    · rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
       exact hMF m hM hN w hw.1
     · intro h1
       apply hw.2
       have h2 := congrArg (fun y : E => (y : G)) h1
-      simp only [Sec4.normalizerMonoidHom_apply_coe, Subgroup.coe_one] at h2
+      simp only [StandardType.GGRootNorm.coe_normalizerMonoidHom, Subgroup.coe_one] at h2
       apply Subtype.ext
       simpa using h2
   have hfaith : ∀ γ ∈ Sec4.autIn M E, (∀ w ∈ Ω, γ w = w) → γ = 1 := by
@@ -93,7 +93,7 @@ theorem exists_conj_of_autIn_sl23 {E F M : Subgroup G} {x : G} (hxE : x ∈ E) (
     ext e
     obtain ⟨k, f, hf, hef⟩ := hdec e e.2
     have hxcoe : ((E.normalizerMonoidHom ⟨m, hN⟩ ⟨x, hxE⟩ : E) : G) = x := by
-      rw [Sec4.normalizerMonoidHom_apply_coe, hMx m hM]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hMx m hM]
       group
     have hfe : E.normalizerMonoidHom ⟨m, hN⟩ ⟨f, hFE hf⟩ = ⟨f, hFE hf⟩ := by
       by_cases hf1 : f = 1
@@ -111,7 +111,7 @@ theorem exists_conj_of_autIn_sl23 {E F M : Subgroup G} {x : G} (hxE : x ∈ E) (
   obtain ⟨m, hN, hM, rfl⟩ := Sec4.mem_autIn_iff.mp hγ
   refine ⟨m, hM, hN, ?_⟩
   have := congrArg (fun y : E => (y : G)) hγuv
-  simpa only [Sec4.normalizerMonoidHom_apply_coe] using this
+  simpa only [StandardType.GGRootNorm.coe_normalizerMonoidHom] using this
 
 end Hering129G
 

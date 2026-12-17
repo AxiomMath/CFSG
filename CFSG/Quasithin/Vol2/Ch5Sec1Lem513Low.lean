@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem513LowS5
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem513Proof
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem513LowMain
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -21,7 +23,7 @@ theorem card_of_isSylowTwoOf_l2 {G : Type} [Group G] [Finite G] {A K : Subgroup 
   have h := (A.subgroupOf K).card_mul_index
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAK).toEquiv, hk, hK] at h
   have hodd : Odd (A.subgroupOf K).index := Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hidx)
-  rw [hk, (two_pow_mul_odd_inj hodd (odd_two_pow_pow_sub_one hn (by norm_num)) h).1]
+  rw [hk, (two_pow_mul_odd_eq hodd (odd_pow_sub_one_two_pow hn (by norm_num)) h).1]
 
 namespace LowData
 
@@ -126,7 +128,7 @@ theorem stmt5_1_3_low_of (hF : L2FFModuleFact) (h42 : AsB42) : Stmt5_1_3_low := 
   set K := autOn L V with hKdef
   have hset : L2Set ↥V X K n := h.l2Set hV
   have hfix : fixV K = ⊥ := by
-    rw [hKdef, fixV_autOn hLV, eq_bot_iff]
+    rw [hKdef, Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLV, eq_bot_iff]
     intro v hv
     have : (v : G) ∈ V ⊓ Subgroup.centralizer (L : Set G) := ⟨v.2, hv⟩
     rw [hC, Subgroup.mem_bot] at this
@@ -145,7 +147,7 @@ theorem stmt5_1_3_low_of (hF : L2FFModuleFact) (h42 : AsB42) : Stmt5_1_3_low := 
   have hVLV : ⁅V, L⁆ ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.mp hLV
   have hcommV : commV K = ⁅V, L⁆.subgroupOf V := by
     apply Subgroup.map_injective V.subtype_injective
-    rw [hKdef, map_commV_autOn hLV, Subgroup.map_subgroupOf_eq_of_le hVLV]
+    rw [hKdef, NQRigid.commV_autOn_map hLV, Subgroup.map_subgroupOf_eq_of_le hVLV]
   have hIC : I ⊓ Subgroup.centralizer (L : Set G) = ⊥ :=
     le_bot_iff.mp (hC ▸ inf_le_inf_right _ hIV)
   have hd : LowData ↥V X K A (I.subgroupOf V) n := by
@@ -198,7 +200,7 @@ theorem stmt5_1_3_low_of (hF : L2FFModuleFact) (h42 : AsB42) : Stmt5_1_3_low := 
       intro W hWK hnat
       obtain ⟨F, _, _, hFc, hR⟩ := hnat
       let hWc : IsMulCommutative ↥(W.map V.subtype) :=
-        (isElemAbelian_mono hVel (Subgroup.map_subtype_le W)).1
+        (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hVel (Subgroup.map_subtype_le W)).1
       exact ⟨le_normalizer_map_of_invariant hLV hWK, hWc, F, inferInstance, inferInstance, hFc,
         realizes_map_subtype hLV hWK hR⟩
     exact ⟨W₁.map V.subtype, W₂.map V.subtype, le_normalizer_map_of_invariant hLV h1,
@@ -210,7 +212,7 @@ theorem stmt5_1_3_low_of (hF : L2FFModuleFact) (h42 : AsB42) : Stmt5_1_3_low := 
         IsS5ModCh5 L T (W.map V.subtype) := by
       intro W hWX hsym
       let hWc : IsMulCommutative ↥(W.map V.subtype) :=
-        (isElemAbelian_mono hVel (Subgroup.map_subtype_le W)).1
+        (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hVel (Subgroup.map_subtype_le W)).1
       exact ⟨le_normalizer_map_of_invariant hYV hWX, hWc, realizes_map_subtype hYV hWX hsym⟩
     exact ⟨hn2, hX, W₁.map V.subtype, W₂.map V.subtype, le_normalizer_map_of_invariant hYV h1,
       le_normalizer_map_of_invariant hYV h2, hinf W₁ W₂ h12, hsup W₁ W₂ h12', hW W₁ h1 hW₁,

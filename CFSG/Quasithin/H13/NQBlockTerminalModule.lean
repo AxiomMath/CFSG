@@ -7,6 +7,7 @@ public import CFSG.Quasithin.H13.NQSetupTwoStabilizer
 public import CFSG.Quasithin.H13.NQBlockOriginalKSingleton
 public import CFSG.Quasithin.H13.NQBlockStmt1317
 public import CFSG.Quasithin.H13.NQTermTerminalFourWitness
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -405,7 +406,7 @@ theorem terminal_small_module_false {T L M : Subgroup G} (h : QTNQ T L M)
   obtain ⟨-, -, -, -, ⟨hU1, hUM, hUn, hUel⟩, -⟩ :=
     NQTerm.nonquasisimple_normalizer_internal_module_properties h
   have hUp : IsPGroup 2 U := CFSG.IsElementaryAbelian.isPGroup 2 U
-  have hUc : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := (isElementaryAbelian_iff.mp hUel).1
+  have hUc : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mp hUel).1
   have hMN : M ≤ normalizer (U : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hUM).mp hUn
   have hNU : normalizer (U : Set G) = M := h.max_two_local.2 _ ⟨U, hU1, hUp, rfl⟩ hMN
@@ -440,7 +441,7 @@ theorem terminal_small_module_false {T L M : Subgroup G} (h : QTNQ T L M)
     have h1 := NQTerm.card_le_four_mul_card_inf_pCore hm2 hx (CFSG.IsElementaryAbelian.map _)
     rwa [hcard] at h1
   have hconjH : ∀ x ∈ H, CFSG.conjugate U x ≤ H := fun x hx =>
-    CFSG.GroupTheory.conjugate_le_of_mem (hUT.trans hTH) hx
+    ASVolI.burnsideJ4_conjugate_le (hUT.trans hTH) hx
   obtain ⟨g, hgT, hgQ⟩ : ∃ g : G, CFSG.conjugate U g ≤ T ∧ ¬ CFSG.conjugate U g ≤ Q := by
     by_contra hall
     simp only [not_exists, not_and, not_not] at hall
@@ -478,10 +479,10 @@ theorem terminal_small_module_false {T L M : Subgroup G} (h : QTNQ T L M)
     have hA₀p : IsPGroup 2 (CFSG.conjugate U g) := hUp.map _
     obtain ⟨y, hyY, hyM⟩ := (SteinbergCC.perfect_two_extension_conjugate_escape hYH hYn hYp hHY
       hsimple hnab hA₀H hA₀p hgQ).2 hYM
-    rw [CFSG.GroupTheory.conjugate_conjugate] at hyM
+    rw [A7.conjugate_conjugate_eq_conjugate_mul] at hyM
     have hA₁H : CFSG.conjugate U (g * y) ≤ H := by
-      rw [← CFSG.GroupTheory.conjugate_conjugate]
-      exact CFSG.GroupTheory.conjugate_le_of_mem hA₀H (hYH hyY)
+      rw [← A7.conjugate_conjugate_eq_conjugate_mul]
+      exact ASVolI.burnsideJ4_conjugate_le hA₀H (hYH hyY)
     have hA₁p : IsPGroup 2 (CFSG.conjugate U (g * y)) := hUp.map _
     have hne : CFSG.conjugate U (g * y) ≠ U := fun he => hyM (by rw [he]; exact hUM)
     have hpg : IsPGroup 2 (U ⊔ CFSG.conjugate U (g * y) : Subgroup G) :=

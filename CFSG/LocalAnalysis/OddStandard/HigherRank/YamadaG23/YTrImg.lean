@@ -25,38 +25,6 @@ private lemma jSub_eq_map_jOn (s : Setting3 G L) {X : Subgroup G} (hX : X ≤ s.
     rw [Subgroup.mem_subgroupOf] at ht
     exact ⟨t, ht, htα ▸ jOn_actsAs L (s3_S_le_N s) t⟩
 
-private lemma jSub_closure_of_actsAs' (S : Set G) (_hS : ∀ x ∈ S, x ∈ normalizer (L : Set G))
-    (f : G → MulAut (L ⧸ center L)) (hf : ∀ x ∈ S, ActsAs L x (f x)) :
-    jSub L (closure S) = closure (f '' S) := by
-  refine le_antisymm ?_ ?_
-  · intro α hα
-    rw [mem_jSub L] at hα
-    obtain ⟨g, hgS, hgα⟩ := hα
-    have key : ∀ g ∈ closure S, ∃ β ∈ closure (f '' S), ActsAs L g β := by
-      intro g hg
-      refine Subgroup.closure_induction
-        (p := fun g _ => ∃ β ∈ closure (f '' S), ActsAs L g β) ?_ ?_ ?_ ?_ hg
-      · intro x hx
-        exact ⟨f x, Subgroup.subset_closure ⟨x, hx, rfl⟩, hf x hx⟩
-      · exact ⟨1, one_mem _, actsAs_one L⟩
-      · intro x y _ _ ihx ihy
-        obtain ⟨β, hβ, hβacts⟩ := ihx
-        obtain ⟨γ, hγ, hγacts⟩ := ihy
-        exact ⟨β * γ, mul_mem hβ hγ, actsAs_mul L hβacts hγacts⟩
-      · intro x _ ihx
-        obtain ⟨β, hβ, hβacts⟩ := ihx
-        exact ⟨β⁻¹, inv_mem hβ, actsAs_inv L hβacts⟩
-    obtain ⟨β, hβ, hβacts⟩ := key g hgS
-    rwa [actsAs_unique L hgα hβacts]
-  · rw [Subgroup.closure_le]
-    rintro β ⟨x, hxS, rfl⟩
-    exact (mem_jSub L).mpr ⟨x, Subgroup.subset_closure hxS, hf x hxS⟩
-
-omit [Finite G] in
-private lemma jSub_sup' {V W : Subgroup G} (hV : V ≤ normalizer (L : Set G))
-    (hW : W ≤ normalizer (L : Set G)) : jSub L (V ⊔ W) = jSub L V ⊔ jSub L W := by
-  rw [jSub, jSub, jSub, Subgroup.subgroupOf_sup hV hW, Subgroup.map_sup]
-
 private lemma image_pair_eq_of_values {α β : Type} (f : α → β) {x y : α} {x' y' : β}
     (hx : f x = x') (hy : f y = y') :
     f '' ({x, y} : Set α) = ({x', y'} : Set β) := by
@@ -195,7 +163,7 @@ theorem s3_jSub_J0B (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
     (s : Setting3 G L) : jSub L (thompsonSubgroup s.fr.B) = thompsonSubgroup s.fr'.B := by
   let B₀ : Subgroup ↥s.fr.S := (s.fr.B).subgroupOf s.fr.S
   have hBS : s.fr.B ≤ s.fr.S := s3_B_le_S s
-  have hJ0S : thompsonSubgroup s.fr.B ≤ s.fr.S := (s3_J0B_le_B s).trans hBS
+  have hJ0S : thompsonSubgroup s.fr.B ≤ s.fr.S := (y5_J_le_B s).trans hBS
   have hφinj : Function.Injective (jOn L (s3_S_le_N s)) := s3_jOn_S_injective s hS hZ
   have hJmap : thompsonSubgroup s.fr.B = (thompsonSubgroup B₀).map s.fr.S.subtype := by
     have h := thompsonSubgroup_map (f := s.fr.S.subtype) s.fr.S.subtype_injective B₀
@@ -290,7 +258,7 @@ theorem s3_jSub_EF (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
     (s : Setting3 G L) : jSub L (s.fr.E ⊔ s.fr.F) = s.fr'.E ⊔ s.fr'.F := by
   have hE : s.fr.E ≤ normalizer (L : Set G) := (s3_E_le_A s).trans (s3_A_le_N s)
   have hF : s.fr.F ≤ normalizer (L : Set G) := (s3_F_le_A s).trans (s3_A_le_N s)
-  rw [jSub_sup' hE hF, s3_jSub_E hS hZ s, s3_jSub_F hS hZ s]
+  rw [jSub_sup hE hF, s3_jSub_E hS hZ s, s3_jSub_F hS hZ s]
 
 theorem s3_jSub_K1 (_hS : HRSetting G L) (_hZ : Odd (Nat.card ↥(center ↥L))) (s : Setting3 G L) :
     jSub L (closure {s.fr.a₁, s.fr.b₁}) = closure {s.fr'.a₁, s.fr'.b₁} := by

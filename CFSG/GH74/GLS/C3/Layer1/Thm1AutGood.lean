@@ -6,27 +6,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearTwoComp
 public import CFSG.Dihedral.Glauberman.DicksonMaxSubfield
 public import CFSG.GH74.GLS.IVK.L2.Fixed14a
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.GH74.GLS.C3.Layer1.Thm1
 
 open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.IVK Equiv
-
-theorem isOddPrimePower_of_odd (F : Type) [Field F] [Finite F] (hodd : Odd (Nat.card F)) :
-    GorensteinWalter.IsOddPrimePower (Nat.card F) := by
-  have := Fintype.ofFinite F
-  obtain ⟨p, hp⟩ := CharP.exists F
-  have := hp
-  obtain ⟨n, hpp, hn⟩ := FiniteField.card F p
-  refine ⟨p, n, hpp, ?_, n.pos, ?_⟩
-  · by_contra hp2
-    rw [Nat.not_odd_iff_even] at hp2
-    have : Even (Nat.card F) := by
-      rw [Nat.card_eq_fintype_card, hn]
-      exact Nat.even_pow.2 ⟨hp2, PNat.ne_zero n⟩
-    exact (Nat.not_even_iff_odd.2 hodd) this
-  · rw [Nat.card_eq_fintype_card, hn]
 
 theorem perm5_pPrimeCore_eq_bot : pPrimeCore 2 (Perm (Fin 5)) = ⊥ := by
   set N := pPrimeCore 2 (Perm (Fin 5)) with hN
@@ -48,23 +35,9 @@ theorem perm5_pPrimeCore_eq_bot : pPrimeCore 2 (Perm (Fin 5)) = ⊥ := by
   rw [hbot, Subgroup.mem_bot] at hx'
   exact Subgroup.mem_bot.2 (congrArg Subtype.val hx')
 
-theorem alt5_exists_noncomm : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  have hc := alternatingGroup.center_eq_bot (α := Fin 5)
-    (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)
-  have : Nontrivial (alternatingGroup (Fin 5)) :=
-    alternatingGroup.nontrivial_of_three_le_card
-      (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)
-  obtain ⟨x, hx⟩ := exists_ne (1 : alternatingGroup (Fin 5))
-  have hxc : x ∈ Subgroup.center (alternatingGroup (Fin 5)) :=
-    Subgroup.mem_center_iff.2 (fun g => h g x)
-  rw [hc, Subgroup.mem_bot] at hxc
-  exact hx hxc
-
 theorem alt5_isComponent : IsComponent (alternatingGroup (Fin 5) : Subgroup (Perm (Fin 5))) := by
   have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin])
-  refine ⟨(LocalCores.isQuasisimple_of_isSimpleGroup alt5_exists_noncomm).1, ?_⟩
+  refine ⟨(LocalCores.isQuasisimple_of_isSimpleGroup RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian).1, ?_⟩
   exact Subgroup.Normal.isSubnormal inferInstance
 
 theorem pgl2_pPrimeCore_eq_bot (F₀ : Type) [Field F₀] [Finite F₀] (hodd : Odd (Nat.card F₀)) :

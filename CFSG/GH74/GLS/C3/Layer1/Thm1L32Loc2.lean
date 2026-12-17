@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.IVK.L2.ExistNotation
 public import CFSG.GH74.GLS.IVK.L2.Lemma12hc
 public import CFSG.GH74.GLS.IVK.L2.Lemma13
 public import CFSG.GH74.GLS.IVK.L2.Fixed14a
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -29,12 +31,12 @@ theorem perfect_subnormal_pgl2 {Q : Type} [Group Q] [Finite Q] {F₀ : Type} [Fi
     have hQcard : Nat.card Q = 2 ^ 3 * 3 ^ 1 := by
       rw [Nat.card_congr ψ.toEquiv, pgl2_card_formula, h3]
       norm_num
-    have hsolv : Group.IsSolvable Q := isSolvable_of_card_two_pow_mul_three_pow hQcard
+    have hsolv : Group.IsSolvable Q := QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three hQcard
     have : Group.IsSolvable ↥R :=
       Group.isSolvable_of_isSolvable_injective (f := R.subtype) R.subtype_injective
     exact Group.IsPerfect.not_isSolvable ↥R inferInstance
   refine ⟨⟨hodd, hq3⟩, ?_⟩
-  have hK : IsOddPrimePower (Nat.card F₀) := isOddPrimePower_of_odd_card hodd
+  have hK : IsOddPrimePower (Nat.card F₀) := ABGLocalTools.isOddPrimePower_card hodd
   obtain ⟨eD⟩ := commutator_mulEquiv_psl2_of_mulEquiv_pgl2_card_gt_three F₀ hK hq3 ψ
   have : IsSimpleGroup (PSL2 F₀) := Matrix.ProjectiveSpecialLinearGroup.rank_two_simple (by omega)
   have hsimple : IsSimpleGroup ↥(commutator Q) := eD.isSimpleGroup
@@ -58,47 +60,13 @@ theorem perfect_subnormal_pgl2 {Q : Type} [Group Q] [Finite Q] {F₀ : Type} [Fi
   exact ⟨(MulEquiv.subgroupCongr hReq).trans (eD.trans (L2.equivPSL F₀).symm)⟩
 
 
-theorem isSolvable_dihedralGroup (z : ℕ) [NeZero z] : Group.IsSolvable (DihedralGroup z) := by
-  classical
-  let R : Subgroup (DihedralGroup z) := Subgroup.zpowers (DihedralGroup.r 1 : DihedralGroup z)
-  have hRnormal : R.Normal := by
-    refine ⟨fun x hx g => ?_⟩
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rcases g with i | i
-    · refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
-      simp [DihedralGroup.r_mul_r]
-    · refine Subgroup.mem_zpowers_iff.mpr ⟨-k, ?_⟩
-      simp [DihedralGroup.sr_mul_r, DihedralGroup.sr_mul_sr, DihedralGroup.inv_sr]
-  have : IsCyclic R := Subgroup.isCyclic_zpowers _
-  let : CommGroup R := IsCyclic.commGroup
-  have hRcard : Nat.card R = z := by rw [Nat.card_zpowers, DihedralGroup.orderOf_r_one]
-  have hQcard : Nat.card (DihedralGroup z ⧸ R) = 2 := by
-    have h := Subgroup.card_eq_card_quotient_mul_card_subgroup R
-    rw [DihedralGroup.nat_card, hRcard] at h
-    have hz : 0 < z := Nat.pos_of_ne_zero (NeZero.ne z)
-    exact (Nat.eq_of_mul_eq_mul_right hz h).symm
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : IsCyclic (DihedralGroup z ⧸ R) := isCyclic_of_prime_card hQcard
-  let : CommGroup (DihedralGroup z ⧸ R) := IsCyclic.commGroup
-  exact Group.isSolvable_of_ker_le_range R.subtype (QuotientGroup.mk' R)
-    (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
-
 section Fixed
 
 variable {F : Type} [Field F] [Finite F] {K : Type} [Group K] [Finite K]
 
-theorem exists_eps (hF : L2Field F) :
-    ∃ ε : ℤ, (ε = 1 ∨ ε = -1) ∧ (Nat.card F : ℤ) ≡ ε [ZMOD 4] := by
-  have h4 : Nat.card F % 4 = 1 ∨ Nat.card F % 4 = 3 := by
-    obtain ⟨m, hm⟩ := hF.1
-    omega
-  rcases h4 with h | h
-  · exact ⟨1, Or.inl rfl, by rw [Int.ModEq]; omega⟩
-  · exact ⟨-1, Or.inr rfl, by rw [Int.ModEq]; omega⟩
-
 theorem solv_centralizer_involution (hF : L2Field F) (e : K ≃* L2 F) (k₀ : K)
     (hk₀ : orderOf k₀ = 2) : Group.IsSolvable ↥(centralizer ({k₀} : Set K)) := by
-  obtain ⟨ε, hε, hcong⟩ := exists_eps hF
+  obtain ⟨ε, hε, hcong⟩ := PumpL2.exists_eps_of_l2Field hF
   obtain ⟨d, hd⟩ : ∃ d : ℕ, (d : ℤ) = Nat.card F - ε :=
     ⟨(Nat.card F - ε).toNat,
       Int.toNat_of_nonneg (by have := hF.2; rcases hε with rfl | rfl <;> omega)⟩
@@ -111,7 +79,7 @@ theorem solv_centralizer_involution (hF : L2Field F) (e : K ≃* L2 F) (k₀ : K
 theorem solv_fixed_outer_diag (hF : L2Field F) (e : K ≃* L2 F) (v : MulAut K)
     (hv : v ∈ innDiagSub e) (hvI : v ∉ innAut K) (hv2 : orderOf v = 2) :
     Group.IsSolvable ↥(fixedSubgroup K v) := by
-  obtain ⟨ε, hε, hcong⟩ := exists_eps hF
+  obtain ⟨ε, hε, hcong⟩ := PumpL2.exists_eps_of_l2Field hF
   obtain ⟨d, hd⟩ : ∃ d : ℕ, (d : ℤ) = Nat.card F + ε :=
     ⟨(Nat.card F + ε).toNat,
       Int.toNat_of_nonneg (by have := hF.2; rcases hε with rfl | rfl <;> omega)⟩
@@ -120,20 +88,6 @@ theorem solv_fixed_outer_diag (hF : L2Field F) (e : K ≃* L2 F) (v : MulAut K)
   have : NeZero k := ⟨by omega⟩
   have := isSolvable_dihedralGroup k
   exact Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective
-
-omit [Finite F] [Finite K] in
-theorem fixedSubgroup_conj_eq (u : K) :
-    fixedSubgroup K (MulAut.conj u) = centralizer ({u} : Set K) := by
-  ext k
-  rw [mem_centralizer_singleton_iff]
-  show u * k * u⁻¹ = k ↔ k * u = u * k
-  constructor
-  · intro h
-    calc k * u = (u * k * u⁻¹) * u := by rw [h]
-      _ = u * k := by group
-  · intro h
-    calc u * k * u⁻¹ = (k * u) * u⁻¹ := by rw [h]
-      _ = k := by group
 
 omit [Finite F] [Finite K] in
 theorem map_fixedSubgroup_eq' {y f a : MulAut K} (h : a * y * a⁻¹ = f) :
@@ -182,7 +136,7 @@ theorem fixed_L2 (hF : L2Field F) (e : K ≃* L2 F) (σ : MulAut K) (hσ2 : σ *
         exact hσ2
       have hu1 : u ≠ 1 := fun h => hσ1 (by rw [h, map_one])
       have hu : orderOf u = 2 := orderOf_eq_prime hu2 hu1
-      rw [fixedSubgroup_conj_eq]
+      rw [Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer]
       exact solv_centralizer_involution hF e' u hu
     · exact solv_fixed_outer_diag hF e' σ hD hI hσo
   · right

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I107X2TriD4
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I107X2TwE6Holds
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -30,7 +32,7 @@ theorem twoRankLow_triD4_holds (S : Type) [Group S] [Finite S] (lab : GLALabel) 
       rw [hK', h] at h1
       simp at h1
     · exact h
-  have : CharP K 2 := charP_two_of_card' hK'
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK'
   let σ : K →+* K := iterateFrobenius K 2 n
   have hσ : ∀ c, σ c = c ^ 2 ^ n := fun c => rfl
   have hσsurj : Function.Surjective σ := Finite.surjective_of_injective σ.injective
@@ -40,7 +42,7 @@ theorem twoRankLow_triD4_holds (S : Type) [Group S] [Finite S] (lab : GLALabel) 
   have hσ3 : ∀ c, σ (σ (σ c)) = c := by
     intro c
     rw [hσ, hσ, hσ, ← pow_mul, ← pow_mul, hexp]
-    exact pow_natCard_eq' c
+    exact pow_natCard c
   have hbig : 2 < Nat.card K := by
     rw [hK']
     calc 2 < 2 ^ 2 := by norm_num

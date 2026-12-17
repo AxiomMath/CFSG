@@ -72,11 +72,11 @@ theorem intMat_apply_of_eq {T : Module.End ℚ (Sp n)}
     show T (latticeBasis n s : Sp n) = ((c • latticeBasis n a : (lattice n).toAddSubgroup) : Sp n)
     rw [AddSubgroup.coe_zsmul]
     exact h
-  rw [intMat, e, map_zsmul, Module.Basis.repr_self, Finsupp.smul_apply, Finsupp.single_apply]
+  rw [intMat, e, map_zsmul, Module.Basis.repr_self, smul_apply, Finsupp.single_apply]
   by_cases hr : r = a
   · subst hr
     simp
-  · simp [Ne.symm hr, hr]
+  · simp [hr]
 
 theorem intMat_apply_of_eq_zero {T : Module.End ℚ (Sp n)}
     {hT : ∀ s, T (latticeBasis n s : Sp n) ∈ (lattice n).toAddSubgroup} {s : Fin (dimension n)}
@@ -86,7 +86,7 @@ theorem intMat_apply_of_eq_zero {T : Module.End ℚ (Sp n)}
     show T (latticeBasis n s : Sp n) = ((0 : (lattice n).toAddSubgroup) : Sp n)
     rw [h]
     rfl
-  rw [intMat, e, map_zero, Finsupp.zero_apply]
+  rw [intMat, e, map_zero, zero_apply]
 
 end IntMat
 
@@ -255,12 +255,12 @@ theorem gamD_cr_single_empty (i j : Fin n) :
     intro he
     have := congrArg (signSet n) he
     rw [signSet_posS, signSet_posS] at this
-    exact Finset.insert_ne_empty j {i} this.symm
+    exact (Finset.insert_nonempty j {i}).ne_empty this.symm
 
 theorem posS_ne_empty_single (i : Fin n) : posS n {i} ≠ posS n ∅ := fun h => by
   have := congrArg (signSet n) h
   rw [signSet_posS, signSet_posS] at this
-  exact Finset.singleton_ne_empty i this
+  exact (Finset.singleton_nonempty i).ne_empty this
 
 theorem gamD_pos (a b : DI n) :
     gamD n b (posD n a).1 (posD n a).2 = if a = b then 1 else 0 := by
@@ -294,24 +294,24 @@ section Roots
 variable (hn : 4 ≤ n)
 
 theorem rootIntMatrix_inl_lt (i : Fin n) (hi : i.val + 1 < n) :
-    rootIntMatrix n hn (.inl i) = gamD n (.inl i) * gamD n (.inr ⟨i.val + 1, hi⟩) :=
+    rootIntMatrix n hn (.inl i.rev) = gamD n (.inl i) * gamD n (.inr ⟨i.val + 1, hi⟩) :=
   ((isIntOp_E n hn i).congr (chainE_eq n (by omega) i hi)).eq
     ((isIntOp_gen n (.inl i)).mul (isIntOp_gen n (.inr ⟨i.val + 1, hi⟩)))
 
 theorem rootIntMatrix_inr_lt (i : Fin n) (hi : i.val + 1 < n) :
-    rootIntMatrix n hn (.inr i) = gamD n (.inl ⟨i.val + 1, hi⟩) * gamD n (.inr i) :=
+    rootIntMatrix n hn (.inr i.rev) = gamD n (.inl ⟨i.val + 1, hi⟩) * gamD n (.inr i) :=
   ((isIntOp_F n hn i).congr (chainF_eq n (by omega) i hi)).eq
     ((isIntOp_gen n (.inl ⟨i.val + 1, hi⟩)).mul (isIntOp_gen n (.inr i)))
 
 theorem rootIntMatrix_inl_fork :
-    rootIntMatrix n hn (.inl ⟨n - 1, by omega⟩) =
+    rootIntMatrix n hn (.inl (⟨n - 1, by omega⟩ : Fin n).rev) =
       gamD n (.inl ⟨n - 2, by omega⟩) * gamD n (.inl ⟨n - 1, by omega⟩) :=
   ((isIntOp_E n hn ⟨n - 1, by omega⟩).congr
     (Fork.Eb_eq (polarization n) (polarizationBasis n) (by omega))).eq
     ((isIntOp_gen n (.inl ⟨n - 2, by omega⟩)).mul (isIntOp_gen n (.inl ⟨n - 1, by omega⟩)))
 
 theorem rootIntMatrix_inr_fork :
-    rootIntMatrix n hn (.inr ⟨n - 1, by omega⟩) =
+    rootIntMatrix n hn (.inr (⟨n - 1, by omega⟩ : Fin n).rev) =
       gamD n (.inr ⟨n - 1, by omega⟩) * gamD n (.inr ⟨n - 2, by omega⟩) :=
   ((isIntOp_F n hn ⟨n - 1, by omega⟩).congr
     (Fork.Fb_eq (polarization n) (polarizationBasis n) (by omega))).eq

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.BProg.B3.S3Rk3Glue
 public import CFSG.GH74.Generic.BProg.B3.S3Rk1Basic
 public import CFSG.RankThree.PartTwo.Sec14.Notation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -28,17 +30,17 @@ theorem mem_pPrimeCoreOf_of_piC (hc : Cfg x y K T) {g : G} (hgK : g ∈ K) (h1 :
     intro k hk
     have hkC : k ∈ C := hc.hK.1 hk
     have hkO : k ∈ normalizer ((pPrimeCoreOf 2 C : Subgroup G) : Set G) :=
-      S3Rk3Glue.mem_normalizer_pPrimeCoreOf (Subgroup.le_normalizer hkC)
+      TwoThin.mem_normalizer_pPrimeCoreOf (Subgroup.le_normalizer hkC)
     rw [Subgroup.mem_normalizer_iff]
     intro n
     have h1 := (Subgroup.mem_normalizer_iff.mp hkO n)
     constructor
     · intro hn
-      exact Subgroup.mem_inf.2 ⟨S3Rk3Glue.conj_mem_of_mem_normalizer
+      exact Subgroup.mem_inf.2 ⟨conj_mem_of_mem_normalizer'
         (Subgroup.le_normalizer hk) (Subgroup.mem_inf.1 hn).1, h1.1 (Subgroup.mem_inf.1 hn).2⟩
     · intro hn
       exact Subgroup.mem_inf.2 ⟨by
-        have h3 := S3Rk3Glue.conj_mem_of_mem_normalizer (Subgroup.le_normalizer (inv_mem hk))
+        have h3 := conj_mem_of_mem_normalizer' (Subgroup.le_normalizer (inv_mem hk))
           (Subgroup.mem_inf.1 hn).1
         have e : k⁻¹ * (k * n * k⁻¹) * k⁻¹⁻¹ = n := by group
         rwa [e] at h3, h1.2 (Subgroup.mem_inf.1 hn).2⟩
@@ -56,7 +58,7 @@ theorem mem_CxK_of_piC (hc : Cfg x y K T) {t : G} (htC : t ∈ centralizer ({x} 
       Set (CentralizerBar x))) : t ∈ CxK x K := by
   have hKC : K ≤ centralizer ({x} : Set G) := hc.hK.1
   have htK : t ∈ normalizer (K : Set G) := S3Rk3Glue.mem_normalizer_K hc htC
-  refine Subgroup.mem_inf.2 ⟨htC, htK, S3Rk3Glue.mem_normalizer_pPrimeCoreOf htK, fun k hk => ?_⟩
+  refine Subgroup.mem_inf.2 ⟨htC, htK, TwoThin.mem_normalizer_pPrimeCoreOf htK, fun k hk => ?_⟩
   have hkt : ⁅k, t⁆ ∈ K := by
     have h1 : t * k⁻¹ * t⁻¹ ∈ K := S3Rk3Glue.K_conj_mem hc htC (inv_mem hk)
     have e : ⁅k, t⁆ = k * (t * k⁻¹ * t⁻¹) := by
@@ -72,7 +74,7 @@ theorem mem_CxK_of_piC (hc : Cfg x y K T) {t : G} (htC : t ∈ centralizer ({x} 
 theorem mem_KC_of_piC (hc : Cfg x y K T) {t : G} (htC : t ∈ centralizer ({x} : Set G))
     (ht : piC x t ∈ S3.imgBar x K ⊔ centralizer ((S3.imgBar x K : Subgroup (CentralizerBar x)) :
       Set (CentralizerBar x))) : t ∈ K ⊔ CxK x K := by
-  obtain ⟨kb, hkb, cb, hcb, hpt⟩ := S3Rk1Basic.exists_mul_of_mem_sup
+  obtain ⟨kb, hkb, cb, hcb, hpt⟩ := exists_mul_of_mem_sup_of_comm
     (fun h hh k hk => mem_centralizer_iff.1 hk h hh) ht
   obtain ⟨g, hgK, hg⟩ := S3.mem_imgBar.1 hkb
   have hk₀C : (g : G) ∈ centralizer ({x} : Set G) := g.2

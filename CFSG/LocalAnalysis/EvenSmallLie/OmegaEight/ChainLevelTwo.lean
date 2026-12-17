@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainZ4Lift
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainAbel
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -101,7 +102,7 @@ theorem not_t_mem_A : t ∉ A := by
 theorem relIndex_A_At [Finite G] : A.relIndex (A ⊔ zpowers t) = 2 := by
   have htA := hC.not_t_mem_A hS
   rw [relIndex_eq_two_iff]
-  refine ⟨t, mem_sup_right (mem_zpowers t), fun b hb => ?_⟩
+  refine ⟨t, Subgroup.mem_sup_right (mem_zpowers t), fun b hb => ?_⟩
   obtain ⟨c, hc, rfl | rfl⟩ := hC.mem_At hS hb
   · exact Or.inr ⟨hc, fun h => htA (by simpa using mul_mem (inv_mem hc) h)⟩
   · refine Or.inl ⟨by rw [mul_assoc, hS.shape.mul_self, mul_one]; exact hc, fun h => htA ?_⟩
@@ -110,7 +111,7 @@ theorem relIndex_A_At [Finite G] : A.relIndex (A ⊔ zpowers t) = 2 := by
 theorem exists_U_of_mem_T [Finite G] {x : G} (hx : x ∈ A ⊔ (U ⊔ zpowers t)) :
     x ∈ normalizer (Q : Set G) ∧ ∃ y ∈ U, ∀ v, lin ψ x v = lin ψ y v := by
   have hR := hS.rad
-  have htN : t ∈ normalizer (Q : Set G) := mem_normalizer_of_conj_mem fun q hq => by
+  have htN : t ∈ normalizer (Q : Set G) := mem_normalizer_of_forall fun q hq => by
     rw [← hS.shape.commute_of_mem (hR.Q_le_L hq), mul_inv_cancel_right]
     exact hq
   have htl : ∀ v, lin ψ t v = v := fun v => by
@@ -186,7 +187,7 @@ theorem card_centralizer_le [Finite G] (hu : UData ε U Q ψ u)
     have h3 : A ⊓ K' = A ⊓ centralizer ({w} : Set G) := by
       ext x
       simp only [K', mem_inf]
-      exact ⟨fun h => ⟨h.1, h.2.2⟩, fun h => ⟨h.1, mem_sup_left h.1, h.2⟩⟩
+      exact ⟨fun h => ⟨h.1, h.2.2⟩, fun h => ⟨h.1, Subgroup.mem_sup_left h.1, h.2⟩⟩
     have h4 : A.relIndex K' ≤ 2 :=
       (relIndex_le_of_le_right inf_le_left (by rw [hC.relIndex_A_At hS]; norm_num)).trans
         (hC.relIndex_A_At hS).le

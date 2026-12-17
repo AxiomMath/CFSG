@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.SteinbergCDSingleNoncentralChiefFactor
 public import CFSG.Quasithin.H13.NQCoreFixedSpaceTransport
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
 
 public section
 
@@ -75,7 +76,7 @@ variable {H : Type*} [Group H]
 theorem fixedPoints_autOn {A K : Subgroup H} (hA : A ≤ normalizer (K : Set H)) :
     FixedPoints.subgroup ↥(autOn A K) ↥K = (centralizer (A : Set H)).subgroupOf K := by
   ext v
-  rw [SteinbergBQ.mem_fixedPoints_subgroup_mulAut_iff, mem_subgroupOf, mem_centralizer_iff]
+  rw [mem_fixedPoints_subgroup_mulAut_iff, mem_subgroupOf, mem_centralizer_iff]
   constructor
   · intro h a ha
     have h1 := h (conjAct K ⟨a, hA ha⟩) ⟨⟨a, hA ha⟩, ha, rfl⟩
@@ -141,7 +142,7 @@ theorem false_of_le_normalizer {F J H X : Subgroup G} (hFJ : U3.UniqueMaxTwoLoca
     (hHJ : ¬ H ≤ J) (hX2 : IsPGroup 2 X) (hX1 : X ≠ ⊥)
     (hFH : F ⊔ H ≤ normalizer (X : Set G)) : False := by
   obtain ⟨J', hJ', hNJ'⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
-    (H := normalizer (X : Set G)) ⟨X, hX1, hX2, rfl⟩
+    (L := normalizer (X : Set G)) ⟨X, hX1, hX2, rfl⟩
   have h1 := hFJ.2.2 J' hJ' ((le_sup_left.trans hFH).trans hNJ')
   subst h1
   exact hHJ ((le_sup_right.trans hFH).trans hNJ')

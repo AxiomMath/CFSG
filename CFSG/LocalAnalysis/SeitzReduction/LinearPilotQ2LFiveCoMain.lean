@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveTThree
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveCoLift
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveCoGF
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -14,15 +16,6 @@ open Subgroup CFSG.Blueprint CFSG.LocalAnalysis.ComponentInitial LinearFlag
 section Helpers
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_of_forall_conj_mem {H S : Subgroup G}
-    (h : ∀ s ∈ S, ∀ x ∈ H, s * x * s⁻¹ ∈ H) : S ≤ normalizer (H : Set G) := by
-  intro s hs
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h s hs x, fun hx => ?_⟩
-  have h1 := h s⁻¹ (inv_mem hs) _ hx
-  rwa [inv_inv, show s⁻¹ * (s * x * s⁻¹) * s = x by group] at h1
 
 theorem le_of_isPGroup_of_not_dvd_relIndex [Finite G] {p : ℕ} [Fact p.Prime] {P N W : Subgroup G}
     (hP : IsPGroup p P) (hPN : P ≤ N) (hidx : ¬ p ∣ P.relIndex N) (hW : IsPGroup p W)
@@ -87,8 +80,8 @@ theorem twentySeven_dvd_card_centralizer_of_swap (hSL : SLThreeGraphFieldFixInpu
   have hH1Z : HOneTrivial u (W₁ ⊓ W₂) :=
     hOneTrivial_of_card_sq_le hu2 hZ2 huZ' (card_inf_centralizer_sq_le_of_card_eq_four hZc huZ)
   have hH1 : HOneTrivial u (W₁ ⊔ W₂) :=
-    hOneTrivial_sup_of_swap hu2 (fun a ha b hb => mul_comm_of_mul_self_eq_one hW₁2 ha hb)
-      (fun a ha b hb => mul_comm_of_mul_self_eq_one hW₂2 ha hb) hN h12 h21 hH1Z
+    hOneTrivial_sup_of_swap hu2 (fun a ha b hb => comm_of_sq hW₁2 ha hb)
+      (fun a ha b hb => comm_of_sq hW₂2 ha hb) hN h12 h21 hH1Z
   have hα : ∀ x : X, φ ⟨u * x * u⁻¹, huX x x.2⟩ =
       ((MulAut.conj B).toMonoidHom.comp (graphFieldSL F)) (φ x) := fun x => by
     rw [hB x]
@@ -164,7 +157,7 @@ theorem swap_facts_of_graphSylowData {L : Subgroup G} {t : G} {W₁ : Subgroup G
     obtain ⟨v, hv, rfl⟩ := hW₂mem w hw
     exact hdconj v (hW₁S₀ hv)
   have hS₀W₂ : S₀ ≤ normalizer (W₂ : Set G) := by
-    refine le_normalizer_of_forall_conj_mem fun g hg w hw => ?_
+    refine W_le_normalizer_of fun g hg w hw => ?_
     obtain ⟨v, hv, rfl⟩ := hW₂mem w hw
     have h1 : (d⁻¹ * g * d) * v * (d⁻¹ * g * d)⁻¹ ∈ W₁ :=
       (mem_normalizer_iff.1 (hS₀W₁ (hdconj' g hg)) v).1 hv

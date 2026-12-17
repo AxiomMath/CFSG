@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.CentralAu
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.CentralAuxLevi
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Frames
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Hyp
+import CFSG.Shared.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.Opposite
 
 public noncomputable section
 
@@ -22,20 +23,11 @@ section BaseChange
 
 variable {τ : Tag} {K L : Type} [Field K] [Field L] (ι : K →+* L)
 
-theorem baseChangeGL_mem_torusGroup' {h : ModGL τ K} (hh : h ∈ torusGroup τ K) :
-    baseChangeGL ι h ∈ torusGroup τ L := by
-  have hle : torusGroup τ K ≤ (torusGroup τ L).comap (baseChangeGL ι) := by
-    rw [torusGroup, Subgroup.closure_le]
-    rintro _ ⟨⟨i, t⟩, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_comap, baseChangeGL_torusElt]
-    exact torusElt_mem_torusGroup i _
-  exact hle hh
-
 theorem baseChangeGL_mem_Lθ {x : ModGL τ K} (hx : x ∈ Lθ τ K) : baseChangeGL ι x ∈ Lθ τ L := by
   have hT : torusGroup τ L ≤ Lθ τ L := le_sup_left
   have hle : Lθ τ K ≤ (Lθ τ L).comap (baseChangeGL ι) := by
     refine sup_le (fun t ht => ?_) ((Subgroup.closure_le _).2 ?_)
-    · exact Subgroup.mem_comap.2 (hT (baseChangeGL_mem_torusGroup' ι ht))
+    · exact Subgroup.mem_comap.2 (hT (RankThree.Classical2.baseChangeGL_mem_torusGroup ι ht))
     · rintro _ ⟨j, hj, c, rfl | rfl⟩
       · rw [SetLike.mem_coe, Subgroup.mem_comap, baseChangeGL_xUnit]
         exact (le_sup_right : Subgroup.closure
@@ -139,18 +131,6 @@ theorem refl_theta_sub_deg1 {δ : Fin τ.rank → ℤ} (hδ : δ ∈ Deg1 τ) :
   rw [e, one_zsmul]
   abel
 
-theorem isRoot_theta_sub {δ : Fin τ.rank → ℤ} (hδ : δ ∈ Deg1 τ) : IsRoot τ (highRoot τ - δ) := by
-  rw [← refl_neg_deg1 hδ]
-  exact IsRoot.smul (IsRoot.neg hδ.1) _
-
-theorem theta_sub_mem_Deg1 {δ : Fin τ.rank → ℤ} (hδ : δ ∈ Deg1 τ) :
-    highRoot τ - δ ∈ Deg1 τ := by
-  refine ⟨isRoot_theta_sub hδ, ?_⟩
-  have hd : δ (iθ τ) = 1 := hδ.2
-  show (highRoot τ - δ) (iθ τ) = 1
-  rw [Pi.sub_apply, CoordAux.highRoot_degree, hd]
-  norm_num
-
 theorem centralizes_neg_of_theta_sub {L : Type} [Field L] {ĝ : ModGL τ L}
     (hθ : ∀ u ∈ Uθ τ L, ĝ * u = u * ĝ) (hn : ∀ u ∈ Heis.Uneg τ L, ĝ * u = u * ĝ)
     {δ : Fin τ.rank → ℤ} (hδ : δ ∈ Deg1 τ)
@@ -163,7 +143,7 @@ theorem centralizes_neg_of_theta_sub {L : Type} [Field L] {ĝ : ModGL τ L}
     rw [← hrank]
     exact ⟨nSL 1, rfl⟩
   have hnc : Commute ĝ (rootWeylSL2 τ L (highRoot τ) 1) := centralizes_sup hθ hn _ hnU
-  obtain ⟨μ, hμ⟩ := monomial_conj_pinnedX hnm (isRoot_theta_sub hδ)
+  obtain ⟨μ, hμ⟩ := monomial_conj_pinnedX hnm (CoordsAux.isRoot_highRoot_sub hδ)
   rw [hπ, refl_theta_sub_deg1 hδ] at hμ
   have key : ∀ c, ĝ * pinnedX τ L (-δ) (μ * c) = pinnedX τ L (-δ) (μ * c) * ĝ := by
     intro c
@@ -181,38 +161,9 @@ section FrameFacts
 
 variable {τ : Tag} {K : Type} [Field K] [Finite K] {w : WeylGroup τ}
 
-theorem rootSubgroup_le_frame' (D : LangLevi τ K w) {S : Set (Fin τ.rank → ℤ)}
-    {β : Fin τ.rank → ℤ} (hβS : β ∈ S)
-    (hg : D.g ∈ Subgroup.normalizer (rootSubgroup τ D.L β : Set (ModGL τ D.L))) :
-    rootSubgroup τ K β ≤ D.frame S := by
-  intro x hx
-  rw [mem_frame_iff']
-  refine ⟨rootSubgroup_le_adjointGroup β hx, ?_⟩
-  obtain ⟨c, rfl⟩ := mem_rootSubgroup.1 hx
-  rw [baseChangeGL_pinnedX]
-  have h1 := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) _).1
-    (mem_rootSubgroup.2 ⟨algebraMap K D.L c, rfl⟩ :
-      pinnedX τ D.L β (algebraMap K D.L c) ∈ rootSubgroup τ D.L β)
-  rw [inv_inv] at h1
-  exact Subgroup.mem_iSup_of_mem β (Subgroup.mem_iSup_of_mem hβS h1)
-
 end FrameFacts
 
 section ClassFacts
-
-theorem iθ_not_mem_J₂' (c : TwClass) : (iθ c.tag).val ∉ c.J₂ := by
-  cases c <;> decide
-
-theorem iform_highRoot_eq_zero' (c : TwClass) {α : Fin c.tag.rank → ℤ} (hα : α ∈ c.S₂) :
-    iform (highRoot c.tag) α = 0 := by
-  rw [iform_highRoot_apply, hα.2 _ (iθ_not_mem_J₂' c), mul_zero]
-
-theorem highRoot_mem_S₁' (c : TwClass) : highRoot c.tag ∈ c.S₁ :=
-  ⟨isRoot_highRoot _, fun _ hα => iform_highRoot_eq_zero' c hα⟩
-
-theorem neg_highRoot_mem_S₁' (c : TwClass) : -highRoot c.tag ∈ c.S₁ :=
-  ⟨isRoot_neg_highRoot _, fun _ hα => by
-    rw [iform_neg_left, iform_highRoot_eq_zero' c hα, neg_zero]⟩
 
 theorem f4_not_isRoot_add' : ∀ α ∈ rootFinset Tag.F4,
     (∀ β ∈ rootFinset Tag.F4, (∀ i : Fin Tag.F4.rank, i.val ∉ TwClass.f4Six.J₂ → β i = 0) →
@@ -257,8 +208,8 @@ theorem smul_mem_S₁ (c : TwClass) (hd : TwClassData c) {β : Fin c.tag.rank �
 
 theorem theta_sub_mem_S₁ (c : TwClass) {δ : Fin c.tag.rank → ℤ} (hδ : δ ∈ c.S₁)
     (hδ1 : δ ∈ Deg1 c.tag) : highRoot c.tag - δ ∈ c.S₁ :=
-  ⟨isRoot_theta_sub hδ1, fun α hα => by
-    rw [iform_sub_left, (highRoot_mem_S₁' c).2 α hα, hδ.2 α hα, sub_zero]⟩
+  ⟨CoordsAux.isRoot_highRoot_sub hδ1, fun α hα => by
+    rw [iform_sub_left, (CoordsAux.highRoot_mem_S₁ c).2 α hα, hδ.2 α hα, sub_zero]⟩
 
 end ClassFacts
 
@@ -289,10 +240,10 @@ theorem central_main (c : TwClass) {K : Type} [Field K] [Finite K] (D : LangLevi
   have hd := twClassData c
   obtain ⟨k, ω, hlev⟩ := hd.levi
   have hUθ : Uθ c.tag K ≤ D.frame c.S₁ :=
-    rootSubgroup_le_frame' D (highRoot_mem_S₁' c)
+    TwCoordsAux.rootSubgroup_le_frame D (CoordsAux.highRoot_mem_S₁ c)
       (Pθ_le_normalizer_Uθ c.tag D.L (Lθ_le_Pθ c.tag D.L D.g_mem))
   have hUn : Heis.Uneg c.tag K ≤ D.frame c.S₁ :=
-    rootSubgroup_le_frame' D (neg_highRoot_mem_S₁' c) (Lθ_le_normalizer_Uneg c.tag D.L D.g_mem)
+    TwCoordsAux.rootSubgroup_le_frame D (CoordsAux.neg_highRoot_mem_S₁ c) (Lθ_le_normalizer_Uneg c.tag D.L D.g_mem)
   have hcθ : ∀ u ∈ Uθ c.tag K, x * u = u * x := fun u hu => hxX u (hUθ hu)
   have hcn : ∀ u ∈ Heis.Uneg c.tag K, x * u = u * x := fun u hu => hxX u (hUn hu)
   have hxL : x ∈ Lθ c.tag K :=
@@ -302,7 +253,7 @@ theorem central_main (c : TwClass) {K : Type} [Field K] [Finite K] (D : LangLevi
   have hwS : ∀ β ∈ c.S₁, c.w • β ∈ c.S₁ := fun β hβ => smul_mem_S₁ c hd hβ
   have hdeg : ∀ β, β ∈ c.S₁ → β ∈ Deg1 c.tag → ∀ cc : D.L,
       hat D x * pinnedX c.tag D.L β cc = pinnedX c.tag D.L β cc * hat D x :=
-    fun β hβS hβ1 cc => centralizes_deg1 D (highRoot_mem_S₁' c) hwθ hwS hxX hhθ hhn hβS hβ1 cc
+    fun β hβS hβ1 cc => centralizes_deg1 D (CoordsAux.highRoot_mem_S₁ c) hwθ hwS hxX hhθ hhn hβS hβ1 cc
   have hδ : ∀ i, ω i • highRoot c.tag ∈ c.S₁ ∧ ω i • highRoot c.tag ∈ Deg1 c.tag := fun i =>
     ⟨(hlev.mem i).1, (hlev.mem i).1.1, (hlev.mem i).2⟩
   have hnegδ : ∀ i (cc : D.L), hat D x * pinnedX c.tag D.L (-(ω i • highRoot c.tag)) cc =
@@ -345,14 +296,14 @@ theorem central_main (c : TwClass) {K : Type} [Field K] [Finite K] (D : LangLevi
   obtain ⟨a, ha, -⟩ := (exceptional_Lang_root_rank_one_torus_transport c.tag D.L
     (isRoot_highRoot c.tag)).2.2.2.2.2.1 h hhT
   have h₀ : rootChar a (highRoot c.tag) = 1 :=
-    rootChar_eq_one_of_commute c a ha hxy hyS₂ (highRoot_mem_S₁' c)
+    rootChar_eq_one_of_commute c a ha hxy hyS₂ (CoordsAux.highRoot_mem_S₁ c)
       (by simpa using hhθ _ (mem_rootSubgroup.2 ⟨1, rfl⟩))
   have hδ1 : ∀ m, rootChar a (ω m • highRoot c.tag) = 1 := fun m =>
     rootChar_eq_one_of_commute c a ha hxy hyS₂ (hδ m).1 (hdeg _ (hδ m).1 (hδ m).2 1)
   have hT := rootDiagUnit_mem_rootSpan_of_chars (L := D.L) c.J₂ (highRoot c.tag)
     (fun m => ω m • highRoot c.tag) (fun v hv => hlev.lattice v hv) a h₀ hδ1
   rw [hS₂eq, ← ha] at hT
-  rw [mem_frame_iff']
+  rw [TwCardAux.mem_frame_iff]
   refine ⟨hx, ?_⟩
   have : hat D x ∈ rootSpan c.tag D.L c.S₂ := by
     rw [hxy]

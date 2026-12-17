@@ -5,6 +5,7 @@ import CFSG.LieType.SeitzGeneration.OuterLinearField
 import CFSG.LieType.SeitzGeneration.OuterLinearLift
 public import CFSG.RankThree.SteinbergR3ELinearFieldDescent
 public import CFSG.Sporadic.He.Setup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -24,26 +25,6 @@ open CFSG.LieType.SeitzGeneration
 open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
 open CFSG.ComponentClassification.CatalogueBHigherLinearAction (slConjugation)
 
-private theorem k330c_fixedBy_map_congr {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (W : Subgroup (MulAut G)) :
-    (fixedBy W).map e.toMonoidHom = fixedBy (W.map (MulAut.congr e).toMonoidHom) := by
-  have hca : ∀ (f : MulAut G) (x : H), (MulAut.congr e f) x = e (f (e.symm x)) :=
-    fun f x => rfl
-  apply le_antisymm
-  · rintro y ⟨x, hx, rfl⟩
-    refine (mem_fixedBy).mpr fun w' hw' => ?_
-    rw [Subgroup.mem_map] at hw'
-    obtain ⟨w, hw, rfl⟩ := hw'
-    change (MulAut.congr e w) (e x) = e x
-    rw [hca w (e x), e.symm_apply_apply, (mem_fixedBy.mp hx) w hw]
-  · intro y hy
-    refine ⟨e.symm y, (mem_fixedBy).mpr ?_, e.apply_symm_apply y⟩
-    intro w hw
-    have h1 := (mem_fixedBy.mp hy) (MulAut.congr e w) (Subgroup.mem_map_of_mem _ hw)
-    have h1' : (MulAut.congr e w) y = y := h1
-    apply e.injective
-    rw [← hca w y, h1', e.apply_symm_apply]
-
 private theorem k330c_fixedBy_zpowers_congr {G H : Type} [Group G] [Group H] (e : G ≃* H)
     (φ : MulAut G) :
     (fixedBy (Subgroup.zpowers φ)).map e.toMonoidHom =
@@ -51,15 +32,7 @@ private theorem k330c_fixedBy_zpowers_congr {G H : Type} [Group G] [Group H] (e 
   rw [show Subgroup.zpowers (MulAut.congr e φ) =
       (Subgroup.zpowers φ).map (MulAut.congr e).toMonoidHom from
         (MonoidHom.map_zpowers (MulAut.congr e).toMonoidHom φ).symm]
-  exact k330c_fixedBy_map_congr e (Subgroup.zpowers φ)
-
-private theorem k330c_mem_fixedBy_zpowers_iff {J : Type*} [Group J] (f : MulAut J) (x : J) :
-    x ∈ fixedBy (Subgroup.zpowers f) ↔ f x = x := by
-  rw [mem_fixedBy]
-  refine ⟨fun h => h f (Subgroup.mem_zpowers f), fun h w hw => ?_⟩
-  have h1 : w • x = x :=
-    smul_eq_self_of_mem_zpowers hw (by simpa [MulAut.smul_def] using h)
-  simpa [MulAut.smul_def] using h1
+  exact Seven.fixedBy_map_congr e (Subgroup.zpowers φ)
 
 private theorem k330c_fieldRigid_congr_fwd {G H : Type} [Group G] [Group H] (e : G ≃* H)
     {φ : MulAut G} (h : FieldRigid φ) : FieldRigid (MulAut.congr e φ) := by
@@ -241,7 +214,7 @@ private theorem k330c_fixedBy_sup_conj_eq_top {n : ℕ}
   set M : GL (Fin n) K := SpecialLinearGroup.toGL g with hM
   have hconj : MulAut.conj x = conjAut n K M := by
     rw [hM, ← hg]
-    exact (CFSG.LieType.SeitzGeneration.conjAut_toGL g).symm
+    exact (RankFourTheoremC.l212in_conjAut_toGL g).symm
   have hmap : (fixedBy (Subgroup.zpowers (fieldAut n K σ))).map
         (MulAut.conj x).toMonoidHom =
       ((slSub n k).map (slConjugation n K M).toMonoidHom).map (proj n K) := by
@@ -325,7 +298,7 @@ private theorem k330c_hasFieldRP_projectiveSL {n : ℕ}
   have hF : fixedBy (Subgroup.zpowers (fieldAut n K σ)) =
       (linearSubfieldInclusion n kq).range := by
     ext x
-    rw [k330c_mem_fixedBy_zpowers_iff]
+    rw [Seven.ksl2f_mem_fixedBy_zpowers_iff]
     exact Set.ext_iff.mp hfixedeq x
   have hrig : FieldRigid (fieldAut n K σ) := by
     intro α hα

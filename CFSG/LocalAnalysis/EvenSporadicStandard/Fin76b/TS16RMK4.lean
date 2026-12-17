@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma64Glue
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -12,24 +13,6 @@ open Subgroup CFSG.Open
   (fusionOddCore ↥(centralizer ({β} : Set G))).map (centralizer ({β} : Set G)).subtype
 
 variable {G : Type} [Group G]
-
-theorem normalizer_cent_of_conj {β u : G} (hu : u * β * u⁻¹ = β ∨ u * β * u⁻¹ = β⁻¹) :
-    u ∈ normalizer ((centralizer ({β} : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  have hcomm : ∀ x : G, x * (u * β * u⁻¹) = (u * β * u⁻¹) * x ↔ x * β = β * x := by
-    intro x
-    rcases hu with hu | hu
-    · rw [hu]
-    · rw [hu]
-      exact Commute.inv_right_iff
-  have hconj : u * h * u⁻¹ * (u * β * u⁻¹) = (u * β * u⁻¹) * (u * h * u⁻¹) ↔ h * β = β * h := by
-    have e1 : u * h * u⁻¹ * (u * β * u⁻¹) = u * (h * β) * u⁻¹ := by group
-    have e2 : u * β * u⁻¹ * (u * h * u⁻¹) = u * (β * h) * u⁻¹ := by group
-    rw [e1, e2]
-    simp
-  simp only [mem_centralizer_singleton_iff]
-  exact hconj.symm.trans (hcomm _)
 
 theorem inv_of_mem_normalizer_zpowers {β y : G} (hβ3 : orderOf β = 3)
     (hy : y ∈ normalizer ((zpowers β : Subgroup G) : Set G)) (hyK : y ∉ centralizer ({β} : Set G)) :
@@ -99,6 +82,6 @@ theorem odd_orderOf_OG [Finite G] {β o : G} (ho : o ∈ OG β) : Odd (orderOf o
   obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 ho
   show Odd (orderOf (x : G))
   rw [Subgroup.orderOf_coe]
-  exact Odd.of_dvd_nat (odd_natCard_fusionOddCore _) (Subgroup.orderOf_dvd_natCard _ hx)
+  exact Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore _) (Subgroup.orderOf_dvd_natCard _ hx)
 
 end CFSG.EvenSporadicStandard.Fin76b

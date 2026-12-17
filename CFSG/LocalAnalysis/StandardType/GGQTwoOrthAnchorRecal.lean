@@ -169,10 +169,6 @@ theorem normOmegaConj_castEquiv_normOmegaCast {r r' : ℕ} (h : r ≤ r')
 
 end Cast
 
-private theorem oaJ_finRotate_castSucc {n : ℕ} (i : Fin n) :
-    finRotate (n + 1) (Fin.castSucc i) = Fin.succ i := by
-  exact finRotate_of_lt (n := n) i.2
-
 theorem viaEmbeddingHom_succEmb_eq_conj (n : ℕ) (σ : Equiv.Perm (Fin n)) :
     Equiv.Perm.viaEmbeddingHom (Fin.succEmb n) σ =
       finRotate (n + 1) * Equiv.Perm.viaEmbeddingHom (Fin.castSuccEmb : Fin n ↪ Fin (n + 1)) σ *
@@ -192,7 +188,7 @@ theorem viaEmbeddingHom_succEmb_eq_conj (n : ℕ) (σ : Equiv.Perm (Fin n)) :
       (finRotate (n + 1)).symm (Fin.succ i) = Fin.castSucc i := by
     intro i
     rw [Equiv.symm_apply_eq]
-    exact (oaJ_finRotate_castSucc i).symm
+    exact (Fin.finRotate_castSucc i).symm
   have hviaS : Equiv.Perm.viaEmbeddingHom (Fin.succEmb n) σ =
       σ.viaEmbedding (Fin.succEmb n) := rfl
   have hviaC : Equiv.Perm.viaEmbeddingHom (Fin.castSuccEmb : Fin n ↪ Fin (n + 1)) σ =
@@ -217,13 +213,7 @@ theorem viaEmbeddingHom_succEmb_eq_conj (n : ℕ) (σ : Equiv.Perm (Fin n)) :
       simpa [Fin.last] using (finRotate_last' (n := n))
     rw [hfr]
   · intro i
-    rw [hL i, hsymm i, hC i, oaJ_finRotate_castSucc]
-
-theorem viaEmbeddingHom_trans_equiv {α β γ : Type*} (ι : α ↪ β) (e : β ≃ γ)
-    (σ : Equiv.Perm α) :
-    Equiv.Perm.viaEmbeddingHom (ι.trans e.toEmbedding) σ =
-      e.permCongr (Equiv.Perm.viaEmbeddingHom ι σ) :=
-  CFSG.Permutation.viaEmbeddingHom_trans_equiv ι e σ
+    rw [hL i, hsymm i, hC i, Fin.finRotate_castSucc]
 
 theorem castSuccEmb_trans_finRotate (n : ℕ) :
     (Fin.castSuccEmb : Fin n ↪ Fin (n + 1)).trans (finRotate (n + 1)).toEmbedding =
@@ -231,14 +221,14 @@ theorem castSuccEmb_trans_finRotate (n : ℕ) :
   refine Function.Embedding.ext fun i => ?_
   rw [Function.Embedding.trans_apply, Equiv.coe_toEmbedding, Fin.coe_castSuccEmb,
     Fin.coe_succEmb]
-  exact oaJ_finRotate_castSucc i
+  exact Fin.finRotate_castSucc i
 
 theorem viaEmbeddingHom_castSuccEmb_finRotate_trans {γ : Type*} (n : ℕ) (π : Fin (n + 1) ≃ γ)
     (σ : Equiv.Perm (Fin n)) :
     Equiv.Perm.viaEmbeddingHom ((Fin.castSuccEmb : Fin n ↪ Fin (n + 1)).trans
       ((finRotate (n + 1)).trans π).toEmbedding) σ =
       π.permCongr (Equiv.Perm.viaEmbeddingHom (Fin.succEmb n) σ) := by
-  rw [← viaEmbeddingHom_trans_equiv, ← castSuccEmb_trans_finRotate n, Equiv.trans_toEmbedding]
+  rw [← CFSG.Permutation.viaEmbeddingHom_trans_equiv, ← castSuccEmb_trans_finRotate n, Equiv.trans_toEmbedding]
   rfl
 
 end CFSG.StandardType

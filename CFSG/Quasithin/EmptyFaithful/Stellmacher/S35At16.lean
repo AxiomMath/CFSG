@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35At16B
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35AtR
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -37,7 +38,7 @@ theorem lemma161_aux (hS : Sit H M S)
   have hle : Vn α' ≤ stab β := (PD_Vn_le_stab hS hp).2
   have hle2 : Vn β ≤ stab α' := (PD_Vn_le_stab hS hp).1
   have hD : Nat.card (c.Dl m) = 8 := c.card_Dl hS hb.1
-  obtain ⟨v, hv, hvQ⟩ := IsConcreteLE.not_le_iff_exists.mp hp.not_le
+  obtain ⟨v, hv, hvQ⟩ := not_le_iff_exists_mem_notMem.mp hp.not_le
   have hvs : v ∈ stab α' := hle2 hv
   have hT : ∀ w, ∀ hw : w ∈ Vn β, c.θ ⟨w, hle2 hw⟩ ∈ That (c.Dl m) := fun w hw =>
     (Back.comm_le hS hA c hp hb hw).1
@@ -79,7 +80,7 @@ theorem lemma161_aux (hS : Sit H M S)
         rw [← commW_That_eq hD]; exact card_commW_That hD
       rwa [hD4] at h8
     have h9 : 4 ≤ (Zv α').relIndex ⁅Vn β, Vn α'⁆ := by rw [← h6, h5]; exact h7
-    have h10 := relIndex_le_card' (Zv α') ⁅Vn β, Vn α'⁆
+    have h10 := S34.Case1.relIndex_le_card (Zv α') ⁅Vn β, Vn α'⁆
     exact inf_eq_bot_iff_relIndex.mpr (by omega)
   have hY : Vn β ⊓ Qv α' ≤ fixSecIn (Vn α') (Zv β) (Vn β) := by
     intro y hy

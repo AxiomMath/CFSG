@@ -14,7 +14,6 @@ public import Mathlib.GroupTheory.Sylow
 import Mathlib.Tactic.Basic
 import Mathlib.Tactic.NormNum
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels

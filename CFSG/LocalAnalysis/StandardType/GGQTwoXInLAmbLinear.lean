@@ -79,7 +79,7 @@ theorem ggQTwoXInL_ambient_linear_false
     Lbar.map θ.toMonoidHom
   have hmapCent : (Subgroup.centralizer {xbar}).map θ.toMonoidHom =
       Subgroup.centralizer {θ xbar} :=
-    CFSG.centralizer_singleton_map θ xbar
+    map_centralizer_singleton_eq θ xbar
   have hJ' : IsComponentOf J' (Subgroup.centralizer {θ xbar}) := by
     change IsComponentOf (Lbar.map θ.toMonoidHom) (Subgroup.centralizer {θ xbar})
     rw [← hmapCent]
@@ -117,7 +117,7 @@ theorem ggQTwoXInL_ambient_linear_false
   obtain ⟨eC⟩ := TableCRes.centerQuot_equiv_map_central
     (Z := Subgroup.center ↥G0) (J := G') le_rfl (Group.isPerfect_def.mpr hG'perf)
   have hhasG' : GGHasLabel labA (↥G' ⧸ Subgroup.center ↥G') :=
-    ggHasLabel_of_mulEquiv eC.symm hhasLbar
+    ggTP_hasLabel_of_mulEquiv eC.symm hhasLbar
   have hhasL : GGHasLabel labA (↥L ⧸ Subgroup.center ↥L) :=
     ggHasLabel_quotCenter_of_mulEquiv eL hhasG'
   obtain ⟨-, hcase⟩ := GGXInL.lup8g_dispatch hS hxL

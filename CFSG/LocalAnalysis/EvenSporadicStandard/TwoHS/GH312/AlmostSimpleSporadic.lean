@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.GH312.AlmostSimpleLo
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM12Card
 public import CFSG.Sporadic.J2
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutOddCore
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -28,7 +30,7 @@ theorem two_pow_six_dvd_card_of_isSporadic_M12 {T : Type}
     [Group T] (hT : NativeSporadic.IsSporadic T .M12) : 2 ^ 6 ∣ Nat.card T := by
   obtain ⟨e⟩ := hT
   rw [Nat.card_congr e.toEquiv]
-  have h : Nat.card (NativeSporadic.Carrier .M12) = 95040 := CFSG.Sporadic.Schreier.m12_card
+  have h : Nat.card (NativeSporadic.Carrier .M12) = 95040 := CFSG.Sporadic.Mathieu.card_M12
   rw [h]
   norm_num
 
@@ -39,7 +41,7 @@ theorem false_of_isSporadic_M12
     (hC : Nat.card ↥(centralizer ({u} : Set X)) = 960) (P : Sylow 2 X)
     (hP : Nat.card ↥(P : Subgroup X) = 2 ^ 7) : False := by
   have h240 := hloc.card_centralizer_eq_of_isSporadic_M12 hM
-  rw [card_centralizer_subtype_eq_card_inf huT] at h240
+  rw [card_centralizer_mk huT] at h240
   exact false_of_card_centralizer_eq_four_mul hT (two_pow_six_dvd_card_of_isSporadic_M12 hM) P hP
     (by rw [hC, h240])
 
@@ -51,7 +53,7 @@ theorem card_centralizer_involution_of_isSporadic_J2
       Nat.card ↥(centralizer ({u} : Set Y)) = 1920 := by
   obtain ⟨e⟩ := hY
   let e' : Y ≃* P := e.trans nativeEquivP
-  rw [← card_centralizer_singleton_mulEquiv e' u]
+  rw [← card_centralizer_equiv e' u]
   have hz : orderOf ((e' u : P) : Equiv.Perm (Fin 315)) = 2 := by
     rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq]
     exact hu
@@ -65,7 +67,7 @@ theorem card_centralizer_involution_of_isSporadic_J2
     isConj_iff.2 ⟨(⟨c, hcP⟩ : P), Subtype.ext (by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
       exact hrc.symm)⟩
-  rw [← card_centralizer_singleton_eq_of_isConj hic, card_centralizer_subtype_eq_card_inf hrP]
+  rw [← natCard_centralizer_eq_of_isConj hic, card_centralizer_mk hrP]
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases hr with rfl | rfl
   · left
@@ -98,7 +100,7 @@ theorem false_of_isSporadic_J2
     (hC : Nat.card ↥(centralizer ({u} : Set X)) = 960) (P : Sylow 2 X)
     (hP : Nat.card ↥(P : Subgroup X) = 2 ^ 7) : False := by
   have h240 := hloc.card_centralizer_eq_of_isSporadic_J2 hJ
-  rw [card_centralizer_subtype_eq_card_inf huT] at h240
+  rw [card_centralizer_mk huT] at h240
   exact false_of_card_centralizer_eq_four_mul hT (two_pow_six_dvd_card_of_isSporadic_J2 hJ) P hP
     (by rw [hC, h240])
 

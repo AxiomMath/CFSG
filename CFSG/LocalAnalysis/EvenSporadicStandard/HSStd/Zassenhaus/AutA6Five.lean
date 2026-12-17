@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.AutA6Types
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.AutA6FiveK
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -24,7 +27,7 @@ theorem psl_centralizer_check5 : ord5P.all (fun a => (Core.cpslList a).length ==
   unfold Core.cpslList
   rw [AutA6K.length_filter_pslL (fun y => Core.cmul y (code Y) == Core.cmul (code Y) y)
     (fun d => CFSG.Permutation.FinPack.commLaneK 10 d (CFSG.Permutation.FinPack.enc Y))
-    (fun Z _ => AutA6K.comm_eqP Z Y), AutA6FiveK.beq_natBeq]
+    (fun Z _ => AutA6K.comm_eqP Z Y), KC.NatBuckets.beqN]
   exact AutA6FiveK.of_ord5 AutA6FiveK.c5psl hY h5
 
 theorem aut_centralizer_check5 : ord5P.all (fun a =>
@@ -32,7 +35,7 @@ theorem aut_centralizer_check5 : ord5P.all (fun a =>
   rw [List.all_eq_true]
   intro a ha
   obtain ⟨Y, hY, rfl, h5⟩ := AutA6FiveK.ord5_of_mem ha
-  rw [AutA6FiveK.cnt_autL_eqP (psl29_le_autA6 hY), AutA6FiveK.beq_natBeq]
+  rw [AutA6FiveK.cnt_autL_eqP (psl29_le_autA6 hY), KC.NatBuckets.beqN]
   exact AutA6FiveK.of_ord5 AutA6FiveK.c5aut hY h5
 
 theorem involution_centralizer_check : ord5P.all (fun a => Core.autL.all fun y =>
@@ -49,7 +52,7 @@ theorem involution_centralizer_check : ord5P.all (fun a => Core.autL.all fun y =
   have hc : (Core.cmul (cd w) (code Y) == Core.cmul (code Y) (cd w)) =
       CFSG.Permutation.FinPack.commLaneK 10 (CFSG.Permutation.FinPack.enc (w : P10))
         (CFSG.Permutation.FinPack.enc Y) := AutA6K.comm_eqP (w : P10) Y
-  rw [bne, hi, hc, AutA6FiveK.cnt_autL_eq, AutA6FiveK.beq_natBeq]
+  rw [bne, hi, hc, AutA6FiveK.cnt_autL_eq, KC.NatBuckets.beqN]
   cases hI : AutA6K.invTK (CFSG.Permutation.FinPack.enc (w : P10)) <;>
     cases hC : CFSG.Permutation.FinPack.commLaneK 10 (CFSG.Permutation.FinPack.enc (w : P10))
       (CFSG.Permutation.FinPack.enc Y) <;>

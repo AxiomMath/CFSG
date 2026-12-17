@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGUSixTwoSetup
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,7 +19,7 @@ theorem ggIOneUnitaryDvdDeltaSixTwo_holds :
   have hd3 : 3 ≤ 6 := by norm_num
   have hdq : ((6 : ℕ), 2 ^ 1) ≠ (3, 2) := by norm_num
   have hcen : Subgroup.center (UnitaryR K 1 6) = ⊥ := six_center_eq_bot hK
-  have hZ : ψ.ker = Subgroup.center L' := BstarDesc.ker_eq_center hψ hker hcen
+  have hZ : ψ.ker = Subgroup.center L' := ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker hcen
   have hAge : 3 ^ (6 - 2) ≤ Nat.card A :=
     card_ge_delta hK le_rfl hd3 hdq Nat.prime_three (by norm_num) hψ hker hZ hadm
   obtain ⟨ψb, hψbmk, hψbs, hkerb, hperfb, hoddb, hAb, hcardAb, hAIb⟩ :=

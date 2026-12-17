@@ -17,10 +17,6 @@ section Faithful
 
 variable {V : Type*} [CommGroup V]
 
-theorem injective_of_faithful_sec {D : FFModel} (hD : D.Faithful) {H : Subgroup (MulAut V)}
-    {U Z : Subgroup V} {π : D.Gam →* ↥H} (h : D.RealizesVia H U Z π) : Function.Injective π :=
-  CFSG.Quasithin.FFModel.RealizesVia.injective_of_faithful_on hD h
-
 end Faithful
 
 section Models
@@ -38,22 +34,6 @@ theorem altDn_faithful {n : ℕ} (hn : 5 ≤ n) : (FFModel.altDn n).Faithful := 
     symDn_faithful hn (σ : Equiv.Perm (Fin n)) (fun m hm => h m hm)
   exact Subtype.ext h'
 
-
-theorem a7Four_faithful (α : ↥(alternatingGroup (Fin 8)) ≃* Matrix.GeneralLinearGroup (Fin 4) (ZMod 2)) :
-    (FFModel.a7Four α).Faithful := by
-  intro (γ : ↥(alternatingGroup (Fin 7))) h
-  have h1 : (⟨α (altLift7 γ), Subgroup.mem_top _⟩ : ↥(⊤ : Subgroup (Matrix.GeneralLinearGroup (Fin 4)
-      (ZMod 2)))) = 1 := by
-    refine natAct_faithful (⊤ : Subgroup (Matrix.GeneralLinearGroup (Fin 4) (ZMod 2))) _ ?_
-    intro m
-    exact Subgroup.mem_bot.1 (h m (Subgroup.mem_top _))
-  have h2 : α (altLift7 γ) = 1 := congrArg Subtype.val h1
-  have h3 : altLift7 γ = 1 := α.injective (h2.trans (map_one α).symm)
-  have h4 : Function.Injective (altLift7 : ↥(alternatingGroup (Fin 7)) →* ↥(alternatingGroup (Fin 8))) := by
-    intro a b hab
-    have := congrArg Subtype.val hab
-    exact Subtype.ext (Equiv.Perm.viaEmbeddingHom_injective (Fin.castSuccEmb : Fin 7 ↪ Fin 8) this)
-  exact h4 (h3.trans (map_one altLift7).symm)
 
 theorem zornQ_faithful {K : Type} [Field K] [CharP K 2]
     (Γ : Subgroup (quasithinZorn K ≃ₗ[K] quasithinZorn K)) (hΓ : Γ ≤ CFSG.Open.quasithinG2 K) :

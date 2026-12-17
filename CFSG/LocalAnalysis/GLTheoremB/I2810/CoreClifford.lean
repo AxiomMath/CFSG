@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.GLTheoremB.I2810.CoreRep
 import CFSG.LocalAnalysis.GLTheoremB.I2810.CoreSection
 import CFSG.HardMathSupport.Cooperstein.StructureLie.ShapeAbstract
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -83,7 +85,7 @@ theorem irred_of_irred_transvection (Kh : Subgroup (LinearMap.GeneralLinearGroup
     have hx' : (x : P) + tl x = 0 := by simpa using hx
     have h2 : tl x = x := by
       have := eq_neg_of_add_eq_zero_right hx'
-      rw [this, zmod2_neg]
+      rw [this, neg_eq_self']
     have : (x : P) ∈ W ⊓ W' := ⟨x.2, by rw [← h2]; exact hWW' x x.2⟩
     rw [hD] at this
     exact Subtype.ext ((Submodule.mem_bot (ZMod 2)).1 this)
@@ -103,7 +105,7 @@ theorem irred_of_irred_transvection (Kh : Subgroup (LinearMap.GeneralLinearGroup
     have hkx : (k : P →ₗ[ZMod 2] P) x ∈ W := hW k hk x hx
     rw [hspan, Submodule.mem_span_singleton] at hkx
     obtain ⟨c, hc⟩ := hkx
-    rcases zmod2_eq_zero_or_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · exfalso
       rw [zero_smul] at hc
       apply hx0
@@ -160,7 +162,7 @@ def secImg {U₁ : Subgroup X} {P : Type} [AddCommGroup P] [Module (ZMod 2) P]
     rw [map_mul, toAdd_mul]
   smul_mem' := by
     rintro c p ⟨x, hx, rfl⟩
-    rcases zmod2_eq_zero_or_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · exact ⟨1, Y.one_mem, by simp⟩
     · exact ⟨x, hx, by simp⟩
 

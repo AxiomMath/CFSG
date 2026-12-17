@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L28Structb
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1Struct
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericCaseSetup
 import CFSG.LocalAnalysis.RankThreeTheoremC.InvariantTwoConstrained
+import CFSG.Shared.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1Struct3
 
 public section
 
@@ -35,23 +36,6 @@ theorem l28_bar_inf_reducedCentralizer_eq_bot {M : Subgroup G} {x : G} {J : Subg
     mem_center_iff.mpr fun l => Subtype.ext (mem_centralizer_iff.mp hcD l l.2)
   rw [hZ, mem_bot] at h1
   exact mem_bot.mpr (congrArg Subtype.val h1)
-
-theorem l28s_mem_of_mk_mem (hS : Setting G) (hp : 3 ∈ rankThreeSigmaA G) {P : Sylow 3 G}
-    {M : Subgroup G} (hM : IsCoreMaxLocal 3 P M) {x : G} (hgen : IsGenericPoint 3 P M x)
-    {c : centralizer ({x} : Set G)}
-    (hc : QuotientGroup.mk' (primeComplementCore (G := centralizer ({x} : Set G)) 3) c ∈
-      ((centralizer ({x} : Set G) ⊓ M).subgroupOf (centralizer ({x} : Set G))).map
-        (QuotientGroup.mk' (primeComplementCore (G := centralizer ({x} : Set G)) 3))) :
-    (c : G) ∈ M := by
-  have hOM : primeComplementCore (G := centralizer ({x} : Set G)) 3 ≤
-      (centralizer ({x} : Set G) ⊓ M).subgroupOf (centralizer ({x} : Set G)) := by
-    have h1 : GLBPrimeCore 3 (centralizer ({x} : Set G)) ≤ M :=
-      (glbPrimeCore_le_pPrimeCoreIn 3 _).trans (pPrimeCoreIn_centralizer_le hS hp hM hgen.2.2.2.ge)
-    rw [← glbPrimeCore_subgroupOf 3 (centralizer ({x} : Set G))]
-    exact glbPrimeCore_subgroupOf_le_inf h1
-  have h2 := Subgroup.mem_comap.mpr hc
-  rw [Subgroup.comap_map_eq, QuotientGroup.ker_mk', sup_eq_left.mpr hOM] at h2
-  exact (Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp h2)).2
 
 theorem l28s_reducedCentralizer_sylow_cyclic (hS : Setting G) (hU0 : FullCoreLocal G)
     (hp : 3 ∈ rankThreeSigmaA G) {P : Sylow 3 G} {M : Subgroup G}
@@ -195,16 +179,10 @@ theorem l28_phi_injective {M : Subgroup G} {x : G} {J : Subgroup G} (hJ : IsL28N
   rw [hbot, Subgroup.mem_bot] at this
   exact Subtype.ext this
 
-theorem l28s_img_J_eq (x : G) (J : Subgroup G) :
-    l34Img x J J =
-      (r1sBar x J).map (QuotientGroup.mk' (reducedCentralizerOfJ x J).normalCore) := by
-  unfold l34Img l34Hom r1sBar
-  rw [Subgroup.map_map]
-
 theorem l28s_phi_range (x : G) (J : Subgroup G) :
     ((QuotientGroup.mk' (reducedCentralizerOfJ x J).normalCore).comp (r1sBar x J).subtype).range =
       l34Img x J J := by
-  rw [l28s_img_J_eq, MonoidHom.range_comp, Subgroup.range_subtype]
+  rw [a6s_img_J_eq, MonoidHom.range_comp, Subgroup.range_subtype]
 
 theorem l28_quot_data (_hS : Setting G) (_hU0 : FullCoreLocal G) (_hp : 3 ∈ rankThreeSigmaA G)
     {P : Sylow 3 G} {M : Subgroup G} (_hM : IsCoreMaxLocal 3 P M) {x : G}
@@ -219,7 +197,7 @@ theorem l28_quot_data (_hS : Setting G) (_hU0 : FullCoreLocal G) (_hp : 3 ∈ ra
   have hbot := l28_bar_inf_reducedCentralizer_eq_bot hJ
   set q : GenericReduced 3 x →* L34Quot x J := QuotientGroup.mk' D.normalCore with hq
   have hker : q.ker = D := by rw [hq, QuotientGroup.ker_mk', hcore]
-  rw [l28s_img_J_eq]
+  rw [a6s_img_J_eq]
   refine ⟨hJbn.map q (QuotientGroup.mk'_surjective _), ?_, ?_⟩
   · rw [eq_bot_iff]
     intro z hz

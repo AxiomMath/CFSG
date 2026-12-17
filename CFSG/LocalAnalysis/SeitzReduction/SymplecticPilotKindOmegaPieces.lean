@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindOmegaLevi
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindOmegaPlus
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindOmegaNormal
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindOmegaTorus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,10 +23,6 @@ open scoped MatrixGroups
 section Generic
 
 variable {X Y : Type*} [Group X] [Group Y]
-
-theorem kOmega_map_subtype_subgroupOf {M H : Subgroup X} (h : H ≤ M) :
-    (H.subgroupOf M).map M.subtype = H := by
-  rw [subgroupOf_map_subtype, inf_eq_left.mpr h]
 
 theorem kOmega_map_subgroupOf_le_centralizer {M H₁ H₂ : Subgroup X}
     (hc : ∀ a ∈ H₁, ∀ b ∈ H₂, Commute a b) (φ : M →* Y) :
@@ -117,7 +115,7 @@ theorem kOmega_pieceCore_short_eq_map {r f : ℕ} (hKc : Nat.card K = 2 ^ f) (hf
   congr 1
   apply Subgroup.map_injective (StatedOmega (StatedQuadPlus (r + 1) K)).subtype_injective
   rw [kOmega_map_subtype_perfectCore_centralizer, perfectCore_kOmega_short hK4 hab hP,
-    kOmega_map_subtype_subgroupOf (OmegaPilot.siegelBlockGL_le_statedOmega hK4
+    map_subgroupOf_eq (OmegaPilot.siegelBlockGL_le_statedOmega hK4
       (by rw [Finset.card_pair (fun h => hab (Fin.castSucc_injective r h))]))]
 
 theorem kOmega_pieceCore_long_eq_map {r f : ℕ} (hKc : Nat.card K = 2 ^ f) (hf : 2 ≤ f) (hr : 2 ≤ r)
@@ -161,7 +159,7 @@ theorem kOmega_pieceCore_long_eq_map {r f : ℕ} (hKc : Nat.card K = 2 ^ f) (hf 
       StatedOmega (StatedQuadPlus (r + 1) K) :=
     (CFSG.Quasithin.perfectCore_le _).trans inf_le_left
   rw [kOmega_map_subtype_perfectCore_centralizer, perfectCore_kOmega_long hK4 hP]
-  exact (kOmega_map_subtype_subgroupOf hle).symm
+  exact (map_subgroupOf_eq hle).symm
 
 end Pieces
 
@@ -242,7 +240,7 @@ theorem kOmega_siegelNode_fork {m : ℕ} (hm : 2 ≤ m) :
     omega
   refine ⟨?_, ?_, ?_⟩
   · rw [siegelNode, hflip _ (by simp only; omega), OmegaPilot.flipGL_empty,
-      OmegaPilot.map_conj_one_eq]
+      map_conj_one']
     congr 1
     ext x
     rw [OmegaPilot.mem_plusNodeSet, Finset.mem_insert, Finset.mem_singleton]
@@ -250,7 +248,7 @@ theorem kOmega_siegelNode_fork {m : ℕ} (hm : 2 ≤ m) :
     have := x.isLt
     omega
   · rw [siegelNode, hflip _ (by simp only; omega), OmegaPilot.flipGL_empty,
-      OmegaPilot.map_conj_one_eq]
+      map_conj_one']
     congr 1
     ext x
     rw [OmegaPilot.mem_plusNodeSet, Finset.mem_insert, Finset.mem_singleton]
@@ -420,7 +418,7 @@ theorem kOmegaParams_of_rootKind (hset : SeitzSetting G L) {m f : ℕ} (hm : 2 �
 
 theorem spOmegaPlusPieceInput_holds : SpOmegaPlusPieceInput := by
   intro G _ _ L hset m f K _ _ _ hm hKc hf e t ht hKt hroot
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   exact spOmegaPlusPieces_of_params hm hKc hf e
     (kOmegaParams_of_rootKind hset hm hKc hf e htC ht hroot)
 

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Item15Statements
 import CFSG.RankThree.PartTwo.Sec13.Item13GL
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -89,19 +91,9 @@ private theorem fixed_mul_inverted_decomp {A : Type*} [Group A]
       rw [mul_inv_cancel, mul_one, ← pow_two (a ^ 2), ← pow_mul]
     rw [h1, show (4 : ℕ) = 3 + 1 by norm_num, pow_succ, hexp a, one_mul]
 
-private theorem eq_one_of_eq_inv {A : Type*} [Group A] {c : A} (hc3 : c ^ 3 = 1)
-    (h : c = c⁻¹) : c = 1 := by
-  have h2 : c ^ 2 = 1 := by
-    rw [pow_two]
-    have h' : c⁻¹ * c = 1 := inv_mul_cancel c
-    simpa [← h] using h'
-  calc c = c * c ^ 2 := by rw [h2, mul_one]
-    _ = c ^ 3 := by group
-    _ = 1 := hc3
-
 private theorem eq_one_of_eq_sq {A : Type*} [Group A] {c : A} (hc3 : c ^ 3 = 1)
     (h : c = c ^ 2) : c = 1 := by
-  apply eq_one_of_eq_inv hc3
+  apply eq_one_of_eq_inv_of_pow_three hc3
   conv_lhs => rw [h]
   calc c ^ 2 = c ^ 3 * c⁻¹ := by group
     _ = c⁻¹ := by rw [hc3, one_mul]
@@ -114,7 +106,7 @@ private theorem fixedSub_inf_invertedSub_eq_bot {A : Type*} [Group A]
   rw [Subgroup.mem_bot]
   have h1 : t a = a := ha.1
   have h2 : t a = a⁻¹ := ha.2
-  exact eq_one_of_eq_inv (hexp a) (h1.symm.trans h2)
+  exact eq_one_of_eq_inv_of_pow_three (hexp a) (h1.symm.trans h2)
 
 private theorem fixedSub_sup_invertedSub_eq_top {A : Type*} [Group A]
     (hcomm : ∀ a b : A, a * b = b * a) (hexp : ∀ a : A, a ^ 3 = 1) {t : MulAut A}
@@ -253,7 +245,7 @@ private theorem conjugation_fixes_c {A : Type*} [Group A] {c : A}
     simpa [S, T2, T3, map_mul, map_inv] using h
   have hS_c_ne_one : S c ≠ 1 := fun h => hc1 (S.injective (by rw [h, map_one]))
   have hSc : S c = c := by
-    rcases Sec13.eq_of_mem_zpowers_of_pow_three (hexp c) (hfix qS) with h | h | h
+    rcases mem_zpowers_cube (hexp c) (hfix qS) with h | h | h
     · exact absurd h hS_c_ne_one
     · exact h
     · exfalso
@@ -276,7 +268,7 @@ private theorem conjugation_fixes_c {A : Type*} [Group A] {c : A}
     · rw [map_pow, hSc]
   have hT1_c_ne_one : T1 c ≠ 1 := fun h => hc1 (T1.injective (by rw [h, map_one]))
   have hT1_c_cases : T1 c = c ∨ T1 c = c ^ 2 := by
-    rcases Sec13.eq_of_mem_zpowers_of_pow_three (hexp c) (hfix q1) with h | h | h
+    rcases mem_zpowers_cube (hexp c) (hfix q1) with h | h | h
     · exact absurd h hT1_c_ne_one
     · exact Or.inl h
     · exact Or.inr h
@@ -433,7 +425,7 @@ private theorem counting_core {A : Type*} [Group A] [Finite A]
     rw [hB2B3_eq_C1]
     exact hc_mem_C1
   have hT2_c_inv : T2 c = c⁻¹ := (Subgroup.mem_inf.mp hc_mem_B2B3).1
-  exact hc1 (eq_one_of_eq_inv (hexp c) (hT2_c.symm.trans hT2_c_inv))
+  exact hc1 (eq_one_of_eq_inv_of_pow_three (hexp c) (hT2_c.symm.trans hT2_c_inv))
 
 theorem false_of_perm_four_fixes {A : Type*} [Group A] [Finite A]
     (hcomm : ∀ a b : A, a * b = b * a) (hexp : ∀ a : A, a ^ 3 = 1) (hcard : Nat.card A = 27)
@@ -481,7 +473,7 @@ private theorem mem_zpowers_subtype_of_mem_wStar {G : Type*} [Group G] {A : Subg
   apply Subtype.ext
   rw [Subgroup.coe_zpow]
   have hxapp : (((x : MulAut A) ⟨c, hcA⟩ : A) : G) = w * c * w⁻¹ := by
-    rw [← hwx, Sec4.normalizerMonoidHom_apply_coe]
+    rw [← hwx, StandardType.GGRootNorm.coe_normalizerMonoidHom]
   rw [hxapp]
   exact hk
 

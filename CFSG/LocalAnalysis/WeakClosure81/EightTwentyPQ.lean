@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPBorel
 public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPFit
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,23 +13,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22
   (IsL2 IsSz IsL3 IsU3 IsSp4 IsU4 IsU5 IsOmega8m Is3D4 IsAlt IsSL3 Bar2 OInf Opp)
 
 variable {Q : Type} [Group Q] [Finite Q] {T A B R L₀ : Subgroup Q}
-
-omit [Finite Q] in
-private theorem wc820pq_eq_one_of_odd_of_two {O S : Subgroup Q} (hO : Odd (Nat.card O))
-    {x : Q} (hxO : x ∈ O) (hS2 : IsPGroup 2 S) (hxS : x ∈ S) : x = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hS2 ⟨x, hxS⟩
-  have hk2 : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk2)
-  have hxodd : Odd (orderOf x) := hO.of_dvd_nat (Subgroup.orderOf_dvd_natCard O hxO)
-  rw [hj] at hxodd
-  have hj0 : j = 0 := by
-    rcases j with _ | j
-    · rfl
-    · exact absurd (Nat.even_pow.mpr ⟨even_two, Nat.succ_ne_zero j⟩)
-        (Nat.not_even_iff_odd.mpr hxodd)
-  rw [hj0, pow_zero] at hj
-  exact orderOf_eq_one_iff.mp hj
 
 theorem Cfg813.A_le_iSup_astar (hF0 : OddSchurMultiplierFact) (hF1 : InvolutionCentralizerFact)
     (hF2 : FourGroupInnerFact) (h : Cfg813 T A B R L₀) :
@@ -67,7 +51,7 @@ theorem Cfg813.A_le_iSup_astar (hF0 : OddSchurMultiplierFact) (hF1 : InvolutionC
     change Group.IsNilpotent ↥(CFSG.fittingSubgroup Q)
     infer_instance
   have hFsub : CFSG.Open.IsSubnormal F ⊤ :=
-    CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal
+    IsSubnormal.of_mathlib
       (Subgroup.Normal.isSubnormal hFnormal)
   have heP : e ∈ ⨆ (J : Subgroup Q)
       (_ : IsComponentOf J ⊤ ∧ ¬ A ≤ centralizer (J : Set Q)), Astar T J A := by
@@ -176,7 +160,7 @@ theorem Cfg813.A_le_iSup_astar (hF0 : OddSchurMultiplierFact) (hF1 : InvolutionC
       exact Subgroup.mem_centralizer_singleton_iff.mp (hsup hy)
     exact hmem
   have hxFstar : x ∈ Fstar := by
-    have hmem := CFSG.Open.Thm.generalized_fitting_self_centralizing Q hFstara
+    have hmem := Adapters.generalized_fitting_self_centralizing Q hFstara
     exact hmem
   let Z : Subgroup Q := (Subgroup.center ↥Fstar).map Fstar.subtype
   have hxZ : x ∈ Z := by

@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen610
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen611
 public import CFSG.ClassicalInvolution.AschTight.Sec7L713F
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,24 +14,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77
 
 variable {G : Type} [Group G]
-
-theorem conj_eq_of_mem_centralizer {g z : G} (hg : g ∈ Subgroup.centralizer ({z} : Set G)) :
-    g * z * g⁻¹ = z := by
-  have h := Subgroup.mem_centralizer_singleton_iff.mp hg
-  calc g * z * g⁻¹ = z * g * g⁻¹ := by rw [h]
-    _ = z := by group
-
-theorem conjSub_iSup_le {η : Set (Subgroup G)} {g : G} (h : ∀ U ∈ η, conjSub g U ∈ η) :
-    conjSub g (⨆ U ∈ η, U) ≤ ⨆ U ∈ η, U := by
-  change (⨆ U ∈ η, U).map (MulAut.conj g).toMonoidHom ≤ _
-  rw [Subgroup.map_le_iff_le_comap]
-  refine iSup₂_le fun U hU => ?_
-  rw [← Subgroup.map_le_iff_le_comap]
-  exact le_iSup₂ (f := fun V (_ : V ∈ η) => V) (conjSub g U) (h U hU)
-
-theorem conjSub_sup_eq (g : G) (A B : Subgroup G) :
-    conjSub g (A ⊔ B) = conjSub g A ⊔ conjSub g B :=
-  Subgroup.map_sup _ _ _
 
 theorem le_normalizer_of_conjSub_le {A H : Subgroup G} (h : ∀ g ∈ H, conjSub g A ≤ A) :
     H ≤ Subgroup.normalizer (A : Set G) := by
@@ -94,14 +78,14 @@ theorem z_ne_j [Finite G] : z ≠ j := by
 theorem conj_K_of_cent {g : G} (hg : g ∈ Subgroup.centralizer ({z} : Set G)) :
     conjSub g K = K ∨ conjSub g K = K' := by
   have h1 : conjSub g K ∈ twinSet Ω K :=
-    ⟨c.hΩ.conjInvariant g K c.hK, z, c.hz, conj_eq_of_mem_centralizer hg ▸ c.hz.conj g⟩
+    ⟨c.hΩ.conjInvariant g K c.hK, z, c.hz, mul_conj_eq_of_mem_centralizer hg ▸ c.hz.conj g⟩
   rw [c.htw] at h1
   exact h1
 
 theorem conj_K'_of_cent {g : G} (hg : g ∈ Subgroup.centralizer ({z} : Set G)) :
     conjSub g K' = K ∨ conjSub g K' = K' := by
   have h1 : conjSub g K' ∈ twinSet Ω K :=
-    ⟨c.hΩ.conjInvariant g K' c.hK', z, c.hz, conj_eq_of_mem_centralizer hg ▸ c.hzK'.conj g⟩
+    ⟨c.hΩ.conjInvariant g K' c.hK', z, c.hz, mul_conj_eq_of_mem_centralizer hg ▸ c.hzK'.conj g⟩
   rw [c.htw] at h1
   exact h1
 
@@ -264,9 +248,9 @@ theorem R_le_N_UV [Finite G] {u v : G} (hu : Subgroup.zpowers u = K ⊓ W)
   have huKW : u ∈ K ⊓ W := hu ▸ Subgroup.mem_zpowers u
   have hvJW : v ∈ J ⊓ W := hv ▸ Subgroup.mem_zpowers v
   have hvR : v ∈ Subgroup.normalizer ((K ⊓ (S : Subgroup G) : Subgroup G) : Set G) :=
-    mem_normalizer_inf (c.V_le_N_K hvJW) (Subgroup.le_normalizer (c.hWS hvJW.2))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (c.V_le_N_K hvJW) (Subgroup.le_normalizer (c.hWS hvJW.2))
   refine le_normalizer_of_conjSub_le fun r hr => ?_
-  rw [conjSub_sup_eq, AscL62.conjSub_zpowers_eq, AscL62.conjSub_zpowers_eq]
+  rw [conjSub_sup_eq, ExactLayer.conjSub_zpowers, ExactLayer.conjSub_zpowers]
   refine sup_le ?_ ?_
   · rw [Subgroup.zpowers_le]
     apply Subgroup.mem_sup_left
@@ -299,13 +283,13 @@ theorem exists_T [Finite G] {u v : G} (hu : Subgroup.zpowers u = K ⊓ W)
   have hTW : Q₂ ⊓ J ≤ Subgroup.normalizer (W : Set G) :=
     c.le_normalizer_W (hWQ₂.trans hS₂) (mem_RSet_of_isSylow2In c.hJ hT) (inf_le_left.trans hS₂)
   have hQ₂N : Q₂ ≤ Subgroup.normalizer ((Q₂ ⊓ J : Subgroup G) : Set G) := fun g hg =>
-    mem_normalizer_inf (Subgroup.le_normalizer hg) (hWJ (hQ₂.1 hg))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hg) (hWJ (hQ₂.1 hg))
   have huKW : u ∈ K ⊓ W := hu ▸ Subgroup.mem_zpowers u
   have hvJW : v ∈ J ⊓ W := hv ▸ Subgroup.mem_zpowers v
   refine ⟨Q₂ ⊓ J, hT, ?_, le_normalizer_of_conjSub_le fun t ht => ?_⟩
   · rw [hv]
     exact le_inf (inf_le_right.trans hWQ₂) inf_le_left
-  rw [conjSub_sup_eq, AscL62.conjSub_zpowers_eq, AscL62.conjSub_zpowers_eq]
+  rw [conjSub_sup_eq, ExactLayer.conjSub_zpowers, ExactLayer.conjSub_zpowers]
   refine sup_le ?_ ?_
   · rw [Subgroup.zpowers_le]
     have huQ : u ∈ Q₂ := hWQ₂ huKW.2

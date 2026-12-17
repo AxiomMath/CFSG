@@ -23,7 +23,7 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.LieType.AlgebraicGroups
 open scoped MatrixGroups
 
-private theorem rationalRoots_eq_of_rho_pm
+public theorem rationalRoots_eq_of_rho_pm
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
     (S : LangSetup τ L p₀) {a : Fin τ.rank → Lˣ}
     (hρ : ∀ γ, IsRoot τ γ → S.ρ γ = γ ∨ S.ρ γ = -γ) (i : KernelComponent (rootCharHom a)) :
@@ -474,7 +474,7 @@ theorem e8Enn_a8
   let eq : (↥Y ⧸ Subgroup.center ↥Y) ≃* (↥R ⧸ Subgroup.center ↥R) :=
     QuotientGroup.congr (Subgroup.center ↥Y) (Subgroup.center ↥R) e
       (Subgroup.map_center_eq e)
-  exact ggHasLabel_of_mulEquiv eq.symm hlabelR
+  exact ggTP_hasLabel_of_mulEquiv eq.symm hlabelR
 
 end A8
 

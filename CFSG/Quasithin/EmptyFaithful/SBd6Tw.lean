@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd5Nat
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -81,7 +83,7 @@ theorem irreducible_vec (hF : Fintype.card F = 2) (X : AddSubgroup (Fin 3 → F)
       rw [hgm]
       ext a b
       simp
-    simp only [RingEquiv.coe_toRingHom] at h1
+    simp only [RingHom.coe_coe] at h1
     rw [h2] at h1
     rw [h1, hg']
     rfl
@@ -110,7 +112,7 @@ theorem exists_matrix_of_add (hF : Fintype.card F = 2) (φ : (Fin 3 → F) →+ 
     { toFun := φ
       map_add' := φ.map_add
       map_smul' := fun r x => by
-        rcases eq_zero_or_one_of_card_two hF r with rfl | rfl
+        rcases LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF r with rfl | rfl
         · simp
         · simp }
   exact ⟨LinearMap.toMatrix' φl, fun v => LinearMap.toMatrix'_mulVec φl v⟩
@@ -238,7 +240,7 @@ theorem twist_matrix (hF : Fintype.card F = 2) {k : ℕ} (hk : 0 < k) {L Z : Sub
   have hAu : IsUnit A := Matrix.mulVec_injective_iff_isUnit.mp hAinj
   have hdet : A.det = 1 := by
     have h1 : A.det ≠ 0 := (Matrix.isUnit_iff_isUnit_det A).mp hAu |>.ne_zero
-    rcases eq_zero_or_one_of_card_two hF A.det with h | h
+    rcases LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF A.det with h | h
     · exact absurd h h1
     · exact h
   refine ⟨⟨A, hdet⟩, fun l hl => ?_⟩

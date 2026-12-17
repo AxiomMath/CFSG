@@ -38,11 +38,6 @@ theorem mem_ker_firstCoord {z : hermitianUnipotentCoord J} :
     z ∈ (unitaryCoverFirstCoord J).ker ↔ z.1.1 = 0 :=
   Iff.rfl
 
-theorem mul_comm_of_fst_eq_zero {z : hermitianUnipotentCoord J} (hz : z.1.1 = 0)
-    (w : hermitianUnipotentCoord J) : z * w = w * z :=
-  coord_ext (by rw [fst_mul, fst_mul, add_comm])
-    (by rw [snd_mul, snd_mul, hz, map_zero, mul_zero, zero_mul, add_comm])
-
 @[expose] def rootTau : MulAut (hermitianUnipotentCoord J) where
   toFun z := ⟨(J.conj z.1.1, J.conj z.1.2), by
     have h := congrArg J.conj z.2

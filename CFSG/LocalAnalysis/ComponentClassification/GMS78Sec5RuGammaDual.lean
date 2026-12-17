@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuGammaS5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -9,21 +11,6 @@ namespace CFSG.ComponentClassification.GMS78.RuGamma
 open CFSG.Open CFSG.Quasithin.RuType CFSG.Quasithin.RuType.Sigma
 
 variable {G : Type*} [Group G]
-
-theorem eq_of_mem_of_card_two {Z : Subgroup G} (hZc : Nat.card Z = 2) {a b : G} (ha : a ∈ Z)
-    (hb : b ∈ Z) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  classical
-  by_contra hab
-  have : Finite Z := Nat.finite_of_card_ne_zero (by rw [hZc]; norm_num)
-  have := Fintype.ofFinite Z
-  have h3 : ({1, ⟨a, ha⟩, ⟨b, hb⟩} : Finset Z).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair]
-    · exact fun h => hab (congrArg Subtype.val h)
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨fun h => ha1 (congrArg Subtype.val h).symm, fun h => hb1 (congrArg Subtype.val h).symm⟩
-  have h := Finset.card_le_univ ({1, ⟨a, ha⟩, ⟨b, hb⟩} : Finset Z)
-  rw [h3, ← Nat.card_eq_fintype_card, hZc] at h
-  omega
 
 theorem formB_zero_left (v : Fin 2 → F4) : formB 0 v = 0 := by
   have h := formB_add_left 0 0 v
@@ -45,7 +32,7 @@ theorem exists_conj_mul_inv_mem_centralizer {H J X Z : Subgroup G} (hX : IsElemA
   have hXcomm : ∀ a ∈ X, ∀ b ∈ X, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (@mul_comm' X _ hX.1 ⟨a, ha⟩ ⟨b, hb⟩)
   have huniq : ∀ a ∈ Z, ∀ b ∈ Z, a ≠ 1 → b ≠ 1 → a = b := fun a ha b hb =>
-    eq_of_mem_of_card_two hZc ha hb
+    LieType.Multipliers.L34Upper.eq_of_card_two hZc ha hb
   let ind : G → F4 := fun c => if c = 1 then 0 else 1
   have hind : ∀ a ∈ Z, ∀ b ∈ Z, ind (a * b) = ind a + ind b := by
     intro a ha b hb

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I114Grp
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -9,16 +10,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.I114
 open CFSG.Open
 
 variable {Y : Type} [Group Y]
-
-theorem zpow_eq_zpow_mod3 {G : Type} [Group G] {x : G} (hx : x ^ 3 = 1) (n : ℤ) :
-    x ^ n = x ^ (n % 3) := by
-  have h : n % 3 + 3 * (n / 3) = n := by omega
-  calc x ^ n = x ^ (n % 3 + 3 * (n / 3)) := by rw [h]
-    _ = x ^ (n % 3) * (x ^ (3 : ℤ)) ^ (n / 3) := by
-      rw [zpow_add, zpow_mul]
-    _ = x ^ (n % 3) := by
-      have h3 : x ^ (3 : ℤ) = 1 := by simpa using hx
-      rw [h3, one_zpow, mul_one]
 
 theorem three_dvd_of_pow_eq_conj {K : Type} [Group K] {α : MulAut K} (h3 : α ^ 3 = 1)
     (hout : ∀ k : K, α ≠ MulAut.conj k) {j : ℤ} {e : K} (hj : α ^ j = MulAut.conj e) :
@@ -30,7 +21,7 @@ theorem three_dvd_of_pow_eq_conj {K : Type} [Group K] {α : MulAut K} (h3 : α ^
     · exact ⟨1, by rw [mul_one]; omega⟩
     · exact ⟨2, by omega⟩
   have hα : α = α ^ (j * j') := by
-    rw [zpow_eq_zpow_mod3 h3 (j * j'), hj']
+    rw [zpow_emod_three h3 (j * j'), hj']
     simp
   have hαe : α = MulAut.conj (e ^ j') := by
     rw [hα, zpow_mul, hj, ← map_zpow]

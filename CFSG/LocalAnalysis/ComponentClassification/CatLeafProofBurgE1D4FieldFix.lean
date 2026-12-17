@@ -54,11 +54,11 @@ theorem map_fixedSubgroup_fieldActor_eq
       change Fr (Fr (ι c)) = ι (σ c)
       rw [hFr, hFr, ← pow_mul, ← sq, hσ, map_pow]
     have huδ : baseChangeGL δ.toRingHom (u : ModGL TwistTag.D4.tag K) = u := by
-      rw [← units_map_entrywiseHom_eq_baseChangeGL, ← coe_fieldActor σ δ u]
+      rw [← HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, ← coe_fieldActor σ δ u]
       exact congrArg Subtype.val hu
     have huT := (graphFixedRootGroup_le TwistTag.D4 K σ.toRingHom) u.2
     rw [mem_twistedFixedGroup_iff_twistHom, twistHom_apply,
-      units_map_entrywiseHom_eq_baseChangeGL] at huT
+      HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL] at huT
     obtain ⟨huC, huP⟩ := huT
     have huσ : baseChangeGL σ.toRingHom (u : ModGL TwistTag.D4.tag K) =
         (diagramMap TwistTag.D4 K)⁻¹ * u * diagramMap TwistTag.D4 K := by
@@ -81,7 +81,7 @@ theorem map_fixedSubgroup_fieldActor_eq
         ← baseChangeGL_baseChangeGL, huδ]
     have hFrU : Units.map (entrywiseHom Fr) U = (diagramMap TwistTag.D4 Ω ^ 2)⁻¹ * U *
         diagramMap TwistTag.D4 Ω ^ 2 := by
-      rw [units_map_entrywiseHom_eq_baseChangeGL]
+      rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
       conv_lhs => rw [← e1]
       rw [baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, h2, ← baseChangeGL_baseChangeGL,
         hσσ, map_mul, map_mul, map_inv, map_pow, baseChangeGL_diagramMap ι TwistTag.D4]
@@ -108,7 +108,7 @@ theorem map_fixedSubgroup_fieldActor_eq
     refine ⟨⟨_, hJC⟩, ?_, rfl⟩
     change fieldActor σ δ ⟨_, hJC⟩ = ⟨_, hJC⟩
     refine Subtype.ext ?_
-    rw [coe_fieldActor, units_map_entrywiseHom_eq_baseChangeGL]
+    rw [coe_fieldActor, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
     change baseChangeGL δ.toRingHom (baseChangeGL K₀.subtype j) = baseChangeGL K₀.subtype j
     rw [baseChangeGL_baseChangeGL,
       show δ.toRingHom.comp K₀.subtype = K₀.subtype from RingHom.ext fun c => c.2]

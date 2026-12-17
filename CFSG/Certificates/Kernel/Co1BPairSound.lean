@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.Co1BPair
 public import CFSG.Certificates.Kernel.Co1BSpinSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
 
 public section
 
@@ -29,9 +31,6 @@ theorem cpReadWords_eq (a : Array Nat) (m p : Nat) : cpReadWords a m p = rwIter 
   rw [fold_rw, List.length_range']
   rfl
 
-theorem get!_toArray (l : List Nat) (i : Nat) : l.toArray[i]! = l.getD i 0 := by
-  simp [List.getD_eq_getElem?_getD]
-
 theorem encW_cons (w : List Nat) (ws : List (List Nat)) : encW (w :: ws) = (w.length :: w) ++ encW ws := by
   simp [encW]
 
@@ -39,14 +38,14 @@ theorem cpReadWord_enc (pre rest w : List Nat) :
     cpReadWord (pre ++ ((w.length :: w) ++ rest)).toArray pre.length = (w, pre.length + 1 + w.length) := by
   unfold cpReadWord
   have h0 : (pre ++ ((w.length :: w) ++ rest)).toArray[pre.length]! = w.length := by
-    rw [get!_toArray, List.getD_append_right _ _ _ _ (Nat.le_refl _), Nat.sub_self]
+    rw [arr_get, List.getD_append_right _ _ _ _ (Nat.le_refl _), Nat.sub_self]
     rfl
   rw [h0]
   refine Prod.ext ?_ rfl
   apply List.ext_getElem (by simp)
   intro i h1 h2
   simp only [List.getElem_map, List.getElem_range]
-  rw [get!_toArray, List.getD_append_right _ _ _ _ (by omega)]
+  rw [arr_get, List.getD_append_right _ _ _ _ (by omega)]
   have : pre.length + 1 + i - pre.length = i + 1 := by omega
   rw [this, List.cons_append, List.getD_cons_succ, List.getD_append _ _ _ _ (by simpa using h2),
     List.getD_eq_getElem _ _ (by simpa using h2)]
@@ -102,7 +101,7 @@ theorem wordsK_sound {M : Nat → Nat} {G : List Nat} {lo hi off : Nat} :
       (strictB (Nat.succ t) (wordsK M G lo hi off ws))) = true at h
     obtain ⟨h1, h⟩ := andB_true h
     obtain ⟨h2, h3⟩ := andB_true h
-    rw [strictB_eq'] at h3
+    rw [SurjK.Pf.strictB_m] at h3
     intro s hs
     cases s with
     | zero => exact ⟨lettersK_sound h1, beq_of_eqK h2⟩
@@ -119,7 +118,7 @@ theorem levK_sound {M : Nat → Nat} {i : Nat} : ∀ {D : List Nat} {t : Nat}, l
   | p :: D, t, h => by
     change CFSG.KLie.CT.andB (chkK M i t p) (strictB (Nat.succ t) (levK M i D)) = true at h
     obtain ⟨h1, h2⟩ := andB_true h
-    rw [strictB_eq'] at h2
+    rw [SurjK.Pf.strictB_m] at h2
     intro s hs
     cases s with
     | zero => exact h1

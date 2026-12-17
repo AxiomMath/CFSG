@@ -4,7 +4,9 @@ import Certificates.Kernel.KDense.Ctx6007Tab
 import Certificates.Kernel.KDense.Ctx6007Oct
 import Certificates.Kernel.KDense.Ctx6007Ctx
 public import Certificates.Data.CFSGNative.MonsterAxis.Basic
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Data.Rat.Cast.Order
 public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod

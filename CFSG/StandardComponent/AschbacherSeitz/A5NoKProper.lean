@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveReduce
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveCases
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -32,7 +34,7 @@ theorem asc08Lemma310LocalNF_of_cases
   have hS := RankTwoAltFive.setting310_ofNF hH hO hA5 hodd hR hno hXR hloc
   by_cases hIIb : centralizer (A : Set G) ⊓ normalizer (R : Set G) ≤ centralizer (R : Set G)
   · exact Or.inr (hb G A R g T V₀ hS hIIb)
-  · obtain ⟨y, hy, hyC⟩ := IsConcreteLE.not_le_iff_exists.mp hIIb
+  · obtain ⟨y, hy, hyC⟩ := not_le_iff_exists_mem_notMem.mp hIIb
     have hX := RankTwoAltFive.rankTwoX_eq_top_of_IIa hR hS.elemR hS.cardR hXR (mem_inf.mp hy).1
       (mem_inf.mp hy).2 hyC
     exact Or.inl (ha G A R g T V₀ hS hX hIIb)
@@ -77,7 +79,7 @@ theorem asc08Lemma310NF_of_local
     infer_instance
   have heven : Even (Nat.card (centralizer (A : Set G) ⊓ H : Subgroup G)) := by
     have hR1 : R ≠ ⊥ :=
-      AS76b.isSylowOf_ne_bot_of_even hR (AS76b.tightlyEmbedded_centralizer hstd).1
+      AS76b.isSylowOf_ne_bot_of_even hR (standardComponentIsStandard.tightlyEmbedded_centralizer hstd).1
     have h2R : 2 ∣ Nat.card R := by
       rcases hR.isPGroup.card_eq_or_dvd with h | h
       · exact absurd (Subgroup.card_eq_one.mp h) hR1
@@ -99,7 +101,7 @@ theorem asc08Lemma310NF_of_local
       rw [le_antisymm hAX (subgroupOf_eq_top.mp h)]
       infer_instance
   have hrank₁ : 2 ≤ Open.pRank 2 (centralizer ((A.subgroupOf H : Subgroup ↥H) : Set ↥H)) := by
-    obtain ⟨U, hUK, hU, hU4⟩ := RankTwoSporadic.exists_four_le_of_two_le_pRank hH.rank
+    obtain ⟨U, hUK, hU, hU4⟩ := Asc75.exists_card_four hH.rank
     obtain ⟨c, -, hcU⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hR
       (fun v => ⟨1, Subtype.ext (by simpa using hU.2 v v.2)⟩) hUK
     have hEG₁ : rightConjugate U c ≤ H := hcU.trans hRG₁

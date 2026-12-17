@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301CoverDefs
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeSporadicRank
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301Lift4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -53,7 +57,7 @@ theorem eq_map_conj_of_coverMax [Finite K] (hperf : ⁅(⊤ : Subgroup K), (⊤ 
     (hN : A₀.map (MulAut.conj : K →* MulAut K) ≤ Subgroup.normalizer (R'' : Set (MulAut K)))
     (hRR : R.map (MulAut.conj : K →* MulAut K) ≤ R'') :
     R'' = R.map (MulAut.conj : K →* MulAut K) := by
-  have : Finite (MulAut K) := finite_mulAut
+  have : Finite (MulAut K) := ggIE_finite_mulAut
   have hker : Subgroup.center K = (MulAut.conj : K →* MulAut K).ker := by
     apply le_antisymm
     · intro z hz
@@ -80,7 +84,7 @@ theorem eq_map_conj_of_coverMax [Finite K] (hperf : ⁅(⊤ : Subgroup K), (⊤ 
       ← MonoidHom.range_eq_map]
   have hn : ι.range.Normal := by
     rw [hrange]
-    exact range_mulAut_conj_normal
+    exact CFSG.conj_range_normal
   have hc : Subgroup.centralizer (ι.range : Set (MulAut K)) = ⊥ := by
     rw [hrange]
     exact centralizer_range_mulAut_conj_of_perfect hperf
@@ -102,25 +106,12 @@ theorem card_outer_pQuot_le_two
   obtain ⟨i, hi, ⟨f⟩⟩ := hcat
   have hi' : i = .sporadic row.name := hi
   subst hi'
-  have : Finite (MulAut (PSimple p L)) := finite_mulAut
+  have : Finite (MulAut (PSimple p L)) := ggIE_finite_mulAut
   have h2 : Nat.card (Outer (PSimple p L)) ≤ 2 :=
     hOut (PSimple p L) hsimple ⟨a, b, hab⟩ row.name ⟨f⟩
   exact (Nat.card_le_card_of_injective _
     (CFSG.ComponentClassification.OuterAutomorphisms.centerQuotient_outer_injective
       (PQuot p L))).trans h2
-
-omit [Finite G] in
-private theorem map_barAut_eq_map_conj_of_le {p : ℕ} {L Y : Subgroup G} (hY : Y ≤ L) :
-    (Y.subgroupOf (Subgroup.normalizer (L : Set G))).map (barAut p L) =
-      (lImg p L Y).map (MulAut.conj : PQuot p L →* MulAut (PQuot p L)) := by
-  ext α
-  constructor
-  · rintro ⟨⟨y, hyN⟩, hy, rfl⟩
-    have hyL : y ∈ L := hY hy
-    refine ⟨pQuotHom p L ⟨y, hyL⟩, ⟨⟨y, hyL⟩, hy, rfl⟩, ?_⟩
-    exact (barAut_of_mem hyL).symm
-  · rintro ⟨_, ⟨⟨y, hyL⟩, hy, rfl⟩, rfl⟩
-    exact ⟨⟨y, Subgroup.le_normalizer hyL⟩, hy, barAut_of_mem hyL⟩
 
 theorem eq_of_le_of_map_barAut_of_odd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {x : G}
     {L : Subgroup G} (hx : orderOf x = p) (hL : GLAPComponent p (cx x) L)
@@ -143,17 +134,17 @@ theorem eq_of_le_of_map_barAut_of_odd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {
     refine IsPGroup.map ?_ _
     exact hR'2.of_equiv (Subgroup.subgroupOfEquivOfLe hR'N).symm
   have hAnorm : (lImg p L A₀).map MulAut.conj ≤ Subgroup.normalizer (Rb : Set _) := by
-    rw [← map_barAut_eq_map_conj_of_le hAL]
+    rw [← map_barAut_eq_map_conj hAL]
     refine le_trans ?_ (Subgroup.le_normalizer_map (barAut p L))
     refine Subgroup.map_mono ?_
     rw [← Subgroup.subgroupOf_normalizer_eq hR'N]
     intro a ha
     exact hAN ha
   have hRle : (lImg p L R).map MulAut.conj ≤ Rb := by
-    rw [← map_barAut_eq_map_conj_of_le hRL]
+    rw [← map_barAut_eq_map_conj hRL]
     exact Subgroup.map_mono fun r hr => hRR' hr
   have heq := hmax Rb hRb2 hAnorm hRle
-  rw [← map_barAut_eq_map_conj_of_le hRL] at heq
+  rw [← map_barAut_eq_map_conj hRL] at heq
   refine le_antisymm (fun r' hr' => ?_) hRR'
   have hmem : barAut p L ⟨r', hR'N hr'⟩ ∈ (R.subgroupOf NL).map (barAut p L) := by
     rw [← heq]
@@ -171,7 +162,7 @@ theorem eq_of_le_of_map_barAut_of_odd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {
   obtain ⟨k, hk⟩ := hR'2 ⟨g, hgR'⟩
   have hk' : g ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
   have hgO := mem_pPrimeCoreOf_of_centMod_two hp hp2 hx hL hZodd hrk1 (hR'X hgR') ⟨k, hk'⟩ hcm
-  have hg1 : g = 1 := eq_one_of_two_pow_of_odd hodd hgO hk'
+  have hg1 : g = 1 := eq_one_of_mem_odd_of_pow hodd hgO hk'
   have : r' = r := by
     have h1 : r⁻¹ * r' = 1 := hg1
     calc r' = r * (r⁻¹ * r') := by group

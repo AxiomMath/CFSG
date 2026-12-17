@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec4C8HypMod
 public import CFSG.Quasithin.Vol2.Ch12Sec4C8NoOff
 public import CFSG.Quasithin.Background.E6Fourteen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -33,7 +35,7 @@ theorem le_Mb0_of_le_normalizer
 
 theorem Mb0_le_of_lt
     {Mb : Subgroup (MulAut ModO)} (hlt : Lb0 < Mb) (hMb : Mb ≤ Mb0) : Mb0 ≤ Mb := by
-  obtain ⟨m, hm, hmL⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨m, hm, hmL⟩ := exists_mem_notMem_of_lt hlt
   obtain ⟨gm, rfl⟩ := hMb hm
   have hgm : gm ∉ g2Derived (ZMod 2) := fun h => hmL ⟨gm, h, rfl⟩
   rintro _ ⟨g, rfl⟩
@@ -60,24 +62,6 @@ theorem eq_of_mem_fixV {w : ModO} (hw : w ∈ fixV Lb0) : w = 1 ∨ w = cO 129 :
   · exact Or.inl cO_zero
   · exact Or.inr rfl
 
-theorem map_symm_map {W W' : Type} [Group W] [Group W'] (e : W ≃* W') (H : Subgroup W) :
-    (H.map e.toMonoidHom).map e.symm.toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  have : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id W := by
-    ext v
-    simp
-  rw [this, Subgroup.map_id]
-
-theorem map_congr_symm_map {W W' : Type} [CommGroup W] [CommGroup W'] (e : W ≃* W')
-    (H : Subgroup (MulAut W)) :
-    (H.map (MulAut.congr e).toMonoidHom).map (MulAut.congr e.symm).toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  have : (MulAut.congr e.symm).toMonoidHom.comp (MulAut.congr e).toMonoidHom =
-      MonoidHom.id (MulAut W) := by
-    ext a v
-    simp [MulAut.congr_apply]
-  rw [this, Subgroup.map_id]
-
 theorem cO_129_not_mem_map {V : Type} [CommGroup V] {Lb : Subgroup (MulAut V)}
     (e : V ≃* ModO) (he : Lb.map (MulAut.congr e).toMonoidHom = Lb0) {U : Subgroup V}
     (hnot : ¬ fixV Lb ≤ U) : cO 129 ∉ U.map e.toMonoidHom := by
@@ -86,7 +70,7 @@ theorem cO_129_not_mem_map {V : Type} [CommGroup V] {Lb : Subgroup (MulAut V)}
     push Not at h
     exact hnot h
   have hev : e v ∈ fixV Lb0 := by
-    rw [← he, fixV_map_congr]
+    rw [← he, H11P.fixV_map_congr]
     exact ⟨v, hv, rfl⟩
   have hevU : e v ∉ U.map e.toMonoidHom := by
     rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
@@ -116,7 +100,7 @@ theorem g2HypXFact1248 :
   have hU' : (U.map e.toMonoidHom).index = 2 := (Subgroup.index_map_equiv (H := U) e).trans hU
   have h := ((hypX_model hU' (cO_129_not_mem_map e he' hnot)).mono
     (Mb0_le_of_lt hlt' hMr)).map e.symm
-  rwa [← he', map_congr_symm_map, map_congr_symm_map, map_symm_map] at h
+  rwa [← he', map_congr_symm, map_congr_symm, map_symm_map_equiv] at h
 
 theorem g2HyperplaneFact1248 :
     G2HyperplaneFact1248 := by
@@ -133,7 +117,7 @@ theorem g2HyperplaneFact1248 :
   have hU' : (U.map e.toMonoidHom).index = 2 := (Subgroup.index_map_equiv (H := U) e).trans hU
   have h := (hyp_model hLX' (le_Mb0_of_le_normalizer hN) hU'
     (cO_129_not_mem_map e he' hnot)).map e.symm
-  rwa [← he', map_congr_symm_map, map_congr_symm_map, map_symm_map] at h
+  rwa [← he', map_congr_symm, map_congr_symm, map_symm_map_equiv] at h
 
 theorem hypX1248_of_g2
     (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1229 : Stmt12_2_9) (hpre : Pre1242) :

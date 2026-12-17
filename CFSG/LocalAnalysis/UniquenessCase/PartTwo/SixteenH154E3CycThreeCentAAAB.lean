@@ -15,17 +15,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-private lemma s16h_e3_CycThreeCentAAAB_map_eq_of_mem_stabSub {W : Type*} [CommGroup W]
-    {U : Subgroup W} {φ : MulAut W} (hφ : φ ∈ stabSub U) : U.map φ.toMonoidHom = U := by
-  refine le_antisymm ?_ ?_
-  · intro y hy
-    obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hy
-    exact (mem_stabSub.mp hφ u).2 hu
-  · intro u hu
-    refine Subgroup.mem_map.mpr ⟨φ⁻¹ u, ?_, ?_⟩
-    · exact (mem_stabSub.mp hφ (φ⁻¹ u)).1 (by simpa using hu)
-    · simp
-
 theorem s16h_e3_cyc_stab_wTil_le_normalizer
     (D : Data G) {V₀ V L : Subgroup G} (hV : IsElemAbelian 2 V) (h : Setting16 D V₀ V L)
     (hc : Conc4_136 D V₀ V hV L)
@@ -45,7 +34,7 @@ theorem s16h_e3_cyc_stab_wTil_le_normalizer
   have hcommWt : commSub (wTil V₀ V hV L) (lBar V₀ V hV L) = wTil V₀ V hV L :=
     c8_commSub_wTil h.hyp151 hV
   have hWt_map : (wTil V₀ V hV L).map φ.toMonoidHom = wTil V₀ V hV L :=
-    s16h_e3_CycThreeCentAAAB_map_eq_of_mem_stabSub hφW
+    Quasithin.map_eq_of_mem_stabSub hφW
   by_contra hφN
   have hbot : commSub (wTil V₀ V hV L)
       ((lBar V₀ V hV L).map (MulAut.conj φ).toMonoidHom) = ⊥ := (hW.2.1 φ hφ hφN).2
@@ -56,7 +45,7 @@ theorem s16h_e3_cyc_stab_wTil_le_normalizer
           = commSub ((wTil V₀ V hV L).map φ.toMonoidHom)
               ((lBar V₀ V hV L).map (MulAut.conj φ).toMonoidHom) := by rw [hWt_map]
       _ = (commSub (wTil V₀ V hV L) (lBar V₀ V hV L)).map φ.toMonoidHom :=
-            s15_Core_commSub_map_conj _ _ _
+            s15_Kbar_commSub_map_conj _ _ _
       _ = (wTil V₀ V hV L).map φ.toMonoidHom := by rw [hcommWt]
       _ = wTil V₀ V hV L := hWt_map
   exact hWt_ne_bot (by rw [← heq]; exact hbot)

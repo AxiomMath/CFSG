@@ -4,6 +4,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.OddRankOneQuotient.OddRankOneQuotient
 public import CFSG.LocalAnalysis.RankThreeUC.Section12.NonTISigmaPrimeRank.NonTISigmaPrimeRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

@@ -9,6 +9,9 @@ public import CFSG.Quasithin.Background.InternalSecB51
 public import CFSG.Quasithin.Vol2.Ch3T325E
 public import CFSG.Quasithin.Vol2.Ch3T325I
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34SzComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Quasithin.Background.AutOnBasics
+import CFSG.Shared.Quasithin.Background.F918P6
 
 public section
 
@@ -16,19 +19,10 @@ namespace CFSG.Quasithin.H13.Lem3313F
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.LieType.BorelTits
 open scoped IsMulCommutative Pointwise commutatorElement
-open T325 (V₀_le_V V_le_VM T_le_NV isSylowTwoOf_of_le onA_le_normalizer
-  actCompat_inclusion_autOn map_mem_irrPlusOn biSup_smul_eq_of_actCompat actCompat_autOn_onA
-  mem_cComp_of_quasisimple map_subgroupOf_conjAct qhatOf_autSub_autOn_le)
+open T325 (V₀_le_V V_le_VM T_le_NV onA_le_normalizer actCompat_inclusion_autOn map_mem_irrPlusOn
+  biSup_smul_eq_of_actCompat actCompat_autOn_onA map_subgroupOf_conjAct qhatOf_autSub_autOn_le)
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_isHStar {T M H : Subgroup G} (hH : InH T H) (hHM : ¬ H ≤ M) :
-    ∃ H' : Subgroup G, IsHStar T M H' := by
-  obtain ⟨H', ⟨hH1, hH2⟩, hmin⟩ := WellFounded.has_min wellFounded_lt
-    {X : Subgroup G | InH T X ∧ ¬ X ≤ M} ⟨H, hH, hHM⟩
-  refine ⟨H', hH1, hH2, fun Y hY hYH hYM => ?_⟩
-  by_contra hne
-  exact hmin Y ⟨hY, hYM⟩ (lt_of_le_of_ne hYH hne)
 
 theorem exists_ctx (h323 : Stmt3_2_3) (h36 : A36ForSQTK) (h3228 : Vol2.Ch10.TmpL6_3_2_2_eight)
     {T L : Subgroup G} (hs : IsSimpleGroup G) (hn : ∃ a b : G, a * b ≠ b * a)
@@ -46,7 +40,7 @@ theorem exists_ctx (h323 : Stmt3_2_3) (h36 : A36ForSQTK) (h3228 : Vol2.Ch10.TmpL
   have h2 : IsTwoReducedIn (fsuL0 T L ⊔ T) (fsuV T V₀) :=
     isTwoReducedIn_iff_isPrimeReduced_subgroupOf.2 ⟨hVLT, hredV⟩
   refine ⟨V₀, hfsu, hne, hmaxM, ⟨⟨hmaxM, ?_⟩, fun M' hM' => huniq M' hM'.1 ?_⟩,
-    exists_isHStar hH hHM, h1, h2, hO⟩
+    exists_isHStar_of_inH hH hHM, h1, h2, hO⟩
   · exact sup_le ((le_conjClosure L T).trans Subgroup.le_normalizer) hTM
   · exact sup_le ((T326.conjClosure_le_sup T L).trans hM'.2) (le_sup_right.trans hM'.2)
 
@@ -93,14 +87,14 @@ theorem commute_autOn (hA37 : Vol2Native.A37ForSQTKCat) {t : G} (ht : t ∈ T)
     (ha : a ∈ autOn L (conjClosure V₀ T))
     (hb : b ∈ autOn (CFSG.conjugate L t) (conjClosure V₀ T)) : a * b = b * a := by
   set V := conjClosure V₀ T with hV
-  obtain ⟨g, hgL, rfl⟩ := Setup.mem_autOn_iff.mp ha
-  obtain ⟨x, hxL, rfl⟩ := Setup.mem_autOn_iff.mp hb
+  obtain ⟨g, hgL, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp ha
+  obtain ⟨x, hxL, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hb
   have hcomm : ⁅(g : G), (x : G)⁆ ∈ Subgroup.centralizer (V : Set G) :=
     pCoreOf_L_le c (Vol2.Ch10.SecA.commutator_conjugate_le_of_fsu hA37 c.fsu ht htn
       (Subgroup.commutator_mem_commutator hgL hxL)).1
   ext v
   rw [MulAut.mul_apply, MulAut.mul_apply]
-  simp only [Setup.coe_conjAct_apply]
+  simp only [F95gens_conjAct_apply]
   set u := (x : G) * ((g : G) * v * (g : G)⁻¹) * (x : G)⁻¹ with hu
   have huV : u ∈ V := by
     have hgv : (g : G) * v * (g : G)⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp g.2 v).mp v.2
@@ -116,7 +110,7 @@ omit [Finite G] c in
 theorem conjAct_mem_autOn {s : G} (hs : s ∈ T) :
     conjAct (conjClosure V₀ T) ⟨s⁻¹, T_le_NV T V₀ (T.inv_mem hs)⟩ ∈
       autOn T (conjClosure V₀ T) :=
-  Setup.mem_autOn_iff.2 ⟨_, T.inv_mem hs, rfl⟩
+  CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨_, T.inv_mem hs, rfl⟩
 
 theorem autOn_L₀_eq (hA37 : Vol2Native.A37ForSQTKCat) (hA38 : Vol2Native.A38ForSQTKCat)
     [IsMulCommutative ↥(conjClosure V₀ T)] {s : G} (hs : s ∈ T)
@@ -130,7 +124,7 @@ theorem autOn_L₀_eq (hA37 : Vol2Native.A37ForSQTKCat) (hA38 : Vol2Native.A38Fo
     (Vol2.Ch10.SecA.conjugate_le_fsuL0 hs).trans c.L₀_le_NV
   have e : autOn (conjClosure L T) V = autOn (L ⊔ CFSG.conjugate L s) V :=
     congrArg (fun X => autOn X V) (c.L₀_eq hA37 hA38 hs hsn)
-  rw [e, H13.autOn_sup (L_le_NV c) hLs]
+  rw [e, autOn_sup_eq_sup_autOn (L_le_NV c) hLs]
   exact congrArg (autOn L V ⊔ ·) (T326.autOn_conjugate (L_le_NV c) (T_le_NV T V₀ (T.inv_mem hs)))
 
 theorem not_mem_normalizer (hA37 : Vol2Native.A37ForSQTKCat)
@@ -209,7 +203,7 @@ theorem irrT [IsMulCommutative ↥(conjClosure V₀ T)] :
       exact ⟨x, hx, rfl⟩
   have hWtop : W = ⊤ := by
     apply Subgroup.map_injective V.subtype_injective
-    rw [map_biSup_smul hTV, Subgroup.map_subgroupOf_eq_of_le (V₀_le_V T V₀), map_subtype_top]
+    rw [map_biSup_smul hTV, Subgroup.map_subgroupOf_eq_of_le (V₀_le_V T V₀), CFSG.map_top_subtype]
   have hWmap : W.map (Subgroup.inclusion hVV) = orbSup (autOn T V) (V₀.subgroupOf V) := by
     rw [orbSup_eq, hWtop]
     ext x
@@ -254,14 +248,14 @@ theorem d3Std (h316 : Theorem316Statement) [IsMulCommutative ↥(conjClosure V�
       InternalSec.autOnHom hYW, InternalSec.autOnHom_surjective hYW⟩
   have hsyl : IsSylowTwoOf S X := by
     have := isSylowTwoOf_map_subgroupOf ((conjAct V).comp (Subgroup.inclusion hYW))
-      (isSylowTwoOf_of_le c.fsu.sylow (le_sup_right : T ≤ Y))
+      (isSylowTwoOf_of_isSylowTwo c.fsu.sylow (le_sup_right : T ≤ Y))
     rwa [map_subgroupOf_conjAct le_sup_right hYW, map_subgroupOf_conjAct le_rfl hYW] at this
   have hKsubK₀ : IsSubnormal K K₀ :=
     A3.subnormal_of_normal hKK₀ ((Subgroup.normal_subgroupOf_iff_le_normalizer hKK₀).mpr hK₀K)
-  have hcomp : K ∈ cComp X := mem_cComp_of_quasisimple hKq (A3.subnormal_trans hKsubK₀
+  have hcomp : K ∈ cComp X := mem_cComp_of_isQuasisimple_of_isSubnormal hKq (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hKsubK₀
     (A3.subnormal_of_normal hK₀X ((Subgroup.normal_subgroupOf_iff_le_normalizer hK₀X).mpr hXK₀)))
   have hK₀S : K₀ ≤ K₀ ⊔ S := le_sup_left
-  have hcompKS : K ∈ cComp (K₀ ⊔ S) := mem_cComp_of_quasisimple hKq (A3.subnormal_trans hKsubK₀
+  have hcompKS : K ∈ cComp (K₀ ⊔ S) := mem_cComp_of_isQuasisimple_of_isSubnormal hKq (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hKsubK₀
     (A3.subnormal_of_normal hK₀S ((Subgroup.normal_subgroupOf_iff_le_normalizer hK₀S).mpr
       (sup_le Subgroup.le_normalizer hSK₀))))
   have hMpeq : K₀ = conjClosure K S := T326.autOn_conjClosure hLW hTW
@@ -303,7 +297,7 @@ theorem d3Std (h316 : Theorem316Statement) [IsMulCommutative ↥(conjClosure V�
     rw [hstab] at h2
     exact h2
   have hqhat : qhatOf (autSub (K₀ ⊔ S) (orbSup S I)) ≤ ((2 : ℚ) : WithTop ℚ) := by
-    rw [qhatOf_autSub_congr orbSup_eq, hK₀def, hSdef, ← H13.autOn_sup hL₀W hTW]
+    rw [qhatOf_autSub_congr orbSup_eq, hK₀def, hSdef, ← autOn_sup_eq_sup_autOn hL₀W hTW]
     have h1 := qhatOf_autSub_autOn_le (X := L₀ ⊔ T) (le_rfl : V ≤ V) hYW hYW
     have h2 : qhatInt (L₀ ⊔ T) V c.elemV ≤ ((2 : ℚ) : WithTop ℚ) := by
       exact_mod_cast T326.qhatInt_V_le h316 c

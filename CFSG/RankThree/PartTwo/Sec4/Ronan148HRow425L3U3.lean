@@ -68,7 +68,7 @@ theorem exists_eq_smul_of_three_le {k : Type*} [Field k] {x : Module.End k (Fin 
     (fun a : k[X] => a.natDegree * primaryMultiplicity x a) hh
   have hrest : (primaryFactors x).erase h = ∅ := by
     by_contra hne
-    obtain ⟨b, hb⟩ := Finset.nonempty_iff_ne_empty.mpr hne
+    obtain ⟨b, hb⟩ := Finset.ne_empty_iff_nonempty.mp hne
     have hb1 := hpos b (Finset.mem_of_mem_erase hb)
     have hle : b.natDegree * primaryMultiplicity x b ≤
         ∑ a ∈ (primaryFactors x).erase h, a.natDegree * primaryMultiplicity x a :=
@@ -218,7 +218,7 @@ theorem center_eq_bot_of_isComponentOf {s : LinearFlag.projectiveSL 3 k} (hs : o
               Matrix.toLin' (A' : Matrix (Fin 3) (Fin 3) k) := rfl
         rw [h1] at hr
         apply Matrix.toLin'.injective
-        rw [hr, Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal, map_smul, Matrix.toLin'_one]
+        rw [hr, Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal, map_smul, Matrix.toLin'_apply', Matrix.mulVecLin_one]
         rfl
       have hr0 : r ≠ 0 := by
         intro h0
@@ -250,7 +250,7 @@ theorem noCC425_projectiveSL_three : Ronan148S.NoCC425 (LinearFlag.projectiveSL 
   intro s K hcc
   have hcomp : CFSG.Open.IsComponentOf K (Subgroup.centralizer {s}) :=
     ⟨hcc.le_centralizer,
-      Ronan148L.open_isSubnormal_of_subgroupOf hcc.le_centralizer hcc.isSubnormal,
+      AGLEmbeddingD2.Tits.GN516.isSubnormal_of_mathlib hcc.le_centralizer hcc.isSubnormal,
       (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open _).1
         ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).2
           hcc.isQuasisimple)⟩
@@ -288,7 +288,7 @@ theorem false_of_quasisimple_le_centralizer {s : LinearFlag.projectiveSL 3 k} (h
   have hw1 : w = 1 := by
     refine CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.eq_one_of_central_in_layer
       (fun K' hK' => ?_) hw fun x _ => ?_
-    · have hmap := CFSG.LocalAnalysis.RankThreeTheoremC.isComponentOf_map_subtype hK'
+    · have hmap := StandardType.ggRCS_isComponentOf_map_subtype hK'
       have hZ := center_eq_bot_of_isComponentOf hs hmap
       rw [← Subgroup.map_center_eq (K'.equivMapOfInjective C.subtype C.subtype_injective).symm,
         hZ, Subgroup.map_bot]

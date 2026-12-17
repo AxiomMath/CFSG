@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec5.Tools
 public import CFSG.Open.SQTKSimpleListTauCeti
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -20,7 +21,7 @@ theorem eq_of_orderThree_centralizes {H : Type} [Group H] [Finite H]
   have hyA : ∀ e ∈ E, e * a = a * e := fun e he => (hc e (hEL he)).symm
   obtain ⟨hel, hcard⟩ := CFSG.RankThree.PartTwo.Sec5.isElemAbelian_sup_zpowers hEel hnaE ha3 hyA
   have h3 : 3 ≤ CFSG.Assembly.pRank 3 (⊤ : Subgroup H) :=
-    CFSG.RankThree.PartTwo.Sec5.le_pRank_of_elemAbelian Nat.prime_three le_top hel
+    HardMathSupport.Solomon.Proving.le_pRank_of Nat.prime_three le_top hel
       (by rw [hcard, hEcard]; norm_num)
   have h2 : CFSG.Assembly.pRank 3 (⊤ : Subgroup H) ≤ 2 := hsq 3 Nat.prime_three (by norm_num)
   omega

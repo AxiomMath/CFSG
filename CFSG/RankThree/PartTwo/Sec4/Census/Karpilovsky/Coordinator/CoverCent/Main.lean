@@ -8,6 +8,9 @@ public import CFSG.RankThree.PartTwo.KFacts.KS12SLCenter
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census424Rest.SolvableKit
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
 public import CFSG.Sporadic.Mathieu.M22
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -27,7 +30,7 @@ theorem false_of_alternating_any {X : Type} [Group X] [Finite X] (hX : IsQuasisi
     have h6 : n.factorial ∣ 2 ^ 1 * 3 ^ 1 := by
       interval_cases n <;> decide
     have hsolv : Group.IsSolvable X :=
-      CFSG.AGLEmbeddingD2.Wilson.Census424Rest.isSolvable_of_card_dvd_two_three
+      HardMathSupport.Dickson.I271.isSolvable_of_card_dvd_two_three
         (by rw [Nat.card_congr e.toEquiv]; exact h1.trans h6)
     have : Group.IsPerfect X := hX.1
     have : Nontrivial X := by
@@ -35,7 +38,7 @@ theorem false_of_alternating_any {X : Type} [Group X] [Finite X] (hX : IsQuasisi
       rw [not_nontrivial_iff_subsingleton] at h
       exact hZ (Subsingleton.elim _ _)
     exact (Group.IsPerfect.not_isSolvable (G := X)) hsolv
-  · exact hZ (center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot (by simpa using hn)))
+  · exact hZ (GorensteinWalter.center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot (by simpa using hn)))
 
 theorem false_of_projSp_any {X : Type} [Group X] (hX : IsQuasisimple X)
     (hZ : Subgroup.center X ≠ ⊥) {n : ℕ} {F : Type} [Field F] (e : X ≃* projSp n F) : False :=
@@ -77,7 +80,7 @@ theorem coverCentX_of_rows (hA6 : NoType424At3 (alternatingGroup (Fin 6)))
     fun hn => alternatingGroup.center_eq_bot (by simpa using hn)
   have hZM22 : Subgroup.center Blueprint.NativeSporadic.M22 = ⊥ := by
     have := CFSG.Sporadic.Mathieu.fam_m22_simplicity.2.2
-    exact Item426.center_eq_bot_of_isSimpleGroup (by rw [Item426.card_M22]; norm_num)
+    exact EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [Sporadic.Mathieu.card_M22]; norm_num)
   rcases hlist with ⟨p, e, _, -, -, ⟨e1⟩⟩ |
       ⟨p, e, _, hp3, he1, -, hSL | ⟨⟨e1⟩⟩ | ⟨⟨e1⟩⟩⟩ |
       ⟨p, _, hp3, hG2' | ⟨⟨e1⟩⟩ | ⟨-, ⟨e1⟩⟩ | ⟨-, ⟨e1⟩⟩⟩ |

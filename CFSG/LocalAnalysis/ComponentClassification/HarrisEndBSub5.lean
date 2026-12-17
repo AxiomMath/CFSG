@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBNorm2
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBSub3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -40,7 +41,7 @@ theorem exists_v0
   obtain ⟨-, hcu, husq⟩ := (u0_facts).2
   set rt := ((rAutEquiv.symm (hJ.theta (hs.setup.tBar i j)) : R) : Equiv.Perm (Fin 315))
     with hrt
-  have hαS : c⁻¹ * rt * c ∈ vModel.sub ⊔ zpowers u0 := (hc rt).mp (mem_sup_right (mem_zpowers _))
+  have hαS : c⁻¹ * rt * c ∈ vModel.sub ⊔ zpowers u0 := (hc rt).mp (Subgroup.mem_sup_right (mem_zpowers _))
   have hαP : c⁻¹ * rt * c ∉ P := by
     intro h
     apply hrtP
@@ -70,7 +71,7 @@ theorem exists_v0
     have hkV : e' k ∈ W ⊓ oP W := hsub ▸ h'.e_mem hk
     have hmV : e' (vAc v₀ k) ∈ W ⊓ oP W := hsub ▸ h'.e_mem hm
     have htk : t * e' k * t⁻¹ ∈ W ⊓ oP W :=
-      conj_mem_inf' conj_mem_W conj_mem_oP t (le_normalizer_self htW) _ hkV
+      conj_mem_inf' conj_mem_W conj_mem_oP t (Subgroup.le_normalizer htW) _ hkV
     have hWM := hW.le
     have hV₀M : W ⊓ oP W ≤ centralizer ({w ^ (orderOf w / 2) * t ^ i * z ^ j} : Set X) :=
       inf_le_left.trans hWM
@@ -162,7 +163,7 @@ theorem eq_of_comm_basis
         _ = 1 := by rw [h]; group)
     have hθ : hJ.theta (QuotientGroup.mk ⟨x, hxM⟩) = 1 := by rw [← hrxθ, hrx1, map_one]
     rw [hJ.theta_eq_one_iff, hQ] at hθ
-    rcases eq_one_or_eq_of_mem_zpowers hβ2 hθ with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two hβ2 hθ with h1 | h1
     · left
       exact mk_injOn hWM hW2 hxW (one_mem W) (by rw [h1]; rfl)
     · right
@@ -185,7 +186,7 @@ theorem eq_of_comm_basis
           pCore 2 (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) := by
       rw [← hJ.theta_eq_one_iff, map_mul, map_inv, hθ, mul_inv_cancel]
     rw [hQ] at hq
-    rcases eq_one_or_eq_of_mem_zpowers hβ2 hq with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two hβ2 hq with h1 | h1
     · right
       right
       left

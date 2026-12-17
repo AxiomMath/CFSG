@@ -14,6 +14,9 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3330H
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3331E4
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3332
 public import CFSG.Quasithin.Vol2.Ch3Sec3Frontier
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
+import CFSG.Shared.Quasithin.EmptyFaithful.GoldschmidtA312Rest2J4
 
 public section
 namespace CFSG.Quasithin.H13
@@ -29,15 +32,15 @@ theorem stmt3_3_1A_of_frontier_F4
     (hC27 : ∀ (G : Type) [Group G] [CFSG.GH74.QTGen4.Finite4 G], ASC27Statement_F4 G) (hF : F6.TheoremF618Cat) :
     Stmt3_3_1A_F4 := by
   have hObl : Obl3_3_13LT_F4 :=
-    Lem3313Q.obl3_3_13LT_of_D12_F4 Vol2Native.a37ForSQTKCat_proved a38Cat hD12
-  have hI14 : Insp3_3_14B := Ins314.insp3_3_14B_of Vol2Native.a37ForSQTKCat_proved a38Cat
-  have h8one : Stmt3_3_8One := stmt3_3_8One_of_b56 a38Cat Vol2Native.a39ForSQTKCat_proved
+    Lem3313Q.obl3_3_13LT_of_D12_F4 Vol2Native.a37ForSQTKCat_proved A7.a38ForSQTKCat_holds hD12
+  have hI14 : Insp3_3_14B := Ins314.insp3_3_14B_of Vol2Native.a37ForSQTKCat_proved A7.a38ForSQTKCat_holds
+  have h8one : Stmt3_3_8One := stmt3_3_8One_of_b56 A7.a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved
     asB56_holds VolI.a38TypesSLThree_holds
-  have h38 : A38ForSQTKCat := a38Cat
+  have h38 : A38ForSQTKCat := A7.a38ForSQTKCat_holds
   have h39 : A39ForSQTKCat := Vol2Native.a39ForSQTKCat_proved
   have h14 := stmt3_3_14_of_frontier_F4 theorem311 hObl h8one hI14
-  have h20 := stmt3_3_20_of_frontier theorem311 hF a312List
-  have hO24 := obs3_3_24_of_frontier_F4 theorem311 hObl h8one hI14 a312List hC32 hC34 hC27
+  have h20 := stmt3_3_20_of_frontier theorem311 hF Vol2.Ch10.a312ListFactsCat_holds
+  have hO24 := obs3_3_24_of_frontier_F4 theorem311 hObl h8one hI14 Vol2.Ch10.a312ListFactsCat_holds hC32 hC34 hC27
     hF
   have hE := HatE.hatA6Embed_holds
   have hN := HatN.hatA6Normalizer_holds
@@ -74,7 +77,7 @@ theorem stmt3_3_1_of_frontier_F4
     (hD12 : Obl3_3_13D12_F4) (hC32 : ASInputs.AS_C_1_32_F4) (hC34 : C134L32Corr_F4)
     (hC27 : ∀ (G : Type) [Group G] [CFSG.GH74.QTGen4.Finite4 G], ASC27Statement_F4 G) (hF : F6.TheoremF618Cat) :
     Stmt3_3_1_F4 :=
-  stmt3_3_1_of_F4 Vol2Native.a37ForSQTKCat_proved a38Cat Vol2Native.a39ForSQTKCat_proved
+  stmt3_3_1_of_F4 Vol2Native.a37ForSQTKCat_proved A7.a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved
     (stmt3_3_1A_of_frontier_F4 hD12 hC32 hC34 hC27 hF)
     Cor332.stmt3_3_2MTwo_holds
 

@@ -97,7 +97,7 @@ theorem reducedAction_of_pushUpObstruction {S P : Subgroup G} (h : PushUpObstruc
       not_le_centralizer := hnc
       centralizer_le := hCX
       centralizer_sylow := hTC
-      image_sylow := isSylowTwoOf_autOn hSP hPN
+      image_sylow := AutOn.isSylowTwoOf_autOn hSP hPN
       image_not_normal := not_normal_autOn hSP hPN hΛ hTC hnn
       image_max := autOn_max hPN hSI hIP hmaxI hCX hSP.le
       image_pCore := hΛ

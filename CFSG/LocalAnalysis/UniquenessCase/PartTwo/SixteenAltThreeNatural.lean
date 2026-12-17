@@ -23,6 +23,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyTwoCa
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm13_10.FiveCentralB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightF8Cent
 public import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCTypes
+import CFSG.Shared.Quasithin.Background.B1MoreQuot
 
 public section
 
@@ -1228,10 +1229,10 @@ private theorem s168e3_selected_involution
       have hconj₂ : conjBy t H₂ = H₂ := hH₂t'
       have hU₁t : U₁.map t.toMonoidHom = U₁ := by
         rw [hU₁eq, ← commSub_conjBy t (⊤ : Subgroup (Vtil V₀ V hV)) H₁,
-          hconj₁, map_top_toMonoidHom]
+          hconj₁, map_top_mulAut]
       have hU₂t : U₂.map t.toMonoidHom = U₂ := by
         rw [hU₂eq, ← commSub_conjBy t (⊤ : Subgroup (Vtil V₀ V hV)) H₂,
-          hconj₂, map_top_toMonoidHom]
+          hconj₂, map_top_mulAut]
       have hfix₁t : (fixV H₁).map t.toMonoidHom = fixV H₁ := by
         rw [← fixV_conjBy t H₁, hconj₁]
       have hfix₂t : (fixV H₂).map t.toMonoidHom = fixV H₂ := by
@@ -1251,10 +1252,10 @@ private theorem s168e3_selected_involution
       have hconj₂ : conjBy t H₂ = H₁ := hH₂t'
       have hU₁t : U₁.map t.toMonoidHom = U₂ := by
         rw [hU₁eq, hU₂eq, ← commSub_conjBy t (⊤ : Subgroup (Vtil V₀ V hV)) H₁,
-          hconj₁, map_top_toMonoidHom]
+          hconj₁, map_top_mulAut]
       have hU₂t : U₂.map t.toMonoidHom = U₁ := by
         rw [hU₂eq, hU₁eq, ← commSub_conjBy t (⊤ : Subgroup (Vtil V₀ V hV)) H₂,
-          hconj₂, map_top_toMonoidHom]
+          hconj₂, map_top_mulAut]
       have hfix₁t : (fixV H₁).map t.toMonoidHom = fixV H₂ := by
         rw [← fixV_conjBy t H₁, hconj₁]
       have hfix₂t : (fixV H₂).map t.toMonoidHom = fixV H₁ := by
@@ -1266,7 +1267,7 @@ private theorem s168e3_selected_involution
         rw [hZ₂eq, hZ₁eq, Subgroup.map_inf_eq U₂ (fixV H₂) t.toMonoidHom t.injective,
           hU₂t, hfix₂t]
       rw [hZeq, Subgroup.map_sup, hZ₁t, hZ₂t, sup_comm]
-  have htZ : t ∈ stabSub Z := CFSG.Quasithin.StabLat.mem_stabSub_of_map_eq hZmap
+  have htZ : t ∈ stabSub Z := s16n9b_mem_stabSub_of_map_eq hZmap
   let τ : MulAut (Vtil V₀ V hV ⧸ Z) := quotHom Z ⟨t, htZ⟩
   have htau_repr : ∀ w : Vtil V₀ V hV,
       τ (QuotientGroup.mk' Z w) = QuotientGroup.mk' Z (t w) :=
@@ -1290,7 +1291,7 @@ private theorem s168e3_selected_involution
     have hconj₁ : conjBy t H₁ = H₂ := hH₁t
     have hU₁t : U₁.map t.toMonoidHom = U₂ := by
       rw [hU₁eq, hU₂eq, ← commSub_conjBy t (⊤ : Subgroup (Vtil V₀ V hV)) H₁,
-        hconj₁, map_top_toMonoidHom]
+        hconj₁, map_top_mulAut]
     have hcompτρ : τ.toMonoidHom.comp ρ = ρ.comp t.toMonoidHom :=
       MonoidHom.ext htau_repr
     have hQ₁t : Q₁.map τ.toMonoidHom = Q₂ := by
@@ -1308,7 +1309,7 @@ private theorem s168e3_selected_involution
       induction q using QuotientGroup.induction_on with
       | H w =>
         simpa using congrArg (QuotientGroup.mk' Z)
-          (s15_Infra_vtil_sq_eq_one V₀ V hV w)
+          (s15_LP_vtil_sq_eq_one V₀ V hV w)
     have hrkS : 4 ≤ rk ↥(S₁ 0) :=
       s168e3_rk_altNatural_ge_four (hV := hQ2) hn (hNat₁ 0)
     have hle : rk ↥(S₁ 0) ≤ rk ↥Q₁ := rk_mono hSle
@@ -1330,10 +1331,10 @@ private theorem s168e3_selected_involution
   have hconj₂ : conjBy t H₂ = H₂ := hfixed.2
   have hU₁t : U₁.map t.toMonoidHom = U₁ := by
     rw [hU₁eq, ← commSub_conjBy t (⊤ : Subgroup (Vtil V₀ V hV)) H₁,
-      hconj₁, map_top_toMonoidHom]
+      hconj₁, map_top_mulAut]
   have hU₂t : U₂.map t.toMonoidHom = U₂ := by
     rw [hU₂eq, ← commSub_conjBy t (⊤ : Subgroup (Vtil V₀ V hV)) H₂,
-      hconj₂, map_top_toMonoidHom]
+      hconj₂, map_top_mulAut]
   have hfix₁t : (fixV H₁).map t.toMonoidHom = fixV H₁ := by
     rw [← fixV_conjBy t H₁, hconj₁]
   have hfix₂t : (fixV H₂).map t.toMonoidHom = fixV H₂ := by
@@ -1481,7 +1482,7 @@ private theorem s168e3_selected_involution
         _ ≤ commSub (⊤ : Subgroup (Vtil V₀ V hV)) H := sup_le hU₁le hU₂le
     have hfixH : Z ≤ fixV H := by
       change Z ≤ fixV (H₁ ⊔ H₂)
-      rw [fixV_sup]
+      rw [RankThree.S4Free.Stell.fixV_sup_eq_inf]
       exact le_inf hfixZ₁ hfixZ₂
     have hZmem : ∀ w : Vtil V₀ V hV, t w * w⁻¹ ∈ Z := by
       intro w
@@ -1680,7 +1681,7 @@ private theorem s168e3_altNatural_uniform_of_fixed_member
     rw [htriv w hw, mul_inv_cancel]
     exact (⊥ : Subgroup Q).one_mem
   have hτj : τ ∈ stabSub (S j) :=
-    CFSG.Quasithin.StabLat.mem_stabSub_of_map_eq (hτS j)
+    s16n9b_mem_stabSub_of_map_eq (hτS j)
   have hτj' : τ⁻¹ ∈ stabSub (S j) := (stabSub (S j)).inv_mem hτj
   have hcomm : ∀ g ∈ H, τ * g = g * τ :=
     CFSG.Quasithin.SmithD321.comm_of_trivial_on hτN hHS hfaith hfix
@@ -1936,7 +1937,7 @@ private theorem s168e3_concrete_two_block_selected_activity
     induction q using QuotientGroup.induction_on with
     | H w =>
       simpa using congrArg (QuotientGroup.mk' Z)
-        (s15_Infra_vtil_sq_eq_one V₀ V hV w)
+        (s15_LP_vtil_sq_eq_one V₀ V hV w)
   have hact : S168e3NamedActivity (lBar V₀ V hV L) H₂ Hq₁ Hq₂ Q₁ Q₂ S₁ S₂ t τ :=
     s168e3_activity_of_witness (H₁ := lBar V₀ V hV L) (H₂ := H₂)
       (Hq₁ := Hq₁) (Hq₂ := Hq₂) (Q₁ := Q₁) (Q₂ := Q₂)
@@ -2171,7 +2172,7 @@ theorem s168e3_false_of_alt_six_seven_sum_three_s_two
     induction q using QuotientGroup.induction_on with
     | H w =>
       simpa using congrArg (QuotientGroup.mk' Z)
-        (s15_Infra_vtil_sq_eq_one V₀ V hV w)
+        (s15_LP_vtil_sq_eq_one V₀ V hV w)
   unfold S168e3NamedActivity at hact
   dsimp only at hact
   obtain ⟨hActS₁, hActS₂, hRankEq, hLR⟩ := hact

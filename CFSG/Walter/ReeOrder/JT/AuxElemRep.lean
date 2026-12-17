@@ -2,6 +2,9 @@ module
 
 public import CFSG.Walter.ReeOrder.JT.AuxWeights
 public import CFSG.Walter.ReeOrder.JT.AuxGroup
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -9,64 +12,6 @@ namespace CFSG.Walter.JT
 
 open Module
 open scoped TensorProduct IsMulCommutative
-
-theorem forall_mul_comm_of_forall_normal {P : Type*} [Group P] [Finite P] {p : ℕ}
-    [Fact p.Prime] (hP : IsPGroup p P)
-    (h : ∀ B : Subgroup P, B.Normal → (∀ a ∈ B, ∀ b ∈ B, a * b = b * a) →
-      B ≤ Subgroup.center P) :
-    ∀ a b : P, a * b = b * a := by
-  classical
-  set S : Set (Subgroup P) := {B | B.Normal ∧ ∀ a ∈ B, ∀ b ∈ B, a * b = b * a} with hS
-  have hbot : (⊥ : Subgroup P) ∈ S := ⟨inferInstance, by simp⟩
-  obtain ⟨B, ⟨hBn, hBc⟩, hBmax⟩ := (Set.toFinite S).exists_maximal ⟨⊥, hbot⟩
-  have hBZ := h B hBn hBc
-  have hBtop : B = ⊤ := by
-    by_contra hBt
-    have hQ : IsPGroup p (P ⧸ B) := hP.to_quotient B
-    have : Nontrivial (P ⧸ B) := QuotientGroup.nontrivial_iff.mpr hBt
-    have := hQ.center_nontrivial
-    obtain ⟨z, hz⟩ := exists_ne (1 : Subgroup.center (P ⧸ B))
-    obtain ⟨x, hx⟩ := QuotientGroup.mk_surjective (z : P ⧸ B)
-    set C : Subgroup P := (Subgroup.zpowers (z : P ⧸ B)).comap (QuotientGroup.mk' B)
-    have hzZ : Subgroup.zpowers (z : P ⧸ B) ≤ Subgroup.center (P ⧸ B) :=
-      (Subgroup.zpowers_le).mpr z.2
-    have hCn : C.Normal := (Subgroup.normal_of_le_center hzZ).comap _
-    have hBC : B ≤ C := fun b hb => by
-      change (QuotientGroup.mk' B b) ∈ Subgroup.zpowers (z : P ⧸ B)
-      rw [QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff b).mpr hb]
-      exact Subgroup.one_mem _
-    have hdecomp : ∀ a ∈ C, ∃ i : ℤ, ∃ β ∈ B, a = x ^ i * β := by
-      intro a ha
-      obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp ha
-      refine ⟨i, (x ^ i)⁻¹ * a, ?_, by group⟩
-      rw [← QuotientGroup.eq]
-      change QuotientGroup.mk (x ^ i) = QuotientGroup.mk' B a
-      rw [← hi, QuotientGroup.mk_zpow, hx]
-    have hcen : ∀ β ∈ B, ∀ y : P, β * y = y * β := fun β hβ y =>
-      (Subgroup.mem_center_iff.mp (hBZ hβ) y).symm
-    have hCc : ∀ a ∈ C, ∀ b ∈ C, a * b = b * a := by
-      intro a ha b hb
-      obtain ⟨i, β, hβ, rfl⟩ := hdecomp a ha
-      obtain ⟨j, γ, hγ, rfl⟩ := hdecomp b hb
-      have hxx : x ^ i * x ^ j = x ^ j * x ^ i := (Commute.zpow_zpow_self x i j).eq
-      calc x ^ i * β * (x ^ j * γ) = x ^ i * (β * x ^ j) * γ := by group
-        _ = x ^ i * (x ^ j * β) * γ := by rw [hcen β hβ]
-        _ = (x ^ i * x ^ j) * (β * γ) := by group
-        _ = (x ^ j * x ^ i) * (γ * β) := by rw [hxx, hcen β hβ γ]
-        _ = x ^ j * (x ^ i * γ) * β := by group
-        _ = x ^ j * (γ * x ^ i) * β := by rw [hcen γ hγ]
-        _ = x ^ j * γ * (x ^ i * β) := by group
-    have hCB : C ≤ B := hBmax ⟨hCn, hCc⟩ hBC
-    have hxC : x ∈ C := by
-      change QuotientGroup.mk' B x ∈ Subgroup.zpowers (z : P ⧸ B)
-      rw [QuotientGroup.mk'_apply, hx]
-      exact Subgroup.mem_zpowers _
-    apply hz
-    apply Subtype.ext
-    rw [← hx, Subgroup.coe_one, QuotientGroup.eq_one_iff]
-    exact hCB hxC
-  intro a b
-  exact Subgroup.mem_center_iff.mp (hBZ (hBtop ▸ Subgroup.mem_top b)) a
 
 section BaseChange
 
@@ -189,29 +134,6 @@ section Section
 
 variable {A : Type*} [Group A] [Finite A] {p : ℕ} [hp : Fact p.Prime] [IsElementaryAbelian p A]
 
-theorem conj_pow_mul_of_comm {Y : Type*} [Group Y] {E : Subgroup Y}
-    (hEc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) {d e : Y}
-    (hd : d ∈ Subgroup.normalizer (E : Set Y)) (he : e ∈ E) (k : ℕ) :
-    ∀ x ∈ E, (e * d) ^ k * x * ((e * d) ^ k)⁻¹ = d ^ k * x * (d ^ k)⁻¹ := by
-  induction k with
-  | zero => intro x _; simp
-  | succ k ih =>
-    intro x hx
-    have hdx : d * x * d⁻¹ ∈ E := (Subgroup.mem_normalizer_iff.mp hd x).mp hx
-    have hdkx : d ^ k * x * (d ^ k)⁻¹ ∈ E := by
-      have := Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ hd k) x
-      exact this.mp hx
-    have hm : d * (d ^ k * x * (d ^ k)⁻¹) * d⁻¹ ∈ E :=
-      (Subgroup.mem_normalizer_iff.mp hd _).mp hdkx
-    have e1 : (e * d) ^ (k + 1) * x * ((e * d) ^ (k + 1))⁻¹ =
-        e * (d * ((e * d) ^ k * x * ((e * d) ^ k)⁻¹) * d⁻¹) * e⁻¹ := by
-      rw [pow_succ', mul_inv_rev, mul_inv_rev]
-      simp only [mul_assoc]
-    have e2 : d ^ (k + 1) * x * (d ^ (k + 1))⁻¹ = d * (d ^ k * x * (d ^ k)⁻¹) * d⁻¹ := by
-      rw [pow_succ']
-      group
-    rw [e1, e2, ih x hx, hEc e he _ hm, mul_inv_cancel_right]
-
 theorem exists_nonabelian_of_sq_cube (hA : Nat.card A ≤ p ^ 3) {X : Subgroup (MulAut A)}
     {Y : Type*} [Group Y] (π : X →* Y) {s : ℕ} [hs : Fact s.Prime] (hsp : s ≠ p)
     {E : Subgroup Y} (hE : IsPGroup s E) (hEc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
@@ -282,7 +204,7 @@ theorem exists_nonabelian_of_sq_cube (hA : Nat.card A ≤ p ^ 3) {X : Subgroup (
       exact hb
   have key := sq_or_cube_of_mem_normalizer hA hP'c hP'p hgN
   have hyE : π y ∈ E := hy
-  have hconj := conj_pow_mul_of_comm hEc hdE hyE
+  have hconj := conj_pow_mul_eq hEc hdE hyE
   rcases key with hk | hk
   · apply h2
     have h1 := hk z ⟨z, hzP, rfl⟩

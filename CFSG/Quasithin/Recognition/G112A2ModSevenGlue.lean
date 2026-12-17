@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.G112A2ModSevenCore
 public import CFSG.Milestones.ASVolI.G11
 public import CFSG.ClassicalInvolution.SubnormalClosure
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -25,7 +26,7 @@ omit [Finite V] in
 theorem g112A2Seven_fStarIn_normal (Γ : Subgroup (V ≃ₗ[ZMod 2] V)) (γ : V ≃ₗ[ZMod 2] V)
     (hγ : γ ∈ Γ) (f : V ≃ₗ[ZMod 2] V) (hf : f ∈ fStarIn Γ) : γ * f * γ⁻¹ ∈ fStarIn Γ := by
   obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hf
-  have hN : (genFittingFStar ↥Γ).Normal := CFSG.ClassicalInvolution.genFittingFStar_normal ↥Γ
+  have hN : (genFittingFStar ↥Γ).Normal := SzG11S.B5b.fstar_normal ↥Γ
   have hc : (⟨γ, hγ⟩ : ↥Γ) * x * (⟨γ, hγ⟩ : ↥Γ)⁻¹ ∈ genFittingFStar ↥Γ :=
     hN.conj_mem x hx _
   exact Subgroup.mem_map.mpr ⟨(⟨γ, hγ⟩ : ↥Γ) * x * (⟨γ, hγ⟩ : ↥Γ)⁻¹, hc, rfl⟩

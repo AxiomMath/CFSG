@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Hering2119SGrp
 import CFSG.RankThree.PartTwo.Sec21.Item2119End9ProofTools
 import CFSG.RankThree.PartTwo.Sec21.Item2119End8ProofWeak
 public import CFSG.RankThree.PartTwo.Sec21.Item2119End8ProofJ
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -57,10 +59,10 @@ theorem lineAbs_of_config {G : Type} [Group G] [Finite G] {A E U : Subgroup G} {
   obtain ⟨hDe, hD81, hYD, hFLD⟩ := hL
   have hAe : IsElemAbelian 3 A := hE.cfg.pair.mem_S.1.1
   have hA27 : Nat.card A = 27 := by rw [hE.cfg.card]; norm_num
-  have hA3 : IsPGroup 3 A := Item2119End8Proof.isPGroup_of_pow hAe.2
+  have hA3 : IsPGroup 3 A := isPGroup_of_pow hAe.2
   have hDc : ∀ x ∈ D, ∀ y ∈ D, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hDe.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-  have hD3 : IsPGroup 3 D := Item2119End8Proof.isPGroup_of_pow hDe.2
+  have hD3 : IsPGroup 3 D := isPGroup_of_pow hDe.2
   have hdA : d ∈ A := hE.mem_d.1
   have hd1 : d ≠ 1 := hE.ne_one_d
   have hAFQ : ∀ b ∈ A, b ∉ Subgroup.zpowers d → A ⊔ F b ≤ Q := fun b hb hbd =>
@@ -96,7 +98,7 @@ theorem lineAbs_of_config {G : Type} [Group G] [Finite G] {A E U : Subgroup G} {
   have heD : e ∉ D := by
     intro h
     have h27' := hrankd e he hed D hD3 hDc
-      (Item2119End8Proof.le_centralizer_of_mem hDc h)
+      (le_centralizer_of_forall_comm hDc h)
     rw [hD81] at h27'
     norm_num at h27'
   have hzD : Subgroup.zpowers d ≤ D := Subgroup.zpowers_le.mpr hdD
@@ -116,7 +118,7 @@ theorem lineAbs_of_config {G : Type} [Group G] [Finite G] {A E U : Subgroup G} {
     have hσ : (F e).normalizerMonoidHom ⟨w, hYN_F hw⟩ ∈ Sec4.autIn Y (F e) :=
       Sec4.mem_autIn_iff.mpr ⟨w, hYN_F hw, hw, rfl⟩
     have h1 := (mem_trivOnQuot_iff.mp ((h28 e he hed).2.1 hσ)) ⟨e, heF⟩
-    rw [Subgroup.coe_mul, Subgroup.coe_inv, Sec4.normalizerMonoidHom_apply_coe] at h1
+    rw [Subgroup.coe_mul, Subgroup.coe_inv, StandardType.GGRootNorm.coe_normalizerMonoidHom] at h1
     have h2 : e⁻¹ * (w * e * w⁻¹) ∈ F e := by
       have hyb : w * e * w⁻¹ ∈ F e := (Subgroup.mem_normalizer_iff.mp (hYN_F hw) e).mp heF
       exact (F e).mul_mem ((F e).inv_mem heF) hyb
@@ -131,7 +133,7 @@ theorem lineAbs_of_config {G : Type} [Group G] [Finite G] {A E U : Subgroup G} {
     have hσ : (F e).normalizerMonoidHom ⟨w, hwF⟩ ∈ Sec4.autIn Y (F e) :=
       Sec4.mem_autIn_iff.mpr ⟨w, hwF, hw, rfl⟩
     have h2 := (mem_trivOnQuot_iff.mp ((h28 e he hed).2.1 hσ)) ⟨m, hm.1⟩
-    rw [Subgroup.coe_mul, Subgroup.coe_inv, Sec4.normalizerMonoidHom_apply_coe] at h2
+    rw [Subgroup.coe_mul, Subgroup.coe_inv, StandardType.GGRootNorm.coe_normalizerMonoidHom] at h2
     refine ⟨h1, ?_⟩
     have : w * m * w⁻¹ = m * (m⁻¹ * (w * m * w⁻¹)) := by group
     rw [this]

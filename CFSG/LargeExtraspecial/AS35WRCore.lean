@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35WOne
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -11,16 +12,6 @@ open Subgroup
 namespace AS35W
 
 variable {X Y : Type} [Group X] [Group Y]
-
-theorem card_centralizer_map (e : X ≃* Y) (x : X) :
-    Nat.card (centralizer ({e x} : Set Y)) = Nat.card (centralizer ({x} : Set X)) := by
-  rw [centralizer_map e x, Subgroup.card_map_of_injective e.injective]
-
-theorem natCard_centralizer_eq_of_isConj {x y : X} (h : IsConj x y) :
-    Nat.card (centralizer ({x} : Set X)) = Nat.card (centralizer ({y} : Set X)) := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  have hy : MulAut.conj c x = y := by rw [MulAut.conj_apply, hc]
-  rw [← hy, card_centralizer_map]
 
 theorem QuatLike.pow_four_eq_one {z : X} {R : Subgroup X} (hq : QuatLike z R) {r : X}
     (hr : r ∈ R) : r ^ 4 = 1 := by

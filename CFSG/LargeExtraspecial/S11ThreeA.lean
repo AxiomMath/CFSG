@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S11Key
 public import CFSG.LargeExtraspecial.S11Gen
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,7 +17,7 @@ open CFSG.LargeExtraspecial.S4 CFSG.LargeExtraspecial.S6 CFSG.LargeExtraspecial.
 variable {G : Type*} [Group G] [Finite G] {S : Setting G} {g : G}
 
 theorem zmod2_add_eq_zero {a b : ZMod 2} (ha : a ≠ 0) (hb : b ≠ 0) : a + b = 0 := by
-  rw [zmod2_eq_one_of_ne_zero ha, zmod2_eq_one_of_ne_zero hb]
+  rw [zmod_two_eq_one ha, zmod_two_eq_one hb]
   rfl
 
 theorem polar_eq_zero_of_sub_mem (hy : Hyp S g) {j : G} (hjQ : j * S.z * j⁻¹ ∈ S.QG)

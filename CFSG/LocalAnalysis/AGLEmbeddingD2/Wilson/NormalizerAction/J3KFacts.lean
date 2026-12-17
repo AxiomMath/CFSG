@@ -27,7 +27,7 @@ theorem ks217J3CoverPreimage_of : KS217J3CoverPreimage := by
   set π := QuotientGroup.mk' (center X)
   have hker : π.ker = center X := QuotientGroup.ker_mk' _
   have hKbar : IsElementaryAbelian 3 (K.map π) := by
-    rw [isElementaryAbelian_iff]
+    rw [RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall]
     constructor
     · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
       have h1 : π (x * y * x⁻¹ * y⁻¹) = 1 := by

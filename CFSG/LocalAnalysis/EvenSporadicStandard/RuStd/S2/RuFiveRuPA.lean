@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.FactsB1Group
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.Transport
 public import CFSG.RankThree.PartOne.KS.RuFiveCentralizers
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.RuFive.Base
+import Certificates.Kernel.RuFive.FactsQ
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,7 +19,7 @@ section Lines
 
 
 theorem ruFiveLine_mem_Q (j : Fin 31) : ruFiveLine j ∈ ruFiveQ :=
-  linesOK_mem ruFiveKeys_lt ruFive_lines_ok j
+  linesOK_mem CertificateChecks.KernelRuFive.keys_lt CertificateChecks.KernelRuFive.lines j
 
 theorem ruFiveLine_mem_P (j : Fin 31) : ruFiveLine j ∈ ruP :=
   ruFiveQ_le_P (ruFiveLine_mem_Q j)
@@ -27,7 +31,7 @@ theorem ruFiveLine_mem_P (j : Fin 31) : ruFiveLine j ∈ ruP :=
 
 theorem orderOf_lineP (j : Fin 31) : orderOf (lineP j) = 5 := by
   rw [← Subgroup.orderOf_coe]
-  exact linesOK_orderOf ruFive_lines_ok j
+  exact linesOK_orderOf CertificateChecks.KernelRuFive.lines j
 
 theorem transP_conj (j : Fin 31) :
     transP j * lineP (ruFiveRecordOf j) * (transP j)⁻¹ = lineP j :=
@@ -42,7 +46,7 @@ theorem ruFiveRecordOf_cases (j : Fin 31) : ruFiveRecordOf j = 0 ∨ ruFiveRecor
 
 theorem exists_line (q : ruP) (hq : (q : Equiv.Perm (Fin 4060)) ∈ ruFiveQ) (hq1 : q ≠ 1) :
     ∃ j : Fin 31, zpowers q = zpowers (lineP j) := by
-  have hq5 : (q : Equiv.Perm (Fin 4060)) ^ 5 = 1 := linesOK_pow ruFiveKeys_lt ruFive_lines_ok hq
+  have hq5 : (q : Equiv.Perm (Fin 4060)) ^ 5 = 1 := linesOK_pow CertificateChecks.KernelRuFive.keys_lt CertificateChecks.KernelRuFive.lines hq
   have hqne : (q : Equiv.Perm (Fin 4060)) ≠ 1 := fun h => hq1 (Subtype.ext h)
   have hcard : Nat.card (zpowers (q : Equiv.Perm (Fin 4060))) = 5 := by
     rw [Nat.card_zpowers, orderOf_eq_prime hq5 hqne]
@@ -50,7 +54,7 @@ theorem exists_line (q : ruP) (hq : (q : Equiv.Perm (Fin 4060)) ∈ ruFiveQ) (hq
       {H : Subgroup (Equiv.Perm (Fin 4060)) |
         H ≤ Subgroup.closure (permsA 4060 ruFiveQGens) ∧ Nat.card H = 5} :=
     ⟨zpowers_le.2 hq, hcard⟩
-  rw [(linesOK_lines ruFiveKeys_lt ruFive_lines_ok).1] at hmem
+  rw [(linesOK_lines CertificateChecks.KernelRuFive.keys_lt CertificateChecks.KernelRuFive.lines).1] at hmem
   obtain ⟨j, hj⟩ := hmem
   refine ⟨j, Subgroup.map_injective ruP.subtype_injective ?_⟩
   rw [MonoidHom.map_zpowers, MonoidHom.map_zpowers]
@@ -74,11 +78,11 @@ theorem card_centralizer_lineP_rec (j : Fin 31) :
     Nat.card (centralizer ({lineP j} : Set ruP)) =
       Nat.card (centralizer ({lineP (ruFiveRecordOf j)} : Set ruP)) := by
   rw [← transP_conj j]
-  simpa using card_centralizer_equiv (MulAut.conj (transP j)) (lineP (ruFiveRecordOf j))
+  simpa using OddTranspositions.PartThree.card_centralizer_mulEquiv (MulAut.conj (transP j)) (lineP (ruFiveRecordOf j))
 
 theorem card_centralizer_lineP₀ :
     Nat.card (centralizer ({lineP 0} : Set ruP)) = 1000 := by
-  rw [card_centralizer_subtype ruP (lineP 0)]
+  rw [card_centralizer_subgroup ruP (lineP 0)]
   have h := ruFiveC0_spec
   rw [inf_comm] at h
   change Nat.card ↥(ruP ⊓ centralizer ({ruFiveLine 0} : Set (Equiv.Perm (Fin 4060)))) = 1000
@@ -87,7 +91,7 @@ theorem card_centralizer_lineP₀ :
 
 theorem card_centralizer_lineP₁ :
     Nat.card (centralizer ({lineP 1} : Set ruP)) = 300 := by
-  rw [card_centralizer_subtype ruP (lineP 1)]
+  rw [card_centralizer_subgroup ruP (lineP 1)]
   have h := ruFiveC1_spec
   rw [inf_comm] at h
   change Nat.card ↥(ruP ⊓ centralizer ({ruFiveLine 1} : Set (Equiv.Perm (Fin 4060)))) = 300

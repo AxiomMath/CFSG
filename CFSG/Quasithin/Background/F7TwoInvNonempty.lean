@@ -2,105 +2,14 @@ module
 
 public import CFSG.Quasithin.Background.F7TwoInvBasic
 import CFSG.GroupTheory.BaerSuzuki
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.Quasithin.F7Two
 
-theorem isPGroup_closure_pair_of_involutions {G : Type*} [Group G] {t s : G} (htt : t * t = 1)
-    (hss : s * s = 1) {k : ℕ} (hk : (t * s) ^ 2 ^ k = 1) :
-    IsPGroup 2 ↥(Subgroup.closure ({t, s} : Set G)) := by
-  set r : G := t * s with hr
-  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
-  have hsi : s⁻¹ = s := inv_eq_of_mul_eq_one_right hss
-  have htr : t * r * t⁻¹ = r⁻¹ := by
-    calc t * r * t⁻¹ = (t * t) * s * t := by rw [hr, hti]; group
-      _ = s * t := by rw [htt]; group
-      _ = r⁻¹ := by rw [hr, mul_inv_rev, hti, hsi]
-  have hconj : ∀ i : ℤ, r ^ i * t = t * r ^ (-i) := by
-    intro i
-    have h1 : t * r ^ i * t = r ^ (-i) := by
-      have : t * r ^ i * t⁻¹ = r ^ (-i) := by rw [← conj_zpow, htr, inv_zpow']
-      rwa [hti] at this
-    calc r ^ i * t = t * (t * r ^ i * t) := by
-          rw [show t * (t * r ^ i * t) = (t * t) * r ^ i * t by group, htt]; group
-      _ = t * r ^ (-i) := by rw [h1]
-  have hmain : ∀ z ∈ Subgroup.closure ({t, s} : Set G), ∃ i : ℤ, z = r ^ i ∨ z = t * r ^ i := by
-    intro z hz
-    induction hz using Subgroup.closure_induction with
-    | mem x hx =>
-      rcases hx with rfl | hx
-      · exact ⟨0, Or.inr (by simp)⟩
-      · rw [Set.mem_singleton_iff] at hx
-        refine ⟨1, Or.inr ?_⟩
-        rw [hx, zpow_one, hr, ← mul_assoc, htt, one_mul]
-    | one => exact ⟨0, Or.inl (by simp)⟩
-    | mul x y _ _ hx hy =>
-      obtain ⟨i, hi | hi⟩ := hx <;> obtain ⟨j, hj | hj⟩ := hy
-      · exact ⟨i + j, Or.inl (by rw [hi, hj, zpow_add])⟩
-      · refine ⟨j - i, Or.inr ?_⟩
-        rw [hi, hj, ← mul_assoc, hconj, mul_assoc, ← zpow_add, neg_add_eq_sub]
-      · exact ⟨i + j, Or.inr (by rw [hi, hj, mul_assoc, ← zpow_add])⟩
-      · refine ⟨j - i, Or.inl ?_⟩
-        rw [hi, hj, mul_assoc, ← mul_assoc (r ^ i), hconj, mul_assoc t, ← mul_assoc t,
-          ← mul_assoc (t * t), htt, one_mul, ← zpow_add, neg_add_eq_sub]
-    | inv x _ hx =>
-      obtain ⟨i, hi | hi⟩ := hx
-      · exact ⟨-i, Or.inl (by rw [hi, zpow_neg])⟩
-      · refine ⟨i, Or.inr ?_⟩
-        rw [hi, mul_inv_rev, hti, ← zpow_neg, hconj, neg_neg]
-  intro z
-  obtain ⟨i, hi | hi⟩ := hmain z z.2
-  · refine ⟨k, Subtype.ext ?_⟩
-    simp only [Subgroup.coe_pow, Subgroup.coe_one]
-    rw [hi, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hk, one_zpow]
-  · refine ⟨1, Subtype.ext ?_⟩
-    simp only [Subgroup.coe_pow, Subgroup.coe_one, pow_one]
-    rw [hi]
-    calc (t * r ^ i) ^ 2 = t * (r ^ i * t) * r ^ i := by rw [pow_two]; group
-      _ = (t * t) * r ^ (-i) * r ^ i := by rw [hconj]; group
-      _ = 1 := by rw [htt, one_mul, ← zpow_add, neg_add_cancel, zpow_zero]
-
 variable {Γ : Type*} [Group Γ] {L : Subgroup Γ} {a : Γ}
-
-theorem mem_sup_zpowers_iff (ha2 : a * a = 1) (haL : ∀ x ∈ L, a * x * a⁻¹ ∈ L) {g : Γ} :
-    g ∈ L ⊔ Subgroup.zpowers a ↔ ∃ l ∈ L, g = l ∨ g = l * a := by
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha2
-  constructor
-  · intro hg
-    have hsup : L ⊔ Subgroup.zpowers a = Subgroup.closure ((L : Set Γ) ∪ {a}) := by
-      rw [Subgroup.closure_union, Subgroup.closure_eq, Subgroup.zpowers_eq_closure]
-    rw [hsup] at hg
-    induction hg using Subgroup.closure_induction with
-    | mem x hx =>
-      rcases hx with hx | hx
-      · exact ⟨x, hx, Or.inl rfl⟩
-      · rw [Set.mem_singleton_iff] at hx
-        exact ⟨1, L.one_mem, Or.inr (by rw [hx, one_mul])⟩
-    | one => exact ⟨1, L.one_mem, Or.inl rfl⟩
-    | mul x y _ _ hx hy =>
-      obtain ⟨l₁, hl₁, hx | hx⟩ := hx <;> obtain ⟨l₂, hl₂, hy | hy⟩ := hy
-      · exact ⟨l₁ * l₂, L.mul_mem hl₁ hl₂, Or.inl (by rw [hx, hy])⟩
-      · exact ⟨l₁ * l₂, L.mul_mem hl₁ hl₂, Or.inr (by rw [hx, hy, mul_assoc])⟩
-      · refine ⟨l₁ * (a * l₂ * a⁻¹), L.mul_mem hl₁ (haL l₂ hl₂), Or.inr ?_⟩
-        rw [hx, hy]
-        group
-      · refine ⟨l₁ * (a * l₂ * a⁻¹), L.mul_mem hl₁ (haL l₂ hl₂), Or.inl ?_⟩
-        rw [hx, hy]
-        calc l₁ * a * (l₂ * a) = l₁ * (a * l₂ * a⁻¹) * (a * a) := by group
-          _ = l₁ * (a * l₂ * a⁻¹) := by rw [ha2, mul_one]
-    | inv x _ hx =>
-      obtain ⟨l, hl, hx | hx⟩ := hx
-      · exact ⟨l⁻¹, L.inv_mem hl, Or.inl (by rw [hx])⟩
-      · refine ⟨a * l⁻¹ * a⁻¹, haL _ (L.inv_mem hl), Or.inr ?_⟩
-        calc x⁻¹ = (l * a)⁻¹ := by rw [hx]
-          _ = a⁻¹ * l⁻¹ := mul_inv_rev l a
-          _ = a * l⁻¹ := by rw [hai]
-          _ = a * l⁻¹ * a⁻¹ * a := by group
-  · rintro ⟨l, hl, rfl | rfl⟩
-    · exact Subgroup.mem_sup_left hl
-    · exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hl)
-        (Subgroup.mem_sup_right (Subgroup.mem_zpowers a))
 
 theorem eq_bot_or_eq_of_normalized (hsimple : IsSimpleGroup ↥L) {X : Subgroup Γ} (hXL : X ≤ L)
     (hX : ∀ l ∈ L, ∀ x ∈ X, l * x * l⁻¹ ∈ X) : X = ⊥ ∨ X = L := by
@@ -138,7 +47,7 @@ theorem invXi_nonempty [Finite Γ] (hsimple : IsSimpleGroup ↥L)
   have hLH : L ≤ H := le_sup_left
   have hHN : ∀ g ∈ H, ∀ l ∈ L, g * l * g⁻¹ ∈ L := by
     intro g hg l hl
-    obtain ⟨l₀, hl₀, hg' | hg'⟩ := (mem_sup_zpowers_iff ha2 haL).mp hg
+    obtain ⟨l₀, hl₀, hg' | hg'⟩ := (mem_sup_zpowers_invol ha2 haL).mp hg
     · rw [hg']
       exact L.mul_mem (L.mul_mem hl₀ hl) (L.inv_mem hl₀)
     · have e : l₀ * a * l * (l₀ * a)⁻¹ = l₀ * (a * l * a⁻¹) * l₀⁻¹ := by group
@@ -146,7 +55,7 @@ theorem invXi_nonempty [Finite Γ] (hsimple : IsSimpleGroup ↥L)
       exact L.mul_mem (L.mul_mem hl₀ (haL l hl)) (L.inv_mem hl₀)
   have hconj : ∀ g ∈ H, ∃ l ∈ L, g * a * g⁻¹ = l * a * l⁻¹ := by
     intro g hg
-    obtain ⟨l₀, hl₀, hg' | hg'⟩ := (mem_sup_zpowers_iff ha2 haL).mp hg
+    obtain ⟨l₀, hl₀, hg' | hg'⟩ := (mem_sup_zpowers_invol ha2 haL).mp hg
     · exact ⟨l₀, hl₀, by rw [hg']⟩
     · exact ⟨l₀, hl₀, by rw [hg']; group⟩
   have hBS : (⟨a, haH⟩ : ↥H) ∈ CFSG.pCore 2 ↥H := by
@@ -159,7 +68,7 @@ theorem invXi_nonempty [Finite Γ] (hsimple : IsSimpleGroup ↥L)
       calc g * ⟨a, haH⟩ * g⁻¹ * (g * ⟨a, haH⟩ * g⁻¹)
           = g * (⟨a, haH⟩ * ⟨a, haH⟩) * g⁻¹ := by group
         _ = 1 := by rw [htt]; group
-    refine isPGroup_closure_pair_of_involutions htt hss (k := n) (Subtype.ext ?_)
+    refine isPGroup_closure_pair_involutions htt hss (k := n) (Subtype.ext ?_)
     have hs : ((g * ⟨a, haH⟩ * g⁻¹ : ↥H) : Γ) = l * a * l⁻¹ := hg
     have e : a * (l * a * l⁻¹) = a * l * a⁻¹ * l⁻¹ := by rw [hai]; group
     simp only [Subgroup.coe_pow, Subgroup.coe_mul, hs, e, hn, Subgroup.coe_one]

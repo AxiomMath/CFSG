@@ -3,7 +3,9 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactG2RuE64Base
 
-public import Certificates.Certificate7162
+import CFSG.Mathlib.Data.Finset.Card
+import Certificates.Kernel.SporSch.Ru.E64
+public meta import CFSG.Quasithin.Vol2.KGFactG2RuInputs
 
 public noncomputable section
 
@@ -18,15 +20,15 @@ end Inv
 
 theorem g2E64Local_spec {i : ℕ} (hi : i < g2Inv.size) :
     g2E64Local i = true := by
-  have hcheck := Certificates.certificate7162
+  have hcheck := CertificateChecks.KernelSporSch.RuE64.e64Check
   rw [g2E64Check, Bool.and_eq_true] at hcheck
   exact allLt_spec hcheck.1 hi
 
 theorem g2Multi_count :
     ((Finset.range g2Inv.size).filter fun k => g2Multi k = true).card ≤ 62 := by
-  have hcheck := Certificates.certificate7162
+  have hcheck := CertificateChecks.KernelSporSch.RuE64.e64Check
   rw [g2E64Check, Bool.and_eq_true, decide_eq_true_eq] at hcheck
-  rw [← countP_range_eq_card]
+  rw [← countP_range]
   exact hcheck.2
 
 theorem exists_wr_of_local {i : ℕ} (hi : i < g2Inv.size)

@@ -365,7 +365,7 @@ theorem pow_z_of_scalar_lift {ζ : L} (hζ : IsPrimitiveRoot ζ 5) {Y U : SL(5, 
   have hT : rhoSigmaE8A4 L e8VA Y * rhoSigmaE8A4 L e8VB U ∈ torusGroup Tag.E8 L :=
     mul_mem (rhoSigmaE8A4_diagonal e8VA Y (hdiag hY)) (rhoSigmaE8A4_diagonal e8VB U (hdiag hU))
   obtain ⟨b, hb⟩ :=
-    CFSG.LieType.SeitzGeneration.ExcHighThree.exists_rootDiagUnit_of_mem_torusGroup hT
+    StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup hT
   have hcY := sl_scalar_central hY
   have hcU := sl_scalar_central hU
   obtain ⟨j, hj⟩ := eq_pow_z_of_trivial_action hζ (b := b)

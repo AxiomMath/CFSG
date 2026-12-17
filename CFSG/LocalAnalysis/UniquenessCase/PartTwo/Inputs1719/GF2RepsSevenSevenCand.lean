@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsDefs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FstarBridge
 public import CFSG.LieType.CurtisTits.Recognition
 public import CFSG.GroupTheory.MulAutCongr
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -103,7 +104,7 @@ theorem nonempty_aCandidate_of_surjective {K : Type} [Group K] [Finite K]
       dsimp only [gB]
       rw [MonoidHom.comp_apply, hx', quotCenterAut_conj]
     change (MulAut.congr φ) (gA x) = gB (j x)
-    rw [hgAx, hgBx, CFSG.mulAut_congr_conj, hφmk ax]
+    rw [hgAx, hgBx, congr_conj_eq, hφmk ax]
     rfl
   have himg : (conjImgTop K hLnK).map (MulAut.congr φ).toMonoidHom ≤ conjImgSub Y' hLn := by
     calc (conjImgTop K hLnK).map (MulAut.congr φ).toMonoidHom

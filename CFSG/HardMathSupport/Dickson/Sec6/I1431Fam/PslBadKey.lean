@@ -76,7 +76,7 @@ theorem key_specialFactor {g : GL (Fin n) K}
     rw [this]
     show (Matrix.toLin' ((Matrix.GeneralLinearGroup.scalar (Fin n) ν : GL (Fin n) K) :
       Matrix (Fin n) (Fin n) K)) v = (ν : K) • v
-    rw [Matrix.toLin'_apply, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
     funext i
     rw [Matrix.mulVec_diagonal]
     rfl

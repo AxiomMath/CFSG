@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticEndNode
 public import CFSG.Assembly.LargeEvenGLABridge
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,22 +16,6 @@ open CFSG.Open
 section Commutator
 
 variable {Γ : Type*} [Group Γ] {X H : Subgroup Γ}
-
-theorem commutator_le_subgroupOf_of_commutator_le (h : ⁅X, X⁆ ≤ H) :
-    commutator ↥X ≤ H.subgroupOf X := by
-  rw [commutator_def, Subgroup.commutator_le]
-  intro g _ k _
-  rw [Subgroup.mem_subgroupOf]
-  exact h (Subgroup.commutator_mem_commutator g.2 k.2)
-
-theorem normal_subgroupOf_of_commutator_le (h : ⁅X, X⁆ ≤ H) : (H.subgroupOf X).Normal :=
-  Subgroup.Normal.of_commutator_le ↥X (commutator_le_subgroupOf_of_commutator_le h)
-
-theorem isSolvable_quotient_of_commutator_le [(H.subgroupOf X).Normal] (h : ⁅X, X⁆ ≤ H) :
-    Group.IsSolvable (↥X ⧸ H.subgroupOf X) := by
-  have : IsMulCommutative (↥X ⧸ H.subgroupOf X) :=
-    Subgroup.Normal.quotient_commutative_iff_commutator_le.2 (commutator_le_subgroupOf_of_commutator_le h)
-  infer_instance
 
 end Commutator
 

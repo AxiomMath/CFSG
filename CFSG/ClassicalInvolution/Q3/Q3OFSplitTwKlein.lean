@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3OFShCrit
 public import CFSG.ClassicalInvolution.Q3.Q3EXTwin
 public import CFSG.ClassicalInvolution.Q3.Q3DBSetup
 public import CFSG.ClassicalInvolution.Q3.Q3OFModelU
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -42,10 +43,6 @@ section Fund
 
 variable {c : CompData} {X : Type} [Group X]
 
-theorem sl23_eq_of_sq_eq_one :
-    ∀ s s' : SL(2, ZMod 3), s * s = 1 → s' * s' = 1 → s ≠ 1 → s' ≠ 1 → s = s' := by
-  decide +kernel
-
 theorem fund_facts (hF : KindFund3 c) (ψ : c.G →* X) (hker : ψ.ker ≤ Subgroup.center c.G)
     {R : Subgroup c.G} (hR : R ∈ c.fund) (h24 : Nat.card (R.map ψ) = 24) :
     (∀ a ∈ R, ∀ b ∈ R, a * a = 1 → b * b = 1 → a ≠ 1 → b ≠ 1 → a = b) ∧
@@ -56,7 +53,7 @@ theorem fund_facts (hF : KindFund3 c) (ψ : c.G →* X) (hker : ψ.ker ≤ Subgr
   have : Finite ↥(R.map ψ) := Nat.finite_of_card_ne_zero (by rw [h24]; norm_num)
   refine ⟨fun a ha b hb hab hbb ha1 hb1 => ?_,
     injOn_of_card_map_eq (φ := ψ) (R := R) (by rw [hRc, h24])⟩
-  have h1 : e ⟨a, ha⟩ = e ⟨b, hb⟩ := sl23_eq_of_sq_eq_one _ _
+  have h1 : e ⟨a, ha⟩ = e ⟨b, hb⟩ := sl23_sq_unique _ _
     (by rw [← map_mul]; exact (map_eq_one_iff e e.injective).mpr (Subtype.ext hab))
     (by rw [← map_mul]; exact (map_eq_one_iff e e.injective).mpr (Subtype.ext hbb))
     (fun h => ha1 (congrArg Subtype.val (e.injective (h.trans (map_one e).symm))))
@@ -89,7 +86,7 @@ theorem mk_involution_eq_of_corr {D : LieSystemData3 ι (locQuot Ω x) (locFamil
     exact hcl.mem
   obtain ⟨s, hsR, hs⟩ := hmem
   have hw2 : (⟨w, hw'⟩ : ↥(locLayer Ω x)) * ⟨w, hw'⟩ = 1 :=
-    Subtype.ext (Q3NT.mul_self_eq_one_of_orderOf_eq_two hw.orderOf_eq_two)
+    Subtype.ext (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hw.orderOf_eq_two)
   have hs2 : s * s = 1 := hinj _ (R'.mul_mem hsR hsR) _ R'.one_mem (by
     rw [map_mul, hs, ← map_mul, hw2, map_one, map_one])
   have hs1 : s ≠ 1 := by
@@ -130,7 +127,7 @@ theorem exists_klein_members_chain (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω)
     exact hclN.mem
   obtain ⟨r, hrR, hr⟩ := hmemN
   have hu2 : (⟨u, hu'⟩ : ↥(locLayer Ω x)) * ⟨u, hu'⟩ = 1 :=
-    Subtype.ext (Q3NT.mul_self_eq_one_of_orderOf_eq_two hu.orderOf_eq_two)
+    Subtype.ext (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hu.orderOf_eq_two)
   have hr2 : r * r = 1 := hinjR _ (R.mul_mem hrR hrR) _ R.one_mem (by
     rw [map_mul, hr, ← map_mul, hu2, map_one, map_one])
   have hr1 : r ≠ 1 := by
@@ -260,12 +257,12 @@ theorem kleinAt_of_chainKleinData (hR : RouteD3Setup K z) (h : EdgeData K K₁ K
   have hO3 : LocalOddThreeFree3 (conjClass3 K) z₁ :=
     hcl ▸ Q3W.oddThreeFreeInput_proved G K₁ z₁ hR₁
   have hK₁ : K₁ ∈ centralizingMembers (conjClass3 K) {z₁} :=
-    ⟨h.mem₁, isSubnormal_le h.cls₁.subnormal⟩
+    ⟨h.mem₁, IsSubnormal.le h.cls₁.subnormal⟩
   have hK₂ : K₂ ∈ centralizingMembers (conjClass3 K) {z₁} := ⟨h.mem₂, h.le_centralizer₁⟩
   have hOY : classicalInvolutionOddCore ↥(locLayer (conjClass3 K) z₁) = ⊥ :=
     Q3DB.classicalInvolutionOddCore_locLayer_eq_bot hΩ.conjInvariant
       (involutionOddCore_eq_bot_of_member hR h.mem₁ h.cls₁)
-  obtain ⟨i₁, hi₁⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨K₁, hK₁, rfl⟩)
+  obtain ⟨i₁, hi₁⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨K₁, hK₁, rfl⟩)
   have hu₁' : z₁ ∈ locLayer (conjClass3 K) z₁ := le_centralizingLayer hK₁ h.cls₁.mem
   have hA1 : D.kind i₁ = CompData.sl23 :=
     kind_eq_sl23_of_ubar_central D hK₁ h.cls₁ hu₁' (ubar_mem_center_at_self hu₁') i₁ hi₁

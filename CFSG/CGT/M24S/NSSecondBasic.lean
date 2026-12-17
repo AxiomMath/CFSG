@@ -2,6 +2,10 @@ module
 
 public import CFSG.CGT.M24S.Extraspecial
 public import CFSG.CGT.M24S.NSDefs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,27 +14,6 @@ namespace CFSG.CGT.M24S.NSSecond
 open Matrix GL4
 
 variable {G : Type} [Group G]
-
-theorem card_sup_le_of_le_normalizer {N K : Subgroup G}
-    (h : K ≤ Subgroup.normalizer (N : Set G)) :
-    Nat.card (N ⊔ K : Subgroup G) ≤ Nat.card N * Nat.card K := by
-  rw [← SetLike.coe_sort_coe, Subgroup.coe_mul_of_right_le_normalizer_left N K h]
-  exact Set.natCard_mul_le
-
-theorem mem_normalizer_of_map_le [Finite G] {N : Subgroup G} {x : G}
-    (h : N.map (MulAut.conj x).toMonoidHom ≤ N) : x ∈ Subgroup.normalizer (N : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  exact Subgroup.eq_of_le_of_card_ge h
-    (by rw [Subgroup.card_map_of_injective (MulAut.conj x).injective])
-
-theorem le_normalizer_of_commute {N K : Subgroup G} (h : ∀ a ∈ N, ∀ b ∈ K, a * b = b * a) :
-    K ≤ Subgroup.normalizer (N : Set G) :=
-  le_trans (fun b hb => Subgroup.mem_centralizer_iff.2 fun a ha => h a ha b hb)
-    (Subgroup.centralizer_le_normalizer _)
-
-theorem card_zpowers_le_two {a : G} (ha : a * a = 1) : Nat.card (Subgroup.zpowers a) ≤ 2 := by
-  rw [Nat.card_zpowers]
-  exact orderOf_le_of_pow_eq_one two_pos (by rw [pow_two, ha])
 
 theorem card_dihedral_le {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hab : (a * b) ^ 4 = 1) :
     Nat.card (Subgroup.zpowers (a * b) ⊔ Subgroup.zpowers a : Subgroup G) ≤ 8 := by
@@ -45,7 +28,7 @@ theorem card_dihedral_le {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hab : (a *
     change Subgroup.zpowers (a * (a * b) * a⁻¹) = _
     rw [hconj, Subgroup.zpowers_inv]
   calc _ ≤ Nat.card (Subgroup.zpowers (a * b)) * Nat.card (Subgroup.zpowers a) :=
-        card_sup_le_of_le_normalizer hn
+        RankThree.PartTwo.Sec21.FF81.S57.card_sup_le hn
     _ ≤ 4 * 2 := Nat.mul_le_mul (by
         rw [Nat.card_zpowers]
         exact orderOf_le_of_pow_eq_one (by norm_num) hab) (card_zpowers_le_two ha)
@@ -92,7 +75,7 @@ theorem vec_inv {s : G} (hs : s ∈ T) : c.vec s⁻¹ = c.vec s := by
   have h := c.vec_mul (T.inv_mem hs) hs
   rw [inv_mul_cancel, c.vec_one] at h
   have h2 := congrArg (· + c.vec s) h
-  simp only [zero_add, add_assoc, vec_add_self, add_zero] at h2
+  simp only [zero_add, add_assoc, inv_add_self_fin, add_zero] at h2
   exact h2.symm
 
 theorem mulVec_eq_of_blk_eq_one {g : Matrix (Fin 4) (Fin 4) (ZMod 2)} (hg : g *ᵥ e0 = e0)
@@ -116,7 +99,7 @@ theorem top_inv_of_mem_E {x : G} (hx : x ∈ c.E) : top (c.mat x⁻¹) = top (c.
   have h := top_mul_of_mem_E c (c.E.inv_mem hx) hx
   rw [inv_mul_cancel, c.mat_one, top_one] at h
   have h2 := congrArg (· + top (c.mat x)) h
-  simp only [zero_add, add_assoc, vec_add_self, add_zero] at h2
+  simp only [zero_add, add_assoc, inv_add_self_fin, add_zero] at h2
   exact h2.symm
 
 theorem mem_T_of_top_eq_zero {x : G} (hx : x ∈ c.E) (h : top (c.mat x) = 0) : x ∈ T := by
@@ -135,7 +118,7 @@ theorem vec_commutator {y s : G} (hy : y ∈ c.E) (hs : s ∈ T) :
     rwa [inv_inv] at this
   rw [c.vec_mul h1 (T.inv_mem hs), h2, vec_inv c hs,
     mulVec_eq_of_blk_eq_one (c.mulVec_e0_of_mem_E hyi) (c.blk_of_mem_E hyi),
-    top_inv_of_mem_E c hy, add_comm (c.vec s), add_assoc, vec_add_self, add_zero]
+    top_inv_of_mem_E c hy, add_comm (c.vec s), add_assoc, inv_add_self_fin, add_zero]
 
 theorem conj_eq_of_dotProduct_eq_zero {y s : G} (hy : y ∈ c.E) (hs : s ∈ T)
     (h : top (c.mat y) ⬝ᵥ tail (c.vec s) = 0) : s * y * s⁻¹ = y := by
@@ -201,7 +184,7 @@ theorem exists_mem_top_eq {W : Subgroup G} (hWE : W ≤ c.E) (hW16 : Nat.card W 
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv, hk, hW16] at h1
     omega
   have htop : f.range = ⊤ := by
-    rw [← Subgroup.card_eq_iff_eq_top, hr, NatCoord.card_vec]
+    rw [← Subgroup.card_eq_iff_eq_top, hr, card_vec]
     norm_num
   obtain ⟨w, hw⟩ := (MonoidHom.range_eq_top.1 htop) (Multiplicative.ofAdd x)
   refine ⟨w, w.2, Multiplicative.ofAdd.injective ?_⟩

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecO3CXa
 public import Mathlib.Algebra.Group.Subgroup.Pointwise
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,24 +15,14 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] {W W' C : Subgroup G}
 
-theorem conj_mem_sup {H K M : Subgroup G} {g : G} (hH : ∀ h ∈ H, g * h * g⁻¹ ∈ M)
-    (hK : ∀ k ∈ K, g * k * g⁻¹ ∈ M) : ∀ x ∈ H ⊔ K, g * x * g⁻¹ ∈ M := by
-  have hle : H ⊔ K ≤ M.comap (MulAut.conj g).toMonoidHom :=
-    sup_le (fun h hh => hH h hh) (fun k hk => hK k hk)
-  exact fun x hx => hle hx
-
-theorem conj_mem_of_mem_normalizer {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) {h : G} (hh : h ∈ H) : g * h * g⁻¹ ∈ H :=
-  (Subgroup.mem_normalizer_iff.mp hg h).mp hh
-
 theorem norm_of {g : G} (h1 : g ∈ Subgroup.normalizer (W : Set G))
     (h2 : g ∈ Subgroup.normalizer (W' : Set G)) (h3 : g ∈ Subgroup.normalizer (C : Set G)) :
     Norm W W' C g :=
-  ⟨conj_mem_sup (fun _ ha => Subgroup.mem_sup_left ⟨conj_mem_of_mem_normalizer h1 ha.1,
-      conj_mem_of_mem_normalizer h3 ha.2⟩)
-    (fun _ hb => Subgroup.mem_sup_right ⟨conj_mem_of_mem_normalizer h2 hb.1,
-      conj_mem_of_mem_normalizer h3 hb.2⟩),
-    fun _ hd => ⟨conj_mem_of_mem_normalizer h1 hd.1, conj_mem_of_mem_normalizer h2 hd.2⟩⟩
+  ⟨conj_mem_sup_of_conj_mem (fun _ ha => Subgroup.mem_sup_left ⟨conj_mem_of_normalizer h1 ha.1,
+      conj_mem_of_normalizer h3 ha.2⟩)
+    (fun _ hb => Subgroup.mem_sup_right ⟨conj_mem_of_normalizer h2 hb.1,
+      conj_mem_of_normalizer h3 hb.2⟩),
+    fun _ hd => ⟨conj_mem_of_normalizer h1 hd.1, conj_mem_of_normalizer h2 hd.2⟩⟩
 
 namespace Frame
 
@@ -39,26 +32,26 @@ include hF
 theorem comm_W_B {w : G} (hw : w ∈ W) {b : G} (hb : b ∈ W' ⊓ C) :
     cm w b ∈ W ⊓ C := by
   refine ⟨?_, ?_⟩
-  · have h1 : b * w⁻¹ * b⁻¹ ∈ W := conj_mem_of_mem_normalizer (hF.cW hb.2) (W.inv_mem hw)
+  · have h1 : b * w⁻¹ * b⁻¹ ∈ W := conj_mem_of_normalizer (hF.cW hb.2) (W.inv_mem hw)
     have h2 := W.mul_mem hw h1
     simpa [mul_assoc] using h2
-  · have h1 : w * b * w⁻¹ ∈ C := conj_mem_of_mem_normalizer (hF.wC hw) hb.2
+  · have h1 : w * b * w⁻¹ ∈ C := conj_mem_of_normalizer (hF.wC hw) hb.2
     exact C.mul_mem h1 (C.inv_mem hb.2)
 
 theorem comm_W'_A {w : G} (hw : w ∈ W') {a : G} (ha : a ∈ W ⊓ C) :
     cm w a ∈ W' ⊓ C := by
   refine ⟨?_, ?_⟩
-  · have h1 : a * w⁻¹ * a⁻¹ ∈ W' := conj_mem_of_mem_normalizer (hF.cW' ha.2) (W'.inv_mem hw)
+  · have h1 : a * w⁻¹ * a⁻¹ ∈ W' := conj_mem_of_normalizer (hF.cW' ha.2) (W'.inv_mem hw)
     have h2 := W'.mul_mem hw h1
     simpa [mul_assoc] using h2
-  · have h1 : w * a * w⁻¹ ∈ C := conj_mem_of_mem_normalizer (hF.w'C hw) ha.2
+  · have h1 : w * a * w⁻¹ ∈ C := conj_mem_of_normalizer (hF.w'C hw) ha.2
     exact C.mul_mem h1 (C.inv_mem ha.2)
 
 theorem norm_W {w : G} (hw : w ∈ W) : Norm W W' C w := by
-  refine ⟨conj_mem_sup (fun a ha => Subgroup.mem_sup_left ⟨?_, ?_⟩) (fun b hb => ?_),
+  refine ⟨conj_mem_sup_of_conj_mem (fun a ha => Subgroup.mem_sup_left ⟨?_, ?_⟩) (fun b hb => ?_),
     fun d hd => ⟨?_, ?_⟩⟩
   · exact W.mul_mem (W.mul_mem hw ha.1) (W.inv_mem hw)
-  · exact conj_mem_of_mem_normalizer (hF.wC hw) ha.2
+  · exact conj_mem_of_normalizer (hF.wC hw) ha.2
   · have : w * b * w⁻¹ = (w * b * w⁻¹ * b⁻¹) * b := by group
     rw [this]
     exact (qQ W W' C).mul_mem (Subgroup.mem_sup_left (hF.comm_W_B hw hb))
@@ -69,14 +62,14 @@ theorem norm_W {w : G} (hw : w ∈ W) : Norm W W' C w := by
     exact W'.mul_mem (hF.ww w hw d hd.1) hd.2
 
 theorem norm_W' {w : G} (hw : w ∈ W') : Norm W W' C w := by
-  refine ⟨conj_mem_sup (fun a ha => ?_) (fun b hb => Subgroup.mem_sup_right ⟨?_, ?_⟩),
+  refine ⟨conj_mem_sup_of_conj_mem (fun a ha => ?_) (fun b hb => Subgroup.mem_sup_right ⟨?_, ?_⟩),
     fun d hd => ⟨?_, ?_⟩⟩
   · have : w * a * w⁻¹ = (w * a * w⁻¹ * a⁻¹) * a := by group
     rw [this]
     exact (qQ W W' C).mul_mem (Subgroup.mem_sup_right (hF.comm_W'_A hw ha))
       (Subgroup.mem_sup_left ha)
   · exact W'.mul_mem (W'.mul_mem hw hb.1) (W'.inv_mem hw)
-  · exact conj_mem_of_mem_normalizer (hF.w'C hw) hb.2
+  · exact conj_mem_of_normalizer (hF.w'C hw) hb.2
   · have : w * d * w⁻¹ = (w * d * w⁻¹ * d⁻¹) * d := by group
     rw [this]
     exact W.mul_mem (hF.w'w' w hw d hd.2) hd.1
@@ -216,8 +209,8 @@ theorem exists_qc_eq (v : QS W W' C) :
 theorem act_comm_C_W {z : G} (hz : z ∈ C) (hzn : Norm W W' C z) {w : G} (hw : w ∈ W)
     (v : QS W W' C) : act hzn (act (hF.norm_W hw) v) = act (hF.norm_W hw) (act hzn v) := by
   have hzw : z * w * z⁻¹ * w⁻¹ ∈ W ⊓ C := by
-    refine ⟨W.mul_mem (conj_mem_of_mem_normalizer (hF.cW hz) hw) (W.inv_mem hw), ?_⟩
-    have h1 : w * z⁻¹ * w⁻¹ ∈ C := conj_mem_of_mem_normalizer (hF.wC hw) (C.inv_mem hz)
+    refine ⟨W.mul_mem (conj_mem_of_normalizer (hF.cW hz) hw) (W.inv_mem hw), ?_⟩
+    have h1 : w * z⁻¹ * w⁻¹ ∈ C := conj_mem_of_normalizer (hF.wC hw) (C.inv_mem hz)
     have h2 := C.mul_mem hz h1
     simpa [mul_assoc] using h2
   have hq : z * w * z⁻¹ * w⁻¹ ∈ qQ W W' C := Subgroup.mem_sup_left hzw
@@ -232,8 +225,8 @@ theorem act_comm_C_W {z : G} (hz : z ∈ C) (hzn : Norm W W' C z) {w : G} (hw : 
 theorem act_comm_C_W' {z : G} (hz : z ∈ C) (hzn : Norm W W' C z) {w : G} (hw : w ∈ W')
     (v : QS W W' C) : act hzn (act (hF.norm_W' hw) v) = act (hF.norm_W' hw) (act hzn v) := by
   have hzw : z * w * z⁻¹ * w⁻¹ ∈ W' ⊓ C := by
-    refine ⟨W'.mul_mem (conj_mem_of_mem_normalizer (hF.cW' hz) hw) (W'.inv_mem hw), ?_⟩
-    have h1 : w * z⁻¹ * w⁻¹ ∈ C := conj_mem_of_mem_normalizer (hF.w'C hw) (C.inv_mem hz)
+    refine ⟨W'.mul_mem (conj_mem_of_normalizer (hF.cW' hz) hw) (W'.inv_mem hw), ?_⟩
+    have h1 : w * z⁻¹ * w⁻¹ ∈ C := conj_mem_of_normalizer (hF.w'C hw) (C.inv_mem hz)
     have h2 := C.mul_mem hz h1
     simpa [mul_assoc] using h2
   have hq : z * w * z⁻¹ * w⁻¹ ∈ qQ W W' C := Subgroup.mem_sup_right hzw

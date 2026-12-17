@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Steinberg.BruhatTwistBasic
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeTwo
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanLieOutRadical
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Basic.Finite.Defs
 
 public section
 
@@ -46,27 +48,6 @@ theorem commute_neg_single_single (hext : SteinbergExtras D n H) {j k : Fin D.ra
       omega
   rw [hempty, Subgroup.mem_bot, commutatorElement_def] at hc'
   exact mul_inv_eq_iff_eq_mul.1 (mul_inv_eq_one.1 hc')
-
-theorem list_prod_map_ite {ι : Type*} [DecidableEq ι] {L : List ι} (hL : L.Nodup) {a : ι}
-    (ha : a ∈ L) (u : K) : (L.map fun δ => if δ = a then u else 1).prod = u := by
-  induction L with
-  | nil => exact absurd ha (List.not_mem_nil)
-  | cons x t ih =>
-    rw [List.nodup_cons] at hL
-    simp only [List.map_cons, List.prod_cons]
-    by_cases hx : x = a
-    · subst hx
-      have : (t.map fun δ => if δ = x then u else 1).prod = 1 := by
-        refine List.prod_eq_one fun y hy => ?_
-        obtain ⟨δ, hδ, rfl⟩ := List.mem_map.1 hy
-        have : δ ≠ x := fun e => hL.1 (e ▸ hδ)
-        simp [this]
-      simp [this]
-    · have ha' : a ∈ t := by
-        rcases List.mem_cons.1 ha with h | h
-        · exact absurd h.symm hx
-        · exact h
-      simp [hx, ih hL.2 ha']
 
 theorem rootGroup_inf_eq_bot (hext : SteinbergExtras D n H) {γ γ' : Fin D.rank → ℤ} (hγ : γ ∈ D.roots) (hγ' : γ' ∈ D.roots)
     (hp : 0 < ht γ) (hp' : 0 < ht γ') (hd : ∀ δ ∈ D.roots, γ ≠ 2 • δ)

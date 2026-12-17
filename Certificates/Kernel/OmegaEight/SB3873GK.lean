@@ -46,7 +46,7 @@ theorem IK_eqN (k m z : ℕ) :
 theorem clsAtF_eq (k m z : ℕ) : clsAtF k m z = clsAt k m z := by
   funext r
   unfold clsAtF clsAt
-  simp only [cen_strictB, MK_eqN, IK_eqN]
+  simp only [CFSG.KC.C690.gcSB, MK_eqN, IK_eqN]
 
 @[expose] def CenKF (k m z : ℕ) (n5 : Bool) (Q B : List ℕ) : Prop :=
   ∀ p ∈ sMarked,
@@ -64,7 +64,7 @@ theorem CenK_of_F {k m z : ℕ} {n5 : Bool} {Q B : List ℕ} (h : CenKF k m z n5
     CenK k m z n5 Q B := by
   intro p hp
   have := h p hp
-  simp only [cen_strictB, MK_eqN, IK_eqN] at this
+  simp only [CFSG.KC.C690.gcSB, MK_eqN, IK_eqN] at this
   exact this
 
 end CertificateChecks.KernelO8.SB3873

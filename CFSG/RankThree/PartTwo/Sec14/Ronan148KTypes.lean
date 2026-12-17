@@ -10,7 +10,6 @@ import CFSG.RankThree.Coprime.InvolutionFixedRankBound
 import CFSG.RankThree.Asc83Table.E27
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.Chevalley.LangRootArithmetic
@@ -26,9 +25,6 @@ public import CFSG.RankThree.PartTwo.Sec8.Pairs
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
-public import Certificates.Certificate3029
-public import Certificates.Certificate3086
-public import Certificates.Certificate3139
 import CFSG.ClassicalGroups.Symplectic.Simple
 import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 import CFSG.RankThree.PartTwo.KFacts.KS12MovesSL
@@ -44,6 +40,10 @@ import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import CFSG.RankThree.PartTwo.Sec4.RonanK429Rows
 import CFSG.RankThree.PartTwo.Sec4.RonanK432Rows
 import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.GroupTheory.IsPerfect
+public import Certificates.Data.CFSGNative.Mathieu.M22
+public import Certificates.Data.CFSGNative.J2.Certificate
+public import Certificates.Data.CFSGNative.Mathieu.M12
 
 public section
 
@@ -67,7 +67,7 @@ theorem isSimpleGroup_of_type148
     · exact (Main148.isSimpleGroup_of_type429 hXp (Or.inr (Or.inr (Or.inr (Or.inl hM22))))).1
     · exact (Main148.isSimpleGroup_of_type429 hXp (Or.inr (Or.inr (Or.inr (Or.inr hJ2))))).1
   have : Nontrivial X := hs.toNontrivial
-  exact ⟨hs, Main148.exists_ne_comm_of_isPerfect hXp⟩
+  exact ⟨hs, exists_ne_comm_of_isPerfect hXp⟩
 
 theorem three_dvd_card_of_type148 {X : Type} [Group X] (ht : Type148 X) : 3 ∣ Nat.card X := by
   rcases ht with h | ⟨p, f, hp, -, hf, hL⟩ | hA7 | hM12 | hM22 | hJ2
@@ -82,7 +82,7 @@ theorem center_eq_bot_of_type148
     {X : Type} [Group X] (hXp : Group.IsPerfect X)
     (ht : Type148 X) : Subgroup.center X = ⊥ := by
   have : IsSimpleGroup X := (isSimpleGroup_of_type148 hXp ht).1
-  exact Sec4.RonanK429.center_eq_bot_of_isSimpleGroup_of_isPerfect
+  exact center_eq_bot_of_isSimpleGroup_of_isPerfect
 
 theorem false_of_e9_le_mulAut_l32 {X : Type} [Group X]
     (φ : X ≃* CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 2 1))
@@ -99,7 +99,7 @@ theorem false_of_e9_le_mulAut_l32 {X : Type} [Group X]
       exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun g =>
         Subtype.ext (by rw [SubgroupClass.coe_pow, OneMemClass.coe_one]; exact hE3 _ g.2) }
   have h2 : 2 ≤ CFSG.pRank 3 (MulAut X) :=
-    CFSG.RankThree.Coprime.le_pRank_of_isElementaryAbelian (by norm_num) hEea (k := 2)
+    GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card (by norm_num) hEea (k := 2)
       (by rw [hE]; norm_num)
   rw [CFSG.RankThree.Asc83Table.pRank_congr (MulAut.congr φ)] at h2
   have h1 := CFSG.RankThree.PartTwo.Sec4.pRank_three_mulAut_projSL_three_two_le_one

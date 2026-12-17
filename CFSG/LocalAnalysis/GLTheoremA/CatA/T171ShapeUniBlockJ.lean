@@ -165,7 +165,7 @@ theorem uniJ_equiv_comm_core
     exact hmemJP _ h1
   have hker₁ : ∀ P : ↥Hm, Ψ P = 1 → q₁ P = 1 := by
     intro P hP
-    obtain ⟨c, hc⟩ := (l154_projMk_eq_iff (unitarySU 2 n K d) (ιm P) 1).1 hP
+    obtain ⟨c, hc⟩ := (StandardType.cuq2b_projMk_eq_iff (unitarySU 2 n K d) (ιm P) 1).1 hP
     simp only [Subgroup.coe_one, mul_one] at hc
     have hιscal : (ιm P : GL (Fin d) K) =
         Matrix.GeneralLinearGroup.scalar (Fin d) c⁻¹ := by
@@ -173,7 +173,7 @@ theorem uniJ_equiv_comm_core
         _ = (Matrix.GeneralLinearGroup.scalar (Fin d) c)⁻¹ := by rw [← hc]
         _ = Matrix.GeneralLinearGroup.scalar (Fin d) c⁻¹ := by rw [← map_inv]
     obtain ⟨w, hw⟩ := hscal P ⟨c⁻¹, hιscal⟩
-    refine (l154_projMk_eq_iff Hm P 1).2 ⟨w⁻¹, ?_⟩
+    refine (StandardType.cuq2b_projMk_eq_iff Hm P 1).2 ⟨w⁻¹, ?_⟩
     rw [Subgroup.coe_one, mul_one, hw, ← map_inv]
   obtain ⟨Θ, hΘ⟩ := l154_exists_hom_lift ρJ Ψ q₁ hρΨ hker₁
   have hΘsurj : Function.Surjective Θ := by
@@ -195,7 +195,7 @@ theorem uniJ_equiv_comm_core
   have hcen₁ : ∀ P : ↥Hm, q₁ P = 1 → ∃ w : Eˣ,
       (P : GL (Fin m) E) = Matrix.GeneralLinearGroup.scalar (Fin m) w := by
     intro P hP
-    obtain ⟨c, hc⟩ := (l154_projMk_eq_iff Hm P 1).1 hP
+    obtain ⟨c, hc⟩ := (StandardType.cuq2b_projMk_eq_iff Hm P 1).1 hP
     simp only [Subgroup.coe_one, mul_one] at hc
     refine ⟨c⁻¹, ?_⟩
     calc (P : GL (Fin m) E) = ((P : GL (Fin m) E))⁻¹⁻¹ := (inv_inv _).symm
@@ -207,7 +207,7 @@ theorem uniJ_equiv_comm_core
     obtain ⟨P, hP⟩ := hρΨ l
     have hqm : q₁ P = 1 := by rw [← hΘ l P hP]; exact hl
     obtain ⟨w, hw⟩ := hcen₁ P hqm
-    refine CFSG.HardMathSupport.Solomon.Coordinator.LieComp.mem_center_of_commutator_mem_center
+    refine u3main_mem_center_of_commutator_mem_center
       hperfJ fun j => ?_
     apply hρJker
     change ρJ ⁅l, j⁆ = 1
@@ -288,7 +288,7 @@ theorem uniJ_equiv_comm_core
     exact (X⁻¹ * Q').2
   have hqscal : (LargeEvenProjMk Hm)
       ⟨Matrix.GeneralLinearGroup.scalar (Fin m) w, hmemscal⟩ = 1 := by
-    refine (l154_projMk_eq_iff Hm _ 1).2 ⟨w⁻¹, ?_⟩
+    refine (StandardType.cuq2b_projMk_eq_iff Hm _ 1).2 ⟨w⁻¹, ?_⟩
     rw [Subgroup.coe_one, mul_one, ← map_inv]
   have hQ'eq : Q' = X * ⟨Matrix.GeneralLinearGroup.scalar (Fin m) w, hmemscal⟩ := by
     apply Subtype.ext

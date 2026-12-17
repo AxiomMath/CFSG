@@ -159,7 +159,7 @@ theorem exists_mem_P_smul_α_eq_γ {x : G} (hxv : Commute x v) (hx2 : x * x = 1)
     exact Odd.of_dvd_nat hC.odd_card_P (Subgroup.index_dvd_card _)
   have : Finite O := Set.toFinite O
   obtain ⟨ω, ⟨q, hq⟩, hωfix⟩ := exists_mem_fixSet_of_le_stabilizer
-    (isPGroup_zpowers_of_orderOf_eq_two (orderOf_eq_prime (by rw [sq]; exact hxb2) fun h => by
+    (isPGroup_zpowers_of_orderOf_two (orderOf_eq_prime (by rw [sq]; exact hxb2) fun h => by
       have h' := hxba
       rw [h, one_smul] at h'
       exact hC.ne (congrArg Subtype.val h'))) hodd hstab
@@ -208,7 +208,7 @@ theorem false_of_isNaturalSE (hS : Sec4Setting G Ω)
     (hSE : IsNaturalSE (D.M i₀)) : False := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hV2 : IsPGroup 2 (Subgroup.zpowers v) := isPGroup_zpowers_of_orderOf_eq_two hC.orderOf_v
+  have hV2 : IsPGroup 2 (Subgroup.zpowers v) := isPGroup_zpowers_of_orderOf_two hC.orderOf_v
   have h3 : 3 ≤ Nat.card (fixSet Ω (Subgroup.zpowers v)) :=
     three_le_card_fixSet_of_isTypeL hS.star hC.isTypeL
   have hK : IsStarGroup (typeLSection G Ω v) (fixSet Ω (Subgroup.zpowers v)) :=
@@ -384,32 +384,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 
 variable {Δ : Type} [Finite Δ] {L : Subgroup (Equiv.Perm Δ)}
 
-theorem IsNaturalSE.isSolvable_normalizer_inf_stabilizer (hL : IsNaturalSE L) (b : Δ) :
-    Group.IsSolvable ↥(Subgroup.normalizer (L : Set (Equiv.Perm Δ)) ⊓
-      stabilizer (Equiv.Perm Δ) b) := by
-  obtain ⟨n, i, e, hA⟩ := isNaturalSE_iff.mp hL
-  have : Finite L := inferInstance
-  have hLb : Group.IsSolvable ↥(stabilizer ↥L b) := by
-    obtain ⟨Q, hQ⟩ := hA.exists_sylow_le_stabilizer b
-    obtain ⟨t, hc⟩ := hA.benderType.exists_benderCore Q
-    rw [hA.stabilizer_eq_borel hQ]
-    exact hc.isSolvable_borel
-  have hout : Group.IsSolvable (Outer ↥L) := BenderType.isSolvable_outer hA.benderType
-  set X := Subgroup.normalizer (L : Set (Equiv.Perm Δ)) ⊓ stabilizer (Equiv.Perm Δ) b
-  let φ : (L.subgroupOf X) →* stabilizer (↥L) b :=
-    { toFun := fun x => ⟨⟨((x : X) : Equiv.Perm Δ), x.2⟩,
-        mem_stabilizer_iff.mpr (mem_stabilizer_iff.mp (Subgroup.mem_inf.mp (x : X).2).2)⟩
-      map_one' := rfl
-      map_mul' := fun _ _ => rfl }
-  have hφ : Function.Injective φ := fun x y hxy => by
-    have := congrArg (fun z : stabilizer (↥L) b => ((z : ↥L) : Equiv.Perm Δ)) hxy
-    exact Subtype.ext (Subtype.ext this)
-  have : Group.IsSolvable (L.subgroupOf X) := Group.isSolvable_of_isSolvable_injective hφ
-  refine Group.isSolvable_of_ker_le_range (L.subgroupOf X).subtype
-    ((normalizerOuterHom L).comp (Subgroup.inclusion inf_le_left)) fun x hx => ?_
-  have h1 := (hL.normalizerOuterHom_eq_one_iff _).mp hx
-  exact ⟨⟨x, h1⟩, rfl⟩
-
 end Solvable
 
 section TwoPointJ
@@ -503,7 +477,7 @@ theorem false_of_alternating (hS : Sec4Setting G Ω)
     (hA : D.M i₀ = alternatingGroup (D.Ψc i₀) ∧ 7 ≤ Fintype.card (D.Ψc i₀)) : False := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hV2 : IsPGroup 2 (Subgroup.zpowers v) := isPGroup_zpowers_of_orderOf_eq_two hC.orderOf_v
+  have hV2 : IsPGroup 2 (Subgroup.zpowers v) := isPGroup_zpowers_of_orderOf_two hC.orderOf_v
   have h3 : 3 ≤ Nat.card (fixSet Ω (Subgroup.zpowers v)) :=
     three_le_card_fixSet_of_isTypeL hS.star hC.isTypeL
   obtain ⟨p₀, hp₀, hp₀a⟩ := hC.exists_mem_P_smul_α_eq_β

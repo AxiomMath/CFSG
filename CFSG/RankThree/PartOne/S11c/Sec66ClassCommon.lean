@@ -97,3 +97,20 @@ theorem no_plane_of_outPNice {T : Type} [Group T] [Finite T] {p : ℕ} (hp : p.P
     exact hαβ (heq ▸ Subgroup.mem_zpowers α)
 
 end CFSG.RankThree.PartOne.Sec66T
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.Sec6
+open CFSG.RankThree.PartOne
+open CFSG.RankThree.PartOne.Sec66T
+open CFSG.Open (StatedLieAdmissible StatedSL StatedSU StatedProj StatedScalars)
+
+public theorem lieModel_centerQuotient_of_equiv_SL {G : Type} [Group G] {m : ℕ} {E : Type} [Field E]
+    [Finite E] {p f : ℕ} (hadm : StatedLieAdmissible .PSL m p f) (hE : Nat.card E = p ^ f)
+    (e : G ≃* Matrix.SpecialLinearGroup (Fin m) E) :
+    CFSG.Blueprint.LieModel (G ⧸ Subgroup.center G) .PSL m p f := by
+  refine (lieModel_classical_iff (by decide)).mpr ⟨hadm, E, inferInstance, inferInstance, hE, ?_⟩
+  exact ⟨(QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).trans
+    (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj m E)⟩
+
+end CFSG.HardMathSupport.Dickson.Sec6

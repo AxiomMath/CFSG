@@ -23,7 +23,7 @@ private theorem ggWTB1_recipeOmegaPlus_evenWeylTypeW
       Q R I F ∧ ∃ r, GGTorusLift p r R ∧ GGTorusWeylTypeW p r R I := by
   obtain ⟨K, _, _, hK, hQ'⟩ := hQ
   have := charP_two_of_card hK
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpn
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpn
   obtain ⟨hZ, hcp⟩ := OrthNs.center_data_omegaPlus (K := K) hp hp2 (by omega : 3 ≤ l)
   exact ⟨K, inferInstance, inferInstance, hK, hQ', 0,
     TypeA.ggTorusLift_zero (ggKGOrth_two_dvd_card_plus hl),
@@ -39,7 +39,7 @@ private theorem ggWTB1_recipeOmegaPlus_signedWeylTypeW
       Q R I F ∧ ∃ r, GGTorusLift p r R ∧ GGTorusWeylTypeW p r R I := by
   obtain ⟨K, _, _, hK, hQ'⟩ := hQ
   have := charP_two_of_card hK
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpn
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpn
   obtain ⟨hZ, hcp⟩ := OrthNs.center_data_omegaPlus (K := K) hp hp2 (by omega : 3 ≤ l)
   exact ⟨K, inferInstance, inferInstance, hK, hQ', 0,
     TypeA.ggTorusLift_zero (ggKGOrth_two_dvd_card_plus (by omega)),
@@ -54,7 +54,7 @@ private theorem ggWTB1_recipeOmegaMinus_evenWeylTypeW
       Q R I F ∧ ∃ r, GGTorusLift p r R ∧ GGTorusWeylTypeW p r R I := by
   obtain ⟨K, _, _, hK, b, c, hbc, hQ'⟩ := hQ
   have := charP_two_of_card hK
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpn
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpn
   obtain ⟨hZ, hcp⟩ := OrthExc.center_data_omegaMinus (K := K) hp hp2 (by omega : 3 ≤ m) hbc
   exact ⟨K, inferInstance, inferInstance, hK, b, c, hbc, hQ', 0,
     TypeA.ggTorusLift_zero (ggKGOrth_two_dvd_card_minus (by omega) b c hbc),
@@ -73,7 +73,7 @@ private theorem ggWTB1_recipeOmegaMinus_signedWeylTypeW
   have hp2 : p ≠ 2 := by
     rcases hpn with h | ⟨-, h⟩
     · exact ne_two_of_dvd_two_pow_sub_one hn h
-    · exact TableBU.ne_two_of_dvd_two_pow_add_one hn h
+    · exact ne_two_of_dvd_two_pow_add_one hn h
   obtain ⟨hZ, hcp⟩ := OrthExc.center_data_omegaMinus (K := K) hp hp2 hm hbc
   refine ⟨K, inferInstance, inferInstance, hK, b, c, hbc, hQ', 0,
     TypeA.ggTorusLift_zero (ggKGOrth_two_dvd_card_minus hm b c hbc),

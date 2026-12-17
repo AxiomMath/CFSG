@@ -24,11 +24,4 @@ theorem hdRo7SUKCoordAux_torusLower
   rw [← Nat.card_congr e.toEquiv]
   exact hdRo7SUKCoordAux_sumZeroCard (hdRo7SUKCoordAux_rowRank hrow) p hp (by omega)
 
-theorem hdRo7SUKCoordAux_rankUpper {G : Type} [Group G] [Finite G] {p : ℕ}
-    {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
-    (hH : GGResHyp p B Bs x L D J y K) (hRig : GGLabelRigidInput)
-    (hrow : GGResRowAt ggRowSUCorank2 p J K) :
-    Nat.card ↥Bs ≤ p ^ (hdRo7SUKCoordAux_rowRank hrow) :=
-  hdRo7SUKCoordAux_rankUpper_viaJ hH hRig hrow
-
 end CFSG.StandardType.HdRo7SU

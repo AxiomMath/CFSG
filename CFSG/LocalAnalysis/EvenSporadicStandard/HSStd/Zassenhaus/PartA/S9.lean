@@ -19,7 +19,7 @@ theorem e4_numbers {G : Type} [Group G] [Finite G] {u : G} (hu2 : u * u = 1) (hu
     (e : QuotT u ≃* NativeSporadic.HS) :
     Nat.card ↥(Cen u) = 88704000 ∧ {g : G | g ∈ Cen u ∧ orderOf g = 2}.ncard ≤ 42351 := by
   have hQ : IsSporadic (QuotT u) .HS := ⟨e⟩
-  have hQcard : Nat.card (QuotT u) = 44352000 := card_eq_of_isSporadic_hs hQ
+  have hQcard : Nat.card (QuotT u) = 44352000 := Outer.card_of_hs hQ
   have hw2 : wOf u * wOf u = 1 := Subtype.ext hu2
   have hw1 : wOf u ≠ 1 := fun h => hu1 (congrArg Subtype.val h)
   have hwo : orderOf (wOf u) = 2 := orderOf_eq_two_of_sq hw2 hw1

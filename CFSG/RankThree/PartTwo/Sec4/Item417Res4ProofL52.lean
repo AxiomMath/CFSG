@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item417Res3ProofSmallTwo
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherLinTwo
 import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofTools
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 

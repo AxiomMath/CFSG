@@ -68,7 +68,7 @@ theorem orbitX_pair (a : (tauDatum L ℓ f hf).orbitField ({Pi.single 2 1, Pi.si
     show List.range 2 = [0, 1] from rfl, List.map_cons, List.map_cons, List.map_nil,
     List.prod_cons, List.prod_cons, List.prod_nil, mul_one,
     (tauDatum L ℓ f hf).orbitFactor_uSL, (tauDatum L ℓ f hf).orbitFactor_uSL, hv0, hv1,
-    rootSL2_single', rootSL2_single', simpleRootSL2_uSL, simpleRootSL2_uSL, pow_zero, pow_one,
+    KD4T.rootSL2_single_apply', KD4T.rootSL2_single_apply', simpleRootSL2_uSL, simpleRootSL2_uSL, pow_zero, pow_one,
     pow_one]
   rfl
 
@@ -83,7 +83,7 @@ theorem orbitY_pair (a : (tauDatum L ℓ f hf).orbitField ({Pi.single 2 1, Pi.si
     show List.range 2 = [0, 1] from rfl, List.map_cons, List.map_cons, List.map_nil,
     List.prod_cons, List.prod_cons, List.prod_nil, mul_one,
     (tauDatum L ℓ f hf).orbitFactor_vSL, (tauDatum L ℓ f hf).orbitFactor_vSL, hv0, hv1,
-    rootSL2_single', rootSL2_single', simpleRootSL2_vSL, simpleRootSL2_vSL, pow_zero, pow_one,
+    KD4T.rootSL2_single_apply', KD4T.rootSL2_single_apply', simpleRootSL2_vSL, simpleRootSL2_vSL, pow_zero, pow_one,
     pow_one]
   rfl
 
@@ -108,7 +108,7 @@ theorem commute_of_three_le (hq : 3 ≤ ℓ ^ f) {X : Module.End L (RootModule T
   have hXm : ∀ {O : Set (Fin Tag.E6.rank → ℤ)} (hO : O ∈ D.orbits) (a : D.orbitField O),
       Commute X ((D.orbitX O a : ModGL Tag.E6 L) : Module.End L (RootModule Tag.E6 L)) ∧
         Commute X ((D.orbitY O a : ModGL Tag.E6 L) : Module.End L (RootModule Tag.E6 L)) :=
-    fun hO a => ⟨hX _ (orbitX_mem_orbitGroup D hO a), hX _ (orbitY_mem_orbitGroup D hO a)⟩
+    fun hO a => ⟨hX _ (HardMathSupport.Dickson.Sec6.Up34Chev2.orbitX_mem_orbitGroup' D hO a), hX _ (HardMathSupport.Dickson.Sec6.Up34Chev2.orbitY_mem_orbitGroup' D hO a)⟩
   have hsingle : ∀ {i : Fin Tag.E6.rank},
       ({Pi.single i 1} : Set (Fin Tag.E6.rank → ℤ)) ∈ D.orbits →
       Commute X (xOp Tag.E6 L i c) ∧ Commute X (yOp Tag.E6 L i c) := by

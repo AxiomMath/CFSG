@@ -128,15 +128,6 @@ theorem A_transv (α β : F) (v x : Fin 2 ⊕ Fin 2 → F) :
     map_smul, smul_eq_mul]
   match_scalars <;> field_simp <;> ring
 
-omit h in
-theorem symp_of_forall {G : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F}
-    (hG : ∀ x y, ωJ F (G *ᵥ x) (G *ᵥ y) = ωJ F x y) : Gᵀ * formJ 2 F * G = formJ 2 F := by
-  refine Matrix.toBilin'.injective ?_
-  rw [← Matrix.toBilin'_comp]
-  refine LinearMap.ext fun x => LinearMap.ext fun y => ?_
-  simp only [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply]
-  exact hG x y
-
 theorem exists_transvection (α β : F) (v : Fin 2 ⊕ Fin 2 → F) :
     ∃ G : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F, Gᵀ * formJ 2 F * G = formJ 2 F ∧
       A * G = G * A ∧ ∀ y, G *ᵥ y = y + transvVec A d α β v y := by
@@ -152,7 +143,7 @@ theorem exists_transvection (α β : F) (v : Fin 2 ⊕ Fin 2 → F) :
     rw [LinearMap.toMatrix'_mulVec]
     simp [hN]
   refine ⟨G, ?_, ?_, hG⟩
-  · apply symp_of_forall
+  · apply symplectic_of_ωJ_mulVec
     intro x y
     rw [hG, hG]
     exact h.ωJ_transv α β v x y
@@ -336,17 +327,6 @@ theorem eq_one_or_neg_one {f : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F}
 
 end TypeIIData
 
-theorem mem_fixOf_conjSp_of_comm {F : Type} [Field F] (A : gsp 2 F) {Z : StatedSp 2 F}
-    (h : ((A : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) *
-        ((Z : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) =
-      ((Z : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) *
-        ((A : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F)) :
-    Z ∈ fixOf (conjSp 2 F A) := by
-  show conjSp 2 F A Z = Z
-  apply sp_ext
-  rw [coe_conjSp, Units.val_mul, Units.val_mul, h, Matrix.mul_assoc, Units.mul_inv,
-    Matrix.mul_one]
-
 theorem typeII_centralizer_scalar {F : Type} [Field F] [Finite F] (hodd : ringChar F ≠ 2)
     (A : gsp 2 F) (d : Fˣ)
     (hAA : ((A : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) *
@@ -363,7 +343,7 @@ theorem typeII_centralizer_scalar {F : Type} [Field F] [Finite F] (hodd : ringCh
   intro α β v y
   obtain ⟨G, hGs, hGA, hGy⟩ := hdata.exists_transvection α β v
   have hg : toSp G hGs ∈ fixOf (conjSp 2 F A) :=
-    mem_fixOf_conjSp_of_comm A (by rw [coe_toSp]; exact hGA)
+    GSThmB.ConfP.mem_fixOf_of_comm A (by rw [coe_toSp]; exact hGA)
   have hxg := hx (toSp G hGs) hg
   have hmat : ((x : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) * G =
       G * ((x : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.FOC.ComponentFact
 public import CFSG.RankThree.PartOne.S11d.LieCentralizerBlock
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,18 +13,6 @@ open Subgroup CFSG
 section Lift
 
 variable {S : Type} [Group S] (Zc : Subgroup S) [Zc.Normal]
-
-omit [Zc.Normal] in
-theorem eq_one_of_pow_eq_one_of_not_dvd_card {p : ℕ} (hp : p.Prime) (hZ : ¬ p ∣ Nat.card Zc)
-    {z : S} (hz : z ∈ Zc) (hzp : z ^ p = 1) : z = 1 := by
-  have hzs : ((⟨z, hz⟩ : Zc)) ^ p = 1 := Subtype.ext hzp
-  have hdvd : orderOf (⟨z, hz⟩ : Zc) ∣ p := orderOf_dvd_of_pow_eq_one hzs
-  rcases (Nat.dvd_prime hp).mp hdvd with h1 | h1
-  · exact congrArg Subtype.val (orderOf_eq_one_iff.mp h1)
-  · exfalso
-    apply hZ
-    rw [← h1]
-    exact orderOf_dvd_natCard _
 
 theorem commute_of_mk_commute {p : ℕ} (hp : p.Prime) (hZ : ¬ p ∣ Nat.card Zc)
     (hZc : Zc ≤ Subgroup.center S) {A B : S} (hAp : A ^ p = 1)
@@ -42,7 +31,7 @@ theorem commute_of_mk_commute {p : ℕ} (hp : p.Prime) (hZ : ¬ p ∣ Nat.card Z
   have h2 : (z * A) ^ p = 1 := by
     rw [← hBA, conj_pow, hAp]
     simp
-  have hz1 : z = 1 := eq_one_of_pow_eq_one_of_not_dvd_card Zc hp hZ hzs (h1.symm.trans h2)
+  have hz1 : z = 1 := leviBlock_eq_one_of_mem_center Zc hp hZ hzs (h1.symm.trans h2)
   rw [hz1, one_mul] at hBA
   exact (mul_inv_eq_iff_eq_mul.mp hBA).symm
 

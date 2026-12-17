@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcTorusUntw
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -45,17 +47,6 @@ theorem negOne_sq (r : ℕ) : (-1 : Matrix (Fin r) (Fin r) ℤ) ^ 2 = 1 := by
   rw [sq, neg_mul_neg, one_mul]
 
 end Matrix
-
-private theorem exists_char_dvd (K : Type) [Field K] [Finite K] (L : Type) [Field L] [Algebra K L] :
-    ∃ ℓ : ℕ, ℓ.Prime ∧ CharP L ℓ ∧ ℓ ∣ Nat.card K := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨f, hℓ, hf⟩ := FiniteField.card K (ringChar K)
-  have : Fact (ringChar K).Prime := ⟨hℓ⟩
-  have hq : Nat.card K = ringChar K ^ (f : ℕ) := by rw [Nat.card_eq_fintype_card]; exact hf
-  have : CharP K (ringChar K) := ringChar.charP K
-  refine ⟨ringChar K, hℓ, charP_of_injective_algebraMap (algebraMap K L).injective _, ?_⟩
-  rw [hq]
-  exact dvd_pow_self _ f.ne_zero
 
 section V3
 
@@ -125,7 +116,7 @@ theorem isMulCommutative_twistedTorusOf :
     IsMulCommutative (twistedTorusOf (canonicalRep (coxeterSystem τ) L w0)
       (Units.map (entrywiseHom Fr))) := by
   rw [twistedTorusOf_negOne_eq Fr w0 hw0]
-  exact isMulCommutative_map _ inferInstance
+  exact isMulCommutative_map_of_hom _ inferInstance
 
 end Torus
 
@@ -140,7 +131,7 @@ theorem card_twistedTorusOf_negOne (hFr : ∀ c, Fr c = c ^ Nat.card K) :
     Nat.card (twistedTorusOf (canonicalRep (coxeterSystem τ) L w0)
       (Units.map (entrywiseHom Fr))) = (Nat.card K + 1) ^ τ.rank := by
   have : IsAlgClosed L := IsAlgClosure.isAlgClosed K
-  obtain ⟨ℓ, hℓ, hcharL, hℓq⟩ := exists_char_dvd K L
+  obtain ⟨ℓ, hℓ, hcharL, hℓq⟩ := exists_char_dvd_card K L
   have hdet := natAbs_det_negOne_sub τ.rank (Nat.card K)
   have hBne : ((-1 : Matrix (Fin τ.rank) (Fin τ.rank) ℤ) -
       (Nat.card K : ℤ) • (1 : Matrix (Fin τ.rank) (Fin τ.rank) ℤ)).det ≠ 0 := fun h => by
@@ -168,7 +159,7 @@ theorem card_V3_negOne (hFr : ∀ c, Fr c = c ^ Nat.card K) (h3 : 3 ∣ Nat.card
         (Units.map (entrywiseHom Fr))) hcomm 3 := by
     unfold V3
     simp only [hcomm, ↓reduceDIte]
-  obtain ⟨ℓ, hℓ, hcharL, hℓq⟩ := exists_char_dvd K L
+  obtain ⟨ℓ, hℓ, hcharL, hℓq⟩ := exists_char_dvd_card K L
   have hpq : ¬ 3 ∣ Nat.card K := fun h => by
     have : 3 ∣ 1 := (Nat.dvd_add_right h).1 h3
     omega

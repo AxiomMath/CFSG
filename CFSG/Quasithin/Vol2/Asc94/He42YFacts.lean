@@ -13,10 +13,6 @@ variable {G : Type} [Group G] [Finite G]
 private theorem he42yf_gl2_symm : ∀ h : GL2, h ^ 3 = 1 → Matrix.transpose h.val = h.val := by
   decide +kernel
 
-private theorem he42yf_gl2_left_fpf :
-    ∀ g : GL2, g ^ 3 = 1 → g ≠ 1 → ∀ M : M2, g.val * M = M → M = 0 := by
-  decide +kernel
-
 private theorem he42yf_gl2_right_fpf :
     ∀ g : GL2, g ^ 3 = 1 → g ≠ 1 → ∀ M : M2, M * g.val = M → M = 0 := by
   decide +kernel
@@ -61,15 +57,6 @@ private theorem he42yf_cent_iff (H : Set G) {n : G} (hH : ∀ b, b ∈ H ↔ n *
 namespace HeSetup
 
 variable (S : HeSetup G)
-
-private theorem he42yf_rhoG_inv {n : G} (hn : n ∈ S.N) : S.rhoG n⁻¹ = (S.rhoG n)⁻¹ := by
-  have e : (⟨n⁻¹, S.N.inv_mem hn⟩ : ↥S.N) = (⟨n, hn⟩ : ↥S.N)⁻¹ := rfl
-  rw [S.rhoG_of_mem (S.N.inv_mem hn), S.rhoG_of_mem hn, e, map_inv]
-
-private theorem he42yf_rhoG_mul {n n' : G} (hn : n ∈ S.N) (hn' : n' ∈ S.N) :
-    S.rhoG (n * n') = S.rhoG n * S.rhoG n' := by
-  have e : (⟨n * n', S.N.mul_mem hn hn'⟩ : ↥S.N) = (⟨n, hn⟩ : ↥S.N) * ⟨n', hn'⟩ := rfl
-  rw [S.rhoG_of_mem (S.N.mul_mem hn hn'), S.rhoG_of_mem hn, S.rhoG_of_mem hn', e, map_mul]
 
 private theorem he42yf_m_conj {n : G} (hn : n ∈ S.N) {x : G} (hx : x ∈ S.A ⊓ S.A') :
     S.m (n * x * n⁻¹) = ((S.rhoG n).1 : M2) * S.m x * ((S.rhoG n).2 : M2)ᵀ := by
@@ -222,7 +209,7 @@ theorem HeSetup.stepYfpf (S : HeSetup G) (_hB : S.BaseFacts) {y₁ y₂ : G} (hY
       have h := S.he42yf_m_conj hY.mem₁ haZ
       rw [hcomm', hr₁, hr₁', Units.val_one, Matrix.transpose_one, mul_one] at h
       exact h.symm
-    have hma : S.m a = 0 := he42yf_gl2_left_fpf S.g hg3 hg1 _ hm
+    have hma : S.m a = 0 := he42v_fix S.g hg3 hg1 _ hm
     exact S.hD.hT.minj a haZ 1 (Subgroup.one_mem _) (by rw [hma, S.hD.hT.m_one])
   · intro a ha hcomm
     have hcomm' : y₂ * a * y₂⁻¹ = a := by

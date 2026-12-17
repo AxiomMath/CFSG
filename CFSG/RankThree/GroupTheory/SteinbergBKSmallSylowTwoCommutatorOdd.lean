@@ -6,6 +6,7 @@ import CFSG.Assembly.OrderReductions.InvariantSylow
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
 public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Core
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -60,7 +61,7 @@ theorem solvable_large_prime_small_sylow_two_commutator_odd {p : ℕ} (hp : p.Pr
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set α := MulDistribMulAction.toMulAut A S with hα
   obtain ⟨T₀, hT₀⟩ :=
-    CFSG.OrderReductions.InvariantSylow.exists_invariant_sylow_of_coprime p 2 hA hpS α
+    exists_invariant p 2 hA hpS α
   have hT₀inv : ∀ a : A, ∀ x ∈ (T₀ : Subgroup S), a • x ∈ (T₀ : Subgroup S) := fun a x hx => by
     rw [← hT₀ a]
     exact ⟨x, hx, rfl⟩

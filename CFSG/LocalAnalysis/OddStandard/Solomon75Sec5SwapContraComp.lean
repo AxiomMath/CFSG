@@ -52,7 +52,7 @@ theorem swap_contra_comp {C P : Subgroup X} {t : X} (ht2 : t * t = 1) (hP : IsPC
     rw [Subgroup.subgroupOf_inj, inf_of_le_left hP'C, inf_of_le_left hPC] at h1
     exact h1
   have hcomm₁₂ : ∀ a ∈ K₁, ∀ b ∈ K₂, Commute a b := fun a ha b hb =>
-    commute_of_ne hK₁c hK₂c hK₁₂ ha hb
+    RankThree.PartTwo.Sec16.Comp167.commute_of_isComponent hK₁c hK₂c hK₁₂ ha hb
   have hZ₁ : IsPGroup 2 ↥(center ↥K₁) := hZ
   have hZ₂ : IsPGroup 2 ↥(center ↥K₂) := hZ'
   have hKE₁ : (P.subgroupOf C).map π = K₁ := rfl

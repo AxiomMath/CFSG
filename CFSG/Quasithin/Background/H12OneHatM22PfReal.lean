@@ -138,11 +138,11 @@ theorem realGL_injective : Function.Injective realGL := by
   have hM : realM (g : Matrix (Fin 6) (Fin 6) FieldFour) =
       realM (h : Matrix (Fin 6) (Fin 6) FieldFour) := congrArg Units.val hgh
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro v
   apply realV_injective
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, realV_mulVec, realV_mulVec, hM]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, realV_mulVec, realV_mulVec, hM]
 
 theorem realM_gens : colsN (realM hatM22N1) = H12Cert.gG.getD 0 [] ∧
     colsN (realM hatM22N2) = H12Cert.gG.getD 1 [] := by

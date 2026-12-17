@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsFixed
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Balance
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCoverBase
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsParabolic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 @[expose] public section
 
@@ -79,7 +80,7 @@ theorem mem_withKernel_of_realization {J : Subgroup G} (hJ : ⁅J, J⁆ = J) {x 
     group
   have hx : x = x * j₀ * (j₀ : G)⁻¹ := by group
   rw [hx]
-  exact mul_mem (mem_sup_right hg) (mem_sup_left (inv_mem j₀.2))
+  exact mul_mem (Subgroup.mem_sup_right hg) (Subgroup.mem_sup_left (inv_mem j₀.2))
 
 theorem card_centralizer_of_realization [Finite G] {J : Subgroup G} {x : G}
     (hxN : x ∈ normalizer (J : Set G)) {q : Jhat J →* Equiv.Perm (Fin 42)} (hqS : ∀ e, q e ∈ S)

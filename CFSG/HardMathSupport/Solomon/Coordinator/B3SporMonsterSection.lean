@@ -19,6 +19,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporFiveCo3
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporRestRu
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporRestON
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporRestJ4
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -33,7 +34,7 @@ open CFSG.Open CFSG.HardMathSupport.Timmesfeld.Coordinator CFSG.HardMathSupport.
 theorem b3SporPair_monsterSection_of (hB7 : B3SporPair .B 7) :
     ∀ p : ℕ, p.Prime → ∀ name ∈ ({.He, .HN, .Th, .Fi22, .Fi23, .Fi24Prime, .B, .M} :
       Finset TauCeti.SporadicName), (p ≠ 2 ∨ name = .He) → B3SporPair name p := by
-  have hbr : SporadicBridges := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  have hbr : SporadicBridges := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hOut : SporadicOuterLeTwo :=
     CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
   intro p hp name hname hp2
@@ -79,7 +80,7 @@ theorem b3SporPair_monsterSection_of (hB7 : B3SporPair .B 7) :
 theorem b3SporRestPairs_of (hB7 : B3SporPair .B 7) :
     ∀ (name : TauCeti.SporadicName) (p : ℕ), B3SporRestPair name p → p ≠ 3 →
       B3SporPair name p := by
-  have hbr : SporadicBridges := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  have hbr : SporadicBridges := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hOut : SporadicOuterLeTwo :=
     CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
   intro name p h hp3

@@ -8,6 +8,7 @@ import CFSG.GroupTheory.ConjTransport
 import CFSG.GroupTheory.SubgroupConjBasic
 import CFSG.GroupTheory.IsCyclicOfLeOfPRankLeOne
 import CFSG.GroupTheory.PGroup.CardCoprime
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -23,7 +24,7 @@ variable {c : Ctx82E3 D}
 
 private theorem exists_fiveCycle_compl {s : Finset (Fin 10)} (hs : s.card = 3) :
     ∃ σ : Equiv.Perm (Fin 10), σ ∈ alternatingGroup (Fin 10) ∧ orderOf σ = 5 ∧
-      Disjoint σ.support s := by
+      Disjoint σ.supportFinset s := by
   classical
   have hcard : 5 ≤ sᶜ.card := by
     rw [Finset.card_compl, hs, Fintype.card_fin]
@@ -33,15 +34,15 @@ private theorem exists_fiveCycle_compl {s : Finset (Fin 10)} (hs : s.card = 3) :
   have htnt : (t : Set (Fin 10)).Nontrivial :=
     Finset.nontrivial_coe.mpr
       (Finset.one_lt_card_iff_nontrivial.mp (by rw [ht_card]; norm_num))
-  have hσsupp : σ.support = t := by
+  have hσsupp : σ.supportFinset = t := by
     refine le_antisymm hσsupp_le ?_
     intro x hx
-    exact Equiv.Perm.mem_support.mpr (hσcycleOn.apply_ne htnt hx)
+    exact Equiv.Perm.mem_supportFinset_iff.mpr (hσcycleOn.apply_ne htnt hx)
   have hσcycle : σ.IsCycle := by
     rw [Equiv.Perm.isCycle_iff_exists_isCycleOn]
     refine ⟨(t : Set (Fin 10)), htnt, hσcycleOn, fun x hx => ?_⟩
     rw [← hσsupp]
-    exact Equiv.Perm.mem_support.mpr hx
+    exact Equiv.Perm.mem_supportFinset_iff.mpr hx
   have horder : orderOf σ = 5 := by
     rw [hσcycle.orderOf, hσsupp, ht_card]
   have hsign : Equiv.Perm.sign σ = 1 := by
@@ -119,7 +120,7 @@ private theorem map_inf_centralizer_L_eq (F : A10Frame c) {b : G} (hbA : b ∈ F
     exact Subgroup.zpowers_le.mpr hbL hx
   have hmap := CoprimeImage.map_inf_centralizer_of_coprime_ker
     (p := 3) Nat.prime_three F.phiA F.coprime_card_ker_phiA hBM3 hBM_le
-  simpa [CFSG.GroupTheory.zpowers_coe_subgroupOf (⟨b, hbM⟩ : ↥D.M), MonoidHom.map_zpowers,
+  simpa [theorem_3_10_zpowers_subgroupOf_eq (⟨b, hbM⟩ : ↥D.M), MonoidHom.map_zpowers,
     F.map_L_phiA] using hmap
 
 private theorem five_dvd_card_inf_centralizer_map (F : A10Frame c) {b : G}
@@ -130,7 +131,7 @@ private theorem five_dvd_card_inf_centralizer_map (F : A10Frame c) {b : G}
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hbL : b ∈ c.L := F.P_le_L (F.A_le hbA)
   have hbM : b ∈ D.M := F.A_le_M hbA
-  have hs : (F.phiA ⟨b, hbM⟩).support.card = 3 := by
+  have hs : (F.phiA ⟨b, hbM⟩).supportFinset.card = 3 := by
     rw [← F.deg_zpowers_eq hbL, hbdeg]
   obtain ⟨σ, hσA, hσord, hσdisj⟩ := exists_fiveCycle_compl hs
   let X : Subgroup ↥D.M := c.L.subgroupOf D.M ⊓
@@ -142,7 +143,7 @@ private theorem five_dvd_card_inf_centralizer_map (F : A10Frame c) {b : G}
   have hσcent : σ ∈ Subgroup.centralizer
       (Subgroup.zpowers (F.phiA ⟨b, hbM⟩) : Set (Equiv.Perm (Fin 10))) := by
     have hσcomm : Commute σ (F.phiA ⟨b, hbM⟩) :=
-      (Equiv.Perm.disjoint_iff_disjoint_support.mpr hσdisj).commute
+      (Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr hσdisj).commute
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
     exact Subgroup.mem_centralizer_singleton_iff.mpr hσcomm.eq
   have hσmap : σ ∈ X.map F.phiA := by

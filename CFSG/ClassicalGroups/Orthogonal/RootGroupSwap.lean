@@ -5,6 +5,8 @@ public import CFSG.ClassicalGroups.Orthogonal.RootGroupFixed
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupPair
 public import Mathlib.RingTheory.SimpleRing.Principal
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -56,7 +58,7 @@ theorem eichlerG_pair_app_left [CharP K 2] {e f w : V} {t : K} (he : Q e = 0) (h
   have hee : polar Q e e = 0 := polar_self_eq_zero he
   have hwe : polar Q w e = 0 := by rw [polar_comm, hew]
   have hfe : polar Q f e = t := by rw [polar_comm, ht]
-  have hww : polar Q w w = 0 := by rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
+  have hww : polar Q w w = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, CharTwo.two_eq_zero, zero_mul]
   have hff : polar Q f f = 0 := polar_self_eq_zero hf
   rw [Gom.app_mul, eichlerG_app hf hfw e, eichlerG_app he hew₀]
   simp only [polar_add_left, polar_sub_left, polar_smul_left_eq, polar_smul_right_eq, hee, hwe, hfe, ht, hew, hfw, hww, mul_zero, zero_add, add_zero,
@@ -76,7 +78,7 @@ theorem eichlerG_pair_app_param [CharP K 2] {e f w : V} {t : K} (he : Q e = 0) (
   have hew₀ : polar Q e ((Q w * t)⁻¹ • w) = 0 := by rw [polar_smul_right_eq, hew, mul_zero]
   have hwe : polar Q w e = 0 := by rw [polar_comm, hew]
   have hwf : polar Q w f = 0 := by rw [polar_comm, hfw]
-  have hww : polar Q w w = 0 := by rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
+  have hww : polar Q w w = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, CharTwo.two_eq_zero, zero_mul]
   rw [Gom.app_mul, eichlerG_app hf hfw, eichlerG_app he hew₀]
   simp only [polar_smul_left_eq, polar_smul_right_eq, hwe, hwf, hww, mul_zero, add_zero, zero_smul, sub_zero]
 
@@ -290,7 +292,7 @@ theorem stroth_2_1_iii_omega (hQ : (polarBilin Q).Nondegenerate) (hK : 2 < Nat.c
   have hgu : polar Q (g.app u) u ≠ 0 := by rwa [polar_comm]
   have hconj := image_conj_Lom g u
   have hLL : Lom Q u ⊔ Lom Q (g.app u) = ⊤ :=
-    sup_subgroupOf_eq_top (rootGroup_le_elementaryGroup Q u)
+    sup_subgroupOf_eq_top_of_sup_eq (rootGroup_le_elementaryGroup Q u)
       (rootGroup_le_elementaryGroup Q (g.app u))
       (rootGroup_sup_eq_elementaryGroup hQ hu hu' hug)
   exact invariant_of_two_sided hLL (Lom_le_invSub h2 hK hQ rfl hu hug hdec hU hUN)

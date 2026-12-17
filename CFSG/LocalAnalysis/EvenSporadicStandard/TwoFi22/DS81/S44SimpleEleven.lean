@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.S44SimpleAct
 public import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -20,7 +22,7 @@ theorem simple_no_index_eleven {M V : Type*} [Group M] [Mul V] [MulAction M V]
     rw [hW, hM] at h
     omega
   have hS : Nat.card (stabilizer M x) * 22 = 443520 := by
-    have h := simple_card_stabilizer_mul_ncard_orbit (G := M) x
+    have h := card_stab_mul_ncard (G := M) x
     rwa [hA22, hM] at h
   have hSW : stabilizer M x ≤ W := by
     have hdvd : (W ⊔ stabilizer M x).index ∣ 11 := by
@@ -40,7 +42,7 @@ theorem simple_no_index_eleven {M V : Type*} [Group M] [Mul V] [MulAction M V]
         refine Set.Subset.antisymm (fun z hz => ?_) hsub
         obtain ⟨w, hw⟩ := hz
         exact ⟨(w : M), hw⟩
-      have h22 := simple_card_stabilizer_mul_ncard_orbit (G := W) x
+      have h22 := card_stab_mul_ncard (G := W) x
       rw [heq, hA22, hWcard] at h22
       omega
     · have h := Subgroup.relIndex_mul_index (le_sup_left : W ≤ W ⊔ stabilizer M x)
@@ -52,7 +54,7 @@ theorem simple_no_index_eleven {M V : Type*} [Group M] [Mul V] [MulAction M V]
     rw [← stabilizer_subgroupOf]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSW).toEquiv
   have hW2 : (orbit W x).ncard = 2 := by
-    have h := simple_card_stabilizer_mul_ncard_orbit (G := W) x
+    have h := card_stab_mul_ncard (G := W) x
     rw [hStabW, hWcard] at h
     have h20160 : Nat.card (stabilizer M x) = 20160 := by omega
     rw [h20160] at h
@@ -89,7 +91,7 @@ theorem simple_no_index_eleven {M V : Type*} [Group M] [Mul V] [MulAction M V]
     intro s hs
     rw [mem_stabilizer_iff, hmul, mem_stabilizer_iff.mp hs, hfix s hs]
   have horb : orbit M (x * b) = orbit M y := orbit_eq_iff.mpr hp
-  have hcard := simple_card_stabilizer_mul_ncard_orbit (G := M) (x * b)
+  have hcard := card_stab_mul_ncard (G := M) (x * b)
   rw [horb, hB231, hM] at hcard
   have hle : Nat.card (stabilizer M x) ≤ Nat.card (stabilizer M (x * b)) :=
     Nat.le_of_dvd (by omega) (Subgroup.card_dvd_of_le hstab)

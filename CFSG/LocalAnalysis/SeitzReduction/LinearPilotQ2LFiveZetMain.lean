@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveZetAut
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveCoCent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -324,7 +326,7 @@ theorem lFiveGraphXCentralInput_of_leviInput (hX : LFiveGraphLeviInput) :
   have hXZ : seitzLeviX W₁ (W₁.map (MulAut.conj d).toMonoidHom) ≤
       centralizer ((W₁ ⊓ W₁.map (MulAut.conj d).toMonoidHom : Subgroup G) : Set G) :=
     le_centralizer_of_perfect_of_card_le_four (CFSG.Quasithin.perfectCore_perfect _)
-      (le_normalizer_of_forall_conj_mem fun x hx w hw => mem_inf.2
+      (W_le_normalizer_of fun x hx w hw => mem_inf.2
         ⟨(mem_normalizer_iff.1 (seitzLeviX_le_normalizer_left _ _ hx) w).1 (mem_inf.1 hw).1,
           (mem_normalizer_iff.1 (seitzLeviX_le_normalizer_right _ _ hx) w).1 (mem_inf.1 hw).2⟩)
       hZc.le

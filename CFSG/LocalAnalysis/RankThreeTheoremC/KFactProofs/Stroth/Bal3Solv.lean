@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3Elem
 public import CFSG.LocalAnalysis.ComponentInitial.KProperPumpUpStatement
 public import CFSG.LocalAnalysis.AGLEmbedding.CatalogComponent
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -14,10 +15,6 @@ open scoped Pointwise
 section Layer
 
 variable {X : Type*} [Group X]
-
-private theorem layer_normal : (CFSG.layer X).Normal := by
-  rw [CFSG.layer_eq_componentClassification]
-  exact CFSG.ComponentClassification.Layer.normal X
 
 theorem layer_le_iff_forall_isComponentOf {H : Subgroup X} :
     CFSG.layer X ≤ H ↔ ∀ _K : Subgroup X, IsComponentOf _K ⊤ → _K ≤ H :=
@@ -44,7 +41,7 @@ theorem centralizer_layer_le_of_fittingSubgroup_eq_bot [Finite X]
 theorem centralizer_layer_eq_bot_of_fittingSubgroup_eq_bot [Finite X]
     (hF : CFSG.fittingSubgroup X = ⊥) : centralizer (CFSG.layer X : Set X) = ⊥ := by
   have hle := centralizer_layer_le_of_fittingSubgroup_eq_bot hF
-  have : (CFSG.layer X).Normal := layer_normal
+  have : (CFSG.layer X).Normal := RankThree.PartTwo.Sec21.FF79.s35_layer_normal
   have : (centralizer (CFSG.layer X : Set X)).Normal := inferInstance
   have : IsMulCommutative (centralizer (CFSG.layer X : Set X)) :=
     le_centralizer_iff_isMulCommutative.1 fun x hx =>
@@ -71,22 +68,6 @@ theorem isSolvable_outer_of_isComponentOf (hSch : SchreierFor CFSG.Assembly.InCa
   exact solvable_of_centerQuotient K
 
 end Outer
-
-theorem isSolvable_pi_of_finite_index {ι : Type*} [Finite ι] {G : ι → Type*}
-    [∀ i, Group (G i)] [∀ i, Group.IsSolvable (G i)] : Group.IsSolvable (∀ i, G i) := by
-  classical
-  have := Fintype.ofFinite ι
-  choose n hn using fun i => (inferInstance : Group.IsSolvable (G i)).solvable
-  refine ⟨⟨Finset.univ.sup n, ?_⟩⟩
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  funext i
-  have h1 : x i ∈ Subgroup.derivedSeries (G i) (Finset.univ.sup n) :=
-    Subgroup.map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom G i) _ ⟨x, hx, rfl⟩
-  have h2 := Subgroup.derivedSeries_antitone (G i) (Finset.le_sup (Finset.mem_univ i)) h1
-  rw [hn i] at h2
-  exact Subgroup.mem_bot.1 h2
 
 theorem isSolvable_quotient_of_ker_le {G A B : Type*} [Group G] [Group A] [Group B]
     [Group.IsSolvable A] [Group.IsSolvable B] (π : G →* A) (Ψ : π.ker →* B) (N : Subgroup G)
@@ -246,11 +227,11 @@ theorem isSolvable_quotient_layer_of_card_components_le
   have : ∀ K : {K : Subgroup X // IsComponentOf K ⊤}, Group.IsSolvable (Outer K.1) :=
     fun K => isSolvable_outer_of_isComponentOf hSch hcat K.2
   have : Group.IsSolvable (∀ K : {K : Subgroup X // IsComponentOf K ⊤}, Outer K.1) :=
-    isSolvable_pi_of_finite_index
+    isSolvable_pi_of_finite
   let Ψ : π.ker →* ∀ K : {K : Subgroup X // IsComponentOf K ⊤}, Outer K.1 :=
     MonoidHom.pi fun K => (QuotientGroup.mk' (inner K.1)).comp
       (K.1.normalizerMonoidHom.comp (Subgroup.inclusion (hker K.1 K.2)))
-  have : (CFSG.layer X).Normal := layer_normal
+  have : (CFSG.layer X).Normal := RankThree.PartTwo.Sec21.FF79.s35_layer_normal
   refine isSolvable_quotient_of_ker_le π Ψ (CFSG.layer X) hEker fun y hy => ?_
   refine mem_layer_of_forall_exists_inner hF fun K hK => ?_
   have h1 := (QuotientGroup.eq_one_iff _).1 (congrFun hy ⟨K, hK⟩)

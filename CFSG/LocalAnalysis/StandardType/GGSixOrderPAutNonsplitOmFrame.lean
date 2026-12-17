@@ -68,10 +68,6 @@ structure IsFrame (Q : QuadraticForm K V) (c₀ : K) (τ : Bool) {m : ℕ} (e f 
 
 variable [CharP K 2]
 
-omit [CharP K 2] in
-theorem polar_self_charTwo [CharP K 2] (v : V) : polar Q v v = 0 := by
-  rw [QuadraticMap.polar_self, two_smul, CharTwo.add_self_eq_zero]
-
 variable {c₀ : K} {τ : Bool} {m : ℕ} {e f : Fin m → V} {a b : V}
 
 omit [CharP K 2] in
@@ -142,7 +138,7 @@ theorem linearIndependent_pair_of_polar {a b : V} (hab : polar Q a b = 1) :
   have h1 := congrArg (fun v => polar Q v b) hst
   have h2 := congrArg (fun v => polar Q a v) hst
   simp only [polar_add_left, polar_add_right, polar_smul_left, polar_smul_right, smul_eq_mul,
-    polar_self_charTwo, hab, polar_zero_left, polar_zero_right] at h1 h2
+    ChoiceTwoOm.polar_self_eq_zero, hab, polar_zero_left, polar_zero_right] at h1 h2
   constructor
   · simpa using h1
   · simpa using h2
@@ -170,7 +166,7 @@ theorem exists_hyp_partner {U : Submodule K V} (hU : NondegOn (polarBilin Q) U) 
   · rw [QuadraticMap.map_add Q, QuadraticMap.map_smul, hQv, polar_smul_right, polar_comm, hvw]
     simp only [smul_eq_mul, mul_zero, add_zero, mul_one]
     exact CharTwo.add_self_eq_zero _
-  · rw [polar_add_right, polar_smul_right, polar_self_charTwo, hvw, smul_zero, add_zero]
+  · rw [polar_add_right, polar_smul_right, ChoiceTwoOm.polar_self_eq_zero, hvw, smul_zero, add_zero]
 
 @[expose] def perp2 (Q : QuadraticForm K V) (v w : V) : Submodule K V :=
   LinearMap.ker (polarBilin Q v) ⊓ LinearMap.ker (polarBilin Q w)
@@ -197,10 +193,10 @@ theorem split_plane [FiniteDimensional K V] {U : Submodule K V} (hU : NondegOn (
     intro x hx
     refine ⟨U.sub_mem hx (U.add_mem (U.smul_mem _ hv) (U.smul_mem _ hw)), mem_perp2.mpr ⟨?_, ?_⟩⟩
     · rw [polar_sub_right, polar_add_right, polar_smul_right, polar_smul_right,
-        polar_self_charTwo, hvw, polar_comm Q v x]
+        ChoiceTwoOm.polar_self_eq_zero, hvw, polar_comm Q v x]
       simp
     · rw [polar_sub_right, polar_add_right, polar_smul_right, polar_smul_right,
-        polar_self_charTwo, hwv, polar_comm Q w x]
+        ChoiceTwoOm.polar_self_eq_zero, hwv, polar_comm Q w x]
       simp
   have hsup : U ⊓ perp2 Q v w ⊔ Submodule.span K {v, w} = U := by
     refine le_antisymm (sup_le inf_le_left (Submodule.span_le.mpr ?_)) fun x hx => ?_
@@ -216,8 +212,8 @@ theorem split_plane [FiniteDimensional K V] {U : Submodule K V} (hU : NondegOn (
     refine (Submodule.eq_bot_iff _).mpr fun x hx => ?_
     obtain ⟨s, t, rfl⟩ := Submodule.mem_span_pair.mp hx.2
     obtain ⟨h1, h2⟩ := mem_perp2.mp hx.1.2
-    rw [polar_add_right, polar_smul_right, polar_smul_right, polar_self_charTwo, hvw] at h1
-    rw [polar_add_right, polar_smul_right, polar_smul_right, polar_self_charTwo, hwv] at h2
+    rw [polar_add_right, polar_smul_right, polar_smul_right, ChoiceTwoOm.polar_self_eq_zero, hvw] at h1
+    rw [polar_add_right, polar_smul_right, polar_smul_right, ChoiceTwoOm.polar_self_eq_zero, hwv] at h2
     simp only [smul_eq_mul, mul_zero, mul_one, zero_add, add_zero] at h1 h2
     rw [h1, h2, zero_smul, zero_smul, add_zero]
   refine ⟨hsup, hinf, horth, ?_, ?_⟩
@@ -351,7 +347,7 @@ theorem exists_frame_plane [Finite V] {c₀ : K} (hc₀ : c₀ ∉ (wp K).range)
     set b := b₁ + t • a with hb_def
     have hb : b ∈ U := U.add_mem hb₁ (U.smul_mem _ ha)
     have hab : polar Q a b = 1 := by
-      rw [hb_def, polar_add_right, polar_smul_right, polar_self_charTwo, hab₁, smul_zero, add_zero]
+      rw [hb_def, polar_add_right, polar_smul_right, ChoiceTwoOm.polar_self_eq_zero, hab₁, smul_zero, add_zero]
     have hQb : Q b = c₀ := by
       rw [hb_def, QuadraticMap.map_add Q, QuadraticMap.map_smul, hQa, polar_smul_right, polar_comm,
         hab₁]
@@ -506,3 +502,23 @@ end Exists
 end OrdPNsOm
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.OrthTorus
+
+public theorem charSum_top_congr {K : Type} [Field K] [CharP K 2] {V V' : Type}
+    [AddCommGroup V] [Module K V] [Fintype V] [AddCommGroup V'] [Module K V'] [Fintype V']
+    {Q : QuadraticForm K V} {Q' : QuadraticForm K V'} (e : Q.IsometryEquiv Q') :
+    OrdPNsOm.charSum Q ⊤ = OrdPNsOm.charSum Q' ⊤ := by
+  have hftV : Fintype ↥(⊤ : Submodule K V) := Fintype.ofFinite _
+  have hftV' : Fintype ↥(⊤ : Submodule K V') := Fintype.ofFinite _
+  let f : ↥(⊤ : Submodule K V) ≃ ↥(⊤ : Submodule K V') :=
+    { toFun := fun v => ⟨e v, Submodule.mem_top⟩
+      invFun := fun w => ⟨e.symm w, Submodule.mem_top⟩
+      left_inv := fun v => Subtype.ext (by simp)
+      right_inv := fun w => Subtype.ext (by simp) }
+  rw [OrdPNsOm.charSum_eq, OrdPNsOm.charSum_eq]
+  exact Fintype.sum_equiv f _ _ (fun v => congrArg OrdPNsOm.chi (e.map_app v).symm)
+
+end CFSG.StandardType.OrthTorus

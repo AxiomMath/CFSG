@@ -19,26 +19,17 @@ import CFSG.RankThree.PartTwo.Sec4.Item424ProofInner
 import CFSG.RankThree.PartTwo.KFacts.K71Lift
 import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeSylow
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasFive
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasSix
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitSylow
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
 public import CFSG.RankThree.PartTwo.Sec13.Ronan138SEnd
 public import CFSG.RankThree.PartTwo.Sec13.Ronan138SKIn
 public import CFSG.RankThree.PartTwo.Sec4.Statements417
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
 public import CFSG.Sporadic.Th.F2Spec
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
@@ -47,6 +38,15 @@ import CFSG.RankThree.PartTwo.Sec11.Item118
 import CFSG.RankThree.PartTwo.Sec11.Theorem1134
 import CFSG.RankThree.PartTwo.Sec21.Item211ProofListOf
 import CFSG.RankThree.PartTwo.Sec6.Item612
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -62,44 +62,6 @@ open scoped commutatorElement
 
 local notation "pmk" => Matrix.ProjGenLinGroup.mk
 
-theorem sup_zpowers_comm_exp {F : Type} [Field F] {s y : GL (Fin 3) F}
-    (hsy : ((s * y : GL (Fin 3) F) : GL (Fin 3) F ⧸ StatedScalars (Fin 3) F) = y * s)
-    (hs3 : s ^ 3 ∈ StatedScalars (Fin 3) F) (hy3 : y ^ 3 ∈ StatedScalars (Fin 3) F) :
-    (∀ a ∈ Subgroup.zpowers (s : GL (Fin 3) F ⧸ StatedScalars (Fin 3) F) ⊔
-        Subgroup.zpowers (y : GL (Fin 3) F ⧸ StatedScalars (Fin 3) F),
-      ∀ b ∈ Subgroup.zpowers (s : GL (Fin 3) F ⧸ StatedScalars (Fin 3) F) ⊔
-        Subgroup.zpowers (y : GL (Fin 3) F ⧸ StatedScalars (Fin 3) F), a * b = b * a) ∧
-      ∀ a ∈ Subgroup.zpowers (s : GL (Fin 3) F ⧸ StatedScalars (Fin 3) F) ⊔
-        Subgroup.zpowers (y : GL (Fin 3) F ⧸ StatedScalars (Fin 3) F), a ^ 3 = 1 := by
-  set S : GL (Fin 3) F ⧸ StatedScalars (Fin 3) F := (s : GL (Fin 3) F ⧸ StatedScalars (Fin 3) F)
-  set Y : GL (Fin 3) F ⧸ StatedScalars (Fin 3) F := (y : GL (Fin 3) F ⧸ StatedScalars (Fin 3) F)
-  have hSY : S * Y = Y * S := by
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-    exact hsy
-  have hS3 : S ^ 3 = 1 := by
-    rw [← QuotientGroup.mk_pow]
-    exact (QuotientGroup.eq_one_iff _).mpr hs3
-  have hY3 : Y ^ 3 = 1 := by
-    rw [← QuotientGroup.mk_pow]
-    exact (QuotientGroup.eq_one_iff _).mpr hy3
-  refine ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
-  · obtain ⟨i, j, rfl⟩ := Sec4.exists_zpow_mul_of_mem_sup hSY ha
-    obtain ⟨k, l, rfl⟩ := Sec4.exists_zpow_mul_of_mem_sup hSY hb
-    have c1 : Commute S Y := hSY
-    have h1 := (c1.zpow_zpow i l)
-    have h2 := (c1.zpow_zpow k j)
-    calc S ^ i * Y ^ j * (S ^ k * Y ^ l) = S ^ i * S ^ k * (Y ^ j * Y ^ l) := by
-          rw [mul_assoc, ← mul_assoc (Y ^ j), ← h2.eq, mul_assoc, mul_assoc]
-      _ = S ^ k * S ^ i * (Y ^ l * Y ^ j) := by
-          rw [← zpow_add, ← zpow_add, ← zpow_add, ← zpow_add, add_comm i k, add_comm j l]
-      _ = S ^ k * Y ^ l * (S ^ i * Y ^ j) := by
-          rw [mul_assoc, ← mul_assoc (S ^ i), h1.eq, mul_assoc, mul_assoc]
-  · obtain ⟨i, j, rfl⟩ := Sec4.exists_zpow_mul_of_mem_sup hSY ha
-    have c1 : Commute (S ^ i) (Y ^ j) := (Commute.zpow_zpow hSY i j)
-    rw [c1.mul_pow, ← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, mul_comm i,
-      mul_comm j, zpow_mul, zpow_mul, zpow_natCast, zpow_natCast, hS3, hY3, one_zpow, one_zpow,
-      one_mul]
-
 section Model
 
 variable {K : Type} [Field K] {π : Bool} {p f : ℕ}
@@ -110,10 +72,10 @@ theorem trace_eq_zero_of_type1 (hK : PiField π p f K) (hq : ModThree π (p ^ f)
   obtain ⟨τ, hτ, hτ1, z, hz, g, -, hD⟩ := h1
   obtain ⟨τ₀, hτ₀, hτ₀1⟩ := Sec4.exists_tau hK hq
   obtain ⟨c, rfl⟩ := Sec4.mem_statedScalars_of_mem_zPi hK hq hτ₀ hτ₀1 hz
-  have h := Sec4.trace_inv_conj g (x * GeneralLinearGroup.scalar (Fin 3) c)
+  have h := trace_inv_conj g (x * GeneralLinearGroup.scalar (Fin 3) c)
   rw [hD, Sec4.trace_diagTau, Sec4.trace_mul_scalar] at h
   have h0 : τ + τ ^ 2 + 1 = 0 := by
-    have := Sec4.one_add_tau_add_sq hτ hτ1
+    have := one_add_tau_add_sq hτ hτ1
     linear_combination this
   rw [h0] at h
   exact (mul_eq_zero.mp h.symm).resolve_left c.ne_zero
@@ -178,7 +140,7 @@ theorem type1_of_fused (hK : PiField π p f K) (hq : ModThree π (p ^ f))
       have hw : w = g⁻¹⁻¹ * s₁ * g⁻¹ * GeneralLinearGroup.scalar (Fin 3) l := by
         rw [hl, inv_inv]
         group
-      rw [hw, Sec4.trace_mul_scalar, Sec4.trace_inv_conj]
+      rw [hw, Sec4.trace_mul_scalar, trace_inv_conj]
       exact mul_ne_zero l.ne_zero htr2
     rcases Sec4.frame_or_heis (hK.three_ne_zero hq) hτ hτ1 E hEc hE3 (by rw [hE9]; norm_num) with
         ⟨b, hb, hd, -⟩ | ⟨y₁, y₂, -, hy₂E, ζ, hζ1, hζ⟩
@@ -267,7 +229,7 @@ theorem type1_of_lift_d {A L E F : Subgroup G} {c x y t : G}
       rw [map_one]
       exact h1
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h2
-    exact Item134SylowBarProof.eq_one_of_mem_theta_of_pow h2 (k := 1) (by simpa using hl3)
+    exact Sec11.eq_one_of_mem_theta_of_pow_eq_one h2 (e := 1) (by simpa using hl3)
   have hlift : ∀ l : L, ∃ s ∈ slPi π 3 (p ^ f) K, pmk s = ι l := fun l => by
     obtain ⟨s, hs, hse⟩ := (φ (QuotientGroup.mk' θ l)).2
     exact ⟨s, hs, hse⟩
@@ -380,7 +342,7 @@ theorem type2_of_not_mem_zpowers {A : Subgroup G} {c : G} {L E : Subgroup G}
   have hq2 := Item138Proof.two_lt_of_mulEquiv (Sec6.isQuasisimple_of_mem_thetaComponentsAt hL)
     hK hq φ
   have hc3 : c ^ 3 = 1 := h.isElemAbelian.2 c h.mem_A
-  have hZL := Sec13.center_eq_bot_of_mulEquiv φ (Sec13.center_projImage_slPi hK hq hq2)
+  have hZL := GorensteinWalter.center_eq_bot_of_mulEquiv φ (Sec13.center_projImage_slPi hK hq hq2)
   have hcL : c ∉ L := Sec13.not_mem_of_center_eq_bot h hZL
   have hdN : d ∈ Subgroup.normalizer (L : Set G) := hEN hdE
   obtain ⟨yd, hydD, hyd⟩ := hτD _ (Sec4.mem_autThetaQuot_iff.mpr ⟨d, hdN, hdE, rfl⟩)

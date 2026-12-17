@@ -8,8 +8,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySuzukiC
 public import CFSG.Quasithin.H13.NQCatSubnormalCore
 public import CFSG.LieType.Chevalley.EvenRootCommutatorF4
 public import CFSG.LieType.Ree.SmallReeModelSchreier
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.SpinOmega
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34FFDefs
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionNormalTwoFixedPointHull
@@ -22,11 +20,11 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProper
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyData
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_2
 
 public section
 
@@ -43,7 +41,7 @@ theorem citedFFL34BestOffender_of
   have := hAel
   have hA2 : ∀ a ∈ A, a ^ 2 = 1 := fun a ha => CFSG.elemPow_eq_one_of_isElementaryAbelian a ha
   have hO2L : CFSG.pCore 2 ↥L = ⊥ := by
-    have hle := CFSG.Quasithin.H13.NQCat.map_pCore_le_pCore_of_isSubnormal' (p := 2)
+    have hle := LyonsUnitaryFour.map_pCore_le_pCore_of_isSubnormal (p := 2)
       (Subgroup.Normal.isSubnormal hLn)
     rw [hO2, le_bot_iff, Subgroup.map_eq_bot_iff_of_injective _ L.subtype_injective] at hle
     exact hle

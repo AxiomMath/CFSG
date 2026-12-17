@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75L47Cyclic
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Lemma22PartSeven
+import CFSG.Shared.Open.AschbacherComponentTypeTheorem5MilestoneDefs
 
 public section
 
@@ -79,7 +80,7 @@ theorem hyp3 {K J T R : Subgroup G} (hK : TightlyEmbedded K) (hJ : TightlyEmbedd
         (rightConjugate_eq_self_iff _ y).mpr (Subgroup.le_normalizer hy)]
     exact (hJ.2 y hyJ).of_dvd_nat
       (Subgroup.card_dvd_of_le (inf_le_inf inf_le_left (Subgroup.map_mono inf_le_left)))
-  exact hyp3_bar le_rfl (core_le K) Subgroup.le_normalizer hTK hTK hT2 hT1 hTKb inf_le_right
+  exact hyp3_bar le_rfl (AS76b.Lemma22Full.core_le K) Subgroup.le_normalizer hTK hTK hT2 hT1 hTKb inf_le_right
     hTP heven htight (isSylowOf_sup hR hT2 hTK hTR hTKb) le_sup_right
     (isSylowOf_sup_inf_normalizer hK hJ hKJ hfac hT hT1 hR hTR)
     (relIndex_sup_inf_normalizer_le hK hJ hKJ hfac hT hT1 hR hTR)
@@ -137,7 +138,7 @@ theorem isDihedral_and_of_isCyclic {K J T R : Subgroup G} (hK : TightlyEmbedded 
   have h3 := hyp3 hK hJ hKJ hfac hT hT1 hR hTR
   have hWne := relativeWeakClosure_ne hR hT2 hTK hTR hW
   have hRbar : bar K (R ⊔ T) ⊓ bar K K = bar K R := by
-    rw [← bar_inf_of_core_le (core_le K), sup_inf_eq hR.le hTR hTKb]
+    rw [← bar_inf_of_core_le (AS76b.Lemma22Full.core_le K), sup_inf_eq hR.le hTR hTKb]
   obtain ⟨eT⟩ := nonempty_mulEquiv_bar hTK hT2
   have hcycb : IsCyclic (bar K T) := isCyclic_of_surjective eT.toMonoidHom eT.surjective
   have hRd : AschbacherTheorem3.IsDihedralTwoGroup (bar K R) := by

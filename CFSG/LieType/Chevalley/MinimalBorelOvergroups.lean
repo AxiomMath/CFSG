@@ -48,7 +48,7 @@ theorem borelGroup_lt_parabolicSubgroup
 theorem nonempty_of_borelGroup_lt
     {J : Set (Fin τ.rank)}
     (h : borelGroup τ K < parabolicSubgroup τ K J) : J.Nonempty := by
-  rw [Set.nonempty_iff_ne_empty]
+  rw [← Set.ne_empty_iff_nonempty]
   rintro rfl
   rw [parabolicSubgroup_empty] at h
   exact lt_irrefl _ h
@@ -122,11 +122,6 @@ theorem inversionSet_simple
   rw [one_mul, inversionSet_one, Set.image_empty, insert_empty_eq] at h
   exact h
 
-theorem rootSpan_singleton
-    (α : Fin τ.rank → ℤ) :
-    rootSpan τ K {α} = rootSubgroup τ K α := by
-  rw [rootSpan, iSup_singleton]
-
 theorem mul_weylElt_not_mem_negUnipotent
     (i : Fin τ.rank) {b : ModGL τ K}
     (hb : b ∈ borelGroup τ K) : b * weylElt τ K i 1 ∉ negUnipotent τ K := by
@@ -140,7 +135,7 @@ theorem mul_weylElt_not_mem_negUnipotent
   have hn : (weylElt τ K i 1 : Module.End K (RootModule τ K)) (Finsupp.single b₀ 1) =
       Finsupp.single b₁ 1 := by
     have h := weylElt_rootVec_neg_single (τ := τ) (R := K) i 1
-    rw [rootVec_eq_single_of_isRoot hneg, rootVec_eq_single_of_isRoot (isRoot_single τ i),
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hneg, Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single τ i),
       Units.val_one, one_pow, one_smul] at h
     exact h
   have hprec : b₁.Precedes b₀ := by
@@ -178,7 +173,7 @@ theorem parabolicSubgroup_singleton_inf_negUnipotent
       exact ⟨0, by rw [yUnit_zero, this]⟩
     ·
       obtain ⟨⟨b, u⟩, ⟨hb, hu⟩, rfl⟩ := (bijOn_bruhatCell (K := K) (simple τ i)).surjOn hvw
-      rw [inversionSet_simple, rootSpan_singleton, coe_rootSubgroup_single] at hu
+      rw [inversionSet_simple, Quasithin.SmithCurtis.Chev.rootSpan_singleton, coe_rootSubgroup_single] at hu
       obtain ⟨c, rfl⟩ := hu
       simp only [canonicalRep_simple] at hvV ⊢
       by_cases hc : c = 0

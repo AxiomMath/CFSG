@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.Native
 public import CFSG.LieType.SeitzGeneration.ExcHigh.Generic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -58,7 +59,7 @@ theorem planeCl_eq_top_of_embedded_high {r : ℕ} {F M : Type*} [Group F] [Group
   have h3 : planeCl E₃ = ⊤ := hF E₃ hE₃p hE₃c hnF
   have h4 : planeCl (E₃.map ι) = ⊤ := planeCl_eq_top_of_embedding ι hι h3 he he1 hgen
   rw [hE₃] at h4
-  exact CFSG.LieType.SeitzGeneration.ExcHigh.closure_centralizers_eq_top_of_map_conj_eq_top g E₀ h4
+  exact closure_centralizers_eq_top_of_map_conj g E₀ h4
 
 end Embedding
 

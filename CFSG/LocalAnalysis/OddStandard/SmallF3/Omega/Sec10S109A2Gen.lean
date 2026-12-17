@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.GroupTheory.Index
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,18 +12,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup
 
 variable {G : Type} [Group G]
-
-theorem sec10A2_conj_sup_le {X Y Z : Subgroup G} {c : G} (hX : ∀ x ∈ X, c * x * c⁻¹ ∈ Z)
-    (hY : ∀ y ∈ Y, c * y * c⁻¹ ∈ Z) : ∀ x ∈ X ⊔ Y, c * x * c⁻¹ ∈ Z := by
-  intro x hx
-  have hle : (X ⊔ Y).map (MulAut.conj c).toMonoidHom ≤ Z := by
-    rw [Subgroup.map_sup]
-    refine sup_le ?_ ?_
-    · rintro _ ⟨a, ha, rfl⟩
-      simpa [MulAut.conj_apply] using hX a ha
-    · rintro _ ⟨a, ha, rfl⟩
-      simpa [MulAut.conj_apply] using hY a ha
-  simpa [MulAut.conj_apply] using hle (Subgroup.mem_map_of_mem _ hx)
 
 theorem sec10A2_mem_sup_zpowers {S : Subgroup G} {g : G} (hg : g ∈ normalizer (S : Set G))
     (hg2 : g * g ∈ S) : ∀ y ∈ S ⊔ zpowers g, y ∈ S ∨ g⁻¹ * y ∈ S := by
@@ -68,54 +57,18 @@ theorem sec10A2_mem_sup_zpowers {S : Subgroup G} {g : G} (hg : g ∈ normalizer 
   intro y hy
   exact hle hy
 
-theorem sec10A2_mem_normalizer_of_map_le [Finite G] {X : Subgroup G} {c : G}
-    (hc : ∀ a ∈ X, c * a * c⁻¹ ∈ X) : c ∈ normalizer (X : Set G) := by
-  have hle : X.map (MulAut.conj c).toMonoidHom ≤ X := by
-    rintro _ ⟨a, ha, rfl⟩
-    simpa [MulAut.conj_apply] using hc a ha
-  have hcard : Nat.card ↥X ≤ Nat.card ↥(X.map (MulAut.conj c).toMonoidHom) :=
-    (Subgroup.card_map_of_injective (MulAut.conj c).injective).ge
-  have heq : X.map (MulAut.conj c).toMonoidHom = X := Subgroup.eq_of_le_of_card_ge hle hcard
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => hc x hx, fun hx => ?_⟩
-  have hx' : c * x * c⁻¹ ∈ X.map (MulAut.conj c).toMonoidHom := by
-    rw [heq]
-    exact hx
-  obtain ⟨a, ha, hax⟩ := hx'
-  have hax' : c * a * c⁻¹ = c * x * c⁻¹ := by simpa [MulAut.conj_apply] using hax
-  have : a = x := mul_left_cancel (mul_right_cancel hax')
-  rwa [← this]
-
-theorem sec10A2_elem_comm {E : Subgroup G} (hE : CFSG.Open.IsElemAbelian 2 E) {a b : G}
-    (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a := by
-  exact congrArg Subtype.val (hE.1.is_comm.comm (⟨a, ha⟩ : ↥E) ⟨b, hb⟩)
-
-theorem sec10A2_idx2_mul {S P : Subgroup G} (h2 : P.relIndex S = 2) {a b : G} (ha : a ∈ S)
-    (hb : b ∈ S) (haP : a ∉ P) (hbP : b ∉ P) : a⁻¹ * b ∈ P := by
-  have h2' : (P.subgroupOf S).index = 2 := h2
-  have hiff := (Subgroup.mul_mem_iff_of_index_two h2' (a := (⟨a, ha⟩ : ↥S)⁻¹)
-    (b := (⟨b, hb⟩ : ↥S)))
-  have hnota : (⟨a, ha⟩ : ↥S)⁻¹ ∉ P.subgroupOf S := by
-    intro h
-    exact haP (by simpa using P.inv_mem (Subgroup.mem_subgroupOf.mp h))
-  have hnotb : (⟨b, hb⟩ : ↥S) ∉ P.subgroupOf S := fun h => hbP (Subgroup.mem_subgroupOf.mp h)
-  have hmem : (⟨a, ha⟩ : ↥S)⁻¹ * ⟨b, hb⟩ ∈ P.subgroupOf S :=
-    hiff.mpr ⟨fun h => absurd h hnota, fun h => absurd h hnotb⟩
-  exact Subgroup.mem_subgroupOf.mp hmem
-
 theorem sec10A2_relIndex_dvd_two {S P X : Subgroup G} (hXS : X ≤ S) (h2 : P.relIndex S = 2) :
     P.relIndex X ∣ 2 := by
   rw [Subgroup.relIndex_dvd_two_iff]
   by_cases hXP : X ≤ P
   · exact ⟨1, X.one_mem, fun b hb => Or.inr (hXP hb)⟩
-  · obtain ⟨x0, hx0, hx0P⟩ := IsConcreteLE.not_le_iff_exists.mp hXP
+  · obtain ⟨x0, hx0, hx0P⟩ := not_le_iff_exists_mem_notMem.mp hXP
     refine ⟨x0, hx0, fun b hb => ?_⟩
     by_cases hbP : b ∈ P
     · exact Or.inr hbP
     · left
       have hbi : b⁻¹ ∉ P := fun h => hbP (by simpa using P.inv_mem h)
-      have := sec10A2_idx2_mul h2 (S.inv_mem (hXS hb)) (hXS hx0) hbi hx0P
+      have := inv_mul_mem_of_relIndex_eq_two h2 (S.inv_mem (hXS hb)) (hXS hx0) hbi hx0P
       simpa using this
 
 structure IsDirectSplit (N K K0 : Subgroup G) : Prop where

@@ -34,7 +34,7 @@ private theorem uc22s2112r34q35_nondegenerate {n : ℕ} {K : Type} [Field K]
     (QuadraticMap.polarBilin (QuadraticMap.weightedSumSquares K c)).Nondegenerate := by
   let : Invertible (2 : K) := invertibleOfNonzero h2
   exact QuadraticMap.nondegenerate_polar_iff.mpr
-    (QuadraticMap.nondegenerate_weightedSumSquares (w := c)
+    ((QuadraticMap.nondegenerate_weightedSumSquares_iff (w := c)).mpr
       (fun i => isRegular_iff_ne_zero.mpr (hc i)))
 
 private theorem uc22s2112r34q35_orderOf_dvd {n : ℕ} {K : Type} [Field K]

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGHalfCoords
 public import CFSG.LocalAnalysis.StandardType.GGHalfBasic
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaEq
 public import CFSG.LocalAnalysis.StandardType.GGHalfFiveTwoGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -25,10 +26,10 @@ private theorem bs_eq_of_normalizes_two {S₂ : Subgroup G} (hS₂2 : IsPGroup 2
   have := Fact.mk hp
   have hS : LargeEvenSStar p B x L := h.cfg.1.2.2.2.2.2.2.1
   have hBBs : B ≤ Bs := h.cfg.2.1.1
-  have hBsP : IsPGroup p Bs := TableB.isPGroup_of_isElemAbelian hBsE
+  have hBsP : IsPGroup p Bs := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hBsE
   obtain ⟨e, he⟩ := hBsP.exists_card_eq
   have h1 := CFSG.LargeEvenClassification.Helpers.elementary_pRank_card hp.one_lt Bs hBsE he
-  have h2 := CFSG.LargeEvenClassification.Helpers.pRank_mono hp.one_lt hBsS₂
+  have h2 := GH74.Uniqueness.SU.SU1.pRank_mono hp.one_lt hBsS₂
   have h3 := CFSG.LargeEvenClassification.Helpers.pRank_le_twoLocalPRank hp.one_lt _
     (⟨S₂, hS₂ne, hS₂2, rfl⟩ : CFSG.Open.IsTwoLocal (Subgroup.normalizer (S₂ : Set G)))
   rw [h1] at h2

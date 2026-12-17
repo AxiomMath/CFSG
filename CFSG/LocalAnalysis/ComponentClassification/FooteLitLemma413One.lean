@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma413Bender
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma412
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma413Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,11 +15,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.UnbalancedCorr CFSG.ABGLocalTools
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-omit [Finite G] in
-private theorem orderOf_inv_mul_mul (c u : G) : orderOf (c⁻¹ * u * c) = orderOf u := by
-  have h1 := (MulAut.conj c⁻¹).orderOf_eq u
-  rwa [MulAut.conj_apply, inv_inv] at h1
 
 theorem exists_conj_of_bender
     (h : FooteSec4 G L) (h47 : FooteThm47Statement)
@@ -39,12 +37,12 @@ theorem exists_conj_of_bender
   have hRKC : IsSylowOf 2 R (K ⊓ C) := hR.of_le (le_inf hR.le hRC) inf_le_left
   have hp : ∀ u : G, orderOf u = 2 → IsPGroup 2 (zpowers u) := fun u hu =>
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hu, pow_one])
-  obtain ⟨c₁, hc₁, hc₁x⟩ := exists_conj_le_of_isSylowOf hRKC (zpowers_le.mpr hx) (hp x hx2)
-  obtain ⟨c₂, hc₂, hc₂y⟩ := exists_conj_le_of_isSylowOf hRKC (zpowers_le.mpr hy) (hp y hy2)
+  obtain ⟨c₁, hc₁, hc₁x⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hRKC (zpowers_le.mpr hx) (hp x hx2)
+  obtain ⟨c₂, hc₂, hc₂y⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hRKC (zpowers_le.mpr hy) (hp y hy2)
   have hx' : c₁⁻¹ * x * c₁ ∈ R := hc₁x x (mem_zpowers x)
   have hy' : c₂⁻¹ * y * c₂ ∈ R := hc₂y y (mem_zpowers y)
-  have hrx : orderOf (c₁⁻¹ * x * c₁) = 2 := by rw [orderOf_inv_mul_mul, hx2]
-  have hry : orderOf (c₂⁻¹ * y * c₂) = 2 := by rw [orderOf_inv_mul_mul, hy2]
+  have hrx : orderOf (c₁⁻¹ * x * c₁) = 2 := by rw [orderOf_kconj, hx2]
+  have hry : orderOf (c₂⁻¹ * y * c₂) = 2 := by rw [orderOf_kconj, hy2]
   obtain ⟨m', hm'K, hm'R, hm'⟩ :=
     exists_mem_normalizer_conj_of_isBender_quotient hR hBen hx' hy' hrx hry
   have hm'N : m' ∈ normalizer (M : Set G) := by
@@ -63,7 +61,7 @@ theorem exists_conj_of_bender
     apply foote_cor_4_8_iv h h47 hST hM hTC hW hWT
     have hmt : m' ∈ normalizer (zpowers t : Set G) := by
       have hm't : m' * t = t * m' := mem_centralizer_singleton_iff.mp (hKt hm'K)
-      apply mem_normalizer_of_forall_commute
+      apply sixH_mem_normalizer_of_comm
       intro u hu
       obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hu
       exact ((Commute.zpow_left (Commute.symm hm't) i)).eq
@@ -182,7 +180,7 @@ theorem false_of_bender_pair
       calc s * (n₀ * s * n₀⁻¹ * s) * s = s * (n₀ * s * n₀⁻¹) * (s * s) := by group
         _ = s * (n₀ * s * n₀⁻¹) := by rw [hss, mul_one]
     rwa [h2] at h1
-  obtain ⟨k, hk⟩ := exists_pow_mul_conj_eq hss hvv (hO'odd _ hsv)
+  obtain ⟨k, hk⟩ := exists_conj_eq_of_odd hss hvv (hO'odd _ hsv)
   set h₁ := (s * v) ^ k with hh₁def
   have hh₁ : h₁ ∈ O' := pow_mem hsv k
   have hh₁N : h₁ ∈ N := hO'N _ hh₁
@@ -316,7 +314,7 @@ theorem productUniqueContainment_of_bender
     · rw [hzsw] at hwK
       have hw2 : orderOf w = 2 := by
         rw [← hk]
-        rw [orderOf_inv_mul_mul, hz]
+        rw [orderOf_kconj, hz]
       refine false_of_bender_pair h h47 hST hAsc h2An hM hsc hsK hBen (mem_inf.mpr ⟨hwK, hwC⟩)
         hw2 hwCC (by rwa [hwsz]) hkN ?_
       rw [hwsz, ← hk]

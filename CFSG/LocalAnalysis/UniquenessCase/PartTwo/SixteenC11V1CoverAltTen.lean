@@ -32,7 +32,7 @@ theorem s16c11_v1_cover_alt_ten (V : Type) [CommGroup V] [Finite V] (hV : ∀ v 
     have : Finite ↥(FFModel.altDn 10).sec := (inferInstance : Finite ↥(coreMod 10))
     obtain ⟨Φ, hΦ⟩ := ModelCover.exists_mulEquiv (D := FFModel.altDn 10) s16c11_v1_act10
       (fun _ _ => rfl) s16c11_v1_act10_ker s16c11_v1_card_ker_ten s16c11_v1_coreMod_ten_gen
-      (fun m => Subtype.ext (s16c11_v1_permMod_sq m.1)) s16c11_v1_cover_ten_bound hV C
+      (fun m => Subtype.ext (GH74.QTGen4.Leaves.Hyp126Vac.sq_eq_one_permMod m.1)) s16c11_v1_cover_ten_bound hV C
       (by rw [hker, h2])
     exact realizes_of_mulEquiv (E := altCoreModel 10) rfl π hπs Φ fun γ v =>
       (congrArg (fun w => (Φ w).val)

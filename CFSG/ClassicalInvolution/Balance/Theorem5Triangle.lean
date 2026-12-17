@@ -81,7 +81,7 @@ theorem indepTripleOn_map (hΩ : ConjInvariant Ω) {A : Subgroup G} (h : IndepTr
       exact ⟨i, rfl⟩
     · rintro ⟨i, rfl⟩
       exact ⟨z i, ⟨i, rfl⟩, rfl⟩
-  · exact isElemAbelian_two_map hel g
+  · exact GMS78.isElemAbelian_map_mulAutConj hel g
   · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
     exact hcard
 

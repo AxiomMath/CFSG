@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.BrauerSuzukiWallDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 namespace CFSG
 end CFSG
@@ -18,30 +20,6 @@ namespace CFSG.GorensteinWalter
 open scoped Pointwise
 
 universe u
-
-private theorem card_sup_eq_mul_of_disjoint_of_le_normalizer
-    {G : Type u} [Group G]
-    (A B : Subgroup G)
-    (hnormal : B ≤ Subgroup.normalizer (A : Set G))
-    (hdisjoint : Disjoint A B) :
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  let toSup : A × B → ↥(A ⊔ B) := fun z =>
-    ⟨(z.1 : G) * (z.2 : G), Subgroup.mul_mem_sup z.1.2 z.2.2⟩
-  have hinjective : Function.Injective toSup := by
-    intro x y hxy
-    apply Subgroup.mul_injective_of_disjoint hdisjoint
-    exact congrArg Subtype.val hxy
-  have hsurjective : Function.Surjective toSup := by
-    intro z
-    have hz : (z : G) ∈ (A : Set G) * (B : Set G) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left A B hnormal]
-      exact z.2
-    rcases hz with ⟨a, ha, b, hb, hab⟩
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  calc
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card (A × B) :=
-      Nat.card_congr (Equiv.ofBijective toSup ⟨hinjective, hsurjective⟩).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod A B
 
 /-- In the Brauer--Suzuki--Wall configuration, `H = C_G(t)` has order twice
 the order of its abelian subgroup `K`. -/
@@ -101,7 +79,7 @@ public theorem BrauerSuzukiWallHypotheses.card_H
       simpa [Z] using
         congrArg (fun L : Subgroup G ↦ Nat.card L) h.H_eq_join
     _ = Nat.card h.K * Nat.card Z :=
-      card_sup_eq_mul_of_disjoint_of_le_normalizer h.K Z hZNorm hdisjoint
+      lemma101_natCard_sup_eq_mul h.K Z hZNorm hdisjoint
     _ = 2 * Nat.card h.K := by rw [hZcard]; omega
 
 end CFSG.GorensteinWalter

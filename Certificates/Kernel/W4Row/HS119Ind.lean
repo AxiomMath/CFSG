@@ -2,6 +2,10 @@ module
 
 public import Certificates.Kernel.W4Row.HS119Cls
 public import Certificates.Kernel.W4Row.HS119Ext
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -31,7 +35,7 @@ theorem cg_parts {l a : ℕ} (hl : l < 4) (ha : a < 192) :
     fd 8 (CG l) a < 192 ∧ conj 32 (SG l) (SE (II a)) = SE (II (fd 8 (CG l) a)) := by
   have h := (allN_iff _ _).1 ((allN_iff _ _).1 s_cg l hl) a ha
   unfold cgAt at h
-  rw [letB_eq, andB_iff, blt_iff, beq_iff] at h
+  rw [KC.Misc.E6Std.letB_eq', andB_iff, blt_eq_true, beq_eq_true] at h
   exact h
 
 theorem conj_comm {g x y : Equiv.Perm (Fin 3850)}
@@ -49,13 +53,13 @@ theorem ext_spec {inner : Bool} {PA : ℕ → ℕ} {gout : ℕ} {II PT IX CM CG 
       cMask PA CG PT IX (Nat.land (fd 32 (XS j) t) 1023) t (L j) =
         R (Nat.shiftRight (fd 32 (XS j) t) 10) := by
   unfold extAt at h
-  rw [letB_eq, impB_iff] at h
+  rw [KC.Misc.E6Std.letB_eq', impB_iff] at h
   have hp : andB (notB (bitB (R j) t)) (andB (Nat.beq (Nat.land (R j) (CM t)) (R j))
       (impB inner (Nat.beq (parK PA gout 9 (II t)) 0))) = true := by
-    rw [andB_iff, andB_iff, notB_iff, bitB_iff, h1, beq_iff, impB_iff, beq_iff]
+    rw [andB_iff, andB_iff, notB_iff, bitB_iff, h1, beq_eq_true, impB_iff, beq_eq_true]
     exact ⟨by decide, h2, h3⟩
   have h' := h hp
-  rw [letB_eq, letB_eq, letB_eq, andB_iff, andB_iff, blt_iff, impB_iff, beq_iff, beq_iff] at h'
+  rw [KC.Misc.E6Std.letB_eq', KC.Misc.E6Std.letB_eq', KC.Misc.E6Std.letB_eq', andB_iff, andB_iff, blt_eq_true, impB_iff, beq_eq_true, beq_eq_true] at h'
   exact h'
 
 section HS
@@ -80,12 +84,12 @@ theorem cg_spec {l a : ℕ} (hl : l < 4) (ha : a < 192) :
   rw [mul_assoc]
   refine eq_of_rep (hsS.mul_mem (sg_memS hl) (hsS.mul_mem (e_memS hka) (hsS.inv_mem (sg_memS hl))))
     (e_memS hkb) hrep (e_rep hkb) fun i hi => ?_
-  have hj := img_lt (inv 32 (SG l)) i
+  have hj := KC.LQT.M.GrpP.img_lt32 (inv 32 (SG l)) i
   have e1 : fd 12 (GIt l) (Om i) = Om (img (inv 32 (SG l)) i) := by
     have e2 : Om i = fd 12 (Gt l) (Om (img (inv 32 (SG l)) i)) := by
       rw [rho l hl _ hj, inv32' hi hl]
     rw [e2, sg_inv_pt hl (om_lt hj)]
-  rw [e1, evS_om SE_zero tree rho 9 _ hka (dep hka) _ hj, rho l hl _ (img_lt _ _),
+  rw [e1, evS_om SE_zero tree rho 9 _ hka (dep hka) _ hj, rho l hl _ (KC.LQT.M.GrpP.img_lt32 _ _),
     evS_om SE_zero tree rho 9 _ hkb (dep hkb) _ hi, ← hc]
   unfold conj
   rw [img_mul32 hi, img_mul32 hj]
@@ -119,7 +123,7 @@ theorem cls_ind {inner : Bool} {R L XS : ℕ → ℕ} {nR : ℕ}
     have he : {x | x ∈ ([] : List (Equiv.Perm (Fin 3850)))} = ∅ := by
       ext x
       simp
-    rw [h0, testBit_one, he, Subgroup.closure_empty, Subgroup.mem_bot, inv_one, one_mul, mul_one,
+    rw [h0, testBit_one_iff, he, Subgroup.closure_empty, Subgroup.mem_bot, inv_one, one_mul, mul_one,
       ← ι_zero]
     exact ⟨fun h => by rw [h], fun h => ι_inj hb (by norm_num) h⟩
   | cons t l ih =>

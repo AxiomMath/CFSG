@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.F134LieOddModel
 public import CFSG.Quasithin.Vol2.F134LieOddMatrix
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -29,9 +30,6 @@ theorem torus3_mono {M₁ M₂ : Subgroup Kˣ} (h : M₁ ≤ M₂) : torus3 M₁
 
 theorem card_cubeScalar_le [Finite K] (M : Subgroup Kˣ) : Nat.card (cubeScalar M) ≤ 27 :=
   card_le_of_le_torus3_of_cube (fun _ hy => hy.1) (fun _ hy => hy.2)
-
-theorem diagHom_pow (d : Fin 3 → Kˣ) (n : ℕ) : diagHom 3 d ^ n = diagHom 3 (d ^ n) :=
-  (map_pow _ _ _).symm
 
 variable {H : Subgroup (GL (Fin 3) K)} {M : Subgroup Kˣ}
 
@@ -183,13 +181,13 @@ theorem mem_torus3_of_centralizes {g : H} (hg : ∀ y ∈ P, proj H g * y = y * 
   refine h.mem_torus3_of_isDiag3 g.2 fun i j hij => ?_
   fin_cases i <;> fin_cases j
   · exact absurd rfl hij
-  · exact offDiag_eq_zero_of_commute_diagonal hc₂ (by simpa using hab)
-  · exact offDiag_eq_zero_of_commute_diagonal hc₁ (by simpa using hab)
-  · exact offDiag_eq_zero_of_commute_diagonal hc₂ (by simpa using hab.symm)
+  · exact entry_eq_zero_of_commute_diagonal hc₂ (by simpa using hab)
+  · exact entry_eq_zero_of_commute_diagonal hc₁ (by simpa using hab)
+  · exact entry_eq_zero_of_commute_diagonal hc₂ (by simpa using hab.symm)
   · exact absurd rfl hij
-  · exact offDiag_eq_zero_of_commute_diagonal hc₁ (by simpa using hab)
-  · exact offDiag_eq_zero_of_commute_diagonal hc₁ (by simpa using hab.symm)
-  · exact offDiag_eq_zero_of_commute_diagonal hc₁ (by simpa using hab.symm)
+  · exact entry_eq_zero_of_commute_diagonal hc₁ (by simpa using hab)
+  · exact entry_eq_zero_of_commute_diagonal hc₁ (by simpa using hab.symm)
+  · exact entry_eq_zero_of_commute_diagonal hc₁ (by simpa using hab.symm)
   · exact absurd rfl hij
 
 end Toral

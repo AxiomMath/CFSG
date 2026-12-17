@@ -19,7 +19,7 @@ theorem exists_c134CaseW (hMS : C134L32CorrM) {H K R : Subgroup G} (hK : K ∈ c
     (hRN : R ≤ Subgroup.normalizer (K : Set G)) (hMSp : IsMSPair (K ⊔ R) R)
     (eX : (↥K ⧸ CFSG.pCore 2 ↥K) ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2))) :
     ∃ i : ℕ, CFSG.Quasithin.IsC134CaseM i (K ⊔ R) R K := by
-  have hcomp : K ∈ cComp (K ⊔ R) := SBd5.mem_cComp_sup' hK hRN
+  have hcomp : K ∈ cComp (K ⊔ R) := S151TC.mem_cComp_sup_of_normalizer hK hRN
   have hset : ((K ⊔ R : Subgroup G) : Set G) = (K : Set G) * (R : Set G) :=
     Subgroup.coe_mul_of_right_le_normalizer_left K R hRN
   let α : ↥K →* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2)) :=
@@ -79,7 +79,7 @@ theorem false_of_c134CaseW {K R W : Subgroup G} (hW16 : Nat.card W = 16)
     set U := ⁅Z, K⁆ with hU
     set CQ := c134CQ (K ⊔ R) K with hCQ
     have hCQZ' : CQ ≤ Z := hZeq ▸ le_sup_left
-    have h2 := card_mul_card_le_of_inf_eq_bot hWZQ hCQZ' hWCQ
+    have h2 := EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.card_mul_le_card_of_inf_eq_bot hWZQ hCQZ' hWCQ
     have hUN : U ≤ Subgroup.normalizer (CQ : Set G) := by
       intro x hx
       have hUZ : U ≤ Z := hZeq ▸ le_sup_right
@@ -103,7 +103,7 @@ theorem false_of_c134CaseW {K R W : Subgroup G} (hW16 : Nat.card W = 16)
     obtain ⟨⟨α, hα, hcard2, ⟨-, hCQle, β, hβs, hβk, -⟩⟩, -⟩ := hi
     have h1 := card_eq_of_surjective_ker hCQle β hβs hβk
     rw [hcard2, hcardF, Nat.card_zmod] at h1
-    have h2 := card_mul_card_le_of_inf_eq_bot hWQ hCQle hWCQ
+    have h2 := EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.card_mul_le_card_of_inf_eq_bot hWQ hCQle hWCQ
     rw [hW16, hcard2, h1] at h2
     norm_num at h2
   · exact hi

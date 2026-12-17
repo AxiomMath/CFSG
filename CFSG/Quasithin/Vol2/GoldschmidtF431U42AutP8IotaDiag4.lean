@@ -53,7 +53,7 @@ theorem iota_of_ahBN
     have ha : a ∈ P1h ⊔ P2h := by rw [sup_P1h_P2h]; trivial
     obtain ⟨d, hd, rfl⟩ := hle ha
     exact ⟨⟨d, hd⟩, rfl⟩
-  have hAh : Nat.card Ah = 51840 := card_A
+  have hAh : Nat.card Ah = 51840 := RankThree.GF2n.Parrott.card_QA45
   have hbij : Function.Bijective fstD := hfst.bijective_of_nat_card_le (by
     rw [hAh]
     exact hDle)

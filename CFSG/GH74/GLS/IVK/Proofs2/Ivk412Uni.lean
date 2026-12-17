@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk412Lin
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -159,7 +160,7 @@ theorem exists_rotData_uni (hF : Nat.card F = (p ^ f) ^ 2) (h4 : p ^ f % 4 = 1) 
       ∃ h' : ℕ, Odd h' ∧ Nat.card ↥(ModelData.uni hF).H2 = 2 ^ n * h' := by
   have hqodd : Odd (p ^ f) := Nat.odd_iff.2 (by omega)
   have hFodd : Odd (Nat.card F) := by rw [hF]; exact hqodd.pow
-  have h2 : (2 : F) ≠ 0 := CFSG.GH74.L5U5.two_ne_zero_of_odd_card hFodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hFodd
   obtain ⟨s, j, a, hs, hj, ha, hqa, hqs, hq2⟩ := arith_uni (p ^ f) h4 h5
   obtain ⟨i, hi⟩ : ∃ i : F, i * i = -1 := by
     have := Fintype.ofFinite F

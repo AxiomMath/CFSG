@@ -8,6 +8,9 @@ import CFSG.Walter.W67.W2Cor32A
 import CFSG.Walter.W67.W2Lemma26B
 public import CFSG.Walter.ReeOrder.JT.Section2
 public import CFSG.Walter.W67.Interface
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -25,10 +28,10 @@ theorem eq_of_le_of_inf_normalizer_le {ℓ : ℕ} [Fact ℓ.Prime] {P R : Subgro
     have : (⟨x, hx⟩ : R) ∈ P.subgroupOf R := htop ▸ Subgroup.mem_top _
     exact this
   have hnil : Group.IsNilpotent R := hR.isNilpotent
-  obtain ⟨y, hyN, hyP⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨y, hyN, hyP⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent (P.subgroupOf R) hlt)
   have hyNP : (y : G) ∈ Subgroup.normalizer (P : Set G) := by
-    refine JT.mem_normalizer_of_conj_mem fun x hx => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
     exact (Subgroup.mem_normalizer_iff.mp hyN ⟨x, hPR hx⟩).mp hx
   exact hyP (h ⟨y.2, hyNP⟩)
 
@@ -82,7 +85,7 @@ theorem card_H :
   obtain ⟨h1, -⟩ := card_sup_mul_card_inf_of_commute _ _ hc
   rw [hIDP.1, disjoint_iff.mp hIDP.2.1, Subgroup.card_bot, mul_one, s.card_zpowers_J] at h1
   have hEN : s.fr.E ≤ Subgroup.normalizer (s.K : Set G) := s.fr.E_le_H.trans s.H_le_normalizer
-  have h2 := card_sup_mul_card_inf_of_le_normalizer hEN
+  have h2 := GroupTheory.card_sup_mul_card_inf_of_normalizes hEN
   rw [s.fr.K_inf_E, Subgroup.card_bot, mul_one] at h2
   rw [h1, h2]
 
@@ -91,8 +94,8 @@ theorem factorization_card_H
     (Nat.card s.H).factorization ℓ =
       (Nat.card s.K).factorization ℓ + (Nat.card s.fr.E).factorization ℓ := by
   rw [s.card_H, Nat.factorization_mul (by norm_num) (Nat.mul_ne_zero Nat.card_pos.ne'
-    Nat.card_pos.ne'), Finsupp.add_apply, Nat.factorization_mul Nat.card_pos.ne'
-    Nat.card_pos.ne', Finsupp.add_apply,
+    Nat.card_pos.ne'), add_apply, Nat.factorization_mul Nat.card_pos.ne'
+    Nat.card_pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd (fun h => hℓ2 ((Nat.prime_dvd_prime_iff_eq hℓ
       Nat.prime_two).mp h)), zero_add]
 
@@ -102,7 +105,7 @@ theorem card_inf_K
     Nat.card (P ⊓ s.K : Subgroup G) = ℓ ^ (Nat.card s.K).factorization ℓ := by
   have hℓ : ℓ.Prime := Fact.out
   have hPN : P ≤ Subgroup.normalizer (s.K : Set G) := hPH.trans s.H_le_normalizer
-  have hc := card_sup_mul_card_inf_of_le_normalizer hPN
+  have hc := GroupTheory.card_sup_mul_card_inf_of_normalizes hPN
   have hdvd : Nat.card (s.K ⊔ P : Subgroup G) ∣ Nat.card s.H :=
     Subgroup.card_dvd_of_le (sup_le s.K_le_H hPH)
   obtain ⟨m, hm⟩ := (hPℓ.to_le (inf_le_left : P ⊓ s.K ≤ P)).exists_card_eq
@@ -119,7 +122,7 @@ theorem card_inf_K
     have h3 := congrArg (fun n => n.factorization ℓ) h1
     rw [Nat.factorization_mul (Nat.card_pos (α := (s.K ⊔ P : Subgroup G))).ne'
       (pow_ne_zero _ hℓ.ne_zero), Nat.factorization_mul hKne (pow_ne_zero _ hℓ.ne_zero),
-      Finsupp.add_apply, Finsupp.add_apply, Nat.factorization_pow_self hℓ,
+      add_apply, add_apply, Nat.factorization_pow_self hℓ,
       Nat.factorization_pow_self hℓ] at h3
     rw [s.factorization_card_H hℓ hℓ2] at h2 h3
     omega
@@ -151,9 +154,9 @@ theorem sup_eq
     (hP₀P : P₀ ≤ P) : (P ⊓ s.K) ⊔ P₀ = P := by
   have hℓ : ℓ.Prime := Fact.out
   have hP₀N : P₀ ≤ Subgroup.normalizer ((P ⊓ s.K : Subgroup G) : Set G) := fun x hx =>
-    normalizer_inf_normalizer_le P s.K ⟨Subgroup.le_normalizer (hP₀P hx),
+    normalizer_inf_le_inf P s.K ⟨Subgroup.le_normalizer (hP₀P hx),
       s.H_le_normalizer (hPH (hP₀P hx))⟩
-  have hc := card_sup_mul_card_inf_of_le_normalizer hP₀N
+  have hc := GroupTheory.card_sup_mul_card_inf_of_normalizes hP₀N
   have hinf : (P ⊓ s.K) ⊓ P₀ = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
@@ -174,8 +177,8 @@ theorem isMetacyclic
   have hP₁P : P ⊓ s.K ≤ P := inf_le_left
   set C : Subgroup P := (P ⊓ s.K).subgroupOf P with hC
   have hCn : C.Normal := by
-    refine normal_subgroupOf_of_le_normalizer fun x hx => ?_
-    exact normalizer_inf_normalizer_le P s.K ⟨Subgroup.le_normalizer hx,
+    refine normal_subgroupOf_of_le_normalizer' fun x hx => ?_
+    exact normalizer_inf_le_inf P s.K ⟨Subgroup.le_normalizer hx,
       s.H_le_normalizer (hPH hx)⟩
   have hcycK : IsCyclic (P ⊓ s.K : Subgroup G) :=
     s.psl2Facts_K.cyclic ℓ hℓ hℓ2 hℓp _ inf_le_right (hPℓ.to_le inf_le_left)
@@ -193,7 +196,7 @@ theorem isMetacyclic
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective C y
     have hxP : (x : G) ∈ (P ⊓ s.K) ⊔ P₀ := by rw [hsup]; exact x.2
     have hN : P₀ ≤ Subgroup.normalizer ((P ⊓ s.K : Subgroup G) : Set G) := fun z hz =>
-      normalizer_inf_normalizer_le P s.K ⟨Subgroup.le_normalizer (hP₀P hz),
+      normalizer_inf_le_inf P s.K ⟨Subgroup.le_normalizer (hP₀P hz),
         s.H_le_normalizer (hPH (hP₀P hz))⟩
     obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_le_normalizer hN).mp hxP
     refine ⟨⟨b, hb⟩, ?_⟩
@@ -309,7 +312,7 @@ theorem eq_of_mem_normalizer_J {ℓ : ℕ} [Fact ℓ.Prime] (hℓ2 : ℓ ≠ 2) 
   have hJinv : s.J⁻¹ = s.J := s.J_inv
   have hPC : P ≤ Subgroup.centralizer ({s.J} : Set G) := hPH
   have hJP : s.J ∈ Subgroup.normalizer (P : Set G) := by
-    refine JT.mem_normalizer_of_conj_mem fun a ha => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun a ha => ?_
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hPC ha)
     rw [show s.J * a * s.J⁻¹ = a by rw [← h1, mul_inv_cancel_right]]
     exact ha

@@ -13,14 +13,6 @@ open CFSG.Assembly.LowTwoRank CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Lang.D4Three
 
 
-private theorem ringChar_eq_of_card {F : Type} [Field F] [Finite F] {ℓ f : ℕ} (hℓ : ℓ.Prime)
-    (hf : 1 ≤ f) (hF : Nat.card F = ℓ ^ f) : ringChar F = ℓ := by
-  have := Fintype.ofFinite F
-  obtain ⟨n, hr, hcard⟩ := FiniteField.card F (ringChar F)
-  rw [Nat.card_eq_fintype_card, hcard] at hF
-  have hdvd : ℓ ∣ ringChar F ^ (n : ℕ) := hF ▸ dvd_pow_self ℓ (by omega)
-  exact ((Nat.prime_dvd_prime_iff_eq hℓ hr).mp (hℓ.dvd_of_dvd_pow hdvd)).symm
-
 theorem perfectInLayer_omega_D4_three {G : Type} [Group G] [Finite G] {ℓ f : ℕ}
     (hG : StatedClassicalModel G .POmegaPlus 4 ℓ f) (hℓ3 : ℓ ≠ 3) (β : MulAut G)
     (hβ : β ^ 3 = 1) : PerfectInLayer β := by
@@ -28,7 +20,7 @@ theorem perfectInLayer_omega_D4_three {G : Type} [Group G] [Finite G] {ℓ f : �
   obtain ⟨⟨hℓ, hf, -⟩, F, _, _, hF, ⟨eG⟩⟩ := hG'
   obtain ⟨eC⟩ := CFSG.HardMathSupport.Lang.Coordinator.D4Bridge.nonempty_statedProj_equiv_adjointGroup F
   let e₂ : G ≃* ↥(adjointGroup Tag.D4 F) := eG.trans eC
-  have hchar : ringChar F ≠ 3 := by rw [ringChar_eq_of_card hℓ hf hF]; exact hℓ3
+  have hchar : ringChar F ≠ 3 := by rw [ClassicalGroups.Orthogonal.ringChar_eq_of_card_eq hℓ hf hF]; exact hℓ3
   refine perfectInLayer_of_congr e₂ β ?_
   have hα : MulAut.congr e₂ β ^ 3 = 1 := by rw [← map_pow, hβ, map_one]
   obtain ⟨g, a, σ, ε, hε, hσ3, hαeq⟩ := exists_cube_normal_form_sigma _ hα

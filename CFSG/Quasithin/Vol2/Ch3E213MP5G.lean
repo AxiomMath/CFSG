@@ -6,6 +6,8 @@ public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.LieType.Chevalley.AdjointCenter
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -82,7 +84,7 @@ theorem le_pzz_of_core (hk : ∃ m : ℕ, Nat.card k = 2 ^ m) {S E : Subgroup Y}
       rw [← htW, ← hswap]
       exact Subgroup.map_mono h
     · refine le_inf ?_ h
-      rw [← map_symm_map (conjModel θ t) W, htW, ← map_symm_map (conjModel θ t) (pa1 k), hswap]
+      rw [← map_symm_map_mulEquiv (conjModel θ t) W, htW, ← map_symm_map_mulEquiv (conjModel θ t) (pa1 k), hswap]
       exact Subgroup.map_mono h
   have hEK : E ≤ K := by
     intro e he

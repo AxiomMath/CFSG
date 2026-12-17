@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.GLTheoremA.Basic
 import CFSG.RankThree.PartOne.K133.Count
 import CFSG.RankThree.PartTwo.Sec10.Item10Std
 import CFSG.RankThree.PartTwo.Sec18.Transport
+import CFSG.Shared.GroupTheory.ABGLocalTools.Basic
 
 public section
 
@@ -66,19 +67,19 @@ private theorem four_conjugates_pairwise_distinct {X : Type} [Group X]
     intro h
     apply hne
     have h' := congrArg (fun H : Subgroup X => CFSG.conjugate H g⁻¹) h
-    rwa [hK₁conj g, CFSG.LocalCores.conjugate_conjugate, mul_inv_cancel,
+    rwa [hK₁conj g, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel,
       hconj_one] at h'
   have hne₁₄ : K₁ ≠ CFSG.conjugate K₂ (g ^ 2) := by
     intro h
     apply hne
     have h' := congrArg (fun H : Subgroup X => CFSG.conjugate H ((g ^ 2)⁻¹)) h
-    rwa [hK₁conj (g ^ 2), CFSG.LocalCores.conjugate_conjugate, mul_inv_cancel,
+    rwa [hK₁conj (g ^ 2), Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel,
       hconj_one] at h'
   have hne₃₄ : CFSG.conjugate K₂ g ≠ CFSG.conjugate K₂ (g ^ 2) := by
     intro h
     apply hne₂₃
     have h' := congrArg (fun H : Subgroup X => CFSG.conjugate H g⁻¹) h
-    rw [CFSG.LocalCores.conjugate_conjugate, CFSG.LocalCores.conjugate_conjugate,
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul,
       mul_inv_cancel, hconj_one, show g ^ 2 * g⁻¹ = g by group] at h'
     exact h'
   exact ⟨hne₁₃, hne₁₄, hne₂₃, hne₂₄, hne₃₄⟩
@@ -89,7 +90,7 @@ private theorem exists_order_three_mem_inf_of_isSylowOf {X : Type} [Group X] [Fi
     ∃ a ∈ S ⊓ K, orderOf a = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hSK : CFSG.ABGLocalTools.IsSylowOf 3 (S ⊓ K) K :=
-    CFSG.RankThree.PartTwo.Sec10.IsSylowOf.inf_of_isSubnormal hS hKsub
+    RankFourTheoremC.PEmpty.K62BSplit.isSylowOf_inf_subnormal hS hKsub
   have hcard : Nat.card ↥(S ⊓ K) = 3 ^ (Nat.card K).factorization 3 := hSK.card_eq
   have hpos : 0 < (Nat.card K).factorization 3 :=
     Nat.prime_three.factorization_pos_of_dvd Nat.card_pos.ne' h3K
@@ -246,7 +247,7 @@ private theorem isElemAbelian_sup_zpowers_of_commute {X : Type} [Group X]
     have hxa : Commute x a := hcomm x hx
     exact (hxa.zpow_right k).eq
   refine ⟨CFSG.Open.IsElemAbelian.sup_of_commute hE
-    (CFSG.Open.isElemAbelian_zpowers hpow) hcomm', ?_⟩
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hpow) hcomm', ?_⟩
   rw [CFSG.RankThree.PartOne.K133.card_sup_zpowers (Y := E) (b := a) Nat.prime_three ha
     hcomm haE]
 
@@ -268,7 +269,7 @@ private theorem exists_elemAbelian_card_three_pow_four {X : Type} [Group X]
     rw [show E₁ = Subgroup.zpowers a₁ from rfl, Nat.card_zpowers, h₁]
   have hE₁ : CFSG.Open.IsElemAbelian 3 E₁ := by
     rw [show E₁ = Subgroup.zpowers a₁ from rfl]
-    exact CFSG.Open.isElemAbelian_zpowers (by simpa [h₁] using pow_orderOf_eq_one a₁)
+    exact Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by simpa [h₁] using pow_orderOf_eq_one a₁)
   have hcomm₁₂ : ∀ x ∈ E₁, x * a₂ = a₂ * x := by
     intro x hx
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx

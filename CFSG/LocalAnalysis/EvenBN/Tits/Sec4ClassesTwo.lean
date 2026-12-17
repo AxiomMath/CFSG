@@ -39,11 +39,11 @@ theorem Hyp.mem_normalizer_tSup_iff (hd : d.Hyp)
     apply d.liftSub_injective hXrD hXD
     apply le_antisymm
     · intro y hy
-      have hy' : y ∈ d.liftSub X ⊔ zpowers d.t := h ▸ mem_sup_left hy
+      have hy' : y ∈ d.liftSub X ⊔ zpowers d.t := h ▸ Subgroup.mem_sup_left hy
       exact (hd.tSup_facts (d.liftSub_le X)).2.1 y hy' (d.liftSub_le _ hy)
     · intro y hy
       have hy' : y ∈ d.liftSub (X.map (MulAut.conj r).toMonoidHom) ⊔ zpowers d.t :=
-        h.symm ▸ mem_sup_left hy
+        h.symm ▸ Subgroup.mem_sup_left hy
       exact (hd.tSup_facts (d.liftSub_le _)).2.1 y hy' (d.liftSub_le _ hy)
   · intro h
     rw [h]
@@ -78,7 +78,7 @@ theorem Hyp.orbit_eq_lift_image
 theorem parrottV_eleven_ne_titsZ
     : Model.parrottV 11 ≠ titsZ := fun h => by
   have := Model.eElt_injOn (a := 8) (b := 16) (by norm_num) (by norm_num)
-    (by rw [Model.elt_values.2.2.1, Model.elt_values.2.1, h, Model.parrottV_twelve_eq])
+    (by rw [Model.elt_values.2.2.1, Model.elt_values.2.1, h, CFSG.LocalAnalysis.EvenBN.Tits.Model.parrottV_twelve])
   exact absurd this (by decide)
 
 theorem Hyp.orbits_A
@@ -124,7 +124,7 @@ theorem Hyp.orbits_A
       refine ⟨⟨x, ⟨hx, hxl⟩, rfl⟩, fun h => hxz ?_⟩
       rw [Set.mem_singleton_iff, ← d.lift_titsZ] at h
       exact d.lift_inj (hED hx) titsZ_mem_titsD h
-  refine ⟨⟨⟨1, one_mem _, by group⟩, mem_sup_left (mem_liftSub.2 ⟨titsZ,
+  refine ⟨⟨⟨1, one_mem _, by group⟩, Subgroup.mem_sup_left (mem_liftSub.2 ⟨titsZ,
     Model.titsZ_mem_hatE, titsZ_mem_titsD, d.lift_titsZ⟩)⟩, ?_, ?_, ?_, ?_, ?_⟩
   · intro x hx
     obtain ⟨hxN, hxC⟩ := mem_inf.1 hx
@@ -178,7 +178,7 @@ theorem Hyp.orbits_B
   have hv9F : Model.parrottV 9 ∈ Model.parrottF := subset_closure ⟨9, by simp, rfl⟩
   have hv10F : Model.parrottV 10 ∈ Model.parrottF := subset_closure ⟨10, by simp, rfl⟩
   have hzF : titsZ ∈ Model.parrottF := by
-    rw [← Model.parrottV_twelve_eq]
+    rw [← CFSG.LocalAnalysis.EvenBN.Tits.Model.parrottV_twelve]
     exact subset_closure ⟨12, by simp, rfl⟩
   have hv10U : Model.parrottV 10 ∈ Model.parrottU 10 := subset_closure ⟨10, by norm_num, rfl⟩
   have hNN : titsN ≤ normalizer (Model.parrottF : Set (Equiv.Perm (Fin 1755))) :=

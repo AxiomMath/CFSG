@@ -178,7 +178,7 @@ theorem claim_X (S : Setting146 G T M)
     have hQN : Kp ≤ Subgroup.normalizer (pCoreOf 2 (mcOf T) : Set G) :=
       hKpH.trans (le_normalizer_pCoreOf 2 (mcOf T))
     have hcore := (cComp_commutator_perfectCore hKp (pCoreOf_le 2 (mcOf T))
-      (isSolvable_pCoreOf_two (mcOf T)) hQN).2
+      (Vol2.Ch11.SecS.isSolvable_pCoreOf_two (mcOf T)) hQN).2
     have hpQ : ∀ l ∈ L, l ∈ Kp ⊔ pCoreOf 2 (mcOf T) := by
       intro l hl
       obtain ⟨k, hk, kp, hkp, rfl⟩ := hdec l hl
@@ -226,16 +226,16 @@ theorem perfect_le_comp (S : Setting146 G T M) (c23 : Conc14623 T M)
   have hbK : b ∈ Subgroup.normalizer (K : Set G) := by
     have h1 : conjSub b K ∈ cComp (mcOf T) := conjSub_mem_cComp_of_mem hK hbH
     rcases hcomps _ h1 with h | h
-    · exact mem_normalizer_of_conjSub_eq h
+    · exact SBc13.mem_normalizer_of_conjSub_eq_self h
     · exact absurd h hnsw
   have hbKp : b ∈ Subgroup.normalizer (Kp : Set G) := by
     have h1 : conjSub b Kp ∈ cComp (mcOf T) := conjSub_mem_cComp_of_mem hKp hbH
     rcases hcomps _ h1 with h | h
     · exfalso
       apply hne
-      have : conjSub b Kp = conjSub b K := by rw [h, conjSub_eq_of_mem_normalizer hbK]
+      have : conjSub b Kp = conjSub b K := by rw [h, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hbK]
       exact (conjSub_inj b).mp this
-    · exact mem_normalizer_of_conjSub_eq h
+    · exact SBc13.mem_normalizer_of_conjSub_eq_self h
   have hkz' : perfectCore (mcOf T) = Kp ⊔ K := by rw [hkz, sup_comm]
   have h₁ := claim_X S cK hKp hkz hc22K hLH hLp hLs hL168 hnKp hbH hbK hbL
   have h₂ := claim_X S cKp hK hkz' hc22Kp hLH hLp hLs hL168 hnK hbH hbKp hbL

@@ -2,6 +2,8 @@
 module
 
 public import CFSG.Certificates.Kernel.SporSch.ThColsProvedBase
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 
 public section
@@ -18,7 +20,7 @@ theorem par_fold (y : Nat) : ∀ l : List Nat, l.foldr (parStep y) 0 < 2 ∧
   | [] => by simp
   | j :: l => by
     obtain ⟨h1, h2⟩ := par_fold y l
-    rw [List.foldr_cons, List.map_cons, List.sum_cons, ← h2, parStep, bit_one]
+    rw [List.foldr_cons, List.map_cons, List.sum_cons, ← h2, parStep, ExcExtK.land_one_bit]
     generalize l.foldr (parStep y) 0 = a at h1
     have ha : a = 0 ∨ a = 1 := by omega
     cases y.testBit j <;> rcases ha with rfl | rfl <;> decide

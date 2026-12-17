@@ -1,8 +1,8 @@
 module
 
-public import Certificates.Certificate17337
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabFi22Cent
 public import CFSG.LieType.Multipliers.U43Data
+import Certificates.Kernel.Sporadic.Fi22.L17337G
 
 public section
 
@@ -25,7 +25,7 @@ theorem l_facts : Rep 3510 (lArrs ())[0]! aPerm ∧ Rep 3510 (lArrs ())[1]! bPer
       aPerm * x = x * aPerm ∧ bPerm * x = x * bPerm) ∧
     ∀ w ∈ relsU43,
       (w.map fun l => cond l.2 (![aPerm, bPerm] l.1) (![aPerm, bPerm] l.1)⁻¹).prod = 1 := by
-  obtain ⟨a, b, ha, hb, rest⟩ := Certificates.certificate17337
+  obtain ⟨a, b, ha, hb, rest⟩ := CertificateChecks.KernelSpor.L17337.facts
   have e1 : aPerm = a := CFSG.Monster.B.Mathieu.permOfArr_eq_of_rep ha
   have e2 : bPerm = b := CFSG.Monster.B.Mathieu.permOfArr_eq_of_rep hb
   rw [e1, e2]

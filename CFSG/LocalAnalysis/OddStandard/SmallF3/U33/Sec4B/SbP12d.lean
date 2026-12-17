@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbP12c
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbTSub
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AC0C
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.CtxData
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AConcl
 
 public section
 
@@ -11,57 +14,6 @@ namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
-
-private lemma comm_of_mem_W (hc : Ctx4 t L S x₁ x₂ lam rho tau) {a b : G}
-    (ha : a ∈ ctxW t x₁ x₂) (hb : b ∈ ctxW t x₁ x₂) : a * b = b * a := by
-  have := hc.abelian_W
-  exact congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : ↥(ctxW t x₁ x₂)) ⟨b, hb⟩)
-
-omit [Finite G] in
-private lemma mem_zpowers_eq_one_or_eq {a x : G} (ha : a * a = 1)
-    (hx : x ∈ Subgroup.zpowers a) : x = 1 ∨ x = a := by
-  rw [Subgroup.zpowers_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-      rw [Set.mem_singleton_iff] at hy
-      exact Or.inr hy
-  | one => exact Or.inl rfl
-  | mul y z _ _ hy hz =>
-      rcases hy with hy | hy <;> rcases hz with hz | hz
-      · left; rw [hy, hz, one_mul]
-      · right; rw [hy, hz, one_mul]
-      · right; rw [hy, hz, mul_one]
-      · left; rw [hy, hz, ha]
-  | inv y _ hy =>
-      rcases hy with hy | hy
-      · left; rw [hy, inv_one]
-      · right; rw [hy, mul_eq_one_iff_inv_eq.mp ha]
-
-private lemma tau_conj_baseGrp (hc : Ctx4 t L S x₁ x₂ lam rho tau) {b : G}
-    (hb : b ∈ baseGrp x₁ x₂) : tau * b * tau⁻¹ = b⁻¹ := by
-  refine Subgroup.closure_induction (p := fun b _ => tau * b * tau⁻¹ = b⁻¹) ?_ ?_ ?_ ?_ hb
-  · intro y hy
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
-    rcases hy with rfl | rfl
-    · exact hc.tau_x₁
-    · exact hc.tau_x₂
-  · simp
-  · intro y z hy hz ihy ihz
-    have hyz : y * z = z * y :=
-      comm_of_mem_W hc (Subgroup.mem_sup_right (show y ∈ baseGrp x₁ x₂ from hy))
-        (Subgroup.mem_sup_right (show z ∈ baseGrp x₁ x₂ from hz))
-    calc tau * (y * z) * tau⁻¹ = (tau * y * tau⁻¹) * (tau * z * tau⁻¹) := by group
-      _ = y⁻¹ * z⁻¹ := by rw [ihy, ihz]
-      _ = (y * z)⁻¹ := by rw [hyz]; group
-  · intro y hy ihy
-    rw [show tau * y⁻¹ * tau⁻¹ = (tau * y * tau⁻¹)⁻¹ by group, ihy]
-
-private lemma fourGrp_le_baseGrp (hc : Ctx4 t L S x₁ x₂ lam rho tau) :
-    fourGrp x₁ x₂ ≤ baseGrp x₁ x₂ := by
-  rw [(hc.wreath.fourGrp_eq_omega).1]
-  refine (Subgroup.closure_le (K := baseGrp x₁ x₂)).mpr ?_
-  intro a ha
-  exact ha.1
 
 private lemma fourGrp_le_L_ctx4 (hc : Ctx4 t L S x₁ x₂ lam rho tau) :
     fourGrp x₁ x₂ ≤ L := by
@@ -78,20 +30,15 @@ private lemma baseGrp_le_W (_hc : Ctx4 t L S x₁ x₂ lam rho tau) :
   show baseGrp x₁ x₂ ≤ twoCore t ⊔ baseGrp x₁ x₂
   exact le_sup_right
 
-private lemma zpowers_t_le_W (hc : Ctx4 t L S x₁ x₂ lam rho tau) :
-    Subgroup.zpowers t ≤ ctxW t x₁ x₂ := by
-  rw [ctxW, ← hc.l43]
-  exact le_sup_left
-
 private lemma zpowers_inf_fourGrp (hc : Ctx4 t L S x₁ x₂ lam rho tau) :
     Subgroup.zpowers t ⊓ fourGrp x₁ x₂ = ⊥ := by
   apply le_antisymm _ bot_le
   intro x hx
   obtain ⟨hxz, hxV⟩ := Subgroup.mem_inf.mp hx
-  have ht2 : t * t = 1 := S4A.t_mul_self hc.hyp
-  rcases mem_zpowers_eq_one_or_eq ht2 hxz with rfl | rfl
+  have ht2 : t * t = 1 := p12a_hyp_t_sq hc.hyp
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 hxz with rfl | rfl
   · exact Subgroup.mem_bot.mpr rfl
-  · exact absurd (fourGrp_le_L_ctx4 hc hxV) (S4A.t_not_mem_L hc.hyp)
+  · exact absurd (fourGrp_le_L_ctx4 hc hxV) (p12a_hyp_t_not_mem_L hc.hyp)
 
 private lemma card_zpowers_sup_V (hc : Ctx4 t L S x₁ x₂ lam rho tau) :
     Nat.card ↥(Subgroup.zpowers t ⊔ fourGrp x₁ x₂) = 8 := by
@@ -99,7 +46,7 @@ private lemma card_zpowers_sup_V (hc : Ctx4 t L S x₁ x₂ lam rho tau) :
       k * h * k⁻¹ ∈ Subgroup.zpowers t := by
     intro k hk h hh
     have hkh : k * h = h * k :=
-      comm_of_mem_W hc (baseGrp_le_W hc (fourGrp_le_baseGrp hc hk)) (zpowers_t_le_W hc hh)
+      comm_of_mem_W hc (baseGrp_le_W hc (p0_fourGrp_le_baseGrp hc hk)) (zpowers_t_le_W hc hh)
     rw [hkh, mul_assoc, mul_inv_cancel, mul_one]
     exact hh
   have h := card_sup_eq_mul hnorm (zpowers_inf_fourGrp hc)
@@ -189,7 +136,7 @@ private lemma ctxX_sq_one (hc : Ctx4 t L S x₁ x₂ lam rho tau) :
   | mem z hz =>
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
       rcases hz with rfl | rfl | rfl | rfl
-      · simpa [pow_two] using S4A.t_mul_self hc.hyp
+      · simpa [pow_two] using p12a_hyp_t_sq hc.hyp
       · simpa [pow_two] using hc.l44.1
       · simpa [pow_two] using (S4A.y_mul_self_ne_one hc.wreath).1
       · simpa [pow_two] using (S4A.z_mul_self_ne_one hc.toCtx0).1
@@ -216,7 +163,7 @@ theorem l12_abelian_le_W (hc : Ctx4 t L S x₁ x₂ lam rho tau) {A : Subgroup G
     have hnorm : ∀ k ∈ zpowers tau, ∀ h ∈ ctxW t x₁ x₂,
         k * h * k⁻¹ ∈ ctxW t x₁ x₂ := by
       intro k hk h hh
-      rcases mem_zpowers_eq_one_or_eq htau2 hk with rfl | rfl
+      rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self htau2 hk with rfl | rfl
       · simpa using hh
       · exact l12_tau_normalizes_W hc h hh
     obtain ⟨w, hw, k, hk, hak⟩ :=
@@ -226,7 +173,7 @@ theorem l12_abelian_le_W (hc : Ctx4 t L S x₁ x₂ lam rho tau) {A : Subgroup G
       apply haW
       rw [hak, hk1, mul_one]
       exact hw
-    rcases mem_zpowers_eq_one_or_eq htau2 hk with hk1 | hkτ
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self htau2 hk with hk1 | hkτ
     · exact absurd hk1 hk_ne
     · have hle : A ⊓ ctxW t x₁ x₂ ≤ ctxW t x₁ x₂ ⊓ centralizer ({tau} : Set G) := by
         intro c hcc
@@ -320,8 +267,8 @@ theorem l12_W_inf_Q (hc : Ctx11 t L S x₁ x₂ lam rho tau) :
       rw [this]
       exact (ctxQ t tau x₁ x₂ rho).mul_mem hxQ
         ((ctxQ t tau x₁ x₂ rho).inv_mem (hc.base_le_Q hb))
-    have ht2 : t * t = 1 := S4A.t_mul_self hc.hyp
-    rcases mem_zpowers_eq_one_or_eq ht2 hp with hp1 | hpt
+    have ht2 : t * t = 1 := p12a_hyp_t_sq hc.hyp
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 hp with hp1 | hpt
     · rw [hxp, hp1, one_mul]; exact hb
     · exact absurd (hpt ▸ hpQ) (l12_t_not_mem_Q hc)
   · intro x hx

@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.LRed5Pair
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -65,7 +66,7 @@ theorem b56_of_pairData (h56 : AsB56) (hV : ∀ v : V, v * v = 1)
       rcases h₂ with ⟨⟨e₂⟩, -⟩ | ⟨n, K, _, _, -, π, hπ⟩
       · have := FFL.nontrivial_statedSL (n := 3) (by norm_num) (ZMod 2)
         exact FFL.ne_bot_of_mulEquiv e₂
-      · have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+      · have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
         have := FFL.nontrivial_statedSL le_rfl K
         intro hb
         subst hb
@@ -81,16 +82,16 @@ theorem b56_of_pairData (h56 : AsB56) (hV : ∀ v : V, v * v = 1)
         norm_num
       · exfalso
         have h1 := card_eq_of_nat_realizes1527d hπ
-        rw [card_statedSL_two1527d, hK, hβ] at h1
-        exact LRed5.sl2_ne_168_two_pow (FFL.one_le_of_card hK) h1.symm
+        rw [GH74.GLS.Stage4.Rest.ng_card_statedSL, hK, hβ] at h1
+        exact LRed5.sl2_ne_168_two_pow (one_le_of_card_field hK) h1.symm
     have hDS : ∃ k, k ≤ 2 ∧
         DirectSumOfCopies G₂ (commV G₂) ⊥ (FFModel.nat (StatedSL 3 (ZMod 2))) k := by
       rcases h₂ with ⟨-, k, hk, hD⟩ | ⟨n, K, _, _, hK, π, hπ⟩
       · exact ⟨k, hk, hD⟩
       · exfalso
         have h1 := card_eq_of_nat_realizes1527d hπ
-        rw [card_statedSL_two1527d, hK, hβ] at h1
-        exact LRed5.sl2_ne_168_two_pow (FFL.one_le_of_card hK) h1.symm
+        rw [GH74.GLS.Stage4.Rest.ng_card_statedSL, hK, hβ] at h1
+        exact LRed5.sl2_ne_168_two_pow (one_le_of_card_field hK) h1.symm
     rcases hsplit with ⟨a, b⟩ | ⟨a, b⟩
     · have e₁' : L₁ = G₁ := Subgroup.eq_of_le_of_card_ge a (by rw [c₁, P.c₁])
       have e₂' : L₂ = G₂ := Subgroup.eq_of_le_of_card_ge b (by rw [c₂, P.c₂])

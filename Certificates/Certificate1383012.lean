@@ -2,6 +2,7 @@ module
 
 public import CFSG.OddTranspositions.PartThree.Eleven.Minus.FrameCheck
 import Certificates.Kernel.MinusFrame.ArrFacts
+import CFSG.Shared.Certificates.Kernel.MinusFrame.SmallFacts
 
 public section
 

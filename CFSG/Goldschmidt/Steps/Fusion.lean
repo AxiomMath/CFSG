@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoreEmbedding
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Goldschmidt.StrongClosure
 public import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -112,18 +114,6 @@ private theorem le_normalizer_of_stronglyClosed {S A : Subgroup G} (hAS : A ≤ 
     have h1 := conj_mem_of_stronglyClosed hAS hcl hs ha
     rwa [show s⁻¹ * (s * h * s⁻¹) * s = h by group] at h1
 
-private theorem mem_normalizer_sup {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_sup, hH, hK]
-
-private theorem normalizer_le_normalizer_centralizer (Q : Subgroup G) :
-    Subgroup.normalizer (Q : Set G) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (Q : Set G) : Subgroup G) : Set G) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.centralizer_le_normalizer _)).1
-    (Subgroup.normal_subgroupOf_centralizer_normalizer _)
-
 private def seriesStab (Q D : Subgroup G) : Subgroup G where
   carrier := {g | g ∈ Subgroup.normalizer (Q : Set G) ∧ (∀ q ∈ Q, q⁻¹ * (g⁻¹ * q * g) ∈ D) ∧
     ∀ z ∈ D, g⁻¹ * z * g = z}
@@ -217,11 +207,6 @@ private theorem exists_index_eq_pow [Finite G] {p : ℕ} [Fact p.Prime] {Q C K :
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hp
   exact ⟨k, by rw [Subgroup.index_eq_card]; exact hk⟩
 
-private theorem isPGroup_zpowers_of_pow_eq_one {p : ℕ} [hp : Fact p.Prime] {x : G} {k : ℕ}
-    (hk : x ^ (p ^ k) = 1) : IsPGroup p (Subgroup.zpowers x) := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp.out).1 (orderOf_dvd_of_pow_eq_one hk)
-  exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-
 end Helpers
 
 theorem N4a :
@@ -241,14 +226,14 @@ theorem N4a :
   have hCK : C ≤ K := centralizer_le_seriesStab inf_le_left
   have hKN : K ≤ N := fun g hg => (mem_seriesStab.1 hg).1
   have hNK : N ≤ Subgroup.normalizer (K : Set G) := normalizer_le_normalizer_seriesStab hND
-  have hNC : N ≤ Subgroup.normalizer (C : Set G) := normalizer_le_normalizer_centralizer Q
+  have hNC : N ≤ Subgroup.normalizer (C : Set G) := normalizer_le_centralizer_normalizer Q
   have hpow : ∀ g ∈ K, ∃ k : ℕ, g ^ (2 ^ k) ∈ C := fun g hg =>
     N2 G Q (Q ⊓ A) hQ2 inf_le_left g (mem_seriesStab.1 hg).2.1 (mem_seriesStab.1 hg).2.2
   have hQKN : Q ⊔ K ≤ N := sup_le Subgroup.le_normalizer hKN
   have hR : Q ⊔ K = Q ⊔ C := by
-    refine hrad _ (sup_le_sup_left hCK Q) hQKN (fun n hn => mem_normalizer_sup hn (hNK hn)) ?_
+    refine hrad _ (sup_le_sup_left hCK Q) hQKN (fun n hn => mem_normalizer_sup' hn (hNK hn)) ?_
     exact exists_index_eq_pow hKN
-      (fun r hr => mem_normalizer_sup (hQKN hr) (hNC (hQKN hr))) hpow
+      (fun r hr => mem_normalizer_sup' (hQKN hr) (hNC (hQKN hr))) hpow
   have hAN : A ⊓ N ≤ Q := by
     rintro x ⟨hxA, hxN⟩
     have hxK : x ∈ K := by
@@ -275,7 +260,7 @@ theorem N4a :
     have hP : IsPGroup 2 (A ⊔ Q : Subgroup G) := S.isPGroup.to_le (sup_le hAS hQS)
     obtain ⟨Y, hQY, hYP, hYN, -⟩ :=
       CFSG.section10_exists_pSubgroup_gt_le_normalizer_of_lt_pgroup hP hlt
-    obtain ⟨y, hyY, hyQ⟩ := IsConcreteLE.exists_of_lt hQY
+    obtain ⟨y, hyY, hyQ⟩ := exists_mem_notMem_of_lt hQY
     obtain ⟨a, ha, q, hq, rfl⟩ : y ∈ (A : Set G) * (Q : Set G) := by
       rw [← Subgroup.coe_mul_of_right_le_normalizer_left A Q (hQS.trans hSA)]
       exact hYP hyY

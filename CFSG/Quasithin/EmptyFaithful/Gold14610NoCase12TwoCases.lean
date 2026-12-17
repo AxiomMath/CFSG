@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Gold14610NoCase12Two
 public import CFSG.Quasithin.Background.F6SQTK
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -16,17 +18,6 @@ namespace Gold14610
 namespace NC12
 
 variable {D : Type} [Group D] [Finite D]
-
-theorem card_subgroup_prod {G H : Type*} [Group G] [Group H] (A : Subgroup G) (B : Subgroup H) :
-    Nat.card ↥(A.prod B) = Nat.card ↥A * Nat.card ↥B := by
-  rw [← Nat.card_prod]
-  exact Nat.card_congr (Subgroup.prodEquiv A B).toEquiv
-
-theorem alt3_comm {x y : Equiv.Perm (Fin 3)} (hx : x ∈ alternatingGroup (Fin 3))
-    (hy : y ∈ alternatingGroup (Fin 3)) : x * y = y * x := by
-  have key : ∀ x y : Equiv.Perm (Fin 3), Equiv.Perm.sign x = 1 → Equiv.Perm.sign y = 1 →
-      x * y = y * x := by decide
-  exact key x y (Equiv.Perm.mem_alternatingGroup.mp hx) (Equiv.Perm.mem_alternatingGroup.mp hy)
 
 theorem exists_normal_of_perm_prod {D₁ D₂ : Subgroup D} (hT : IsGoldschmidtTriple D₁ D₂)
     (e : D ≃* Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3)) :

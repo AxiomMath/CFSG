@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightTwelveDefs
 public import CFSG.LocalAnalysis.WeakClosure81.EightTwo
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -40,14 +41,14 @@ theorem eight_thirteen_faithful {V H T A : Subgroup G} {i : ℕ} (hV7 : Hyp7 V)
     have hO2T : pCoreOf 2 H ≤ T := pCoreOf_le_of_isCalH hH hT
     have hC : omegaOneCenterOf T ≤ omegaOneCenterOf (pCoreOf 2 H) := by
       intro c hc
-      have hcT : c ∈ T := omegaOneCenterOf_le T hc
+      have hcT : c ∈ T := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T hc
       have hcC : ∀ y ∈ T, y * c = c * y := fun y hy =>
         mem_centralizer_of_mem_omegaOneCenterOf hc hy
       have hcCen : c ∈ centralizer (pCoreOf 2 H : Set G) :=
         Subgroup.mem_centralizer_iff.mpr fun y hy => hcC y (hO2T hy)
       have hcO2 : c ∈ pCoreOf 2 H := hH.2.1 ⟨hTH.le hcT, hcCen⟩
       exact mem_omegaOneCenterOf hcO2 (fun y hy => hcC y (hO2T hy))
-        ((B2F.isElemAbelian_omegaOneCenterOf T).2 c hc)
+        ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian T).2 c hc)
     unfold eGrp
     refine conjClosure_le fun h hh c hc => ?_
     have hHnorm : H ≤ Subgroup.normalizer (omegaOneCenterOf (pCoreOf 2 H) : Set G) :=
@@ -55,9 +56,9 @@ theorem eight_thirteen_faithful {V H T A : Subgroup G} {i : ℕ} (hV7 : Hyp7 V)
         (normalizer_le_normalizer_omegaOneCenterOf (pCoreOf 2 H))
     exact (Subgroup.mem_normalizer_iff.mp (hHnorm hh) c).1 (hC hc)
   have hEab : IsElemAbelian 2 (eGrp H T) :=
-    CFSG.Open.IsElemAbelian.mono (B2F.isElemAbelian_omegaOneCenterOf (pCoreOf 2 H)) hEO
+    CFSG.Open.IsElemAbelian.mono (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian (pCoreOf 2 H)) hEO
   have hEH : eGrp H T ≤ H :=
-    hEO.trans ((omegaOneCenterOf_le _).trans (CFSG.openPCoreOf_le 2 H))
+    hEO.trans ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _).trans (CFSG.openPCoreOf_le 2 H))
   have hAH : A ≤ H := hAT.trans hTH.le
   have hAN : A ≤ normalizer (eGrp H T : Set G) := fun a ha =>
     le_normalizer_conjClosure (omegaOneCenterOf T) H (hAH ha)
@@ -78,7 +79,7 @@ theorem eight_thirteen_faithful {V H T A : Subgroup G} {i : ℕ} (hV7 : Hyp7 V)
         obtain ⟨heE, heV⟩ := Subgroup.mem_inf.mp he
         have heC : e ∈ centralizer (eGrp H T : Set G) :=
           Subgroup.mem_centralizer_iff.mpr fun y hy =>
-            (E1.commute_of_isElemAbelian hEab heE hy).symm
+            (StandardType.a8nr_comm_of_mem hEab heE hy).symm
         have hmem : e ∈ (conjSubgroup V g ⊓ H) ⊓ centralizer (eSub V H T : Set G) :=
           Subgroup.mem_inf.mpr ⟨Subgroup.mem_inf.mpr ⟨heV, hEH heE⟩,
             Subgroup.centralizer_le hEHE heC⟩
@@ -89,3 +90,20 @@ theorem eight_thirteen_faithful {V H T A : Subgroup G} {i : ℕ} (hV7 : Hyp7 V)
 end CFSG.LocalAnalysis.WeakClosure81
 
 end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.Sit813.card_A_eq_four {V H T A L K : Subgroup G} {i : ℕ} (h : Sit813 V H T i A L K) :
+    Nat.card A = 4 := by
+  obtain ⟨-, g, hAg, -⟩ := h.mem
+  have hV : IsElemAbelian 2 V := h.minCex.hyp.hyp7.1
+  have hAab : IsElemAbelian 2 A := (Quasithin.conjSubgroup_isElemAbelian hV g).mono hAg
+  have hA2 : IsPGroup 2 ↥A := CFSG.Open.IsElemAbelian.isPGroup hAab
+  rw [card_eq_two_pow_of_isPGroup hA2, h.concl812.2.2.1]
+  norm_num
+
+end CFSG.LocalAnalysis.WeakClosure81

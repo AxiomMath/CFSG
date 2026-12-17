@@ -72,36 +72,13 @@ public import Certificates.Certificate116
 public import Certificates.Certificate117
 public import Certificates.Certificate120
 public import Certificates.Certificate123
-public import Certificates.Certificate3017
-public import Certificates.Certificate3029
 public import Certificates.Certificate3084
-public import Certificates.Certificate3086
-public import Certificates.Certificate3119
 public import Certificates.Certificate3120
-public import Certificates.Certificate3139
-public import Certificates.Certificate3167
-public import Certificates.Certificate3168
-public import Certificates.Certificate3172
-public import Certificates.Certificate8010
-public import Certificates.Certificate8011
-public import Certificates.Certificate8012
-public import Certificates.Certificate8013
-public import Certificates.Certificate8014
-public import Certificates.Certificate8015
-public import Certificates.Certificate8016
-public import Certificates.Certificate8017
 public import Certificates.Certificate8018
 public import Certificates.Certificate8019
 public import Certificates.Certificate8020
-public import Certificates.Certificate8022
 public import Certificates.Certificate8024
-public import Certificates.Certificate8025
-public import Certificates.Certificate8026
-public import Certificates.Certificate8027
-public import Certificates.Certificate8028
 public import Certificates.Certificate8029
-public import Certificates.Certificate8030
-public import Certificates.Certificate8031
 public import Certificates.Certificate8032
 public import Certificates.Certificate8033
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3320
@@ -205,12 +182,10 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma14j
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
 public import CFSG.GH74.GLS.IVK.Proofs2.C3Ivk102L
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hb
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13d
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13g
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -277,10 +252,8 @@ public import CFSG.Sporadic.Th.Max3.Packet
 public import CFSG.Sporadic.Th.Max3.Quotient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
 public import CFSG.Walter.W67.W2Lemma26A
-public import Certificates.Certificate10091Base
 public import Certificates.Certificate7000
 public import Certificates.Certificate7001
 public import Certificates.Certificate7002
@@ -293,6 +266,10 @@ public import Certificates.Certificate7008
 public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 
@@ -312,11 +289,6 @@ theorem factAutL45Sylow_holds : FactAutL45Sylow := by
 
 namespace Frontier331
 
-theorem a38Cat :
-    A38ForSQTKCat :=
-  Vol2Native.a38ForSQTKCat_of_facts CFSG.Quasithin.mult2Fact Vol2Native.a134SQTKFactCat
-    Vol2Native.a36CoreForSQTKCat_proved Vol2Native.a37ForSQTKCat_proved
-
 theorem a312Cat
     (hList : Vol2Native.A312ListFactsCat) : Vol2Native.A312ForSQTKCat :=
   Vol2Native.a312ForSQTKCat_of_facts hList Vol2Native.a312SL2Fact
@@ -329,7 +301,7 @@ theorem a312
 
 theorem stmt3_3_10_of_frontier
     (h311 : Theorem311Stmt) : Stmt3_3_10 :=
-  stmt3_3_10_of_b56 a38Cat Vol2Native.a39ForSQTKCat_proved h311 rankOneListedFacts asB56_holds
+  stmt3_3_10_of_b56 A7.a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved h311 rankOneListedFacts asB56_holds
     VolI.a38TypesSLThree_holds
 
 end Frontier331

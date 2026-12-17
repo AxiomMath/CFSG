@@ -2,14 +2,13 @@ module
 
 public import CFSG.Quasithin.Recognition.HSTypeS6
 public import CFSG.Permutation.FinPackInv
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.Quasithin.HSType.Pack15a
 
 open Equiv CFSG.Permutation.FinPack
-
-theorem six_le : (6 : ℕ) ≤ 16 := by norm_num
 
 @[expose] def vK (v : SpV) : ℕ := (v 0).val + 2 * (v 1).val + 4 * (v 2).val + 8 * (v 3).val
 

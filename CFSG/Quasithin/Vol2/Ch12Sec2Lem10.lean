@@ -15,12 +15,6 @@ variable {G : Type} [Group G] [Finite G]
 
 namespace Lem10
 
-omit [Finite G] in
-theorem autOn_le_normalizer_autOn_of_le {L N V : Subgroup G}
-    (hNL : N ≤ Subgroup.normalizer (L : Set G)) :
-    autOn N V ≤ Subgroup.normalizer (autOn L V : Set (MulAut ↥V)) :=
-  CFSG.Quasithin.AutOn.autOn_le_normalizer_autOn hNL
-
 end Lem10
 
 open Lem10
@@ -66,7 +60,7 @@ theorem stmt12_2_10_of (h1222 : Stmt12_2_2) (hOut : Out1222Fact) (hEnd : End1222
     refine hEnd G L V hV2 hLV hc hirr hO2 hmod x fun y hy => ?_
     exact ((Subgroup.mem_centralizer_iff.mp hx.2) y hy).symm
   have hMN : h.MVbar ≤ Subgroup.normalizer (autOn L V : Set (MulAut ↥V)) :=
-    Lem10.autOn_le_normalizer_autOn_of_le inf_le_left
+    L1296.autOn_le_normalizer inf_le_left
   have hLperf : autOn L V = oTwoUpper (autOn L V) := by
     rw [A4.oTwoUpper_autOn hLV,
       ← eq_oTwoUpper_of_perfect (perfect_of_mem_cComp h.faithful.1.2.1)]

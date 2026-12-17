@@ -3,6 +3,10 @@ module
 public import CFSG.LieType.Chevalley.CLSOddE7RationalDerivedIndex
 public import CFSG.RankThree.Chevalley.SteinbergCAF4CyclotomicTorus
 public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusTorus
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LieType.Chevalley.E7SupportedBruhatTorus
 
 public noncomputable section
 
@@ -49,7 +53,7 @@ theorem eq_of_rootChar_basis {c c' : Fin Tag.F4.rank → Lˣ}
   have e : ∀ a : Fin Tag.F4.rank → Lˣ, a j = ∏ i, rootChar a (f4Col D.B i) ^ D.N i j := by
     intro a
     rw [← rootChar_pi_single a j, D.single_eq_sum j, rootChar_sum]
-    exact Finset.prod_congr rfl fun i _ => rootChar_zsmul a _ _
+    exact Finset.prod_congr rfl fun i _ => HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul a _ _
   rw [e c, e c']
   exact Finset.prod_congr rfl fun i _ => by rw [h i]
 
@@ -132,10 +136,10 @@ theorem forall_rootChar_smul_eq_pow_iff (q : ℕ) (c : Fin Tag.F4.rank → Lˣ) 
     have h3 : rootChar c (f4Col D.B (f4Index 3)) = η ^ (q : ℤ) := by
       rw [← D.smul_two, h, hη, zpow_natCast]
     have h1' := h (f4Col D.B (f4Index 1))
-    rw [D.smul_one, sub_eq_add_neg, rootChar_add, rootChar_neg_eq_inv, rootChar_zsmul, h1,
+    rw [D.smul_one, sub_eq_add_neg, rootChar_add, ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, h1,
       ← hζ, ← zpow_natCast] at h1'
     have h3' := h (f4Col D.B (f4Index 3))
-    rw [D.smul_three, sub_eq_add_neg, rootChar_add, rootChar_neg_eq_inv, rootChar_zsmul, h3,
+    rw [D.smul_three, sub_eq_add_neg, rootChar_add, ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, h3,
       ← hη, ← zpow_natCast] at h3'
     refine ⟨ζ, η, (zpow_pair_iff ζ q D.ε).1 h1'.symm, (zpow_pair_iff η q D.ε).1 h3'.symm,
       D.eq_of_rootChar_basis fun k => ?_⟩
@@ -154,7 +158,7 @@ theorem forall_rootChar_smul_eq_pow_iff (q : ℕ) (c : Fin Tag.F4.rank → Lˣ) 
       intro c x
       rw [smul_eq_sum_smul_single w x, rootChar_sum, rootChar]
       refine Finset.prod_congr rfl fun j _ => ?_
-      rw [rootChar_zsmul]
+      rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
     have hc : (fun j => rootChar (D.pairTuple q ζ η) (w • Pi.single j 1)) =
         D.pairTuple q ζ η ^ q := by
       refine D.eq_of_rootChar_basis fun k => ?_
@@ -165,7 +169,7 @@ theorem forall_rootChar_smul_eq_pow_iff (q : ℕ) (c : Fin Tag.F4.rank → Lˣ) 
         rw [D.smul_zero, D.rootChar_pairTuple_one, D.rootChar_pairTuple_zero, zpow_natCast]
       · show rootChar (D.pairTuple q ζ η) (w • f4Col D.B (f4Index 1)) =
           rootChar (D.pairTuple q ζ η) (f4Col D.B (f4Index 1)) ^ q
-        rw [D.smul_one, sub_eq_add_neg, rootChar_add, rootChar_neg_eq_inv, rootChar_zsmul,
+        rw [D.smul_one, sub_eq_add_neg, rootChar_add, ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
           D.rootChar_pairTuple_one, D.rootChar_pairTuple_zero, ← zpow_natCast]
         exact ((zpow_pair_iff ζ q D.ε).2 hζ).symm
       · show rootChar (D.pairTuple q ζ η) (w • f4Col D.B (f4Index 2)) =
@@ -173,7 +177,7 @@ theorem forall_rootChar_smul_eq_pow_iff (q : ℕ) (c : Fin Tag.F4.rank → Lˣ) 
         rw [D.smul_two, D.rootChar_pairTuple_three, D.rootChar_pairTuple_two, zpow_natCast]
       · show rootChar (D.pairTuple q ζ η) (w • f4Col D.B (f4Index 3)) =
           rootChar (D.pairTuple q ζ η) (f4Col D.B (f4Index 3)) ^ q
-        rw [D.smul_three, sub_eq_add_neg, rootChar_add, rootChar_neg_eq_inv, rootChar_zsmul,
+        rw [D.smul_three, sub_eq_add_neg, rootChar_add, ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
           D.rootChar_pairTuple_three, D.rootChar_pairTuple_two, ← zpow_natCast]
         exact ((zpow_pair_iff η q D.ε).2 hη).symm
     rw [hsmul, hc, rootChar_pow_tuple]
@@ -278,7 +282,7 @@ theorem exists_ne_one_mem_torus_torusRootChar_eq_one [IsAlgClosed L] (q : ℕ) {
       exact rootDiagUnit_injective (h1.trans rootDiagUnit_one.symm)
     have h3 := D.pairTupleHom_injective q h2
     exact Prod.ext (Subtype.ext (congrArg Prod.fst h3)) (Subtype.ext (congrArg Prod.snd h3))
-  · rw [torusRootChar_rootDiagUnit _ hα]
+  · rw [ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit _ hα]
     exact congrArg Units.val hxψ
 
 end F4PairBasis
@@ -421,7 +425,7 @@ theorem rootDiagUnit_mem_map_torusGroup
   have hs0 : ∀ j, s j ≠ 0 := fun j h0 => (c j).ne_zero (by rw [← hs j, h0, map_zero])
   refine ⟨rootDiagUnit .F4 fun j => Units.mk0 (s j) (hs0 j),
     F4_rootDiagUnit_mem_torusGroup _, ?_⟩
-  rw [baseChangeGL_rootDiagUnit]
+  rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   congr 1
   funext j
   exact Units.ext (hs j)
@@ -463,12 +467,12 @@ theorem F4_exists_charRootKernel_eq
     simp only [Set.mem_ofPred_eq, charRootKernel]
     constructor
     · rintro ⟨hα, h1⟩
-      refine ⟨hα, eq_of_pow_val_eq_pow_val hξ ?_⟩
-      rw [torusRootChar_rootDiagUnit c hα, hχ] at h1
+      refine ⟨hα, eq_of_pow_val_eq hξ ?_⟩
+      rw [ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit c hα, hχ] at h1
       rw [Units.val_eq_one.1 h1, ZMod.val_zero, pow_zero]
     · rintro ⟨hα, h0⟩
       refine ⟨hα, ?_⟩
-      rw [torusRootChar_rootDiagUnit c hα, hχ, h0, ZMod.val_zero, pow_zero, Units.val_one]
+      rw [ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit c hα, hχ, h0, ZMod.val_zero, pow_zero, Units.val_one]
 
 theorem F4_inf_centralizer_eq_of_root_kernel_empty
     {L : Type} [Field L] {p : ℕ}
@@ -479,7 +483,7 @@ theorem F4_inf_centralizer_eq_of_root_kernel_empty
   obtain ⟨c, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hxH
   have hX := F4_centralizer_eq_torusGroup_of_regular hp hp3 hxp fun α hα h1 => by
     have h : α ∈ {α | IsRoot .F4 α ∧ torusRootChar (rootDiagUnit .F4 c) α = 1} :=
-      ⟨hα, by rw [torusRootChar_rootDiagUnit c hα, h1, Units.val_one]⟩
+      ⟨hα, by rw [ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit c hα, h1, Units.val_one]⟩
     rw [hreg] at h
     exact h
   rw [inf_comm (torusGroup .F4 L), ← hX, ← inf_assoc, inf_of_le_left hΓ]
@@ -493,12 +497,7 @@ theorem exists_sylow_map_le_and_conj_of_not_dvd_index {G H : Type*} [Group G] [F
   refine ⟨?_, fun P hP => ?_⟩
   · obtain ⟨S, hS⟩ := exists_sylow_le_of_not_dvd_index hidx
     exact ⟨S, Subgroup.map_le_iff_le_comap.2 hS⟩
-  · obtain ⟨c, hc⟩ := exists_conj_map_le_of_not_dvd_index hidx hP
+  · obtain ⟨c, hc⟩ := exists_conj_map_le hidx hP
     exact ⟨c, Subgroup.map_le_iff_le_comap.2 hc⟩
-
-theorem natCard_comap_of_le_range {G H : Type*} [Group G] [Group H] {φ : G →* H}
-    (hφ : Function.Injective φ) {T : Subgroup H} (hT : T ≤ φ.range) :
-    Nat.card (T.comap φ) = Nat.card T := by
-  rw [← Subgroup.card_map_of_injective hφ, Subgroup.map_comap_eq_self hT]
 
 end CFSG.RankThree.Chevalley

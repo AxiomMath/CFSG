@@ -424,3 +424,83 @@ theorem T_WWW (N N' N'' : SpaceW) : T (inW N) (inW N') (inW N'') = 0 := by
   simp [Tex, fAWW_zero_left, qf_zero]
 
 end CFSG.Monster.Griess
+
+end
+
+namespace CFSG.Monster.Parity
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+open CFSG.Monster.Griess
+open Matrix
+
+public theorem bform_inX_inX (x y : SpaceX) : bform (inX x) (inX y) = x ⬝ᵥ y := by
+  rw [bform_apply]
+  simp [dotProduct]
+
+end CFSG.Monster.Parity
+
+namespace CFSG.Monster.Griess
+open CFSG.Monster
+open CFSG.Monster.Code
+
+public theorem uQ_dotProduct_self (c : ShortIdx) : uQ c ⬝ᵥ uQ c = 32 := by
+  have h : normSq (uvec c) = 32 := (mem_minVecs_iff.1 (uvec_mem c)).2
+  unfold uQ dotProduct
+  have h' : ((∑ i, uvec c i * uvec c i : ℤ) : ℚ) = 32 := by
+    rw [show (∑ i, uvec c i * uvec c i) = normSq (uvec c) from rfl, h]
+    norm_num
+  push_cast at h'
+  exact h'
+
+end CFSG.Monster.Griess
+
+namespace CFSG.Monster.Griess.DiagonalInvariance
+
+public theorem _root_.CFSG.Monster.Griess.inW_smul' (t : ℚ) (N : SpaceW) : inW (t • N) = t • inW N := by
+  simp [Prod.smul_mk]
+
+end CFSG.Monster.Griess.DiagonalInvariance
+
+namespace CFSG.Monster.B.Rep4371
+open CFSG.Monster
+open CFSG.Monster.Spin
+open CFSG.Monster.Griess
+open Matrix
+
+public theorem inX_smul (c : ℚ) (x : SpaceX) : inX (c • x) = c • inX x := by
+  simp [inX, Prod.smul_mk]
+
+end CFSG.Monster.B.Rep4371
+
+namespace CFSG.Monster.B.Rep4371
+open CFSG.Monster
+open CFSG.Monster.Spin
+open CFSG.Monster.Griess
+open Matrix
+
+public theorem inX_sub (x y : SpaceX) : inX (x - y) = inX x - inX y := by
+  simp [inX, Prod.mk_sub_mk]
+
+end CFSG.Monster.B.Rep4371
+
+namespace CFSG.Monster.Griess.TwoCoordInvariance
+
+public theorem _root_.CFSG.Monster.Griess.OctadInv.inX_add' (x y : SpaceX) : inX (x + y) = inX x + inX y :=
+  Prod.ext (zero_add (0 : symMat)).symm (Prod.ext rfl (zero_add (0 : SpaceW)).symm)
+
+end CFSG.Monster.Griess.TwoCoordInvariance
+
+namespace CFSG.Monster.Griess.OctadInv
+open CFSG.Monster
+open Matrix
+open Module
+
+public theorem qf_basisA_pair (c : ShortIdx) {k l : Fin 24} (hkl : k ≠ l) :
+    qf c (basisA s(k, l)) = 2 * (uQ c k * uQ c l) := by
+  rw [qf, coe_basisA, ite_eq_right hkl, add_mulVec, single_mulVec_eq, single_mulVec_eq,
+    dotProduct_add, dotProduct_smul, dotProduct_smul, dotProduct_single, dotProduct_single,
+    smul_eq_mul, smul_eq_mul]
+  ring
+
+end CFSG.Monster.Griess.OctadInv

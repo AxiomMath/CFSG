@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Closing.Thompson
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Out1Slim
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSQuasi
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Closing.Fusion
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -124,16 +128,6 @@ section Rest
 variable {H : Type} [Group H] [Finite H] {L : Subgroup H}
 
 omit [Finite H] in
-theorem commutator_le_of_relIndex_eq_two {M R : Subgroup H} (hRM : R.relIndex M = 2) :
-    ⁅M, M⁆ ≤ R := by
-  have hN : (R.subgroupOf M).index = 2 := hRM
-  have h3 := commutator_le_of_index_eq_two hN
-  intro x hx
-  rw [← map_subtype_commutator] at hx
-  obtain ⟨y, hy, rfl⟩ := hx
-  exact mem_subgroupOf.1 (h3 hy)
-
-omit [Finite H] in
 theorem mem_of_two_power_order {b ℓ k : H} (hℓ : ℓ ∈ L) (hk : Odd (orderOf k))
     (hc : Commute ℓ k) (hb : b = ℓ * k) {j : ℕ} (hj : orderOf b = 2 ^ j) : b ∈ L := by
   have hbn : b ^ orderOf k = ℓ ^ orderOf k := by
@@ -199,7 +193,7 @@ theorem not_isConj_of_perfect (hperf : PerfectInvolutions (↥L ⧸ center ↥L)
     have h2 := Subgroup.mem_map_of_mem f hcomm
     rw [hfa, map_commutator] at h2
     exact commutator_mono hmap hmap h2
-  exact htR (commutator_le_of_relIndex_eq_two hRidx h1)
+  exact htR (commutator_le_of_relIndex_two hRidx h1)
 
 theorem false_of_perfect (hacc : AutCenterCondExc (↥L ⧸ center ↥L) (fun _ => False))
     (hoc : AutOddCoreTrivial (↥L ⧸ center ↥L))
@@ -237,7 +231,7 @@ theorem false_of_perfect (hacc : AutCenterCondExc (↥L ⧸ center ↥L) (fun _ 
   have hNle : N ≤ N' := by
     have : IsSimpleGroup ↥N := S.fstar.isSimpleGroup
     have hcommN : commutator ↥N = ⊤ :=
-      (isQuasisimple_of_simple S.fstar.isSimpleGroup S.fstar.nonabelian).1
+      (HardMathSupport.Solomon.LocalBalance.Lemma43Rest.b1_isQuasisimple_of_simple S.fstar.isSimpleGroup S.fstar.nonabelian).1
     intro n hn
     let f : ↥N →* H ⧸ N' := (QuotientGroup.mk' N').comp N.subtype
     have hker : commutator ↥N ≤ f.ker := by
@@ -269,7 +263,7 @@ theorem solomonCoreP_of_perfect :
   have S := ClosingSetup.of_hypQ hhyp huL
   have hY : IsSporadic (↥L ⧸ center ↥L) s := hcov.2.2
   have : IsSimpleGroup (↥L ⧸ center ↥L) := S.quasisimple.2.1
-  have hZ : center (↥L ⧸ center ↥L) = ⊥ := center_eq_bot_of_simple_nonabelian S.quasisimple.2.2
+  have hZ : center (↥L ⧸ center ↥L) = ⊥ := center_eq_bot_of_nonabelian S.quasisimple.2.2
   have hacc := autCenterCond_of_inner (D.allInner _ hY) hZ (D.center _ hY)
   exact S.false_of_perfect hacc.toExc (D.oddCore _ hY) (D.allInner _ hY) (D.perfect _ hY)
     (hTS H L K u hQu) (hT H N L K t u hcov hhyp hQu)

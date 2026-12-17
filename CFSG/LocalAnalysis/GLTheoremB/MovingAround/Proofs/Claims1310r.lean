@@ -12,8 +12,8 @@ namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1310r
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ (ExcIndex IsSixIndex IsL2EightIndex Gen2318Index
   Gen2318 IsLieQuot Seitz2313Even)
-open CFSG.HardMathSupport.Dickson.I271 (actPre autImage actHom mem_actPre actHom_mk
-  coe_normalizerMonoidHom actPre_le_left eq_top_of_sup_center_eq_top pRank_actPre)
+open CFSG.HardMathSupport.Dickson.I271 (actPre autImage actHom mem_actPre actHom_mk actPre_le_left
+  eq_top_of_sup_center_eq_top pRank_actPre)
 open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54Ns (gammaPrimeIn)
 open CFSG.AGLEmbeddingD2 (KFactSeitzRankTwo IsD2SeitzException)
 open CFSG.HardMathSupport.Solomon.LocalBalance (barOf)
@@ -35,11 +35,6 @@ theorem twoLocalRank_quot_le {m : ℕ} (hS : GLStanding G m 3) (C : Subgroup G) 
   obtain ⟨j, hj⟩ := GL83.CompFam.exists_card_eq_pow hFel
   rw [hj]
   exact Nat.pow_le_pow_right (by norm_num) (InputsSeitz6.le_of_normalizes_bar hS C hFel hT2 hT hF hj)
-
-theorem gammaPrimeIn_le_glbCore {X : Type} [Group X] [Finite X] {k : ℕ} (hk : 2 ≤ k)
-    (B K : Subgroup X) : gammaPrimeIn 3 k B K ≤ GLBCore 3 2 B :=
-  iSup₂_le fun _ hE => inf_le_right.trans ((Subgroup.centralizer_le_normalizer _).trans
-    (normalizer_le_glbCore hE.1 (hk.trans hE.2)))
 
 end Tools
 
@@ -77,7 +72,7 @@ theorem le_gammaPrime_of_fixed2 {k : ℕ} {B K : Subgroup X} (hperf : commutator
       have h2 : ∃ j : ℕ, k'' ^ (2 ^ j) = 1 := ⟨j', by rw [hk'', ← map_pow, hk, map_one]⟩
       have h3 : k'' = k' :=
         CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Gen2318Lift.twoElem_unique hodd h2 ⟨j', hk⟩ h1
-      have h4 : (k'' : X) = q * (k' : X) * q⁻¹ := coe_normalizerMonoidHom K ⟨q, hqN⟩ k'
+      have h4 : (k'' : X) = q * (k' : X) * q⁻¹ := actN_mk_coe K ⟨q, hqN⟩ k'
       have h5 : q * (k' : X) * q⁻¹ = (k' : X) := by rw [← h4, h3]
       calc q * (k' : X) = q * (k' : X) * q⁻¹ * q := by group
         _ = (k' : X) * q := by rw [h5]
@@ -212,7 +207,7 @@ theorem le_M_of_plane {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : G}
     Lemma1314.isComponentOf_barX_of_glaPComponent hKc
   have hBtel : IsElemAbelian 3 (barX 3 (Cg u) B) := isElemAbelian_barX hBel
   have hFel : IsElemAbelian 3 F :=
-    elem_mono (CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.isElemAbelian_autImage hBtel) hF
+    IsElemAbelian.mono (CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.isElemAbelian_autImage hBtel) hF
   obtain ⟨r, hr⟩ := GL83.CompFam.exists_card_eq_pow hFel
   have hr2 : 2 ≤ r := by
     by_contra hcon

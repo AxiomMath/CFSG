@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.U5LIFT.Refl
 public import CFSG.RankThree.PartOne.U5LIFT.Block
 public import CFSG.RankThree.PartOne.LSTD.Model
 public import CFSG.RankThree.PartOne.KF.U4Ambient
+import CFSG.Init.Core
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -46,18 +49,6 @@ noncomputable def mapEquiv {A' B' : Type*} [Group A'] [Group B'] (H : Subgroup A
 noncomputable def blkGEquiv {a b : Fin 5} (hab : a ≠ b) : ↥(C.blkG hab) ≃* ↥(blk C.hU hab) :=
   (mapEquiv (Bk C.hU hab) C.φ (C.phi_injOn_Bk hab)).symm.trans
     (Subgroup.subgroupOfEquivOfLe (blk_le_unitarySU hab))
-
-theorem center_eq_bot_of_mulEquiv {A' B' : Type*} [Group A'] [Group B'] (e : A' ≃* B')
-    (h : Subgroup.center B' = ⊥) : Subgroup.center A' = ⊥ := by
-  have h1 : (Subgroup.center A').map e.toMonoidHom = Subgroup.center B' :=
-    Subgroup.map_center_eq e
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : e x ∈ Subgroup.center B' := by
-    rw [← h1]
-    exact Subgroup.mem_map_of_mem e.toMonoidHom hx
-  rw [h, Subgroup.mem_bot] at hx'
-  exact Subgroup.mem_bot.mpr (e.injective (hx'.trans (map_one e).symm))
 
 structure Refl (C : U5Ctx A c L E f K) extends C.PermData where
   a : Fin 5
@@ -116,7 +107,7 @@ theorem phi_mul_zpow_mem_fixed_iff {x : unitarySU 2 f K 5}
       simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using hκ
     rw [← hvx, R.hτ.conj_diagU hv, ← diagU_inv, diagU_mul] at h3
     have h4 := diagU_injective h3
-    obtain ⟨k, hka, hkb⟩ := exists_third R.a R.b
+    obtain ⟨k, hka, hkb⟩ := exists_ne_ne_five R.a R.b
     have hk := congrFun h4 k
     have ha := congrFun h4 R.a
     simp only [Pi.mul_apply, Pi.inv_apply, Function.comp_apply, Equiv.symm_swap,
@@ -268,7 +259,7 @@ theorem phi_zElt_mem_E {ζ : Kˣ} (hζ : IsPrimitiveRoot ζ 5) : C.φ (R.zElt h�
 
 theorem phi_zElt_ne_one {ζ : Kˣ} (hζ : IsPrimitiveRoot ζ 5) : C.φ (R.zElt hζ) ≠ 1 := by
   intro h1
-  obtain ⟨k, hka, hkb⟩ := exists_third R.a R.b
+  obtain ⟨k, hka, hkb⟩ := exists_ne_ne_five R.a R.b
   have h2 : R.zElt hζ = 1 := by
     refine C.eq_one_of_ker_ent h1 (m := k) ?_
     rw [coe_zElt]
@@ -420,7 +411,7 @@ theorem kZero_eq_blkG (hqs : IsQuasisimple ↥(blk C.hU R.hab))
     R.blkG_normalized ?_ ?_ (R.phi_zElt_mem_blkG hζ) (R.phi_zElt_mem_E hζ) (R.phi_zElt_ne_one hζ)
     (fun e he => R.exists_decomp_fixed hζ he)
   · exact LocalCores.isQuasisimple_of_mulEquiv (C.blkGEquiv R.hab).symm hqs
-  · exact center_eq_bot_of_mulEquiv (C.blkGEquiv R.hab) hzc
+  · exact GorensteinWalter.center_eq_bot_of_mulEquiv (C.blkGEquiv R.hab) hzc
 
 end Refl
 

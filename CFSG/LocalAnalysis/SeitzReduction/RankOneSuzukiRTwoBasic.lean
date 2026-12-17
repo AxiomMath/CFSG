@@ -142,12 +142,4 @@ theorem exists_mem_not_mem_of_ncard_lt {H : Subgroup G} {S : Set G} (hfin : S.Fi
   change Nat.card H ≤ S.ncard at h1
   omega
 
-omit [Group G] in
-theorem ncard_insert_four_le (a b c e : G) : ({a, b, c, e} : Set G).ncard ≤ 4 := by
-  have h1 := Set.ncard_insert_le a {b, c, e}
-  have h2 := Set.ncard_insert_le b {c, e}
-  have h3 := Set.ncard_insert_le c {e}
-  rw [Set.ncard_singleton] at h3
-  omega
-
 end CFSG.SeitzReduction.RankOne

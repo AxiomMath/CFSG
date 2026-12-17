@@ -7,6 +7,9 @@ public import CFSG.Quasithin.Background.B2FactorizationResidual
 public import CFSG.Quasithin.Vol2.Ch10SecBCoordL0
 public import CFSG.Quasithin.Vol2.Ch10SecBPre
 public import CFSG.Quasithin.Vol2.Ch10StatementsB
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -42,7 +45,7 @@ theorem not_L32_of_SL2 {L : Subgroup G} {K : Type} [Field K] [Finite K] {n : ℕ
     (e : (↥L ⧸ CFSG.pCore 2 ↥L) ≃* Matrix.SpecialLinearGroup (Fin 2) K) : ¬ LBarL32 L := by
   rintro ⟨e'⟩
   have h1 := (Nat.card_congr e.toEquiv).symm.trans (Nat.card_congr e'.toEquiv)
-  rw [SecA.card_SL_two_pow hK, SecA.card_SL_three_zmod_two] at h1
+  rw [SecA.card_SL_two_pow hK, E9P2.FinL3.card_sl3] at h1
   have h2 : 2 ^ n * (4 ^ n - 1) = 2 ^ 3 * 21 := h1.trans (by norm_num)
   have hodd : Odd (4 ^ n - 1) := Nat.Even.sub_odd (Nat.one_le_pow _ _ (by norm_num))
     (Nat.even_pow.mpr ⟨by decide, by omega⟩) odd_one
@@ -56,8 +59,8 @@ theorem not_L32_of_suzuki
   rintro ⟨e'⟩
   obtain ⟨-, a, -, K, _, _, rfl, hK, ⟨e⟩⟩ := hsz
   have hc := (Nat.card_congr e.toEquiv).symm.trans (Nat.card_congr e'.toEquiv)
-  rw [CFSG.LieType.Ree.suzuki_order hK, SecA.card_SL_three_zmod_two] at hc
-  exact SecA.three_not_dvd_card_suzuki a (hc ▸ (by norm_num : 3 ∣ 168))
+  rw [CFSG.LieType.Ree.suzuki_order hK, E9P2.FinL3.card_sl3] at hc
+  exact not_three_dvd_suzuki_order a (hc ▸ (by norm_num : 3 ∣ 168))
 
 theorem bender_of_cases
     {T L I : Subgroup G}

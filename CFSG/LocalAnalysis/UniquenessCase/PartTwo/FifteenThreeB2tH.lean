@@ -17,19 +17,6 @@ section Homogeneous
 variable {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-private lemma s15_Three_isIrr_iff (A : Subgroup (MulAut W)) (J : Subgroup W) :
-    IsIrrOn A J ⊥ ↔ XMod.IsIrr ↥A J := by
-  unfold IsIrrOn XMod.IsIrr XMod.IsIrrSec XMod.IsInv StableUnder
-  constructor
-  · rintro ⟨hlt, hstab, -, hmin⟩
-    exact ⟨fun a j hj => hstab a a.2 j hj, hlt,
-      fun J' hJ' _ hJ'J => hmin J' (fun a ha u hu => hJ' ⟨a, ha⟩ u hu) bot_le hJ'J⟩
-  · rintro ⟨hinv, hlt, hmin⟩
-    exact ⟨hlt, (fun a ha u hu => hinv ⟨a, ha⟩ u hu),
-      (fun a _ u hu => by rw [Subgroup.mem_bot] at hu ⊢; rw [hu, map_one]),
-      fun J' hJ' _ hJ'J => hmin J' (fun a u hu => hJ' (a : MulAut W) a.2 u hu) bot_le hJ'J⟩
-
-omit [Finite W] in
 private lemma s15_Three_secIso_of_secIsoL {A : Subgroup (MulAut W)} {J J' : Subgroup W}
     (h : SecIsoL A J ⊥ J' ⊥) : s15SecIso A J ⊥ J' ⊥ := by
   obtain ⟨-, -, -, -, -, -, β, hs, hk, he⟩ := (CFSG.Quasithin.B5.secIsoL_iff).1 h
@@ -69,31 +56,31 @@ private lemma s15_Three_iso_of_secIso {A : Subgroup (MulAut W)} {J J' : Subgroup
 omit [Finite W] in
 private lemma s15_Three_secIso_refl {A : Subgroup (MulAut W)} {J : Subgroup W}
     (hJ : IsIrrOn A J ⊥) : s15SecIso A J ⊥ J ⊥ :=
-  s15_Three_secIso_of_iso ((s15_Three_isIrr_iff A J).1 hJ).1
-    ((s15_Three_isIrr_iff A J).1 hJ).1 (XMod.Iso.refl J)
+  s15_Three_secIso_of_iso ((s16e_two_isIrr_iff A J).1 hJ).1
+    ((s16e_two_isIrr_iff A J).1 hJ).1 (XMod.Iso.refl J)
 
 omit [Finite W] in
 private lemma s15_Three_secIso_symm {A : Subgroup (MulAut W)} {J J' : Subgroup W}
     (hJ : IsIrrOn A J ⊥) (hJ' : IsIrrOn A J' ⊥) (h : s15SecIso A J ⊥ J' ⊥) :
     s15SecIso A J' ⊥ J ⊥ :=
-  s15_Three_secIso_of_iso ((s15_Three_isIrr_iff A J').1 hJ').1
-    ((s15_Three_isIrr_iff A J).1 hJ).1
-    (XMod.Iso.symm ((s15_Three_isIrr_iff A J).1 hJ).1
-      (s15_Three_iso_of_secIso ((s15_Three_isIrr_iff A J).1 hJ).1
-        ((s15_Three_isIrr_iff A J').1 hJ').1 h))
+  s15_Three_secIso_of_iso ((s16e_two_isIrr_iff A J').1 hJ').1
+    ((s16e_two_isIrr_iff A J).1 hJ).1
+    (XMod.Iso.symm ((s16e_two_isIrr_iff A J).1 hJ).1
+      (s15_Three_iso_of_secIso ((s16e_two_isIrr_iff A J).1 hJ).1
+        ((s16e_two_isIrr_iff A J').1 hJ').1 h))
 
 omit [Finite W] in
 private lemma s15_Three_secIso_trans {A : Subgroup (MulAut W)} {J J' J'' : Subgroup W}
     (hJ : IsIrrOn A J ⊥) (hJ' : IsIrrOn A J' ⊥) (hJ'' : IsIrrOn A J'' ⊥)
     (h : s15SecIso A J ⊥ J' ⊥) (h' : s15SecIso A J' ⊥ J'' ⊥) :
     s15SecIso A J ⊥ J'' ⊥ :=
-  s15_Three_secIso_of_iso ((s15_Three_isIrr_iff A J).1 hJ).1
-    ((s15_Three_isIrr_iff A J'').1 hJ'').1
+  s15_Three_secIso_of_iso ((s16e_two_isIrr_iff A J).1 hJ).1
+    ((s16e_two_isIrr_iff A J'').1 hJ'').1
     (XMod.Iso.trans
-      (s15_Three_iso_of_secIso ((s15_Three_isIrr_iff A J).1 hJ).1
-        ((s15_Three_isIrr_iff A J').1 hJ').1 h)
-      (s15_Three_iso_of_secIso ((s15_Three_isIrr_iff A J').1 hJ').1
-        ((s15_Three_isIrr_iff A J'').1 hJ'').1 h'))
+      (s15_Three_iso_of_secIso ((s16e_two_isIrr_iff A J).1 hJ).1
+        ((s16e_two_isIrr_iff A J').1 hJ').1 h)
+      (s15_Three_iso_of_secIso ((s16e_two_isIrr_iff A J').1 hJ').1
+        ((s16e_two_isIrr_iff A J'').1 hJ'').1 h'))
 
 omit [Finite W] in
 private lemma s15_Three_irr_map_of_normalizes {A : Subgroup (MulAut W)} {n : MulAut W}
@@ -176,24 +163,24 @@ private lemma s15_Three_secIso_map_conj {A N : Subgroup (MulAut W)}
     s15SecIso A (J.map n.toMonoidHom) ⊥ (J'.map n.toMonoidHom) ⊥ := by
   have hJm : IsIrrOn A (J.map n.toMonoidHom) ⊥ := s15_Three_irr_map_of_normalizes (hN n hn) hJ
   have hJm' : IsIrrOn A (J'.map n.toMonoidHom) ⊥ := s15_Three_irr_map_of_normalizes (hN n hn) hJ'
-  exact s15_Three_secIso_of_iso ((s15_Three_isIrr_iff A _).1 hJm).1
-    ((s15_Three_isIrr_iff A _).1 hJm').1
+  exact s15_Three_secIso_of_iso ((s16e_two_isIrr_iff A _).1 hJm).1
+    ((s16e_two_isIrr_iff A _).1 hJm').1
     (s15_Three_iso_map_conj hN hn
-      (s15_Three_iso_of_secIso ((s15_Three_isIrr_iff A J).1 hJ).1
-        ((s15_Three_isIrr_iff A J').1 hJ').1 h))
+      (s15_Three_iso_of_secIso ((s16e_two_isIrr_iff A J).1 hJ).1
+        ((s16e_two_isIrr_iff A J').1 hJ').1 h))
 
 omit [Finite W] in
 private lemma s15_Three_secIso_exists_of_le_sSup {A : Subgroup (MulAut W)}
     {S : Set (Subgroup W)} (hS : ∀ J ∈ S, IsIrrOn A J ⊥) {K : Subgroup W}
     (hK : IsIrrOn A K ⊥) (hle : K ≤ sSup S) : ∃ J ∈ S, s15SecIso A K ⊥ J ⊥ := by
   have hS' : ∀ i : S, XMod.IsIrr ↥A (i : Subgroup W) :=
-    fun i => (s15_Three_isIrr_iff A i).1 (hS i i.2)
-  have hK' : XMod.IsIrr ↥A K := (s15_Three_isIrr_iff A K).1 hK
+    fun i => (s16e_two_isIrr_iff A i).1 (hS i i.2)
+  have hK' : XMod.IsIrr ↥A K := (s16e_two_isIrr_iff A K).1 hK
   have hle' : K ≤ ⨆ i : S, (i : Subgroup W) := by rwa [sSup_eq_iSup'] at hle
   obtain ⟨i, hiso⟩ := SmithD391.exists_iso_of_le_iSup (A := ↥A)
     (S := fun i : S => (i : Subgroup W)) hS' hK' hle'
-  exact ⟨i, i.2, s15_Three_secIso_of_iso ((s15_Three_isIrr_iff A K).1 hK).1
-    ((s15_Three_isIrr_iff A i).1 (hS i i.2)).1 hiso⟩
+  exact ⟨i, i.2, s15_Three_secIso_of_iso ((s16e_two_isIrr_iff A K).1 hK).1
+    ((s16e_two_isIrr_iff A i).1 (hS i i.2)).1 hiso⟩
 
 theorem s15_Three_homog_split {A N : Subgroup (MulAut W)}
     (hN : ∀ n ∈ N, s15Normalizes n A) (hsemi : s15Semisimple A) {I I' : Subgroup W}

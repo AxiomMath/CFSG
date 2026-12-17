@@ -51,7 +51,7 @@ theorem l34g_diag_step [Finite G] {v x u : G} {D I : Subgroup G} (hv : orderOf v
     hD₂.conjugate (Subgroup.mem_centralizer_singleton_iff.mpr hvv₂)
   have hD₂v_eq : CFSG.conjugate D₂ v = CFSG.conjugate (CFSG.conjugate I v) x := by
     dsimp [D₂]
-    rw [l34g_conjugate_conjugate I x v, hxv, ← l34g_conjugate_conjugate I v x]
+    rw [GF2Type.CenterFour.cj_conj_conj I x v, hxv, ← GF2Type.CenterFour.cj_conj_conj I v x]
   have hne : CFSG.conjugate D₂ v ≠ D₂ := by
     intro heq
     have heq' : CFSG.conjugate (CFSG.conjugate I v) x = CFSG.conjugate I x := by

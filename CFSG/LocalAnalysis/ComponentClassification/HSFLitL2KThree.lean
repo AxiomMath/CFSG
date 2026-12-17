@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL2KFrame
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL2KLift
 public import CFSG.Dihedral.Glauberman.DicksonMaxTables
+public import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification_2
 
 public noncomputable section
 
@@ -10,9 +12,6 @@ namespace CFSG.ComponentClassification.HSFLit.L2K
 
 open CFSG Subgroup Equiv CFSG.ComponentClassification.UnbalancedLayer GorensteinWalter
 open CFSG.ComponentClassification.AutL2Facts CFSG.ComponentClassification.CatalogueSchreierLinearTwo
-
-theorem mul_sq_A4 : ∀ a b : alternatingGroup (Fin 4), a ^ 2 = 1 → b ^ 2 = 1 → (a * b) ^ 2 = 1 := by
-  decide
 
 abbrev cyc3A4 : alternatingGroup (Fin 4) :=
   ⟨swap 0 2 * swap 0 1, Equiv.Perm.mem_alternatingGroup.mpr (by decide)⟩
@@ -24,7 +23,7 @@ theorem cyc3A4_fpf :
 @[expose] def kleinA4 : Subgroup (alternatingGroup (Fin 4)) where
   carrier := {g | g ^ 2 = 1}
   one_mem' := one_pow 2
-  mul_mem' := fun {a b} ha hb => mul_sq_A4 a b ha hb
+  mul_mem' := fun {a b} ha hb => a4_mul_sq a b ha hb
   inv_mem' := fun {a} ha => by
     have ha' : a ^ 2 = 1 := ha
     change a⁻¹ ^ 2 = 1
@@ -95,7 +94,7 @@ theorem isSylowIn_of_card {Q : Subgroup (PSL2 F)} (hQ : IsPGroup 2 Q)
 theorem exists_fpf_bar (S : Gens A) : ∃ y ∈ fieldCent Fr.σ, (∀ q ∈ Fr.QV, y * q * y⁻¹ ∈ Fr.QV) ∧
     ∀ q ∈ Fr.QV, q ≠ 1 → y * q * y⁻¹ ≠ q := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : (2 : Fr.K₀) ≠ 0 := two_ne_zero_of_isOddPrimePower Fr.K₀_odd
+  have h2 : (2 : Fr.K₀) ≠ 0 := GorensteinWalter.two_ne_zero_of_isOddPrimePower_card Fr.K₀_odd
   obtain ⟨H, ⟨φ⟩⟩ := CFSG.Glauberman.Dickson.QuatTable.exists_alternatingFour_subgroup h2
   set ψ₀ : alternatingGroup (Fin 4) →* PSL2 F :=
     (psl2Sub Fr.K₀).comp (H.subtype.comp φ.symm.toMonoidHom) with hψ₀

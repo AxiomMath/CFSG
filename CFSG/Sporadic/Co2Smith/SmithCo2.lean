@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Co2Smith.Structure
 public import CFSG.Sporadic.Co2Smith.Frame
 public import CFSG.ClassicalGroups.Symplectic.Simple
+import Certificates.Kernel.Co2SmithS.Smith
 
 public section
 
@@ -81,7 +82,7 @@ theorem xE_mem_Cz :
 theorem xFpf_spec :
     ∀ s < 2, ∀ v < 255, Native.commRows (Native.fRows seedRowsArr)[8]!
     (Native.nfRows seedRowsArr hR s (v + 1)) = false := by
-  have h := xFpf_check
+  have h := CertificateChecks.KernelCo2SmithS.xFpf_ok'
   simp only [Native.xFpfOK, List.all_eq_true, List.mem_range, Bool.not_eq_true'] at h
   exact h
 

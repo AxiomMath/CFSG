@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S11.SecTenEight
 public import CFSG.RankThree.PartOne.S12.InputsEleven
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -35,15 +36,6 @@ theorem thetaQuotientAction_eq_conj_of_mem {p : ℕ} {A L : Subgroup G}
       simp
     rw [this]
     rfl
-
-omit [Finite G] in
-theorem mem_normalizer_zpowers_of_commute {c x : G} (hxc : x * c = c * x) :
-    x ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-  refine Subgroup.centralizer_le_normalizer _ ?_
-  rw [Subgroup.mem_centralizer_iff]
-  intro h hh
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-  exact (Commute.zpow_left (show Commute c x from hxc.symm) k).eq
 
 theorem inSec11Two_of_inspections (hS : SchreierFor InCatalog) (h107 : InSec10Seven)
     (h108 : InSec10EightMoving) (h66 : Sec6SixFieldAutomorphismPlane) : InSec11Two := by
@@ -108,7 +100,7 @@ theorem inSec11Two_of_inspections (hS : SchreierFor InCatalog) (h107 : InSec10Se
             simpa using congrArg Subtype.val this
           have hXle : Subgroup.zpowers x ≤ A := (Subgroup.zpowers_le).mpr hx
           have hXN : Subgroup.zpowers x ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-            (Subgroup.zpowers_le).mpr (mem_normalizer_zpowers_of_commute hxc)
+            (Subgroup.zpowers_le).mpr (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hxc)
           have hXJ := hcont (Subgroup.zpowers x) hXN (by rw [Nat.card_zpowers, hxord])
             ⟨S, hS1, hS2, hSL, hXle.trans hAS⟩
           exact hXJ (Subgroup.mem_zpowers x)

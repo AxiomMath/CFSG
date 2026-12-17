@@ -3,6 +3,9 @@ module
 public import Certificates.Kernel.Om1K.Glue
 public import Certificates.Kernel.Om1K.ChecksO
 public import Certificates.Kernel.Om1K.ChecksC
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -24,9 +27,6 @@ def codeSet (len C : Nat) : Set (Fin 240) := {x | ∃ t < len, pg 8 (mask 8) C t
 
 theorem mem_codeSet {len C : Nat} {x : Fin 240} :
     x ∈ codeSet len C ↔ ∃ t < len, pg 8 (mask 8) C t = x.val := Iff.rfl
-
-theorem oband {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := CFSG.KC.SetOrb.band h
 
 theorem img_set {len P C C' M M' : Nat} {g : Equiv.Perm (Fin 240)} (hP : PR P g)
     (hC : codeOK 240 8 len C M = true) (hC' : codeOK 240 8 len C' M' = true)
@@ -79,7 +79,7 @@ theorem key_of_set {len C C' M M' : Nat} (hC : codeOK 240 8 len C M = true)
       have hx : (⟨pg 8 (mask 8) C' t, c1' t ht⟩ : Fin 240) ∈ codeSet len C := h.symm ▸ ⟨t, ht, rfl⟩
       exact hx
   have e : codeArr 8 len C = codeArr 8 len C' :=
-    Array.ext' (eq_of_pairwise_lt (pairwise_codeArr hC) (pairwise_codeArr hC') hmem)
+    Array.ext' (CFSG.eq_of_pairwise_lt (pairwise_codeArr hC) (pairwise_codeArr hC') hmem)
   rw [← foldl_code 240 8 C len, ← foldl_code 240 8 C' len, e]
 
 theorem set_inj {N len : Nat} {C M S : Nat → Nat}
@@ -139,19 +139,14 @@ section Chain
 
 variable {H β : Type*} [Group H] [Finite H] [MulAction H β]
 
-omit [Finite H] in
-theorem card_stab_mul_ncard (ω : β) :
-    Nat.card (MulAction.stabilizer H ω) * (MulAction.orbit H ω).ncard = Nat.card H := by
-  rw [← MulAction.index_stabilizer, Subgroup.card_mul_index]
-
 theorem chain_bound (r F : β) {a b k : Nat} (ha : a ≤ (MulAction.orbit H r).ncard)
     (hb : b ≤ (MulAction.orbit (MulAction.stabilizer H r) F).ncard)
     (hk : (MulAction.orbit (MulAction.stabilizer H F) r).ncard ≤ k) :
     a * b ≤ k * (MulAction.orbit H F).ncard := by
-  have e1 := card_stab_mul_ncard (H := H) F
-  have e2 := card_stab_mul_ncard (H := H) r
-  have e3 := card_stab_mul_ncard (H := MulAction.stabilizer H F) r
-  have e4 := card_stab_mul_ncard (H := MulAction.stabilizer H r) F
+  have e1 := CFSG.card_stab_mul_ncard (G := H) F
+  have e2 := CFSG.card_stab_mul_ncard (G := H) r
+  have e3 := CFSG.card_stab_mul_ncard (G := MulAction.stabilizer H F) r
+  have e4 := CFSG.card_stab_mul_ncard (G := MulAction.stabilizer H r) F
   let f : MulAction.stabilizer (MulAction.stabilizer H F) r →
       MulAction.stabilizer (MulAction.stabilizer H r) F := fun x => ⟨⟨x.1.1, x.2⟩, x.1.2⟩
   have hf : Function.Injective f := by
@@ -247,9 +242,9 @@ theorem orb_parts {i : Nat} (hi : i < 3150) :
       treeK 8 24 7 A.XG.G A.Orb.C A.Orb.M (fun j => j) A.Orb.D i = true ∧ A.covK i = true := by
   have h := orbOK_all i hi
   unfold A.orbOK at h
-  obtain ⟨h1, h⟩ := oband h
-  obtain ⟨h2, h⟩ := oband h
-  obtain ⟨h3, h4⟩ := oband h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h
   exact ⟨h1, h2, h3, h4⟩
 
 theorem orb_code : ∀ i < 3150, codeOK 240 8 24 (A.Orb.C i) (A.Orb.M i) = true :=
@@ -263,19 +258,16 @@ theorem F0_eq : codeSet 24 (A.Orb.C 0) = Om1Facts.neg 15 :=
   set_neg (by norm_num) (orb_code 0 (by norm_num)) A.kF0
 
 theorem xg_mem : ∀ k < 7, ∃ g ∈ Om1Facts.G wX, PR (A.XG.G k) g := fun k hk =>
-  ⟨_, E_mem_G (getD_mem (by rw [A.kLens.2.2.2.2.2.1]; exact hk)), pr_XG hk⟩
-
-theorem tgO_mem : ∀ k < 7, ∃ g ∈ Om1Facts.G wT, PR (A.TG.G k) g := fun k hk =>
-  ⟨_, E_mem_G (getD_mem (by rw [A.kLens.2.1]; exact hk)), pr_TG hk⟩
+  ⟨_, E_mem_G (Fi22Gen.getD_mem (by rw [A.kLens.2.2.2.2.2.1]; exact hk)), pr_XG hk⟩
 
 theorem orb15_bound : 3150 ≤ (Om1Facts.orb (Om1Facts.G wX) (Om1Facts.neg 15)).ncard :=
   orb_bound xg_mem orb_code (fun _i hi => (orb_parts hi).2.2.1) A.kDist F0_eq
 
 theorem oa_code : ∀ i < 3780, codeOK 240 8 4 (A.OA.C i) (A.OA.M i) = true :=
-  fun i hi => (oband (oaOK_all i hi)).1
+  fun i hi => (SporSch.Pf.band_t (oaOK_all i hi)).1
 
 theorem orb3_bound : 3780 ≤ (Om1Facts.orb (Om1Facts.G wX) (Om1Facts.neg 3)).ncard :=
-  orb_bound xg_mem oa_code (fun i hi => (oband (oaOK_all i hi)).2) A.kDistA
+  orb_bound xg_mem oa_code (fun i hi => (SporSch.Pf.band_t (oaOK_all i hi)).2) A.kDistA
     (set_neg (by norm_num) (oa_code 0 (by norm_num)) A.kFa)
 
 theorem orb_gen : ∀ k < 7, ∀ i < 3150, ∃ j < 3150,
@@ -291,7 +283,7 @@ theorem orb_closed : ∀ g ∈ Om1Facts.G wX, ∀ i < 3150, ∃ j < 3150,
   induction hg using Subgroup.closure_induction with
   | mem x hx =>
     obtain ⟨w, hw, rfl⟩ := hx
-    obtain ⟨k, hk, rfl⟩ := mem_getD hw
+    obtain ⟨k, hk, rfl⟩ := CertificateChecks.KernelOm2.mem_getD hw
     rw [A.kLens.2.2.2.2.2.1] at hk
     exact orb_gen k hk
   | one =>
@@ -323,18 +315,18 @@ theorem sub_case {N : Nat} {X D Y : Nat → Nat} {s : Nat} (hs : s < 8)
     ∃ w ∈ wSub, ∃ u ∈ Om1Facts.G wT,
       codeSet 24 (A.Orb.C j) = (u * Om1Facts.E w) '' Om1Facts.neg 15 := by
   unfold A.subOK at hsub
-  obtain ⟨ht, h⟩ := oband hsub
-  obtain ⟨hlt, hr⟩ := oband h
+  obtain ⟨ht, h⟩ := SporSch.Pf.band_t hsub
+  obtain ⟨hlt, hr⟩ := SporSch.Pf.band_t h
   unfold A.inSub at hj
   rw [Bool.and_eq_true] at hj
   have hY := Nat.blt_eq.mp hj.1
   have hX := Nat.eq_of_beq_eq_true hj.2
   have hc : ∀ i < N, codeOK 240 8 24 (A.Orb.C (X i)) (A.Orb.M (X i)) = true :=
     fun i hi => orb_code (X i) (Nat.blt_eq.mp (allN_spec hlt i hi))
-  obtain ⟨u, hu, e⟩ := tree_img tgO_mem hc (allN_spec ht) (Y j) hY
+  obtain ⟨u, hu, e⟩ := tree_img tg_mem hc (allN_spec ht) (Y j) hY
   have himg := img_set (pr_WS hs) (orb_code 0 (by norm_num)) (hc 0 (by omega))
     (Nat.eq_of_beq_eq_true hr)
-  refine ⟨wSub.getD s [], getD_mem (by rw [A.kLens.2.2.2.2.1]; exact hs), u, hu, ?_⟩
+  refine ⟨wSub.getD s [], Fi22Gen.getD_mem (by rw [A.kLens.2.2.2.2.1]; exact hs), u, hu, ?_⟩
   rw [← hX, e, ← himg, F0_eq, Equiv.Perm.coe_mul, Set.image_comp]
 
 theorem cover_fact : ∀ g ∈ Om1Facts.G wX, g '' Om1Facts.neg 15 = Om1Facts.neg 15 ∨
@@ -368,10 +360,10 @@ theorem tr_bound {N : Nat} {X Y D : Nat → Nat} {s : Nat} (hs : s < 8) (hN : N 
     3150 ≤ (Om1Facts.orb (Om1Facts.G (wT ++ [wSub.getD s []])) (Om1Facts.neg 15)).ncard := by
   subst hN
   unfold A.transOK at h
-  obtain ⟨ht, h⟩ := oband h
-  obtain ⟨hinv, h0⟩ := oband h
+  obtain ⟨ht, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hinv, h0⟩ := SporSch.Pf.band_t h
   have hX : ∀ i < 3150, invK X Y i = true ∧ X i < 3150 := fun i hi => by
-    obtain ⟨a, b⟩ := oband (allN_spec hinv i hi)
+    obtain ⟨a, b⟩ := SporSch.Pf.band_t (allN_spec hinv i hi)
     exact ⟨a, Nat.blt_eq.mp b⟩
   have hc : ∀ i < 3150, codeOK 240 8 24 (A.Orb.C (X i)) (A.Orb.M (X i)) = true :=
     fun i hi => orb_code _ (hX i hi).2
@@ -381,7 +373,7 @@ theorem tr_bound {N : Nat} {X Y D : Nat → Nat} {s : Nat} (hs : s < 8) (hN : N 
     cases hb : Nat.blt k 7
     · exact ⟨_, E_mem_G (List.mem_append_right _ (List.mem_singleton_self _)), pr_WS hs⟩
     · have hk7 := Nat.blt_eq.mp hb
-      exact ⟨_, E_mem_G (List.mem_append_left _ (getD_mem (by rw [A.kLens.2.1]; exact hk7))),
+      exact ⟨_, E_mem_G (List.mem_append_left _ (Fi22Gen.getD_mem (by rw [A.kLens.2.1]; exact hk7))),
         pr_TG hk7⟩
   have htree := tree_img hG hc (allN_spec ht)
   have hX0 : X 0 = 0 := Nat.eq_of_beq_eq_true h0
@@ -397,7 +389,7 @@ theorem tr_bound {N : Nat} {X Y D : Nat → Nat} {s : Nat} (hs : s < 8) (hN : N 
 theorem trans_fact : ∀ w ∈ wSub,
     3150 ≤ (Om1Facts.orb (Om1Facts.G (wT ++ [w])) (Om1Facts.neg 15)).ncard := by
   intro w hw
-  obtain ⟨s, hs, rfl⟩ := mem_getD hw
+  obtain ⟨s, hs, rfl⟩ := CertificateChecks.KernelOm2.mem_getD hw
   rw [A.kLens.2.2.2.2.1] at hs
   interval_cases s
   · exact tr_bound (by norm_num) A.kTrN.1 A.kTr0
@@ -410,10 +402,10 @@ theorem trans_fact : ∀ w ∈ wSub,
   · exact tr_bound (by norm_num) A.kTrN.2.2.2.2.2.2.2 A.kTr7
 
 theorem ro_code : ∀ i < 240, codeOK 240 8 1 (A.RO.C i) (A.RO.M i) = true :=
-  fun i hi => (oband (allN_spec A.kRO i hi)).1
+  fun i hi => (SporSch.Pf.band_t (allN_spec A.kRO i hi)).1
 
 theorem ro_tree : ∀ i < 240, treeK 8 1 7 A.XG.G A.RO.C A.RO.M (fun j => j) A.RO.D i = true :=
-  fun i hi => (oband (allN_spec A.kRO i hi)).2
+  fun i hi => (SporSch.Pf.band_t (allN_spec A.kRO i hi)).2
 
 theorem rootK_lt : A.rootK < 240 := (codeOK_facts (ro_code 0 (by norm_num))).1 0 (by norm_num)
 
@@ -431,7 +423,7 @@ theorem R_eq : codeSet 1 (A.RO.C 0) = {rO} := by
     exact ⟨0, by norm_num, rfl⟩
 
 theorem oc_code : ∀ i < 3780, codeOK 240 8 8 (A.OC.C i) (A.OC.M i) = true :=
-  fun i hi => (oband (ocOK_all i hi)).1
+  fun i hi => (SporSch.Pf.band_t (ocOK_all i hi)).1
 
 theorem Fc_eq : codeSet 8 (A.OC.C 0) = Om1Facts.neg 23 :=
   set_neg (by norm_num) (oc_code 0 (by norm_num)) A.kFc
@@ -439,11 +431,6 @@ theorem Fc_eq : codeSet 8 (A.OC.C 0) = Om1Facts.neg 23 :=
 theorem r_mem : rO ∈ Om1Facts.neg 23 := by
   rw [← Fc_eq]
   exact ⟨0, by norm_num, (Nat.eq_of_beq_eq_true A.kRoot).symm⟩
-
-theorem not_beq_zero {p : Nat} (h : 0 < p) : Nat.beq p 0 = false := by
-  cases e : Nat.beq p 0
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) (by omega)
 
 theorem tt_mem : ∀ p < 240, (∃ g ∈ Om1Facts.G wX, PR (A.TT.G p) g) ∧
     ∃ g ∈ Om1Facts.G wX, PR (A.TI.G p) g := by
@@ -457,18 +444,18 @@ theorem tt_mem : ∀ p < 240, (∃ g ∈ Om1Facts.G wX, PR (A.TT.G p) g) ∧
     · subst h0
       rw [show Nat.beq 0 0 = true from rfl] at h
       have h' : Nat.beq (A.TT.G 0) (pidn 240 8) = true ∧ Nat.beq (A.TI.G 0) (pidn 240 8) = true :=
-        oband h
+        SporSch.Pf.band_t h
       obtain ⟨a, b⟩ := h'
       refine ⟨⟨1, one_mem _, ?_⟩, ⟨1, one_mem _, ?_⟩⟩
       · rw [Nat.eq_of_beq_eq_true a]
         exact pr_pid
       · rw [Nat.eq_of_beq_eq_true b]
         exact pr_pid
-    · rw [not_beq_zero h0] at h
-      obtain ⟨e1, e2⟩ := oband h
+    · rw [CFSG.tree_ne h0] at h
+      obtain ⟨e1, e2⟩ := SporSch.Pf.band_t h
       obtain ⟨hpar, hlab, -⟩ := treeK_spec (ro_tree p hp) h0
       obtain ⟨⟨a, ha, pa⟩, ⟨b, hb, pb⟩⟩ := ih _ hpar (by omega)
-      have hw := E_mem_G (getD_mem (ws := wX) (by rw [A.kLens.2.2.2.2.2.1]; exact hlab))
+      have hw := E_mem_G (Fi22Gen.getD_mem (W := wX) (by rw [A.kLens.2.2.2.2.2.1]; exact hlab))
       refine ⟨⟨_, mul_mem hw ha, ?_⟩, ⟨_, mul_mem hb (inv_mem hw), ?_⟩⟩
       · rw [Nat.eq_of_beq_eq_true e1]
         exact pr_pc (pr_XG hlab) pa
@@ -482,18 +469,18 @@ theorem sg_mem : ∀ j < 10, ∃ g ∈ Kr, PR (A.SG.G j) g := by
   intro j hj
   have h := allN_spec A.kSG j hj
   unfold A.sgOK at h
-  simp only [CFSG.KC.SetOrb.strictB_eq] at h
-  obtain ⟨hq, h⟩ := oband h
-  obtain ⟨hk, h⟩ := oband h
-  obtain ⟨hp, h⟩ := oband h
-  obtain ⟨he, hfix⟩ := oband h
+  simp only [Orb.strictB_eq] at h
+  obtain ⟨hq, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hk, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hp, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨he, hfix⟩ := SporSch.Pf.band_t h
   obtain ⟨a, ha, pa⟩ := (tt_mem _ (Nat.blt_eq.mp hp)).1
   obtain ⟨b, hb, pb⟩ := (tt_mem _ (Nat.blt_eq.mp hq)).2
   have hk7 := Nat.blt_eq.mp hk
   have hP : PR (A.SG.G j) (b * (Om1Facts.E (wX.getD (pg 8 (mask 8) (A.IX.G j) 1) []) * a)) := by
     rw [Nat.eq_of_beq_eq_true he]
     exact pr_pc pb (pr_pc (pr_XG hk7) pa)
-  refine ⟨_, Subgroup.mem_inf.2 ⟨mul_mem hb (mul_mem (E_mem_G (getD_mem
+  refine ⟨_, Subgroup.mem_inf.2 ⟨mul_mem hb (mul_mem (E_mem_G (Fi22Gen.getD_mem
     (by rw [A.kLens.2.2.2.2.2.1]; exact hk7))) ha), ?_⟩, hP⟩
   rw [MulAction.mem_stabilizer_iff]
   change _ '' _ = _
@@ -506,7 +493,7 @@ theorem ro_bound : 240 ≤ (Om1Facts.orb (Om1Facts.G wX) (codeSet 1 (A.RO.C 0)))
   orb_bound xg_mem ro_code ro_tree A.kDistR rfl
 
 theorem oc_bound : 3780 ≤ (Om1Facts.orb Kr (Om1Facts.neg 23)).ncard :=
-  orb_bound sg_mem oc_code (fun i hi => (oband (ocOK_all i hi)).2) A.kDistC Fc_eq
+  orb_bound sg_mem oc_code (fun i hi => (SporSch.Pf.band_t (ocOK_all i hi)).2) A.kDistC Fc_eq
 
 theorem orb23_bound : 113400 ≤ (Om1Facts.orb (Om1Facts.G wX) (Om1Facts.neg 23)).ncard := by
   have ha : 240 ≤ (MulAction.orbit (Om1Facts.G wX) (codeSet 1 (A.RO.C 0))).ncard := by

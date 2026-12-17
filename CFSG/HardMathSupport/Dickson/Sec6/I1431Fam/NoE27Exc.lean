@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Seitz.G2Anisotropic.Coordinator.ThreeRank
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TrialityThreeRank
 public import CFSG.RankThree.PartTwo.Sec21.ReeF4ThreeLocalProofRank
 public import CFSG.RankThree.Chevalley.ExceptionalModelOrderThree
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -45,7 +46,7 @@ theorem noE27_g2Low : NoE27At FamG2Low := by
     CFSG.RankThree.Chevalley.exists_mulEquiv_adjointGroup_of_untwisted hU
   refine NoE27.of_mulEquiv θ.symm (noE27_adjointG2 F ?_)
   rw [hFcard]
-  exact CFSG.HardMathSupport.Timmesfeld.CrossChar.not_three_dvd_prime_pow hadm.1 hp3 f
+  exact not_three_dvd_prime_pow hadm.1 hp3 f
 
 end G2
 

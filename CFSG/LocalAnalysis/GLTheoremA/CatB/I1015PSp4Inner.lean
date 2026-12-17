@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1015PSp4Out
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1015PSp4Core
 import CFSG.HardMathSupport.Dickson.Bal207.LocalBalClassicalNoNormal
 import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,23 +15,10 @@ open CFSG.LocalAnalysis.GLTheoremA.CatB.I1015OneRes
 open CFSG.LocalAnalysis.GLTheoremA.CatB.I1015PSp4Core
 open CFSG.LocalAnalysis.GLTheoremA.CatB.I1015PSp4Lin
 
-theorem conj_injective_of_center {G : Type} [Group G] (h : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [injective_iff_map_eq_one]
-  intro k hk
-  have hcen : k ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have hg := congrArg (fun φ : MulAut G => φ g) hk
-    simp only [MulAut.conj_apply, MulAut.one_apply] at hg
-    exact ((mul_inv_eq_iff_eq_mul).1 hg).symm
-  rw [h, Subgroup.mem_bot] at hcen
-  exact hcen
-
 theorem center_eq_bot_of_sp4 {G : Type} [Group G] (f : G ≃* StatedSp 2 (GaloisField 2 3)) :
     Subgroup.center G = ⊥ := by
   have hc : Subgroup.center (StatedSp 2 (GaloisField 2 3)) = ⊥ :=
-    CFSG.HardMathSupport.Dickson.Bal207.center_statedSp_eq_bot_of_charP_two 2
+    RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot 2
   rw [eq_bot_iff]
   intro k hk
   rw [Subgroup.mem_center_iff] at hk
@@ -48,7 +36,7 @@ theorem i1015oneSp4Inner_holds : I1015oneSp4Inner := by
   let f : K ≃* StatedSp 2 (GaloisField 2 3) :=
     e.trans (CFSG.ComponentClassification.UnbalancedCatalog.SpChain.projSpEquiv (GaloisField 2 3)).symm
   have hcK : Subgroup.center K = ⊥ := center_eq_bot_of_sp4 f
-  have hconj : Function.Injective (MulAut.conj : K →* MulAut K) := conj_injective_of_center hcK
+  have hconj : Function.Injective (MulAut.conj : K →* MulAut K) := conj_inj_of_center_bot hcK
   obtain ⟨Ã, hÃdef⟩ : ∃ Ã : Subgroup K, Ã = A.comap (MulAut.conj : K →* MulAut K) := ⟨_, rfl⟩
   have hAle : A ≤ (MulAut.conj : K →* MulAut K).range := fun α hα => hinn α hα
   have hÃmap : Ã.map (MulAut.conj : K →* MulAut K) = A := by
@@ -60,7 +48,7 @@ theorem i1015oneSp4Inner_holds : I1015oneSp4Inner := by
     rw [← hÃmap]
     exact (Subgroup.card_map_of_injective hconj).le
   have hf : Function.Injective f.toMonoidHom := f.injective
-  have hEtab : IsElemAbelian 3 (Ã.map f.toMonoidHom) := isElemAbelian_map _ hÃab
+  have hEtab : IsElemAbelian 3 (Ã.map f.toMonoidHom) := GH74.QTGen4.Recog.G23.P7.HFactsAux.isElemAbelian_map _ hÃab
   have hEtcard : Nat.card (Ã.map f.toMonoidHom) = Nat.card Ã :=
     Subgroup.card_map_of_injective hf
   have hTt0 : T.map f.toMonoidHom ≠ ⊥ := by

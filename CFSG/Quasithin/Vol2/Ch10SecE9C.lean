@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecB5EvPair
 public import CFSG.Quasithin.Vol2.Ch10SecQ34LE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -20,10 +23,6 @@ variable {G : Type} [Group G] {Kc : Subgroup G} {Q : Type} [Group Q]
 theorem map_congr_val (f : ↥Kc →* Q) {x x' : G} (hx : x ∈ Kc) (hx' : x' ∈ Kc) (h : x = x') :
     f ⟨x, hx⟩ = f ⟨x', hx'⟩ := by
   subst h; rfl
-
-theorem conj_mem_of_mem_normalizer {g x : G} (hg : g ∈ Subgroup.normalizer (Kc : Set G))
-    (hx : x ∈ Kc) : g * x * g⁻¹ ∈ Kc :=
-  (Subgroup.mem_normalizer_iff.mp hg x).mp hx
 
 theorem Alike.refl (φ : ↥Kc →* Q) (g : G) : Alike φ g g := fun _ _ _ _ => rfl
 
@@ -51,13 +50,13 @@ theorem Alike.mul {g g' h h' : G} (hg : g ∈ Subgroup.normalizer (Kc : Set G))
     (hh' : h' ∈ Subgroup.normalizer (Kc : Set G)) (h₁ : Alike φ g g') (h₂ : Alike φ h h') :
     Alike φ (g * h) (g' * h') := by
   intro z hz hgh hgh'
-  have hhz := conj_mem_of_mem_normalizer hh hz
-  have hhz' := conj_mem_of_mem_normalizer hh' hz
+  have hhz := conj_mem_of_mem_normalizer' hh hz
+  have hhz' := conj_mem_of_mem_normalizer' hh' hz
   have e1 : g * h * z * (g * h)⁻¹ = g * (h * z * h⁻¹) * g⁻¹ := by group
   have e2 : g' * h' * z * (g' * h')⁻¹ = g' * (h' * z * h'⁻¹) * g'⁻¹ := by group
-  rw [map_congr_val φ hgh (conj_mem_of_mem_normalizer hg hhz) e1,
-    map_congr_val φ hgh' (conj_mem_of_mem_normalizer hg' hhz') e2,
-    h₁ _ hhz _ (conj_mem_of_mem_normalizer hg' hhz)]
+  rw [map_congr_val φ hgh (conj_mem_of_mem_normalizer' hg hhz) e1,
+    map_congr_val φ hgh' (conj_mem_of_mem_normalizer' hg' hhz') e2,
+    h₁ _ hhz _ (conj_mem_of_mem_normalizer' hg' hhz)]
   exact map_conj_congr hker hO hg' hhz hhz' (h₂ z hz hhz hhz') _ _
 
 theorem Alike.inv {g g' : G} (hg : g ∈ Subgroup.normalizer (Kc : Set G))
@@ -65,12 +64,12 @@ theorem Alike.inv {g g' : G} (hg : g ∈ Subgroup.normalizer (Kc : Set G))
   intro z hz h1 h2
   have hgi := Subgroup.inv_mem _ hg
   have hgi' := Subgroup.inv_mem _ hg'
-  have hw : g'⁻¹ * z * g'⁻¹⁻¹ ∈ Kc := conj_mem_of_mem_normalizer hgi' hz
-  have hgw := conj_mem_of_mem_normalizer hg hw
-  have h3 := h _ hw hgw (conj_mem_of_mem_normalizer hg' hw)
+  have hw : g'⁻¹ * z * g'⁻¹⁻¹ ∈ Kc := conj_mem_of_mem_normalizer' hgi' hz
+  have hgw := conj_mem_of_mem_normalizer' hg hw
+  have h3 := h _ hw hgw (conj_mem_of_mem_normalizer' hg' hw)
   have e1 : g' * (g'⁻¹ * z * g'⁻¹⁻¹) * g'⁻¹ = z := by group
-  rw [map_congr_val φ (conj_mem_of_mem_normalizer hg' hw) hz e1] at h3
-  have h4 := map_conj_congr hker hO hgi hz hgw h3.symm h1 (conj_mem_of_mem_normalizer hgi hgw)
+  rw [map_congr_val φ (conj_mem_of_mem_normalizer' hg' hw) hz e1] at h3
+  have h4 := map_conj_congr hker hO hgi hz hgw h3.symm h1 (conj_mem_of_mem_normalizer' hgi hgw)
   rw [h4]
   exact map_congr_val φ _ _ (by group)
 
@@ -150,7 +149,7 @@ theorem mem_of_conj_eq_inner {φ : ↥Kc →* Q₁ × Q₂} (hφ : Function.Surj
     refine ⟨⟨d * x * d⁻¹, hx'⟩, hdS x hx, ?_⟩
     rw [hdc x hxK hx']
   have hw₁ : w.1 ∈ (S.subgroupOf Kc).map ((MonoidHom.fst Q₁ Q₂).comp φ) := by
-    refine h₁ w.1 (C10P34.mem_normalizer_of_forall_conj_mem fun u hu => ?_) k
+    refine h₁ w.1 (mem_normalizer_of_forall fun u hu => ?_) k
       (by rw [← Prod.pow_fst, hw2]; rfl)
     have hu1 : (u, (1 : Q₂)) ∈ (S.subgroupOf Kc).map φ := by
       rw [hprod]; exact ⟨hu, Subgroup.one_mem _⟩
@@ -158,7 +157,7 @@ theorem mem_of_conj_eq_inner {φ : ↥Kc →* Q₁ × Q₂} (hφ : Function.Surj
     rw [hprod] at h1
     simpa using h1.1
   have hw₂ : w.2 ∈ (S.subgroupOf Kc).map ((MonoidHom.snd Q₁ Q₂).comp φ) := by
-    refine h₂ w.2 (C10P34.mem_normalizer_of_forall_conj_mem fun u hu => ?_) k
+    refine h₂ w.2 (mem_normalizer_of_forall fun u hu => ?_) k
       (by rw [← Prod.pow_snd, hw2]; rfl)
     have hu1 : ((1 : Q₁), u) ∈ (S.subgroupOf Kc).map φ := by
       rw [hprod]; exact ⟨Subgroup.one_mem _, hu⟩

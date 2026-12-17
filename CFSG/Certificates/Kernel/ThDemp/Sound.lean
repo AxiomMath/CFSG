@@ -8,6 +8,7 @@ public import Certificates.Data.Kernel.ThDemp.Defs
 public import CFSG.Certificates.Kernel.ThDemp.Chain
 public import CFSG.Certificates.Kernel.Th.Spec.FwdRel
 import CFSG.Certificates.Kernel.Th.Spec.FwdSlp
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -61,26 +62,26 @@ private theorem levelChk_spec {D : DempData} {l : ℕ} (h : levelChk D l = true)
     (∀ i j, i < D.oszL l → j < D.oszL l → D.P l i = D.P l j → i = j) ∧
     (∀ g, D.frL (l + 1) ≤ g → g < D.npr → vecB D.rm (D.bvL l) (D.S g) = D.bvL l) := by
   unfold levelChk at h
-  obtain ⟨h0, h⟩ := Dce.andB_iff.1 h
-  obtain ⟨h256, h⟩ := Dce.andB_iff.1 h
-  obtain ⟨hbv, h⟩ := Dce.andB_iff.1 h
-  obtain ⟨hP0, h⟩ := Dce.andB_iff.1 h
-  obtain ⟨htr0, h⟩ := Dce.andB_iff.1 h
-  obtain ⟨htree, h⟩ := Dce.andB_iff.1 h
-  obtain ⟨hord, h⟩ := Dce.andB_iff.1 h
-  obtain ⟨hsort, hfix⟩ := Dce.andB_iff.1 h
+  obtain ⟨h0, h⟩ := Spec.stAndB.1 h
+  obtain ⟨h256, h⟩ := Spec.stAndB.1 h
+  obtain ⟨hbv, h⟩ := Spec.stAndB.1 h
+  obtain ⟨hP0, h⟩ := Spec.stAndB.1 h
+  obtain ⟨htr0, h⟩ := Spec.stAndB.1 h
+  obtain ⟨htree, h⟩ := Spec.stAndB.1 h
+  obtain ⟨hord, h⟩ := Spec.stAndB.1 h
+  obtain ⟨hsort, hfix⟩ := Spec.stAndB.1 h
   have hn : D.oszL l < 256 := Nat.blt_eq.mp h256
   refine ⟨Nat.blt_eq.mp h0, ?_, Nat.eq_of_beq_eq_true hP0, Nat.eq_of_beq_eq_true htr0, ?_, ?_, ?_⟩
   · exact lt_of_lt_of_eq (Nat.blt_eq.mp hbv) (by decide)
   · intro i hi0 hi
-    have h1 := bIf_demp (allBelow_demp htree (by change D.oszL l ≤ 64 * 4; omega) i hi)
+    have h1 := CertificateChecks.KernelO8.bImp (allBelow_demp htree (by change D.oszL l ≤ 64 * 4; omega) i hi)
       (Nat.blt_eq.mpr hi0)
-    obtain ⟨a1, h1⟩ := Dce.andB_iff.1 h1
-    obtain ⟨a2, h1⟩ := Dce.andB_iff.1 h1
-    obtain ⟨a3, h1⟩ := Dce.andB_iff.1 h1
-    obtain ⟨a4, h1⟩ := Dce.andB_iff.1 h1
-    obtain ⟨a5, h1⟩ := Dce.andB_iff.1 h1
-    obtain ⟨a6, a7⟩ := Dce.andB_iff.1 h1
+    obtain ⟨a1, h1⟩ := Spec.stAndB.1 h1
+    obtain ⟨a2, h1⟩ := Spec.stAndB.1 h1
+    obtain ⟨a3, h1⟩ := Spec.stAndB.1 h1
+    obtain ⟨a4, h1⟩ := Spec.stAndB.1 h1
+    obtain ⟨a5, h1⟩ := Spec.stAndB.1 h1
+    obtain ⟨a6, a7⟩ := Spec.stAndB.1 h1
     exact ⟨_, _, Nat.blt_eq.mp a1, Nat.ble_eq.mp a2, Nat.blt_eq.mp a3, Nat.blt_eq.mp a4,
       Nat.blt_eq.mp a5, Nat.eq_of_beq_eq_true a6, Nat.eq_of_beq_eq_true a7⟩
   · refine inj_of_sorted_demp (o := fun i => lget (lgetL D.ord l) i)
@@ -90,20 +91,7 @@ private theorem levelChk_spec {D : DempData} {l : ℕ} (h : levelChk D l = true)
       (by change i < D.oszL l - 1; omega))
   · intro g hg1 hg2
     exact Nat.eq_of_beq_eq_true
-      (bIf_demp (allBelow_demp hfix (by change D.npr ≤ 64 * 1; omega) g hg2) (Nat.ble_eq.mpr hg1))
-
-private theorem allBelow_of_demp {m hi : ℕ} {f : ℕ → Bool} (h : ∀ i < m, f i = true) :
-    CFSG.KC.Loop.allBelow m hi f = true :=
-  (recAnd_demp (fun h => Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
-      Bool.rec (motive := fun _ => Bool) false ih2
-        ((fun i => Bool.rec (motive := fun _ => Bool) true (f i) (Nat.blt i m))
-          (Nat.add (Nat.shiftLeft h 6) l))) 64) hi).2 fun k _ =>
-    (recAnd_demp (fun l => (fun i => Bool.rec (motive := fun _ => Bool) true (f i)
-      (Nat.blt i m)) (Nat.add (Nat.shiftLeft k 6) l)) 64).2 fun j _ => by
-      dsimp only
-      cases hb : Nat.blt (Nat.add (Nat.shiftLeft k 6) j) m
-      · rfl
-      · exact h _ (Nat.blt_eq.mp hb)
+      (CertificateChecks.KernelO8.bImp (allBelow_demp hfix (by change D.npr ≤ 64 * 1; omega) g hg2) (Nat.ble_eq.mpr hg1))
 
 theorem resChkR_spec {D : DempData} {l g0 m : ℕ} (h : resChkR D l g0 m = true) :
     ∀ i < D.oszL l, ∀ g, g0 ≤ g → g < g0 + m → resEnt D l i g = true := by
@@ -132,7 +120,7 @@ theorem resChk_of_ents {D : DempData} {l : ℕ}
     (h : ∀ i < D.oszL l, ∀ g, D.frL l ≤ g → g < D.npr → resEnt D l i g = true) :
     resChk D l = true := by
   unfold resChk resChkR
-  refine allBelow_of_demp fun p hp => ?_
+  refine KC.BfsKW.allBelow_ofW fun p hp => ?_
   change p < D.oszL l * (D.npr - D.frL l) at hp
   have hm : 0 < D.npr - D.frL l := Nat.pos_of_ne_zero fun e => by rw [e, mul_zero] at hp; omega
   refine h _ ?_ _ (Nat.le_add_right _ _) ?_
@@ -153,8 +141,8 @@ private theorem resEnt_spec {D : DempData} {l i g : ℕ} (h : resEnt D l i g = t
       D.mul (D.T l i) (D.S g) = D.sift l e (D.T l z) := by
   unfold resEnt at h
   dsimp only at h
-  obtain ⟨hz, h1⟩ := Dce.andB_iff.1 h
-  obtain ⟨hq, heq⟩ := Dce.andB_iff.1 h1
+  obtain ⟨hz, h1⟩ := Spec.stAndB.1 h
+  obtain ⟨hq, heq⟩ := Spec.stAndB.1 h1
   refine ⟨_, Nat.blt_eq.mp hz, _, fun q hq' => ?_, Nat.eq_of_beq_eq_true heq⟩
   exact Nat.blt_eq.mp (allBelow_demp hq (by change D.L - l - 1 ≤ 64 * 1; omega) q
     (by change q < D.L - l - 1; omega))
@@ -167,45 +155,45 @@ private theorem resChk_spec {D : DempData} {l : ℕ} (h : resChk D l = true) (hL
 
 theorem dempChk_facts (D : DempData) (h : dempChk D = true) : DempFacts D := by
   unfold dempChk at h
-  obtain ⟨hslp, h⟩ := Dce.andB_iff.1 h
-  obtain ⟨hshape, h⟩ := Dce.andB_iff.1 h
-  obtain ⟨hlev, h⟩ := Dce.andB_iff.1 h
-  obtain ⟨hr0, h⟩ := Dce.andB_iff.1 h
-  obtain ⟨hr1, h⟩ := Dce.andB_iff.1 h
-  obtain ⟨hr2, h⟩ := Dce.andB_iff.1 h
-  obtain ⟨hr3, h⟩ := Dce.andB_iff.1 h
-  obtain ⟨hr4, hr5⟩ := Dce.andB_iff.1 h
+  obtain ⟨hslp, h⟩ := Spec.stAndB.1 h
+  obtain ⟨hshape, h⟩ := Spec.stAndB.1 h
+  obtain ⟨hlev, h⟩ := Spec.stAndB.1 h
+  obtain ⟨hr0, h⟩ := Spec.stAndB.1 h
+  obtain ⟨hr1, h⟩ := Spec.stAndB.1 h
+  obtain ⟨hr2, h⟩ := Spec.stAndB.1 h
+  obtain ⟨hr3, h⟩ := Spec.stAndB.1 h
+  obtain ⟨hr4, hr5⟩ := Spec.stAndB.1 h
   unfold slpChk at hslp
-  obtain ⟨hk, hslp⟩ := Dce.andB_iff.1 hslp
-  obtain ⟨hrb1, hslp⟩ := Dce.andB_iff.1 hslp
-  obtain ⟨hrb2, hslp⟩ := Dce.andB_iff.1 hslp
-  obtain ⟨hs1, hs2⟩ := Dce.andB_iff.1 hslp
+  obtain ⟨hk, hslp⟩ := Spec.stAndB.1 hslp
+  obtain ⟨hrb1, hslp⟩ := Spec.stAndB.1 hslp
+  obtain ⟨hrb2, hslp⟩ := Spec.stAndB.1 hslp
+  obtain ⟨hs1, hs2⟩ := Spec.stAndB.1 hslp
   unfold shapeChk at hshape
-  obtain ⟨hmark, hshape⟩ := Dce.andB_iff.1 hshape
-  obtain ⟨hfr, hshape⟩ := Dce.andB_iff.1 hshape
-  obtain ⟨hL, hshape⟩ := Dce.andB_iff.1 hshape
-  obtain ⟨ho0, hshape⟩ := Dce.andB_iff.1 hshape
-  obtain ⟨ho1, hshape⟩ := Dce.andB_iff.1 hshape
-  obtain ⟨ho2, hshape⟩ := Dce.andB_iff.1 hshape
-  obtain ⟨ho3, hshape⟩ := Dce.andB_iff.1 hshape
-  obtain ⟨ho4, ho5⟩ := Dce.andB_iff.1 hshape
+  obtain ⟨hmark, hshape⟩ := Spec.stAndB.1 hshape
+  obtain ⟨hfr, hshape⟩ := Spec.stAndB.1 hshape
+  obtain ⟨hL, hshape⟩ := Spec.stAndB.1 hshape
+  obtain ⟨ho0, hshape⟩ := Spec.stAndB.1 hshape
+  obtain ⟨ho1, hshape⟩ := Spec.stAndB.1 hshape
+  obtain ⟨ho2, hshape⟩ := Spec.stAndB.1 hshape
+  obtain ⟨ho3, hshape⟩ := Spec.stAndB.1 hshape
+  obtain ⟨ho4, ho5⟩ := Spec.stAndB.1 hshape
   unfold markChk at hmark
-  obtain ⟨hnreg, hmark⟩ := Dce.andB_iff.1 hmark
-  obtain ⟨hrd, hmark⟩ := Dce.andB_iff.1 hmark
-  obtain ⟨hpr, hmark⟩ := Dce.andB_iff.1 hmark
-  obtain ⟨hnpr2, hmark⟩ := Dce.andB_iff.1 hmark
-  obtain ⟨hnpr64, hmark⟩ := Dce.andB_iff.1 hmark
-  obtain ⟨hpr0, hmark⟩ := Dce.andB_iff.1 hmark
-  obtain ⟨hpr1, hmk⟩ := Dce.andB_iff.1 hmark
+  obtain ⟨hnreg, hmark⟩ := Spec.stAndB.1 hmark
+  obtain ⟨hrd, hmark⟩ := Spec.stAndB.1 hmark
+  obtain ⟨hpr, hmark⟩ := Spec.stAndB.1 hmark
+  obtain ⟨hnpr2, hmark⟩ := Spec.stAndB.1 hmark
+  obtain ⟨hnpr64, hmark⟩ := Spec.stAndB.1 hmark
+  obtain ⟨hpr0, hmark⟩ := Spec.stAndB.1 hmark
+  obtain ⟨hpr1, hmk⟩ := Spec.stAndB.1 hmark
   unfold frChk at hfr
-  obtain ⟨hfr0, hfr⟩ := Dce.andB_iff.1 hfr
-  obtain ⟨hfrL, hmono⟩ := Dce.andB_iff.1 hfr
+  obtain ⟨hfr0, hfr⟩ := Spec.stAndB.1 hfr
+  obtain ⟨hfrL, hmono⟩ := Spec.stAndB.1 hfr
   unfold levelsChk at hlev
-  obtain ⟨hl0, hlev⟩ := Dce.andB_iff.1 hlev
-  obtain ⟨hl1, hlev⟩ := Dce.andB_iff.1 hlev
-  obtain ⟨hl2, hlev⟩ := Dce.andB_iff.1 hlev
-  obtain ⟨hl3, hlev⟩ := Dce.andB_iff.1 hlev
-  obtain ⟨hl4, hl5⟩ := Dce.andB_iff.1 hlev
+  obtain ⟨hl0, hlev⟩ := Spec.stAndB.1 hlev
+  obtain ⟨hl1, hlev⟩ := Spec.stAndB.1 hlev
+  obtain ⟨hl2, hlev⟩ := Spec.stAndB.1 hlev
+  obtain ⟨hl3, hlev⟩ := Spec.stAndB.1 hlev
+  obtain ⟨hl4, hl5⟩ := Spec.stAndB.1 hlev
   have hL6 : D.L = 6 := Nat.eq_of_beq_eq_true hL
   have hnpr : D.npr ≤ 64 := Nat.ble_eq.mp hnpr64
   have hlevel : ∀ l < D.L, levelChk D l = true := by
@@ -241,8 +229,8 @@ theorem dempChk_facts (D : DempData) (h : dempChk D = true) : DempFacts D := by
       slp1 := Nat.eq_of_beq_eq_true hs1
       slp2 := Nat.eq_of_beq_eq_true hs2
       nreg_lt := lt_of_lt_of_eq hnreg' (by decide)
-      rd := regsIn_demp hrd
-      pr := regsIn_demp hpr
+      rd := SylowOrbit.regsIn_spec hrd
+      pr := SylowOrbit.regsIn_spec hpr
       npr2 := Nat.ble_eq.mp hnpr2
       pr0 := Nat.eq_of_beq_eq_true hpr0
       pr1 := Nat.eq_of_beq_eq_true hpr1

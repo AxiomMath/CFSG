@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.Sp48OrbitOne
 public import CFSG.LocalAnalysis.AGLEmbedding.Sp48Cases
 public import CFSG.LocalAnalysis.AGLEmbedding.Sp48TwoSmall
 public import CFSG.LocalAnalysis.AGLEmbedding.Sp48Lines
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -126,7 +127,7 @@ theorem Sp48Ctx.false_of_three_small (c : Sp48Ctx P M H R X U A L)
   have hAbcard : Nat.card Ab = 27 := by
     rw [card_barM_of_isPGroup Nat.prime_three (by norm_num) hAM hA3, c.data.card_A]
     norm_num
-  have hAbel := isElemAbelian_barM (M := M) c.data.elem_A
+  have hAbel := isElemAbelian_barM_of_isElemAbelian (M := M) c.data.elem_A
   have hAbcomm : ∀ x ∈ Ab, ∀ y ∈ Ab, x * y = y * x := by
     intro x hx y hy
     have : IsMulCommutative Ab := hAbel.1
@@ -167,7 +168,7 @@ theorem Sp48Ctx.false_of_three_small (c : Sp48Ctx P M H R X U A L)
     rw [eq_bot_iff]
     rintro q ⟨⟨⟨hq1, hq2⟩, hqA⟩, ⟨⟨hq0, -⟩, -⟩⟩
     exact Subgroup.mem_bot.mpr (hbot q hqA hq0 hq1 hq2)
-  have hc01 := card_sup_of_commute (A := S₀) (B := S₁)
+  have hc01 := card_sup_centralProd (A := S₀) (B := S₁)
     (fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy => hAbcomm y hy.2 x hx.2) hS01
   have hS012 : (S₀ ⊔ S₁) ⊓ S₂ = ⊥ := by
     have hle : S₀ ⊔ S₁ ≤ Subgroup.centralizer (B₂ : Set (↥M ⧸ CFSG.pCore 2 ↥M)) ⊓ Ab :=
@@ -176,7 +177,7 @@ theorem Sp48Ctx.false_of_three_small (c : Sp48Ctx P M H R X U A L)
     rintro q ⟨hq01, ⟨⟨hq0, hq1⟩, -⟩⟩
     obtain ⟨hq2, hqA⟩ := hle hq01
     exact Subgroup.mem_bot.mpr (hbot q hqA hq0 hq1 hq2)
-  have hc012 := card_sup_of_commute (A := S₀ ⊔ S₁) (B := S₂)
+  have hc012 := card_sup_centralProd (A := S₀ ⊔ S₁) (B := S₂)
     (fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy => hAbcomm y hy.2 x
       ((sup_le (inf_le_right : S₀ ≤ Ab) (inf_le_right : S₁ ≤ Ab)) hx)) hS012
   have hle27 : Nat.card (S₀ ⊔ S₁ ⊔ S₂ : Subgroup (↥M ⧸ CFSG.pCore 2 ↥M)) ≤ 27 :=

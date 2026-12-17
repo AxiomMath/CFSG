@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -27,10 +28,6 @@ instance instDecidableMemN6Sub : DecidablePred (· ∈ n6Sub) := fun w =>
 theorem mem_n6Sub_iff {w : Multiplicative (Fin 6 → ZMod 2)} :
     w ∈ n6Sub ↔ (∑ i, Multiplicative.toAdd w i = 0) ∧ Multiplicative.toAdd w 5 = 0 := Iff.rfl
 
-private theorem zmod_two_add_self (x : ZMod 2) : x + x = 0 := by
-  revert x
-  decide
-
 @[expose] def n6Norm (σ : Equiv.Perm (Fin 6)) (u : Fin 6 → ZMod 2) : Fin 6 → ZMod 2 :=
   fun i => u (σ⁻¹ i) + u (σ⁻¹ 5)
 
@@ -44,14 +41,14 @@ theorem n6Norm_mul (σ τ : Equiv.Perm (Fin 6)) (u : Fin 6 → ZMod 2) :
     n6Norm σ (n6Norm τ u) = n6Norm (σ * τ) u := by
   funext i
   simp only [n6Norm, mul_inv_rev, Equiv.Perm.coe_mul, Function.comp_apply]
-  rw [add_add_add_comm, zmod_two_add_self, add_zero]
+  rw [add_add_add_comm, zmod2_add_self, add_zero]
 
 theorem n6Norm_one (u : Fin 6 → ZMod 2) (hu : u 5 = 0) : n6Norm 1 u = u := by
   funext i
   simp [n6Norm, hu]
 
 theorem n6Norm_last (σ : Equiv.Perm (Fin 6)) (u : Fin 6 → ZMod 2) : n6Norm σ u 5 = 0 :=
-  zmod_two_add_self _
+  zmod2_add_self _
 
 theorem n6Norm_sum (σ : Equiv.Perm (Fin 6)) (u : Fin 6 → ZMod 2) :
     ∑ i, n6Norm σ u i = ∑ i, u i := by
@@ -123,7 +120,7 @@ theorem n6Act_eq_iff (σ : Equiv.Perm (Fin 6)) (a b : N6) :
           = Multiplicative.toAdd a.1 (σ⁻¹ 5) + (Multiplicative.toAdd a.1 (σ⁻¹ 5) + c) := by
             rw [← h, add_zero]
         _ = c := by
-            rw [← add_assoc, zmod_two_add_self, zero_add]
+            rw [← add_assoc, zmod2_add_self, zero_add]
     rw [hc i, n6Act_val, h5]
 
 theorem n6_card : Nat.card N6 = 16 := by
@@ -135,7 +132,7 @@ theorem n6_mul_self (a : N6) : a * a = 1 := by
   show Multiplicative.ofAdd (Multiplicative.toAdd a.1 + Multiplicative.toAdd a.1) = 1
   rw [show Multiplicative.toAdd a.1 + Multiplicative.toAdd a.1 = 0 from by
     funext i
-    exact zmod_two_add_self _]
+    exact zmod2_add_self _]
   rfl
 
 theorem n6_faithful_perm :

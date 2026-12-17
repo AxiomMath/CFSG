@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTenCenter
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTenCL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,7 +30,7 @@ omit [Finite G] in
 theorem t_mem_normalizer_EF (fr : JankoFrame G z) : fr.t ∈ normalizer (fr.EF : Set G) := by
   have htL : fr.t ∈ fr.L := by rw [fr.L_eq]; exact subset_closure (by simp)
   rw [fr.EF_eq]
-  exact inf_mem_normalizer (fr.K_le_normalizer (fr.L_le_K htL)) fr.t_mem_normalizer_F
+  exact mem_normalizer_inf_of_mem (fr.K_le_normalizer (fr.L_le_K htL)) fr.t_mem_normalizer_F
 
 theorem t_mem_normalizer_N₁ (fr : JankoFrame G z) :
     fr.t ∈ normalizer ((fr.M ⊔ fr.EF : Subgroup G) : Set G) :=
@@ -70,12 +75,12 @@ theorem exists_sylow_N₁
   obtain ⟨S, hS⟩ := hN₁3.exists_le_sylow
   refine ⟨S, ?_⟩
   by_contra hne
-  have hlt := lt_inf_normalizer_of_lt S.isPGroup (lt_of_le_of_ne hS (Ne.symm hne))
+  have hlt := GroupTheory.FT63ChII.lt_inf_normalizer_of_lt S.isPGroup (lt_of_le_of_ne hS (Ne.symm hne))
   set R := (S : Subgroup G) ⊓ normalizer ((fr.M ⊔ fr.EF : Subgroup G) : Set G)
   have hR3 : IsPGroup 3 R := S.isPGroup.to_inf_left
   have hRP₁ : R ≤ normalizer (fr.P₁ : Set G) := by
     intro x hx
-    have := inf_mem_normalizer hx.2 (mem_normalizer_centralizer hx.2)
+    have := mem_normalizer_inf_of_mem hx.2 (mem_normalizer_centralizer_of_mem_normalizer hx.2)
     rwa [center_N₁ h hZM] at this
   have hRC₁ : R ≤ centralizer (fr.P₁ : Set G) := by
     rw [fr.P₁_eq] at hRP₁ ⊢
@@ -119,15 +124,15 @@ theorem mem_Ysub {N : Subgroup G} {x : G} :
 theorem mem_normalizer_Ysub {N : Subgroup G} {g : G} (hgM : g ∈ normalizer (fr.M : Set G))
     (hgN : g ∈ normalizer (N : Set G)) (hgP : g ∈ normalizer (fr.P₁ : Set G)) :
     g ∈ normalizer (Ysub fr N : Set G) :=
-  Walter.J1.mem_normalizer_of_conj_mem fun x hx => mem_Ysub.mpr
-    ⟨conj_mem_of_le_normalizer le_rfl hgM hx.1, fun n hn => by
+  mem_normalizer_of_forall fun x hx => mem_Ysub.mpr
+    ⟨conj_mem_of_normalizes le_rfl hgM hx.1, fun n hn => by
       have hn' : g⁻¹ * n * g ∈ N := by
-        have := conj_mem_of_le_normalizer le_rfl (inv_mem hgN) hn
+        have := conj_mem_of_normalizes le_rfl (inv_mem hgN) hn
         rwa [inv_inv] at this
       have : n * (g * x * g⁻¹) * n⁻¹ * (g * x * g⁻¹)⁻¹ =
           g * ((g⁻¹ * n * g) * x * (g⁻¹ * n * g)⁻¹ * x⁻¹) * g⁻¹ := by group
       rw [this]
-      exact conj_mem_of_le_normalizer le_rfl hgP (hx.2 _ hn')⟩
+      exact conj_mem_of_normalizes le_rfl hgP (hx.2 _ hn')⟩
 
 theorem exists_mem_M_central (h : Hyp fr) {N : Subgroup G} (hN : IsPGroup 3 N)
     (hMN : fr.M ≤ N) (hNC : N ≤ centralizer (fr.P₁ : Set G)) :
@@ -174,7 +179,7 @@ theorem z_mem_normalizer_EF (fr : JankoFrame G z) : z ∈ normalizer (fr.EF : Se
 
 omit [Finite G] in
 theorem ℓ_mem_normalizer_EF (fr : JankoFrame G z) : fr.ℓ ∈ normalizer (fr.EF : Set G) := by
-  have hℓ : fr.ℓ ∈ fr.EF ⊔ fr.L₁ := mem_sup_right (by rw [fr.L₁_eq]; exact mem_zpowers _)
+  have hℓ : fr.ℓ ∈ fr.EF ⊔ fr.L₁ := Subgroup.mem_sup_right (by rw [fr.L₁_eq]; exact mem_zpowers _)
   rw [← fr.normalizer_EF] at hℓ
   exact hℓ.1
 
@@ -280,9 +285,9 @@ theorem M_comm
     (zpowers q) ((zpowers_le).mpr hqA) (by rw [Nat.card_zpowers, hq3])
     ((fr.M ⊔ fr.EF) ⊓ centralizer ({q} : Set G)) hN₁3.to_inf_left
     (inf_le_left.trans ((N₁_le_C₁ fr).trans (C₁_le_normalizer_P₁ fr)))
-    (inf_le_right.trans ((centralizer_singleton_le q).trans
+    (inf_le_right.trans ((cen_le_centralizer_zpowers q).trans
       (Subgroup.centralizer_le_normalizer _)))
-    (inf_mem_normalizer (t_mem_normalizer_N₁ fr) (Subgroup.le_normalizer hqt))
+    (mem_normalizer_inf_of_mem (t_mem_normalizer_N₁ fr) (Subgroup.le_normalizer hqt))
     (by rw [hN₀]; exact card_centralizer_q hZM hqA hq1 hqY)
 
 end Hyp

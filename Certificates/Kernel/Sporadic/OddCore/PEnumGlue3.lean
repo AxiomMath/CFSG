@@ -61,15 +61,6 @@ theorem allN_of {n : Nat} {f : Nat → Bool} (h : ∀ i < n, f i = true) : allN 
 theorem allN_iff (n : Nat) (f : Nat → Bool) : allN n f = true ↔ ∀ i < n, f i = true :=
   ⟨allN_spec, allN_of⟩
 
-theorem ofFn_range {α : Type} (m : Nat) (f : Nat → α) :
-    List.ofFn (n := m) (fun i => f i.val) = (List.range m).map f := by
-  apply List.ext_getElem <;> simp
-
-theorem all_range_iff (n : Nat) (f : Nat → Bool) :
-    (List.range n).all f = true ↔ ∀ i < n, f i = true := by
-  rw [List.all_eq_true]
-  simp only [List.mem_range]
-
 end CFSG.KS.PEnum
 
 end

@@ -58,7 +58,7 @@ theorem exists_levi_data_five (hp5 : p = 5) (hF : Nat.card F = p ^ 2) (hLn : L.N
     ⟨((leviSL hF).equivMapOfInjective f hfinj).symm.trans (leviSLEquiv hF).symm⟩,
     ⟨zcU hF, zcU_mem_leviSL hF, hψ'⟩, fun g hgL hgC => ?_⟩
   · rw [hYcomm]
-    exact CFSG.GorensteinWalter.le_normalizer_commutator_of_le_normalizer _ _ _
+    exact normalizes_commutator_pair _ _ _
       (centralizer_le_normalizer_inf hLn y) (centralizer_le_normalizer_inf hLn y)
   · have hg : g ∈ (Subgroup.centralizer (leviSL hF : Set (PSU3F p F))).map f := by
       rw [← hCY]

@@ -211,47 +211,6 @@ public theorem isIrreducibleCharacter_characterClassFunction
       (Module.Basis.equivFun (Module.finBasis ℂ V))
   · exact (irreducible_iff_character_norm_one ρ).1 hρ
 
-/-- Irreducible representations over an algebraically closed nonmodular field with
-the same character are equivalent. -/
-public theorem equiv_of_irreducible_char_eq
-    {G : Type*} [Group G] [Finite G]
-    {F : Type*} [Field F] [IsAlgClosed F]
-    {V : Type*} [AddCommGroup V] [Module F V] [FiniteDimensional F V]
-    {W : Type*} [AddCommGroup W] [Module F W] [FiniteDimensional F W]
-    {ρ : Representation F G V} {σ : Representation F G W}
-    [IsIrreducible ρ] [IsIrreducible σ]
-    (hc : ¬ ringChar F ∣ Nat.card G)
-    (hchar : ρ.character = σ.character) :
-    Nonempty (Equiv σ ρ) := by
-  let : Fintype G := Fintype.ofFinite G
-  have hcard_ne_zero : (Nat.card G : F) ≠ 0 := by
-    intro hzero
-    exact hc ((ringChar.spec F (Nat.card G)).1 hzero)
-  let : Invertible (Nat.card G : F) := invertibleOfNonzero hcard_ne_zero
-  by_cases hE : Nonempty (Equiv σ ρ)
-  · exact hE
-  · have horth := Representation.char_orthonormal (ρ := ρ) (σ := σ)
-    have hself := Representation.char_orthonormal (ρ := ρ) (σ := ρ)
-    rw [hchar] at horth
-    have horth' :
-        (Nat.card G : F)⁻¹ * ∑ g : G, ρ.character g * ρ.character g⁻¹ = (0 : F) := by
-      have horthσ :
-          (Nat.card G : F)⁻¹ * ∑ g : G, σ.character g * σ.character g⁻¹ = (0 : F) := by
-        simpa [hE] using horth
-      simpa [hchar] using horthσ
-    have hself' :
-        (Nat.card G : F)⁻¹ * ∑ g : G, ρ.character g * ρ.character g⁻¹ = (1 : F) := by
-      simpa [show Nonempty (Equiv ρ ρ) from ⟨Representation.Equiv.refl ρ⟩] using hself
-    exact False.elim (zero_ne_one (horth'.symm.trans hself'))
-set_option backward.isDefEq.respectTransparency false in
-/-- The one-dimensional trivial complex representation is irreducible. -/
-public theorem trivial_complex_irreducible
-    {G : Type*} [Group G] [Finite G] :
-    Representation.IsIrreducible (Representation.trivial ℂ G ℂ) := by
-  rw [Representation.irreducible_iff_isSimpleModule_asModule, isSimpleModule_iff]
-  exact is_simple_module_of_finrank_eq_one
-    (K := ℂ) (A := MonoidAlgebra ℂ G)
-    (V := (Representation.trivial ℂ G ℂ).asModule) (CommSemiring.finrank_self ℂ)
 /-- Custom bundled form of the equal-character irreducible equivalence theorem. -/
 public theorem repEquiv_of_irreducible_char_eq
     {G : Type*} [Group G] [Finite G]
@@ -266,3 +225,28 @@ public theorem repEquiv_of_irreducible_char_eq
   rcases equiv_of_irreducible_char_eq (ρ := ρ) (σ := σ) hc hchar with ⟨e⟩
   exact ⟨RepEquiv.ofRepresentationEquiv e⟩
 end CFSG.Theory.Character
+
+end
+
+namespace CFSG.BenderGlauberman
+universe u
+open CFSG
+open scoped BigOperators
+open scoped TensorProduct
+open Theory.Character
+
+/-- An irreducible conj-class character is an irreducible character. -/
+public theorem isIrreducibleCharacter_ofConjClassFunction {G : Type u} [Group G] [Finite G]
+    {χ : ConjClassFunction G} (hχ : IsIrreducibleConjCharacter χ) :
+    IsIrreducibleCharacter (ofConjClassFunction χ) := by
+  classical
+  let : Fintype G := Fintype.ofFinite G
+  rcases hχ.1 with ⟨n, ρ, hρ⟩
+  have : Representation.IsIrreducible ρ := by
+    apply (irreducible_iff_character_norm_one (ρ := ρ)).2
+    simpa [hρ] using hχ.2
+  refine ⟨n, ρ, inferInstance, ?_⟩
+  rw [hρ]
+  exact ofConjClassFunction_characterClassFunction (G := G) (V := Fin n → ℂ) (rho := ρ)
+
+end CFSG.BenderGlauberman

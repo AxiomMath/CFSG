@@ -66,45 +66,6 @@ theorem card_le_card_inf_centralizer_mul {X : Type*} [Group X] [Finite X] (S Y :
     _ = Nat.card (S ⊓ centralizer ({x} : Set X) : Subgroup X) * Nat.card Y := by
         rw [Nat.mul_comm]
 
-theorem card_comap_eq_of_le_range {G G' : Type*} [Group G] [Group G'] [Finite G] (f : G →* G')
-    (B : Subgroup G') (hB : B ≤ f.range) :
-    Nat.card (B.comap f) = Nat.card B * Nat.card f.ker := by
-  let f' : B.comap f →* B :=
-    { toFun := fun x => ⟨f x.1, Subgroup.mem_comap.mp x.2⟩
-      map_one' := by ext; simp
-      map_mul' := by intro a b; ext; simp }
-  have hsurj : Function.Surjective f' := by
-    intro b
-    obtain ⟨g, hg⟩ := MonoidHom.mem_range.mp (hB b.2)
-    refine ⟨⟨g, show f g ∈ B from by rw [hg]; exact b.2⟩, ?_⟩
-    ext
-    change f g = (b : G')
-    exact hg
-  have hker : f'.ker = f.ker.subgroupOf (B.comap f) := by
-    ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, MonoidHom.mem_ker]
-    constructor
-    · intro hx
-      exact congrArg Subtype.val hx
-    · intro hx
-      apply Subtype.ext
-      exact hx
-  have hle : f.ker ≤ B.comap f := by
-    intro y hy
-    show f y ∈ B
-    rw [MonoidHom.mem_ker.mp hy]
-    exact B.one_mem
-  have hcardquot : Nat.card ((B.comap f) ⧸ f'.ker) = Nat.card B :=
-    Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f' hsurj).toEquiv
-  have hkercard : Nat.card f'.ker = Nat.card f.ker := by
-    rw [hker]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv
-  calc Nat.card (B.comap f)
-      = Nat.card ((B.comap f) ⧸ f'.ker) * Nat.card f'.ker :=
-        Subgroup.card_eq_card_quotient_mul_card_subgroup f'.ker
-    _ = Nat.card B * Nat.card f'.ker := by rw [hcardquot]
-    _ = Nat.card B * Nat.card f.ker := by rw [hkercard]
-
 theorem two_mul_card_le_card_centralizer {X : Type*} [Group X] [Finite X] (M N : Subgroup X)
     (x : X) (hMN : M ≤ N) (hMx : M ≤ centralizer ({x} : Set X)) (hx : x ∉ N) :
     2 * Nat.card M ≤ Nat.card (centralizer ({x} : Set X)) := by

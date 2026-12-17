@@ -10,6 +10,10 @@ public import CFSG.Certificates.Kernel.Spor.LevelTrSound
 public import CFSG.Certificates.Kernel.Spor.TextSound
 public import CFSG.Monster.B.Fischer.Fi22CoverCheckInputs
 import Mathlib.Tactic.NormNum
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Certificates.Kernel.Sporadic.Fi22.F1OuterT
 
 @[expose] public section
 
@@ -22,8 +26,7 @@ namespace CertificateChecks.KernelSpor.Fi22C3151
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin CFSG.KS.Text
 open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 open CFSG.Monster.B.Fischer CertificateChecks.KernelSpor CertificateChecks.KernelSpor.Fi22F2
-open CertificateChecks.KernelSpor.Fi22LabA (unpack_get' strictB_eq' offs_parts out6_eq rep_facts
-  countP_range_rec)
+open CertificateChecks.KernelSpor.Fi22LabA (offs_parts out6_eq rep_facts countP_range_rec)
 open CertificateChecks.KernelSpor.Fi22LabX (fixK)
 
 theorem scanOK : ScanOK := fun I hI => by
@@ -32,11 +35,6 @@ theorem scanOK : ScanOK := fun I hI => by
     rw [Nat.add_eq, Nat.mul_eq]
     omega
   rwa [e] at h
-
-theorem arr_eq {L : Nat} (hL : L < 151) : fi22OuterArr3510 L = unpack 3510 12 (Fi22OutT.L L) := by
-  have h := hexBind_sound Fi22OutT.all L hL
-  rw [Nat.zero_add, ← Fi22OutT.eq] at h
-  exact h
 
 theorem u_eq {j : Nat} (hj : j < 54) : (fi22OuterStrong3510 7)[j]! = unpack 3510 12 (U j) := by
   have hl : fi22OuterLine3510 7 j = 39 + j := by
@@ -59,9 +57,6 @@ theorem h_eq {j : Nat} (hj : j < 54) : (fi22OuterStrong3510 8)[j]! = unpack 3510
   rfl
 
 theorem size7 : (fi22OuterStrong3510 7).size = 54 := by
-  simp [fi22OuterStrong3510, fi22OuterLines3510]
-
-theorem size4 : (fi22OuterStrong3510 4).size = 13 := by
   simp [fi22OuterStrong3510, fi22OuterLines3510]
 
 theorem lev_size : fi22TLevels.size = 6 := by
@@ -117,14 +112,14 @@ noncomputable def gT (k : Nat) : Equiv.Perm (Fin 3510) := permOfArr 3510 (fi22Ou
 
 theorem gens_get {k : Nat} (hk : k < 9) :
     ((fi22OuterStrong3510 4).extract 0 9)[k]! = (fi22OuterStrong3510 4)[k]! := by
-  rw [getElem!_pos _ k (by simp [size4]; omega), getElem!_pos _ k (by rw [size4]; omega)]
+  rw [getElem!_pos _ k (by simp [CertificateChecks.KernelSpor.Fi22C3150.sizeT]; omega), getElem!_pos _ k (by rw [CertificateChecks.KernelSpor.Fi22C3150.sizeT]; omega)]
   simp
 
 theorem ginv_get {k : Nat} (hk : k < 9) :
     (((fi22OuterStrong3510 4).extract 0 9).map (invCand 3510))[k]! =
       invCand 3510 (fi22OuterStrong3510 4)[k]! := by
-  rw [getElem!_pos _ k (by simp [size4]; omega), Array.getElem_map, ← getElem!_pos _ k
-    (by simp [size4]; omega), gens_get hk]
+  rw [getElem!_pos _ k (by simp [CertificateChecks.KernelSpor.Fi22C3150.sizeT]; omega), Array.getElem_map, ← getElem!_pos _ k
+    (by simp [CertificateChecks.KernelSpor.Fi22C3150.sizeT]; omega), gens_get hk]
 
 theorem gT_mem {k : Nat} (hk : k < 9) : gT k ∈ fi22OuterT := by
   rw [fi22OuterT, RawSchreierDatum.originalSubgroup]
@@ -140,9 +135,9 @@ theorem root_parts {j : Nat} (hj : j < 54) : RT j < 131072 ∧ PPf (RT j) < 3263
     omega
   rw [e] at h
   unfold rootRow at h
-  rw [strictB_eq'] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨a, b, c⟩ := by simpa only [bAnd_iff] using h
-  exact ⟨blt_t a, blt_t b, fun p hp => Nat.eq_of_beq_eq_true (allN_spec c p hp)⟩
+  exact ⟨CFSG.lt_of_blt a, CFSG.lt_of_blt b, fun p hp => Nat.eq_of_beq_eq_true (allN_spec c p hp)⟩
 
 theorem inR_xN {I : Nat} (h : I < 131072) : CS3.InR fi22TLevels (xN I) := by
   rw [inR_iff]
@@ -158,19 +153,19 @@ theorem tp_parts : (∀ k < 256, R k < 3510 ∧ Qf (R k) = k) ∧
   obtain ⟨a, b, c⟩ := by simpa only [bAnd_iff] using htp
   refine ⟨fun k hk => ?_, fun p hp hq => ?_, fun s hs p hp => ?_⟩
   · obtain ⟨a1, a2⟩ := (bAnd_iff _ _).1 (allN_spec a k hk)
-    exact ⟨blt_t a1, Nat.eq_of_beq_eq_true a2⟩
-  · exact Nat.eq_of_beq_eq_true (bIf_true (allN_spec b p hp) (t_blt hq))
+    exact ⟨CFSG.lt_of_blt a1, Nat.eq_of_beq_eq_true a2⟩
+  · exact Nat.eq_of_beq_eq_true (CFSG.bIf_of (allN_spec b p hp) (CFSG.blt_t hq))
   · have h := allN_spec (allN_spec c s hs) p hp
-    rw [strictB_eq'] at h
+    rw [CFSG.KS.PF.strictB_eqP] at h
     by_cases hq : Qf p < 256
-    · exact ⟨fun _ => blt_t (bIf_true h (t_blt hq)), fun _ => hq⟩
+    · exact ⟨fun _ => CFSG.lt_of_blt (CFSG.bIf_of h (CFSG.blt_t hq)), fun _ => hq⟩
     · have hq' : Nat.blt (Qf p) 256 = false := by
         cases e : Nat.blt (Qf p) 256
         · rfl
-        · exact absurd (blt_t e) hq
-      have h' := bIf_false h hq'
+        · exact absurd (CFSG.lt_of_blt e) hq
+      have h' := CFSG.bIf_f h hq'
       refine ⟨fun h1 => absurd h1 hq, fun h2 => ?_⟩
-      rw [t_blt h2] at h'
+      rw [CFSG.blt_t h2] at h'
       exact absurd h' (by decide)
 
 theorem tp_eq : fi22OuterTPointsNat = (List.range 256).map R := by
@@ -182,7 +177,7 @@ theorem tp_eq : fi22OuterTPointsNat = (List.range 256).map R := by
   have e : (hexTable3 256 0 fi22OuterTPointsHex)[k]! =
       CFSG.Monster.B.Max2.Native.hexAt fi22OuterTPointsHex.toUTF8 (3 * k) 3 := by
     simp [hexTable3, hk']
-  rw [← e, h, unpack_get' hk']
+  rw [← e, h, SporSch.unpack_getT hk']
   rfl
 
 theorem mem_tp {p : Nat} (hp : p < 3510) : p ∈ fi22OuterTPointsNat ↔ Qf p < 256 := by
@@ -205,7 +200,7 @@ theorem tp_inv : ∀ k < 9, ∀ p < 3510, fi22OuterTPointsNat.contains p =
     fi22OuterTPointsNat.contains ((fi22OuterStrong3510 4)[k]!)[p]! := by
   intro k hk p hp
   obtain ⟨-, -, c⟩ := tp_parts
-  rw [Fi22X.outT_eq (by omega), unpack_get' hp]
+  rw [Fi22X.outT_eq (by omega), SporSch.unpack_getT hp]
   have hq : pg 12 (mask 12) (Fi22X.TS k) p < 3510 :=
     Fi22LabA.cn_lt (allN_spec Fi22X.cnT k (by omega)) p hp
   rw [Bool.eq_iff_iff, List.contains_iff_mem, List.contains_iff_mem, mem_tp hp, mem_tp hq]
@@ -255,11 +250,11 @@ theorem h_parts {j : Nat} (hj : j < 54) : Fi22X.cn (H j) = true ∧ Fi22X.siftP 
   rw [e] at h
   unfold hRow at h
   obtain ⟨a, b, c, d⟩ := by simpa only [bAnd_iff] using h
-  rw [strictB_eq'] at d
+  rw [CFSG.KS.PF.strictB_eqP] at d
   refine ⟨a, b, c, ?_⟩
   cases e0 : Nat.beq (Fi22X.c (H j) (U j)) (Fi22X.c (Fi22LabX.O6 0) (H j))
   · cases e1 : Nat.beq (Fi22X.c (H j) (U j)) (Fi22X.c (Fi22LabX.O6 1) (H j))
-    · exact ⟨2, by norm_num, bIf_false (bIf_false d e0) e1⟩
+    · exact ⟨2, by norm_num, CFSG.bIf_f (CFSG.bIf_f d e0) e1⟩
     · exact ⟨1, by norm_num, e1⟩
   · exact ⟨0, by norm_num, e0⟩
 
@@ -281,11 +276,11 @@ theorem card_fix (P : Nat) :
   have e : (Finset.univ.filter fun p : Fin 3510 => (unpack 3510 12 P)[p.val]! = p.val) =
       Finset.univ.filter fun p : Fin 3510 => Nat.beq (pg 12 (mask 12) P p.val) p.val = true :=
     Finset.filter_congr fun p _ => by
-      rw [unpack_get' p.2]
+      rw [SporSch.unpack_getT p.2]
       exact ⟨fun h => by rw [h]; exact Nat.beq_refl _, Nat.eq_of_beq_eq_true⟩
   rw [e, ← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
   unfold fixK
-  exact (CFSG.Sporadic.FischerOddCore.card_fin_subtype_eq_countP 3510
+  exact (CFSG.card_fin_subtype_eq_countP' 3510
     (fun i => Nat.beq (pg 12 (mask 12) P i) i)).trans
       (countP_range_rec (f := fun i => Nat.beq (pg 12 (mask 12) P i) i)
         (g := fun i => Nat.beq (pg 12 (mask 12) P i) i) 3510 fun _ _ => rfl)

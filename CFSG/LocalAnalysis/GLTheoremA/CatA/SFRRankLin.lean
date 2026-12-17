@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.SFRRankLift
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1LinCoreCls
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,10 +21,6 @@ theorem pow_three_eq_one_of_apply {W : Type*} [AddCommGroup W] [Module (ZMod 2) 
   intro x
   rw [pow_succ, pow_succ, pow_one, mul_apply_eq_comp, mul_apply_eq_comp]
   exact h x
-
-private theorem cube_apply' {a : V ≃ₗ[ZMod 2] V} (h : a ^ 3 = 1) (x : V) : a (a (a x)) = x := by
-  have h3 : (a ^ 3) x = x := by rw [h]; rfl
-  simpa [pow_succ, mul_apply_eq_comp] using h3
 
 theorem map_eq_of_inv {a : V ≃ₗ[ZMod 2] V} (h3 : a ^ 3 = 1) {W : Submodule (ZMod 2) V}
     (hW : ∀ x ∈ W, a x ∈ W) : W.map (a : V →ₗ[ZMod 2] V) = W := by
@@ -104,10 +103,6 @@ theorem glue_ofSubmodules (a : V ≃ₗ[ZMod 2] V) {P P' : Submodule (ZMod 2) V}
   rw [Submodule.coe_prodEquivOfIsCompl', map_add, map_add, glue_apply_left, glue_apply_right]
   simp only [LinearEquiv.ofSubmodules_apply]
 
-private theorem zmod2_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
 theorem exists_plane [FiniteDimensional (ZMod 2) V] {a : V ≃ₗ[ZMod 2] V} (h3 : a ^ 3 = 1)
     (hn : 2 ≤ finrank (ZMod 2) V) :
     ∃ (P : Submodule (ZMod 2) V) (hP : ∀ x ∈ P, a x ∈ P), finrank (ZMod 2) P = 2 ∧
@@ -115,7 +110,7 @@ theorem exists_plane [FiniteDimensional (ZMod 2) V] {a : V ≃ₗ[ZMod 2] V} (h3
         ∀ g ∈ H, g * a.ofSubmodules P P (map_eq_of_inv h3 hP) =
           a.ofSubmodules P P (map_eq_of_inv h3 hP) * g := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h2V : ∀ v : V, v + v = 0 := add_self_eq_zero'
+  have h2V : ∀ v : V, v + v = 0 := add_self_V
   by_cases hfix : ∀ x : V, a x = x
   ·
     have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := ZMod 2) (by omega)
@@ -125,7 +120,7 @@ theorem exists_plane [FiniteDimensional (ZMod 2) V] {a : V ≃ₗ[ZMod 2] V} (h3
       have h1 := finrank_span_singleton (K := ZMod 2) hy
       rw [htop, finrank_top] at h1
       omega
-    obtain ⟨z, -, hz⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨z, -, hz⟩ := _root_.exists_mem_notMem_of_lt hlt
     have hli : LinearIndependent (ZMod 2) ![y, z] := by
       rw [LinearIndependent.pair_iff' hy]
       intro c hc
@@ -192,7 +187,7 @@ theorem exists_plane [FiniteDimensional (ZMod 2) V] {a : V ≃ₗ[ZMod 2] V} (h3
     have hc1 : c ≠ 1 := fun h => hay (by
       have h1 := congrArg (fun f : P ≃ₗ[ZMod 2] P => ((f ⟨y, hyP⟩ : P) : V)) h
       simpa [hcdef] using h1)
-    refine ⟨Subgroup.zpowers c, isElemAbelian_of_forall _ ?_ ?_, ?_, ?_⟩
+    refine ⟨Subgroup.zpowers c, AGLEmbedding.isElemAbelian_of_forall _ ?_ ?_, ?_, ?_⟩
     · rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
       exact (Commute.zpow_zpow_self c i j).eq
     · rintro _ ⟨i, rfl⟩
@@ -211,7 +206,7 @@ theorem exists_elemAb_commute (n : ℕ) :
   | _ n ih =>
   intro V _ _ _ hn a h3
   by_cases h2 : n < 2
-  · refine ⟨0, by omega, ⊥, isElemAbelian_of_forall _ ?_ ?_, by simp, ?_⟩
+  · refine ⟨0, by omega, ⊥, AGLEmbedding.isElemAbelian_of_forall _ ?_ ?_, by simp, ?_⟩
     · intro x hx y hy
       rw [Subgroup.mem_bot.1 hx, Subgroup.mem_bot.1 hy]
     · intro x hx
@@ -237,7 +232,7 @@ theorem exists_elemAb_commute (n : ℕ) :
     ih (n - 2) (by omega) P' hP'n aP' (ofSubmodules_pow_three h3 _)
   have hga : glue hc (aP, aP') = a := glue_ofSubmodules a hc _ _
   refine ⟨m + 1, by omega, (H.prod T').map (glue hc), ?_, ?_, ?_⟩
-  · refine Std.isElemAbelian_map' _ (isElemAbelian_of_forall _ ?_ ?_)
+  · refine RankThreeTheoremC.r1s_isElemAbelian_map _ (AGLEmbedding.isElemAbelian_of_forall _ ?_ ?_)
     · intro x hx y hy
       rw [Subgroup.mem_prod] at hx hy
       exact Prod.ext (congrArg Subtype.val (hH.1.is_comm.comm ⟨_, hx.1⟩ ⟨_, hy.1⟩))
@@ -274,7 +269,7 @@ theorem exists_elemAb81_commute [FiniteDimensional (ZMod 2) V] (hn : 8 ≤ finra
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact hTa x.1 x.2
   · have hle := Subgroup.map_subtype_le E0
-    exact isElemAbelian_of_forall _ (fun x hx y hy => congrArg Subtype.val
+    exact AGLEmbedding.isElemAbelian_of_forall _ (fun x hx y hy => congrArg Subtype.val
       (hT.1.is_comm.comm ⟨x, hle hx⟩ ⟨y, hle hy⟩)) fun x hx => hT.2 x (hle hx)
   · rw [Subgroup.card_map_of_injective T.subtype_injective, hE0]
 

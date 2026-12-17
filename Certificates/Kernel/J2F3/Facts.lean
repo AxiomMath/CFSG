@@ -6,6 +6,8 @@ public import CFSG.Certificates.Kernel.SporSch.BasePtWitSound
 public import CFSG.Certificates.Kernel.SporSch.MathieuOddGlue
 public import CFSG.Sporadic.SmallOddCore.J2Local
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutTables
+import CFSG.Batteries.Data.List.Basic
+import Certificates.Kernel.SporSch.Pair.J2Fib
 
 public section
 
@@ -20,15 +22,13 @@ open CertificateChecks.KernelSpor CFSG.GH74.GLS.Stage2.Signalizer.Odd87
 
 theorem hn : (315 : ℕ) < 2 ^ 32 := by norm_num
 
-theorem hsz : szOK 315 9 = true := J2Cn.hn
-
 theorem prep_of_tab {P : Nat} {T : Table} {g : Equiv.Perm (Fin 315)}
     (hc : canonK 315 9 (mask 9) (315 * 9) P = true) (hT : T = tabT (unpack 315 9 P))
     (h : Rep 315 T g) : PRep 315 9 P g := by
   subst hT
   intro x
   have e := h x.val x.2
-  rw [ap_tabT _ (unpack_lt hc), unpack_get x.2, idx_of_lt _ x.2] at e
+  rw [ap_tabT _ (unpack_lt hc), SporSch.unpack_getT x.2, idx_of_lt _ x.2] at e
   exact e
 
 noncomputable abbrev cT (k : Nat) : Equiv.Perm (Fin 315) := tp 315 (j2CentTbl k)
@@ -79,7 +79,7 @@ theorem cls1 :
     ∀ g ∈ j2P, ∃ i < J2R1.cnt, PRep 315 9 (J2R1.T i) (g * cT 9 * g⁻¹) := by
   intro g hg
   rw [j2P_eq] at hg
-  refine penum_conj_closed hsz (gR J2Cn.bindO.1.1) J2Cn.heads.1 J2Cn.r1_pe ?_ g hg
+  refine penum_conj_closed CertificateChecks.KernelSpor.J2Loc.hn (gR J2Cn.bindO.1.1) J2Cn.heads.1 J2Cn.r1_pe ?_ g hg
   rw [Nat.eq_of_beq_eq_true J2Cn.bindO.2.1]
   exact pC (by norm_num)
 
@@ -87,7 +87,7 @@ theorem cls2 :
     ∀ g ∈ j2P, ∃ i < J2R2.cnt, PRep 315 9 (J2R2.T i) (g * cT 17 * g⁻¹) := by
   intro g hg
   rw [j2P_eq] at hg
-  refine penum_conj_closed hsz (gR J2Cn.bindO.1.2.1) J2Cn.heads.2.1 J2Cn.r2_pe ?_ g hg
+  refine penum_conj_closed CertificateChecks.KernelSpor.J2Loc.hn (gR J2Cn.bindO.1.2.1) J2Cn.heads.2.1 J2Cn.r2_pe ?_ g hg
   rw [Nat.eq_of_beq_eq_true J2Cn.bindO.2.2.1]
   exact pC (by norm_num)
 
@@ -95,7 +95,7 @@ theorem cls3 :
     ∀ g ∈ j2P, ∃ i < J2R3.cnt, PRep 315 9 (J2R3.T i) (g * cT 31 * g⁻¹) := by
   intro g hg
   rw [j2P_eq] at hg
-  refine penum_conj_closed hsz (gR J2Cn.bindO.1.2.2) J2Cn.heads.2.2.1 J2Cn.r3_pe ?_ g hg
+  refine penum_conj_closed CertificateChecks.KernelSpor.J2Loc.hn (gR J2Cn.bindO.1.2.2) J2Cn.heads.2.2.1 J2Cn.r3_pe ?_ g hg
   rw [Nat.eq_of_beq_eq_true J2Cn.bindO.2.2.2]
   exact pC (by norm_num)
 
@@ -145,7 +145,7 @@ theorem s_cases
   have hsR : s ∈ j2R := by
     have e : s = u⁻¹ * (u * s) := by group
     rw [e]
-    exact j2R.mul_mem (j2R.inv_mem hu) (j2P_le_j2R hus)
+    exact j2R.mul_mem (j2R.inv_mem hu) (CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinJ2.le_j2R hus)
   obtain ⟨r, hr, g, hg, hrs⟩ := hcover s hsR (orderOf_eq_prime (by rw [pow_two]; exact hss) h1)
   have hsu : s ∈ j2P ↔ u ∈ j2P := by
     constructor
@@ -206,8 +206,8 @@ theorem wordsOK_sound {gP gI : List Nat} {gs : List (Equiv.Perm (Fin 315))}
       exact List.getElem_mem _
     have pP : PRep 315 9 (P.getD i 0) (evalCodes gs (ws.getD i [])) := by
       rw [Nat.eq_of_beq_eq_true b1]
-      exact prep_wordK hsz h1 h2 fun z hz => Nat.lt_of_lt_of_le (hws _ hwd z hz) hm
-    refine ⟨pP, ?_, CFSG.KS.SporSch.OddWit.pow_eq_one_of hsz pP b4⟩
+      exact prep_wordK CertificateChecks.KernelSpor.J2Loc.hn h1 h2 fun z hz => Nat.lt_of_lt_of_le (hws _ hwd z hz) hm
+    refine ⟨pP, ?_, CFSG.KS.SporSch.OddWit.pow_eq_one_of CertificateChecks.KernelSpor.J2Loc.hn pP b4⟩
     rw [Nat.eq_of_beq_eq_true b3]
     exact (CFSG.KS.SporSch.MOC.prep_pinvS (by norm_num) pP).1
   refine ⟨forall₂_zip (Nat.eq_of_beq_eq_true hl1) (Nat.eq_of_beq_eq_true hl2)
@@ -217,9 +217,6 @@ theorem wordsOK_sound {gP gI : List Nat} {gs : List (Equiv.Perm (Fin 315))}
   have := (hat i hi').2.2
   rw [List.getD_eq_getElem _ _ hi'] at this
   simpa using this
-
-theorem valid :
-    ValidSchreier j2Chain := j2Chain_valid.1
 
 theorem hbs : ∀ i : Fin j2Chain.baseCount, (j2Chain.base.get i).val ∈ bs := by
   intro i
@@ -234,7 +231,7 @@ theorem hlt : ∀ b ∈ bs, b < 315 := by decide
 
 theorem hTss :
     levelTables j2Chain = j2Tss :=
-  CFSG.ComponentClassification.J2Cover.levelTables_eq j2ChainArrays
+  CFSG.ComponentClassification.J2Cover.levelTables_eq KernelSporSch.PJ2Fib.arrs
     (chainCheckFacts PairJ2.chain_check.1)
 
 theorem cand_of {U : Nat}
@@ -253,7 +250,7 @@ theorem cand_of {U : Nat}
     rw [e1, j2P_eq_original]
     exact hx
   obtain ⟨S, pS', hS'⟩ := hS (u * x) hsq hxP
-  have := rowsB_sound valid hbs hlt pU pS' (by rw [e1]; exact hx) hS' hr hOG hp
+  have := rowsB_sound KernelSporSch.PJ2Fib.valid hbs hlt pU pS' (by rw [e1]; exact hx) hS' hr hOG hp
     (by rw [e1]; exact ho)
   rw [e1] at this
   exact this
@@ -381,8 +378,8 @@ theorem comm_gs
     {gs : List (Equiv.Perm (Fin 315))} (hg : List.Forall₂ (Rep 315) (rowAt i).centGens gs) :
     ∀ g ∈ gs, tp 315 (rowAt i).rep * g = g * tp 315 (rowAt i).rep := by
   intro g hgm
-  obtain ⟨T, hT, rT⟩ := exists_of_mem_right_forall₂ hg hgm
-  have e : g = tp 315 T := rep_unique rT (rep_tp (hp T hT))
+  obtain ⟨T, hT, rT⟩ := CFSG.exists_mem_of_forall₂ hg hgm
+  have e : g = tp 315 T := CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique rT (rep_tp (hp T hT))
   rw [e]
   exact comm_of i hT
 
@@ -393,13 +390,13 @@ theorem rows1OK :
   have w7 := wordsOK_sound pg1 pgI1 (m := 3) (by decide) le_rfl ch5165w17
   unfold rowsOKT
   simp only [rowsR1, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
-  refine ⟨rowOKT_of hn j2Chain valid hTss rg1 (repC (k := 9) (by norm_num)) hu2 (comm_gs 0 hpm0 rg1)
+  refine ⟨rowOKT_of hn j2Chain KernelSporSch.PJ2Fib.valid hTss rg1 (repC (k := 9) (by norm_num)) hu2 (comm_gs 0 hpm0 rg1)
       ⟨3, 3, 3, _⟩ (by norm_num) (by norm_num) (by norm_num) w3.2
       (cand_of (pC (k := 9) (by norm_num)) hu2 hS1 (by decide) w3.1 (by norm_num)),
-    rowOKT_of hn j2Chain valid hTss rg1 (repC (k := 9) (by norm_num)) hu2 (comm_gs 0 hpm0 rg1)
+    rowOKT_of hn j2Chain KernelSporSch.PJ2Fib.valid hTss rg1 (repC (k := 9) (by norm_num)) hu2 (comm_gs 0 hpm0 rg1)
       ⟨5, 2, 1, []⟩ (by norm_num) (by norm_num) (by norm_num) (by simp)
       (cand_of (pC (k := 9) (by norm_num)) hu2 hS1 (by decide) .nil (by norm_num)),
-    rowOKT_of hn j2Chain valid hTss rg1 (repC (k := 9) (by norm_num)) hu2 (comm_gs 0 hpm0 rg1)
+    rowOKT_of hn j2Chain KernelSporSch.PJ2Fib.valid hTss rg1 (repC (k := 9) (by norm_num)) hu2 (comm_gs 0 hpm0 rg1)
       ⟨7, 1, 3, _⟩ (by norm_num) (by norm_num) (by norm_num) w7.2
       (cand_of (pC (k := 9) (by norm_num)) hu2 hS1 (by decide) w7.1 (by norm_num))⟩
 
@@ -411,13 +408,13 @@ theorem rows2OK :
   have w7 := wordsOK_sound pg2 pgI2 (m := 5) (by decide) le_rfl ch5165w27
   unfold rowsOKT
   simp only [rowsR2, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
-  refine ⟨rowOKT_of hn j2Chain valid hTss rg2 (repC (k := 17) (by norm_num)) hu2 (comm_gs 1 hpm1 rg2)
+  refine ⟨rowOKT_of hn j2Chain KernelSporSch.PJ2Fib.valid hTss rg2 (repC (k := 17) (by norm_num)) hu2 (comm_gs 1 hpm1 rg2)
       ⟨3, 3, 3, _⟩ (by norm_num) (by norm_num) (by norm_num) w3.2
       (cand_of (pC (k := 17) (by norm_num)) hu2 hS2 (by decide) w3.1 (by norm_num)),
-    rowOKT_of hn j2Chain valid hTss rg2 (repC (k := 17) (by norm_num)) hu2 (comm_gs 1 hpm1 rg2)
+    rowOKT_of hn j2Chain KernelSporSch.PJ2Fib.valid hTss rg2 (repC (k := 17) (by norm_num)) hu2 (comm_gs 1 hpm1 rg2)
       ⟨5, 2, 3, _⟩ (by norm_num) (by norm_num) (by norm_num) w5.2
       (cand_of (pC (k := 17) (by norm_num)) hu2 hS2 (by decide) w5.1 (by norm_num)),
-    rowOKT_of hn j2Chain valid hTss rg2 (repC (k := 17) (by norm_num)) hu2 (comm_gs 1 hpm1 rg2)
+    rowOKT_of hn j2Chain KernelSporSch.PJ2Fib.valid hTss rg2 (repC (k := 17) (by norm_num)) hu2 (comm_gs 1 hpm1 rg2)
       ⟨7, 1, 5, _⟩ (by norm_num) (by norm_num) (by norm_num) w7.2
       (cand_of (pC (k := 17) (by norm_num)) hu2 hS2 (by decide) w7.1 (by norm_num))⟩
 
@@ -428,13 +425,13 @@ theorem rows3OK :
   have w5 := wordsOK_sound pg3 pgI3 (m := 4) (by decide) le_rfl ch5165w35
   unfold rowsOKT
   simp only [rowsR3, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
-  refine ⟨rowOKT_of hn j2Chain valid hTss rg3 (repC (k := 31) (by norm_num)) hu2 (comm_gs 2 hpm2 rg3)
+  refine ⟨rowOKT_of hn j2Chain KernelSporSch.PJ2Fib.valid hTss rg3 (repC (k := 31) (by norm_num)) hu2 (comm_gs 2 hpm2 rg3)
       ⟨3, 3, 3, _⟩ (by norm_num) (by norm_num) (by norm_num) w3.2
       (cand_of (pC (k := 31) (by norm_num)) hu2 hS3 (by decide) w3.1 (by norm_num)),
-    rowOKT_of hn j2Chain valid hTss rg3 (repC (k := 31) (by norm_num)) hu2 (comm_gs 2 hpm2 rg3)
+    rowOKT_of hn j2Chain KernelSporSch.PJ2Fib.valid hTss rg3 (repC (k := 31) (by norm_num)) hu2 (comm_gs 2 hpm2 rg3)
       ⟨5, 2, 5, _⟩ (by norm_num) (by norm_num) (by norm_num) w5.2
       (cand_of (pC (k := 31) (by norm_num)) hu2 hS3 (by decide) w5.1 (by norm_num)),
-    rowOKT_of hn j2Chain valid hTss rg3 (repC (k := 31) (by norm_num)) hu2 (comm_gs 2 hpm2 rg3)
+    rowOKT_of hn j2Chain KernelSporSch.PJ2Fib.valid hTss rg3 (repC (k := 31) (by norm_num)) hu2 (comm_gs 2 hpm2 rg3)
       ⟨7, 1, 1, []⟩ (by norm_num) (by norm_num) (by norm_num) (by simp)
       (cand_of (pC (k := 31) (by norm_num)) hu2 hS3 (by decide) .nil (by norm_num))⟩
 

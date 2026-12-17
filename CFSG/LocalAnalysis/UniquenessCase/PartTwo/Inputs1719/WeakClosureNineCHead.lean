@@ -12,7 +12,7 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.LocalAnalysis.WeakClosure81
 
 theorem tcReduction_holds : TCReduction :=
-  tcReduction_of_lemmas orbitStmt_holds killStmt_holds
+  CFSG.LocalAnalysis.UniquenessCase.PartTwo.tcReduction_of orbitStmt_holds killStmt_holds
 
 theorem w3Lem914_holds_of (h7 : TCCoord7) (h9 : TCCoord9) (hM : TCCoordM10) (hA : TCCoordAut)
     (h3 : TCCoord3) (G : Type) [Group G] [Finite G] : W3Lem914 G :=

@@ -156,7 +156,7 @@ theorem k_G2CartanRank_holds : K_G2CartanRank := by
         (by omega) hr (hr.five_le_of_ne_two_of_ne_three hr2 hr3) hdvdK
     have hne : Nat.card K - 1 ≠ 0 := by omega
     rw [hcardY, hcardN, show (Nat.card K - 1) ^ 2 = (Nat.card K - 1) * (Nat.card K - 1)
-      by ring, Nat.factorization_mul hne hne, Finsupp.add_apply, hfacq]
+      by ring, Nat.factorization_mul hne hne, add_apply, hfacq]
     ring
   have hcomm : ∀ a b : normalizerQuotient S, a * b = b * a := by
     intro a b

@@ -51,11 +51,11 @@ theorem false_of_E27_rankLE2 (h : E27Config X K R T z) (hz : z ∈ K)
     (hr : RankLE2 3 ↥K) : False := by
   have hSK : T ⊔ Subgroup.zpowers z ≤ K := sup_le_K h hz
   have hRK : IsElemAbelian 3 (R.comap K.subtype) :=
-    isElemAbelian_comap_of_injective K.subtype K.subtype_injective h.elem
+    StandardType.ExcFrames.isElemAbelian_comap_frame K.subtype K.subtype_injective h.elem
   have hQ : (T ⊔ Subgroup.zpowers z).subgroupOf K ≤ R.comap K.subtype := fun x hx =>
     sup_le_R h (Subgroup.mem_subgroupOf.1 hx)
   have hel : IsElemAbelian 3 ((T ⊔ Subgroup.zpowers z).subgroupOf K) :=
-    isElemAbelian_of_le hQ hRK
+    RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono hQ hRK
   have hcard : Nat.card ((T ⊔ Subgroup.zpowers z).subgroupOf K) = 27 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSK).toEquiv, card_sup_eq h]
   have hle := hr _ hel

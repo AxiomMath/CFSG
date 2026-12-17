@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10TNC
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10TV
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10TF13
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,25 +14,6 @@ open CFSG.ComponentClassification.GSThmB.Catalog82A10 CFSG.ComponentClassificati
 open CFSG.ComponentClassification.GSThmB.Eight2
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-private theorem eq_one_or_of_mem_zpowers' {g w : X} (hg : g * g = 1) (hw : w ∈ zpowers g) :
-    w = 1 ∨ w = g := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hw
-  rcases Int.even_or_odd k with ⟨t, rfl⟩ | ⟨t, rfl⟩
-  · left
-    rw [← two_mul, zpow_mul, zpow_two, hg, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, hg, one_zpow, one_mul, zpow_one]
-
-omit [Finite X] in
-private theorem isPGroup_zpowers' {g : X} (hg : g * g = 1) : IsPGroup 2 (zpowers g) := by
-  rintro ⟨w, hw⟩
-  refine ⟨1, Subtype.ext ?_⟩
-  change w ^ 2 ^ 1 = 1
-  rcases eq_one_or_of_mem_zpowers' hg hw with rfl | rfl
-  · rw [one_pow]
-  · rw [pow_one, pow_two, hg]
 
 private theorem card_eq_six_of {n : ℕ} {Δ : Finset (Fin n)} (h5 : 5 ≤ Δ.card)
     (h : Nat.card (altOn Δ) = 360) : Δ.card = 6 := by
@@ -78,7 +60,7 @@ private theorem fix_zpowers_z (i : Fin 10) :
     have h1 := h c.Z.z (mem_zpowers _)
     rwa [c.φ_z] at h1
   · intro h e he
-    rcases eq_one_or_of_mem_zpowers' c.Z.hzz he with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self c.Z.hzz he with rfl | rfl
     · change c.φ 1 i = i
       rw [map_one]
       rfl
@@ -96,7 +78,7 @@ private theorem isRep_φ_Jstar0 : IsRep c.φ c.Jstar0 (altOn fixZ) := by
     rw [UnbalancedLayer.centralizer_zpowers_eq]
     exact le_inf inf_le_right (inf_le_left.trans c.s.Lay_le_centralizer)
   exact (isRep_of_pComponent c.isRep_Lay (zpowers_le.mpr c.z_mem_secSub)
-    (zpowers_le.mpr (le_normalizer c.toCtxA0.z_mem_Lay)) (isPGroup_zpowers' c.Z.hzz)
+    (zpowers_le.mpr (le_normalizer c.toCtxA0.z_mem_Lay)) (isPGroup_zpowers_of_mul_self c.Z.hzz)
     c.fix_zpowers_z hle (isPComponent_of_le_of_le hle hLC hJ)).2
 
 private theorem card_altOn_of_isRep {n : ℕ} {N : Subgroup X} {ψ : ↥N →* Perm (Fin n)}
@@ -200,7 +182,7 @@ theorem b_moves_off_Delta {ψ : ↥(normalizer (j.Js : Set X)) →* Perm (Fin j.
     intro i
     rw [hΔ'def, Finset.mem_filter, and_iff_right (Finset.mem_univ i)]
     refine ⟨fun h => h _ (mem_zpowers _), fun h e he => ?_⟩
-    rcases eq_one_or_of_mem_zpowers' huu he with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self huu he with rfl | rfl
     · change ψ 1 i = i
       rw [map_one]
       rfl
@@ -216,7 +198,7 @@ theorem b_moves_off_Delta {ψ : ↥(normalizer (j.Js : Set X)) →* Perm (Fin j.
   have hbz : c.b ∈ centralizer ({c.Z.z} : Set X) :=
     mem_centralizer_singleton_iff.mpr c.toCtxA0.hbz
   have hWL : W ≤ layerIn (centralizer ({c.Z.z} : Set X)) := by
-    refine le_layerIn_of_isPComponent_inf_centralizer (isPGroup_zpowers' c.hbb)
+    refine le_layerIn_of_isPComponent_inf_centralizer (isPGroup_zpowers_of_mul_self c.hbb)
       (zpowers_le.mpr (le_normalizer hbz)) ?_ ?_
     · rw [UnbalancedLayer.centralizer_zpowers_eq]
       exact hWC
@@ -244,7 +226,7 @@ theorem b_moves_off_Delta {ψ : ↥(normalizer (j.Js : Set X)) →* Perm (Fin j.
     have h2 : Commute g c.b := mem_centralizer_singleton_iff.mp hgb
     exact mem_inf.mpr ⟨hWJ hg, mem_centralizer_singleton_iff.mpr (h1.mul_right h2)⟩
   obtain ⟨h5, hWrep⟩ := isRep_of_pComponent hψ (zpowers_le.mpr huN) (zpowers_le.mpr huN)
-    (isPGroup_zpowers' huu) hΔ' hWle (isPComponent_of_le_of_le hWle hUV hWpc)
+    (isPGroup_zpowers_of_mul_self huu) hΔ' hWle (isPComponent_of_le_of_le hWle hUV hWpc)
   obtain ⟨e⟩ := hWrep.nonempty_equiv
   have h6 := card_eq_six_of h5 (by rw [← Nat.card_congr e.toEquiv, hW360])
   have hcard := Finset.card_le_card hsub
@@ -291,7 +273,7 @@ theorem false : False := by
     (mem_centralizer_singleton_iff.mpr (c.Z.hzS _ (c.s.h.D_le_S hvD))) (c.s.D_le_G0 hvD)
   have habJ : c.s.h.a * c.b ∈ c.Jstar0 := by
     rw [← c.hzb]
-    exact conj_mem_conjugate (c.s.D_le_J0 c.Z.hzD) c.s.t
+    exact LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc (c.s.D_le_J0 c.Z.hzD) c.s.t
   have habH : c.s.h.a * c.b ∈ c.s.h.secSub c.s.y := hφrep.1 habJ
   have hφab : c.φ ⟨c.s.h.a * c.b, habH⟩ = sigmaTwo := by
     rw [show (⟨c.s.h.a * c.b, habH⟩ : ↥(c.s.h.secSub c.s.y)) =
@@ -303,7 +285,7 @@ theorem false : False := by
     exact congrArg ψ (Subtype.ext (show c.s.h.a = c.s.h.a * c.b * c.b by
       rw [mul_assoc, c.hbb, mul_one]))
   have hl : ∀ i ∉ Δ, ψ ⟨c.s.h.a * c.b, hrep.1 habJ⟩ i = i := fun i hi =>
-    Perm.notMem_support.mp fun h => hi ((mem_altOn.mp (hrep.mem_of_mem habJ)).2 h)
+    Perm.notMem_supportFinset_iff.mp fun h => hi ((mem_altOn.mp (hrep.mem_of_mem habJ)).2 h)
   have hbΔ : ∀ i ∈ Δ, ψ ⟨c.b, j.b_mem_normalizer⟩ i = i := fun i hi =>
     (hΔ i).mpr hi c.b c.hbB
   have hφvD : c.φ ⟨c.s.h.x * w₀ * c.s.h.x⁻¹, hvH⟩ ∈ D0 := by
@@ -317,7 +299,7 @@ theorem false : False := by
       rcases key i hi h with rfl | rfl
       · exact hφv8
       · exact hφv9
-    · exact Perm.notMem_support.mp fun hs => h (hsupp hs)
+    · exact Perm.notMem_supportFinset_iff.mp fun hs => h (hsupp hs)
   have hvK : c.s.h.x * w₀ * c.s.h.x⁻¹ ∈ coreActionKernel c.Jstar0 := by
     rw [hφrep.mem_coreActionKernel_iff hvH hvM]
     intro α hα
@@ -326,7 +308,7 @@ theorem false : False := by
       intro k
       by_cases hk : k ∈ fixZ
       · exact .inl (hφvfix k hk)
-      · exact .inr (Perm.notMem_support.mp fun h => hk (hαS h))
+      · exact .inr (Perm.notMem_supportFinset_iff.mp fun h => hk (hαS h))
     exact hdisj.commute.eq
   have hψv : ∀ i ∈ Δ, ψ ⟨c.s.h.x * w₀ * c.s.h.x⁻¹, hvN⟩ i = i :=
     hrep.fix_of_mem_coreActionKernel (by omega) hvN hvM hvK

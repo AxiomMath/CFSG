@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIVU48Aux
 import CFSG.GH74.GLS.Stage2.Final.ModelOrd
 import CFSG.GH74.L5U5.IdentUnitary
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
@@ -22,20 +24,6 @@ private theorem commute_scalar4 (g : GL (Fin 4) K) (d : Kˣ) :
   refine Units.ext ?_
   rw [Units.val_mul, Units.val_mul, GeneralLinearGroup.coe_scalar]
   exact ((Matrix.scalar_commute (d : K) (fun r => Commute.all (d : K) r) _)).eq.symm
-
-private theorem exists_fixedField {φ : K ≃+* K} (hφ : orderOf φ = 3) :
-    ∃ k₀ : Subfield K, (∀ a, a ∈ k₀ ↔ φ a = a) ∧ Nat.card k₀ = 4 := by
-  have hK6 : Nat.card K = 2 ^ 6 := by rw [card_K]; norm_num
-  obtain ⟨-, -, -, -, -, hfix⟩ :=
-    finite_field_automorphism_fixed_field_cardinality Nat.prime_two (n := 6) (by norm_num) hK6
-  obtain ⟨-, S, hS, hScard⟩ := hfix (Subgroup.zpowers φ)
-  refine ⟨S, fun a => ?_, ?_⟩
-  · rw [← SetLike.mem_coe, hS]
-    refine ⟨fun h => h φ (Subgroup.mem_zpowers φ), fun h τ hτ => ?_⟩
-    have hle : Subgroup.zpowers φ ≤ MulAction.stabilizer (K ≃+* K) a :=
-      Subgroup.zpowers_le.mpr (MulAction.mem_stabilizer_iff.mpr h)
-    exact MulAction.mem_stabilizer_iff.mp (hle hτ)
-  · rw [hScard, Nat.card_zpowers, hφ]; norm_num
 
 private theorem mem_range_map_of_fixed {φ : K ≃+* K} {k₀ : Subfield K}
     (hk₀ : ∀ a, a ∈ k₀ ↔ φ a = a) {y : GL (Fin 4) K} (hy : glAut φ y = y) :
@@ -79,7 +67,7 @@ private theorem not_dvd_of_fixed {φ : K ≃+* K} (hφ : orderOf φ = 3) (B : GL
     (H : Subgroup (GL (Fin 4) K)) (hfix : ∀ x ∈ H, glAut φ (B⁻¹ * x * B) = B⁻¹ * x * B) :
     ¬ 19 ∣ Nat.card H := by
   intro h19
-  obtain ⟨k₀, hk₀, hcard⟩ := exists_fixedField hφ
+  obtain ⟨k₀, hk₀, hcard⟩ := LocalAnalysis.GLTheoremA.CatB.U48.exists_fixField hφ
   set ι : GL (Fin 4) k₀ →* GL (Fin 4) K := GeneralLinearGroup.map k₀.subtype with hι
   have hιinj : Function.Injective ι := by
     refine Units.map_injective ?_
@@ -104,46 +92,6 @@ private theorem not_dvd_of_fixed {φ : K ≃+* K} (hφ : orderOf φ = 3) (B : GL
   have h19' := h19.trans h3
   norm_num at h19'
 
-private theorem fieldSU4_one' : fieldSU4 1 = 1 := by
-  ext g : 2
-  change glAut 1 (g : GL (Fin 4) K) = g
-  rw [map_one]
-  rfl
-
-private theorem fieldSU4_pow' (φ : K ≃+* K) (m : ℕ) : fieldSU4 φ ^ m = fieldSU4 (φ ^ m) := by
-  induction m with
-  | zero => rw [pow_zero, pow_zero, fieldSU4_one']
-  | succ m ih =>
-    rw [pow_succ, ih]
-    ext g : 2
-    change glAut (φ ^ m) (glAut φ (g : GL (Fin 4) K)) = glAut (φ ^ (m + 1)) (g : GL (Fin 4) K)
-    rw [pow_succ, map_mul]
-    rfl
-
-private theorem mul_apply_apply_eq_one' {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥)
-    {F α : MulAut X} (g : X) (hα : ∀ x, α x = g * F x * g⁻¹) (hF3 : F ^ 3 = 1)
-    (hα3 : α ^ 3 = 1) : g * F g * F (F g) = 1 := by
-  have hF3' : ∀ x, F (F (F x)) = x := fun x => by
-    have := congrArg (fun f : MulAut X => f x) hF3
-    simpa [pow_succ] using this
-  have hα3' : ∀ x, α (α (α x)) = x := fun x => by
-    have := congrArg (fun f : MulAut X => f x) hα3
-    simpa [pow_succ] using this
-  have key : ∀ x, α (α (α x)) = (g * F g * F (F g)) * x * (g * F g * F (F g))⁻¹ := by
-    intro x
-    simp only [hα, map_mul, map_inv, hF3']
-    group
-  have hN : g * F g * F (F g) ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have h1 := key x
-    rw [hα3' x] at h1
-    calc x * (g * F g * F (F g)) = (g * F g * F (F g)) * x * (g * F g * F (F g))⁻¹ *
-          (g * F g * F (F g)) := by rw [← h1]
-      _ = (g * F g * F (F g)) * x := by group
-  rw [hZ] at hN
-  exact Subgroup.mem_bot.mp hN
-
 end U48Out
 
 theorem u48_not_dvd_of_outer (α : MulAut SU4) (hα : α ^ 3 = 1)
@@ -156,9 +104,9 @@ theorem u48_not_dvd_of_outer (α : MulAut SU4) (hα : α ^ 3 = 1)
   have hφord : orderOf φ = 3 := orderOf_eq_prime hφ3 hφ1
   obtain ⟨g₀, hg₀⟩ := exists_conj_field4 α
   have hα' : ∀ x, α x = g₀ * fieldSU4 φ x * g₀⁻¹ := fun x => Subtype.ext (by rw [hg₀ x]; rfl)
-  have hF3 : fieldSU4 φ ^ 3 = 1 := by rw [U48Out.fieldSU4_pow', hφ3]; exact U48Out.fieldSU4_one'
+  have hF3 : fieldSU4 φ ^ 3 = 1 := by rw [U48Out.fieldSU4_pow', hφ3]; exact Sec4.Item434SmallTwoIVU48.fieldSU4_one
   have hN : g₀ * fieldSU4 φ g₀ * fieldSU4 φ (fieldSU4 φ g₀) = 1 :=
-    U48Out.mul_apply_apply_eq_one' center_SU4 g₀ hα' hF3 hα
+    mul_apply_apply_eq_one center_SU4 g₀ hα' hF3 hα
   have hc : GeneralLinearGroup.scalar (Fin 4) (1 : Kˣ) = (g₀ : GL (Fin 4) K) *
       GeneralLinearGroup.map (φ : K →+* K) (g₀ : GL (Fin 4) K) *
         GeneralLinearGroup.map ((φ * φ : K ≃+* K) : K →+* K) (g₀ : GL (Fin 4) K) := by
@@ -208,16 +156,6 @@ open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIV (torusSnoc torusSnoc_castSucc
 open CFSG.RankThree.PartTwo.KFacts.KS21.U58 (K hK card_K card_units_K)
 
 namespace U48Comp
-
-private theorem perfect_hom_eq_one {L A : Type*} [Group L] [Group.IsPerfect L] [CommGroup A]
-    (g : L →* A) (x : L) : g x = 1 := by
-  have h : commutator L ≤ g.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, commutatorElement_def, map_mul, map_mul, map_inv, map_inv]
-    simp
-  rw [Group.IsPerfect.commutator_eq_top] at h
-  exact h (Subgroup.mem_top x)
 
 private theorem perfect_mul_eq_one {G : Type*} [Group G] (L : Subgroup G) [Group.IsPerfect L]
     (f : G → K) (hone : f 1 = 1) (hmul : ∀ x ∈ L, ∀ y ∈ L, f (x * y) = f x * f y) :
@@ -269,70 +207,6 @@ private theorem isMulCommutative_of_isPGroup_su2 {Q : Subgroup (Su K 2 3 2)} (hQ
     have : IsCyclic Q := isCyclic_of_prime_card (p := 3) this
     infer_instance
   · exact IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3) hn
-
-private theorem eq_top_of_perfect_subnormal {X : Type*} [Group X] [Finite X]
-    (hX : CFSG.IsQuasisimple X) {P : Subgroup X} (hP : Group.IsPerfect P) (hPs : P.IsSubnormal)
-    (hP1 : P ≠ ⊥) : P = ⊤ := by
-  have hcomp : CFSG.IsComponent (⊤ : Subgroup X) :=
-    ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hX,
-      Subgroup.IsSubnormal.top⟩
-  rcases CFSG.LocalCores.component_subnormal_subgroup hcomp hPs with h | h
-  · exact top_le_iff.mp h
-  · exfalso
-    apply hP1
-    have hle : (⊤ : Subgroup X) ≤ Subgroup.centralizer (P : Set X) :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
-    have hcen : P ≤ Subgroup.center X := by
-      intro x hx
-      rw [Subgroup.mem_center_iff]
-      intro g
-      exact (Subgroup.mem_centralizer_iff.mp (hle (Subgroup.mem_top g)) x hx).symm
-    have hab : ∀ a b : P, a * b = b * a := fun a b =>
-      Subtype.ext ((Subgroup.mem_center_iff.mp (hcen a.2)) b).symm
-    have htop : commutator P = ⊤ := hP.commutator_eq_top
-    have hbot : commutator P = ⊥ := by
-      rw [_root_.commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro a _
-      rw [Subgroup.mem_centralizer_iff]
-      intro b _
-      exact hab b a
-    rw [eq_bot_iff]
-    intro x hx
-    have : (⟨x, hx⟩ : P) ∈ commutator P := htop ▸ Subgroup.mem_top _
-    rw [hbot, Subgroup.mem_bot] at this
-    exact Subgroup.mem_bot.mpr (congrArg Subtype.val this)
-
-private theorem aschbacherSolvableCore_eq_bot {G : Type*} [Group G] [Finite G]
-    (hq : CFSG.IsQuasisimple G) (hZ : ∀ z ∈ Subgroup.center G, z ^ 3 = 1) :
-    CFSG.RankThree.LocalRank.aschbacherSolvableCore 3 G = ⊥ := by
-  obtain ⟨hsolv, hchar, h3, -⟩ :=
-    CFSG.RankThree.LocalRank.solvable_prime_complement_core_characterization (H := G)
-      Nat.prime_three
-  have hnormal : (CFSG.RankThree.LocalRank.aschbacherSolvableCore 3 G).Normal := inferInstance
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups hq hnormal with h | h
-  · exfalso
-    have : Nontrivial G := CFSG.LocalCores.isQuasisimple_nontrivial hq
-    have hG : Group.IsSolvable G := by
-      rw [h] at hsolv
-      exact Group.isSolvable_of_surjective (G := (⊤ : Subgroup G))
-        (f := (Subgroup.topEquiv (G := G)).toMonoidHom) (Subgroup.topEquiv (G := G)).surjective
-    have := hq.1
-    exact Group.IsPerfect.not_isSolvable G hG
-  · rw [eq_bot_iff]
-    intro x hx
-    have hx3 : x ^ 3 = 1 := hZ x (h hx)
-    have hord : orderOf (⟨x, hx⟩ : CFSG.RankThree.LocalRank.aschbacherSolvableCore 3 G) ∣ 3 := by
-      apply orderOf_dvd_of_pow_eq_one
-      exact Subtype.ext hx3
-    have hord2 : orderOf (⟨x, hx⟩ : CFSG.RankThree.LocalRank.aschbacherSolvableCore 3 G) ∣
-        Nat.card (CFSG.RankThree.LocalRank.aschbacherSolvableCore 3 G) := orderOf_dvd_natCard _
-    have : orderOf (⟨x, hx⟩ : CFSG.RankThree.LocalRank.aschbacherSolvableCore 3 G) = 1 := by
-      rcases (Nat.dvd_prime Nat.prime_three).mp hord with h1 | h1
-      · exact h1
-      · rw [h1] at hord2
-        exact absurd hord2 h3
-    rw [orderOf_eq_one_iff, Subgroup.mk_eq_one] at this
-    exact this ▸ Subgroup.one_mem _
 
 private structure CompHyp (c : SU4) (L : Subgroup SU4) : Prop where
   ord : orderOf c = 3
@@ -814,7 +688,7 @@ private theorem eq_R_of_le {c : SU4} {L : Subgroup SU4}
     have : (⟨x, hLR hx⟩ : R) ∈ L.subgroupOf R := Subgroup.mem_subgroupOf.mpr hx
     rw [h, Subgroup.mem_bot] at this
     exact Subgroup.mem_bot.mpr (congrArg Subtype.val this)
-  have htop := eq_top_of_perfect_subnormal isQuasisimple_R hperfR hsnR hne
+  have htop := Sec4.Item426.eq_top_of_isPerfect_of_isSubnormal isQuasisimple_R hperfR hsnR hne
   refine le_antisymm hLR fun x hx => ?_
   have : (⟨x, hx⟩ : R) ∈ L.subgroupOf R := by rw [htop]; exact Subgroup.mem_top _
   exact Subgroup.mem_subgroupOf.mp this
@@ -1096,7 +970,7 @@ private theorem concl_of_nfA {c : SU4} {L : Subgroup SU4} (h : CompHyp c L) {d :
   refine ⟨?_, ?_, ?_⟩
   · rw [card_R]
     norm_num
-  · exact aschbacherSolvableCore_eq_bot isQuasisimple_R pow_three_of_mem_center_R
+  · exact Sec21.Item21Res7Proof.theta_eq_bot_of_center isQuasisimple_R pow_three_of_mem_center_R
   · intro D hD hDe
     exact card_le_three_of_le_centralizer_R hD hDe.2
 

@@ -21,7 +21,7 @@ theorem UCtx.end_relation_four (c : UCtx p f 4 Ω K z) (nd : UNodes c) (hMFZ : F
     (hfirst : ¬ Commutes β (nd.j 0)) (hmid : Commutes β (nd.j 1)) (hlast : Commutes β (nd.j 3)) :
     Commutes β (nd.j 2) := by
   classical
-  have h2 : (2 : GaloisField p f) ≠ 0 := two_ne_zero_of_charP_ne_two c.hp2
+  have h2 : (2 : GaloisField p f) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP c.hp2
   have hfixed : ∀ (a : ℕ) (ha : a < 4), partnerFixed 4 ⟨a, ha⟩ → Commutes β (nd.j a) := by
     intro a ha hfx
     have h3 : a = 3 ∨ a = 1 := by

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Background.RonanF918FiveDL
 public import CFSG.Quasithin.Background.F918C8
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -179,13 +183,6 @@ theorem modMk_mem_fixV_iff (h : HypF918 T V L V₁ Vp H K) (hIU : I ≤ conjClos
   · rintro ⟨-, hfix⟩ a ha
     exact hfix ⟨a, ha⟩
 
-omit [Fact (IsElemAbelian 2 (tildeOf V₁ (conjClosure I H)))] in
-omit [Finite G] in
-theorem modMk_congr {IH : Subgroup G} (hIHN : IH ≤ Subgroup.normalizer (V₁ : Set G)) {a b : G}
-    (hab : a = b) (ha : a ∈ IH) (hb : b ∈ IH) : modMk hIHN a ha = modMk hIHN b hb := by
-  subst hab
-  rfl
-
 omit [Finite G] in
 theorem actH_mem_NLM (h : HypF918 T V L V₁ Vp H K) {x : G} (hxH : x ∈ H)
     (hxK : x ∈ Subgroup.normalizer (K : Set G)) :
@@ -208,7 +205,7 @@ theorem Jt_conj (h : HypF918 T V L V₁ Vp H K) (hIU : I ≤ conjClosure Vp H) (
         ((Jt h hIU hV₁I v : ↥(commV (autIH V₁ I H K))) : ↥(tildeOf V₁ (conjClosure I H))) := by
   rw [Jt_coe, Jt_coe, actH_modMk h.H_le_normalizer_V₁ (h.conjClosure_le_normalizer_V₁ hIU)
     (le_normalizer_conjClosure I H) x (Jg_le_conjClosure h hV₁I v.2)]
-  exact modMk_congr _ hw _ _
+  exact H13.A6.L2Orth.modMk_congr _ hw _ _
 
 omit [Finite G] in
 theorem autIH_K_le_K₀ (I : Subgroup G) (_hKH : K ≤ H) (T : Subgroup G) :
@@ -247,13 +244,6 @@ theorem bq_Jt_conj (h : HypF918 T V L V₁ Vp H K) (hIU : I ≤ conjClosure Vp H
   rw [gU_coe, hg]
   exact Jt_conj h hIU hV₁I x v w hw
 
-omit [Fact (IsElemAbelian 2 (tildeOf V₁ (conjClosure I H)))] in
-omit [Finite G] in
-theorem mem_normalizer_sup' {A B : Subgroup G} {x : G} (hA : x ∈ Subgroup.normalizer (A : Set G))
-    (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [← A38.map_conj_eq_iff, Subgroup.map_sup, A38.map_conj_eq_iff.mpr hA, A38.map_conj_eq_iff.mpr hB]
-
 omit [Fact (IsElemAbelian 2 (tildeOf V₁ (conjClosure I H)))] [Finite G] in
 theorem N_le_normalizer_Jg (h : HypF918 T V L V₁ Vp H K) :
     H ⊓ Subgroup.normalizer (K : Set G) ≤
@@ -261,10 +251,10 @@ theorem N_le_normalizer_Jg (h : HypF918 T V L V₁ Vp H K) :
   intro x hx
   have hxV₁ : x ∈ Subgroup.normalizer (V₁ : Set G) := h.H_le_normalizer_V₁ hx.1
   have hcomm : x ∈ Subgroup.normalizer ((⁅conjClosure I H, K⁆ : Subgroup G) : Set G) :=
-    F9.le_normalizer_commutator_of_le (X := H ⊓ Subgroup.normalizer (K : Set G))
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator (G := H ⊓ Subgroup.normalizer (K : Set G))
       (A := conjClosure I H) (B := K) (fun y hy => le_normalizer_conjClosure I H hy.1)
       (fun y hy => hy.2) hx
-  exact mem_normalizer_sup' hxV₁ hcomm
+  exact mem_normalizer_sup_of_mem hxV₁ hcomm
 
 theorem C_le_normalizer_Jg (h : HypF918 T V L V₁ Vp H K) (hIU : I ≤ conjClosure Vp H) (hV₁I : V₁ ≤ I)
     (hCent : ∀ (x : G) (hxC : x ∈ centralizerMod (pCoreOf 2 H) H (conjClosure K T)),

@@ -11,22 +11,6 @@ open Matrix CFSG.Fischer CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.
   CFSG.RankThree.PartOne.KCUnitaryModel CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
   CFSG.LocalAnalysis.GLTheoremA.HU7
 
-theorem F4_pow_four (x : CFSG.Fischer.F4) : x ^ 4 = x := by
-  rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, CFSG.Fischer.F4.sq_sq x]
-
-theorem F4_omega_ne_zero : CFSG.Fischer.F4.ω ≠ 0 := fun h => absurd (congrArg CFSG.Fischer.F4.code h) (by decide)
-
-theorem F4_omega_ne_one : CFSG.Fischer.F4.ω ≠ 1 := fun h => absurd (congrArg CFSG.Fischer.F4.code h) (by decide)
-
-theorem F4_omega_pow_three : CFSG.Fischer.F4.ω ^ 3 = 1 := by
-  have h4 : CFSG.Fischer.F4.ω ^ 4 = CFSG.Fischer.F4.ω := by
-    rw [show CFSG.Fischer.F4.ω ^ 4 = (CFSG.Fischer.F4.ω ^ 2) ^ 2 by ring]
-    exact CFSG.Fischer.F4.sq_sq _
-  have h : CFSG.Fischer.F4.ω * (CFSG.Fischer.F4.ω ^ 3 - 1) = 0 := by linear_combination h4
-  rcases mul_eq_zero.1 h with h1 | h1
-  · exact absurd h1 F4_omega_ne_zero
-  · linear_combination h1
-
 theorem bar_F4 (c : CFSG.Fischer.F4) : hF4.bar c = c ^ 2 := by
   rw [UnitaryFieldData.bar_apply, pow_one]
 
@@ -42,13 +26,6 @@ theorem coe_scalar_eq (u : F4ˣ) :
     ((Matrix.GeneralLinearGroup.scalar (Fin 6) u : GL (Fin 6) F4) : Matrix (Fin 6) (Fin 6) F4) =
       (u : F4) • 1 := by
   rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]
-
-theorem scalar_comm (u : F4ˣ) (x : GL (Fin 6) F4) :
-    x * Matrix.GeneralLinearGroup.scalar (Fin 6) u = Matrix.GeneralLinearGroup.scalar (Fin 6) u * x := by
-  have hmem : Matrix.GeneralLinearGroup.scalar (Fin 6) u ∈ Subgroup.center (GL (Fin 6) F4) := by
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
-    exact ⟨u, rfl⟩
-  exact (Subgroup.mem_center_iff.1 hmem) x
 
 theorem conj_pow_three {Γ : Type} [Group Γ] {s B G : Γ} (hsc : ∀ x : Γ, x * s = s * x)
     (hrel : B * G = G * B * s) (hs3 : s ^ 3 = 1) : B * G ^ 3 = G ^ 3 * B := by
@@ -85,7 +62,7 @@ theorem kU6CentGapOne_holds : KU6CentGapOne := by
     rw [← map_pow, units_cube c, map_one]
   have hH : (B : GL (Fin 6) F4) * (g' : GL (Fin 6) F4) ^ 3 =
       (g' : GL (Fin 6) F4) ^ 3 * (B : GL (Fin 6) F4) :=
-    conj_pow_three (fun x => scalar_comm c x) hrel hsc3
+    conj_pow_three (fun x => Monster.B.TwoA.Unitary.scalar_commute c x) hrel hsc3
   have hmk3 : (QuotientGroup.mk (g' ^ 3 : Gu) : PGU6) = (g : PGU6) ^ 3 := by
     rw [QuotientGroup.mk_pow, hg']
   have hcop : (orderOf (g : PGU6)).Coprime 3 := by
@@ -103,7 +80,7 @@ theorem kU6CentGapOne_holds : KU6CentGapOne := by
   have hdcube : (d⁻¹ : F4ˣ) ^ 3 = 1 := by
     rw [inv_pow, units_cube, inv_one]
   have hYcomm : Commute (Matrix.GeneralLinearGroup.scalar (Fin 6) d⁻¹) ((g' : GL (Fin 6) F4) ^ 3) :=
-    (scalar_comm d⁻¹ _).symm
+    (Monster.B.TwoA.Unitary.scalar_commute d⁻¹ _).symm
   have hdinv7 : (d⁻¹ : F4ˣ) ^ 7 * d = 1 := by
     calc (d⁻¹ : F4ˣ) ^ 7 * d = ((d⁻¹ : F4ˣ) ^ 3) ^ 2 * (d⁻¹ * d) := by group
       _ = 1 := by rw [hdcube, one_pow, one_mul, inv_mul_cancel]
@@ -124,7 +101,7 @@ theorem kU6CentGapOne_holds : KU6CentGapOne := by
   set Y : GL (Fin 6) F4 := Matrix.GeneralLinearGroup.scalar (Fin 6) d⁻¹ * (g' : GL (Fin 6) F4) ^ 3 with hYdef
   have hYB : Commute Y (B : GL (Fin 6) F4) := by
     have h1 : Commute (B : GL (Fin 6) F4) (Matrix.GeneralLinearGroup.scalar (Fin 6) d⁻¹) :=
-      scalar_comm d⁻¹ (B : GL (Fin 6) F4)
+      Monster.B.TwoA.Unitary.scalar_commute d⁻¹ (B : GL (Fin 6) F4)
     have h2 : Commute (B : GL (Fin 6) F4) ((g' : GL (Fin 6) F4) ^ 3) := hH
     exact (h1.mul_right h2).symm
   have hHU : (((g' : GL (Fin 6) F4) ^ 3 : GL (Fin 6) F4) : Matrix (Fin 6) (Fin 6) F4) =

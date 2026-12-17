@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.J2Cover.M22Dec
 public import Certificates.Kernel.J2Cover.K20A
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -87,16 +88,6 @@ theorem cs_facts (i : Nat) (hi : i < 4725) (j : Nat) (hj : j < 2) : actK j i < 4
   obtain ⟨h2, h3⟩ := (bAnd_iff _ _).1 h
   exact ⟨Nat.le_of_ble_eq_true h1, Nat.le_of_ble_eq_true h2, Nat.eq_of_beq_eq_true h3⟩
 
-theorem csC : cosetCheck = true := by
-  unfold cosetCheck
-  refine allLt_iff.2 fun i hi => allLt_iff.2 fun j hj => ?_
-  obtain ⟨h1, h2, h3⟩ := cs_facts i hi j hj
-  rw [act_pt, wit_pt, repArrs_eq i hi, letter_eq, eltArrs_eq _ h2, repArrs_eq _ h1,
-    compA_unpackN (repT_canon i hi) (letP_canon j), compA_unpackN (eltT_canon _ h2) (repT_canon _ h1),
-    eqA_unpackN (canon_pcN (repT_canon i hi) (letP_canon j))
-      (canon_pcN (eltT_canon _ h2) (repT_canon _ h1)), h3, Nat.beq_refl]
-  simp [h1, h2]
-
 @[expose] noncomputable def fMM (a : Nat) : Bool :=
   allN 128 fun b => bAnd(Nat.blt (mtK a b) 128,
     Nat.beq (ELT (mtK a b)) (pcomp 315 9 (mask 9) (ELT a) (ELT b)))
@@ -127,31 +118,13 @@ theorem dec_facts : ∀ i < 4725, ∀ a < 128, pg 7 (mask 7) (DP a) i < 128 ∧
     yFold_pt (fun i hi => (dc_rest 0 (by omega)).1 rfl i hi)
     (fun a ha h1 i hi => (((dc_rest a ha).2 (by omega)).2 i hi).2)
   · have h := allN_spec kT a ha
-    rw [beq_false (by omega)] at h
+    rw [CFSG.beq_ne (by omega)] at h
     exact ⟨((dc_rest a ha).2 (by omega)).1, gen_lt a, Nat.eq_of_beq_eq_true h⟩
   · rw [← nth_getD, ← wordP_foldr, Nat.eq_of_beq_eq_true (allN_spec kY k hk)]
     exact ⟨fun x hx => Nat.le_of_ble_eq_true (allL_spec (allN_spec kYW k hk) x hx), rfl⟩
   · have h := allN_spec (CFSG.KC.Co3Bfs.cover_of_blocks (by norm_num) (by norm_num) MMB.all a ha) b hb
     obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
     exact ⟨Nat.le_of_ble_eq_true h1, Nat.eq_of_beq_eq_true h2⟩
-
-theorem sdC : sDecompCheck = true := by
-  unfold sDecompCheck
-  refine allLt_iff.2 fun i hi => allLt_iff.2 fun a ha => ?_
-  obtain ⟨h1, h2, h3⟩ := dec_facts i hi a ha
-  have ep : pTab i a = pg 7 (mask 7) (DP a) i := by
-    rw [pT_pt]
-    unfold pK
-    rw [blt_true ha]
-  have ei : iTab i a = pg 13 (mask 13) (DI a) i := by
-    rw [iT_pt]
-    unfold iK
-    rw [blt_true ha]
-  rw [ep, ei, repArrs_eq i hi, eltArrs_eq a ha, eltArrs_eq _ h1, repArrs_eq _ h2,
-    compA_unpackN (repT_canon i hi) (eltT_canon a ha), compA_unpackN (eltT_canon _ h1) (repT_canon _ h2),
-    eqA_unpackN (canon_pcN (repT_canon i hi) (eltT_canon a ha))
-      (canon_pcN (eltT_canon _ h1) (repT_canon _ h2)), h3, Nat.beq_refl]
-  simp [h1, h2]
 
 end CertificateChecks.KernelJ2Cover
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S111SIMoves
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -76,7 +77,7 @@ theorem conj_eq_of_mem_centralizer {H : Type*} [Group H] [Finite H] {O E F : Sub
     rw [Nat.card_zpowers, hyo, hO3]
   have hcases : ∀ x : H, x * y * x⁻¹ = y ∨ x * y * x⁻¹ = y⁻¹ := by
     intro x
-    rcases eq_one_or_eq_or_eq_inv_of_orderOf_eq_three hyo
+    rcases eq_of_mem_zpowers_three hyo
       (hNy ▸ hON.conj_mem y hyN x) with h | h | h
     · exfalso
       apply hy1'
@@ -122,7 +123,7 @@ theorem eq_one_of_mem_Lbar_of_commute (hy : Hyp S g) (hirr : ¬ S.IsReducible)
   by_contra hx1
   have hx2 : x * x = 1 := Subtype.ext (S4.mul_self_of_mem_Lbar S hy.hyp4.conj_mem hx)
   refine false_of_isolated hy hirr h6 hx (fun h => hx1 (Subtype.ext h)) fun m hm hc => ?_
-  have h := conj_eq_of_mem_centralizer (S5.timmesfeldOddCore_normal S.Mbar)
+  have h := conj_eq_of_mem_centralizer (GF2Type.Smith1979.W4O83.normal_timmesfeldOddCore S.Mbar)
     (Layer.normal S.Mbar) h55.1 h55.2.2 (fun _ hv2 hv => eq_one_of_mem_centralizer_fstar hv2 hv)
     hx2 hxE ⟨m, hm⟩ (Subtype.ext (by simpa using hc))
   simpa using congrArg Subtype.val h

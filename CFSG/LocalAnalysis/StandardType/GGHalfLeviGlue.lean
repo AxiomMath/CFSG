@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGHalfLeviGlueAct
 public import CFSG.LocalAnalysis.StandardType.GGHalfLeviGlueGraph
 public import CFSG.LocalAnalysis.StandardType.GGHalfAux
 public import CFSG.LocalAnalysis.StandardType.GGHalfTorusFrameConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 

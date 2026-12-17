@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.StandardType.GGQ2ExcCoreAmbientRefl
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyQuad
 import CFSG.LocalAnalysis.StandardType.GGLinImageSubspace
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcInnerD4Center
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -40,7 +41,7 @@ theorem E6SplitDatum.root_eq_zero_of_mem_ggLinImage_rootSpan (d : E6SplitDatum S
   have hb : (t : ModGL .E6 L) = rootDiagUnit .E6 b := (ha t).symm
   have hγk : IsRoot .E6 (e6SplitRoot k) := isRoot_e6SplitRoot k
   have htwo : ∀ γ : Fin Tag.E6.rank → ℤ, IsRoot .E6 γ → iform γ γ = 2 :=
-    fun γ hγ => CFSG.HardMathSupport.Timmesfeld.LangTorus.iform_self_eq_two
+    fun γ hγ => HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced
       (τ := .E6) (Or.inr (Or.inl rfl)) hγ
   have hcomm : ∀ β ∈ e6SplitCodeRoots c, ∀ x ∈ rootSubgroup .E6 L β,
       ∀ y ∈ rootSubgroup .E6 L (e6SplitRoot k), Commute x y := by
@@ -61,7 +62,7 @@ theorem E6SplitDatum.root_eq_zero_of_mem_ggLinImage_rootSpan (d : E6SplitDatum S
       have h2 : iform (e6SplitRoot k) (-e6SplitRoot k) = 0 := by
         have := hk β hβ
         rwa [h] at this
-      rw [iform_neg_right, htwo _ hγk] at h2
+      rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, htwo _ hγk] at h2
       norm_num at h2
     have hnot : ¬ IsRoot .E6 (β + e6SplitRoot k) :=
       not_isRoot_add_of_orth (τ := .E6) (Or.inr (Or.inl rfl)) hβroot hγk horth
@@ -85,7 +86,7 @@ theorem E6SplitDatum.eq_zero_of_mem_ggLinImage_of_mem_cent (hS : E6SplitLangTwo 
     (hwc : w ∈ ExcRaw.cent 1 c) : w = 0 := by
   classical
   have hchar : CharP L 2 :=
-    CFSG.StandardType.LangRat.charP_two_of_langSetup_q_eq_two_pow (f := 1) S
+    LangRat.orbitTwo_charP_two (f := 1) S
       (by rw [hS.1, pow_one])
   have hc' : ExcRaw.occurs 1 (ExcRaw.cent 1 c) c := ExcRaw.occurs_cent_of_occurs hc
   obtain ⟨A, hA, hAU⟩ := exists_le_ggLinImage_eq_of_addEquiv (p := 3) d.coord (ExcRaw.cent 1 c)

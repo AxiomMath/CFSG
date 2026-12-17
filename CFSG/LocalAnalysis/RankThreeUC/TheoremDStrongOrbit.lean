@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.WitnessGen
 public import CFSG.RankThree.PartOne.S12.InputsSec15
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -37,15 +38,6 @@ theorem normalizer_zpowers_eq_centralizer_of_sq_eq_one {g : G} (hg : g ^ 2 = 1) 
       rw [zpowers_eq_closure, centralizer_closure]
     exact h2.le.trans (centralizer_le_normalizer _)
 
-omit [Finite G] in
-theorem isPGroup_two_zpowers_of_sq_eq_one {g : G} (hg : g ^ 2 = 1) : IsPGroup 2 (zpowers g) := by
-  intro x
-  obtain ⟨k, hk⟩ := mem_zpowers_iff.mp x.2
-  refine ⟨1, Subtype.ext ?_⟩
-  rw [pow_one, coe_pow, ← hk, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hg,
-    one_zpow]
-  rfl
-
 namespace IsWitness
 
 variable {p : ℕ} {P : Sylow p G} {M : Subgroup G}
@@ -75,7 +67,7 @@ theorem _root_.CFSG.LocalAnalysis.RankThreeUC.IsWitnessGen.not_dvd_card_inf_cent
     ¬ p ∣ Nat.card ↥(M ⊓ centralizer ({n * g * n⁻¹} : Set G)) := by
   have hb : (n * g * n⁻¹) ^ 2 = 1 := by rw [conj_pow, hg2]; group
   have h := hw.not_dvd_card_inf_normalizer_map_conj hSE (zpowers_eq_bot.not.mpr hg1)
-    (isPGroup_two_zpowers_of_sq_eq_one hg2)
+    (frattini_isPGroup_zpowers hg2)
     (by rwa [normalizer_zpowers_eq_centralizer_of_sq_eq_one hg2]) hn
   rwa [MonoidHom.map_zpowers, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
     normalizer_zpowers_eq_centralizer_of_sq_eq_one hb] at h

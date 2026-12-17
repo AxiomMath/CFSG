@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.E3A.ThreeBase
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 

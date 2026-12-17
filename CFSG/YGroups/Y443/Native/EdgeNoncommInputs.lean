@@ -42,3 +42,21 @@ open CFSG.Monster CFSG.Monster.AxisCount CFSG.Monster.Griess CFSG.Monster.Genera
 
 end EdgeNoncomm
 end CFSG.YGroups.Y443
+
+end
+
+namespace CertificateChecks.KernelKDenseP.MonThreeB
+open CFSG.Monster.AxisCount
+open CFSG.YGroups.Y443
+open CFSG.YGroups.Y443Native
+set_option maxRecDepth 100000
+
+public theorem moveCheck_of_sep {w : List Native.Gen}
+    (h : (∀ g ∈ w, g.validB = true) ∧ (∀ g ∈ ([] : List Native.Gen), g.validB = true) ∧
+      EdgeNoncomm.moveCheckAux (Native.evalWord w (aV ())) (Native.evalWord [] (aV ())) = true) :
+    EdgeNoncomm.moveCheck w (aV ()) = true := by
+  unfold EdgeNoncomm.moveCheck
+  rw [Bool.and_eq_true]
+  exact ⟨List.all_eq_true.2 h.1, h.2.2⟩
+
+end CertificateChecks.KernelKDenseP.MonThreeB

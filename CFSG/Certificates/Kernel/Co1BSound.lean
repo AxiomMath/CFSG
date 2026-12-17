@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.Co1F2Sound
 public import Certificates.Data.CFSGNative.Co1Schreier.Base
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylBridgeData
 import CFSG.Certificates.Kernel.Co1BInvSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -15,10 +16,6 @@ open CFSG.KC.Co1F2 CFSG.KLie.CT
 theorem mul_unpack (A B : Nat) :
     CFSG.Sporadic.Co1Schreier.Native.mul (unpackR 24 A) (unpackR 24 B) = unpackR 24 (mulK A B) :=
   CFSG.KC.F2W.mulRows_unpackR 24 A B
-
-theorem testBit_field (w P i b : Nat) :
-    (P / 2 ^ (w * i) % 2 ^ w).testBit b = (decide (b < w) && P.testBit (w * i + b)) := by
-  rw [Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow, Nat.add_comm b]
 
 theorem fields_eq_iff {w : Nat} (hw : 0 < w) (n P Q : Nat) :
     (∀ i < n, P / 2 ^ (w * i) % 2 ^ w = Q / 2 ^ (w * i) % 2 ^ w) ↔ P % 2 ^ (w * n) = Q % 2 ^ (w * n) := by
@@ -118,10 +115,6 @@ theorem getL_eq (x : Nat) : ∀ (L : List Nat) (i : Nat), getL x L i = L[i]?.get
   | _ :: _, 0 => rfl
   | _ :: L, i + 1 => getL_eq x L i
 
-theorem lenL_eq : ∀ L : List Nat, lenL L = L.length
-  | [] => rfl
-  | _ :: L => congrArg Nat.succ (lenL_eq L)
-
 theorem takeK_eq : ∀ (l : List Nat) (n : Nat), takeK n l = l.take n
   | [], n => by cases n <;> rfl
   | _ :: _, 0 => rfl
@@ -172,7 +165,7 @@ theorem stepsK_sound (RS RIS : List Nat) : ∀ (derivs : List (List Int)) (k : N
   | [], k, h => by
     change Nat.beq (lenL RS) k = true at h
     have := Nat.eq_of_beq_eq_true h
-    rw [lenL_eq] at this
+    rw [Co1Sub.lenL_eq_length] at this
     exact ⟨by rw [this]; rfl, fun j hj => absurd hj (Nat.not_lt_zero _)⟩
   | w :: ds, k, h => by
     change andB (Nat.beq (getL oneK RS k) (wordK (takeK k RS) (takeK k RIS) w))
@@ -241,7 +234,7 @@ theorem dag_sound {base : List Nat} {derivs : List (List Int)} {RS RIS : List Na
   obtain ⟨hi, hs⟩ := andB_true h'
   obtain ⟨t, rfl⟩ := prefixK_sound base RS hp
   obtain ⟨hl, hinv⟩ := invsK_sound _ RIS hi
-  rw [lenL_eq] at hs
+  rw [Co1Sub.lenL_eq_length] at hs
   have hBR : base.length ≤ RIS.length := by rw [← hl, List.length_append]; omega
   have hbi : ∀ i (hi : i < base.length),
       CFSG.Sporadic.Co1Schreier.Native.inv (unpackR 24 base[i]) = unpackR 24 (RIS[i]'(by omega)) ∧
@@ -426,3 +419,42 @@ theorem eqA_sound {t A : Nat} {a : Array Nat} (ht : t < Nat.shiftLeft 1 1920)
 end CFSG.KC.Co1B
 
 end
+
+namespace CFSG.KC.Co1BSpin
+open CFSG.KC.Co1F2
+open CFSG.KC.Co1B
+open CFSG.Sporadic.SmallF2.Native
+
+public theorem idRows_eq' : idRows 24 = unpackR 24 oneK := one_eq
+
+end CFSG.KC.Co1BSpin
+
+namespace CertificateChecks.KernelCo1OddB
+open CFSG.KC.Co1F2
+open CFSG.KC.Co1B
+
+public theorem _root_.CFSG.KC.Co1BSpin.beq_of_eqK {A B : Nat} (h : eqK A B = true) : unpackR 24 A = unpackR 24 B := by
+  rw [← beq_unpack] at h
+  exact eq_of_beq h
+
+end CertificateChecks.KernelCo1OddB
+
+namespace CFSG.KC.Co1BSpin
+open CFSG.KC.Co1F2
+open CFSG.KC.Co1B
+
+public theorem getD_map_unpack (x : Nat) (L : List Nat) (j : Nat) :
+    (L.map (unpackR 24)).getD j (unpackR 24 x) = unpackR 24 (getL x L j) := by
+  rw [getL_eq, List.getD_eq_getElem?_getD, List.getElem?_map]
+  cases L[j]? <;> rfl
+
+end CFSG.KC.Co1BSpin
+
+namespace CFSG.KC.Co1OddB
+open CFSG.KC.Co1F2
+open CFSG.KC.Co1B
+
+public theorem _root_.CertificateChecks.KernelCo1B.bne_unpack (A B : Nat) : (unpackR 24 A != unpackR 24 B) = !eqK A B := by
+  rw [bne, beq_unpack]
+
+end CFSG.KC.Co1OddB

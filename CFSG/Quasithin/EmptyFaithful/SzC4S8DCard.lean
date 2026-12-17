@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzC4S8CMat
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -25,12 +26,6 @@ variable {F : Type} [Field F] [Fintype F]
   toFun y := Multiplicative.ofAdd (Multiplicative.toAdd y i)
   map_one' := rfl
   map_mul' _ _ := rfl
-
-omit [Field F] in
-theorem natCard_three (hF : Fintype.card F = 2) : Nat.card (Multiplicative (Fin 3 → F)) = 8 := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_eq_fintype_card]
-  simp only [Fintype.card_fun, Fintype.card_fin, hF]
-  norm_num
 
 theorem eq_bot_or_eq_top_of_invariant (hF : Fintype.card F = 2)
     (S : Subgroup (Multiplicative (Fin 3 → F))) (hS : ∀ y ∈ S, actN hF y ∈ S) :

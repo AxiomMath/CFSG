@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeFamInUniTransPow
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -80,7 +81,7 @@ theorem commute_of_gu_of_not_shape (h : UnitaryFieldData 2 n K) [Finite K]
     rw [mem_heldGU] at hmem
     have hval : ((Matrix.GeneralLinearGroup.scalar (Fin d) c : GL (Fin d) K) :
         Matrix (Fin d) (Fin d) K) = (c : K) • (1 : Matrix (Fin d) (Fin d) K) :=
-      CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.val_scalar_gl' c
+      T173A.coe_scalar_eq_smul_one c
     have hmap2 : Matrix.transpose (((c : K) • (1 : Matrix (Fin d) (Fin d) K)).map τ) =
         (τ (c : K)) • (1 : Matrix (Fin d) (Fin d) K) := by
       ext i j

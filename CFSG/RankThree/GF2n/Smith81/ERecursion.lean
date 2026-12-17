@@ -45,7 +45,7 @@ theorem Q_le_Nt (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) : Q ≤ Nt M (L
   have : (Q.subgroupOf (Rt M (LB M Q B) t)).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer fun x hx => hc.hyp.Q_normal.2 (hRM hx)
   have hp : IsPGroup 2 (Q.subgroupOf (Rt M (LB M Q B) t)) :=
-    (isPGroup_Q' hc.hyp).comap_of_injective _ (Subgroup.subtype_injective _)
+    (Stroth80.isPGroup_Q hc.hyp).comap_of_injective _ (Subgroup.subtype_injective _)
   have hle : Q.subgroupOf (Rt M (LB M Q B) t) ≤ CFSG.pCore 2 ↥(Rt M (LB M Q B) t) :=
     le_sSup ⟨inferInstance, hp⟩
   calc Q = (Q.subgroupOf (Rt M (LB M Q B) t)).map (Rt M (LB M Q B) t).subtype :=
@@ -58,7 +58,7 @@ theorem Nt_le_H0 (hc : Ctx M Q Z B) (t : G) : Nt M (LB M Q B) t ≤ H0 M Z :=
 theorem card_bar_Nt (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B)
     [(Q.subgroupOf (H0 M Z)).Normal] :
     Nat.card (bar (H0 M Z) Q (Nt M (LB M Q B) t)) * Nat.card Q = Nat.card (Nt M (LB M Q B) t) :=
-  bar_card_mul_card_of_le (M := H0 M Z) (Q_le_Nt hc ht) (Nt_le_H0 hc t)
+  Tim37.card_bar_mul_card_of_le (M := H0 M Z) (Q_le_Nt hc ht) (Nt_le_H0 hc t)
 
 end Nt
 

@@ -14,33 +14,6 @@ section Conj
 
 variable {G : Type} [Group G] {Ω : Set (Subgroup G)}
 
-theorem conjSub_sup' (h : G) (A B : Subgroup G) :
-    conjSub h (A ⊔ B) = conjSub h A ⊔ conjSub h B :=
-  Subgroup.map_sup _ _ _
-
-theorem conjSub_inf' (h : G) (A B : Subgroup G) :
-    conjSub h (A ⊓ B) = conjSub h A ⊓ conjSub h B := by
-  ext x
-  rw [mem_conjSub_iff, Subgroup.mem_inf, Subgroup.mem_inf, mem_conjSub_iff, mem_conjSub_iff]
-
-theorem conjSub_normalizer' (h : G) (C : Subgroup G) :
-    conjSub h (Subgroup.normalizer (C : Set G)) = Subgroup.normalizer (conjSub h C : Set G) := by
-  ext x
-  rw [mem_conjSub_iff, mem_normalizer_conjSub_iff]
-
-theorem conjSub_closure_pair' (h : G) (x y : G) :
-    conjSub h (Subgroup.closure ({x, y} : Set G)) =
-      Subgroup.closure ({h * x * h⁻¹, h * y * h⁻¹} : Set G) := by
-  unfold conjSub
-  rw [MonoidHom.map_closure, Set.image_pair]
-  simp [MulAut.conj_apply]
-
-theorem conjSub_pairNormalizers' (h : G) (K J : Subgroup G) (zK zJ : G) :
-    conjSub h (pairNormalizers K J zK zJ) =
-      pairNormalizers (conjSub h K) (conjSub h J) (h * zK * h⁻¹) (h * zJ * h⁻¹) := by
-  unfold pairNormalizers
-  rw [conjSub_sup', conjSub_inf', conjSub_inf', conjSub_normalizer', conjSub_closure_pair']
-
 theorem aEmpty_conj' (hΩ : ConjInvariant Ω) {K : Subgroup G} (hA : AEmpty Ω K) (h : G) :
     AEmpty Ω (conjSub h K) := by
   intro J' hJ' hJ'n zK' zJ' hzK' hzJ'

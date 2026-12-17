@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherWalterSchurGo
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherWalterSchurGoldGen
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitGoldschmidt
 public import CFSG.Walter.J1Props.Elt
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -15,13 +17,6 @@ open CFSG.ComponentClassification.AschbacherToolkit.Goldschmidt
 open CFSG.QuasithinUnique.RankOneRecog
 
 section Arithmetic
-
-theorem three_pow_odd_mod_eight (m : ℕ) : 3 ^ (2 * m + 1) % 8 = 3 := by
-  induction m with
-  | zero => norm_num
-  | succ m ih =>
-    rw [show 2 * (m + 1) + 1 = 2 * m + 1 + 2 by ring, pow_add, Nat.mul_mod, ih]
-    norm_num
 
 theorem ordRee_eq_eight_mul (m : ℕ) : ∃ u, Odd u ∧ ordRee (3 ^ (2 * m + 1)) = 8 * u := by
   have h8 : 3 ^ (2 * m + 1) % 8 = 3 := three_pow_odd_mod_eight m
@@ -35,20 +30,6 @@ theorem ordRee_eq_eight_mul (m : ℕ) : ∃ u, Odd u ∧ ordRee (3 ^ (2 * m + 1)
   · exact ((Nat.odd_iff.mpr (by omega)).mul (Nat.odd_iff.mpr ha2)).mul (Nat.odd_iff.mpr hb2)
   · rw [ha, hb]
     ring
-
-theorem factorization_two_eight_mul {u : ℕ} (hu : Odd u) : (8 * u).factorization 2 = 3 := by
-  rw [Nat.factorization_mul (by norm_num) (by rintro rfl; simp at hu), Finsupp.add_apply,
-    show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.Prime.factorization_pow Nat.prime_two,
-    Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd (by
-      rw [← even_iff_two_dvd, Nat.not_even_iff_odd]; exact hu)]
-
-theorem three_pow_odd_mod_five (m : ℕ) :
-    3 ^ (2 * m + 1) % 5 = 2 ∨ 3 ^ (2 * m + 1) % 5 = 3 := by
-  induction m with
-  | zero => norm_num
-  | succ m ih =>
-    rw [show 2 * (m + 1) + 1 = 2 * m + 1 + 2 by ring, pow_add, Nat.mul_mod]
-    rcases ih with h | h <;> rw [h] <;> norm_num
 
 theorem ordRee_ne_2520 (m : ℕ) : ordRee (3 ^ (2 * m + 1)) ≠ 2520 := by
   have h5 := three_pow_odd_mod_five m
@@ -263,7 +244,7 @@ theorem sylow_elementary_of_reeJ1 (hX : IsSimpleGroup X)
       exact ⟨⟨21945, by decide, by norm_num⟩, by norm_num, fun p k _ _ _ => j1_ne_psl2 _⟩
   obtain ⟨⟨u, hu, hu8⟩, hA7, hL2⟩ := hdata
   have hQ8 : Nat.card (Q : Subgroup X) = 8 := by
-    rw [Q.card_eq_multiplicity, hu8, factorization_two_eight_mul hu]
+    rw [Q.card_eq_multiplicity, hu8, factorization_eight_mul_odd hu]
     norm_num
   have hQc := isMulCommutative_of_card_eight hnonab Q hQ8 hA7 hL2
   exact ⟨hnonab, hQ8, hQc, mul_self_eq_one_of_abelian_card_eight hnonab Q hQc hQ8⟩

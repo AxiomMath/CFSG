@@ -29,10 +29,6 @@ theorem chiMat_injective :
   exact (LinearMap.GeneralLinearGroup.generalLinearEquiv ℚ Vst).symm.injective.comp
     (chi_injective isSimpleGroup_Cbar)
 
-theorem Cbar_nonabelian : ∃ a b : Cbar, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := Ebar_nonabelian
-  exact ⟨a, b, fun h => hab (Subtype.ext h)⟩
-
 theorem short_centralizer_small_faithful_representations :
     Module.finrank ℚ Vst = 4371 ∧
     (∀ (g : Cgen) (v : Vst), ((chi (kappa g) v : Vst) : SpaceB) = (g : SpaceB ≃ₗ[ℚ] SpaceB) v) ∧
@@ -45,12 +41,12 @@ theorem short_centralizer_small_faithful_representations :
     ∃ τ : Cbar →* GL (Fin 4370) (ZMod 2), Function.Injective τ := by
   have hne : chiMat ≠ 1 := by
     intro h
-    obtain ⟨a, b, hab⟩ := Cbar_nonabelian
+    obtain ⟨a, b, hab⟩ := ComponentClassification.BMCase.exists_mul_ne_mul_Cbar
     apply hab
     apply chiMat_injective
     rw [h]
     rfl
-  obtain ⟨h1, h2⟩ := OddDegree.simple_odd_rational_degree_binary_bound Cbar_nonabelian
+  obtain ⟨h1, h2⟩ := OddDegree.simple_odd_rational_degree_binary_bound ComponentClassification.BMCase.exists_mul_ne_mul_Cbar
     (n := 4371) (by norm_num) (by decide) chiMat hne
   exact ⟨finrank_Vst, coe_chi_kappa_apply, chi_injective isSimpleGroup_Cbar, trace_chi_xbar, h1, h2⟩
 

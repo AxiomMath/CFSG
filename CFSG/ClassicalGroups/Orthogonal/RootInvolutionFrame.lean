@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -170,7 +171,7 @@ theorem eichler_rootFrameEmb_cast (hG : G₀ᵀ = G₀) (hG2 : G₀ * G₀ = 1)
     ((eichler Q u w : V ≃ₗ[K] V) : Module.End K V) =
       rootFrameEnd Q G₀ b ((rootFrameEichMat G₀ u₀ w₀ c₀).map (ZMod.castHom (dvd_refl 2) K)) := by
   refine LinearMap.ext fun v => ?_
-  rw [LinearEquiv.coe_coe, eichler_apply hQu huw, rootFrameEnd_apply, map_rootFrameEichMat_sub_one,
+  rw [LinearEquiv.coe_toLinearMap, eichler_apply hQu huw, rootFrameEnd_apply, map_rootFrameEichMat_sub_one,
     Matrix.sub_mulVec, Matrix.sub_mulVec, Matrix.smul_mulVec, map_vecMulVec_mulVec,
     map_vecMulVec_mulVec, map_vecMulVec_mulVec, dotProduct_rootFrameProj hG hG2,
     dotProduct_rootFrameProj hG hG2, map_sub, map_sub, map_smul, map_smul, map_smul, map_smul, hu,
@@ -269,7 +270,7 @@ theorem isGramFrame_rootPairFrame {k : ℕ} {x y : Fin k → V}
       polar Q (y i) (x j) = 0 ∧ polar Q (y i) (y j) = 0) :
     IsGramFrame Q (rootPairGram (2 * k)) (rootPairFrame x y) := by
   have hself : ∀ v : V, polar Q v v = 0 := fun v => by
-    rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, CharTwo.two_eq_zero, zero_mul]
   refine ⟨fun i j => ?_⟩
   rw [rootPairGram_apply]
   obtain ⟨l, ⟨hi, hil⟩ | ⟨hi, hil⟩⟩ := rootPairFrame_cases x y i <;>

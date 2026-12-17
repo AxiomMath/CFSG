@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zRL3Case
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -11,15 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique
 section Sylow
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem q_card_of_isSylowTwoOf {P N : Subgroup X} (h : IsSylowTwoOf P N) :
-    Nat.card P = 2 ^ (Nat.card N).factorization 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP2 : IsPGroup 2 ↥(P.subgroupOf N) :=
-    h.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe h.1).symm
-  have := Sylow.card_eq_multiplicity (hP2.toSylow h.2.2)
-  rw [IsPGroup.toSylow_coe] at this
-  rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe h.1).toEquiv] at this
 
 variable {N₁ N₂ : Subgroup X} {ŝ : X}
 
@@ -45,7 +39,7 @@ theorem q_sylow_sup_eq (hF : CaseIFacts N₁ N₂ ŝ) {P : Subgroup X}
   rw [q_card_sup_pair hF, Nat.factorization_pow] at hP'
   rw [q_card_conj_eq hF] at h2'
   have hcard : Nat.card P ≤ Nat.card ↥((P ⊓ N₁) ⊔ (P ⊓ N₂)) := by
-    rw [SBc15.card_sup_eq_mul_of_commute hcomm hdisj, h1', h2', hP', ← pow_add]
+    rw [RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint hcomm hdisj, h1', h2', hP', ← pow_add]
     simp [two_mul]
   exact (Subgroup.eq_of_le_of_card_ge hle hcard).symm
 

@@ -5,6 +5,8 @@ public import CFSG.LieType.ChevTwo.BorelTitsTwo
 public import CFSG.Quasithin.Background.C22PfG
 public import CFSG.Quasithin.Background.SmithC27RCaseIIG2Iso
 public import CFSG.Quasithin.EmptyFaithful.SBc17Ent3
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_14
 
 public section
 
@@ -27,11 +29,11 @@ theorem holds_two_of_isPSU_three_three
   obtain ⟨eD⟩ := SBc17.nonempty_mulEquiv_PSU3_of_isPSU hD
   obtain ⟨eX⟩ := SBc17.nonempty_mulEquiv_PSU3_of_isPSU hX
   have hcardΓ : Nat.card ↥(quasithinG2 (ZMod 2)) = 12096 := by
-    rw [SmithC27.card_quasithinG2' (n := 1) (by rw [hF, pow_one]), hF]
+    rw [card_quasithinG2_1527d (n := 1) (by rw [hF, pow_one]), hF]
     norm_num
   have hcardC : Nat.card (commutator ↥(quasithinG2 (ZMod 2))) = 6048 := by
     rw [← Nat.card_congr (commutatorSubgroupEquiv (quasithinG2 (ZMod 2))).toEquiv]
-    exact SBc11.card_of_isPSU_three_three hD
+    exact Vol2.Ch11.SecA.card_of_isPSU_three hD
   have hq : IsPGroup 2 (↥(quasithinG2 (ZMod 2)) ⧸ commutator ↥(quasithinG2 (ZMod 2))) := by
     refine IsPGroup.of_card (n := 1) ?_
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
@@ -71,7 +73,7 @@ theorem holds_two_of_isChevSimple_two
     have hA6 : Holds (alternatingGroup (Fin 6)) 2 :=
       CFSG.Quasithin.C22Pf.holds_of_holdsTits CFSG.LieType.ChevTwo.holdsTits_alternating_six
         (fun P => (CFSG.Quasithin.SmithC27.normalizer_eq_of_isSylowTwoOf_alt6
-          (CFSG.Quasithin.SmithC27.sylow_two_isSylowTwoOf_top P)).le)
+          (Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P)).le)
     exact Holds.of_mulEquiv e.symm hA6
   · exact CFSG.Quasithin.C22Pf.holds_two_of_isPSU_three_three h33
 

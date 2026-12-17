@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinear
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Blueprint.Catalog
 import CFSG.Dihedral.GorensteinWalter.PGL2CharTwo
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -85,16 +88,12 @@ theorem sq_eq_one_of_commute {K : Type*} [Field K] [CharP K 2] {T C : Matrix (Fi
     rw [← hxw]
     linear_combination hdC + (y * z) * h2
 
-theorem toPGL_surjective_of_charTwo (K : Type*) [Field K] [Finite K] [CharP K 2] :
-    Function.Surjective (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := K)) :=
-  CFSG.GorensteinWalter.toPGL_surjective_of_charTwo' K
-
 theorem isCyclic_outer_psl2_of_charTwo (K : Type) [Field K] [Finite K] [CharP K 2] :
     IsCyclic (Outer (PSL2 K)) := by
   have hker : (quotientFieldProjection K).ker = ⊥ := by
     rw [quotientFieldProjection_ker, eq_bot_iff]
     rintro _ ⟨g, rfl⟩
-    obtain ⟨y, rfl⟩ := toPGL_surjective_of_charTwo K g
+    obtain ⟨y, rfl⟩ := GorensteinWalter.toPGL_surjective_of_charTwo' K g
     rw [Subgroup.mem_bot]
     change QuotientGroup.mk' (pGammaL2PSLRange K) (SemidirectProduct.inl
       (Matrix.ProjectiveSpecialLinearGroup.toPGL y)) = 1
@@ -103,7 +102,7 @@ theorem isCyclic_outer_psl2_of_charTwo (K : Type) [Field K] [Finite K] [CharP K 
   have hinj : Function.Injective (quotientFieldProjection K) :=
     (MonoidHom.ker_eq_bot_iff _).1 hker
   have : IsCyclic (K ≃+* K) := fieldAut_isCyclic K
-  have hcyc : IsCyclic (SemilinearQuotient K) := isCyclic_of_injective_hom _ hinj
+  have hcyc : IsCyclic (SemilinearQuotient K) := isCyclic_of_injective _ hinj
   exact isCyclic_of_surjective (outerEquivSemilinearQuotient K).toMonoidHom
     (outerEquivSemilinearQuotient K).surjective
 
@@ -113,25 +112,9 @@ theorem outTwoCyclic_psl2_of_charTwo (K : Type) [Field K] [Finite K] [CharP K 2]
   intro P _
   exact Subgroup.isCyclic P
 
-theorem center_specialLinear_eq_bot_of_charTwo (K : Type*) [Field K] [CharP K 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  have h2 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
-  have hr1 : r = 1 := by
-    have hr2 : r ^ 2 = 1 := by simpa using hr
-    have : (r - 1) ^ 2 = 0 := by linear_combination hr2 + (1 - r) * h2
-    have := pow_eq_zero_iff (two_ne_zero) |>.1 this
-    linear_combination this
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrA, hr1]
-  simp
-
 noncomputable def psl2MulEquivSL2 (K : Type*) [Field K] [CharP K 2] :
     PSL2 K ≃* Matrix.SpecialLinearGroup (Fin 2) K :=
-  (QuotientGroup.quotientMulEquivOfEq (center_specialLinear_eq_bot_of_charTwo K)).trans
+  (QuotientGroup.quotientMulEquivOfEq (center_sl_eq_bot K)).trans
     QuotientGroup.quotientBot
 
 theorem noUniqueInvNormal_specialLinear_of_charTwo (K : Type*) [Field K] [CharP K 2] :

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.StatedAPI
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -48,9 +49,6 @@ theorem blockS_mulVec_ne_self : blockS K *ᵥ ![1, 0] ≠ ![1, 0] := by
   intro h
   have := congrFun h 0
   simp [blockS, Matrix.mulVec, dotProduct, Fin.sum_univ_two] at this
-
-theorem zmod_three_eq_one_or_two {k : ZMod 3} (hk : k ≠ 0) : k = 1 ∨ k = 2 := by
-  revert k; decide
 
 @[expose] def blockSGL (K : Type) [Field K] : GL (Fin 2) K :=
   ⟨blockS K, blockS K * blockS K, blockS_mul_blockS_mul, blockS_mul_mul_blockS⟩
@@ -380,5 +378,31 @@ theorem fix_iff (hn : n = 6 ∨ n = 7) (v : Multiplicative (Fin 3 → ZMod 3)) :
         ((blockPowGL_mulVec_eq_self_iff (h i) _).mp (hw i))
     · intro hw
       exact hw v
+
+end CFSG.ClassicalGroups.SLnThreeLocal
+
+end
+
+namespace CFSG.ClassicalGroups.SLnThreeLocal
+open Matrix
+open scoped MatrixGroups
+variable {K : Type} [Field K]
+
+public theorem mul_blockDiagonal_apply_blk {γ : Type} (M : Fin 3 → Matrix (Fin 2) (Fin 2) K)
+    (N : Matrix γ Blk K) (r : γ) (q : Fin 2) (j : Fin 3) :
+    (N * blockDiagonal M) r (q, j) = ∑ q', N r (q', j) * M j q' q := by
+  simp [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.blockDiagonal_apply, mul_ite]
+
+end CFSG.ClassicalGroups.SLnThreeLocal
+
+namespace CFSG.ClassicalGroups.SLnThreeLocal
+open Matrix
+open scoped MatrixGroups
+variable {K : Type} [Field K]
+
+public theorem blockDiagonal_mul_apply_blk {γ : Type} (M : Fin 3 → Matrix (Fin 2) (Fin 2) K)
+    (N : Matrix Blk γ K) (p : Fin 2) (i : Fin 3) (c : γ) :
+    (blockDiagonal M * N) (p, i) c = ∑ p', M i p p' * N (p', i) c := by
+  simp [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.blockDiagonal_apply, ite_mul]
 
 end CFSG.ClassicalGroups.SLnThreeLocal

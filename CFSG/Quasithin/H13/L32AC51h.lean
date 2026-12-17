@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.L32AC51g
 public import CFSG.Quasithin.H13.L32ACSk4
 public import CFSG.LocalAnalysis.ComponentClassification.PresentationLocalSymplecticSix
 public import CFSG.Quasithin.H13.L32AC51f
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -95,7 +97,7 @@ theorem false_of_graph (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stm
     congr 1
   have hZ : Subgroup.center (cStar K) = ⊥ := by
     obtain ⟨φ⟩ := Lin.nonempty_mulEquiv_sl_of_isPSL hP
-    have hc := card_center_eq_of_mulEquiv φ
+    have hc := card_center_congr φ
     rw [Lin.center_eq_bot, Subgroup.card_bot] at hc
     exact Subgroup.card_eq_one.mp hc
   obtain ⟨ψ, hψ, hψker⟩ := quotIso_of_range π' hπ' hker' hKH hKn hHN cS8
@@ -128,7 +130,7 @@ theorem false_of_graph (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stm
     exact h1
   have hψs : Function.Surjective ψ := MonoidHom.range_eq_top.mp
     (Lin.eq_top_of_alt8 hA8 ⟨⟨t₀, ht₀⟩, rfl⟩ hnot)
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   have hMod' := stmtL32NModule_of_inputs h1332 h1334
   obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp h13322 hMod' h1222
   have h2 := hMod G T L V H S K hK hHKT hL1K hP ψ hψs hψker V₂ hV2

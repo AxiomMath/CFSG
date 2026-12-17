@@ -4,6 +4,10 @@ import all CFSG.LocalAnalysis.UniquenessCase.UC1K49Setup
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K49CorePart1
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K49Core334
 public import CFSG.GroupTheory.SteinbergCBFTSCN
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,11 +17,6 @@ open CFSG.Quasithin
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private lemma KI_le_I49 (X I : Subgroup G) : KI X I ≤ I := by
-  rw [KI]
-  exact (CFSG.Quasithin.perfectCore_le _).trans inf_le_right
 
 local instance instDecidablePredMemCore : DecidablePred (· ∈ G6.coreMod 5) :=
   fun x => decidable_of_iff (∑ i, Multiplicative.toAdd x i = 0) G6.mem_coreMod.symm
@@ -232,20 +231,6 @@ theorem NatA5Sec_eq_bot_or_eq_top {D N₀ N₁ M : Subgroup G} (hnat : NatA5Sec 
     exact M.mul_mem hpM (h1M hN1)
 
 omit [Finite G] in
-theorem centralizer_sup_eq (A B : Subgroup G) :
-    Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) =
-      Subgroup.centralizer (A : Set G) ⊓ Subgroup.centralizer (B : Set G) := by
-  rw [Subgroup.sup_eq_closure, Subgroup.centralizer_closure]
-  ext x
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_iff, Set.mem_union]
-  constructor
-  · intro h
-    exact ⟨fun a ha => h a (Or.inl ha), fun b hb => h b (Or.inr hb)⟩
-  · rintro ⟨ha, hb⟩ y (hyA | hyB)
-    · exact ha y hyA
-    · exact hb y hyB
-
-omit [Finite G] in
 theorem I_eq_sup_conjugates {H X L Q I : Subgroup G} (h : Setup49 H X L Q I) {x : G}
     (hxX : x ∈ X) (hxgen : X = Subgroup.zpowers x) :
     I = Lc L x 0 ⊔ Lc L x 1 ⊔ Lc L x 2 := by
@@ -299,7 +284,7 @@ private theorem k334_local_commutator_facts {H X L Q I : Subgroup G} (h : Setup4
     (le_inf (Subgroup.normalizer_commutator_ge_right N0 (Lc L x i))
       (hD_le_H.trans hHN1)).trans (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hQVnorm : Q ≤ Subgroup.normalizer ((⁅N0, Lc L x i⁆ ⊔ N1 : Subgroup G) : Set G) :=
-    (le_inf (CFSG.GroupTheory.FT63ChII.le_normalizer_commutator
+    (le_inf (le_normalizer_commutator_of_le_normalizer₂
       (hQH.trans hHN0) hQN) (hQH.trans hHN1)).trans
       (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have h0 : Lc L x i ⊔ Q ≤ Subgroup.normalizer ((⁅N0, Lc L x i⁆ ⊔ N1 : Subgroup G) : Set G) :=
@@ -312,7 +297,7 @@ private theorem k334_local_commutator_facts {H X L Q I : Subgroup G} (h : Setup4
     rw [Subgroup.commutator_comm I N1, hN1I] at hle
     exact le_bot_iff.mp hle
   have hVleN0 : (⁅N0, Lc L x i⁆ ⊔ N1 : Subgroup G) ≤ N0 :=
-    sup_le (CFSG.GroupTheory.FT63ChII.commutator_le_of_le_normalizer
+    sup_le (F112W.commutator_le_self_of_le_normalizer
       (hD_le_H.trans hHN0)) hN1N0
   have hN0QV : ⁅(⁅N0, Lc L x i⁆ ⊔ N1 : Subgroup G), Q⁆ ≤ N1 :=
     (Subgroup.commutator_mono hVleN0 le_rfl).trans hN0QN1
@@ -363,11 +348,11 @@ private theorem part2_decompose_initial_conjugates {Q L0 L1 : Subgroup G} {q : G
       q = (s0 * s1) * c1 := by
   have hq0 : q ∈ ⁅Q, L0⁆ ⊔ (Q ⊓ Subgroup.centralizer (L0 : Set G)) := by
     rw [← hl0]; exact hq
-  obtain ⟨s0, hs0, c0, hc0, h0eq⟩ := (mem_sup_of_le_normalizer hn0).mp hq0
+  obtain ⟨s0, hs0, c0, hc0, h0eq⟩ := (mem_sup_iff_mul_of_le_normalizer hn0).mp hq0
   have hc0Q : c0 ∈ Q := hc0.1
   have hc0Q' : c0 ∈ ⁅Q, L1⁆ ⊔ (Q ⊓ Subgroup.centralizer (L1 : Set G)) := by
     rw [← hl1]; exact hc0Q
-  obtain ⟨s1, hs1, c1, hc1, h1eq⟩ := (mem_sup_of_le_normalizer hn1).mp hc0Q'
+  obtain ⟨s1, hs1, c1, hc1, h1eq⟩ := (mem_sup_iff_mul_of_le_normalizer hn1).mp hc0Q'
   have hc1C0 : c1 ∈ Subgroup.centralizer (L0 : Set G) := by
     have h1 : s1⁻¹ * c0 ∈ Subgroup.centralizer (L0 : Set G) :=
       (Subgroup.centralizer _).mul_mem ((Subgroup.centralizer _).inv_mem (hc hs1)) hc0.2
@@ -387,7 +372,7 @@ private theorem part2_decompose_final_conjugate {Q L0 L1 L2 : Subgroup G} {c1 : 
       c2 ∈ Subgroup.centralizer (L2 : Set G) ∧ c1 = s2 * c2 := by
   have hc1Q' : c1 ∈ ⁅Q, L2⁆ ⊔ (Q ⊓ Subgroup.centralizer (L2 : Set G)) := by
     rw [← hl2]; exact hc1Q
-  obtain ⟨s2, hs2, c2, hc2, h2eq⟩ := (mem_sup_of_le_normalizer hn2).mp hc1Q'
+  obtain ⟨s2, hs2, c2, hc2, h2eq⟩ := (mem_sup_iff_mul_of_le_normalizer hn2).mp hc1Q'
   have hc2C0 : c2 ∈ Subgroup.centralizer (L0 : Set G) := by
     have h1 : s2⁻¹ * c1 ∈ Subgroup.centralizer (L0 : Set G) :=
       (Subgroup.centralizer _).mul_mem ((Subgroup.centralizer _).inv_mem (hc0 hs2)) hc1C0
@@ -423,7 +408,7 @@ private theorem part2_le_sup_centralizer {Q I L : Subgroup G} {x : G}
     part2_decompose_final_conjugate (L0 := Lc L x 0) (L1 := Lc L x 1) (L2 := Lc L x 2)
       hl2 hn2 hS2C0 hS2C1 hc1Q hc1C0 hc1C1
   have hc2CI : c2 ∈ Subgroup.centralizer (I : Set G) := by
-    rw [hIeq, centralizer_sup_eq, centralizer_sup_eq]
+    rw [hIeq, centralizer_sup_eq_inf, centralizer_sup_eq_inf]
     exact ⟨⟨hc2C0, hc2C1⟩, hc2C2⟩
   have hc2mem : c2 ∈ Q ⊓ Subgroup.centralizer (I : Set G) := ⟨hc2Q, hc2CI⟩
   have hs012 : s0 * (s1 * s2) ∈ ⁅Q, I⁆ :=
@@ -510,7 +495,7 @@ theorem le_normalizer_omegaOne_of_le_normalizer {N H : Subgroup G}
     (hNnorm : H ≤ Subgroup.normalizer (N : Set G)) :
     H ≤ Subgroup.normalizer (CFSG.RankThree.PartOne.omegaOne 2 N : Set G) := by
   intro g hg
-  refine CFSG.RankThree.PartTwo.Sec18.Item18ResProof.mem_normalizer_of_map_conj_le ?_
+  refine mem_normalizer_of_map_le ?_
   rw [show CFSG.RankThree.PartOne.omegaOne 2 N =
       Subgroup.closure {x : G | x ∈ N ∧ x ^ 2 = 1} from rfl, MonoidHom.map_closure]
   refine (Subgroup.closure_le _).2 ?_
@@ -530,11 +515,6 @@ private instance instDecidableCoreModNoFixed (w : G6.coreMod 5) :
     Decidable (CoreModNoFixed w) := by
   unfold CoreModNoFixed
   infer_instance
-
-theorem coreMod5_no_fixed : ∀ w : G6.coreMod 5,
-    (∀ σ : Equiv.Perm (Fin 5), Equiv.Perm.sign σ = 1 → G6.coreAct 5 σ w = w) → w = 1 := by
-  change ∀ w : G6.coreMod 5, CoreModNoFixed w
-  decide +kernel
 
 theorem not_isMulCommutative_of_isQ8D8 {W : Subgroup G}
     (h : CFSG.GH74.Uniqueness.SU.SU5.IsQ8D8 W)
@@ -635,7 +615,7 @@ private theorem commutator_eq_sup_frattini_of_le_sup {S E N1 : Subgroup G}
     S = E ⊔ CFSG.ComponentClassification.AschbacherTheorem3.frattiniOf S := by
   apply le_antisymm
   · intro s hs
-    obtain ⟨e, he, n, hn, hen⟩ := (mem_sup_of_le_normalizer hE_N1).mp (hle hs)
+    obtain ⟨e, he, n, hn, hen⟩ := (mem_sup_iff_mul_of_le_normalizer hE_N1).mp (hle hs)
     have hnS : n ∈ S := by
       have hn_eq : n = e⁻¹ * s := by rw [← hen]; group
       rw [hn_eq]
@@ -667,7 +647,7 @@ theorem commutator_S_le_of_commutator_E {H X L Q I : Subgroup G} (h : Setup49 H 
   have hQL_le_Q : ⁅Q, Lc L x i⁆ ≤ Q :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp (hliH.trans hQnormH)
   have hELi_le_E : ⁅E, Lc L x i⁆ ≤ E :=
-    CFSG.GroupTheory.FT63ChII.commutator_le_of_le_normalizer (hliH.trans hEnorm)
+    F112W.commutator_le_self_of_le_normalizer (hliH.trans hEnorm)
   have hELi_le_S : ⁅E, Lc L x i⁆ ≤ ⁅Q, Lc L x i⁆ := Subgroup.commutator_mono hEQ le_rfl
   have hMnorm : Lc L x i ≤
       Subgroup.normalizer ((⁅E, Lc L x i⁆ ⊔ N1 : Subgroup G) : Set G) :=
@@ -697,7 +677,7 @@ private theorem commutator_conj_succ_eq_bot_iff {E L : Subgroup G} {x : G}
     (hEx : CFSG.conjugate E x = E) (i : ℕ) :
     ⁅E, Lc L x (i + 1)⁆ = ⊥ ↔ ⁅E, Lc L x i⁆ = ⊥ := by
   have hL : CFSG.conjugate (Lc L x i) x = Lc L x (i + 1) := by
-    rw [Lc, Lc, conjugate_conjugate, ← pow_succ]
+    rw [Lc, Lc, GF2Type.CenterFour.cj_conj_conj, ← pow_succ]
   rw [← hL]
   exact commutator_conj_eq_bot_iff hEx
 
@@ -784,7 +764,7 @@ private theorem false_of_commutator_isQ8D8_eq_bot {K V : Subgroup G}
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp hVK
   have hfix : ∀ m : ↥V, ψ m = 1 := by
     intro m
-    refine coreMod5_no_fixed (ψ m) ?_
+    refine CFSG.CGT.PushingUpLit.SYMB.Delta5Fix.no_fixed (ψ m) ?_
     intro σ hσ
     obtain ⟨d, hdφ⟩ := hφs ⟨σ, hσ⟩
     have hcomm := (Subgroup.mem_centralizer_iff.mp (hVKc m.2)) (d : G) d.2
@@ -830,7 +810,7 @@ private theorem false_of_le_commutator_Q_I_of_elemAbelian (hI : Inputs49)
   have hKQ : KI X I ⊓ Q = Vk := hkb.2.2.1.trans hVk_pcore.symm
   have hVkQ : Vk ≤ Q := by rw [← hKQ]; exact inf_le_right
   have hWle : ⁅Vk, KI X I⁆ ≤ Vk :=
-    CFSG.GroupTheory.FT63ChII.commutator_le_of_le_normalizer hKVk
+    F112W.commutator_le_self_of_le_normalizer hKVk
   have hWnorm : KI X I ≤ Subgroup.normalizer ((⁅Vk, KI X I⁆ : Subgroup G) : Set G) :=
     Subgroup.normalizer_commutator_ge_right Vk (KI X I)
   have hVK : ⁅Vk, KI X I⁆ = Vk := by
@@ -840,7 +820,7 @@ private theorem false_of_le_commutator_Q_I_of_elemAbelian (hI : Inputs49)
     · exact hV
   have hVk_le_QI : Vk ≤ ⁅Q, I⁆ := by
     rw [← hVK]
-    exact Subgroup.commutator_mono hVkQ (KI_le_I49 X I)
+    exact Subgroup.commutator_mono hVkQ (KI_le_I X I)
   have hVkE : Vk ≤ E := hVk_le_QI.trans hQI_le_E
   have hVkcomm : IsMulCommutative ↥Vk := by
     rw [isMulCommutative_iff]

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KE8F.E8Frame
 public import CFSG.RankThree.PartOne.KE8F.E8Kernel
 public import CFSG.RankThree.PartOne.KE8F.PairA1
 public import CFSG.RankThree.PartOne.KE8F.FamBruhat
+import CFSG.Shared.RankThree.PartOne.KE.CTStatement
 
 public noncomputable section
 

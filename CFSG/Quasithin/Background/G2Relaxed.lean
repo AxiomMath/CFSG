@@ -75,7 +75,7 @@ theorem commutator_mem (hb : AlmostSpecialBase V V₁ L T H) (hg : G22Conclusion
       tmk V₁ ⟨u, hcc hu⟩ ∈ omegaOneCenterOf (tildeOf V₁ (pCoreOf 2 H)) :=
     fun u hu => (secImg_le_iff.1 hU) ⟨u, hcc hu⟩ hu
   have hyQ : tmk V₁ ⟨y, hcc hy⟩ ∈ tildeOf V₁ (pCoreOf 2 H) :=
-    omegaOneCenterOf_le _ (hmemY y hy)
+    RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ (hmemY y hy)
   have hxy : tmk V₁ ⟨x, hcc hx⟩ * tmk V₁ ⟨y, hcc hy⟩ =
       tmk V₁ ⟨y, hcc hy⟩ * tmk V₁ ⟨x, hcc hx⟩ :=
     (mem_centralizer_of_mem_omegaOneCenterOf (hmemY x hx) hyQ).symm
@@ -85,31 +85,11 @@ theorem sq_mem (hb : AlmostSpecialBase V V₁ L T H) (hg : G22Conclusion V V₁ 
     {x : G} (hx : x ∈ conjClosure V H) : x ^ 2 ∈ V₁ := by
   have hU := hg.one.2
   have hcc := hb.conjClosure_le_N
-  have h1 := sq_eq_one_of_mem_omegaOneCenterOf ((secImg_le_iff.1 hU) ⟨x, hcc hx⟩ hx)
+  have h1 := A4.sq_eq_one_of_mem_omegaOneCenterOf ((secImg_le_iff.1 hU) ⟨x, hcc hx⟩ hx)
   rw [← map_pow] at h1
   simpa using secMk_eq_one_iff.1 h1
 
 end G22Conclusion
-
-theorem le_normalizer_sup_of_conj_mem {X A B : Subgroup G}
-    (hA : ∀ x ∈ X, ∀ a ∈ A, x * a * x⁻¹ ∈ A ⊔ B) (hB : ∀ x ∈ X, ∀ b ∈ B, x * b * x⁻¹ ∈ A ⊔ B) :
-    X ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  refine le_normalizer_of_conj_mem fun x hx w hw => ?_
-  rw [Subgroup.sup_eq_closure] at hw
-  induction hw using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact hA x hx y hy
-    · exact hB x hx y hy
-  | one => simp
-  | mul y z _ _ ihy ihz =>
-    have : x * (y * z) * x⁻¹ = (x * y * x⁻¹) * (x * z * x⁻¹) := by group
-    rw [this]
-    exact Subgroup.mul_mem _ ihy ihz
-  | inv y _ ih =>
-    have : x * y⁻¹ * x⁻¹ = (x * y * x⁻¹)⁻¹ := by group
-    rw [this]
-    exact Subgroup.inv_mem _ ih
 
 theorem le_normalizer_conjClosure_of_normalizes {V₁ L X : Subgroup G}
     (h1 : X ≤ Subgroup.normalizer (V₁ : Set G)) (h2 : X ≤ Subgroup.normalizer (L : Set G)) :
@@ -242,16 +222,10 @@ theorem sx_facts_gen [Finite G] {L U I T : Subgroup G} (hI' : I = L ⊔ U) (hUT 
   have hSxO : pCoreOf 2 I ≤ pCoreOf 2 (L ⊔ T) :=
     le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 I).trans hIle)
       (hLTn.trans (normalizer_le_normalizer_pCoreOf 2 I)) (pCoreOf_isPGroup 2 I)
-  have hSxT : pCoreOf 2 I ≤ T := hSxO.trans (pCoreOf_two_le_of_isSylowTwoOf hLT)
+  have hSxT : pCoreOf 2 I ≤ T := hSxO.trans (F53Push.pCoreOf_le_of_sylow hLT)
   exact ⟨hIle, hSxO, hSxT,
     fun x hx y hy => (Subgroup.mem_normalizer_iff.1 (le_normalizer_pCoreOf 2 I hx) y).1 hy,
     fun y hy x hx => (Subgroup.mem_normalizer_iff.1 (hTU (hSxT hy)) x).1 hx⟩
-
-theorem eq_one_of_pow_three_of_pow_two_pow {M : Type*} [Group M] {x : M} {k : ℕ}
-    (h3 : x ^ 3 = 1) (h2 : x ^ 2 ^ k = 1) : x = 1 := by
-  have hcop : Nat.Coprime 3 (2 ^ k) := Nat.Coprime.pow_right k (by norm_num)
-  have h : x ^ Nat.gcd 3 (2 ^ k) = 1 := pow_gcd_eq_one.2 ⟨h3, h2⟩
-  rwa [hcop, pow_one] at h
 
 theorem pCoreOf_I_eq_of_le {U I : Subgroup G} {g : G} (hI : I = U ⊔ rconj U g) (hgI : g ∈ I)
     (hINorm : ∀ x ∈ I, ∀ y ∈ pCoreOf 2 I, x * y * x⁻¹ ∈ pCoreOf 2 I)

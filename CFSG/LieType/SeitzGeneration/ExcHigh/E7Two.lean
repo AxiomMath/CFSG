@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofWeylWord
 public import CFSG.ClassicalInvolution.RouteD.MultiModelRoot
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoTorus
 public import CFSG.LieType.SeitzGeneration.OrthManyMaster
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -96,7 +98,7 @@ theorem closure_centralizers_spinPlus_plane {K : Type} [Field K] [Finite K] {p :
     (isPerfect_spinGroup_quadPlus hn3).commutator_eq_top
   have hEbarea : IsElemAbelian p (F.map π) := hF.map π
   have hcardEbar : Nat.card (F.map π) = p ^ 2 := by
-    rw [card_map_eq_of_disjoint_ker π (disjoint_ker_of_exponent π hπcop hF.2), hc]
+    rw [card_map_of_disjoint_ker π (disjoint_ker_of_exponent π hπcop hF.2), hc]
   have hmodel := orthogonalPlusPlanes r p K hr hp hp5 hpK (F.map π) hEbarea hcardEbar
   exact closure_centralizers_of_quotient π hπsurj hZ.le hπcop hperf F hF.2 hmodel
 
@@ -395,7 +397,7 @@ theorem factorization_card_E7_of_dvd_add_one {p : ℕ} (hp : p.Prime) (h11 : 11 
     exact dvd_zero p
   have hq22 : Nat.card K + 1 ≠ 0 := by omega
   rw [h5, show Nat.card K ^ 2 = Nat.card K ^ 2 from rfl, e2,
-    Nat.factorization_mul hq21 hq22, Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hpq1,
+    Nat.factorization_mul hq21 hq22, add_apply, Nat.factorization_eq_zero_of_not_dvd hpq1,
     zero_add, mul_comm]
 
 end Card

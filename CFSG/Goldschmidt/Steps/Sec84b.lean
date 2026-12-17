@@ -14,6 +14,13 @@ import CFSG.Walter.Bender1970.S38.OddCore
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.NormalizerEqOfNontrivialNormalInCoatom
 public import CFSG.Goldschmidt.StatementsG
 public import CFSG.Goldschmidt.StatementsG2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -22,16 +29,6 @@ namespace CFSG.Goldschmidt.Sec8
 open CFSG.Open CFSG.GorensteinWalter
 
 variable {G : Type} [Group G] [Finite G] {S : Sylow 2 G} {A : Subgroup G}
-
-omit [Finite G] in
-theorem mem_normalizer_of_conj_le [Finite G] {V : Subgroup G} {b : G}
-    (h : ∀ v ∈ V, b⁻¹ * v * b ∈ V) : b ∈ Subgroup.normalizer (V : Set G) := by
-  have hle : conjSub b V ≤ V := by
-    rintro _ ⟨v, hv, rfl⟩
-    simpa [MulAut.conj_apply] using h v hv
-  have heq : conjSub b V = V := Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSub])
-  refine Subgroup.mem_normalizer_iff.mpr fun z => ?_
-  rw [← mem_conjSub, heq]
 
 omit [Finite G] in
 theorem comm_of_inv {X : Subgroup G} {b : G} (h : ∀ x ∈ X, b⁻¹ * x * b = x⁻¹) {x y : G}
@@ -50,7 +47,7 @@ theorem le_normalizer_of_le_qCoreOf (h83 : S_G83) (hset : GoldSetting G S A)
   by_cases hb1 : b = 1
   · rw [hb1]
     exact Subgroup.one_mem _
-  refine mem_normalizer_of_conj_le fun v hv => ?_
+  refine uc611_fus_mem_normalizer_of_conj_le fun v hv => ?_
   rcases (h83 G S A hset h4 a ha ha1 H hH).1 b hb hb1 p hp with h | h
   · rw [h v (hVO hv)]
     exact hv
@@ -78,7 +75,7 @@ theorem exists_conj_of_mem_normalizer (hset : GoldSetting G S A) (h4 : Nat.card 
     (hnc : n ∉ Subgroup.centralizer (A : Set G)) {a b : G} (ha : a ∈ A) (ha1 : a ≠ 1)
     (hb : b ∈ A) (hb1 : b ≠ 1) : ∃ m ∈ M, m * a * m⁻¹ = b := by
   obtain ⟨hca, hcc⟩ := conj_conj_eq_mul hset h4 hn hnc ha ha1
-  rcases mem_four hset.elem h4 ha (conj_mem hn ha) hb ha1 (conj_ne_one ha1) (Ne.symm hca) with
+  rcases LocalAnalysis.WeakClosure81.Asch1413.a1413SpEndLift_mem_four hset.elem h4 ha (conj_mem_of_norm hn ha) hb ha1 (LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one ha1) (Ne.symm hca) with
     h | h | h | h
   · exact absurd h hb1
   · exact ⟨1, M.one_mem, by rw [h]; group⟩
@@ -93,18 +90,13 @@ theorem centralizer_mem_benderM (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
     Subgroup.centralizer ({b} : Set G) ∈ Walter.benderM b := by
   obtain ⟨n, -, rfl⟩ := exists_conj_eq hset h4 ha hb ha1 hb1
   have := Walter.map_conj_mem_benderM n hH
-  rwa [hHa, Walter.map_conj_centralizer_singleton] at this
-
-omit [Finite G] in
-theorem oddCoreOf_eq_gw (H : Subgroup G) : oddCoreOf H = GorensteinWalter.oddCoreOf H := by
-  rw [oddCoreOf, goldschmidtOddCore_eq_pPrimeCore]
-  rfl
+  rwa [hHa, map_centralizer_conj] at this
 
 omit [Finite G] in
 theorem oddCoreOf_map_conj' (H : Subgroup G) (g : G) :
     oddCoreOf (H.map (MulAut.conj g).toMonoidHom) =
       (oddCoreOf H).map (MulAut.conj g).toMonoidHom := by
-  rw [oddCoreOf_eq_gw, oddCoreOf_eq_gw, Walter.oddCoreOf_map_conj]
+  rw [G55.oddCoreOf_eq, G55.oddCoreOf_eq, Walter.oddCoreOf_map_conj]
 
 theorem false_of_oddCoreOf_le (hset : GoldSetting G S A) (h4 : Nat.card A = 4) {a : G}
     (ha : a ∈ A) (ha1 : a ≠ 1) {H : Subgroup G} (hH : H ∈ Walter.benderM a)
@@ -117,7 +109,7 @@ theorem false_of_oddCoreOf_le (hset : GoldSetting G S A) (h4 : Nat.card A = 4) {
   have hOb : ∀ b ∈ A, b ≠ 1 → oddCoreOf (Subgroup.centralizer ({b} : Set G)) ≤ M := by
     intro b hb hb1
     obtain ⟨m, hm, rfl⟩ := exists_conj_of_mem_normalizer hset h4 hnM hn hnc ha ha1 hb hb1
-    rw [← Walter.map_conj_centralizer_singleton, oddCoreOf_map_conj', ← hHa]
+    rw [← map_centralizer_conj, oddCoreOf_map_conj', ← hHa]
     rintro _ ⟨y, hy, rfl⟩
     exact M.mul_mem (M.mul_mem hm (hOM hy)) (M.inv_mem hm)
   have hWM : W ≤ M := iSup_le fun b => hOb b.1 b.2.1 b.2.2
@@ -138,7 +130,7 @@ theorem false_of_oddCoreOf_le (hset : GoldSetting G S A) (h4 : Nat.card A = 4) {
     intro c hc
     rw [Subgroup.mem_normalizer_iff_map_conj_eq, hW, Subgroup.map_iSup]
     refine iSup_congr fun b => ?_
-    exact Subgroup.mem_normalizer_iff_map_conj_eq.mp (le_normalizer_oddCoreOf _
+    exact Subgroup.mem_normalizer_iff_map_conj_eq.mp (Completion.le_normalizer_oddCoreOf _
       (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr b.2.1) hc))
   refine false_of_centralizer_le hset hNW fun b hb hb1 => ?_
   have hHb := centralizer_mem_benderM hset h4 ha ha1 hb hb1 hH hHa
@@ -163,7 +155,7 @@ theorem not_mem_fstar (h64 : S_G64) (h31 : S_G31) (h37 : S_G37) (h83 : S_G83)
   obtain ⟨ha2H, hHa⟩ := mem_qCoreOf_two_and_eq h64 hset h4 ha ha1 hH
   have hVO : V ≤ qCoreOf H p := Walter.le_qCoreOf_of_le_fittingSubgroupOf hVp hVF hVpg
   have hAM : A ≤ M := (le_normalizer_of_le_qCoreOf h83 hset h4 ha ha1 hH hVp hVO).trans hVM
-  have hS := sstar_of_le hset hM.1 hAM
+  have hS := G73.isSStarIn hset hM.1 hAM
   have hHco := Walter.isCoatom_of_mem_benderM hH
   have hHM : ¬ H ≤ M := fun hle => hMH ((hHco.le_iff.mp hle).resolve_left hM.1)
   intro haF
@@ -180,14 +172,14 @@ theorem not_mem_fstar (h64 : S_G64) (h31 : S_G31) (h37 : S_G37) (h83 : S_G83)
       refine Subgroup.mem_centralizer_iff.mpr fun v hv => ?_
       have hv2 : v ∈ qCoreOf H 2 := hp2 ▸ hVO hv
       have hc1 : y * v * y⁻¹ * v⁻¹ ∈ oddCoreOf H := by
-        have := (Subgroup.mem_normalizer_iff.mp (le_normalizer_oddCoreOf H (hVF.trans
+        have := (Subgroup.mem_normalizer_iff.mp (Completion.le_normalizer_oddCoreOf H (hVF.trans
           (fittingSubgroupOf_le H) hv)) y⁻¹).mp (Subgroup.inv_mem _ hy)
         simpa [mul_assoc] using Subgroup.mul_mem _ hy this
       have hc2 : y * v * y⁻¹ * v⁻¹ ∈ qCoreOf H 2 :=
-        Subgroup.mul_mem _ ((qCoreOf_normal_in H 2).2 y (oddCoreOf_le H hy) v hv2)
+        Subgroup.mul_mem _ ((qCoreOf_normal_in H 2).2 y (G310.oddCoreOf_le H hy) v hv2)
           (Subgroup.inv_mem _ hv2)
       obtain ⟨k, hk⟩ := qCoreOf_isPGroup H 2 ⟨_, hc2⟩
-      have h1 := eq_one_of_pow_two_of_odd (odd_card_oddCoreOf H) hc1 (k := k)
+      have h1 := eq_one_of_two_elem (odd_card_oddCoreOf H) hc1 (a := k)
         (by simpa using congrArg Subtype.val hk)
       calc v * y = (y * v * y⁻¹ * v⁻¹)⁻¹ * (y * v) := by group
         _ = y * v := by rw [h1, inv_one, one_mul]
@@ -205,12 +197,12 @@ theorem not_mem_fstar (h64 : S_G64) (h31 : S_G31) (h37 : S_G37) (h83 : S_G83)
       G52.oddCoreOf_eq_self_of_odd hodd]
   have hXH : qCoreOf H p ≤ H := qCoreOf_le H p
   have hHX : H ≤ Subgroup.normalizer (qCoreOf H p : Set G) :=
-    le_normalizer_of_isNormalIn (qCoreOf_normal_in H p)
+    GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p)
   have hX1 : qCoreOf H p ≠ ⊥ := fun h => hV1 (le_bot_iff.mp (h ▸ hVO))
   obtain ⟨n, hn, hnc⟩ := exists_not_mem_centralizer hset h4
   obtain ⟨hba, -⟩ := conj_conj_eq_mul hset h4 hn hnc ha ha1
-  have ha₁ : n * a * n⁻¹ ∈ A := conj_mem hn ha
-  have ha₁1 : n * a * n⁻¹ ≠ 1 := conj_ne_one ha1
+  have ha₁ : n * a * n⁻¹ ∈ A := conj_mem_of_norm hn ha
+  have ha₁1 : n * a * n⁻¹ ≠ 1 := LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one ha1
   have hodd' : ∀ x ∈ qCoreOf H p, x * x = 1 → x = 1 := fun x hx hx2 => by
     obtain ⟨k, hk⟩ := hXp ⟨x, hx⟩
     exact (pow_eq_one_iff_of_coprime (Nat.Coprime.pow_left k
@@ -230,7 +222,7 @@ theorem not_mem_fstar (h64 : S_G64) (h31 : S_G31) (h37 : S_G37) (h83 : S_G83)
       hVM (Subgroup.centralizer_le_normalizer _ (Subgroup.centralizer_le hVO hz.2))
     have hZH : Z ≤ H := inf_le_left.trans hXH
     have hHZ : H ≤ Subgroup.normalizer (Z : Set G) := fun h hh =>
-      mem_normalizer_inf (hHX hh) (normalizer_le_normalizer_centralizer _ (hHX hh))
+      mem_normalizer_inf_of_mem (hHX hh) (normalizer_le_centralizer_normalizer _ (hHX hh))
     have hZn : M ⊓ Subgroup.centralizer ({a} : Set G) ≤ Subgroup.normalizer (Z : Set G) :=
       fun y hy => hHZ (hHa ▸ hy.2)
     have hZp : IsPGroup p Z := hXp.to_le inf_le_left
@@ -274,7 +266,7 @@ theorem not_mem_fstar (h64 : S_G64) (h31 : S_G31) (h37 : S_G37) (h83 : S_G83)
     obtain ⟨-, -, hXLC, ⟨y, hyX, hy⟩, -⟩ := h3 L hL hXL
     have hyN : y ∈ Subgroup.normalizer
         ((Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
-      normalizer_le_normalizer_centralizer L ((sup_le Subgroup.le_normalizer
+      normalizer_le_centralizer_normalizer L ((sup_le Subgroup.le_normalizer
         (inf_le_right.trans (Subgroup.centralizer_le_normalizer _))) (hXLC hyX))
     have hcyc : IsCyclic X := isCyclic_of_le_zpowers_sup hyN hy hXC
     apply hHM

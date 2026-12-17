@@ -7,20 +7,13 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoGraphScaled
 public import CFSG.LocalAnalysis.StandardType.GGQTwoInputs
 import CFSG.LocalAnalysis.StandardType.GGQTwoK1OfI1
 import CFSG.LocalAnalysis.StandardType.GGQTwoTBWNormModelA
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly Module
-
-private theorem ggQ2g_E7_two_ne : ((2 : ℤ) : ZMod 3) ≠ 0 := by decide
-
-private theorem ggQ2g_E7_two_ne' : (2 : ZMod 3) ≠ 0 := by decide
-
-private theorem ggQ2g_E7_scalar (s : ZMod 3) (h : s ≠ 0) : s = 1 ∨ s = 2 := by
-  revert s
-  decide
 
 theorem ggQ2_gammaNbrGraphE7_false (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
     (h5 : GGQTwoCentralizerInput) {G : Type} [Group G] [Finite G]
@@ -102,11 +95,11 @@ theorem ggQ2_gammaNbrGraphE7_false (hLB : GGLBalanceInput) (hP : GGStdSubPrimeIn
     have h3 := M.toLin.root_coroot_self (σ 0 : M.ι)
     have h5 : M.toLin.root (σ 0 : M.ι) (M.toLin.coroot (σ 0 : M.ι)) =
         M.toLin.root (σ 0 : M.ι) 0 := congrArg (M.toLin.root (σ 0 : M.ι)) h2
-    exact ggQ2g_E7_two_ne' (h3.symm.trans (h5.trans (LinearMap.map_zero _)))
+    exact two_ne_zero_z3 (h3.symm.trans (h5.trans (LinearMap.map_zero _)))
   have hs0 : c * μ' ⟨0, by norm_num⟩ ≠ 0 := mul_ne_zero hc0 (hμ'0 _)
   have hs : c * μ' ⟨0, by norm_num⟩ = 1 ∨ c * μ' ⟨0, by norm_num⟩ = 2 :=
-    ggQ2g_E7_scalar _ hs0
-  have ht : t = 1 ∨ t = 2 := ggQ2g_E7_scalar t ht0
+    zmod3_eq_one_or_two _ hs0
+  have ht : t = 1 ∨ t = 2 := zmod3_eq_one_or_two t ht0
   have ha4 : (⟨M.a, M.a_ne_b⟩ : {k // k ≠ M.b}) = σ 4 :=
     Subtype.ext (by
       show M.a = (σ 4 : M.ι)

@@ -85,10 +85,10 @@ private theorem revPerm_cycleType_rep :
   have hct := Equiv.Perm.cycleType_of_pow_prime_eq_one revPerm_pow_two
   have hsum : (Fin.revPerm : Sym 6).cycleType.sum = 6 := by
     rw [Equiv.Perm.sum_cycleType]
-    have huniv : (Fin.revPerm : Sym 6).support = Finset.univ := by
+    have huniv : (Fin.revPerm : Sym 6).supportFinset = Finset.univ := by
       rw [Finset.eq_univ_iff_forall]
       intro i
-      rw [Equiv.Perm.mem_support]
+      rw [Equiv.Perm.mem_supportFinset_iff]
       simpa [Fin.revPerm_apply] using (by decide : ∀ i : Fin 6, Fin.rev i ≠ i) i
     rw [huniv, Finset.card_univ, Fintype.card_fin]
   have hcard3 : (Fin.revPerm : Sym 6).cycleType.card = 3 := by

@@ -6,6 +6,7 @@ public import Mathlib.Data.Rat.Cast.Order
 public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -33,10 +34,6 @@ theorem ovg_inv_mul_mem (h2 : (K.subgroupOf H).index = 2) {a b : G} (ha : a ∈ 
     iff_of_false (fun h => haK (by simpa using K.inv_mem (mem_subgroupOf.1 h))) hbK
   exact mem_subgroupOf.1
     ((mul_mem_iff_of_index_two (a := ⟨a⁻¹, H.inv_mem ha⟩) (b := ⟨b, hb⟩) h2).2 hiff)
-
-theorem ovg_mul_self_mem (h2 : (K.subgroupOf H).index = 2) {a : G} (ha : a ∈ H) :
-    a * a ∈ K :=
-  mul_self_mem_of_index_two h2 ⟨a, ha⟩
 
 theorem ovg_conj_mem (hKH : K ≤ H) (h2 : (K.subgroupOf H).index = 2) {k a : G}
     (hk : k ∈ K) (ha : a ∈ H) : a * k * a⁻¹ ∈ K := by

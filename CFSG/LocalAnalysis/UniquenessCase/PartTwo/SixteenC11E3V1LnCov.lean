@@ -126,7 +126,7 @@ theorem s1611e3_v1_ln3_cover {D : Data G} (h : S1611e3Std D) {V L : Subgroup G}
       (∀ k' ∈ kBar D.M ⊥ V hV L, k * k' = k' * k) → k = 1 := by
     intro k hk hkc
     have h1 : (⟨k, hk⟩ : ↥(kBar D.M ⊥ V hV L)) = 1 :=
-      s16c167_center_of_isSym_three hK ⟨k, hk⟩
+      s16c2m_center_of_isSym_three hK ⟨k, hk⟩
         (fun y => Subtype.ext (hkc (y : MulAut (Vtil ⊥ V hV)) y.2).symm)
     exact congrArg Subtype.val h1
   have hle : lBar ⊥ V hV L ≤ L₀ := by
@@ -143,7 +143,7 @@ theorem s1611e3_v1_ln3_cover {D : Data G} (h : S1611e3Std D) {V L : Subgroup G}
     exact (s16c11_comm_of_isInternalDirect hdir k hk l hl).symm
   have hJ : ∀ l ∈ L₀, ∀ j ∈ J₀, l j ∈ J₀ := by
     intro l hl j hj
-    exact s16c11_mem_of_model (s15_Infra_vtil_sq_eq_one ⊥ V hV) hM (hL₀Mbar hl) (hL₀K l hl) hj
+    exact s16c11_mem_of_model (s15_LP_vtil_sq_eq_one ⊥ V hV) hM (hL₀Mbar hl) (hL₀K l hl) hj
   have hJ' : ∀ l ∈ lBar ⊥ V hV L, ∀ j ∈ J₀, l j ∈ J₀ := fun l hl => hJ l (hle hl)
   have hLK : ∀ l ∈ lBar ⊥ V hV L, ∀ k ∈ kBar D.M ⊥ V hV L, l * k = k * l := by
     intro l hl k hk

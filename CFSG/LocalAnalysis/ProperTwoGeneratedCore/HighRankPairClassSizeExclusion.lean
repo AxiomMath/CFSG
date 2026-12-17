@@ -73,7 +73,7 @@ theorem highRankPair_class_size_ne_nine_and_twenty_seven
       (minimalLocalFailure_point_stabilizer_no_index_two_subgroup h) z huH hu2
     have hroots : conjugacyWithin H z ∩ (Subgroup.centralizer ({u} : Set G) : Set G) =
         distinguishedRoots H z u := by
-      rw [← pointRoots, pointRoots_eq_of_localDatum h.local_datum u]
+      rw [← pointRoots, LocalCriterionNoncentralPairAction.pointRoots_eq h.local_datum u]
       rfl
     rw [hroots, hDu, h9] at hpar
     norm_num at hpar
@@ -105,7 +105,7 @@ theorem highRankPair_class_size_ne_nine_and_twenty_seven
     have hroots : pointRoots M t (u * t) =
         involutionPointClass t ∩ (M : Set G) ∩
           (Subgroup.centralizer ({u * t} : Set G) : Set G) :=
-      pointRoots_eq_of_localDatum h'.local_datum (u * t)
+      LocalCriterionNoncentralPairAction.pointRoots_eq h'.local_datum (u * t)
     have hXeq : involutionPointClass t ∩ (M : Set G) ∩
         (Subgroup.centralizer ({u * t} : Set G) : Set G) ∩
         (Subgroup.centralizer ({r} : Set G) : Set G) =

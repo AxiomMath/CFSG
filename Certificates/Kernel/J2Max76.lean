@@ -6,6 +6,8 @@ import CFSG.Certificates.Kernel.J2Max76FastSound
 import CFSG.Certificates.Kernel.J2Max76PackSound
 import CFSG.Certificates.Kernel.MonsterB.NatBfsLSound
 import CFSG.Certificates.Kernel.MonsterB.BfsReplayEqSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -60,9 +62,9 @@ private theorem natBfsL_of_pin {act : ℕ → ℕ → ℕ} {m : ℕ} {valid : �
   have eE : (fun i k => (c.edges[i]!)[k]!) = rdT PKe 9 m :=
     funext fun i => funext fun k => pinT_arr PKe 9 m c.edges hpe i k
   have eP : (fun j => c.par[j]!) = lane PKpar 9 :=
-    funext fun j => by rw [arr_getD, pin1_lane 9 _ _ hpar]; rfl
+    funext fun j => by rw [CFSG.arr_getD, pin1_lane 9 _ _ hpar]; rfl
   have eL : (fun j => c.lab[j]!) = lane PKlab 9 :=
-    funext fun j => by rw [arr_getD, pin1_lane 9 _ _ hlab]; rfl
+    funext fun j => by rw [CFSG.arr_getD, pin1_lane 9 _ _ hlab]; rfl
   rw [← natBfs_eq_natBfsL]
   rw [← eE, ← eP, ← eL, ← hs] at hrep
   exact natBfs_eq_of_replayT hok hrep (by omega) (by rw [hes, hs]) (by rw [hps, hs])
@@ -237,12 +239,6 @@ private theorem testBit_orLanesW (f : ℕ → ℕ) (c x acc b : ℕ) :
       ← Nat.shiftRight_add, Nat.mul_succ]
     grind
 
-private theorem testBit_lt {n N e : ℕ} (hn : n < 2 ^ N) (he : n.testBit e = true) : e < N := by
-  by_contra hc
-  rw [Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hn (Nat.pow_le_pow_right (by omega)
-    (Nat.le_of_not_lt hc)))] at he
-  exact Bool.false_ne_true he
-
 private theorem act_eq_imgMem (G M : ℕ) (hG : pinT G 9 315 (gensArr.toList.map Array.toList) = true)
     (i k n : ℕ) (hq : (n == memCode M i) = true) (hv : decide (n < 2 ^ 315) = true) :
     act k n = imgMem G M k i := by
@@ -267,7 +263,7 @@ private theorem act_eq_imgMem (G M : ℕ) (hG : pinT G 9 315 (gensArr.toList.map
   · rintro ⟨j, hj, rfl⟩
     have he := (hn _).2 ⟨j, hj, rfl⟩
     refine ⟨_, ?_, he, pinT_arr G 9 315 gensArr hG k _⟩
-    exact testBit_lt hv he
+    exact CFSG.bit_lt hv he
 
 private theorem orb_ok : natCertP act 5 (fun u => decide (u < 2 ^ 315)) rootLit 280 315 5
     orbPtsP orbEdgesP orbParP orbLabP orbLit.pts.toList = true :=

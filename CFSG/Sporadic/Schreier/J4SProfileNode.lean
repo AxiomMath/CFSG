@@ -16,6 +16,8 @@ public import CFSG.Sporadic.J4.Local
 public import CFSG.Sporadic.Schreier.J4SFrattini
 public import CFSG.Sporadic.Schreier.J4SSylow
 public import CFSG.Sporadic.Schreier.J4SSylowCheck
+import Certificates.Kernel.J4Count.KFacts
+import Certificates.Kernel.SporSch.J4S.ProfMath
 
 public noncomputable section
 
@@ -47,7 +49,7 @@ theorem nfElt_mem
 
 theorem uElt_sq
     {e : ℕ} (he : e < 1024) : uElt e * uElt e = uElt squares[e]! :=
-  eq_of_actsBy (K.mul_mem (U_le_K (uElt_mem_U e)) (U_le_K (uElt_mem_U e)))
+  CertificateChecks.KernelJ4Count.eq_of_actsBy' (K.mul_mem (U_le_K (uElt_mem_U e)) (U_le_K (uElt_mem_U e)))
     (U_le_K (uElt_mem_U _)) (actsBy_mul (uElt_acts he) (uElt_acts he))
     ((sq_all e he).2 ▸ uElt_acts (sq_all e he).1)
 
@@ -125,19 +127,19 @@ theorem fS0_nfMap_iff
       ell p.1.val = b % 2 ∧ cTable[p.2.val]! = b / 2 := by
   rw [fS0_apply, nfMap]
   dsimp only
-  rw [nfElt_eq, fVec_nf _ p.2.isLt, (ell_eq _ p.1.isLt).2]
+  rw [nfElt_eq, fVec_nf _ p.2.isLt, (CertificateChecks.KernelSporSch.J4ProfMath.ellv _ p.1.isLt).2]
   constructor
   · intro h
-    have h' := (cons_toVecD_iff b hb _ ((c_all _ p.2.isLt).1) _).1
+    have h' := (CertificateChecks.KernelSporSch.J4ProfMath.cons_iff b hb _ ((c_all _ p.2.isLt).1) _).1
       (Multiplicative.ofAdd.injective h)
     refine ⟨?_, h'.2⟩
-    have hl := (ell_eq _ p.1.isLt).1
+    have hl := (CertificateChecks.KernelSporSch.J4ProfMath.ellv _ p.1.isLt).1
     have hb2 : b % 2 < 2 := Nat.mod_lt _ (by norm_num)
     have := (ZMod.natCast_eq_natCast_iff' _ _ 2).1 h'.1
     rwa [Nat.mod_eq_of_lt hl, Nat.mod_eq_of_lt hb2] at this
   · rintro ⟨h1, h2⟩
     exact congrArg Multiplicative.ofAdd
-      ((cons_toVecD_iff b hb _ ((c_all _ p.2.isLt).1) _).2 ⟨by rw [h1], h2⟩)
+      ((CertificateChecks.KernelSporSch.J4ProfMath.cons_iff b hb _ ((c_all _ p.2.isLt).1) _).2 ⟨by rw [h1], h2⟩)
 
 theorem orderOf_nfMap
     (p : Fin 2048 × Fin 1024) :
@@ -200,8 +202,8 @@ theorem R3E_J4_Sylow_two_Frattini_basis_unique_order_profiles :
       (∀ c : Fin 5 → ZMod 2, ∑ i, c i • toVecD 5 (![5, 6, 7, 8, 17] i) = 0 → c = 0) := by
   have hrow : ∀ b < 32, hprof (toVecD 5 b) = fun j : Fin 5 => (profTable[b]!)[j.val]! :=
     fun b hb => funext (hprof_eq hb)
-  refine ⟨fun s => ?_, ?_, ?_, ?_, ?_, ?_, fun a ha w hw => ?_, basis_five_span,
-    basis_five_indep⟩
+  refine ⟨fun s => ?_, ?_, ?_, ?_, ?_, ?_, fun a ha w hw => ?_, CertificateChecks.KernelSporSch.J4ProfMath.span,
+    CertificateChecks.KernelSporSch.J4ProfMath.indep⟩
   · obtain ⟨p, rfl⟩ := nfMap_bijective.2 s
     rw [orderOf_nfMap]
     have := kfun_lt p.2.val p.2.isLt p.1.val p.1.isLt
@@ -211,7 +213,7 @@ theorem R3E_J4_Sylow_two_Frattini_basis_unique_order_profiles :
   · rw [hrow 7 (by norm_num)]; funext j; fin_cases j <;> rfl
   · rw [hrow 8 (by norm_num)]; funext j; fin_cases j <;> rfl
   · rw [hrow 17 (by norm_num)]; funext j; fin_cases j <;> rfl
-  · obtain ⟨b, hb, rfl⟩ := toVecD_five_surj w
+  · obtain ⟨b, hb, rfl⟩ := CertificateChecks.KernelSporSch.J4ProfMath.surj w
     have ha' : a < 32 := by
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
       rcases ha with rfl | rfl | rfl | rfl | rfl <;> norm_num

@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellElem
 public import CFSG.Quasithin.Background.E6TwentySeven
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Quasithin.Vol2.KGFactC31Red
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -32,34 +36,6 @@ theorem c6List_lt : ∀ e ∈ c6List, ∀ v < 64, vapp e v < 64 := by
   decide +kernel
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_normal_line (A L : Subgroup G) [L.Normal] :
-    Nat.card (A ⊔ L : Subgroup G) * Nat.card (A ⊓ L : Subgroup G) = Nat.card A * Nat.card L := by
-  have h1 := Subgroup.relIndex_mul_card (H := L) (K := A ⊔ L)
-  have h2 := Subgroup.relIndex_mul_card (H := L) (K := A)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : L ≤ A ⊔ L)] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf_line {A B : Subgroup G} (hB : B ≤ normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  set N := normalizer (A : Set G)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h := card_sup_mul_card_inf_of_normal_line (B.subgroupOf N) (A.subgroupOf N)
-  have hc : ∀ X : Subgroup G, X ≤ N → Nat.card (X.subgroupOf N) = Nat.card X := fun X hX =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX).toEquiv
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (Subgroup.subgroupOf_sup hAN hB).symm
-  have hinf : B.subgroupOf N ⊓ A.subgroupOf N = (A ⊓ B).subgroupOf N := by
-    rw [inf_comm]
-    exact Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  rw [h, mul_comm]
 
 omit [Finite G] in
 theorem card_le_two_mul_card_inf {A B : Subgroup G} {a : G} (ha : a ∈ A)
@@ -95,7 +71,7 @@ theorem thompsonJ_le_of_fix {S Q V : Subgroup G} (hVQ : V ≤ Q) (hQS : Q ≤ S)
     (hfix : ∀ a ∈ S, a ∉ Q →
       4 * Nat.card (V ⊓ centralizer ({a} : Set G) : Subgroup G) ≤ Nat.card V) :
     thompsonJ S ≤ Q := by
-  refine GammaExtra.thompsonJ_le fun A hA => ?_
+  refine Setup.Campbell.thompsonJ_le_of_forall fun A hA => ?_
   by_contra hAQ
   obtain ⟨a, haA, haQ⟩ := Set.not_subset.1 hAQ
   have haS : a ∈ S := hA.1 haA
@@ -114,7 +90,7 @@ theorem thompsonJ_le_of_fix {S Q V : Subgroup G} (hVQ : V ≤ Q) (hQS : Q ≤ S)
     card_le_two_mul_card_inf haA fun b hb hbQ => hidx a haS b (hA.1 hb) haQ hbQ
   have hVn : A₀ ≤ normalizer (V : Set G) := fun x hx =>
     centralizer_le_normalizer_self V (hQC hx.2)
-  have h2 := card_sup_mul_card_inf_line hVn
+  have h2 := GroupTheory.card_sup_mul_card_inf_of_normalizes hVn
   rw [sup_comm, inf_comm] at h2
   have h3 : Nat.card (A₀ ⊓ V : Subgroup G) ≤
       Nat.card (V ⊓ centralizer ({a} : Set G) : Subgroup G) := by
@@ -162,7 +138,7 @@ theorem card_inf_centralizer_le {V : Subgroup G} [IsElementaryAbelian 2 V]
     have h2 : (⟨n * (x : G) * n⁻¹, (mem_normalizer_iff.1 hn x).1 x.2.1⟩ : V) = ⟨x, x.2.1⟩ :=
       Subtype.ext hxn
     rw [h2] at h1
-    rw [← glLin_vecOf_of_coe he, hc.2]
+    rw [← glLin_vecOf he, hc.2]
     exact h1.symm
   let f : (V ⊓ centralizer ({n} : Set G) : Subgroup G) → F := fun x =>
     ⟨Classical.choose (hcode (Φ (Additive.ofMul ⟨x, x.2.1⟩))), hmem x⟩
@@ -223,13 +199,13 @@ theorem exists_sylow_lineH
   have hSN : S ≤ normalizer (V : Set G) := hSMH.trans hHM
   have hSQ : S ⊓ centralizer (V : Set G) = Q := by
     refine le_antisymm ?_ (le_inf hQS hQC)
-    exact (eq_of_isSylowTwoOf_le (isSylowTwoOf_Q hH hF) (le_inf hQS hQC)
+    exact (KGC31.eq_of_isSylowTwoOf_le (isSylowTwoOf_Q hH hF) (le_inf hQS hQC)
       (inf_le_inf_right _ (hSMH.trans inf_le_left)) (hSp.to_le inf_le_left)).le
   have hSnQ : S ≤ normalizer (Q : Set G) := by
     intro s hs
     rw [← hSQ]
     exact inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hs,
-      normalizer_le_normalizer_centralizer V (hSN hs)⟩
+      normalizer_le_normalizer_CE V (hSN hs)⟩
   have hact : ∀ a (ha : a ∈ S), ∃ κ : GL (Fin 6) (ZMod 2), tau Φ ⟨a, hSN ha⟩ = κ ∧ ∃ e ∈ c6List,
       (κ : Matrix (Fin 6) (Fin 6) (ZMod 2)) = colMat e := by
     intro a ha
@@ -292,11 +268,11 @@ theorem exists_sylow_lineH
   have hJ : thompsonJ S ≤ Q := thompsonJ_le_of_fix hVQ hQS hQC hVe' hidx hfix
   have hJeq : thompsonJ Q = thompsonJ S := GammaExtra.thompsonJ_eq_of_le hJ hQS
   have hJ1 : thompsonJ Q ≠ ⊥ := by
-    obtain ⟨A, hA⟩ := GammaExtra.exists_isMaxElemAbelian Q
+    obtain ⟨A, hA⟩ := exists_isMaxElemAbelian Q
     have h1 := hA.2.2 V hVQ hVe'
     rw [hV64] at h1
     intro h0
-    have hA0 : A = ⊥ := le_bot_iff.1 (h0 ▸ GammaExtra.le_thompsonJ hA)
+    have hA0 : A = ⊥ := le_bot_iff.1 (h0 ▸ B6.le_thompsonJ hA)
     rw [hA0, card_bot] at h1
     omega
   have hNJ : normalizer (thompsonJ Q : Set G) ≤ M :=

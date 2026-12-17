@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.ComponentClassification.Helpers
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -19,13 +20,6 @@ namespace CFSG.StandardType.TwE6MaxEleven
 open Subgroup CFSG.Assembly
 
 variable {X : Type} [Group X] [Finite X]
-
-private theorem eq_bot_of_perfect_of_solvable {G : Type*} [Group G] {H : Subgroup G}
-    (hperf : ⁅H, H⁆ = H) (hsolv : Group.IsSolvable ↥H) : H = ⊥ := by
-  by_contra hne
-  have : Nontrivial ↥H := (Subgroup.nontrivial_iff_ne_bot H).mpr hne
-  have : Group.IsPerfect ↥H := Subgroup.isPerfect_iff.mpr hperf
-  exact Group.IsPerfect.not_isSolvable ↥H hsolv
 
 omit [Finite X] in
 private theorem orderOf_mul_eq_thirtyThree {y t : X} (hy : orderOf y = 3) (ht : orderOf t = 11)
@@ -254,7 +248,7 @@ theorem maxElevenB_of_simple (hSp : SporadicFacts) (hE : ElevenSimpleCases) (hX 
         have : Group.IsPerfect P' := Group.IsPerfect.map fP
         exact Subgroup.commutator_eq_self
       have hP'_solvable : Group.IsSolvable P' := inferInstance
-      have hP'_bot : P' = ⊥ := eq_bot_of_perfect_of_solvable hP'_perfect hP'_solvable
+      have hP'_bot : P' = ⊥ := AGLEmbedding.eq_bot_of_commutator_eq_of_isSolvable hP'_perfect hP'_solvable
       intro p hp
       have hpM : p ∈ M := hPM hp
       have hpP' : fP (⟨p, hp⟩ : P) ∈ P' :=

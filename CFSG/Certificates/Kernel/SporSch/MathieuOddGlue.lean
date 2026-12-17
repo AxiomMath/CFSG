@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87F3Spec
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67SporSpec
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67SporAbs
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -55,13 +56,13 @@ theorem rowOK_of_cands (hsz : szOK n w = true) (Q : RawSchreierDatum n) (hQ : Va
   unfold rowOK
   simp only [Bool.and_eq_true, List.all_eq_true, bne_iff_ne, ne_eq, beq_iff_eq]
   refine ⟨⟨⟨⟨?_, hodd⟩, hcube⟩, fun g hg => ?_⟩, fun T hT => ?_⟩
-  · rw [tblEq_eq_iff (Rep.compT (hrep u) (hrep u)) (Rep.idT hn)]
+  · rw [Tbl.tblEq_iff_eq (Rep.compT (hrep u) (hrep u)) (Rep.idT hn)]
     exact hu
   · obtain ⟨h1, h2⟩ := hog g hg
     rw [commT_eq (hrep u) (hrep g), decide_eq_true_eq,
       powFixW_iff perm_faithful (List.Forall₂.cons (hrep g) List.Forall₂.nil)]
     exact ⟨h1, by simpa using h2⟩
-  · obtain ⟨x, hx, hTx⟩ := exists_of_mem_left_forall₂ (forall₂_candAllT hn Q rfl (hrep u)) hT
+  · obtain ⟨x, hx, hTx⟩ := exists_of_forall₂ (forall₂_candAllT hn Q rfl (hrep u)) hT
     rw [List.mem_reverse, List.mem_filter, decide_eq_true_eq, mem_enumeration_iff _ hQ] at hx
     obtain ⟨hxG, hsq⟩ := hx
     rw [Bool.or_eq_true, Bool.not_eq_true', ← Bool.not_eq_true, ordTest_iff perm_faithful hTx hp]
@@ -112,7 +113,7 @@ theorem commAll_pow (hn : n < 2 ^ 32) {Q : RawSchreierDatum n} (hQ : ValidSchrei
     ∀ T ∈ Certificates.CF67.commAllT n (levelTables Q) (toTable a) (toTable b),
       powFixW n [T] e = true := by
   intro T hT
-  obtain ⟨g, hg, hTg⟩ := exists_of_mem_left_forall₂
+  obtain ⟨g, hg, hTg⟩ := exists_of_forall₂
     (forall₂_commAllT hn Q rfl (rep_toTable hn a) (rep_toTable hn b)) hT
   rw [List.mem_reverse, List.mem_filter, decide_eq_true_eq, mem_enumeration_iff _ hQ] at hg
   obtain ⟨hgG, hga, hgb⟩ := hg
@@ -122,7 +123,7 @@ theorem commAll_pow (hn : n < 2 ^ 32) {Q : RawSchreierDatum n} (hQ : ValidSchrei
 theorem canon_ne {P Q : Nat} {g h : Equiv.Perm (Fin n)} (hw : 0 < w) (hP : PRep n w P g)
     (hQ : PRep n w Q h) (sP : P >>> (n * w) = 0) (sQ : Q >>> (n * w) = 0)
     (hne : (Nat.beq P Q).not = true) : g ≠ h := by
-  rw [beq_eq_decide hw hP hQ sP sQ] at hne
+  rw [CFSG.KS.SporSch.MOC.beq_prep hw hP hQ sP sQ] at hne
   simpa using hne
 
 theorem pow_eq_one_of {P : Nat} {g : Equiv.Perm (Fin n)} (hsz : szOK n w = true)
@@ -130,7 +131,7 @@ theorem pow_eq_one_of {P : Nat} {g : Equiv.Perm (Fin n)} (hsz : szOK n w = true)
     (h : Nat.beq (powK n w (mask w) (pidn n w) P e) (pidn n w) = true) : g ^ e = 1 := by
   have hf := szOK_facts hsz
   obtain ⟨p1, s1⟩ := prep_powK hsz hP e
-  rw [beq_eq_decide (PF.w_pos hf.2) p1 (prep_pidn hf.1 hf.2) s1 (PF.pidn_shr hf.1 hf.2)] at h
+  rw [CFSG.KS.SporSch.MOC.beq_prep (PF.w_pos hf.2) p1 (prep_pidn hf.1 hf.2) s1 (PF.pidn_shr hf.1 hf.2)] at h
   exact of_decide_eq_true h
 
 theorem mul_eq_of {P Q R S : Nat} {a b c d : Equiv.Perm (Fin n)} (hsz : szOK n w = true)
@@ -171,11 +172,11 @@ theorem cf67OKT_of (hsz : szOK n w = true) {Q : RawSchreierDatum n} (_hQ : Valid
     exact mul_eq_of hsz pA pB pB pA f3
   · cases h : tblEq n (toTable a) (idT n)
     · rfl
-    · exact absurd ((tblEq_eq_iff (hrep a) (Rep.idT hn)).1 h) (canon_ne hw pA pId sA sId f4)
+    · exact absurd ((Tbl.tblEq_iff_eq (hrep a) (Rep.idT hn)).1 h) (canon_ne hw pA pId sA sId f4)
   · cases h : tblEq n (toTable b) (Certificates.CF67.cf67PowT n (toTable a) i)
     · rfl
     · obtain ⟨p1, s1⟩ := prep_powK hsz pA i
-      exact absurd ((tblEq_eq_iff (hrep b) (rep_powT hn (hrep a) i)).1 h)
+      exact absurd ((Tbl.tblEq_iff_eq (hrep b) (rep_powT hn (hrep a) i)).1 h)
         (canon_ne hw pB p1 sB s1 (allN_spec f5 i hi))
 
 end CFSG.KS.SporSch.OddWit

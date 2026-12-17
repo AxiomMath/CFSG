@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.H81Facts
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.SFM11Cross3
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.SFM11Same
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.SFM11Orders
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -51,13 +52,13 @@ theorem core_A3_B {H : Type} [Group H] (Q Q' : TauCeti.PrimePower)
     have hpP := Q.prime_p
     have hpR := Q'.prime_p
     have hsodd : Odd (Q'.p ^ Q'.exponent) := Odd.pow (hpR.odd_of_ne_two hr2)
-    have hps : ¬ Q.p ∣ Q'.p ^ Q'.exponent := YS05NonIso.pn_pow hpP hpR hpr
+    have hps : ¬ Q.p ∣ Q'.p ^ Q'.exponent := pn_pow hpP hpR hpr
     by_cases h3 : Q.p = 3
     · have hfac : (Nat.card H).factorization 3 = 6 * Q.exponent := h3 ▸ hfX
       have hs3 : ¬ 3 ∣ Q'.p ^ Q'.exponent :=
-        YS05NonIso.pn_pow (by norm_num) hpR (by omega)
+        pn_pow (by norm_num) hpR (by omega)
       exact cross_p3_B hs2 hs3 hd4 hd1 hfac hEY
-    · have hp5 : 5 ≤ Q.p := YS05NonIso.five_le hpP hp2 h3
+    · have hp5 : 5 ≤ Q.p := Nat.Prime.five_le_of_ne_two_of_ne_three hpP hp2 h3
       exact cross_ge5_B hpP hp5 hs2 hsodd hps hg4 hd4 (fx_A3_pos hq2) (fx_A3_lt hq2) hEX hEY
 
 theorem core_A3_D {H : Type} [Group H] (Q Q' : TauCeti.PrimePower)
@@ -89,13 +90,13 @@ theorem core_A3_D {H : Type} [Group H] (Q Q' : TauCeti.PrimePower)
     have hpP := Q.prime_p
     have hpR := Q'.prime_p
     have hsodd : Odd (Q'.p ^ Q'.exponent) := Odd.pow (hpR.odd_of_ne_two hr2)
-    have hps : ¬ Q.p ∣ Q'.p ^ Q'.exponent := YS05NonIso.pn_pow hpP hpR hpr
+    have hps : ¬ Q.p ∣ Q'.p ^ Q'.exponent := pn_pow hpP hpR hpr
     by_cases h3 : Q.p = 3
     · have hfac : (Nat.card H).factorization 3 = 6 * Q.exponent := h3 ▸ hfX
       have hs3 : ¬ 3 ∣ Q'.p ^ Q'.exponent :=
-        YS05NonIso.pn_pow (by norm_num) hpR (by omega)
+        pn_pow (by norm_num) hpR (by omega)
       exact cross_p3_D hs2 hs3 hd4 hd1 hfac hEY
-    · have hp5 : 5 ≤ Q.p := YS05NonIso.five_le hpP hp2 h3
+    · have hp5 : 5 ≤ Q.p := Nat.Prime.five_le_of_ne_two_of_ne_three hpP hp2 h3
       exact cross_ge5_D hpP hp5 hs2 hsodd hps hg4 hd4 (fx_A3_pos hq2) (fx_A3_lt hq2) hEX hEY
 
 theorem core_A3_D2 {H : Type} [Group H] (Q Q' : TauCeti.PrimePower)
@@ -127,13 +128,13 @@ theorem core_A3_D2 {H : Type} [Group H] (Q Q' : TauCeti.PrimePower)
     have hpP := Q.prime_p
     have hpR := Q'.prime_p
     have hsodd : Odd (Q'.p ^ Q'.exponent) := Odd.pow (hpR.odd_of_ne_two hr2)
-    have hps : ¬ Q.p ∣ Q'.p ^ Q'.exponent := YS05NonIso.pn_pow hpP hpR hpr
+    have hps : ¬ Q.p ∣ Q'.p ^ Q'.exponent := pn_pow hpP hpR hpr
     by_cases h3 : Q.p = 3
     · have hfac : (Nat.card H).factorization 3 = 6 * Q.exponent := h3 ▸ hfX
       have hs3 : ¬ 3 ∣ Q'.p ^ Q'.exponent :=
-        YS05NonIso.pn_pow (by norm_num) hpR (by omega)
+        pn_pow (by norm_num) hpR (by omega)
       exact cross_p3_D2 hs2 hs3 hd4 hd1 hfac hEY
-    · have hp5 : 5 ≤ Q.p := YS05NonIso.five_le hpP hp2 h3
+    · have hp5 : 5 ≤ Q.p := Nat.Prime.five_le_of_ne_two_of_ne_three hpP hp2 h3
       exact cross_ge5_D2 hpP hp5 hs2 hsodd hps hg4 hd4 (fx_A3_pos hq2) (fx_A3_lt hq2) hEX hEY
 
 theorem core_U4_B {H : Type} [Group H] (Q Q' : TauCeti.PrimePower)
@@ -165,13 +166,13 @@ theorem core_U4_B {H : Type} [Group H] (Q Q' : TauCeti.PrimePower)
     have hpP := Q.prime_p
     have hpR := Q'.prime_p
     have hsodd : Odd (Q'.p ^ Q'.exponent) := Odd.pow (hpR.odd_of_ne_two hr2)
-    have hps : ¬ Q.p ∣ Q'.p ^ Q'.exponent := YS05NonIso.pn_pow hpP hpR hpr
+    have hps : ¬ Q.p ∣ Q'.p ^ Q'.exponent := pn_pow hpP hpR hpr
     by_cases h3 : Q.p = 3
     · have hfac : (Nat.card H).factorization 3 = 6 * Q.exponent := h3 ▸ hfX
       have hs3 : ¬ 3 ∣ Q'.p ^ Q'.exponent :=
-        YS05NonIso.pn_pow (by norm_num) hpR (by omega)
+        pn_pow (by norm_num) hpR (by omega)
       exact cross_p3_B hs2 hs3 hd4 hd1 hfac hEY
-    · have hp5 : 5 ≤ Q.p := YS05NonIso.five_le hpP hp2 h3
+    · have hp5 : 5 ≤ Q.p := Nat.Prime.five_le_of_ne_two_of_ne_three hpP hp2 h3
       exact cross_ge5_B hpP hp5 hs2 hsodd hps hg4 hd4 (fx_U4_pos hq2) (fx_U4_lt hq2) hEX hEY
 
 theorem core_U4_D {H : Type} [Group H] (Q Q' : TauCeti.PrimePower)
@@ -204,13 +205,13 @@ theorem core_U4_D {H : Type} [Group H] (Q Q' : TauCeti.PrimePower)
     have hpP := Q.prime_p
     have hpR := Q'.prime_p
     have hsodd : Odd (Q'.p ^ Q'.exponent) := Odd.pow (hpR.odd_of_ne_two hr2)
-    have hps : ¬ Q.p ∣ Q'.p ^ Q'.exponent := YS05NonIso.pn_pow hpP hpR hpr
+    have hps : ¬ Q.p ∣ Q'.p ^ Q'.exponent := pn_pow hpP hpR hpr
     by_cases h3 : Q.p = 3
     · have hfac : (Nat.card H).factorization 3 = 6 * Q.exponent := h3 ▸ hfX
       have hs3 : ¬ 3 ∣ Q'.p ^ Q'.exponent :=
-        YS05NonIso.pn_pow (by norm_num) hpR (by omega)
+        pn_pow (by norm_num) hpR (by omega)
       exact cross_p3_D hs2 hs3 hd4 hd1 hfac hEY
-    · have hp5 : 5 ≤ Q.p := YS05NonIso.five_le hpP hp2 h3
+    · have hp5 : 5 ≤ Q.p := Nat.Prime.five_le_of_ne_two_of_ne_three hpP hp2 h3
       exact cross_ge5_D hpP hp5 hs2 hsodd hps hg4 hd4 (fx_U4_pos hq2) (fx_U4_lt hq2) hEX hEY
 
 theorem core_U4_D2 {H : Type} [Group H] (Q Q' : TauCeti.PrimePower)
@@ -243,13 +244,13 @@ theorem core_U4_D2 {H : Type} [Group H] (Q Q' : TauCeti.PrimePower)
     have hpP := Q.prime_p
     have hpR := Q'.prime_p
     have hsodd : Odd (Q'.p ^ Q'.exponent) := Odd.pow (hpR.odd_of_ne_two hr2)
-    have hps : ¬ Q.p ∣ Q'.p ^ Q'.exponent := YS05NonIso.pn_pow hpP hpR hpr
+    have hps : ¬ Q.p ∣ Q'.p ^ Q'.exponent := pn_pow hpP hpR hpr
     by_cases h3 : Q.p = 3
     · have hfac : (Nat.card H).factorization 3 = 6 * Q.exponent := h3 ▸ hfX
       have hs3 : ¬ 3 ∣ Q'.p ^ Q'.exponent :=
-        YS05NonIso.pn_pow (by norm_num) hpR (by omega)
+        pn_pow (by norm_num) hpR (by omega)
       exact cross_p3_D2 hs2 hs3 hd4 hd1 hfac hEY
-    · have hp5 : 5 ≤ Q.p := YS05NonIso.five_le hpP hp2 h3
+    · have hp5 : 5 ≤ Q.p := Nat.Prime.five_le_of_ne_two_of_ne_three hpP hp2 h3
       exact cross_ge5_D2 hpP hp5 hs2 hsodd hps hg4 hd4 (fx_U4_pos hq2) (fx_U4_lt hq2) hEX hEY
 
 theorem _root_.CFSG.LocalAnalysis.GLTheoremA.H81FamilyDisjoint_holds : H81FamilyDisjoint := by

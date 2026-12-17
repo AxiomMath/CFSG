@@ -13,6 +13,7 @@ public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.EightTen
 import CFSG.GH74.Uniqueness.Section4Residual
 public import CFSG.LocalAnalysis.AGLEmbedding.SUPairModel
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.LeviFamily.Defs
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.Rank13
 
 public section
 
@@ -22,13 +23,6 @@ open CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22 CFSG.LieType.Bore
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 variable {Q S : Type} [Group Q] [Group S] [Finite Q] [Finite S]
-
-omit [Finite S] in
-private theorem map_opp_comap {ρ : Q →* S} (hρ : Function.Surjective ρ) (L : Subgroup S) :
-    (Opp 2 (L.comap ρ)).map ρ = Opp 2 L := by
-  unfold Opp
-  rw [s13_pElementSubgroup_map Nat.prime_two,
-    Subgroup.map_comap_eq_self_of_surjective hρ]
 
 private theorem lift_pCoreOf_map {ρ : Q →* S} (hρ : Function.Surjective ρ)
     (hZ : ρ.ker ≤ center Q) {P : Subgroup Q} (hP : ρ.ker ≤ P) :
@@ -61,7 +55,7 @@ private theorem lift_pCoreOf_map {ρ : Q →* S} (hρ : Function.Surjective ρ)
   · refine le_pCoreOf_of_le_normalizer 2 (Subgroup.map_mono (pCoreOf_le 2 P)) ?_
       (pCoreOf_isPGroup 2 P |>.map ρ)
     exact (Subgroup.map_mono (le_normalizer_pCoreOf 2 P)).trans (Subgroup.le_normalizer_map ρ)
-  · calc Obar = Opp 2 Obar := le_antisymm hObar (close16_opp_le 2 Obar)
+  · calc Obar = Opp 2 Obar := le_antisymm hObar (F09.opp_le_self 2 Obar)
       _ = Opp 2 (R.map ρ) := (congrArg (Opp 2) hRmap).symm
       _ = (Opp 2 R).map ρ := by
           rw [hRmap]
@@ -78,7 +72,7 @@ private theorem lift_map_sup {ρ : Q →* S} (hρ : Function.Surjective ρ)
 omit [Finite S] in
 private theorem lift_opp_self {ρ : Q →* S} {P : Subgroup Q} {L : Subgroup S} :
     Opp 2 (Opp 2 (L.comap ρ) ⊔ pCoreOf 2 P) = Opp 2 (L.comap ρ) ⊔ pCoreOf 2 P := by
-  refine le_antisymm (close16_opp_le 2 _) ?_
+  refine le_antisymm (F09.opp_le_self 2 _) ?_
   refine sup_le ?_ ?_
   · have h : CFSG.RankThree.PartOne.pElementSubgroup 2 (Opp 2 (L.comap ρ)) ≤
         CFSG.RankThree.PartOne.pElementSubgroup 2 (Opp 2 (L.comap ρ) ⊔ pCoreOf 2 P) :=
@@ -95,7 +89,7 @@ private theorem lift_normal {ρ : Q →* S} {P : Subgroup Q} {L : Subgroup S}
   have hLnorm : P.map ρ ≤ normalizer (L : Set S) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hLe).mp hN
   have hle : Opp 2 (L.comap ρ) ⊔ pCoreOf 2 P ≤ P :=
-    sup_le ((close16_opp_le 2 _).trans ((Subgroup.comap_mono hLe).trans_eq
+    sup_le ((F09.opp_le_self 2 _).trans ((Subgroup.comap_mono hLe).trans_eq
       (Subgroup.comap_map_eq_self hP))) (pCoreOf_le 2 P)
   have hcomap : P ≤ normalizer ((L.comap ρ : Subgroup Q) : Set Q) := fun p hp =>
     Subgroup.le_normalizer_comap ρ
@@ -287,7 +281,7 @@ private theorem lift_tits_up {ρ : Q →* S} (hρ : Function.Surjective ρ)
       rw [lift_opp_self (ρ := ρ) (P := P) (L := L i)]
       exact (sup_eq_left.mpr le_sup_right).symm
     have hleP : Opp 2 ((L i).comap ρ) ⊔ pCoreOf 2 P ≤ P :=
-      sup_le ((close16_opp_le 2 _).trans
+      sup_le ((F09.opp_le_self 2 _).trans
         ((Subgroup.comap_mono (hL.le i)).trans (le_of_eq (Subgroup.comap_map_eq_self hP))))
         (pCoreOf_le 2 P)
     have hAN : ⁅Opp 2 ((L i).comap ρ) ⊔ pCoreOf 2 P, N⁆ ≤ pCoreOf 2 P :=
@@ -406,7 +400,7 @@ private theorem lift_quotient_two {ρ : Q →* S} (hρ : Function.Surjective ρ)
   have hPgroup : IsPGroup 2 (↥(L i) ⧸ (N.map ρ).subgroupOf (L i)) :=
     isPGroup_two_quotient_of_oUpperTwo_le hup
   have hLi_opp : Opp 2 Li = Li := by
-    refine le_antisymm (close16_opp_le 2 Li) ?_
+    refine le_antisymm (F09.opp_le_self 2 Li) ?_
     refine sup_le ?_ ?_
     · have h : CFSG.RankThree.PartOne.pElementSubgroup 2 (Opp 2 ((L i).comap ρ)) ≤
           CFSG.RankThree.PartOne.pElementSubgroup 2 Li :=
@@ -465,7 +459,7 @@ theorem IsLeviFamily.lift_of_le_center {ρ : Q →* S} (hρ : Function.Surjectiv
     lift_map_sup hρ hZ hP (hL.eq_opp_sup i)
   have hle : ∀ i, Opp 2 ((L i).comap ρ) ⊔ pCoreOf 2 P ≤ P := fun i => by
     have h1 : Opp 2 ((L i).comap ρ) ≤ P :=
-      (close16_opp_le 2 _).trans
+      (F09.opp_le_self 2 _).trans
         ((Subgroup.comap_mono (hL.le i)).trans (le_of_eq (Subgroup.comap_map_eq_self hP)))
     exact sup_le h1 (CFSG.LieType.BorelTits.pCoreOf_le 2 P)
   have hopp : ∀ i, Opp 2 (Opp 2 ((L i).comap ρ) ⊔ pCoreOf 2 P) =

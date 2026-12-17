@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec11.KS11Lie4ProofGroup
 import CFSG.RankThree.PartTwo.Sec13.Item13Models
 import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldFixed
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -69,18 +71,6 @@ theorem mk_scalar_eq_one (u : Kˣ) :
     ProjGenLinGroup.mk (GeneralLinearGroup.scalar (Fin 3) u) = 1 := by
   rw [mk_eq_one_iff_mem_statedScalars]
   exact ⟨u, rfl⟩
-
-theorem diagTau_pow_three {τ : K} (hτ : τ ^ 3 = 1) : diagTau hτ ^ 3 = 1 := by
-  ext i j
-  rw [Units.val_pow_eq_pow_val, coe_diagTau, Units.val_one]
-  have h6 : τ ^ 2 * (τ ^ 2 * τ ^ 2) = 1 := by
-    calc τ ^ 2 * (τ ^ 2 * τ ^ 2) = (τ ^ 3) ^ 2 := by ring
-      _ = 1 := by rw [hτ, one_pow]
-  have h3 : τ * (τ * τ) = 1 := by rw [← hτ]; ring
-  fin_cases i <;> fin_cases j <;> simp [pow_three, h3, h6]
-
-theorem cycThree_pow_three : (cycThree : GL (Fin 3) K) ^ 3 = 1 :=
-  CFSG.RankThree.PartTwo.Sec4.cycThree_pow_three
 
 theorem diagTau_mul_cycThree {τ : K} (hτ : τ ^ 3 = 1) (hτ0 : τ ≠ 0) :
     diagTau hτ * cycThree =
@@ -146,7 +136,7 @@ theorem not_hasType424_projImage_glPi (hK : PiField π p f K) (hq : ModThree π 
     rw [← map_pow, diagTau_pow_three hτ, map_one]
   · apply Subtype.ext
     show ProjGenLinGroup.mk (cycThree : GL (Fin 3) K) ^ 3 = 1
-    rw [← map_pow, cycThree_pow_three, map_one]
+    rw [← map_pow, Sec13.RonanItem137PGL.cycThree_cube, map_one]
   · intro hmem
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
     have hx3 : x ^ 3 = 1 := by
@@ -204,16 +194,6 @@ theorem not_hasType424_projImage_glPi_two (hK : PiField false p f K) (h2 : p ^ f
     ¬ Sec11.KS11Lie2Proof.HasType424 (projImage (glPi false 3 (p ^ f) K)) :=
   not_hasType424_of_isSolvable (Sec13.isSolvable_projImage_glPi_two hK h2)
 
-theorem two_pow_mod_three_of_odd' {n : ℕ} (hn : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
-theorem two_pow_mod_three_of_even' {n : ℕ} (hn : Even n) : 2 ^ n % 3 = 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
-
 theorem not_hasType424_of_mulEquiv_pgu {X : Type} [Group X] [Finite X] {n : ℕ} (hn : Odd n)
     (hK : Nat.card K = (2 ^ n) ^ 2) (e : X ≃* projImage (glPi false 3 (2 ^ n) K)) :
     ¬ Sec11.KS11Lie2Proof.HasType424 X := by
@@ -229,7 +209,7 @@ theorem not_hasType424_of_mulEquiv_pgu {X : Type} [Group X] [Finite X] {n : ℕ}
   · have hq2 : 2 < 2 ^ n := by
       calc 2 < 2 ^ 2 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hge
-    exact not_hasType424_projImage_glPi hPi (two_pow_mod_three_of_odd' hn) hq2 h'
+    exact not_hasType424_projImage_glPi hPi (two_pow_mod_three_odd hn) hq2 h'
 
 theorem not_hasType424_of_mulEquiv_pgl {X : Type} [Group X] [Finite X] {n : ℕ} (hn : Even n)
     (hn1 : 1 ≤ n) (hK : Nat.card K = 2 ^ n)
@@ -241,7 +221,7 @@ theorem not_hasType424_of_mulEquiv_pgl {X : Type} [Group X] [Finite X] {n : ℕ}
   have hq2 : 2 < 2 ^ n := by
     calc 2 < 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hge
-  exact fun h => not_hasType424_projImage_glPi hPi (two_pow_mod_three_of_even' hn) hq2
+  exact fun h => not_hasType424_projImage_glPi hPi (two_pow_mod_three_even hn) hq2
     (h.of_mulEquiv e)
 
 end Res4Seven

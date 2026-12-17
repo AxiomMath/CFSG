@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Dihedral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -38,7 +40,7 @@ theorem mem_T_of_commute {Q : Subgroup X} (hQ : IsPGroup 2 Q) (hTQ : A.T ≤ Q) 
     sup_le A.T_le_centralizer (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr hgt))
   have h := A.eq_T_of_le (hQ.to_le (sup_le hTQ (zpowers_le.mpr hg))) le_sup_left hle
   rw [← h]
-  exact mem_sup_right (mem_zpowers g)
+  exact Subgroup.mem_sup_right (mem_zpowers g)
 
 omit [Finite X] in
 theorem eq_of_commutator_of_coords {z : X} (hz : z ∈ A.T)
@@ -189,7 +191,7 @@ theorem commute_and_exists_mul_eq {B : Subgroup X} (hBT : B ≤ A.T) (hRB : A.R 
   have hN : B ≤ normalizer (A.R : Set X) := hBT.trans A.T_le_normalizer_R
   have hsup : A.R ⊔ B = A.T := by
     refine Subgroup.eq_of_le_of_card_ge (sup_le inf_le_left hBT) ?_
-    rw [card_sup_eq_mul_of_le_normalizer hN hRB, A.card_R, hcardB, hcardT]
+    rw [inv_card_sup hN hRB, A.card_R, hcardB, hcardT]
   have hh' : h ∈ (A.R : Set X) * (B : Set X) := by
     rw [← coe_mul_of_right_le_normalizer_left _ _ hN, hsup]
     exact hh
@@ -225,7 +227,7 @@ theorem exists_swap {z : X} (hz : z ∈ A.R) (hψz : A.ψ ⟨z, hz.1⟩ = a0 ^ 2
       u * z * u⁻¹ = t ∧ u * t * u⁻¹ = z := by
   set B := A.R.map (MulAut.conj w).toMonoidHom with hB
   have hw2 : w ^ 2 ∈ A.T := by
-    refine A.mem_T_of_commute hwp le_sup_left (pow_mem (mem_sup_right (mem_zpowers w)) 2) ?_
+    refine A.mem_T_of_commute hwp le_sup_left (pow_mem (Subgroup.mem_sup_right (mem_zpowers w)) 2) ?_
     have : w ^ 2 * t * (w ^ 2)⁻¹ = t := by
       calc w ^ 2 * t * (w ^ 2)⁻¹ = w * (w * t * w⁻¹) * w⁻¹ := by rw [pow_two]; group
         _ = t := by rw [hwt, hwz]
@@ -260,7 +262,7 @@ theorem exists_swap {z : X} (hz : z ∈ A.R) (hψz : A.ψ ⟨z, hz.1⟩ = a0 ^ 2
       have := mul_mem hx₁T huT
       rwa [hu, mul_inv_cancel_left] at this)
   · refine hwp.to_le (sup_le le_sup_left (zpowers_le.mpr ?_))
-    exact mul_mem (mem_sup_left (inv_mem hx₁T)) (mem_sup_right (mem_zpowers w))
+    exact mul_mem (Subgroup.mem_sup_left (inv_mem hx₁T)) (Subgroup.mem_sup_right (mem_zpowers w))
   · intro r hr
     have hm : w * r * w⁻¹ ∈ B := ⟨r, hr, rfl⟩
     rw [show u * r * u⁻¹ = x₁⁻¹ * (w * r * w⁻¹) * x₁⁻¹⁻¹ by rw [hu]; group]

@@ -8,6 +8,8 @@ public import CFSG.GH74.Generic.BProg.B3.S3L3Defs
 public import CFSG.GH74.Generic.BProg.B3.S3SL2Depth
 public import CFSG.GH74.Generic.S45.LDiagPerm
 public import CFSG.GH74.Generic.S45.PumpC1
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -21,28 +23,21 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {x y : G} {K A T : Subgroup G}
 
-theorem gen4_bar (hgen : Gen4 G) (y : G) : Gen4 (CentralizerBar y) :=
-  Gen4.quotient _ (Gen4.subgroup _ hgen)
-
 theorem pPrimeCore_bar_eq_bot (y : G) : pPrimeCore 2 (CentralizerBar y) = ⊥ :=
-  GLS.pPrimeCore_quotient_eq_bot (↥(centralizer ({y} : Set G)))
-
-omit [Finite G] in
-theorem yy_mem (y : G) : y ∈ centralizer ({y} : Set G) :=
-  Subgroup.mem_centralizer_iff.2 fun g hg => by rw [Set.mem_singleton_iff.1 hg]
+  Uniqueness.pPrimeCore_quotient_pPrimeCore (↥(centralizer ({y} : Set G)))
 
 omit [Finite G] in
 theorem ybar_central (y : G) (b : CentralizerBar y) :
-    b * proj y ⟨y, yy_mem y⟩ = proj y ⟨y, yy_mem y⟩ * b := by
+    b * proj y ⟨y, mem_centralizer_self y⟩ = proj y ⟨y, mem_centralizer_self y⟩ * b := by
   obtain ⟨c, rfl⟩ := QuotientGroup.mk_surjective b
-  show proj y c * proj y ⟨y, yy_mem y⟩ = proj y ⟨y, yy_mem y⟩ * proj y c
+  show proj y c * proj y ⟨y, mem_centralizer_self y⟩ = proj y ⟨y, mem_centralizer_self y⟩ * proj y c
   rw [← map_mul, ← map_mul]
   congr 1
   exact Subtype.ext (mem_centralizer_singleton_iff.1 c.2)
 
-theorem ybar_ne_one (hy : orderOf y = 2) : proj y ⟨y, yy_mem y⟩ ≠ 1 := by
+theorem ybar_ne_one (hy : orderOf y = 2) : proj y ⟨y, mem_centralizer_self y⟩ ≠ 1 := by
   intro h1
-  have hodd := proj_odd y ⟨y, yy_mem y⟩ h1
+  have hodd := proj_odd y ⟨y, mem_centralizer_self y⟩ h1
   rw [Subgroup.orderOf_mk, hy] at hodd
   exact absurd hodd (by decide)
 
@@ -64,8 +59,8 @@ theorem rank_ge_three (h : Setup30 G x K A y) : oBound 2 ≤ pRank 2 ↥(central
 theorem center_bar_ne_bot {H : Subgroup G} (hy : orderOf y = 2) (hyH : y ∈ H) :
     center ↥(barSub y H) ≠ ⊥ := by
   intro hbot
-  have hmem : proj y ⟨y, yy_mem y⟩ ∈ barSub y H := proj_mem_barSub (yy_mem y) hyH
-  have hc : (⟨proj y ⟨y, yy_mem y⟩, hmem⟩ : ↥(barSub y H)) ∈ center ↥(barSub y H) := by
+  have hmem : proj y ⟨y, mem_centralizer_self y⟩ ∈ barSub y H := proj_mem_barSub (mem_centralizer_self y) hyH
+  have hc : (⟨proj y ⟨y, mem_centralizer_self y⟩, hmem⟩ : ↥(barSub y H)) ∈ center ↥(barSub y H) := by
     rw [Subgroup.mem_center_iff]
     intro g
     exact Subtype.ext (ybar_central y g.1)
@@ -84,7 +79,7 @@ theorem isSimple_of_depth {Kt : Type} [Group Kt] {i : ℕ} (hi : InG2Depth i Kt)
   · omega
   · omega
   · obtain ⟨p, f, -, -, -, hm⟩ := hL3
-    exact isSimpleGroup_of_lieModel_L3' hm
+    exact ClassicalInvolution.Q3.TL4.S289.isSimpleGroup_of_lieModel3 hm
   · rcases hA with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
     · have : IsSimpleGroup (alternatingGroup (Fin 9)) := alternatingGroup.isSimpleGroup (by simp)
       exact MulEquiv.isSimpleGroup e
@@ -101,7 +96,7 @@ theorem not_inG2_bar (h : Setup30 G x K A y) {H : Subgroup G}
     rcases BProg.B3.depth7_simple h.circ h.shape hIL hG2' with h7 | h8
     · exact isSimple_of_depth h7 (Or.inl rfl)
     · exact isSimple_of_depth h8 (Or.inr rfl)
-  have hnc := exists_noncomm_of_isQuasisimple_aux hG2'.1.1
+  have hnc := C3.Layer1.PumpCalc.exists_noncomm_of_isQuasisimple' hG2'.1.1
   have hcen : center (↥H ⧸ pPrimeCore 2 ↥H) = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center (↥H ⧸ pPrimeCore 2 ↥H)) with hb | ht
     · exact hb

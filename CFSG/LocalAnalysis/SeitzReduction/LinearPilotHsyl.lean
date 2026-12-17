@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTorus
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR7
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 

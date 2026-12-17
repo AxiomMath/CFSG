@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm4.L96Inner
 public import CFSG.GH74.GLS.Stage1.Thm4.L96Lift
 public import CFSG.GH74.GLS.Stage1.Thm4.L96Perm
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -65,7 +67,7 @@ theorem Act.π_z (hn4 : 4 ≤ n) : A.π (QuotientGroup.mk (⟨z, h.z_mem⟩ : �
 
 omit A in
 theorem Act.mk_z_ne_one : (QuotientGroup.mk (⟨z, h.z_mem⟩ : ↥K) : HatT K) ≠ 1 :=
-  mk'_ne_one_of_orderOf_two (N := pPrimeCore 2 ↥K) odd_card_pPrimeCore
+  mk'_ne_one_of_orderOf_two (N := pPrimeCore 2 ↥K) ComponentClassification.Burgoyne.C.odd_card_pPrimeCore
     (by rw [Subgroup.orderOf_mk]; exact h.z_ord)
 
 end Ker
@@ -102,8 +104,8 @@ theorem sign_zeta (hn : 8 ≤ n) {a b : Fin n} (hab : a ≠ b)
   obtain ⟨γ₁, γ₂, h₁, h₂, ha₁, hb₁, ha₂, hb₂, hct⟩ := exists_two_threeCycles (n := n) (by omega) a b hab
   have hodd3 : Odd (orderOf γ₁) := by rw [h₁]; decide
   have hodd3' : Odd (orderOf γ₂) := by rw [h₂]; decide
-  have hs₁ : γ₁ ∈ alternatingGroup (Fin n) := Equiv.Perm.mem_alternatingGroup.2 (sign_eq_one_of_odd_orderOf hodd3)
-  have hs₂ : γ₂ ∈ alternatingGroup (Fin n) := Equiv.Perm.mem_alternatingGroup.2 (sign_eq_one_of_odd_orderOf hodd3')
+  have hs₁ : γ₁ ∈ alternatingGroup (Fin n) := Equiv.Perm.mem_alternatingGroup.2 (Quasithin.H13.S127.Mod.sign_eq_one_of_odd hodd3)
+  have hs₂ : γ₂ ∈ alternatingGroup (Fin n) := Equiv.Perm.mem_alternatingGroup.2 (Quasithin.H13.S127.Mod.sign_eq_one_of_odd hodd3')
   set G₁ : alternatingGroup (Fin n) := ⟨γ₁, hs₁⟩ with hG₁
   set G₂ : alternatingGroup (Fin n) := ⟨γ₂, hs₂⟩ with hG₂
   have hG₁o : Odd (orderOf G₁) := by rw [← Subgroup.orderOf_coe]; exact hodd3
@@ -141,7 +143,7 @@ theorem sign_zeta (hn : 8 ≤ n) {a b : Fin n} (hab : a ≠ b)
         Nat.card (pPrimeCore 2 ↥K) := orderOf_dvd_natCard _
     have h2 : Odd (orderOf ((⟨z, h.z_mem⟩ : ↥K)⁻¹ * (x₁ * x₂) ^ 2)) := by
       rw [← Subgroup.orderOf_mk _ hoK]
-      exact Odd.of_dvd_nat odd_card_pPrimeCore h1
+      exact Odd.of_dvd_nat ComponentClassification.Burgoyne.C.odd_card_pPrimeCore h1
     have h3 : (o : G) = (((⟨z, h.z_mem⟩ : ↥K)⁻¹ * (x₁ * x₂) ^ 2 : ↥K) : G) := by
       simp [o, yz, w, y₁, y₂]
     rw [h3, Subgroup.orderOf_coe]
@@ -150,18 +152,12 @@ theorem sign_zeta (hn : 8 ≤ n) {a b : Fin n} (hab : a ≠ b)
     have h1 : orderOf (Theta A hg o) ∣ orderOf o := orderOf_map_dvd _ _
     have h2 : Odd (orderOf o) := by rw [← Subgroup.orderOf_coe]; exact hodd_o
     exact Odd.of_dvd_nat h2 h1
-  have hso : Equiv.Perm.sign (Theta A hg o) = 1 := sign_eq_one_of_odd_orderOf hodd_Θo
+  have hso : Equiv.Perm.sign (Theta A hg o) = 1 := Quasithin.H13.S127.Mod.sign_eq_one_of_odd hodd_Θo
   rw [show (⟨z, h.z_mem, z_mem_Cz_t h⟩ : ↥(K ⊓ Cz t)) = yz from rfl, hyz, map_mul, map_pow, map_inv,
     map_mul, map_pow, map_inv, hso]
   simp
 
 end Zeta
-
-omit [Finite G] in
-theorem orderOf_conj_inv (g x : G) : orderOf (g⁻¹ * x * g) = orderOf x := by
-  have := orderOf_injective (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective x
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv] at this
-  exact this
 
 section Final
 
@@ -181,9 +177,9 @@ theorem zeta_ne_one : Theta A hg ⟨z, h.z_mem, z_mem_Cz_t h⟩ ≠ 1 := by
     have := A.mem_zpowers_of_ker h2 (m := 1) (by rw [h3]; exact hz2)
     rw [h3] at this
     exact this
-  have hord : orderOf (g⁻¹ * z * g) = 2 := by rw [orderOf_conj_inv]; exact h.z_ord
+  have hord : orderOf (g⁻¹ * z * g) = 2 := by rw [orderOf_kconj]; exact h.z_ord
   have heq : g⁻¹ * z * g = z := eq_of_mem_zpowers_of_orderOf_two h.z_ord hzp hord
-  apply t_ne_z h
+  apply Ctx98.t_ne_z h
   rw [← hg]
   calc g * z * g⁻¹ = g * (g⁻¹ * z * g) * g⁻¹ := by rw [heq]
     _ = z := by group
@@ -199,9 +195,9 @@ theorem exists_pElement_theta_ne_one {p : ℕ} (hnp : (n = 8 ∧ p = 5) ∨ (n =
   have hodd₁ : Odd (orderOf γ₁) := by rw [ho₁]; exact hpodd
   have hodd₂ : Odd (orderOf γ₂) := by rw [ho₂]; exact hpodd
   have hs₁ : γ₁ ∈ alternatingGroup (Fin n) :=
-    Equiv.Perm.mem_alternatingGroup.2 (sign_eq_one_of_odd_orderOf hodd₁)
+    Equiv.Perm.mem_alternatingGroup.2 (Quasithin.H13.S127.Mod.sign_eq_one_of_odd hodd₁)
   have hs₂ : γ₂ ∈ alternatingGroup (Fin n) :=
-    Equiv.Perm.mem_alternatingGroup.2 (sign_eq_one_of_odd_orderOf hodd₂)
+    Equiv.Perm.mem_alternatingGroup.2 (Quasithin.H13.S127.Mod.sign_eq_one_of_odd hodd₂)
   set G₁ : alternatingGroup (Fin n) := ⟨γ₁, hs₁⟩ with hG₁
   set G₂ : alternatingGroup (Fin n) := ⟨γ₂, hs₂⟩ with hG₂
   have hG₁o : orderOf G₁ = p := by rw [← Subgroup.orderOf_coe]; exact ho₁
@@ -243,7 +239,7 @@ theorem exists_pElement_theta_ne_one {p : ℕ} (hnp : (n = 8 ∧ p = 5) ∨ (n =
       have := orderOf_dvd_natCard (⟨g⁻¹ * ((x₁ : G) * (x₂ : G)) * g, h12⟩ : Oz z)
       rw [Subgroup.orderOf_mk] at this
       exact Odd.of_dvd_nat (Nat.coprime_two_left.1 card_Oz_coprime) this
-    rw [orderOf_conj_inv] at h3
+    rw [orderOf_kconj] at h3
     rw [← Subgroup.orderOf_coe]
     exact h3
   have hw_even : Even (orderOf (x₁ * x₂ : ↥K)) := by
@@ -310,7 +306,7 @@ theorem false_of_transposition (hnp : n = 8 ∨ n = 9) {a b : Fin n} (hab : a �
   have hu : orderOf (w' * ζ) = p * 2 := by
     rw [hcomm.orderOf_mul_eq_mul_orderOf_of_coprime hcop, hw'o, hζo]
   have hw's : Equiv.Perm.sign w' = 1 :=
-    sign_eq_one_of_odd_orderOf (by rw [hw'o]; exact hp.odd_of_ne_two hp2)
+    Quasithin.H13.S127.Mod.sign_eq_one_of_odd (by rw [hw'o]; exact hp.odd_of_ne_two hp2)
   have hus : Equiv.Perm.sign (w' * ζ) = 1 := by rw [map_mul, hw's, hζs, one_mul]
   rcases hnp' with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · exact no_order_ten_alt8 _ hus hu

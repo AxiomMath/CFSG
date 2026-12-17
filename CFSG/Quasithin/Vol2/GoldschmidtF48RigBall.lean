@@ -59,12 +59,12 @@ variable (c : α.Completion Y) (hc : c.IsFaithful) {m : ℕ} (s : Bool)
 @[expose] noncomputable def ballEquivV (F : Facts46 c m)
     (hs : ∀ z : c.Γ, CosetGeom.vtype z = s → c.graph.dist c.lv z ≤ m - 1) :
     ↥(BallV m α s) ≃ Vs c s :=
-  Equiv.ofBijective (fun q => ⟨c.Θ hc q.1, by rw [Θ_vtype c hc]; exact q.2.1⟩)
+  Equiv.ofBijective (fun q => ⟨c.Θ hc q.1, by rw [F431.U42.F48.Θ_vtype c hc]; exact q.2.1⟩)
     ⟨fun q q' h => Subtype.ext (Θ_inj_ball c hc F q.2.2 q'.2.2 (congrArg Subtype.val h)),
       fun z => by
         obtain ⟨q, hq, hz⟩ := exists_lift_ball c hc (hs z.1 z.2)
         refine ⟨⟨q, ?_, hq⟩, Subtype.ext hz⟩
-        rw [← Θ_vtype c hc q, hz]
+        rw [← F431.U42.F48.Θ_vtype c hc q, hz]
         exact z.2⟩
 
 end Ball
@@ -120,7 +120,7 @@ theorem NearHV_sub_BallV {m : ℕ} (hm : 2 ≤ m) {q : α.Γhat} (hq : q ∈ Nea
   have h1 : α.graphHat.dist lhat xhat = 1 := by
     rw [SimpleGraph.dist_comm]
     exact SimpleGraph.dist_eq_one_iff_adj.mpr hadj
-  have h2 := hat_connected.dist_triangle (u := lhat) (v := xhat) (w := q)
+  have h2 := F431.U42.F48.hat_connected.dist_triangle (u := lhat) (v := xhat) (w := q)
   have : α.graphHat.dist xhat q ≤ m - 2 := hq
   show α.graphHat.dist lhat q ≤ m - 1
   omega
@@ -144,7 +144,7 @@ theorem exists_near_lift (c : α.Completion Y) (hc : c.IsFaithful) {z : c.Γ}
 
 theorem NearV_Θ (c : α.Completion Y) (hc : c.IsFaithful) {q : α.Γhat} (hq : q ∈ NearHV m α) :
     NearV m c (c.Θ hc q) := by
-  have h := dist_Θ_le c hc xhat q
+  have h := F431.U42.F48.dist_Θ_le c hc xhat q
   rw [Θ_xhat] at h
   exact h.trans hq
 
@@ -166,7 +166,7 @@ theorem ballEquivV_xi1 (a : α.G1) (q : ↥(BallV m α s)) (hq : α.xi1 a • q.
 theorem exists_near_ball (hm : 2 ≤ m) (z : Vs c s) (hz : NearV m c z.1) :
     ∃ q : ↥(BallV m α s), q.1 ∈ NearHV m α ∧ ballEquivV c hc s Fc hsc q = z := by
   obtain ⟨q, hq, hΘ⟩ := exists_near_lift c hc hz
-  have hs : CosetGeom.vtype q = s := by rw [← Θ_vtype c hc q, hΘ]; exact z.2
+  have hs : CosetGeom.vtype q = s := by rw [← F431.U42.F48.Θ_vtype c hc q, hΘ]; exact z.2
   exact ⟨⟨q, NearHV_sub_BallV s hm hq hs⟩, hq, Subtype.ext hΘ⟩
 
 theorem vEquiv_f1 (hm : 2 ≤ m) (a : α.G1) (z : Vs c s) (hz : NearV m c z.1) :

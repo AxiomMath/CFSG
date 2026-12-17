@@ -673,3 +673,255 @@ theorem a8Claim_of_check (h : check () = true) : A8Claim :=
   a8ClaimA_iff.mp (of_decide_eq_true h)
 
 end Certificates.A8Nbr476
+
+end
+
+namespace CFSG.StandardType.A8Coord
+open Certificates.A8Nbr476
+
+public theorem a8ka_blk_succ_zero (M : M3) (i : Fin 3) : blk M i.succ 0 = 0 := by
+  simp [blk]
+
+end CFSG.StandardType.A8Coord
+
+namespace CFSG.StandardType.A8Coord
+open Certificates.A8Nbr476
+
+public theorem a8ka_blk_succ_succ (M : M3) (i j : Fin 3) : blk M i.succ j.succ = M i j := by
+  simp [blk, Fin.pred_succ]
+
+end CFSG.StandardType.A8Coord
+
+namespace CFSG.StandardType.A8Coord
+open Certificates.A8Nbr476
+
+public theorem a8ka_blk_zero_zero (M : M3) : blk M 0 0 = 1 := by
+  simp [blk]
+
+end CFSG.StandardType.A8Coord
+
+namespace CFSG.StandardType.A8Coord
+open Certificates.A8Nbr476
+
+public theorem a8ka_blk_zero_succ (M : M3) (j : Fin 3) : blk M 0 j.succ = 0 := by
+  simp [blk]
+
+end CFSG.StandardType.A8Coord
+
+namespace CFSG.StandardType.A8Coord
+open Certificates.A8Nbr476
+open Matrix
+
+public lemma a8g_single_vecMul (A : M4) (i : Fin 4) :
+    vecMul (Pi.single i 1) A = A i := by
+  funext j
+  simp [Matrix.vecMul, dotProduct, Pi.single_apply, Finset.mem_univ]
+
+end CFSG.StandardType.A8Coord
+
+namespace CFSG.StandardType.A8Coord
+open Certificates.A8Nbr476
+open Matrix
+
+public lemma a8g_matrix_eq_of_rows {A B : M4}
+    (h : ∀ i, vecMul (Pi.single i (1 : ZMod 7)) A =
+      vecMul (Pi.single i (1 : ZMod 7)) B) : A = B := by
+  ext i j
+  have hh := congrFun (h i) j
+  simpa [Matrix.vecMul, dotProduct, Pi.single_apply, Finset.sum_ite_eq, Finset.mem_univ] using hh
+
+end CFSG.StandardType.A8Coord
+
+namespace CFSG.StandardType.A8Coord
+open Certificates.A8Nbr476
+open Matrix
+
+public lemma a8g_pow_mul {g P S : M4} (hrel : g * P = P * S) (n : ℕ) :
+    g ^ n * P = P * S ^ n := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+      calc g ^ (n + 1) * P = (g ^ n * g) * P := by rw [pow_succ]
+        _ = g ^ n * (g * P) := by simp only [mul_assoc]
+        _ = g ^ n * (P * S) := by rw [hrel]
+        _ = (g ^ n * P) * S := by simp only [mul_assoc]
+        _ = (P * S ^ n) * S := by rw [ih]
+        _ = P * S ^ (n + 1) := by rw [mul_assoc, pow_succ]
+
+end CFSG.StandardType.A8Coord
+
+namespace CFSG.StandardType.A8Coord
+open Certificates.A8Nbr476
+open Matrix
+
+public lemma a8g_mul_comm_of_mul_eq_one {A B : M4} (h : A * B = 1) : B * A = 1 := by
+  have hdet : Invertible A.det := Matrix.detInvertibleOfRightInverse (A := A) (B := B) h
+  let : Invertible A := Matrix.invertibleOfDetInvertible (A := A)
+  rw [← Matrix.inv_eq_right_inv h, Matrix.inv_mul_of_invertible]
+
+end CFSG.StandardType.A8Coord
+
+namespace CFSG.StandardType.A8Coord
+open Certificates.A8Nbr476
+open Matrix
+
+public lemma a8g_sq_eq_one {g P Q S : M4} (hPQ : P * Q = 1) (hrel : g * P = P * S)
+    (hS : S * S = 1) : g * g = 1 := by
+  calc g * g = (g * g) * (P * Q) := by rw [hPQ, mul_one]
+    _ = ((g * g) * P) * Q := by simp only [mul_assoc]
+    _ = (g * (g * P)) * Q := by simp only [mul_assoc]
+    _ = (g * (P * S)) * Q := by rw [hrel]
+    _ = ((g * P) * S) * Q := by simp only [mul_assoc]
+    _ = ((P * S) * S) * Q := by rw [hrel]
+    _ = (P * (S * S)) * Q := by simp only [mul_assoc]
+    _ = (P * 1) * Q := by rw [hS]
+    _ = 1 := by rw [mul_one, hPQ]
+
+end CFSG.StandardType.A8Coord
+
+namespace CFSG.StandardType.A8Coord
+open Certificates.A8Nbr476
+open Matrix
+
+public lemma a8g_old_of_new {G : Type} [Group G] {Bs : Subgroup G}
+    {ι ιK : Additive ↥Bs ≃+ (Fin 4 → ZMod 7)} {T T' : M4}
+    (hTT' : T * T' = 1) (hι : ∀ b, ι b = vecMul (ιK b) T) (b : Additive ↥Bs) :
+    ιK b = vecMul (ι b) T' := by
+  rw [hι b, Matrix.vecMul_vecMul, hTT', Matrix.vecMul_one]
+
+end CFSG.StandardType.A8Coord
+
+namespace CFSG.StandardType.A8Coord
+open Certificates.A8Nbr476
+open Matrix
+
+public lemma a8g_det_ne_zero_of_mul_eq_one {A B : M4} (h : A * B = 1) : A.det ≠ 0 := by
+  intro h0
+  have hd := congrArg Matrix.det h
+  rw [Matrix.det_mul, h0, zero_mul, Matrix.det_one] at hd
+  exact (by decide : (0 : ZMod 7) ≠ 1) hd
+
+end CFSG.StandardType.A8Coord
+
+namespace CFSG.StandardType.A8Coord
+open Certificates.A8Nbr476
+open Matrix
+
+public lemma a8g_fix_of_aut {G : Type} [Group G] {Bs : Subgroup G}
+    {ιK : Additive ↥Bs ≃+ (Fin 4 → ZMod 7)}
+    {ψ : MulAut ↥Bs} {g : M4} {xb : ↥Bs}
+    (hg : ∀ b : ↥Bs, ιK (Additive.ofMul (ψ b)) = vecMul (ιK (Additive.ofMul b)) g)
+    (hfix : ψ xb = xb) : vecMul (ιK (Additive.ofMul xb)) g = ιK (Additive.ofMul xb) := by
+  rw [← hg xb, hfix]
+
+end CFSG.StandardType.A8Coord
+
+namespace CFSG.KC.A8N476
+open Certificates.A8Nbr476
+
+public theorem mem_vals (x : ZMod 7) : x ∈ vals := by
+  revert x
+  decide
+
+end CFSG.KC.A8N476
+
+namespace CFSG.StandardType.A8Coord
+open CFSG.StandardType
+open Matrix
+open Certificates.A8Nbr476
+
+public theorem a8ka_vecMul_blk_zero (v : Fin 4 → ZMod 7) (M : M3) :
+    vecMul v (blk M) 0 = v 0 := by
+  change (∑ j : Fin 4, v j * blk M j 0) = v 0
+  rw [Fin.sum_univ_succ, Fin.sum_univ_three]
+  simp only [a8ka_blk_zero_zero, a8ka_blk_succ_zero]
+  ring
+
+end CFSG.StandardType.A8Coord
+
+namespace CFSG.StandardType.A8Coord
+open CFSG.StandardType
+open Matrix
+open Certificates.A8Nbr476
+
+public theorem a8ka_vecMul_blk_succ (v : Fin 4 → ZMod 7) (M : M3) (i : Fin 3) :
+    vecMul v (blk M) i.succ = vecMul (fun j => v j.succ) M i := by
+  change (∑ j : Fin 4, v j * blk M j i.succ) = (∑ j : Fin 3, v j.succ * M j i)
+  rw [Fin.sum_univ_succ]
+  rw [Fin.sum_univ_three]
+  rw [Fin.sum_univ_three]
+  simp only [a8ka_blk_zero_succ, a8ka_blk_succ_succ]
+  ring
+
+end CFSG.StandardType.A8Coord
+
+namespace CFSG.StandardType.A8Coord
+open Certificates.A8Nbr476
+open CFSG.StandardType
+open Matrix
+
+public lemma a8g_pow_three_eq_one {g h P Q S T : M4} (hPQ : P * Q = 1)
+    (hrelg : g * P = P * S) (hrelh : h * P = P * T) (hST : (S * T) ^ 3 = 1) :
+    (g * h) ^ 3 = 1 := by
+  have hrel : (g * h) * P = P * (S * T) := by
+    rw [mul_assoc, hrelh, ← mul_assoc, hrelg, mul_assoc]
+  have hp := a8g_pow_mul hrel 3
+  rw [hST, mul_one] at hp
+  have hcancel : ((g * h) ^ 3 * P) * Q = (g * h) ^ 3 := by
+    rw [mul_assoc, hPQ, mul_one]
+  rw [← hcancel, hp, hPQ]
+
+end CFSG.StandardType.A8Coord
+
+namespace CFSG.StandardType.A8Coord
+open Certificates.A8Nbr476
+open CFSG.StandardType
+open Matrix
+
+public lemma a8g_ne_one {g h P Q S T : M4} (hPQ : P * Q = 1)
+    (hrelg : g * P = P * S) (hrelh : h * P = P * T) (hST : S * T ≠ 1) :
+    g * h ≠ 1 := by
+  have hQP : Q * P = 1 := a8g_mul_comm_of_mul_eq_one hPQ
+  intro hgh
+  have hrel : (g * h) * P = P * (S * T) := by
+    rw [mul_assoc, hrelh, ← mul_assoc, hrelg, mul_assoc]
+  have hP : P = P * (S * T) := by
+    rw [← hrel, hgh, one_mul]
+  have hT : S * T = 1 := by
+    calc S * T = 1 * (S * T) := by rw [one_mul]
+      _ = (Q * P) * (S * T) := by rw [hQP]
+      _ = Q * (P * (S * T)) := by rw [mul_assoc]
+      _ = Q * P := by rw [← hP]
+      _ = 1 := hQP
+  exact hST hT
+
+end CFSG.StandardType.A8Coord
+
+namespace CFSG.StandardType.A8Coord
+open Certificates.A8Nbr476
+open CFSG.StandardType
+open Matrix
+
+public lemma a8g_rel_of_aut {G : Type} [Group G] {Bs : Subgroup G}
+    {ιK ιL : Additive ↥Bs ≃+ (Fin 4 → ZMod 7)} {P : M4}
+    (hP : ∀ b, ιL b = vecMul (ιK b) P)
+    {ψ : MulAut ↥Bs} {g : M4}
+    (hg : ∀ b : ↥Bs, ιK (Additive.ofMul (ψ b)) = vecMul (ιK (Additive.ofMul b)) g)
+    {S : M4} (hS : ∀ b : ↥Bs, ιL (Additive.ofMul (ψ b)) = vecMul (ιL (Additive.ofMul b)) S) :
+    g * P = P * S := by
+  apply a8g_matrix_eq_of_rows
+  intro j
+  let b : Additive ↥Bs := ιK.symm (Pi.single j 1)
+  have hb : ιK b = Pi.single j 1 := AddEquiv.apply_symm_apply ιK _
+  have hL : vecMul (Pi.single j 1) (g * P) = ιL (Additive.ofMul (ψ (Additive.toMul b))) := by
+    rw [← Matrix.vecMul_vecMul, ← hb]
+    change vecMul (vecMul (ιK (Additive.ofMul (Additive.toMul b))) g) P = _
+    rw [← hg (Additive.toMul b), ← hP (Additive.ofMul (ψ (Additive.toMul b)))]
+  have hR : vecMul (Pi.single j 1) (P * S) = ιL (Additive.ofMul (ψ (Additive.toMul b))) := by
+    rw [← Matrix.vecMul_vecMul, ← hb]
+    change vecMul (vecMul (ιK b) P) S = _
+    rw [← hP b]
+    exact (hS (Additive.toMul b)).symm
+  rw [hL, hR]
+
+end CFSG.StandardType.A8Coord

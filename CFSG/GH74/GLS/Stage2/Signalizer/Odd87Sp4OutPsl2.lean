@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.BProg.B2.PumpupTableL2
 import CFSG.GH74.Generic.BProg.B1.PilotS4Facts
 import CFSG.GH74.Generic.JMaxShapes
 import CFSG.GH74.Generic.S1.Exo.Q3HNoQ8L2
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -61,8 +62,8 @@ theorem not_qShapeNS_of_central_hom_psl2 {X Q : Type} [Group X] [Finite X] [Grou
   · obtain ⟨ψ, hψ⟩ := exists_q8_of_shape13 (Or.inr h3)
     obtain ⟨_, _, -, -, -, hmod⟩ := h3
     have hinj : Function.Injective π := injective_of_center_trivial π hker
-      (center_trivial_of_simple_of_q8 (isSimpleGroup_of_lieModel_L3' hmod) ψ hψ)
-    exact CFSG.GH74.Generic.S1.Exo.no_q8_of_psl2_model hp hp2 (stated_of_lieModel (Or.inl rfl) hQ)
+      (center_trivial_of_simple_of_q8 (ClassicalInvolution.Q3.TL4.S289.isSimpleGroup_of_lieModel3 hmod) ψ hψ)
+    exact CFSG.GH74.Generic.S1.Exo.no_q8_of_psl2_model hp hp2 (ComponentClassification.HarrisLit.N36.statedClassicalModel_of_lieModel' (Or.inl rfl) hQ)
       (π.comp ψ) (hinj.comp hψ)
   · have hinj : Function.Injective π := injective_of_center_trivial π hker
       (CFSG.GH74.Generic.BProg.B1.PilotS4.center_of_qShape4 h4)

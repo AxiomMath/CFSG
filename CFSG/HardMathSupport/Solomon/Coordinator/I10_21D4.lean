@@ -13,14 +13,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.Open (IsElemAbelian griessHopfMultiplier StatedClassicalModel)
 open CFSG.Blueprint.Multiplier
 
-theorem i1021_isElemAbelian_of_le {G : Type*} [Group G] {p : ℕ} {E P : Subgroup G}
-    (hE : IsElemAbelian p E) (hPE : P ≤ E) : IsElemAbelian p P :=
-  CFSG.Open.IsElemAbelian.mono hE hPE
-
-theorem i1021_isElemAbelian_subgroupOf {G : Type*} [Group G] {p : ℕ} {E : Subgroup G}
-    (hE : IsElemAbelian p E) (H : Subgroup G) : IsElemAbelian p (E.subgroupOf H) :=
-  CFSG.Open.IsElemAbelian.subgroupOf hE H
-
 theorem i1021_d4_pRank_ge_four
     {F : Type} [Group F] [Finite F] (h : StatedClassicalModel F .POmegaPlus 4 2 1) :
     4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup F) := by
@@ -49,7 +41,7 @@ theorem i1021_d4_pRank_ge_four
     rw [Subgroup.card_map_of_injective E.subtype_injective, hH]
     norm_num
   obtain ⟨E', hE', h81, hPE'⟩ := CFSG.RankThree.PartTwo.Sec4.Item434O8pOuter.exists_e81_of_e9_o8p
-    hLie (i1021_isElemAbelian_of_le hE hPE) hP9
+    hLie (Open.IsElemAbelian.mono hE hPE) hP9
   have hE'3 : IsPGroup 3 E' := fun g => ⟨1, by rw [pow_one]; exact Subtype.ext (hE'.2 g g.2)⟩
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 3)).1 hE'3
   have h4 : 3 ^ 4 ≤ 3 ^ k := by
@@ -57,14 +49,6 @@ theorem i1021_d4_pRank_ge_four
     exact h81
   exact (Nat.pow_le_pow_iff_right hp1).1 h4 |>.trans
     (CFSG.SectionRank.le_pRank hp1 le_top hE' hk)
-
-theorem i1021_card_table_D4 :
-    Nat.card (generic .POmegaPlus 4 2 1 × exceptional .POmegaPlus 4 2 1) = 4 := by
-  have hg : genericOrders .POmegaPlus 4 2 1 = (1, 1) := by simp [genericOrders]
-  have he : exceptionalOrders .POmegaPlus 4 2 1 = (2, 2) := rfl
-  unfold generic exceptional
-  rw [hg, he]
-  simp
 
 theorem i1021_hcen_D4
     {F : Type} [Group F] [Finite F] (h : StatedClassicalModel F .POmegaPlus 4 2 1)

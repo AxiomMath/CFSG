@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Fixed
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitTypeRank
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,21 +15,6 @@ open CFSG.LocalAnalysis.ComponentInitial (SchreierFor)
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem commutator_eq_bot_of_perfect_of_le_centralizer {J H : Subgroup G} (hJ : ⁅J, J⁆ = J)
-    (h : ⁅J, H⁆ ≤ centralizer (J : Set G)) : ⁅J, H⁆ = ⊥ := by
-  have h1 : ⁅⁅J, H⁆, J⁆ = ⊥ := commutator_eq_bot_iff_le_centralizer.mpr h
-  have h2 : ⁅⁅H, J⁆, J⁆ = ⊥ := by
-    rw [commutator_comm H J]
-    exact h1
-  have h3 := commutator_commutator_eq_bot_of_rotate h1 h2
-  rwa [hJ] at h3
-
-private theorem mem_normalizer_of_map_conj_le {H : Subgroup G} {x : G}
-    (h : H.map (MulAut.conj x).toMonoidHom ≤ H) : x ∈ normalizer (H : Set G) :=
-  mem_normalizer_iff_map_conj_eq.mpr (Subgroup.eq_of_le_of_card_ge h
-    (by rw [Subgroup.card_map_of_injective (MulAut.conj x).injective]))
 
 theorem isStandardSubgroup_of_normal {L : Subgroup G} {a : G} (hq : IsQuasisimple L)
     (ha2 : orderOf a = 2) (hLa : L ≤ centralizer ({a} : Set G))
@@ -58,7 +45,7 @@ theorem isStandardSubgroup_of_normal {L : Subgroup G} {a : G} (hq : IsQuasisimpl
           _ = g * (t * c) * g⁻¹ := by rw [hc]
           _ = g * t * g⁻¹ * (g * c * g⁻¹) := by group
       have hcN := hnorm _ ht' hLt' hc'
-      refine mem_normalizer_of_map_conj_le ?_
+      refine mem_normalizer_of_map_le ?_
       rintro _ ⟨y, ⟨l, hl, rfl⟩, rfl⟩
       refine ⟨(g * c * g⁻¹) * l * (g * c * g⁻¹)⁻¹, (mem_normalizer_iff.mp hcN l).mp hl, ?_⟩
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -74,14 +61,14 @@ theorem isStandardSubgroup_of_normal {L : Subgroup G} {a : G} (hq : IsQuasisimpl
       obtain ⟨hxL, hxLg⟩ := mem_inf.mp hx
       exact mem_inf.mpr ⟨mul_mem (mul_mem l.2 hxL) (inv_mem l.2),
         (mem_normalizer_iff.mp (hLgN (htL l.2)) x).mp hxLg⟩
-    rcases LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq hn with h | h
+    rcases LocalCores.quasisimple_normal_subgroups hq hn with h | h
     · apply hne
       refine (eq_of_le_of_card_ge (fun x hx => ?_) ?_).symm
       · have hx' : (⟨x, hx⟩ : L) ∈ (L ⊓ Lg).subgroupOf L := h ▸ mem_top _
         exact (mem_inf.mp (mem_subgroupOf.mp hx')).2
       · rw [hLg, conjugate, card_map_of_injective (MulAut.conj g⁻¹).injective]
     · apply hcomm g
-      refine commutator_eq_bot_of_perfect_of_le_centralizer hperf fun x hx => ?_
+      refine commutator_eq_bot_of_le_centralizer hperf fun x hx => ?_
       have hx' : (⟨x, hc1 hx⟩ : L) ∈ (L ⊓ Lg).subgroupOf L :=
         mem_subgroupOf.mpr (mem_inf.mpr ⟨hc1 hx, hc2 hx⟩)
       have hz := mem_center_iff.mp (h hx')
@@ -90,7 +77,7 @@ theorem isStandardSubgroup_of_normal {L : Subgroup G} {a : G} (hq : IsQuasisimpl
       exact congrArg Subtype.val (hz ⟨l, hl⟩)
   have hNLC : normalizer (L : Set G) ≤ normalizer (centralizer (L : Set G) : Set G) := by
     intro g hg
-    refine mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨x, hx, rfl⟩
     rw [mem_centralizer_iff]
     intro l hl
@@ -191,7 +178,7 @@ theorem isQuasisimple_of_oddIn_le_center {C J : Subgroup G} (hJC : J ≤ C)
     obtain ⟨y, hy, hyx⟩ := hO ⟨x, hx, rfl⟩
     rwa [← Subtype.ext hyx]
   have heq := fusionZStar_eq_center_of_le hperf.commutator_eq_top hO'
-  obtain ⟨e₂⟩ := FooteLit.nonempty_fusionZStar_quotient_equiv ↥J
+  obtain ⟨e₂⟩ := CatLeaf.nonempty_fusionZStar_equiv_center ↥J
   let e : ↥J ⧸ center ↥J ≃* (↥J ⧸ pPrimeCore 2 ↥J) ⧸ center (↥J ⧸ pPrimeCore 2 ↥J) :=
     (QuotientGroup.quotientMulEquivOfEq heq.symm).trans e₂
   obtain ⟨-, hs, a, b, hab⟩ := hq
@@ -206,7 +193,7 @@ theorem centralizer_le_normalizer_of_isPComponent {J : Subgroup G} {t : G}
     (hJp : IsPComponent 2 (J.subgroupOf (centralizer ({t} : Set G)))) :
     centralizer ({t} : Set G) ≤ normalizer (J : Set G) := by
   intro c hc
-  apply mem_normalizer_of_conjugate_eq
+  apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
   by_contra hne
   obtain ⟨hJct, hJcp⟩ := GSThmB.isPComponent_conjugate_centralizer_singleton hJt hJp hc
   exact hT92 c (commutator_le_inf_oddIn hJt hJct hJp hJcp fun h => hne h.symm)

@@ -103,7 +103,7 @@ theorem exists_blockSU_of_isComponentOf_two {K : Type} [Field K] {m : ℕ} {G : 
   have hLs := isSubnormal_map_blockSU hker hδ i
   have hL : IsComponentOf ((TableBUE.blockSU (K := K) (n := 1) I).map ψ)
       (ψ.range ⊓ Subgroup.centralizer ({e} : Set G)) :=
-    ⟨isSubnormal_le_of_assembly hLs, hLs, hLq⟩
+    ⟨IsSubnormal.le hLs, hLs, hLq⟩
   rcases isComponentOf_le_or_commutator_eq_bot hL hJ.2.1 with hLJ | hc
   · exact ⟨I, hI4, hconst, le_antisymm hJI hLJ⟩
   · exfalso

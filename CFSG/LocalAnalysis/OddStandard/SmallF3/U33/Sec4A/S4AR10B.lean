@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AR10A
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -68,11 +69,6 @@ theorem SL34Data.X_ne_Y [Finite G] (h : SL34Data R Z X Y) : X ≠ Y := by
   have h2 := h.card_X
   rw [h1, h.card_Z] at h2
   omega
-
-theorem r10_conj3 {ρ : G} (hρ3 : ρ * ρ * ρ = 1) (g : G) :
-    ρ * (ρ * (ρ * g * ρ⁻¹) * ρ⁻¹) * ρ⁻¹ = g := by
-  calc ρ * (ρ * (ρ * g * ρ⁻¹) * ρ⁻¹) * ρ⁻¹ = (ρ * ρ * ρ) * g * (ρ * ρ * ρ)⁻¹ := by group
-    _ = g := by rw [hρ3]; group
 
 theorem r10_conj_eq [Finite G] (h : SL34Data R Z X Y) {ρ : G}
     (hρR : ∀ r ∈ R, ρ * r * ρ⁻¹ ∈ R) {E : Subgroup G} (hER : E ≤ R)

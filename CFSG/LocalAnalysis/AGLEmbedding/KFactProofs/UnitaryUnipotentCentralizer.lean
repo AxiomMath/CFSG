@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryAut
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryPPD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -177,7 +179,7 @@ theorem eq_conj_of_fixes_rootGroup (hq : 2 < p ^ f)
     rw [Subgroup.map_equiv_normalizer_eq, hmapR]
   have hαB : ∀ g, α g • pinf J hJ = pinf J hJ ↔ g • pinf J hJ = pinf J hJ := by
     intro g
-    have := mem_map_iff α (Subgroup.normalizer
+    have := mem_map_equiv_iff α (Subgroup.normalizer
       (rootGroup J hJ : Set (ProjectiveSpecialUnitaryMatrixGroup J))) g
     rw [hN, hBN] at this
     exact this
@@ -305,7 +307,7 @@ theorem kFactUnitaryUnipotentCentralizer : KFactUnitaryUnipotentCentralizer := b
   obtain ⟨-, hf, hq, K, _, _, J, hJ, hK, hfix, ⟨e⟩⟩ :=
     UnitaryModel.exists_equiv_psu (UnitaryModel.statedClassicalModel hd h)
   obtain ⟨S, hS⟩ := UnitaryModel.exists_sylow_eq_rootGroup J hJ hK hfix hf
-  obtain ⟨e', he'⟩ := UnitaryModel.exists_equiv_map_eq e U S
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e U S
   have hU : (U : Subgroup L).map e'.toMonoidHom = rootGroup J hJ := he'.trans hS
   let αP : MulAut _ := (e'.symm.trans α).trans e'
   have hαP : ∀ r ∈ rootGroup J hJ, αP r = r := by

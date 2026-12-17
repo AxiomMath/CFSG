@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Orders.Symplectic
 public import CFSG.RankThree.PartTwo.KFacts.K71OddCharArith
 public import CFSG.Sporadic.Suz.Simple
 public import CFSG.Sporadic.ON
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -17,7 +18,7 @@ theorem card_eq_of_lieModel_psl_three {X : Type} [Group X] {n : ℕ}
     Nat.card X = (2 ^ n) ^ 3 * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1)) /
       Nat.gcd 3 (2 ^ n - 1) := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ :=
-    LieType.Steinberg.CentralExt.GriessNative.classical_of_lieModel hX (by decide)
+    Blueprint.LieModel.statedClassicalModel hX (by decide)
   rw [Nat.card_congr e.toEquiv, Timmesfeld.ClassicalOrders.card_statedProj_statedSL (by norm_num),
     hK, show Finset.Icc 2 3 = {2, 3} by rfl, Finset.prod_pair (by norm_num)]
 
@@ -59,20 +60,11 @@ theorem card_lt_of_lieModel_psl_three {X : Type} [Group X] {n : ℕ}
           _ < q ^ 2 * q ^ 3 := Nat.mul_lt_mul_of_pos_right h2 (by positivity)
     _ = 2 ^ (8 * n) := by rw [hq]; ring
 
-theorem two_ne_zero_of_odd_card {K : Type} [Field K] [Finite K] (hodd : Odd (Nat.card K)) :
-    (2 : K) ≠ 0 := by
-  intro h
-  have : Fintype K := Fintype.ofFinite K
-  have : CharP K 2 := CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero h
-  have h2 := FiniteField.even_card_of_char_two (ringChar.eq K 2)
-  rw [Nat.card_eq_fintype_card] at hodd
-  exact (Nat.not_even_iff_odd.mpr hodd) (Nat.even_iff.mpr h2)
-
 theorem card_statedProj_statedSp_two_mul_two {K : Type} [Field K] [Finite K]
     (hodd : Odd (Nat.card K)) :
     Nat.card (StatedProj (StatedSp 2 K)) * 2 =
       Nat.card K ^ 4 * ((Nat.card K ^ 2 - 1) * (Nat.card K ^ 4 - 1)) := by
-  rw [ClassicalInvolution.card_statedProj_statedSp_of_two_ne_zero (two_ne_zero_of_odd_card hodd)
+  rw [ClassicalInvolution.card_statedProj_statedSp_of_two_ne_zero (two_ne_zero_of_odd_card' hodd)
     (by norm_num), show Finset.Icc 1 2 = {1, 2} by rfl, Finset.prod_pair (by norm_num)]
   norm_num
 
@@ -150,7 +142,7 @@ theorem not_psp4_of_onan {X : Type} [Group X]
     ¬ ∃ (K : Type) (_ : Field K) (_ : Finite K), Odd (Nat.card K) ∧
       Nonempty (X ≃* StatedProj (StatedSp 2 K)) := by
   obtain ⟨f⟩ := h
-  refine not_psp4_of_card ((Nat.card_congr f.toEquiv).trans Sporadic.ON.card_ON)
+  refine not_psp4_of_card ((Nat.card_congr f.toEquiv).trans CFSG.Sporadic.ON.card_ON_eq)
     (by norm_num) fun q h3 h15 => ?_
   interval_cases q <;> norm_num
 

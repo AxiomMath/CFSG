@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldFourFixed
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearFlagData
 
 public section
 
@@ -39,21 +40,6 @@ theorem card_wSub : Nat.card (wSub k) = Nat.card k := by
     exact Multiplicative.toAdd.injective this
   rw [wSub, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]
   exact Nat.card_congr Multiplicative.toAdd
-
-theorem xMat_mem_unitriangular (a : k) : xMat a ∈ unitriangular 3 k := by
-  refine ⟨fun i j hij => ?_, fun i => ?_⟩
-  · fin_cases i <;> fin_cases j <;> simp_all [xMat, xM]
-  · fin_cases i <;> simp [xMat, xM]
-
-theorem yMat_mem_unitriangular (b : k) : yMat b ∈ unitriangular 3 k := by
-  refine ⟨fun i j hij => ?_, fun i => ?_⟩
-  · fin_cases i <;> fin_cases j <;> simp_all [yMat, yM]
-  · fin_cases i <;> simp [yMat, yM]
-
-theorem wMat_mem_unitriangular (c : k) : wMat c ∈ unitriangular 3 k := by
-  refine ⟨fun i j hij => ?_, fun i => ?_⟩
-  · fin_cases i <;> fin_cases j <;> simp_all [wMat, wM]
-  · fin_cases i <;> simp [wMat, wM]
 
 theorem xP_mem (a : k) : xP a ∈ projUnitriangular 3 k :=
   Subgroup.mem_map_of_mem _ (xMat_mem_unitriangular a)

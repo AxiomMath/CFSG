@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.F9Fourteen
 public import CFSG.Quasithin.Background.F9Sixteen
 public import CFSG.Quasithin.Background.F9Dual
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -31,14 +32,6 @@ theorem conjSub_conjClosure_eq {G : Type} [Group G] (a : G) (Z K : Subgroup G) :
       group
     rw [e]
     exact mem_conjClosure hk hz
-
-theorem isPGroup_of_isElemAbelian {G : Type} [Group G] {X : Subgroup G}
-    (hX : IsElemAbelian 2 X) : IsPGroup 2 X := CFSG.Open.IsElemAbelian.isPGroup hX
-
-theorem relIndex_ne_zero' {G : Type} [Group G] [Finite G] (H K : Subgroup G) :
-    H.relIndex K ≠ 0 := by
-  show (H.subgroupOf K).index ≠ 0
-  exact Subgroup.index_ne_zero_of_finite
 
 @[expose] def InducesTransvMod {G : Type} [Group G] (h : G) (X Y : Subgroup G) : Prop :=
   ¬ (∀ x ∈ X, h * x * h⁻¹ * x⁻¹ ∈ Y) ∧
@@ -132,7 +125,7 @@ theorem comm_comm_VH_Vγ {γ γ' : F8.Geom T L H} {g : ↥((L ⊔ T) ⊔ H)}
   intro x hx
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
-  exact isElemAbelian_comm hab hy (h1 hx).2
+  exact StandardType.a8nr_comm_of_mem hab hy (h1 hx).2
 
 omit hNS h13315 h1356two hH in
 theorem comm_comm_UH_Vγ {γ γ' : F8.Geom T L H} {g : ↥((L ⊔ T) ⊔ H)}
@@ -144,7 +137,7 @@ theorem comm_comm_UH_Vγ {γ γ' : F8.Geom T L H} {g : ↥((L ⊔ T) ⊔ H)}
   intro x hx
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
-  exact isElemAbelian_comm hab hy (h1 hx).2
+  exact StandardType.a8nr_comm_of_mem hab hy (h1 hx).2
 
 omit hF in
 theorem V_lt_UL (h13314 : Stmt13_3_14) :
@@ -429,8 +422,8 @@ theorem lemma13_8_11_two (h13314 : Stmt13_3_14)
   set U := F8.Uγ S.V3 H (g : G) with hUdef
   set W := F8.Uγ V H (g : G) with hWdef
   have hUW : U ≤ W := hF.Uγ_le_Vγ
-  have hU2 : IsPGroup 2 U := isPGroup_of_isElemAbelian hF.isElemAbelian_Uγ
-  have hW2 : IsPGroup 2 W := isPGroup_of_isElemAbelian hF.isElemAbelian_Vγ
+  have hU2 : IsPGroup 2 U := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.isElemAbelian_Uγ
+  have hW2 : IsPGroup 2 W := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.isElemAbelian_Vγ
   have hD : F8.Dγ S.V3 (fsuV1 T V) H (g : G) = U ⊓ Q := hF.Dγ_eq_inf_pCoreOf s
   have iU : (U ⊓ Q).relIndex U = 2 ^ mIdx U (U ⊓ Q) := HypF98.relIndex_eq_two_pow_mIdx hU2
   have iW : (W ⊓ Q).relIndex W = 2 ^ mIdx W (W ⊓ Q) := HypF98.relIndex_eq_two_pow_mIdx hW2
@@ -441,7 +434,7 @@ theorem lemma13_8_11_two (h13314 : Stmt13_3_14)
     rw [hD] at hne
     exact hne.ne (le_antisymm inf_le_left (le_inf le_rfl iU))
   have hmono : mIdx U (U ⊓ Q) ≤ mIdx W (W ⊓ Q) := by
-    have h1 := Subgroup.relIndex_le_of_le_right hUW (relIndex_ne_zero' Q W)
+    have h1 := Subgroup.relIndex_le_of_le_right hUW (Stroth.s1_relIndex_ne_zero Q W)
     rw [iU, iW] at h1
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h1
   have hmU1 : mIdx U (U ⊓ Q) = 1 := by omega
@@ -451,9 +444,9 @@ theorem lemma13_8_11_two (h13314 : Stmt13_3_14)
   have hVW : W ≤ U ⊔ Q := by
     set X := W ⊓ (U ⊔ Q) with hX
     have hUX : U ≤ X := le_inf hUW le_sup_left
-    have h1 := Subgroup.relIndex_le_of_le_right hUX (relIndex_ne_zero' Q X)
+    have h1 := Subgroup.relIndex_le_of_le_right hUX (Stroth.s1_relIndex_ne_zero Q X)
     have hXW : X ≤ W := inf_le_left
-    have h2 := Subgroup.relIndex_le_of_le_right hXW (relIndex_ne_zero' Q W)
+    have h2 := Subgroup.relIndex_le_of_le_right hXW (Stroth.s1_relIndex_ne_zero Q W)
     have hX2 : Q.relIndex X = 2 := by omega
     have hm := Subgroup.relIndex_mul_relIndex (Q ⊓ W) X W
       (le_inf inf_le_right (inf_le_left.trans le_sup_right)) inf_le_left

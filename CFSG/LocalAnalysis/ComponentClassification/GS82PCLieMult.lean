@@ -51,7 +51,7 @@ theorem even_center_lie_two_cases
       (t = .twistedE6 ∧ n = 0 ∧ f = 1) ∨ (t = .PSL ∧ n = 3 ∧ f = 2) := by
   obtain ⟨-, ⟨e⟩⟩ := Milestones.cl_lit_griess_schur_multipliers_all_native_models _ t n 2 f hm
   have hdvd := AGLEmbedding.card_center_dvd_card_griessHopfMultiplier hY.1 (MulEquiv.refl _)
-  rw [Nat.card_congr e.toEquiv, SectionRank.QTK.CoverB.card_generic_exceptional] at hdvd
+  rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional'] at hdvd
   have h2 : 2 ∣ Nat.card (center Y) := by
     obtain ⟨k, hk⟩ := (Sol78.center_isPGroup_two hO).exists_card_eq
     have hk0 : k ≠ 0 := by
@@ -69,7 +69,7 @@ theorem center_eq_bot_of_lieModel_PSU_three_three
     (hm : Blueprint.LieModel (J ⧸ center J) .PSU 3 3 1) : center J = ⊥ := by
   obtain ⟨-, ⟨e⟩⟩ := Milestones.cl_lit_griess_schur_multipliers_all_native_models _ .PSU 3 3 1 hm
   have hdvd := AGLEmbedding.card_center_dvd_card_griessHopfMultiplier hJ (MulEquiv.refl _)
-  rw [Nat.card_congr e.toEquiv, SectionRank.QTK.CoverB.card_generic_exceptional] at hdvd
+  rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional'] at hdvd
   have h1 : ((genericOrders .PSU 3 3 1).1 * (genericOrders .PSU 3 3 1).2) *
       ((exceptionalOrders .PSU 3 3 1).1 * (exceptionalOrders .PSU 3 3 1).2) = 1 := by
     simp [genericOrders, exceptionalOrders]

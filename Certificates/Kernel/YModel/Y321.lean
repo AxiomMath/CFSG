@@ -6,6 +6,7 @@ public import Certificates.Kernel.YChain.Chain
 public import CFSG.Certificates.Kernel.YModel.Y321.Data
 import Certificates.Kernel.YChain.Tables.YCh321
 import CFSG.Certificates.Kernel.YModel.Y321.Checks
+import CFSG.Certificates.Kernel.YModel.NetSem
 
 public section
 
@@ -24,7 +25,7 @@ theorem y321_lines : ∀ c < 7, letOK 6 56 (CFSG.KD.YM321P.F c) (CFSG.KD.YMY321.
       CFSG.KD.YMY321.ch10097let3, CFSG.KD.YMY321.ch10097let4, CFSG.KD.YMY321.ch10097let5,
       CFSG.KD.YMY321.ch10097let6]
   unfold CFSG.KD.YMY321.ch10097let at h
-  exact andB_eq_true h
+  exact CFSG.KS.Fi24FreeK.and_t h
 
 theorem y321_arrays_eq : y321Arrays = linesA (fun _ => 56) 32 (CFSG.KD.YM321P.F) 7 := by
   have h := decBind_perms CFSG.KD.YM321P.ok
@@ -79,7 +80,7 @@ theorem y321_chain : ModelNative.chainOK 56 y321Arrays y321Words y321Base = true
 theorem y321_le : Finite (YGroup 3 2 1) ∧ Nat.card (YGroup 3 2 1) ≤ 2903040 := by
   have := CertificateChecks.KernelYChain.y221.1
   have hm : ∀ w ∈ yRels 2 2 1, w.map (shiftAt 2) ∈ yRels 3 2 1 := by decide
-  have t := CertificateChecks.KernelYChain.YCh321.t1
+  have t := CFSG.KBRoute.YCh321.t1
   unfold CFSG.KBRoute.YCh321.T1.ok at t
   have h := CertificateChecks.KernelYChain.card_le_of_table (shiftAt 2) hm t (by decide +kernel) (by decide +kernel)
     (by decide) CFSG.KBRoute.YCh321.top

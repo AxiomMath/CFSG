@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.A78G0.Basic
 public import CFSG.CGT.PushingUpLit.A78.OppSL2
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -67,14 +69,14 @@ theorem ncard_conj_class (X H : Subgroup G) :
       (fun a b hab => (key a b).2 (QuotientGroup.leftRel_apply.1 hab))
   have hinj : Function.Injective f := by
     intro p q hpq
-    induction p using Quotient.inductionOn' with | _ a => ?_
-    induction q using Quotient.inductionOn' with | _ b => ?_
+    induction p using Quotient.inductionOn with | _ a => ?_
+    induction q using Quotient.inductionOn with | _ b => ?_
     exact Quotient.sound' (QuotientGroup.leftRel_apply.2 ((key a b).1 hpq))
   have hrange : Set.range f = {C | ∃ x ∈ X, C = cs H x} := by
     ext C
     constructor
     · rintro ⟨p, rfl⟩
-      induction p using Quotient.inductionOn' with | _ a => exact ⟨a, a.2, rfl⟩
+      induction p using Quotient.inductionOn with | _ a => exact ⟨a, a.2, rfl⟩
     · rintro ⟨x, hx, rfl⟩
       exact ⟨Quotient.mk'' ⟨x, hx⟩, rfl⟩
   rw [← hrange, ← Nat.card_coe_set_eq, Nat.card_range_of_injective hinj]
@@ -180,7 +182,7 @@ theorem conj_mem_V (hk : φ.ker = V.subgroupOf L) (hVL : V ≤ L) {x v : G} (hx 
 
 theorem L_le_normalizer_V (hk : φ.ker = V.subgroupOf L) (hVL : V ≤ L) :
     L ≤ Subgroup.normalizer (V : Set G) :=
-  le_normalizer_of_conj' fun _ hx _ hv => conj_mem_V φ hk hVL hx hv
+  le_normalizer_of_conj fun _ hx _ hv => conj_mem_V φ hk hVL hx hv
 
 theorem V_le_cs (hk : φ.ker = V.subgroupOf L) (hVL : V ≤ L) {J : Subgroup G} (hVJ : V ≤ J)
     {x : G} (hx : x ∈ L) : V ≤ cs J x := by

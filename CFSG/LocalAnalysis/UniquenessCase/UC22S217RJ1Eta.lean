@@ -15,6 +15,8 @@ import CFSG.Mathlib.Arithmetic.TwoPowSubOneSeven
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P21k
 import CFSG.LieType.SteinbergBRMulEquivCores
 import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -43,7 +45,7 @@ theorem uc22s217rj_mem_zpowers_of_commute {X : Type} [Group X] [Finite X] (hX : 
       exact Subgroup.card_subgroup_dvd_card _
     have hk2 : k < 2 := by
       by_contra h
-      exact uc22s217v_not_sq_dvd (by norm_num) (by norm_num)
+      exact not_sq_dvd_J1 (by norm_num) (by norm_num)
         ((pow_dvd_pow 7 (by omega)).trans hdvd)
     have hle : 7 ≤ 7 ^ k :=
       calc 7 = Nat.card (zpowers (f y)) := hcy.symm
@@ -53,7 +55,7 @@ theorem uc22s217rj_mem_zpowers_of_commute {X : Type} [Group X] [Finite X] (hX : 
     rw [hk, hcy]
     interval_cases k <;> simp_all
   have hmem : f x ∈ centralizer ((P : Subgroup CFSG.Open.walterJ1) : Set CFSG.Open.walterJ1) := by
-    rw [← hPeq, CFSG.Walter.J1Props.centralizer_zpowers_eq,
+    rw [← hPeq, centralizer_zpowers_om,
       Subgroup.mem_centralizer_singleton_iff]
     exact hxy.map f
   rw [CFSG.Walter.J1Props.centralizer_sylow_eq (Or.inl rfl) P, ← hPeq] at hmem
@@ -67,7 +69,7 @@ theorem uc22s217rj_eq_seven {M L : Subgroup G} (hL : L ∈ calC M) (hJ1 : IsJ1 (
     r = 7 := by
   obtain ⟨-, hsimple, hinn⟩ := kJ1_holds (Bar2 L) hJ1
   have := hsimple
-  have hZc : center (Bar2 L) = ⊥ := uc22p21k_center_eq_bot hL.2.2
+  have hZc : center (Bar2 L) = ⊥ := GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2
   have hinj : Function.Injective (MulAut.conj : Bar2 L →* MulAut (Bar2 L)) := by
     rw [injective_iff_map_eq_one]
     intro a ha
@@ -126,7 +128,7 @@ theorem uc22s217rj_n_eq_three (D : Data G) (Ch : Choice2011 G) (h5 : S21_5 D Ch)
     exact (uc22p21d_centralizesBar_of_mem_zpowers hcb hg).2 l hl
   have hspor : ∃ s : TauCeti.SporadicName, IsSpor (BarInf L) s := by
     have := (kJ1_holds _ hJ1).2.1
-    obtain ⟨f⟩ := uc22p21k_barInf_equiv_of_center_bot hL.2.2 (uc22p21k_center_eq_bot hL.2.2)
+    obtain ⟨f⟩ := uc22p21k_barInf_equiv_of_center_bot hL.2.2 (GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2)
     obtain ⟨e⟩ := hJ1
     exact ⟨.J1, ⟨f.trans e⟩⟩
   rcases (h6 hH c₀ L hL hspor).2 with h3 | h7

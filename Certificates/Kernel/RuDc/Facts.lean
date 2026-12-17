@@ -10,6 +10,13 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicRu
 import all CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicRu
 public import CFSG.Blueprint.NativeSporadic
 import all CFSG.Blueprint.NativeSporadic
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.Array
+import CFSG.Certificates.Kernel.LocalQTBaseSProved
+import Certificates.Kernel.LocalQT.Base.C4143
+import Certificates.Kernel.LocalQT.Base.C4143H
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.K1.SporadicRuInputs
 
 set_option maxRecDepth 100000
 
@@ -25,8 +32,6 @@ open CFSG.Open (pCoreOf)
 
 open CFSG.KD.RuDc (nodes L C D Om Ot Lm memOK gensInF inclL)
 
-theorem n_eq : ruData.n = 4060 := rfl
-
 theorem slp_get : ∀ (l : List (ℕ × ℕ)) (arr : Array (Array ℕ)) (i : ℕ), i < arr.size →
     (l.foldl slpStepA arr)[i]! = arr[i]!
   | [], _, _, _ => rfl
@@ -35,14 +40,6 @@ theorem slp_get : ∀ (l : List (ℕ × ℕ)) (arr : Array (Array ℕ)) (i : ℕ
     unfold slpStepA
     rw [getElem!_pos (arr.push _) i (by simp; omega), getElem!_pos arr i hi,
       Array.getElem_push_lt hi]
-
-theorem slp_size : ∀ (l : List (ℕ × ℕ)) (T : Array (Array ℕ)),
-    (l.foldl slpStepA T).size = T.size + l.length
-  | [], T => rfl
-  | p :: l, T => by
-    rw [List.foldl_cons, slp_size l, List.length_cons]
-    simp only [slpStepA, Array.size_push]
-    omega
 
 theorem slp0 : ruSLP[0]! = ruTa := by
   unfold ruSLP slpTabsA
@@ -58,15 +55,10 @@ theorem ruTaL_eq : ruTaL = ruTa := rfl
 
 theorem ruTbL_eq : ruTbL = ruTb := rfl
 
-theorem ruSLPL_eq : ruSLPL = ruSLP := by
-  have hp : ruProgL = ruProg := by decide
-  unfold ruSLPL ruSLP
-  rw [hp, ruTaL_eq, ruTbL_eq]
-
 theorem ru_sTabs : ruSTabsL = [ruSLP[163]!, ruSLP[172]!, ruSLP[185]!] := by
   have hq : ruQpL = ruQp := rfl
   unfold ruSTabsL
-  rw [ruSLPL_eq, hq]
+  rw [KD.E68S4215.ru_SLPL, hq]
   rfl
 
 theorem sTabs_len : ruSTabsL.length = 3 := by
@@ -74,30 +66,23 @@ theorem sTabs_len : ruSTabsL.length = 3 := by
 
 section Group
 
-theorem ru_facts : Facts ruData 3 := CFSG.Sporadic.Ru.ruFacts
-
 theorem ru_ta : (tab ruData.n (a ruData)).toArray = ruTaL := by
   have : tab ruData.n (a ruData) = ruTa.toList := by
-    rw [tab_eq_of_rep (n := ruData.n) _ (a ruData) (rep_a ru_facts.toBaseFacts)]
+    rw [tab_eq_of_rep (n := ruData.n) _ (a ruData) (rep_a CFSG.Sporadic.Ru.ruFacts.toBaseFacts)]
     simp [ruTa]
   rw [ruTaL_eq, this, Array.toArray_toList]
 
 theorem ru_tb : (tab ruData.n (b ruData)).toArray = ruTbL := by
   have : tab ruData.n (b ruData) = ruTb.toList := by
-    rw [tab_eq_of_rep (n := ruData.n) _ (b ruData) (rep_b ru_facts.toBaseFacts)]
+    rw [tab_eq_of_rep (n := ruData.n) _ (b ruData) (rep_b CFSG.Sporadic.Ru.ruFacts.toBaseFacts)]
     simp [ruTb]
   rw [ruTbL_eq, this, Array.toArray_toList]
-
-theorem ru_card : Nat.card (J ruData) = 2 ^ 14 * 8906625 := by
-  have hcard0 : Nat.card (J ruData) = 145926144000 :=
-    (Nat.card_congr (seedEquiv ru_facts.toBaseFacts).toEquiv).symm.trans CFSG.Sporadic.Ru.card_Ru
-  rw [hcard0]; norm_num
 
 theorem ru_cert' : BaseCertS ruData.n ruB
     (slpTabsA (tab ruData.n (a ruData)).toArray (tab ruData.n (b ruData)).toArray ruProg) ruQp
     154 187 191 189 193 ruEnum.1 ruEnum.2.1 ruEnum.2.2 14 := by
   rw [ru_ta, ru_tb, ruTaL_eq, ruTbL_eq]
-  exact ru_cert
+  exact KD.LQT.C4143.cert
 
 @[expose] noncomputable def ruSg : List (J ruData) :=
   ruQp.map fun p => (slpElts (a ruData) (b ruData) ruProg).getD p.1 1
@@ -108,8 +93,8 @@ theorem ruSg_def : ruSg = ruQp.map fun p => (slpElts (a ruData) (b ruData) ruPro
 
 theorem ru_sGens :
     genTabs ruData.n ruSg = ruSTabsL ∧ Nat.card (Subgroup.closure {x | x ∈ ruSg}) = 2 ^ 14 := by
-  have := sGens_of_baseCertS (n := ruData.n) ruB (base_lt ru_facts) (base_property ru_facts)
-    (a ruData) (b ruData) ruProg ru_valid ruQp 154 187 191 189 193 ruEnum.1 ruEnum.2.1 ruEnum.2.2
+  have := sGens_of_baseCertS (n := ruData.n) ruB (base_lt CFSG.Sporadic.Ru.ruFacts) (base_property CFSG.Sporadic.Ru.ruFacts)
+    (a ruData) (b ruData) ruProg KD.LQT.C4143.valid ruQp 154 187 191 189 193 ruEnum.1 ruEnum.2.1 ruEnum.2.2
     14 ru_cert'
   refine ⟨?_, this.2⟩
   rw [ruSg, this.1, ru_ta, ru_tb]
@@ -127,7 +112,7 @@ theorem elts_get : ∀ (l : List (ℕ × ℕ)) (arr : Array (J ruData)) (i : ℕ
   | p :: l, arr, i, hi => by
     rw [List.foldl_cons, elts_get l _ i (by simp [eltStep]; omega)]
     unfold eltStep
-    exact getD_push_lt arr _ 1 hi
+    exact getD_push_of_lt arr _ 1 hi
 
 theorem E0 : E 0 = a ruData := by
   unfold E slpElts
@@ -146,10 +131,10 @@ theorem tab_node {j : ℕ} (hj : j < ruProg.length + 2) :
     (by
       intro i hi
       have hi' : i < 2 := by simpa using hi
-      interval_cases i <;> simp) (by simpa using ru_valid)
+      interval_cases i <;> simp) (by simpa using KD.LQT.C4143.valid)
   have hs : j < (ruProg.foldl slpStepA
       #[(tab ruData.n (a ruData)).toArray, (tab ruData.n (b ruData)).toArray]).size := by
-    rw [slp_size]
+    rw [KC.LQT.BS.Pf.foldl_slpStepA_size]
     simpa [Nat.add_comm] using hj
   have e := hinv.2 j hs
   have e2 : ruProg.foldl slpStepA
@@ -169,7 +154,7 @@ variable (h : RuDcFacts)
 include h in
 theorem good_L {l : ℕ} (hl : l < 8) :
     Good ruData.n (tab ruData.n (E (nodes.getD l 0))).toArray (C.L l) := by
-  rw [tab_node (j := nodes.getD l 0) (by interval_cases l <;> decide), ← ruSLPL_eq]
+  rw [tab_node (j := nodes.getD l 0) (by interval_cases l <;> decide), ← KD.E68S4215.ru_SLPL]
   exact h.1.2.2.2 l hl
 
 include h in
@@ -194,9 +179,9 @@ theorem eq_inv_of_maps {x y : J ruData} {f g : ℕ → ℕ}
     (hx : Good ruData.n (tab ruData.n x).toArray f) (hy : Good ruData.n (tab ruData.n y).toArray g)
     (hfg : ∀ p < ruData.n, f (g p) = p) : x = y⁻¹ := by
   apply eq_inv_of_mul_eq_one_left
-  apply base_property ru_facts
+  apply base_property CFSG.Sporadic.Ru.ruFacts
   intro b hb
-  have hb' := base_lt ru_facts b hb
+  have hb' := base_lt CFSG.Sporadic.Ru.ruFacts b hb
   rw [act_mul _ _ hb', (act_of_good hy hb').1, (act_of_good hx (act_of_good hy hb').2).1]
   exact hfg b hb'
 
@@ -209,7 +194,7 @@ theorem hinvL : ∀ i < 3, ∀ p < ruData.n, L (Nat.add 5 i) (L (Nat.add 2 i) p)
   intro i hi p hp
   have h0 := h.1.2.1
   unfold CFSG.KD.RuDc.invOK at h0
-  exact beq_iff_eq.1 (all_range (all_range h0 i hi) p hp)
+  exact beq_iff_eq.1 (CFSG.all_range (CFSG.all_range h0 i hi) p hp)
 
 include h in
 theorem hS : ∀ x ∈ sl, x ∈ Subgroup.closure {x | x ∈ sl.take C.ng} := by
@@ -241,7 +226,7 @@ include h in
 theorem hsep : ∀ g : J ruData, (∀ p ∈ D.sep, act ruData.n g p = p) → g = 1 := by
   intro g hg
   rw [h.2.1] at hg
-  exact base_property ru_facts g hg
+  exact base_property CFSG.Sporadic.Ru.ruFacts g hg
 
 include h in
 theorem mw_get (j : ℕ) : D.mw.getD j [] = ruMw[j]! := by
@@ -355,7 +340,7 @@ theorem mwJ (j : ℕ) : CFSG.KD.RuDc.J.mw.getD j [] = ruMw[j]! := mw_get h j
 include h in
 theorem good_node {l : ℕ} (hl : l < 8) :
     Good ruData.n ruSLP[nodes.getD l 0]! (L l) := by
-  rw [← ruSLPL_eq]
+  rw [← KD.E68S4215.ru_SLPL]
   exact h.1.2.2.2 l hl
 
 include h in

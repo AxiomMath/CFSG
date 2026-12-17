@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveCoMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -37,7 +38,7 @@ theorem hOneTrivialMod_sup_of_swap {W₁ W₂ : Subgroup G} {u : G}
       _ = w₁⁻¹ * b⁻¹ := by rw [hcoc']; group
   have hzZ : w₂ * a ∈ W₁ ⊓ W₂ :=
     mem_inf.2 ⟨hz1 ▸ mul_mem (inv_mem hw₁) (inv_mem hbW), mul_mem hw₂ haW⟩
-  refine ⟨w₁⁻¹, mem_sup_left (inv_mem hw₁), w₂ * a, hzZ, ?_⟩
+  refine ⟨w₁⁻¹, Subgroup.mem_sup_left (inv_mem hw₁), w₂ * a, hzZ, ?_⟩
   have hcomm : w₂ * a = a * w₂ := hW₂c _ hw₂ _ haW
   calc w₁ * w₂ = w₁ * a⁻¹ * (a * w₂) := by group
     _ = w₁ * a⁻¹ * (w₂ * a) := by rw [hcomm]
@@ -172,7 +173,7 @@ theorem twentySeven_dvd_card_centralizer_of_central (hSL : SLThreeGraphFieldFixI
     (hB : ∀ x : X, φ ⟨u * x * u⁻¹, huX x x.2⟩ = B * graphFieldSL F (φ x) * B⁻¹) :
     27 ∣ Nat.card (centralizer ({u} : Set G)) := by
   have hH1 : HOneTrivialMod u (W₁ ⊔ W₂) (W₁ ⊓ W₂) :=
-    hOneTrivialMod_sup_of_swap (fun a ha b hb => mul_comm_of_mul_self_eq_one hW₂2 ha hb) hN
+    hOneTrivialMod_sup_of_swap (fun a ha b hb => comm_of_sq hW₂2 ha hb) hN
       h12 h21
   have hXZ' : ∀ x ∈ X, ∀ z ∈ W₁ ⊓ W₂, x * z = z * x := fun x hx z hz =>
     ((mem_centralizer_iff.1 (hXZ hx)) z hz).symm

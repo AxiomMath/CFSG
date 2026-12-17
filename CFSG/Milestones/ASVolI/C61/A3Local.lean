@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SingleA3.Dichotomy.
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Milestones.ASVolI.C61.PBasic245Single
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -28,7 +30,7 @@ theorem burnsideC56_a3Local (hcs : burnsideC56_CS G T M H S L) (h3 : IsAltType L
         le_iSup (fun s : S => L.map (MulAut.conj (s : G)).toMonoidHom) ⟨t, ht⟩
       rwa [hj] at h
     intro s hs
-    apply A3Gen.mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq'
     refine le_antisymm (h1 s hs) ?_
     intro x hx
     rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
@@ -38,10 +40,10 @@ theorem burnsideC56_a3Local (hcs : burnsideC56_CS G T M H S L) (h3 : IsAltType L
   have hHL : H ≤ normalizer (L : Set G) := hH ▸ sup_le Subgroup.le_normalizer hSL
   have hHU : H ≤ normalizer (blockU L : Set G) := by
     intro h hh
-    apply A3Gen.mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq'
     rw [← hQU]
     unfold blockQ
-    rw [← pCoreOf_map_equiv 2 (MulAut.conj h) L, A3Gen.map_conj_eq_of_mem_normalizer (hHL hh)]
+    rw [← pCoreOf_map_equiv 2 (MulAut.conj h) L, map_conj_eq_of_mem_normalizer' (hHL hh)]
   have hUL : blockU L ≤ L := hQU ▸ CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 L
   obtain ⟨hUS, hcardH, hHD, hDS, hUD, hSC, hcardS⟩ :=
     A3Gen.a3_generic hH hSH hSL hcs.sylow.2.1
@@ -70,7 +72,7 @@ theorem burnsideC56_a3Data (hcs : burnsideC56_CS G T M H S L) (hj : conjJoin S L
       S_norm_D := hSH.trans hl.H_normalizes_D
       L_norm_U := hLH.trans hl.H_normalizes_U
       D_comm_L := hl.D_comm_L
-      x_norm := normalizer_of_relIndex_two hSM h2 hx
+      x_norm := le_normalizer_of_relIndex_two hSM h2 hx
       x_sq := by rw [pow_two]; exact mul_self_mem_of_relIndex_two h2 hx hxS
       h244 := fun S₀ hS₀ hS₀S hSN hLN hxN => by
         have e := hcs.l244 S₀ hS₀ hS₀S (hH ▸ sup_le hLN hSN)

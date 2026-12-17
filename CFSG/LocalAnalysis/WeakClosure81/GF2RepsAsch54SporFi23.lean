@@ -3,12 +3,12 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54SporGen
 public import CFSG.Sporadic.Fi23.StarKernel
 public import CFSG.Sporadic.FischerOddCore.Fi23Aut
-public import Certificates.Certificate75340
 
 import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54SporOrder
 import CFSG.LocalAnalysis.WeakClosure81.W18ASNineCF
 import CFSG.Quasithin.Vol2.Ch8Sec2L829LN1
+import Certificates.Kernel.Fi23B0.Group
 
 public section
 
@@ -23,19 +23,14 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 namespace Asch54Fi23
 
-theorem b0_exists :
-    ∃ B : Subgroup CFSG.Sporadic.Fi23.J, slvl 0 ≤ B ∧ slvl 0 ≤ Subgroup.centralizer ({conjPt 2776} : Set CFSG.Sporadic.Fi23.J) ∧
-      Nat.card B = 318504960 ∧ ¬ B ≤ Subgroup.centralizer ({conjPt 2776} : Set CFSG.Sporadic.Fi23.J) :=
-  Certificates.certificate75340
-
 noncomputable def B0 :
     Subgroup CFSG.Sporadic.Fi23.J :=
-  Classical.choose b0_exists
+  Classical.choose CertificateChecks.KernelFi23B0.b0_exists
 
 theorem b0_spec :
     slvl 0 ≤ B0 ∧ slvl 0 ≤ Subgroup.centralizer ({conjPt 2776} : Set CFSG.Sporadic.Fi23.J) ∧
       Nat.card B0 = 318504960 ∧ ¬ B0 ≤ Subgroup.centralizer ({conjPt 2776} : Set CFSG.Sporadic.Fi23.J) :=
-  Classical.choose_spec b0_exists
+  Classical.choose_spec CertificateChecks.KernelFi23B0.b0_exists
 
 theorem card_B0 :
     Nat.card B0 = 318504960 :=

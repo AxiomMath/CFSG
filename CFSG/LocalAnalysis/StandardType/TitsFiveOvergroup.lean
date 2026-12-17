@@ -11,7 +11,6 @@ public import CFSG.LocalAnalysis.StandardType.SolvableOrSimpleDerived
 public import CFSG.LocalAnalysis.StandardType.SolvableOrSimpleDerivedSylow
 public import CFSG.LocalAnalysis.StandardType.GGKGroupFusionSeitzExcTits
 public import CFSG.Sporadic.Schreier.TitsCert
-public import Certificates.Certificate465004
 public import Certificates.Certificate45
 public import Certificates.Certificate46
 public import Certificates.Certificate47
@@ -47,7 +46,6 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
 import CFSG.RankThree.PartOne.CTP.SeitzExcModels
@@ -67,6 +65,8 @@ import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import Certificates.Kernel.TitsOver.Five.Glue
+import CFSG.Shared.Sporadic.Schreier.TitsCert_2
 
 public section
 
@@ -306,7 +306,7 @@ theorem ggSeitzExcTitsFiveInput_holds :
   obtain ⟨e⟩ := CFSG.Sporadic.Schreier.Tits.titsModelEquiv K 2 1
     (CFSG.RankThree.PartOne.CTP.reeTitsModel_tits ⟨hv, he⟩)
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have hc : titsFiveCheck () = true := Certificates.certificate465004
+  have hc : titsFiveCheck () = true := CertificateChecks.KernelTitsOver.Five.titsFive_check
   obtain ⟨hpair, -, -, -⟩ := titsFiveCheck_parts hc
   obtain ⟨hInv, hP, -, -, -, -, -, -⟩ := pairCheck_parts hpair
   have hS := sound_pairData hInv
@@ -325,3 +325,16 @@ theorem ggSeitzExcTitsFiveInput_holds :
     (fun A B _ _ f h => SolvableOrSimpleDerived.of_mulEquiv f h) hsol X hX1 h5
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC6.TitsCore
+open Subgroup
+open CFSG.StandardType.TitsFive
+open CFSG.StandardType.TitsOvergroup
+open CFSG.StandardType.TitsGenerators
+open CFSG.Sporadic.Schreier.Tits (titsD)
+
+public theorem pairG_eq : pairG pairData titsS = titsD := titsD_eq_closure_titsS.symm
+
+end CFSG.LocalAnalysis.UniquenessCase.UC6.TitsCore

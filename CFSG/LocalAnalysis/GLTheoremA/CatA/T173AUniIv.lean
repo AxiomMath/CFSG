@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173AUniIvDiag
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryScalarKernel
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -67,24 +68,6 @@ private theorem diagonal_mul_mul_apply {d : ℕ} {F : Type} [Field F]
   rw [h1, Matrix.mul_assoc, Matrix.diagonal_mul, Matrix.mul_diagonal]
   simp [Matrix.diag_apply, mul_assoc]
 
-private theorem isDiag_inv_of_isDiag {d : ℕ} {F : Type} [Field F] {a : GL (Fin d) F}
-    (ha : (a : Matrix (Fin d) (Fin d) F).IsDiag) :
-    (((a⁻¹ : GL (Fin d) F)) : Matrix (Fin d) (Fin d) F).IsDiag := by
-  have hAA : (a : Matrix (Fin d) (Fin d) F) *
-      (((a⁻¹ : GL (Fin d) F)) : Matrix (Fin d) (Fin d) F) = 1 := by
-    simp
-  intro i j hij
-  have h := congrFun (congrFun hAA i) j
-  rw [← ha.diagonal_diag, Matrix.diagonal_mul, Matrix.diag_apply, Matrix.one_apply,
-    ite_eq_right hij] at h
-  have haii : (a : Matrix (Fin d) (Fin d) F) i i ≠ 0 := by
-    intro h0
-    have hd := congrFun (congrFun hAA i) i
-    rw [← ha.diagonal_diag, Matrix.diagonal_mul, Matrix.diag_apply, Matrix.one_apply_eq,
-      h0, zero_mul] at hd
-    exact one_ne_zero hd.symm
-  exact (mul_eq_zero.mp h).resolve_left haii
-
 private theorem diag_conj_mem_uniBlockSet {n d : ℕ} {F : Type} [Field F] {I : Finset (Fin d)}
     {a : GL (Fin d) F} (haSU : a ∈ UniSU n d F)
     (ha : ∀ i j, i ≠ j → (a : Matrix (Fin d) (Fin d) F) i j = 0)
@@ -94,7 +77,7 @@ private theorem diag_conj_mem_uniBlockSet {n d : ℕ} {F : Type} [Field F] {I : 
   refine ⟨mul_mem (mul_mem haSU hg.1) (inv_mem haSU), ?_⟩
   have hdiag : (a : Matrix (Fin d) (Fin d) F).IsDiag := ha
   have hdiag' : (((a⁻¹ : GL (Fin d) F)) : Matrix (Fin d) (Fin d) F).IsDiag :=
-    isDiag_inv_of_isDiag hdiag
+    isDiag_units_inv_val hdiag
   have ha_ap : ∀ i, (a : Matrix (Fin d) (Fin d) F) i i *
       (((a⁻¹ : GL (Fin d) F)) : Matrix (Fin d) (Fin d) F) i i = 1 := by
     intro i

@@ -48,8 +48,8 @@ private theorem isMulCommutative_map_iff_of_injective {G H : Type*} [Group G] [G
   have hbij : Function.Bijective (f.subgroupMap D) :=
     ⟨fun _ _ h => hf (congrArg Subtype.val h), f.subgroupMap_surjective D⟩
   let e := MulEquiv.ofBijective (f.subgroupMap D) hbij
-  exact ⟨CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv e.symm,
-    CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv e⟩
+  exact ⟨LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv e.symm,
+    LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv e⟩
 
 private theorem le_centerIn_of_map_le_centerIn {G H : Type*} [Group G] [Group H]
     (f : G →* H) {D B : Subgroup G} (hBD : B ≤ D)
@@ -118,7 +118,7 @@ theorem nonempty_mulEquiv_W3_of_lieModel {S : Type} [Group S]
     Nonempty (↥(Q : Subgroup S) ≃* W3) := by
   obtain ⟨φ⟩ := CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.psp43_equiv_of_lieModel h
   have : Finite S := Nat.finite_of_card_ne_zero (by
-    rw [Nat.card_congr φ.toEquiv, card_PSp43]
+    rw [Nat.card_congr φ.toEquiv, Multipliers.U42.card_PSp43]
     norm_num)
   let Q' : Sylow 3 PSp43 := Sylow.mapSurjective (f := φ.toMonoidHom) φ.surjective Q
   obtain ⟨e⟩ := nonempty_mulEquiv_W3_of_sylow Q'
@@ -284,7 +284,7 @@ private theorem false_of_map_normalizer_le {G : Type} [Group G] [Finite G]
   have hDnc : ¬ IsMulCommutative ((D.subgroupOf K).map φ) := by
     intro h
     apply hnc
-    exact CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv
+    exact LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hDK)
       ((isMulCommutative_map_iff_of_injective φ hφinjD).mp h)
   have hmap' : (Subgroup.normalizer (D.subgroupOf K : Set ↥K)).map φ ≤
@@ -409,7 +409,7 @@ private theorem map_conj_le_thompsonSubgroup_transport {G : Type} [Group G]
       Subgroup.map_subgroupOf_eq_of_le hBK]
     exact hBxJ
   have h := Subgroup.map_mono (f := φ) hBxKJ
-  rw [hJQeq, CFSG.ClassicalInvolution.RouteD.map_map_conj φ ⟨x, hxK⟩
+  rw [hJQeq, map_map_conj_comm φ ⟨x, hxK⟩
     (B.subgroupOf K)] at h
   exact h
 
@@ -456,7 +456,7 @@ private theorem mem_sup_of_transport {G : Type} [Group G] [Finite G]
   have hDnc : ¬ IsMulCommutative ((D.subgroupOf K).map φ) := by
     intro h
     apply hnc
-    exact CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv
+    exact LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hDK)
       ((isMulCommutative_map_iff_of_injective φ hφinjD).mp h)
   have hB' : (B.subgroupOf K).map φ ≤

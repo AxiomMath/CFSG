@@ -1,29 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotSwapConjGenArith
+import CFSG.Mathlib.NumberTheory.Padics.PadicVal.Defs
 
 public section
 
 namespace CFSG.StandardType.E6ThreeModel
 
 open CFSG.SeitzReduction.E6Pilot
-
-private theorem padicValNat_list_prod {p : ℕ} [Fact p.Prime] (l : List ℕ)
-    (h : ∀ x ∈ l, x ≠ 0) :
-    padicValNat p l.prod = (l.map (padicValNat p)).sum := by
-  induction l with
-  | nil => simp [Nat.padicValNat_def]
-  | cons x xs ih =>
-      have hx : x ≠ 0 := h x (by simp)
-      have hxs : xs.prod ≠ 0 := by
-        apply List.prod_ne_zero
-        intro h0
-        exact h 0 (by simp [h0]) rfl
-      have hmul : padicValNat p (x * xs.prod) = padicValNat p x + padicValNat p xs.prod := by
-        simp only [Nat.padicValNat_def]
-        rw [Nat.multiplicity_mul (p := p) hx hxs]
-      rw [List.prod_cons, List.map_cons, List.sum_cons, hmul,
-        ih (fun y hy => h y (by simp [hy]))]
 
 theorem not_dvd_numTwistedE6 {q : ℕ} (hq : 2 ≤ q) (h3 : 3 ∣ q + 1) :
     ¬ ((q + 1) ^ 6 * 3 ^ 5 ∣ numTwistedE6 q) := by

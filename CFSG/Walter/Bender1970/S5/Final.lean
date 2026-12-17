@@ -33,7 +33,7 @@ theorem bender1970_5_4
     have hMs := bender1970_5_1 hG hs hM
     have hTM := hG.sylow_le_of_mem_benderM T hsT hM
     have hO : oddCoreOf M ≤ H := le_of_forall_centralizer_le_of_odd hV₀
-      (((hV₀O.trans hO2T).trans hTM).trans (le_normalizer_of_isNormalIn (oddCoreOf_isNormalIn' M)))
+      (((hV₀O.trans hO2T).trans hTM).trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (oddCoreOf_isNormalIn' M)))
       (odd_card_oddCoreOf M) fun v hv hv1 => hC v (hV₀O hv) hv1
     have hMH := le_of_oddCoreOf_le hMA (bender1970_4_3 hG hs hM) T hTM hO
       (by rw [componentLayerOf_eq_bot_of_isSolvable hMs]; exact bot_le) hTH

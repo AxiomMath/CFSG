@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HarCentre
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HarRLevel
+import Certificates.Kernel.SporSch.PairHS.HS2272Main
+import Certificates.Kernel.TwoHS.HarGlue
 
 public section
 
@@ -17,7 +19,7 @@ section Tables
 
 theorem hsRows_permOK : ∀ r ∈ hsRows, permOK 3850 r.rep = true := by
   intro r hr
-  exact (hs_rows_facts r hr).1
+  exact (CertificateChecks.KernelSporSch.HS72.rows_all r hr).1
 
 end Tables
 
@@ -29,24 +31,24 @@ variable
 
 theorem CoverModel.z1E_eq : M.z1E = wordVal M.uE [3, 3, 3, 3] := by
   apply M.ρ_inj
-  exact rep_unique M.rep_z1E (M.rep_tU _ (by decide))
+  exact TwoFi22.DS81.RouteP.Model.rep_unique M.rep_z1E (M.rep_tU _ (by decide))
 
 theorem CoverModel.y2E_eq : M.y2E = wordVal M.uE [1, 2, 1, 2, 3] := by
   apply M.ρ_inj
-  exact rep_unique M.rep_y2E (M.rep_tU _ (by decide))
+  exact TwoFi22.DS81.RouteP.Model.rep_unique M.rep_y2E (M.rep_tU _ (by decide))
 
 theorem harLiftOK_parts :
     conjOK 3850 hsSift (harConj 0) (hsCentTbl 5) (tUX [3, 3, 3, 3]) = true ∧
     conjOK 3850 hsSift (harConj 1) (hsCentTbl 12) (tUX [1, 2, 1, 2, 3]) = true ∧
     tblEq 11200 (compT 11200 (tU [1, 2, 1, 2, 3]) (tU [1, 2, 1, 2, 3])) harC0 = true := by
-  have hl := harLiftOK_true
+  have hl := KD.TwoHS.harLiftOK_true
   simp only [harLiftOK, Bool.and_eq_true] at hl
   exact ⟨hl.1.1.1.2, hl.1.1.2, hl.1.2⟩
 
 theorem CoverModel.y2E_sq : M.y2E * M.y2E = M.tE := by
   apply M.ρ_inj
   rw [map_mul]
-  exact (tblEq_iff_eq (Rep.compT M.rep_y2E M.rep_y2E) M.rep_tE).1 harLiftOK_parts.2.2
+  exact (KS.Tbl.tblEq_iff_eq (Rep.compT M.rep_y2E M.rep_y2E) M.rep_tE).1 harLiftOK_parts.2.2
 
 theorem CoverMaps.eq_or_eq_mul_tE (M : CoverMaps E) (hZ : Nat.card (center E) = 2) {a b : E}
     (h : M.π a = M.π b) : b = a ∨ b = a * M.tE := by
@@ -126,7 +128,7 @@ theorem CoverModel.exists_conj_of_involution (hZ : Nat.card (center E) = 2) {u :
     have hz1 : Rep 3850 (tUX [3, 3, 3, 3]) (M.π M.z1E : Equiv.Perm (Fin 3850)) := by
       rw [M.z1E_eq]
       exact M.rep_tUX _ (by decide)
-    obtain ⟨e, he⟩ := M.toCoverMaps.exists_conj_mul_tE hZ hcP hg (rep_unique hz1 hc) hrg
+    obtain ⟨e, he⟩ := M.toCoverMaps.exists_conj_mul_tE hZ hcP hg (TwoFi22.DS81.RouteP.Model.rep_unique hz1 hc) hrg
     refine ⟨e⁻¹, ?_⟩
     rcases he with h | h
     · left
@@ -151,7 +153,7 @@ theorem CoverModel.exists_conj_of_involution (hZ : Nat.card (center E) = 2) {u :
     have hy2 : Rep 3850 (tUX [1, 2, 1, 2, 3]) (M.π M.y2E : Equiv.Perm (Fin 3850)) := by
       rw [M.y2E_eq]
       exact M.rep_tUX _ (by decide)
-    obtain ⟨e, he⟩ := M.toCoverMaps.exists_conj_mul_tE hZ hcP hg (rep_unique hy2 hc) hrg
+    obtain ⟨e, he⟩ := M.toCoverMaps.exists_conj_mul_tE hZ hcP hg (TwoFi22.DS81.RouteP.Model.rep_unique hy2 hc) hrg
     have hsqe : (e * M.y2E * e⁻¹) * (e * M.y2E * e⁻¹) = M.tE := by
       calc (e * M.y2E * e⁻¹) * (e * M.y2E * e⁻¹) = e * (M.y2E * M.y2E) * e⁻¹ := by group
         _ = e * M.tE * e⁻¹ := by rw [M.y2E_sq]

@@ -3,6 +3,8 @@ module
 public import CFSG.FeitThompson.Representations.TypeIPBridgeParity
 public import CFSG.FeitThompson.Representations.CyclicTIOddAxesSignedExpansion
 public import CFSG.FeitThompson.Representations.TypeIINonfrobeniusCrossedColumnData
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.FeitThompson.Representations.DadeMapRestrictsInductionTI
 
 public section
 
@@ -130,7 +132,7 @@ theorem saturation_of_odd_axes
   have hIrr : ∀ k : κ, ζ k ∈ Irr ↥L := fun k =>
     hIrrFam (by rw [hallIndFamily_eq_calLFam]; exact k.2)
   have hidxH : (hallCore ↥L).index = hallCoreIndex L := index_hallCore_eq L
-  have hcardH : Nat.card ↥(hallCore ↥L) = Nat.card ↥(hallCoreIn L) := natCard_hallCore_eq L
+  have hcardH : Nat.card ↥(hallCore ↥L) = Nat.card ↥(hallCoreIn L) := TypeIISupport.natCard_hallCore_eq_natCard_hallCoreIn L
   have hζ1 : ζ k₀ 1 = ((hallCore ↥L).index : ℂ) := by rw [hζk₀, hφ1, hidxH]
   have hfin := finite_calLFam L
   have hκfin : Finite κ := hfin.to_subtype
@@ -290,10 +292,6 @@ theorem memClassFun_comp {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {f : Y
   simp only [SemiconjBy] at hu ⊢
   simpa using congrArg e hu
 
-theorem mulComm_of_isCyclic {H : Type*} [Group H] (h : IsCyclic H) (a b : H) : a * b = b * a := by
-  let := h.commGroup
-  exact mul_comm a b
-
 theorem classFunTop {H : Type*} [Group H] (h : IsCyclic H) : classFun H = ⊤ := by
   refine eq_top_iff.2 fun f _ => ?_
   rw [mem_classFun]
@@ -303,13 +301,6 @@ theorem classFunTop {H : Type*} [Group H] (h : IsCyclic H) : classFun H = ⊤ :=
   have hxy' : x = y := by
     have h2 := hu; rw [mulComm_of_isCyclic h] at h2; exact mul_right_cancel h2
   rw [hxy']
-
-theorem isClassFun_of_mem {H : Type*} [Group H] {f : H → ℂ} (h : f ∈ classFun H) :
-    IsClassFun f := by
-  rw [isClassFun_iff]
-  intro x g
-  exact (mem_classFun.1 h _ _
-    ⟨⟨x, x⁻¹, mul_inv_cancel x, inv_mul_cancel x⟩, by simp [SemiconjBy, mul_assoc]⟩).symm
 
 theorem cfInner_comp {X Y : Type*} [Group X] [Group Y] [Fintype X] [Fintype Y]
     (e : X ≃* Y) (f g : Y → ℂ) : cfInner (f ∘ e) (g ∘ e) = cfInner f g := by
@@ -377,12 +368,6 @@ theorem omegaR_wR {A B : Subgroup G} (ω : (↥(A ⊔ B) → ℂ) →ₗ[ℂ] (G
     (w : I → J → (↥(A ⊔ B) → ℂ)) (j : J) (i : I) :
     omegaR ω (wR w j i) = ω (w i j) := rfl
 
-omit [Fintype G] in
-theorem cyclicTIset_comm (A B : Subgroup G) : cyclicTIset B A = cyclicTIset A B := by
-  ext z
-  rw [mem_cyclicTIset, mem_cyclicTIset, sup_comm]
-  tauto
-
 theorem isOmegaMap_omegaR {A B : Subgroup G} {ω : (↥(A ⊔ B) → ℂ) →ₗ[ℂ] (G → ℂ)}
     (hω : IsOmegaMap A B ω) : IsOmegaMap B A (omegaR ω) := by
   classical
@@ -442,7 +427,7 @@ theorem isSigmaMap_sigmaT (h2 : W₂ ≤ T) (h1 : W₁ ≤ T) (hcyc : IsCyclic �
       (W₂.subgroupOf T) (W₁.subgroupOf T) τ) :
     IsSigmaMap T W₂ W₁ (sigmaT h2 h1 hcyc τ) := by
   classical
-  refine ⟨fun f => isClassFun_of_mem (τ _).2, ?_, ?_, ?_, ?_⟩
+  refine ⟨fun f => isClassFun_of_mem_classFun (τ _).2, ?_, ?_, ?_, ?_⟩
   · intro f g
     rw [cfInnerFin_eq_cfInner, cfInnerFin_eq_cfInner, sigmaT_apply, sigmaT_apply, hτ.inner_eq]
     exact cfInner_comp (supEq h2 h1) f g

@@ -138,11 +138,11 @@ theorem pspNbhdDouble_involutions {Ω : Set (Subgroup G)} {M : Subgroup G} {a : 
       QuotientGroup.mk' (classicalInvolutionOddCore ↥(nbrLayer Ω M a)) y = 1 := by
     rw [← map_mul, hy2, map_one]
   rcases hk k with rfl | rfl
-  · rw [hkR, Q3Y.eq_top_of_mem_fund_sl23 hi hR, ← MonoidHom.range_eq_map] at hyim
+  · rw [hkR, Q3W.eq_top_of_mem_fund_sl23 hi hR, ← MonoidHom.range_eq_map] at hyim
     rcases hui _ hyim hsq with h | h
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
-  · rw [hkR, Q3Y.eq_top_of_mem_fund_sl23 hj hR, ← MonoidHom.range_eq_map] at hyim
+  · rw [hkR, Q3W.eq_top_of_mem_fund_sl23 hj hR, ← MonoidHom.range_eq_map] at hyim
     rcases huj _ hyim hsq with h | h
     · exact Or.inl h
     · exact Or.inr (Or.inr h)

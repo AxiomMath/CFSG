@@ -6,6 +6,7 @@ public import CFSG.Quasithin.H13.NQCatLieCartanSp4
 public import CFSG.Quasithin.H13.NQCatLieCartanG2
 public import CFSG.Quasithin.H13.NQCatLieCartanD4
 public import CFSG.Quasithin.H13.NQCatLieCartanF4
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,13 +23,13 @@ theorem torusConcl_of_isLieChar2Big
   · exact torusConcl_rank1 hk (Or.inl h)
   ·
     obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := h
-    have : CharP F 2 := LieMult.charP_two_of_card hF
+    have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     exact (TorusConcl.of_mulEquiv (e.trans (Setup.X7a.statedSLEquivProjectiveSL 3 F))
       L3.torusConcl_l3).mono False.elim
   · exact torusConcl_rank1 hk (Or.inr (Or.inl h))
   ·
     obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := id h
-    have : CharP K 2 := LieMult.charP_two_of_card hK
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have hK4 : 4 ≤ Nat.card K := by
       rw [hK]
       calc 4 = 2 ^ 2 := by norm_num

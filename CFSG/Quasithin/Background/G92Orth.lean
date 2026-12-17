@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.G11Defs
 public import CFSG.Quasithin.EmptyFaithful.SzN31CntLinA
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
 
 public section
 
@@ -137,14 +140,6 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
 open CFSG.Quasithin.SzN31 CFSG.Quasithin.SzN31.CntLin
 
-private theorem cube_apply {x : GLV V} (hx : x ^ 3 = 1) (v : V) : x (x (x v)) = v := by
-  have h := congrArg (fun f : GLV V => f v) hx
-  simpa [pow_succ] using h
-
-private theorem inv_apply_cube {x : GLV V} (hx : x ^ 3 = 1) (v : V) : x⁻¹ v = x (x v) := by
-  calc x⁻¹ v = x⁻¹ (x (x (x v))) := by rw [cube_apply hx]
-    _ = x (x v) := inv_apply_apply x _
-
 private theorem comm_apply {f g : GLV V} (h : f * g = g * f) (v : V) : f (g v) = g (f v) := by
   have := congrArg (fun k : GLV V => k v) h
   simpa only [mul_apply_eq_comp] using this
@@ -156,16 +151,16 @@ private theorem sq_apply {x : GLV V} (hx : x ^ 3 = 1) {U : Submodule (ZMod 2) V}
   have hxxu : x (x u) ∈ U := hU _ hxu
   have hs : x (x u) + x u + u ∈ U := U.add_mem (U.add_mem hxxu hxu) hu
   have hfix : x (x (x u) + x u + u) = x (x u) + x u + u := by
-    rw [map_add, map_add, cube_apply hx]
+    rw [map_add, map_add, SmD6Heis.apply_cube hx]
     abel
   have h0 := hfp _ hs hfix
   have h2 : x (x u) + (x u + u) = 0 := by rw [← add_assoc]; exact h0
-  exact (eq_neg_of_add_eq_zero_left h2).trans (zmod2_neg _)
+  exact (eq_neg_of_add_eq_zero_left h2).trans (neg_V _)
 
 private theorem dih_apply {x a : GLV V} (hx : x ^ 3 = 1) (hax : a * x * a⁻¹ = x⁻¹)
     {U : Submodule (ZMod 2) V} (hxU : ∀ u ∈ U, x u ∈ U) (haU : ∀ u ∈ U, a u ∈ U)
     (hfp : ∀ u ∈ U, x u = u → u = 0) {u : V} (hu : u ∈ U) : a (x u) = x (a u) + a u := by
-  rw [dihedral_apply_x hax, inv_apply_cube hx]
+  rw [dihedral_apply_x hax, Canon.F4Tensor.inv_apply_of_cube hx]
   exact sq_apply hx hxU hfp (haU u hu)
 
 private theorem exists_vec [Finite V] (x₁ a₁ x₂ a₂ : GLV V) (U : Submodule (ZMod 2) V)
@@ -372,11 +367,11 @@ private theorem closure_preserves (x₁ a₁ x₂ a₂ : GLV V) (U : Submodule (
   · intro g hgS u hu
     refine ⟨hU g hgS u hu, ?_⟩
     rcases hgS with rfl | rfl | rfl | rfl
-    · rw [inv_apply_cube hx₁]
+    · rw [Canon.F4Tensor.inv_apply_of_cube hx₁]
       exact hU _ h1 _ (hU _ h1 u hu)
     · rw [inv_eq_of_mul_eq_one_right ha₁]
       exact hU _ h2 u hu
-    · rw [inv_apply_cube hx₂]
+    · rw [Canon.F4Tensor.inv_apply_of_cube hx₂]
       exact hU _ h3 _ (hU _ h3 u hu)
     · rw [inv_eq_of_mul_eq_one_right ha₂]
       exact hU _ h4 u hu

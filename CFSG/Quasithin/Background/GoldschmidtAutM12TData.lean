@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.GoldschmidtAutM12Core
 public import CFSG.Quasithin.Recognition.M12AmalAutJFacts
 public import CFSG.Quasithin.Recognition.M12AmalAutFeit
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -24,7 +25,7 @@ theorem powIdx_lt {i : ℕ} (hi : i < 128) (m : ℕ) : powIdx i m < 128 := by
 
 theorem telG_pow' {i : ℕ} (hi : i < 128) (m : ℕ) : telG i ^ m = telG (powIdx i m) := by
   induction m with
-  | zero => rw [pow_zero]; exact telG_zero_idx.symm
+  | zero => rw [pow_zero]; exact CFSG.Quasithin.M12AmalAut.tel_zero.symm
   | succ m ih => rw [pow_succ, ih, telG_mul (powIdx_lt hi m) hi]; rfl
 
 theorem tel_exp8 : ∀ i < 128, powIdx i 8 = 0 := by decide +kernel
@@ -34,7 +35,7 @@ theorem exp_autT (x : ↥autData.T) : x ^ 8 = 1 := by
   apply Subtype.ext
   show (x : AutG) ^ 8 = 1
   rw [hx, telG_pow' hi, tel_exp8 i hi]
-  exact telG_zero_idx
+  exact CFSG.Quasithin.M12AmalAut.tel_zero
 
 theorem isElemAbelian_map_subtype (B : Subgroup ↥autData.T)
     (hB : CFSG.Assembly.IsElemAbelian 2 B) :

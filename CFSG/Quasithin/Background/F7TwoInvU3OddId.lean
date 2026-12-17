@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherInvolutionEigen
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherSemilinearInvolution
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryTransitivity
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public section
 
@@ -12,10 +13,6 @@ open Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.LinearGroups
 
 variable {p f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData p f K}
-
-theorem finrank_hypIndex_one : Module.finrank K (HypIndex 1 1 → K) = 3 := by
-  rw [Module.finrank_fintype_fun_eq_card]
-  simp
 
 theorem exists_hyperbolic_pair_of_plane (h : UnitaryFieldData p f K)
     {W : Submodule K (HypIndex 1 1 → K)} (hW : Module.finrank K W = 2)
@@ -50,7 +47,7 @@ theorem exists_stable_pair_of_sq (hp2 : p ≠ 2) {A : GL (HypIndex 1 1) K}
   classical
   set AM : Matrix (HypIndex 1 1) (HypIndex 1 1) K := (A : Matrix (HypIndex 1 1) (HypIndex 1 1) K)
     with hAM
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨l, hl0, hl2⟩ := exists_sq_eq_of_norm_eq_one h hp2 hcN
   let T0 : Module.End K (HypIndex 1 1 → K) := Matrix.toLin' AM
   have hT0 : ∀ v, T0 v = AM *ᵥ v := fun v => rfl
@@ -59,11 +56,13 @@ theorem exists_stable_pair_of_sq (hp2 : p ≠ 2) {A : GL (HypIndex 1 1) K}
     rw [mul_apply_eq_comp, hT0, hT0, mulVec_mulVec, hAA, LinearMap.smul_apply,
       one_apply_eq_self, hl2, Matrix.smul_mulVec, one_mulVec]
   have hTT := invSMulOp_mul_self hl0 hAAend
-  have hcompl := isCompl_ker_sub_one_ker_add_one h2 hTT
+  have hcompl := isCompl_ker_sq_one h2 hTT
   have hns' : ∀ c' : K, T0 ≠ c' • 1 := by
     intro c' hc'
     refine hns c' (Matrix.toLin'.injective ?_)
-    rw [map_smul, Matrix.toLin'_one]
+    rw [map_smul, Matrix.toLin'_apply' (1 : Matrix (HypIndex 1 1) (HypIndex 1 1) K),
+      Matrix.mulVecLin_one]
+
     exact hc'
   obtain ⟨hnep, hnem⟩ := eigen_ne_bot h2 hl0 hAAend hns'
   have hiso : ∀ v w, hypForm h 1 1 (AM *ᵥ v) (AM *ᵥ w) = hypForm h 1 1 v w :=

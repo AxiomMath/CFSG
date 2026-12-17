@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeCensus
 public import CFSG.Quasithin.EmptyFaithful.S152XA5
 public import CFSG.RankThree.PartOne.N143.Inspect613Even
 import CFSG.LocalAnalysis.SectionRank.TwoGenerators
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -31,12 +34,6 @@ theorem three_le_pRank_psu_two {K : Type} [Field K] [Finite K] {n : ℕ} (hK : N
     (by simp [Fin.ext_iff]) fun j => torusDiag_mem_SU hq (prod_torusVec ζ j _)
       (by rw [torusVec_pow, hζq, torusVec_one])
 
-theorem two_le_pRank_of_gens {G : Type*} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
-    {x y : G} (hx : x ^ p = 1) (hy : y ^ p = 1) (hxy : Commute x y)
-    (hx1 : x ≠ 1) (hy1 : ∀ n : ℕ, x ^ n ≠ y) :
-    2 ≤ Open.pRank p (⊤ : Subgroup G) :=
-  CFSG.SectionRank.two_le_pRank_top_of_commute hx hy hxy hx1 hy1
-
 theorem two_le_pRank_statedProj {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
     [Finite K] {H : Subgroup (GL ι K)} {p : ℕ} [hp : Fact p.Prime] {x y : GL ι K}
     (hxH : x ∈ H) (hyH : y ∈ H) (hx : x ^ p = 1) (hy : y ^ p = 1) (hxy : Commute x y)
@@ -57,7 +54,7 @@ theorem two_le_pRank_statedProj {ι : Type} [Fintype ι] [DecidableEq ι] {K : T
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
       Subgroup.mem_subgroupOf] at h
     simpa using h
-  refine two_le_pRank_of_gens (hpow x hxH hx) (hpow y hyH hy) (hcomm _ _ _ _ hxy) (fun h => hx1 ?_)
+  refine SectionRank.two_le_pRank_top_of_commute (hpow x hxH hx) (hpow y hyH hy) (hcomm _ _ _ _ hxy) (fun h => hx1 ?_)
     (fun n h => ?_)
   · have := hmem _ _ (h.trans (map_one π).symm)
     simpa using this
@@ -96,7 +93,7 @@ theorem a5_overgroup_false {Y : Type} [Group Y] [Finite Y] (e : Y ≃* alternati
     (hperf : ∀ U : Subgroup Y, U ≤ J → ⁅U, U⁆ = U → Nat.Coprime 3 (Nat.card U)) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hY : Nat.card Y = 60 := by rw [Nat.card_congr e.toEquiv]; exact card_A5G
-  obtain ⟨T', rfl⟩ := exists_sylow_of_isSylowTwoOf_top hT
+  obtain ⟨T', rfl⟩ := Quasithin.wj_sylow_of_top hT
   have hTcard : Nat.card (T' : Subgroup Y) = 4 := by
     rw [Sylow.card_eq_multiplicity, hY]
     have h := factorization_sixty
@@ -157,7 +154,7 @@ theorem two_le_pRank_of_classicalIndexTwo {Y : Type} [Group Y] [Finite Y]
   cases d1 with
   | A r q =>
     simp only [IsClassicalOrG2IndexTwo] at hd
-    obtain ⟨hp, hqe⟩ := primePower_card_two' hd
+    obtain ⟨hp, hqe⟩ := primePower_card_two hd
     have hr4 : 4 ≤ r := by
       by_contra hlt
       have h123 : r = 1 ∨ r = 2 ∨ r = 3 := by
@@ -168,13 +165,13 @@ theorem two_le_pRank_of_classicalIndexTwo {Y : Type} [Group Y] [Finite Y]
         omega
       · exact hdup (Or.inr (Or.inl ⟨rfl, hd⟩))
       · exact hdup (Or.inr (Or.inr ⟨rfl, hd⟩))
-    have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
     obtain ⟨-, K, _, _, -, ⟨e'⟩⟩ := h
     rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv Nat.prime_three.one_lt e']
     exact psl_two_le_pRank_three (by omega)
   | twistedA r q =>
     simp only [IsClassicalOrG2IndexTwo] at hd
-    obtain ⟨hp, hqe⟩ := primePower_card_two' hd
+    obtain ⟨hp, hqe⟩ := primePower_card_two hd
     have hr3 : 3 ≤ r := by
       have h2 := hrange.1
       by_contra hlt
@@ -189,7 +186,7 @@ theorem two_le_pRank_of_classicalIndexTwo {Y : Type} [Group Y] [Finite Y]
       (three_le_pRank_psu_two (K := K) (n := r + 1) (by rw [hK]; norm_num) (by omega))
   | B r q =>
     simp only [IsClassicalOrG2IndexTwo] at hd
-    obtain ⟨hp, hqe⟩ := primePower_card_two' hd
+    obtain ⟨hp, hqe⟩ := primePower_card_two hd
     have hr3 : 3 ≤ r := by
       have h2 := hrange.1
       have h3 : r ≠ 2 := fun h => hrange.2 ⟨h, hd⟩

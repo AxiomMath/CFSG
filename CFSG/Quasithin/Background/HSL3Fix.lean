@@ -1,6 +1,12 @@
 module
 
 public import CFSG.Quasithin.Background.HSL3One
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,29 +18,6 @@ namespace SL3One
 
 open CFSG.Open CFSG.Assembly.LowTwoRank SL3Pair
 open scoped Matrix
-
-theorem eq_of_card_four {α : Type*} [Finite α] (hα : Nat.card α = 4) {a b c d : α}
-    (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d)
-    (x : α) : x = a ∨ x = b ∨ x = c ∨ x = d := by
-  by_contra h
-  push Not at h
-  obtain ⟨hxa, hxb, hxc, hxd⟩ := h
-  have hba := hab.symm
-  have hca := hac.symm
-  have hda := had.symm
-  have hcb := hbc.symm
-  have hdb := hbd.symm
-  have hdc := hcd.symm
-  have hax := hxa.symm
-  have hbx := hxb.symm
-  have hcx := hxc.symm
-  have hdx := hxd.symm
-  have hinj : Function.Injective (![a, b, c, d, x] : Fin 5 → α) := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all
-  have := Nat.card_le_card_of_injective _ hinj
-  rw [hα, Nat.card_eq_fintype_card, Fintype.card_fin] at this
-  omega
 
 section Defs
 
@@ -80,16 +63,6 @@ end Defs
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem eq_zero_or_eq_one_of_card (hK : Nat.card K = 2) (κ : K) : κ = 0 ∨ κ = 1 := by
-  by_contra hc
-  push Not at hc
-  have hinj : Function.Injective (![0, 1, κ] : Fin 3 → K) := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [eq_comm, zero_ne_one]
-  have := Nat.card_le_card_of_injective _ hinj
-  rw [hK, Nat.card_eq_fintype_card, Fintype.card_fin] at this
-  omega
-
 theorem exists_dot_eq_one (hK : Nat.card K = 2) {f : Fin 3 → K} (hf : f ≠ 0) :
     ∃ u : Fin 3 → K, f ⬝ᵥ u = 1 := by
   obtain ⟨i, hi⟩ : ∃ i, f i ≠ 0 := by
@@ -98,22 +71,13 @@ theorem exists_dot_eq_one (hK : Nat.card K = 2) {f : Fin 3 → K} (hf : f ≠ 0)
     exact hf (funext h)
   refine ⟨Pi.single i 1, ?_⟩
   rw [dotProduct_single, mul_one]
-  exact (eq_zero_or_eq_one_of_card hK (f i)).resolve_left hi
+  exact (eq_zero_or_one_of_card_two hK (f i)).resolve_left hi
 
 
 variable [CharP K 2]
 
-omit [Finite K] in
-theorem trv_mul_self {u ψ : Fin 3 → K} (h : ψ ⬝ᵥ u = 0) :
-    (1 + Matrix.vecMulVec u ψ) * (1 + Matrix.vecMulVec u ψ) = (1 : Matrix (Fin 3) (Fin 3) K) := by
-  refine Matrix.ext_iff_mulVec.mpr fun v => ?_
-  have key : ψ ⬝ᵥ (v + (ψ ⬝ᵥ v) • u) = ψ ⬝ᵥ v := by
-    rw [dotProduct_add, dotProduct_smul, h, smul_zero, add_zero]
-  rw [← Matrix.mulVec_mulVec, one_add_vecMulVec_mulVec, one_add_vecMulVec_mulVec, key,
-    Matrix.one_mulVec, add_assoc, ← add_smul, CharTwo.add_self_eq_zero, zero_smul, add_zero]
-
 @[expose] noncomputable def trvGL {u ψ : Fin 3 → K} (h : ψ ⬝ᵥ u = 0) : GL (Fin 3) K :=
-  ⟨1 + Matrix.vecMulVec u ψ, 1 + Matrix.vecMulVec u ψ, trv_mul_self h, trv_mul_self h⟩
+  ⟨1 + Matrix.vecMulVec u ψ, 1 + Matrix.vecMulVec u ψ, Vol2.Ch11.SecB.K8.trvMat_mul_self h, Vol2.Ch11.SecB.K8.trvMat_mul_self h⟩
 
 omit [Finite K] in
 theorem coe_trvGL {u ψ : Fin 3 → K} (h : ψ ⬝ᵥ u = 0) :
@@ -126,8 +90,8 @@ theorem coe_trvGL_inv {u ψ : Fin 3 → K} (h : ψ ⬝ᵥ u = 0) :
 omit [Finite K] in
 theorem trvGL_mem {u ψ : Fin 3 → K} (h : ψ ⬝ᵥ u = 0) : trvGL h ∈ StatedSL 3 K := by
   rw [mem_statedSL_iff]
-  apply eq_one_of_mul_self_eq_one
-  rw [← Matrix.det_mul, coe_trvGL, trv_mul_self h, Matrix.det_one]
+  apply RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one
+  rw [← Matrix.det_mul, coe_trvGL, Vol2.Ch11.SecB.K8.trvMat_mul_self h, Matrix.det_one]
 
 omit [Finite K] in
 theorem coe_dualGL_trvGL {u ψ : Fin 3 → K} (h : ψ ⬝ᵥ u = 0) :
@@ -194,7 +158,7 @@ theorem comm_wSub (hK : Nat.card K = 2) {E : Subgroup (MulAut (PairMod K))} {c :
   obtain ⟨φ, hφ, rfl⟩ := hE x hx
   rw [mem_wSub] at hw
   rw [pairHom_trvGL_apply, hw, zero_smul, add_zero]
-  rcases eq_zero_or_eq_one_of_card hK (φ ⬝ᵥ Multiplicative.toAdd w.1) with h0 | h1
+  rcases eq_zero_or_one_of_card_two hK (φ ⬝ᵥ Multiplicative.toAdd w.1) with h0 | h1
   · left
     rw [h0, zero_smul, add_zero]
     refine Prod.ext ?_ ?_ <;> apply Multiplicative.toAdd.injective <;>
@@ -245,7 +209,7 @@ theorem eq_V₁_of_inv (hK : Nat.card K = 2) {c : Fin 3 → K} (hc : c ≠ 0)
   have hlin : LinearIndependent K ![c, v] := by
     rw [LinearIndependent.pair_iff' hc]
     intro a ha
-    rcases eq_zero_or_eq_one_of_card hK a with h | h
+    rcases eq_zero_or_one_of_card_two hK a with h | h
     · rw [h, zero_smul] at ha
       exact hv0 ha.symm
     · rw [h, one_smul] at ha
@@ -273,7 +237,7 @@ theorem eq_V₁_of_inv (hK : Nat.card K = 2) {c : Fin 3 → K} (hc : c ≠ 0)
       y = (Multiplicative.ofAdd w, Multiplicative.ofAdd 0) :=
     ⟨Multiplicative.toAdd y.1, Prod.ext rfl hy2⟩
   subst hye
-  rcases eq_zero_or_eq_one_of_card hK ((c ⨯₃ v) ⬝ᵥ w) with h0 | h1
+  rcases eq_zero_or_one_of_card_two hK ((c ⨯₃ v) ⬝ᵥ w) with h0 | h1
   · have h3 := hJ1 (u₀ + w) (by rw [dotProduct_add, hu₀, h0, add_zero])
     have h4 := J.mul_mem h3 (J.inv_mem (hJ1 u₀ hu₀))
     rw [ofAdd_pair_mul_inv, add_sub_cancel_left, sub_self] at h4
@@ -345,7 +309,7 @@ theorem eq_ySub_of_inv (hK : Nat.card K = 2) {c : Fin 3 → K} (hc : c ≠ 0)
   have hval : ∀ {a b : Fin 3 → K} {ha : c ⬝ᵥ a = 0} {hb : c ⬝ᵥ b = 0}, a ≠ b →
       (⟨a, ha⟩ : {k : Fin 3 → K // c ⬝ᵥ k = 0}) ≠ ⟨b, hb⟩ := fun hab h =>
     hab (congrArg Subtype.val h)
-  rcases eq_of_card_four hcard (a := ⟨0, dotProduct_zero c⟩) (b := ⟨f, hxc⟩)
+  rcases eq_or_eq_or_eq_or_eq_of_card_four hcard (a := ⟨0, dotProduct_zero c⟩) (b := ⟨f, hxc⟩)
       (c := ⟨c ⨯₃ u, hgc⟩) (d := ⟨f + c ⨯₃ u, hfgc⟩) (hval hf0.symm) (hval hg0.symm)
       (hval hfg0.symm) (hval hgf.symm) (hval hfgf.symm) (hval hfgg.symm) ⟨k, hyc⟩ with
     h | h | h | h <;> obtain rfl := Subtype.mk.inj h

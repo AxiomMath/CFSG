@@ -10,6 +10,8 @@ import CFSG.LocalAnalysis.StandardType.GGTablePThreeUniCubeNe
 import CFSG.LocalAnalysis.StandardType.GGTablePThreeUniCubeEigen
 import CFSG.LocalAnalysis.StandardType.GGTablePThreeUniCubeCQ
 import CFSG.RankThree.PartTwo.Sec21.Hering214KEig
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -20,36 +22,6 @@ open CFSG CFSG.Assembly
 section Helpers
 
 open Matrix CFSG.LocalAnalysis.ComponentInitial
-
-private lemma uniCubeBlock_cube_root_pow_three {K : Type} [Field K] {ω : K}
-    (hω : ω ^ 2 + ω + 1 = 0) : ω ^ 3 = 1 := by
-  have h : (ω - 1) * (ω ^ 2 + ω + 1) = ω ^ 3 - 1 := by ring
-  rw [hω, mul_zero] at h
-  exact sub_eq_zero.mp h.symm
-
-private lemma uniCubeBlock_cube_root_eq_one_or_sq {K : Type} [Field K] {ω : K}
-    (hω : ω ^ 2 + ω + 1 = 0) :
-    ∀ μ : K, μ ^ 3 = 1 → μ = 1 ∨ μ = ω ∨ μ = ω ^ 2 := by
-  have hω3 : ω ^ 3 = 1 := uniCubeBlock_cube_root_pow_three hω
-  have hsum : ω + ω ^ 2 = -1 := by
-    calc ω + ω ^ 2 = (ω ^ 2 + ω + 1) - 1 := by ring
-      _ = -1 := by rw [hω, zero_sub]
-  have hprod : ω * ω ^ 2 = 1 := by
-    rw [show ω * ω ^ 2 = ω ^ 3 by ring, hω3]
-  intro μ hμ
-  have hfac : (μ - 1) * (μ ^ 2 + μ + 1) = 0 := by
-    calc (μ - 1) * (μ ^ 2 + μ + 1) = μ ^ 3 - 1 := by ring
-      _ = 0 := by rw [hμ]; ring
-  rcases mul_eq_zero.mp hfac with h1 | hq
-  · left; exact sub_eq_zero.mp h1
-  · right
-    have hquad : (μ - ω) * (μ - ω ^ 2) = 0 := by
-      calc (μ - ω) * (μ - ω ^ 2) = μ ^ 2 - (ω + ω ^ 2) * μ + ω * ω ^ 2 := by ring
-        _ = μ ^ 2 + μ + 1 := by rw [hsum, hprod]; ring
-        _ = 0 := hq
-    rcases mul_eq_zero.mp hquad with h | h
-    · exact Or.inl (sub_eq_zero.mp h)
-    · exact Or.inr (sub_eq_zero.mp h)
 
 private lemma uniCubeBlock_one_ne_omega_sq {K : Type} [Field K] [CharP K 2] {ω : K}
     (hω : ω ^ 2 + ω + 1 = 0) (_hω1 : ω ≠ 1) : (1 : K) ≠ ω ^ 2 := by
@@ -105,17 +77,12 @@ private theorem uniCubeBlock_isHermIsometry_of_mem_largeEvenSU {K : Type} [Field
   rw [CFSG.LinearGroups.stdHermForm_apply, CFSG.LinearGroups.stdHermForm_apply] at h1
   simpa only [UnitaryFieldData.bar_apply] using h1
 
-private lemma uniCubeBlock_add_pow_two_pow {K : Type} [Field K] [CharP K 2] (f : ℕ) (a b : K) :
-    (a + b) ^ (2 ^ f) = a ^ (2 ^ f) + b ^ (2 ^ f) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact add_pow_char_pow a b 2 f
-
 private lemma uniCubeBlock_sum_pow_add {K : Type} [Field K] [CharP K 2] {N : ℕ} (f : ℕ)
     (a b w : Fin N → K) :
     (∑ i, (a i + b i) ^ (2 ^ f) * w i) =
       (∑ i, a i ^ (2 ^ f) * w i) + ∑ i, b i ^ (2 ^ f) * w i := by
   rw [← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl fun i _ => by rw [uniCubeBlock_add_pow_two_pow f, add_mul]
+  exact Finset.sum_congr rfl fun i _ => by rw [add_pow_two_pow f, add_mul]
 
 private lemma uniCubeBlock_sum_mul_add {K : Type} [Field K] {N : ℕ} (q : ℕ) (v a b : Fin N → K) :
     (∑ i, v i ^ q * (a i + b i)) =
@@ -200,12 +167,6 @@ private lemma uniCubeBlock_mulVec_mem_cubeEigen_of_fixed {K : Type} [Field K] [F
   exact hx
 
 
-private lemma uniCubeBlock_three_ne_zero {K : Type} [Field K] [CharP K 2] : (3 : K) ≠ 0 := by
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have h3 : (3 : K) = (2 : K) + 1 := by norm_num
-  rw [h3, h2, zero_add]
-  exact one_ne_zero
-
 private noncomputable def uniCubeBlock_ePoly {K : Type} [Field K] (μ : K) : Polynomial K :=
   (Polynomial.X ^ 2 + Polynomial.C μ * Polynomial.X + Polynomial.C (μ ^ 2)) *
     Polynomial.C ((3 : K) * μ ^ 2)⁻¹
@@ -222,7 +183,7 @@ private lemma uniCubeBlock_ePoly_eval_self {K : Type} [Field K] [CharP K 2] {μ 
     Polynomial.eval_X, Polynomial.eval_C]
   have hμ0 : μ ≠ 0 := by rintro rfl; norm_num at hμ3
   have hμ2 : μ ^ 2 ≠ 0 := pow_ne_zero 2 hμ0
-  have h3 : (3 : K) ≠ 0 := uniCubeBlock_three_ne_zero
+  have h3 : (3 : K) ≠ 0 := three_ne_zero_char_two
   have h3μ2 : (3 : K) * μ ^ 2 ≠ 0 := mul_ne_zero h3 hμ2
   have hsum : μ ^ 2 + μ * μ + μ ^ 2 = (3 : K) * μ ^ 2 := by ring
   rw [hsum, mul_inv_cancel₀ h3μ2]
@@ -365,7 +326,7 @@ private theorem uniCubeBlock_center_ne_bot {K : Type} [Field K] [Finite K] [Char
   set zEnd' : Module.End K (Fin N → K) := Polynomial.aeval M (uniCubeBlock_fPoly' μ ω) with hzEnd'
   have hVW : cubeEigen d μ ⊔ W = ⊤ := by rw [hW]; exact hV
   have hdisjW : Disjoint (cubeEigen d μ) W := by rw [hW]; exact hdisj
-  have hω3 : ω ^ 3 = 1 := uniCubeBlock_cube_root_pow_three hω
+  have hω3 : ω ^ 3 = 1 := omega_cube hω
   obtain ⟨horth1W', horth2W'⟩ :=
     uniCubeBlock_orth_sup (f := f) horth hμ3 ha3 hb3 haμ hbμ
   have horth1W : ∀ x ∈ cubeEigen d μ, ∀ y ∈ W, ∑ i, x i ^ (2 ^ f) * y i = 0 :=
@@ -503,11 +464,11 @@ private theorem uniCubeBlock_center_ne_bot {K : Type} [Field K] [Finite K] [Char
       exact LinearMap.det_id
     rw [h1, h2, mul_one]
   have hdetGL : (zGL : Matrix (Fin N) (Fin N) K).det = 1 := by
-    rw [← LinearMap.det_toLin']
+    rw [← Matrix.det_mulVecLin, ← Matrix.toLin'_apply']
     have hto : Matrix.toLin' (zGL : Matrix (Fin N) (Fin N) K) = zEnd := by
       apply LinearMap.ext
       intro v
-      rw [Matrix.toLin'_apply, hzv v]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hzv v]
     rw [hto, hdet]
   have hzSU : zGL ∈ LargeEvenSUGroup (Fin N) K (2 ^ f) := by
     show zGL ∈ CFSG.ClassicalGroups.UnitaryFlag.unitarySU 2 f K N
@@ -653,7 +614,7 @@ theorem uniR_cube_block {K : Type} [Field K] [Finite K] [CharP K 2] {q N : ℕ} 
     rw [hsq]
     exact dvd_mul_of_dvd_left hq3 _
   obtain ⟨ω, hω, hω1⟩ := CFSG.RankThree.PartTwo.Sec21.Hering214.exists_primitive_cube_root h3dvd
-  have hω3 : ω ^ 3 = 1 := uniCubeBlock_cube_root_pow_three hω
+  have hω3 : ω ^ 3 = 1 := omega_cube hω
   have hω23 : (ω ^ 2) ^ 3 = 1 := by
     rw [← pow_mul, mul_comm, pow_mul, hω3, one_pow]
   have h1ω : (1 : K) ≠ ω := fun hh => hω1 hh.symm
@@ -668,7 +629,7 @@ theorem uniR_cube_block {K : Type} [Field K] [Finite K] [CharP K 2] {q N : ℕ} 
   have hNle : 4 ≤ 2 ^ f → N ≤ Module.finrank K (cubeEigen d μ) + 2 := by
     intro hq4
     have hdim := (uni_cube_eigen hK hq3 hd hd3).2 ω hω
-    rcases uniCubeBlock_cube_root_eq_one_or_sq hω μ hμ3 with hμ1 | hμω | hμω2
+    rcases cube_root_eq_of_sq_add_eq_zero hω μ hμ3 with hμ1 | hμω | hμω2
     · rw [hμ1]
       have ha : Module.finrank K (cubeEigen d ω) ≤ 1 := hother hq4 ω hω3 (by rw [hμ1]; exact hω1)
       have hb : Module.finrank K (cubeEigen d (ω ^ 2)) ≤ 1 :=
@@ -733,7 +694,7 @@ theorem uniR_cube_block {K : Type} [Field K] [Finite K] [CharP K 2] {q N : ℕ} 
   have hWall : cubeEigen d 1 ⊔ cubeEigen d ω ⊔ cubeEigen d (ω ^ 2) = ⊤ :=
     uniCubeBlock_sup_eigen_eq_top hK hq3 hd hd3 hω hω1
   have horth := (uni_cube_eigen hK hq3 hd hd3).1
-  rcases uniCubeBlock_cube_root_eq_one_or_sq hω μ hμ3 with hμ1 | hμω | hμω2
+  rcases cube_root_eq_of_sq_add_eq_zero hω μ hμ3 with hμ1 | hμω | hμω2
   · rw [hμ1] at hμ3 hk3 hJ
     refine uniCubeBlock_center_ne_bot (a := ω) (b := ω ^ 2) h hN hd hd3 hq3 hμ3 hk3 hJ hω hω1
       hω3 hω23 hω1 h1ω2.symm ?_ ?_ horth

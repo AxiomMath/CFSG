@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf3OddStand
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf8Cls
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -138,7 +139,7 @@ theorem e189_lift_a_F (hΛ : HypOmegaGen Λ) (hN : Odd (Nat.card N)) {K : Subgro
   have hw2 : (x₀ * u * x₀⁻¹) * (x₀ * u * x₀⁻¹) = 1 := by
     calc (x₀ * u * x₀⁻¹) * (x₀ * u * x₀⁻¹) = x₀ * (u * u) * x₀⁻¹ := by group
       _ = 1 := by rw [hu2']; group
-  have hzt2 : (z * t) * (z * t) = 1 := mul_involution_of_commute hz.sq ht2 hzt
+  have hzt2 : (z * t) * (z * t) = 1 := mul_self_of_commute hz.sq ht2 hzt
   have hmkw : mk (z * t) = mk (x₀ * u * x₀⁻¹) := by
     rw [map_mul, map_mul, map_mul, map_inv, hmku, hx₀, ← hux]
   obtain ⟨m', hm', hmw⟩ := exists_conj_eq_of_map_eq hN hzt2 hw2 hmkw

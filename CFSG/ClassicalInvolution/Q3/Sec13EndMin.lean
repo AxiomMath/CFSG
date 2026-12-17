@@ -45,7 +45,6 @@ public import CFSG.ClassicalInvolution.Q3.TL4Conn26Nbr
 public import CFSG.ClassicalInvolution.Q3.TL4Conn274M
 public import CFSG.ClassicalInvolution.Q3.TL4D4NCCor
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7
-public import CFSG.Foundations
 public import CFSG.Goldschmidt.Steps.G310Core2
 public import CFSG.Goldschmidt.Steps.G37Core
 public import CFSG.Goldschmidt75.TheoremB
@@ -56,11 +55,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddi
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingThreeOne
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakClosure
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Timmesfeld.Moufang.Three
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -105,7 +103,7 @@ theorem map_mem_USet_quotZ (hD : ThmDHypO r Ω) (hZK : ∀ K ∈ Ω, Z ⊓ K = �
     Subgroup.map_mono hUL, isCyclic_of_surjective _ (MonoidHom.subgroupMap_surjective πz U), ?_⟩
   have hUZ : Z ⊓ U = ⊥ := eq_bot_iff.mpr ((inf_le_inf_left _ hUL).trans (hZK L hL).le)
   have h1 := Subgroup.relIndex_mul_card (U.map πz) (L.map πz)
-  rw [inf_eq_left.mpr (Subgroup.map_mono hUL), card_map_mk_eq hUZ, card_map_mk_eq (hZK L hL)]
+  rw [inf_eq_left.mpr (Subgroup.map_mono hUL), card_map_eq_of_inf_eq_bot hUZ, card_map_eq_of_inf_eq_bot (hZK L hL)]
     at h1
   have h3 := Subgroup.relIndex_mul_card U L
   rw [inf_eq_left.mpr hUL, hidx] at h3
@@ -145,8 +143,8 @@ theorem exists_lift_USet_quotZ (hD : ThmDHypO r Ω) (hZc : Z ≤ Subgroup.center
     have hUZ : Z ⊓ Subgroup.zpowers u = ⊥ :=
       eq_bot_iff.mpr ((inf_le_inf_left _ hUL).trans (hZK L hL).le)
     have h1 := Subgroup.relIndex_mul_card V R'
-    rw [inf_eq_left.mpr hVR', hidx, ← hR'eq, card_map_mk_eq (hZK L₂ hL₂), hD.card L₂ hL₂,
-      ← hmap, card_map_mk_eq hUZ] at h1
+    rw [inf_eq_left.mpr hVR', hidx, ← hR'eq, card_map_eq_of_inf_eq_bot (hZK L₂ hL₂), hD.card L₂ hL₂,
+      ← hmap, card_map_eq_of_inf_eq_bot hUZ] at h1
     have h3 := Subgroup.relIndex_mul_card (Subgroup.zpowers u) L
     rw [inf_eq_left.mpr hUL, hD.card L hL] at h3
     exact Nat.eq_of_mul_eq_mul_right Nat.card_pos (h3.trans h1.symm)
@@ -559,25 +557,6 @@ theorem dComp_subset_of_mem {Ω : Set (Subgroup G)} {K : Subgroup G} (hK : K ∈
   | refl => exact hK
   | tail _ hbc _ => exact hbc.1
 
-omit [Finite G] in
-theorem le_sigmaNorm_of_mem_dComp {Ω : Set (Subgroup G)} (hΩ : ConjInvariant Ω)
-    {K M : Subgroup G} (hK : K ∈ Ω) (hM : M ∈ dComp Ω K) : M ≤ sigmaNorm Ω K := by
-  intro m hm N
-  have hMm : ∀ {n : G}, n ∈ M → conjSub n M = M := fun hn =>
-    mem_normalizer_iff_conjSub_eq.mp (Subgroup.le_normalizer hn)
-  have hKM : ∀ {N : Subgroup G}, N ∈ dComp Ω M ↔ N ∈ dComp Ω K := fun {N} =>
-    ⟨fun hN => Relation.ReflTransGen.trans hM hN,
-      fun hN => Relation.ReflTransGen.trans (reflTransGen_dAdj_symm hK hM) hN⟩
-  constructor
-  · intro hN
-    have h1 := Thompson.mem_dComp_conjSub hΩ (hKM.mpr hN) m
-    rw [hMm hm] at h1
-    exact hKM.mp h1
-  · intro hN
-    have h1 := Thompson.mem_dComp_conjSub hΩ (hKM.mpr hN) m⁻¹
-    rw [conjSub_inv_conjSub, hMm (M.inv_mem hm)] at h1
-    exact hKM.mp h1
-
 namespace StarHyp
 
 variable {Ω : Set (Subgroup G)} (h : StarHyp Ω)
@@ -586,12 +565,12 @@ include h
 omit [Finite G] in
 theorem conjSub_mem_dComp {K : Subgroup G} (hK : K ∈ Ω) {L : Subgroup G} (hL : L ∈ dComp Ω K)
     {x : G} (hx : x ∈ pSpan (dComp Ω K)) : conjSub x L ∈ dComp Ω K :=
-  ((pSpan_le fun _ hM => le_sigmaNorm_of_mem_dComp h.thmD.hyp.conjInvariant hK hM) hx L).mp hL
+  ((pSpan_le fun _ hM => T7A.le_sigmaNorm_of_mem_dComp h.thmD.hyp.conjInvariant hK hM) hx L).mp hL
 
 theorem card_pSpan_dComp_lt (hdisc : ¬ Disconnected.DConnected Ω) {K : Subgroup G}
     (hK : K ∈ Ω) : Nat.card ↥(pSpan (dComp Ω K)) < Nat.card G := by
   have hle : pSpan (dComp Ω K) ≤ sigmaNorm Ω K :=
-    pSpan_le fun _ hM => le_sigmaNorm_of_mem_dComp h.thmD.hyp.conjInvariant hK hM
+    pSpan_le fun _ hM => T7A.le_sigmaNorm_of_mem_dComp h.thmD.hyp.conjInvariant hK hM
   have hne : sigmaNorm Ω K ≠ ⊤ := by
     intro htop
     have hall : ∀ J ∈ Ω, J ∈ dComp Ω K := by

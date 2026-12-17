@@ -1,23 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankTable
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeUC.S15
-
-theorem nt1_neg_one_ne_one {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) : (-1 : ZMod p) ≠ 1 := by
-  intro h1
-  apply hp2
-  have h2 : (2 : ZMod p) = 0 := one_add_one_eq_two.symm.trans (neg_eq_iff_add_eq_zero.mp h1)
-  have h4 : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h2
-  exact (Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_two).mp
-    ((CharP.cast_eq_zero_iff (ZMod p) p 2).mp h4)
-
-theorem nt1_pow_eq_one_of_dvd {M : Type*} [Monoid M] {x : M} {d n : ℕ} (hd : x ^ d = 1)
-    (h : d ∣ n) : x ^ n = 1 := by
-  obtain ⟨c, rfl⟩ := h
-  rw [pow_mul, hd, one_pow]
 
 theorem nt1_pow_eq_neg_one {p n : ℕ} [Fact p.Prime] (h : p ∣ 2 ^ n + 1) :
     (2 : ZMod p) ^ n = -1 := by
@@ -41,7 +30,7 @@ theorem nt1_odd_contra {p n a : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hneg : (2 :
   have hdodd : Odd (Nat.gcd a (2 * n)) := Odd.of_dvd_nat ha (Nat.gcd_dvd_left a (2 * n))
   have hdn : Nat.gcd a (2 * n) ∣ n :=
     Nat.Coprime.dvd_of_dvd_mul_left (Odd.coprime_two_right hdodd) (Nat.gcd_dvd_right a (2 * n))
-  have h1 : (2 : ZMod p) ^ n = 1 := nt1_pow_eq_one_of_dvd hg hdn
+  have h1 : (2 : ZMod p) ^ n = 1 := pow_eq_one_of_dvd_pow_eq_one_p hg hdn
   exact nt1_neg_one_ne_one hp2 (hneg.symm.trans h1)
 
 theorem nt1_even_contra {p n m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hn : Even n) (hm : Odd m)
@@ -56,7 +45,7 @@ theorem nt1_even_contra {p n m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hn : Even 
   have h2g : 2 * Nat.gcd m n ∣ n :=
     Nat.Coprime.mul_dvd_of_dvd_of_dvd (Nat.Coprime.symm (Odd.coprime_two_right hgodd))
       (even_iff_two_dvd.mp hn) (Nat.gcd_dvd_right m n)
-  have h1 : (2 : ZMod p) ^ n = 1 := nt1_pow_eq_one_of_dvd hg h2g
+  have h1 : (2 : ZMod p) ^ n = 1 := pow_eq_one_of_dvd_pow_eq_one_p hg h2g
   exact nt1_neg_one_ne_one hp2 (hneg.symm.trans h1)
 
 theorem not_dvd_of_even_odd {n m p : ℕ} (hn : Even n) (hm : Odd m) (hp : p.Prime) (hp2 : p ≠ 2)

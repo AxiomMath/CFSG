@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.KernelTrivialBridge
 public import CFSG.GroupTheory.AbelianNormalCoprimeComplementLifting
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -135,7 +136,7 @@ theorem exists_perfect_lift {p : ℕ} (hπ : Function.Surjective π) (hC : π.ke
     intro n₁ h₁ n₂ h₂
     obtain ⟨d₁, hd₁, z₁, hz₁, rfl⟩ := hND n₁ h₁
     obtain ⟨d₂, hd₂, z₂, hz₂, rfl⟩ := hND n₂ h₂
-    rw [CFSG.SectionRank.commutatorElement_mul_mem_center _ _ (hC hz₁) (hC hz₂)]
+    rw [comm_mul_central _ _ (hC hz₁) (hC hz₂)]
     exact Subgroup.commutator_mem_commutator hd₁ hd₂
   have hDperf : Group.IsPerfect D := by
     rw [Group.isPerfect_def]

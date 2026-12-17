@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatB.HU42SE27CU6Nine
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Shared
 import all CFSG.Fischer.F4
 public import CFSG.RankThree.Classical.SteinbergBTUnitarySubfield
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -21,9 +22,6 @@ open CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
 open CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 open scoped BigOperators commutatorElement
-
-private theorem f4_cube_eq_one {x : F4} (hx : x ≠ 0) : x ^ 3 = 1 := by
-  simpa using pow_three_of_units (Units.mk0 x hx)
 
 private theorem f4_mul_three_eq_one {x y z : F4} (hx : x ^ 3 = 1) (hy : y ^ 3 = 1)
     (hz : z ^ 3 = 1) (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) : x * y * z = 1 := by
@@ -56,7 +54,7 @@ private theorem transpGL_apply (i j : Fin 6) (a b : Fin 6) :
     ((transpGL i j : GL (Fin 6) F4) : Matrix (Fin 6) (Fin 6) F4) a b =
       if Equiv.swap i j a = b then 1 else 0 := by
   rw [transpGL_val]
-  exact CFSG.RankThree.Classical.permMatrix_apply' (Equiv.swap i j) a b
+  exact permMatrix_apply (Equiv.swap i j) a b
 
 private theorem transpGL_mem_SU (i j : Fin 6) (hij : i ≠ j) :
     (transpGL i j : GL (Fin 6) F4) ∈ StatedSU 6 (2 ^ 1) F4 := by
@@ -426,7 +424,7 @@ theorem pat4Inv_holds : Pat4Inv := by
       rwa [← hD]
     intro k
     exact Finset.prod_ne_zero_iff.mp hprod k (Finset.mem_univ k)
-  have hdcube : ∀ k : Fin 6, d k ^ 3 = 1 := fun k => f4_cube_eq_one (hd0 k)
+  have hdcube : ∀ k : Fin 6, d k ^ 3 = 1 := fun k => CatB.U42Cat.F4_pow_three_eq_one (hd0 k)
   have hdetProd : (∏ k : Fin 6, d k) ≠ 1 := by
     have hDdet : Matrix.GeneralLinearGroup.det D =
         Matrix.GeneralLinearGroup.det (ĝ : GL (Fin 6) F4) := by

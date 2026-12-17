@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec11.SimsR1Odd361
 import CFSG.RankThree.PartTwo.Sec11.SimsR1L2CubeSolvableA
 import CFSG.RankThree.PartTwo.Sec5.Tools
 public import CFSG.RankThree.PartTwo.Sec11.TwoStarProofLF
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -13,12 +15,6 @@ open CFSG.Assembly.RankThreeEven (projSL)
 open scoped commutatorElement
 
 namespace CFSG.RankThree.PartTwo.Sec11.SimsR1
-
-private theorem five_le_of_prime_of_three_lt {p : ℕ} (hp : p.Prime) (h3 : 3 < p) : 5 ≤ p := by
-  by_contra hlt
-  have : p = 4 := by omega
-  subst this
-  exact absurd hp (by norm_num)
 
 private theorem exists_two_element_fixed_of_L2Cube {X : Type} [Group X] [Finite X]
     {N : Subgroup X} [N.Normal] {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {r : ℕ} [Fact r.Prime]
@@ -115,14 +111,14 @@ theorem lfAt_c_odd (hB : KFacts.BlackburnRankTwo) (hDk : SimsR1L2CubeTwoLocal)
   have hθodd := odd_card_theta_L_odd hB hDk h45 h hT hodd
   obtain ⟨p, hp, hp3, ⟨e⟩⟩ := hodd
   have := hp
-  have hp5 := five_le_of_prime_of_three_lt hp.out hp3
+  have hp5 := five_le_of_prime hp.out hp3
   have hLC := le_centralizer_of_config h
   have hCH : Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer
       (inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({c} : Set G)) : Set G) :=
     Subgroup.le_normalizer.trans (Sec6.normalizer_le_normalizer_theta _)
   have hLH := hLC.trans hCH
   have : Group.IsPerfect L := Sec6.isPerfect_of_mem_thetaComponentsAt h.mem_thetaComponentsAt
-  have := Sec4.aschbacherSolvableCore_characteristic L
+  have := Sec14.Ronan148B.PS.theta_characteristic L
   have hfix : ∀ (r : ℕ) [Fact r.Prime], 5 ≤ r → ∀ (V : Type) [AddCommGroup V]
       [Module (ZMod r) V] [Module.Finite (ZMod r) V] (ρ : L →* (V →ₗ[ZMod r] V)),
         (∃ x, ρ x ≠ 1) → ∃ t : L, ρ t ≠ 1 ∧ (∃ k : ℕ, t ^ 2 ^ k = 1) ∧
@@ -140,7 +136,7 @@ theorem lfAt_c_odd (hB : KFacts.BlackburnRankTwo) (hDk : SimsR1L2CubeTwoLocal)
     exists_fixed_elemAbelian hLH (not_three_dvd_card_inSubgroup_theta _) hnot hfix
   obtain ⟨X₂, hX₂, R', hR'X₂, hR'e, hR'card⟩ := exists_twoLocal_elemAbelian (Sec6.theta_le _)
     (pCore_theta_le_pCore _) hLH (by omega) ht1 htk hEcard hEcomm hEexp hEfix
-  have h1 := Sec5.le_pRank_of_elemAbelian (Fact.out : q.Prime) hR'X₂ hR'e hR'card
+  have h1 := HardMathSupport.Solomon.Proving.le_pRank_of (Fact.out : q.Prime) hR'X₂ hR'e hR'card
   have h2 := CFSG.RankThree.Classical.pRank_le_localRank (Fact.out : q.Prime).one_lt hX₂
   have h3 := h.localRank_lt q Fact.out (by omega)
   omega
@@ -170,7 +166,7 @@ theorem commutator_L_thetaCent_c_eq_bot_odd (hB : KFacts.BlackburnRankTwo)
   have hcomm : ⁅L, thetaCent c⁆ = ⊥ :=
     commutator_eq_bot_of_centralizes_selfCentralizing hperf hLθ hθF hLF₂ fun x hx hv =>
       KFTools.mem_inSubgroup_twoFitting_of_commutator_mem
-        (Sec6.theta_solvable_and_not_dvd (Subgroup.centralizer ({c} : Set G))).1 hx
+        (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime (Subgroup.centralizer ({c} : Set G))).1 hx
         fun v hv' => by rw [hv v hv']; exact Subgroup.one_mem _
   refine ⟨hcomm, ?_⟩
   have hθT : inSubgroup (aschbacherSolvableCore 3) L ≤ thetaCent c :=
@@ -186,7 +182,7 @@ theorem commutator_L_thetaCent_c_eq_bot_odd (hB : KFacts.BlackburnRankTwo)
     exact commutatorElement_eq_one_iff_mul_comm.mp h7
   obtain ⟨p, hp, hp3, ⟨e⟩⟩ := hodd
   have := hp
-  have hp5 := five_le_of_prime_of_three_lt hp.out hp3
+  have hp5 := five_le_of_prime hp.out hp3
   have hF : Nat.card (GaloisField p (3 * 1)) = p ^ 3 := by
     simpa using GaloisField.card p (3 * 1) (by norm_num)
   have : Group.IsPerfect L := hperf

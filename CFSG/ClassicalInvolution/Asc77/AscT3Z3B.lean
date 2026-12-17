@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT3Z3A
 public import CFSG.ClassicalInvolution.Asc77.AscT3CLateCfg
 public import CFSG.ClassicalInvolution.Asc77.AscT3RAct
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,17 +22,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open scoped MatrixGroups commutatorElement
 
 section Pure
-
-theorem z3_hom_trivial_of_perfect_comm {P A : Type*} [Group P] [Group A] (hP : Group.IsPerfect P)
-    (f : P →* A) (hc : ∀ g h : P, f g * f h = f h * f g) : f = 1 := by
-  have hker : commutator P ≤ f.ker := by
-    rw [commutator_def]
-    refine Subgroup.commutator_le.mpr fun g _ h _ => ?_
-    rw [MonoidHom.mem_ker, map_commutatorElement]
-    exact commutatorElement_eq_one_iff_mul_comm.mpr (hc g h)
-  rw [hP.commutator_eq_top] at hker
-  ext g
-  exact hker (Subgroup.mem_top g)
 
 end Pure
 

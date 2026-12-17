@@ -69,31 +69,6 @@ private theorem mem_smul_image_iff_inner_eq_zero
     · change w⁻¹ • (w • β) = β
       rw [← mul_smul, inv_mul_cancel, one_smul]
 
-private theorem inner_eq_zero_iff_coord_eq_zero
-    {τ : Tag}
-    {y : RootSpace τ} (hy : y ∈ dominantCone τ) {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
-    inner ℝ (ofLattice β) y = 0 ↔
-      ∀ i, inner ℝ (ofLattice (Pi.single i 1)) y ≠ 0 → β i = 0 := by
-  rw [inner_ofLattice_eq_sum]
-  constructor
-  · intro hsum i hi
-    rcases hβ.nonneg_or_nonpos with hnn | hnp
-    · have hterm : ∀ j, 0 ≤ (β j : ℝ) * inner ℝ (ofLattice (Pi.single j 1)) y :=
-        fun j => mul_nonneg (by exact_mod_cast hnn j) (hy j)
-      have hzero := (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => hterm j)).1 hsum i
-        (Finset.mem_univ i)
-      exact_mod_cast (mul_eq_zero.1 hzero).resolve_right hi
-    · have hterm : ∀ j, (β j : ℝ) * inner ℝ (ofLattice (Pi.single j 1)) y ≤ 0 :=
-        fun j => mul_nonpos_of_nonpos_of_nonneg (by exact_mod_cast hnp j) (hy j)
-      have hzero := (Finset.sum_eq_zero_iff_of_nonpos (fun j _ => hterm j)).1 hsum i
-        (Finset.mem_univ i)
-      exact_mod_cast (mul_eq_zero.1 hzero).resolve_right hi
-  · intro hzero
-    exact Finset.sum_eq_zero fun j _ => by
-      by_cases hj : inner ℝ (ofLattice (Pi.single j 1)) y = 0
-      · rw [hj, mul_zero]
-      · simp [hzero j hj]
-
 theorem exists_smul_rootsIn_eq_parabolicRoots
     {τ : Tag} (V : Submodule ℝ (RootSpace τ)) :
     ∃ u : WeylGroup τ, ∃ J : Set (Fin τ.rank),

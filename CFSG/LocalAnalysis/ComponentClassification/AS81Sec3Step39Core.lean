@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step38F
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesFour
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -71,11 +74,11 @@ theorem centralizer_le_zpowers
       calc a * (m * c * m⁻¹) = m * ((m⁻¹ * a * m) * c) * m⁻¹ := by group
         _ = m * (c * (m⁻¹ * a * m)) * m⁻¹ := by rw [h1]
         _ = m * c * m⁻¹ * a := by group
-    exact G2.mem_normalizer_of_conj (key n hn) fun c hc => by
+    exact mem_normalizer_of_both (key n hn) fun c hc => by
       simpa using key n⁻¹ (inv_mem hn) c hc
   have hOC : AS76b.oddCoreIn C = ⊥ := by
     have hON := (hNC.trans (AS76b.normalizer_le_normalizer_oddCoreIn C))
-    have hOCN : AS76b.oddCoreIn C ≤ H.xsub.N := (AS76b.oddCoreIn_le C).trans hCN
+    have hOCN : AS76b.oddCoreIn C ≤ H.xsub.N := (Asc76X.oddCoreIn_le C).trans hCN
     have hnorm : ((AS76b.oddCoreIn C).subgroupOf H.xsub.N).Normal :=
       ⟨fun a ha w => mem_subgroupOf.mpr ((mem_normalizer_iff.mp (hON w.2) a).mp
         (mem_subgroupOf.mp ha))⟩
@@ -105,19 +108,6 @@ theorem mem_Q₁_of_ρ_eq_one (hC : centralizer ((Q₀ ⊔ Q : Subgroup G) : Set
   have h1 : c⁻¹ * (n : G) ∈ Q₀ ⊔ Q := (zpowers_le.mpr (H.Q_le H.z_mem_Q)) (hC hcn)
   rw [show (n : G) = c * (c⁻¹ * n) by group]
   exact mul_mem hcQ h1
-
-omit H in
-theorem eq_of_ne_one_multiplicative {a b : Multiplicative (ZMod 2)} (ha : a ≠ 1) (hb : b ≠ 1) :
-    a = b := by
-  induction a using Multiplicative.rec with
-  | ofAdd a =>
-    induction b using Multiplicative.rec with
-    | ofAdd b =>
-      rcases zmod_two_eq_zero_or_one a with rfl | rfl
-      · exact absurd rfl ha
-      rcases zmod_two_eq_zero_or_one b with rfl | rfl
-      · exact absurd rfl hb
-      rfl
 
 theorem range_le_omega (hC : centralizer ((Q₀ ⊔ Q : Subgroup G) : Set G) ≤ zpowers z)
     (hΩ : omegaGroup H.xsub.q H.xsub.q_nondegenerate ≤ H.ρG.range)
@@ -196,7 +186,7 @@ theorem range_le_omega (hC : centralizer ((Q₀ ⊔ Q : Subgroup G) : Set G) ≤
   have hx3 : orderOf x = 3 := H.q0.dData.suz.setting.order_x
   have hcardX : Nat.card (zpowers x) = 3 := by rw [Nat.card_zpowers, hx3]
   have hcardL : Nat.card L = 2 ^ 9 * 3 := by
-    have h := card_sup_mul_card_inf (H := Q₀ ⊔ Q) (R := zpowers x)
+    have h := card_sup_mul_card_inf_ch62 (A := Q₀ ⊔ Q) (C := zpowers x)
       (zpowers_le.mpr H.x_mem_N)
     have hinf : (Q₀ ⊔ Q) ⊓ zpowers x = ⊥ :=
       disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard (by rw [H.card, hcardX]; norm_num))
@@ -212,10 +202,10 @@ theorem range_le_omega (hC : centralizer ((Q₀ ⊔ Q : Subgroup G) : Set G) ≤
     have h2 : (zpowers u).relIndex L = 2 ^ 9 := by omega
     rw [h2]
     norm_num
-  have hxL : x ∈ L := mem_sup_right (mem_zpowers x)
+  have hxL : x ∈ L := Subgroup.mem_sup_right (mem_zpowers x)
   have hyL : (g₀ : G) * x * (g₀ : G)⁻¹ ∈ L := by
     rw [show (g₀ : G) * x * (g₀ : G)⁻¹ = x * (x⁻¹ * ((g₀ : G) * x * (g₀ : G)⁻¹)) by group]
-    exact mul_mem hxL (mem_sup_left hy)
+    exact mul_mem hxL (Subgroup.mem_sup_left hy)
   have hy3 : orderOf ((g₀ : G) * x * (g₀ : G)⁻¹) = 3 := by
     rw [← hx3]
     exact MulEquiv.orderOf_eq (MulAut.conj (g₀ : G)) x
@@ -341,7 +331,7 @@ theorem range_le_omega (hC : centralizer ((Q₀ ⊔ Q : Subgroup G) : Set G) ≤
   have hmap : (H.xsub.clSub Q).map ((H.ρG gN : H.xsub.Qt →ₗ[ZMod 2] H.xsub.Qt) - 1) =
       (H.xsub.clSub Q).map ((H.ρG ⟨b₀, H.B₀_le_N hb₀⟩ : H.xsub.Qt →ₗ[ZMod 2] H.xsub.Qt) - 1) := by
     ext u
-    simp only [Submodule.mem_map, LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]
+    simp only [Submodule.mem_map, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self]
     constructor
     · rintro ⟨w, hw, rfl⟩
       exact ⟨w, hw, by rw [hgb₀ w hw]⟩
@@ -350,7 +340,7 @@ theorem range_le_omega (hC : centralizer ((Q₀ ⊔ Q : Subgroup G) : Set G) ≤
   have hmapr : (H.xsub.clSub Q).map ((H.ρG gN : H.xsub.Qt →ₗ[ZMod 2] H.xsub.Qt) - 1) =
       (H.xsub.clSub Q).map ((r : H.xsub.Qt →ₗ[ZMod 2] H.xsub.Qt) - 1) := by
     ext u
-    simp only [Submodule.mem_map, LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]
+    simp only [Submodule.mem_map, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self]
     constructor
     · rintro ⟨w, hw, rfl⟩
       exact ⟨w, hw, by rw [hgW' w hw]⟩
@@ -377,7 +367,7 @@ theorem range_le_omega (hC : centralizer ((Q₀ ⊔ Q : Subgroup G) : Set G) ≤
     have h0 : (H.xsub.clSub Q₀).map ((r : H.xsub.Qt →ₗ[ZMod 2] H.xsub.Qt) - 1) = ⊥ := by
       refine eq_bot_iff.mpr ?_
       rintro _ ⟨w, hw, rfl⟩
-      rw [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, hrW₀ w hw, sub_self]
+      rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self, hrW₀ w hw, sub_self]
       exact Submodule.zero_mem _
     rw [h0, finrank_bot, zero_add, hr1] at h
     exact h.symm

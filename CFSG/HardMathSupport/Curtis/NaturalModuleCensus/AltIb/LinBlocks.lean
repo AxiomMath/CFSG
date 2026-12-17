@@ -6,6 +6,9 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.Transfer
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanLieOutDiagBasic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -209,7 +212,7 @@ theorem false_of_trivialBlocks [CharP K 2] {I : Set ℕ} {p : ℕ} (hp : Odd p)
   have hab := h.1
   have hab' := h'.1
   have hk'I : a' ∈ I := h'.2.2.1.resolve_left (by omega)
-  have hpK := natCast_ne_zero_of_odd_charTwo (K := K) hp
+  have hpK := cast_ne_zero_of_odd (K := K) hp
   have han : a < n := lt_of_lt_of_le h.1 h.2.1
   have han' : a' < n := lt_of_lt_of_le h'.1 h'.2.1
   set X := (x : Matrix (Fin n) (Fin n) K) with hX
@@ -255,22 +258,6 @@ theorem false_of_trivialBlocks [CharP K 2] {I : Set ℕ} {p : ℕ} (hp : Odd p)
     p ∣ Nat.card X₁ → p ∣ Nat.card X₂ → NoAp p (↥X₁ ⧸ Subgroup.center ↥X₁) →
     NoAp p (↥X₂ ⧸ Subgroup.center ↥X₂) → False
 
-theorem card_eq_two_or_four_le [Finite K] [CharP K 2] : Nat.card K = 2 ∨ 4 ≤ Nat.card K := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨m, -, hm⟩ := FiniteField.card (K := K) 2
-  rw [Nat.card_eq_fintype_card, hm]
-  have hm1 : 1 ≤ (m : ℕ) := m.pos
-  rcases Nat.eq_or_lt_of_le hm1 with h | h
-  · left
-    rw [← h]
-    simp
-  · right
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ (m : ℕ) := Nat.pow_le_pow_right (by norm_num) h
-
-theorem open_of_isQuasisimple {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    CFSG.Open.IsQuasisimple Q := ⟨Group.isPerfect_def.1 h.1, h.2.1⟩
-
 theorem coordBlockSL_inf_center {J : Finset (Fin n)} (hJ : J.card < n) :
     coordBlockSL K J ⊓ Subgroup.center (SpecialLinearGroup (Fin n) K) = ⊥ := by
   rw [eq_bot_iff]
@@ -293,7 +280,7 @@ theorem isQuasisimple_SL2_of_four_le [Finite K] (hK4 : 4 ≤ Nat.card K) :
   have : Fintype K := Fintype.ofFinite K
   obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset K)) (n := 4)
     (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact hK4)
-  exact open_of_isQuasisimple (CFSG.RankThree.Classical.isQuasisimple_SL2 ⟨s, hs⟩)
+  exact LocalAnalysis.GLTheoremA.T263.DX.open_of_native (CFSG.RankThree.Classical.isQuasisimple_SL2 ⟨s, hs⟩)
 
 theorem not_sq_dvd_card_SL_of [Finite K] {p : ℕ} (hp57 : p = 5 ∨ p = 7)
     (hK : Nat.card K = 2 ∨ 4 ≤ Nat.card K) {k : ℕ}
@@ -327,13 +314,13 @@ theorem not_sq_dvd_card_SL_of [Finite K] {p : ℕ} (hp57 : p = 5 ∨ p = 7)
         have := Nat.le_of_dvd (by norm_num) hd
         omega
       · exact hq le_rfl (isQuasisimple_SL2_of_four_le hK4)
-  · exact hq (by omega) (open_of_isQuasisimple
+  · exact hq (by omega) (LocalAnalysis.GLTheoremA.T263.DX.open_of_native
       (CFSG.RankThree.Classical2.isQuasisimple_specialLinearGroup hk))
 
 theorem a1_blocks [Finite K] [CharP K 2] {I : Set ℕ} {p : ℕ} (hp57 : p = 5 ∨ p = 7)
     (hA1 : CoverA1 n K I p) {a b : ℕ} (h : IsConsecutiveCut n I a b) (hlt : b - a < n) :
     ¬ p ^ 2 ∣ Nat.card (SpecialLinearGroup (Fin (b - a)) K) := by
-  have hK := card_eq_two_or_four_le (K := K)
+  have hK := spFlag_card_eq_two_or_four_le (K := K)
   by_cases hk2 : 2 ≤ b - a
   · set J : Finset (Fin n) := intervalCoords n a b h.2.1 with hJ
     have hJc : J.card = b - a := card_intervalCoords
@@ -345,7 +332,7 @@ theorem a1_blocks [Finite K] [CharP K 2] {I : Set ℕ} {p : ℕ} (hp57 : p = 5 �
         exact coordBlockSL_le_flagStabilizer h
       · rw [range_blockSLOn]
         exact coordBlockSL_inf_center (by omega)
-      · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv e.symm hq
+      · exact Open.IsQuasisimple.of_mulEquiv e.symm hq
       · rwa [← Nat.card_congr e.toEquiv]
     rw [hJc] at key
     exact key
@@ -409,7 +396,7 @@ theorem false_of_scalarBlocks [CharP K 2] {I : Set ℕ} {p : ℕ} (hp : Odd p)
   have hab := h.1
   have hab' := h'.1
   have hk'I : a' ∈ I := h'.2.2.1.resolve_left (by omega)
-  have hpK := natCast_ne_zero_of_odd_charTwo (K := K) hp
+  have hpK := cast_ne_zero_of_odd (K := K) hp
   have han : a < n := lt_of_lt_of_le h.1 h.2.1
   have han' : a' < n := lt_of_lt_of_le h'.1 h'.2.1
   set X := (x : Matrix (Fin n) (Fin n) K) with hX

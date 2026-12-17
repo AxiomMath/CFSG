@@ -114,7 +114,7 @@ theorem rv_fixF {j : ℕ} (hj : j < 5) : ∀ t, rv j (FA t) = FA t := by
   have h := ((bAnd_iff _ _).1 (allN_spec raFacts.1 j hj)).2
   unfold fixFA at h
   have h1 := allN_spec h t t.2
-  rw [strictB_apply] at h1
+  rw [CFSG.KS.PF.strictB_eqP] at h1
   apply Fin.ext
   rw [← (prepRG hj (FA t))]
   exact Nat.eq_of_beq_eq_true h1

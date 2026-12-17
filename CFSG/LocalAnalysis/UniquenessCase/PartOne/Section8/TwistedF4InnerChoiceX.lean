@@ -31,7 +31,7 @@ theorem ok69_of_bar_inner_of_choiceX {G : Type} [Group G] [Finite G] {D : Data G
     rw [barConjAut_of_mem hxN, barAction_mk, MulAut.conj_apply, ← hl] at he
     simp only [← QuotientGroup.mk_mul, ← QuotientGroup.mk_inv] at he
     rw [QuotientGroup.eq_iff_div_mem] at he
-    have hmem := (CFSG.mem_openPCoreOf_iff
+    have hmem := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff
       (((normalizerMonoidHom L) ⟨x,hxN⟩ yL) / (l * yL * l⁻¹))).mpr he
     have hecoe : (((normalizerMonoidHom L) ⟨x,hxN⟩ yL) : G) = x * y * x⁻¹ := rfl
     simpa only [Subgroup.coe_div, Subgroup.coe_mul, Subgroup.coe_inv,

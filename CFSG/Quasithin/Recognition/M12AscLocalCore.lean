@@ -4,6 +4,8 @@ public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Tactic.Group
 public import CFSG.Quasithin.Recognition.M12AscHPres
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -672,10 +674,6 @@ theorem rel4 {x e : H} (hn : e * (x * e * x⁻¹) = x * (x * e * x⁻¹) * x⁻�
   rw [hn]
   group
 
-theorem comm_rel {g h : H} (hgh : g * h = h * g) : g * h * g⁻¹ * h⁻¹ = 1 := by
-  calc g * h * g⁻¹ * h⁻¹ = (g * h) * (h * g)⁻¹ := by group
-    _ = 1 := by rw [hgh]; exact mul_inv_cancel _
-
 theorem rel_u {x u e : H} (hz : ∀ h : H, h * z = z * h) (hz2 : z * z = 1) (he2 : e * e = z)
     (hue : u * e * u = (x * e * x⁻¹) * z) : u * e * u * (x * e * x⁻¹) = 1 := by
   rw [hue]
@@ -830,8 +828,6 @@ theorem perm3_inv_ne :
     ∀ r s : Equiv.Perm (Fin 3), r ≠ 1 → r * r * r = 1 → s = 1 → s * r * s = r⁻¹ → False := by
   decide
 
-theorem perm3_exists_cycle : ∃ r : Equiv.Perm (Fin 3), r * r * r = 1 ∧ r ≠ 1 := by decide
-
 theorem pow32_ne_one {G : Type*} [Group G] {r : G} (h3 : r * r * r = 1) (h1 : r ≠ 1) :
     r ^ 32 ≠ 1 := by
   have h32 : r ^ 32 = r * r := by
@@ -892,7 +888,7 @@ theorem exists_hPres_of_core [Finite H] {K : Subgroup H} {ρ : H →* Equiv.Perm
   have hvi : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv2
   have hsv : ρ v ≠ 1 := fun h => hvQ ((hρk v).1 h)
   have hsv2 : ρ v * ρ v = 1 := by rw [← map_mul, hv2, map_one]
-  obtain ⟨r₀, hr₀3, hr₀1⟩ := perm3_exists_cycle
+  obtain ⟨r₀, hr₀3, hr₀1⟩ := perm_three_exists_cycle
   obtain ⟨x₀, hx₀⟩ := hρs r₀
   obtain ⟨c, hc⟩ : ∃ c : H, c = x₀⁻¹ * v * x₀ * v := ⟨_, rfl⟩
   have hρc : ρ c = r₀⁻¹ * ρ v * r₀ * ρ v := by

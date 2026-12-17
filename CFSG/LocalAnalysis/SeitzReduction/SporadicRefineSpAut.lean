@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherGeneration
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatCovers
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -11,40 +15,14 @@ open CFSG Subgroup CFSG.Blueprint CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.LocalAnalysis.ComponentInitial
 
-theorem eq_zero_or_eq_one_of_card_two {K : Type} [Field K] (hK : Nat.card K = 2) (x : K) :
-    x = 0 ∨ x = 1 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  have hU : Nat.card Kˣ = 1 := by
-    rw [Nat.card_units, hK]
-  have : Subsingleton Kˣ := (Nat.card_eq_one_iff_unique.mp hU).1
-  by_cases hx : x = 0
-  · exact .inl hx
-  · exact .inr (congrArg Units.val (Subsingleton.elim (Units.mk0 x hx) 1))
-
-theorem subsingleton_units_of_card_two {K : Type} [Field K] (hK : Nat.card K = 2) :
-    Subsingleton Kˣ := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  have hU : Nat.card Kˣ = 1 := by
-    rw [Nat.card_units, hK]
-  exact (Nat.card_eq_one_iff_unique.mp hU).1
-
-theorem ringEquiv_eq_one_of_card_two {K : Type} [Field K] (hK : Nat.card K = 2) (σ : K ≃+* K) :
-    σ = 1 := by
-  refine RingEquiv.ext fun x => ?_
-  rcases eq_zero_or_eq_one_of_card_two hK x with rfl | rfl
-  · rw [map_zero]
-    rfl
-  · rw [map_one]
-    rfl
-
 theorem allInner_statedProjSp_of_card_two {r : ℕ} (hr : 3 ≤ r) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2) :
     ∀ α : MulAut (StatedProj (StatedSp r K)), ∃ g, α = MulAut.conj g := by
   have : NeZero r := ⟨by omega⟩
-  have := subsingleton_units_of_card_two hK
+  have := subsingleton_units_of_natCard_eq_two hK
   intro α
   obtain ⟨A, σ, rfl⟩ := (SymplecticHigher.automorphism_generation hr).2 α
-  rw [ringEquiv_eq_one_of_card_two hK σ, map_one, mul_one]
+  rw [StandardType.ggOmW6dB_ringEquiv_eq_one hK σ, map_one, mul_one]
   have hA : (A : GL (Fin r ⊕ Fin r) K) ∈ StatedSp r K := by
     have h1 : A ∈ (SymplecticHigher.multiplier r K).ker := Subsingleton.elim _ _
     rw [SymplecticHigher.ker_multiplier] at h1
@@ -55,19 +33,9 @@ theorem allInner_statedProjSp_of_card_two {r : ℕ} (hr : 3 ≤ r) {K : Type} [F
   rw [MulAut.conj_apply, SymplecticHigher.conjAut_proj, ← map_inv, ← map_mul, ← map_mul]
   congr 1
 
-theorem allInner_of_mulEquiv {T U : Type*} [Group T] [Group U] (e : T ≃* U)
-    (h : ∀ α : MulAut U, ∃ g : U, α = MulAut.conj g) :
-    ∀ α : MulAut T, ∃ g : T, α = MulAut.conj g := by
-  intro α
-  obtain ⟨s, hs⟩ := h ((e.symm.trans α).trans e)
-  refine ⟨e.symm s, MulEquiv.ext fun t => ?_⟩
-  have h1 := congrArg (fun β : MulAut U => e.symm (β (e t))) hs
-  simp only [MulEquiv.trans_apply, MulEquiv.symm_apply_apply, MulAut.conj_apply] at h1
-  rw [MulAut.conj_apply, h1, map_mul, map_mul, map_inv, MulEquiv.symm_apply_apply]
-
 theorem allInner_of_lieModel_PSp_two {D : Type} [Group D] {r : ℕ} (hr : 3 ≤ r)
     (h : LieModel D .PSp r 2 1) : ∀ α : MulAut D, ∃ g : D, α = MulAut.conj g := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := F4Pilot.statedClassicalModel_of_lieModel_psp h
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := GH74.Generic.stated_of_lieModel_PSp h
   exact allInner_of_mulEquiv e (allInner_statedProjSp_of_card_two hr (by rw [hK]; norm_num))
 
 theorem exists_involution_centralizing_of_index_two {H : Type*} [Group H] {D : Subgroup H}

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8E7FrameLine
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8E7Residual
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcLineSplit
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bSec8ExcSub
 
 public section
 
@@ -246,7 +247,7 @@ theorem residualMem_of_witness_isConj {C : Type*} [Group C] {t w : C} {P : Subgr
     (hP : IsPGroup 2 P) (hPt : P ≤ closure {c | c * t = t * c ∧ Odd (orderOf c)})
     (ht : t ∈ ⁅P, P⁆) (h : IsConj t w) : Exc.ResidualMem w := by
   obtain ⟨g, rfl⟩ := isConj_iff.1 h
-  exact E8.residualMem_conj_of_witness hP hPt ht g
+  exact E6Sec8.residualMem_conj_of hP hPt ht g
 
 theorem residualMem_e7FrameElt_head_u [Finite K] [CharP K 2] {b : K} (hb : b ≠ 0) :
     Exc.ResidualMem (e7FrameElt K e7FrameUHead b) := by

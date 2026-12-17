@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25X18
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25X14
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf6Trans
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -26,25 +27,6 @@ open scoped MatrixGroups
 section Centralizer
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-theorem mem_normalizer_of_commute {H : Subgroup Y} {x : Y} (h : ∀ y ∈ H, x * y = y * x) :
-    x ∈ Subgroup.normalizer (H : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    have : x * g * x⁻¹ = g := by rw [h g hg]; group
-    rw [this]
-    exact hg
-  · intro hg
-    have h1 : x * (x * g * x⁻¹) = (x * g * x⁻¹) * x := h _ hg
-    have e : x⁻¹ * (x * g * x⁻¹) * x = x * g * x⁻¹ := by
-      calc x⁻¹ * (x * g * x⁻¹) * x = x⁻¹ * ((x * g * x⁻¹) * x) := by group
-        _ = x⁻¹ * (x * (x * g * x⁻¹)) := by rw [h1]
-        _ = x * g * x⁻¹ := by group
-    have e2 : x⁻¹ * (x * g * x⁻¹) * x = g := by group
-    rw [← e2, e]
-    exact hg
 
 theorem twin_centralizer {Φ₀ : Set (Subgroup Y)} (hΩ : HypOmegaGen Φ₀)
     (hconj₀ : ∀ J ∈ Φ₀, ∀ y : Y, conjSub y J ∈ Φ₀)
@@ -138,7 +120,7 @@ theorem twin_centralizer {Φ₀ : Set (Subgroup Y)} (hΩ : HypOmegaGen Φ₀)
           (MonoidHom.subgroupMap_surjective _ _)
       exact mem_RSet_of_isSylow2In hM₀ ⟨le_rfl, h2, fun V hV _ hMV => le_antisymm hV hMV⟩
     · rintro _ ⟨q, hq, rfl⟩
-      apply mem_normalizer_of_commute
+      apply sec8t84g3b_norm_of_cent
       intro h hh
       show c * q * c⁻¹ * h = h * (c * q * c⁻¹)
       have h1 : c⁻¹ * h = h * c⁻¹ := by

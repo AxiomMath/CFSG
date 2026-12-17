@@ -38,7 +38,7 @@ theorem k4_equiv_of_diagExt {n d : ℕ} {a : List (Perm (Fin n))} {b : List (Per
     rw [Matrix.det_fin_three]
     simp only [of_apply, cons_val', cons_val_zero, cons_val_one, cons_val_two, empty_val',
       cons_val_fin_one, head_cons, tail_cons, head_fin_const]
-    apply f4_ext
+    apply F112R.St84.Heis.F4.ext_code
     decide⟩
 
 @[expose] def k2B : SpecialLinearGroup (Fin 3) F4 :=
@@ -46,7 +46,7 @@ theorem k4_equiv_of_diagExt {n d : ℕ} {a : List (Perm (Fin n))} {b : List (Per
     rw [Matrix.det_fin_three]
     simp only [of_apply, cons_val', cons_val_zero, cons_val_one, cons_val_two, empty_val',
       cons_val_fin_one, head_cons, tail_cons, head_fin_const]
-    apply f4_ext
+    apply F112R.St84.Heis.F4.ext_code
     decide⟩
 
 theorem k2A_mem : k2A ∈ K4 := ⟨rfl, rfl, rfl⟩

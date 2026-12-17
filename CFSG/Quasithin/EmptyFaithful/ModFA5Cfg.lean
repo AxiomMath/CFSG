@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Hall
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCZ
 public import CFSG.Quasithin.Background.B6Basic
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -74,14 +75,6 @@ theorem mem_pCoreOf_of_conj_mem (hS : IsPGroup 2 S) {g : G} (hg : g ∈ I)
         simpa [mul_assoc] using this
   exact le_pCoreOf_of_le_normalizer 2 (fun g hg => ((hmemN g).mp hg).1) hnorm hN2 ⟨hg, h⟩
 
-theorem mem_normalizer_of_conjSub_eq {a : G} {X : Subgroup G} (h : B6.conjSub a X = X) :
-    a ∈ Subgroup.normalizer (X : Set G) := by
-  refine B6.mem_normalizer_of_conjSub_le h.le ?_
-  have : B6.conjSub a⁻¹ X = X := by
-    conv_lhs => rw [← h]
-    rw [← B6.conjSub_mul, inv_mul_cancel, B6.conjSub_one]
-  exact this.le
-
 variable [Finite G]
 
 namespace A5Cfg
@@ -109,7 +102,7 @@ theorem le₂ : K₂ ≤ I := c.blk₂.2.1
 
 omit [Finite G] in
 theorem K₁_le_normalizer₂ : K₁ ≤ Subgroup.normalizer (K₂ : Set G) :=
-  Lin2.le_normalizer_of_commute (A := K₂) (B := K₁) fun a ha b hb => (c.comm b hb a ha).symm
+  le_normalizer_of_elementwise_commute (A := K₂) (A' := K₁) fun a ha b hb => (c.comm b hb a ha).symm
 
 theorem sylow₁ : IsSylowTwoOf (S ⊓ K₁) K₁ :=
   RankOneRecog.isSylowTwoOf_inf_of_subnormal c.sylow c.le₁ c.blk₁.2.2
@@ -129,13 +122,13 @@ theorem inf_mem_pCore₁ {x : G} (hx₁ : x ∈ K₁) (hx₂ : x ∈ K₂) : x �
   rw [alternatingGroup.center_eq_bot (α := Fin 5) (by simp)] at hcenter
   have h1 : α ⟨x, hx₁⟩ = 1 := Subgroup.mem_bot.mp hcenter
   have h2 : (⟨x, hx₁⟩ : ↥K₁) ∈ CFSG.pCore 2 ↥K₁ := by rw [← hαk]; exact h1
-  exact (AppC.mem_pCore_iff_mem_blockQ _).mp h2
+  exact (ModA5.mem_pCore_iff_mem_blockQ' _).mp h2
 
 theorem ker_le₁ {α : ↥K₁ →* alternatingGroup (Fin 5)} (hαk : α.ker = CFSG.pCore 2 K₁) :
     ∀ x : ↥K₁, α x = 1 → (x : G) ∈ S := by
   intro x hx
   have h1 : x ∈ CFSG.pCore 2 ↥K₁ := by rw [← hαk]; exact hx
-  have h2 := (AppC.mem_pCore_iff_mem_blockQ x).mp h1
+  have h2 := (ModA5.mem_pCore_iff_mem_blockQ' x).mp h1
   exact (c.pCore_le₁ h2).1
 
 theorem normalizer_le_Iz₁ {α : ↥K₁ →* alternatingGroup (Fin 5)} (hα : Function.Surjective α)
@@ -166,7 +159,7 @@ theorem normalizer_le_Iz₁ {α : ↥K₁ →* alternatingGroup (Fin 5)} (hα : 
   have hSY : S ≤ I ⊓ Subgroup.normalizer (B : Set G) := fun s hs =>
     ⟨c.sylow.le hs, B6.mem_normalizer_of_conjSub_le (hSB s hs) (hSB s⁻¹ (S.inv_mem hs))⟩
   have hN₁ : K₁ ≤ Subgroup.normalizer ((S ⊓ K₂ : Subgroup G) : Set G) :=
-    Lin2.le_normalizer_of_commute (A := S ⊓ K₂) (B := K₁) fun p hp a ha => (c.comm a ha p hp.2).symm
+    le_normalizer_of_elementwise_commute (A := S ⊓ K₂) (A' := K₁) fun p hp a ha => (c.comm a ha p hp.2).symm
   have hBK₁ : B ⊓ K₁ ≤ S ⊓ K₁ := by
     rintro x ⟨hxB, hx₁⟩
     have hx' : x ∈ ((S ⊓ K₁ : Subgroup G) : Set G) * ((S ⊓ K₂ : Subgroup G) : Set G) := by
@@ -250,7 +243,7 @@ theorem not_swap₁ {a : G} (ha : a ∈ pCoreOf 2 Iz) : ¬ B6.conjSub a K₁ = K
 theorem R_le_normalizer₁ : pCoreOf 2 Iz ≤ Subgroup.normalizer (K₁ : Set G) := by
   intro a ha
   rcases c.perm₁ a (c.R_le_S ha) with h | h
-  · exact mem_normalizer_of_conjSub_eq h
+  · exact s151t_mem_normalizer_of_conjSub h
   · exact absurd h (c.not_swap₁ ha)
 
 theorem R_le_normalizer₂ : pCoreOf 2 Iz ≤ Subgroup.normalizer (K₂ : Set G) :=

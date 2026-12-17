@@ -10,6 +10,8 @@ import CFSG.GroupTheory.ConjTransport
 import CFSG.GroupTheory.PRankCommutingSup
 import CFSG.GroupTheory.PGroup.PrimePartTransport
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporAut168
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -352,10 +354,6 @@ private theorem range_conjAction_card_eq_three {B : Type} [Group B] [Finite B]
     le_antisymm htarget_le htarget_ge
   exact eq_three_of_mul_mul_eq_twenty_seven hR₁ hR₂ hR₃ hprod
 
-private theorem ncard_pair_le_two {α : Type*} (a b : α) :
-    ({a, b} : Set α).ncard ≤ 2 :=
-  (Set.ncard_insert_le a {b}).trans (by rw [Set.ncard_singleton])
-
 private theorem relIndex_inf_normalizer_le_three {U L₁ L₂ L₃ : Subgroup G}
     (hperm : ∀ u : ↥U, L₁.map (MulAut.conj (u : G)).toMonoidHom ∈
       ({L₁, L₂, L₃} : Set (Subgroup G))) :
@@ -413,55 +411,11 @@ private theorem map_conj_mem_pair_of_mem_three {U L A B : Subgroup G}
       hfixA ⟨(u : G)⁻¹, U.inv_mem u.2⟩
     have hmapinv : (L.map (MulAut.conj (u : G)).toMonoidHom).map
         (MulAut.conj ((u : G)⁻¹)).toMonoidHom = L :=
-      CFSG.GroupTheory.map_conj_map_conj_inv (u : G) L
+      map_conj_inv_map_conj_eq (u : G) L
     rw [h, hfixinvA] at hmapinv
     exact hneA hmapinv.symm
   · exact Or.inl h
   · exact Or.inr h
-
-private theorem map_conj_eq_self_of_orbit_pair {U L B : Subgroup G}
-    (hU : IsPGroup 3 U)
-    (horbit : ∀ u : ↥U, L.map (MulAut.conj (u : G)).toMonoidHom ∈
-      ({L, B} : Set (Subgroup G))) :
-    ∀ u : ↥U, L.map (MulAut.conj (u : G)).toMonoidHom = L := by
-  let : MulAction (MulAut G) (Subgroup G) := Subgroup.pointwiseMulAction
-  let : MulAction ↥U (Subgroup G) :=
-    MulAction.compHom (Subgroup G) ((MulAut.conj : G →* MulAut G).comp U.subtype)
-  have hsmul : ∀ (u : ↥U) (P : Subgroup G),
-      u • P = P.map (MulAut.conj (u : G)).toMonoidHom := by
-    intro u P
-    rw [MulAction.compHom_smul_def]
-    change MulAut.conj (u : G) • P = P.map (MulAut.conj (u : G)).toMonoidHom
-    ext x
-    rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, MulAut.smul_def,
-      MulAut.conj_inv_apply, Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-  have hsub : MulAction.orbit ↥U L ⊆ ({L, B} : Set (Subgroup G)) := by
-    rintro P ⟨u, rfl⟩
-    change u • L ∈ ({L, B} : Set (Subgroup G))
-    rw [hsmul u L]
-    exact horbit u
-  have hcard2 : (MulAction.orbit ↥U L).ncard ≤ 2 :=
-    (Set.ncard_le_ncard hsub).trans (ncard_pair_le_two L B)
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨n, hn⟩ := IsPGroup.card_orbit hU L
-  rw [Nat.card_coe_set_eq] at hn
-  have hn0 : n = 0 := by
-    by_contra h
-    have h1 : 1 ≤ n := Nat.one_le_iff_ne_zero.mpr h
-    have h3n : 3 ≤ 3 ^ n := by simpa using Nat.pow_le_pow_right (by norm_num : 0 < 3) h1
-    omega
-  have hcard1 : (MulAction.orbit ↥U L).ncard = 1 := by rw [hn, hn0, pow_zero]
-  obtain ⟨x, hx⟩ := Set.ncard_eq_one.mp hcard1
-  have hxL : x = L := by
-    have hLmem : L ∈ MulAction.orbit ↥U L := ⟨1, by simp⟩
-    rw [hx] at hLmem
-    exact (Set.mem_singleton_iff.mp hLmem).symm
-  rw [hxL] at hx
-  intro u
-  have hmem : u • L ∈ ({L} : Set (Subgroup G)) := by
-    rw [← hx]
-    exact ⟨u, rfl⟩
-  simpa [hsmul u L] using hmem
 
 private theorem normalizes_of_fixed_of_perm {U L A B : Subgroup G}
     (hU : IsPGroup 3 U)
@@ -470,7 +424,7 @@ private theorem normalizes_of_fixed_of_perm {U L A B : Subgroup G}
       L.map (MulAut.conj (u : G)).toMonoidHom = B)
     (hfixA : ∀ u : ↥U, A.map (MulAut.conj (u : G)).toMonoidHom = A) (hneA : L ≠ A) :
     U ≤ Subgroup.normalizer (L : Set G) := by
-  have hfix := map_conj_eq_self_of_orbit_pair hU
+  have hfix := map_conj_eq_self_of_mem_pair hU
     (map_conj_mem_pair_of_mem_three hperm hfixA hneA)
   intro u hu
   exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr (hfix ⟨u, hu⟩)
@@ -577,7 +531,7 @@ private theorem pairwise_ne_aux (hd : TwelveFiveData M H d L₁ L₂ L₃ n₁ n
       ext x; simp [h]
     have h2 : (weakBlockSet M H).ncard ≤ 2 := by
       rw [hset, hsub]
-      exact ncard_pair_le_two L₂ L₃
+      exact ncard_pair_le L₂ L₃
     omega
   constructor
   · intro h
@@ -585,14 +539,14 @@ private theorem pairwise_ne_aux (hd : TwelveFiveData M H d L₁ L₂ L₃ n₁ n
       ext x; simp [h]; tauto
     have h2 : (weakBlockSet M H).ncard ≤ 2 := by
       rw [hset, hsub]
-      exact ncard_pair_le_two L₁ L₂
+      exact ncard_pair_le L₁ L₂
     omega
   · intro h
     have hsub : ({L₁, L₂, L₃} : Set (Subgroup G)) = ({L₁, L₂} : Set (Subgroup G)) := by
       ext x; simp [h]
     have h2 : (weakBlockSet M H).ncard ≤ 2 := by
       rw [hset, hsub]
-      exact ncard_pair_le_two L₁ L₂
+      exact ncard_pair_le L₁ L₂
     omega
 
 private theorem three_le_pRank_barM_join (hd : TwelveFiveData M H d L₁ L₂ L₃ n₁ n₂ n₃)
@@ -747,7 +701,7 @@ theorem card_le_of_le_normalizers (hd : TwelveFiveData M H d L₁ L₂ L₃ n₁
   have hUN₁ : U ≤ normalizer (L₁ : Set G) := hUN.trans (le_trans inf_le_left inf_le_left)
   have hUN₂ : U ≤ normalizer (L₂ : Set G) := hUN.trans (le_trans inf_le_left inf_le_right)
   have hUN₃ : U ≤ normalizer (L₃ : Set G) := hUN.trans inf_le_right
-  have hUbar3 : IsPGroup 3 Ubar := isPGroup_barM hU
+  have hUbar3 : IsPGroup 3 Ubar := HardMathSupport.RichardWeiss.Coordinator.isPGroup_barM_of hU
   have hUb₁ : Ubar ≤ Subgroup.normalizer (barM M L₁ : Set B) :=
     CFSG.AGLEmbedding.barM_le_normalizer_barM hUN₁
   have hUb₂ : Ubar ≤ Subgroup.normalizer (barM M L₂ : Set B) :=
@@ -923,7 +877,7 @@ private theorem isMulCommutative_barM_of_isSylowOf_jSub
   set B := ↥M ⧸ CFSG.pCore 2 ↥M
   have hAM : A ≤ M := hA.le.trans (jSub_le M H)
   have hA3 : IsPGroup 3 A := hA.isPGroup
-  have hAbar3 : IsPGroup 3 (barM M A) := isPGroup_barM hA3
+  have hAbar3 : IsPGroup 3 (barM M A) := HardMathSupport.RichardWeiss.Coordinator.isPGroup_barM_of hA3
   have hAbarcard : Nat.card ↥(barM M A) = 27 := by
     rw [card_barM_of_isPGroup Nat.prime_three (by norm_num) hAM hA3, hAcard]
   have hAbarJ : barM M A ≤ barM M L₁ ⊔ barM M L₂ ⊔ barM M L₃ := by

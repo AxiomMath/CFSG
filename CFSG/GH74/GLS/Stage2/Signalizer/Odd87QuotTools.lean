@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Quot
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -232,29 +233,6 @@ theorem QuotCfg.false_of_sylow_row [Finite P] (h : QuotCfg p α Xh)
     have := orderOf_dvd_natCard (⟨(x : P), hxC⟩ : ↥(centralizer ({u} : Set P)))
     rwa [Subgroup.orderOf_mk, hxo] at this
 
-theorem center_eq_bot_of_simple {Y : Type} [Group Y] (hs : IsSimpleGroup Y)
-    (hnab : ∃ a b : Y, a * b ≠ b * a) : Subgroup.center Y = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have : a ∈ Subgroup.center Y := by rw [h]; exact Subgroup.mem_top a
-    exact hab ((Subgroup.mem_center_iff.mp this b).symm)
-
-theorem exists_conj_of_equiv {Y T : Type} [Group Y] [Group T] (e : Y ≃* T)
-    (h : ∀ φ : MulAut T, ∃ g : T, φ = MulAut.conj g) (α : MulAut Y) : ∃ t : Y, α = MulAut.conj t := by
-  obtain ⟨g, hg⟩ := h (MulAut.congr e α)
-  refine ⟨e.symm g, ?_⟩
-  ext y
-  have h1 := congrArg (fun φ : MulAut T => φ (e y)) hg
-  have h2 : (MulAut.congr e α) (e y) = e (α y) := by
-    show e (α (e.symm (e y))) = e (α y)
-    rw [MulEquiv.symm_apply_apply]
-  simp only [h2, MulAut.conj_apply] at h1
-  show α y = e.symm g * y * (e.symm g)⁻¹
-  apply e.injective
-  rw [h1, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
 theorem sq_eq_one_of_conj_invol {Y : Type} [Group Y] (hZ : Subgroup.center Y = ⊥) {t : Y}
     (hinv : ∀ s, MulAut.conj t (MulAut.conj t s) = s) : t * t = 1 := by
   have h1 : t * t ∈ Subgroup.center Y := by
@@ -293,7 +271,7 @@ theorem QuotCfg.of_inner {P : Type} [Group P] {p : ℕ} {α : MulAut P} {Xh : Su
     (h : QuotCfg p α Xh) {t : P} (hαt : α = MulAut.conj t) :
     orderOf t = 2 ∧ t * t = 1 ∧ (∀ y, α y = y ↔ y ∈ centralizer ({t} : Set P)) ∧
       (∀ x, t * x * t⁻¹ = α x) := by
-  have hZ := center_eq_bot_of_simple h.simple h.nonab
+  have hZ := center_eq_bot_of_simple' h.simple h.nonab
   have ht2 : t * t = 1 := by
     apply sq_eq_one_of_conj_invol hZ
     intro s

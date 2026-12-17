@@ -72,7 +72,7 @@ theorem mem_E {q : X} (hq : q ∈ D.Q) (hM : I.Mat q bas) : q ∈ I.E := by
   have : q ∈ D.Q ⊓ centralizer (I.E : Set X) := mem_inf.mpr ⟨hq, hM.mem_centralizer⟩
   rwa [D.inf_centralizer] at this
 
-theorem d_inv_mat : I.Mat D.d⁻¹ (comp dCols dCols) := D.d_mat.inv dCols_ddCols'
+theorem d_inv_mat : I.Mat D.d⁻¹ (comp dCols dCols) := D.d_mat.inv dCols_cube
 
 omit D in
 theorem wV_inv_self (v : V4) : (I.wV v)⁻¹ = I.wV v :=

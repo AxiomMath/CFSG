@@ -42,8 +42,6 @@ theorem vpK : fIdx.all (fun i =>
     Nat.beq (pcomp 1755 11 (mask 11) (VP i) Pi) (pcomp 1755 11 (mask 11) Pi (V i))) = true := by
   quickRfl
 
-theorem piPI : permOK 1755 11 (mask 11) (1755 * 11) Pi PiI = true := by quickRfl
-
 theorem negPiSift : (siftK 1755 11 (mask 11) (1755 * 11) (pidn 1755 11) TitsH.LR TitsH.TRI TitsH.BP 5 0
     Pi).not = true := by quickRfl
 

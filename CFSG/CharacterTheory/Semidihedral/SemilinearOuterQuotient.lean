@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoCoordinateQuotients
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DeterminantSquare
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -81,7 +83,7 @@ theorem squareClass_card_two (K : Type u) [Field K] [Finite K]
     (K ≃+* K) ≃* (K ≃ₐ[ZMod p] K) := by
   letI : Algebra (ZMod p) K := ZMod.algebra K p
   exact {
-    toFun := fun sigma => AlgEquiv.ofRingEquiv (f := sigma) (by
+    toFun := fun sigma => AlgEquiv.ofCommutes (e := sigma) (by
       intro x
       exact DFunLike.congr_fun (RingHom.ext_zmod
         (sigma.toRingHom.comp (algebraMap (ZMod p) K)) (algebraMap (ZMod p) K)) x)
@@ -104,11 +106,6 @@ theorem fieldAut_card (K : Type u) [Field K] [Finite K]
   change p ^ Module.finrank (ZMod p) K = p ^ f
   rw [FiniteField.pow_finrank_eq_natCard, hcard]
 
-theorem eq_of_nonone_of_card_two {H : Type u} [Group H]
-    (hcard : Nat.card H = 2) {a b : H} (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  obtain ⟨c, _hc, hu⟩ := (Nat.card_eq_two_iff' (1 : H)).mp hcard
-  exact (hu a ha).trans (hu b hb).symm
-
 theorem isSquare_field_map_iff {K : Type u} [Field K]
     (sigma : K ≃+* K) (a : Kˣ) :
     IsSquare (Units.map sigma.toMonoidHom a) ↔ IsSquare a := by
@@ -126,7 +123,7 @@ theorem squareClassMap_field (K : Type u) [Field K] [Finite K]
     rw [squareClassMap_eq_one, squareClassMap_eq_one, isSquare_field_map_iff]
   by_cases ha : squareClassMap K a = 1
   · exact (h.mpr ha).trans ha.symm
-  · exact eq_of_nonone_of_card_two (squareClass_card_two K hK)
+  · exact eq_of_ne_one_of_card_two (squareClass_card_two K hK)
       (fun hc => ha (h.mp hc)) ha
 
 theorem pglDet_field (K : Type u) [Field K] [Finite K]

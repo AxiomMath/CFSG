@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.G23F48.ConjCount
 public import Certificates.Kernel.G23F48.A22Glue
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -140,7 +141,7 @@ theorem prep_s0g {j : ℕ} (hj : j < 3) :
       Orb.PRep 728 10 (S0C.S j) (s0g j) ∧ Orb.PRep 728 10 (S0C.SI j) (s0g j)⁻¹ := by
   obtain ⟨g, hg, hgi⟩ := CFSG.KC.EnumSound.permOK_perm (allN_spec s0_perm j (by omega))
   have ht : CFSG.ONSchreier.PRep 728 (burnsideF48t_g23S0Arr ())[j]! g := fun x => by
-    rw [s0Arr_get.2 j hj, Orb.unpack_get x.2]
+    rw [s0Arr_get.2 j hj, SporSch.unpack_getT x.2]
     exact hg x
   rw [s0g, onPermOfArr_eq ht]
   exact ⟨ht, hg, hgi⟩
@@ -176,12 +177,12 @@ theorem B_le_normalizer : arrGen 728 burnsideF48t_g23BArr ≤
     have hc : Orb.PRep 728 10 (pconj 728 10 (LP i) (LPI i) (S0C.S j)) (sig i * s0g j * (sig i)⁻¹) :=
       Orb.prep_pcomp (by norm_num) (Orb.prep_pcomp (by norm_num) (prep_letter (by omega)).2.1
         (prep_s0g hj).2.1) (prep_letter (by omega)).2.2
-    rw [oprep_unique hc hw]
+    rw [Suz27216.suzPrep_eq hc hw]
     exact wv_mem (fun t ht => s0g_mem ht) _ wS_lt
   have hnorm : ∀ k < 2, sig k ∈
       Subgroup.normalizer (arrGen 728 (burnsideF48t_g23S0Arr ()) : Set (Equiv.Perm (Fin 728))) := by
     intro k hk2
-    refine mem_normalizer_of_conj fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     have hle : arrGen 728 (burnsideF48t_g23S0Arr ()) ≤
         (arrGen 728 (burnsideF48t_g23S0Arr ())).comap (MulAut.conj (sig k)).toMonoidHom := by
       refine (le_of_eq hS).trans ?_

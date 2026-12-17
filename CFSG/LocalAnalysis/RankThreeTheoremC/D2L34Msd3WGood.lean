@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3WEscape
 import CFSG.RankThree.PartOne.N143.GroupLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -12,26 +15,6 @@ open CFSG.PreuniquenessRankFour.Helpers
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem normalizer_le_of_map_conj_le {M Q : Subgroup G} {m : G} (hm : m ∈ M)
-    (h : Subgroup.normalizer ((Q.map (MulAut.conj m).toMonoidHom : Subgroup G) : Set G) ≤ M) :
-    Subgroup.normalizer (Q : Set G) ≤ M := by
-  intro g hg
-  have himage : (MulAut.conj m) g ∈ M := by
-    apply h
-    rw [← Subgroup.map_equiv_normalizer_eq Q (MulAut.conj m)]
-    exact Subgroup.mem_map_of_mem _ hg
-  have hprod := M.mul_mem (M.mul_mem (M.inv_mem hm) himage) hm
-  simpa [MulAut.conj_apply, mul_assoc] using hprod
-
-theorem ne_bot_of_one_le_pRank {Q : Subgroup G} (h : 1 ≤ CFSG.Open.pRank 3 Q) : Q ≠ ⊥ := by
-  intro hQ
-  obtain ⟨E, hE, -, hEcard⟩ := pRank_attained 3 Nat.prime_three Q
-  rw [hQ, le_bot_iff] at hE
-  rw [hE, Subgroup.card_bot] at hEcard
-  have := Nat.one_lt_pow (by omega : CFSG.Open.pRank 3 Q ≠ 0) Nat.prime_three.one_lt
-  omega
 
 omit [Finite G] in
 theorem isEA3_of_isElemAbelian {E : Subgroup G} (h : IsElemAbelian 3 E) :
@@ -98,7 +81,7 @@ theorem exists_E27_centralizing_of_normalizes {Z F : Subgroup G} (hZ : IsElemAbe
       hZC.trans (Subgroup.centralizer_le_normalizer _)
     have hcommZK : ∀ z ∈ Z, ∀ k ∈ K, z * k = k * z := fun z hz k hk =>
       Subgroup.mem_centralizer_iff.mp (hKC hk) z hz
-    have hcard := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hKN
+    have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hKN
     rw [hZ9, hK9'] at hcard
     have hZKdvd : Nat.card (Z ⊓ K : Subgroup G) ∣ 9 := hZ9 ▸ Subgroup.card_dvd_of_le inf_le_left
     have hZKne : Nat.card (Z ⊓ K : Subgroup G) ≠ 9 := by
@@ -132,7 +115,7 @@ theorem exists_E27_centralizing_of_normalizes {Z F : Subgroup G} (hZ : IsElemAbe
       have hUnion : Z ⊔ K = Subgroup.closure ((Z : Set G) ∪ (K : Set G)) := by
         rw [Subgroup.closure_union, Subgroup.closure_eq, Subgroup.closure_eq]
       rw [hUnion]
-      refine CFSG.RankThree.PartOne.N143.closure_comm_exp' (p := 3) _ ?_ ?_
+      refine closure_comm_exp (p := 3) _ ?_ ?_
       · rintro a (ha | ha) b (hb | hb)
         · exact hZcomm a ha b hb
         · exact hcommZK a ha b hb
@@ -214,7 +197,7 @@ theorem D2L34SideCtx3.hasGoodE9_of_centralizes
   have hEp : IsPGroup 3 E := IsPGroup.of_card (n := 2) (by rw [hE9]; norm_num)
   refine ⟨E, hEX, hEel, hE9, (fullCore_le_iff 3 1 E M).mpr fun Q hQE hrank => ?_⟩
   exact h.normalizer_le_of_centralizes_E27 (hQE.trans hEM) (hEp.to_le hQE)
-    (ne_bot_of_one_le_pRank hrank) hFM hFel hF27 fun q hq f hf => hcomm q (hQE hq) f hf
+    (UniquenessCase.PartOne.Section8.k89ooy_ne_bot_of_one_le_pRank hrank) hFM hFel hF27 fun q hq f hf => hcomm q (hQE hq) f hf
 
 theorem D2L34SideCtx3.hasGoodE9_of_le_E27
     (h : D2L34SideCtx3 G d P M A H R Rbar K) {X E F : Subgroup G} (hEX : E ≤ X) (hEF : E ≤ F)

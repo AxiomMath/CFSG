@@ -35,6 +35,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+public import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -78,10 +79,6 @@ theorem decomp_unique {V₁ V₂ : Subgroup V} (hinf : V₁ ⊓ V₂ = ⊥) {a b
   have h3 : a = c := (inv_mul_eq_one.mp h2).symm
   subst h3
   exact ⟨rfl, mul_left_cancel h⟩
-
-theorem exists_decomp {V₁ V₂ : Subgroup V} (hsup : V₁ ⊔ V₂ = ⊤) (v : V) :
-    ∃ a ∈ V₁, ∃ b ∈ V₂, a * b = v :=
-  Subgroup.mem_sup.mp (hsup ▸ Subgroup.mem_top v)
 
 @[expose] noncomputable def proj {V₁ V₂ : Subgroup V} (hinf : V₁ ⊓ V₂ = ⊥)
     (hsup : V₁ ⊔ V₂ = ⊤) : V →* V where

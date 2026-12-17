@@ -345,12 +345,12 @@ theorem exists_root_mem_E8 (X : AddSubgroup (Fin Tag.E8.rank → ZMod 3)) (hX : 
 
 theorem frameE8_reflections (v : Fin Tag.E8.rank → ℤ) :
     (List.ofFn fun i => rootReflection (frameE8.root i)).prod • v = -v := by
-  refine smul_eq_neg_of_single (fun j => ?_) v
+  refine HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest7Aux.smul_eq_neg_of_single (fun j => ?_) v
   have e : (List.ofFn fun i => rootReflection (frameE8.root i)) =
       (List.ofFn frameE8Root).map rootReflection := by
     rw [List.map_ofFn]
     rfl
-  rw [e, list_map_rootReflection_prod_smul _ (fun β hβ => by
+  rw [e, LocalAnalysis.GLTheoremA.KD264Lie.X1F4Conj.prod_map_rootReflection_smul _ (fun β hβ => by
       obtain ⟨i, rfl⟩ := List.mem_ofFn.1 hβ
       exact frameE8.isRoot i)]
   exact frameE8_reflections_single j

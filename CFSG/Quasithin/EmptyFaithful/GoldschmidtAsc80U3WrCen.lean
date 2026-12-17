@@ -33,7 +33,7 @@ theorem mem_diagU_of_commute_xOU (hp2 : p ≠ 2) [Finite F] {u : ↥(muU hF)}
   simp only [matU_mul] at hm
   rw [hr, matU_xOU, val_inv_eq_neg_u hi] at hm
   obtain ⟨h01, h02, h10, h12, h20, h21⟩ :=
-    offdiag_zero_of_scalar_commute (two_ne_zero_u hp2 hF) hi hr3 hm
+    offdiag_zero_of_scalar_commute (A312U3.two_ne_zero_of_card_sq hp2 hF) hi hr3 hm
   exact ⟨h01, h02, h10, h12, h20, h21⟩
 
 theorem flipU_mul_self (hF : Nat.card F = p ^ 2) : flipU hF * flipU hF = 1 := by
@@ -69,14 +69,10 @@ theorem piU_flipU_mem_normalizer (hF : Nat.card F = p ^ 2) :
     piU p F (flipU hF) ∈ Subgroup.normalizer (diagCU hF : Set (PSU3F p F)) :=
   Subgroup.le_normalizer_map (piU p F) ⟨flipU hF, flipU_mem_normalizer hF, rfl⟩
 
-theorem comap_piU_leviCU_wr (hp2 : p ≠ 2) (hF : Nat.card F = p ^ 2) :
-    (leviCU hF).comap (piU p F) = leviU hF :=
-  Subgroup.comap_map_eq_self (ker_piU_le_leviU hp2 hF)
-
 theorem piU_flipU_not_mem_leviCU (hp2 : p ≠ 2) (hF : Nat.card F = p ^ 2) :
     piU p F (flipU hF) ∉ leviCU hF := fun h => by
   have hc : flipU hF ∈ (leviCU hF).comap (piU p F) := h
-  rw [comap_piU_leviCU_wr hp2 hF] at hc
+  rw [comap_leviCU hp2 hF] at hc
   exact flipU_not_mem_leviU hp2 hF hc
 
 theorem centralizer_commutator_eq_diagCU (hp2 : p ≠ 2) [Finite F] {u : ↥(muU hF)}

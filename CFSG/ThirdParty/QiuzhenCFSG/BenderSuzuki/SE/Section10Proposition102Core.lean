@@ -3,6 +3,8 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section10Proposition102Nilpotent
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition84Sylow
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.V.theorem_8_14
 
 namespace CFSG
 end CFSG
@@ -48,7 +50,7 @@ public theorem proposition102_commutator_sup_eq_left
     have hcp : ⁅c, p⁆ = 1 := by
       exact commutatorElement_eq_one_iff_commute.mpr
         (Subgroup.mem_centralizer_iff.mp (hCcentralP hc) p hp).symm
-    rw [← hec, commutator_mul_left, hcp]
+    rw [← hec, commutatorElement_mul_left_eq_conj_mul, hcp]
     simpa using Subgroup.commutator_mem_commutator he hp
   · exact Subgroup.commutator_mono
       (by rw [hD]; exact le_sup_left) le_rfl
@@ -156,7 +158,7 @@ public theorem proposition102_H_core
         hAPnormal)
   have hPnormH : P ≤ Subgroup.normalizer (H : Set X) := by
     intro q hq
-    exact mem_normalizer_sup_of_mem_normalizers (hPnormK hq) (hAPnorm hq)
+    exact mem_normalizer_sup' (hPnormK hq) (hAPnorm hq)
   have hH_le_N : H ≤ N := by
     apply sup_le
     · exact le_sup_left

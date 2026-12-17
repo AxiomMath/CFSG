@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Misc.Perm.HS100.NChecks
 public import Certificates.Kernel.Misc.Perm.HS100.S0Glue
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Prelude
 
 set_option maxRecDepth 400000
 
@@ -16,11 +17,11 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin
   CFSG.EvenSporadicStandard.HSStd.Zassenhaus.I2 CFSG.KC.Misc.HexFlat
 open CFSG.KC.Misc.ArrEnum (permB pp_of_permB memK)
 open CertificateChecks.KernelMisc.HS100
-open CertificateChecks.KernelMisc.HS100.Five (eqA_F hidA pidPP and_of commA_F)
+open CertificateChecks.KernelMisc.HS100.Five (eqA_F hidA pidPP commA_F)
 open CertificateChecks.KernelMisc.HS100.S0 (e0_get e0Pin listOf getOf any_eq cE0 cK cK_eq keysOK)
 
 theorem perms' : (∀ k < 2, permB 100 7 (NX.F k) = true) ∧ (∀ k < 2, permB 100 7 (RX k) = true) :=
-  ⟨fun k hk => allN_spec (and_of perms).1 k hk, fun k hk => allN_spec (and_of perms).2 k hk⟩
+  ⟨fun k hk => allN_spec (CFSG.and_of perms).1 k hk, fun k hk => allN_spec (CFSG.and_of perms).2 k hk⟩
 
 theorem nums' : NN.ng = 2 ∧ NN.N = 11520 ∧ ∀ k < 2, NN.G k = NX.F k := by
   have h := nums
@@ -41,7 +42,7 @@ theorem cRX {k : ℕ} (hk : k < 2) : canonK 100 7 (mask 7) (100 * 7) (RX k) = tr
   (pp_of_permB sz (perms'.2 k hk)).1
 
 theorem ppE {i : ℕ} (hi : i < 4) : PP 100 7 (S0.EX.F i) :=
-  pp_of_permB sz (allN_spec (and_of S0.zperm).2 i hi)
+  pp_of_permB sz (allN_spec (CFSG.and_of S0.zperm).2 i hi)
 
 theorem cNN : ∀ i < NN.N, canonK 100 7 (mask 7) (100 * 7) (NN.T i) = true := bfsK_canon NN.ok
 

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4OmVec
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4OmNoAlt
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4OmNonsing
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
 
 public section
 
@@ -25,7 +26,7 @@ open scoped Matrix
 
 private theorem reflect_apply_trv {a : Fin 6 → ZMod 2} (ha : qMinus a = 1) (x : Fin 6 → ZMod 2) :
     reflect qMinusForm a x = trv a x := by
-  rw [reflect_apply_of_map_eq_one (by rwa [qMinusForm_apply]), polar_qMinusForm]
+  rw [LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one (by rwa [qMinusForm_apply]), polar_qMinusForm]
   rfl
 
 @[expose] def cK (y : Fin 4 → ZMod 2) : Fin 6 → ZMod 2 :=

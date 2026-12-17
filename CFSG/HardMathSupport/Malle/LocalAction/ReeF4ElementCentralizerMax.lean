@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Malle.LocalAction.ReeF4ElementCentralizer
 public import CFSG.HardMathSupport.Malle.LocalAction.AbelianTwentyFiveGL4Cyclic
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSz32Local
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public noncomputable section
 
@@ -90,7 +92,7 @@ theorem centralizer_normalizer_maximal (hK : Nat.card K = 2 ^ (2 * 2 + 1))
     have hcAP : ∀ a ∈ A, ∀ b ∈ (P : Subgroup (ReeTag.F4.reeGamma K 2)) ⊓ S, a * b = b * a :=
       fun a ha b hb => hcomm a ha b hb.2
     have hp' : p ∈ A ⊔ ((P : Subgroup (ReeTag.F4.reeGamma K 2)) ⊓ S) := hPsup ▸ hp
-    obtain ⟨a, ha, t, ht, rfl⟩ := mem_sup_of_commute hcAP hp'
+    obtain ⟨a, ha, t, ht, rfl⟩ := mem_sup_of_comm hcAP hp'
     have hts : (⟨t, ht.2⟩ : ↥S) ∈ T' := Subgroup.mem_subgroupOf.2 ht
     have h1 := (Subgroup.mem_normalizer_iff.1 hs _).1 hts
     have h2 := (Subgroup.mem_subgroupOf.1 h1).1
@@ -127,7 +129,7 @@ theorem centralizer_normalizer_maximal (hK : Nat.card K = 2 ^ (2 * 2 + 1))
     apply le_antisymm
     · intro h hh
       have hhC : h ∈ A ⊔ S := hsup ▸ hH₂ hh
-      obtain ⟨a, ha, s, hs, rfl⟩ := mem_sup_of_commute hcA hhC
+      obtain ⟨a, ha, s, hs, rfl⟩ := mem_sup_of_comm hcA hhC
       have hsH : s ∈ H := by
         have : s = a⁻¹ * (a * s) := by group
         rw [this]

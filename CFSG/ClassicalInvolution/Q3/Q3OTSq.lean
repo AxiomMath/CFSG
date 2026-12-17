@@ -99,9 +99,9 @@ theorem twinSqAlpha3_odd {n : ℕ} (hadm : StatedLieAdmissible .POmegaOdd n 3 1)
   have hn3 : 3 ≤ n := hadm.2.2.1
   have hp : Nat.Prime 3 := Nat.prime_three
   have : Fact (Nat.Prime 3) := ⟨hp⟩
-  have hodd := ModelFacts.TG3.odd_natCard_galoisField_three
-  have hF3 := ModelFacts.TG3.natCard_galoisField_three
-  have h2 : (2 : 𝔽₃) ≠ 0 := ModelFacts.TG3.two_ne_zero_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have hF3 := Q3Z.natCard_galoisField_three
+  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   have hdim : Module.finrank 𝔽₃ (Fin n ⊕ Fin n ⊕ Unit → 𝔽₃) = 2 * n + 1 := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_sum, Fintype.card_fin,
       Fintype.card_unit]
@@ -119,7 +119,7 @@ theorem twinSqAlpha3_odd {n : ℕ} (hadm : StatedLieAdmissible .POmegaOdd n 3 1)
     (Q3TWY.centralQuot3_odd hn3)
     (fun H _ _ ψ hψ => autOddFreeInnerTag_of_not_D4 hD4 hT hp trivial hadm ↥ψ.range
       ψ.rangeRestrict ψ.rangeRestrict_surjective (ker_rangeRestrict_le ψ hψ))
-    (fun R hR r hr hrc => fund_noncentral_modelUniv (p := 3) (e := 1) (t := .POmegaOdd)
+    (fun R hR r hr hrc => S28.fund_noncentral_center (p := 3) (f := 1) (t := .POmegaOdd)
       (n := n) trivial hadm (by simp) R hR r hr hrc)
 
 theorem twinSqAlpha3_plus {n : ℕ} (hadm : StatedLieAdmissible .POmegaPlus n 3 1)
@@ -128,15 +128,15 @@ theorem twinSqAlpha3_plus {n : ℕ} (hadm : StatedLieAdmissible .POmegaPlus n 3 
   have hn3 : 3 ≤ n := by omega
   have hp : Nat.Prime 3 := Nat.prime_three
   have : Fact (Nat.Prime 3) := ⟨hp⟩
-  have hodd := ModelFacts.TG3.odd_natCard_galoisField_three
-  have hF3 := ModelFacts.TG3.natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have hF3 := Q3Z.natCard_galoisField_three
   have hdim : Module.finrank 𝔽₃ (Fin n ⊕ Fin n → 𝔽₃) = 2 * n := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
     ring
   have : Group.IsPerfect (spinGroup (quadPlus n 𝔽₃)) := isPerfect_spinGroup_quadPlus hn3
   have hD4 : ¬ (StatedLieTag.POmegaPlus = .POmegaPlus ∧ n = 4) := fun h => by omega
   have hT : StatedLieTag.POmegaPlus ≠ .trialityD4 := by decide
-  have hnc := fund_noncentral_modelUniv (p := 3) (e := 1) (t := .POmegaPlus) (n := n) trivial hadm
+  have hnc := S28.fund_noncentral_center (p := 3) (f := 1) (t := .POmegaPlus) (n := n) trivial hadm
     (by simp)
   have key : ∀ M : LieUniversal, M = ⟨spinGroup (quadPlus n 𝔽₃), plusDatum n 𝔽₃ hn3⟩ →
       (∀ R ∈ fundamentalSubgroups .POmegaPlus M.D, ∀ r ∈ R, r ∈ Subgroup.center M.K → r = 1) →
@@ -160,8 +160,8 @@ theorem twinSqAlpha3_minus {n : ℕ} (hadm : StatedLieAdmissible .POmegaMinus n 
   have hn4 : 4 ≤ n := hadm.2.2
   have hp : Nat.Prime 3 := Nat.prime_three
   have : Fact (Nat.Prime 3) := ⟨hp⟩
-  have hodd := ModelFacts.TG3.odd_natCard_galoisField_three
-  have hF3 := ModelFacts.TG3.natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have hF3 := Q3Z.natCard_galoisField_three
   have hirr := minusCoeffs_irr 3 1
   have hdim : Module.finrank 𝔽₃ (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → 𝔽₃) = 2 * n := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_sum, Fintype.card_fin,
@@ -183,7 +183,7 @@ theorem twinSqAlpha3_minus {n : ℕ} (hadm : StatedLieAdmissible .POmegaMinus n 
     (Q3TY.centralQuot3_minus hadm)
     (fun H _ _ ψ hψ => autOddFreeInnerTag_of_not_D4 hD4 hT hp trivial hadm ↥ψ.range
       ψ.rangeRestrict ψ.rangeRestrict_surjective (ker_rangeRestrict_le ψ hψ))
-    (fun R hR r hr hrc => fund_noncentral_modelUniv (p := 3) (e := 1) (t := .POmegaMinus)
+    (fun R hR r hr hrc => S28.fund_noncentral_center (p := 3) (f := 1) (t := .POmegaMinus)
       (n := n) trivial hadm (by simp) R hR r hr hrc)
 
 end Tags

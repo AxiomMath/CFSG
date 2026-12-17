@@ -142,7 +142,7 @@ theorem two_pow_le_card_B (h1 : W16One G) (h5 : W16Five G)
   have hnle := (c.hatL_shape h1 h5 h15 hS Mo c.g_mem c.g_not).2
   obtain ⟨m, -, hBm⟩ := c.B_conj
   have hcardB : Nat.card B = Nat.card V₀ := by
-    rw [hBm, E3.card_conjSubgroup, E3.card_conjSubgroup]
+    rw [hBm, S153E.card_conjSubgroup153, S153E.card_conjSubgroup153]
   have hV₀ea : IsElemAbelian 2 V₀ := c.cex.hyp.h6.elemAbelian.mono c.cex.hyp.h6.le
   have hcardV₀ : Nat.card V₀ = 2 ^ mSub V₀ := card_eq_two_pow_mSub hV₀ea.isPGroup
   rw [hcardB, hcardV₀]

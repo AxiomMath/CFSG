@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.W16QDCfg
 public import CFSG.LocalAnalysis.WeakClosure81.W16QDFiveAbs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma64
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerCentralKernel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -15,29 +17,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem w16q_odd_card_fusionOddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (fusionOddCore X)) :=
-  CFSG.EvenSporadicStandard.Fin76b.odd_natCard_fusionOddCore X
-
-private theorem w16q_le_fusionOddCore {X : Type*} [Group X] {N : Subgroup X} [N.Normal]
-    (hN : Odd (Nat.card N)) : N ≤ fusionOddCore X :=
-  CFSG.EvenSporadicStandard.Fin76b.le_fusionOddCore hN
-
-omit [Finite G] in
-private theorem w16q_le_normalizer_centralizer {K R : Subgroup G}
-    (h : K ≤ normalizer (R : Set G)) :
-    K ≤ normalizer (centralizer (R : Set G) : Set G) := by
-  rw [Subgroup.le_normalizer_iff] at h ⊢
-  intro g hg c hc
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro r hr
-  have hr' : g⁻¹ * r * g ∈ R := by
-    simpa using h g⁻¹ (K.inv_mem hg) r hr
-  have hcr : (g⁻¹ * r * g) * c = c * (g⁻¹ * r * g) := hc _ hr'
-  calc r * (g * c * g⁻¹) = g * ((g⁻¹ * r * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * r * g)) * g⁻¹ := by rw [hcr]
-    _ = g * c * g⁻¹ * r := by group
 
 omit [Finite G] in
 private theorem w16q_le_normalizer_fusionOddCoreOf (L : Subgroup G) :
@@ -56,7 +35,7 @@ private theorem w16q_le_fusionOddCoreOf {L N : Subgroup G} (hNL : N ≤ L)
     (Subgroup.normal_subgroupOf_iff_le_normalizer hNL).mpr hNnorm
   have hcard : Nat.card (N.subgroupOf L) = Nat.card N :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNL).toEquiv
-  have hle : N.subgroupOf L ≤ fusionOddCore ↥L := w16q_le_fusionOddCore (hcard ▸ hodd)
+  have hle : N.subgroupOf L ≤ fusionOddCore ↥L := EvenSporadicStandard.M23Std.le_fusionOddCore_of_odd (hcard ▸ hodd)
   calc N = (N.subgroupOf L).map L.subtype := (Subgroup.map_subgroupOf_eq_of_le hNL).symm
     _ ≤ (fusionOddCore ↥L).map L.subtype := Subgroup.map_mono hle
     _ = fusionOddCoreOf L := rfl
@@ -77,7 +56,7 @@ theorem Cfg1616.fusionOddCoreOf_eq_bot {M V₀ V U S H : Subgroup G} (c : Cfg161
   have hR₀H : pCoreOf 2 (centralizer (U : Set G)) ≤ H := hOS.trans c.min.fam16.1
   have hNodd : Odd (Nat.card (fusionOddCoreOf H)) := by
     rw [fusionOddCoreOf, Subgroup.card_map_of_injective H.subtype_injective]
-    exact w16q_odd_card_fusionOddCore ↥H
+    exact CGT.Timmesfeld75.odd_card_fusionOddCore ↥H
   have hHN : H ≤ normalizer (fusionOddCoreOf H : Set G) :=
     w16q_le_normalizer_fusionOddCoreOf H
   have hHR₀ : H ≤ normalizer (pCoreOf 2 (centralizer (U : Set G)) : Set G) :=
@@ -164,7 +143,7 @@ theorem inf_centralizer_iSub16_le [Finite X] (d : DichCfg M V₀ V U S H φ) {p 
   have hKnormI : conjClosure V H ≤ normalizer (iSub16 V H : Set G) := hKH.trans hHnormI
   have hKnormC : conjClosure V H ≤
       normalizer (centralizer (iSub16 V H : Set G) : Set G) :=
-    w16q_le_normalizer_centralizer hKnormI
+    le_normalizer_centralizer_of_le_normalizer hKnormI
   have hKnormD : conjClosure V H ≤ normalizer (D : Set G) := by
     change conjClosure V H ≤
       normalizer (conjClosure V H ⊓ centralizer (iSub16 V H : Set G) : Set G)
@@ -212,7 +191,7 @@ theorem inf_centralizer_iSub16_le [Finite X] (d : DichCfg M V₀ V U S H φ) {p 
     exact d.cfg.not_conjClosure_le hKM
   have hp3odd : Odd (p ^ 3) := by
     rw [← h.card_O]
-    exact w16q_odd_card_fusionOddCore X
+    exact CGT.Timmesfeld75.odd_card_fusionOddCore X
   have hpodd : Odd p := (Nat.odd_pow_iff (by norm_num : 3 ≠ 0)).mp hp3odd
   have hYinfO : Y ⊓ fusionOddCore X = ⊥ := by
     refine (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard ?_))
@@ -308,7 +287,7 @@ theorem inf_centralizer_iSub16_le [Finite X] (d : DichCfg M V₀ V U S H φ) {p 
   have hHnormD : H ≤ normalizer (D : Set G) := by
     change H ≤ normalizer (conjClosure V H ⊓ centralizer (iSub16 V H : Set G) : Set G)
     exact (le_inf (le_normalizer_conjClosure V H)
-      (w16q_le_normalizer_centralizer hHnormI)).trans
+      (le_normalizer_centralizer_of_le_normalizer hHnormI)).trans
       (inf_normalizer_le_normalizer_inf (H := conjClosure V H)
         (K := centralizer (iSub16 V H : Set G)))
   have hR'norm : H ≤ normalizer (R.map D.subtype : Set G) := by

@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.S81A5Basic
 public import CFSG.RankThree.GF2n.Smith81.S81RDot
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 open Matrix
 
@@ -60,9 +63,9 @@ theorem exists_sl_fix_axis_map {f a u₁ v₁ u v : Fin 6 → K} (hf : f ≠ 0)
   have hδc : δ ⬝ᵥ c = 0 := by rw [hδ, e3, hc, sub_self]
   have ht_mulVec : ∀ x, (1 + vecMulVec (-c) δ).mulVec x = x - (δ ⬝ᵥ x) • c := by
     intro x
-    rw [one_add_vecMulVec_mulVec, smul_neg, sub_eq_add_neg]
+    rw [transv_mulVec, smul_neg, sub_eq_add_neg]
   have ht_det : (1 + vecMulVec (-c) δ).det = 1 := by
-    rw [det_one_add_vecMulVec, dotProduct_neg, hδc, neg_zero, add_zero]
+    rw [ComponentClassification.UnbalancedCatalog.EvenLinearSL.det_one_add_vecMulVec, dotProduct_neg, hδc, neg_zero, add_zero]
   refine ⟨g * (1 + vecMulVec (-c) δ), ?_, ?_, ?_, ?_, ?_⟩
   · rw [Matrix.det_mul, hgdet, ht_det, one_mul]
   · rw [← Matrix.mulVec_mulVec, ht_mulVec, hδa, zero_smul, sub_zero, e0]

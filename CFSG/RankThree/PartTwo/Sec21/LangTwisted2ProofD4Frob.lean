@@ -41,7 +41,7 @@ theorem weylElt_two_conj_pinnedX {γ : Fin TwistTag.D4.tag.rank → ℤ}
         (weylElt TwistTag.D4.tag L 2 1)⁻¹ =
       pinnedX TwistTag.D4.tag L (reflect TwistTag.D4.tag 2 γ) c := by
   rw [← canonicalRep_simple (coxeterSystem TwistTag.D4.tag) L 2,
-    canonicalRep_mul_pinnedX_mul_inv_of_two (CharP.cast_eq_zero L 2) _ hγ, simple_smul]
+    StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two (CharP.cast_eq_zero L 2) _ hγ, simple_smul]
 
 theorem secFrob_pinnedX (Fr : L →+* L) {γ : Fin TwistTag.D4.tag.rank → ℤ}
     (hγ : IsRoot TwistTag.D4.tag γ) (c : L) :
@@ -562,3 +562,70 @@ theorem secFixHom_bijective [IsAlgClosed L] {μ : Lˣ} (hμ : (μ : L) ^ 2 + μ 
   MulEquiv.ofBijective _ (secFixHom_bijective hμ hFr)
 
 end CFSG.RankThree.PartTwo.Sec8.LangTwisted2Proof
+
+end
+
+namespace CFSG.HardMathSupport.Lang.E6Descent.Tri2Pgl
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec8
+open CFSG.RankThree.PartTwo.Sec8.LangTwisted2Proof
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.AlgebraicGroups
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open LangTwistedProof
+open Matrix
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+set_option linter.unusedSimpArgs false
+variable {L : Type} [Field L] [CharP L 2]
+
+public theorem twistHom_triple (Fr : L →+* L) (j : Fin 3) (a b c : L) :
+    twistHom TwistTag.D4 L Fr (pinnedX TwistTag.D4.tag L (secVec j 0) a *
+        pinnedX TwistTag.D4.tag L (secVec j 1) b * pinnedX TwistTag.D4.tag L (secVec j 2) c) =
+      pinnedX TwistTag.D4.tag L (secVec j 0) (Fr c) *
+        pinnedX TwistTag.D4.tag L (secVec j 1) (Fr a) *
+          pinnedX TwistTag.D4.tag L (secVec j 2) (Fr b) := by
+  obtain ⟨e0, e1, e2⟩ := permLattice_secVec j
+  rw [map_mul, map_mul, twistHom_pinnedX_of_two Fr (isRoot_secVec j 0) a,
+    twistHom_pinnedX_of_two Fr (isRoot_secVec j 1) b,
+    twistHom_pinnedX_of_two Fr (isRoot_secVec j 2) c, e0, e1, e2]
+  have c10 := commute_secVec_pp (L := L) j (i := 1) (k := 0) (Fr a) (Fr c)
+  have c20 := commute_secVec_pp (L := L) j (i := 2) (k := 0) (Fr b) (Fr c)
+  rw [mul_assoc, c20.eq, ← mul_assoc, c10.eq]
+
+end CFSG.HardMathSupport.Lang.E6Descent.Tri2Pgl
+
+namespace CFSG.HardMathSupport.Lang.E6Descent.Tri2Pgl
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec8
+open CFSG.RankThree.PartTwo.Sec8.LangTwisted2Proof
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.AlgebraicGroups
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open LangTwistedProof
+open Matrix
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+set_option linter.unusedSimpArgs false
+variable {L : Type} [Field L] [CharP L 2]
+
+public theorem twistHom_neg_triple (Fr : L →+* L) (j : Fin 3) (a b c : L) :
+    twistHom TwistTag.D4 L Fr (pinnedX TwistTag.D4.tag L (-secVec j 0) a *
+        pinnedX TwistTag.D4.tag L (-secVec j 1) b * pinnedX TwistTag.D4.tag L (-secVec j 2) c) =
+      pinnedX TwistTag.D4.tag L (-secVec j 0) (Fr c) *
+        pinnedX TwistTag.D4.tag L (-secVec j 1) (Fr a) *
+          pinnedX TwistTag.D4.tag L (-secVec j 2) (Fr b) := by
+  obtain ⟨e0, e1, e2⟩ := permLattice_secVec j
+  rw [map_mul, map_mul, twistHom_pinnedX_of_two Fr (IsRoot.neg (isRoot_secVec j 0)) a,
+    twistHom_pinnedX_of_two Fr (IsRoot.neg (isRoot_secVec j 1)) b,
+    twistHom_pinnedX_of_two Fr (IsRoot.neg (isRoot_secVec j 2)) c, permLattice_neg,
+    permLattice_neg, permLattice_neg, e0, e1, e2]
+  have c10 := commute_secVec_nn (L := L) j (i := 1) (k := 0) (Fr a) (Fr c)
+  have c20 := commute_secVec_nn (L := L) j (i := 2) (k := 0) (Fr b) (Fr c)
+  rw [mul_assoc, c20.eq, ← mul_assoc, c10.eq]
+
+end CFSG.HardMathSupport.Lang.E6Descent.Tri2Pgl

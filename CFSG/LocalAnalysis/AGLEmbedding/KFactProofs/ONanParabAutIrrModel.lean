@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 import CFSG.RankThree.PartOne.N143.Inspect613Even
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -25,7 +26,7 @@ theorem classical_model_or_g2 {X : Type} [Group X] (d : TauCeti.ValidLieTypeInde
   cases d with
   | A r q =>
     change q.p = 2 at hd
-    have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
     rw [hd] at h
     exact Or.inl ⟨.PSL, _, _, Or.inl rfl, h⟩
   | twistedA r q =>

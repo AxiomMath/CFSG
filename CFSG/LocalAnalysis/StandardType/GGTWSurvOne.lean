@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTWSurvDefs
 public import CFSG.LocalAnalysis.StandardType.GGTWModel
 public import CFSG.LocalAnalysis.StandardType.GGTWPat1
 public import CFSG.LocalAnalysis.StandardType.GGTWKillXfer
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -13,82 +14,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma l05nS1_refl_apply {p N : ℕ} (c f w : GGTWE p N) :
-    ggTWRefl c f w = w - ggTWdot f w • c := by
-  simp [ggTWRefl, ggDepARefl, ggDepAform, ggTWdot, ggDepAdot, LinearMap.smulRight_apply,
-    smul_eq_mul]
-
-private lemma l05nS1_dot_of_comp_symm {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] (αa : Module.Dual (ZMod p) V) (θ : V ≃ₗ[ZMod p] GGTWE p N) :
-    ∃ αa' : GGTWE p N, ∀ v : GGTWE p N, ggTWdot αa' v = αa (θ.symm v) := by
-  classical
-  refine ⟨fun i => αa (θ.symm.toLinearMap (fun j => if i = j then (1 : ZMod p) else 0)), ?_⟩
-  intro v
-  have hlin := LinearMap.pi_apply_eq_sum_univ (αa.comp θ.symm.toLinearMap) v
-  have hcomp : αa (θ.symm v) = (αa.comp θ.symm.toLinearMap) v := rfl
-  rw [hcomp, hlin]
-  simp only [ggTWdot, ggDepAdot, LinearMap.comp_apply, smul_eq_mul]
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [mul_comm]
-
-private theorem l05nS1_reindex_trans {ι κ ν : Type} (M : CoxeterMatrix ι) (e : ι ≃ κ)
-    (f : κ ≃ ν) : (M.reindex e).reindex f = M.reindex (e.trans f) := by
-  apply CoxeterMatrix.ext
-  funext x y
-  simp only [CoxeterMatrix.reindex_apply, Equiv.symm_trans_apply]
-
-private theorem l05nS1_weyl_reindex {ι κ : Type} {M : CoxeterMatrix ι} (h : GGIsWeylMatrix M)
-    (f : ι ≃ κ) : GGIsWeylMatrix (M.reindex f) := by
-  rcases h with ⟨n, e, hn, h | ⟨hn, h⟩ | ⟨hn, h⟩⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩
-  · exact Or.inl ⟨n, e.trans f, hn, Or.inl (by rw [h, l05nS1_reindex_trans])⟩
-  · exact Or.inl ⟨n, e.trans f, by omega, Or.inr (Or.inl ⟨hn, by rw [h, l05nS1_reindex_trans]⟩)⟩
-  · exact Or.inl ⟨n, e.trans f, by omega,
-      Or.inr (Or.inr ⟨hn, by rw [h, l05nS1_reindex_trans]⟩)⟩
-  · exact Or.inr (Or.inl ⟨e.trans f, by rw [h, l05nS1_reindex_trans]⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨e.trans f, by rw [h, l05nS1_reindex_trans]⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨e.trans f,
-      by rw [h, l05nS1_reindex_trans]⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨e.trans f,
-      by rw [h, l05nS1_reindex_trans]⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.trans f,
-      by rw [h, l05nS1_reindex_trans]⟩))))
-
-private theorem l05nS1_intCartan_reindex {Γ Δ : Type} {M : CoxeterMatrix Γ} {C : Matrix Γ Γ ℤ}
-    (h : GGIntCartan M C) (e : Δ ≃ Γ) :
-    GGIntCartan (M.reindex e.symm) (fun o o' => C (e o) (e o')) := by
-  constructor
-  · intro o
-    simpa using h.1 (e o)
-  · intro o o' hne
-    have hene : e o ≠ e o' := fun hh => hne (e.injective hh)
-    have hh := h.2 (e o) (e o') hene
-    simpa only [CoxeterMatrix.reindex_apply, Equiv.symm_symm] using hh
-
-private lemma l05nS1_hlroots_reindex {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {ι κ : Type} (e : ι ≃ κ) (r : κ → V ≃ₗ[ZMod p] V) (h : κ → V) :
-    ggHLRoots (fun i : ι => r (e i)) (fun i : ι => h (e i)) = ggHLRoots r h := by
-  ext v
-  constructor
-  · rintro ⟨w, hw, i, rfl⟩
-    exact ⟨w, by
-      rw [show Set.range (fun i : ι => r (e i)) = Set.range r from
-        Function.Surjective.range_comp e.surjective r] at hw
-      exact hw, e i, rfl⟩
-  · rintro ⟨w, hw, i, rfl⟩
-    exact ⟨w, by
-      rw [show Set.range (fun i : ι => r (e i)) = Set.range r from
-        Function.Surjective.range_comp e.surjective r]
-      exact hw, e.symm i, by simp⟩
-
-private lemma l05nS1_two_ne_zero {p : ℕ} [Fact p.Prime] (hp : 3 ≤ p) :
-    ((2 : ℤ) : ZMod p) ≠ 0 := by
-  intro h
-  have hdvd : (p : ℤ) ∣ (2 : ℤ) := (ZMod.intCast_zmod_eq_zero_iff_dvd (2 : ℤ) p).mp h
-  have hle : (p : ℤ) ≤ 2 := Int.le_of_dvd (by norm_num) hdvd
-  have h5 : (3 : ℤ) ≤ (p : ℤ) := by exact_mod_cast hp
-  omega
 
 theorem ggTWSurv1_cell {p N : ℕ} [Fact p.Prime] (hp : 3 ≤ p) (hpN : p ∣ N)
     (hN : N = 5 ∨ N = 6 ∨ N = 7 ∨ N = 9 ∨ N = 10)
@@ -188,8 +113,8 @@ theorem ggTWSurv1_cell {p N : ℕ} [Fact p.Prime] (hp : 3 ≤ p) (hpN : p ∣ N)
   let CK' : Matrix (Option {c : Fin (N - 1) // ggTWInJ N pos c.val})
       (Option {c : Fin (N - 1) // ggTWInJ N pos c.val}) ℤ :=
     fun o o' => CK (F.symm o) (F.symm o')
-  have hWMK' : GGIsWeylMatrix MK' := l05nS1_weyl_reindex hWMK F
-  have hCK' : GGIntCartan MK' CK' := l05nS1_intCartan_reindex hCK F.symm
+  have hWMK' : GGIsWeylMatrix MK' := l05nTn_weyl_reindex hWMK F
+  have hCK' : GGIntCartan MK' CK' := l05nTA_intCartan_reindex hCK F.symm
   have hsomeF : ∀ c : {c : Fin (N - 1) // ggTWInJ N pos c.val},
       F.symm (some c) = Sum.inl (eJ.symm c) := fun c => rfl
   have hnoneF : F.symm none = Sum.inr a := rfl

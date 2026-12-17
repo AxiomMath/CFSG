@@ -9,6 +9,8 @@ public import CFSG.Certificates.Kernel.Spor.BindList
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Sporadic.SmallOddCore.CentSpec
 import Mathlib.Tactic.IntervalCases
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Shared.Monster.B.Mathieu.Order
 
 public section
 
@@ -49,10 +51,6 @@ theorem tA_eq : tA = imageList sxAT := by
 theorem tB_eq : tB = imageList sxBT := by
   rw [sxBT_eq]
   decide
-
-theorem img_of_bind {g : Equiv.Perm (Fin 24)} {l : List Nat} {P : Nat} (hl : l = imageList g)
-    (h : bindListK 24 5 P l = true) : imageList g = (unpack 24 5 P).toList := by
-  rw [← hl, ← toArray_eq_of_bindListK h]
 
 theorem imgA : imageList sxAT = (unpack 24 5 (Sx664Q.S 0)).toList := img_of_bind tA_eq bindA
 
@@ -122,7 +120,7 @@ theorem center_eq_one {x : Equiv.Perm (Fin 24)} (ha : Commute x sxA) (hb : Commu
 theorem centerOK : sxCenterOK = true := by
   simp only [sxCenterOK, List.all_eq_true]
   intro T hT
-  obtain ⟨x, -, hx⟩ := exists_mem_of_forall₂_right (forall₂_allTables (by norm_num) sxCert) T hT
+  obtain ⟨x, -, hx⟩ := CFSG.forall₂_mem_left (forall₂_allTables (by norm_num) sxCert) T hT
   rw [commT_eq hx (rep_toTable (by norm_num) sxAT), commT_eq hx (rep_toTable (by norm_num) sxBT)]
   by_cases h1 : x * sxAT = sxAT * x
   · by_cases h2 : x * sxBT = sxBT * x
@@ -224,9 +222,9 @@ theorem facts :
   have h := zReps_sound (by decide) (by decide) chainQ classEq (by norm_num) tA_eq tB_eq clsOK5
     siftR hR (by norm_num) (by norm_num) (by norm_num) (by decide) scansZA
   exact ⟨⟨q1, q2.trans (by decide)⟩, centerOK,
-    ⟨ordTest_of_ordIs szOK' imgA cA (by norm_num) ordA,
-      ordTest_of_ordIs szOK' imgB cB (by norm_num) ordB⟩,
-    wordsTest_of_wordOrdK szOK' imgA imgB wordsAB, r1, h.trans (Nat.eq_of_beq_eq_true totA)⟩
+    ⟨SporSch.MOC.ordTest_of_ordIs' szOK' imgA cA (by norm_num) ordA,
+      SporSch.MOC.ordTest_of_ordIs' szOK' imgB cB (by norm_num) ordB⟩,
+    SporSch.MOC.wordsTest_of_wordOrdK' szOK' imgA imgB wordsAB, r1, h.trans (Nat.eq_of_beq_eq_true totA)⟩
 
 end CertificateChecks.KernelAS91Sx.Sx664OC
 

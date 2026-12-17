@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxL32A
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxL32B
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveQ
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSmallH
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,18 +24,18 @@ theorem false_of_exceptional_pump (hPump : Sol78.AlternatingPumpUpInput)
     {ρJ : ↥(normalizer (J : Set X)) →* Perm (Fin n)} (hρJ : IsPermAction θ ρJ) {c e₀ : X}
     (he₀ : e₀ ∈ J) (hc : orderOf c = 2) (htc : t * c = c * t)
     (hcN : c ∈ normalizer (J : Set X)) (hce : c * e₀⁻¹ ∈ UnbalancedLayer.coreActionKernel J)
-    (hs4 : (coreImage θ he₀).support.card = 4) {Jc : Subgroup X}
+    (hs4 : (coreImage θ he₀).supportFinset.card = 4) {Jc : Subgroup X}
     (hJcJ : Jc ≤ J ⊓ centralizer ({c} : Set X))
     (hJcpc : IsPComponent 2
       (Jc.subgroupOf (centralizer ({t} : Set X) ⊓ centralizer ({c} : Set X))))
     (hinv : ∀ (x : X) (hx : x ∈ J), x * c = c * x → (∃ k : ℕ, x ^ 2 ^ k = 1) →
-      (coreImage θ hx).support ⊆ (coreImage θ he₀).supportᶜ → x ∈ Jc)
-    (hsubP : ∀ x ∈ Jc, ∃ hx : x ∈ J, (coreImage θ hx).support ⊆ (coreImage θ he₀).supportᶜ)
+      (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ → x ∈ Jc)
+    (hsubP : ∀ x ∈ Jc, ∃ hx : x ∈ J, (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ)
     (χ : ↥Jc ⧸ pPrimeCore 2 ↥Jc ≃*
-      alternatingGroup ↥((coreImage θ he₀).supportᶜ : Finset (Fin n)))
+      alternatingGroup ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin n)))
     (hχ : ∀ (x : ↥Jc) (hx : (x : X) ∈ J),
       Perm.ofSubtype ((χ (x : ↥Jc ⧸ pPrimeCore 2 ↥Jc) : alternatingGroup _) :
-        Perm ↥((coreImage θ he₀).supportᶜ : Finset (Fin n))) = coreImage θ hx)
+        Perm ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin n))) = coreImage θ hx)
     {M : Subgroup X} (hMC : M ≤ centralizer ({c} : Set X))
     (hMpc : IsPComponent 2 (M.subgroupOf (centralizer ({c} : Set X)))) (hJcM : Jc ≤ M)
     (htM : t ∈ normalizer (M : Set X)) {p : ℕ} (hp : p.Prime) (hpn : n < p)
@@ -45,8 +47,8 @@ theorem false_of_exceptional_pump (hPump : Sol78.AlternatingPumpUpInput)
       Odd (orderOf (TBLit.oddQuotAction M ⟨y, hy⟩)) ∨
         Odd (orderOf (TBLit.oddQuotAction M ⟨y * t, mul_mem hy htM⟩)))
     (hE3 : ∃ h ∈ M, h * t = t * h ∧ ∃ (hhJ : h ∈ normalizer (J : Set X)) (σD σF : Perm (Fin n)),
-      ρJ ⟨h, hhJ⟩ = σD * σF ∧ (∀ v ∉ (coreImage θ he₀).support, σD v = v) ∧
-      (∀ v ∈ (coreImage θ he₀).support, σF v = v) ∧ Perm.sign σF = -1) : False := by
+      ρJ ⟨h, hhJ⟩ = σD * σF ∧ (∀ v ∉ (coreImage θ he₀).supportFinset, σD v = v) ∧
+      (∀ v ∈ (coreImage θ he₀).supportFinset, σF v = v) ∧ Perm.sign σF = -1) : False := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨h, hhM, hht, hhJ, σD, σF, hsplit, hσD, hσF, hsF⟩ := hE3
@@ -58,8 +60,8 @@ theorem false_of_exceptional_pump (hPump : Sol78.AlternatingPumpUpInput)
   have hJcC : Jc ≤ centralizer ({t} : Set X) ⊓ centralizer ({c} : Set X) :=
     le_inf (hJcJ'.trans hJC) (hJcJ.trans inf_le_right)
   have hres := primeResidual_eq_top_of_isPComponent hJcC hJcpc
-  have hJcperf : ⁅Jc, Jc⁆ = Jc := UnbalancedCorr.commutator_eq_of_isPComponent hJcC hJcpc
-  have hcardF : Fintype.card ↥((coreImage θ he₀).supportᶜ : Finset (Fin n)) = n - 4 := by
+  have hJcperf : ⁅Jc, Jc⁆ = Jc := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJcC hJcpc
+  have hcardF : Fintype.card ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin n)) = n - 4 := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, hs4]
   have hJcq : Nontrivial (↥Jc ⧸ pPrimeCore 2 ↥Jc) := by
     have : Nontrivial (alternatingGroup (Fin (n - 4))) :=
@@ -89,7 +91,7 @@ theorem false_of_exceptional_pump (hPump : Sol78.AlternatingPumpUpInput)
     refine ⟨x, x.2, mem_centralizer_singleton_iff.mp hxc, le_normalizer x.2, ?_⟩
     rw [hρJ.apply_of_mem (by omega) x, hxb]
   have hnormM : ∀ (w : X) (hwN : w ∈ normalizer (J : Set X)), w * c = c * w →
-      (ρJ ⟨w, hwN⟩).support ⊆ (coreImage θ he₀).support →
+      (ρJ ⟨w, hwN⟩).supportFinset ⊆ (coreImage θ he₀).supportFinset →
       w ∈ normalizer (M : Set X) ∧ w ∈ UnbalancedLayer.coreActionKernel Jc := by
     intro w hwN hwc hwD
     obtain ⟨hwJc, hwK⟩ :=
@@ -97,8 +99,8 @@ theorem false_of_exceptional_pump (hPump : Sol78.AlternatingPumpUpInput)
     exact ⟨mem_normalizer_of_mem_normalizer_Jc hMC hMpc hJcM hJcperf hJcq
       (mem_centralizer_singleton_iff.mpr hwc) hwJc, hwK⟩
   have hstepA : ∀ (α : X), orderOf α = 2 → α * c = c * α → α * t = t * α →
-      ∀ hαJ : α ∈ normalizer (J : Set X), (ρJ ⟨α, hαJ⟩).support.card ≤ 2 →
-        (ρJ ⟨α, hαJ⟩).support ⊆ (coreImage θ he₀).support →
+      ∀ hαJ : α ∈ normalizer (J : Set X), (ρJ ⟨α, hαJ⟩).supportFinset.card ≤ 2 →
+        (ρJ ⟨α, hαJ⟩).supportFinset ⊆ (coreImage θ he₀).supportFinset →
           α ∈ UnbalancedLayer.coreActionKernel M → False :=
     fun α hαo hαc hαt hαJ hα2 hαD hαM => false_of_trivial_pump hPump hN1 hnab hKP hunb hnU
       hpair hρJ he₀ hc hs4 hJcJ hJcpc hinv hsubP χ hχ hMC hMpc hJcM hp hpn hpM hpHe hαo hαc hαt
@@ -106,25 +108,25 @@ theorem false_of_exceptional_pump (hPump : Sol78.AlternatingPumpUpInput)
   by_cases hsD : Perm.sign σD = 1
   ·
     have hπodd : Perm.sign π = -1 := by rw [hsplit, Perm.sign_mul, hsD, hsF, one_mul]
-    obtain ⟨d₁, hd₁⟩ : (coreImage θ he₀).support.Nonempty := by
+    obtain ⟨d₁, hd₁⟩ : (coreImage θ he₀).supportFinset.Nonempty := by
       rw [← Finset.card_pos, hs4]
       norm_num
-    have hd₁ne : d₁ ≠ (coreImage θ he₀) d₁ := fun h => (Perm.mem_support.mp hd₁) h.symm
+    have hd₁ne : d₁ ≠ (coreImage θ he₀) d₁ := fun h => (Perm.mem_supportFinset_iff.mp hd₁) h.symm
     set δ : Perm (Fin n) := swap d₁ ((coreImage θ he₀) d₁) with hδdef
-    have hδsupp : δ.support ⊆ (coreImage θ he₀).support := by
-      rw [hδdef, Perm.support_swap hd₁ne]
+    have hδsupp : δ.supportFinset ⊆ (coreImage θ he₀).supportFinset := by
+      rw [hδdef, Perm.supportFinset_swap hd₁ne]
       intro v hv
       simp only [Finset.mem_insert, Finset.mem_singleton] at hv
       rcases hv with h | h
       · rw [h]
         exact hd₁
       · rw [h]
-        exact Perm.apply_mem_support.mpr hd₁
-    have hδcard : δ.support.card = 2 := Perm.card_support_swap hd₁ne
+        exact Perm.apply_mem_supportFinset.mpr hd₁
+    have hδcard : δ.supportFinset.card = 2 := Perm.card_supportFinset_swap hd₁ne
     have hδsign : Perm.sign δ = -1 := Perm.sign_swap hd₁ne
     have hδ2 : δ * δ = 1 := swap_mul_self _ _
     have hδ1 : δ ≠ 1 := fun h => by
-      rw [h, Perm.support_one, Finset.card_empty] at hδcard
+      rw [h, Perm.supportFinset_one, Finset.card_empty] at hδcard
       omega
     have hδσ : δ * coreImage θ he₀ = coreImage θ he₀ * δ := swap_apply_commute hσ2 d₁
     have hwA : π⁻¹ * δ ∈ alternatingGroup (Fin n) := by
@@ -161,7 +163,7 @@ theorem false_of_exceptional_pump (hPump : Sol78.AlternatingPumpUpInput)
     have hβM : y' ^ m ∈ normalizer (M : Set X) := pow_mem hy'M m
     have hρβ : ρJ ⟨y' ^ m, hβJ⟩ = δ := by
       have h1 : (⟨y' ^ m, hβJ⟩ : ↥(normalizer (J : Set X))) = ⟨y', hy'J⟩ ^ m := rfl
-      rw [h1, map_pow, hρy', pow_odd_of_mul_self hδ2 hmodd]
+      rw [h1, map_pow, hρy', cbtPow_odd hδ2 hmodd]
     have hβK : y' ^ m ∈ UnbalancedLayer.coreActionKernel M := by
       rw [mem_coreActionKernel_iff_oddQuotAction hβM]
       set q := TBLit.oddQuotAction M ⟨y', hy'M⟩ with hqdef
@@ -207,8 +209,8 @@ theorem false_of_exceptional_pump (hPump : Sol78.AlternatingPumpUpInput)
         rw [hj, pow_mul, sq, hδ2, one_pow]
       exact hstepA _ hzo ((show Commute (y' ^ m) c from hβc).pow_left _).eq
         ((show Commute (y' ^ m) t from hβt).pow_left _).eq hzJ
-        (by rw [hρz, Perm.support_one, Finset.card_empty]; omega)
-        (by rw [hρz, Perm.support_one]; exact Finset.empty_subset _) (pow_mem hβK _)
+        (by rw [hρz, Perm.supportFinset_one, Finset.card_empty]; omega)
+        (by rw [hρz, Perm.supportFinset_one]; exact Finset.empty_subset _) (pow_mem hβK _)
   · exact false_of_odd_part hρJ hn9 hJC he₀ hc2 hcN hce hs4 hJcJ hJcpc hinv hsubP χ hχ hMC hMpc
       hJcM hE1 hhM hht hhJ hsplit hσD hσF hsD
 

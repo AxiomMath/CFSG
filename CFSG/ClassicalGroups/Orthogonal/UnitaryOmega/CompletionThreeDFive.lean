@@ -9,12 +9,10 @@ import CFSG.LieType.Universal.Spin.Generation.Datum
 import CFSG.LieType.Steinberg.Presentation
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotTwistLevi
 import CFSG.ClassicalInvolution.RouteD.TypeDModel
-public import CFSG.LieType.Universal.Spin.Roots
 import CFSG.Assembly.OrderReductions.InvertedSubgroup
 import CFSG.Assembly.OrderReductions.OddInversion
 import CFSG.CharacterTheory.Semidihedral.OddFieldLift
 import CFSG.ClassicalInvolution.Models.LinearFrames
-import CFSG.ClassicalInvolution.Models.LinearPairs
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.Pairs
 import CFSG.GroupTheory.LocalCores.Fitting
 import CFSG.LieType.Chevalley.C2E6StandardFixedData
@@ -22,7 +20,6 @@ import CFSG.LieType.Chevalley.C2E6SubsystemBruhat
 import CFSG.LieType.Chevalley.C2E6UnitaryFourImages
 import CFSG.LieType.Chevalley.E6SecondGraphFullCentralizer
 import CFSG.LieType.Chevalley.SimplyLacedFieldTwoCover
-import CFSG.LieType.Steinberg.Classical.SpinFrame
 import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGraphFieldArithmetic
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGraphFieldUnitaryData

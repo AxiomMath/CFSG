@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.ProdAut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.StandardHypA
 public import CFSG.Alternating.Multipliers.Main
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -19,9 +22,6 @@ theorem card_ker_dvd_two_alt8 {P : Type} [Group P] (hP : commutator P = ⊤)
   rwa [map_hopfMultiplier_hopfLift π hπs hπk,
     card_hopfMultiplier_alternatingGroup (n := 8) le_rfl] at h
 
-theorem alt8_simple : IsSimpleGroup (alternatingGroup (Fin 8)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
 theorem alt8_commutator : commutator (alternatingGroup (Fin 8)) = ⊤ :=
   commutator_alternatingGroup_eq_top (by simp)
 
@@ -31,7 +31,7 @@ theorem alt8_central {a : alternatingGroup (Fin 8)} (h : ∀ c, a * c = c * a) :
   rcases alt8_simple.eq_bot_or_eq_top_of_normal (center (alternatingGroup (Fin 8))) with h0 | h1
   · rwa [h0, mem_bot] at hc
   · exfalso
-    obtain ⟨x, y, hxy⟩ := alternatingGroup_fin_eight_not_comm
+    obtain ⟨x, y, hxy⟩ := alt8_nonabelian
     have hx : x ∈ center (alternatingGroup (Fin 8)) := by rw [h1]; trivial
     exact hxy (Subgroup.mem_center_iff.1 hx y).symm
 
@@ -41,7 +41,7 @@ theorem alt8_hsimple (N : Subgroup (alternatingGroup (Fin 8))) (hN : N.Normal) :
   exact alt8_simple.eq_bot_or_eq_top_of_normal N
 
 theorem alt8_nontrivial : ∃ s : alternatingGroup (Fin 8), s ≠ 1 := by
-  obtain ⟨x, y, hxy⟩ := alternatingGroup_fin_eight_not_comm
+  obtain ⟨x, y, hxy⟩ := alt8_nonabelian
   by_cases hx : x = 1
   · exact ⟨y, fun hy => hxy (by rw [hx, hy])⟩
   · exact ⟨x, hx⟩
@@ -101,14 +101,6 @@ theorem mem_firstSub {f : Q →* alternatingGroup (Fin 8) × alternatingGroup (F
 instance firstSub_normal (f : Q →* alternatingGroup (Fin 8) × alternatingGroup (Fin 8)) :
     (firstSub f).Normal := MonoidHom.normal_ker _
 
-theorem commutatorElement_mul_central' {y y' k k' : Q} (hk : k ∈ center Q) (hk' : k' ∈ center Q) :
-    ⁅y * k, y' * k'⁆ = ⁅y, y'⁆ := by
-  have hc : ∀ g : Q, Commute k g := fun g => (Subgroup.mem_center_iff.1 hk g).symm
-  have hc' : ∀ g : Q, Commute k' g := fun g => (Subgroup.mem_center_iff.1 hk' g).symm
-  rw [commutatorElement_mul_left_eq_conj_mul, (hc _).commutator_eq, mul_one, mul_inv_cancel,
-    one_mul, commutatorElement_mul_right_eq_mul_conj, ((hc' _).symm).commutator_eq, mul_one,
-    mul_inv_cancel_right]
-
 variable {f : Q →* alternatingGroup (Fin 8) × alternatingGroup (Fin 8)}
 
 theorem exists_mem_commutator_firstSub (hf : Function.Surjective f) (c : alternatingGroup (Fin 8)) :
@@ -141,7 +133,7 @@ theorem commutator_firstSub_perfect (hf : Function.Surjective f) (hker : f.ker �
     group
   obtain ⟨y, hy, k, hk, rfl⟩ := hdec a ha
   obtain ⟨y', hy', k', hk', rfl⟩ := hdec b hb
-  rw [commutatorElement_mul_central' hk hk']
+  rw [sd_commutator_mul_central hk hk']
   exact commutator_mem_commutator hy hy'
 
 theorem eq_one_of_mem_commutator_firstSub (hf : Function.Surjective f) (hker : f.ker ≤ center Q)
@@ -235,7 +227,7 @@ theorem ker_eq_bot_of_perfect_central_alt8_prod (hQ : commutator Q = ⊤)
     intro x _ y _
     obtain ⟨q, hq, k, hk, rfl⟩ := hclaimA x
     obtain ⟨q', hq', k', hk', rfl⟩ := hclaimA y
-    rw [commutatorElement_mul_central' (hker hk) (hker hk')]
+    rw [sd_commutator_mul_central (hker hk) (hker hk')]
     simp only [commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem hq hq') (inv_mem hq)) (inv_mem hq')
   refine eq_bot_iff.2 fun k hk => ?_
@@ -259,9 +251,5 @@ theorem ker_eq_bot_of_perfect_central_alt8_prod (hQ : commutator Q = ⊤)
   exact one_mem _
 
 end SchurProd
-
-theorem card_alt8 : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
 
 end CFSG.EvenSporadicStandard.M24Std.DRes

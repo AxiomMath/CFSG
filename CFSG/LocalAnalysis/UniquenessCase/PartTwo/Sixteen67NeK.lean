@@ -15,22 +15,6 @@ namespace Cfg1667Ne
 
 variable {M V₀ V W₁ W₂ : Subgroup G} {g : G}
 
-private theorem relIndex_ne_zero_of_isPGroup {A : Subgroup G} (hA : IsPGroup 2 A)
-    (B : Subgroup G) : B.relIndex A ≠ 0 := by
-  rw [E3.relIndex_eq_two_pow hA B]
-  exact pow_ne_zero _ (by norm_num)
-
-private theorem mQuot_le_one_of_relIndex_le_two {A : Subgroup G} (hA : IsPGroup 2 A)
-    {B : Subgroup G} (h : B.relIndex A ≤ 2) : E3.mQuot A B ≤ 1 := by
-  by_contra hc
-  have hc' : 2 ≤ E3.mQuot A B := by omega
-  have hpow : B.relIndex A = 2 ^ E3.mQuot A B := E3.relIndex_eq_two_pow hA B
-  have h4 : 4 ≤ B.relIndex A := by
-    rw [hpow]
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ E3.mQuot A B := pow_le_pow_right' (by norm_num) hc'
-  omega
-
 theorem inCalO_of_le (h : Cfg1667Ne M V₀ V W₁ W₂) {n : G} {F : Subgroup G} (_hFV : F ≤ V)
     (hF : F.relIndex V ≤ 2) (hFM : F ≤ conjSubgroup M n) (hFn : conjSubgroup F n ≤ M)
     (hV₀F : V₀ ≤ F) (hc : ⁅V, conjSubgroup V n⁆ ≠ ⊥) : InCalO 1 M V₀ V n := by
@@ -69,7 +53,7 @@ theorem inCalO_of_le (h : Cfg1667Ne M V₀ V W₁ W₂) {n : G} {F : Subgroup G}
   · intro _
     have hV₀nM : conjSubgroup V₀ n ≤ M := (E3.conjSubgroup_mono_left n hV₀F).trans hFn
     rw [inf_of_le_left hV₀nM]
-    exact fun hbot => h.ne_bot (conjSubgroup_eq_bot_iff.mp hbot)
+    exact fun hbot => h.ne_bot (Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff.mp hbot)
 
 theorem cube_mem_sup_of_le (h : Cfg1667Ne M V₀ V W₁ W₂)
     (hstar : ∀ y : G, InCalO 1 M V₀ V y → InCalOStar 1 M V₀ V y ∧
@@ -124,20 +108,6 @@ theorem cube_mem_sup_of_le (h : Cfg1667Ne M V₀ V W₁ W₂)
   have hres := cube_mem_K (g := n) h hs hs' ht (by rw [hUF]; exact htF) hi hiB
   rwa [hUF, hBF] at hres
 
-omit [Finite G] in
-private theorem exists_pow_mul_eq_mul {X N : Subgroup G}
-    (hnorm : ∀ x ∈ X, ∀ n ∈ N, x * n * x⁻¹ ∈ N) {h e : G} (hh : h ∈ X) (he : e ∈ N)
-    (k : ℕ) : ∃ e' ∈ N, (h * e) ^ k = h ^ k * e' := by
-  induction k with
-  | zero => exact ⟨1, N.one_mem, by simp⟩
-  | succ k ih =>
-    obtain ⟨e', he', hk⟩ := ih
-    have h1 : h⁻¹ * e' * h⁻¹⁻¹ ∈ N := hnorm h⁻¹ (X.inv_mem hh) e' he'
-    rw [inv_inv] at h1
-    refine ⟨(h⁻¹ * e' * h) * e, N.mul_mem h1 he, ?_⟩
-    rw [pow_succ, hk, pow_succ]
-    group
-
 theorem sq_or_cube_mem_relPPrimeCore (h : Cfg1667Ne M V₀ V W₁ W₂)
     (hstar : ∀ y : G, InCalO 1 M V₀ V y → InCalOStar 1 M V₀ V y ∧
       InCalOStar 1 (conjSubgroup M y) (conjSubgroup V₀ y) (conjSubgroup V y) y⁻¹)
@@ -165,7 +135,7 @@ theorem sq_or_cube_mem_relPPrimeCore (h : Cfg1667Ne M V₀ V W₁ W₂)
   have hS' : IsSylowIn 2 S H := CFSG.ABGLocalTools.isSylowOf_iff.1 hS
   have hR : IsSylowIn 2 (S ⊓ K) K := hS'.inf_normal hKH hKN
   obtain ⟨k, hkK, n, hn, hakn⟩ :=
-    CFSG.LocalAnalysis.WeakClosure81.frattini_argument hKH hKN hR ha
+    WeakClosure81.nineMinimal_frattini_argument hKH hKN hR ha
   have hnH : n ∈ H := hn.1
   have hnNormR : n ∈ normalizer ((S ⊓ K : Subgroup G) : Set G) := hn.2
   set w : G := n * t * n⁻¹ with hw
@@ -191,11 +161,11 @@ theorem sq_or_cube_mem_relPPrimeCore (h : Cfg1667Ne M V₀ V W₁ W₂)
   have htwH : t * w ∈ H := H.mul_mem (hVH ht) hwH
   have hpow2 : ∃ e' ∈ K, (t * (a * t * a⁻¹)) ^ 2 = (t * w) ^ 2 * e' := by
     obtain ⟨e', he', heq⟩ :=
-      exists_pow_mul_eq_mul (X := H) (N := K) hnormK htwH heK 2
+      exists_pow_mul_mem (H := H) (K := K) hnormK htwH heK 2
     exact ⟨e', he', by rw [hdecomp]; exact heq⟩
   have hpow3 : ∃ e' ∈ K, (t * (a * t * a⁻¹)) ^ 3 = (t * w) ^ 3 * e' := by
     obtain ⟨e', he', heq⟩ :=
-      exists_pow_mul_eq_mul (X := H) (N := K) hnormK htwH heK 3
+      exists_pow_mul_mem (H := H) (K := K) hnormK htwH heK 3
     exact ⟨e', he', by rw [hdecomp]; exact heq⟩
   suffices hmain : (t * w) ^ 2 ∈ K ∨ (t * w) ^ 3 ∈ K by
     obtain ⟨e2, he2, h2⟩ := hpow2

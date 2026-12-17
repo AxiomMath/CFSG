@@ -34,7 +34,7 @@ theorem le_normalizer_inf (hd : Sec19Data p f K z S W) :
     (S : Subgroup G) ≤ Subgroup.normalizer (((S : Subgroup G) ⊓ K : Subgroup G) : Set G) := by
   intro s hs
   have hsK : s ∈ Subgroup.normalizer (K : Set G) := by
-    rw [normalizer_eq_centralizer_of_tight hd.tight.toTightBranch]
+    rw [S19R.TightStdDelta.normEq hd.tight.toTightBranch]
     exact hd.hSz hs
   rw [Subgroup.mem_normalizer_iff]
   intro x
@@ -68,18 +68,6 @@ theorem mem_etaG {η : Set (Subgroup G)} {S' : Sylow 2 G}
     (hinv : ∀ s ∈ (S' : Subgroup G), ∀ U ∈ η, conjSub s U ∈ η) :
     η ∈ etaG (CoreAssembly.conjClass K) :=
   ⟨S', hη, hinv⟩
-
-omit [Finite G] in
-theorem conjSub_iSup_le {η : Set (Subgroup G)} {x : G} (h : ∀ U ∈ η, conjSub x U ∈ η) :
-    conjSub x (⨆ U ∈ η, U) ≤ ⨆ U ∈ η, U := by
-  rw [conjSub, Subgroup.map_le_iff_le_comap]
-  refine iSup₂_le fun U hU => ?_
-  rw [← Subgroup.map_le_iff_le_comap]
-  exact le_iSup₂ (f := fun (V : Subgroup G) (_ : V ∈ η) => V) _ (h U hU)
-
-theorem conjSub_iSup_eq {η : Set (Subgroup G)} {x : G} (h : ∀ U ∈ η, conjSub x U ∈ η) :
-    conjSub x (⨆ U ∈ η, U) = ⨆ U ∈ η, U :=
-  Subgroup.eq_of_le_of_card_ge (conjSub_iSup_le h) (natCard_conjSub _ x).ge
 
 variable [IsSimpleGroup G]
 

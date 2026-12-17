@@ -16,3 +16,16 @@ open CFSG.GH74.KGroups CFSG.GH74.KGroups.U33
 @[expose] def Pl : List (Equiv.Perm (Fin 28)) := Bl.filter fun g => decide (g ^ 3 = 1)
 
 end CFSG.SignalizerFunctorTheorem.NonLocalExc
+
+end
+
+namespace CertificateChecks.KernelMisc.U33B
+open Equiv
+open CFSG.GH74.KGroups.U33
+open CFSG.SignalizerFunctorTheorem.NonLocalExc
+set_option maxRecDepth 400000
+
+public theorem mem_B {g : Perm (Fin 28)} : g ∈ Bsub ↔ g ∈ QP.originalSubgroup ∧ g 0 = 0 := by
+  simp [Bsub, MulAction.mem_stabilizer_iff]
+
+end CertificateChecks.KernelMisc.U33B

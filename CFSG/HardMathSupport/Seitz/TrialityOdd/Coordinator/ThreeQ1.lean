@@ -7,6 +7,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4MpMain
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.PhiRows.ShortExtract
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Coordinator.Handback
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Coordinator.TwistedThree
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -34,21 +35,6 @@ theorem card_SL3_eq_of_card_eq {F₁ F₂ : Type} [Field F₁] [Field F₂] [Fin
   · apply Subtype.ext
     ext i j
     simp
-
-theorem isElemAbelian_map_of_injective {G G' : Type*} [Group G] [Group G'] {p : ℕ}
-    (φ : G →* G') {F : Subgroup G} (hF : CFSG.Open.IsElemAbelian p F) :
-    CFSG.Open.IsElemAbelian p (F.map φ) := by
-  obtain ⟨hc, hp⟩ := hF
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨a', ha', ea⟩ := Subgroup.mem_map.1 a.2
-    obtain ⟨b', hb', eb⟩ := Subgroup.mem_map.1 b.2
-    apply Subtype.ext
-    show (a : G') * (b : G') = (b : G') * (a : G')
-    rw [← ea, ← eb, ← map_mul, ← map_mul]
-    congr 1
-    exact congrArg Subtype.val (hc.is_comm.comm ⟨a', ha'⟩ ⟨b', hb'⟩)
-  · rintro _ ⟨y, hy, rfl⟩
-    rw [← map_pow, hp y hy, map_one]
 
 @[expose] def AnisoThreeQ1Gen : Prop :=
   ∀ (ℓ f : ℕ), ℓ.Prime → ℓ ≠ 2 → 1 ≤ f → ∀ (K : Type) [Field K] [Finite K],
@@ -169,7 +155,7 @@ theorem anisoThreeQ1Gen_of_closing (hClose : LongTorusClosingOdd) : AnisoThreeQ1
     apply hxz
     refine Subgroup.mem_zpowers_iff.2 ⟨k, ?_⟩
     rw [← hx'x, ← hk, map_zpow, hv'v]
-  have hCmap := Inner.centralizer_singleton_map ε₀.symm x
+  have hCmap := centralizer_singleton_mulEquiv ε₀.symm x
   have hRmap : ⁅Subgroup.centralizer ({x'} : Set (twistedGroup σ.toRingHom)),
       Subgroup.centralizer ({x'} : Set (twistedGroup σ.toRingHom))⁆ =
       (⁅Subgroup.centralizer ({x} : Set (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)),
@@ -192,7 +178,7 @@ theorem anisoThreeQ1Gen_of_closing (hClose : LongTorusClosingOdd) : AnisoThreeQ1
       card_SL3_eq_of_card_eq (by rw [hF'card, card_fixedField_of_cube σ.toRingHom hq2 hK hσ'])]
   have hrank' : ∀ F : Subgroup (twistedGroup σ.toRingHom), CFSG.Open.IsElemAbelian 3 F →
       Nat.card F ≤ 3 ^ 2 := fun F hF => by
-    have := hrank (F.map ε₀.toMonoidHom) (isElemAbelian_map_of_injective _ hF)
+    have := hrank (F.map ε₀.toMonoidHom) (StandardType.ExcFrames.isElemAbelian_map_frame _ hF)
     rwa [Subgroup.card_map_of_injective (f := ε₀.toMonoidHom) ε₀.injective] at this
   obtain ⟨y, hyC, hyN⟩ := exists_mem_centralizer_not_normalizer_three hσ3 hcen ωF hωF3 hωF1
     hrank' hxv' hx3' hxz' hperf' hcard''
@@ -232,7 +218,7 @@ theorem innerModelGen_three_of_q1 (h1 : AnisoThreeQ1Gen) (h2 : PhiFramePlaneGenA
     CFSG.LieType.Chevalley.odd_triality_exact_automorphism_normal_form hℓ hℓ2 hf K hK σ hσ
   have hinj : Function.Injective (MulAut.conj : graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*
       MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) :=
-    conj_injective_of_center_eq_bot hZ
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ
   refine Proving.planeGen_of_closure_centralizers hinj E hin ?_
   set F := E.comap (MulAut.conj : graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*
     MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) with hFdef

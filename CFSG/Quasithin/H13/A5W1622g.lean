@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A5W1622e
 public import CFSG.Quasithin.EmptyFaithful.SBc9Heart
 public import CFSG.LieType.SteinbergBRSmallAltSylow
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -105,7 +106,7 @@ theorem isSylowTwoOf_a6Syl : IsSylowTwoOf a6Syl ⊤ := by
     CFSG.LieType.SteinbergBR.SmallAlt.card_finSubgroup _ _ _ _ a6P_injective
       fun i => (Equiv.Perm.mem_alternatingGroup).2 (a6P_sign i)
   have hA : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-    have := CFSG.LieType.SteinbergBR.SmallAlt.card_alternating (m := 6) (by norm_num)
+    have := card_alt_two_mul_factorial (m := 6) (by norm_num)
     rw [show Nat.factorial 6 = 720 by decide] at this
     omega
   refine ⟨le_top, IsPGroup.of_card (n := 3) (by rw [hcard]; norm_num), ?_⟩

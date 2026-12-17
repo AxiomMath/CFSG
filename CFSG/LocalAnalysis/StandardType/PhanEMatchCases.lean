@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.PhanEMatchChartProd
 public import CFSG.LocalAnalysis.StandardType.PhanEMatchChartExch
 public import CFSG.LocalAnalysis.StandardType.PhanEMatchSlice
 public import CFSG.LocalAnalysis.StandardType.PhanEMatchPath
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -65,13 +66,6 @@ private theorem plh_range_fin_one {α : Type*} (f : Fin 1 → α) : Set.range f 
   · rintro hx
     exact ⟨0, (Set.mem_singleton_iff.mp hx).symm⟩
 
-private theorem plh_castAdd_ne_natAdd {m n : ℕ} (i : Fin m) (j : Fin n) :
-    Fin.castAdd n i ≠ Fin.natAdd m j := by
-  intro h
-  have hv := congrArg Fin.val h
-  simp only [Fin.val_castAdd, Fin.val_natAdd] at hv
-  omega
-
 include hext hw₀ hsq hpanel in
 theorem residueModel_path (hK : Nat.card Fld = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^ f)
     (PC : M.PhiCompat F (sg Fld f : Fld →+* Fld)) (charts : HasCharts M) {c : PhanCode}
@@ -83,7 +77,7 @@ theorem residueModel_path (hK : Nat.card Fld = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^ f)
   obtain ⟨hinj, hrange, hadj, hcoreσ, hpermσ⟩ := hm
   have hfl : c.IsFlagCode := hc.elim (fun h => h.isFlagCode) (fun h => h.isFlagCode)
   have hdiag : ∀ i : Fin c.rank, D.cartan (σ i) (σ i) = 2 :=
-    fun i => D.isFiniteType.apply_self (σ i)
+    fun i => D.isFiniteType.isGeneralizedCartan.diag (σ i)
   have hrk : 1 ≤ c.rank ∧ c.rank ≤ 3 := by
     rcases hc with h | h
     · rw [h.rank]; norm_num
@@ -141,7 +135,7 @@ theorem residueModel_prod (hK : Nat.card Fld = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^ f)
     let σ₂ : Fin 1 → Fin D.rank := fun k => σ (Fin.natAdd c₁.rank k)
     have hinj₁ : Function.Injective σ₁ := hinj.comp (Fin.castAdd_injective c₁.rank 1)
     have hdiag₁ : ∀ i : Fin c₁.rank, D.cartan (σ₁ i) (σ₁ i) = 2 :=
-      fun i => D.isFiniteType.apply_self _
+      fun i => D.isFiniteType.isGeneralizedCartan.diag _
     have hadj₁ : ∀ i j : Fin c₁.rank, i ≠ j →
         D.cartan (σ₁ i) (σ₁ j) = if c₁.coxN i j = 3 then -1 else 0 :=
       fun i j hij => slice_adj_left hadj i j hij
@@ -157,7 +151,7 @@ theorem residueModel_prod (hK : Nat.card Fld = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^ f)
       intro k l
       have hkl : k = l := Subsingleton.elim k l
       rw [ite_eq_left hkl, hkl]
-      exact D.isFiniteType.apply_self _
+      exact D.isFiniteType.isGeneralizedCartan.diag _
     obtain ⟨L₂, hL₂⟩ := charts 1 σ₂ (by norm_num) (by norm_num) hinj₂ hcart₂
     have hrange_sum : Set.range σ = Set.range σ₁ ∪ Set.range σ₂ :=
       plh_range_add c₁.rank 1 σ
@@ -168,14 +162,14 @@ theorem residueModel_prod (hK : Nat.card Fld = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^ f)
     have hz : L₂.e 0 ∉ Set.range L₁.e := by
       rw [hL₁, hL₂]
       rintro ⟨k, hk⟩
-      exact plh_castAdd_ne_natAdd k (0 : Fin 1) (hinj hk)
+      exact castAdd_ne_natAdd' k (0 : Fin 1) (hinj hk)
     have hcomm : ∀ i ∈ Set.range L₁.e, coxeterMatrix D.isFiniteType i (L₂.e 0) = 2 := by
       intro i hi
       rw [hL₁] at hi
       obtain ⟨k, rfl⟩ := hi
       rw [hL₂]
       exact coxeter_eq_two_of_cartan_eq_zero D.isFiniteType
-        (fun h => plh_castAdd_ne_natAdd k (0 : Fin 1) (hinj h))
+        (fun h => castAdd_ne_natAdd' k (0 : Fin 1) (hinj h))
         (slice_adj_cross hadj k (0 : Fin 1))
     have hcore₁ : ∀ k : Fin c₁.rank, L₁.e k ∈ I ↔ c₁.coreN k = true := by
       intro k

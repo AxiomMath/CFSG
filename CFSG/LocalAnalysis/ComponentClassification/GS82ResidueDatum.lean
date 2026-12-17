@@ -34,11 +34,11 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProper
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyData
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
 public import CFSG.Open.MonsterY443Defs
-public import CFSG.Sporadic.Co1Base
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.SmallOddCore.HSAut
 public import CFSG.Sporadic.SmallOddCore.J3Aut
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -46,16 +46,6 @@ namespace CFSG.ComponentClassification.GS82PumpInputs.Residue
 
 open CFSG Subgroup CFSG.Semidihedral.Principal
 open scoped commutatorElement MatrixGroups
-
-theorem apply_mem_fusionZStar {A B : Type*} [Group A] [Group B] (e : A ≃* B) {a : A}
-    (ha : a ∈ Open.fusionZStar A) : e a ∈ Open.fusionZStar B := by
-  rw [GSThmB.OddQuot.mem_fusionZStar_iff] at ha ⊢
-  intro m
-  have h1 := Subgroup.mem_map_of_mem e.toMonoidHom (ha (e.symm m))
-  rw [pPrimeCore_map_iso 2 e] at h1
-  have h2 : e.toMonoidHom ⁅a, e.symm m⁆ = ⁅e a, m⁆ := by
-    rw [MulEquiv.coe_toMonoidHom, map_commutatorElement, MulEquiv.apply_symm_apply]
-  rwa [h2] at h1
 
 theorem oddLieType_center_quot_of_isSLTwoOver {q : ℕ} {A : Type} [Group A]
     (h : HarrisLit.IsSLTwoOver q A) (hq : Odd q) (h5 : 5 ≤ q) :
@@ -90,7 +80,7 @@ theorem card_center_eq_sixteen_of_twoGroup
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set O := pPrimeCore 2 Y with hO
   set π := QuotientGroup.mk' O with hπ
-  have hYO : pPrimeCore 2 (Y ⧸ O) = ⊥ := GH74.GLS.pPrimeCore_quotient_eq_bot Y
+  have hYO : pPrimeCore 2 (Y ⧸ O) = ⊥ := GH74.Uniqueness.pPrimeCore_quotient_pPrimeCore Y
   have hOodd : Odd (Nat.card O) := Nat.coprime_two_left.mp pPrimeCore_coprime_card
   have hαO : ∀ a : A, ∀ n ∈ O, α a n ∈ O := by
     intro a n hn
@@ -114,9 +104,9 @@ theorem card_center_eq_sixteen_of_twoGroup
     obtain ⟨e⟩ := nonempty_quot_equiv_of_map_eq_top (map_eq_top_of_surjective hYq hsurj hTF hT)
     have h1 : Nat.card (Y ⧸ O) = q₀ * (q₀ ^ 2 - 1) := by
       rw [← Nat.card_congr e.toEquiv]
-      exact card_of_isSLTwoOver hSL
+      exact OddStandard.SmallF3.HypA2.card_of_isSLTwoOver' hSL
     have h2 : 20160 ∣ Nat.card (Y ⧸ O) := by
-      rw [← card_of_l34 hL, Subgroup.card_eq_card_quotient_mul_card_subgroup (center (Y ⧸ O))]
+      rw [← GSThmB.card_of_lieModel_L34 hL, Subgroup.card_eq_card_quotient_mul_card_subgroup (center (Y ⧸ O))]
       exact dvd_mul_right _ _
     rw [h1] at h2
     simp only [Finset.mem_insert, Finset.mem_singleton] at hq₀
@@ -161,7 +151,7 @@ theorem card_center_eq_sixteen_of_twoGroup
   have hNSL : HarrisLit.IsSLTwoOver q₀ (↥N ⧸ pPrimeCore 2 ↥N) :=
     DPrime.isSLTwoOver_of_coreEquiv eN hSL
   have hwZ' : π w ∈ center (Y ⧸ O) := by
-    rw [Sol78.fusionZStar_eq_comap] at hwZ
+    rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore] at hwZ
     exact hwZ
   have hw2 : orderOf (π w) = 2 := GH74.GLS.TwoThin.orderOf_barMk hw
   exact (hP11 (Y ⧸ O) hYq (Sol78.center_isPGroup_two hYO) hL σ hσσ hσ1 N hNC q₀ hq₀ hNSL (π w)

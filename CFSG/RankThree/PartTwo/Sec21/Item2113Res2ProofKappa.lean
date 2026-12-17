@@ -3,6 +3,9 @@ module
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
 
 public section
 
@@ -18,16 +21,9 @@ variable {G : Type*} [Group G] {c d : G}
 @[expose] def lin (p q v : ZMod 3 × ZMod 3) : ZMod 3 × ZMod 3 :=
   (v.1 * p.1 + v.2 * q.1, v.1 * p.2 + v.2 * q.2)
 
-theorem pow_mod_three {x : G} (h3 : x ^ 3 = 1) (n : ℕ) : x ^ (n % 3) = x ^ n := by
-  conv_rhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, h3, one_pow, one_mul]
-
-theorem pow_val_add {x : G} (h3 : x ^ 3 = 1) (a b : ZMod 3) :
-    x ^ (a + b).val = x ^ a.val * x ^ b.val := by
-  rw [← pow_add, ZMod.val_add, pow_mod_three h3]
-
 theorem kappa_add (h3c : c ^ 3 = 1) (h3d : d ^ 3 = 1) (hcd : Commute c d)
     (v w : ZMod 3 × ZMod 3) : kappa c d (v + w) = kappa c d v * kappa c d w := by
-  simp only [kappa, Prod.fst_add, Prod.snd_add, pow_val_add h3c, pow_val_add h3d]
+  simp only [kappa, Prod.fst_add, Prod.snd_add, KS.Fi23Q.pow_val_add h3c, KS.Fi23Q.pow_val_add h3d]
   have h := (hcd.pow_pow w.1.val v.2.val).eq
   calc c ^ v.1.val * c ^ w.1.val * (d ^ v.2.val * d ^ w.2.val) =
       c ^ v.1.val * (c ^ w.1.val * d ^ v.2.val) * d ^ w.2.val := by group
@@ -77,15 +73,12 @@ theorem exists_kappa (h3c : c ^ 3 = 1) (h3d : d ^ 3 = 1) (hcd : Commute c d) {y 
     obtain ⟨v, rfl⟩ := hy
     exact ⟨-v, kappa_neg h3c h3d hcd v⟩
 
-theorem sq_eq_inv_of_cube {x : G} (h3 : x ^ 3 = 1) : x ^ 2 = x⁻¹ := by
-  rw [eq_inv_iff_mul_eq_one, ← pow_succ, h3]
-
 theorem kappa_injective (h3c : c ^ 3 = 1) (h3d : d ^ 3 = 1) (hcd : Commute c d) (hc1 : c ≠ 1)
     (hdc : d ∉ zpowers c) : Function.Injective (kappa c d) := by
   have key : ∀ u : ZMod 3 × ZMod 3, kappa c d u = 1 → u = 0 := by
     have hd1 : d ≠ 1 := fun h => hdc (h ▸ one_mem _)
-    have hc2 : c ^ 2 ≠ 1 := by rw [sq_eq_inv_of_cube h3c]; exact inv_ne_one.mpr hc1
-    have hd2 : d ^ 2 ≠ 1 := by rw [sq_eq_inv_of_cube h3d]; exact inv_ne_one.mpr hd1
+    have hc2 : c ^ 2 ≠ 1 := by rw [pow_two_eq_inv h3c]; exact inv_ne_one.mpr hc1
+    have hd2 : d ^ 2 ≠ 1 := by rw [pow_two_eq_inv h3d]; exact inv_ne_one.mpr hd1
     have hmem : ∀ k : ℕ, c ^ k ∈ zpowers c := fun k => pow_mem (mem_zpowers c) k
     have hd4 : (d ^ 2) ^ 2 = d := by
       rw [← pow_mul, show 2 * 2 = 3 + 1 by norm_num, pow_add, h3d, one_mul, pow_one]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.AmbientRank
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

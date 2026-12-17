@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.G2Three.Sec1T1
 public import CFSG.Certificates.Kernel.G2Three.Sec1Tab
 import CFSG.Certificates.Kernel.Co1DceCover
+import CFSG.Init.Core
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -14,7 +16,7 @@ open Subgroup CFSG.KS.Mat3 CFSG.KC.Ord CFSG.KC.Loop CFSG.KD.G2Three CFSG.KD.G2Th
   CFSG.OddStandard.HigherRank.G2Three.Sec1Proof
 
 theorem SWP_eq (x : ℕ) : SWP x = x / 2 ^ 392 + x % 2 ^ 392 * 2 ^ 392 := by
-  have hLP : LP = 2 ^ 392 - 1 := pow_sub_one_eq 392
+  have hLP : LP = 2 ^ 392 - 1 := KDenseP.ListAux.M_eq 392
   change x >>> 392 + (x &&& LP) <<< 392 = _
   rw [hLP, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow, Nat.shiftLeft_eq]
 
@@ -48,11 +50,8 @@ theorem closF_at {f : ℕ → ℕ → ℕ} {X G POS : ℕ → ℕ} {n k lo m hi 
     (h : closF f X G POS n k lo m hi = true) (hm : m ≤ 64 * hi) :
     ∀ j < m, POS (lo + j) < n ∧ X (POS (lo + j)) = f (X ((lo + j) / k)) (G ((lo + j) % k)) :=
   fun j hj => by
-  obtain ⟨h1, h2⟩ := bAnd_g2 (allBelow_g2 h hm j hj)
+  obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t (allBelow_g2 h hm j hj)
   exact ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h2⟩
-
-theorem bor_iff (a b : Bool) : Bool.rec (motive := fun _ => Bool) b true a = true ↔ a = true ∨ b = true := by
-  cases a <;> simp
 
 theorem cntMK_spec (X A B C : ℕ → ℕ) {k n hi : ℕ} (hn : n ≤ 64 * hi) :
     cntMK X A B C k n hi = ((Finset.range n).filter fun i => ∀ s < k,
@@ -63,7 +62,7 @@ theorem cntMK_spec (X A B C : ℕ → ℕ) {k n hi : ℕ} (hn : n ≤ 64 * hi) :
       if (∀ s < k, MULP (X i) (A s) = MULP (B s) (X i) ∨ MULP (X i) (A s) = MULP (C s) (X i))
         then 1 else 0 := by
     intro i
-    rw [CFSG.KS.Mat3.strictN_eq3]
+    rw [KS.Ord.strictN_eqO]
     generalize X i = x at *
     have key : (allR k fun s => strictB (MULP x (A s)) fun y =>
         Bool.rec (motive := fun _ => Bool) (Nat.beq y (MULP (C s) x)) true
@@ -71,7 +70,7 @@ theorem cntMK_spec (X A B C : ℕ → ℕ) {k n hi : ℕ} (hn : n ≤ 64 * hi) :
         MULP x (A s) = MULP (B s) x ∨ MULP x (A s) = MULP (C s) x := by
       rw [allR_iff]
       refine forall₂_congr fun s _ => ?_
-      rw [strictB_eq, bor_iff, Nat.beq_eq, Nat.beq_eq]
+      rw [strictB_eq, bIfT_iff, Nat.beq_eq, Nat.beq_eq]
     cases e : (allR k fun s => strictB (MULP x (A s)) fun y =>
         Bool.rec (motive := fun _ => Bool) (Nat.beq y (MULP (C s) x)) true
           (Nat.beq y (MULP (B s) x)))

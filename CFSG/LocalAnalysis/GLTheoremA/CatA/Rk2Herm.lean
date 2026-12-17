@@ -192,16 +192,6 @@ private theorem card_le_mul_card_restrictRange {X : Type v} [AddCommGroup X] [Mo
     _ = Nat.card (restrictAction E.subtype (fixedSpace x) hUinv).range *
         Nat.card (restrictAction E.subtype (commSpace x) hWinv).range := rfl
 
-private theorem commSpace_ne_bot_of_ne_one {X : Type v} [AddCommGroup X] [Module K X]
-    {x : X ≃ₗ[K] X} (hx1 : x ≠ 1) : commSpace x ≠ ⊥ := by
-  intro hbot
-  apply hx1
-  apply LinearEquiv.ext
-  intro y
-  have hy : x y - y ∈ commSpace x := mem_commSpace.mpr ⟨y, rfl⟩
-  have h2 : x y - y = 0 := (Submodule.eq_bot_iff _).1 hbot (x y - y) hy
-  simpa [sub_eq_zero] using h2
-
 theorem card_le_pow_half_of_herm {r : ℕ} (hr : r.Prime) (hrK : (r : K) ≠ 0) (σ : K →+* K)
     (hσ : ∀ c : K, c ^ r = 1 → c * σ c = 1 → c = 1) :
     ∀ (n : ℕ) (X : Type v) [AddCommGroup X] [Module K X] [FiniteDimensional K X],
@@ -243,7 +233,7 @@ theorem card_le_pow_half_of_herm {r : ℕ} (hr : r.Prime) (hrK : (r : K) ≠ 0) 
         by_contra hw0
         exact h (Module.finrank_pos_iff_exists_ne_zero.mpr
           ⟨⟨w, hw⟩, fun h0 => hw0 (congrArg Subtype.val h0)⟩)
-      exact commSpace_ne_bot_of_ne_one hx1 h0
+      exact StandardType.OrthRestOdd.commSpace_ne_bot hx1 h0
     have hxcomm : ∀ g ∈ E, g * x = x * g := fun g hg => hcomm g hg x hxE
     have hUinv : ∀ g : E, ∀ u ∈ fixedSpace x, (E.subtype g) u ∈ fixedSpace x :=
       fun g u hu => map_mem_fixedSpace (hxcomm g g.2) hu

@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522BotD4Q
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522BotD4L8
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522BotA
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522BotList
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -39,7 +40,7 @@ theorem stmt5_2_2_bot_D4_of (h510 : Stmt5_1_10) (h331 : Stmt3_3_1) (hR : L2RankO
   have hS2 : IsPGroup 2 ↥S := pCoreOf_isPGroup 2 _
   have hchar : CharTwo L₂ := by
     have hle : L₂ ≤ L₂ ⊔ S ⊔ borelOf (Dp ⊔ S) S := le_sup_left.trans le_sup_left
-    refine CT.CharTwo.of_normal h111.h1.charTwo hle
+    refine CharTwo.of_normal h111.h1.charTwo hle
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr ?_)
     exact sup_le (sup_le Subgroup.le_normalizer h111.h1.normalizes) h111.h1.borel_le
   obtain ⟨z, hzQ, hz1, hzz, hzc, hcen, -, -⟩ := isSpecialPow_central_facts (by norm_num) hQsp

@@ -1,6 +1,12 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Ctx
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,12 +17,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] {O : Subgroup G → Subgroup G}
   {FA : G → Subgroup G → Prop} {SD : Subgroup G → Prop} {z : G} {S K₁ K₂ : Subgroup G}
-
-theorem centralizer_comm {c : G} (hc : c ∈ centralizer ({z} : Set G)) : c * z = z * c :=
-  Subgroup.mem_centralizer_singleton_iff.1 hc
-
-theorem z_mem_centralizer : z ∈ centralizer ({z} : Set G) :=
-  Subgroup.mem_centralizer_singleton_iff.2 rfl
 
 @[expose] def IsPair (K₁ K₂ Ka Kb : Subgroup G) : Prop :=
   (Ka = K₁ ∧ Kb = K₂) ∨ (Ka = K₂ ∧ Kb = K₁)
@@ -56,7 +56,7 @@ theorem n₁₂ (h : M4 O FA SD z S K₁ K₂) : K₁ ≤ normalizer (K₂ : Set
 
 theorem mem_sup (h : M4 O FA SD z S K₁ K₂) {x : G} (hx : x ∈ K₁ ⊔ K₂) :
     ∃ a ∈ K₁, ∃ b ∈ K₂, x = a * b :=
-  mem_sup_of_le_normalizer h.n₁₂ hx
+  mem_sup_of_normalizer h.n₁₂ hx
 
 theorem conj_comp₁ (h : M4 O FA SD z S K₁ K₂) {x : G} (hx : x ∈ K₁ ⊔ K₂) {n : G} (hn : n ∈ K₁) :
     x * n * x⁻¹ ∈ K₁ :=
@@ -84,14 +84,14 @@ theorem C_norm_K (h : M4 O FA SD z S K₁ K₂) {c : G} (hc : c ∈ centralizer 
     have hb' : c * b * c⁻¹ ∈ K₂ := by
       have : b ∈ cj K₂ c := by rw [h2]; exact hb
       simpa using this
-    exact mul_mem (mem_sup_left ha') (mem_sup_right hb')
+    exact mul_mem (Subgroup.mem_sup_left ha') (Subgroup.mem_sup_right hb')
   · have ha' : c * a * c⁻¹ ∈ K₂ := by
       have : a ∈ cj K₂ c := by rw [h2]; exact ha
       simpa using this
     have hb' : c * b * c⁻¹ ∈ K₁ := by
       have : b ∈ cj K₁ c := by rw [h1]; exact hb
       simpa using this
-    exact mul_mem (mem_sup_right ha') (mem_sup_left hb')
+    exact mul_mem (Subgroup.mem_sup_right ha') (Subgroup.mem_sup_left hb')
 
 theorem C_norm_K' (h : M4 O FA SD z S K₁ K₂) {c : G} (hc : c ∈ centralizer ({z} : Set G))
     {k : G} (hk : k ∈ K₁ ⊔ K₂) : c⁻¹ * k * c ∈ K₁ ⊔ K₂ := by
@@ -137,7 +137,7 @@ theorem z_pgroup (h : M4 O FA SD z S K₁ K₂) : IsPGroup 2 ↥(zpowers z) :=
 theorem S_pgroup (h : M4 O FA SD z S K₁ K₂) : IsPGroup 2 ↥S := h.S_syl.2.1
 
 theorem S_inf_OK [Finite G] (h : M4 O FA SD z S K₁ K₂) : S ⊓ O (K₁ ⊔ K₂) = ⊥ :=
-  inf_eq_bot_of_pgroup_odd h.S_pgroup h.coreK.odd
+  RankThree.OddKernel.inf_eq_bot_of_odd h.S_pgroup h.coreK.odd
 
 theorem comm_of_S [Finite G] (h : M4 O FA SD z S K₁ K₂) {a b : G} (ha : a ∈ K₁) (hb : b ∈ K₂)
     (haS : a ∈ S) (hbS : b ∈ S) : a * b = b * a := by
@@ -159,11 +159,11 @@ theorem comm_of_S' [Finite G] (h : M4 O FA SD z S K₁ K₂) {Ka Kb : Subgroup G
   · exact (h.comm_of_S hb ha hbS haS).symm
 
 theorem z_mem_S [Finite G] (h : M4 O FA SD z S K₁ K₂) : z ∈ S := by
-  obtain ⟨P', hP', hzP'⟩ := exists_syl2In_ge h.z_pgroup (zpowers_le.2 (z_mem_centralizer))
+  obtain ⟨P', hP', hzP'⟩ := exists_syl2In_ge h.z_pgroup (zpowers_le.2 (t_mem_C))
   obtain ⟨c, hc, hcP⟩ := h.S_syl.exists_conj hP'
   have hzP : z ∈ P' := hzP' (Subgroup.mem_zpowers z)
   rw [hcP, mem_cj] at hzP
-  have : c * z * c⁻¹ = z := by rw [centralizer_comm hc]; group
+  have : c * z * c⁻¹ = z := by rw [commute_t_of_mem_C hc]; group
   rwa [this] at hzP
 
 theorem inv_ZsK [Finite G] (h : M4 O FA SD z S K₁ K₂) {w : G} (hw : w ∈ ZsM O (K₁ ⊔ K₂))
@@ -176,8 +176,8 @@ theorem inv_ZsK [Finite G] (h : M4 O FA SD z S K₁ K₂) {w : G} (hw : w ∈ Zs
   obtain ⟨c, hc, hcW⟩ := h.hb.exists_conj hW
   have hcC : c ∈ centralizer ({z} : Set G) := h.K_le_C (hc.1)
   have hwW' : w ∈ W := hwW (Subgroup.mem_zpowers w)
-  rw [hcW, cj_zpowers_of_comm h.z_sq (centralizer_comm hcC)] at hwW'
-  rcases (mem_zpowers_of_sq h.z_sq).1 hwW' with h1 | h1
+  rw [hcW, cj_zpowers_of_comm h.z_sq (commute_t_of_mem_C hcC)] at hwW'
+  rcases (mem_zpowers_iff_of_mul_self h.z_sq).1 hwW' with h1 | h1
   · exact absurd h1 hw1
   · exact h1
 
@@ -189,7 +189,7 @@ theorem S_inf_Zs [Finite G] (h : M4 O FA SD z S K₁ K₂) : S ⊓ ZsM O (K₁ �
     obtain ⟨c, hc, hcW⟩ := h.hb.exists_conj hW
     have hcC : c ∈ centralizer ({z} : Set G) := h.K_le_C (hc.1)
     have hwW' : w ∈ W := hwW hw
-    rw [hcW, cj_zpowers_of_comm h.z_sq (centralizer_comm hcC)] at hwW'
+    rw [hcW, cj_zpowers_of_comm h.z_sq (commute_t_of_mem_C hcC)] at hwW'
     exact hwW'
   · exact le_inf (zpowers_le.2 h.z_mem_S) h.hb.1
 
@@ -226,7 +226,7 @@ theorem Zs_le_ZsK (h : M4 O FA SD z S K₁ K₂) {K : Subgroup G} (hK : K = K₁
         have h2 : ⁅a, x⁆ = (⁅x, a⁆)⁻¹ := (commutatorElement_inv x a).symm
         rw [h2]
         exact inv_mem (h.O_le_OK (Or.inr rfl) h1)
-    exact mul_mem (h.coreK.normal a (mem_sup_left ha) _ key.2) key.1
+    exact mul_mem (h.coreK.normal a (Subgroup.mem_sup_left ha) _ key.2) key.1
 
 theorem S_inf_Zs_comp [Finite G] (h : M4 O FA SD z S K₁ K₂) {K : Subgroup G}
     (hK : K = K₁ ∨ K = K₂) : z ∈ K ∧ S ⊓ ZsM O K = zpowers z := by
@@ -262,7 +262,7 @@ theorem z_mem_comp [Finite G] (h : M4 O FA SD z S K₁ K₂) {K : Subgroup G} (h
 theorem inv_comp [Finite G] (h : M4 O FA SD z S K₁ K₂) {K : Subgroup G} (hK : K = K₁ ∨ K = K₂)
     {x : G} (hx : x ∈ K) (hx2 : x * x = 1) : x = 1 ∨ x = z := by
   have hz := h.z_mem_comp hK
-  have hcomm : x * z = z * x := centralizer_comm (h.K_le_C (h.comp_le hK hx))
+  have hcomm : x * z = z * x := commute_t_of_mem_C (h.K_le_C (h.comp_le hK hx))
   rcases h.rk K hK x hx z hz hx2 h.z_sq hcomm with h1 | h1 | h1
   · exact Or.inl h1
   · exact absurd h1 h.z_ne

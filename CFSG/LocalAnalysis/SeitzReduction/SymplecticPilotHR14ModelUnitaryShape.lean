@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14ModelShape
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14ModelUnitaryEmbed
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14PartnerSp
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -291,7 +293,7 @@ theorem exists_iType_conj_uModel_siegDiag [CharP K' 2] (hn : 2 ≤ n)
           rw [hαdef]
           group
       _ = MulAut.conj (uModelP h hC₀ z * uModelP h hC₀ z) * (fb * fb) := by
-          rw [mulAut_mul_conj_eq_conj_apply_mul, hfz, map_mul]
+          rw [aut_mul_conj, hfz, map_mul]
           group
       _ = 1 := by rw [hzz, map_one, fieldBar_mul_self, one_mul]
   have hα1 : α ≠ 1 := by
@@ -316,7 +318,7 @@ theorem exists_iType_conj_uModel_siegDiag [CharP K' 2] (hn : 2 ≤ n)
     subst hrn
     obtain rfl : C₁ = C₀ := Units.ext (hJ.trans hC₀.symm)
     have h1 : Nat.card (fixedSubgroup α) = Nat.card (StatedSp n h.fixedField) := by
-      rw [hαθ, LinearPilot.card_fixedSubgroup_congr, ← range_uModelP hn hq hC₁ hC₀,
+      rw [hαθ, HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr, ← range_uModelP hn hq hC₁ hC₀,
         ← Nat.card_congr (MonoidHom.ofInjective (uModelP_injective (by omega) hC₀)).toEquiv]
     have h2 : Nat.card (fixedSubgroup α) =
         Nat.card (centralizer ({z} : Set (StatedSp n h.fixedField))) := by

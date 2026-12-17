@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGLinearSemisimpleBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,17 +19,6 @@ section Quasisimple
 
 variable {G : Type*} [Group G]
 
-theorem false_of_isQuasisimple_of_commute {L : Subgroup G} (hq : CFSG.Assembly.IsQuasisimple L)
-    (h : ∀ x ∈ L, ∀ y ∈ L, x * y = y * x) : False := by
-  obtain ⟨-, -, a, b, hab⟩ :=
-    (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hq
-  have hL : ∀ x y : L, x * y = y * x := fun x y => Subtype.ext (h _ x.2 _ y.2)
-  apply hab
-  induction a using QuotientGroup.induction_on with
-  | H a =>
-    induction b using QuotientGroup.induction_on with
-    | H b => rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hL a b]
-
 theorem false_of_isQuasisimple_of_le_isSolvable {L S : Subgroup G}
     (hq : CFSG.Assembly.IsQuasisimple L) (hLS : L ≤ S) [Group.IsSolvable S] : False := by
   have : Group.IsSolvable L :=
@@ -36,21 +27,7 @@ theorem false_of_isQuasisimple_of_le_isSolvable {L S : Subgroup G}
     ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hq)
   exact (Group.IsSolvable.commutator_lt_top_of_nontrivial L).ne hq.1
 
-theorem commutator_eq_self_of_isQuasisimple {L : Subgroup G}
-    (hq : CFSG.Assembly.IsQuasisimple L) : ⁅L, L⁆ = L := by
-  have h := congrArg (Subgroup.map L.subtype) hq.1
-  rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-  exact h
-
 end Quasisimple
-
-theorem natCard_ne_three [Finite F] [CharP F 2] : Nat.card F ≠ 3 := by
-  intro h3
-  have : Fintype F := Fintype.ofFinite F
-  have h := FiniteField.even_card_iff_char_two.mp (ringChar.eq F 2)
-  rw [← Nat.card_eq_fintype_card, h3] at h
-  exact absurd h (by decide)
 
 section Centralizer
 
@@ -126,7 +103,7 @@ theorem isQuasisimple_specialLinearGroup_finset [Finite F] [CharP F 2] {n : ℕ}
   (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr
     (reindexSpecialLinear (K := F) I.equivFin)).2
     (CFSG.ComponentClassification.CatalogueBGeneralLinear.specialLinear_quasisimple I.card F h2
-      h22 (Or.inr natCard_ne_three))
+      h22 (Or.inr card_ne_three))
 
 section Blocks
 
@@ -143,7 +120,7 @@ theorem two_le_card_of_isQuasisimple_le [Finite F] [CharP F 2] {I : Finset (Fin 
   classical
   refine ⟨?_, ?_⟩
   · by_contra h1
-    refine false_of_isQuasisimple_of_commute hq fun x hx y hy => ?_
+    refine RootPlaneA.false_of_isQuasisimple_of_comm hq fun x hx y hy => ?_
     obtain ⟨s, hs, rfl⟩ := hL hx
     obtain ⟨s', hs', rfl⟩ := hL hy
     rw [← map_mul, ← map_mul, blockSpecialLinear_commute_of_card_le_one (by omega) hs hs']
@@ -174,7 +151,7 @@ theorem eq_of_isComponentOf_map_blockSpecialLinear [Finite F] [CharP F 2]
       (isQuasisimple_specialLinearGroup_finset (F := F) h2 h22) (ψ.comp (blockEmbed I)) with h | h
   · exfalso
     rw [← map_blockSpecialLinear_eq_range] at h
-    refine false_of_isQuasisimple_of_commute hq fun x hx y hy => ?_
+    refine RootPlaneA.false_of_isQuasisimple_of_comm hq fun x hx y hy => ?_
     have hx1 : x = 1 := by
       have := hL.1 hx
       rwa [h, Subgroup.mem_bot] at this
@@ -185,10 +162,10 @@ theorem eq_of_isComponentOf_map_blockSpecialLinear [Finite F] [CharP F 2]
   · rw [← map_blockSpecialLinear_eq_range] at h
     have hc :=
       (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hL.1).mp hL
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups h hc.2 with h' | h'
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center h hc.2 with h' | h'
     · exact le_antisymm hL.1 (Subgroup.subgroupOf_eq_top.mp h')
     · exfalso
-      refine false_of_isQuasisimple_of_commute hq fun x hx y hy => ?_
+      refine RootPlaneA.false_of_isQuasisimple_of_comm hq fun x hx y hy => ?_
       have hxc : (⟨x, hL.1 hx⟩ : (blockSpecialLinear I).map ψ) ∈
           Subgroup.center ((blockSpecialLinear I).map ψ) :=
         h' (Subgroup.mem_subgroupOf.mpr hx)
@@ -235,7 +212,7 @@ theorem false_of_forall_commutator_eq_bot [CharP F 2]
         (Subgroup.mem_map_of_mem ψ (transvection_mem_blockSpecialLinear_eigClass hjl hd 1))
     rw [h j, Subgroup.mem_bot, ← map_commutatorElement] at hmem
     exact MonoidHom.mem_ker.mpr hmem
-  refine false_of_isQuasisimple_of_commute hq fun x hx y hy => ?_
+  refine RootPlaneA.false_of_isQuasisimple_of_comm hq fun x hx y hy => ?_
   obtain ⟨u, hu, rfl⟩ := hLC hx
   obtain ⟨v, hv, rfl⟩ := hLC hy
   rw [← map_mul, ← map_mul, mul_comm_of_isDiag (hdiag u hu hx) (hdiag v hv hy)]
@@ -248,17 +225,17 @@ theorem exists_eq_map_blockSpecialLinear_of_isComponentOf [Finite G] [Finite F] 
     ∃ i, L₁ = (blockSpecialLinear (eigClass d i)).map ψ := by
   have hq := hL.2.2
   have hLC : L₁ ≤ (diagCentSL d).map ψ :=
-    calc L₁ = ⁅L₁, L₁⁆ := (commutator_eq_self_of_isQuasisimple hq).symm
+    calc L₁ = ⁅L₁, L₁⁆ := (commutator_self_eq_of_isQuasisimple hq).symm
       _ ≤ ⁅ψ.range ⊓ Subgroup.centralizer (Set.range b),
           ψ.range ⊓ Subgroup.centralizer (Set.range b)⁆ :=
         Subgroup.commutator_mono hL.1 hL.1
       _ ≤ (diagCentSL d).map ψ := commutator_le_map_diagCentSL hker hb
   have hcomp :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hL hLC (map_diagCentSL_le hb)
+    Assembly.IsComponentOf.of_le_of_le hL hLC (map_diagCentSL_le hb)
   by_cases hex : ∃ i, L₁ ≤ (blockSpecialLinear (eigClass d i)).map ψ
   · obtain ⟨i, hi⟩ := hex
     exact ⟨i, eq_of_isComponentOf_map_blockSpecialLinear
-      (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hcomp hi
+      (Assembly.IsComponentOf.of_le_of_le hcomp hi
         (Subgroup.map_mono (blockSpecialLinear_eigClass_le_diagCentSL d i)))⟩
   · exfalso
     exact false_of_forall_commutator_eq_bot hker hq hLC fun i =>
@@ -307,16 +284,6 @@ end Components
 section Frame
 
 variable {G : Type*} [Group G] {ψ : Matrix.SpecialLinearGroup (Fin (m + 1)) F →* G}
-
-theorem range_comp_conjSL (ψ : Matrix.SpecialLinearGroup (Fin (m + 1)) F →* G)
-    (A : GL (Fin (m + 1)) F) : (ψ.comp (InnerDiagA.conjSL A)).range = ψ.range := by
-  ext x
-  constructor
-  · rintro ⟨u, rfl⟩
-    exact ⟨_, rfl⟩
-  · rintro ⟨u, rfl⟩
-    refine ⟨InnerDiagA.conjSL A⁻¹ u, ?_⟩
-    rw [MonoidHom.comp_apply, ← LinFusion.conjSL_mul, mul_inv_cancel, LinFusion.conjSL_one]
 
 theorem mem_ggInducedPairs_comp_conjSL {P : GL (Fin (m + 1)) F} {e : Fin (m + 1) → Fˣ} {g : G}
     (hg : (g, LinFusion.ggFrameDiag P e) ∈ LinFusion.ggInducedPairs ψ) :

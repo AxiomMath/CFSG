@@ -10,13 +10,17 @@ public import CFSG.RankThree.PartTwo.NotationBlocks
 public import CFSG.Adapters.TauCetiExceptional.EvenB1
 public import CFSG.LieType.Multipliers.U43
 public import CFSG.LieType.SteinbergBRTwoRankBound
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.Suz
 public import CFSG.LocalAnalysis.SectionRank.ExceptionalModels
 public import CFSG.Sporadic.Bridge.SuzSurj
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.AmbientGroup
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import Certificates.Kernel.LocalQT.SR.Suz
+public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF3
+public import Certificates.Data.CFSGNative.SectionRank.Suz
+public meta import Certificates.Data.CFSGNative.SectionRank.Suz
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -134,16 +138,16 @@ end U43
 section Suz
 
 theorem three_lt_pRank_suz : 3 < CFSG.pRank 3 (Spor .Suz) := by
-  obtain ⟨E, hE, hc⟩ := CFSG.SectionRank.Suz_elementary_three_rank_four
+  obtain ⟨E, hE, hc⟩ := CertificateChecks.KernelLocalQT.suz_elem
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Suz.nonempty_mulEquiv
   have hEA : IsElementaryAbelian 3 E :=
     { toIsMulCommutative := hE.1
       exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x =>
         Subtype.ext (by rw [Subgroup.coe_pow, Subgroup.coe_one]; exact hE.2 x x.2) }
-  have h4 := CFSG.LieType.SteinbergBR.le_pRank_of_card (by norm_num) E hEA hc
+  have h4 := PartOne.le_pRank_of_elementaryAbelian (by norm_num) E hEA hc
   have : Finite SporadicName.Suz.Group := Finite.of_equiv _ b.toEquiv
   have heq : CFSG.pRank 3 Blueprint.NativeSporadic.Suz = CFSG.pRank 3 (Spor .Suz) :=
-    CFSG.RankThree.PartTwo.pRank_congr_mulEquiv (by norm_num) b
+    ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv (by norm_num) b
   omega
 
 end Suz

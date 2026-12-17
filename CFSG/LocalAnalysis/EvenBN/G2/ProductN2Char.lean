@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.EvenBN.G2.ProductN2
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductN1Quot
 public import CFSG.LocalAnalysis.EvenBN.Common.SL2TorusTwo
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.EvenBN.G2.LocalQ55
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -16,10 +21,7 @@ open CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialLayer (ExactClosure)
 open CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialCases (FieldAlternative ProductAlternative)
 open CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductCase (centerMod centralizerMod IsQuotientIso zc
   mem_centerMod_iff commutator_mem_iff_proj)
-open CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1SylowAux
-  (Sl2Pair mem_conj_iff conj_eq_of_mem_normalizer)
-open CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1LayerD6Aux
-  (map_conj_eq_iff_mem_normalizer mem_normalizer_sup' mem_normalizer_inf')
+open CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1SylowAux (Sl2Pair)
 open CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1QuotAux
   (mem_normalizer_centerMod centerMod_conj normalizer_le_normalizer_series)
 open CFSG.ABGLocalTools (IsSylowOf)
@@ -197,7 +199,7 @@ theorem mem_normalizer_factor_of_odd {G : Type} [Group G] [Finite G] {F : Type} 
     (hgN : g ∈ normalizer (N : Set G)) (hgD : g ∈ normalizer (D : Set G))
     (hodd : Odd (orderOf g)) : g ∈ normalizer (K : Set G) := by
   rcases hS.conj_factor hgN hgD with h | h
-  · exact map_conj_eq_iff_mem_normalizer.1 h
+  · exact map_conjHom_eq_iff_mem_normalizer.1 h
   · exfalso
     have h' : K'.map (MulAut.conj g).toMonoidHom = K := by
       rcases hS.symm.conj_factor hgN hgD with h2 | h2
@@ -225,7 +227,7 @@ theorem mem_normalizer_factor_of_odd {G : Type} [Group G] [Finite G] {F : Type} 
     have hgK : g ∈ normalizer (K : Set G) := by
       rw [hgg]
       exact Subgroup.pow_mem _ hg2 _
-    exact hS.ne ((map_conj_eq_iff_mem_normalizer.2 hgK).symm.trans h)
+    exact hS.ne ((map_conjHom_eq_iff_mem_normalizer.2 hgK).symm.trans h)
 
 
 open CFSG.LocalAnalysis.EvenBN.Common.NormalizerQuotient (proj bar Bar isPGroup_bar bar_mono
@@ -243,7 +245,7 @@ theorem exists_mem_centerMod_of_normal {G : Type} [Group G] [Finite G] {W Z P : 
   have hnorm : B ≤ normalizer (bar W Z : Set (Bar W)) := bar_le_normalizer_bar hWZ hPZ
   have : ((bar W Z).subgroupOf B).Normal :=
     (normal_subgroupOf_iff_le_normalizer hbZP).2 hnorm
-  obtain ⟨z₀, hz₀Z, hz₀W⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hWZ hne)
+  obtain ⟨z₀, hz₀Z, hz₀W⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hWZ hne)
   have hz₀N : z₀ ∈ normalizer (W : Set G) := hPW (hZP hz₀Z)
   have hbot : (bar W Z).subgroupOf B ≠ ⊥ := by
     intro h
@@ -372,7 +374,7 @@ theorem sl2Pair_of_isFactor {G : Type} [Group G] [Finite G] {K : Type} [Field K]
   isoK' := by
     have h1 := CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1SylowAux.IsQuotientIso.conj
       hΛ.quot t
-    rwa [conj_eq_of_mem_normalizer htX] at h1
+    rwa [TrialityD4.ProductCase.ProductN2Aux.conjT_eq_self_of_mem_normalizer htX] at h1
 
 theorem eq_of_invariant {G : Type} [Group G] [Finite G] {F : Type} [Field F] [Finite F]
     {N D Λ P C : Subgroup G} {t : G} (ht2 : t * t = 1) (hS : Sl2Pair F N D Λ (Λᵍ[t]))
@@ -381,7 +383,7 @@ theorem eq_of_invariant {G : Type} [Group G] [Finite G] {F : Type} [Field F] [Fi
     (htC : t ∈ normalizer (C : Set G)) : C = D := by
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
   have hDΛ : Λ ⊓ Λᵍ[t] = D := hS.inf_eq
-  have hmem : ∀ x, x ∈ Λᵍ[t] ↔ t * x * t⁻¹ ∈ Λ := fun x => mem_conj_iff
+  have hmem : ∀ x, x ∈ Λᵍ[t] ↔ t * x * t⁻¹ ∈ Λ := fun x => mem_conjMap
   rcases hS.invariant hP (hDC.trans hCP) hDC hCP hinv with h1 | h2 | h3 | h4
   · exact h1
   · refine le_antisymm (fun x hx => ?_) hDC
@@ -409,24 +411,6 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {f : ℕ} {t : G}
   {K : Type} [Field K] [Finite K]
   [CharP K 2]
 
-theorem yamadaK₁_le_normalizer_D₇ (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
-    (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) :
-    yamadaK₁ d ≤ normalizer (yamadaD₇ d t : Set G) :=
-  (commutator_le.2 fun a ha b hb => by
-      rw [commutatorElement_def]
-      exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb) :
-        yamadaK₁ d ≤ L ⊓ normalizer (d.U : Set G)).trans
-    (h.normalizer_L_le_yamadaD₇_M₆ hW d hK hQ).1
-
-theorem yamadaK₂_le_normalizer_M₆ (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
-    (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) :
-    yamadaK₂ d ≤ normalizer (yamadaM₆ d t : Set G) :=
-  (commutator_le.2 fun a ha b hb => by
-      rw [commutatorElement_def]
-      exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb) :
-        yamadaK₂ d ≤ L ⊓ normalizer (d.Y : Set G)).trans
-    (h.normalizer_L_le_yamadaD₇_M₆ hW d hK hQ).2
-
 theorem card_facts (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) (d : G2Data L K)
     (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) :
     Nat.card (yamadaW₃ d t) = Nat.card K ^ 6 ∧ Nat.card (yamadaY₂ d t) = Nat.card K ^ 4 ∧
@@ -445,7 +429,7 @@ theorem normalizer_yamadaP_le (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L 
       normalizer (yamadaP d t : Set G) ≤ normalizer (yamadaW₃ d t : Set G) := by
   obtain ⟨α, hex, -⟩ := hp.exact₂
   have hNM := (h.yamadaP_inf_centralizer_yamadaY₂ hW d hK hQ hex).2
-  have hKN := yamadaK₂_le_normalizer_M₆ hW h d hK hQ
+  have hKN := SeriesN2Aux.K₂_le_normalizer hW h d hK hQ
   have hNN₂ : normalizer (yamadaM₆ d t : Set G) ≤ normalizer (yamadaN₂ d t : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer (yamadaN₂_le_normalizer d t hKN)).1
       (Common.RankOneLayerRadical.normal_subgroupOf_normalClosureInNormalizer hKN)
@@ -545,7 +529,7 @@ theorem yamada_7_3_eight (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) 
       (h.yamadaM₆_inf_yamadaD₇ hW d hK hQ) ▸ le_inf hZM hZD
     have hZt : centerMod (yamadaW₃ d t) (Λ₂ᵍ[t]) ≤ yamadaF₅ d t := by
       rw [← centerMod_conj hW₃Λ htW]
-      exact (Subgroup.map_mono hZF).trans (conj_eq_of_mem_normalizer htF₅).le
+      exact (Subgroup.map_mono hZF).trans (TrialityD4.ProductCase.ProductN2Aux.conjT_eq_self_of_mem_normalizer htF₅).le
     have hM₆F : yamadaM₆ d t ≤ yamadaF₅ d t := hZsup ▸ sup_le hZF hZt
     have := Subgroup.card_le_of_le hM₆F
     rw [hM₆c, hF₅c] at this
@@ -571,7 +555,7 @@ theorem yamada_7_3_eight (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) 
       exact h.yamadaF₅_le_yamadaD₇ hW d hK hQ hzF
     have hZD7 : centerMod (yamadaW₃ d t) Λ₂ ≤ normalizer (yamadaD₇ d t : Set G) :=
       hZP.trans (h.yamadaP_le_normalizer_D₇_M₆ hW d hK hQ).1
-    have h2 := Common.card_sup_mul_card_inf_eq (A := yamadaD₇ d t) hZD7
+    have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := yamadaD₇ d t) hZD7
     rw [hRP, hPc, hD₇c, hZcard'] at h2
     have h3 : Nat.card (yamadaD₇ d t ⊓ centerMod (yamadaW₃ d t) Λ₂ : Subgroup G) =
         Nat.card K ^ 6 := by
@@ -648,7 +632,7 @@ theorem yamada_7_3_char (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) (
     have hNC : ∀ g ∈ normalizer (yamadaP d t : Set G), g ∈ normalizer
         ((yamadaP d t ⊓ centralizerModulo (yamadaU₁ d t) (yamadaW₃ d t) : Subgroup G) :
           Set G) := fun g hg =>
-      mem_normalizer_inf' hg (mem_normalizer_centralizerModulo (hNU hg) (hNW hg))
+      mem_normalizer_inf_of_mem hg (mem_normalizer_centralizerModulo (hNU hg) (hNW hg))
     have hCne : yamadaP d t ⊓ centralizerModulo (yamadaU₁ d t) (yamadaW₃ d t) ≠ yamadaP d t := by
       intro hCP
       have hW₃Y₂ : yamadaW₃ d t ≤ yamadaY₂ d t := by

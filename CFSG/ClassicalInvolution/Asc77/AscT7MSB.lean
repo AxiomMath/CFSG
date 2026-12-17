@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7MS
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15InnerAbs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -219,12 +221,12 @@ theorem isQuasisimple_su3 (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ p ^ f) :
   have h := (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (F := K) (p := p)
     (f := f) hK (by norm_num : 3 ≤ 3)
     (CFSG.ClassicalInvolution.Models.Transfer.pair_ne_three_two_of_five_le hq)).1
-  exact isQuasisimple_of_equiv (MulEquiv.subgroupCongr (SUid_eq_statedSU hK 3)).symm h
+  exact LocalCores.isQuasisimple_of_mulEquiv (MulEquiv.subgroupCongr (SUid_eq_statedSU hK 3)).symm h
 
 theorem layU_open_quasisimple (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ p ^ f)
     (hi : i + 3 ≤ 4) : CFSG.Open.IsQuasisimple ↥(layU K p f i hi) := by
   have hq1 : CFSG.IsQuasisimple ↥(blockEmb K p f 4 3 i hi).range :=
-    isQuasisimple_of_equiv (MonoidHom.ofInjective (blockEmb_injective hi))
+    LocalCores.isQuasisimple_of_mulEquiv (MonoidHom.ofInjective (blockEmb_injective hi))
       (isQuasisimple_su3 hK hq)
   have hq2 : CFSG.Open.IsQuasisimple ↥(blockEmb K p f 4 3 i hi).range :=
     ⟨Group.isPerfect_def.mp hq1.1, hq1.2.1⟩
@@ -235,7 +237,7 @@ theorem layU_open_quasisimple (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ p ^ f)
 
 theorem layU_perf (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ p ^ f) (hi : i + 3 ≤ 4) :
     layU K p f i hi ≤ ⁅layU K p f i hi, layU K p f i hi⁆ :=
-  (commutator_self_of_perfect (layU_open_quasisimple hK hq hi).1).ge
+  (commutator_self_eq_of_commutator_eq_top (layU_open_quasisimple hK hq hi).1).ge
 
 theorem layU_gen (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ p ^ f) (hi : i + 3 ≤ 4) :
     ∃ 𝓗 : Set (Subgroup (Su K p f 4 ⧸ Subgroup.center (Su K p f 4))),

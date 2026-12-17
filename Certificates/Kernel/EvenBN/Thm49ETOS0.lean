@@ -9,12 +9,6 @@ namespace CertificateChecks.KernelT49
 
 open CFSG.KC.Enum CFSG.KS CFSG.KD.T49
 
-theorem allBlk_succ_true0 {b n : Nat} {f : Nat → Bool} (h1 : f (Nat.add b n) = true)
-    (h2 : allBlk b f n = true) : allBlk b f (n + 1) = true := by
-  change Bool.rec (motive := fun _ => Bool) false (allBlk b f n) (f (Nat.add b n)) = true
-  rw [h1]
-  exact h2
-
 theorem allBlk_add_true0 {b n : Nat} {f : Nat → Bool} (h1 : allBlk b f n = true) :
     ∀ m, allBlk (Nat.add b n) f m = true → allBlk b f (n + m) = true
   | 0, _ => h1
@@ -28,12 +22,6 @@ theorem allBlk_add_true0 {b n : Nat} {f : Nat → Bool} (h1 : allBlk b f n = tru
       exact absurd h Bool.false_ne_true
     · rw [hf] at h
       exact allBlk_add_true0 h1 m h
-
-theorem allN92_true0 {f : Nat → Bool} (h1 : allBlk 64 f 28 = true) (h2 : allBlk 0 f 64 = true) :
-    allN 92 f = true := by
-  change Bool.rec (motive := fun _ => Bool) false
-    (Bool.rec (motive := fun _ => Bool) false true (allBlk 0 f 64)) (allBlk 64 f 28) = true
-  rw [h1, h2]
 
 theorem search43i_0 : searchK w43 0 = true := by quickRfl
 

@@ -20,46 +20,34 @@ structure TwoCompData (M K : Subgroup G) (t : G) : Prop where
   htK : t ∉ normalizer (K : Set G)
   hr2 : ∀ m ∈ M, conjugate K m = K ∨ conjugate K m = conjugate K t
 
-private theorem mem_normalizer_of_conjugate_eq' {K : Subgroup G} {g : G}
-    (h : conjugate K g = K) : g ∈ normalizer (K : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  rw [← mem_conjugate_iff, h]
-
-private theorem conjugate_eq_of_mem_normalizer' {K : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (K : Set G)) : conjugate K g = K := by
-  ext y
-  rw [mem_conjugate_iff]
-  exact (mem_normalizer_iff.mp hg y).symm
-
 private theorem mem_coreActionKernel_conjugate' {J : Subgroup G} {g x : G}
     (hx : g * x * g⁻¹ ∈ coreActionKernel J) : x ∈ coreActionKernel (conjugate J g) := by
   refine ⟨mem_normalizer_iff.mpr fun y => ?_, fun j hj => ?_⟩
-  · rw [mem_conjugate_iff, mem_conjugate_iff,
+  · rw [SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj,
       show g * (x * y * x⁻¹) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) * (g * x * g⁻¹)⁻¹ by group]
     exact mem_normalizer_iff.mp hx.1 (g * y * g⁻¹)
-  · rw [mem_conjugate_iff] at hj
+  · rw [SolAltLit.mem_conjugate_iff_conj] at hj
     have h := hx.2 _ hj
     rw [show (g * j * g⁻¹)⁻¹ * (g * x * g⁻¹)⁻¹ * (g * j * g⁻¹) * (g * x * g⁻¹) =
       g * (j⁻¹ * x⁻¹ * j * x) * g⁻¹ by group] at h
     rw [← GSLit.conjugate_map_pPrimeCore J g]
-    exact mem_conjugate_iff.mpr h
+    exact SolAltLit.mem_conjugate_iff_conj.mpr h
 
 private theorem conj_mem_coreActionKernel' {K : Subgroup G} {g x : G}
     (hg : g ∈ normalizer (K : Set G)) (hx : x ∈ coreActionKernel K) :
     g * x * g⁻¹ ∈ coreActionKernel K := by
   have h1 := mem_coreActionKernel_conjugate' (J := K) (g := g⁻¹) (x := g * x * g⁻¹)
     (by rwa [show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x by group])
-  rwa [conjugate_eq_of_mem_normalizer' (inv_mem hg)] at h1
+  rwa [CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (inv_mem hg)] at h1
 
 variable {M K : Subgroup G} {t : G}
 
 theorem mem_normalizer_or (d : TwoCompData M K t) {m : G} (hm : m ∈ M) :
     m ∈ normalizer (K : Set G) ∨ m * t⁻¹ ∈ normalizer (K : Set G) := by
   rcases d.hr2 m hm with h | h
-  · exact Or.inl (mem_normalizer_of_conjugate_eq' h)
-  · refine Or.inr (mem_normalizer_of_conjugate_eq' ?_)
-    rw [← conjugate_conjugate, h, conjugate_conjugate, mul_inv_cancel, conjugate_one]
+  · exact Or.inl (CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' h)
+  · refine Or.inr (CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' ?_)
+    rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, h, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, LiteratureLocal.conjugate_one']
 
 theorem mul_mem_normalizer_iff (d : TwoCompData M K t) {m m' : G} (hm : m ∈ M) (hm' : m' ∈ M) :
     m * m' ∈ normalizer (K : Set G) ↔
@@ -80,9 +68,6 @@ theorem mul_mem_normalizer_iff (d : TwoCompData M K t) {m m' : G} (hm : m ∈ M)
       apply h1
       have := mul_mem h3 (inv_mem h4)
       rwa [show m * m' * t⁻¹ * (m' * t⁻¹)⁻¹ = m by group] at this
-
-private theorem inv_not_mem (htK : t ∉ normalizer (K : Set G)) :
-    t⁻¹ ∉ normalizer (K : Set G) := fun h => htK (by simpa using inv_mem h)
 
 theorem sq_mem (d : TwoCompData M K t) : t * t ∈ normalizer (K : Set G) :=
   (mul_mem_normalizer_iff d d.htM d.htM).mpr Iff.rfl
@@ -112,11 +97,11 @@ theorem perfect (d : TwoCompData M K t) : ⁅K, K⁆ = K := by
 theorem isPComponent_conjugate (d : TwoCompData M K t) :
     IsPComponent 2 ((conjugate K t).subgroupOf M) := by
   have h := (GSThmB.Six.isPComponent_conjugate d.hKM d.hKc t).2
-  rwa [conjugate_eq_of_mem_normalizer' (le_normalizer d.htM)] at h
+  rwa [CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (le_normalizer d.htM)] at h
 
 theorem conjugate_le (d : TwoCompData M K t) : conjugate K t ≤ M := by
   intro y hy
-  rw [mem_conjugate_iff] at hy
+  rw [SolAltLit.mem_conjugate_iff_conj] at hy
   have := mul_mem (mul_mem (inv_mem d.htM) (d.hKM hy)) d.htM
   rwa [show t⁻¹ * (t * y * t⁻¹) * t = y by group] at this
 
@@ -124,20 +109,20 @@ theorem subgroupOf_ne (d : TwoCompData M K t) :
     K.subgroupOf M ≠ (conjugate K t).subgroupOf M := by
   intro h
   apply d.htK
-  apply mem_normalizer_of_conjugate_eq'
+  apply CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq'
   have h1 := congrArg (Subgroup.map M.subtype) h
   rw [map_subgroupOf_eq_of_le d.hKM, map_subgroupOf_eq_of_le (conjugate_le d)] at h1
   exact h1.symm
 
 theorem conj_mem_K (d : TwoCompData M K t) {m : G} (hm : m ∈ conjugate K t) :
     t⁻¹ * m * t ∈ K := by
-  rw [mem_conjugate_iff] at hm
+  rw [SolAltLit.mem_conjugate_iff_conj] at hm
   have h1 := (mem_normalizer_iff.mp (inv_mem (sq_mem d)) (t * m * t⁻¹)).mp hm
   rwa [show (t * t)⁻¹ * (t * m * t⁻¹) * (t * t)⁻¹⁻¹ = t⁻¹ * m * t by group] at h1
 
 theorem mul_mem_conjugate (d : TwoCompData M K t) {k : G} (hk : k ∈ K) :
     t * k * t⁻¹ ∈ conjugate K t := by
-  rw [mem_conjugate_iff]
+  rw [SolAltLit.mem_conjugate_iff_conj]
   have h1 := (mem_normalizer_iff.mp (sq_mem d) k).mp hk
   rwa [show t * t * k * (t * t)⁻¹ = t * (t * k * t⁻¹) * t⁻¹ by group] at h1
 
@@ -155,7 +140,7 @@ theorem core_commutation (d : TwoCompData M K t) :
   · have hgM : g ∈ M := conjugate_le d hg
     have h1 : (⟨g, hgM⟩ : ↥M) ∈ (conjugate K t).subgroupOf M := hg
     have h2 := hLn h1
-    rw [UnbalancedCorr.normalizer_subgroupOf_eq d.hKM] at h2
+    rw [Asc76.Sec5.normalizer_subgroupOf d.hKM] at h2
     exact h2
   · have hgM : g ∈ M := conjugate_le d hg
     have hjM : j ∈ M := d.hKM hj
@@ -173,16 +158,6 @@ theorem conjugate_le_coreActionKernel (d : TwoCompData M K t) :
     conjugate K t ≤ coreActionKernel K := fun g hg =>
   ⟨(core_commutation d).1 hg, fun j hj => (core_commutation d).2 j hj g hg⟩
 
-omit [Finite G] in
-theorem conj_mem_oddIn {m o : G} (hm : m ∈ M) (ho : o ∈ oddIn M) : m * o * m⁻¹ ∈ oddIn M := by
-  have ho' : o ∈ (pPrimeCore 2 ↥M).map M.subtype := ho
-  obtain ⟨o', ho'', hoo⟩ := ho'
-  have hoo' : (o' : G) = o := hoo
-  show m * o * m⁻¹ ∈ (pPrimeCore 2 ↥M).map M.subtype
-  refine ⟨⟨m, hm⟩ * o' * ⟨m, hm⟩⁻¹, (pPrimeCore_normal (G := ↥M)).conj_mem o' ho'' ⟨m, hm⟩, ?_⟩
-  rw [← hoo']
-  rfl
-
 theorem oddIn_le_coreActionKernel (d : TwoCompData M K t) : oddIn M ≤ coreActionKernel K := by
   intro o ho
   have ho' : o ∈ (pPrimeCore 2 ↥M).map M.subtype := ho
@@ -191,7 +166,7 @@ theorem oddIn_le_coreActionKernel (d : TwoCompData M K t) : oddIn M ≤ coreActi
   obtain ⟨-, -, hsub, -, -⟩ := d.hKc
   have hnorm : o ∈ normalizer (K : Set G) := by
     have h1 := pPrimeCore_le_normalizer d.hKc ho''
-    rw [UnbalancedCorr.normalizer_subgroupOf_eq d.hKM] at h1
+    rw [Asc76.Sec5.normalizer_subgroupOf d.hKM] at h1
     rw [← hoo']
     exact h1
   refine ⟨hnorm, fun j hj => ?_⟩
@@ -202,7 +177,7 @@ theorem oddIn_le_coreActionKernel (d : TwoCompData M K t) : oddIn M ≤ coreActi
     have := mul_mem (inv_mem hj) h1
     rwa [show j⁻¹ * (o⁻¹ * j * o) = j⁻¹ * o⁻¹ * j * o by group] at this
   · have h1 : j⁻¹ * o⁻¹ * j⁻¹⁻¹ ∈ oddIn M :=
-      conj_mem_oddIn (inv_mem (d.hKM hj)) (inv_mem ho)
+      GrS4.conj_mem_oddIn (inv_mem (d.hKM hj)) (inv_mem ho)
     rw [inv_inv] at h1
     exact mul_mem h1 ho
 

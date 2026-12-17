@@ -21,6 +21,8 @@ import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.TorusBound
 import CFSG.LieType.SeitzGeneration.RegimesExcFamilies
 import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 import CFSG.LocalAnalysis.AGLEmbedding.TwoCoreObstruction
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -52,13 +54,6 @@ theorem uc22s218_u4_not_dvd_pow_two {n p : ℕ} (hp : p.Prime) (h1 : ¬ p ∣ 2 
   · exact h1 h
   · exact h2 h
 
-theorem uc22s218_u4_div_le_two {e : ℕ} (he : e ≠ 1) : 4 / e ≤ 2 := by
-  rcases Nat.lt_or_ge e 2 with h | h
-  · obtain rfl : e = 0 := by omega
-    simp
-  · calc 4 / e ≤ 4 / 2 := Nat.div_le_div_left h (by norm_num)
-      _ = 2 := by norm_num
-
 theorem uc22s218_u4_div_orderOf_eq_two {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ q - 1)
     (hq : 1 ≤ q) : 4 / orderOf (-(q : ZMod p)) = 2 := by
   have : Fact p.Prime := ⟨hp⟩
@@ -67,16 +62,6 @@ theorem uc22s218_u4_div_orderOf_eq_two {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
     rw [Nat.cast_sub hq, Nat.cast_one, sub_eq_zero] at h
     exact h
   rw [hq1, orderOf_neg_one, ZMod.ringChar_zmod_n, ite_eq_right hp2]
-
-theorem uc22s218_u4_orderOf_ne_one {p q : ℕ} (hp : p.Prime) (hpq : ¬ p ∣ q + 1) :
-    orderOf (-(q : ZMod p)) ≠ 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  rw [Ne, orderOf_eq_one_iff, neg_eq_iff_add_eq_zero]
-  intro h
-  apply hpq
-  rw [← ZMod.natCast_eq_zero_iff]
-  push_cast
-  exact h
 
 section Model
 
@@ -108,7 +93,7 @@ theorem uc22s218_u4_fieldAut_pow {φ : MulAut ↥(hypSU h 2 0)}
   have := h.finite
   have := h.charP
   obtain ⟨τ, rfl⟩ := hφ
-  obtain ⟨j, hj⟩ := CFSG.RankThree.PartOne.AUTSL.exists_ringEquiv_eq_pow_two τ
+  obtain ⟨j, hj⟩ := Quasithin.RonanF13.ringEquiv_eq_frobenius τ
   refine ⟨j, fun t ht => ?_⟩
   obtain ⟨a, d, -, -, hm⟩ := ht
   apply hypSU_ext'
@@ -377,7 +362,7 @@ theorem uc22s218_u4_not_dvd_card_sylow {Y : Type} [Group Y] [Finite Y] {n : ℕ}
     omega
   obtain ⟨P⟩ : Nonempty (Sylow 2 Y) := inferInstance
   have hK := CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.k_U4CartanRank_holds Y n hY hq
-    (P : Subgroup Y) (CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P) r hr hr2 hrn
+    (P : Subgroup Y) (Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P) r hr hr2 hrn
   have hv := hK.2.2
   have hdvd : Nat.card (Subgroup.normalizerQuotient (P : Subgroup Y)) ∣
       Nat.card (normalizer ((P : Subgroup Y) : Set Y)) := by

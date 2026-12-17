@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellNatAc
 import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.PushCoreBasic
 import CFSG.GroupTheory.PCore.OpenTransport
 import CFSG.LocalAnalysis.GLTheoremB.I2810.A5BlockPure
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -44,14 +45,14 @@ theorem a5_pick_aux (_h : Setup28 W K S) (_hR : Red28 W K S) {I : Subgroup X} (h
   obtain ⟨q⟩ := hI.quot
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' (G := ↥(alternatingGroup (Fin 5))) 3
-    (by rw [A5Pure.card_alt5]; norm_num)
+    (by rw [card_alternatingGroup_fin_five]; norm_num)
   let π : ↥I →* ↥(alternatingGroup (Fin 5)) := q.toMonoidHom.comp (QuotientGroup.mk' _)
   have hπs : Function.Surjective π := q.surjective.comp (QuotientGroup.mk'_surjective _)
   have hπker : ∀ g : ↥I, π g = 1 ↔ (g : X) ∈ kerAct W K S := by
     intro g
     simp only [π, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.map_eq_one_iff,
       QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    rw [← hI.o2, CFSG.mem_openPCoreOf_iff]
+    rw [← hI.o2, RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff]
   obtain ⟨g, hg⟩ := hπs a
   obtain ⟨k, hkK, hkI, hgk⟩ := hI.dec (g : X) g.2
   set k' : ↥I := ⟨k, hkI⟩ with hk'

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.AS16.E2.Data
 public import CFSG.GH74.AS16.E2.TransvG
 public import CFSG.GH74.E2.Action
+import CFSG.Mathlib.GroupTheory.Rank
 
 public section
 

@@ -118,7 +118,7 @@ theorem false_of_type3_model (hcfg : Config2130 G A E U c L) (hC : Choice2130 A 
     have hAK : A ≤ Y ⊔ thetaQuotCentralizer Y := le_of_forall_conj hcfg hcK fun b' hb' => by
       obtain ⟨w, hw, -, hwc⟩ := Choice2130.exists_conj hcfg hC hb'
       exact ⟨w, Subgroup.inf_normalizer_le_normalizer_sup _ _
-        ⟨hw, normalizer_le_normalizer_thetaQuotCentralizer Y hw⟩, hwc⟩
+        ⟨hw, Sec13.RonanStep131b.s1gen_normalizer_le_quot Y hw⟩, hwc⟩
     obtain ⟨l, hl, hal⟩ := exists_actsVia_of_mem_sup hle (hAK haA)
     obtain ⟨ζ, hζ⟩ := ActsVia.inv_mul_mem hK hq hge hya hal
     refine not_inner_of_type3 hK hq hyaH hya3 ⟨l, hl, fun m _ => ?_⟩

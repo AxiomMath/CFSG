@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalSec72
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -124,7 +125,7 @@ theorem derived {b : G} (hbT : rightConjugate T b ≤ centralizer (T : Set G))
       hc.sylowT.eq_of_le le_sup_left (sup_le hc.sylowT.le hTbK) hp
     have h2 : rightConjugate T b ≤ T := le_sup_right.trans h1.le
     exact eq_of_le_of_card_ge h2 (by rw [rightConjugate_card])
-  · have h := AschbacherTheorem3.isSylowOf_rightConjugate hc.sylowT (b * g⁻¹)
+  · have h := RankTwoSporadic.J2End.isSylowOf_conj hc.sylowT (b * g⁻¹)
     rwa [rightConjugate_mul, show g * (b * g⁻¹) = g * b * g⁻¹ by group] at h
   · rw [centralizer_rightConjugate, ← rightConjugate_mul T b g⁻¹]
     exact map_mono hbT
@@ -214,7 +215,7 @@ theorem cover_derived {b : G} (hbT : rightConjugate T b ≤ centralizer (T : Set
       rw [rightConjugate_mul, inv_mul_cancel_right]
     have e2 : rightConjugate (rightConjugate (sec3V T (rightConjugate T b)) g⁻¹ ⊓ A) g =
         sec3V T (rightConjugate T b) ⊓ rightConjugate A g := by
-      rw [rightConjugate_inf, rightConjugate_inv_rightConjugate]
+      rw [AschbacherTheorem3.rightConjugate_inf, Asc76.L28.rightConjugate_inv_cancel']
     calc rightConjugate T b = rightConjugate (rightConjugate T (b * g⁻¹)) g := e1.symm
       _ = rightConjugate (rightConjugate (sec3V T (rightConjugate T b)) g⁻¹ ⊓ A) g := by
         rw [h1]
@@ -228,7 +229,7 @@ theorem cover_derived {b : G} (hbT : rightConjugate T b ≤ centralizer (T : Set
     obtain ⟨x, hx, hvx⟩ := h2 _ hv' hvA'
     refine ⟨g⁻¹ * x * g, ?_, ?_⟩
     · have h := (rightConjugate_le_rightConjugate_iff (x := g)).mpr hx
-      rwa [hV, rightConjugate_inv_rightConjugate, rightConjugate_mul, rightConjugate_mul,
+      rwa [hV, Asc76.L28.rightConjugate_inv_cancel', rightConjugate_mul, rightConjugate_mul,
         ← mul_assoc] at h
     · rw [rightConjugate_mul, mem_rightConjugate_iff] at hvx
       rw [mem_rightConjugate_iff]
@@ -248,7 +249,7 @@ theorem card_derived {b : G} (hbT : rightConjugate T b ≤ centralizer (T : Set 
   refine ⟨?_, h2⟩
   have e : rightConjugate (sec3V T (rightConjugate T b)) g⁻¹ ⊓ A =
       rightConjugate (sec3V T (rightConjugate T b) ⊓ rightConjugate A g) g⁻¹ := by
-    rw [rightConjugate_inf, rightConjugate_rightConjugate_inv]
+    rw [AschbacherTheorem3.rightConjugate_inf, Asc76.L26.rightConjugate_inv]
   rw [e, rightConjugate_card] at h1
   exact h1
 

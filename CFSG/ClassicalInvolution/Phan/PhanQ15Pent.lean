@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Phan.PhanQ14PentW0
 public import CFSG.ClassicalInvolution.Phan.PhanQ6Bwd
 import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalSpin
 public import CFSG.ClassicalInvolution.Phan.PhanQ12KData
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -21,7 +22,7 @@ theorem pairPent_std (M : StdModel p e) (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) (a c 
   have he : e ≠ 0 := by
     rintro rfl
     simp at hq
-  have h2 := two_ne_zero_gf hp2 e
+  have h2 := two_ne_zero_galoisField_td4 hp2 e
   have hodd := (CFSG.ClassicalInvolution.ModelFacts.card_galoisField_facts hp2 hq).1
   obtain ⟨g₁, hg₁⟩ := exists_smul_z0 h2 hodd M.hε M.h4 c
   have hcol1 : ColP M.ε (z0 M.ε) (g₁⁻¹ • d) := by
@@ -40,13 +41,13 @@ theorem pairPent_std (M : StdModel p e) (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) (a c 
     rw [hgx, hgy]
     exact ⟨inW0_incl _, inW0_incl _⟩
   have hF : Nat.card (GaloisField p e) = p ^ e := GaloisField.card p e he
-  have hK := StdModel.card_K hq
+  have hK := card_K hq
   let _ : Algebra (GaloisField p e) (GaloisField p (2 * e)) := (Aniso.nonempty_algebra hF hK).some
   obtain ⟨D⟩ := exists_kdata (F := GaloisField p e) (K := GaloisField p (2 * e)) p e hF hK hp2
     M.hε M.nonsq
   have := Fintype.ofFinite (GaloisField p (2 * e))
   classical
-  have h2K := two_ne_zero_gf hp2 (2 * e)
+  have h2K := two_ne_zero_galoisField_td4 hp2 (2 * e)
   have hq2 : 2 ≤ Nat.card (GaloisField p e) := by omega
   have hq5 : 4 * (Nat.card (GaloisField p e) + 1) < Nat.card (GaloisField p e) ^ 2 := by
     rw [hF]

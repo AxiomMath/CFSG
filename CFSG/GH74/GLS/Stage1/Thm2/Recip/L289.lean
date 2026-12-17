@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.L288
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Gen6
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -31,8 +34,8 @@ theorem lemma_28_9_c (h44 : II4_44) (h327 : IG_3_27) (hs : Setup G x y L J a Py 
     {H : Subgroup G} (hH : IsIntrinsic (w * (a⁻¹ * w * a)) H) : y * x ∈ normalizer (H : Set G) := by
   have hFB := hs.hFB
   have hcfg := hFB.cfg
-  have hx1 := mul_self_eq_one_of_orderOf_eq_two hcfg.hx
-  have hy1 := mul_self_eq_one_of_orderOf_eq_two hcfg.hy
+  have hx1 := mul_self_of_orderOf_eq_two hcfg.hx
+  have hy1 := mul_self_of_orderOf_eq_two hcfg.hy
   obtain ⟨u, hu⟩ : ∃ u : G, u = w * (a⁻¹ * w * a) := ⟨_, rfl⟩
   rw [← hu] at hH
   have hu1 : u * u = 1 := by rw [hu]; exact hs.huu
@@ -162,8 +165,8 @@ theorem lemma_28_9_b (hBal : IG_balance_fAut) (h44 : II4_44) (hAut : II4_Aut) (h
     (hs : Setup G x y L J a Py P w) : ∃ g : G, g⁻¹ * y * g = w * (a⁻¹ * w * a) := by
   have hFB := hs.hFB
   have hcfg := hFB.cfg
-  have hx1 := mul_self_eq_one_of_orderOf_eq_two hcfg.hx
-  have hy1 := mul_self_eq_one_of_orderOf_eq_two hcfg.hy
+  have hx1 := mul_self_of_orderOf_eq_two hcfg.hx
+  have hy1 := mul_self_of_orderOf_eq_two hcfg.hy
   obtain ⟨u, hu⟩ : ∃ u : G, u = w * (a⁻¹ * w * a) := ⟨_, rfl⟩
   rw [← hu]
   have hu1 : u * u = 1 := by rw [hu]; exact hs.huu
@@ -206,7 +209,7 @@ theorem lemma_28_9_b (hBal : IG_balance_fAut) (h44 : II4_44) (hAut : II4_Aut) (h
     rw [hu]
     exact mul_mem (Subgroup.mem_sup_left hs.hwP.2) (Subgroup.mem_sup_right hs.hwa_mem)
   have hw4' : orderOf (a⁻¹ * w * a) = 4 := by
-    have := orderOf_conj_eq a⁻¹ w
+    have := Monster.GMS.orderOf_conj_aux a⁻¹ w
     rw [inv_inv] at this
     rw [this]
     exact hs.hw4
@@ -223,7 +226,7 @@ theorem lemma_28_9_b (hBal : IG_balance_fAut) (h44 : II4_44) (hAut : II4_Aut) (h
   rcases hr with hr | hr
   · exact ⟨r, hr⟩
   · obtain ⟨S', hS', hS'n⟩ := exists_invariant_sylow
-      (isPGroup_zpowers_of_mul_self_eq_one hu1) (zpowers_le.mpr huN)
+      (isPGroup_two_zpowers_of_mul_self hu1) (zpowers_le.mpr huN)
     have hS'u : ∀ z ∈ S', u * z * u⁻¹ ∈ S' := fun z hz =>
       (mem_normalizer_iff.mp (hS'n (mem_zpowers u)) z).mp hz
     obtain ⟨c, -, -, hc⟩ :=

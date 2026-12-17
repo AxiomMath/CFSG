@@ -13,19 +13,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem commutator_mul_central {a b s t : G} (hsb : s * b = b * s) (hst : s * t = t * s)
-    (hta : t * a = a * t) : ⁅a * s, b * t⁆ = ⁅a, b⁆ := by
-  have h1 : ⁅s, b * t⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2 (by
-    calc s * (b * t) = (s * b) * t := by group
-      _ = (b * s) * t := by rw [hsb]
-      _ = b * (s * t) := by group
-      _ = b * (t * s) := by rw [hst]
-      _ = (b * t) * s := by group)
-  have h2 : ⁅a, t⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2 hta.symm
-  rw [commutatorElement_mul_left_eq_conj_mul, h1, commutatorElement_mul_right_eq_mul_conj, h2]
-  simp
-
-omit [Finite G] in
 theorem comm4 {a b c d : G} (hab : a * b = b * a) (hac : a * c = c * a) (had : a * d = d * a)
     (hbc : b * c = c * b) (hbd : b * d = d * b) (hcd : c * d = d * c) :
     (a * b) * (a * c) * (a * d) = (a * a) * (a * b * c * d) := by
@@ -175,18 +162,5 @@ theorem commute_conj_x {x : G} (hxM : x ∈ M) (hxne : rightConjugate J x ≠ J)
   exact (Subgroup.mem_centralizer_iff.1 this _ hb').symm
 
 end CE
-
-theorem exists_two_ne_one {W : Subgroup G} (h : 2 < Nat.card W) :
-    ∃ u ∈ W, ∃ v ∈ W, u ≠ 1 ∧ v ≠ 1 ∧ u ≠ v := by
-  have := Fintype.ofFinite W
-  have h' : 2 < Fintype.card W := by rwa [← Nat.card_eq_fintype_card]
-  obtain ⟨a, b, c, hab, hac, hbc⟩ := Fintype.two_lt_card_iff.1 h'
-  by_cases ha : (a : G) = 1
-  · refine ⟨b, b.2, c, c.2, fun h1 => hab (Subtype.ext (by rw [ha, h1])),
-      fun h1 => hac (Subtype.ext (by rw [ha, h1])), fun h1 => hbc (Subtype.ext h1)⟩
-  · by_cases hb : (b : G) = 1
-    · exact ⟨a, a.2, c, c.2, ha, fun h1 => hbc (Subtype.ext (by rw [hb, h1])),
-        fun h1 => hac (Subtype.ext h1)⟩
-    · exact ⟨a, a.2, b, b.2, ha, hb, fun h1 => hab (Subtype.ext h1)⟩
 
 end CFSG.CGT.PushingUpLit.LIT.Foote

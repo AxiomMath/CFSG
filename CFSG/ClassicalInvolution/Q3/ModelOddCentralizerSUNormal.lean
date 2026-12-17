@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerSUEigen
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerSUField
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerSUGroup
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -70,7 +72,7 @@ theorem cT_gram_eq_self (hE : Nat.card E = 9) {ι' : Type} [Fintype ι'] [Decida
     {H : Matrix ι ι E} (hH : cT (unitaryInvolution E 3 1) H = H) (Q : Matrix ι ι' E) :
     cT (unitaryInvolution E 3 1) (cT (unitaryInvolution E 3 1) Q * H * Q) =
       cT (unitaryInvolution E 3 1) Q * H * Q := by
-  rw [cT_mul, cT_mul, hH, cT_cT _ (unitaryInvolution_involutive (card_sq_of_card_nine hE))]
+  rw [cT_mul, cT_mul, hH, cT_cT _ (unitaryInvolution_involutive (card_eq_sq_pow hE))]
   simp only [Matrix.mul_assoc]
 
 theorem gram_mul_inv_eq_one {ι' : Type} [Fintype ι'] [DecidableEq ι'] {G : Matrix ι ι E}
@@ -109,8 +111,8 @@ theorem exists_normal_form_one (hE : Nat.card E = 9) {G g : Matrix ι ι E} {μ 
       Q * Q' = 1 ∧ Q' * Q = 1 ∧ cT (unitaryInvolution E 3 1) Q * G * Q = 1 ∧
         g * Q = Q * fromBlocks (μ • (1 : Matrix (Fin a) (Fin a) E)) 0 0
           ((-μ) • (1 : Matrix (Fin b) (Fin b) E)) := by
-  have hE' := card_sq_of_card_nine hE
-  have h2 : (2 : E) ≠ 0 := two_ne_zero_of_charP_three
+  have hE' := card_eq_sq_pow hE
+  have h2 : (2 : E) ≠ 0 := two_ne_zero_of_charThree
   obtain ⟨a, b, Q₀, Q₀', h1, h2', hgQ⟩ :=
     exists_eigenbasis_matrix (two_mul_ne_zero_of_pow_four h2 (Or.inl hμ))
       (g := g) (μ := μ) hgg
@@ -223,7 +225,7 @@ theorem exists_normal_form_hyp (hE : Nat.card E = 9) {G g : Matrix ι ι E} {μ 
       Q * Q' = 1 ∧ Q' * Q = 1 ∧ cT (unitaryInvolution E 3 1) Q * G * Q = fromBlocks 0 1 1 0 ∧
         g * Q = Q * fromBlocks (μ • (1 : Matrix (Fin m) (Fin m) E)) 0 0
           ((-μ) • (1 : Matrix (Fin m) (Fin m) E)) := by
-  have h2 : (2 : E) ≠ 0 := two_ne_zero_of_charP_three
+  have h2 : (2 : E) ≠ 0 := two_ne_zero_of_charThree
   obtain ⟨a, b, Q₀, Q₀', h1, h2', hgQ⟩ :=
     exists_eigenbasis_matrix (two_mul_ne_zero_of_pow_four h2 (Or.inr hμ))
       (g := g) (μ := μ) hgg

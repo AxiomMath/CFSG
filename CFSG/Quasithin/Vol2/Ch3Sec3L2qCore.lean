@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3L2qFacts
 public import CFSG.Quasithin.Vol2.Ch3Sec3BenderCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -28,7 +29,7 @@ theorem exists_decomp (hc : ∀ a ∈ A, ∀ b ∈ A', a * b = b * a) (x : ↥(A
     have h := Classical.choose_spec (exists_decomp hc (1 : ↥(A ⊔ A')))
     set p := Classical.choose (exists_decomp hc (1 : ↥(A ⊔ A')))
     have h1 : (p.1 : Q) * p.2 = 1 * 1 := by rw [h, mul_one]; rfl
-    exact Subtype.ext (BenC.eq_of_mul_eq hi p.1.2 A.one_mem p.2.2 A'.one_mem h1).2
+    exact Subtype.ext (eq_of_mul_eq_mul hi p.1.2 A.one_mem p.2.2 A'.one_mem h1).2
   map_mul' x y := by
     have hx := Classical.choose_spec (exists_decomp hc x)
     have hy := Classical.choose_spec (exists_decomp hc y)
@@ -42,7 +43,7 @@ theorem exists_decomp (hc : ∀ a ∈ A, ∀ b ∈ A', a * b = b * a) (x : ↥(A
       calc (p.1 : Q) * p.2 * (r.1 * r.2) = p.1 * (p.2 * r.1) * r.2 := by group
         _ = p.1 * (r.1 * p.2) * r.2 := by rw [this]
         _ = p.1 * r.1 * (p.2 * r.2) := by group
-    exact Subtype.ext (BenC.eq_of_mul_eq hi s.1.2 (A.mul_mem p.1.2 r.1.2) s.2.2
+    exact Subtype.ext (eq_of_mul_eq_mul hi s.1.2 (A.mul_mem p.1.2 r.1.2) s.2.2
       (A'.mul_mem p.2.2 r.2.2) h1).2
 
 theorem proj2_spec (hc : ∀ a ∈ A, ∀ b ∈ A', a * b = b * a) (hi : A ⊓ A' = ⊥)

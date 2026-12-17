@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -70,11 +71,6 @@ theorem coe_invTr (M : GL (Fin 3) F) :
 theorem dpow_comm (ε δ : Bool) :
     (dpow ε : MulAut (GL (Fin 3) F)) * dpow δ = dpow δ * dpow ε := by
   cases ε <;> cases δ <;> simp [dpow]
-
-theorem mul_conj_eq {Γ : Type} [Group Γ] (φ : MulAut Γ) (g : Γ) :
-    φ * MulAut.conj g = MulAut.conj (φ g) * φ := by
-  ext x
-  simp [MulAut.conj_apply]
 
 variable {S E : Type} [Group S] [Group E]
 
@@ -120,10 +116,10 @@ theorem commutator_mem_innerDiag (hND : ∀ M ∈ N, invTr M ∈ N) {φ₁ φ₂
       MulAut.conj (P * Q⁻¹) * ((MulAut.conj G₂ * dpow ε₂) * (MulAut.conj G₁ * dpow ε₁)) := by
     have e1 : (MulAut.conj G₁ * dpow ε₁) * (MulAut.conj G₂ * dpow ε₂) =
         MulAut.conj P * (dpow ε₁ * dpow ε₂) := by
-      rw [mul_assoc, ← mul_assoc (dpow ε₁), mul_conj_eq, mul_assoc, ← mul_assoc, map_mul]
+      rw [mul_assoc, ← mul_assoc (dpow ε₁), mulAut_mul_conj_eq, mul_assoc, ← mul_assoc, map_mul]
     have e2 : (MulAut.conj G₂ * dpow ε₂) * (MulAut.conj G₁ * dpow ε₁) =
         MulAut.conj Q * (dpow ε₂ * dpow ε₁) := by
-      rw [mul_assoc, ← mul_assoc (dpow ε₂), mul_conj_eq, mul_assoc, ← mul_assoc, map_mul]
+      rw [mul_assoc, ← mul_assoc (dpow ε₂), mulAut_mul_conj_eq, mul_assoc, ← mul_assoc, map_mul]
     rw [e1, e2, dpow_comm ε₂ ε₁, map_mul MulAut.conj P Q⁻¹, map_inv MulAut.conj Q]
     group
   refine ⟨P * Q⁻¹, N.mul_mem (N.mul_mem hG₁ (hdN ε₁ G₂ hG₂))

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyReflDefs
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticLift
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeAEndModel
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -82,11 +85,6 @@ theorem mul_liftConj_mul_inv (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ S
   simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
 
 end Lift
-
-theorem pow_eq_one_of_zmod {p k : ℕ} (f : Fin k → Multiplicative (ZMod p)) : f ^ p = 1 := by
-  funext i
-  rw [Pi.pow_apply, Pi.one_apply, ← ofAdd_toAdd (f i), ← ofAdd_nsmul, nsmul_eq_mul,
-    ZMod.natCast_self, zero_mul, ofAdd_zero]
 
 section Conj
 
@@ -240,7 +238,7 @@ theorem ggTorusReflBridge_of_core {p r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {R 
   have hpowE : ∀ e ∈ E, (β' ^ (p - 1)) e = e := by
     intro e he
     apply hΛinj
-    rw [← hΛconj (TypeA.induced_pow ψ hββ' (p - 1))]
+    rw [← hΛconj (induced_pow ψ hββ' (p - 1))]
     exact hpow _ he
   have hfixE : Nat.card {e : E // β' e = e} * p = Nat.card E := by
     rw [hcardE, ← hfix]
@@ -275,14 +273,14 @@ theorem ggTorusReflBridge_of_core {p r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {R 
       group
     have hzp : z ^ p = 1 := by
       have h1 : (n * σ f * n⁻¹) ^ p = 1 := by
-        rw [conj_pow, ← map_pow, ReflInner.pow_eq_one_of_zmod, map_one, mul_one, mul_inv_cancel]
+        rw [conj_pow, ← map_pow, pow_eq_one_of_fin, map_one, mul_one, mul_inv_cancel]
       have h2 : n * σ f * n⁻¹ = σ f' * z := by rw [hz, mul_inv_cancel_left]
       rw [h2, (show Commute (σ f') z from hzc (σ f')).mul_pow, ← map_pow,
-        ReflInner.pow_eq_one_of_zmod, map_one, one_mul] at h1
+        pow_eq_one_of_fin, map_one, one_mul] at h1
       exact h1
     refine ⟨?_, fun a' ha' => ?_⟩
     · rw [hrel, (show Commute (σ (f' * f⁻¹)) z from hzc _).mul_pow, ← map_pow,
-        ReflInner.pow_eq_one_of_zmod, map_one, one_mul, hzp]
+        pow_eq_one_of_fin, map_one, one_mul, hzp]
     · obtain ⟨g, -, rfl⟩ := hAσ a' ha'
       rw [hrel, MulAut.conj_apply]
       calc σ g * (σ (f' * f⁻¹) * z) * (σ g)⁻¹ = σ (f' * f⁻¹) * (σ g * z) * (σ g)⁻¹ := by

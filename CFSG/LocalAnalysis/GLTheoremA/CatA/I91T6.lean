@@ -28,7 +28,7 @@ theorem l3_of_td4 (hTD4 : TD4NotL3) (G : Type) [Group G] [Finite G] : ∀ (X L :
   rcases hR with hF | ⟨-, hTD, -⟩
   ·
     have hb : b ∈ Subgroup.normalizer (L : Set G) := hF.1
-    have hap : IsPGroup 3 (Subgroup.zpowers b) := isPGroup_zpowers_of_pow_eq_one hbp
+    have hap : IsPGroup 3 (Subgroup.zpowers b) := ggIsPGroup_zpowers hbp
     have hcompT := glaPComponent_chevTransfer hp3 hb hap hI
     have hTC : chevTransfer 3 L (Ipart 3 L b) ≤ FP.fixSub (indAut 3 L b hb) := by
       rw [FR.fixSub_indAut hb]; exact hcompT.1

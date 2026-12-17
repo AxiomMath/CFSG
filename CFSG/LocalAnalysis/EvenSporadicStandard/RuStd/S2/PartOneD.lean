@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.Interfaces
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.PartOneAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,45 +17,6 @@ open Subgroup
 
 variable {G : Type} [Group G]
 
-theorem exists_two_ne_one {V : Subgroup G} (hV4 : Nat.card V = 4) :
-    ∃ a ∈ V, a ≠ 1 ∧ ∃ b ∈ V, b ≠ 1 ∧ b ≠ a := by
-  have key : ∀ (c : G), ∃ x ∈ V, x ≠ 1 ∧ x ≠ c := by
-    intro c
-    by_contra hcon
-    push Not at hcon
-    have hsub : (V : Set G) ⊆ {1, c} := fun x hx => by
-      by_cases h1 : x = 1
-      · exact Or.inl h1
-      · exact Or.inr (hcon x hx h1)
-    have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-    have h2 : ({1, c} : Set G).ncard ≤ 2 :=
-      (Set.ncard_insert_le _ _).trans (by simp [Set.ncard_singleton])
-    have h3 : Nat.card V = (V : Set G).ncard := (Nat.card_coe_set_eq _)
-    omega
-  obtain ⟨a, ha, ha1, -⟩ := key 1
-  obtain ⟨b, hb, hb1, hba⟩ := key a
-  exact ⟨a, ha, ha1, b, hb, hb1, hba⟩
-
-theorem comm_of_sq_one {V : Subgroup G} (hV2 : ∀ x ∈ V, x * x = 1) {x y : G} (hx : x ∈ V)
-    (hy : y ∈ V) : x * y = y * x := by
-  have hxy := hV2 (x * y) (mul_mem hx hy)
-  have e1 : x⁻¹ = x := inv_eq_of_mul_eq_one_right (hV2 x hx)
-  have e2 : y⁻¹ = y := inv_eq_of_mul_eq_one_right (hV2 y hy)
-  have e3 : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_right hxy
-  rw [mul_inv_rev, e1, e2] at e3
-  exact e3.symm
-
-theorem map_centralizer_subtype (Y : Subgroup G) {f : G} (hf : f ∈ Y) :
-    (centralizer ({(⟨f, hf⟩ : Y)} : Set Y)).map Y.subtype = Y ⊓ centralizer ({f} : Set G) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨x.2, mem_centralizer_singleton_iff.2
-      (congrArg Subtype.val (mem_centralizer_singleton_iff.1 hx))⟩
-  · rintro ⟨hyY, hyf⟩
-    exact ⟨⟨y, hyY⟩, mem_centralizer_singleton_iff.2
-      (Subtype.ext (mem_centralizer_singleton_iff.1 hyf)), rfl⟩
-
 theorem typeA_data {Y : Subgroup G} (hY : RuFiveFacts Y) {f : G} (hfY : f ∈ Y)
     (hf5 : orderOf f = 5) {V : Subgroup G} (hVY : V ≤ Y) (hV4 : Nat.card V = 4)
     (hV2 : ∀ x ∈ V, x * x = 1) (hVf : ∀ x ∈ V, x * f = f * x) :
@@ -63,7 +26,7 @@ theorem typeA_data {Y : Subgroup G} (hY : RuFiveFacts Y) {f : G} (hfY : f ∈ Y)
   set fY : Y := ⟨f, hfY⟩ with hfYdef
   have hfY5 : orderOf fY = 5 := by
     rw [← Subgroup.orderOf_coe]; exact hf5
-  obtain ⟨a, ha, ha1, b, hb, hb1, hba⟩ := exists_two_ne_one hV4
+  obtain ⟨a, ha, ha1, b, hb, hb1, hba⟩ := exists_two_ne hV4
   have hord : ∀ x ∈ V, x ≠ 1 → orderOf x = 2 := fun x hx hx1 =>
     orderOf_eq_prime (by rw [pow_two]; exact hV2 x hx) hx1
   have hkl : HasKlein ((centralizer ({fY} : Set Y) : Subgroup Y) : Set Y) := by
@@ -74,7 +37,7 @@ theorem typeA_data {Y : Subgroup G} (hY : RuFiveFacts Y) {f : G} (hfY : f ∈ Y)
     · rw [Subgroup.orderOf_mk]; exact hord a ha ha1
     · rw [Subgroup.orderOf_mk]; exact hord b hb hb1
     · intro h1; exact hba (congrArg Subtype.val h1).symm
-    · exact Subtype.ext (comm_of_sq_one hV2 ha hb)
+    · exact Subtype.ext (four_comm hV2 ha hb)
   have h300 : Nat.card (centralizer ({fY} : Set Y)) = 300 := by
     rcases hY.typeAB fY hfY5 with ⟨h1, -⟩ | ⟨-, h2⟩
     · exact h1

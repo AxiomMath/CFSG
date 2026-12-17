@@ -37,6 +37,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -47,29 +49,6 @@ universe groupUniverse
 namespace CFSG.SignalizerFunctor.Helpers
 
 variable {GroupType : Type groupUniverse} [Group GroupType]
-
-theorem central_commutator_mul_left
-    (central : ∀ first second : GroupType, ⁅first, second⁆ ∈ Subgroup.center GroupType)
-    (first second third : GroupType) :
-    ⁅first * second, third⁆ = ⁅first, third⁆ * ⁅second, third⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul]
-  have commutes := Subgroup.mem_center_iff.mp (central second third) first
-  have conjugate : first * ⁅second, third⁆ * first⁻¹ = ⁅second, third⁆ := by
-    rw [commutes, mul_assoc, mul_inv_cancel, mul_one]
-  rw [conjugate]
-  exact Subgroup.mem_center_iff.mp (central first third) ⁅second, third⁆
-
-theorem central_commutator_mul_right
-    (central : ∀ first second : GroupType, ⁅first, second⁆ ∈ Subgroup.center GroupType)
-    (first second third : GroupType) :
-    ⁅first, second * third⁆ = ⁅first, second⁆ * ⁅first, third⁆ := by
-  rw [commutatorElement_mul_right_eq_mul_conj]
-  have commutes := Subgroup.mem_center_iff.mp (central first third) second
-  have conjugate : second * ⁅first, third⁆ * second⁻¹ = ⁅first, third⁆ := by
-    rw [commutes, mul_assoc, mul_inv_cancel, mul_one]
-  calc
-    _ = ⁅first, second⁆ * (second * ⁅first, third⁆ * second⁻¹) := by group
-    _ = _ := by rw [conjugate]
 
 theorem central_commutator_conjugate_invariant (element first second : GroupType)
     (central : ⁅first, second⁆ ∈ Subgroup.center GroupType) :
@@ -123,27 +102,27 @@ theorem class_two_quadratic_pair_commutator_square
     exact (map_commutatorElement secondAutomorphism first second).symm.trans (second_preserves first second)
   have first_annihilates : ⁅firstDifference, firstMixed⁆ = 1 := by
     have invariant := first_pair_invariant element firstMixed
-    rw [first_image, first_fixed_firstMixed, central_commutator_mul_left central] at invariant
+    rw [first_image, first_fixed_firstMixed, cm_left central] at invariant
     exact mul_left_cancel (by simpa only [mul_one] using invariant)
   have second_annihilates : ⁅secondDifference, secondMixed⁆ = 1 := by
     have invariant := second_pair_invariant element secondMixed
-    rw [second_image, second_fixed_secondMixed, central_commutator_mul_left central] at invariant
+    rw [second_image, second_fixed_secondMixed, cm_left central] at invariant
     exact mul_left_cancel (by simpa only [mul_one] using invariant)
   have first_identity : ⁅firstDifference, secondDifference⁆ * ⁅element, firstMixed⁆ = 1 := by
     have invariant := first_pair_invariant element secondDifference
     rw [first_image, first_mixed_image,
-      central_commutator_mul_right central (element * firstDifference) secondDifference firstMixed,
-      central_commutator_mul_left central element firstDifference secondDifference,
-      central_commutator_mul_left central element firstDifference firstMixed,
+      cm_right central (element * firstDifference) secondDifference firstMixed,
+      cm_left central element firstDifference secondDifference,
+      cm_left central element firstDifference firstMixed,
       first_annihilates, mul_one] at invariant
     rw [mul_assoc] at invariant
     exact mul_left_cancel (by simpa only [mul_one] using invariant)
   have second_identity : ⁅secondDifference, firstDifference⁆ * ⁅element, secondMixed⁆ = 1 := by
     have invariant := second_pair_invariant element firstDifference
     rw [second_image, second_mixed_image,
-      central_commutator_mul_right central (element * secondDifference) firstDifference secondMixed,
-      central_commutator_mul_left central element secondDifference firstDifference,
-      central_commutator_mul_left central element secondDifference secondMixed,
+      cm_right central (element * secondDifference) firstDifference secondMixed,
+      cm_left central element secondDifference firstDifference,
+      cm_left central element secondDifference secondMixed,
       second_annihilates, mul_one] at invariant
     rw [mul_assoc] at invariant
     exact mul_left_cancel (by simpa only [mul_one] using invariant)
@@ -180,7 +159,7 @@ theorem class_two_quadratic_pair_commutator_square
             group
       _ = ⁅firstDifference, secondDifference⁆ * firstMixed := by rw [conjugation]
   have mixed_pair_equal : ⁅element, secondMixed⁆ = ⁅element, firstMixed⁆ := by
-    rw [second_mixed_formula, central_commutator_mul_right central,
+    rw [second_mixed_formula, cm_right central,
       commutatorElement_eq_one_iff_mul_comm.mpr
         (Subgroup.mem_center_iff.mp (central firstDifference secondDifference) element), one_mul]
   rw [mixed_pair_equal] at second_identity

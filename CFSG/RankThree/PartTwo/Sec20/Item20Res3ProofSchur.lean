@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Steinberg.CentralExt.PSLSmall
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res2ProofSL3
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -19,7 +21,7 @@ theorem center_sl3_eq_bot_of_card_two {F : Type} [Field F] [Finite F] (hF : Nat.
   intro g hg
   obtain ⟨r, hr3, hrg⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hg
   have hr : r = 1 := by
-    rcases Sec20.Res2.eq_zero_or_eq_one_of_card_two hF r with h | h
+    rcases eq_zero_or_one_of_card_two hF r with h | h
     · rw [h] at hr3
       simp at hr3
     · exact h

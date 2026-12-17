@@ -88,9 +88,6 @@ theorem closure_co2Gen (h : co2TabCheck = true) : Subgroup.closure (Set.range co
       unfold co2CheckWords
       exact List.mem_append_right _ (List.mem_cons_of_mem _ List.mem_cons_self))).symm
 
-theorem card_J : Nat.card (J co2Data) = 42305421312000 := by
-  rw [← Nat.card_congr CFSG.Sporadic.Bridge.Co2.nativeEquiv.toEquiv, CFSG.Sporadic.Co2.card_Co2]
-
 end Relators
 
 end CFSG.Sporadic.Recognition.Co2Multiplier

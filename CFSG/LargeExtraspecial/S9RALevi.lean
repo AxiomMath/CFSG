@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S9Mod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -19,7 +20,7 @@ variable {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem spTv_mem_spRadFix (hf : f.IsAlt) {F : Submodule (ZMod 2) V} {c : V}
-    (hc : c ∈ spPerp f F) : ((spTv hf c : LinearMap.BilinForm.isometryGroup f) :
+    (hc : c ∈ spPerp f F) : ((spTv hf c : LinearMap.isometryGroup f) :
       V ≃ₗ[ZMod 2] V) ∈ spRadFix f F c := by
   refine ⟨spTransvection_mem_spPointRadical hf c, ?_⟩
   change _ ∈ fixGroup F
@@ -27,12 +28,12 @@ theorem spTv_mem_spRadFix (hf : f.IsAlt) {F : Submodule (ZMod 2) V} {c : V}
   intro v hv
   rw [coe_spTv, spTransvection_apply, (mem_spPerp.mp hc) v hv, zero_smul, add_zero]
 
-variable [FiniteDimensional (ZMod 2) M] (ρ : LinearMap.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M))
+variable [FiniteDimensional (ZMod 2) M] (ρ : LinearMap.isometryGroup f →* (M ≃ₗ[ZMod 2] M))
 
 theorem exists_levi_pair (hf : f.IsAlt) (hnd : f.Nondegenerate)
     (hdim : finrank (ZMod 2) V = 4) {p p₁ : V} (hpp₁ : f p p₁ = 1)
     (hD : SpRadDecomp ρ ⊥ ⊤ p p₁) :
-    ∃ x y : LinearMap.BilinForm.isometryGroup f, (x : V ≃ₗ[ZMod 2] V) p = p ∧
+    ∃ x y : LinearMap.isometryGroup f, (x : V ≃ₗ[ZMod 2] V) p = p ∧
       (y : V ≃ₗ[ZMod 2] V) p = p ∧ x * x = 1 ∧ y * y = 1 ∧
       ∀ v ∈ fixOf ρ (spPointRadical f p : Set (V ≃ₗ[ZMod 2] V)), ρ x v = v → ρ y v = v →
         v = 0 := by
@@ -59,7 +60,7 @@ theorem exists_levi_pair (hf : f.IsAlt) (hnd : f.Nondegenerate)
   obtain ⟨hW, hDW⟩ := sp_timmesfeld_2_1_b2 ρ hf hnd hbot hdim' hN hpF hp₁F hpp₁ hD hp'K hp₁'K
     hpp₁'
   have hpK : p ∈ K := Submodule.mem_sup_right (Submodule.subset_span (by simp))
-  have hfix : ∀ {c : V}, c ∈ spPerp f K → ((spTv hf c : LinearMap.BilinForm.isometryGroup f) :
+  have hfix : ∀ {c : V}, c ∈ spPerp f K → ((spTv hf c : LinearMap.isometryGroup f) :
       V ≃ₗ[ZMod 2] V) p = p := fun hc => by
     rw [coe_spTv, spTransvection_apply, (mem_spPerp.mp hc) p hpK, zero_smul, add_zero]
   refine ⟨spTv hf p₁', spTv hf p', hfix hp₁'K, hfix hp'K, spTv_mul_self hf p₁',
@@ -70,7 +71,7 @@ theorem exists_levi_pair (hf : f.IsAlt) (hnd : f.Nondegenerate)
   have hb0x := (sp_timmesfeld_2_1_b0 ρ hf hnd hK hKdim hW hp'K hp₁'K hpp₁' hDW (spTv hf p₁')
     (spTv_mem_spRadFix hf hp₁'K) (by rw [coe_spTv]; exact spTransvection_ne_one hf hnd hp₁'0)
     (not_isSpTypeA_spTransvection hf p₁')).1
-  have hp₁'p : f p₁' p' = 1 := by rw [isAlt_symm hf, hpp₁']
+  have hp₁'p : f p₁' p' = 1 := by rw [alt_comm hf, hpp₁']
   have hb0y := (sp_timmesfeld_2_1_b0 ρ hf hnd hK hKdim hW hp₁'K hp'K hp₁'p hDW.symm (spTv hf p')
     (spTv_mem_spRadFix hf hp'K) (by rw [coe_spTv]; exact spTransvection_ne_one hf hnd hp'0)
     (not_isSpTypeA_spTransvection hf p')).1

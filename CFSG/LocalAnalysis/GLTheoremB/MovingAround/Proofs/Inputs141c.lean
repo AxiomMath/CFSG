@@ -5,6 +5,8 @@ public import CFSG.Yardstones.Md42047359a2a.Definitions
 import CFSG.Adapters.LinearCatalogStated
 import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -53,7 +55,7 @@ theorem inducesInner_of_mem_family {𝓛 : Set (Subgroup G)} {J : Subgroup G} (h
     · exact le_sup_of_le_right (le_sSup ⟨hL, hLJ⟩)
   have hJM : ∀ a ∈ J, ∀ c ∈ M, a * c = c * a := fun a ha c hc =>
     (Subgroup.mem_centralizer_iff.1 (hMC hc) a ha)
-  obtain ⟨j, hj, m, hm, rfl⟩ := Input183.mem_sup_of_commute hJM (hle hk)
+  obtain ⟨j, hj, m, hm, rfl⟩ := RankThreeTheoremC.u3l42_decomp hJM (hle hk)
   refine ⟨j, hj, ?_⟩
   rw [inv_mul_cancel_left]
   exact Inputs141.mem_centBar_of_mem_centralizer (hMC hm)
@@ -88,26 +90,6 @@ theorem input14_1CoreSimple_of_struct (h : Input14_1StructSimple) : Input14_1Cor
 
 section Transfer
 
-theorem eq_one_of_mul_inv_mem_center {Q : Type*} [Group Q] (hQ : commutator Q = ⊤) (γ : MulAut Q)
-    (h : ∀ x, γ x * x⁻¹ ∈ Subgroup.center Q) : γ = 1 := by
-  let φ : Q →* ↥(Subgroup.center Q) :=
-    { toFun := fun y => ⟨γ y * y⁻¹, h y⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun y₁ y₂ => by
-        apply Subtype.ext
-        have hc := Subgroup.mem_center_iff.1 (h y₂) y₁⁻¹
-        show γ (y₁ * y₂) * (y₁ * y₂)⁻¹ = γ y₁ * y₁⁻¹ * (γ y₂ * y₂⁻¹)
-        calc γ (y₁ * y₂) * (y₁ * y₂)⁻¹ = γ y₁ * (γ y₂ * y₂⁻¹ * y₁⁻¹) := by rw [map_mul]; group
-          _ = γ y₁ * (y₁⁻¹ * (γ y₂ * y₂⁻¹)) := by rw [← hc]
-          _ = γ y₁ * y₁⁻¹ * (γ y₂ * y₂⁻¹) := by group }
-  have hker : commutator Q ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
-  rw [hQ] at hker
-  ext y
-  have h1 : φ y = 1 := hker (Subgroup.mem_top y)
-  have h2 : γ y * y⁻¹ = 1 := congrArg Subtype.val h1
-  rw [MulAut.one_apply]
-  exact mul_inv_eq_one.1 h2
-
 theorem nonempty_quotient_center_equiv {X X' : Type} [Group X] [Group X'] (hX : CFSG.Open.IsQuasisimple X)
     (ψ : X →* X') (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgroup.center X) :
     Nonempty ((X ⧸ Subgroup.center X) ≃* (X' ⧸ Subgroup.center X')) := by
@@ -130,26 +112,6 @@ theorem nonempty_quotient_center_equiv {X X' : Type} [Group X] [Group X'] (hX : 
       obtain ⟨y, rfl⟩ := hψ y'
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hx y]
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hθker.symm).trans (QuotientGroup.quotientKerEquivOfSurjective θ hθ)⟩
-
-theorem mem_normalizer_of_forall_conj_mem {G : Type*} [Group G] [Finite G] {H : Subgroup G} {c : G}
-    (h : ∀ x ∈ H, c * x * c⁻¹ ∈ H) : c ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj c).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : H.map (MulAut.conj c).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [Subgroup.card_map_of_injective (MulAut.conj c).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨y, hy, hyx⟩ := hx
-  have hyx' : c * y * c⁻¹ = c * x * c⁻¹ := hyx
-  have hxy : y = x := by simpa using hyx'
-  rw [← hxy]
-  exact hy
-
-theorem isQuasisimple_native {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q) : CFSG.IsQuasisimple Q :=
-  ⟨⟨hQ.1⟩, hQ.2, CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Q hQ⟩
 
 theorem input14_1CoreCyc_of_coreSimple (h : Input14_1CoreSimple) : Inputs141.Input14_1CoreCyc := by
   intro Y _ _ K hKq _ _ hchev b hbN hb3 hbK J hJ hJt k hk hkb hk2
@@ -181,7 +143,7 @@ theorem input14_1CoreCyc_of_coreSimple (h : Input14_1CoreSimple) : Inputs141.Inp
   set J₀ : Subgroup ↥K := J.subgroupOf K with hJ₀def
   have hJ₀ : GLAPComponent 3 (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup α) J₀ := by
     rw [hfix]
-    exact Prop126b.glaPComponent_subgroupOf hp3 inf_le_left hJ
+    exact Lemma1315b.glaPComponent_subgroupOf hp3 inf_le_left hJ
   set π : ↥K →* ↥K ⧸ Subgroup.center ↥K := QuotientGroup.mk' (Subgroup.center ↥K) with hπdef
   have hπ : Function.Surjective π := QuotientGroup.mk'_surjective _
   have hker : π.ker ≤ Subgroup.center ↥K := (QuotientGroup.ker_mk' _).le
@@ -240,7 +202,7 @@ theorem input14_1CoreCyc_of_coreSimple (h : Input14_1CoreSimple) : Inputs141.Inp
   have hJ'q : CFSG.Open.IsQuasisimple (barOf 3 J') :=
     CFSG.HardMathSupport.Solomon.LocalBalance.isQuasisimple_quotient_of_glaPComponent hJ'
   have hψker : ψ.ker ≤ Subgroup.center (barOf 3 J) := by
-    rcases CFSG.LocalCores.quasisimple_normal_subgroups (isQuasisimple_native hJq)
+    rcases CFSG.LocalCores.quasisimple_normal_subgroups (Quasithin.B1Red.isQuasisimple_of_open hJq)
       (inferInstance : ψ.ker.Normal) with h | h
     · exfalso
       have hsub : Subsingleton (barOf 3 J') := by
@@ -258,7 +220,7 @@ theorem input14_1CoreCyc_of_coreSimple (h : Input14_1CoreSimple) : Inputs141.Inp
       exact hab (congrArg _ (Subsingleton.elim a b))
     · exact h
   obtain ⟨eZ⟩ := nonempty_quotient_center_equiv hJq ψ hψ hψker
-  have hJ't : IsLThreeFour (barOf 3 J' ⧸ Subgroup.center (barOf 3 J')) := Lemma1245.isLThreeFour_congr eZ hJt
+  have hJ't : IsLThreeFour (barOf 3 J' ⧸ Subgroup.center (barOf 3 J')) := HardMathSupport.Solomon.UniquenessMaximal.ia_isLThreeFour_of_mulEquiv eZ hJt
   set k₀ : ↥K := ⟨k, hk⟩ with hk₀def
   have hk₀fix : k₀ ∈ CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup α := by
     rw [hfix]
@@ -297,7 +259,7 @@ theorem input14_1CoreCyc_of_coreSimple (h : Input14_1CoreSimple) : Inputs141.Inp
     exact hle ⟨x, hx, rfl⟩
   set c : Y := (c₀ : Y) with hcdef
   have hcN : c ∈ Subgroup.normalizer (J : Set Y) := by
-    apply mem_normalizer_of_forall_conj_mem
+    apply mem_normalizer_of_forall
     intro x hx
     exact Subgroup.mem_subgroupOf.1 (hconjJ₀ ⟨x, hJK hx⟩ (Subgroup.mem_subgroupOf.2 hx))
   have hγ'1 : barAut 3 J' ⟨π c₀, hπc₀N⟩ = 1 := by
@@ -417,11 +379,6 @@ theorem fixSubgroup_congr (e : Q ≃* Q') (β : MulAut Q) :
     show e (β (e.symm y)) = y
     rw [hy, MulEquiv.apply_symm_apply]
 
-theorem map_map_symm (e : Q ≃* Q') (H : Subgroup Q) :
-    (H.map e.toMonoidHom).map e.symm.toMonoidHom = H := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv, MulEquiv.symm_symm, MulEquiv.symm_apply_apply]
-
 theorem structAt_of_congr (e : Q ≃* Q') {β : MulAut Q} {J : Subgroup Q}
     (h : StructAt (MulAut.congr e β) (J.map e.toMonoidHom)) : StructAt β J := by
   obtain ⟨𝓛, hcomm, h2, hle⟩ := h
@@ -535,7 +492,7 @@ theorem isComponentOf_map_fixSubgroup (π : K →* Q) (hπ : Function.Surjective
     have hq := CFSG.ComponentClassification.Quasisimple.range_quasisimple_of_ker_ne_top hL.2.2 (π.comp L.subtype) hne
     have hrange : L.map π = (π.comp L.subtype).range := by
       rw [MonoidHom.range_comp, Subgroup.range_subtype]
-    exact CFSG.ComponentClassification.Components.quasisimple_of_equiv (MulEquiv.subgroupCongr hrange) hq
+    exact Open.IsQuasisimple.of_mulEquiv (MulEquiv.subgroupCongr hrange) hq
 
 theorem structAt_of_cover (π : K →* Q) (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center K)
     (hodd : Nat.Coprime 2 (Nat.card π.ker)) (α : MulAut K) (β : MulAut Q) (hαβ : ∀ x, π (α x) = β (π x))

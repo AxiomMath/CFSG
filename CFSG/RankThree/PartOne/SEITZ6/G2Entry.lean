@@ -14,13 +14,13 @@ variable {K : Type} [Field K]
 @[expose] def kVecs (k : Subfield K) : Submodule k (RootModule .G2 K) where
   carrier := {y | ∀ a, y a ∈ k}
   add_mem' := fun {x y} hx hy a => by
-    rw [Finsupp.add_apply]
+    rw [add_apply]
     exact k.add_mem (hx a) (hy a)
   zero_mem' := fun a => by
-    rw [Finsupp.zero_apply]
+    rw [zero_apply]
     exact k.zero_mem
   smul_mem' := fun c x hx a => by
-    rw [Finsupp.smul_apply]
+    rw [smul_apply]
     exact k.mul_mem c.2 (hx a)
 
 @[expose] def EntriesIn (k : Subfield K) (g : adjointGroup .G2 K) : Prop :=

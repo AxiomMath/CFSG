@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactAutSylowL2Sq
 public import CFSG.Quasithin.H13.KGFact68L2p
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -128,9 +131,9 @@ theorem normalizer_inf_le_of_four {G : Type} [Group G] [Finite G]
   have hxyz : x = y * z := by
     rw [hy, hz, ← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add, hb, zpow_one]
   have hz2 : z ^ 2 ^ a = 1 := by
-    rw [hz, KGHe.zpow_pow_comm', ← pow_mul, mul_comm, hxn, one_zpow]
+    rw [hz, zpow_pow_comm', ← pow_mul, mul_comm, hxn, one_zpow]
   have hym : y ^ m = 1 := by
-    rw [hy, KGHe.zpow_pow_comm', ← pow_mul, hxn, one_zpow]
+    rw [hy, zpow_pow_comm', ← pow_mul, hxn, one_zpow]
   have hzS : z ∈ S := KGHe.mem_of_mem_normalizer_of_pow hS (A.zpow_mem (A.pow_mem hxA _) _)
     (Subgroup.zpow_mem _ (Subgroup.pow_mem _ hxN _) _) hz2
   have hyN : y ∈ Subgroup.normalizer (S : Set (MulAut G)) :=
@@ -283,11 +286,6 @@ theorem normalizer_inf_le_of_four {G : Type} [Group G] [Finite G]
   rw [hg]
   exact (Subgroup.mem_inf.mp ((hmem g).mp hgP')).1
 
-theorem isKleinFour_of_mulEquiv' {X Y : Type*} [Group X] [Group Y] [IsKleinFour Y] (e : X ≃* Y) :
-    IsKleinFour X :=
-  ⟨by rw [Nat.card_congr e.toEquiv]; exact IsKleinFour.card_four,
-    by rw [Monoid.exponent_eq_of_mulEquiv e]; exact IsKleinFour.exponent_two⟩
-
 open CFSG.GorensteinWalter (PSL2 IsOddPrimePower) in
 theorem factAutL2pOuter_holds :
     FactAutL2pOuter := by
@@ -339,7 +337,7 @@ theorem factAutL2pOuter_holds :
     intro P hP α hα
     obtain ⟨iso⟩ := hsylD P hP
     let V : Subgroup (PSL2 K) := P.map e'.toMonoidHom
-    have hV : IsKleinFour V := isKleinFour_of_mulEquiv' ((e'.subgroupMap P).symm.trans iso)
+    have hV : IsKleinFour V := e22pl2pgl_isKleinFour_of_mulEquiv ((e'.subgroupMap P).symm.trans iso)
     let α' : MulAut (PSL2 K) := (e'.symm.trans α).trans e'
     have hα' : ∀ v ∈ V, α' v = v := by
       rintro _ ⟨z, hz, rfl⟩
@@ -359,6 +357,6 @@ theorem factAutL2pOuter_holds :
     have h := (CFSG.LocalAnalysis.ComponentInitial.linear_two_outer_order_divisor hp K hK).2 Q
       ⟨e'⟩
     exact h.trans (by rw [one_mul]; exact Nat.gcd_dvd_left 2 _)
-  exact normalizer_inf_le_of_four (KG68.conj_injective_of_center hZ) hsyl hfix hout hA hAne hS
+  exact normalizer_inf_le_of_four (conj_inj_of_center_bot hZ) hsyl hfix hout hA hAne hS
 
 end CFSG.Quasithin.H13.KGAutSyl

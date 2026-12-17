@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneNormalizerPtBasic
 import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixFusionOrbits
 import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneLambdaZeroNorm
 import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneNormalizerPtOrders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -73,11 +78,6 @@ theorem ptN_sup_four {α : Type*} [Lattice α] (a b c d : α) :
     · exact (le_sup_left : c ≤ c ⊔ d).trans (le_sup_right.trans le_sup_right)
     · exact (le_sup_right : d ≤ c ⊔ d).trans (le_sup_right.trans le_sup_right)
 
-theorem PtBase.ptN_sq_mem (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁) {c : G}
-    (hc : c ∈ C₁) : c ^ 2 ∈ zpowers (ptB₁ he hb φ hzC hz) := by
-  rw [← h.hC₁sq]
-  exact subset_closure ⟨c, hc, rfl⟩
-
 theorem PtBase.ptN_mem_F₁_iff (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁) (d : G) :
     d ∈ F₁ ↔ d ∈ D₁ ∧ z⁻¹ * (d⁻¹ * z * d) ∈ zpowers (ptB₁ he hb φ hzC hz) :=
   ⟨fun hd => ⟨h.hFD₁ hd, (h.hγF₁ d (h.hFD₁ hd)).2 hd⟩, fun hd => (h.hγF₁ d hd.1).1 hd.2⟩
@@ -133,16 +133,16 @@ theorem PtBase.ptN_block [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ �
     hC₂comm inf_le_right rfl hBeq hBNP hγB hK₀J
   have hIJ : zpowers (ptB₁ he hb φ hzC hz) ≤ 𝒜₁ ⊓ 𝒜₂ := zpowers_ptB₁_le he hb φ hzC hz
   have hb₁A : ptB₁ he hb φ hzC hz ∈ 𝒜₂ := (hIJ (mem_zpowers _)).2
-  have hD₂N : D₂ ≤ 𝔑 := fun d hd => mem_inf.2 ⟨mem_normalizer_of_conj_mem fun x hx => by
+  have hD₂N : D₂ ≤ 𝔑 := fun d hd => mem_inf.2 ⟨mem_normalizer_of_forall fun x hx => by
       have h1 : d * x * d⁻¹ = (d * x * d⁻¹ * x⁻¹) * x := by group
       rw [h1]
       exact mul_mem (hPB (hD₂T d hd x hx)) hx,
     mem_centralizer_singleton_iff.2 (hD₂A d hd _ hb₁A)⟩
   have hK₀P : ∀ k ∈ C₁ ⊓ C₂, k ∈ 𝒜₂ ⊔ C₁ ⊓ D₂ := fun k hk => by
     rw [← h.hC₁C₂]
-    exact mem_sup_right hk
+    exact Subgroup.mem_sup_right hk
   have hK₀A' : ∀ k ∈ C₁ ⊓ C₂, ∀ a ∈ 𝒜₂, k * a = a * k := fun k hk a ha =>
-    h.hPcomm k (hK₀P k hk) a (mem_sup_left ha)
+    h.hPcomm k (hK₀P k hk) a (Subgroup.mem_sup_left ha)
   have hPc : ∀ p ∈ 𝒫₂, ∀ q ∈ 𝒫₂, p * q = q * p := by
     rw [h.hC₁C₂]
     exact h.hPcomm
@@ -164,12 +164,12 @@ theorem PtBase.ptN_block [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ �
   have hk₁ := hK₀J _ ((mem_ptA_inf_radA_iff he hb φ).2 ⟨0, 1, 0, rfl⟩)
   have hA₁B : ∀ a ∈ 𝒜₁, ∀ x ∈ 𝔅, a⁻¹ * x⁻¹ * a * x ∈ 𝒜₁ ⊓ 𝒜₂ := fun a ha x hx =>
     hA₁V₁ a ha x (hBV₁ hx)
-  have hA₂D : 𝒜₂ ≤ D₂ := fun a ha => h.hRD₂ (mem_sup_left ha)
+  have hA₂D : 𝒜₂ ≤ D₂ := fun a ha => h.hRD₂ (Subgroup.mem_sup_left ha)
   obtain ⟨κ, hadd, hker, hsq, hPκ, hP₁κ⟩ := epsOne_flag_package he hb h.hnd φ hzC h.hsup h.hinf
     hz σ' hσ' hσcol hσker (D₁ := D₁) (C₁ := C₁) (D₂ := D₂) (K₀ := C₁ ⊓ C₂) (P := 𝒫₂) (P₁ := 𝒫₁)
     (B := 𝔅) (F₁ := F₁) h.hC₁D h.hC₁B hC₁sq hA₂D h.hC₁C₂ rfl rfl hBeq h.ptN_mem_F₁_iff hγB hA₁B
     hBNP hK₀A' hPc hP₂sq hk₁
-  have hzC₁ : ∀ c ∈ C₁, z * c * z⁻¹ ∈ C₁ := h.hC₁n z (le_normalizer (mem_sup_right (mem_zpowers z)))
+  have hzC₁ : ∀ c ∈ C₁, z * c * z⁻¹ ∈ C₁ := h.hC₁n z (le_normalizer (Subgroup.mem_sup_right (mem_zpowers z)))
   have hQ₀ : Nat.card ((C₁ ⊓ C₂) ⊓ F₁ : Subgroup G) = 16 := by
     rw [h.hC₁C₂]
     exact card_Q₀ he hb h.hnd φ hzC h.hinf hz h.hD₂H h.hRD₂ h.hD₁H h.hC₁D h.hC₁B h.hC₁z hzC₁ hKz
@@ -227,16 +227,16 @@ theorem PtBase.ptN_levi_mem [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E�
       mem_inf.2 ⟨h.hC₁n l hlN₁ k (mem_inf.1 hk).1, h.hC₂n l hlN₂ k (mem_inf.1 hk).2⟩
     refine sup_le ?_ (sup_le (sup_le ?_ ?_) (sup_le ?_ ?_))
     · rw [zpowers_le, mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hlz]
-      exact mem_sup_left (mem_zpowers z)
+      exact Subgroup.mem_sup_left (mem_zpowers z)
     · intro a ha
-      exact mem_sup_right (mem_sup_left (mem_sup_left (hA₁ a ha)))
+      exact Subgroup.mem_sup_right (Subgroup.mem_sup_left (Subgroup.mem_sup_left (hA₁ a ha)))
     · intro k hk
-      exact mem_sup_right (mem_sup_left (mem_sup_right (hK k hk)))
+      exact Subgroup.mem_sup_right (Subgroup.mem_sup_left (Subgroup.mem_sup_right (hK k hk)))
     · intro a ha
-      exact mem_sup_right (mem_sup_right (mem_sup_left (hA₂ a ha)))
+      exact Subgroup.mem_sup_right (Subgroup.mem_sup_right (Subgroup.mem_sup_left (hA₂ a ha)))
     · intro k hk
-      exact mem_sup_right (mem_sup_right (mem_sup_right (hK k hk)))
-  exact mem_inf.2 ⟨mem_normalizer_of_conj_mem fun x hx => hle hx,
+      exact Subgroup.mem_sup_right (Subgroup.mem_sup_right (Subgroup.mem_sup_right (hK k hk)))
+  exact mem_inf.2 ⟨mem_normalizer_of_forall fun x hx => hle hx,
     mem_centralizer_singleton_iff.2 (h.hb₁c l hlN₁)⟩
 
 theorem PtBase.S₁_le_N [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁) :
@@ -244,7 +244,7 @@ theorem PtBase.S₁_le_N [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ �
   obtain ⟨hV₁N, -⟩ := h.ptN_block
   refine sup_le (le_sup_left.trans hV₁N) (sup_le (sup_le ?_ (le_sup_right.trans hV₁N)) ?_)
   · rw [zpowers_le]
-    exact hV₁N (mem_sup_left h.zD₁)
+    exact hV₁N (Subgroup.mem_sup_left h.zD₁)
   · rw [Subgroup.map_le_iff_le_comap]
     intro g hg
     exact h.ptN_levi_mem hg
@@ -304,7 +304,7 @@ theorem PtBase.ptN_mem_zP₁ [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E�
     {y : G} (hy : y ∈ zpowers z ⊔ 𝒫₁) : ∃ p ∈ 𝒫₁, y = p ∨ y = z * p := by
   have hzP₁ : zpowers z ≤ normalizer ((𝒫₁ : Subgroup G) : Set G) := by
     rw [zpowers_le]
-    refine mem_normalizer_of_conj_mem fun x hx => conj_mem_sup (fun a ha => ?_)
+    refine mem_normalizer_of_forall fun x hx => conj_mem_sup_of_forall (fun a ha => ?_)
       (fun k hk => h.conj_K₀_mem z_mem_N₁ z_mem_N₂ hk) hx
     rw [← mul_comm_z hzC (pullSub_le φ _ ha), mul_inv_cancel_right]
     exact ha
@@ -312,19 +312,19 @@ theorem PtBase.ptN_mem_zP₁ [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E�
   rw [coe_mul_of_left_le_normalizer_right _ _ hzP₁] at hy'
   obtain ⟨t, ht, p, hp, rfl⟩ := hy'
   refine ⟨p, hp, ?_⟩
-  rcases FusionOrbits.eq_one_or_eq_of_mem_zpowers hz ht with rfl | rfl
+  rcases GH72.eq_one_or_eq_of_mem_zpowers hz ht with rfl | rfl
   · exact Or.inl (one_mul p)
   · exact Or.inr rfl
 
 theorem PtBase.ptN_F₁_le [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁) :
     F₁ ≤ zpowers z ⊔ 𝒫₁ := by
-  have hzF₁ : z ∈ F₁ := h.hBF₁ (mem_sup_right (mem_zpowers z))
+  have hzF₁ : z ∈ F₁ := h.hBF₁ (Subgroup.mem_sup_right (mem_zpowers z))
   have hzC₁ : zpowers z ≤ normalizer ((C₁ : Subgroup G) : Set G) := by
     rw [zpowers_le]
-    exact mem_normalizer_of_conj_mem fun c hc => h.hC₁n z z_mem_N₁ c hc
+    exact mem_normalizer_of_forall fun c hc => h.hC₁n z z_mem_N₁ c hc
   have hE₁ : C₁ ⊓ F₁ ≤ 𝒫₁ := by
     rw [h.hE₁]
-    refine sup_le le_sup_left (fun x hx => mem_sup_right (mem_inf.2 ⟨?_, h.hZ₁C₂ hx⟩))
+    refine sup_le le_sup_left (fun x hx => Subgroup.mem_sup_right (mem_inf.2 ⟨?_, h.hZ₁C₂ hx⟩))
     obtain ⟨y, -, rfl⟩ := hx
     exact y.2
   intro f hf
@@ -334,13 +334,13 @@ theorem PtBase.ptN_F₁_le [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂
   rw [coe_mul_of_left_le_normalizer_right _ _ hzC₁] at hf'
   obtain ⟨t, ht, c, hc, rfl⟩ := hf'
   have htF : t ∈ F₁ := by
-    rcases FusionOrbits.eq_one_or_eq_of_mem_zpowers hz ht with rfl | rfl
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hz ht with rfl | rfl
     · exact one_mem _
     · exact hzF₁
   have hcF : c ∈ F₁ := by
     have h1 := mul_mem (inv_mem htF) hf
     rwa [inv_mul_cancel_left] at h1
-  exact mul_mem (mem_sup_left ht) (mem_sup_right (hE₁ (mem_inf.2 ⟨hc, hcF⟩)))
+  exact mul_mem (Subgroup.mem_sup_left ht) (Subgroup.mem_sup_right (hE₁ (mem_inf.2 ⟨hc, hcF⟩)))
 
 theorem PtBase.ptN_conj_I₁_of_N₁ (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁) {n : G}
     (hn : n ∈ 𝒩₁) {i : G} (hi : i ∈ zpowers (ptB₁ he hb φ hzC hz)) :
@@ -369,8 +369,8 @@ theorem PtBase.K₁_le_normalizer_F₁ [Finite G]
   intro m hm
   obtain ⟨hmN, hmU⟩ := mem_inf.1 hm
   rw [h.U₁_eq] at hmU
-  have hz1 : z * z = 1 := z_mul_self hz
-  have hzF₁ : z ∈ F₁ := h.hBF₁ (mem_sup_right (mem_zpowers z))
+  have hz1 : z * z = 1 := mul_self_of_orderOf_eq_two hz
+  have hzF₁ : z ∈ F₁ := h.hBF₁ (Subgroup.mem_sup_right (mem_zpowers z))
   have hUD : zpowers z ⊔ 𝒫₁ ≤ D₁ := sup_le (zpowers_le.2 h.zD₁) h.P₁D₁
   have hw : m * z * m⁻¹ ∈ zpowers z ⊔ 𝒫₁ :=
     (mem_normalizer_iff.1 hmU z).1 (h.ptN_F₁_le hzF₁)
@@ -398,7 +398,7 @@ theorem PtBase.K₁_le_normalizer_F₁ [Finite G]
         _ = c ^ 2 := by rw [hz1, mul_one, sq]
     rw [h1]
     exact h.ptN_sq_mem hcC
-  refine mem_normalizer_of_conj_mem fun f hf => ?_
+  refine mem_normalizer_of_forall fun f hf => ?_
   have hy : m * f * m⁻¹ ∈ zpowers z ⊔ 𝒫₁ := (mem_normalizer_iff.1 hmU f).1 (h.ptN_F₁_le hf)
   have hfγ := ((h.ptN_mem_F₁_iff f).1 hf).2
   have hX := ptN_conj_I₁ hmN hfγ

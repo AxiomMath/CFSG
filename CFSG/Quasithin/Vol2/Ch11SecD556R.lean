@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecD556Q
 public import CFSG.Quasithin.Vol2.Ch11SecA14Conj
 public import CFSG.Quasithin.Vol2.Ch11SecD556B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -22,7 +24,7 @@ theorem isCComponent_conj_and_quasisimple {Y I' : Subgroup G} {g : G}
         CFSG.pCore 2 ↥(I'.map (MulAut.conj g).toMonoidHom)) := by
   constructor
   · have h1 := SecA.isCComponent_map_equiv (MulAut.conj g) hI'
-    rwa [SecA.map_conj_eq_of_mem_normalizer hg] at h1
+    rwa [map_conj_eq_self hg] at h1
   · let e : ↥I' ≃* ↥(I'.map (MulAut.conj g).toMonoidHom) :=
       I'.equivMapOfInjective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
     have he : (CFSG.pCore 2 ↥I').map e.toMonoidHom =
@@ -130,7 +132,7 @@ theorem stmt11_5_6_four_of' (hF : SecA.NatFacts) (h1102 : Stmt11_0_2) (h : Hyp11
   have hle : pCoreOf 2 G₁ ⊓ Y ≤ pCoreOf 2 Y :=
     CFSG.LieType.BorelTits.le_pCoreOf 2 inf_le_right
       ((Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right).mpr fun y hy =>
-        mem_normalizer_inf (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 G₁ (hYG hy))
+        LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 G₁ (hYG hy))
           (Subgroup.le_normalizer hy))
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 G₁).to_le inf_le_left)
   exact (le_inf hPY' hPYY).trans hle

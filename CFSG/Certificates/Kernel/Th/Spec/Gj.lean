@@ -37,7 +37,7 @@ theorem invRows_spec (X : Array CFSG.Sporadic.Th.Native.V4) (hs : X.size = 248)
   generalize (List.range' 0 248).foldl stepCol (X, idRows ()) = s at hs2 hwf hL hC ⊢
   have hone : rowsMatrix s.1 = 1 := by
     ext i j
-    rw [rowsMatrix_row, toVec_bit, hC j.val j.isLt i.val i.isLt, Matrix.one_apply]
+    rw [rowsMatrix_row, CFSG.Sporadic.Th.Native.V4.toVec_apply, hC j.val j.isLt i.val i.isLt, Matrix.one_apply]
     by_cases e : i = j
     · subst e; simp
     · have e' : ¬ i.val = j.val := fun h' => e (Fin.ext h')

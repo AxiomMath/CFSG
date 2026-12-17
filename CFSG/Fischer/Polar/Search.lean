@@ -23,7 +23,7 @@ structure CtxOK (C : HCtx) : Prop where
 
 theorem anyIn_eq_true {n : ℕ} {p : ℕ → Bool} : anyIn n p = true ↔ ∃ i < n, p i = true := by
   unfold anyIn
-  rw [Bool.not_eq_true', Bool.eq_false_iff, ne_eq, allIn_eq_true]
+  rw [Bool.not_eq_true', Bool.eq_false_iff, ne_eq, KS.PK.mth_allIn_iff]
   constructor
   · intro h
     by_contra hc
@@ -250,7 +250,7 @@ theorem hstep_sound {C : HCtx} (hC : CtxOK C) {rec : Flags → Flags → Option 
     rw [mem_flagSet]
     constructor
     · intro hpO
-      have := (allIn_eq_true.1 h2) p.val (Nat.zero_le _) p.2
+      have := (KS.PK.mth_allIn_iff.1 h2) p.val (Nat.zero_le _) p.2
       rw [Bool.or_eq_true] at this
       rcases this with h' | h'
       · exact h'

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec12.Item128BarProofTools
 import CFSG.RankThree.PartTwo.Sec12.Item125Act
 import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -103,7 +104,7 @@ theorem sq_eq_one_or_pow_three_eq_one_core {A : Subgroup G}
     have e : x = x ^ 3 * (x ^ 2)⁻¹ := by group
     rw [e, h3, h2, inv_one, one_mul]
   have hσc' : σ c' = c' ∨ σ c' = c'⁻¹ := by
-    rcases Sec12.Proof128.eq_one_or_eq_or_eq_inv_of_mem_zpowers hc3 hσc with h | h | h
+    rcases eq_one_or_eq_or_eq_inv_of_mem_zpowers hc3 hσc with h | h | h
     · exfalso
       have h1 : σ c' = 1 := Subtype.ext h
       rw [map_eq_one_iff _ σ.injective] at h1
@@ -219,7 +220,7 @@ theorem sq_eq_one_or_pow_three_eq_one_core {A : Subgroup G}
       · exfalso
         have hσd' : σ d' = (c' ^ i)⁻¹ * b' := by
           rw [hd'eq, map_mul, map_pow, h, hσb, inv_pow]
-        rcases Sec12.Proof128.eq_one_or_eq_or_eq_inv_of_mem_zpowers hd3 hσd with h1 | h1 | h1
+        rcases eq_one_or_eq_or_eq_inv_of_mem_zpowers hd3 hσd with h1 | h1 | h1
         · have h2 : σ d' = 1 := Subtype.ext h1
           rw [map_eq_one_iff _ σ.injective] at h2
           exact hd1 (congrArg Subtype.val h2)
@@ -338,7 +339,7 @@ theorem false_of_autIn_dihedral {A L B : Subgroup G} (hA : CFSG.Assembly.IsElemA
   set σ : MulAut A := (e.symm (DihedralGroup.r 1) : MulAut A) with hσdef
   obtain ⟨g, hgN, hgL, hgσ⟩ := mem_autIn_iff.mp (e.symm (DihedralGroup.r 1)).2
   have happ : ∀ x : A, ((σ x : A) : G) = g * x * g⁻¹ := fun x => by
-    rw [hσdef, ← hgσ, normalizerMonoidHom_apply_coe]
+    rw [hσdef, ← hgσ, StandardType.GGRootNorm.coe_normalizerMonoidHom]
   have hσa : σ ⟨a, haA⟩ = ⟨a, haA⟩ := by
     apply Subtype.ext
     rw [happ]

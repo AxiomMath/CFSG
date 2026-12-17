@@ -41,7 +41,7 @@ theorem piC_eq_iff (ht2 : t * t = 1) {a b : centralizer ({t} : Set G)} :
     piC t a = piC t b ↔ (b : G) = a ∨ (b : G) = a * t := by
   have htt : tC t * tC t = 1 := Subtype.ext ht2
   rw [piC, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-    Setting.mem_zpowers_iff_of_mul_self htt]
+    SectionRank.mem_zpowers_iff_eq_or_of_sq htt]
   constructor
   · rintro (h | h)
     · left

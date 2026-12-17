@@ -3,6 +3,10 @@ module
 public import Mathlib.GroupTheory.Subgroup.Centralizer
 public import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Data.Nat.Choose.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -16,15 +20,6 @@ variable {G : Type*} [Group G]
 theorem mem_inf_centralizer_iff_commute {H : Subgroup G} {g : G} :
     g ∈ H ⊓ Subgroup.centralizer (H : Set G) ↔ g ∈ H ∧ ∀ h ∈ H, Commute g h := by
   simp [Subgroup.mem_centralizer_iff, Commute, SemiconjBy, eq_comm]
-
-theorem inf_centralizer_eq_map_center (H : Subgroup G) :
-    H ⊓ Subgroup.centralizer (H : Set G) = (Subgroup.center H).map H.subtype := by
-  ext g
-  rw [mem_inf_centralizer_iff_commute]
-  refine ⟨fun ⟨hg, hcomm⟩ => ⟨⟨g, hg⟩, Subgroup.mem_center_iff.mpr fun h =>
-    Subtype.ext (hcomm h.1 h.2).symm, rfl⟩, ?_⟩
-  rintro ⟨⟨z, hz⟩, hzc, rfl⟩
-  exact ⟨hz, fun h hh => (congrArg Subtype.val (Subgroup.mem_center_iff.mp hzc ⟨h, hh⟩)).symm⟩
 
 theorem pow_mul_eq_mul_pow_mul_pow {a b z : G} (h : a * b = b * a * z) (hz : Commute z a)
     (k : ℕ) : a ^ k * b = b * a ^ k * z ^ k := by
@@ -52,27 +47,11 @@ theorem mul_pow_eq_pow_mul_mul_pow {a b z : G} (h : a * b = b * a * z) (hz : Com
       _ = b ^ k * (b * a * z) * z ^ k := by rw [h]
       _ = b ^ (k + 1) * a * z ^ (k + 1) := by group
 
-theorem succ_choose_two (n : ℕ) : (n + 1).choose 2 = n + n.choose 2 := by
-  rw [Nat.choose_succ_succ' n 1, Nat.choose_one_right]
-
-theorem succ_choose_three (n : ℕ) : (n + 1).choose 3 = n.choose 2 + n.choose 3 := by
-  rw [Nat.choose_succ_succ' n 2]
-
-theorem two_mul_choose_two (n : ℕ) : 2 * n.choose 2 = n * (n - 1) := by
-  have h := Nat.descFactorial_eq_factorial_mul_choose n 2
-  rw [show n.descFactorial 2 = n * (n - 1) by simp [Nat.descFactorial, Nat.mul_comm]] at h
-  simpa [Nat.factorial] using h.symm
-
-theorem six_mul_choose_three (n : ℕ) : 6 * n.choose 3 = n * (n - 1) * (n - 2) := by
-  have h := Nat.descFactorial_eq_factorial_mul_choose n 3
-  rw [show n.descFactorial 3 = n * (n - 1) * (n - 2) by simp [Nat.descFactorial]; ring] at h
-  simpa [Nat.factorial] using h.symm
-
 theorem six_mul_two_mul_choose_three_add_choose_two (n : ℕ) :
     6 * (2 * n.choose 3 + n.choose 2) = n * (n - 1) * (2 * n - 1) := by
   calc 6 * (2 * n.choose 3 + n.choose 2) = 2 * (6 * n.choose 3) + 3 * (2 * n.choose 2) := by ring
     _ = 2 * (n * (n - 1) * (n - 2)) + 3 * (n * (n - 1)) := by
-        rw [six_mul_choose_three, two_mul_choose_two]
+        rw [six_mul_choose_three, HardMathSupport.Meierfrankenfeld.PSUScalar.two_mul_choose_two]
     _ = n * (n - 1) * (2 * n - 1) := by
         match n with
         | 0 => simp
@@ -82,17 +61,11 @@ theorem six_mul_two_mul_choose_three_add_choose_two (n : ℕ) :
             show 2 * (m + 2) - 1 = 2 * m + 3 by omega]
           ring
 
-theorem two_dvd_mul_sub_one (n : ℕ) : 2 ∣ n * (n - 1) :=
-  ⟨n.choose 2, (two_mul_choose_two n).symm⟩
-
 theorem six_dvd_mul_sub_one_mul_sub_two (n : ℕ) : 6 ∣ n * (n - 1) * (n - 2) :=
   ⟨n.choose 3, (six_mul_choose_three n).symm⟩
 
 theorem six_dvd_mul_sub_one_mul_two_mul_sub_one (n : ℕ) : 6 ∣ n * (n - 1) * (2 * n - 1) :=
   ⟨2 * n.choose 3 + n.choose 2, (six_mul_two_mul_choose_three_add_choose_two n).symm⟩
-
-theorem choose_two_eq_div (n : ℕ) : n.choose 2 = n * (n - 1) / 2 := by
-  have h := two_mul_choose_two n; omega
 
 theorem choose_three_eq_div (n : ℕ) : n.choose 3 = n * (n - 1) * (n - 2) / 6 := by
   have h := six_mul_choose_three n; omega
@@ -117,7 +90,7 @@ theorem pow_mul_of_relations {x y c e : G} (hyx : y * x = x * y * c)
       _ = x * y ^ (n + 1) * c * (e ^ n * c ^ n) * e ^ n.choose 2 := by group
       _ = x * y ^ (n + 1) * c * (c ^ n * e ^ n) * e ^ n.choose 2 := by rw [(hec.pow_pow n n).eq]
       _ = x * y ^ (n + 1) * c ^ (n + 1) * e ^ (n + n.choose 2) := by group
-      _ = x * y ^ (n + 1) * c ^ (n + 1) * e ^ ((n + 1).choose 2) := by rw [succ_choose_two]
+      _ = x * y ^ (n + 1) * c ^ (n + 1) * e ^ ((n + 1).choose 2) := by rw [choose_two_succ]
 
 theorem collection_step {x y c d e : G}
     (hyx : y * x = x * y * c) (hcx : c * x = x * c * d) (hcy : c * y = y * c * e)
@@ -152,8 +125,8 @@ theorem mul_pow_of_relations {x y c d e : G}
   induction n with
   | zero => simp
   | succ n ih =>
-    have h2 : (n + 1).choose 2 = n + n.choose 2 := succ_choose_two n
-    have h3 : (n + 1).choose 3 = n.choose 2 + n.choose 3 := succ_choose_three n
+    have h2 : (n + 1).choose 2 = n + n.choose 2 := choose_two_succ n
+    have h3 : (n + 1).choose 3 = n.choose 2 + n.choose 3 := choose_three_succ n
     have h4 : 2 * (n + 1).choose 3 + (n + 1).choose 2
         = n + n.choose 2 + n.choose 2 + (2 * n.choose 3 + n.choose 2) := by rw [h2, h3]; ring
     rw [h4, h3, h2]
@@ -189,12 +162,6 @@ theorem mul_pow_of_relations {x y c d e : G}
       _ = x ^ (n + 1) * y ^ (n + 1) * c ^ (n + n.choose 2) * d ^ (n.choose 2 + n.choose 3)
             * e ^ (n + n.choose 2 + n.choose 2 + (2 * n.choose 3 + n.choose 2)) := by group
 
-private theorem self_mem_closure_pair_left (x y : G) : x ∈ Subgroup.closure ({x, y} : Set G) :=
-  Subgroup.subset_closure (by simp)
-
-private theorem self_mem_closure_pair_right (x y : G) : y ∈ Subgroup.closure ({x, y} : Set G) :=
-  Subgroup.subset_closure (by simp)
-
 theorem mul_pow_eq_of_triple_commutators_mem_center {x y c d e : G}
     (hc : c = y⁻¹ * x⁻¹ * y * x) (hd : d = c⁻¹ * x⁻¹ * c * x) (he : e = c⁻¹ * y⁻¹ * c * y)
     (hdZ : d ∈ Subgroup.closure ({x, y} : Set G) ⊓
@@ -208,14 +175,14 @@ theorem mul_pow_eq_of_triple_commutators_mem_center {x y c d e : G}
   obtain ⟨heH, hecomm⟩ := mem_inf_centralizer_iff_commute.mp heZ
   have hcH : c ∈ Subgroup.closure ({x, y} : Set G) := by
     subst hc
-    exact mul_mem (mul_mem (mul_mem (inv_mem (self_mem_closure_pair_right x y))
-      (inv_mem (self_mem_closure_pair_left x y))) (self_mem_closure_pair_right x y))
-      (self_mem_closure_pair_left x y)
-  rw [← choose_two_eq_div, ← choose_three_eq_div, ← two_mul_choose_three_add_choose_two_eq_div]
+    exact mul_mem (mul_mem (mul_mem (inv_mem (mem_closure_pair_right x y))
+      (inv_mem (mem_closure_pair_left x y))) (mem_closure_pair_right x y))
+      (mem_closure_pair_left x y)
+  rw [← Nat.choose_two_right, ← choose_three_eq_div, ← two_mul_choose_three_add_choose_two_eq_div]
   exact mul_pow_of_relations (by subst hc; group) (by subst hd; group) (by subst he; group)
-    (hdcomm x (self_mem_closure_pair_left x y)) (hdcomm y (self_mem_closure_pair_right x y))
+    (hdcomm x (mem_closure_pair_left x y)) (hdcomm y (mem_closure_pair_right x y))
     (hdcomm c hcH) (hdcomm e heH)
-    (hecomm x (self_mem_closure_pair_left x y)) (hecomm y (self_mem_closure_pair_right x y))
+    (hecomm x (mem_closure_pair_left x y)) (hecomm y (mem_closure_pair_right x y))
     (hecomm c hcH) n
 
 end CFSG.FeitThompson

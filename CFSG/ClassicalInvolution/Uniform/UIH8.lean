@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Uniform.UThmStmtB
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -47,7 +48,7 @@ theorem IH8AllT.toIH8AllU {n : ℕ} (h : IH8AllT p n) : IH8AllU p n :=
 
 theorem ih8AllT_iff_ih8All (hp2 : p ≠ 2) (hp3 : p ≠ 3) (n : ℕ) : IH8AllT p n ↔ IH8All p n := by
   have key : ∀ e : ℕ, p ^ e ≠ 3 := fun e he =>
-    hp3 (eq_three_one_of_pow_eq_three Fact.out he).1
+    hp3 (eq_three_of_pow Fact.out he).1
   refine ⟨fun h e he => ?_, fun h e he => ?_⟩
   · exact (ih8T_iff (key e) n).mp (h e (by omega))
   · exact (ih8T_iff (key e) n).mpr (h e ((three_le_iff_five_le hp2 (key e)).mp he))
@@ -57,7 +58,7 @@ theorem ih8AllT_three_iff (n : ℕ) :
   refine ⟨fun h => ⟨fun e he => ?_, h 1 (by norm_num)⟩, fun ⟨h, h1⟩ e he => ?_⟩
   · have : (3 : ℕ) ^ e ≠ 3 := by
       intro h3
-      have := (eq_three_one_of_pow_eq_three Nat.prime_three h3).2
+      have := (eq_three_of_pow Nat.prime_three h3).2
       subst this
       omega
     exact (ih8T_iff this n).mp (h e (by omega))

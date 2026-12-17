@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.HuntTodd
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.HuntPlane
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.MathieuExt
+import Certificates.Kernel.Misc.Polar
 
 public section
 
@@ -49,7 +50,7 @@ theorem iota_ne
     (i : Fin 21) : iota H i ≠ tPt E t := fun h => by
   have h1 := pe_iota H i
   rw [h, tPt, H.pe_t] at h1
-  exact tvP_ne_one _ h1.symm
+  exact KD.Misc.Polar.tvP_ne_one' _ h1.symm
 
 theorem exists_iota
     {s : orb E t} (hs : s ≠ tPt E t) : ∃ i, iota H i = s := by

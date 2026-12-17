@@ -63,7 +63,7 @@ private lemma eq_of_card_three_of_isSylowOf {E T A : Subgroup X}
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have hBp : IsPGroup 3 B := IsPGroup.of_card (n := 1) (by rw [hBcard, pow_one])
   obtain ⟨g, -, hg⟩ :=
-    CFSG.GH74.GLS.C3.Layer2.exists_mem_conj_le_of_isSylowOf hTE hBE hBp
+    EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hTE hBE hBp
   have hBA : B ≤ A := by
     intro b hb
     by_cases hb1 : b = 1

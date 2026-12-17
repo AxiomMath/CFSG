@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.SteinbergR3ESuzukiInvolutionCentralizers
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Embed
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -81,9 +83,9 @@ theorem sylow_not_commutative (hF : Nat.card F = 2 ^ (2 * 1 + 1))
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (suzukiGroup 1 F) Pu P
   obtain ⟨x, hx, y, hy, hxy⟩ := suzukiU_not_commutative hF
   refine ⟨g * x * g⁻¹, ?_, g * y * g⁻¹, ?_, fun h => hxy ?_⟩
-  · rw [← hg, CFSG.RankThree.mem_smul_sylow_iff, show g⁻¹ * (g * x * g⁻¹) * g = x by group]
+  · rw [← hg, mem_sylow_smul_iff_inv_mul_mul_mem, show g⁻¹ * (g * x * g⁻¹) * g = x by group]
     exact hx
-  · rw [← hg, CFSG.RankThree.mem_smul_sylow_iff, show g⁻¹ * (g * y * g⁻¹) * g = y by group]
+  · rw [← hg, mem_sylow_smul_iff_inv_mul_mul_mem, show g⁻¹ * (g * y * g⁻¹) * g = y by group]
     exact hy
   · have h' := congrArg (fun z => g⁻¹ * z * g) h
     simpa [mul_assoc] using h'
@@ -129,15 +131,6 @@ theorem center_eq_bot_of_suzukiModel {K : Type} [Group K] (h : SuzukiModel K 2 3
   exact (Subgroup.map_eq_bot_iff_of_injective (f := e.toMonoidHom) (Subgroup.center K)
     e.injective).1 hmap
 
-theorem mem_center_of_conj_eq_one {K : Type} [Group K] {k : K} (h : MulAut.conj k = 1) :
-    k ∈ Subgroup.center K := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have h3 := congrArg (fun f : MulAut K => f g) h
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h3
-  calc g * k = (k * g * k⁻¹) * k := by rw [h3]
-    _ = k * g := by group
-
 theorem exists_conj_eq_of_involutory {K : Type} [Group K] (hK : SuzukiModel K 2 3)
     {α : MulAut K} (h1 : α ≠ 1) (h2 : α * α = 1) :
     ∃ k : K, orderOf k = 2 ∧ α = MulAut.conj k := by
@@ -163,7 +156,7 @@ theorem exists_conj_eq_of_involutory {K : Type} [Group K] (hK : SuzukiModel K 2 
     have h3 : MulAut.conj (k * k) = (1 : MulAut K) := by
       rw [map_mul, hk]
       exact h2
-    have := mem_center_of_conj_eq_one h3
+    have := ii4_mem_center_of_conj_eq_one h3
     rw [center_eq_bot_of_suzukiModel hK, Subgroup.mem_bot] at this
     exact this
   exact ⟨k, orderOf_eq_prime (by rw [pow_two]; exact hkk) hk1, hk.symm⟩

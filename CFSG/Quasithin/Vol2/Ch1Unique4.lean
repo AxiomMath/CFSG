@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch1Unique
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -11,36 +12,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isTwoLocal_map_conj {M : Subgroup G} (hM : IsTwoLocal M) (g : G) :
-    IsTwoLocal (M.map (MulAut.conj g).toMonoidHom) := by
-  obtain ⟨P, hP, hP2, rfl⟩ := hM
-  refine ⟨P.map (MulAut.conj g).toMonoidHom, ?_, hP2.map _, ?_⟩
-  · intro h
-    exact hP ((Subgroup.map_eq_bot_iff_of_injective P (MulAut.conj g).injective).mp h)
-  · exact Subgroup.map_normalizer_eq_of_bijective P (MulAut.conj g).bijective
-
-omit [Finite G] in
-theorem map_conj_map_conj_inv (K : Subgroup G) (g : G) :
-    (K.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = K := by
-  ext x
-  rw [A38.mem_map_conj, A38.mem_map_conj]
-  simp [mul_assoc]
-
-omit [Finite G] in
-theorem quasithinIsMaxTwoLocal_map_conj {M : Subgroup G} (hM : quasithinIsMaxTwoLocal M) (g : G) :
-    quasithinIsMaxTwoLocal (M.map (MulAut.conj g).toMonoidHom) := by
-  refine ⟨isTwoLocal_map_conj hM.1 g, fun H hH hMH => ?_⟩
-  have hH' : IsTwoLocal (H.map (MulAut.conj g⁻¹).toMonoidHom) := isTwoLocal_map_conj hH g⁻¹
-  have hMH' : M ≤ H.map (MulAut.conj g⁻¹).toMonoidHom := by
-    have := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hMH
-    rwa [map_conj_map_conj_inv] at this
-  have h1 := hM.2 _ hH' hMH'
-  have h3 := map_conj_map_conj_inv H g⁻¹
-  rw [inv_inv] at h3
-  rw [← h1]
-  exact h3.symm
 
 theorem normalizer_eq_of_quasithinIsMaxTwoLocal {M : Subgroup G} (hM : quasithinIsMaxTwoLocal M) :
     Subgroup.normalizer (M : Set G) = M := by
@@ -88,7 +59,7 @@ theorem lemma_1_2_7_four (hK : quasithinIsQTKECat G) (hs : IsSimpleGroup G)
         _ = g * (x * z) * g⁻¹ := by group
     simpa using h2
   have hloc : IsTwoLocal (Subgroup.normalizer (Z₀ : Set G)) := ⟨Z₀, hne, hZ₀2, rfl⟩
-  obtain ⟨M₂, hM₂, hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M₂, hM₂, hle⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hcen : Subgroup.centralizer (Z₀ : Set G) ≤ M₂ :=
     (Subgroup.centralizer_le_normalizer _).trans hle
   have hLT₁ : L ⊔ T ≤ L₀ ⊔ T := sup_le_sup (le_conjClosure L T) le_rfl
@@ -96,7 +67,7 @@ theorem lemma_1_2_7_four (hK : quasithinIsQTKECat G) (hs : IsSimpleGroup G)
   have hM₂eq : M₂ = Subgroup.normalizer (L₀ : Set G) := hU.2 M₂ hM₂in
   have hLTg : L ⊔ T ≤ M₂.map (MulAut.conj g).toMonoidHom := by
     intro x hx
-    rw [A38.mem_map_conj]
+    rw [burnsideJ27_mem_map_conj]
     refine hcen (hconj ?_)
     rw [mem_conjSubgroup_iff]
     have : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
@@ -106,7 +77,7 @@ theorem lemma_1_2_7_four (hK : quasithinIsQTKECat G) (hs : IsSimpleGroup G)
   have hM₃eq : M₂.map (MulAut.conj g).toMonoidHom = Subgroup.normalizer (L₀ : Set G) :=
     hU.2 _ ⟨hM₃, hLTg⟩
   have hgM : g ∈ Subgroup.normalizer (M₂ : Set G) :=
-    A38.map_conj_eq_iff.mp (hM₃eq.trans hM₂eq.symm)
+    LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (hM₃eq.trans hM₂eq.symm)
   rw [normalizer_eq_of_quasithinIsMaxTwoLocal hM₂, hM₂eq] at hgM
   exact hg hgM
 

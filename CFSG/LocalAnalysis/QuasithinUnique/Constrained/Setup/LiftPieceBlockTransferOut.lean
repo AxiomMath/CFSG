@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftXEmbed
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourSylow
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftPieceCommon
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -15,12 +17,6 @@ open scoped commutatorElement
 section Tools
 
 variable {G : Type} [Group G]
-
-theorem map_subtype_map_conj {X : Subgroup G} (K' : Subgroup ↥X) (t : ↥X) :
-    (K'.map (MulAut.conj t).toMonoidHom).map X.subtype =
-      (K'.map X.subtype).map (MulAut.conj (t : G)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
 
 theorem le_normalizer_of_subgroupOf {A K X : Subgroup G} (hAX : A ≤ X) (hKX : K ≤ X)
     (h : K.subgroupOf X ≤ Subgroup.normalizer ((A.subgroupOf X : Subgroup ↥X) : Set ↥X)) :
@@ -54,9 +50,9 @@ theorem evenSL2BlockOutput_of_top {G : Type} [Group G] [Finite G] {X R M V : Sub
   have hTop : (⊤ : Subgroup ↥X).map X.subtype = X := by
     rw [Subgroup.map_top, Subgroup.range_subtype]
   have hL : (oddOrderSubgroup (⊤ : Subgroup ↥X)).map X.subtype = oddOrderSubgroup X :=
-    map_oddOrderSubgroup_top X
+    C58.map_oddOrderSubgroup_top X
   have hSb : (baum (R.subgroupOf X)).map X.subtype = baum R := by
-    rw [← baum_map_of_injective hι, hR]
+    rw [← MS93.S51.baum_map_inj hι, hR]
   have hJ : (thompsonJ (R.subgroupOf X)).map X.subtype = thompsonJ R := by
     rw [← thompsonJ_map_of_injective' hι, hR]
   have hLS : (oddOrderSubgroup (⊤ : Subgroup ↥X) ⊔ baum (R.subgroupOf X)).map X.subtype =
@@ -275,7 +271,7 @@ theorem evenSL2BlockOutput_of_top {G : Type} [Group G] [Finite G] {X R M V : Sub
     refine ⟨hout.rank.1, ?_⟩
     have h1 : r ≤ CFSG.pRank 3 (⊤ : Subgroup ↥X) := hout.rank.2
     have h2 : CFSG.pRank 3 (⊤ : Subgroup ↥X) = CFSG.pRank 3 X :=
-      Campbell.pRank_eq_of_mulEquiv Subgroup.topEquiv 3
+      pRank_congr_of_mulEquiv Subgroup.topEquiv 3
     rwa [h2] at h1
   exact ⟨fun i j hij => hout_inj (Subgroup.map_injective hι (by rw [hB i, hB j]; exact hij)), hnLS,
     hnB, hperm, htrans, hcc, hchi0, hgen, hperf, himage, hcore, hcomm, hprod, hkernel,

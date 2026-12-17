@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.HA7DataInputs
 public import CFSG.Quasithin.Background.HSp4A
 public import CFSG.Quasithin.Background.FixVZPowersMem
 import CFSG.Certificates.Kernel.Misc.RankOneSq
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -42,7 +44,7 @@ theorem exists_conj_inv7 : ∀ σ : alternatingGroup (Fin 7), σ * σ = 1 → σ
   have hc : IsConj (σ : Perm (Fin 7)) (inv7 : Perm (Fin 7)) := by
     rw [isConj_iff_cycleType_eq, cycleType_of_inv σ h2 h1,
       cycleType_of_inv inv7 (by decide) (by decide)]
-  have hsupp : (σ : Perm (Fin 7)).support.card + 2 ≤ Fintype.card (Fin 7) := by
+  have hsupp : (σ : Perm (Fin 7)).supportFinset.card + 2 ≤ Fintype.card (Fin 7) := by
     rw [← sum_cycleType, cycleType_of_inv σ h2 h1, Multiset.sum_replicate, smul_eq_mul,
       Fintype.card_fin]
     norm_num
@@ -52,8 +54,8 @@ theorem cycleType_inv8 : (inv8 : Perm (Fin 8)).cycleType = {2, 2} := by
   change (swap (0 : Fin 8) 1 * swap 2 3).cycleType = {2, 2}
   have hd : Disjoint (swap (0 : Fin 8) 1) (swap 2 3) := fun x => by fin_cases x <;> decide
   rw [hd.cycleType_mul, (isCycle_swap (by decide)).cycleType,
-    (isCycle_swap (by decide)).cycleType, card_support_swap (by decide),
-    card_support_swap (by decide)]
+    (isCycle_swap (by decide)).cycleType, card_supportFinset_swap (by decide),
+    card_supportFinset_swap (by decide)]
   rfl
 
 theorem card_centralizer_perm :
@@ -162,15 +164,9 @@ theorem c7022_card_ker_dot : ∀ φ : V4, φ ≠ 0 →
     (Finset.univ.filter fun v : V4 => φ ⬝ᵥ v = 0).card = 8 := by
   decide +kernel
 
-theorem c7022_zmod2_eq_one : ∀ x : ZMod 2, x ≠ 0 → x = 1 := by decide
-
-theorem c7022_zmod2_mul_eq_one : ∀ x y : ZMod 2, x * y = 1 → x = 1 ∧ y = 1 := by decide
-
-theorem c7022_zmod2_add_self : ∀ x : ZMod 2, x + x = 0 := by decide
-
 theorem exists_vecMulVec {K : Type*} [Field K] (N : Matrix (Fin 4) (Fin 4) K) (h : N.rank ≤ 1) :
     ∃ a φ : Fin 4 → K, N = vecMulVec a φ := by
-  change Module.finrank K (LinearMap.range N.mulVecLin) ≤ 1 at h
+  rw [← Matrix.finrank_range_mulVecLin] at h
   obtain ⟨u, hu⟩ := (finrank_le_one_iff (K := K) (V := LinearMap.range N.mulVecLin)).1 h
   choose c hc using fun j : Fin 4 =>
     hu ⟨N.mulVecLin (Pi.single j 1), LinearMap.mem_range_self _ _⟩
@@ -186,11 +182,11 @@ theorem vecMulVec_inj {a φ b ψ : V4} (ha : a ≠ 0) (hφ : φ ≠ 0)
     (h : vecMulVec a φ = vecMulVec b ψ) : a = b ∧ φ = ψ := by
   obtain ⟨i, hi⟩ := Function.ne_iff.mp ha
   obtain ⟨j, hj⟩ := Function.ne_iff.mp hφ
-  have hi1 := c7022_zmod2_eq_one _ hi
-  have hj1 := c7022_zmod2_eq_one _ hj
+  have hi1 := zmod2_eq_one _ hi
+  have hj1 := zmod2_eq_one _ hj
   have hij := congrFun (congrFun h i) j
   rw [vecMulVec_apply, vecMulVec_apply, hi1, hj1, one_mul] at hij
-  obtain ⟨hbi, hψj⟩ := c7022_zmod2_mul_eq_one _ _ hij.symm
+  obtain ⟨hbi, hψj⟩ := wd_zmod2_mul_eq_one _ _ hij.symm
   refine ⟨funext fun k => ?_, funext fun k => ?_⟩
   · have := congrFun (congrFun h k) j
     rwa [vecMulVec_apply, vecMulVec_apply, hj1, hψj, mul_one, mul_one] at this
@@ -218,7 +214,7 @@ theorem fT_fix_iff {p : V4 × V4} (ha : p.1 ≠ 0) (v : V4) : fT p *ᵥ v = v �
 theorem fT_sq (p : V4 × V4) : fT p * fT p = 1 + vecMulVec p.1 ((p.2 ⬝ᵥ p.1) • p.2) := by
   have h2 : vecMulVec p.1 p.2 + vecMulVec p.1 p.2 = 0 := by
     ext i j
-    exact c7022_zmod2_add_self _
+    exact two_add_self _
   rw [fT, add_mul, one_mul, mul_add, mul_one, vecMulVec_mul_vecMulVec, add_assoc,
     ← add_assoc (vecMulVec p.1 p.2), h2, zero_add]
 

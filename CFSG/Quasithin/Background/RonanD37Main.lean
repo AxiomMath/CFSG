@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.RonanD37Opt2
 public import CFSG.Quasithin.Background.RonanD37Opt3
 public import CFSG.Quasithin.Background.SmithD37Main
 public import CFSG.Quasithin.Background.F918Z6Bridge
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
 
 public section
 
@@ -214,7 +215,7 @@ theorem dim_three_data [Finite U] {X : Subgroup (MulAut U)} {s : MulAut U}
         ∃ l, Mm.R₁ l = g) ∧
       (∀ g : Matrix.GeneralLinearGroup (Fin 3) F, (g : Matrix (Fin 3) (Fin 3) F).det = 1 →
         ∃ k, Mm.R₂ k = g) := by
-  have h₁ := natCard_of_isPSL_two_seven hL
+  have h₁ := Stellmacher.CD.L3YC.card_psl_two_seven hL
   have h₂ : Nat.card ↥L₂ = 168 := by
     rw [← h₁]
     exact (Nat.card_congr hC.equiv.toEquiv).symm

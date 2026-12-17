@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.HTransport
 public import CFSG.Quasithin.Background.B4Models
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -276,10 +278,10 @@ theorem card_fixV_zpowers (g : MulAut (StdMod ι K)) :
       invFun := fun v => ⟨Multiplicative.ofAdd v.1, ?_⟩
       left_inv := fun x => rfl
       right_inv := fun v => rfl }
-  · have := mem_fixV_zpowers_iff.mp x.2
+  · have := mem_fixV_zpowers_iff_apply.mp x.2
     unfold toAddMap
     rw [ofAdd_toAdd, this]
-  · exact mem_fixV_zpowers_iff.mpr (congrArg Multiplicative.ofAdd v.2)
+  · exact mem_fixV_zpowers_iff_apply.mpr (congrArg Multiplicative.ofAdd v.2)
 
 omit [DecidableEq ι] [Field K] in
 theorem card_stdMod [Finite K] : Nat.card (StdMod ι K) = Nat.card K ^ Fintype.card ι := by
@@ -523,14 +525,6 @@ theorem isCyclic_ringAut [Finite K] {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 
       Nat.prime_two hn hK
   exact isCyclic_iff_exists_zpowers_eq_top.mpr ⟨σ, hσ⟩
 
-theorem card_le_two_of_isCyclic {Q : Type*} [Group Q] [Finite Q] [IsCyclic Q] (B : Subgroup Q)
-    (hB : ∀ b ∈ B, b ^ 2 = 1) : Nat.card B ≤ 2 := by
-  obtain ⟨b, hb⟩ := (Subgroup.isCyclic B).exists_generator
-  rw [← orderOf_eq_card_of_forall_mem_zpowers hb]
-  have : (b : ↥B) ^ 2 = 1 := Subtype.ext (by simpa using hB b.1 b.2)
-  have h := orderOf_le_of_pow_eq_one (by norm_num) this
-  exact h
-
 section FieldPart
 
 variable [Finite K] [Nonempty ι] {Γ : Subgroup (GL ι K)}
@@ -568,7 +562,7 @@ theorem card_le_two_mul_card_inf_linSub (hΓ : HasScalarCommutant Γ) {n : ℕ} 
   have : Finite (MulAut (StdMod ι K)) := MulEquiv.finite_left
   let φ : ↥E →* (K ≃+* K) := (fieldHom hΓ).comp (Subgroup.inclusion hEN)
   have hrange : Nat.card φ.range ≤ 2 := by
-    refine card_le_two_of_isCyclic _ ?_
+    refine card_le_two_of_sq _ ?_
     rintro _ ⟨x, rfl⟩
     rw [← map_pow]
     have : x ^ 2 = 1 := Subtype.ext (by simpa using hE x.1 x.2)
@@ -589,14 +583,14 @@ theorem pRank_two_le_linSub (hΓ : HasScalarCommutant Γ) {n : ℕ} (hn : 1 ≤ 
     (hX : X ≤ natNorm Γ) :
     CFSG.Open.pRank 2 X ≤ CFSG.Open.pRank 2 (X ⊓ linSub) + 1 := by
   have : Finite (MulAut (StdMod ι K)) := MulEquiv.finite_left
-  obtain ⟨E, hEX, hE, hEc⟩ := exists_isElemAbelian_card_pRank X
+  obtain ⟨E, hEX, hE, hEc⟩ := ComponentClassification.TwoRankTransport.witness X
   have hE₀ : IsElemAbelian 2 (E ⊓ linSub) := by
     refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => hE.2 x hx.1⟩
     have := @mul_comm' (↥E) _ hE.1 ⟨a.1, a.2.1⟩ ⟨b.1, b.2.1⟩
     simpa using congrArg Subtype.val this
   obtain ⟨k, hk⟩ := exists_card_eq_two_pow_of_isElemAbelian hE₀
   have hk' : k ≤ CFSG.Open.pRank 2 (X ⊓ linSub) :=
-    le_pRank Nat.prime_two (inf_le_inf_right _ hEX) hE₀ hk
+    HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_two (inf_le_inf_right _ hEX) hE₀ hk
   have h1 : 2 ^ CFSG.Open.pRank 2 X ≤ 2 ^ (k + 1) := by
     rw [← hEc, pow_succ, ← hk, mul_comm]
     exact card_le_two_mul_card_inf_linSub hΓ hn hK (hEX.trans hX) hE.2
@@ -608,3 +602,59 @@ end FieldPart
 end H
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Quasithin.H
+open Subgroup
+open scoped LinearAlgebra.Projectivization
+
+public theorem s16h_H5_matHom_range {K : Type} [Field K] :
+    (matHom : GL (Fin 2) K →* MulAut (StdMod (Fin 2) K)).range =
+      linSub (ι := Fin 2) (K := K) := by
+  ext g
+  constructor
+  · rintro ⟨A, rfl⟩
+    exact isSemilinear_matAut A
+  · intro hg
+    obtain ⟨A, rfl⟩ := exists_matAut_of_mem_linSub hg
+    exact ⟨A, rfl⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.Quasithin.H.Sz
+open Matrix
+open scoped Matrix
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.Quasithin.Vol2.Ch10.SecB.C10KG.isSemilinear_of_smul_sz {g : MulAut (StdMod (Fin 4) K)} {c : K}
+    {A : Matrix (Fin 4) (Fin 4) K} (h : ∀ v, toAddMap g v = c • (A *ᵥ v)) :
+    IsSemilinear g (RingEquiv.refl K) := by
+  intro l v
+  rw [h, h, Matrix.mulVec_smul, smul_comm]
+  rfl
+
+end CFSG.Quasithin.H.Sz
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+open CFSG.Quasithin.H
+open Subgroup
+open scoped Matrix Pointwise
+
+public theorem s16h_e3_scalars_commute_natImage {ι : Type} [Fintype ι] [DecidableEq ι]
+    {K : Type} [Field K] {Γ : Subgroup (GL ι K)} {mu g : MulAut (StdMod ι K)}
+    (hmu : mu ∈ natImage (StatedScalars ι K)) (hg : g ∈ natImage Γ) : mu * g = g * mu := by
+  obtain ⟨u, rfl⟩ := hmu
+  obtain ⟨γ, rfl⟩ := hg
+  obtain ⟨s, hs⟩ := u.2
+  change matHom u.1 * matHom γ.1 = matHom γ.1 * matHom u.1
+  rw [← map_mul, ← map_mul]
+  congr 1
+  rw [← hs]
+  exact Matrix.GeneralLinearGroup.scalar_commute s γ.1
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

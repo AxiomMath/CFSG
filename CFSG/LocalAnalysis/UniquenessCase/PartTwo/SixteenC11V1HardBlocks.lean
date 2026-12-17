@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A6Realize
 public import CFSG.CGT.PushingUpLit.BHS.SymNatDefs
+import CFSG.Shared.Quasithin.H13.StatementsL2
 
 public section
 

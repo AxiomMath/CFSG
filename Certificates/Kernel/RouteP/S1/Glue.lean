@@ -234,7 +234,7 @@ theorem s1_cover : ptOK NWP KAP KBP k1TY 1479 k1Y = true ∧ memS s1kG0 k1Y = tr
   s1CoverCore_spec (by
   have h := S1Ck.cover
   unfold s1CoverOK at h
-  rw [s1_letB, s1_letB, s1_letB] at h
+  rw [CFSG.KS.Fi24Net.letB_eq', CFSG.KS.Fi24Net.letB_eq', CFSG.KS.Fi24Net.letB_eq'] at h
   exact h)
 
 section Facts
@@ -329,7 +329,7 @@ theorem s1_sem : ∃ y w : Ω, Stage1Sem y w := by
   obtain ⟨-, hG0y, hAy, -, -, -, -, -, -, hcov⟩ := s1_cover
   obtain ⟨-, hwA, hwB, hgo⟩ := s1HubsOK_spec S1Ck.hubs
   obtain ⟨hhub, V, hV, hfin⟩ := s1HubsGo_spec _ [] 0 hgo
-  obtain ⟨hmu, hD⟩ := s1_and hfin
+  obtain ⟨hmu, hD⟩ := CFSG.KS.Fi24FreeK.and_t hfin
   have hy0 : Δ.Adj x0 s1kY := Δ_adj_x0_iff.2 ((s1_G0.1 s1kY).1 hG0y)
   let W : Ω := ⟨k1W, by decide⟩
   obtain ⟨hw0, hw1⟩ := (s1_memA W).1 hwA
@@ -372,9 +372,9 @@ theorem s1_sem : ∃ y w : Ω, Stage1Sem y w := by
     · exact Or.inr (Or.inl ((s1_memA c).1 h).2)
     · exact Or.inr (Or.inr ((s1_memO' c).1 h))
   · have hvmu : memS (Nat.land s1kA s1kBy) v.val = true := by
-      rw [s1_memS_land, (s1_memA v).2 ⟨hv0, hv1⟩, (s1_memBy v).2 ⟨hv0, hvy⟩]
+      rw [CFSG.KS.RouteP.memS_land, (s1_memA v).2 ⟨hv0, hv1⟩, (s1_memBy v).2 ⟨hv0, hvy⟩]
       rfl
-    have hv := s1_subP hmu hvmu
+    have hv := s1_subP (a := Nat.land s1kA s1kBy) (by with_reducible exact hmu) (N := v.val) (by with_reducible exact hvmu)
     rw [memS_lor, Bool.or_eq_true] at hv
     by_cases hH : Hb v
     · obtain ⟨hi, hiv⟩ := Nat.find_spec hH
@@ -404,7 +404,7 @@ theorem s1_sem : ∃ y w : Ω, Stage1Sem y w := by
         rw [memS_single (by decide) v.isLt] at hs
         exact ⟨0, h0, (of_decide_eq_true hs).symm⟩
       · rcases hV _ hU with hz | ⟨e, he, hm⟩
-        · rw [s1_memS_zero] at hz
+        · rw [memS_zero] at hz
           exact absurd hz Bool.false_ne_true
         · obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.1 he
           have hNb : Nb v := ⟨j, hj, hm⟩
@@ -419,10 +419,11 @@ theorem s1_sem : ∃ y w : Ω, Stage1Sem y w := by
     by_cases hgA : memS s1kA g.val = true
     · exact Or.inr (Or.inl ((s1_memA g).1 hgA).2)
     · have hgD : memS (Nat.xor s1kBy (Nat.land s1kA s1kBy)) g.val = true := by
-        rw [s1_memS_xor, s1_memS_land, hgB, Bool.eq_false_iff.2 hgA]
+        rw [CFSG.KS.RouteP.memS_xor, CFSG.KS.RouteP.memS_land, hgB, Bool.eq_false_iff.2 hgA]
         rfl
-      rcases hV _ (s1_subP hD hgD) with hz | ⟨e, he, hm⟩
-      · rw [s1_memS_zero] at hz
+      rcases hV _ (s1_subP (a := Nat.xor s1kBy (Nat.land s1kA s1kBy)) (by with_reducible exact hD)
+        (N := g.val) (by with_reducible exact hgD)) with hz | ⟨e, he, hm⟩
+      · rw [memS_zero] at hz
         exact absurd hz Bool.false_ne_true
       · obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.1 he
         obtain ⟨-, hjg⟩ := hN j hj g hm

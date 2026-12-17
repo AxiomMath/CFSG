@@ -22,6 +22,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscT8Y4
 public import CFSG.ClassicalInvolution.Asc77.AscT8V6
 import CFSG.ClassicalInvolution.Asc77.AscT8RepEng
 import CFSG.ClassicalInvolution.Q3.Q3T8RepHooks
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,19 +43,6 @@ section Rep
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {W : Subgroup G}
 
-theorem repElt_eq_iff (c : Q3CL.Thompson.Ctx Ω W) (ρ σ : Rep Ω W) : repElt ρ = repElt σ ↔ ρ.K = σ.K
-    :=
-  ⟨fun h => c.K_eq_of_img_eq ρ σ (congrArg Subtype.val h),
-    fun h => Subtype.ext (c.img_eq_of_K_eq ρ σ h)⟩
-
-theorem repElt_commute_iff (c : Q3CL.Thompson.Ctx Ω W) (ρ σ : Rep Ω W) (hne : ρ.K ≠ σ.K) :
-    repElt ρ * repElt σ = repElt σ * repElt ρ ↔ σ.K ∈ omegaNbr Ω ρ.K :=
-  ⟨fun h => c.omega_of_comm ρ σ hne (congrArg Subtype.val h),
-    fun h => Subtype.ext (c.comm_of_omega ρ σ h)⟩
-
-theorem repElt_omegaStar (c : Q3CL.Thompson.Ctx Ω W) (ρ σ : Rep Ω W) (hne : ρ.K ≠ σ.K) :
-    σ.K ∈ omegaStarNbr Ω ρ.K :=
-  (Q3CL.Thompson.mem_omegaStarNbr_of_inf_W c.hΩ c.hW ρ.hK σ.hK hne ρ.hR σ.hR ρ.hRK σ.hRK).1
 end Rep
 section Std
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
@@ -123,61 +111,6 @@ section Rel
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {W : Subgroup G}
 
-theorem centralizes_of_comm_r (c : Q3CL.Thompson.Ctx Ω W) (ρ : Rep Ω W) {y : G} (hyW : y ∈ W)
-    (hry : ρ.r * y = y * ρ.r) : ∀ x ∈ ρ.R, x * y = y * x := by
-  exact CFSG.ClassicalInvolution.Asc77.T8V.centralizes_of_comm_rE c.toRepHooks ρ hyW hry
-
-theorem exists_sq_root (c : Q3CL.Thompson.Ctx Ω W) (ρ : Rep Ω W) {z : G} (hz : IsUniqueInvolution
-    ρ.K z) :
-    ∃ g : G, g ∈ ρ.K ⊓ W ∧ g ∈ ρ.R ∧ g * g = z := by
-  obtain ⟨h1, -, hcyc, h4, -⟩ := Q3CL.Thompson.inf_W_of_mem_D c.hΩ c.hW ρ.hR ρ.hK ρ.hRK
-  have hzKW : z ∈ ρ.K ⊓ W :=
-    Q3CL.Thompson.uniqueInvolution_mem_W c.hΩ c.hW ρ.hK ρ.hR ρ.hRK hz
-  have hzU : z ∈ ρ.R ⊓ W := h1 ▸ hzKW
-  have hU2 : IsPGroup 2 ↥(ρ.R ⊓ W) := (isPGroup_of_mem_WSet c.hW).to_inf_right
-  obtain ⟨g, hg, hgg⟩ := exists_mul_self_eq_of_cyclic (ρ.R ⊓ W) hU2 h4 hzU hz.sq hz.ne_one
-  exact ⟨g, h1 ▸ hg, hg.1, hgg⟩
-
-theorem centralizes_vg (c : Q3CL.Thompson.Ctx Ω W) (ρ σ : Rep Ω W) (hne : ρ.K ≠ σ.K)
-    (hnot : σ.K ∉ omegaNbr Ω ρ.K) {z v g : G} (hz : IsUniqueInvolution ρ.K z)
-    (hv : IsUniqueInvolution σ.K v) (hg : g ∈ ρ.K ⊓ W) (hgg : g * g = z) :
-    v * g⁻¹ ∈ W ∧ (∀ x ∈ ρ.R, x * (v * g⁻¹) = (v * g⁻¹) * x) ∧
-      (v * g⁻¹) * (v * g⁻¹) = z := by
-  exact CFSG.ClassicalInvolution.Asc77.T8V.centralizes_vgE c.toRepHooks ρ σ hne hnot hz hv hg hgg
-
-theorem centralizes_mem_inf_W (c : Q3CL.Thompson.Ctx Ω W) (ρ σ : Rep Ω W) (hnbr : σ.K ∈ omegaNbr Ω
-    ρ.K)
-    {g : G} (hg : g ∈ σ.K ⊓ W) : ∀ x ∈ ρ.R, x * g = g * x :=
-  centralizes_of_comm_r c ρ hg.2 (c.centralizes ρ σ hnbr hg)
-
-theorem centralizes_inv_of_nbr (c : Q3CL.Thompson.Ctx Ω W) (ρ σ : Rep Ω W) (hnbr : σ.K ∈ omegaNbr Ω
-    ρ.K)
-    {v : G} (hv : IsUniqueInvolution σ.K v) : ∀ x ∈ ρ.R, x * v = v * x := by
-  intro x hx
-  exact Subgroup.mem_centralizer_singleton_iff.mp
-    (T8.rep_le_centralizer c ρ σ (Or.inr hnbr) hv hx)
-
-theorem exists_y_left (c : Q3CL.Thompson.Ctx Ω W) (ρ₁ ρ₂ σ : Rep Ω W) {z₁ v g : G}
-    (hn21 : ρ₁.K ∈ omegaNbr Ω ρ₂.K) (hne : ρ₁.K ≠ σ.K) (hnot : σ.K ∉ omegaNbr Ω ρ₁.K)
-    (hσ₂ : σ.K ∈ omegaNbr Ω ρ₂.K) (hz : IsUniqueInvolution ρ₁.K z₁)
-    (hv : IsUniqueInvolution σ.K v) (hg : g ∈ ρ₁.K ⊓ W) (hgg : g * g = z₁) :
-    ∃ y ∈ W, y * y = z₁ ∧ (∀ x ∈ ρ₁.R, x * y = y * x) ∧ (∀ x ∈ ρ₂.R, x * y = y * x) := by
-  obtain ⟨hyW, hy1, hyy⟩ := centralizes_vg c ρ₁ σ hne hnot hz hv hg hgg
-  refine ⟨v * g⁻¹, hyW, hyy, hy1, fun x hx => ?_⟩
-  have h1 : Commute x v := centralizes_inv_of_nbr c ρ₂ σ hσ₂ hv x hx
-  have h2 : Commute x g := centralizes_mem_inf_W c ρ₂ ρ₁ hn21 hg x hx
-  exact (h1.mul_right h2.inv_right)
-
-theorem exists_y_both (c : Q3CL.Thompson.Ctx Ω W) (ρ₁ ρ₂ σ : Rep Ω W) {z₁ z₂ v g h : G}
-    (hn12 : ρ₂.K ∈ omegaNbr Ω ρ₁.K) (hn21 : ρ₁.K ∈ omegaNbr Ω ρ₂.K) (hne1 : ρ₁.K ≠ σ.K)
-    (hne2 : ρ₂.K ≠ σ.K) (hnot1 : σ.K ∉ omegaNbr Ω ρ₁.K) (hnot2 : σ.K ∉ omegaNbr Ω ρ₂.K)
-    (hz₁ : IsUniqueInvolution ρ₁.K z₁) (hz₂ : IsUniqueInvolution ρ₂.K z₂)
-    (hv : IsUniqueInvolution σ.K v) (hg : g ∈ ρ₁.K ⊓ W) (hgg : g * g = z₁)
-    (hh : h ∈ ρ₂.K ⊓ W) (hhh : h * h = z₂) :
-    ∃ y ∈ W, y = v * g⁻¹ * h⁻¹ ∧ y * y = z₁ * z₂ ∧ (∀ x ∈ ρ₁.R, x * y = y * x) ∧
-      (∀ x ∈ ρ₂.R, x * y = y * x) := by
-  exact CFSG.ClassicalInvolution.Asc77.T8V.exists_y_bothE c.toRepHooks ρ₁ ρ₂ σ hn12 hn21 hne1 hne2 hnot1 hnot2 hz₁ hz₂ hv
-    hg hgg hh hhh
 end Rel
 end T8V
 end Asc77

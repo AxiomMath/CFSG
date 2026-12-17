@@ -57,12 +57,9 @@ import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTorus
 import CFSG.Monster.GMS.Fi23Gen
 import CFSG.Monster.GMS.Fi23GenIso
 import CFSG.Monster.GMS.Fi23GenSix
-import CFSG.Monster.GMS.LeechCoh
 import CFSG.Monster.GMS.LeechCohGroup
 import CFSG.Monster.GMS.S365Center
-import CFSG.Monster.GMS.S37
 import CFSG.Monster.GMS.S4Assembly
-import CFSG.Monster.GMS.S4CohB
 import CFSG.Monster.GMS.S5Inputs
 import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsBorLie
 import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsThree
@@ -100,24 +97,13 @@ import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzOther
 import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzRest
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434RowsProofSeitzSz
 import CFSG.Sporadic.Co1.Module.Co2Stab
-import CFSG.Sporadic.Presentation.Co2Base
-import CFSG.Sporadic.Presentation.Co2Cover
-import CFSG.Sporadic.Presentation.Co2Fusion
 import CFSG.Sporadic.Presentation.Co2FusionInputs
-import CFSG.Sporadic.Presentation.McLExactData
 import CFSG.Sporadic.Presentation.McLExactInputs
 import CFSG.Sporadic.Schreier.J1QT
 import CFSG.Sporadic.SuzOddCore.GraphData
 import CFSG.Sporadic.SuzOddCore.SmallActionData
 import Certificates.Certificate16005
 import Certificates.Certificate16041
-import Certificates.Certificate2098
-import Certificates.Certificate2103
-import Certificates.Certificate2108
-import Certificates.Certificate2109
-import Certificates.Certificate2136
-import Certificates.Certificate2139
-import Certificates.Certificate2140
 import Certificates.Certificate2145
 import Certificates.Certificate2323
 import Certificates.Certificate3044
@@ -132,6 +118,19 @@ import Certificates.Certificate3176
 import Certificates.Certificate3179
 import Certificates.Certificate8160
 import Certificates.Certificate9124
+import Certificates.Certificate9102
+import Certificates.Certificate9103
+import CFSG.Certificates.KernelBound
+import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+meta import Certificates.Certificate2097
+meta import Certificates.Certificate2145
+import Certificates.Kernel.SporSch.HN.Pt2108
+meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+import CFSG.Monster.GMS.S46A12
+import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -217,21 +216,8 @@ theorem finsum_cellSum_of_familyKernel_eq_parabolicRoots
   simp only [hterm]
   rw [Fintype.sum_prod_type]
   simp only [Finset.sum_const, Finset.card_univ, smul_eq_mul]
-  rw [← Finset.mul_sum, ← CFSG.LieType.SeitzGeneration.finsum_parabolicWeylGroup_eq J q,
+  rw [← Finset.mul_sum, ← RankThree.PartOne.KFU.finsum_parabolicWeylGroup_eq_parabolicSum J q,
     finsum_eq_sum_of_fintype, Nat.card_eq_fintype_card]
-
-private theorem geomSum_mul_sub_one (n s q : ℕ) (hq : 1 ≤ q) :
-    geomSum n s q * (q ^ s - 1) = q ^ (s * n) - 1 := by
-  induction n with
-  | zero => simp [geomSum]
-  | succ n ih =>
-    rw [geomSum, Finset.sum_range_succ, ← geomSum, add_mul, ih,
-      show s * (n + 1) = s * n + s by ring, pow_add]
-    have h1 : 1 ≤ q ^ (s * n) := Nat.one_le_pow _ _ hq
-    have h2 : 1 ≤ q ^ s := Nat.one_le_pow _ _ hq
-    have h3 : 1 ≤ q ^ (s * n) * q ^ s := Nat.one_le_iff_ne_zero.2 (Nat.mul_ne_zero (by omega) (by omega))
-    zify [h1, h2, h3]
-    ring
 
 private theorem excE6Fac_bound : ∀ i : Fin Tag.E6.rank, ∀ x ∈ excE6Fac i,
     1 ≤ x.1 ∧ 1 ≤ x.2 ∧ x.1 * x.2 ≤ 8 := by
@@ -261,7 +247,7 @@ theorem not_dvd_parabolicSum_of_ppd
   obtain ⟨hn, hs, hns⟩ := excE6Fac_bound i x hxmem
   have hq : 1 ≤ 2 ^ f := Nat.one_le_two_pow
   have h1 : r ∣ (2 ^ f) ^ (x.2 * x.1) - 1 := by
-    rw [← geomSum_mul_sub_one x.1 x.2 _ hq]
+    rw [← LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.geomSum_mul_sub_one x.1 x.2 _ hq]
     exact Dvd.dvd.mul_right hx _
   rw [← pow_mul] at h1
   refine (CFSG.Timmesfeld.Bang.primitive_of_orderOf hr.2).2 (f * (x.2 * x.1)) ?_ ?_ h1

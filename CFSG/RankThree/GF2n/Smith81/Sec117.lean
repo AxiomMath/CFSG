@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Smith81.Sec114
 public import CFSG.RankThree.GF2n.Smith81.TiFusion
 public import CFSG.RankThree.GF2n.Stroth80.Sec5Vt
 public import CFSG.RankThree.GF2n.Smith81.Sec1Main
+import CFSG.Mathlib.Algebra.Module.Torsion.Basic
 
 public section
 
@@ -18,26 +19,15 @@ variable {G : Type} [Group G]
 def IsMaxP (C P : Subgroup G) : Prop :=
   P ≤ C ∧ IsPGroup 2 P ∧ ∀ P' : Subgroup G, IsPGroup 2 P' → P ≤ P' → P' ≤ C → P' = P
 
-theorem conj_conj_inv (g : G) (P : Subgroup G) :
-    conjSubgroup g (conjSubgroup g⁻¹ P) = P := by
-  ext x
-  simp only [mem_conjSubgroup]
-  rw [show g⁻¹⁻¹ * (g⁻¹ * x * g) * g⁻¹ = x by group]
-
-theorem conj_inv_conj (g : G) (P : Subgroup G) :
-    conjSubgroup g⁻¹ (conjSubgroup g P) = P := by
-  have := conj_conj_inv g⁻¹ P
-  rwa [inv_inv] at this
-
 theorem IsMaxP.conj {C P : Subgroup G} (h : IsMaxP C P) (g : G) :
     IsMaxP (conjSubgroup g C) (conjSubgroup g P) := by
   refine ⟨Subgroup.map_mono h.1, h.2.1.map _, fun P' hP' hle hleC => ?_⟩
   have h1 := h.2.2 (conjSubgroup g⁻¹ P') (hP'.map _) ?_ ?_
-  · rw [← h1, conj_conj_inv]
+  · rw [← h1, Tim77.sec414_conj_inv_conj]
   · have := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hle
-    exact (conj_inv_conj g P).symm.le.trans this
+    exact (Tim78.EndHelp.conj_inv_conj g P).symm.le.trans this
   · have := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hleC
-    exact this.trans (conj_inv_conj g C).le
+    exact this.trans (Tim78.EndHelp.conj_inv_conj g C).le
 
 theorem centralizer_conj (g a : G) :
     conjSubgroup g (Subgroup.centralizer ({a} : Set G)) =
@@ -126,20 +116,9 @@ end Fin
 
 def IsRoot (Z : Subgroup G) (x : G) : Prop := ∃ h z : G, z ∈ Z ∧ x = h * z * h⁻¹
 
-theorem conj_mul' (g h : G) (T : Subgroup G) :
-    conjSubgroup (g * h) T = conjSubgroup g (conjSubgroup h T) := by
-  ext x
-  simp only [mem_conjSubgroup]
-  rw [show (g * h)⁻¹ * x * (g * h) = h⁻¹ * (g⁻¹ * x * g) * h by group]
-
 section Stroth
 
 variable [Finite G] {M Q Z : Subgroup G}
-
-omit [Finite G] in
-theorem isPGroup_Q' (H : StrothHyp M Q Z) : IsPGroup 2 Q := by
-  rw [H.hQ]
-  exact (CFSG.RankThree.GF2n.inSubgroup_pCore_two M).1
 
 omit [Finite G] in
 theorem exists_ne_one_Z (H : StrothHyp M Q Z) : ∃ z ∈ Z, z ≠ 1 := by
@@ -163,7 +142,7 @@ theorem mem_M_of_conj_mem_Z (H : StrothHyp M Q Z) {z m : G} (hz : z ∈ Z) (hz1 
     rw [this, hmem]
     group
   have h2 := conjSubgroup_eq_of_isTI H.ti hne
-  have h3 := conjSubgroup_eq_self_iff.mp h2
+  have h3 := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h2
   rwa [H.normalizer_Z.1] at h3
 
 theorem exists_pow_conj (H : StrothHyp M Q Z) {k : G} (hkM' : k ∈ M)
@@ -378,7 +357,7 @@ theorem isMaxP_centralizer (H : StrothHyp M Q Z) {a : G} (haQ : a ∈ Q) (haZ : 
     intro htop
     rw [Subgroup.subgroupOf_eq_top] at htop
     exact hne (le_antisymm htop hSP)
-  obtain ⟨y, hyN, hyS⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt')
+  obtain ⟨y, hyN, hyS⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt')
   have hyconj : ∀ t : P, (t : G) ∈ S ↔ (y : G) * t * (y : G)⁻¹ ∈ S := fun t =>
     Subgroup.mem_normalizer_iff.mp hyN t
   have hy1 : ∀ s ∈ S, (y : G) * s * (y : G)⁻¹ ∈ S := fun s hs =>
@@ -414,7 +393,7 @@ theorem smith_1_17_nonroot (H : StrothHyp M Q Z) {a b g : G} (haQ : a ∈ Q) (ha
     have : a = g⁻¹ * b * g := by rw [← hg]; group
     rw [this, e]
     group
-  have hQ2 := isPGroup_Q' H
+  have hQ2 := Stroth80.isPGroup_Q H
   have hsub : ∀ c : G, Q ⊓ Subgroup.centralizer ({c} : Set G) ≤
       M ⊓ Subgroup.centralizer ({c} : Set G) := fun c => inf_le_inf_right _ H.Q_normal.1
   obtain ⟨S, hCS, hS⟩ := exists_isMaxP (hQ2.to_le inf_le_left) (hsub a)
@@ -427,7 +406,7 @@ theorem smith_1_17_nonroot (H : StrothHyp M Q Z) {a b g : G} (haQ : a ∈ Q) (ha
   have hZS : Z ≤ S := fun z hz => hCS ⟨H.Z_normal.1 hz,
     Subgroup.mem_centralizer_singleton_iff.mpr (Z_central H hz haQ)⟩
   obtain ⟨z, hzZ, hz1, hzc⟩ := exists_center_Z H hS.2.1 hZS (hS.1.trans inf_le_left)
-  have hmS : conjSubgroup (c * g) S = T := by rw [conj_mul', hcT]
+  have hmS : conjSubgroup (c * g) S = T := by rw [Stroth80.endgC_conj_mul, hcT]
   have hmzT : (c * g) * z * (c * g)⁻¹ ∈ T := by
     rw [← hmS, mem_conjSubgroup, show (c * g)⁻¹ * ((c * g) * z * (c * g)⁻¹) * (c * g) = z by
       group]
@@ -447,24 +426,14 @@ theorem smith_1_17_nonroot (H : StrothHyp M Q Z) {a b g : G} (haQ : a ∈ Q) (ha
   calc c * g * a * (c * g)⁻¹ = c * (g * a * g⁻¹) * c⁻¹ := by group
     _ = b := by rw [hg, hcb]; group
 
-theorem isPGroup_LB {A : Subgroup G} (hc : Ctx M Q Z A) : IsPGroup 2 (LB M Q A) := by
-  intro l
-  have h2 : (l : G) ^ 2 ∈ Q := hc.sq_mem_Q_of_mem_LB l.2
-  obtain ⟨k, hk⟩ := isPGroup_Q' hc.hyp ⟨_, h2⟩
-  refine ⟨k + 1, Subtype.ext ?_⟩
-  have := congrArg Subtype.val hk
-  simp only [Subgroup.coe_pow, Subgroup.coe_one] at this ⊢
-  rw [pow_succ', pow_mul]
-  exact this
-
 theorem exists_conj_sup_eq
     (h5 : ∀ B' : Subgroup G, Ctx M Q Z B' →
       CQt Q Z (LB M Q B') = ((B' ⊔ Z : Subgroup G) : Set G))
     {A B' : Subgroup G} (hA : Ctx M Q Z A) (hB : Ctx M Q Z B') :
     ∃ m ∈ M, conjSubgroup m B' ⊔ Z = A ⊔ Z := by
   have H := hA.hyp
-  obtain ⟨S, hLS, hS⟩ := exists_isMaxP (isPGroup_LB hA) hA.LB_le_H0
-  obtain ⟨S', hLS', hS'⟩ := exists_isMaxP (isPGroup_LB hB) hB.LB_le_H0
+  obtain ⟨S, hLS, hS⟩ := exists_isMaxP (Stroth80.isPGroup_LB_two hA) hA.LB_le_H0
+  obtain ⟨S', hLS', hS'⟩ := exists_isMaxP (Stroth80.isPGroup_LB_two hB) hB.LB_le_H0
   obtain ⟨c, hcH, hcS⟩ := hS'.exists_conj hS
   have hcM : c ∈ M := (Subgroup.mem_inf.mp hcH).1
   have hB'' := hB.conj_of_mem hcM
@@ -526,9 +495,9 @@ theorem exists_conj_in {A : Subgroup G} (hc : Ctx M Q Z A) {a a' : G} (ha : a �
       rw [mem_conjSubgroup] at this
       simpa [mul_assoc] using this
     · apply hc.ne
-      have h1 : g⁻¹ ∈ Subgroup.normalizer (Z : Set G) := conjSubgroup_eq_self_iff.mp h
+      have h1 : g⁻¹ ∈ Subgroup.normalizer (Z : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h
       have h2 : g ∈ Subgroup.normalizer (Z : Set G) := by simpa using Subgroup.inv_mem _ h1
-      exact conjSubgroup_eq_self_iff.mpr h2
+      exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr h2
   obtain ⟨k, hk, -, hkreg⟩ := hc'.cartan
   rw [(hc'.QB_eq rfl).2] at hk
   obtain ⟨hkM, hkQ⟩ := Subgroup.mem_inf.mp hk
@@ -594,12 +563,12 @@ theorem exists_conj_in {A : Subgroup G} (hc : Ctx M Q Z A) {a a' : G} (ha : a �
     exact ha₁Z (hmem ▸ Z.one_mem)
   have hfix := conjSubgroup_eq_of_isTI hTI hne
   have hm₀ : g * (y⁻¹ * k₁) * g⁻¹ ∈ M := by
-    rw [← H.normalizer_Z.1, ← conjSubgroup_eq_self_iff]
+    rw [← H.normalizer_Z.1, ← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     calc conjSubgroup (g * (y⁻¹ * k₁) * g⁻¹) Z
         = conjSubgroup g (conjSubgroup (y⁻¹ * k₁) (conjSubgroup g⁻¹ Z)) := by
-          rw [conj_mul', conj_mul']
+          rw [Stroth80.endgC_conj_mul, Stroth80.endgC_conj_mul]
       _ = conjSubgroup g A' := by rw [← hA', hfix]
-      _ = Z := by rw [hA', conj_conj_inv]
+      _ = Z := by rw [hA', Tim77.sec414_conj_inv_conj]
   refine ⟨g * (y⁻¹ * k₁) * g⁻¹, hm₀, ?_⟩
   have hyz : y⁻¹ * (g⁻¹ * a' * g) * y = g⁻¹ * a' * g := by
     have := Z_central H hz' hyQ

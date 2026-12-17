@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.Uniqueness.Bender.SuzukiOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,10 +26,10 @@ theorem BenderType.suzuki_normal_two_complement
   classical
   have he : e = 1 := h.e_eq_one_of_two
   subst he
-  have hU2 : IsPGroup 2 U := isPGroup_two_of_sq_eq_one hUsq
+  have hU2 : IsPGroup 2 U := isPGroup_of_mul_self hUsq
   obtain ⟨Q, hUQ⟩ := hU2.exists_le_sylow
   obtain ⟨t, hc⟩ := h.exists_benderCore Q
-  have hJN : J ≤ normalizer (U : Set K) := le_normalizer_of_forall_conj_mem hUn
+  have hJN : J ≤ normalizer (U : Set K) := le_normalizer_of_forall_conj hUn
   have hJQ : J ≤ borel (Q : Subgroup K) :=
     hJN.trans (IsStronglyEmbedded.normalizer_le hc.strong (hUQ.trans (le_borel _)) hU2 hU1)
   have hYM : Y ≤ borel (Q : Subgroup K) := hYJ.trans hJQ
@@ -111,7 +114,7 @@ theorem BenderType.suzuki_normal_two_complement
       have hy₁Q : y₁ ∈ (Q : Subgroup K) := by
         have := Q.mul_mem (Q.inv_mem (hUQ hu)) hjQ
         simpa using this
-      have hy₁1 : y₁ = 1 := eq_one_of_isPGroup_two_of_odd Q.isPGroup hY hy₁Q hy₁
+      have hy₁1 : y₁ = 1 := eq_one_of_mem_of_mem_odd Q.isPGroup hY hy₁Q hy₁
       rw [hy₁1, mul_one]
       exact hu
     · intro u hu

@@ -19,7 +19,7 @@ variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {X : Subgroup G
 
 theorem commutator_mul_central {a b c d : G} (hc : c ∈ Subgroup.center G)
     (hd : d ∈ Subgroup.center G) : ⁅a * c, b * d⁆ = ⁅a, b⁆ :=
-  CFSG.ClassicalInvolution.Asc77.AscE186.commutator_mul_central hc hd
+  sd_commutator_mul_central hc hd
 
 theorem eq_of_map_cent (hΩ : HypOmegaGen Ω)
     (hq8 : ∀ L ∈ Ω, ∃ P : Subgroup G, IsSylow2In P L ∧ Nonempty (↥P ≃* QuaternionGroup 2))
@@ -85,7 +85,7 @@ theorem eq_of_map_cent (hΩ : HypOmegaGen Ω)
       exact Subgroup.commutator_mem_commutator hj₁ hr₂K
     rw [← hzz, ← hcomm₀, h1]
     exact (hcommKJ h2).1
-  have hz1 := eq_one_of_isPGroup_of_mem_odd (odd_natCard_oddCoreOf K) hzO
+  have hz1 := eq_one_of_isPGroup_of_mem_odd (Asc77.oddCoreOf_odd_natCard K) hzO
     (isPGroup_zpowers_of_involution hz.ne_one hz.sq)
   exact hz.ne_one hz1
 

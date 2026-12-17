@@ -32,7 +32,7 @@ theorem e6QTwoSixConjOnQuot_mk
     (g l : ↥L) :
     e6QTwoSixConjOnQuot θ g (θ (QuotientGroup.mk' (Subgroup.center L) l)) =
       θ (QuotientGroup.mk' (Subgroup.center L) (g * l * g⁻¹)) := by
-  rw [e6QTwoSixConjOnQuot, e6QTwoMulAutCongrApply, e6QTwoQuotCenterAutHom_mk,
+  rw [e6QTwoSixConjOnQuot, CFSG.mulAut_congr_apply_apply, e6QTwoQuotCenterAutHom_mk,
     MulAut.conj_apply]
 
 noncomputable def e6QTwoSixPermPre (hK : Nat.card K = 4) {Q : GL (Fin 6) K}
@@ -113,45 +113,6 @@ theorem e6QTwoSixFrameAction_eq_one_iff (θ : L ⧸ Subgroup.center L ≃*
 variable {G : Type} [Group G] [Finite G] {K : Type} [Field K] [Finite K]
 variable {Bs L : Subgroup G} {x : G}
 
-omit [Finite G] in
-theorem e6QTwoSixNormalizesCenter
-    {Bs L : Subgroup G}
-    (hNL : Bs ≤ Subgroup.normalizer (L : Set G)) :
-    Bs ≤ Subgroup.normalizer ((L ⊓ Subgroup.centralizer (L : Set G)) : Set G) := by
-  have hC : Bs ≤ Subgroup.normalizer (Subgroup.centralizer (L : Set G) : Set G) :=
-    hNL.trans (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup L)
-  exact (le_inf hNL hC).trans
-    (Subgroup.inf_normalizer_le_normalizer_inf (H := L)
-      (K := Subgroup.centralizer (L : Set G)))
-
-private theorem e6QTwoSix_index_eq
-    (hBZ : Bs ≤ Subgroup.normalizer
-    ((L ⊓ Subgroup.centralizer (L : Set G)) : Set G)) :
-    (Bs.subgroupOf (Bs ⊔ (L ⊓ Subgroup.centralizer (L : Set G)))).index =
-      ((Bs ⊓ (L ⊓ Subgroup.centralizer (L : Set G))).subgroupOf
-        (L ⊓ Subgroup.centralizer (L : Set G))).index := by
-  set Z : Subgroup G := L ⊓ Subgroup.centralizer (L : Set G)
-  have hsup : Nat.card ↥(Bs ⊔ Z) * Nat.card ↥(Bs ⊓ Z) = Nat.card ↥Bs * Nat.card ↥Z :=
-    CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin.card_sup_mul_card_inf hBZ
-  have h1 : (Bs.subgroupOf (Bs ⊔ Z)).index * Nat.card ↥Bs = Nat.card ↥(Bs ⊔ Z) := by
-    have h := Subgroup.relIndex_mul_card (H := Bs) (K := Bs ⊔ Z)
-    rwa [inf_eq_left.mpr le_sup_left] at h
-  have h2 : ((Bs ⊓ Z).subgroupOf Z).index * Nat.card ↥(Bs ⊓ Z) = Nat.card ↥Z := by
-    have h := Subgroup.relIndex_mul_card (H := Bs ⊓ Z) (K := Z)
-    rw [show (Bs ⊓ Z) ⊓ Z = Bs ⊓ Z from by rw [inf_assoc, inf_idem]] at h
-    exact h
-  have hpos : 0 < Nat.card ↥(Bs ⊓ Z) := Nat.card_pos
-  have hpos2 : 0 < Nat.card ↥Bs := Nat.card_pos
-  have step : (Bs.subgroupOf (Bs ⊔ Z)).index * Nat.card ↥Bs =
-      ((Bs ⊓ Z).subgroupOf Z).index * Nat.card ↥Bs := by
-    refine Nat.eq_of_mul_eq_mul_right hpos ?_
-    calc (Bs.subgroupOf (Bs ⊔ Z)).index * Nat.card ↥Bs * Nat.card ↥(Bs ⊓ Z)
-        = Nat.card ↥(Bs ⊔ Z) * Nat.card ↥(Bs ⊓ Z) := by rw [h1]
-      _ = Nat.card ↥Bs * Nat.card ↥Z := hsup
-      _ = Nat.card ↥Bs * (((Bs ⊓ Z).subgroupOf Z).index * Nat.card ↥(Bs ⊓ Z)) := by rw [h2]
-      _ = ((Bs ⊓ Z).subgroupOf Z).index * Nat.card ↥Bs * Nat.card ↥(Bs ⊓ Z) := by ring
-  exact Nat.eq_of_mul_eq_mul_right hpos2 step
-
 private theorem e6QTwoSix_pow_three_mem
     (hK : Nat.card K = 4)
     (θ : L ⧸ Subgroup.center L ≃* LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ 1)))
@@ -174,7 +135,7 @@ theorem e6QTwoSixSylowIndex
     ¬ 3 ∣ (Bs.subgroupOf (Bs ⊔ (L ⊓ Subgroup.centralizer (L : Set G)))).index := by
   classical
   set Z : Subgroup G := L ⊓ Subgroup.centralizer (L : Set G)
-  rw [e6QTwoSix_index_eq (e6QTwoSixNormalizesCenter hNL)]
+  rw [e6QTwoN_index_eq (e6QTwoNNormalizesCenter hNL)]
   obtain ⟨P⟩ := Sylow.nonempty (p := 3) (G := ↥Z)
   have hPle : (P : Subgroup ↥Z) ≤ (Bs ⊓ Z).subgroupOf Z := by
     intro z hz

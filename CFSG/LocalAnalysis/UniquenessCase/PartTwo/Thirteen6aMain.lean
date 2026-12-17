@@ -29,7 +29,7 @@ private theorem s136a_compsP_exists_mem_calC {D : Data G} {p : ℕ} (hpp : p.Pri
   classical
   rw [← hF] at hJ
   obtain ⟨hcomp, _⟩ := s13_mem_compsP.mp hJ
-  obtain ⟨L, hL, rfl⟩ := s13_exists_calC_of_component D.M hcomp
+  obtain ⟨L, hL, rfl⟩ := UC22.uc22p21c_exists_calC_of_component D.M hcomp
   exact ⟨L, hL, rfl, s13_pRank_barImage hpp hp2 (s13_le_of_mem_calC hL)⟩
 
 private theorem s136a_false_of_three_of_card_three
@@ -53,7 +53,7 @@ private theorem s136a_hall_of_card_two
   classical
   intro J hJc
   by_contra hnot
-  obtain ⟨X, hX, rfl⟩ := s13_exists_calC_of_component D.M hJc
+  obtain ⟨X, hX, rfl⟩ := UC22.uc22p21c_exists_calC_of_component D.M hJc
   refine s136a_false_of_three_members c.thin c.s13 c.r82 c.r1 hL hK hX ?_ ?_ ?_
     (c.shape _ hL) (c.shape _ hK) (c.shape _ hX)
   · exact hne

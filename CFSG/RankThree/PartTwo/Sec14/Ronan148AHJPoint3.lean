@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148AHJPoint2
 public import CFSG.RankThree.PartTwo.Sec14.Item143DescProofOne
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepPoint
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,8 +20,8 @@ theorem dvd_card_of_le_sup148 {N L T : Subgroup G} (hNT : N ≤ Subgroup.normali
     (hLT : L ≤ Subgroup.normalizer (T : Set G)) (hN : N ⊔ T ≤ L ⊔ T) {m : ℕ}
     (hm : m * Nat.card ↥(N ⊓ T) ∣ Nat.card N) (hT : 0 < Nat.card T)
     (hNT0 : 0 < Nat.card ↥(N ⊓ T)) : m ∣ Nat.card L := by
-  have h1 := Sec6.card_sup_mul_card_inf hNT
-  have h2 := Sec6.card_sup_mul_card_inf hLT
+  have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hNT
+  have h2 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hLT
   have h3 : Nat.card ↥(N ⊔ T) ∣ Nat.card ↥(L ⊔ T) := Subgroup.card_dvd_of_le hN
   have h4 : m * Nat.card T ∣ Nat.card ↥(N ⊔ T) := by
     obtain ⟨k, hk⟩ := hm
@@ -94,7 +96,7 @@ theorem not_seven_dvd_card_inf_centralizer
     change π s * π ⟨d, hd⟩ = π ⟨d, hd⟩ * π s
     rw [← map_mul, ← map_mul, hsd]
   have hC := KFacts.KS14.j2_centralizer_isTripleCover h415 ⟨φ⟩ hz1 hzS
-  have hC1080 := HJRes2.card_of_isTripleCover_six hC
+  have hC1080 := Res7DescFix.card_eq_of_isTripleCover_a6 hC
   set M : Subgroup ↥Lb := (Subgroup.centralizer ({d} : Set G)).subgroupOf Lb with hM
   have hMcard : Nat.card M = Nat.card ↥(Lb ⊓ Subgroup.centralizer ({d} : Set G)) := by
     rw [hM, ← Subgroup.inf_subgroupOf_left]
@@ -151,7 +153,7 @@ theorem false_of_member_of_j2
   have hXN : Subgroup.centralizer ({a} : Set G) ≤ Subgroup.normalizer (X : Set G) :=
     hOne.le_normalizer hXa hLBX
   have hXT : X ≤ Subgroup.normalizer (T : Set G) := Sec6.le_normalizer_theta X
-  have hT3 : ¬ 3 ∣ Nat.card T := (Sec6.theta_solvable_and_not_dvd X).2
+  have hT3 : ¬ 3 ∣ Nat.card T := (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime X).2
   have hdLb : d ∈ Lb := by obtain ⟨-, -, -, -, hd, -⟩ := hc; exact hd
   have hdLB : d ∈ LB := by
     rw [hLB, Item148HJ.lB_eq_residual hS hB hc]
@@ -161,7 +163,7 @@ theorem false_of_member_of_j2
   have hNM : N ≤ Y ⊔ A := inf_le_left.trans le_sup_left
   have hNY : img148 A Y N ≤ img148 A Y Y := img148_mono inf_le_left
   have hYNn : img148 A Y Y ≤ Subgroup.normalizer (img148 A Y N : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) :=
-    img148_le_normalizer (Late.le_normalizer_inf Subgroup.le_normalizer (hYa.trans hXN))
+    img148_le_normalizer (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (hYa.trans hXN))
   have hYs : IsSimpleGroup ↥(img148 A Y Y) := by
     have : IsSimpleGroup CFSG.Blueprint.NativeSporadic.J2 := CFSG.Sporadic.J2.isSimpleGroup_J2
     exact MulEquiv.isSimpleGroup φ
@@ -185,7 +187,7 @@ theorem false_of_member_of_j2
   have hNTα : img148 A Y (N ⊓ T) = ⊥ := by
     have hle : img148 A Y (N ⊓ T) ≤ img148 A Y N := img148_mono inf_le_left
     have hNN : N ≤ Subgroup.normalizer ((N ⊓ T : Subgroup G) : Set G) :=
-      Late.le_normalizer_inf Subgroup.le_normalizer (inf_le_right.trans hXT)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (inf_le_right.trans hXT)
     have hn : ((img148 A Y (N ⊓ T)).subgroupOf (img148 A Y N)).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr (img148_le_normalizer hNN)
     have hNs : IsSimpleGroup ↥(img148 A Y N) := hNeq ▸ hYs
@@ -331,7 +333,7 @@ theorem step148HJCentPoint2_holds
     have hcop : Nat.Coprime 3
         (Nat.card (delta A (lB A) (Subgroup.centralizer ({a} : Set G)))) := by
       rw [hcase1]
-      exact Nat.Coprime.coprime_dvd_right (card_sup_dvd_of_le_normalizer148 _ _ hCa)
+      exact Nat.Coprime.coprime_dvd_right (card_sup_dvd_mul_of_le_normalizer _ _ hCa)
         (Nat.Coprime.mul_right (coprime_card_pPrimeCoreOf 3 _) (coprime_card_pPrimeCoreOf 3 _))
     have hcopX : Nat.Coprime 3 (Nat.card (img148 A Y (deltaZero A (lB A) Y))) :=
       Nat.Coprime.coprime_dvd_right
@@ -343,7 +345,7 @@ theorem step148HJCentPoint2_holds
   have hb'B : b' ∈ B :=
     (Subgroup.zpowers_le.mpr hbB) (hb'b ▸ Subgroup.mem_zpowers b' : b' ∈ Subgroup.zpowers b)
   have hCb : Subgroup.centralizer ({b'} : Set G) = Subgroup.centralizer ({b} : Set G) := by
-    rw [← centralizer_zpowers148, hb'b, centralizer_zpowers148]
+    rw [← centralizer_zpowers', hb'b, centralizer_zpowers']
   have hlA : lA A b' = lA A b := by
     have hθb : thetaComponentsAt 3 b' = thetaComponentsAt 3 b := by
       unfold thetaComponentsAt

@@ -5,6 +5,7 @@ public import CFSG.LieType.Chevalley.RankOneGaussian
 import CFSG.LinearAlgebra.SteinbergBQEvenSL2OddCyclic
 import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleOddCenterFourGroup
 import CFSG.LocalAnalysis.ComponentInitial.SolvableCoreComponents
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public noncomputable section
 
@@ -28,7 +29,7 @@ theorem trace_eq_zero_of_mul_self_eq_zero {K : Type*} [Field K] {N : Matrix (Fin
     have := congrArg (fun M => (↑u⁻¹ : Matrix (Fin 2) (Fin 2) K) * M) hNN
     simp [← Matrix.mul_assoc] at this
   refine ⟨?_, hdet⟩
-  have h := CFSG.LinearAlgebra.SteinbergBQ.mul_self_fin_two N
+  have h := mul_self_fin_two N
   rw [hNN, hdet, zero_smul, sub_zero] at h
   by_contra htr
   apply hN
@@ -85,7 +86,7 @@ theorem mul_self_eq_one_of_commute_involution {K : Type*} [Field K] [CharP K 2]
     have := congrArg (fun M => (b.trace)⁻¹ • M) hpol
     simpa [smul_smul, inv_mul_cancel₀ htr] using this.symm
   have hbb : b * b = 1 := by
-    rw [CFSG.LinearAlgebra.SteinbergBQ.mul_self_fin_two, htrb, hdetb, zero_smul, one_smul,
+    rw [mul_self_fin_two, htrb, hdetb, zero_smul, one_smul,
       zero_sub, neg_eq_iff_add_eq_zero, h11]
   exact Subtype.ext hbb
 
@@ -111,23 +112,6 @@ theorem orderOf_ne_two_mul_of_mulEquiv_SL2 {S : Type*} [Group S] {K : Type*} [Fi
   rw [← MulEquiv.orderOf_eq eS g]
   exact orderOf_ne_two_mul_of_charTwo hm (eS g)
 
-theorem uSL_zero_eq_one_of_SL2 {F : Type*} [Field F] : uSL (0 : F) = 1 := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;> simp [coe_uSL]
-
-theorem uSL_mul_uSL {F : Type*} [Field F] (a b : F) : uSL a * uSL b = uSL (a + b) := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_uSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two,
-      add_comm]
-
-theorem uSL_pow {F : Type*} [Field F] (a : F) (n : ℕ) : uSL a ^ n = uSL (n * a) := by
-  induction n with
-  | zero => rw [pow_zero, Nat.cast_zero, zero_mul, uSL_zero_eq_one_of_SL2]
-  | succ n ih =>
-    rw [pow_succ, ih, uSL_mul_uSL]
-    congr 1
-    push_cast
-    ring
-
 theorem uSL_one_ne_one_and_ne_neg_one {F : Type*} [Field F] :
     uSL (1 : F) ≠ 1 ∧ uSL (1 : F) ≠ -1 := by
   constructor
@@ -144,9 +128,9 @@ theorem two_dvd_card_of_mulEquiv_SL2 {S : Type*} [Group S] {K : Type*} [Field K]
     (eS : S ≃* SpecialLinearGroup (Fin 2) K) : 2 ∣ Nat.card S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hu2 : uSL (1 : K) ^ 2 = 1 := by
-    rw [uSL_pow]
+    rw [GLTheoremA.T263.DX.uSL_pow_nat]
     have : ((2 : ℕ) : K) * 1 = 0 := by rw [mul_one]; exact CharP.cast_eq_zero K 2
-    rw [this, uSL_zero_eq_one_of_SL2]
+    rw [this, LieType.Chevalley.uSL_zero_eq_one]
   have hord : orderOf (eS.symm (uSL 1)) = 2 := by
     rw [MulEquiv.orderOf_eq]
     exact orderOf_eq_prime hu2 uSL_one_ne_one_and_ne_neg_one.1
@@ -161,7 +145,7 @@ theorem orderOf_neg_one_mul_uSL_one {F G : Type*} [Field F] [Group G] {p : ℕ} 
     orderOf_eq_prime (by rw [← map_pow, neg_one_sq, map_one]) hneg
   have hp : orderOf (φ (uSL 1)) = p := by
     refine orderOf_eq_prime ?_ hu
-    rw [← map_pow, uSL_pow, mul_one, CharP.cast_eq_zero F p, uSL_zero_eq_one_of_SL2, map_one]
+    rw [← map_pow, GLTheoremA.T263.DX.uSL_pow_nat, mul_one, CharP.cast_eq_zero F p, LieType.Chevalley.uSL_zero_eq_one, map_one]
   have hcomm : Commute (φ (-1)) (φ (uSL 1)) := by
     change φ (-1) * φ (uSL 1) = φ (uSL 1) * φ (-1)
     rw [← map_mul, ← map_mul, neg_one_mul, mul_neg_one]
@@ -187,7 +171,7 @@ theorem isPComponent_two_of_normal_simple {N : Type*} [Group N] [Finite N] (S : 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := hSs
   refine CFSG.LocalAnalysis.ComponentInitial.isPComponent_of_isComponent_of_not_le 2
-    ⟨CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_of_isSimpleGroup hSnab, hSn.isSubnormal⟩
+    ⟨RankThreeTheoremC.zja_isQuasisimple_of_simple hSnab, hSn.isSubnormal⟩
     fun hle => ?_
   have hdvd : 2 ∣ Nat.card (CFSG.pPrimeCore 2 N) := h2.trans (Subgroup.card_dvd_of_le hle)
   exact absurd (Nat.Coprime.eq_one_of_dvd CFSG.pPrimeCore_coprime_card hdvd) (by norm_num)

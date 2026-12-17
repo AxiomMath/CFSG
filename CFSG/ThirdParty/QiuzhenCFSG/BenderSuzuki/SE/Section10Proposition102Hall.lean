@@ -43,11 +43,11 @@ public theorem proposition102_hall_primeSet_eq_of_prime_dvd_ambient_card
     have hqprod : q.val ∣ Nat.card (C.subgroupOf D) * (C.subgroupOf D).index := by
       simpa [Subgroup.card_mul_index] using hqD
     rcases q.property.dvd_mul.mp hqprod with hqCsub | hqidx
-    · simpa [subgroupPrimeSet, natCard_subgroupOf_eq C D hCD] using hqCsub
+    · simpa [subgroupPrimeSet, rankThree_card_subgroupOf_eq C D hCD] using hqCsub
     · exact (hHall.p_in_pi_of_p_dvd_index q hqidx hqpi).elim
   · intro hqC
     apply hHall.p_in_pi_of_p_dvd_card q
-    simpa [subgroupPrimeSet, natCard_subgroupOf_eq C D hCD] using hqC
+    simpa [subgroupPrimeSet, rankThree_card_subgroupOf_eq C D hCD] using hqC
 
 /-- Convert a normal complement in `D` to the corresponding complement of
 subgroups of `D`. -/
@@ -104,7 +104,7 @@ public theorem proposition102_prime_dvd_kernel_of_mem_support
   have hqEcard : q.val ∣ Nat.card (E.subgroupOf D) := by
     have hqEcard' : q.val ∣ Nat.card E :=
       hqHcard.trans (Subgroup.card_dvd_of_le hHE)
-    simpa [natCard_subgroupOf_eq E D hED] using hqEcard'
+    simpa [rankThree_card_subgroupOf_eq E D hED] using hqEcard'
   have hqPiComp : q ∈ piᶜ :=
     hHall.p_in_pi_of_p_dvd_card q hqEcard
   have hqD : q.val ∣ Nat.card D :=
@@ -221,7 +221,7 @@ public theorem proposition102_part_b_hall_D
     proposition102_normalComplement_subtype_isComplement hcompE
   have hEHallPi : IsHallSubgroup (lemma106Pi d)ᶜ
       (E.subgroupOf D) :=
-    Section14.section14_complement_isHall_compl_of_isHall
+    section15_isHall_compl_of_isHall_complement
       hCsubHall0 hEsubComplement.symm
   have hEHall : IsHallSubgroup (subgroupPrimeSet C)ᶜ
       (E.subgroupOf D) := by
@@ -278,7 +278,7 @@ public theorem proposition102_part_b_hall_D
     refine isHallSubgroup_of (G := D)
       (π := subgroupPrimeSet H) (H := H.subgroupOf D) ?_ ?_
     · intro q hq
-      simpa [subgroupPrimeSet, natCard_subgroupOf_eq H D hHD] using hq
+      simpa [subgroupPrimeSet, rankThree_card_subgroupOf_eq H D hHD] using hq
     · intro q hqSupport hqIndex
       have hqHcard : q.val ∣ Nat.card H := by
         simpa [subgroupPrimeSet] using hqSupport
@@ -286,7 +286,7 @@ public theorem proposition102_part_b_hall_D
         have hqEcard' : q.val ∣ Nat.card E :=
           hqHcard.trans (Subgroup.card_dvd_of_le
             (Subgroup.map_subtype_le (derivedSubgroup E)))
-        simpa [natCard_subgroupOf_eq E D hED] using hqEcard'
+        simpa [rankThree_card_subgroupOf_eq E D hED] using hqEcard'
       have hqEpiComp : q ∈ (subgroupPrimeSet C)ᶜ :=
         hEHall.p_in_pi_of_p_dvd_card q hqEcard
       have hqNotEIndex : ¬ q.val ∣ (E.subgroupOf D).index := by

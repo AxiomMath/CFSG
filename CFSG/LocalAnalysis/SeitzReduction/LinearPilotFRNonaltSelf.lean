@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFRNonaltCore
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFRNonaltRC
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 

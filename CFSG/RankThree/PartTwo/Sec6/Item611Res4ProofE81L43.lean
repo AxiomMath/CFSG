@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res4ProofE81Tools
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RemL43
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -363,7 +364,7 @@ theorem e81InvAt_PSL43 : E81InvAt PSL43 := by
       fin_cases i <;> simp [rMat]
   have hA : ∀ B : Subgroup PSL43, B ≤ projUnitriangular 4 (ZMod 3) → IsMulCommutative B →
       81 ≤ Nat.card B → B = rGrp.map piL := fun B hBU hBc h81 => eq_map_rGrp_of_le hBU hBc h81
-  have hDe : CFSG.Assembly.IsElemAbelian 3 (rGrp.map piL) := isElemAbelian_map _ isElemAbelian_rGrp
+  have hDe : CFSG.Assembly.IsElemAbelian 3 (rGrp.map piL) := StandardType.ExcFrames.isElemAbelian_map_frame _ isElemAbelian_rGrp
   have hD81 : 81 ≤ Nat.card (rGrp.map piL) := by rw [card_map_piL_of_le hR, card_rGrp]
   have htN : piL tSL ∈ Subgroup.normalizer ((rGrp.map piL : Subgroup PSL43) : Set PSL43) :=
     Subgroup.le_normalizer_map piL ⟨tSL, tSL_mem_normalizer, rfl⟩

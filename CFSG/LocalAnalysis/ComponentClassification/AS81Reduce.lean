@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step13Basic
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Setup
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoL3FourReduce
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -38,7 +40,7 @@ theorem oddCoreFreeConclusion_of_sup_ne_top {A : Subgroup G}
     infer_instance
   have heven : Even (Nat.card (centralizer (A : Set G) ⊓ (rankTwoX A ⊔ R) : Subgroup G)) := by
     have hR1 : R ≠ ⊥ :=
-      AS76b.isSylowOf_ne_bot_of_even hR (AS76b.tightlyEmbedded_centralizer hstd).1
+      AS76b.isSylowOf_ne_bot_of_even hR (standardComponentIsStandard.tightlyEmbedded_centralizer hstd).1
     have h2R : 2 ∣ Nat.card R := by
       rcases hR.isPGroup.card_eq_or_dvd with h | h
       · exact absurd (Subgroup.card_eq_one.mp h) hR1
@@ -61,13 +63,13 @@ theorem oddCoreFreeConclusion_of_sup_ne_top {A : Subgroup G}
       infer_instance
   have hrank₁ : 2 ≤ Open.pRank 2 (centralizer ((A.subgroupOf (rankTwoX A ⊔ R) :
       Subgroup ↥(rankTwoX A ⊔ R)) : Set ↥(rankTwoX A ⊔ R))) := by
-    obtain ⟨U, hUK, hU, hU4⟩ := RankTwoSporadic.exists_four_le_of_two_le_pRank hB.hyp.rank
+    obtain ⟨U, hUK, hU, hU4⟩ := Asc75.exists_card_four hB.hyp.rank
     obtain ⟨c, -, hcU⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hR
-      (isPGroup_two_of_isElemAbelian hU) hUK
+      (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hU) hUK
     have hEG₁ : rightConjugate U c ≤ rankTwoX A ⊔ R := hcU.trans hRG₁
     refine CFSG.SectionRank.le_pRank one_lt_two
       (E := (rightConjugate U c).subgroupOf (rankTwoX A ⊔ R)) ?_
-      (isElemAbelian_subgroupOf (AS76b.isElemAbelian_rightConjugate hU c) _) ?_
+      (LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.r1fo_isElemAbelian_subgroupOf (AS76b.isElemAbelian_rightConjugate hU c) _) ?_
     · intro x hx
       rw [mem_centralizer_iff]
       intro y hy
@@ -79,7 +81,7 @@ theorem oddCoreFreeConclusion_of_sup_ne_top {A : Subgroup G}
     ⟨hstd₁, hnn, hrank₁⟩
   let eA : ↥(A.subgroupOf (rankTwoX A ⊔ R)) ≃* ↥A := subgroupOfEquivOfLe hAG₁
   have hL₁ : TypeL34 (rankTwoQuot (A.subgroupOf (rankTwoX A ⊔ R))) :=
-    statedClassicalModel_of_mulEquiv
+    QuasithinUnique.Unc25Small.statedClassicalModel_psl_of_mulEquiv
       (QuotientGroup.congr (center _) (center _) eA (Subgroup.map_center_eq eA)) hL
   have h1 := hbelow _ _ hcard hH₁ hL₁
   have hle : (rankTwoX (A.subgroupOf (rankTwoX A ⊔ R))).map (rankTwoX A ⊔ R).subtype ≤

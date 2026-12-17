@@ -13,8 +13,6 @@ namespace CFSG.GroupTheory.PermSylowTwo
 
 open Equiv Equiv.Perm CFSG.ABGLocalTools
 
-private instance fact_prime_two_g45j : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-
 private theorem exists_fixedPoint_g45j {α : Type*} [Fintype α] [DecidableEq α]
     (hodd : Odd (Nat.card α)) {P : Subgroup (Perm α)} (hP : IsPGroup 2 P) :
     ∃ f, ∀ p ∈ P, p f = f := by

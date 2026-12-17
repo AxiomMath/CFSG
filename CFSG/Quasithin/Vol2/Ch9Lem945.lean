@@ -34,7 +34,7 @@ theorem hyp_le_centralizer (h36 : A36ForSQTK) (h312 : A312ForSQTK)
   have hK4 : Fintype.card K = 4 := by rw [hc.card, h2]; norm_num
   have hVg2 : IsPGroup 2 ↥(conjSubgroup (fsuV T I) g) := isPGroup_conjSubgroup S.isPGroup_fsuV g
   have hVgcard : Nat.card ↥(conjSubgroup (fsuV T I) g) = 256 := by
-    rw [card_conjSubgroup, hc.card_fsuV h2]
+    rw [S153E.card_conjSubgroup153, hc.card_fsuV h2]
   have hAcard : Nat.card A = 128 := by
     have h := card_eq_two_pow_mul hVg2 hAg
     rw [hVgcard, hm] at h
@@ -58,7 +58,7 @@ theorem hyp_le_centralizer (h36 : A36ForSQTK) (h312 : A312ForSQTK)
       nlinarith
     have hVN : fsuV T I ≤ Subgroup.normalizer (conjSubgroup (fsuV T I) g : Set G) := by
       have hVC : fsuV T I ≤ fsuV T I ⊓ Subgroup.centralizer (B : Set G) :=
-        le_inf le_rfl (le_centralizer_iff_comm.mp inf_le_right)
+        le_inf le_rfl (Subgroup.le_centralizer_iff.mp inf_le_right)
       refine hVC.trans ?_
       by_contra hle
       have h3 := e3_4_one (le_inf hBV (inf_le_left.trans (hAT.trans S.T_le_normalizer_V))) hle
@@ -67,7 +67,7 @@ theorem hyp_le_centralizer (h36 : A36ForSQTK) (h312 : A312ForSQTK)
       omega
     have hT322 := hypE322_of_fsu S.hyp.fsu S.hV S.hN
     have hVC := (e3_25_centralizer_iff_normalizer S.hV hT322 hw g).mpr hVN
-    exact hAC (hAg.trans (le_centralizer_iff_comm.mp hVC))
+    exact hAC (hAg.trans (Subgroup.le_centralizer_iff.mp hVC))
   have hAV1 := hc.le_centralizer_V1 hr h3108 h2 hAg hAT hAcard.ge
   obtain ⟨t, ht, P, hP, htP⟩ := hc.exists_swap hr h3108 h2 hAg hAT hAcard.ge hAC
   obtain ⟨Yv, hYv, hcardY⟩ := hc.card_le_of_swap hAT hAV1 hsq hcomm ht hP htP

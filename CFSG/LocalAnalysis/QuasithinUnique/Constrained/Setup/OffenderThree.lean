@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.OffenderChar
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.OffenderModule
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,7 +16,7 @@ variable {k : Type*} [Field k] {V : Type*} [AddCommGroup V] [Module k V]
 @[expose] def dispOf (g : V ≃ₗ[k] V) : Submodule k V := LinearMap.range ((g : V →ₗ[k] V) - 1)
 
 theorem mem_dispOf {g : V ≃ₗ[k] V} {v : V} : v ∈ dispOf g ↔ ∃ u, g u - u = v := by
-  simp [dispOf, LinearMap.mem_range]
+  simp [dispOf]
 
 theorem sub_mem_dispOf (g : V ≃ₗ[k] V) (u : V) : g u - u ∈ dispOf g := mem_dispOf.2 ⟨u, rfl⟩
 
@@ -51,7 +53,7 @@ theorem fixed_of_disp_of_pow_three [CharP k 2] {a : V ≃ₗ[k] V} (ha3 : a ^ 3 
   rw [map_sub] at h1
   have h2 : a (a u) = -u := by
     have : a (a u) = (a u - u) + a u := sub_eq_iff_eq_add.1 h1
-    rw [this, sub_add_eq_add_sub, char_two_add_self k, zero_sub]
+    rw [this, sub_add_eq_add_sub, add_self_eq_zero_mod k, zero_sub]
   have h4 : u = - a u := by
     have := h3 u
     rw [h2, map_neg] at this
@@ -59,7 +61,7 @@ theorem fixed_of_disp_of_pow_three [CharP k 2] {a : V ≃ₗ[k] V} (ha3 : a ^ 3 
   have h5 : a u = -u := by
     have := congrArg Neg.neg h4
     simpa using this.symm
-  rw [h5, ← neg_add', char_two_add_self k, neg_zero]
+  rw [h5, ← neg_add', add_self_eq_zero_mod k, neg_zero]
 
 theorem irreducible_of_rank_two [CharP k 2] (hk : Nat.card k = 2) [Module.Finite k V]
     {a : V ≃ₗ[k] V} (ha3 : a ^ 3 = 1) (hr : finrank k (dispOf a) = 2)
@@ -90,20 +92,6 @@ theorem isPGroup_of_le {G : Type*} [Group G] {p : ℕ} {B A : Subgroup G} (hB : 
   obtain ⟨n, hn⟩ := hB ⟨g.1, hAB g.2⟩
   exact ⟨n, Subtype.ext (by simpa using congrArg Subtype.val hn)⟩
 
-theorem eq_one_of_sq_of_isPGroup_three {G : Type*} [Group G] {B : Subgroup G} (hB : IsPGroup 3 B)
-    {g : G} (hg : g ∈ B) (h2 : g * g = 1) : g = 1 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_orderOf.1 hB ⟨g, hg⟩
-  have hn' : orderOf g = 3 ^ n := (Subgroup.orderOf_coe (⟨g, hg⟩ : B)).trans hn
-  have hdvd : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h2)
-  rw [hn'] at hdvd
-  rcases n with _ | n
-  · rw [pow_zero] at hn'
-    exact orderOf_eq_one_iff.1 hn'
-  · exfalso
-    have h3 : 3 ∣ 2 := (dvd_pow_self 3 (Nat.succ_ne_zero n)).trans hdvd
-    omega
-
 theorem natCard_le_of_dvd {G : Type*} [Group G] [Finite G] (hG : IsPGroup 3 G) {N m : ℕ}
     (hdvd : Nat.card G ∣ N) (hN : ¬ 3 ^ (m + 1) ∣ N) : Nat.card G ≤ 3 ^ m := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -115,27 +103,6 @@ theorem natCard_le_of_dvd {G : Type*} [Group G] [Finite G] (hG : IsPGroup 3 G) {
     exact hlt (Nat.pow_le_pow_right (by norm_num) (by omega))
   exact hN ((pow_dvd_pow 3 hmj).trans hdvd)
 
-theorem comm_of_isPGroup_three_card_le {G : Type*} [Group G] [Finite G] (hG : IsPGroup 3 G)
-    (h9 : Nat.card G ≤ 9) : ∀ a b : G, a * b = b * a := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨m, hm⟩ := hG.exists_card_eq
-  have hm2 : m ≤ 2 := by
-    by_contra h
-    have h27 : 27 ≤ 3 ^ m := by
-      calc 27 = 3 ^ 3 := by norm_num
-        _ ≤ 3 ^ m := Nat.pow_le_pow_right (by norm_num) (by omega)
-    omega
-  interval_cases m
-  · have h1 : Nat.card G = 1 := by simpa using hm
-    obtain ⟨hs, -⟩ := Nat.card_eq_one_iff_unique.1 h1
-    intro a b
-    exact Subsingleton.elim _ _
-  · have : IsCyclic G := isCyclic_of_prime_card (p := 3) (by simpa using hm)
-    intro a b
-    exact (inferInstance : IsMulCommutative G).is_comm.comm a b
-  · exact (IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3)
-      (by simpa using hm)).is_comm.comm
-
 theorem mul_self_eq_one_of_trivMod [CharP k 2] {W : Submodule k V} {g : V ≃ₗ[k] V}
     (hg : g ∈ trivMod W) (hfix : ∀ w ∈ W, g w = w) : g * g = 1 := by
   ext v
@@ -143,12 +110,12 @@ theorem mul_self_eq_one_of_trivMod [CharP k 2] {W : Submodule k V} {g : V ≃ₗ
   rw [map_sub] at h2
   have h3 : g (g v) = (g v - v) + g v := sub_eq_iff_eq_add.1 h2
   show g (g v) = v
-  rw [h3, sub_add_eq_add_sub, char_two_add_self k, zero_sub, neg_eq_self_of_char_two_module k]
+  rw [h3, sub_add_eq_add_sub, add_self_eq_zero_mod k, zero_sub, neg_eq_self_mod k]
 
 theorem eq_one_of_trivMod_of_pGroup [CharP k 2] {B : Subgroup (V ≃ₗ[k] V)} (hB : IsPGroup 3 B)
     {W : Submodule k V} (hBW : B ≤ trivMod W) {g : V ≃ₗ[k] V} (hg : g ∈ B)
     (hfix : ∀ w ∈ W, g w = w) : g = 1 :=
-  eq_one_of_sq_of_isPGroup_three hB hg (mul_self_eq_one_of_trivMod (hBW hg) hfix)
+  eq_one_of_isPGroup_three hB hg (mul_self_eq_one_of_trivMod (hBW hg) hfix)
 
 theorem card_dvd_of_trivMod [CharP k 2] {A : Subgroup (V ≃ₗ[k] V)} (hA : IsPGroup 3 A)
     {W : Submodule k V} (hAW : A ≤ trivMod W) : Nat.card A ∣ Nat.card (W ≃ₗ[k] W) := by
@@ -209,7 +176,7 @@ theorem binary_three_group_rank_two_elements_commute [Module.Finite k V] (hk : N
     rcases (by omega : finrank k W = 2 ∨ finrank k W = 3 ∨ finrank k W = 4) with h | h | h <;>
       rw [natCard_linearEquiv_eq h, hk] <;> norm_num [Fin.prod_univ_succ]
   have h9 : Nat.card A ≤ 3 ^ 2 := natCard_le_of_dvd hA3 hdvd (by simpa using hN)
-  have hcomm := comm_of_isPGroup_three_card_le hA3 (by simpa using h9)
+  have hcomm := commute_of_card_le_nine hA3 (by simpa using h9)
   exact congrArg Subtype.val (hcomm ⟨a, haA⟩ ⟨b, hbA⟩)
 
 theorem binary_three_group_rank_two_generated_isElementaryAbelian [Module.Finite k V]

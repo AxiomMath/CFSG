@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.OriginalCoordinates
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -35,7 +36,7 @@ theorem mem_vFour_iff_sq (g : Wreath 4) :
   change element 4 a b e ∈ Original.V 4 ↔
     element 4 a b e ^ 2 = 1 ∨ element 4 a b e ^ 2 = element 4 2 2 0
   rw [mem_vFour_iff_coord]
-  rcases swap_exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · exact (sq_base_iff a b).symm
   · exact (sq_swap_iff a b).symm
 

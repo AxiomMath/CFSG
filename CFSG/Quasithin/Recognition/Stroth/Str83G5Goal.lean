@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83G5Defs
 public import CFSG.Quasithin.Recognition.Stroth.Str83SevenPath
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -17,7 +18,7 @@ theorem inf_map_conj_eq_win (Q₁ Q₂ : Subgroup G) (x₁ x₂ : G) :
         (Q₁ ⊓ Q₂).map (MulAut.conj ((x₂ * x₁) ^ 3)).toMonoidHom =
       win Q₁ Q₂ x₁ x₂ 0 7 := by
   ext y
-  simp only [mem_inf, mem_win_iff, mem_qv_iff, mem_map_conj_iff, trackElt, trackPar]
+  simp only [mem_inf, mem_win_iff, mem_qv_iff, mem_map_conj_iff', trackElt, trackPar]
   constructor
   · rintro ⟨⟨⟨⟨h0, h1⟩, h2, h3⟩, h4, h5⟩, h6, h7⟩ i hi0 hi7
     interval_cases i
@@ -57,9 +58,9 @@ theorem str83SevenPath_of_conf (hA : Str83G5AbstractGoal) (hC : Str83G5ConcreteG
   refine ⟨c.x₁, hP₁ ▸ c.track.x₁_mem, fun h => c.track.x₁_not_mem ?_, c.x₂,
     hP₂ ▸ c.track.x₂_mem, fun h => c.track.x₂_not_mem ?_, ?_⟩
   · rw [hP₂]
-    exact mem_sup_right h
+    exact Subgroup.mem_sup_right h
   · rw [hP₁]
-    exact mem_sup_right h
+    exact Subgroup.mem_sup_right h
   · rw [← hQ₁, ← hQ₂, inf_map_conj_eq_win]
     exact hA G (2 * a + 1) c
 

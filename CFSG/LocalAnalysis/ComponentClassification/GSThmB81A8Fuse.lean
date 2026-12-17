@@ -2,8 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81A8Cop
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81S8
-public import Certificates.Certificate2007
-public import Certificates.Certificate2013
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -30,7 +32,7 @@ theorem conj_c_mem_normalizer (d : H₁.Data) {u : H}
       _ = c * (h.a * d.sigma) * c⁻¹ * (c * u * c⁻¹) := by group
   have hB : c * u * c⁻¹ ∈ normalizer (h.B : Set H) := by
     rw [d.B_eq]
-    refine Eight.le_normalizer_of_commute₂ (A := zpowers d.b) (B := zpowers (c * u * c⁻¹))
+    refine le_normalizer_of_elementwise_commute (A := zpowers d.b) (A' := zpowers (c * u * c⁻¹))
       (fun x hx y hy => ?_) (mem_zpowers _)
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hx
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hy
@@ -79,13 +81,13 @@ theorem card_le_two_of_psiC {X : Subgroup H} (hX : IsPGroup 2 X)
   have hle : conjugate X (h.x * d.g)⁻¹ ≤ coreActionKernel h.V := by
     rw [H₁.kloc.V_eq_K]
     intro w hw
-    rw [mem_conjugate_iff, inv_inv] at hw
+    rw [SolAltLit.mem_conjugate_iff_conj, inv_inv] at hw
     have h1 := (psiC_eq_one_iff (M := M) (hXC hw)).mp (hX1 _ hw)
     rwa [show h.x * d.g * ((h.x * d.g)⁻¹ * w * (h.x * d.g)) * (h.x * d.g)⁻¹ = w by group]
       at h1
   have h2 := card_le_of_sylow_subgroupOf ⟨R, hR⟩ hle (hX.map _)
   have hB2 : Nat.card h.B = 2 := by rw [d.B_eq, Nat.card_zpowers, d.b_ord]
-  rw [Eight.card_conjugate_eq] at h2
+  rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc] at h2
   exact h2.trans hB2.le
 
 theorem mem_C_of_comm {w : H} (ha : w * h.a = h.a * w) (hσ : w * d.sigma = d.sigma * w) :
@@ -155,7 +157,7 @@ theorem fused_of_psiC (I : In81) (F : d.Facts) (hP : M.P = QA8.originalSubgroup)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set c := h.x * d.g with hc
   obtain ⟨k, hk, hkπ⟩ := exists_K_of_mem_A8 hP hA hπ
-  have hkb : k * d.b = d.b * k := d.comm_b_of_mem_M3 (mem_sup_left hk)
+  have hkb : k * d.b = d.b * k := d.comm_b_of_mem_M3 (Subgroup.mem_sup_left hk)
   have hτb : d.tau * d.b = d.b * d.tau := d.tau_comm_b
   set u' := k * d.tau * k⁻¹ with hu'
   have hu'K : u' ∈ h.K := mul_mem (mul_mem hk d.tau_K) (inv_mem hk)
@@ -199,7 +201,7 @@ theorem fused_of_psiC (I : In81) (F : d.Facts) (hP : M.P = QA8.originalSubgroup)
       _ = c * ((h.a * d.sigma) * u) * c⁻¹ := by rw [h1]
       _ = c * (h.a * d.sigma) * c⁻¹ * (c * u * c⁻¹) := by group)
   have hu'N : u' ∈ normalizer (N : Set H) := by
-    refine Eight.mem_normalizer_of_conj_mem fun w hw => mem_inf.mpr ⟨?_, ?_⟩
+    refine StandardType.mem_normalizer_of_forall_conj_mem fun w hw => mem_inf.mpr ⟨?_, ?_⟩
     · exact mul_mem (mul_mem (inv_mem hu'C) hw.1) hu'C
     · have := conj_mem_coreActionKernel (inv_mem (le_normalizer hu'K)) hw.2
       rwa [inv_inv] at this

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Classical.Bridge
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Rows
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -13,7 +15,7 @@ theorem exists_row1_elements {F : Type} [Field F] {ω : F} (hω : ω ^ 2 + ω + 
     ∃ z₀ t₀ : GL (Fin 4) F,
       (z₀ : Matrix (Fin 4) (Fin 4) F) = Matrix.diagonal ![ω, ω, ω, 1] ∧
       (t₀ : Matrix (Fin 4) (Fin 4) F) = Matrix.diagonal ![ω, ω ^ 2, 1, 1] := by
-  have h0 := ne_zero_of_omega hω
+  have h0 := root_ne_zero hω
   obtain ⟨z₀, hz⟩ := exists_gl_diagonal ![ω, ω, ω, 1] (by intro i; fin_cases i <;> simp [h0])
   obtain ⟨t₀, ht⟩ := exists_gl_diagonal ![ω, ω ^ 2, 1, 1] (by intro i; fin_cases i <;> simp [h0])
   exact ⟨z₀, t₀, hz, ht⟩
@@ -24,7 +26,7 @@ theorem exists_row2_elements {F : Type} [Field F] {ω : F} (hω : ω ^ 2 + ω + 
         Matrix.diagonal (Sum.elim ![ω, ω, ω] ![ω ^ 2, ω ^ 2, ω ^ 2]) ∧
       (t₀ : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) F) =
         Matrix.diagonal (Sum.elim ![ω, ω ^ 2, 1] ![ω ^ 2, ω, 1]) := by
-  have h0 := ne_zero_of_omega hω
+  have h0 := root_ne_zero hω
   obtain ⟨z₀, hz⟩ := exists_gl_diagonal (Sum.elim ![ω, ω, ω] ![ω ^ 2, ω ^ 2, ω ^ 2])
     (by rintro (i | i) <;> fin_cases i <;> simp [h0])
   obtain ⟨t₀, ht⟩ := exists_gl_diagonal (Sum.elim ![ω, ω ^ 2, 1] ![ω ^ 2, ω, 1])
@@ -37,7 +39,7 @@ theorem exists_row3_elements {F : Type} [Field F] {ω : F} (hω : ω ^ 2 + ω + 
         Matrix.diagonal (Sum.elim ![ω, ω, ω] (Sum.elim ![ω ^ 2, ω ^ 2, ω ^ 2] ![1, 1])) ∧
       (t₀ : Matrix _ _ F) =
         Matrix.diagonal (Sum.elim ![ω, ω ^ 2, 1] (Sum.elim ![ω ^ 2, ω, 1] ![1, 1])) := by
-  have h0 := ne_zero_of_omega hω
+  have h0 := root_ne_zero hω
   obtain ⟨z₀, hz⟩ := exists_gl_diagonal
     (Sum.elim ![ω, ω, ω] (Sum.elim ![ω ^ 2, ω ^ 2, ω ^ 2] ![1, 1]))
     (by rintro (i | i | i) <;> fin_cases i <;> simp [h0])
@@ -45,11 +47,6 @@ theorem exists_row3_elements {F : Type} [Field F] {ω : F} (hω : ω ^ 2 + ω + 
     (Sum.elim ![ω, ω ^ 2, 1] (Sum.elim ![ω ^ 2, ω, 1] ![1, 1]))
     (by rintro (i | i | i) <;> fin_cases i <;> simp [h0])
   exact ⟨z₀, t₀, hz, ht⟩
-
-private theorem k328xl_exists_of_mul_eq_one {n : Type} [Fintype n] [DecidableEq n] {F : Type}
-    [Field F] (A B : Matrix n n F) (h : A * B = 1) :
-    ∃ z : GL n F, (z : Matrix n n F) = A :=
-  ⟨⟨A, B, h, mul_eq_one_comm.1 h⟩, rfl⟩
 
 private theorem k328xl_rhoOmega_mul {F : Type} [Field F] [Fintype F] [DecidableEq F] :
     rhoOmega F * !![(-1 : F), 1; 1, 0] = 1 := by
@@ -105,8 +102,8 @@ theorem exists_row4_elements {F : Type} [Field F] [Fintype F] [DecidableEq F] :
       blockDiag3 F 6 !![(-1 : F), 1; 1, 0] (!![(-1 : F), 1; 1, 0] ^ 2) 1 = 1 := by
     rw [k328xl_blockDiag3_six_mul, k328xl_rhoOmega_mul, k328xl_rhoOmega_sq_mul, mul_one]
     exact k328xl_blockDiag3_six_one
-  obtain ⟨z₀, hz0⟩ := k328xl_exists_of_mul_eq_one _ _ hz
-  obtain ⟨t₀, ht0⟩ := k328xl_exists_of_mul_eq_one _ _ ht
+  obtain ⟨z₀, hz0⟩ := exists_gl_of_mul_eq_one _ _ hz
+  obtain ⟨t₀, ht0⟩ := exists_gl_of_mul_eq_one _ _ ht
   exact ⟨z₀, t₀, hz0, ht0⟩
 
 theorem exists_row5_elements {F : Type} [Field F] [Fintype F] [DecidableEq F] :
@@ -122,8 +119,8 @@ theorem exists_row5_elements {F : Type} [Field F] [Fintype F] [DecidableEq F] :
       blockDiag3 F 7 !![(-1 : F), 1; 1, 0] (!![(-1 : F), 1; 1, 0] ^ 2) 1 = 1 := by
     rw [k328xl_blockDiag3_seven_mul, k328xl_rhoOmega_mul, k328xl_rhoOmega_sq_mul, mul_one]
     exact k328xl_blockDiag3_seven_one
-  obtain ⟨z₀, hz0⟩ := k328xl_exists_of_mul_eq_one _ _ hz
-  obtain ⟨t₀, ht0⟩ := k328xl_exists_of_mul_eq_one _ _ ht
+  obtain ⟨z₀, hz0⟩ := exists_gl_of_mul_eq_one _ _ hz
+  obtain ⟨t₀, ht0⟩ := exists_gl_of_mul_eq_one _ _ ht
   exact ⟨z₀, t₀, hz0, ht0⟩
 
 private theorem k328xl_rhoL_mul {F : Type} [Field F] [Fintype F] [DecidableEq F]
@@ -178,8 +175,8 @@ theorem exists_row7_elements {F : Type} [Field F] [Fintype F] [DecidableEq F] [C
   have ht : rhoL F (Matrix.diagonal ![0, 1, 1]) (Matrix.diagonal ![1, 1, 0]) *
       rhoL F (Matrix.diagonal ![1, 0, 1]) (Matrix.diagonal ![1, 1, 0]) = 1 := by
     rw [k328xl_rhoL_mul, k328xl_diag_arg1, k328xl_diag_arg2, k328xl_rhoL_one]
-  obtain ⟨z₀, hz0⟩ := k328xl_exists_of_mul_eq_one _ _ hz
-  obtain ⟨t₀, ht0⟩ := k328xl_exists_of_mul_eq_one _ _ ht
+  obtain ⟨z₀, hz0⟩ := exists_gl_of_mul_eq_one _ _ hz
+  obtain ⟨t₀, ht0⟩ := exists_gl_of_mul_eq_one _ _ ht
   exact ⟨z₀, t₀, hz0, ht0⟩
 
 private def k328xa_w {F : Type} [Field F] [CharP F 2] : F →+ F :=

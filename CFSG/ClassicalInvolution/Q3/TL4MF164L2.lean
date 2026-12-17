@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4MF164Dat
 public import CFSG.ClassicalInvolution.Q3.TL4MF164Ex4
 public import CFSG.ClassicalInvolution.Q3.TL4MF164M11
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -76,7 +78,7 @@ theorem model164L2_proved : Model164L2 := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := exists_fstar_equiv_psl2 hs hL
   set N := genFittingFStar X with hNdef
-  have : N.Normal := genFittingFStar_normal X
+  have : N.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
   have hf1 : 1 ≤ f := by
     rcases Nat.eq_zero_or_pos f with h | h
     · have h1 : 1 < Nat.card F := Finite.one_lt_card

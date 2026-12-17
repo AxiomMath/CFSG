@@ -53,6 +53,8 @@ public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -116,7 +118,7 @@ theorem SpinCtxS.card_fund_centralizing_twin (c : SpinCtxS t Q D) {R R' : Subgro
     exists_twin_frame c.hodd c.hrange c.hZ c.hV c.hproj (c.hperf R hd.mem)
       (c.hperf R' hd.mem') (c.hcorr R hd.mem) (c.hcorr R' hd.mem') (c.hnc R hd.mem)
       (c.hnc R' hd.mem') hd.ne hd.hx hd.cx hd.nx hd.hx' hd.cx' hd.nx' hd.same ha ha' hsq hsq'
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card c.hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card c.hodd
   have hθu : spinAction Q (a * a') = twinInv F₁ A A' := by
     rw [map_mul, hθa, hθa']
     rfl
@@ -159,7 +161,7 @@ theorem SpinCtxS.card_fund_centralizing_twin (c : SpinCtxS t Q D) {R R' : Subgro
         ⟨?_, ?_⟩)
       · intro S₁ S₂ h
         have h' := congrArg Subtype.val h
-        exact Subtype.ext (CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect
+        exact Subtype.ext (StandardType.TableCRes.tcPerfect_eq_of_map_eq
           (spinAction Q) hker (hperfS _ S₁.2.1) (hperfS _ S₂.2.1) h')
       · rintro ⟨L, fr, hfr, hspan⟩
         have hL : L ∈ fundSet Q := ⟨_, hfr ▸ IsFundamental.of_frame fr⟩
@@ -233,12 +235,12 @@ theorem spinCtxS_odd (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {n : ℕ} (hn : 3 ≤ n)
     ring
   have hperf := Gaps.fundPerfect_modelUniv hp2 (t := .POmegaOdd) (n := n) (e := f) trivial hadm
     (by omega)
-  have hnc := CFSG.ClassicalInvolution.Asc77.fund_noncentral_modelUniv (p := p) (e := f)
+  have hnc := Asc77.S28.fund_noncentral_center (p := p) (f := f)
     (t := .POmegaOdd) (n := n) trivial hadm (by simp)
   have hc := fundCorr_odd hp2 hq hadm
   have : Group.IsPerfect (spinGroup (quadOdd n (GaloisField p f))) :=
     isPerfect_spinGroup_quadOdd h2 hn
-  exact ⟨hodd, CFSG.ClassicalInvolution.Asc77.five_le_card_galoisField hq,
+  exact ⟨hodd, five_le_card_gf hq,
     nondegenerate_polarBilin_quadOdd n _ h2, range_spinAction_quadOdd h2 hn, this,
     centerScalar_quadOdd h2 hn, by omega, fun F₁ F₂ h => by
       have := CFSG.ClassicalInvolution.Asc77.finrank_eq_eight_of_proj hodd F₁ F₂ h
@@ -259,12 +261,12 @@ theorem spinCtxS_minus (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {n : ℕ} (hn : 4 ≤ 
       (minusCoeffs p f).2)) := isPerfect_spinGroup_quadMinus hn (minusCoeffs_irr p f)
   have hperf := Gaps.fundPerfect_modelUniv hp2 (t := .POmegaMinus) (n := n) (e := f) trivial hadm
     (by omega)
-  have hnc := CFSG.ClassicalInvolution.Asc77.fund_noncentral_modelUniv (p := p) (e := f)
+  have hnc := Asc77.S28.fund_noncentral_center (p := p) (f := f)
     (t := .POmegaMinus) (n := n) trivial hadm (by simp)
   have hc := fundCorr_minus hp2 hq hadm
   show SpinCtxS .POmegaMinus (quadMinus n (GaloisField p f) (minusCoeffs p f).1
     (minusCoeffs p f).2) (Twisted.minusDatum n (minusCoeffs_irr p f))
-  exact ⟨hodd, CFSG.ClassicalInvolution.Asc77.five_le_card_galoisField hq,
+  exact ⟨hodd, five_le_card_gf hq,
     nondegenerate_polarBilin_quadMinus_of_finite n _ (minusCoeffs_irr p f),
     range_spinAction_quadMinus hn (minusCoeffs_irr p f), this,
     centerScalar_quadMinus hn (minusCoeffs_irr p f), by omega,

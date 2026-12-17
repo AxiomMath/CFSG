@@ -48,10 +48,10 @@ theorem alternatingGroup_le_range_phiA : alternatingGroup (Fin 10) ≤ F.phiA.ra
   group
 
 theorem deg_zpowers_eq {b : G} (hb : b ∈ c.L) :
-    F.deg (Subgroup.zpowers b) = (F.phiA ⟨b, c.hyp81.1 hb⟩).support.card := by
+    F.deg (Subgroup.zpowers b) = (F.phiA ⟨b, c.hyp81.1 hb⟩).supportFinset.card := by
   rw [deg_zpowers F hb]
   simp only [phiA, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-    Equiv.Perm.card_support_conj]
+    Equiv.Perm.card_supportFinset_conj]
 
 theorem phiA_eq_one_iff {x : G} (hx : x ∈ c.L) :
     F.phiA ⟨x, c.hyp81.1 hx⟩ = 1 ↔ x ∈ (CFSG.Open.pCore 2 ↥c.L).map c.L.subtype := by
@@ -64,7 +64,7 @@ theorem ne_one_of_deg_ne_zero {a : G} (haL : a ∈ c.L) (h : F.deg (Subgroup.zpo
   rintro rfl
   apply h
   have h1 : (⟨1, c.hyp81.1 haL⟩ : ↥D.M) = 1 := rfl
-  rw [deg_zpowers_eq F haL, h1, map_one, Equiv.Perm.support_one, Finset.card_empty]
+  rw [deg_zpowers_eq F haL, h1, map_one, Equiv.Perm.supportFinset_one, Finset.card_empty]
 
 theorem card_zpowers_of_mem_A {a : G} (haA : a ∈ F.A) (ha1 : a ≠ 1) :
     Nat.card (Subgroup.zpowers a) = 3 := by
@@ -84,3 +84,58 @@ theorem centralizer_le_M_of_deg_three (hF : A10Facts F) {a : G} (haA : a ∈ F.A
 end Ctx82E3.A10Frame
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.Ctx82E3.A10Frame
+open CFSG.LocalAnalysis.UniquenessCase.UC22 (Data)
+open Equiv
+open Equiv.Perm
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {D : Data G} {c : Ctx82E3 D}
+
+public theorem inf_ker_phiA_eq_bot (F : A10Frame c) :
+    F.A.subgroupOf D.M ⊓ F.phiA.ker = ⊥ := by
+  rw [eq_bot_iff]
+  intro x hx
+  obtain ⟨hxA, hxK⟩ := Subgroup.mem_inf.mp hx
+  have hx3 : x ^ 3 = 1 := by
+    apply Subtype.ext
+    simpa [Subgroup.coe_pow] using F.elemAbelian.2 (x : G) (Subgroup.mem_subgroupOf.mp hxA)
+  have hord3 : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one hx3
+  have hordker : orderOf x ∣ Nat.card F.phiA.ker := Subgroup.orderOf_dvd_natCard _ hxK
+  have hone : orderOf x = 1 := Nat.eq_one_of_dvd_coprimes F.coprime_card_ker_phiA hordker hord3
+  exact Subgroup.mem_bot.mpr (orderOf_eq_one_iff.mp hone)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.Ctx82E3.A10Frame
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.Ctx82E3.A10Frame
+open CFSG.LocalAnalysis.UniquenessCase.UC22 (Data)
+open Equiv
+open Equiv.Perm
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {D : Data G} {c : Ctx82E3 D}
+
+public theorem exists_mem_A_phiA_eq (F : A10Frame c) {y : Perm (Fin 10)}
+    (hy : y ∈ A10Perm.atilde) : ∃ d : G, ∃ hd : d ∈ F.A,
+      F.phiA ⟨d, F.A_le_M hd⟩ = y := by
+  have hy' : y ∈ (F.A.subgroupOf D.M).map F.phiA := by
+    rw [F.map_A_phiA]
+    exact hy
+  obtain ⟨m, hm, hmy⟩ := Subgroup.mem_map.mp hy'
+  exact ⟨(m : G), Subgroup.mem_subgroupOf.mp hm, hmy⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.Ctx82E3.A10Frame
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.Ctx82E3.A10Frame
+open CFSG.LocalAnalysis.UniquenessCase.UC22 (Data)
+variable {G : Type} [Group G] [Finite G] {D : Data G} {c : Ctx82E3 D}
+
+public theorem isSylowOf_top_of_isSylowOf (F : A10Frame c) (hF : A10Facts F) {Q : Subgroup G}
+    (hQ : CFSG.ABGLocalTools.IsSylowOf 3 Q D.M) : CFSG.ABGLocalTools.IsSylowOf 3 Q ⊤ := by
+  classical
+  refine CFSG.ABGLocalTools.isSylowOf_of_card (p := 3) (P := Q) (K := ⊤) le_top ?_
+  rw [hQ.card_eq, ← F.sylow.card_eq]
+  exact (F.isSylowOf_top hF.normalizer_A).card_eq
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.Ctx82E3.A10Frame

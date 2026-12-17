@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.S9.OddCore.TorsionLinear
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.FixedRankFrattini
 public import CFSG.GroupTheory.FrattiniQuotient
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,25 +14,11 @@ namespace CFSG.RankThree.PartOne.Torsion37
 open CFSG CFSG.RankThree.PartOne.FixedRank36 Subgroup
 open scoped commutatorElement IsMulCommutative
 
-theorem isPGroup_zpowers_two {M : Type*} [Group M] {x : M} {n : ℕ} (hx : x ^ 2 ^ n = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  rintro ⟨g, hg⟩
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-  refine ⟨n, Subtype.ext ?_⟩
-  simp only [Subgroup.coe_pow, Subgroup.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
 theorem isPGroup_zpowers_map {S M : Type*} [Group S] [Group M] (hS : IsPGroup 2 S)
     (f : S →* M) (s : S) : IsPGroup 2 (Subgroup.zpowers (f s)) := by
   obtain ⟨k, hk⟩ := hS s
-  refine isPGroup_zpowers_two (n := k) ?_
+  refine GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := k) ?_
   rw [← map_pow, hk, map_one]
-
-theorem two_ne_zero_zmod {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) : (2 : ZMod q) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod q) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h'
-  exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).1 h')
 
 theorem relIndex_inSubgroup_frattini_eq_card {G : Type*} [Group G] (D : Subgroup G) :
     (inSubgroup frattini D).relIndex D = Nat.card (↥D ⧸ frattini ↥D) := by

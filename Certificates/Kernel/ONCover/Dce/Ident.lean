@@ -21,8 +21,6 @@ open CertificateChecks.KernelONCover (card_mainWs₁_le)
 
 abbrev onQ : Type := PG _ mainWs₁
 
-theorem onS_length : (subsetOf 4 [0, 1, 2]).length = 3 := by decide
-
 theorem rel_act {r : List (Fin (subsetOf 4 [0, 1, 2]).length × Bool)} (hr : r ∈ mainWs₁) :
     tableHom q_letters_ok (subsetOf 4 [0, 1, 2]).length (FreeGroup.mk r) = 1 := by
   have hr' : r ∈ CertificateChecks.KernelONCover.mainWs₁U :=
@@ -126,7 +124,7 @@ theorem chain_ok : chainB FB 57 (getLL CW 0) (getLL CB 0) (getLL CS 0) (getLL CT
   have h := CFSG.Certificates.TwDce3.stabRange_sound stab_ok 0 (by norm_num)
   have e : CFSG.KC.LaneChain.getN CN 0 = 1876896 := by rw [ds_eq.2]; rfl
   rw [Nat.add_zero, e] at h
-  exact (CFSG.Certificates.TwDce2.Words.kandB_iff.1 h).2
+  exact (KC.KDenseP.rpAnd.1 h).2
 
 theorem pt_eq_one {q : onQ} (hq : ∀ i < NB, onPt q (CFSG.KC.TwDce.fld BS (16 * i) 65535) =
     CFSG.KC.TwDce.fld BS (16 * i) 65535) : q = 1 := by
@@ -159,21 +157,13 @@ theorem pt_eval : ∀ (w : List ℕ), (∀ c ∈ w, c < 12) → ∀ p < 57,
     rw [evalWord_cons, onPt_mul, ← hxD c hc p hp, List.foldl_cons, ← fb_eq c hc p hp]
     exact pt_eval w (fun d hd => hw d (List.mem_cons_of_mem _ hd)) _ (lt_ok c hc p hp)
 
-theorem lift_get_mk {m : ℕ} {rels : Set (FreeGroup (Fin m))} (S : List (Fin m))
-    (w : List (Fin S.length × Bool)) :
-    FreeGroup.lift (fun j => (PresentedGroup.of (S.get j) : PresentedGroup rels))
-      (FreeGroup.mk w) = PresentedGroup.mk rels (FreeGroup.mk (w.map fun l => (S.get l.1, l.2))) := by
-  rw [CFSG.Sporadic.Recognition.CoverTransfer.mk_eq_lift_of, FreeGroup.lift_mk, FreeGroup.lift_mk,
-    List.map_map]
-  rfl
-
 noncomputable def onPi : onQ →* onPC :=
   PresentedGroup.toGroup (f := fun j => (PresentedGroup.of ((subsetOf 4 [0, 1, 2]).get j) : onPC))
     (by
       intro x hx
       obtain ⟨r, hr, rfl⟩ := List.mem_map.1 hx
       obtain ⟨u, hu, hur⟩ := List.mem_filterMap.1 hr
-      rw [lift_get_mk, map_renumber _ _ _ hur]
+      rw [HNDce2.lift_get_mk, map_renumber _ _ _ hur]
       exact PresentedGroup.one_of_mem (List.mem_map_of_mem hu))
 
 theorem get_qgen : ∀ c < 6, (subsetOf 4 [0, 1, 2]).get (onQGen c) = onHGen c := by decide

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKRepDefs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -76,7 +77,7 @@ theorem nk_exists_model_sub {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [Fin
   refine ⟨A.toSubmodule, fun g u hu => A.apply_mem_toSubmodule g hu, ?_, ?_⟩
   · intro h
     exact hAB.ne' (Subrepresentation.ext h)
-  · rcases exists_equiv_model finrank_V3 (inSubrep (⊥ : Subrepresentation ρ) A).quotient hQ
+  · rcases exists_equiv_model finrank_vec (inSubrep (⊥ : Subrepresentation ρ) A).quotient hQ
       with h | h | h | h
     · obtain ⟨φ⟩ := h
       obtain ⟨f, hf⟩ := nk_transport A φ

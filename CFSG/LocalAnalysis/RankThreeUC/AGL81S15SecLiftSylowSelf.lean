@@ -13,6 +13,7 @@ public import CFSG.GH74.KGroups.PSLN
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.TightCensus
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15Vocab
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -27,7 +28,7 @@ private theorem nonempty_mulEquiv_projectiveSL_of_isL5Two {S : Type} [Group S] (
   obtain ⟨⟨i, hv⟩, ⟨q, hq, hd⟩, ⟨e⟩⟩ := h
   have hd' : i = .A 4 q := hd
   subst hd'
-  obtain ⟨hp, hn⟩ := small1522_simple_center_aux2 Nat.prime_two hq
+  obtain ⟨hp, hn⟩ := primePower_eq_of_card Nat.prime_two hq
   have hmod := CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv e
   rw [hp, hn] at hmod
   obtain ⟨e₁⟩ := CFSG.GH74.KGroups.PSLN.psl_equiv_of_stated (F := ZMod 2) 5 2 1 (by norm_num)
@@ -48,8 +49,8 @@ private theorem inf_normalizer_le_of_isL5Two {G : Type} [Group G] [Finite G] {M 
       LinearFlag.projUnitriangular]
   obtain ⟨P, hP⟩ := CFSG.LieType.SteinbergBR.OddSylow.exists_selfNormalizing_of_equiv e P₀ hN₀
   have hN := CFSG.Quasithin.E9P2.FinInv.normalizer_eq_of_isSylowTwoOf
-    (CFSG.GroupTheory.PermSylowTwo.isSylowTwoOf_subgroupOf_top hS)
-    (CFSG.Quasithin.E9P2.FinInv.isSylowTwoOf_top_of_sylow P) hP
+    (Quasithin.isSylowTwoOf_subgroupOf_top'' hS)
+    (HardMathSupport.Curtis.NaturalModuleCensus.isSylowTwoOf_top_of_sylow' P) hP
   intro x hx
   obtain ⟨hxM, hxN⟩ := Subgroup.mem_inf.mp hx
   have h1 : (⟨x, hxM⟩ : ↥M) ∈ Subgroup.normalizer ((S.subgroupOf M : Subgroup ↥M) : Set ↥M) := by

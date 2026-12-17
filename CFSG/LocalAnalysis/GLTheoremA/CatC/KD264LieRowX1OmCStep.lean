@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1OmCSpan
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -40,11 +42,11 @@ theorem eigP_sum {v : V} (r0 : ω (ω v) = ω v + v) :
     exact this
   unfold eigP0 eigP1 eigP2
   rw [r1, r2]
-  have a1 := vec_add_self v
-  have a2 := vec_add_self (h v)
-  have a3 := vec_add_self (h (h v))
-  have a4 := vec_add_self (ω (h v))
-  have a5 := vec_add_self (ω (h (h v)))
+  have a1 := add_self_V v
+  have a2 := add_self_V (h v)
+  have a3 := add_self_V (h (h v))
+  have a4 := add_self_V (ω (h v))
+  have a5 := add_self_V (ω (h (h v)))
   linear_combination (norm := module) a1 + a2 + a3 + a4 + a5
 
 omit hc w3 in
@@ -111,7 +113,7 @@ theorem mem_omegaSpace {ω : V ≃ₗ[ZMod 2] V} {x : V} :
 theorem omegaSpace_rel {ω : V ≃ₗ[ZMod 2] V} {x : V} (hx : x ∈ omegaSpace ω) :
     ω (ω x) = ω x + x := by
   rw [mem_omegaSpace] at hx
-  have := vec_add_self (ω x + x)
+  have := add_self_V (ω x + x)
   linear_combination (norm := module) hx - this
 
 theorem omegaSpace_orbit {ω : V ≃ₗ[ZMod 2] V} {x : V} (hx : x ∈ omegaSpace ω) :
@@ -196,7 +198,7 @@ theorem exists_omega_anisotropic (hEO : E ≤ TauCeti.QuadraticMap.orthogonalGro
   by_contra hcon
   push Not at hcon
   have hQ0 : ∀ v ∈ N ⊓ omegaSpace g₀, Q v = 0 := fun v hv =>
-    (zmod_two_cases (Q v)).resolve_right (hcon v hv)
+    (zmod2_cases (Q v)).resolve_right (hcon v hv)
   have hBz : ∀ y ∈ N ⊓ omegaSpace g₀, ∀ z ∈ N ⊓ omegaSpace g₀, polar Q y z = 0 := by
     intro y hy z hz
     rw [polar_eq Q, hQ0 _ (Submodule.add_mem _ hy hz), hQ0 y hy, hQ0 z hz]
@@ -206,17 +208,17 @@ theorem exists_omega_anisotropic (hEO : E ≤ TauCeti.QuadraticMap.orthogonalGro
   have hy₀Ω : g₀ x₀ + x₀ ∈ omegaSpace g₀ := by
     rw [mem_omegaSpace]
     simp only [map_add, h3]
-    have a1 := vec_add_self x₀
-    have a2 := vec_add_self (g₀ x₀)
-    have a3 := vec_add_self (g₀ (g₀ x₀))
+    have a1 := add_self_V x₀
+    have a2 := add_self_V (g₀ x₀)
+    have a3 := add_self_V (g₀ (g₀ x₀))
     linear_combination (norm := module) a1 + a2 + a3
   have hy₀ : g₀ x₀ + x₀ = 0 := by
     refine hnd _ hy₀N (fun z hz => ?_)
     set z₂ := g₀ z + g₀ (g₀ z) with hz₂
     set z₁ := z + g₀ z + g₀ (g₀ z) with hz₁
     have hzz : z = z₁ + z₂ := by
-      have a1 := vec_add_self (g₀ z)
-      have a2 := vec_add_self (g₀ (g₀ z))
+      have a1 := add_self_V (g₀ z)
+      have a2 := add_self_V (g₀ (g₀ z))
       rw [hz₁, hz₂]
       linear_combination (norm := module) -a1 - a2
     have hz₂N : z₂ ∈ N ⊓ omegaSpace g₀ := by
@@ -224,9 +226,9 @@ theorem exists_omega_anisotropic (hEO : E ≤ TauCeti.QuadraticMap.orthogonalGro
       show g₀ (g₀ z₂) + g₀ z₂ + z₂ = 0
       rw [hz₂]
       simp only [map_add, h3]
-      have a1 := vec_add_self z
-      have a2 := vec_add_self (g₀ z)
-      have a3 := vec_add_self (g₀ (g₀ z))
+      have a1 := add_self_V z
+      have a2 := add_self_V (g₀ z)
+      have a3 := add_self_V (g₀ (g₀ z))
       linear_combination (norm := module) a1 + a2 + a3
     have hz₁fix : g₀ z₁ = z₁ := by
       rw [hz₁]
@@ -242,7 +244,7 @@ theorem exists_omega_anisotropic (hEO : E ≤ TauCeti.QuadraticMap.orthogonalGro
       decide
     have hp2 : polar Q (g₀ x₀ + x₀) z₂ = 0 := hBz _ ⟨hy₀N, hy₀Ω⟩ _ hz₂N
     rw [hzz, polar_add_right, hp1, hp2, add_zero]
-  have := vec_add_self x₀
+  have := add_self_V x₀
   apply hmov
   linear_combination (norm := module) hy₀ - this
 
@@ -302,9 +304,9 @@ theorem key_orbit [Finite V] {E : Subgroup (V ≃ₗ[ZMod 2] V)}
   have hex : Q (eigP0 h v) = 1 ∨ Q (eigP1 h ω v) = 1 ∨ Q (eigP2 h ω v) = 1 := by
     by_contra hno
     push Not at hno
-    have a0 := (zmod_two_cases (Q (eigP0 h v))).resolve_right hno.1
-    have a1 := (zmod_two_cases (Q (eigP1 h ω v))).resolve_right hno.2.1
-    have a2 := (zmod_two_cases (Q (eigP2 h ω v))).resolve_right hno.2.2
+    have a0 := (zmod2_cases (Q (eigP0 h v))).resolve_right hno.1
+    have a1 := (zmod2_cases (Q (eigP1 h ω v))).resolve_right hno.2.1
+    have a2 := (zmod2_cases (Q (eigP2 h ω v))).resolve_right hno.2.2
     rw [a0, a1, a2, hvQ] at hQsum
     exact absurd hQsum (by decide)
   have bigger : ∀ q ∈ N ⊓ omegaSpace ω, Q q = 1 → stabE E v ≤ stabE E q → ∀ w ∈ stabE E q,
@@ -373,7 +375,7 @@ theorem exists_adapted_pair [Finite V] {E : Subgroup (V ≃ₗ[ZMod 2] V)}
         add_comm]
     · rw [pow_two, mul_apply_eq_comp, rot_apply_right hpair, map_add, rot_apply_left hpair,
         rot_apply_right hpair, hgω, h2, E_pow3 hE hg₀]
-      have := vec_add_self (g₀ v)
+      have := add_self_V (g₀ v)
       linear_combination (norm := module) -this
 
 end StepB

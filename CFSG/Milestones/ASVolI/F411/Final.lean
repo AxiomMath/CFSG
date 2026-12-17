@@ -23,14 +23,14 @@ theorem burnsideF411_autInputKind_L3 : burnsideF411_AutInputKind .L3 := by
   intro p f H _ _ h
   obtain ⟨hp, -, K, _, _, hK, ⟨e⟩⟩ := h
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := CFSG.LieType.BorelTits.charP_of_natCard_eq hK
+  have : CharP K p := SectionRank.charP_of_natCard_eq_pow hK
   exact burnsideF411_autCentSylow_of_mulEquiv e.symm (burnsideF411a_autCentSylow_L3 K p)
 
 theorem burnsideF411_autInputKind_Sp4 : burnsideF411_AutInputKind .Sp4 := by
   intro p f H _ _ h
   obtain ⟨hp, -, K, _, _, hK, ⟨e⟩⟩ := h
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := CFSG.LieType.BorelTits.charP_of_natCard_eq hK
+  have : CharP K p := SectionRank.charP_of_natCard_eq_pow hK
   exact burnsideF411_autCentSylow_of_mulEquiv e.symm (burnsideF411a_autCentSylow_Sp4 K p)
 
 theorem burnsideF411_autInputKind_U4 : burnsideF411_AutInputKind .U4 := by
@@ -64,7 +64,7 @@ theorem burnsideF411_autInputKind_G2_of (hG2 : burnsideF411_AutInputG2) :
     rw [hq] at hK
     exact burnsideF411_autCentSylow_of_mulEquiv e.symm (burnsideF411_autCentSylow_g2Two hK p)
   · obtain ⟨K, _, _, hK, ⟨e⟩⟩ := CFSG.LieType.Chevalley.nonempty_mulEquiv_adjointGroup .G2 hm
-    have : CharP K p := CFSG.LieType.BorelTits.charP_of_natCard_eq hK
+    have : CharP K p := SectionRank.charP_of_natCard_eq_pow hK
     have h2 : 2 ≤ p ^ f := le_trans hp.two_le (Nat.le_self_pow (by omega) p)
     have h3 : 3 ≤ Nat.card K := by omega
     exact burnsideF411_autCentSylow_of_mulEquiv e.symm (hG2 K p h3)
@@ -113,11 +113,11 @@ theorem burnsideF411_autInputKind_F4tw_of (hF4 : burnsideF411_AutInputF4) :
   intro p f H _ _ h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨rfl, -, ⟨rfl, K, _, _, hK, ⟨e⟩⟩ | ⟨-, hm⟩⟩ := h
-  · have : CharP K 2 := CFSG.LieType.BorelTits.charP_of_natCard_eq (f := 1) (by rw [hK, pow_one])
+  · have : CharP K 2 := SectionRank.charP_of_natCard_eq_pow (f := 1) (by rw [hK, pow_one])
     exact burnsideF411_autCentSylow_of_mulEquiv e.symm (burnsideF411_autCentSylow_twoF4Two hK 2)
   · obtain ⟨-, -, -, -, ⟨a', ha', hfa'⟩, hall⟩ := ReeTag.large_Ree_model_Schreier H 2 f hm
     obtain ⟨-, a, hfa, K, _, _, hK, ⟨e₀⟩⟩ := hm
-    have : CharP K 2 := CFSG.LieType.BorelTits.charP_of_natCard_eq hK
+    have : CharP K 2 := SectionRank.charP_of_natCard_eq_pow hK
     have : CharP K ReeTag.F4.prime := inferInstanceAs (CharP K 2)
     obtain ⟨e⟩ := hall a K hfa hK ⟨e₀⟩
     have ha : 1 ≤ a := by omega

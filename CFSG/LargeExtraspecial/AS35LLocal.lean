@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S12InspPSULoc
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -304,11 +306,6 @@ theorem eq_one_or_eq_tq_of_normalized_cent (hk : 2 ≤ k) {N : Subgroup (PG (k +
       rfl
   · exact S12InspPSU.eq_one_or_eq_tq_of_normalized hk3 hcomm hsq hcent hτ
 
-theorem mul_comm_of_mul_self {G : Type*} [Group G] {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : x * y * (x * y) = 1) : x * y = y * x := by
-  have h1 : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_right hxy
-  rw [← h1, _root_.mul_inv_rev, inv_eq_of_mul_eq_one_right hx, inv_eq_of_mul_eq_one_right hy]
-
 theorem eq_one_or_eq_of_normalized_DG (hk : 2 ≤ k) {d : PG (k + 2)} (hd : d ∈ DG (k + 2))
     {W : Subgroup (PG (k + 2))} (hW2 : ∀ w ∈ W, w * w = 1) (hdW : d ∈ W)
     (hWn : ∀ c : PG (k + 2), c * d = d * c → ∀ w ∈ W, c * w * c⁻¹ ∈ W) :
@@ -325,7 +322,7 @@ theorem eq_one_or_eq_of_normalized_DG (hk : 2 ≤ k) {d : PG (k + 2)} (hd : d �
     · intro hx
       exact ⟨_, hx, by simp [mul_assoc]⟩
   have hWcomm : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := fun a ha b hb =>
-    mul_comm_of_mul_self (hW2 a ha) (hW2 b hb) (hW2 _ (W.mul_mem ha hb))
+    comm_of_sq_eq_one (hW2 a ha) (hW2 b hb) (hW2 _ (W.mul_mem ha hb))
   have hsq : ∀ x ∈ N, x * x = 1 := by
     intro x hx
     have h := hW2 _ ((hmemN x).1 hx)
@@ -334,7 +331,7 @@ theorem eq_one_or_eq_of_normalized_DG (hk : 2 ≤ k) {d : PG (k + 2)} (hd : d �
     calc x * x = c₀⁻¹ * (c₀ * (x * x) * c₀⁻¹) * c₀ := by group
       _ = 1 := by rw [h]; group
   have hcomm : ∀ x ∈ N, ∀ y ∈ N, x * y = y * x := fun x hx y hy =>
-    mul_comm_of_mul_self (hsq x hx) (hsq y hy) (hsq _ (N.mul_mem hx hy))
+    comm_of_sq_eq_one (hsq x hx) (hsq y hy) (hsq _ (N.mul_mem hx hy))
   have hτ : tq (v₀ k) = c₀⁻¹ * d * c₀ := by rw [← hc₀]; group
   have hcent : ∀ x ∈ N, x * tq (v₀ k) = tq (v₀ k) * x := by
     intro x hx

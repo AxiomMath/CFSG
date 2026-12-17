@@ -20,16 +20,6 @@ theorem conjBy_conjBy (a b : G) (X : Subgroup G) :
   ext x
   simp [MulAut.conj_apply, mul_assoc]
 
-theorem conjBy_inf (w : G) (X Y : Subgroup G) :
-    conjBy w (X ⊓ Y) = conjBy w X ⊓ conjBy w Y := by
-  unfold conjBy
-  exact Subgroup.map_inf _ _ _ (MulAut.conj w).injective
-
-theorem conjBy_sup (w : G) (X Y : Subgroup G) :
-    conjBy w (X ⊔ Y) = conjBy w X ⊔ conjBy w Y := by
-  unfold conjBy
-  exact Subgroup.map_sup _ _ _
-
 theorem conjBy_zpowers (w a : G) :
     conjBy w (Subgroup.zpowers a) = Subgroup.zpowers (w * a * w⁻¹) := by
   unfold conjBy
@@ -39,27 +29,6 @@ theorem conjBy_zpowers (w a : G) :
 theorem conjBy_centralizer (w : G) (X : Subgroup G) :
     conjBy w (Subgroup.centralizer (X : Set G)) = Subgroup.centralizer (conjBy w X : Set G) :=
   (Equivariance.centralizer_conjBy w X).symm
-
-theorem card_conjBy (w : G) (X : Subgroup G) : Nat.card ↥(conjBy w X) = Nat.card ↥X :=
-  (Nat.card_congr (X.equivMapOfInjective (MulAut.conj w).toMonoidHom
-    (MulAut.conj w).injective).toEquiv).symm
-
-theorem centralizer_sup (X Y : Subgroup G) :
-    Subgroup.centralizer ((X ⊔ Y : Subgroup G) : Set G) =
-      Subgroup.centralizer (X : Set G) ⊓ Subgroup.centralizer (Y : Set G) := by
-  ext z
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h
-    exact ⟨fun y hy => h y (Subgroup.mem_sup_left hy), fun y hy => h y (Subgroup.mem_sup_right hy)⟩
-  · rintro ⟨h1, h2⟩ y hy
-    have hle : X ⊔ Y ≤ Subgroup.centralizer ({z} : Set G) := by
-      refine sup_le (fun x hx => ?_) (fun x hx => ?_)
-      · rw [Subgroup.mem_centralizer_singleton_iff]
-        exact h1 x hx
-      · rw [Subgroup.mem_centralizer_singleton_iff]
-        exact h2 x hx
-    exact Subgroup.mem_centralizer_singleton_iff.mp (hle hy)
 
 section Family
 
@@ -101,12 +70,12 @@ theorem conj_Jsg (τ σ : Equiv.Perm (Fin 5)) (x y : Fin 3) :
 
 theorem conjBy_B_inf_J (ρ : Equiv.Perm (Fin 5)) (a b : Fin 5) :
     conjBy (F.W ρ) (B ⊓ F.J a b) = B ⊓ F.J (ρ a) (ρ b) := by
-  rw [conjBy_inf, Equivariance.conjBy_eq_of_mem_normalizer (F.W_B ρ), conjBy_J]
+  rw [HESS.inf_conjBy, Equivariance.conjBy_eq_of_mem_normalizer (F.W_B ρ), conjBy_J]
 
 theorem conjBy_B_inf_centralizer_J (ρ : Equiv.Perm (Fin 5)) (a b : Fin 5) :
     conjBy (F.W ρ) (B ⊓ Subgroup.centralizer (F.J a b : Set G)) =
       B ⊓ Subgroup.centralizer (F.J (ρ a) (ρ b) : Set G) := by
-  rw [conjBy_inf, Equivariance.conjBy_eq_of_mem_normalizer (F.W_B ρ), conjBy_centralizer,
+  rw [HESS.inf_conjBy, Equivariance.conjBy_eq_of_mem_normalizer (F.W_B ρ), conjBy_centralizer,
     conjBy_J]
 
 theorem B_inf_J_34 : B ⊓ F.J 3 4 = Subgroup.zpowers b := by

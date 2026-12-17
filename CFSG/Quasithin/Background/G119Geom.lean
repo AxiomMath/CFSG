@@ -40,16 +40,13 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
 namespace CFSG.Quasithin
 
 namespace G11
-
-private theorem g119geom_add_self {F : Type*} [Field F] [CharP F 2] {U : Type*} [AddCommGroup U]
-    [Module F U] (u : U) : u + u = 0 := by
-  rw [← two_smul F u, CharTwo.two_eq_zero, zero_smul]
 
 private def g119geom_T {F : Type*} [Field F] {U : Type*} [AddCommGroup U] [Module F U]
     {τ : F →+* F} (σ : U →ₛₗ[τ] U) {S : Submodule F U} (hS : ∀ s ∈ S, σ s ∈ S) (μ : F) :

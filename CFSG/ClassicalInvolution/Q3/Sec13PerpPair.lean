@@ -33,6 +33,10 @@ public import CFSG.ClassicalInvolution.Uniform.U3IH8
 public import CFSG.ClassicalInvolution.Uniform.U4Basic
 public import CFSG.Sporadic.J4.QT2LocProof
 public import CFSG.Sporadic.J4.QTOutChar
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -61,7 +65,7 @@ theorem perpP_inf_normalizer (h : EndHyp Ω) {K J : Subgroup G} (_hK : K ∈ Ω)
   have hU4 : Nat.card ↥U = 4 := by omega
   have hJ8 : Nat.card ↥J = 8 := h.card_eq_eight hJΩ
   have hUH : U ≤ J ⊓ Subgroup.normalizer (K : Set G) := le_inf hUJ hUN
-  rcases CFSG.ClassicalInvolution.Asc77.eq_or_eq_of_natCard_eq_two_mul hUH inf_le_left
+  rcases eq_or_eq_of_between hUH inf_le_left
     (by omega) with hEq | hEq
   · rw [hEq]
     exact ⟨hcU, hU4⟩
@@ -135,26 +139,6 @@ theorem perpP_inf_bot (h : EndHyp Ω) {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J
       exact hn
   exact hJn ((TC.mem_omegaNbr_iff hΩ (fun L hL => perpP_isPGroup h hL)).mpr
     ⟨hJ, hKJ.symm, hJN⟩)
-
-omit [Finite G] in
-theorem perpP_comm_of_inf_bot {K J : Subgroup G} (hbot : K ⊓ J = ⊥) {u v : G}
-    (hu : u ∈ K ⊓ Subgroup.normalizer (J : Set G))
-    (hv : v ∈ J ⊓ Subgroup.normalizer (K : Set G)) : u * v = v * u := by
-  have hmemK : u * v * u⁻¹ * v⁻¹ ∈ K := by
-    have h1 : v * u * v⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hv.2 u).mp hu.1
-    have h2 : u * (v * u * v⁻¹)⁻¹ ∈ K := K.mul_mem hu.1 (K.inv_mem h1)
-    have e : u * v * u⁻¹ * v⁻¹ = u * (v * u * v⁻¹)⁻¹ := by group
-    rw [e]
-    exact h2
-  have hmemJ : u * v * u⁻¹ * v⁻¹ ∈ J := by
-    have h1 : u * v * u⁻¹ ∈ J := (Subgroup.mem_normalizer_iff.mp hu.2 v).mp hv.1
-    exact J.mul_mem h1 (J.inv_mem hv.1)
-  have hc : u * v * u⁻¹ * v⁻¹ = 1 := by
-    have hmem : u * v * u⁻¹ * v⁻¹ ∈ K ⊓ J := Subgroup.mem_inf.mpr ⟨hmemK, hmemJ⟩
-    rw [hbot, Subgroup.mem_bot] at hmem
-    exact hmem
-  calc u * v = (u * v * u⁻¹ * v⁻¹) * (v * u) := by group
-    _ = v * u := by rw [hc, one_mul]
 
 omit [Finite G] in
 theorem perpP_coset {J V : Subgroup G} (hVJ : V ≤ J) (hJ8 : Nat.card ↥J = 8)
@@ -342,35 +326,6 @@ theorem perpP_gen {U : Subgroup G} (hc : IsCyclic ↥U) (h4 : Nat.card ↥U = 4)
   rw [Nat.card_zpowers] at h2
   exact h2
 
-open scoped Pointwise in
-omit [Finite G] in
-theorem perpP_mem_sup {U V : Subgroup G} (hcomm : ∀ a ∈ U, ∀ b ∈ V, a * b = b * a) {x : G}
-    (hx : x ∈ U ⊔ V) : ∃ a ∈ U, ∃ b ∈ V, a * b = x := by
-  have hN : U ≤ Subgroup.normalizer (V : Set G) := by
-    intro a ha
-    rw [Subgroup.mem_normalizer_iff]
-    intro n
-    constructor
-    · intro hn
-      have e : a * n * a⁻¹ = n := by
-        rw [hcomm a ha n hn]
-        group
-      rw [e]
-      exact hn
-    · intro hm
-      have hc := hcomm a⁻¹ (U.inv_mem ha) (a * n * a⁻¹) hm
-      have e : n = a * n * a⁻¹ := by
-        calc n = a⁻¹ * (a * n * a⁻¹) * a := by group
-          _ = (a * n * a⁻¹) * a⁻¹ * a := by rw [hc]
-          _ = a * n * a⁻¹ := by group
-      rw [e]
-      exact hm
-  have hx' : x ∈ (U : Set G) * (V : Set G) := by
-    rw [← Subgroup.coe_mul_of_left_le_normalizer_right U V hN]
-    exact hx
-  obtain ⟨a, ha, b, hb, hab⟩ := Set.mem_mul.mp hx'
-  exact ⟨a, ha, b, hb, hab⟩
-
 omit [Finite G] in
 theorem perpP_conj_eq {J : Subgroup G} {j t : G} (hj : IsUniqueInvolution J j) (ht : t ∈ J) :
     t * j * t⁻¹ = j := by
@@ -388,15 +343,6 @@ theorem perpP_conj_eq {J : Subgroup G} {j t : G} (hj : IsUniqueInvolution J j) (
         rw [e]
         group
   exact (hj.unique _ hmem hsq).resolve_left hne
-
-omit [Finite G] in
-theorem perpP_conj_ne_one {z t : G} (hz : z ≠ 1) : t * z * t⁻¹ ≠ 1 := by
-  intro e
-  apply hz
-  calc z = t⁻¹ * (t * z * t⁻¹) * t := by group
-    _ = 1 := by
-      rw [e]
-      group
 
 theorem conj_involution_eq_mul (h : EndHyp Ω) {K J : Subgroup G} (hK : K ∈ Ω)
     (hJ : J ∈ omegaStarNbr Ω K) (hJn : J ∉ omegaNbr Ω K) {z j t : G}
@@ -451,7 +397,7 @@ theorem conj_involution_eq_mul (h : EndHyp Ω) {K J : Subgroup G} (hK : K ∈ Ω
   have hxX : t * z * t⁻¹ ∈
       K ⊓ Subgroup.normalizer (J : Set G) ⊔ J ⊓ Subgroup.normalizer (K : Set G) :=
     (Subgroup.mem_normalizer_iff.mp (hJX ht) z).mp hzX
-  obtain ⟨a, haU, b, hbV, hab⟩ := perpP_mem_sup hcomm hxX
+  obtain ⟨a, haU, b, hbV, hab⟩ := exists_mul_of_mem_sup' hcomm hxX
   have hab2 : a * a * (b * b) = 1 := by
     have e1 : a * b * (a * b) = a * a * (b * b) := by
       calc a * b * (a * b) = a * (b * a) * b := by group
@@ -478,7 +424,7 @@ theorem conj_involution_eq_mul (h : EndHyp Ω) {K J : Subgroup G} (hK : K ∈ Ω
     exact hab2
   have ha' : a = 1 ∨ a = z := hz.unique a haU.1 haa1
   have hb' : b = 1 ∨ b = j := hj.unique b hbV.1 hbb1
-  have hne1 : t * z * t⁻¹ ≠ 1 := perpP_conj_ne_one hz.ne_one
+  have hne1 : t * z * t⁻¹ ≠ 1 := fc_conj_ne_one hz.ne_one
   have hnez : t * z * t⁻¹ ≠ z := by
     intro e
     have htz : t * z = z * t := by

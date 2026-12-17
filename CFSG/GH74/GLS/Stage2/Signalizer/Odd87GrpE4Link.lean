@@ -4,7 +4,6 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpE4Final
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SubSecFacts
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L34Out
 public import CFSG.CharacterTheory.Blocks.Defs
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage2.Local.Statements
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Defs
 public import CFSG.GH74.GLS.Stage2.Signalizer.Stmt42

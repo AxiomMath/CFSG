@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecDFacts3
 public import CFSG.Quasithin.Vol2.Ch11SecGTSL2
 public import CFSG.Quasithin.Background.KnownMultL2
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -31,29 +33,6 @@ theorem le_center_of_normal {X : Type*} [Group X] (hq : CFSG.IsQuasisimple X) {N
       Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top (H := Subgroup.center X) hsup
     rw [Group.IsPerfect.commutator_eq_top] at hd
     exact top_unique hd
-
-theorem mem_center_of_comm_mem_center {X : Type*} [Group X] [Group.IsPerfect X] {w : X}
-    (h : ∀ x : X, w * x * w⁻¹ * x⁻¹ ∈ Subgroup.center X) : w ∈ Subgroup.center X := by
-  let f : X →* Subgroup.center X :=
-    { toFun := fun x => ⟨w * x * w⁻¹ * x⁻¹, h x⟩
-      map_one' := by ext; simp
-      map_mul' := fun x y => by
-        ext
-        have hc := Subgroup.mem_center_iff.mp (h y) x
-        simp only [Subgroup.coe_mul]
-        calc w * (x * y) * w⁻¹ * (x * y)⁻¹ = w * x * w⁻¹ * x⁻¹ * (x * (w * y * w⁻¹ * y⁻¹) * x⁻¹) :=
-              by group
-          _ = w * x * w⁻¹ * x⁻¹ * (w * y * w⁻¹ * y⁻¹ * x * x⁻¹) := by rw [hc]
-          _ = w * x * w⁻¹ * x⁻¹ * (w * y * w⁻¹ * y⁻¹) := by rw [mul_inv_cancel_right] }
-  have hker : commutator X ≤ f.ker := Group.Abelianization.commutator_le_ker f
-  rw [Subgroup.mem_center_iff]
-  intro x
-  have hx : f x = 1 := (MonoidHom.mem_ker).mp (hker Group.IsPerfect.mem_commutator)
-  have h1 : w * x * w⁻¹ * x⁻¹ = 1 := congrArg Subtype.val hx
-  have h2 : w * x = x * w := by
-    calc w * x = w * x * w⁻¹ * x⁻¹ * (x * w) := by group
-      _ = x * w := by rw [h1, one_mul]
-  exact h2.symm
 
 variable {p : ℕ} [Fact p.Prime]
 
@@ -98,7 +77,7 @@ theorem false_of_quasisimple {X : Type*} [Group X] [Finite X] (hq : CFSG.IsQuasi
     have h := (orderOf_dvd_natCard (⟨x, hxZ⟩ : Subgroup.center X)).trans hZ
     have h' := congrArg Subtype.val (orderOf_dvd_iff_pow_eq_one.mp h)
     simpa using h'
-  have hw2 := SecG.SL2.sq_eq_one_of_mem_center (SecG.SL2.wElt_sq_mem_center (k := ZMod p))
+  have hw2 := sq_eq_one_of_mem_center (SecG.SL2.wElt_sq_mem_center (k := ZMod p))
   have hz3 : ((SecG.SL2.wElt : SL(2, ZMod p)) ^ 2) ^ 3 = 1 := by
     rw [← hx, ← map_pow, hx3, map_one]
   apply wElt_sq_ne_one hp2
@@ -151,7 +130,7 @@ theorem sl2pMultFact_holds : SL2pMultFact := by
   set W := (Subgroup.center SL(2, ZMod p)).comap φb with hWdef
   have hWZ : W ≤ Subgroup.center (↥K ⧸ Q.subgroupOf K) := by
     intro w hw
-    apply O6.mem_center_of_comm_mem_center
+    apply mem_center_of_comm_mem_center
     intro x
     apply hcen
     rw [MonoidHom.mem_ker, map_mul, map_mul, map_mul, map_inv, map_inv]

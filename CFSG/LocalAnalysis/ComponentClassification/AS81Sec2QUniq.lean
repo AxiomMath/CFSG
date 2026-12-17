@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Qt
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -16,17 +18,6 @@ open scoped Pointwise commutatorElement
 namespace Sec2
 
 variable {G : Type} [Group G]
-
-theorem zpowers_two_cases {b w : G} (hb : orderOf b = 2) (hw : w ∈ zpowers b) : w = 1 ∨ w = b := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hw
-  have hk : b ^ k = b ^ (k % 2) := by
-    have := (zpow_mod_orderOf b k).symm
-    rwa [hb, Nat.cast_ofNat] at this
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [hk, h, zpow_zero]
-  · right
-    rw [hk, h, zpow_one]
 
 theorem isQ8Cube_data [Finite G] {B : Subgroup G} (hB : IsQ8Cube B) :
     ∃ b₀ ∈ B, orderOf b₀ = 2 ∧ (∀ a ∈ B, ∀ b ∈ B, a * b * a⁻¹ * b⁻¹ ∈ zpowers b₀) ∧
@@ -175,7 +166,7 @@ theorem Coord.card_imgA5_cases (C : Coord S Z H) {y : G} (hyH : y ∈ H)
     Nat.card (C.imgA5 B) = 1 ∨ Nat.card (C.imgA5 B) = 4 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hpE := C.isPGroup_imgA5 hp
-  have hle := card_le_four_of_isPGroup hpE
+  have hle := LargeExtraspecial.S11.card_le_four_of_isPGroup_alternating hpE
   obtain ⟨k, hk⟩ := hpE.exists_card_eq
   have hk2 : k ≤ 2 := by
     by_contra h
@@ -208,7 +199,7 @@ theorem Coord.card_imgA5_cases (C : Coord S Z H) {y : G} (hyH : y ∈ H)
           ⟨y, hyH⟩ * ⟨k, hk.2⟩ * (⟨y, hyH⟩)⁻¹ := rfl
       rw [e1, map_mul, map_mul, map_inv]
     rw [hEe] at hae
-    rcases zpowers_two_cases heo hae with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two heo hae with h | h
     · apply he1'
       calc e = (C.φ ⟨y, hyH⟩)⁻¹ * (C.φ ⟨y, hyH⟩ * e * (C.φ ⟨y, hyH⟩)⁻¹) * C.φ ⟨y, hyH⟩ := by
             group
@@ -357,7 +348,7 @@ theorem eq_Q_of_card_one [Finite G] (C : Coord S Z H) (hD : QSetting S Z H x t z
         _ = c := by rw [h, inv_one, one_mul]
     have h1 := hcomm c (hZB hcZ).1 _ hb₁
     rw [hγ] at h1
-    rcases zpowers_two_cases hb₀ h1 with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two hb₀ h1 with h | h
     · exact absurd h hγ1
     · rcases hS.eq_one_or_eq hD.hzZ hγz with h' | h'
       · exact absurd h' hγ1
@@ -421,13 +412,13 @@ theorem eq_Q [Finite G] (C : Coord S Z H) (hD : QSetting S Z H x t z) {T : Subgr
   have h16 : 16 ≤ Nat.card (B ⊓ S : Subgroup G) := by
     have h1 := card_le_two_mul_card_inf (U := B) (W := H) (g := t) (fun b hb => hTH b (hBT hb))
     have h2 := C.card_inf_H hD.hSH B
-    have h3 := card_le_four_of_isPGroup (C.isPGroup_imgA5 hp)
+    have h3 := LargeExtraspecial.S11.card_le_four_of_isPGroup_alternating (C.isPGroup_imgA5 hp)
     rw [hB.2.1, h2] at h1
     nlinarith
   have hb₀Z : b₀ ∈ Z := by
     by_contra hb₀Z
     have hcz : ∀ c ∈ Z, c ∈ zpowers b₀ → c = 1 := fun c hc hcb => by
-      rcases zpowers_two_cases hb₀ hcb with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_two hb₀ hcb with h | h
       · exact h
       · exact absurd (h ▸ hc) hb₀Z
     obtain ⟨V, hV, hVe, hV16⟩ := exists_elem_sixteen (hp.to_le inf_le_left)

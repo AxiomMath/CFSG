@@ -97,7 +97,7 @@ private theorem kd26h_uni_main (h : UnitaryFieldData ℓ f F) (hp : p.Prime)
   have ha : IsGoodBlock h (toLinU h p y) a :=
     isGoodBlock_of_numeric a ha2 (fun _ => hq4) (fun _ => by omega)
   have HU := primaryData_toLinU y hx
-  have hF := specialBlockFacts_of_good HU (two_le_pow h) a ha
+  have hF := specialBlockFacts_of_good HU (UnitaryHigher.two_le_q h) a ha
   set Q := specialBlock (idForm h p) (toLinU h p y) (a : F[X])
   have hQc : Q ≤ unitaryCentralizer (idForm h p) (toLinU h p y) :=
     specialBlock_le_unitaryCentralizer

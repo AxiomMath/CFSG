@@ -7,26 +7,14 @@ public meta import Certificates.Data.CFSGNative.H13.J4Data
 public meta import CFSG.Quasithin.H13.J4Image
 public import CFSG.Quasithin.H13.J4QuotGroupInputs
 public import Certificates.Certificate7016
-public import Certificates.Certificate7013
-public import Certificates.Certificate7012
 public import Certificates.Certificate7014
-public import Certificates.Certificate7015
-public import Certificates.Certificate7018
+import CFSG.Sporadic.J4.QT2AMod
 
 public noncomputable section
 
 namespace CFSG.Quasithin.H13.J4
 
 open CFSG.Sporadic.J4 CFSG.Quasithin.H13.J4.Native
-
-theorem map_wordProd' {G H : Type*} [Group G] [Group H] (f : G →* H) (gs : ℕ → G)
-    (w : List ℤ) : f (wordProd gs w) = wordProd (fun i => f (gs i)) w := by
-  unfold wordProd
-  rw [map_list_prod, List.map_map]
-  congr 1
-  refine List.map_congr_left fun l _ => ?_
-  simp only [Function.comp_apply]
-  split_ifs <;> simp
 
 abbrev QW : Type := W ⧸ P.subgroupOf W
 
@@ -73,7 +61,7 @@ theorem qHom_uvQ
 theorem qHom_wordProd
     (w : List ℤ) :
     qHom (wordProd uvQ w) = wordProd uvGen12 w := by
-  rw [map_wordProd']
+  rw [QT2A.wordProd_map]
   simp only [qHom_uvQ]
 
 theorem closure_uvQ :
@@ -116,9 +104,6 @@ theorem PrRep12.pow {g : GL (Fin 12) (ZMod 2)} {x : Pr12} (hg : PrRep12 g x) (e 
   induction e with
   | zero => rw [pow_zero]; exact PrRep12.one
   | succ e ih => rw [pow_succ]; exact ih.mul hg
-
-theorem localChecks_eq : localChecks = true :=
-  Certificates.certificate7016
 
 theorem eq_of_rows12 {g h : GL (Fin 12) (ZMod 2)} {X Y : Array ℕ}
     (hg : CFSG.Sporadic.SmallF2.rowsMatrix 12 X = (g : Matrix (Fin 12) (Fin 12) (ZMod 2)))
@@ -174,7 +159,7 @@ theorem localChecks_spec :
     zq ≠ 1 ∧ zq ^ 3 = 1 ∧ Uq * zq * Uq⁻¹ = zq⁻¹ ∧ Vq * zq = zq * Vq ∧
     xq * zq = zq * xq ∧ yq * zq = zq * yq ∧ xq ^ 2 = 1 ∧ yq ^ 4 = 1 ∧ (xq * yq) ^ 11 = zq ∧
     xq ≠ 1 := by
-  have h := localChecks_eq
+  have h := CertificateChecks.Batch7016.localChecks_eq_0
   simp only [localChecks, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩ := h
   have hz := prRep12_zq

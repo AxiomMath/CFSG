@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.ArrBfsCert
 public import Certificates.Kernel.L43Q8.Pts
 import CFSG.Certificates.Kernel.PackSetSound
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -98,12 +99,12 @@ theorem pairsOK_true : pairsOK (cert 4 512 (fun i => dec (T i)) E PA LA).pts = t
   exact prAll a ha b hb
 
 theorem gensValid : (List.range 4).all (fun k => eltValid 4 gens[k]!) = true := by
-  rw [allC (g := fun k => validQ (G k)) fun k hk => by
+  rw [CFSG.all_congr_mem (q := fun k => validQ (G k)) fun k hk => by
     rw [gensEq k (List.mem_range.1 hk), valid_dec]]
   decide +kernel
 
 theorem gensComm : (List.range 4).all (fun k => commutes gens[k]! t0) = true := by
-  rw [allC (g := fun k => commQ (G k) T0Q) fun k hk => by
+  rw [CFSG.all_congr_mem (q := fun k => commQ (G k) T0Q) fun k hk => by
     rw [gensEq k (List.mem_range.1 hk), t0_eq, commutes_dec]]
   decide +kernel
 

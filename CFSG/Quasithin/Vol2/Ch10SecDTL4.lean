@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecDTL3
 public import CFSG.Quasithin.Vol2.Ch10SecDFacts211b
 public import CFSG.Quasithin.Vol2.Ch10SecDTL2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -67,17 +69,17 @@ theorem factTransvList_of (hG31 : ASInputs.AS_G_3_1_O2) (h37 : Vol2Native.A37For
       have hcE : c ∈ Subgroup.closure {v₁, v₂} := by
         rw [← hE]
         exact ⟨V1_le_V hc1, hcC⟩
-      exact (mem_zpowers_iff_of_sq hv1sq).mpr (eq_one_or_eq_of_mem_E h37 h38 h hc hd hcE hc1)
+      exact (Subgroup.mem_zpowers_iff_of_sq_eq_one hv1sq).mpr (eq_one_or_eq_of_mem_E h37 h38 h hc hd hcE hc1)
     · rw [Subgroup.zpowers_le]
       have hv1VC : v₁ ∈ fsuVM T L I ⊓ Subgroup.centralizer (W : Set G) := by
         rw [hE]
         exact hv1E
       exact ⟨hv1.1, hv1VC.2⟩
   have hcard4 : Nat.card (autOn (fsuUL T L I) W) = 4 := by
-    rw [card_autOn_eq_relIndex hV1N, hCV1]
+    rw [AutOn.card_autOn_eq_relIndex hV1N, hCV1]
     have hm := Subgroup.relIndex_mul_card (Subgroup.zpowers v₁) (fsuUL T L I)
     rw [inf_of_le_left ((Subgroup.zpowers_le).mpr hv1.1), card_V1 h3 hc,
-      card_zpowers_of_sq hv1sq hv11] at hm
+      FFC.card_zpowers_of_sq hv1sq hv11] at hm
     omega
   set a : ↥W := ⟨v₁, hv1W⟩ with ha_def
   set b : ↥W := ⟨v₂, hv2W⟩ with hb_def
@@ -86,8 +88,8 @@ theorem factTransvList_of (hG31 : ASInputs.AS_G_3_1_O2) (h37 : Vol2Native.A37For
     intro σ hσ
     apply Subgroup.subset_closure
     refine ⟨A4.autOn_mono hV1Gz hσ, fun v => ?_⟩
-    obtain ⟨⟨u, huN⟩, hu, rfl⟩ := mem_autOn_iff.mp hσ
-    rw [mem_zpowers_iff_of_sq hasq]
+    obtain ⟨⟨u, huN⟩, hu, rfl⟩ := SecA.mem_autOn_iff'.mp hσ
+    rw [Subgroup.mem_zpowers_iff_of_sq_eq_one hasq]
     rcases hcomm1 v v.2 u hu with h2 | h2
     · exact Or.inl (Subtype.ext h2)
     · exact Or.inr (Subtype.ext h2)
@@ -98,7 +100,7 @@ theorem factTransvList_of (hG31 : ASInputs.AS_G_3_1_O2) (h37 : Vol2Native.A37For
   have hO2 := pCoreOf_autOn_eq_bot hWGz hGzN hR
   have htGz : t⁻¹ ∈ Gz := Gz.inv_mem (T_le_centralizer_z h37 h38 h h3 hc hd ht)
   have hg₁ : conjAct W ⟨t⁻¹, hGzN htGz⟩ ∈ autOn Gz W :=
-    mem_autOn_iff.mpr ⟨_, htGz, rfl⟩
+    SecA.mem_autOn_iff'.mpr ⟨_, htGz, rfl⟩
   have hg₁a : conjAct W ⟨t⁻¹, hGzN htGz⟩ a = b := by
     apply Subtype.ext
     show t⁻¹ * v₁ * t⁻¹⁻¹ = v₂
@@ -106,7 +108,7 @@ theorem factTransvList_of (hG31 : ASInputs.AS_G_3_1_O2) (h37 : Vol2Native.A37For
     group
   have hfix : ∀ g ∈ autOn Gz W, g (a * b) = a * b := by
     intro g hg
-    obtain ⟨⟨x, hxN⟩, hx, rfl⟩ := mem_autOn_iff.mp hg
+    obtain ⟨⟨x, hxN⟩, hx, rfl⟩ := SecA.mem_autOn_iff'.mp hg
     apply Subtype.ext
     show x * (v₁ * v₂) * x⁻¹ = v₁ * v₂
     rw [Subgroup.mem_centralizer_singleton_iff.mp hx, mul_inv_cancel_right]

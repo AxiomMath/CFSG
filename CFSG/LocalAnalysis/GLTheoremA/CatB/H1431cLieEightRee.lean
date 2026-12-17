@@ -18,7 +18,7 @@ namespace CFSG.LocalAnalysis.GLTheoremA.H1431c
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB CFSG.LieType.Ree
 open CFSG.HardMathSupport.Solomon.Coordinator (LieOrderBridge)
 open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived)
-open CFSG.HardMathSupport.Dickson.SuzukiReeB (exists_eq_conj_of_mem_range fixSubgroup_conj)
+open CFSG.HardMathSupport.Dickson.SuzukiReeB (exists_eq_conj_of_mem_range)
 
 local notation "fixSub" => CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup
 
@@ -62,7 +62,7 @@ theorem lieSEightNoAt_reeF4 (hLO : LieOrderBridge) :
     (F := GaloisField 2 (2 * (2 * m + 1))) (f := 2 * m + 1) hFcard (by omega)).1
   let E : ↥(fixSub (MulAut.conj y)) ≃*
       ↥(StatedSU 3 (2 ^ (2 * m + 1)) (GaloisField 2 (2 * (2 * m + 1)))) :=
-    (MulEquiv.subgroupCongr (fixSubgroup_conj y)).trans eC
+    (MulEquiv.subgroupCongr (HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj y)).trans eC
   have hmq : ((3 : ℕ), 2 ^ (2 * m + 1)) ≠ ((3 : ℕ), 2) := by
     intro h
     have h2 : 2 ^ (2 * m + 1) = 2 := (Prod.mk.inj h).2

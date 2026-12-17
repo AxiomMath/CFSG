@@ -22,10 +22,6 @@ theorem inKb_iff (κ : ZMod 4 × ZMod 4) (a b : ZMod 4) : inKb κ a b = true ↔
 
 theorem kGensB_eq : kGensB = kGens := rfl
 
-theorem mem_z4 (a : ZMod 4) : a ∈ z4 := by
-  revert a
-  decide
-
 theorem mem_els {x : El} (hx : x.1 < 64) : x ∈ els := by
   obtain ⟨k, a, b⟩ := x
   simp only [els, List.mem_flatMap, List.mem_map, List.mem_range]
@@ -38,7 +34,7 @@ theorem lt_of_mem_els {x : El} (hx : x ∈ els) : x.1 < 64 := by
 
 theorem invOKE_spec (hI : invOKE = true) {t : ℕ} (ht : t < 64) :
     invIdx t < 64 ∧ (t1Entry t (invIdx t)).1 = 0 := by
-  simp only [invOKE, allBelow_eq_true, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hI
+  simp only [invOKE, KS.BfsReplay.allBelow_iff, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hI
   exact hI t ht
 
 section Setting

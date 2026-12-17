@@ -18,7 +18,7 @@ private theorem shapeModel_normalizerMonoidHom_eq_conj {G : Type*} [Group G] {G0
   apply MulEquiv.ext
   intro x
   apply Subtype.ext
-  rw [normalizerMonoidHom_apply_coe y.2 x, MulAut.conj_apply]
+  rw [GGRootNorm.coe_normalizerMonoidHom y.2 x, MulAut.conj_apply]
   rfl
 
 theorem ggE0Concl_of_modelShape
@@ -137,7 +137,7 @@ theorem ggE0Concl_of_modelShape
     have hC₀G0 : IsComponentOf (C₀.subgroupOf G0)
         ((G0 ⊓ Subgroup.centralizer {b}).subgroupOf G0) :=
       ggIsComponentOf_subgroupOf hC₀ inf_le_left
-    have h := isComponentOf_map_of_injective (MulAut.conj : G0 →* MulAut G0) hconj_inj hC₀G0
+    have h := E6ThreeModel.isComponentOf_map_of_injective (MulAut.conj : G0 →* MulAut G0) hconj_inj hC₀G0
     rwa [hKconj] at h
   have hconcl_model : GGE0Concl E X :=
     ggE0ModelShape_holds halg R β hβI E hEI hβ1 hβ3 hEβ hrig X hXcomp

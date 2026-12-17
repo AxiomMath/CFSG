@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.LargeEvenClassification.WeakCoreTwoSubgroups
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -35,7 +36,7 @@ theorem pRank_map_injective {Ambient : Type groupUniverse} [Group Ambient] [Fini
     (hprime : 1 < prime) (homomorphism : Ambient →* Target) (hinjective : Function.Injective homomorphism)
     (Source : Subgroup Ambient) : pRank prime (Source.map homomorphism) = pRank prime Source := by
   have hlower : pRank prime Source ≤ pRank prime (Source.map homomorphism) := by
-    obtain ⟨Elementary, helementaryLe, helementary, hcard⟩ := pRank_witness hprime Source
+    obtain ⟨Elementary, helementaryLe, helementary, hcard⟩ := GH74.Uniqueness.SU.SU1.exists_pRank hprime Source
     apply le_csSup
     · refine ⟨Nat.card Target, ?_⟩
       rintro rank ⟨Other, _, _, hotherCard⟩
@@ -43,7 +44,7 @@ theorem pRank_map_injective {Ambient : Type groupUniverse} [Group Ambient] [Fini
     · exact ⟨Elementary.map homomorphism, Subgroup.map_mono helementaryLe,
         elementary_map Elementary helementary homomorphism,
         (Nat.card_congr (Elementary.equivMapOfInjective homomorphism hinjective).toEquiv).symm.trans hcard⟩
-  obtain ⟨Elementary, helementaryLe, helementary, hcard⟩ := pRank_witness hprime (Source.map homomorphism)
+  obtain ⟨Elementary, helementaryLe, helementary, hcard⟩ := GH74.Uniqueness.SU.SU1.exists_pRank hprime (Source.map homomorphism)
   have helementaryRange : Elementary ≤ homomorphism.range :=
     helementaryLe.trans (Subgroup.map_le_range homomorphism Source)
   have hmapComap : (Elementary.comap homomorphism).map homomorphism = Elementary :=
@@ -205,7 +206,7 @@ theorem pRank_sylow_eq_ambient {Ambient : Type groupUniverse} [Group Ambient] [F
     {prime : ℕ} (hprime : prime.Prime) (Parent : Sylow prime Ambient) :
     pRank prime (Parent : Subgroup Ambient) = pRank prime (⊤ : Subgroup Ambient) := by
   let : Fact prime.Prime := ⟨hprime⟩
-  obtain ⟨Elementary, _, helementary, hcard⟩ := pRank_witness hprime.one_lt (⊤ : Subgroup Ambient)
+  obtain ⟨Elementary, _, helementary, hcard⟩ := GH74.Uniqueness.SU.SU1.exists_pRank hprime.one_lt (⊤ : Subgroup Ambient)
   obtain ⟨OtherParent, helementaryParent⟩ := (IsPGroup.of_card hcard).exists_le_sylow
   obtain ⟨conjugator, hconjugate⟩ := MulAction.exists_smul_eq Ambient OtherParent Parent
   let coordinates := MulAut.conj conjugator
@@ -224,8 +225,8 @@ theorem pRank_sylow_eq_ambient {Ambient : Type groupUniverse} [Group Ambient] [F
       coordinates.injective).toEquiv).symm.trans hcard
   have hrank := elementary_pRank_card hprime.one_lt (Elementary.map coordinates.toMonoidHom)
     (elementary_map Elementary helementary coordinates.toMonoidHom) hcardMapped
-  exact le_antisymm (pRank_mono hprime.one_lt le_top)
-    (hrank ▸ pRank_mono hprime.one_lt hle)
+  exact le_antisymm (GH74.Uniqueness.SU.SU1.pRank_mono hprime.one_lt le_top)
+    (hrank ▸ GH74.Uniqueness.SU.SU1.pRank_mono hprime.one_lt hle)
 
 theorem weak_core_rank_eq_ambient {Ambient : Type groupUniverse} [Group Ambient] [Finite Ambient]
     {prime : ℕ} (hprime : prime.Prime) (Parent : Sylow prime Ambient)
@@ -233,8 +234,8 @@ theorem weak_core_rank_eq_ambient {Ambient : Type groupUniverse} [Group Ambient]
     pRank prime (weakTwoGeneratedPCore prime (Parent : Subgroup Ambient)) =
       pRank prime (⊤ : Subgroup Ambient) := by
   have hparentLe := parent_le_weak_core hprime.one_lt (Parent : Subgroup Ambient) hrank
-  exact le_antisymm (pRank_mono hprime.one_lt le_top)
-    ((pRank_sylow_eq_ambient hprime Parent).symm ▸ pRank_mono hprime.one_lt hparentLe)
+  exact le_antisymm (GH74.Uniqueness.SU.SU1.pRank_mono hprime.one_lt le_top)
+    ((pRank_sylow_eq_ambient hprime Parent).symm ▸ GH74.Uniqueness.SU.SU1.pRank_mono hprime.one_lt hparentLe)
 
 theorem weak_core_internal_locality_iff {Ambient : Type groupUniverse} [Group Ambient] [Finite Ambient]
     {prime : ℕ} (hprime : prime.Prime) (Parent : Sylow prime Ambient)
@@ -250,7 +251,7 @@ theorem weak_core_internal_locality_iff {Ambient : Type groupUniverse} [Group Am
     exact weak_core_internal_eq_top hprime.one_lt (Parent : Subgroup Ambient) hparentLe
   have hinternalRank : 3 ≤ pRank prime (⊤ : Subgroup WeakCore) := by
     have hparentRank := pRank_subgroupOf hprime.one_lt (Parent : Subgroup Ambient) WeakCore hparentLe
-    exact (hparentRank ▸ hrank).trans (pRank_mono hprime.one_lt le_top)
+    exact (hparentRank ▸ hrank).trans (GH74.Uniqueness.SU.SU1.pRank_mono hprime.one_lt le_top)
   constructor
   · intro hlocality
     obtain ⟨Local, hlocal, hcoreLe⟩ := hlocality.2 InternalParent

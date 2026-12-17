@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.Nongeneration.Open
 public import CFSG.LieType.SeitzGeneration.InnerExHolds
+import CFSG.Shared.LieType.SeitzGeneration.ExcSeitzStatus
 
 public section
 

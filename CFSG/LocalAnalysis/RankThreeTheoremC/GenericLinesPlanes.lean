@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoreConjugacy
 import CFSG.RankThree.PartOne.K1214.Basic
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -291,38 +294,6 @@ section Claim
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem le_normalizer_of_commute {X Y : Subgroup G} (h : ∀ y ∈ Y, ∀ x ∈ X, y * x = x * y) :
-    Y ≤ normalizer (X : Set G) := fun y hy =>
-  centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun x hx => (h y hy x hx).symm)
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup_of_commute {X Y : Subgroup G}
-    (h : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) {g : G} (hg : g ∈ X ⊔ Y) :
-    ∃ x ∈ X, ∃ y ∈ Y, g = x * y := by
-  let S : Subgroup G :=
-    { carrier := {g | ∃ x ∈ X, ∃ y ∈ Y, g = x * y}
-      one_mem' := ⟨1, X.one_mem, 1, Y.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨x, hx, y, hy, rfl⟩ ⟨x', hx', y', hy', rfl⟩
-        refine ⟨x * x', X.mul_mem hx hx', y * y', Y.mul_mem hy hy', ?_⟩
-        calc x * y * (x' * y') = x * (y * x') * y' := by group
-          _ = x * (x' * y) * y' := by rw [← h x' hx' y hy]
-          _ = x * x' * (y * y') := by group
-      inv_mem' := by
-        rintro _ ⟨x, hx, y, hy, rfl⟩
-        refine ⟨x⁻¹, X.inv_mem hx, y⁻¹, Y.inv_mem hy, ?_⟩
-        have hc : Commute x⁻¹ y⁻¹ := (show Commute x y from h x hx y hy).inv_inv
-        exact (mul_inv_rev x y).trans hc.eq.symm }
-  have : X ⊔ Y ≤ S := sup_le (fun x hx => ⟨x, hx, 1, Y.one_mem, by simp⟩)
-    (fun y hy => ⟨1, X.one_mem, y, hy, by simp⟩)
-  exact this hg
-
-omit [Finite G] in
-theorem isElemAbelian_sup_of_commute {p : ℕ} {A B : Subgroup G} (hA : IsElemAbelian p A)
-    (hB : IsElemAbelian p B) (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    IsElemAbelian p (A ⊔ B) := CFSG.Open.IsElemAbelian.sup_of_commute hA hB h
-
 @[expose] def IsFixedPointFree (T A : Subgroup G) : Prop :=
   T ⊓ centralizer (A : Set G) = ⊥
 
@@ -345,18 +316,6 @@ theorem IsFixedPointFree.map_conj_iff {T A : Subgroup G} {g : G}
   rw [key, Subgroup.map_eq_bot_iff_of_injective _
     (show Function.Injective (MulAut.conj g).toMonoidHom from (MulAut.conj g).injective)]
 
-theorem eq_zpowers_of_card_eq_prime {p : ℕ} [hp : Fact p.Prime] {ℓ : Subgroup G}
-    (hℓ : Nat.card ℓ = p) {b : G} (hb : b ∈ ℓ) (hb1 : b ≠ 1) : ℓ = zpowers b := by
-  have h1 : orderOf b ∣ p := by
-    have := orderOf_dvd_natCard (⟨b, hb⟩ : ℓ)
-    rwa [Subgroup.orderOf_mk, hℓ] at this
-  have hord : orderOf b = p := by
-    rcases (Nat.dvd_prime hp.out).mp h1 with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hb1
-    · exact h
-  exact (Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr hb)
-    (by rw [Nat.card_zpowers, hord, hℓ])).symm
-
 theorem eq_or_le_of_isFixedPointFree {p : ℕ} [hp : Fact p.Prime] {E U X T : Subgroup G} {h : G}
     (hE : IsElemAbelian p E) (hEc : Nat.card E = p ^ 3) (hUE : U ≤ E) (hXE : X ≤ E)
     (hXc : Nat.card X = p) (hUX : Disjoint U X) (hT : IsFieldTorus p U h)
@@ -374,7 +333,7 @@ theorem eq_or_le_of_isFixedPointFree {p : ℕ} [hp : Fact p.Prime] {E U X T : Su
   have hUc := hT.card_eq
   have hsupUX : U ⊔ X = E := by
     have hc1 := CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer U X
-      (le_normalizer_of_commute fun x hx u hu => hcomm x (hXE hx) u (hUE hu)) hUX
+      (y10x_le_normalizer_of_comm fun x hx u hu => hcomm x (hXE hx) u (hUE hu)) hUX
     refine Subgroup.eq_of_le_of_card_ge (sup_le hUE hXE) ?_
     rw [hEc, hc1, hUc, hXc, pow_succ]
   have hℓne : ℓ ≠ ⊥ := fun h0 => by
@@ -382,15 +341,15 @@ theorem eq_or_le_of_isFixedPointFree {p : ℕ} [hp : Fact p.Prime] {E U X T : Su
     omega
   obtain ⟨⟨b, hbℓ⟩, hb1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hℓne
   have hb1' : b ≠ 1 := fun h => hb1 (Subtype.ext h)
-  have hℓb : ℓ = zpowers b := eq_zpowers_of_card_eq_prime hℓc hbℓ hb1'
-  obtain ⟨π, hπU, ξ, hξX, hbπξ⟩ := exists_mul_of_mem_sup_of_commute
+  have hℓb : ℓ = zpowers b := zpowers_eq_of_mem_ne_one hℓc hbℓ hb1'
+  obtain ⟨π, hπU, ξ, hξX, hbπξ⟩ := exists_mul_of_mem_sup_of_comm
     (fun u hu x hx => hcomm u (hUE hu) x (hXE hx)) (hsupUX ▸ hℓE hbℓ)
   have hξ1 : ξ ≠ 1 := by
     rintro rfl
     apply hℓU
     rw [hℓb, zpowers_le, hbπξ, mul_one]
     exact hπU
-  have hXξ : X = zpowers ξ := eq_zpowers_of_card_eq_prime hXc hξX hξ1
+  have hXξ : X = zpowers ξ := zpowers_eq_of_mem_ne_one hXc hξX hξ1
   have hπ1 : π ≠ 1 := by
     rintro rfl
     apply hℓX
@@ -401,8 +360,8 @@ theorem eq_or_le_of_isFixedPointFree {p : ℕ} [hp : Fact p.Prime] {E U X T : Su
     exact hBact (hXfpf.mono (by rw [hXξ, zpowers_le]; exact hξB))
   have hBUcomm : ∀ u ∈ U, ∀ β ∈ B, u * β = β * u := fun u hu β hβ =>
     hcomm u (hUE hu) β (hBE hβ)
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer (A := U)
-    (B := B) (le_normalizer_of_commute fun β hβ u hu => (hBUcomm u hu β hβ).symm)
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := U)
+    (B := B) (y10x_le_normalizer_of_comm fun β hβ u hu => (hBUcomm u hu β hβ).symm)
   rw [hUc, hBc] at hprod
   have hDc : Nat.card (U ⊓ B : Subgroup G) = p := by
     have h1 : Nat.card (U ⊓ B : Subgroup G) ∣ p ^ 2 :=
@@ -430,7 +389,7 @@ theorem eq_or_le_of_isFixedPointFree {p : ℕ} [hp : Fact p.Prime] {E U X T : Su
         ring
       exact Nat.eq_of_mul_eq_mul_right (by omega) this
     exact Subgroup.eq_of_le_of_card_ge (sup_le hUE hBE) (by rw [hN, hEc])
-  obtain ⟨u, huU, β, hβB, hξuβ⟩ := exists_mul_of_mem_sup_of_commute hBUcomm
+  obtain ⟨u, huU, β, hβB, hξuβ⟩ := exists_mul_of_mem_sup_of_comm hBUcomm
     (hsupUB ▸ hXE hξX)
   have hπ₁ξ : u⁻¹ * ξ = β := by rw [hξuβ]; group
   have hπ₁D : u⁻¹ ∉ (U ⊓ B : Subgroup G) := by

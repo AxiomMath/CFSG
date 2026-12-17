@@ -26,7 +26,7 @@ open CFSG.LocalAnalysis.GLTheoremA.H1017.Fi22TwistNative (qGens)
 
 theorem q2_tab : ∃ T : Subgroup (Equiv.Perm (Fin 3510)), ∃ e : ℕ → Equiv.Perm (Fin 3510),
     PairTab (MonoidHom.id _) e T KF PM PX PV ∧ T = Subgroup.closure (permsA 3510 (qGens 2)) := by
-  obtain ⟨hsz, hget⟩ := CFSG.KC.Fi22RkS.rows_of (m := 3510) (K := 5) (w := 12) (by norm_num) szA
+  obtain ⟨hsz, hget⟩ := CFSG.KC.Fi22RkS.rows_of (m := 3510) (K := 5) (w := 12) (by norm_num) szTX
     rowsT
   have hPP : ∀ k < 5, PP 3510 12 (key (GI k)) := fun k hk => (hget k hk).2
   obtain ⟨g0, -, g2, g3, -⟩ := GI_vals

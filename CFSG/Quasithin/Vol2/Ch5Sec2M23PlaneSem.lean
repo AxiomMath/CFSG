@@ -164,7 +164,7 @@ theorem planePerm_mul_inv_mem (X Y : GL (Fin 3) F4)
   rw [← map_inv, ← map_mul, semΓ_inv, semΓ_mul, RingEquiv.symm_trans_self]
   have hmap : Matrix.GeneralLinearGroup.map (frobF4 : F4 →+* F4) (slinInvMat Y frobF4) = Y⁻¹ := by
     ext i j
-    simp only [slinInvMat, Matrix.GeneralLinearGroup.map_apply, RingEquiv.coe_toRingHom,
+    simp only [slinInvMat, Matrix.GeneralLinearGroup.map_apply, RingHom.coe_coe,
       RingEquiv.apply_symm_apply]
   rw [hmap]
   have hdet : ((X * Y⁻¹ : GL (Fin 3) F4) : Matrix (Fin 3) (Fin 3) F4).det = 1 := by

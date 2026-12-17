@@ -33,10 +33,6 @@ theorem Sec3.conj_of_mem_normalizer [Finite G] (hS : Sec3 T T₁) {g : G}
   have := hS.conj_gen g
   rwa [mem_normalizer_iff_conjSubgroup_eq.1 hg] at this
 
-theorem normIn_conj_left_of_mem_normalizer {g : G} (hg : g ∈ Subgroup.normalizer (T : Set G))
-    (T₁ : Subgroup G) : normIn T (conjSubgroup g T₁) = conjSubgroup g (normIn T T₁) :=
-  normIn_conjSubgroup_of_mem_normalizer hg T₁
-
 theorem normIn_conj_right_of_mem_normalizer {g : G} (hg : g ∈ Subgroup.normalizer (T : Set G))
     (T₁ : Subgroup G) : normIn (conjSubgroup g T₁) T = conjSubgroup g (normIn T₁ T) := by
   have := normIn_conj g T₁ T

@@ -1,11 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSmallPKFacts
-public import Certificates.Certificate9460
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.L34ModelS
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UPrimeExcL34
 import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAutomorphisms
+import CFSG.Mathlib.Algebra.Group.End
+import Certificates.Kernel.LocalComp.L34F9460
+public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourActionData
 
 public section
 
@@ -20,7 +22,7 @@ theorem exists_commuting_not_normalizing
     (hT'c : Nat.card T' = 9) {ρ : Equiv.Perm (Fin 42)} (hρR : ρ ∈ R) (hρ3 : ρ ^ 3 = 1)
     (hρS : ρ ∉ S) (hρT : ∀ t ∈ T', ρ * t * ρ⁻¹ ∈ T') :
     ∃ c ∈ S, c * ρ = ρ * c ∧ ∃ t ∈ T', c * t * c⁻¹ ∉ T' := by
-  obtain ⟨T₀, hT₀S, hT₀c, hT₀⟩ := Certificates.certificate9460
+  obtain ⟨T₀, hT₀S, hT₀c, hT₀⟩ := CertificateChecks.KernelLC.L34F946.spec9460
   have hfac : (Nat.card S).factorization 3 = 2 := by
     rw [card_S, Nat.factorization_def _ Nat.prime_three,
       show (20160 : ℕ) = 3 ^ 2 * 2240 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
@@ -55,11 +57,6 @@ theorem exists_commuting_not_normalizing
     rwa [show s⁻¹ * (s * c₀ * s⁻¹ * (s * t₀ * s⁻¹) * (s * c₀ * s⁻¹)⁻¹) * s = c₀ * t₀ * c₀⁻¹ by
       group] at this
 
-theorem congr_apply_apply {K G : Type} [Group K] [Group G] (ε : K ≃* G) (f : MulAut K) (k : K) :
-    (MulAut.congr ε f) (ε k) = ε (f k) := by
-  rw [MulAut.congr_apply]
-  simp
-
 theorem exists_fixed_not_mem_normalizer
     {K : Type} [Group K] [Finite K] (hK : IsLinThreeFour K)
     (T : Sylow 3 K) (f : MulAut K) (hf3 : f ^ 3 = 1)
@@ -76,7 +73,7 @@ theorem exists_fixed_not_mem_normalizer
   have hρ : ∀ k : K, ι (f k) = (ρR : Equiv.Perm (Fin 42)) * ι k * (ρR : Equiv.Perm (Fin 42))⁻¹ := by
     intro k
     have h1 := hφ ρR (ε k)
-    rw [hφρ, congr_apply_apply] at h1
+    rw [hφρ, congr_apply_mk] at h1
     rw [hι, hι, h1]
     rfl
   have hρ3 : (ρR : Equiv.Perm (Fin 42)) ^ 3 = 1 := by
@@ -92,7 +89,7 @@ theorem exists_fixed_not_mem_normalizer
     refine hfout ⟨ε.symm g, MulEquiv.ext fun k => ε.injective ?_⟩
     rw [hφρ] at hg
     have := congrArg (fun α : MulAut S => α (ε k)) hg
-    simp only [MulAut.conj_apply, congr_apply_apply] at this
+    simp only [MulAut.conj_apply, congr_apply_mk] at this
     simp [this]
   let T' : Subgroup (Equiv.Perm (Fin 42)) := (T : Subgroup K).map ι
   have hT'S : T' ≤ S := by

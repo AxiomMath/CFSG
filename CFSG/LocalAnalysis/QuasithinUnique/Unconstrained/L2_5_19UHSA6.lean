@@ -6,12 +6,9 @@ public meta import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19UHSDa
 public meta import CFSG.Sporadic.Schreier.PairHSCheck
 public meta import CFSG.Sporadic.Schreier.PairHSCert
 public meta import Certificates.Data.CFSGNative.PairSchreier.Core
-public import Certificates.Certificate2219
-public import Certificates.Certificate2220
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19UHSA6Inputs
-public import Certificates.Certificate4066
 public import Certificates.Certificate4081
-public import Certificates.Certificate2218
+import Certificates.Kernel.LocalQT.Small.C4066
 
 public noncomputable section
 
@@ -51,10 +48,7 @@ theorem wElt_append (ws₁ ws₂ : List ℕ) : wElt (ws₁ ++ ws₂) = wElt ws�
   simp [wElt]
 
 theorem wElt_cLetters : wElt cLetters = hsC := by
-  simp [wElt, cLetters, letterPerm, hsC, List.replicate, pow_succ, mul_assoc]
-
-theorem a6_check : a6Check = true :=
-  Certificates.certificate4066
+  simp -implicitDefEqProofs [wElt, cLetters, letterPerm, hsC, List.replicate, pow_succ, mul_assoc]
 
 @[expose] def nodeElt (k : ℕ) : Equiv.Perm (Fin 3850) := wElt (nodeWord k)
 
@@ -65,7 +59,7 @@ theorem a6_facts :
       (∀ k < 360, ∀ k' < 360, nodeElt k = nodeElt k' → k = k') ∧
       (∀ k < 360, orderOf (nodeElt k) = 2 →
         ∃ d ∈ PP, d * hsC * d⁻¹ = hsC * nodeElt k) := by
-  have h := a6_check
+  have h := KD.LQT.C4066.facts
   simp only [a6Check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range,
     beq_iff_eq, Bool.or_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, -⟩, -⟩, h7⟩, h8⟩ := h

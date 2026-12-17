@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.QTGen4.DSGen4.OpenLeaves
+import CFSG.Mathlib.Algebra.Star.Basic
 
 public section
 
@@ -9,23 +10,6 @@ namespace CFSG.GH74.QTGen4.DSGen4
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.H13
   CFSG.Quasithin.Background.Harris.F112S3Big
 open scoped commutatorElement
-
-private lemma s3m_perm_pow_six : ∀ y : Equiv.Perm (Fin 3), y ^ 6 = 1 := by decide
-
-private lemma s3m_gcd_six_two_pow_dvd (n : ℕ) : Nat.gcd 6 (2 ^ n) ∣ 2 := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (Nat.gcd_dvd_right 6 (2 ^ n))
-  have h6 : 2 ^ j ∣ 6 := by rw [← hj]; exact Nat.gcd_dvd_left 6 (2 ^ n)
-  rw [hj]
-  rcases Nat.lt_or_ge j 2 with hlt | hge
-  · simpa using pow_dvd_pow 2 (show j ≤ 1 by omega)
-  · exact absurd (dvd_trans (pow_dvd_pow 2 hge) h6) (by norm_num)
-
-private lemma s3m_perm_sq_of_pow {y : Equiv.Perm (Fin 3)} {n : ℕ} (h : y ^ 2 ^ n = 1) :
-    y ^ 2 = 1 := by
-  obtain ⟨c, hc⟩ := s3m_gcd_six_two_pow_dvd n
-  have hg : y ^ Nat.gcd 6 (2 ^ n) = 1 := pow_gcd_eq_one.mpr ⟨s3m_perm_pow_six y, h⟩
-  calc y ^ 2 = y ^ (Nat.gcd 6 (2 ^ n) * c) := by rw [← hc]
-    _ = 1 := by rw [pow_mul, hg, one_pow]
 
 private lemma s3m_perm_key_inv : ∀ x y : Equiv.Perm (Fin 3), x * x = 1 → x ≠ 1 → y * y = 1 →
     (y * x) * (y * x) = 1 → y = 1 ∨ y = x := by decide
@@ -158,7 +142,7 @@ theorem leafS3Module : LeafS3Module := by
     have h1 : (⟨g, hgL⟩ : ↥L) ^ 2 ^ n = 1 := Subtype.ext (by simpa using hn')
     have h2 : φ ⟨g, hgL⟩ ^ 2 ^ n = 1 := by rw [← map_pow, h1, map_one]
     rw [← sq]
-    exact s3m_perm_sq_of_pow h2
+    exact perm3_sq_of_two_pow h2
   have hx1 : φ ⟨t, htL⟩ ≠ 1 := fun h => htO (hker ⟨t, htL⟩ h)
   have hxx : φ ⟨t, htL⟩ * φ ⟨t, htL⟩ = 1 := hTsq t htT htL
   have hcoset : ∀ g ∈ T, g ∈ pCoreOf 2 L ∨ t⁻¹ * g ∈ pCoreOf 2 L := by

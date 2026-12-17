@@ -14,7 +14,7 @@ open CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor (PointConfig pointConfig
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x : G}
   {J : Subgroup G}
 
-private theorem core_conj_aux {c : G} (hc : c ∈ Subgroup.normalizer (J : Set G)) {o : G}
+public theorem core_conj_aux {c : G} (hc : c ∈ Subgroup.normalizer (J : Set G)) {o : G}
     (ho : o ∈ rankThreePrimeCore p J) : c * o * c⁻¹ ∈ rankThreePrimeCore p J := by
   have hJ : J.map (MulAut.conj c).toMonoidHom = J := Subgroup.mem_normalizer_iff_map_conj_eq.mp hc
   have hOJ : rankThreePrimeCore p J ≤ J := CFSG.AGLEmbedding.glbPrimeCore_le p J
@@ -61,10 +61,6 @@ private theorem core_conj_aux {c : G} (hc : c ∈ Subgroup.normalizer (J : Set G
       group
     rwa [e] at h1
 
-theorem u3_core_conj {c : G} (hc : c ∈ Subgroup.normalizer (J : Set G)) {o : G}
-    (ho : o ∈ rankThreePrimeCore p J) : c * o * c⁻¹ ∈ rankThreePrimeCore p J :=
-  core_conj_aux hc ho
-
 theorem u3K0_conj_gen {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop} (hc : PointConfig Typ G p P M x J) :
     ∀ c ∈ Subgroup.centralizer ({x} : Set G), ∀ k ∈ u3K0 p x J, c * k * c⁻¹ ∈ u3K0 p x J := by
   intro c hcC k hk
@@ -75,7 +71,7 @@ theorem u3K0_conj_gen {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop} (hc : Point
   have hj' : c⁻¹ * j * c ∈ J := by
     have := (Subgroup.mem_normalizer_iff.mp (inv_mem hcN) j).mp hj
     simpa using this
-  have h1 := u3_core_conj hcN (hkO (c⁻¹ * j * c) hj')
+  have h1 := core_conj_aux hcN (hkO (c⁻¹ * j * c) hj')
   have e : c * (k * (c⁻¹ * j * c) * k⁻¹ * (c⁻¹ * j * c)⁻¹) * c⁻¹ =
       c * k * c⁻¹ * j * (c * k * c⁻¹)⁻¹ * j⁻¹ := by
     group
@@ -86,7 +82,7 @@ theorem u3_core_le_K0_gen {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop} (hc : P
   have hOJ : rankThreePrimeCore p J ≤ J := CFSG.AGLEmbedding.glbPrimeCore_le p J
   refine ⟨hc.le_cent (hOJ ho), Subgroup.le_normalizer (hOJ ho), fun j hj => ?_⟩
   have h1 : j * o⁻¹ * j⁻¹ ∈ rankThreePrimeCore p J :=
-    u3_core_conj (Subgroup.le_normalizer hj) (inv_mem ho)
+    core_conj_aux (Subgroup.le_normalizer hj) (inv_mem ho)
   have h2 := mul_mem ho h1
   have e : o * (j * o⁻¹ * j⁻¹) = o * j * o⁻¹ * j⁻¹ := by group
   rwa [e] at h2
@@ -145,3 +141,16 @@ theorem u3_T_inf_K0_gen {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop} (hc : Poi
   exact this
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux
+open CFSG.Open
+open CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {p : ℕ} {x : G} {J : Subgroup G}
+
+public theorem u3K0_le_C : u3K0 p x J ≤ Subgroup.centralizer ({x} : Set G) :=
+  fun _ hk => hk.1
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux

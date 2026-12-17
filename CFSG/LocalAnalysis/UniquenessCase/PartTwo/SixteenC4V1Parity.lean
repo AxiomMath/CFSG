@@ -208,7 +208,7 @@ theorem s16c4v1_parity_false (S : s16c4v1_Sit D V L hV) (hstd : s16c4v1_Std D) {
   obtain ⟨k, hk1, hk⟩ := s16c4v1_card_v1 S hstd.r1217 hz
   let Z : Subgroup G := V ⊓ Subgroup.centralizer ({a} : Set G)
   have hcardV : Nat.card (conjSubgroup V g) = 2 ^ (8 + 2 * k) := by
-    rw [E3.card_conjSubgroup, s16c4v1_card_V S, hk]
+    rw [S153E.card_conjSubgroup153, s16c4v1_card_V S, hk]
     rw [show (4 : ℕ) ^ k = 2 ^ (2 * k) by
       rw [show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_mul]]
     rw [← pow_add]
@@ -227,7 +227,7 @@ theorem s16c4v1_parity_false (S : s16c4v1_Sit D V L hV) (hstd : s16c4v1_Std D) {
     rw [E3.conjSubgroup_inf, E3.conjSubgroup_centralizer, E3.conjSubgroup_conj_inv]
   have hcardY : Nat.card (V ⊓ Subgroup.centralizer (conjSubgroup Z g⁻¹ : Set G) : Subgroup G) =
       2 ^ (5 + 2 * k) := by
-    rw [← hconj, E3.card_conjSubgroup, hcardAZ]
+    rw [← hconj, S153E.card_conjSubgroup153, hcardAZ]
   have hg'' : s16c4v1_Cex D V g⁻¹⁻¹ := by rw [inv_inv]; exact hg
   have hYle : conjSubgroup Z g⁻¹ ≤ conjSubgroup V g⁻¹ :=
     E3.conjSubgroup_mono_left g⁻¹ inf_le_left

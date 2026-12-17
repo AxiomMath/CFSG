@@ -64,11 +64,4 @@ theorem typeOf_spec {t i lab : ℕ} (h : typeOf t i = lab)
     (hlab : lab < 3) : ∃ t' < 64, ∃ j < 36, yPerm t' j * yPerm t i * (yPerm t' j)⁻¹ = rhoPerm lab :=
   h ▸ wIsoTypeParts.types t i (h ▸ hlab)
 
-theorem typeOf_ne {t i t' i' : ℕ} (ht : t < 64) (hi : i < 36)
-    (ht' : t' < 64) (hi' : i' < 36) (hS : repInS.contains i = false)
-    (hS' : repInS.contains i' = false) (h2 : yPerm t i * yPerm t i = 1)
-    (h2' : yPerm t' i' * yPerm t' i' = 1) (hc : yPerm t i * yPerm t' i' = yPerm t' i' * yPerm t i)
-    (hn : yPerm t i * yPerm t' i' ∉ S) : typeOf t i ≠ typeOf t' i' :=
-  wIsoTypeParts.pairs t ht i hi t' ht' i' hi' hS hS' h2 h2' hc hn
-
 end CFSG.ComponentClassification.GrSLit.L34Facts.Real.WIso

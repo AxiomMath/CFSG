@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecABasicOrbit
 public import CFSG.Quasithin.Vol2.Ch10SecBSetup
 public import CFSG.Quasithin.Vol2.Ch10StatementsC
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,24 +12,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecB
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Quasithin.H13
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_mem_normalizer_not_mem_of_lt {P Q : Subgroup G} (hQ : IsPGroup 2 Q)
-    (hPQ : P < Q) : ∃ x ∈ Q, x ∉ P ∧ x ∈ Subgroup.normalizer (P : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent Q := hQ.isNilpotent
-  have hlt : P.subgroupOf Q < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hPQ.not_ge fun x hx => ?_
-    have hx' : (⟨x, hx⟩ : Q) ∈ P.subgroupOf Q := by
-      rw [htop]
-      trivial
-    exact Subgroup.mem_subgroupOf.mp hx'
-  obtain ⟨y, hyN, hyP⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := Q) _ hlt)
-  refine ⟨y, y.2, fun h => hyP (Subgroup.mem_subgroupOf.mpr h), ?_⟩
-  have hy : y ∈ (Subgroup.normalizer (P : Set G)).subgroupOf Q := by
-    rw [Subgroup.subgroupOf_normalizer_eq hPQ.le]
-    exact hyN
-  exact Subgroup.mem_subgroupOf.mp hy
 
 variable {T L I : Subgroup G}
 
@@ -41,7 +24,7 @@ theorem isSylowTwoOf_T1_of_inM (h331 : Stmt3_3_1) (h37 : Vol2Native.A37ForSQTKCa
   obtain ⟨S, hT1S, hS⟩ := exists_isSylowTwoOf_of_le hT1H hT1p
   by_contra hns
   have hlt : T1 T L < S := lt_of_le_of_ne hT1S fun h => hns (h ▸ hS)
-  obtain ⟨x, hxS, hxT1, hxN⟩ := exists_mem_normalizer_not_mem_of_lt hS.isPGroup hlt
+  obtain ⟨x, hxS, hxT1, hxN⟩ := exists_mem_normalizer_of_lt hS.isPGroup hlt
   have hPM : S ⊓ Subgroup.normalizer (T1 T L : Set G) ≤ fsuM T L :=
     inf_le_right.trans (h1025 G T L I hyp)
   have hPp : IsPGroup 2 ↥(S ⊓ Subgroup.normalizer (T1 T L : Set G)) :=

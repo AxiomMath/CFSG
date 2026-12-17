@@ -208,7 +208,7 @@ theorem charTwo_of_naturalSectionOn {W L M : Subgroup G} {n : ℕ}
     rfl
   have hmem : (⟨x, hxL⟩ : ↥L) ∈ α.ker := hα1
   rw [hαker] at hmem
-  exact (CFSG.mem_openPCoreOf_iff ⟨x, hxL⟩).mpr hmem
+  exact (Sec17.PropU.pu_mem_pCoreOf_iff ⟨x, hxL⟩).mpr hmem
 
 omit [Finite G] in
 theorem isQuasisimple_quotient_pCore_of_altHom {L : Subgroup G} {n : ℕ} (hn5 : 5 ≤ n)

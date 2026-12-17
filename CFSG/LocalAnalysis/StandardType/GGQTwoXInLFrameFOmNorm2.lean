@@ -26,7 +26,7 @@ noncomputable def normFrameFrob {K M U V : Type} [Field K] [Finite K]
 noncomputable def normFrameTorus {K M U V : Type} [Field K] [Finite K]
     [Field M] [Algebra K M] [AddCommGroup U] [Module K U] [AddCommGroup V] [Module K V]
     {n : ℕ} (Φ : ((Fin n → M) × U) ≃ₗ[K] V) (u : Fin n → Mˣ) : V ≃ₗ[K] V :=
-  TraceFrame.rhoEquiv Φ (TauCeti.diagGL u)
+  TraceFrame.rhoEquiv Φ (Matrix.GeneralLinearGroup.diagonal u)
 
 lemma normFrameFrob_apply {K M U V : Type} [Field K] [Finite K]
     [Field M] [Algebra K M] [AddCommGroup U] [Module K U] [AddCommGroup V] [Module K V]
@@ -42,7 +42,7 @@ lemma normFrameTorus_apply {K M U V : Type} [Field K] [Finite K]
     {n : ℕ} {Φ : ((Fin n → M) × U) ≃ₗ[K] V} (u : Fin n → Mˣ)
     (d : Fin n → M) (w : U) :
     normFrameTorus Φ u (Φ (d, w)) = Φ (fun i => (u i : M) * d i, w) := by
-  rw [normFrameTorus, TraceFrame.rhoEquiv_apply, TauCeti.diagGL_coe]
+  rw [normFrameTorus, TraceFrame.rhoEquiv_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   congr 1
   refine Prod.ext ?_ rfl
   funext i
@@ -73,10 +73,10 @@ lemma normFrameTorus_pow_three {K M U V : Type} [Field K] [Finite K]
   have hu' : u ^ 3 = 1 := by
     funext i
     exact Units.ext (hu i)
-  have hA : TauCeti.diagGL u ^ 3 = 1 := by
+  have hA : Matrix.GeneralLinearGroup.diagonal u ^ 3 = 1 := by
     rw [← map_pow, hu', map_one]
   have hcalc : normFrameTorus Φ u ^ 3 =
-      TraceFrame.rhoEquiv Φ (TauCeti.diagGL u ^ 3) := by
+      TraceFrame.rhoEquiv Φ (Matrix.GeneralLinearGroup.diagonal u ^ 3) := by
     rw [pow_three', pow_three', normFrameTorus, TraceFrame.rhoEquiv_mul,
       TraceFrame.rhoEquiv_mul]
   rw [hcalc, hA, TraceFrame.rhoEquiv_one]

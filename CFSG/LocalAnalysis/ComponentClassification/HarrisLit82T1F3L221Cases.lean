@@ -4,6 +4,7 @@ public import CFSG.LieType.HighestRoot.CentChevalleySLThree
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1PullBackSpin
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 
 public noncomputable section
 
@@ -14,17 +15,13 @@ open scoped MatrixGroups Pointwise
 
 namespace F3L221
 
-theorem gwIsQuasisimple {Q : Type*} [Group Q] (hQ : IsQuasisimple Q) :
-    GorensteinWalter.IsQuasisimple Q :=
-  ⟨LocalCores.isQuasisimple_nontrivial hQ, (Group.isPerfect_def).1 hQ.1, hQ.2.1⟩
-
 variable {Y : Type} [Group Y] [Finite Y]
 
 theorem isSolvable_of_isSolvableTwoComponentIn {K A : Subgroup Y}
     (hK : IsSolvableTwoComponentIn K A) : Group.IsSolvable ↥K := by
   have h3 : Nat.card (ZMod 3) = 3 := by rw [Nat.card_eq_fintype_card, ZMod.card]
   have : Group.IsSolvable ↥(pPrimeCore 2 ↥K) :=
-    CFSG.FeitThompson.isSolvable_of_odd_natCard _ (odd_card_pPrimeCore_two ↥K)
+    CFSG.FeitThompson.isSolvable_of_odd_natCard _ (OddStandard.ThmC.O2.A8.oc_odd_card ↥K)
   have : Group.IsSolvable (↥K ⧸ pPrimeCore 2 ↥K) := by
     have : Group.IsSolvable SL(2, ZMod 3) :=
       LieType.HighestRoot.isSolvable_of_mulEquiv h3 (MulEquiv.refl _)
@@ -45,7 +42,7 @@ theorem commute_of_isQuasisimple {C D K : Subgroup Y} (hDC : D ≤ C)
   have hEq : IsQuasisimple ↥(D.subgroupOf C) :=
     LocalCores.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hDC).symm hDq
   have hE : GorensteinWalter.IsComponentOf (D.subgroupOf C) (⊤ : Subgroup ↥C) :=
-    ⟨le_top, hDs.subgroupOf, gwIsQuasisimple hEq⟩
+    ⟨le_top, hDs.subgroupOf, Quasithin.SBc3.gwQuasisimple hEq⟩
   rcases GorensteinWalter.component_le_or_commutator_eq_bot hE hKs with hle | hbot
   · exfalso
     have hDK : D ≤ K := fun d hd =>
@@ -76,25 +73,6 @@ theorem commute_of_centralizes {L K : Subgroup Y} (hLs : L.IsSubnormal)
     (isSolvable_of_isSolvableTwoComponentIn hK)
 
 omit [Finite Y] in
-theorem mem_normalizer_iff_map_conj_eq {L : Subgroup Y} {g : Y} :
-    g ∈ normalizer (L : Set Y) ↔ L.map (MulAut.conj g).toMonoidHom = L := by
-  constructor
-  · intro hg
-    ext x
-    rw [mem_map_equiv, MulAut.conj_symm_apply]
-    have h1 := (mem_normalizer_iff.mp (inv_mem hg) x)
-    rw [inv_inv] at h1
-    exact h1.symm
-  · intro h
-    rw [mem_normalizer_iff]
-    intro x
-    have h1 : x ∈ L ↔ g * x * g⁻¹ ∈ L.map (MulAut.conj g).toMonoidHom := by
-      rw [mem_map_equiv, MulAut.conj_symm_apply]
-      rw [show g⁻¹ * (g * x * g⁻¹) * g = x by group]
-    rw [h] at h1
-    exact h1
-
-omit [Finite Y] in
 theorem exists_sq_eq_of_odd {K : Subgroup Y} {x : Y} (hx : x ∈ K) (hodd : Odd (orderOf x)) :
     ∃ y ∈ K, y * y = x := by
   obtain ⟨m, hm⟩ := hodd
@@ -109,7 +87,7 @@ theorem le_of_forall_odd {K A : Subgroup Y} (hK : IsSolvableTwoComponentIn K A) 
   set R := pPrimeCore 2 ↥K with hR
   set π := QuotientGroup.mk' R with hπ
   set N' := N.subgroupOf K with hN'
-  have hodd := odd_card_pPrimeCore_two ↥K
+  have hodd := OddStandard.ThmC.O2.A8.oc_odd_card ↥K
   obtain ⟨φ, hφ⟩ : ∃ φ : SL(2, ZMod 3) →* ↥K ⧸ R, Function.Surjective φ := by
     rcases hK.2.2.2 with h | h
     · obtain ⟨e⟩ := h
@@ -179,9 +157,9 @@ theorem false_of_not_mem_normalizer {L K : Subgroup Y} (hLs : L.IsSubnormal)
       LocalCores.isQuasisimple_of_mulEquiv (L.equivMapOfInjective _ (MulAut.conj g).injective)
         hLq
     exact ⟨le_top, (hLs.map (f := (MulAut.conj g).toMonoidHom)
-      (MulAut.conj g).surjective).subgroupOf, gwIsQuasisimple hq⟩
+      (MulAut.conj g).surjective).subgroupOf, Quasithin.SBc3.gwQuasisimple hq⟩
   have hcompL : GorensteinWalter.IsComponentOf L (⊤ : Subgroup Y) :=
-    ⟨le_top, hLs.subgroupOf, gwIsQuasisimple hLq⟩
+    ⟨le_top, hLs.subgroupOf, Quasithin.SBc3.gwQuasisimple hLq⟩
   have hcomm : ∀ {A B : Subgroup Y}, GorensteinWalter.IsComponentOf A ⊤ →
       GorensteinWalter.IsComponentOf B ⊤ → A ≠ B → ∀ a ∈ A, ∀ b ∈ B, a * b = b * a := by
     intro A B hA hB hAB a ha b hb
@@ -209,7 +187,7 @@ theorem false_of_not_mem_normalizer {L K : Subgroup Y} (hLs : L.IsSubnormal)
       MulAut.conj_apply, MonoidHom.id_apply]
     exact hσσ x
   set L' := cj z with hL'
-  have hL'ne : L' ≠ L := fun h => hzN (mem_normalizer_iff_map_conj_eq.mpr h)
+  have hL'ne : L' ≠ L := fun h => hzN (sz32b_mem_normalizer_iff_map.mpr h)
   have hLL' : ∀ a ∈ L, ∀ b ∈ L', a * b = b * a := hcomm hcompL (hcomp z) (Ne.symm hL'ne)
   have hconjL : ∀ {x : Y}, x ∈ L → z * x * z⁻¹ ∈ L' := fun hx => ⟨_, hx, rfl⟩
   have hconjL' : ∀ {x : Y}, x ∈ L' → z * x * z⁻¹ ∈ L := by
@@ -286,7 +264,7 @@ theorem false_of_not_mem_normalizer {L K : Subgroup Y} (hLs : L.IsSubnormal)
     exact hMs.subgroupOf
   have hDMC : D ≤ M ⊓ C := by
     rintro _ ⟨x, rfl⟩
-    exact mem_inf.mpr ⟨mul_mem (mem_sup_left x.2) (mem_sup_right (hconjL x.2)), hDC ⟨x, rfl⟩⟩
+    exact mem_inf.mpr ⟨mul_mem (Subgroup.mem_sup_left x.2) (Subgroup.mem_sup_right (hconjL x.2)), hDC ⟨x, rfl⟩⟩
   have hconjD : ∀ y ∈ M ⊓ C, ∀ x : ↥L, y * φ x * y⁻¹ ∈ D := by
     intro y hy x
     obtain ⟨hyM, hyC⟩ := mem_inf.mp hy
@@ -351,7 +329,7 @@ theorem false_of_not_mem_normalizer {L K : Subgroup Y} (hLs : L.IsSubnormal)
     rw [← hx]
     exact hconjD g g.2 x
   have hDs : (D.subgroupOf C).IsSubnormal :=
-    CFSG.GroupTheory.isSubnormal_subgroupOf_trans hDMC inf_le_right hDn.isSubnormal hMC
+    fj_isSubnormal_subgroupOf_trans hDMC inf_le_right hDn.isSubnormal hMC
   have hKD : ∀ k ∈ K, ∀ d ∈ D, k * d = d * k :=
     commute_of_isQuasisimple hDC hDs hDq hK.1 hK.2.1 (isSolvable_of_isSolvableTwoComponentIn hK)
   have hperm : ∀ k ∈ K, cj k = L ∨ cj k = L' := by
@@ -412,10 +390,10 @@ theorem false_of_not_mem_normalizer {L K : Subgroup Y} (hLs : L.IsSubnormal)
   have hsq : ∀ y ∈ K, y * y ∈ normalizer (L : Set Y) := by
     intro y hy
     rcases hperm y hy with h | h
-    · have hyN := mem_normalizer_iff_map_conj_eq.mpr h
+    · have hyN := sz32b_mem_normalizer_iff_map.mpr h
       exact mul_mem hyN hyN
     · have hyz : y * z = z * y := mem_centralizer_singleton_iff.mp (hK.1 hy)
-      rw [mem_normalizer_iff_map_conj_eq]
+      rw [sz32b_mem_normalizer_iff_map]
       change cj (y * y) = L
       rw [hcjmul, h, hL', ← hcjmul, hyz, hcjmul, h, hL', hσσL]
   have hKN : K ≤ normalizer (L : Set Y) := le_of_forall_odd hK fun x hx hodd => by

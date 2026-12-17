@@ -56,7 +56,7 @@ theorem sec4I5Goldschmidt_of_noLayer (hG : Goldschmidt1974) (hL : Sec4I5NoLayer)
     Sec4I5Goldschmidt := by
   intro G _ _ _ hnab hind T T₁ T₂ a h hq h16 h4 hP g hg
   have hAab : IsElemAbelian 2 (sec4A T T₁ T₂) := h.isElemAbelian_sec4A
-  obtain ⟨S, hAS⟩ := (isPGroup_two_of_isElemAbelian hAab).exists_le_sylow
+  obtain ⟨S, hAS⟩ := (Quasithin.G92.isPGroup_two_of_elem hAab).exists_le_sylow
   have hcl : ∀ x ∈ sec4A T T₁ T₂, ∀ k : NQuot T,
       k⁻¹ * x * k ∈ (S : Subgroup (NQuot T)) → k⁻¹ * x * k ∈ sec4A T T₁ T₂ :=
     fun x hx k hk => h.sec4A_stronglyClosed hP S.isPGroup hAS hx k hk

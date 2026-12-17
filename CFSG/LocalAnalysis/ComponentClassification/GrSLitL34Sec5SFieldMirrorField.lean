@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SFieldMirr
 public import CFSG.GroupTheory.ConjTransport
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SFieldMirrorAut
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Aux.L364Ord
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public section
 
@@ -20,7 +21,7 @@ private lemma card_statedProj_statedSL_three_lt {K K' : Type} [Field K] [Finite 
   set q := Nat.card K with hqdef
   have hpq : 0 < q := by omega
   have htop : Nat.card (Open.StatedProj (Open.StatedSL 3 K)) < q ^ 8 := by
-    rw [CFSG.HardMathSupport.Dickson.Sec6.Up34Ord.card_psl3]
+    rw [Quasithin.S146zY.FiveOdd.card_statedProj_statedSL_three]
     calc q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) / Nat.gcd 3 (q - 1)
         ≤ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) := Nat.div_le_self _ _
       _ < q ^ 3 * (q ^ 2 * q ^ 3) := by
@@ -29,7 +30,7 @@ private lemma card_statedProj_statedSL_three_lt {K K' : Type} [Field K] [Finite 
             (Nat.sub_lt (pow_pos hpq 3) (by norm_num))
       _ = q ^ 8 := by ring
   have hbot : q ^ 8 ≤ Nat.card (Open.StatedProj (Open.StatedSL 3 K')) := by
-    rw [CFSG.HardMathSupport.Dickson.Sec6.Up34Ord.card_psl3, hK]
+    rw [Quasithin.S146zY.FiveOdd.card_statedProj_statedSL_three, hK]
     rw [Nat.le_div_iff_mul_le
       (Nat.pos_of_dvd_of_pos (Nat.gcd_dvd_left 3 (q ^ 2 - 1)) (by norm_num))]
     have hgcd : Nat.gcd 3 (q ^ 2 - 1) ≤ 3 :=
@@ -88,7 +89,7 @@ theorem false_of_field_host_field_normal (hcat : L3TwoPowProperFixedCatalog)
   have hPM : P ≤ M := hPt.trans hCM
   have hOX : pPrimeCore 2 (↥M ⧸ pPrimeCore 2 ↥M) = ⊥ :=
     GH74.pPrimeCore_quotient_pPrimeCore_eq_bot _ 2
-  have hOL : pPrimeCore 2 ↥L = ⊥ := pPrimeCore_eq_bot_of_isSubnormal hOX hL.2
+  have hOL : pPrimeCore 2 ↥L = ⊥ := HarrisLit.pPrimeCore_eq_bot_of_isSubnormal hOX hL.2
   have hZL : Open.fusionZStar ↥L = center ↥L := by
     refine CatLeaf.fusionZStar_eq_center_of_quasisimple hL.1 ?_
     rw [hOL]
@@ -174,7 +175,7 @@ theorem false_of_field_host_field_normal (hcat : L3TwoPowProperFixedCatalog)
   have hfixC : FixedCommutingProduct.fixedSubgroup cL =
       (L ⊓ centralizer ({u} : Set (↥M ⧸ pPrimeCore 2 ↥M))).subgroupOf L := by
     ext x
-    rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, mem_subgroupOf, mem_inf,
+    rw [CatFC.nfdc_mem_fixedSubgroup, mem_subgroupOf, mem_inf,
       mem_centralizer_singleton_iff]
     constructor
     · intro hx
@@ -192,7 +193,7 @@ theorem false_of_field_host_field_normal (hcat : L3TwoPowProperFixedCatalog)
         _ = (x : ↥M ⧸ pPrimeCore 2 ↥M) := by group
   have hPbarFix : Pbar ≤ FixedCommutingProduct.fixedSubgroup cL := by
     intro x hx
-    rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff]
+    rw [CatFC.nfdc_mem_fixedSubgroup]
     apply Subtype.ext
     have hx' : (x : ↥M ⧸ pPrimeCore 2 ↥M) ∈ (P.subgroupOf M).map π := by
       rw [hPbar] at hx
@@ -291,7 +292,7 @@ theorem false_of_field_host_swap_pair (hcat : L3TwoPowProperFixedCatalog)
     simpa [Lg, a] using hpair g
   have hLg_mul : ∀ g h : X, Lg (g * h) = (Lg h).map (MulAut.conj g).toMonoidHom := by
     intro g h
-    exact (CFSG.GroupTheory.map_conj_map_conj g h L).symm
+    exact (ct2_map_map g h L).symm
   have hmap_inj : ∀ g : X, Function.Injective
       (fun H : Subgroup X => H.map (MulAut.conj g).toMonoidHom) :=
     fun g => Subgroup.map_injective (MulAut.conj g).injective

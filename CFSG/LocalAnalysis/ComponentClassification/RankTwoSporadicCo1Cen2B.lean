@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo1Cen2BTests
 public import CFSG.Sporadic.Co1Block.TwoBComp
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo1PW
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -16,27 +18,6 @@ section Generic
 
 variable {C : Type*} [Group C]
 
-theorem commutator_le_self' (L : Subgroup C) : ⁅L, L⁆ ≤ L :=
-  commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
-theorem commutatorElement_mul_right_of_comm {x y k : C} (h : x * k = k * x) :
-    ⁅x, y * k⁆ = ⁅x, y⁆ := by
-  simp only [commutatorElement_def, mul_inv_rev]
-  have h' : k * x⁻¹ = x⁻¹ * k := by
-    rw [mul_inv_eq_iff_eq_mul, mul_assoc, ← h, ← mul_assoc, inv_mul_cancel, one_mul]
-  calc x * (y * k) * x⁻¹ * (k⁻¹ * y⁻¹) = x * y * (k * x⁻¹) * k⁻¹ * y⁻¹ := by group
-    _ = x * y * (x⁻¹ * k) * k⁻¹ * y⁻¹ := by rw [h']
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
-theorem commutatorElement_mul_left_of_comm {x y k : C} (h : k * y = y * k) :
-    ⁅x * k, y⁆ = ⁅x, y⁆ := by
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc x * k * y * (k⁻¹ * x⁻¹) * y⁻¹ = x * (k * y) * k⁻¹ * x⁻¹ * y⁻¹ := by group
-    _ = x * (y * k) * k⁻¹ * x⁻¹ * y⁻¹ := by rw [h]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
 theorem commutator_le_of_central {H N K : Subgroup C} (hNH : N ≤ H)
     (hK : ∀ k ∈ K, ∀ h ∈ H, k * h = h * k) (hH : ∀ h ∈ H, ∃ l ∈ N, ∃ k ∈ K, h = l * k) :
     ⁅H, H⁆ ≤ ⁅N, N⁆ := by
@@ -44,8 +25,8 @@ theorem commutator_le_of_central {H N K : Subgroup C} (hNH : N ≤ H)
   intro h₁ h₁H h₂ h₂H
   obtain ⟨l₁, hl₁, k₁, hk₁, rfl⟩ := hH h₁ h₁H
   obtain ⟨l₂, hl₂, k₂, hk₂, rfl⟩ := hH h₂ h₂H
-  rw [commutatorElement_mul_right_of_comm (hK k₂ hk₂ _ h₁H).symm,
-    commutatorElement_mul_left_of_comm (hK k₁ hk₁ l₂ (hNH hl₂))]
+  rw [comm_mul_of_commute (hK k₂ hk₂ _ h₁H).symm,
+    commutator_mul_left_of_commute (hK k₁ hk₁ l₂ (hNH hl₂))]
   exact commutator_mem_commutator hl₁ hl₂
 
 variable {n : ℕ} (φ : C →* Equiv.Perm (Fin n))
@@ -104,22 +85,7 @@ theorem le_closure_conj_of_simple {D : Subgroup (Equiv.Perm (Fin n))} (hD : IsSi
     hker k (mem_inf.mp hk).1 (MonoidHom.mem_ker.mp (mem_inf.mp hk).2) l hl
   calc L = ⁅L, L⁆ := hLperf.symm
     _ ≤ ⁅N, N⁆ := commutator_le_of_central hNL hK hdec
-    _ ≤ N := commutator_le_self' N
-
-theorem commutator_eq_self_of_simple {D : Subgroup C} (hD : IsSimpleGroup D) {a b : C}
-    (ha : a ∈ D) (hb : b ∈ D) (hab : a * b ≠ b * a) : ⁅D, D⁆ = D := by
-  rw [← Subgroup.map_subtype_commutator]
-  have htop : commutator D = ⊤ := by
-    rcases (commutator_normal (⊤ : Subgroup D) ⊤).eq_bot_or_eq_top with h | h
-    · exfalso
-      apply hab
-      have hc : ⁅(⟨a, ha⟩ : D), ⟨b, hb⟩⁆ ∈ commutator D :=
-        commutator_mem_commutator (mem_top _) (mem_top _)
-      rw [show commutator D = ⁅(⊤ : Subgroup D), ⊤⁆ from rfl, h, mem_bot,
-        commutatorElement_eq_one_iff_mul_comm] at hc
-      exact congrArg Subtype.val hc
-    · exact h
-  rw [htop, ← MonoidHom.range_eq_map, range_subtype]
+    _ ≤ N := Subgroup.commutator_le_self N
 
 theorem mem_of_card_le {K : Subgroup C} [Finite K] {S : Set C} (hSf : S.Finite) (hSK : S ⊆ K)
     (hK : Nat.card K ≤ S.ncard) {k : C} (hk : k ∈ K) : k ∈ S := by
@@ -257,20 +223,45 @@ theorem eq_one_of_comm_twoBD (hm : co1Cen2BMovedOK twoBHSteps = true)
 
 end Cent
 
-noncomputable irreducible_def co1XC :
-    C₁ := d₂C twoBXY.1
+/-! The elements below are concrete matrices. Each is the value of a private `opaque`, as
+`irreducible_def` used to do, so that the kernel cannot unfold them into matrix computations
+while checking the proofs in this file; the `_def` lemmas are the only way to unfold them. -/
 
-noncomputable irreducible_def co1YC :
-    C₁ := d₂C twoBXY.2
+private noncomputable opaque co1XCVal : {c : C₁ // c = d₂C twoBXY.1} := ⟨_, rfl⟩
 
-noncomputable irreducible_def co1E2C :
-    C₁ := (co1XC * co1YC) ^ 13
+@[irreducible] noncomputable def co1XC : C₁ := co1XCVal.1
 
-noncomputable irreducible_def co1A1C : C₁ :=
-  ⟨a₁, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩
+theorem co1XC_def : co1XC = d₂C twoBXY.1 := by
+  delta co1XC; exact co1XCVal.2
 
-noncomputable irreducible_def co1E2G :
+private noncomputable opaque co1YCVal : {c : C₁ // c = d₂C twoBXY.2} := ⟨_, rfl⟩
+
+@[irreducible] noncomputable def co1YC : C₁ := co1YCVal.1
+
+theorem co1YC_def : co1YC = d₂C twoBXY.2 := by
+  delta co1YC; exact co1YCVal.2
+
+private noncomputable opaque co1E2CVal : {c : C₁ // c = (co1XC * co1YC) ^ 13} := ⟨_, rfl⟩
+
+@[irreducible] noncomputable def co1E2C : C₁ := co1E2CVal.1
+
+theorem co1E2C_def : co1E2C = (co1XC * co1YC) ^ 13 := by
+  delta co1E2C; exact co1E2CVal.2
+
+private noncomputable opaque co1A1CVal :
+    {c : C₁ // c = ⟨a₁, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩} := ⟨_, rfl⟩
+
+@[irreducible] noncomputable def co1A1C : C₁ := co1A1CVal.1
+
+theorem co1A1C_def :
+    co1A1C = (⟨a₁, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩ : C₁) := by
+  delta co1A1C; exact co1A1CVal.2
+
+@[irreducible] noncomputable def co1E2G :
     GL24 := ((co1E2C : GA) : GL24)
+
+theorem co1E2G_def : co1E2G = ((co1E2C : GA) : GL24) := by
+  delta co1E2G; rfl
 
 section Concrete
 
@@ -292,7 +283,7 @@ theorem map_co1HC : co1HC.map triHom = twoBD := by
 
 theorem map_co1LC : co1LC.map triHom = twoBD := by
   rw [map_commutator, map_co1HC]
-  exact commutator_eq_self_of_simple isSimpleGroup_twoBD xBar_mem yBar_mem
+  exact commutator_self_eq_of_simple isSimpleGroup_twoBD xBar_mem yBar_mem
     (fun h => xD_yD_ne (Subtype.ext h))
 
 theorem eq_of_coe {c d : C₁} (h : ((c : GA) : GL24) = ((d : GA) : GL24)) : c = d :=
@@ -342,8 +333,6 @@ theorem rep_co1A1C : MRep Native.aR ((co1A1C : GA) : GL24) := by
   rw [coe_co1A1C]
   exact rep_A₁
 
-theorem co1E2G_eq : co1E2G = ((co1E2C : GA) : GL24) := co1E2G_def
-
 theorem comm_co1A1C (h : C₁) : co1A1C * h = h * co1A1C := by
   have hh := comm_of_mem_inf_centralizer (coe_mem_C₁ h)
   exact comm_of_coe (by rw [coe_co1A1C]; exact hh.symm)
@@ -367,8 +356,8 @@ theorem sift_of_mem_twoBD {g : Array ℕ} {G : Equiv.Perm (Fin 1365)} (hG : Rep 
       (CFSG.Certificates.Native.rawLevels 1365 twoBStrong twoBChainBase.toArray)
       twoBChainBase.toArray 0 g = true := by
   rw [← twoBQ_original] at h
-  have := (siftA_iff_mem_ofArrays twoB_allPerms (by norm_num : 0 < 4) twoB_chainOK hG).2 h
-  rwa [twoB_baseArr] at this
+  have := (siftA_iff_mem_ofArrays CertificateChecks.KernelCo1B.Tri2045.allPerms (by norm_num : 0 < 4) twoB_chainOK hG).2 h
+  rwa [CertificateChecks.KernelCo1B.Tri2045.base_eq'] at this
 
 theorem rows_eq_of_mrep {X Y : Native.Rows} {g : GL24}
     (hX : CFSG.Sporadic.Co1.InvNative.validRows X = true)
@@ -481,8 +470,8 @@ theorem ker_comm (hF : Cen2BFacts) {k : C₁} (hk : k ∈ triHom.ker) {h : C₁}
   · rw [mul_assoc, he2 h hh, ← mul_assoc, comm_co1A1C h, mul_assoc]
 
 theorem perfect_co1LC (hF : Cen2BFacts) : ⁅co1LC, co1LC⁆ = co1LC := by
-  refine le_antisymm (commutator_le_self' _) ?_
-  refine commutator_le_of_central (K := triHom.ker) (commutator_le_self' _)
+  refine le_antisymm (Subgroup.commutator_le_self _) ?_
+  refine commutator_le_of_central (K := triHom.ker) (Subgroup.commutator_le_self _)
     (fun k hk h hh => ker_comm hF hk hh) fun h hh => ?_
   have hD : triHom h ∈ co1LC.map triHom := by
     rw [map_co1LC, ← map_co1HC]
@@ -498,7 +487,7 @@ theorem perfGen_co1LC (hF : Cen2BFacts) : PerfGen co1LC := by
       (orderOf_dvd_of_pow_eq_one (show z ^ (2 ^ 3) = 1 from hz8))
     exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
   · exact le_closure_conj_of_simple triHom isSimpleGroup_twoBD (perfect_co1LC hF) map_co1LC
-      (fun k hk hk1 l hl => ker_comm hF hk1 (commutator_le_self' _ hl)) hzL hz2
+      (fun k hk hk1 l hl => ker_comm hF hk1 (Subgroup.commutator_le_self _ hl)) hzL hz2
 
 theorem mem_co1RSet (hF : Cen2BFacts) {b : GL24} (hb : b ∈ GA ⊓ Subgroup.centralizer {A₁})
     (hc : ∀ l ∈ co1LC, b * ((l : GA) : GL24) = ((l : GA) : GL24) * b) : b ∈ co1RSet := by
@@ -512,9 +501,9 @@ theorem mem_co1RSet (hF : Cen2BFacts) {b : GL24} (hb : b ∈ GA ⊓ Subgroup.cen
   rcases mem_four (ker_subset hF hk) with h | h | h | h <;> rw [h]
   · exact Or.inl coe_one_C
   · exact Or.inr (Or.inl coe_co1A1C)
-  · exact Or.inr (Or.inr (Or.inl co1E2G_eq.symm))
+  · exact Or.inr (Or.inr (Or.inl CFSG.ComponentClassification.RankTwoSporadic.Co1.co1E2G_def.symm))
   · refine Or.inr (Or.inr (Or.inr ?_))
-    rw [coe_mul_C, coe_co1A1C, co1E2G_eq]
+    rw [coe_mul_C, coe_co1A1C, CFSG.ComponentClassification.RankTwoSporadic.Co1.co1E2G_def]
     exact Set.mem_singleton _
 
 theorem co1_pWitness_a₁ {hd : List (List ℕ)} {uv : ℕ × ℕ} {cd : List (List ℕ)} {ic : ℕ}
@@ -529,7 +518,7 @@ theorem co1_pWitness_a₁ {hd : List (List ℕ)} {uv : ℕ × ℕ} {cd : List (L
   obtain ⟨b, hbE, hbR⟩ := Set.not_subset.mp hER
   have hbC : b ∈ GA ⊓ Subgroup.centralizer {A₁} :=
     Subgroup.mem_inf.mpr ⟨hEG hbE, Subgroup.mem_centralizer_singleton_iff.mpr
-      (comm_of_isElemAbelian hE hbE hA)⟩
+      (LocalAnalysis.RankThreeTheoremC.parity_comm hE hbE hA)⟩
   refine pWitness_of_perfGen hA hA1 hPX ((perfGen_co1LC hF).map ιC) fun hEC => hbR ?_
   refine mem_co1RSet hF hbC fun l hl => ?_
   have := Subgroup.mem_centralizer_iff.mp (hEC hbE) (ιC l) ⟨l, hl, rfl⟩

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.Co1Patterson.GraphPoints
 public import CFSG.Sporadic.Co1Patterson.GraphRonan
+import Certificates.Kernel.Co1P.C21152
+import CFSG.Mathlib.Combinatorics.SimpleGraph.Metric
 
 public section
 
@@ -92,20 +94,6 @@ theorem orderOf_of_ord6 {M : Native.Rows} {m : NativeSporadic.Co1} (h : NRep M m
     · exact fun h' => c5 (e5.2 h')
   · omega
 
-theorem exists_adj_adj_of_dist_two {V : Type*} {G : SimpleGraph V} {u w : V}
-    (hr : G.Reachable u w) (h : G.dist u w = 2) : ∃ c, G.Adj u c ∧ G.Adj c w := by
-  obtain ⟨q, hq⟩ := hr.exists_walk_length_eq_dist
-  rw [h] at hq
-  cases q with
-  | nil => simp at hq
-  | @cons _ c _ hac q =>
-    cases q with
-    | nil => simp at hq
-    | @cons _ d _ hcd q =>
-      cases q with
-      | nil => exact ⟨c, hac, hcd⟩
-      | cons _ q => simp at hq
-
 theorem treeIn_parts {o : Orb} {S : Std.HashSet (Array ℕ)} {ns ps : List ℕ} {P Q : ℕ → Bool}
     (h : treeIn o S ns ps P Q = true) :
     0 < ns.toArray.size ∧ ps.toArray.size = ns.toArray.size ∧
@@ -153,7 +141,7 @@ theorem valid_repRows {j : ℕ} (hj : j < 10) :
 theorem ronanCheck1_parts :
     (∀ t < 7, lvl2Check orbE (ptSet orbE) t = true) ∧
       ∀ t < 2, farCheck orbE (ptSet orbE) t = true := by
-  have h := ronan_check1
+  have h := CertificateChecks.KernelCo1P.ronan1
   unfold ronanCheck1 at h
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range] at h
   exact ⟨h.1.2, h.2⟩
@@ -242,7 +230,7 @@ theorem dist_rep11 {i : ℕ} (hi : i < 11) :
 theorem dist_vA_smul {k : NativeSporadic.Co1}
     (hk : k ∈ centralizer ({aNC} : Set NativeSporadic.Co1)) (v : Vt) :
     (a2Graph aNC).dist vA (k • v) = (a2Graph aNC).dist vA v := by
-  have := iso_dist_eq (conjIso (t := aNC) k) vA v
+  have := SimpleGraph.Iso.dist_eq (conjIso (t := aNC) k) vA v
   rw [conjIso_apply, conjIso_apply, (smul_vA_eq_iff k).2 hk] at this
   exact this
 
@@ -273,7 +261,7 @@ theorem distT_le : ∀ i < 11, distT.getD i 0 ≤ 3 := by decide
 theorem dist_le_three (u v : Vt) : (a2Graph aNC).dist u v ≤ 3 := by
   obtain ⟨x, hx⟩ := isConj_iff.1 u.2
   have hu : u = x • vA := Subtype.ext hx.symm
-  have := iso_dist_eq (conjIso (t := aNC) x⁻¹) u v
+  have := SimpleGraph.Iso.dist_eq (conjIso (t := aNC) x⁻¹) u v
   rw [conjIso_apply, conjIso_apply] at this
   rw [← this, hu, inv_smul_smul]
   obtain ⟨i, hi, hv⟩ := suborbits_cover (x⁻¹ • v)

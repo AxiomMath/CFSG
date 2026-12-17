@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL316H0
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL35a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL35b
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL21bC
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -14,17 +15,6 @@ namespace CFSG.OddStandard.SmallF3.FritzII
 open Subgroup CFSG.OddStandard.SmallF3.HarrisU33
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
-
-private lemma fzbs_mem_normalizer_of_conj_mem_aux {H : Subgroup G} {g : G}
-    (h : ∀ y ∈ H, g * y * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · intro x hx
-    obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-    show g * y * g⁻¹ ∈ H
-    exact h y hy
-  · exact le_of_eq (Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom)
-      (MulAut.conj g).injective).symm
 
 private abbrev fzbsPt (t x₁ x₂ : G) : Type :=
   {w : G // ∃ z ∈ fourGrp x₁ x₂, w = t * z}
@@ -35,11 +25,6 @@ private lemma fzbsPt_val_mem_X (h : Ctx t L S x₁ x₂ lam rho tau) (y : fzbsPt
   rw [hw]
   exact (fzbsX t x₁ x₂).mul_mem (fzbs_X_le h).1
     ((fzbs_X_le h).2.2.1 (S4A.pt_four_le_base x₁ x₂ hz))
-
-private lemma fzbs_W_comm (h : Ctx t L S x₁ x₂ lam rho tau) {a b : G}
-    (ha : a ∈ ctxW t x₁ x₂) (hb : b ∈ ctxW t x₁ x₂) : a * b = b * a := by
-  have hc := h.abelian_W.is_comm.comm (⟨a, ha⟩ : ↥(ctxW t x₁ x₂)) ⟨b, hb⟩
-  simpa using congrArg Subtype.val hc
 
 private lemma fzbsPt_conj_mem (h : Ctx t L S x₁ x₂ lam rho tau)
     [IsSimpleGroup G]
@@ -93,7 +78,7 @@ theorem fzbs_N2
     { (inferInstance : Group ↥(fzbsX t x₁ x₂)) with
       mul_comm := fun a b => Subtype.ext (fzbs_X_comm h a.2 b.2) }
   have hle : fzN2 t x₁ x₂ ≤ Subgroup.normalizer ((fzbsX t x₁ x₂ : Subgroup G) : Set G) :=
-    fun n hn => fzbs_mem_normalizer_of_conj_mem_aux (fun y hy => fzbs_conj_X h hn hy)
+    fun n hn => mem_normalizer_of_forall_conj_mem (fun y hy => fzbs_conj_X h hn hy)
   let φ : ↥(fzN2 t x₁ x₂) →* MulAut ↥(fzbsX t x₁ x₂) :=
     (Subgroup.normalizerMonoidHom (H := fzbsX t x₁ x₂)).comp (Subgroup.inclusion hle)
   have hφ_apply : ∀ (k : ↥(fzN2 t x₁ x₂)) (x : ↥(fzbsX t x₁ x₂)),
@@ -168,7 +153,7 @@ theorem fzbs_N2
     have hy : k • e.symm x = e.symm x := by
       apply Subtype.ext
       show (k : G) * (e.symm x).1 * (k : G)⁻¹ = (e.symm x).1
-      rw [fzbs_W_comm h hkW ((fzbs_X_le h).2.2.2 (fzbsPt_val_mem_X h (e.symm x)))]
+      rw [S4A.ctxW_mul_comm h hkW ((fzbs_X_le h).2.2.2 (fzbsPt_val_mem_X h (e.symm x)))]
       group
     rw [hy, Equiv.apply_symm_apply]
     rfl
@@ -287,7 +272,7 @@ theorem fzbs_N2
     have hrhoW : (rho : G) ∈ ctxW t x₁ x₂ := by
       have := Subgroup.mem_subgroupOf.mp hmem
       simpa using this
-    have hcomm := fzbs_W_comm h hrhoW (fzl_Z_le_W h hz1mem)
+    have hcomm := S4A.ctxW_mul_comm h hrhoW (fzl_Z_le_W h hz1mem)
     have hz : rho * x₁ ^ 2 * rho⁻¹ = x₁ ^ 2 := by rw [hcomm]; group
     exact (fzl_rho_Z h).2.2.2 (x₁ ^ 2) hz1mem hz1ne hz
   have hlam2 : lamN ^ 2 ∈ φ.ker := by
@@ -299,7 +284,7 @@ theorem fzbs_N2
     have hlamW : (lam : G) ∈ ctxW t x₁ x₂ := by
       have := Subgroup.mem_subgroupOf.mp hmem
       simpa using this
-    have hcomm := fzbs_W_comm h hlamW (fzl_Z_le_W h hz1mem)
+    have hcomm := S4A.ctxW_mul_comm h hlamW (fzl_Z_le_W h hz1mem)
     have hz : lam * x₁ ^ 2 * lam⁻¹ = x₁ ^ 2 := by rw [hcomm]; group
     rw [(fzl_lam_Z h).2.2.2.1] at hz
     exact (fzl_z1_ne_z2 h).1 hz.symm

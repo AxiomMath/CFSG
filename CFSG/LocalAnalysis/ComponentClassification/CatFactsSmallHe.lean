@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5Elim
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallHeModel
 public import CFSG.Sporadic.HeldB.AlmostSimple
 public import CFSG.LieType.Steinberg.CentralExt.Model
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -11,15 +13,6 @@ namespace CFSG.ComponentClassification.CatFactsSmall
 
 open CFSG Subgroup CFSG.ComponentClassification.GSThmB CFSG.Sporadic.HeldB
 open CFSG.ComponentClassification.FixedCommutingProduct
-
-theorem exists_ne_comm_of_center_eq_bot {G : Type*} [Group G] [Nontrivial G]
-    (h : center G = ⊥) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  obtain ⟨x, hx⟩ := exists_ne (1 : G)
-  have : x ∈ center G := mem_center_iff.2 fun g => (hc g x)
-  rw [h, mem_bot] at this
-  exact hx this
 
 theorem cfHeNoA5 : CFHeNoA5 := by
   intro Y _ _ he₀ t ht L hLC hLp hφ
@@ -47,7 +40,7 @@ theorem cfHeNoA5 : CFHeNoA5 := by
       rw [heP_center_eq_bot, mem_bot] at h1
       exact (mem_bot).2 (eP.injective (by rw [h1, map_one]))
     exact exists_ne_comm_of_center_eq_bot hZ
-  have hcentF := centralizer_generalizedFitting_eq_bot hsimple hnab
+  have hcentF := GrSLit.GoldB1.centralizer_fStar_eq_bot hsimple hnab
   have hidx := index_generalizedFitting_le_two_of_outer
     CFSG.Sporadic.Schreier.AT_He_Schreier.1 hsimple hnab e
   set C := centralizer ({t} : Set Y)
@@ -62,7 +55,7 @@ theorem cfHeNoA5 : CFHeNoA5 := by
     rwa [map_commutator, subgroupOf_map_subtype, inf_eq_left.2 hLC] at h2
   have hcommY : commutator Y ≤ F := by
     have hcard : Nat.card (Y ⧸ F) ≤ 2 := by rw [← index_eq_card]; exact hidx
-    have : IsCyclic (Y ⧸ F) := LieType.Steinberg.isCyclic_of_card_le_two hcard
+    have : IsCyclic (Y ⧸ F) := isCyclic_of_natCard_le_two hcard
     exact Normal.quotient_commutative_iff_commutator_le.1 inferInstance
   have hLF : L ≤ F := by
     rw [← hLperf]

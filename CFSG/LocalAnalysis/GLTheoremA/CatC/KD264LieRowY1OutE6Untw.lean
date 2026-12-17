@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1OutE6Rank
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterDescentE
 public import CFSG.HardMathSupport.Lang.E6Descent.RankE6
 public import CFSG.LieType.SeitzGeneration.ExcPlaneModel
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 set_option linter.unusedSectionVars false
 
@@ -19,20 +21,9 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Fou
 open CFSG.LieType.SeitzGeneration CFSG.TauCetiBridge
 open scoped commutatorElement
 
-theorem y1out_commutator_le_ker_of_comm {G H : Type*} [Group G] [Group H] (Θ : G →* H)
-    (hH : ∀ a b : H, a * b = b * a) : commutator G ≤ Θ.ker := by
-  rw [commutator_def, Subgroup.commutator_le]
-  intro x _ y _
-  rw [MonoidHom.mem_ker, map_commutatorElement]
-  exact commutatorElement_eq_one_iff_mul_comm.2 (hH _ _)
-
 theorem y1out_innAutDerived_le_ker_of_comm {X H : Type*} [Group X] [Group H] (Θ : MulAut X →* H)
     (hH : ∀ a b : H, a * b = b * a) (hinn : inner X ≤ Θ.ker) : innAutDerived X ≤ Θ.ker :=
-  sup_le hinn (y1out_commutator_le_ker_of_comm Θ hH)
-
-theorem y1out_mul_comm_of_isCyclic {G : Type*} [Group G] [IsCyclic G] (a b : G) : a * b = b * a :=
-  ((MonoidHom.id G).isMulCommutative_of_isCyclic_of_ker_le_center
-    (by rw [MonoidHom.ker_id]; exact bot_le)).is_comm.comm a b
+  sup_le hinn (excres_commutator_le_ker Θ hH)
 
 section Certificates
 
@@ -47,7 +38,7 @@ theorem inner_of_pow_three_adjointE6 {K : Type} [Field K] [Finite K] {p n : ℕ}
   have : IsCyclic (RingAut K) := (card_ringAut_and_isCyclic hp K hK).2
   have hH : ∀ a b : RingAut K × Multiplicative (ZMod (exactE Tag.E6)), a * b = b * a := by
     intro a b
-    exact Prod.ext (y1out_mul_comm_of_isCyclic a.1 b.1) (mul_comm a.2 b.2)
+    exact Prod.ext (comm_of_isCyclic a.1 b.1) (mul_comm a.2 b.2)
   have hinn : inner (adjointGroup Tag.E6 K) ≤ Θ.ker := by
     rintro _ ⟨g, rfl⟩
     refine (hker _).2 ⟨g, 1, fun h => ?_⟩

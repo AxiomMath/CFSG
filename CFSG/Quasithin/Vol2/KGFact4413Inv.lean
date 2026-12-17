@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFact4413Sz
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -120,7 +121,7 @@ theorem cartanInv_projectiveSL2 {K : Type} [Field K] [Finite K] [CharP K 2] :
     CartanInv (projectiveSL 2 K) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P, hP⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 2) (by norm_num)
-  have hS : IsSylowTwoOf (projUnitriangular 2 K) ⊤ := hP ▸ isSylowTwoOf_of_sylow P
+  have hS : IsSylowTwoOf (projUnitriangular 2 K) ⊤ := hP ▸ L32A.C.SkPf.isSylowTwoOf_sylow P
   obtain ⟨h1, h2, h3⟩ := dL2_complement (K := K)
   refine cartanInv_of_exists hS h1 h2 h3 ⟨?_, proj 2 K w2, ?_, fun d hd => proj_w2_conj_dL2 hd⟩
   · rintro _ ⟨_, ⟨a, rfl⟩, rfl⟩ _ ⟨_, ⟨b, rfl⟩, rfl⟩

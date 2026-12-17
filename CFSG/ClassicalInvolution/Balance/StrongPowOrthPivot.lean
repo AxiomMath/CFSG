@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.StrongPowOrthGen
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

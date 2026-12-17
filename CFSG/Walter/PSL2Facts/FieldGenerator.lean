@@ -2,6 +2,8 @@ module
 
 public import CFSG.Walter.PSL2Facts.TwoGroupBorel
 public import CFSG.Quasithin.Background.F918Z4bAut
+import CFSG.Mathlib.FieldTheory.Fixed
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -173,7 +175,7 @@ private theorem fieldAut_diag_eq_of_mul_inv_mem_upper {a : ℕ}
     rw [← hQ]
     exact Q.isPGroup
   have hDodd : Odd (Nat.card D) := burnsideAut_card_psl2Diag_odd ha1 hK
-  have hbt : U ⊓ D = ⊥ := inf_eq_bot_of_isPGroup_two_of_odd hU2 hDodd
+  have hbt : U ⊓ D = ⊥ := RankThree.OddKernel.inf_eq_bot_of_odd hU2 hDodd
   have hmem : psl2FieldAut K σ d' * d'⁻¹ ∈ U ⊓ D :=
     ⟨h, Subgroup.mul_mem _ hσd'D (Subgroup.inv_mem _ hd')⟩
   rw [hbt] at hmem

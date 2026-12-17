@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp25SixFam
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp23ThreeSylow
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWPf18OddW
 public import CFSG.ClassicalInvolution.Asc77.AscAETSecViol
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -27,22 +28,6 @@ namespace Three
 section Sec
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-theorem card_quat {r : ℕ} (hr : 2 ≤ r) : Nat.card (QuaternionGroup (2 ^ (r - 2))) = 2 ^ r := by
-  rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
-  obtain ⟨k, rfl⟩ : ∃ k, r = k + 2 := ⟨r - 2, by omega⟩
-  rw [Nat.add_sub_cancel, pow_add]
-  ring
-
-theorem mem_USet_restrict_of_le_free {Ω : Set (Subgroup Y)} (hΩ : HypOmegaGen Ω) {Y' L U : Subgroup Y}
-    (hU : U ∈ USet Ω) (hL : L ∈ Ω) (hLY : L ≤ Y') (hUL : U ≤ L) :
-    U.subgroupOf Y' ∈ USet (restrictFamily Ω Y') := by
-  obtain ⟨-, -, -, -, -, -, -, -, h4⟩ := Sec6Gen.exists_data_of_mem_USet hΩ hU
-  obtain ⟨R, hR, hUR, hcyc, hidx⟩ := hU
-  obtain ⟨J, hJ, hRJ⟩ := exists_isSylow2In_of_mem_RSet hR
-  have hJL : L = J := Sec6Gen.eq_of_le_of_le hΩ hL hJ (hRJ.2.1.to_le hUR) h4 hUL (hUR.trans hRJ.1)
-  subst hJL
-  exact AscAET.mem_USet_restrict_of_sylow hL hLY hRJ hUR hcyc hidx
 
 theorem centBarMk_mul {a x y : Y} (hx : x ∈ Subgroup.centralizer ({a} : Set Y))
     (hy : y ∈ Subgroup.centralizer ({a} : Set Y)) :
@@ -234,7 +219,7 @@ theorem exists_normal_two_group_U {r : ℕ} (hr : 4 ≤ r) {Ω : Set (Subgroup Y
     intro J hJ
     obtain ⟨e⟩ := hT4.quat J hJ.1 J ⟨le_rfl, h2' J hJ, fun V' hV'J _ hJV' => le_antisymm hV'J hJV'⟩
     rw [Nat.card_congr e.toEquiv]
-    exact card_quat (by omega)
+    exact CFSG.card_quat (by omega)
   have hnorm : ∀ U₁ ∈ USet Δ₀, ∀ U₂ ∈ USet Δ₀, U₂ ≤ Subgroup.normalizer (U₁ : Set (CentBar a)) :=
     fun U₁ h₁ U₂ h₂ => le_normalizer_of_four_le hr hT0.hyp h2' h8' hT0.aEmpty hT0.odd
       (fun L hL u hu => hL.2 u hu) h₁ h₂

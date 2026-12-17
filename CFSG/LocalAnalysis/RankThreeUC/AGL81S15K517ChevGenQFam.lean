@@ -8,6 +8,8 @@ import CFSG.Adapters.TauCetiExceptional.EvenBridgeG2
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.RankTwoCoverModels
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ParabThreeInvFam
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -54,9 +56,6 @@ theorem hasQModel_of_model_pomegaPlus {Y : Type} [Group Y] {n f : ℕ}
 
 end Models
 
-theorem card_eq_two_pow {q : TauCeti.PrimePower} (h : q.p = 2) : q.card = 2 ^ q.exponent := by
-  rw [TauCeti.PrimePower.card_def, h]
-
 theorem hasQModel_A (r : ℕ) (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.A r q).Valid)
     (hq : q.p = 2) {Y : Type} [Group Y] (e : Y ≃* TauCeti.ValidLieTypeIndex.Group ⟨.A r q, hv⟩) :
     HasQModel Y (q.card ^ 2 - 1) := by
@@ -77,12 +76,12 @@ theorem hasQModel_B (r : ℕ) (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeInd
     have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeB2 q hv e
     rw [hq] at h
     have := hasQModel_of_model_psp h
-    rwa [← card_eq_two_pow hq] at this
+    rwa [← card_two_pow hq] at this
   · have h := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_even r q hv hq
       (by omega) e
     rw [hq] at h
     have := hasQModel_of_model_psp h
-    rwa [← card_eq_two_pow hq] at this
+    rwa [← card_two_pow hq] at this
 
 theorem hasQModel_D (r : ℕ) (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.D r q).Valid)
     (hq : q.p = 2) {Y : Type} [Group Y]
@@ -90,10 +89,7 @@ theorem hasQModel_D (r : ℕ) (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeInd
   have h := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD_even r q hv hq e
   rw [hq] at h
   have := hasQModel_of_model_pomegaPlus h
-  rwa [← card_eq_two_pow hq] at this
-
-theorem sub_one_dvd_sq_sub_one (a : ℕ) : a - 1 ∣ a ^ 2 - 1 :=
-  Nat.sub_one_dvd_pow_sub_one a 2
+  rwa [← card_two_pow hq] at this
 
 @[expose] def IsUntwistedIdx : TauCeti.LieTypeIndex → Prop
   | .A _ _ | .B _ _ | .D _ _ | .G2 _ => True
@@ -119,7 +115,7 @@ theorem oddNode_su_sq {n : ℕ} (hn : 3 ≤ n) (i : Fin (n / 2)) {p : ℕ} (hp :
   by_cases hk : i.val + 1 < n / 2
   · refine oddNode_of_hasSL2Node (hasSL2Node_su_short hF hk) hp hp2 ?_
     rw [hF]
-    exact hpd.trans (sub_one_dvd_sq_sub_one _)
+    exact hpd.trans (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one _)
   · obtain ⟨ζ, hζ0, hζ⟩ := exists_unitaryInvolution_eq_neg hF
     have hcard : Nat.card (fixedSubfield F 2 f) = 2 ^ f := card_fixedSubfield hF
     have hpd' : p ∣ Nat.card (fixedSubfield F 2 f) ^ 2 - 1 := by
@@ -157,7 +153,7 @@ theorem hasQModel_TA (r : ℕ) (q : TauCeti.PrimePower)
   have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv e
   rw [hq] at h
   have := hasQModel_of_model_psu h
-  rwa [← card_eq_two_pow hq] at this
+  rwa [← card_two_pow hq] at this
 
 section TwistedD
 
@@ -181,7 +177,7 @@ theorem hasQModel_of_model_pomegaMinus {Y : Type} [Group Y] {n f : ℕ}
     charP_of_injective_algebraMap (algebraMap F (ShortField b c)).injective 2
   have hF2 : 2 ≤ Nat.card F := by have := Finite.one_lt_card (α := F); omega
   have h4 : 4 ≤ Nat.card (ShortField b c) := by
-    rw [SpinMinusClosed.card_shortField]
+    rw [HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ Nat.card F ^ 2 := Nat.pow_le_pow_left hF2 2
   refine ⟨_, inferInstance, inferInstance, _, _, _, _, _, borelQuotient_spinMinus hirr (by omega) e,
@@ -190,8 +186,8 @@ theorem hasQModel_of_model_pomegaMinus {Y : Type} [Group Y] {n f : ℕ}
   by_cases hk : i.val + 1 < n - 1
   · exact oddNode_of_hasSL2Node (hasSL2Node_spinMinus_long hirr hk) hp hp2 hpd
   · refine oddNode_of_hasSL2Node (hasSL2Node_spinMinus_short hirr h4 hk) hp hp2 ?_
-    rw [SpinMinusClosed.card_shortField]
-    exact hpd.trans (sub_one_dvd_sq_sub_one _)
+    rw [HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField]
+    exact hpd.trans (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one _)
 
 theorem hasQModel_TD (r : ℕ) (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.twistedD r q).Valid) (hq : q.p = 2) {Y : Type} [Group Y]
@@ -200,7 +196,7 @@ theorem hasQModel_TD (r : ℕ) (q : TauCeti.PrimePower)
   have h := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD_even r q hv hq e
   rw [hq] at h
   have := hasQModel_of_model_pomegaMinus h
-  rwa [← card_eq_two_pow hq] at this
+  rwa [← card_two_pow hq] at this
 
 theorem hasQModel_twisted (d : TauCeti.ValidLieTypeIndex) (hd : IsRankTwoPlus d.1)
     (ht : IsTwistedIdx d.1) {Y : Type} [Group Y] (e : Y ≃* (TauCeti.CFSGIndex.lie d).Group) :

@@ -45,6 +45,7 @@ public import Certificates.Certificate118
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
+import CFSG.Mathlib.FieldTheory.KummerExtension
 
 public noncomputable section
 
@@ -58,7 +59,7 @@ open CFSG.RankThree.PartOne.KE (twistedTorusOf mem_twistedTorusOf twistedFixedPo
   mem_twistedFixedPoints subtorusImage mem_subtorusImage_iff subtorusSigma
   subtorusSigma_le_twistedTorusOf adjEmb sigma_embedding_data twE6Emb twE6Emb_injective
   twE6Emb_mem twE6Emb_fixed card_fixSubfield_twisted)
-open CFSG.RankThree.PartOne.KE6 (KernelLayer phi3_kernel_types tw6_frame tw6N tw6Theta tw6ThetaConj tw6_prime_setup
+open CFSG.RankThree.PartOne.KE6 (KernelLayer phi3_kernel_types tw6_frame tw6N tw6Theta tw6ThetaConj
   exists_column_of_tw6Torus e6Six_data not_dvd_card_weyl_E6 tw6_torusRootKernel_smul_stable
   phi3_torusGroup_comm)
 open CFSG.RankThree.Classical2 (twistE6)
@@ -157,7 +158,7 @@ theorem tw6_perx_dvd {ℓ f : ℕ} [Fact ℓ.Prime] (K : Type) [Field K] [Finite
   have hrootneg : ∀ α ∈ torusRootKernel h, -α ∈ torusRootKernel h := fun α hα => by
     rw [hb, torusRootKernel_rootDiagUnit] at hα ⊢
     exact ⟨CFSG.LieType.Chevalley.IsRoot.neg hα.1,
-      by rw [CFSG.RankThree.Classical2.rootChar_neg', hα.2, inv_one]⟩
+      by rw [ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, hα.2, inv_one]⟩
   have finish : ∀ {ι' : Type} (KL : KernelLayer (tw6N L) (twistE6 L Fr)
       (torusRootKernel h) (fixSubfield σ) ι'), (∀ i, p ∣ Nat.card ↥(KL.P i)) →
       ∃ (ι'' : Type) (KL' : KernelLayer (tw6N L)

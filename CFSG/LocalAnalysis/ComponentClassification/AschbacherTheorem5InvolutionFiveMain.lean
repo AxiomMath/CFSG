@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Invol
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveConj
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5InvolutionFive
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5InvolutionRankTwo
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OddCore
 
 public section
 
@@ -28,27 +32,8 @@ theorem mem_normalizer_of_centralizes {O A : Subgroup G} (hOA : O ≤ A) {y : G}
     have h2 : y⁻¹ * a * (y⁻¹)⁻¹ = (y⁻¹ * a * y * a⁻¹) * a := by group
     rw [h2]
     exact A.mul_mem h1 ha
-  have := AschbacherToolkit.mem_normalizer_of_conj_le h
+  have := mem_normalizer_of_forall h
   simpa using (Subgroup.normalizer (A : Set G)).inv_mem this
-
-omit [Finite G] in
-theorem center_eq_bot_of_simple {X : Type*} [Group X] [IsSimpleGroup X]
-    (hX : Group.IsPerfect X) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    have hcomm : commutator X = ⊥ := by
-      rw [eq_bot_iff, _root_.commutator_def, Subgroup.commutator_le]
-      intro x _ y _
-      have hy : y ∈ Subgroup.center X := h ▸ Subgroup.mem_top y
-      rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-      exact (Subgroup.mem_center_iff.mp hy x)
-    have htop : (⊤ : Subgroup X) = ⊥ := hX.commutator_eq_top.symm.trans hcomm
-    obtain ⟨x, y, hxy⟩ := exists_pair_ne X
-    have hx : x ∈ (⊥ : Subgroup X) := htop ▸ Subgroup.mem_top x
-    have hy : y ∈ (⊥ : Subgroup X) := htop ▸ Subgroup.mem_top y
-    rw [Subgroup.mem_bot] at hx hy
-    exact hxy (hx.trans hy.symm)
 
 omit [Finite G] in
 @[expose] noncomputable def conjFactorsEquiv (g : G) (k : Fin r) :
@@ -112,7 +97,7 @@ theorem mem_factor_of_centralizes (hin : SectionSevenBase) (hC : Counterexample 
     rw [hx2] at hdvd
     exact even_iff_two_dvd.mpr hdvd
   have htX : t ∈ Subgroup.normalizer (X : Set G) := by
-    apply AschbacherToolkit.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall
     intro v hv
     obtain ⟨hvL, hvC⟩ := Subgroup.mem_inf.mp hv
     refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp htm v).mp hvL, ?_⟩
@@ -208,7 +193,7 @@ theorem lemma_7_5 (hin : SectionSevenInputs) (hC : Counterexample G D r Abar) {t
     rw [hx2] at hdvd
     exact even_iff_two_dvd.mpr hdvd
   have htX : t ∈ Subgroup.normalizer (X : Set G) := by
-    apply AschbacherToolkit.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall
     intro v hv
     obtain ⟨hvA, hvC⟩ := Subgroup.mem_inf.mp hv
     refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp
@@ -239,7 +224,7 @@ theorem lemma_7_5 (hin : SectionSevenInputs) (hC : Counterexample G D r Abar) {t
       rw [Subgroup.mem_center_iff]
       intro y
       exact Subtype.ext (hyp.hcomm i₀ i₁ h01 y y.2 _ hq₁)
-    rw [center_eq_bot_of_simple hperf, Subgroup.mem_bot] at hz
+    rw [center_eq_bot_of_simple_perfect hperf, Subgroup.mem_bot] at hz
     have h1 : QuotientGroup.mk' (aschbacherThm5OddCore D) (⟨a, haD⟩ : D) = 1 :=
       congrArg Subtype.val hz
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
@@ -276,7 +261,7 @@ theorem lemma_7_5 (hin : SectionSevenInputs) (hC : Counterexample G D r Abar) {t
     intro m
     have := (hsd m).1
     exact ⟨isSimpleGroup_of_mulEquiv (conjFactorsEquiv g m),
-      hasDihedralSylowTwo_of_mulEquiv (conjFactorsEquiv g m) (hsd m).2⟩
+      CGT.PushingUpLit.SolKAb.hasDihedralSylowTwo_transfer (conjFactorsEquiv g m) (hsd m).2⟩
   have hfinal : ∀ m : Fin r, aschbacherThm5Centralizes (aschbacherThm5Core (rightConjugate D g))
       (aschbacherThm5Preimage (rightConjugate D g) (conjFactors D Abar g m)) (a * b) → False :=
     fun m hm => false_of_product_centralizes hbase hC h01 ha hb ha2 hb2 hab hne (hsd i₀).2 hg
@@ -348,7 +333,7 @@ theorem lemma_7_5 (hin : SectionSevenInputs) (hC : Counterexample G D r Abar) {t
       rw [Subgroup.mem_center_iff]
       intro y
       exact Subtype.ext (hC'.hyp.hcomm m j hjm.symm y y.2 _ hq_j)
-    rw [center_eq_bot_of_simple hperf, Subgroup.mem_bot] at hz
+    rw [center_eq_bot_of_simple_perfect hperf, Subgroup.mem_bot] at hz
     have h1 : QuotientGroup.mk' (aschbacherThm5OddCore (rightConjugate D g))
         (⟨t, htD⟩ : rightConjugate D g) = 1 := congrArg Subtype.val hz
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1

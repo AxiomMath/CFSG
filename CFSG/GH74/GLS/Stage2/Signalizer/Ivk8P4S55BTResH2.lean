@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTResH
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55AltHH
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -51,14 +52,6 @@ theorem exists_commute_perm {p : ℕ} (hp : p = 5 ∨ p = 7) {X : Subgroup (Perm
   obtain ⟨d, hd, hd1, hdc⟩ := exists_commute_of_four hpp (by rcases hp with rfl | rfl <;> decide)
     hσp hD2 hD4 (fun d hd => hXσ ▸ hDX d hd σ hσX)
   exact ⟨σ, hσp, d, hd, hd1, hdc⟩
-
-theorem not_isSolvable_alternatingGroup_of_card {α : Type*} [Fintype α] [DecidableEq α]
-    (h5 : 5 ≤ Fintype.card α) : ¬ Group.IsSolvable (alternatingGroup α) := by
-  intro h
-  refine Equiv.Perm.not_isSolvable α ?_ (Group.isSolvable_of_ker_le_range
-    (alternatingGroup α).subtype (Equiv.Perm.sign (α := α)) fun σ hσ => ⟨⟨σ, hσ⟩, rfl⟩)
-  rw [Cardinal.mk_fintype]
-  exact_mod_cast h5
 
 variable {Y : Type} [Group Y]
 

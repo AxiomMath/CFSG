@@ -5,10 +5,9 @@ public meta import CFSG.Sporadic.Schreier.M12Data
 import CFSG.Sporadic.Schreier.M12
 import CFSG.Sporadic.Schreier.M12Check
 import CFSG.GH74.Generic.S1.Exo.Q3SingleM12
-import Certificates.Certificate2193
-import Certificates.Certificate3086
 public meta import CFSG.Sporadic.Schreier.ImagePairs
 public import CFSG.Sporadic.Schreier.ImagePairs
+import Certificates.Kernel.Sporadic.M12Count
 
 public section
 
@@ -56,7 +55,7 @@ theorem orderOf_ne_fifteen {g : Equiv.Perm (Fin 12)} (hg : g ∈ NativeSporadic.
 
 theorem m12_no_fifteen_0 :
     (CFSG.Sporadic.Schreier.orderTables CFSG.Sporadic.Schreier.m12Certificate 15).length = 0 := by
-  have h := card_orderOf_eq (by norm_num) m12Certificate m12Certificate_check (m := 15)
+  have h := card_orderOf_eq (by norm_num) m12Certificate KernelSpor.M12Count.check (m := 15)
     (by norm_num)
   rw [m12Certificate_originalSubgroup] at h
   rw [← h, Nat.card_eq_zero]
@@ -67,8 +66,5 @@ end CertificateChecks.Batch15068
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG in
-theorem certificate15068 : (CFSG.Sporadic.Schreier.orderTables CFSG.Sporadic.Schreier.m12Certificate 15).length = 0 := CertificateChecks.Batch15068.m12_no_fifteen_0
 
 end Certificates

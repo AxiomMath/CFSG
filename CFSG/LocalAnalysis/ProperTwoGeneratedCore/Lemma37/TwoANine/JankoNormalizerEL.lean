@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoNo
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPTwoThreeD
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.RankOneQuaternionRecognition
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoFInvolution
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
 
 public section
 
@@ -122,7 +126,7 @@ theorem L_le_normalizer_P₁ :
   rw [closure_le]
   rintro _ (rfl | rfl)
   · exact centralizer_le_normalizer _ (F_le_centralizer hH e (ℓ_mem_F e))
-  · exact JankoPTwoThree.mem_normalizer_zpowers_of_conj_eq_inv (t_mul_s₁ hH e)
+  · exact GroupTheory.mem_normalizer_zpowers_of_inv (t_mul_s₁ hH e)
 
 theorem card_Q : Nat.card (closure ({ℓ e ^ 2, t e * ℓ e} : Set G)) = 8 := by
   rw [Q_eq_map, card_map_of_injective (centralizer ({z} : Set G)).subtype_injective,
@@ -204,8 +208,8 @@ theorem mul_s₁_of_not_mem : ∀ x ∈ closure ({ℓ e, t e} : Set G), x ∉ zp
   intro x hx hxL
   have hmem : x * s₁ e * x⁻¹ ∈ zpowers (s₁ e) :=
     (mem_normalizer_iff.mp (L_le_normalizer_P₁ hH e hx) _).mp (mem_zpowers _)
-  rcases JankoPTwoThree.eq_or_eq_inv_of_mem_zpowers (orderOf_s₁ hH e) hmem
-    (JankoPTwoThree.conj_ne_one (s₁_ne_one hH e)) with h | h
+  rcases eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three (orderOf_s₁ hH e) hmem
+    (LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one (s₁_ne_one hH e)) with h | h
   · refine absurd ?_ hxL
     rw [← L_inf_centralizer hz hH e]
     refine mem_inf.mpr ⟨hx, ?_⟩

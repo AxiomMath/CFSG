@@ -36,7 +36,7 @@ theorem leaf_E1a_of (hLS1 : Leaf_LS1) (h9 : Stmt3_3_9) (hGA : GriessAllModelsSta
       L ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
     fun x hx => Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 hx).2, hHZ (hCH (Subgroup.mem_inf.1 hx).1)⟩
   have hLD : L ≤ Subgroup.normalizer ((coreIn H (L ⊔ T) ⊓ L : Subgroup G) : Set G) :=
-    F7.le_normalizer_inf ((le_sup_left : L ≤ L ⊔ T).trans hCN) Subgroup.le_normalizer
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf ((le_sup_left : L ≤ L ⊔ T).trans hCN) Subgroup.le_normalizer
   have hDn : ((coreIn H (L ⊔ T) ⊓ L).subgroupOf L).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer (inf_le_right : coreIn H (L ⊔ T) ⊓ L ≤ L)).2 hLD
   have hiff : ∀ l : ↥L, α l ∈ L3321.P2 ↔
@@ -137,7 +137,7 @@ theorem leaf_LSCV_of (h7 : Stmt3_3_7) (h9 : Stmt3_3_9) (hGA : GriessAllModelsSta
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L).to_le hC'L)
   have hCN : L ⊔ T ≤ Subgroup.normalizer
       (((L ⊔ T) ⊓ Subgroup.centralizer (vPlus L T : Set G) : Subgroup G) : Set G) :=
-    F7.le_normalizer_inf Subgroup.le_normalizer
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
       (hVN.trans (F7.normalizer_le_normalizer_centralizer _))
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left hCN hC'2
 

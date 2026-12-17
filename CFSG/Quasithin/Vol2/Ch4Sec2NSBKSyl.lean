@@ -19,7 +19,7 @@ theorem exists_mem_ne_one_of_isSylowTwoOf {X Y : Type*} [Group X] [Finite X] [Gr
     rintro _ ⟨t, ht, rfl⟩
     apply Subtype.ext
     simpa using hcon t ht
-  have hS := CFSG.AGLEmbedding.isSylowTwoOf_map_top_of_surjective hT
+  have hS := L3M.isSylowTwoOf_map_top hT
     (MonoidHom.rangeRestrict_surjective f)
   rw [hbot] at hS
   have : Finite ↥f.range := Finite.of_surjective _ (MonoidHom.rangeRestrict_surjective f)

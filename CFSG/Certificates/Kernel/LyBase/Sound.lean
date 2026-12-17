@@ -47,7 +47,7 @@ theorem cdPtC_map (cF dF : Nat → Nat) (a : Nat) :
   | [] => rfl
   | l :: ws => by
     change strictN (cdPtC cF dF (ws.map lcode) a) (fun b => letE cF dF (lcode l) b) = _
-    rw [strictN_eq, cdPtC_map cF dF a ws]
+    rw [KS.Ord.strictN_eqO, cdPtC_map cF dF a ws]
     rfl
 
 theorem cdPtC_wG {cF dF : Nat → Nat} (hcF : ∀ a : Fin Ly0.deg, cF a = (Ly0.cG a : Nat))
@@ -71,7 +71,7 @@ theorem jwPt_wG {cF dF : Nat → Nat} (hcF : ∀ a : Fin Ly0.deg, cF a = (Ly0.cG
     intro a
     have e : wZ (j :: w) = jZ j ++ wZ w := by simp [wZ]
     change strictN (jwPt cF dF w a) (fun b => cdPtC cF dF (jC j) b) = _
-    rw [strictN_eq, ih a, jC_eq, cdPtC_wG hcF hdF hc2 hd3 (jZ j) (jZ_mem j), e, Ly0.wG_append,
+    rw [KS.Ord.strictN_eqO, ih a, jC_eq, cdPtC_wG hcF hdF hc2 hd3 (jZ j) (jZ_mem j), e, Ly0.wG_append,
       Perm.mul_apply]
 
 theorem fixAll_sound {cF dF : Nat → Nat} {w : List Nat} :
@@ -92,11 +92,11 @@ theorem bFix_sound {cF dF : Nat → Nat} {bs : List Nat} {r : List (Fin 6 × Boo
 
 theorem closeStep_cons (Ns : List Nat) (Ws : List (List Nat)) (X : Nat) :
     closeStep (Ns :: Ws) X = Nat.lor (closeStep Ws X) (netsApply 17 131072 1 Ns X) :=
-  strictN_eq (closeStep Ws X) (fun Y => Nat.lor Y (netsApply 17 131072 1 Ns X))
+  KS.Ord.strictN_eqO (closeStep Ws X) (fun Y => Nat.lor Y (netsApply 17 131072 1 Ns X))
 
 theorem closeR_succ (Ws : List (List Nat)) (r X : Nat) :
     closeR Ws (r + 1) X = closeStep Ws (closeR Ws r X) :=
-  strictN_eq (closeR Ws r X) (fun Y => closeStep Ws Y)
+  KS.Ord.strictN_eqO (closeR Ws r X) (fun Y => closeStep Ws Y)
 
 theorem testBit_netsApply17 {Ns : List Nat} (hv : ∀ N ∈ Ns, StagesValid 17 N) (X : Nat) {p : Nat}
     (hp : p < 2 ^ 17) : (netsApply 17 131072 1 Ns X).testBit p = X.testBit (compN 17 Ns p) := by
@@ -203,7 +203,7 @@ theorem lyb_popMask_eq {k i : Nat} (hi : i < k) :
       Nat.xor (ones (CFSG.KC.YModel.wid k)) (idPlane (CFSG.KC.YModel.wid k) i) := by
   apply Nat.eq_of_testBit_eq
   intro q
-  rw [lyb_popMask_testBit hi, wid_eq, nxor, Nat.testBit_xor, CFSG.KC.YModel.Sch.testBit_ones',
+  rw [lyb_popMask_testBit hi, wid_eq, nxor, Nat.testBit_xor, E8TenTwoBits.ones_testBit,
     idPlane_testBit hi]
   cases decide (q < 2 ^ k) <;> cases q.testBit i <;> rfl
 
@@ -223,7 +223,7 @@ theorem lyb_popc_eq (k X : Nat) :
   unfold CFSG.KC.LyBase.popc CFSG.KC.YModel.popc
   refine lyb_rec_congr _ _ _ k (fun j hj a => ?_) k le_rfl
   beta_reduce
-  rw [strictN_eq, strictN_eq, lyb_popMask_eq hj]
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, lyb_popMask_eq hj]
 
 theorem popc_card (k X : Nat) :
     popc k X = ((Finset.range (2 ^ k)).filter fun p => X.testBit p = true).card := by

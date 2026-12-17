@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Schreier.PairClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -8,44 +9,6 @@ namespace CertificateChecks.KernelSporSch.PHSClass
 
 open CFSG.Sporadic.Schreier CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2
 open CFSG.Sporadic.Schreier.PairNative
-
-theorem conj_mem_of_closed {G : Type*} [Group G] [Finite G] {gs R : Set G}
-    (hcl : ∀ g ∈ gs, ∀ y ∈ R, g * y * g⁻¹ ∈ R) :
-    ∀ c ∈ Subgroup.closure gs, ∀ y ∈ R, c * y * c⁻¹ ∈ R := by
-  have hpow : ∀ c : G, (∀ y ∈ R, c * y * c⁻¹ ∈ R) →
-      ∀ k : ℕ, ∀ y ∈ R, c ^ k * y * (c ^ k)⁻¹ ∈ R := by
-    intro c hc k
-    induction k with
-    | zero =>
-      intro y hy
-      simpa using hy
-    | succ k ih =>
-      intro y hy
-      have h := hc _ (ih y hy)
-      have e : c ^ (k + 1) * y * (c ^ (k + 1))⁻¹ = c * (c ^ k * y * (c ^ k)⁻¹) * c⁻¹ := by
-        group
-      rw [e]
-      exact h
-  intro c hc
-  induction hc using Subgroup.closure_induction with
-  | mem g hg => exact hcl g hg
-  | one =>
-    intro y hy
-    simpa using hy
-  | mul a b _ _ ha hb =>
-    intro y hy
-    have h := ha _ (hb y hy)
-    have e : a * b * y * (a * b)⁻¹ = a * (b * y * b⁻¹) * a⁻¹ := by group
-    rw [e]
-    exact h
-  | inv a _ ha =>
-    intro y hy
-    have h := hpow a ha (orderOf a - 1) y hy
-    have e : a ^ (orderOf a - 1) = a⁻¹ := by
-      rw [eq_inv_iff_mul_eq_one, ← pow_succ, Nat.sub_add_cancel (orderOf_pos a),
-        pow_orderOf_eq_one]
-    rw [e] at h
-    exact h
 
 variable {n : ℕ}
 
@@ -82,7 +45,7 @@ theorem card_class_of_closed {Q : RawSchreierDatum n} {O S : Array (Array ℕ)} 
       (repW_conj hgl hgil (repW_nfWord hA hF (hspec i hi).1)) (hmem j hj)
       (P.mul_mem (P.mul_mem hgP (hmem i hi)) (P.inv_mem hgP)) he⟩
   have hP : ∀ c ∈ P, ∀ y ∈ R, c * y * c⁻¹ ∈ R := fun c hc =>
-    conj_mem_of_closed hR c (hgen hc)
+    CFSG.conj_closed hR c (hgen hc)
   have hx0R : x₀ ∈ R := by
     obtain ⟨c, hc, hce⟩ := (hspec 0 hpos).2
     have h := hP c⁻¹ (P.inv_mem hc) _ ⟨0, hpos, rfl⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.ThmB.Std
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm3QuotRows
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -90,7 +91,7 @@ theorem top_eq_pairNormalizers (h : Std Ω K J z j) (d : LJ Ω K J K' z j u v)
     rintro M N hM ⟨m, hm, hmZ⟩ ⟨hNΩ, ⟨m', n', hv⟩ | ⟨n', m', hv⟩ | ⟨⟨-, w, hwM, hwN⟩, -⟩⟩
     · rw [hm.eq hv.hzK] at hmZ
       exact ⟨n', hv.hzJ, hA hM hmZ hv⟩
-    · have hv' := aViol_symm' h.hΩ.hyp hNΩ hv
+    · have hv' := S5.aViol_symm h.hΩ.hyp hNΩ hv
       rw [hm.eq hv'.hzK] at hmZ
       exact ⟨n', hv'.hzJ, hA hM hmZ hv'⟩
     · exact ⟨w, hwN, (hm.eq hwM) ▸ hmZ⟩
@@ -151,7 +152,7 @@ theorem wSet_eq (h : Std Ω K J z j) (d : LJ Ω K J K' z j u v)
     have hcyc : ∀ {V₀ : Subgroup G}, V₀ ∈ USet Ω → V₀ ≤ ⨆ U ∈ η, U → V₀ ≤ UV := by
       intro V₀ hV₀ hV₀W
       obtain ⟨-, -, -, -, -, -, hc, -, -⟩ := Sec6Gen.exists_data_of_mem_USet h.hΩ.hyp hV₀
-      obtain ⟨g, hg⟩ := Sec7.exists_zpowers_eq hc
+      obtain ⟨g, hg⟩ := exists_zpowers_eq hc
       have hg4 : orderOf g = 4 := by rw [← Nat.card_zpowers, hg, card_of_mem_USet h.hΩ hV₀]
       have hgg : g * g ≠ 1 := by
         intro h1

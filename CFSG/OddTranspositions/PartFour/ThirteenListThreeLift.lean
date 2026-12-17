@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.OddTranspListThreeTranspCases
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Mult
 import CFSG.GroupTheory.PerfectCoverProduct
 import CFSG.Timmesfeld.Bridge.Asc72YCount
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -15,17 +16,6 @@ namespace CFSG.OddTranspositions.PartFour
 
 open scoped commutatorElement Pointwise
 open CFSG Subgroup
-
-private theorem eq_one_of_mul_self_of_mem_odd_center {X : Type} [Group X] [Finite X]
-    (hZ : Odd (Nat.card (center X))) {x : X} (hx : x ∈ center X) (h2 : x * x = 1) : x = 1 := by
-  have h2dvd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two, h2])
-  have hdvd : orderOf x ∣ Nat.card (center X) := by
-    rw [← Subgroup.orderOf_mk x hx]
-    exact orderOf_dvd_natCard _
-  rcases (Nat.dvd_prime Nat.prime_two).mp h2dvd with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at hdvd
-    exact ((Nat.not_even_iff_odd.mpr hZ) (even_iff_two_dvd.mpr hdvd)).elim
 
 open scoped commutatorElement in
 open CFSG.Fischer.Classification in
@@ -140,7 +130,7 @@ theorem exists_lift_of_psl_four_three {X : Type} [Group X] [Finite X]
       have : q * y * (q * y) ∈ Q ⊓ center X := Subgroup.mem_inf.mpr ⟨hsq, hsqZ⟩
       rw [hQZ] at this
       exact Subgroup.mem_bot.mp this
-    exact Subgroup.mem_bot.mpr (eq_one_of_mul_self_of_mem_odd_center hZ hxZ h1)
+    exact Subgroup.mem_bot.mpr (HardMathSupport.Meierfrankenfeld.Proving.eq_one_of_mem_center_of_mul_self hZ hxZ h1)
   · rw [Subgroup.map_sup, hQmap, MonoidHom.map_zpowers]
     rfl
 
@@ -193,8 +183,9 @@ theorem exists_reflGroup_lift_of_split {X : Type} [Group X] [Finite X] {s : X}
         (MulEquiv.subgroupCongr (by
           rw [MonoidHom.range_comp, Subgroup.range_subtype]; exact hLrange))
           ((MonoidHom.ofInjective hLinj) ⟨s, hsL⟩) := Subtype.ext hθr
-    change (MonoidHom.ofInjective hθ).symm _ = r
-    simp only [MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe, MulEquiv.trans_apply]
+    change (MonoidHom.ofInjective hθ).symm (MulEquiv.subgroupCongr (by
+      rw [MonoidHom.range_comp, Subgroup.range_subtype]; exact hLrange)
+      ((MonoidHom.ofInjective hLinj) ⟨s, hsL⟩)) = r
     rw [← hel, MulEquiv.symm_apply_apply]
   let ι : F3.reflGroup f₆ →* X := L.subtype.comp eL.symm.toMonoidHom
   have hι : Function.Injective ι := L.subtype_injective.comp eL.symm.injective
@@ -290,7 +281,7 @@ theorem oddTranspListThreeTranspReflLift_holds : OddTranspListThreeTranspReflLif
     have := pow_orderOf_eq_one s
     rw [hs, pow_two] at this
     exact this
-  have hZ := CFSG.Timmesfeld.Bridge.Asc72.CentralQuot.odd_card_center hO2
+  have hZ := GroupTheory.odd_card_center_of_pCore hO2
   obtain ⟨φ, hφ⟩ := (fischerCentralQuotientModel_iff
     {x : X ⧸ Subgroup.center X | IsConj (QuotientGroup.mk s) x}).mp hM
   have hφs : φ (QuotientGroup.mk s) ∈ D3 f :=

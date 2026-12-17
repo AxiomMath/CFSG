@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3FinBasic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,12 +16,6 @@ open scoped Pointwise
 section Pair
 
 variable {G : Type} [Group G]
-
-theorem isPGroup_of_forall_pow {X : Subgroup G} (h : ∀ x ∈ X, ∃ k : ℕ, x ^ 2 ^ k = 1) :
-    IsPGroup 2 ↥X := by
-  rintro ⟨x, hx⟩
-  obtain ⟨k, hk⟩ := h x hx
-  exact ⟨k, Subtype.ext (by simpa using hk)⟩
 
 theorem projection_two_element {K K' R : Subgroup G} (hc : ∀ a ∈ K, ∀ b ∈ K', a * b = b * a)
     (hKK' : ∀ x, x ∈ K → x ∈ K' → x = 1)
@@ -67,7 +65,7 @@ theorem projection_two_element {K K' R : Subgroup G} (hc : ∀ a ∈ K, ∀ b �
     intro hbot
     apply hRK
     intro r hr
-    obtain ⟨a₁, ha₁, b₁, hb₁, hab⟩ := (BenderBranch.mem_sup_iff_of_commute hc).mp (hRD hr)
+    obtain ⟨a₁, ha₁, b₁, hb₁, hab⟩ := (mem_sup_iff_of_comm hc).mp (hRD hr)
     have hab' : a₁ * b₁ ∈ R := by rw [hab]; exact hr
     have ha₁RK : a₁ ∈ RK := (hmem a₁).mpr ⟨ha₁, b₁, hb₁, hab'⟩
     rw [hbot, Subgroup.mem_bot] at ha₁RK
@@ -107,10 +105,10 @@ theorem charTwo_of_isPGroup_inf_centralizer {N R : Subgroup G}
     (hNR : N ≤ Subgroup.normalizer (R : Set G)) (hrad : pCoreOf 2 N = R)
     (hC2 : IsPGroup 2 ↥(N ⊓ Subgroup.centralizer (R : Set G))) : CharTwo N := by
   have hNC : N ≤ Subgroup.normalizer ((N ⊓ Subgroup.centralizer (R : Set G) : Subgroup G) : Set G) :=
-    CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf N N _
-      Subgroup.le_normalizer (hNR.trans (normalizer_le_normalizer_centralizer R))
+    SignalizerFunctor.Helpers.normalizer_inf_of_le N N _
+      Subgroup.le_normalizer (hNR.trans (normalizer_le_normalizer_CE R))
   have hCR : N ⊓ Subgroup.centralizer (R : Set G) ≤ pCoreOf 2 N :=
-    le_pCoreOf_of_normal_pGroup inf_le_left hNC hC2
+    ASVolI.burnsideF4nB_le_pCoreOf inf_le_left hNC hC2
   unfold CharTwo
   rw [hrad] at hCR ⊢
   exact hCR
@@ -132,7 +130,7 @@ theorem charTwo_inf_normalizer_of_pair {K K' R : Subgroup G}
   set C : Subgroup G := N ⊓ Subgroup.centralizer (R : Set G) with hC
   have hC2 : IsPGroup 2 ↥C := by
     refine isPGroup_of_forall_pow fun y hy => ?_
-    obtain ⟨a, ha, b, hb, hab⟩ := (BenderBranch.mem_sup_iff_of_commute hc).mp hy.1.1
+    obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm hc).mp hy.1.1
     have hyR : ∀ r ∈ R, (a * b) * r = r * (a * b) := by
       intro r hr
       rw [hab]

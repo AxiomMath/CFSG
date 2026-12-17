@@ -17,13 +17,8 @@ theorem conjAut_mul (a b : ↥A6Models.autA6) : conjAut (a * b) = conjAut a * co
     (a : P10) * ((b : P10) * (x : P10) * (b : P10)⁻¹) * (a : P10)⁻¹
   group
 
-theorem conjAut_one : conjAut (1 : ↥A6Models.autA6) = 1 := by
-  refine MulEquiv.ext fun x => Subtype.ext ?_
-  change ((1 : P10)) * (x : P10) * ((1 : P10))⁻¹ = (x : P10)
-  group
-
 theorem conjAut_eq_one_iff (a : ↥A6Models.autA6) : conjAut a = 1 ↔ a = 1 := by
-  rw [← conjAut_one]
+  rw [← H13.A6.conjAut_one']
   exact conjAut_injective.eq_iff
 
 theorem comm_of_conj_comm (a : ↥A6Models.autA6) (d : X0)
@@ -73,7 +68,7 @@ theorem mem_invSet_iff (β : MulAut X0) :
     refine ⟨a, rfl, ?_⟩
     have ha1 : a ≠ 1 := fun h => h1 ((conjAut_eq_one_iff a).2 h)
     have ha2 : a * a = 1 := by
-      have : conjAut (a * a) = conjAut 1 := by rw [conjAut_mul, conjAut_one, h2]
+      have : conjAut (a * a) = conjAut 1 := by rw [conjAut_mul, H13.A6.conjAut_one', h2]
       exact conjAut_injective this
     have hcomm : ∀ d ∈ Dsub, (a : P10) * (d : P10) = (d : P10) * (a : P10) := fun d hd =>
       comm_of_conj_comm a d (h3 d hd)
@@ -112,6 +107,6 @@ theorem mem_invSet_iff (β : MulAut X0) :
       exact hall _ ((mem_Dsub d).1 hd)
     refine ⟨fun h => ha1 ((conjAut_eq_one_iff a).1 h), ?_,
       fun d hd => conj_comm_of_comm a d (hcomm d hd)⟩
-    rw [← conjAut_mul, ha2, conjAut_one]
+    rw [← conjAut_mul, ha2, H13.A6.conjAut_one']
 
 end CFSG.Quasithin.E6.Alt.A6

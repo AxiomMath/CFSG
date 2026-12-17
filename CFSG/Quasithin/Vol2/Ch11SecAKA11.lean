@@ -35,26 +35,6 @@ theorem exists_flag_coords {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 2 ≤
   exact ⟨f, hf, g, hg, by rw [(eq_std_of_stable_sp hS₁).1 (by rw [hc₁, pow_one])],
     by rw [(eq_std_of_stable_sp hS₂).2.1 hc₂], by rw [(eq_std_of_stable_sp hS₃).2.2 hc₃]⟩
 
-theorem eq_of_isSylowTwoOf_le {G : Type*} [Group G] [Finite G] {R P Γ : Subgroup G}
-    (hR : QuasithinUnique.IsSylowTwoOf R Γ) (hRP : R ≤ P) (hPΓ : P ≤ Γ) (hP : IsPGroup 2 P) :
-    R = P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, -, hodd⟩ := hR
-  have h1 : R.relIndex P * P.relIndex Γ = R.relIndex Γ :=
-    Subgroup.relIndex_mul_relIndex R P Γ hRP hPΓ
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hP
-  have h2 : R.relIndex P ∣ 2 ^ k := hk ▸ Subgroup.relIndex_dvd_card R P
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2
-  have h3 : R.relIndex P = 1 := by
-    rcases j with _ | j
-    · simpa using hj
-    · exfalso
-      apply hodd
-      change 2 ∣ R.relIndex Γ
-      rw [← h1, hj]
-      exact Dvd.dvd.mul_right (dvd_pow_self 2 (Nat.succ_ne_zero j)) _
-  exact le_antisymm hRP (Subgroup.relIndex_eq_one.mp h3)
-
 variable {K : Type} [Field K]
 
 theorem eq_spPlane_of_stable [Finite K] {S : AddSubgroup (Fin 2 ⊕ Fin 2 → K)}

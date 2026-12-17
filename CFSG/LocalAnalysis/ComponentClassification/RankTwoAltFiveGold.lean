@@ -154,7 +154,7 @@ theorem P_conj_coset {x : G} (hx : x ∈ P) (hxV : x ∉ R ⊔ T) {w : G} (hw : 
 theorem P_invol_conj {c c' : G} (hc : c ∈ P) (hcV : c ∉ R ⊔ T) (hc2 : c * c = 1)
     (hc' : c' ∈ P) (hc'V : c' ∉ R ⊔ T) (hc'2 : c' * c' = 1) : ∃ x : G, x⁻¹ * c * x = c' := by
   obtain ⟨eA⟩ := h.equiv
-  have hR2 : ∀ x ∈ R, x * x = 1 := fun x hx => h.mul_self (mem_sup_left hx)
+  have hR2 : ∀ x ∈ R, x * x = 1 := fun x hx => h.mul_self (Subgroup.mem_sup_left hx)
   obtain ⟨b₀, hb₀A, hb₀N, -, hb₀tr, -⟩ := exists_klein_three eA h.V₀_le_A h.card_V₀
   have hb₀R : b₀ ∈ centralizer (R : Set G) := le_centralizer_iff.mp h.sylowR.le hb₀A
   have hb₀V := h.mem_normalizer_V (centralizer_le_normalizer _ hb₀R) hb₀N

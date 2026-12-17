@@ -25,25 +25,10 @@ theorem e34_eq_one_of_two_three {v : H} (h2 : ∃ j : ℕ, v ^ (2 ^ j) = 1)
   exact orderOf_eq_one_iff.mp this
 
 omit [Finite H] in
-theorem e34_layer_normal : (layer H).Normal := by
-  have := LocalCores.layer_characteristic (G := H)
-  infer_instance
-
-omit [Finite H] in
 theorem e34_layer_inv (β : MulAut H) {x : H} (hx : x ∈ layer H) : β x ∈ layer H := by
-  have h := WholeGroup.layer_map_mulEquiv β
+  have h := Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer β
   rw [← h]
   exact ⟨x, hx, rfl⟩
-
-omit [Finite H] in
-theorem e34_comp_ne_bot {C : Subgroup H} (hC : IsComponent C) : C ≠ ⊥ := by
-  intro h
-  obtain ⟨a, b, hab⟩ := hC.1.2.2
-  apply hab
-  subst h
-  have : Subsingleton (↥(⊥ : Subgroup H) ⧸ Subgroup.center ↥(⊥ : Subgroup H)) :=
-    Quotient.instSubsingletonQuotient _
-  exact Subsingleton.elim _ _
 
 theorem e34_center_layer_trivial (hO : pPrimeCore 3 H = ⊥)
     (hS : ∃ S : Subgroup H, IsSylowOf 3 S ⊤ ∧ IsMulCommutative S) {z : H} (hz : z ∈ layer H)

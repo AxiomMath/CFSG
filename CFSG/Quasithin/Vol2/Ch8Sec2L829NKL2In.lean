@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKDefs
 public import CFSG.Goldschmidt.Steps.Rank2List
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.CategoryTheory.Preadditive.Mat
 
 public section
 
@@ -31,12 +32,6 @@ theorem val_wS (K : Type) [Field K] :
 theorem val_tS {K : Type} [Field K] (a : Kˣ) :
     (((tS a : StatedSL 2 K) : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
       !![(a : K), 0; 0, ((a⁻¹ : Kˣ) : K)] := rfl
-
-theorem diag_pow {K : Type} [Field K] (a b : K) (k : ℕ) :
-    (!![a, 0; 0, b] : Matrix (Fin 2) (Fin 2) K) ^ k = !![a ^ k, 0; 0, b ^ k] := by
-  induction k with
-  | zero => simp [Matrix.one_fin_two]
-  | succ k ih => rw [pow_succ, ih, Matrix.mul_fin_two]; simp [pow_succ]
 
 theorem val_tS_pow {K : Type} [Field K] (a : Kˣ) (k : ℕ) :
     (((tS a ^ k : StatedSL 2 K) : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =

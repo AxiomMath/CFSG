@@ -139,7 +139,7 @@ theorem exists_model
         (LargeEvenGUSet (Fin d) K (2 ^ n)), ∀ l : L', x (ψ l) = ψ (a l))
     (hr : p ^ (d - 3) ≤ Nat.card A) (h3 : p ^ 3 ≤ Nat.card A) :
     ∃ φ : ↥(unitarySU 2 n K d) →* L', Model φ ∧ ∀ a ∈ A, ∃ t : Fin d → K, ActsDiagU φ a t := by
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have hcard : p ^ (d / p + 2) ≤ Nat.card A := card_ge_of_dvd hp hp2 hd hpd hnd hr h3
   have hdnd : (d, n) ≠ (6, 1) := by
     rintro ⟨rfl, rfl⟩

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsExcSixEToral
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivOmega
 public import CFSG.LocalAnalysis.StandardType.GGWeylFamQuotSolvAll
 public import CFSG.LieType.Chevalley.G2FieldFourEvenSimplePairs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -63,30 +64,18 @@ theorem isComponentOf_comap {G G' : Type*} [Group G] [Group G'] {f : G →* G'}
   have hKeq : (K.comap f).map f = K := Subgroup.map_comap_eq_self hKr
   have hsn := LayerCores.ggSubnormal_comap f h.2.1
   rw [Subgroup.comap_map_eq_self_of_injective hf] at hsn
-  refine ⟨LayerCores.ggSubnormal_le hsn, hsn,
+  refine ⟨IsSubnormal.le hsn, hsn,
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr ?_⟩
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
     (((K.comap f).equivMapOfInjective f hf).trans (MulEquiv.subgroupCongr hKeq)).symm
     ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp h.2.2)
-
-theorem map_centralizer_singleton {L L' : Type*} [Group L] [Group L'] (e : L ≃* L') (a : L) :
-    (Subgroup.centralizer {a}).map e.toMonoidHom = Subgroup.centralizer {e a} := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_iff, Set.mem_singleton_iff, forall_eq,
-    MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [← map_mul, ← map_mul, hy]
-  · intro hx
-    refine ⟨e.symm x, e.injective ?_, e.apply_symm_apply x⟩
-    rw [map_mul, map_mul, e.apply_symm_apply, hx]
 
 theorem dvd_card_of_isComponentOf_of_mulEquiv {L L' : Type*} [Group L] [Group L'] (e : L ≃* L')
     {p : ℕ} {a : L}
     (h : ∀ X : Subgroup L', IsComponentOf X (Subgroup.centralizer {e a}) → p ∣ Nat.card X)
     {X : Subgroup L} (hX : IsComponentOf X (Subgroup.centralizer {a})) : p ∣ Nat.card X := by
   have hX' := isComponentOf_map (f := e.toMonoidHom) e.injective hX
-  rw [map_centralizer_singleton] at hX'
+  rw [map_centralizer_singleton_eq] at hX'
   rw [← Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective]
   exact h _ hX'
 
@@ -170,37 +159,6 @@ section Toral
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem isSubCoreFamily_famCentralizer [Finite K] [CharP K 2] (F : Set (Fin τ.rank → Kˣ))
-    {t : Kˣ} (ht : (t : K) ^ 2 ≠ 1)
-    (hW : ∃ k, LayerFacts.ggDer (famStabilizerSubgroup F) k ≤ famReflectionGroup F) :
-    LayerCores.IsSubCoreFamily (famCentralizer F)
-      (fun i => (componentRootSpan K (famChar F) i).comap (adjointGroup τ K).subtype) := by
-  classical
-  obtain ⟨k, hk⟩ := hW
-  have hHQM := torus_sup_rootSpan_le_map_famCentralizer (K := K) F
-  have hYN := map_famWeylReps_le_normalizer (K := K) F
-  have hMle := map_famCentralizer_le_sup (K := K) F
-  have hMN : (famCentralizer F).map (adjointGroup τ K).subtype ≤ Subgroup.normalizer
-      ((torusGroup τ K ⊔ rootSpan τ K (famKernel F) : Subgroup (ModGL τ K)) :
-        Set (ModGL τ K)) :=
-    hMle.trans (sup_le Subgroup.le_normalizer hYN)
-  have hder : LayerFacts.ggDer ((famCentralizer F).map (adjointGroup τ K).subtype) (k + 1) ≤
-      rootSpan τ K (famKernel F) := by
-    rw [LayerFacts.ggDer_succ]
-    have h1 := (LayerFacts.ggDer_mono hMle k).trans ((ggDer_sup_le_of_le_normalizer hYN k).trans
-      (sup_le le_rfl (ggDer_map_famWeylReps_le hk)))
-    exact (Subgroup.commutator_mono h1 h1).trans
-      (commutator_torus_sup_rootSpan_le fun α hα => hα.1)
-  have hsup : ⨆ i, componentRootSpan K (famChar F) i = rootSpan τ K (famKernel F) := by
-    rw [iSup_componentRootSpan, kernelRoots_famChar]
-  have hfam := isSubCoreFamily_of_le_of_normal (isSubCoreFamily_torus_sup_rootSpan F ht) hHQM
-    (fun u hu s hs => (Subgroup.mem_normalizer_iff.1 (hMN hu) s).1 hs)
-    ⟨k + 1, by rw [hsup]; exact hder⟩
-  have h := hfam.comap (adjointGroup τ K).subtype (adjointGroup τ K).subtype_injective (by
-    rintro _ ⟨g, -, rfl⟩
-    exact ⟨g, rfl⟩)
-  rwa [Subgroup.comap_map_eq_self_of_injective (adjointGroup τ K).subtype_injective] at h
-
 theorem dvd_card_of_isComponentOf_famCentralizer [Finite K] [CharP K 2]
     (hq : CFSG.IsQuasisimple (adjointGroup τ K)) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hpK : p ∣ Nat.card K ^ 2 - 1) (F : Set (Fin τ.rank → Kˣ)) (hF : ∀ a ∈ F, a ^ p = 1)
@@ -232,7 +190,7 @@ theorem dvd_card_of_isComponentOf_famCentralizer [Finite K] [CharP K 2]
           (fun b hb => ⟨1, by rw [pow_one]; exact hF b hb⟩) hd⟩
     refine dvd_card_of_isComponentOf_of_subCoreFamily (isSubCoreFamily_famCentralizer F ht hW')
       (fun i => ?_) hX
-    rw [LayerPDiv.card_comap_of_le_range (adjointGroup τ K).subtype_injective (by
+    rw [card_comap_eq_of_le_range (adjointGroup τ K).subtype_injective (by
       rw [Subgroup.range_subtype]
       exact rootSpan_le_adjointGroup K _)]
     exact dvd_card_componentRootSpan hp hp2 hζ i
@@ -274,7 +232,7 @@ theorem dvd_card_of_isComponentOf_centralizer_toral [Finite K] [CharP K 2]
   have hlp : l ^ p = 1 := pow_eq_one_of_coe_eq_rootDiagUnit hl
     (by rw [conj_pow, ha, mul_one, mul_inv_cancel])
   have hX' := isComponentOf_map (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective hX
-  rw [map_centralizer_singleton, MulAut.conj_apply,
+  rw [map_centralizer_singleton_eq, MulAut.conj_apply,
     centralizer_singleton_eq_famCentralizer hl] at hX'
   rw [← Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom)
     (MulAut.conj g).injective]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitaryInn
 public import CFSG.LocalAnalysis.StandardType.GGLinearTorusCompSUFrame
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -119,7 +120,7 @@ variable [Finite K] {p : ℕ}
 theorem ker_innU_le_center (hK : Nat.card K = (2 ^ n) ^ 2) (hd : 3 ≤ d)
     (hdq : (d, 2 ^ n) ≠ (3, 2)) : (innU n d K).ker ≤ Subgroup.center ↥(unitarySU 2 n K d) := by
   intro u hu
-  have hcinj := mulAut_conj_injective (TableBUE.center_proj_eq_bot hK hd hdq)
+  have hcinj := conj_injective_of_center_bot (TableBUE.center_proj_eq_bot hK hd hdq)
   have h1 : projU n d K u = 1 := hcinj (by rw [map_one]; exact hu)
   obtain ⟨c, hc⟩ := mem_scalars_of_projU_eq_one h1
   have hcc := Subgroup.mem_center_iff.mp (TableB.scalars_le_center (ι := Fin d) (K := K) ⟨c, rfl⟩)
@@ -158,8 +159,8 @@ theorem exists_frame_inndiag (hK : Nat.card K = (2 ^ n) ^ 2) (hd : 3 ≤ d)
         (∀ k, ((σ k : Kˣ) : K) ^ (2 ^ n + 1) = 1) ∧ FrameAct h Q hQ e σ := by
   classical
   have : NeZero d := ⟨by omega⟩
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one h.one_le hpq
-  have hcinj := mulAut_conj_injective (TableBUE.center_proj_eq_bot hK hd hdq)
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one h.one_le hpq
+  have hcinj := conj_injective_of_center_bot (TableBUE.center_proj_eq_bot hK hd hdq)
   have hkerψ := ker_innU_le_center hK hd hdq
   have hlin : ∀ e ∈ E₀, ∃ B ∈ primeFormUnitary h (idGram K d), IsSemilin (projU n d K) e B 1 := by
     intro e he

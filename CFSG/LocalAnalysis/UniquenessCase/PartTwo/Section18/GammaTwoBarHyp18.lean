@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenThirt
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenTwentyEight
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenInputs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSixtyOne
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Bridge4
 
 public section
 
@@ -81,7 +82,7 @@ theorem exists_gammaTwo_barSub_ne_bot_of_hyp18 (D : Data G) (V₀ V : Subgroup G
     have hNW0 : normalizer (E3.wClos V 0 D.T : Set G) ≤ D.M :=
       fifteen_thirteen_a D (r129_1_of_r127 D h127) h61 hx.sig_nonempty hrk h.hyp125 hW0
     have hk2 : D.k ≤ 2 := TwelveSeven.k_le_two D
-    have hVT : V ≤ D.T := uc22p22p_le_T_of_inCalV D h.hyp125.inCalV
+    have hVT : V ≤ D.T := UC22.uc22p22na_le_T_of_inCalV D h.hyp125.inCalV
     have hWkW2 : E3.wClos V D.k D.T ≤ E3.wClos V 2 D.T :=
       wClos_le_wClos_of_le hV (by omega) hkr D.T
     have hW2comm : ⁅E3.wClos V 2 D.T, V⁆ = ⊥ :=

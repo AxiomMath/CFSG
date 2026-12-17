@@ -19,15 +19,6 @@ open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Alge
 
 set_option linter.unusedSectionVars false
 
-theorem rootDiagUnit_pow_eq_one_of_forall {τ : Tag} {L : Type} [Field L] {p : ℕ}
-    {a : Fin τ.rank → Lˣ} (hap : ∀ i, a i ^ p = 1) : rootDiagUnit τ a ^ p = 1 := by
-  have key : ∀ n : ℕ, rootDiagUnit τ a ^ n = rootDiagUnit τ (a ^ n) := by
-    intro n
-    induction n with
-    | zero => rw [pow_zero, pow_zero, rootDiagUnit_one]
-    | succ n ih => rw [pow_succ, ih, ← rootDiagUnit_mul, ← pow_succ]
-  rw [key p, show a ^ p = 1 from funext fun i => by simpa using hap i, rootDiagUnit_one]
-
 section Kinds
 
 section OuterKinds
@@ -104,19 +95,12 @@ theorem langSetup_tame (hT : rootDiagUnit τ a ∈ S.D.torus) (hap : ∀ i, a i 
     (h1 : rootDiagUnit τ a ≠ 1) (i : KernelComponent (rootCharHom a)) :
     CFSG.IsQuasisimple (rationalComponent S.ρ S.Γ (rootCharHom a) i) ∨
       Group.IsSolvable (rationalComponent S.ρ S.Γ (rootCharHom a) i) := by
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp := Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   cases hk : twistKind S.ρ (rootCharHom a) i with
   | inner => exact langSetup_tame_inner S hT hTp h1 i hk
   | suN => exact langSetup_tame_suN S hT hTp i hk
   | twoD => exact Or.inl (langSetup_tame_twoD S hT hTp h1 i hk)
   | exc => exact Or.inl (langSetup_tame_exc S hT hTp h1 i hk)
-
-theorem langSetup_hTame (hT : rootDiagUnit τ a ∈ S.D.torus) (hap : ∀ i, a i ^ p = 1)
-    (h1 : rootDiagUnit τ a ≠ 1) :
-    ∀ i : KernelComponent (rootCharHom a),
-      CFSG.IsQuasisimple (rationalComponent S.ρ S.Γ (rootCharHom a) i) ∨
-        Group.IsSolvable (rationalComponent S.ρ S.Γ (rootCharHom a) i) :=
-  fun i => langSetup_tame S hT hap h1 i
 
 end Main
 

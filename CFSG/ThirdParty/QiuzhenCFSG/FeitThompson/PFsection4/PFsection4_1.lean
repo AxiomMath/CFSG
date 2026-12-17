@@ -74,78 +74,7 @@ private theorem uliftRepresentation_pf41_character
   exact LinearMap.trace_conj' (R := ℂ) (M := V)
     (N := ULift.{u} V) (ρ g) (ULift.moduleEquiv.symm)
 
-private theorem isBookIrreducibleCharacter_of_group_irreducible_pf41
-    {X : Type u} [Group X] [Finite X]
-    {χ : Section1.ClassFunction X}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.IsBookIrreducibleCharacter χ := by
-  rcases hχ with ⟨n, ρ, hirr, hchar⟩
-  constructor
-  · refine ⟨ULift.{u} (Fin n → ℂ), inferInstance, inferInstance, inferInstance,
-      uliftRepresentation_pf41 (X := X) (V := Fin n → ℂ) ρ, ?_⟩
-    ext g
-    simpa [hchar] using
-      (uliftRepresentation_pf41_character (X := X) (V := Fin n → ℂ) (ρ := ρ) g).symm
-  · rw [Section1.IsIrreducibleCharacter]
-    have hρclass : Section1.IsClassFunction ρ.character :=
-      by
-        intro x g
-        simpa [mul_assoc] using Representation.char_conj (ρ := ρ) g x
-    have htoeq :
-        Section1.toConjClassFunction ρ.character hρclass =
-          Theory.Character.characterClassFunction ρ := by
-      apply Section1.toConjClassFunction_eq_of_apply
-      intro g
-      rfl
-    calc
-      Section1.scalarProduct X χ χ =
-          Section1.scalarProduct X ρ.character ρ.character := by rw [hchar]
-      _ = Theory.Character.classFunctionInner
-          (Section1.toConjClassFunction ρ.character hρclass)
-          (Section1.toConjClassFunction ρ.character hρclass) :=
-        (Section1.classFunctionInner_toConjClassFunction
-          ρ.character ρ.character hρclass hρclass).symm
-      _ = Theory.Character.classFunctionInner
-          (Theory.Character.characterClassFunction ρ)
-          (Theory.Character.characterClassFunction ρ) := by rw [htoeq]
-      _ = 1 :=
-        (Theory.Character.irreducible_iff_character_norm_one (ρ := ρ)).1 hirr
-
-private theorem scalarProduct_signed_irreducible_ne_zero_iff_pf41
-    {X : Type u} [Group X] [Finite X]
-    {χ ψ : Section1.ClassFunction X}
-    (hχ : Section3.IsSignedIrreducibleCharacter χ)
-    (hψ : Section1.IsIrreducibleCharacterOnGroup ψ) :
-    Section1.scalarProduct X χ ψ ≠ 0 ↔
-      ∃ ε : ℂ, Section1.IsSign ε ∧ χ = ε • ψ := by
-  rcases hχ with ⟨ε, hε, μ, hμ, rfl⟩
-  have hμ_book := isBookIrreducibleCharacter_of_group_irreducible_pf41 hμ
-  have hψ_book := isBookIrreducibleCharacter_of_group_irreducible_pf41 hψ
-  constructor
-  · intro hsp
-    by_cases hμψ : μ = ψ
-    · exact ⟨ε, hε, by simp [hμψ]⟩
-    · have hzeroμ : Section1.scalarProduct X μ ψ = 0 := by
-        exact Section1.scalarProduct_isBookIrreducible_ne μ ψ hμ_book hψ_book hμψ
-      have hzero :
-          Section1.scalarProduct X (ε • μ) ψ = 0 := by
-        rw [Section1.scalarProduct_smul_left, hzeroμ]
-        simp
-      exact (hsp hzero).elim
-  · rintro ⟨ε', hε', hEq⟩
-    rcases hε' with rfl | rfl
-    · have hself : Section1.scalarProduct X ψ ψ = (1 : ℂ) := by
-        simpa [Section1.IsIrreducibleCharacter] using
-          (isBookIrreducibleCharacter_of_group_irreducible_pf41 hψ).2
-      rw [hEq, Section1.scalarProduct_smul_left, hself]
-      rcases hε with rfl | rfl <;> norm_num
-    · have hself : Section1.scalarProduct X ψ ψ = (1 : ℂ) := by
-        simpa [Section1.IsIrreducibleCharacter] using
-          (isBookIrreducibleCharacter_of_group_irreducible_pf41 hψ).2
-      rw [hEq, Section1.scalarProduct_smul_left, hself]
-      rcases hε with rfl | rfl <;> norm_num
-
-private theorem scalarProduct_self_signed_irreducible_pf41
+public theorem scalarProduct_self_signed_irreducible_pf41
     {X : Type u} [Group X] [Finite X]
     {χ : Section1.ClassFunction X}
     (hχ : Section3.IsSignedIrreducibleCharacter χ) :
@@ -164,7 +93,7 @@ private theorem scalarProduct_self_signed_irreducible_pf41
       _ = 1 := hself
 
 
-private theorem degree_ne_zero_of_signed_irreducible_pf41
+public theorem degree_ne_zero_of_signed_irreducible_pf41
     {X : Type u} [Group X] [Finite X]
     {χ : Section1.ClassFunction X}
     (hχ : Section3.IsSignedIrreducibleCharacter χ) :
@@ -175,27 +104,6 @@ private theorem degree_ne_zero_of_signed_irreducible_pf41
   rcases hε with rfl | rfl
   · simpa using hμ_ne
   · simpa [Section1.degree] using neg_ne_zero.mpr hμ_ne
-
-private theorem signed_irreducible_eq_sign_smul_of_scalarProduct_ne_zero_pf41
-    {X : Type u} [Group X] [Finite X]
-    {X1 Y1 : Section1.ClassFunction X}
-    (hX1 : Section3.IsSignedIrreducibleCharacter X1)
-    (hY1 : Section3.IsSignedIrreducibleCharacter Y1)
-    (hXY : Section1.scalarProduct X X1 Y1 ≠ 0) :
-    ∃ ε : ℂ, Section1.IsSign ε ∧ X1 = ε • Y1 := by
-  rcases hY1 with ⟨δ, hδ, ψ, hψ, rfl⟩
-  have hXψ : Section1.scalarProduct X X1 ψ ≠ 0 := by
-    intro hzero
-    apply hXY
-    rw [Section1.scalarProduct_smul_right, hzero]
-    simp
-  rcases (scalarProduct_signed_irreducible_ne_zero_iff_pf41 hX1 hψ).1 hXψ with
-    ⟨ε, hε, hEq⟩
-  rcases hδ with rfl | rfl
-  · exact ⟨ε, hε, by simpa using hEq⟩
-  · refine ⟨-ε, ?_, ?_⟩
-    · rcases hε with rfl | rfl <;> simp [Section1.IsSign]
-    · simpa [smul_smul] using hEq
 
 private theorem eq_sign_smul_symm_pf41
     {X : Type u} [Group X] [Finite X]
@@ -225,49 +133,6 @@ private theorem orthogonal_reverse_of_signed_irreducible_pf41
     scalarProduct_self_signed_irreducible_pf41 hχ
   rw [hEq, Section1.scalarProduct_smul_right, hself] at hχψ
   rcases hε with rfl | rfl <;> simp at hχψ
-
-private theorem scalarProduct_add_right_pf41
-    {X : Type u} [Finite X]
-    (φ ψ1 ψ2 : Section1.ClassFunction X) :
-    Section1.scalarProduct X φ (ψ1 + ψ2) =
-      Section1.scalarProduct X φ ψ1 + Section1.scalarProduct X φ ψ2 := by
-  simp [Section1.scalarProduct, mul_add, Finset.sum_add_distrib]
-
-private theorem scalarProduct_sub_left_pf41
-    {X : Type u} [Finite X]
-    (φ1 φ2 ψ : Section1.ClassFunction X) :
-    Section1.scalarProduct X (φ1 - φ2) ψ =
-      Section1.scalarProduct X φ1 ψ - Section1.scalarProduct X φ2 ψ := by
-  calc
-    Section1.scalarProduct X (φ1 - φ2) ψ
-        = Section1.scalarProduct X (φ1 + (-1 : ℂ) • φ2) ψ := by
-            congr 1
-            ext g
-            simp [sub_eq_add_neg]
-    _ = Section1.scalarProduct X φ1 ψ +
-          Section1.scalarProduct X ((-1 : ℂ) • φ2) ψ := by
-            rw [Section1.scalarProduct_add_left]
-    _ = Section1.scalarProduct X φ1 ψ - Section1.scalarProduct X φ2 ψ := by
-          rw [Section1.scalarProduct_smul_left]
-          simp [sub_eq_add_neg]
-
-private theorem scalarProduct_sub_right_pf41
-    {X : Type u} [Finite X]
-    (φ ψ1 ψ2 : Section1.ClassFunction X) :
-    Section1.scalarProduct X φ (ψ1 - ψ2) =
-      Section1.scalarProduct X φ ψ1 - Section1.scalarProduct X φ ψ2 := by
-  calc
-    Section1.scalarProduct X φ (ψ1 - ψ2)
-        = Section1.scalarProduct X φ (ψ1 + (-1 : ℂ) • ψ2) := by
-            congr 1
-            ext g
-            simp [sub_eq_add_neg]
-    _ = Section1.scalarProduct X φ ψ1 +
-          Section1.scalarProduct X φ ((-1 : ℂ) • ψ2) := by
-            rw [scalarProduct_add_right_pf41]
-    _ = Section1.scalarProduct X φ ψ1 - Section1.scalarProduct X φ ψ2 := by
-          rw [Section1.scalarProduct_smul_right]
-          simp [sub_eq_add_neg]
 
 private theorem proposition_4_1_core_cross_zero_pf41
     {X : Type u} [Group X] [Finite X]
@@ -307,7 +172,7 @@ private theorem proposition_4_1_core_cross_zero_pf41
         Section1.scalarProduct X X2 ((u : ℂ) • Y1) -
         (Section1.scalarProduct X X1 ((v : ℂ) • Y2) -
           Section1.scalarProduct X X2 ((v : ℂ) • Y2)) = 0 := by
-    simpa [scalarProduct_sub_left_pf41, scalarProduct_sub_right_pf41] using hcross
+    simpa [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_right_pf53] using hcross
   have hX2Y2_ne : Section1.scalarProduct X X2 Y2 ≠ 0 := by
     intro hX2Y2
     rcases hε with rfl | rfl

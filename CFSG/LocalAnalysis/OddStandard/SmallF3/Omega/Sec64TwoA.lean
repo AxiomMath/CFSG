@@ -6,6 +6,7 @@ public import CFSG.GH74.Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Defs
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -71,52 +72,13 @@ theorem Sec64Cfg.norm_U {T H : Subgroup G} {x y : G} (c : Sec64Cfg T H x y)
       ((centralizer ({y} : Set G)).mul_mem hrcen hucen)
       ((centralizer ({y} : Set G)).inv_mem hrcen)
 
-theorem sec64_unique_inv [Finite G] {U : Subgroup G} (hU : IsCyclic ↥U) {a b : G} (ha : a ∈ U)
-    (hb : b ∈ U) (ha2 : orderOf a = 2) (hb2 : orderOf b = 2) : a = b := by
-  classical
-  have : IsCyclic ↥U := hU
-  have : Finite ↥U := Subtype.finite
-  have : Fintype ↥U := Fintype.ofFinite ↥U
-  have ha2' : (⟨a, ha⟩ : ↥U) ^ 2 = 1 := by
-    apply Subtype.ext
-    have h : a ^ 2 = 1 := by simpa [ha2] using pow_orderOf_eq_one a
-    simpa using h
-  have hb2' : (⟨b, hb⟩ : ↥U) ^ 2 = 1 := by
-    apply Subtype.ext
-    have h : b ^ 2 = 1 := by simpa [hb2] using pow_orderOf_eq_one b
-    simpa using h
-  have hane : (⟨a, ha⟩ : ↥U) ≠ 1 := by
-    intro h
-    have h1 : orderOf (⟨a, ha⟩ : ↥U) = 1 := by rw [h]; exact orderOf_one
-    rw [Subgroup.orderOf_mk a ha] at h1
-    omega
-  have hbne : (⟨b, hb⟩ : ↥U) ≠ 1 := by
-    intro h
-    have h1 : orderOf (⟨b, hb⟩ : ↥U) = 1 := by rw [h]; exact orderOf_one
-    rw [Subgroup.orderOf_mk b hb] at h1
-    omega
-  have hS : (Finset.univ.filter (fun z : ↥U => z ^ 2 = 1)).card ≤ 2 :=
-    IsCyclic.card_pow_eq_one_le (α := ↥U) (n := 2) (by norm_num)
-  have hone : (1 : ↥U) ∈ Finset.univ.filter (fun z : ↥U => z ^ 2 = 1) := by simp
-  have hamem : (⟨a, ha⟩ : ↥U) ∈ Finset.univ.filter (fun z : ↥U => z ^ 2 = 1) := by
-    simp [ha2']
-  have hbmem : (⟨b, hb⟩ : ↥U) ∈ Finset.univ.filter (fun z : ↥U => z ^ 2 = 1) := by
-    simp [hb2']
-  have herase : ((Finset.univ.filter (fun z : ↥U => z ^ 2 = 1)).erase 1).card ≤ 1 := by
-    rw [Finset.card_erase_of_mem hone]
-    omega
-  have hab : (⟨a, ha⟩ : ↥U) = ⟨b, hb⟩ :=
-    Finset.card_le_one.mp herase _ (Finset.mem_erase.mpr ⟨hane, hamem⟩)
-      _ (Finset.mem_erase.mpr ⟨hbne, hbmem⟩)
-  exact congrArg Subtype.val hab
-
 theorem sec64_two_le_pRank [Finite G] {T : Subgroup G} {x y : G} (hx : orderOf x = 2)
     (hy : orderOf y = 2) (hxy : x * y = y * x) (hne : x ≠ y) (hxT : x ∈ T) (hyT : y ∈ T) :
     2 ≤ CFSG.Open.pRank 2 T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hy_not : y ∉ Subgroup.zpowers x := by
     intro hyz
-    exact hne (sec64_unique_inv (U := Subgroup.zpowers x) (Subgroup.isCyclic_zpowers x)
+    exact hne (sec64_unique_inv (X := Subgroup.zpowers x) (Subgroup.isCyclic_zpowers x)
       (Subgroup.mem_zpowers x) hyz hx hy)
   have hcomm : ∀ a ∈ Subgroup.zpowers x, a * y = y * a := by
     intro a ha

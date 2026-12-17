@@ -13,26 +13,15 @@ section Fix
 
 variable {V : Type} [CommGroup V]
 
-theorem mem_fixV_zpowers_iff {t : MulAut V} {v : V} :
-    v ∈ fixV (Subgroup.zpowers t) ↔ t v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
-theorem mem_fixV_zpowers_of_comm {t g : MulAut V} (h : t * g = g * t) {v : V}
-    (hv : v ∈ fixV (Subgroup.zpowers t)) : g v ∈ fixV (Subgroup.zpowers t) := by
-  rw [mem_fixV_zpowers_iff] at hv ⊢
-  calc t (g v) = (t * g) v := rfl
-    _ = (g * t) v := by rw [h]
-    _ = g v := by rw [MulAut.mul_apply, hv]
-
 theorem mul_inv_mem_fixV_zpowers {t g : MulAut V} (hV : ∀ v : V, v ^ 2 = 1) (ht : t * t = 1)
     (hgt : t * g = g * t) (hg : ∀ v ∈ fixV (Subgroup.zpowers t), g v = v) (v : V) :
     g v * v⁻¹ ∈ fixV (Subgroup.zpowers t) := by
-  rw [mem_fixV_zpowers_iff]
+  rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp]
   have htt : ∀ w : V, t (t w) = w := fun w => by
     have := congrArg (fun f : MulAut V => f w) ht
     simpa using this
   have hn : v * t v ∈ fixV (Subgroup.zpowers t) := by
-    rw [mem_fixV_zpowers_iff, map_mul, htt, mul_comm]
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp, map_mul, htt, mul_comm]
   have hgn : g (v * t v) = v * t v := hg _ hn
   have hgt' : t (g v) = g (t v) := by
     have := congrArg (fun f : MulAut V => f v) hgt
@@ -64,17 +53,6 @@ end Fix
 section Conj
 
 variable {V : Type} [CommGroup V]
-
-theorem map_conj_mul (D : Subgroup (MulAut V)) (g s : MulAut V) :
-    D.map (MulAut.conj (g * s)).toMonoidHom =
-      (D.map (MulAut.conj s).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-
-theorem map_conj_one (D : Subgroup (MulAut V)) :
-    D.map (MulAut.conj (1 : MulAut V)).toMonoidHom = D := by
-  ext x
-  simp [Subgroup.mem_map]
 
 end Conj
 

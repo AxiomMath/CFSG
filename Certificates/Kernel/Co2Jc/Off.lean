@@ -10,6 +10,10 @@ public import Certificates.Kernel.Co2Jc.OffBound1
 public import CFSG.Certificates.Kernel.Co1BMulSound
 public import Mathlib.Data.Fintype.Fin
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -18,14 +22,6 @@ set_option maxRecDepth 100000
 namespace CertificateChecks.KernelCo2Jc
 
 open CFSG.Sporadic.Co2Jc CFSG.Sporadic.Co2Jc.Native CFSG.KC.M1F2
-
-theorem all_congr_mem {α : Type} {l : List α} {f g : α → Bool} (h : ∀ x ∈ l, f x = g x) :
-    l.all f = l.all g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.all_cons, List.all_cons, h a List.mem_cons_self,
-      ih (fun x hx => h x (List.mem_cons_of_mem _ hx))]
 
 theorem foldl_xor_foldr (l : List Nat) (c : Nat → Bool) (g : Nat → Nat) (a : Nat) :
     l.foldl (fun acc i => if c i then acc ^^^ g i else acc) a =
@@ -220,17 +216,6 @@ theorem subs_facts : subs.length = 715 ∧ ∀ l ∈ subs, ∀ i ∈ l, i < 256 
   have h := subs_k
   simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, decide_eq_true_eq] at h
   exact ⟨h.1, fun l hl => (h.2 l hl).1.2⟩
-
-theorem card_filter_range (n : Nat) (p : Nat → Bool) :
-    ((Finset.univ : Finset (Fin n)).filter fun m => p m.val = true).card =
-      ((List.range n).filter p).length := by
-  rw [Finset.card_filter]
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Fin.sum_univ_castSucc, List.range_succ, List.filter_append, List.length_append, ← ih]
-    simp only [Fin.val_castSucc, Fin.val_last, List.filter_cons, List.filter_nil]
-    by_cases hp : p n = true <;> simp [hp]
 
 theorem len_ok : lenOK = true := by
   rw [lenOK, lenOKg, tabs_eq, tabsL_length]
@@ -439,7 +424,7 @@ theorem step_ok : stepOK = true := by
   have e1 : (subs[q].all fun i => compL (tabsL.getD s []) (tabsL.getD i []) ==
       compL (tabsL.getD i []) (tabsL.getD s [])) =
       subs[q].all fun i => Nat.beq (mulL s i) (mulL i s) :=
-    all_congr_mem fun i hi => by
+    CFSG.all_eq_of fun i hi => by
       rw [compL_get hs' (hlt i hi), compL_get (hlt i hi) hs',
         beq_tabs (mul_facts hs' (hlt i hi)).1 (mul_facts (hlt i hi) hs').1]
   have e2 : subs[q].map (mulIdxC s) = subs[q].map (mulL s) :=
@@ -459,17 +444,11 @@ theorem step_ok : stepOK = true := by
     rw [List.contains_iff_mem, ← e]
     exact subs_getD_mem h5
 
-theorem nat_beq (a b : Nat) : (a == b) = Nat.beq a b := by
-  by_cases h : a = b
-  · subst h
-    rw [beq_self_eq_true, Nat.beq_refl]
-  · rw [beq_false_of_ne h, Bool.eq_false_iff.2 fun e => h (Nat.eq_of_beq_eq_true e)]
-
 theorem fix_facts {i m : Nat} (hi : i < 256) (hm : m < 1024) :
     (FX i).testBit m = (vmF 10 (PT i) m == m) := by
   have h := fix_k i hi
   unfold fixRowK at h
-  rw [nat_beq]
+  rw [CFSG.KC.NatBuckets.beqN]
   exact beq_iff_eq.1 (List.all_eq_true.1 h m (List.mem_range.2 hm))
 
 theorem andM_testBit (l : List Nat) {m : Nat} (hm : m < 1024) :
@@ -485,9 +464,6 @@ theorem andM_testBit (l : List Nat) {m : Nat} (hm : m < 1024) :
   unfold andM
   rw [this, Nat.testBit_two_pow_sub_one, decide_eq_true hm, Bool.true_and]
 
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : CFSG.KC.M1F2.strictB y k = k y := by
-  cases y <;> rfl
-
 theorem bound_ok : boundOK = true := by
   unfold boundOK
   rw [List.all_eq_true]
@@ -496,16 +472,16 @@ theorem bound_ok : boundOK = true := by
   have hlt : ∀ i ∈ subs[q], i < 256 := subs_facts.2 _ hl
   have h := chunk_all (L := subs) (f := boundT) (by simp [subs_facts.1]) bound_all q hq
   unfold boundT at h
-  rw [strictB_eq] at h
+  rw [CFSG.KC.SurjK.Pf.strictB_m] at h
   have hf : fixCount subs[q] = ((List.range 1024).filter fun m =>
       (andM subs[q]).testBit m).length := by
     unfold fixCount
-    rw [← card_filter_range]
+    rw [← Batch8077.card_fin_filter]
     congr 1
     apply Finset.filter_congr
     intro m _
     unfold fixedB
-    rw [tabs_eq, andM_testBit _ m.isLt, all_congr_mem fun i hi => by
+    rw [tabs_eq, andM_testBit _ m.isLt, CFSG.all_eq_of fun i hi => by
       rw [tabsL_getD (hlt i hi), colAct_cols, ← fix_facts (hlt i hi) m.isLt]]
   rw [hf]
   exact h

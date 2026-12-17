@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Certificates.Kernel.U43Mod.WordSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -8,20 +12,13 @@ namespace CFSG.KS.U43Mod
 
 open CFSG.KC.Enum CFSG.KC.U43Mod
 
-theorem blt_iff {a b : ℕ} : Nat.blt a b = true ↔ a < b := by rw [Nat.blt_eq]
-
-theorem beq_false {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (beq_iff.1 hb) h
-
 theorem keyIs_iff {w m r : ℕ} : ∀ (bs : List ℕ) (t0 : ℕ), keyIs w m bs r t0 = true ↔
     ∀ t (ht : t < bs.length), fld(r, Nat.mul w (t0 + t), m) = bs[t]
   | [], t0 => by simp [keyIs]
   | p :: bs, t0 => by
     change Bool.rec (motive := fun _ => Bool) false (keyIs w m bs r (Nat.succ t0))
       (Nat.beq fld(r, Nat.mul w t0, m) p) = true ↔ _
-    rw [bAnd_iff, keyIs_iff bs, beq_iff]
+    rw [bAnd_iff, keyIs_iff bs, beq_eq_true]
     constructor
     · rintro ⟨h0, h1⟩ t ht
       cases t with
@@ -47,7 +44,7 @@ theorem keyMap_iff {w m r r' : ℕ} {f : ℕ → ℕ} : ∀ (bs : List ℕ) (t0 
   | _ :: bs, t0 => by
     change Bool.rec (motive := fun _ => Bool) false (keyMap w m bs f r r' (Nat.succ t0))
       (Nat.beq fld(r', Nat.mul w t0, m) (f fld(r, Nat.mul w t0, m))) = true ↔ _
-    rw [bAnd_iff, keyMap_iff bs, beq_iff]
+    rw [bAnd_iff, keyMap_iff bs, beq_eq_true]
     constructor
     · rintro ⟨h0, h1⟩ t ht
       cases t with
@@ -74,7 +71,7 @@ theorem kClos_iff {T : ℕ → ℕ} {w m iw im N r oc : ℕ} {bs : List ℕ} {G 
       (strictB fld(r, Nat.add oc (Nat.mul iw k), im) (fun c =>
         bAnd(Nat.blt c N, strictB (T c) (fun rc => keyMap w m bs (G k) r rc (nat_lit 0))))) =
           true ↔ _
-    rw [bAnd_iff, kClos_iff k, strictB_eq, bAnd_iff, strictB_eq, blt_iff]
+    rw [bAnd_iff, kClos_iff k, KC.C690.gcSB, bAnd_iff, KC.C690.gcSB, blt_eq_true]
     constructor
     · rintro ⟨h0, h1⟩ j hj
       rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
@@ -89,12 +86,6 @@ theorem kClos_iff {T : ℕ → ℕ} {w m iw im N r oc : ℕ} {bs : List ℕ} {G 
 
 @[expose] def lOf (kb iw r : ℕ) : ℕ := fld(r, Nat.add kb iw, nat_lit 15)
 
-theorem bIf_spec {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true) :
-    (c = true → t = true) ∧ (c = false → e = true) := by
-  cases c
-  · exact ⟨fun h' => Bool.noConfusion h', fun _ => h⟩
-  · exact ⟨fun _ => h, fun h' => Bool.noConfusion h'⟩
-
 theorem kRec_spec {T : ℕ → ℕ} {w m iw im N k kb km i : ℕ} {bs : List ℕ} {G : ℕ → ℕ → ℕ}
     (h : kRec T w m iw im bs N k G kb km i = true) :
     (i = 0 ∨ Nat.land (T (i - 1)) km < Nat.land (T i) km) ∧
@@ -104,26 +95,22 @@ theorem kRec_spec {T : ℕ → ℕ} {w m iw im N k kb km i : ℕ} {bs : List ℕ
       keyMap w m bs (G (lOf kb iw (T i))) (T (pOf kb im (T i))) (T i) (nat_lit 0) = true) ∧
     kClos T w m iw im bs N G (T i) (Nat.add kb (Nat.add iw (nat_lit 12))) k = true := by
   unfold kRec at h
-  simp only [strictB_eq] at h
+  simp only [KC.C690.gcSB] at h
   rw [bAnd_iff, bAnd_iff] at h
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨?_, ?_, ?_, h3⟩
-  · obtain ⟨h1a, h1b⟩ := bIf_spec h1
+  · obtain ⟨h1a, h1b⟩ := KC.Co2R3.Snd.bif_true h1
     cases hi : Nat.beq i (nat_lit 0)
-    · exact Or.inr (blt_iff.1 (h1b hi))
+    · exact Or.inr (blt_eq_true.1 (h1b hi))
     · exact Or.inl (Nat.eq_of_beq_eq_true hi)
   · intro hd
-    exact (bIf_spec h2).1 (beq_iff.2 hd)
+    exact (KC.Co2R3.Snd.bif_true h2).1 (beq_eq_true.2 hd)
   · intro hd
-    have h4 := (bIf_spec h2).2 (beq_false hd)
+    have h4 := (KC.Co2R3.Snd.bif_true h2).2 (nbeqF hd)
     rw [bAnd_iff, bAnd_iff] at h4
     obtain ⟨h5, h6, h7⟩ := h4
     rw [bAnd_iff] at h7
-    exact ⟨blt_iff.1 h5, blt_iff.1 h6, beq_iff.1 h7.1, h7.2⟩
-
-theorem fld_eq' (x o w : ℕ) : fld(x, o, 2 ^ w - 1) = x / 2 ^ o % 2 ^ w := by
-  change (x >>> o) &&& (2 ^ w - 1) = _
-  rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
+    exact ⟨blt_eq_true.1 h5, blt_eq_true.1 h6, beq_eq_true.1 h7.1, h7.2⟩
 
 theorem mod_eq_of_flds {a b w : ℕ} : ∀ L : ℕ,
     (∀ t < L, fld(a, Nat.mul w t, 2 ^ w - 1) = fld(b, Nat.mul w t, 2 ^ w - 1)) →
@@ -132,7 +119,7 @@ theorem mod_eq_of_flds {a b w : ℕ} : ∀ L : ℕ,
   | L + 1, h => by
     have ih := mod_eq_of_flds L fun t ht => h t (Nat.lt_succ_of_lt ht)
     have hL := h L (Nat.lt_succ_self L)
-    rw [fld_eq', fld_eq'] at hL
+    rw [fld_eq_mod, fld_eq_mod] at hL
     change a / 2 ^ (w * L) % 2 ^ w = b / 2 ^ (w * L) % 2 ^ w at hL
     have e : w * (L + 1) = w * L + w := by ring
     rw [e, pow_add, Nat.mod_mul, Nat.mod_mul, ih, hL]
@@ -148,9 +135,9 @@ theorem card_of_kTree {T : ℕ → ℕ} {w m iw im N k : ℕ} {bs : List ℕ} {G
     Nat.card (Subgroup.closure (S '' Set.Iio k)) = N := by
   set H := Subgroup.closure (S '' Set.Iio k) with hH
   unfold kTree at h
-  rw [strictB_eq, bAnd_iff] at h
+  rw [KC.C690.gcSB, bAnd_iff] at h
   obtain ⟨hN, hall⟩ := h
-  have hN' : 0 < N := blt_iff.1 hN
+  have hN' : 0 < N := blt_eq_true.1 hN
   have hR := allN_spec hall
   generalize hkb : Nat.mul w (List.length bs) = kb at hR
   have hS : ∀ j < k, S j ∈ H := fun j hj => Subgroup.subset_closure ⟨j, hj, rfl⟩

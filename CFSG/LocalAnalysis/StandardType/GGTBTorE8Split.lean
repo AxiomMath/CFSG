@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBTorRest
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcThreeE8
 public import CFSG.LocalAnalysis.StandardType.GGTorusGenExcSplit
 public import CFSG.RankThree.PartOne.KE.E8RootCharacterTorus
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -43,11 +44,6 @@ theorem mem_torusPow_iff {p : ℕ} (g : adjointGroup .E8 K) :
   rw [TableBExc.mem_torusPow, mem_range_coordHom_iff]
   exact and_comm
 
-theorem exists_rootValue_equiv [Finite K] : Nonempty (Kˣ ≃* Multiplicative (ZMod (Nat.card K - 1))) := by
-  have he : Kˣ ≃* Multiplicative (ZMod (Nat.card Kˣ)) := (zmodCyclicMulEquiv inferInstance).symm
-  rw [Nat.card_units] at he
-  exact ⟨he⟩
-
 @[expose] def simpleRep (k : Fin Tag.E8.rank) : adjointGroup .E8 K :=
   ⟨canonicalRep (coxeterSystem .E8) K (simple .E8 k),
     canonicalRep_mem_adjointGroup (coxeterSystem .E8) K (simple .E8 k)⟩
@@ -80,7 +76,7 @@ theorem centralizer_le_range {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : p �
   rw [← hCG]
   refine ⟨g.2, Subgroup.mem_centralizer_iff.mpr ?_⟩
   intro x hx
-  have hxC : x ∈ adjointGroup .E8 K := torusGroup_le_adjointGroup' hx.1
+  have hxC : x ∈ adjointGroup .E8 K := LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hx.1
   have hxV : (⟨x, hxC⟩ : adjointGroup .E8 K) ∈ TableBExc.torusPow .E8 K p :=
     ExcFrames.mem_torusPow_iff_coe.mpr hx
   exact congrArg Subtype.val ((Subgroup.mem_centralizer_iff.mp hg) ⟨x, hxC⟩ hxV)
@@ -153,14 +149,14 @@ theorem ggTorusTorData_E8_split_standard {K : Type} [Field K] [Finite K] [CharP 
   let E := TableBExc.torusPow .E8 K p
   let φ := E8SplitTorus.coordHom (K := K)
   let n := E8SplitTorus.simpleRep (K := K)
-  obtain ⟨l⟩ := E8SplitTorus.exists_rootValue_equiv (K := K)
+  obtain ⟨l⟩ := exists_unitValue_equiv (K := K)
   have hζ1 : ζ ≠ 1 := by
     intro h
     rw [h, orderOf_one] at hζo
     exact hp.ne_one hζo.symm
   have hC : Tag.E8.cartan = (CartanMatrix.E 8) := cartanE_eq 8
   have hM : coxeterMatrix (CFSG.LieType.Chevalley.isFiniteType_cartan .E8) = CoxeterMatrix.E₈ :=
-    FrameRoute.coxeterE8_eq.symm
+    pnx_hmat_E8.symm
   suffices h : GGTorusTorData (Nat.card K - 1) Tag.E8.rank Tag.E8.cartan
       (coxeterMatrix (CFSG.LieType.Chevalley.isFiniteType_cartan .E8))
       (adjointGroup .E8 K) (E.map
@@ -201,7 +197,7 @@ theorem ggTorusTorData_E8_split {K : Type} [Field K] [Finite K] [CharP K 2]
     exact congrArg (fun f => E.map f) (by
       apply MonoidHom.ext
       intro x
-      exact congr_conj e x)
+      exact congr_conj' e x)
   exact torData_of_e8_model e hA (ggTorusTorData_E8_split_standard hp hp2 hq)
 
 theorem ggTorusTorW_recipe_E8_split {K : Type} [Field K] [Finite K] [CharP K 2]

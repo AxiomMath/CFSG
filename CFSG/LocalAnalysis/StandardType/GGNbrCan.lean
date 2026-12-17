@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrCentralizer
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveNbr
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveNormalizer
 public import CFSG.LocalAnalysis.StandardType.GGFieldNbr
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -28,28 +29,6 @@ theorem ggNbr_mem_normalizer_of_card_inf {G : Type} [Group G] [Finite G] {p : �
     ((card_bstar_inf_centralizer_le hH.1 hnb).trans_lt
       ((Nat.pow_lt_pow_right (Fact.out : p.Prime).one_lt (by norm_num : 2 < 3)).trans_le hcard))
     ⟨hg, hgy⟩
-
-private theorem l05nQ2_rawDatum_elim_const {lab : LargeEvenLabel} {Q : Prop}
-    (h : LargeEvenRawDatum lab (fun (R : Type) [Group R] _ _ => Q)) : Q := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t
-  all_goals dsimp only [LargeEvenRawDatum] at h
-  all_goals try split_ifs at h
-  all_goals first
-    | (obtain ⟨K, i1, i2, hK, b, c, hbc, hq⟩ := h; exact hq)
-    | (obtain ⟨K, i1, i2, hK, hq⟩ := h; exact hq)
-
-private theorem l05nQ2_marking_elim_const {X : Type*} [Group X] {Q : Prop}
-    (h : LargeEvenMarking X (fun _ _ _ _ _ _ => Q)) : Q := by
-  obtain ⟨-, lab, -, hraw⟩ := h
-  exact l05nQ2_rawDatum_elim_const
-    (largeEvenRawDatum_mono (fun R _ I F hq => by
-      obtain ⟨-, -, -, hθ⟩ := hq
-      exact hθ) hraw)
-
-private theorem l05nQ2_le_normalizer_of_innerDiagOn {G : Type} [Group G] {Bs X : Subgroup G}
-    (h : GGInnerDiagOn Bs X) : Bs ≤ Subgroup.normalizer (X : Set G) :=
-  l05nQ2_marking_elim_const (largeEvenMarking_mono (fun _ _ _ _ _ _ hP => hP.1) h)
 
 private theorem l05nQ2_y_ne_one {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {B Bs L D J : Subgroup G} {x : G} {y : G} {K : Subgroup G}
@@ -175,7 +154,7 @@ theorem ggNbr_mem_normalizer {G : Type} [Group G] [Finite G] {p : ℕ}
   have hcompK : IsComponentOf K (Subgroup.centralizer ({y} : Set G)) :=
     (isComponentOf_of_isNeighborOf hst (isNeighborOf_of_ggNbr hDJ hNbr)).1
   have hBsNormK : Bs ≤ Subgroup.normalizer (K : Set G) :=
-    l05nQ2_le_normalizer_of_innerDiagOn (hH.2.2.1.2 y K hNbr)
+    ggInnerDiagOn_le_normalizer (hH.2.2.1.2 y K hNbr)
   have hgy' : g * y = y * g := by
     calc g * y = (g * y * g⁻¹) * g := by group
       _ = y * g := by rw [hgy]
@@ -189,20 +168,20 @@ theorem ggNbr_mem_normalizer {G : Type} [Group G] [Finite G] {p : ℕ}
   have hBsNormK' : Bs ≤ Subgroup.normalizer
       ((K.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
     intro b hb
-    rw [mem_normalizer_iff_map_conj]
+    rw [sz32b_mem_normalizer_iff_map]
     have hgb : g⁻¹ * b * g ∈ Bs := (Subgroup.mem_normalizer_iff''.mp hg b).mp hb
     have hK'' : K.map (MulAut.conj (g⁻¹ * b * g)).toMonoidHom = K :=
-      mem_normalizer_iff_map_conj.mp (hBsNormK hgb)
+      sz32b_mem_normalizer_iff_map.mp (hBsNormK hgb)
     calc (K.map (MulAut.conj g).toMonoidHom).map (MulAut.conj b).toMonoidHom
-        = K.map (MulAut.conj (b * g)).toMonoidHom := map_conj_map_conj K g b
+        = K.map (MulAut.conj (b * g)).toMonoidHom := LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj K g b
       _ = K.map (MulAut.conj (g * (g⁻¹ * b * g))).toMonoidHom := by
             rw [show b * g = g * (g⁻¹ * b * g) by group]
       _ = (K.map (MulAut.conj (g⁻¹ * b * g)).toMonoidHom).map
-            (MulAut.conj g).toMonoidHom := (map_conj_map_conj K (g⁻¹ * b * g) g).symm
+            (MulAut.conj g).toMonoidHom := (LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj K (g⁻¹ * b * g) g).symm
       _ = K.map (MulAut.conj g).toMonoidHom := by rw [hK'']
   rcases CFSG.LocalAnalysis.ComponentInitial.isComponentOf_eq_or_commute hcompK' hcompK with
     hEq | hComm
-  · exact mem_normalizer_iff_map_conj.mpr hEq
+  · exact sz32b_mem_normalizer_iff_map.mpr hEq
   · exfalso
     have hK'cent : K.map (MulAut.conj g).toMonoidHom ≤
         Subgroup.centralizer (K : Set G) :=

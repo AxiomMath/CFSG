@@ -9,6 +9,8 @@ import CFSG.RankThree.GroupTheory.SteinbergBYAschCoreConjugacy
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PrimeCardSubgroupIntersection
 import CFSG.RankThree.PartOne.CTP.StrongPTransport
 import CFSG.GroupTheory.CommutingProductFixedSubgroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -119,7 +121,7 @@ private theorem inf_sup_A12_centralizer_y_eq_bot :
     have h1 : Subgroup.centralizer ({t.y} : Set G) =
         Subgroup.centralizer (Subgroup.zpowers t.y : Set G) := by
       rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-    rw [h1, CFSG.RankThree.GroupTheory.SteinbergBY.map_centralizer_mulEquiv]
+    rw [h1, map_centralizer_tri]
     congr 1
     rw [MonoidHom.map_zpowers]
     congr 1
@@ -141,7 +143,7 @@ private theorem inf_sup_A20_centralizer_y_eq_bot :
     have h1 : Subgroup.centralizer ({t.y} : Set G) =
         Subgroup.centralizer (Subgroup.zpowers t.y : Set G) := by
       rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-    rw [h1, CFSG.RankThree.GroupTheory.SteinbergBY.map_centralizer_mulEquiv]
+    rw [h1, map_centralizer_tri]
     congr 1
     rw [MonoidHom.map_zpowers]
     congr 1
@@ -521,7 +523,7 @@ private theorem dvd_card_inf_centralizer_conj {p : ℕ} [Fact p.Prime] {x w s : 
   have hcent_zp : (Subgroup.centralizer (Subgroup.zpowers w : Set G)).map
       (MulAut.conj s⁻¹).toMonoidHom =
       Subgroup.centralizer (Subgroup.zpowers x : Set G) := by
-    rw [CFSG.RankThree.GroupTheory.SteinbergBY.map_centralizer_mulEquiv]
+    rw [map_centralizer_tri]
     congr 1
     rw [MonoidHom.map_zpowers]
     congr 1

@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.SurvivorBarM
 public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFixed
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeToral
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -29,15 +30,15 @@ theorem barM_cover (h : D1MSideAt M S) {V : Subgroup G}
   have hVM : V ≤ M := hVHM.trans inf_le_left
   have hVL' : barM M V ≤ Subgroup.normalizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
     rintro _ ⟨v, hv, rfl⟩
-    exact mem_normalizer_barM v.2 (hVL (Subgroup.mem_subgroupOf.mp hv))
+    exact LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM v.2 (hVL (Subgroup.mem_subgroupOf.mp hv))
   have hVS : barM M V ≤
       Subgroup.normalizer (barM M (S) : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
     rintro _ ⟨v, hv, rfl⟩
     have hvHM := hVHM (Subgroup.mem_subgroupOf.mp hv)
     have hvN : (v : G) ∈ Subgroup.normalizer (S : Set G) := hvHM.2
-    exact mem_normalizer_barM v.2 hvN
+    exact LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM v.2 hvN
   have hinf := barM_inf_eq (L := L) h.twoCore_M_le
-  refine ⟨commutator_barM_eq_self hVM hVp, hVL', ?_⟩
+  refine ⟨AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.barM_perfect hVM hVp, hVL', ?_⟩
   rw [hinf]
   intro v hv
   rw [Subgroup.mem_normalizer_iff]
@@ -154,7 +155,7 @@ theorem false_of_toral_three_ib (h : D1MSideAt M S) (hMtop : M ≠ ⊤) (hRM : R
   have hRL := h.barM_le_of_fusion hp hp2 hzR hzM hz hCz hNR hL₁ hzL₁ hzT hRz hexp hfus
   obtain ⟨E, hER, hEel, hEcard⟩ := hE
   refine hblkB L₁ hL₁ hzL₁ (barM M E) ((barM_mono hER).trans hRL) ?_
-    (isElemAbelian_barM hEel) ?_
+    (isElemAbelian_barM_of_isElemAbelian hEel) ?_
   · rintro _ ⟨⟨e, heM⟩, he, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff, hzb, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1

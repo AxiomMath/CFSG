@@ -15,13 +15,6 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.SignalizerFunctorTheorem.NearModels.Suzuki (szFieldAut)
 
-theorem card_fixed_eq_of_intertwine {G H : Type*} [Group G] [Group H] (v : G ≃* H)
-    (α : MulAut G) (β : MulAut H) (hβ : ∀ x, β (v x) = v (α x)) :
-    Nat.card (fixedSubgroup α) = Nat.card (fixedSubgroup β) := by
-  refine Nat.card_congr (Equiv.subtypeEquiv v.toEquiv fun x => ?_)
-  show α x = x ↔ β (v x) = v x
-  rw [hβ, v.injective.eq_iff]
-
 theorem not_mem_inner_of_orderOf_three {H : Type} [Group H]
     {f : ℕ} (hS : SuzukiModel H 2 f) {σ : MulAut H} (hσ : orderOf σ = 3) : σ ∉ inner H := by
   intro hin

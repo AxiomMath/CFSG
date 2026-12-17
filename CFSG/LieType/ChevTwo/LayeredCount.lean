@@ -2,6 +2,9 @@ module
 
 public import CFSG.LieType.ChevTwo.LayeredOps
 public import CFSG.GroupTheory.PerfectLeOfPGroupQuotient
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -140,11 +143,11 @@ theorem IsChevTwoLayeredBy.of_normal_of_solvable_quotient [Group W] [Finite W] (
       intro K₁ hK₁ K₂ hK₂ heq
       have hK₁N : K₁ ≤ N :=
         Subgroup.le_of_commutator_eq_self_of_isSolvable_quotient
-          (CFSG.LocalAnalysis.GLTheoremA.I142N.comm_self_eq_of_commutator_top
+          (commutator_self_eq_of_commutator_eq_top
             (mem_compOrdSet.mp hK₁).1.2.2.1)
       have hK₂N : K₂ ≤ N :=
         Subgroup.le_of_commutator_eq_self_of_isSolvable_quotient
-          (CFSG.LocalAnalysis.GLTheoremA.I142N.comm_self_eq_of_commutator_top
+          (commutator_self_eq_of_commutator_eq_top
             (mem_compOrdSet.mp hK₂).1.2.2.1)
       calc K₁ = (K₁.subgroupOf N).map N.subtype :=
             (Subgroup.map_subgroupOf_eq_of_le hK₁N).symm
@@ -157,7 +160,7 @@ theorem IsChevTwoLayeredBy.of_normal_of_solvable_quotient [Group W] [Finite W] (
       rw [mem_compOrdSet] at hK ⊢
       have hKN : K ≤ N :=
         Subgroup.le_of_commutator_eq_self_of_isSolvable_quotient
-          (CFSG.LocalAnalysis.GLTheoremA.I142N.comm_self_eq_of_commutator_top hK.1.2.2.1)
+          (commutator_self_eq_of_commutator_eq_top hK.1.2.2.1)
       refine ⟨LocalComponents.of_overgroup hK.1 hKN, ?_⟩
       rw [← hK.2]
       exact Nat.card_congr (CFSG.GorensteinWalter.FieldTransport.quotientCenterMulEquiv
@@ -217,13 +220,13 @@ private theorem exists_component_quotient [Group W] [Finite W] (T : Subgroup W) 
     have : Group.IsPerfect ↥(⊤ : Subgroup ↥Pbar) :=
       Group.IsPerfect.top_iff.mpr
         (Group.isPerfect_def.mpr
-          (CFSG.LocalAnalysis.GLTheoremA.I142N.commutator_top_of_comm_self_eq hPbar))
+          (Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect hPbar))
     obtain ⟨L, -, hLmap, hLcomm, -⟩ :=
       CFSG.ComponentClassification.Components.perfect_subnormal_lift φ hφ ⊤
         Subgroup.IsSubnormal.top
     have hLperf : ⁅L.map M.subtype, L.map M.subtype⁆ = L.map M.subtype := by
       have h1 : ⁅L, L⁆ = L :=
-        CFSG.LocalAnalysis.GLTheoremA.I142N.comm_self_eq_of_commutator_top hLcomm
+        commutator_self_eq_of_commutator_eq_top hLcomm
       have h2 := congrArg (Subgroup.map M.subtype) h1
       simpa only [Subgroup.map_commutator] using h2
     exact ⟨L.map M.subtype, hLperf, hE _ hLperf, by
@@ -231,9 +234,9 @@ private theorem exists_component_quotient [Group W] [Finite W] (T : Subgroup W) 
         ext x
         rfl
       rw [Subgroup.map_map, hcomp, ← Subgroup.map_map, hLmap,
-        CFSG.LocalAnalysis.GLTheoremA.I142N.map_subtype_top]⟩
+        map_top_subtype_eq]⟩
   have hKbarPerf : ⁅Kbar, Kbar⁆ = Kbar :=
-    CFSG.LocalAnalysis.GLTheoremA.I142N.comm_self_eq_of_commutator_top hKbar.2.2.1
+    commutator_self_eq_of_commutator_eq_top hKbar.2.2.1
   have hexists : ∃ K : Subgroup W, CFSG.Open.IsComponentOf K ⊤ ∧
       Kbar = K.map (QuotientGroup.mk' T) := by
     obtain ⟨L, hLperf, hLle, hLmap⟩ := hLift Kbar hKbarPerf
@@ -274,7 +277,7 @@ private theorem exists_component_quotient [Group W] [Finite W] (T : Subgroup W) 
   obtain ⟨K, hK, hKeq⟩ := hexists
   refine ⟨K, hK, hKeq, ?_⟩
   have : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr
-    (CFSG.LocalAnalysis.GLTheoremA.I142N.comm_self_eq_of_commutator_top hK.2.2.1)
+    (commutator_self_eq_of_commutator_eq_top hK.2.2.1)
   let f : ↥K →* ↥Kbar :=
     { toFun := fun x => ⟨QuotientGroup.mk' T x.1, hKeq ▸ Subgroup.mem_map_of_mem _ x.2⟩
       map_one' := Subtype.ext (map_one _)
@@ -398,7 +401,7 @@ theorem IsChevTwoLayeredBy.of_commute_sup [Group W] [Finite W] (K₁ K₂ : Subg
           rw [← Subgroup.centralizer_univ]
           exact h
         have hperf : ⁅K, K⁆ = K :=
-          CFSG.LocalAnalysis.GLTheoremA.I142N.comm_self_eq_of_commutator_top hK.1.2.2.1
+          commutator_self_eq_of_commutator_eq_top hK.1.2.2.1
         have hcomm : ⁅K, K⁆ = ⊥ := by
           rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
           intro x hx

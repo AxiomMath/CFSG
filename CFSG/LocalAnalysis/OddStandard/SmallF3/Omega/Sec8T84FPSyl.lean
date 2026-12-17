@@ -10,7 +10,7 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup Certificates.Asc82NormA6
 
-private theorem isSylow2Of_card_eq {G G' : Type} [Group G] [Finite G] [Group G'] [Finite G']
+public theorem isSylow2Of_card_eq {G G' : Type} [Group G] [Finite G] [Group G'] [Finite G']
     {S : Subgroup G} {S' : Subgroup G'} (hS : IsSylow2Of S ⊤) (hS' : IsSylow2Of S' ⊤)
     (hcard : Nat.card G = Nat.card G') : Nat.card S = Nat.card S' := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

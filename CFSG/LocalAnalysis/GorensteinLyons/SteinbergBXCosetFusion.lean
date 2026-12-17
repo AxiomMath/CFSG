@@ -237,9 +237,9 @@ theorem class_two_involution_coset_fusion_product [Finite G] {Q : Subgroup G}
       · rw [hEdef, sup_le_iff, zpowers_le]
         exact ⟨fun x hx => Or.inl hx, Or.inr (by rw [haa]; exact one_mem _)⟩
       · rintro x (hx | hx)
-        · exact hEdef ▸ mem_sup_left hx
+        · exact hEdef ▸ Subgroup.mem_sup_left hx
         · rw [← haax x]
-          exact mul_mem (hEdef ▸ mem_sup_right (mem_zpowers a)) (hEdef ▸ mem_sup_left hx)
+          exact mul_mem (hEdef ▸ Subgroup.mem_sup_right (mem_zpowers a)) (hEdef ▸ Subgroup.mem_sup_left hx)
     intro x
     rw [hEE']
     rfl
@@ -304,7 +304,7 @@ theorem class_two_involution_coset_fusion_product [Finite G] {Q : Subgroup G}
     intro q hq
     constructor
     · intro hqN
-      have haE : a ∈ E := hEdef ▸ mem_sup_right (mem_zpowers a)
+      have haE : a ∈ E := hEdef ▸ Subgroup.mem_sup_right (mem_zpowers a)
       rcases (hEmem _).mp ((mem_normalizer_iff''.mp hqN a).mp haE) with h | h
       · exact absurd (by
           have := mul_mem (mul_mem hq (hPQ h)) (inv_mem hq)
@@ -393,8 +393,8 @@ theorem class_two_involution_coset_fusion_product [Finite G] {Q : Subgroup G}
         calc (q * c)⁻¹ * (a * p) * (q * c) = c⁻¹ * (q⁻¹ * (a * p) * q) * c := by group
           _ = a * p * (f * z) * z := by rw [h, hcx _ hx]
           _ = a * p * f := by rw [mul_assoc (a * p) (f * z) z, mul_assoc f z z, hzz, mul_one]
-  have hzE : z ∈ E := hEdef ▸ mem_sup_left hzP
-  have hFE : F ≤ E := fun x hx => hEdef ▸ mem_sup_left (mem_inf.mp (hFdef ▸ hx)).2
+  have hzE : z ∈ E := hEdef ▸ Subgroup.mem_sup_left hzP
+  have hFE : F ≤ E := fun x hx => hEdef ▸ Subgroup.mem_sup_left (mem_inf.mp (hFdef ▸ hx)).2
   have := hEMC
   have hE2 : ∀ x : E, x * x = 1 := fun x => Subtype.ext (by
     rw [coe_mul, hEsq x x.2, OneMemClass.coe_one])

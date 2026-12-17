@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CRankInv
 public import CFSG.GroupTheory.InvolutionPair
 public import CFSG.LocalAnalysis.StandardType.GGQTwoVACLinClass
 import CFSG.LocalAnalysis.StandardType.GGTriD4NoneAutRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -62,7 +63,7 @@ theorem ggQ2OrthNonFull_torus_frame_of_charSum {K : Type} [Field K] [Finite K] [
     obtain ⟨b, hb, hb1⟩ := hne
     exact ⟨b, ⟨b, hb, rfl⟩, fun h => hb1 (Subtype.ext h)⟩
   obtain ⟨r, τ, F, -, -, hdimle, hτinj, hrange, -, -, -, hcharAlt⟩ :=
-    OrthTorus.exists_torus_frame_full (p := 3) (hp2 := by norm_num) (hpq := hpq) (hQ := hQ)
+    OrthTorus.exists_torus_frame_aux (p := 3) (hp2 := by norm_num) (hpq := hpq) (hQ := hQ)
       (hT := hT) (A := A) (hAΩ := hAΩ) (hApow := hApow) (hAcomm := hAcomm) (hmax := hmax)
       (hne := hneA)
   have hr : r = m - 1 := by
@@ -301,7 +302,7 @@ theorem map_conj_eq_of_innerModel {K : Type} [Field K] {V : Type} [AddCommGroup 
   congr 1
   refine MonoidHom.ext fun r => ?_
   rw [MonoidHom.comp_apply, MonoidHom.comp_apply]
-  exact (congr_conj η r).symm
+  exact (congr_conj' η r).symm
 
 omit [Finite G] in
 theorem gl2MarkingAutHom_liftConj {R : Type} [Group R] {L : Subgroup G}
@@ -426,7 +427,7 @@ theorem ggQ2OrthNonFull_automizer_eq {K : Type} [Field K] {V : Type} [AddCommGro
   have hperf : commutator L = ⊤ := hS.2.1.1
   have hconj : Function.Injective
       (MulAut.conj : ↥(orthDerived Q) →* MulAut ↥(orthDerived Q)) :=
-    conj_injective_of_center_eq_bot hZ
+    conj_inj_of_center_bot hZ
   have hJbar : ((J.subgroupOf L).map (η.toMonoidHom.comp (ggQuotHom θ))).map
       (MulAut.conj : ↥(orthDerived Q) →* MulAut ↥(orthDerived Q)) =
       (((J.subgroupOf L).map (ggQuotHom θ)).map (MulAut.conj : R →* MulAut R)).map
@@ -436,10 +437,10 @@ theorem ggQ2OrthNonFull_automizer_eq {K : Type} [Field K] {V : Type} [AddCommGro
     constructor
     · rintro ⟨-, ⟨l, hl, rfl⟩, hφ⟩
       exact ⟨MulAut.conj (ggQuotHom θ l), ⟨ggQuotHom θ l, ⟨l, hl, rfl⟩, rfl⟩,
-        (congr_conj η (ggQuotHom θ l)).trans hφ⟩
+        (congr_conj' η (ggQuotHom θ l)).trans hφ⟩
     · rintro ⟨-, ⟨-, ⟨l, hl, rfl⟩, rfl⟩, hφ⟩
       exact ⟨η (ggQuotHom θ l), ⟨l, hl, rfl⟩,
-        (congr_conj η (ggQuotHom θ l)).symm.trans hφ⟩
+        (congr_conj' η (ggQuotHom θ l)).symm.trans hφ⟩
   have hcard1 : Nat.card (ggAutomizer ((J.subgroupOf L).map
       (η.toMonoidHom.comp (ggQuotHom θ))) E) = Nat.card (ggAutomizer
         (((J.subgroupOf L).map (η.toMonoidHom.comp (ggQuotHom θ))).map
@@ -536,11 +537,11 @@ theorem ggQ2OrthNonFull_component {K : Type} [Field K] [Finite K] [CharP K 2]
       ((Subgroup.centralizer ({r} : Set R)).map η.toMonoidHom) := by
     rw [← hfix]
     exact CFSG.Assembly.isComponentOf_iff_open.mpr
-      (CFSG.isComponentOf_map_mulEquiv η
+      (LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map η
         (CFSG.Assembly.isComponentOf_iff_open.mp hJq))
   have hcent : (Subgroup.centralizer ({r} : Set R)).map η.toMonoidHom =
       Subgroup.centralizer ({η r} : Set ↥(orthDerived Q)) :=
-    CFSG.GroupTheory.centralizer_singleton_map_mulEquiv η r
+    map_centralizer_singleton_eq η r
   rw [hcent] at hJmap
   exact ⟨d, r, hr, hd1, hJmap⟩
 
@@ -624,12 +625,12 @@ theorem ggQ2OrthNonFull_component_of_innerModel {K : Type} [Field K] [Finite K] 
     have h0 : MulAut.congr η (ggBeta L θ hN ⟨(d : G), hdBs⟩) ∈
         (ggBeta L θ hN).range.map (MulAut.congr η).toMonoidHom :=
       Subgroup.mem_map_of_mem _ ⟨⟨(d : G), hdBs⟩, rfl⟩
-    rw [hbetaeq, hr, congr_conj] at h0
+    rw [hbetaeq, hr, congr_conj'] at h0
     exact h0
   have htE : η r ∈ E := by
     rw [← hE] at hmem
     obtain ⟨e', he', hee'⟩ := Subgroup.mem_map.mp hmem
-    exact (conj_injective_of_center_eq_bot hZ hee') ▸ he'
+    exact (conj_inj_of_center_bot hZ hee') ▸ he'
   have hr1 : r ≠ 1 := by
     intro h1
     apply hd1
@@ -646,7 +647,7 @@ theorem ggQ2OrthNonFull_component_of_innerModel {K : Type} [Field K] [Finite K] 
     have hprod : orderOf (MulAut.conj r) = 3 := by rw [← hr]; exact hβord
     have hrord : orderOf r = 3 :=
       (orderOf_injective (MulAut.conj : R →* MulAut R)
-        (conj_injective_of_center_eq_bot hZR) r).symm.trans hprod
+        (conj_inj_of_center_bot hZR) r).symm.trans hprod
     exact (MulEquiv.orderOf_eq η r).trans hrord
   refine ⟨η r, htE, ht3, ?_⟩
   rw [← Subgroup.map_map]

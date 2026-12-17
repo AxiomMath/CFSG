@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.SimsG44Nonsplit
 public import CFSG.Quasithin.Background.SimsG41
 public import CFSG.Quasithin.Background.SimsG49Main
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -235,14 +236,6 @@ end as_G_4_1
         pCoreOf 2 G₀ = ⊥ ∧ pCoreOf 2 (transvGen G₀) = ⊥ ∧
           ∃ a ∈ transvGen G₀, ∃ b ∈ transvGen G₀, a * b ≠ b * a
 
-private lemma g4_mul_inv_apply {F V : Type} [Field F] [AddCommGroup V] [Module F V]
-    (g : V ≃ₗ[F] V) (y : V) : g (g⁻¹ y) = y :=
-  congrArg (fun e : V ≃ₗ[F] V => e y) (mul_inv_cancel g)
-
-private lemma g4_inv_mul_apply {F V : Type} [Field F] [AddCommGroup V] [Module F V]
-    (g : V ≃ₗ[F] V) (y : V) : g⁻¹ (g y) = y :=
-  congrArg (fun e : V ≃ₗ[F] V => e y) (inv_mul_cancel g)
-
 private lemma g4_mem_transvSet {F V : Type} [Field F] [AddCommGroup V] [Module F V]
     {G₀ : Subgroup (V ≃ₗ[F] V)} {d : V ≃ₗ[F] V} :
     d ∈ transvSet G₀ ↔ d ∈ G₀ ∧ IsTransv d :=
@@ -257,7 +250,7 @@ private lemma g4_transv_mul_self {F V : Type} [Field F] [CharP F 2] [AddCommGrou
   intro x
   have hx := LinearMap.congr_fun h2 x
   simp only [LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.id_apply, LinearMap.zero_apply,
-    LinearEquiv.coe_coe, map_sub] at hx
+    LinearEquiv.coe_toLinearMap, map_sub] at hx
   have h3 : g (g x) + x = 0 := by
     calc g (g x) + x = (g (g x) - g x - (g x - x)) + (g x + g x) := by abel
       _ = 0 := by rw [hx, hvv (g x), add_zero]
@@ -285,7 +278,7 @@ private lemma g4_isTransv_conj {F V : Type} [Field F] [AddCommGroup V] [Module F
     apply LinearMap.ext
     intro x
     simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.id_apply,
-      LinearEquiv.coe_coe, mul_apply_eq_comp, map_sub, g4_mul_inv_apply]
+      LinearEquiv.coe_toLinearMap, mul_apply_eq_comp, map_sub, imat_apply_symm_apply]
   refine ⟨?_, ?_⟩
   · rw [hkey, LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range (g⁻¹ : V ≃ₗ[F] V)),
       LinearMap.range_comp, LinearEquiv.finrank_map_eq]
@@ -295,8 +288,8 @@ private lemma g4_isTransv_conj {F V : Type} [Field F] [AddCommGroup V] [Module F
     intro x
     have hMM := LinearMap.congr_fun h2 ((g⁻¹ : V ≃ₗ[F] V) x)
     simp only [LinearMap.comp_apply, LinearMap.zero_apply] at hMM
-    simp only [LinearMap.comp_apply, LinearMap.zero_apply, LinearEquiv.coe_coe,
-      g4_inv_mul_apply]
+    simp only [LinearMap.comp_apply, LinearMap.zero_apply, LinearEquiv.coe_toLinearMap,
+      imat_symm_apply_apply]
     rw [hMM, map_zero]
 
 private lemma g4_core_trivial {F V : Type} [Field F] [AddCommGroup V] [Module F V] [Finite V]
@@ -357,7 +350,7 @@ private lemma g4_core_trivial {F V : Type} [Field F] [AddCommGroup V] [Module F 
     rw [inv_inv] at hc
     have e1 : (g⁻¹ * h * g) w = w := hw' _ hc
     rw [mul_apply_eq_comp, mul_apply_eq_comp] at e1
-    calc h (g w) = g (g⁻¹ (h (g w))) := (g4_mul_inv_apply g _).symm
+    calc h (g w) = g (g⁻¹ (h (g w))) := (imat_apply_symm_apply g _).symm
       _ = g w := by rw [e1]
   rcases hirr W hWinv with hbot | htop
   · exact absurd hbot hWne

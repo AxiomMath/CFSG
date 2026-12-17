@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.GLQ.HNTwo
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -51,7 +52,7 @@ theorem hn_gen {V' : Type} {O' : Ops Nat V'} (H : Hom (opsP 5 133) O') {A B : Na
   generalize runProgN O' (initRegsN O' 11 (A, A) (B, O'.pow B 2)) hnProg = R at hsize hP hk ⊢
   have p1 := hP 1 (by rw [hsize]; norm_num)
   have p2 := hP 2 (by rw [hsize]; norm_num)
-  rw [get_map _ H.UU (by rw [hsize]; norm_num), get_map _ H.UU (by rw [hsize]; norm_num)]
+  rw [CFSG.getElem!_map_lt _ H.UU (by rw [hsize]; norm_num), CFSG.getElem!_map_lt _ H.UU (by rw [hsize]; norm_num)]
   have hl : (List.ofFn fun j => signedWordN (opsP 5 133) (H.UU R[1]!) (H.UU R[2]!) (hnWords j)) =
       (List.ofFn fun j => signedWordN O' R[1]! R[2]! (hnWords j)).map H.U := by
     rw [List.map_ofFn]
@@ -67,14 +68,14 @@ theorem hn_gen {V' : Type} {O' : Ops Nat V'} (H : Hom (opsP 5 133) O') {A B : Na
 theorem hn_of {cs1 cs2 : List Char} (e1 : NativeSporadic.HNSeed1 = String.ofList cs1)
     (e2 : NativeSporadic.HNSeed2 = String.ofList cs2)
     (hk : forceB (pay cs1) (fun A => forceB (pay cs2) fun B => checkHN A B) = true) : Stmt := by
-  rw [forceB_eq, forceB_eq] at hk
+  rw [CFSG.KC.J3Rec.forceB_eq, CFSG.KC.J3Rec.forceB_eq] at hk
   generalize hpa : pay cs1 = A at hk
   generalize hpb : pay cs2 = B at hk
   unfold checkHN at hk
   simp only [Bool.and_eq_true] at hk
   obtain ⟨⟨⟨⟨hvA, hvB⟩, h1⟩, h2⟩, hk⟩ := hk
   rw [powN_eq _ _ _ _ (by norm_num)] at h1 h2
-  rw [forceB_eq, powN_eq _ _ _ _ (by norm_num), runK_eq, forceL_eq] at hk
+  rw [CFSG.KC.J3Rec.forceB_eq, powN_eq _ _ _ _ (by norm_num), runK_eq, KernelCensus.W4Ly.lyForceL_eq] at hk
   have hdec : ∀ {cs : List Char} {X : Nat}, pay cs = X →
       (opsP 5 133).decode (String.ofList cs) = unpackL 133 13 1729 X := by
     intro cs X h

@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage1.Thm4.P92Ext
 public import CFSG.GH74.GLS.Stage1.Thm4.Inv98
 public import CFSG.GH74.Generic.OuterInvolution
 public import CFSG.GH74.GLS.Bg.Iii2.L41Main
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -34,14 +36,6 @@ theorem Oz_inf_le {z : G} {J : Subgroup G} (hJ : IsRigidOfType Lh z J) :
   have hmem : (⟨x, hx.2⟩ : ↥J) ∈ (phiK (rig_le_cen hJ)).ker := (mem_ker_phiK (rig_le_cen hJ)).mpr hx.1
   rw [L97.phiK_ker (rig_le_cen hJ) (rig_pcomp hJ).2] at hmem
   exact Bg.Iii2.mem_pPrimeCoreOf_iff.mpr ⟨hx.2, hmem⟩
-
-omit [Finite G] in
-theorem mem_normalizer_pPrimeCoreOf' {J : Subgroup G} {t : G} (ht : t ∈ normalizer (J : Set G)) :
-    t ∈ normalizer ((pPrimeCoreOf 2 J : Subgroup G) : Set G) := by
-  have h1 : Thm3.Sec4.cmap t J = J := Subgroup.mem_normalizer_iff_map_conj_eq.mp ht
-  have h2 := Thm3.Sec4.pPrimeCoreOf_cmap t J
-  rw [h1] at h2
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr h2.symm
 
 theorem comm_eq_of_not_le (E : Env G Lh n) {z t : G} {J : Subgroup G} (hJ : IsRigidOfType Lh z J)
     (htC : t ∈ centralizer ({z} : Set G)) (hnle : ¬ ⁅J, zpowers t⁆ ≤ pPrimeCoreOf 2 J) :
@@ -107,13 +101,6 @@ theorem zStar_inf_le (E : Env G Lh n) {z : G} {J T : Subgroup G} (X : ExtData G 
       (Subtype.ext (X.central c hcT))
     exact congrArg Subtype.val this
 
-omit [Finite G] in
-private theorem exists_sylow_of_isSylowOf_top [Finite G] {T : Subgroup G} (h : IsSylowOf 2 T ⊤) :
-    ∃ S : Sylow 2 G, (S : Subgroup G) = T := by
-  have h' := isSylowOf_iff.1 h
-  refine ⟨h'.2.1.toSylow ?_, rfl⟩
-  rw [← Subgroup.relIndex_top_right]; exact h'.2.2
-
 theorem exists_good (E : Env G Lh n) {z : G} {J T : Subgroup G} (X : ExtData G Lh z J T) :
     ∃ t : G, Good92 G Lh z t J := by
   have hzo : orderOf z = 2 := rig_ord X.rigid
@@ -127,7 +114,7 @@ theorem exists_good (E : Env G Lh n) {z : G} {J T : Subgroup G} (X : ExtData G L
   obtain ⟨e⟩ := X.rigid.2
   have hzs : z ∈ zStar J :=
     (a4n E.rank4 E.n8 E.n11 E.hL e hP hzz (fun p hp => (X.central p hp.1).symm)).2
-  obtain ⟨S, hS⟩ := exists_sylow_of_isSylowOf_top X.sylow
+  obtain ⟨S, hS⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe X.sylow
   obtain ⟨g, hgT, hgne⟩ := CFSG.GH74.Generic.exists_conj_in_sylow_ne E.std.kps.1 E.std.kps.2.1 hzo S
     (hS ▸ X.zT) (fun t ht => X.central t (hS ▸ ht))
   have hgT' : g⁻¹ * z * g ∈ T := hS ▸ hgT
@@ -135,7 +122,7 @@ theorem exists_good (E : Env G Lh n) {z : G} {J T : Subgroup G} (X : ExtData G L
   have hto : orderOf t = 2 := by
     have h1 : orderOf t = orderOf z := by
       rw [ht]
-      simpa using orderOf_conj_eq g⁻¹ z
+      simpa using Monster.GMS.orderOf_conj_aux g⁻¹ z
     rw [h1, hzo]
   have htt : t * t = 1 := by
     have := pow_orderOf_eq_one t
@@ -160,7 +147,7 @@ theorem exists_good (E : Env G Lh n) {z : G} {J T : Subgroup G} (X : ExtData G L
   have hnle : ¬ ⁅J, zpowers t⁆ ≤ pPrimeCoreOf 2 J := by
     intro hle
     apply hnot
-    refine ⟨htN, mem_normalizer_pPrimeCoreOf' htN, fun k hk => ?_⟩
+    refine ⟨htN, TwoThin.mem_normalizer_pPrimeCoreOf htN, fun k hk => ?_⟩
     exact hle (Subgroup.commutator_mem_commutator hk (Subgroup.mem_zpowers t))
   refine ⟨t, ⟨hzo, hto, htC, X.rigid, X.mem, ⟨g⁻¹, ?_⟩, comm_eq_of_not_le E X.rigid htC hnle, hnle⟩⟩
   rw [E.kz_eq X.rigid]

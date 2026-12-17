@@ -5,6 +5,9 @@ public import CFSG.Quasithin.EmptyFaithful.S153E58C
 public import CFSG.Quasithin.Background.Module
 public import CFSG.Quasithin.Recognition.HSTypeModels
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -62,10 +65,10 @@ theorem act_psi (a : MulAut M) (m : M) : act (psi φ a) (crd φ m) = crd φ (a m
 
 theorem card_mulAut : Nat.card (MulAut M) = 168 := by
   rw [Nat.card_congr (psi φ).toEquiv]
-  exact HSType.card_SL_three_two
+  exact E9P2.FinL3.card_sl3
 
 theorem isSimpleGroup_mulAut : IsSimpleGroup (MulAut M) :=
-  (MulEquiv.isSimpleGroup_congr (psi φ)).mpr HSType.isSimpleGroup_SL_three_two
+  (MulEquiv.isSimpleGroup_congr (psi φ)).mpr ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
 
 @[expose] noncomputable def stabM (u : M) : Subgroup (MulAut M) :=
   (stabΓ (crd φ u)).comap (psi φ).toMonoidHom

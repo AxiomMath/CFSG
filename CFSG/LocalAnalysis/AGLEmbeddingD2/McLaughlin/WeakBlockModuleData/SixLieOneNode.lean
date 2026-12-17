@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Lie.D4Levi
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -85,7 +88,7 @@ theorem card_closure_pair_dvd_six {x y : G} (hx2 : x ^ 2 = 1) (hy2 : y ^ 2 = 1)
       rw [h2, h1]
     rw [this]
     exact Subgroup.zpow_mem _ (Subgroup.inv_mem _ (Subgroup.mem_zpowers _)) k
-  have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hxN
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hxN
   have hD : Nat.card (C ⊔ X : Subgroup G) ∣ 6 := by
     have h1 : Nat.card (C ⊔ X : Subgroup G) ∣ Nat.card C * Nat.card X := Dvd.intro _ h
     rw [hCc] at h1
@@ -140,7 +143,7 @@ theorem card_inf_threePrimeSub_eq_three {J R T : Subgroup G} {x y : G}
       · rw [Set.mem_singleton_iff] at hz; subst hz; exact hTy h ht
     have := Subgroup.mem_centralizer_iff.mp (hle hn) t (Set.mem_singleton t)
     exact this.symm
-  have hTNcl : T ≤ Subgroup.normalizer (cl : Set G) := le_normalizer_of_commute fun a ha b hb =>
+  have hTNcl : T ≤ Subgroup.normalizer (cl : Set G) := le_normalizer_of_commute' fun a ha b hb =>
     hTcl b hb a ha
   have hTNR : T ≤ Subgroup.normalizer (R : Set G) := hTJ.trans hJR
   have hclNR : cl ≤ Subgroup.normalizer (R : Set G) := hclJ.trans hJR
@@ -154,7 +157,7 @@ theorem card_inf_threePrimeSub_eq_three {J R T : Subgroup G} {x y : G}
     · exact (le_sup_left : R ≤ W₀).trans Subgroup.le_normalizer
     · exact (le_sup_right : cl ≤ W₀).trans Subgroup.le_normalizer
   have hW₀c : Nat.card W₀ ∣ 2 ^ a * 6 := by
-    have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hclNR
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hclNR
     have h1 : Nat.card W₀ ∣ Nat.card R * Nat.card cl := by
       rw [hW₀, sup_comm] at *
       exact Dvd.intro _ h
@@ -163,7 +166,7 @@ theorem card_inf_threePrimeSub_eq_three {J R T : Subgroup G} {x y : G}
   have hJWT : J ≤ W₀ ⊔ T := hJ.trans (sup_le (le_sup_of_le_left le_sup_left)
     (sup_le le_sup_right (le_sup_of_le_left le_sup_right)))
   have hJc : Nat.card J ∣ 2 ^ a * 18 := by
-    have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hTNW
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hTNW
     have h1 : Nat.card (W₀ ⊔ T : Subgroup G) ∣ Nat.card W₀ * Nat.card T := Dvd.intro _ h
     have h2 : Nat.card W₀ * Nat.card T ∣ 2 ^ a * 6 * 3 := Nat.mul_dvd_mul hW₀c hTc
     have h3 : (2 ^ a * 6 * 3 : ℕ) = 2 ^ a * 18 := by ring

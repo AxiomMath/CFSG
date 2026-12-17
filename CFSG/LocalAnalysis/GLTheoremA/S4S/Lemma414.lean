@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.GLTheoremA.S4.L49b
 public import CFSG.HardMathSupport.Timmesfeld.Balance.Alt.Assembly
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 public import CFSG.LocalAnalysis.GLTheoremA.S4.Assembly
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -33,7 +38,7 @@ theorem exists_minimal_invariant_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {B
     rw [hT'card]
     exact Nat.find_min' hex ⟨U, hUT, hBU, hUne, rfl⟩
   have hT'2 : IsPGroup 2 T' := hT.to_le hT'T
-  have hBp : IsPGroup p B := isPGroup_of_isElemAbelian hB
+  have hBp : IsPGroup p B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB
   have hcop : Nat.Coprime (Nat.card B) (Nat.card T') := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨k, hk⟩ := hBp.exists_card_eq
@@ -46,9 +51,9 @@ theorem exists_minimal_invariant_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {B
     infer_instance
   have hdouble : (⁅⁅T', B⁆, B⁆ : Subgroup G) = ⁅T', B⁆ :=
     GL83.commutator_double_eq_self B T' hBT' hcop hsolv
-  have hTB : (⁅T', B⁆ : Subgroup G) ≤ T' := commutator_le_left_of_normalizes hBT'
+  have hTB : (⁅T', B⁆ : Subgroup G) ≤ T' := commutator_le_left_of_le_normalizer hBT'
   have hBTB : B ≤ Subgroup.normalizer ((⁅T', B⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator hBT' Subgroup.le_normalizer
+    le_normalizer_commutator_of hBT' Subgroup.le_normalizer
   have h2 : (⁅T', B⁆ : Subgroup G) = T' := by
     have hc := hmin ⁅T', B⁆ (hTB.trans hT'T) hBTB (by rw [hdouble]; exact hT'ne)
     exact Subgroup.eq_of_le_of_card_ge hTB hc
@@ -57,7 +62,7 @@ theorem exists_minimal_invariant_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {B
     apply hT'ne
     rw [h]
     exact Subgroup.commutator_bot_left B
-  obtain ⟨k, hk⟩ := exists_card_eq_pow_of_isElemAbelian hp hB
+  obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hB
   have hpB : p ≤ Nat.card B := by
     have hk0 : k ≠ 0 := by
       rintro rfl
@@ -88,9 +93,9 @@ theorem exists_minimal_invariant_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {B
         intro g hg
         rw [Subgroup.mem_centralizer_iff]
         intro h hh
-        exact isElemAbelian_commute hB (hH.1 hh) hg
+        exact RankThreeUC.S15.tiPair_comm hB (hH.1 hh) hg
       have hBU : B ≤ Subgroup.normalizer ((T' ⊓ Subgroup.centralizer (H : Set G) : Subgroup G) : Set G) :=
-        le_normalizer_inf hBT' (hBH.trans Subgroup.le_normalizer)
+        le_normalizer_inf' hBT' (hBH.trans Subgroup.le_normalizer)
       by_contra hnc
       have hne' : (⁅T' ⊓ Subgroup.centralizer (H : Set G), B⁆ : Subgroup G) ≠ ⊥ := fun h =>
         hnc (Subgroup.commutator_eq_bot_iff_le_centralizer.1 h)
@@ -144,7 +149,7 @@ theorem balanced_of_level_le_two {p : ℕ} (hpp : p.Prime) (hp2 : p ≠ 2) (hS3 
   obtain ⟨-, -, -, -, hc5⟩ := hS3
   have hBel : IsElemAbelian p B := hB.1
   have hquasi : CFSG.Open.IsQuasisimple (barOf p J) := isQuasisimple_pQuot_of_glaPComponent hpp hJc
-  have hdvd : p ∣ Nat.card (barOf p J) := dvd_card_pQuot_of_component hpp hJc
+  have hdvd : p ∣ Nat.card (barOf p J) := P51.dvd_card_pQuot hpp hJc
   rcases h1912 p hpp hp2 (barOf p J) hquasi hdvd
       (k1Cover_or_k2Cover_of_fullCoverLevel_le_two hlev) (autBar p B J)
       (CFSG.HardMathSupport.Timmesfeld.Balance.Alt.isElemAbelian_autBar hBel J) with h | ⟨h3, hcat, hnot⟩
@@ -213,10 +218,10 @@ theorem lemma414 {m : ℕ} (hctx : ThmACtx G m) {p : ℕ} (hp : p ∈ Mu G m) (h
     intro g hg
     rw [Subgroup.mem_centralizer_iff]
     intro a ha
-    exact isElemAbelian_commute hBel (hAB ha) hg
+    exact RankThreeUC.S15.tiPair_comm hBel (hAB ha) hg
   have hCB : C' ≤ Subgroup.normalizer (A : Set G) :=
     (inf_le_left.trans hBA).trans (Subgroup.centralizer_le_normalizer _)
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hCB
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hCB
   have hsupB : Nat.card (A ⊔ C' : Subgroup G) ≤ Nat.card B :=
     Subgroup.card_le_of_le (sup_le hAB inf_le_left)
   have hapos : 0 < Nat.card A := Nat.card_pos
@@ -251,7 +256,7 @@ theorem lemma414 {m : ℕ} (hctx : ThmACtx G m) {p : ℕ} (hp : p ∈ Mu G m) (h
   obtain ⟨D, hDle, hDc⟩ := exists_le_card_eq_pow hpp hApgrp h4
   have hDA : D ≤ A := hDle.trans inf_le_left
   have hDT : D ≤ Subgroup.centralizer (T' : Set G) := hDle.trans (inf_le_right.trans inf_le_right)
-  have hDel : IsElemAbelian p D := isElemAbelian_mono hBel (hDA.trans hAB)
+  have hDel : IsElemAbelian p D := MovingAround.l1110_isElemAbelian_of_le hBel (hDA.trans hAB)
   have hT'Δ : T' ≤ GLADelta p D := by
     refine le_iInf fun b => le_iInf fun hbD => le_iInf fun hb1 => ?_
     have hbA : b ∈ A := hDA hbD

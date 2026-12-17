@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneGMS43Inv
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneGMS43Suzuki
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -22,7 +24,7 @@ include h
 theorem inf_centralizer_le {S : Subgroup G} (hSp : IsPGroup 2 S) (hTS : T ≤ S) :
     S ⊓ centralizer ({t} : Set G) ≤ T := by
   have hXK : S ⊓ centralizer ({t} : Set G) ≤ normalizer ((zpowers t : Subgroup G) : Set G) := by
-    rw [normalizer_zpowers_eq_centralizer_of_involution h.setting.orderOf_t]
+    rw [normalizer_zpowers_eq_centralizer h.setting.orderOf_t]
     exact inf_le_right
   have hcard := Endings.card_le_of_isPGroup h.setting.le_normalizer h.setting.sylow hXK
     (hSp.to_le inf_le_left)
@@ -56,17 +58,17 @@ theorem mem_sup_of_mul_conj_mem {S : Subgroup G} (hSp : IsPGroup 2 S) (hES : U�
       _ = e₁ * t * e₁⁻¹ * (t * t) := by group
       _ = e₁ * t * e₁⁻¹ := by rw [htt, mul_one]
   have hc : e₁⁻¹ * w ∈ S ⊓ centralizer ({t} : Set G) := by
-    refine mem_inf.mpr ⟨mul_mem (inv_mem (hES (mem_sup_left he₁))) hw, ?_⟩
+    refine mem_inf.mpr ⟨mul_mem (inv_mem (hES (Subgroup.mem_sup_left he₁))) hw, ?_⟩
     rw [mem_centralizer_singleton_iff]
     calc e₁⁻¹ * w * t = e₁⁻¹ * (w * t * w⁻¹) * w := by group
       _ = e₁⁻¹ * (e₁ * t * e₁⁻¹) * w := by rw [hconj]
       _ = t * (e₁⁻¹ * w) := by group
   have hT := h.inf_centralizer_le hSp (le_sup_right.trans hES) hc
   rw [show w = e₁ * (e₁⁻¹ * w) by group]
-  exact mul_mem (mem_sup_left he₁) (mem_sup_right hT)
+  exact mul_mem (Subgroup.mem_sup_left he₁) (Subgroup.mem_sup_right hT)
 
 theorem mul_conj_mem_of_mem_sup {w : G} (hw : w ∈ U₁ ⊔ T) : t * (w * t * w⁻¹) ∈ U₁ := by
-  obtain ⟨e, he, p, hp, rfl⟩ := Endings.exists_mul_eq_of_mem_sup h.T_le_normalizer hw
+  obtain ⟨e, he, p, hp, rfl⟩ := linodd_mem_sup_decomp h.T_le_normalizer hw
   have hpt : p * t = t * p := (mem_centralizer_singleton_iff.mp (h.le_centralizer hp))
   have hte : t * e * t⁻¹ ∈ U₁ := (mem_normalizer_iff.mp h.t_mem_normalizer e).mp he
   have e1 : t * (e * p * t * (e * p)⁻¹) = (t * e * t⁻¹) * (t * t) * e⁻¹ := by
@@ -90,7 +92,7 @@ theorem card_inf_centralizer_sq_le_of_not_mem {S : Subgroup G} (hSp : IsPGroup 2
     rfl
   have heq1 : ∀ a : S, (a : S ⧸ N) = 1 ↔ (a : G) ∈ U₁ := fun a => by
     rw [QuotientGroup.eq_one_iff, hN, mem_subgroupOf]
-  have htS : t ∈ S := hES (mem_sup_right h.mem_T)
+  have htS : t ∈ S := hES (Subgroup.mem_sup_right h.mem_T)
   set T' : S := ⟨t, htS⟩ with hT'
   set W' : S := ⟨w, hw⟩ with hW'
   set j : S ⧸ N := (T' : S ⧸ N) with hj
@@ -205,7 +207,7 @@ theorem relIndex_U_V : (T ⊓ L).relIndex (T ⊓ L ⊔ zpowers t) = 2 := by
     exact mul_mem hu htu
   · have h1 : (T ⊓ L).relIndex (T ⊓ L ⊔ zpowers t) ≠ 1 := by
       rw [Ne, relIndex_eq_one]
-      exact fun hle => htU (hle (mem_sup_right (mem_zpowers t)))
+      exact fun hle => htU (hle (Subgroup.mem_sup_right (mem_zpowers t)))
     have h2 := relIndex_mul_card (T ⊓ L) (T ⊓ L ⊔ zpowers t)
     have h3 : 0 < Nat.card (T ⊓ L ⊔ zpowers t : Subgroup G) := Nat.card_pos
     have h4 : (T ⊓ L).relIndex (T ⊓ L ⊔ zpowers t) ≠ 0 := by
@@ -280,7 +282,7 @@ theorem mul_self_mem_of_relIndex_eq_two (hTV : (T ⊓ L ⊔ zpowers t).relIndex 
       have e1 : p * p = v * (τ * v * τ⁻¹) * (τ * τ) := by rw [hv]; group
       rw [e1]
       exact mul_mem (hvτ v hv') hτ2
-  obtain ⟨e, he, p, hp, rfl⟩ := Endings.exists_mul_eq_of_mem_sup h.T_le_normalizer hw
+  obtain ⟨e, he, p, hp, rfl⟩ := linodd_mem_sup_decomp h.T_le_normalizer hw
   have hpe : p * e * p⁻¹ ∈ U₁ := (mem_normalizer_iff.mp (h.T_le_normalizer hp) e).mp he
   rw [show e * p * (e * p) = e * (p * e * p⁻¹) * (p * p) by group]
   exact mul_mem (mul_mem he hpe) (h.U_le (hpT p hp))

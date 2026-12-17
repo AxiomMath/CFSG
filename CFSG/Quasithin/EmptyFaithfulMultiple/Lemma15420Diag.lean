@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15420Config
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15420Offender
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,19 +16,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 namespace L15420
 
 variable {G : Type*} [Group G]
-
-theorem thompsonJ_le_baum (T : Subgroup G) : thompsonJ T ≤ baum T := fun x hx =>
-  ⟨thompsonJ_le T hx, Subgroup.mem_centralizer_iff.mpr fun _ he =>
-    (Subgroup.mem_centralizer_iff.mp (eOf_le_centerOf T he).2 x hx).symm⟩
-
-theorem mem_of_pow_mem_of_pow_mem {H : Subgroup G} {x : G} {a b : ℕ} (hab : Nat.Coprime a b)
-    (ha : x ^ a ∈ H) (hb : x ^ b ∈ H) : x ∈ H := by
-  have h := Nat.gcd_eq_gcd_ab a b
-  rw [hab.gcd_eq_one, Nat.cast_one] at h
-  have e : x = (x ^ a) ^ (Nat.gcdA a b) * (x ^ b) ^ (Nat.gcdB a b) := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add, ← h, zpow_one]
-  rw [e]
-  exact H.mul_mem (H.zpow_mem ha _) (H.zpow_mem hb _)
 
 variable [Finite G]
 
@@ -77,7 +68,7 @@ theorem VZ_le_centerOf (hyp : MultipleCentralizerHypothesis G T) :
 theorem VZ_le_T (hyp : MultipleCentralizerHypothesis G T) : VZ T s.M₁ ≤ T := by
   have hsyl : IsSylowTwoOf T s.M₁ := isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow s.inM₁.2
   exact ((s.VZ_le_centerOf hyp).trans inf_le_left).trans
-    (L15420.pCoreOf_le_of_isSylowTwoOf hsyl)
+    (pCoreOf_le_of_isSylowTwoOf hsyl)
 
 theorem isElemAbelian_VZ (hyp : MultipleCentralizerHypothesis G T) :
     IsElemAbelian 2 (VZ T s.M₁) :=
@@ -133,10 +124,10 @@ theorem card_commutator_X (hyp : MultipleCentralizerHypothesis G T) :
   have hV := s.isElemAbelian_VZ hyp
   have := hV.1
   have hle₁ : ⁅VZ T s.M₁, s.X₁⁆ ≤ VZ T s.M₁ :=
-    commutator_le_of_le_normalizer ((s.X₁_le_X.trans s.le_X).trans
+    comm_le_of_le_normalizer ((s.X₁_le_X.trans s.le_X).trans
       (le_normalizer_conjClosure _ _))
   have hle₂ : ⁅VZ T s.M₁, s.X₂⁆ ≤ VZ T s.M₁ :=
-    commutator_le_of_le_normalizer ((s.X₂_le_X.trans s.le_X).trans
+    comm_le_of_le_normalizer ((s.X₂_le_X.trans s.le_X).trans
       (le_normalizer_conjClosure _ _))
   obtain ⟨h, -⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute ⁅VZ T s.M₁, s.X₁⁆
     ⁅VZ T s.M₁, s.X₂⁆ (fun x hx y hy => setLike_mul_comm (s := VZ T s.M₁) (hle₁ hx) (hle₂ hy))
@@ -176,12 +167,12 @@ theorem exists_diag (hyp : MultipleCentralizerHypothesis G T) :
   have hVN : s.M₁ ≤ Subgroup.normalizer (V : Set G) := le_normalizer_conjClosure _ _
   have hX₁V : s.X₁ ≤ Subgroup.normalizer (V : Set G) := (s.X₁_le_X.trans s.le_X).trans hVN
   have hX₂V : s.X₂ ≤ Subgroup.normalizer (V : Set G) := (s.X₂_le_X.trans s.le_X).trans hVN
-  have hV₁V : V₁ ≤ V := commutator_le_of_le_normalizer hX₁V
-  have hV₂V : V₂ ≤ V := commutator_le_of_le_normalizer hX₂V
-  have hJT : thompsonJ T ≤ T := L15420.thompsonJ_le T
+  have hV₁V : V₁ ≤ V := comm_le_of_le_normalizer hX₁V
+  have hV₂V : V₂ ≤ V := comm_le_of_le_normalizer hX₂V
+  have hJT : thompsonJ T ≤ T := B6.thompsonJ_le T
   have hJN : ∀ i : Subgroup G, baum T ≤ Subgroup.normalizer (i : Set G) →
       thompsonJ T ≤ Subgroup.normalizer ((⁅V, i⁆ : Subgroup G) : Set G) := fun i hi x hx =>
-    A4.mem_normalizer_commutator (hVN (s.inM₁.2 (hJT hx))) (hi (L15420.thompsonJ_le_baum T hx))
+    mem_normalizer_commutator' (hVN (s.inM₁.2 (hJT hx))) (hi (C5.thompsonJ_le_baum' T hx))
   have hJC : ¬ thompsonJ T ≤ Subgroup.centralizer (V₁ : Set G) := by
     intro hJ
     have hcomm : ⁅s.X₁, thompsonJ T⁆ ≤ Subgroup.centralizer (V₁ : Set G) := by
@@ -190,7 +181,7 @@ theorem exists_diag (hyp : MultipleCentralizerHypothesis G T) :
       rw [Subgroup.mem_centralizer_iff]
       intro v hv
       have hxN : x ∈ Subgroup.normalizer (V₁ : Set G) :=
-        A4.mem_normalizer_commutator (hX₁V hx) (Subgroup.le_normalizer hx)
+        mem_normalizer_commutator' (hX₁V hx) (Subgroup.le_normalizer hx)
       have hjv : ∀ w ∈ V₁, j * w = w * j := fun w hw =>
         (Subgroup.mem_centralizer_iff.mp (hJ hj) w hw).symm
       have h1 : x⁻¹ * v * x ∈ V₁ := by

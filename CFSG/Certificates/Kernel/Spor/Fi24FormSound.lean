@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.Spor.Fi24Form
 public import CFSG.Certificates.Kernel.Spor.Fi24FixSound
 public import CFSG.Certificates.Kernel.Spor.Mat3Sound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -19,26 +21,27 @@ theorem transOK_spec {P1 P2 Q1 Q2 lo m hi : ℕ} (h : transOK P1 P2 Q1 Q2 lo m h
       P2.testBit (781 * i + j) = Q2.testBit (781 * j + i) := by
   intro i hlo him hi j hj
   have h1 := Fi24FixS.allBelow_spec h hm (i - lo) (by omega)
-  simp only [letB_eq] at h1
+  simp only [KS.Fi24Net.letB_eq'] at h1
   have e : Nat.add lo (i - lo) = i := by change lo + (i - lo) = i; omega
   rw [e] at h1
   have h2 := Fi24FixS.allBelow_spec h1 (by decide) j hj
   unfold rowP at h2
-  rw [andB_iff, Nat.beq_eq, Nat.beq_eq, Fi24FixS.bitAt_eq, Fi24FixS.bitAt_eq, Fi24FixS.bitAt_eq,
+  rw [Certificates.Co1D.andB_iff, Nat.beq_eq, Nat.beq_eq, Fi24FixS.bitAt_eq, Fi24FixS.bitAt_eq, Fi24FixS.bitAt_eq,
     Fi24FixS.bitAt_eq, Fi24FixS.testBit_row _ _ _ hj, Fi24FixS.testBit_row _ _ _ hj,
     Fi24FixS.testBit_row _ _ _ hi, Fi24FixS.testBit_row _ _ _ hi] at h2
   exact ⟨toNat_inj _ _ h2.1, toNat_inj _ _ h2.2⟩
 
-theorem LOF_eq : LOF = 2 ^ 609961 - 1 := pow_sub_one_eq 609961
+theorem LOF_eq : LOF = 2 ^ 609961 - 1 := by
+  have e1 : ∀ n, Nat.shiftLeft 1 n = 2 ^ n := fun n => by
+    change 1 <<< n = 2 ^ n
+    rw [Nat.shiftLeft_eq, Nat.one_mul]
+  unfold LOF
+  rw [e1, Nat.sub_eq]
 
 theorem lof_testBit (X p : ℕ) (hp : p < 609961) : (Nat.land X LOF).testBit p = X.testBit p := by
   change (X &&& LOF).testBit p = _
   rw [Nat.testBit_and, LOF_eq, Nat.testBit_two_pow_sub_one]
   simp [hp]
-
-theorem hif_testBit (X p : ℕ) : (Nat.shiftRight X 609961).testBit p = X.testBit (609961 + p) := by
-  change (X >>> 609961).testBit p = _
-  rw [Nat.testBit_shiftRight]
 
 theorem transM_spec {X Y : ℕ} (h0 : transM X Y 0 196 4 = true) (h1 : transM X Y 196 196 4 = true)
     (h2 : transM X Y 392 196 4 = true) (h3 : transM X Y 588 193 4 = true) :
@@ -62,7 +65,7 @@ theorem transM_spec {X Y : ℕ} (h0 : transM X Y 0 196 4 = true) (h1 : transM X 
     bv (Y.testBit (781 * j.val + i.val)) (Y.testBit (609961 + (781 * j.val + i.val)))
   obtain ⟨a, b⟩ := hs i.val i.isLt j.val j.isLt
   rw [lof_testBit _ _ (by omega), lof_testBit _ _ (by omega)] at a
-  rw [hif_testBit, hif_testBit] at b
+  rw [hi_testBit, hi_testBit] at b
   rw [a, b]
 
 end CFSG.KC.Fi24FormS

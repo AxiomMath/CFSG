@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_Bonus
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_FamilyFixed
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -26,7 +27,7 @@ theorem i112_one_le_pRank_of_dvd (hp : p.Prime) (H : Subgroup G) (hd : p ∣ Nat
   have hcard : Nat.card (Subgroup.zpowers (h : G)) = p ^ 1 := by
     rw [Nat.card_zpowers, hord, pow_one]
   refine CFSG.SectionRank.le_pRank hp.one_lt hle ?_ hcard
-  refine isElemAbelian_of_forall (fun a ha b hb => ?_) (fun x hx => ?_)
+  refine Solomon.Coordinator.i227ug_isElemAbelian_of_comm_pow (fun a ha b hb => ?_) (fun x hx => ?_)
   · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     exact (Commute.zpow_zpow_self (h : G) i j).eq
@@ -125,7 +126,7 @@ theorem i112_pRank_Z_le (hp : p.Prime) (hL : IsComponentOf L ⊤) {r : ℕ}
   classical
   have : Fintype ↥(i112Orbit B L) := Fintype.ofFinite _
   have hE := i112_isElemAbelian_Z (B := B) hL (Or.inr hZc)
-  obtain ⟨k, hk⟩ := exists_card_eq_of_isElemAbelian hp hE
+  obtain ⟨k, hk⟩ := isElemAbelian_exists_card_eq_pow hp hE
   rw [pRank_eq_of_card hp.one_lt hE hk]
   have hle := (i112_commFam (B := B) hL).card_centreIn_iSup_le_prod
   rw [i112_iSup_fam] at hle
@@ -147,7 +148,7 @@ theorem i112_iSupIndep_of_numbers (hp : p.Prime) (hL : IsComponentOf L ⊤) {r :
   classical
   have : Fintype ↥(i112Orbit B L) := Fintype.ofFinite _
   have hE := i112_isElemAbelian_Z (B := B) hL hZc
-  obtain ⟨k, hk⟩ := exists_card_eq_of_isElemAbelian hp hE
+  obtain ⟨k, hk⟩ := isElemAbelian_exists_card_eq_pow hp hE
   refine i112_iSupIndep_of_card_centre hL ?_
   have h1 : ∀ i : ↥(i112Orbit B L), Nat.card ↥(centreIn (i : Subgroup X)) =
       Nat.card ↥(Subgroup.center ↥L) := fun i => i112_card_centreIn_orbit i.2
@@ -203,7 +204,7 @@ theorem i112_pRank_Z_inf_B_le_one (hp : p.Prime) (hp3 : p = 3) (hO : GLAPPrimeCo
     (centreIn (GLBConj b (GLBConj b L))) hcomm hZE.2 b⁻¹
     (fun v hv => i112_conj_mem_Z (B.inv_mem hbB) hv)
     (i112_centreIn_le_Z hLc i112_self_mem_orbit) hcyc e2.le e3.le ?_ B
-    (fun y hy => i116pI_comm hB hy (B.inv_mem hbB))
+    (fun y hy => IsElemAbelian.comm hB hy (B.inv_mem hbB))
   rw [i112_centre_J_eq hLc]
   exact iSup_le fun M => key M M.2
 

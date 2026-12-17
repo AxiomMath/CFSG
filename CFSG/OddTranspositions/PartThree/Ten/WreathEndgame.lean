@@ -7,6 +7,7 @@ import CFSG.OddTranspositions.WreathBase
 import CFSG.Timmesfeld.Bridge.Asc72Bender
 import CFSG.Timmesfeld.Bridge.Asc72WAct
 import CFSG.Timmesfeld.Bridge.Asc72WreathConn
+import CFSG.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -61,8 +62,8 @@ theorem swapDisjoint_iff {i j k l : α} (hij : i ≠ j) (hkl : k ≠ l) :
 theorem swap_commute_cases [Fintype α] {i j k l : α} (hij : i ≠ j) (hkl : k ≠ l)
     (h : Commute (swap i j) (swap k l)) :
     swap i j = swap k l ∨ (swap i j).Disjoint (swap k l) := by
-  have hs := Perm.mem_support_iff_of_commute h
-  rw [Perm.support_swap hkl] at hs
+  have hs := Perm.mem_supportFinset_iff_of_commute h
+  rw [Perm.supportFinset_swap hkl] at hs
   simp only [Finset.mem_insert, Finset.mem_singleton] at hs
   by_cases hfix : swap i j k = k
   · right
@@ -92,27 +93,6 @@ theorem swap_commute_cases [Fintype α] {i j k l : α} (hij : i ≠ j) (hkl : k 
         subst hkl'
         exact swap_comm _ _
       · exact absurd (swap_apply_of_ne_of_ne hki hkj) hfix
-
-theorem swap_eq_swap_cases {i j k l : α} (hij : i ≠ j) (hkl : k ≠ l) (h : swap i j = swap k l) :
-    (i = k ∧ j = l) ∨ (i = l ∧ j = k) := by
-  have hi : swap k l i ≠ i := by
-    rw [← h, swap_apply_left]
-    exact hij.symm
-  have hi' : i = k ∨ i = l := by
-    by_contra hcon
-    push Not at hcon
-    exact hi (swap_apply_of_ne_of_ne hcon.1 hcon.2)
-  rcases hi' with rfl | rfl
-  · left
-    refine ⟨rfl, ?_⟩
-    have := congrArg (fun σ => σ i) h
-    simp only [swap_apply_left] at this
-    exact this
-  · right
-    refine ⟨rfl, ?_⟩
-    have := congrArg (fun σ => σ i) h
-    simp only [swap_apply_left, swap_apply_right] at this
-    exact this
 
 omit [DecidableEq α] in
 theorem disjoint_conj_of_commute {σ τ γ : Perm α} (h : σ.Disjoint τ) (hc : Commute γ τ) :
@@ -175,7 +155,7 @@ theorem eq_swp_of_right_eq {x : L2Wreath f m} (hx : x ∈ swapSet f m) {i j : Fi
     (hr : x.right = swap i j) : x = swp (x.left i) i j := by
   obtain ⟨u, v, huv, hxr, h1, h2⟩ := hx
   rw [hxr] at hr
-  rcases swap_eq_swap_cases huv hij hr with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  rcases swap_eq_swap huv hij hr with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · exact eq_swp huv hxr h1 h2
   · exact eq_swp hij (hxr.trans (swap_comm _ _)) (fun l hl1 hl2 => h1 l hl2 hl1)
       (by rw [h2, inv_inv])
@@ -222,15 +202,6 @@ theorem commute_of_disjoint_right {x y : L2Wreath f m} (hx : x ∈ swapSet f m)
 section Class
 
 variable {G : Type*} [Group G] {D : Set G}
-
-theorem isConj_map_iff {H : Type*} [Group H] (Φ : G ≃* H) {a b : G} :
-    IsConj (Φ a) (Φ b) ↔ IsConj a b := by
-  constructor
-  · intro h
-    obtain ⟨c, hc⟩ := isConj_iff.1 h
-    refine isConj_iff.2 ⟨Φ.symm c, Φ.injective ?_⟩
-    simpa using hc
-  · exact fun h => Φ.toMonoidHom.map_isConj h
 
 theorem mem_D_iff_mem_swapSet (hS : Setup G D) (hm : 2 ≤ m) (Φ : G ≃* L2Wreath f m)
     (hΦ : ∀ u ∈ D, Φ u ∈ swapSet f m) (u : G) : u ∈ D ↔ Φ u ∈ swapSet f m := by
@@ -656,7 +627,7 @@ theorem card_lt_ncard_swapSet (hk : 3 ≤ k) :
     rintro ⟨a, ha⟩
     have := congrArg SemidirectProduct.right ha
     simp only [swp_right] at this
-    rcases swap_eq_swap_cases hpq hpr this with ⟨-, h⟩ | ⟨h, -⟩
+    rcases swap_eq_swap hpq hpr this with ⟨-, h⟩ | ⟨h, -⟩
     · exact hqr h
     · exact hpr h
   have hsub : insert (swp (1 : PSL2Model f) p r) T ⊆ swapSet f k := by
@@ -690,21 +661,10 @@ theorem disjSwaps_subset_commSet (hij : i₀ ≠ j₀) (hd : d ∈ swapSet f m)
   rw [hdr] at hxd
   exact hij (swap_eq_one_iff.1 (Perm.disjoint_refl_iff.1 hxd))
 
-theorem commute_of_mem_closure_commSet {G' : Type*} [Group G'] {D' : Set G'} {d' g : G'}
-    (hg : g ∈ Subgroup.closure (commSet D' d')) : Commute g d' := by
-  have hle : Subgroup.closure (commSet D' d') ≤ Subgroup.centralizer {d'} := by
-    rw [Subgroup.closure_le]
-    intro z hz
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro h hh
-    rw [Set.mem_singleton_iff.mp hh]
-    exact hz.2.1.eq.symm
-  exact (Subgroup.mem_centralizer_iff.1 (hle hg) d' rfl).symm
-
 theorem commute_right_of_mem_closure_commSet (hdr : d.right = swap i₀ j₀) {g : L2Wreath f m}
     (hg : g ∈ Subgroup.closure (commSet (swapSet f m) d)) : Commute g.right (swap i₀ j₀) := by
   have h : Commute g.right d.right :=
-    (commute_of_mem_closure_commSet hg).map SemidirectProduct.rightHom
+    (OddLocal.commute_of_mem_closure_commSet hg).map SemidirectProduct.rightHom
   rwa [hdr] at h
 
 theorem conj_mem_disjSwaps {g x : L2Wreath f m} {τ : Perm (Fin m)} (hg : Commute g.right τ)

@@ -4,6 +4,7 @@ public import CFSG.RepresentationTheory.CentralThreeCommutatorRank
 import Mathlib.Tactic.NoncommRing
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.RingTheory.SimpleModule.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,7 +24,7 @@ theorem sub_one_mul_self_mul_sub_one_eq {V : Type*} [AddCommGroup V] [Module (ZM
     {Z : Module.End (ZMod 2) V} (hZ : Z ^ 3 = 1) : (Z - 1) * Z * (Z - 1) = Z - 1 := by
   have h2 : (2 : Module.End (ZMod 2) V) = 0 := by
     ext v
-    simp only [Module.End.ofNat_apply, LinearMap.zero_apply, two_smul, zmod_two_add_self]
+    simp only [Module.End.ofNat_apply, LinearMap.zero_apply, two_smul, f2_add_self]
   have h : (Z - 1) * Z * (Z - 1) - (Z - 1) = (Z ^ 3 - 1) + 2 * (1 - Z ^ 2) := by
     noncomm_ring
   rw [hZ, sub_self, h2, zero_mul, add_zero] at h

@@ -21,7 +21,6 @@ import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Red
 import CFSG.HardMathSupport.Solomon.Coordinator.I14_20Alt
 import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltMain
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 import CFSG.HardMathSupport.Solomon.Coordinator.ONCAutSix
 import CFSG.HardMathSupport.Solomon.Coordinator.ONNotIso
 import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Down
@@ -51,7 +50,6 @@ import CFSG.Quasithin.Background.C1PackS15212C
 import CFSG.Quasithin.Background.C1PackS1531Top
 import CFSG.Quasithin.Background.C2PushThree
 import CFSG.Quasithin.Background.D2Cyclic
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F918H5
@@ -84,8 +82,8 @@ import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324X
 import CFSG.Quasithin.Vol2.Ch3Sec3Lem3329
 import CFSG.Quasithin.Vol2.Ch3Sec3Lem3330
 import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
-import Certificates.Certificate10050
 import Certificates.Certificate8117
+import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
 
 public section
 
@@ -111,7 +109,7 @@ private theorem e6Levi_monomial_toral {L : Type} [Field L] [IsAlgClosed L] (hL :
   push Not at hall
   obtain ⟨x₀, hx₀, hx₀1⟩ := hall
   have hWK : ∀ x (hx : x ∈ X), weylQuotientHom .E6 L ⟨x, hN x hx⟩ ∈ kernelReflectionGroup a :=
-    fun x hx => d4t2tp_weyl_mem_kernelReflectionGroup (hN x hx) (hM x hx)
+    fun x hx => HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.d4t2Cube_weyl_mem_kernelReflectionGroup (hN x hx) (hM x hx)
   have hW3 : ∀ x (hx : x ∈ X), weylQuotientHom .E6 L ⟨x, hN x hx⟩ ^ 3 = 1 :=
     fun x hx => weylQuotientHom_pow_eq_one (hN x hx) (hexp x hx)
   set A : Subgroup (ModGL Tag.E6 L) := X ⊓ torusGroup .E6 L with hA

@@ -33,7 +33,7 @@ theorem exists_six_reeGamma {K : Type} [Field K] [Finite K] [CharP K ReeTag.G2.p
       exact hx
     obtain ⟨-, h1, h2⟩ := uIn_inj hK hx'
     exact toAdd_eq_zero.1 (Prod.ext h1 h2)
-  have h3 : (3 : K) = 0 := three_eq_zero_of_charP
+  have h3 : (3 : K) = 0 := ReeTag.smallRee_three_eq_zero
   have hexp : ∀ x : Multiplicative (K × K), x ^ 3 = 1 := by
     intro x
     apply Multiplicative.toAdd.injective

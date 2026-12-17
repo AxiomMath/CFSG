@@ -3,7 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294K29SporPc
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294K29SporM7
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterFiveGmat
-public import Certificates.Certificate425001
+import Certificates.Kernel.MonsterPcFive.W425001
 
 public section
 
@@ -25,7 +25,7 @@ theorem rankThreeWitness_five_of
       c * g ⟨i, hi⟩ * c⁻¹ = prodAsc g (digitsOf 5 9 (auts[j]!)[i]!)) :
     ∀ s : G, orderOf s = 5 → RankThreeWitness 5 s := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have hE3 := Certificates.certificate425001 g hpow hcomm hz
+  have hE3 := CertificateChecks.KernelMonPcFive.fiveE3Witness g hpow hcomm hz
   refine fiveCover_of_invariant hcard hm g hpow hcomm hz hN
     (fun x c h => h.conj_eq c rfl) (fun x k hx hk h => h.pow Nat.prime_five hx hk) ?_
   intro k hk

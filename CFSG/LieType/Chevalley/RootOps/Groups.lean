@@ -26,14 +26,14 @@ variable {f g : Module.End R (RootModule τ R)} {φ ψ : (Fin τ.rank → ℤ) �
 theorem mul (hf : MapsLabelWt f φ) (hg : MapsLabelWt g ψ) : MapsLabelWt (f * g) (φ ∘ ψ) := by
   intro a b hab
   rw [mul_apply_eq_comp, ← Finsupp.sum_single (g (Finsupp.single b 1)), Finsupp.sum, map_sum,
-    Finsupp.finsetSum_apply] at hab
+    sum_apply] at hab
   obtain ⟨c, hc, hc'⟩ := Finset.exists_ne_zero_of_sum_ne_zero hab
-  rw [← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, smul_eq_mul] at hc'
+  rw [← Finsupp.smul_single_one, map_smul, smul_apply, smul_eq_mul] at hc'
   rw [hf a c (right_ne_zero_of_mul hc'), hg c b (Finsupp.mem_support_iff.mp hc)]
   rfl
 
 theorem smul (hf : MapsLabelWt f φ) (r : R) : MapsLabelWt (r • f) φ := fun a b hab => by
-  rw [LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul] at hab
+  rw [LinearMap.smul_apply, smul_apply, smul_eq_mul] at hab
   exact hf a b (right_ne_zero_of_mul hab)
 
 theorem congr (hf : MapsLabelWt f φ) (h : ∀ μ, φ μ = ψ μ) : MapsLabelWt f ψ := fun a b hab =>
@@ -67,7 +67,7 @@ theorem mapsLabelWt_xCoeff (j : Fin τ.rank) {k : ℕ} (hk : 1 ≤ k) :
     rw [xCoeff_hVec, ite_eq_right (by omega)] at hab
     split_ifs at hab with hk1
     · subst hk1
-      rw [Finsupp.smul_apply, smul_eq_mul] at hab
+      rw [smul_apply, smul_eq_mul] at hab
       rw [labelWt_of_rootVec_apply_ne_zero (right_ne_zero_of_mul hab)]
       simp [labelWt]
     · exact absurd rfl hab
@@ -89,7 +89,7 @@ theorem mapsLabelWt_xCoeff (j : Fin τ.rank) {k : ℕ} (hk : 1 ≤ k) :
         rw [two_nsmul]
         abel
       · exact absurd rfl hab
-    · rw [xCoeff_rootVec_of_ne j k hβ h₁ h₂, Finsupp.smul_apply, smul_eq_mul] at hab
+    · rw [xCoeff_rootVec_of_ne j k hβ h₁ h₂, smul_apply, smul_eq_mul] at hab
       rw [labelWt_of_rootVec_apply_ne_zero (right_ne_zero_of_mul hab), natCast_zsmul]
       rfl
 
@@ -105,7 +105,7 @@ theorem mapsLabelWt_weylElt (i : Fin τ.rank) (t : Rˣ) :
       · simp [hVec] at hab
     rw [ha]
     simp [labelWt, reflect]
-  · rw [← rootVec_eq_single' hβ, weylElt_rootVec i t hβ, Finsupp.smul_apply, smul_eq_mul] at hab
+  · rw [← rootVec_eq_single' hβ, weylElt_rootVec i t hβ, smul_apply, smul_eq_mul] at hab
     exact labelWt_of_rootVec_apply_ne_zero (right_ne_zero_of_mul hab)
 
 theorem torusElt_single (i : Fin τ.rank) (t : Rˣ) (b : Label τ) :
@@ -125,10 +125,10 @@ theorem torusElt_apply (i : Fin τ.rank) (t : Rˣ) (x : RootModule τ R) (a : La
   classical
   induction x using Finsupp.induction_linear with
   | zero => simp
-  | add x y hx hy => rw [map_add, Finsupp.add_apply, hx, hy, Finsupp.add_apply, mul_add]
+  | add x y hx hy => rw [map_add, add_apply, hx, hy, add_apply, mul_add]
   | single b r =>
-    rw [← Finsupp.smul_single_one, map_smul, torusElt_single, smul_smul, Finsupp.smul_apply,
-      Finsupp.smul_apply, smul_eq_mul, smul_eq_mul, Finsupp.single_apply]
+    rw [← Finsupp.smul_single_one, map_smul, torusElt_single, smul_smul, smul_apply,
+      smul_apply, smul_eq_mul, smul_eq_mul, Finsupp.single_apply]
     split_ifs with hba
     · subst hba
       ring
@@ -309,10 +309,10 @@ theorem elt_weight_shift (α : Root τ) (c : R) (a b : Label τ)
     (h : F.elt R α c (Finsupp.single b 1) a - (Finsupp.single b 1 : RootModule τ R) a ≠ 0) :
     ∃ k : ℕ, 1 ≤ k ∧ labelWt τ a = labelWt τ b + k • α.1 := by
   rw [elt, Finset.sum_range_succ', pow_zero, one_smul, F.D_zero, LinearMap.add_apply,
-    one_apply_eq_self, Finsupp.add_apply, add_sub_cancel_right, LinearMap.sum_apply,
-    Finsupp.finsetSum_apply] at h
+    one_apply_eq_self, add_apply, add_sub_cancel_right, LinearMap.sum_apply,
+    sum_apply] at h
   obtain ⟨k, -, hk⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
-  rw [LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul] at hk
+  rw [LinearMap.smul_apply, smul_apply, smul_eq_mul] at hk
   exact ⟨k + 1, by omega, F.mapsLabelWt_D α (by omega) a b (right_ne_zero_of_mul hk)⟩
 
 theorem torusElt_mul_D (i : Fin τ.rank) (t : Rˣ) (α : Root τ) (k : ℕ) :
@@ -321,7 +321,7 @@ theorem torusElt_mul_D (i : Fin τ.rank) (t : Rˣ) (α : Root τ) (k : ℕ) :
         (F.D R α k * (torusElt τ R i t : Module.End R (RootModule τ R))) := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring (Finsupp.ext fun a => ?_)
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, mul_apply_eq_comp,
-    LinearMap.smul_apply, torusElt_single, map_smul, Finsupp.smul_apply, smul_eq_mul,
+    LinearMap.smul_apply, torusElt_single, map_smul, smul_apply, smul_eq_mul,
     torusElt_apply]
   by_cases hD : F.D R α k (Finsupp.single b 1) a = 0
   · rw [hD]

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.BarAut
 public import CFSG.HardMathSupport.Solomon.Coordinator.I18_3Family
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Prop21
 public import CFSG.LocalAnalysis.GLTheoremA.PComp
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -237,28 +238,6 @@ theorem centralizes_component (hp : p.Prime) {X C J S : Subgroup G} (hC : GLAPCo
   exact centMod_iff.1 ((phiC_eq_one_iff hp hC hsN).1 h1)
 
 omit [Finite G] in
-theorem conj_mem_centModSubgroup {C : Subgroup G} {g m : G} (hg : g ∈ Subgroup.normalizer (C : Set G))
-    (hm : m ∈ centModSubgroup p C) : g * m * g⁻¹ ∈ centModSubgroup p C := by
-  refine ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hm.1) (Subgroup.inv_mem _ hg), fun l hl => ?_⟩
-  have h1 : g⁻¹ * l * g ∈ C := (Subgroup.mem_normalizer_iff''.1 hg l).1 hl
-  have h2 : ⁅g⁻¹ * l * g, m⁆ ∈ GLAPPrimeCoreOf p C := hm.2 _ h1
-  have e : ⁅l, g * m * g⁻¹⁆ = g * ⁅g⁻¹ * l * g, m⁆ * g⁻¹ := by
-    simp only [commutatorElement_def]
-    group
-  rw [e]
-  exact (Subgroup.mem_normalizer_iff.1 (normalizer_le_normalizer_glaPPrimeCoreOf p C hg) _).1 h2
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_centModSubgroup (p : ℕ) (C : Subgroup G) :
-    Subgroup.normalizer (C : Set G) ≤ Subgroup.normalizer (centModSubgroup p C : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => conj_mem_centModSubgroup hg hh, fun hh => ?_⟩
-  have := conj_mem_centModSubgroup (Subgroup.inv_mem _ hg) hh
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
 theorem comm_mem_of_forall_component {K S O : Subgroup G} {𝒞 : Set (Subgroup G)}
     (hK : (⨆ C ∈ 𝒞, C) = K) (hO : K ≤ Subgroup.normalizer (O : Set G))
     (h : ∀ C ∈ 𝒞, ∀ c ∈ C, ∀ s ∈ S, ⁅c, s⁆ ∈ O) : ∀ k ∈ K, ∀ s ∈ S, ⁅k, s⁆ ∈ O := by
@@ -305,9 +284,9 @@ theorem claim_of_projection (hp : p.Prime) {X K J S : Subgroup G} {𝒞 : Set (S
     hKL.trans (i183_glaPLayer_le_normalizer hp (hcomp C hC))
   have hCK : ∀ C ∈ 𝒞, C ≤ K := fun C hC =>
     hK ▸ le_iSup₂ (f := fun C (_ : C ∈ 𝒞) => C) C hC
-  have hKXle : K ≤ X := isSubnormal_le' hKX
+  have hKXle : K ≤ X := I142N.isSubnormal_le hKX
   have hCsub : ∀ C ∈ 𝒞, IsSubnormal C K := fun C hC =>
-    isSubnormal_of_le_of_le (hcomp C hC).2.1 (hCK C hC) hKXle
+    Quasithin.A3.subnormal_of_le_of_le (hcomp C hC).2.1 (hCK C hC) hKXle
   have hOC : ∀ C ∈ 𝒞, GLAPPrimeCoreOf p C ≤ GLAPPrimeCoreOf p K := fun C hC =>
     glaPPrimeCoreOf_le_of_isSubnormal hp (hCsub C hC)
   have hKO : K ≤ Subgroup.normalizer (GLAPPrimeCoreOf p K : Set G) := le_normalizer_glaPPrimeCoreOf p K

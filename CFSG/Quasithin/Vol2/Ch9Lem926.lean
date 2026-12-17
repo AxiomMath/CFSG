@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch9Lem925
 public import CFSG.Quasithin.Vol2.Ch10SecC9S3a
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CQ
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InBorel
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -29,17 +31,10 @@ variable {K : Type} [Field K]
       Matrix.adjugate_fin_two] at ha ⊢
     simp [ha]
 
-theorem mul_eq_one_of_ut {g : SpecialLinearGroup (Fin 2) K}
-    (hg : (g : Matrix (Fin 2) (Fin 2) K) 1 0 = 0) :
-    (g : Matrix (Fin 2) (Fin 2) K) 0 0 * (g : Matrix (Fin 2) (Fin 2) K) 1 1 = 1 := by
-  have h := g.2
-  rw [Matrix.det_fin_two, hg, mul_zero, sub_zero] at h
-  exact h
-
 @[expose] noncomputable def chiFst (K : Type) [Field K] : ↥(utFst K) →* Kˣ where
   toFun γ := Units.mk0 ((((γ : SpecialLinearGroup (Fin 2) K × SpecialLinearGroup (Fin 2) K).1 :
     SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) 0 0)
-      (left_ne_zero_of_mul_eq_one (mul_eq_one_of_ut γ.2))
+      (left_ne_zero_of_mul_eq_one (upper_det γ.2))
   map_one' := Units.ext (by simp)
   map_mul' a b := Units.ext (by
     have hb : (((b : SpecialLinearGroup (Fin 2) K × SpecialLinearGroup (Fin 2) K).1 :
@@ -56,7 +51,7 @@ theorem coe_chiFst (γ : ↥(utFst K)) :
 theorem conj_mem_uni {g u : SpecialLinearGroup (Fin 2) K}
     (hg : (g : Matrix (Fin 2) (Fin 2) K) 1 0 = 0) (hu : u ∈ uni K) : g * u * g⁻¹ ∈ uni K := by
   obtain ⟨c, hc⟩ := mem_uni_iff.mp hu
-  have hdet := mul_eq_one_of_ut hg
+  have hdet := upper_det hg
   refine mem_uni_iff.mpr ⟨(g : Matrix (Fin 2) (Fin 2) K) 0 0 ^ 2 * c, ?_⟩
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
     Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two, hc]
@@ -75,7 +70,7 @@ theorem toAdd_apply_upper {A B : GL (Fin 2) K} (hA : Om4.IsUT A) (hB : Om4.IsUT 
         Matrix (Fin 2) (Fin 2) K) 1 1 = 0 := by
   unfold Om4.IsUT at hA hB
   rw [MulAut.mul_apply, Om4.toAdd_lr, Om4.toAdd_frM, toAdd_ofAdd]
-  refine ⟨?_, ?_, ?_⟩ <;> rw [Om4.mul_mul_transpose_entry] <;>
+  refine ⟨?_, ?_, ?_⟩ <;> rw [mul_mul_transpose_apply] <;>
     simp [Matrix.map_apply, hA, hB, hZ10, hZ11]
   ring
 
@@ -231,7 +226,7 @@ theorem ut_of_mem_centralizer (h1 : zQ T I = fsuV T I) (k : ↥(fsuL0 T L))
   obtain ⟨hA, hB⟩ := Om4.isUT_of_mul_e11 h3
   refine ⟨hA, hB, ?_⟩
   have h5 := congrFun (congrFun h3 0) 0
-  rw [Om4.mul_mul_transpose_entry] at h5
+  rw [mul_mul_transpose_apply] at h5
   simp at h5
   exact h5
 
@@ -241,9 +236,9 @@ theorem sq_mem_centralizer (h1 : zQ T I = fsuV T I) (k : ↥(fsuL0 T L))
     (k : G) ^ 2 ∈ Subgroup.centralizer (fsuV T I : Set G) := by
   obtain ⟨hg, hh, hgh⟩ := hc.ut_of_mem_centralizer h1 k hk
   rw [hk1, one_mul] at hgh
-  have hg11 := mul_eq_one_of_ut hg
+  have hg11 := upper_det hg
   rw [hk1, one_mul] at hg11
-  have hh11 := mul_eq_one_of_ut hh
+  have hh11 := upper_det hh
   rw [hgh, one_mul] at hh11
   have hgsq : (Matrix.SpecialLinearGroup.toGL (ψ k).1) ^ 2 = 1 :=
     Om4.IsUT.sq_eq_one hg hk1 hg11
@@ -291,7 +286,7 @@ theorem map_L (h37c : Vol2Native.A37ForSQTKCat)
     · rintro ⟨k, hk, rfl⟩
       exact ⟨⟨k, Subgroup.mem_subgroupOf.mp hk⟩, rfl⟩
   have hker : ψL.ker = CFSG.pCore 2 ↥L := by
-    rw [← Vol2.Ch10.SecA.subgroupOf_pCoreOf]
+    rw [← subgroupOf_pCoreOf_eq]
     ext l
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
     constructor
@@ -509,7 +504,7 @@ theorem hall_eq_cartan
     simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.empty_val', Matrix.cons_val_fin_one, map_one, mul_one, RingAut.one_apply] at hE
     have hh11 : (((ψ kb).2 : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) 1 1 = α := by
-      have h2 := mul_eq_one_of_ut (g := (ψ kb).2) hhb
+      have h2 := upper_det (g := (ψ kb).2) hhb
       have h3 : (((ψ kb).2 : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) 0 0 =
           α⁻¹ := eq_inv_of_mul_eq_one_right hghb
       rw [h3] at h2

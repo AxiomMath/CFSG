@@ -84,7 +84,7 @@ theorem zL_le_of_isSL3 (hFb : Facts12b) (hC : CartanFacts) (hF : Facts12) (hN : 
     obtain ⟨l, rfl⟩ := QuotientGroup.mk'_surjective _ q
     have hc := (Subgroup.mem_subgroupOf.mp hn).2.2.2 l l.2
     have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥L) (n * l * n⁻¹ * l⁻¹) = 1 :=
-      (QuotientGroup.eq_one_iff _).mpr (mem_pCore_of_mem_pCoreOf hc)
+      (QuotientGroup.eq_one_iff _).mpr (E2.BorelLift.mem_pCore_of_coe hc)
     rw [map_mul, map_mul, map_mul, map_inv, map_inv, mul_inv_eq_one,
       mul_inv_eq_iff_eq_mul] at h1
     exact h1.symm

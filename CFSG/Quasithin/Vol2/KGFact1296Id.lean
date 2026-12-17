@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFact1296Par
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBXBinaryIndexThreeParabolics
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -217,7 +218,7 @@ theorem eq_Pone_or_graph {k : ℕ} (hk : k = 3 ∨ k = 4)
     have h1 : B.map γ.toMonoidHom = Pone (k + 1) := by
       refine eq_Pone_of_normal hk3 (hAP ▸ Subgroup.map_mono hBA) ?_ ?_
       · rw [← hAP]
-        exact map_le_normalizer_map γ hAN
+        exact map_le_normalizer_map_of_le γ hAN
       · obtain ⟨e'⟩ := nonempty_modO2_map γ B
         exact ⟨e'.symm.trans e⟩
     rw [← h1, map_graphAut_map_graphAut]
@@ -241,7 +242,7 @@ theorem exists_mulAut_Pone {k : ℕ} (hk : k = 3 ∨ k = 4)
     rwa [hg] at h2
   set B₀ := B.map c.symm.toMonoidHom with hB₀
   have hU : unitriangular (k + 1) (ZMod 2) ≤ Subgroup.normalizer (B₀ : Set _) := by
-    refine le_trans (fun u hu => ?_) (map_le_normalizer_map c.symm hT)
+    refine le_trans (fun u hu => ?_) (map_le_normalizer_map_of_le c.symm hT)
     exact ⟨c u, hcU u hu, c.symm_apply_apply u⟩
   have hB₀' : Nonempty (ModO2 B₀ ≃* SpecialLinearGroup (Fin k) (ZMod 2)) := by
     obtain ⟨e⟩ := hB

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10Sp4Tr
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4LayerH
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -25,8 +27,8 @@ theorem inner_cases [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 
         Nat.card M * 2 = Nat.card (Matrix.SpecialLinearGroup (Fin 2) K)) ∨
       (IsSimpleGroup M ∧ Nat.card M * 2 = (p ^ f) ^ 2 * (((p ^ f) ^ 2) ^ 2 - 1)) := by
   have hodd : Odd (Nat.card K) := odd_card_of_card_eq hp hp2 hK
-  have h2 := two_ne_zero_of_odd_card hodd
-  have hchar : ringChar K ≠ 2 := GH74.Generic.ringChar_ne_two_of_card_eq hp hp2 hK
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
+  have hchar : ringChar K ≠ 2 := ringChar_ne_two_of_card hp hp2 hK
   have h4 : 4 ≤ Nat.card K := by omega
   set Am : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K :=
     ((A : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) with hAm
@@ -110,7 +112,7 @@ theorem inner_cases [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 
         exact allTraces_map hchar allTraces_Lsub φ.symm
       · have : IsSimpleGroup ↥(M.map φ.toMonoidHom) := hL ▸ isSimpleGroup_Lsub h4
         exact (M.equivMapOfInjective φ.toMonoidHom φ.injective).isSimpleGroup
-      · rw [← hcardM, hL, card_Lsub hodd, card_SL2]
+      · rw [← hcardM, hL, card_Lsub hodd, card_specialLinearGroup_two]
         exact (Nat.mul_comm _ _).trans (two_mul_ordL2 hodd)
   · push Not at hsq
     rcases hdμ with hdm | hdm
@@ -152,7 +154,7 @@ theorem inner_cases [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 
       · have : IsSimpleGroup ↥(M.map ψ.toMonoidHom) := hJ ▸ isSimpleGroup_JI ha h4
         exact (M.equivMapOfInjective ψ.toMonoidHom ψ.injective).isSimpleGroup
       · rw [← (Nat.card_congr (M.equivMapOfInjective ψ.toMonoidHom ψ.injective).toEquiv).symm,
-          hJ, card_JI hodd ha, card_SL2]
+          hJ, card_JI hodd ha, card_specialLinearGroup_two]
         exact (Nat.mul_comm _ _).trans (two_mul_ordL2 hodd)
 
 end X10Sp4

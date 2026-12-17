@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.PhaseThreeBlockRank
 import CFSG.LocalAnalysis.AGLEmbedding.PrimeBlockClose
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveOddCore
 public import CFSG.LocalAnalysis.AGLEmbedding.ComponentRank
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -93,7 +94,7 @@ theorem zbar_mem_normalizer_PL {z : G} (hzK : z ∈ H ⊓ M) {L : Subgroup G}
     (hzL : z ∈ Subgroup.normalizer (L : Set G)) :
     QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨z, hzK.2⟩ ∈ Subgroup.normalizer
       (barM M (Subgroup.normalizer (pCoreOf 2 H : Set G) ⊓ L) : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
-  mem_normalizer_barM hzK.2 (Subgroup.inf_normalizer_le_normalizer_inf
+  LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hzK.2 (Subgroup.inf_normalizer_le_normalizer_inf
     ⟨Subgroup.le_normalizer (localGroup_le_normalizer_pCoreOf 2 H hzK.1), hzL⟩)
 
 theorem D1PhaseThree.dvd_card_of_centralizer_le (h : D1PhaseThree p P M H R)
@@ -116,7 +117,7 @@ theorem D1PhaseThree.dvd_card_of_centralizer_le (h : D1PhaseThree p P M H R)
     (Nat.Prime.coprime_iff_not_dvd hp).mpr hndP
   have hfix := h.fixed_le_barM_normalizer_inf hp h.ne_two hzM hzpg hCz (L := L)
   have hzbL : zb ∈ Subgroup.normalizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
-    mem_normalizer_barM hzM hzL
+    LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hzM hzL
   have hzbp : zb ^ p = 1 := by
     have : (⟨z, hzM⟩ : M) ^ p = 1 := Subtype.ext (by simp [← hzp, pow_orderOf_eq_one])
     rw [show zb = mk ⟨z, hzM⟩ from rfl, ← map_pow, this, map_one]
@@ -128,7 +129,7 @@ theorem D1PhaseThree.dvd_card_of_centralizer_le (h : D1PhaseThree p P M H R)
     hp5 hnd (h.blockAutType h85 h93 hD2 hL) zb hzbL (zbar_mem_normalizer_PL hzK hzL) hzbp
     fun l hl hl' => hfix l hl hl'
   have hzS : z ∈ Subgroup.normalizer (S : Set G) := localGroup_le_normalizer_pCoreOf 2 H hzK.1
-  have hzc := h.mem_centralizer_of_mem_sup h84 h86 hD2 hL hPL hin (mem_normalizer_barM hzM hzS)
+  have hzc := h.mem_centralizer_of_mem_sup h84 h86 hD2 hL hPL hin (LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hzM hzS)
     (k := 1) (by rw [pow_one]; exact hzbp)
   apply h.barM_ne_of_isWeakSBlock hL
   refine le_antisymm (barM_mono inf_le_right) fun l hl => hfix l hl ?_

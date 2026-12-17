@@ -6,6 +6,7 @@ public import CFSG.LieType.Chevalley.E7SupportedBruhatTorus
 public import CFSG.LieType.Chevalley.GraphFixedMonomialQuotient
 public import CFSG.LieType.Chevalley.TrialityAllCharTorusCoordinates
 public import CFSG.LieType.Chevalley.C2E6SubsystemBruhat
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -40,17 +41,11 @@ theorem coPair_highRoot (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (i : Fin τ.r
     coPair τ i (highRoot τ) = if i = highNode τ then 1 else 0 := by
   rw [← iform_single_eq_coPair hτ, iform_highRoot_single hτ]
 
-theorem iform_self_nonneg (x : Fin τ.rank → ℤ) : 0 ≤ iform x x := by
-  by_cases hx : x = 0
-  · subst hx
-    simp [iform]
-  · exact (iform_self_pos hx).le
-
 theorem eq_zero_of_forall_iform_single_eq_zero {x : Fin τ.rank → ℤ}
     (h : ∀ j, iform x (Pi.single j 1) = 0) : x = 0 := by
   by_contra hx
   have hpos := iform_self_pos hx
-  rw [F4Pilot.iform_eq_sum_mul_iform_single] at hpos
+  rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right] at hpos
   simp only [h, mul_zero, Finset.sum_const_zero] at hpos
   exact lt_irrefl _ hpos
 
@@ -160,7 +155,7 @@ theorem eq_zero_of_zpow_eq_one_of_charTwo {K : Type} [Field K] [CharP K 2] {l : 
     have h2' : (l : K) * l = 1 := by
       have := congrArg Units.val h2
       simpa [sq] using this
-    exact Units.ext (eq_one_of_mul_self_eq_one_of_two_eq_zero CharTwo.two_eq_zero h2')
+    exact Units.ext (eq_one_of_mul_self_eq_one_char_two CharTwo.two_eq_zero h2')
   rw [abs_le] at hn
   rcases (show n = -2 ∨ n = -1 ∨ n = 0 ∨ n = 1 ∨ n = 2 by omega) with rfl | rfl | rfl | rfl | rfl
   · exact absurd (by rw [zpow_neg, inv_eq_one] at h; exact h) hsq
@@ -176,11 +171,6 @@ theorem rootChar_cartan_row (l : Kˣ) (i : Fin τ.rank) (γ : Fin τ.rank → �
   simp only [rootChar, coPair, ← zpow_mul]
   exact Finset.prod_zpow_eq_zpow_sum _ _ _
 
-
-theorem rootChar_single_eq (a : Fin τ.rank → Kˣ) (j : Fin τ.rank) :
-    rootChar a (Pi.single j 1) = a j := by
-  have h := rootChar_nsmul_single a j 1
-  rwa [one_smul, pow_one] at h
 
 theorem rootChar_cartanChar_highRoot
     (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (c : Fin τ.rank → Kˣ) :
@@ -229,10 +219,6 @@ theorem weylElt_mem_rootPair (i : Fin τ.rank) (t : Kˣ) :
 theorem pinnedX_single_mem_perpLevi {j : Fin τ.rank} (hj : j ≠ highNode τ) (c : K) :
     pinnedX τ K (Pi.single j 1) c ∈ rootSpan τ K (perpRoots τ) :=
   rootSubgroup_le_rootSpan_perpRoots (single_mem_perpRoots hj) (Subgroup.subset_closure ⟨c, rfl⟩)
-
-theorem rootSpan_le_adjointGroup' (S : Set (Fin τ.rank → ℤ)) :
-    rootSpan τ K S ≤ adjointGroup τ K :=
-  iSup₂_le fun γ _ => rootSubgroup_le_adjointGroup γ
 
 theorem highRootSL2_le_adjointGroup : highRootSL2 τ K ≤ adjointGroup τ K :=
   sup_le (rootSubgroup_le_adjointGroup _) (rootSubgroup_le_adjointGroup _)
@@ -287,7 +273,7 @@ theorem eq_one_of_rootDiagUnit_mem_centralizer {b : Fin τ.rank → Kˣ}
       pinnedX τ K (Pi.single j 1) 1 := by
     rw [← rootDiagUnit_conj_pinnedX b (isRoot_single τ j), ← hc, mul_inv_cancel_right]
   have e' := pinnedX_injective τ K _ e
-  rw [mul_one, rootChar_single_eq] at e'
+  rw [mul_one, RankThree.PartOne.KE.CTTorus.rootChar_single] at e'
   exact Units.ext e'
 
 theorem mem_highRootSL2_of_mem_torusGroup {t : ModGL τ K} (ht : t ∈ torusGroup τ K)

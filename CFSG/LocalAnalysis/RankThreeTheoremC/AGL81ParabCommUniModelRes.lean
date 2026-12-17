@@ -82,17 +82,6 @@ theorem hypForm_single_single (x y : HypIndex s ε) :
   rw [hypForm_single_left]
   simp [Pi.single_apply, eq_comm]
 
-theorem exists_add_bar_eq_one : ∃ c : K, c + h.bar c = 1 := by
-  have : CharP K 2 := h.charP
-  obtain ⟨c₀, hc₀⟩ := h.exists_bar_ne
-  have hu : c₀ + h.bar c₀ ≠ 0 := fun h0 => hc₀ (by
-    have := CharTwo.add_eq_zero.mp h0
-    exact this.symm)
-  have hubar : h.bar (c₀ + h.bar c₀) = c₀ + h.bar c₀ := by
-    rw [map_add, h.bar_bar, add_comm]
-  refine ⟨c₀ / (c₀ + h.bar c₀), ?_⟩
-  rw [map_div₀, hubar, ← add_div, div_self hu]
-
 theorem eq_top_of_invariant (hs : 1 ≤ s) (W : Submodule K (HypIndex s ε → K))
     (hW : ∀ v : HypIndex s ε → K, hypForm h s ε v v = 0 → ∀ w ∈ W, hypForm h s ε v w • v ∈ W)
     (w₀ : HypIndex s ε → K) (hw₀ : w₀ ∈ W) (hw₀0 : w₀ ≠ 0) : W = ⊤ := by
@@ -113,7 +102,7 @@ theorem eq_top_of_invariant (hs : 1 ≤ s) (W : Submodule K (HypIndex s ε → K
     rw [hypForm_single_left, hypPartner_hypPartner] at h1
     have h2 := W.smul_mem (w y)⁻¹ h1
     rwa [smul_smul, inv_mul_cancel₀ hwy, one_smul] at h2
-  obtain ⟨c, hc⟩ := exists_add_bar_eq_one h
+  obtain ⟨c, hc⟩ := ASVolI.burnsideF429a_U4_exists_trace_one h
   have hv₁ : ∀ y : HypIndex s ε, hypPartner y = y →
       hypForm h s ε (Pi.single e₀ 1 + Pi.single y 1 + c • Pi.single f₀ 1)
         (Pi.single e₀ 1 + Pi.single y 1 + c • Pi.single f₀ 1) = 0 := by

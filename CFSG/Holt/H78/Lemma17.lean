@@ -3,6 +3,7 @@ module
 public import CFSG.Holt.H78.Lemma16
 public import CFSG.GroupTheory.AbelianNormalCoprimeComplementLifting
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -93,7 +94,7 @@ theorem lemma_1_7 [Finite G] {S U : Subgroup G} (T : Sylow 2 G) (hSc : S ≤ cen
   have hSc' : ∀ s ∈ S, ∀ y : G, y * s = s * y := fun s hs => mem_center_iff.1 (hSc hs)
   have hST : S ≤ T := hS2.le_sylow_of_normal T
   have hWn : ∀ x ∈ (T : Subgroup G), ∀ w ∈ U ⊔ S, x * w * x⁻¹ ∈ U ⊔ S := fun x hx w hw =>
-    conj_mem_sup_of (fun u hu => hTU x hx u hu) (fun s hs => hSn.conj_mem s hs x) hw
+    conj_mem_sup_of_forall (fun u hu => hTU x hx u hu) (fun s hs => hSn.conj_mem s hs x) hw
   have hφpow := conjRestrict_pow_apply (T : Subgroup G) hgT
   have hφ1 : ∀ j : ℕ, g ^ j ∈ S → conjRestrict (T : Subgroup G) hgT ^ j = 1 := by
     intro j hj
@@ -124,7 +125,7 @@ theorem lemma_1_7 [Finite G] {S U : Subgroup G} (T : Sylow 2 G) (hSc : S ≤ cen
   obtain ⟨V', ⟨-, -, hRV', hTV', hTV'top⟩, -⟩ := lemma_1_6_rel T.isPGroup
     (conjRestrict (T : Subgroup G) hgT) (T := (U ⊔ S).subgroupOf T) (R := U.subgroupOf T)
     (N := N)
-    (fun x hx => mem_subgroupOf.2 (mem_sup_left (mem_subgroupOf.1 hx)))
+    (fun x hx => mem_subgroupOf.2 (Subgroup.mem_sup_left (mem_subgroupOf.1 hx)))
     (fun r hr => mem_subgroupOf.2 ((mem_normalizer_iff.1 hgU r).1 (mem_subgroupOf.1 hr)))
     (fun t ht => by
       rw [mem_subgroupOf] at ht ⊢
@@ -151,7 +152,7 @@ theorem lemma_1_7 [Finite G] {S U : Subgroup G} (T : Sylow 2 G) (hSc : S ≤ cen
   have hSV : S ⊓ V'.map (T : Subgroup G).subtype = ⊥ := by
     rw [eq_bot_iff]
     rintro _ ⟨hxS, v, hv, rfl⟩
-    have hvW : v ∈ (U ⊔ S).subgroupOf T := mem_subgroupOf.2 (mem_sup_right hxS)
+    have hvW : v ∈ (U ⊔ S).subgroupOf T := mem_subgroupOf.2 (Subgroup.mem_sup_right hxS)
     have hvU : (v : G) ∈ U := by
       have : v ∈ U.subgroupOf T := hTV' ▸ (⟨hvW, hv⟩ : v ∈ (U ⊔ S).subgroupOf T ⊓ V')
       exact mem_subgroupOf.1 this
@@ -165,7 +166,7 @@ theorem lemma_1_7 [Finite G] {S U : Subgroup G} (T : Sylow 2 G) (hSc : S ≤ cen
       have h1 : (x : G) = (w : G) * v := (congrArg Subtype.val he).symm
       rw [h1, ← hus, hSc' s hs u, mul_assoc]
     rw [hxe]
-    exact mul_mem (mem_sup_left hs) (mem_sup_right (mul_mem (hUV hu) ⟨v, hv, rfl⟩))
+    exact mul_mem (Subgroup.mem_sup_left hs) (Subgroup.mem_sup_right (mul_mem (hUV hu) ⟨v, hv, rfl⟩))
   have hcomm : IsMulCommutative S := ⟨⟨fun a b => Subtype.ext (mem_center_iff.1 (hSc b.2) a)⟩⟩
   have hcop : Nat.Coprime (T : Subgroup G).index (Nat.card S) := by
     obtain ⟨m, hm⟩ := (IsPGroup.iff_card).1 hS2

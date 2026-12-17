@@ -54,7 +54,7 @@ theorem s1347_L32_relIndex_F4 (hedge : GoldschmidtEdgeBoundS3) (h1332 : Stmt13_3
     rw [← map_pow, this, map_one]
   have hg1 : ψ c' ≠ 1 := by
     intro h1
-    have := (map_eq_one_iff_of_ker hker _).1 h1
+    have := (SBc17.map_eq_one_iff_mem_pCoreOf hker _).1 h1
     rw [← hcent] at this
     exact hcC this.2
   have hfix : ∃ _ : IsMulCommutative ↥(v0Of T H₁ H₂),
@@ -146,7 +146,7 @@ theorem s1347_A6_relIndex_F4 (hedge : GoldschmidtEdgeBoundS3) (h1332 : Stmt13_3_
       rw [hs, ← hψ]
       congr 1
       apply Subtype.ext
-      rw [conjAct_val]
+      rw [SimsF5.tr_conjAct_apply]
       show c * (v : G) * c⁻¹ = v
       rw [← mem_centralizer_singleton_iff.1 (mem_inf.1 v.2).2, mul_inv_cancel_right]
     · intro v w hvw

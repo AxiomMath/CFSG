@@ -2,6 +2,8 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalLinearFixedNormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -36,16 +38,6 @@ theorem card_mul_card_le_card_inf_mul_card {X : Type*} [Group X] [Finite X]
           Nat.mul_le_mul_left _ hle
   exact Nat.le_of_mul_le_mul_right (h1 ▸ h2) (Nat.mul_pos hNi hFi)
 
-theorem card_eq_card_range_mul_card_ker {G H : Type*} [Group G] [Group H] [Finite G]
-    (φ : G →* H) : Nat.card G = Nat.card φ.range * Nat.card φ.ker := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv]
-
-theorem card_subgroupOf_eq_card_inf {X : Type*} [Group X] (N F : Subgroup X) :
-    Nat.card (N.subgroupOf F) = Nat.card (N ⊓ F : Subgroup X) := by
-  rw [← Subgroup.inf_subgroupOf_right]
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : N ⊓ F ≤ F)).toEquiv
-
 theorem card_fixed_normalCentralQuotient_ge {X : Type*} [Group X] [Finite X]
     (N Z : Subgroup X) [Z.Normal] (ψ : MulAut X)
     (hN : N.map ψ.toMonoidHom = N) (hZ : Z.map ψ.toMonoidHom = Z) :
@@ -54,7 +46,7 @@ theorem card_fixed_normalCentralQuotient_ge {X : Type*} [Group X] [Finite X]
   have hZ'inv := restricted_central_invariant N Z ψ hN hZ
   set P := fixedProjection (Z.subgroupOf N) (restrictAutomorphism N ψ hN) hZ'inv with hP
   have hker := fixedProjection_kernel (Z.subgroupOf N) (restrictAutomorphism N ψ hN) hZ'inv
-  have h1 := card_eq_card_range_mul_card_ker P
+  have h1 := card_le_card_mul_of_hom P
   have h2 : Nat.card P.ker ≤ Nat.card (Z.subgroupOf N) := by
     rw [hP, hker]
     refine Nat.card_le_card_of_injective
@@ -67,7 +59,7 @@ theorem card_fixed_normalCentralQuotient_ge {X : Type*} [Group X] [Finite X]
     Subgroup.card_le_card_group _
   have h4 : Nat.card (fixedSubgroup (restrictAutomorphism N ψ hN)) =
       Nat.card (N ⊓ fixedSubgroup ψ : Subgroup X) := by
-    rw [Nat.card_congr (fixedNormalEquiv N ψ hN).toEquiv, card_subgroupOf_eq_card_inf]
+    rw [Nat.card_congr (fixedNormalEquiv N ψ hN).toEquiv, Monster.B.TwoA.Fischer.natCard_subgroupOf]
   have h5 : Nat.card N = Nat.card (N ⧸ Z.subgroupOf N) * Nat.card (Z.subgroupOf N) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup (Z.subgroupOf N)
   have h6 := card_mul_card_le_card_inf_mul_card N (fixedSubgroup ψ)

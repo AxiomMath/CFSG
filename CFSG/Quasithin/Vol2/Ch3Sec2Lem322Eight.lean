@@ -8,6 +8,17 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A3Native36
 public import CFSG.Quasithin.Background.BlueprintB2Bridge
 public import CFSG.Quasithin.Vol2.Ch1A3Cat
 public import CFSG.Quasithin.Vol2.Ch1Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Open.Defs
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -20,14 +31,6 @@ open scoped commutatorElement
 namespace Lem3228
 
 variable {G : Type} [Group G]
-
-omit [Group G] in
-theorem le_normalizer_of_conj_le' [Group G] {H K : Subgroup G}
-    (hn : ∀ x ∈ H, ∀ k ∈ K, x * k * x⁻¹ ∈ K) : H ≤ Subgroup.normalizer (K : Set G) :=
-  fun x hx => Subgroup.mem_normalizer_iff.mpr fun k =>
-    ⟨fun hk => hn x hx k hk, fun hk => by
-      have := hn x⁻¹ (H.inv_mem hx) _ hk
-      simpa [mul_assoc] using this⟩
 
 theorem normal_subgroupOf_of_commute {C J : Subgroup G}
     (hJ : ∀ a ∈ J, ∀ b ∈ J, a * b = b * a) : (C.subgroupOf J).Normal := by
@@ -52,7 +55,7 @@ theorem exists_fixed_mod {E C : Subgroup G} (hCn : (C.subgroupOf E).Normal)
     {k : ℕ} (hxk : ∀ e ∈ E, x ^ 2 ^ k * e * (x ^ 2 ^ k)⁻¹ * e⁻¹ ∈ C) :
     ∃ e ∈ E, e ∉ C ∧ x * e * x⁻¹ * e⁻¹ ∈ C := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hEx : E.map (MulAut.conj x).toMonoidHom = E := A38.map_conj_eq_iff.mpr hxE
+  have hEx : E.map (MulAut.conj x).toMonoidHom = E := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hxE
   let φ : ↥E ≃* ↥E := ((MulAut.conj x).subgroupMap E).trans (MulEquiv.subgroupCongr hEx)
   have hφ : ∀ e : ↥E, (φ e : G) = x * e * x⁻¹ := fun e => rfl
   have hCφ : (C.subgroupOf E).map φ.toMonoidHom = C.subgroupOf E := by
@@ -146,8 +149,8 @@ theorem le_centralizer_of_two {L K V : Subgroup G}
   have hKn : (K.subgroupOf L).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hKL).mpr hLK
   have hKn' : ((K.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L))).Normal :=
     hKn.map _ (QuotientGroup.mk'_surjective _)
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top
-      (B1Red.isQuasisimple_to_open hq)
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple
+      (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq)
       ((K.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L))) with hc | ht
   · intro k hk
     set kL : ↥L := ⟨k, hKL hk⟩ with hkL
@@ -158,8 +161,8 @@ theorem le_centralizer_of_two {L K V : Subgroup G}
     have hyb : (y ^ b) ^ 2 ^ a = 1 := by
       rw [← pow_mul, mul_comm, ← hab, pow_orderOf_eq_one]
     have hzb : Subgroup.zpowers (y ^ b) ≤ CFSG.pCore 2 (↥L ⧸ CFSG.pCore 2 ↥L) := by
-      refine CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup ⟨fun n hn g => ?_⟩
-        (isPGroup_zpowers_of_pow hyb)
+      refine SteinbergCC.le_pCore_of_normal_of_isPGroup ⟨fun n hn g => ?_⟩
+        (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hyb)
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
       have hcz : (y ^ b) ^ i ∈ Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L) :=
         Subgroup.zpow_mem _ (Subgroup.pow_mem _ hz b) i
@@ -186,7 +189,7 @@ theorem le_centralizer_of_two {L K V : Subgroup G}
   ·
     have hn : ((Subgroup.centralizer (V : Set G)).subgroupOf L).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer_inf).mpr fun l hl =>
-        mem_normalizer_inf (B2F.normalizer_le_normalizer_centralizer V (hLV hl))
+        LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (B2F.normalizer_le_normalizer_centralizer V (hLV hl))
           (Subgroup.le_normalizer hl)
     have hp : IsPGroup 2 (↥L ⧸ (Subgroup.centralizer (V : Set G)).subgroupOf L) := by
       intro q
@@ -220,27 +223,12 @@ theorem conjClosure_le_normalizer_of_cComp
     exact Subgroup.le_normalizer hmem
   · obtain ⟨h1, -⟩ := lemma_1_2_1_two hK hs hnab
       (a37ForSQTK_of_cat CFSG.QuasithinUnique.Vol2Native.a37ForSQTKCat_proved) hH hLt hL heq
-    refine le_normalizer_of_conj_le' (fun y hy x hx => ?_) hmem
+    refine CFSG.le_normalizer_of_conj (fun y hy x hx => ?_) hmem
     have hc : ⁅y, x⁆ ∈ L := (h1.trans inf_le_right).trans (CFSG.LieType.BorelTits.pCoreOf_le 2 L)
       (Subgroup.commutator_mem_commutator hy hx)
     have e : y * x * y⁻¹ = ⁅y, x⁆ * x := by rw [commutatorElement_def]; group
     rw [e]
     exact L.mul_mem hc hx
-
-theorem reducedAggregate_le_pCoreOf' (X : Subgroup G) : reducedAggregate X ≤ pCoreOf 2 X := by
-  obtain ⟨-, -, hZ⟩ := primeReducedAggregate_normal_elementaryAbelian (E := ↥X) 2
-  refine Subgroup.map_mono fun x' hx' => ?_
-  exact (BlueprintB2.mem_centerTorsion_iff.mp (hZ hx')).1
-
-theorem le_normalizer_reducedAggregate' (X : Subgroup G) :
-    X ≤ Subgroup.normalizer (reducedAggregate X : Set G) := by
-  obtain ⟨hN, -, -⟩ := primeReducedAggregate_normal_elementaryAbelian (E := ↥X) 2
-  have hsub : (reducedAggregate X).subgroupOf X = primeReducedAggregate (↥X) 2 :=
-    Subgroup.comap_map_eq_self_of_injective X.subtype_injective _
-  have : ((reducedAggregate X).subgroupOf X).Normal := by
-    rw [hsub]
-    exact hN
-  exact Subgroup.le_normalizer_of_normal_subgroupOf (Subgroup.map_subtype_le _)
 
 end Lem3228
 
@@ -254,13 +242,13 @@ theorem stmt3_2_2_eight_proved
   set A := reducedAggregate (L ⊔ T) with hAdef
   set V := conjClosure V₀ T with hVdef
   set C := A ⊓ Subgroup.centralizer (L₀ : Set G) with hCdef
-  have hLT : L₀ ⊔ T = L ⊔ T := conjClosure_sup_eq L T
+  have hLT : L₀ ⊔ T = L ⊔ T := Vol2.Ch10.CW.conjClosure_sup_eq_sup L T
   have hLc : L ∈ cComp (L ⊔ T) := cComp_of_isLocal h.maximal.1
   have hO2ne : pCoreOf 2 (L ⊔ T) ≠ ⊥ := h.maximal.1.2.2.2
   have hperf : ⁅L, L⁆ = L := perfect_of_mem_cComp hLc
   obtain ⟨hA2, hAc, hOA⟩ := reducedAggregate_props (L ⊔ T)
   have hAN : L ⊔ T ≤ Subgroup.normalizer (A : Set G) := le_normalizer_reducedAggregate' _
-  have hAO : A ≤ pCoreOf 2 (L ⊔ T) := reducedAggregate_le_pCoreOf' _
+  have hAO : A ≤ pCoreOf 2 (L ⊔ T) := reducedAggregate_le_pCoreOf _
   have hA2g : IsPGroup 2 ↥A := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (L ⊔ T)).to_le hAO
   have hLL₀ : L ≤ L₀ := le_conjClosure L T
   have hTL₀ : T ≤ Subgroup.normalizer (L₀ : Set G) := le_normalizer_conjClosure_right L T
@@ -273,7 +261,7 @@ theorem stmt3_2_2_eight_proved
   have hVH : V ≤ L ⊔ T := hVA.trans (hAO.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 _))
   have hTV : T ≤ Subgroup.normalizer (V : Set G) := le_normalizer_conjClosure V₀ T
   have hL₀V : L₀ ≤ Subgroup.normalizer (V : Set G) := by
-    refine le_normalizer_of_conj_le' fun l hl w hw => ?_
+    refine CFSG.le_normalizer_of_conj fun l hl w hw => ?_
     have hle : V.map (MulAut.conj l).toMonoidHom ≤ V := by
       rw [hVdef, conjClosure, MonoidHom.map_closure, Subgroup.closure_le]
       rintro _ ⟨_, ⟨t, ht, v, hv, rfl⟩, rfl⟩
@@ -289,10 +277,10 @@ theorem stmt3_2_2_eight_proved
     rw [← hLT]
     exact sup_le hL₀V hTV
   have hL₀C : L₀ ≤ Subgroup.normalizer (C : Set G) := fun l hl =>
-    mem_normalizer_inf (hAN (hL₀H hl))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hAN (hL₀H hl))
       (B2F.normalizer_le_normalizer_centralizer L₀ (Subgroup.le_normalizer hl))
   have hHC : L ⊔ T ≤ Subgroup.normalizer (C : Set G) := fun y hy =>
-    mem_normalizer_inf (hAN hy) (B2F.normalizer_le_normalizer_centralizer L₀ (hHL₀ hy))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hAN hy) (B2F.normalizer_le_normalizer_centralizer L₀ (hHL₀ hy))
   have hL₀N : L₀ ≤ Subgroup.normalizer (L : Set G) :=
     conjClosure_le_normalizer_of_cComp h.qtke h.simple h.nonabelian hO2ne hLc
   have hOL : pCoreOf 2 L ≤ Subgroup.centralizer (V : Set G) := by
@@ -302,16 +290,16 @@ theorem stmt3_2_2_eight_proved
       (L ⊔ T) hL₀H ((Subgroup.normal_subgroupOf_iff_le_normalizer hL₀H).mpr hHL₀)
     exact (h1.trans h2).trans (hOA.trans (Subgroup.centralizer_le hVA))
   have hcA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := hAc
-  have hCV₀ : C ≤ Subgroup.normalizer (V₀ : Set G) := le_normalizer_of_conj_le' fun c hc v hv => by
+  have hCV₀ : C ≤ Subgroup.normalizer (V₀ : Set G) := CFSG.le_normalizer_of_conj fun c hc v hv => by
     rw [hcA c (Subgroup.mem_inf.mp hc).1 v (hV₀A hv), mul_inv_cancel_right]
     exact hv
-  have hCVn : C ≤ Subgroup.normalizer (V : Set G) := le_normalizer_of_conj_le' fun c hc v hv => by
+  have hCVn : C ≤ Subgroup.normalizer (V : Set G) := CFSG.le_normalizer_of_conj fun c hc v hv => by
     rw [hcA c (Subgroup.mem_inf.mp hc).1 v (hVA hv), mul_inv_cancel_right]
     exact hv
   have hL₀VC : L₀ ≤ Subgroup.normalizer ((V ⊔ C : Subgroup G) : Set G) := fun l hl =>
-    mem_normalizer_sup (hL₀V hl) (hL₀C hl)
+    mem_normalizer_sup_of_mem (hL₀V hl) (hL₀C hl)
   have hL₀K : L₀ ≤ Subgroup.normalizer ((V₀ ⊔ C : Subgroup G) : Set G) := fun l hl =>
-    mem_normalizer_sup (hL₀V₀ hl) (hL₀C hl)
+    mem_normalizer_sup_of_mem (hL₀V₀ hl) (hL₀C hl)
   have core : ∀ D' : Subgroup G, D' ≤ L ⊔ T → L ⊔ T ≤ Subgroup.normalizer (D' : Set G) →
       (∀ d ∈ D', ∃ k : ℕ, d ^ 2 ^ k ∈ Subgroup.centralizer (V : Set G)) →
       ⁅D', L₀⁆ ≤ Subgroup.centralizer (V : Set G) → D' ≤ Subgroup.centralizer (V : Set G) := by
@@ -324,7 +312,7 @@ theorem stmt3_2_2_eight_proved
         rw [commutatorElement_def]
         exact L₀.mul_mem ((Subgroup.mem_normalizer_iff.mp (hHL₀ (hD'H hx)) l).mp hl)
           (L₀.inv_mem hl)
-      obtain ⟨v, hv, c, hc, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hCVn).mp hy
+      obtain ⟨v, hv, c, hc, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hCVn).mp hy
       have h1 : v * ⁅x, l⁆ = ⁅x, l⁆ * v := Subgroup.mem_centralizer_iff.mp hcV v hv
       have h2' : ⁅x, l⁆ * c = c * ⁅x, l⁆ :=
         Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hc).2 _ hcL
@@ -345,7 +333,7 @@ theorem stmt3_2_2_eight_proved
         · simp [MulAut.conj_apply, mul_assoc]
       have hJV : (V₀ ⊔ C).map (MulAut.conj x).toMonoidHom ≤ V ⊔ C := by
         rintro _ ⟨k, hk, rfl⟩
-        obtain ⟨v, hv, c, hc, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hCV₀).mp hk
+        obtain ⟨v, hv, c, hc, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hCV₀).mp hk
         have e : (MulAut.conj x).toMonoidHom (v * c) = (x * v * x⁻¹) * (x * c * x⁻¹) := by
           simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
           group
@@ -354,7 +342,7 @@ theorem stmt3_2_2_eight_proved
           ((Subgroup.mem_normalizer_iff.mp (hHC hxH) c).mp hc)
       have hL₀J : L₀ ≤ Subgroup.normalizer
           (((V₀ ⊔ C).map (MulAut.conj x).toMonoidHom : Subgroup G) : Set G) := by
-        refine le_normalizer_of_conj_le' fun l hl j hj => ?_
+        refine CFSG.le_normalizer_of_conj fun l hl j hj => ?_
         obtain ⟨k, hk, rfl⟩ := hj
         have hl' : x⁻¹ * l * x ∈ L₀ := by
           have := (Subgroup.mem_normalizer_iff.mp (hHL₀ (inv_mem hxH)) l).mp hl
@@ -457,7 +445,7 @@ theorem stmt3_2_2_eight_proved
         exact ⟨(Subgroup.mem_inf.mp hv).1,
           C.mul_mem ((Subgroup.mem_normalizer_iff.mp (hHC hxH) v).mp hvC) (C.inv_mem hvC)⟩
       have hL₀W : L₀ ≤ Subgroup.normalizer (W : Set G) := by
-        refine le_normalizer_of_conj_le' fun l hl v hv =>
+        refine CFSG.le_normalizer_of_conj fun l hl v hv =>
           ⟨(Subgroup.mem_normalizer_iff.mp (hL₀V₀ hl) v).mp hv.1, ?_⟩
         have hy : l * (x * v * x⁻¹) * l⁻¹ ∈ V ⊔ C := by
           have h1 : x * v * x⁻¹ ∈ V ⊔ C := (sup_le_sup_right hV₀V C) (hB x hx v hv.1)
@@ -485,8 +473,8 @@ theorem stmt3_2_2_eight_proved
           exact (Subgroup.mem_inf.mp (hle (Subgroup.mem_sup_left hv))).2
         have hxE : x ∈ Subgroup.normalizer ((V₀ ⊔ C : Subgroup G) : Set G) := by
           have hD'E : D' ≤ Subgroup.normalizer ((V₀ ⊔ C : Subgroup G) : Set G) :=
-            le_normalizer_of_conj_le' fun y hy e he => by
-              obtain ⟨v, hv, c, hc, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hCV₀).mp he
+            CFSG.le_normalizer_of_conj fun y hy e he => by
+              obtain ⟨v, hv, c, hc, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hCV₀).mp he
               have e1 : y * (v * c) * y⁻¹ = (y * v * y⁻¹) * (y * c * y⁻¹) := by group
               rw [e1]
               exact Subgroup.mul_mem _ (hB y hy v hv) (Subgroup.mem_sup_right
@@ -495,7 +483,7 @@ theorem stmt3_2_2_eight_proved
         obtain ⟨k, hk⟩ := h2 x hx
         have hxk : ∀ e ∈ V₀ ⊔ C, x ^ 2 ^ k * e * (x ^ 2 ^ k)⁻¹ * e⁻¹ ∈ C := by
           intro e he
-          obtain ⟨v, hv, c, hc, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hCV₀).mp he
+          obtain ⟨v, hv, c, hc, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hCV₀).mp he
           have hxv : x ^ 2 ^ k * v * (x ^ 2 ^ k)⁻¹ = v := by
             have := Subgroup.mem_centralizer_iff.mp hk v (hV₀V hv)
             rw [← this, mul_inv_cancel_right]
@@ -511,7 +499,7 @@ theorem stmt3_2_2_eight_proved
           rw [e1, hxv, hcomm', mul_inv_cancel_right]
           exact hc'
         obtain ⟨e, he, heC, hxe⟩ := exists_fixed_mod hCnE hE2 hEC hxE (hHC hxH) hxk
-        obtain ⟨v, hv, c, hc, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hCV₀).mp he
+        obtain ⟨v, hv, c, hc, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hCV₀).mp he
         have hvC : v ∉ C := fun hvC => heC (C.mul_mem hvC hc)
         have hvW : v ∈ W := by
           refine ⟨hv, ?_⟩
@@ -562,13 +550,13 @@ theorem stmt3_2_2_eight_proved
       fun v hv => hA2 v (hVA hv)⟩, ?_⟩
     intro D hDH hHD h2
     have hHN : L ⊔ T ≤ Subgroup.normalizer ((D ⊓ L₀ : Subgroup G) : Set G) := fun y hy =>
-      mem_normalizer_inf (hHD hy) (hHL₀ hy)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hHD hy) (hHL₀ hy)
     have hNL : D ⊓ L₀ ≤ Subgroup.normalizer (L : Set G) := inf_le_right.trans hL₀N
     have hLN : L ≤ Subgroup.normalizer ((D ⊓ L₀ : Subgroup G) : Set G) := fun y hy =>
       hHN (Subgroup.mem_sup_left hy)
     have hK1 : ⁅D ⊓ L₀, L⁆ ≤ L := commutator_le_right_of_le_normalizer hNL
     have hLK1 : L ≤ Subgroup.normalizer ((⁅D ⊓ L₀, L⁆ : Subgroup G) : Set G) := fun y hy =>
-      mem_normalizer_commutator (hLN hy) (Subgroup.le_normalizer hy)
+      mem_normalizer_commutator_of_mem (hLN hy) (Subgroup.le_normalizer hy)
     have hK1N : ⁅D ⊓ L₀, L⁆ ≤ D ⊓ L₀ := commutator_le_left_of_le_normalizer hLN
     have hK1C := le_centralizer_of_two h.quasisimple hperf (le_sup_left.trans hHV) hOL hK1 hLK1
       (fun k hk => h2 k (Subgroup.mem_inf.mp (hK1N hk)).1)
@@ -600,8 +588,8 @@ theorem stmt3_2_2_eight_proved
   have hTsyl : IsSylowTwoOf T (L ⊔ T) := ⟨le_sup_right, h.sylow.1,
     fun hd => h.sylow.2 (hd.trans (Subgroup.relIndex_dvd_index_of_le le_sup_right))⟩
   have hq' : CFSG.Open.IsQuasisimple (↥L ⧸ CFSG.Open.pCore 2 ↥L) :=
-    B1Red.isQuasisimple_to_open (CFSG.LocalCores.isQuasisimple_of_mulEquiv
-      (QuotientGroup.quotientMulEquivOfEq (BlueprintB2.pCore_eq_open_pCore 2 ↥L)) h.quasisimple)
+    LocalAnalysis.GLTheoremA.T263.DX.open_of_native (CFSG.LocalCores.isQuasisimple_of_mulEquiv
+      (QuotientGroup.quotientMulEquivOfEq (GH74.QTGen4.Recog.G23.open_pCore_eq 2 ↥L)) h.quasisimple)
   obtain ⟨-, hTC, -⟩ := centralizer_reduced_of_cComp hLc hq' hTsyl hred hLV
   refine ⟨by rw [hLT]; exact hVH, ?_, ?_⟩
   · rw [hLT]

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotPerfectW
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviAutBasic
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -73,7 +75,7 @@ theorem exists_conj_eq_HSL_of_apply_one_zero [Finite k] [CharP k 2]
     simpa [MulAut.conj_apply] using h.symm
   have hpow : HSL xu ^ (Nat.card k - 1) = 1 := by
     rw [← hP, hconj, hAE, ← map_pow, hA, map_one, mul_one, inv_mul_cancel]
-  rw [F4Pilot.HSL_pow] at hpow
+  rw [RankThree.PartOne.KEXC.HSL_pow_eq] at hpow
   have hxq : x ^ (Nat.card k - 1) = 1 := by
     have h00 := congrArg (fun g : SL2 (FiniteField.Extension k 2 2) =>
       (g : Matrix (Fin 2) (Fin 2) (FiniteField.Extension k 2 2)) 0 0) hpow
@@ -160,11 +162,6 @@ theorem exists_conj_eq_HSL [Finite k] [CharP k 2] {A : SL2 k} (hA : A ^ (Nat.car
       group
   · exact exists_conj_eq_HSL_of_apply_one_zero hA hA2 hc
 
-theorem HSL_mul_HSL_eq (s t : kˣ) : (HSL s : SL2 k) * HSL t = HSL (s * t) := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [Matrix.SpecialLinearGroup.coe_mul, coe_HSL, Matrix.mul_apply, Fin.sum_univ_two,
-      mul_comm]
-
 variable (k) in
 @[expose] def hslHom : kˣ →* SL2 k where
   toFun := HSL
@@ -226,36 +223,6 @@ section Js
 
 variable {K : Type} [Field K]
 
-theorem eq_one_of_commute_uSL_vSL [CharP K 2] {A : SL2 K} (hu : A * uSL 1 = uSL 1 * A)
-    (hv : A * vSL 1 = vSL 1 * A) : A = 1 := by
-  have hu' := congrArg (fun g : SL2 K => (g : Matrix (Fin 2) (Fin 2) K)) hu
-  have hv' := congrArg (fun g : SL2 K => (g : Matrix (Fin 2) (Fin 2) K)) hv
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_uSL, coe_vSL] at hu' hv'
-  rw [Matrix.eta_fin_two (A : Matrix (Fin 2) (Fin 2) K), Matrix.mul_fin_two,
-    Matrix.mul_fin_two] at hu' hv'
-  have e1 := congrFun (congrFun hu' 0) 0
-  have e2 := congrFun (congrFun hu' 0) 1
-  have e3 := congrFun (congrFun hv' 0) 0
-  simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_one, Matrix.cons_val_zero,
-    Matrix.empty_val', Matrix.cons_val_fin_one, mul_one, mul_zero, one_mul, zero_mul, add_zero,
-    zero_add] at e1 e2 e3
-  have hc : (A : Matrix (Fin 2) (Fin 2) K) 1 0 = 0 := by linear_combination -e1
-  have hb : (A : Matrix (Fin 2) (Fin 2) K) 0 1 = 0 := by linear_combination e3
-  have had : (A : Matrix (Fin 2) (Fin 2) K) 0 0 = (A : Matrix (Fin 2) (Fin 2) K) 1 1 := by
-    linear_combination e2
-  have hdet := det_SL2 A
-  rw [hb, hc, ← had, mul_zero, sub_zero] at hdet
-  have ha : (A : Matrix (Fin 2) (Fin 2) K) 0 0 = 1 := by
-    have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-    have hsq : ((A : Matrix (Fin 2) (Fin 2) K) 0 0 - 1) * ((A : Matrix (Fin 2) (Fin 2) K) 0 0 - 1)
-        = 0 := by linear_combination hdet + (1 - (A : Matrix (Fin 2) (Fin 2) K) 0 0) * h2
-    exact sub_eq_zero.1 (mul_self_eq_zero.1 hsq)
-  refine SL2_ext ?_ ?_ ?_ ?_
-  · simpa using ha
-  · simpa using hb
-  · simpa using hc
-  · simpa [← had] using ha
-
 theorem pairRootSL2_injective [CharP K 2] : Function.Injective (pairRootSL2 K) := by
   rw [injective_iff_map_eq_one]
   intro A hA
@@ -269,7 +236,7 @@ theorem pairRootSL2_injective [CharP K 2] : Function.Injective (pairRootSL2 K) :
     apply hinj
     rw [map_mul, map_mul, h1]
     exact ((commute_rootSL2_shortRootU B A⁻¹).symm).eq
-  exact eq_one_of_commute_uSL_vSL (hc _) (hc _)
+  exact StandardType.ExcFramesHalf.eq_one_of_commute_uSL_vSL_charTwo (hc _) (hc _)
 
 @[expose] noncomputable def jsMap {k : Type} [Field k] (ι : k →+* K) :
     SL2 k →* ModGL TwistTag.E6.tag K :=
@@ -278,7 +245,7 @@ theorem pairRootSL2_injective [CharP K 2] : Function.Injective (pairRootSL2 K) :
 variable {k : Type} [Field k] (ι : k →+* K)
 
 theorem jsMap_injective [CharP K 2] : Function.Injective (jsMap ι) :=
-  pairRootSL2_injective.comp (F4Pilot.SL2_map_injective ι)
+  pairRootSL2_injective.comp (SL2_map_injective ι)
 
 theorem range_jsMap [CharP K 2] : (jsMap ι).range = shortRankOneGroup ι := by
   have hgen : closure (Set.range (uSL (K := k)) ∪ Set.range vSL) = ⊤ :=
@@ -291,12 +258,12 @@ theorem range_jsMap [CharP K 2] : (jsMap ι).range = shortRankOneGroup ι := by
     · refine ⟨c, Or.inl ?_⟩
       rw [jsMap, MonoidHom.comp_apply, E6GraphLevi.map_uSL, (pairRootSL2_uSL_vSL _).1]
     · refine ⟨c, Or.inr ?_⟩
-      rw [jsMap, MonoidHom.comp_apply, E6GraphLevi.map_vSL, (pairRootSL2_uSL_vSL _).2]
+      rw [jsMap, MonoidHom.comp_apply, HardMathSupport.Timmesfeld.CrossChar.sl2_map_vSL, (pairRootSL2_uSL_vSL _).2]
   · rintro ⟨c, rfl | rfl⟩
     · refine ⟨uSL c, Or.inl ⟨c, rfl⟩, ?_⟩
       rw [jsMap, MonoidHom.comp_apply, E6GraphLevi.map_uSL, (pairRootSL2_uSL_vSL _).1]
     · refine ⟨vSL c, Or.inr ⟨c, rfl⟩, ?_⟩
-      rw [jsMap, MonoidHom.comp_apply, E6GraphLevi.map_vSL, (pairRootSL2_uSL_vSL _).2]
+      rw [jsMap, MonoidHom.comp_apply, HardMathSupport.Timmesfeld.CrossChar.sl2_map_vSL, (pairRootSL2_uSL_vSL _).2]
 
 theorem map_jsMap_diagTorus [CharP K 2] : (diagTorus k).map (jsMap ι) = shortRootTorus ι := by
   have key : ∀ l : kˣ, jsMap ι (hslHom k l) = rootDiagUnit Tag.E6
@@ -393,12 +360,12 @@ theorem exists_conj_eq_shortRootTorus_of_isCyclic (hf2 : 2 ≤ f) (hk : Nat.card
     exact ⟨P, rfl⟩
   have hc : jsMap (algebraMap k K) P ∈ graphFixedRootGroup TwistTag.E6 K σ := hJC hcJ
   refine ⟨⟨jsMap (algebraMap k K) P, hc⟩, mem_subgroupOf.2 hcJ, ?_⟩
-  rw [← E6Pilot.subgroupOf_map_conj_eq_map_conj_subgroupOf hWC]
+  rw [← rckRPirg_subgroupOf_map_conj hWC]
   have hmap : X''.map (graphFixedRootGroup TwistTag.E6 K σ).subtype =
       (shortRootTorus (algebraMap k K)).map
         (MulAut.conj (jsMap (algebraMap k K) P)).toMonoidHom := by
     rw [hXz, MonoidHom.map_zpowers, Subgroup.coe_subtype, ← hA, ← MonoidHom.map_zpowers, hAz,
-      E6Pilot.map_map_conj_eq_map_conj, map_jsMap_diagTorus]
+      subgroup_map_conjugate, map_jsMap_diagTorus]
   rw [← hmap]
   exact (Subgroup.comap_map_eq_self_of_injective
     (graphFixedRootGroup TwistTag.E6 K σ).subtype_injective X'').symm

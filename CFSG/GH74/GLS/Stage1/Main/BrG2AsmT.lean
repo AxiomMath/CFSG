@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage1.Main.BrG2Quat
 public import CFSG.GH74.GLS.Stage1.Main.BrG2TStr
 public import CFSG.GH74.GLS.Stage1.Main.BrG2NoOut
 public import CFSG.GH74.GLS.Stage1.Main.BrG2Swap
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -102,7 +103,7 @@ theorem G2Ctx.T_normalizes (hcen : Cen2 G z S) (h5 : 5 ≤ Nat.card C.F₂)
     have : C.K₁ ∈ {K | IsComponent K} := by rw [hcomps]; exact Or.inl rfl
     exact this
   have hconj : IsComponent (C.K₁.map (MulAut.conj x).toMonoidHom) :=
-    isComponent_map_of_isComponent (MulAut.conj x) hK₁c
+    LocalCores.isComponent_map_mulEquiv (MulAut.conj x) hK₁c
   have hmem : C.K₁.map (MulAut.conj x).toMonoidHom ∈
       ({C.K₁, C.K₂} : Set (Subgroup (CentralizerBar z))) := by
     rw [← hcomps]; exact hconj
@@ -204,7 +205,7 @@ section Asm5
 theorem mod8_of_factorization {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F))
     (hv : (Nat.card ↥(StatedSL 2 F)).factorization 2 = 2 + 1) :
     Nat.card F % 8 = 3 ∨ Nat.card F % 8 = 5 := by
-  have hc := card_statedSL_two' F
+  have hc := Open.StatedAPI.card_statedSL_two F
   set q := Nat.card F with hq
   have hqodd : q % 2 = 1 := Nat.odd_iff.1 hodd
   by_contra h

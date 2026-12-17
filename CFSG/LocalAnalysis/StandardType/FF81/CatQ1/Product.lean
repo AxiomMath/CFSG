@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.FF81.CatQ1.Defs
 public import CFSG.LocalAnalysis.StandardType.FF81.CatQ1.JFacts
 import CFSG.CGT.PushingUpLit.SYMB.ProdCard
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,18 +24,6 @@ private theorem card_sup_eq_mul_card {K : Type} [Group K] (O J : Subgroup K)
   have h := CFSG.CGT.PushingUpLit.SYMB.card_sup_mul_card_inf_of_commute (C := O) (D := J) hcomm
   rw [hdisj, Subgroup.card_bot, mul_one] at h
   exact h
-
-private theorem exists_mul_of_mem_sup_of_commute {K : Type} [Group K] {H J : Subgroup K}
-    (hcomm : ∀ x ∈ H, ∀ y ∈ J, x * y = y * x) {x : K} (hx : x ∈ H ⊔ J) :
-    ∃ h ∈ H, ∃ j ∈ J, x = h * j := by
-  have hcent : H ≤ Subgroup.centralizer (J : Set K) := fun h hh =>
-    Subgroup.mem_centralizer_iff.mpr fun j hj => (hcomm h hh j hj).symm
-  have hnorm : H ≤ Subgroup.normalizer (J : Set K) :=
-    hcent.trans (Subgroup.centralizer_le_normalizer (J : Set K))
-  have hx' : x ∈ ((H ⊔ J : Subgroup K) : Set K) := hx
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right H J hnorm] at hx'
-  obtain ⟨h, hh, j, hj, rfl⟩ := hx'
-  exact ⟨h, hh, j, hj, rfl⟩
 
 theorem not_fixedTooBig_of_product {K : Type} [Group K] [Finite K] (β : MulAut K)
     (O J : Subgroup K) (hfix : ∀ x : K, x ∈ O ⊔ J ↔ β x = x) (hdisj : O ⊓ J = ⊥)
@@ -58,7 +47,7 @@ theorem not_fixedTooBig_of_product {K : Type} [Group K] [Finite K] (β : MulAut 
       (Subgroup.card_dvd_of_le hle))
   ·
     obtain ⟨o, ho, j, hj, rfl⟩ :=
-      exists_mul_of_mem_sup_of_commute hcomm ((hfix x).mpr hx)
+      exists_mul_of_mem_sup_of_comm hcomm ((hfix x).mpr hx)
     have hcommute : Commute o j := hcomm o ho j hj
     have h9 : (o * j) ^ 9 = 1 := by
       rw [← hx9]

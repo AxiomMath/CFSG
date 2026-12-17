@@ -127,7 +127,7 @@ theorem fold_symF {T : BTr (BTr Nat)} {K N n : Nat}
   | op :: ops, v :: vs, P, P', h => by
     change (opT K N n P v op &&
       forceB (pset P (tgtOf op) v) fun Q => symT K N n ops vs Q P') = true at h
-    rw [Bool.and_eq_true, forceB_eq] at h
+    rw [Bool.and_eq_true, J3Rec.forceB_eq] at h
     rw [List.foldl_cons, stepF_regsT hmul hpow hT h.1]
     exact fold_symF hT ops vs _ P' h.2
 

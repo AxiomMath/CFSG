@@ -21,10 +21,6 @@ instance : DecidableEq FW := fun a b =>
 
 @[expose] def tab (f : Fin 8 → ℕ) : List ℕ := (List.range 8).map fun k => f (Fin.ofNat 8 k)
 
-theorem ofNat_val (k : Fin 8) : Fin.ofNat 8 k.1 = k := by
-  apply Fin.ext
-  simp
-
 theorem tab_getD (f : Fin 8 → ℕ) (k : Fin 8) : (tab f).getD k.1 0 = f k := by
   unfold tab
   rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range k.2]

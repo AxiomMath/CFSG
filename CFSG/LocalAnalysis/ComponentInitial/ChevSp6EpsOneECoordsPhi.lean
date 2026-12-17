@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneECoordsBase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -26,9 +27,6 @@ theorem gAct_fst (g : GL (Fin 3) (ZMod 2)) (w : 𝔽) : gAct g (w, 0) = ((g : M�
 
 theorem gAct_snd (g : GL (Fin 3) (ZMod 2)) (x : 𝔽) : gAct g (0, x) = (0, (g : M₃) *ᵥ x) := by
   simp [gAct]
-
-theorem zmod2_cases : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by
-  decide
 
 namespace ECBase
 

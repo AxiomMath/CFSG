@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.Witness
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -22,7 +23,7 @@ theorem threeTwoWitness_quotient_center {A : Type} [Group A] [Finite A] (Q : Sub
     · rw [← map_pow, hg3, map_one]
     · intro h
       exact hgc ((QuotientGroup.eq_one_iff g).1 h)
-  · refine mem_normalizer_of_conj_le fun y hy => ?_
+  · refine mem_normalizer_of_forall fun y hy => ?_
     obtain ⟨q, hq, rfl⟩ := Subgroup.mem_map.1 hy
     refine Subgroup.mem_map.2 ⟨g * q * g⁻¹, hg q hq, ?_⟩
     simp [π]

@@ -68,7 +68,7 @@ theorem sup_conj_S (h : B2Setup H M S) {x : G} (hx : x ∈ M) (hxS : x ∉ S) :
   have hnot : ¬ conjSub x S ≤ S := by
     intro hle
     have heq : conjSub x S = S :=
-      Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSub])
+      Subgroup.eq_of_le_of_card_ge hle (by rw [Loc442Q.card_conjSub_eq])
     exact hxS (h.normalizer_S x hx heq)
   have hle2 : S ⊔ conjSub x S ≤ M := sup_le hSM hxM
   have hmul := Subgroup.relIndex_mul_relIndex S (S ⊔ conjSub x S) M le_sup_left hle2
@@ -85,7 +85,7 @@ theorem sup_conj_S (h : B2Setup H M S) {x : G} (hx : x ∈ M) (hxS : x ∉ S) :
 theorem eq_sup_vBeta (h : B2Setup H M S) {x : G} (hx : x ∈ M) (hxS : x ∉ S) :
     M = pCoreOf 2 M ⊔ conjClosure (VZ S M) H ⊔ conjSub x (conjClosure (VZ S M) H) := by
   have hxQa : conjSub x (pCoreOf 2 M) = pCoreOf 2 M :=
-    F7.conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 M hx)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 M hx)
   have h1 : conjSub x S = pCoreOf 2 M ⊔ conjSub x (conjClosure (VZ S M) H) := by
     have := congrArg (conjSub x) h.sup_eq_S.symm
     rw [this, conjSub_sup, hxQa]
@@ -130,7 +130,7 @@ theorem le_or_ge_V (h : B2Setup H M S) {x : G} (hx : x ∈ M) (hxS : x ∉ S) {Y
         have e : g * a * g⁻¹ = ⁅g, a⁆ * a := by rw [commutatorElement_def]; group
         rw [e]
         exact N.mul_mem (hVN hc) (hYN ha)
-      · exact ((F7.conjSub_eq_of_mem_normalizer (hMV (hXM hg))).le).trans hVN
+      · exact ((SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hMV (hXM hg))).le).trans hVN
     exact fun g hg => F7.mem_normalizer_of_conj_le (hconj g hg) (hconj g⁻¹ (X.inv_mem hg))
   have hVbM : conjClosure (VZ S M) H ≤ M :=
     (h.Vb_le_Qb.trans (isSylowTwoOf_pCoreOf_le h.sylow_H)).trans hSM
@@ -140,14 +140,14 @@ theorem le_or_ge_V (h : B2Setup H M S) {x : G} (hx : x ∈ M) (hxS : x ∉ S) {Y
   have hNb := key _ hVbM hb
   have hNl := key _ hVlM hl
   have hNQ : pCoreOf 2 M ≤ Subgroup.normalizer (N : Set G) :=
-    F1.le_normalizer_sup hYn (hQM.trans hMV)
+    A1a.le_normalizer_sup hYn (hQM.trans hMV)
   have hMN : M ≤ Subgroup.normalizer (N : Set G) :=
     (h.eq_sup_vBeta hx hxS).le.trans (sup_le (sup_le hNQ hNb) hNl)
   have hKn : M ≤ Subgroup.normalizer ((⁅pCoreOf 2 M, N⁆ : Subgroup G) : Set G) := by
     intro g hg
-    apply CosetGeom.mem_normalizer_of_conjSub_eq
-    rw [← conjSub_commutator, F7.conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 M hg),
-      F7.conjSub_eq_of_mem_normalizer (hMN hg)]
+    apply SBc13.mem_normalizer_of_conjSub_eq_self
+    rw [← conjSub_commutator, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 M hg),
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hMN hg)]
   have hKY : ⁅pCoreOf 2 M, N⁆ ≤ Y := by
     rw [Subgroup.commutator_le]
     intro q hq n hn

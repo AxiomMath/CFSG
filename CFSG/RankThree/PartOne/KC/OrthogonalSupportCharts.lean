@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalAnchoredGeneration
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentComp
 public import CFSG.Permutation.ProperSupportMaps
 import CFSG.RankThree.PartOne.KC.OrthogonalNonsingStab
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -222,7 +223,7 @@ theorem supportedDerived_apply_perp_of_mem_two_supports
       exact hAB a ha b hb
     simp [hWA w hw a ha, hba]
   obtain ⟨a, ha, t, ht, rfl⟩ :=
-    suppExists_add_of_isCompl (isCompl_suppPerp hAon) x
+    exists_add_eq_of_isCompl (isCompl_suppPerp hAon) x
   have hwt : ∀ w ∈ W, polar Q w t = 0 := by
     intro w hw
     have h := mem_suppPerp.mp hx w hw

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MG41PE7
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -39,8 +42,8 @@ theorem eq_one_of_three_lifts [Finite k] (hS : SectionSplit G₀) (hone : Refl.O
       (IPL.add_smul_not_mem hc0 hρ₀P hy hyr hys a' hm)
     rw [hQadd _ _ h1 h2, hQsmul _ _ hρρ, hQsmul _ _ hyρ] at this
     simpa [map_smul, hρy] using this
-  obtain ⟨t, ht⟩ := Refl.exists_sq_eq (Q ρ₀)
-  obtain ⟨σ, hσ⟩ := Refl.exists_sq_eq (Q y)
+  obtain ⟨t, ht⟩ := exists_sq_K (Q ρ₀)
+  obtain ⟨σ, hσ⟩ := exists_sq_K (Q y)
   have hlin : ∀ a' m : k, m ≠ 0 → a' • ρ₀ + m • y ∈ Refl.normC G₀ → a' * t + m * σ = 1 := by
     intro a' m hm hz
     apply eq_one_of_sq_eq_one

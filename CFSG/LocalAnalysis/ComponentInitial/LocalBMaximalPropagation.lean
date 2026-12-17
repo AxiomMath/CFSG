@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AssemblyBLocalB
 public import CFSG.LocalAnalysis.ComponentInitial.KProperSubgroup
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalMaximalComponent
 public import CFSG.LocalAnalysis.ComponentInitial.BlockOvergroupDichotomy
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -18,18 +20,10 @@ section TwoComponents
 
 variable {X : Type*} [Group X] [Finite X]
 
-theorem isSolvable_pPrimeCore_two : Group.IsSolvable (CFSG.pPrimeCore 2 X) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.coprime_two_left.1 CFSG.pPrimeCore_coprime_card)
-
-theorem isPComponent_two_of_isComponent {K : Subgroup X} (hK : CFSG.IsComponent K) :
-    CFSG.IsPComponent 2 K :=
-  (solvable_prime_core_ordinary_components 2 Nat.prime_two isSolvable_pPrimeCore_two).1 K hK
-
 theorem pLayer_two_eq_top_of_isQuasisimple (hX : CFSG.IsQuasisimple X) : CFSG.pLayer X 2 = ⊤ := by
   have htop : CFSG.IsComponent (⊤ : Subgroup X) :=
     ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hX, Subgroup.IsSubnormal.top⟩
-  exact eq_top_iff.2 (le_sSup (isPComponent_two_of_isComponent htop))
+  exact eq_top_iff.2 (le_sSup (GH74.E2.isPComponent_two_of_component htop))
 
 end TwoComponents
 
@@ -39,7 +33,7 @@ theorem isTwoPComponent_of_isComponentOf [Finite G] {Q C : Subgroup G}
     (hQ : CFSG.Assembly.IsComponentOf Q C) :
     CFSG.Assembly.ComponentType.IsTwoPComponent (Q.subgroupOf C) :=
   (isTwoPComponent_iff_isPComponent _).2
-    (isPComponent_two_of_isComponent ((isComponentOf_iff_isComponent_subgroupOf hQ.1).1 hQ))
+    (GH74.E2.isPComponent_two_of_component ((isComponentOf_iff_isComponent_subgroupOf hQ.1).1 hQ))
 
 theorem gsFixedLayer_eq_of_le_centralizer [Finite G] {J : Subgroup G} {t : G}
     (hJ : CFSG.Assembly.IsQuasisimple J) (hJt : J ≤ centralizer ({t} : Set G)) :
@@ -76,7 +70,7 @@ theorem pLayer_map_eq_of_commutator_eq [Finite G] {C J : Subgroup G} (hJC : J �
         ((AssemblyBPredicates.isQuasisimple_iff_native J).1 hJ), hnormal.isSubnormal⟩
     calc J = (J.subgroupOf C).map C.subtype := (Subgroup.map_subgroupOf_eq_of_le hJC).symm
       _ ≤ (CFSG.pLayer C 2).map C.subtype :=
-        Subgroup.map_mono (le_sSup (isPComponent_two_of_isComponent hcomp))
+        Subgroup.map_mono (le_sSup (GH74.E2.isPComponent_two_of_component hcomp))
 
 theorem exists_component_centralizer_of_pumpUp {C : CFSG.Assembly.GroupProp}
     (hC : ∀ {X Y : Type} [Group X] [Group Y], X ≃* Y → C Y → C X)
@@ -99,8 +93,8 @@ theorem exists_component_centralizer_of_pumpUp {C : CFSG.Assembly.GroupProp}
     fun Q hQ => AssemblyBLocalB.ordinary_at_involution hB b hb Q hQ
   have hJ' : CFSG.Assembly.IsComponentOf (J.subgroupOf H) (centralizer ({a'} : Set H)) := by
     have h1 : CFSG.Assembly.IsComponentOf J (H ⊓ centralizer ({a} : Set G)) :=
-      isComponentOf_of_le hJ (le_inf hJb hJ.1) inf_le_right
-    rw [← map_subtype_centralizer_singleton H a', ← Subgroup.map_subgroupOf_eq_of_le hJb] at h1
+      Assembly.IsComponentOf.of_le_of_le hJ (le_inf hJb hJ.1) inf_le_right
+    rw [← map_subtype_centralizer H a', ← Subgroup.map_subgroupOf_eq_of_le hJb] at h1
     exact (isComponentOf_map_iff H.subtype_injective).1 h1
   obtain ⟨-, L', hL', hcase⟩ := hpump H hKH hloc a' ha' (J.subgroupOf H) hJ'
   have hLmap : CFSG.Assembly.IsComponentOf (L'.map H.subtype) H := by
@@ -256,7 +250,7 @@ theorem local_B_maximal_component_commuting_involution_propagation {C : CFSG.Ass
         (center Q).index ≤ (center J).index := by
     intro t ht Q hQ
     have hQp : CFSG.IsPComponent 2 (Q.subgroupOf (centralizer ({t} : Set G))) :=
-      isPComponent_two_of_isComponent ((isComponentOf_iff_isComponent_subgroupOf hQ.1).1 hQ)
+      GH74.E2.isPComponent_two_of_component ((isComponentOf_iff_isComponent_subgroupOf hQ.1).1 hQ)
     have h1 := hbound t ht Q hQ.1 hQp
     rwa [(UnbalancingLocal.pComponent_vertex hB ht hQ.1 hQp).2.2, hZJ] at h1
   exact ⟨a, ha, J, hJp', hJ, hJmax, hmax, fun b hb hab hJb =>

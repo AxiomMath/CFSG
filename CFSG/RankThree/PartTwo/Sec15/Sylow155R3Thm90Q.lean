@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R3Thm90Aux
 public import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
 public import CFSG.RankThree.PartTwo.KFacts.AutKindsCentral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -28,13 +29,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.LocalRank
 
 theorem mem_fixedSubgroup {X : Type*} [Group X] {σ : MulAut X} {x : X} :
     x ∈ fixedSubgroup σ ↔ σ x = x := Iff.rfl
-
-theorem exists_lift_of_surjective {G₁ G₂ G₃ : Type*} [Group G₁] [Group G₂] [Group G₃]
-    (f : G₁ →* G₂) (hf : Function.Surjective f) (g : G₁ →* G₃) (hg : f.ker ≤ g.ker) :
-    ∃ h : G₂ →* G₃, ∀ x, h (f x) = g x :=
-  ⟨f.liftOfSurjective hf ⟨g, hg⟩, fun x =>
-    f.liftOfRightInverse_comp_apply (Function.surjInv hf) (Function.rightInverse_surjInv hf)
-      ⟨g, hg⟩ x⟩
 
 theorem false_of_perfect_fixed {J : Type} [Group J] (hJ : J2Facts J) (hK9 : K9For J)
     {X : Type} [Group X] [Finite X] (hX : CFSG.IsQuasisimple X)
@@ -102,7 +96,7 @@ theorem false_of_perfect_fixed {J : Type} [Group J] (hJ : J2Facts J) (hK9 : K9Fo
       exact Subtype.ext (Subgroup.mem_center_iff.mp hpZ q)
     rw [hJ.center] at hcen
     exact hcen
-  obtain ⟨ψb, hψb⟩ := exists_lift_of_surjective _ (MonoidHom.subgroupMap_surjective _ P) ψ hker
+  obtain ⟨ψb, hψb⟩ := exists_factor _ (MonoidHom.subgroupMap_surjective _ P) ψ hker
   have hψbs : Function.Surjective ψb := by
     intro j
     obtain ⟨p, rfl⟩ := hψ j

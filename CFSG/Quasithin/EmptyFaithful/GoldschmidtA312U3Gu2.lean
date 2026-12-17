@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312U3Dick
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma41aU3
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -46,7 +48,7 @@ theorem card_inf_center_dvd (hF : Nat.card F = p ^ 2) {H : Subgroup (GL (Fin 2) 
   have hDle : D ≤ rootsOfUnity (p + 1) F := fun c hc =>
     (mem_rootsOfUnity _ _).mpr (scalar_pow_eq_one hF (hH hc))
   have hq : Nat.card (rootsOfUnity (p + 1) F) = p + 1 := by
-    rw [CFSG.Timmesfeld.ClassicalOrders.card_rootsOfUnity_eq_gcd, hF]
+    rw [natCard_rootsOfUnity_eq_gcd, hF]
     refine Nat.gcd_eq_right ?_
     refine ⟨p - 1, ?_⟩
     have hp1 : 1 ≤ p := Fact.out (p := p.Prime) |>.one_lt.le
@@ -59,7 +61,7 @@ theorem eight_dvd_of_dvd_mul {k r n : ℕ} (hk : k ∣ n) (hn : n ≠ 0) (hk0 : 
     (hdiv : 2 ^ (3 + n.factorization 2) ∣ k * r) : 8 ∣ r := by
   have h2 : 3 + n.factorization 2 ≤ (k * r).factorization 2 :=
     (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two (mul_ne_zero hk0 hr)).mp hdiv
-  rw [Nat.factorization_mul hk0 hr, Finsupp.add_apply] at h2
+  rw [Nat.factorization_mul hk0 hr, add_apply] at h2
   have h3 : k.factorization 2 ≤ n.factorization 2 :=
     (Nat.factorization_le_iff_dvd hk0 hn).mpr hk 2
   have h4 : 3 ≤ r.factorization 2 := by omega
@@ -115,7 +117,7 @@ theorem gu2_core (hp2 : p ≠ 2) (hF : Nat.card F = p ^ 2)
       rw [map_mul, map_inv] at h1
       exact inv_mul_eq_one.mp h1
     have hcard : Nat.card (↥Q ⧸ Subgroup.center ↥Q) = 60 := by
-      rw [Nat.card_congr φ.toEquiv, card_alt_five_fin]
+      rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_fin_five]
     have hQ60 : Nat.card (Q.map π) ∣ 60 := by
       let ψ : ↥Q →* Matrix.ProjGenLinGroup (Fin 2) F := π.comp Q.subtype
       have hψ1 : ∀ z ∈ Subgroup.center ↥Q, ψ z = 1 := by

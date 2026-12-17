@@ -35,24 +35,24 @@ theorem enumFacts_of {E : Enum} {n : ℕ} (h : enumOK E n = true) : EnumFacts E 
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩, h14⟩ := h
   refine ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro m hm
-    have := (allIn_eq_true.1 h10) m (Nat.zero_le _) hm
+    have := (KS.PK.mth_allIn_iff.1 h10) m (Nat.zero_le _) hm
     simpa using this
   · intro k hk
-    have := (allIn_eq_true.1 h11) k (Nat.zero_le _) hk
+    have := (KS.PK.mth_allIn_iff.1 h11) k (Nat.zero_le _) hk
     simp only [Bool.and_eq_true, decide_eq_true_eq] at this
     exact this.1
   · intro k hk
-    have := (allIn_eq_true.1 h11) k (Nat.zero_le _) hk
+    have := (KS.PK.mth_allIn_iff.1 h11) k (Nat.zero_le _) hk
     simp only [Bool.and_eq_true, decide_eq_true_eq] at this
     exact this.2
   · intro k hk
-    have := (allIn_eq_true.1 h12) k (Nat.zero_le _) hk
+    have := (KS.PK.mth_allIn_iff.1 h12) k (Nat.zero_le _) hk
     simpa using this
   · intro k hk
-    have := (allIn_eq_true.1 h13) k (Nat.zero_le _) hk
+    have := (KS.PK.mth_allIn_iff.1 h13) k (Nat.zero_le _) hk
     simpa using this
   · intro m hm1 hm k hk1 hk2
-    have := (allIn_eq_true.1 ((allIn_eq_true.1 h14) m hm1 hm)) k hk1 hk2
+    have := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 h14) m hm1 hm)) k hk1 hk2
     simp only [Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq] at this
     obtain ⟨⟨h1, h2⟩, h3⟩ := this
     exact ⟨h1, h2, h3⟩

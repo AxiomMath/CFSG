@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.OmegaPlusRes
 public import CFSG.CGT.PushingUpLit.CGT6.OmegaPlusFix
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -90,7 +91,7 @@ theorem adm4_bar (hV : ∀ v : V, v ^ 2 = 1) {G T Y D B : Subgroup (MulAut V)} {
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hs
     exact ((Commute.zpow_left (show Commute t d from (hDt d hd).symm) k).eq)
   have hfix : fixV Y ≤ fixV (Subgroup.zpowers b) := fun v hv =>
-    Quasithin.mem_fixV_zpowers_iff.mpr (hv b hbY)
+    Quasithin.mem_fixV_zpowers_iff_apply.mpr (hv b hbY)
   refine
     { hTG := (barW_mono h (Subgroup.zpowers_le.mpr htX)).trans (barW_self h).le
       hT1 := ?_
@@ -138,7 +139,7 @@ theorem adm4_bar (hV : ∀ v : V, v ^ 2 = 1) {G T Y D B : Subgroup (MulAut V)} {
     have hYK : Y ≤ G ⊓ Subgroup.centralizer ({t} : Set (MulAut V)) := fun y hy =>
       ⟨hP.yg hy, Subgroup.mem_centralizer_singleton_iff.mpr (htY y hy)⟩
     have hDsub : (D.subgroupOf (G ⊓ Subgroup.centralizer ({t} : Set (MulAut V)))).IsSubnormal :=
-      CFSG.GroupTheory.isSubnormal_subgroupOf_trans hDY hYK hP.dnormal.isSubnormal
+      fj_isSubnormal_subgroupOf_trans hDY hYK hP.dnormal.isSubnormal
         (cfg.cent t ⟨htG, htC⟩ ht1 ht2)
     set C₀ := X ⊓ Subgroup.centralizer ({t} : Set (MulAut V)) with hC₀
     have hC₀le : C₀ ≤ G ⊓ Subgroup.centralizer ({t} : Set (MulAut V)) :=

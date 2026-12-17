@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5HallSDFix
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5HallSD
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5HallWeak
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -11,15 +12,6 @@ namespace CFSG.ComponentClassification.Foote5.Asc25
 open CFSG Subgroup CFSG.ComponentClassification.Foote5.HallGen
 
 variable {G : Type} [Group G] [Finite G] {D : Subgroup G} {c : G}
-
-omit [Finite G] in
-theorem eq_one_of_odd_of_pow {a : G} {r k : ℕ} (hr : Odd r) (ha : a ^ r = 1)
-    (hk : a ^ (2 ^ k) = 1) : a = 1 := by
-  have h1 := orderOf_dvd_of_pow_eq_one ha
-  have h2 := orderOf_dvd_of_pow_eq_one hk
-  have hcop : Nat.Coprime r (2 ^ k) := Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hr)
-  have h3 : orderOf a = 1 := Nat.eq_one_of_dvd_coprimes hcop h1 h2
-  exact orderOf_eq_one_iff.mp h3
 
 theorem commute_c_of_odd {m : ℕ} (hm : orderOf c = 2 ^ m) {y : G} (hodd : Odd (orderOf y))
     (hyN : y ∈ normalizer (zpowers c : Set G)) : y * c = c * y := by
@@ -95,7 +87,7 @@ theorem commute_of_odd_of_mem_normalizer {m : ℕ} (hm : orderOf c = 2 ^ m) (hcD
   have hcl2 : (c ^ l) ^ (2 ^ m) = 1 := by
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hm, pow_orderOf_eq_one,
       one_zpow]
-  have hcl1 := eq_one_of_odd_of_pow hodd hcl hcl2
+  have hcl1 := eq_one_of_odd_pow_of_two_pow hodd hcl hcl2
   calc y * d = y * d * y⁻¹ * y := by group
     _ = d * y := by rw [hyd, hcl1, one_mul]
 
@@ -150,7 +142,7 @@ theorem commute_of_odd_sup {m : ℕ} (hm : orderOf c = 2 ^ m) (hcD : c ∈ D)
     have h1 := pow_card_eq_one' (G := D) (x := ⟨d₀, hd₀⟩)
     rw [hcard, hm, ← pow_succ'] at h1
     exact congrArg Subtype.val h1
-  have h1 := eq_one_of_odd_of_pow hodd hd₀r hd₀k
+  have h1 := eq_one_of_odd_pow_of_two_pow hodd hd₀r hd₀k
   rw [h1, mul_one] at hys
   calc y * s = y * s * y⁻¹ * y := by group
     _ = s * y := by rw [hys]

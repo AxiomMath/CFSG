@@ -4,6 +4,8 @@ public import Mathlib.GroupTheory.PGroup
 public import Mathlib.Data.Fintype.Lattice
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.SetLike.Fintype
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -46,8 +48,8 @@ theorem sup_mem_oTwoSet {X P Q : Subgroup G} (hP : P ≤ X ∧ X ≤ normalizer 
   · have hle : ∀ y : G, y ∈ X → P ⊔ Q ≤ (P ⊔ Q).comap (MulAut.conj y).toMonoidHom := by
       intro y hy
       refine sup_le (fun g hg => ?_) (fun g hg => ?_)
-      · exact mem_sup_left ((mem_normalizer_iff.mp (hP.2.1 hy) g).mp hg)
-      · exact mem_sup_right ((mem_normalizer_iff.mp (hQ.2.1 hy) g).mp hg)
+      · exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp (hP.2.1 hy) g).mp hg)
+      · exact Subgroup.mem_sup_right ((mem_normalizer_iff.mp (hQ.2.1 hy) g).mp hg)
     rw [mem_normalizer_iff]
     intro g
     refine ⟨fun hg => hle x hx hg, fun hg => ?_⟩
@@ -73,16 +75,6 @@ theorem isPGroup_oTwo [Finite G] (X : Subgroup G) : IsPGroup 2 (oTwo X) := by
   have : oTwo X = P₀ := le_antisymm (sSup_le hle) (le_sSup hP₀)
   rw [this]
   exact hP₀.2.2
-
-theorem crossed_mul {t x y : G} (ht : t * t = 1)
-    (hy : (x⁻¹ * t * x * t) * y = y * (x⁻¹ * t * x * t)) :
-    (x * y)⁻¹ * t * (x * y) * t = (x⁻¹ * t * x * t) * (y⁻¹ * t * y * t) := by
-  have h1 : y⁻¹ * (x⁻¹ * t * x * t) * y = x⁻¹ * t * x * t := by
-    rw [mul_assoc, hy]; group
-  calc (x * y)⁻¹ * t * (x * y) * t = y⁻¹ * x⁻¹ * t * x * (t * t) * y * t := by
-        rw [ht]; group
-    _ = y⁻¹ * (x⁻¹ * t * x * t) * y * (y⁻¹ * t * y * t) := by group
-    _ = (x⁻¹ * t * x * t) * (y⁻¹ * t * y * t) := by rw [h1]
 
 theorem crossed_inv {t x : G} (ht : t * t = 1)
     (hx : (x⁻¹ * t * x * t) * x = x * (x⁻¹ * t * x * t)) :
@@ -127,37 +119,6 @@ theorem crossed_eq_one_iff {t x : G} (ht : t * t = 1) :
     calc x⁻¹ * t * x * t = x⁻¹ * (t * x) * t := by group
       _ = 1 := by rw [← h1]; group; rw [ht]
 
-theorem exists_conj_fixed [Finite G] {T : Set G} {e : G} (he : e ^ 3 = 1)
-    (hT : ∀ x ∈ T, e * x * e⁻¹ ∈ T) (h3 : ¬ 3 ∣ T.ncard) : ∃ x ∈ T, e * x * e⁻¹ = x := by
-  classical
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Fintype T := Fintype.ofFinite T
-  let f : Function.End T := fun x => ⟨e * x * e⁻¹, hT x x.2⟩
-  have he3 : e * e * e = 1 := by rw [← he, pow_three, mul_assoc]
-  have hf3 : f ^ 3 ^ 1 = 1 := by
-    funext x
-    apply Subtype.ext
-    change e * (e * (e * (x : G) * e⁻¹) * e⁻¹) * e⁻¹ = x
-    calc e * (e * (e * (x : G) * e⁻¹) * e⁻¹) * e⁻¹ = (e * e * e) * x * (e * e * e)⁻¹ := by
-          group
-      _ = x := by rw [he3]; group
-  have hmod := Equiv.Perm.card_fixedPoints_modEq (α := T) hf3
-  have hcard : Fintype.card T = T.ncard := by
-    rw [Set.ncard_eq_toFinset_card', Set.toFinset_card]
-  rw [hcard] at hmod
-  have hpos : 0 < Fintype.card (Function.fixedPoints f) := by
-    rcases Nat.eq_zero_or_pos (Fintype.card (Function.fixedPoints f)) with h0 | h0
-    · rw [h0] at hmod
-      exact absurd (Nat.modEq_zero_iff_dvd.mp hmod) h3
-    · exact h0
-  obtain ⟨⟨x, hx⟩⟩ := Fintype.card_pos_iff.mp hpos
-  exact ⟨x, x.2, congrArg Subtype.val hx⟩
-
-theorem card_eq_card_ker_mul_card_range {X Y : Type*} [Group X] [Group Y] (f : X →* Y) :
-    Nat.card X = Nat.card f.ker * Nat.card f.range := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv, mul_comm]
-
 @[expose] def crossedHom {t : G} (ht : t * t = 1) (B Y : Subgroup G)
     (hYB : Y ≤ centralizer (B : Set G)) (hY : ∀ y ∈ Y, y⁻¹ * t * y * t ∈ B) : Y →* B where
   toFun y := ⟨(y : G)⁻¹ * t * y * t, hY y y.2⟩
@@ -190,7 +151,7 @@ theorem card_eq_of_crossed {t : G} (ht : t * t = 1) {B Y : Subgroup G}
     (hYB : Y ≤ centralizer (B : Set G)) (hY : ∀ y ∈ Y, y⁻¹ * t * y * t ∈ B) :
     Nat.card Y = Nat.card (Y ⊓ centralizer ({t} : Set G) : Subgroup G) *
       Nat.card (crossedHom ht B Y hYB hY).range := by
-  rw [card_eq_card_ker_mul_card_range (crossedHom ht B Y hYB hY)]
+  rw [orth_card_eq_ker_mul_range (crossedHom ht B Y hYB hY)]
   congr 1
   have hker : (crossedHom ht B Y hYB hY).ker =
       (Y ⊓ centralizer ({t} : Set G)).subgroupOf Y := by
@@ -265,10 +226,10 @@ theorem mem_sup_zpowers_iff {B : Subgroup G} {t : G} (ht : t * t = 1)
   · intro hx
     exact hle hx
   · rintro (hx | hx)
-    · exact mem_sup_left hx
+    · exact Subgroup.mem_sup_left hx
     · have : x = (x * t) * t := by rw [mul_assoc, ht, mul_one]
       rw [this]
-      exact mul_mem (mem_sup_left hx) (mem_sup_right (mem_zpowers t))
+      exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem card_sup_zpowers {B : Subgroup G} {t : G} (ht : t * t = 1)
     (hB : ∀ b ∈ B, b * t = t * b) (htB : t ∉ B) :
@@ -276,7 +237,7 @@ theorem card_sup_zpowers {B : Subgroup G} {t : G} (ht : t * t = 1)
   have hBle : B ≤ B ⊔ zpowers t := le_sup_left
   have hidx : (B.subgroupOf (B ⊔ zpowers t)).index = 2 := by
     rw [Subgroup.index_eq_two_iff]
-    refine ⟨⟨t, mem_sup_right (mem_zpowers t)⟩, fun b => ?_⟩
+    refine ⟨⟨t, Subgroup.mem_sup_right (mem_zpowers t)⟩, fun b => ?_⟩
     rw [mem_subgroupOf, mem_subgroupOf]
     change Xor ((b : G) * t ∈ B) ((b : G) ∈ B)
     rcases (mem_sup_zpowers_iff ht hB).mp b.2 with h1 | h1
@@ -291,23 +252,5 @@ theorem card_sup_zpowers {B : Subgroup G} {t : G} (ht : t * t = 1)
   have := (B.subgroupOf (B ⊔ zpowers t)).card_mul_index
   rw [hidx, Nat.card_congr (subgroupOfEquivOfLe hBle).toEquiv] at this
   rw [← this, mul_comm]
-
-theorem mem_normalizer_of_conj_mem [Finite G] {B : Subgroup G} {x : G}
-    (h : ∀ b ∈ B, x * b * x⁻¹ ∈ B) : x ∈ normalizer (B : Set G) := by
-  have hle : B.map (MulAut.conj x).toMonoidHom ≤ B := by
-    rintro _ ⟨b, hb, rfl⟩
-    exact h b hb
-  have heq : B.map (MulAut.conj x).toMonoidHom = B :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (Subgroup.card_map_of_injective (MulEquiv.injective _)).ge
-  rw [mem_normalizer_iff]
-  intro g
-  refine ⟨h g, fun hg => ?_⟩
-  rw [← heq] at hg
-  obtain ⟨y, hy, hyg⟩ := hg
-  have : y = g := by
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyg
-    exact mul_left_cancel (mul_right_cancel hyg)
-  rwa [← this]
 
 end CFSG.EvenSmallLie.UnitarySix.YamadaD

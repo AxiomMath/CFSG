@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3312B
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3312D
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -124,7 +125,7 @@ theorem j1_case (h14 : Stmt3_3_14) (h37 : A37ForSQTK) (h128 : Lemma128One)
     apply htype.isPSL_two_two_two_of_card
     rcases htype.card with ⟨n, hn, hcn⟩ | hcn | hcn
     · rw [hcn] at hdvd ⊢
-      have h4 := Type3312R.three_le_pow hn
+      have h4 := four_le_two_pow hn
       have hle := Nat.le_of_dvd (by norm_num) hdvd
       have hn2 : n = 2 := by
         by_contra hne

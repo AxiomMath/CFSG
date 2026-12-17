@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem338MF
 public import CFSG.Quasithin.Background.B4L3Syl
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Adapters.StatedSLPerfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -17,10 +20,6 @@ variable {V : Type} [CommGroup V]
 theorem card_conjSub (y : MulAut V) (K : Subgroup (MulAut V)) :
     Nat.card ↥(conjSub y K) = Nat.card ↥K :=
   Subgroup.card_map_of_injective (MulAut.conj y).injective
-
-theorem card_map_aut (y : MulAut V) (U : Subgroup V) :
-    Nat.card ↥(U.map y.toMonoidHom) = Nat.card ↥U :=
-  Subgroup.card_map_of_injective y.injective
 
 theorem sl2_card_ne {q n : ℕ} (hq : q = 2 ^ n) (h4 : 4 ≤ q) : q * (q ^ 2 - 1) ≠ 168 := by
   intro h
@@ -59,7 +58,7 @@ theorem case5_core (h5 : B56Case5 J) :
     Or.inr (Or.inr ⟨1, ZMod 2, inferInstance, inferInstance, le_rfl, odd_one, hF2, ⟨e₁⟩⟩)
   have hP₁ : Group.IsPerfect ↥G₁ := isPerfect_of_equiv isPerfect_statedSL_three e₁.symm
   have hcK : Nat.card ↥(commV K₁) = Nat.card ↥(commV K₂) := by
-    rw [← hs₁₂, commV_conjSub, card_map_aut]
+    rw [← hs₁₂, commV_conjSub, s168e3_cyc_card_map]
   have hKK : Nat.card ↥K₁ = Nat.card ↥K₂ := by rw [← hs₁₂, card_conjSub]
   set Z := fixV (K₁ ⊔ K₂) with hZ
   have hsZ : Z.map s.toMonoidHom = Z := by
@@ -134,7 +133,7 @@ theorem case5_core (h5 : B56Case5 J) :
       rw [hxZ g (hG₂K hg), mul_inv_cancel]
       exact Subgroup.one_mem _
     have hZinv : ∀ g : ↥G₂, ∀ z ∈ Z, (g : MulAut V) z ∈ Z := fun g z hz =>
-      apply_mem_fixV (hJK (hG₂J g.2)) hz
+      RonanF918.apply_mem_fixV_of_mem_normalizer (hJK (hG₂J g.2)) hz
     have hR₂ := realizesVia_sup hπ hcZ hZinv
     have hsG : conjSub s G₂ = G₁ := by
       rcases hKG with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
@@ -156,12 +155,12 @@ theorem case5_core (h5 : B56Case5 J) :
       intro A B hAB hAB' hAZ
       have hBA : B ≤ Subgroup.normalizer (A : Set (MulAut V)) := by
         rcases hAB with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-        · exact le_normalizer_of_commute hc
-        · exact le_normalizer_of_commute fun a ha b hb => (hc b hb a ha).symm
+        · exact LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hc
+        · exact LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun a ha b hb => (hc b hb a ha).symm
       have hAB'' : A ≤ Subgroup.normalizer (B : Set (MulAut V)) := by
         rcases hAB with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-        · exact le_normalizer_of_commute fun a ha b hb => (hc b hb a ha).symm
-        · exact le_normalizer_of_commute hc
+        · exact LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun a ha b hb => (hc b hb a ha).symm
+        · exact LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hc
       have hsupAB : A ⊔ B = K₁ ⊔ K₂ := by
         rcases hAB with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
         · rfl
@@ -172,7 +171,7 @@ theorem case5_core (h5 : B56Case5 J) :
       have hBa : ∀ g ∈ B, g a = a := by
         intro g hg
         have h1 : g a * a⁻¹ ∈ commV A ⊓ commV B :=
-          ⟨(commV A).mul_mem (apply_mem_commV (hBA hg) ha) ((commV A).inv_mem ha),
+          ⟨(commV A).mul_mem (LRed4.commV_invariant_of_normalizer (hBA hg) ha) ((commV A).inv_mem ha),
             gen_mem_commV hg a⟩
         rw [hAB', Subgroup.mem_bot, mul_inv_eq_one] at h1
         exact h1
@@ -180,7 +179,7 @@ theorem case5_core (h5 : B56Case5 J) :
         intro g hg
         have h1 : g b * b⁻¹ ∈ commV A ⊓ commV B :=
           ⟨gen_mem_commV hg b,
-            (commV B).mul_mem (apply_mem_commV (hAB'' hg) hb) ((commV B).inv_mem hb)⟩
+            (commV B).mul_mem (LRed4.commV_invariant_of_normalizer (hAB'' hg) hb) ((commV B).inv_mem hb)⟩
         rw [hAB', Subgroup.mem_bot, mul_inv_eq_one] at h1
         exact h1
       have hab : a * b⁻¹ = z' * z⁻¹ := by
@@ -197,7 +196,7 @@ theorem case5_core (h5 : B56Case5 J) :
           exact mul_right_cancel h1
         have hB' : a ∈ fixV B := fun g hg => hBa g hg
         rw [hZ, ← hsupAB]
-        exact mem_fixV_sup hA' hB'
+        exact LocalAnalysis.UniquenessCase.PartTwo.s16h_uelem_mem_fixV_sup hA' hB'
       have ha1 : a = 1 := by
         have : a ∈ commV A ⊓ Z := ⟨ha, haZ⟩
         rwa [hAZ, Subgroup.mem_bot] at this
@@ -214,7 +213,7 @@ theorem case5_core (h5 : B56Case5 J) :
     obtain ⟨e₂⟩ : Nonempty (↥G₂ ≃* ↥(StatedSL 2 F)) :=
       ⟨(MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).symm⟩
     have hf₂ : B56FactorList ↥G₂ :=
-      Or.inl ⟨n, F, inferInstance, inferInstance, Hyp331.one_le_of_card hF, hF, ⟨e₂⟩⟩
+      Or.inl ⟨n, F, inferInstance, inferInstance, one_le_of_card_field hF, hF, ⟨e₂⟩⟩
     have hcard₂ : Nat.card ↥G₂ = Nat.card F * (Nat.card F ^ 2 - 1) := by
       rw [Nat.card_congr e₂.toEquiv, ← Nat.card_congr (specialLinearGroupEquivStatedSL 2 F).toEquiv,
         CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two]
@@ -239,10 +238,10 @@ theorem case5_core (h5 : B56Case5 J) :
         Nat.card ↥K = Nat.card F * (Nat.card F ^ 2 - 1) := by
       intro K hq hK
       rcases hF4 with h4 | h2
-      · rw [eq_of_isPerfect hK.1 hK.2 (isPerfect_of_surjective (isPerfect_statedSL_two h4) π hπ.1),
+      · rw [eq_of_isPerfect hK.1 hK.2 (isPerfect_of_surjective (Open.StatedAPI.isPerfect_statedSL_two_of_four_le_card h4) π hπ.1),
           hcard₂]
       · exfalso
-        apply not_isSolvable_of_isQuasisimple hq
+        apply C116Three.case3_not_solvable hq
         have : Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) (ZMod 2)) :=
           isSolvable_sl_two_zmodTwo
         have : Group.IsSolvable ↥(StatedSL 2 F) :=

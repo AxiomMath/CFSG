@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.Q1327T.GlueConf
 public import CFSG.RankThree.PartOne.K133.KleinSL2
 public import CFSG.RankThree.PartOne.K133C.UnitaryLeaves
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -219,7 +221,7 @@ theorem exists_datum (hp : p.Prime) (hp5 : 5 ≤ p) (H : Hyp G p A c L E f r R s
       group
     · refine mem_pElementSubgroup_of_pow_eq_one hp (inv_mem hgM) ?_
       rw [inv_pow, hgp, inv_one]
-  exact ⟨A₀, T, hA₀E, isElementaryAbelian_of_le' h.E_elem hA₀E, hcardA₀, hTp, hT1, hT2, hA₀N,
+  exact ⟨A₀, T, hA₀E, AlphaTheory.isElementaryAbelian_of_le_alpha h.E_elem hA₀E, hcardA₀, hTp, hT1, hT2, hA₀N,
     hcomm⟩
 
 end Main

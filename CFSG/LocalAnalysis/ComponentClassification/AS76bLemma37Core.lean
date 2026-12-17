@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma37Basic
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma21
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma22
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 
 public section
 
@@ -53,11 +56,6 @@ section Transfer
 
 variable {G : Type*} [Group G]
 
-theorem inf_subgroupOf_eq (H K X : Subgroup G) :
-    (H ⊓ K).subgroupOf X = H.subgroupOf X ⊓ K.subgroupOf X := by
-  ext x
-  simp [mem_subgroupOf]
-
 theorem conj_le_of_mem {L X : Subgroup G} (hLX : L ≤ X) {c : G} (hc : c ∈ X) :
     conj L c ≤ X := by
   intro y hy
@@ -84,7 +82,7 @@ theorem lemma22_core_in {X K R L : Subgroup G} (hKX : K ≤ X) (hLX : L ≤ X)
     exact hNL ⟨hx, x.2⟩
   have hS : IsSylowOf 2 (R.subgroupOf X)
       (centralizer ((L.subgroupOf X : Subgroup X) : Set X)) := by
-    rw [centralizer_subgroupOf hLX, ← inf_subgroupOf_left (centralizer (L : Set G)) X]
+    rw [StandardSubgroupAPI.centralizer_subgroupOf hLX, ← inf_subgroupOf_left (centralizer (L : Set G)) X]
     exact (isSylowOf_subgroupOf_iff hRX inf_le_left).mpr hRL
   rcases lemma22_core (isSolvable_subgroupOf hKX hKs) (tightlyEmbedded_subgroupOf hKX hK)
       ((isSylowOf_subgroupOf_iff hRX hKX).mpr hR) ((isQuasisimple_subgroupOf_iff hLX).mpr hL)
@@ -92,9 +90,9 @@ theorem lemma22_core_in {X K R L : Subgroup G} (hKX : K ≤ X) (hLX : L ≤ X)
   · exact Or.inl h
   · right
     have hcX : conj L (g : G) ≤ X := conj_le_of_mem hLX g.2
-    rw [conj_subgroupOf, centralizer_subgroupOf hLX] at hg1
-    rw [conj_subgroupOf, centralizer_subgroupOf hLX, ← subgroupOf_normalizer_eq hcX] at hg2
-    rw [conj_subgroupOf, ← inf_subgroupOf_eq,
+    rw [conj_subgroupOf, StandardSubgroupAPI.centralizer_subgroupOf hLX] at hg1
+    rw [conj_subgroupOf, StandardSubgroupAPI.centralizer_subgroupOf hLX, ← subgroupOf_normalizer_eq hcX] at hg2
+    rw [conj_subgroupOf, ← inf_subgroupOf,
       isSylowOf_subgroupOf_iff (inf_le_right.trans hcX) hcX] at hg3
     refine ⟨g, g.2, fun y hy => ?_, fun y hy => ?_, hg3⟩
     · have hy' : (⟨y, hcX hy⟩ : X) ∈ (conj L (g : G)).subgroupOf X := hy
@@ -119,7 +117,7 @@ theorem not_normal_centralizer {A : Subgroup G} (hA : Hyp31 A) :
 theorem tightlyEmbedded_oddCoreIn_sup (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lemma34)
     {A R : Subgroup G} (hA : Hyp31 A) (hR : IsSylowOf 2 R (centralizer (A : Set G))) :
     TightlyEmbedded (oddCoreIn (centralizer (A : Set G)) ⊔ R) :=
-  (lemma21 h4 (tightlyEmbedded_centralizer hA.standard) hR (h32 G A hA R hR) (h34 G A hA).2
+  (lemma21 h4 (standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard) hR (h32 G A hA R hR) (h34 G A hA).2
     (not_normal_centralizer hA)).1
 
 theorem lemma37_core_of_le (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lemma34)
@@ -133,10 +131,10 @@ theorem lemma37_core_of_le (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lemm
         centralizer (W : Set G) ⊓ centralizer (L : Set G) ≤ normalizer (conj L c : Set G) ∧
         IsSylowOf 2 (R ⊓ conj L c) (conj L c) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hKte := tightlyEmbedded_centralizer hA.standard
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard
   have hK'te := tightlyEmbedded_oddCoreIn_sup h4 h32 h34 hA hR
   have hK'K : oddCoreIn (centralizer (A : Set G)) ⊔ R ≤ centralizer (A : Set G) :=
-    sup_le (oddCoreIn_le _) hR.le
+    sup_le (Asc76X.oddCoreIn_le _) hR.le
   have hKW : centralizer (A : Set G) ≤ centralizer (W : Set G) :=
     centralizer_le fun x hx => hWA hx
   refine lemma22_core_in (hK'K.trans hKW) (hLA.trans inf_le_right) (isSolvable_oddCoreIn_sup hR)
@@ -145,7 +143,7 @@ theorem lemma37_core_of_le (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lemm
   obtain ⟨hxN, hxW⟩ := mem_inf.mp hx
   have hxA : x ∈ normalizer (A : Set G) := by
     rw [← normalizer_centralizer_eq hA.standard]
-    exact normalizer_le_of_le_of_even hKte hK'K hK'te.1 hxN
+    exact StandardSubgroupAPI.normalizer_le_normalizer_of_le_of_even hKte hK'K hK'te.1 hxN
   exact hNL ⟨hxA, hxW⟩
 
 theorem lemma37_core (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lemma34)

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Late.Defs
 import CFSG.RankThree.PartTwo.Sec18.Item186a
 import CFSG.RankThree.PartTwo.Sec20.OneBasics
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -32,15 +33,15 @@ private theorem image_inf_facts {B : Subgroup G} (hBL : B ≤ L) (hB9 : Nat.card
       exact ⟨b.2, hBM hb⟩
     · intro b hb
       rw [Subgroup.mem_subgroupOf]
-      exact ⟨b.2, hO2M ((CFSG.RankThree.PartTwo.Sec18.mem_pCore_iff_mem_pCoreOf b).mp hb)⟩
+      exact ⟨b.2, hO2M ((Sec15.Push153.mem_pCore_iff_mem_pCoreOf b).mp hb)⟩
   have hker : (QuotientGroup.mk' (CFSG.pCore 2 ↥L)).ker ≤ (L ⊓ M).subgroupOf L := by
     rw [QuotientGroup.ker_mk']
     intro x hx
     rw [Subgroup.mem_subgroupOf]
-    exact ⟨x.2, hO2M ((CFSG.RankThree.PartTwo.Sec18.mem_pCore_iff_mem_pCoreOf x).mp hx)⟩
+    exact ⟨x.2, hO2M ((Sec15.Push153.mem_pCore_iff_mem_pCoreOf x).mp hx)⟩
   refine ⟨?_, ?_, ?_, hker⟩
   ·
-    have h1 := CFSG.RankThree.PartTwo.Sec20.card_eq_card_map_mul_inf_ker
+    have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker
       (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) (B.subgroupOf L)
     rw [QuotientGroup.ker_mk', CFSG.RankThree.PartTwo.Sec20.card_inf_eq_one_of_isPGroup hB3L
       CFSG.pCore_isPGroup, mul_one, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBL).toEquiv,

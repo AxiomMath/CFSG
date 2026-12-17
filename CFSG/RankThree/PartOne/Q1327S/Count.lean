@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.Q1327S.Witness
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -63,7 +64,7 @@ theorem not_perm3_of_sylow_count {p : ℕ} [Fact p.Prime] [Finite Q] {Ē : Subgr
       (by rw [← hEcard]; exact Subgroup.card_le_of_le hEC)
   have hN : Nat.card (Subgroup.normalizer (Ē : Set Q)) = 6 * p ^ 2 := by
     have := card_torusImage_top_mul Ē
-    rwa [card_eq_six_of_perm3 φ, hCc, eq_comm] at this
+    rwa [card_six_of_equiv φ, hCc, eq_comm] at this
   let S : Sylow p Q := Sylow.ofCard Ē (by rw [hfac, hEcard])
   have h1 : Nat.card (Sylow p Q) ≡ 1 [MOD p] := card_sylow_modEq_one p Q
   have h2 : Nat.card (Sylow p Q) = (Subgroup.normalizer (Ē : Set Q)).index :=

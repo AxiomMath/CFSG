@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step16Count
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -26,7 +29,7 @@ theorem exists_radicals (c : L34Cover A) (hNZ : standardComponentOddCore A ≤ c
         (centralizer (H j : Set A)).relIndex (normalizer (H j : Set A)) = 60 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set N := standardComponentOddCore A
-  have hN : Odd (Nat.card N) := RankTwoSporadic.odd_card_standardComponentOddCore
+  have hN : Odd (Nat.card N) := GMS78.odd_card_standardComponentOddCore'
   set p := QuotientGroup.mk' N with hpdef
   have hp : Function.Surjective p := QuotientGroup.mk'_surjective N
   have hTN : (T : Subgroup A) ⊓ N = ⊥ := inf_eq_bot_of_isPGroup T.isPGroup hN
@@ -244,19 +247,6 @@ theorem map_normalizer_subgroupOf {D : Subgroup G} (hDA : D ≤ A) :
     refine ⟨⟨x, hxA⟩, mem_normalizer_fintype fun d hd => ?_, rfl⟩
     exact (mem_normalizer_iff.mp hx (d : G)).mp hd
 
-omit [Finite G] in
-theorem map_centralizer_subgroupOf {D : Subgroup G} (hDA : D ≤ A) :
-    (centralizer ((D.subgroupOf A : Subgroup ↥A) : Set ↥A)).map A.subtype =
-      A ⊓ centralizer (D : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    refine ⟨a.2, mem_centralizer_iff.mpr fun d hd => ?_⟩
-    exact congrArg Subtype.val (mem_centralizer_iff.mp ha ⟨d, hDA hd⟩ hd)
-  · rintro ⟨hxA, hx⟩
-    refine ⟨⟨x, hxA⟩, mem_centralizer_iff.mpr fun d hd => Subtype.ext ?_, rfl⟩
-    exact mem_centralizer_iff.mp hx (d : G) hd
-
 theorem radical_of_le (c : L34Cover ↥A) (hNZ : standardComponentOddCore ↥A ≤ center ↥A)
     {S D : Subgroup G} (hS : IsSylowOf 2 S A) (hDS : D ≤ S) (hD : IsElemAbelian 2 D)
     (hcard : Nat.card D = 16 * Nat.card c.π.ker) :
@@ -273,14 +263,14 @@ theorem radical_of_le (c : L34Cover ↥A) (hNZ : standardComponentOddCore ↥A �
     rw [← hcard]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDA).toEquiv
   obtain ⟨H, hcls, hfacts⟩ := exists_radicals c hNZ T
-  obtain ⟨j, hj⟩ := hcls _ hMT (isElemAbelian_subgroupOf hD A) hcardM
+  obtain ⟨j, hj⟩ := hcls _ hMT (LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.r1fo_isElemAbelian_subgroupOf hD A) hcardM
   obtain ⟨hTN, hperf, hidx⟩ := hfacts j
   rw [← hj] at hTN hperf hidx
-  rw [← map_normalizer_subgroupOf hDA, ← map_centralizer_subgroupOf hDA]
+  rw [← map_normalizer_subgroupOf hDA, ← map_subtype_centralizer_of_subgroupOf hDA]
   refine ⟨?_, ?_, ?_⟩
   · exact (map_mono hTN).trans (by rw [map_normalizer_subgroupOf hDA]; exact inf_le_right)
   · refine (map_mono hperf).trans ?_
-    rw [Subgroup.map_sup, map_commutator, map_centralizer_subgroupOf hDA]
+    rw [Subgroup.map_sup, map_commutator, map_subtype_centralizer_of_subgroupOf hDA]
     exact sup_le_sup_left inf_le_right _
   · rw [relIndex_map_map_of_injective _ _ A.subtype_injective]
     exact hidx
@@ -300,7 +290,7 @@ theorem eq_or_eq_of_isElemAbelian (c : L34Cover ↥A)
     have hMT : M.subgroupOf A ≤ T := fun x hx => by
       obtain ⟨y, hy, hyx⟩ := hMS (mem_subgroupOf.mp hx)
       rwa [show y = x from Subtype.ext hyx] at hy
-    refine hcls _ hMT (isElemAbelian_subgroupOf hM A) ?_
+    refine hcls _ hMT (LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.r1fo_isElemAbelian_subgroupOf hM A) ?_
     rw [← hcard]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hMA).toEquiv
   have hinj : ∀ {M M' : Subgroup G}, M ≤ (T : Subgroup ↥A).map A.subtype →
@@ -340,7 +330,7 @@ theorem radical_of_component (h11 : Step11) (hB : Base G A) (hL : TypeL34 (rankT
     rw [card_ker_eq_card_inf c hR, inf_eq_left.mpr hRA, hR4]
   have hcard : Nat.card E = 16 * Nat.card c.π.ker := by rw [hE64, hker]
   obtain ⟨S, hS, hES⟩ := AschbacherTheorem3.exists_isSylowOf_le
-    (isPGroup_two_of_isElemAbelian hE) hEA
+    (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hE) hEA
   obtain ⟨-, hperf, hidx⟩ := radical_of_le c hNZ hS hES hE hcard
   exact ⟨fun S' hS' hES' => (radical_of_le c hNZ hS' hES' hE hcard).1, hperf, hidx⟩
 

@@ -23,7 +23,7 @@ theorem lemma62_of_inputs (i112 : Input11_2Ext) (iL3 : InputL3U3Facts) (iFR : In
   have e : Env m B b L A := ⟨hS, hC, hB1, hw, exists_extCtx hS hC hB1 hw⟩
   set X := Subgroup.centralizer ({x} : Set G) with hX
   have hBX : B ≤ X := fun c hc => by
-    rw [hX, Subgroup.mem_centralizer_singleton_iff]; exact ea_comm e.X.Bel hc hxB
+    rw [hX, Subgroup.mem_centralizer_singleton_iff]; exact LocalAnalysis.RankThreeUC.S15.tiPair_comm e.X.Bel hc hxB
   have hXtop : X ≠ ⊤ := centralizer_ne_top_of_simple hS hx1
   have hrank : GLATwoLocalRank 3 ↥X ≤ CFSG.Open.pRank 3 B := by
     have h1 : GLATwoLocalRank 3 ↥X ≤ GLATwoLocalRank 3 G := CFSG.LocalAnalysis.GLTheoremB.glaTwoLocalRank_subgroup_le (by norm_num) X
@@ -38,9 +38,9 @@ theorem lemma62_of_inputs (i112 : Input11_2Ext) (iL3 : InputL3U3Facts) (iFR : In
   obtain ⟨y, hyB, hyN, hyA⟩ : ∃ y ∈ B, y ∉ Subgroup.normalizer (K : Set G) ∧
       (A ≤ Subgroup.normalizer (K : Set G) ∨ y ∈ A) := by
     by_cases hAN : A ≤ Subgroup.normalizer (K : Set G)
-    · obtain ⟨y, hyB, hyN⟩ := IsConcreteLE.not_le_iff_exists.1 hnotN
+    · obtain ⟨y, hyB, hyN⟩ := not_le_iff_exists_mem_notMem.1 hnotN
       exact ⟨y, hyB, hyN, Or.inl hAN⟩
-    · obtain ⟨y, hyA, hyN⟩ := IsConcreteLE.not_le_iff_exists.1 hAN
+    · obtain ⟨y, hyA, hyN⟩ := not_le_iff_exists_mem_notMem.1 hAN
       exact ⟨y, e.X.AB hyA, hyN, Or.inr hyA⟩
   obtain ⟨R, hR⟩ := exists_rData e.X.Bel hBX hK hyB hyN h3 hZ hR4
   obtain ⟨hcomp0, hiso⟩ := hy y hyB hyN

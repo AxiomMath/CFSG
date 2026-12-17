@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.BinaryRepresentations.FixedSpace
 public import CFSG.LinearAlgebra.CoprimeActions.FiniteFieldHyperplaneCount
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -72,20 +73,16 @@ theorem natCard_hyperplanes_abstract (hB : ∀ x : B, x ^ p = 1) {n : ℕ} (hn :
 
 end Abstract
 
-theorem subgroupOf_map_subtype_eq {G : Type} [Group G] (A : Subgroup G) (E : Subgroup A) :
-    (E.map A.subtype).subgroupOf A = E :=
-  Subgroup.comap_map_eq_self_of_injective A.subtype_injective E
-
 @[expose] def hyperplanesEquiv {G : Type} [Group G] (p : ℕ) (A : Subgroup G) :
     CFSG.LocalAnalysis.RankThreeUC.BinaryRepresentations.hyperplanes p A ≃ {E : Subgroup A // E.index = p} where
   toFun D := ⟨D.1.subgroupOf A, D.2.2⟩
   invFun E := ⟨E.1.map A.subtype, by
     refine ⟨Subgroup.map_subtype_le _, ?_⟩
     show ((E.1.map A.subtype).subgroupOf A).index = p
-    rw [subgroupOf_map_subtype_eq]
+    rw [TS16RYPG_subgroupOf_map]
     exact E.2⟩
   left_inv D := Subtype.ext (Subgroup.map_subgroupOf_eq_of_le D.2.1)
-  right_inv E := Subtype.ext (subgroupOf_map_subtype_eq A E.1)
+  right_inv E := Subtype.ext (TS16RYPG_subgroupOf_map A E.1)
 
 end ElementaryAbelianHyperplaneCounts
 

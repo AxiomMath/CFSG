@@ -2,14 +2,13 @@ module
 
 public import CFSG.Quasithin.Background.H16TwoM22Check
 public import CFSG.Quasithin.Background.HMathieuM21
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.Quasithin.H.Mathieu.H16Pf
 
 open CFSG.Monster.Code CFSG.Quasithin.H.Mathieu
-
-theorem eq_of_add_eq_zero : ∀ a b : ZMod 2, a + b = 0 → a = b := by decide
 
 theorem comp_eq_of_fix {g : Equiv.Perm (Fin 24)} (hg : g ∈ AutPerm) {c : Fin 24 → ZMod 2}
     (hc : c ∈ C) (hw : hammingNorm c = 8)
@@ -36,7 +35,7 @@ theorem comp_eq_of_fix {g : Equiv.Perm (Fin 24)} (hg : g ∈ AutPerm) {c : Fin 2
   by_contra hne
   have hd : c ∘ g + c ∈ C := C.add_mem (comp_mem_of_mem_AutPerm hg hc) hc
   have hd0 : c ∘ g + c ≠ 0 := fun h => hne (funext fun i =>
-    eq_of_add_eq_zero _ _ (by simpa using congrFun h i))
+    zmod_two_eq_of_add _ _ (by simpa using congrFun h i))
   have h8 := eight_le_wt hd hd0
   have hsub : (Finset.univ.filter fun i => (c ∘ g + c) i ≠ 0) ⊆ (A ∪ A') \ T := by
     intro i hi

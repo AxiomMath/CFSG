@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Census.Spin.CarrierDTheta
 public import CFSG.RankThree.PartTwo.Census.Spin.RootOpIn
 public import CFSG.RankThree.PartTwo.Census.Spin.WitnessTwo
+import CFSG.Mathlib.Algebra.Ring.MinimalAxioms
 
 public section
 
@@ -62,7 +63,7 @@ theorem chainWeyl_mul_cr : chainWeyl b i k * cr b k = cr b i * chainWeyl b i k :
           rw [cr_cr b k i]; noncomm_ring
       _ = cr b i := by rw [an_cr_self, mul_one]
   have e2 : E * cr b k * E = 0 := by
-    have hc := commute_mul_of_anticomm₂ (cr_an b hik) (cr_cr b i k)
+    have hc := mul_comm_of_anticomm (cr_an b hik) (cr_cr b i k)
     calc E * cr b k * E = cr b i * (an b k * cr b k) * cr b i * an b k := by
           rw [hEd]; noncomm_ring
       _ = an b k * cr b k * (cr b i * cr b i) * an b k := by rw [hc]; noncomm_ring
@@ -78,7 +79,7 @@ theorem chainWeyl_mul_cr : chainWeyl b i k * cr b k = cr b i * chainWeyl b i k :
           rw [cr_cr b i k]; noncomm_ring
       _ = cr b k := by rw [an_cr_self, mul_one]
   have e5 : F * cr b i * F = 0 := by
-    have hc := commute_mul_of_anticomm₂ (cr_an b hik.symm) (cr_cr b k i)
+    have hc := mul_comm_of_anticomm (cr_an b hik.symm) (cr_cr b k i)
     calc F * cr b i * F = cr b k * (an b i * cr b i) * cr b k * an b i := by
           rw [hFd]; noncomm_ring
       _ = an b i * cr b i * (cr b k * cr b k) * an b i := by rw [hc]; noncomm_ring
@@ -126,7 +127,7 @@ theorem chainWeyl_mul_an : chainWeyl b i k * an b k = an b i * chainWeyl b i k :
           rw [an_an b i k]; noncomm_ring
       _ = -an b i := by rw [cr_an_self, one_mul]
   have g4 : F * an b k * F = 0 := by
-    have hc := commute_mul_of_anticomm₂ (an_an b i k) (an_cr b hik.symm)
+    have hc := mul_comm_of_anticomm (an_an b i k) (an_cr b hik.symm)
     calc F * an b k * F = cr b k * (an b i * (an b k * cr b k)) * an b i := by
           rw [hFd]; noncomm_ring
       _ = cr b k * (an b k * cr b k) * (an b i * an b i) := by rw [hc]; noncomm_ring
@@ -139,7 +140,7 @@ theorem chainWeyl_mul_an : chainWeyl b i k * an b k = an b i * chainWeyl b i k :
           rw [an_an b k i]; noncomm_ring
       _ = -an b k := by rw [cr_an_self, one_mul]
   have g6 : E * an b i * E = 0 := by
-    have hc := commute_mul_of_anticomm₂ (an_an b k i) (an_cr b hik)
+    have hc := mul_comm_of_anticomm (an_an b k i) (an_cr b hik)
     calc E * an b i * E = cr b i * (an b k * (an b i * cr b i)) * an b k := by
           rw [hEd]; noncomm_ring
       _ = cr b i * (an b i * cr b i) * (an b k * an b k) := by rw [hc]; noncomm_ring
@@ -301,8 +302,8 @@ theorem commute_weyls {g : CliffordAlgebra Q} (h1 : g * cr b i = -(cr b i * g))
     (h2 : g * an b i = -(an b i * g)) (h3 : g * cr b k = -(cr b k * g))
     (h4 : g * an b k = -(an b k * g)) :
     Commute g (chainWeyl b i k) ∧ Commute g (pairWeyl b i k) ∧ Commute g (signWeyl b i k) := by
-  have hc := commute_weyl_of (commute_mul_of_anticomm₂ h1 h4) (commute_mul_of_anticomm₂ h3 h2)
-  have hp := commute_weyl_of (commute_mul_of_anticomm₂ h1 h3) (commute_mul_of_anticomm₂ h4 h2)
+  have hc := commute_weyl_of (mul_comm_of_anticomm h1 h4) (mul_comm_of_anticomm h3 h2)
+  have hp := commute_weyl_of (mul_comm_of_anticomm h1 h3) (mul_comm_of_anticomm h4 h2)
   exact ⟨hc, hp, hc.mul_right hp⟩
 
 end Cliff
@@ -342,20 +343,20 @@ theorem IsIntOp.add' {c d : Cl n} {X Y : Matrix (Fin (dimension n)) (Fin (dimens
   exact HasIntMatrix.add h h'
 
 noncomputable def wlMat (i : Fin n) : Matrix (Fin (dimension n)) (Fin (dimension n)) ℤ :=
-  (1 + rootIntMatrix n hn (.inl i)) * (1 - rootIntMatrix n hn (.inr i)) *
-    (1 + rootIntMatrix n hn (.inl i))
+  (1 + rootIntMatrix n hn (.inl i.rev)) * (1 - rootIntMatrix n hn (.inr i.rev)) *
+    (1 + rootIntMatrix n hn (.inl i.rev))
 
 noncomputable def wlInv (i : Fin n) : Matrix (Fin (dimension n)) (Fin (dimension n)) ℤ :=
-  (1 - rootIntMatrix n hn (.inl i)) * (1 + rootIntMatrix n hn (.inr i)) *
-    (1 - rootIntMatrix n hn (.inl i))
+  (1 - rootIntMatrix n hn (.inl i.rev)) * (1 + rootIntMatrix n hn (.inr i.rev)) *
+    (1 - rootIntMatrix n hn (.inl i.rev))
 
 theorem wlInv_mul (i : Fin n) : wlInv hn i * wlMat hn i = 1 :=
   weyl_inv_mul ((intRootData n hn).sqZero i).ee ((intRootData n hn).sqZero i).ff
 
 variable {hn}
 
-theorem isIntOp_weyl {i : Fin n} {e f : Cl n} (he : IsIntOp n e (rootIntMatrix n hn (.inl i)))
-    (hf : IsIntOp n f (rootIntMatrix n hn (.inr i))) :
+theorem isIntOp_weyl {i : Fin n} {e f : Cl n} (he : IsIntOp n e (rootIntMatrix n hn (.inl i.rev)))
+    (hf : IsIntOp n f (rootIntMatrix n hn (.inr i.rev))) :
     IsIntOp n ((1 + e) * (1 - f) * (1 + e)) (wlMat hn i) ∧
       IsIntOp n ((1 - e) * (1 + f) * (1 - e)) (wlInv hn i) :=
   ⟨((isIntOp_one.add' he).mul (isIntOp_one.sub hf)).mul (isIntOp_one.add' he),
@@ -388,8 +389,8 @@ variable {D : Subgroup (rootData n hn K).G} {L : Subfield K}
 
 theorem rootOpIn_conj {i : Fin n} {e f c c' : Cl n}
     {M : Matrix (Fin (dimension n)) (Fin (dimension n)) ℤ}
-    (he : IsIntOp n e (rootIntMatrix n hn (.inl i)))
-    (hf : IsIntOp n f (rootIntMatrix n hn (.inr i))) (hee : e * e = 0) (hff : f * f = 0)
+    (he : IsIntOp n e (rootIntMatrix n hn (.inl i.rev)))
+    (hf : IsIntOp n f (rootIntMatrix n hn (.inr i.rev))) (hee : e * e = 0) (hff : f * f = 0)
     (hc : IsIntOp n c M)
     (hwc : (1 + e) * (1 - f) * (1 + e) * c = c' * ((1 + e) * (1 - f) * (1 + e)))
     (hD : ∀ g ∈ D, nu i * g * (nu i)⁻¹ ∈ D) (h : (rootData n hn K).RootOpIn D L (intMap K M)) :
@@ -401,10 +402,10 @@ theorem rootOpIn_conj {i : Fin n} {e f c c' : Cl n}
 
 theorem rootOpIn_conj₂ {i j : Fin n} {e f e' f' c c' c'' : Cl n}
     {M : Matrix (Fin (dimension n)) (Fin (dimension n)) ℤ}
-    (he : IsIntOp n e (rootIntMatrix n hn (.inl i)))
-    (hf : IsIntOp n f (rootIntMatrix n hn (.inr i))) (hee : e * e = 0) (hff : f * f = 0)
-    (he' : IsIntOp n e' (rootIntMatrix n hn (.inl j)))
-    (hf' : IsIntOp n f' (rootIntMatrix n hn (.inr j))) (hee' : e' * e' = 0) (hff' : f' * f' = 0)
+    (he : IsIntOp n e (rootIntMatrix n hn (.inl i.rev)))
+    (hf : IsIntOp n f (rootIntMatrix n hn (.inr i.rev))) (hee : e * e = 0) (hff : f * f = 0)
+    (he' : IsIntOp n e' (rootIntMatrix n hn (.inl j.rev)))
+    (hf' : IsIntOp n f' (rootIntMatrix n hn (.inr j.rev))) (hee' : e' * e' = 0) (hff' : f' * f' = 0)
     (hc : IsIntOp n c M)
     (hwc : (1 + e') * (1 - f') * (1 + e') * c = c' * ((1 + e') * (1 - f') * (1 + e')))
     (hwc' : (1 + e) * (1 - f) * (1 + e) * c' = c'' * ((1 + e) * (1 - f) * (1 + e)))

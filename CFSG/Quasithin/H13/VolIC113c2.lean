@@ -3,6 +3,14 @@ module
 public import CFSG.Quasithin.H13.VolIC113c1
 public import CFSG.LieType.CentralExt.SL2Lift
 public import CFSG.LocalAnalysis.QuasithinUnique.CatalogBridgeLinear
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,69 +19,32 @@ namespace CFSG.Quasithin.H13.VolI
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 open scoped commutatorElement
 
-theorem card_sl2_five : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod 5)) = 120 := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, Nat.card_zmod]
-  norm_num
-
-theorem card_center_sl2_five :
-    Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (ZMod 5))) = 2 := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  rw [Nat.card_congr (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity).toEquiv,
-    show max (Fintype.card (Fin 2)) 1 = 2 by simp]
-  exact (IsPrimitiveRoot.neg_one 5 (by norm_num)).card_rootsOfUnity
-
-theorem card_psl2_five : Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod 5)) = 60 := by
-  have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
-    (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (ZMod 5)))
-  rw [card_sl2_five, card_center_sl2_five] at h
-  show Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod 5) ⧸
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (ZMod 5))) = 60
-  omega
-
 theorem exists_sl2_five_alt5 : ∃ ψ : Matrix.SpecialLinearGroup (Fin 2) (ZMod 5) →*
     alternatingGroup (Fin 5), Function.Surjective ψ ∧
       ψ.ker = Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (ZMod 5)) := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod 5)) :=
     Matrix.ProjectiveSpecialLinearGroup.rank_two_simple (by rw [Nat.card_zmod]; norm_num)
-  obtain ⟨e⟩ := nonempty_mulEquiv_alternatingGroup_five_of_card_sixty card_psl2_five
+  obtain ⟨e⟩ := nonempty_mulEquiv_alternatingGroup_five_of_card_sixty Dickson.card_psl2_five
   refine ⟨e.toMonoidHom.comp (QuotientGroup.mk' _),
     e.surjective.comp (QuotientGroup.mk'_surjective _), ?_⟩
   ext g
   rw [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
     MulEquiv.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
 
-theorem card_alt5' : Nat.card (alternatingGroup (Fin 5)) = 60 := A5.Delta5.a5_card
-
 variable {G : Type} [Group G] [Finite G] {L T : Subgroup G}
 
 theorem blockQ_le_pCoreOf (hTN : T ≤ Subgroup.normalizer (L : Set G)) :
     blockQ L ≤ pCoreOf 2 (L ⊔ T) :=
-  C1.le_pCoreOf_of_normalized ((C1.blockQ_le L).trans le_sup_left)
-    (fun _ hg => C1.mem_normalizer_blockQ (sup_le_normalizer hTN hg)) (C1.blockQ_isPGroup L)
-
-omit [Finite G] in
-theorem card_center_eq_inf (L : Subgroup G) :
-    Nat.card (Subgroup.center ↥L) = Nat.card ↥(L ⊓ Subgroup.centralizer (L : Set G)) := by
-  have h : (Subgroup.center ↥L).map L.subtype = L ⊓ Subgroup.centralizer (L : Set G) := by
-    ext x
-    constructor
-    · rintro ⟨k, hk, rfl⟩
-      refine ⟨k.2, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
-      have := Subgroup.mem_center_iff.mp hk ⟨y, hy⟩
-      exact congrArg Subtype.val this
-    · rintro ⟨hxL, hxc⟩
-      refine ⟨⟨x, hxL⟩, Subgroup.mem_center_iff.mpr fun y => Subtype.ext ?_, rfl⟩
-      exact Subgroup.mem_centralizer_iff.mp hxc y y.2
-  rw [← h, Subgroup.card_map_of_injective L.subtype_injective]
+  C1.le_pCoreOf_of_normalized ((Setup.Campbell.blockQ_le_self L).trans le_sup_left)
+    (fun _ hg => C1.mem_normalizer_blockQ (sup_le_normalizer_L hTN hg)) (C1.blockQ_isPGroup L)
 
 omit [Finite G] in
 theorem pCore_eq_subgroupOf (L : Subgroup G) :
     CFSG.pCore 2 ↥L = (blockQ L).subgroupOf L := by
   ext x
   rw [Subgroup.mem_subgroupOf]
-  exact AppC.mem_pCore_iff_mem_blockQ x
+  exact ModA5.mem_pCore_iff_mem_blockQ' x
 
 theorem card_center_eq_two (hL : IsShort2 L) (hT : IsSylowTwoOf T (L ⊔ T))
     (hTN : T ≤ Subgroup.normalizer (L : Set G)) (h5 : IsAltType L 5)
@@ -81,16 +52,16 @@ theorem card_center_eq_two (hL : IsShort2 L) (hT : IsSylowTwoOf T (L ⊔ T))
     Nat.card (Subgroup.center ↥L) = 2 := by
   obtain ⟨hO, hUC⟩ := stmtC113c G L T hT hTN hL h5
   set D := blockQ L ⊓ (T ⊓ Subgroup.centralizer (L : Set G)) with hD
-  have hUQ : blockU L ≤ blockQ L := C1.blockU_le_blockQ hL
-  have hUL : blockU L ≤ L := hUQ.trans (C1.blockQ_le L)
+  have hUQ : blockU L ≤ blockQ L := Ch4.G2Ru.blockU_le_blockQ hL
+  have hUL : blockU L ≤ L := hUQ.trans (Setup.Campbell.blockQ_le_self L)
   have hcomm : ∀ u ∈ blockU L, ∀ d ∈ D, u * d = d * u := fun u hu d hd =>
     Subgroup.mem_centralizer_iff.mp hd.2.2 u (hUL hu)
   have hsup : blockU L ⊔ D = blockQ L := by
     refine le_antisymm (sup_le hUQ inf_le_left) fun n hn => ?_
     have hn' : n ∈ blockU L ⊔ (T ⊓ Subgroup.centralizer (L : Set G)) := by
       rw [← hO]; exact blockQ_le_pCoreOf hTN hn
-    obtain ⟨u, hu, d, hd, rfl⟩ := C5.mem_sup_of_commute (A := blockU L)
-      (B := T ⊓ Subgroup.centralizer (L : Set G))
+    obtain ⟨u, hu, d, hd, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := blockU L)
+      (R := T ⊓ Subgroup.centralizer (L : Set G))
       (fun u hu d hd => Subgroup.mem_centralizer_iff.mp hd.2 u (hUL hu)) hn'
     refine mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right ⟨?_, hd⟩)
     have := mul_mem (inv_mem (hUQ hu)) hn
@@ -100,7 +71,7 @@ theorem card_center_eq_two (hL : IsShort2 L) (hT : IsSylowTwoOf T (L ⊔ T))
     intro x hx
     rw [← hUC]
     exact ⟨hx.1, hx.2.2⟩
-  have hcard := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have hcard := card_sup_mul_card_inf_of_comm hcomm
   rw [hsup, hinf, Subgroup.card_bot, mul_one, hQ] at hcard
   have hUpos : 0 < Nat.card ↥(blockU L) := Nat.card_pos
   have hD2 : Nat.card ↥D = 2 := by
@@ -108,9 +79,9 @@ theorem card_center_eq_two (hL : IsShort2 L) (hT : IsSylowTwoOf T (L ⊔ T))
       rw [← hcard]; ring
     exact (Nat.eq_of_mul_eq_mul_left hUpos this).symm
   have hZD : L ⊓ Subgroup.centralizer (L : Set G) = D := by
-    refine le_antisymm (fun z hz => ?_) (fun d hd => ⟨C1.blockQ_le L hd.1, hd.2.2⟩)
+    refine le_antisymm (fun z hz => ?_) (fun d hd => ⟨Setup.Campbell.blockQ_le_self L hd.1, hd.2.2⟩)
     have hzQ : z ∈ blockQ L := hL.2.1 ⟨hz.1, Subgroup.mem_centralizer_iff.mpr fun q hq =>
-      Subgroup.mem_centralizer_iff.mp hz.2 q (C1.blockQ_le L hq)⟩
+      Subgroup.mem_centralizer_iff.mp hz.2 q (Setup.Campbell.blockQ_le_self L hq)⟩
     exact ⟨hzQ, hT.pCoreOf_le (blockQ_le_pCoreOf hTN hzQ), hz.2⟩
   rw [card_center_eq_inf, hZD, hD2]
 
@@ -162,7 +133,7 @@ theorem alt5_cover_cases {E : Type} [Group E] [Finite E] (ρ : E →* alternatin
   have hcardE : Nat.card E = 60 * Nat.card ρ.ker := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup ρ.ker
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective ρ hρs).toEquiv,
-      card_alt5'] at h1
+      card_alternatingGroup_fin_five] at h1
     exact h1
   have hle : Nat.card E ≤ 120 := card_sl2_five ▸ Nat.card_le_card_of_surjective β hβs
   obtain ⟨j, hj⟩ := hker2.exists_card_eq
@@ -193,7 +164,7 @@ theorem exists_quotient_hom_of_alt5 (hL : IsShort2 L) (h5 : IsAltType L 5)
   have hNk : (blockU L).subgroupOf L ≤ α.ker := by
     rw [hαk, pCore_eq_subgroupOf]
     intro x hx
-    exact Subgroup.mem_subgroupOf.mpr (C1.blockU_le_blockQ hL (Subgroup.mem_subgroupOf.mp hx))
+    exact Subgroup.mem_subgroupOf.mpr (Ch4.G2Ru.blockU_le_blockQ hL (Subgroup.mem_subgroupOf.mp hx))
   refine ⟨QuotientGroup.lift _ α hNk, ?_, ?_, ?_, ?_⟩
   · intro σ
     obtain ⟨l, rfl⟩ := hαs σ
@@ -218,7 +189,7 @@ theorem exists_quotient_hom_of_alt5 (hL : IsShort2 L) (h5 : IsAltType L 5)
       have hl : l ∈ α.ker := he
       rw [hαk, pCore_eq_subgroupOf, Subgroup.mem_subgroupOf] at hl
       exact hl
-    obtain ⟨n, hn⟩ := C1.exists_pow_eq_one_of_isPGroup (C1.blockQ_isPGroup L) hlQ
+    obtain ⟨n, hn⟩ := exists_pow_two_pow_eq_one (C1.blockQ_isPGroup L) hlQ
     refine ⟨n, Subtype.ext ?_⟩
     show ((l : ↥L ⧸ (blockU L).subgroupOf L)) ^ 2 ^ n = 1
     rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf,
@@ -265,13 +236,13 @@ theorem quotient_dichotomy_of_alt5 (hL : IsShort2 L) (hT : IsSylowTwoOf T (L ⊔
     have hE : Nat.card (↥L ⧸ (blockU L).subgroupOf L) = 120 := by
       rw [Nat.card_congr e.toEquiv, card_sl2_five]
     obtain ⟨α, hαs, hαk, -⟩ := h5
-    have hUL : blockU L ≤ L := (C1.blockU_le_blockQ hL).trans (C1.blockQ_le L)
-    have hQL : blockQ L ≤ L := C1.blockQ_le L
+    have hUL : blockU L ≤ L := (Ch4.G2Ru.blockU_le_blockQ hL).trans (Setup.Campbell.blockQ_le_self L)
+    have hQL : blockQ L ≤ L := Setup.Campbell.blockQ_le_self L
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup ((blockU L).subgroupOf L)
     rw [hE, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUL).toEquiv] at h1
     have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup α.ker
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective α hαs).toEquiv,
-      card_alt5', hαk, pCore_eq_subgroupOf,
+      card_alternatingGroup_fin_five, hαk, pCore_eq_subgroupOf,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQL).toEquiv] at h2
     omega
 

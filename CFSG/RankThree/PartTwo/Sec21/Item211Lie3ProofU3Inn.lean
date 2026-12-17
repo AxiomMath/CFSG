@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec21.Item211Lie2ProofL3Minus
 import CFSG.RankThree.PartTwo.Sec21.Item211Lie2ProofU42Char
 import CFSG.Quasithin.EmptyFaithful.E22SUFrame
 public import CFSG.RankThree.PartOne.KF.UnitaryDiag
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 
 public section
 
@@ -65,7 +67,7 @@ theorem exists_unitary_frame_sZero (hp2 : p ≠ 2) {X₀ : unitarySU p f K 3} (h
     ∃ g : GL (Fin 3) K, g ∈ primeFormUnitary h (CFSG.RankThree.PartOne.KCUnitaryModel.idGram K 3) ∧
       g * (X₀ : GL (Fin 3) K) * g⁻¹ = sZeroGL := by
   classical
-  have hK2 := CFSG.Quasithin.E22S.two_ne_zero_of_unitaryFieldData h hp2
+  have hK2 := ComponentClassification.Burgoyne.B.utwo_ne_zero h hp2
   have hne1 : (-1 : K) ≠ 1 := fun h' => hK2 (by linear_combination -h')
   set A := Subgroup.zpowers (X₀ : StatedProj (unitarySU p f K 3)) with hA
   have hAe : IsElemAbelian 2 A := by
@@ -84,7 +86,7 @@ theorem exists_unitary_frame_sZero (hp2 : p ≠ 2) {X₀ : unitarySU p f K 3} (h
   have hsq : ∀ i, CFSG.Quasithin.E22S.dgU g X₀ i * CFSG.Quasithin.E22S.dgU g X₀ i = 1 :=
     fun i => CFSG.Quasithin.E22S.dgU_sq (hg X₀ hxA) hX₀2' i
   have hprod := CFSG.Quasithin.E22S.dgU_prod (hg X₀ hxA)
-    (CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU X₀.2)
+    (GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated X₀.2)
   rw [Fin.prod_univ_three] at hprod
   set d := CFSG.Quasithin.E22S.dgU g X₀ with hd_def
   have hperm : ∀ P : GL (Fin 3) K, P ∈ primeFormUnitary h
@@ -239,12 +241,12 @@ theorem eq_bot_of_le_inn_unitaryPSU (hp3 : 3 < p)
   have hq4 : 4 ≤ p ^ f := by omega
   have hq2 : 2 < p ^ f := by omega
   have := h.finite
-  have hK2 := CFSG.Quasithin.E22S.two_ne_zero_of_unitaryFieldData h hp2
+  have hK2 := ComponentClassification.Burgoyne.B.utwo_ne_zero h hp2
   have : Finite (MulAut (unitaryPSU h 3)) :=
     Finite.of_injective (fun σ : MulAut (unitaryPSU h 3) => (σ : unitaryPSU h 3 → _))
       (fun a b h' => MulEquiv.ext (congrFun h'))
-  have hZ := Item211Lie2Proof.center_unitaryPSU_three_eq_bot h hq2
-  have hinj := conj_injective' hZ
+  have hZ := KFacts.center_unitaryPSU_three_eq_bot h hq2
+  have hinj := conj_injective_of_center_bot hZ
   set G := unitarySU p f K 3 with hG
   obtain ⟨t, htT, ht1, ht2, htc⟩ := exists_central_involution hT2 hT1
   obtain ⟨x, rfl⟩ := hTi htT

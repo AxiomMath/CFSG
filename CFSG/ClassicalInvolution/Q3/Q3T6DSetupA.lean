@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT3CIIOmegaStep
 public import CFSG.ClassicalInvolution.Q3.Q3CLSeven1
 public import CFSG.ClassicalInvolution.Q3.Q3T6DStmt
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -59,7 +62,7 @@ theorem aSet_mem_dComp3 (hΩ : HypOmegaGen Ω) {M : Subgroup G}
   have hzJM : zJ ∈ M ⊔ Ms := mem_sup_of_hexagon3 hΩ hv.hzJ hVU hVJ hvv
   have hLnbr' := hLnbr
   obtain ⟨hLΩ, hLM, T, hTR, hTL, hTN⟩ := hLnbr'
-  have hTsyl : IsSylow2In T L := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hLΩ hTR hTL
+  have hTsyl : IsSylow2In T L := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hLΩ hTR hTL
   have hT2 : IsPGroup 2 T := hTsyl.2.1
   have h8 : 8 ≤ Nat.card T := Sec6Gen.eight_le_of_mem_RSet hΩ hTR
   have hLMs : L ≠ Ms := fun h => hLtw (by rw [htw]; exact Or.inr h)
@@ -82,7 +85,7 @@ theorem aSet_mem_dComp3 (hΩ : HypOmegaGen Ω) {M : Subgroup G}
     Sec6Gen.le_normalizer_of_twin hΩ hM hMsΩ (Ne.symm hMsM) hv.hzK hzMs
   have hcN := commutator_mem_oddCore_sup hMsN hMN hcM hcMs
   obtain ⟨q, hqN₀, hqfix⟩ := exists_conj_fixed_involution (N₀ := M ⊔ Ms) hT2 hzJM hv.hzJ.sq
-    (fun x hx => Asc77.T3CII.mem_normalizer_sup (hTN hx) (hTMs hx))
+    (fun x hx => mem_normalizer_sup_of_mem (hTN hx) (hTMs hx))
     (fun x hx => hcN x hx zJ hzJM)
   have hqM : q ∈ Subgroup.normalizer (M : Set G) := (sup_le Subgroup.le_normalizer hMsN) hqN₀
   have hJ''Ω : conjSub q J' ∈ Ω := hΩ.conjInvariant q J' hv.mem

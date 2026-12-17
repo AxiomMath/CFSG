@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.FieldFactorOneFixedCor
 public import CFSG.CharacterTheory.Semidihedral.StationaryConfinementFixedFactor
 public import CFSG.CharacterTheory.Semidihedral.IndexTwoSL2Degree
 public import CFSG.CharacterTheory.Semidihedral.Principal.DefectDegreeDivisibility
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -60,7 +62,7 @@ theorem actual_field_factor_one_fixed_core_defect_four_degrees_coprime
   obtain ⟨-, ht2, -, hsC, hs2, hst⟩ := supplied_t_s_facts hn fS ht
   have hts : t ≠ s₀ := fun h => hst h.symm
   have hG : ∀ U : Subgroup G, U.index ≠ 2 :=
-    PerfectLayerNormalization.nonabelian_simple_has_no_subgroup_index_two hGnonab
+    CFSG.index_ne_two_of_isSimpleGroup hGnonab
   have hcov' := EscapingLocalEigensubgroups.all_stationary_covers_give_original_layer_coverage t
     s₀ hcov
   have hNodd : Odd (Nat.card (N t)) :=
@@ -98,7 +100,7 @@ theorem actual_field_factor_one_fixed_core_defect_four_degrees_coprime
   have hA₀C : A₀ ≤ C t := hA₀Na.trans hNaC
   have hCNa : C t ≤ Subgroup.normalizer (Na : Set G) := by
     intro c hc
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     rintro _ ⟨y, hy, rfl⟩
     exact ⟨⟨c, hc⟩ * y * ⟨c, hc⟩⁻¹, (inferInstance : (N t).Normal).conj_mem y hy ⟨c, hc⟩, rfl⟩
   have hNamap : Na = (N t).map (C t).subtype := rfl

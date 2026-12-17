@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Statements
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Input311Solvable
 public import CFSG.Quasithin.EmptyFaithful.S1414
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -92,33 +98,12 @@ theorem mem_of_odd_of_mem_sup {X : Type*} [Group X] [Finite X] {Y T' : Subgroup 
     (hT' : IsPGroup 2 T') (hN : T' ≤ Subgroup.normalizer (Y : Set X)) {y : X}
     (hy : y ∈ T' ⊔ Y) (hodd : Odd (orderOf y)) : y ∈ Y := by
   obtain ⟨n, hn⟩ := B6.exists_relIndex_eq_two_pow_of_isPGroup hT' Y
-  have h1 : Y.relIndex (T' ⊔ Y) = 2 ^ n := (B6.relIndex_sup_eq_of_le_normalizer hN).trans hn
+  have h1 : Y.relIndex (T' ⊔ Y) = 2 ^ n := (relIndex_sup_of_le_normalizer_ctl hN).trans hn
   have hle : T' ⊔ Y ≤ Subgroup.normalizer (Y : Set X) := sup_le hN Subgroup.le_normalizer
   have hpow := B6.pow_mem_of_relIndex_eq_two_pow hle h1 y hy
   have hcop : Nat.Coprime (2 ^ n) (orderOf y) :=
     Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hodd)
   exact (Subgroup.zpowers_le.mpr hpow) (A4.mem_zpowers_pow_of_coprime hcop)
-
-theorem exists_fixed_of_isPGroup {W : Type*} [CommGroup W] [Finite W]
-    {S : Subgroup (MulAut W)} (hS : IsPGroup 2 S) {U : Subgroup W}
-    (hU : ∀ s ∈ S, ∀ u ∈ U, s u ∈ U) (hUne : U ≠ ⊥) (hU2 : IsPGroup 2 U) :
-    ∃ u ∈ U, u ≠ 1 ∧ ∀ s ∈ S, s u = u := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let act : MulAction S U :=
-    { smul := fun s u => ⟨(s : MulAut W) u, hU s s.2 u u.2⟩
-      one_smul := fun u => Subtype.ext rfl
-      mul_smul := fun s t u => Subtype.ext rfl }
-  have hdvd : 2 ∣ Nat.card U := by
-    obtain ⟨n, hn⟩ := hU2.exists_card_eq
-    rcases n with _ | n
-    · exact absurd (Subgroup.card_eq_one.mp (by simpa using hn)) hUne
-    · rw [hn]
-      exact dvd_pow_self 2 (Nat.succ_ne_zero n)
-  have h1 : (1 : U) ∈ MulAction.fixedPoints S U := fun s =>
-    Subtype.ext (map_one (s : MulAut W))
-  obtain ⟨b, hb, hb1⟩ := hS.exists_fixed_point_of_prime_dvd_card_of_fixed_point U hdvd h1
-  refine ⟨b, b.2, fun h => hb1 (Subtype.ext h.symm), fun s hs => ?_⟩
-  exact congrArg Subtype.val (hb ⟨s, hs⟩)
 
 variable {G : Type*} [Group G] [Finite G]
 
@@ -133,7 +118,7 @@ theorem le_centralizer_of_odd {T V X : Subgroup G} (hVe : IsElemAbelian 2 V) (hV
   have hTA : ∀ s ∈ autI hVe T, B1.conjAut s (autI hVe X) = autI hVe X := by
     intro s hs
     obtain ⟨t, htT, rfl⟩ := (mem_autI hVe).1 hs
-    rw [conjAut_eq_map, autI_cjSub hVe t.2 X, B2F.cjSub_eq_of_mem_normalizer (hTX htT)]
+    rw [B3.conjAut_eq_map_conj, autI_cjSub hVe t.2 X, B2F.cjSub_eq_of_mem_normalizer (hTX htT)]
   have hinv : ∀ s ∈ autI hVe T, ∀ u ∈ commSub (⊤ : Subgroup (IntMod V hVe)) (autI hVe X),
       s u ∈ commSub (⊤ : Subgroup (IntMod V hVe)) (autI hVe X) := by
     intro s hs u hu
@@ -143,7 +128,7 @@ theorem le_centralizer_of_odd {T V X : Subgroup G} (hVe : IsElemAbelian 2 V) (hV
     exact ⟨u, hu, rfl⟩
   have hcomm : commSub (⊤ : Subgroup (IntMod V hVe)) (autI hVe X) = ⊥ := by
     by_contra hne
-    obtain ⟨u, hu, hu1, hfix⟩ := exists_fixed_of_isPGroup hTs hinv hne
+    obtain ⟨u, hu, hu1, hfix⟩ := S153E57.exists_fixed_of_isPGroup hTs hinv hne
       (fun w => ⟨1, Subtype.ext (by simpa using hW w)⟩)
     have huT : u.val ∈ Subgroup.centralizer (T : Set G) :=
       (mem_fixV_autI hVe hTV u).1 fun s hs => hfix s hs
@@ -216,7 +201,7 @@ theorem stmt1546_of (h311 : Input311Solvable) {G : Type} [Group G] [Finite G]
   have hV : ∀ K : Subgroup G, InM T K → IsTwoReducedIn K (VZ T K) := fun K hK =>
     isTwoReducedIn_conjClosure_of_sylowIn hK.2 hT2 (hodd hK.2) (hF K hK) le_rfl
   have hJM : thompsonJ T ≤ M ⊓ Subgroup.centralizer (VZ T M : Set G) := by
-    refine le_inf ((C1GN.thompsonJ_le T).trans hTM) ?_
+    refine le_inf ((Setup.Campbell.thompsonJ_le_self' T).trans hTM) ?_
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at hJcomm
     exact Subgroup.le_centralizer_iff.mp hJcomm
   have h142 : IsUniqueM (M ⊓ Subgroup.normalizer (baum T : Set G)) M ∧ CGS (baum T) ≤ M := by
@@ -246,7 +231,7 @@ theorem stmt1546_of (h311 : Input311Solvable) {G : Type} [Group G] [Finite G]
   have hTJ : T ≤ Subgroup.normalizer (thompsonJ T : Set G) := fun t ht =>
     normalizer_le_normalizer_thompsonJ T (Subgroup.le_normalizer ht)
   set I : Subgroup G := thompsonJ M₁ with hI
-  have hIM : I ≤ M₁ := C1GN.thompsonJ_le M₁
+  have hIM : I ≤ M₁ := Setup.Campbell.thompsonJ_le_self' M₁
   have hMI : M₁ ≤ Subgroup.normalizer (I : Set G) := fun x hx =>
     normalizer_le_normalizer_thompsonJ M₁ (Subgroup.le_normalizer hx)
   have hJTI : thompsonJ T ≤ I := B6.thompsonJ_le_of_sylow hT₁
@@ -279,7 +264,7 @@ theorem stmt1546_of (h311 : Input311Solvable) {G : Type} [Group G] [Finite G]
         Set (MulAut (IntMod (VZ T M₁) hVe))) := by
     intro t ht
     have h := E2.conjAut_autI_thompsonJ (autI_mono hVe hTM₁ ht)
-    rw [conjAut_eq_map] at h
+    rw [B3.conjAut_eq_map_conj] at h
     exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr h
   have hXodd : ∀ φ ∈ autI hVe X, Odd (orderOf φ) → φ ∈ ⨆ L ∈ 𝓘, oTwoUpper L := by
     intro φ hφ hoddφ
@@ -330,22 +315,22 @@ theorem stmt1546_of (h311 : Input311Solvable) {G : Type} [Group G] [Finite G]
           le_centralizer_of_odd hVe hVT hT2 hTN ((oTwoUpper_le P).trans (hPM₁.trans hMN))
             (hTP.trans (le_normalizer_oTwoUpper P)) ((oTwoUpper_le P).trans hPZ) hAodd
         have hPeq : T ⊔ twoResidual P = P := sup_twoResidual_eq hPsyl
-        rw [F6.twoResidual_eq_oTwoUpper] at hPeq
+        rw [H13.twoResidual_eq_oTwoUpper_bridge] at hPeq
         rw [← hPeq]
         exact sup_le (le_sup_of_le_right (le_inf hTM₁ hTM))
           (le_sup_of_le_left (le_inf ((oTwoUpper_le P).trans hPM₁) hOC))
     ·
       have hSQT : ∀ p : ℕ, p.Prime → p ≠ 2 → CFSG.Open.pRank p P ≤ 2 := fun p hp hp2 =>
-        pRank_le_two_of_pCoreOf_ne_bot_cat hqtke hPH.2 hp hp2
+        pRank_le_two_of_pCoreOf_ne_bot hqtke hPH.2 hp hp2
       have hSyl : IsSylowTwoOf (baum T) (oTwoUpper P ⊔ baum T) := by
         have := (E2_3_two_of_isSolvable hUP hMP hPsolv hSQT hredP hJP).2.2.1
-        rwa [F6.twoResidual_eq_oTwoUpper] at this
+        rwa [H13.twoResidual_eq_oTwoUpper_bridge] at this
       refine le_sup_of_le_right (le_inf hPM₁ ?_)
       have hTS : T ≤ Subgroup.normalizer (baum T : Set G) :=
         fun t ht => normalizer_le_normalizer_baum T (Subgroup.le_normalizer ht)
       have hbaumT : baum T ≤ T := C1GN.baum_le T
       have hbaum1 : baum T ≠ ⊥ := fun hb =>
-        S1414.thompsonJ_ne_bot hT2 hT1 (le_bot_iff.mp (hb ▸ S1414.thompsonJ_le_baum T))
+        H13.thompsonJ_ne_bot' hT2 hT1 (le_bot_iff.mp (hb ▸ C1GN.thompsonJ_le_baum T))
       have hM₀ : InH T (M ⊓ Subgroup.normalizer (baum T : Set G)) := by
         refine ⟨le_inf hTM hTS, fun h0 => hbaum1 (le_bot_iff.mp ?_)⟩
         rw [← h0]
@@ -356,7 +341,7 @@ theorem stmt1546_of (h311 : Input311Solvable) {G : Type} [Group G] [Finite G]
         hbaumT
         hSyl inf_le_right
       have hR₀2 : IsPGroup 2 R₀ := hT2.to_le (hR₀S.trans hbaumT)
-      obtain ⟨M'', hM'', hNM''⟩ := CFSG.Quasithin.exists_maxTwoLocal_ge
+      obtain ⟨M'', hM'', hNM''⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
         (L := Subgroup.normalizer (R₀ : Set G)) ⟨R₀, hR₀1, hR₀2, rfl⟩
       have hM''M : M'' = M := hU.2 M'' ⟨hM'', le_trans le_sup_left (hR₀N.trans hNM'')⟩
       exact hM''M ▸ (le_sup_right.trans hR₀N).trans hNM''
@@ -368,7 +353,7 @@ theorem stmt1546_of (h311 : Input311Solvable) {G : Type} [Group G] [Finite G]
   obtain ⟨i, hi, y, hy, rfl⟩ := S1414.frattini_decomp hT₁ hIM hMI hJTI x hx
   have hle : M₁ ⊓ M ≤ Subgroup.normalizer
       ((M₁ ⊓ Subgroup.centralizer (VZ T M₁ : Set G) : Subgroup G) : Set G) :=
-    inf_le_left.trans (S1414.le_normalizer_inf_centralizer hMN)
+    inf_le_left.trans (normalizer_inf_centralizer hMN)
   have hi' := hIle hi
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left _ _ hle] at hi'
   obtain ⟨c, hc, a, ha, rfl⟩ := Set.mem_mul.mp hi'

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.CentralizerResidual
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -40,10 +42,6 @@ theorem pPrimeCore_primeResidual_map (p : ℕ) [Fact p.Prime] :
     (pPrimeCore p (primeResidual p H)).map (primeResidual p H).subtype =
       pPrimeCore p H :=
   pPrimeCore_map_characteristic_eq p _ (pPrimeCore_le_primeResidual p)
-
-omit [Finite H] in
-theorem oddCore_eq_twoPrimeCore : oddCore H = pPrimeCore 2 H := by
-  rw [oddCore_eq_piCore, pPrimeCore_eq_piCore]
 
 @[expose] noncomputable def coreQuotientSylowEquiv (p : ℕ) [Fact p.Prime]
     (P : Sylow p H) :
@@ -84,7 +82,7 @@ theorem coreQuotient_unique_involution (P : Sylow 2 H) (t : H)
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx]; norm_num)
   obtain ⟨y, hxy⟩ := InvolutionFusion.exists_ambient_conjugate_mem_sylow T x htwo
   have hyorder : orderOf (y : H ⧸ pPrimeCore 2 H) = 2 :=
-    (conjugate_orderOf_eq hxy).symm.trans hx
+    (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hxy).symm.trans hx
   have haorder : orderOf (e.symm y) = 2 := by
     have h := coreQuotientSylowEquiv_order 2 P (e.symm y)
     change orderOf (e (e.symm y) : H ⧸ pPrimeCore 2 H) = orderOf (e.symm y) at h

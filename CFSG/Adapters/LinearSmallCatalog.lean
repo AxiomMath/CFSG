@@ -67,3 +67,85 @@ theorem statedClassicalModel_PSL_inCatalog_of_card_four_or_five
   exact ⟨.alternating 5 le_rfl, ⟨e.trans e5⟩⟩
 
 end CFSG.ClassicalModels
+
+end
+end
+
+namespace CFSG.Quasithin.A3Facts
+open CFSG.Open
+
+public theorem statedPSL_two_five_of_alt_five {X : Type} [Group X]
+    (e : X ≃* alternatingGroup (Fin 5)) : StatedClassicalModel X .PSL 2 5 1 := by
+  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
+  have hK : Nat.card (ZMod 5) = 5 := by simp
+  obtain ⟨e5⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five (ZMod 5)
+    (Or.inr hK)
+  refine ⟨⟨by norm_num, by norm_num, by norm_num, by decide, by decide⟩, ZMod 5, inferInstance,
+    inferInstance, by simp, ⟨e.trans e5.symm⟩⟩
+
+end CFSG.Quasithin.A3Facts
+
+namespace CFSG.QuasithinUnique.Setup.Family
+open Matrix
+open CFSG.Assembly.LowTwoRank
+
+public theorem alternating_five_of_model_five {S : Type} [Group S]
+    (h : StatedClassicalModel S .PSL 2 5 1) : Nonempty (S ≃* alternatingGroup (Fin 5)) := by
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
+  obtain ⟨e'⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five K
+    (Or.inr (by simpa using hK))
+  exact ⟨e.trans e'⟩
+
+end CFSG.QuasithinUnique.Setup.Family
+
+namespace CFSG.Quasithin.S153D
+open CFSG.Open
+open CFSG.Assembly.LowTwoRank
+open scoped commutatorElement
+
+public theorem nonempty_SL_two_four_equiv_alt_five
+    {K : Type} [Field K] [Finite K]
+    (hK : Nat.card K = 4) :
+    Nonempty (Matrix.SpecialLinearGroup (Fin 2) K ≃* alternatingGroup (Fin 5)) := by
+  have : Fintype K := Fintype.ofFinite K
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hc : CharP K 2 := charP_of_card_eq_prime_pow (p := 2) (f := 2)
+    (by rw [← Nat.card_eq_fintype_card, hK]; norm_num)
+  have hcenter : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
+    rw [eq_bot_iff]
+    intro A hA
+    obtain ⟨r, hr, hAr⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
+    rw [Subgroup.mem_bot]
+    have h2 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
+    have hr2 : r ^ 2 = 1 := by simpa using hr
+    have hr1 : r = 1 := by
+      have h3 : (r - 1) ^ 2 = 0 := by linear_combination hr2 - (r - 1) * h2
+      exact sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 h3)
+    rw [hr1, map_one] at hAr
+    exact Subtype.ext hAr.symm
+  obtain ⟨e⟩ :=
+    CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five K (Or.inl hK)
+  let e1 : Matrix.SpecialLinearGroup (Fin 2) K ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) K :=
+    ((QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot).symm
+  exact ⟨e1.trans ((projectiveSpecialLinearGroupEquivStatedProj 2 K).trans e)⟩
+
+end CFSG.Quasithin.S153D
+
+namespace CFSG.QuasithinUnique.Ch1
+open CFSG.Assembly
+open CFSG.Assembly.LowTwoRank
+open CFSG.Blueprint
+open CFSG.QuasithinUnique
+
+public theorem statedClassicalModel_psl_two_four_of_alternating_five
+    (X : Type) [Group X]
+    (h : Nonempty (X ≃* alternatingGroup (Fin 5))) : StatedClassicalModel X .PSL 2 2 2 := by
+  obtain ⟨e⟩ := h
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hcard : Nat.card (GaloisField 2 2) = 2 ^ 2 := GaloisField.card 2 2 (by norm_num)
+  obtain ⟨e5⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five
+    (GaloisField 2 2) (Or.inl (by rw [hcard]; norm_num))
+  exact ⟨⟨Nat.prime_two, by norm_num, le_rfl, by decide, by decide⟩, GaloisField 2 2,
+    inferInstance, inferInstance, hcard, ⟨e.trans e5.symm⟩⟩
+
+end CFSG.QuasithinUnique.Ch1

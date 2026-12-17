@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerTypeADvd
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeADvd
 public import CFSG.LocalAnalysis.StandardType.GGNbrTableForms
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -28,13 +29,6 @@ section PSL
 
 variable {d p : ℕ} {K : Type} [Field K] [Finite K]
 
-private theorem two_dvd_card_of_charP_two {K : Type} [Field K] [Finite K] [CharP K 2] :
-    2 ∣ Nat.card K := by
-  have := Fintype.ofFinite K
-  have h0 : ((Fintype.card K : ℕ) : K) = 0 := by simp
-  rw [Nat.card_eq_fintype_card]
-  exact (CharP.cast_eq_zero_iff K 2 _).mp h0
-
 theorem slHasSections_of_four_le [CharP K 2] (hp : p.Prime) (hpK : p ∣ Nat.card K - 1)
     (hd : 4 ≤ d) : SLHasSections d K := by
   rcases Nat.lt_or_ge 4 d with h5 | h4
@@ -49,7 +43,7 @@ theorem slHasSections_of_four_le [CharP K 2] (hp : p.Prime) (hpK : p ∣ Nat.car
     have h34 : ¬(d = 3 ∧ Nat.card K = 4) := by omega
     have h43 : ¬(d = 4 ∧ Nat.card K = 3) := by
       rintro ⟨-, hK3⟩
-      have h2' : 2 ∣ Nat.card K := two_dvd_card_of_charP_two
+      have h2' : 2 ∣ Nat.card K := two_dvd_card
       omega
     exact slHasSections_of_card (by omega) h2 h34 h43
 
@@ -82,7 +76,7 @@ theorem exists_actsDiag_model_of_tbGroup [CharP K 2] (hp : p.Prime) (hpK : p ∣
   obtain ⟨hψ, hker, hperf, hAe, hAI, hr', h3, -⟩ := hA
   have hp2 : p ≠ 2 := by
     rintro rfl
-    have h2 : 2 ∣ Nat.card K := two_dvd_card_of_charP_two
+    have h2 : 2 ∣ Nat.card K := two_dvd_card
     have h1 : 0 < Nat.card K := Nat.card_pos
     omega
   have hperfSL : commutator (SpecialLinearGroup (Fin d) K) = ⊤ :=

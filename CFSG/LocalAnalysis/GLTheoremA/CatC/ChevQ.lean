@@ -13,6 +13,18 @@ import CFSG.Quasithin.Background.SzG11G94Solv
 public import CFSG.GH74.KGroups.U33
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.LieQ
 public import CFSG.RankThree.PerfectCover.CentralQuotientPrimeSupport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal_2
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear_2
 
 public section
 
@@ -37,7 +49,7 @@ theorem chevQ_step (hp : p.Prime) (hD : KDChevDownQ p q) {X K : Subgroup G}
     (hL : GLAPComponent p (K ⊓ Subgroup.centralizer ({a} : Set G)) L) :
     IsChevSimple q (PSimple p L) := by
   obtain ⟨hsimple, hnonab⟩ := chev_pSimple_simple_nonabelian hp hK
-  have hap' : IsPGroup p (Subgroup.zpowers a) := isPGroup_zpowers_of_pow_eq_one hap
+  have hap' : IsPGroup p (Subgroup.zpowers a) := ggIsPGroup_zpowers hap
   have hα : chevAut p K ⟨a, ha⟩ ^ p = 1 := chevAut_pow_eq_one p K ha hap
   obtain ⟨e⟩ := nonempty_pSimple_equiv_chevTransfer hp ha hap' hL
   exact chev_isChevSimple_of_mulEquiv e
@@ -71,25 +83,8 @@ theorem glaPPrimeCore_pSimple_eq_bot (hp : p.Prime) {X C : Subgroup G}
       rw [Subgroup.card_top]
       exact (hp.coprime_iff_not_dvd).2 h2
     rw [hbot, top_le_iff] at hle
-    have := isQuasisimple_nontrivial hq
+    have := ComponentClassification.Quasisimple.nontrivial hq
     exact absurd hle.symm ((Subgroup.nontrivial_iff_ne_bot _).1 inferInstance)
-
-omit [Finite G] in
-private theorem chevQ_conj_mem_centMod {L : Subgroup G} {g c : G}
-    (hg : g ∈ Subgroup.normalizer (L : Set G)) (hc : c ∈ centModSubgroup p L) :
-    g * c * g⁻¹ ∈ centModSubgroup p L := by
-  obtain ⟨hcN, hcJ⟩ := hc
-  refine ⟨?_, fun l hl => ?_⟩
-  · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hcN) (Subgroup.inv_mem _ hg)
-  · have hl' : g⁻¹ * l * g ∈ L := by
-      have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hg) l).1 hl
-      simpa using this
-    have h1 := hcJ _ hl'
-    have h2 : g * ⁅g⁻¹ * l * g, c⁆ * g⁻¹ ∈ GLAPPrimeCoreOf p L :=
-      (Subgroup.mem_normalizer_iff.1 (normalizer_le_normalizer_glaPPrimeCoreOf p L hg) _).1 h1
-    have h3 : ⁅l, g * c * g⁻¹⁆ = g * ⁅g⁻¹ * l * g, c⁆ * g⁻¹ := by
-      simp only [commutatorElement_def]; group
-    rw [h3]; exact h2
 
 omit [Finite G] in
 private theorem chevQ_normalizer_le_normalizer_centMod (L : Subgroup G) :
@@ -97,17 +92,9 @@ private theorem chevQ_normalizer_le_normalizer_centMod (L : Subgroup G) :
   intro b hb
   rw [Subgroup.mem_normalizer_iff]
   intro y
-  refine ⟨fun hy => chevQ_conj_mem_centMod hb hy, fun hy => ?_⟩
-  have := chevQ_conj_mem_centMod (Subgroup.inv_mem _ hb) hy
+  refine ⟨fun hy => P55.conj_mem_centModSubgroup hb hy, fun hy => ?_⟩
+  have := P55.conj_mem_centModSubgroup (Subgroup.inv_mem _ hb) hy
   simpa [mul_assoc] using this
-
-omit [Finite G] in
-private theorem chevQ_mem_sup_mul {A N : Subgroup G} (h : A ≤ Subgroup.normalizer (N : Set G))
-    {x : G} (hx : x ∈ A ⊔ N) : ∃ a ∈ A, ∃ n ∈ N, x = a * n := by
-  have hx' : x ∈ ((A ⊔ N : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right A N h] at hx'
-  obtain ⟨a, ha, n, hn, rfl⟩ := Set.mem_mul.1 hx'
-  exact ⟨a, ha, n, hn, rfl⟩
 
 omit [Finite G] in
 private theorem chevQ_chevAut_of_mem {C : Subgroup G} {c : G} (hc : c ∈ C) :
@@ -129,7 +116,7 @@ theorem pSimple_equiv_of_surjective_simple (hp : p.Prime) {H J : Subgroup G}
   have eB : (T ⧸ GLAPPrimeCore p T) ≃* T :=
     (QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot
   have hB : CFSG.Open.IsQuasisimple (T ⧸ GLAPPrimeCore p T) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eB.symm hTq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eB.symm hTq
   obtain ⟨φ⟩ := nonempty_pSimple_equiv_of_surjective hp f hf hA hB
   exact ⟨φ.trans ((QuotientGroup.congr _ _ eB (Subgroup.map_center_eq eB)).trans
     ((QuotientGroup.quotientMulEquivOfEq hTz).trans QuotientGroup.quotientBot))⟩
@@ -146,11 +133,11 @@ theorem pSimple_equiv_of_diag (hp : p.Prime) {X H C J : Subgroup G}
   have hJnorm : J ≤ Subgroup.normalizer (C : Set G) :=
     hJC.trans (sup_le Subgroup.le_normalizer hNnorm)
   have hdecC : ∀ c ∈ C, ∃ j ∈ J, ∃ n ∈ N, c = j * n := fun c hc =>
-    chevQ_mem_sup_mul (hJnorm.trans hNN) (hCJ hc)
+    mem_sup_decomp (hJnorm.trans hNN) (hCJ hc)
   have hdecJ : ∀ j ∈ J, ∃ c ∈ C, ∃ n ∈ N, j = c * n := fun j hj =>
-    chevQ_mem_sup_mul (Subgroup.le_normalizer.trans hNN) (hJC hj)
+    mem_sup_decomp (Subgroup.le_normalizer.trans hNN) (hJC hj)
   obtain ⟨hTs, hTna⟩ := chev_pSimple_simple_nonabelian hp hC
-  have hTz : Subgroup.center (PSimple p C) = ⊥ := chev_center_eq_bot_of_simple_nonabelian hTna
+  have hTz : Subgroup.center (PSimple p C) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hTna
   have hbot := glaPPrimeCore_pSimple_eq_bot hp hC
   let ι : PSimple p C →* MulAut (PSimple p C) := MulAut.conj
   have hι : Function.Injective ι := by
@@ -201,11 +188,11 @@ section Core
 
 open CFSG.HardMathSupport.Solomon.UniquenessMaximal (Input18_3_4)
 
-private theorem chevQ_exists_hyperplane (hp : p.Prime) {B : Subgroup G} (hB : IsElemAbelian p B)
+public theorem chevQ_exists_hyperplane (hp : p.Prime) {B : Subgroup G} (hB : IsElemAbelian p B)
     (hB1 : B ≠ ⊥) :
     ∃ B₁ : Subgroup G, B₁ ≤ B ∧ (B₁.subgroupOf B).index = p ∧ ∃ d ∈ B, d ∉ B₁ := by
   have : Fact p.Prime := ⟨hp⟩
-  have hBp : IsPGroup p B := isPGroup_of_isElemAbelian hB
+  have hBp : IsPGroup p B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB
   have : Group.IsNilpotent B := hBp.isNilpotent
   have : Nontrivial B := (Subgroup.nontrivial_iff_ne_bot B).2 hB1
   have hnt : (⊥ : Subgroup ↥B) ≠ ⊤ := bot_ne_top
@@ -225,41 +212,18 @@ private theorem chevQ_exists_hyperplane (hp : p.Prime) {B : Subgroup G} (hB : Is
   exact this ▸ hy
 
 omit [Finite G] in
-private theorem chevQ_eq_sup_zpowers (hp : p.Prime) {B₁ B : Subgroup G} (hB₁B : B₁ ≤ B)
-    (hidx : (B₁.subgroupOf B).index = p) {d : G} (hdB : d ∈ B) (hdB₁ : d ∉ B₁) :
-    B₁ ⊔ Subgroup.zpowers d = B := by
-  have hMD : B₁ ⊔ Subgroup.zpowers d ≤ B := sup_le hB₁B (Subgroup.zpowers_le.2 hdB)
-  have hAM : B₁ ≤ B₁ ⊔ Subgroup.zpowers d := le_sup_left
-  have hmul := Subgroup.relIndex_mul_relIndex B₁ (B₁ ⊔ Subgroup.zpowers d) B hAM hMD
-  have hAD' : B₁.relIndex B = p := hidx
-  rw [hAD'] at hmul
-  rcases (Nat.dvd_prime hp).1 (Dvd.intro _ hmul) with h1 | h1
-  · exfalso
-    have : B₁ ⊔ Subgroup.zpowers d ≤ B₁ := (Subgroup.relIndex_eq_one.1 h1)
-    exact hdB₁ (this (Subgroup.mem_sup_right (Subgroup.mem_zpowers d)))
-  · rw [h1] at hmul
-    have h2 : (B₁ ⊔ Subgroup.zpowers d).relIndex B = 1 :=
-      Nat.eq_of_mul_eq_mul_left hp.pos (hmul.trans (mul_one p).symm)
-    exact le_antisymm hMD (Subgroup.relIndex_eq_one.1 h2)
-
-omit [Finite G] in
-private theorem chevQ_le_centralizer {A B : Subgroup G} (hA : IsElemAbelian p A) (hBA : B ≤ A) :
-    A ≤ Subgroup.centralizer (B : Set G) := fun _a ha =>
-  Subgroup.mem_centralizer_iff.2 fun _b hb => isElemAbelian_commute hA (hBA hb) ha
-
-omit [Finite G] in
-private theorem chevQ_centralizer_facts {K A B : Subgroup G} (hA : IsElemAbelian p A)
+public theorem chevQ_centralizer_facts {K A B : Subgroup G} (hA : IsElemAbelian p A)
     (hAK : A ≤ Subgroup.normalizer (K : Set G)) (hKA : K ⊔ A = ⊤) (hBA : B ≤ A) :
     A ≤ Subgroup.normalizer ((K ⊓ Subgroup.centralizer (B : Set G) : Subgroup G) : Set G) ∧
     Subgroup.centralizer (B : Set G) ≤ (K ⊓ Subgroup.centralizer (B : Set G)) ⊔ A ∧
     IsSubnormal (K ⊓ Subgroup.centralizer (B : Set G)) (Subgroup.centralizer (B : Set G)) := by
-  have hAC := chevQ_le_centralizer hA hBA
+  have hAC := MovingAround.le_centralizer_of_comm' hA hBA
   have h1 : A ≤ Subgroup.normalizer ((K ⊓ Subgroup.centralizer (B : Set G) : Subgroup G) : Set G) :=
     fun a ha => chev_inf_centralizer_le_normalizer hAK B ⟨ha, hAC ha⟩
   have h2 : Subgroup.centralizer (B : Set G) ≤ (K ⊓ Subgroup.centralizer (B : Set G)) ⊔ A := by
     intro y hy
     have hy' : y ∈ A ⊔ K := by rw [sup_comm, hKA]; exact Subgroup.mem_top y
-    obtain ⟨a, ha, k, hk, rfl⟩ := chevQ_mem_sup_mul hAK hy'
+    obtain ⟨a, ha, k, hk, rfl⟩ := mem_sup_decomp hAK hy'
     have hkC : k ∈ Subgroup.centralizer (B : Set G) := by
       have := Subgroup.mul_mem _ (Subgroup.inv_mem _ (hAC ha)) hy
       simpa using this
@@ -270,13 +234,13 @@ private theorem chevQ_centralizer_facts {K A B : Subgroup G} (hA : IsElemAbelian
   refine ⟨h1, h2, IsSubnormal.step inf_le_right ?_ (IsSubnormal.refl _)⟩
   exact (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right).2 h3
 
-private theorem chevQ_pcomp_of_centralizer (hp : p.Prime) {K A B₁ L : Subgroup G}
+public theorem chevQ_pcomp_of_centralizer (hp : p.Prime) {K A B₁ L : Subgroup G}
     (hA : IsElemAbelian p A) (hAK : A ≤ Subgroup.normalizer (K : Set G)) (hKA : K ⊔ A = ⊤)
     (hB₁A : B₁ ≤ A) (hL : GLAPComponent p (Subgroup.centralizer (B₁ : Set G)) L) :
     GLAPComponent p (K ⊓ Subgroup.centralizer (B₁ : Set G)) L := by
   obtain ⟨hAn, hle, -⟩ := chevQ_centralizer_facts hA hAK hKA hB₁A
   have hLK : L ≤ K ⊓ Subgroup.centralizer (B₁ : Set G) :=
-    chevTools_perfect_le_of_sup hp hAn (isPGroup_of_isElemAbelian hA) (hL.1.trans hle)
+    chevTools_perfect_le_of_sup_of_prime hp hAn (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA) (hL.1.trans hle)
       (glaPComponent_perfect hL)
   exact glaPComponent_of_le hp hL hLK inf_le_right
 
@@ -307,15 +271,15 @@ theorem chevQ_core (hp : p.Prime) (hp2 : p ≠ 2) (hD : KDChevDownQ p q) (h183 :
     obtain ⟨-, hall, -⟩ := glaPLayer_of_isQuasisimple (Y := K) hq
     have hJK : J = K := (hall J hJ).trans (hall K hK).symm
     exact hJK ▸ hchev
-  · obtain ⟨B₁, hB₁B, hidx, d, hdB, hdB₁⟩ := chevQ_exists_hyperplane hp (isElemAbelian_mono hA hBA) hB1
-    have hBel : IsElemAbelian p B := isElemAbelian_mono hA hBA
+  · obtain ⟨B₁, hB₁B, hidx, d, hdB, hdB₁⟩ := chevQ_exists_hyperplane hp (MovingAround.l1110_isElemAbelian_of_le hA hBA) hB1
+    have hBel : IsElemAbelian p B := MovingAround.l1110_isElemAbelian_of_le hA hBA
     have hB₁A : B₁ ≤ A := hB₁B.trans hBA
     have hcard : Nat.card B₁ < n := by
       rw [← hn]
-      exact card_lt_of_lt' (lt_of_le_of_ne hB₁B fun h => hdB₁ (h ▸ hdB))
+      exact SignalizerFunctor.Helpers.subgroup_card_strict_mono (lt_of_le_of_ne hB₁B fun h => hdB₁ (h ▸ hdB))
     have hX₁K : CFSG.Open.IsKGroup ↥(Subgroup.centralizer (B₁ : Set Y)) :=
       hY.of_injective _ (Subgroup.centralizer (B₁ : Set Y)).subtype_injective
-    have hBX₁ : B ≤ Subgroup.centralizer (B₁ : Set Y) := chevQ_le_centralizer hBel hB₁B
+    have hBX₁ : B ≤ Subgroup.centralizer (B₁ : Set Y) := MovingAround.le_centralizer_of_comm' hBel hB₁B
     have hCB : Subgroup.centralizer (B : Set Y) ≤ Subgroup.centralizer (B₁ : Set Y) :=
       Subgroup.centralizer_le hB₁B
     have hJC : GLAPComponent p (Subgroup.centralizer (B : Set Y)) J :=
@@ -354,7 +318,7 @@ theorem chevQ_core (hp : p.Prime) (hp2 : p ≠ 2) (hD : KDChevDownQ p q) (h183 :
       have hdN : d ∈ Subgroup.normalizer (C : Set Y) := by
         rw [mem_normalizer_iff_gLBConj_eq]
         exact hall _ (hinv C hC d hdB)
-      have hBeq := chevQ_eq_sup_zpowers hp hB₁B hidx hdB hdB₁
+      have hBeq := eq_sup_zpowers_of_index_prime hp hB₁B hidx hdB hdB₁
       have hCeq : C ⊓ Subgroup.centralizer (B : Set Y) =
           C ⊓ Subgroup.centralizer ({d} : Set Y) := by
         refine le_antisymm (inf_le_inf_left C (Subgroup.centralizer_le (by simpa using hdB))) ?_
@@ -380,7 +344,7 @@ theorem chevQ_core (hp : p.Prime) (hp2 : p ≠ 2) (hD : KDChevDownQ p q) (h183 :
       exact chevQ_step hp hD (hcomp C hC) (hCchev C hC) hdN (hBel.2 d hdB) hJd
 
 omit [Finite G] in
-private theorem chevQ_pSimple_equiv_subgroupOf (p : ℕ) {H L : Subgroup G} (hLH : L ≤ H) :
+public theorem chevQ_pSimple_equiv_subgroupOf (p : ℕ) {H L : Subgroup G} (hLH : L ≤ H) :
     Nonempty (PSimple p L ≃* PSimple p (L.subgroupOf H)) := by
   obtain ⟨g⟩ := nonempty_pQuot_equiv_subgroupOf p hLH
   exact ⟨QuotientGroup.congr _ _ g.symm (Subgroup.map_center_eq g.symm)⟩
@@ -394,7 +358,7 @@ theorem chevClosureQAt_of_kdChevDownQ (h183 : Input18_3_4)
   have hAH : A ≤ H := le_sup_right
   have hKX : CFSG.Open.IsKGroup ↥K := CFSG.Open.IsKGroup.of_le hX hK.1
   have hHK : CFSG.Open.IsKGroup ↥H :=
-    chevTools_isKGroup_sup hp hKX hAK (isPGroup_of_isElemAbelian hA)
+    chevTools_isKGroup_sup_of_prime hp hKX hAK (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA)
   have hKK : GLAPComponent p K K := glaPComponent_of_le hp hK le_rfl hK.1
   have hK' : GLAPComponent p (K.subgroupOf H) (K.subgroupOf H) :=
     glaPComponent_subgroupOf hp hKH hKK
@@ -403,7 +367,7 @@ theorem chevClosureQAt_of_kdChevDownQ (h183 : Input18_3_4)
     chev_isChevSimple_of_mulEquiv eK.symm hchev
   have hA' : IsElemAbelian p (A.subgroupOf H) := by
     refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-    · exact Subtype.ext (Subtype.ext (isElemAbelian_commute hA a.2 b.2))
+    · exact Subtype.ext (Subtype.ext (RankThreeUC.S15.tiPair_comm hA a.2 b.2))
     · exact Subtype.ext (by simpa using hA.2 (x : G) hx)
   have hAK' : A.subgroupOf H ≤ Subgroup.normalizer ((K.subgroupOf H : Subgroup H) : Set H) := by
     intro x hx
@@ -417,7 +381,7 @@ theorem chevClosureQAt_of_kdChevDownQ (h183 : Input18_3_4)
   have hJ1 := glaPComponent_subgroupOf hp hJle hJ
   have hcen : (Subgroup.centralizer (A : Set G)).subgroupOf H =
       Subgroup.centralizer ((A.subgroupOf H : Subgroup H) : Set H) := by
-    rw [← CFSG.HardMathSupport.Solomon.Coordinator.i183_subgroupOf_inf_centralizer hAH,
+    rw [← subgroupOf_centralizer hAH,
       Subgroup.inf_subgroupOf_left]
   have hinf : (K ⊓ Subgroup.centralizer (A : Set G)).subgroupOf H =
       K.subgroupOf H ⊓ Subgroup.centralizer ((A.subgroupOf H : Subgroup H) : Set H) := by
@@ -437,30 +401,6 @@ section Transport
 
 open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer)
 
-private theorem chevQ_fixSubgroup_one {K : Type} [Group K] : fixSubgroup (1 : MulAut K) = ⊤ := by
-  ext x
-  rw [mem_fixSubgroup]
-  simp
-
-private theorem chevQ_fixSubgroup_congr {S T : Type} [Group S] [Group T] (e : S ≃* T)
-    (α : MulAut S) :
-    fixSubgroup (MulAut.congr e α) = (fixSubgroup α).map e.toMonoidHom := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · intro hy
-    rw [mem_fixSubgroup] at hy
-    have h2 : e (α (e.symm y)) = y := hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [mem_fixSubgroup]
-    have h3 := congrArg e.symm h2
-    simpa using h3
-  · rintro ⟨x, hx, rfl⟩
-    rw [mem_fixSubgroup] at hx
-    rw [mem_fixSubgroup]
-    show e (α (e.symm (e x))) = e x
-    rw [MulEquiv.symm_apply_apply, hx]
-
 theorem chevQ_transport (hp : p.Prime) {S T : Type} [Group S] [Group T] [Finite S] [Finite T]
     (e : S ≃* T) {α : MulAut S} {I : Subgroup S} (hI : GLAPComponent p (fixSubgroup α) I) :
     GLAPComponent p (fixSubgroup (MulAut.congr e α)) (I.map e.toMonoidHom) ∧
@@ -470,40 +410,8 @@ theorem chevQ_transport (hp : p.Prime) {S T : Type} [Group S] [Group T] [Finite 
     rw [hk, inf_bot_eq, Subgroup.card_bot]
     exact Nat.coprime_one_right p
   have h1 := glaPComponent_map hp e.toMonoidHom hker hI
-  rw [← chevQ_fixSubgroup_congr] at h1
+  rw [← kdc_fixSubgroup_congr] at h1
   exact ⟨h1, nonempty_pSimple_equiv_map hp e.toMonoidHom hI h1⟩
-
-private theorem chevQ_false_of_solvable {T : Type} [Group T] [Finite T] {X I : Subgroup T}
-    (hsolv : Group.IsSolvable ↥X) (hI : GLAPComponent p X I) : False := by
-  have := hsolv
-  have hJX : I ≤ X := hI.1
-  have hperf : ⁅I, I⁆ = I := glaPComponent_perfect hI
-  have hne : I ≠ ⊥ := glaPComponent_ne_bot' hI
-  have hJ'ne : I.subgroupOf X ≠ ⊥ := by
-    intro h0
-    apply hne
-    rw [← Subgroup.map_subgroupOf_eq_of_le hJX, h0, Subgroup.map_bot]
-  have hlt : ⁅I.subgroupOf X, I.subgroupOf X⁆ < I.subgroupOf X :=
-    Group.IsSolvable.commutator_lt_of_ne_bot hJ'ne
-  have heq : ⁅I.subgroupOf X, I.subgroupOf X⁆ = I.subgroupOf X := by
-    apply Subgroup.map_injective (f := X.subtype) X.subtype_injective
-    rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hJX]
-    exact hperf
-  rw [heq] at hlt
-  exact lt_irrefl _ hlt
-
-private theorem chevQ_isSubnormal_top {T : Type} [Group T] [IsSimpleGroup T] {H K : Subgroup T}
-    (h : IsSubnormal H K) : K = ⊤ → H = ⊥ ∨ H = ⊤ := by
-  induction h with
-  | refl H => intro hK; exact Or.inr hK
-  | @step H M K hle hn _ ih =>
-    intro hK
-    rcases ih hK with hM | hM
-    · exact Or.inl (le_bot_iff.1 (hM ▸ hle))
-    · subst hM
-      have : H.Normal :=
-        ⟨fun n hn' g => (Subgroup.normal_subgroupOf_iff le_top).1 hn n g hn' (Subgroup.mem_top g)⟩
-      exact IsSimpleGroup.eq_bot_or_eq_top_of_normal H
 
 private theorem chevQ_glaPPrimeCore_simple (hp : p.Prime) {S : Type} [Group S] [Finite S]
     [IsSimpleGroup S] {X I : Subgroup S} (hI : GLAPComponent p X I) :
@@ -521,24 +429,13 @@ private theorem chevQ_glaPPrimeCore_simple (hp : p.Prime) {S : Type} [Group S] [
       refine le_sSup ⟨inferInstance, ?_⟩
       rw [Subgroup.card_top]
       exact hIcop
-    have := isQuasisimple_nontrivial hq
+    have := ComponentClassification.Quasisimple.nontrivial hq
     obtain ⟨a, b, hab⟩ := exists_pair_ne (PQuot p I)
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
     apply hab
     rw [QuotientGroup.eq]
     exact hle (Subgroup.mem_top _)
-
-theorem chevQ_pSimple_top_equiv (hp : p.Prime) {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
-    (hna : ∃ a b : S, a * b ≠ b * a) {I : Subgroup S} (hI : GLAPComponent p (⊤ : Subgroup S) I) :
-    Nonempty (PSimple p I ≃* S) := by
-  have hIt : I = ⊤ := by
-    rcases chevQ_isSubnormal_top hI.2.1 rfl with h | h
-    · exact absurd h (glaPComponent_ne_bot' hI)
-    · exact h
-  subst hIt
-  exact pSimple_equiv_of_surjective_simple hp hI hna (chevQ_glaPPrimeCore_simple hp hI)
-    (Subgroup.topEquiv : ↥(⊤ : Subgroup S) ≃* S).toMonoidHom Subgroup.topEquiv.surjective
 
 private theorem chevQ_conj_of_pow {S : Type} [Group S] {p : ℕ} (hp : p.Prime)
     (h : ¬ p ∣ Nat.card (Outer S)) [Finite (Outer S)] (α : MulAut S) (hα : α ^ p = 1) :
@@ -578,27 +475,6 @@ private theorem chevQ_card_outer {S : Type} [Group S] (hz : Subgroup.center S = 
   have : n * Nat.card (Outer S) = n * 2 := by rw [mul_comm n 2]; exact hidx
   exact Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hn) this
 
-private theorem chevQ_pow_eq_one_of_conj {S : Type} [Group S] (hz : Subgroup.center S = ⊥) {p : ℕ}
-    {g : S} (hα : (MulAut.conj g : MulAut S) ^ p = 1) : g ^ p = 1 := by
-  have h1 : MulAut.conj (g ^ p) = 1 := by
-    rw [map_pow]
-    exact hα
-  have h2 : g ^ p ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro h
-    have h3 := congrArg (fun φ : MulAut S => φ h) h1
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h3
-    exact (mul_inv_eq_iff_eq_mul.1 h3).symm
-  rw [hz, Subgroup.mem_bot] at h2
-  exact h2
-
-private theorem chevQ_fix_conj {S : Type} [Group S] (g : S) :
-    fixSubgroup (MulAut.conj g) = Subgroup.centralizer ({g} : Set S) := by
-  ext x
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_iff]
-  simp only [MulAut.conj_apply, Set.mem_singleton_iff, forall_eq]
-  exact mul_inv_eq_iff_eq_mul
-
 end Transport
 
 
@@ -611,34 +487,12 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer)
     Nonempty (S ≃* i.Group) → ∀ α : MulAut S, α ^ p = 1 → α ≠ 1 →
       ∀ I : Subgroup S, GLAPComponent p (fixSubgroup α) I → IsChevSimple q (PSimple p I)
 
-private theorem chevQ_l2_carrier {q' : TauCeti.PrimePower}
-    (hv : (TauCeti.LieTypeIndex.A 1 q').Valid) (hq4 : 4 ≤ q'.card) :
-    IsSimpleGroup (TauCeti.CFSGIndex.lie ⟨.A 1 q', hv⟩).Group ∧
-      Nat.card (TauCeti.CFSGIndex.lie ⟨.A 1 q', hv⟩).Group =
-        q'.card * (q'.card ^ 2 - 1) / Nat.gcd 2 (q'.card - 1) := by
-  have : Fact q'.p.Prime := ⟨q'.prime_p⟩
-  have hK : Nat.card (GaloisField q'.p q'.exponent) = q'.card := by
-    rw [TauCeti.PrimePower.card_def]
-    exact GaloisField.card q'.p q'.exponent q'.exponent_pos.ne'
-  let ePSL := CFSG.ClassicalModels.linearCatalogCandidateEquivPSL 1 q' hv
-  have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin (1 + 1))
-      (GaloisField q'.p q'.exponent)) :=
-    Matrix.ProjectiveSpecialLinearGroup.rank_two_simple (by rw [hK]; exact hq4)
-  refine ⟨ePSL.isSimpleGroup, ?_⟩
-  have h1 := CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL
-    (K := GaloisField q'.p q'.exponent) (n := 2) (by norm_num)
-  rw [hK] at h1
-  rw [Nat.card_congr (ePSL.trans
-    (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2
-      (GaloisField q'.p q'.exponent))).toEquiv, h1]
-  simp [Finset.Icc_self]
-
 private theorem chevQ_dvd_504_cases : ∀ d < 73, d ∣ 504 → d.primeFactors.card ≤ 2 ∨ d = 42 := by
   decide +kernel
 
 private theorem chevQ_isSolvable_of_card_504 {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (hS : Nat.card S = 504) {H : Subgroup S} (hH : H ≠ ⊤) : Group.IsSolvable H := by
-  have hfac := CFSG.HardMathSupport.Solomon.Coordinator.B2FamAlt.card_dvd_factorial_index hH
+  have hfac := Quasithin.H13.U3.GC137.SQ.card_dvd_factorial_index hH
   rw [hS] at hfac
   have hmul := Subgroup.card_mul_index H
   rw [hS] at hmul
@@ -672,13 +526,13 @@ theorem ambiguous_L27_noPComponent {q' : TauCeti.PrimePower}
     (I : Subgroup (TauCeti.CFSGIndex.lie ⟨.A 1 q', hv⟩).Group) :
     ¬ GLAPComponent p (fixSubgroup α) I := by
   intro hI
-  obtain ⟨hsimple, hcard⟩ := chevQ_l2_carrier hv (by rw [hq']; norm_num)
+  obtain ⟨hsimple, hcard⟩ := kuL2_carrier hv (by rw [hq']; norm_num)
   rw [hq'] at hcard
   norm_num at hcard
   have := hsimple
   have : Finite (TauCeti.CFSGIndex.lie ⟨.A 1 q', hv⟩).Group :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
-  exact chevQ_false_of_solvable
+  exact CFSG.LocalAnalysis.GLTheoremA.amb_false_of_solvable_component
     (CFSG.HardMathSupport.Solomon.Coordinator.B2FamAlt.isSolvable_of_card_168 hcard
       (chevQ_fixSubgroup_ne_top hα1)) hI
 
@@ -688,31 +542,14 @@ theorem ambiguous_L28_noPComponent {q' : TauCeti.PrimePower}
     (I : Subgroup (TauCeti.CFSGIndex.lie ⟨.A 1 q', hv⟩).Group) :
     ¬ GLAPComponent p (fixSubgroup α) I := by
   intro hI
-  obtain ⟨hsimple, hcard⟩ := chevQ_l2_carrier hv (by rw [hq']; norm_num)
+  obtain ⟨hsimple, hcard⟩ := kuL2_carrier hv (by rw [hq']; norm_num)
   rw [hq'] at hcard
   norm_num at hcard
   have := hsimple
   have : Finite (TauCeti.CFSGIndex.lie ⟨.A 1 q', hv⟩).Group :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
-  exact chevQ_false_of_solvable
+  exact CFSG.LocalAnalysis.GLTheoremA.amb_false_of_solvable_component
     (chevQ_isSolvable_of_card_504 hcard (chevQ_fixSubgroup_ne_top hα1)) hI
-
-private theorem chevQ_nonab_of_card_not_prime {T : Type} [Group T] [IsSimpleGroup T]
-    (hc : ¬ (Nat.card T).Prime) : ∃ a b : T, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  let : CommGroup T := { ‹Group T› with mul_comm := fun a b => h a b }
-  exact hc ((CommGroup.is_simple_iff_prime_card (α := T)).1 ‹IsSimpleGroup T›)
-
-private theorem chevQ_prime_dvd_25920 {r : ℕ} (hr : r.Prime) (h : r ∣ 25920) :
-    r = 2 ∨ r = 3 ∨ r = 5 := by
-  have h' : r ∣ 2 ^ 6 * 3 ^ 4 * 5 := by norm_num; exact h
-  rcases (Nat.Prime.dvd_mul hr).1 h' with h1 | h1
-  · rcases (Nat.Prime.dvd_mul hr).1 h1 with h2 | h2
-    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 (hr.dvd_of_dvd_pow h2))
-    · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).1
-        (hr.dvd_of_dvd_pow h2)))
-  · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hr (by norm_num)).1 h1))
 
 private theorem chevQ_u42_cent_solvable {S : Type} [Group S] [Finite S]
     (hcard : Nat.card S = 25920) (h15 : ∀ x : S, orderOf x ≠ 15) (g : S) (hg5 : g ^ 5 = 1)
@@ -780,8 +617,8 @@ theorem ambiguous_U42_noPComponent (hp : p.Prime) (hp2 : p ≠ 2)
       rw [hpq, hfq] at h
       exact h)).2
   have hnc : ∃ a b : (TauCeti.CFSGIndex.lie ⟨.twistedA 3 q', hv⟩).Group, a * b ≠ b * a :=
-    chevQ_nonab_of_card_not_prime (by rw [hS]; norm_num)
-  have hz := chev_center_eq_bot_of_simple_nonabelian hnc
+    exists_noncomm_of_simple_not_prime (by rw [hS]; norm_num)
+  have hz := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc
   have hout := chevQ_card_outer hz hS (by omega) (by norm_num)
   have : Finite (Outer (TauCeti.CFSGIndex.lie ⟨.twistedA 3 q', hv⟩).Group) :=
     Nat.finite_of_card_ne_zero (by rw [hout]; norm_num)
@@ -791,7 +628,7 @@ theorem ambiguous_U42_noPComponent (hp : p.Prime) (hp2 : p ≠ 2)
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h)
   obtain ⟨g, rfl⟩ := chevQ_conj_of_pow hp hpout α hα
   set_option synthInstance.maxHeartbeats 800000 in
-  have hg : g ^ p = 1 := chevQ_pow_eq_one_of_conj hz hα
+  have hg : g ^ p = 1 := pow_eq_one_of_conj_pow_d4cls hz hα
   have hg1 : g ≠ 1 := by
     rintro rfl
     exact hα1 (map_one _)
@@ -804,18 +641,8 @@ theorem ambiguous_U42_noPComponent (hp : p.Prime) (hp2 : p ≠ 2)
     · exact absurd h hp3
     · exact h
   subst hp5
-  rw [chevQ_fix_conj] at hI
-  exact chevQ_false_of_solvable (chevQ_u42_cent_solvable hS (u42_noFifteen hv hq') g hg hg1) hI
-
-private theorem chevQ_prime_dvd_6048 {r : ℕ} (hr : r.Prime) (h : r ∣ 6048) :
-    r = 2 ∨ r = 3 ∨ r = 7 := by
-  have h' : r ∣ 2 ^ 5 * 3 ^ 3 * 7 := by norm_num; exact h
-  rcases (Nat.Prime.dvd_mul hr).1 h' with h1 | h1
-  · rcases (Nat.Prime.dvd_mul hr).1 h1 with h2 | h2
-    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 (hr.dvd_of_dvd_pow h2))
-    · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).1
-        (hr.dvd_of_dvd_pow h2)))
-  · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hr (by norm_num)).1 h1))
+  rw [u42_fix_conj] at hI
+  exact CFSG.LocalAnalysis.GLTheoremA.amb_false_of_solvable_component (chevQ_u42_cent_solvable hS (u42_noFifteen hv hq') g hg hg1) hI
 
 private theorem chevQ_cent_solvable_of_central {S : Type} [Group S] [Finite S] {p n : ℕ}
     (hp : p.Prime) (hS : Nat.card S = p * n) (hn : n.primeFactors.card ≤ 2) (g : S)
@@ -883,8 +710,8 @@ theorem ambiguous_U33_noPComponent
   have hsimple : IsSimpleGroup (TauCeti.CFSGIndex.lie ⟨.twistedA 2 q', hv⟩).Group :=
     (CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity _ 3 3 1 hmodel').2
   have hnc : ∃ a b : (TauCeti.CFSGIndex.lie ⟨.twistedA 2 q', hv⟩).Group, a * b ≠ b * a :=
-    chevQ_nonab_of_card_not_prime (by rw [hS]; norm_num)
-  have hz := chev_center_eq_bot_of_simple_nonabelian hnc
+    exists_noncomm_of_simple_not_prime (by rw [hS]; norm_num)
+  have hz := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc
   have hout := chevQ_card_outer hz hS (by omega) (by norm_num)
   have : Finite (Outer (TauCeti.CFSGIndex.lie ⟨.twistedA 2 q', hv⟩).Group) :=
     Nat.finite_of_card_ne_zero (by rw [hout]; norm_num)
@@ -894,14 +721,14 @@ theorem ambiguous_U33_noPComponent
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h)
   obtain ⟨g, rfl⟩ := chevQ_conj_of_pow hp hpout α hα
   set_option synthInstance.maxHeartbeats 800000 in
-  have hg : g ^ p = 1 := chevQ_pow_eq_one_of_conj hz hα
+  have hg : g ^ p = 1 := pow_eq_one_of_conj_pow_d4cls hz hα
   have hg1 : g ≠ 1 := by
     rintro rfl
     exact hα1 (map_one _)
   have hpS : p ∣ 6048 := by
     have := orderOf_dvd_natCard g
     rwa [orderOf_eq_prime hg hg1, hS] at this
-  rcases chevQ_prime_dvd_6048 hp hpS with h | h | h
+  rcases prime_dvd_6048 hp hpS with h | h | h
   · exact absurd h hp2
   · subst h
     have hchev : IsChevSimple 3 (TauCeti.CFSGIndex.lie ⟨.twistedA 2 q', hv⟩).Group :=
@@ -914,8 +741,8 @@ theorem ambiguous_U33_noPComponent
     rw [hbot] at hle
     exact glaPComponent_ne_bot' hI (le_bot_iff.1 hle)
   · subst h
-    rw [chevQ_fix_conj] at hI
-    refine chevQ_false_of_solvable (chevQ_cent_solvable_of_central (n := 864) hp (by rw [hS])
+    rw [u42_fix_conj] at hI
+    refine CFSG.LocalAnalysis.GLTheoremA.amb_false_of_solvable_component (chevQ_cent_solvable_of_central (n := 864) hp (by rw [hS])
       ?_ g hg hg1) hI
     decide +kernel
 
@@ -984,7 +811,7 @@ private theorem chevQ_amb_core
   | lie d =>
     by_cases hpq : p = q
     · subst hpq
-      exact (chevQ_false_of_solvable (hA _ hi β hβ hβ1) hI).elim
+      exact (CFSG.LocalAnalysis.GLTheoremA.amb_false_of_solvable_component (hA _ hi β hβ hβ1) hI).elim
     · exact (ambiguous_lie_noPComponent hp hp2 hInner hpq d hi β hβ hβ1 I hI).elim
   | sporadic s => simp [ambiguousChev] at hi
 
@@ -1010,18 +837,14 @@ open CFSG.HardMathSupport.Solomon.Coordinator.LieComp (LieCompsOn)
 open CFSG.Yardstones.Md42047359a2a (lieFamily)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 
-private theorem chevQ_lieIndexChar (d : TauCeti.LieTypeIndex) :
-    lieIndexChar d = d.characteristic := by
-  cases d <;> simp [lieIndexChar]
-
 theorem kdChevDownQ_of_lieComps (hp : p.Prime)
     (hLC : ∀ F, LieCompsOn p F) (hInner : q = p → KDChevInner p) (hAmb : KDAmbDownQ p q) :
     KDChevDownQ p q := by
   intro S _ _ hS hna hchev α hα I hI
   by_cases hα1 : α = 1
   · subst hα1
-    rw [chevQ_fixSubgroup_one] at hI
-    obtain ⟨e⟩ := chevQ_pSimple_top_equiv hp hna hI
+    rw [kdc_fixSubgroup_one] at hI
+    obtain ⟨e⟩ := rtd_nonempty_pSimple_equiv_top hp hna hI
     exact chev_isChevSimple_of_mulEquiv e hchev
   · have hchev0 := hchev
     rcases hchev0 with ⟨i, hi, ⟨e⟩⟩ | ⟨i, hi, ⟨e⟩⟩
@@ -1036,12 +859,12 @@ theorem kdChevDownQ_of_lieComps (hp : p.Prime)
           have hbot := hInner hqp S hS hna (hqp ▸ hchev) α hα hα1 hαin
           exact glaPComponent_ne_bot' hI (le_bot_iff.1 (hbot ▸ le_sSup hI))
         · have hcond : lieIndexChar d.1 ≠ p ∨ ∀ a : S, MulAut.conj a ≠ α := by
-            rw [chevQ_lieIndexChar, show d.1.characteristic = q from hi]
+            rw [HardMathSupport.Solomon.Coordinator.YS08.LieQ.lieIndexChar_eq_characteristic, show d.1.characteristic = q from hi]
             by_cases hqp : q = p
             · exact Or.inr fun a ha => hin ⟨hqp, MonoidHom.mem_range.2 ⟨a, ha⟩⟩
             · exact Or.inl hqp
           have hexp := hLC (lieFamily d.1) S hS hna d rfl ⟨e⟩ α hα hα1 hcond
-          rw [chevQ_lieIndexChar, show d.1.characteristic = q from hi] at hexp
+          rw [HardMathSupport.Solomon.Coordinator.YS08.LieQ.lieIndexChar_eq_characteristic, show d.1.characteristic = q from hi] at hexp
           exact lieCompsExport_isChevSimple hp hexp hI
     · exact hAmb S i hi ⟨e⟩ α hα hα1 I hI
 
@@ -1062,7 +885,7 @@ theorem chevClosureQAt_of_lieComps (hLC : ∀ F, LieCompsOn p F)
   have hAmbSolv : KDAmbSolv p := kdAmbSolv_holds hp hp2 u42_fixSubgroup_solvable
   have hInner : KDChevInner p :=
     kdChevInner_of hp hp2 (kdCharP_of_lieQConstrainedInner hp hLQ) hAmbSolv
-  exact chevClosureQAt_of_kdChevDownQ input18_3_4_holds (fun q _ =>
+  exact chevClosureQAt_of_kdChevDownQ HardMathSupport.Solomon.Coordinator.input18_3_4_holds (fun q _ =>
     kdChevDownQ_of_lieComps hp hLC (fun _ => hInner) (kdAmbDownQ_holds hp hp2 hInner hAmbSolv))
     hp hp2
 
@@ -1074,3 +897,31 @@ theorem chevClosureAt_of_lieComps (hLC : ∀ F, LieCompsOn p F)
 end Final
 
 end CFSG.LocalAnalysis.GLTheoremA
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2711c
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+open CFSG.LocalAnalysis.GLTheoremA
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X] {p : ℕ}
+
+public theorem dvd_card_pSimple (hp : p.Prime) {Y J : Subgroup X} (hJ : GLAPComponent p Y J) :
+    p ∣ Nat.card (PSimple p J) := by
+  have : Fact p.Prime := ⟨hp⟩
+  obtain ⟨hs, hnab⟩ := chev_pSimple_simple_nonabelian hp hJ
+  by_contra hnd
+  have hbot := glaPPrimeCore_pSimple_eq_bot hp hJ
+  have hle : (⊤ : Subgroup (PSimple p J)) ≤ GLAPPrimeCore p (PSimple p J) := by
+    refine le_sSup ⟨inferInstance, ?_⟩
+    rw [Subgroup.card_top]
+    exact (hp.coprime_iff_not_dvd).2 hnd
+  rw [hbot, top_le_iff] at hle
+  obtain ⟨a, b, hab⟩ := hnab
+  apply hab
+  have ha : a = 1 := by rw [← Subgroup.mem_bot, hle]; trivial
+  have hb : b = 1 := by rw [← Subgroup.mem_bot, hle]; trivial
+  rw [ha, hb]
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2711c

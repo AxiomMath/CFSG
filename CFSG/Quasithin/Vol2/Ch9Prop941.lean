@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch9Sec4Core
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,28 +10,6 @@ namespace CFSG.Quasithin.H13.Ch9
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Quasithin.H Matrix
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ}
-
-omit [Finite G] in
-theorem map_conj_centralizer_singleton (v m : G) :
-    (Subgroup.centralizer ({v} : Set G)).map (MulAut.conj m).toMonoidHom =
-      Subgroup.centralizer ({m * v * m⁻¹} : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have hy' : y * v = v * y := Subgroup.mem_centralizer_singleton_iff.mp hy
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    show m * y * m⁻¹ * (m * v * m⁻¹) = m * v * m⁻¹ * (m * y * m⁻¹)
-    calc m * y * m⁻¹ * (m * v * m⁻¹) = m * (y * v) * m⁻¹ := by group
-      _ = m * (v * y) * m⁻¹ := by rw [hy']
-      _ = m * v * m⁻¹ * (m * y * m⁻¹) := by group
-  · intro hx
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    refine ⟨m⁻¹ * x * m, ?_, by simp [mul_assoc]⟩
-    show m⁻¹ * x * m ∈ Subgroup.centralizer ({v} : Set G)
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc m⁻¹ * x * m * v = m⁻¹ * (x * (m * v * m⁻¹)) * m := by group
-      _ = m⁻¹ * ((m * v * m⁻¹) * x) * m := by rw [hx]
-      _ = v * (m⁻¹ * x * m) := by group
 
 theorem isSylowIn_map_conj' {p : ℕ} [Fact p.Prime] {P H : Subgroup G} (hP : IsSylowIn p P H)
     (g : G) :
@@ -124,8 +103,8 @@ theorem prop941 (h36 : A36ForSQTK) (h312 : A312ForSQTK)
   have hMv' : Mv.map (MulAut.conj m).toMonoidHom =
       fsuM T L ⊓ Subgroup.centralizer ({v'} : Set G) := by
     rw [hMv, Subgroup.map_inf_eq _ _ _ (MulAut.conj m).injective,
-      Ch1Sec3.map_conj_eq_of_mem_normalizer (H := fsuM T L) (Subgroup.le_normalizer hmM),
-      map_conj_centralizer_singleton]
+      map_conj_eq_of_mem_normalizer' (H := fsuM T L) (Subgroup.le_normalizer hmM),
+      map_centralizer_singleton_conj]
   have hS₀' := isSylowIn_map_conj' hS₀ m
   rw [hMv'] at hS₀'
   have hsyl' : IsSylowTwoOf (T ⊓ Subgroup.centralizer ({v'} : Set G))
@@ -152,7 +131,7 @@ theorem prop941 (h36 : A36ForSQTK) (h312 : A312ForSQTK)
     rw [← hW', conj_lPt hmM]
   have hGv' : Subgroup.centralizer ({v'} : Set G) =
       (Subgroup.centralizer ({v} : Set G)).map (MulAut.conj m).toMonoidHom :=
-    (map_conj_centralizer_singleton v m).symm
+    (map_centralizer_singleton_conj v m).symm
   have hback : ∀ A : Subgroup G,
       (A.map (MulAut.conj m).toMonoidHom).map (MulAut.conj m⁻¹).toMonoidHom = A := by
     intro A
@@ -168,8 +147,8 @@ theorem prop941 (h36 : A36ForSQTK) (h312 : A312ForSQTK)
       exact ⟨y, hy, rfl⟩
     have h1 := hc2 hy'
     rw [hLW'] at h1
-    have h3 := mem_normalizer_map_conj (X := (lPt T L (inV e (Om4Pt.lineM X₀))).map
-      (MulAut.conj m).toMonoidHom) (g := m⁻¹) (y := y) (by simpa [mul_assoc] using h1)
+    have h3 := AGLEmbedding.mem_normalizer_map_conj_of_conj_mem (A := (lPt T L (inV e (Om4Pt.lineM X₀))).map
+      (MulAut.conj m).toMonoidHom) (a := m⁻¹) (g := y) (by simpa [mul_assoc] using h1)
     rwa [hback] at h3
 
 end IsCoord

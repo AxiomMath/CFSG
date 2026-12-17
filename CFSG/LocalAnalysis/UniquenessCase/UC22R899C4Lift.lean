@@ -64,7 +64,7 @@ theorem uc22r899c4_exists_normalizing_copy {M X : Subgroup G} {p r : ℕ} (hp : 
       exact (hQY hx).1
     exact Subgroup.mem_inf.2 ⟨x.2, Subgroup.mem_subgroupOf.1 hxN⟩
   · rw [Subgroup.card_map_of_injective M.subtype_injective,
-      ← UC6S846.card_map_of_disjoint_ker _ Q hdisj, hQD]
+      ← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint _ Q hdisj, hQD]
   · rintro a ⟨x, hx, hxa⟩
     obtain rfl : x = a := Subtype.ext hxa
     exact (hQY hx).2

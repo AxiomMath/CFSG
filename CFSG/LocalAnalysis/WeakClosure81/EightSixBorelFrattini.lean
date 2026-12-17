@@ -28,7 +28,7 @@ theorem conj_le_sup_ker (hD : Borel86Data V H T S ψ ρ t₀) {g : G}
   have hu' : u = (k : G) * (((⟨k, hkH⟩ : ↥H)⁻¹ * ⟨u, huH⟩ : ↥H) : G) := by
     simp
   rw [hu']
-  exact mul_mem (mem_sup_left k.2) (mem_sup_right ⟨_, hker, rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_left k.2) (Subgroup.mem_sup_right ⟨_, hker, rfl⟩)
 
 theorem false_of_normalizersInMTwo (hD : Borel86Data V H T S ψ ρ t₀)
     (hN : NormalizersInMTwo V H (E3.wClos V 0 T)) : False := by

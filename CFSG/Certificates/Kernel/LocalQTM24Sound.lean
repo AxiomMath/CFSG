@@ -12,6 +12,8 @@ import CFSG.Certificates.Kernel.LocalQTM24Snd.Iset
 import CFSG.Certificates.Kernel.LocalQTM24Snd.Sub
 public import CFSG.Certificates.Kernel.LocalQTWordSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Fix
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -49,17 +51,6 @@ theorem evalWK_codeP {n : ℕ} (hn : n ≤ 32) (gs : List (Perm (Fin n))) (w : L
 
 theorem codeP_inj {n : ℕ} (hn : n ≤ 32) : Function.Injective (codeP : Perm (Fin n) → ℕ) :=
   fun _ _ h => CFSG.KC.LQT.P.code_inj hn h
-
-theorem x0_sound {n : ℕ} (hn : n ≤ 32) (gs : List (Perm (Fin n))) (xW : List ℕ)
-    (h : x0K n (gs.map codeP) xW = true) :
-    (xPow (evalW (gs.map RN.enc) xW) 5 == 1 && evalW (gs.map RN.enc) xW != 1) = true := by
-  exact CFSG.KC.LQT.M24Snd.x0_snd hn gs xW h
-
-theorem sub_sound {n : ℕ} (hn : n ≤ 32) (gs : List (Perm (Fin n))) (pW : List (List ℕ))
-    (d size : ℕ) (h : subK n (gs.map codeP) pW d size = true)
-    (hb : size * pW.length ≤ 131072) :
-    subgroupCheck (gs.map RN.enc) pW d size = true := by
-  exact CFSG.KC.LQT.M24Snd.sub_snd hn gs pW d size h hb
 
 theorem iset_sound {n : ℕ} (hn : n ≤ 32) (gs : List (Perm (Fin n))) (g0 g1 g2 g3 : Perm (Fin n))
     (pW : List (List ℕ)) (d r : ℕ) (xW : List ℕ) (c1 c2 c3 c4 c5 : ECert) (Els : List (List ℕ))
@@ -236,7 +227,7 @@ theorem soundP (c : ECert) (gl : List (Perm (Fin n)))
       have h2 : g * e * g⁻¹ = x := by rw [h1]; group
       rw [h2]
       exact hxE
-    apply mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall
     have hle : Subgroup.closure {g | g ∈ eG} ≤
         (Subgroup.closure {g | g ∈ eG}).comap (MulAut.conj g).toMonoidHom := by
       rw [Subgroup.closure_le]
@@ -245,7 +236,7 @@ theorem soundP (c : ECert) (gl : List (Perm (Fin n)))
     intro x hx
     exact hle hx
   exact
-    { comm := closure_comm (S := {g | g ∈ eG}) hEcommG
+    { comm := GroupTheory.TwoWeights.closure_comm (S := {g | g ∈ eG}) hEcommG
       cardE := by rw [hcardE, ← hEs]; exact hEsize
       memE := fun x => by rw [hmemE x, hEs]
       surjE := fun ε hε => by
@@ -259,18 +250,6 @@ theorem soundP (c : ECert) (gl : List (Perm (Fin n)))
       le := by
         rw [Subgroup.closure_le]
         exact fun g hg => hnormgen g hg }
-
-theorem evalW_mem {G : Type*} [Group G] (gs : List G) (w : List ℕ) :
-    evalW gs w ∈ Subgroup.closure {g | g ∈ gs} := by
-  induction w with
-  | nil => exact Subgroup.one_mem _
-  | cons i w ih =>
-    refine Subgroup.mul_mem _ ?_ ih
-    rcases Nat.lt_or_ge i gs.length with hi | hi
-    · rw [List.getD_eq_getElem _ _ hi]
-      exact Subgroup.subset_closure (List.getElem_mem hi)
-    · rw [List.getD_eq_default _ _ hi]
-      exact Subgroup.one_mem _
 
 theorem map_codeP_evalW (hn : n ≤ 32) (gl : List (Perm (Fin n))) (ws : List (List ℕ)) :
     (ws.map (evalW gl)).map codeP = ws.map (evalWK n (gl.map codeP)) := by
@@ -286,7 +265,7 @@ theorem mem_of_wordEq (hn : n ≤ 32) (gl : List (Perm (Fin n))) (nW : List (Lis
     Nat.eq_of_beq_eq_true h
   rw [e1, evalWK_codeP hn, evalWK_codeP hn] at h'
   rw [← codeP_inj hn h']
-  exact evalW_mem _ w
+  exact QuasithinUnique.Vol2Native.A312L.PermLat.evalW_mem_closure _ w
 
 theorem allZ_spec {α : Type} {f : α → List ℕ → Bool} :
     ∀ {l : List α} {m : List (List ℕ)}, allZ l m f = true → ∀ x ∈ l, ∃ y ∈ m, f x y = true
@@ -294,7 +273,7 @@ theorem allZ_spec {α : Type} {f : α → List ℕ → Bool} :
   | _ :: _, [], h => absurd h (by simp [allZ])
   | x :: l, y :: m, h => by
     have e : allZ (x :: l) (y :: m) f = CFSG.KC.Ord.andB (f x y) (allZ l m f) := rfl
-    rw [e, CFSG.KC.LQT.L.andB_eq, Bool.and_eq_true] at h
+    rw [e, Misc.E6Std.andB_eq', Bool.and_eq_true] at h
     intro z hz
     rcases List.mem_cons.1 hz with rfl | hz
     · exact ⟨y, List.mem_cons_self, h.1⟩

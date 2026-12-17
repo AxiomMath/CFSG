@@ -44,7 +44,7 @@ theorem minimal_incomplete_normal_compatible_eq_bot {G : Type u} [Group G] [Fini
   have hpgroup : IsPGroup prime actor := IsPGroup.of_card hcard
   let quotient := QuotientGroup.mk' kernel
   have hinjective := quotient_actor_injOn_of_compatible_kernel prime hprime actor kernel signalizer hpgroup hcompatible
-  have hquotientSmall := quotient_card_lt_of_nontrivial_subgroup kernel hkernelNe
+  have hquotientSmall := card_quotient_lt_of_ne_bot kernel hkernelNe
   have hspectrumLe := Set.ncard_le_ncard
     (signalizerSpectrum_mapped_subset quotient actor signalizer hinjective)
     (signalizerSpectrum_finite actor signalizer)

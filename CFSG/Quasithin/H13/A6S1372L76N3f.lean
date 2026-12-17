@@ -5,6 +5,10 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Quasithin.H13.A6S1372L76G
 public import CFSG.Quasithin.H13.A6S13812
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -45,7 +49,7 @@ theorem isPGroup_cLT (hhat : ¬ IsHatA6 L) :
   obtain ⟨l, hl, t, ht, rfl⟩ := hx
   obtain ⟨a, ha⟩ := S.h13.sylow.1 ⟨t, ht⟩
   have hta : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-  obtain ⟨l', hl', he⟩ := U3.pow_mem_mul_of_normalizes' hl (S.T_le_NL ht) (2 ^ a)
+  obtain ⟨l', hl', he⟩ := exists_pow_eq_mul hl (S.T_le_NL ht) (2 ^ a)
   rw [hta, mul_one] at he
   have hC : (l * t) ^ 2 ^ a ∈ Subgroup.centralizer (V : Set G) := Subgroup.pow_mem _ hxC _
   rw [he] at hC
@@ -57,7 +61,7 @@ theorem isPGroup_cLT (hhat : ¬ IsHatA6 L) :
 theorem inf_M_le_NV' {H : Subgroup G} (hH : H ∈ S.Hz) :
     H ⊓ Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (V : Set G) := by
   rw [← S.conjClosure_V1_L]
-  refine A5.le_normalizer_of_forall_conj_mem fun g hg v hv => ?_
+  refine CFSG.le_normalizer_of_conj fun g hg v hv => ?_
   have hgz : g * S.z * g⁻¹ = S.z := by
     have h1 : g ∈ S.G1 := hH.2.1 hg.1
     rw [Setting4.G1, Subgroup.mem_centralizer_singleton_iff] at h1
@@ -142,8 +146,8 @@ theorem cLT_eq (hhat : ¬ IsHatA6 L) :
   refine le_antisymm (le_pCoreOf_of_le_normalizer 2 inf_le_left ?_ (S.isPGroup_cLT hhat)) ?_
   · intro g hg
     refine mem_normalizer_inf_of (Subgroup.le_normalizer hg) ?_
-    exact normalizes_of_conj_mem (X := L ⊔ T)
-      (fun l hl y hy => conj_centralizer_mem (hLTV hl) hy) hg
+    exact le_normalizer_of_conj (T := L ⊔ T)
+      (fun l hl y hy => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hLTV hl) hy) hg
   · rw [← S.cT]
     exact inf_le_inf_right _ le_sup_right
 
@@ -194,7 +198,7 @@ theorem d4_of (h139 : Stmt13_3_9) (h37 : A37ForSQTK)
     (hKN : K ≤ Subgroup.normalizer (N : Set G)) : N = ⊥ := by
   by_contra hN1
   have hloc : IsTwoLocal (Subgroup.normalizer (N : Set G)) := ⟨N, hN1, hN2, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hM := S.uniqueM.2 M' ⟨hM', hLT.trans hle⟩
   apply (S.lem13812_one h139 h37 h38 hH hK).1
   rw [← hM]

@@ -8,6 +8,7 @@ import CFSG.Quasithin.Recognition.St84.Gen.G2qAmalIndecSplit
 import CFSG.Quasithin.Recognition.St84.Gen.L2QuadSecNat
 import CFSG.Quasithin.Background.SpecialPGroupCenter
 import CFSG.Quasithin.EmptyFaithful.S1422Center
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -52,7 +53,7 @@ omit [Finite G] in
 private theorem natE_exists_splitData (hD : G2qLocalData L1 L2 S f) (c : G2qCoordRight L2 S f) :
     ∃ nv zv : G → Fin 2 → c.F,
       G2qSplitData L2 (pCoreOf 2 L2) (centerOf (pCoreOf 2 L2)) c.W c.α nv zv := by
-  obtain ⟨nv, hnv⟩ := c.natW.exists_isNatSecCoord fun ℓ hℓ x hx => conj_mem_pCoreOf_of_mem hℓ hx
+  obtain ⟨nv, hnv⟩ := c.natW.exists_isNatSecCoord fun ℓ hℓ x hx => EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj hℓ hx
   obtain ⟨zv, hzv⟩ := c.nat.exists_isNatSecCoord fun ℓ hℓ x hx =>
     mem_centerOf_conj_of_mem_normalizer (le_normalizer_pCoreOf 2 L2 hℓ) hx
   exact ⟨nv, zv, c.surj, pCoreOf_le 2 L2, c.center_le, c.le_pCoreOf,
@@ -133,7 +134,7 @@ private theorem natE_conf (hf : 3 ≤ f) (hH : Hyp111 L1 L2 S) (hD : G2qLocalDat
       le_right := hS2
       core_left := hH.pCoreOf_le_left
       core_right := hH.pCoreOf_le_right
-      conj_left := fun l hl x hx => conj_mem_pCoreOf_of_mem hl hx
+      conj_left := fun l hl x hx => EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj hl hx
       center_left := fun z hz l hl => by
         rw [hD.center_left] at hz
         exact mul_comm_of_mem_centerOf hz hl

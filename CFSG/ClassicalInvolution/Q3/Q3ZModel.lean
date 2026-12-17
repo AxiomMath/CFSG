@@ -20,9 +20,6 @@ theorem orderOf_not_dvd_three_of_center_sp {K : Type} [Field K] {n : ℕ} (hn : 
   have := Nat.le_of_dvd (by norm_num) (h3.trans hord)
   omega
 
-theorem statedLieAdmissible_psp2 : StatedLieAdmissible .PSp 2 3 1 :=
-  ⟨Nat.prime_three, le_rfl, le_rfl, by decide⟩
-
 theorem statedLieAdmissible_psp3 : StatedLieAdmissible .PSp 3 3 1 :=
   ⟨Nat.prime_three, le_rfl, by norm_num, by decide⟩
 
@@ -37,7 +34,7 @@ theorem fundamentalSingleClass_psp3 :
 
 theorem fundamentalSingleClass_psp2 :
     FundamentalSingleClass .PSp (modelUniv .PSp 2 3 1 Nat.prime_three).D :=
-  ModelFacts.fundamentalSingleClass .PSp 2 3 1 Nat.prime_three trivial statedLieAdmissible_psp2
+  ModelFacts.fundamentalSingleClass .PSp 2 3 1 Nat.prime_three trivial admissible_psp_two_three
     (by decide) (by decide)
 
 theorem nonempty_extModel3_psp : Nonempty (Q3W.ExtModel3 .PSp 3 .PSp 2 1) := by
@@ -51,7 +48,7 @@ theorem nonempty_extModel3_psp : Nonempty (Q3W.ExtModel3 .PSp 3 .PSp 2 1) := by
   have hplane2 : ∀ R : Subgroup (StatedSp 2 F),
       (∃ P, Models.SymplecticPairs.IsHyperbolicPlane P ∧ R = Models.SymplecticPairs.planeGroup P) →
       R ∈ fundamentalSubgroups .PSp (modelUniv .PSp 2 3 1 Nat.prime_three).D := fun R h =>
-    (Models.SymplecticPairs.mem_fundamentalSubgroups_PSp_iff statedLieAdmissible_psp2 R).2 h
+    (Models.SymplecticPairs.mem_fundamentalSubgroups_PSp_iff admissible_psp_two_three R).2 h
   have hL3 : L3 ∈ fundamentalSubgroups .PSp (modelUniv .PSp 3 3 1 Nat.prime_three).D :=
     hplane3 _ ⟨stdPlane F 3 (Fin.last 2), isHyperbolicPlane_stdPlane _,
       (planeGroup_stdPlane _).symm⟩

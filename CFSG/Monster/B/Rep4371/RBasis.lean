@@ -127,7 +127,7 @@ theorem bform_Rraw_X {k l : ℕ} (h1 : 23 ≤ k) (h2 : k ≤ 2322) (h1' : 23 ≤
   by_cases hkl : k = l
   · subst hkl
     rw [ite_eq_left rfl, gR, ite_eq_right (by omega), ite_eq_right (by omega),
-      Rraw_xLab hoct h1 h2, Xlift_labelElt, Xlift_labelElt, bform_inX_inX']
+      Rraw_xLab hoct h1 h2, CFSG.Monster.Griess.Xlift_labelElt, CFSG.Monster.Griess.Xlift_labelElt, Parity.bform_inX_inX]
     refine dotProduct_single_sub fun h => ?_
     have := (xLab_injective hoct h1 h2 h1 h2 (labelIdx_injective h)).2
     exact Bool.false_ne_true this

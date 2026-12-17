@@ -142,7 +142,7 @@ theorem u3RootCoords_of_mulEquiv [Finite E] [CharP E 2] {L T₁ : Subgroup G}
     obtain ⟨hyL, h1⟩ := hkey y hy
     obtain ⟨hy'L, h2⟩ := hkey y' hy'
     obtain ⟨hyy'L, h3⟩ := hkey (y * y') (mul_mem hy hy')
-    apply CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ
+    apply BenderSuzuki.Converse.hUPSU_injective J hJ
     rw [map_mul, h1, h2, h3, ← map_mul]
     rfl
   have hsurj : ∀ z : hermitianUnipotentCoord J, ∃ y ∈ T₁, u3Coord J hJ φ y = z := by
@@ -153,7 +153,7 @@ theorem u3RootCoords_of_mulEquiv [Finite E] [CharP E 2] {L T₁ : Subgroup G}
     have hφ : φ ⟨((φ.symm w : L) : G), hyL⟩ = w := by
       rw [Subtype.coe_eta, MulEquiv.apply_symm_apply]
     have hyT : ((φ.symm w : L) : G) ∈ T₁ := (hT₁ _).mpr ⟨hyL, by rw [hφ]; exact hwR⟩
-    refine ⟨_, hyT, CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ ?_⟩
+    refine ⟨_, hyT, BenderSuzuki.Converse.hUPSU_injective J hJ ?_⟩
     obtain ⟨hyL', h1⟩ := hkey _ hyT
     rw [h1, hφ]
   refine ⟨fun y _ => (u3Coord J hJ φ y).2, fun y hy y' hy' => ?_, fun y hy y' hy' => ?_,
@@ -244,7 +244,7 @@ theorem exists_rootCoords_of_card_sylow (h : U3Start G L f t T)
   constructor
   · rintro ⟨hyL', hyZ⟩
     obtain ⟨z, hz0, hz⟩ := (mem_rootCenter_unitaryCoverRoot_iff J hJ f hcard hfixed).mp hyZ
-    have : z = u3Coord J hJ φ y := CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ (by rw [hz, hkey])
+    have : z = u3Coord J hJ φ y := BenderSuzuki.Converse.hUPSU_injective J hJ (by rw [hz, hkey])
     simp only
     rw [← this]
     exact hz0
@@ -255,3 +255,13 @@ theorem exists_rootCoords_of_card_sylow (h : U3Start G L f t T)
 end U3Start
 
 end CFSG.SeitzReduction.RankOne
+
+end
+
+namespace CFSG.SeitzReduction.RankOne.U3C1Torus
+open Subgroup
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type*} [Group G] {E : Type*} [Field E] {T₁ : Subgroup G} {σ : E →+* E} {u : G → E} {v : G → E}
+
+end CFSG.SeitzReduction.RankOne.U3C1Torus

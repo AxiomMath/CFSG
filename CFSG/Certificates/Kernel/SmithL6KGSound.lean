@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Certificates.Kernel.SmithL6KWedge
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Init.Data.Bool
+import CFSG.Shared.Mathlib.Data.Bool.Basic_3
+import CFSG.Shared.Mathlib.Data.Nat.Basic
 
 public section
 
@@ -9,14 +14,9 @@ namespace CFSG.SmithL6.K
 open CFSG.SmithL6
 open CFSG.SmithE (tri applyCols)
 
-theorem tvApply_eq_tvA (k x : Nat) : tvApply k x = tvA (tvPair k) x := by
-  unfold tvApply tvA
-  obtain ⟨v, φ⟩ := tvPair k
-  rfl
-
 theorem tvA_xor (p : Nat × Nat) (x y : Nat) : tvA p (x ^^^ y) = tvA p x ^^^ tvA p y := by
   unfold tvA
-  rw [form_xor_right]
+  rw [CFSG.SmithL6.Kernel.form_xor]
   cases form p.2 x <;> cases form p.2 y <;>
     simp only [Bool.true_xor, Bool.false_xor, Bool.not_true, Bool.not_false, Bool.false_eq_true,
       ↓reduceIte] <;>
@@ -33,8 +33,8 @@ theorem tvA_tvA {p : Nat × Nat} (hp : TvP p) (x : Nat) : tvA p (tvA p x) = x :=
   cases hx : form φ x
   · simp [hx]
   · simp only [↓reduceIte]
-    rw [form_xor_right, hx, hφv]
-    simp [Nat.xor_assoc]
+    rw [CFSG.SmithL6.Kernel.form_xor, hx, hφv]
+    simp
 
 theorem tvA_conjP {p : Nat × Nat} (hp : TvP p) (q : Nat × Nat) (x : Nat) :
     tvA (conjP p q) x = tvA p (tvA q (tvA p x)) := by
@@ -44,7 +44,7 @@ theorem tvA_conjP {p : Nat × Nat} (hp : TvP p) (q : Nat × Nat) (x : Nat) :
     unfold conjP tvA
     simp only
     cases hφw : form φ w <;> cases hψx : form ψ x <;>
-      simp [form_xor_left, form_xor_right, hφw, hψx]
+      simp [form_xor_left, CFSG.SmithL6.Kernel.form_xor, hφw, hψx]
   have e2 : (conjP (w, ψ) (v, φ)).1 = tvA (w, ψ) v := rfl
   have lhs : tvA (conjP (w, ψ) (v, φ)) x =
       if form φ (tvA (w, ψ) x) then x ^^^ tvA (w, ψ) v else x := by
@@ -63,8 +63,8 @@ theorem tvA_conjP {p : Nat × Nat} (hp : TvP p) (q : Nat × Nat) (x : Nat) :
 
 theorem tvApply_tvImg {g u : Nat} (hg : g < 1953) (hu : u < 1953) (x : Nat) :
     tvApply (tvImg g u) x = tvApply g (tvApply u (tvApply g x)) := by
-  rw [tvApply_eq_tvA, tvPair_tvImg hg hu, tvA_conjP (tvP_tvPair hg), tvApply_eq_tvA,
-    tvApply_eq_tvA, tvApply_eq_tvA]
+  rw [CertificateChecks.KernelSmithL6K.tvApply_eq, tvPair_tvImg hg hu, tvA_conjP (tvP_tvPair hg), CertificateChecks.KernelSmithL6K.tvApply_eq,
+    CertificateChecks.KernelSmithL6K.tvApply_eq, CertificateChecks.KernelSmithL6K.tvApply_eq]
 
 theorem tvCols_lt {k m : Nat} (hm : m < 20) : (tvCols k)[m]! < 2 ^ 20 := by
   rw [tvCols_get hm]
@@ -95,13 +95,13 @@ theorem tvCols_tvImg {g u : Nat} (hg : g < 1953) (hu : u < 1953) :
       applyCols (tvCols g) (applyCols (tvCols u) (applyCols (tvCols g) x)) := by
   refine xorAdd_ext (applyCols_xorL _) (fun a b => by simp only [applyCols_xorL]) 20 ?_
   intro m hm
-  obtain ⟨h0, h1, h2⟩ := tri_lt6 m hm
+  obtain ⟨h0, h1, h2⟩ := SmithE.K.tri_lt m hm
   have l := fun {k x : Nat} (hk : k < 1953) (hx : x < 64) => tvApply_lt hk hx
-  rw [← wedge3_tri m hm, tvCols_wedge3 _ (pow_lt64 h0) (pow_lt64 h1) (pow_lt64 h2),
-    tvCols_wedge3 _ (pow_lt64 h0) (pow_lt64 h1) (pow_lt64 h2),
-    tvCols_wedge3 _ (l hg (pow_lt64 h0)) (l hg (pow_lt64 h1)) (l hg (pow_lt64 h2)),
-    tvCols_wedge3 _ (l hu (l hg (pow_lt64 h0))) (l hu (l hg (pow_lt64 h1)))
-      (l hu (l hg (pow_lt64 h2))),
+  rw [← wedge3_tri m hm, tvCols_wedge3 _ (KC.Misc.Oq.two_pow_lt h0) (KC.Misc.Oq.two_pow_lt h1) (KC.Misc.Oq.two_pow_lt h2),
+    tvCols_wedge3 _ (KC.Misc.Oq.two_pow_lt h0) (KC.Misc.Oq.two_pow_lt h1) (KC.Misc.Oq.two_pow_lt h2),
+    tvCols_wedge3 _ (l hg (KC.Misc.Oq.two_pow_lt h0)) (l hg (KC.Misc.Oq.two_pow_lt h1)) (l hg (KC.Misc.Oq.two_pow_lt h2)),
+    tvCols_wedge3 _ (l hu (l hg (KC.Misc.Oq.two_pow_lt h0))) (l hu (l hg (KC.Misc.Oq.two_pow_lt h1)))
+      (l hu (l hg (KC.Misc.Oq.two_pow_lt h2))),
     tvApply_tvImg hg hu, tvApply_tvImg hg hu, tvApply_tvImg hg hu]
 
 theorem fB_xor_left (u u' v : Nat) : fB (u ^^^ u') v = (fB u v ^^ fB u' v) := by
@@ -126,12 +126,6 @@ theorem fB_xor_right (u v v' : Nat) : fB u (v ^^^ v') = (fB u v ^^ fB u v') := b
   rw [e]
   exact foldl_xor_split _ _ _ false
 
-theorem toNat_xorB (p q : Bool) : (p ^^ q).toNat = p.toNat ^^^ q.toNat := by
-  cases p <;> cases q <;> rfl
-
-theorem eq_of_toNatB {p q : Bool} (h : p.toNat = q.toNat) : p = q := by
-  cases p <;> cases q <;> first | rfl | exact absurd h (by decide)
-
 theorem fB_inv_of_basis {T : Nat → Nat} (hT : ∀ a b, T (a ^^^ b) = T a ^^^ T b)
     (h : ∀ a < 20, ∀ b < 20, fB (T (2 ^ a)) (T (2 ^ b)) = fB (2 ^ a) (2 ^ b)) :
     ∀ x < 2 ^ 20, ∀ y < 2 ^ 20, fB (T x) (T y) = fB x y := by
@@ -141,16 +135,16 @@ theorem fB_inv_of_basis {T : Nat → Nat} (hT : ∀ a b, T (a ^^^ b) = T a ^^^ T
       (G := fun x => (fB x (2 ^ b)).toNat) ?_ ?_ 20
       (fun a ha => by simp only [h a ha b hb]) x hx)
     · intro a a'
-      simp only [hT, fB_xor_left, toNat_xorB]
+      simp only [hT, fB_xor_left, KC.Trace6091.toNat_xor]
     · intro a a'
-      simp only [fB_xor_left, toNat_xorB]
+      simp only [fB_xor_left, KC.Trace6091.toNat_xor]
   intro x hx y hy
   refine eq_of_toNatB (xorAdd_ext (F := fun y => (fB (T x) (T y)).toNat)
     (G := fun y => (fB x y).toNat) ?_ ?_ 20 (fun b hb => by simp only [h1 b hb x hx]) y hy)
   · intro a a'
-    simp only [hT, fB_xor_right, toNat_xorB]
+    simp only [hT, fB_xor_right, KC.Trace6091.toNat_xor]
   · intro a a'
-    simp only [fB_xor_right, toNat_xorB]
+    simp only [fB_xor_right, KC.Trace6091.toNat_xor]
 
 theorem reach_gens {G : List Nat} (hR : Reach 1953 G.length (· == 0)
     (fun s u v => tvImg (G.getD s 0) u == v)) (P : Nat → Prop) (h0 : P 0)

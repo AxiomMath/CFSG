@@ -29,7 +29,7 @@ theorem not_isComponentOf_of_hasPrimeConstraint {p : ℕ} [Fact p.Prime] {H : Su
   obtain ⟨N, hN, hNp, hC⟩ := hc
   have : Group.IsNilpotent N := hNp.isNilpotent
   have hcomm := CFSG.ComponentClassification.LocalComponents.commutes_with_solvable_subnormal L N
-    hL (CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal hN.isSubnormal)
+    hL (IsSubnormal.of_mathlib hN.isSubnormal)
   have hLN : L ≤ N := (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm).trans hC
   have hLp : IsPGroup p L := hNp.to_le hLN
   have : Group.IsNilpotent L := hLp.isNilpotent

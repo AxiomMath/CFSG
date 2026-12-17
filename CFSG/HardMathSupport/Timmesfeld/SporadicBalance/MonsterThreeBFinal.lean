@@ -3,12 +3,13 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThreeBCensus
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThreeBWit
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThreeBGmat
-public import Certificates.Certificate136201
 public import Certificates.Certificate136202
 public import Certificates.Certificate136203
 public import Certificates.Certificate136204
 public import Certificates.Certificate136205
 public import Certificates.Certificate136206
+public import Certificates.Kernel.M3BSyl.Sylow
+import CFSG.Shared.Monster.Tri.GmatF1Type
 
 public section
 
@@ -25,12 +26,12 @@ open CFSG.Open CFSG.Monster.AxisCount CFSG.AGLEmbedding.Norton.MON5_7 CFSG.Monst
 
 theorem twoAPureKlein_three_Gmat : TwoAPureKlein 3 Gmat := by
   have hE := m3bEqs_all
-  have hM := m3bMoves_all
-  have ht : IsTwoA tGmat := ⟨CFSG.Monster.Tri.orderOf_tGmat, natCard_centralizer_tStar⟩
+  have hM := Certificates.certificate136224
+  have ht : IsTwoA tGmat := ⟨CFSG.Monster.Tri.orderOf_tGmat, MonsterFiveGmat.natCard_centralizer_tGmat⟩
   have hE' : agreeAll (m3bBaseEqs ++ m3bClassEqs) = true := hE
   obtain ⟨-, -, -, ht3, -⟩ := base_facts (agreeAll_append_iff.1 hE').1
   refine twoAPureKlein_three_of Certificates.certificate136200
-    Certificates.certificate136201 Certificates.certificate136202
+    CFSG.KC.M3BS.m3bs_sylFact CertificateChecks.Batch136202.check_certificate
     (fun k hk => ?_) ht3 (rootGood_of_eqs ht hE hM)
   interval_cases k
   · exact Certificates.certificate136203

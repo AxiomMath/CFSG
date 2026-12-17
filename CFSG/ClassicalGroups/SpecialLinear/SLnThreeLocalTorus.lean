@@ -276,18 +276,6 @@ theorem two_le_pRank_centralizer_range_of_dvd_add_one [Finite K] (hq : Nat.card 
     (w := vecOfBlk hn (Pi.single (q', 1) 1)) (blockEmb_mulVec_vecOfBlk_of_ne hn (by decide) T q')
     (blockEmb_mulVec_vecOfBlk_ne_of hn 1 T q' hq')
 
-private theorem le_pRank_of_pi_zpowers {G : Type*} [Group G] [Finite G] {M : Type*}
-    [CommGroup M] {p : ℕ} [Fact p.Prime] {t : M} (ht : orderOf t = p) {k : ℕ} {H : Subgroup G}
-    (f : (Fin k → Subgroup.zpowers t) →* G) (hf : Function.Injective f) (hH : f.range ≤ H) :
-    k ≤ pRank p H := by
-  refine CFSG.SectionRank.le_pRank_of_injective (Fact.out : p.Prime).one_lt
-    (fun a b => mul_comm a b) (fun a => ?_) ?_ f hf hH
-  · funext i
-    have h := pow_card_eq_one' (G := Subgroup.zpowers t) (x := a i)
-    rwa [Nat.card_zpowers, ht] at h
-  · rw [Nat.card_pi]
-    simp [Nat.card_zpowers, ht]
-
 private def lastMat (hn : n = 6 ∨ n = 7) (z : K) : Matrix (Fin n) (Fin n) K :=
   Matrix.reindex (blkEquiv hn).symm (blkEquiv hn).symm
     (Matrix.fromBlocks 1 0 0 (Matrix.scalar (Fin (n - 6)) z))

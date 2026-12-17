@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.SporadicNoA7
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk714SporM12J2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.HSInvolutions
+import CFSG.Shared.Walter.J1Props.Facts
 
 public section
 
@@ -35,7 +36,7 @@ theorem card_fixedSubgroup_m11 {S : Type} [Group S] (e : S ≃* NativeSporadic.M
   have hα1 : MulAut.congr e σ ≠ 1 := fun h =>
     hσ1 ((MulAut.congr e).injective (by rw [map_one]; exact h))
   rw [show Nat.card (fixedSubgroup σ) = Nat.card ↥(CFSG.GH74.Uniqueness.Bender.autFixed σ)
-      from rfl, ← CFSG.GH74.Generic.S45.card_fixed_congr' e σ]
+      from rfl, ← GH74.Generic.S45.ru_card_autFixed_congr e σ]
   exact CFSG.GH74.Generic.S45.LAlt.m11_fixed_card _ hα2 hα1
 
 end Fixed
@@ -51,7 +52,7 @@ theorem card_fixedSubgroup_m12 {S : Type} [Group S] (e : S ≃* NativeSporadic.M
     rw [MulEquiv.orderOf_eq]
     exact hσ
   rw [show Nat.card (fixedSubgroup σ) = Nat.card ↥(CFSG.GH74.Uniqueness.Bender.autFixed σ)
-      from rfl, ← CFSG.GH74.Generic.S45.card_fixed_congr' e σ]
+      from rfl, ← GH74.Generic.S45.ru_card_autFixed_congr e σ]
   exact CFSG.GH74.GLS.IVK.Proofs2.m12_fixed_card_aut _ hα
 
 end M12
@@ -84,7 +85,7 @@ theorem m22_false_360 {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
   · obtain ⟨s, rfl⟩ := hin
     have hs := SeitzReduction.SporadicRefine.orderOf_eq_two_of_conj_of_simple hS hna hσ
     let φ := MulEquiv.subgroupCongr
-      (SeitzReduction.SporadicRefine.fixedSubgroup_conj_eq_centralizerOf s)
+      (AschbacherComponentInvolution.fixed_conjugation_eq_centralizer s)
     have h : Nat.card (D.map φ.toMonoidHom) ∣ 384 :=
       compsSatisfy_centralizer_of_mulEquiv NativeSporadic.M22 (isoInvariant_card_dvd 384)
         CFSG.ComponentClassification.RestrictedStd.Spor.m22_centralizerIn_comps e s hs _
@@ -94,7 +95,7 @@ theorem m22_false_360 {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
     norm_num at h2
   · have hσ2 : σ * σ = 1 := by rw [← sq, ← hσ, pow_orderOf_eq_one]
     let φ := (MulEquiv.subgroupCongr
-      (SeitzReduction.SporadicRefine.fixedSubgroup_eq_fixSub' σ)).trans
+      (SeitzReduction.SporadicRefine.fixedSubgroup_eq_fixSub σ)).trans
       (fixSubTransportEquiv e σ)
     have h : ¬ 3 ∣ Nat.card (D.map φ.toMonoidHom) :=
       CFSG.ComponentClassification.RestrictedStd.Spor.m22_outer_comps (transportAut e σ)
@@ -117,7 +118,7 @@ theorem m23_false_360 {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
     exact ⟨h, hh.symm⟩) σ
   have hs := SeitzReduction.SporadicRefine.orderOf_eq_two_of_conj_of_simple hS hna hσ
   let φ := MulEquiv.subgroupCongr
-    (SeitzReduction.SporadicRefine.fixedSubgroup_conj_eq_centralizerOf s)
+    (AschbacherComponentInvolution.fixed_conjugation_eq_centralizer s)
   have h : ¬ 3 ∣ Nat.card (D.map φ.toMonoidHom) :=
     compsSatisfy_centralizer_of_mulEquiv NativeSporadic.M23 isoInvariant_not_three_dvd
       CFSG.ComponentClassification.RestrictedStd.Spor.m23_centralizerIn_comps e s hs _
@@ -139,7 +140,7 @@ theorem m24_false_360 {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
     exact ⟨h, hh.symm⟩) σ
   have hs := SeitzReduction.SporadicRefine.orderOf_eq_two_of_conj_of_simple hS hna hσ
   let φ := MulEquiv.subgroupCongr
-    (SeitzReduction.SporadicRefine.fixedSubgroup_conj_eq_centralizerOf s)
+    (AschbacherComponentInvolution.fixed_conjugation_eq_centralizer s)
   have h : ¬ 3 ∣ Nat.card (D.map φ.toMonoidHom) :=
     compsSatisfy_centralizer_of_mulEquiv NativeSporadic.M24 isoInvariant_not_three_dvd
       CFSG.ComponentClassification.RestrictedStd.Spor.m24_centralizerIn_comps e s hs _
@@ -160,7 +161,7 @@ theorem j2_false_360 {S : Type} [Group S] (e : S ≃* NativeSporadic.J2) {σ : M
   have hc : Nat.card (fixedSubgroup σ) =
       Nat.card (CFSG.Sporadic.Schreier.fixSub (transportAut θ σ)) :=
     Nat.card_congr ((MulEquiv.subgroupCongr
-      (SeitzReduction.SporadicRefine.fixedSubgroup_eq_fixSub' σ)).trans
+      (SeitzReduction.SporadicRefine.fixedSubgroup_eq_fixSub σ)).trans
       (fixSubTransportEquiv θ σ)).toEquiv
   have hdvd := SeitzReduction.SporadicRefine.card_quotient_center_dvd_card_fixedSubgroup D
   rw [hcard, hc] at hdvd
@@ -209,7 +210,7 @@ theorem sporadic_comp_360 {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
   case M24 => exact (m24_false_360 hS hna e hσ hD h).elim
   case J1 =>
     have hd := card_quotient_center_dvd_card_group D
-    rw [h, Nat.card_congr e.toEquiv, card_carrier_J1] at hd
+    rw [h, Nat.card_congr e.toEquiv, Quasithin.F134.card_carrier_J1] at hd
     norm_num at hd
   case J2 => exact (j2_false_360 e hσ h).elim
   case J3 =>

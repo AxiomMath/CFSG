@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.AutThree1129.Generic
 import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.RankThree.PartTwo.Sec13.Item13Models
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,14 +17,6 @@ open CFSG.Assembly.RankThreeEven (projImage projSL projSU)
   ∃ (π : Bool) (p f : ℕ) (K : Type) (_ : Field K), Sec4.PiField π p f K ∧
     Sec4.ModThree π (p ^ f) ∧ Nonempty (X ≃* projImage (Sec4.glPi π 3 (p ^ f) K))
 
-theorem nonempty_commutator_mulEquiv_pgl {X X' : Type} [Group X] [Group X'] (e : X ≃* X') :
-    Nonempty (_root_.commutator X ≃* _root_.commutator X') := by
-  have h : (_root_.commutator X).map e.toMonoidHom = _root_.commutator X' := by
-    rw [commutator_def, commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ e.surjective]
-  exact ⟨((_root_.commutator X).equivMapOfInjective e.toMonoidHom e.injective).trans
-    (MulEquiv.subgroupCongr h)⟩
-
 theorem autThree_pgl_of_l3 (h : AutThreeAut Sec13.IsLThreePi) : AutThreeAut IsPGL3PiFamily := by
   intro Z _ _ hZ α J hα3 hJ hJT hJ3 P hP
   obtain ⟨X, _, ⟨π, p, f, K, _, hK, hq, ⟨e⟩⟩, ⟨eZ⟩⟩ := hZ
@@ -34,7 +27,7 @@ theorem autThree_pgl_of_l3 (h : AutThreeAut Sec13.IsLThreePi) : AutThreeAut IsPG
       Subgroup.map_mono (Sec4.slPi_le_glPi fun hπ => by subst hπ; exact hK.unitary)
     have hperf : Group.IsPerfect (projImage (Sec4.slPi π 3 (p ^ f) K)) :=
       Sec13.isPerfect_projImage_slPi hK hq2
-    obtain ⟨e₁⟩ := nonempty_commutator_mulEquiv_pgl e
+    obtain ⟨e₁⟩ := mulEquiv_commutator e
     have e₂ : _root_.commutator (projImage (Sec4.glPi π 3 (p ^ f) K)) ≃*
         projImage (Sec4.slPi π 3 (p ^ f) K) :=
       (MulEquiv.subgroupCongr (Sec13.commutator_projImage_glPi hK hq2)).trans

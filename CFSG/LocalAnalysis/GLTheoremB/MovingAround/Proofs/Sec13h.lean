@@ -32,31 +32,6 @@ section Helpers
 
 variable {G : Type} [Group G]
 
-theorem isPGroup_of_isElemAbelian' {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) :
-    IsPGroup p ↥E := by
-  intro x
-  refine ⟨1, ?_⟩
-  rw [pow_one]
-  exact Subtype.ext (by simpa using hE.2 x.1 x.2)
-
-theorem card_eq_pow_of_dvd [Finite G] {p : ℕ} [hp : Fact p.Prime] {Y S : Subgroup G}
-    (hS : IsPGroup p ↥S) (hSY : S ≤ Y)
-    (hdvd : p ^ (Nat.card ↥Y).factorization p ∣ Nat.card ↥S) :
-    Nat.card ↥S = p ^ (Nat.card ↥Y).factorization p := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hS
-  have hY0 : Nat.card ↥Y ≠ 0 := Nat.card_pos.ne'
-  have hkY : p ^ k ∣ Nat.card ↥Y := by
-    rw [← hk]
-    exact Subgroup.card_dvd_of_le hSY
-  have hk' : k ≤ (Nat.card ↥Y).factorization p :=
-    (Nat.Prime.pow_dvd_iff_le_factorization hp.out hY0).1 hkY
-  have hv : (Nat.card ↥Y).factorization p ≤ k := by
-    rw [hk] at hdvd
-    exact (Nat.pow_dvd_pow_iff_le_right hp.out.one_lt).1 hdvd
-  rw [hk]
-  congr 1
-  omega
-
 theorem exists_max_ea [Finite G] (p : ℕ) (Y : Subgroup G) :
     ∃ E : Subgroup G, E ≤ Y ∧ IsElemAbelian p E ∧
       ∀ F : Subgroup G, F ≤ Y → IsElemAbelian p F → Nat.card ↥F ≤ Nat.card ↥E := by

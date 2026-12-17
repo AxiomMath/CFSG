@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.Index
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.Hss26ShapeCases
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,16 +12,6 @@ open CFSG.Open CFSG.Quasithin.F7 CFSG.Quasithin.F53Push CosetGeom
 open CFSG.QuasithinUnique (IsSylowTwoOf)
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
-
-theorem le_normalizer_sup_of {K B C : Subgroup G} (hB : K ≤ Subgroup.normalizer (B : Set G))
-    (hC : K ≤ Subgroup.normalizer (C : Set G)) :
-    K ≤ Subgroup.normalizer ((B ⊔ C : Subgroup G) : Set G) := fun g hg =>
-  mem_normalizer_of_cj_le (by
-    have : cj g (B ⊔ C) = cj g B ⊔ cj g C := Subgroup.map_sup _ _ _
-    rw [this, cj_eq_of_mem_normalizer (hB hg), cj_eq_of_mem_normalizer (hC hg)])
-
-theorem relIndex_ne_zero_fin (A B : Subgroup G) : A.relIndex B ≠ 0 :=
-  Subgroup.index_ne_zero_of_finite
 
 namespace SitSigma
 
@@ -71,7 +62,7 @@ theorem not_edge_le_normalizer_sup (hA : F53Amalgam H M S) (h : SitSigma δ μ X
     ¬ stab δ ⊓ stab μ ≤ Subgroup.normalizer ((pCoreOf 2 X ⊔ Qv δ : Subgroup G) : Set G) := by
   intro hE
   have hXn : X ≤ Subgroup.normalizer ((pCoreOf 2 X ⊔ Qv δ : Subgroup G) : Set G) :=
-    le_normalizer_sup_of (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X)
+    H13.Sec77.le_normalizer_sup_of (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X)
       (h.le_stab.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (stab δ)))
   have hδ : stab δ ≤ Subgroup.normalizer ((pCoreOf 2 X ⊔ Qv δ : Subgroup G) : Set G) := by
     rw [← h.gen]; exact sup_le hXn hE
@@ -99,7 +90,7 @@ theorem counts (hA : F53Amalgam H M S) (h : SitSigma δ μ X)
   have hE1 := h.not_edge_le_normalizer_sup hA hQ0
   have hAPn : Qv δ ⊔ (Qv μ ⊓ X) ≤
       Subgroup.normalizer ((pCoreOf 2 X ⊔ Qv δ : Subgroup G) : Set G) :=
-    sup_le (le_sup_right.trans Subgroup.le_normalizer) (le_normalizer_sup_of hPQ hPnA)
+    sup_le (le_sup_right.trans Subgroup.le_normalizer) (H13.Sec77.le_normalizer_sup_of hPQ hPnA)
   have c1 : (Qv δ).relIndex (stab δ ⊓ stab μ) =
       (Qv δ).relIndex (Qv δ ⊔ (Qv μ ⊓ X)) * (Qv δ ⊔ (Qv μ ⊓ X)).relIndex (stab δ ⊓ stab μ) :=
     (Subgroup.relIndex_mul_relIndex _ _ _ le_sup_left hAP).symm
@@ -111,17 +102,17 @@ theorem counts (hA : F53Amalgam H M S) (h : SitSigma δ μ X)
       (Qv δ ⊓ (Qv μ ⊓ X)).relIndex (pCoreOf 2 X) * (pCoreOf 2 X).relIndex (Qv μ ⊓ X) :=
     (Subgroup.relIndex_mul_relIndex _ _ _ hAPQ hQP).symm
   have b1 : 2 ≤ (pCoreOf 2 X).relIndex (Qv μ ⊓ X) := by
-    have h0 : (pCoreOf 2 X).relIndex (Qv μ ⊓ X) ≠ 0 := relIndex_ne_zero_fin _ _
+    have h0 : (pCoreOf 2 X).relIndex (Qv μ ⊓ X) ≠ 0 := Stroth.s1_relIndex_ne_zero _ _
     have h1 : (pCoreOf 2 X).relIndex (Qv μ ⊓ X) ≠ 1 := fun h1 =>
       h.not_le_pCore hA hPn (Subgroup.relIndex_eq_one.mp h1)
     omega
   have b2 : 2 ≤ (Qv δ ⊓ (Qv μ ⊓ X)).relIndex (pCoreOf 2 X) := by
-    have h0 : (Qv δ ⊓ (Qv μ ⊓ X)).relIndex (pCoreOf 2 X) ≠ 0 := relIndex_ne_zero_fin _ _
+    have h0 : (Qv δ ⊓ (Qv μ ⊓ X)).relIndex (pCoreOf 2 X) ≠ 0 := Stroth.s1_relIndex_ne_zero _ _
     have h1 : (Qv δ ⊓ (Qv μ ⊓ X)).relIndex (pCoreOf 2 X) ≠ 1 := fun h1 =>
       hQ0 (fun x hx => (Subgroup.relIndex_eq_one.mp h1 hx).1)
     omega
   have b3 : 2 ≤ (Qv δ ⊔ (Qv μ ⊓ X)).relIndex (stab δ ⊓ stab μ) := by
-    have h0 : (Qv δ ⊔ (Qv μ ⊓ X)).relIndex (stab δ ⊓ stab μ) ≠ 0 := relIndex_ne_zero_fin _ _
+    have h0 : (Qv δ ⊔ (Qv μ ⊓ X)).relIndex (stab δ ⊓ stab μ) ≠ 0 := Stroth.s1_relIndex_ne_zero _ _
     have h1 : (Qv δ ⊔ (Qv μ ⊓ X)).relIndex (stab δ ⊓ stab μ) ≠ 1 := fun h1 =>
       hE1 ((Subgroup.relIndex_eq_one.mp h1).trans hAPn)
     omega

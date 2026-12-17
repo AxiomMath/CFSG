@@ -8,6 +8,7 @@ import CFSG.RankThree.PartOne.S10.ThetaNodesUnconditional
 import CFSG.RankThree.PartOne.S10.SelectedPrimeNormalizeThetaComponents
 import CFSG.RankThree.PartOne.S10.EmbeddingFixedResidual
 public import CFSG.RankThree.PartOne.S10.FiveCriticalOddCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,7 +36,7 @@ theorem fixed_residual_fields {p : ℕ} (hp : p.Prime) {A L : Subgroup G} {x : G
       R ≤ fiveResidual L x) := by
   have hxA : x ∈ A := (mem_thetaQuotientCentralizer_iff.mp hxE).1
   have hxp : orderOf x = p :=
-    EmbeddingFixedResidual.orderOf_eq_of_isElementaryAbelian hp hxA hx1
+    SteinbergBY.orderOf_eq_of_isElementaryAbelian hp hxA hx1
   have hzE : zpowers x ≤ thetaQuotientCentralizer p A L := Subgroup.zpowers_le.mpr hxE
   have hzA : zpowers x ≤ A := hzE.trans inf_le_left
   have hUN : zpowers x ≤ normalizer (L : Set G) := hzA.trans hAL
@@ -52,7 +53,7 @@ theorem fixed_residual_fields {p : ℕ} (hp : p.Prime) {A L : Subgroup G} {x : G
   obtain ⟨h1, h2, h3, -⟩ := odd_core_fixed_residual_ambient hp hUN hLperf hLO hUp hUO hUtriv
   have h5 := theta_component_fixed_residual_ambient hp hUN hLq hUp hUtrivθ
   have hC : centralizer ({x} : Set G) = centralizer (zpowers x : Set G) :=
-    SteinbergBY.centralizer_singleton_eq_centralizer_zpowers x
+    centralizer_singleton_eq_centralizer_zpowers x
   unfold fiveResidual
   rw [hC]
   exact ⟨h5, h1, fun R hRL hR2 hRC => h3 R (le_inf hRL hRC) hR2⟩
@@ -74,15 +75,15 @@ theorem exists_actor_with_bad_local_residual {A L : Subgroup G} {c : G}
     (commutator_le_theta_of_thetaQuotientCentralizer 7 hAL)
   refine ⟨e, heE, he1, fun hec => hnot ?_, hnot⟩
   have hordc : orderOf c = 7 :=
-    EmbeddingFixedResidual.orderOf_eq_of_isElementaryAbelian hp hcA hc1
+    SteinbergBY.orderOf_eq_of_isElementaryAbelian hp hcA hc1
   have hordE : orderOf e = 7 :=
-    EmbeddingFixedResidual.orderOf_eq_of_isElementaryAbelian hp (hEA heE) he1
+    SteinbergBY.orderOf_eq_of_isElementaryAbelian hp (hEA heE) he1
   have hzp : zpowers e = zpowers c :=
     Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hec)
       (by rw [Nat.card_zpowers, Nat.card_zpowers, hordc, hordE])
   have hcent : centralizer ({e} : Set G) = centralizer ({c} : Set G) := by
-    rw [SteinbergBY.centralizer_singleton_eq_centralizer_zpowers e,
-      SteinbergBY.centralizer_singleton_eq_centralizer_zpowers c, hzp]
+    rw [centralizer_singleton_eq_centralizer_zpowers e,
+      centralizer_singleton_eq_centralizer_zpowers c, hzp]
   have hLe : L ∈ thetaComponentsAt 7 e := by
     have h : thetaComponentsAt 7 e = thetaComponentsAt 7 c := by
       unfold thetaComponentsAt
@@ -105,13 +106,13 @@ theorem exists_theta_component_containing_residual (hS : SchreierFor InCatalog) 
   have he : evenRank G ≤ 3 := (sectionTenSetup_evenRank_eq hS10).le
   have hac : c * e = e * c := congrArg Subtype.val (hAe.is_comm.comm ⟨c, hcA⟩ ⟨e, heA⟩)
   have hordc : orderOf c = 7 :=
-    EmbeddingFixedResidual.orderOf_eq_of_isElementaryAbelian hp hcA hc1
+    SteinbergBY.orderOf_eq_of_isElementaryAbelian hp hcA hc1
   have hordE : orderOf e = 7 :=
-    EmbeddingFixedResidual.orderOf_eq_of_isElementaryAbelian hp heA he1
+    SteinbergBY.orderOf_eq_of_isElementaryAbelian hp heA he1
   obtain ⟨-, P', hP', hP'eq⟩ := EmbeddingFixedResidual.fixed_residual_ambient hp hac
     ⟨1, by rw [pow_one]; exact hordE⟩ hLc (hAL heA) htriv
   have hHK : CFSG.IsKGroup (centralizer ({e} : Set G)) :=
-    hKP _ (EmbeddingFixedResidual.centralizer_ne_top_of_simple hnonab he1)
+    hKP _ (HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hnonab he1)
   have hHE : evenRank (centralizer ({e} : Set G)) ≤ 3 :=
     (Sec9A.evenRank_subgroup_le _).trans he
   have hc'ord : orderOf (⟨c, EmbeddingFixedResidual.commute_mem_centralizer hac⟩ :

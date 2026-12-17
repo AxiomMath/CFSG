@@ -167,9 +167,9 @@ theorem schreierSections_F [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * 
     (hK : Assembly.KProper Blueprint.Catalog X)
     (hSch : LocalAnalysis.ComponentInitial.SchreierFor Blueprint.Catalog) :
     LBalance.SchreierSections (MBar z₁) := by
-  have hKF := UnbalancedCorr.isKGroupCat_of_ne_top hK (hD.centralizer_z₁_ne_top hnab)
+  have hKF := EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK (hD.centralizer_z₁_ne_top hnab)
   have hKFbar : SectionRank.IsKGroupCat (MBar z₁) :=
-    GSThmB.OddQuot.isKGroupCat_of_surjective hKF _ (QuotientGroup.mk'_surjective _)
+    SectionRank.IsKGroupCat.of_surjective hKF _ (QuotientGroup.mk'_surjective _)
   exact GSThmB.schreierSections_of_isKGroupCat hSch hKFbar
 
 theorem barOf_K₂_le_layer [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a)

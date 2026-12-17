@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveHRoot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -44,10 +47,10 @@ theorem exists_swap_factor_of_swap
   set AG : Subgroup G := A.map H.subtype with hAG
   have hEX : centralizerPerfectCore X = AG ⊔ AG.map (MulAut.conj t).toMonoidHom := by
     rw [centralizerPerfectCore_eq_map_perfectCore_top, ← hsup, Subgroup.map_sup,
-      map_subtype_map_conj_eq_map_conj_coe]
+      map_subtype_map_conj]
   have hAGt : AG.map (MulAut.conj t).toMonoidHom =
       (A.map (MulAut.conj (⟨t, htX⟩ : H)).toMonoidHom).map H.subtype :=
-    (map_subtype_map_conj_eq_map_conj_coe A ⟨t, htX⟩).symm
+    (map_subtype_map_conj A ⟨t, htX⟩).symm
   have hAs : AG.map (MulAut.conj t).toMonoidHom ≤ centralizer (AG : Set G) := by
     rw [hAGt]
     rintro _ ⟨y, hy, rfl⟩

@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec13.K135GL12Core
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20LieOrd
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib.Analysis.Normed.Ring.Lemmas
 
 public section
 
@@ -52,12 +55,6 @@ open Finset
   [(2, 2, 2), (2, 3, 1), (2, 3, 2), (2, 5, 1), (3, 2, 1), (3, 3, 1), (3, 3, 2), (4, 2, 1), (4, 3, 1),
    (5, 2, 1), (5, 3, 1)]
 
-private theorem gl12kA_two_le_pow {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) : 2 ≤ p ^ f := by
-  have h1 : p ^ 1 ≤ p ^ f := Nat.pow_le_pow_right hp.pos hf
-  have h2 := hp.two_le
-  rw [pow_one] at h1
-  omega
-
 private theorem gl12kA_pow_dvd {p f e G N R : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (he : 1 ≤ e)
     (hG : Nat.Coprime (p ^ f) G) (hmul : G * N = (p ^ f) ^ e * R) (hN : N ∣ gl12Order) :
     p ∈ gl12Primes ∧ f * e ≤ 66 := by
@@ -93,12 +90,12 @@ private theorem gl12kA_gridA :
 private theorem gl12kA_A_reduce {n p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (hn : 1 ≤ n)
     (h : orderA n (p ^ f) ∣ gl12Order) :
     p ∈ gl12Primes ∧ f * (n * (n + 1) / 2) ≤ 66 ∧ n < 12 ∧ f < 67 := by
-  have hq2 : 2 ≤ p ^ f := gl12kA_two_le_pow hp hf
+  have hq2 : 2 ≤ p ^ f := triOdd_two_le_pow hp hf
   have hmem : 2 ∈ Icc 2 (n + 1) := Finset.mem_Icc.2 ⟨le_refl 2, by omega⟩
   have hGd : Nat.gcd (n + 1) (p ^ f - 1) ∣ (p ^ f) ^ (n * (n + 1) / 2) *
       ∏ i ∈ Icc 2 (n + 1), ((p ^ f) ^ i - 1) :=
     Dvd.dvd.mul_left (((Nat.gcd_dvd_right (n + 1) (p ^ f - 1)).trans
-      (sub_one_dvd_sq_sub_one (p ^ f))).trans
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one (p ^ f))).trans
       (Finset.dvd_prod_of_mem (fun i => (p ^ f) ^ i - 1) hmem)) _
   have hmul : Nat.gcd (n + 1) (p ^ f - 1) * orderA n (p ^ f) =
       (p ^ f) ^ (n * (n + 1) / 2) * ∏ i ∈ Icc 2 (n + 1), ((p ^ f) ^ i - 1) :=
@@ -118,11 +115,11 @@ private theorem gl12kA_gridTA :
 private theorem gl12kA_TA_reduce {n p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (hn : 2 ≤ n)
     (h : orderTwistedA n (p ^ f) ∣ gl12Order) :
     p ∈ gl12Primes ∧ f * (n * (n + 1) / 2) ≤ 66 ∧ n < 12 ∧ f < 67 := by
-  have hq2 : 2 ≤ p ^ f := gl12kA_two_le_pow hp hf
+  have hq2 : 2 ≤ p ^ f := triOdd_two_le_pow hp hf
   have hmem : 2 ∈ Icc 2 (n + 1) := Finset.mem_Icc.2 ⟨le_refl 2, by omega⟩
   have hfac : p ^ f + 1 ∣ (fun i => if Even i then (p ^ f) ^ i - 1 else (p ^ f) ^ i + 1) 2 := by
     show p ^ f + 1 ∣ (if Even 2 then (p ^ f) ^ 2 - 1 else (p ^ f) ^ 2 + 1)
-    simpa using add_one_dvd_sq_sub_one (p ^ f) (by omega)
+    simpa using l154_dvd_sq_sub_one (p ^ f) (by omega)
   have hGd : Nat.gcd (n + 1) (p ^ f + 1) ∣ (p ^ f) ^ (n * (n + 1) / 2) *
       ∏ i ∈ Icc 2 (n + 1), (if Even i then (p ^ f) ^ i - 1 else (p ^ f) ^ i + 1) :=
     Dvd.dvd.mul_left (((Nat.gcd_dvd_right (n + 1) (p ^ f + 1)).trans hfac).trans
@@ -342,25 +339,6 @@ section
 
 @[expose] def survD4t : List (ℕ × ℕ) := [(2, 1), (3, 1)]
 
-private theorem gl12kE_sub_one_dvd (q : ℕ) : q - 1 ∣ q ^ 2 - 1 := by
-  rcases Nat.eq_zero_or_pos q with h0 | hpos
-  · subst h0
-    norm_num
-  · obtain ⟨n, rfl⟩ : ∃ n, q = n + 1 := ⟨q - 1, by omega⟩
-    rw [Nat.add_sub_cancel]
-    refine ⟨n + 2, ?_⟩
-    have h2 : (n + 1) ^ 2 = n * (n + 2) + 1 := by ring
-    rw [h2, Nat.add_sub_cancel]
-
-private theorem gl12kE_add_one_dvd (q : ℕ) : q + 1 ∣ q ^ 2 - 1 := by
-  rcases Nat.eq_zero_or_pos q with h0 | hpos
-  · subst h0
-    norm_num
-  · obtain ⟨n, rfl⟩ : ∃ n, q = n + 1 := ⟨q - 1, by omega⟩
-    refine ⟨n, ?_⟩
-    have h2 : (n + 1) ^ 2 = (n + 1 + 1) * n + 1 := by ring
-    rw [h2, Nat.add_sub_cancel]
-
 private theorem gl12kE_pow_dvd_div {q N g A : ℕ} (hg : g ∣ A) : q ^ N ∣ q ^ N * A / g := by
   rcases Nat.eq_zero_or_pos g with h0 | hpos
   · subst h0
@@ -372,7 +350,7 @@ private theorem gl12kE_pow_dvd_div {q N g A : ℕ} (hg : g ∣ A) : q ^ N ∣ q 
 private theorem gl12kE_E6_pow (q : ℕ) : q ^ 36 ∣ orderE6 q := by
   have hA : Nat.gcd 3 (q - 1) ∣ (q ^ 12 - 1) * (q ^ 9 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 5 - 1) *
       (q ^ 2 - 1) :=
-    Dvd.dvd.mul_left ((Nat.gcd_dvd_right 3 (q - 1)).trans (gl12kE_sub_one_dvd q)) _
+    Dvd.dvd.mul_left ((Nat.gcd_dvd_right 3 (q - 1)).trans (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q)) _
   have heq : orderE6 q = q ^ 36 * ((q ^ 12 - 1) * (q ^ 9 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) *
       (q ^ 5 - 1) * (q ^ 2 - 1)) / Nat.gcd 3 (q - 1) := by
     unfold orderE6
@@ -384,7 +362,7 @@ private theorem gl12kE_E6_pow (q : ℕ) : q ^ 36 ∣ orderE6 q := by
 private theorem gl12kE_E7_pow (q : ℕ) : q ^ 63 ∣ orderE7 q := by
   have hA : Nat.gcd 2 (q - 1) ∣ (q ^ 18 - 1) * (q ^ 14 - 1) * (q ^ 12 - 1) * (q ^ 10 - 1) *
       (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 2 - 1) :=
-    Dvd.dvd.mul_left ((Nat.gcd_dvd_right 2 (q - 1)).trans (gl12kE_sub_one_dvd q)) _
+    Dvd.dvd.mul_left ((Nat.gcd_dvd_right 2 (q - 1)).trans (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q)) _
   have heq : orderE7 q = q ^ 63 * ((q ^ 18 - 1) * (q ^ 14 - 1) * (q ^ 12 - 1) * (q ^ 10 - 1) *
       (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 2 - 1)) / Nat.gcd 2 (q - 1) := by
     unfold orderE7
@@ -392,19 +370,6 @@ private theorem gl12kE_E7_pow (q : ℕ) : q ^ 63 ∣ orderE7 q := by
     ring
   rw [heq]
   exact gl12kE_pow_dvd_div hA
-
-private theorem gl12kE_E8_pow (q : ℕ) : q ^ 120 ∣ orderE8 q :=
-  ⟨(q ^ 30 - 1) * (q ^ 24 - 1) * (q ^ 20 - 1) * (q ^ 18 - 1) * (q ^ 14 - 1) * (q ^ 12 - 1) *
-    (q ^ 8 - 1) * (q ^ 2 - 1), by unfold orderE8; ring⟩
-
-private theorem gl12kE_F4_pow (q : ℕ) : q ^ 24 ∣ orderF4 q :=
-  ⟨(q ^ 12 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 2 - 1), by unfold orderF4; ring⟩
-
-private theorem gl12kE_G2_pow (q : ℕ) : q ^ 6 ∣ orderG2 q :=
-  ⟨(q ^ 6 - 1) * (q ^ 2 - 1), by unfold orderG2; ring⟩
-
-private theorem gl12kE_trialityD4_pow (q : ℕ) : q ^ 12 ∣ orderTrialityD4 q :=
-  ⟨(q ^ 8 + q ^ 4 + 1) * (q ^ 6 - 1) * (q ^ 2 - 1), by unfold orderTrialityD4; ring⟩
 
 private theorem gl12kE_twistedE6_pow (q : ℕ) : q ^ 36 ∣ orderTwistedE6 q := by
   have hA : Nat.gcd 3 (q + 1) ∣ (q ^ 12 - 1) * (q ^ 9 + 1) * (q ^ 8 - 1) * (q ^ 6 - 1) *
@@ -457,13 +422,13 @@ theorem census_E7 {q : PrimePower} : ¬ orderE7 q.card ∣ gl12Order := by
 
 theorem census_E8 {q : PrimePower} : ¬ orderE8 q.card ∣ gl12Order := by
   intro h
-  have hd : q.card ^ 120 ∣ gl12Order := (gl12kE_E8_pow q.card).trans h
+  have hd : q.card ^ 120 ∣ gl12Order := (LocalAnalysis.GLTheoremA.D4T.orderE8_pow_dvd q.card).trans h
   obtain ⟨-, hb⟩ := gl12kE_card_pow (by norm_num) hd
   have := q.exponent_pos
   omega
 
 theorem census_F4 {q : PrimePower} (h : orderF4 q.card ∣ gl12Order) : (q.p, q.exponent) = (3, 1) := by
-  have hd : q.card ^ 24 ∣ gl12Order := (gl12kE_F4_pow q.card).trans h
+  have hd : q.card ^ 24 ∣ gl12Order := (LocalAnalysis.GLTheoremA.D4T.orderF4_pow_dvd q.card).trans h
   obtain ⟨hp, hb⟩ := gl12kE_card_pow (by norm_num) hd
   have grid : ∀ p ∈ gl12Primes, ∀ f ∈ List.range 67, 1 ≤ f → f * 24 ≤ 66 →
       orderF4 (p ^ f) ∣ gl12Order → p = 3 ∧ f = 1 := by
@@ -480,7 +445,7 @@ theorem census_G2 {q : PrimePower} (hv : (LieTypeIndex.G2 q).Valid) (h : orderG2
     (q.p, q.exponent) ∈ survG2 := by
   have h3 : 3 ≤ q.card :=
     (LieTypeIndex.inStandardRange_iff _).1 ((LieTypeIndex.valid_iff _).1 hv).1
-  have hd : q.card ^ 6 ∣ gl12Order := (gl12kE_G2_pow q.card).trans h
+  have hd : q.card ^ 6 ∣ gl12Order := (LocalAnalysis.GLTheoremA.D4T.orderG2_pow_dvd q.card).trans h
   obtain ⟨hp, hb⟩ := gl12kE_card_pow (by norm_num) hd
   have grid : ∀ p ∈ gl12Primes, ∀ f ∈ List.range 67, 1 ≤ f → f * 6 ≤ 66 → 3 ≤ p ^ f →
       orderG2 (p ^ f) ∣ gl12Order → (p, f) ∈ survG2 := by
@@ -511,7 +476,7 @@ theorem census_twistedE6 {q : PrimePower} : ¬ orderTwistedE6 q.card ∣ gl12Ord
 
 theorem census_trialityD4 {q : PrimePower} (h : orderTrialityD4 q.card ∣ gl12Order) :
     (q.p, q.exponent) ∈ survD4t := by
-  have hd : q.card ^ 12 ∣ gl12Order := (gl12kE_trialityD4_pow q.card).trans h
+  have hd : q.card ^ 12 ∣ gl12Order := (LocalAnalysis.GLTheoremA.D4T.orderTrialityD4_pow_dvd q.card).trans h
   obtain ⟨hp, hb⟩ := gl12kE_card_pow (by norm_num) hd
   have grid : ∀ p ∈ gl12Primes, ∀ f ∈ List.range 67, 1 ≤ f → f * 12 ≤ 66 →
       orderTrialityD4 (p ^ f) ∣ gl12Order → (p, f) ∈ survD4t := by

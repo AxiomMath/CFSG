@@ -36,7 +36,7 @@ theorem s16c11_v1_hard_sp_six (h : H1SpSixNatural) (D : Data G) (hin : In10 D) (
     s16e_two_fam_sp D hV hSp hsum'
   have hfpf := s16c11_v1_z_fpf D hin h1217 hc hs hF hK
   obtain ⟨J₀, hM⟩ :=
-    s16c11_v1_model_of_fpf (s15_Infra_vtil_sq_eq_one ⊥ V hV) inf_le_left hK hfpf
+    s16c11_v1_model_of_fpf (s15_LP_vtil_sq_eq_one ⊥ V hV) inf_le_left hK hfpf
   exact s16c11_v1_normalizer_le_of_model_rf3 D hin.h61 h1610 hin.h169 hc hsig hM hK hdir
     (s16c11_v1_rf3_sp_six h D hin h1217 hc hs hsig hK hdir hL₀ hSp hsum hV1 hM)
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419PinNum
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -86,7 +88,7 @@ theorem char2_engine {M N N' w w' : ℕ} {Z : ℕ → Prop} (hX : Profile M N Z)
     (hYp : ∀ q, IsPrimitivePrimeDivisor q w' → q ∣ M) : False := by
   obtain ⟨r, hr, hMr⟩ := hY2
   obtain ⟨s, hs, hMs⟩ := hX.two
-  have hN : N = N' := eq_of_two_pow_mul_odd hs hr (hMs.symm.trans hMr)
+  have hN : N = N' := eq_of_pow_mul_odd hs hr (hMs.symm.trans hMr)
   have hw'w : w' ≤ w := by
     by_cases h6 : w' = 6
     · omega
@@ -94,15 +96,10 @@ theorem char2_engine {M N N' w w' : ℕ} {Z : ℕ → Prop} (hX : Profile M N Z)
       exact hXle w' ((hX.prim q w' hq (by omega)).mp (hYp q hq))
   omega
 
-theorem mul_sq_sub_one' {x : ℕ} (hx : 1 ≤ x) : x * (x ^ 2 - 1) = (x - 1) * x * (x + 1) := by
-  have h2 : 1 ≤ x ^ 2 := Nat.one_le_pow _ _ (by omega)
-  zify [hx, h2]
-  ring
-
 theorem pow_le_of_dvd_psl2' {p k x m d : ℕ} (hp : p.Prime) (hx : 3 ≤ x)
     (hd : (Odd x ∧ d = 2) ∨ (Even x ∧ d = 1)) (hdvd : p ^ k ∣ m)
     (h : m * d = x * (x ^ 2 - 1)) : p ^ k ≤ x + 1 := by
-  rw [mul_sq_sub_one' (by omega)] at h
+  rw [mul_sq_sub_one (by omega)] at h
   by_cases hp2 : p = 2
   · subst hp2
     rcases hd with ⟨hxo, rfl⟩ | ⟨hxe, rfl⟩

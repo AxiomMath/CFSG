@@ -31,7 +31,7 @@ theorem exists_two_subgroup_of_suzukiT {a : ℕ} {F : Type}
   have hcop : Nat.Coprime (Nat.card (Subgroup.zpowers y)) (Nat.card (suzukiU a F)) := by
     rw [Nat.card_zpowers, hy, hUcard, ← pow_mul]
     exact Nat.Coprime.pow_right _ ((Nat.coprime_primes hr Nat.prime_two).mpr hr2)
-  have hdbl := HNB.commutator_double_eq_self_of_coprime_solvable (Subgroup.zpowers y)
+  have hdbl := GL83.commutator_double_eq_self (Subgroup.zpowers y)
     (suzukiU a F) hP hcop hUsolv
   have hle : ⁅suzukiU a F, Subgroup.zpowers y⁆ ≤ suzukiU a F :=
     Subgroup.le_normalizer_iff_commutator_le_left.1 hP

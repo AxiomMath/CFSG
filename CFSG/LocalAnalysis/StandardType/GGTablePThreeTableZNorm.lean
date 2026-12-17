@@ -34,7 +34,6 @@ import CFSG.Quasithin.Background.B69Core
 import CFSG.Quasithin.Background.C1GNSolvConnect
 import CFSG.Quasithin.Background.C1PackS1531Top
 import CFSG.Quasithin.Background.E2Statements
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F6CatRecogL2
@@ -79,8 +78,8 @@ import CFSG.Quasithin.Vol2.Ch11SecSI3
 import CFSG.Quasithin.Vol2.Ch11SecSObl
 import CFSG.Quasithin.Vol2.Ch9KGFFQR
 import CFSG.Quasithin.Vol2.Ch9KGFFQRCase
-import CFSG.Walter.J1Props
 import Certificates.Kernel.J4Count.Prim
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -130,7 +129,7 @@ private theorem tzNorm_cycFamily_norm_of_eq_three {G : Type*} [Group G] {F : G �
     show ZMod.val (2 : ZMod 3) = 2 from by decide]
   simp [iterHom_succ, iterHom_zero]
 
-private theorem tableZ_cube_norm_aux
+public theorem tableZ_cube_norm_aux
     {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p₀ : ℕ} (S : LangSetup Tag.E6 L p₀)
     {n : ℕ} (_hn : 1 ≤ n) (hq : S.D.q = 2 ^ n)
     {ta : Fin Tag.E6.rank → Lˣ} (hT : rootDiagUnit Tag.E6 ta ∈ S.D.torus)
@@ -246,7 +245,7 @@ private theorem tableZ_cube_norm_aux
       congr 2
       rw [hd a b hab]
       simp only [Units.val_neg, Units.val_mul, Units.val_inv_eq_inv_val,
-        RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+        RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
       have h0 : (d a : L) ≠ 0 := Units.ne_zero _
       have h0' : (d b : L) ≠ 0 := Units.ne_zero _
       field_simp
@@ -345,7 +344,7 @@ private theorem tableZ_cube_norm_aux
         Commute w y := fun w hw y => (Subgroup.mem_center_iff.1 hw y).symm
     have hfixc : stdUnitary σQ.toRingHom ⁅X, X'⁆ = ⁅X, X'⁆ := by
       rw [map_commutatorElement, hX, hX']
-      exact CycFamily.commutatorElement_central_mul (hcomm c hc X) (hcomm c hc X')
+      exact commutatorElement_central_mul (hcomm c hc X) (hcomm c hc X')
         (hcomm c hc c') (hcomm c' hc' X) (hcomm c' hc' X')
     refine ⟨⟨⁅X, X'⁆, (hCmem _).2 hfixc⟩, ?_⟩
     rw [hθ]
@@ -399,31 +398,6 @@ private theorem tableZ_cube_norm_aux
   · rw [hfnorm, hnorm_mul, hnorm_psi]
 
 end TableZNormProof
-
-open CFSG.HardMathSupport.Timmesfeld.CrossChar in
-theorem tableZ_cube_norm
-    {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p₀ : ℕ} (S : LangSetup Tag.E6 L p₀)
-    {n : ℕ} (hn : 1 ≤ n) (hq : S.D.q = 2 ^ n)
-    {a : Fin Tag.E6.rank → Lˣ} (hT : rootDiagUnit Tag.E6 a ∈ S.D.torus) (hap : ∀ j, a j ^ 3 = 1)
-    (i : KernelComponent (rootCharHom a))
-    (hs : componentOrbitLength S.ρ (componentRoots (rootCharHom a) i) = 3)
-    (h6 : (componentRoots (rootCharHom a) i).ncard = 6)
-    {ψ : SL(3, L) →* ModGL Tag.E6 L} {σ' : Fin 3 → Fin 3 → Fin Tag.E6.rank → ℤ}
-    (hψ : IsSLFrame ψ σ') (hΨ : componentRoots (rootCharHom a) i = frameRoots σ')
-    (π : Equiv.Perm (Fin 3))
-    (hπ : ∀ x y, x ≠ y → (S.ρ : (Fin Tag.E6.rank → ℤ) → (Fin Tag.E6.rank → ℤ))^[3] (σ' x y) =
-      σ' (π y) (π x)) :
-    ∃ σQ : L ≃+* L, (∀ c, σQ c = c ^ (2 ^ (3 * n))) ∧
-      ∃ f : ↥(CFSG.RankThree.Classical2.fixSubgroup (stdUnitaryEquiv (ν := 3) σQ)) →* ModGL Tag.E6 L,
-        rationalComponent S.ρ S.Γ (rootCharHom a) i ≤ f.range ∧
-        f.ker ≤ Subgroup.center ↥(CFSG.RankThree.Classical2.fixSubgroup (stdUnitaryEquiv (ν := 3) σQ)) ∧
-        (Group.IsPerfect ↥(CFSG.RankThree.Classical2.fixSubgroup (stdUnitaryEquiv (ν := 3) σQ)) →
-          f.range ≤ rationalComponent S.ρ S.Γ (rootCharHom a) i) ∧
-        ∀ (c : ↥(CFSG.RankThree.Classical2.fixSubgroup (stdUnitaryEquiv (ν := 3) σQ))) (t : Fin 3 → L),
-          (((c : SL(3, L)) : Matrix (Fin 3) (Fin 3) L) = Matrix.diagonal t) →
-            ∃ w ∈ adjointGroup Tag.E6 L,
-              f c = w * (ψ c * S.D.step (ψ c) * S.D.step (S.D.step (ψ c))) * w⁻¹ :=
-  tableZ_cube_norm_aux S hn hq hT hap i hs h6 hψ hΨ π hπ
 
 end CFSG.StandardType.TablePThreeKG
 

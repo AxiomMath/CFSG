@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.InvolutionCoverage
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
 
 public noncomputable section
 

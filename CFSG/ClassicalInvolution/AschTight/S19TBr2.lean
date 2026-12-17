@@ -27,7 +27,7 @@ theorem nonempty_equiv_sl2_of_mem {p f : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {E 
   obtain ⟨R, hR, rfl⟩ := (M.mem_iff L).mp hL
   obtain ⟨ι₀⟩ := M.cls_equiv_sl2 hp2 hG2 hD4 hR
   have : Finite (modelUniv t k p e Fact.out).K :=
-    ModelFacts.finite_modelUniv hp2 Fact.out (ih8_isFundTag_mf M.isFundTag) M.admissible
+    ModelFacts.finite_modelUniv hp2 Fact.out (Asc77.isFundTag_modelFacts M.isFundTag) M.admissible
   have hodd := S19M.odd_natCard_ker M.ker_le_center
     (S19M.factM3 p e Fact.out hp2 t k htag M.admissible)
   have hinj : Function.Injective (M.ψ.domRestrict R) := by

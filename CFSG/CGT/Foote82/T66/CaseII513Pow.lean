@@ -4,6 +4,11 @@ public import CFSG.CGT.Foote82.T66.CaseII513Syl
 import CFSG.GH74.GLS.Stage2.Local.P27.Psp4Dih0
 import CFSG.Holt.TwoGroups
 public import CFSG.CGT.Foote82.T66.CaseIIOmega
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -16,26 +21,6 @@ namespace CaseII
 section General
 
 variable {Γ : Type*} [Group Γ]
-
-theorem exists_mul_of_mem_sup {A B : Subgroup Γ} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {p : Γ}
-    (hp : p ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, p = a * b := by
-  have hc : ∀ (a : ↥A) (b : ↥B), Commute (A.subtype a) (B.subtype b) := fun a b => h a a.2 b b.2
-  have hrange := MonoidHom.noncommCoprod_range A.subtype B.subtype hc
-  rw [Subgroup.range_subtype, Subgroup.range_subtype] at hrange
-  rw [← hrange] at hp
-  obtain ⟨⟨a, b⟩, rfl⟩ := hp
-  exact ⟨a, a.2, b, b.2, rfl⟩
-
-theorem nonempty_mulEquiv_prod {A B : Subgroup Γ} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    (hinf : A ⊓ B = ⊥) : Nonempty (↥(A ⊔ B) ≃* ↥A × ↥B) := by
-  have hc : ∀ (a : ↥A) (b : ↥B), Commute (A.subtype a) (B.subtype b) := fun a b => h a a.2 b b.2
-  have hinj : Function.Injective (MonoidHom.noncommCoprod A.subtype B.subtype hc) :=
-    (MonoidHom.noncommCoprod_injective _ _ _).2 ⟨A.subtype_injective, B.subtype_injective, by
-      rw [Subgroup.range_subtype, Subgroup.range_subtype, disjoint_iff]
-      exact hinf⟩
-  have hrange := MonoidHom.noncommCoprod_range A.subtype B.subtype hc
-  rw [Subgroup.range_subtype, Subgroup.range_subtype] at hrange
-  exact ⟨((MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)).symm⟩
 
 theorem exists_conj_normalizing [Finite Γ] {G P : Subgroup Γ} {a b y : Γ} (hy : y ∈ G)
     (hb : b = y * a * y⁻¹) (hPa : P ≤ G ⊓ Subgroup.centralizer ({a} : Set Γ))
@@ -106,19 +91,6 @@ theorem exists_conj_normalizing [Finite Γ] {G P : Subgroup Γ} {a b y : Γ} (hy
 
 end General
 
-theorem card_center_dih_prod :
-    Nat.card ↥(Subgroup.center (DihedralGroup 4 × DihedralGroup 4)) = 4 := by
-  rw [Subgroup.center_prod, Nat.card_congr (Subgroup.prodEquiv _ _).toEquiv, Nat.card_prod,
-    DihedralGroup.center_eq_closure_of_even_ne_two (by decide) (by decide), Nat.card_zpowers]
-  have : orderOf (DihedralGroup.r ((4 / 2 : ℕ) : ZMod 4)) = 2 :=
-    orderOf_eq_prime (by decide) (by decide)
-  rw [this]
-
-theorem quat_inv (w : QuaternionGroup 2) (h : w * w = 1) (h1 : w ≠ 1) :
-    w = QuaternionGroup.a 2 := by
-  revert w
-  decide
-
 theorem quat_check : ∀ p q : QuaternionGroup 2, p * p = QuaternionGroup.a 2 →
     q * q = QuaternionGroup.a 2 → p ≠ QuaternionGroup.a 1 → q ≠ QuaternionGroup.xa 0 →
     p * q ≠ QuaternionGroup.xa 3 →
@@ -145,13 +117,6 @@ namespace SD
 
 variable {c : Ctx G L z v H₁ ψ} {g r s : GLV V} {S : Subgroup (GLV V)} (sd : SD c g r s S)
 include sd
-
-omit sd in
-include c in
-variable (c) in
-theorem u_mul_u : (g * z * g⁻¹) * (g * z * g⁻¹) = 1 := by
-  calc (g * z * g⁻¹) * (g * z * g⁻¹) = g * (z * z) * g⁻¹ := by group
-    _ = 1 := by rw [c.z_mul_z, mul_one, mul_inv_cancel]
 
 theorem r_pow_four : r ^ 4 = 1 := by
   rw [← sd.orderOf_r]
@@ -182,7 +147,7 @@ theorem x_ne_one : r * r ≠ 1 := by
   exact this h
 
 theorem orderOf_x : orderOf (r * r) = 2 := by
-  refine orderOf_eq_two_of_mul_self ?_ sd.x_ne_one
+  refine orderOf_eq_two' ?_ sd.x_ne_one
   rw [← sq, ← sq, ← pow_mul]
   exact sd.r_pow_four
 
@@ -230,7 +195,7 @@ theorem sq_and_not_fourth {n : GLV V}
   refine ⟨?_, ?_⟩
   ·
     have he := hmemP' r (Subgroup.mem_sup_right (Subgroup.mem_sup_left (Subgroup.mem_zpowers r)))
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup sd.comm he
+    obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm sd.comm he
     have hsq : (n⁻¹ * r * n) * (n⁻¹ * r * n) = z := by
       calc (n⁻¹ * r * n) * (n⁻¹ * r * n) = n⁻¹ * (r * r) * n := by group
         _ = z := by rw [← hnz]; group
@@ -252,7 +217,7 @@ theorem sq_and_not_fourth {n : GLV V}
     exact ⟨a, ha, hsq⟩
   · intro p hp h4
     have hf := hmemP p (Subgroup.mem_sup_left hp)
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup sd.comm hf
+    obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm sd.comm hf
     have hx : (n * p * n⁻¹) ^ 4 = r * r := by
       rw [← MulAut.conj_apply, ← map_pow, h4, MulAut.conj_apply, hnz]
     rw [hab, (Commute.mul_pow (sd.comm a ha b hb) 4), sd.pow_four_PB hb, mul_one] at hx
@@ -274,7 +239,7 @@ theorem exists_pd (hs : CaseIISplit) (haut : CaseIIAut) (hG1 : CaseIIG1) (hG9 : 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨r, s, S, sd⟩ := d.exists_sd hs haut hG1
   set u := g * z * g⁻¹ with hu
-  have hu2 : u * u = 1 := (CFSG.CGT.Foote82.CaseII.SD.u_mul_u c)
+  have hu2 : u * u = 1 := (u_mul_u c)
   have hui : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu2
   set P₁ := PA S u with hP₁
   set P₂ := PB r s with hP₂
@@ -350,7 +315,7 @@ theorem exists_pd (hs : CaseIISplit) (haut : CaseIIAut) (hG1 : CaseIIG1) (hG9 : 
       rw [map_mul e.symm (θ w₁), Subgroup.coe_mul, hθ, hθ, hθ, map_mul, Subgroup.coe_mul]
       group
     have hez : e ⟨z, sd.z_mem⟩ = QuaternionGroup.a 2 := by
-      refine quat_inv _ ?_ ?_
+      refine q8_invol_eq _ ?_ ?_
       · rw [← map_mul]
         have : (⟨z, sd.z_mem⟩ : ↥S) * ⟨z, sd.z_mem⟩ = 1 := Subtype.ext c.z_mul_z
         rw [this, map_one]
@@ -530,7 +495,7 @@ theorem exists_pd (hs : CaseIISplit) (haut : CaseIIAut) (hG1 : CaseIIG1) (hG9 : 
   have e₁' : ↥P₁ ≃* DihedralGroup 4 := (MulEquiv.subgroupCongr hP₁eq).trans e₁
   have eP : ↥P ≃* DihedralGroup 4 × DihedralGroup 4 := e₃.trans (MulEquiv.prodCongr e₁' e₂)
   refine ⟨P, ⟨sd.P_le, hP2, by rw [sd.card_P, hcard4], ⟨eP⟩, ?_, ?_, ?_⟩, ?_⟩
-  · rw [← card_center_dih_prod]
+  · rw [← card_center_prod]
     exact Nat.card_congr ((Subgroup.centerCongr eP).toEquiv)
   · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left sd.z_mem)
   · intro Y hY hY2

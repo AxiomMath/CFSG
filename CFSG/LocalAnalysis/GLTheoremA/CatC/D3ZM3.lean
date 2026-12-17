@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZM2
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZField
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZCase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 set_option linter.unusedSectionVars false
 
@@ -19,18 +23,6 @@ local notation "Inn" => CFSG.ComponentClassification.OuterAutomorphisms.inner
 section Card3
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem ringEquiv_eq_one_of_card_three (hK : Nat.card K = 3) (σ : K ≃+* K) : σ = 1 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have := Fintype.ofFinite K
-  have hcard : Fintype.card K = 3 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  let e : ZMod 3 ≃+* K := ZMod.ringEquivOfPrime K Nat.prime_three hcard
-  have hf : (e.symm.toRingHom.comp (σ.toRingHom.comp e.toRingHom)) = RingHom.id (ZMod 3) :=
-    RingHom.ext_zmod _ _
-  refine RingEquiv.ext fun x => ?_
-  obtain ⟨k, rfl⟩ := e.surjective x
-  have h := congrArg (fun f : ZMod 3 →+* ZMod 3 => e (f k)) hf
-  simpa using h
 
 theorem d3_involution_inner_card3 (hK : Nat.card K = 3) {t : MulAut (D4Model K)} (ht3 : t ^ 3 = 1)
     (htE : t ∉ D4Img K) {z : MulAut (D4Model K)} (hz2 : z ^ 2 = 1) (hzt : z * t = t * z) :
@@ -51,12 +43,12 @@ theorem d3_involution_inner_card3 (hK : Nat.card K = 3) {t : MulAut (D4Model K)}
   have hε0 : ε ≠ 0 := eps_ne_zero hK' ht3 htE g a σ ε (by rw [htα, hαform])
   have hε : ε = 1 ∨ ε = 2 := by omega
   obtain ⟨c, a_z, σ_z, hσz2, hζ⟩ := z_normal_form α ζ g a σ ε hε hαform hζ2 hζα
-  have hσ1 : σ_z = 1 := ringEquiv_eq_one_of_card_three hK σ_z
+  have hσ1 : σ_z = 1 := ringEquiv_eq_one hK σ_z
   subst hσ1
   obtain ⟨y, hy⟩ := diag_case_inner hrc α ζ g c a a_z σ ε hε hαform hζ hζα
   refine ⟨ψ y, ?_⟩
   have h1 : z = MulAut.congr ψ ζ := (congr_congr_symm ψ z).symm
-  rw [h1, hy, d3f_congr_conj]
+  rw [h1, hy, congr_conj_eq]
 
 theorem d3CaseTwoOneFour_holds : D3CaseTwoOneFour := by
   intro K _ _ hK b x y hb3 hbE hx2 hy2 hxy hx1 hy1 hxne hbx hby A hA hA9 hAb hAx hAy
@@ -66,7 +58,7 @@ theorem d3CaseTwoOneFour_holds : D3CaseTwoOneFour := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hcen : Subgroup.center (D4Model K) = ⊥ :=
     (d4Facts2 Nat.prime_three (by norm_num) le_rfl hK').2.2
-  have hinj := CFSG.HardMathSupport.Timmesfeld.ComponentBalance.conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   obtain ⟨x₀, rfl⟩ := d3_involution_inner_card3 hK hb3 hbE hx2 hbx.symm
   obtain ⟨y₀, rfl⟩ := d3_involution_inner_card3 hK hb3 hbE hy2 hby.symm
   have hsq : ∀ u : D4Model K, (MulAut.conj u) ^ 2 = 1 → u * u = 1 := by

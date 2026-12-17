@@ -66,7 +66,7 @@ theorem tw2e6_linearIndependent_translates {k : Type} [Field k] [Finite k] [Char
   have hfw : ∀ i, foldedWeylEquiv TwistTag.E6 (w i) • v =
       L[i].foldr (reflect TwistTag.E6.foldedTag) v := fun i => by
     show foldedWeylEquiv TwistTag.E6 ((relCs TwistTag.E6).wordProd L[i]) • v = _
-    rw [relCs_wordProd, wordProd_smul_foldr]
+    rw [relCs_wordProd, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   have hinj : ∀ i j : Fin L.length, i ≠ j →
       foldedWeylEquiv TwistTag.E6 (w i) • v ≠ foldedWeylEquiv TwistTag.E6 (w j) • v := by
     intro i j hij h

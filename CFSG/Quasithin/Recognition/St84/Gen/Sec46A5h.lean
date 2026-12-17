@@ -6,6 +6,7 @@ import CFSG.Quasithin.Recognition.St84.Gen.Sec6Cover
 import CFSG.Quasithin.Recognition.St84.Gen.Sec46Sp4qStep10
 public import CFSG.GH74.QTGen4.DSGen4.Defs
 public import CFSG.Quasithin.Recognition.St84.Sec7Setup
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -157,7 +158,7 @@ theorem caseA_gen_Q0 (X : Setup Γ G) (hn : 1 ≤ X.n 0) (hsec : IsElemSec (X.Z 
   have hcomm := comm_le_of_relIndex_lt_two_pow (L := X.L 0) (E := X.Q 0) (N := N) hn
     (X.hyp.isLocL2_oTwoPrime (X.vert 0)).quot hNQ ((X.Q_le_L 0).trans hLN)
     (fun g hg => CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi 0) (X.L_le_Gi 0 hg))
-    hLN (pCoreOf_isPGroup' (X.Gi 0)) hcore h0 hlt
+    hLN (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)) hcore h0 hlt
   refine le_antisymm hNQ ?_
   rw [← hindec]
   exact (Subgroup.commutator_mono le_rfl (oTwoRes_le _)).trans hcomm

@@ -5,20 +5,13 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSp48Local
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.Confinement
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
 namespace CFSG.AGLEmbedding.KFactProofs.Sp48
 
 open CFSG.Quasithin CFSG.Open
-
-theorem factorization_three : (3 ^ 4 * 13045760).factorization 3 = 4 := by
-  rw [Nat.factorization_mul (by norm_num) (by norm_num)]
-  simp only [Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul]
-  have h1 : (3 : ℕ).factorization 3 = 1 := Nat.Prime.factorization_self Nat.prime_three
-  have h2 : (13045760 : ℕ).factorization 3 = 0 :=
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-  rw [h1, h2]
 
 section Rank
 
@@ -48,7 +41,7 @@ theorem elem_le_nine (hcard : Nat.card Sp8 = 3 ^ 4 * 13045760) (F : Subgroup Sp8
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set T0S : Subgroup Sp8 := T0.comap (SemidirectProduct.inl : Sp8 →* Hh) with hT0S
   have hc : Nat.card T0S = 3 ^ (Nat.card Sp8).factorization 3 := by
-    rw [hT0S, card_T0S L, hcard, factorization_three]
+    rw [hT0S, card_T0S L, hcard, factorization_sp48]
   let S0 : Sylow 3 Sp8 := Sylow.ofCard T0S hc
   have hpg : IsPGroup 3 F := fun g => ⟨1, Subtype.ext (by simpa using hF.2 g g.2)⟩
   obtain ⟨P, hFP⟩ := hpg.exists_le_sylow

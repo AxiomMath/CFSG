@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.E7PilotQ2FamilyMain
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2Final
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveXiOmega
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightDerMain
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 

@@ -9,6 +9,8 @@ import CFSG.RankThree.PartTwo.Sec15.Liebeck1515ShapeON
 import CFSG.RankThree.PartTwo.Sec15.Liebeck1515Img
 import CFSG.RankThree.PartTwo.Sec12.Hering129Setup
 import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 
@@ -34,7 +36,7 @@ theorem not_case148Three
   set Y₀ := Subgroup.normalizer (T₀ : Set G) with hY₀
   have htypes' : IsType1483 ↥(img148 A Y₀ (deltaZero A (lB A) Y₀)) := htypes
   have hCd : Subgroup.centralizer ({d'} : Set G) = Subgroup.centralizer ({d} : Set G) :=
-    Sec12.centralizer_singleton_eq_of_zpowers_eq
+    centralizer_singleton_eq_of_zpowers_eq
       (zpowers_eq_of_point h134 h48 h hΩB hc'Ω hL' hJ' hd'A hd'1 hd'c)
   rw [hCd] at hX
   obtain ⟨𝒳, h𝒳, -, hx₀X, hΔ₀, hmeet, hperf, hshape⟩ := exists_xd h134 h48 h45 h143 h hΩB
@@ -117,7 +119,7 @@ theorem not_case148Three
     rintro _ ⟨x, rfl⟩
     refine Subgroup.le_normalizer_map ρ ⟨Subgroup.inclusion hF'H x, ?_, rfl⟩
     have hxN : (x : G) ∈ Subgroup.normalizer ((T₀ ⊓ H : Subgroup G) : Set G) :=
-      Late.le_normalizer_inf (Subgroup.zpowers_le.mpr (hF'Y x.2))
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Subgroup.zpowers_le.mpr (hF'Y x.2))
         (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer (hF'H x.2))) (Subgroup.mem_zpowers _)
     rw [SetLike.mem_coe, Subgroup.mem_normalizer_iff]
     intro y

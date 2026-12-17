@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Background.B6Sections
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.Vol2.Ch10SecC8V1
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LieType.Ree.SuzukiOrder
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -14,23 +17,13 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.QuasithinUnique
 
 variable {G : Type} [Group G]
 
-theorem comap_pCore_eq' {U V : Type*} [Group U] [Group V] [Finite U] {p : ℕ}
-    (f : U →* V) (hf : Function.Surjective f) (hk : IsPGroup p f.ker) :
-    (CFSG.pCore p V).comap f = CFSG.pCore p U := by
-  apply le_antisymm
-  · exact le_sSup ⟨(CFSG.pCore_normal (p := p) (G := V)).comap f,
-      (CFSG.pCore_isPGroup (p := p) (G := V)).comap_of_ker_isPGroup f hk⟩
-  · rw [← Subgroup.map_le_iff_le_comap]
-    exact le_sSup ⟨(CFSG.pCore_normal (p := p) (G := U)).map f hf,
-      (CFSG.pCore_isPGroup (p := p) (G := U)).map f⟩
-
 theorem exists_pCore_quotient_mulEquiv' {U V : Type*} [Group U] [Group V] [Finite U] {p : ℕ}
     (f : U →* V) (hf : Function.Surjective f) (hk : IsPGroup p f.ker) :
     Nonempty ((U ⧸ CFSG.pCore p U) ≃* (V ⧸ CFSG.pCore p V)) := by
   have hg : Function.Surjective ((QuotientGroup.mk' (CFSG.pCore p V)).comp f) :=
     (QuotientGroup.mk'_surjective _).comp hf
   have hker : CFSG.pCore p U = ((QuotientGroup.mk' (CFSG.pCore p V)).comp f).ker := by
-    rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk', comap_pCore_eq' f hf hk]
+    rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk', L1297.comap_pCore_eq_of_isPGroup_ker f hf hk]
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hker).trans
     (QuotientGroup.quotientKerEquivOfSurjective _ hg)⟩
 
@@ -95,16 +88,16 @@ theorem case3_or_case5 (hyp : Hyp10 G T L I) (h1011 : Stmt10_1_1)
     (h1027 : Stmt10_2_7) (hL : LBarL32 L) : Case10_1_1Three T L I ∨ Case10_1_1Five T L I := by
   obtain ⟨f⟩ := hL
   have h168 : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 168 := by
-    rw [Nat.card_congr f.toEquiv, card_SL_three_two]
+    rw [Nat.card_congr f.toEquiv, E9P2.FinL3.card_sl3]
   rcases (h1011 G T L I hyp).2.2.2 with ⟨n, hn, ⟨K, _, _, hK, ⟨e⟩⟩, -⟩ | ⟨⟨e⟩, -⟩ | h3 |
     ⟨n, hn, ⟨K, _, _, hK, ⟨e⟩⟩, -⟩ | h5 | h6 | ⟨n, hsz, -⟩
-  · exact absurd ((Nat.card_congr e.toEquiv).symm.trans h168) (card_SL_two_ne hn hK)
+  · exact absurd ((Nat.card_congr e.toEquiv).symm.trans h168) (card_sl_two_ne hn hK)
   · have h60 : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := by
       rw [Nat.card_eq_fintype_card]; decide
     rw [Nat.card_congr e.toEquiv, h60] at h168
     norm_num at h168
   · exact Or.inl h3
-  · exact absurd ((Nat.card_congr e.toEquiv).symm.trans h168) (card_SL_two_ne (by omega) hK)
+  · exact absurd ((Nat.card_congr e.toEquiv).symm.trans h168) (card_sl_two_ne (by omega) hK)
   · exact Or.inr h5
   · exact absurd h6 (h1027 G T L I hyp).1
   · exact absurd (by rw [h168]; norm_num) (CFSG.RankThree.PartTwo.KFacts.KP7.three_not_dvd_card hsz)

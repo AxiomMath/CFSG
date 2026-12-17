@@ -179,7 +179,7 @@ theorem not_ggNbrClauseFiveMarking_block {G : Type} [Group G] [Finite G] [Finite
     rw [LinFusion.mem_ggInducedPairs.mp hA (β s)]
     congr 1
     apply SpecialLinearGroup.toGL_injective
-    rw [LayerFacts.toGL_conjSL, hconj s _ (InnerDiagA.coe_conjSL u₀ s)]
+    rw [RootPlaneA.toGL_conjSL, hconj s _ (InnerDiagA.coe_conjSL u₀ s)]
   have hk1 : k = 1 → 2 ≤ f := by
     intro hk1
     rcases hgood with h | ⟨s, hs⟩

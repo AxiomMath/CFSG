@@ -40,10 +40,6 @@ theorem irreducible_X_pow_three_sub_C {c : F4} (hc3 : c ^ 3 = 1) (hc1 : c ≠ 1)
 abbrev xOf (A : GL (Fin 6) F4) : LinearMap.GeneralLinearGroup F4 (Fin 6 → F4) :=
   Matrix.GeneralLinearGroup.toLin A
 
-theorem F4unit_cube (c : F4ˣ) : (c : F4) ^ 3 = 1 := by
-  revert c
-  decide
-
 section Nine
 
 variable {A : GL (Fin 6) F4} {c : F4ˣ} (hc : c ≠ 1)
@@ -54,7 +50,7 @@ theorem aeval_xOf : aeval ((xOf A : LinearMap.GeneralLinearGroup F4 (Fin 6 → F
     Module.End F4 (Fin 6 → F4)) (X ^ 3 - C (c : F4) : F4[X]) = 0 := by
   have h1 : ((xOf A : LinearMap.GeneralLinearGroup F4 (Fin 6 → F4)) :
       Module.End F4 (Fin 6 → F4)) = Matrix.toLin' (A : Matrix (Fin 6) (Fin 6) F4) := rfl
-  rw [map_sub, map_pow, aeval_X, aeval_C, h1, ← Matrix.toLin'_pow, ← Units.val_pow_eq_pow_val, hA]
+  rw [map_sub, map_pow, aeval_X, aeval_C, h1, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Units.val_pow_eq_pow_val, hA]
   ext v i
   by_cases hi : i = v <;> simp [hi]
 
@@ -62,14 +58,14 @@ include hc
 
 theorem minpoly_xOf : minpoly F4 ((xOf A : LinearMap.GeneralLinearGroup F4 (Fin 6 → F4)) :
     Module.End F4 (Fin 6 → F4)) = X ^ 3 - C (c : F4) := by
-  have hc3 : (c : F4) ^ 3 = 1 := F4unit_cube c
+  have hc3 : (c : F4) ^ 3 = 1 := KU6Cent.pow_three_of_units c
   have hc1 : (c : F4) ≠ 1 := fun h => hc (Units.ext h)
   exact (minpoly.eq_of_irreducible_of_monic (irreducible_X_pow_three_sub_C hc3 hc1)
     (aeval_xOf hA) (monic_X_pow_sub_C _ (by norm_num))).symm
 
 theorem primaryFactors_xOf : primaryFactors ((xOf A : LinearMap.GeneralLinearGroup F4 (Fin 6 → F4)) :
     Module.End F4 (Fin 6 → F4)) = {X ^ 3 - C (c : F4)} := by
-  have hc3 : (c : F4) ^ 3 = 1 := F4unit_cube c
+  have hc3 : (c : F4) ^ 3 = 1 := KU6Cent.pow_three_of_units c
   have hc1 : (c : F4) ≠ 1 := fun h => hc (Units.ext h)
   have hirr := irreducible_X_pow_three_sub_C hc3 hc1
   have hmon : (X ^ 3 - C (c : F4) : F4[X]).Monic := monic_X_pow_sub_C _ (by norm_num)
@@ -173,7 +169,7 @@ theorem level_of_nine_gram (A : primeFormUnitary hF4 (idGram F4 6)) {c : F4ˣ} (
     have h := hJ.2.1.inf_of_le hK₀C
     rwa [inf_eq_left.2 hJK₀] at h
   have hJeq : J = K₀ := by
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hKq
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hKq
       hsub.subgroupOf with h | h
     · exact le_antisymm hJK₀ (Subgroup.subgroupOf_eq_top.1 h)
     · exfalso

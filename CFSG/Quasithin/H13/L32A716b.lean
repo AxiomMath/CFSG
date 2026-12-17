@@ -42,7 +42,7 @@ theorem faithful_u : ∀ x ∈ oTwoUpper H,
     rw [MulAut.one_apply, rhoH_clsU_eq_iff]
     exact hxu u (E.fsuU_eq ▸ hu)
   have h2 := (C1Pack.rhoH_eq_one_iff hF.toHypF91 ⟨x, hxhz⟩).mp h1
-  rw [pCoreOf_eq_inf_pCoreOf E.k_le_hz E.hz_le_normalizer_K]
+  rw [S152Y.pCoreOf_eq_inf_of_normalizer E.k_le_hz E.hz_le_normalizer_K]
   exact ⟨hx, h2⟩
 
 theorem irred_u : ∀ W : Subgroup G, fsuV1 T V ≤ W → W ≤ fsuU T V →
@@ -56,7 +56,7 @@ theorem irred_u : ∀ W : Subgroup G, fsuV1 T V ≤ W → W ≤ fsuU T V →
     obtain ⟨x, hxK, rfl⟩ := mem_modO2Image_iff.mp hg
     rw [QuotientGroup.mk'_apply, rhoDot_mk]
     refine rhoH_mem_Wsub h x hWU' ?_ hw
-    exact conjSub_eq_self_iff.mpr (hKW hxK)
+    exact ASVolI.burnsideF437_conjSub_eq_iff.mpr (hKW hxK)
   rcases E.irreducible hF (Wsub h W) hinv with hb | ht
   · left
     refine le_antisymm (fun w hw => ?_) hVW

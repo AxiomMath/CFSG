@@ -71,7 +71,7 @@ theorem _root_.CFSG.CGT.Timmesfeld75.Sec4Hyp.inf_sec4N_eq_bot_of_not_normalizer
       exact hwx.symm
   have hcard1 : Nat.card (normIn T T₁) ≤ Nat.card ↥(Tx ⊓ sec4N T T₁ T₂) := by
     have := Nat.card_le_card_of_injective f hfinj
-    rwa [hK, card_conjSubgroup] at this
+    rwa [hK, RankThree.GF2n.Stroth80.natCard_conjSubgroup] at this
   have hle : Tx ⊓ sec4N T T₁ T₂ ≤ normIn Tx T :=
     inf_le_inf_left Tx sec4N_le_normalizer_left
   have hcard2 : Nat.card (normIn Tx T) ≤ Nat.card (normIn T T₁) :=

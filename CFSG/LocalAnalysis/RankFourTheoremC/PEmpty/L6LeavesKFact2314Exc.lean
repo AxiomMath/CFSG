@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFact2314Fam
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCharPGenExc
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFact2314Abstract
+import CFSG.Mathlib.RingTheory.Ideal.Defs
 
 public section
 
@@ -27,7 +28,7 @@ theorem exists_pGroup2_of_central_cover {K X : Type} [Group K] [Finite K] [Group
   have hinj : ∀ x ∈ posUnipotent D, ψ x = 1 → x = 1 := by
     intro x hx hx1
     obtain ⟨k, hk⟩ := hU ⟨x, hx⟩
-    exact CFSG.AGLEmbedding.CharPGen.eq_one_of_mem_center_of_pow_prime_pow hcen
+    exact eq_one_of_mem_center_of_pow_prime_pow hcen
       (hker (MonoidHom.mem_ker.2 hx1)) (congrArg Subtype.val hk)
   exact ⟨(posUnipotent D).map ψ, hU.map ψ,
     glbCore_map_eq_top_of_injOn hp ψ hψ hinj

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S8CBF3D4Cfg
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

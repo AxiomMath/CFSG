@@ -8,6 +8,7 @@ public import CFSG.LieType.Ree.LargeReeInvolutionComponentFree
 public import CFSG.Sporadic.Schreier.TitsInner
 public import CFSG.Sporadic.Schreier.TitsComponent
 public import CFSG.LocalAnalysis.SteinbergCCCentralQuotientComponentLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -39,49 +40,11 @@ theorem isComponent_of_hasNormalSimpleSL2 {K : Type*} [Field K] (h : HasNormalSi
   obtain ⟨S, hSn, hSs, hSnab, hφ⟩ := h
   exact ⟨S, ⟨(CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hSnab).1, hSn.isSubnormal⟩, hφ⟩
 
-theorem eqLocus_conj_eq_centralizer (x : G) :
-    (MulAut.conj x).toMonoidHom.eqLocus (MonoidHom.id G) = Subgroup.centralizer {x} := by
-  ext y
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  change x * y * x⁻¹ = y ↔ y * x = x * y
-  constructor
-  · intro h
-    calc y * x = x * y * x⁻¹ * x := by rw [h]
-      _ = x * y := by group
-  · intro h
-    calc x * y * x⁻¹ = y * x * x⁻¹ := by rw [h]
-      _ = y := by group
-
-theorem map_centralizer_singleton (e : G ≃* H) (x : G) :
-    (Subgroup.centralizer {x}).map e.toMonoidHom = Subgroup.centralizer {e x} := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h' := congrArg e h
-    rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h'
-  · intro h
-    apply e.injective
-    rwa [map_mul, map_mul, MulEquiv.apply_symm_apply]
-
 theorem HasNormalSimpleSL2.centralizer_of_mulEquiv {K : Type*} [Field K] (e : G ≃* H) (x : G)
     (h : HasNormalSimpleSL2 (Subgroup.centralizer {x}) K) :
     HasNormalSimpleSL2 (Subgroup.centralizer {e x}) K :=
   h.of_mulEquiv (((Subgroup.centralizer {x}).equivMapOfInjective e.toMonoidHom e.injective).trans
-    (MulEquiv.subgroupCongr (map_centralizer_singleton e x)))
-
-theorem map_subtype_centralizer_singleton {M : Type*} [Group M] (Γ : Subgroup M) (z : Γ) :
-    (Subgroup.centralizer {z}).map Γ.subtype = Γ ⊓ Subgroup.centralizer {(z : M)} := by
-  ext y
-  rw [Subgroup.mem_inf, Subgroup.mem_map]
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    exact ⟨w.2, Subgroup.mem_centralizer_singleton_iff.mpr
-      (congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hw))⟩
-  · rintro ⟨hyΓ, hy⟩
-    exact ⟨⟨y, hyΓ⟩, Subgroup.mem_centralizer_singleton_iff.mpr
-      (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hy)), rfl⟩
+    (MulEquiv.subgroupCongr (map_centralizer_singleton_eq e x)))
 
 theorem exists_involution_of_inner {A : Type*} [Group A] {K : Type*} [Field K]
     (hZ : Subgroup.center A = ⊥) {α : MulAut A} (hα1 : α ≠ 1) (hα2 : α ^ 2 = 1)
@@ -213,7 +176,7 @@ theorem small_Ree_case
     ((((hS.centralizer_of_mulEquiv E x).centralizer_of_mulEquiv (MulAut.conj gΓ) (E x)).of_mulEquiv
       ((Subgroup.centralizer {MulAut.conj gΓ (E x)}).equivMapOfInjective Γ.subtype
         Γ.subtype_injective)).of_mulEquiv
-      (MulEquiv.subgroupCongr (map_subtype_centralizer_singleton Γ _))).of_mulEquiv
+      (MulEquiv.subgroupCongr (map_subtype_centralizer Γ _))).of_mulEquiv
       (MulEquiv.subgroupCongr hCeq)
   obtain ⟨S, hSn, hSs, hSnab, ⟨φ⟩⟩ := hSC
   have hScomp : CFSG.IsComponent S :=
@@ -323,7 +286,7 @@ theorem Ree_Tits_involution_fixed_groups_have_no_normal_even_SL2
   case Tits =>
     obtain ⟨E⟩ := CFSG.Sporadic.Schreier.Tits.titsModelEquiv A p f hmodel
     obtain ⟨x, hx, hSx⟩ := exists_involution_of_inner hZ hα1 hα2
-      (CFSG.Sporadic.Schreier.Tits.mem_inner_of_congr E
+      (ComponentClassification.GSThmB.CF23I.mem_inner_of_congr E
         (CFSG.Sporadic.Schreier.Tits.titsD_mem_inner_of_sq_eq_one
           (by rw [← map_pow, hα2, map_one]))) hS
     exact tits_case hmodel K hx hSx

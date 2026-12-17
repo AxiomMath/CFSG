@@ -31,7 +31,7 @@ theorem vActLin_mul (x y : ↥(bar M Q (Rt M (LB M Q B) t))) :
   show (ρ ((x * y : ↥(bar M Q (Rt M (LB M Q B) t))) : Mbar M Q)).toAdd w =
     (ρ (x : Mbar M Q)).toAdd ((ρ (y : Mbar M Q)).toAdd w)
   rw [Subgroup.coe_mul]
-  exact act_mul_apply ρ _ _ _
+  exact toAdd_mul_apply ρ _ _ _
 
 theorem vActLin_one : vActLin hS ht 1 = LinearMap.id := by
   refine LinearMap.ext fun w => Subtype.ext ?_
@@ -113,7 +113,7 @@ theorem betaQ_equivariant (x : ↥(bar M Q (Rt M (LB M Q B) t))) (m : wvQ hS t)
     rw [wAct_apply, wAct_apply]
     show (ρ ((x⁻¹ : ↥(bar M Q (Rt M (LB M Q B) t))) : Mbar M Q)).toAdd
       ((ρ (x : Mbar M Q)).toAdd w) = w
-    rw [← act_mul_apply, Subgroup.coe_inv, inv_mul_cancel]
+    rw [← toAdd_mul_apply, Subgroup.coe_inv, inv_mul_cancel]
     exact act_one_apply _
 
 theorem betaQ_eq_zero_right {f : ↥(deltaSub hS t)}
@@ -187,10 +187,10 @@ theorem delta_conj_of_stab (g : Mbar M Q) (hg : g ∈ bar M Q (H0 M Z))
   refine LinearMap.ext fun w => ?_
   rw [conjE_apply, S714.delta_apply, S714.delta_apply]
   have hinv : (ρ g).toAdd ((ρ g⁻¹).toAdd (w : M₀.E)) = w := by
-    rw [← act_mul_apply, mul_inv_cancel]
+    rw [← toAdd_mul_apply, mul_inv_cancel]
     exact act_one_apply _
   simp only [S714.dmap]
-  rw [act_mul_apply, act_mul_apply, map_sub, hinv]
+  rw [toAdd_mul_apply, toAdd_mul_apply, map_sub, hinv]
 
 theorem stab_wsub_of_mem_NormH0 (hZt : Sec7ZtStatement) (hZcard : Sec7ZCardStatement)
     {n' : ℕ} (hs : Sec7Hyp hc n' t) {Z0 : Subgroup G}

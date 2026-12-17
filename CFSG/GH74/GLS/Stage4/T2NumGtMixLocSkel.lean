@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.GLS.Stage4.T2NegCfgThreeSkel
 public import CFSG.GH74.GLS.Stage4.T2NumGtMixLocDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -22,7 +27,7 @@ theorem MixSkel.T₁₂_comm (hc : ∀ x ∈ K₁, ∀ y ∈ K₂, x * y = y * x
 
 theorem MixSkel.A_comm (hc : ∀ x ∈ K₁, ∀ y ∈ K₂, x * y = y * x) :
     ∀ x ∈ T₁ ⊔ T₂, ∀ y ∈ T₁ ⊔ T₂, x * y = y * x :=
-  t2B_sup_comm (t2B_cyclic_comm T₁ sk.T₁_cyc) (t2B_cyclic_comm T₂ sk.T₂_cyc) (sk.T₁₂_comm hc)
+  comm_sup_of (t2B_cyclic_comm T₁ sk.T₁_cyc) (t2B_cyclic_comm T₂ sk.T₂_cyc) (sk.T₁₂_comm hc)
 
 theorem MixSkel.A_s_comm : ∀ x ∈ T₁ ⊔ T₂, x * s = s * x := by
   have : T₁ ⊔ T₂ ≤ centralizer ({s} : Set G) :=
@@ -43,13 +48,13 @@ theorem MixSkel.H_comm (hc : ∀ x ∈ K₁, ∀ y ∈ K₂, x * y = y * x) :
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
     exact (Commute.zpow_zpow_self s m n).eq
-  exact t2B_sup_comm (sk.A_comm hc) hZc sk.A_S_comm
+  exact comm_sup_of (sk.A_comm hc) hZc sk.A_S_comm
 
 theorem MixSkel.exists_decomp (hc : ∀ x ∈ K₁, ∀ y ∈ K₂, x * y = y * x) {x : G}
     (hx : x ∈ T₁ ⊔ T₂ ⊔ Subgroup.zpowers s) :
     ∃ a ∈ T₁, ∃ b ∈ T₂, ∃ k : ℤ, x = a * b * s ^ k := by
-  obtain ⟨p, hp, c, hc', rfl⟩ := (mem_sup_iff_of_comm sk.A_S_comm x).1 hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm (sk.T₁₂_comm hc) p).1 hp
+  obtain ⟨p, hp, c, hc', rfl⟩ := (mem_sup_iff_of_comm' sk.A_S_comm x).1 hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm' (sk.T₁₂_comm hc) p).1 hp
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc'
   exact ⟨a, ha, b, hb, k, rfl⟩
 
@@ -146,7 +151,7 @@ theorem MixSkel.conj_s_mem (hq₁ : 3 ≤ c₁) (hq₂ : 3 ≤ c₂) (hc : ∀ x
     have e : w⁻¹ * (w * s * w⁻¹) * w = s := by group
     rwa [e] at this
   have hd : w * s * w⁻¹ * s⁻¹ ∈ K₁ ⊔ K₂ :=
-    skel_mul_inv_mem hidx hs'C sk.s_mem hs'K sk.s_not_mem
+    mul_inv_mem_of_relIndex_two hidx hs'C sk.s_mem hs'K sk.s_not_mem
   have hdT₁ : ∀ y ∈ T₁, (w * s * w⁻¹ * s⁻¹) * y = y * (w * s * w⁻¹ * s⁻¹) := by
     intro y hy
     have h2 : s⁻¹ * y = y * s⁻¹ := (Commute.inv_left (sk.s_comm₁ y hy : Commute s y)).eq
@@ -163,7 +168,7 @@ theorem MixSkel.conj_s_mem (hq₁ : 3 ≤ c₁) (hq₂ : 3 ≤ c₂) (hc : ∀ x
       _ = ((w * s * w⁻¹) * y) * s⁻¹ := by group
       _ = (y * (w * s * w⁻¹)) * s⁻¹ := by rw [sk.conj_s_comm₂ hwT₂ hy]
       _ = y * (w * s * w⁻¹ * s⁻¹) := by group
-  obtain ⟨k₁, hk₁, k₂, hk₂, hdk⟩ := (mem_sup_iff_of_comm hc _).1 hd
+  obtain ⟨k₁, hk₁, k₂, hk₂, hdk⟩ := (mem_sup_iff_of_comm' hc _).1 hd
   obtain ⟨y₁, hy₁, hy₁y⟩ := skel_exists_sq_ne sk.T₁_cyc (by rw [sk.T₁_card]; exact hq₁)
   obtain ⟨y₂, hy₂, hy₂y⟩ := skel_exists_sq_ne sk.T₂_cyc (by rw [sk.T₂_card]; exact hq₂)
   have hk₁y : k₁ * y₁ = y₁ * k₁ := by
@@ -271,7 +276,7 @@ theorem MixSkel.x₁_not_mem_K₂ (hzz : z * z = 1) (hzne : z ≠ 1)
     (hinter : K₁ ⊓ K₂ ≤ Subgroup.zpowers z) : x₁ ∉ K₂ := by
   intro h
   have e := sk.x₁_sq
-  rcases t2C_zpowers_cases hzz (hinter ⟨sk.T₁_le sk.x₁_mem, h⟩) with h1 | h1
+  rcases zpowers_cases hzz (hinter ⟨sk.T₁_le sk.x₁_mem, h⟩) with h1 | h1
   · rw [h1, one_mul] at e
     exact hzne e.symm
   · rw [h1] at e

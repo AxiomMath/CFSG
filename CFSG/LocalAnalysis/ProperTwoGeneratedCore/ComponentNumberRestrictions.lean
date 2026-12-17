@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.NormalSubgroups
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -13,15 +14,6 @@ open CFSG.TwoRankLowerBound.Helpers
 universe u
 
 variable {G : Type u} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem commuting_two_subgroups_join_isPGroup (P Q : Subgroup G)
-    (hP : IsPGroup 2 P) (hQ : IsPGroup 2 Q) (hcomm : ⁅P, Q⁆ = ⊥) :
-    IsPGroup 2 ↥(P ⊔ Q : Subgroup G) :=
-  hP.to_sup_of_normal_left' hQ
-    ((Subgroup.le_centralizer_iff.mp
-      (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm)).trans
-      (Subgroup.centralizer_le_normalizer _))
 
 theorem subgroup_le_core_overgroup_of_commutes
     (S : Sylow 2 G) (H : Subgroup G) (hSH : (S : Subgroup G) ≤ H)
@@ -52,7 +44,7 @@ theorem proper_full_core_high_rank_component_unique
     calc
       ⁅P, Q⁆ ≤ ⁅L, M⁆ := Subgroup.commutator_mono hPL hQM
       _ = ⊥ := LocalComponents.commute_of_ne L M hL hM hne
-  have htwo := commuting_two_subgroups_join_isPGroup P Q
+  have htwo := two_join P Q
     (TL.isPGroup.map L.subtype) (TM.isPGroup.map M.subtype) hcomm
   obtain ⟨a, ha⟩ := pGroup_conjugate_into_sylow_within_overgroup
     2 Nat.prime_two S ⊤ le_top (P ⊔ Q) htwo le_top
@@ -73,12 +65,12 @@ theorem proper_full_core_high_rank_component_unique
     change 2 ≤ pRank 2 (P.map e.toMonoidHom)
     rw [pRank_map_automorphism 2 (by decide)]
     change 2 ≤ pRank 2 ((TL : Subgroup L).map L.subtype)
-    rwa [sylow_image_two_rank_eq]
+    rwa [InvolutionGeneratedSubgroup.sylow_rank_eq]
   have hQ'rank : 2 ≤ pRank 2 Q' := by
     change 2 ≤ pRank 2 (Q.map e.toMonoidHom)
     rw [pRank_map_automorphism 2 (by decide)]
     change 2 ≤ pRank 2 ((TM : Subgroup M).map M.subtype)
-    rwa [sylow_image_two_rank_eq]
+    rwa [InvolutionGeneratedSubgroup.sylow_rank_eq]
   have hcomponents : ∀ D : Subgroup G, IsComponentOf D ⊤ → D ≤ H := by
     intro D hD
     by_cases hDL : D = L'

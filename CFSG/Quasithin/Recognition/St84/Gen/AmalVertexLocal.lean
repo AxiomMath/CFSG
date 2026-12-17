@@ -75,9 +75,9 @@ theorem twoPart_of_isLin2Type {L : Subgroup G} {f k : ℕ} (hlin : IsLin2Type L 
     intro hdvd
     exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hdvd)
   unfold twoPart
-  rw [hcard, Nat.factorization_mul (by positivity) hodd.pos.ne', Finsupp.add_apply,
+  rw [hcard, Nat.factorization_mul (by positivity) hodd.pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd hnot, add_zero, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two]
+    smul_apply, Nat.Prime.factorization_self Nat.prime_two]
   simp
 
 theorem _root_.CFSG.Quasithin.Hyp111.le_left_of_twoPart (hH : Hyp111 L1 L2 S)
@@ -326,7 +326,7 @@ theorem _root_.CFSG.Quasithin.Hyp111R.blockZ_inf_blockZ (hR : Hyp111R L1 L2 S) :
     intro m hm
     exact Subgroup.mem_centralizer_singleton_iff.mp (hsup hm)
   have hSnorm : S ≤ Subgroup.normalizer ((L1 ⊔ L2 : Subgroup G) : Set G) :=
-    le_normalizer_sup hH.h1.normalizes hH.h2.normalizes
+    A1a.le_normalizer_sup hH.h1.normalizes hH.h2.normalizes
   have hxcore : x ∈ coreIn (bigB L1 L2 S) (L1 ⊔ L2 ⊔ S) := by
     refine mem_coreIn.mpr ⟨(le_sup_right : S ≤ L1 ⊔ L2 ⊔ S) hxS, ?_⟩
     intro h hh

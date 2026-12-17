@@ -83,19 +83,4 @@ theorem relIndex_le_three_of_aut3Le {A : Type*} [Group A] {Q V : Subgroup A}
   rw [Subgroup.relIndex, ← hker, Subgroup.index_ker]
   exact h1
 
-theorem exists_perfect_of_perfect_image {A B : Type*} [Group A] [Group B] [Finite A] (f : A →* B)
-    {P : Subgroup B} (hP : ⁅P, P⁆ = P) (hPf : P ≤ f.range) :
-    ∃ R : Subgroup A, ⁅R, R⁆ = R ∧ R.map f = P := by
-  classical
-  have hne : ∃ R : Subgroup A, R.map f = P :=
-    ⟨P.comap f, by rw [Subgroup.map_comap_eq, inf_eq_right.2 hPf]⟩
-  obtain ⟨R, hR, hmin⟩ := WellFounded.has_min (wellFounded_lt (α := Subgroup A))
-    {R : Subgroup A | R.map f = P} hne
-  refine ⟨R, ?_, hR⟩
-  have hle : ⁅R, R⁆ ≤ R := Subgroup.commutator_le.2 fun g₁ h₁ g₂ h₂ => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem h₁ h₂) (inv_mem h₁)) (inv_mem h₂)
-  have hmap : (⁅R, R⁆).map f = P := by rw [Subgroup.map_commutator, hR, hP]
-  exact eq_of_le_of_not_lt hle (hmin _ hmap)
-
 end CFSG.AGLEmbedding.BlockCyc

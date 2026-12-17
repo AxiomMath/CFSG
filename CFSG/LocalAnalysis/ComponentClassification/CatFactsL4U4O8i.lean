@@ -77,7 +77,7 @@ theorem toLin'_derived (w : orthogonalDerived (Q8 K b c)) :
     Matrix.toLin' ((derivedEquiv (Q8 K b c)).symm w).val.val = w.val.val.toLinearMap := by
   apply LinearMap.ext
   intro v
-  rw [Matrix.toLin'_apply, derivedEquiv_symm_val]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, derivedEquiv_symm_val]
   change matrixLinearIso (matrixLinearIso.symm w.val.val) v = w.val.val v
   rw [MulEquiv.apply_symm_apply]
 
@@ -85,7 +85,7 @@ theorem trace_derived (c₀ : K) [Fact (¬ IsSquare c₀)]
     (χ : (Fin (2 * 4) → K) ≃ₗ[K] (Fin 4 → extension c₀)) (U : Matrix (Fin 4) (Fin 4) (extension c₀))
     (w : orthogonalDerived (Q8 K b c)) (hw : ∀ v, w.val.val v = χ.symm (U *ᵥ χ v)) :
     ((derivedEquiv (Q8 K b c)).symm w).val.val.trace = 2 * U.trace.re := by
-  rw [← Matrix.trace_toLin'_eq, toLin'_derived]
+  rw [← Matrix.trace_mulVecLin_eq, ← Matrix.toLin'_apply', toLin'_derived]
   have h : w.val.val.toLinearMap = χ.symm.conj ((Matrix.mulVecLin U).restrictScalars K) := by
     apply LinearMap.ext
     intro v
@@ -99,12 +99,13 @@ theorem trace_A_derived (c₀ : K) [Fact (¬ IsSquare c₀)]
     (hA : ∀ v, χ (A.val *ᵥ v) = (QuadraticAlgebra.omega : extension c₀) • χ v)
     (w : orthogonalDerived (Q8 K b c)) (hw : ∀ v, w.val.val v = χ.symm (U *ᵥ χ v)) :
     (A.val * ((derivedEquiv (Q8 K b c)).symm w).val.val).trace = 2 * (c₀ * U.trace.im) := by
-  rw [← Matrix.trace_toLin'_eq, Matrix.toLin'_mul, toLin'_derived]
-  have h : Matrix.toLin' A.val ∘ₗ w.val.val.toLinearMap = χ.symm.conj
+  rw [← Matrix.trace_mulVecLin_eq, Matrix.mulVecLin_mul,
+    ← Matrix.toLin'_apply' ((derivedEquiv (Q8 K b c)).symm w).val.val, toLin'_derived]
+  have h : Matrix.mulVecLin A.val ∘ₗ w.val.val.toLinearMap = χ.symm.conj
       ((Matrix.mulVecLin ((QuadraticAlgebra.omega : extension c₀) • U)).restrictScalars K) := by
     apply LinearMap.ext
     intro v
-    rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hw, Matrix.toLin'_apply,
+    rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hw, Matrix.mulVecLin_apply,
       LinearEquiv.conj_apply_apply]
     apply χ.injective
     rw [hA, LinearEquiv.apply_symm_apply]

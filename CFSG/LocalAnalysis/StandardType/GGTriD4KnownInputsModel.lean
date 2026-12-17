@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBOutdiagTriality
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallRanksTri
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExc
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -35,7 +36,7 @@ theorem ggTriD4AutRankInput_holds : GGTriD4AutRankInput := by
   obtain ⟨-, -, -, -, -, -, hZC, -⟩ := even_triality_exact_automorphism_normal_form hn K hK σ hσ
   have : Finite (ModGL TwistTag.D4.tag K) := finite_modGL
   have : Finite (GGTriD4R n K) := Finite.of_equiv _ e.symm.toEquiv
-  have hZ : Subgroup.center (GGTriD4R n K) = ⊥ := center_eq_bot_of_mulEquiv e hZC
+  have hZ : Subgroup.center (GGTriD4R n K) = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hZC
   have hR : ∀ E : Subgroup (GGTriD4R n K), IsElemAbelian 3 E → Nat.card E ≤ 3 ^ 2 := by
     intro E hE
     have h1 := TableBExcSmallRanks.card_lt_of_isElemAbelian_triD4 hn K hK σ hσ

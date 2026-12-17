@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiTwoA
 public import CFSG.LocalAnalysis.ComponentInitial.TwistedProductRigidity
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public noncomputable section
 
@@ -48,7 +50,7 @@ theorem aut_fst_congr (α : MulAut (SuzukiA K φ)) {p q : SuzukiA K φ} (h : p.f
   have hpq : (q⁻¹ * p).fst = 0 := by
     change q.fst + p.fst = 0
     rw [h]
-    exact add_self_zmod q.fst
+    exact f2_add_self q.fst
   rw [← mul_inv_cancel_left q p, map_mul, suzukiA_mul_fst, aut_fst_eq_zero α hpq, add_zero]
 
 @[expose] def suzukiQuotFun (α : MulAut (SuzukiA K φ)) (x : K) : K :=
@@ -118,13 +120,6 @@ theorem suzukiResFun_mul_self (α : MulAut (SuzukiA K φ)) (x : K) :
   have h := congrArg α (sq_def (⟨x, 0⟩ : SuzukiA K φ))
   rw [map_pow, sq_def, aut_mk_zero] at h
   exact ((BinExt.mk.inj h).2).symm
-
-omit [Module (ZMod 2) K] in
-theorem ringAut_pow_apply_of_sq {σ : K ≃+* K} (hσ : ∀ a, σ a = a ^ 2) (m : ℕ) (x : K) :
-    (σ ^ m) x = x ^ 2 ^ m := by
-  induction m generalizing x with
-  | zero => rw [pow_zero, pow_zero, pow_one]; rfl
-  | succ m ih => rw [pow_succ, RingAut.mul_apply, ih, hσ, ← pow_mul, ← pow_succ']
 
 omit [Module (ZMod 2) K] in
 theorem exists_frobenius_pow_eq [Finite K] {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n)
@@ -335,7 +330,7 @@ theorem suzuki_two_A_automorphism_solvable [Finite K] {n : ℕ} (hn : 1 ≤ n)
     obtain ⟨a, rfl⟩ := hΛsurj a
     obtain ⟨b, rfl⟩ := hΛsurj b
     rw [← map_mul, ← map_mul, mul_comm]
-  have h2hom : ∀ h : K →+ K, h + h = 0 := fun h => AddMonoidHom.ext fun x => add_self_zmod (h x)
+  have h2hom : ∀ h : K →+ K, h + h = 0 := fun h => AddMonoidHom.ext fun x => f2_add_self (h x)
   have hkerel : CFSG.IsElementaryAbelian 2 Ψ.ker := by
     refine { toIsMulCommutative := ⟨⟨hkercomm⟩⟩
              exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun a => ?_ }

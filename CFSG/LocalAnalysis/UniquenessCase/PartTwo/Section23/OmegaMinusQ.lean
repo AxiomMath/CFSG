@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsRootModu
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.SemiregularBar
 public import CFSG.LocalAnalysis.UniquenessCase.UC22BarLemmas
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S19
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -42,7 +43,7 @@ private theorem barPreimage_eq_pCoreOf_sup_of_isSylowOf (D : Data G) {q : ℕ} (
   obtain ⟨y, hyQ0, hyx⟩ := uc22p21c_mem_barImage.1 hxbar
   have ho : x * (y : G)⁻¹ ∈ pCoreOf 2 D.M := by
     change ((⟨x, hxM⟩ * (y : ↥D.M)⁻¹ : ↥D.M) : G) ∈ pCoreOf 2 D.M
-    rw [CFSG.mem_openPCoreOf_iff]
+    rw [RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff]
     exact (QuotientGroup.eq_one_iff (⟨x, hxM⟩ * (y : ↥D.M)⁻¹)).1 (by
       change uc22p21cPi D.M (⟨x, hxM⟩ * (y : ↥D.M)⁻¹) = 1
       rw [map_mul, map_inv, hyx, mul_inv_cancel])
@@ -59,7 +60,7 @@ private theorem D_M_eq_pCoreOf_sup_normalizer (D : Data G) {q : ℕ} (hq : q.Pri
   have : Fact q.Prime := ⟨hq⟩
   have : (CFSG.pCore q (Bar2 D.M)).Normal := CFSG.pCore_normal
   set Pq : Subgroup G := barPreimage D.M (CFSG.pCore q (Bar2 D.M)) with hPq
-  have hPqM : Pq ≤ D.M := uc22p21c_barPreimage_le D.M _
+  have hPqM : Pq ≤ D.M := PartTwo.s13_barPreimage_le D.M _
   have hPqN : D.M ≤ Subgroup.normalizer (Pq : Set G) := uc22p22u_barPreimage_normalizes
   have hFr : D.M = Pq ⊔ (D.M ⊓ Subgroup.normalizer (Q0 : Set G)) :=
     UC6.frattini_of_isSylowOf hPqM hPqN hQ0
@@ -82,7 +83,7 @@ private theorem T_eq_sup_of_sylow_barPreimage (D : Data G) {q : ℕ} (hq : q.Pri
   have : (CFSG.pCore q (Bar2 D.M)).Normal := CFSG.pCore_normal
   have hM : D.M = pCoreOf 2 D.M ⊔ (D.M ⊓ Subgroup.normalizer (Q0 : Set G)) :=
     D_M_eq_pCoreOf_sup_normalizer D hq hq2 hQ0
-  have hOT : pCoreOf 2 D.M ≤ D.T := uc22p22e_pCoreOf_le_T D
+  have hOT : pCoreOf 2 D.M ≤ D.T := uc22p22c_pCoreOf_le_T D
   have hMnormO : D.M ≤ Subgroup.normalizer (pCoreOf 2 D.M : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 D.M
   set O : Subgroup G := pCoreOf 2 D.M with hO
@@ -157,7 +158,7 @@ private theorem permutes_of_isSylowOf_barPreimage (D : Data G) {q : ℕ} (hq : q
     exact inf_le_left
   have hNO : N ≤ Subgroup.normalizer (O : Set G) := hNT.trans (D.sylowM.le.trans hMnormO)
   have hQO : Q ≤ Subgroup.normalizer (O : Set G) :=
-    (hQle.trans hQ0.le).trans ((uc22p21c_barPreimage_le D.M _).trans hMnormO)
+    (hQle.trans hQ0.le).trans ((PartTwo.s13_barPreimage_le D.M _).trans hMnormO)
   have hNQ' : N ≤ Subgroup.normalizer (Q : Set G) := by
     rw [hN]
     exact inf_le_right.trans hNQ
@@ -254,8 +255,8 @@ private theorem omegaOne_commutator_eq_bot_of_isCyclic {Q0 : Subgroup G} {q : �
     let : IsCyclic ↥Q0 := hQ0
     let : CommGroup ↥Q0 := IsCyclic.commGroup
     exact congrArg Subtype.val
-      (mul_comm (⟨a, CFSG.RankThree.PartOne.Sec9Excl.omegaOne_le q Q0 ha⟩ : ↥Q0)
-        ⟨b, CFSG.RankThree.PartOne.Sec9Excl.omegaOne_le q Q0 hb⟩)
+      (mul_comm (⟨a, PartOne.Section8.omegaOne_le_self q Q0 ha⟩ : ↥Q0)
+        ⟨b, PartOne.Section8.omegaOne_le_self q Q0 hb⟩)
   have hQcomm : IsMulCommutative ↥(CFSG.RankThree.PartOne.omegaOne q Q0) :=
     ⟨⟨fun a b => Subtype.ext (hcomm a a.2 b b.2)⟩⟩
   rw [Subgroup.commutator_self_eq_bot_iff.mpr hQcomm, Subgroup.commutator_bot_left]
@@ -284,7 +285,7 @@ private theorem exists_good_Q_data_cyclic (D : Data G) {q : ℕ} (hq : q.Prime) 
     let : IsCyclic ↥(barImage D.M Q0) := hcyc
     exact isCyclic_of_injective φ hinj
   let Q : Subgroup G := CFSG.RankThree.PartOne.omegaOne q Q0
-  have hQle : Q ≤ Q0 := CFSG.RankThree.PartOne.Sec9Excl.omegaOne_le q Q0
+  have hQle : Q ≤ Q0 := PartOne.Section8.omegaOne_le_self q Q0
   have hQexp : ∀ y ∈ Q, y ^ q = 1 := omegaOne_is_qTorsion_of_isCyclic hQ0cyc
   have hQne : Q ≠ ⊥ := omegaOne_ne_bot_of_isPGroup hq hQ0.isPGroup hQ0ne
   have hQcl : ⁅⁅Q, Q⁆, Q⁆ = ⊥ := omegaOne_commutator_eq_bot_of_isCyclic hQ0cyc
@@ -338,7 +339,7 @@ theorem exists_good_Q (D : Data G) {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
     (barPreimage D.M (CFSG.pCore q (Bar2 D.M)))
   have hbar := uc22p22u_sylow_barPreimage (M := D.M) (r := q) hq hq2
     (CFSG.pCore_isPGroup (p := q)) hQ0
-  have hQ0M : Q0 ≤ D.M := hQ0.le.trans (uc22p21c_barPreimage_le D.M _)
+  have hQ0M : Q0 ≤ D.M := hQ0.le.trans (PartTwo.s13_barPreimage_le D.M _)
   have hQ0ne : Q0 ≠ ⊥ := by
     intro hbot
     apply hne
@@ -364,7 +365,7 @@ theorem Ctx23L.inf_N_eq_bot {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
   have : Fact q.Prime := ⟨hq⟩
   have : (CFSG.pCore q (Bar2 D.M)).Normal := CFSG.pCore_normal
   set P : Subgroup G := barPreimage D.M (CFSG.pCore q (Bar2 D.M)) with hP
-  have hPM : P ≤ D.M := uc22p21c_barPreimage_le D.M _
+  have hPM : P ≤ D.M := PartTwo.s13_barPreimage_le D.M _
   have hQM : Q ≤ D.M := hQQ₀.trans (hQ₀.le.trans hPM)
   have hQp : IsPGroup q ↥Q := hQ₀.isPGroup.to_le hQQ₀
   have hQle : Q ≤ D.M ⊓ Subgroup.normalizer (Q₀ : Set G) :=
@@ -386,11 +387,6 @@ theorem Ctx23L.inf_N_eq_bot {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
         hpp hq hpq hp2
     exact h72 h1930 c q hq hq2 Q hQM hQp hQnc hexp hcl p hp P hPM hPn hPO Q₀ hQ₀ hQle hQn
       c.N c.N_mem_calMOf_T c.N_ne_M hTQ
-
-omit [Finite G] in
-private theorem jOf_le (T : Subgroup G) : F12.jOf T ≤ T := by
-  rw [F12.jOf, CFSG.inSubgroup]
-  exact Subgroup.map_subtype_le _
 
 omit [Finite G] in
 theorem zOneOf_le (T : Subgroup G) : zOneOf T ≤ T := by
@@ -475,8 +471,8 @@ private theorem charTwo_sup {M P T : Subgroup G} (hPM : P ≤ M) (hTM : T ≤ M)
   have hxM : x ∈ M := (sup_le hPM hTM) hx.1
   have hOleX : pCoreOf 2 M ≤ P ⊔ T := hOT.trans le_sup_right
   have hOlePC : pCoreOf 2 M ≤ pCoreOf 2 (P ⊔ T) :=
-    uc22p21c_le_pCoreOf hOleX (uc22p21c_isPGroup_pCoreOf M) fun k hk y hy =>
-      uc22p21c_conj_mem_pCoreOf_self ((sup_le hPM hTM) hk) hy
+    uc22main1_le_pCoreOf hOleX (Quasithin.H13.I1277.pcore_isPGroup M) fun k hk y hy =>
+      Quasithin.H13.kzPCoreOfConj_kz3 ((sup_le hPM hTM) hk) hy
   have hxCO : x ∈ Subgroup.centralizer (pCoreOf 2 M : Set G) :=
     (Subgroup.centralizer_le hOlePC) hx.2
   exact hOlePC (hMchar (Subgroup.mem_inf.mpr ⟨hxM, hxCO⟩))
@@ -526,7 +522,7 @@ private theorem thompson_QT_normalizer_image_j (D : Data G) {Q : Subgroup G}
     (Q ⊔ D.T).subtype ''
         (Subgroup.normalizer (F12.jOf (P : Subgroup ↥(Q ⊔ D.T)) : Set ↥(Q ⊔ D.T))) =
       (((Q ⊔ D.T) ⊓ Subgroup.normalizer (F12.jOf D.T : Set G) : Subgroup G) : Set G) := by
-  have hJle : F12.jOf D.T ≤ Q ⊔ D.T := (jOf_le D.T).trans le_sup_right
+  have hJle : F12.jOf D.T ≤ Q ⊔ D.T := (uc22p22e_jOf_le_self D.T).trans le_sup_right
   have hJ := thompson_QT_jOf_image D hPsub
   have hJsub : F12.jOf (P : Subgroup ↥(Q ⊔ D.T)) =
       (F12.jOf D.T).subgroupOf (Q ⊔ D.T) := by
@@ -537,7 +533,7 @@ private theorem thompson_QT_normalizer_image_j (D : Data G) {Q : Subgroup G}
       (F12.jOf (P : Subgroup ↥(Q ⊔ D.T)) : Set ↥(Q ⊔ D.T))).map (Q ⊔ D.T).subtype =
         (Q ⊔ D.T) ⊓ Subgroup.normalizer (F12.jOf D.T : Set G) := by
     rw [hJsub]
-    exact CFSG.Goldschmidt.G53.map_subtype_normalizer_subgroupOf hJle
+    exact map_subtype_normalizer_subgroupOf hJle
   have := congrArg (fun N : Subgroup G => (N : Set G)) hNJ
   simpa [Subgroup.map] using this
 
@@ -558,7 +554,7 @@ private theorem thompson_QT_normalizer_image_z (D : Data G) {Q : Subgroup G}
       (zOneOf (P : Subgroup ↥(Q ⊔ D.T)) : Set ↥(Q ⊔ D.T))).map (Q ⊔ D.T).subtype =
         (Q ⊔ D.T) ⊓ Subgroup.normalizer (zOneOf D.T : Set G) := by
     rw [hZsub]
-    exact CFSG.Goldschmidt.G53.map_subtype_normalizer_subgroupOf hZle
+    exact map_subtype_normalizer_subgroupOf hZle
   have := congrArg (fun N : Subgroup G => (N : Set G)) hNZ
   simpa [Subgroup.map] using this
 
@@ -594,17 +590,17 @@ theorem thompson_QT (D : Data G) (hThomp : KThomp) {q : ℕ} (hq : q.Prime) (hq5
   have : Fact q.Prime := ⟨hq⟩
   have hq2 : q ≠ 2 := by omega
   have hT2 : IsPGroup 2 ↥D.T := D.sylowM.isPGroup
-  have hQM : Q ≤ D.M := hQ.trans (uc22p21c_barPreimage_le D.M _)
+  have hQM : Q ≤ D.M := hQ.trans (PartTwo.s13_barPreimage_le D.M _)
   have hsolv : Group.IsSolvable ↥(Q ⊔ D.T) :=
     isSolvable_sup_of_isPGroup_permutes hq hQq hT2 hq2 hTQ.symm
   have h3 : ¬ 3 ∣ Nat.card ↥(Q ⊔ D.T) :=
     not_three_dvd_sup_of_isPGroup_permutes hq hQq hT2 hq5 hTQ.symm
   have hcharX : CFSG.QuasithinUnique.CharTwo (Q ⊔ D.T) :=
-    charTwo_sup hQM D.sylowM.le (uc22p22e_pCoreOf_le_T D)
+    charTwo_sup hQM D.sylowM.le (uc22p22c_pCoreOf_le_T D)
       (D.standing.charTwo D.M D.maxLocal.1)
   have hchar : Subgroup.centralizer (CFSG.pCore 2 ↥(Q ⊔ D.T) : Set ↥(Q ⊔ D.T)) ≤
       CFSG.pCore 2 ↥(Q ⊔ D.T) :=
-    (CFSG.QuasithinUnique.charTwo_iff_internal).mp hcharX
+    (Quasithin.F6.charTwo_iff_centralizer_le).mp hcharX
   obtain ⟨P, hPsub⟩ := exists_sylow_two_subgroupOf D hq hq5 hQq hTQ
   have hK := hThomp ↥(Q ⊔ D.T) hsolv h3 hchar P
   exact thompson_QT_transport D hPsub hK
@@ -624,7 +620,7 @@ theorem isCyclic_pCore_three_of_sylow (D : Data G)
   have hQ0 : CFSG.ABGLocalTools.IsSylowOf 3 Q (oTwoThreeOf D.M) := ⟨P, rfl⟩
   have hbar := uc22p22u_sylow_barPreimage (M := D.M) (r := 3) Nat.prime_three (by norm_num)
     (CFSG.pCore_isPGroup (p := 3)) hQ0
-  have hQleM : Q ≤ D.M := hQ0.le.trans (uc22p21c_barPreimage_le D.M _)
+  have hQleM : Q ≤ D.M := hQ0.le.trans (PartTwo.s13_barPreimage_le D.M _)
   have himp := (uc22p22u_lift_props (r := 3) hbar.1 hbar.2 hQleM).2.2
   by_contra hnc
   exact himp hnc hQcyc

@@ -3,19 +3,15 @@ module
 public import CFSG.Quasithin.H13.GoldschmidtC137SQSimp
 public import CFSG.StronglyEmbedded.Catalog
 public import CFSG.Quasithin.H13.GoldschmidtC137SQKg
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.SectionRank.NativeKGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.Quasithin.H13.U3.GC137.SQ
 
 open CFSG.Blueprint CFSG.SectionRank
-
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 6)
-  rw [Nat.card_eq_fintype_card (α := Equiv.Perm (Fin 6)), Fintype.card_perm,
-    Fintype.card_fin] at h
-  have h720 : Nat.factorial 6 = 720 := by decide
-  omega
 
 theorem isKGroupCat_of_card_360 {Y : Type} [Group Y] [Finite Y] [IsSimpleGroup Y]
     (hcard : Nat.card Y = 360) (hY : Catalog Y) : IsKGroupCat Y := by
@@ -36,7 +32,7 @@ theorem isKGroupCat_of_card_360 {Y : Type} [Group Y] [Finite Y] [IsSimpleGroup Y
 
 theorem isKGroupCat_alternatingGroup_six : IsKGroupCat (alternatingGroup (Fin 6)) := by
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  exact isKGroupCat_of_card_360 card_alternatingGroup_six
+  exact isKGroupCat_of_card_360 ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
     (Or.inr (Or.inl ⟨6, by norm_num, ⟨MulEquiv.refl _⟩⟩))
 
 theorem isKGroupCat_of_mulEquiv_alternatingGroup_six {Y : Type} [Group Y]
@@ -47,7 +43,7 @@ theorem isKGroupCat_of_hatA6 {Y : Type} [Group Y] [Finite Y]
     (e : (Y ⧸ Subgroup.center Y) ≃* alternatingGroup (Fin 6)) : IsKGroupCat Y := by
   refine isKGroupCat_of_ker (QuotientGroup.mk' (Subgroup.center Y)) ?_
     (isKGroupCat_of_mulEquiv_alternatingGroup_six e)
-  refine isKGroupCat_of_solvable (Group.isSolvable_of_comm fun a b => Subtype.ext ?_)
+  refine E2.isKGroupCat_of_solvable (Group.isSolvable_of_comm fun a b => Subtype.ext ?_)
   have ha := (QuotientGroup.eq_one_iff _).1 a.2
   exact ((Subgroup.mem_center_iff.1 ha) b.1).symm
 

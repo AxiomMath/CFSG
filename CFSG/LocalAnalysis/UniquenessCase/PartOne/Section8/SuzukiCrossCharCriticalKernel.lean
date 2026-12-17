@@ -13,6 +13,8 @@ public import CFSG.RankThree.PartTwo.KFacts.KP7Suzuki
 public import CFSG.Sporadic.Fi22.Simple
 public import CFSG.Sporadic.He.Setup
 public import CFSG.Sporadic.McL.Simple
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -20,15 +22,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
 
 open Subgroup
 open scoped commutatorElement
-
-theorem three_not_dvd_card_of_isSz' {S : Type} [Group S] {n : ℕ}
-    (hS : CFSG.Quasithin.IsSz n S) : ¬ 3 ∣ Nat.card S := by
-  have hcard := CFSG.Quasithin.card_of_isSz hS
-  obtain ⟨-, a, ha, K, -, -, hf, hK, ⟨e⟩⟩ := hS
-  subst hf
-  rw [hcard]
-  simpa [mul_comm, mul_left_comm, mul_assoc] using
-    CFSG.RankThree.PartTwo.KFacts.KP7.not_three_dvd_order a
 
 theorem not_dvd_card_isSz_gl_two {S : Type} [Group S] {n d : ℕ} (hn : 3 ≤ n)
     (hS : CFSG.Quasithin.IsSz n S) (hd : d ≤ 7) :
@@ -142,7 +135,7 @@ theorem eq_one_of_isSz_card_not_dvd {H S A : Type} [Group H] [Finite H] [Group S
 private theorem not_dvd_two_pow_mul_odd {a k m : ℕ} (hm : Odd m) (hk : k < a) :
     ¬ 2 ^ a ∣ 2 ^ k * m := by
   intro h
-  have := CFSG.Quasithin.H13.QRC.le_of_two_pow_dvd hm h
+  have := StandardType.ggAKFG_le_of_two_pow_dvd hm h
   omega
 
 

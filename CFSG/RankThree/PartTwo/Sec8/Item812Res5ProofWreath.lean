@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434KitWreath
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.MeasureTheory.Constructions.Cylinders
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -14,10 +17,6 @@ variable {H : Type*} [Group H] {z : Fin 3 → H} {t : H}
 
 theorem vecElt_zero : vecElt z 0 = 1 := by
   simp [vecElt]
-
-theorem eq_vec_three (v : Fin 3 → ZMod 3) : v = ![v 0, v 1, v 2] := by
-  ext i
-  fin_cases i <;> rfl
 
 theorem vecElt_inv_of_add_eq_zero (hf : WreathFacts z t) {u w : Fin 3 → ZMod 3}
     (h : u + w = 0) : (vecElt z u)⁻¹ = vecElt z w := by
@@ -74,15 +73,13 @@ theorem sum_eq_zero_of_pow_three (hf : WreathFacts z t) {a b c : ZMod 3} {j : Fi
       exact h3
   simpa using congrFun (hf.inj _ hc) 0
 
-theorem three_eq_zero_zmod : (3 : ZMod 3) = 0 := by decide
-
 theorem exists_conj_eq_t_pow (hf : WreathFacts z t) {v : Fin 3 → ZMod 3} {j : Fin 3}
     (hj : j ≠ 0) (h3 : (vecElt z v * t ^ (j : ℕ)) ^ 3 = 1) :
     ∃ u : Fin 3 → ZMod 3,
       vecElt z u * (vecElt z v * t ^ (j : ℕ)) * (vecElt z u)⁻¹ = t ^ (j : ℕ) := by
   obtain ⟨a, b, c, rfl⟩ : ∃ a b c : ZMod 3, v = ![a, b, c] := ⟨v 0, v 1, v 2, eq_vec_three v⟩
   have hs := sum_eq_zero_of_pow_three hf hj h3
-  have h30 := three_eq_zero_zmod
+  have h30 := three_eq_zero
   rcases val_eq_one_or_two hj with h1 | h2
   · refine ⟨![0, 2 * b, 2 * b + 2 * c], ?_⟩
     rw [h1, pow_one]
@@ -125,10 +122,6 @@ theorem exists_conj_eq_t_pow (hf : WreathFacts z t) {v : Fin 3 → ZMod 3} {j : 
           linear_combination (a + b) * h30
     rw [hz, vecElt_zero, one_mul]
 
-theorem isElemAbelian_map_hom {K : Type*} [Group K] (f : H →* K) {E : Subgroup H}
-    (hE : CFSG.Assembly.IsElemAbelian 3 E) : CFSG.Assembly.IsElemAbelian 3 (E.map f) :=
-  CFSG.Open.IsElemAbelian.map hE _
-
 variable [Finite H]
 
 theorem exists_map_conj_le_wreathW (hW : Nat.card (wreathW z t) = 3 ^ (Nat.card H).factorization 3)
@@ -147,7 +140,7 @@ theorem card_inf_centralizer_le_three (hf : WreathFacts z t)
   set c : H →* H := (MulAut.conj g⁻¹).toMonoidHom with hc
   have hcinj : Function.Injective c := (MulAut.conj g⁻¹).injective
   have hEW : E.map c ≤ wreathW z t := (Subgroup.map_mono hES).trans hg
-  have hEA : E.map c = baseA z := eq_baseA_of_le_wreathW hf h81 hEW (isElemAbelian_map_hom c hE)
+  have hEA : E.map c = baseA z := eq_baseA_of_le_wreathW hf h81 hEW (HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_map c hE)
     (by rw [Subgroup.card_map_of_injective hcinj, hE27])
   have hyW : c y ∈ wreathW z t := hg ⟨y, hyS, rfl⟩
   obtain ⟨v, j, hvj⟩ := mem_wreathW hf hyW
@@ -197,7 +190,7 @@ theorem exists_eq_map_conj_baseA (hf : WreathFacts z t)
   refine ⟨h, ?_⟩
   have hE'W := map_conj_inv_le hh
   have heq := eq_baseA_of_le_wreathW hf h81 hE'W
-    (isElemAbelian_map_hom (MulAut.conj h⁻¹).toMonoidHom hE)
+    (HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_map (MulAut.conj h⁻¹).toMonoidHom hE)
     (by rw [Subgroup.card_map_of_injective (MulAut.conj h⁻¹).injective, hE27])
   rw [← heq, map_conj_map_conj_inv]
 

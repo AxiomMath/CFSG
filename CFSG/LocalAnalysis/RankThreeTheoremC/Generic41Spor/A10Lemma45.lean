@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupBridge
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_10Lemmas
 import CFSG.HardMathSupport.Timmesfeld.Proving.PRankCore
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupA10
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -18,20 +20,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools Subgroup
 open CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3 (u3S u3T u3ZT u3U0 U3LineWC)
 
 variable {G : Type} [Group G] [Finite G] {P : Sylow 5 G} {M : Subgroup G} {x : G} {J : Subgroup G}
-
-theorem a10l45g_eq_zpowers {X : Type} [Group X] {U₀ : Subgroup X} (hc : Nat.card U₀ = 5) {u : X}
-    (hu : u ∈ U₀) (hu1 : u ≠ 1) : U₀ = Subgroup.zpowers u := by
-  have hle : Subgroup.zpowers u ≤ U₀ := Subgroup.zpowers_le.mpr hu
-  have h1 : orderOf u ∣ 5 := by
-    have := orderOf_dvd_natCard (⟨u, hu⟩ : U₀)
-    rwa [Subgroup.orderOf_mk, hc] at this
-  have h2 : orderOf u = 5 := by
-    rcases (Nat.dvd_prime (by norm_num : Nat.Prime 5)).mp h1 with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hu1
-    · exact h
-  have : Finite U₀ := Nat.finite_of_card_ne_zero (by rw [hc]; norm_num)
-  refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
-  rw [Nat.card_zpowers, h2, hc]
 
 theorem a10l45g_lemma45B (X : Type) [Group X] [Finite X] (K : Subgroup X)
     (hK : IsAutOverType IsA10Type 5 K) (R : Sylow 5 X) (U₀ : Subgroup X) (hU₀R : U₀ ≤ (R : Subgroup X))
@@ -60,7 +48,7 @@ theorem a10l45g_lemma45B (X : Type) [Group X] [Finite X] (K : Subgroup X)
     rw [← hS]
     exact (Subgroup.comap_map_eq_self_of_injective K.subtype_injective _).symm
   refine ⟨V₀.map K.subtype, Subgroup.map_subtype_le V₀, hV₀2.map K.subtype, ?_, ?_⟩
-  · rw [a10l45g_eq_zpowers hU₀c huU₀ hu1, Subgroup.zpowers_le]
+  · rw [eq_zpowers_of_card_five hU₀c huU₀ hu1, Subgroup.zpowers_le]
     exact Subgroup.le_normalizer_map K.subtype ⟨⟨u, huK⟩, hV₀n, rfl⟩
   · intro hle
     apply hV₀Γ
@@ -93,7 +81,7 @@ theorem a10l45g_shape_core {J' X Q : Type} [Group J'] [Group X] [Group Q] (π : 
   have huK : π d ∈ π.range := ⟨d, rfl⟩
   refine a10_shape_of_centralizer_card π.range R U₀ hK huK hdU hd5 hd1 ?_
   have hed : e (ψ d) = ⟨π d, huK⟩ := Subtype.ext (he d)
-  rw [← hed, ← a10c_card_centralizer_equiv e (ψ d)]
+  rw [← hed, ← card_centralizer_mulEquiv_ex e (ψ d)]
   exact hc
 
 theorem a10l45g_shape
@@ -137,16 +125,6 @@ theorem a10l45g_shape
     exact hd1 (hf.inj ⟨d, hdC⟩ hdT h)
 
 omit [Finite G] in
-theorem a10l45g_elemAbelian_of_le {p : ℕ} {E F : Subgroup G} (hFE : F ≤ E) (hE : IsElemAbelian p E) :
-    IsElemAbelian p F := by
-  have := hE.1
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => hE.2 y (hFE hy)⟩
-  have h := mul_comm' (⟨a, hFE a.2⟩ : E) ⟨b, hFE b.2⟩
-  apply Subtype.ext
-  show (a : G) * b = b * a
-  exact congrArg Subtype.val h
-
-omit [Finite G] in
 theorem a10l45g_zpowers_elemAbelian {x : G} (hx5 : x ^ 5 = 1) :
     IsElemAbelian 5 (Subgroup.zpowers x) := by
   refine ⟨inferInstance, fun y hy => ?_⟩
@@ -175,7 +153,7 @@ theorem a10l45g_normalizer_le_M
   set E : Subgroup G := B'' ⊔ Subgroup.zpowers x with hE
   have hEP : E ≤ (P : Subgroup G) := sup_le (hB''T.trans hTP) (Subgroup.zpowers_le.mpr hxP)
   have hEp : IsPGroup 5 E := P.isPGroup.to_le hEP
-  have hB''e : IsElemAbelian 5 B'' := a10l45g_elemAbelian_of_le hB''T hTe
+  have hB''e : IsElemAbelian 5 B'' := RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono hB''T hTe
   have hB''p : IsPGroup 5 B'' := P.isPGroup.to_le (hB''T.trans hTP)
   obtain ⟨r, hr⟩ := (IsPGroup.iff_card).mp hB''p
   have hr1 : r ≠ 0 := by
@@ -198,7 +176,7 @@ theorem a10l45g_normalizer_le_M
     have hyJ : y ∈ J := by
       obtain ⟨b, -, rfl⟩ := hy.1
       exact b.2
-    have := a10l45g_eq_zpowers (U₀ := Subgroup.zpowers x) (by rw [hxcard]; norm_num) hy.2 hy1
+    have := eq_zpowers_of_card_five (U₀ := Subgroup.zpowers x) (by rw [hxcard]; norm_num) hy.2 hy1
     apply hxJ
     have hxy : x ∈ Subgroup.zpowers y := this ▸ Subgroup.mem_zpowers x
     exact (Subgroup.zpowers_le.mpr hyJ) hxy
@@ -208,10 +186,10 @@ theorem a10l45g_normalizer_le_M
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     exact (hcomm b b.2).zpow_right k
   have hE2 : 2 ≤ CFSG.Open.pRank 5 E := by
-    have := plane_add_le_pRank (p := 5) (H := E) (by norm_num) hB''e (a10l45g_zpowers_elemAbelian hx5) hr hxcard
+    have := Generic49U3.add_le_pRank_local (p := 5) (H := E) (by norm_num) hB''e (a10l45g_zpowers_elemAbelian hx5) hr hxcard
       hcomm' hdisj le_sup_left le_sup_right
     omega
-  have hnB'' : (n : G) ∈ normalizer (B'' : Set G) := u3main_mem_normalizer_map hn
+  have hnB'' : (n : G) ∈ normalizer (B'' : Set G) := Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hn
   have hzx : (Subgroup.zpowers x).map (MulAut.conj (n : G)) = Subgroup.zpowers x := by
     rw [MonoidHom.map_zpowers]
     have : (MulAut.conj (n : G)) x = x := by

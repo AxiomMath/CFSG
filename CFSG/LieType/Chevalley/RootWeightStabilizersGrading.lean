@@ -40,7 +40,7 @@ theorem mono (h : LabelRaises wt ε T) (hε : ε' ≤ ε) : LabelRaises wt ε' T
 
 theorem add (h : LabelRaises wt ε T) (h' : LabelRaises wt ε T') : LabelRaises wt ε (T + T') := by
   intro a b hab
-  rw [LinearMap.add_apply, Finsupp.add_apply] at hab
+  rw [LinearMap.add_apply, add_apply] at hab
   by_cases h0 : T (Finsupp.single b 1) a = 0
   · rw [h0, zero_add] at hab
     exact h' a b hab
@@ -49,12 +49,12 @@ theorem add (h : LabelRaises wt ε T) (h' : LabelRaises wt ε T') : LabelRaises 
 theorem neg (h : LabelRaises wt ε T) : LabelRaises wt ε (-T) := by
   intro a b hab
   apply h a b
-  simpa only [LinearMap.neg_apply, Finsupp.neg_apply, neg_ne_zero] using hab
+  simpa only [LinearMap.neg_apply, neg_apply, neg_ne_zero] using hab
 
 theorem sub (h : LabelRaises wt ε T) (h' : LabelRaises wt ε T') :
     LabelRaises wt ε (T - T') := by
   intro a b hab
-  rw [LinearMap.sub_apply, Finsupp.sub_apply] at hab
+  rw [LinearMap.sub_apply, sub_apply] at hab
   by_cases h0 : T (Finsupp.single b 1) a = 0
   · rw [h0, zero_sub, neg_ne_zero] at hab
     exact h' a b hab
@@ -65,9 +65,9 @@ theorem mul (h : LabelRaises wt ε T) (h' : LabelRaises wt ε' T') :
     LabelRaises wt (ε + ε') (T * T') := by
   intro a b hab
   rw [mul_apply_eq_comp, ← Finsupp.sum_single (T' (Finsupp.single b 1)), Finsupp.sum, map_sum,
-    Finsupp.finsetSum_apply] at hab
+    _root_.sum_apply] at hab
   obtain ⟨c, hc, hc'⟩ := Finset.exists_ne_zero_of_sum_ne_zero hab
-  rw [← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, smul_eq_mul] at hc'
+  rw [← Finsupp.smul_single_one, map_smul, smul_apply, smul_eq_mul] at hc'
   have h1 := h a c (right_ne_zero_of_mul hc')
   have h2 := h' c b (Finsupp.mem_support_iff.mp hc)
   linarith
@@ -76,7 +76,7 @@ theorem of_diagonal (h : ∀ b, ∃ r : K, T (Finsupp.single b 1) = r • Finsup
     LabelRaises wt 0 T := by
   intro a b hab
   obtain ⟨r, hr⟩ := h b
-  rw [hr, Finsupp.smul_apply, smul_eq_mul] at hab
+  rw [hr, smul_apply, smul_eq_mul] at hab
   obtain ⟨rfl, -⟩ := Finsupp.single_apply_ne_zero.1 (right_ne_zero_of_mul hab)
   rw [add_zero]
 
@@ -149,7 +149,7 @@ theorem labelRaises_pinnedX_sub_one
     {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (hm : ε ≤ ⟪ofLattice α, m⟫) (c : K) :
     LabelRaises (latticeGrade m) ε ((pinnedX τ K α c : Module.End K (RootModule τ K)) - 1) := by
   intro a b hab
-  rw [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply, sub_ne_zero] at hab
+  rw [LinearMap.sub_apply, one_apply_eq_self, sub_apply, sub_ne_zero] at hab
   obtain ⟨k, hk, hab'⟩ := pinnedX_weight_shift hα c a b hab
   have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have e : ofLattice (k • α) = (k : ℝ) • ofLattice α := by

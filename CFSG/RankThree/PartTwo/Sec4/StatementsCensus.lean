@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Statements
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -46,11 +47,6 @@ instance q8D8Kernel_normal : q8D8Kernel.Normal :=
 
 abbrev Q8D8 : Type := (QuaternionGroup 2 × DihedralGroup 4) ⧸ q8D8Kernel
 
-theorem quaternion_mul_center (q : QuaternionGroup 2) :
-    q * QuaternionGroup.a 2 = QuaternionGroup.a 2 * q := by
-  revert q
-  decide
-
 @[expose] def z4Q8Q8Kernel :
     Subgroup (Multiplicative (ZMod 4) × QuaternionGroup 2 × QuaternionGroup 2) :=
   Subgroup.closure {(Multiplicative.ofAdd 2, QuaternionGroup.a 2, 1),
@@ -60,8 +56,8 @@ instance z4Q8Q8Kernel_normal : z4Q8Q8Kernel.Normal := by
   refine Subgroup.normal_of_le_center ((Subgroup.closure_le _).mpr ?_)
   rintro g (rfl | rfl) <;> rw [SetLike.mem_coe, Subgroup.mem_center_iff] <;>
     rintro ⟨g1, g2, g3⟩ <;> simp only [Prod.mk_mul_mk, Prod.mk.injEq]
-  · exact ⟨mul_comm _ _, quaternion_mul_center g2, by rw [mul_one, one_mul]⟩
-  · exact ⟨mul_comm _ _, by rw [mul_one, one_mul], quaternion_mul_center g3⟩
+  · exact ⟨mul_comm _ _, q8_a_two_comm g2, by rw [mul_one, one_mul]⟩
+  · exact ⟨mul_comm _ _, by rw [mul_one, one_mul], q8_a_two_comm g3⟩
 
 abbrev Z4Q8Q8 : Type :=
   (Multiplicative (ZMod 4) × QuaternionGroup 2 × QuaternionGroup 2) ⧸ z4Q8Q8Kernel
@@ -144,3 +140,16 @@ instance oTwoP_normal (p : ℕ) (X : Type*) [Group X] : (oTwoP p X).Normal :=
               (Subgroup.centralizer {a}).subtype))
 
 end CFSG.RankThree.PartTwo.Sec4
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec15
+
+public theorem isPGroup_two_Q8D8 : IsPGroup 2 Sec4.Q8D8 := by
+  have h64 : Nat.card (QuaternionGroup 2 × DihedralGroup 4) = 2 ^ 6 := by
+    rw [Nat.card_prod, Nat.card_eq_fintype_card (α := QuaternionGroup 2), QuaternionGroup.card,
+      DihedralGroup.nat_card]
+    norm_num
+  exact (IsPGroup.of_card h64).to_quotient _
+
+end CFSG.RankThree.PartTwo.Sec15

@@ -2,6 +2,14 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324Gen
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3323One
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -55,9 +63,6 @@ theorem move_check : ∀ w : L3.Vec, w ≠ 0 → w ≠ e1 → ∃ γ ∈ rSet, L
   unfold rSet e1
   decide +kernel
 
-theorem trans_check : ∀ v w : L3.Vec, v ≠ 0 → w ≠ 0 → ∃ g : L3.Γ, L3.act g v = w := by
-  decide +kernel
-
 theorem e23_check : (![0, 1, 0] : L3.Vec) ≠ 0 ∧ (![0, 1, 0] : L3.Vec) ≠ e1 ∧
     (![0, 0, 1] : L3.Vec) ≠ 0 ∧ (![0, 0, 1] : L3.Vec) ≠ e1 ∧
     (![0, 1, 0] + ![0, 0, 1] : L3.Vec) ≠ 0 ∧ (![0, 1, 0] + ![0, 0, 1] : L3.Vec) ≠ e1 := by
@@ -67,12 +72,6 @@ theorem e23_check : (![0, 1, 0] : L3.Vec) ≠ 0 ∧ (![0, 1, 0] : L3.Vec) ≠ e1
 theorem e12_check : e1 ≠ 0 ∧ e2 ≠ 0 ∧ e2 ≠ e1 := by
   unfold e1 e2
   decide
-
-theorem vec_add_self : ∀ v : L3.Vec, v + v = 0 := by decide
-
-theorem vec_sub_eq : ∀ v w : L3.Vec, v - w = v + w := by decide
-
-theorem vec_neg : ∀ v : L3.Vec, -v = v := by decide
 
 theorem vec_add_comm : ∀ v w : L3.Vec, v + w = w + v := by decide
 
@@ -130,7 +129,7 @@ theorem linV_zero (g : ↥(Subgroup.normalizer (W : Set G))) : linV β g 0 = 0 :
 
 theorem linV_smul (g : ↥(Subgroup.normalizer (W : Set G))) (c : ZMod 2) (v : L3.Vec) :
     linV β g (c • v) = c • linV β g v := by
-  rcases zmod2_cases c with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
   · rw [zero_smul, zero_smul, linV_zero]
   · rw [one_smul, one_smul]
 
@@ -161,7 +160,7 @@ theorem det_matV (g : ↥(Subgroup.normalizer (W : Set G))) : (matV β g).det = 
     rw [← matV_mul, mul_inv_cancel, matV_one]
   have h2 := congrArg Matrix.det h
   rw [Matrix.det_mul, Matrix.det_one] at h2
-  exact zmod2_eq_one _ _ h2
+  exact SzC4.zmod2_eq_one_of_mul_eq_one _ _ h2
 
 @[expose] noncomputable def rhoV : ↥(Subgroup.normalizer (W : Set G)) →* L3.Γ where
   toFun g := ⟨matV β g, det_matV β g⟩
@@ -293,7 +292,7 @@ theorem mem_qL_of_ker [Finite G] {Γ' : Type} [Group Γ'] {T L : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hK2 : IsPGroup 2 ↥(ρ.ker.map (L ⊔ T).subtype) := by
     rintro ⟨_, ⟨k', hk', rfl⟩⟩
-    obtain ⟨ℓ, hℓ, t, ht, hkt⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hTL).mp k'.2
+    obtain ⟨ℓ, hℓ, t, ht, hkt⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTL).mp k'.2
     obtain ⟨a, ha⟩ := hT ⟨t, ht⟩
     have ha' : t ^ 2 ^ a = 1 := by
       have := congrArg Subtype.val ha
@@ -345,25 +344,6 @@ theorem fix_T {K T : Subgroup G} (f : ↥K →* L3.Γ) (hTK : T ≤ K) (hTidx : 
   · rw [← e₂]
     exact hv t₂ ht₂
 
-theorem mem_zpowers_iff_of_sq {z g : G} (hz : z * z = 1) :
-    g ∈ Subgroup.zpowers z ↔ g = 1 ∨ g = z := by
-  constructor
-  · intro hg
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-    have h2 : z ^ (2 : ℤ) = 1 := by
-      rw [zpow_two]
-      exact hz
-    obtain ⟨j, rfl | rfl⟩ := Int.even_or_odd' k
-    · left
-      rw [zpow_mul, h2, one_zpow]
-    · right
-      rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-  · rintro (h | h)
-    · rw [h]
-      exact Subgroup.one_mem _
-    · rw [h]
-      exact Subgroup.mem_zpowers z
-
 theorem four_pow_mod (k : ℕ) : ∃ j, 4 ^ k = 3 * j + 1 := by
   induction k with
   | zero => exact ⟨0, by norm_num⟩
@@ -414,7 +394,7 @@ theorem xStruct (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer (L : Set
   have hconjW : ∀ {g : G}, g ∈ Subgroup.normalizer (W : Set G) → ∀ {u : G}, u ∈ W →
       g * u * g⁻¹ ∈ W := fun hg u hu => (Subgroup.mem_normalizer_iff.mp hg u).mp hu
   have hTZ : T ≤ Subgroup.centralizer (Z : Set G) :=
-    CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T
+    A5.T_le_centralizer_omegaOneCenter T
   have hcz : ∀ t ∈ T, t * z₀ * t⁻¹ = z₀ := fun t ht => by
     have := Subgroup.mem_centralizer_iff.mp (hTZ ht) z₀ hz₀Z
     rw [← this]
@@ -424,7 +404,7 @@ theorem xStruct (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer (L : Set
     exact ⟨_, e⟩
   have hW2 : ∀ w ∈ W, w * w = 1 := fun w hw => by
     have := eq_of_toAdd_beta β (u := ⟨w, hw⟩ * ⟨w, hw⟩) (u' := 1)
-      (by rw [toAdd_beta_mul, toAdd_beta_one, vec_add_self])
+      (by rw [toAdd_beta_mul, toAdd_beta_one, Vol2.Ch10.SecC.vec_add_self'])
     exact congrArg Subtype.val this
   have hWp : IsPGroup 2 W := fun w => ⟨1, Subtype.ext (by
     rw [Subgroup.coe_pow, Subgroup.coe_one, pow_one, pow_two]
@@ -470,7 +450,7 @@ theorem xStruct (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer (L : Set
   have hoddP : ∀ x ∈ P, Odd (orderOf x) → x ∈ L ⊓ Subgroup.centralizer (Z : Set G) := by
     intro x hx ho
     obtain ⟨hxLT, hxp⟩ := (mem_pre₀ ρ).mp hx
-    have hxL : x ∈ L := One3323.mem_of_odd hT2 hTL hxLT ho
+    have hxL : x ∈ L := mem_of_odd_of_mem_sup_ch615 hT2 hTL hxLT ho
     exact ⟨hxL, hZ x hxL hxp⟩
   have hXLZ : X ≤ L ⊓ Subgroup.centralizer (Z : Set G) := by
     rw [hX, oTwoUpper, Subgroup.closure_le]
@@ -529,7 +509,7 @@ theorem xStruct (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer (L : Set
     exact hδ
   have hXR2 : X ⊓ R ≤ pCoreOf 2 X :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (fun x hx => ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer hx) (hPN (hXP hx)))
+      (fun x hx => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx) (hPN (hXP hx)))
       (hR2.to_le inf_le_right)
   have hρcomm : ∀ (d x : G) (hd : d ∈ L) (hx : x ∈ L) (hdx : ⁅d, x⁆ ∈ L) {δ τ : L3.Γ},
       δ ∈ rSub → τ ∈ tSet → rhoV β ⟨d, hLW hd⟩ = δ → rhoV β ⟨x, hLW hx⟩ = τ →
@@ -605,7 +585,7 @@ theorem xStruct (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer (L : Set
       (∃ w ∈ W', w ∉ Subgroup.zpowers z₀) → W ≤ W' := by
     rintro W' hW'W hz₀' hXW' ⟨w, hw', hwz⟩
     have hwW := hW'W hw'
-    rw [mem_zpowers_iff_of_sq hz2, not_or] at hwz
+    rw [mem_zpowers_sq hz2, not_or] at hwz
     have hw0 : Multiplicative.toAdd (β ⟨w, hwW⟩) ≠ 0 := fun h0 => hwz.1 (congrArg Subtype.val
       (eq_of_toAdd_beta β (u := ⟨w, hwW⟩) (u' := 1) (by rw [toAdd_beta_one]; exact h0)))
     have hwe : Multiplicative.toAdd (β ⟨w, hwW⟩) ≠ e1 := fun h1 => hwz.2 (congrArg Subtype.val
@@ -652,13 +632,13 @@ theorem xStruct (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer (L : Set
         exact b2_check.2)
     exact congrArg Subtype.val this
   have hv₀z : (v₀ : G) ∉ Subgroup.zpowers z₀ := by
-    rw [mem_zpowers_iff_of_sq hz2, not_or]
+    rw [mem_zpowers_sq hz2, not_or]
     refine ⟨fun h1 => e12_check.2.1 ?_, fun h1 => e12_check.2.2 ?_⟩
     · rw [← hv₀e, show v₀ = 1 from Subtype.ext h1, toAdd_beta_one]
     · rw [← hv₀e, ← hθz, show v₀ = ⟨z₀, hz₀W⟩ from Subtype.ext h1]
   have hv₁T : ∀ t ∈ T, ⁅(v₀ : G), t⁆ ∈ Subgroup.zpowers z₀ := by
     intro t ht
-    rw [mem_zpowers_iff_of_sq hz2]
+    rw [mem_zpowers_sq hz2]
     have h1 : t * v₀ * t⁻¹ ∈ W := hconjW (hTW ht) v₀.2
     have e : ⁅(v₀ : G), t⁆ = ((v₀ * (⟨_, h1⟩ : ↥W)⁻¹ : ↥W) : G) := by
       simp only [commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_inv]
@@ -678,7 +658,7 @@ theorem xStruct (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer (L : Set
       rw [eq_of_toAdd_beta β (u := v₀ * (⟨_, h1⟩ : ↥W)⁻¹) (u' := ⟨z₀, hz₀W⟩)
         (by rw [hθz]; exact h1')]
   have hXRn : X ≤ Subgroup.normalizer ((X ⊓ R : Subgroup G) : Set G) := fun x hx =>
-    ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer hx) (hPN (hXP hx))
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx) (hPN (hXP hx))
   have s4 : NCAtMost X (X ⊓ pCoreOf 2 L) (X ⊓ R) 1 := by
     refine ncAtMost_of_relIndex_lt (lt_of_le_of_lt ?_ (by norm_num : (4 : ℕ) < 4 ^ (1 + 1)))
     have hN : X ⊓ R ≤ L ⊔ T := fun x hx => hPLT (hXP hx.1)
@@ -703,7 +683,7 @@ theorem xStruct (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer (L : Set
       intro x hx
       induction hx using Subgroup.closure_induction with
       | mem y hy =>
-        apply One3323.sign_eq_one_of_odd
+        apply sign_eq_one_of_odd_orderOf
         refine Odd.of_dvd_nat ?_ (orderOf_map_dvd ψ _)
         rw [Subgroup.orderOf_mk]
         exact hy.2
@@ -718,7 +698,7 @@ theorem xStruct (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer (L : Set
         have e1 : (⟨y⁻¹, hXP (Subgroup.inv_mem _ hy)⟩ : ↥P) = (⟨y, hXP hy⟩ : ↥P)⁻¹ := rfl
         rw [e1, map_inv, map_inv, ihy, inv_one]
     refine One3323.ncAtMost_zero_top_of_three ψ hXP
-      (fun x hx => One3323.pow_three_of_sign _ (hsign x hx)) fun x hx h1 => ⟨hx, ?_⟩
+      (fun x hx => perm_three_alternating_cube _ (hsign x hx)) fun x hx h1 => ⟨hx, ?_⟩
     have h2 : QuotientGroup.mk' (CFSG.pCore 2 ↥P) ⟨x, hXP hx⟩ = 1 :=
       (map_eq_one_iff eS3.toMonoidHom eS3.injective).mp h1
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h2

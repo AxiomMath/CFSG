@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.K1R.OddConfig
 public import CFSG.LocalAnalysis.EvenBN.GMSK.CatOddSymplectic
 public import CFSG.LocalAnalysis.EvenBN.GMSK.CatSporadicBase
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LocalComponents
 
 public noncomputable section
 
@@ -190,7 +191,7 @@ theorem innerKernelSelector_oddSymplectic :
     InnerKernelSelector fun D _ => ∃ r p f : ℕ, p ≠ 2 ∧ LieModel D .PSp r p f := by
   refine InnerKernelSelector.of_false ?_
   intro D _ _ _ ⟨r, p, f, hp, hM⟩ n hn K _ _ hK α hα hin S hSα hSn hSK hnf
-  obtain ⟨⟨hprime, hf, hr2, -⟩, F, _, _, hF, ⟨e⟩⟩ := statedClassicalModel_PSp_of_lieModel hM
+  obtain ⟨⟨hprime, hf, hr2, -⟩, F, _, _, hF, ⟨e⟩⟩ := GH74.Generic.stated_of_lieModel_PSp hM
   exact OddSymplecticInner.statedSp_inner_false hprime hp hf hF hr2 hn
     (by rw [Nat.card_eq_fintype_card, hK]) (MulAut.congr e α)
     (by rw [MulEquiv.orderOf_eq]; exact hα)

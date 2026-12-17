@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.Models
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -104,24 +105,6 @@ theorem weak_closure_central_fusion {p : ℕ} [Fact p.Prime] (S : Sylow p G) {Q 
     _ = c⁻¹ * f * c := by rw [hg]
     _ = f := by rw [mul_assoc, ← hcf, ← mul_assoc, inv_mul_cancel, one_mul]
 
-omit [Finite G] in
-theorem mem_normalizer_of_map_conj_eq {E : Subgroup G} {g : G}
-    (h : E.map (MulAut.conj g).toMonoidHom = E) : g ∈ Subgroup.normalizer (E : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, by simp⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, heq⟩ := hx
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at heq
-    have : y = x := by
-      have := congrArg (fun w => g⁻¹ * w * g) heq
-      simpa [mul_assoc] using this
-    rw [← this]; exact hy
-
 theorem central_sylow_involution_set_strong_embedding (S : Sylow 2 G) (E : Subgroup G)
     (hES : E ≤ (S : Subgroup G)) (hEZ : ∀ e ∈ E, ∀ s ∈ (S : Subgroup G), s * e = e * s)
     (hEexp : ∀ e ∈ E, e ^ 2 = 1) (hEnt : E ≠ ⊥)
@@ -221,7 +204,7 @@ theorem central_sylow_involution_set_strong_embedding (S : Sylow 2 G) (E : Subgr
     have hEgeq : E.map (MulAut.conj g).toMonoidHom = E :=
       Subgroup.eq_of_le_of_card_ge hEg
         (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-    exact hg (mem_normalizer_of_map_conj_eq hEgeq)
+    exact hg (mem_normalizer_of_map_conj_eq' hEgeq)
 
 theorem alperinSubgroup_eq_of_central_involutions (S : Sylow 2 G)
     (hinvcent : ∀ x ∈ (S : Subgroup G), x ^ 2 = 1 → ∀ s ∈ (S : Subgroup G), s * x = x * s)
@@ -380,7 +363,7 @@ theorem alperinSubgroup_eq_of_central_involutions (S : Sylow 2 G)
   have hNQC : R ≤ Subgroup.normalizer ((Q ⊔ C : Subgroup G) : Set G) := by
     intro r hr
     have hrN := hRN hr
-    apply mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq'
     rw [Subgroup.map_sup]
     have hQm : Q.map (MulAut.conj r).toMonoidHom = Q := by
       ext x

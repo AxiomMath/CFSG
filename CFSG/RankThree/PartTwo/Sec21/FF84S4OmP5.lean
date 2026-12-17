@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4OmP2
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4OmP4
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,8 +35,6 @@ theorem eichVec_one : ∀ z w : F6, polarMinus z tau0 = 1 →
 theorem polarMinus_add_tau0 : ∀ x z : F6, polarMinus x tau0 = 1 → polarMinus z tau0 = 1 →
     polarMinus (x + z) tau0 = 0 := by
   decide +kernel
-
-theorem zmod_two_eq_one_of_ne_zero : ∀ c : ZMod 2, c ≠ 0 → c = 1 := by decide
 
 theorem stab_inv_subspace {W : Submodule (ZMod 2) F6} (ht : tau0 ∈ W)
     (hW : ∀ g : OmG, g • tau0 = tau0 → ∀ w ∈ W, g • w ∈ W) :
@@ -78,7 +78,7 @@ theorem stab_inv_subspace {W : Submodule (ZMod 2) F6} (ht : tau0 ∈ W)
     right
     push Not at hperp
     obtain ⟨z, hzW, hz⟩ := hperp
-    have hz1 := zmod_two_eq_one_of_ne_zero _ hz
+    have hz1 := zmod2_eq_one _ hz
     have hperpW : ∀ w : F6, polarMinus w tau0 = 0 → w ∈ W := by
       intro w hw
       have h1 := hW (eichOm w) (eichOm_smul_tau0 w) z hzW

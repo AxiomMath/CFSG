@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.PinnedBridge
 public import CFSG.LieType.Steinberg.Adjoint.Unipotent
+import CFSG.Mathlib.Algebra.Ring.Defs
 
 public noncomputable section
 
@@ -27,7 +28,7 @@ theorem mul_sub_mul_apply {R : Type} [CommRing R] (X X' P P' : Module.End R (Roo
   rw [show X * P - X' * P' = (P - P') + (X - 1) * (P - P') + ((X - X') + (X - X') * (P' - 1)) by
     simp only [mul_sub, sub_mul, one_mul, mul_one]
     abel]
-  simp only [LinearMap.add_apply, Finsupp.add_apply]
+  simp only [LinearMap.add_apply, add_apply]
 
 namespace RootOperatorFamily
 
@@ -90,15 +91,15 @@ theorem eltOr_sub_eltOr_apply_of_shift
       (if γ = γ₀ then 1 else 0) * ((c γ₀ - c' γ₀) * F.D R ⟨γ₀, h₀⟩ 1 (Finsupp.single b 1) a) := by
   by_cases h : γ = γ₀
   · subst h
-    simp only [↓reduceIte, one_mul, LinearMap.sub_apply, Finsupp.sub_apply,
+    simp only [↓reduceIte, one_mul, LinearMap.sub_apply, sub_apply,
       RootOperatorFamily'.eltOr_of_isRoot F R h₀,
       RootOperatorFamily'.elt_apply_of_shift F ⟨γ, h₀⟩ _ hab, sub_mul]
   · have hL : ∀ δ ∈ [γ], δ ≠ γ₀ ∧ φ γ₀ ≤ φ δ := by simpa using ⟨h, hγ⟩
     have e1 := RootOperatorFamily'.prod_sub_one_apply_eq_zero F h₀ h₀φ c hab [γ] hL
     have e2 := RootOperatorFamily'.prod_sub_one_apply_eq_zero F h₀ h₀φ c' hab [γ] hL
     simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one,
-      LinearMap.sub_apply, Finsupp.sub_apply] at e1 e2
-    simp only [h, ↓reduceIte, zero_mul, LinearMap.sub_apply, Finsupp.sub_apply,
+      LinearMap.sub_apply, sub_apply] at e1 e2
+    simp only [h, ↓reduceIte, zero_mul, LinearMap.sub_apply, sub_apply,
       sub_eq_zero.1 e1, sub_eq_zero.1 e2, sub_self]
 
 theorem prod_sub_prod_apply_of_shift
@@ -123,7 +124,7 @@ theorem prod_sub_prod_apply_of_shift
     by_cases hs : φ γ < φ γ₀
     · have hne : γ ≠ γ₀ := fun h => by rw [h] at hs; exact lt_irrefl _ hs
       rw [hc γ List.mem_cons_self hs, sub_self, zero_mul, LinearMap.zero_apply,
-        Finsupp.zero_apply, add_zero, add_zero, List.count_cons_of_ne hne]
+        zero_apply, add_zero, add_zero, List.count_cons_of_ne hne]
     · push Not at hs
       rw [Raises.apply_eq_zero ((eltOr_sub_eltOr_raises F hγ0 (c γ) (c' γ)).mul
           (RootOperatorFamily'.prod_sub_one_raises F zero_le_one c' L hL')) (by omega), add_zero,
@@ -176,15 +177,15 @@ theorem prod_eltOr_injective_of_ring
       refine sub_eq_zero.1 (eq_zero_of_smul_D_one_eq_zero F ⟨γ, h₀⟩ ?_)
       refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring (Finsupp.ext fun a => ?_)
       simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, LinearMap.smul_apply,
-        Finsupp.smul_apply, smul_eq_mul, LinearMap.zero_comp, LinearMap.zero_apply,
-        Finsupp.zero_apply]
+        smul_apply, smul_eq_mul, LinearMap.zero_comp, LinearMap.zero_apply,
+        zero_apply]
       by_cases hD : F.D R ⟨γ, h₀⟩ 1 (Finsupp.single b 1) a = 0
       · rw [hD, mul_zero]
       have hab : labelWt τ a = labelWt τ b + γ := by
         have := F.mapsLabelWt_D (R := R) ⟨γ, h₀⟩ le_rfl a b hD
         rwa [one_nsmul] at this
       have h := prod_sub_prod_apply_of_shift F h₀ h₀φ c c' hab L hL1 hlow
-      rw [heq, sub_self, LinearMap.zero_apply, Finsupp.zero_apply,
+      rw [heq, sub_self, LinearMap.zero_apply, zero_apply,
         List.count_eq_one_of_mem hnd hγ, Nat.cast_one, one_mul] at h
       exact h.symm
   intro γ hγ
@@ -263,3 +264,50 @@ theorem positive_root_product_injectivity
     rwa [hα.extend_apply, hα.extend_apply] at this
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.CGT.PushingUpLit.CGT6M
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {τ : Tag} (K : Type) [Field K]
+
+public theorem pinnedX_pair_inj
+    {γ δ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ ∧ 0 < height γ) (hδ : IsRoot τ δ ∧ 0 < height δ)
+    (hne : γ ≠ δ) {c d c' d' : K}
+    (h : pinnedX τ K γ c * pinnedX τ K δ d = pinnedX τ K γ c' * pinnedX τ K δ d') :
+    c = c' ∧ d = d' := by
+  classical
+  have hnd : [γ, δ].Nodup := by simp [hne]
+  have hprod : ∀ x y : K,
+      ([γ, δ].map fun ε => pinnedX τ K ε (if ε = γ then x else y)).prod =
+        pinnedX τ K γ x * pinnedX τ K δ y := fun x y => by simp [hne.symm]
+  have heq : ([γ, δ].map fun ε => pinnedX τ K ε (if ε = γ then c else d)).prod =
+      ([γ, δ].map fun ε => pinnedX τ K ε (if ε = γ then c' else d')).prod := by
+    rw [hprod, hprod, h]
+  have key := pinnedX_list_prod_injective [γ, δ] hnd (by simp [hγ, hδ]) _ _ heq
+  have h1 := key γ (by simp)
+  have h2 := key δ (by simp)
+  simp only [ite_true, hne.symm, ite_false] at h1 h2
+  exact ⟨h1, h2⟩
+
+end CFSG.CGT.PushingUpLit.CGT6M
+
+namespace CFSG.ComponentClassification.CatLeafProof
+open CFSG
+open CFSG.LieType
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.Adjoint
+open CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+open scoped MatrixGroups
+
+public theorem _root_.CFSG.StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup
+    {τ : Tag} {K : Type} [Field K]
+    (F : RootOperatorFamily τ) {δ : Fin τ.rank → ℤ} (hδ : IsRoot τ δ) :
+    (rootGroup F K δ).map (adjointGroup τ K).subtype = rootSubgroup τ K δ := by
+  rw [rootGroup_of_isRoot hδ, ← F.subgroupOf_rootSubgroup_eq K ⟨δ, hδ⟩,
+    Subgroup.subgroupOf_map_subtype, inf_of_le_left (rootSubgroup_le_adjointGroup δ)]
+
+end CFSG.ComponentClassification.CatLeafProof

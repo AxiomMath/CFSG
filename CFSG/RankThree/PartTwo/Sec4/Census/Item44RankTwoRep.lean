@@ -5,6 +5,11 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Item44PartTwo
 import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 import CFSG.RankThree.PartTwo.NotationBlocks
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -40,7 +45,7 @@ theorem finrank_fixed_le_two (h : CriticalAt p D) (hp2 : p ≠ 2)
       _ = t * c := by group
   have hrankC : CFSG.pRank p C ≤ 2 := by
     have h1 := pRank_le_localRank_of_centralizes hp' hp2 ht hCt
-    rw [← pRank_congr_mulEquiv hp'.one_lt (C.equivMapOfInjective D.subtype D.subtype_injective)]
+    rw [← ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv hp'.one_lt (C.equivMapOfInjective D.subtype D.subtype_injective)]
       at h1
     omega
   let Z := Subgroup.zpowers t
@@ -77,7 +82,7 @@ theorem finrank_fixed_le_two (h : CriticalAt p D) (hp2 : p ≠ 2)
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
       have hb' : (⟨t ^ k, hb⟩ : Z) = ⟨t, Subgroup.mem_zpowers t⟩ ^ k := Subtype.ext (by simp)
       rw [hb', map_zpow]
-      exact zpow_apply_eq_self_of_apply_eq_self hfixa k
+      exact zpow_apply_eq_self hfixa k
     rw [hset] at hmem
     obtain ⟨c, hc, hcx⟩ := hmem
     refine ⟨c, hc ⟨t, Subgroup.mem_zpowers t⟩, ?_⟩
@@ -103,7 +108,7 @@ theorem finrank_fixed_le_two (h : CriticalAt p D) (hp2 : p ≠ 2)
   have hCC : Nat.card (C ⧸ commutator C) ≤ p ^ 2 := by
     have hCp : IsPGroup p C := hDp.to_subgroup C
     have hrank := (class_two_small_rank_order_bounds hCp (subgroup_pow_eq_one hexp C)
-      (subgroup_commutator_le_center hclass C)).1 hrankC
+      (commutator_le_center_of_le hclass C)).1 hrankC
     obtain ⟨k, hk⟩ := (hCp.to_quotient (commutator C)).exists_card_eq
     have hk2 := (quotient_commutator_rank hp' (subgroup_pow_eq_one hexp C) hk).2
     rw [hk]

@@ -19,7 +19,7 @@ theorem titsD_sylow_pointwise_inner
   obtain ⟨⟨P, hP⟩, hH, hN, hHN, hJ2, -, hJn, -, hJS, hKS, hCJ, hCK⟩ := AT_Tits_intrinsic_local_pair
   have hZ : ((Subgroup.center (P : Subgroup titsD)).map (P : Subgroup titsD).subtype).map
       titsD.subtype = (Subgroup.center titsS).map titsS.subtype := by
-    rw [map_center_map_subtype, hP, subgroupOf_map_titsD titsS_le_titsD]
+    rw [LocalAnalysis.GorensteinLyons.SteinbergBK.map_center_map_subtype_eq, hP, subgroupOf_map_titsD titsS_le_titsD]
   have hH' : titsH.subgroupOf titsD = Subgroup.centralizer
       (((Subgroup.center (P : Subgroup titsD)).map (P : Subgroup titsD).subtype :
         Subgroup titsD) : Set titsD) := by

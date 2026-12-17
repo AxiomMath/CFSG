@@ -4,7 +4,6 @@ public import CFSG.Quasithin.Recognition.Stroth.W80Transport
 public import CFSG.Quasithin.Recognition.Stroth.Weiss80Route
 public import CFSG.ClassicalGroups.F2Fixed.SL2Fixed
 public import CFSG.GH74.GLS.Bg.Statements
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GroupTheory.ZPowersPGroup
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 

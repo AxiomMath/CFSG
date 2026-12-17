@@ -183,9 +183,9 @@ theorem nc4_layer_excl {S : Sylow 2 G} {R R' : Subgroup G} {t u₁ u₂ : G}
   have hR2 : IsPGroup 2 (Subgroup.zpowers y₁) :=
     IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hy₁4]; norm_num)
   have hcN : g₂ * z * g₂⁻¹ ∈ Subgroup.normalizer (oddCoreOf Y : Set G) :=
-    T7L.mem_normalizer_oddCoreOf (Subgroup.le_normalizer hzMY₂)
+    mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hzMY₂)
   have huN : y₁ ∈ Subgroup.normalizer (oddCoreOf Y : Set G) :=
-    T7L.mem_normalizer_oddCoreOf (Subgroup.le_normalizer hy₁Y)
+    mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hy₁Y)
   obtain ⟨n, hn, hncent⟩ := T7L.exists_conj_centralizes hzM₂.sq (oddCoreOf_odd_natCard Y) hR2
     (Subgroup.zpowers_le.mpr huN) hcN (fun r hr => comm_mem_of_mem_zpowers huN hcom hr)
   have hyc : (n * y₁ * n⁻¹) * (g₂ * z * g₂⁻¹) = (g₂ * z * g₂⁻¹) * (n * y₁ * n⁻¹) :=

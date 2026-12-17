@@ -8,6 +8,17 @@ import CFSG.LocalAnalysis.GH72.Sec4A
 import CFSG.LocalAnalysis.GH72.Sec4Util
 import CFSG.Quasithin.Vol2.Ch10SecQ34LA
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -28,12 +39,12 @@ theorem sq_not_mem_centralizer {V : Subgroup G} (hV : IsKleinFour V) {z c g t : 
     (htV : t ∈ normalizer (V : Set G)) (htz : t * z * t⁻¹ = z)
     (htC : t ∉ centralizer (V : Set G)) :
     (g * t * g⁻¹ * t) ^ 2 ∉ centralizer (V : Set G) := by
-  have hz2 : z * z = 1 := by rw [← sq]; exact sq_eq_one_of_mem_kleinFour hV hz
-  have hc2 : c * c = 1 := by rw [← sq]; exact sq_eq_one_of_mem_kleinFour hV hc
+  have hz2 : z * z = 1 := by rw [← sq]; exact kleinFour_sq hV hz
+  have hc2 : c * c = 1 := by rw [← sq]; exact kleinFour_sq hV hc
   have htc : t * c * t⁻¹ = c * z := by
     have hmem : t * c * t⁻¹ ∈ V := (mem_normalizer_iff.1 htV c).1 hc
     rcases mem_kleinFour_cases hV hc hz hc1 hz1 hcz hmem with h | h | h | h
-    · exact absurd (eq_of_conj_eq_conj (g := t) (by rw [h]; group)) hc1
+    · exact absurd (qdd_conj_injective (g := t) (by rw [h]; group)) hc1
     ·
       exfalso
       apply htC
@@ -42,17 +53,17 @@ theorem sq_not_mem_centralizer {V : Subgroup G} (hV : IsKleinFour V) {z c g t : 
       have hy' : y ∈ V := hy
       rcases mem_kleinFour_cases hV hc hz hc1 hz1 hcz hy' with rfl | rfl | rfl | rfl
       · rw [one_mul, mul_one]
-      · exact mul_comm_of_conj_eq h
-      · exact mul_comm_of_conj_eq htz
-      · apply mul_comm_of_conj_eq
+      · exact eq_of_conj_eq h
+      · exact eq_of_conj_eq htz
+      · apply eq_of_conj_eq
         calc t * (c * z) * t⁻¹ = (t * c * t⁻¹) * (t * z * t⁻¹) := by group
           _ = c * z := by rw [h, htz]
-    · exact absurd (eq_of_conj_eq_conj (g := t) (by rw [h, htz])) hcz
+    · exact absurd (qdd_conj_injective (g := t) (by rw [h, htz])) hcz
     · exact h
   obtain ⟨w, hw⟩ : ∃ w : G, w = g * z * g⁻¹ := ⟨_, rfl⟩
   have hwV : w ∈ V := hw ▸ (mem_normalizer_iff.1 hgV z).1 hz
-  have hw1 : w ≠ 1 := fun h => hz1 (eq_of_conj_eq_conj (g := g) (by rw [← hw, h]; group))
-  have hwz : w ≠ z := fun h => hcz (eq_of_conj_eq_conj (g := g) (by rw [hgc, ← hw, h]))
+  have hw1 : w ≠ 1 := fun h => hz1 (qdd_conj_injective (g := g) (by rw [← hw, h]; group))
+  have hwz : w ≠ z := fun h => hcz (qdd_conj_injective (g := g) (by rw [hgc, ← hw, h]))
   have htw : t * w * t⁻¹ = w * z := by
     rcases mem_kleinFour_cases hV hc hz hc1 hz1 hcz hwV with h | h | h | h
     · exact absurd h hw1
@@ -64,7 +75,7 @@ theorem sq_not_mem_centralizer {V : Subgroup G} (hV : IsKleinFour V) {z c g t : 
   have hb : g⁻¹ * z * g = c := by rw [← hgc]; group
   have hb' : g⁻¹ * w * g = z := by rw [hw]; group
   have hzc : z * (c * z) = c := by
-    rw [← mul_assoc, ← mul_comm_of_mem_kleinFour hV hc hz, mul_assoc, hz2, mul_one]
+    rw [← mul_assoc, ← kleinFour_mul_comm hV hc hz, mul_assoc, hz2, mul_one]
   have hn1 : (g * t * g⁻¹ * t) * z * (g * t * g⁻¹ * t)⁻¹ = z * w := by
     calc (g * t * g⁻¹ * t) * z * (g * t * g⁻¹ * t)⁻¹
         = g * t * (g⁻¹ * (t * z * t⁻¹) * g) * t⁻¹ * g⁻¹ := by group
@@ -85,7 +96,7 @@ theorem sq_not_mem_centralizer {V : Subgroup G} (hV : IsKleinFour V) {z c g t : 
       _ = n * (z * w) * n⁻¹ := by rw [hn1]
       _ = (n * z * n⁻¹) * (n * w * n⁻¹) := by group
       _ = z * w * z := by rw [hn1, hn2]
-      _ = w := by rw [mul_comm_of_mem_kleinFour hV hz hwV, mul_assoc, hz2, mul_one]
+      _ = w := by rw [kleinFour_mul_comm hV hz hwV, mul_assoc, hz2, mul_one]
   have hcomm : z * n ^ 2 = n ^ 2 * z := (mem_centralizer_iff.1 hC) z hz
   apply hwz
   rw [← h3, ← hcomm]
@@ -100,13 +111,13 @@ variable {G : Type*} [Group G] [Finite G] (𝔖 : Sec3Setting G)
 theorem conj_mem_left (hpf : HasProductFusion 𝔖.S₁ 𝔖.S₂) {x g : G} (hx : x ∈ 𝔖.S₁)
     (hx2 : orderOf x = 2) (hg : g * x * g⁻¹ ∈ (𝔖.S : Subgroup G)) : g * x * g⁻¹ ∈ 𝔖.S₁ := by
   have hS : (𝔖.S : Subgroup G) = 𝔖.S₁ ⊔ 𝔖.S₂ := 𝔖.decomp.sup_eq.symm
-  exact ((hpf.separate x (mem_sup_left hx) (g * x * g⁻¹) (hS ▸ hg) hx2
+  exact ((hpf.separate x (Subgroup.mem_sup_left hx) (g * x * g⁻¹) (hS ▸ hg) hx2
     (isConj_iff.2 ⟨g, rfl⟩)).1).1 hx
 
 theorem conj_mem_right (hpf : HasProductFusion 𝔖.S₁ 𝔖.S₂) {x g : G} (hx : x ∈ 𝔖.S₂)
     (hx2 : orderOf x = 2) (hg : g * x * g⁻¹ ∈ (𝔖.S : Subgroup G)) : g * x * g⁻¹ ∈ 𝔖.S₂ := by
   have hS : (𝔖.S : Subgroup G) = 𝔖.S₁ ⊔ 𝔖.S₂ := 𝔖.decomp.sup_eq.symm
-  exact ((hpf.separate x (mem_sup_right hx) (g * x * g⁻¹) (hS ▸ hg) hx2
+  exact ((hpf.separate x (Subgroup.mem_sup_right hx) (g * x * g⁻¹) (hS ▸ hg) hx2
     (isConj_iff.2 ⟨g, rfl⟩)).2).1 hx
 
 theorem mem_normalizer_inf_of_conj_mem {A P : Subgroup G} (hAS : A ≤ 𝔖.S) (hA : IsE16 A)
@@ -122,7 +133,7 @@ theorem mem_normalizer_inf_of_conj_mem {A P : Subgroup G} (hAS : A ≤ 𝔖.S) (
       exact one_mem _
     · exact mem_inf.2 ⟨hmx,
         hP x hxP (G4b.orderOf_eq_two_of_isE16 hA hxA hx1) m (hAS hmx)⟩
-  refine G4b.mem_normalizer_of_conj_mem (key n hn) fun x hx => ?_
+  refine mem_normalizer_of_both (key n hn) fun x hx => ?_
   have h := key n⁻¹ (inv_mem hn) x hx
   rwa [inv_inv] at h
 
@@ -161,7 +172,7 @@ theorem exists_mem_normalizer_conj_eq {A : Subgroup G} (hAS : A ≤ 𝔖.S) (hA 
   have hcz' : c * z = z * c := by
     exact mem_centralizer_singleton_iff.1 hcz
   have hB : A.map (MulAut.conj (c * g)).toMonoidHom ≤ 𝔖.S := by
-    rw [← G4b.map_conj_map_conj]
+    rw [← Subgroup.map_conj_map_conj]
     exact hc
   obtain ⟨s, hsS, hs⟩ := Sec3Setting.lemma_3_1 𝔖 A _ hAS hB hA
     (IsE16.map hA _ (MulAut.conj (c * g)).injective) (c * g) rfl
@@ -170,8 +181,8 @@ theorem exists_mem_normalizer_conj_eq {A : Subgroup G} (hAS : A ≤ 𝔖.S) (hA 
     rw [mem_centralizer_singleton_iff] at h
     exact h
   refine ⟨s⁻¹ * (c * g), ?_, ?_⟩
-  · rw [G4b.mem_normalizer_iff_map_conj_eq', ← G4b.map_conj_map_conj, ← hs, G4b.map_conj_map_conj,
-      inv_mul_cancel, G4b.map_conj_one]
+  · rw [mem_normalizer_iff_map, ← Subgroup.map_conj_map_conj, ← hs, Subgroup.map_conj_map_conj,
+      inv_mul_cancel, map_conj_one']
   · calc s⁻¹ * (c * g) * x * (s⁻¹ * (c * g))⁻¹ = s⁻¹ * (c * (g * x * g⁻¹) * c⁻¹) * s := by group
       _ = s⁻¹ * (c * z * c⁻¹) * s := by rw [hg]
       _ = s⁻¹ * (z * s) := by rw [hcz']; group
@@ -182,7 +193,7 @@ theorem exists_mem_normalizer_not_mem_centralizer {D V : Subgroup G} (hD : IsDih
     (hV : IsFourIn D V) :
     ∃ t ∈ D, t ∈ normalizer (V : Set G) ∧ t ∉ centralizer (V : Set G) := by
   obtain ⟨f, hfD, -, hfV, heq⟩ := IsDihNonab.exists_inf_normalizer_four_eq hD hV
-  have hfN : f ∈ D ⊓ normalizer (V : Set G) := heq ▸ mem_sup_right (mem_zpowers f)
+  have hfN : f ∈ D ⊓ normalizer (V : Set G) := heq ▸ Subgroup.mem_sup_right (mem_zpowers f)
   refine ⟨f, hfD, (mem_inf.1 hfN).2, fun hfC => hfV ?_⟩
   rw [← IsDih.inf_centralizer_four (isDih_of_isDihNonab hD) hV]
   exact mem_inf.2 ⟨hfD, hfC⟩
@@ -209,7 +220,7 @@ theorem exists_three_element_core {A V W : Subgroup G} (hAS : A ≤ 𝔖.S) (hA 
     mul_mem (mul_mem (mul_mem hgA htA) (inv_mem hgA)) htA
   have hnW : g * t * g⁻¹ * t ∈ centralizer (W : Set G) := by
     have hgC : g ∈ normalizer (centralizer (W : Set G) : Set G) :=
-      G4b.mem_normalizer_centralizer (hNW hgA)
+      mem_normalizer_centralizer_of_mem (hNW hgA)
     exact mul_mem ((mem_normalizer_iff.1 hgC t).1 htW) htW
   obtain ⟨m, hm3, hfix⟩ := exists_pow_three_element_of_sq_not_mem_centralizer hV (hNV hnA) hn2
   exact ⟨_, pow_mem hnA m, hm3, pow_mem hnW m, hfix⟩
@@ -232,7 +243,7 @@ theorem exists_three_element_right (hpf : HasProductFusion 𝔖.S₁ 𝔖.S₂) 
     have h₁ : t ∈ normalizer ((A ⊓ 𝔖.S₁ : Subgroup G) : Set G) :=
       centralizer_le_normalizer _ htW
     rw [hsplit]
-    rw [G4b.mem_normalizer_iff_map_conj_eq'] at h₁ htV ⊢
+    rw [mem_normalizer_iff_map] at h₁ htV ⊢
     rw [Subgroup.map_sup, h₁, htV]
   have htz : t * z * t⁻¹ = z := by
     rw [mem_centralizer_singleton_iff.1 (hzc htS₂), mul_inv_cancel_right]
@@ -261,7 +272,7 @@ theorem exists_three_element_left (hpf : HasProductFusion 𝔖.S₁ 𝔖.S₂)
     have h₂ : t ∈ normalizer ((A ⊓ 𝔖.S₂ : Subgroup G) : Set G) :=
       centralizer_le_normalizer _ htW
     rw [hsplit]
-    rw [G4b.mem_normalizer_iff_map_conj_eq'] at h₂ htV ⊢
+    rw [mem_normalizer_iff_map] at h₂ htV ⊢
     rw [Subgroup.map_sup, htV, h₂]
   have htz : t * z * t⁻¹ = z := by
     rw [mem_centralizer_singleton_iff.1 (hzc htS₁), mul_inv_cancel_right]
@@ -280,10 +291,10 @@ theorem normalizer_le_normalizer_left (hpf : HasProductFusion 𝔖.S₁ 𝔖.S�
     by_cases hx1 : x = 1
     · rw [hx1, mul_one, mul_inv_cancel]
       exact one_mem _
-    · have hx2 : orderOf x = 2 := orderOf_eq_prime (sq_eq_one_of_mem_kleinFour h₁ hx) hx1
+    · have hx2 : orderOf x = 2 := orderOf_eq_prime (kleinFour_sq h₁ hx) hx1
       exact conj_mem_left 𝔖 hpf hx hx2 ((mem_normalizer_iff.1 hm x).1 (𝔖.decomp.le_left hx))
   intro m hm
-  refine G4b.mem_normalizer_of_conj_mem (key m hm) fun x hx => ?_
+  refine mem_normalizer_of_both (key m hm) fun x hx => ?_
   have h := key m⁻¹ (inv_mem hm) x hx
   rwa [inv_inv] at h
 
@@ -314,7 +325,7 @@ theorem normalizer_le_normalizer_right (hpf : HasProductFusion 𝔖.S₁ 𝔖.S�
       exact mul_mem (hinv m hm _ (mul_mem hy hsS₂) hysR) (hinv m hm s hsS₂ hsR)
     · exact hinv m hm y hy hyR
   intro m hm
-  refine G4b.mem_normalizer_of_conj_mem (key m hm) fun x hx => ?_
+  refine mem_normalizer_of_both (key m hm) fun x hx => ?_
   have h := key m⁻¹ (inv_mem hm) x hx
   rwa [inv_inv] at h
 
@@ -331,13 +342,13 @@ theorem exists_three_element_normalizer (hpf : HasProductFusion 𝔖.S₁ 𝔖.S
     obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := 𝔖.decomp.mem_iff.1 hy
     calc y₁ * y₂ * x = y₁ * (x * y₂) := by rw [mul_assoc, 𝔖.decomp.comm hx hy₂]
       _ = x * (y₁ * y₂) := by
-        rw [← mul_assoc, mul_comm_of_mem_kleinFour h₁ hy₁ hx, mul_assoc]
+        rw [← mul_assoc, kleinFour_mul_comm h₁ hy₁ hx, mul_assoc]
   have hburn : ∀ a ∈ 𝔖.S₁, a ≠ 1 → ∀ b ∈ 𝔖.S₁, b ≠ 1 →
       ∃ n ∈ normalizer ((𝔖.S : Subgroup G) : Set G), n * a * n⁻¹ = b := by
     intro a ha ha1 b hb hb1
     obtain ⟨g, hg⟩ := isConj_iff.1 (hpf.conj₁ a ha b hb
-      (orderOf_eq_prime (sq_eq_one_of_mem_kleinFour h₁ ha) ha1)
-      (orderOf_eq_prime (sq_eq_one_of_mem_kleinFour h₁ hb) hb1))
+      (orderOf_eq_prime (kleinFour_sq h₁ ha) ha1)
+      (orderOf_eq_prime (kleinFour_sq h₁ hb) hb1))
     have hy : g⁻¹⁻¹ * a * g⁻¹ ∈ centralizer ((𝔖.S : Subgroup G) : Set G) := by
       rw [inv_inv, hg]
       exact hcen b hb
@@ -349,7 +360,7 @@ theorem exists_three_element_normalizer (hpf : HasProductFusion 𝔖.S₁ 𝔖.S
   obtain ⟨a, ha, ha1, -⟩ := exists_mem_kleinFour_ne h₁ (one_mem 𝔖.S₁)
   obtain ⟨b, hb, hb1, hba⟩ := exists_mem_kleinFour_ne h₁ ha
   have hab1 : a * b ≠ 1 := fun h => hba (by
-    have h2 := sq_eq_one_of_mem_kleinFour h₁ ha
+    have h2 := kleinFour_sq h₁ ha
     rw [sq] at h2
     calc b = a * a * b := by rw [h2, one_mul]
       _ = a := by rw [mul_assoc, h, mul_one])
@@ -370,7 +381,7 @@ theorem exists_three_element_normalizer (hpf : HasProductFusion 𝔖.S₁ 𝔖.S
         have e₃ : n₁ * (a * b) * n₁⁻¹ = a * b := by
           calc n₁ * (a * b) * n₁⁻¹ = (n₁ * a * n₁⁻¹) * (n₁ * b * n₁⁻¹) := by group
             _ = b * a := by rw [hn₁a, e₁]
-            _ = a * b := mul_comm_of_mem_kleinFour h₁ hb ha
+            _ = a * b := kleinFour_mul_comm h₁ hb ha
         have e₄ : (n₁ * n₂) * a * (n₁ * n₂)⁻¹ = a * b := by
           calc (n₁ * n₂) * a * (n₁ * n₂)⁻¹ = n₁ * (n₂ * a * n₂⁻¹) * n₁⁻¹ := by group
             _ = a * b := by rw [hn₂a, e₃]
@@ -410,24 +421,24 @@ theorem le_twoResidualOf_of_fixedPointFree {K V : Subgroup G} (hV : IsKleinFour 
     exact one_mem _
   obtain ⟨x, hx⟩ : ∃ x : G, x = v * y * v⁻¹ := ⟨_, rfl⟩
   have hxV : x ∈ V := hx ▸ (mem_normalizer_iff.1 hvV y).1 hy
-  have hx1 : x ≠ 1 := fun h => hy1 (eq_of_conj_eq_conj (g := v) (by rw [← hx, h]; group))
+  have hx1 : x ≠ 1 := fun h => hy1 (qdd_conj_injective (g := v) (by rw [← hx, h]; group))
   have hxy : x ≠ y := hx ▸ hfix y hy hy1
   have hx'V : v * x * v⁻¹ ∈ V := (mem_normalizer_iff.1 hvV x).1 hxV
-  have hx'1 : v * x * v⁻¹ ≠ 1 := fun h => hx1 (eq_of_conj_eq_conj (g := v) (by rw [h]; group))
+  have hx'1 : v * x * v⁻¹ ≠ 1 := fun h => hx1 (qdd_conj_injective (g := v) (by rw [h]; group))
   have hx'x : v * x * v⁻¹ ≠ x := hfix x hxV hx1
   have hx'y : v * x * v⁻¹ ≠ y := by
     intro h
     have hxy1 : x * y ≠ 1 := by
       intro h'
       apply hxy
-      have h2 := sq_eq_one_of_mem_kleinFour hV hy
+      have h2 := kleinFour_sq hV hy
       rw [sq] at h2
       calc x = x * y * y := by rw [mul_assoc, h2, mul_one]
         _ = y := by rw [h', one_mul]
     apply hfix (x * y) (mul_mem hxV hy) hxy1
     calc v * (x * y) * v⁻¹ = (v * x * v⁻¹) * (v * y * v⁻¹) := by group
       _ = y * x := by rw [h, ← hx]
-      _ = x * y := mul_comm_of_mem_kleinFour hV hy hxV
+      _ = x * y := kleinFour_mul_comm hV hy hxV
   have hyx : y = x * (v * x * v⁻¹) := by
     rcases mem_kleinFour_cases hV hxV hx'V hx1 hx'1 (Ne.symm hx'x) hy with h | h | h | h
     · exact absurd h hy1
@@ -435,7 +446,7 @@ theorem le_twoResidualOf_of_fixedPointFree {K V : Subgroup G} (hV : IsKleinFour 
     · exact absurd h.symm hx'y
     · exact h
   have hxinv : x⁻¹ = x := by
-    have h2 := sq_eq_one_of_mem_kleinFour hV hxV
+    have h2 := kleinFour_sq hV hxV
     rw [sq] at h2
     exact inv_eq_of_mul_eq_one_right h2
   have h1 : x * v * x⁻¹ ∈ O2 K :=
@@ -452,7 +463,7 @@ theorem le_of_forall_mul_self_eq_one {D L : Subgroup G} (hD : IsDih D)
     (h : ∀ y ∈ D, y * y = 1 → y ∈ L) : D ≤ L := by
   rcases IsDih.isKleinFour_or_isDihNonab hD with h4 | hna
   · intro y hy
-    exact h y hy (by rw [← sq]; exact sq_eq_one_of_mem_kleinFour h4 hy)
+    exact h y hy (by rw [← sq]; exact kleinFour_sq h4 hy)
   · obtain ⟨R, hRD, -, hRidx, hout, -⟩ := IsDihNonab.exists_cyclic_index_two hna
     obtain ⟨s, hsD, hsR⟩ : ∃ s ∈ D, s ∉ R := by
       by_contra hc
@@ -504,7 +515,7 @@ theorem le_twoResidualOf_left (hpf : HasProductFusion 𝔖.S₁ 𝔖.S₂) {K : 
   rcases IsDih.isKleinFour_or_isDihNonab 𝔖.decomp.dih₁ with h4 | hna
   · obtain ⟨u, -, ⟨k, hk⟩, huN, huC, hfix⟩ := exists_three_element_normalizer 𝔖 hpf h4
     have hV₁ : IsFourIn 𝔖.S₁ 𝔖.S₁ := ⟨le_rfl, fun x hx => by
-      rw [← sq]; exact sq_eq_one_of_mem_kleinFour h4 hx, h4.card_four⟩
+      rw [← sq]; exact kleinFour_sq h4 hx, h4.card_four⟩
     set A : Subgroup G := 𝔖.S₁ ⊔ V₂ with hAdef
     have hA : IsE16 A := 𝔖.decomp.isE16_sup hV₁ hV₂
     have hAS : A ≤ 𝔖.S := sup_le 𝔖.decomp.le_left (hV₂.1.trans 𝔖.decomp.le_right)
@@ -531,17 +542,14 @@ section Thompson
 
 variable {G : Type*} [Group G] [Finite G]
 
-open CFSG.CGT.Foote81L6 (mem_sup_iff_of_le_normalizer le_normalizer_of_comm
-  card_sup_of_le_normalizer)
-open CFSG.CGT.Foote81L6.TStruct (eq_one_or_eq_of_mem_zpowers)
 
 omit [Finite G] in
 theorem sup_inf_eq_left {P Q R : Subgroup G} (hRP : R ≤ P) (hPQ : P ⊓ Q = ⊥)
     (hcomm : ∀ x ∈ P, ∀ y ∈ Q, x * y = y * x) : (R ⊔ Q) ⊓ P = R := by
   refine le_antisymm (fun g hg => ?_) (le_inf le_sup_left hRP)
   obtain ⟨hgRQ, hgP⟩ := mem_inf.1 hg
-  obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_iff_of_le_normalizer
-    (le_normalizer_of_comm fun x hx y hy => hcomm x (hRP hx) y hy)).1 hgRQ
+  obtain ⟨x, hx, y, hy, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
+    (le_normalizer_of_elementwise_commute fun x hx y hy => hcomm x (hRP hx) y hy)).1 hgRQ
   have hyP : y ∈ P := by
     have h := P.mul_mem (P.inv_mem (hRP hx)) hgP
     rwa [← mul_assoc, inv_mul_cancel, one_mul] at h
@@ -592,12 +600,12 @@ theorem false_of_isDih_inf {K P Q R₀ : Subgroup G} (hK : O2 K = K) (hR₀P : R
         rw [inf_eq_left.2 (zpowers_le.2 hzR₀), Nat.card_zpowers, hz2, h4.card_four] at h1
         omega
       · obtain ⟨x, hx, hx1, hxz⟩ := exists_mem_kleinFour_ne h4 hzR₀
-        refine ⟨x, hx, fun h => ?_, orderOf_eq_prime (sq_eq_one_of_mem_kleinFour h4 hx) hx1,
+        refine ⟨x, hx, fun h => ?_, orderOf_eq_prime (kleinFour_sq h4 hx) hx1,
           fun y hy hy2 => ?_⟩
-        · rcases eq_one_or_eq_of_mem_zpowers hzz h with h' | h'
+        · rcases mem_zpowers_involution hzz h with h' | h'
           · exact hx1 h'
           · exact hxz h'
-        · rcases eq_one_or_eq_of_mem_zpowers hzz hy with h' | h'
+        · rcases mem_zpowers_involution hzz hy with h' | h'
           · rw [h', orderOf_one] at hy2
             exact absurd hy2 (by norm_num)
           · exact h'
@@ -622,19 +630,19 @@ theorem false_of_isDih_inf {K P Q R₀ : Subgroup G} (hK : O2 K = K) (hR₀P : R
         exact mem_inf.2 ⟨hRR₀ hy, mem_centralizer_iff.2 fun w hw => hcen y hy hyy w hw⟩
       have hz₀ : z₀ * z₀ = 1 := by rw [← sq, ← hz₀2, pow_orderOf_eq_one]
       have hy1 : y ≠ 1 := fun h => by rw [h, orderOf_one] at hy2; exact absurd hy2 (by norm_num)
-      rcases eq_one_or_eq_of_mem_zpowers hz₀ hyZ with h | h
+      rcases mem_zpowers_involution hz₀ hyZ with h | h
       · exact absurd h hy1
-      · rcases eq_one_or_eq_of_mem_zpowers hz₀ hzZ with h' | h'
+      · rcases mem_zpowers_involution hz₀ hzZ with h' | h'
         · exact absurd h' hz1
         · rw [h, h']
   set T : Subgroup G := R₀ ⊔ Q with hT
   set U : Subgroup G := R ⊔ Q with hU
   have hcommR₀ : ∀ a ∈ R₀, ∀ b ∈ Q, a * b = b * a := fun a ha b hb => hcomm a (hR₀P ha) b hb
   have hcardT : Nat.card T = Nat.card R₀ * Nat.card Q :=
-    card_sup_of_le_normalizer (le_normalizer_of_comm hcommR₀)
+    inv_card_sup (le_normalizer_of_elementwise_commute hcommR₀)
       (eq_bot_iff.2 fun g hg => hPQ ▸ mem_inf.2 ⟨hR₀P (mem_inf.1 hg).1, (mem_inf.1 hg).2⟩)
   have hcardU : Nat.card U = Nat.card R * Nat.card Q :=
-    card_sup_of_le_normalizer (le_normalizer_of_comm fun a ha b hb => hcommR₀ a (hRR₀ ha) b hb)
+    inv_card_sup (le_normalizer_of_elementwise_commute fun a ha b hb => hcommR₀ a (hRR₀ ha) b hb)
       (eq_bot_iff.2 fun g hg => hPQ ▸ mem_inf.2 ⟨hR₀P (hRR₀ (mem_inf.1 hg).1), (mem_inf.1 hg).2⟩)
   have hUT : U ≤ T := sup_le_sup_right hRR₀ Q
   have hUidx : U.relIndex T = 2 := by
@@ -647,7 +655,7 @@ theorem false_of_isDih_inf {K P Q R₀ : Subgroup G} (hK : O2 K = K) (hR₀P : R
     rw [h1, ← h2]
     ring
   have hTK : T ≤ K := hsyl.le
-  have hxT : x ∈ T := mem_sup_left hxR₀
+  have hxT : x ∈ T := Subgroup.mem_sup_left hxR₀
   have hxK : x ∈ K := hTK hxT
   have hxU : x ∉ U := fun h => hxR (by
     rw [← sup_inf_eq_left (le_trans hRR₀ hR₀P) hPQ hcomm]
@@ -736,18 +744,16 @@ section Isolated
 
 variable {G : Type*} [Group G] [Finite G]
 
-open CFSG.CGT.Foote81L6 (card_sup_of_le_normalizer le_normalizer_of_comm)
-open CFSG.CGT.Foote81L6.TStruct (eq_one_or_eq_of_mem_zpowers)
 
 omit [Finite G] in
 theorem card_sup_zpowers {K : Subgroup G} {f : G} (hf2 : orderOf f = 2)
     (hfN : f ∈ normalizer (K : Set G)) (hfK : f ∉ K) :
     Nat.card ↥(K ⊔ zpowers f) = Nat.card K * 2 := by
   have hff : f * f = 1 := by rw [← sq, ← hf2, pow_orderOf_eq_one]
-  rw [card_sup_of_le_normalizer (zpowers_le.2 hfN), Nat.card_zpowers, hf2]
+  rw [inv_card_sup (zpowers_le.2 hfN), Nat.card_zpowers, hf2]
   refine eq_bot_iff.2 fun g hg => ?_
   obtain ⟨hgK, hgf⟩ := mem_inf.1 hg
-  rcases eq_one_or_eq_of_mem_zpowers hff hgf with h | h
+  rcases mem_zpowers_involution hff hgf with h | h
   · exact (mem_bot).2 h
   · exact absurd (h ▸ hgK) hfK
 
@@ -759,13 +765,13 @@ theorem isSylowOf_sup_zpowers {K Q : Subgroup G} (hQ : ABGLocalTools.IsSylowOf 2
   have hff : f * f = 1 := by rw [← sq, ← hf2, pow_orderOf_eq_one]
   have hQK : Q ≤ K := hQ.le
   have hcardT : Nat.card ↥(zpowers f ⊔ Q) = 2 * Nat.card Q := by
-    rw [card_sup_of_le_normalizer (le_normalizer_of_comm fun x hx y hy => by
-      rcases eq_one_or_eq_of_mem_zpowers hff hx with rfl | rfl
+    rw [inv_card_sup (le_normalizer_of_elementwise_commute fun x hx y hy => by
+      rcases mem_zpowers_involution hff hx with rfl | rfl
       · rw [one_mul, mul_one]
       · exact hfQ y hy), Nat.card_zpowers, hf2]
     refine eq_bot_iff.2 fun g hg => ?_
     obtain ⟨hgf, hgQ⟩ := mem_inf.1 hg
-    rcases eq_one_or_eq_of_mem_zpowers hff hgf with h | h
+    rcases mem_zpowers_involution hff hgf with h | h
     · exact (mem_bot).2 h
     · exact absurd (h ▸ hQK hgQ) hfK
   have hle : zpowers f ⊔ Q ≤ K ⊔ zpowers f :=
@@ -796,9 +802,9 @@ theorem isIsolatedIn_sup_zpowers {K P Q : Subgroup G} (hQ : ABGLocalTools.IsSylo
     fun y hy => mem_centralizer_singleton_iff.2 (hcomm f hfP y hy).symm
   have hTsyl' : ABGLocalTools.IsSylowOf 2 (zpowers f ⊔ Q) ((K ⊔ zpowers f) ⊓ C f) :=
     hTsyl.of_le (le_inf hTsyl.le hTC) inf_le_left
-  refine ⟨mem_sup_right (mem_zpowers f), hf2, fun h hh hcom => ?_⟩
+  refine ⟨Subgroup.mem_sup_right (mem_zpowers f), hf2, fun h hh hcom => ?_⟩
   have hyF : h * f * h⁻¹ ∈ K ⊔ zpowers f :=
-    mul_mem (mul_mem hh (mem_sup_right (mem_zpowers f))) (inv_mem hh)
+    mul_mem (mul_mem hh (Subgroup.mem_sup_right (mem_zpowers f))) (inv_mem hh)
   have hyC : h * f * h⁻¹ ∈ C f := mem_centralizer_singleton_iff.2 hcom
   have hy2 : orderOf (h * f * h⁻¹) = 2 := by
     rw [show h * f * h⁻¹ = (MulAut.conj h) f from rfl, MulEquiv.orderOf_eq]
@@ -812,7 +818,7 @@ theorem isIsolatedIn_sup_zpowers {K P Q : Subgroup G} (hQ : ABGLocalTools.IsSylo
   have hP : (c * h) * f * (c * h)⁻¹ ∈ zpowers f := by
     rw [← sup_inf_eq_left (zpowers_le.2 hfP) hPQ hcomm]
     exact mem_inf.2 ⟨hcy, hfus _ hcy⟩
-  rcases eq_one_or_eq_of_mem_zpowers hff hP with h1 | h1
+  rcases mem_zpowers_involution hff hP with h1 | h1
   · exfalso
     have : f = 1 := by
       calc f = (c * h)⁻¹ * ((c * h) * f * (c * h)⁻¹) * (c * h) := by group
@@ -848,8 +854,8 @@ variable {G : Type} [Group G] [Finite G]
 theorem conj_mul_inv_mem_O {K : Subgroup G} {f : G} (hiso : IsIsolatedIn (K ⊔ zpowers f) f)
     (hfN : f ∈ normalizer (K : Set G)) (hfK : f ∉ K) {k : G} (hk : k ∈ K) :
     k * f * k⁻¹ * f⁻¹ ∈ O K := by
-  have h1 := hiso.conj_mul_inv_mem_O (mem_sup_left hk)
-  refine G4b.le_O_of_odd (fun x hx => ?_) (le_sup_left.trans (le_normalizer_O _))
+  have h1 := hiso.conj_mul_inv_mem_O (Subgroup.mem_sup_left hk)
+  refine G4b.le_O_of_odd (fun x hx => ?_) (le_sup_left.trans (G4c.le_normalizer_O _))
     (card_O_odd _) h1
   have hxF : x ∈ K ⊔ zpowers f := G4b.O_le_self _ hx
   have hodd : Odd (orderOf x) :=
@@ -859,8 +865,8 @@ theorem conj_mul_inv_mem_O {K : Subgroup G} {f : G} (hiso : IsIsolatedIn (K ⊔ 
     rw [inf_eq_left.2 le_sup_left, card_sup_zpowers hiso.2.1 hfN hfK] at h
     have hpos : 0 < Nat.card K := Nat.card_pos
     exact Nat.eq_of_mul_eq_mul_right hpos (h.trans (mul_comm _ _))
-  have hx' := mem_of_index_eq_two_of_odd_orderOf hidx
-    (x := ⟨x, hxF⟩) (by rw [Subgroup.orderOf_mk]; exact hodd)
+  have hx' := mem_of_odd_of_index_two hidx
+    (g := ⟨x, hxF⟩) (by rw [Subgroup.orderOf_mk]; exact hodd)
   exact mem_subgroupOf.1 hx'
 
 end ZStar

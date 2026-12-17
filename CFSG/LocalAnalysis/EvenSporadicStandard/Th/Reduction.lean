@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Fusion
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Fusion
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Transfer
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,25 +14,6 @@ namespace CFSG.EvenSporadicStandard.ThStd
 open Subgroup CFSG.Open
 
 variable {G : Type} [Group G] [Finite G] {L R : Subgroup G} {t : G}
-
-omit [Finite G] in
-theorem isPGroup_sup_of_commute {A B : Subgroup G} (hA : IsPGroup 2 A) (hB : IsPGroup 2 B)
-    (hAB : B ≤ centralizer (A : Set G)) : IsPGroup 2 ↥(A ⊔ B) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [IsPGroup.iff_orderOf]
-  rintro ⟨x, hx⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hAB hx
-  obtain ⟨i, hi⟩ := IsPGroup.iff_orderOf.1 hA ⟨a, ha⟩
-  obtain ⟨j, hj⟩ := IsPGroup.iff_orderOf.1 hB ⟨b, hb⟩
-  have hi' : orderOf a = 2 ^ i := by rw [← hi, Subgroup.orderOf_mk]
-  have hj' : orderOf b = 2 ^ j := by rw [← hj, Subgroup.orderOf_mk]
-  have hc : Commute a b := (mem_centralizer_iff.1 (hAB hb) a ha)
-  have hdvd : orderOf (a * b) ∣ 2 ^ (max i j) := by
-    refine hc.orderOf_mul_dvd_lcm.trans ?_
-    rw [hi', hj']
-    exact Nat.lcm_dvd (pow_dvd_pow 2 (le_max_left _ _)) (pow_dvd_pow 2 (le_max_right _ _))
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  exact ⟨k, by rw [Subgroup.orderOf_mk]; exact hk⟩
 
 variable {SL : Subgroup G}
 
@@ -51,8 +35,8 @@ theorem ThCyc.sup_max (H : ThCyc G L R t) (hS : IsThSylow L SL) {X : Subgroup G}
   intro x hx
   have hxC := hXt hx
   rw [H.centralizer_eq] at hxC
-  obtain ⟨l, hl, r, hr, rfl⟩ := exists_mul_of_mem_sup H.le_centralizer hxC
-  have hrX : r ∈ X := hle (mem_sup_right hr)
+  obtain ⟨l, hl, r, hr, rfl⟩ := CFSG.exists_mul_of_mem_sup_of_le_centralizer H.le_centralizer hxC
+  have hrX : r ∈ X := hle (Subgroup.mem_sup_right hr)
   have hlX : l ∈ X := by
     have := X.mul_mem hx (X.inv_mem hrX)
     simpa using this
@@ -63,18 +47,18 @@ theorem ThCyc.sup_max (H : ThCyc G L R t) (hS : IsThSylow L SL) {X : Subgroup G}
 
 theorem ThCyc.exists_mul_of_mem_sylow_sup (H : ThCyc G L R t) (hS : IsThSylow L SL) {s : G}
     (hs : s ∈ SL ⊔ R) : ∃ a ∈ SL, ∃ r ∈ R, s = a * r :=
-  exists_mul_of_mem_sup (H.le_centralizer_sylow hS) hs
+  CFSG.exists_mul_of_mem_sup_of_le_centralizer (H.le_centralizer_sylow hS) hs
 
 theorem ThCyc.not_sylow (H : ThCyc G L R t) (hS : IsThSylow L SL) :
     ¬ ∃ P : Sylow 2 G, (P : Subgroup G) = SL ⊔ R := by
   rintro ⟨P, hP⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := H.simple
-  have hG := not_exists_normal_index_two_of_nonabelian H.nonabelian
+  have hG := not_exists_normal_index_two H.nonabelian
   have hRSL := H.le_centralizer_sylow hS
   have hcomm : ∀ r ∈ R, ∀ a ∈ SL, r * a = a * r := fun r hr a ha =>
     (mem_centralizer_iff.1 (hRSL hr) a ha).symm
-  have htS : t ∈ SL ⊔ R := mem_sup_right H.mem
+  have htS : t ∈ SL ⊔ R := Subgroup.mem_sup_right H.mem
   have htQ : t ∉ SL := by
     intro htl
     have : t ∈ L ⊓ R := ⟨hS.le htl, H.mem⟩
@@ -95,7 +79,7 @@ theorem ThCyc.not_sylow (H : ThCyc G L R t) (hS : IsThSylow L SL) :
     exact SL.mul_mem (SL.mul_mem ha hq) (SL.inv_mem ha)
   obtain ⟨b, hb⟩ := H.cyclic.exists_generator
   have hcyc : ∃ b' ∈ SL ⊔ R, ∀ s ∈ SL ⊔ R, ∃ k : ℤ, (b' ^ k)⁻¹ * s ∈ SL := by
-    refine ⟨(b : G), mem_sup_right b.2, fun s hs => ?_⟩
+    refine ⟨(b : G), Subgroup.mem_sup_right b.2, fun s hs => ?_⟩
     obtain ⟨a, ha, r, hr, rfl⟩ := H.exists_mul_of_mem_sylow_sup hS hs
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 (hb ⟨r, hr⟩)
     refine ⟨k, ?_⟩
@@ -178,7 +162,7 @@ theorem ThCyc.sylow_of_sq (H : ThCyc G L R t) (hS : IsThSylow L SL) {ρ : G} (h�
     have := H.cyclic
     have h1 : orderOf (⟨x * t * x⁻¹, hmem⟩ : R) = 2 := by rw [Subgroup.orderOf_mk]; exact hxt2
     have h2 : orderOf (⟨t, H.mem⟩ : R) = 2 := by rw [Subgroup.orderOf_mk]; exact H.order_two
-    exact congrArg Subtype.val (eq_of_orderOf_eq_two_of_isCyclic h1 h2)
+    exact congrArg Subtype.val (eq_of_orderOf_two_of_isCyclic h1 h2)
   have hxC : x ∈ centralizer ({t} : Set G) := by
     rw [mem_centralizer_singleton_iff]
     calc x * t = (x * t * x⁻¹) * x := by group
@@ -205,7 +189,7 @@ theorem exists_sq_eq_or_eq_zpowers {R : Subgroup G} (hR : IsPGroup 2 R) (hc : Is
       rw [this, orderOf_one] at ht'
       omega
     · have hg2 : orderOf g = 2 := by rw [hm, pow_one]
-      have heq : (⟨t, ht⟩ : R) = g := eq_of_orderOf_eq_two_of_isCyclic ht' hg2
+      have heq : (⟨t, ht⟩ : R) = g := eq_of_orderOf_two_of_isCyclic ht' hg2
       refine le_antisymm (fun x hx => ?_) (zpowers_le.2 ht)
       obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 (hg ⟨x, hx⟩)
       rw [← heq] at hk
@@ -217,7 +201,7 @@ theorem exists_sq_eq_or_eq_zpowers {R : Subgroup G} (hR : IsPGroup 2 R) (hc : Is
       rw [orderOf_pow_of_dvd (by positivity) hdvd, hm]
       rw [show n + 2 = (n + 1) + 1 by ring, pow_succ]
       exact Nat.mul_div_cancel_left 2 (by positivity)
-    have heq : (⟨t, ht⟩ : R) = g ^ 2 ^ (n + 1) := eq_of_orderOf_eq_two_of_isCyclic ht' hord
+    have heq : (⟨t, ht⟩ : R) = g ^ 2 ^ (n + 1) := eq_of_orderOf_two_of_isCyclic ht' hord
     refine ⟨((g ^ 2 ^ n : R) : G), (g ^ 2 ^ n : R).2, ?_⟩
     have : (g ^ 2 ^ n) ^ 2 = (g ^ 2 ^ (n + 1) : R) := by
       rw [← pow_mul, pow_succ, mul_comm]

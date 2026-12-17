@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRk2SwapMin
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRk2SwapBlk
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRk2ExclMain
 public import CFSG.Quasithin.EmptyFaithful.S151S4E
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -34,12 +35,12 @@ theorem rankTwoNoSwap_of (h118 : TheoremC118) (h126 : TheoremC126) (h1416 : Stag
   have hperfQ := perfect_sup_pCore_of_quasi hc.hL.quasi
   have hQ : pCoreOf 2 L ≤ S ⊓ L := pCoreOf_two_le_of_sylowIn hSL.1 hSL.2.1 hSL.2.2
   have hSSL : ∀ t ∈ S, t ∈ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) := fun t ht =>
-    zb_mem_normalizer_inf (Subgroup.le_normalizer ht) (hSN ht)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer ht) (hSN ht)
   have hfix : ∀ j, S ≤ Subgroup.normalizer (parUp L ρ (Pk j) : Set G) := by
     by_contra hnot
     push Not at hnot
     obtain ⟨j₀, hj₀⟩ := hnot
-    obtain ⟨t, ht, htn⟩ := IsConcreteLE.not_le_iff_exists.1 hj₀
+    obtain ⟨t, ht, htn⟩ := not_le_iff_exists_mem_notMem.1 hj₀
     have hfin : ∀ k : Fin 2, k = 0 ∨ k = 1 := by decide
     have hsw : B6.conjSub t (parUp L ρ (Pk 0)) = parUp L ρ (Pk 1) := by
       rcases swap_or_fix hdata hperfQ hQ (hSN ht) (hSSL t ht) with ⟨h0, h1⟩ | ⟨h0, -⟩

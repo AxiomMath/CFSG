@@ -1,9 +1,12 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneModuleDataCheck
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import Mathlib.LinearAlgebra.Matrix.Notation
 import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixFusionOrbits
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+public import Certificates.Certificate3362
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -112,7 +115,7 @@ theorem enc_extB : enc extB = bN := by decide
 theorem ext_spec {x y : ℕ} (hx : x < 512) (hy : y < 512)
     (hA : extRelA x = true) (hB : extRelB y = true) (hAB : extRelAB x y = true) :
     ∃ m < 512, extCob x y m = true := by
-  have h := ext_check
+  have h := Certificates.certificate3362
   unfold extCheck at h
   rw [List.all_eq_true] at h
   have h1 := h x (List.mem_range.2 hx)
@@ -188,7 +191,7 @@ theorem eq_top_of_mem {H : Subgroup (GL (Fin 3) (ZMod 2))} (ha : gA ∈ H) (hb :
   have h4 : 4 ∣ Nat.card H := by
     have := Subgroup.orderOf_dvd_natCard H (mul_mem (mul_mem (mul_mem (mul_mem ha hb) hb) ha) hb)
     rwa [orderOf_gC] at this
-  have hcard := BinarySymplecticSix.FusionOrbits.card_GL_three_two
+  have hcard := card_gl32
   have h168 : Nat.card H ∣ 168 := hcard ▸ Subgroup.card_subgroup_dvd_card H
   have hle := Nat.le_of_dvd (by norm_num) h168
   have hpos : 0 < Nat.card H := Nat.card_pos
@@ -200,17 +203,13 @@ theorem eq_top_of_mem {H : Subgroup (GL (Fin 3) (ZMod 2))} (ha : gA ∈ H) (hb :
       rw [hH, hcard] at this
       omega
     have := Subgroup.normal_of_index_eq_two hidx
-    have := BinarySymplecticSix.FusionOrbits.isSimpleGroup_GL_three_two
+    have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal H with h | h
     · rw [h, Subgroup.card_bot] at hH
       omega
     · rw [h, Subgroup.card_top, hcard] at hH
       omega
   · exact (Subgroup.card_eq_iff_eq_top H).1 (by rw [hH, hcard])
-
-theorem m3_add_self (X : M₃) : X + X = 0 := by
-  ext i j
-  exact CharTwo.add_self_eq_zero (X i j)
 
 theorem m3_eq_of_zero_eq_add {X Y : M₃} (h : 0 = X + Y) : X = Y := by
   calc X = X + (Y + Y) := by rw [m3_add_self, add_zero]

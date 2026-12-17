@@ -96,7 +96,7 @@ theorem inf_zOf_le_iSup_projIn
   have hxPl : x ∈ P ⊔ sSup (Ind (thetaOf θ (E ⊔ F)) \ {P}) := by
     rw [hdp.sup_eq]
     exact hxH
-  obtain ⟨j, hj, l, hl, hjl⟩ := (mem_sup_iff_of_commute hdp.commute).mp hxPl
+  obtain ⟨j, hj, l, hl, hjl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hdp.commute).mp hxPl
   have hcoord : ((hΩ.isDirectProduct.coord hP ⟨x, hxH⟩ : P) : G) = j := by
     subst hjl
     exact hΩ.isDirectProduct.coord_mul hP hj hl

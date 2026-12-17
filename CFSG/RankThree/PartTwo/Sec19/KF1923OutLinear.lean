@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec14.Ronan148KT1RowEight
 import CFSG.Quasithin.Background.L34OutFacts
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThirteenAltTenOuter
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenElevenOneSLThreeOdd
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.RankThree.PartTwo.Sec4.Item47Bridges
 
 public section
 
@@ -18,36 +20,13 @@ open CFSG.LocalAnalysis.ComponentInitial
 
 theorem odd_commutator_projSL_three (F : Type) [Field F] [Finite F] :
     Odd (Nat.card (commutator (Outer (projSL 3 F)))) :=
-  CFSG.GH74.Generic.S45.odd_card_commutator_outer_of_equiv
+  GH74.GLS.IVK.Proofs2.ivk93w_odd_commutator_outer_of_equiv
     (CFSG.RankThree.PartTwo.Sec4.projSLEquivProjectiveSL 3 F)
     CFSG.GH74.GLS.IVK.Proofs2.ivk93w_odd_commutator_outer_three
 
 theorem outTwoAbelian_projSL_three (F : Type) [Field F] [Finite F] :
     OutTwoAbelian (projSL 3 F) :=
   outTwoAbelian_of_odd_commutator (odd_commutator_projSL_three F)
-
-theorem gcd_three_two_pow_sub_one {n : ℕ} (hn : Odd n) : Nat.gcd 3 (2 ^ n - 1) = 1 := by
-  obtain ⟨j, rfl⟩ := hn
-  have h4 : 4 ^ j % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have h2 : 2 ^ (2 * j + 1) = 2 * 4 ^ j := by
-    rw [show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_mul, pow_succ]
-    ring
-  have hnd : ¬ 3 ∣ 2 ^ (2 * j + 1) - 1 := by
-    rw [h2]
-    omega
-  exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hnd
-
-theorem card_outer_projSL_three_odd {n : ℕ} (hn : Odd n) :
-    Nat.card (Outer (projSL 3 (GaloisField 2 n))) ∣ 2 * n := by
-  have hcard : Nat.card (GaloisField 2 n) = 2 ^ n := GaloisField.card 2 n hn.pos.ne'
-  have h := UnitaryHigher.higher_linear_outer_order_divides_field_gcd_bound
-    (k := GaloisField 2 n) (p := 2) (f := n) (n := 3) Nat.prime_two hn.pos (le_refl 3) hcard
-  rw [gcd_three_two_pow_sub_one hn, mul_one] at h
-  rw [natCard_outer_of_mulEquiv
-    (CFSG.RankThree.PartTwo.Sec4.projSLEquivProjectiveSL 3 (GaloisField 2 n))]
-  exact h
 
 theorem outTwoExpTwo_projSL_three_odd {n : ℕ} (hn : Odd n) :
     OutTwoExpTwo (projSL 3 (GaloisField 2 n)) :=

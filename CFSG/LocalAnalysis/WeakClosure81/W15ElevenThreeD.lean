@@ -48,7 +48,7 @@ theorem R_le_normalizer_zOmega15
   · have hfam := hS4 M V₀ V U S H Q₀ p c hb
     have hRV : R ≤ normalizer (V : Set G) := by
       rw [c.cex.hyp.h6.normalizer_eq]
-      exact hR.le.trans (cTilde_le_M M V₀ V)
+      exact hR.le.trans (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V)
     have hRD : R ≤ normalizer ((tSub15 M V₀ V U S ⊓ centralizer (V : Set G) : Subgroup G) :
         Set G) :=
       (le_inf hRT (le_normalizer_centralizer_of_le_normalizer hRV)).trans

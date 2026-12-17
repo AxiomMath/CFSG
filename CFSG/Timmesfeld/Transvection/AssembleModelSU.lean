@@ -243,15 +243,15 @@ theorem hc_su (htr : ∀ a, σ a = a → ∃ c, c + σ c = a) {Δ : Set (Subgrou
   obtain ⟨k, l, hl, hk, hfix⟩ :=
     exists_suMat_mulVec_eq_smul_of_perp hσ htr hζ hζ' hwU hw'U hw0 hw'0 hww hw'w'
   refine ⟨Φ k, ⟨k, rfl⟩, fun i hi => ⟨?_, ?_⟩, ?_⟩
-  · rw [conjSub_map]
+  · rw [CaseH.conjSub_map]
     have h := (hTP i).conjSub k
     rw [(hfix i hi).1] at h
     rw [h.eq (hTP i)]
-  · rw [conjSub_map]
+  · rw [CaseH.conjSub_map]
     have h := (hTQ i).conjSub k
     rw [(hfix i hi).2] at h
     rw [h.eq (hTQ i)]
-  · rw [conjSub_map]
+  · rw [CaseH.conjSub_map]
     have h := (hX₀.conjSub g).conjSub k
     rw [hk] at h
     rw [(IsUTransGroup.of_smul hσ hl h).eq (hX₀.conjSub g')]
@@ -275,7 +275,7 @@ theorem modelLineSU_ne (c : F) :
       (Φ (suElt σ hσ (Sum.inl ⟨j, by omega⟩) (Sum.inr ⟨j + 1, hj⟩) c)) ≠
         (TP ⟨j, by omega⟩).map Φ := by
   intro h
-  rw [conjSub_map] at h
+  rw [CaseH.conjSub_map] at h
   have hb : lowIdx (n := m) (⟨j + 1, hj⟩ : Fin (m / 2)) ≠ Fin.rev (lowIdx ⟨j + 1, hj⟩) :=
     lowIdx_ne_rev _ _
   have hyy : uForm σ (Pi.single (Fin.rev (lowIdx (⟨j + 1, hj⟩ : Fin (m / 2)))) 1 : Fin m → F)
@@ -311,7 +311,7 @@ theorem modelLineSU_injective :
     Function.Injective fun c : F => conjSub ((TP ⟨j + 1, hj⟩).map Φ)
       (Φ (suElt σ hσ (Sum.inl ⟨j, by omega⟩) (Sum.inr ⟨j + 1, hj⟩) c)) := by
   intro c c' h
-  simp only [conjSub_map] at h
+  simp only [CaseH.conjSub_map] at h
   by_contra hcc
   set a : Fin m := lowIdx (⟨j, by omega⟩ : Fin (m / 2)) with ha
   set b : Fin m := lowIdx (⟨j + 1, hj⟩ : Fin (m / 2)) with hb
@@ -368,7 +368,7 @@ theorem modelLineSU_eq :
     · right
       refine ⟨α / β, ?_⟩
       simp only
-      rw [conjSub_map]
+      rw [CaseH.conjSub_map]
       have hv : α • Pi.single (lowIdx (⟨j, by omega⟩ : Fin (m / 2))) (1 : F) +
           β • Pi.single (lowIdx (⟨j + 1, hj⟩ : Fin (m / 2))) 1 =
             β • (Pi.single (lowIdx (⟨j + 1, hj⟩ : Fin (m / 2))) 1 +
@@ -388,7 +388,7 @@ theorem modelLineSU_eq :
       refine ⟨_, _, hv0, ⟨c, 1, by rw [one_smul, add_comm]⟩,
         isUTransGroup_conjSub_suElt hσ hTP hj c, ?_⟩
       simp only
-      rw [conjSub_map]
+      rw [CaseH.conjSub_map]
 
 omit hTQ in
 theorem modelLineSU_ncard [Finite F] : (modelLineSU Φ j hj).ncard = Nat.card F + 1 := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicYCriterion
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicPWitness
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 
 public section
 
@@ -71,7 +73,7 @@ theorem exc_of_yCensus17 (h32 : AS76b.Lemma32) (h33 : AS76b.Lemma33Three) {G : T
   · exact hExc
   exfalso
   have hR := h32 G A hA
-  have hK := tightlyEmbedded_centralizer_of_standard hA.standard
+  have hK := standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard
   set A' := rightConjugate A g
   have hCA' : centralizer (A' : Set G) = rightConjugate (centralizer (A : Set G)) g :=
     centralizer_rightConjugate A g
@@ -92,7 +94,7 @@ theorem exc_of_yCensus17 (h32 : AS76b.Lemma32) (h33 : AS76b.Lemma33Three) {G : T
     intro t ht ht1 c _ hct
     have ht2 : t ^ 2 = 1 := hK2 t (hTC ht) (hT2.isPGroup.to_le (zpowers_le.mpr ht))
     have hcK := mem_normalizer_of_commute_of_tightlyEmbedded
-      (tightlyEmbedded_rightConjugate' hK g) (hT2.le ht) ht1 ht2 hct
+      (StandardSubgroupAPI.tightlyEmbedded_rightConjugate hK g) (hT2.le ht) ht1 ht2 hct
     rw [mem_normalizer_rightConjugate_iff, hA.standard.2.2.2.1] at hcK
     exact mem_normalizer_rightConjugate_iff.mpr hcK
   let eA : ↥A' ≃* ↥A := rightConjugateEquiv' A g

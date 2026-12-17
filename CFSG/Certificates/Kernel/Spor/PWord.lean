@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.Spor.TabWords
 public import CFSG.Certificates.Kernel.Spor.CBfsKSound
 public import Certificates.Data.CFSGNative.ONSchreier.Tools
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.ONSchreier.Compact
 
 public section
 
@@ -10,26 +12,13 @@ namespace CFSG.KS.PW
 
 open CFSG.ONSchreier.Native CFSG.KS.TW
 
-theorem ofFn_get' {n x : Nat} {f : Nat → Nat} (hx : x < n) :
-    (Array.ofFn (n := n) fun i => f i.val)[x]! = f x := by
-  rw [getElem!_pos _ x (by simpa using hx), Array.getElem_ofFn]
-
-theorem pcomp_get' {n : Nat} {t u : Array Nat} {i : Nat} (hi : i < n) :
-    (pcomp n t u)[i]! = t[u[i]!]! := by
-  unfold pcomp
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
-theorem pid_get' {n i : Nat} (hi : i < n) : (pid n)[i]! = i := by
-  unfold pid
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
 theorem arr_ext {n : Nat} {g : Array Nat} {F : Nat → Nat} (hs : g.size = n)
     (h : ∀ x < n, g[x]! = F x) : g = Array.ofFn (n := n) fun i => F i.val := by
   apply Array.ext
   · rw [hs, Array.size_ofFn]
   · intro i h1 h2
     have hi : i < n := by simpa using h2
-    rw [← getElem!_pos _ i h1, ← getElem!_pos _ i h2, h i hi, ofFn_get' (f := F) hi]
+    rw [← getElem!_pos _ i h1, ← getElem!_pos _ i h2, h i hi, ofFnGet (f := F) hi]
 
 theorem pword_size {n : Nat} {S Si : Array (Array Nat)} :
     ∀ w : List Int, (pword n S Si w).size = n
@@ -71,12 +60,7 @@ theorem pword_eq {n m : Nat} {S Si : Array (Array Nat)} {G GI : Nat → Nat → 
   · intro i h1 h2
     have hi : i < n := by simpa using h2
     rw [← getElem!_pos _ i h1, ← getElem!_pos _ i h2, (pword_get h w hw i hi).1,
-      ofFn_get' (f := fun x => w.foldr (GZ G GI) x) hi]
-
-theorem pwords_eq (n : Nat) (S Si : Array (Array Nat)) (ws : Array (List Int)) :
-    pwords n S Si ws = ws.map (pword n S Si) := by
-  unfold pwords
-  simp
+      ofFnGet (f := fun x => w.foldr (GZ G GI) x) hi]
 
 theorem pwords_get {n : Nat} {S Si : Array (Array Nat)} {ws : Array (List Int)} {j : Nat}
     (hj : j < ws.size) : (pwords n S Si ws)[j]! = pword n S Si ws[j]! := by
@@ -107,7 +91,7 @@ theorem extendStrong_get {n m s : Nat} {orig : Array (Array Nat)} {W : Array (Li
     have hL : LettersOK n (m + k) S Si F FI := by
       intro j hj' x hx
       obtain ⟨e1, e2⟩ := hj j hj'
-      refine ⟨by rw [e1, ofFn_get' hx], e2 x hx, (hinv j (by omega) x hx).1,
+      refine ⟨by rw [e1, ofFnGet hx], e2 x hx, (hinv j (by omega) x hx).1,
         (hinv j (by omega) x hx).2.1⟩
     obtain ⟨hw, hf⟩ := hW (m + k) (by omega) hk
     have ep : pword n S Si W[m + k]! = Array.ofFn (n := n) fun i => F (m + k) i.val := by
@@ -227,3 +211,29 @@ theorem blockPos_spec {n : Nat} {B : Array (Array Nat)} (h2 : ∀ i < B.size, B[
 end CFSG.KS.PW
 
 end
+
+namespace CertificateChecks.KernelSpor.ON
+open CFSG.KS
+open CFSG.ONSchreier
+open CFSG.ONSchreier.Native
+set_option maxRecDepth 400000
+
+public theorem peq_of {n : Nat} {t u : Array Nat} (h : ∀ i < n, t[i]! = u[i]!) : peq n t u = true := by
+  unfold peq
+  refine CH.allBelowN_iff'.2 fun i hi => ?_
+  rw [h i hi, beq_self_eq_true]
+
+end CertificateChecks.KernelSpor.ON
+
+namespace CertificateChecks.KernelSpor.ON2127
+open CFSG.ONSchreier.Native hiding posArr
+open CFSG.ONSchreier
+set_option maxRecDepth 400000
+
+public theorem allBelowN_of {n : Nat} {p : Nat → Bool} (h : ∀ i < n, p i = true) : allBelowN n p = true := by
+  unfold allBelowN
+  rw [Nat.all_eq_finRange_all, List.all_eq_true]
+  rintro ⟨i, hi⟩ -
+  exact h i hi
+
+end CertificateChecks.KernelSpor.ON2127

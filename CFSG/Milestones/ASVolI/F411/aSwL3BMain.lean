@@ -5,6 +5,8 @@ public import CFSG.Milestones.ASVolI.F411.aSwL3BTri
 public import CFSG.Milestones.ASVolI.F411.aSwL3BField
 public import CFSG.Milestones.ASVolI.F411.L3Rad
 public import CFSG.Milestones.ASVolI.F411.aSwL3BModel
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -21,15 +23,6 @@ theorem burnsideF411a_map_pCore_of_range {E : Type} [Group E] {M M' : Subgroup E
   have h2 : M'.subtype.comp φ.toMonoidHom = χ := MonoidHom.ext fun _ => rfl
   unfold pCoreOf
   rw [← h1, Subgroup.map_map, h2]
-
-theorem burnsideF411a_pCoreOf_map' {G E : Type} [Group G] [Group E] {f : G →* E}
-    (hf : Function.Injective f) (p : ℕ) (X : Subgroup G) :
-    pCoreOf p (X.map f) = (pCoreOf p X).map f := by
-  let e : ↥X ≃* ↥(X.map f) := X.equivMapOfInjective f hf
-  have h1 := CFSG.LieType.BorelTits.map_pCore_mulEquiv p e
-  unfold pCoreOf
-  rw [← h1, Subgroup.map_map, Subgroup.map_map]
-  congr 1
 
 section Radicals
 
@@ -144,7 +137,7 @@ theorem burnsideF411a_L3_one_norm {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂
     rfl
   have hQ1 : ∀ y, y ∈ pCoreOf p (Gp ⊓ M₁) ↔ ∃ a b, y = uE a b 0 := by
     intro y
-    rw [hP1, burnsideF411a_pCoreOf_map' hι, burnsideF411_l3_pCoreOf_point (K := K) p,
+    rw [hP1, H13.U4Par.pCoreOf_map_of_inj hι, burnsideF411_l3_pCoreOf_point (K := K) p,
       Subgroup.map_map]
     constructor
     · rintro ⟨g, hg, rfl⟩
@@ -154,7 +147,7 @@ theorem burnsideF411a_L3_one_norm {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂
       exact ⟨burnsideF411a_u a b 0, burnsideF411a_mem_l3R1.2 ⟨a, b, rfl⟩, rfl⟩
   have hQ2 : ∀ y, y ∈ pCoreOf p (Gp ⊓ M₂) ↔ ∃ b c, y = uE 0 b c := by
     intro y
-    rw [hP2, burnsideF411a_pCoreOf_map' hι, burnsideF411_l3_pCoreOf_line (K := K) p,
+    rw [hP2, H13.U4Par.pCoreOf_map_of_inj hι, burnsideF411_l3_pCoreOf_line (K := K) p,
       Subgroup.map_map]
     constructor
     · rintro ⟨g, hg, rfl⟩
@@ -408,7 +401,7 @@ theorem burnsideF411a_L3_one_norm {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂
   have hconj : ∀ y : ↥Gp, (MulAut.conjNormal (y : E) : MulAut ↥Gp) = MulAut.conj y := fun y =>
     MulAut.conjNormal_val
   rw [map_mul, map_mul, map_mul, hconj, hconj, hconj ⟨n, hn⟩]
-  have hζn := burnsideF411a_mul_conj_mul_inv (MulAut.congr e ζ₀) ⟨n, hn⟩
+  have hζn := Fischer.mul_conj_mul_inv (MulAut.congr e ζ₀) ⟨n, hn⟩
   have hζh : MulAut.congr e ζ₀ * MulAut.conjNormal h * (MulAut.congr e ζ₀)⁻¹ =
       MulAut.conj (e g) * MulAut.conjNormal (χ₁ hM) := by
     have h1 := congrArg (MulAut.congr e) hζβ

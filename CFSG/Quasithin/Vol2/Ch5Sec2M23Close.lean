@@ -49,7 +49,7 @@ theorem nonempty_mulEquiv_m23_of_closeData
   set y : G ⧸ Gx := ((t : G) : G ⧸ Gx)
   have hU := cosetSystem_isUniquenessSystem htI htGx htt hgen hGx hI
   have hUb := m23_isUniquenessSystem habcd
-  have hstab : stabilizer G x = Gx := stabilizer_mk_one Gx
+  have hstab : stabilizer G x = Gx := MulAction.stabilizer_quotient Gx
   have mem : ∀ {g : G}, g ∈ stabilizer G x → g ∈ Gx := fun hg => by rwa [hstab] at hg
   have htx : t • x = y := by
     simp only [x, y, MulAction.Quotient.smul_mk, smul_eq_mul, mul_one]

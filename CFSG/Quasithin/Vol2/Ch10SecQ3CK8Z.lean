@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.T1515dC
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CK7D
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CK8A
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CK8D
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,7 +46,7 @@ theorem factA7FFFix_of (h51 : AsB51) : FactA7FFFix := by
       rw [Subgroup.mem_centralizer_iff]
       intro j hj
       exact (Subgroup.mem_centralizer_iff.mp (hle hj) z (le_conjClosure Z Y hz)).symm
-    rw [hb, Subgroup.coe_bot, Subgroup.centralizer_singleton_one]
+    rw [hb, Subgroup.coe_bot, centralizer_one_eq_top]
     exact le_top
   have hA7 : IsAlt 7 (↥J ⧸ CFSG.pCore 2 ↥J) ∨
       IsHat (↥J ⧸ CFSG.pCore 2 ↥J) ↥(alternatingGroup (Fin 7)) := by
@@ -92,9 +93,9 @@ theorem factA7FFFix_of (h51 : AsB51) : FactA7FFFix := by
       exact Subgroup.commutator_mono (le_conjClosure Z Y) le_rfl x.2.1
     · rw [mem_fixV]
       intro σ hσ
-      obtain ⟨g, hgB, rfl⟩ := Setup.mem_autOn_iff.1 hσ
+      obtain ⟨g, hgB, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hσ
       apply Subtype.ext
-      rw [InternalSec.coe_conjAct_apply]
+      rw [H13.Ch4.G2Ru.conjAct_apply_coe]
       have hgx : (g : G) * x = x * g := Subgroup.mem_centralizer_iff.mp x.2.2 g hgB.1
       rw [hgx, mul_inv_cancel_right]
   let ι : ↥(⁅Z, J⁆ ⊓ Subgroup.centralizer (baum T : Set G)) →

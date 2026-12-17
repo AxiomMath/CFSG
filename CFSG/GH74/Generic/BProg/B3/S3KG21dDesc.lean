@@ -3,6 +3,7 @@ module
 public import CFSG.LinearAlgebra.LinearGroups.Generation
 public import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -53,14 +54,6 @@ theorem transvection_pow_ringChar {i j : Fin 2} (hij : i ≠ j) (c : F) :
         one_mul]
   rw [hn, ringChar.Nat.cast_ringChar, zero_mul, h0]
 
-theorem mul_self_eq_one_of_mem_center {z : Matrix.SpecialLinearGroup (Fin 2) F}
-    (hz : z ∈ center (Matrix.SpecialLinearGroup (Fin 2) F)) : z * z = 1 := by
-  obtain ⟨r, hr, hrz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hz
-  apply Subtype.ext
-  rw [Fintype.card_fin] at hr
-  rw [Matrix.SpecialLinearGroup.coe_mul, ← hrz, Matrix.SpecialLinearGroup.coe_one, scalar_apply,
-    diagonal_mul_diagonal, ← sq, hr, diagonal_one]
-
 theorem fix_transvection_of_descend_eq_one [Finite F] (hF : ringChar F ≠ 2)
     {v : MulAut (Matrix.SpecialLinearGroup (Fin 2) F)} (hv : descend v = 1) {i j : Fin 2}
     (hij : i ≠ j) (c : F) :
@@ -73,7 +66,7 @@ theorem fix_transvection_of_descend_eq_one [Finite F] (hF : ringChar F ≠ 2)
     simp only [descend_mk, MulAut.one_apply] at h
     exact QuotientGroup.eq.mp h.symm
   set z := t⁻¹ * v t with hzdef
-  have hz2 : z * z = 1 := mul_self_eq_one_of_mem_center hzc
+  have hz2 : z * z = 1 := center_mul_self hzc
   have hvt : v t = t * z := by rw [hzdef, mul_inv_cancel_left]
   have hcomm : Commute t z := Subgroup.mem_center_iff.mp hzc t
   have hp := CharP.prime_ringChar F

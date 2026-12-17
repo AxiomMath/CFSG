@@ -23,7 +23,7 @@ theorem s16ae_exists_index_two_ge {W : Type*} [CommGroup W] [Finite W]
     ∃ B : Subgroup (MulAut W), H ≤ B ∧ B ≤ A ∧ E3.mQuot A B = 1 := by
   classical
   have : Finite (MulAut W) := MulEquiv.finite_left
-  have hp : IsPGroup 2 ↥A := E3.isPGroup_of_isElemAbelian2 hA
+  have hp : IsPGroup 2 ↥A := IsElemAbelian2.isPGroup hA
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Group.IsNilpotent ↥A := hp.isNilpotent
   have hlt : H.subgroupOf A < ⊤ := by

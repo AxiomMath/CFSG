@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec17.Item17Res7ProofL3Mat
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -63,11 +64,6 @@ theorem ringEquiv_eq_one_or_frob (hp : p.Prime) (hK : Nat.card K = p ^ 2) (σ : 
 
 variable {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
 
-theorem coe_diagTau_inv :
-    (((diagTau hτ)⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
-      !![τ ^ 2, 0, 0; 0, τ, 0; 0, 0, 1] :=
-  rfl
-
 theorem exists_scalar_of_unitaryProj_eq {h : UnitaryFieldData p f K}
     {x y : unitarySU p f K 3} (hxy : (x : unitaryPSU h 3) = (y : unitaryPSU h 3)) :
     ∃ u : Kˣ, (x : GL (Fin 3) K) = GeneralLinearGroup.scalar (Fin 3) u * (y : GL (Fin 3) K) := by
@@ -77,7 +73,7 @@ theorem exists_scalar_of_unitaryProj_eq {h : UnitaryFieldData p f K}
   refine ⟨c⁻¹, ?_⟩
   have hy : (y : GL (Fin 3) K) = (x : GL (Fin 3) K) * GeneralLinearGroup.scalar (Fin 3) c := by
     rw [← hc, mul_inv_cancel_left]
-  rw [hy, map_inv, scalar_mul_comm, inv_mul_cancel_left]
+  rw [hy, map_inv, glScalar_comm, inv_mul_cancel_left]
 
 include hτ1 in
 theorem autCent_unitaryPSU (h : UnitaryFieldData p 1 K) (hp3 : 3 < p) (hq : p % 3 = 2)

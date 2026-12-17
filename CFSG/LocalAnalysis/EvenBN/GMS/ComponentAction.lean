@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.GMS.GoldschmidtTypeInvolution
 public import CFSG.LocalAnalysis.ComponentClassification.CommutingComponentFamily
 public import CFSG.LocalAnalysis.EvenBN.GMS.LocalSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,24 +17,11 @@ section Projection
 
 variable {G : Type*} [Group G]
 
-theorem le_normalizer_centralizer (K : Subgroup G) :
-    K ≤ normalizer (centralizer (K : Set G) : Set G) :=
-  (le_centralizer_iff.mp le_rfl).trans (Subgroup.centralizer_le_normalizer _)
-
-theorem conj_mem_centralizer {K : Subgroup G} {x c : G} (hx : x ∈ normalizer (K : Set G))
-    (hc : c ∈ centralizer (K : Set G)) : x * c * x⁻¹ ∈ centralizer (K : Set G) := by
-  refine mem_centralizer_iff.mpr fun k hk => ?_
-  have hk' : x⁻¹ * k * x⁻¹⁻¹ ∈ K := (mem_normalizer_iff.mp (inv_mem hx) k).mp hk
-  have h1 : (x⁻¹ * k * x⁻¹⁻¹) * c = c * (x⁻¹ * k * x⁻¹⁻¹) := (mem_centralizer_iff.mp hc) _ hk'
-  calc k * (x * c * x⁻¹) = x * ((x⁻¹ * k * x⁻¹⁻¹) * c) * x⁻¹ := by group
-    _ = x * (c * (x⁻¹ * k * x⁻¹⁻¹)) * x⁻¹ := by rw [h1]
-    _ = x * c * x⁻¹ * k := by group
-
 theorem exists_inv_mul_mem_centralizer {K : Subgroup G} {x : G}
     (hx : x ∈ K ⊔ centralizer (K : Set G)) :
     ∃ k ∈ K, k⁻¹ * x ∈ centralizer (K : Set G) := by
   have hx' : x ∈ ((K ⊔ centralizer (K : Set G) : Subgroup G) : Set G) := hx
-  rw [coe_mul_of_left_le_normalizer_right K _ (le_normalizer_centralizer K)] at hx'
+  rw [coe_mul_of_left_le_normalizer_right K _ (le_normalizer_centralizer_self K)] at hx'
   obtain ⟨k, hk, c, hc, rfl⟩ := hx'
   exact ⟨k, hk, by rwa [inv_mul_cancel_left]⟩
 
@@ -96,27 +85,10 @@ theorem factorProj_eq_one_iff (x : M) :
 
 end Projection
 
-theorem card_map_of_injOn {G N : Type*} [Group G] [Group N] (f : G →* N) (K : Subgroup G)
-    (hf : ∀ a ∈ K, ∀ b ∈ K, f a = f b → a = b) : Nat.card (K.map f) = Nat.card K := by
-  refine (Nat.card_congr (Equiv.ofBijective (fun x : K => (⟨f x, mem_map_of_mem f x.2⟩ :
-    K.map f)) ⟨fun x y hxy => Subtype.ext (hf x x.2 y y.2 (congrArg Subtype.val hxy)), ?_⟩)).symm
-  rintro ⟨_, x, hx, rfl⟩
-  exact ⟨⟨x, hx⟩, rfl⟩
-
-theorem isComponentOf_conj {G : Type*} [Group G] {K : Subgroup G} (hK : IsComponentOf K ⊤)
-    (g : G) :
-    IsComponentOf (K.map (MulAut.conj g).toMonoidHom) ⊤ :=
-  (LocalComponents.equiv_iff (MulAut.conj g) K).mpr hK
-
 theorem layer_eq_sSup (H : Type*) [Group H] :
     CFSG.layer H = sSup {K : Subgroup H | IsComponentOf K ⊤} := by
   rw [CFSG.layer_eq_componentClassification]
   rfl
-
-theorem le_layer_of_isComponentOf {G : Type*} [Group G] {K : Subgroup G}
-    (hK : IsComponentOf K ⊤) : K ≤ CFSG.layer G := by
-  rw [layer_eq_sSup]
-  exact le_sSup hK
 
 namespace LocalSetting
 
@@ -236,14 +208,14 @@ theorem diag_facts {K : Subgroup H} (hK : IsComponentOf K ⊤)
     y * (t⁻¹ * y * t) ∈ CFSG.layer H ∧ y * (t⁻¹ * y * t) ∈ centralizer ({t} : Set H) ∧
       t⁻¹ * y * t ∈ K.map (MulAut.conj t⁻¹).toMonoidHom ∧
       t⁻¹ * y * t ∈ centralizer (K : Set H) := by
-  have hKt := isComponentOf_conj hK t⁻¹
+  have hKt := AGLEmbedding.isComponentOf_top_map_conj hK t⁻¹
   have hyt : t⁻¹ * y * t ∈ K.map (MulAut.conj t⁻¹).toMonoidHom :=
     ⟨y, hy, by simp⟩
   have hKtC : K.map (MulAut.conj t⁻¹).toMonoidHom ≤ centralizer (K : Set H) :=
     commutator_eq_bot_iff_le_centralizer.mp (LocalComponents.commute_of_ne _ K hKt hK hne)
   have hcomm : y * (t⁻¹ * y * t) = (t⁻¹ * y * t) * y :=
     ((mem_centralizer_iff.mp (hKtC hyt)) y hy)
-  refine ⟨mul_mem (le_layer_of_isComponentOf hK hy) (le_layer_of_isComponentOf hKt hyt), ?_, hyt,
+  refine ⟨mul_mem (AGLEmbedding.le_layer_of_isComponentOf hK hy) (AGLEmbedding.le_layer_of_isComponentOf hKt hyt), ?_, hyt,
     hKtC hyt⟩
   rw [mem_centralizer_singleton_iff]
   have htt : t * t = 1 := h.t_mul_t
@@ -424,7 +396,7 @@ theorem inf_centralizer_component_eq_bot {K : Subgroup H} (hK : IsComponentOf K 
   have hn : ((centralizer (K : Set H)).subgroupOf A).Normal :=
     ⟨fun x hx g => mem_subgroupOf.mpr (by
       simpa only [coe_mul, coe_inv] using
-        conj_mem_centralizer (hAN g.2) (mem_subgroupOf.mp hx))⟩
+        conj_mem_centralizer_of_mem_normalizer (hAN g.2) (mem_subgroupOf.mp hx))⟩
   rcases hn.eq_bot_or_eq_top with hb | ht
   · rw [inf_comm, ← subgroupOf_map_subtype, hb, Subgroup.map_bot]
   · exfalso
@@ -462,7 +434,7 @@ theorem t_not_mem_normalizer {K : Subgroup H} (hK : IsComponentOf K ⊤) (hAK : 
     have hmem : t⁻¹ * p a * t ∈ K := by
       simpa using (mem_normalizer_iff.mp (inv_mem htN) (p a)).mp (factorProj_mem a)
     have hc : (t⁻¹ * p a * t)⁻¹ * a ∈ centralizer (K : Set H) := by
-      have h1 := conj_mem_centralizer (inv_mem htN) (factorProj_inv_mul_mem (hZ := hZ)
+      have h1 := conj_mem_centralizer_of_mem_normalizer (inv_mem htN) (factorProj_inv_mul_mem (hZ := hZ)
         (hM := hM) a)
       have h2 : (t⁻¹ * p a * t)⁻¹ * a = t⁻¹ * ((p a)⁻¹ * a) * t⁻¹⁻¹ := by
         rw [inv_inv]
@@ -497,7 +469,7 @@ theorem t_not_mem_normalizer {K : Subgroup H} (hK : IsComponentOf K ⊤) (hAK : 
     rintro _ ⟨u, hu, rfl⟩
     exact hpA u (h.U_le (mem_subgroupOf.mp hu))
   have hcard : Nat.card ((U.subgroupOf (CFSG.layer H)).map p) = 2 ^ n := by
-    rw [card_map_of_injOn p _ fun a ha b hb hab => h.factorProj_injOn hE htype hK hZ hM a b
+    rw [EvenSmallLie.UnitarySix.YamadaN2.card_map_of_injOn p _ fun a ha b hb hab => h.factorProj_injOn hE htype hK hZ hM a b
       (h.U_le (mem_subgroupOf.mp ha)) (h.U_le (mem_subgroupOf.mp hb)) hab]
     rw [← h.card_U]
     exact Nat.card_congr (subgroupOfEquivOfLe hUL).toEquiv
@@ -511,7 +483,7 @@ theorem conj_ne {K : Subgroup H} (hK : IsComponentOf K ⊤) (hAK : A ⊓ K = ⊥
   intro heq
   apply h.t_not_mem_normalizer hE htype hK hAK
   have h1 : t⁻¹ ∈ normalizer (K : Set H) :=
-    (CommutingComponentFamily.normalizer_iff_conjugate_eq K t⁻¹).mpr heq
+    (mem_normalizer_iff_map_eq K t⁻¹).mpr heq
   simpa using inv_mem h1
 
 theorem factorProj_surjOn {K : Subgroup H} (hK : IsComponentOf K ⊤) (hAK : A ⊓ K = ⊥)
@@ -564,7 +536,7 @@ theorem eq_or_eq_conj {K K' : Subgroup H} (hK : IsComponentOf K ⊤) (hAK : A �
   push Not at hcon
   obtain ⟨hne1, hne2⟩ := hcon
   have hne := h.conj_ne hE htype hK hAK
-  have hKt := isComponentOf_conj hK t⁻¹
+  have hKt := AGLEmbedding.isComponentOf_top_map_conj hK t⁻¹
   have hZ := h.inf_centralizer_eq_bot_of_isComponentOf hE hK
   have hM := h.layer_le_sup_centralizer hE hK
   have hZ' := h.inf_centralizer_eq_bot_of_isComponentOf hE hK'
@@ -617,8 +589,8 @@ theorem layer_eq_sup_conj {K : Subgroup H} (hK : IsComponentOf K ⊤) (hAK : A �
     rcases h.eq_or_eq_conj hE htype hK hAK hK' with rfl | rfl
     · exact le_sup_left
     · exact le_sup_right
-  · exact sup_le (le_layer_of_isComponentOf hK)
-      (le_layer_of_isComponentOf (isComponentOf_conj hK t⁻¹))
+  · exact sup_le (AGLEmbedding.le_layer_of_isComponentOf hK)
+      (AGLEmbedding.le_layer_of_isComponentOf (AGLEmbedding.isComponentOf_top_map_conj hK t⁻¹))
 
 theorem alternative_one (hII : ∀ K : Subgroup H, IsComponentOf K ⊤ → ¬ A ≤ K) :
     ∃ (k : Type) (_ : Field k) (_ : Fintype k), Fintype.card k = 2 ^ n ∧
@@ -637,7 +609,7 @@ theorem alternative_one (hII : ∀ K : Subgroup H, IsComponentOf K ⊤ → ¬ A 
     rw [eq_bot_iff, ← hL]
     exact h.U_le.trans (h.A_le_layer hE)
   have hAK : A ⊓ K = ⊥ := h.inf_eq_bot_of_not_le hE hK (hII K hK)
-  have hKt := isComponentOf_conj hK t⁻¹
+  have hKt := AGLEmbedding.isComponentOf_top_map_conj hK t⁻¹
   have hne := h.conj_ne hE htype hK hAK
   have hKtC : K.map (MulAut.conj t⁻¹).toMonoidHom ≤ centralizer (K : Set H) :=
     commutator_eq_bot_iff_le_centralizer.mp (LocalComponents.commute_of_ne _ K hKt hK hne)
@@ -699,7 +671,7 @@ theorem alternative_one (hII : ∀ K : Subgroup H, IsComponentOf K ⊤ → ¬ A 
     have hzt := hconjmem z z.2
     have hyt := hconjmem y y.2
     have hxL : (y : H) * (t⁻¹ * z * t) ∈ CFSG.layer H :=
-      mul_mem (le_layer_of_isComponentOf hK y.2) (le_layer_of_isComponentOf hKt hzt)
+      mul_mem (AGLEmbedding.le_layer_of_isComponentOf hK y.2) (AGLEmbedding.le_layer_of_isComponentOf hKt hzt)
     refine ⟨⟨_, hxL⟩, Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)⟩
     · change p ⟨_, hxL⟩ = y
       refine factorProj_eq _ y.2 ?_
@@ -767,7 +739,7 @@ theorem layer_dichotomy :
   by_cases hI : ∃ K : Subgroup H, IsComponentOf K ⊤ ∧ A ≤ K
   · left
     obtain ⟨K, hK, hAK⟩ := hI
-    refine ⟨K, hK, le_antisymm ?_ (le_layer_of_isComponentOf hK)⟩
+    refine ⟨K, hK, le_antisymm ?_ (AGLEmbedding.le_layer_of_isComponentOf hK)⟩
     rw [layer_eq_sSup]
     refine sSup_le fun K' hK' => ?_
     by_cases hKK : K' = K

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S14612EE
 public import CFSG.Quasithin.EmptyFaithful.S14612DC
 public import CFSG.Quasithin.EmptyFaithful.S143WFin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_9
 
 public section
 
@@ -33,7 +36,7 @@ theorem exists_gen_vector (S : Setting146 G T M)
     have h2 := S.hyp.rank_two
     rw [e] at h1
     omega
-  obtain ⟨v, hvV, hvZ⟩ := IsConcreteLE.exists_of_lt hZlt
+  obtain ⟨v, hvV, hvZ⟩ := exists_mem_notMem_of_lt hZlt
   have hVT : VZ T M ≤ T := h.V_le_T
   have hTN : T ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) := h.T_normalizes_V₁
   have hvT : v ∈ T := hVT hvV
@@ -143,7 +146,7 @@ theorem card_map_ne (h35 : Lemma1435) (S : Setting146 G T M) (hred : IsRedCE T M
   have hkerEq : (rhoH h).ker = (pCoreOf 2 H).subgroupOf H := ker_rhoH_eq h
   have hT2 : IsPGroup 2 T := S.hyp.sylow.1
   have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.sylow hTH
-  have hQT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hTsyl
+  have hQT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hTsyl
   have hPQH : PQ ≤ H := hred.le
   have hPQn : (PQ.subgroupOf H).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hPQH).mpr hred.normal
@@ -250,11 +253,6 @@ private theorem sqtkGroup_of_isHTM_aux (S : Setting146 G T M) (hH : IsHTM T M H)
   ⟨stronglyQuasithin_of_pCoreOf_ne_bot S.hyp.qtke hH.1.2,
     kGroup_of_pCoreOf_ne_bot S.hyp.qtke S.hyp.simple S.hyp.nonabelian hH.1.2⟩
 
-private theorem isQuotientOfSQTK_range_aux {Γ : Type} [Group Γ] (φ : ↥H →* Γ)
-    (hH : SQTKGroup ↥H) : IsQuotientOfSQTKTC ↥φ.range :=
-  ⟨↥H, inferInstance, inferInstance, fun p hp hp2 => hH.1 p hp hp2, hH.2,
-    φ.rangeRestrict, φ.rangeRestrict_surjective⟩
-
 theorem stage14612Class_of_lemma1435 (h35 : Lemma1435) : Stage14612Class := by
   intro G _ _ T M S H PQ p hred
   classical
@@ -285,7 +283,7 @@ theorem stage14612Class_of_lemma1435 (h35 : Lemma1435) : Stage14612Class := by
     intro S' hS'n hS'2 x hx
     have hle : S'.map H.subtype ≤ pCoreOf 2 H := by
       refine le_pCoreOf 2 (Subgroup.map_subtype_le S') ?_ (hS'2.map H.subtype)
-      rw [map_subtype_subgroupOf']
+      rw [map_subtype_subgroupOf_eq]
       exact hS'n
     exact (hker x).mpr (hle ⟨x, hx, rfl⟩)
   have hpp : ∀ x ∈ PQ.subgroupOf H, ∃ k : ℕ, rhoH h (x ^ p ^ k) = 1 := by
@@ -305,8 +303,8 @@ theorem stage14612Class_of_lemma1435 (h35 : Lemma1435) : Stage14612Class := by
       exact Subgroup.mem_subgroupOf.mp (hNP hy)
     have h3 : H ≤ Subgroup.normalizer ((N.map H.subtype : Subgroup G) : Set G) :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.map_subtype_le N)).mp
-        (by rw [map_subtype_subgroupOf']; exact hNn)
-    have e : N = (N.map H.subtype).subgroupOf H := (map_subtype_subgroupOf' N).symm
+        (by rw [map_subtype_subgroupOf_eq]; exact hNn)
+    have e : N = (N.map H.subtype).subgroupOf H := (map_subtype_subgroupOf_eq N).symm
     rcases hred.minimal _ h1 h2 h3 with h4 | h4
     · left
       rw [e, h4, hkerEq]
@@ -314,7 +312,7 @@ theorem stage14612Class_of_lemma1435 (h35 : Lemma1435) : Stage14612Class := by
       rw [e, h4]
   have hlt : ¬ PQ.subgroupOf H ≤ (rhoH h).ker := by
     intro hle
-    obtain ⟨x, hxPQ, hxQ⟩ := IsConcreteLE.exists_of_lt hred.lt
+    obtain ⟨x, hxPQ, hxQ⟩ := exists_mem_notMem_of_lt hred.lt
     have hxH : x ∈ H := hPQH hxPQ
     have hx : (⟨x, hxH⟩ : ↥H) ∈ (rhoH h).ker := hle (Subgroup.mem_subgroupOf.mpr hxPQ)
     rw [hkerEq] at hx
@@ -323,7 +321,7 @@ theorem stage14612Class_of_lemma1435 (h35 : Lemma1435) : Stage14612Class := by
     rw [range_rhoH]
     exact h98.lemma_14_5_18_three.1
   have hsq : IsQuotientOfSQTKTC ↥(rhoH h).range :=
-    isQuotientOfSQTK_range_aux (rhoH h) (sqtkGroup_of_isHTM_aux S hH)
+    isQuotientOfSQTK_range (rhoH h) (sqtkGroup_of_isHTM_aux S hH)
   obtain ⟨w₀, hw₀, hgen⟩ := exists_gen_vector S h
   have hw₀' : ∀ t ∈ T.subgroupOf H, rhoH h t w₀ = w₀ :=
     fun t ht => hw₀ t (Subgroup.mem_subgroupOf.mp ht)

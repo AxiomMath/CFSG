@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Link
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.PredS
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.EvenCoverOutHered
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.Solomon78.H35Comp
 
 public section
 
@@ -87,7 +88,7 @@ theorem lt_inL_right {P Q : Subgroup H} (h : Lt P Q) : InL Q := by
 theorem inL_ne_of_fStarSimple (hN : FStarSimple N) {Q : Subgroup H} (hQ : InL Q) : Q ≠ N := by
   rintro rfl
   obtain ⟨T', hT', -, hc⟩ := hQ
-  exact hT' (eq_bot_of_isCompIn_fStarSimple hN hc)
+  exact hT' (FStarSimple.eq_bot_of_isCompIn hN hc)
 
 theorem central_type_chain (ih : BelowSec (Sol78PredS A) H) (hUp : NoUp Up H)
     (hN : FStarSimple N) (hidx : N.index ≤ 2)
@@ -165,3 +166,19 @@ theorem maximal_of_central_type (junction : JunctionStmtAt H) (ih : BelowSec (So
   exact ⟨f₁.trans f₂.symm⟩
 
 end CFSG.EvenSporadicStandard.Induction.Hyp
+
+end
+
+namespace CFSG.EvenSporadicStandard.Induction.Fi.Eng
+open Subgroup
+open Relation
+open CFSG.EvenSporadicStandard.Induction.Hyp
+variable {H : Type} [Group H] [Finite H]
+
+omit [Finite H] in
+public theorem inL_of_transGen {A Y : Subgroup H} (h : TransGen Lt A Y) : InL Y := by
+  induction h with
+  | single h => exact lt_inL_right h
+  | tail _ h _ => exact lt_inL_right h
+
+end CFSG.EvenSporadicStandard.Induction.Fi.Eng

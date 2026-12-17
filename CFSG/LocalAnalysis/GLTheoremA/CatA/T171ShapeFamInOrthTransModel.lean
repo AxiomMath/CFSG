@@ -48,7 +48,7 @@ theorem isComponentOf_map_piCenterQuot_of_conj {G : Type} [Group G] [Finite G] {
     CFSG.Assembly.IsComponentOf ((J.subgroupOf L).map (piCenterQuot θ))
       (Subgroup.centralizer ({x} : Set R)) := by
   have h := componentDescent_component θ hd hind ((CFSG.Assembly.isComponentOf_iff_open).2 hJ)
-  rwa [CFSG.ClassicalInvolution.Generic.fixedSubgroup_conj_eq_centralizer] at h
+  rwa [ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at h
 
 end CFSG.LocalAnalysis.GLTheoremA.T171Sh
 

@@ -215,10 +215,10 @@ theorem exists_frameModel {G : Type} [Group G] [Finite G] {Bs : Subgroup G}
     intro y
     obtain ⟨a, ha⟩ := ιV.surjective (Ψ.symm y)
     exact ⟨Additive.toMul a, by rw [ofMul_toMul, ha, LinearEquiv.apply_symm_apply]⟩
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun y => ?_
   obtain ⟨b, rfl⟩ := hsurj y
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   exact (hρ (e (M.simple i)) b).trans (hΨ i b)
 
 theorem exists_frameModel_E7 {G : Type} [Group G] [Finite G] {Bs : Subgroup G}
@@ -231,7 +231,7 @@ theorem exists_frameModel_E7 {G : Type} [Group G] [Finite G] {Bs : Subgroup G}
       (∀ (φ : ↥A) (b : ↥Bs), (ρ φ).mulVec (ψ (Additive.ofMul b)) =
         ψ (Additive.ofMul ((φ : MulAut ↥Bs) b))) ∧
       ∀ i, ρ (e (CoxeterMatrix.E₇.simple i)) = feS 7 i :=
-  exists_frameModel hBs hNT frameCartan_intCartan_E7 frameCartan_entries_E7 frameCartan_tree_E7 hA
+  exists_frameModel hBs hNT CFSG.StandardType.ggIntCartan_E₇ frameCartan_entries_E7 frameCartan_tree_E7 hA
     e he hfix hcard
 
 theorem exists_frameModel_E8 {G : Type} [Group G] [Finite G] {Bs : Subgroup G}
@@ -244,7 +244,7 @@ theorem exists_frameModel_E8 {G : Type} [Group G] [Finite G] {Bs : Subgroup G}
       (∀ (φ : ↥A) (b : ↥Bs), (ρ φ).mulVec (ψ (Additive.ofMul b)) =
         ψ (Additive.ofMul ((φ : MulAut ↥Bs) b))) ∧
       ∀ i, ρ (e (CoxeterMatrix.E₈.simple i)) = feS 8 i :=
-  exists_frameModel hBs hNT frameCartan_intCartan_E8 frameCartan_entries_E8 frameCartan_tree_E8 hA
+  exists_frameModel hBs hNT CFSG.StandardType.ggIntCartan_E₈ frameCartan_entries_E8 frameCartan_tree_E8 hA
     e he hfix hcard
 
 theorem frameModel_coxRefl {G : Type} [Group G] [Finite G] {Bs : Subgroup G} {n : ℕ}

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshQData
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 
@@ -22,7 +23,7 @@ theorem lift_lD' : FreeGroup.lift g (FreeGroup.mk lD') = g 7 := lift_mk_single g
 theorem lift_wC :
     FreeGroup.lift g (FreeGroup.mk wC) = g 1 * g 1 * g 2 * g 2 := by
   unfold wC
-  rw [lift_mk_append, lift_mk_append, lift_mk_append, lift_lA, lift_lB]
+  rw [ComponentClassification.GSThmB.SpMult.lift_mk_append, ComponentClassification.GSThmB.SpMult.lift_mk_append, ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_lA, lift_lB]
 
 end Letters
 
@@ -103,51 +104,51 @@ theorem rel4D_trivial {H : Type*} [Group H] (g : Fin 8 → H) (α β : ℕ)
   simp only [rel4D, List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl
-  · rw [lift_mk_append, lift_lD]; exact hDD
-  · rw [lift_mk_append, lift_lD']; exact hD'D'
+  · rw [ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_lD]; exact hDD
+  · rw [ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_lD']; exact hD'D'
   · apply lift_mkRel_eq_one
-    simp only [lift_mk_append, lift_mk_invW, lift_wC, lift_lD, lift_lE]
+    simp only [ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_invW, lift_wC, lift_lD, lift_lE]
     rw [iD]; exact hE
   · apply lift_mkRel_eq_one
-    simp only [lift_mk_append, lift_mk_invW, lift_mk_powW, lift_wC, lift_lD, lift_lA]
+    simp only [ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_invW, lift_mk_powW, lift_wC, lift_lD, lift_lA]
     rw [iD]; exact hA
   · apply lift_mkRel_eq_one
-    simp only [lift_mk_append, lift_mk_invW, lift_mk_powW, lift_wC, lift_lD, lift_lB]
+    simp only [ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_invW, lift_mk_powW, lift_wC, lift_lD, lift_lB]
     rw [iD]; exact hB
   · apply lift_mkRel_eq_one
-    simp only [lift_mk_append, lift_mk_invW, lift_lD, lift_lU]
+    simp only [ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_invW, lift_lD, lift_lU]
     rw [iD]; exact hU
   · apply lift_mkRel_eq_one
-    simp only [lift_mk_append, lift_mk_invW, lift_lD', lift_lE, lift_lA]
+    simp only [ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_invW, lift_lD', lift_lE, lift_lA]
     rw [iD']; exact hE'
   · apply lift_mkRel_eq_one
-    simp only [lift_mk_append, lift_mk_invW, lift_lD', lift_lA]
+    simp only [ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_invW, lift_lD', lift_lA]
     rw [iD']; exact hA'
   · apply lift_mkRel_eq_one
-    simp only [lift_mk_append, lift_mk_invW, lift_mk_powW, lift_lD', lift_lA, lift_lB]
+    simp only [ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_invW, lift_mk_powW, lift_lD', lift_lA, lift_lB]
     rw [iD']; exact hB'
   · apply lift_mkRel_eq_one
-    simp only [lift_mk_append, lift_mk_invW, lift_lD', lift_lU]
+    simp only [ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_invW, lift_lD', lift_lU]
     rw [iD']; exact hU'
   · apply lift_mkRel_eq_one
-    simp only [lift_mk_append, lift_mk_invW, lift_lS, lift_lD, lift_lD']
+    simp only [ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_invW, lift_lS, lift_lD, lift_lD']
     exact hDS
   · apply lift_mkRel_eq_one
-    simp only [lift_mk_append, lift_mk_invW, lift_mk_powW, lift_wC, lift_lS, lift_lD, lift_lD',
+    simp only [ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_invW, lift_mk_powW, lift_wC, lift_lS, lift_lD, lift_lD',
       lift_lU, lift_lE]
     simpa only [mul_assoc] using h12
   · apply lift_mkRel_eq_one
-    simp only [lift_mk_append, lift_mk_invW, lift_lR, lift_lD]
+    simp only [ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_invW, lift_lR, lift_lD]
     exact h13
   · apply lift_mkRel_eq_one
-    simp only [lift_mk_append, lift_mk_invW, lift_mk_powW, lift_wC, lift_lR, lift_lD, lift_lD',
+    simp only [ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_invW, lift_mk_powW, lift_wC, lift_lR, lift_lD, lift_lD',
       lift_lU, lift_lE]
     simpa only [mul_assoc] using h14
   · apply lift_mkRel_eq_one
-    simp only [lift_mk_append, lift_mk_invW, lift_mk_powW, lift_lB, lift_lD, lift_lD']
+    simp only [ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_invW, lift_mk_powW, lift_lB, lift_lD, lift_lD']
     rw [iD, iD']; exact h16
   · apply lift_mkRel_eq_one
-    simp only [lift_mk_append, lift_mk_powW, lift_lB, lift_lD, lift_lD']
+    simp only [ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_powW, lift_lB, lift_lD, lift_lD']
     exact h16
 
 end CFSG.EvenSporadicStandard.M12Std.Yosh

@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43Gold
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.ResidueAssembly
 public import CFSG.LieType.Multipliers.U43
 import CFSG.Walter.Cited.OddQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.ClassicalGroups.Unitary.Simple
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -14,13 +17,6 @@ namespace CFSG.EvenSporadicStandard.M24Std
 
 open Subgroup CFSG.Open CFSG.Blueprint CFSG.Blueprint.NativeSporadic CFSG.Assembly.LowTwoRank
   CFSG.EvenSporadicStandard.M24Std.CU43 CFSG.EvenSporadicStandard.M24Std.CSide
-
-theorem isSimpleGroup_X₀' : IsSimpleGroup CFSG.LieType.Multipliers.U43.X₀ := by
-  have h := CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU
-    CFSG.LieType.Multipliers.U43.F9 3 1
-    (by rw [Nat.card_eq_fintype_card, CFSG.LieType.Multipliers.U43.F9.card_eq]; norm_num) 4
-    (by norm_num) (by simp)
-  rwa [pow_one] at h
 
 theorem residue_cU43
     (hG : Goldschmidt74Cor4) :
@@ -38,7 +34,7 @@ theorem residue_cU43
   obtain ⟨φ, hφ, -⟩ := exists_hom_centralizer h (Sym6.tetE hA) hσs hσA hσk
   obtain ⟨-, -, hP, -⟩ := exists_sigma_centralizer h (Sym6.tetE hA) hσs hσA hσk
   have hφk : Nat.card φ.ker = 3 := by
-    have c := natCard_eq_of_surjective φ hφ
+    have c := card_eq_mul_card_ker φ hφ
     rw [hP, Nat.card_prod] at c
     have h2 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
       rw [Nat.card_eq_fintype_card]
@@ -49,7 +45,7 @@ theorem residue_cU43
     rw [h2, h6] at c
     omega
   set O : Subgroup (egQD C) := fusionOddCore (egQD C) with hOdef
-  have hO : Odd (Nat.card O) := odd_natCard_fusionOddCore _
+  have hO : Odd (Nat.card O) := CGT.Timmesfeld75.odd_card_fusionOddCore _
   have hX : ∀ N : Subgroup (egQD C ⧸ O), N.Normal → Odd (Nat.card N) → N = ⊥ := by
     intro N hN hodd'
     have h' := standardComponentOddCore_quotient_fusionOddCore_eq_bot (egQD C)
@@ -59,7 +55,7 @@ theorem residue_cU43
   obtain ⟨eX⟩ := CFSG.LieType.Multipliers.U43.nonempty_mulEquiv_X₀ he
   let θ : E ≃* P := eX.trans CU43.psiEquiv
   have hEs : IsSimpleGroup E := by
-    have := isSimpleGroup_X₀'
+    have := ComponentClassification.CatFC.psu_isSimpleGroup_X₀
     exact eX.isSimpleGroup
   have hEcard : Nat.card E = 3265920 := by
     rw [Nat.card_congr eX.toEquiv, CFSG.LieType.Multipliers.U43.card_X₀]

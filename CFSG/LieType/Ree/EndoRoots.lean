@@ -398,3 +398,20 @@ theorem exists_reeFixed_mul
 end ReeTag
 
 end CFSG.LieType.Ree
+
+end
+
+namespace CFSG.LieType.Ree.ReeTag
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {t : ReeTag}
+
+public theorem height_smul_perm_neg {w : WeylGroup t.tag} (hw : t.weylPerm w = w)
+    {i : Fin t.tag.rank} (hi : height (w • (Pi.single i 1 : Fin t.tag.rank → ℤ)) < 0) :
+    height (w • (Pi.single (t.perm i) 1 : Fin t.tag.rank → ℤ)) < 0 := by
+  have h := dualRoot_smul w (isRoot_single t.tag i)
+  rw [dualRoot_single, hw] at h
+  rw [← h]
+  exact (height_dualRoot_neg_iff (IsRoot.smul (isRoot_single t.tag i) w)).2 hi
+
+end CFSG.LieType.Ree.ReeTag

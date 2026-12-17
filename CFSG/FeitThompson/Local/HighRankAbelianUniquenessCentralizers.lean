@@ -13,6 +13,7 @@ import CFSG.FeitThompson.Local.ConjugationUniqueMaximalOvergroup
 import CFSG.FeitThompson.Local.SecondCenterPlaneCharacteristicCentralizer
 import CFSG.FeitThompson.Foundations.SylowContainmentConjugacy
 public import Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG.FeitThompson
 
@@ -36,7 +37,7 @@ theorem nonempty_mulEquiv_multiplicative_pi_iff (A : Subgroup G) :
 theorem natCard_of_nonempty_mulEquiv_multiplicative_pi {A : Subgroup G}
     (h : Nonempty (↥A ≃* Multiplicative (Fin d → ZMod p))) : Nat.card ↥A = p ^ d := by
   obtain ⟨e⟩ := (nonempty_mulEquiv_multiplicative_pi_iff A).mp h
-  rw [Nat.card_congr e.toEquiv, card_pi_multiplicative_zmod]
+  rw [Nat.card_congr e.toEquiv, StandardType.FrameBs.card_zmodFrame]
 
 theorem isElementaryAbelian_of_nonempty_mulEquiv_multiplicative_pi {A : Subgroup G}
     (h : Nonempty (↥A ≃* Multiplicative (Fin d → ZMod p))) : IsElementaryAbelian p A :=

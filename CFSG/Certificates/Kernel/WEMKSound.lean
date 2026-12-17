@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.WEMK
 public import CFSG.LocalAnalysis.StandardType.GGWitExcModelRows
 public import CFSG.LocalAnalysis.StandardType.GGWitExcModelAbs
 public import CFSG.Certificates.Kernel.TWLK6Sound
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -18,10 +19,6 @@ open Certificates.ExcModel Certificates.WEMK Certificates.TWLK CFSG.StandardType
 @[expose] def WF (n : ℕ) (A : NMat) : Prop := A.length = n ∧ ∀ r ∈ A, r.length = n
 
 def Red (n : ℕ) (A : NMat) : Prop := WF n A ∧ ∀ r ∈ A, ∀ x ∈ r, x < 13
-
-theorem getD_map0 (f : ℕ → ℕ) (hf : f 0 = 0) (l : List ℕ) (i : ℕ) : (l.map f).getD i 0 = f (l.getD i 0) := by
-  have := List.getD_map (f := f) (l := l) (n := i) (d := 0)
-  rwa [hf] at this
 
 theorem ndot_cast (r v : List ℕ) :
     ((ndot r v : ℕ) : ZMod 13) = ∑ j : Fin r.length, ((r.getD j 0 : ℕ) : ZMod 13) * ((v.getD j 0 : ℕ) : ZMod 13) := by
@@ -78,7 +75,7 @@ theorem vecN_nvm (n : ℕ) (B : NMat) (hB : WF n B) (v : List ℕ) :
   funext j
   obtain ⟨h1, h2⟩ := nlin_spec B.length v B hrows
   simp only [vecN, nvm]
-  rw [getD_map0 _ (by simp), ZMod.natCast_mod, h2 j j.2]
+  rw [getD_map_zero _ (by simp), ZMod.natCast_mod, h2 j j.2]
   simp only [Matrix.vecMul, dotProduct, toM_apply, vecN]
 
 theorem toM_nmul (n : ℕ) (A B : NMat) (hA : A.length = n) (hB : WF n B) :
@@ -202,7 +199,7 @@ theorem normP_spec (n : ℕ) (q : KPair) : toM n (mat n (normP q)) = toM n (mat 
   congr 1
   ext i j
   simp only [normP, Matrix.vecMulVec_apply, vecN]
-  rw [getD_map0 _ (by simp), getD_map0 _ (by simp), ZMod.natCast_mod, ZMod.natCast_mod]
+  rw [getD_map_zero _ (by simp), getD_map_zero _ (by simp), ZMod.natCast_mod, ZMod.natCast_mod]
   by_cases h : fnz q.1 = 0
   · push_cast
     simp only [fnz_zero _ h i, h, Nat.cast_zero, mul_zero, zero_mul]
@@ -615,7 +612,7 @@ theorem rootP_spec (w : (Fin 6 → ZMod 13) × (Fin 6 → ZMod 13)) :
   simp only [herRefl, Matrix.sub_apply, Matrix.smul_apply, Matrix.of_apply, Matrix.vecMulVec_apply, smul_eq_mul]
   congr 1
   simp only [vecN]
-  rw [getD_map0 _ (by simp), ZMod.natCast_mod, Nat.cast_mul, ZMod.natCast_mod, Nat.cast_mul, ninv_cast, hd]
+  rw [getD_map_zero _ (by simp), ZMod.natCast_mod, Nat.cast_mul, ZMod.natCast_mod, Nat.cast_mul, ninv_cast, hd]
   have e1 : (((pairN w).1.getD i 0 : ℕ) : ZMod 13) = w.1 i := congrFun h1 i
   have e2 : (((pairN w).2.getD j 0 : ℕ) : ZMod 13) = w.2 j := congrFun h2 j
   rw [e1, e2, div_eq_mul_inv]

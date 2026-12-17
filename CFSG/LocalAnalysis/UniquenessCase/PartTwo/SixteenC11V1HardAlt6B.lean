@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11Case2Nat
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs2
 public import CFSG.Quasithin.Background.G64Realize
 public import CFSG.Quasithin.H13.L1332Inputs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -106,7 +108,7 @@ theorem s16c11_v1_symCore_six_of_cover {J : Type} [CommGroup J] [Finite J]
     norm_num [Nat.factorial]
   have hHcard : Nat.card ↥H = 360 := by
     rw [Nat.card_congr eA.toEquiv,
-      CFSG.Quasithin.H13.card_alternatingGroup_fin 6 (by norm_num)]
+      Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
     norm_num
   have hcard : Nat.card ↥H₀ = 2 * Nat.card ↥H := by rw [hH0card, hHcard]
   have hnormal : ∀ x ∈ H₀, H.map (MulAut.conj x).toMonoidHom = H :=

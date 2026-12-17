@@ -2,8 +2,9 @@ module
 
 public import CFSG.LieType.Multipliers.U62Data
 public import CFSG.Fischer.Classification.Recognition.PSU6
-public import CFSG.Fischer.T46SimpleCert
 public import CFSG.LieType.Multipliers.CoverWords
+public import Certificates.Data.CFSGNative.F4.T46Simple
+public meta import Certificates.Data.CFSGNative.F4.T46Simple
 
 @[expose] public section
 

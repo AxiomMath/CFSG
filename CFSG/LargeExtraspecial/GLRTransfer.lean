@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GroupTheory.ThompsonIndexTwo
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -26,7 +30,7 @@ theorem exists_extremal_conj_mem_of_sq_eq (hG : ∀ N : Subgroup G, N.index ≠ 
     by_cases htU : t ∈ U
     · exact ⟨0, by simpa using htU⟩
     · exact ⟨1, by
-        simpa using CFSG.ThompsonIndexTwo.inv_mul_mem_of_not_mem hUidx hgT ht hgU htU⟩
+        simpa using inv_mul_mem_of_not_mem hUidx hgT ht hgU htU⟩
   have hpow : ∀ k : ℕ, g ^ (2 * k) = 1 ∨ g ^ (2 * k) = d := by
     intro k
     induction k with
@@ -48,7 +52,7 @@ theorem exists_extremal_conj_mem_of_sq_eq (hG : ∀ N : Subgroup G, N.index ≠ 
     intro x hxT _
     by_cases hxU : x⁻¹ * g * x ∈ U
     · exact Or.inl hxU
-    · exact Or.inr (CFSG.ThompsonIndexTwo.inv_mul_mem_of_not_mem hUidx hgT hxT hgU hxU)
+    · exact Or.inr (inv_mul_mem_of_not_mem hUidx hgT hxT hgU hxU)
   rcases thompson_transfer_1515 (p := 2) hT hTidx hQn hcyc hgT hgU hb hc with
     ⟨N, hN, -, hNp, hgN⟩ | ⟨x, hx, hext, -⟩
   · exfalso
@@ -66,22 +70,6 @@ theorem exists_extremal_conj_mem_of_sq_eq (hG : ∀ N : Subgroup G, N.index ≠ 
     exact hG _ ((Subgroup.index_comap_of_surjective M (f := QuotientGroup.mk' N)
       QuotientGroup.mk_surjective).trans hMidx)
   · exact ⟨x, hx, hext⟩
-
-omit [Finite G] in
-theorem index_ne_two_of_isSimpleGroup [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a)
-    (N : Subgroup G) : N.index ≠ 2 := by
-  intro hN
-  have : N.Normal := Subgroup.normal_of_index_eq_two hN
-  rcases this.eq_bot_or_eq_top with h | h
-  · subst h
-    rw [Subgroup.index_bot] at hN
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hcyc : IsCyclic G := isCyclic_of_prime_card hN
-    obtain ⟨a, b, hab⟩ := hnonab
-    exact hab (IsCyclic.isMulCommutative.is_comm.comm a b)
-  · subst h
-    rw [Subgroup.index_top] at hN
-    exact absurd hN (by norm_num)
 
 theorem exists_extremal_conj_mem_of_sq_eq_of_isSimpleGroup [IsSimpleGroup G]
     (hnonab : ∃ a b : G, a * b ≠ b * a) {T U : Subgroup G} (hT : IsPGroup 2 T)

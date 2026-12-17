@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LieType.Chevalley.OddF4G2AutomorphismNormalForm
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -15,19 +16,6 @@ open CFSG.ComponentClassification
 section Field
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem ringEquiv_eq_refl_of_card_three (hK : Nat.card K = 3) (σ : K ≃+* K) :
-    σ = RingEquiv.refl K := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : CharP K 3 := charP_of_card_eq_prime (by rw [← Nat.card_eq_fintype_card, hK])
-  have hbij : Function.Bijective (ZMod.castHom (dvd_refl 3) K) :=
-    (ZMod.castHom (dvd_refl 3) K).injective.bijective_of_nat_card_le (by rw [hK, Nat.card_zmod])
-  have hσ : σ.toRingHom.comp (ZMod.castHom (dvd_refl 3) K) = ZMod.castHom (dvd_refl 3) K :=
-    RingHom.ext_zmod _ _
-  ext x
-  obtain ⟨y, rfl⟩ := hbij.2 x
-  exact congrArg (fun φ : ZMod 3 →+* K => φ y) hσ
 
 theorem units_mul_self_of_card_three (hK : Nat.card K = 3) (u : Kˣ) : (u : K) * u = 1 := by
   have : Fintype K := Fintype.ofFinite K

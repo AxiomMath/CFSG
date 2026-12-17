@@ -18,13 +18,6 @@ section Quasisimple
 
 variable {X Y : Type*} [Group X] [Group Y]
 
-theorem fusionOddCore_eq_pPrimeCore (X : Type*) [Group X] :
-    CFSG.Open.fusionOddCore X = pPrimeCore 2 X := by
-  unfold CFSG.Open.fusionOddCore pPrimeCore
-  congr 1
-  ext K
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
-
 theorem pPrimeCore_le_center (hX : IsQuasisimple X) (hQ : IsQuasisimple (X ⧸ pPrimeCore 2 X)) :
     pPrimeCore 2 X ≤ center X := by
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hX
@@ -40,7 +33,7 @@ theorem pPrimeCore_le_center (hX : IsQuasisimple X) (hQ : IsQuasisimple (X ⧸ p
 theorem zStar_eq_center (hX : IsQuasisimple X) (hQ : IsQuasisimple (X ⧸ pPrimeCore 2 X)) :
     CFSG.Open.fusionZStar X = center X := by
   have hle : CFSG.Open.fusionOddCore X ≤ center X := by
-    rw [fusionOddCore_eq_pPrimeCore]
+    rw [EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore]
     exact pPrimeCore_le_center hX hQ
   exact (CFSG.LocalCores.quasisimple_central_quotient hX _ hle).2.1
 
@@ -176,7 +169,7 @@ theorem nonempty_center_quotient_diag {Q : Type*} [Group Q] {A B Δ : Subgroup Q
       rw [h2] at h4
       simpa using inv_mem h4
     refine Subgroup.mem_center_iff.2 fun v => Subtype.ext ?_
-    exact (hD _ hDu _ (mem_sup_left v.2)).symm
+    exact (hD _ hDu _ (Subgroup.mem_sup_left v.2)).symm
   exact CFSG.LocalAnalysis.ComponentInitial.center_quotient_equiv_of_surjective hAq δ hδs hδk
 
 theorem swap_center_quotient_equiv [Finite G] {a b : G} {J L : Subgroup G} (h : GSCorr a J b L)
@@ -267,3 +260,75 @@ theorem ordinary_local_correspondence_simple_quotient_comparison [Finite G] {a b
         (e.trans (QuotientGroup.quotientMulEquivOfEq hZL).symm)⟩
 
 end CFSG.ComponentClassification.UnbalancingLocal
+
+end
+
+namespace CFSG.ComponentClassification.FooteLit
+open CFSG
+open Subgroup
+
+public theorem fusionZStar_map_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
+    (Open.fusionZStar A).map e.toMonoidHom = Open.fusionZStar B := by
+  have hO : (Open.fusionOddCore A).map e.toMonoidHom = Open.fusionOddCore B := by
+    rw [EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore,
+      EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore]
+    exact pPrimeCore_map_iso 2 e
+  let ē : A ⧸ Open.fusionOddCore A ≃* B ⧸ Open.fusionOddCore B := QuotientGroup.congr _ _ e hO
+  ext b
+  obtain ⟨a, rfl⟩ := e.surjective b
+  have hmk : (QuotientGroup.mk (e a) : B ⧸ Open.fusionOddCore B) = ē (QuotientGroup.mk a) :=
+    (QuotientGroup.congr_mk _ _ e hO a).symm
+  constructor
+  · intro h
+    obtain ⟨a', ha', hae⟩ := mem_map.mp h
+    obtain rfl : a' = a := e.injective hae
+    show (QuotientGroup.mk (e a') : B ⧸ Open.fusionOddCore B) ∈ center _
+    rw [hmk, mem_center_iff_equiv]
+    exact ha'
+  · intro h
+    refine mem_map.mpr ⟨a, ?_, rfl⟩
+    show (QuotientGroup.mk a : A ⧸ Open.fusionOddCore A) ∈ center _
+    rw [← mem_center_iff_equiv ē]
+    have h' : (QuotientGroup.mk (e a) : B ⧸ Open.fusionOddCore B) ∈ center _ := h
+    rwa [hmk] at h'
+
+end CFSG.ComponentClassification.FooteLit
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Open
+open Subgroup
+
+public theorem w183b5_isSolvable_fusionZStar (X : Type) [Group X] [Finite X] :
+    Group.IsSolvable ↥(fusionZStar X) := by
+  have hOeq : fusionOddCore X = CFSG.pPrimeCore 2 X := by
+    unfold fusionOddCore CFSG.pPrimeCore
+    congr 1
+    ext L
+    simp [Nat.coprime_two_left]
+  have hOsolv : Group.IsSolvable ↥(fusionOddCore X) := by
+    rw [hOeq]
+    exact CFSG.FeitThompson.isSolvable_of_odd_natCard _
+      (Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X)))
+  have := hOsolv
+  have hCsolv : Group.IsSolvable ↥(center (X ⧸ fusionOddCore X)) :=
+    Group.isSolvable_of_comm fun a b => Subtype.ext (Subgroup.mem_center_iff.mp b.2 a)
+  have := hCsolv
+  unfold fusionZStar
+  have hle : fusionOddCore X ≤ (center (X ⧸ fusionOddCore X)).comap
+      (QuotientGroup.mk' (fusionOddCore X)) := by
+    intro y hy
+    rw [Subgroup.mem_comap, QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff y).mpr hy]
+    exact one_mem _
+  let g : ↥((center (X ⧸ fusionOddCore X)).comap (QuotientGroup.mk' (fusionOddCore X))) →*
+      ↥(center (X ⧸ fusionOddCore X)) :=
+    ((QuotientGroup.mk' (fusionOddCore X)).comp
+      ((center (X ⧸ fusionOddCore X)).comap (QuotientGroup.mk' (fusionOddCore X))).subtype
+      ).codRestrict _ fun x => x.2
+  refine Group.isSolvable_of_ker_le_range (inclusion hle) g ?_
+  intro x hx
+  have hx' : QuotientGroup.mk' (fusionOddCore X) (x : X) = 1 :=
+    congrArg Subtype.val (MonoidHom.mem_ker.mp hx)
+  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx'
+  exact ⟨⟨x, hx'⟩, rfl⟩
+
+end CFSG.LocalAnalysis.WeakClosure81

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalVY
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,7 +32,7 @@ theorem isSylowOf_of_normalizer_D4 {p : ℕ} [Fact p.Prime] {Q K : Subgroup G} (
     refine lt_top_iff_ne_top.2 fun htop => hne fun x hx => ?_
     have : (⟨x, hx⟩ : P) ∈ Q.subgroupOf P := htop ▸ mem_top _
     exact this
-  obtain ⟨s, hsN, hsQ⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+  obtain ⟨s, hsN, hsQ⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   refine hsQ (hN s (hPK s.2) (mem_normalizer_fintype fun x hx => ?_) ?_)
   · exact (mem_normalizer_iff.1 hsN ⟨x, hQP hx⟩).1 hx
   · obtain ⟨k, hk⟩ := hPp s
@@ -250,7 +252,7 @@ theorem mem_sylowJ₀_of_mem_normalizer {g : X} (hg : g ∈ centralizer (d.J₀ 
   have := d.finite
   have hV : g ∈ normalizer (d.V : Set X) := mem_normalizer_fintype fun x hx => by
     rw [← d.sylowJ₀_inf_centralizer] at hx ⊢
-    exact conj_mem_inf_centralizer hn hx
+    exact conj_mem_inf_centralizer_of_mem_normalizer hn hx
   rcases d.normalizer_V_cases hV with hB | ⟨x, hx, h, hh, y, hy, rfl⟩
   · obtain ⟨s, hs, j, hj, rfl⟩ := d.mem_B_iff.1 hB
     have hj1 := d.eq_one_of_mul_pow_eq_one_S hs hj hk

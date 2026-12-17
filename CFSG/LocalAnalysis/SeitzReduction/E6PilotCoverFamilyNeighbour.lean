@@ -56,9 +56,9 @@ theorem weyl_three_check :
   refine ⟨?_, ?_, ?_⟩ <;> exact List.ofFn_injective (by decide +kernel)
 
 theorem a5Root_swap_E6 (i j : Fin 6) : a5Root j i = -a5Root i j := by
-  have h := a5Root_add i j i
+  have h := CFSG.Timmesfeld.LieEmbed.a5Root_add_check i j i
   have h0 : a5Root i i = 0 := by
-    have h2 := a5Root_add i i i
+    have h2 := CFSG.Timmesfeld.LieEmbed.a5Root_add_check i i i
     have h3 : a5Root i i + a5Root i i = a5Root i i + 0 := by rw [add_zero]; exact h2
     exact add_left_cancel h3
   rw [h0] at h

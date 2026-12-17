@@ -35,7 +35,7 @@ theorem canonicalRep_mem_sup_of_mem_kernelWeylGroup {u : WeylGroup Tag.E6}
     have hle : rootSpan Tag.E6 L {w • (Pi.single i 1 : Fin Tag.E6.rank → ℤ),
         -(w • (Pi.single i 1 : Fin Tag.E6.rank → ℤ))} ≤ subsystemGroup Tag.E6 L d4Support := by
       rw [subsystemGroup_eq_rootSpan]
-      refine rootSpan_mono' ?_
+      refine HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset ?_
       rintro β (rfl | rfl)
       · exact hα'
       · rw [mem_parabolicRoots_d4Support_iff'] at hα' ⊢
@@ -111,7 +111,7 @@ theorem mono_decomp {g : ModGL Tag.E6 L} (hg : g ∈ monomialSubgroup Tag.E6 L)
     rwa [show u * wBeta ^ ε = w₀ by rw [hudef]; group] at this
   have hq : g * (canonicalRep (coxeterSystem Tag.E6) L u * d4TrialityRep L ^ ε)⁻¹ ∈
       torusGroup Tag.E6 L := by
-    refine E8Lift.mem_torusGroup_of_mapsRootLines_one (mul_mem hg (inv_mem hg₂mono)) ?_
+    refine Chevalley.mem_torusGroup_of_mapsRootLines_one (mul_mem hg (inv_mem hg₂mono)) ?_
     have := hmaps.mul hg₂maps.inv
     rwa [mul_inv_cancel] at this
   refine ⟨ε, hε12, (g * (canonicalRep (coxeterSystem Tag.E6) L u * d4TrialityRep L ^ ε)⁻¹) *

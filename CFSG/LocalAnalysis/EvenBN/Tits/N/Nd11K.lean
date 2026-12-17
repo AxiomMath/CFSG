@@ -139,7 +139,7 @@ theorem Pe_le_Kc (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (_h07
     Pe11 d ≤ K0 d z₀ ⊔ d.F := by
   intro w hw
   obtain ⟨f, hf, x, hx, rfl⟩ := nd11k_Pe_decomp h08 hw
-  exact mul_mem (mem_sup_right hf) (mem_sup_left (nd11k_mem_K0 h49 hd hz h10 hx))
+  exact mul_mem (Subgroup.mem_sup_right hf) (Subgroup.mem_sup_left (nd11k_mem_K0 h49 hd hz h10 hx))
 
 theorem Kc_comm (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h07 : Node07 d)
     (h08 : Node08 d z₀) (h09 : Node09 d z₀) (h10 : Node10 d z₀) :
@@ -184,7 +184,7 @@ theorem Kc_inf_B (_h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h07
   rcases (hd.s56_mem_B_iff).1 hbB with hf | hf
   · exact hf
   · exfalso
-    have h1 : d.t * b ∈ K0 d z₀ ⊔ d.F := mem_sup_right hf
+    have h1 : d.t * b ∈ K0 d z₀ ⊔ d.F := Subgroup.mem_sup_right hf
     have h3 : d.t ∈ K0 d z₀ ⊔ d.F := by
       have : d.t = (d.t * b) * b⁻¹ := by group
       rw [this]

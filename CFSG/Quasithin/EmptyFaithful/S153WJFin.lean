@@ -1,17 +1,13 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.Quasithin.W153
 
 open Equiv
-
-private theorem perm5_dependent : ∀ γ : Perm (Fin 5), γ * γ = 1 → ∀ δ : Perm (Fin 5),
-    δ * δ = 1 → γ * δ = δ * γ → ∀ ε : Perm (Fin 5), ε * ε = 1 → γ * ε = ε * γ →
-    δ * ε = ε * δ → γ = 1 ∨ δ = 1 ∨ δ = γ ∨ ε = 1 ∨ ε = γ ∨ ε = δ ∨ ε = γ * δ := by
-  decide +kernel
 
 theorem card_le_four_of_isElemAbelian_perm5 (H : Subgroup (Equiv.Perm (Fin 5)))
     (hH : CFSG.Open.IsElemAbelian 2 H) : Nat.card H ≤ 4 := by
@@ -35,7 +31,7 @@ theorem card_le_four_of_isElemAbelian_perm5 (H : Subgroup (Equiv.Perm (Fin 5)))
   obtain ⟨ε, hε, hε1⟩ := hex {1, γ, δ, γ * δ}
     (by have := Finset.card_le_four (a := (1 : Perm (Fin 5))) (b := γ) (c := δ) (d := γ * δ); omega)
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hγ1 hδ1 hε1
-  rcases perm5_dependent γ (hsq γ hγ) δ (hsq δ hδ) (hcomm γ hγ δ hδ) ε (hsq ε hε)
+  rcases s5_elemAbelian_rank γ (hsq γ hγ) δ (hsq δ hδ) (hcomm γ hγ δ hδ) ε (hsq ε hε)
     (hcomm γ hγ ε hε) (hcomm δ hδ ε hε) with h1 | h1 | h1 | h1 | h1 | h1 | h1
   · exact hγ1 h1
   · exact hδ1.1 h1

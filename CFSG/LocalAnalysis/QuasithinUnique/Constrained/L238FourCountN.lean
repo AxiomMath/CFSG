@@ -205,10 +205,10 @@ theorem pow_three_eq_one_of_mem_img {X A : Subgroup G} (hA : IsBlock2 X A) (hA3 
   have hcube : ∀ g : alternatingGroup (Fin 3), g ^ 3 = 1 := by decide
   have h1 : a ^ 3 ∈ CFSG.pCore 2 ↥A := by
     rw [← hαk, MonoidHom.mem_ker, map_pow, hcube]
-  have h2 : ((a ^ 3 : ↥A) : G) ∈ blockQ A := (C56.mem_blockQ_iff (a ^ 3)).2 h1
+  have h2 : ((a ^ 3 : ↥A) : G) ∈ blockQ A := (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff (a ^ 3)).2 h1
   have h3 : ((a ^ 3 : ↥A) : G) ∈ pCoreOf 2 X :=
     A4.pCoreOf_le_of_subnormal 2 (C1GN.isSubnormal_of_isBlock2 hA) h2
-  have h4 : (b ^ 3 : ↥X) ∈ CFSG.pCore 2 ↥X := (C56.mem_blockQ_iff (b ^ 3)).1 h3
+  have h4 : (b ^ 3 : ↥X) ∈ CFSG.pCore 2 ↥X := (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff (b ^ 3)).1 h3
   rw [← map_pow]
   exact (QuotientGroup.eq_one_iff _).2 h4
 

@@ -45,7 +45,7 @@ theorem toRE_injective : Function.Injective toRE :=
   fun _ _ h => AlgEquiv.ext fun x => congrArg (fun r : GF64 ≃+* GF64 => r x) h
 
 theorem exists_toRE_eq (σ : GF64 ≃+* GF64) : ∃ τ : GF64 ≃ₐ[ZMod 2] GF64, toRE τ = σ := by
-  refine ⟨AlgEquiv.ofRingEquiv (f := σ) (fun x => ?_), rfl⟩
+  refine ⟨AlgEquiv.ofCommutes (e := σ) (fun x => ?_), rfl⟩
   have : (σ : GF64 →+* GF64).comp (algebraMap (ZMod 2) GF64) = algebraMap (ZMod 2) GF64 :=
     RingHom.ext_zmod _ _
   exact congrArg (fun r : ZMod 2 →+* GF64 => r x) this

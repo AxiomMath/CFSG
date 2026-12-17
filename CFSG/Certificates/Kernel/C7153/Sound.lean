@@ -6,6 +6,11 @@ public import CFSG.RankThree.PartOne.HNB.F25
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Choose.Cast
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -19,24 +24,8 @@ theorem andB_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := 
   revert h
   cases a <;> cases b <;> decide
 
-theorem orB_true {a b : Bool} (h : orB a b = true) : a = true ∨ b = true := by
-  revert h
-  cases a <;> cases b <;> decide
-
-theorem sN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem letB_eq (y : ℕ) (k : ℕ → Bool) : letB y k = k y := by
   cases y <;> rfl
-
-theorem beq_of_eq {x y : ℕ} (h : x = y) : Nat.beq x y = true := by
-  subst h
-  exact Nat.beq_refl x
-
-theorem beq_false_of_ne {x y : ℕ} (h : x ≠ y) : Nat.beq x y = false := by
-  cases hb : Nat.beq x y
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
 
 theorem allN_true {n : ℕ} {f : ℕ → Bool} (h : allN n f = true) : ∀ i < n, f i = true := by
   induction n with
@@ -138,8 +127,6 @@ theorem ent_lo_hi {x s : ℕ} (hx : x < 32) (h : 5 ≤ s) : ent x s = 0 := by
   have h2 : (32 : ℕ) ≤ 2 ^ s := le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) h)
   rw [ent_eq, Nat.div_eq_of_lt (lt_of_lt_of_le hx h2), Nat.zero_mod]
 
-theorem lor_zero' (x : ℕ) : Nat.lor x 0 = x := Nat.or_zero x
-
 theorem zero_lor' (x : ℕ) : Nat.lor 0 x = x := Nat.zero_or x
 
 theorem ent_pk9 {x0 x1 x2 x3 x4 x5 x6 x7 x8 : ℕ} (h0 : x0 < 32) (h1 : x1 < 32) (h2 : x2 < 32)
@@ -173,7 +160,7 @@ theorem mulM_eq (A B : ℕ) : mulM A B = mul9 (ent A 0) (ent A 5) (ent A 10) (en
     (ent A 25) (ent A 30) (ent A 35) (ent A 40) (ent B 0) (ent B 5) (ent B 10) (ent B 15)
     (ent B 20) (ent B 25) (ent B 30) (ent B 35) (ent B 40) := by
   unfold mulM
-  rw [sN_eq, sN_eq]
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
 
 theorem decP_mulM (A B : ℕ) : decP (mulM A B) = decP A * decP B := by
   rw [mulM_eq, mul9, decP_pk9 (lt32 (fA_lt _ _)) (lt32 (fA_lt _ _)) (lt32 (fA_lt _ _))
@@ -185,14 +172,14 @@ theorem decP_mulM (A B : ℕ) : decP (mulM A B) = decP A * decP B := by
 
 theorem decP_cT (A : ℕ) : decP (cT A) = ((decP A).map (· ^ 5))ᵀ := by
   unfold cT
-  rw [sN_eq, decP_pk9 (lt32 (fC_lt _)) (lt32 (fC_lt _)) (lt32 (fC_lt _)) (lt32 (fC_lt _))
+  rw [KS.Ord.strictN_eqO, decP_pk9 (lt32 (fC_lt _)) (lt32 (fC_lt _)) (lt32 (fC_lt _)) (lt32 (fC_lt _))
     (lt32 (fC_lt _)) (lt32 (fC_lt _)) (lt32 (fC_lt _)) (lt32 (fC_lt _)) (lt32 (fC_lt _))]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [decP, dec_fC]
 
 theorem dec_det3 (A : ℕ) : dec (det3 A) = (decP A).det := by
   unfold det3
-  rw [sN_eq, Matrix.det_fin_three]
+  rw [KS.Ord.strictN_eqO, Matrix.det_fin_three]
   simp only [det9, dec_fA, dec_fM, dec_fN, decP, Matrix.of_apply, Matrix.cons_val',
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.empty_val',
     Matrix.cons_val_fin_one, Matrix.head_cons, Matrix.tail_cons, Matrix.head_fin_const]
@@ -206,7 +193,7 @@ theorem decP_idM : decP idM = 1 := by
 
 theorem pow5_eq (A : ℕ) : pow5 A = mulM (mulM (mulM A A) (mulM A A)) A := by
   unfold pow5
-  rw [sN_eq, sN_eq]
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
 
 theorem decP_pow5 (A : ℕ) : decP (pow5 A) = decP A ^ 5 := by
   rw [pow5_eq, decP_mulM, decP_mulM, decP_mulM]
@@ -263,7 +250,7 @@ theorem memK_sound {W : List ℕ} {k : ℕ} (h : memK W k = true) :
   | nil => exact absurd h Bool.false_ne_true
   | cons r W ih =>
     change orB (Nat.beq (Nat.land r 1023) k) (memK W k) = true at h
-    rcases orB_true h with h | h
+    rcases Hall82K.orB_eq_true82 h with h | h
     · exact ⟨r, by simp, Nat.eq_of_beq_eq_true h⟩
     · obtain ⟨s, hs, e⟩ := ih h
       exact ⟨s, by simp [hs], e⟩
@@ -287,12 +274,12 @@ theorem walkAC_sound {W : List ℕ} (hW : walkAC W = true) {a c : ℕ} (ha : a <
     (letB (yOf (25 * a + c)) fun y =>
       orB (notB (andB (Nat.beq (pow5 y) idM) (notB (Nat.beq y idM))))
         (memK W (25 * a + c))) = true at h
-  rcases orB_true h with h | h
+  rcases Hall82K.orB_eq_true82 h with h | h
   · rw [hn] at h
     exact absurd h (by decide)
   · rw [letB_eq] at h
-    rcases orB_true h with h | h
-    · rw [beq_of_eq hp, beq_false_of_ne hne] at h
+    rcases Hall82K.orB_eq_true82 h with h | h
+    · rw [beq_t hp, nbeqF hne] at h
       exact absurd h (by decide)
     · exact memK_sound h
 
@@ -382,7 +369,7 @@ theorem c7153K_sound {W : List ℕ} (hW : c7153K W = true) {M : Matrix (Fin 3) (
   obtain ⟨hwalk, hwits⟩ := andB_true hW
   obtain ⟨a, ha, c, hc, hy, hn⟩ := block_of_mem hdet hu ht h5
   have hn' : Nat.beq (fA (fM a (fC a)) (fM c (fC c))) 1 = true := by
-    apply beq_of_eq
+    apply beq_t
     apply dec_injOn _ (fA_lt _ _) _ (by norm_num)
     rw [dec_fA, dec_fM, dec_fM, dec_fC, dec_fC, hn, dec_one]
   have hp : pow5 (yOf (25 * a + c)) = idM := by
@@ -410,17 +397,6 @@ section Gens
 
 variable {G : Type*} [Group G]
 
-theorem pow_mul_of_comm {x z w : G} (hw : z * x = x * z * w) (cz : Commute w z) (m : ℕ) :
-    z ^ m * x = x * z ^ m * w ^ m := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    calc z ^ (m + 1) * x = z * (z ^ m * x) := by rw [pow_succ', mul_assoc]
-      _ = z * x * z ^ m * w ^ m := by rw [ih]; simp only [mul_assoc]
-      _ = x * z * (w * z ^ m) * w ^ m := by rw [hw]; simp only [mul_assoc]
-      _ = x * z * (z ^ m * w) * w ^ m := by rw [(cz.pow_right m).eq]
-      _ = x * z ^ (m + 1) * w ^ (m + 1) := by rw [pow_succ', pow_succ']; simp only [mul_assoc]
-
 theorem mul_pow_of_comm {x z w : G} (hw : z * x = x * z * w) (cx : Commute w x) (m : ℕ) :
     z * x ^ m = x ^ m * z * w ^ m := by
   induction m with
@@ -431,23 +407,6 @@ theorem mul_pow_of_comm {x z w : G} (hw : z * x = x * z * w) (cx : Commute w x) 
       _ = x ^ m * (z * x) * w ^ m := by rw [(cx.pow_left m).eq]; simp only [mul_assoc]
       _ = x ^ (m + 1) * z * w ^ (m + 1) := by
         rw [hw, pow_succ, pow_succ']
-        simp only [mul_assoc]
-
-theorem mul_pow_choose {x z w : G} (hw : z * x = x * z * w) (cx : Commute w x)
-    (cz : Commute w z) (n : ℕ) : (x * z) ^ n = x ^ n * z ^ n * w ^ n.choose 2 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    calc (x * z) ^ (n + 1) = x ^ n * z ^ n * w ^ n.choose 2 * (x * z) := by rw [pow_succ, ih]
-      _ = x ^ n * z ^ n * (w ^ n.choose 2 * x) * z := by simp only [mul_assoc]
-      _ = x ^ n * z ^ n * (x * w ^ n.choose 2) * z := by rw [(cx.pow_left _).eq]
-      _ = x ^ n * (z ^ n * x) * (w ^ n.choose 2 * z) := by simp only [mul_assoc]
-      _ = x ^ n * (x * z ^ n * w ^ n) * (z * w ^ n.choose 2) := by
-        rw [pow_mul_of_comm hw cz n, (cz.pow_left _).eq]
-      _ = x ^ n * x * (z ^ n * (w ^ n * z)) * w ^ n.choose 2 := by simp only [mul_assoc]
-      _ = x ^ n * x * (z ^ n * (z * w ^ n)) * w ^ n.choose 2 := by rw [(cz.pow_left n).eq]
-      _ = x ^ (n + 1) * z ^ (n + 1) * w ^ (n + 1).choose 2 := by
-        rw [Nat.choose_succ_succ', Nat.choose_one_right, pow_succ x, pow_succ z, pow_add w]
         simp only [mul_assoc]
 
 theorem star5_of_gens {y a b : G} (hab : a * b = y * b * a) (hay : a * y = y * a)
@@ -521,7 +480,7 @@ theorem star5_of_gens {y a b : G} (hab : a * b = y * b * a) (hay : a * y = y * a
       have hw : (y ^ (4 * (j * i))) ^ (5 : ℕ).choose 2 = 1 := by
         have hc : (5 : ℕ).choose 2 = 5 * 2 := by decide
         rw [hc, pow_mul, hy5k, one_pow]
-      rw [cxz.mul_pow, mul_pow_choose (hIJ i j) (ca.pow_pow i _).symm (cb.pow_pow j _).symm, hw,
+      rw [cxz.mul_pow, mul_pow_class_two (hIJ i j) (ca.pow_pow i _).symm (cb.pow_pow j _).symm, hw,
         hy5k, ← pow_mul, mul_comm i, pow_mul, ha5, ← pow_mul, mul_comm j, pow_mul, hb5]
       simp
     · exact (((ca.pow_left i).mul_left (cb.pow_left j)).mul_left

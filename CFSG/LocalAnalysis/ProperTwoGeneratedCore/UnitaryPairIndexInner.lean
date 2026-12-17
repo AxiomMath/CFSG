@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.UnitaryPairIndexModel
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.UnitaryPairIndexRootCenter
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureUnitaryExcludedGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -173,7 +175,7 @@ theorem le_hull_and_mem_root_torus {f : ℕ} (hf : 2 ≤ f) (hcard : Nat.card K 
         _ = ((θ r : L) : G)⁻¹ * (a * m * a⁻¹) * a := by rw [this]
         _ = ((θ r : L) : G)⁻¹ * a * m := by group
     rw [hK] at hk
-    rcases eq_one_or_eq_of_mem_zpowers hv hk with h1 | h1
+    rcases involution_zpowers_elements hv hk with h1 | h1
     · have ha : a = ((θ r : L) : G) := (inv_mul_eq_one.mp h1).symm
       refine ⟨ha ▸ (θ r).2, ?_⟩
       have : (⟨a, ha ▸ (θ r).2⟩ : L) = θ r := Subtype.ext ha

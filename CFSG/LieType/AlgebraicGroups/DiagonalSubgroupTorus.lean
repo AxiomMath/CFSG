@@ -72,7 +72,7 @@ theorem torusCommHopfAlgProperty_of_diagonal_points
     · refine ⟨?_, ?_⟩
       · rw [Ideal.Quotient.mkₐ_eq_mk, Bialgebra.Quotient.counit_mk, hcounitDet]
       · rw [Ideal.Quotient.mkₐ_eq_mk, Bialgebra.Quotient.comul_mk, hcomulDet]
-        simp [Ideal.Quotient.mkₐ_eq_mk]
+        simp
   have hspan : Algebra.adjoin k diag = ⊤ := by
     have hmap : Algebra.adjoin k
         (q '' (Set.range (fun p : ι × ι => glEntry k ι p.1 p.2) ∪ {glDetInv k ι})) = ⊤ := by

@@ -38,7 +38,7 @@ private theorem isSolvable_linearEquiv_of_finrank_eq_two {W : Type} [AddCommGrou
       (LinearMap.GeneralLinearGroup.congrLinearEquiv b.equivFun).trans
         Matrix.GeneralLinearGroup.toLin.symm
     have : Group.IsSolvable (Matrix.GeneralLinearGroup (Fin 2) (ZMod 3)) :=
-      CFSG.Quasithin.A38c15.isSolvable_gl2_zmod_three
+      ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.Lc.Res.isSolvable_gl_two_three
     exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
   have : Group.IsSolvable (LinearMap.GeneralLinearGroup (ZMod 3) W) := hgl
   exact Group.isSolvable_of_isSolvable_injective

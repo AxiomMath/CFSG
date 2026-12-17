@@ -1,6 +1,10 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515g.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,15 +20,15 @@ theorem map_conj_map_conj_eq {M A : Subgroup Γ} {d a : Γ}
     (hdA : d ∈ Subgroup.centralizer (A : Set Γ)) :
     (M.map (MulAut.conj a).toMonoidHom).map (MulAut.conj d).toMonoidHom =
       M.map (MulAut.conj a).toMonoidHom := by
-  rw [map_conj_map_conj]
+  rw [Subgroup.map_conj_map_conj]
   have hda : d * a = a * d := (Subgroup.mem_centralizer_iff.mp hdA a ha).symm
-  rw [hda, ← map_conj_map_conj M d a, map_conj_eq_of_mem_normalizer hdM]
+  rw [hda, ← Subgroup.map_conj_map_conj M d a, map_conj_eq_of_mem_normalizer' hdM]
 
 theorem mem_normalizer_orbitClosure_of_commute {M A : Subgroup Γ} {d : Γ}
     (hdM : d ∈ Subgroup.normalizer (M : Set Γ)) (hdA : d ∈ Subgroup.centralizer (A : Set Γ)) :
     d ∈ Subgroup.normalizer ((orbitClosure M A : Subgroup Γ) : Set Γ) := by
   rw [orbitClosure_eq_sSup]
-  refine mem_normalizer_sSup (fun K hK => ?_) (fun K hK => ?_)
+  refine mem_normalizer_sSup_of_map_mem_gn (fun K hK => ?_) (fun K hK => ?_)
   · obtain ⟨a, ha, rfl⟩ := hK
     rw [map_conj_map_conj_eq hdM ha hdA]
     exact ⟨a, ha, rfl⟩
@@ -35,7 +39,7 @@ theorem mem_normalizer_orbitClosure_of_commute {M A : Subgroup Γ} {d : Γ}
 theorem mem_normalizer_smear {M A : Subgroup Γ} {d : Γ}
     (hdM : d ∈ Subgroup.normalizer (M : Set Γ)) (hdA : d ∈ Subgroup.centralizer (A : Set Γ)) :
     d ∈ Subgroup.normalizer ((smear M A : Subgroup Γ) : Set Γ) :=
-  mem_normalizer_inf (mem_normalizer_orbitClosure_of_commute hdM hdA) (Subgroup.le_normalizer hdA)
+  mem_normalizer_inf_of_mem (mem_normalizer_orbitClosure_of_commute hdM hdA) (Subgroup.le_normalizer hdA)
 
 theorem mem_normalizer_fitting_smear {M A : Subgroup Γ} {d : Γ}
     (hdM : d ∈ Subgroup.normalizer (M : Set Γ)) (hdA : d ∈ Subgroup.centralizer (A : Set Γ)) :
@@ -55,12 +59,6 @@ theorem fitting_smear_le_orbitClosure {M A B : Subgroup Γ} (h : B ≤ A) :
 theorem fitting_smear_le_smear (M A : Subgroup Γ) :
     CFSG.inSubgroup CFSG.generalizedFitting (smear M A) ≤ smear M A :=
   Subgroup.map_subtype_le _
-
-theorem orbitClosure_le_of_le {L T A : Subgroup Γ} (hLT : L ≤ T)
-    (hAT : A ≤ Subgroup.normalizer (T : Set Γ)) : orbitClosure L A ≤ T :=
-  orbitClosure_le fun a ha => by
-    rintro _ ⟨x, hx, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp (hAT ha) x).mp (hLT hx)
 
 theorem le_centralizer_orbitClosure {X M A : Subgroup Γ}
     (hAX : A ≤ Subgroup.normalizer (X : Set Γ)) (hXM : X ≤ Subgroup.centralizer (M : Set Γ)) :
@@ -88,7 +86,7 @@ theorem orbitClosure_le_centralizer {A G M M' : Subgroup Γ} [Finite Γ]
   refine sSup_le_sSup fun K hK => ⟨conjOrbit_subset_lcal hAG hM' hK, fun hKM => h ?_⟩
   obtain ⟨b, hb, rfl⟩ := hK
   have := map_conj_mem_conjOrbit hKM (inv_mem hb)
-  rwa [map_conj_map_conj_inv] at this
+  rwa [conj_conj_inv] at this
 
 theorem eq_bot_of_le_centralizer {D J : Subgroup Γ} (hJD : J ≤ D)
     (hC : D ⊓ Subgroup.centralizer (J : Set Γ) = ⊥) {K : Subgroup ↥D}
@@ -105,7 +103,7 @@ theorem inSubgroup_generalizedFitting_eq [Finite Γ] {D J : Subgroup Γ} (hJ : J
     (hC : D ⊓ Subgroup.centralizer (J : Set Γ) = ⊥) :
     CFSG.inSubgroup CFSG.generalizedFitting D = J := by
   have hJD : J ≤ D := lcal_le hJ
-  have hJ0 : CFSG.IsComponent (J.subgroupOf D) := T515f.isComponent_of_mem_lcal hJ
+  have hJ0 : CFSG.IsComponent (J.subgroupOf D) := isComponent_subgroupOf_of_mem_lcal hJ
   have hlayer : CFSG.layer ↥D = J.subgroupOf D := by
     refine le_antisymm (sSup_le fun K hK => ?_) (CFSG.LocalCores.component_le_layer hJ0)
     rcases CFSG.LocalCores.distinct_components_commute hK hJ0 with rfl | hcomm

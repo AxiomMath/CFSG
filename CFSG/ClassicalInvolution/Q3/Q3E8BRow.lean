@@ -32,7 +32,7 @@ theorem e8D8Row3 : E8D8Row3 := by
       exact (hkc r hr).symm
   have h0' : φ ⟨R₀, hR₀, hk⟩ = none := h0 _ rfl
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
-  have hfund' : ModelFacts.IsFundTag t := modelFacts_isFundTag hft
+  have hfund' : ModelFacts.IsFundTag t := Asc77.isFundTag_modelFacts hft
   have hfin : Finite (modelUniv t n 3 1 Nat.prime_three).K :=
     ModelFacts.finite_modelUniv hp2 Nat.prime_three hfund' hadm
   have hne : Nonempty (TypeE8.Fund12 3 1) := by

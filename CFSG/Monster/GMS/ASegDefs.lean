@@ -68,9 +68,6 @@ theorem orderOf_eq_two_of_isConj' {a x : G} (ha : orderOf a = 2) (hx : IsConj a 
   rw [← ha]
   exact orderOf_injective (MulAut.conj c).toMonoidHom (MulAut.conj c).injective a
 
-theorem mul_self_eq_one_of_orderOf_two {x : G} (hx : orderOf x = 2) : x * x = 1 := by
-  rw [← sq, ← hx, pow_orderOf_eq_one]
-
 theorem mul_comm_of_mul_self {x t : G} (hx : x * x = 1) (ht : t * t = 1)
     (hxt : x * t * (x * t) = 1) : t * x = x * t :=
   calc t * x = (x * x) * t * x * (t * t) := by rw [hx, ht]; group

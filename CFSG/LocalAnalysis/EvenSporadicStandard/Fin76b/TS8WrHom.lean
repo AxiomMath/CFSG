@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8WrModel
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResCSA6
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3AutIso
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -15,7 +17,7 @@ abbrev Alt6 : Type := alternatingGroup (Fin 6)
 
 theorem alt6_nontrivial : ∃ s : Alt6, s ≠ 1 := by
   have : Nontrivial Alt6 :=
-    Finite.one_lt_card_iff_nontrivial.1 (by rw [CFSG.EvenSporadicStandard.M24Std.DRes.card_alt6]; norm_num)
+    Finite.one_lt_card_iff_nontrivial.1 (by rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num)
   exact exists_ne 1
 
 @[expose] noncomputable def rho (f : MulAut Alt6) : Equiv.Perm (Fin 10) :=
@@ -61,7 +63,7 @@ theorem dec_true_iff (τ : MulAut (Alt6 × Alt6)) (f₁ f₂ : MulAut Alt6) :
 theorem exists_dec (τ : MulAut (Alt6 × Alt6)) : ∃ d, Dec τ d := by
   have hnt : ∃ s : Alt6, s ≠ 1 := alt6_nontrivial
   rcases ProdAut.mulAut_prod_cases (fun N hN => DRes.alt6_hsimple N hN)
-      (fun a h => DRes.alt6_central h) hnt τ with ⟨hp1, hp2⟩ | ⟨hs1, hs2⟩
+      (fun a h => eq_one_of_forall_commute_alternatingGroup_six h) hnt τ with ⟨hp1, hp2⟩ | ⟨hs1, hs2⟩
   · obtain ⟨f₁, f₂, hf⟩ := ProdAut.exists_prod_preserve τ hp1 hp2
     exact ⟨(false, f₁, f₂), (dec_false_iff τ f₁ f₂).2 hf⟩
   · obtain ⟨f₁, f₂, hf⟩ := ProdAut.exists_prod_swap τ hs1 hs2

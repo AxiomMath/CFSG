@@ -38,28 +38,10 @@ theorem C23AModPair.symm {Mb L₁ L₂ : Subgroup (MulAut V)} {E₁ E₂ Z₁ Z�
   perm := fun m hm =>
     (h.perm m hm).elim (fun ⟨a, b, c, d⟩ => Or.inl ⟨b, a, d, c⟩) (fun ⟨a, b⟩ => Or.inr ⟨b, a⟩)
 
-theorem c23a_block_card_eq {L : Subgroup (MulAut V)} {E Z : Subgroup V}
-    (h : C23ABlock L E Z) : Nat.card ↥E = 2 ^ 3 * Nat.card ↥Z := by
-  obtain ⟨D⟩ := h.nat
-  have hZE : Z ≤ E := h.fix ▸ inf_le_left
-  have h1 := Subgroup.card_ker_mul_card_range D.θ
-  have hker : D.θ.ker = Z.subgroupOf E := by
-    ext u
-    rw [MonoidHom.mem_ker, D.θ_ker]
-    rfl
-  have hrange : Nat.card D.θ.range = 2 ^ 3 := by
-    rw [MonoidHom.range_eq_top.2 D.θ_surj, Subgroup.card_top,
-      Nat.card_congr (Multiplicative.toAdd : Multiplicative (Fin 3 → ZMod 2) ≃ (Fin 3 → ZMod 2))]
-    simp [Nat.card_eq_fintype_card, ZMod.card]
-  have hZ : Nat.card ↥(Z.subgroupOf E) = Nat.card ↥Z :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZE).toEquiv
-  rw [hker, hZ, hrange] at h1
-  rw [← h1, mul_comm]
-
 theorem c23a_block_rk_eq [Finite V] {L : Subgroup (MulAut V)} {E Z : Subgroup V}
     (h : C23ABlock L E Z) : rk ↥E = 3 + rk ↥Z := by
   unfold rk
-  rw [c23a_block_card_eq h, Nat.padicValNat_def,
+  rw [c23a_card_block h, Nat.padicValNat_def,
     Nat.multiplicity_mul (by norm_num) Nat.card_pos.ne', Nat.multiplicity_prime_pow,
     Nat.padicValNat_def]
 

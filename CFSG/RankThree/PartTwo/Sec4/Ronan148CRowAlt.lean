@@ -5,7 +5,6 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowAlt
 public import CFSG.Quasithin.Background.ONanE68M22
 public import CFSG.GH74.GLS.Balance.SolvAPIDefs
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 public import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 public import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item119K
@@ -13,7 +12,6 @@ public import CFSG.RankThree.PartTwo.Sec14.Item142ResProofPGL
 public import CFSG.RankThree.PartTwo.Sec20.OneSteps
 public import CFSG.RankThree.PartTwo.Sec21.Item211ProofListOf
 public import CFSG.RankThree.PartTwo.Sec4.Item41NarrowGriess
-public import CFSG.Walter.J1Props
 public import Certificates.Certificate8166
 
 public section
@@ -29,16 +27,16 @@ section Perm
 variable {α : Type} [Fintype α] [DecidableEq α]
 
 theorem eq_one_of_card_support_le_three {σ : Perm α} (hs : Perm.sign σ = 1)
-    (h3 : ¬ 3 ∣ orderOf σ) (hc : σ.support.card ≤ 3) : σ = 1 := by
-  have h1 := card_support_ne_one σ
-  rcases (show σ.support.card = 0 ∨ σ.support.card = 2 ∨ σ.support.card = 3 by omega) with
+    (h3 : ¬ 3 ∣ orderOf σ) (hc : σ.supportFinset.card ≤ 3) : σ = 1 := by
+  have h1 := card_supportFinset_ne_one σ
+  rcases (show σ.supportFinset.card = 0 ∨ σ.supportFinset.card = 2 ∨ σ.supportFinset.card = 3 by omega) with
     h | h | h
-  · exact support_eq_empty_iff.mp (Finset.card_eq_zero.mp h)
+  · exact supportFinset_eq_empty_iff.mp (Finset.card_eq_zero.mp h)
   · exfalso
-    rw [(card_support_eq_two.mp h).sign_eq] at hs
+    rw [(card_supportFinset_eq_two.mp h).sign_eq] at hs
     exact absurd hs (by decide)
   · exfalso
-    exact h3 (by rw [(card_support_eq_three_iff.mp h).orderOf])
+    exact h3 (by rw [(card_supportFinset_eq_three_iff.mp h).orderOf])
 
 theorem mul_cycleOf_mul_inv {e x : Perm α} (hxe : x * e = e * x) (a : α) :
     x * e.cycleOf a * x⁻¹ = e.cycleOf (x a) := by
@@ -85,7 +83,7 @@ theorem isThreeCycle_cycleOf {e : Perm α} (he : e ^ 3 = 1) {a : α} (ha : e a �
   have hdvd : orderOf (e.cycleOf a) ∣ 3 :=
     (orderOf_cycleOf_dvd_orderOf e a).trans (orderOf_dvd_of_pow_eq_one he)
   have hne : e.cycleOf a ≠ 1 := fun h => ha (by rw [← cycleOf_apply_self, h, Perm.one_apply])
-  rw [← card_support_eq_three_iff, ← hc.orderOf]
+  rw [← card_supportFinset_eq_three_iff, ← hc.orderOf]
   rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
   · exact absurd (orderOf_eq_one_iff.mp h) hne
   · exact h
@@ -294,15 +292,15 @@ theorem eq_one_of_forall_mem_pPrimeCoreOf (hα : Fintype.card α ≤ 12) {E : Su
   have hx3 : ¬ 3 ∣ orderOf x := fun h3 =>
     absurd (Nat.Coprime.eq_one_of_dvd (Sec14.coprime_card_pPrimeCoreOf 3 _)
       (h3.trans (Subgroup.orderOf_dvd_natCard _ hx₀))) (by norm_num)
-  have hsupp : 4 ≤ x.support.card := by
+  have hsupp : 4 ≤ x.supportFinset.card := by
     by_contra h
     exact hx1 (eq_one_of_card_support_le_three hxA hx3 (by omega))
-  have hfix : ∀ e ∈ E, e ≠ 1 → ∀ y, e y = y ↔ y ∈ x.support := by
+  have hfix : ∀ e ∈ E, e ≠ 1 → ∀ y, e y = y ↔ y ∈ x.supportFinset := by
     intro e he he1
     set T := Finset.univ.filter (fun y => e y = y) with hT
-    have hsub : x.support ⊆ T := by
+    have hsub : x.supportFinset ⊆ T := by
       intro y hy
-      rw [Perm.mem_support] at hy
+      rw [Perm.mem_supportFinset_iff] at hy
       simp only [hT, Finset.mem_filter, Finset.mem_univ, true_and]
       by_contra h
       exact hy (apply_eq_of_mem_pPrimeCoreOf (hE3 e he) (hx e he he1) h)
@@ -312,7 +310,7 @@ theorem eq_one_of_forall_mem_pPrimeCoreOf (hα : Fintype.card α ≤ 12) {E : Su
       have := hx e he he1
       rw [hbot, Subgroup.mem_bot] at this
       exact hx1 this
-    have heq : x.support = T := Finset.eq_of_subset_of_card_le hsub (by omega)
+    have heq : x.supportFinset = T := Finset.eq_of_subset_of_card_le hsub (by omega)
     intro y
     rw [heq]
     simp [hT]
@@ -320,9 +318,9 @@ theorem eq_one_of_forall_mem_pPrimeCoreOf (hα : Fintype.card α ≤ 12) {E : Su
     by_contra h
     push Not at h
     exact he₀1 (Equiv.ext h)
-  have hωT : ω ∉ x.support := fun h => hω ((hfix e₀ he₀E he₀1 ω).mpr h)
+  have hωT : ω ∉ x.supportFinset := fun h => hω ((hfix e₀ he₀E he₀1 ω).mpr h)
   have : Fintype E := Fintype.ofFinite E
-  have hmaps : ∀ g ∈ (Finset.univ : Finset E), (g : Perm α) ω ∈ x.supportᶜ := by
+  have hmaps : ∀ g ∈ (Finset.univ : Finset E), (g : Perm α) ω ∈ x.supportFinsetᶜ := by
     intro g _
     rw [Finset.mem_compl]
     intro hg
@@ -372,7 +370,7 @@ theorem rowS148_alternatingGroup {n : ℕ} (hn5 : 5 ≤ n) (hn : n ≤ 12) :
     have he1' : e ≠ 1 := fun h => he1 (by rw [h, map_one])
     have h1 : ι r ∈ (pPrimeCoreOf 3 (Subgroup.centralizer ({e} : Set (alternatingGroup (Fin n))))).map
         ι := ⟨r, hR e he he1' hr, rfl⟩
-    rw [map_pPrimeCoreOf_of_injective ι hιinj, RonanK429H.map_centralizer_singleton ι hιinj e,
+    rw [map_pPrimeCoreOf_of_injective ι hιinj, k329o3f_centralizer_map ι hιinj e,
       Subgroup.range_subtype, inf_comm] at h1
     exact h1
 

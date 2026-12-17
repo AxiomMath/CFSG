@@ -131,7 +131,7 @@ private theorem gram_switch_aux
       rw [hv'_def]
       rw [le_list_sum (σ (x, 1)) (n.map fun g => σ (g, 1) v)]
       rw [list_map_map_apply]
-      exact congrArg List.sum (list_map_congr n _ _ fun g _ => σ_inl_w σ v x g)
+      exact congrArg List.sum (list_map_congr n _ _ fun g _ => σ_mul_w σ v x g)
     have hA : B v' (σ (x, 1) v') = (n.map fun g => B (σ (g, 1) v) (σ (x, 1) v')).sum := by
       rw [hv'_def, bilin_sum_left, list_map_map_apply]
     have h1 : B v' (σ (x, 1) v')

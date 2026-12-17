@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Co1Patterson.AmalgamInnerCount
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,21 +17,6 @@ local notation "C[" x "]" => Subgroup.centralizer ({x} : Set _)
 section Conj
 
 variable {G : Type*} [Group G]
-
-theorem map_conj_inf (c x y : G) :
-    (C[x] ⊓ C[y]).map (MulAut.conj c).toMonoidHom = C[c * x * c⁻¹] ⊓ C[c * y * c⁻¹] := by
-  ext g
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    obtain ⟨h1, h2⟩ := mem_inf.1 hk
-    exact mem_inf.2 ⟨(mem_cent_conj_iff c k x).1 h1, (mem_cent_conj_iff c k y).1 h2⟩
-  · intro hg
-    obtain ⟨h1, h2⟩ := mem_inf.1 hg
-    have e : c * (c⁻¹ * g * c) * c⁻¹ = g := by group
-    refine ⟨c⁻¹ * g * c, mem_inf.2 ⟨(mem_cent_conj_iff c _ x).2 (by rw [e]; exact h1),
-      (mem_cent_conj_iff c _ y).2 (by rw [e]; exact h2)⟩, ?_⟩
-    show c * (c⁻¹ * g * c) * c⁻¹ = g
-    exact e
 
 theorem AutInnerModAt.conj {x y : G} (h : AutInnerModAt x y) (c : G) :
     AutInnerModAt (c * x * c⁻¹) (c * y * c⁻¹) := by
@@ -107,17 +93,17 @@ theorem coreData_native : CoreData K₀ R₀ vSub where
 theorem rx_mul_self : rx * rx = typeSystemC.z := by
   have h := rep_rx.mul rep_rx
   rw [innerElemOK_parts.2.2.1, ← map_mul] at h
-  exact centEmb_injective (h.eq rep_z')
+  exact centEmb_injective (h.eq TwistNative.rep_z_row)
 
 theorem ry_mul_self : ry * ry = yH 0 := by
   have h := rep_ry.mul rep_ry
   rw [innerElemOK_parts.2.2.2.1, ← map_mul] at h
-  exact centEmb_injective (h.eq rep_w')
+  exact centEmb_injective (h.eq TwistNative.rep_w_row)
 
 theorem kH_one_pow : kH 1 ^ 15 = 1 := by
   have h := (rep_kH (j := 1) (by norm_num)).pow 15
   rw [innerElemOK_parts.2.1, ← map_pow] at h
-  exact centEmb_injective (h.eq rep_one')
+  exact centEmb_injective (h.eq TwistNative.rep_one_row)
 
 theorem stabWords_lt (i : ℕ) : ∀ j ∈ stabWords.getD i [], j < 2 := by
   by_cases hi : i < 2

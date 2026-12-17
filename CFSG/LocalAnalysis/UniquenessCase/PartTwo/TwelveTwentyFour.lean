@@ -14,20 +14,6 @@ variable {G : Type} [Group G] [Finite G]
 
 namespace TwelveTwentyFour
 
-theorem ne_bot_of_isComponentOf {A : Type*} [Group A] {L X : Subgroup A}
-    (hL : IsComponentOf L X) : L ≠ ⊥ := by
-  intro h0
-  obtain ⟨-, -, -, hs⟩ := hL
-  obtain ⟨a, b, hab⟩ := hs.toNontrivial.exists_pair_ne
-  induction a using QuotientGroup.induction_on with
-  | H a =>
-    induction b using QuotientGroup.induction_on with
-    | H b =>
-      apply hab
-      have ha : a = 1 := Subtype.ext (Subgroup.mem_bot.1 (h0 ▸ a.2))
-      have hb : b = 1 := Subtype.ext (Subgroup.mem_bot.1 (h0 ▸ b.2))
-      rw [ha, hb]
-
 end TwelveTwentyFour
 
 theorem twelve_twentyFour (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h127 : R127 D)
@@ -49,8 +35,8 @@ theorem twelve_twentyFour (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h127
         IsDirSumOver (conjSet Y (Mbar D.M V₀ V h.isElemAbelian)) commV ∧
         CFSG.Open.IsSubnormal L Y ∧ IsNaturalO4Plus Y e ∧ mBar D.M V₀ V h.isElemAbelian = e := by
   have hM1 : Mbar D.M V₀ V h.isElemAbelian ≠ ⊥ := fun hb =>
-    TwelveTwentyFour.ne_bot_of_isComponentOf hL (le_bot_iff.1 (hb ▸ hL.1))
-  rcases h4128 (Vtil V₀ V h.isElemAbelian) (s15_Infra_vtil_sq_eq_one V₀ V h.isElemAbelian)
+    B15P4.ne_bot_of_isComponentOf hL (le_bot_iff.1 (hb ▸ hL.1))
+  rcases h4128 (Vtil V₀ V h.isElemAbelian) (s15_LP_vtil_sq_eq_one V₀ V h.isElemAbelian)
       (Mbar D.M V₀ V h.isElemAbelian)
       (fun _ hP hN h2 => s15_Kbar_eq_bot_of_normal_isPGroup D h hP hN h2)
       (TwelveSeventeen.isBasicModule D hx h61 h127 h1214 h hM1) L hL H hH with

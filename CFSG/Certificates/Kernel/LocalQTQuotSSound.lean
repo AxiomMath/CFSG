@@ -21,7 +21,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Five
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
@@ -30,7 +29,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.Walter.Defs
-public import Certificates.Certificate8026Base
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Certificates.Kernel.Orders.Mat
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -40,17 +43,13 @@ open CFSG.KC.Ord CFSG.KC.LQT.S CFSG.KC.LQT.L CFSG.KC.LQT.PW CFSG.KC.LQT.BC
 open CFSG.KC.LQT.PP CFSG.KC.LQT.BW CFSG.KC.LQT.BT CFSG.KC.LQT.BS
 open CFSG.KC.LQT.BW.Pf CFSG.QuasithinUnique.K1.SporadicPerm CFSG.QuasithinUnique.Ch1.SporLat
 open CFSG.KC.LQT.RW.Pf CFSG.KC.LQT.RB.Pf CFSG.KC.LQT.BS.Pf
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 theorem getK_getD {α : Type} : ∀ (l : List α) (i : Nat) (d : α),
     CFSG.KC.LQT.Syl.getK l i d = l.getD i d
   | [], _, _ => rfl
   | _ :: _, 0, _ => rfl
   | _ :: t, i + 1, d => getK_getD t i d
-
-theorem img_wordTabA {tabs : Array (Array Nat)} {n : Nat} {v : List Nat} {i : Nat} (hi : i < n) :
-    img (wordTabA tabs n v) i = CFSG.QuasithinUnique.Ch1.SporLat.wordImg tabs v i := by
-  simp [img, wordTabA, Array.getD_eq_getD_getElem?, hi]
 
 theorem rep_wordTabA {n w : Nat} (hw : n ≤ 2 ^ w) (tabs : Array (Array Nat)) (TC : List Nat)
     (v : List Nat) (hv : ∀ l ∈ v, l < tabs.size ∧ Rep n w (TC.getD l 0) tabs[l]!) :
@@ -75,7 +74,7 @@ theorem rep_wordTabA {n w : Nat} (hw : n ≤ 2 ^ w) (tabs : Array (Array Nat)) (
       have e2 : wordC n w TC (a :: v) = mulW n w (TC.getD a 0) (wordC n w TC v) := by
         change CFSG.KC.LQT.Syl.letN (wordC n w TC v)
           (fun c => mulW n w (CFSG.KC.LQT.Syl.getK TC a 0) c) = _
-        rw [CFSG.KC.LQT.BS.Pf.letN_eq, getK_getD]
+        rw [CM.letN_eq', getK_getD]
       rw [e1, e2, mulW, imgW_ofFnW (fun j _ => imgW_lt _ _ _) hi, h2]
       exact ⟨(hra.2 _ h1).1, (hra.2 _ h1).2⟩
   refine ⟨by simp [wordTabA], fun i hi => ?_⟩
@@ -105,7 +104,7 @@ theorem rep_powC {n w c : Nat} {t : Array Nat} (hw : n ≤ 2 ^ w) (hc : Rep n w 
   | k + 1 => by
     have e : powC n w c (k + 1) = mulW n w c (powC n w c k) := by
       change CFSG.KC.LQT.Syl.letN (powC n w c k) _ = _
-      rw [letN_eq]
+      rw [CM.letN_eq']
     rw [e]
     exact rep_mul hc (rep_powC hw hc k)
 
@@ -138,11 +137,6 @@ theorem applyTab_idTab {n : Nat} {T : List Nat} (hT : ∀ x ∈ T, x < n) : appl
   exact List.map_congr_left fun x hx => by
     simp [img, idTab, Array.getD_eq_getD_getElem?, hT x hx]
 
-theorem zip_map_same {α β γ : Type} (f : α → β) (g : α → γ) :
-    ∀ xs : List α, (xs.map f).zip (xs.map g) = xs.map fun x => (f x, g x)
-  | [] => rfl
-  | x :: xs => by simp [zip_map_same f g xs]
-
 theorem entQ_spec {w nb r M lg g : Nat} {app : Nat → List Nat → List Nat} {E PG : Nat → Nat}
     {oC j : Nat} (h : entQ w nb r M lg g app E PG oC j = true) :
     (j + 1 < M → keyC w nb (E j) < keyC w nb (E (j + 1))) ∧
@@ -155,13 +149,13 @@ theorem entQ_spec {w nb r M lg g : Nat} {app : Nat → List Nat → List Nat} {E
   dsimp only at h
   simp only [allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h4⟩ := h
-  refine ⟨fun hj => P.blt_iff.1 (impB_true h1 (P.blt_iff.2 hj)), fun t ht => ?_, ?_⟩
+  refine ⟨fun hj => blt_eq_true.1 (PH.impB_true h1 (blt_eq_true.2 hj)), fun t ht => ?_, ?_⟩
   · rw [rangeK_eq', allL_eq, List.all_eq_true] at h2
     exact h2 t (List.mem_range.2 ht)
-  · rw [orB_eq, Bool.or_eq_true, P.beq_iff, letB_eq, letB_eq] at h4
+  · rw [L52I.orB_eq, Bool.or_eq_true, beq_eq_true, Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at h4
     rcases h4 with h4 | h4
     · exact Or.inl h4
-    · simp only [Bool.and_eq_true, P.blt_iff, P.beq_iff] at h4
+    · simp only [Bool.and_eq_true, blt_eq_true, beq_eq_true] at h4
       exact Or.inr h4
 
 theorem quotS_sound {n w : Nat} (hw : n ≤ 2 ^ w) (B : List Nat) (L : List (Array Nat))
@@ -183,17 +177,17 @@ theorem quotS_sound {n w : Nat} (hw : n ≤ 2 ^ w) (B : List Nat) (L : List (Arr
     rw [genL_eq, List.map_map]
     rfl
   rw [hGcE] at hitw hrows hmo
-  have hMr' : M = r := P.beq_iff.1 hMr
+  have hMr' : M = r := beq_eq_true.1 hMr
   have hM : 0 < M := by omega
   rw [allL_eq, List.all_eq_true] at hB
-  have hB' : ∀ b ∈ B, b < n := fun b hb => P.blt_iff.1 (hB b hb)
+  have hB' : ∀ b ∈ B, b < n := fun b hb => blt_eq_true.1 (hB b hb)
   rw [List.all_eq_true] at hxs
   have hxs2 : ∀ x ∈ xs, (∀ l ∈ x.w, l < L.length) ∧ x.m % 2 = 1 := by
     intro x hx
     have := hxs (x.w, x.k, x.m) (List.mem_map.2 ⟨x, hx, rfl⟩)
-    rw [andB_eq, Bool.and_eq_true, allL_eq, List.all_eq_true, P.beq_iff] at this
+    rw [Misc.E6Std.andB_eq', Bool.and_eq_true, allL_eq, List.all_eq_true, beq_eq_true] at this
     refine ⟨fun l hl => ?_, this.2⟩
-    have := P.blt_iff.1 (this.1 l hl)
+    have := blt_eq_true.1 (this.1 l hl)
     rwa [lenA_eq, hLC] at this
   have hgen : ∀ x ∈ xs, Rep n w (gcQ n w LC x) (quotGt n L x) := by
     intro x hx
@@ -203,7 +197,7 @@ theorem quotS_sound {n w : Nat} (hw : n ≤ 2 ^ w) (B : List Nat) (L : List (Arr
       exact ⟨by simpa using hl', by simpa using hL l hl'⟩
     have := rep_powC hw (rep_wordTabA hw L.toArray LC x.w hv) x.k
     change Rep n w (CFSG.KC.LQT.Syl.letN (wordC n w LC x.w) fun c => powC n w c x.k) _
-    rw [letN_eq]
+    rw [CM.letN_eq']
     exact this
   set G := xs.map (quotGt n L) with hGdef
   set Gi := xs.map (quotGi n L) with hGidef
@@ -233,7 +227,7 @@ theorem quotS_sound {n w : Nat} (hw : n ≤ 2 ^ w) (B : List Nat) (L : List (Arr
       exact List.mem_map.2 ⟨x, hx, rfl⟩
     have := hitw _ hmem
     rw [allL_eq, List.all_eq_true] at this
-    exact P.beq_iff.1 (this b hb)
+    exact beq_eq_true.1 (this b hb)
   have hpow : ∀ i < xs.length, ∀ b ∈ B, img (powTab n G[i]! xs[i]!.m) b = b := by
     intro i hi b hb
     rw [hGj i hi, getElem!_pos xs i hi]
@@ -281,7 +275,7 @@ theorem quotS_sound {n w : Nat} (hw : n ≤ 2 ^ w) (B : List Nat) (L : List (Arr
     rw [hpts] at this
     have := allR_true this (j % L2) (Nat.mod_lt _ hL0)
     rw [Nat.div_add_mod'] at this
-    have := impB_true this (P.blt_iff.2 hj)
+    have := PH.impB_true this (blt_eq_true.2 hj)
     simpa only [lenA_eq] using this
   have hov : Val n (ptsOf B G).length (ptsOf B G) := by
     refine ⟨rfl, fun x hx => ?_⟩

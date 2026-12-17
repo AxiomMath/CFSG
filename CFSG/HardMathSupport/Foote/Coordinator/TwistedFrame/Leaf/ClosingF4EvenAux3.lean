@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.ClosingF4EvenAux2
+import CFSG.Mathlib.Algebra.CharP.Lemmas
 
 public noncomputable section
 

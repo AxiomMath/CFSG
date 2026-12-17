@@ -12,44 +12,6 @@ open Equiv Equiv.Perm
 
 variable {G : Type} [Group G] [Finite G] {T L V H : Subgroup G}
 
-omit [Finite G] in
-theorem oTwoUpper_idem' (X : Subgroup G) : oTwoUpper (oTwoUpper X) = oTwoUpper X :=
-  le_antisymm (oTwoUpper_le _) ((Subgroup.closure_le _).mpr fun _ hx =>
-    mem_oTwoUpper_of_odd (mem_oTwoUpper_of_odd hx.1 hx.2) hx.2)
-
-theorem oTwoUpper_sup_of_sylow {X S : Subgroup G} (hS : IsSylowTwoOf S X) :
-    oTwoUpper X ⊔ S = X := by
-  have hKX : oTwoUpper X ≤ X := oTwoUpper_le X
-  refine le_antisymm (sup_le hKX hS.1) ?_
-  have h1 : (oTwoUpper X ⊔ S).relIndex X ∣ S.relIndex X :=
-    Subgroup.relIndex_dvd_of_le_left X le_sup_right
-  have h2 : (oTwoUpper X ⊔ S).relIndex X ∣ (oTwoUpper X).relIndex X :=
-    Subgroup.relIndex_dvd_of_le_left X le_sup_left
-  have h3 : ∃ m : ℕ, (oTwoUpper X).relIndex X = 2 ^ m := by
-    have hn : ((oTwoUpper X).subgroupOf X).Normal :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer hKX).mpr (le_normalizer_oTwoUpper X)
-    have hp : IsPGroup 2 (↥X ⧸ (oTwoUpper X).subgroupOf X) := by
-      intro q
-      obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective q
-      obtain ⟨k, hk⟩ := exists_pow_mem_oTwoUpper X h.2
-      refine ⟨k, ?_⟩
-      rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-      exact Subgroup.mem_subgroupOf.mpr hk
-    obtain ⟨m, hm⟩ := hp.exists_card_eq
-    exact ⟨m, by rw [Subgroup.relIndex, Subgroup.index_eq_card, hm]⟩
-  obtain ⟨m, hm⟩ := h3
-  rw [hm] at h2
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2
-  have hj0 : j = 0 := by
-    by_contra hne
-    apply hS.2.2
-    have h2d : 2 ∣ (oTwoUpper X ⊔ S).relIndex X := by
-      rw [hj]
-      exact dvd_pow_self 2 hne
-    exact h2d.trans h1
-  rw [hj0, pow_zero] at hj
-  exact Subgroup.relIndex_eq_one.mp hj
-
 @[expose] def preim (π : ↥H →* Equiv.Perm (Fin 7)) (R : Subgroup (Equiv.Perm (Fin 7))) :
     Subgroup G :=
   (R.comap π).map H.subtype
@@ -103,7 +65,7 @@ theorem s3_preim (S : Setting147 G T L V H) {π : ↥H →* Equiv.Perm (Fin 7)}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set X := preim π R with hXdef
   have hTH : T ≤ H := le_sup_right.trans S.hz.1.1
-  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTH
+  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTH
   have hTX : T ≤ X := fun t ht => mem_preim.mpr ⟨hTH ht, hTR ⟨⟨t, hTH ht⟩, ht, rfl⟩⟩
   have hXH : X ≤ H := preim_le π R
   have hkerT : π.ker ≤ T.subgroupOf H := hker ▸ pCore_le_T S
@@ -125,7 +87,7 @@ theorem s3_preim (S : Setting147 G T L V H) {π : ↥H →* Equiv.Perm (Fin 7)}
     rw [← h1]
     exact Dvd.dvd.mul_right h2 _
   have hsup : oTwoUpper X ⊔ T = X := oTwoUpper_sup_of_sylow hTsylX
-  refine ⟨oTwoUpper_idem' X, hTX.trans (le_normalizer_oTwoUpper X), ?_⟩
+  refine ⟨S15221.oTwoUpper_idem_eq X, hTX.trans (le_normalizer_oTwoUpper X), ?_⟩
   rw [hsup]
   have hnX : ¬ X ≤ Subgroup.normalizer (T : Set G) := by
     intro hXN

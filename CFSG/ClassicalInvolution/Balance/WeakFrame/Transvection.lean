@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.WeakFrame.Frame
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -60,7 +62,7 @@ theorem mul_mem_axis (hK : WeakInSigma F E K) (hE : ∀ x ∈ E, x * x = 1) {x y
   have h4 := (axisSub E K).mul_mem hxa hya
   have e1 : x * a * (y * a) = x * y := by
     calc x * a * (y * a) = x * (a * y) * a := by group
-      _ = x * (y * a) * a := by rw [comm_of_sq_eq_one hE haE hy]
+      _ = x * (y * a) * a := by rw [comm_of_sq hE haE hy]
       _ = x * y * (a * a) := by group
       _ = x * y := by rw [hE a haE, mul_one]
   rwa [e1] at h4
@@ -110,7 +112,7 @@ theorem conj_eq_mul_of_not_mem_axis (hK : WeakInSigma F E K) (hE : ∀ x ∈ E, 
   · have hzE : z ∈ E := by rw [← h]; exact hcE
     calc w * x * w⁻¹ = (w * x * w⁻¹ * x⁻¹) * x := by group
       _ = z * x := by rw [h]
-      _ = x * z := comm_of_sq_eq_one hE hzE hx
+      _ = x * z := comm_of_sq hE hzE hx
 
 theorem conj_inv_eq (hK : WeakInSigma F E K) (hE : ∀ x ∈ E, x * x = 1)
     (hodd : Odd (Nat.card F)) {z : G} (hz : IsCentralInvolution K z) {w : G}
@@ -138,7 +140,7 @@ theorem conj_inv_eq (hK : WeakInSigma F E K) (hE : ∀ x ∈ E, x * x = 1)
 theorem exists_mem_normPart_not_mem_centPart (hK : WeakInSigma F E K) (hE : ∀ x ∈ E, x * x = 1)
     (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F) :
     ∃ w ∈ normPart K E, w ∉ centPart K E := by
-  have hfin := finite_of_odd_card hodd
+  have hfin := card_odd_finite hodd
   obtain ⟨z, hzm, hzE⟩ := hK.member
   have hz := hzm.isCentralInvolution
   obtain ⟨φ, hφ, hdiag, hker⟩ := hK.chart
@@ -188,7 +190,7 @@ theorem exists_mem_normPart_not_mem_centPart (hK : WeakInSigma F E K) (hE : ∀ 
     exact congrArg Subtype.val this
   have hss : (e₀ * z) * (e₀ * z) = 1 := by
     calc e₀ * z * (e₀ * z) = e₀ * (z * e₀) * z := by group
-      _ = e₀ * (e₀ * z) * z := by rw [comm_of_sq_eq_one hE hzE he₀E]
+      _ = e₀ * (e₀ * z) * z := by rw [comm_of_sq hE hzE he₀E]
       _ = (e₀ * e₀) * (z * z) := by group
       _ = 1 := by rw [he₀sq, hz.sq, one_mul]
   have ht : (e₀ * z) * (m : G) = (w₁ : G) * e₀ * (w₁ : G)⁻¹ := by

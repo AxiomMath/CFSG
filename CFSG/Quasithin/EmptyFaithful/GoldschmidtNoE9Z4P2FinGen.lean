@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,10 +36,6 @@ theorem elem_mem (i j : Fin n) (h : i < j) : elem i j h ∈ unitriangular n (ZMo
 
 def supp (u : Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) : Finset (Fin n × Fin n) :=
   Finset.univ.filter fun p => p.1 < p.2 ∧ (u : Matrix (Fin n) (Fin n) (ZMod 2)) p.1 p.2 ≠ 0
-
-theorem zmod_two_eq_one {x : ZMod 2} (hx : x ≠ 0) : x = 1 := by
-  revert x
-  decide
 
 theorem mul_elem_apply_of_ne (u : Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) (i j : Fin n)
     (h : i < j) (k : Fin n) {l : Fin n} (hl : l ≠ j) :
@@ -120,12 +119,6 @@ theorem closure_involutions_unitriangular (n : ℕ) :
       rw [hu1]
       exact Subgroup.one_mem _
 
-theorem smul_eq_map {G : Type*} [Group G] (a : MulAut G) (S : Subgroup G) :
-    a • S = S.map a.toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_smul_pointwise_iff_exists, Subgroup.mem_map]
-  rfl
-
 theorem closure_involutions_map {G N : Type*} [Group G] [Group N] (f : G →* N)
     (hf : Function.Injective f) (S : Subgroup G)
     (h : Subgroup.closure {x | x ∈ S ∧ x * x = 1} = S) :
@@ -167,7 +160,7 @@ theorem sl2_sylow_gen_involutions (n : ℕ)
         rfl
       rw [Sylow.coe_subgroup_smul, hQ] at h1
       exact h1.symm
-    rw [hUeq, E9P2.FinGen.smul_eq_map]
+    rw [hUeq, mulAut_smul_eq_map]
     exact E9P2.FinGen.closure_involutions_map _ (MulAut.conj g).injective _
       (E9P2.FinGen.closure_involutions_unitriangular n)
 

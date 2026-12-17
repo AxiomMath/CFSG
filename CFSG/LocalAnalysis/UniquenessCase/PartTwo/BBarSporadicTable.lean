@@ -92,7 +92,7 @@ theorem isSpor_barInf_of_isSpor_bar2 {M L : Subgroup G} (hL : L ∈ calC M)
     (h : IsSpor (Bar2 L) s) : IsSpor (BarInf L) s := by
   obtain ⟨e⟩ := h
   have : IsSimpleGroup (Bar2 L) := e.isSimpleGroup_congr.mpr hsimp
-  obtain ⟨f⟩ := uc22p21k_barInf_equiv_of_center_bot hL.2.2 (uc22p21k_center_eq_bot hL.2.2)
+  obtain ⟨f⟩ := uc22p21k_barInf_equiv_of_center_bot hL.2.2 (GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2)
   exact ⟨f.trans e⟩
 
 theorem bBar_conjClosure_le_tableA {D : Data G} {V₀ V : Subgroup G} (hV : Hyp125 D V₀ V)
@@ -133,7 +133,7 @@ theorem isSpor_bar2_of_isSpor_barInf {M L : Subgroup G} (hL : L ∈ calC M)
   have hZ : Subgroup.center (Bar2 L) = ⊥ :=
     Inputs1719.center_eq_bot_of_perfect_odd_cover (e1.symm.trans f)
       (uc22p20p_odd_center_bar2 ↥L) hcov
-  obtain ⟨e2⟩ := uc22p21k_quotCenter_equiv hZ
+  obtain ⟨e2⟩ := nonempty_quotCenter_mulEquiv hZ
   exact ⟨e2.symm.trans (e1.symm.trans f)⟩
 
 theorem barSub_ne_bot_of_two_le_pRank_bar2 {D : Data G} {V₀ V : Subgroup G}

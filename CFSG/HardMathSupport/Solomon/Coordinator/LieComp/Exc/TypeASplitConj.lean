@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TypeAPinHom
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TypeASplit
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -38,7 +39,7 @@ theorem slSubfieldIncl_injective (K : Subfield L) (ν : ℕ) :
 theorem largeEvenSL_isPerfect {K : Type} [Field K] {ν : ℕ} (hν : 3 ≤ ν) :
     Group.IsPerfect ↥(CFSG.Assembly.LargeEvenSLGroup (Fin ν) K) := by
   have : Group.IsPerfect SL(ν, K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hν
+    ClassicalModels.specialLinear_isPerfect_of_three_le hν
   exact Group.IsPerfect.ofSurjective
     (f := (Matrix.SpecialLinearGroup.toGLKerEquiv (n := Fin ν) (R := K)).toMonoidHom)
     Matrix.SpecialLinearGroup.toGLKerEquiv.surjective
@@ -249,7 +250,7 @@ theorem split_exists_hom_W (hT : rootDiagUnit τ ta ∈ S.D.torus)
     obtain ⟨c, hc⟩ := exists_map_eq_of_forall_mem_range K.subtype_injective Y fun i j => by
       have := congrArg (fun Z : SL(ν, L) => (Z : Matrix (Fin ν) (Fin ν) L) i j) hY
       simp only [Matrix.SpecialLinearGroup.map_apply_coe,
-        Matrix.map_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom] at this
+        Matrix.map_apply, RingEquiv.toRingHom_eq_coe] at this
       exact ⟨⟨_, (mem_fixSubfield σQ).2 this⟩, rfl⟩
     refine ⟨Matrix.SpecialLinearGroup.toGLKerEquiv c, ?_⟩
     show Matrix.SpecialLinearGroup.map K.subtype

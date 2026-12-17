@@ -11,6 +11,7 @@ import CFSG.RankThree.PartTwo.Sec20.SimsAscBridgeL2OddGroup
 import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411L2Odd
 import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import CFSG.GH74.GLS.IVK.L2.Transport
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 

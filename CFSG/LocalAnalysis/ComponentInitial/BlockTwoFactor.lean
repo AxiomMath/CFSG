@@ -31,7 +31,7 @@ theorem inner_le_range_quotientActionHom {X N : Subgroup G} (hN : N ≤ normaliz
   rintro _ ⟨τ, rfl⟩
   obtain ⟨j, rfl⟩ := QuotientGroup.mk'_surjective (center X) τ
   refine ⟨⟨j, hXN j.2⟩, ?_⟩
-  rw [quotientActionHom, MonoidHom.comp_apply, ← centerQuotient_conj]
+  rw [quotientActionHom, MonoidHom.comp_apply, ← PerfectAutomorphisms.centerQuotientHom_conj]
   congr 1
 
 variable [Finite G]
@@ -50,7 +50,7 @@ omit [Finite G] in
 theorem quotientActionHom_mem_eq_conj {X N : Subgroup G} (hN : N ≤ normalizer (X : Set G))
     (hXN : X ≤ N) (j : X) :
     quotientActionHom X hN ⟨j, hXN j.2⟩ = MulAut.conj (QuotientGroup.mk' (center X) j) := by
-  rw [quotientActionHom, MonoidHom.comp_apply, ← centerQuotient_conj]
+  rw [quotientActionHom, MonoidHom.comp_apply, ← PerfectAutomorphisms.centerQuotientHom_conj]
   congr 1
 
 end CFSG.LocalAnalysis.ComponentInitial

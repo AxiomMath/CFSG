@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbDictBase
 public import CFSG.CGT.PushingUpLit.CGT6.EmbDictXfer
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -10,21 +11,11 @@ namespace CFSG.CGT.PushingUpLit.CGT6
 open CFSG CFSG.RankThree.PartOne CFSG.Quasithin CFSG.CGT.PushingUpLit CFSG.CGT.PushingUpLit.BHS6
 open scoped commutatorElement
 
-theorem mult_trivial_of_perfect {Γ : Type*} [Group Γ] [Group.IsPerfect Γ] {M : Type*}
-    [Group M] [IsMulCommutative M] (χ : Γ → M) (hχ : ∀ g h, χ (g * h) = χ g * χ h) :
-    ∀ g, χ g = 1 := by
-  let f : Γ →* M := MonoidHom.mk' χ hχ
-  have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative (G := f.range)
-  intro s
-  have h : (⟨f s, s, rfl⟩ : f.range) = 1 := Subsingleton.elim _ _
-  exact congrArg Subtype.val h
-
 theorem trivial_of_unipotent {V : Type*} [CommGroup V] {Γ : Type*} [Group Γ] [Group.IsPerfect Γ]
     (ρ : Γ →* MulAut V) (A : Subgroup V) (hA : ∀ g, ∀ a ∈ A, ρ g a = a)
     (hU : ∀ g v, ρ g v * v⁻¹ ∈ A) : ∀ g v, ρ g v = v := by
   intro g v
-  have key := mult_trivial_of_perfect (fun g => ρ g v * v⁻¹) (fun g h => by
+  have key := perfect_map_eq_one (fun g => ρ g v * v⁻¹) (fun g h => by
     have h1 : ρ (g * h) v = ρ g (ρ h v) := by rw [map_mul]; rfl
     have h2 : ρ h v = (ρ h v * v⁻¹) * v := by group
     show ρ (g * h) v * v⁻¹ = (ρ g v * v⁻¹) * (ρ h v * v⁻¹)
@@ -79,7 +70,7 @@ theorem commV_le_of_perfect [Group.IsPerfect ↥Y] (N₁ : Subgroup V)
       rw [hprod, QuotientGroup.mk_mul, QuotientGroup.mk_mul,
         (QuotientGroup.eq_one_iff u₁).mpr hu₁, one_mul]
       exact mul_comm _ _
-    have := mult_trivial_of_perfect f hf g
+    have := perfect_map_eq_one f hf g
     exact (QuotientGroup.eq_one_iff _).mp this
   unfold commV
   rw [Subgroup.closure_le]
@@ -208,7 +199,7 @@ theorem yuTheta_ker_le_center [Finite V] [Group.IsPerfect ↥Y] (hV : ∀ v : V,
         rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hc.2 x]
     have h4 := h3 h2
     rwa [map_commutatorElement, yuProj_sec, yuProj_sec] at h4
-  have key := mult_trivial_of_perfect (M := ↥(Subgroup.center ↥Y))
+  have key := perfect_map_eq_one (M := ↥(Subgroup.center ↥Y))
     (fun y : ↥Y => (⟨⁅r, y⁆, ha y⟩ : ↥(Subgroup.center ↥Y))) (fun y y' => by
       apply Subtype.ext
       rw [Subgroup.coe_mul]

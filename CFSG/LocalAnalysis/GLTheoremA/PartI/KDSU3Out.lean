@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.KDSU3Base
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -10,19 +12,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Uni
   CFSG.ClassicalGroups.UnitaryFlag CFSG.Open Matrix
 
 variable {n : ℕ} {K : Type} [Field K]
-
-private theorem caseB_two_pow_mod_nine (hodd : n % 2 = 1) (h3 : n % 3 ≠ 0) :
-    2 ^ n % 9 = 2 ∨ 2 ^ n % 9 = 5 := by
-  obtain ⟨m, hm⟩ : ∃ m, n = 6 * m + 1 ∨ n = 6 * m + 5 := ⟨n / 6, by omega⟩
-  have h64 : (2 ^ 6) ^ m % 9 = 1 := by
-    rw [Nat.pow_mod]; norm_num
-  rcases hm with rfl | rfl
-  · left
-    rw [pow_add, pow_mul, Nat.mul_mod, h64]
-    norm_num
-  · right
-    rw [pow_add, pow_mul, Nat.mul_mod, h64]
-    norm_num
 
 private theorem caseB_not_nine_dvd_card_GL_three {q : ℕ} (hq : q % 9 = 2 ∨ q % 9 = 5) :
     ¬ 9 ∣ ∏ i : Fin 3, (q ^ 3 - q ^ (i : ℕ)) := by
@@ -39,11 +28,6 @@ private theorem caseB_not_nine_dvd_card_GL_three {q : ℕ} (hq : q % 9 = 2 ∨ q
   rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_sub e1, Nat.cast_sub e2, Nat.cast_sub e3]
   push_cast
   rcases hx with hx | hx <;> rw [hx] <;> decide
-
-private theorem caseB_sq_eq_one_charTwo [CharP K 2] {x : K} (hx : x ^ 2 = 1) : x = 1 := by
-  have h2 : (x - 1) ^ 2 = 0 := by
-    linear_combination hx + (1 - x) * (CharTwo.two_eq_zero : (2 : K) = 0)
-  exact sub_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h2)
 
 private theorem caseB_exists_fixed_rep (h : UnitaryFieldData 2 n K) {σ : K ≃+* K}
     (hσ : ∀ x, σ x = h.bar x)
@@ -79,7 +63,7 @@ private theorem caseB_exists_fixed_rep (h : UnitaryFieldData 2 n K) {σ : K ≃+
     rw [mul_zero] at hb
     exact Units.ne_zero _ hb
   have hbN : h.norm b = 1 := by
-    refine caseB_sq_eq_one_charTwo ?_
+    refine eq_one_of_sq_eq_one ?_
     rw [sq, ← norm_mul_eq h, ← hb, hcN]
   have huU : GeneralLinearGroup.scalar (Fin 3) (Units.mk0 b hb0) ∈
       primeFormUnitary h ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) := by
@@ -201,7 +185,7 @@ theorem caseB_core (h : UnitaryFieldData 2 n K) (hodd : n % 2 = 1) (h1 : 1 < n)
     rw [Matrix.card_GL_field, hq]
   have hN : ¬ 9 ∣ Nat.card (GL (Fin 3) h.fixedField) := by
     rw [hGL]
-    exact caseB_not_nine_dvd_card_GL_three (caseB_two_pow_mod_nine hodd h3)
+    exact caseB_not_nine_dvd_card_GL_three (two_pow_mod_nine_of_odd hodd h3)
   exact card_le_three_of_isPGroup_dvd hE hN (hdvd1.trans hdvd2)
 
 end CFSG.LocalAnalysis.GLTheoremA

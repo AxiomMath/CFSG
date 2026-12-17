@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreXSetup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -17,10 +18,6 @@ theorem mul_self_of_mem_center (h : Setting J Q B) {c : J} (hc : c ∈ Subgroup.
   rcases h.mem_center_iff.mp hc with rfl | rfl
   · exact mul_one 1
   · exact h.centralElt_mul_self
-
-omit [Finite J] in
-theorem conj_eq_of_mem_center {c : J} (hc : c ∈ Subgroup.center J) (k : J) : k * c * k⁻¹ = c := by
-  rw [Subgroup.mem_center_iff.mp hc k, mul_inv_cancel_right]
 
 theorem mul_central_left (h : Setting J Q B) (a b : J) :
     a * (centralElt J * b) = centralElt J * (a * b) := by
@@ -39,7 +36,7 @@ theorem central_mul_central (h : Setting J Q B) (a b : J) :
 theorem conj_mul_self (h : Setting J Q B) {w : J} (hw : w * w = centralElt J) (k : J) :
     (k⁻¹ * w * k) * (k⁻¹ * w * k) = centralElt J := by
   calc (k⁻¹ * w * k) * (k⁻¹ * w * k) = k⁻¹ * (w * w) * k⁻¹⁻¹ := by group
-    _ = centralElt J := by rw [hw, conj_eq_of_mem_center h.centralElt_mem_center]
+    _ = centralElt J := by rw [hw, conj_of_central h.centralElt_mem_center]
 
 theorem conj_eq_of_comm_mem_center (h : Setting J Q B) {x a : J}
     (hx : x * a * x⁻¹ * a⁻¹ ∈ Subgroup.center J) :
@@ -76,9 +73,9 @@ theorem mem_quasiNormalizer_conj_iff (h : Setting J Q B) {w : J} (hw : w * w = c
   rw [heq]
   constructor
   · intro hc
-    rwa [conj_eq_of_mem_center hc]
+    rwa [conj_of_central hc]
   · intro hc
-    have := conj_eq_of_mem_center hc k⁻¹
+    have := conj_of_central hc k⁻¹
     rw [show k⁻¹ * (k * (x * (k⁻¹ * w * k) * x⁻¹ * (k⁻¹ * w * k)⁻¹) * k⁻¹) * k⁻¹⁻¹ =
       x * (k⁻¹ * w * k) * x⁻¹ * (k⁻¹ * w * k)⁻¹ by group] at this
     rw [this]
@@ -116,7 +113,7 @@ theorem conj_mem_fourGroup_of_comm (hz : FourGen Q z) (h : Setting J Q B) {q : J
   have he := centralElt_mem_fourGroup (J := J) z
   have hzV := mem_fourGroup z
   have hqe : q * centralElt J * q⁻¹ = centralElt J :=
-    Setting.conj_eq_of_mem_center h.centralElt_mem_center q
+    conj_of_central h.centralElt_mem_center q
   rcases (hz.mem_fourGroup_iff h).mp hx with hx | hx | hx | hx <;> rw [hx]
   · rw [mul_one, mul_inv_cancel]
     exact (fourGroup z).one_mem
@@ -156,7 +153,7 @@ theorem conj_eq_of_mem_normalizer (hz : FourGen Q z) (h : Setting J Q B) {n : J}
   · exfalso
     apply hz.ne_centralElt h
     calc z = n⁻¹ * (n * z * n⁻¹) * n⁻¹⁻¹ := by group
-      _ = centralElt J := by rw [he, Setting.conj_eq_of_mem_center h.centralElt_mem_center]
+      _ = centralElt J := by rw [he, conj_of_central h.centralElt_mem_center]
   · exact Or.inl hz'
   · exact Or.inr hez
 

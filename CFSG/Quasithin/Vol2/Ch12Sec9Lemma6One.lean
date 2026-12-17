@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma6Rad
 public import CFSG.Quasithin.Vol2.Ch12Sec9Final1291
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma9Core
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -123,7 +125,7 @@ theorem commutator_ne_bot_of_cx (h1222 : Stmt12_2_2) (h37 : A37ForSQTK) (h38 : A
     set W := V ⊓ Subgroup.centralizer (pCoreOf 2 K₁ : Set G) with hWdef
     have hLW : lOne L V₁ ≤ Subgroup.normalizer (W : Set G) := fun l hl =>
       Subgroup.inf_normalizer_le_normalizer_inf ⟨L1296.lOne_le_normalizer h V₁ hl,
-        normalizer_le_normalizer_centralizer' _ (hK₁Q₁ (hLK hl))⟩
+        normalizer_le_normalizer_CE _ (hK₁Q₁ (hLK hl))⟩
     rcases eq_or_eq_of_lOne_le_normalizer h hV₁ (le_inf hV₁.1 (hV₁₂.trans hV₂C)) inf_le_left
         hLW with hW | hW
     · exfalso
@@ -140,7 +142,7 @@ theorem commutator_ne_bot_of_cx (h1222 : Stmt12_2_2) (h37 : A37ForSQTK) (h38 : A
   have hDp : IsPGroup 2 D := L1296.isPGroup_centralizerMod hT2 hTK hsK hnabK
   have hTD : T ≤ Subgroup.normalizer (D : Set G) :=
     L1296.le_normalizer_centralizerMod (le_sup_right.trans Subgroup.le_normalizer) hTQ₁ hTK
-  have hDT : D ≤ T := L1296.le_of_isPGroup hyp.sylow hDp hTD
+  have hDT : D ≤ T := le_of_le_normalizer_82 hyp.sylow hDp hTD
   have hLD : lOne L V₁ ≤ Subgroup.normalizer (D : Set G) :=
     L1296.le_normalizer_centralizerMod ((hLK.trans le_sup_left).trans Subgroup.le_normalizer)
       (hLK.trans hK₁Q₁) ((hLK.trans hK₁G₁).trans hK₁n)

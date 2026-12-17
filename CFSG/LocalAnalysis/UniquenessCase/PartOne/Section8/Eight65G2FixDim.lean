@@ -81,7 +81,7 @@ theorem eight_le_g2AdjFixDim_tz_one
       have h := torusElt_rootVec (τ := .G2) (R := L) ir ω hα
       rw [hω', one_smul] at h
       have e : Finsupp.single (lab (Sum.inr i)) (1 : L) = rootVec .G2 L (longRoot i) :=
-        (rootVec_eq_single_of_isRoot hα).symm
+        (Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα).symm
       rw [e, tz_right]
       exact h
   have hmem : ∀ i, Finsupp.single (lab i) (1 : L) ∈

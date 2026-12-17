@@ -58,7 +58,7 @@ theorem exists_sylow_generation [Finite X] (hT : IsSylowTwoOf T ⊤)
       have hzc : t * z = z * t :=
         Subgroup.mem_centralizer_iff.1
           (CFSG.Quasithin.A4.centerOf_le_centralizer T
-            (CFSG.Quasithin.A4.omegaOneCenterOf_le_centerOf T hz)) t ht
+            (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T hz)) t ht
       show elt hV (gnRep hV (QuotientGroup.mk (x * t * x⁻¹)) w₀) = elt hV w₀
       rw [elt_gnRep, hw₀, ← hxv]
       calc x * t * x⁻¹ * (x * z * x⁻¹) * (x * t * x⁻¹)⁻¹ = x * (t * z * t⁻¹) * x⁻¹ := by group

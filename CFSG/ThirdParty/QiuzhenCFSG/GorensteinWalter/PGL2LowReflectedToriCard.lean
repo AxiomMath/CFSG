@@ -8,6 +8,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2OuterInvolutionFusion
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ReflectedCyclicIndexTwoSubgroup
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section1
 import Mathlib.Tactic
+import Mathlib.GroupTheory.IndexNormal
 
 namespace CFSG
 end CFSG

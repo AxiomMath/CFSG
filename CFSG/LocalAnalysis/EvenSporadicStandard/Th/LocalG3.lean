@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.LocalData3
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.LocalG2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.W5Aa
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.W5AaFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -46,9 +47,9 @@ variable [Finite G] {L S A B Aa : Subgroup G} {z b : G}
 theorem ThLocalIn2.comm_mem_Aa (W : ThLocalIn L S A B z) (W2 : ThLocalIn2 B A Aa b) {β t : G}
     (hβ : β ∈ B) (ht : t ∈ S) : β * t * β⁻¹ * t⁻¹ ∈ Aa := by
   have hAa : ∀ s ∈ S, ∀ x ∈ Aa, s * x * s⁻¹ ∈ Aa := fun s hs =>
-    W2.conj_mem_of_conj_B (W.conj_mem_B_of_normalizes_S (mem_iff_conj_of_mem hs))
+    W2.conj_mem_of_conj_B (W.conj_mem_B_of_normalizes_S (lf_conj_mem_iff hs))
   have hB : ∀ s ∈ S, ∀ y ∈ B, s * y * s⁻¹ ∈ B := fun s hs =>
-    W.conj_mem_B_of_normalizes_S (mem_iff_conj_of_mem hs)
+    W.conj_mem_B_of_normalizes_S (lf_conj_mem_iff hs)
   have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact W2.b_sq)
   rcases W2.mem_Aa_or_mul_b W hβ with h | h
   · have := Aa.mul_mem h (hAa t ht _ (Aa.inv_mem h))

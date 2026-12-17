@@ -8,6 +8,8 @@ public import CFSG.GroupTheory.TwoResidualModPCore
 public import CFSG.RankThree.PartTwo.Sec19.Step1911EndProof
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1A5
 public import CFSG.Quasithin.Vol2.Ch7Bridge326
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -57,7 +59,7 @@ theorem gap17_26a_First_holds
     rcases c.hyp125.1 with ⟨-, hbot⟩ | ⟨hV0, -, -⟩
     · exact absurd hbot hV0ne
     · exact hV0.2.2.2.1
-  have hV0p : IsPGroup 2 V₀ := CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian
+  have hV0p : IsPGroup 2 V₀ := G92.isPGroup_two_of_elem
     hpair.elemAbelian₀
   obtain ⟨-, gA, hAgA, hquot⟩ := hA
   have hAeq : A = conjSubgroup V₀ gA :=
@@ -72,7 +74,7 @@ theorem gap17_26a_First_holds
       rfl
     rwa [heq]
   have hAcard_big : 32 ≤ Nat.card A := by
-    rw [hAeq, E3.card_conjSubgroup, card_eq_two_pow_mSub hV0p]
+    rw [hAeq, S153E.card_conjSubgroup153, card_eq_two_pow_mSub hV0p]
     calc (32 : ℕ) = 2 ^ 5 := by norm_num
       _ ≤ 2 ^ mSub V₀ := Nat.pow_le_pow_right (by norm_num) (by omega)
   have hAcard_two : 2 < Nat.card A := by omega
@@ -92,7 +94,7 @@ theorem gap17_26a_First_holds
       rw [hU, ← hNconj, inf_comm, Subgroup.inf_relIndex_right]
     rw [hEq]
     exact hO.1.2.1
-  have hAp : IsPGroup 2 A := CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hAelem
+  have hAp : IsPGroup 2 A := G92.isPGroup_two_of_elem hAelem
   have hUleA : U ≤ A := by
     rw [hU]
     exact inf_le_left
@@ -131,7 +133,7 @@ theorem gap17_26a_First_holds
   have hMnorm : D.M ≤ Subgroup.normalizer (L : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer c.mem_calC.1.le).1 hN
   have hL1 : barSub V₀ V hV L ≠ ⊥ := by
-    have hsq : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+    have hsq : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
     have hcardW : Nat.card (Vtil V₀ V hV) = 2 ^ 12 := by
       rw [← Subgroup.card_top (G := Vtil V₀ V hV),
         CFSG.Quasithin.card_eq_two_pow hsq ⊤, CFSG.Quasithin.rk_top, h242.2.1]
@@ -168,7 +170,7 @@ theorem gap17_26a_First_holds
     decide
   have hmq_eq : E3.mQuot A U = 2 := by
     rcases hP with ⟨n, hL2, hn⟩ | ⟨n, hSz, hn⟩ | ⟨m, hm_odd, ⟨eD⟩, hn⟩
-    · have h2n : 2 ≤ n := CFSG.Quasithin.H13.two_le_of_lieModel_psl_two hL2
+    · have h2n : 2 ≤ n := InS3.two_le_of_lieModel_psl2 hL2
       rw [hn] at hmq ⊢
       omega
     · have h3n : 3 ≤ n := (s13_odd_three_le_of_isSz hSz).2
@@ -198,7 +200,7 @@ theorem gap17_26a_First_holds
         have hle : A ⊓ conjSubgroup A h ≤ conjSubgroup A h := inf_le_right
         rwa [htop] at hle
       have hAeq' : A = conjSubgroup A h :=
-        Subgroup.eq_of_le_of_card_ge hAle (by rw [E3.card_conjSubgroup])
+        Subgroup.eq_of_le_of_card_ge hAle (by rw [S153E.card_conjSubgroup153])
       exact hnotMem (conjSubgroup_eq_iff_mem_normalizer.mp hAeq'.symm)
   have hUA : U ≤ A := by
     rw [hU]
@@ -251,7 +253,7 @@ theorem gap17_26a_First_holds
       exact IsPGroup.to_sup_of_normal_left' hAp hAhp hAleN
     have hbar1 : Nat.card (Bar2 X) = 1 := by
       change Nat.card (↥X ⧸ CFSG.pCore 2 ↥X) = 1
-      rw [← CFSG.openPCoreOf_subgroupOf 2 X, CFSG.Quasithin.F6.pCoreOf_eq_self_of_isPGroup hX2,
+      rw [← CFSG.openPCoreOf_subgroupOf 2 X, EmptyFaithfulMultiple.L1547.pCoreOf_eq_self hX2,
         Subgroup.subgroupOf_self]
       exact Subgroup.index_top
     have hbar60 : Nat.card (Bar2 X) = 60 := by
@@ -260,7 +262,7 @@ theorem gap17_26a_First_holds
   have hBlt : B < conjSubgroup A h := lt_of_le_of_ne hUBle hBne
   have hBltcard : Nat.card B < Nat.card A := by
     have h := Subgroup.card_lt_of_lt hBlt
-    rwa [E3.card_conjSubgroup] at h
+    rwa [S153E.card_conjSubgroup153] at h
   have hAX : A ≤ X := by
     rw [hX]
     exact le_sup_left
@@ -309,7 +311,7 @@ theorem gap17_26a_First_holds
     exact h
   have hcardA2 : Nat.card ↥A = Nat.card ↥U * Nat.card P := by
     have h := CFSG.ABGLocalTools.card_eq_card_ker_mul_of_surjective
-      (f := fA.rangeRestrict) fA.rangeRestrict_surjective
+      (ρ := fA.rangeRestrict) fA.rangeRestrict_surjective
     rw [MonoidHom.ker_rangeRestrict, hcardker, hcardrange] at h
     exact h
   have hPcard : Nat.card P = 4 := by
@@ -367,8 +369,8 @@ theorem gap17_26a_First_holds
     simpa only [SetLike.coe_sort_coe] using
       Nat.card_mono (Set.toFinite ((A ⊔ pCoreOf 2 X : Subgroup G) : Set G)) hprod_sub
   have hprod_formula :=
-    CFSG.GroupTheory.FT63ChII.card_setMul_mul_card_inf A (conjSubgroup A y)
-  have hAyeq : Nat.card (conjSubgroup A y) = Nat.card A := E3.card_conjSubgroup A y
+    card_setMul_mul_card_inf A (conjSubgroup A y)
+  have hAyeq : Nat.card (conjSubgroup A y) = Nat.card A := S153E.card_conjSubgroup153 A y
   rw [hAyeq] at hprod_formula
   have hAle : Nat.card A ≤ Nat.card B * Nat.card ↥(A ⊓ conjSubgroup A y) := by
     have h1 : Nat.card A * Nat.card A ≤
@@ -405,7 +407,7 @@ theorem gap17_26a_First_holds
     · have hAle : A ≤ conjSubgroup A y := by
         have hle : A ⊓ conjSubgroup A y ≤ conjSubgroup A y := inf_le_right
         rwa [htop] at hle
-      exact (Subgroup.eq_of_le_of_card_ge hAle (by rw [E3.card_conjSubgroup])).symm
+      exact (Subgroup.eq_of_le_of_card_ge hAle (by rw [S153E.card_conjSubgroup153])).symm
   have hyN : (y : G) ∈ Subgroup.normalizer (A : Set G) :=
     conjSubgroup_eq_iff_mem_normalizer.mp hAyeqA
   have h3ord : 3 ∣ orderOf y := by

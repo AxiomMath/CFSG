@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S153TDef
 public import CFSG.Quasithin.EmptyFaithful.S1469CaseA0
 public import CFSG.Quasithin.EmptyFaithful.S152UGen
 public import CFSG.Quasithin.EmptyFaithful.S146ThreeB
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -44,14 +45,14 @@ theorem normalizer_tU_inf_mcOf (S : Setting146 G T M) (h2 : Stage1463Two) {H : S
       le_normalizer_pCoreOf 2 (mcOf T) hxG
     have hxT0 : x ∈ Subgroup.normalizer (tZero T u : Set G) := by
       rw [hT0Q]
-      exact F1.le_normalizer_sup (X := Subgroup.zpowers x) (Subgroup.zpowers_le.mpr hxQ)
+      exact A1a.le_normalizer_sup (K := Subgroup.zpowers x) (Subgroup.zpowers_le.mpr hxQ)
         (Subgroup.zpowers_le.mpr hxN) (Subgroup.mem_zpowers x)
     rw [hN0] at hxT0
     rw [hT0N]
     exact ⟨hxT0, hxN⟩
   · intro x hx
     exact ⟨S.tZero_le_normalizer_tU hH hu hx,
-      le_centralizer_quasithinOmegaOneCenter T (S146T.tZero_le T u hx)⟩
+      H13.A5.T_le_centralizer_omegaOneCenter T (S146T.tZero_le T u hx)⟩
 
 theorem isSylowTwoOf_tZero (S : Setting146 G T M) (h2 : Stage1463Two) {H : Subgroup G}
     (hH : IsHTM T M H) {u : G} (hu : IsInvU T M H u) :
@@ -116,7 +117,7 @@ theorem false_of_V_le_centralizer_tU (S : Setting146 G T M) (h3 : Stage1463Three
   apply (h3 G T M S H hH u hu).1
   intro q hq
   have hqT : q ∈ T :=
-    pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.sylow hH.1.1) hq.1
+    F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.sylow hH.1.1) hq.1
   have hqU : q ∈ tU T u := ⟨hqT, hq.2⟩
   rw [Subgroup.mem_centralizer_iff]
   intro v hv
@@ -128,10 +129,10 @@ theorem VZ_le_tU (S : Setting146 G T M) {H : Subgroup G} (hH : IsHTM T M H) {u :
   have hUQ : conjClosure (VZ T M) H ≤ pCoreOf 2 H := h91.conjClosure_Vp_le_pCoreOf
   have hUab : IsElemAbelian 2 (conjClosure (VZ T M) H) := S.lemma_14_5_15_two hH
   have hOT : pCoreOf 2 H ≤ T :=
-    pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.sylow hH.1.1)
+    F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.sylow hH.1.1)
   intro v hv
   have hvU : v ∈ conjClosure (VZ T M) H := le_conjClosure _ _ hv
-  exact ⟨hOT (hUQ hvU), Subgroup.mem_centralizer_singleton_iff.mpr (F7.isElemAbelian_comm hUab hvU hu.mem)⟩
+  exact ⟨hOT (hUQ hvU), Subgroup.mem_centralizer_singleton_iff.mpr (StandardType.a8nr_comm_of_mem hUab hvU hu.mem)⟩
 
 theorem star (S : Setting146 G T M) (h2 : Stage1463Two) (h3 : Stage1463Three) {H : Subgroup G}
     (hH : IsHTM T M H) {u : G} (hu : IsInvU T M H u) {C : Subgroup G} (hCT0 : C ≤ tZero T u)
@@ -168,14 +169,14 @@ theorem pCoreOf_normalizer_tU (S : Setting146 G T M) (h2 : Stage1463Two) {H : Su
   have hle1 : tU T u ≤ pCoreOf 2 (Subgroup.normalizer (tU T u : Set G)) :=
     le_pCoreOf_normalizer 2 (tU T u) hTu2
   have hle2 : pCoreOf 2 (Subgroup.normalizer (tU T u : Set G)) ≤ tZero T u :=
-    pCoreOf_two_le_of_isSylowTwoOf hSyl
+    F53Push.pCoreOf_le_of_sylow hSyl
   have hne : pCoreOf 2 (Subgroup.normalizer (tU T u : Set G)) ≠ tZero T u := by
     intro h
     apply hI
     have h1 := le_normalizer_pCoreOf 2 (Subgroup.normalizer (tU T u : Set G))
     rw [h, h2 G T M S H hH u hu] at h1
-    exact h1.trans (le_centralizer_quasithinOmegaOneCenter T)
-  rcases eq_or_eq_of_relIndex_two hle1 hle2 (S.relIndex_tU_tZero hH hu) with h | h
+    exact h1.trans (H13.A5.T_le_centralizer_omegaOneCenter T)
+  rcases CFSG.eq_or_eq_of_relIndex_eq_two hle1 hle2 (S.relIndex_tU_tZero hH hu) with h | h
   · exact h
   · exact absurd h hne
 
@@ -188,7 +189,7 @@ theorem charTwo_normalizer_tU (S : Setting146 G T M) {H : Subgroup G} (hH : IsHT
   have huG : u ∈ mcOf T := S.mem_mcOf_of_mem_conjClosure hH hu.mem
   have hzU : z ∈ tU T u :=
     ⟨S146T.Z_le hzZ, Subgroup.mem_centralizer_singleton_iff.mpr (S146T.comm_Z huG hzZ).symm⟩
-  have hzc : z ∈ T ⊓ Subgroup.centralizer (T : Set G) := quasithinOmegaOneCenter_le_center T hzZ
+  have hzc : z ∈ T ⊓ Subgroup.centralizer (T : Set G) := SzF53B2.B2Base.zb_le_S T hzZ
   have hDZ : tU T u ⊓ (T ⊓ Subgroup.centralizer (T : Set G)) ≠ ⊥ := fun hb =>
     hz1' (Subgroup.mem_bot.mp (hb ▸ (⟨hzU, hzc⟩ : z ∈ tU T u ⊓ (T ⊓ Subgroup.centralizer (T : Set G)))))
   exact charTwo_normalizer_of_inf_center S.hyp.qtke.2.1

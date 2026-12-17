@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneKillFacts
 public import Batteries.Data.Nat.Bitwise.Lemmas
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -41,20 +43,6 @@ theorem xor_self_eq {a b : ℕ} (hab : a = a ^^^ b) : b = 0 := by
   have := congrArg (a ^^^ ·) hab
   simp at this
   omega
-
-theorem Jh_le_X {G : Type*} [Group G] {Jh : Subgroup G} : Jh ≤ normalizer (Jh : Set G) :=
-  le_normalizer
-
-theorem conj_mem_Jh {G : Type*} [Group G] {Jh : Subgroup G} {g x : G}
-    (hg : g ∈ normalizer (Jh : Set G)) (hx : x ∈ Jh) :
-    g * x * g⁻¹ ∈ Jh :=
-  (mem_normalizer_iff.1 hg x).1 hx
-
-theorem conj_inv_mem_Jh {G : Type*} [Group G] {Jh : Subgroup G} {g x : G}
-    (hg : g ∈ normalizer (Jh : Set G)) (hx : x ∈ Jh) :
-    g⁻¹ * x * g ∈ Jh := by
-  have := conj_mem_Jh (inv_mem hg) hx
-  rwa [inv_inv] at this
 
 namespace KillData
 
@@ -146,8 +134,8 @@ theorem mem_E_of_comm {y : G} (hy : y ∈ Jh) (hc : ∀ x ∈ Jh, x * y = y * x)
 
 theorem conj_mem_E {g e : G} (hg : g ∈ normalizer (Jh : Set G)) (he : e ∈ E) :
     g * e * g⁻¹ ∈ E := by
-  refine h.mem_E_of_comm (conj_mem_Jh hg (h.E_le he)) fun x hx => ?_
-  have hx' := conj_inv_mem_Jh hg hx
+  refine h.mem_E_of_comm (uq_conj_mem hg (h.E_le he)) fun x hx => ?_
+  have hx' := inv_conj_mem_L hg hx
   have hc := h.central e he _ hx'
   calc x * (g * e * g⁻¹) = g * ((g⁻¹ * x * g) * e) * g⁻¹ := by group
     _ = g * (e * (g⁻¹ * x * g)) * g⁻¹ := by rw [hc]

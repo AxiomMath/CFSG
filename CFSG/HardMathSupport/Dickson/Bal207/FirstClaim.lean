@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Bal207.FCInner
 public import CFSG.GH74.GLS.Stage2.OddAut.HeisField
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -12,22 +13,9 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
 
 variable {ℓ f : ℕ} {K : Type} [Field K] {n : ℕ}
 
-theorem eq_of_pow_three_eq_one {c x : K} (hc : c ^ 3 = 1) (hc1 : c ≠ 1) (hx : x ^ 3 = 1) :
-    x = 1 ∨ x = c ∨ x = c ^ 2 := by
-  have h1 : c ^ 2 + c + 1 = 0 := by
-    have h : (c - 1) * (c ^ 2 + c + 1) = 0 := by linear_combination hc
-    exact (mul_eq_zero.1 h).resolve_left (sub_ne_zero.2 hc1)
-  have h2 : (x - 1) * (x - c) * (x - c ^ 2) = 0 := by
-    linear_combination hx - (x ^ 2 - x * c) * h1 - hc
-  rcases mul_eq_zero.1 h2 with h3 | h3
-  · rcases mul_eq_zero.1 h3 with h4 | h4
-    · exact Or.inl (sub_eq_zero.1 h4)
-    · exact Or.inr (Or.inl (sub_eq_zero.1 h4))
-  · exact Or.inr (Or.inr (sub_eq_zero.1 h3))
-
 theorem ringEquiv_apply_of_pow_three (φ : K ≃+* K) {c x : K} (hc : c ^ 3 = 1) (hc1 : c ≠ 1)
     (hφ : φ c = c) (hx : x ^ 3 = 1) : φ x = x := by
-  rcases eq_of_pow_three_eq_one hc hc1 hx with rfl | rfl | rfl
+  rcases eq_of_cube_eq_one hc hc1 hx with rfl | rfl | rfl
   · exact map_one φ
   · exact hφ
   · rw [map_pow, hφ]

@@ -4,6 +4,12 @@ public import CFSG.Timmesfeld.ARS.Defs
 public import CFSG.Timmesfeld.Opposite.Moufang
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralGenerators
 public import Mathlib.Data.Fintype.Shrink
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -62,7 +68,7 @@ theorem center_eq_bot [Finite X] (h : IsElemAbRankOne A B) : Subgroup.center X =
       intro y
       obtain ⟨z, rfl⟩ := φ.surjective y
       rw [← map_mul, ← map_mul, hx z]
-    rw [center_SL2_eq_bot, Subgroup.mem_bot] at hφx
+    rw [center_sl_eq_bot, Subgroup.mem_bot] at hφx
     exact φ.injective (hφx.trans (map_one φ).symm)
   · rw [eq_bot_iff, ← h.hua_eq_bot_of_card_eq_two (card_eq_two h hq), ← h.normalizer_inf_eq_hua]
     intro z hz
@@ -188,14 +194,6 @@ theorem exists_mulEquiv_SL2_of_mulEquiv [Finite X] (h : IsElemAbRankOne A B) {n 
   · rw [hφ, ← Subgroup.map_map]
     exact hlow
 
-theorem card_SL2_two : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 1)) = 6 := by
-  let := Fintype.ofFinite (GaloisField 2 1)
-  have hK : Fintype.card (GaloisField 2 1) = 2 := by
-    rw [← Nat.card_eq_fintype_card]
-    exact GaloisField.card 2 1 one_ne_zero
-  rw [Matrix.card_SL_field, hK]
-  decide
-
 theorem orderOf_upperElt_mul_lowerElt :
     orderOf (upperElt (GaloisField 2 1) 1 * lowerElt (GaloisField 2 1) 1) = 3 := by
   have h2 : (1 : GaloisField 2 1) + 1 = 0 := CharTwo.add_self_eq_zero 1
@@ -253,10 +251,10 @@ theorem nonempty_SL2_two_mulEquiv_dihedral :
       have := Subgroup.card_dvd_of_le (le_sup_right : Subgroup.zpowers u ≤ H)
       rwa [Nat.card_zpowers, orderOf_eq_prime (p := 2) (by rw [pow_two, huu]) hu1] at this
     have h6 : 6 ∣ Nat.card H := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) h2' h3
-    have hle : Nat.card H ≤ 6 := card_SL2_two ▸ Subgroup.card_le_card_group H
+    have hle : Nat.card H ≤ 6 := card_specialLinear_two_galoisField_one ▸ Subgroup.card_le_card_group H
     have hpos : 0 < Nat.card H := Nat.card_pos
     obtain ⟨k, hk⟩ := h6
-    exact (Subgroup.eq_top_of_card_eq H (by rw [card_SL2_two]; omega)).symm
+    exact (Subgroup.eq_top_of_card_eq H (by rw [card_specialLinear_two_galoisField_one]; omega)).symm
   refine nonempty_mulEquiv_dihedral_three (u * l) u hgen huu hu1 ?_ hord
   rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hll, ← mul_assoc, huu, one_mul]
 
@@ -333,7 +331,7 @@ theorem mem_conjSub {H : Subgroup G} {g x : G} : x ∈ conjSub H g ↔ g⁻¹ * 
 
 theorem conj_mem_conjSub {H : Subgroup G} (g : G) {x : G} (hx : x ∈ H) :
     g * x * g⁻¹ ∈ conjSub H g :=
-  conj_mem_map_conj g hx
+  LargeExtraspecial.DW.Sm77.conj_mem_map_conj g hx
 
 theorem conjSub_of_mem {H : Subgroup G} {g : G} (hg : g ∈ H) : conjSub H g = H :=
   map_conj_of_mem hg
@@ -352,13 +350,6 @@ theorem conjSub_of_forall_commute {H : Subgroup G} {g : G} (hg : ∀ h ∈ H, Co
     exact hx
   · intro hx
     rwa [mul_assoc, ← (hg _ hx).eq, inv_mul_cancel_left]
-
-theorem commute_of_mul_self {H : Subgroup G} (hsq : ∀ a ∈ H, a * a = 1) {a b : G} (ha : a ∈ H)
-    (hb : b ∈ H) : Commute a b := by
-  have hab : a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right (hsq _ (H.mul_mem ha hb))).symm
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_right (hsq _ hb),
-    inv_eq_of_mul_eq_one_right (hsq _ ha)] at hab
-  exact hab
 
 theorem subgroupOf_inj_of_le {H K L : Subgroup G} (hH : H ≤ L) (hK : K ≤ L) :
     H.subgroupOf L = K.subgroupOf L ↔ H = K := by
@@ -479,7 +470,7 @@ theorem exists_conjSub_eq [Finite G] (h : Opposite A B) {E : Subgroup G} (hE : E
   have h2' : IsPGroup 2 (E.subgroupOf (A ⊔ B)) :=
     h2.of_equiv (Subgroup.subgroupOfEquivOfLe hE).symm
   have hcard' : Nat.card (E.subgroupOf (A ⊔ B)) = Nat.card (A.subgroupOf (A ⊔ B)) := by
-    rw [card_subgroupOf_of_le hE, card_subgroupOf_of_le le_sup_left, hcard]
+    rw [natCard_subgroupOf_eq_natCard_of_le hE, natCard_subgroupOf_eq_natCard_of_le le_sup_left, hcard]
   obtain ⟨x, hx⟩ := ElemAbRankOne.exists_eq_map_conj hr h2' hcard'
   refine ⟨x, x.2, ?_⟩
   rw [map_conj_subgroupOf_mk (x := (x : G)) x.2] at hx
@@ -551,3 +542,24 @@ theorem existsUnique_conjSub_eq (h : Opposite A B) {a : G} (ha : a ∈ A) (ha1 :
 end Opposite
 
 end CFSG.Timmesfeld.ARS
+
+end
+
+namespace CFSG.CGT.PushingUpLit.A78
+open CFSG.Timmesfeld.ARS
+variable {G : Type} [Group G]
+
+public theorem conjSub_conjSub_inv_eq (H : Subgroup G) (g : G) : conjSub (conjSub H g) g⁻¹ = H := by
+  rw [← conjSub_mul, inv_mul_cancel, conjSub_one]
+
+end CFSG.CGT.PushingUpLit.A78
+
+namespace CFSG.Timmesfeld.ARS.Plane
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.RankThree.PartOne.SEITZ3.conjSub_conjSub_inv' (H : Subgroup G) (g : G) :
+    conjSub (conjSub H g) g⁻¹ = H := by
+  rw [← conjSub_mul, inv_mul_cancel, conjSub_one]
+
+end CFSG.Timmesfeld.ARS.Plane

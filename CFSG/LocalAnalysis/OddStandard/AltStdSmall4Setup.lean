@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4Perm
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4HbarOrder
 public import CFSG.LocalAnalysis.OddStandard.AltStdCycTwoSplit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.OddStandard.AltStdSmall4Defs
 
 public section
 
@@ -31,46 +34,18 @@ private theorem z_sq (c : Config G L Q n θ z) : z ^ 2 = 1 := by
   rw [← c.ot.cyc.order]
   exact pow_orderOf_eq_one z
 
-private theorem z_mul_self (c : Config G L Q n θ z) : z * z = 1 := by
-  rw [← sq]
-  exact z_sq c
-
 private theorem z_inv (c : Config G L Q n θ z) : z⁻¹ = z :=
   inv_eq_of_mul_eq_one_right (z_mul_self c)
 
 omit [Finite G] in
-private theorem comm_of_elem (helem : ∀ x ∈ T, x ^ 2 = 1) {a b : G} (ha : a ∈ T) (hb : b ∈ T) :
-    a * b = b * a := by
-  have e1 : a⁻¹ = a := inv_eq_of_mul_eq_one_right (by rw [← sq]; exact helem a ha)
-  have e2 : b⁻¹ = b := inv_eq_of_mul_eq_one_right (by rw [← sq]; exact helem b hb)
-  have e3 : (a * b)⁻¹ = a * b :=
-    inv_eq_of_mul_eq_one_right (by rw [← sq]; exact helem _ (mul_mem ha hb))
-  calc a * b = (a * b)⁻¹ := e3.symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [e1, e2]
-
-omit [Finite G] in
 private theorem le_centralizer_of_elem (helem : ∀ x ∈ T, x ^ 2 = 1) :
     T ≤ centralizer (T : Set G) :=
-  fun _a ha => mem_centralizer_iff.2 fun _b hb => comm_of_elem helem hb ha
+  fun _a ha => mem_centralizer_iff.2 fun _b hb => ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux helem hb ha
 
 omit [Finite G] in
 private theorem conj_z_mem {hn : 8 ≤ n} (h0 : N0Data θ hn z T) {x : G} (hx : x ∈ T) :
     z * x * z⁻¹ ∈ T :=
   (mem_normalizer_iff.1 h0.norm x).1 hx
-
-omit [Finite G] in
-private theorem conj_mem_centralizer {g x : G} (hg : g ∈ normalizer (T : Set G))
-    (hx : x ∈ centralizer (T : Set G)) : g * x * g⁻¹ ∈ centralizer (T : Set G) := by
-  rw [mem_centralizer_iff]
-  intro t ht
-  have ht' : g⁻¹ * t * g ∈ T := by
-    have := (mem_normalizer_iff.1 (inv_mem hg) t).1 ht
-    simpa using this
-  have hxt := mem_centralizer_iff.1 hx _ ht'
-  calc t * (g * x * g⁻¹) = g * ((g⁻¹ * t * g) * x) * g⁻¹ := by group
-    _ = g * (x * (g⁻¹ * t * g)) * g⁻¹ := by rw [hxt]
-    _ = g * x * g⁻¹ * t := by group
 
 private theorem z_not_mem_centralizer {hn : 8 ≤ n} (h0 : N0Data θ hn z T) :
     z ∉ centralizer (T : Set G) := by
@@ -101,7 +76,7 @@ theorem inv_of_n0Data (c : Config G L Q n θ z) (h0 : N0Data θ c.hn8 z T)
         apply Subtype.ext
         show (a : G) * b * (z * (a * b) * z⁻¹)⁻¹ =
           (a : G) * (z * a * z⁻¹)⁻¹ * ((b : G) * (z * b * z⁻¹)⁻¹)
-        have hc := comm_of_elem helem (inv_mem (conj_z_mem h0 a.2))
+        have hc := ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux helem (inv_mem (conj_z_mem h0 a.2))
           (mul_mem b.2 (inv_mem (conj_z_mem h0 b.2)))
         calc (a : G) * b * (z * (a * b) * z⁻¹)⁻¹
             = a * ((b * (z * b * z⁻¹)⁻¹) * (z * a * z⁻¹)⁻¹) := by group
@@ -176,19 +151,6 @@ theorem inv_of_n0Data (c : Config G L Q n θ z) (h0 : N0Data θ c.hn8 z T)
 end Inv
 
 section Cent
-
-omit [Finite G] in
-private theorem rho_conj_eq (θ : L ≃* alternatingGroup (Fin n)) (hn : 8 ≤ n) {x : G}
-    (hx : x ∈ normalizer (L : Set G)) (a b : L) (hab : (b : G) = x * a * x⁻¹) :
-    AltStdBal.rho θ hn ⟨x, hx⟩ * (θ a : Perm (Fin n)) * (AltStdBal.rho θ hn ⟨x, hx⟩)⁻¹ =
-      (θ b : Perm (Fin n)) := by
-  have h1 := AltStdBal.rho_conj θ hn ⟨x, hx⟩ (θ a)
-  have h2 : (⟨x * ((θ.symm (θ a) : L) : G) * x⁻¹,
-      (mem_normalizer_iff.mp hx _).mp (θ.symm (θ a)).2⟩ : L) = b := by
-    apply Subtype.ext
-    simp [hab]
-  rw [h2] at h1
-  exact h1
 
 theorem mem_E_of_two_pow (c : Config G L Q n θ z) (h0 : N0Data θ c.hn8 z T)
     (helem : ∀ x ∈ T, x ^ 2 = 1) {x : G} (hxT : x ∈ centralizer (T : Set G))
@@ -288,10 +250,10 @@ private theorem mem_sup_zpowers_iff' {X : Subgroup G} {u : G} (hu : u ^ 2 = 1)
       rw [h, mul_assoc, huu, mul_one]
       exact ha
   · rintro (hx | hx)
-    · exact mem_sup_left hx
+    · exact Subgroup.mem_sup_left hx
     · have : x = (x * u) * u := by rw [mul_assoc, huu, mul_one]
       rw [this]
-      exact mul_mem (mem_sup_left hx) (mem_sup_right (mem_zpowers u))
+      exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right (mem_zpowers u))
 
 private theorem card_sup_zpowers' {X : Subgroup G} {u : G} (hu : u ^ 2 = 1)
     (hX : ∀ p ∈ X, u * p * u⁻¹ ∈ X) (huX : u ∉ X) :
@@ -331,7 +293,7 @@ theorem not_two_dvd_index (c : Config G L Q n θ z) (h0 : N0Data θ c.hn8 z T)
   have hzT : z ∉ T := fun h => hzC (hTC h)
   have hnT : ∀ t ∈ T, z * t * z⁻¹ ∈ T := fun t ht => conj_z_mem h0 ht
   have hnC : ∀ x ∈ centralizer (T : Set G), z * x * z⁻¹ ∈ centralizer (T : Set G) :=
-    fun x hx => conj_mem_centralizer h0.norm hx
+    fun x hx => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer h0.norm hx
   have hcardR : Nat.card ↥(T ⊔ zpowers z) = 128 := by
     rw [card_sup_zpowers' hz2 hnT hzT, h0.card_eq]
   have hcardD : Nat.card ↥(centralizer (T : Set G) ⊔ zpowers z) =
@@ -356,7 +318,7 @@ theorem not_two_dvd_index (c : Config G L Q n θ z) (h0 : N0Data θ c.hn8 z T)
   have hKD : K'.map (centralizer (T : Set G) ⊔ zpowers z).subtype ≤
       centralizer (T : Set G) ⊔ zpowers z := map_subtype_le K'
   set K := K'.map (centralizer (T : Set G) ⊔ zpowers z).subtype with hK
-  have hzK : z ∈ K := hRK (mem_sup_right (mem_zpowers z))
+  have hzK : z ∈ K := hRK (Subgroup.mem_sup_right (mem_zpowers z))
   have hRn : ((T ⊔ zpowers z).subgroupOf K).Normal := by
     apply Subgroup.normal_of_index_eq_two
     have := ((T ⊔ zpowers z).subgroupOf K).card_mul_index
@@ -374,9 +336,9 @@ theorem not_two_dvd_index (c : Config G L Q n θ z) (h0 : N0Data θ c.hn8 z T)
     · refine ⟨x * z, hx, mul_mem hxK hzK, fun h => hxR ?_⟩
       have : x = x * z * z := by rw [mul_assoc, hzz, mul_one]
       rw [this]
-      exact mul_mem h (mem_sup_right (mem_zpowers z))
+      exact mul_mem h (Subgroup.mem_sup_right (mem_zpowers z))
   have hyzy : y * z * y⁻¹ ∈ T ⊔ zpowers z := by
-    have := hRn.conj_mem ⟨z, hzK⟩ (by rw [mem_subgroupOf]; exact mem_sup_right (mem_zpowers z))
+    have := hRn.conj_mem ⟨z, hzK⟩ (by rw [mem_subgroupOf]; exact Subgroup.mem_sup_right (mem_zpowers z))
       ⟨y, hyK⟩
     rw [mem_subgroupOf] at this
     simpa using this
@@ -397,7 +359,7 @@ theorem not_two_dvd_index (c : Config G L Q n θ z) (h0 : N0Data θ c.hn8 z T)
         _ = s⁻¹ * (s * z * s⁻¹) * y := by rw [hs]
         _ = z * (s⁻¹ * y) := by group
     have hwC : s⁻¹ * y ∈ centralizer (T : Set G) := mul_mem (inv_mem (hTC hsT)) hyC
-    have hwK : s⁻¹ * y ∈ K := mul_mem (inv_mem (hRK (mem_sup_left hsT))) hyK
+    have hwK : s⁻¹ * y ∈ K := mul_mem (inv_mem (hRK (Subgroup.mem_sup_left hsT))) hyK
     have hwpow : (s⁻¹ * y) ^ 2 ^ 8 = 1 := by
       have h3 := orderOf_dvd_natCard (⟨s⁻¹ * y, hwK⟩ : K)
       rw [Subgroup.orderOf_mk, hKcard] at h3
@@ -406,7 +368,7 @@ theorem not_two_dvd_index (c : Config G L Q n θ z) (h0 : N0Data θ c.hn8 z T)
     apply hyR
     have : y = s * (s⁻¹ * y) := by group
     rw [this]
-    exact mem_sup_left (mul_mem hsT (h0.E_le hwE))
+    exact Subgroup.mem_sup_left (mul_mem hsT (h0.E_le hwE))
 
 theorem centralizer_eq_sup (c : Config G L Q n θ z) (h0 : N0Data θ c.hn8 z T)
     (helem : ∀ x ∈ T, x ^ 2 = 1) :
@@ -498,7 +460,7 @@ theorem centralizer_eq_sup (c : Config G L Q n θ z) (h0 : N0Data θ c.hn8 z T)
         refine ⟨fun a ha h => ?_⟩
         rw [mem_subgroupOf] at ha ⊢
         have haC : (a : G) ∈ C := map_subtype_le K ha
-        refine hodd _ (conj_mem_centralizer h.2 haC) ?_
+        refine hodd _ (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer h.2 haC) ?_
         have h1 : orderOf (a : G) ∣ Nat.card (K.map C.subtype) := by
           have := orderOf_dvd_natCard (⟨a, ha⟩ : K.map C.subtype)
           rwa [Subgroup.orderOf_mk] at this

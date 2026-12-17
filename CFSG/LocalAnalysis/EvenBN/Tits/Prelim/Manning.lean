@@ -57,11 +57,6 @@ noncomputable def manningStabEquiv (α : Ω) (ψ : Ψ) (g : G) :
     change g⁻¹ * (g * h.1.1 * g⁻¹) * g = h.1.1
     group
 
-theorem manning_card_orbit_mul_card_stabilizer {M β : Type*} [Group M] [MulAction M β] [Finite M]
-    (b : β) : Nat.card (orbit M b) * Nat.card (stabilizer M b) = Nat.card M := by
-  rw [Nat.card_coe_set_eq, ← index_stabilizer, mul_comm]
-  exact (stabilizer M b).card_mul_index
-
 variable (r : Ω → Ψ → Prop)
 
 theorem manning_transitive [IsPretransitive G Ω] (α : Ω) (ψ : Ψ)

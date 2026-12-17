@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.E2.CaseIIStruct
 public import CFSG.GH74.E2.OddRankG
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -94,8 +95,8 @@ theorem noCaseIIComp_of (hComp : ComponentList) (hD : K0Data) (hD3 : K0Data3) (h
     · have e := Subgroup.subgroupOfEquivOfLe hKle
       rcases hsh with h1 | h1 | h1
       · exact Or.inl (ShapeA6.of_mulEquiv e h1)
-      · exact Or.inr (Or.inl (lieModel_of_mulEquiv e h1))
-      · exact Or.inr (Or.inr (isSporadic_of_mulEquiv e h1))
+      · exact Or.inr (Or.inl (Blueprint.LieModel.of_mulEquiv e h1))
+      · exact Or.inr (Or.inr (ComponentClassification.GSThmB.OddQuot.isSporadic_of_equiv e h1))
     · intro b hb
       have : (⟨b, hBC hb⟩ : Cen t) ∈ K.subgroupOf (Cen t) := hBK hb
       exact this
@@ -125,9 +126,9 @@ theorem noCaseIIComp_of (hComp : ComponentList) (hD : K0Data) (hD3 : K0Data3) (h
       · exact Or.inl (ShapeA5.of_mulEquiv e h1)
       · exact Or.inr (Or.inl (ShapeL27.of_mulEquiv e h1))
       · exact Or.inr (Or.inr (Or.inl (ShapeA6.of_mulEquiv e h1)))
-      · exact Or.inr (Or.inr (Or.inr (Or.inl (lieModel_of_mulEquiv e h1))))
-      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (lieModel_of_mulEquiv e h1)))))
-      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (isSporadic_of_mulEquiv e h1)))))
+      · exact Or.inr (Or.inr (Or.inr (Or.inl (Blueprint.LieModel.of_mulEquiv e h1))))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (Blueprint.LieModel.of_mulEquiv e h1)))))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (ComponentClassification.GSThmB.OddQuot.isSporadic_of_equiv e h1)))))
     have hcardG : Nat.card ↥(B ⊓ centralizer ((Qt t : Subgroup G) : Set G)) = 3 := by
       have h := card_inf_centralizer_transport hBC (CFSG.pCore 2 ↥(Cen t))
       exact h.symm.trans hcard3

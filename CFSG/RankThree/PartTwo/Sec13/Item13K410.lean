@@ -5,6 +5,10 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Models
 import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 import CFSG.RankThree.PartTwo.Sec4.LThreePiCaseIc
 import CFSG.RankThree.PartTwo.Sec10.HWNormalizes
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -573,7 +577,7 @@ theorem card_zpowers_sup_zpowers_eq_nine (hA : CFSG.Assembly.IsElemAbelian 3 A)
     Nat.card (Subgroup.zpowers c ⊔ Subgroup.zpowers d : Subgroup G) = 9 := by
   have hcomm : c * d = d * c := congrArg Subtype.val (hA.1.is_comm.comm ⟨c, hc⟩ ⟨d, hd⟩)
   have hle : Nat.card (Subgroup.zpowers c ⊔ Subgroup.zpowers d : Subgroup G) ≤ 9 := by
-    rw [← Sec4.closure_pair_eq]
+    rw [← closure_pair_eq]
     exact Sec10.card_closure_pair_le hcomm (hA.2 c hc) (hA.2 d hd)
   have hd3 : Nat.card (Subgroup.zpowers d) = 3 := by
     rw [Nat.card_zpowers]

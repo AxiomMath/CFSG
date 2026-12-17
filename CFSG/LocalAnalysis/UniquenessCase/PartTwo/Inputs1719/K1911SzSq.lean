@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S13d
 public import CFSG.GroupTheory.ProductTorusAutFix
 public import CFSG.Timmesfeld.Bridge.NoPolarConnected
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveDefs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -72,13 +73,13 @@ theorem sz_prod_factor_data {Y₁ Y₂ : Type} [Group Y₁] [Group Y₂] [Finite
   have hZ₁ : center Y₁ = ⊥ := by
     obtain ⟨u, v, huv⟩ :=
       CFSG.Timmesfeld.Bridge.Asc72.IsBenderGroup.exists_not_commute hB₁
-    exact CFSG.Quasithin.H13.FiveNorm.center_eq_bot_of_isSimpleGroup
-      (a := u) (b := v) (fun h => huv (commute_iff_eq u v |>.2 h))
+    exact center_eq_bot_of_ne
+      (x := u) (y := v) (fun h => huv (commute_iff_eq u v |>.2 h))
   have hZ₂ : center Y₂ = ⊥ := by
     obtain ⟨u, v, huv⟩ :=
       CFSG.Timmesfeld.Bridge.Asc72.IsBenderGroup.exists_not_commute hB₂
-    exact CFSG.Quasithin.H13.FiveNorm.center_eq_bot_of_isSimpleGroup
-      (a := u) (b := v) (fun h => huv (commute_iff_eq u v |>.2 h))
+    exact center_eq_bot_of_ne
+      (x := u) (y := v) (fun h => huv (commute_iff_eq u v |>.2 h))
   have hN₁ : ∀ B : Subgroup Y₁, B ≠ ⊥ → Odd (Nat.card B) → ∀ s : Y₁,
       (∃ k : ℕ, orderOf s = 2 ^ k) → (∀ b ∈ B, s * b * s⁻¹ = b⁻¹) → ∀ R : Subgroup Y₁,
       IsPGroup 2 R → B ≤ normalizer (R : Set Y₁) → s ∈ normalizer (R : Set Y₁) → R = ⊥ :=

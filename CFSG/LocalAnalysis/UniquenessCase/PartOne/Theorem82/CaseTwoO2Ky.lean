@@ -6,6 +6,7 @@ import all CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoKy
 import CFSG.GroupTheory.PGroup.ElemAbelianSq
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CoprimeDoubleCommutator
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 

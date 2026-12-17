@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4WylC
 public import CFSG.ClassicalInvolution.Q3.TL4WylB4
+import CFSG.ClassicalInvolution.Q3.Q3CLWylA
+import CFSG.ClassicalInvolution.Q3.Q3CLWylB
 
 public section
 
@@ -54,8 +56,8 @@ theorem TightStd8R.centralizer_le_normalizer_alpha_of_conn (hH : TightHyp51TriR 
     T8.noTwins_of_mem hΩ.conjInvariant hs.trans hs.noTwins hM
   obtain ⟨g, S', R', T', hstd⟩ := TightLargeHypR.exists_std8_of_wset hs.large hM hs' hs.hW.1
   have hμ' := muIsoWylD4_conjSub hs.hyp hμ g
-  obtain ⟨F⟩ := Wyl.exists_frameData hstd.toStd8Core hμ'
-    (Wyl.not_dbarConnected_of_ne hstd.toStd8Core hne)
+  obtain ⟨F⟩ := Q3CL.Wyl.exists_frameData hstd.toStd8Core hμ'
+    (Q3CL.Wyl.not_dbarConnected_of_ne hstd.toStd8Core hne)
   obtain ⟨P, hP, hind⟩ := hstd.wyl_exists_triFrame F
   have hHyp : Hyp51 (Subgroup.closure ({z, s, F.zz 2} : Set Y)) :=
     hH Y Rd Sd z hs.large ![tightCore Rd, M, (F.ρ 2).K] ![z, s, F.zz 2] P hP hind
@@ -70,7 +72,7 @@ theorem TightStd8R.centralizer_le_normalizer_alpha_of_conn (hH : TightHyp51TriR 
   have hw1 : F.zz 2 ≠ 1 := hP.ne_one 2
   have hzs : z ≠ s := hP.x_ne hnt (i := 0) (j := 1) (by decide)
   have hB : IsElemAbelian 2 (Subgroup.closure ({z, s, F.zz 2} : Set Y)) :=
-    T8T.isElemAbelian_closure_three hz2 hs2 hw2 hc01 hc02 hc12
+    ConnectedA2.isElemAbelian_closure_triple hz2 hs2 hw2 hc01 hc02 hc12
   have hB8 : Nat.card ↥(Subgroup.closure ({z, s, F.zz 2} : Set Y)) = 8 :=
     T8T.natCard_closure_three hz2 hs2 hw2 hc01 hc02 hc12 hz1 hs1 hzs hw1 hind
   have hDB : Subgroup.closure ({s, z} : Set Y) ≤ Subgroup.closure ({z, s, F.zz 2} : Set Y) := by
@@ -133,11 +135,11 @@ theorem TightStd8R.false_of_caseA_of_alpha_bot (hT4 : Thm4RBelow r n)
   have hY := Wyl.layerY_le_sigmaNorm_of_dConn h hK hconn hOY
   have hC := Wyl.centralizer_le_sigmaNorm_of_layerY_le h hT4 hs.natCard_secQuot_lt hK hY
   obtain ⟨F⟩ :=
-    Wyl.exists_frameData hs.toStd8Core hμ (Wyl.not_dbarConnected_of_ne hs.toStd8Core hne)
+    Q3CL.Wyl.exists_frameData hs.toStd8Core hμ (Q3CL.Wyl.not_dbarConnected_of_ne hs.toStd8Core hne)
   have c := Q3CL.T8.ctxOf (partIHyp_of_std8 hs.toStd8Core) hs.hW.1
-  have hM := Wyl.mgrp_le_centralizer c F 0 1
+  have hM := Q3CL.Wyl.mgrp_le_centralizer c F 0 1
   rw [F.hz0, F.hz1] at hM
-  exact Wyl.mgrp_not_le_sigmaNorm hs.toStd8Core hne (hM.trans hC)
+  exact Q3CL.Wyl.mgrp_not_le_sigmaNorm hs.toStd8Core hne (hM.trans hC)
 
 end Cit3
 

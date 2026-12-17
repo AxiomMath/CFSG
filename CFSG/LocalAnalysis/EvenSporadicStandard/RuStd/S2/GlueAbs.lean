@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.GlueBasic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.Interfaces
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 

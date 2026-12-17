@@ -3,6 +3,9 @@ module
 public import CFSG.Walter.J1Props.Hyp
 public import CFSG.Walter.J1Props.NormQuot
 public import CFSG.Walter.J1.Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -96,15 +99,15 @@ theorem iJ_inv {p : ℕ} (hp : p = 3 ∨ p = 5 ∨ p = 7 ∨ p = 11 ∨ p = 19) 
   obtain ⟨u2, u1, um, s2, s1, sn, i2, i1, iy, j2, j1, jy⟩ := inv_yJ
   obtain ⟨x2, -, -, -, -, -, -⟩ := rels_F
   rcases hp with rfl | rfl | rfl | rfl | rfl
-  · exact ⟨J1.orderOf_eq_two_iff.mpr ⟨u2, u1⟩, um⟩
-  · refine ⟨J1.orderOf_eq_two_iff.mpr ⟨x2, ne_one_F.1⟩, ?_⟩
+  · exact ⟨orderOf_two_iff.mpr ⟨u2, u1⟩, um⟩
+  · refine ⟨orderOf_two_iff.mpr ⟨x2, ne_one_F.1⟩, ?_⟩
     change xJ * (uJ * xJ) * xJ⁻¹ = (uJ * xJ)⁻¹
     have hx : xJ⁻¹ = xJ := inv_eq_of_mul_eq_one_right x2
     have hu : uJ⁻¹ = uJ := uJ_inv
     rw [hx, mul_inv_rev, hx, hu, mul_assoc, mul_assoc, x2, mul_one]
-  · exact ⟨J1.orderOf_eq_two_iff.mpr ⟨s2, s1⟩, sn⟩
-  · exact ⟨J1.orderOf_eq_two_iff.mpr ⟨i2, i1⟩, iy⟩
-  · exact ⟨J1.orderOf_eq_two_iff.mpr ⟨j2, j1⟩, jy⟩
+  · exact ⟨orderOf_two_iff.mpr ⟨s2, s1⟩, sn⟩
+  · exact ⟨orderOf_two_iff.mpr ⟨i2, i1⟩, iy⟩
+  · exact ⟨orderOf_two_iff.mpr ⟨j2, j1⟩, jy⟩
 
 @[expose] noncomputable def sylowJ {p : ℕ} [Fact p.Prime]
     (hp : p = 3 ∨ p = 5 ∨ p = 7 ∨ p = 11 ∨ p = 19) : Sylow p walterJ1 :=
@@ -114,8 +117,6 @@ theorem iJ_inv {p : ℕ} (hp : p = 3 ∨ p = 5 ∨ p = 7 ∨ p = 11 ∨ p = 19) 
 
 theorem coe_sylowJ {p : ℕ} [Fact p.Prime] (hp : p = 3 ∨ p = 5 ∨ p = 7 ∨ p = 11 ∨ p = 19) :
     (sylowJ hp : Subgroup walterJ1) = Subgroup.zpowers (yJ p) := rfl
-
-theorem J1_simple : IsSimpleGroup walterJ1 := isSimpleGroup_walterJ1
 
 theorem J1_card : Nat.card walterJ1 = 2 ^ 3 * 3 * 5 * 7 * 11 * 19 := by
   rw [card_walterJ1]
@@ -211,7 +212,7 @@ theorem dvd_card_normQuot_conj {y r : walterJ1} {k e : ℕ} (hr : r * y * r⁻¹
   · have h1 : g * r * g⁻¹ * (g * y * g⁻¹) * (g * r * g⁻¹)⁻¹ = (g * y * g⁻¹) ^ k := by
       rw [show g * r * g⁻¹ * (g * y * g⁻¹) * (g * r * g⁻¹)⁻¹ = g * (r * y * r⁻¹) * g⁻¹ by group,
         hr, conj_pow]
-    refine J1.mem_normalizer_of_conj_mem fun z hz => ?_
+    refine mem_normalizer_of_forall fun z hz => ?_
     obtain ⟨j, rfl⟩ := hz
     refine ⟨k * j, ?_⟩
     change (g * y * g⁻¹) ^ ((k : ℤ) * j) = g * r * g⁻¹ * (g * y * g⁻¹) ^ j * (g * r * g⁻¹)⁻¹
@@ -230,10 +231,6 @@ theorem rels_r19 : elt wr19 * elt wy19 * (elt wr19)⁻¹ = elt wy19 ^ 8 ∧ elt 
     elt wr19 ^ 2 * elt wy19 ≠ elt wy19 * elt wr19 ^ 2 := by
   simp only [ne_eq, ← elt_inv, ← elt_pow, ← elt_append, elt_eq_one_iff, elt_eq_elt_iff]
   decide +kernel
-
-theorem prime_dvd_six {q : ℕ} (hq : q.Prime) (h : q ∣ 6) : q = 2 ∨ q = 3 := by
-  have := Nat.le_of_dvd (by norm_num) h
-  interval_cases q <;> simp_all <;> norm_num at hq
 
 theorem prime_dvd_ten {q : ℕ} (hq : q.Prime) (h : q ∣ 10) : q = 2 ∨ q = 5 := by
   have := Nat.le_of_dvd (by norm_num) h
@@ -365,7 +362,7 @@ theorem not_eight_dvd_card_normalizer
     have h := Subgroup.orderOf_dvd_natCard P hyP
     rw [hP] at h
     exact Odd.of_dvd_nat (hp.out.odd_of_ne_two hp2) h
-  obtain ⟨g, hg⟩ := jankoHyp.exists_conj_eq_t (J1.orderOf_eq_two_iff.mpr ⟨hw₁, hw₁1⟩)
+  obtain ⟨g, hg⟩ := jankoHyp.exists_conj_eq_t (orderOf_two_iff.mpr ⟨hw₁, hw₁1⟩)
   set h₁ := jankoHyp.conj g⁻¹
   have ht₁ : h₁.t = w₁ := by
     rw [J1.JankoHyp.conj_t, ← hg]
@@ -435,7 +432,7 @@ theorem four_dvd_card_normalizer {t i y : walterJ1} (ht : t * t = 1) (hi : i * i
       x ∈ Subgroup.normalizer ((Subgroup.zpowers (g * y * g⁻¹) : Subgroup walterJ1) :
         Set walterJ1) := by
     intro x hx
-    refine J1.mem_normalizer_of_conj_mem fun z hz => ?_
+    refine mem_normalizer_of_forall fun z hz => ?_
     obtain ⟨j, rfl⟩ := hz
     change x * (g * y * g⁻¹) ^ j * x⁻¹ ∈ Subgroup.zpowers (g * y * g⁻¹)
     rw [← conj_zpow]
@@ -465,7 +462,7 @@ theorem J2_normalizer_two_part
   have hcard : Nat.card (P : Subgroup walterJ1) = p := by
     rw [hg, Nat.card_zpowers, ← MulAut.conj_apply, MulEquiv.orderOf_eq, orderOf_yJ hp']
   have h8 := not_eight_dvd_card_normalizer (by rcases hp with rfl | rfl <;> norm_num) hcard
-  obtain ⟨ht2, -⟩ := J1.orderOf_eq_two_iff.mp orderOf_tJ
+  obtain ⟨ht2, -⟩ := orderOf_two_iff.mp orderOf_tJ
   obtain ⟨htu, htm, htu', htx⟩ := four_data
   obtain ⟨x2, -, u2, -, -, -, -⟩ := rels_F
   have h4 : 4 ∣ Nat.card (Subgroup.normalizer ((P : Subgroup walterJ1) : Set walterJ1)) := by

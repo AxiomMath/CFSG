@@ -87,18 +87,6 @@ theorem irr_autSub {L : Subgroup (MulAut V)} {W : Subgroup V} (hLW : L ≤ stabS
     exact Subgroup.map_injective hinj h'
 
 omit [Finite V] in
-theorem commV_autSub_eq_top {L : Subgroup (MulAut V)} {W : Subgroup V} (hLW : L ≤ stabSub W)
-    (hcomm : commSub W L = W) : commV (autSub L W) = ⊤ := by
-  apply Subgroup.map_injective W.subtype_injective
-  rw [B59.map_commV_aut hLW, hcomm, Subgroup.map_top, Subgroup.range_subtype]
-
-omit [Finite V] in
-theorem commSub_top_autSub {L : Subgroup (MulAut V)} {W : Subgroup V} (hLW : L ≤ stabSub W)
-    (hcomm : commSub W L = W) : commSub (⊤ : Subgroup ↥W) (autSub L W) = ⊤ := by
-  rw [← commV_eq_commSub]
-  exact commV_autSub_eq_top hLW hcomm
-
-omit [Finite V] in
 theorem natural_autSub {L : Subgroup (MulAut V)} {W : Subgroup V} (hLW : L ≤ stabSub W)
     (hf : ∀ g ∈ L, (∀ v ∈ W, g v = v) → g = 1) (hcomm : commSub W L = W) {d n : ℕ}
     (h : BinaryNaturalSL L W (fixV L ⊓ W) d n) :
@@ -110,7 +98,7 @@ theorem natural_autSub {L : Subgroup (MulAut V)} {W : Subgroup V} (hLW : L ≤ s
     rw [inf_comm, ← map_subtype_fixV_autSub hLW]
     exact Subgroup.comap_map_eq_self_of_injective W.subtype_injective _
   rw [hC] at h1
-  rw [commV_autSub_eq_top hLW hcomm, inf_top_eq]
+  rw [insp5a_sec_comm hLW hcomm, inf_top_eq]
   exact h1
 
 theorem pCore_eq_bot_aut {M : Type} [CommGroup M] [Finite M] (hM : ∀ v : M, v ^ 2 = 1)

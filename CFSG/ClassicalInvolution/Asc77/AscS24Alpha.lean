@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscS24Toral
 public import CFSG.ClassicalInvolution.Asc77.AscT7K3
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -62,9 +63,9 @@ theorem le_gamma2_of_trivial (hΩ : HypOmegaMod p f Ω) {z e : G} {B : Subgroup 
     have hiz : i ∈ Subgroup.centralizer ({z} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.mpr hzi.symm
     have hie : e * i = i * e := (Subgroup.mem_centralizer_singleton_iff.mp hiC).symm
-    exact T7K.le_gamma2 hAB hA ⟨hiz, T7B.mem_centralizer_closure_pair hzi hie⟩
+    exact T7K.le_gamma2 hAB hA ⟨hiz, mem_centralizer_closure_pair hzi hie⟩
   · exact hO (CFSG.ClassicalInvolution.Balance.oddCoreIn_le_of_isSubnormal
-      (T7A.isSubnormal_centralizer hΩ hLΩ hzL) hn)
+      (AscE184Sect.isSubnormal_member hΩ hLΩ hzL) hn)
 
 end Gamma
 
@@ -83,7 +84,7 @@ theorem e0_not_central [IsSimpleGroup G] : ¬ ({C.e0} : Set G) ⊆ Subgroup.cent
   obtain ⟨z₀, hz₀⟩ := hst.hyp.classical K hst.mem
   obtain ⟨x, -, y, -, hxy⟩ := ih8_exists_noncomm hz₀
   have hcen : C.e0 ∈ Subgroup.center G := hsub (Set.mem_singleton _)
-  exact C.e0_ne_one (T7B.eq_one_of_central ⟨x, y, hxy⟩
+  exact C.e0_ne_one (T7A.eq_one_of_central ⟨x, y, hxy⟩
     (fun g' => Subgroup.mem_center_iff.mp hcen g'))
 
 theorem hyp51At_e0 [IsSimpleGroup G]
@@ -147,7 +148,7 @@ theorem centralizer_z_le_gamma2 (hZ : W ⊓ centerIn (Subgroup.normalizer (W : S
     · exact C.u_mem_B
     · exact C.z_mem_B
   have hcz : z * c₀ = c₀ * z := (Subgroup.mem_centralizer_singleton_iff.mp hc₀).symm
-  exact T7K.le_gamma2 hAB hA ⟨hc₀, T7B.mem_centralizer_closure_pair hcomm.symm hcz⟩
+  exact T7K.le_gamma2 hAB hA ⟨hc₀, mem_centralizer_closure_pair hcomm.symm hcz⟩
 
 end Ctx
 

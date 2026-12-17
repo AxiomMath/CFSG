@@ -28,14 +28,6 @@ theorem mem_normalizer_iSup_dBar {g : MulAut ↥(vSub G T)} (hg : g ∈ autOn G 
     exact mem_iSup_dBar (conj_mem_dBar hB hg) hx
   exact B6.mem_normalizer_of_conjSub_le (key g hg) (key g⁻¹ ((autOn G (vSub G T)).inv_mem hg))
 
-theorem mem_normalizer_of_conjSub_eq {G' : Type*} [Group G'] {g : G'} {H : Subgroup G'}
-    (h : A1b.conjSub g H = H) : g ∈ Subgroup.normalizer (H : Set G') := by
-  refine B6.mem_normalizer_of_conjSub_le h.le ?_
-  have : A1b.conjSub g⁻¹ H = H := by
-    calc A1b.conjSub g⁻¹ H = A1b.conjSub g⁻¹ (A1b.conjSub g H) := by rw [h]
-      _ = H := by rw [← A1b.conjSub_mul, inv_mul_cancel, A1b.conjSub_one]
-  exact this.le
-
 omit [Finite Γ] in
 theorem liftSub_mono {V A : Subgroup Γ} {Y Y' : Subgroup (MulAut ↥V)} (h : Y ≤ Y') :
     liftSub V A Y ≤ liftSub V A Y' := fun _ hg => by
@@ -48,7 +40,7 @@ theorem mem_normalizer_liftSub {V A : Subgroup Γ} {Y : Subgroup (MulAut ↥V)} 
     (htY : conjAct V ⟨t, ht⟩ ∈ Subgroup.normalizer (Y : Set (MulAut ↥V))) :
     t ∈ Subgroup.normalizer ((liftSub V A Y : Subgroup Γ) : Set Γ) := by
   have h1 : A1b.conjSub t (liftSub V A Y) = liftSub V A Y := by
-    rw [liftSub_conjSub ht htA, conjSub_eq_of_mem_normalizer' htY]
+    rw [liftSub_conjSub ht htA, BHS.conjSub_eq_of_mem_normalizer htY]
   have htN : t⁻¹ ∈ Subgroup.normalizer (V : Set Γ) := Subgroup.inv_mem _ ht
   have htY' : conjAct V ⟨t⁻¹, htN⟩ ∈ Subgroup.normalizer (Y : Set (MulAut ↥V)) := by
     have : conjAct V ⟨t⁻¹, htN⟩ = (conjAct V ⟨t, ht⟩)⁻¹ := by
@@ -57,7 +49,7 @@ theorem mem_normalizer_liftSub {V A : Subgroup Γ} {Y : Subgroup (MulAut ↥V)} 
     rw [this]
     exact Subgroup.inv_mem _ htY
   have h2 : A1b.conjSub t⁻¹ (liftSub V A Y) = liftSub V A Y := by
-    rw [liftSub_conjSub htN (A.inv_mem htA), conjSub_eq_of_mem_normalizer' htY']
+    rw [liftSub_conjSub htN (A.inv_mem htA), BHS.conjSub_eq_of_mem_normalizer htY']
   exact B6.mem_normalizer_of_conjSub_le h1.le h2.le
 
 theorem fifteen_comp (h : MinCex G T) (h5 : Seven5 G T)
@@ -115,7 +107,7 @@ theorem fifteen_comp (h : MinCex G T) (h5 : Seven5 G T)
       CFSG.CGT.PushingUpLit.BHS5.autOn_ne_bot_of_not_le_centralizer (hF.le.trans hGN)
         (fun hc => hFC (fun x hx => centralizer_vSub_le_cStarIn G T ⟨hF.le hx, hc hx⟩))
     refine hconj _ (mem_autOn_iff.2 ⟨⟨b, hb⟩, hbT, rfl⟩) _ hX hFE ?_
-    rw [← autOn_conjSub hb, conjSub_eq_of_mem_normalizer' hbN]
+    rw [← autOn_conjSub hb, BHS.conjSub_eq_of_mem_normalizer hbN]
   refine ⟨E, ?_, hEG, ?_, ?_, ?_, hBT⟩
   · exact (htype.imp (fun h => ⟨_, h⟩) fun h => ⟨_, _, h⟩)
   ·
@@ -134,6 +126,6 @@ theorem fifteen_comp (h : MinCex G T) (h5 : Seven5 G T)
   · intro b hbB
     have hbT : b ∈ T := (inf_le_left : baum T ≤ T) hbB
     have hbG : b ∈ G := hTG hbT
-    exact mem_normalizer_liftSub (hGN hbG) hbG (mem_normalizer_of_conjSub_eq (hBT b hbB (hGN hbG)))
+    exact mem_normalizer_liftSub (hGN hbG) hbG (FourOneTools.mem_normalizer_of_conjSub_eq (hBT b hbB (hGN hbG)))
 
 end CFSG.CGT.PushingUpLit.BHS7

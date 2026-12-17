@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CRankInv
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaRowTwist
 import CFSG.Timmesfeld.Orders.ClassicalTransitive
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -15,15 +17,6 @@ namespace CFSG.ClassicalGroups.Orthogonal
 open QuadraticMap Module
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
-
-private theorem exists_smul_map_eq_one_of_map_ne_zero [Finite K] [CharP K 2] {w : V}
-    (hw : Q w ≠ 0) : ∃ c : K, c ≠ 0 ∧ Q (c • w) = 1 := by
-  obtain ⟨c, hc⟩ := FiniteField.isSquare_of_char_two (ringChar.eq K 2) ((Q w)⁻¹)
-  refine ⟨c, ?_, ?_⟩
-  · intro hc0
-    rw [hc0, mul_zero] at hc
-    exact inv_ne_zero hw hc
-  · rw [map_smul_eq_sq, pow_two, ← hc, inv_mul_cancel₀ hw]
 
 private theorem exists_smul_map_eq_of_map_ne_zero [Finite K] [CharP K 2] {x y : V}
     (hy : Q y ≠ 0) : ∃ c : K, Q (c • y) = Q x := by
@@ -184,7 +177,7 @@ theorem commute_reflect_iff {K V : Type*} [Field K] [CharP K 2] [AddCommGroup V]
     by_contra hb
     have hrvv : reflect Q v v = v := by
       rw [CFSG.SeitzReduction.SymplecticPilot.reflect_apply_of_map_eq_one_two hv,
-        CFSG.ComponentClassification.UnbalancedCatalog.polar_self_charTwo Q v, zero_smul,
+        polar_self_char_two Q v, zero_smul,
         add_zero]
     have hrvw : reflect Q v w = w + polar Q v w • v := by
       rw [CFSG.SeitzReduction.SymplecticPilot.reflect_apply_of_map_eq_one_two hv]

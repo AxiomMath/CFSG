@@ -23,18 +23,6 @@ private theorem two_le_n_of_canonLabel_n_eq_three {lab : GLALabel}
   change (canonLabel ⟨t, r, n⟩).n = 3 at h
   cases t <;> simp only [canonLabel] at h <;> (try split_ifs at h) <;> (try simp at h) <;> omega
 
-private theorem congr_apply_apply' {G H : Type} [Group G] [Group H] (e : G ≃* H) (α : MulAut G)
-    (g : G) : MulAut.congr e α (e g) = e (α g) := by
-  rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply]
-
-private theorem congr_symm_apply' {G H : Type} [Group G] [Group H] (e : G ≃* H) (α : MulAut H)
-    (g : G) : MulAut.congr e.symm α g = e.symm (α (e g)) := by
-  rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply, MulEquiv.symm_symm]
-
-private theorem mem_map_equiv_iff {G H : Type} [Group G] [Group H] (e : G ≃* H) (A : Subgroup G)
-    (g : G) : e g ∈ A.map e.toMonoidHom ↔ g ∈ A := by
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
-
 private theorem map_eq_self_of_forall_iff {G : Type} [Group G] (H : Subgroup G) (f : MulAut G)
     (h : ∀ x, f x ∈ H ↔ x ∈ H) : H.map f.toMonoidHom = H := by
   ext x
@@ -68,10 +56,10 @@ private theorem congr_chevAut_mem_stab {Γ : Type} [Group Γ] {K J : Subgroup Γ
         Subtype.ext (inv_mul_cancel g), map_one, MulAut.one_apply] at h'
   refine map_eq_self_of_forall_iff _ _ fun t => ?_
   obtain ⟨s, rfl⟩ := e.surjective t
-  rw [congr_apply_apply']
-  exact (mem_map_equiv_iff e _ _).trans ((hJstab s).trans (mem_map_equiv_iff e _ _).symm)
+  rw [congr_apply_mk]
+  exact (mem_map_iff_symm e _ _).trans ((hJstab s).trans (mem_map_iff_symm e _ _).symm)
 
-private theorem exists_surjection_to_transfer {Γ : Type} [Group Γ] {K J : Subgroup Γ} (hJK : J ≤ K)
+public theorem exists_surjection_to_transfer {Γ : Type} [Group Γ] {K J : Subgroup Γ} (hJK : J ≤ K)
     {T : Type} [Group T] (e : PSimple 3 K ≃* T) :
     ∃ π : ↥J →* ↥((chevTransfer 3 K J).map e.toMonoidHom), Function.Surjective π ∧
       ∀ j : ↥J, ((π j : ↥((chevTransfer 3 K J).map e.toMonoidHom)) : T) =
@@ -89,7 +77,7 @@ private theorem congr_chevAut_apply_transfer {Γ : Type} [Group Γ] {K J : Subgr
     {T : Type} [Group T] (e : PSimple 3 K ≃* T) (j : ↥J) :
     MulAut.congr e (chevAut 3 K ⟨g, hgK⟩) (e (chevQuotHom 3 K (Subgroup.inclusion hJK j))) =
       e (chevQuotHom 3 K (Subgroup.inclusion hJK (J.normalizerMonoidHom ⟨g, hgJ⟩ j))) := by
-  rw [congr_apply_apply', chevAut_chevQuotHom]
+  rw [congr_apply_mk, chevAut_chevQuotHom]
   rfl
 
 private theorem exists_equivariant_equiv {Γ : Type} [Group Γ] [Finite Γ] {K J X : Subgroup Γ}
@@ -108,7 +96,7 @@ private theorem exists_equivariant_equiv {Γ : Type} [Group Γ] [Finite Γ] {K J
   obtain ⟨π, hπ, hπval⟩ := exists_surjection_to_transfer hJK e
   obtain ⟨ι, hι⟩ := u9_exists_pSimple_equiv_centerQuot Nat.prime_three
     (isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hJ) hKq
-    (isQuasisimple_nontrivial (isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hJp')) π hπ
+    (ComponentClassification.Quasisimple.nontrivial (isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hJp')) π hπ
   refine ⟨ι, fun s => ?_⟩
   obtain ⟨j, rfl⟩ := chevQuotHom_surjective 3 J s
   obtain ⟨j', hj'⟩ : ∃ j' : ↥J, j' = J.normalizerMonoidHom ⟨g, hgJ⟩ j := ⟨_, rfl⟩
@@ -161,7 +149,7 @@ theorem u9_gf8_component {Γ : Type} [Group Γ] [Finite Γ] {K J : Subgroup Γ} 
       CFSG.Open.IsComponentOf ((chevTransfer 3 K J).map e.toMonoidHom)
         (fixSubgroup (MulAut.congr e (chevAut 3 K ⟨x, hxN⟩))) := by
   have : Finite (TauCeti.CFSGIndex.lie d).Group := Finite.of_equiv _ e.toEquiv
-  have hxp : IsPGroup 3 (Subgroup.zpowers x) := isPGroup_zpowers_of_pow_eq_one hx
+  have hxp : IsPGroup 3 (Subgroup.zpowers x) := ggIsPGroup_zpowers hx
   have hJp : GLAPComponent 3 (fixSubgroup (chevAut 3 K ⟨x, hxN⟩)) (chevTransfer 3 K J) :=
     glaPComponent_chevTransfer Nat.prime_three hxN hxp hJ
   obtain ⟨hJp', -⟩ := chevQ_transport Nat.prime_three e hJp
@@ -234,7 +222,7 @@ theorem u9Gf8Absurd_holds : U9Gf8Absurd := by
         ((chevTransfer 3 K J).map eS.toMonoidHom)
         ⟨MulAut.congr eS (chevAut 3 K ⟨a⁻¹, haiN⟩), hystab⟩)) = MI.indAut 3 J a haJ := by
       ext s
-      rw [congr_symm_apply', hι s, MulEquiv.symm_apply_apply]
+      rw [coordCongr_apply, hι s, MulEquiv.symm_apply_apply]
       rfl
     rw [← hν]
     exact (mem_innAutDerived_congr ι.symm).2 hres

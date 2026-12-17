@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434Kit
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434OmegaMinusCheck
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEightMinus.NativeAut
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -25,7 +26,7 @@ theorem statedClassicalModel_of_mulEquiv {X : Type} [Group X] {b c : GaloisField
   ⟨⟨Nat.prime_two, le_rfl, le_refl 4⟩, GaloisField 2 1, inferInstance, inferInstance,
     GaloisField.card 2 1 one_ne_zero, b, c, hbc,
     ⟨e.trans (Census.statedProjEquivProjImage _
-      (CFSG.RankThree.PartOne.projImage_statedOmegaMinus_eq_projOmegaMinus 4 _ b c)).symm⟩⟩
+      (PGLModel.projImage_statedOmegaMinus 4 _ b c)).symm⟩⟩
 
 
 theorem false_of_omegaMinus {G : Type} [Group G] [Finite G] {A M Q : Subgroup G}
@@ -51,11 +52,11 @@ theorem false_of_omegaMinus {G : Type} [Group G] [Finite G] {A M Q : Subgroup G}
     norm_num
   set P := (A.map (quotConj θ)).comap (MulAut.conj : omegaT →* MulAut omegaT) with hP
   have hPmap : P.map MulAut.conj = A.map (quotConj θ) := map_comap_conj_eq h θ hout
-  have hinj := conj_injective_of_center_eq_bot center_omegaT
+  have hinj := conj_injective_of_center_bot center_omegaT
   have hP27 : Nat.card P = 27 := by
     rw [← Subgroup.card_map_of_injective hinj, hPmap, hA27]
   have hPe : CFSG.Assembly.IsElemAbelian 3 P :=
-    isElemAbelian_of_map_injective hinj (hPmap ▸ isElemAbelian_map_quotConj h θ)
+    HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' hinj (hPmap ▸ isElemAbelian_map_quotConj h θ)
   have hPp : IsPGroup 3 P := IsPGroup.of_card (n := 3) (by rw [hP27]; norm_num)
   obtain ⟨g, hg⟩ := Item434AltPerm.exists_le_map_conj_of_card (P₀ := wreathW zT tT)
     (by rw [card_wreathW_omegaT, factorization_card_omegaT]; norm_num) hPp

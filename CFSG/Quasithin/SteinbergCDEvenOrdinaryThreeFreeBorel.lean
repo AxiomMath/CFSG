@@ -46,7 +46,7 @@ theorem orderOf_xUnit_one_mul_yUnit_one
       _ = 1 := by rw [h1, h2, h3]
   · have hxy : x = y := (eq_inv_of_mul_eq_one_left h).trans (inv_eq_of_mul_eq_one_right hy2)
     have hxB : x ∈ borelGroup τ K ⊓ negUnipotent τ K :=
-      ⟨Subgroup.mem_sup_right (xUnit_mem_posUnipotent i 1), hxy ▸ yUnit_mem_negUnipotent i 1⟩
+      ⟨Subgroup.mem_sup_right (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent i 1), hxy ▸ yUnit_mem_negUnipotent i 1⟩
     rw [borelGroup_inf_negUnipotent] at hxB
     exact hxB
 
@@ -114,7 +114,7 @@ theorem le_borelGroup_of_posUnipotent_le_of_orderOf_ne_three
       group
     rw [e]
     exact mul_mem (mul_mem hzD huD) (inv_mem hzD)
-  exact h3 _ (mul_mem (hUD (xUnit_mem_posUnipotent i 1)) hyD) (orderOf_xUnit_one_mul_yUnit_one i)
+  exact h3 _ (mul_mem (hUD (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent i 1)) hyD) (orderOf_xUnit_one_mul_yUnit_one i)
 
 theorem even_ordinary_three_free_posUnipotent_overgroups_le_borelGroup
     {D : Subgroup (ModGL τ K)}

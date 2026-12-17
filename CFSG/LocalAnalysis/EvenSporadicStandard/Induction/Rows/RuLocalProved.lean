@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuSzPair
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuReachRow
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public noncomputable section
 

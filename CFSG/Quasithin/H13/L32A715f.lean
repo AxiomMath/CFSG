@@ -2,6 +2,8 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.H13.L32A714a
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -190,7 +192,7 @@ theorem exists_conj_eq_mul {a : X} (ha : a ∉ Subgroup.center X) {w : X}
     | succ k ih => rw [pow_succ, comm_mul_left h, ih, pow_succ]
   have hwz : w ∈ Subgroup.zpowers ⁅b₀, a⁆ := (center_eq_zpowers h hc hc1).symm ▸ hw
   obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hwz
-  obtain ⟨k, -, hk⟩ := exists_pow_lt_three_of_zpow (pow_three_eq h ⁅b₀, a⁆) n
+  obtain ⟨k, -, hk⟩ := exists_pow_eq_zpow (pow_three_eq h ⁅b₀, a⁆) n
   refine ⟨b₀ ^ k, ?_⟩
   have e := hpow k
   rw [← hk, hn] at e

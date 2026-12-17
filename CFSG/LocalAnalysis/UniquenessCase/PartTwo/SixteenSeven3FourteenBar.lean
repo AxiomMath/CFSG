@@ -22,69 +22,6 @@ private theorem s16c1614_actTil_bot_eq_one_iff {V : Subgroup G} (hV : IsElemAbel
   rw [Subgroup.mem_bot, mul_inv_eq_one, mul_inv_eq_iff_eq_mul, eq_comm]
 
 omit [Finite G] in
-private theorem s16c1614_actTil_bot_injective {V X : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hX : X ≤ stabTil (⊥ : Subgroup G) V)
-    (hdis : X ⊓ Subgroup.centralizer (V : Set G) = ⊥) :
-    Function.Injective ((actTil (⊥ : Subgroup G) V hV).comp (Subgroup.inclusion hX)) := by
-  intro x y hxy
-  have hmem : ((x : G) * (y : G)⁻¹) ∈ X := X.mul_mem x.2 (X.inv_mem y.2)
-  have h1 : actTil (⊥ : Subgroup G) V hV ⟨(x : G) * (y : G)⁻¹, hX hmem⟩ = 1 := by
-    have hmul : (⟨(x : G) * (y : G)⁻¹, hX hmem⟩ : stabTil (⊥ : Subgroup G) V) =
-        Subgroup.inclusion hX x * (Subgroup.inclusion hX y)⁻¹ := Subtype.ext rfl
-    rw [hmul, map_mul, map_inv]
-    rw [show actTil (⊥ : Subgroup G) V hV (Subgroup.inclusion hX x) =
-      actTil (⊥ : Subgroup G) V hV (Subgroup.inclusion hX y) from hxy, mul_inv_cancel]
-  have hcent : ((x : G) * (y : G)⁻¹) ∈ Subgroup.centralizer (V : Set G) :=
-    (s16c1614_actTil_bot_eq_one_iff hV _).1 h1
-  have hbot : ((x : G) * (y : G)⁻¹) ∈ (⊥ : Subgroup G) := by
-    have hinf : ((x : G) * (y : G)⁻¹) ∈ X ⊓ Subgroup.centralizer (V : Set G) :=
-      Subgroup.mem_inf.2 ⟨hmem, hcent⟩
-    rwa [hdis] at hinf
-  exact Subtype.ext (mul_inv_eq_one.1 (Subgroup.mem_bot.1 hbot))
-
-omit [Finite G] in
-private theorem s16c1614_orderOf_actTil_bot_eq {V X : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hX : X ≤ stabTil (⊥ : Subgroup G) V)
-    (hdis : X ⊓ Subgroup.centralizer (V : Set G) = ⊥) (x : X) :
-    orderOf (actTil (⊥ : Subgroup G) V hV (Subgroup.inclusion hX x)) = orderOf x :=
-  orderOf_injective ((actTil (⊥ : Subgroup G) V hV).comp (Subgroup.inclusion hX))
-    (s16c1614_actTil_bot_injective hV hX hdis) x
-
-omit [Finite G] in
-private theorem s16c1614_mkTil_bot_injective {V : Subgroup G} (hV : IsElemAbelian 2 V) :
-    Function.Injective (mkTil (⊥ : Subgroup G) V hV) := by
-  intro x y hxy
-  rw [mkTil_eq_iff] at hxy
-  rw [Subgroup.mem_bot] at hxy
-  exact IntMod.val_injective (hV := hV) (mul_inv_eq_one.1 hxy)
-
-omit [Finite G] in
-private theorem s16c1614_commutator_le_of_le_stabTil {V X : Subgroup G}
-    (hX : X ≤ stabTil (⊥ : Subgroup G) V) : ⁅V, X⁆ ≤ V := by
-  rw [Subgroup.commutator_le]
-  intro v hv xx hxx
-  have hmem : xx * v⁻¹ * xx⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp
-    (stabTil_le_normalizer (⊥ : Subgroup G) V (hX hxx)) v⁻¹).1 (V.inv_mem hv)
-  have h1 : ⁅v, xx⁆ = v * (xx * v⁻¹ * xx⁻¹) := by rw [commutatorElement_def]; group
-  rw [h1]; exact V.mul_mem hv hmem
-
-omit [Finite G] in
-private theorem s16c1614_inf_centralizer_eq_bot_of_regular_action {V X : Subgroup G}
-    (hcommV : ⁅V, X⁆ ≤ V) (hcomm_ne : ⁅V, X⁆ ≠ ⊥)
-    (hreg : ActsRegularlyOn X (nonIdentity ⁅V, X⁆)) :
-    X ⊓ Subgroup.centralizer (V : Set G) = ⊥ := by
-  rw [eq_bot_iff]
-  rintro x hx
-  obtain ⟨hxX, hxV⟩ := Subgroup.mem_inf.1 hx
-  obtain ⟨⟨z, hzmem⟩, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hcomm_ne
-  have hzV : z ∈ V := hcommV hzmem
-  have hzfix : x⁻¹ * z * x = z := by
-    have h1 := (Subgroup.mem_centralizer_iff.1 hxV) z hzV
-    simp only [mul_assoc]
-    rw [h1, inv_mul_cancel_left]
-  exact Subgroup.mem_bot.2 (hreg.2.2 z ⟨hzmem, fun h => hz1 (Subtype.ext h)⟩ x hxX hzfix)
-
-omit [Finite G] in
 private theorem s16c1614_barSub_eq_zpowers_of_gen {V X : Subgroup G} (hV : IsElemAbelian 2 V)
     (hXstab : X ≤ stabTil (⊥ : Subgroup G) V) {x : ↥X} (hxgen : Subgroup.zpowers x = ⊤) :
     barSub (⊥ : Subgroup G) V hV X =
@@ -101,68 +38,6 @@ private theorem s16c1614_barSub_eq_zpowers_of_gen {V X : Subgroup G} (hV : IsEle
     rw [← hsub, Subgroup.map_map]
   rw [hbar, ← hxgen, MonoidHom.map_zpowers]
   rfl
-
-omit [Finite G] in
-private theorem s16c1614_mkTil_commutator_mem_commSub {V X : Subgroup G}
-    (hV : IsElemAbelian 2 V) (hX : X ≤ stabTil (⊥ : Subgroup G) V) {v x : G} (hv : v ∈ V)
-    (hx : x ∈ X) :
-    mkTil (⊥ : Subgroup G) V hV (IntMod.mk hV ⟨⁅v, x⁆,
-        s16c1614_commutator_le_of_le_stabTil hX
-          (Subgroup.commutator_mem_commutator hv hx)⟩) ∈
-      commSub (⊤ : Subgroup (Vtil (⊥ : Subgroup G) V hV))
-        (barSub (⊥ : Subgroup G) V hV X) := by
-  classical
-  have hcommV : ⁅V, X⁆ ≤ V := s16c1614_commutator_le_of_le_stabTil hX
-  have hsq : ∀ w : Vtil (⊥ : Subgroup G) V hV, w⁻¹ = w := by
-    intro w
-    obtain ⟨y, rfl⟩ := mkTil_surjective (⊥ : Subgroup G) V hV w
-    have h2 : (mkTil (⊥ : Subgroup G) V hV y) ^ 2 = 1 := by
-      rw [← map_pow, IntMod.sq_eq_one y, map_one]
-    rw [pow_two] at h2
-    exact inv_eq_of_mul_eq_one_right h2
-  have hmul : ∀ a b : Vtil (⊥ : Subgroup G) V hV, a * b = b * a := fun a b =>
-    mul_comm a b
-  set xb : MulAut (Vtil (⊥ : Subgroup G) V hV) := actTil (⊥ : Subgroup G) V hV ⟨x, hX hx⟩
-    with hxb
-  set a : Vtil (⊥ : Subgroup G) V hV := mkTil (⊥ : Subgroup G) V hV (IntMod.mk hV ⟨v, hv⟩)
-    with ha
-  have hmem2 : x * v * x⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp
-    (stabTil_le_normalizer (⊥ : Subgroup G) V (hX hx)) v).1 hv
-  have hmem3 : x * v⁻¹ * x⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp
-    (stabTil_le_normalizer (⊥ : Subgroup G) V (hX hx)) v⁻¹).1 (V.inv_mem hv)
-  have hb : xb a = mkTil (⊥ : Subgroup G) V hV (IntMod.mk hV ⟨x * v * x⁻¹, hmem2⟩) := by
-    rw [hxb, ha, actTil_mk]
-    rw [show (actStab (⊥ : Subgroup G) V hV ⟨x, hX hx⟩) (IntMod.mk hV ⟨v, hv⟩) =
-        IntMod.mk hV ⟨x * v * x⁻¹, hmem2⟩ from by
-      apply IntMod.val_injective
-      rw [actStab_apply_val]
-      rfl]
-  have hc : mkTil (⊥ : Subgroup G) V hV (IntMod.mk hV ⟨x * v⁻¹ * x⁻¹, hmem3⟩) = xb a⁻¹ := by
-    rw [hxb, ha, ← map_inv, actTil_mk]
-    rw [show (actStab (⊥ : Subgroup G) V hV ⟨x, hX hx⟩) (IntMod.mk hV ⟨v, hv⟩)⁻¹ =
-        IntMod.mk hV ⟨x * v⁻¹ * x⁻¹, hmem3⟩ from by
-      rw [map_inv]
-      apply IntMod.val_injective
-      rw [IntMod.val_inv, actStab_apply_val]
-      group
-      rfl]
-  have h1 : ⁅v, x⁆ = v * (x * v⁻¹ * x⁻¹) := by rw [commutatorElement_def]; group
-  have hval : v * (x * v⁻¹ * x⁻¹) ∈ V := V.mul_mem hv hmem3
-  have h2 : mkTil (⊥ : Subgroup G) V hV (IntMod.mk hV ⟨⁅v, x⁆, hcommV
-      (Subgroup.commutator_mem_commutator hv hx)⟩) = xb a * a⁻¹ := by
-    have h3 : IntMod.mk hV ⟨⁅v, x⁆, hcommV
-        (Subgroup.commutator_mem_commutator hv hx)⟩ =
-        IntMod.mk hV ⟨v * (x * v⁻¹ * x⁻¹), hval⟩ := Subtype.ext h1
-    rw [h3]
-    have h4 : IntMod.mk hV ⟨v * (x * v⁻¹ * x⁻¹), hval⟩ =
-        IntMod.mk hV ⟨v, hv⟩ * IntMod.mk hV ⟨x * v⁻¹ * x⁻¹, hmem3⟩ := rfl
-    rw [h4, map_mul, hc]
-    simp only [hsq]
-    change a * xb a = xb a * a
-    exact hmul a (xb a)
-  rw [h2]
-  exact Subgroup.subset_closure ⟨xb, actTil_mem_barSub (⊥ : Subgroup G) V hV hx (hX hx),
-    a, Subgroup.mem_top _, rfl⟩
 
 omit [Finite G] in
 private theorem s16c1614_imgTil_commutator_eq_commSub {V X : Subgroup G}
@@ -245,7 +120,7 @@ theorem s16c1614_cartanBar_of_cartan (D : Data G) {V U X : Subgroup G} (hV : IsE
     have h2 : V ≤ U := by rw [← hCV]; exact le_inf le_rfl h1
     exact hUV (le_antisymm (hCV ▸ inf_le_left) h2)
   have hXdis : X ⊓ Subgroup.centralizer (V : Set G) = ⊥ :=
-    s16c1614_inf_centralizer_eq_bot_of_regular_action hcommV hcomm_ne hreg
+    S17.inf_centralizer_eq_bot_of_regular_action hcommV hcomm_ne hreg
   obtain ⟨g, hg⟩ := hcyc.exists_generator
   have hg' : Subgroup.zpowers g = ⊤ := by
     rw [eq_top_iff]
@@ -258,7 +133,7 @@ theorem s16c1614_cartanBar_of_cartan (D : Data G) {V U X : Subgroup G} (hV : IsE
   have hxbarM : xbar ∈ Mbar D.M (⊥ : Subgroup G) V hV :=
     actTil_mem_barSub (⊥ : Subgroup G) V hV (hXM g.2) (hMs (hXM g.2))
   have hxbarord : orderOf xbar = 2 ^ n - 1 := by
-    have h1 := s16c1614_orderOf_actTil_bot_eq hV hXstab hXdis g
+    have h1 := S17.orderOf_actTil_bot_eq hV hXstab hXdis g
     rw [hxb]
     exact h1.trans (hgord.trans hcard)
   have hbarX : barSub (⊥ : Subgroup G) V hV X = Subgroup.zpowers xbar := by
@@ -272,7 +147,7 @@ theorem s16c1614_cartanBar_of_cartan (D : Data G) {V U X : Subgroup G} (hV : IsE
       (Subgroup.zpowers xbar)) = 2 ^ n := by
     rw [← himg]
     have hinj : Function.Injective (mkTil (⊥ : Subgroup G) V hV) :=
-      s16c1614_mkTil_bot_injective hV
+      s16c167_mkTil_bot_injective hV
     have hcardimg : Nat.card ↥(imgTil (⊥ : Subgroup G) V hV ⁅V, X⁆) =
         Nat.card ↥⁅V, X⁆ := by
       have h1 : Nat.card ↥(imgTil (⊥ : Subgroup G) V hV ⁅V, X⁆) =

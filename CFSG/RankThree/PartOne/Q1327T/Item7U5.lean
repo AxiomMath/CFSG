@@ -11,6 +11,7 @@ public import CFSG.RankThree.PartOne.S12.Sec15FA
 public import CFSG.RankThree.PartOne.S12.Sec15Items
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.IG1114
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CommutatorNormalizer
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -62,7 +63,7 @@ theorem row8U3At_leaf7_seven_of_five
         h.max
   · by_cases hpq2 : p ∣ 2 ^ f - 1
     · have hZ := hcenter fun hd =>
-        not_dvd_two_pow_add_one_of_dvd_sub_one hp hp2 hpq2 (hd.trans (Nat.gcd_dvd_right _ _))
+        not_dvd_two_pow_add_one_of_dvd_sub hp hp2 hpq2 (hd.trans (Nat.gcd_dvd_right _ _))
       refine ⟨hZ, fun ⟨φ⟩ => ?_⟩
       exfalso
       let ce : Q ≃* (Q ⧸ Subgroup.center Q) :=

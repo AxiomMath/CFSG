@@ -25,7 +25,7 @@ include C
 theorem Tg_norm {t : G} (ht : t ∈ CFSG.conjugate T g) :
     t ∈ Subgroup.normalizer (V : Set G) ∧ t ∈ Subgroup.normalizer (V₂ : Set G) := by
   obtain ⟨_, S⟩ := C.set14
-  have h1 : g * t * g⁻¹ ∈ T := mem_conj.mp ht
+  have h1 : g * t * g⁻¹ ∈ T := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp ht
   have e : t = g⁻¹ * (g * t * g⁻¹) * g := by group
   rw [e]
   exact ⟨mul_mem (mul_mem (inv_mem C.gV) (S.TV h1)) C.gV,
@@ -33,11 +33,11 @@ theorem Tg_norm {t : G} (ht : t ∈ CFSG.conjugate T g) :
 
 theorem V1g_le_dG : CFSG.conjugate (fsuV1 T V) g ≤ dG T V g := by
   intro x hx
-  have h1 : g * x * g⁻¹ ∈ fsuV1 T V := mem_conj.mp hx
+  have h1 : g * x * g⁻¹ ∈ fsuV1 T V := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx
   have h2 : g * x * g⁻¹ ∈ centerOf (fsuU T V) := by rw [C.zU]; exact h1
-  refine ⟨mem_conj.mpr (Subgroup.le_normalizer h1), Subgroup.mem_centralizer_iff.mpr
+  refine ⟨ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (Subgroup.le_normalizer h1), Subgroup.mem_centralizer_iff.mpr
     fun u hu => ?_⟩
-  have hc := Subgroup.mem_centralizer_iff.mp h2.2 _ (mem_conj.mp hu)
+  have hc := Subgroup.mem_centralizer_iff.mp h2.2 _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hu)
   calc u * x = g⁻¹ * ((g * u * g⁻¹) * (g * x * g⁻¹)) * g := by group
     _ = g⁻¹ * ((g * x * g⁻¹) * (g * u * g⁻¹)) * g := by rw [hc]
     _ = x * u := by group
@@ -91,14 +91,14 @@ theorem exists_uA : ∃ u ∈ CFSG.conjugate (fsuU T V) g, u * F.z * u⁻¹ = g�
   have hnot : ∀ {v : G}, v ∉ V₂ → g * v * g⁻¹ ∉ fsuV1 T V := by
     intro v hv h
     apply hv
-    have := C.V1g_le_V2 (mem_conj.mpr h)
+    have := C.V1g_le_V2 (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr h)
     exact this
   obtain ⟨u, hu, h1, h2⟩ := C.exists_transv' F.hz F.hz1 (C.conj_mem_V hzV) (C.conj_mem_V F.hb)
     hx (hnot F.hbV) (by
       have : g * F.z * g⁻¹ * (g * F.b * g⁻¹) = g * (F.z * F.b) * g⁻¹ := by group
       rw [this]
       exact hnot fun h => F.hbV (by simpa using V₂.mul_mem (V₂.inv_mem hzV2) h))
-  refine ⟨g⁻¹ * u * g, mem_conj.mpr (by simpa [mul_assoc] using hu), ?_, ?_, ?_⟩
+  refine ⟨g⁻¹ * u * g, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (by simpa [mul_assoc] using hu), ?_, ?_, ?_⟩
   · have e : u * (g * F.z * g⁻¹) * u⁻¹ = F.z * (g * F.z * g⁻¹) := by
       calc u * (g * F.z * g⁻¹) * u⁻¹ =
           u * (g * F.z * g⁻¹) * u⁻¹ * (g * F.z * g⁻¹)⁻¹ * (g * F.z * g⁻¹) := by group
@@ -130,13 +130,13 @@ theorem exists_uB : ∃ u ∈ CFSG.conjugate (fsuU T V) g, u * F.b * u⁻¹ = g�
       simpa [mul_assoc] using this
     · exact C.gH (S.mem_g1 F.hz F.hz1 h1)
   have hnot : ∀ {v : G}, v ∉ V₂ → g * v * g⁻¹ ∉ fsuV1 T V := fun hv h =>
-    hv (C.V1g_le_V2 (mem_conj.mpr h))
+    hv (C.V1g_le_V2 (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr h))
   obtain ⟨u, hu, h1, h2⟩ := C.exists_transv' F.hz F.hz1 (C.conj_mem_V F.hb) (C.conj_mem_V hzV)
     (hnot F.hbV) hx (by
       have : g * F.b * g⁻¹ * (g * F.z * g⁻¹) = g * (F.b * F.z) * g⁻¹ := by group
       rw [this]
       exact hnot fun h => F.hbV (by simpa using V₂.mul_mem h (V₂.inv_mem hzV2)))
-  refine ⟨g⁻¹ * u * g, mem_conj.mpr (by simpa [mul_assoc] using hu), ?_, ?_, ?_⟩
+  refine ⟨g⁻¹ * u * g, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (by simpa [mul_assoc] using hu), ?_, ?_, ?_⟩
   · have e : u * (g * F.b * g⁻¹) * u⁻¹ = F.z * (g * F.b * g⁻¹) := by
       calc u * (g * F.b * g⁻¹) * u⁻¹ =
           u * (g * F.b * g⁻¹) * u⁻¹ * (g * F.b * g⁻¹)⁻¹ * (g * F.b * g⁻¹) := by group
@@ -230,7 +230,7 @@ theorem exists_s₁ {c : G} (hc : c = F.z ∨ c = g⁻¹ * F.z * g * F.z) :
 theorem Tg_fix_p {t : G} (ht : t ∈ CFSG.conjugate T g) :
     t * (g⁻¹ * F.z * g) * t⁻¹ = g⁻¹ * F.z * g := by
   obtain ⟨_, S⟩ := C.set14
-  have h1 : g * t * g⁻¹ ∈ l32nH T V := mem_conj.mp (C.Tg_le_Hg ht)
+  have h1 : g * t * g⁻¹ ∈ l32nH T V := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp (C.Tg_le_Hg ht)
   rw [l32nH, normalizer_eq_centralizer_of_card_eq_two S.card_V1] at h1
   have h2 := Subgroup.mem_centralizer_iff.mp h1 F.z F.hz
   calc t * (g⁻¹ * F.z * g) * t⁻¹ = g⁻¹ * ((g * t * g⁻¹) * F.z) * (g * t * g⁻¹)⁻¹ * g := by group
@@ -337,7 +337,7 @@ theorem sylow_odd (h12213 : Stmt12_2_13) :
     refine sup_le (le_sup_left.trans Subgroup.le_normalizer) ?_
     exact CFSG.LieType.Steinberg.le_normalizer_sup S.TL
       (C.TH.trans (L14332.l32nH_le_normalizer_fsuU T V))
-  have h1 := L32NSet14.card_sup_mul_card_inf (hTgLT.trans hLTN)
+  have h1 := L32A.TJ1.card_sup_mul_card_inf (hTgLT.trans hLTN)
   have h2 := Subgroup.relIndex_mul_card (Tg ⊓ F.iG) F.iG
   rw [inf_assoc, inf_idem] at h2
   have h3 := Subgroup.relIndex_mul_card Tg (Tg ⊔ F.iG)
@@ -395,7 +395,7 @@ theorem dG_le_V (h12213 : Stmt12_2_13) (hF1 : F1 T V V₂) (hF2 : F2 T V V₂ g)
       mul_mem ((Subgroup.mem_normalizer_iff.mp hlN _).mp (inv_mem hm)) hm
     exact C.mem_V1g_of_mem_V hkD hkV
   have hlm : F.l * m * F.l⁻¹ = m := by
-    have h1 := mem_conj.mp hk
+    have h1 := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hk
     rcases S.eq_of_mem_V1 F.hz F.hz1 h1 with h2 | h2
     · have h3 : (F.l * m⁻¹ * F.l⁻¹) * m = 1 := by
         have := congrArg (fun y => g⁻¹ * y * g) h2
@@ -447,7 +447,7 @@ theorem dG_le_V (h12213 : Stmt12_2_13) (hF1 : F1 T V V₂) (hF2 : F2 T V V₂ g)
     · exfalso
       rw [F.lz] at hlm
       exact hzb hlm
-    · exact C.V1g_le_dG (mem_conj.mpr (by simpa [mul_assoc] using F.hz))
+    · exact C.V1g_le_dG (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (by simpa [mul_assoc] using F.hz))
     · exfalso
       rw [hconj, F.lp, F.lz] at hlm
       exact hzb (mul_left_cancel hlm)
@@ -498,9 +498,9 @@ theorem fsuU_eq_pCoreOf_of_F (C : Base G T L V V₂ g) (h12213 : Stmt12_2_13) (h
   refine C.fsuU_eq_of_cent h12213 fun x hx => ?_
   obtain ⟨hxH, hxc⟩ := Subgroup.mem_inf.mp hx
   have hy : g⁻¹ * x * g ∈ dG T V g := by
-    refine ⟨mem_conj.mpr (by simpa [mul_assoc] using hxH),
+    refine ⟨ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (by simpa [mul_assoc] using hxH),
       Subgroup.mem_centralizer_iff.mpr fun u hu => ?_⟩
-    have hc := Subgroup.mem_centralizer_iff.mp hxc _ (mem_conj.mp hu)
+    have hc := Subgroup.mem_centralizer_iff.mp hxc _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hu)
     calc u * (g⁻¹ * x * g) = g⁻¹ * ((g * u * g⁻¹) * x) * g := by group
       _ = g⁻¹ * (x * (g * u * g⁻¹)) * g := by rw [hc]
       _ = g⁻¹ * x * g * u := by group

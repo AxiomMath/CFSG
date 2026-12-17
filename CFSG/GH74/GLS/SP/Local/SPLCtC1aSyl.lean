@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.SP.Local.SPLCt0
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -115,15 +119,6 @@ section App
 variable {G : Type} [Group G] [Finite G] (D : SPLNot1 G)
 
 omit [Finite G] in
-theorem zpow_cases_two' {x : G} (hx : orderOf x = 2) (k : ℤ) : x ^ k = 1 ∨ x ^ k = x := by
-  have hk := zpow_mod_orderOf x k
-  rw [hx] at hk
-  have hk' : (k % ((2 : ℕ) : ℤ)) = 0 ∨ (k % ((2 : ℕ) : ℤ)) = 1 := by omega
-  rcases hk' with h0 | h1
-  · left; rw [← hk, h0]; simp
-  · right; rw [← hk, h1]; simp
-
-omit [Finite G] in
 theorem u_ne_one {u : G} (hu : SPLCtU D u) : u ≠ 1 := by
   intro h
   have := hu.ord
@@ -135,16 +130,6 @@ theorem u_ne_z (hs : SPLSetup D.toSPLNot0) {u : G} (hu : SPLCtU D u) : u ≠ D.z
   have h2 : u ∈ D.Ict ⊓ zpowers D.z := ⟨hu.mem_I, h ▸ mem_zpowers D.z⟩
   rw [Ict_inf_z D hs, Subgroup.mem_bot] at h2
   exact u_ne_one D hu h2
-
-omit [Finite G] in
-theorem comm_iff_conj {x u : G} : x * u = u * x ↔ x * u * x⁻¹ = u := by
-  constructor
-  · intro h
-    calc x * u * x⁻¹ = u * x * x⁻¹ := by rw [h]
-      _ = u := by group
-  · intro h
-    calc x * u = (x * u * x⁻¹) * x := by group
-      _ = u * x := by rw [h]
 
 omit [Finite G] in
 theorem z_conj_S (hs : SPLSetup D.toSPLNot0) {b : G} (hb : b ∈ (D.S : Subgroup G)) :
@@ -168,14 +153,14 @@ theorem S_conj_u_cases (hs : SPLSetup D.toSPLNot0) {u : G} (hu : SPLCtU D u) :
       obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp ha
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hc
       exact (Commute.zpow_zpow (show Commute u D.z from huz.symm) i j).eq
-    obtain ⟨a, ha, c, hc, hac⟩ := mem_sup_of_commute hcomm hmem
+    obtain ⟨a, ha, c, hc, hac⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hmem
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp ha
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hc
     have hord : orderOf (b * u * b⁻¹) = 2 := by
       have := MulEquiv.orderOf_eq (MulAut.conj b) u
       rw [MulAut.conj_apply] at this
       rw [this]; exact hu.ord
-    rcases zpow_cases_two' hu.ord i with hi | hi <;> rcases zpow_z_cases' D hs j with hj | hj
+    rcases zpow_eq_one_or_self_of_orderOf_eq_two hu.ord i with hi | hi <;> rcases zpow_z_cases' D hs j with hj | hj
     · exfalso
       rw [hi, hj, one_mul] at hac
       rw [hac, orderOf_one] at hord
@@ -317,17 +302,12 @@ section Struct
     IVK.IsDihedralOrder ↥B₁ (2 ^ (n - 1)) ∧ IVK.IsDihedralOrder ↥B₂ (2 ^ (n - 1)) ∧
     IVK.IsDihedralOrder ↥(B₁ ⊔ zpowers y) (2 ^ n) ∧ IVK.IsDihedralOrder ↥(B₂ ⊔ zpowers y) (2 ^ n)
 
-theorem isDihedralOrder_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) {m : ℕ}
-    (h : IVK.IsDihedralOrder A m) : IVK.IsDihedralOrder B m := by
-  obtain ⟨k, hk, hk2, ⟨φ⟩⟩ := h
-  exact ⟨k, hk, hk2, ⟨e.symm.trans φ⟩⟩
-
 theorem SPLDihStruct.map {H K : Type} [Group H] [Group K] (φ : H →* K) (hφ : Function.Injective φ)
     {n : ℕ} {R : Subgroup H} (h : SPLDihStruct n R) : SPLDihStruct n (R.map φ) := by
   obtain ⟨B₁, B₂, y, hy, hR, hc, hi, d₁, d₂, d₃, d₄⟩ := h
   have hdih : ∀ (B : Subgroup H) (m : ℕ), IVK.IsDihedralOrder ↥B m →
       IVK.IsDihedralOrder ↥(B.map φ) m := fun B m hB =>
-    isDihedralOrder_of_mulEquiv (Subgroup.equivMapOfInjective B φ hφ) hB
+    Stage1.Thm3.Sec7.dihOrder_transport (Subgroup.equivMapOfInjective B φ hφ) hB
   refine ⟨B₁.map φ, B₂.map φ, φ y, ?_, ?_, ?_, ?_, hdih _ _ d₁, hdih _ _ d₂, ?_, ?_⟩
   · rw [orderOf_injective φ hφ y]; exact hy
   · rw [hR, Subgroup.map_sup, Subgroup.map_sup, MonoidHom.map_zpowers]

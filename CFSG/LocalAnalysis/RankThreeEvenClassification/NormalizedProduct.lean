@@ -71,44 +71,4 @@ theorem normalized_sup_factorization {G : Type u} [Group G]
   exact normal_subgroup_sup_factorization (first ⊔ second) first second le_sup_left le_sup_right
     (left_normal_in_sup_of_normalizes first second hnormalizes) rfl element hmem
 
-theorem normalizes_commutator_of_normalizes_both {G : Type u} [Group G]
-    (acting first second : Subgroup G)
-    (hfirst : acting ≤ Subgroup.normalizer (first : Set G))
-    (hsecond : acting ≤ Subgroup.normalizer (second : Set G)) :
-    acting ≤ Subgroup.normalizer ((⁅first, second⁆ : Subgroup G) : Set G) := by
-  intro element helement
-  apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
-  rw [Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hfirst helement),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hsecond helement)]
-
-theorem normalizes_centralizer_of_normalizes {G : Type u} [Group G]
-    (acting subgroup : Subgroup G) (hnormalizes : acting ≤ Subgroup.normalizer (subgroup : Set G)) :
-    acting ≤ Subgroup.normalizer (Subgroup.centralizer (subgroup : Set G) : Set G) := by
-  apply Subgroup.le_normalizer_iff.mpr
-  intro conjugator hconjugator element helement
-  apply Subgroup.mem_centralizer_iff.mpr
-  intro member hmember
-  have hconjugate := Subgroup.le_normalizer_iff.mp hnormalizes conjugator⁻¹
-    (acting.inv_mem hconjugator) member hmember
-  simp only [inv_inv] at hconjugate
-  have hcommute : Commute (conjugator⁻¹ * member * conjugator) element :=
-    (Subgroup.mem_centralizer_iff (s := (subgroup : Set G))).mp helement
-      (conjugator⁻¹ * member * conjugator) hconjugate
-  have hmapped := hcommute.map (MulAut.conj conjugator).toMonoidHom
-  have hresult : Commute member (conjugator * element * conjugator⁻¹) := by
-    simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_assoc, mul_inv_cancel_left,
-      mul_inv_cancel, mul_one] using hmapped
-  exact hresult
-
-theorem normalizes_inf_of_normalizes_both {G : Type u} [Group G]
-    (acting first second : Subgroup G)
-    (hfirst : acting ≤ Subgroup.normalizer (first : Set G))
-    (hsecond : acting ≤ Subgroup.normalizer (second : Set G)) :
-    acting ≤ Subgroup.normalizer ((first ⊓ second : Subgroup G) : Set G) := by
-  apply Subgroup.le_normalizer_iff.mpr
-  intro conjugator hconjugator element helement
-  exact ⟨Subgroup.le_normalizer_iff.mp hfirst conjugator hconjugator element helement.1,
-    Subgroup.le_normalizer_iff.mp hsecond conjugator hconjugator element helement.2⟩
-
 end CFSG.RankThreeEvenClassification.Helpers

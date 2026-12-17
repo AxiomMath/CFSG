@@ -14,7 +14,7 @@ variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 theorem layer_conj_mem_sup {Γ : Type} [Group Γ] [Finite Γ] {C D : Subgroup Γ}
     (hC : IsComponent C) (hD : IsComponent D) (hcomm : ∀ x ∈ C, ∀ y ∈ D, x * y = y * x)
     {e : Γ} (he : e ∈ layer Γ) {k : Γ} (hk : k ∈ C ⊔ D) : e * k * e⁻¹ ∈ C ⊔ D := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hk
+  obtain ⟨a, ha, b, hb, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm hk
   have e1 : e * (a * b) * e⁻¹ = (e * a * e⁻¹) * (e * b * e⁻¹) := by group
   rw [e1]
   exact Subgroup.mul_mem_sup
@@ -47,7 +47,7 @@ theorem Ctx.false_of_swap_centralized (h34 : Stroth34Statement) (h310 : Stroth31
   have hKR : KK ≤ R := sup_le hZR hZ'R
   have hRne : Rt M (LB M Q B) (τ : G) ≠ LB M Q B := by
     intro hRL
-    obtain ⟨a, b, hab⟩ := exists_noncomm_of_isComponent hZ
+    obtain ⟨a, b, hab⟩ := LocalAnalysis.UniquenessCase.PartTwo.s13_Layer13_component_not_commutative hZ
     have hZΛ : Zc ≤ bar M Q (LB M Q B) := by
       have := hZR
       rwa [hR, hRL] at this
@@ -79,7 +79,7 @@ theorem Ctx.false_of_swap_centralized (h34 : Stroth34Statement) (h310 : Stroth31
   have hKE : KK ≤ layer (Mbar M Q) := sup_le hZE hZ'E
   have hnorm : ∀ e ∈ layer (Mbar M Q), ∀ k ∈ KK, e * k * e⁻¹ ∈ KK := by
     intro e he k hk
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hk
+    obtain ⟨a, ha, b, hb, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm hk
     have e1 : e * (a * b) * e⁻¹ = (e * a * e⁻¹) * (e * b * e⁻¹) := by group
     rw [e1]
     exact Subgroup.mul_mem_sup
@@ -103,7 +103,7 @@ theorem Ctx.false_of_swap_centralized (h34 : Stroth34Statement) (h310 : Stroth31
     have hfinj : Function.Injective (π.comp (Subgroup.inclusion hKR)) := by
       rw [injective_iff_map_eq_one]
       exact fun y hy => hinj y hy
-    apply ne_bot_of_isComponent hZ
+    apply PartTwo.Sec21.FF79.e34_comp_ne_bot hZ
     rw [eq_bot_iff]
     intro z hz
     have hzR : z ∈ R := hZR hz
@@ -137,13 +137,13 @@ theorem Ctx.false_of_swap_centralized (h34 : Stroth34Statement) (h310 : Stroth31
     have hZn : (Zc.subgroupOf KK).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer (le_sup_left : Zc ≤ KK)).mpr hnormZ
     rcases hZn.eq_bot_or_eq_top with hb | ht
-    · apply ne_bot_of_isComponent hZ
+    · apply PartTwo.Sec21.FF79.e34_comp_ne_bot hZ
       rw [eq_bot_iff]
       intro z hz
       have : (⟨z, (le_sup_left : Zc ≤ KK) hz⟩ : ↥KK) ∈ Zc.subgroupOf KK := hz
       rw [hb, Subgroup.mem_bot] at this
       exact Subgroup.mem_bot.mpr (congrArg Subtype.val this)
-    · apply ne_bot_of_isComponent hZ'c
+    · apply PartTwo.Sec21.FF79.e34_comp_ne_bot hZ'c
       rw [eq_bot_iff]
       intro z hz
       have hzZ : z ∈ Zc := by
@@ -172,13 +172,13 @@ theorem Ctx.false_of_swap_third (h34 : Stroth34Statement) (h310 : Stroth310State
       · exact comm_of_ne_component hZ hW (Ne.symm hWZ) x hx d d.2.2
       · exact comm_of_ne_component hZ'c hW (Ne.symm hWZ') x hx d d.2.2
     · obtain ⟨s', hs'Λ, hs'W⟩ := Set.not_subset.mp hN
-      have hne' : conjSubgroup s' W ≠ W := fun h => hs'W (conjSubgroup_eq_self_iff.mp h)
+      have hne' : conjSubgroup s' W ≠ W := fun h => hs'W (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h)
       obtain ⟨d, hdΛ, hd1, hdK⟩ := swap_exists_d hΛ hcs hW hs'Λ hne'
       have hW'c := isComponent_conjSubgroup s' hW
       have horb := swap_orbit hΛ hcs hZ hs hne
       have hinvs' : s'⁻¹ ∈ bar M Q (LB M Q B) := (bar M Q (LB M Q B)).inv_mem hs'Λ
       have hback : conjSubgroup s'⁻¹ (conjSubgroup s' W) = W := by
-        rw [← conjSubgroup_mul_sec4, inv_mul_cancel, conjSubgroup_one_sec4]
+        rw [← endgC_conj_mul, inv_mul_cancel, endgC_conj_one]
       have hW'Z : conjSubgroup s' W ≠ Zc := by
         intro h
         rw [h] at hback
@@ -191,12 +191,12 @@ theorem Ctx.false_of_swap_third (h34 : Stroth34Statement) (h310 : Stroth310State
         have hrs : r * s = s * r := hΛ.comm r hr s hs
         have hss : s * s = 1 := by rw [← pow_two]; exact hΛ.sq s hs
         have e : conjSubgroup r (conjSubgroup s Zc) = conjSubgroup s (conjSubgroup r Zc) := by
-          rw [← conjSubgroup_mul_sec4, ← conjSubgroup_mul_sec4, hrs]
+          rw [← endgC_conj_mul, ← endgC_conj_mul, hrs]
         rcases horb r hr with h1 | h1
         · right
           rw [e, h1]
         · left
-          rw [e, h1, ← conjSubgroup_mul_sec4, hss, conjSubgroup_one_sec4]
+          rw [e, h1, ← endgC_conj_mul, hss, endgC_conj_one]
       have hW'Z' : conjSubgroup s' W ≠ conjSubgroup s Zc := by
         intro h
         rw [h] at hback

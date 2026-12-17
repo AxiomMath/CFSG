@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.S45QSylow
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingIsometryBasis
 public import CFSG.GroupTheory.OrderBelowSixtySolvable
+import CFSG.Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
 
 public section
 
@@ -59,15 +60,6 @@ theorem isSolvable_top_of_finrank_two (h2 : finrank (ZMod 2) V = 2) :
   omega
 
 omit [FiniteDimensional (ZMod 2) V] in
-theorem transvection_mul_self {f : Dual (ZMod 2) V} {e₁ : V} (hf : f e₁ = 0) :
-    LinearEquiv.transvection hf * LinearEquiv.transvection hf = 1 := by
-  ext v
-  rw [mul_apply_eq_comp, LinearEquiv.transvection.apply, LinearEquiv.transvection.apply,
-    map_add, map_smul, hf, smul_eq_mul, mul_zero, add_zero, add_assoc, ZModModule.add_self,
-    add_zero]
-  rfl
-
-omit [FiniteDimensional (ZMod 2) V] in
 theorem transvection_pair_sq {f h : Dual (ZMod 2) V} {e₁ e₂ : V} (hf1 : f e₁ = 0)
     (hf2 : f e₂ = 1) (hh1 : h e₁ = 0) (hh2 : h e₂ = 0) (v : V) :
     ((LinearEquiv.transvection hf1 * LinearEquiv.transvection hh2) ^ 2) v = v + h v • e₁ := by
@@ -86,6 +78,7 @@ theorem nonabelianSylowTwo_top (h3 : 3 ≤ finrank (ZMod 2) V) :
   let i₂ : Fin (finrank (ZMod 2) V) := ⟨2, by omega⟩
   have hc : ∀ i j, b.coord i (b j) = if j = i then 1 else 0 := fun i j => by
     rw [Basis.coord_apply, Basis.repr_self, Finsupp.single_apply]
+    exact if_congr eq_comm rfl rfl
   have h01 : i₀ ≠ i₁ := fun h => by simp [i₀, i₁, Fin.ext_iff] at h
   have h02 : i₀ ≠ i₂ := fun h => by simp [i₀, i₂, Fin.ext_iff] at h
   have h12 : i₁ ≠ i₂ := fun h => by simp [i₁, i₂, Fin.ext_iff] at h

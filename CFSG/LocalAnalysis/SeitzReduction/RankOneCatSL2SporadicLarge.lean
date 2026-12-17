@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatSporadic
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatSporadicSix
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofMonster
 public import CFSG.Monster.Schur.Final
+import CFSG.Shared.LocalAnalysis.SeitzReduction.OmegaPilotCatSporadicAllData
+import CFSG.Shared.Sporadic.ThSchreier.ThSchreierCase
 
 public section
 
@@ -22,7 +24,7 @@ theorem catSL2Hyp_false_Co1 {J : Type} [Group J] [Finite J] (hJ : IsSimpleGroup 
     (hna : ∃ a b : J, a * b ≠ b * a) (e : J ≃* NativeSporadic.Carrier .Co1) {τ : MulAut J}
     {n : ℕ} (h : CatSL2Hyp J τ n) : False := by
   obtain ⟨hτ, D, hD, hDm, -⟩ := h
-  have hn := two_le_of_lieModel_PSL_two_two hDm
+  have hn := LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psl2 hDm
   have h1 := UnitaryPilot.co1_fixed_card_quotient hJ hna e hτ hD
   rw [card_of_lieModel_PSL_two_two hDm] at h1
   exact ordA_one_ne_of_check (B := 28) hn (by norm_num) (by decide) h1
@@ -36,7 +38,7 @@ theorem catSL2Hyp_false_Co2 {J : Type} [Group J] [Finite J] (hJ : IsSimpleGroup 
     (hna : ∃ a b : J, a * b ≠ b * a) (e : J ≃* NativeSporadic.Carrier .Co2) {τ : MulAut J}
     {n : ℕ} (h : CatSL2Hyp J τ n) : False := by
   obtain ⟨hτ, D, hD, -, -⟩ := h
-  exact UnitaryPilot.co2_false_of_fixed_component hJ hna e hτ hD
+  exact SporadicRefine.false_of_co2_component hJ hna e hτ hD
 
 end Co2
 
@@ -47,7 +49,7 @@ theorem catSL2Hyp_false_Co3 {J : Type} [Group J] [Finite J] (hJ : IsSimpleGroup 
     (hna : ∃ a b : J, a * b ≠ b * a) (e : J ≃* NativeSporadic.Carrier .Co3) {τ : MulAut J}
     {n : ℕ} (h : CatSL2Hyp J τ n) : False := by
   obtain ⟨hτ, D, hD, hDm, -⟩ := h
-  have hn := two_le_of_lieModel_PSL_two_two hDm
+  have hn := LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psl2 hDm
   rcases UnitaryPilot.co3_fixed_card_quotient hJ hna e hτ hD with h1 | h1 <;>
     rw [card_of_lieModel_PSL_two_two hDm] at h1 <;>
     exact ordA_one_ne_of_check (B := 21) hn (by norm_num) (by decide) h1
@@ -61,7 +63,7 @@ theorem catSL2Hyp_false_Fi22 {J : Type} [Group J] [Finite J] (hJ : IsSimpleGroup
     (hna : ∃ a b : J, a * b ≠ b * a) (e : J ≃* NativeSporadic.Carrier .Fi22) {τ : MulAut J}
     {n : ℕ} (h : CatSL2Hyp J τ n) : False := by
   obtain ⟨hτ, D, hD, hDm, -⟩ := h
-  have hn := two_le_of_lieModel_PSL_two_two hDm
+  have hn := LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psl2 hDm
   obtain ⟨hin, hout⟩ := UnitaryPilot.fi22_fixed_card_quotient hJ hna e hτ hD
   by_cases hτin : τ ∈ (MulAut.conj : J →* MulAut J).range
   · have h1 := (hin hτin).1
@@ -80,7 +82,7 @@ theorem catSL2Hyp_false_Fi23 {J : Type} [Group J] [Finite J] (hJ : IsSimpleGroup
     (hna : ∃ a b : J, a * b ≠ b * a) (e : J ≃* NativeSporadic.Carrier .Fi23) {τ : MulAut J}
     {n : ℕ} (h : CatSL2Hyp J τ n) : False := by
   obtain ⟨hτ, D, hD, hDm, -⟩ := h
-  have hn := two_le_of_lieModel_PSL_two_two hDm
+  have hn := LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psl2 hDm
   have h11 := OmegaPilot.fi23_eleven_dvd_card_quotient_center hJ hna e hτ hD
   have hdvd := OmegaPilot.card_quotient_center_dvd_card_of_fixed D
   rw [card_of_lieModel_PSL_two_two hDm] at h11 hdvd
@@ -103,7 +105,7 @@ theorem catSL2Hyp_false_Fi24 {J : Type} [Group J] [Finite J] (hJ : IsSimpleGroup
     (hna : ∃ a b : J, a * b ≠ b * a) (e : J ≃* NativeSporadic.Carrier .Fi24Prime)
     {τ : MulAut J} {n : ℕ} (h : CatSL2Hyp J τ n) : False := by
   obtain ⟨hτ, D, hD, hDm, -⟩ := h
-  have hn := two_le_of_lieModel_PSL_two_two hDm
+  have hn := LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psl2 hDm
   rcases OmegaPilot.fi24_card_quotient_center hJ hna e hτ hD with h1 | h1 | h1 <;>
     rw [card_of_lieModel_PSL_two_two hDm] at h1 <;>
     exact ordA_one_ne_of_check (B := 62) hn (by norm_num) (by decide) h1
@@ -139,7 +141,7 @@ theorem catSL2Hyp_false_B {J : Type} [Group J] [Finite J] (hJ : IsSimpleGroup J)
     (hna : ∃ a b : J, a * b ≠ b * a) (e : J ≃* NativeSporadic.Carrier .B) {τ : MulAut J}
     {n : ℕ} (h : CatSL2Hyp J τ n) : False := by
   obtain ⟨hτ, D, hD, hDm, -⟩ := h
-  have hn := two_le_of_lieModel_PSL_two_two hDm
+  have hn := LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psl2 hDm
   rcases OmegaPilot.baby_card_quotient_center hJ hna e hτ hD with h1 | h1 <;>
     rw [card_of_lieModel_PSL_two_two hDm] at h1 <;>
     exact ordA_one_ne_of_check (B := 77) hn (by norm_num) (by decide) h1
@@ -153,7 +155,7 @@ theorem catSL2Hyp_false_M {J : Type} [Group J] [Finite J] (hJ : IsSimpleGroup J)
     (hna : ∃ a b : J, a * b ≠ b * a) (e : J ≃* NativeSporadic.Carrier .M) {τ : MulAut J}
     {n : ℕ} (h : CatSL2Hyp J τ n) : False := by
   obtain ⟨hτ, D, hD, hDm, -⟩ := h
-  have hn := two_le_of_lieModel_PSL_two_two hDm
+  have hn := LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psl2 hDm
   obtain ⟨h41, h42⟩ := OmegaPilot.monster_two_part_card_quotient_center
     ComponentClassification.CatLeafProof.monsterInnerInput
     ComponentClassification.CatLeafProof.monsterLocalComponentsInput hJ hna e hτ hD

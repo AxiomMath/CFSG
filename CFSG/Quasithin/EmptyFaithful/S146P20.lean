@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146F6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -16,7 +18,7 @@ theorem le_oTwoPIn_of_pSec_P20 {p : ℕ} {H X : Subgroup G} (hXH : X ≤ H)
     (hp : ∀ x ∈ X, ∃ k : ℕ, x ^ p ^ k ∈ pCoreOf 2 H) : X ≤ oTwoPIn p H := by
   classical
   set π : ↥H →* OTwoQuot H := QuotientGroup.mk' (CFSG.Open.pCore 2 ↥H) with hπ
-  have hHX : H ≤ Subgroup.normalizer (X : Set G) := S146A.le_normalizer_of_forall_conj_mem hn
+  have hHX : H ≤ Subgroup.normalizer (X : Set G) := CFSG.le_normalizer_of_conj hn
   have hWn : ((X.subgroupOf H).map π).Normal :=
     Subgroup.Normal.map ((Subgroup.normal_subgroupOf_iff_le_normalizer hXH).mpr hHX) π
       (QuotientGroup.mk'_surjective _)
@@ -32,7 +34,7 @@ theorem le_oTwoPIn_of_pSec_P20 {p : ℕ} {H X : Subgroup G} (hXH : X ≤ H)
     rw [← hzw, ← map_pow]
     exact h1
   have hWle : (X.subgroupOf H).map π ≤ CFSG.pCore p (OTwoQuot H) :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hWn hWp
+    SteinbergCC.le_pCore_of_normal_of_isPGroup hWn hWp
   intro x hx
   exact mem_oTwoPIn_of_mem_pCore (hXH hx)
     (hWle (Subgroup.mem_map_of_mem π (Subgroup.mem_subgroupOf.mpr hx)))
@@ -55,7 +57,7 @@ theorem oTwoUpper_le_oTwoPIn_of_kz_P20 (S : Setting146 G T M) {H PQ : Subgroup G
     have := mem_conjClosure hg hk
     rwa [hK] at this
   have hRn : mcOf T ≤ Subgroup.normalizer ((pCoreOf 2 (oTwoUpper H) : Subgroup G) : Set G) :=
-    (S146A.le_normalizer_of_forall_conj_mem hKn).trans (normalizer_le_normalizer_pCoreOf 2 _)
+    (CFSG.le_normalizer_of_conj hKn).trans (normalizer_le_normalizer_pCoreOf 2 _)
   have hRG : pCoreOf 2 (oTwoUpper H) ≤ pCoreOf 2 (mcOf T) :=
     le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 _).trans hKG) hRn (pCoreOf_isPGroup 2 _)
   have hQn : ∀ h ∈ H, ∀ q ∈ pCoreOf 2 H, h * q * h⁻¹ ∈ pCoreOf 2 H := fun h hh q hq =>
@@ -64,7 +66,7 @@ theorem oTwoUpper_le_oTwoPIn_of_kz_P20 (S : Setting146 G T M) {H PQ : Subgroup G
     intro c hcK hcQ
     have hn : oTwoUpper H ≤
         Subgroup.normalizer ((oTwoUpper H ⊓ pCoreOf 2 H : Subgroup G) : Set G) :=
-      S146A.le_normalizer_of_forall_conj_mem fun g hg x hx =>
+      CFSG.le_normalizer_of_conj fun g hg x hx =>
         ⟨(oTwoUpper H).mul_mem ((oTwoUpper H).mul_mem hg hx.1) ((oTwoUpper H).inv_mem hg),
           hQn g (hKH hg) x hx.2⟩
     have hle : oTwoUpper H ⊓ pCoreOf 2 H ≤ pCoreOf 2 (oTwoUpper H) :=

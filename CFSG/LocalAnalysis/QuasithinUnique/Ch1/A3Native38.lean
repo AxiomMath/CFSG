@@ -166,7 +166,7 @@ theorem part12_strong_of_a134 (hmult2 : Mult2Fact) {H : Type} [Group H] [Finite 
         (IsSU3 8 ↥K ∧ 3 ≤ CFSG.Open.pRank 3 (K ⊔ K.map (MulAut.conj t).toMonoidHom))) := by
   obtain ⟨t, ht⟩ := exists_not_mem_normalizer hnorm
   have hK'c : CFSG.IsComponent (K.map (MulAut.conj t).toMonoidHom) := isComponent_conj hKc
-  have hne : K ≠ K.map (MulAut.conj t).toMonoidHom := fun h => ht (map_conj_eq_iff.mp h.symm)
+  have hne : K ≠ K.map (MulAut.conj t).toMonoidHom := fun h => ht (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h.symm)
   obtain ⟨h2, h3⟩ := ha134 K (K.map (MulAut.conj t).toMonoidHom) hKc hK'c hne ⟨conjEquiv t K⟩
   refine ⟨t, ht, fun g => ?_, ?_⟩
   · exact h2 _ (isComponent_conj hKc) ⟨(conjEquiv g K).symm⟩
@@ -194,13 +194,13 @@ theorem nonnormal_package_of_a134 (hmult2 : Mult2Fact) {G : Type} [Group G] [Fin
       L ⊓ L.map (MulAut.conj t).toMonoidHom = ⊥ ∧ A38Types ↥L := by
   obtain ⟨t₀, ht₀⟩ := exists_not_mem_normalizer hnorm
   have hcomm₀ : ⁅L, L.map (MulAut.conj t₀).toMonoidHom⁆ = ⊥ :=
-    h37 L hL _ (cComp_conj hL) (fun h => ht₀ (map_conj_eq_iff.mp h.symm))
+    h37 L hL _ (cComp_conj hL) (fun h => ht₀ (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h.symm))
   have hqs := isQuasisimple_of_commuting_conj_of_rank hrank hL hO2 hcases hextra hcomm₀
-  have hcomp : CFSG.IsComponent L := ⟨hqs, A3.subnormal_top_iff.mp (subnormal_of_mem_cComp hL)⟩
+  have hcomp : CFSG.IsComponent L := ⟨hqs, IsSubnormal.top_iff.mp (subnormal_of_mem_cComp hL)⟩
   obtain ⟨t, ht, hconj, hlist⟩ := part12_strong_of_a134 hmult2 ha134 hcomp hO2 hnorm
   have hLt : L.map (MulAut.conj t).toMonoidHom ∈ cComp (⊤ : Subgroup G) := cComp_conj hL
   have hcomm : ⁅L, L.map (MulAut.conj t).toMonoidHom⁆ = ⊥ :=
-    h37 L hL _ hLt (fun h => ht (map_conj_eq_iff.mp h.symm))
+    h37 L hL _ hLt (fun h => ht (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h.symm))
   rcases hlist with ⟨hZ, htypes⟩ | ⟨-, h3⟩
   · refine ⟨t, ht, hconj, hcomm, ?_, ?_⟩
     · refine eq_bot_iff.mpr fun x hx => ?_
@@ -248,7 +248,7 @@ theorem a38_part3_of_package {G : Type} [Group G] [Finite G] (h37 : A37Statement
     A38Part3 G := by
   intro L hL
   have hone : ∀ K : Subgroup G, K.map (MulAut.conj (1 : G)).toMonoidHom = K := fun K =>
-    map_conj_eq_iff.mpr (Subgroup.one_mem _)
+    LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (Subgroup.one_mem _)
   by_cases hnorm : L.Normal
   · have hnmem : ∀ g : G, g ∈ Subgroup.normalizer (L : Set G) := fun g => by
       rw [Subgroup.normalizer_eq_top_iff.mpr hnorm]
@@ -257,7 +257,7 @@ theorem a38_part3_of_package {G : Type} [Group G] [Finite G] (h37 : A37Statement
     · ext K'
       constructor
       · rintro ⟨s, -, hs⟩
-        exact hs.trans (map_conj_eq_iff.mpr (hnmem s))
+        exact hs.trans (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hnmem s))
       · intro h
         exact ⟨1, T.one_mem, h.trans (hone L).symm⟩
     · refine Set.eq_singleton_iff_unique_mem.mpr ⟨cComp_mem_of_le hL le_sup_left le_top,
@@ -288,7 +288,7 @@ theorem a38_part3_of_package {G : Type} [Group G] [Finite G] (h37 : A37Statement
       exact h4 h3
     obtain ⟨t, htT, htn⟩ := hexists
     have hLt : L.map (MulAut.conj t).toMonoidHom = L.map (MulAut.conj t₀).toMonoidHom :=
-      (hconj t).resolve_left fun h => htn (map_conj_eq_iff.mp h)
+      (hconj t).resolve_left fun h => htn (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h)
     have hXnorm : (L ⊔ L.map (MulAut.conj t₀).toMonoidHom).Normal := by
       rw [← conjClosure_eq_sup hconj]
       exact Subgroup.normalizer_eq_top_iff.mp (eq_top_iff.mpr (le_normalizer_conjClosure L ⊤))

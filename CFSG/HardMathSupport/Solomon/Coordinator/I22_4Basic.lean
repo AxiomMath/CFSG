@@ -47,13 +47,6 @@ theorem mem_normalizer_of_i224Cj_eq {g g' : Ω} {H : Subgroup Ω} (h : i224Cj g 
     simpa using key y
   simpa using (Subgroup.normalizer (H : Set Ω)).inv_mem hinv
 
-theorem i224_perfect {L : Subgroup Ω} (hL : CFSG.Open.IsQuasisimple ↥L) : ⁅L, L⁆ = L := by
-  have h1 := Subgroup.map_commutator (f := L.subtype) (⊤ : Subgroup ↥L) (⊤ : Subgroup ↥L)
-  rw [Subgroup.map_top, Subgroup.range_subtype] at h1
-  have h2 : ⁅(⊤ : Subgroup ↥L), ⊤⁆ = ⊤ := hL.1
-  rw [h2, Subgroup.map_top, Subgroup.range_subtype] at h1
-  exact h1.symm
-
 theorem i224_gen {L : Subgroup Ω} (hL : CFSG.Open.IsQuasisimple ↥L) {a : Ω}
     (ha : a ∈ Subgroup.normalizer (L : Set Ω)) (hne : ∃ l ∈ L, a * l * a⁻¹ ≠ l) :
     L ≤ Subgroup.closure {t : Ω | ∃ l ∈ L, t = a * l * a⁻¹ * l⁻¹} := by
@@ -151,31 +144,5 @@ theorem i224_exists_compl {p : ℕ} [Fact p.Prime] {B A : Subgroup Ω}
     rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hAB, Subgroup.map_top,
       Subgroup.range_subtype] at h2
     exact h2
-
-theorem i224_card_sup {P Q : Subgroup Ω} (hc : ∀ x ∈ P, ∀ y ∈ Q, x * y = y * x) (hd : P ⊓ Q = ⊥) :
-    Nat.card ↥(P ⊔ Q) = Nat.card P * Nat.card Q := by
-  let f : P × Q →* Ω := MonoidHom.noncommCoprod P.subtype Q.subtype fun x y => hc x x.2 y y.2
-  have hrange : f.range = P ⊔ Q := by
-    refine le_antisymm ?_ (sup_le ?_ ?_)
-    · rintro _ ⟨⟨x, y⟩, rfl⟩
-      exact (P ⊔ Q).mul_mem (Subgroup.mem_sup_left x.2) (Subgroup.mem_sup_right y.2)
-    · intro x hx
-      exact ⟨(⟨x, hx⟩, 1), by show x * 1 = x; simp⟩
-    · intro x hx
-      exact ⟨(1, ⟨x, hx⟩), by show 1 * x = x; simp⟩
-  have hinj : Function.Injective f := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    rintro ⟨x, y⟩ hxy
-    have hxy' : (x : Ω) * y = 1 := hxy
-    have h1 : (x : Ω) = (y : Ω)⁻¹ := eq_inv_of_mul_eq_one_left hxy'
-    have h2 : (x : Ω) ∈ P ⊓ Q := ⟨x.2, by rw [h1]; exact Q.inv_mem y.2⟩
-    rw [hd, Subgroup.mem_bot] at h2
-    have hx1 : x = 1 := Subtype.ext h2
-    have hy1 : (y : Ω) = 1 := by rw [h1] at h2; simpa using h2
-    rw [Subgroup.mem_bot]
-    exact Prod.ext hx1 (Subtype.ext hy1)
-  have h1 := Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv
-  rw [Nat.card_prod] at h1
-  rw [← hrange, ← h1]
 
 end CFSG.HardMathSupport.Solomon.Coordinator

@@ -10,6 +10,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.CentralizerCondition
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CentralizerSetupFittingNormal
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section1
 import Mathlib.Tactic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 namespace CFSG
 end CFSG
@@ -178,7 +179,7 @@ private theorem commute_of_coprime_orderOf_of_nilpotent
                   ⁅x ^ (n + 1), y⁆ = ⁅x * x ^ n, y⁆ := by
                     congr 1
                     rw [pow_succ']
-                  _ = x * ⁅x ^ n, y⁆ * x⁻¹ * ⁅x, y⁆ := commutator_mul_left x (x ^ n) y
+                  _ = x * ⁅x ^ n, y⁆ * x⁻¹ * ⁅x, y⁆ := commutatorElement_mul_left_eq_conj_mul x (x ^ n) y
               exact hstep.symm
     have hc_pow_right : ∀ n : ℕ, c ^ n = ⁅x, y ^ n⁆ := by
       intro n
@@ -203,7 +204,7 @@ private theorem commute_of_coprime_orderOf_of_nilpotent
                   ⁅x, y ^ (n + 1)⁆ = ⁅x, y * y ^ n⁆ := by
                     congr 1
                     rw [pow_succ']
-                  _ = ⁅x, y⁆ * y * ⁅x, y ^ n⁆ * y⁻¹ := commutator_mul_right x y (y ^ n)
+                  _ = ⁅x, y⁆ * y * ⁅x, y ^ n⁆ * y⁻¹ := commutatorElement_mul_right_eq_mul_conj x y (y ^ n)
                   _ = y * ⁅x, y ^ n⁆ * y⁻¹ * ⁅x, y⁆ := by
                     have hcomm : y * ⁅x, y ^ n⁆ * y⁻¹ * ⁅x, y⁆ =
                         ⁅x, y⁆ * (y * ⁅x, y ^ n⁆ * y⁻¹) := by
@@ -256,18 +257,6 @@ private theorem eq7prime_FU_centralizer_Y_le_Y
     Subgroup.centralizer_le_normalizer (F : Set G) hxCentF
   have hxM : x ∈ w.M := hNFeq ▸ hxN
   exact Subgroup.mem_inf.mpr ⟨hx.1, hxM⟩
-
-/-- Coprimality of an `r`-group with an `r′`-group, `r` prime. -/
-private theorem coprime_card_of_not_dvd_pow
-    {r n m : ℕ} (hr : r.Prime) (h : ¬ r ∣ m) :
-    Nat.Coprime (r ^ n) m := by
-  apply Nat.coprime_of_dvd
-  intro p hp hpdvd hpdvdn
-  have hpr : p = r := by
-    have hpdvdr : p ∣ r := hp.dvd_of_dvd_pow hpdvd
-    exact (Nat.prime_dvd_prime_iff_eq hp hr).mp hpdvdr
-  rw [hpr] at hpdvdn
-  exact h hpdvdn
 
 /-! ## Equation (7): prime divisors of `F(U)` are prime divisors of `K₀` -/
 
@@ -391,7 +380,7 @@ public theorem secondCase_equationSevenPrime_primeFactors_FU_subset_K0
   have hcopRY : Nat.Coprime (Nat.card RG) (Nat.card Y) := by
     rcases R.isPGroup.exists_card_eq with ⟨n, hn⟩
     have hcop : Nat.Coprime (r ^ n) (Nat.card Y) :=
-      coprime_card_of_not_dvd_pow (n := n) hr hrnY
+      coprime_card_of_not_dvd_pow (k := n) hr hrnY
     rwa [← hn, ← hRGcard] at hcop
   have hRGYinf : RG ⊓ Y = ⊥ :=
     (Subgroup.disjoint_of_coprime_natCard hcopRY).eq_bot
@@ -425,7 +414,7 @@ public theorem secondCase_equationSevenPrime_primeFactors_FU_subset_K0
       rw [hordy] at hpdvdy
       exact hYr' y hy hpdvdy
     have hxy : xFU * yFU = yFU * xFU := by
-      let : Group.IsNilpotent (↥c.FU) := fittingSubgroupOf_isNilpotent c.U
+      let : Group.IsNilpotent (↥c.FU) := fittingSubgroupOf_isNilpotent_local c.U
       exact commute_of_coprime_orderOf_of_nilpotent hcop
     exact (congrArg Subtype.val hxy).symm
   -- C_{F(U)}(Y) ≤ Y, hence R ≤ Y — contradiction
@@ -499,7 +488,7 @@ public theorem secondCase_equationSevenPrime_oddPrimeFactors_fittingSubgroupOf_M
       (H := (R : Subgroup (↥FM))) (f := FM.subtype)
       (hf := FM.subtype_injective)).mp hbot)
   have hRnorm : (R : Subgroup (↥FM)).Normal :=
-    Group.IsNilpotent.sylow_normal (fittingSubgroupOf_isNilpotent w.M) r R
+    Group.IsNilpotent.sylow_normal (fittingSubgroupOf_isNilpotent_local w.M) r R
   have hRchar : (R : Subgroup (↥FM)).Characteristic :=
     Sylow.characteristic_of_normal (p := r) R hRnorm
   have hFMnormalM : IsNormalIn FM w.M := fittingSubgroupOf_isNormalIn w.M
@@ -549,7 +538,7 @@ public theorem secondCase_equationSevenPrime_oddPrimeFactors_fittingSubgroupOf_M
   have hcopRY : Nat.Coprime (Nat.card RG) (Nat.card Y) := by
     rcases R.isPGroup.exists_card_eq with ⟨n, hn⟩
     have hcop : Nat.Coprime (r ^ n) (Nat.card Y) :=
-      coprime_card_of_not_dvd_pow (n := n) hr hrnY
+      coprime_card_of_not_dvd_pow (k := n) hr hrnY
     rwa [← hn, ← hRGcard] at hcop
   let PC : Subgroup C := RG.subgroupOf C
   let YC : Subgroup C := Y.subgroupOf C
@@ -588,7 +577,7 @@ public theorem secondCase_equationSevenPrime_oddPrimeFactors_fittingSubgroupOf_M
   -- the Fact 1.1(iv) transfer: R centralizes F(U)
   have hYleFU : Y ≤ c.FU := inf_le_left
   have hYsub : (Y.subgroupOf c.FU).IsSubnormal :=
-    isSubnormal_of_nilpotent (fittingSubgroupOf_isNilpotent c.U) Y hYleFU
+    isSubnormal_of_nilpotent (fittingSubgroupOf_isNilpotent_local c.U) Y hYleFU
   have hFleY : F ≤ Y := by
     intro f hf
     change f ∈ fittingSubgroupOf c.U ⊓ w.M
@@ -599,15 +588,15 @@ public theorem secondCase_equationSevenPrime_oddPrimeFactors_fittingSubgroupOf_M
   have hcop : Nat.Coprime (Nat.card RG) (Nat.card c.FU) := by
     rcases R.isPGroup.exists_card_eq with ⟨n, hn⟩
     have hcop' : Nat.Coprime (r ^ n) (Nat.card c.FU) :=
-      coprime_card_of_not_dvd_pow (n := n) hr (by
+      coprime_card_of_not_dvd_pow (k := n) hr (by
         intro hrFU
         exact hrnFU (hrFU.trans (Subgroup.card_dvd_of_le
           (le_rfl : c.FU ≤ fittingSubgroupOf c.U))))
     rwa [← hn, ← hRGcard] at hcop'
   have hRGcentFU : RG ≤ Subgroup.centralizer (c.FU : Set G) := by
-    let : Group.IsNilpotent (↥c.FU) := fittingSubgroupOf_isNilpotent c.U
+    let : Group.IsNilpotent (↥c.FU) := fittingSubgroupOf_isNilpotent_local c.U
     exact centralizes_of_subnormal_selfCentralizing_coprime
-      RG c.FU Y (hRGleU.trans (le_normalizer_of_isNormalIn
+      RG c.FU Y (hRGleU.trans (le_normalizer_of_isNormalIn_local
         (fittingSubgroupOf_isNormalIn c.U)))
       hYleFU hYsub hRGY hYself hcop (inferInstance : Group.IsSolvable c.FU)
   -- R ≤ U ∩ C_G(F(U)) ≤ F(U) — contradiction
@@ -724,71 +713,6 @@ private theorem eq7prime_quotient_injective_on_K0
     exact Subgroup.mem_bot.mp hxybot
   apply Subtype.ext
   exact div_eq_one.mp hxy1
-
-/-- The quotient image of `K₀` lies in the reflected torus `T`: `K₀` is
-cyclic of odd order and lies in `U ⊆ C_G(t)`, so its image is an odd cyclic
-subgroup of `E/Z(E)` centralized by the image of `t`, hence contained in `T`
-by the torus-maximality clause. -/
-private theorem eq7prime_K0_image_le_torus
-    {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G) (w : SecondCaseWitness c)
-    (d : SecondCaseComponentData w)
-    (s : d.E) (Kinv K0 : Subgroup G)
-    (_hKinv_carrier : (Kinv : Set G) = invertedElements (c.U ⊓ w.M) (s : G))
-    (hK0_def : K0 = fittingSubgroupOf c.U ⊓ Kinv)
-    (_hK0leE : K0 ≤ d.E)
-    (T : Subgroup (d.E ⧸ Subgroup.center d.E))
-    (hTcontain : ∀ X : Subgroup (d.E ⧸ Subgroup.center d.E),
-      (∀ x : d.E ⧸ Subgroup.center d.E, x ∈ X → Odd (orderOf x)) →
-        X ≤ Subgroup.centralizer
-          ({QuotientGroup.mk' (Subgroup.center d.E) ⟨c.t, d.t_mem_E⟩} :
-            Set (d.E ⧸ Subgroup.center d.E)) → X ≤ T) :
-    (K0.subgroupOf d.E).map (QuotientGroup.mk' (Subgroup.center d.E)) ≤ T := by
-  classical
-  let q : d.E →* d.E ⧸ Subgroup.center d.E :=
-    QuotientGroup.mk' (Subgroup.center d.E)
-  apply hTcontain
-  · intro x hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-    have hyK0 : (y : G) ∈ K0 := Subgroup.mem_subgroupOf.mp hy
-    have hUodd : Odd (Nat.card c.U) := by
-      change Odd (Nat.card (oddCoreOf c.H))
-      exact odd_card_oddCoreOf c.H
-    have hleU : K0 ≤ c.U := by
-      intro a ha
-      rw [hK0_def] at ha
-      exact fittingSubgroupOf_le c.U ha.1
-    have hK0odd : Odd (Nat.card K0) :=
-      Odd.of_dvd_nat hUodd (Subgroup.card_dvd_of_le hleU)
-    have hdvd : orderOf (y : G) ∣ Nat.card K0 :=
-      Subgroup.orderOf_dvd_natCard K0 hyK0
-    have hoddY : Odd (orderOf y) := by
-      simpa [Subgroup.orderOf_coe] using Odd.of_dvd_nat hK0odd hdvd
-    have hqdvd : orderOf (q y) ∣ orderOf y := by
-      exact orderOf_dvd_of_pow_eq_one (by
-        calc
-          (q y) ^ orderOf y = q (y ^ orderOf y) := (map_pow q y (orderOf y)).symm
-          _ = q 1 := by rw [pow_orderOf_eq_one y]
-          _ = 1 := map_one q)
-    exact Odd.of_dvd_nat hoddY hqdvd
-  · intro x hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-    have hyK0 : (y : G) ∈ K0 := Subgroup.mem_subgroupOf.mp hy
-    have hyU : (y : G) ∈ c.U := by
-      rw [hK0_def] at hyK0
-      exact fittingSubgroupOf_le c.U hyK0.1
-    have hyC : (y : G) ∈ c.H :=
-      (Subgroup.map_subtype_le (pPrimeCore 2 c.H)) hyU
-    have hyT : (y : G) ∈ Subgroup.centralizer ({c.t} : Set G) := by
-      rw [← c.H_eq_centralizer]
-      exact hyC
-    have hcomm : (y : G) * c.t = c.t * (y : G) :=
-      Subgroup.mem_centralizer_singleton_iff.mp hyT
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have hcommE : y * (⟨c.t, d.t_mem_E⟩ : d.E) =
-        (⟨c.t, d.t_mem_E⟩ : d.E) * y := Subtype.ext hcomm
-    exact (map_mul q y (⟨c.t, d.t_mem_E⟩ : d.E)).symm.trans
-      ((congrArg q hcommE).trans (map_mul q (⟨c.t, d.t_mem_E⟩ : d.E) y))
 
 /-- `|K₀|` divides `|T|`: the quotient map embeds `K₀` into the reflected
 torus `T`. -/

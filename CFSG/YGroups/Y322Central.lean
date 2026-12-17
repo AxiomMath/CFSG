@@ -11,6 +11,7 @@ public meta import CFSG.YGroups.Exact.Y322
 public meta import Certificates.Data.CFSGNative.YGroups.ExactCheck
 public meta import Certificates.Data.CFSGNative.YGroups.ExactData
 public meta import Certificates.Data.CFSGNative.YGroups.Y322CentralData
+import Certificates.Kernel.YModel.Y322
 
 public section
 
@@ -25,19 +26,11 @@ open CFSG.Certificates.CosetEnumeration (evalWord evalWord_nil evalWord_cons eva
 
 @[expose] noncomputable def y322F2 : YGroup 3 2 2 := evalWord (yGen 3 2 2) y322WordF2
 
-theorem evalWord_const_ofAdd (w : List ℕ) :
-    evalWord (fun _ => Multiplicative.ofAdd (1 : ZMod 2)) w =
-      Multiplicative.ofAdd ((w.length : ℕ) : ZMod 2) := by
-  induction w with
-  | nil => simp
-  | cons c w ih =>
-    rw [evalWord_cons, ih, List.length_cons, Nat.cast_succ, ← ofAdd_add, add_comm]
-
 theorem y322_parity_relators :
     ∀ w ∈ yRels 3 2 2, evalWord (fun _ => Multiplicative.ofAdd (1 : ZMod 2)) w = 1 := by
   have key : ∀ w ∈ yRels 3 2 2, w.length % 2 = 0 := by decide +kernel
   intro w hw
-  rw [evalWord_const_ofAdd]
+  rw [Y442Tw.evalWord_parity]
   have h0 : ((w.length : ℕ) : ZMod 2) = 0 := by
     rw [ZMod.natCast_eq_zero_iff]
     exact Nat.dvd_of_mod_eq_zero (key w hw)
@@ -138,18 +131,13 @@ theorem range_yHom_y321_y322 : (yHom (shiftAt 6) rels_y321_y322).range = y322H :
   rw [range_yHom, shiftAt_Iio_ngen_y321]
   rfl
 
-theorem y322HSub_check :
-    ModelNative.chainOK 728 y322HSubArrays #[] #[0, 1, 2, 3, 4, 5] = true ∧
-    ModelNative.chainSizes 728 y322HSubArrays #[] #[0, 1, 2, 3, 4, 5] = [56, 27, 16, 10, 6, 2] :=
-  Certificates.certificate10103.2.1
-
 theorem y322HSubArrays_size : y322HSubArrays.size = 7 := by
-  simp [y322HSubArrays, y322_check.1]
+  simp [y322HSubArrays, Certificates.certificate10098.1]
 
 theorem y322HSubArrays_getElem
     {k : ℕ} (hk : k < 7) : y322HSubArrays[k]! = y322Arrays[k]! := by
   have h1 : k < y322HSubArrays.size := by rw [y322HSubArrays_size]; exact hk
-  have h2 : k < y322Arrays.size := by rw [y322_check.1]; omega
+  have h2 : k < y322Arrays.size := by rw [Certificates.certificate10098.1]; omega
   rw [getElem!_pos y322HSubArrays k h1, getElem!_pos y322Arrays k h2]
   simp [y322HSubArrays, Array.getElem_extract]
 
@@ -162,12 +150,12 @@ theorem arrClosure_y322HSub :
   · rintro ⟨k, hk, rfl⟩
     have hk7 : k < 7 := by simpa [y322HSubArrays_size] using hk
     refine ⟨k, hk7, ?_⟩
-    rw [y322Gen, arrGen, ite_eq_left (by have := y322_check.1; omega),
+    rw [y322Gen, arrGen, ite_eq_left (by have := Certificates.certificate10098.1; omega),
       y322HSubArrays_getElem hk7]
   · rintro ⟨k, hk, rfl⟩
     have hk7 : k < 7 := hk
     refine ⟨k, by simpa [y322HSubArrays_size] using hk7, ?_⟩
-    rw [y322Gen, arrGen, ite_eq_left (by have := y322_check.1; omega),
+    rw [y322Gen, arrGen, ite_eq_left (by have := Certificates.certificate10098.1; omega),
       y322HSubArrays_getElem hk7]
 
 theorem map_y322Model_y322H :
@@ -181,8 +169,8 @@ theorem map_y322Model_y322H :
 
 theorem y322H_card_ge :
     2903040 ≤ Nat.card y322H := by
-  have h1 := chainSizes_prod_le_card y322HSub_check.1
-  rw [y322HSub_check.2, arrClosure_y322HSub, ← map_y322Model_y322H,
+  have h1 := chainSizes_prod_le_card CertificateChecks.KernelYModel.y322_chain1.1
+  rw [CertificateChecks.KernelYModel.y322_chain1.2, arrClosure_y322HSub, ← map_y322Model_y322H,
     Subgroup.card_map_of_injective y322Model_injective] at h1
   have : ([56, 27, 16, 10, 6, 2] : List ℕ).prod = 2903040 := by norm_num
   omega

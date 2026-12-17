@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173AUniDefs
 import CFSG.LieType.CentralExt.CoprimeLift
 import CFSG.GroupTheory.CoprimeNormalizerSup
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -11,30 +13,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.T173A
 
 open CFSG.Open CFSG.Assembly CFSG.LocalAnalysis.GLTheoremA
 open scoped commutatorElement
-
-private theorem mem_sup_of_commute {G : Type*} [Group G] {H L : Subgroup G}
-    (hc : ∀ h ∈ H, ∀ l ∈ L, h * l = l * h) {x : G} (hx : x ∈ H ⊔ L) :
-    ∃ h ∈ H, ∃ l ∈ L, x = h * l := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-      rcases hy with hy | hy
-      · exact ⟨y, hy, 1, L.one_mem, by simp⟩
-      · exact ⟨1, H.one_mem, y, hy, by simp⟩
-  | one => exact ⟨1, H.one_mem, 1, L.one_mem, by simp⟩
-  | mul a b ha hb iha ihb =>
-      obtain ⟨h1, hh1, l1, hl1, rfl⟩ := iha
-      obtain ⟨h2, hh2, l2, hl2, rfl⟩ := ihb
-      refine ⟨h1 * h2, H.mul_mem hh1 hh2, l1 * l2, L.mul_mem hl1 hl2, ?_⟩
-      calc (h1 * l1) * (h2 * l2)
-          = h1 * (l1 * h2) * l2 := by group
-        _ = h1 * (h2 * l1) * l2 := by rw [hc h2 hh2 l1 hl1]
-        _ = (h1 * h2) * (l1 * l2) := by group
-  | inv a ha iha =>
-      obtain ⟨h, hh, l, hl, rfl⟩ := iha
-      refine ⟨h⁻¹, H.inv_mem hh, l⁻¹, L.inv_mem hl, ?_⟩
-      calc (h * l)⁻¹ = l⁻¹ * h⁻¹ := by group
-        _ = h⁻¹ * l⁻¹ := by simpa using congrArg Inv.inv (hc h hh l hl)
 
 theorem iv_lift {p : ℕ} (hp : p.Prime) (_hp2 : p ≠ 2) {Ω : Type} [Group Ω] [Finite Ω]
     {S B K : Subgroup Ω} {x : Ω} (hZ : ¬ p ∣ Nat.card (Subgroup.center ↥S))
@@ -91,7 +69,7 @@ theorem iv_lift {p : ℕ} (hp : p.Prime) (_hp2 : p ≠ 2) {Ω : Type} [Group Ω]
         simpa [pow_one] using h)
   let B₁ : Subgroup Ω := Subgroup.zpowers x ⊔ PpΩ
   have hB₁elem : IsElemAbelian p B₁ := by
-    refine IsElemAbelian.sup_of_commute (isElemAbelian_zpowers (hB.2 x hxB)) hPpΩ_elem ?_
+    refine IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hB.2 x hxB)) hPpΩ_elem ?_
     intro a ha b hb
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     obtain ⟨s, hs, rfl⟩ := Subgroup.mem_map.mp hb
@@ -263,7 +241,7 @@ theorem iv_lift {p : ℕ} (hp : p.Prime) (_hp2 : p ≠ 2) {Ω : Type} [Group Ω]
     apply le_antisymm
     · intro y hy
       obtain ⟨a, ha, s, hs, rfl⟩ :=
-        mem_sup_of_commute (fun a ha b hb =>
+        HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun a ha b hb =>
           hB₁elem.comm (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)) hy
       obtain ⟨z, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
       obtain ⟨s', hs', rfl⟩ := Subgroup.mem_map.mp hs
@@ -272,7 +250,7 @@ theorem iv_lift {p : ℕ} (hp : p.Prime) (_hp2 : p ≠ 2) {Ω : Type} [Group Ω]
           (B' ⊓ Subgroup.normalizer (U : Set (↥S ⧸ Z))) := by
         rwa [hdec] at hs'B'
       obtain ⟨mb, hmb, cb, hcb, hs_eq⟩ :=
-        mem_sup_of_commute (fun a ha b hb =>
+        HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun a ha b hb =>
           hB'.comm (Subgroup.mem_inf.mp ha).1 (Subgroup.mem_inf.mp hb).1) hs'dec
       rw [Subgroup.mem_inf] at hmb hcb
       obtain ⟨k0, hk0, hk0eq⟩ := Subgroup.mem_map.mp hmb.2

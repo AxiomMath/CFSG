@@ -97,11 +97,11 @@ theorem toActor_of_offender [Finite G] {A : Subgroup G} (hR : ReducedAction G S 
   have hAe := isElemAbelian2_autOn hV hA.1.2.1 hAn
   let _ : CommGroup V := commGroupOfElemAbelian hV
   refine ⟨fun v => ?_, fun N hNH hNn hN2 => ?_, hR.image_sylow, hR.image_not_normal, hR.image_max,
-    hsqt, autOn_le_autOn V hAP, autOn_ne_bot_of_not_le_centralizer hAn hA.2.1, hAe.1, hAe.2, ?_⟩
+    hsqt, autOn_le_autOn V hAP, AutOn.autOn_ne_bot_of_not_le_centralizer hAn hA.2.1, hAe.1, hAe.2, ?_⟩
   · exact Subtype.ext (by simpa [sq] using hV.2 v v.2)
   · exact le_bot_iff.mp (hR.image_pCore ▸
       CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 N _ hNH hNn hN2)
-  · rw [card_autOn_eq_relIndex hAn, card_fixV_autOn_eq hV hAn]
+  · rw [AutOn.card_autOn_eq_relIndex hAn, card_fixV_autOn_eq hV hAn]
     exact hA.2.2.2
 
 theorem toActor [Finite G] (hR : ReducedAction G S P V)
@@ -115,3 +115,45 @@ theorem toActor [Finite G] (hR : ReducedAction G S P V)
 end ReducedAction
 
 end CFSG.QuasithinUnique.Setup
+
+end
+
+namespace CFSG.CGT.PushingUpLit.BHS
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Setup
+open scoped LinearAlgebra.Projectivization Pointwise commutatorElement
+
+public theorem _root_.CFSG.QuasithinUnique.Setup.Wreath.oddOrderSubgroup_top_map {Γ : Type*} [Group Γ] (H : Subgroup Γ) :
+    (oddOrderSubgroup (⊤ : Subgroup H)).map H.subtype = oddOrderSubgroup H := by
+  unfold oddOrderSubgroup
+  rw [MonoidHom.map_closure]
+  congr 1
+  ext y
+  constructor
+  · rintro ⟨x, ⟨-, hx⟩, rfl⟩
+    exact ⟨x.2, by rw [Subgroup.coe_subtype, Subgroup.orderOf_coe]; exact hx⟩
+  · rintro ⟨hyH, hy⟩
+    exact ⟨⟨y, hyH⟩, ⟨Subgroup.mem_top _, by rw [Subgroup.orderOf_mk]; exact hy⟩, rfl⟩
+
+end CFSG.CGT.PushingUpLit.BHS
+
+namespace CFSG.Quasithin.C58
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Setup
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] {H : Subgroup G}
+
+public theorem map_oddOrderSubgroup_top (H : Subgroup G) :
+    (oddOrderSubgroup (⊤ : Subgroup H)).map H.subtype = oddOrderSubgroup H := by
+  unfold oddOrderSubgroup
+  rw [MonoidHom.map_closure]
+  congr 1
+  ext y
+  constructor
+  · rintro ⟨x, ⟨-, hx⟩, rfl⟩
+    exact ⟨x.2, by rw [subtype_apply, Subgroup.orderOf_coe]; exact hx⟩
+  · rintro ⟨hyH, hy⟩
+    exact ⟨⟨y, hyH⟩, ⟨mem_top _, by rw [Subgroup.orderOf_mk]; exact hy⟩, rfl⟩
+
+end CFSG.Quasithin.C58

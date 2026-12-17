@@ -92,7 +92,7 @@ private theorem txf_markTag_mem_chevalleyExceptional {lab : LargeEvenLabel}
   rcases hexc with h | h | h | h | h | h | h <;>
     simp [markTag, CFSG.Blueprint.chevalleyExceptionalTags, h]
 
-private theorem txf_markChar_eq_two {lab : LargeEvenLabel} (hexc : GGTorsionAmbExc lab) :
+public theorem txf_markChar_eq_two {lab : LargeEvenLabel} (hexc : GGTorsionAmbExc lab) :
     markChar lab = 2 := by
   rcases hexc with h | h | h | h | h | h | h <;> simp [markChar, h]
 

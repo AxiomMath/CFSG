@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S2SpOne
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -35,12 +37,12 @@ theorem not_isSpTypeA_spTransvection (hf : f.IsAlt) (p : V) :
   have := h.2.2.2.1
   omega
 
-@[expose] noncomputable def spTv (hf : f.IsAlt) (p : V) : LinearMap.BilinForm.isometryGroup f :=
+@[expose] noncomputable def spTv (hf : f.IsAlt) (p : V) : LinearMap.isometryGroup f :=
   ⟨spTransvection f hf p, spTransvection_mem_isometryGroup hf p⟩
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem coe_spTv (hf : f.IsAlt) (p : V) :
-    ((spTv hf p : LinearMap.BilinForm.isometryGroup f) : V ≃ₗ[ZMod 2] V) =
+    ((spTv hf p : LinearMap.isometryGroup f) : V ≃ₗ[ZMod 2] V) =
       spTransvection f hf p :=
   rfl
 
@@ -51,9 +53,9 @@ theorem spTv_mul_self (hf : f.IsAlt) (p : V) : spTv hf p * spTv hf p = 1 := by
   ext x
   rw [mul_apply_eq_comp, spTransvection_apply, spTransvection_apply, map_add, map_smul,
     LinearMap.add_apply, LinearMap.smul_apply, hf.self_eq_zero, smul_zero, add_zero, add_assoc,
-    vec_add_self, add_zero, FunLike.coe_one_eq_id, id]
+    f2_add_self, add_zero, FunLike.coe_one_eq_id, id]
 
-variable [FiniteDimensional (ZMod 2) M] (ρ : LinearMap.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M))
+variable [FiniteDimensional (ZMod 2) M] (ρ : LinearMap.isometryGroup f →* (M ≃ₗ[ZMod 2] M))
 
 theorem fixSpace_spTv (hf : f.IsAlt) (hnd : f.Nondegenerate) {m : ℕ}
     (hdim : finrank (ZMod 2) V = 2 * m) {p p₁ : V} (hpp₁ : f p p₁ = 1)
@@ -63,11 +65,11 @@ theorem fixSpace_spTv (hf : f.IsAlt) (hnd : f.Nondegenerate) {m : ℕ}
         fixOf ρ (spPointRadical f p₁ : Set (V ≃ₗ[ZMod 2] V)) := by
   obtain ⟨-, hp₁0, -⟩ :=
     linearIndependent_pair_iff.mp (linearIndependent_of_apply_eq_one hf hpp₁)
-  have hmem : ((spTv hf p₁ : LinearMap.BilinForm.isometryGroup f) : V ≃ₗ[ZMod 2] V) ∈
+  have hmem : ((spTv hf p₁ : LinearMap.isometryGroup f) : V ≃ₗ[ZMod 2] V) ∈
       spRadFix f ⊥ p₁ := by
     rw [coe_spTv, spRadFix_bot]
     exact spTransvection_mem_spPointRadical hf p₁
-  have hne : ((spTv hf p₁ : LinearMap.BilinForm.isometryGroup f) : V ≃ₗ[ZMod 2] V) ≠ 1 := by
+  have hne : ((spTv hf p₁ : LinearMap.isometryGroup f) : V ≃ₗ[ZMod 2] V) ≠ 1 := by
     rw [coe_spTv]
     exact spTransvection_ne_one hf hnd hp₁0
   have hb0 := sp_timmesfeld_2_1_b0 ρ hf hnd (F := ⊥) (bot_inf_eq _) (m := m)
@@ -81,7 +83,7 @@ theorem spRadDecomp_of_invariant (hf : f.IsAlt) (hnd : f.Nondegenerate) {m : ℕ
     (hdim : finrank (ZMod 2) V = 2 * m) {p p₁ : V} (hpp₁ : f p p₁ = 1)
     (hD : SpRadDecomp ρ ⊥ ⊤ p p₁) {U : Submodule (ZMod 2) M}
     (hU : ∀ x, ∀ u ∈ U, ρ x u ∈ U) : SpRadDecomp ρ ⊥ U p p₁ := by
-  have hp₁p : f p₁ p = 1 := by rw [isAlt_symm hf, hpp₁]
+  have hp₁p : f p₁ p = 1 := by rw [alt_comm hf, hpp₁]
   obtain ⟨hx, -⟩ := fixSpace_spTv ρ hf hnd hdim hpp₁ hD
   obtain ⟨hy, -⟩ := fixSpace_spTv ρ hf hnd hdim hp₁p hD.symm
   rw [SpRadDecomp, spRadFix_bot, spRadFix_bot]
@@ -126,7 +128,7 @@ theorem sup_map_sub_one_eq_top (hf : f.IsAlt) (hnd : f.Nondegenerate) {m : ℕ}
     (hD : SpRadDecomp ρ ⊥ ⊤ p p₁) :
     (⊤ : Submodule (ZMod 2) M).map ((ρ (spTv hf p) : M →ₗ[ZMod 2] M) - 1) ⊔
       (⊤ : Submodule (ZMod 2) M).map ((ρ (spTv hf p₁) : M →ₗ[ZMod 2] M) - 1) = ⊤ := by
-  have hp₁p : f p₁ p = 1 := by rw [isAlt_symm hf, hpp₁]
+  have hp₁p : f p₁ p = 1 := by rw [alt_comm hf, hpp₁]
   rw [(fixSpace_spTv ρ hf hnd hdim hpp₁ hD).2, (fixSpace_spTv ρ hf hnd hdim hp₁p hD.symm).2]
   have h1 := hD.1
   rw [spRadFix_bot, spRadFix_bot, top_inf_eq, top_inf_eq] at h1

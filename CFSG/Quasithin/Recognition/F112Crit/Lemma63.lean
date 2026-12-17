@@ -43,7 +43,7 @@ omit [Finite G] in
 theorem right_le_normalizer_center (_hc : CritAmalgam G₀ G₁ G₂ T Z) :
     G₂ ≤ Subgroup.normalizer
       ((pCoreOf 2 G₂ ⊓ Subgroup.centralizer (pCoreOf 2 G₂ : Set G) : Subgroup G) : Set G) :=
-  le_normalizer_inf (le_normalizer_pCoreOf 2 G₂)
+  LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (le_normalizer_pCoreOf 2 G₂)
     ((le_normalizer_pCoreOf 2 G₂).trans (F7.normalizer_le_normalizer_centralizer _))
 
 theorem conjClosure_le_center (hc : CritAmalgam G₀ G₁ G₂ T Z) :
@@ -55,7 +55,7 @@ theorem conjClosure_le_center (hc : CritAmalgam G₀ G₁ G₂ T Z) :
 theorem isElemAbelian_conjClosure (hc : CritAmalgam G₀ G₁ G₂ T Z) :
     IsElemAbelian 2 (conjClosure Z G₂) := by
   unfold conjClosure
-  refine F7.isElemAbelian_closure _ ?_ ?_
+  refine ComponentClassification.Sol76.Sig.GSYard02.elemAbelian_closure _ ?_ ?_
   · rintro x ⟨h, hh, z, hz, rfl⟩ y ⟨h', hh', z', hz', rfl⟩
     have h1 := hc.conjClosure_le_center (mem_conjClosure hh hz)
     have h2 := hc.conjClosure_le_center (mem_conjClosure hh' hz')

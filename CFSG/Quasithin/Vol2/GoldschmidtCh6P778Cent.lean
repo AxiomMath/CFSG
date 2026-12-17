@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4AI
 public import CFSG.Quasithin.Background.GoldschmidtE6TwentySixCent
 public import CFSG.Quasithin.Background.F6Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -19,7 +22,7 @@ theorem ch6P778Cent {G : Type} [Group G] [Finite G] {T H S : Subgroup G}
     (hTS : T ≤ Subgroup.normalizer (S : Set G))
     (hSyl : IsSylowIn 2 S (S ⊔ oTwoUpper H)) : E5.CentGen 1 (S ⊔ oTwoUpper H) S := by
   have hTH' : IsSylowIn 2 T H := isSylowTwoOf_of_isSylowTwo hT hTH
-  have hres : twoResidual H = oTwoUpper H := F6.twoResidual_eq_oTwoUpper H
+  have hres : twoResidual H = oTwoUpper H := twoResidual_eq_oTwoUpper_bridge H
   have hYH : S ⊔ oTwoUpper H ≤ H := sup_le (hST.trans hTH) (oTwoUpper_le H)
   have hTY : T ≤ Subgroup.normalizer ((S ⊔ oTwoUpper H : Subgroup G) : Set G) := by
     intro g hg
@@ -52,7 +55,7 @@ theorem not_le_normalizer_inf_ch6C (h432 : Stmt4_3_2) (hH11 : Ch6InH11)
   have hV := h.isElemAbelian
   have hVQ : V ≤ ch6Q T V := fun v hv =>
     ⟨h.le_T hv, Subgroup.mem_centralizer_iff.mpr fun w hw =>
-      (B2F.isElemAbelian_comm hV hw hv)⟩
+      (LocalAnalysis.RankThreeTheoremC.parity_comm hV hw hv)⟩
   have hJ := h.thompsonJk_one_le_ch6 hH11 horth (hVQ.trans hQS) hST hSL
   have hS2 : IsPGroup 2 S := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   have hTM₁ : T ≤ M₁ := le_sup_right.trans hXT
@@ -63,7 +66,7 @@ theorem not_le_normalizer_inf_ch6C (h432 : Stmt4_3_2) (hH11 : Ch6InH11)
   have hK₀M₁ : K₀ ≤ M₁ := conjClosure_le fun t ht k hk =>
     M₁.mul_mem (M₁.mul_mem (hTM₁ ht) (hK₁M₁ hk)) (M₁.inv_mem (hTM₁ ht))
   have hInH : InH T (K₀ ⊔ T) := by
-    refine ⟨le_sup_right, fun h0 => pCoreOf_ne_bot_of_isTwoLocal hM₁.1 (le_bot_iff.mp ?_)⟩
+    refine ⟨le_sup_right, fun h0 => NQCore.pCoreOf_ne_bot_of_isTwoLocal hM₁.1 (le_bot_iff.mp ?_)⟩
     rw [← h0]
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((F7.isSylowTwoOf_pCoreOf_le (h.toHyp5_0_1.isSylowTwoOf hTM₁)).trans le_sup_right)
@@ -71,7 +74,7 @@ theorem not_le_normalizer_inf_ch6C (h432 : Stmt4_3_2) (hH11 : Ch6InH11)
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M₁)
   have hnotM : ¬ K₀ ⊔ T ≤ M := fun hle =>
     hK₁M ((le_conjClosure K₁ T).trans (le_sup_left.trans hle))
-  obtain ⟨HS, hHS, hHSle⟩ := exists_isHStar_le_ch6 hInH hnotM
+  obtain ⟨HS, hHS, hHSle⟩ := A5.exists_isHStar_le' hInH hnotM
   have hn : E1.nParam HS ≤ 1 := by rw [h.nParam_eq_one HS hHS]
   obtain ⟨hNV, hNQ⟩ := h.normalizer_le_and_isUniqueM_ch6 h432
   have hnotSyl : ¬ IsSylowIn 2 S (S ⊔ oTwoUpper HS) := by
@@ -85,7 +88,7 @@ theorem not_le_normalizer_inf_ch6C (h432 : Stmt4_3_2) (hH11 : Ch6InH11)
   intro hXN
   have hPS : T ⊓ K₀ ≤ S :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (inf_le_left.trans le_sup_right)
-      (sup_le hXN fun t ht => mem_normalizer_inf_ch6 (Subgroup.le_normalizer ht) (hTK₀ ht))
+      (sup_le hXN fun t ht => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer ht) (hTK₀ ht))
       (h.sylow.1.to_le inf_le_left)
   have hSK₀ : S ≤ Subgroup.normalizer (K₀ : Set G) := hST.trans hTK₀
   have hinf : S ⊓ K₀ = T ⊓ K₀ := le_antisymm (inf_le_inf_right K₀ hST) (le_inf hPS inf_le_right)
@@ -93,7 +96,7 @@ theorem not_le_normalizer_inf_ch6C (h432 : Stmt4_3_2) (hH11 : Ch6InH11)
     A4.isSylowTwoOf_inf_normal (h.toHyp5_0_1.isSylowTwoOf (le_sup_right : T ≤ K₀ ⊔ T))
       le_sup_left (sup_le Subgroup.le_normalizer hTK₀)
   have hodd : ¬ 2 ∣ S.relIndex (S ⊔ K₀) := by
-    rw [relIndex_sup_eq_inf_ch6 hSK₀, hinf]
+    rw [relIndex_sup_eq_relIndex_inf_of_normalizes hSK₀, hinf]
     exact hsylK₀.2.2
   have hO2 : oTwoUpper HS ≤ K₀ := by
     have h1 : oTwoUpper HS ≤ oTwoUpper (K₀ ⊔ T) :=

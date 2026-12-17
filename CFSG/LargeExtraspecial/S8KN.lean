@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S14Cent
 public import CFSG.LargeExtraspecial.S8FiveC
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -27,7 +29,7 @@ theorem mem_Nbar_of_comm_mem_zpowers (hCE : CentralExtInput.{0}) (hNo : NoA2 S g
   have hext := timmesfeld_8_5 hNo hΩ D hA7
   have hcase : OmegaCase H C ht ht1 hVQ ∨ SpCase H C ht ht1 hVQ := Or.inl hΩ
   have hperf := S14.commutator_Rbar_eq_of_case hCE H hNo C ht ht1 hVQ hcase h6 hext
-  have htN := S6.self_mem_Nbar H ht
+  have htN := S5.mem_Nbar_self H ht
   have htt : t * t = 1 := mul_self_of_mem_Lbar S haQ ht
   have htc : ∀ y ∈ Nbar S g t, t * y = y * t := fun y hy =>
     (commute_of_mem_Rbar haQ (Nbar_le_Rbar hy)).symm
@@ -106,7 +108,7 @@ theorem mem_Nbar_of_comm_mem_zpowers (hCE : CentralExtInput.{0}) (hNo : NoA2 S g
         rw [e, hzr _ (hf s s.2) r r.2, S14.ind1_mul htt (hf s s.2) (hf r r.2), add_comm,
           ofAdd_add] }
   have hψ : commutator (Rbar S g t) ≤ ψ.ker := Group.Abelianization.commutator_le_ker ψ
-  rw [S14.commutator_eq_top_of_perfect hperf] at hψ
+  rw [Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect hperf] at hψ
   have hcomm : ∀ r ∈ Rbar S g t, (u⁻¹ * x) * r = r * (u⁻¹ * x) := by
     intro r hr
     have h1 : ψ ⟨r, hr⟩ = 1 := hψ (mem_top _)

@@ -9,7 +9,6 @@ public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.ClassicalInvolution.Balance.PassTwoFinal
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.LieType.Ree.SmallReeModelSchreier
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieClassical
@@ -41,8 +40,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
-import CFSG.ClassicalInvolution.Models.UnitaryPairs
 import CFSG.ClassicalInvolution.Models.UnitaryPairs.Pairs
+import CFSG.ClassicalInvolution.Models.UnitaryPairs.Intrinsic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -62,7 +62,7 @@ private theorem cube_eq_zero_or_one (hK : Nat.card K = 4) (x : K) :
     x ^ 3 = 0 ∨ x ^ 3 = 1 := by
   by_cases hx : x = 0
   · left; simp [hx]
-  · exact Or.inr (cube_eq_one_of_ne_zero hK hx)
+  · exact Or.inr (pow_three_eq_one_of_card_four hK hx)
 
 omit [Finite K] [CharP K 2] in
 private theorem conj_eq_self_of_ne_zero (x y : K) (hy : y ≠ 0) : y * x * y⁻¹ = x := by
@@ -413,7 +413,7 @@ theorem mulAut_su3_eq_one (hK : Nat.card K = 4) (α : MulAut (Su K 2 1 3)) {k : 
       have hbar : hdata.bar (a : K) = (a : K) ^ 2 := by
         rw [CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData.bar_apply]
         norm_num
-      rw [hbar, ← pow_succ, cube_eq_one_of_ne_zero hK ha]
+      rw [hbar, ← pow_succ, pow_three_eq_one_of_card_four hK ha]
     obtain ⟨M, hM, hMmem⟩ := unitLambdaDiag_mem (h := hdata) (c := (a : K))
       (m := 3) (i := 0) (j := 1) hc (by decide)
     let t : Su K 2 1 3 := ⟨M, mem_SUid_of_mem_gramSU hK' hdata hMmem⟩

@@ -38,7 +38,7 @@ theorem exists_nbr_le_sup (hA : F53Amalgam H M S) {δ : Geo H M} (hv : vtype δ 
     rcases hn with ⟨h, -⟩ | ⟨-, h⟩
     · exact h
     · rw [hv] at h; exact absurd h Bool.false_ne_true
-  obtain ⟨y, hyY, hyQ⟩ := IsConcreteLE.not_le_iff_exists.mp hYQ
+  obtain ⟨y, hyY, hyQ⟩ := not_le_iff_exists_mem_notMem.mp hYQ
   obtain ⟨P, hP8, hPtop⟩ := exists_card_eight_sup_eq_top (y := ψ ⟨y, hY hyY⟩)
     fun h => hyQ ((hker _).mp h)
   obtain ⟨μ₀, hμ₀⟩ := exists_adj δ

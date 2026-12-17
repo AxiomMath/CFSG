@@ -23,20 +23,10 @@ theorem stab_letters (i : Fin 8) :
   obtain ⟨s, -, rfl⟩ := List.mem_map.1 hw
   exact lettersOK_specWord (by decide) s
 
-theorem card_d8_s3 : Nat.card (DihedralGroup 4 × Sym 3) = 48 := by
-  rw [Nat.card_prod, DihedralGroup.nat_card, Nat.card_perm, Nat.card_fin]
-  norm_num [Nat.factorial]
-
 theorem card_e2_d8 : Nat.card (Multiplicative (Fin 2 → ZMod 2) × DihedralGroup 4) = 32 := by
   rw [Nat.card_prod, Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_zmod,
     Nat.card_fin, DihedralGroup.nat_card]
   norm_num
-
-theorem card_z2_d10 : Nat.card (Z 2 × DihedralGroup 5) = 20 := by
-  rw [Nat.card_prod, Nat.card_congr Multiplicative.toAdd, Nat.card_zmod, DihedralGroup.nat_card]
-
-theorem card_z2_d8 : Nat.card (Z 2 × DihedralGroup 4) = 16 := by
-  rw [Nat.card_prod, Nat.card_congr Multiplicative.toAdd, Nat.card_zmod, DihedralGroup.nat_card]
 
 theorem cay2 : cayleyOK tab6Cap 48 ((tab6Row 2).stabWords classaz.centGens) tab6Img2 = true :=
   cayleyOK_of t6Code2 (stab_letters 2) ch441694_h2 ch441694_r2 rfl (by decide +kernel)
@@ -66,18 +56,12 @@ theorem tab6_shape6 : Nonempty (↥(closure (elemW '' {w | w ∈ (tab6Row 6).sta
 theorem tab6_shape7 : Nonempty (↥(closure (elemW '' {w | w ∈ (tab6Row 7).stabWords classaz.centGens}))
     ≃* (Z 2 × DihedralGroup 4)) := nonempty_mulEquiv_of_cayleyOK cay7 card_z2_d8
 
-theorem comm_of_commP' {X Y : Nat} {g h : Equiv.Perm (Fin 1408)} (hX : RepC X g) (hY : RepC Y h)
-    (hc : commP X Y = true) : g * h = h * g := by
-  have h1 := repC_pc hX hY
-  rw [Nat.eq_of_beq_eq_true hc] at h1
-  exact eq_of_repC h1 (repC_pc hY hX)
-
 theorem gi_eq {ws : List (List Nat)} {m cap cnt : Nat} {G GI GJ TT PL : Nat → Nat}
     (hd : cyHd ws m cap G GI GJ TT PL cnt = true) {j : Nat} (hj : j < ws.length) :
     GI j = WK (ws.getD j []) := by
   unfold cyHd at hd
-  obtain ⟨hd1, -⟩ := cyBA hd
-  exact Nat.eq_of_beq_eq_true (cyBA (allN_spec hd1 j hj)).1
+  obtain ⟨hd1, -⟩ := SporSch.Pf.band_t hd
+  exact Nat.eq_of_beq_eq_true (SporSch.Pf.band_t (allN_spec hd1 j hj)).1
 
 theorem mem_stab_of {w : List Nat} (hw : lettersOK w = true) {i : Fin 8}
     (hy : commP (WK w) (WK wordAZ) = true)
@@ -86,9 +70,9 @@ theorem mem_stab_of {w : List Nat} (hw : lettersOK w = true) {i : Fin 8}
       centralizer ({(tab6Row i).repElem wordAZ} : Set (Equiv.Perm (Fin 1408))) := by
   refine mem_inf.2 ⟨mem_inf.2 ⟨elemW_mem w, ?_⟩, ?_⟩
   · rw [mem_centralizer_singleton_iff]
-    exact comm_of_commP' (repC_word hw) (repC_word (by decide)) hy
+    exact AK.comm_of_commP (repC_word hw) (repC_word (by decide)) hy
   · rw [mem_centralizer_singleton_iff]
-    exact comm_of_commP' (repC_word hw) (repC_row (letters_row i).1 (letters_row i).2) hc
+    exact AK.comm_of_commP (repC_word hw) (repC_row (letters_row i).1 (letters_row i).2) hc
 
 theorem sub_of {i : Fin 8} {m cap cnt : Nat} {G GI GJ TT PL : Nat → Nat}
     (hd : cyHd ((tab6Row i).stabWords classaz.centGens) m cap G GI GJ TT PL cnt = true)
@@ -103,7 +87,7 @@ theorem sub_of {i : Fin 8} {m cap cnt : Nat} {G GI GJ TT PL : Nat → Nat}
   obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.1 hw
   have e : GI j = WK (((tab6Row i).stabWords classaz.centGens).getD j []) := gi_eq hd hj
   rw [List.getD_eq_getElem _ _ hj] at e
-  obtain ⟨k1, k2⟩ := cyBA (allN_spec hk j hj)
+  obtain ⟨k1, k2⟩ := SporSch.Pf.band_t (allN_spec hk j hj)
   rw [e] at k1 k2
   exact mem_stab_of (stab_letters i _ (List.getElem_mem hj)) k1 k2
 

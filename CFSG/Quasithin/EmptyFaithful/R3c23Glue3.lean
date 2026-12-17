@@ -14,28 +14,16 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem pCoreOf_le_centralizer_of_isTwoReducedIn {H V : Subgroup G} (hV : IsTwoReducedIn H V) :
-    pCoreOf 2 H ≤ Subgroup.centralizer (V : Set G) := by
-  refine hV.2.2.2 (pCoreOf 2 H) (CFSG.LieType.BorelTits.pCoreOf_le 2 H)
-    (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H) ?_
-  intro d hd
-  obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H ⟨d, hd⟩
-  refine ⟨k, ?_⟩
-  have := congrArg Subtype.val hk
-  simp only [Subgroup.coe_pow, Subgroup.coe_one] at this
-  rw [this]
-  exact Subgroup.one_mem _
-
 theorem inf_centralizer_eq_pCore {H L V : Subgroup G} (hV : IsTwoReducedIn H V)
     (hLH : L ∈ cComp H) {n : ℕ} (hLn : IsPSL 2 2 n (↥L ⧸ CFSG.pCore 2 ↥L))
     (hquasi : CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L))
     (hLnV : ¬ L ≤ Subgroup.centralizer (V : Set G)) :
     (Subgroup.centralizer (V : Set G)).subgroupOf L = CFSG.pCore 2 ↥L := by
   have hO2L : pCoreOf 2 L ≤ Subgroup.centralizer (V : Set G) :=
-    (S151S4.pCoreOf_le_of_isSubnormal (subnormal_of_mem_cComp hLH)).trans
-      (pCoreOf_le_centralizer_of_isTwoReducedIn hV)
+    (H13.A5.pCoreOf_two_le_of_subnormal (subnormal_of_mem_cComp hLH)).trans
+      (H13.U3.pCoreOf_le_centralizer_of_reduced hV)
   have hcenter : Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L) = ⊥ :=
-    S151S4.center_eq_bot_of_isPSL2 hLn
+    GoldMLA.center_eq_bot_of_isPSL hLn
   set π : ↥L →* ↥L ⧸ CFSG.pCore 2 ↥L := QuotientGroup.mk' _ with hπ
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _
   have hpcK : ∀ x : ↥L, π x = 1 → (x : G) ∈ Subgroup.centralizer (V : Set G) := by

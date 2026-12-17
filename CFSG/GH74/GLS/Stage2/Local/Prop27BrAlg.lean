@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FinalTheorem
 import CFSG.Milestones.OO_odd_order_solvable
 public import CFSG.GH74.GLS.Stage2.Local.P34Embed
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -29,17 +30,12 @@ theorem sup_le_range_mulMap (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
   · simp [mulMap_apply]
   · simp [mulMap_apply]
 
-theorem exists_mul_of_comm (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {g : G} (hg : g ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, g = a * b := by
-  obtain ⟨⟨a, b⟩, h⟩ := sup_le_range_mulMap hAB hg
-  exact ⟨a, a.2, b, b.2, by rw [← h, mulMap_apply]⟩
-
 theorem commutator_sup_le (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
     (hA : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a) : ⁅A ⊔ B, A ⊔ B⁆ ≤ B := by
   rw [Subgroup.commutator_le]
   intro g hg g' hg'
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_comm hAB hg
-  obtain ⟨a', ha', b', hb', rfl⟩ := exists_mul_of_comm hAB hg'
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hAB hg
+  obtain ⟨a', ha', b', hb', rfl⟩ := exists_mul_of_mem_sup_of_comm hAB hg'
   have h1 : ⁅((⟨a, ha⟩ : ↥A), (⟨b, hb⟩ : ↥B)), ((⟨a', ha'⟩ : ↥A), (⟨b', hb'⟩ : ↥B))⁆ =
       (1, ⁅(⟨b, hb⟩ : ↥B), (⟨b', hb'⟩ : ↥B)⁆) := by
     refine Prod.ext ?_ rfl
@@ -201,19 +197,11 @@ theorem not_isCyclic_sylow_of_perfect {Y : Type*} [Group Y] [Finite Y] (hY : Gro
   rw [hk'] at h5
   exact hnodd ((dvd_pow_self 2 (by omega)).trans h5)
 
-theorem odd_orderOf_of_mem_pPrimeCore'' {H : Type} [Group H] [Finite H] {o : H}
-    (ho : o ∈ pPrimeCore 2 H) : Odd (orderOf o) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : orderOf o ∣ Nat.card (pPrimeCore 2 H) := by
-    rw [← Subgroup.orderOf_mk o ho]
-    exact orderOf_dvd_natCard _
-  exact Odd.of_dvd_nat (Nat.coprime_two_left.mp pPrimeCore_coprime_card) h1
-
 theorem nontrivial_quot_of_involution {Y : Type} [Group Y] [Finite Y] {t : Y} (ht : orderOf t = 2) :
     Nontrivial (Y ⧸ pPrimeCore 2 Y) := by
   refine ⟨⟨(t : Y ⧸ pPrimeCore 2 Y), 1, fun h => ?_⟩⟩
   have hmem : t ∈ pPrimeCore 2 Y := (QuotientGroup.eq_one_iff t).1 h
-  have := odd_orderOf_of_mem_pPrimeCore'' hmem
+  have := IVK.Proofs2.Ivk93M12.odd_orderOf_of_mem_pPrimeCore' hmem
   rw [ht] at this
   exact (by decide : ¬ Odd 2) this
 
@@ -233,7 +221,7 @@ theorem hasDihedralSylowTwo_of_embedding {Y : Type} [Group Y] [Finite Y] (P : Sy
     (hnc : ¬ IsCyclic ↥(P : Subgroup Y)) : CFSG.GorensteinWalter.HasDihedralSylowTwo Y := by
   let e : ↥(P : Subgroup Y) ≃* ψ.range := MonoidHom.ofInjective hψ
   have hP : ∃ k : ℕ, 1 ≤ k ∧ Nonempty (↥(P : Subgroup Y) ≃* DihedralGroup (2 ^ k)) := by
-    rcases CFSG.GorensteinWalter.subgroups_dihedral_twoGroup_cyclic_or_dihedral hm ψ.range with
+    rcases GorensteinWalter.isCyclic_or_dihedral_of_subgroup_dihedral_two_group hm ψ.range with
       hc | ⟨k, hk, ⟨e'⟩⟩
     · exact absurd ((MulEquiv.isCyclic e).2 hc) hnc
     · exact ⟨k, hk, ⟨e.trans e'⟩⟩

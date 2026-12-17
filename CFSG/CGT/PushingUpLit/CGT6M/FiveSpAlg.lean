@@ -4,6 +4,7 @@ public import CFSG.Open.StatedDefs
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.LinearAlgebra.Matrix.BilinearForm
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -84,10 +85,6 @@ theorem symp_of_mem_statedSp {A : GL (Fin 2 ⊕ Fin 2) K} (hA : A ∈ StatedSp 2
             (↑x * B) := by
           simp only [Matrix.transpose_mul, Matrix.mul_assoc]
       _ = spJ K := by rw [h1]; simp
-
-theorem spDot_mulVec_left (M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)
-    (y w : Fin 2 ⊕ Fin 2 → K) : (M *ᵥ y) ⬝ᵥ w = y ⬝ᵥ (Mᵀ *ᵥ w) := by
-  rw [dotProduct_comm, Matrix.dotProduct_mulVec, Matrix.mulVec_transpose, dotProduct_comm]
 
 theorem spLam_symp {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K} (hM : Mᵀ * spJ K * M = spJ K)
     (y z : Fin 2 ⊕ Fin 2 → K) : spLam (M *ᵥ y) ⬝ᵥ (M *ᵥ z) = spLam y ⬝ᵥ z := by

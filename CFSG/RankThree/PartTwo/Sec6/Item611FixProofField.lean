@@ -10,6 +10,8 @@ import CFSG.RankThree.PartTwo.Sec12.Item125Act
 import CFSG.RankThree.PartTwo.KFacts.KSListsProofCard
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res7ProofKStar
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res7ProofSK
+import CFSG.Models.PGLOrders
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -86,7 +88,7 @@ theorem item611FieldL2KField_holdsFix (h45 : Sec4.Item4_5)
         exact hu'.symm
       have hu3 : u ^ 3 = 1 := by
         have h1 : MulAut.conj (u ^ 3) = 1 := by rw [map_pow, hu', hγ3]
-        have h2 := Sec12.mem_center_of_conj_eq_one h1
+        have h2 := mem_center_of_conj_eq_one h1
         rwa [hZK, Subgroup.mem_bot] at h2
       have hcu : ∀ p : K, (p : G) ∈ P → ψK (p : K ⧸ aschbacherSolvableCore 3 K) ∈
           Subgroup.centralizer ({ψK u} : Set (PSL2 F)) := by
@@ -104,7 +106,7 @@ theorem item611FieldL2KField_holdsFix (h45 : Sec4.Item4_5)
         rw [hF'card]
         calc 4 ≤ 3 ^ 2 := by norm_num
           _ ≤ 3 ^ m := Nat.pow_le_pow_right (by norm_num) hm.le
-      apply not_forall_commute_of_isQuasisimple (KFacts.isQuasisimple_psl2_of_four_le_card h4)
+      apply Quasithin.Insp9.qs_not_commutative (KFacts.isQuasisimple_psl2_of_four_le_card h4)
       intro x y
       obtain ⟨x', rfl⟩ := eP.surjective x
       obtain ⟨y', rfl⟩ := eP.surjective y
@@ -125,7 +127,7 @@ theorem item611FieldL2KField_holdsFix (h45 : Sec4.Item4_5)
       have h5 : (((x0 * y0)⁻¹ * (y0 * x0) : P) : G) ∈
           inSubgroup (aschbacherSolvableCore 3) K ⊓ P := by
         exact ⟨⟨_, hcomm', rfl⟩, ((x0 * y0)⁻¹ * (y0 * x0) : P).2⟩
-      obtain ⟨z, hz, hzeq⟩ := theta_inf_le_theta hLK h5
+      obtain ⟨z, hz, hzeq⟩ := Sec21.Item2110Res3Proof.inSubgroup_theta_inf_le hLK h5
       rwa [show z = (x0 * y0)⁻¹ * (y0 * x0) from Subtype.ext hzeq] at hz
     exact KFacts.InducesStdKind.psl2 F
       ⟨ψK, KFacts.inducesKind_field_of_pow_three K hc3 hout ψK⟩
@@ -142,7 +144,7 @@ theorem item611FieldL2KField_holdsFix (h45 : Sec4.Item4_5)
       rwa [hNcard] at h1
     rcases hiso with hU | hMc
     · obtain ⟨e⟩ := hU
-      rw [hcardK, Nat.card_congr e.toEquiv, BThreeCensus.card_projSU_four_three] at hPdvd
+      rw [hcardK, Nat.card_congr e.toEquiv, PGLModel.card_projSU_four_three] at hPdvd
       exact not_card_psl2_dvd hm hF'card hF'neg (by norm_num) hPdvd
     · obtain ⟨e⟩ := hMc
       rw [hcardK, Nat.card_congr e.toEquiv, CFSG.Sporadic.McL.card_McL] at hPdvd
@@ -184,7 +186,7 @@ theorem item611FieldL2KField_holdsFix (h45 : Sec4.Item4_5)
       rw [Nat.card_congr e.toEquiv, h'] at hPdvd
       exact not_card_psl2_dvd hm hF'card hF'neg (by norm_num) hPdvd
     · obtain ⟨e⟩ := hU4
-      rw [Nat.card_congr e.toEquiv, BThreeCensus.card_projSU_four_three] at hPdvd
+      rw [Nat.card_congr e.toEquiv, PGLModel.card_projSU_four_three] at hPdvd
       exact not_card_psl2_dvd hm hF'card hF'neg (by norm_num) hPdvd
   ·
     exfalso
@@ -284,7 +286,7 @@ theorem item611FieldL2S_holdsFix (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h49 
     rw [thetaAct_mk]
     congr 1
     apply Subtype.ext
-    rw [normalizerMonoidHom_apply_coe]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     have h1 := Subgroup.mem_centralizer_iff.mp hgT (t : G) t.2
     change g * (t : G) * g⁻¹ = (t : G)
     rw [← h1, mul_inv_cancel_right]

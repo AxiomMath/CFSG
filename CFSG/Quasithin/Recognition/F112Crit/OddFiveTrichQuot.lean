@@ -6,7 +6,9 @@ public import CFSG.GH74.Uniqueness.Bender.Sylow2SpecialSuzuki
 public import CFSG.GH74.Uniqueness.Bender.UnitaryOuterRoot
 public import CFSG.GH74.Uniqueness.Bender.UnitaryAut
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureTwoCoreGrowthLinearFrobenius
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -40,7 +42,7 @@ theorem BenderType.isTrichQuot {K : Type*} [Group K] [Finite K]
     by_cases hZ : rootCenter (P : Subgroup K) = (P : Subgroup K)
     · exact Or.inr (Or.inl hZ)
     · right; right
-      have hti : t⁻¹ = t := inv_eq_of_mul_self hc.sq_eq_one
+      have hti : t⁻¹ = t := inv_eq_of_sq hc.sq_eq_one
       refine ⟨?_, ?_, hc.center_sq, ?_⟩
       · intro n hn u hu
         have h1 : n * u = u * n := ((mem_rootCenter_iff.mp hn).2 u hu).symm
@@ -55,11 +57,11 @@ theorem BenderType.isTrichQuot {K : Type*} [Group K] [Finite K]
           exact absurd hZQ hZ
         · subst hi
           subst he
-          exact commutator_mem_of_sq_mem
+          exact CFSG.GH74.Uniqueness.Bender.commutator_mem_of_sq_mem
             (fun z hz p hp => ((mem_rootCenter_iff.mp hz).2 p hp).symm)
             (fun x hx => h.sq_mem_rootCenter_suzuki P hx) ha hb
         · subst hi
-          exact commutator_mem_of_sq_mem
+          exact CFSG.GH74.Uniqueness.Bender.commutator_mem_of_sq_mem
             (fun z hz p hp => ((mem_rootCenter_iff.mp hz).2 p hp).symm)
             (fun x hx => h.sq_mem_rootCenter_unitary P hx) ha hb
       · obtain ⟨a, ha, b, hb, hab⟩ : ∃ a ∈ (P : Subgroup K), ∃ b ∈ (P : Subgroup K),
@@ -98,7 +100,7 @@ theorem IsTrichQuot.of_surjective {K K' : Type*} [Group K] [Group K'] [Finite K]
   have hkerP : ∀ (P : Sylow 2 K) {x : K}, x ∈ (P : Subgroup K) → f x = 1 → x = 1 := by
     intro P x hx hx1
     obtain ⟨k, hk⟩ := P.isPGroup ⟨x, hx⟩
-    exact RonanF13.eq_one_of_odd_orderOf_of_pow'
+    exact eq_one_of_odd_orderOf
       (hodd x (MonoidHom.mem_ker.mpr hx1)) (by simpa using congrArg Subtype.val hk)
   have hinj : ∀ (P : Sylow 2 K) {x y : K}, x ∈ (P : Subgroup K) → y ∈ (P : Subgroup K) →
       f x = f y → x = y := by

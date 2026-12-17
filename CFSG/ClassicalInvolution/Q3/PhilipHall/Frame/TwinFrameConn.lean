@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinFrame
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPair
 public import CFSG.ClassicalInvolution.SmallCases.A7Q4
 public import CFSG.ClassicalInvolution.SmallCases.A7Q1C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -141,8 +142,8 @@ theorem exists_frame_swap (hΩ : HypOmegaGen Ω) {K K' J : Subgroup G} {z u t : 
     (Sec6Gen.isQuatSub_of_mem_RSet hΩ (mem_RSet_of_isSylow2In hJ'Ω hR')).exists_orderOf_four
   have hxJ : x ∈ J := hR.1 hxR
   have hyJ' : y ∈ J' := hR'.1 hyR'
-  have hsqx : x * x = t := T7A.sq_eq_of_orderOf_four h.ht hxJ hx4
-  have hsqy : y * y = t := T7A.sq_eq_of_orderOf_four htJ' hyJ' hy4
+  have hsqx : x * x = t := Uniform.U4.mul_self_eq_of_orderOf_four h.ht hxJ hx4
+  have hsqy : y * y = t := Uniform.U4.mul_self_eq_of_orderOf_four htJ' hyJ' hy4
   have hcxy : x * y = y * x := hRR' x hxR y hyR'
   have hxJ' : x ∉ J' := A7Q.Gen.not_mem_of_orderOf_four hΩ hJΩ hJ'Ω hne hx4 hxJ
   have hu2 : (x * y) * (x * y) = 1 := by

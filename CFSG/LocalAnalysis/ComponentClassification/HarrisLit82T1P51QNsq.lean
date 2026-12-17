@@ -57,15 +57,6 @@ theorem quadExt_sq_mem (lam : K) [Fact (¬ IsSquare lam)] (htwo : (2 : K) ≠ 0)
   refine ⟨(ρ - x * x - lam * (y * y)) / (2 * x * y), (algebraMap K (extension lam)).injective ?_⟩
   rw [← hθ, hθk, map_mul]
 
-theorem card_quadExt [Finite K] (lam : K) [Fact (¬ IsSquare lam)] :
-    Nat.card (extension lam) = Nat.card K ^ 2 := by
-  let _ : Fintype K := Fintype.ofFinite K
-  let _ : Finite (extension lam) := Module.finite_of_finite K
-  let _ : Fintype (extension lam) := Fintype.ofFinite _
-  have h := Module.card_eq_pow_finrank (K := K) (V := extension lam)
-  rw [extension_finrank lam, ← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card] at h
-  exact h
-
 theorem exists_mul_self_eq_neg_one [Finite K] (lam : K) [Fact (¬ IsSquare lam)]
     (hodd : Odd (Nat.card K)) : ∃ ε : extension lam, ε * ε = -1 := by
   let _ : Finite (extension lam) := Module.finite_of_finite K

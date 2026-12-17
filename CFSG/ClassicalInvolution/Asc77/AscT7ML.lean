@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterL4
 public import CFSG.RankThree.SteinbergR3ECALinearSplitBlocks
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Alpha
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -233,7 +235,7 @@ theorem lay_open_quasisimple [Finite F] (h4 : 4 ≤ Nat.card F) (j : Fin 4) :
     (proj 4 F) hker hq'
 
 theorem lay_perf [Finite F] (h4 : 4 ≤ Nat.card F) (j : Fin 4) : lay F j ≤ ⁅lay F j, lay F j⁆ :=
-  (commutator_self_of_perfect (lay_open_quasisimple h4 j).1).ge
+  (commutator_self_eq_of_commutator_eq_top (lay_open_quasisimple h4 j).1).ge
 
 theorem lay_gen [Finite F] (h4 : 4 ≤ Nat.card F) (j : Fin 4) :
     ∃ 𝓗 : Set (Subgroup (projectiveSL 4 F)), (∀ H ∈ 𝓗, H ≤ lay F j ∧
@@ -246,19 +248,6 @@ theorem lay_gen [Finite F] (h4 : 4 ≤ Nat.card F) (j : Fin 4) :
     exact ⟨le_rfl, lay_open_quasisimple h4 j, fun p hp h hh => (lay F j).mul_mem
       ((lay F j).mul_mem hp hh) ((lay F j).inv_mem hp)⟩
   · exact le_iSup₂_of_le (lay F j) rfl le_rfl
-
-theorem transvection_mem_blk {J : Finset (Fin 4)} {a b : Fin 4} (hab : a ≠ b) (ha : a ∈ J)
-    (hb : b ∈ J) (c : F) :
-    Matrix.SpecialLinearGroup.transvection hab c ∈ coordBlockSL F J := by
-  rw [mem_coordBlockSL_iff]
-  intro i k hik
-  rw [Matrix.SpecialLinearGroup.transvection_coe]
-  have hne : ¬ (a = i ∧ b = k) := by
-    rintro ⟨rfl, rfl⟩
-    rcases hik with h | h
-    · exact h ha
-    · exact h hb
-  simp only [Matrix.add_apply, Matrix.single_apply, hne, ite_false, add_zero, Matrix.one_apply]
 
 theorem blk_sup_eq_top :
     coordBlockSL F (Jc 0) ⊔ coordBlockSL F (Jc 1) = ⊤ := by

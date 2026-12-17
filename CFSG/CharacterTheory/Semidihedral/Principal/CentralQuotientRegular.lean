@@ -4,6 +4,10 @@ public import CFSG.CharacterTheory.TwoRankLowerBound.PrimePrimaryFactorization
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Blocks.PrimaryUniqueness
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -47,24 +51,6 @@ theorem exists_primeRegular_lift [Finite H] [Fact p.Prime] (π : H →* Q)
     (hab.map π) (by simp) hq' (Commute.one_left _) (by rw [one_mul, ← map_mul, habh])
   exact ⟨b, (Nat.Prime.coprime_iff_not_dvd hpp).mp hb, hbq⟩
 
-theorem orderOf_conj_eq (c x : H) : orderOf (c * x * c⁻¹) = orderOf x := by
-  have h := orderOf_injective (MulAut.conj c).toMonoidHom (MulAut.conj c).injective x
-  rwa [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h
-
-theorem card_comap_of_surjective [Finite H] (π : H →* Q) (hπ : Function.Surjective π)
-    (K : Subgroup Q) : Nat.card (K.comap π) = Nat.card π.ker * Nat.card K := by
-  have : Finite Q := Finite.of_surjective π hπ
-  have hH : Nat.card H = Nat.card Q * Nat.card π.ker := by
-    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup π.ker,
-      Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective π hπ).toEquiv]
-  have h1 := Subgroup.card_mul_index (K.comap π)
-  have h2 := Subgroup.card_mul_index K
-  rw [Subgroup.index_comap_of_surjective K hπ] at h1
-  have hidx : 0 < K.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  apply Nat.eq_of_mul_eq_mul_right hidx
-  rw [h1, hH, ← h2]
-  ring
-
 theorem central_p_quotient_prime_regular_elements_of_surjective [Finite H] [Fact p.Prime]
     (π : H →* Q) (hπ : Function.Surjective π) (hcentral : π.ker ≤ Subgroup.center H)
     (hker : IsPGroup p π.ker) :
@@ -92,10 +78,10 @@ theorem central_p_quotient_prime_regular_elements_of_surjective [Finite H] [Fact
     fun x hx hdvd => hx (hdvd.trans (orderOf_map_dvd π x))
   have hconj : ∀ (c : Q) (q : Q), ¬ p ∣ orderOf q → ¬ p ∣ orderOf (c * q * c⁻¹) := by
     intro c q hq
-    rwa [orderOf_conj_eq]
+    rwa [Monster.GMS.orderOf_conj_aux]
   have hconjH : ∀ (c : H) (x : H), ¬ p ∣ orderOf x → ¬ p ∣ orderOf (c * x * c⁻¹) := by
     intro c x hx
-    rwa [orderOf_conj_eq]
+    rwa [Monster.GMS.orderOf_conj_aux]
   have hbij : Set.BijOn π {x : H | ¬ p ∣ orderOf x} {q : Q | ¬ p ∣ orderOf q} := by
     refine ⟨fun x hx => hmap x hx, fun x hx y hy hxy => huniq hx hy hxy, ?_⟩
     intro q hq
@@ -164,8 +150,8 @@ theorem central_p_quotient_prime_regular_elements_of_surjective [Finite H] [Fact
           isConj_iff] at hy hy'
         obtain ⟨c, hc⟩ := hy
         obtain ⟨c', hc'⟩ := hy'
-        have hyreg : ¬ p ∣ orderOf y := by rw [← orderOf_conj_eq c y, hc]; exact hx
-        have hy'reg : ¬ p ∣ orderOf y' := by rw [← orderOf_conj_eq c' y', hc']; exact hx
+        have hyreg : ¬ p ∣ orderOf y := by rw [← Monster.GMS.orderOf_conj_aux c y, hc]; exact hx
+        have hy'reg : ¬ p ∣ orderOf y' := by rw [← Monster.GMS.orderOf_conj_aux c' y', hc']; exact hx
         exact huniq hyreg hy'reg hyy'
       · intro q hq
         rw [ConjClasses.mem_carrier_iff_mk_eq, ConjClasses.mk_eq_mk_iff_isConj, isConj_iff] at hq

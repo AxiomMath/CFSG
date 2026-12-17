@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SzN27Sp4E
 public import CFSG.Quasithin.EmptyFaithful.SzN27Sp4F
 public import CFSG.Quasithin.EmptyFaithful.R3c17D
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -154,7 +155,7 @@ theorem cl15335_case1_of_sp4 {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
     intro hb0
     rw [hb0, Subgroup.card_bot] at h4₂
     omega
-  obtain ⟨z, hzV, hz1, hzc⟩ := exists_central_of_normal (K1.isSylowTwoOf_top_iff.mp hTsyl).1
+  obtain ⟨z, hzV, hz1, hzc⟩ := exists_ne_one_mem_center (K1.isSylowTwoOf_top_iff.mp hTsyl).1
     hVT₂ hV₂ne hTN₂
   have hy₁z : QuotientGroup.mk' (Subgroup.center ↥L) (⟨y₁, hy₁L⟩ : ↥L) * z =
       z * QuotientGroup.mk' (Subgroup.center ↥L) (⟨y₁, hy₁L⟩ : ↥L) := by

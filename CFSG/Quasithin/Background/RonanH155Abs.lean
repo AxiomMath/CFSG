@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Aschbacher1976Full.HSGL3
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -12,7 +13,7 @@ theorem ronanH155_pCore_le_ker_GL32 {G : Type*} [Group G] [Finite G]
     CFSG.pCore 2 G ≤ π.ker := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) :=
-    CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+    ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   have hNn : (CFSG.pCore 2 G).Normal := CFSG.pCore_normal
   have hNp : IsPGroup 2 (CFSG.pCore 2 G) := CFSG.pCore_isPGroup
   have : ((CFSG.pCore 2 G).map π).Normal := Subgroup.Normal.map hNn π hsurj

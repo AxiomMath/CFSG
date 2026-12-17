@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55GenAct
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -10,38 +12,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
 open Subgroup CFSG CFSG.Assembly.LowTwoRank CFSG.GH74.GLS.Stage12
 
 section CaseB
-
-theorem mem_sylow_of_normal {G : Type*} [Group G] [Finite G] {r : ℕ} [Fact r.Prime]
-    (S : Sylow r G) [S.Normal] {g : G} (hg : ∃ n : ℕ, g ^ r ^ n = 1) : g ∈ S := by
-  have hH : IsPGroup r ↥(Subgroup.zpowers g) := by
-    rintro ⟨x, hx⟩
-    obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    obtain ⟨n, hn⟩ := hg
-    refine ⟨n, Subtype.ext ?_⟩
-    show (g ^ m) ^ r ^ n = 1
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hn, one_zpow]
-  obtain ⟨S', hS'⟩ := hH.exists_le_sylow
-  obtain ⟨x, hx⟩ := MulAction.exists_smul_eq G S S'
-  rw [← hx, Sylow.smul_eq_of_normal] at hS'
-  exact hS' (Subgroup.mem_zpowers g)
-
-theorem mem_normalizer_of_conj_le {G : Type*} [Group G] [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  let c : ↥H → ↥H := fun y => ⟨g * y * g⁻¹, h y y.2⟩
-  have hinj : Function.Injective c := by
-    intro y z hyz
-    apply Subtype.ext
-    have := congrArg Subtype.val hyz
-    simpa [c] using this
-  obtain ⟨x', hx'⟩ := Finite.surjective_of_injective hinj ⟨g * x * g⁻¹, hx⟩
-  have h1 : (x' : G) = x := by
-    have := congrArg Subtype.val hx'
-    simpa [c] using this
-  rw [← h1]
-  exact x'.2
 
 end CaseB
 
@@ -96,7 +66,7 @@ theorem Mod55.actYHom_eq_of_invariant (hf : Mod55 p ρ K a P) {r : ℕ} (hr : r.
     refine ⟨_, hmem, ?_⟩
     show ((MulAut.conjNormal a k : ↥K) : Γ) = a * (s : Γ) * a⁻¹
     rw [MulAut.conjNormal_apply]
-  have hnorm : a ∈ normalizer (Qt : Set Γ) := mem_normalizer_of_conj_le hconj
+  have hnorm : a ∈ normalizer (Qt : Set Γ) := mem_normalizer_of_forall hconj
   have hcentr := hf.centralizes_odd hr hr2 hrp hQt hnorm
   have hfs : Function.Surjective f := by
     rintro ⟨z, hz⟩

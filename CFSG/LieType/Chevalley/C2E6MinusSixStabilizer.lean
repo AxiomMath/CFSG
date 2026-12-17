@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Chevalley.C2E6MinusSixBase
 public import CFSG.LieType.Chevalley.C2E6MinusSixWitt
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -50,8 +52,8 @@ theorem mem_vertexStabilizer_conj_iff (φ : QuadraticMap.IsometryEquiv Q Q)
       rw [hxV, map_symm_map]
       exact hV
     have := hfix (c⁻¹ x) hy
-    rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, perm_apply_inv,
-      Equiv.Perm.inv_eq_iff_eq, perm_apply_inv] at this
+    rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, perm_apply_inv_self,
+      Equiv.Perm.inv_eq_iff_eq, perm_apply_inv_self] at this
     exact this
 
 theorem minus_six_opposite_flag_stabilizer :
@@ -78,7 +80,7 @@ theorem minus_six_opposite_flag_stabilizer :
         ∀ σ ∈ vertexStabilizer {p, L, p', L'},
           ∃ g : QuadraticMap.IsometryEquiv Q Q, σ = inducedPerm g := by
   refine ⟨card_baseStabilizer, fun σ => mem_baseStabilizer_iff, fun A x => rfl,
-    card_GL_two_zmod_two, inducedPerm_tailIso_injective, fun σ hσ => ?_, ?_⟩
+    natCard_GL_two, inducedPerm_tailIso_injective, fun σ hσ => ?_, ?_⟩
   · obtain ⟨A, rfl⟩ := exists_tail_of_mem hσ
     exact ⟨tailIso A, rfl⟩
   intro p L p' L' hL hL' hp hL2 hpL hp' hL2' hpL' hLL hB

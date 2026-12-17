@@ -2,6 +2,7 @@ module
 
 public import CFSG.Goldschmidt.Steps.G3aFStar
 public import CFSG.Goldschmidt.Steps.G37Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -13,41 +14,19 @@ section Chains
 
 variable {M : Type*} [Group M]
 
-theorem isSubnormal_trans' {X Y Z : Subgroup M} (h₁ : IsSubnormal X Y) (h₂ : IsSubnormal Y Z) :
-    IsSubnormal X Z :=
-  h₁.trans h₂
-
 theorem isComponentOf_top_of_normal {L K : Subgroup M} (hK : K.Normal) (hL : IsComponentOf L K) :
     IsComponentOf L ⊤ :=
-  ⟨le_top, isSubnormal_trans' hL.2.1 (IsSubnormal.step le_top inferInstance
+  ⟨le_top, IsSubnormal.trans hL.2.1 (IsSubnormal.step le_top inferInstance
     (IsSubnormal.refl ⊤)), hL.2.2⟩
-
-theorem isComponentOf_map_mulEquiv {M' : Type*} [Group M'] (e : M ≃* M') {L K : Subgroup M}
-    (hL : IsComponentOf L K) : IsComponentOf (L.map e.toMonoidHom) (K.map e.toMonoidHom) :=
-  ⟨Subgroup.map_mono hL.1, CFSG.ComponentClassification.Components.chain_map _ hL.2.1,
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv
-      (L.equivMapOfInjective e.toMonoidHom e.injective).symm hL.2.2⟩
-
-theorem map_conj_eq_of_normal {K : Subgroup M} (hK : K.Normal) (g : M) :
-    K.map (MulAut.conj g).toMonoidHom = K := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact hK.conj_mem y hy g
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-    · have := hK.conj_mem x hx g⁻¹
-      rwa [inv_inv] at this
-    · simp [MulAut.conj_apply, mul_assoc]
 
 theorem isComponentOf_conj {L K : Subgroup M} (hK : K.Normal) (hL : IsComponentOf L K) (g : M) :
     IsComponentOf (L.map (MulAut.conj g).toMonoidHom) K := by
-  have h := isComponentOf_map_mulEquiv (MulAut.conj g) hL
-  rwa [map_conj_eq_of_normal hK g] at h
+  have h := G37.open_isComponentOf_map (MulAut.conj g) hL
+  rwa [map_conj_of_normal hK g] at h
 
 theorem isSubnormal_of_isComponentOf {L : Subgroup M} (hL : IsComponentOf L ⊤) :
     L.IsSubnormal :=
-  CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hL.2.1
+  IsSubnormal.mathlib hL.2.1
     Subgroup.IsSubnormal.top
 
 end Chains
@@ -56,20 +35,9 @@ section Top
 
 variable {M : Type} [Group M] [Finite M]
 
-theorem goldschmidtOddCore_eq_bot_of_isSubnormal (hO : goldschmidtOddCore M = ⊥)
-    {S : Subgroup M} (hS : S.IsSubnormal) : goldschmidtOddCore S = ⊥ := by
-  have h1 := CFSG.Walter.map_pPrimeCore_le_of_isSubnormal hS
-  rw [← goldschmidtOddCore_eq_pPrimeCore M, hO, le_bot_iff] at h1
-  rw [goldschmidtOddCore_eq_pPrimeCore]
-  exact (Subgroup.map_eq_bot_iff_of_injective _ S.subtype_injective).mp h1
-
 theorem oddCoreOf_eq_bot_of_isSubnormal (hO : goldschmidtOddCore M = ⊥) {S : Subgroup M}
     (hS : S.IsSubnormal) : oddCoreOf S = ⊥ := by
   rw [oddCoreOf, goldschmidtOddCore_eq_bot_of_isSubnormal hO hS, Subgroup.map_bot]
-
-theorem goldschmidtOddCore_top_eq_bot (hO : goldschmidtOddCore M = ⊥) :
-    goldschmidtOddCore (⊤ : Subgroup M) = ⊥ :=
-  goldschmidtOddCore_eq_bot_of_isSubnormal hO Subgroup.IsSubnormal.top
 
 @[expose] noncomputable def topQuot (hO : goldschmidtOddCore M = ⊥) :
     M ≃* (⊤ : Subgroup M) ⧸ goldschmidtOddCore (⊤ : Subgroup M) :=
@@ -164,7 +132,7 @@ theorem isGoldType_of_sstar {L B : Subgroup M} (hO : goldschmidtOddCore M = ⊥)
   let e : (⊤ : Subgroup (K ⧸ goldschmidtOddCore K)) ≃* L := Subgroup.topEquiv.trans eQ
   have hc : IsComponentOf (⊤ : Subgroup (K ⧸ goldschmidtOddCore K)) ⊤ :=
     ⟨le_rfl, IsSubnormal.refl _,
-      CFSG.ComponentClassification.Components.quasisimple_of_equiv e hL.2.2⟩
+      Open.IsQuasisimple.of_mulEquiv e hL.2.2⟩
   rcases hK4 ⊤ hc with h | h
   · exact Or.inl (SStarTransport.isGoldTypeI_of_mulEquiv e h)
   · exact Or.inr (SStarTransport.isGoldTypeII_of_mulEquiv e h)
@@ -192,7 +160,7 @@ theorem compFacts
   have hLtop : IsComponentOf L ⊤ := isComponentOf_top_of_normal (normalClosureIn_top_normal A) hL
   have hc : IsComponentOf (barOf ⊤ L) (barOf ⊤ (normalClosureIn ⊤ A)) := by
     rw [barOf_top_eq_map hO, barOf_top_eq_map hO]
-    exact isComponentOf_map_mulEquiv _ hL
+    exact G37.open_isComponentOf_map _ hL
   obtain ⟨h1, h2, h3⟩ := (G31 M ⊤ A hS).1 _ hc
   rw [preOf_top_barOf hO] at h1 h2 h3
   rw [preOf_top_centralizer_barOf hO] at h3
@@ -202,7 +170,7 @@ theorem compFacts
   refine ⟨hL.1, hLtop, h1, hcl, h3, isGoldType_of_sstar hO hLtop h1 hcl, ?_,
     CFSG.isPGroup_of_nilpotent_normal (Subgroup.center L) inferInstance inferInstance
       (by
-        rw [← goldschmidtOddCore_eq_pPrimeCore]
+        rw [← EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
         exact goldschmidtOddCore_eq_bot_of_isSubnormal hO hLsn)⟩
   by_contra hcen
   push Not at hcen
@@ -292,9 +260,9 @@ theorem exists_gen (hO : goldschmidtOddCore M = ⊥) {A : Subgroup M} (hS : IsSS
         refine ⟨?_, ?_, ?_⟩
         · rintro _ ⟨y, -, rfl⟩
           exact (phiTop_range A hOK).le ⟨y, rfl⟩
-        · have := CFSG.ComponentClassification.Components.chain_map φ hL'.2.1
+        · have := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map φ hL'.2.1
           rwa [← MonoidHom.range_eq_map, hφ, phiTop_range] at this
-        · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+        · exact Open.IsQuasisimple.of_mulEquiv
             (L'.equivMapOfInjective φ (phiTop_injective A hOK)).symm hL'.2.2
       exact Subgroup.map_le_iff_le_comap.mp (hLX _ hc)
     intro x hx

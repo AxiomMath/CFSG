@@ -17,7 +17,4 @@ open CFSG.GH74.KGroups Matrix
   if c = GF16.ofNat' 6 then GF4.ofNat' 2 else if c = GF16.ofNat' 7 then GF4.ofNat' 3
   else if c = GF16.ofNat' 1 then GF4.ofNat' 1 else GF4.ofNat' 0
 
-theorem u34Facts : U34Facts :=
-  Certificates.certificate8167
-
 end CFSG.RankThree.PartTwo.KFacts.KS21.U34

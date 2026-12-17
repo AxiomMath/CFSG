@@ -34,14 +34,6 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
@@ -50,13 +42,8 @@ public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.Sporadic.FischerOddCore.Basic
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.LyFixedSet
@@ -66,15 +53,17 @@ public import CFSG.Sporadic.SmallOddCore.CentSpec
 public import CFSG.Sporadic.ThSchreier.ThSchreierCase
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate16018
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate9124
+import CFSG.Mathlib.Data.Bool.Basic
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+import CFSG.Shared.Certificates.Kernel.Co1BMulSound_3
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -88,7 +77,7 @@ open CFSG.KC.Co1BBoundN CFSG.KC.Co1BBound CFSG.KC.Co1BSpin CFSG.KC.Co1B CFSG.KC.
   CFSG.HardMathSupport.Dickson.I271.TabCo1 CFSG.Sporadic.SmallF2.Native
   CFSG.Sporadic.Co1Schreier.Native CFSG.Sporadic.Co1Block CFSG.Sporadic.Co1.TwoBNative
 open CertificateChecks.KernelCo1B.Bound17591 (XB mem_eq typN_eq filter_length cntTab_blocks
-  foldl_filter sum_getL andB_eq')
+  foldl_filter sum_getL)
 open CFSG.KS.SporSch.M24 (gtBFS_of_bfsK bfsMemK_sound contains_bfsTree bfsTree gensArr
   unpackR_eq_unpack)
 
@@ -111,8 +100,8 @@ theorem conds_all_eqn (hl : TL.length = nb) (b : List Nat) (u x : Nat) : ∀ con
     change _ = andB (condKn nb XB TL x
       (typK XB (combKn nb TL c.1 (fKn nb TL b c.2) u) :: fKn nb TL b c.2 :: c.1))
       (condsKn nb XB TL (storeKn nb XB TL b u conds) x)
-    rw [andB_eq', typN_eq, typN_eq, combN_eqn hl, combN_eqn hl, fN_eqn hl,
-      CertificateChecks.KernelCo1B.beq_nat]
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, typN_eq, typN_eq, combN_eqn hl, combN_eqn hl, fN_eqn hl,
+      CFSG.KC.NatBuckets.beqN]
     rfl
 
 variable {base' cnts' : List Nat} {conds' : List (List Cond)} {CF : List (List (List Nat))}
@@ -187,7 +176,7 @@ theorem span_okn {span' : List (Nat × Nat)} {comb' : List Nat} (hl : TL.length 
     rw [hm, toArray_packL (by rw [List.length_map, hs]) (fun v hv => by
       obtain ⟨s, -, rfl⟩ := List.mem_map.1 hv
       exact slotKn_lt nb TL base' s), CFSG.KC.F2W.vecMulN_unpackR]
-    have := allN_true' hv l hl'
+    have := CFSG.KC.Co1F2.ctAllN_spec hv l hl'
     rw [Nat.eq_of_beq_eq_true this]
     rfl
 
@@ -275,9 +264,6 @@ theorem evalW2_eq (w : List Int) :
     rfl
   rw [evalW, h1, h2, word_sound]
 
-theorem mul_unpackW' (A B : Nat) : mul (unpackR 24 A) (unpackR 24 B) = unpackR 24 (mulWK A B) :=
-  CFSG.KC.F2W.mul_unpackW A B
-
 theorem wf_unpackR (X : Nat) : wf (unpackR 24 X) = true := by
   rw [unpackR_eq_unpack]
   unfold wf
@@ -311,10 +297,6 @@ theorem c_wf1 : wf (nd (kDag ext) 90) = true := by
   rw [x_eq]
   exact wf_unpackR _
 
-theorem c_wf2 : wf (one ()) = true := by
-  rw [CFSG.KC.Co1B.one_eq]
-  exact wf_unpackR _
-
 theorem c_root : (nd (kDag ext) 90 == rootRows3B ()) = true := by
   unfold rootRows3B
   rw [x_eq, CertificateChecks.KernelCo1ThreeK.rootRows_eq (by decide), ← unpackR_eq_unpack,
@@ -335,40 +317,40 @@ theorem c_powz : (pow (nd (kDag ext) 91) 3 == one ()) = true := by
 
 theorem c_xa : (mul (nd (kDag ext) 90) (nd (kDag ext) 88) ==
     mul (nd (kDag ext) 88) (nd (kDag ext) 90)) = true := by
-  rw [x_eq, a_eq, mul_unpackW', mul_unpackW', beq_unpack]
+  rw [x_eq, a_eq, mul_unpackWK, mul_unpackWK, beq_unpack]
   exact kCom'.1
 
 theorem c_xb : (mul (nd (kDag ext) 90) (nd (kDag ext) 89) ==
     mul (nd (kDag ext) 89) (nd (kDag ext) 90)) = true := by
-  rw [x_eq, b_eq, mul_unpackW', mul_unpackW', beq_unpack]
+  rw [x_eq, b_eq, mul_unpackWK, mul_unpackWK, beq_unpack]
   exact kCom'.2.1
 
 theorem c_za : (mul (nd (kDag ext) 91) (nd (kDag ext) 88) ==
     mul (nd (kDag ext) 88) (nd (kDag ext) 91)) = true := by
-  rw [z_eq, a_eq, mul_unpackW', mul_unpackW', beq_unpack]
+  rw [z_eq, a_eq, mul_unpackWK, mul_unpackWK, beq_unpack]
   exact kCom'.2.2.1
 
 theorem c_zb : (mul (nd (kDag ext) 91) (nd (kDag ext) 89) ==
     mul (nd (kDag ext) 89) (nd (kDag ext) 91)) = true := by
-  rw [z_eq, b_eq, mul_unpackW', mul_unpackW', beq_unpack]
+  rw [z_eq, b_eq, mul_unpackWK, mul_unpackWK, beq_unpack]
   exact kCom'.2.2.2.1
 
 theorem c_xz : (mul (nd (kDag ext) 90) (nd (kDag ext) 91) ==
     mul (nd (kDag ext) 91) (nd (kDag ext) 90)) = true := by
-  rw [x_eq, z_eq, mul_unpackW', mul_unpackW', beq_unpack]
+  rw [x_eq, z_eq, mul_unpackWK, mul_unpackWK, beq_unpack]
   exact kCom'.2.2.2.2.1
 
 theorem c_wfab : wf (mul (nd (kDag ext) 88) (nd (kDag ext) 89)) = true := by
-  rw [a_eq, b_eq, mul_unpackW']
+  rw [a_eq, b_eq, mul_unpackWK]
   exact wf_unpackR _
 
 theorem c_wfba : wf (mul (nd (kDag ext) 89) (nd (kDag ext) 88)) = true := by
-  rw [a_eq, b_eq, mul_unpackW']
+  rw [a_eq, b_eq, mul_unpackWK]
   exact wf_unpackR _
 
 theorem c_ab : (mul (nd (kDag ext) 88) (nd (kDag ext) 89) !=
     mul (nd (kDag ext) 89) (nd (kDag ext) 88)) = true := by
-  rw [a_eq, b_eq, mul_unpackW', mul_unpackW', bne, beq_unpack]
+  rw [a_eq, b_eq, mul_unpackWK, mul_unpackWK, bne, beq_unpack]
   exact not_of_notB kCom'.2.2.2.2.2
 
 theorem kZT' : CFSG.KS.SporSch.M24.bfsK (CFSG.KS.SporSch.M24.gtStepK ZM) ZT.P ZT.PAR ZT.LAB ZT.W
@@ -411,7 +393,7 @@ theorem c_rels : (relsW.all fun w => (gtBFS [nd (kDag ext) 90, nd (kDag ext) 91]
 theorem kI {w : List Int} (hw : w ∈ [wu1, wv1, wu2, wv2]) :
     andB (andB (canK (wK w)) (canK (wK (invW w)))) (Nat.beq (mulK (wK w) (wK (invW w))) oneK) =
       true := by
-  rw [andB_eq', andB_eq']
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and]
   exact List.all_eq_true.1 kInv w hw
 
 theorem inv_eval {w : List Int} (hw : w ∈ [wu1, wv1, wu2, wv2]) :
@@ -473,7 +455,7 @@ theorem kNF {i : Nat} (hi : i < 14) : memK XB (base.getD i 0) = true ∧
     (KP.CNs.getD i []).length = 9 ∧ (KP.CNs.getD i []).sum ≤ cnts.getD i 0 := by
   have h := kNs
   simp only [Bool.and_eq_true, Nat.beq_eq] at h
-  have h' := allN_true' h.2 i hi
+  have h' := CFSG.KC.Co1F2.ctAllN_spec h.2 i hi
   simp only [Bool.and_eq_true, Nat.beq_eq] at h'
   exact ⟨h'.1.1, h'.1.2, Nat.le_of_ble_eq_true h'.2⟩
 
@@ -519,13 +501,13 @@ theorem c_bound1 : boundOK (colsOf (powList (nd (kDag ext) 90) 3)) 3 base conds 
 theorem kT2' : K.T2.length = 12 ∧ ∀ i < 12, eqK (getL 0 K.T2 i) (trK 24 (getL 0 PT i)) = true := by
   have h := kT2
   simp only [Bool.and_eq_true, Nat.beq_eq] at h
-  exact ⟨h.1, allN_true' h.2⟩
+  exact ⟨h.1, CFSG.KC.Co1F2.ctAllN_spec h.2⟩
 
 theorem cs2 : colsOf (ptRows3B (nd (kDag ext) 88) (nd (kDag ext) 89) (nd (kDag ext) 90)
     (nd (kDag ext) 91)) = (K.T2.map (unpackR 24)).toArray := by
   have hpt : ptRows3B (unpackR 24 AK) (unpackR 24 BK) (unpackR 24 XK) (unpackR 24 ZK) =
       PT.map (unpackR 24) := by
-    simp only [ptRows3B, PT, List.map_cons, List.map_nil, mul_unpackW']
+    simp only [ptRows3B, PT, List.map_cons, List.map_nil, mul_unpackWK]
   have hPT : PT.length = 12 := rfl
   obtain ⟨hl, hall⟩ := kT2'
   rw [a_eq, b_eq, x_eq, z_eq, hpt, colsOf, List.map_toArray, List.map_map]
@@ -542,7 +524,7 @@ theorem kN2F {i : Nat} (hi : i < 3) : memK XB (base2.getD i 0) = true ∧
     (KP.CNs2.getD i []).length = 9 ∧ (KP.CNs2.getD i []).sum ≤ cnts2.getD i 0 := by
   have h := kNs2
   simp only [Bool.and_eq_true, Nat.beq_eq] at h
-  have h' := allN_true' h.2 i hi
+  have h' := CFSG.KC.Co1F2.ctAllN_spec h.2 i hi
   simp only [Bool.and_eq_true, Nat.beq_eq] at h'
   exact ⟨h'.1.1, h'.1.2, Nat.le_of_ble_eq_true h'.2⟩
 
@@ -568,7 +550,7 @@ open Certificates in
 open CFSG.HardMathSupport.Dickson.I271.TabCo1ThreeB in
 theorem c17330 : threeBCheck () = true := by
   unfold threeBCheck
-  simp only [hflag, c_wf1, c_wf2, c_root, c_ne, c_powx, c_powz, c_xa, c_xb, c_za, c_zb, c_xz,
+  simp only [hflag, c_wf1, CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.wf_one, c_root, c_ne, c_powx, c_powz, c_xa, c_xb, c_za, c_zb, c_xz,
     c_wfab, c_wfba, c_ab, c_gt, c_size, c_rels, c_inv (w := wu1) (by simp),
     c_inv (w := wv1) (by simp), c_inv (w := wu2) (by simp), c_inv (w := wv2) (by simp), c_cm1,
     c_cm2, c_bound1, c_bound2, c_prod1, c_prod2, Bool.and_self]

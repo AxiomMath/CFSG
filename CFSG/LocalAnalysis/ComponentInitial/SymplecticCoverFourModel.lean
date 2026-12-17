@@ -166,12 +166,6 @@ theorem sq_add_self_ne_zero_of_charTwo {t : K} (ht0 : t ≠ 0) (ht1 : t ≠ 1) :
   · exact ht0 h₁
   · exact ht1 (by linear_combination h₁ - CharP.cast_eq_zero K 2)
 
-theorem sq_ne_one_of_charTwo {t : K} (ht1 : t ≠ 1) : t ^ 2 ≠ 1 := by
-  intro h
-  have h' : (t + 1) ^ 2 = 0 := by linear_combination h + (t + 1) * (CharP.cast_eq_zero K 2)
-  have h'' : t + 1 = 0 := pow_eq_zero_iff (by norm_num) |>.mp h'
-  exact ht1 (by linear_combination h'' - CharP.cast_eq_zero K 2)
-
 theorem statedScalars_subgroupOf_eq_bot (n : ℕ) [NeZero n] :
     (StatedScalars (Fin n ⊕ Fin n) K).subgroupOf (StatedSp n K) = ⊥ :=
   CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot
@@ -190,3 +184,23 @@ theorem exists_mulEquiv_statedSp_of_lieModel {J : Type} [Group J] {f : ℕ}
   all_goals exact absurd h0 (by decide)
 
 end CFSG.LocalAnalysis.ComponentInitial.SymplecticCoverFour
+
+end
+
+namespace CFSG.QuasithinUnique.K1
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticFour
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticCoverFour
+variable {K : Type} [Field K]
+
+public theorem tauS_injective {b c d b' c' d' : K} (h : tauS b c d = tauS b' c' d') :
+    b = b' ∧ c = c' ∧ d = d' := by
+  have h1 := tau_injective (sym2_transpose b c d) (sym2_transpose b' c' d') h
+  have e00 := congrFun₂ h1 0 0
+  have e01 := congrFun₂ h1 0 1
+  have e11 := congrFun₂ h1 1 1
+  simp [sym2] at e00 e01 e11
+  exact ⟨e00, e01, e11⟩
+
+end CFSG.QuasithinUnique.K1

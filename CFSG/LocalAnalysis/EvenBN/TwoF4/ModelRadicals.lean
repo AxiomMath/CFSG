@@ -354,7 +354,7 @@ theorem le_rootV_twelve_of_invariant (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * 
     rw [weylR_conj_rootElt (by decide) (by decide)] at h
     exact rootV_le_of_rootElt_mem ha hK hH rfl one_ne_zero h
   by_contra hnot
-  obtain ⟨x, hxM, hx12⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨x, hxM, hx12⟩ := not_le_iff_exists_mem_notMem.1 hnot
   obtain ⟨u, rfl⟩ := exists_r1Elt_eq hK (hMR hxM)
   have hu : u .i8 ≠ 0 ∨ u .i9 ≠ 0 ∨ u .i10 ≠ 0 ∨ u .i11 ≠ 0 := by
     by_contra! h0

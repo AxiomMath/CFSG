@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census423Three.AlphaInner
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census423Three.GoodGroupGen
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,20 +23,13 @@ variable {X : Type} [Group X] [Finite X]
   ∃ (S : Type) (_ : Group S), GoodGroup S ∧ Nonempty (↥(qRes b) ≃* S)
 
 omit [Finite X] in
-theorem map_conj_centralizer (g b : X) :
-    (Subgroup.centralizer ({b} : Set X)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ({g * b * g⁻¹} : Set X) := by
-  rw [map_centralizer_singleton]
-  rfl
-
-omit [Finite X] in
 theorem ThreeA.conj {b : X} (h : ThreeA b) (g : X) : ThreeA (g * b * g⁻¹) := by
   refine ⟨?_, ?_⟩
   · let e : ↥(Subgroup.centralizer ({b} : Set X)) ≃*
         ↥(Subgroup.centralizer ({g * b * g⁻¹} : Set X)) :=
       (Subgroup.equivMapOfInjective _ (MulAut.conj g).toMonoidHom
         (MulAut.conj g).injective).trans
-        (MulEquiv.subgroupCongr (map_conj_centralizer g b))
+        (MulEquiv.subgroupCongr (map_centralizer_conj g b))
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e h.1
   · intro x hx hxc
     have hx' : g⁻¹ * x * g ∈ Subgroup.centralizer ({b} : Set X) := by
@@ -45,7 +39,7 @@ theorem ThreeA.conj {b : X} (h : ThreeA b) (g : X) : ThreeA (g * b * g⁻¹) := 
         _ = b * (g⁻¹ * x * g) := by group
     have h3 := h.2 _ hx' (fun c hc => by
       have hgc : g * c * g⁻¹ ∈ Subgroup.centralizer ({g * b * g⁻¹} : Set X) := by
-        rw [← map_conj_centralizer]
+        rw [← map_centralizer_conj]
         exact ⟨c, hc, rfl⟩
       have := hxc _ hgc
       calc g⁻¹ * x * g * c = g⁻¹ * (x * (g * c * g⁻¹)) * g := by group
@@ -63,7 +57,7 @@ noncomputable def qResEquiv (g d : X) : ↥(qRes d) ≃* ↥(qRes (g * d * g⁻�
   (Subgroup.equivMapOfInjective _ (MulAut.conj g).toMonoidHom (MulAut.conj g).injective).trans
     (MulEquiv.subgroupCongr (by
       unfold qRes
-      rw [map_inSubgroup_perfectResidual (MulAut.conj g), map_centralizer_singleton]
+      rw [map_inSubgroup_perfectResidual (MulAut.conj g), Wreathed.TwoCommutingComponentCover.centralizer_map_equiv]
       rfl))
 
 omit [Finite X] in
@@ -122,7 +116,7 @@ theorem h1_of_threeA {b : X} (h : ThreeA b) :
   rw [hQ] at hy
   have hxΘ : x ∈ inSubgroup (aschbacherSolvableCore 3) C := hx.1
   set Θ := inSubgroup (aschbacherSolvableCore 3) C with hΘ
-  have hΘC : Θ ≤ C := inSubgroup_theta_le C
+  have hΘC : Θ ≤ C := Sec6.theta_le C
   set N : Subgroup ↥C := Θ.subgroupOf C with hN
   have hNn : N.Normal := by
     refine ⟨fun m hm g => ?_⟩

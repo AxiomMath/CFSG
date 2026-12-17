@@ -5,6 +5,9 @@ import CFSG.RankThree.PartTwo.Sec15.Item15Res7ProofEnd
 import CFSG.RankThree.PartTwo.Sec15.Item1523Proof
 import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CentralizerZpowers
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -26,8 +29,8 @@ theorem le_normalizer_commutator (h : Conf1515HJ A c L Y) :
   have hD := h.sec13Data
   refine h.eq_Y.le.trans (sup_le ?_ ?_)
   · intro m hm
-    exact mem_normalizer_commutator (h.le_normalizer_pCoreOf hm.1)
-      (CFSG.GorensteinWalter.centralizer_singleton_le_normalizer_zpowers c
+    exact q15_mem_normalizer_commutator (h.le_normalizer_pCoreOf hm.1)
+      (ggSix_centralizer_le_normalizer_zpowers c
         (hD.le_centralizer hm.2))
   · exact Subgroup.normalizer_commutator_ge_left _ _
 
@@ -121,7 +124,7 @@ theorem le_centralizer_commutator
       exact Nat.Coprime.pow_right n (by norm_num)
     have hOY : O ≤ Y := CFSG.LieType.BorelTits.pCoreOf_le 2 Y
     have hON : O ≤ Subgroup.normalizer ((Y ⊓ CV : Subgroup G) : Set G) := by
-      refine Late.le_normalizer_inf (hOY.trans Subgroup.le_normalizer) ?_
+      refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hOY.trans Subgroup.le_normalizer) ?_
       intro o ho
       rw [Subgroup.mem_normalizer_iff]
       intro x
@@ -143,7 +146,7 @@ theorem commutator_mem (h : Conf1515HJ A c L Y) {y : G} (hy : y ∈ Y) :
   set O := CFSG.Open.pCoreOf 2 Y with hO
   have hYLO : Y ⊓ L ≤ Subgroup.normalizer (O : Set G) :=
     inf_le_left.trans h.le_normalizer_pCoreOf
-  obtain ⟨m, hm, o, ho, rfl⟩ := exists_mul_of_mem_sup hYLO (h.eq_Y.le hy)
+  obtain ⟨m, hm, o, ho, rfl⟩ := mem_sup_decomp hYLO (h.eq_Y.le hy)
   have hcm : c * m = m * c :=
     (Subgroup.mem_centralizer_singleton_iff.mp (hD.le_centralizer hm.2)).symm
   rw [conj_mul_eq hcm]

@@ -50,7 +50,7 @@ theorem xB_eq {j : ℕ} (hj : 0 < j) (hj' : j < 23) :
     xB j = xB (nodeParent j) *
       (psi (evalWord (yGen 4 3 2) (nodeWord j)) * tB *
         (psi (evalWord (yGen 4 3 2) (nodeWord j)))⁻¹) := by
-  rw [xB, nodeProd_eq _ _ hj hj', ← map_evalWord psi (yGen 4 3 2)]
+  rw [xB, nodeProd_eq _ _ hj hj', ← KC.B433Alt.omS_map_evalWord psi (yGen 4 3 2)]
 
 theorem nodeArr_getElem? {j : ℕ} (hj : j < 23) :
     nodeArr[j]? = some (nodeParent j, (nodeWord j).toArray) := by

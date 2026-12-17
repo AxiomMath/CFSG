@@ -231,8 +231,8 @@ theorem rank_img : CFSG.Open.pRank p (img H D L) ≤ 1 := by
 
 omit hDn in
 theorem B_isElemAbelian_subgroupOf : IsElemAbelian p (B.subgroupOf H) := by
-  obtain ⟨hc, hp⟩ := SU1.isElemAbelian_iff.mp d.B_elem
-  refine SU1.isElemAbelian_iff.mpr ⟨fun a ha b hb => Subtype.ext (hc _ ha _ hb), fun a ha => ?_⟩
+  obtain ⟨hc, hp⟩ := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp d.B_elem
+  refine EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mpr ⟨fun a ha b hb => Subtype.ext (hc _ ha _ hb), fun a ha => ?_⟩
   exact Subtype.ext (by simpa using hp _ ha)
 
 theorem img_B_isElemAbelian : IsElemAbelian p (img H D B) :=
@@ -251,7 +251,7 @@ theorem img_S_two : IsPGroup 2 (img H D S) :=
   (d.S_two.comap_subtype).map (qmk H D)
 
 theorem img_S_ne : img H D S ≠ ⊥ := by
-  obtain ⟨s, hsS, hsD⟩ := _root_.IsConcreteLE.exists_of_lt d.D_lt_S
+  obtain ⟨s, hsS, hsD⟩ := _root_.exists_mem_notMem_of_lt d.D_lt_S
   intro h
   have hmem : qmk H D ⟨s, d.S_le_H hsS⟩ ∈ img H D S := mem_img.mpr ⟨⟨s, _⟩, hsS, rfl⟩
   rw [h, Subgroup.mem_bot] at hmem

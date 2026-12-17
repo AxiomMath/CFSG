@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTwA5ThreeFrame
 public import CFSG.LocalAnalysis.StandardType.GGTWTwA5Defs
 public import CFSG.LocalAnalysis.StandardType.GGTWHLTorRow
 public import CFSG.LocalAnalysis.StandardType.GGHL58NbrSmall
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -12,11 +13,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem l05nTA_odd {f : ℕ} (hf : 1 ≤ f) : Odd (2 ^ f + 1) := by
-  obtain ⟨g, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : f ≠ 0)
-  rw [pow_succ]
-  exact ⟨2 ^ g, by omega⟩
 
 private theorem l05nTA_L
     (hRig : GGLabelRigidInput) (hLB : GGLBalanceInput)
@@ -49,7 +45,7 @@ private theorem l05nTA_L
       (largeEvenMarking_mono (fun lab' _ _ _ _ _ hP =>
         ⟨by simp [GGOutdiagTwistedLabel, hP.1.2.1], hP.2.1, hBBs.trans hP.2.2.1,
           fun b hb => hP.2.2.2 b (hBBs hb)⟩) hM)
-  exact ggTWHL_of_torData hWn hcfg hM hnc hN (l05nTA_odd hf) hpq hTor
+  exact ggTWHL_of_torData hWn hcfg hM hnc hN (odd_two_pow_add_one_of_pos hf) hpq hTor
 
 private theorem l05nTA_K
     (hRig : GGLabelRigidInput) (hLB : GGLBalanceInput)
@@ -77,7 +73,7 @@ private theorem l05nTA_K
   have hW' : GGTBWNormInputNbr S :=
     ggTBWNormInputNbr_of_labels fun p lab hpp hlab hSlab => hW p hpp hSlab.1 lab hlab hSlab.2.2
       (by rw [hSlab.2.1]; decide)
-  exact ggHL58Nbr_of_torData hW' hH hCent hM hN (l05nTA_odd hf) hpq hTor
+  exact ggHL58Nbr_of_torData hW' hH hCent hM hN (odd_two_pow_add_one_of_pos hf) hpq hTor
 
 theorem ggTWTwA5Open_of_frame
     (hRig : GGLabelRigidInput) (hLB : GGLBalanceInput)

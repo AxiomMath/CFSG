@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.GroupLemmas
 public import CFSG.GroupTheory.ConjugatePairSubnormality
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -24,12 +25,6 @@ theorem map_subtype_centralizer (Ut : Subgroup ↥Y) :
   · rintro ⟨hx, hxY⟩
     refine ⟨⟨x, hxY⟩, mem_centralizer_iff.2 fun u hu => ?_, rfl⟩
     exact Subtype.ext (mem_centralizer_iff.1 hx (u : H) ⟨u, hu, rfl⟩)
-
-theorem map_subtype_conj (Lt : Subgroup ↥Y) (s : ↥Y) :
-    (Lt.map (MulAut.conj s).toMonoidHom).map Y.subtype =
-      (Lt.map Y.subtype).map (MulAut.conj (s : H)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
 
 theorem isQuasisimple_map_subtype {Lt : Subgroup ↥Y} (h : CFSG.IsQuasisimple ↥Lt) :
     CFSG.IsQuasisimple ↥(Lt.map Y.subtype) :=
@@ -68,7 +63,7 @@ theorem isCompIn_map_subtype {M T : Subgroup H} {Lt Ut : Subgroup ↥Y} (hMY : M
   have h3 : (L.subgroupOf (M ⊓ CH)).IsSubnormal :=
     CFSG.GroupTheory.isSubnormal_subgroupOf_of_le hMCD h1
   have h4 : (L.subgroupOf CH).IsSubnormal :=
-    CFSG.GroupTheory.isSubnormal_subgroupOf_trans (le_inf hLM hLC) inf_le_right h3 h2
+    fj_isSubnormal_subgroupOf_trans (le_inf hLM hLC) inf_le_right h3 h2
   exact isCompIn_of_subnormal hLC (isQuasisimple_map_subtype Y h.isQuasisimple) h4
 
 theorem isCompIn_comap_subtype {Z : Subgroup H} {Ut : Subgroup ↥Y} (hZ : Z ≤ Y)

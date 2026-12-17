@@ -63,7 +63,7 @@ theorem centralizer_ztD (hs : LocalSetting G L z) (hBL : B ≤ L) (hb : OctadBas
     rcases hdl with hl | hl
     · have hlN : l ∈ normalizer (D : Set G) := hl ▸ mul_mem (inv_mem hdN) hnN
       have hlH := LayerD.mem_egNL_of hs hBL hb hD hlL hlN
-      refine mem_sup_left ⟨⟨l, hlH⟩, ?_⟩
+      refine Subgroup.mem_sup_left ⟨⟨l, hlH⟩, ?_⟩
       rw [psiD_apply]
       refine QuotientGroup.eq.2 (mem_subgroupOf.2 ?_)
       show l⁻¹ * n ∈ D
@@ -85,7 +85,7 @@ theorem centralizer_ztD (hs : LocalSetting G L z) (hBL : B ≤ L) (hb : OctadBas
         rw [← hl, show n⁻¹ * (d⁻¹ * n) = n⁻¹ * d⁻¹ * n by group]
         exact hnd
       rw [e]
-      exact mul_mem (mem_sup_left ⟨⟨l, hlH⟩, rfl⟩) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left ⟨⟨l, hlH⟩, rfl⟩) (Subgroup.mem_sup_right (mem_zpowers _))
   · rintro _ ⟨y, rfl⟩
     exact mem_centralizer_singleton_iff.2 (psiD_comm hs hBL hD y)
   · rw [zpowers_le]

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneX10Descent
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneX10E7Split
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneX10E6Graph
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public noncomputable section
 
@@ -23,7 +24,7 @@ theorem excCompModel_of_E6_involution
     {α : MulAut J} (hα : orderOf α = 2) {Kc : Subgroup (fixedSubgroup α)} (hKc : IsComponent Kc) :
     ExcCompModel p Kc := by
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := LieType.Chevalley.nonempty_mulEquiv_adjointGroup .E6
-    ((GH74.chevalleyExceptionalModel_of_lieModel (t := .E6) (by decide) hm).2 :
+    ((HarrisLit.T1.F3FG.lieModel_exceptional (τ := .E6) (by decide) hm).2 :
       UntwistedChevalleyModel J .E6 (p ^ f))
   have hβ : orderOf (MulAut.congr e α) = 2 :=
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α).trans hα
@@ -202,7 +203,7 @@ theorem CompPred.innerP_E7_of_twisted
     LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp hf hK
   have : CharP (AlgebraicClosure K) p :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective p
-  have hk := isAlgebraic_zmod_of_isAlgClosure p K (AlgebraicClosure K)
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K (AlgebraicClosure K)
   have hα2 : α ^ 2 = 1 := by
     rw [← hα]
     exact pow_orderOf_eq_one α
@@ -304,7 +305,7 @@ theorem CompPred.familyP_of_explicit (P : CompPred)
     FamilyP P t := by
   intro J _ n p f hp hp2 hadm hm α hα Kc hKc
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup τ
-    (hmodel J p f (GH74.chevalleyExceptionalModel_of_lieModel ht hm))
+    (hmodel J p f (HarrisLit.T1.F3FG.lieModel_exceptional ht hm))
   have hβ : orderOf (MulAut.congr e α) = 2 :=
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α).trans hα
   exact hexp F p f hp hp2 hadm.2.1 hF _ hβ _ (fixedSubgroupCongrEquiv e α) Kc hKc

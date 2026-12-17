@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergOmegaPlus
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldOmegaModelMinus
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldOmegaModel
 public import CFSG.RankThree.PartOne.LIT.RankMatrix
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -81,13 +83,13 @@ theorem card_le_of_isometry (Q : QuadraticForm K (ι → K))
     have hcomp : LinearMap.BilinForm.comp B (Matrix.toLin' (g : Matrix ι ι K))
         (Matrix.toLin' (g : Matrix ι ι K)) = B := by
       refine LinearMap.ext₂ fun v w => ?_
-      rw [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply, Matrix.toLin'_apply, hB,
+      rw [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hB,
         QuadraticMap.polarBilin_apply_apply, QuadraticMap.polarBilin_apply_apply,
         QuadraticMap.polar, QuadraticMap.polar, ← Matrix.mulVec_add, hiso g hg, hiso g hg,
         hiso g hg]
     have h := LinearMap.BilinForm.toMatrix'_comp B (Matrix.toLin' (g : Matrix ι ι K))
       (Matrix.toLin' (g : Matrix ι ι K))
-    rw [hcomp, LinearMap.toMatrix'_toLin'] at h
+    rw [hcomp, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin] at h
     exact h.symm
 
 theorem card_le_of_proj (Q : QuadraticForm K (ι → K)) {Q₀ : (ι → K) → K} (hQ₀ : ⇑Q = Q₀)
@@ -117,27 +119,13 @@ section Vacuous
 
 variable {p r : ℕ} {R : Type} [Group R]
 
-theorem conj_injective (hZ : Subgroup.center R = ⊥) :
-    Function.Injective (MulAut.conj : R →* MulAut R) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hgZ : g ∈ Subgroup.center R := by
-    rw [Subgroup.mem_center_iff]
-    intro h
-    have h1 := congrArg (fun φ : MulAut R => φ h) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc h * g = g * h * g⁻¹ * g := by rw [h1]
-      _ = g * h := by group
-  rw [hZ, Subgroup.mem_bot] at hgZ
-  exact hgZ
-
 theorem ggBstarBoundInnR_of_inner (hp : p.Prime) (hZ : Subgroup.center R = ⊥)
     (hinn : ∀ φ : MulAut R, φ ^ p = 1 → φ ∈ (MulAut.conj : R →* MulAut R).range)
     (hcard : ∀ E : Subgroup R, IsElemAbelian p E → Nat.card E ≤ p ^ (r + 1))
     (I : Set (MulAut R)) : GGBstarBoundInnR p r R I := by
   intro Eb Eh _ _ hr _ _ _ hEh hcardh
   exfalso
-  have hinj := conj_injective hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hsub : Eh ≤ (MulAut.conj : R →* MulAut R).range := fun φ hφ => hinn φ (hEh.2 φ hφ)
   set E := Eh.comap (MulAut.conj : R →* MulAut R) with hE
   have hcE : Nat.card E = Nat.card Eh := by
@@ -175,19 +163,6 @@ theorem mem_range_conj_minus {b c : K} (hm : 3 ≤ m) (hirr : ∀ s : K, s ^ 2 +
   refine ⟨ι, hι, _, ?_, rfl⟩
   rw [← pow_mul, pow_mul', AutOm.frobAut_pow_two_mul hn4 hirr hK, one_pow]
 
-omit [CharP K 2] in
-theorem eq_zero_or_eq_one_of_card_two (hK : Nat.card K = 2) (x : K) : x = 0 ∨ x = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  have h2 : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card, hK]
-  have hx : x ^ 2 = x := by
-    have := FiniteField.pow_card x
-    rwa [h2] at this
-  have h0 : x * (x - 1) = 0 := by
-    rw [mul_sub, mul_one, ← sq, hx, sub_self]
-  rcases mul_eq_zero.mp h0 with h | h
-  · exact Or.inl h
-  · exact Or.inr (sub_eq_zero.mp h)
-
 theorem mem_range_conj_plus_two (hm : 5 ≤ m) (hK : Nat.card K = 2)
     {φ : MulAut (RPlus K m)} (hφ : φ ^ 3 = 1) :
     φ ∈ (MulAut.conj : RPlus K m →* MulAut (RPlus K m)).range := by
@@ -197,7 +172,7 @@ theorem mem_range_conj_plus_two (hm : 5 ≤ m) (hK : Nat.card K = 2)
   obtain ⟨ι, hι, c, hc, rfl⟩ := AutOm.exists_inner_mul_plusCompl hm α
   refine ⟨ι, hι, c, ?_, rfl⟩
   have hσ : ∀ σ : K ≃+* K, σ = 1 := fun σ => RingEquiv.ext fun x => by
-    rcases eq_zero_or_eq_one_of_card_two hK x with rfl | rfl
+    rcases eq_zero_or_one_of_card_two hK x with rfl | rfl
     · rw [map_zero]
       rfl
     · rw [map_one]

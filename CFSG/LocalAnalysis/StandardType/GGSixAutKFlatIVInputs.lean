@@ -15,13 +15,13 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 public import CFSG.RankThree.PartOne.SPOR.OuterSimple
 public import CFSG.Sporadic.Bridge.Catalogue
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import Certificates.Certificate9124
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
 
 public section
 
@@ -79,7 +79,7 @@ theorem ggAutKCanonIVCompInput_of_sOne (hS1 : GGStructSOne) : GGAutKCanonIVCompI
   have hnorm : D.map (MulAut.conj m⁻¹).toMonoidHom ≤ Subgroup.normalizer (K : Set G) :=
     ggLemmaThreeThirteenInput_holds G p hp hp2 (Subgroup.centralizer {b})
       (ggM p B x L D J ⊓ Subgroup.centralizer {b}) _
-      (ggStepTwo_kGroup_of_ne_top hctx.1.2.2.1 (ggStepTwo_centralizer_ne_top hctx.1.2.1 hb1))
+      (ggStepTwo_kGroup_of_ne_top hctx.1.2.2.1 (centralizer_ne_top hctx.1.2.1 hb1))
       hE0el hE0card (hfusE.inf_in hEC) K hK (fun h => hKM (h.trans inf_le_left))
   have hraw : GGRawInnSubgroupInput := ggRawInnSubgroupInput_of_rawInnField ggRawInnFieldInput_holds
   exact ggItem2_main hS1 hp hp2 hsimple hBsEl hDel (hDB.trans hBBs) hBsN

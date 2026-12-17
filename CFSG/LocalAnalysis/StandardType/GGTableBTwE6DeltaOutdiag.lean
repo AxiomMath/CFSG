@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBOutdiagTwE6
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6Aut
 public import CFSG.LocalAnalysis.StandardType.GGInnLocalDefs
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagMarkingE6Tw
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,15 +14,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
 namespace TableB.TwE6
-
-theorem cube_mem_torus₀ {K : Type} [Field K] [Finite K] {σ : K →+* K} {q : ℕ} (hq : 2 ≤ q)
-    (hK : Nat.card K = q ^ 2) (hσ : ∀ c, σ c = c ^ q) {b : Fin 6 → Kˣ} (hb : b ∈ compat σ) :
-    b ^ 3 ∈ torus₀ σ := by
-  obtain ⟨x, hx⟩ := exists_mul_edge_inv_mem hq hK hσ hb
-  have e : b ^ 3 = (b * (edge σ x)⁻¹) ^ 3 * edge σ (x ^ 3) := by
-    rw [map_pow, mul_pow, inv_pow, inv_mul_cancel_right]
-  rw [e]
-  exact (torus₀ σ).mul_mem ((torus₀ σ).pow_mem hx 3) (edge_pow_three_mem (sigma_sigma hK hσ) x)
 
 section RootSet
 
@@ -125,23 +117,6 @@ theorem odd_relIndex_of_pow_three_mem {G : Type*} [Group G] [Finite G] {N : Subg
   unfold Subgroup.relIndex
   rw [Subgroup.index_eq_card, hk]
   exact Odd.pow (by decide)
-
-theorem center_quot_center_eq_bot {H : Type*} [Group H] (hZ : Subgroup.center H = ⊥) :
-    Subgroup.center (H ⧸ Subgroup.center H) = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  induction x using QuotientGroup.induction_on with
-  | H h =>
-    have hh : h ∈ Subgroup.center H := by
-      rw [Subgroup.mem_center_iff]
-      intro g
-      have h1 := Subgroup.mem_center_iff.mp hx (g : H ⧸ Subgroup.center H)
-      rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq, hZ,
-        Subgroup.mem_bot] at h1
-      exact inv_mul_eq_one.mp h1
-    rw [hZ, Subgroup.mem_bot] at hh
-    rw [hh, QuotientGroup.mk_one]
-    exact Subgroup.one_mem _
 
 variable {n : ℕ} {K : Type} [Field K] [Finite K]
 
@@ -258,3 +233,13 @@ theorem ggOutdiagOdd_twE6 (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) (p : �
 end TwE6Delta
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.TwE6R4
+
+public theorem rs_conj_mem {n : ℕ} {K : Type} [Field K] (r : TwE6Delta.RecipeR K n) :
+    MulAut.conj r ∈ TwE6Delta.RecipeI K n :=
+  Subgroup.subset_closure (Set.mem_union_left _ ⟨r, rfl⟩)
+
+end CFSG.StandardType.TwE6R4

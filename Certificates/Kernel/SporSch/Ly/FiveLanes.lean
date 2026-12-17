@@ -18,7 +18,7 @@ local notation "U" X:max => unpackL 111 12 1332 X
 
 theorem powE {X : Nat} (hX : vld X = true) (e : Nat) :
     powM 5 111 (U X) e = U (pw X e) ∧ vld (pw X e) = true :=
-  powM_eq consts (hv hX) e
+  CFSG.KS.SporSch.LyM.powM_eqL consts (hv hX) e
 
 theorem forceL_eq (y : Nat) (k : Nat → List Nat) : forceL y k = k y := by
   cases y <;> rfl
@@ -103,7 +103,7 @@ theorem run12 : (runL mul pw lyFiveProg R0).getD 1 0 = D.AA ∧
   unfold runOK at h
   generalize runL mul pw lyFiveProg R0 = r at h ⊢
   beta_reduce at h
-  obtain ⟨h1, h2⟩ := andOf h
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
   exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2⟩
 
 theorem run1 : (runL mul pw lyFiveProg R0).getD 1 0 = D.AA := run12.1

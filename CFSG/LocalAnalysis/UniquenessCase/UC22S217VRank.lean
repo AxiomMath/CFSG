@@ -15,6 +15,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section21.ProofsNineteenJankoOn
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.JankoOne
 import CFSG.Timmesfeld.Bridge.RootStructR2Incidence
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -53,7 +54,7 @@ theorem uc22s217v_ncard_le_three (D : Data G) (hSg : UC6S846.SigmaStd D) {L : Su
   · have hKC := uc22p2214_calC_of_mem_conjSetOf hL (hfin.mem_toFinset.1 hK)
     have hJK := uc22s217v_isJ1_of_mem hJ1 (hfin.mem_toFinset.1 hK)
     have := (kJ1_holds _ hJK).2.1
-    rw [uc22p21k_center_eq_bot hKC.2.2, Subgroup.card_bot]
+    rw [GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hKC.2.2, Subgroup.card_bot]
     exact hr.not_dvd_one
   · have hJK := uc22s217v_isJ1_of_mem hJ1 (hfin.mem_toFinset.1 hK)
     exact (show r ∣ Nat.card (Bar2 K) by rw [(kJ1_holds _ hJK).1]; exact hrJ).trans
@@ -78,7 +79,7 @@ theorem uc22s217v_exists_three_mem_normalizer {K T : Subgroup G} (hT : IsPGroup 
   obtain ⟨y, rfl⟩ := hπ ybar
   have hker : π.ker ≤ Q := by
     rw [show π.ker = CFSG.pCore 2 ↥K from QuotientGroup.ker_mk' _]
-    exact CFSG.fitting_pCore_le_sylow Q
+    exact BenderSuzuki.External.hkt_pCore_le_sylow Q
   have hyQ : y ∈ normalizer ((Q : Subgroup ↥K) : Set ↥K) := by
     have h1 := Subgroup.le_normalizer_comap
       (H := ((Q.mapSurjective (f := π) hπ : Sylow 2 (Bar2 K)) : Subgroup (Bar2 K))) π hybarN

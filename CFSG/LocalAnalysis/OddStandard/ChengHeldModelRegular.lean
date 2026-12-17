@@ -76,7 +76,7 @@ theorem permOf_rep {α : ℕ} (hα : α ≤ 2) (hr : regRelOK α = true) {j : �
     have hα3 : α < 3 := by omega
     obtain ⟨hs, h0⟩ := regGens_ok α hα3 j hj
     have hsz := regGens_size α hα3
-    simp only [invsOK, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true, Array.size_map] at hinv
+    simp only [invsOK, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff, Array.size_map] at hinv
     obtain ⟨-, hall⟩ := hinv
     obtain ⟨h1, h2⟩ := hall j (by omega)
     have hgi : ((regGens α).map (invTab (regN α)))[j]! = invTab (regN α) ((regGens α)[j]!) := by
@@ -183,15 +183,6 @@ theorem pres_card (hP : chPresOK = true) {α : ℕ} (hα : α ≤ 2) :
 
 theorem Rep.ofMulEquiv_pt {M : RegModel} {K H : Type} [Group K] [Group H] (R : Rep M K)
     (e : H ≃* K) (h : H) : (R.ofMulEquiv e).pt h = R.pt (e h) := rfl
-
-theorem range_pgHom' {m : ℕ} {ws : List (List (Fin m × Bool))} {G : Type*} [Group G]
-    (x : Fin m → G) (hx : ∀ w ∈ ws, wprod x w = 1) :
-    (pgHom x hx).range = Subgroup.closure (Set.range x) := by
-  rw [MonoidHom.range_eq_map, ← PresentedGroup.closure_range_of, MonoidHom.map_closure,
-    ← Set.range_comp]
-  congr 1
-  ext i
-  simp [pgHom_of]
 
 abbrev modelS (α : ℕ) : Type := ↥(permGroup (regN α) (permOf α) (regGens α).size)
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Fischer.Classification.PartII.O2G.Parity
 public import CFSG.Fischer.Classification.PartII.O2G.Line
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -55,7 +56,7 @@ theorem even_ncard_insert_of_far (hP : Pair G D) (hZ : Subgroup.center G = ⊥)
       _ = c * (c * z * c) * c := by rw [hstep, Pair.mul_mul_eq hP hzD hc (hcT z hz)]
       _ = z := Pair.mul_mul_mul_mul hP hc z
   have hkz : c * c' * z * (c * c')⁻¹ = y := by
-    rw [← hky, hkinv, conj_conj_of_mul_self hk]
+    rw [← hky, hkinv, tconj_tconj hk]
   have hΛy := insert_twinClass_eq hP hZ hS hd hy hz hyz
   have hΛz := insert_twinClass_eq hP hZ hS hd hz hy hyz.symm
   refine even_ncard_of_involution (Set.toFinite _) (fun x => c * c' * x * (c * c')⁻¹)
@@ -64,7 +65,7 @@ theorem even_ncard_insert_of_far (hP : Pair G D) (hZ : Subgroup.center G = ⊥)
     have h := conj_mem_insert_twinClass hP (c * c') hx
     rwa [hky, hkz, ← hΛz] at h
   · simp only [hkinv]
-    exact conj_conj_of_mul_self hk x
+    exact tconj_tconj hk x
   · show c * c' * x * (c * c')⁻¹ ≠ x
     by_cases hxy : x = y
     · rw [hxy, hky]

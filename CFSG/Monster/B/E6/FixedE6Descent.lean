@@ -113,7 +113,7 @@ theorem tensorEquiv_one_tmul
       (TensorProduct.mk (ZMod 2) K fixedL 1) = fixedL.subtype := by
     refine basisL.ext fun l => ?_
     simp only [LinearMap.coe_comp, Function.comp_apply, TensorProduct.mk_apply,
-      LinearMap.coe_restrictScalars, LinearEquiv.coe_coe, Submodule.subtype_apply]
+      LinearMap.coe_restrictScalars, LinearEquiv.coe_toLinearMap, Submodule.subtype_apply]
     rw [basisL_apply, ← basisK_apply, ← Algebra.TensorProduct.basis_apply, tensorEquiv,
       Module.Basis.equiv_apply, Equiv.refl_apply]
   exact congrArg (fun φ => φ u) key

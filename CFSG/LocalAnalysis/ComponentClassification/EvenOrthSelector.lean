@@ -17,10 +17,6 @@ open CFSG.ComponentClassification.UnbalancedCatalog
 open CFSG.ComponentClassification.RestrictedStd
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 
-theorem statedModel_of_lieModel {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
-    (ht : t ∈ classicalTags) (h : LieModel X t n p f) : StatedClassicalModel X t n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h ht
-
 theorem exists_coordinate_witness {W : Type} [Group W] {t : StatedLieTag}
     (ht : t = .POmegaPlus ∨ t = .POmegaMinus) {n f : ℕ} (h : StatedClassicalModel W t n 2 f) :
     ∃ (K : Type) (_ : Field K) (_ : Finite K) (Q : QuadraticForm K (Fin (2 * n) → K)),
@@ -69,7 +65,7 @@ theorem false_of_coordinate {A : Type} [Group A] [Finite A] {W : Subgroup A} [W.
     rw [MulAut.conj_apply, MulAut.one_apply, (mem_center_iff.mp hx y).symm, mul_inv_cancel_right]
   obtain ⟨ρ, hinj, hρW, -, -⟩ := OutcomeLocal.socle_extension hCW θ hZ
   obtain ⟨-, hCWimg, -⟩ := OutcomeLocal.socle_images hinj θ hρW a
-  have hL₁ := SymmetricLocal.isComponentOf_map_of_injective ρ hinj hLCW
+  have hL₁ := StandardType.E6ThreeModel.isComponentOf_map_of_injective ρ hinj hLCW
   rw [hCWimg] at hL₁
   have hαα : ρ a * ρ a = 1 := by
     have h2 := pow_orderOf_eq_one a
@@ -92,21 +88,21 @@ theorem false_of_coordinate {A : Type} [Group A] [Finite A] {W : Subgroup A} [W.
   obtain ⟨hP2, hA7, hP34⟩ := not_small_of_sp_embedding hk (by omega : 3 ≤ n - 1)
     (ι := eZ.symm.toMonoidHom.comp ι) (eZ.symm.injective.comp hι)
   rcases hs with ⟨p, f', -, hp2, -, -, hm, -⟩ | ⟨⟨e7⟩, -⟩ | h34
-  · exact hP2 p f' hp2 (statedModel_of_lieModel (by decide) hm)
+  · exact hP2 p f' hp2 (HarrisLit.T1.F3FG.lieModel_classical (by decide) hm)
   · exact hA7.false e7
-  · exact hP34 (statedModel_of_lieModel (by decide) h34)
+  · exact hP34 (HarrisLit.T1.F3FG.lieModel_classical (by decide) h34)
 
 theorem almostSimpleRestricted_evenOrthogonal : AlmostSimpleRestricted EvenOrthogonal := by
   intro A _ _ W _ _ _ hCW _ hEO a ha L hLW _ hL _ hs
   exfalso
   have hLCW : CFSG.Assembly.IsComponentOf L (W ⊓ centralizer {a}) :=
-    LocalAnalysis.ComponentInitial.isComponentOf_of_le hL (le_inf hLW hL.1) inf_le_right
+    Assembly.IsComponentOf.of_le_of_le hL (le_inf hLW hL.1) inf_le_right
   obtain ⟨n, f, hn, hf, hm⟩ := hEO
   obtain ⟨t, ht, hmod⟩ : ∃ t : StatedLieTag, (t = .POmegaPlus ∨ t = .POmegaMinus) ∧
       StatedClassicalModel W t n 2 f := by
     rcases hm with hm | hm
-    · exact ⟨_, Or.inl rfl, statedModel_of_lieModel (by decide) hm⟩
-    · exact ⟨_, Or.inr rfl, statedModel_of_lieModel (by decide) hm⟩
+    · exact ⟨_, Or.inl rfl, HarrisLit.T1.F3FG.lieModel_classical (by decide) hm⟩
+    · exact ⟨_, Or.inr rfl, HarrisLit.T1.F3FG.lieModel_classical (by decide) hm⟩
   obtain ⟨K, _, _, Q, hK, hQ, hT, hE, hconj, ⟨θ⟩⟩ := exists_coordinate_witness ht hmod
   exact false_of_coordinate hCW ha hLCW hs hf hK hn hQ hT hE hconj θ
 

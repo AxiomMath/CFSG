@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Background.FixVZPowersMem
 public import CFSG.LocalAnalysis.ComponentClassification.PerfectAutomorphisms
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Quasithin.Background.Module_2
 
 public section
 
@@ -12,69 +16,7 @@ namespace CFSG.QuasithinUnique.Setup.X5
 
 section Odd
 
-theorem exists_ne_one_fixed_of_pgroup {A : Type*} [Group A] [Finite A] {p : ℕ} [hp : Fact p.Prime]
-    (hA : IsPGroup p A) (hA1 : 1 < Nat.card A) {Y : Subgroup (MulAut A)} (hY : IsPGroup p Y) :
-    ∃ a : A, a ≠ 1 ∧ ∀ y ∈ Y, (y : MulAut A) a = a := by
-  classical
-  have hmod := hY.card_modEq_card_fixedPoints A
-  obtain ⟨n, hn⟩ := hA.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at hn
-    omega
-  have hpA : Nat.card A ≡ 0 [MOD p] := by
-    rw [hn, Nat.modEq_zero_iff_dvd]
-    exact dvd_pow_self p hn0
-  have hfix : Nat.card (MulAction.fixedPoints Y A) ≡ 0 [MOD p] := hmod.symm.trans hpA
-  have h1 : (1 : A) ∈ MulAction.fixedPoints Y A := fun y => map_one (y : MulAut A)
-  have hcard : 1 < Nat.card (MulAction.fixedPoints Y A) := by
-    have hpos : 0 < Nat.card (MulAction.fixedPoints Y A) := Nat.card_pos_iff.mpr
-      ⟨⟨⟨1, h1⟩⟩, inferInstance⟩
-    have := Nat.modEq_zero_iff_dvd.mp hfix
-    have := Nat.le_of_dvd hpos this
-    have := hp.out.two_le
-    omega
-  have := Finite.one_lt_card_iff_nontrivial.mp hcard
-  obtain ⟨⟨a, ha⟩, ha1⟩ := exists_ne (⟨1, h1⟩ : MulAction.fixedPoints Y A)
-  exact ⟨a, fun h0 => ha1 (Subtype.ext h0), fun y hy => ha ⟨y, hy⟩⟩
-
 variable {W : Type*} [CommGroup W]
-
-theorem mem_fixV_zpowers' {c : MulAut W} {v : W} : v ∈ fixV (Subgroup.zpowers c) ↔ c v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
-theorem eq_one_of_centralizes_irreducible [Finite W] [Nontrivial W] (hW : ∀ w : W, w * w = 1)
-    (L : Subgroup (MulAut W))
-    (hirr : ∀ U : Subgroup W, (∀ g ∈ L, ∀ u ∈ U, g u ∈ U) → U = ⊥ ∨ U = ⊤)
-    {z : MulAut W} (hz : ∀ g ∈ L, g * z = z * g) {k : ℕ} (hzk : z ^ (2 ^ k) = 1) : z = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hA : IsPGroup 2 W := fun w => ⟨1, by simpa [sq] using hW w⟩
-  have hA1 : 1 < Nat.card W := Finite.one_lt_card
-  have hY : IsPGroup 2 (Subgroup.zpowers z) := by
-    intro g
-    obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp g.2
-    refine ⟨k, Subtype.ext ?_⟩
-    simp only [Subgroup.coe_pow, Subgroup.coe_one]
-    rw [← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hzk, one_zpow]
-  obtain ⟨a, ha1, hafix⟩ := exists_ne_one_fixed_of_pgroup hA hA1 hY
-  have hUne : fixV (Subgroup.zpowers z) ≠ ⊥ := by
-    intro hbot
-    have : a ∈ fixV (Subgroup.zpowers z) := fun y hy => hafix y hy
-    rw [hbot, Subgroup.mem_bot] at this
-    exact ha1 this
-  have hinv : ∀ g ∈ L, ∀ u ∈ fixV (Subgroup.zpowers z), g u ∈ fixV (Subgroup.zpowers z) := by
-    intro g hg u hu
-    rw [mem_fixV_zpowers'] at hu ⊢
-    have := congrArg (fun m : MulAut W => m u) (hz g hg)
-    simp only [MulAut.mul_apply] at this
-    rw [← this, hu]
-  rcases hirr _ hinv with h0 | htop
-  · exact absurd h0 hUne
-  · apply MulEquiv.ext
-    intro w
-    have : w ∈ fixV (Subgroup.zpowers z) := by rw [htop]; exact Subgroup.mem_top w
-    rw [mem_fixV_zpowers'] at this
-    simpa using this
 
 theorem centralizer_odd [Finite W] [Nontrivial W] (hW : ∀ w : W, w * w = 1)
     (L : Subgroup (MulAut W))
@@ -164,20 +106,6 @@ theorem normalizerAct_of_mem {l : G} (hl : l ∈ L) :
   rw [h1, h2]
   rfl
 
-theorem pow_card_centralizer_eq_one {C : Subgroup G} {c : G} (hc : c ∈ C) :
-    c ^ Nat.card C = 1 := by
-  have h2 : ((⟨c, hc⟩ : C) ^ Nat.card C : C) = (1 : C) := pow_card_eq_one'
-  have h3 := congrArg (fun z : C => (z : G)) h2
-  simp only [Subgroup.coe_pow, Subgroup.coe_one] at h3
-  exact h3
-
-theorem eq_one_of_involution_mem_odd {C : Subgroup G}
-    (hodd : Odd (Nat.card C)) {a : G} (ha : a ∈ C) (ha2 : a * a = 1) : a = 1 := by
-  have h1 := pow_card_centralizer_eq_one ha
-  obtain ⟨k, hk⟩ := hodd
-  rw [hk, pow_succ, pow_mul, sq, ha2, one_pow, one_mul] at h1
-  exact h1
-
 theorem eq_one_of_normalizerAct_eq_one [Group.IsPerfect L]
     (hodd : Odd (Nat.card (Subgroup.centralizer (L : Set G))))
     {a : Subgroup.normalizer (L : Set G)} (ha2 : (a : G) * a = 1) (ha : normalizerAct L a = 1) :
@@ -201,7 +129,7 @@ theorem mem_of_involution_inner [Group.IsPerfect L]
   have hcomm : Commute (a * (l : G)⁻¹) (l : G) := by
     have := Subgroup.mem_centralizer_iff.mp hc' (l : G) l.2
     exact this.symm
-  have hpow := pow_card_centralizer_eq_one hc'
+  have hpow := pow_card_eq_one_of_mem hc'
   obtain ⟨k, hk⟩ := hodd
   have hal : a = (a * (l : G)⁻¹) * l := by group
   have hapow : a ^ (Nat.card (Subgroup.centralizer (L : Set G))) = a := by

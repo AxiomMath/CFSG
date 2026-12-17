@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5N18Fin
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5N18SC
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5KStruct
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5Dich16
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -16,20 +17,10 @@ section Setup
 
 variable {X : Type*} [Group X] [Finite X] {U : Subgroup X} {x v t : X}
 
-theorem n18_mem_normalizer_of_conj_mem {Q : Subgroup X} {g : X} (h : ∀ q ∈ Q, g * q * g⁻¹ ∈ Q) :
-    g ∈ normalizer (Q : Set X) := by
-  have hle : Q.map (MulAut.conj g).toMonoidHom ≤ Q := by
-    rintro _ ⟨q, hq, rfl⟩
-    exact h q hq
-  have heq : Q.map (MulAut.conj g).toMonoidHom = Q :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  exact heq
-
 theorem n18_normalizes_U0 (htt : t * t = 1) (htU : ∀ u ∈ U, t * u = u * t) {p : X}
     (hpU : p ∈ normalizer (U : Set X)) (hpt : p * t = t * p) :
     p ∈ normalizer ((U ⊔ zpowers t : Subgroup X) : Set X) := by
-  refine n18_mem_normalizer_of_conj_mem fun y hy => ?_
+  refine mem_normalizer_of_forall fun y hy => ?_
   rw [mem_sup_zpowers_iff_of_comm_invol htt htU] at hy ⊢
   have hpU' : ∀ u ∈ U, p * u * p⁻¹ ∈ U := fun u hu => (Subgroup.mem_normalizer_iff.1 hpU u).1 hu
   rcases hy with hy | hy
@@ -54,20 +45,14 @@ theorem n18_U0_data (hF : IsF20 U x v) (htt : t * t = 1) (htU : ∀ u ∈ U, t *
     IsElemAbelian 2 (U ⊔ zpowers t) ∧ Nat.card ↥(U ⊔ zpowers t : Subgroup X) = 32 := by
   refine ⟨?_, card_U0 hF htt htU htnU⟩
   refine IsElemAbelian.sup_of_commute (n18_isElemAbelian hF)
-    (isElemAbelian_zpowers (by rw [pow_two]; exact htt)) ?_
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [pow_two]; exact htt)) ?_
   rintro a ha b ⟨n, rfl⟩
   exact (Commute.zpow_right (show Commute a t from (htU a ha).symm) n).eq
-
-omit [Finite X] in
-theorem n18_Pgrp_le_normalizer (hF : IsF20 U x v) :
-    IsF20.Pgrp U x v ≤ normalizer (U : Set X) :=
-  sup_le Subgroup.le_normalizer
-    (sup_le (Subgroup.zpowers_le.2 hF.x_norm) (Subgroup.zpowers_le.2 hF.v_norm))
 
 theorem n18_Pgrp_le_K (hF : IsF20 U x v) (htt : t * t = 1) (htU : ∀ u ∈ U, t * u = u * t)
     (hcomm : ∀ p ∈ IsF20.Pgrp U x v, t * p = p * t) :
     IsF20.Pgrp U x v ≤ normalizer ((U ⊔ zpowers t : Subgroup X) : Set X) :=
-  fun _ hp => n18_normalizes_U0 htt htU (n18_Pgrp_le_normalizer hF hp) (hcomm _ hp).symm
+  fun _ hp => n18_normalizes_U0 htt htU (IsF20.Pgrp_le_normalizer hF hp) (hcomm _ hp).symm
 
 theorem n18_mem_K_of_conj (hF : IsF20 U x v) (htt : t * t = 1) (htnU : t ∉ U)
     (hcomm : ∀ p ∈ IsF20.Pgrp U x v, t * p = p * t) (hinf : zpowers t ⊓ IsF20.Pgrp U x v = ⊥)
@@ -75,8 +60,8 @@ theorem n18_mem_K_of_conj (hF : IsF20 U x v) (htt : t * t = 1) (htnU : t ∉ U)
     (hg : g * t * g⁻¹ = t * u) : g ∈ normalizer ((U ⊔ zpowers t : Subgroup X) : Set X) := by
   have htU : ∀ u ∈ U, t * u = u * t := fun u hu => hcomm u (IsF20.U_le_Pgrp U x v hu)
   obtain ⟨hab, hcard⟩ := n18_U0_data hF htt htU htnU
-  have htU0 : t ∈ U ⊔ zpowers t := mem_sup_right (mem_zpowers t)
-  have hua : t * u ∈ U ⊔ zpowers t := mul_mem htU0 (mem_sup_left hu)
+  have htU0 : t ∈ U ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
+  have hua : t * u ∈ U ⊔ zpowers t := mul_mem htU0 (Subgroup.mem_sup_left hu)
   have hDC : (U ⊔ zpowers t : Subgroup X).map (MulAut.conj g⁻¹).toMonoidHom ≤
       zpowers t ⊔ IsF20.Pgrp U x v := by
     rintro _ ⟨y, hy, rfl⟩
@@ -151,10 +136,10 @@ theorem delta_surj (hTop : TopStatement) {X : Type} [Group X] [Finite X] {U : Su
   push Not at hcon
   obtain ⟨u₀, hu₀U, hu₀⟩ := hcon
   have htU : ∀ u ∈ U, t * u = u * t := fun u hu => hcomm u (IsF20.U_le_Pgrp U x v hu)
-  have htx : t * x = x * t := hcomm x (mem_sup_right (mem_sup_left (mem_zpowers x)))
-  have htv : t * v = v * t := hcomm v (mem_sup_right (mem_sup_right (mem_zpowers v)))
+  have htx : t * x = x * t := hcomm x (Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers x)))
+  have htv : t * v = v * t := hcomm v (Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers v)))
   obtain ⟨hU0ab, hU0card⟩ := n18_U0_data hF htt htU htnU
-  have htU0 : t ∈ U ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have htU0 : t ∈ U ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   have htK : t ∈ normalizer ((U ⊔ zpowers t : Subgroup X) : Set X) :=
     Subgroup.le_normalizer htU0
   have hCK : zpowers t ⊔ IsF20.Pgrp U x v ≤ normalizer ((U ⊔ zpowers t : Subgroup X) : Set X) :=
@@ -183,15 +168,15 @@ theorem delta_surj (hTop : TopStatement) {X : Type} [Group X] [Finite X] {U : Su
   obtain ⟨S, hUS, hSK, hcl⟩ := strong_closure hKF
   have hUab := n18_isElemAbelian hF
   have hKN : normalizer ((U ⊔ zpowers t : Subgroup X) : Set X) ≤ normalizer (U : Set X) :=
-    fun k hk => n18_mem_normalizer_of_conj_mem (hKU k hk)
+    fun k hk => mem_normalizer_of_forall (hKU k hk)
   have hxK : x ∈ normalizer ((U ⊔ zpowers t : Subgroup X) : Set X) :=
-    hCK (mem_sup_right (mem_sup_right (mem_sup_left (mem_zpowers x))))
+    hCK (Subgroup.mem_sup_right (Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers x))))
   rcases Gold.layer_dichotomy16 hTop S hUS hUab hF.card hcl hF.x_norm hF.x5 hF.fpf with
     hbot | ⟨B₀, hB₀, hBn, hodd, htr⟩
   · have hN := (Gold.normal_of_layer_bot hTop S hUS hUab.1 hcl hbot).2.2
     obtain ⟨w, g, hwN, hwt, hwx, hg⟩ := h67
     exact contra_of_normal (goldschmidtOddCore_normal X)
-      (SStarTransport.odd_card_goldschmidtOddCore X) hUab hN (n18_exists_ne_one hF.card) htU hwt
+      (CGT.Timmesfeld75.odd_card_goldschmidtOddCore X) hUab hN (n18_exists_ne_one hF.card) htU hwt
       (fun u hu => (Subgroup.mem_normalizer_iff.1 hwN u).1 hu)
       (fun u hu => (Subgroup.mem_normalizer_iff.1 hF.x_norm u).1 hu) hF.x5 hF.fpf hwx hg
   · exact no_odd_normal hUab hF.card hF.x_norm hF.x5 hF.fpf hKN hxK h5 hB₀ hBn hodd htr

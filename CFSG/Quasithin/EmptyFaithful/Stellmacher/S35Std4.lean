@@ -82,7 +82,7 @@ theorem Zv_not_le_Qv_crit (hS : Sit H M S) {α β α' : Geo H M} (hc : IsCritDat
     · exact absurd ((vtype_eq_iff_even_dist hS.glob.amalg.amalgam.gen α α').mp
         (hα.trans h.symm)) hodd
   have hαβ : α ∈ nbrs β := hc.adj.symm
-  have hZV : Zv α ≤ Vn β := Zv_le_Vn hαβ
+  have hZV : Zv α ≤ Vn β := S34.Zv_le_Vn_nbr hαβ
   have hnle : ¬ Vn β ≤ Qv α' := fun hle => hc.not_le (hZV.trans hle)
   exact ⟨hvβ, hvα', hZV, hnle, ⟨hvβ, hvα', hc.dist_eq', hnle⟩⟩
 
@@ -91,3 +91,33 @@ end S35.Std
 end F53.Stellmacher
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.F53.Stellmacher.S35.Lp
+open CosetGeom
+open F53
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G} {S : Subgroup G}
+
+public theorem exists_PD (hS : Sit H M S) : ∃ β α' : Geo H M, S34.PD β α' := by
+  obtain ⟨δ, hδ⟩ : ∃ δ : Geo H M, vtype δ = false := by
+    obtain ⟨e, he⟩ := exists_adj (γ₀ (H ⊔ M) H M)
+    have hne := vtype_ne_of_adj he
+    by_cases hv : vtype (γ₀ (H ⊔ M) H M) = false
+    · exact ⟨_, hv⟩
+    · refine ⟨e, ?_⟩
+      cases h : vtype e
+      · rfl
+      · exfalso
+        apply hne
+        rw [h]
+        simpa using hv
+  obtain ⟨l, hl⟩ := exists_adj δ
+  have hl' : l ∈ nbrs δ := hl
+  have hlt := S34.cii_vtype_true hδ hl'
+  obtain ⟨α', hc⟩ := exists_critData hS.glob.amalg (hS.glob.crit l hlt)
+    (Std.mem_nbrs_symm.mpr hl' : δ ∈ nbrs l)
+  obtain ⟨-, -, -, -, hp⟩ := Std.Zv_not_le_Qv_crit hS hc hlt
+  exact ⟨δ, α', hp⟩
+
+end CFSG.Quasithin.F53.Stellmacher.S35.Lp

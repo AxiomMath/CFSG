@@ -43,7 +43,6 @@ import CFSG.Quasithin.Background.B69Core
 import CFSG.Quasithin.Background.C1GNSolvConnect
 import CFSG.Quasithin.Background.C1PackS1531Top
 import CFSG.Quasithin.Background.E2Statements
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F918C6
@@ -94,8 +93,8 @@ import CFSG.Quasithin.Vol2.Ch9KGFFQR
 import CFSG.Quasithin.Vol2.Ch9KGFFQRCase
 import CFSG.RankThree.PartOne.S15K.FixedWitt
 import CFSG.RankThree.PartOne.S15K.LayerModel
-import CFSG.Walter.J1Props
 import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -108,27 +107,6 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
 open CFSG.RankThree.PartOne.KCOrthogonal CFSG.RankThree.PartOne.KCPrimary
 
 namespace D4Inner
-
-private theorem four_ggAutFixed_conj {X : Type*} [Group X] (g : X) :
-    ggAutFixedSubgroup (MulAut.conj g) = Subgroup.centralizer ({g} : Set X) := by
-  ext l
-  rw [mem_ggAutFixedSubgroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply,
-    mul_inv_eq_iff_eq_mul]
-  exact eq_comm
-
-private theorem four_map_centralizer {A B : Type*} [Group A] [Group B] (e : A ≃* B) (s : A) :
-    (Subgroup.centralizer ({s} : Set A)).map (e : A →* B) =
-      Subgroup.centralizer ({e s} : Set B) := by
-  ext b
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    exact ha.map (e : A →* B)
-  · intro hb
-    refine ⟨e.symm b, ?_, by simp⟩
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact hb
 
 private theorem four_isSubnormal_map_subtype {F : Type} [Field F] {W : Type} [AddCommGroup W]
     [Module F W] {R : QuadraticForm F W} (N : Subgroup ↥(orthDerived R)) (hN : N.Normal) :
@@ -208,7 +186,7 @@ private theorem four_exists_SL2 {n : ℕ} (hK : Nat.card K = 2 ^ n) (hodd : Odd 
       have := CFSG.LocalCores.isQuasisimple_nontrivial hq
       have : Group.IsPerfect ↥(specialBlock (coordinateQuadPlus 4 K)
           (x : (Fin (2 * 4) → K) ≃ₗ[K] (Fin (2 * 4) → K)) (X ^ 2 + X + 1)) := hq.1
-      have := SevOmSmall.isSolvable_SL_two (hk.trans (by rw [hK, hn1, pow_one]))
+      have := isSolvable_SL_two (hk.trans (by rw [hK, hn1, pow_one]))
       exact Group.IsPerfect.not_isSolvable _
         (Group.isSolvable_of_isSolvable_injective (f := eS.toMonoidHom) eS.injective)
     refine ⟨hn, k, inferInstance, inferInstance, hk.trans hK, ⟨?_⟩⟩
@@ -274,7 +252,7 @@ theorem ggD4InnerFourInput_holds : GGD4InnerFourInput := by
       (E : Om8 K →* ProjOrthDerived (coordinateQuadPlus 4 K)) =
       centralizerImage (coordinateQuadPlus 4 K)
         (x : (Fin (2 * 4) → K) ≃ₗ[K] (Fin (2 * 4) → K)) := by
-    rw [four_map_centralizer, hE, bridge_apply_eq_mk,
+    rw [inv_map_centralizer, hE, bridge_apply_eq_mk,
       CFSG.RankThree.PartOne.centralizerImage_eq hQ x]
     rfl
   have hJ' : CFSG.Open.IsComponentOf

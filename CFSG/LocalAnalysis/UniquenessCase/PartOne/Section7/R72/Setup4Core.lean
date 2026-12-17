@@ -40,7 +40,7 @@ theorem normalizer_le_of_four_le_pRank (hU : uniqueFourUnique G) {M : Subgroup G
       (h4.trans (CFSG.SectionRank.pRank_mono hq.one_lt hKM)))
   obtain ⟨E, hEK, hEel, hEcard⟩ := CFSG.SectionRank.exists_pRank hq.one_lt K
   obtain ⟨X, hX, hEX⟩ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC6.exists_isSylowOf_ge hEK hEel.isPGroup
+    RankThreeTheoremC.zje_exists_isSylowOf_ge hEK hEel.isPGroup
   have hNX : Subgroup.normalizer (X : Set G) ≤ M :=
     CFSG.AGLEmbeddingD2.normalizer_le_of_core hq P hPM hΓM (hX.le.trans hKM) hX.isPGroup
       ((le_trans (by norm_num) h4).trans (CFSG.SectionRank.le_pRank hq.one_lt hEX hEel hEcard))

@@ -12,11 +12,6 @@ namespace CFSG.LocalAnalysis.EvenBN.Tits.I21.Comp
 
 open Subgroup CFSG.Open
 
-theorem pPrimeCore_eq_bot {G : Type*} [Group G] (hO : standardComponentOddCore G = ⊥) :
-    CFSG.pPrimeCore 2 G = ⊥ := by
-  rw [CFSG.pPrimeCore_eq_piCore, ← CFSG.oddCore_eq_piCore]
-  exact hO
-
 section Counting
 
 theorem exists_fixed_involution {K : Type*} [Group K] [Finite K] (α : K →* K)
@@ -122,7 +117,7 @@ theorem sec622_layer_ne_bot (h : Sec622Bar G t u x)
     (hnc : ∀ Q : Subgroup G, Q.Normal → IsPGroup 2 Q → ¬ centralizer (Q : Set G) ≤ Q) :
     CFSG.layer G ≠ ⊥ := by
   intro hlayer
-  have hcore : CFSG.pPrimeCore 2 G = ⊥ := I21.Comp.pPrimeCore_eq_bot h.oddCore
+  have hcore : CFSG.pPrimeCore 2 G = ⊥ := GMSK.pPrimeCore_eq_bot_of_oddCore_eq_bot h.oddCore
   exact hnc (CFSG.pCore 2 G) CFSG.pCore_normal CFSG.pCore_isPGroup
     (CFSG.isCharacteristicP_of_pPrimeCore_eq_bot_of_layer_eq_bot G 2 hcore hlayer)
 
@@ -145,7 +140,7 @@ theorem sec622_component_contains_zj (h : Sec622Bar G t u x)
   obtain ⟨N, hNn, hNi, htN⟩ := hN
   have hKN : K ≤ N := sec622_le_of_perfect hNn hNi hK.1.1
   have : Nontrivial K := CFSG.LocalCores.isQuasisimple_nontrivial hK.1
-  have hpp : CFSG.pPrimeCore 2 G = ⊥ := I21.Comp.pPrimeCore_eq_bot h.oddCore
+  have hpp : CFSG.pPrimeCore 2 G = ⊥ := GMSK.pPrimeCore_eq_bot_of_oddCore_eq_bot h.oddCore
   have heven : 2 ∣ Nat.card K := by
     by_contra hnd
     have hodd : Odd (Nat.card K) := Nat.odd_iff.mpr (by omega)

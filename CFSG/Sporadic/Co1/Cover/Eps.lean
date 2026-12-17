@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.Co1.Cover.Checks
 public import Certificates.Certificate10062
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -11,10 +13,6 @@ open CFSG.Blueprint CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native
   CFSG.Sporadic.Co1.CoverNative CFSG.Sporadic.Co1.Module Matrix
 
 attribute [local irreducible] eps0 ga gb regCov rrCov epsRows
-
-theorem zmod2_cases (k : ZMod 2) : k = 0 ∨ k = 1 := by
-  revert k
-  decide
 
 theorem matHom_regCov
     (i : ℕ) : matHom (regCov i) = rowsMatrix 24 (rrCov i) := mat_regCov i
@@ -203,9 +201,6 @@ theorem matHom_epsHom_toVecD
   rw [← prefixVec_eleven, matHom_epsHom_prefix m 11 le_rfl]
   rfl
 
-theorem getElem!_eq_getD' (R : Array ℕ) (i : ℕ) : R[i]! = R[i]?.getD 0 := by
-  cases h : R[i]? <;> simp [getElem!_def, h]
-
 theorem exists_toVecD (v : Fin 11 → ZMod 2) : ∃ m, m < 2 ^ 11 ∧ toVecD 11 m = v := by
   refine ⟨ofBits 11 (fun j => if h : j < 11 then decide (v ⟨j, h⟩ = 1) else false),
     ofBits_lt _ _, ?_⟩
@@ -213,10 +208,6 @@ theorem exists_toVecD (v : Fin 11 → ZMod 2) : ∃ m, m < 2 ^ 11 ∧ toVecD 11 
   rw [toVecD_ofBits]
   simp only [j.isLt, dite_true]
   rcases zmod2_cases (v j) with h | h <;> simp [h]
-
-theorem validRows_idRows :
-    CFSG.Sporadic.Co1.InvNative.validRows (idRows 24) = true :=
-  Certificates.certificate10062
 
 theorem epsHom_injective :
     Function.Injective epsHom := by
@@ -238,7 +229,7 @@ theorem epsHom_injective :
     obtain ⟨hvalid, hne⟩ := h k (by omega)
     have hmat : rowsMatrix 24 (eprodRows epsRows (k + 1)) = rowsMatrix 24 (idRows 24) := by
       rw [← matHom_epsHom_toVecD, hx, map_one, rowsMatrix_idRows]
-    exact hne (rowsMatrix_injective_of_valid hvalid validRows_idRows hmat)
+    exact hne (rowsMatrix_injective_of_valid hvalid CertificateChecks.Batch10062.validRows_idRows hmat)
 
 theorem basis_conj
     {g : NativeSporadic.Co1} {R M : Array ℕ} (hg : matHom g = rowsMatrix 24 R)
@@ -251,7 +242,7 @@ theorem basis_conj
     rw [Matrix.mulVec_single_one, Matrix.col_apply]
     have h2 := congrFun (congrFun (rowsMatrix_transposeRows 11 M) i) j
     rw [rowsMatrix_apply, Matrix.transpose_apply] at h2
-    rw [getElem!_eq_getD']
+    rw [KS.SporSch.J4B.get!_eq]
     exact h2
   rw [← hcol]
   have h1 : g * eps0 i =

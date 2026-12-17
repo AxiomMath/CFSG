@@ -44,7 +44,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Item15Res4ProofDefs
 public import CFSG.RankThree.PartTwo.Sec17.Item175Proof
 public import CFSG.RankThree.PartTwo.Sec17.Item17ParaHJ
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 
@@ -104,7 +104,7 @@ theorem k_Table13_7_Omega4Plus_holds :
     rfl
   have hpq : p ∣ Nat.card F + 1 := by
     rw [hF]
-    exact CFSG.LocalAnalysis.UniquenessCase.UC22.P2214R.dvd_of_cong hcong
+    exact dvd_of_cong hcong
   constructor
   · intro hsing
     set w : Fin 2 ⊕ Fin 2 → F := Multiplicative.toAdd (ψ v) with hwdef

@@ -47,7 +47,7 @@ theorem false_of_twinE4 {K : Subgroup X} {t : X} (hΩ : HypOmegaGen (CoreAssembl
   obtain ⟨e⟩ := hq P hP
   have hP8 : Nat.card P = 8 := by
     rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
-  obtain ⟨k, hkP, hk4⟩ := exists_orderOf_four_of_uniqueInvolution hu hP.1 hP.2.1 (by omega)
+  obtain ⟨k, hkP, hk4⟩ := AscP1Nine3.exists_orderOf_four_of_four_le hu hP.1 hP.2.1 (by omega)
   have hR : P ∈ RSet (CoreAssembly.conjClass K) :=
     mem_RSet_of_isSylow2In (CoreAssembly.mem_conjClass_self K) hP
   have hPN : P ⊓ f.ker = ⊥ := by
@@ -77,7 +77,7 @@ theorem false_of_twinE4 {K : Subgroup X} {t : X} (hΩ : HypOmegaGen (CoreAssembl
       group
     have hkc : (t⁻¹ * (a * t * a⁻¹)) * k = k * (t⁻¹ * (a * t * a⁻¹)) :=
       (Subgroup.mem_centralizer_iff.mp (hPcent hkP)) _ hn
-    have htk : k * t = t * k := TC.Thin.isUniqueInvolution_comm hu (hP.1 hkP)
+    have htk : k * t = t * k := Sec13.comm_uniqueInvolution hu (hP.1 hkP)
     by_contra hne
     have hne' : a * t * a⁻¹ ≠ t := fun h => hne (by
       calc a * t = (a * t * a⁻¹) * a := by group

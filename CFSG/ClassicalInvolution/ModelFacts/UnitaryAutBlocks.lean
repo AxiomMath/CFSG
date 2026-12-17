@@ -229,7 +229,7 @@ theorem not_fixed_blocks_of_graph (h : UnitaryFieldData p f K) (hK : Nat.card K 
       omega
   ·
     obtain rfl : m = 4 := by omega
-    have h2 : (2 : K) ≠ 0 := CFSG.ClassicalInvolution.Models.two_ne_zero_of_charP_ne_two hp2
+    have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
     have hA1 := hrel ⟨1, by omega⟩ (Or.inr ⟨le_refl _, by simp only; omega⟩)
     have hA3 := hrel ⟨3, by omega⟩ (Or.inl (by simp only))
     have row0 : ∀ j : Fin (4 + 1), G ⟨0, by omega⟩ j ≠ 0 → j.val = 0 := by

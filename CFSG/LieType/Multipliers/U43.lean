@@ -5,6 +5,7 @@ public import CFSG.LieType.Multipliers.U43Cover
 public import CFSG.LieType.Multipliers.U43Relations
 public import CFSG.LieType.Multipliers.CentralKernel
 public import CFSG.Fischer.Classification.Recognition.PSU6
+import Certificates.Kernel.Multipliers.U43Lower
 
 public section
 
@@ -56,7 +57,7 @@ theorem multiplier_PSU_four_three
     fun i => mk_commWords_mem_commutator _
   have hperf := isPerfect_of_isPresentation hP hw hwg
   have : Finite X := Nat.finite_of_card_ne_zero (by rw [Nat.card_congr e.toEquiv, card_X₀]; norm_num)
-  obtain ⟨E, _, ψ, τ, hτ, h5, h6⟩ := kernel_model
+  obtain ⟨E, _, ψ, τ, hτ, h5, h6⟩ := CertificateChecks.KernelU43.kernel_model
   obtain ⟨hfin, hcard⟩ := card_closure_zk fun x hx => mem_relImages hx
   have hK₀ : Nat.card τ.range = 36 := by
     rw [← Nat.card_congr (MonoidHom.ofInjective hτ).toEquiv]

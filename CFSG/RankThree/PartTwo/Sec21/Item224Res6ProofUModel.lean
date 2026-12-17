@@ -13,13 +13,9 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Uni
 
 variable {f : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
 
-omit [Finite K] [CharP K 2] in
-theorem card_sq_of_unitary (h : UnitaryFieldData 2 f K) : Nat.card K = (2 ^ f) ^ 2 := by
-  rw [h.card, ← pow_mul, mul_comm]
-
 @[expose] noncomputable def uF (h : UnitaryFieldData 2 f K) (n : ℕ) :
     ReflForm K (Fin n → K) :=
-  unitaryForm 2 f (card_sq_of_unitary h) n
+  unitaryForm 2 f (HardMathSupport.Curtis.UnitaryLevi.card_unitary h) n
 
 abbrev uS (h : UnitaryFieldData 2 f K) (n : ℕ) : Subgroup (GL (Fin n) K) :=
   gramSU h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)
@@ -37,7 +33,7 @@ theorem uF_σ (c : K) : (uF h n).σ c = h.bar c := by
   rw [unitaryInvolution_apply, UnitaryFieldData.bar_apply]
 
 theorem uF_symm (u v : Fin n → K) : (uF h n).β v u = (uF h n).σ ((uF h n).β u v) :=
-  unitaryForm_symm (card_sq_of_unitary h) u v
+  unitaryForm_symm (HardMathSupport.Curtis.UnitaryLevi.card_unitary h) u v
 
 theorem map_bar_eq_map_σ (A : Matrix (Fin n) (Fin n) K) :
     A.map h.bar = A.map (unitaryInvolution K 2 f) := by
@@ -51,7 +47,7 @@ theorem uF_isometry_of_unitary {A : GL (Fin n) K} (hA : A ∈ uU h n) (u v : Fin
     have := mem_primeFormUnitary.mp hA
     rwa [Units.val_one, Matrix.mul_one] at this
   rw [map_bar_eq_map_σ] at h1
-  exact (unitaryForm_preserves_iff (card_sq_of_unitary h) _).mpr h1 u v
+  exact (unitaryForm_preserves_iff (HardMathSupport.Curtis.UnitaryLevi.card_unitary h) _).mpr h1 u v
 
 theorem uF_isometry_of_mem {A : GL (Fin n) K} (hA : A ∈ uS h n) (u v : Fin n → K) :
     (uF h n).β ((A : Matrix (Fin n) (Fin n) K) *ᵥ u) ((A : Matrix (Fin n) (Fin n) K) *ᵥ v) =
@@ -65,22 +61,22 @@ theorem isIsometric_uS : IsIsometric (uF h n) (natRep (uS h n)) := by
 
 theorem tvMat_mulVec (a v : Fin n → K) :
     unitaryTransvection 2 f a 1 *ᵥ v = tv (uF h n) a v := by
-  rw [unitaryTransvection_mulVec (card_sq_of_unitary h), one_mul, tv_apply]
+  rw [unitaryTransvection_mulVec (HardMathSupport.Curtis.UnitaryLevi.card_unitary h), one_mul, tv_apply]
   rfl
 
 @[expose] noncomputable def tvGL {a : Fin n → K} (ha : (uF h n).β a a = 0) : GL (Fin n) K :=
   Matrix.GeneralLinearGroup.mkOfDetNeZero (unitaryTransvection 2 f a 1)
-    (by rw [unitaryTransvection_det (card_sq_of_unitary h) ha]; exact one_ne_zero)
+    (by rw [unitaryTransvection_det (HardMathSupport.Curtis.UnitaryLevi.card_unitary h) ha]; exact one_ne_zero)
 
 theorem tvGL_mulVec {a : Fin n → K} (ha : (uF h n).β a a = 0) (v : Fin n → K) :
     ((tvGL h ha : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ v = tv (uF h n) a v :=
   tvMat_mulVec h a v
 
 theorem tvGL_mem {a : Fin n → K} (ha : (uF h n).β a a = 0) : tvGL h ha ∈ uS h n := by
-  refine ⟨?_, unitaryTransvection_det (card_sq_of_unitary h) ha 1⟩
-  have hpres := unitaryTransvection_preserves (card_sq_of_unitary h) ha
+  refine ⟨?_, unitaryTransvection_det (HardMathSupport.Curtis.UnitaryLevi.card_unitary h) ha 1⟩
+  have hpres := unitaryTransvection_preserves (HardMathSupport.Curtis.UnitaryLevi.card_unitary h) ha
     (c := 1) (by rw [map_one, CharTwo.neg_eq])
-  have h1 := (unitaryForm_preserves_iff (card_sq_of_unitary h) _).mp hpres
+  have h1 := (unitaryForm_preserves_iff (HardMathSupport.Curtis.UnitaryLevi.card_unitary h) _).mp hpres
   rw [← map_bar_eq_map_σ h] at h1
   change ((unitaryTransvection 2 f a 1).map h.bar)ᵀ * ((1 : GL (Fin n) K) : Matrix _ _ K) *
     unitaryTransvection 2 f a 1 = ((1 : GL (Fin n) K) : Matrix _ _ K)
@@ -137,7 +133,7 @@ theorem natRep_conj_uPsi (A : GL (Fin n) K) (φ : K ≃+* K) (g : GL (Fin n) K) 
     funext i
     have := RingHom.map_mulVec (φ : K →+* K) (g : Matrix (Fin n) (Fin n) K)
       ((uPsi A φ).symm v) i
-    rw [RingEquiv.coe_toRingHom] at this
+    rw [RingHom.coe_coe] at this
     rw [this]
     congr 1
     funext j
@@ -158,8 +154,8 @@ theorem conj_glAut_tvGL {A : GL (Fin n) K} (hA : A ∈ uU h n) (φ : K ≃+* K) 
   apply Units.ext
   apply Matrix.toLin'.injective
   refine LinearMap.ext fun v => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, natRep_conj_uPsi, tvGL_mulVec, uPsi_tv h hA,
-    hψa, tvGL_mulVec]
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+    natRep_conj_uPsi, tvGL_mulVec, uPsi_tv h hA, hψa, tvGL_mulVec]
 
 @[expose] noncomputable def uIter (A : GL (Fin n) K) (φ : K ≃+* K) : ℕ → GL (Fin n) K
   | 0 => 1
@@ -190,7 +186,7 @@ theorem uPsi_iterate (A : GL (Fin n) K) (φ : K ≃+* K) (j : ℕ) (v : Fin n �
     funext i
     have := RingHom.map_mulVec (φ : K →+* K)
       ((uIter A φ j : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) (fun i => (φ ^ j) (v i)) i
-    rw [RingEquiv.coe_toRingHom] at this
+    rw [RingHom.coe_coe] at this
     rw [this, pow_succ']
     rfl
 

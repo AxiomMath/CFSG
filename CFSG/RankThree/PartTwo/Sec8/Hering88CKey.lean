@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec4.Item419Res3ProofOrders
 import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowAmbient
 import CFSG.RankThree.PartOne.S10.AmbientTheta
 public import CFSG.RankThree.PartTwo.KFacts.K71Coprime
+import CFSG.Shared.RankThree.PartOne.S10.AmbientTheta
 
 public section
 
@@ -15,17 +16,6 @@ namespace Hering88C
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem normal_subgroupOf_theta (X : Subgroup G) :
-    ((inSubgroup (aschbacherSolvableCore 3) X).subgroupOf (Subgroup.normalizer (X : Set G))).Normal
-    := by
-  refine ⟨fun n hn g => ?_⟩
-  have hNP : Subgroup.normalizer (X : Set G) ≤
-      Subgroup.normalizer ((inSubgroup (aschbacherSolvableCore 3) X : Subgroup G) : Set G) :=
-    CFSG.RankThree.PartOne.le_normalizer_theta_of_le_normalizer Nat.prime_three le_rfl
-  rw [Subgroup.mem_subgroupOf] at hn ⊢
-  have := (Subgroup.mem_normalizer_iff.mp (hNP g.2) (n : G)).mp hn
-  simpa using this
 
 theorem exists_invariant_two_of_isType419 (hAut : Sec4.K419AutThree)
     {X J : Subgroup G} (hJX : J ≤ X) (htype : Sec4.IsType419 (imageModTheta X J))

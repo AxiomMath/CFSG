@@ -41,7 +41,7 @@ theorem exists_conj_eq_rootDiagAut_of_innerDiagonal
   have hxG : x ∈ adjointGroup τ L :=
     mul_mem hgG (exceptional_Lang_adjoint_diagonal_lift τ L bL).1
   have hdb : baseChangeGL ι (rootDiagUnit τ a) = rootDiagUnit τ bL :=
-    baseChangeGL_rootDiagUnit ι a
+    SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι a
   have hxconj : ∀ h : adjointGroup τ F,
       x * baseChangeGL ι (h : ModGL τ F) * x⁻¹ = baseChangeGL ι (α h : ModGL τ F) := by
     intro h
@@ -92,7 +92,7 @@ theorem exists_conj_eq_rootDiagAut_of_innerDiagonal
       simp only [hb_def, h1, ↓reduceIte]
       exact Units.ext (by simp)
   have hdb' : baseChangeGL ι (rootDiagUnit τ b) = rootDiagUnit τ a' := by
-    rw [baseChangeGL_rootDiagUnit, ← hab]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ← hab]
   set H := (adjointGroup τ F).map (baseChangeGL ι) with hH
   let eι : adjointGroup τ F ≃* H := (adjointGroup τ F).equivMapOfInjective (baseChangeGL ι) hinj
   let eh : H ≃* H := (H.equivMapOfInjective (MulAut.conj h).toMonoidHom

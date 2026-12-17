@@ -1,7 +1,8 @@
 module
 
-public import Certificates.Certificate398601
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6dAbs
+import Certificates.Kernel.Direct.C398601
+public import Certificates.Data.TwinPerpV3A6dNoFive
 
 public section
 
@@ -39,7 +40,7 @@ section Five
 
 
 theorem noFive_agl32 : ∀ σ ∈ agl32, σ ^ 5 = 1 → σ = 1 := by
-  have h := Certificates.certificate398601
+  have h := CertificateChecks.KernelDirect.C398601.noFiveCheck_eq_true
   unfold noFiveCheck at h
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   intro σ hσ h5
@@ -47,7 +48,7 @@ theorem noFive_agl32 : ∀ σ ∈ agl32, σ ^ 5 = 1 → σ = 1 := by
   exact h.1 σ h5 hne hσ
 
 theorem noFive_l32 : ∀ σ ∈ l32, σ ^ 5 = 1 → σ = 1 := by
-  have h := Certificates.certificate398601
+  have h := CertificateChecks.KernelDirect.C398601.noFiveCheck_eq_true
   unfold noFiveCheck at h
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   intro σ hσ h5

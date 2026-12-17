@@ -13,10 +13,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -31,6 +29,10 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.Mathieu.M24
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -63,52 +65,6 @@ theorem three_le_orderOf (hp : p.Prime) (hpq : ¬ p ∣ q) (hq : 1 ≤ q) (h1 : 
     exact (ZMod.natCast_eq_zero_iff _ _).mp this)
   omega
 
-theorem dvd_sq_add_add_one_of_orderOf (hp : p.Prime) (he : orderOf (q : ZMod p) = 3) :
-    p ∣ q ^ 2 + q + 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h3 : (q : ZMod p) ^ 3 = 1 := he ▸ pow_orderOf_eq_one _
-  have h1 : (q : ZMod p) - 1 ≠ 0 := sub_ne_zero.mpr fun h => by
-    rw [← orderOf_eq_one_iff] at h
-    omega
-  have hm : ((q : ZMod p) - 1) * ((q : ZMod p) ^ 2 + q + 1) = 0 := by linear_combination h3
-  apply (ZMod.natCast_eq_zero_iff _ _).mp
-  push_cast
-  exact (mul_eq_zero.mp hm).resolve_left h1
-
-theorem dvd_sq_add_one_of_orderOf (hp : p.Prime) (he : orderOf (q : ZMod p) = 4) :
-    p ∣ q ^ 2 + 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h4 : (q : ZMod p) ^ 4 = 1 := he ▸ pow_orderOf_eq_one _
-  have h2 : (q : ZMod p) ^ 2 - 1 ≠ 0 := sub_ne_zero.mpr fun h => by
-    have := orderOf_dvd_of_pow_eq_one h
-    rw [he] at this
-    exact absurd this (by norm_num)
-  have hm : ((q : ZMod p) ^ 2 - 1) * ((q : ZMod p) ^ 2 + 1) = 0 := by linear_combination h4
-  apply (ZMod.natCast_eq_zero_iff _ _).mp
-  push_cast
-  exact (mul_eq_zero.mp hm).resolve_left h2
-
-theorem dvd_sq_sub_add_one_of_orderOf (hp : p.Prime) (he : orderOf (q : ZMod p) = 6) :
-    p ∣ q ^ 2 - q + 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h6 : (q : ZMod p) ^ 6 = 1 := he ▸ pow_orderOf_eq_one _
-  have h3 : (q : ZMod p) ^ 3 - 1 ≠ 0 := sub_ne_zero.mpr fun h => by
-    have := orderOf_dvd_of_pow_eq_one h
-    rw [he] at this
-    exact absurd this (by norm_num)
-  have h1 : (q : ZMod p) + 1 ≠ 0 := fun h => by
-    have hsq : (q : ZMod p) ^ 2 = 1 := by linear_combination ((q : ZMod p) - 1) * h
-    have := orderOf_dvd_of_pow_eq_one hsq
-    rw [he] at this
-    exact absurd this (by norm_num)
-  have hm : ((q : ZMod p) ^ 3 - 1) * (((q : ZMod p) + 1) * ((q : ZMod p) ^ 2 - q + 1)) = 0 := by
-    linear_combination h6
-  have hz : (q : ZMod p) ^ 2 - q + 1 = 0 :=
-    (mul_eq_zero.mp ((mul_eq_zero.mp hm).resolve_left h3)).resolve_left h1
-  apply (ZMod.natCast_eq_zero_iff _ _).mp
-  rw [Nat.cast_add, Nat.cast_sub (Nat.le_self_pow (by norm_num) q), Nat.cast_pow, Nat.cast_one]
-  exact hz
-
 theorem lt_pow_four (hp : p.Prime) : p < p ^ 4 := by
   have := Nat.pow_lt_pow_right hp.one_lt (show 1 < 4 by norm_num)
   simpa using this
@@ -138,7 +94,7 @@ theorem sylowTorus_of_blocks_of_lt {τ : Tag} (d : ℕ)
     SylowTorus (adjointGroup τ K) p (ds.count e) := by
   have hpq : ¬ p ∣ Nat.card K := not_dvd_of_orderOf_pos hp he he0
   have hn : ¬ p ∣ e := not_dvd_of_orderOf hp hpq he
-  have h5 : 5 ≤ p := five_le_of_three_lt hp hp3
+  have h5 : 5 ≤ p := five_le_of_prime hp hp3
   have hq2 : 2 ≤ Nat.card K := Finite.one_lt_card
   have hcard : ∀ d ∈ degreesE τ, 0 < d := by
     rcases hτ with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> decide
@@ -172,14 +128,6 @@ theorem sylowTorus_E7_three' (K : Type) [Field K] [Finite K] {p : ℕ} (hp : p.P
   have hlt := orderOf_lt_prime hp hpq he
   exact sylowTorus_of_blocks_of_lt 2 (Or.inr (Or.inl ⟨rfl, rfl⟩)) K hp (by omega)
     (IsWeylMatrix.of_word Tag.E7 e7ThreeWord) [1, 3, 3, 3] e7Three_charpoly e7Three_pow he
-    (by norm_num) (by decide) (by decide) (by decide)
-
-theorem sylowTorus_E7_six' (K : Type) [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
-    (he : orderOf ((Nat.card K : ℕ) : ZMod p) = 6) : SylowTorus (adjointGroup Tag.E7 K) p 3 := by
-  have hpq : ¬ p ∣ Nat.card K := not_dvd_of_orderOf_pos hp he (by norm_num)
-  have hlt := orderOf_lt_prime hp hpq he
-  exact sylowTorus_of_blocks_of_lt 2 (Or.inr (Or.inl ⟨rfl, rfl⟩)) K hp (by omega)
-    (IsWeylMatrix.of_word Tag.E7 e7SixWord) [2, 6, 6, 6] e7Six_charpoly e7Six_pow he
     (by norm_num) (by decide) (by decide) (by decide)
 
 end Tori
@@ -225,7 +173,7 @@ theorem ggExcNonsplitRankInput_E7 : GGExcNonsplitRankInput .E7 := by
     interval_cases e <;> try first | omega | exact absurd hcnt (by decide)
     · exact ((sylowTorus_E7_three' K hp he).rank_le hp hE).trans_lt hcu
     · exact ((sylowTorus_E7_four K hp he).rank_le hp hE).trans_lt hsq
-    · exact ((sylowTorus_E7_six' K hp he).rank_le hp hE).trans_lt hcu
+    · exact ((kgr_sylowTorus_E7_six K hp he).rank_le hp hE).trans_lt hcu
 
 end Inputs
 

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.GuralnickMalle.SLnNatural2F
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.HardMathSupport.GuralnickMalle.BasicGeneral
 public import CFSG.Open.StatedAPI
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -368,26 +369,6 @@ theorem mul_sub_le_sq_div_four {d n : ℕ} (h : d ≤ n) :
   rw [hn, Nat.add_sub_cancel_left]
   calc d * (n - d) * 4 = 4 * d * (n - d) := by ring
     _ ≤ (d + (n - d)) ^ 2 := four_mul_le_sq_add d (n - d)
-
-theorem half_mul_half (n : ℕ) : (n / 2) * (n - n / 2) = n ^ 2 / 4 := by
-  have hn : n = 2 * (n / 2) + n % 2 := by omega
-  have hr : n % 2 = 0 ∨ n % 2 = 1 := by
-    have := Nat.mod_lt n (by norm_num : 0 < 2); omega
-  rcases hr with hr | hr <;> rw [hn, hr]
-  · simp only [Nat.add_zero]
-    have h1 : (2 * (n / 2)) / 2 = n / 2 := Nat.mul_div_right (n / 2) (by norm_num : 0 < 2)
-    have h2 : 2 * (n / 2) - n / 2 = n / 2 := by omega
-    rw [h1, h2]
-    have h3 : (2 * (n / 2)) ^ 2 = 4 * ((n / 2) * (n / 2)) := by ring
-    rw [h3]
-    exact (Nat.mul_div_right ((n / 2) * (n / 2)) (by norm_num : 0 < 4)).symm
-  · have h1 : (2 * (n / 2) + 1) / 2 = n / 2 := by
-      rw [Nat.mul_add_div (by norm_num : 0 < 2) (n / 2) 1]; norm_num
-    have h2 : 2 * (n / 2) + 1 - n / 2 = n / 2 + 1 := by omega
-    rw [h1, h2]
-    have h3 : (2 * (n / 2) + 1) ^ 2 = 4 * ((n / 2) * (n / 2 + 1)) + 1 := by ring
-    rw [h3, Nat.mul_add_div (by norm_num : 0 < 4) ((n / 2) * (n / 2 + 1)) 1]
-    norm_num
 
 theorem exists_elemAbelian_card_eq_statedSL' (n p : ℕ) (K : Type) [Field K] [Finite K]
     [CharP K p] (hp : p.Prime) :

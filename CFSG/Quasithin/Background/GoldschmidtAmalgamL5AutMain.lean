@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL5AutExist2
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL5AutModel
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -174,12 +176,12 @@ theorem card_centerOf_pCore₂ {τ : D} (hτ : TauRel a b s ρ x y τ) (hτT : �
 
 
 theorem card_pCoreT₂ : Nat.card ↥(pCoreOf 2 G₂) = 64 := by
-  have := card_eq_of_relIndex_two H.amalgam.pCoreOf_right_le H.amalgam.relIndex_pCoreOf_T_right
+  have := card_of_relIndex_two H.amalgam.pCoreOf_right_le H.amalgam.relIndex_pCoreOf_T_right
   rw [H.card_T] at this
   omega
 
 theorem card_pCore₂ : Nat.card ↥(pCoreOf 2 G₂') = 32 := by
-  have := card_eq_of_relIndex_two H.vertex₂.pCoreOf_le H.vertex₂.relIndex_pCoreOf_T
+  have := card_of_relIndex_two H.vertex₂.pCoreOf_le H.vertex₂.relIndex_pCoreOf_T
   rw [H.card_T'] at this
   omega
 

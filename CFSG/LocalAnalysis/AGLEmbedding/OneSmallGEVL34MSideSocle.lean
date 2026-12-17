@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34MSideTwist
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34MSideKFacts
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -82,7 +83,7 @@ theorem L34MSide.exists_unique_component_le' {z : Y} {R T : Subgroup Y} (S : Syl
     intro L hL
     rcases hfixed L hL with ⟨y, hyL, hyp, hyz, hync⟩ | ⟨-, -, -, c, hcL, -, hc1, hc3, hcz, -⟩
     · exact ⟨y, hyL, L34MSide.ne_one_of_noncentral hync, hyp, hyz⟩
-    · exact ⟨c, hcL, hc1, L34MSide.isPGroup_zpowers_of_pow_three hc3, hcz⟩
+    · exact ⟨c, hcL, hc1, isPGroup_three_zpowers hc3, hcz⟩
   by_cases hgood : ∃ L : Subgroup Y, IsComponentOf L ⊤ ∧ ∃ y ∈ L,
       IsPGroup 3 (Subgroup.zpowers y) ∧ y * z = z * y ∧ ∃ l ∈ L, y * l ≠ l * y
   · obtain ⟨L, hL, y, hyL, hyp, hyz, hync⟩ := hgood

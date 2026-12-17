@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2Defs2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -9,29 +11,6 @@ namespace CFSG.Quasithin.H13.NFa2
 open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.Quasithin
 open CFSG.Quasithin.H13.Ch3Sec3
 open scoped commutatorElement
-
-theorem P9a_three_not_dvd_two_pow (k : ℕ) : ¬ 3 ∣ 2 ^ k := by
-  intro h
-  have h2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
-  norm_num at h2
-
-theorem P9a_eq_or_eq_inv_of_mem_zpowers {H : Type*} [Group H] {u y : H} (hu : u ^ 3 = 1)
-    (hu1 : u ≠ 1) (hy : y ∈ Subgroup.zpowers u) (hy1 : y ≠ 1) : y = u ∨ y = u⁻¹ := by
-  have hord : orderOf u = 3 := orderOf_eq_prime hu hu1
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  have hk : u ^ k = u ^ (k % 3) := by
-    have h := zpow_mod_orderOf u k
-    rw [hord] at h
-    simpa using h.symm
-  rcases (by omega : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2) with h | h | h
-  · exfalso
-    apply hy1
-    rw [hk, h, zpow_zero]
-  · left
-    rw [hk, h, zpow_one]
-  · right
-    rw [hk, h, zpow_two]
-    exact eq_inv_of_mul_eq_one_right (by rw [← pow_three]; exact hu)
 
 theorem P9a_pow_eq_or_eq_inv {H : Type*} [Group H] {u : H} (hu : u ^ 3 = 1) (hu1 : u ≠ 1)
     {k : ℕ} (hk : ¬ 3 ∣ k) : u ^ k = u ∨ u ^ k = u⁻¹ := by
@@ -95,8 +74,8 @@ theorem P9a_exists_order9 {Kg : Type} [Group Kg] (N : Subgroup Kg) [N.Normal]
     have h' := orderOf_dvd_of_pow_eq_one h
     rw [hwb] at h'
     norm_num at h'
-  have hxA := P9a_eq_or_eq_inv_of_mem_zpowers hu hu1 hx hx1
-  have hvC := P9a_pow_eq_or_eq_inv hu hu1 (P9a_three_not_dvd_two_pow k)
+  have hxA := eq_or_eq_inv_of_mem_zpowers hu hu1 hx hx1
+  have hvC := P9a_pow_eq_or_eq_inv hu hu1 (not_three_dvd_two_pow k)
   have hv3 : ((QuotientGroup.mk w₀ : Kg ⧸ N) ^ 2 ^ k) ^ 3 =
       ((QuotientGroup.mk w₀ : Kg ⧸ N) ^ 3) ^ 2 ^ k := pow_right_comm _ _ _
   have hkey : (QuotientGroup.mk (w₀ ^ 2 ^ k) : Kg ⧸ N) ^ 3 = QuotientGroup.mk x ∨
@@ -150,7 +129,7 @@ theorem leaf_P9a_of_P9K (hK : Leaf_P9K) :
     have hd : 3 ∣ 2 ^ j := by
       rw [← hx3]
       exact orderOf_dvd_of_pow_eq_one hj'
-    exact P9a_three_not_dvd_two_pow j hd
+    exact not_three_dvd_two_pow j hd
   have hxb3 : orderOf (QuotientGroup.mk x' : ↥K ⧸ CFSG.pCore 2 ↥K) = 3 :=
     orderOf_eq_prime hX3 hX1
   have hcomm_x : Commute (QuotientGroup.mk a' : ↥K ⧸ CFSG.pCore 2 ↥K) (QuotientGroup.mk x') :=

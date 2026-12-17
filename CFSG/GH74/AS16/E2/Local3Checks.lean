@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.AS16.E2.Std
 public import CFSG.GH74.AS16.E2.Local3ChecksInputs
 public import CFSG.GH74.KGroups.Checks
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -35,21 +36,6 @@ theorem exists_elemAb9 {K : Type*} [Group K] [Finite K]
     simpa using congrArg (fun z : (S : Subgroup K) => (z : K)) this
   · rw [Subgroup.card_map_of_injective (S : Subgroup K).subtype_injective]
     exact hE₀
-
-theorem factorization_pow_mul_of_not_dvd {p k m : ℕ} (hp : p.Prime) (hm : ¬ p ∣ m) (hm0 : m ≠ 0) :
-    (p ^ k * m).factorization p = k := by
-  have h0 : m.factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd hm
-  rw [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm0, Nat.factorization_pow,
-    hp.factorization]
-  simp [h0]
-
-theorem sylow_card_of {K : Type*} [Group K] [Finite K] {p k m : ℕ} [hp : Fact p.Prime]
-    (hK : Nat.card K = p ^ k * m) (hm : ¬ p ∣ m) (S : Sylow p K) : Nat.card S = p ^ k := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    have : 0 < Nat.card K := Nat.card_pos
-    omega
-  rw [Sylow.card_eq_multiplicity, hK, factorization_pow_mul_of_not_dvd hp.out hm hm0]
 
 theorem local3_of_model {K G : Type*} [Group K] [Group G] (P : Subgroup G) (e : K ≃* P)
     (t : G) (htP : t ∈ P) (ht2 : t ^ 2 = 1) (ht1 : t ≠ 1)

@@ -11,6 +11,7 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Defs
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210Aux
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Projection
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.SemisimpleFactors
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -19,17 +20,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S265D
 open CFSG.Open CFSG.Assembly CFSG.StandardType CFSG.Yardstones.Md0ec50421ce4
 open CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.S10 CFSG.LocalAnalysis.GLTheoremA.S265
 open CFSG.LocalAnalysis.GLTheoremA (rk2DiagIndex)
-
-theorem s265d_catalogIs_of_equiv {X Y : Type} [Group X] [Group Y] {Q : TauCeti.CFSGIndex → Prop}
-    (e : X ≃* Y) (h : catalogIs X Q) : catalogIs Y Q := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h
-  exact ⟨i, hi, ⟨e.symm.trans f⟩⟩
-
-private theorem congr_conj' {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (s : X) :
-    MulAut.congr e (MulAut.conj s) = MulAut.conj (e s) := by
-  ext y
-  show e (MulAut.conj s (e.symm y)) = MulAut.conj (e s) y
-  simp [MulAut.conj_apply]
 
 private theorem psl2_inner_card_le {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) [NeZero (p : K)]
@@ -121,7 +111,7 @@ theorem s265d_chevSimple_of_l28 {R : Type} [Group R] (h : catalogIs R tyL28) : I
       rcases r with _ | _ | r
       · exact hi.elim
       · have hq : q.card = 8 := hi
-        obtain ⟨h1, -⟩ := s265d_pp_eq Nat.prime_two (s := 3) (by norm_num) (hq.trans (by norm_num))
+        obtain ⟨h1, -⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 3) (by norm_num) (hq.trans (by norm_num))
         simpa [onLie, TauCeti.LieTypeIndex.characteristic_A] using h1
       · exact hi.elim
     | _ => exact hi.elim
@@ -135,7 +125,7 @@ theorem cfg_of_qsnl {S B T : Subgroup Ω} {x : Ω} {D K : Subgroup Ω} (h : QSNL
     cfg.chev ?_ ?_ ?_
   · exact Subgroup.mem_centralizer_iff.2 fun s _ => cfg.xcen s
   · intro S' hS' hp
-    exact cfg.cyc S' (fun g hg => centMod_of_mem_centralizer (hS' hg)) hp
+    exact cfg.cyc S' (fun g hg => Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer (hS' hg)) hp
   · exact (innDiagOn_iff cfg.comp cfg.quasi).2 cfg.inn
 
 theorem maxG_of_qsnl {S B T : Subgroup Ω} {x : Ω} {D K : Subgroup Ω} (h : QSNL 3 S B T x D K) :
@@ -144,29 +134,6 @@ theorem maxG_of_qsnl {S B T : Subgroup Ω} {x : Ω} {D K : Subgroup Ω} (h : QSN
 
 section Marks
 
-
-private theorem tag_A1_aux {lab : LargeEvenLabel} {R : Type} [Group R]
-    (hL : CFSG.Blueprint.LieModel R .PSL 2 2 3) (hM : MarkedModel lab R)
-    (hder : lab.tag ≠ .B2der ∧ lab.tag ≠ .G2der ∧ lab.tag ≠ .twF4der) :
-    lab.tag = .A ∧ lab.rank = 1 := by
-  obtain ⟨tg, r, nn⟩ := lab
-  dsimp only at hder ⊢
-  have hchar : markChar ⟨tg, r, nn⟩ = 2 := by
-    cases tg <;> simp_all [markChar]
-  have hM' : CFSG.Blueprint.LieModel R (markTag ⟨tg, r, nn⟩) (markRank ⟨tg, r, nn⟩) 2
-      (markDeg ⟨tg, r, nn⟩) := by
-    unfold MarkedModel at hM
-    rwa [hchar] at hM
-  obtain ⟨e1, e2, e3⟩ := CFSG.SeitzReduction.RankOne.sl2EvenTypeDet R 3 _ _ _ hL hM'.admissible hM'
-  cases tg
-  · simp only [markTag, markRank, markDeg] at e1 e2 e3
-    exact ⟨rfl, by omega⟩
-  all_goals first
-    | exact absurd rfl hder.1
-    | exact absurd rfl hder.2.1
-    | exact absurd rfl hder.2.2
-    | (exfalso; simp only [markTag, markRank, markDeg] at e1 e2 e3; first | (cases e1))
-    | (exfalso; simp only [markTag, markRank, markDeg] at e1 e2 e3; split_ifs at e1 e2 e3; first | omega)
 
 private theorem not_dvd_rk2DiagIndex_of_l28 {lab : LargeEvenLabel} {R : Type} [Group R]
     (hL : CFSG.Blueprint.LieModel R .PSL 2 2 3) (hM : MarkedModel lab R) :
@@ -177,7 +144,7 @@ private theorem not_dvd_rk2DiagIndex_of_l28 {lab : LargeEvenLabel} {R : Type} [G
     rw [h1]
     norm_num
   · push Not at hd
-    obtain ⟨htag, hrank⟩ := tag_A1_aux hL hM hd
+    obtain ⟨htag, hrank⟩ := S265.s265f_tag_A1 hL hM hd
     have h1 : rk2DiagIndex lab = Nat.gcd (lab.rank + 1) (2 ^ lab.n - 1) := by
       simp [rk2DiagIndex, htag]
     rw [h1, hrank]
@@ -198,13 +165,13 @@ theorem l28_not_innDiagOn {Ω : Type} [Group Ω] [Finite Ω] {X K : Subgroup Ω}
     CFSG.StandardType.Canonical.largeEvenMarking_markedModel hmark
   have : Nontrivial (PSimple 3 K) := by
     refine Finite.one_lt_card_iff_nontrivial.1 ?_
-    rw [s265d_card_l28 hL]
+    rw [S265.s265f_card_l28 hL]
     norm_num
   obtain ⟨eK⟩ := SF.nonempty_centerQuot_equiv_pSimple (p := 3) hKq
   have hpd : ¬ 3 ∣ rk2DiagIndex lab := by
     obtain ⟨R₀, _, I₀, F₀, hs₀, hna₀, θ₀, hP₀, hM₀⟩ :=
       CFSG.StandardType.Canonical.largeEvenRawDatum_exists hraw
-    have hR₀ : catalogIs R₀ tyL28 := s265d_catalogIs_of_equiv (eK.symm.trans θ₀) hL
+    have hR₀ : catalogIs R₀ tyL28 := I2018.catalogIs_congr' (eK.symm.trans θ₀) hL
     exact not_dvd_rk2DiagIndex_of_l28 (Or.inl ⟨by decide, s265d_l28_stated hR₀⟩) hM₀
   have hstep : GLARawDatum lab (fun R _ I F =>
       (IsSimpleGroup R ∧ (∃ a b : R, a * b ≠ b * a) ∧

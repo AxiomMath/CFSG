@@ -31,7 +31,7 @@ theorem exists_E1_config_loc [Finite ↥G₂] (hyp : AmalgamHypV G₀ G₁ G₂ 
         ∀ g ∈ H, ∃ α ∈ nbrs γ, Vv V α = conjSub g W := by
   have hb2 : 2 ≤ critDist G₀ G₁ G₂ V := by omega
   obtain ⟨⟨β, hβnb, hdβ⟩, -⟩ := exists_nbrs_of_geodesic hyp.gen hγ.geodesic hb2
-  have hAp : IsPGroup 2 A := isPGroup_of_isElemAbelian hAel
+  have hAp : IsPGroup 2 A := G92.isPGroup_two_of_elem hAel
   have hAstab : A ≤ stab β ⊓ stab γ := hA₁.trans ((hAβ β hβnb hdβ).trans (pCoreOf_le 2 _))
   have hvt : vtype γ = true := vtype_eq_true_of_odd hyp.gen (by rw [hγ.dist_eq]; exact ha₂)
   have hadj : (graph G₀ G₁ G₂).Adj β γ := hβnb
@@ -153,7 +153,7 @@ theorem f713_main [Finite ↥G₂] (hC : F7Two.ClaimCE1) (hyp : AmalgamHypV G₀
   have hRN : ∀ g' ∈ H, R ≤ Subgroup.normalizer (conjSub g' W : Set G) := by
     intro g' hg'
     have e : conjSub g'⁻¹ (pCoreOf 2 H) = pCoreOf 2 H :=
-      F7.conjSub_eq_of_mem_normalizer (inv_mem (le_normalizer_pCoreOf 2 H hg'))
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (inv_mem (le_normalizer_pCoreOf 2 H hg'))
     have hK : pCoreOf 2 H ≤ Subgroup.normalizer (conjSub g' W : Set G) := by
       rw [conjSub_normalizer, le_conjSub_iff, e]
       exact ((isSylowTwoOf_pCoreOf_le_loc hSH).trans inf_le_left).trans hSW
@@ -180,7 +180,7 @@ theorem f713_main [Finite ↥G₂] (hC : F7Two.ClaimCE1) (hyp : AmalgamHypV G₀
       have := conjSub_mono h⁻¹ hAγ
       rwa [F7.conjSub_eq_of_mem (inv_mem hhγ)] at this
     have hXp : IsPGroup 2 ↥(conjSubgroup A h) :=
-      (F7Two.isPGroup_conjSubgroup_iff h).mpr (isPGroup_of_isElemAbelian hAel)
+      (F7Two.isPGroup_conjSubgroup_iff h).mpr (G92.isPGroup_two_of_elem hAel)
     obtain ⟨α, hα, hVα, hXα⟩ := exists_nbr_fixed_of_le_normalizer_loc hyp hα₀ hXp hXγ
       (by rw [hVα₀]; exact hAh)
     exact ⟨α, hα, by rw [hVα, hVα₀]; exact hidx, h, hhγ, hXα, hh.2⟩

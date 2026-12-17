@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2Struct
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -16,29 +18,6 @@ section Scalar
 
 variable {F : Type} [Field F]
 
-theorem scalar_of_commute_uv (N : Matrix (Fin 2) (Fin 2) F)
-    (hu : N * ((uSL (1 : F) : SL2 F) : Matrix (Fin 2) (Fin 2) F) =
-      ((uSL (1 : F) : SL2 F) : Matrix (Fin 2) (Fin 2) F) * N)
-    (hv : N * ((vSL (1 : F) : SL2 F) : Matrix (Fin 2) (Fin 2) F) =
-      ((vSL (1 : F) : SL2 F) : Matrix (Fin 2) (Fin 2) F) * N) :
-    ∃ c : F, N = c • 1 := by
-  have e00 := congrFun (congrFun hu 0) 1
-  have e01 := congrFun (congrFun hu 1) 1
-  have e10 := congrFun (congrFun hu 1) 0
-  have f00 := congrFun (congrFun hv 0) 0
-  have f01 := congrFun (congrFun hv 0) 1
-  have f10 := congrFun (congrFun hv 1) 0
-  simp [Matrix.mul_apply, Fin.sum_univ_two, coe_uSL, coe_vSL] at e00 e01 e10 f00 f01 f10
-  refine ⟨N 0 0, ?_⟩
-  rw [Matrix.eta_fin_two N]
-  ext i j
-  fin_cases i <;> fin_cases j
-  · simp
-  · simpa using f00
-  · simpa using e01
-  · simp
-    linear_combination -e00
-
 theorem exists_scalar_of_glConjSL_eq {D E : GL (Fin 2) F}
     (h : ∀ C : SL2 F, glConjSL D C = glConjSL E C) :
     ∃ c : F, c ≠ 0 ∧ (E : Matrix (Fin 2) (Fin 2) F) = c • (D : Matrix (Fin 2) (Fin 2) F) := by
@@ -46,10 +25,10 @@ theorem exists_scalar_of_glConjSL_eq {D E : GL (Fin 2) F}
   set Em : Matrix (Fin 2) (Fin 2) F := (E : Matrix (Fin 2) (Fin 2) F) with hEm
   set Di : Matrix (Fin 2) (Fin 2) F := ((D⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) with hDi
   set Ei : Matrix (Fin 2) (Fin 2) F := ((E⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) with hEi
-  have hDDi : Dm * Di = 1 := gl_mul_inv D
-  have hDiD : Di * Dm = 1 := gl_inv_mul D
-  have hEEi : Em * Ei = 1 := gl_mul_inv E
-  have hEiE : Ei * Em = 1 := gl_inv_mul E
+  have hDDi : Dm * Di = 1 := mul_glInv D
+  have hDiD : Di * Dm = 1 := glInv_mul D
+  have hEEi : Em * Ei = 1 := mul_glInv E
+  have hEiE : Ei * Em = 1 := glInv_mul E
   have hcomm : ∀ C : SL2 F, (Ei * Dm) * (C : Matrix (Fin 2) (Fin 2) F) =
       (C : Matrix (Fin 2) (Fin 2) F) * (Ei * Dm) := by
     intro C
@@ -302,7 +281,7 @@ theorem eq_one_or_eq_of_scalar_chartA (hodd : Odd (Nat.card F)) {a : Fin Tag.G2.
       apply Units.ext
       rw [Units.val_mul, ← hA11, hu, Units.val_mk0, e00, e11]
     exact eq_mul_inv_of_mul_eq h1
-  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_odd_nat_card hodd)
+  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd)
   set b' : Fin Tag.G2.rank → Fˣ := b * g2tup ((u⁻¹) ^ 3) (u ^ 2) with hb'
   have hb'1 : b' g2i1 = 1 := by
     show b g2i1 * u ^ 2 = 1
@@ -356,7 +335,7 @@ theorem eq_one_or_eq_of_scalar_chartB (hodd : Odd (Nat.card F)) {a : Fin Tag.G2.
       simp only [Units.val_mul, Units.val_pow_eq_pow_val]
       rw [e00, e11]
     exact eq_mul_inv_of_mul_eq h1
-  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_odd_nat_card hodd)
+  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd)
   set b' : Fin Tag.G2.rank → Fˣ := b * g2tup v 1 with hb'
   have hrel : b' g2i0 ^ 2 * b' g2i1 ^ 3 = 1 := by
     show (b g2i0 * v) ^ 2 * (b g2i1 * 1) ^ 3 = 1
@@ -532,11 +511,11 @@ theorem g2ChartB_mem_toralCentralizer (hodd : Odd (Nat.card F)) {a : Fin Tag.G2.
 
 omit [Finite F] in
 theorem g2ChartA_HSL_mem_torusGroup (u : Fˣ) : g2ChartA F (HSL u) ∈ torusGroup Tag.G2 F := by
-  rw [g2ChartA_HSL]; exact g2_rootDiagUnit_mem_torusGroup _
+  rw [g2ChartA_HSL]; exact RankThree.Chevalley.rootDiagUnit_mem_torusGroup_G2 _
 
 omit [Finite F] in
 theorem g2ChartB_HSL_mem_torusGroup (u : Fˣ) : g2ChartB F (HSL u) ∈ torusGroup Tag.G2 F := by
-  rw [g2ChartB_HSL]; exact g2_rootDiagUnit_mem_torusGroup _
+  rw [g2ChartB_HSL]; exact RankThree.Chevalley.rootDiagUnit_mem_torusGroup_G2 _
 
 end Class
 
@@ -570,7 +549,7 @@ theorem exists_conj_to_torus_mul (hodd : Odd (Nat.card F)) {a : Fin Tag.G2.rank 
     (hz2 : z * z = 1) (hz1 : z ≠ 1) (hzd : z ≠ rootDiagUnit Tag.G2 a) :
     ∃ x ∈ toralCentralizer Tag.G2 F a, ∃ t ∈ torusGroup Tag.G2 F,
       x * z * x⁻¹ = t * (g2ChartA F WSL * g2ChartB F WSL) := by
-  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_odd_nat_card hodd)
+  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd)
   obtain ⟨t, ht, A, B, rfl⟩ := toralCentralizer_le_prod hodd ha hzX
   obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ht
   set z := rootDiagUnit Tag.G2 b * g2ChartA F A * g2ChartB F B with hz
@@ -639,7 +618,7 @@ theorem exists_conj_to_torus_mul (hodd : Odd (Nat.card F)) {a : Fin Tag.G2.rank 
   obtain ⟨v, hv⟩ := exists_HSL_mul_WSL (b'' g2i0 ^ 2 * b'' g2i1 ^ 3) B'' (cB' * bB) (cB' * cB) (by
     rw [hcB']; ext i j; fin_cases i <;> fin_cases j <;> simp)
   refine ⟨rootDiagUnit Tag.G2 b'' * g2ChartA F (HSL u) * g2ChartB F (HSL v),
-    mul_mem (mul_mem (g2_rootDiagUnit_mem_torusGroup _) (g2ChartA_HSL_mem_torusGroup u))
+    mul_mem (mul_mem (RankThree.Chevalley.rootDiagUnit_mem_torusGroup_G2 _) (g2ChartA_HSL_mem_torusGroup u))
       (g2ChartB_HSL_mem_torusGroup v), ?_⟩
   have hcomm := g2ChartA_comm_g2ChartB (F := F) hodd WSL (HSL v)
   rw [hz'', hu, hv, map_mul, map_mul]

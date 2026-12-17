@@ -19,7 +19,7 @@ local instance fivePrimeTwoPermutation :
     {X : Type} [Fintype X] [DecidableEq X]
     (R : Subgroup (Equiv.Perm X))
     (m : ℕ) : ℕ :=
-  Nat.card {r : R // r.1.support.card = m}
+  Nat.card {r : R // r.1.supportFinset.card = m}
 
 theorem subgroup_card_twenty_five_support_distribution
     (X : Type) [Fintype X] [DecidableEq X]
@@ -115,21 +115,21 @@ theorem subgroup_card_twenty_five_support_distribution
         Nat.card_congr eAR
       _ = 25 := hRcard
   have hstandardSupport (a : FourFiveBase) :
-      (standardMap a).support.card =
+      (standardMap a).supportFinset.card =
         ((MulAction.toPermHom
-          FourFiveBase TwentyFourFivePoints) a).support.card := by
+          FourFiveBase TwentyFourFivePoints) a).supportFinset.card := by
     change
       (e.symm.permCongr
         ((MulAction.toPermHom
-          FourFiveBase TwentyFourFivePoints) a)).support.card =
+          FourFiveBase TwentyFourFivePoints) a)).supportFinset.card =
         ((MulAction.toPermHom
-          FourFiveBase TwentyFourFivePoints) a).support.card
+          FourFiveBase TwentyFourFivePoints) a).supportFinset.card
     exact Degree20.card_support_permCongr _ _
   have hsupport (a : A) :
-      ((eAR a : R) : Equiv.Perm X).support.card =
+      ((eAR a : R) : Equiv.Perm X).supportFinset.card =
         ((MulAction.toPermHom
           FourFiveBase TwentyFourFivePoints)
-            (a : FourFiveBase)).support.card := by
+            (a : FourFiveBase)).supportFinset.card := by
     have hconj :
         conjugation ((eAR a : R) : Equiv.Perm X) =
           standardMap (a : FourFiveBase) := by
@@ -140,16 +140,16 @@ theorem subgroup_card_twenty_five_support_distribution
       rw [eRR'.apply_symm_apply]
       rfl
     calc
-      ((eAR a : R) : Equiv.Perm X).support.card =
+      ((eAR a : R) : Equiv.Perm X).supportFinset.card =
           (conjugation
-            ((eAR a : R) : Equiv.Perm X)).support.card := by
-        exact Equiv.Perm.card_support_conj.symm
+            ((eAR a : R) : Equiv.Perm X)).supportFinset.card := by
+        exact Equiv.Perm.card_supportFinset_conj.symm
       _ = (standardMap
-          (a : FourFiveBase)).support.card := by
+          (a : FourFiveBase)).supportFinset.card := by
         rw [hconj]
       _ = ((MulAction.toPermHom
           FourFiveBase TwentyFourFivePoints)
-            (a : FourFiveBase)).support.card :=
+            (a : FourFiveBase)).supportFinset.card :=
         hstandardSupport _
   have hsupportCount (m : ℕ) :
       permutationSubgroupSupportCount R m =
@@ -157,9 +157,9 @@ theorem subgroup_card_twenty_five_support_distribution
     let C :=
       {a : A //
         ((MulAction.toPermHom
-          FourFiveBase TwentyFourFivePoints) a).support.card = m}
+          FourFiveBase TwentyFourFivePoints) a).supportFinset.card = m}
     let D :=
-      {r : R // r.1.support.card = m}
+      {r : R // r.1.supportFinset.card = m}
     let E : C ≃ D := {
       toFun := fun a =>
         ⟨eAR a.1, (hsupport a.1).trans a.prop⟩

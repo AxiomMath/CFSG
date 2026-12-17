@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalGroups.SpecialLinear.SLnThreeLocalDefs
 import CFSG.LinearAlgebra.CubeRootBlock
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -14,49 +16,15 @@ variable {K : Type} [Field K]
 
 private abbrev hn6 : 6 = 6 ∨ 6 = 7 := Or.inl rfl
 
-private theorem eq_zero_or_one_of_card_two [Finite K] (hK : Nat.card K = 2) (x : K) :
-    x = 0 ∨ x = 1 := by
-  by_cases h : x = 0
-  · exact Or.inl h
-  · exact Or.inr (by
-      have : Subsingleton Kˣ := (Nat.card_eq_one_iff_unique.mp (by rw [Nat.card_units, hK])).1
-      have h' := congrArg Units.val (Subsingleton.elim (Units.mk0 x h) 1)
-      simpa using h')
-
-private theorem two_eq_zero_of_card_two [Finite K] (hK : Nat.card K = 2) : (2 : K) = 0 := by
-  rcases eq_zero_or_one_of_card_two hK (2 : K) with h | h
-  · exact h
-  · exfalso
-    have h' : (2 : K) = 1 + 1 := by ring
-    rw [h'] at h
-    exact one_ne_zero (add_right_cancel (h.trans (zero_add 1).symm))
-
 private theorem neg_one_eq_one_of_card_two [Finite K] (hK : Nat.card K = 2) : (-1 : K) = 1 := by
-  have h2 : (2 : K) = 0 := two_eq_zero_of_card_two hK
+  have h2 : (2 : K) = 0 := HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hK
   linear_combination -h2
-
-private theorem three_ne_zero_of_card_two [Finite K] (hK : Nat.card K = 2) : (3 : K) ≠ 0 := by
-  have h2 : (2 : K) = 0 := two_eq_zero_of_card_two hK
-  intro h3
-  have h : (3 : K) = 2 + 1 := by ring
-  rw [h, h2, zero_add] at h3
-  exact one_ne_zero h3
 
 private theorem one_add_blockS [Finite K] (hK : Nat.card K = 2) :
     (1 : Matrix (Fin 2) (Fin 2) K) + blockS K = blockS K * blockS K := by
   have hneg : (-1 : K) = 1 := neg_one_eq_one_of_card_two hK
   ext i j
   fin_cases i <;> fin_cases j <;> simp [blockS, Matrix.mul_apply, Fin.sum_univ_two, hneg]
-
-private theorem blockDiagonal_mul_apply_blk {γ : Type} (M : Fin 3 → Matrix (Fin 2) (Fin 2) K)
-    (N : Matrix Blk γ K) (p : Fin 2) (i : Fin 3) (c : γ) :
-    (blockDiagonal M * N) (p, i) c = ∑ p', M i p p' * N (p', i) c := by
-  simp [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.blockDiagonal_apply, ite_mul]
-
-private theorem mul_blockDiagonal_apply_blk {γ : Type} (M : Fin 3 → Matrix (Fin 2) (Fin 2) K)
-    (N : Matrix γ Blk K) (r : γ) (q : Fin 2) (j : Fin 3) :
-    (N * blockDiagonal M) r (q, j) = ∑ q', N r (q', j) * M j q' q := by
-  simp [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.blockDiagonal_apply, mul_ite]
 
 private theorem exists_blockDiagonal_of_commute_blockS [Finite K] (h3 : (3 : K) ≠ 0)
     (A : Matrix Blk Blk K)
@@ -202,7 +170,7 @@ private theorem mem_range_of_mem_centralizer [Finite K] (hK : Nat.card K = 2)
     {g : StatedSL 6 K}
     (hg : g ∈ Subgroup.centralizer ((c₀ K hn6).range : Set (StatedSL 6 K))) :
     g ∈ (c₀ K hn6).range := by
-  have h3 : (3 : K) ≠ 0 := three_ne_zero_of_card_two hK
+  have h3 : (3 : K) ≠ 0 := three_ne_zero_of_card_eq_two hK
   set M : Matrix (Blk ⊕ Fin 0) (Blk ⊕ Fin 0) K :=
     Matrix.reindexRingEquiv K (blkEquiv hn6)
       (((g : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K)) with hM

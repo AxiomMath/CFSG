@@ -10,21 +10,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private theorem ggL45NtGlue_mul_conj_mul_inv {R : Type} [Group R] (φ : MulAut R) (x : R) :
-    φ * MulAut.conj x * φ⁻¹ = MulAut.conj (φ x) := by
-  ext y
-  simp [MulAut.conj_apply, map_mul, map_inv]
-
-private theorem ggL45NtGlue_eq_inducedAut {K : Type*} [Group K] {R : Type} [Group R]
-    (θ : K ⧸ Subgroup.center K ≃* R) {ψ : MulAut K} {φ : MulAut R}
-    (h : LargeEvenInduces θ (fun k k' => k' = ψ k) φ) : φ = ggInducedAut θ ψ := by
-  ext r
-  obtain ⟨q, rfl⟩ := θ.surjective r
-  induction q using QuotientGroup.induction_on with
-  | H l =>
-    rw [ggInducedAut_apply]
-    exact h l (ψ l) rfl
-
 private theorem ggL45NtGlue_isPElt_zpow {p : ℕ} {M : Type*} [Group M] {α : M}
     (h : GGL45IsPElt p α) (c : ℤ) : GGL45IsPElt p (α ^ c) := by
   obtain ⟨k, hk⟩ := h
@@ -43,18 +28,6 @@ private theorem ggL45NtGlue_isPElt_of_conj {p : ℕ} {R : Type} [Group R] {r : R
   refine ⟨k, ?_⟩
   have h1 : MulAut.conj (r ^ p ^ k) = 1 := by rw [map_pow, hk]
   exact hinj (by rw [h1, map_one])
-
-private theorem ggL45NtGlue_conj_injective {R : Type} [Group R]
-    (hθ : ∀ {r : R}, (∀ s : R, s * r = r * s) → r = 1) :
-    Function.Injective (MulAut.conj : R →* MulAut R) := by
-  rw [injective_iff_map_eq_one]
-  intro r hr
-  apply hθ
-  intro s
-  have h1 := congrArg (fun f : MulAut R => f s) hr
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc s * r = (r * s * r⁻¹) * r := by rw [h1]
-    _ = r * s := by group
 
 private theorem ggL45NtGlue_inCIp_iff {p : ℕ} {K : Type*} [Group K] {R : Type} [Group R]
     (θ : K ⧸ Subgroup.center K ≃* R) (I : Set (MulAut R)) (E : Subgroup (MulAut K))
@@ -88,7 +61,7 @@ private theorem ggL45NtGlue_ntCIp_of_InS {p : ℕ} {K : Type*} [Group K] {R : Ty
       rw [ggInducedAut_apply, hh.2 e he]
     have hconj : ggInducedAut θ e * ggL45NtGlue_aOf θ h * (ggInducedAut θ e)⁻¹ =
         ggL45NtGlue_aOf θ h := by
-      rw [ggL45NtGlue_aOf, ggL45NtGlue_mul_conj_mul_inv, hfix]
+      rw [ggL45NtGlue_aOf, mul_conj_mul_inv, hfix]
     have hcomm : ggInducedAut θ e * ggL45NtGlue_aOf θ h =
         ggL45NtGlue_aOf θ h * ggInducedAut θ e := by
       calc ggInducedAut θ e * ggL45NtGlue_aOf θ h
@@ -209,7 +182,7 @@ private theorem ggL45NtGlue_h2_exponent {p : ℕ} (hp : p.Prime) {K : Type*} [Gr
     ggL45NtGlue_h2_commute hp θ I E hInn hZ' hconj_inj C1 (ψ h) (h ^ c) hψS hcS
   have himg : θ ((ψ h : K) : K ⧸ Subgroup.center K) = θ ((h ^ c : K) : K ⧸ Subgroup.center K) := by
     have hC2b' := hC2b
-    rw [ggL45NtGlue_aOf, ggL45NtGlue_mul_conj_mul_inv, ← map_zpow] at hC2b'
+    rw [ggL45NtGlue_aOf, mul_conj_mul_inv, ← map_zpow] at hC2b'
     have h6 := hconj_inj hC2b'
     rw [ggInducedAut_apply, ← map_zpow, ← QuotientGroup.mk_zpow] at h6
     exact h6
@@ -275,7 +248,7 @@ theorem ggL45NtGlue_H2 {p : ℕ} (hp : p.Prime) {K : Type*} [Group K]
     have hfix : ggInducedAut θ α (θ (h : K ⧸ Subgroup.center K)) =
         θ (h : K ⧸ Subgroup.center K) := by
       apply hconj_inj
-      rw [← ggL45NtGlue_mul_conj_mul_inv]
+      rw [← mul_conj_mul_inv]
       exact hconjA
     have hfix' : θ ((α h : K) : K ⧸ Subgroup.center K) =
         θ (h : K ⧸ Subgroup.center K) := by
@@ -324,7 +297,7 @@ theorem ggL45NtGlue_H3 {p : ℕ} (hp : p.Prime) {K : Type} [Group K] [Finite K]
       calc e' * a₁ * e'⁻¹ = (a₁ * e') * e'⁻¹ := by rw [h]
         _ = a₁ := by group
     apply hconj_inj
-    rw [← ggL45NtGlue_mul_conj_mul_inv]
+    rw [← mul_conj_mul_inv]
     exact hconj
   have hfix₂ : ∀ e ∈ E.map (ggInducedAut θ), e r₂ = r₂ := by
     intro e' he'
@@ -334,7 +307,7 @@ theorem ggL45NtGlue_H3 {p : ℕ} (hp : p.Prime) {K : Type} [Group K] [Finite K]
       calc e' * a₂ * e'⁻¹ = (a₂ * e') * e'⁻¹ := by rw [h]
         _ = a₂ := by group
     apply hconj_inj
-    rw [← ggL45NtGlue_mul_conj_mul_inv]
+    rw [← mul_conj_mul_inv]
     exact hconj
   have hp₁ : GGL45IsPElt p r₁ :=
     ggL45NtGlue_isPElt_of_conj hconj_inj (by rw [← hr₁]; exact ha₁.2.2)
@@ -418,7 +391,7 @@ theorem ggL45TorusH123_of_core {p : ℕ} (hp : p.Prime) {R : Type} [Group R]
   obtain ⟨hψp, hfld, hE, hEcard, _hD4, hEI, hEψ, hsatK, _hRk, _hPi⟩ := hyp
   have hinj : Function.Injective (ggInducedAut θ) := ggInducedAut_injective_of_perfect hK θ
   have hconj_inj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    ggL45NtGlue_conj_injective (fun {r} hr => ggL45Nt_eq_one_of_forall_commute hK θ hr)
+    conj_injective_of_center_trivial (fun {r} hr => ggL45Nt_eq_one_of_forall_commute hK θ hr)
   have hZ' : ¬ p ∣ Nat.card (Subgroup.center K) := by
     refine hZ K (θ.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center K))) ?_ ?_ hK
     · exact θ.surjective.comp (QuotientGroup.mk'_surjective _)
@@ -440,7 +413,7 @@ theorem ggL45TorusH123_of_core {p : ℕ} (hp : p.Prime) {R : Type} [Group R]
     exact hEcard
   obtain ⟨f, hf, u, hu, hord, hind⟩ := hfld
   have hfld' : ∃ f ∈ F, ∃ u ∈ I, orderOf f = p ∧ ggInducedAut θ ψ = u * f * u⁻¹ :=
-    ⟨f, hf, u, hu, hord, (ggL45NtGlue_eq_inducedAut θ hind).symm⟩
+    ⟨f, hf, u, hu, hord, (eq_inducedAut_of_largeEvenInduces θ hind).symm⟩
   have hψ' : (ggInducedAut θ ψ) ^ p = 1 := by rw [← map_pow, hψp, map_one]
   have hcomm' : ∀ e ∈ E.map (ggInducedAut θ),
       e * ggInducedAut θ ψ = ggInducedAut θ ψ * e := by

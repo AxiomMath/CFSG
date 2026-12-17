@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.MS93.S33LamM
 public import CFSG.Quasithin.MS93.S5ALift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -43,14 +46,14 @@ theorem exists_omega5_cover (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a) :
     S33.centralizer_of_eq_one h le_rfl hβ hβker' hAβ hm
   have hAY : M ≤ Subgroup.normalizer
       ((Uq M T L ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_inf (le_normalizer_Uq h.le_normalizer) (le_normalizer_centralizer h.le_normalizer)
+    le_normalizer_inf' (le_normalizer_Uq h.le_normalizer) (le_normalizer_centralizer_of_le_normalizer h.le_normalizer)
   have hreal := S33.realizesVia_nat_of hAV ha hnat hAY hπs hπa
   have hZ : (Subgroup.centralizer (L : Set G)).subgroupOf (Uq M T L) ≤
       fixV (autOn M (Uq M T L)) := by
     intro z hz x hx
-    obtain ⟨g, hgA, rfl⟩ := Setup.mem_autOn_iff.1 hx
+    obtain ⟨g, hgA, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
     apply Subtype.ext
-    rw [InternalSec.coe_conjAct_apply]
+    rw [H13.Ch4.G2Ru.conjAct_apply_coe]
     have hzL : (z : G) ∈ Uq M T L ⊓ Subgroup.centralizer (L : Set G) :=
       ⟨z.2, Subgroup.mem_subgroupOf.1 hz⟩
     rw [hlift.2.1] at hzL
@@ -67,7 +70,7 @@ theorem exists_omega5_cover (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a) :
       (m : G) * (ψ y : G) * (m : G)⁻¹ := by
     intro m y
     rw [hψe, hπa]
-    exact InternalSec.coe_conjAct_apply _ _
+    exact H13.Ch4.G2Ru.conjAct_apply_coe _ _
   refine ⟨(Uq M T L).subtype.comp ψ, fun y => (ψ y).2, fun u hu => ?_, fun m y => hact m y,
     fun y => ⟨fun hy => hψZ y (Subgroup.mem_subgroupOf.2 hy), fun hy => ?_⟩⟩
   · obtain ⟨y, hy⟩ := hψs ⟨u, hu⟩

@@ -7,6 +7,9 @@ public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.LieType.Simplicity.Suzuki
 public import CFSG.Sporadic.Mathieu.M11
+import CFSG.GH74.E2.CompCertsMathieu
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -17,17 +20,6 @@ open Subgroup Blueprint CFSG.Assembly.LowTwoRank
 section Generic
 
 variable {K : Type} [Group K]
-
-theorem center_eq_bot_of_simple_of_not_prime [IsSimpleGroup K] (h : ¬ (Nat.card K).Prime) :
-    center K = ⊥ := by
-  rcases (inferInstance : (center K).Normal).eq_bot_or_eq_top with h1 | h1
-  · exact h1
-  · exfalso
-    have hc : ∀ x y : K, x * y = y * x := fun x y => by
-      have : y ∈ center K := h1 ▸ Subgroup.mem_top y
-      exact Subgroup.mem_center_iff.mp this x
-    let : CommGroup K := { ‹Group K› with mul_comm := hc }
-    exact h IsSimpleGroup.prime_card
 
 theorem isCyclic_of_group_rank_le_one {G : Type} [Group G] [Finite G] (h : Group.rank G ≤ 1) :
     IsCyclic G := by
@@ -132,13 +124,13 @@ private theorem facts_of_psl {n p f : ℕ} (hn : n ≠ 0) (h : LieModel K .PSL n
     (hc : Nat.card K = m) (he : Even m) (hp : ¬ m.Prime) :
     IsSimpleGroup K ∧ Even (Nat.card K) ∧ ¬ (Nat.card K).Prime :=
   facts_of_card (CFSG.LieType.Simplicity.fam_PSL_simplicity K n p f
-    (CFSG.GH74.statedClassicalModel_of_lieModel hn h)).2 hc he hp
+    (LieModel.statedClassicalModel_of_ne_zero hn h)).2 hc he hp
 
 private theorem facts_of_psu {n p f : ℕ} (hn : n ≠ 0) (h : LieModel K .PSU n p f) {m : ℕ}
     (hc : Nat.card K = m) (he : Even m) (hp : ¬ m.Prime) :
     IsSimpleGroup K ∧ Even (Nat.card K) ∧ ¬ (Nat.card K).Prime :=
   facts_of_card (CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity K n p f
-    (CFSG.GH74.statedClassicalModel_of_lieModel hn h)).2 hc he hp
+    (LieModel.statedClassicalModel_of_ne_zero hn h)).2 hc he hp
 
 private theorem facts_of_twistedB2 (h : LieModel K .twistedB2 0 2 3) {m : ℕ}
     (hc : Nat.card K = m) (he : Even m) (hp : ¬ m.Prime) :
@@ -153,14 +145,6 @@ private theorem facts_of_equiv {L : Type} [Group L] (e : K ≃* L) (hs : IsSimpl
     (hc : Nat.card L = m) (he : Even m) (hp : ¬ m.Prime) :
     IsSimpleGroup K ∧ Even (Nat.card K) ∧ ¬ (Nat.card K).Prime :=
   facts_of_card (e.isSimpleGroup_congr.2 hs) (by rw [Nat.card_congr e.toEquiv, hc]) he hp
-
-private theorem card_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
-private theorem card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
 
 theorem ShapeA5.facts (h : ShapeA5 K) :
     IsSimpleGroup K ∧ Even (Nat.card K) ∧ ¬ (Nat.card K).Prime := by
@@ -185,7 +169,7 @@ theorem ShapeA6.facts (h : ShapeA6 K) :
     IsSimpleGroup K ∧ Even (Nat.card K) ∧ ¬ (Nat.card K).Prime := by
   rcases h with he | h
   · obtain ⟨e⟩ := he
-    exact facts_of_equiv e (alternatingGroup.isSimpleGroup (by simp)) card_alt_six
+    exact facts_of_equiv e (alternatingGroup.isSimpleGroup (by simp)) ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
       (by decide) (by norm_num)
   · exact facts_of_psl (by norm_num) h (m := 360)
       (by rw [CFSG.GH74.card_of_lieModel_PSL (by norm_num) h]; decide) (by decide) (by norm_num)
@@ -232,7 +216,7 @@ variable {K : Type} [Group K]
 private theorem center_eq_bot_of_facts
     (hf : IsSimpleGroup K ∧ Even (Nat.card K) ∧ ¬ (Nat.card K).Prime) : center K = ⊥ := by
   have := hf.1
-  exact center_eq_bot_of_simple_of_not_prime hf.2.2
+  exact center_eq_bot_of_isSimpleGroup_of_not_prime hf.2.2
 
 theorem center_eq_bot_of_simpleShapes
     (h : ShapeL28 K ∨ ShapeU33 K ∨ ShapeA6 K ∨ ShapeL33 K ∨ ShapeM11 K ∨ ShapeA5 K ∨ ShapeL27 K ∨
@@ -333,7 +317,7 @@ theorem rank_ge4_of_shape2M12 (h : Shape2M12 K) :
   obtain ⟨-, hc, hM⟩ := h
   have hZ : IsPGroup 2 (center K) := IsPGroup.of_card (n := 1) (by rw [hc]; norm_num)
   refine exists_twoSubgroup_rank_ge_of_quotient (center K) hZ ?_
-  obtain ⟨U, hU, hr⟩ := exists_twoSubgroup_rank_gt (rank3_M12 hM).not_sectionalTwoRankLE
+  obtain ⟨U, hU, hr⟩ := exists_twoSubgroup_rank_gt (rankCertified_of_isSporadic_M12 hM).not_sectionalTwoRankLE
   exact ⟨U, hU, by omega⟩
 
 theorem rank_ge3_of_shape2Sz8 (h : Shape2Sz8 K) :

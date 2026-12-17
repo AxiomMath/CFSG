@@ -297,12 +297,12 @@ theorem s16h_exists_permuting_three_of_ker {A Q : Type*} [Group A] [Finite A] [G
     rw [← Subgroup.relIndex_mul_index hD_le_E, hKcard, hEindex]
   have hQ₁fac : Nat.factorization (Nat.card Q₁) 2 = x := by
     rw [hQ₁card, Nat.factorization_mul (Nat.card_pos (α := ↥K)).ne'
-        (Nat.card_pos (α := ↥J)).ne', Finsupp.add_apply,
+        (Nat.card_pos (α := ↥J)).ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hKodd.not_two_dvd_nat,
       hJ]
     rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num))
-      (pow_ne_zero _ (by norm_num)), Finsupp.add_apply, Nat.factorization_pow,
-      Nat.factorization_pow, Finsupp.smul_apply, Finsupp.smul_apply,
+      (pow_ne_zero _ (by norm_num)), add_apply, Nat.factorization_pow,
+      Nat.factorization_pow, smul_apply, smul_apply,
       Nat.Prime.factorization_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3)]
     simp
@@ -374,7 +374,7 @@ theorem s16h_exists_permuting_three_of_ker {A Q : Type*} [Group A] [Finite A] [G
     rw [hX₁card3, hc, ← pow_add]
   have hX₁fac3 : Nat.factorization (Nat.card ↥X₁) 3 = y := by
     rw [hX₁card2, Nat.factorization_mul (pow_ne_zero _ (by norm_num))
-      (pow_ne_zero _ (by norm_num)), Finsupp.add_apply]
+      (pow_ne_zero _ (by norm_num)), add_apply]
     simp [Nat.factorization_pow, Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2),
       Nat.Prime.factorization_self Nat.prime_three]
   let P3 : Sylow 3 ↥X₁ := Sylow.nonempty.some

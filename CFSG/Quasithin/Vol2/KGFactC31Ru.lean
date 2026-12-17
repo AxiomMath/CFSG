@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.KGFactC31RuScan
 public import CFSG.Quasithin.Vol2.KGFactC31RuTypeE
 public import CFSG.Quasithin.Vol2.KGFactC31RuType64
 public import CFSG.Quasithin.Vol2.KGFactC31RuType32
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public section
 
@@ -23,21 +25,6 @@ theorem pow_eq_one_of_not_dvd {G : Type*} [Group G] [Finite G] {y : G} {p k m : 
   rw [← orderOf_dvd_iff_pow_eq_one, hjo]
   exact Nat.pow_dvd_pow p hjm
 
-theorem prime_dvd_ru {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (h : p ∣ 145926144000) :
-    p = 5 ∨ p = 7 ∨ p = 13 ∨ p = 29 := by
-  have h' : p ∣ 2 ^ 14 * 3 ^ 3 * 5 ^ 3 * 7 * 13 * 29 := by norm_num; exact h
-  rcases (Nat.Prime.dvd_mul hp).mp h' with h1 | h1
-  · rcases (Nat.Prime.dvd_mul hp).mp h1 with h2 | h2
-    · rcases (Nat.Prime.dvd_mul hp).mp h2 with h3 | h3
-      · rcases (Nat.Prime.dvd_mul hp).mp h3 with h4 | h4
-        · rcases (Nat.Prime.dvd_mul hp).mp h4 with h5 | h5
-          · have := Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h5); omega
-          · have := Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h5); omega
-        · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp (hp.dvd_of_dvd_pow h4))
-      · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h3))
-    · exact Or.inr (Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h2)))
-  · exact Or.inr (Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h1)))
-
 variable {A : Type} [Group A]
 
 theorem img_orbSub (e : G₀ ≃* A) (y t : G₀) :
@@ -49,7 +36,7 @@ theorem img_orbSub (e : G₀ ≃* A) (y t : G₀) :
   rfl
 
 theorem card_G₀ :
-    Nat.card G₀ = 145926144000 := card_ruP'
+    Nat.card G₀ = 145926144000 := Sporadic.RuSchreier.card_ruP
 
 section Reduction
 
@@ -83,7 +70,7 @@ theorem exists_ref {M₀ R M V : Subgroup A} (h : RuHyp M₀ R M V) (e : G₀ �
     rcases hinv with ⟨g, hg, hgt⟩ | ⟨g, hg, hgt⟩
     · exact ⟨ruZ, Or.inl rfl, g, hg, hgt⟩
     · exact ⟨ruA0, Or.inr rfl, g, hg, hgt⟩
-  have hτP : τ ∈ ruP := by rcases hτ with rfl | rfl; exacts [ruZ_mem, ruA0_mem]
+  have hτP : τ ∈ ruP := by rcases hτ with rfl | rfl; exacts [ruZ_mem, EvenSporadicStandard.Induction.TMemRu.tmA0_mem]
   set e₁ := conjE e ⟨g, hg⟩ with he₁
   set τ₀ : G₀ := ⟨τ, hτP⟩
   set y₁ : G₀ := (⟨g, hg⟩ : G₀)⁻¹ * y₀ * ⟨g, hg⟩ with hy₁
@@ -169,7 +156,7 @@ theorem exists_ref {M₀ R M V : Subgroup A} (h : RuHyp M₀ R M V) (e : G₀ �
           (⟨g', hg'⟩ : G₀)⁻¹ * y₁ * ((⟨g', hg'⟩ : G₀)⁻¹)⁻¹ := by rw [inv_inv]
       rw [e1, conj_pow, hm]
       group
-  rcases prime_dvd_ru hp hp5 hpd with rfl | rfl | rfl | rfl
+  rcases primes_Ru hp hp5 hpd with rfl | rfl | rfl | rfl
   ·
     have h5 : y₁ ^ 5 ^ 3 = 1 := pow_eq_one_of_not_dvd hp hYk (m := 3)
       (by rw [card_G₀]; norm_num)

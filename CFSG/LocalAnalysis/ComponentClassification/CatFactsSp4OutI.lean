@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4QAlg
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4TCInner
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public noncomputable section
 
@@ -145,7 +146,7 @@ theorem kron_sl_twisted (k : Matrix.SpecialLinearGroup (Fin 2) K) :
     (kron (k : Matrix (Fin 2) (Fin 2) K) 1)ᵀ * kron J₁ (dA a) * kron k 1 = kron J₁ (dA a) := by
   rw [kron_transpose, kron_mul, kron_mul, transpose_one, Matrix.one_mul, Matrix.mul_one,
     show (k : Matrix (Fin 2) (Fin 2) K)ᵀ * J₁ * (k : Matrix (Fin 2) (Fin 2) K) =
-      (k : Matrix (Fin 2) (Fin 2) K).det • J₁ from transpose_mul_J₁_mul _, k.2, one_smul]
+      (k : Matrix (Fin 2) (Fin 2) K).det • J₁ from transpose_mul_gram_two_mul _, k.2, one_smul]
 
 @[expose] def gI (ha : a ≠ 0) : Matrix.SpecialLinearGroup (Fin 2) K →* StatedSp 2 K where
   toFun k := toSp (bA a * kron (k : Matrix (Fin 2) (Fin 2) K) 1 * bAinv a)
@@ -261,7 +262,7 @@ theorem JI_le_X0 (ha : a ≠ 0) : JI ha ≤ X0 K := by
 theorem JI_le_E1_sup_E2 (ha : a ≠ 0) (h2 : (2 : K) ≠ 0) : JI ha ≤ E1 K ⊔ E2 K := by
   intro x hx
   obtain ⟨e₁, he₁, e₂, he₂, rfl⟩ := exists_mul_of_mem_X0 h2 (JI_le_X0 ha hx)
-  exact mul_mem (mem_sup_left he₁) (mem_sup_right he₂)
+  exact mul_mem (Subgroup.mem_sup_left he₁) (Subgroup.mem_sup_right he₂)
 
 theorem aI_comm_gI (ha : a ≠ 0) (k : Matrix.SpecialLinearGroup (Fin 2) K) :
     aI a * (bA a * kron (k : Matrix (Fin 2) (Fin 2) K) 1 * bAinv a) =

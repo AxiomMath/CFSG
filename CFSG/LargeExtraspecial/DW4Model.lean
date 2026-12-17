@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.DWModelHom
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -80,11 +81,11 @@ variable {m : ℕ} (b : Basis (Fin m) (ZMod 2) (Additive V))
   map_one' := by
     apply Subtype.ext
     change affMat (b.repr (X.transl 1)) (Splitting.mat b 1) = 1
-    rw [X.transl_one, map_zero, Finsupp.coe_zero, Splitting.mat_one, affMat_zero_one]
+    rw [X.transl_one, map_zero, FunLike.coe_zero, Splitting.mat_one, affMat_zero_one]
   map_mul' h h' := by
     apply Subtype.ext
     change affMat _ _ = affMat _ _ * affMat _ _
-    rw [affMat_mul, ← Splitting.mat_mul, X.transl_mul, map_add, Finsupp.coe_add,
+    rw [affMat_mul, ← Splitting.mat_mul, X.transl_mul, map_add, FunLike.coe_add,
       Splitting.mat_mulVec]
 
 theorem coe_toSL (h : H) :
@@ -159,7 +160,7 @@ theorem nonempty_centralizer_mulEquiv (hN : 2 ≤ m + 1) {z : H} (hz : z ∈ V)
   have htz : X.toSL b z = cornerTransvection hN := by
     apply Subtype.ext
     rw [coe_toSL_of_mem X b hz, coe_cornerTransvection_eq_affMat, ← hb, Basis.repr_self,
-      Finsupp.single_eq_pi_single]
+      Finsupp.coe_single]
   have hmem : ∀ c : centralizer ({z} : Set H),
       X.toSL b c ∈ centralizer ({cornerTransvection hN} :
         Set (SpecialLinearGroup (Fin (m + 1)) (ZMod 2))) := by
@@ -207,9 +208,9 @@ theorem nonempty_centralizer_mulEquiv (hN : 2 ≤ m + 1) {z : H} (hz : z ∈ V)
       intro i
       have h1 := LinearMap.toMatrix_mulVec_repr b b (f : Additive V →ₗ[ZMod 2] Additive V)
         (b ⟨0, by omega⟩)
-      rw [hfg, Basis.repr_self, Finsupp.single_eq_pi_single, hge] at h1
+      rw [hfg, Basis.repr_self, Finsupp.coe_single, hge] at h1
       have h2 := congrFun h1 i
-      rw [Basis.repr_self, Finsupp.single_eq_pi_single]
+      rw [Basis.repr_self, Finsupp.coe_single]
       exact h2.symm
     obtain ⟨h, hh⟩ := X.exists_toSL_eq b w (hΓ f hfb)
     rw [hfg] at hh
@@ -242,7 +243,7 @@ theorem card_stabilizer_of_finrank_five {E : Type*} [AddCommGroup E] [Module (ZM
       ext v
       simp, Set.ncard_sdiff_singleton_of_mem (Set.mem_univ _), Set.ncard_univ, hcardE]
   have hGL : Nat.card (E ≃ₗ[ZMod 2] E) = 9999360 := by
-    rw [card_linearEquiv_eq hE, Matrix.card_GL_field]
+    rw [card_linearEquiv hE, Matrix.card_GL_field]
     simp [Fin.prod_univ_five, ZMod.card]
   have h := Subgroup.card_mul_index (MulAction.stabilizer (E ≃ₗ[ZMod 2] E) e)
   rw [hidx, hGL] at h

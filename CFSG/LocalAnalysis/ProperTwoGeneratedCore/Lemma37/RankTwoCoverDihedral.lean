@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankTwoCoverCommutator
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -17,13 +18,6 @@ theorem index_zpowers_of_ker_le (ψ : P →* X) (hψ : Function.Surjective ψ) {
   have hle : ψ.ker ≤ Subgroup.zpowers x := fun z hz => hker z hz
   rw [← Subgroup.index_comap_of_surjective _ hψ, ← MonoidHom.map_zpowers,
     Subgroup.comap_map_eq, sup_eq_left.mpr hle]
-
-theorem dihedral_index_zpowers_r_one {m : ℕ} [NeZero m] :
-    (Subgroup.zpowers (r 1 : DihedralGroup m)).index = 2 := by
-  have h := Subgroup.index_mul_card (Subgroup.zpowers (r 1 : DihedralGroup m))
-  rw [Nat.card_zpowers, orderOf_r_one, nat_card] at h
-  have hm : 0 < m := Nat.pos_of_ne_zero (NeZero.ne m)
-  exact Nat.eq_of_mul_eq_mul_right hm h
 
 theorem dihedral_sr_not_mem_zpowers {m : ℕ} :
     (sr 0 : DihedralGroup m) ∉ Subgroup.zpowers (r 1) := by
@@ -48,7 +42,7 @@ theorem exists_cyclic_index_two_of_dihedral_of_two_lt [Finite P] (hP : IsPGroup 
   obtain ⟨s₀, hs₀⟩ := hψ (sr 0)
   set w := r₀⁻¹ * (s₀ * r₀ * s₀⁻¹) with hw
   have hcomm : commutator P ≤ Subgroup.zpowers w :=
-    commutator_le_zpowers_of_index_two ψ hψ hcen (by rw [hr₀]; exact dihedral_index_zpowers_r_one)
+    commutator_le_zpowers_of_index_two ψ hψ hcen (by rw [hr₀]; exact index_zpowers_r_one)
       (by rw [hs₀, hr₀]; exact dihedral_sr_not_mem_zpowers)
   have hψw : ψ w = r (-2) := dihedral_map_w ψ hr₀ hs₀
   have hψw1 : ψ w ≠ 1 := by
@@ -83,7 +77,7 @@ theorem exists_cyclic_index_two_of_dihedral_of_two_lt [Finite P] (hP : IsPGroup 
     Subgroup.zpowers_le.mpr hwr (hcomm (hker z hz))
   refine ⟨r₀, ?_, hkerx⟩
   rw [index_zpowers_of_ker_le ψ hψ hkerx, hr₀]
-  exact dihedral_index_zpowers_r_one
+  exact index_zpowers_r_one
 
 theorem exists_cyclic_index_two_of_dihedral_two (ψ : P →* DihedralGroup 2)
     (hψ : Function.Surjective ψ) (hcen : ∀ c, ψ c = 1 → ∀ g, g * c = c * g)
@@ -93,7 +87,7 @@ theorem exists_cyclic_index_two_of_dihedral_two (ψ : P →* DihedralGroup 2)
   obtain ⟨s₀, hs₀⟩ := hψ (sr 0)
   set w := r₀⁻¹ * (s₀ * r₀ * s₀⁻¹) with hw
   have hcomm : commutator P ≤ Subgroup.zpowers w :=
-    commutator_le_zpowers_of_index_two ψ hψ hcen (by rw [hr₀]; exact dihedral_index_zpowers_r_one)
+    commutator_le_zpowers_of_index_two ψ hψ hcen (by rw [hr₀]; exact index_zpowers_r_one)
       (by rw [hs₀, hr₀]; exact dihedral_sr_not_mem_zpowers)
   have hψw : ψ w = 1 := by rw [dihedral_map_w ψ hr₀ hs₀]; decide
   have hσ : s₀ * r₀ * s₀⁻¹ = r₀ * w := by rw [hw]; group

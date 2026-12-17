@@ -74,26 +74,6 @@ theorem isIrr_smul {Λ : Type*} [Group Λ] {T : Type*} [Group T] [MulDistribMulA
 theorem mem_typeStab {Λ : Subgroup Γ} {hN : XMod.Normalizes ↥Λ Γ Q} {S₀ : Subgroup Q}
     {hS₀ : XMod.IsInv ↥Λ S₀} {x : Γ} : x ∈ typeStab Λ hN hS₀ ↔ XMod.Iso ↥Λ (x • S₀) S₀ := Iff.rfl
 
-theorem isSylowTwoOf_top_conj [Finite Γ] {T : Subgroup Γ} (hT : IsSylowTwoOf T ⊤) (g : Γ) :
-    IsSylowTwoOf (T.map (MulAut.conj g).toMonoidHom) ⊤ := by
-  rw [A4.isSylowTwoOf_iff_maximal] at hT ⊢
-  obtain ⟨-, hTp, hmax⟩ := hT
-  refine ⟨le_top, hTp.map _, fun P _ hP hTP => ?_⟩
-  have hP' : IsPGroup 2 (P.map (MulAut.conj g⁻¹).toMonoidHom) := hP.map _
-  have hTP' : T ≤ P.map (MulAut.conj g⁻¹).toMonoidHom := by
-    intro x hx
-    refine ⟨g * x * g⁻¹, hTP ⟨x, hx, rfl⟩, ?_⟩
-    show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x
-    group
-  have := hmax _ le_top hP' hTP'
-  intro y hy
-  have h1 : g⁻¹ * y * g⁻¹⁻¹ ∈ T := by
-    have := this ⟨y, hy, rfl⟩
-    exact this
-  exact ⟨g⁻¹ * y * g⁻¹⁻¹, h1, by
-    show g * (g⁻¹ * y * g⁻¹⁻¹) * g⁻¹ = y
-    group⟩
-
 theorem exists_fixing_translate [Finite Γ] {Λ T A : Subgroup Γ}
     (hΛ : ∀ g : Γ, ∀ l ∈ Λ, g * l * g⁻¹ ∈ Λ) (hT : IsSylowTwoOf T ⊤) (hAT : A ≤ T)
     {V : Subgroup Q} (hVΛ : XMod.IsInv ↥Λ V) (hVT : ∀ t ∈ T, t • V = V) (g₀ : Γ) :
@@ -115,7 +95,7 @@ theorem exists_fixing_translate [Finite Γ] {Λ T A : Subgroup Γ}
   have hT'syl : IsSylowTwoOf T' Mθ := A4.isSylowTwoOf_mono (isSylowTwoOf_top_conj hT g₀) hT'M le_top
   set A₁ : Subgroup Γ := A ⊓ Mθ with hA₁
   have hA₁p : IsPGroup 2 ↥A₁ := hT.2.1.to_le (inf_le_left.trans hAT)
-  obtain ⟨S, hSsyl, hA₁S⟩ := A4.exists_isSylowTwoOf_ge (inf_le_right : A₁ ≤ Mθ) hA₁p
+  obtain ⟨S, hSsyl, hA₁S⟩ := Loc442Q.exists_sylowTwo_ge (inf_le_right : A₁ ≤ Mθ) hA₁p
   obtain ⟨h, hh, hconj⟩ := A4.exists_conj_of_isSylowTwoOf hT'syl hSsyl
   refine ⟨h * g₀, ?_, ?_⟩
   · rw [mul_smul]
@@ -146,3 +126,28 @@ theorem smul_translate_eq {T : Subgroup Γ} {V : Subgroup Q} (hVT : ∀ t ∈ T,
     _ = g • V := by rw [hVT _ h]
 
 end CFSG.Quasithin.Z391
+
+end
+
+namespace CFSG.Quasithin.SmithD391
+open scoped Pointwise
+variable {Q : Type*} [CommGroup Q]
+
+public theorem exists_iso_of_le_iSup {A : Type*} [Group A] [MulDistribMulAction A Q] {ι : Type*}
+    {S : ι → Subgroup Q} (hS : ∀ i, XMod.IsIrr A (S i)) {V : Subgroup Q} (hV : XMod.IsIrr A V)
+    (hle : V ≤ ⨆ i, S i) : ∃ i, XMod.Iso A V (S i) := by
+  have hinv : ∀ i, XMod.IsInv A (S i) := fun i => (hS i).1
+  have hP : XMod.IsInv A (⨆ i, S i) := XMod.isInv_iSup hinv
+  have h1 : XMod.toSubmod hV.1 ≤ ⨆ i, XMod.toSubmod (hinv i) := by
+    rw [← XMod.toSubmod_iSup hinv]
+    exact (XMod.toSubmod_le_iff (hL := hV.1) (hL' := hP)).2 hle
+  rw [← sSup_range] at h1
+  have hsimple : ∀ m : ↥(Set.range fun i => XMod.toSubmod (hinv i)),
+      IsSimpleModule ↥(XMod.opRing A Q) ↥(m : Submodule ↥(XMod.opRing A Q) (Additive Q)) := by
+    rintro ⟨_, i, rfl⟩
+    exact (XMod.isIrr_iff (hinv i)).1 (hS i)
+  have hVs : IsSimpleModule ↥(XMod.opRing A Q) ↥(XMod.toSubmod hV.1) := (XMod.isIrr_iff hV.1).1 hV
+  obtain ⟨S', ⟨i, rfl⟩, ⟨e⟩⟩ := Submodule.linearEquiv_of_le_sSup (XMod.toSubmod hV.1) _ h1
+  exact ⟨i, (XMod.iso_iff hV.1 (hinv i)).2 ⟨e⟩⟩
+
+end CFSG.Quasithin.SmithD391

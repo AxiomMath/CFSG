@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer2.L5B9
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -119,7 +120,7 @@ theorem invol_conj_x_or_v
       apply ht1
       calc t = g⁻¹ * (g * t * g⁻¹) * g := by group
         _ = 1 := by rw [e]; group
-    have hconj : IsConj t (g * t * g⁻¹) := isConj_conj g t
+    have hconj : IsConj t (g * t * g⁻¹) := isConj_self_conj g t
     by_cases hm : Mixm (c.rco (g * t * g⁻¹))
     · right
       exact hconj.trans (isConj_v_of_Mixm hc (Coord5.Rg_le_T (c := c) hg) hm)

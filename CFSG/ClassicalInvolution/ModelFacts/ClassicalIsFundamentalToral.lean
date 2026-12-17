@@ -25,7 +25,7 @@ theorem isPComponent_two_of_isClassicalMember
     CFSG.IsPComponent 2 (L.subgroupOf (Subgroup.centralizer ({z} : Set Y))) := by
   have hq : CFSG.Open.IsQuasisimple (L ⧸ classicalInvolutionOddCore L) := by
     obtain ⟨e⟩ := h.nonempty_equiv
-    exact CFSG.ComponentClassification.Components.quasisimple_of_equiv e
+    exact Open.IsQuasisimple.of_mulEquiv e
       (isQuasisimple_specialLinearGroup_two h4)
   have hperf : commutator L = ⊤ := h.perfect.commutator_eq_top
   exact (CFSG.ComponentClassification.CatalogueBAlternating.pComponent_two_iff _).2
@@ -36,16 +36,6 @@ end TwoComponent
 section Identify
 
 variable {τ : Tag} {K : Type} [Field K] [Finite K]
-
-theorem eq_top_of_isPComponent_of_isQuasisimple {G : Type*} [Group G] (hG : CFSG.IsQuasisimple G)
-    {p : ℕ} {L : Subgroup G} (hL : CFSG.IsPComponent p L) : L = ⊤ := by
-  have := CFSG.ComponentClassification.CatalogueBAlternating.pComponent_nontrivial hL
-  have := CFSG.ComponentClassification.CatalogueBAlternating.pComponent_perfect hL
-  rcases quasisimple_subnormal_subgroups hG hL.choose_spec.2.1 with h | h
-  · exact h
-  · exfalso
-    exact Group.IsPerfect.not_isMulCommutative L
-      ⟨⟨fun x y => Subtype.ext (Subgroup.mem_center_iff.1 (h x.2) y).symm⟩⟩
 
 theorem isQuasisimple_componentRootSpan_of_five_le (hK : ringChar K ≠ 2) (h5 : 5 ≤ Nat.card K)
     (χ : Multiplicative (Fin τ.rank → ℤ) →* ℤˣ) (i : KernelComponent χ) :
@@ -237,7 +227,7 @@ theorem exists_eq_rankOne_of_isClassicalMember_toral (hp2 : p ≠ 2) (hq : 5 ≤
       ↥(toralCentralizer τ (GaloisField p f) b) :=
     (MulEquiv.subgroupCongr hCz).trans (Subgroup.subgroupOfEquivOfLe hXC)
   have hLCz : L ≤ Subgroup.centralizer ({z} : Set ↥(adjointGroup τ (GaloisField p f))) :=
-    isSubnormal_le h.subnormal
+    IsSubnormal.le h.subnormal
   have hP := isPComponent_two_of_isClassicalMember (by omega) h
   set Jx : Subgroup ↥(toralCentralizer τ (GaloisField p f) b) :=
     (L.subgroupOf (Subgroup.centralizer ({z} : Set ↥(adjointGroup τ (GaloisField p f))))).map

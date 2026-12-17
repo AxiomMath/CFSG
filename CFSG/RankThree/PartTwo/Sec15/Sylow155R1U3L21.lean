@@ -1,13 +1,13 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.AutKinds
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec15.Sylow155R1
 
 open scoped commutatorElement
-open CFSG.RankThree.PartTwo.KFacts (mul_mulAutConj_mul_inv)
 
 variable {Y : Type} [Group Y] {Q : Type} [Group Q]
 
@@ -43,7 +43,7 @@ private theorem commute_and_inv_of_conj_commutator
       simp only [MulAut.mul_apply, hfix β hβx, hfix α hαx, hβx, hαx]
     rw [MulAut.conj_apply] at h
     exact mul_inv_eq_iff_eq_mul.mp h
-  · rw [← mul_mulAutConj_mul_inv β w, map_inv, hw]
+  · rw [← Fischer.mul_conj_mul_inv β w, map_inv, hw]
     calc β * (α * β * α⁻¹ * β⁻¹) * β⁻¹
         = β * α * β * α⁻¹ * (β⁻¹ * β⁻¹) := by group
       _ = β * α * β * α⁻¹ := by rw [hβ2, mul_one]

@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113D42Tor
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113TypeF
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522D42Bar
 public import CFSG.Quasithin.EmptyFaithful.T1515eE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -98,7 +102,7 @@ theorem d42_local
   obtain ⟨eH⟩ := l.hat_equiv
   set Ub := o2Img X S ⊓ Y with hUb
   have hUbY : IsSylowTwoOf Ub Y :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp l.hatBar_cComp) l.sylowBar
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp l.hatBar_cComp) l.sylowBar
   set U := Ub.subgroupOf Y with hU
   have hUS : IsSylowTwoOf U ⊤ := isSylowTwoOf_top_subgroupOf hUbY
   set Kb := modO2Image X K with hKb
@@ -190,8 +194,8 @@ theorem d42_local
         exact (orderOf_map_dvd _ _).trans (by rw [Subgroup.orderOf_mk])
       exact Odd.of_dvd_nat hmodd (h1.trans h2)
     have hαK := map_eq_of_residualOvergroupsAt hP hKSperf hKSne hU2 hUKS hne hαodd hαU
-    refine mem_normalizer_of_modO2Image hKX hKperf hPX hmX ?_
-    refine D42C.mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_mk_mem_normalizer hKX hKperf hPX hmX ?_
+    refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun x hx => ?_
     have h1 : α ⟨x, hKbY hx⟩ ∈ KS.map α.toMonoidHom := ⟨⟨x, hKbY hx⟩, hx, rfl⟩
     rw [hαK] at h1
     have h2 : ((α ⟨x, hKbY hx⟩ : ↥Y) : O2Q X) ∈ Kb := h1
@@ -220,10 +224,10 @@ theorem d42_local
       have hR' : Ab ⊓ Y ≤ Subgroup.normalizer ((Ub : Subgroup (O2Q X)) : Set (O2Q X)) := by
         intro z hz
         have := hZN (show (⟨z, hz.2⟩ : ↥Y) ∈ ZS from hz)
-        exact mem_normalizer_of_mem_normalizer_subgroupOf hUbY.1 this
+        exact OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hUbY.1 this
       have hUbR : IsSylowTwoOf Ub (Ab ⊓ Y) := A4.isSylowTwoOf_mono hUbY
         (le_inf (inf_le_left.trans hSAb) inf_le_right) inf_le_right
-      refine mem_normalizer_of_normal_sylow hUbR hR' ?_
+      refine C126.Nat.le_normalizer_of_normal_sylow hUbR hR' ?_
       exact Subgroup.inf_normalizer_le_normalizer_inf
         ⟨Subgroup.le_normalizer hmbAb, hmbY⟩
     refine Subgroup.eq_of_le_of_card_ge ?_
@@ -299,7 +303,7 @@ theorem type3D4
   have e := m.toEmb512 hk
   have hsimple : IsSimpleGroup (O2Q (oTwoUpper H)) := by
     rcases htype with ⟨hS, -⟩ | ⟨hL2, -⟩
-    · exact isSimpleGroup_of_psl2_or_sz (Or.inr hS)
+    · exact E2.isSimpleGroup_of_psl_or_sz (Or.inr hS)
     · exact isSimpleGroup_of_lieModel_PSL2 hL2
   have heq : K₁ = oTwoUpper H := e.eq_of_isSimpleGroup hsimple
   have hcl : conjClosure Kh₁ T = Kh₁ := e.conjClosure_hat_eq_of_eq heq
@@ -319,12 +323,12 @@ theorem type3D4
     infer_instance
   have hBs : Group.IsSolvable ↥(borelL T L) := by
     rw [← h.borelL_eq_sup hD, sup_comm]
-    exact A3.isSolvable_sup_of_le_normalizer (hD.1.trans inf_le_right)
+    exact B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer (hD.1.trans inf_le_right)
   have hBTs : Group.IsSolvable ↥(borelL T L ⊔ T) := by
     have : Group.IsSolvable ↥T := by
       have := h.sylow.1.isNilpotent
       infer_instance
-    exact A3.isSolvable_sup_of_le_normalizer h.T_le_normalizer_borel
+    exact B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer h.T_le_normalizer_borel
   have hA₀s : Group.IsSolvable ↥((borelL T L ⊔ T) ⊓ X) :=
     Group.isSolvable_of_isSolvable_injective
       (f := Subgroup.inclusion (inf_le_left : (borelL T L ⊔ T) ⊓ X ≤ _))
@@ -366,7 +370,7 @@ theorem type3D4
       x ∈ pCoreOf 2 X := by
     intro x hx h1
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    rw [Vol2.Ch11.SecS.pCoreOf_two_eq_map]
+    rw [C2A3Orbits.pCoreOf_eq_map_pCore]
     exact ⟨_, h1, rfl⟩
   obtain ⟨eH⟩ := modO2_mulEquiv hKhc
   have hS : A318Exclusion ↥(modO2Image X Kh₁) :=

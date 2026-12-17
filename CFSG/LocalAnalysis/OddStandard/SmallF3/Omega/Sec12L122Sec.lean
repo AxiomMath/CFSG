@@ -43,7 +43,7 @@ private theorem isEvenVec_sum {ι : Type} (T : Finset ι) (a : ι → Fin 5 → 
   | empty => simp [IsEvenVec]
   | insert x s hx ih =>
     rw [Finset.sum_insert hx]
-    exact isEvenVec_add (isEvenVec_smul (k x) (ha x (Finset.mem_insert_self x s)))
+    exact sec1011_isEvenVec_add (isEvenVec_smul (k x) (ha x (Finset.mem_insert_self x s)))
       (ih (fun i hi => ha i (Finset.mem_insert_of_mem hi)))
 
 private theorem pow_val_add {V : Subgroup G} (hsq : ∀ v ∈ V, v * v = 1) (x : ↥V)
@@ -209,9 +209,9 @@ theorem sec122_section {V B Y : Subgroup G} {φ : (Fin 5 → ZMod 2) → G} {f :
         rw [f_pow, hf_uV σ (mem_A5fin.1 hσ)]
         rw [show (((φB (permVec σ wpair)) ^ (n (σ 0)).val : ↥B) : G)
               = ((φB (permVec σ wpair) : ↥B) : G) ^ (n (σ 0)).val from rfl,
-            hφBv (permVec σ wpair) (isEvenVec_permVec σ wpair_even)]]
+            hφBv (permVec σ wpair) (permVec_even σ wpair_even)]]
     rw [phi_prod A5fin (fun σ => permVec σ wpair) (fun σ => (n (σ 0)).val)
-          (fun σ _ => isEvenVec_permVec σ wpair_even)]
+          (fun σ _ => permVec_even σ wpair_even)]
     rw [count_id n hn]
   refine ⟨s, hsV, hsadd, hfs, ?_⟩
   intro y hy σ₀ hσ₀ n hn
@@ -236,8 +236,8 @@ theorem sec122_section {V B Y : Subgroup G} {φ : (Fin 5 → ZMod 2) → G} {f :
     obtain ⟨σ', hσ'alt, hσ'⟩ := hperm.2.2.2.1 y hy
     have heq : ∀ v, IsEvenVec v → permVec σ₀ v = permVec σ' v := by
       intro v hv
-      exact hperm.2.1 (permVec σ₀ v) (permVec σ' v) (isEvenVec_permVec σ₀ hv)
-        (isEvenVec_permVec σ' hv) (by rw [← hσ₀ v hv, hσ' v hv])
+      exact hperm.2.1 (permVec σ₀ v) (permVec σ' v) (permVec_even σ₀ hv)
+        (permVec_even σ' hv) (by rw [← hσ₀ v hv, hσ' v hv])
     have hEq : σ₀ = σ' := permVec_injective_five heq
     rw [hEq]
     exact hσ'alt
@@ -267,8 +267,8 @@ theorem sec122_section {V B Y : Subgroup G} {φ : (Fin 5 → ZMod 2) → G} {f :
       calc (y * yσ σ) * φ v * (y * yσ σ)⁻¹
           = y * (yσ σ * φ v * (yσ σ)⁻¹) * y⁻¹ := by group
         _ = y * φ (permVec σ v) * y⁻¹ := by rw [hyσ σ hσ v hv]
-        _ = φ (permVec σ₀ (permVec σ v)) := hσ₀ (permVec σ v) (isEvenVec_permVec σ hv)
-        _ = φ (permVec (σ₀ * σ) v) := by rw [permVec_mul]
+        _ = φ (permVec σ₀ (permVec σ v)) := hσ₀ (permVec σ v) (permVec_even σ hv)
+        _ = φ (permVec (σ₀ * σ) v) := by rw [sec4F_permVec_mul]
     have hact2 : ∀ v, IsEvenVec v →
         yσ (σ₀ * σ) * φ v * (yσ (σ₀ * σ))⁻¹ = φ (permVec (σ₀ * σ) v) :=
       fun v hv => hyσ (σ₀ * σ) hσ₀σ v hv

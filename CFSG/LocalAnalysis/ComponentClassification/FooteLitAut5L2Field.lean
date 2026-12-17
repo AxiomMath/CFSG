@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitAut5L2Cent
+import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGammaL2ProjectiveHilbert90
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -36,8 +38,8 @@ theorem conj_centralizer_l2 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 �
   obtain ⟨y₀, hy₀r, hy₀2, hy₀C⟩ := exists_field_central hodd hsq hn hp hp2 hF x.right hσ
   have hy₀r1 : y₀.right ≠ 1 := by rw [hy₀r]; exact hxr
   obtain ⟨hy₀o, -, -⟩ := field_involution_facts hp hF hy₀2 hy₀r1
-  obtain ⟨C, hC⟩ := exists_conj_inr_of_involution hodd x hxo hxr
-  obtain ⟨C₀, hC₀⟩ := exists_conj_inr_of_involution hodd y₀ hy₀o hy₀r1
+  obtain ⟨C, hC⟩ := GorensteinWalter.pGammaL2_involution_conj_inr hodd x hxo hxr
+  obtain ⟨C₀, hC₀⟩ := GorensteinWalter.pGammaL2_involution_conj_inr hodd y₀ hy₀o hy₀r1
   set g : PGammaL2 F := SemidirectProduct.inl C * (SemidirectProduct.inl C₀)⁻¹ with hg
   have hxg : x = g * y₀ * g⁻¹ := by
     have h1 : x = SemidirectProduct.inl C * SemidirectProduct.inr x.right *
@@ -71,7 +73,7 @@ theorem conj_centralizer_l2 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 �
   obtain ⟨h, hh⟩ := MulAction.exists_smul_eq Y R₁ R
   refine ⟨h, fun r hr => ?_⟩
   have hr' : h⁻¹ * r * h ∈ (R₁ : Subgroup Y) := by
-    rw [← mem_smul_sylow_iff, hh]
+    rw [← GH74.GLS.Bg.L1621.mem_smul_sylow, hh]
     exact hr
   rw [MulAut.mul_apply, MulAut.mul_apply, ← map_inv, MulAut.conj_apply, MulAut.conj_apply,
     inv_inv, hR₁fix _ hr']
@@ -136,7 +138,7 @@ theorem field_inner_l2 {p f : ℕ}
         _ = g := by rw [hx'2, one_mul, mul_one]] at h1
   have hRp := IsPGroup.to_sup_of_normal_right' hx'p hT₀ hle
   obtain ⟨t, ht, w, -, hwC, hxtw⟩ := decomp_fieldInv hp hp2 hF hodd hsq hq4 hn
-    (zpowers x' ⊔ (stdT F).map (incl F)) hRp le_sup_right x' (mem_sup_left (mem_zpowers x'))
+    (zpowers x' ⊔ (stdT F).map (incl F)) hRp le_sup_right x' (Subgroup.mem_sup_left (mem_zpowers x'))
     hx'2 (by rw [hx'r]; exact hxr)
   obtain ⟨t₀, ht₀, rfl⟩ := ht
   have hwr : w.right = x.right := by

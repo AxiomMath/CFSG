@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.OrthogonalInvolutions.Basic
 import CFSG.LargeExtraspecial.AS35QCoLin
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -23,7 +27,7 @@ theorem apply_apply_add_apply_add_self_eq_zero {ω : V ≃ₗ[ZMod 2] V} (hω3 :
     rw [inf_comm]
     exact AS35QCo.fixSpace_inf_commSpace (show Odd 3 by decide) h
   have hUinv : ∀ u ∈ commSpace ω, ω u ∈ commSpace ω :=
-    fun u hu => AS35QCo.apply_mem_commSpace (rfl) hu
+    fun u hu => DW.apply_mem_commSpace_of_commute (rfl) hu
   exact AS35QCo.sq_add_add_eq_zero h hUinv hfree hu
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -32,7 +36,7 @@ theorem apply_apply_eq_add_apply {ω : V ≃ₗ[ZMod 2] V} (hω3 : orderOf ω = 
   have h := apply_apply_add_apply_add_self_eq_zero hω3 hu
   have h1 : ω (ω u) + (ω u + u) = 0 := by rw [← add_assoc]; exact h
   have h2 : ω (ω u) = -(ω u + u) := eq_neg_of_add_eq_zero_left h1
-  rw [neg_add, AS35QCo.neg_eq_self', AS35QCo.neg_eq_self', add_comm] at h2
+  rw [neg_add, neg_eq_self', neg_eq_self', add_comm] at h2
   exact h2
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -128,7 +132,7 @@ theorem finrank_orthogonal_span_pair_inf {ω : V ≃ₗ[ZMod 2] V} (hq : q.polar
     intro x hx
     rcases hx with rfl | rfl
     · exact hc
-    · exact AS35QCo.apply_mem_commSpace rfl hc
+    · exact DW.apply_mem_commSpace_of_commute rfl hc
   have hℓdim : finrank (ZMod 2) ℓ = 2 := finrank_span_apply_eq_two hω3 hc hc0
   have hcompl : IsCompl (commSpace ω) (fixSpace ω) :=
     isCompl_commSpace_fixSpace hq hωq hω3
@@ -182,7 +186,7 @@ theorem orthogonal_span_pair_inf_eq {ω : V ≃ₗ[ZMod 2] V} (hq : q.polarBilin
     intro x hx
     rcases hx with rfl | rfl
     · exact hc
-    · exact AS35QCo.apply_mem_commSpace rfl hc
+    · exact DW.apply_mem_commSpace_of_commute rfl hc
   exact (Submodule.eq_of_le_of_finrank_eq hle (by rw [hdim, hdimℓ])).symm
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -213,13 +217,13 @@ theorem span_pair_inf_span_pair_eq_bot {ω : V ≃ₗ[ZMod 2] V} (hω3 : orderOf
     intro y hy
     rcases hy with rfl | rfl
     · exact hc
-    · exact AS35QCo.apply_mem_commSpace rfl hc
+    · exact DW.apply_mem_commSpace_of_commute rfl hc
   have hWU : W ≤ commSpace ω := by
     rw [show W = Submodule.span (ZMod 2) {u₀, ω u₀} from rfl, Submodule.span_le]
     intro y hy
     rcases hy with rfl | rfl
     · exact hu₀
-    · exact AS35QCo.apply_mem_commSpace rfl hu₀
+    · exact DW.apply_mem_commSpace_of_commute rfl hu₀
   have hℓdim : finrank (ZMod 2) ℓ = 2 := finrank_span_apply_eq_two hω3 hc hc0
   have hu₀0 : u₀ ≠ 0 := by
     intro h
@@ -272,13 +276,13 @@ theorem commSpace_eq_sup_span_pair {ω : V ≃ₗ[ZMod 2] V} (hω3 : orderOf ω 
     intro y hy
     rcases hy with rfl | rfl
     · exact hc
-    · exact AS35QCo.apply_mem_commSpace rfl hc
+    · exact DW.apply_mem_commSpace_of_commute rfl hc
   have hWU : W ≤ commSpace ω := by
     rw [show W = Submodule.span (ZMod 2) {u₀, ω u₀} from rfl, Submodule.span_le]
     intro y hy
     rcases hy with rfl | rfl
     · exact hu₀
-    · exact AS35QCo.apply_mem_commSpace rfl hu₀
+    · exact DW.apply_mem_commSpace_of_commute rfl hu₀
   have hℓdim : finrank (ZMod 2) ℓ = 2 := finrank_span_apply_eq_two hω3 hc hc0
   have hu₀0 : u₀ ≠ 0 := by
     intro h
@@ -306,7 +310,7 @@ theorem sub_apply_mem_span_pair_of_commute {ω : V ≃ₗ[ZMod 2] V}
   have hpO : p ∈ TauCeti.QuadraticMap.orthogonalGroup q :=
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr hpq
   have hmU : p u₀ - u₀ ∈ commSpace ω :=
-    (commSpace ω).sub_mem (AS35QCo.apply_mem_commSpace hpω hu₀) hu₀
+    (commSpace ω).sub_mem (DW.apply_mem_commSpace_of_commute hpω hu₀) hu₀
   have hpωc : p (ω c) = ω c := by
     rw [← mul_apply_eq_comp, hpω, mul_apply_eq_comp, hpc]
   have hmorth : p u₀ - u₀ ∈ LinearMap.BilinForm.orthogonal q.polarBilin ℓ := by
@@ -325,11 +329,14 @@ theorem sub_apply_mem_span_pair_of_commute {ω : V ≃ₗ[ZMod 2] V}
       intro y hy
       change ((q.polarBilin).flip (p u₀ - u₀)) y = 0
       rcases hy with rfl | rfl
-      · simpa [LinearMap.BilinForm.flip_apply] using hc0'
-      · simpa [LinearMap.BilinForm.flip_apply] using hωc0
+      · simpa [LinearMap.BilinForm.flip_apply, QuadraticMap.polar_comm (⇑q) (p u₀),
+          QuadraticMap.polar_comm (⇑q) u₀] using hc0'
+      · simpa [LinearMap.BilinForm.flip_apply, QuadraticMap.polar_comm (⇑q) (p u₀),
+          QuadraticMap.polar_comm (⇑q) u₀] using hωc0
     rw [LinearMap.BilinForm.mem_orthogonal_iff]
     intro y hy
-    simpa [LinearMap.BilinForm.flip_apply] using hker hy
+    simpa [LinearMap.BilinForm.flip_apply, QuadraticMap.polar_comm (⇑q) (p u₀),
+      QuadraticMap.polar_comm (⇑q) u₀] using hker hy
   have hℓeq := orthogonal_span_pair_inf_eq hq hωq hω3 h4 hc hc0 hqc
   have hmℓ : p u₀ - u₀ ∈ ℓ := by
     change p u₀ - u₀ ∈ Submodule.span (ZMod 2) {c, ω c}
@@ -462,7 +469,7 @@ theorem card_centralizer_le_two {ω : V ≃ₗ[ZMod 2] V} (hq : q.polarBilin.Non
     have := Submodule.finrank_mono h
     have hℓdim : finrank (ZMod 2) ℓ = 2 := finrank_span_apply_eq_two hω3 hc hc0
     omega
-  obtain ⟨u₀, hu₀, hu₀not⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+  obtain ⟨u₀, hu₀, hu₀not⟩ := not_le_iff_exists_mem_notMem.mp hnotle
   let L : Submodule (ZMod 2) V := ℓ ⊓ LinearMap.ker (q.polarBilin u₀)
   have hLdim : finrank (ZMod 2) L ≤ 1 :=
     finrank_span_pair_inf_ker_le_one hq hωq hω3 h4 hc hc0 hqc hu₀ hu₀not
@@ -486,7 +493,7 @@ theorem card_centralizer_le_two {ω : V ≃ₗ[ZMod 2] V} (hq : q.polarBilin.Non
       (Subgroup.mem_centralizer_singleton_iff.mp hrc) hval
   have hcard : Nat.card P₀ ≤ Nat.card L := Nat.card_le_card_of_injective f hf
   have hLcard : Nat.card L ≤ 2 := by
-    rw [AS35QCo.natCard_submodule]
+    rw [natCard_submodule]
     calc 2 ^ finrank (ZMod 2) L ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) hLdim
       _ = 2 := by norm_num
   exact le_trans hcard hLcard

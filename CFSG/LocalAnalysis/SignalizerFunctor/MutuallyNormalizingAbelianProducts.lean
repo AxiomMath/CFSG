@@ -34,6 +34,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -42,17 +43,6 @@ universe groupUniverse
 namespace CFSG.SignalizerFunctor.Helpers
 
 variable {GroupType : Type groupUniverse} [Group GroupType]
-
-theorem mutually_normalizing_abelian_intersection_central
-    (first second : Subgroup GroupType)
-    (first_abelian : IsMulCommutative first) (second_abelian : IsMulCommutative second) :
-    first ⊓ second ≤ Subgroup.centralizer ((first ⊔ second : Subgroup GroupType) : Set GroupType) := by
-  let := first_abelian
-  let := second_abelian
-  apply Subgroup.le_centralizer_iff.mpr
-  apply sup_le
-  · exact (Subgroup.le_centralizer first).trans (Subgroup.centralizer_le inf_le_left)
-  · exact (Subgroup.le_centralizer second).trans (Subgroup.centralizer_le inf_le_right)
 
 theorem mutually_normalizing_abelian_product_derived
     (first second : Subgroup GroupType)
@@ -95,6 +85,6 @@ theorem mutually_normalizing_abelian_product_class_two
       Subgroup.centralizer ((first ⊔ second : Subgroup GroupType) : Set GroupType) :=
   (mutually_normalizing_abelian_product_derived first second first_abelian second_abelian
     first_normalizes second_normalizes).trans
-      (mutually_normalizing_abelian_intersection_central first second first_abelian second_abelian)
+      (abelian_inf_le_centralizer_sup first second first_abelian second_abelian)
 
 end CFSG.SignalizerFunctor.Helpers

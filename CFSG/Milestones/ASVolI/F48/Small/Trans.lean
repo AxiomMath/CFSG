@@ -107,7 +107,7 @@ theorem burnsideF48s_geodUnique_of_iso {V W : Type*} {Γ : SimpleGraph V} {Δ : 
     intro r hr
     show Δ.dist (r.map φ hmap 0) (r.map φ hmap m) = m
     simp only [GPath.map_apply]
-    rw [H13.F431.F45.iso_dist]
+    rw [SimpleGraph.Iso.dist_eq]
     exact hr
   have h' := h (p.map φ hmap) (q.map φ hmap) (hgeo p hp) (hgeo q hq) (by simp [h0]) (by simp [hm])
   refine GPath.ext' fun i hi => ?_

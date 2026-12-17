@@ -161,7 +161,7 @@ theorem Ctx411.tt : (t : G) * t = 1 := congrArg Subtype.val (sq_S e t)
 
 theorem Ctx411.sq_mem {x : G} (hx : x ∈ Rstar S (t : G)) : x * x = 1 ∨ x * x = (t : G) := by
   have hxt : ∀ y ∈ Rstar S (t : G), y * (t : G) = (t : G) * y := fun y hy =>
-    Subgroup.mem_centralizer_singleton_iff.1 (S3.Op_le 2 _ (Subgroup.mem_inf.1 hy).1)
+    Subgroup.mem_centralizer_singleton_iff.1 (FF79.m42_Op_le 2 _ (Subgroup.mem_inf.1 hy).1)
   refine C.center_le (mul_mem hx hx) ?_
   intro y hy
   rcases C.comm_vec_mem hx hy with h | h
@@ -201,7 +201,7 @@ theorem Ctx411.Rstar_extraspecial : IsExtraspecialPlus 4 (Rstar S (t : G)) := by
     rw [Subgroup.zpowers_le, Subgroup.mem_center_iff]
     intro y
     apply Subtype.ext
-    exact Subgroup.mem_centralizer_singleton_iff.1 (S3.Op_le 2 _ (Subgroup.mem_inf.1 y.2).1)
+    exact Subgroup.mem_centralizer_singleton_iff.1 (FF79.m42_Op_le 2 _ (Subgroup.mem_inf.1 y.2).1)
   have hcomm : ∀ x y : ↥(Rstar S (t : G)), ⁅x, y⁆ ∈ Subgroup.zpowers tR := by
     intro x y
     rcases C.comm_vec_mem x.2 y.2 with h | h
@@ -238,7 +238,7 @@ theorem Ctx411.Rstar_extraspecial : IsExtraspecialPlus 4 (Rstar S (t : G)) := by
     rw [Subgroup.card_top, C.card_Rs, hZ] at h2
     omega
   have hP : IsPGroup 2 ↥(Rstar S (t : G)) := (S3.Op_isPGroup 2 _).to_le inf_le_left
-  refine ⟨CFSG.LargeExtraspecial.S9.isExtraspecialPGroup_of_center hP hZ hZc hcomm hsq hcent hnab,
+  refine ⟨Quasithin.RonanF95.isExtraspecial_of_pairing hP hZ hZc hcomm hsq hcent hnab,
     ?_, S ⊓ Op 2 (Cen (t : G)), CFSG.RankThree.PartTwo.Sec21.FF84.S4.Ctx411.R_le_Rs, isEA_of_le C.hSE inf_le_left, ?_⟩
   · rw [C.card_Rs]
     norm_num

@@ -30,8 +30,8 @@ theorem thirtytwo_le_card_Vn (hS : Sit H M S) {δ : Geo H M} (hδ : vtype δ = f
 theorem relIndex_ge_eight (hS : Sit H M S) (hII : CaseII H M) {β l δ : Geo H M}
     (hβ : vtype β = false) (hl : l ∈ nbrs β) (hlδ : l ∈ nbrs δ) (hδ : δ ≠ β) :
     8 ≤ (Vn δ ⊓ Vn β).relIndex (Vn δ) := by
-  have hlt : vtype l = true := Std.vtype_nbr_S5 hβ hl
-  have hvδ : vtype δ = false := Std.vtype_nbr_S3 hlt (Std.mem_nbrs_symm.mp hlδ)
+  have hlt : vtype l = true := S34.cii_vtype_true hβ hl
+  have hvδ : vtype δ = false := Kleidman.F204.vtype_nbr_false hlt (Std.mem_nbrs_symm.mp hlδ)
   have hc : Vn δ ⊓ Vn β = Zv l := by rw [inf_comm]; exact hII β l δ hβ hl hlδ hδ
   have h1 := thirtytwo_le_card_Vn hS hvδ
   have h2 := Subgroup.relIndex_mul_card (H := Vn δ ⊓ Vn β) (K := Vn δ)

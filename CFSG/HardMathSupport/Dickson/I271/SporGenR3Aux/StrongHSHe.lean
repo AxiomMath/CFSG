@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.NoSigStrong
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.HSFive
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.HeSeven
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -16,9 +17,6 @@ open CFSG.Open CFSG.Blueprint CFSG.LocalAnalysis.GLTheoremB
 open Subgroup CFSG.RankThree.PartOne CFSG.RankThree.Native CFSG.Sporadic.Schreier
   CFSG.Sporadic.SmallOddCore CFSG.RankThree.PartTwo.Sec4 CFSG.Sporadic.HeldB
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
-
-theorem strongHSHe_coprime_five {n : ℕ} (h : n ≤ 2) (hpos : 0 < n) : Nat.Coprime 5 n := by
-  interval_cases n <;> norm_num
 
 theorem strongHSHe_coprime_seven {n : ℕ} (h : n ≤ 2) (hpos : 0 < n) : Nat.Coprime 7 n := by
   interval_cases n <;> norm_num
@@ -82,7 +80,7 @@ theorem rkAut_hs100P_five (hOut : SporadicOuterLeTwo) : RkAut 5 ↥hs100P := by
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.HS.nonempty_mulEquiv
   have b₀ : NativeSporadic.HS ≃* Spor .HS := b
   have hoP : Nat.card (Outer ↥hs100P) ≤ 2 := hOut _ hsimpleP hnabP .HS ⟨g.trans b₀⟩
-  exact rkAut_of_simple Nat.prime_five hZP (strongHSHe_coprime_five hoP Nat.card_pos)
+  exact rkAut_of_simple Nat.prime_five hZP (coprime_five_of_le_two hoP Nat.card_pos)
     hs100P_elemAbelian_twentyfive
 
 theorem rkAut_HS_five (hOut : SporadicOuterLeTwo) {T : Type} [Group T]

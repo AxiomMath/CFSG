@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.R3c9Bnd
 public import CFSG.Quasithin.EmptyFaithful.R3c8Lie
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -156,7 +157,7 @@ structure BorelData (Y : Type) [Group Y] [Finite Y] : Prop where
 theorem borelData_of_bender {Y : Type} [Group Y] [Finite Y]
     (hB : fusionIsBenderGroup Y) (hpkg : R3c8.BorelPkg Y) : BorelData Y := by
   refine ⟨hpkg, fun T hT => ?_⟩
-  obtain ⟨T', rfl⟩ := exists_sylow_of_isSylowTwoOf_top hT
+  obtain ⟨T', rfl⟩ := QA24.exists_sylow_two_of_top hT
   obtain ⟨D, hD⟩ := exists_borelSetup hB T'
   refine ⟨sylowCenter (T' : Subgroup Y), ?_,
     fun E hET hE1 hN => R3c9.bender_center_le hB T' hET hE1 hN⟩
@@ -175,7 +176,7 @@ omit [Finite G] in
 theorem center_le_of_isSylowTwoOf {L Q : Subgroup G} (hZ : centerOf L = pCoreOf 2 L)
     (hQ : IsSylowTwoOf Q L) : ∀ z ∈ Subgroup.center ↥L, (z : G) ∈ Q := by
   intro z hz
-  have h1 : (z : G) ∈ centerOf L := SBc2.mem_centerOf_iff_center.mpr hz
+  have h1 : (z : G) ∈ centerOf L := C35Pf.mem_centerOf_iff.mpr hz
   rw [hZ] at h1
   exact QuasithinUnique.EscapingLocal.pCoreOf_le_of_isSylowTwoOf hQ h1
 
@@ -263,7 +264,7 @@ theorem centralizes_of_borel_fixed {L Q A V : Subgroup G} {v : G}
     obtain ⟨l, rfl⟩ := hsurj x
     have hl : l ∈ Subgroup.normalizer (P' : Set ↥L) := by rw [← hNcomap]; exact hx
     have hlN : (l : G) ∈ Subgroup.normalizer (Q : Set G) :=
-      (SBc2.mem_normalizer_subgroupOf_iff hPL l).mp hl
+      (kg7One_mem_normalizer_iff hPL l).mp hl
     exact ⟨l, rfl, l.2, hlN⟩
   have hNA : Subgroup.normalizer (T : Set (↥L ⧸ Z)) ≤
       Subgroup.normalizer (Abar : Set (↥L ⧸ Z)) := by
@@ -271,7 +272,7 @@ theorem centralizes_of_borel_fixed {L Q A V : Subgroup G} {v : G}
     obtain ⟨l, rfl, hlB⟩ := hNT x hx
     have hlA : (l : G) ∈ Subgroup.normalizer (A : Set G) := hBA hlB
     have hlA' : l ∈ Subgroup.normalizer ((A.subgroupOf L : Subgroup ↥L) : Set ↥L) :=
-      (SBc2.mem_normalizer_subgroupOf_iff hAL l).mpr hlA
+      (kg7One_mem_normalizer_iff hAL l).mpr hlA
     refine A4.mem_normalizer_of_conj_mem fun abar habar => ?_
     obtain ⟨a, ha, rfl⟩ := habar
     refine ⟨l * a * l⁻¹, (Subgroup.mem_normalizer_iff.mp hlA' a).mp ha, ?_⟩
@@ -282,7 +283,7 @@ theorem centralizes_of_borel_fixed {L Q A V : Subgroup G} {v : G}
     obtain ⟨l, rfl, hlB⟩ := hNT x hx
     have hlV : (l : G) ∈ Subgroup.normalizer (V : Set G) := hBV hlB
     have hlV' : l ∈ Subgroup.normalizer ((V.subgroupOf L : Subgroup ↥L) : Set ↥L) :=
-      (SBc2.mem_normalizer_subgroupOf_iff hVL l).mpr hlV
+      (kg7One_mem_normalizer_iff hVL l).mpr hlV
     refine A4.mem_normalizer_of_conj_mem fun vbar hvbar => ?_
     obtain ⟨a, ha, rfl⟩ := hvbar
     refine ⟨l * a * l⁻¹, (Subgroup.mem_normalizer_iff.mp hlV' a).mp ha, ?_⟩
@@ -309,7 +310,7 @@ theorem centralizes_of_borel_fixed {L Q A V : Subgroup G} {v : G}
     rw [hb, Subgroup.mem_bot] at hmem
     have : (⟨x, hxL⟩ : ↥L) ∈ π.ker := hmem
     rw [hker] at this
-    exact SBc2.mem_centerOf_iff_center.mpr this
+    exact C35Pf.mem_centerOf_iff.mpr this
   have hVA' : ∀ x ∈ Vbar, (∀ a ∈ Abar, a * x = x * a) → x = 1 := by
     rintro _ ⟨x₀, hx₀, rfl⟩ hc
     have hxV : (x₀ : G) ∈ V := Subgroup.mem_subgroupOf.mp hx₀
@@ -323,8 +324,8 @@ theorem centralizes_of_borel_fixed {L Q A V : Subgroup G} {v : G}
       have hmem : (x₀ * ⟨a, haL⟩ * x₀⁻¹ * ⟨a, haL⟩⁻¹ : ↥L) ∈ Z := by
         rw [← hker]
         exact h3
-      exact SBc2.mem_centerOf_iff_center.mpr hmem
-    have : x₀ ∈ Z := SBc2.mem_centerOf_iff_center.mp hcen
+      exact C35Pf.mem_centerOf_iff.mpr hmem
+    have : x₀ ∈ Z := C35Pf.mem_centerOf_iff.mp hcen
     rw [← hker] at this
     exact this
   obtain ⟨Zc, hZc1, hZc⟩ := hD.center T hTsyl
@@ -408,7 +409,7 @@ theorem le_normalizer_or_le_of_bender {L Q H : Subgroup G}
     have h1 : (⟨g, hgL⟩ : ↥L) ∈ Subgroup.normalizer (P' : Set ↥L) := by
       rw [← hNcomap]
       exact hmem
-    exact (SBc2.mem_normalizer_subgroupOf_iff hPL ⟨g, hgL⟩).mp h1
+    exact (kg7One_mem_normalizer_iff hPL ⟨g, hgL⟩).mp h1
 
 end Glue
 

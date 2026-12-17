@@ -6,6 +6,7 @@ public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -141,19 +142,8 @@ theorem sl2_isSimpleGroup {K : Type} [Field K] [CharP K 2] (h4 : 4 ≤ Nat.card 
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hc.symm)
   exact e.isSimpleGroup
 
-theorem card_galoisField_two_four : Nat.card (GaloisField 2 4) = 16 := by
-  rw [GaloisField.card 2 4 (by norm_num)]
-  norm_num
-
 theorem sl2_sixteen_isSimpleGroup : IsSimpleGroup (SpecialLinearGroup (Fin 2) (GaloisField 2 4)) :=
-  sl2_isSimpleGroup (by rw [card_galoisField_two_four]; norm_num)
-
-theorem card_sl2_sixteen : Nat.card (SpecialLinearGroup (Fin 2) (GaloisField 2 4)) = 4080 := by
-  have : Fintype (GaloisField 2 4) := Fintype.ofFinite _
-  have hq : Fintype.card (GaloisField 2 4) = 16 := by
-    rw [← Nat.card_eq_fintype_card, card_galoisField_two_four]
-  rw [Matrix.card_SL_field (n := 2), hq, Fin.prod_univ_two]
-  norm_num
+  sl2_isSimpleGroup (by rw [nat_card_galoisField]; norm_num)
 
 end SL2
 
@@ -182,7 +172,7 @@ theorem isPGroup_two_or_seventeen_dvd [Finite X] (π : X →* N) (hπ : Function
     have hK2 : IsPGroup 2 π.ker := hO.to_le hKO
     have h17 : 17 ∣ Nat.card X := by
       have h1 : Nat.card X = Nat.card O * Nat.card (X ⧸ O) := Subgroup.card_eq_card_quotient_mul_card_subgroup O |>.trans (mul_comm _ _)
-      have h2 : Nat.card (X ⧸ O) = 4080 := by rw [Nat.card_congr e.toEquiv, card_sl2_sixteen]
+      have h2 : Nat.card (X ⧸ O) = 4080 := by rw [Nat.card_congr e.toEquiv, card_SL2_sixteen]
       rw [h1, h2]
       exact Dvd.dvd.mul_left (by norm_num) _
     have h3 : Nat.card X = Nat.card π.ker * Nat.card N := by

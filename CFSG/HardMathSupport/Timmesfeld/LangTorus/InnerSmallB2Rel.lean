@@ -158,13 +158,6 @@ theorem b2_sqT (h : B2Rel s ms l ml a ma b mb) :
       _ = ([] : List H).prod := step_word [] [] [s, s] [] (B2Rel.r0' h)
   simpa [mul_assoc] using key
 
-theorem b2_braid01 (h : B2Rel s ms l ml a ma b mb) :
-    mb * b * mb = b * mb * b := by
-  have key : ([mb, b, mb] : List H).prod = ([b, mb, b] : List H).prod := by
-    calc ([mb, b, mb] : List H).prod
-      _ = ([b, mb, b] : List H).prod := step_word [] [] [mb, b, mb] [b, mb, b] (B2Rel.r35' h)
-  simpa [mul_assoc] using key
-
 theorem b2_braid12 (h : B2Rel s ms l ml a ma b mb) :
     b * s * mb * s * b = s * mb * s * b * s * mb * s := by
   have key : ([b, s, mb, s, b] : List H).prod = ([s, mb, s, b, s, mb, s] : List H).prod := by
@@ -223,27 +216,6 @@ theorem b2_c02 (h : B2Rel s ms l ml a ma b mb) :
       _ = ([ml, ma] : List H).prod := step_word [ml, ma] [] [s, s] [] (B2Rel.r0' h)
       _ = ([ma, ml] : List H).prod := step_word [] [] [ml, ma] [ma, ml] (fun w => (B2Rel.r24' h w).symm)
       _ = ([s, mb, s, mb] : List H).prod := step_word [] [] [ma, ml] [s, mb, s, mb] (fun w => (B2Rel.r30' h w).symm)
-  simpa [mul_assoc] using key
-
-theorem b2_c03 (h : B2Rel s ms l ml a ma b mb) :
-    mb * l = l * mb := by
-  have key : ([mb, l] : List H).prod = ([l, mb] : List H).prod := by
-    calc ([mb, l] : List H).prod
-      _ = ([l, mb] : List H).prod := step_word [] [] [mb, l] [l, mb] (B2Rel.r32' h)
-  simpa [mul_assoc] using key
-
-theorem b2_c04 (h : B2Rel s ms l ml a ma b mb) :
-    mb * ml = ml * mb := by
-  have key : ([mb, ml] : List H).prod = ([ml, mb] : List H).prod := by
-    calc ([mb, ml] : List H).prod
-      _ = ([ml, mb] : List H).prod := step_word [] [] [mb, ml] [ml, mb] (B2Rel.r33' h)
-  simpa [mul_assoc] using key
-
-theorem b2_c13 (h : B2Rel s ms l ml a ma b mb) :
-    b * l = l * b := by
-  have key : ([b, l] : List H).prod = ([l, b] : List H).prod := by
-    calc ([b, l] : List H).prod
-      _ = ([l, b] : List H).prod := step_word [] [] [b, l] [l, b] (B2Rel.r29' h)
   simpa [mul_assoc] using key
 
 theorem b2_c14 (h : B2Rel s ms l ml a ma b mb) :
@@ -317,7 +289,7 @@ theorem b2_isCoxeterA (h : B2Rel s ms l ml a ma b mb) :
     · exact h.r3
   · have hi4 : i < 4 := by omega
     interval_cases i
-    · simpa [b2t, mul_assoc] using b2_braid01 h
+    · simpa [b2t, mul_assoc] using B2Rel.r35 h
     · simpa [b2t, mul_assoc] using b2_braid12 h
     · simpa [b2t, mul_assoc] using b2_braid23 h
     · simpa [b2t, mul_assoc] using b2_braid34 h
@@ -325,9 +297,9 @@ theorem b2_isCoxeterA (h : B2Rel s ms l ml a ma b mb) :
         (i = 1 ∧ j = 4) ∨ (i = 2 ∧ j = 4) := by omega
     rcases hc with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · simpa [b2t, mul_assoc] using b2_c02 h
-    · simpa [b2t, mul_assoc] using b2_c03 h
-    · simpa [b2t, mul_assoc] using b2_c04 h
-    · simpa [b2t, mul_assoc] using b2_c13 h
+    · simpa [b2t, mul_assoc] using B2Rel.r32 h
+    · simpa [b2t, mul_assoc] using B2Rel.r33 h
+    · simpa [b2t, mul_assoc] using B2Rel.r29 h
     · simpa [b2t, mul_assoc] using b2_c14 h
     · simpa [b2t, mul_assoc] using b2_c24 h
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecG31D
+import CFSG.Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -114,7 +116,7 @@ theorem false_of_isMaxFull (hH : Hyp G Δ F) (hgen : G ≤ Subgroup.closure (gen
     exact hφ0 (LinearMap.ext h)
   have h2 := congrArg (fun g : W ≃ₗ[ZMod 2] W => g w) h1
   change w + φ w • d₀ = w at h2
-  rw [add_eq_left, zmod_two_eq_one_of_ne_zero hw, one_smul] at h2
+  rw [add_eq_left, zmod_two_eq_one hw, one_smul] at h2
   exact hd0 h2
 
 theorem isFull_top (hH : Hyp G Δ F) (hgen : G ≤ Subgroup.closure (gens Δ F))
@@ -146,7 +148,7 @@ theorem isFull_top (hH : Hyp G Δ F) (hgen : G ≤ Subgroup.closure (gens Δ F))
     obtain ⟨x, hxP, hx0, φ, hφ, hφP, hφ0⟩ := hfa
     obtain ⟨y, hy, hφy⟩ := exists_mem_apply_ne_zero hspan hφ0
     have hyP : y ∉ P := fun h => hφy (hφP y h)
-    have hP' := hH.isFull_sup hP hxP hx0 hφ hφP hy (zmod_two_eq_one_of_ne_zero hφy)
+    have hP' := hH.isFull_sup hP hxP hx0 hφ hφP hy (zmod_two_eq_one hφy)
     have hlt : finrank (ZMod 2) P < finrank (ZMod 2) ↥(P ⊔ Submodule.span (ZMod 2) {y}) :=
       Submodule.finrank_lt_finrank_of_lt (lt_of_le_of_ne le_sup_left fun h => hyP (by
         rw [h]

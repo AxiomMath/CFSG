@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC3G
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -96,14 +97,6 @@ theorem exists_ne_zero_entry {c : SL K} (hc : c ≠ 1) :
   exact sub_eq_zero.mp (Matrix.ext h)
 
 variable [CharP K 2]
-
-theorem sub_one_mul_self {d : Matrix (Fin 2) (Fin 2) K} (hd : d * d = 1) :
-    (d - 1) * (d - 1) = 0 := by
-  have h2 : ∀ A : Matrix (Fin 2) (Fin 2) K, A + A = 0 := fun A => CharTwo.add_self_eq_zero A
-  rw [sub_mul, mul_sub, mul_sub, hd, mul_one, one_mul, mul_one]
-  simp only [sub_eq_add_neg, CharTwo.neg_eq]
-  calc 1 + d + (d + 1) = (1 + 1) + (d + d) := by abel
-    _ = 0 := by rw [h2, h2, add_zero]
 
 variable [Finite K]
 

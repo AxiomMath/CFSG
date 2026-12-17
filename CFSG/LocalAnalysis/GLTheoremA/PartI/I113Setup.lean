@@ -16,43 +16,18 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
   CFSG.HardMathSupport.Solomon.LocalBalance
 open scoped commutatorElement
 
-theorem two_dvd_card_of_quasisimple {K : Type*} [Group K] [Finite K]
-    (hK : CFSG.Open.IsQuasisimple K) : 2 ∣ Nat.card K := by
-  by_contra h
-  have hodd : Odd (Nat.card K) := Nat.odd_iff.2 (Nat.two_dvd_ne_zero.1 h)
-  have : Group.IsSolvable K := CFSG.Milestones.odd_order_solvable hodd
-  have : Nontrivial K := isQuasisimple_nontrivial hK
-  have : Group.IsPerfect K := ⟨hK.1⟩
-  exact Group.IsPerfect.not_isSolvable K ‹_›
-
 theorem card_le_nine_of_pRank {L : Type} [Group L] [Finite L]
     (h : CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut L)) ≤ 2) :
     ∀ E : Subgroup (MulAut L), IsElemAbelian 3 E → Nat.card E ≤ 9 := by
   intro E hE
-  obtain ⟨k, hk⟩ := exists_card_eq_pow_of_isElemAbelian Nat.prime_three hE
+  obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow Nat.prime_three hE
   have h1 : k ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut L)) :=
     CFSG.SectionRank.le_pRank Nat.prime_three.one_lt le_top hE hk
   rw [hk]
   calc 3 ^ k ≤ 3 ^ 2 := Nat.pow_le_pow_right (by norm_num) (h1.trans h)
     _ = 9 := by norm_num
 
-theorem isSUThreeTwoPow_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : IsSUThreeTwoPow X) : IsSUThreeTwoPow Y := by
-  obtain ⟨F, hF, hfin, n, h1, h2, h3, hc, ⟨f⟩⟩ := h
-  exact ⟨F, hF, hfin, n, h1, h2, h3, hc, ⟨e.symm.trans f⟩⟩
-
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mk_eq_one_iff {p : ℕ} {X : Subgroup G} {x : G} (hx : x ∈ X) :
-    QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨x, hx⟩ = 1 ↔ x ∈ GLAPPrimeCoreOf p X := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  constructor
-  · intro h
-    exact ⟨⟨x, hx⟩, h, rfl⟩
-  · rintro ⟨y, hy, hyx⟩
-    have : y = ⟨x, hx⟩ := Subtype.ext hyx
-    exact this ▸ hy
 
 theorem barX_B0_eq {X B K : Subgroup G} (_hBX : B ≤ X) (hBel : IsElemAbelian 3 B)
     (hK : GLAPComponent 3 X K) :
@@ -82,7 +57,7 @@ theorem barX_B0_eq {X B K : Subgroup G} (_hBX : B ≤ X) (hBel : IsElemAbelian 3
       refine iSup₂_le fun g hg w hw => ?_
       rw [Subgroup.mem_centralizer_singleton_iff]
       have h1 : Commute z (g * w * g⁻¹) := hM _ (mem_gLBConj.1 hw)
-      have h2 : Commute z g := isElemAbelian_commute hBel' hz' hg
+      have h2 : Commute z g := RankThreeUC.S15.tiPair_comm hBel' hz' hg
       have h3 : Commute z (g⁻¹ * (g * w * g⁻¹) * g) := (h2.inv_right.mul_right h1).mul_right h2
       have e : g⁻¹ * (g * w * g⁻¹) * g = w := by group
       rw [e] at h3
@@ -119,7 +94,7 @@ theorem barX_B0_eq {X B K : Subgroup G} (_hBX : B ≤ X) (hBel : IsElemAbelian 3
         rw [commutatorElement_def]
         exact X.mul_mem (X.mul_mem (X.mul_mem hlX b.2) (X.inv_mem hlX)) (X.inv_mem b.2)
       have hl2 : ⁅l, (b : G)⁆ ∈ GLAPPrimeCoreOf 3 X := by
-        rw [← mk_eq_one_iff hlbX]
+        rw [← S9.l94t_mk_eq_one_iff hlbX]
         have hcomm : π ⟨l, hlX⟩ * π b = π b * π ⟨l, hlX⟩ :=
           hcM (π ⟨l, hlX⟩) ⟨⟨l, hlX⟩, Subgroup.mem_subgroupOf.2 hl, rfl⟩
         have e : (⟨⁅l, (b : G)⁆, hlbX⟩ : ↥X) = ⟨l, hlX⟩ * b * ⟨l, hlX⟩⁻¹ * b⁻¹ :=

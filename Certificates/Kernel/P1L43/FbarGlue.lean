@@ -10,6 +10,9 @@ import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.FinCases
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.Spor.RawSlSound
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Shared.Certificates.Kernel.SchreierFam.L43Chain
 
 public section
 
@@ -110,7 +113,7 @@ theorem allInvConj_of {cnt : Nat} {T PL W : Nat → Nat} {B : Nat} (hT : ∀ i <
   · rfl
   · rw [hv] at hw'
     change strictB (r32 W i) _ = true at hw'
-    rw [strictB_eq''] at hw'
+    rw [PackFld.strictB_eqP] at hw'
     obtain ⟨hj, he⟩ := bA hw'
     have hj' : r32 W i < cnt := Nat.le_of_ble_eq_true hj
     rw [Bool.not_true, Bool.false_or, Array.any_eq_true]
@@ -135,18 +138,12 @@ theorem invol_tb {x : Nat} (hx : Cn 80 7 x) (h : fb442inv2 x = true) :
   rw [involOK_tb fb442sz hx, ← inv2_eq]
   exact h
 
-theorem binds22240' : Binds 80 7 CertificateChecks.KernelSchreierFam.L43.S 11 6
-    CertificateChecks.KernelSchreierFam.L43.BP chainS baseArr :=
-  ⟨by norm_num, by norm_num, by norm_num, by decide +kernel,
-    fun j hj => arrBind_sound (CertificateChecks.KernelSchreierFam.L43.bS j hj), by decide +kernel,
-    CertificateChecks.KernelSchreierFam.L43.bget⟩
-
 theorem sift_of' (T : Table) (h : CertificateChecks.KernelSchreierFam.L43.siftL43 T = true) :
     l43Sift T = true := by
   unfold CertificateChecks.KernelSchreierFam.L43.siftL43 at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
-  exact siftK_soundR binds22240' CertificateChecks.KernelSchreierFam.L43.perm
+  exact siftK_soundR Batch22240.binds CertificateChecks.KernelSchreierFam.L43.perm
     CertificateChecks.KernelSchreierFam.L43.hl (arrBind_sound h1) (Nat.eq_of_beq_eq_true h3) h2 h4
 
 theorem dig {a b c d : Nat} (ha : a < 3) (hb : b < 3) (hc : c < 3) (hd : d < 3) :
@@ -154,18 +151,16 @@ theorem dig {a b c d : Nat} (ha : a < 3) (hb : b < 3) (hc : c < 3) (hd : d < 3) 
       (27 * a + 9 * b + 3 * c + d) / 3 % 3 = c ∧ (27 * a + 9 * b + 3 * c + d) % 3 = d := by
   omega
 
-theorem val3 (x : ZMod 3) : x.val < 3 := ZMod.val_lt x
-
 theorem slCode_mul (A B : SL23) : slCode (A * B) = fb442cmul (slCode A) (slCode B) := by
-  obtain ⟨a1, a2, a3, a4⟩ := dig (val3 (A.1 0 0)) (val3 (A.1 0 1)) (val3 (A.1 1 0)) (val3 (A.1 1 1))
-  obtain ⟨b1, b2, b3, b4⟩ := dig (val3 (B.1 0 0)) (val3 (B.1 0 1)) (val3 (B.1 1 0)) (val3 (B.1 1 1))
+  obtain ⟨a1, a2, a3, a4⟩ := dig (CFSG.val_lt_three (A.1 0 0)) (CFSG.val_lt_three (A.1 0 1)) (CFSG.val_lt_three (A.1 1 0)) (CFSG.val_lt_three (A.1 1 1))
+  obtain ⟨b1, b2, b3, b4⟩ := dig (CFSG.val_lt_three (B.1 0 0)) (CFSG.val_lt_three (B.1 0 1)) (CFSG.val_lt_three (B.1 1 0)) (CFSG.val_lt_three (B.1 1 1))
   unfold slCode fb442cmul
   rw [a1, a2, a3, a4, b1, b2, b3, b4]
   simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two, ZMod.val_add,
     ZMod.val_mul]
 
 theorem eq_one_of_slCode {A : SL23} (h : slCode A = 28) : A = 1 := by
-  have e := dig (val3 (A.1 0 0)) (val3 (A.1 0 1)) (val3 (A.1 1 0)) (val3 (A.1 1 1))
+  have e := dig (CFSG.val_lt_three (A.1 0 0)) (CFSG.val_lt_three (A.1 0 1)) (CFSG.val_lt_three (A.1 1 0)) (CFSG.val_lt_three (A.1 1 1))
   unfold slCode at h
   rw [h] at e
   obtain ⟨e1, e2, e3, e4⟩ := e

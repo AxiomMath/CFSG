@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.KDenseP.M13.C16957
 public import CFSG.Certificates.Kernel.KDenseP.M13.Rank16957
 public import CFSG.Certificates.Kernel.Common.F2FixRank
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterEbar
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -20,24 +21,12 @@ open CFSG.Monster CFSG.Monster.B CFSG.Monster.Visible CFSG.Monster.Generated CFS
 
 set_option maxRecDepth 100000
 
-theorem add_mul_xor {a b : ℕ} (c d : ℕ) (ha : a < 4096) (hb : b < 4096) :
-    (a + 4096 * c) ^^^ (b + 4096 * d) = (a ^^^ b) + 4096 * (c ^^^ d) := by
-  have ha' : a < 2 ^ 12 := ha
-  have hb' : b < 2 ^ 12 := hb
-  have e : ∀ x y : ℕ, x + 4096 * y = 2 ^ 12 * y + x := fun x y => by rw [Nat.add_comm]; rfl
-  rw [e, e, e]
-  apply Nat.eq_of_testBit_eq
-  intro j
-  rw [Nat.testBit_xor, Nat.testBit_two_pow_mul_add c ha', Nat.testBit_two_pow_mul_add d hb',
-    Nat.testBit_two_pow_mul_add _ (Nat.xor_lt_two_pow ha' hb'), Nat.testBit_xor, Nat.testBit_xor]
-  split_ifs <;> rfl
-
 theorem code_mul {x y : Model.Pauli} (hx : validB x = true) (hy : validB y = true) :
     code (x.mul y) = code x ^^^ code y := by
   simp only [validB, Bool.and_eq_true, decide_eq_true_eq] at hx hy
   obtain ⟨s, a, d⟩ := x
   obtain ⟨t, b, e⟩ := y
-  exact (add_mul_xor d e hx.1 hy.1).symm
+  exact (CFSG.add_mul_xor d e hx.1 hy.1).symm
 
 @[expose] def bP (i : ℕ) : Model.Pauli := if i < 12 then basisT i else basisD (i - 12)
 
@@ -83,26 +72,6 @@ theorem code_bP : ∀ i < 24, code (bP i) = 2 ^ i := by decide +kernel
 
 theorem code_iP : ∀ i < 24, code (iP i) = col i := by decide +kernel
 
-theorem conj_z {x : Gmat} {T D T' D' : Model.Pauli} (hT : x * rhoG T = rhoG T' * x)
-    (hD : x * rhoG D = rhoG D' * x)
-    (h : D.mul T = Model.Pauli.mul (true, 0, 0) (T.mul D))
-    (h' : D'.mul T' = Model.Pauli.mul (true, 0, 0) (T'.mul D')) :
-    x * rhoG (true, 0, 0) = rhoG (true, 0, 0) * x := by
-  have e1 : x * rhoG (T.mul D) = rhoG (T'.mul D') * x := by
-    rw [rhoG_mul, rhoG_mul, ← mul_assoc, hD, mul_assoc, hT, mul_assoc]
-  have e2 : x * rhoG (D.mul T) = rhoG (D'.mul T') * x := by
-    rw [rhoG_mul, rhoG_mul, ← mul_assoc, hT, mul_assoc, hD, mul_assoc]
-  rw [h, h', rhoG_mul (true, 0, 0) (T.mul D), rhoG_mul (true, 0, 0) (T'.mul D'), ← mul_assoc,
-    e1, mul_assoc, mul_assoc] at e2
-  exact mul_left_cancel e2
-
-theorem split_sign (s : Bool) (P : Model.Pauli) :
-    ((s, P.2.1, P.2.2) : Model.Pauli) = Model.Pauli.mul (s ^^ P.1, 0, 0) P := by
-  obtain ⟨p, a, d⟩ := P
-  simp only [Model.Pauli.mul, Model.Pauli.s, Model.Pauli.a, Model.Pauli.d,
-    AxisCount.pairN_zero_right, Nat.zero_xor, Prod.mk.injEq, and_true]
-  cases s <;> cases p <;> rfl
-
 theorem agree16957 : agreeAll e16957 = true := (kd_m13% CFSG.KD.M13.c16957 e16957 []).1
 
 theorem conj_bP : ∀ i < 24, gw genD13W1 * rhoG (bP i) = rhoG (iP i) * gw genD13W1 := by
@@ -126,7 +95,7 @@ theorem conj_bP : ∀ i < 24, gw genD13W1 * rhoG (bP i) = rhoG (iP i) * gw genD1
     exact this
 
 theorem conj_z13 : gw genD13W1 * rhoG (true, 0, 0) = rhoG (true, 0, 0) * gw genD13W1 :=
-  conj_z (conj_bP 0 (by norm_num)) (conj_bP 12 (by norm_num)) (by decide +kernel)
+  E11.conj_z (conj_bP 0 (by norm_num)) (conj_bP 12 (by norm_num)) (by decide +kernel)
     (by decide +kernel)
 
 theorem fix_code {s : Bool} {A D : ℕ} (hA : A < 4096) (hD : D < 4096)
@@ -148,7 +117,7 @@ theorem fix_code {s : Bool} {A D : ℕ} (hA : A < 4096) (hD : D < 4096)
     have h1 : P.2.1 + 4096 * P.2.2 = A + 4096 * D := cb
     omega
   have hsplit : ((s, A, D) : Model.Pauli) = Model.Pauli.mul (s ^^ P.1, 0, 0) P := by
-    rw [← split_sign, hPa.1, hPa.2]
+    rw [← E11.split_sign, hPa.1, hPa.2]
   have hS : ∀ t : Bool, x * rhoG (t, 0, 0) = rhoG (t, 0, 0) * x := by
     intro t
     cases t

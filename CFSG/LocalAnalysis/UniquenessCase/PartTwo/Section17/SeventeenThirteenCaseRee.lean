@@ -9,6 +9,8 @@ public import CFSG.RankThree.PartOne.S12.Sec159Fin
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K318Step
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4Mul
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenThirteenStructure
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -124,7 +126,7 @@ theorem ree_case_core (hRee : K_ReeSylowGeneration) {D : Data G} {V₀ V L : Sub
       rw [hqX]
       exact hp_odd.pow
     have h8 : 8 ∣ q ^ 2 - 1 :=
-      CFSG.ClassicalInvolution.Disconnected.AschTight.S19C.eight_dvd_sq_sub_one hq_odd
+      Nat.eight_dvd_sq_sub_one_of_odd hq_odd
     have h2q : 2 ∣ q - 1 := by
       obtain ⟨k, hk⟩ := hq_odd
       omega
@@ -223,7 +225,7 @@ theorem ree_case_core (hRee : K_ReeSylowGeneration) {D : Data G} {V₀ V L : Sub
       exact Subgroup.mem_map_of_mem L.subtype h1
     have hO2L_T : CFSG.Open.pCoreOf 2 L ≤ D.T :=
       (CFSG.Quasithin.pCoreOf_le_pCoreOf_of_isSubnormal hC.memL.1).trans
-        (uc22p22e_pCoreOf_le_T D)
+        (UC22.uc22p22c_pCoreOf_le_T D)
     have hx_eq : (x : G) = ((t : G) * (x : G)⁻¹)⁻¹ * (t : G) := by group
     rw [hx_eq]
     exact D.T.mul_mem (hO2L_T ((CFSG.Open.pCoreOf 2 L).inv_mem hmemL)) htT

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIIPropBA
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIIQuad
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIIPropB2
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIIPropB3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -19,17 +20,6 @@ open scoped commutatorElement
 set_option linter.unusedSectionVars false
 
 variable {G : Type} [Group G] [Finite G] {L1 L2 S D X : Subgroup G}
-
-omit [Finite G] in
-theorem mem_normalizer_of_conj_mem' {K : Subgroup G} {g : G}
-    (h1 : ∀ y ∈ K, g * y * g⁻¹ ∈ K) (h2 : ∀ y ∈ K, g⁻¹ * y * g⁻¹⁻¹ ∈ K) :
-    g ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  exact ⟨fun hy => h1 y hy, fun hy => by
-    have := h2 _ hy
-    have e : g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y := by group
-    rwa [e] at this⟩
 
 section PropB
 
@@ -71,7 +61,7 @@ theorem propB_false {ρ : G} (hρα' : ρ ∈ stab α') (hρβ : ρ ∈ stab β)
   have hQn : ∀ g ∈ stab α', ∀ y ∈ Qv α', g * y * g⁻¹ ∈ Qv α' := fun g hg y hy =>
     (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 (stab α') hg) y).mp hy
   have hWρ : ρ ∈ Subgroup.normalizer ((Zv α ⊓ Qv α' : Subgroup G) : Set G) := by
-    refine mem_normalizer_of_conj_mem' (fun y hy => ⟨hZn ρ hρα y hy.1, hQn ρ hρα' y hy.2⟩)
+    refine keyRR_mem_normalizer_of (fun y hy => ⟨hZn ρ hρα y hy.1, hQn ρ hρα' y hy.2⟩)
       (fun y hy => ⟨?_, ?_⟩)
     · exact hZn ρ⁻¹ ((stab α).inv_mem hρα) y hy.1
     · exact hQn ρ⁻¹ ((stab α').inv_mem hρα') y hy.2
@@ -83,7 +73,7 @@ theorem propB_false {ρ : G} (hρα' : ρ ∈ stab α') (hρβ : ρ ∈ stab β)
       calc q * y * q⁻¹ = (q * y) * q⁻¹ := rfl
         _ = (y * q) * q⁻¹ := by rw [this]
         _ = y := by group
-    refine mem_normalizer_of_conj_mem' (fun y hy => ?_) (fun y hy => ?_)
+    refine keyRR_mem_normalizer_of (fun y hy => ?_) (fun y hy => ?_)
     · rw [hqc y hy.1]; exact hy
     · have := hqc y hy.1
       have e : q⁻¹ * y * q⁻¹⁻¹ = y := by
@@ -106,7 +96,7 @@ theorem propB_false {ρ : G} (hρα' : ρ ∈ stab α') (hρβ : ρ ∈ stab β)
     exact (Zv α ⊓ Qv α').mul_mem ((Zv α ⊓ Qv α').inv_mem hcβ) hy
   have hWQβ : Qv β ≤ Subgroup.normalizer ((Zv α ⊓ Qv α' : Subgroup G) : Set G) := by
     intro t ht
-    exact mem_normalizer_of_conj_mem' (fun y hy => hWQβ' t ht y hy)
+    exact keyRR_mem_normalizer_of (fun y hy => hWQβ' t ht y hy)
       (fun y hy => hWQβ' t⁻¹ ((Qv β).inv_mem ht) y hy)
   have hWn : stab α ⊓ stab β ≤ Subgroup.normalizer ((Zv α ⊓ Qv α' : Subgroup G) : Set G) :=
     edge_gen F hα hβ hρα hρβ hρ3 hρ1 hWQα hWQβ hWρ

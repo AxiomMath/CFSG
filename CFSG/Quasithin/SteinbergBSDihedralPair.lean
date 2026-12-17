@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CharacteristicPrimeInhe
 public import CFSG.Quasithin.SteinbergBSResidualCentralizer
 public import CFSG.Quasithin.SteinbergBSNoncentralHyperplane
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -16,13 +21,9 @@ section Dihedral
 
 variable {X : Type*} [Group X]
 
-theorem pow_val_add {y : X} {n : ℕ} [NeZero n] (hy : y ^ n = 1) (a b : ZMod n) :
-    y ^ (a + b).val = y ^ a.val * y ^ b.val := by
-  rw [ZMod.val_add, ← pow_eq_pow_mod _ hy, pow_add]
-
 theorem pow_val_sub {y : X} {n : ℕ} [NeZero n] (hy : y ^ n = 1) (a b : ZMod n) :
     y ^ (b - a).val = (y ^ a.val)⁻¹ * y ^ b.val := by
-  have h1 := pow_val_add hy (b - a) a
+  have h1 := t2H_dih_pow_val_add hy (b - a) a
   rw [sub_add_cancel] at h1
   rw [h1]
   have hc : y ^ (b - a).val * y ^ a.val = y ^ a.val * y ^ (b - a).val := by
@@ -50,13 +51,13 @@ theorem pow_val_sub {y : X} {n : ℕ} [NeZero n] (hy : y ^ n = 1) (a b : ZMod n)
         _ = v * (v * y ^ k * v) := by group
     rcases g with i | i <;> rcases h with j | j
     · rw [r_mul_r]
-      exact pow_val_add hy i j
+      exact t2H_dih_pow_val_add hy i j
     · rw [r_mul_sr]
       show v * y ^ (j - i).val = y ^ i.val * (v * y ^ j.val)
       rw [pow_val_sub hy, ← mul_assoc (y ^ i.val), hk' i.val, mul_assoc]
     · rw [sr_mul_r]
       show v * y ^ (i + j).val = v * y ^ i.val * y ^ j.val
-      rw [pow_val_add hy, mul_assoc]
+      rw [t2H_dih_pow_val_add hy, mul_assoc]
     · rw [sr_mul_sr]
       show y ^ (j - i).val = v * y ^ i.val * (v * y ^ j.val)
       rw [pow_val_sub hy, ← mul_assoc, hk i.val]
@@ -196,7 +197,7 @@ theorem dihedral_closure_facts [Finite X] {v y : X} {n : ℕ} [NeZero n] (hv : v
         have h5 : t = y⁻¹ * (y * t * y⁻¹) * y := by group
         rw [h5, h]
         group)
-      have h3 := eq_of_card_le_two hN2 h1 htN h2 ht1'
+      have h3 := eq_of_mem_of_card_le_two hN2 h1 htN h2 ht1'
       rw [hk] at h3
       have h4 : y * y = 1 := by
         have h5 : y * (v * y ^ k) = v * y ^ k * y := by
@@ -246,44 +247,6 @@ end Dihedral
 section DihedralPair
 
 variable {G : Type*} [Group G]
-
-theorem pCore_quotient_pCore_eq_bot (p : ℕ) : pCore p (G ⧸ pCore p G) = ⊥ := by
-  set N : Subgroup G := pCore p G with hN
-  set K : Subgroup G := (pCore p (G ⧸ N)).comap (QuotientGroup.mk' N) with hK
-  have hKp : IsPGroup p K := by
-    rintro ⟨k, hk⟩
-    obtain ⟨a, ha⟩ := (pCore_isPGroup (G := G ⧸ N) (p := p)) ⟨_, hk⟩
-    have h1 : k ^ p ^ a ∈ N := by
-      have := congrArg Subtype.val ha
-      simp only [Subgroup.coe_pow, Subgroup.coe_one] at this
-      rwa [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
-    obtain ⟨b, hb⟩ := (pCore_isPGroup (G := G) (p := p)) ⟨_, h1⟩
-    refine ⟨a + b, Subtype.ext ?_⟩
-    have := congrArg Subtype.val hb
-    simp only [Subgroup.coe_pow, Subgroup.coe_one] at this ⊢
-    rw [pow_add, pow_mul]
-    exact this
-  have hKn : K.Normal := (pCore_normal (G := G ⧸ N) (p := p)).comap _
-  have hKN : K ≤ N := le_sSup ⟨hKn, hKp⟩
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective N x
-  have hy : y ∈ N := hKN hx
-  rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  exact hy
-
-theorem map_conjugate {G' : Type*} [Group G'] (f : G →* G') (A : Subgroup G) (g : G) :
-    (conjugate A g).map f = conjugate (A.map f) (f g) := by
-  ext x
-  constructor
-  · rintro ⟨_, ⟨a, ha, rfl⟩, rfl⟩
-    exact ⟨f a, ⟨a, ha, rfl⟩, by simp⟩
-  · rintro ⟨_, ⟨a, ha, rfl⟩, rfl⟩
-    exact ⟨g⁻¹ * a * g, ⟨a, ha, by simp⟩, by simp⟩
-
-theorem conjugate_sup (A B : Subgroup G) (g : G) :
-    conjugate (A ⊔ B) g = conjugate A g ⊔ conjugate B g :=
-  map_sup A B _
 
 theorem card_inf_ker_mul_card_map {G' : Type*} [Group G'] (f : G →* G') (A : Subgroup G) :
     Nat.card (A ⊓ f.ker : Subgroup G) * Nat.card (A.map f) = Nat.card A := by
@@ -388,7 +351,7 @@ theorem qrc_order_two_original_core_image_produces_dihedral_pair {H : Type*} [Gr
         show ub⁻¹ * vb * ub⁻¹⁻¹ = vb * rb
         rw [inv_inv, hrb, ← mul_assoc, hvb2, one_mul]
       rw [h1]
-      exact mul_mem (mem_sup_left (mem_zpowers vb)) (mem_sup_right (mem_zpowers rb))
+      exact mul_mem (Subgroup.mem_sup_left (mem_zpowers vb)) (Subgroup.mem_sup_right (mem_zpowers rb))
     have hvp : IsPGroup 2 (zpowers vb) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hordv, pow_one])
     exact (IsPGroup.to_sup_of_normal_right' hvp hrp (zpowers_le.2 hvb_norm)).to_le hle
@@ -425,7 +388,7 @@ theorem qrc_order_two_original_core_image_produces_dihedral_pair {H : Type*} [Gr
   set Db := closure ({vb, yb} : Set (H ⧸ Q)) with hDb
   have hconjV : ∀ g : H, π g = yb → (V ⊔ conjugate V g).map π = Db := by
     intro g hg
-    rw [Subgroup.map_sup, map_conjugate, hg, hVbz, CFSG.GroupTheory.zpowers_sup_conjugate]
+    rw [Subgroup.map_sup, H13.NQRigid.map_conjugate_hom, hg, hVbz, CFSG.GroupTheory.zpowers_sup_conjugate]
     have hyvy : yb⁻¹ * vb * yb = vb * (yb * yb) := by
       have h1 : yb⁻¹ = vb * yb * vb := hvyv.symm
       rw [h1]
@@ -468,7 +431,7 @@ theorem qrc_order_two_original_core_image_produces_dihedral_pair {H : Type*} [Gr
     exact ⟨g, hg, hgy⟩
   have hVI₀ : V ≤ I₀ := le_sup_left
   have hconjle : conjugate V g ≤ I₀ := fun x hx => by
-    have h1 := hVI₀ (mem_conjugate_iff.1 hx)
+    have h1 := hVI₀ (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hx)
     have h2 := mul_mem (mul_mem (inv_mem hgI₀) h1) hgI₀
     simpa [mul_assoc] using h2
   set I := V ⊔ conjugate V g with hIdef
@@ -484,7 +447,7 @@ theorem qrc_order_two_original_core_image_produces_dihedral_pair {H : Type*} [Gr
     omega
   have hcz2 : Nat.card (zpowers vb) = 2 := by rw [Nat.card_zpowers, hordv]
   have hzp : ∀ z ∈ zpowers vb, z ≠ 1 → z = vb := fun z hz hz1 =>
-    eq_of_card_le_two hcz2.le hz (mem_zpowers vb) hz1 hvb1
+    eq_of_mem_of_card_le_two hcz2.le hz (mem_zpowers vb) hz1 hvb1
   have hkey : ∀ x ∈ I, π x * vb * (π x)⁻¹ ∈ zpowers vb → π x ∈ zpowers vb := by
     intro x hxI hx
     have h1 : π x * vb * (π x)⁻¹ ≠ 1 := by
@@ -553,13 +516,13 @@ theorem qrc_order_two_original_core_image_produces_dihedral_pair {H : Type*} [Gr
     exact inf_le_left.trans hTV
   have hQnormI : Q ≤ normalizer (I : Set H) := by
     intro q hq
-    apply mem_normalizer_of_conjugate_eq
+    apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
     have hgq : g * q * g⁻¹ ∈ normalizer (V : Set H) :=
       hQV ((pCore_normal (p := 2) (G := H)).conj_mem q hq g)
     have h1 : conjugate (conjugate V g) q = conjugate V g := by
       rw [← conjugate_mul, show g * q = (g * q * g⁻¹) * g by group, conjugate_mul,
         conjugate_of_mem_normalizer hgq]
-    rw [hIdef, conjugate_sup, conjugate_of_mem_normalizer (hQV hq), h1]
+    rw [hIdef, SeitzReduction.F4Pilot.conjugate_sup_eq_sup_conjugate, conjugate_of_mem_normalizer (hQV hq), h1]
   have hInorm : (I.subgroupOf (Q ⊔ I)).Normal :=
     (normal_subgroupOf_iff_le_normalizer le_sup_right).2 (sup_le hQnormI le_normalizer)
   have : Q.Normal := pCore_normal
@@ -611,7 +574,7 @@ theorem qrc_order_two_original_core_image_produces_dihedral_pair {H : Type*} [Gr
     have hcQ : (c : H) ∈ centralizer (Q : Set H) := by
       rw [mem_centralizer_iff]
       intro q hq
-      have hqL : (⟨q, mem_sup_left hq⟩ : ↥(Q ⊔ I)) ∈ pCore 2 ↥(Q ⊔ I) := hQL hq
+      have hqL : (⟨q, Subgroup.mem_sup_left hq⟩ : ↥(Q ⊔ I)) ∈ pCore 2 ↥(Q ⊔ I) := hQL hq
       exact congrArg Subtype.val (mem_centralizer_iff.1 hc _ hqL)
     exact hQL (show c ∈ Q.subgroupOf (Q ⊔ I) from hchar' hcQ)
   have hcharI : IsCharacteristicP 2 I := by
@@ -655,8 +618,8 @@ theorem qrc_order_two_original_core_image_produces_dihedral_pair {H : Type*} [Gr
       rw [mem_iInf] at hx
       have hx1 : x ∈ M ⊓ I := by
         have h1 := mem_iInf.1 (hx 1) (one_mem I)
-        rwa [conjugate_one] at h1
-      have hxg : g * x * g⁻¹ ∈ M ⊓ I := mem_conjugate_iff.1 (mem_iInf.1 (hx g) hgI)
+        rwa [ComponentClassification.LiteratureLocal.conjugate_one'] at h1
+      have hxg : g * x * g⁻¹ ∈ M ⊓ I := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 (mem_iInf.1 (hx g) hgI)
       have hπx := hMIπ x hx1
       have hπgx := hMIπ _ hxg
       refine mem_inf.2 ⟨(mem_inf.1 hx1).2, (hπker x).1 ?_⟩
@@ -674,7 +637,7 @@ theorem qrc_order_two_original_core_image_produces_dihedral_pair {H : Type*} [Gr
       omega
     · refine le_iInf₂ fun i hi => ?_
       intro x hx
-      rw [mem_conjugate_iff]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
       obtain ⟨hxI, hxQ⟩ := mem_inf.1 hx
       have h1 : i * x * i⁻¹ ∈ Q := (pCore_normal (p := 2) (G := H)).conj_mem x hxQ i
       exact mem_inf.2 ⟨hTM (hQT h1), mul_mem (mul_mem hi hxI) (inv_mem hi)⟩

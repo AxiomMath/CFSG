@@ -112,7 +112,7 @@ public theorem
   have hkleinCore := (secondCase_a7_klein_branch hmin c w d hA7 hmodel).1
   let V : Subgroup G := twoCoreOf c.Hhat
   have hVK : IsKleinFour V := by
-    simpa [V] using firstCase_klein_V_klein c hkleinCore
+    simpa [V] using twoCoreOf_isKleinFour_of_centralizerStructure c hkleinCore
   have hVleC : V ≤ c.H ⊓ w.M := by
     dsimp [V]
     rw [← secondCase_a7_twoCore_inter_eq_twoCore_Hhat

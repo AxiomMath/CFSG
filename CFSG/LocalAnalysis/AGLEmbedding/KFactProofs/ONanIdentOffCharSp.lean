@@ -5,6 +5,10 @@ public import CFSG.Fischer.Classification.Symplectic.OrthoGenSymplectic
 public import CFSG.LocalAnalysis.ComponentInitial.LinearPairedSymplectic
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticBStated
 import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -16,27 +20,9 @@ open CFSG.Open (GLBCore IsElemAbelian fischerMatrixGroup fischerTransvections)
 attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
   instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem add_self_zmod2 (a : ZMod 2) : a + a = 0 := by
-  revert a
-  decide
-
-theorem add_self_vec {ι : Type} (z : ι → ZMod 2) : z + z = 0 := by
-  funext i
-  exact add_self_zmod2 (z i)
-
 section Isometry
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {b : LinearMap.BilinForm (ZMod 2) (ι → ZMod 2)}
-
-omit [Fintype ι] [DecidableEq ι] in
-theorem b_symm (halt : ∀ x, b x x = 0) (x y : ι → ZMod 2) : b x y = b y x := by
-  have h := halt (x + y)
-  simp only [map_add, LinearMap.add_apply, halt x, halt y, zero_add, add_zero] at h
-  revert h
-  generalize b x y = c
-  generalize b y x = d
-  revert c d
-  decide
 
 variable (b) in
 noncomputable abbrev SpH : Subgroup (GL ι (ZMod 2)) :=
@@ -70,16 +56,16 @@ variable (halt : ∀ x, b x x = 0)
 
 include halt in
 noncomputable def tr (w : ι → ZMod 2) : SpH b :=
-  ⟨sympTransvectionGL b halt w, sympTransvectionGL_mem_fischerMatrixGroup w⟩
+  ⟨sympTransvectionGL b halt w, Fischer.Classification.sympTransvectionGL_mem_fischerMatrixGroup_aux w⟩
 
 theorem act_tr (w x : ι → ZMod 2) : act (tr halt w) x = x + b x w • w :=
-  sympTransvectionGL_mulVec w x
+  Fischer.Classification.sympTransvectionGL_mulVec_aux w x
 
 theorem tr_mul_self (w : ι → ZMod 2) : tr halt w * tr halt w = 1 := by
   refine act_ext fun x => ?_
   rw [act_mul, act_tr, act_tr, map_add, LinearMap.add_apply, map_smul, LinearMap.smul_apply,
     halt w, smul_eq_mul, mul_zero, add_zero, act_one, add_assoc, ← two_smul (ZMod 2) (b x w • w)]
-  rw [two_smul, add_self_vec, add_zero]
+  rw [two_smul, add_self_pi, add_zero]
 
 theorem tr_inv (w : ι → ZMod 2) : (tr halt w)⁻¹ = tr halt w :=
   inv_eq_of_mul_eq_one_right (tr_mul_self halt w)
@@ -131,10 +117,6 @@ end Isometry
 section Paired
 
 variable (n : ℕ)
-
-theorem neg_zmod2 (a : ZMod 2) : -a = a := by
-  revert a
-  decide
 
 theorem pairedSympForm_alt (x : Fin n ⊕ Fin n → ZMod 2) : pairedSympForm (ZMod 2) n x x = 0 :=
   pairedSympForm_self x
@@ -257,7 +239,7 @@ noncomputable def EEl : Subgroup (SpH (pairedSympForm (ZMod 2) n)) :=
   Subgroup.closure (Set.range (zEl n))
 
 theorem EEl_elem : IsElemAbelian 3 (EEl n) :=
-  isElemAbelian_closure
+  Open.IsElemAbelian.closure_of_commute
     (by
       rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
       exact zEl_comm n i j)
@@ -282,10 +264,10 @@ theorem exists_partner (hn : 3 ≤ n) (v : Fin n ⊕ Fin n → ZMod 2)
   · simp [eI, fI, h02.symm, h12.symm]
   · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
     simp [eI, fI, h01]
-    exact add_self_zmod2 _
+    exact two_add_self _
   · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
     simp [eI, fI, h01]
-    exact add_self_zmod2 _
+    exact two_add_self _
   · simp only [map_add, map_smul, b_eI, b_fI, smul_eq_mul]
     have key : ∀ a0 c0 a1 c1 : ZMod 2, ¬ (a1 = 0 ∧ c1 = 0) →
         a0 * c0 + c0 * a0 + (1 + a1) * c1 + a1 * a1 = 1 := by
@@ -309,7 +291,7 @@ theorem glbCore_EEl (hn : 3 ≤ n) : GLBCore 3 1 (EEl n) = ⊤ := by
       obtain ⟨u, hu, hvu, hb⟩ := exists_partner n hn v hv'
       have hτ : act (tr halt u) (v + u) = v := by
         rw [act_tr, map_add, LinearMap.add_apply, hb, halt u, add_zero, one_smul, add_assoc,
-          add_self_vec, add_zero]
+          add_self_pi, add_zero]
       have h : Derivable (fun a b => act (tr halt a) b)
           {v : Fin n ⊕ Fin n → ZMod 2 | ∃ i, v (Sum.inl i) = 0 ∧ v (Sum.inr i) = 0}
           (act (tr halt u) (v + u)) := Derivable.step (Derivable.base hu) (Derivable.base hvu)
@@ -331,14 +313,10 @@ theorem statedSp_eq_spH :
     mem_fischerMatrixGroup_bilin_iff]
   rfl
 
-theorem statedScalars_zmod2 (ι : Type) [Fintype ι] [DecidableEq ι] :
-    StatedScalars ι (ZMod 2) = ⊥ :=
-  CFSG.Open.StatedAPI.statedScalars_zmod_two_eq_bot ι
-
 noncomputable def statedProjEquivSp :
     StatedProj (StatedSp n (ZMod 2)) ≃* StatedSp n (ZMod 2) :=
   (QuotientGroup.quotientMulEquivOfEq
-    (by rw [statedScalars_zmod2, Subgroup.bot_subgroupOf])).trans QuotientGroup.quotientBot
+    (by rw [Open.StatedAPI.statedScalars_zmod_two_eq_bot, Subgroup.bot_subgroupOf])).trans QuotientGroup.quotientBot
 
 theorem nonempty_mulEquiv_spH {G : Type} [Group G] (h : StatedClassicalModel G .PSp n 2 1) :
     Nonempty (G ≃* SpH (pairedSympForm (ZMod 2) n)) := by
@@ -360,7 +338,7 @@ theorem glbCore_eq_top_of_stated_sp {K : Type} [Group K] [Finite K] (hn : 3 ≤ 
     (h : StatedClassicalModel K .PSp n 2 1) (T : Sylow 3 K) :
     GLBCore 3 1 (T : Subgroup K) = ⊤ := by
   obtain ⟨e⟩ := nonempty_mulEquiv_spH n h
-  exact glbCore_eq_top_of_mulEquiv Nat.prime_three e (isPGroup_of_isElemAbelian (EEl_elem n))
+  exact glbCore_eq_top_of_mulEquiv Nat.prime_three e (Open.IsElemAbelian.isPGroup (EEl_elem n))
     (glbCore_EEl n hn) T
 
 end Stated

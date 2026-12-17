@@ -9,6 +9,8 @@ import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.RingTheory.LocalRing.Basic
 import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -20,34 +22,10 @@ open Polynomial Matrix
 
 variable {F : Type*} [Field F]
 
-theorem charpoly_fin_three' (M : Matrix (Fin 3) (Fin 3) F) :
-    M.charpoly = X ^ 3 + C (M.charpoly.coeff 2) * X ^ 2 + C (M.charpoly.coeff 1) * X
-      + C (M.charpoly.coeff 0) := by
-  have hdeg : M.charpoly.natDegree = 3 := by
-    simp
-  have hmonic := M.charpoly_monic
-  ext i
-  by_cases hi : i ∈ Finset.range 4
-  · fin_cases hi
-    · simp [coeff_X, coeff_C]
-    · simp [coeff_C]
-    · simp
-    · simpa [leadingCoeff, hdeg, coeff_X, coeff_C] using hmonic.leadingCoeff
-  · rw [Finset.mem_range, not_lt] at hi
-    have : M.charpoly.coeff i = 0 := by
-      apply coeff_eq_zero_of_natDegree_lt
-      omega
-    rw [this]
-    have h3 : i ≠ 3 := by omega
-    have h2 : i ≠ 2 := by omega
-    have h1 : 1 ≠ i := by omega
-    have h0 : i ≠ 0 := by omega
-    simp [coeff_X, coeff_C, coeff_X_pow, h3, h2, h1, h0]
-
 theorem det_sub_eq_zero {S : Matrix (Fin 3) (Fin 3) F} (hS3 : S ^ 3 = 1) (hdet : S.det = 1)
     (hns : ∀ r : F, S ≠ r • 1) {a : F} (ha : a ^ 3 = 1) :
     (a • (1 : Matrix (Fin 3) (Fin 3) F) - S).det = 0 := by
-  have hχ := charpoly_fin_three' S
+  have hχ := charpoly_eq_three S
   set c2 := S.charpoly.coeff 2 with hc2
   set c1 := S.charpoly.coeff 1 with hc1
   set c0 := S.charpoly.coeff 0 with hc0
@@ -189,21 +167,6 @@ theorem exists_commute_det_eq {S : Matrix.SpecialLinearGroup (Fin 3) F}
       rw [Matrix.GeneralLinearGroup.val_det_apply, hDu, hD'det]
     rw [map_mul, map_mul, map_inv, hdetDu, mul_right_comm, mul_inv_cancel, one_mul]
 
-theorem exists_primitive_cube_root [Finite F] (h3 : 3 ∣ Nat.card F - 1) :
-    ∃ ω : F, ω ^ 3 = 1 ∧ ω ≠ 1 := by
-  obtain ⟨ζ, hζ⟩ := IsCyclic.exists_generator (α := Fˣ)
-  have hord : orderOf ζ = Nat.card F - 1 := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hζ, Nat.card_units]
-  have h := orderOf_pow_orderOf_div (n := 3) (orderOf_pos ζ).ne' (hord ▸ h3)
-  refine ⟨((ζ ^ (orderOf ζ / 3) : Fˣ) : F), ?_, ?_⟩
-  · have := pow_orderOf_eq_one (ζ ^ (orderOf ζ / 3))
-    rw [h] at this
-    simpa using congrArg Units.val this
-  · intro h1
-    have : ζ ^ (orderOf ζ / 3) = 1 := Units.ext h1
-    rw [this, orderOf_one] at h
-    omega
-
 theorem exists_special_conj_eq [Finite F] (h3 : 3 ∣ Nat.card F - 1)
     {S : Matrix.SpecialLinearGroup (Fin 3) F} (hS3 : S ^ 3 = 1)
     (hns : ∀ r : F, (S : Matrix (Fin 3) (Fin 3) F) ≠ r • 1)
@@ -211,7 +174,7 @@ theorem exists_special_conj_eq [Finite F] (h3 : 3 ∣ Nat.card F - 1)
     ∃ M : Matrix.SpecialLinearGroup (Fin 3) F,
       Matrix.SpecialLinearGroup.toGL (M * S * M⁻¹) =
         N * Matrix.SpecialLinearGroup.toGL S * N⁻¹ := by
-  obtain ⟨ω, hω3, hω1⟩ := exists_primitive_cube_root h3
+  obtain ⟨ω, hω3, hω1⟩ := exists_cube_root_of_unity h3
   have hS3' : (S : Matrix (Fin 3) (Fin 3) F) ^ 3 = 1 := by
     rw [← Matrix.SpecialLinearGroup.coe_pow, hS3]
     rfl

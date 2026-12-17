@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115OddL3AutFixed
 public import CFSG.RankThree.PartOne.AUTSL.Interface
 public import CFSG.RankThree.PartTwo.Sec20.SimsAscBridgeL3OddGroup
 public import CFSG.GH74.Generic.Context
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -20,14 +24,14 @@ theorem orderOf_le_of_outer_involution_psl_odd {J : Type} [Group J] [Finite J] {
     (hα : α ^ 2 = 1) (hαout : α ∉ (MulAut.conj : J →* MulAut J).range) {y : J} (hy : α y = y) :
     orderOf y ≤ p ^ f + 1 := by
   obtain ⟨K, hKfield, hKfinite, hKcard, ⟨e⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hL
+    ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
   let : Field K := hKfield
   let : Finite K := hKfinite
   have hp : p.Prime := hL.admissible.1
   have hodd : Odd f :=
     CFSG.RankThree.PartTwo.Sec20.L3OddGroup.odd_of_pow_mod_three_eq_two hq
   have hK2 : ringChar K ≠ 2 :=
-    CFSG.GH74.Generic.ringChar_ne_two_of_card_eq hp hp2 hKcard
+    ringChar_ne_two_of_card hp hp2 hKcard
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK2
   let β : MulAut (projectiveSL 3 K) := MulAut.congr e α
   have hβ2 : β * β = 1 := by
@@ -40,13 +44,13 @@ theorem orderOf_le_of_outer_involution_psl_odd {J : Type} [Group J] [Finite J] {
     have h' : MulAut.congr e α ∈
         (MulAut.conj : projectiveSL 3 K →* MulAut (projectiveSL 3 K)).range := h
     exact hαout
-      (CFSG.RankThree.PartTwo.Sec20.L3OddGroup.mem_range_conj_of_congr e h')
+      (mem_range_conj_of_congr e h')
   obtain ⟨A, hAsymm, hAeq⟩ :=
     CFSG.GH74.KGroups.L3Eps.lin_involution_form hp hKcard hodd h2 hβ2 hβout
   set x : projectiveSL 3 K := e y with hxdef
   have hx : β x = x := by
     have h1 : β x = e (α y) :=
-      CFSG.RankThree.PartTwo.Sec20.L3OddGroup.congr_apply_apply e α y
+      mulAut_congr_apply_apply e α y
     rw [h1, hy, hxdef]
   have hx' : (conjAut 3 K A * dualAut 3 K) x = x := by
     rw [← hAeq]; exact hx

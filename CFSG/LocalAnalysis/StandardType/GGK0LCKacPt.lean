@@ -18,10 +18,6 @@ private def lk0xlckp_d : GGKacType → ℕ
   | .E8 => 1
   | .F4 => 1
 
-private theorem lk0xlckp_length_eq (T : GGKacType) :
-    (k0DiagOf T).marks.length = (absTag T).rank + 1 := by
-  cases T <;> rfl
-
 private theorem lk0xlckp_box (T : GGKacType) :
     KacBox (absTag T) := by
   cases T
@@ -45,7 +41,7 @@ private theorem lk0xlckp_weight (T : GGKacType) (τ : Tag) (hτ : absTag T = τ)
   cases T
   ·
     change s.getD 0 0 + ∑ i : Fin 6, hr .E6 i * s.getD (i.val + 1) 0 = p
-    have h := ggKacShVecs_sum (k0DiagOf .E6).marks p s hs
+    have h := k0patVecs_sum (k0DiagOf .E6).marks p s hs
     rw [show (k0DiagOf .E6).marks.length = 7 from rfl] at h
     rw [show (k0DiagOf .E6).marks = [1, 1, 2, 2, 3, 2, 1] from rfl] at h
     rw [Fin.sum_univ_succ] at h
@@ -68,7 +64,7 @@ private theorem lk0xlckp_weight (T : GGKacType) (τ : Tag) (hτ : absTag T = τ)
     exact h
   ·
     change s.getD 0 0 + ∑ i : Fin 7, hr .E7 i * s.getD (i.val + 1) 0 = p
-    have h := ggKacShVecs_sum (k0DiagOf .E7).marks p s hs
+    have h := k0patVecs_sum (k0DiagOf .E7).marks p s hs
     rw [show (k0DiagOf .E7).marks.length = 8 from rfl] at h
     rw [show (k0DiagOf .E7).marks = [1, 2, 2, 3, 4, 3, 2, 1] from rfl] at h
     rw [Fin.sum_univ_succ] at h
@@ -91,7 +87,7 @@ private theorem lk0xlckp_weight (T : GGKacType) (τ : Tag) (hτ : absTag T = τ)
     exact h
   ·
     change s.getD 0 0 + ∑ i : Fin 8, hr .E8 i * s.getD (i.val + 1) 0 = p
-    have h := ggKacShVecs_sum (k0DiagOf .E8).marks p s hs
+    have h := k0patVecs_sum (k0DiagOf .E8).marks p s hs
     rw [show (k0DiagOf .E8).marks.length = 9 from rfl] at h
     rw [show (k0DiagOf .E8).marks = [1, 2, 3, 4, 6, 5, 4, 3, 2] from rfl] at h
     rw [Fin.sum_univ_succ] at h
@@ -115,7 +111,7 @@ private theorem lk0xlckp_weight (T : GGKacType) (τ : Tag) (hτ : absTag T = τ)
     exact h
   ·
     change s.getD 0 0 + ∑ i : Fin 4, hr .F4 i * s.getD (i.val + 1) 0 = p
-    have h := ggKacShVecs_sum (k0DiagOf .F4).marks p s hs
+    have h := k0patVecs_sum (k0DiagOf .F4).marks p s hs
     rw [show (k0DiagOf .F4).marks.length = 5 from rfl] at h
     rw [show (k0DiagOf .F4).marks = [1, 2, 3, 4, 2] from rfl] at h
     rw [Fin.sum_univ_succ] at h
@@ -144,7 +140,7 @@ private theorem lk0xlckp_a_eq {Omega : Type} [Field Omega] [IsAlgClosed Omega] [
     A.a i = A.zeta ^ (A.row.s.getD (i.val + 1) 0) := by
   have hlen : A.row.diagram.marks.length = A.tau.rank + 1 := by
     show (k0DiagOf A.row.T).marks.length = A.tau.rank + 1
-    rw [lk0xlckp_length_eq A.row.T, A.tau_eq]
+    rw [GGK0MarkedKacIface1587.k0Kac_marks_length A.row.T, A.tau_eq]
   have hlt : i.val + 1 < A.row.diagram.marks.length := by
     rw [hlen]
     exact Nat.succ_lt_succ i.isLt

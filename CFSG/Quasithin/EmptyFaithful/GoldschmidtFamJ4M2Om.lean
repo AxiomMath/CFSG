@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2Gens
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4RadAct
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4RadM2Max
+import Certificates.Kernel.J4M2.Base
+import Certificates.Kernel.J4M2.C4200
 
 public section
 
@@ -182,19 +184,13 @@ theorem tMats_zero : tMats[0]! = idRows := by
 theorem tMats_of_pos {i : ℕ} (hi0 : 0 < i) (hi : i < 77) (hp : parData[i]! < i) :
     tMats[i]! = mulRows gmats[genData[i]!]! tMats[parData[i]!]! := by
   rw [tMats_eq, pushFold_getElem _ hi, tMatsStep, ite_eq_right (by simp; omega),
-    ← pushFold_getElem_prefix _ hp hi.le, mulT_frTable]
+    ← pushFold_getElem_prefix _ hp hi.le, CertificateChecks.KernelJ4M2.mulT_frTable]
 
 section Cert
 
 
-theorem chkGens_spec : chkGens = true := Certificates.certificate4200.1
-
-theorem chkOrbit_spec : chkOrbit = true := Certificates.certificate4200.2.1
-
-theorem chkV0_spec : chkV0 = true := Certificates.certificate4200.2.2.1
-
 theorem gmats_wfR {n : ℕ} (hn : n < 32) : wfR gmats[n]! = true := by
-  have h := chkGens_spec
+  have h := CertificateChecks.KernelJ4M2.gens_ok
   unfold chkGens at h
   simp only [List.all_eq_true, List.mem_range, Bool.and_eq_true] at h
   exact (h n hn).1
@@ -206,7 +202,7 @@ theorem chkOrbit_parts :
     (∀ i < 77, ∀ j < i, vecs[i]! ≠ vecs[j]!) ∧
     (∀ n < 32, ∀ i < 77, (sigData[n]!)[i]! < 77 ∧
       frApply gtabs[n]! vecs[(sigData[n]!)[i]!]! = vecs[i]!) := by
-  have h := chkOrbit_spec
+  have h := CertificateChecks.KernelJ4M2.orbit_ok
   unfold chkOrbit at h
   simp only [Bool.and_eq_true, beq_iff_eq, Array.all_eq_true, V2.beq_iff, List.all_eq_true,
     List.mem_range, Bool.or_eq_true, decide_eq_true_eq, Bool.not_eq_true'] at h
@@ -240,20 +236,20 @@ theorem sig_parts {n i : ℕ} (hn : n < 32) (hi : i < 77) :
   chkOrbit_parts.2.2.2.2.2 n hn i hi
 
 theorem cMat_fix {i : ℕ} (hi : i < 77) : frApply (frTable cMat) vecs[i]! = vecs[i]! := by
-  have h : chkC = true := Certificates.certificate4200.2.2.2
+  have h : chkC = true := CertificateChecks.KernelJ4M2.c4200.2.2.2
   unfold chkC at h
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, V2.beq_iff] at h
   exact h.2 i hi
 
 theorem chkV0_parts {i : ℕ} (hi : i < 77) : invOK i = true ∧ inI5 i = i5List.contains i := by
-  have h := chkV0_spec
+  have h := CertificateChecks.KernelJ4M2.v0_ok
   unfold chkV0 at h
   simp only [List.all_eq_true, List.mem_range, Bool.and_eq_true, beq_iff_eq] at h
   exact h i hi
 
 theorem wfR_wordT_uWord {j : ℕ} (hj : j < 11) : wfR (wordT (uWord j)) = true := by
   have h := gmats_wfR (n := 17 + j) (by omega)
-  rwa [genWord_getElem_gmats (by omega), genWord_u hj] at h
+  rwa [CertificateChecks.KernelJ4M2.gmats_get (by omega), genWord_u hj] at h
 
 theorem wfR_etaMn (n : ℕ) (hn : n ≤ 11) (c : ℕ) : wfR (etaMn n c) = true := by
   induction n with
@@ -261,7 +257,7 @@ theorem wfR_etaMn (n : ℕ) (hn : n ≤ 11) (c : ℕ) : wfR (etaMn n c) = true :
   | succ n ih =>
     rw [etaMn_succ]
     split_ifs
-    · rw [uTabs_getElem (by omega), mulT_frTable]
+    · rw [CertificateChecks.KernelJ4M2.uTabs_get (by omega), CertificateChecks.KernelJ4M2.mulT_frTable]
       exact wfR_mulRows (ih (by omega)) (wfR_wordT_uWord (by omega))
     · exact ih (by omega)
 
@@ -367,7 +363,7 @@ theorem rowOf_pt (hM : MatFacts) {i : ℕ} (hi : i < 77) :
         exact ih'
       rw [h1]
       refine smul_toRow_of_frApply (Mx_gE hM hg) ?_
-      rw [← gtabs_getElem hg]
+      rw [← CertificateChecks.KernelJ4M2.gtabs_get hg]
       exact hfr
 
 theorem pt_injective (hF : J4Facts) {i j : ℕ} (hi : i < 77) (hj : j < 77) (h : pt i = pt j) :
@@ -466,7 +462,7 @@ theorem rho_gE (hF : J4Facts) (n : ℕ) (hn : n < 32) (i : Fin 77) :
     apply rowOf_injective hF
     rw [rowOf_smul hF.mat, rowOf_pt hF.mat i.2, rowOf_pt hF.mat hlt]
     refine smul_toRow_of_frApply (Mx_gE hF.mat hn) ?_
-    rw [← gtabs_getElem hn]
+    rw [← CertificateChecks.KernelJ4M2.gtabs_get hn]
     exact hfr
   have h2 := (rho_spec hF ⟨gE n, gE_mem_M2 hF.mat hn⟩ i ⟨(sigData[n]!)[i.val]!, hlt⟩).2 h1
   rw [h2]
@@ -520,11 +516,11 @@ theorem conj_mem_Eg_iff (hM : MatFacts) {i : ℕ} (hi : i < 77) (c : ℕ) :
     rowsMatrix_inv_of_mul hMt (chkV0_parts hi).1
   have hX : rowsMatrix (mulT (mulT (invRows tMats[i]!) (frTable (etaM c))) (frTable tMats[i]!)) =
       Mx ((ptElt i)⁻¹ * eta uJ 11 c * ptElt i) := by
-    rw [mulT_frTable, mulT_frTable, rowsMatrix_mulRows, rowsMatrix_mulRows, rowsMatrix_etaM hM,
+    rw [CertificateChecks.KernelJ4M2.mulT_frTable, CertificateChecks.KernelJ4M2.mulT_frTable, rowsMatrix_mulRows, rowsMatrix_mulRows, rowsMatrix_etaM hM,
       map_mul, map_mul, hMti, hMt]
   have hwX : wfR (mulT (mulT (invRows tMats[i]!) (frTable (etaM c))) (frTable tMats[i]!)) =
       true := by
-    rw [mulT_frTable, mulT_frTable]
+    rw [CertificateChecks.KernelJ4M2.mulT_frTable, CertificateChecks.KernelJ4M2.mulT_frTable]
     exact wfR_mulRows (wfR_mulRows (wfR_invRows _) (wfR_etaM c)) hwT
   rw [mem_eSet_iff]
   constructor

@@ -80,7 +80,7 @@ theorem map_prod_eq_fstF_sup_sndF (B : Subgroup (StatedSp n K)) :
         (x, 1) * (1, y) := by
       ext <;> simp
     rw [hxy, map_mul]
-    exact mul_mem (mem_sup_left ⟨x, hx, rfl⟩) (mem_sup_right ⟨y, hy, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left ⟨x, hx, rfl⟩) (Subgroup.mem_sup_right ⟨y, hy, rfl⟩)
   · refine sup_le ?_ ?_
     · rintro _ ⟨x, hx, rfl⟩
       exact ⟨(x, 1), ⟨hx, one_mem _⟩, rfl⟩
@@ -207,7 +207,7 @@ theorem isSimpleGroup_statedSp_of_four_le [Finite K] [CharP K 2] (hK : 4 ≤ Nat
     IsSimpleGroup (StatedSp n K) := by
   have : IsSimpleGroup (StatedSp n K ⧸ center (StatedSp n K)) :=
     (CFSG.LieType.Universal.Symplectic.isQuasisimple n K hn (Or.inl (Or.inr hK))).2.1
-  exact ((QuotientGroup.quotientMulEquivOfEq (center_statedSp_eq_bot n)).trans
+  exact ((QuotientGroup.quotientMulEquivOfEq (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot n)).trans
     QuotientGroup.quotientBot).symm.isSimpleGroup
 
 theorem SwapNeighbourParam.fstF_props [CharP K 2] {k : Fin n} (P : SwapNeighbourParam e t k)

@@ -4,6 +4,12 @@ public import CFSG.Assembly.OrderReductions.LinearOrders
 public import CFSG.Dihedral.Glauberman.DicksonMaxList
 public import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputP1ParabBase
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -13,22 +19,6 @@ open scoped MatrixGroups commutatorElement
 open Matrix
 open CFSG.BenderSuzuki.MatrixGroups
 
-theorem center_sl2_eq_bot (K : Type*) [Field K] [CharP K 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  rw [Subgroup.mem_bot]
-  obtain ⟨r, hr, hAr⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  have hr2 : r ^ 2 = 1 := by simpa using hr
-  have hr1 : r = 1 := by
-    have h : (r - 1) ^ 2 = 0 := by
-      linear_combination hr2 + (1 - r) * (CharP.cast_eq_zero K 2)
-    exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h)
-  apply Subtype.ext
-  rw [← hAr, hr1]
-  ext i j
-  simp [Matrix.scalar_apply]
-
 theorem exists_perfect_psl2_image (K : Type*) [Field K] [Finite K] [CharP K 2]
     (H : Subgroup (Matrix.SpecialLinearGroup (Fin 2) K)) (hH : ⁅H, H⁆ = H) (hne : H ≠ ⊥) :
     ∃ P : Subgroup (PSL2MatrixGroup K), ⁅P, P⁆ = P ∧ P ≠ ⊥ ∧ Nat.card P = Nat.card H := by
@@ -36,7 +26,7 @@ theorem exists_perfect_psl2_image (K : Type*) [Field K] [Finite K] [CharP K 2]
     QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K))
   have hker : π.ker = ⊥ := by
     change (QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K))).ker = ⊥
-    rw [QuotientGroup.ker_mk', center_sl2_eq_bot K]
+    rw [QuotientGroup.ker_mk', center_sl_eq_bot K]
   have hinj : Function.Injective π := (MonoidHom.ker_eq_bot_iff π).mp hker
   refine ⟨H.map π, ?_, ?_, ?_⟩
   · rw [← Subgroup.map_commutator, hH]
@@ -49,22 +39,6 @@ theorem exists_perfect_psl2_image (K : Type*) [Field K] [Finite K] [CharP K 2]
     have : x ∈ π.ker := MonoidHom.mem_ker.mpr hx'
     rwa [hker, Subgroup.mem_bot] at this
   · exact Subgroup.card_map_of_injective hinj
-
-theorem three_not_dvd_two_pow_sub_one {m : ℕ} (hm : Odd m) : ¬ 3 ∣ 2 ^ m - 1 := by
-  have h2 : 2 ^ m % 3 = 2 := by
-    obtain ⟨k, rfl⟩ := hm
-    have h : (2 : ℕ) ^ (2 * k) ≡ 1 [MOD 3] := by
-      rw [pow_mul]
-      simpa using (show (2 : ℕ) ^ 2 ≡ 1 [MOD 3] by decide).pow k
-    have h3 : 2 ^ (2 * k + 1) ≡ 2 [MOD 3] := by
-      rw [pow_succ]
-      simpa using h.mul (Nat.ModEq.refl 2)
-    have hm3 : 2 % 3 = 2 := by norm_num
-    rwa [Nat.ModEq, hm3] at h3
-  intro hd
-  have hmod : (2 ^ m - 1) % 3 = 0 := Nat.mod_eq_zero_of_dvd hd
-  have hpos : 1 ≤ 2 ^ m := Nat.one_le_two_pow
-  omega
 
 theorem two_pow_odd_sq_modEq_five {f : ℕ} (hf : Odd f) : (2 ^ f) ^ 2 ≡ 4 [MOD 5] := by
   obtain ⟨k, rfl⟩ := hf
@@ -102,40 +76,6 @@ theorem not_two_mul_dvd_of_odd {f m : ℕ} (hf : Odd f) : ¬ 2 * m ∣ f := by
   rintro ⟨j, hj⟩
   exact (Nat.not_even_iff_odd.mpr hf) ⟨m * j, by rw [hj]; ring⟩
 
-theorem two_pow_sub_one_odd {m : ℕ} (hm : m ≠ 0) : Odd (2 ^ m - 1) := by
-  have h2 : 2 ∣ 2 ^ m := by
-    obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm
-    exact ⟨2 ^ j, by rw [pow_succ]; ring⟩
-  obtain ⟨c, hc⟩ := h2
-  have hpos : 0 < 2 ^ m := by positivity
-  exact ⟨c - 1, by omega⟩
-
-theorem eq_bot_of_perfect_of_isSolvable {X : Type*} [Group X] {P : Subgroup X}
-    (hperf : ⁅P, P⁆ = P) [Group.IsSolvable P] : P = ⊥ :=
-  eq_bot_of_perfect_of_le_solvable le_rfl hperf
-
-theorem not_isPerfect_of_card_eq_six {Q : Type*} [Group Q] (h : Nat.card Q = 6) :
-    ¬ Group.IsPerfect Q := by
-  intro hperf
-  have : Finite Q := Nat.finite_of_card_ne_zero (by omega)
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := Q) 3 (by rw [h]; norm_num)
-  have hN : Nat.card (Subgroup.zpowers x) = 3 := by rw [Nat.card_zpowers, hx]
-  have hidx : (Subgroup.zpowers x).index = 2 := by
-    have := Subgroup.card_mul_index (Subgroup.zpowers x)
-    rw [hN, h] at this
-    omega
-  have hle : commutator Q ≤ Subgroup.zpowers x := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    have key : ⁅a, b⁆ = a * b * (a⁻¹ * b⁻¹) := by simp [commutatorElement_def, mul_assoc]
-    rw [key, Subgroup.mul_mem_iff_of_index_two hidx, Subgroup.mul_mem_iff_of_index_two hidx,
-      Subgroup.mul_mem_iff_of_index_two hidx, inv_mem_iff, inv_mem_iff]
-  have htop : Subgroup.zpowers x = ⊤ := top_le_iff.mp (hperf.commutator_eq_top ▸ hle)
-  have hcard := congrArg (fun H : Subgroup Q => Nat.card H) htop
-  simp only [Subgroup.card_top, hN, h] at hcard
-  omega
-
 theorem isSolvable_semidirectProduct {E C : Type*} [Group E] [Group C] (φ : C →* MulAut E)
     [Group.IsSolvable E] [Group.IsSolvable C] : Group.IsSolvable (E ⋊[φ] C) :=
   Group.isSolvable_of_ker_le_range SemidirectProduct.inl SemidirectProduct.rightHom
@@ -158,7 +98,7 @@ theorem eq_bot_of_perfect_of_equiv_semidirect {X : Type*} [Group X] {P : Subgrou
 theorem eq_bot_of_perfect_of_equiv_dihedral {X : Type*} [Group X] {P : Subgroup X} {z : ℕ}
     (hz : 2 ≤ z) (e : P ≃* DihedralGroup z) (hperf : ⁅P, P⁆ = P) : P = ⊥ := by
   have : NeZero z := ⟨by omega⟩
-  have : Group.IsSolvable (DihedralGroup z) := CFSG.LinearGroups.isSolvable_dihedralGroup z
+  have : Group.IsSolvable (DihedralGroup z) := isSolvable_dihedralGroup z
   have : Group.IsSolvable ↥P :=
     Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
   exact eq_bot_of_perfect_of_isSolvable hperf
@@ -175,7 +115,7 @@ theorem card_psl2_char_two {m : ℕ} (hm : m ≠ 0) :
     (GaloisField 2 m) 2 (by norm_num)]
   rw [GaloisField.card 2 m hm]
   have hg : Nat.gcd 2 (2 ^ m - 1) = 1 :=
-    Nat.coprime_two_left.mpr (two_pow_sub_one_odd hm)
+    Nat.coprime_two_left.mpr (osg_odd_two_pow_sub_one hm)
   rw [hg, Nat.div_one]
   norm_num
 
@@ -200,11 +140,11 @@ theorem exists_prime_ge_five_dvd_two_pow_sub_one {m : ℕ} (hmodd : Odd m) (hm1 
         _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm3
     omega
   obtain ⟨r, hr, hrdvd⟩ := Nat.exists_prime_and_dvd hne1
-  have hsubodd : Odd (2 ^ m - 1) := two_pow_sub_one_odd hmne
+  have hsubodd : Odd (2 ^ m - 1) := osg_odd_two_pow_sub_one hmne
   have hr2 : r ≠ 2 := by
     intro h
     exact (Nat.not_even_iff_odd.mpr hsubodd) (even_iff_two_dvd.mpr (h ▸ hrdvd))
-  have hr3 : r ≠ 3 := fun h => three_not_dvd_two_pow_sub_one hmodd (h ▸ hrdvd)
+  have hr3 : r ≠ 3 := fun h => not_three_dvd_two_pow_sub_one hmodd (h ▸ hrdvd)
   have h5 : 5 ≤ r := by
     have h2 := hr.two_le
     obtain ⟨k, hk⟩ := hr.odd_of_ne_two hr2

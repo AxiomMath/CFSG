@@ -231,21 +231,6 @@ theorem layer_ggFix_projConj [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2) (hτ : I
       ((LargeEvenProjMk _).comp (blockSU S).subtype) ker_comp_blockSU_le_center
     rwa [MonoidHom.range_comp, Subgroup.range_subtype] at this
 
-omit h in
-theorem diagHom_eq_scalar_iff {σ : Fin d → Kˣ} {c : Kˣ} :
-    diagHom d σ = GeneralLinearGroup.scalar (Fin d) c ↔ ∀ k, σ k = c := by
-  have he : GeneralLinearGroup.scalar (Fin d) c = diagHom d (fun _ => c) := by
-    apply Units.ext
-    rw [GeneralLinearGroup.coe_scalar, scalar_apply, coe_diagHom]
-  rw [he]
-  constructor
-  · intro h1 k
-    exact congrFun (diagHom_injective d h1) k
-  · intro h1
-    congr 1
-    funext k
-    exact h1 k
-
 include h in
 theorem fix_blockSU_iff (hT : ∃ k, k ∉ S) {τ' : Fin d → Kˣ}
     (hD' : diagHom d τ' ∈ Subgroup.normalizer (unitarySU 2 n K d : Set (GL (Fin d) K))) :
@@ -273,7 +258,7 @@ theorem fix_blockSU_iff (hT : ∃ k, k ∉ S) {τ' : Fin d → Kˣ}
       show (diagHom d τ' * permGL (Equiv.swap i j) * (diagHom d τ')⁻¹)⁻¹ *
         permGL (Equiv.swap i j) = _
       group
-    rw [hgl, diagHom_eq_scalar_iff] at hc
+    rw [hgl, HardMathSupport.Timmesfeld.LinearRank.diagHom_eq_scalar_iff] at hc
     obtain ⟨k, hk⟩ := hT
     have hki : k ≠ i := fun h' => hk (h' ▸ hi)
     have hkj : k ≠ j := fun h' => hk (h' ▸ hj)
@@ -308,7 +293,7 @@ theorem exists_eq_mul_of_projConj_eq [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2) 
   have h1 : diagHom d (τ⁻¹ * τ') = GeneralLinearGroup.scalar (Fin d) c := by
     rw [hc, map_mul, map_inv]
     rfl
-  rw [diagHom_eq_scalar_iff] at h1
+  rw [HardMathSupport.Timmesfeld.LinearRank.diagHom_eq_scalar_iff] at h1
   refine ⟨c, fun k => ?_⟩
   rw [← h1 k, Pi.mul_apply, Pi.inv_apply, mul_comm, ← mul_assoc, mul_inv_cancel, one_mul]
 
@@ -398,7 +383,7 @@ theorem endNode_of_diag [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2) {p : ℕ} (hp
       rw [hν, Pi.one_apply, mul_inv_eq_one] at h1
       exact h1
     have hs : diagHom d (τf a) = GeneralLinearGroup.scalar (Fin d) (τf a k₀) :=
-      diagHom_eq_scalar_iff.mpr hc
+      HardMathSupport.Timmesfeld.LinearRank.diagHom_eq_scalar_iff.mpr hc
     have hz : diagHom d (τf a) ∈ LargeEvenScalars (Fin d) K := ⟨τf a k₀, hs.symm⟩
     apply Subtype.ext
     rw [← hρDn a, Subgroup.coe_one]
@@ -478,7 +463,7 @@ theorem endNode_of_diag [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2) {p : ℕ} (hp
       have hj' : ((a₁ : Ab) : MulAut _) j = j := by
         rw [ha₁]
         exact mem_ggFix.mp (hcomp.1 hj)
-      exact apply_eq_of_mem_zpowers hmem hj'
+      exact LocalAnalysis.GLTheoremA.FP.fix_of_mem_zpowers hmem hj'
 
 end Node
 

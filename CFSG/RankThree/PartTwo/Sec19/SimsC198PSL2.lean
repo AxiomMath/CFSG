@@ -25,14 +25,6 @@ private theorem card_psl2_of_card_two (hF : Nat.card F = 2) :
   rw [hF] at h
   simpa using h
 
-private theorem isMulCommutative_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : IsMulCommutative G) : IsMulCommutative H := by
-  rw [isMulCommutative_iff] at h ⊢
-  intro a b
-  apply e.symm.injective
-  rw [map_mul, map_mul]
-  exact h _ _
-
 private theorem isMulCommutative_sylow_three (hF2 : Nat.card F ≠ 2)
     (Q : Sylow 3 (PSL2MatrixGroup F)) : IsMulCommutative (Q : Subgroup (PSL2MatrixGroup F)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -46,7 +38,7 @@ private theorem isMulCommutative_sylow_three (hF2 : Nat.card F ≠ 2)
     have hQ0 : IsMulCommutative (Q0 : Subgroup (PSL2MatrixGroup F)) := by
       rw [CFSG.SectionRank.OddCover.coe_pslUSylow]
       exact (CFSG.SectionRank.OddCover.isElemAbelian_range_pslU (K := F) (p := 3)).1
-    exact isMulCommutative_of_mulEquiv (Sylow.equiv Q0 Q) hQ0
+    exact LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv (Sylow.equiv Q0 Q) hQ0
   · have h4 : 4 ≤ Nat.card F := by
       have h1 : 1 < Nat.card F := Finite.one_lt_card
       by_contra hlt

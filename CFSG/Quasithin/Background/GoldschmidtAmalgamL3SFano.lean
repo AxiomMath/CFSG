@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3SNbr
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3RInj
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -31,7 +34,7 @@ theorem mul_self_eq_one_of_mem_Zv {v : CosetGeom (A ⊔ B) A B} (hv : vtype v = 
   have hz : z * z = 1 := by rw [← pow_two]; exact h.natural.z_sq
   have h2 : (g : D)⁻¹ * c * g * ((g : D)⁻¹ * c * g) = 1 := by
     rw [← hm]
-    rcases zpow_eq_one_or_self h.natural.z_sq m with e | e <;> rw [e]
+    rcases zpow_sq_eq h.natural.z_sq m with e | e <;> rw [e]
     · simp
     · exact hz
   have e : c * c = (g : D) * ((g : D)⁻¹ * c * g * ((g : D)⁻¹ * c * g)) * (g : D)⁻¹ := by group
@@ -63,7 +66,7 @@ theorem eq_of_mem_Zv {v : CosetGeom (A ⊔ B) A B} (hv : vtype v = true) {c c' :
   have hc'z : c' ∈ Subgroup.zpowers c := hzp ▸ hc'
   obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hc'z
   have hc2 : c ^ 2 = 1 := by rw [pow_two]; exact hsq
-  rcases zpow_eq_one_or_self hc2 m with e | e
+  rcases zpow_sq_eq hc2 m with e | e
   · exact absurd (hm ▸ e) h1'
   · exact (hm ▸ e).symm
 
@@ -238,7 +241,7 @@ theorem card_ballStab_inf_edge {u v : CosetGeom (A ⊔ B) A B}
   obtain ⟨g, rfl, rfl⟩ := exists_smul_edge_AB huv hu
   rw [ballStab_smul, ballStab_smul, ballStab_one_γ₀_eq_pCoreOf h.gold,
     ballStab_one_γ₁_eq_pCoreOf h.gold, ← conjSub_inf]
-  exact card_conjSub _ _
+  exact Loc442Q.card_conjSub_eq _ _
 
 theorem not_ballStab_inf_le (hU : Nat.card (conjClosure V B) = 8) {s₁ s₂ s₃ : CosetGeom (A ⊔ B) A B}
     (hs₂ : vtype s₂ = true) (h12 : (graph (A ⊔ B) A B).Adj s₁ s₂)
@@ -257,8 +260,8 @@ theorem not_ballStab_inf_le (hU : Nat.card (conjClosure V B) = 8) {s₁ s₂ s�
   have hp₁ : ¬ ballStab 1 s₂ ≤ ballStab 1 s₁ := h.not_ballStab_le_of_right h12 hs₁
   have hpx : ¬ ballStab 1 s₂ ≤ ballStab 1 x := h.not_ballStab_le_of_right hx.symm hxt
   obtain ⟨σ, hσQ, hσ1, hσx⟩ : ∃ σ ∈ ballStab 1 s₂, σ ∉ ballStab 1 s₁ ∧ σ ∉ ballStab 1 x := by
-    obtain ⟨a, haQ, ha1⟩ := IsConcreteLE.not_le_iff_exists.mp hp₁
-    obtain ⟨b, hbQ, hbx⟩ := IsConcreteLE.not_le_iff_exists.mp hpx
+    obtain ⟨a, haQ, ha1⟩ := not_le_iff_exists_mem_notMem.mp hp₁
+    obtain ⟨b, hbQ, hbx⟩ := not_le_iff_exists_mem_notMem.mp hpx
     by_cases hax : a ∈ ballStab 1 x
     · by_cases hb1 : b ∈ ballStab 1 s₁
       · refine ⟨a * b, (ballStab 1 s₂).mul_mem haQ hbQ, ?_, ?_⟩

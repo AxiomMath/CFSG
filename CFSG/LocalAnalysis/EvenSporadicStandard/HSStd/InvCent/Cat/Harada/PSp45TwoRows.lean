@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.P
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.PSp45TwoChi
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.TwoStep
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.Parts
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -22,7 +23,7 @@ theorem no_order_fifteen :
   intro c hc h15
   obtain ⟨e⟩ := h.hJ
   rw [h.hC] at hc
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_commute h.hcomm).1 hc
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm h.hcomm).1 hc
   have hab : Commute a b := h.hcomm a ha b hb
   have haa := h.mul_self_of_mem_fourGroup ha
   have ha15 : a ^ 15 = a := by

@@ -21,7 +21,7 @@ theorem excCoreMarked
     ExcCoreMarked m τ := by
   intro L _ _ p S hS T₀ d c hadm
   have hchar : CharP L 2 :=
-    LangRat.charP_two_of_langSetup_q_eq_two_pow S (f := 1) (hS.1.trans (pow_one 2).symm)
+    LangRat.orbitTwo_charP_two S (f := 1) (hS.1.trans (pow_one 2).symm)
   obtain ⟨U, hU⟩ := hadm.1
   obtain ⟨A, hA, hAU⟩ := d.exists_le_ggLinImage_eq U
   have hc : ExcRaw.occurs m (ggLinImage (p := 3) d.coord A) c := hAU.symm ▸ hU

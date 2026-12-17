@@ -4,6 +4,7 @@ public import CFSG.FeitThompson.Definitions.NormalInducedCharacterFamily
 public import CFSG.FeitThompson.Representations.QuotientIrreducibleCharsDegreeSum
 import CFSG.FeitThompson.Representations.PrimeTILocalBridgeSupportNorm
 import CFSG.FeitThompson.Representations.AbelianByAbelianFrobeniusCharacters
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -13,15 +14,6 @@ set_option maxSynthPendingDepth 3
 namespace CFSG.FeitThompson
 
 variable {L : Type*} [Group L] {N K : Subgroup L} [N.Normal]
-
-theorem mk_mem_map_mk'_iff_of_le (hNK : N ≤ K) (z : L) :
-    (QuotientGroup.mk z : L ⧸ N) ∈ Subgroup.map (QuotientGroup.mk' N) K ↔ z ∈ K := by
-  have hker : (QuotientGroup.mk' N).ker ≤ K := by rw [QuotientGroup.ker_mk']; exact hNK
-  have h := Subgroup.comap_map_eq_self (f := (QuotientGroup.mk' N)) (H := K) hker
-  refine ⟨fun hz => ?_, fun hz => ⟨z, hz, rfl⟩⟩
-  have hmem : z ∈ Subgroup.comap (QuotientGroup.mk' N) (Subgroup.map (QuotientGroup.mk' N) K) :=
-    Subgroup.mem_comap.2 hz
-  rwa [h] at hmem
 
 def quotSubgroupHom (N K : Subgroup L) [N.Normal] :
     ↥K →* ↥(Subgroup.map (QuotientGroup.mk' N) K) where
@@ -79,9 +71,9 @@ theorem indClassFun_comp_mk [Fintype L] [Fintype (L ⧸ N)] (hNK : N ≤ K)
       simp [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
     rw [hmk]
     by_cases hmem : t⁻¹ * y * t ∈ K
-    · rw [dite_eq_left ((mk_mem_map_mk'_iff_of_le hNK _).2 hmem), dite_eq_left hmem]
+    · rw [dite_eq_left ((mem_map_mk'_iff hNK _).2 hmem), dite_eq_left hmem]
       rfl
-    · rw [dite_eq_right (fun h => hmem ((mk_mem_map_mk'_iff_of_le hNK _).1 h)), dite_eq_right hmem]
+    · rw [dite_eq_right (fun h => hmem ((mem_map_mk'_iff hNK _).1 h)), dite_eq_right hmem]
   have h1 := sum_comp_mk (N := N)
     (fun s : L ⧸ N => (if h : s⁻¹ * (QuotientGroup.mk y : L ⧸ N) * s
       ∈ Subgroup.map (QuotientGroup.mk' N) K then θ ⟨_, h⟩ else 0))

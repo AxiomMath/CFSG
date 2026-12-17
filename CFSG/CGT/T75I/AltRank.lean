@@ -51,7 +51,7 @@ section PermFacts
 variable {k : ℕ}
 
 theorem card_support_of_even_involution (hk : k ≤ 7) {σ : Perm (Fin k)} (h2 : σ ^ 2 = 1)
-    (h1 : σ ≠ 1) (hs : sign σ = 1) : σ.support.card = 4 := by
+    (h1 : σ ≠ 1) (hs : sign σ = 1) : σ.supportFinset.card = 4 := by
   classical
   have hord : orderOf σ ∣ 2 := orderOf_dvd_of_pow_eq_one h2
   have hall : ∀ n ∈ σ.cycleType, n = 2 := by
@@ -65,14 +65,14 @@ theorem card_support_of_even_involution (hk : k ≤ 7) {σ : Perm (Fin k)} (h2 :
   set j := Multiset.card σ.cycleType with hj
   have hsum : σ.cycleType.sum = 2 * j := by
     rw [hrep, Multiset.sum_replicate, smul_eq_mul, mul_comm]
-  have hsupp : σ.support.card = 2 * j := by rw [← Equiv.Perm.sum_cycleType, hsum]
+  have hsupp : σ.supportFinset.card = 2 * j := by rw [← Equiv.Perm.sum_cycleType, hsum]
   have hsg := Equiv.Perm.sign_of_cycleType σ
   rw [hs, hsum, ← hj] at hsg
   have hj0 : j ≠ 0 := by
     intro h0
     exact h1 (Equiv.Perm.cycleType_eq_zero.1 (Multiset.card_eq_zero.1 h0))
-  have hle : σ.support.card ≤ k := by
-    simpa using Finset.card_le_univ σ.support
+  have hle : σ.supportFinset.card ≤ k := by
+    simpa using Finset.card_le_univ σ.supportFinset
   have heven : Even j := by
     have h3 : (-1 : ℤˣ) ^ (2 * j + j) = 1 := hsg.symm
     have h4 : (-1 : ℤˣ) ^ (2 * j + j) = (-1 : ℤˣ) ^ j := by
@@ -195,7 +195,7 @@ theorem card_le_four_of_alt (hk : k ≤ 7) {E : Subgroup (alternatingGroup (Fin 
       omega
     obtain ⟨g, hg, hg1⟩ := hex
     have h4 := card_support_of_even_involution hk (hF₀sq g hg).1 hg1 (hF₀sq g hg).2
-    have hle : g.support.card ≤ k := by simpa using Finset.card_le_univ g.support
+    have hle : g.supportFinset.card ≤ k := by simpa using Finset.card_le_univ g.supportFinset
     omega
   have : Fintype F₀ := Fintype.ofFinite _
   have hcardF₀ : Fintype.card F₀ = 8 := by rw [← Nat.card_eq_fintype_card]; exact hF₀

@@ -180,9 +180,9 @@ theorem orbSup_eq_sup {t : MulAut W} (htT : t ∈ T)
     orbSup T V = V ⊔ V.map t.toMonoidHom := by
   refine le_antisymm (orbSup_le fun s hs => ?_) (sup_le (le_orbSup T V) (map_le_orbSup htT))
   rcases hsplit s hs with h | h
-  · rw [mem_stabSub_iff_map_eq.1 h]
+  · rw [StabLat.mem_stabSub_iff_map.1 h]
     exact le_sup_left
-  · rw [show s = t * (t⁻¹ * s) by group, map_mul_aut', mem_stabSub_iff_map_eq.1 h]
+  · rw [show s = t * (t⁻¹ * s) by group, map_mul_aut', StabLat.mem_stabSub_iff_map.1 h]
     exact le_sup_right
 
 omit [Finite W] in
@@ -265,7 +265,7 @@ theorem mem_stabSub_of_comm (hD : D3Std M L T L V) (hlt : V < orbSup T V)
   · exact h
   · exfalso
     have hcV : V.map c.toMonoidHom = V.map t.toMonoidHom := by
-      rw [show c = t * (t⁻¹ * c) by group, map_mul_aut', mem_stabSub_iff_map_eq.1 h]
+      rw [show c = t * (t⁻¹ * c) by group, map_mul_aut', StabLat.mem_stabSub_iff_map.1 h]
     have hiso : XMod.Iso ↥(L.subgroupOf M) ((⟨c, hTM hcT⟩ : ↥M) • tilde L ⊤ V) (tilde L ⊤ V) :=
       iso_smul_of_comm (isIrr_tildeQ hD).1 fun l hl => Subtype.ext (hcL _ hl)
     have heq : (⟨c, hTM hcT⟩ : ↥M) • tilde L ⊤ V = (⟨t, hTM htT⟩ : ↥M) • tilde L ⊤ V := by

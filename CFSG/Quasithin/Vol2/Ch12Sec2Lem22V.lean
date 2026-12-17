@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22U
 public import CFSG.Quasithin.Vol2.KGFactBorelThree
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -55,7 +57,7 @@ theorem card_le_mul_card_restrict {B : Subgroup A}
     · rintro ⟨x, hx, rfl⟩
       exact ⟨⟨x, hx⟩, rfl⟩
   have hBtop : B ≠ ⊤ := fun h0 => by rw [h0, Subgroup.index_top] at hB2; norm_num at hB2
-  obtain ⟨a₀, -, ha₀⟩ := IsConcreteLE.not_le_iff_exists.mp (fun h0 => hBtop (top_le_iff.mp h0))
+  obtain ⟨a₀, -, ha₀⟩ := not_le_iff_exists_mem_notMem.mp (fun h0 => hBtop (top_le_iff.mp h0))
   have hmemB : ∀ g ∈ St, (g : MulAut A) a₀ * a₀⁻¹ ∈ B := by
     intro g hg
     have h1 : (g : MulAut A) a₀ ∉ B := fun h0 => ha₀ ((hg a₀).mpr h0)
@@ -138,7 +140,7 @@ theorem autOn_facts (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) {T L V H P U I : Sub
   obtain ⟨⟨-, hTV, -, -⟩, -, -, -, -⟩ := hall V hyp.irrPlus
   have hmin := Lem7.minParabolic h331 hyp hHs
   have hTH : T ≤ H := hmin.isSylow.1
-  have hQT : Q ≤ T := pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow
+  have hQT : Q ≤ T := F53Push.pCoreOf_le_of_sylow hmin.isSylow
   have hOH : Q ≤ H := CFSG.LieType.BorelTits.pCoreOf_le 2 H
   have hHO : H ≤ Subgroup.normalizer (Q : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H
@@ -148,7 +150,7 @@ theorem autOn_facts (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) {T L V H P U I : Sub
   obtain ⟨-, -, hautL, -, -⟩ := hC
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := hyp.irrPlus.2.2.1
   have hLTV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le hLV hTV
-  have hTLT : IsSylowTwoOf T (L ⊔ T) := isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow le_sup_right
+  have hTLT : IsSylowTwoOf T (L ⊔ T) := isSylowTwoOf_of_isSylowTwo hyp.sylow le_sup_right
   refine ⟨?_, ?_, ?_⟩
   · have h1 := isSylowTwoOf_map_hom (isSylowTwoOf_subgroupOf_of_le hLTV hTLT) (conjAct V)
     have h2 : autOn (L ⊔ T) V = ⊤ := by
@@ -183,7 +185,7 @@ theorem card_mulAut_of_card_32 {W : Type*} [Group W] [Finite W] (hWc : ∀ a b :
     (hW2 : ∀ a : W, a ^ 2 = 1) (hW32 : Nat.card W = 2 ^ 5) :
     Nat.card (MulAut W) = 2 ^ 10 * 9765 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e₀⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hWc hW2 hW32
+  obtain ⟨e₀⟩ := nonempty_mulEquiv_of_elementary (p := 2) hWc hW2 hW32
   rw [Nat.card_congr (CFSG.SectionRank.Ccomm.elemAutEquivGL e₀).toEquiv, Matrix.card_GL_field 5,
     ZMod.card]
   decide

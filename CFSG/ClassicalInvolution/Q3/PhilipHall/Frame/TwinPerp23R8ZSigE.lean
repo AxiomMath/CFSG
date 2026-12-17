@@ -195,7 +195,7 @@ theorem tightCore_le_rLayer (hc : P23Cfg n Y R S t K' W u e g)
     intro x hx
     rw [← hmap_of hc]
     exact ⟨⟨x, TwinADescent.coreAt_le_centralizer e _ hx⟩,
-      TwinDisc.le_coreHull (twins_tq hc).1 (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
+      TwinDisc.le_coreHull (p23_twin_tq hc).1 (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
   exact hcore ▸ hle
 
 theorem p23E8Z_eClass_ncard_le_three (hT : Thm4RTwinBelow 3 n)

@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldExcl2Hom
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -78,18 +84,10 @@ theorem zmod_two_zx (a_z a_x : Multiplicative (ZMod 2))
   decide
 
 omit [Finite G] in
-theorem zmod_two_mul_self (a : Multiplicative (ZMod 2)) : a * a = 1 := by
-  revert a
-  decide
-
-omit [Finite G] in
 theorem zmod_two_eq_ofAdd_one {a : Multiplicative (ZMod 2)} (ha : a ≠ 1) :
     a = Multiplicative.ofAdd 1 := by
   revert a
   decide
-
-omit [Finite G] in
-theorem zmod_two_ofAdd_one_ne_one : Multiplicative.ofAdd (1 : ZMod 2) ≠ 1 := by decide
 
 namespace Cfg
 
@@ -140,7 +138,7 @@ theorem exists_hom (hQt : ∀ u ∈ d.Q, u ∈ zpowers K.c.t) {z : G}
   have hodd : ¬ 2 ∣ X'.index := by
     have hsyl := K.c.X_sylow_G_of_facts K.hα K.h K.hP K.hQ
     exact (CFSG.ABGLocalTools.isSylowOf_iff.1 (hsyl.of_le hXH le_top)).2.2
-  have hA : ∀ a : Multiplicative (ZMod 2), a * a = 1 := zmod_two_mul_self
+  have hA : ∀ a : Multiplicative (ZMod 2), a * a = 1 := z2_mul_self
   have hz2' : (⟨z, hzH⟩ : ↥H) * ⟨z, hzH⟩ = 1 := Subtype.ext hz2
   have ha : ∀ x : ↥H, ∀ hx : x⁻¹ * (⟨z, hzH⟩ : ↥H) * x ∈ X',
       ϕ ⟨x⁻¹ * (⟨z, hzH⟩ : ↥H) * x, hx⟩ = Multiplicative.ofAdd 1 := by
@@ -152,7 +150,7 @@ theorem exists_hom (hQt : ∀ u ∈ d.Q, u ∈ zpowers K.c.t) {z : G}
       have := (K.W_normalized x.2 _).1 hw
       simpa [mul_assoc] using this)
     have hwz : (x : G)⁻¹ * z * x * z⁻¹ ∈ K.c.W :=
-      mul_inv_mem_of_relIndex_two (K.W_relIndex_two hQt) ⟨hwX, hwP⟩ hzP hwW hzW
+      mul_inv_mem_of_relIndex_eq_two (K.W_relIndex_two hQt) ⟨hwX, hwP⟩ hzP hwW hzW
     have e : (⟨(x : G)⁻¹ * z * x, hwX⟩ : ↥d.X) =
         ⟨(x : G)⁻¹ * z * x * z⁻¹, d.S_le_X hwz.1⟩ * ⟨z, hzX⟩ := Subtype.ext (by simp)
     show θ₀ ⟨(x : G)⁻¹ * z * x, hwX⟩ = Multiplicative.ofAdd 1
@@ -163,7 +161,7 @@ theorem exists_hom (hQt : ∀ u ∈ d.Q, u ∈ zpowers K.c.t) {z : G}
 theorem g_mem_normalizer_V : K.g ∈ normalizer (K.c.V : Set G) := by
   have hGF := K.c.gFactsG K.hα K.h K.hP K.hQ K.g_norm K.g_act
   have hVeq := K.c.closure_famG_eq
-  refine Sec2Aux.mem_normalizer_of_conj_le fun w hw => ?_
+  refine uc611_fus_mem_normalizer_of_conj_le fun w hw => ?_
   have := hGF.V_stable K.hα w (by rw [hVeq]; exact hw)
   rwa [hVeq] at this
 
@@ -230,13 +228,13 @@ theorem ext1_P_iff (hQt : ∀ u ∈ d.Q, u ∈ zpowers K.c.t)
   · intro h1
     by_contra hpW
     have hpz : p * z⁻¹ ∈ K.c.W :=
-      mul_inv_mem_of_relIndex_two (K.W_relIndex_two hQt) hp hzP hpW hzW
+      mul_inv_mem_of_relIndex_eq_two (K.W_relIndex_two hQt) hp hzP hpW hzW
     have e : ext1 f p = ext1 f (p * z⁻¹) * ext1 f z := by
       have : p = (p * z⁻¹) * z := by group
       conv_lhs => rw [this]
       exact ext1_mul f (hSH hpz.1) hzH
     rw [K.ext1_S f _ hpz.1, hfz, one_mul, h1] at e
-    exact zmod_two_ofAdd_one_ne_one e.symm
+    exact ofAdd_one_ne_one e.symm
   · intro hw
     exact K.ext1_S f p hw.1
 

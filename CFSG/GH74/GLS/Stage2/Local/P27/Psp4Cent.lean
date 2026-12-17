@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage2.Local.P27.Psp4Std
 public import CFSG.GH74.GLS.Stage2.Local.P27.Psp4Dih1
 public import CFSG.GH74.GLS.Stage2.Local.P27.Psp4Part
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic_3
 
 public section
 
@@ -44,7 +47,7 @@ theorem D2_dihedral (h : Canon S P₁ P₂ z t a a₀ b₀ M) :
 theorem mem_K_iff (h : Canon S P₁ P₂ z t a a₀ b₀ M) {g : G} :
     g ∈ D1 a₀ (t * a₀ * t⁻¹) t ⊔ D2 a₀ (t * a₀ * t⁻¹) b₀ (t * b₀ * t⁻¹) t ↔
       ∃ d₁ ∈ D1 a₀ (t * a₀ * t⁻¹) t, ∃ d₂ ∈ D2 a₀ (t * a₀ * t⁻¹) b₀ (t * b₀ * t⁻¹) t, g = d₁ * d₂ :=
-  mem_sup_iff_of_commute h.rel.D1_D2_comm
+  mem_sup_iff_mul_of_commute h.rel.D1_D2_comm
 
 theorem mem_HH_iff (h : Canon S P₁ P₂ z t a a₀ b₀ M) {g : G} :
     g ∈ HH t a₀ b₀ ↔ g ∈ D1 a₀ (t * a₀ * t⁻¹) t ⊔ D2 a₀ (t * a₀ * t⁻¹) b₀ (t * b₀ * t⁻¹) t ∨
@@ -234,8 +237,8 @@ theorem center_Tc (h : Canon S P₁ P₂ z t a a₀ b₀ M) :
           _ = d₁ * d₂ := mul_inv_eq_iff_eq_mul.2 hca
       have hx1 := h.fix_D1 hd₁ e1 e3.1
       have hx2 := h.fix_D2 hd₂ e2 e3.2
-      have hxm : xx t a₀ M ∈ zpowers z ⊔ zpowers (xx t a₀ M) := mem_sup_right (mem_zpowers _)
-      have hzm : z ∈ zpowers z ⊔ zpowers (xx t a₀ M) := mem_sup_left (mem_zpowers _)
+      have hxm : xx t a₀ M ∈ zpowers z ⊔ zpowers (xx t a₀ M) := Subgroup.mem_sup_right (mem_zpowers _)
+      have hzm : z ∈ zpowers z ⊔ zpowers (xx t a₀ M) := Subgroup.mem_sup_left (mem_zpowers _)
       rcases hx1 with rfl | rfl <;> rcases hx2 with rfl | rfl
       · rw [one_mul]; exact one_mem _
       · rw [one_mul]; exact mul_mem hxm hzm
@@ -263,7 +266,7 @@ theorem center_Tc (h : Canon S P₁ P₂ z t a a₀ b₀ M) :
     have hdx : d * xx t a₀ M = xx t a₀ M * d :=
       mul_inv_eq_iff_eq_mul.1 ((mem_Tc_iff S t a₀ M).1 hd').2
     have hdz : d * z = z * d := (h.data.z_cent' hdS).symm
-    rcases (mem_sup_of_sq_comm h.data.z_sq h.xx_sq h.z_xx_comm).1 hg with e | e | e | e
+    rcases (OddStandard.SmallF3.Omega.sec11L114_pair_mem h.data.z_sq h.xx_sq h.z_xx_comm).1 hg with e | e | e | e
     · rw [e, one_mul, mul_one]
     · rw [e]; exact hdz
     · rw [e]; exact hdx
@@ -385,7 +388,7 @@ theorem xx_eq_pow (_h : Canon S P₁ P₂ z t a a₀ b₀ M) :
 
 omit [Finite G] in
 theorem xx_mem_D1 (_h : Canon S P₁ P₂ z t a a₀ b₀ M) : xx t a₀ M ∈ D1 a₀ (t * a₀ * t⁻¹) t :=
-  mem_sup_left (pow_mem (mem_zpowers _) M)
+  Subgroup.mem_sup_left (pow_mem (mem_zpowers _) M)
 
 omit [Finite G] in
 theorem refl_mem_D1 (h : Canon S P₁ P₂ z t a a₀ b₀ M) (k : ℤ) :
@@ -424,10 +427,10 @@ theorem Cw_eq (h : Canon S P₁ P₂ z t a a₀ b₀ M) (k : ℤ) :
       have hV : d₁ ∈ zpowers (xx t a₀ M) ⊔ zpowers ((a₀ * (t * a₀ * t⁻¹)⁻¹) ^ k * t) := by
         rcases (h.dih1.centralizer_refl k hd₁).1 e1 with e | e | e | e
         · rw [e]; exact one_mem _
-        · rw [e]; exact mem_sup_left (mem_zpowers _)
-        · rw [e]; exact mem_sup_right (mem_zpowers _)
-        · rw [e]; exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
-      exact mul_mem (mem_sup_left hV) (mem_sup_right hd₂)
+        · rw [e]; exact Subgroup.mem_sup_left (mem_zpowers _)
+        · rw [e]; exact Subgroup.mem_sup_right (mem_zpowers _)
+        · rw [e]; exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left hV) (Subgroup.mem_sup_right hd₂)
     · exfalso
       obtain ⟨d₁, hd₁, d₂, hd₂, rfl⟩ := h.mem_K_iff.1 hk
       have e1 : (d₁ * d₂ * a₀) * ((a₀ * (t * a₀ * t⁻¹)⁻¹) ^ k * t) * (d₁ * d₂ * a₀)⁻¹ =
@@ -505,8 +508,8 @@ theorem card_V4 (h : Canon S P₁ P₂ z t a a₀ b₀ M) (k : ℤ) :
     Nat.card ↥(zpowers (xx t a₀ M) ⊔ zpowers ((a₀ * (t * a₀ * t⁻¹)⁻¹) ^ k * t)) = 4 := by
   rw [card_sup_of_commute (h.V4_comm k)
       (zpowers_inf_zpowers_of_sq h.xx_sq (h.dih1.refl_sq k) (h.w_ne_x k).symm),
-    card_zpowers_of_sq h.xx_sq h.rel.dl1_M_ne_one,
-    card_zpowers_of_sq (h.dih1.refl_sq k) (h.w_ne_one k)]
+    card_zpowers_of_involution h.xx_sq h.rel.dl1_M_ne_one,
+    card_zpowers_of_involution (h.dih1.refl_sq k) (h.w_ne_one k)]
 
 omit [Finite G] in
 theorem V4_inf_D2 (h : Canon S P₁ P₂ z t a a₀ b₀ M) (k : ℤ) :
@@ -604,7 +607,7 @@ omit [Finite G] in
 theorem V4_sq (h : Canon S P₁ P₂ z t a a₀ b₀ M) {w : G} (hw : w * w = 1)
     (hxw : xx t a₀ M * w = w * xx t a₀ M) {g : G}
     (hg : g ∈ zpowers (xx t a₀ M) ⊔ zpowers w) : g * g = 1 := by
-  rcases (mem_sup_of_sq_comm h.xx_sq hw hxw).1 hg with e | e | e | e
+  rcases (OddStandard.SmallF3.Omega.sec11L114_pair_mem h.xx_sq hw hxw).1 hg with e | e | e | e
   · rw [e, one_mul]
   · rw [e]; exact h.xx_sq
   · rw [e]; exact hw
@@ -695,7 +698,7 @@ theorem rigid (h : Canon S P₁ P₂ z t a a₀ b₀ M) {w : G} {k : ℤ}
     have hyS : xx t a₀ M * e ∈ S := mul_mem h.xx_mem_S (h.D2_le_S heD2)
     have hno : xx t a₀ M * e ∈ Xc (P₁ ⊔ P₂) z t → False := fun hX =>
       (hd.partition _ hyS hysq hyne).2 ⟨hCF, hX⟩
-    rcases (mem_sup_of_sq_comm h.xx_sq hww hxw).1 hg with e1 | e1 | e1 | e1
+    rcases (OddStandard.SmallF3.Omega.sec11L114_pair_mem h.xx_sq hww hxw).1 hg with e1 | e1 | e1 | e1
     · rw [e1, one_mul] at hge
       exact hge
     · exfalso
@@ -724,9 +727,9 @@ theorem rigid (h : Canon S P₁ P₂ z t a a₀ b₀ M) {w : G} {k : ℤ}
     have heD2 := h.dih2.refl_mem_D j
     have hCe : (a₀ * (t * a₀ * t⁻¹)) ^ j * (b₀ * (t * b₀ * t⁻¹) * t) ∈
         Tc S t a₀ M ⊓ centralizer ({w} : Set G) := by
-      rw [hCw]; exact mem_sup_right heD2
+      rw [hCw]; exact Subgroup.mem_sup_right heD2
     rw [← hUV] at hCe
-    obtain ⟨u', hu', f, hf, hef⟩ := (mem_sup_iff_of_commute hUcomm).1 hCe
+    obtain ⟨u', hu', f, hf, hef⟩ := (mem_sup_iff_mul_of_commute hUcomm).1 hCe
     have hfe : f * ((a₀ * (t * a₀ * t⁻¹)) ^ j * (b₀ * (t * b₀ * t⁻¹) * t)) =
         ((a₀ * (t * a₀ * t⁻¹)) ^ j * (b₀ * (t * b₀ * t⁻¹) * t)) * f :=
       h.rel.D1_D2_comm f (hV4D1 hf) _ heD2

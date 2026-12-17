@@ -11,6 +11,8 @@ import CFSG.Certificates.Kernel.Fi22LH.StarFacts
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Data.List.Sort
+import CFSG.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -91,7 +93,7 @@ theorem closedOK_gen (hO : OrbOK) (h : LHChecks D) {lb : Nat} {B : Bits}
     · right
       obtain ⟨j', hj', rfl⟩ := (hB.2 _ (by omega)).1 hbt
       have hcl := allN_iff.1 hc j hj
-      rw [strictB_eq] at hcl
+      rw [KC.C690.gcSB] at hcl
       have := allN_iff.1 hcl j' hj'
       rw [memB_eq, testBit_bs] at this
       rw [((tauAll_TR hO h _ (hlt j hj)).2 _ ht).1]
@@ -210,16 +212,16 @@ theorem domK_spec (h : LHChecks D) {f : Nat} (hf : f < 3510) (hb : (bs D.lb1).te
       ∑ j ∈ Finset.range 351, (if ent (D.R f) (ent D.lb1 j) = ent D.lb1 j then 1 else 0) < 351 := by
   have hs := h.dom (f / 880) (by omega)
   unfold domSlW domSl at hs
-  rw [strictB_eq] at hs
+  rw [KC.C690.gcSB] at hs
   have := allN_iff.1 hs (f % 880) (Nat.mod_lt _ (by decide))
   have e : Nat.add (Nat.mul (nat_lit 880) (f / 880)) (f % 880) = f := by
     change 880 * (f / 880) + f % 880 = f
     omega
-  rw [strictB_eq, e, bIf_eq, ite_eq_left (by rw [Nat.blt_eq]; exact hf)] at this
+  rw [KC.C690.gcSB, e, ON.bIfE, ite_eq_left (by rw [Nat.blt_eq]; exact hf)] at this
   unfold domK at this
-  rw [bIf_eq, memB_eq, hb, ite_eq_right (by simp), strictB_eq, strictB_eq, bAnd_eq, Bool.and_eq_true,
+  rw [ON.bIfE, memB_eq, hb, ite_eq_right (by simp), KC.C690.gcSB, KC.C690.gcSB, KC.C690.gcBA, Bool.and_eq_true,
     Nat.blt_eq, Nat.blt_eq, sum351_eq] at this
-  simp only [strictN_eq, nIf_eq, Nat.beq_eq] at this
+  simp only [QMdlK.strictN_q, KC.SlpM.chk_nIf, Nat.beq_eq] at this
   exact this
 
 theorem c_dom1 (hO : OrbOK) (h : LHChecks D) :
@@ -269,7 +271,7 @@ theorem pop_below (s : Nat) {x : Nat} (hx : x ≤ 3584) :
     popK masks (Nat.land s (Nat.sub (Nat.shiftLeft (nat_lit 1) x) (nat_lit 1))) =
       (List.range x).countP fun y => s.testBit y := by
   have e : Nat.land s (Nat.sub (Nat.shiftLeft (nat_lit 1) x) (nat_lit 1)) = s % 2 ^ x := by
-    rw [shiftLeft_one]
+    rw [bmS_shl]
     exact Nat.and_two_pow_sub_one_eq_mod s x
   have hle : 2 ^ x ≤ 2 ^ 3584 := Nat.pow_le_pow_right (n := 2) (Nat.succ_pos 1) hx
   have hlt : s % 2 ^ x < 2 ^ 3584 := Nat.lt_of_lt_of_le (Nat.mod_lt _ (Nat.two_pow_pos x)) hle
@@ -293,33 +295,24 @@ theorem starK_at (h : LHChecks D) {x : Nat} (hx : x < 3510) :
       D.h0.testBit x = false ∧ D.h1.testBit x = false ∧ D.h2.testBit x = false) := by
   have hs := h.star
   unfold starW starK at hs
-  simp only [strictB_eq, bAnd_eq, Bool.and_eq_true, allN_iff] at hs
+  simp only [KC.C690.gcSB, KC.C690.gcBA, Bool.and_eq_true, allN_iff] at hs
   have hx' := hs.2 x hx
   rw [pop_below D.eb (by omega)] at hx'
-  simp only [bEq_eq, bIf_eq, notB_eq, memB_eq, beq_iff_eq] at hx'
+  simp only [bEq_eq, ON.bIfE, notB_eq, memB_eq, beq_iff_eq] at hx'
   obtain ⟨h1, h2⟩ := hx'
   refine ⟨?_, fun hb c hc => ?_, fun hb => ?_⟩
   · rw [h1]
     apply Bool.eq_iff_iff.2
-    simp [beq_dec]
+    simp [cen_beq]
   · rw [ite_eq_left hb, hc] at h2
     simpa only [Bool.and_eq_true, beq_iff_eq] using h2
   · rw [ite_eq_right (by rw [hb]; decide)] at h2
     simpa using h2
 
-theorem mono_of_step {f : Nat → Nat} {n : Nat} (hf : ∀ i, i + 1 < n → f i < f (i + 1)) {i j : Nat}
-    (hij : i < j) (hj : j < n) : f i < f j := by
-  induction j with
-  | zero => omega
-  | succ j ih =>
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hij with h' | rfl
-    · exact (ih h' (by omega)).trans (hf j hj)
-    · exact hf i hj
-
 theorem up_get (h : LHChecks D) {k : Nat} (hk : k < 693) : ent D.up k = uPts[k]! := by
   have hu := h.up
   unfold upK at hu
-  simp only [bAnd_eq, Bool.and_eq_true, strictB_eq, allN_iff] at hu
+  simp only [KC.C690.gcBA, Bool.and_eq_true, KC.C690.gcSB, allN_iff] at hu
   obtain ⟨hinc, hmem⟩ := hu
   have hL : (uPts ()).toList = (List.range 693).map (ent D.up) := by
     unfold uPts
@@ -328,7 +321,7 @@ theorem up_get (h : LHChecks D) {k : Nat} (hk : k < 693) : ent D.up k = uPts[k]!
     · rw [List.pairwise_map]
       refine List.pairwise_lt_range.imp_of_mem ?_
       intro i j _ hj hij
-      exact mono_of_step (n := 693) (fun i hi => by
+      exact mono_lt (n := 693) (fun i hi => by
         have := hinc i (by omega)
         rw [Nat.blt_eq] at this
         exact this) hij (List.mem_range.1 hj)
@@ -488,7 +481,7 @@ theorem h1_eq (h : LHChecks D) {E : Array Nat}
 theorem c_fail (hO : OrbOK) (h : LHChecks D) : failOK (tauAll orbL) (ePos (eaPts orbL)) = true := by
   have hf := h.fail
   unfold failK at hf
-  simp only [strictB_eq, bAnd_eq, Bool.and_eq_true, memB_eq, notB_eq, bEq_eq, allN_iff] at hf
+  simp only [KC.C690.gcSB, KC.C690.gcBA, Bool.and_eq_true, memB_eq, notB_eq, bEq_eq, allN_iff] at hf
   obtain ⟨-, hh1, ht, hal, hall⟩ := hf
   have hT : ∀ k < 3510, ∀ x < 3510, ap (tauAll orbL)[k]! x = ent (D.R k) x :=
     fun k hk x hx => ((tauAll_TR hO h k hk).2 x hx).1
@@ -500,12 +493,12 @@ theorem c_fail (hO : OrbOK) (h : LHChecks D) : failOK (tauAll orbL) (ePos (eaPts
   · rw [hT 63 (by decide) 2751 (by decide), beq_iff_eq]
     exact Nat.eq_of_beq_eq_true ht
   · rw [hT 0 (by decide) 2751 (by decide), row_zero h]
-    simpa [beq_dec] using hal
+    simpa [cen_beq] using hal
   · have e := hall x hx
     rw [h1_eq h (ea_toList hO h) hx, hT 63 (by decide) x hx, hT 0 (by decide) x hx, row_zero h,
       hT 2751 (by decide) x hx]
     simp only [beq_iff_eq] at e ⊢
-    simp only [Bool.beq_eq_decide_eq, beq_dec, bne, Bool.and_assoc] at e ⊢
+    simp only [Bool.beq_eq_decide_eq, cen_beq, bne, Bool.and_assoc] at e ⊢
     exact e
 
 end CFSG.KS.Fi22LH

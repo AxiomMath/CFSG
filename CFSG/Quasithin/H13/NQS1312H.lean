@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.NQS1312S
 public import CFSG.Quasithin.Background.InternalSecTwo
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Quasithin.Vol2.KGFactC31Red
 
 public section
 
@@ -15,61 +18,6 @@ open CFSG.Quasithin.SteinbergCB
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem eq_of_isSylowTwoOf_le {Q P X : Subgroup G} (hQ : IsSylowTwoOf Q X) (hQP : Q ≤ P)
-    (hPX : P ≤ X) (hP : IsPGroup 2 P) : P = Q := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine le_antisymm ?_ hQP
-  have h1 := Subgroup.relIndex_mul_relIndex Q P X hQP hPX
-  have hodd : ¬ 2 ∣ Q.relIndex P := fun h => hQ.2.2 (by
-    change 2 ∣ Q.relIndex X
-    rw [← h1]
-    exact Dvd.dvd.mul_right h _)
-  have hpow : ∃ n : ℕ, Q.relIndex P = 2 ^ n := hP.index (Q.subgroupOf P)
-  obtain ⟨n, hn⟩ := hpow
-  have hn0 : n = 0 := by
-    rcases n with _ | n
-    · rfl
-    · exact absurd (hn ▸ dvd_pow_self 2 (Nat.succ_ne_zero n)) hodd
-  rw [hn0, pow_zero] at hn
-  exact Subgroup.relIndex_eq_one.1 hn
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer (R : Subgroup G) :
-    normalizer (R : Set G) ≤ normalizer (centralizer (R : Set G) : Set G) := by
-  intro n hn
-  rw [mem_normalizer_iff]
-  intro c
-  constructor
-  · intro hc
-    rw [mem_centralizer_iff] at hc ⊢
-    intro r hr
-    have hrn : n⁻¹ * r * n ∈ R := by
-      simpa using (mem_normalizer_iff.mp (inv_mem hn) _).1 hr
-    have h := congrArg (fun x : G => n * x * n⁻¹) (hc _ hrn)
-    simpa [mul_assoc] using h
-  · intro hc
-    rw [mem_centralizer_iff] at hc ⊢
-    intro r hr
-    have hrn : n * r * n⁻¹ ∈ R := (mem_normalizer_iff.mp hn r).1 hr
-    have h := congrArg (fun x : G => n⁻¹ * x * n) (hc _ hrn)
-    simpa [mul_assoc] using h
-
-omit [Finite G] in
-theorem isSylowTwoOf_top {T : Subgroup G} (hT : quasithinIsSylowTwo T) : IsSylowTwoOf T ⊤ :=
-  ⟨le_top, hT.1, by
-    change ¬ 2 ∣ T.relIndex ⊤
-    rw [Subgroup.relIndex_top_right]
-    exact hT.2⟩
-
-omit [Finite G] in
-theorem isSylowTwoOf_of_le_top {T X : Subgroup G} (hT : IsSylowTwoOf T ⊤) (hTX : T ≤ X) :
-    IsSylowTwoOf T X := by
-  refine ⟨hTX, hT.2.1, fun h2 => hT.2.2 ?_⟩
-  have h1 := Subgroup.relIndex_mul_relIndex T X ⊤ hTX le_top
-  change 2 ∣ T.relIndex ⊤
-  rw [← h1]
-  exact Dvd.dvd.mul_right h2 _
 
 theorem normalizer_le_of_le_Q (h1332 : Stmt13_3_2) {T L : Subgroup G} (hH : QTH13 G T L)
     {P : Subgroup G} (hP1 : P ≠ ⊥) (hP2 : IsPGroup 2 P) (hPQ : P ≤ pCoreOf 2 (L ⊔ T))
@@ -86,7 +34,7 @@ theorem normalizer_le_of_char (h1332 : Stmt13_3_2) {T L : Subgroup G} (hH : QTH1
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le hCQ) hCQ ?_
   have h1 : L ⊔ T ≤ normalizer (pCoreOf 2 (L ⊔ T) : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _
-  have h2 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+  have h2 := Holt.General.NoRelevant.normalizer_le_normalizer_map
     (C.subgroupOf (pCoreOf 2 (L ⊔ T)))
   rw [Subgroup.map_subgroupOf_eq_of_le hCQ] at h2
   exact h1.trans h2
@@ -98,31 +46,14 @@ theorem isSylowTwoOf_Q {T L V : Subgroup G} {z : G} (hH : QTH13 G T L)
   set X := normalizer (L : Set G) ⊓ centralizer (V : Set G) with hX
   have hTX : T ≤ normalizer (X : Set G) := fun t ht =>
     inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer (hTL ht),
-      normalizer_le_normalizer_centralizer V (hTV ht)⟩
-  have hTsyl : IsSylowTwoOf T (X ⊔ T) := isSylowTwoOf_of_le_top (isSylowTwoOf_top hH.sylow)
+      normalizer_le_normalizer_CE V (hTV ht)⟩
+  have hTsyl : IsSylowTwoOf T (X ⊔ T) := Fin257.isSylowTwoOf_of_le (isSylowTwoOf_top_of_quasithin hH.sylow)
     le_sup_right
   have h := A4.isSylowTwoOf_inf_normal hTsyl le_sup_left
     (sup_le Subgroup.le_normalizer hTX)
   have heq : T ⊓ X = pCoreOf 2 (L ⊔ T) := by
     rw [← hTC, hX, ← inf_assoc, inf_eq_left.2 hTL]
   rwa [heq] at h
-
-omit [Finite G] in
-theorem isSylowTwoOf_of_le_of_le {P C A : Subgroup G} (hP : IsSylowTwoOf P A) (hPC : P ≤ C)
-    (hCA : C ≤ A) : IsSylowTwoOf P C := by
-  refine ⟨hPC, hP.2.1, fun h2 => hP.2.2 ?_⟩
-  have h1 := Subgroup.relIndex_mul_relIndex P C A hPC hCA
-  change 2 ∣ P.relIndex A
-  rw [← h1]
-  exact Dvd.dvd.mul_right h2 _
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_sq {x : G} (hx : x ^ 2 = 1) : IsPGroup 2 (zpowers x) := by
-  intro ⟨y, hy⟩
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
-  refine ⟨1, Subtype.ext ?_⟩
-  simp only [pow_one, SubgroupClass.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
 
 omit [Finite G] in
 theorem conj_mem_zpowers_iff {h u y : G} (hc : h * u * h⁻¹ = u) :
@@ -224,7 +155,7 @@ theorem hypC23_line
       simpa using this
     have hZ : zpowers u₁ ≤ pCoreOf 2 H := by
       refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 ?_ ?_
-        (isPGroup_zpowers_of_sq hu₁2)
+        (frattini_isPGroup_zpowers hu₁2)
       · rw [zpowers_le]
         exact hmemH u₁ (by group) (by rw [hcomm u₁ hu₁V v₁ hv₁V]; group)
       · intro h hh
@@ -255,7 +186,7 @@ theorem hypC23_line
         IsPGroup.to_sup_of_normal_right' hRp hQp (hRle.trans inf_le_right)
       have hle : R ⊔ Q ≤ M ⊓ centralizer (V : Set G) :=
         sup_le (le_inf (hRHM.trans inf_le_right) hRCV) (le_inf hQM hQC)
-      have heq := eq_of_isSylowTwoOf_le (isSylowTwoOf_Q hH hF) le_sup_right hle hRQ
+      have heq := KGC31.eq_of_isSylowTwoOf_le (isSylowTwoOf_Q hH hF) le_sup_right hle hRQ
       exact le_sup_left.trans heq.le
   ·
     refine iSup_le fun C => iSup_le fun hCQ => iSup_le fun hC1 => iSup_le fun hCc => ?_
@@ -266,9 +197,9 @@ theorem hypC23_line
       rintro _ ⟨h, hh, q, hq, rfl⟩
       rw [SetLike.mem_coe, Subgroup.mem_inf]
       refine ⟨M.mul_mem (M.mul_mem hh.2 (hQM hq)) (M.inv_mem hh.2), ?_⟩
-      exact (mem_normalizer_iff.1 (normalizer_le_normalizer_centralizer V (hHM hh)) q).1 (hQC hq)
+      exact (mem_normalizer_iff.1 (normalizer_le_normalizer_CE V (hHM hh)) q).1 (hQC hq)
     have hQcl : Q ≤ conjClosure Q (H ⊓ M) := fun q hq =>
       Subgroup.subset_closure ⟨1, one_mem _, q, hq, by group⟩
-    exact isSylowTwoOf_of_le_of_le (isSylowTwoOf_Q hH hF) hQcl hcl
+    exact ya7_isSylowTwoOf_restrict (isSylowTwoOf_Q hH hF) hQcl hcl
 
 end CFSG.Quasithin.H13.U3.NLine

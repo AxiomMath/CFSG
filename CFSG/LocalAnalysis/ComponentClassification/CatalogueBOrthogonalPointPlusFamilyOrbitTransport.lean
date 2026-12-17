@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBStabilizerFamilyBasic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSmallFamilyOrbitBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -26,9 +27,6 @@ theorem familyTransport_symm_apply (e : G ≃* J) (F : Set (Subgroup J)) :
 theorem automorphismTransport_apply (e : G ≃* J) (alpha : MulAut G) (x : J) :
     MulAut.congr e alpha x = e (alpha (e.symm x)) := rfl
 
-theorem automorphismTransport_symm_apply (e : G ≃* J) (alpha : MulAut J) (x : G) :
-    (MulAut.congr e).symm alpha x = e.symm (alpha (e x)) := rfl
-
 theorem subgroupTransport_automorphism (e : G ≃* J) (U : Subgroup G)
     (alpha : MulAut G) :
     (U.map alpha.toMonoidHom).map e.toMonoidHom =
@@ -40,27 +38,16 @@ theorem subgroupTransport_automorphism (e : G ≃* J) (U : Subgroup G)
     rw [e.symm_apply_apply]
   rw [Subgroup.map_map, Subgroup.map_map, h]
 
-theorem automorphismTransport_conj (e : G ≃* J) (g : G) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext x
-  change e (g * e.symm x * g⁻¹) = e g * x * (e g)⁻¹
-  rw [map_mul, map_mul, map_inv, e.apply_symm_apply]
-
-theorem subgroupTransport_conj (e : G ≃* J) (U : Subgroup G) (g : G) :
-    (U.map (MulAut.conj g).toMonoidHom).map e.toMonoidHom =
-      (U.map e.toMonoidHom).map (MulAut.conj (e g)).toMonoidHom := by
-  rw [subgroupTransport_automorphism, automorphismTransport_conj]
-
 theorem familyTransport_conjugacy (e : G ≃* J) (D : Subgroup G) :
     familyTransport e (conjugacyFamily D) = conjugacyFamily (D.map e.toMonoidHom) := by
   ext U
   constructor
   · rintro ⟨T, ⟨g, rfl⟩, rfl⟩
-    exact ⟨e g, (subgroupTransport_conj e D g).symm⟩
+    exact ⟨e g, (map_conj_map_mulEquiv e D g).symm⟩
   · rintro ⟨g, rfl⟩
     refine ⟨D.map (MulAut.conj (e.symm g)).toMonoidHom, ⟨e.symm g, rfl⟩, ?_⟩
     change (D.map (MulAut.conj (e.symm g)).toMonoidHom).map e.toMonoidHom = _
-    rw [subgroupTransport_conj, e.apply_symm_apply]
+    rw [map_conj_map_mulEquiv, e.apply_symm_apply]
 
 theorem familyTransport_automorphism (e : G ≃* J) (F : Set (Subgroup G))
     (alpha : MulAut G) :

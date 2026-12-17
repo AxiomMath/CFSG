@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofSpFour
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviInner
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofSpLevi
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -30,15 +33,6 @@ theorem ne_of_det_sub_one_ne_zero {X : SL(2, K)}
   intro h
   apply hX
   rw [det_sub_one_eq_add, h, CharTwo.add_self_eq_zero]
-
-theorem mul_self_eq_add (X : SL(2, K)) :
-    (X : Matrix (Fin 2) (Fin 2) K) * X = (X 0 0 + X 1 1) • (X : Matrix (Fin 2) (Fin 2) K) + 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have hdet := X.2
-  rw [Matrix.det_fin_two] at hdet
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two] <;>
-    first | ring1 | linear_combination -hdet - h2
 
 theorem det_sub_one_ne_zero_of_mul_self_ne_one {X : SL(2, K)} (hX : X * X ≠ 1) :
     ((X : Matrix (Fin 2) (Fin 2) K) - 1).det ≠ 0 := by
@@ -111,7 +105,7 @@ theorem eq_one_of_commute_of_mul_self {a X : SL(2, K)}
   have hc0 : a 1 0 = 0 := (mul_eq_zero.mp hc).resolve_right hδ
   have hdet := a.2
   rw [Matrix.det_fin_two, hb0, hc0, mul_zero, sub_zero, ← hdiag] at hdet
-  have h1 := eq_one_of_mul_self_eq_one hdet
+  have h1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hdet
   apply Subtype.ext
   ext i j
   fin_cases i <;> fin_cases j <;> simp [hb0, hc0, h1, ← hdiag]

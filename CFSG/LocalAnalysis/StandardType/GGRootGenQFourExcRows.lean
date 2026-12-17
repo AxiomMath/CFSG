@@ -89,7 +89,7 @@ theorem ggRootGenKGAvoidOn_excSplit
       ggTorusRootGenAvoidKG_F4Split hp hp2 hpq⟩
   ·
     exact TwE6Delta.labelAll rfl fun K _ _ hK =>
-      ⟨4, ggTorusLift_twE6Dvd (n := n) (by omega) hK hp hp2 hpn,
+      ⟨4, ggTorusLift_twE6Dvd_holds (n := n) (by omega) hK hp hp2 hpn,
         ggTorusRootGenAvoidKG_twE6Split (n := n) (by omega) hK hp hp2 hpn⟩
 
 theorem ggRootGenKGAvoidOn_excPlus_of_lss92
@@ -131,7 +131,7 @@ theorem ggRootGenKGAvoidOn_excPlus_of_lss92
     have hp3 : p ≠ 3 := fun h => hres ⟨hn, h, h ▸ hpn, Or.inl rfl⟩
     have hp5 : 5 ≤ p := hp.five_le_of_ne_two_of_ne_three hp2 hp3
     exact TwE6Delta.labelAll rfl fun K _ _ hK =>
-      ⟨TwE6Delta.liftRank p, ggTorusLift_twE6Add (n := n) (by omega) hK hp hpn,
+      ⟨TwE6Delta.liftRank p, ggTorusLift_twE6Add_holds (n := n) (by omega) hK hp hpn,
         ggTorusRootGenAvoidKG_twE6Plus_of_lss92 hGen (n := n) hn hK hp hp5 hpn⟩
 
 private theorem ggRootGenExcSplitLabel_of_dvd {p : ℕ} {lab : LargeEvenLabel}

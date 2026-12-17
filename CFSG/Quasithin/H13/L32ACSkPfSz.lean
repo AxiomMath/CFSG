@@ -17,7 +17,7 @@ theorem n2Model_n4Model_of_isSz {M : Type} [Group M] {n : ℕ}
     (h : IsSz n M) : N2Model M ∧ N4Model M := by
   obtain ⟨-, a, ha, K, _, _, hn, hK, ⟨e⟩⟩ := h
   subst hn
-  have hZ := CFSG.Quasithin.H13.NQCore.center_suzukiGroup_eq_bot ha hK
+  have hZ := Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hK
   have h2 := n2Model_n4Model_of_two_inner hZ fun α hα =>
     mem_range_conj_of_pow_two_pow (CFSG.SignalizerFunctorTheorem.NearModels.Suzuki.szFieldAut a K)
       (CFSG.RankThree.PartTwo.KFacts.exists_conj_mul_szFieldAut ha hK)

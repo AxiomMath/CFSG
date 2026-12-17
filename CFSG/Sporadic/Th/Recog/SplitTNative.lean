@@ -1,11 +1,11 @@
 module
 
 public import CFSG.GH74.QTGen4.Recog.G23.NativeFacts
-public import CFSG.GH74.QTGen4.Recog.G23.MLettersB
 public import CFSG.GH74.QTGen4.Recog.G23.Abstract
 public import CFSG.Sporadic.Recognition.PresentedWordsExpSum
 public import Certificates.Certificate687007
 public import CFSG.Sporadic.He.Setup
+public import Certificates.Certificate320006
 
 public section
 
@@ -106,7 +106,7 @@ theorem relIndex_closure_g23PM {X : Type*} [Group X]
   let rels : Set (FreeGroup (Fin 3)) := {r | r ∈ g23PM.map FreeGroup.mk}
   let S : List (Fin 3) := subsetOf 3 [0, 1]
   let H : Subgroup (PG 3 g23PM) := genSub rels S
-  obtain ⟨hHfin, hHidx⟩ : H.FiniteIndex ∧ H.index ≤ 7 := g23PM_subgroup_closes
+  obtain ⟨hHfin, hHidx⟩ : H.FiniteIndex ∧ H.index ≤ 7 := Certificates.certificate320006
   let φ : PG 3 g23PM →* X := pgHom m hmw
   have hgen : Subgroup.closure (Set.range (PresentedGroup.of : Fin 3 → PG 3 g23PM)) = ⊤ :=
     PresentedGroup.closure_range_of rels

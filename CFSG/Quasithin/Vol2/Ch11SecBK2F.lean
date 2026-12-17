@@ -91,7 +91,7 @@ theorem factL2Point_holds : FactL2Point := by
     B6.isSylowTwoOf_inf_normal hfl.sylow le_sup_left (sup_le Subgroup.le_normalizer hfl.T_le_L)
   have hP := SecA.isSylowTwoOf_autOn hLV hTL'
   have hHZ : ∀ h ∈ autOn L V, ∀ z ∈ (Subgroup.centralizer (L : Set G)).subgroupOf V, h z = z :=
-    fun h hh z hz => SecA.autOn_fixes_cV h hh z hz
+    fun h hh z hz => K7.fix_of_autOn h hh z hz
   have hFW1 : SecA.IsFlagW (autOn L V) (autOn (T ⊓ L) V)
       ((Subgroup.centralizer (L : Set G)).subgroupOf V) (2 ^ n) 1 (V₁.subgroupOf V) := by
     refine ⟨fun z hz => hfl.cV_le ⟨z.2, hz⟩, ?_, ?_, fun x hx => ?_⟩
@@ -119,21 +119,21 @@ theorem factL2Point_holds : FactL2Point := by
       fun Q hQ Y hZY hYU hYi hQY => BK2.l2Point_Sp4 hn hK hsq hπ hP hFW1 hFW2 hQ hZY hYU hYi hQY
   · exfalso
     have : CharP K 2 := KGNat.charP_two_of_card (by omega) hK
-    obtain ⟨c₀, hc0, hc1⟩ := G2Q8.exists_ne_zero_ne_one_of_card hn hK
+    obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
     obtain ⟨f, hf⟩ := KGNat.exists_isCoord (G2Q8.lmG K) hπ
     have hinj : Function.Injective π := by
       intro x y hxy
       have h1 : G2Q8.rhoG hc0 hc1 π
-          ((MulEquiv.subgroupCongr (G2Q8.g2Derived_eq hc0 hc1).symm).symm x) =
+          ((MulEquiv.subgroupCongr (KGNat.commutator_quasithinG2_eq hc0 hc1).symm).symm x) =
           G2Q8.rhoG hc0 hc1 π
-            ((MulEquiv.subgroupCongr (G2Q8.g2Derived_eq hc0 hc1).symm).symm y) := by
-        change π ((MulEquiv.subgroupCongr (G2Q8.g2Derived_eq hc0 hc1).symm)
-            ((MulEquiv.subgroupCongr (G2Q8.g2Derived_eq hc0 hc1).symm).symm x)) =
-          π ((MulEquiv.subgroupCongr (G2Q8.g2Derived_eq hc0 hc1).symm)
-            ((MulEquiv.subgroupCongr (G2Q8.g2Derived_eq hc0 hc1).symm).symm y))
+            ((MulEquiv.subgroupCongr (KGNat.commutator_quasithinG2_eq hc0 hc1).symm).symm y) := by
+        change π ((MulEquiv.subgroupCongr (KGNat.commutator_quasithinG2_eq hc0 hc1).symm)
+            ((MulEquiv.subgroupCongr (KGNat.commutator_quasithinG2_eq hc0 hc1).symm).symm x)) =
+          π ((MulEquiv.subgroupCongr (KGNat.commutator_quasithinG2_eq hc0 hc1).symm)
+            ((MulEquiv.subgroupCongr (KGNat.commutator_quasithinG2_eq hc0 hc1).symm).symm y))
         exact (congrArg π (MulEquiv.apply_symm_apply _ x)).trans
           (hxy.trans (congrArg π (MulEquiv.apply_symm_apply _ y)).symm)
-      exact (MulEquiv.subgroupCongr (G2Q8.g2Derived_eq hc0 hc1).symm).symm.injective
+      exact (MulEquiv.subgroupCongr (KGNat.commutator_quasithinG2_eq hc0 hc1).symm).symm.injective
         ((G2Q8.rhoG_bijective hf hc0 hc1).1 h1)
     have hG2 : KindG2 L V n :=
       ⟨K, inferInstance, inferInstance, hK, ⟨(MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).symm⟩⟩

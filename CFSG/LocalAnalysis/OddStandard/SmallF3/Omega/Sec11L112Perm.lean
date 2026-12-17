@@ -43,9 +43,6 @@ theorem sec11_orbit_ge7 : ∀ v : Fin 6 → ZMod 2, v ≠ 0 → v ≠ (fun _ => 
     7 ≤ (sec11L3.image fun σ => sec11Cls (permVec σ v)).card := by
   decide +kernel
 
-theorem sec11_trans : ∀ a k : Fin 6, ∃ σ : Perm (Fin 6), Equiv.Perm.sign σ = 1 ∧ σ a = k := by
-  decide +kernel
-
 theorem sec11_relabel_exists : ∀ a b : Fin 6, a ≠ b → ∃ π : Perm (Fin 6), π 0 = a ∧ π 1 = b := by
   decide +kernel
 

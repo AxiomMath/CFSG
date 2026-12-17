@@ -8,6 +8,8 @@ public import CFSG.Quasithin.Vol2.Ch3E213MShare
 public import CFSG.Quasithin.H13.QRCBenderAmbient
 public import CFSG.RankThree.SteinbergR3ECASymplecticPrimeSubfield
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,23 +20,6 @@ open CFSG.QuasithinUnique.Setup (oddResidualPreimage)
 open CFSG.ComponentClassification.UnbalancedCatalog.SpChain (antiSp antiSpEquiv)
 
 namespace P6E
-
-theorem isSylowTwoOf_top_of_sylow' {W : Type} [Group W] [Finite W] (S : Sylow 2 W) :
-    IsSylowTwoOf (S : Subgroup W) ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨le_top, S.isPGroup, ?_⟩
-  rw [show ((S : Subgroup W).subgroupOf ⊤).index = (S : Subgroup W).index from
-    Subgroup.relIndex_top_right _]
-  exact S.not_dvd_index
-
-theorem inf_pCoreOf_le {G : Type} [Group G] [Finite G] {H X V : Subgroup G} (hXH : X ≤ H)
-    (hVX : V ≤ X) : V ⊓ pCoreOf 2 H ≤ pCoreOf 2 X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine le_trans (le_inf inf_le_right (inf_le_left.trans hVX))
-    (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right ?_
-      ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).to_le inf_le_left))
-  exact (le_inf (hXH.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H))
-    Subgroup.le_normalizer).trans Subgroup.inf_normalizer_le_normalizer_inf
 
 end P6E
 
@@ -105,7 +90,7 @@ theorem sp4One_model_hyps {G : Type} [Group G] [Finite G] {H T M V K : Subgroup 
       (QuotientGroup.mk' (kerIn (M.subgroupOf H) ⊤)) = barIn M H T := by
     rw [hT']; rfl
   have hSsyl : IsSylowTwoOf (barIn M H T) ⊤ := by
-    have h := P6E.isSylowTwoOf_top_of_sylow'
+    have h := H13.L32A.C.SkPf.isSylowTwoOf_sylow
       (T'.mapSurjective (QuotientGroup.mk'_surjective (kerIn (M.subgroupOf H) ⊤)))
     rw [Sylow.coe_mapSurjective, hT'bar] at h
     exact h
@@ -125,10 +110,10 @@ theorem sp4One_model_hyps {G : Type} [Group G] [Finite G] {H T M V K : Subgroup 
     · rw [← hKe]
       exact P5.isMaxParabolic2_map_equiv e hP
     · rw [← hKe, hTKs, ← hTe, ← hKe, ← Subgroup.map_inf _ _ _ e.injective,
-        ← P5.map_inf_normalizer]
+        ← spUCited_map_inf_normalizer]
       exact Subgroup.map_mono hle
     · rw [← hTe]
-      exact P5.map_le_normalizer e hSP
+      exact GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinGlue.map_le_normalizer e hSP
   have hBorel : ∃ S₀ : Subgroup (↥H ⧸ kerIn (M.subgroupOf H) ⊤),
       IsSylowTwoOf S₀ (barIn M H K) ∧
       barIn M H M ⊓ barIn M H K = barIn M H K ⊓
@@ -136,10 +121,10 @@ theorem sp4One_model_hyps {G : Type} [Group G] [Finite G] {H T M V K : Subgroup 
     obtain ⟨S₀, hS₀, hS₀eq⟩ := hB
     refine ⟨S₀.map e.symm.toMonoidHom, ?_, ?_⟩
     · have h := P5.isSylowTwoOf_map_equiv e.symm hS₀
-      rwa [← hKe, P5.map_symm_map] at h
+      rwa [← hKe, map_symm_map_mulEquiv] at h
     · have h := congrArg (Subgroup.map e.symm.toMonoidHom) hS₀eq
       rw [hMKs, ← hMe, ← hKe, ← Subgroup.map_inf _ _ _ e.injective,
-        P5.map_symm_map, P5.map_inf_normalizer, P5.map_symm_map] at h
+        map_symm_map_mulEquiv, spUCited_map_inf_normalizer, map_symm_map_mulEquiv] at h
       exact h
   have hEl : IsElementaryAbelian 2 (V.subgroupOf H) := hel
   have hEel : IsElementaryAbelian 2 (barIn M H V) :=
@@ -263,7 +248,7 @@ theorem member_sp4One
   have hle : V ⊓ pCoreOf 2 H ≤
       kerIn (M ⊓ Ch3n.pairI V (g : G)⁻¹) (Ch3n.pairI V (g : G)⁻¹) ⊓ V := by
     rw [hker]
-    exact le_inf (P6E.inf_pCoreOf_le hXH hpair.V_le) inf_le_left
+    exact le_inf (inf_pCoreOf_le' hXH hpair.V_le) inf_le_left
   have hVcard : (V ⊓ pCoreOf 2 H).relIndex V = Nat.card Eb := by
     rw [← relIndex_subgroupOf_inf_pCore hVH, ← hEcard]
     rfl

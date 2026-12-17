@@ -3,6 +3,7 @@ module
 public import CFSG.FeitThompson.Representations.OddDiagonalGroupFixedMovingDualOrbits
 public import CFSG.FeitThompson.Representations.FixedFreeKernelMovingCharacterPair
 public import CFSG.FeitThompson.Representations.FreeCentralSectionInducedLayerIrreducible
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -99,7 +100,7 @@ noncomputable abbrev coreSub (r : U →* D) (b : Cyc q →* (E ≃ₗ[ZMod p] E)
 instance : (coreSub r b hr).Normal := by
   have h : Subgroup.map (SemidirectProduct.inl : U →* U ⋊[σ] Cyc q) ⊤
       = (SemidirectProduct.inl : U →* U ⋊[σ] Cyc q).range := by
-    ext x; simp [Subgroup.mem_map, MonoidHom.mem_range]
+    ext x; simp [Subgroup.mem_map]
   rw [coreSub, subOf, h, SemidirectProduct.range_inl_eq_ker_rightHom]
   infer_instance
 
@@ -232,12 +233,6 @@ lemma conj_b_mem_iff (hrr : ∀ g : Cyc q, ((D.subtype).comp r).comp (σ g).toMo
     rw [h2] at h3
     rw [← h3]
     exact (r (σ z u)).2
-
-lemma ofAdd_eq_pow [NeZero q] (i : ZMod q) :
-    (Multiplicative.ofAdd i : Cyc q) = (Multiplicative.ofAdd (1 : ZMod q)) ^ i.val := by
-  rw [← ofAdd_nsmul]
-  congr 1
-  simp [ZMod.natCast_val]
 
 lemma toGL_eq (g : U ⋊[σ] Cyc q) :
     toGL r b hr g = (r g.left : E ≃ₗ[ZMod p] E) * b g.right := by
@@ -848,7 +843,7 @@ theorem exists_equal_degree_invariant_and_moving_pair
     exists_fixed_and_moving_fullSupportDual e hD hconj hq hqD hcent hp hDodd
   obtain ⟨Q, hQ, hper⟩ :=
     exists_minimalPeriod_orbitQuotientPerm_eq e hD hconj hq hqD hcent hp hDodd
-  induction Q using Quotient.inductionOn' with
+  induction Q using Quotient.inductionOn with
   | h ℓ₁ =>
   have hfree : ∀ (x : fullSupportDual e hD) (d : D),
       (d : E ≃ₗ[ZMod p] E) • (x : Module.Dual (ZMod p) E) = x → d = 1 :=

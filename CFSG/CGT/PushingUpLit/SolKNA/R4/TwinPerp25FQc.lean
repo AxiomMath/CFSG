@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp25FQa
 public import CFSG.ClassicalInvolution.Asc77.AscT7U7
 public import CFSG.ClassicalInvolution.Asc77.AscT7U1
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,61 +13,6 @@ namespace CFSG.LieType.SeitzGeneration.ExcHigh
 
 open CFSG.Open
 open scoped commutatorElement
-
-theorem commutatorElement_mul_central_left {Q : Type*} [Group Q] {a b z : Q}
-    (hz : z ∈ Subgroup.center Q) : ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have hzb : z * b * z⁻¹ = b := by
-    have h := (Subgroup.mem_center_iff.1 hz) b
-    rw [← h, mul_inv_cancel_right]
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * b * (a * z)⁻¹ * b⁻¹ = a * (z * b * z⁻¹) * a⁻¹ * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [hzb]
-
-theorem commutatorElement_mul_central_right {Q : Type*} [Group Q] {a b z : Q}
-    (hz : z ∈ Subgroup.center Q) : ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  have hza : z * a⁻¹ * z⁻¹ = a⁻¹ := by
-    have h := (Subgroup.mem_center_iff.1 hz) a⁻¹
-    rw [← h, mul_inv_cancel_right]
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (b * z) * a⁻¹ * (b * z)⁻¹ = a * b * (z * a⁻¹ * z⁻¹) * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [hza]
-
-theorem normal_central_or_top_of_isQuasisimple {Q : Type*} [Group Q]
-    (hQ : CFSG.Open.IsQuasisimple Q)
-    (N : Subgroup Q) [N.Normal] : N ≤ Subgroup.center Q ∨ N = ⊤ := by
-  have hcomm : commutator Q = ⊤ := hQ.1
-  have hsimp : IsSimpleGroup (Q ⧸ Subgroup.center Q) := hQ.2
-  have hHm : (N.map (QuotientGroup.mk' (Subgroup.center Q))).Normal :=
-    Subgroup.Normal.map inferInstance _ (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-      (N.map (QuotientGroup.mk' (Subgroup.center Q))) with h | h
-  · left
-    intro x hx
-    have hm : QuotientGroup.mk' (Subgroup.center Q) x ∈
-        N.map (QuotientGroup.mk' (Subgroup.center Q)) :=
-      Subgroup.mem_map_of_mem _ hx
-    rw [h, Subgroup.mem_bot] at hm
-    exact (QuotientGroup.eq_one_iff x).1 hm
-  · right
-    have key : ∀ g : Q, ∃ n ∈ N, ∃ z ∈ Subgroup.center Q, g = n * z := by
-      intro g
-      have hg : QuotientGroup.mk' (Subgroup.center Q) g ∈
-          N.map (QuotientGroup.mk' (Subgroup.center Q)) := by
-        rw [h]
-        exact Subgroup.mem_top _
-      obtain ⟨n, hn, hng⟩ := Subgroup.mem_map.1 hg
-      refine ⟨n, hn, n⁻¹ * g, ?_, by group⟩
-      exact QuotientGroup.eq.1 hng
-    rw [eq_top_iff, ← hcomm]
-    refine Subgroup.commutator_le.2 ?_
-    intro g _ k _
-    obtain ⟨n, hn, z, hz, rfl⟩ := key g
-    obtain ⟨m, hm, w, hw, rfl⟩ := key k
-    rw [commutatorElement_mul_central_left hz, commutatorElement_mul_central_right hw]
-    have e : ⁅n, m⁆ = n * (m * n⁻¹ * m⁻¹) := by
-      simp only [commutatorElement_def, mul_assoc]
-    rw [e]
-    exact N.mul_mem hn (Subgroup.Normal.conj_mem (n := n⁻¹) (N.inv_mem hn) m)
 
 theorem not_le_normalizer_of_isQuasisimple {G : Type*} [Group G] [Finite G] {P X : Subgroup G}
     (hQ : CFSG.Open.IsQuasisimple ↥P)
@@ -137,41 +83,5 @@ theorem sup_eq_commProd {G : Type*} [Group G] (A F : Subgroup G)
     (fun f hf => ⟨1, A.one_mem, f, hf, by simp⟩)) ?_
   rintro x ⟨a, ha, f, hf, rfl⟩
   exact mul_mem ((le_sup_left : A ≤ A ⊔ F) ha) ((le_sup_right : F ≤ A ⊔ F) hf)
-
-theorem natCard_sup_le_mul_of_commute {G : Type*} [Group G] [Finite G] {A F : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ f ∈ F, a * f = f * a) :
-    Nat.card ↥(A ⊔ F) ≤ Nat.card ↥A * Nat.card ↥F := by
-  let φ : A × F → ↥(A ⊔ F) := fun p =>
-    ⟨p.1.1 * p.2.1, mul_mem ((le_sup_left : A ≤ A ⊔ F) p.1.2)
-      ((le_sup_right : F ≤ A ⊔ F) p.2.2)⟩
-  have hsurj : Function.Surjective φ := by
-    rintro ⟨x, hx⟩
-    rw [sup_eq_commProd A F hc] at hx
-    obtain ⟨a, ha, f, hf, rfl⟩ := hx
-    exact ⟨(⟨a, ha⟩, ⟨f, hf⟩), rfl⟩
-  calc Nat.card ↥(A ⊔ F) ≤ Nat.card (A × F) := Nat.card_le_card_of_surjective φ hsurj
-    _ = Nat.card ↥A * Nat.card ↥F := Nat.card_prod _ _
-
-theorem isElemAbelian_sup_of_commute {G : Type*} [Group G] {p : ℕ} {A F : Subgroup G}
-    (hA : IsElemAbelian p A) (hF : IsElemAbelian p F)
-    (hc : ∀ a ∈ A, ∀ f ∈ F, a * f = f * a) : IsElemAbelian p (A ⊔ F) := by
-  have hAc : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a := fun a ha a' ha' =>
-    congrArg Subtype.val (hA.1.is_comm.comm ⟨a, ha⟩ ⟨a', ha'⟩)
-  have hFc : ∀ f ∈ F, ∀ f' ∈ F, f * f' = f' * f := fun f hf f' hf' =>
-    congrArg Subtype.val (hF.1.is_comm.comm ⟨f, hf⟩ ⟨f', hf'⟩)
-  rw [sup_eq_commProd A F hc]
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨a, ha, f, hf, hx'⟩ := x.2
-    obtain ⟨a', ha', f', hf', hy'⟩ := y.2
-    apply Subtype.ext
-    show (x : G) * (y : G) = (y : G) * (x : G)
-    rw [hx', hy']
-    have hc1 : Commute a a' := hAc a ha a' ha'
-    have hc2 : Commute a f' := hc a ha f' hf'
-    have hc3 : Commute f a' := (hc a' ha' f hf).symm
-    have hc4 : Commute f f' := hFc f hf f' hf'
-    exact Commute.mul_left (Commute.mul_right hc1 hc2) (Commute.mul_right hc3 hc4)
-  · obtain ⟨a, ha, f, hf, rfl⟩ := hx
-    rw [Commute.mul_pow (hc a ha f hf), hA.2 a ha, hF.2 f hf, one_mul]
 
 end CFSG.LieType.SeitzGeneration.ExcHigh

@@ -91,9 +91,9 @@ import CFSG.RankThree.GF2n.Stroth80.Sec4Stmt
 import CFSG.RankThree.GF2n.Stroth80.Sec5Comm
 import CFSG.RankThree.GF2n.Stroth80.Sec6Stmt
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.LinearAlgebra.ExteriorPower.Basic
 
 public section
 
@@ -189,9 +189,9 @@ theorem exists_fixed_witt_two [IsAlgClosed L] [CharP L 2] (σ : L ≃+* L) {f : 
     have h := hiu' i j
     simpa [u'F, hσFcoe, Finset.sum_apply, smul_eq_mul] using h
   have hι : exteriorPower.ιMulti F 3 uF ≠ 0 :=
-    CFSG.RankThree.GF2n.Smith81.u6_iotaMulti_ne_zero_of_li hliF
+    u6_iotaMulti_ne_zero_of_li hliF
   have hι' : exteriorPower.ιMulti F 3 u'F ≠ 0 :=
-    CFSG.RankThree.GF2n.Smith81.u6_iotaMulti_ne_zero_of_li hli'F
+    u6_iotaMulti_ne_zero_of_li hli'F
   obtain ⟨h, l, hl, h0, h1, h2⟩ :=
     CFSG.RankThree.GF2n.Smith81.RootGenU.u6_witt_two hσU hι hiuF hι' hiu'F
   let M : Matrix (Fin 6) (Fin 6) F := (h : GL (Fin 6) F)
@@ -206,8 +206,7 @@ theorem exists_fixed_witt_two [IsAlgClosed L] [CharP L 2] (σ : L ≃+* L) {f : 
   have hunitL : Matrix.transpose (ML.map σ.toRingHom) * ML = 1 := by
     have hmapσ : ML.map σ.toRingHom = (M.map σF).map F.subtype := by
       ext i j
-      simp only [ML, M, Matrix.map_apply, RingEquiv.toRingHom_eq_coe,
-        RingEquiv.coe_toRingHom]
+      simp only [ML, M, Matrix.map_apply, RingEquiv.toRingHom_eq_coe]
       rfl
     calc Matrix.transpose (ML.map σ.toRingHom) * ML
         = Matrix.transpose ((M.map σF).map F.subtype) * M.map F.subtype := by rw [hmapσ]

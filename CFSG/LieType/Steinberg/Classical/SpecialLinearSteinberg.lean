@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Steinberg.Classical.SpecialLinear
 public import CFSG.Open.SteinbergPresentationMilestoneDefs
 import all CFSG.LieType.Universal.SpecialLinearRoots
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -27,11 +29,6 @@ theorem stGen_self (i : Fin (m + 1)) (c : F) : stGen (i, i, c) = 1 :=
 theorem x_eq_stGen (γ : Fin m → ℤ) (c : F) :
     x m F γ c = stGen ((pairOf m γ).1, (pairOf m γ).2, c) :=
   rfl
-
-private theorem transvection_inv' {i j : Fin (m + 1)} (hij : i ≠ j) (c : F) :
-    (SpecialLinearGroup.transvection hij c)⁻¹ = SpecialLinearGroup.transvection hij (-c) := by
-  rw [eq_comm, ← mul_eq_one_iff_eq_inv, ← SpecialLinearGroup.transvection_add, neg_add_cancel,
-    SpecialLinearGroup.transvection_coeff_zero]
 
 theorem commutatorElement_stGen {i j k l : Fin (m + 1)} (hij : i ≠ j) (hkl : k ≠ l)
     (hnot : ¬ (k = j ∧ l = i)) (c d : F) :
@@ -105,11 +102,6 @@ private theorem map_chevOf {γ : Fin m → ℤ} (hγ : γ ∈ (Φ (m := m) (F :=
   rw [chevOf, dite_eq_left hγ, FreeGroup.map.of]
   rfl
 
-private theorem list_eq_singleton' {l : List (ℕ × ℕ)} (hl : l.Nodup)
-    (h : ∀ p, p ∈ l ↔ p = (1, 1)) : l = [(1, 1)] :=
-  List.perm_singleton.1 ((List.perm_ext_iff_of_nodup hl (List.nodup_singleton _)).2
-    fun p => by rw [h, List.mem_singleton])
-
 theorem symbolOf_rels (O : CommOrder (Φ (m := m) (F := F))) :
     ∀ r ∈ relA (Φ (m := m) (F := F)) F ∪ relB (Φ (m := m) (F := F)) F O (commC (m := m)),
       FreeGroup.lift (fun g => (PresentedGroup.of (symbolOf g) :
@@ -129,7 +121,7 @@ theorem symbolOf_rels (O : CommOrder (Φ (m := m) (F := F))) :
       rintro ⟨e1, e2⟩
       apply hαβ
       apply toStd_injective m
-      rw [toStd_add, hα', hβ', ← e1, ← e2, toStd_zero]
+      rw [SpecialLinear.toStd_add, hα', hβ', ← e1, ← e2, toStd_zero]
       abel
     have hmem := fun p => (O.mem_iff α hα β hβ hαβ p).trans (mem_expPairs_iff hα hβ hαβ p)
     refine mk_eq_one_of_mem (Or.inr ⟨i, j, k, l, c, d, hij, hkl, hnopp, ?_⟩)
@@ -144,7 +136,7 @@ theorem symbolOf_rels (O : CommOrder (Φ (m := m) (F := F))) :
         change j = k at hc
         have hil : i ≠ l := fun e => hnopp ⟨hc.symm, e.symm⟩
         have hsum : toStd m (α + β) = Pi.single i 1 - Pi.single l 1 := by
-          rw [toStd_add, hα', hβ', hc]
+          rw [SpecialLinear.toStd_add, hα', hβ', hc]
           abel
         have hroot : α + β ∈ (Φ (m := m) (F := F)).roots := by
           rw [Φ_roots, roots_eq]
@@ -156,7 +148,7 @@ theorem symbolOf_rels (O : CommOrder (Φ (m := m) (F := F))) :
         have hjk : j ≠ k := fun e => hnopp ⟨e.symm, hc⟩
         have hkj : k ≠ j := fun e => hjk e.symm
         have hsum : toStd m (α + β) = Pi.single k 1 - Pi.single j 1 := by
-          rw [toStd_add, hα', hβ', hc]
+          rw [SpecialLinear.toStd_add, hα', hβ', hc]
           abel
         have hroot : α + β ∈ (Φ (m := m) (F := F)).roots := by
           rw [Φ_roots, roots_eq]

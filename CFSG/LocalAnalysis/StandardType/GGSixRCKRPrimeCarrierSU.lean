@@ -90,15 +90,6 @@ private lemma exists_gl_preimage {K L : Type} [Field K] [Field L] {F : Subfield 
     _ = Bm.map F.subtype := by rw [hAe]
     _ = (G : Matrix (Fin ν) (Fin ν) L) := hBmap
 
-private lemma frame_dim {ν r : ℕ} (h : ν * (ν - 1) = r * (r + 1)) (hν : 3 ≤ ν) :
-    ν = r + 1 := by
-  obtain ⟨m, rfl⟩ : ∃ m, ν = m + 1 := ⟨ν - 1, by omega⟩
-  rw [Nat.add_sub_cancel] at h
-  have hm : m = r := by
-    by_contra hne
-    rcases Nat.lt_or_gt_of_ne hne with hlt | hgt <;> nlinarith
-  omega
-
 open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Universal
   CFSG.LieType.RootSystem CFSG.StandardType CFSG.StandardType.GGFinModel
   CFSG.StandardType.S2MathFi1035Pos CFSG.StandardType.LieCore

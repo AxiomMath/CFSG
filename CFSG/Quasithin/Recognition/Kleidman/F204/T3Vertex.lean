@@ -33,7 +33,7 @@ theorem relIndex_Qv_inf_Qv {x δ : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hx : vtype x 
     rw [← hg1, Qv_smul]; unfold Qv; rw [stab_γ₁ h₂]
   have hQδ : Qv δ = conjSub (g : G) (Q1 L1 L2 S) := by
     rw [← hg0, Qv_smul]; unfold Qv; rw [stab_γ₀ h₁]
-  rw [hQx, hQδ, ← conjSub_inf, relIndex_conjSub]
+  rw [hQx, hQδ, ← conjSub_inf, S152Fin.relIndex_conjSub]
   have h := card_Q1 F
   have h2 := Subgroup.relIndex_mul_card (H := Q1 L1 L2 S ⊓ Q2 L1 L2 S) (K := Q1 L1 L2 S)
   rw [inf_eq_left.mpr (inf_le_left : Q1 L1 L2 S ⊓ Q2 L1 L2 S ≤ Q1 L1 L2 S)] at h2

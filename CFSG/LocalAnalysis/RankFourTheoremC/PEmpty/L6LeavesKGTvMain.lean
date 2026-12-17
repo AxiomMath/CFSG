@@ -54,14 +54,6 @@ theorem mem_sup_zpowers_cases {A : Type} [Group A] {N : Subgroup A} {a : A}
     sup_le (fun n hn => Or.inl hn) (zpowers_le.2 (Or.inr (by rw [haa]; exact N.one_mem)))
   exact fun x hx => hle hx
 
-theorem isOmegaTwo_of_mulEquiv {ε : Bool} {n : ℕ} {X Y : Type*} [Group X] [Group Y]
-    (e : X ≃* Y) (h : IsOmegaTwo ε n X) : IsOmegaTwo ε n Y := by
-  cases ε
-  · obtain ⟨f⟩ := h
-    exact ⟨e.symm.trans f⟩
-  · obtain ⟨f⟩ := h
-    exact ⟨e.symm.trans f⟩
-
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KGTv
 
 namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
@@ -127,7 +119,7 @@ theorem kgTransvCent_holds : KGTransvCent := by
   obtain ⟨ε, n, hn3, hΩ, Y', hY'le, hz'Y, hY's, hY'n, hY'3⟩ :=
     stageL hNs' hNn' hnotAlt' haN' hX' hz'N hz'q hq hq5 hcomm' ψ hψinj hψirr hψgen hψτ
   let e : ↥Y' ≃* ↥(Y'.map X0.subtype) := Y'.equivMapOfInjective X0.subtype X0.subtype_injective
-  refine ⟨ε, n, hn3, isOmegaTwo_of_mulEquiv eN hΩ, Y'.map X0.subtype, ?_, ⟨z', hz'Y, rfl⟩, ?_, ?_,
+  refine ⟨ε, n, hn3, IsOmegaTwo.of_mulEquiv eN hΩ, Y'.map X0.subtype, ?_, ⟨z', hz'Y, rfl⟩, ?_, ?_,
     ?_⟩
   · rintro _ ⟨y, hy, rfl⟩
     have hy' := hY'le hy

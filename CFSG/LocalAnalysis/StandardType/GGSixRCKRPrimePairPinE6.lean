@@ -6,7 +6,6 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.CentralResidueMaps
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.ClassicalInvolution.WeakCT.Main
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwRigid
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialPoly
@@ -33,9 +32,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
-public import Certificates.Certificate10050
 public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate13659
@@ -51,6 +48,8 @@ public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate8117
 public import Certificates.Certificate9
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+import CFSG.Shared.Timmesfeld.RankTwo.SimplyLaced_2
 
 public section
 
@@ -61,20 +60,6 @@ open CFSG.ClassicalInvolution.WeakCT CFSG.LieType CFSG.LieType.Universal CFSG.Ti
   CFSG.HardMathSupport.Solomon.Coordinator.LieComp CFSG.LieType.Steinberg.Minuscule
   CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint CFSG.RankThree.Chevalley
 open scoped MatrixGroups
-
-theorem rckPin_tv01_eq_uSL {K : Type} [Field K] (c : K) :
-    (tv (0 : Fin 2) 1 c : SL2 K) = uSL c := by
-  rw [tv_of_ne (by decide : (0 : Fin 2) ≠ 1) c]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.SpecialLinearGroup.transvection_coe, uSL]
-
-theorem rckPin_tv10_eq_vSL {K : Type} [Field K] (c : K) :
-    (tv (1 : Fin 2) 0 c : SL2 K) = vSL c := by
-  rw [tv_of_ne (by decide : (1 : Fin 2) ≠ 0) c]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.SpecialLinearGroup.transvection_coe, vSL]
 
 theorem rckPin_mem_rootsOfFam {τ : Tag} {ι : Type} [Fintype ι] (β : ι → Fin τ.rank → ℤ)
     (hroot : ∀ b, IsRoot τ (β b)) {n : ℕ} (l : Fin n → ι) (k : Fin n) :
@@ -118,7 +103,7 @@ theorem rckPin_weakCT_data
           rootSpan_rootsOfFam_le hτ β hroot _
         _ = ⨆ k, (rootSL2 τ K (β (l k))).range := iSup_range
     · refine iSup_le fun k => ?_
-      rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot (hroot _)]
+      rw [ComponentClassification.ExcSelector.range_rootSL2_eq (hroot _)]
       exact sup_le (le_iSup₂ (f := fun γ (_ : γ ∈ rootsOfFam β (Set.range l)) =>
         rootSubgroup τ K γ) _ (hmemΨ k).1) (le_iSup₂ (f := fun γ
           (_ : γ ∈ rootsOfFam β (Set.range l)) => rootSubgroup τ K γ) _ (hmemΨ k).2)
@@ -194,7 +179,7 @@ theorem rckPin_map_rootGroup_pinned
       rintro x ⟨c, rfl⟩
       change (rootSpan τ K (rootsOfFam β (Set.range l))).subtype (ρ (tv 0 1 c)) ∈
         rootSubgroup τ K (β (l k))
-      rw [rckPin_tv01_eq_uSL, hρeq, rootSL2_uSL_eq]
+      rw [LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_uSL, hρeq, rootSL2_uSL_eq]
       exact Subgroup.subset_closure ⟨_, rfl⟩
     · rw [rootSubgroup, Subgroup.closure_le]
       rintro y ⟨d, rfl⟩
@@ -207,7 +192,7 @@ theorem rckPin_map_rootGroup_pinned
         rw [hρeq]
         show pinnedX τ K (β (l k)) d =
           rootSL2 τ K (β (l k)) (tv 0 1 ((pinnedData τ (β (l k))).2.2 • d))
-        rw [rckPin_tv01_eq_uSL, rootSL2_uSL_eq, hεε]
+        rw [LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_uSL, rootSL2_uSL_eq, hεε]
       rw [he]
       exact Subgroup.mem_map_of_mem _ (Subgroup.subset_closure (Set.mem_range_self _))
   · obtain ⟨ε, hε, hv⟩ := exists_rootSL2_vSL_eq (K := K) (β := β (l k)) (hroot (l k))
@@ -217,7 +202,7 @@ theorem rckPin_map_rootGroup_pinned
       rintro x ⟨c, rfl⟩
       change (rootSpan τ K (rootsOfFam β (Set.range l))).subtype (ρ (tv 1 0 c)) ∈
         rootSubgroup τ K (-β (l k))
-      rw [rckPin_tv10_eq_vSL, hρeq, hv]
+      rw [LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_vSL, hρeq, hv]
       exact Subgroup.subset_closure ⟨_, rfl⟩
     · rw [rootSubgroup, Subgroup.closure_le]
       rintro y ⟨d, rfl⟩
@@ -227,7 +212,7 @@ theorem rckPin_map_rootGroup_pinned
           (rootSpan τ K (rootsOfFam β (Set.range l))).subtype (ρ (tv 1 0 (ε * d))) := by
         rw [hρeq]
         show pinnedX τ K (-β (l k)) d = rootSL2 τ K (β (l k)) (tv 1 0 (ε * d))
-        rw [rckPin_tv10_eq_vSL, hv, hεε]
+        rw [LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_vSL, hv, hεε]
       rw [he]
       exact Subgroup.mem_map_of_mem _ (Subgroup.subset_closure (Set.mem_range_self _))
 

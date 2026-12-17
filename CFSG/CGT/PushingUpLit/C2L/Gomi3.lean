@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.C2L.GomiMax
 public import CFSG.CGT.PushingUpLit.C2L.Tame
 public import CFSG.CGT.PushingUpLit.C2L.StrongTI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -27,9 +28,9 @@ theorem map_conj [Finite G] {P H : Subgroup G} (h : IsLeastGomiH0 P H) (g : G) :
   have h1 : GomiH0In P (K.map (MulAut.conj g⁻¹).toMonoidHom) := by
     refine ⟨hK.1.map_conj g⁻¹, ?_⟩
     have := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hK.2
-    rwa [map_conj_inv_map_conj] at this
+    rwa [wj_map_conj_map_conj_inv] at this
   have h2 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) (h.2 _ h1)
-  rwa [map_conj_map_conj_inv] at h2
+  rwa [pairMap_conj_conj_inv] at h2
 
 theorem eq_of_link {A B HA HB D : Subgroup G} (hlink : TameLink D A B)
     (hA : IsLeastGomiH0 A HA) (hB : IsLeastGomiH0 B HB) : HA = HB := by
@@ -63,15 +64,6 @@ theorem IsLeastGomiH0.eq_of_inf_ne_bot {X Y HX HY : Subgroup G} (hX : IsSylowOf 
     intro H' hH'
     obtain ⟨H, hH⟩ := hall S hlink.1
     rw [← IsLeastGomiH0.eq_of_link hlink hH hH', ih H hH]
-
-omit [Finite G] in
-private theorem mem_map_conj_inv_iff'' {H : Subgroup G} {g y : G} :
-    y ∈ H.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * y * g⁻¹ ∈ H := by
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [mul_assoc] using hx
-  · intro hy
-    exact ⟨g * y * g⁻¹, hy, by simp [mul_assoc]⟩
 
 theorem not_exists_isLeast_gomiH0In
     (hO : ∀ N : Subgroup G, N.Normal → Odd (Nat.card N) → N = ⊥)
@@ -107,10 +99,10 @@ theorem not_exists_isLeast_gomiH0In
     intro Q hQ
     obtain ⟨n, -, hn⟩ := exists_eq_map_conj_of_isSylowOf hPN' hQ
     rw [hn]
-    exact isSylowOf_top_map_conj hP n
+    exact LocalAnalysis.RankThreeUC.S15.ystar_normal_aux7 hP n
   have hNleast : ∀ Q : Subgroup G, IsSylowOf 2 Q N → IsLeastGomiH0 Q H₁ := by
     intro Q hQ
-    have hH₁Q : H₁ ≤ Q := le_of_isSylowOf_of_normal hQ hH₁N le_rfl hH₁2
+    have hH₁Q : H₁ ≤ Q := T2K.le_of_isPGroup_normal hQ hH₁N le_rfl hH₁2
     refine hleast Q (hNsyl Q hQ) fun h => hH₁ne ?_
     have := le_inf hH₁P hH₁Q
     rw [h] at this
@@ -138,7 +130,7 @@ theorem not_exists_isLeast_gomiH0In
         intro h1
         rw [h1, orderOf_one] at hord
         omega
-      have hvN : g * (t : G) * g⁻¹ ∈ N := mem_map_conj_inv_iff''.1 htNg
+      have hvN : g * (t : G) * g⁻¹ ∈ N := mem_map_conj_inv.1 htNg
       have hvord : orderOf (g * (t : G) * g⁻¹) = 2 := by
         rw [← hord]
         simpa [mul_assoc] using orderOf_injective (MulAut.conj g).toMonoidHom
@@ -146,13 +138,13 @@ theorem not_exists_isLeast_gomiH0In
       have hzp : ∀ s : G, orderOf s = 2 → IsPGroup 2 (Subgroup.zpowers s) := fun s hs => by
         refine IsPGroup.of_card (n := 1) ?_
         rw [Nat.card_zpowers, hs, pow_one]
-      obtain ⟨Q, hQ, hQt⟩ := exists_isSylowOf_ge ((Subgroup.zpowers_le).2 htN) (hzp _ hord)
-      obtain ⟨R, hR, hRv⟩ := exists_isSylowOf_ge ((Subgroup.zpowers_le).2 hvN) (hzp _ hvord)
+      obtain ⟨Q, hQ, hQt⟩ := GH74.GLS.Stage2.Local.P27.exists_isSylowOf_ge_of_le' ((Subgroup.zpowers_le).2 htN) (hzp _ hord)
+      obtain ⟨R, hR, hRv⟩ := GH74.GLS.Stage2.Local.P27.exists_isSylowOf_ge_of_le' ((Subgroup.zpowers_le).2 hvN) (hzp _ hvord)
       have htQ : (t : G) ∈ Q := hQt (Subgroup.mem_zpowers _)
       have hvR : g * (t : G) * g⁻¹ ∈ R := hRv (Subgroup.mem_zpowers _)
       have hRg : IsSylowOf 2 (R.map (MulAut.conj g⁻¹).toMonoidHom) ⊤ :=
-        isSylowOf_top_map_conj (hNsyl R hR) g⁻¹
-      have htRg : (t : G) ∈ R.map (MulAut.conj g⁻¹).toMonoidHom := mem_map_conj_inv_iff''.2 hvR
+        LocalAnalysis.RankThreeUC.S15.ystar_normal_aux7 (hNsyl R hR) g⁻¹
+      have htRg : (t : G) ∈ R.map (MulAut.conj g⁻¹).toMonoidHom := mem_map_conj_inv.2 hvR
       have hne : Q ⊓ R.map (MulAut.conj g⁻¹).toMonoidHom ≠ ⊥ := by
         intro h
         have : (t : G) ∈ Q ⊓ R.map (MulAut.conj g⁻¹).toMonoidHom := ⟨htQ, htRg⟩

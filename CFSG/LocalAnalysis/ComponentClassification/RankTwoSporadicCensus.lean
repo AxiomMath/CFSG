@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicYCore
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -16,26 +19,9 @@ section Transport
 variable (ι : W →* U) (hι : Function.Injective ι)
 include hι
 
-theorem map_centralizer_singleton (t : W) :
-    (centralizer ({t} : Set W)).map ι = ι.range ⊓ centralizer ({ι t} : Set U) := by
-  ext y
-  simp only [mem_map, mem_inf, MonoidHom.mem_range, mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨⟨x, rfl⟩, hx.map ι⟩
-  · rintro ⟨⟨x, rfl⟩, hx⟩
-    refine ⟨x, hι ?_, rfl⟩
-    rw [map_mul, map_mul]
-    exact hx.eq
-
-theorem map_inf_centralizer (X : Subgroup W) (t : W) :
-    (X ⊓ centralizer ({t} : Set W)).map ι = X.map ι ⊓ centralizer ({ι t} : Set U) := by
-  rw [map_inf_eq _ _ _ hι, map_centralizer_singleton ι hι]
-  rw [← inf_assoc, inf_eq_left.mpr (map_le_range ι X)]
-
 theorem map_centDer (X : Subgroup W) (t : W) :
     (centDer X t).map ι = centDer (X.map ι) (ι t) := by
-  rw [centDer, centDer, map_commutator, map_inf_centralizer ι hι]
+  rw [centDer, centDer, map_commutator, map_inf_centralizer_singleton ι hι]
 
 theorem map_gammaE (X E : Subgroup W) :
     (gammaE X E).map ι = gammaE (X.map ι) (E.map ι) := by
@@ -165,19 +151,6 @@ section Sylow
 
 variable [Finite W]
 
-omit [Finite W] in
-theorem map_conj_eq_of_normal {X : Subgroup W} (hX : X.Normal) (w : W) :
-    X.map (MulAut.conj w).toMonoidHom = X :=
-  (mem_normalizer_iff_map_conj_eq).mp (normalizer_eq_top_iff.mpr hX ▸ mem_top w)
-
-omit [Finite W] in
-theorem isPGroup_of_isElemAbelian {E : Subgroup W} (hE : IsElemAbelian 2 E) : IsPGroup 2 E :=
-  CFSG.Open.IsElemAbelian.isPGroup hE
-
-omit [Finite W] in
-theorem isElemAbelian_map {E : Subgroup W} (hE : IsElemAbelian 2 E) (f : W →* U) :
-    IsElemAbelian 2 (E.map f) := CFSG.Open.IsElemAbelian.map hE _
-
 theorem yCensus_of_le_sylow {X S : Subgroup W} (hX : X.Normal)
     (hS : CFSG.ABGLocalTools.IsSylowOf 2 S ⊤)
     {Exc : Subgroup W → Prop}
@@ -185,7 +158,7 @@ theorem yCensus_of_le_sylow {X S : Subgroup W} (hX : X.Normal)
     (h : ∀ E ≤ S, IsElemAbelian 2 E → 4 ≤ Nat.card E → ¬ Exc E → YWitness X E) :
     YCensus X Exc := by
   intro E hE hE4 hExcE
-  obtain ⟨m, -, hm⟩ := exists_conj_le_of_isSylowOf hS (isPGroup_of_isElemAbelian hE) le_top
+  obtain ⟨m, -, hm⟩ := exists_conj_le_of_isSylowOf hS (Quasithin.G92.isPGroup_two_of_elem hE) le_top
   set σ := MulAut.conj m⁻¹
   have hle : E.map σ.toMonoidHom ≤ S := by
     rintro _ ⟨x, hx, rfl⟩
@@ -193,7 +166,7 @@ theorem yCensus_of_le_sylow {X S : Subgroup W} (hX : X.Normal)
   have hw := h _ hle (isElemAbelian_map hE _)
     (by rwa [card_map_of_injective σ.injective])
     (fun hc => hExcE (hExc E m⁻¹ hc))
-  rwa [← map_conj_eq_of_normal hX m⁻¹, yWitness_map_iff σ.toMonoidHom σ.injective] at hw
+  rwa [← map_conj_of_normal hX m⁻¹, yWitness_map_iff σ.toMonoidHom σ.injective] at hw
 
 theorem yCensus17_of_le_sylow {X S : Subgroup W} (hX : X.Normal)
     (hS : CFSG.ABGLocalTools.IsSylowOf 2 S ⊤) {Exc : Subgroup W → Prop}
@@ -202,7 +175,7 @@ theorem yCensus17_of_le_sylow {X S : Subgroup W} (hX : X.Normal)
       YWitness X E ∨ PWitness X E) :
     YCensus17 X Exc := by
   intro E hE hE4 hExcE
-  obtain ⟨m, -, hm⟩ := exists_conj_le_of_isSylowOf hS (isPGroup_of_isElemAbelian hE) le_top
+  obtain ⟨m, -, hm⟩ := exists_conj_le_of_isSylowOf hS (Quasithin.G92.isPGroup_two_of_elem hE) le_top
   set σ := MulAut.conj m⁻¹
   have hle : E.map σ.toMonoidHom ≤ S := by
     rintro _ ⟨x, hx, rfl⟩
@@ -210,7 +183,7 @@ theorem yCensus17_of_le_sylow {X S : Subgroup W} (hX : X.Normal)
   have hw := h _ hle (isElemAbelian_map hE _)
     (by rwa [card_map_of_injective σ.injective])
     (fun hc => hExcE (hExc E m⁻¹ hc))
-  rwa [← map_conj_eq_of_normal hX m⁻¹, yWitness_map_iff σ.toMonoidHom σ.injective,
+  rwa [← map_conj_of_normal hX m⁻¹, yWitness_map_iff σ.toMonoidHom σ.injective,
     pWitness_map_iff σ.toMonoidHom σ.injective] at hw
 
 end Sylow

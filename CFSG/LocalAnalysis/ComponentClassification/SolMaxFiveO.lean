@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveN
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveH
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -21,15 +22,15 @@ theorem false_of_kernel_involution (hPump : Sol78.AlternatingPumpUpInput)
     (hpair : Sol78.IsSolomonPair t J 9) (θ : ↥J ⧸ pPrimeCore 2 ↥J ≃* alternatingGroup (Fin 9))
     {c e₀ : X} (he₀ : e₀ ∈ J) (hc2 : c * c = 1) (hcN : c ∈ normalizer (J : Set X))
     (hce : c * e₀⁻¹ ∈ UnbalancedLayer.coreActionKernel J)
-    (hs4 : (coreImage θ he₀).support.card = 4) {M : Subgroup X}
+    (hs4 : (coreImage θ he₀).supportFinset.card = 4) {M : Subgroup X}
     (hMC : M ≤ centralizer ({c} : Set X)) {r : ℕ}
     {θM : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin r)}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin r)} (hρ : IsPermAction θM ρ) (hr7 : 7 ≤ r)
     {y : X} (hyo : orderOf y = 2) (hyt : y * t = t * y) (hyc : y * c = c * y)
     (hyK : y ∈ UnbalancedLayer.coreActionKernel J) (hyN : y ∈ normalizer (M : Set X))
-    (hy7 : r - (ρ ⟨y, hyN⟩).support.card = 7) {j : X} (hjJ : j ∈ J) (hjM : j ∈ M)
+    (hy7 : r - (ρ ⟨y, hyN⟩).supportFinset.card = 7) {j : X} (hjJ : j ∈ J) (hjM : j ∈ M)
     (hj2 : j * j = 1) (hjy : j * y = y * j) (hθj : coreImage θ hjJ ≠ 1)
-    (hjfix : (ρ ⟨j, le_normalizer hjM⟩).support ⊆ (ρ ⟨y, hyN⟩).supportᶜ) : False := by
+    (hjfix : (ρ ⟨j, le_normalizer hjM⟩).supportFinset ⊆ (ρ ⟨y, hyN⟩).supportFinsetᶜ) : False := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hy2 : y * y = 1 := by rw [← sq, ← hyo, pow_orderOf_eq_one]
@@ -40,7 +41,7 @@ theorem false_of_kernel_involution (hPump : Sol78.AlternatingPumpUpInput)
   have hρ₁c : ρ₁ ⟨c, hCyN hcy⟩ = ε * coreImage θ he₀ * ε⁻¹ := hconj hcy hcN he₀ hce
   have hρ₁j : ρ₁ ⟨j, hCyN hjy'⟩ = ε * coreImage θ hjJ * ε⁻¹ :=
     hconj hjy' (le_normalizer hjJ) hjJ (by rw [mul_inv_cancel]; exact one_mem _)
-  have hc4 : (ρ₁ ⟨c, hCyN hcy⟩).support.card = 4 := by rw [hρ₁c, Perm.card_support_conj, hs4]
+  have hc4 : (ρ₁ ⟨c, hCyN hcy⟩).supportFinset.card = 4 := by rw [hρ₁c, Perm.card_supportFinset_conj, hs4]
   have hj1 : ρ₁ ⟨j, hCyN hjy'⟩ ≠ 1 := by
     rw [hρ₁j]
     intro h
@@ -85,10 +86,10 @@ theorem false_of_kernel_involution (hPump : Sol78.AlternatingPumpUpInput)
   · intro b hb
     have hbc : (b : Perm (Fin r)) * ρ ⟨y, hyN⟩ = ρ ⟨y, hyN⟩ * b := by
       have hd : (b : Perm (Fin r)).Disjoint σy := by
-        rw [Perm.disjoint_iff_disjoint_support]
+        rw [Perm.disjoint_iff_disjoint_supportFinset]
         exact Finset.disjoint_of_subset_left (mem_fixAlt.mp hb) disjoint_compl_left
       exact hd.commute.eq
-    obtain ⟨x, hxy, hxb⟩ := hρ.exists_lift_of_two hyN (isPGroup_zpowers_of_mul_self hy2) hbc
+    obtain ⟨x, hxy, hxb⟩ := hρ.exists_lift_of_two hyN (isPGroup_two_zpowers_of_mul_self hy2) hbc
     have hxρ : ρ ⟨x, le_normalizer x.2⟩ = (b : Perm (Fin r)) := by
       rw [hρ.apply_of_mem (by omega) x, hxb]
     have hxH : (x : X) ∈ H :=
@@ -113,20 +114,20 @@ theorem mem_coreActionKernel_of_support_subset [Finite X] {J Jc : Subgroup X}
     {c e₀ : X} (he₀ : e₀ ∈ J) (hJcJ : Jc ≤ J ⊓ centralizer ({c} : Set X))
     (hres : CatalogueBPrimeJoin.primeResidual 2 ↥Jc = ⊤)
     (hinv : ∀ (x : X) (hx : x ∈ J), x * c = c * x → (∃ k : ℕ, x ^ 2 ^ k = 1) →
-      (coreImage θ hx).support ⊆ (coreImage θ he₀).supportᶜ → x ∈ Jc)
-    (hsubP : ∀ x ∈ Jc, ∃ hx : x ∈ J, (coreImage θ hx).support ⊆ (coreImage θ he₀).supportᶜ)
+      (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ → x ∈ Jc)
+    (hsubP : ∀ x ∈ Jc, ∃ hx : x ∈ J, (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ)
     (χ : ↥Jc ⧸ pPrimeCore 2 ↥Jc ≃*
-      alternatingGroup ↥((coreImage θ he₀).supportᶜ : Finset (Fin 9)))
+      alternatingGroup ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9)))
     (hχ : ∀ (x : ↥Jc) (hx : (x : X) ∈ J),
       Perm.ofSubtype ((χ (x : ↥Jc ⧸ pPrimeCore 2 ↥Jc) : alternatingGroup _) :
-        Perm ↥((coreImage θ he₀).supportᶜ : Finset (Fin 9))) = coreImage θ hx)
+        Perm ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9))) = coreImage θ hx)
     {w : X} (hwN : w ∈ normalizer (J : Set X)) (hwc : w * c = c * w)
-    (hwD : (ρJ ⟨w, hwN⟩).support ⊆ (coreImage θ he₀).support) :
+    (hwD : (ρJ ⟨w, hwN⟩).supportFinset ⊆ (coreImage θ he₀).supportFinset) :
     w ∈ normalizer (Jc : Set X) ∧ w ∈ UnbalancedLayer.coreActionKernel Jc := by
   classical
   have hJcJ' : Jc ≤ J := hJcJ.trans inf_le_left
   have hJcC : Jc ≤ centralizer ({c} : Set X) := hJcJ.trans inf_le_right
-  have hconj : ∀ (x : X) (hx : x ∈ J), (coreImage θ hx).support ⊆ (coreImage θ he₀).supportᶜ →
+  have hconj : ∀ (x : X) (hx : x ∈ J), (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ →
       coreImage θ ((mem_normalizer_iff.mp hwN x).mp hx) = coreImage θ hx := by
     intro x hx hxs
     have h1 := hρJ ⟨w, hwN⟩ ⟨x, hx⟩
@@ -136,7 +137,7 @@ theorem mem_coreActionKernel_of_support_subset [Finite X] {J Jc : Subgroup X}
     change coreImage θ _ = ρJ ⟨w, hwN⟩ * coreImage θ hx * (ρJ ⟨w, hwN⟩)⁻¹ at h1
     rw [h1]
     have hd : (ρJ ⟨w, hwN⟩).Disjoint (coreImage θ hx) := by
-      rw [Perm.disjoint_iff_disjoint_support]
+      rw [Perm.disjoint_iff_disjoint_supportFinset]
       exact Finset.disjoint_of_subset_left hwD
         (Finset.disjoint_of_subset_right hxs disjoint_compl_right)
     rw [hd.commute.eq]
@@ -148,7 +149,7 @@ theorem mem_coreActionKernel_of_support_subset [Finite X] {J Jc : Subgroup X}
   refine ⟨hwJc, hwJc, fun l hl => ?_⟩
   have hlJ := hJcJ' hl
   obtain ⟨hlJ', hls'⟩ := hsubP l hl
-  have hls : (coreImage θ hlJ).support ⊆ (coreImage θ he₀).supportᶜ := hls'
+  have hls : (coreImage θ hlJ).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ := hls'
   have hwinv : w⁻¹ ∈ normalizer (J : Set X) := inv_mem hwN
   have hwl : w⁻¹ * l * w⁻¹⁻¹ ∈ J := (mem_normalizer_iff.mp hwinv l).mp hlJ
   have h1 := hρJ ⟨w⁻¹, hwinv⟩ ⟨l, hlJ⟩
@@ -156,11 +157,11 @@ theorem mem_coreActionKernel_of_support_subset [Finite X] {J Jc : Subgroup X}
   rw [h2] at h1
   change coreImage θ hwl = ρJ ⟨w⁻¹, hwinv⟩ * coreImage θ hlJ * (ρJ ⟨w⁻¹, hwinv⟩)⁻¹ at h1
   have hd : (ρJ ⟨w⁻¹, hwinv⟩).Disjoint (coreImage θ hlJ) := by
-    rw [Perm.disjoint_iff_disjoint_support]
+    rw [Perm.disjoint_iff_disjoint_supportFinset]
     have h9 : ρJ ⟨w⁻¹, hwinv⟩ = (ρJ ⟨w, hwN⟩)⁻¹ := by
       rw [← map_inv]
       rfl
-    rw [h9, Perm.support_inv]
+    rw [h9, Perm.supportFinset_inv]
     exact Finset.disjoint_of_subset_left hwD
       (Finset.disjoint_of_subset_right hls disjoint_compl_right)
   have h3 : coreImage θ hwl = coreImage θ hlJ := by
@@ -182,8 +183,8 @@ theorem mem_coreActionKernel_of_support_subset [Finite X] {J Jc : Subgroup X}
       rfl
     rw [h7, h3, inv_mul_cancel]
   have h8 : ((χ ((⟨_, hz⟩ : ↥Jc) : ↥Jc ⧸ pPrimeCore 2 ↥Jc) :
-      alternatingGroup ↥((coreImage θ he₀).supportᶜ : Finset (Fin 9))) :
-        Perm ↥((coreImage θ he₀).supportᶜ : Finset (Fin 9))) = 1 := by
+      alternatingGroup ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9))) :
+        Perm ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9))) = 1 := by
     apply Perm.ofSubtype_injective
     rw [hχ ⟨_, hz⟩ (hJcJ' hz), h5, map_one]
   have h9 : χ ((⟨_, hz⟩ : ↥Jc) : ↥Jc ⧸ pPrimeCore 2 ↥Jc) = 1 := Subtype.ext h8

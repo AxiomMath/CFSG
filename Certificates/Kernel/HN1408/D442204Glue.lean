@@ -11,6 +11,7 @@ import CFSG.Certificates.Kernel.Spor.RawOrbEval
 public import CFSG.Certificates.Kernel.Misc.PermClosSound
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.Enum
+import CFSG.Init.Prelude
 
 public section
 
@@ -32,7 +33,7 @@ theorem lw_fold {X₁ X₂ X₃ : Nat} {subs : List (List Nat)} :
       (∀ i ∈ l, RepC (sub3 X₁ X₂ X₃ i) (elemW (subs.getD (i - 1) []))) →
       RepC (l.foldl (fun acc i => pc acc (sub3 X₁ X₂ X₃ i)) acc) (g * elemW (expandL subs l))
   | [], _, _, h, _ => by
-    rw [expandL, List.flatMap_nil, elemW_nil_eq_one, mul_one]
+    rw [expandL, List.flatMap_nil, EvenSporadicStandard.HNRecog.elemW_nil, mul_one]
     exact h
   | i :: l, _, _, h, hs => by
     rw [List.foldl_cons, expandL, List.flatMap_cons, elemW_append, ← mul_assoc]
@@ -41,7 +42,7 @@ theorem lw_fold {X₁ X₂ X₃ : Nat} {subs : List (List Nat)} :
 theorem rc_lwK {X₁ X₂ X₃ : Nat} {subs : List (List Nat)} {l : List Nat}
     (hs : ∀ i ∈ l, RepC (sub3 X₁ X₂ X₃ i) (elemW (subs.getD (i - 1) []))) :
     RepC (lwK X₁ X₂ X₃ l) (elemW (expandL subs l)) := by
-  have h := lw_fold l repC_idK hs
+  have h := lw_fold l Cent3.repC_idK hs
   rw [one_mul] at h
   exact h
 
@@ -84,7 +85,7 @@ theorem repC_pow {X : Nat} {g : Equiv.Perm (Fin 1408)} (hX : RepC X g) (e : Nat)
 
 theorem repC_of_rel {P X Q : Nat} {p q : Equiv.Perm (Fin 1408)} (hX : Cn X) (hP : RepC P p)
     (hQ : RepC Q q) (e : pc P X = Q) : RepC X (p⁻¹ * q) := by
-  refine repC_of_pt hX fun x hx => ?_
+  refine Cent3.repC_of_pt hX fun x hx => ?_
   have hy : pt X x < 1408 := pt_lt hX hx
   have h1 : pt (pc P X) x = (p ⟨pt X x, hy⟩).val := by
     rw [pt_pc hP.1 hx, repC_pt hP hy]
@@ -120,11 +121,6 @@ theorem conjB_of {A B U V : Nat} {g u v : Equiv.Perm (Fin 1408)}
   unfold conjB
   rw [e 0 (by norm_num), e 1 (by norm_num), Nat.beq_refl, Nat.beq_refl]
 
-theorem bIf_or {a b : Bool} (h : a = true ∨ b = true) : bIf(a, true, b) = true := by
-  rcases h with rfl | rfl
-  · rfl
-  · cases a <;> rfl
-
 theorem headK_parts {H : Nat → Nat} (h : headK H = true) :
     H 18 = lwK Y1 Y2 idK (uLetters.getD 0 []) ∧ H 19 = WK g0Word ∧
     pc (H 19) (pc (WK wordA) (WK wordZ)) = pc (H 18) (H 19) ∧
@@ -136,20 +132,20 @@ theorem headK_parts {H : Nat → Nat} (h : headK H = true) :
   unfold headK at h
   generalize WK wordZ = Z at h ⊢
   generalize WK wordA = A at h ⊢
-  simp only [strictB_app] at h
-  obtain ⟨h1, h⟩ := mkA h
-  obtain ⟨h2, h⟩ := mkA h
-  obtain ⟨h3, h⟩ := mkA h
-  obtain ⟨h4, h⟩ := mkA h
-  obtain ⟨h5, h⟩ := mkA h
-  obtain ⟨h6, h⟩ := mkA h
-  obtain ⟨h7, h⟩ := mkA h
-  obtain ⟨h8, h⟩ := mkA h
-  obtain ⟨h9, h⟩ := mkA h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h4, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h5, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h6, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h7, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h8, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h9, h⟩ := SporSch.Pf.band_t h
   refine ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3, h4,
     Nat.eq_of_beq_eq_true h5, h6, Nat.eq_of_beq_eq_true h7, h8, h9, fun j hj => ?_⟩
-  obtain ⟨a, b⟩ := mkA (allN_spec h j hj)
-  obtain ⟨b, c⟩ := mkA b
+  obtain ⟨a, b⟩ := SporSch.Pf.band_t (allN_spec h j hj)
+  obtain ⟨b, c⟩ := SporSch.Pf.band_t b
   exact ⟨a, Nat.eq_of_beq_eq_true b, c⟩
 
 theorem cellK_spec {H : Nat → Nat} {A B F : Nat} (h : cellK H A B F = true)
@@ -159,13 +155,13 @@ theorem cellK_spec {H : Nat → Nat} {A B F : Nat} (h : cellK H A B F = true)
       isBase (pt (H (Nat.add 2 jj)) (pt A (pt B 0))) (pt (H (Nat.add 2 jj)) (pt A (pt B 1)))
         (pt (Y442202.Y0.T k) 0) (pt (Y442202.Y0.T k) 1) = true := by
   unfold cellK at h
-  simp only [strictB_app] at h
-  rcases mkIf h with ⟨-, h⟩ | ⟨hf, -⟩
-  · rcases mkIf h with ⟨e, -⟩ | ⟨-, h⟩
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  rcases bIf_cases h with ⟨-, h⟩ | ⟨hf, -⟩
+  · rcases bIf_cases h with ⟨e, -⟩ | ⟨-, h⟩
     · exact Or.inl (Nat.le_of_ble_eq_true e)
-    · rcases mkIf h with ⟨-, h⟩ | ⟨-, h⟩
+    · rcases bIf_cases h with ⟨-, h⟩ | ⟨-, h⟩
       · exact absurd h Bool.false_ne_true
-      · obtain ⟨hjj, h⟩ := mkA h
+      · obtain ⟨hjj, h⟩ := SporSch.Pf.band_t h
         exact Or.inr ⟨Nat.div (Nat.pred F) 240, Nat.blt_eq.mp hjj, Nat.mod (Nat.pred F) 240,
           Nat.mod_lt _ (by norm_num), h⟩
   · rw [hc] at hf
@@ -181,7 +177,7 @@ theorem cell_at {i j : Nat} (hi : i < 1280) (hj : j < 24) :
     simp only [Nat.add_eq, Nat.mul_eq]
     omega
   rw [e] at h'
-  simp only [strictB_app] at h'
+  simp only [CFSG.KS.Raw.strictB_eq] at h'
   unfold rowK at h'
   exact allN_spec h' j hj
 
@@ -193,22 +189,22 @@ theorem kill_at {j : Nat} (hj : j < 16) (hne : j ≠ jStar) :
   have e0 : Nat.beq j jStar = false :=
     Bool.eq_false_iff.2 fun h' => hne (Nat.eq_of_beq_eq_true h')
   rw [e0] at h
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   exact Nat.eq_of_beq_eq_true h
 
 theorem fixK_parts {p : Nat} (h : fixK p = true) : p < 1408 ∧ pt Y1 p = p ∧ pt Y2 p = p ∧
     pt (WK (gWords.getD jStar [])) p = p := by
   unfold fixK at h
-  obtain ⟨a, h⟩ := mkA h
-  obtain ⟨b, h⟩ := mkA h
-  obtain ⟨c, d⟩ := mkA h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c, d⟩ := SporSch.Pf.band_t h
   exact ⟨Nat.blt_eq.mp a, Nat.eq_of_beq_eq_true b, Nat.eq_of_beq_eq_true c,
     Nat.eq_of_beq_eq_true d⟩
 
 theorem syl_gen {G : Nat → Nat} {i k : Nat} (h : sylGK G i k = true) {j : Nat} (hj : j < k) :
     G j = lwK Y1 Y2 (WK (gWords.getD jStar [])) ((sylowLetters.getD i []).getD j []) := by
   unfold sylGK at h
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   exact Nat.eq_of_beq_eq_true (allN_spec h j hj)
 
 theorem rec_card {G GI T PL POS SRT SRI : ℕ → ℕ} {k cnt : ℕ} {g : ℕ → Equiv.Perm (Fin 1408)}
@@ -370,7 +366,7 @@ theorem dFactsK (hP : Nat.card ↥P1408 = 177408000) : DFacts := by
         rw [hcij]
         exact ev_eq hi hj hx
       rcases cellK_spec (cell_at hi hj)
-          (bIf_or (hcu.imp (conjB_of hev rU rU1) (conjB_of hev rU rU2))) with
+          (bOr_intro (hcu.imp (conjB_of hev rU rU1) (conjB_of hev rU rU2))) with
         h704 | ⟨jj, hjj, k, hk, hb⟩
       · exfalso
         have e1 := pt_comp rG0 hev (x := 0) (by norm_num)

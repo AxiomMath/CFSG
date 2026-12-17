@@ -54,7 +54,7 @@ theorem prop2_eq_centralizer_mul_oddCore {x : G} (hx : orderOf x = 2)
     intro g _
     obtain ⟨c, hc, k, hk, rfl⟩ := CFSG.Adapters.eq_centralizer_mul_oddCore hx2 hcen g
     exact Subgroup.mul_mem_sup hc hk
-  simpa [CFSG.Holt.StarLemma26.oddCore_eq_pPrimeCore_two G] using htop
+  simpa [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two G] using htop
 
 theorem prop2_conj_centralizer {x : G} (hx : orderOf x = 2)
     (hne : Subgroup.centralizer ({x} : Set G) ⊔ pPrimeCore 2 G ≠ ⊤) :
@@ -73,7 +73,7 @@ theorem prop2_conj_centralizer {x : G} (hx : orderOf x = 2)
   · rw [Subgroup.mem_centralizer_singleton_iff]
     exact hcomm
   · intro hmem
-    rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two hx hmem with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two hx hmem with h | h
     · exfalso
       apply hx1
       calc x = g⁻¹ * (g * x * g⁻¹) * g := by group

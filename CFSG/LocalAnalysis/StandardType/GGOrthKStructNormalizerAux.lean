@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGOrthKStructDefs
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinSignedPermGen
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpCoord
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -70,22 +72,6 @@ theorem okNorm_wt_mulSingle_le_one {k : ℕ} (i : Fin k) (c : Multiplicative (ZM
         (Pi.mulSingle i c : Fin k → Multiplicative (ZMod 3)) t ≠ 1).card
       ≤ ({i} : Finset (Fin k)).card := Finset.card_le_card hsub
     _ = 1 := Finset.card_singleton i
-
-theorem okNorm_zmod3_ne_zero {x : ZMod 3} (h : x ≠ 0) : x = 1 ∨ x = -1 := by
-  have hval := ZMod.val_lt x
-  have hne : x.val ≠ 0 := by
-    intro h0
-    apply h
-    rw [← ZMod.natCast_zmod_val x, h0]
-    norm_num
-  have hcases : x.val = 1 ∨ x.val = 2 := by omega
-  rcases hcases with h1 | h2
-  · left
-    rw [← ZMod.natCast_zmod_val x, h1]
-    norm_num
-  · right
-    rw [← ZMod.natCast_zmod_val x, h2]
-    decide
 
 theorem okNorm_finrank_ker_conj {N : ℕ}
     (e : (Fin N → F2) ≃ₗ[F2] (Fin N → F2))
@@ -226,7 +212,7 @@ theorem okNorm_mem_spSignedGroup_of_weight {k : ℕ}
   have hε_ne (j : Fin k) : ε j ≠ 1 := (hm j).1
   let s : Fin k → ZMod 3 := fun j => Multiplicative.toAdd (ε j)
   have hs_cases (j : Fin k) : s j = 1 ∨ s j = -1 := by
-    apply okNorm_zmod3_ne_zero
+    apply eq_one_or_of_ne_zero
     intro h
     exact hε_ne j ((toAdd_eq_zero).mp h)
   have hε_ofadd (j : Fin k) : ε j = Multiplicative.ofAdd (s j) := (ofAdd_toAdd (x := ε j)).symm

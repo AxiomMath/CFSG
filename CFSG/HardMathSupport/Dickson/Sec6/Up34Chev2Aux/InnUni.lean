@@ -8,6 +8,7 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.PsuGoodAux.Descent
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.Basic
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.Split
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -76,7 +77,7 @@ theorem up34C2Inn_TwAHigh_holds : Up34Chev2Inn FamTwAHigh := by
     obtain ⟨K, _, h, ⟨e0⟩⟩ := exists_psu_model hm.admissible hm
     have : Finite (primeFormP h (idGram K (r + 1))) := Finite.of_equiv S e0.toEquiv
     have hpump' := hpump.of_congr e0
-    rw [CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj] at hpump'
+    rw [congr_mulAutConj] at hpump'
     exact not_up34Pumpup_conj_psu CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput
       h hp (by omega) (e0 x) hpump'
   | _ => exact hF.elim

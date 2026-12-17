@@ -1,6 +1,8 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T614.M3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -27,19 +29,6 @@ theorem conj_comm_iff (g j y : Γ) :
     calc (g * j * g⁻¹) * y = g * (j * (g⁻¹ * y * g)) * g⁻¹ := by group
       _ = g * ((g⁻¹ * y * g) * j) * g⁻¹ := by rw [h]
       _ = y * (g * j * g⁻¹) := by group
-
-theorem conj_mem_iff {X : Subgroup Γ} {g : Γ} (hg : g ∈ Subgroup.normalizer (X : Set Γ)) (y : Γ) :
-    g⁻¹ * y * g ∈ X ↔ y ∈ X := by
-  have := Subgroup.mem_normalizer_iff.mp hg (g⁻¹ * y * g)
-  simpa [mul_assoc] using this
-
-theorem exists_mul_of_mem_sup_of_le_normalizer {H B : Subgroup Γ}
-    (hBH : B ≤ Subgroup.normalizer (H : Set Γ)) {x : Γ} (hx : x ∈ H ⊔ B) :
-    ∃ h ∈ H, ∃ b ∈ B, x = h * b := by
-  have hx' : x ∈ ((H ⊔ B : Subgroup Γ) : Set Γ) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left H B hBH] at hx'
-  obtain ⟨h, hh, b, hb, rfl⟩ := hx'
-  exact ⟨h, hh, b, hb, rfl⟩
 
 end Basic
 
@@ -98,7 +87,7 @@ theorem map_conj_jTilde {H : Subgroup Γ} {g : Γ} (hg : g ∈ Subgroup.normaliz
     · rintro hy _ ⟨j, hj, rfl⟩
       exact (conj_comm_iff g j y).mpr (hy j hj)
   ext x
-  rw [L514.mem_map_conj_iff]
+  rw [mem_map_conj_iff']
   unfold jTilde
   rw [Subgroup.mem_inf, Subgroup.mem_inf, conj_mem_iff hg x]
   refine and_congr Iff.rfl ?_
@@ -156,7 +145,7 @@ theorem exists_isWreath_E
     ext a
     constructor
     · rintro ⟨haA, haL⟩
-      have h1 := L69.map_conj_eq_self_iff.mpr haL
+      have h1 := map_conjHom_eq_iff_mem_normalizer.mpr haL
       rw [hL, T614.map_conj_jTilde (hAN haA)] at h1
       have hJa : J₀.map (MulAut.conj a).toMonoidHom ∈ lcal (thetaOf θ E) :=
         map_conj_mem_lcal hJ₀ (hAN haA)
@@ -164,11 +153,11 @@ theorem exists_isWreath_E
         by_contra hne
         exact T614.jTilde_ne hsol hJa hJ₀ hne h1
       rw [← hN J₀ hJ₀]
-      exact ⟨haA, L69.map_conj_eq_self_iff.mp h2⟩
+      exact ⟨haA, map_conjHom_eq_iff_mem_normalizer.mp h2⟩
     · intro ha
       have haJ : a ∈ A ⊓ Subgroup.normalizer (J₀ : Set G) := (hN J₀ hJ₀).symm ▸ ha
-      refine ⟨haJ.1, L69.map_conj_eq_self_iff.mp ?_⟩
-      rw [hL, T614.map_conj_jTilde (hAN haJ.1), L69.map_conj_eq_self_iff.mpr haJ.2]
+      refine ⟨haJ.1, map_conjHom_eq_iff_mem_normalizer.mp ?_⟩
+      rw [hL, T614.map_conj_jTilde (hAN haJ.1), map_conjHom_eq_iff_mem_normalizer.mpr haJ.2]
   have hconjA : ∀ a ∈ A, L.map (MulAut.conj a).toMonoidHom =
       jTilde (thetaOf θ E) (J₀.map (MulAut.conj a).toMonoidHom) := fun a ha =>
     T614.map_conj_jTilde (hAN ha) J₀
@@ -177,13 +166,13 @@ theorem exists_isWreath_E
     ext K
     constructor
     · rintro ⟨g, hg, rfl⟩
-      obtain ⟨x, hx, a, ha, rfl⟩ := T614.exists_mul_of_mem_sup_of_le_normalizer hAN hg
+      obtain ⟨x, hx, a, ha, rfl⟩ := exists_mul_of_sup hAN hg
       have hJa : J₀.map (MulAut.conj a).toMonoidHom ∈ lcal (thetaOf θ E) :=
         map_conj_mem_lcal hJ₀ (hAN ha)
       refine ⟨J₀.map (MulAut.conj a).toMonoidHom, hJa, ?_⟩
-      rw [← T517.map_conj_map_conj, hconjA a ha,
+      rw [← Subgroup.map_conj_map_conj, hconjA a ha,
         T614.map_conj_jTilde (Subgroup.le_normalizer hx),
-        L69.map_conj_eq_self_iff.mpr (hHE x hx _ hJa)]
+        map_conjHom_eq_iff_mem_normalizer.mpr (hHE x hx _ hJa)]
     · rintro ⟨J, hJ, rfl⟩
       obtain ⟨a, ha, rfl⟩ := htransA J hJ
       exact ⟨a, Subgroup.mem_sup_right ha, (hconjA a ha).symm⟩

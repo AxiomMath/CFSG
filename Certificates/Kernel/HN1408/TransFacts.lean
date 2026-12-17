@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.HN1408.M11Facts
 public import Certificates.Kernel.HN1408.TransChk
+import CFSG.Init.Prelude
 
 public section
 
@@ -21,7 +22,7 @@ theorem row_ok {q : Nat} (hq : q < 1408) :
     rowT TR (WK [1]) (WK [2]) (WK [3]) (WK [4]) (WK [5]) (WK [6]) (WK [7]) q = true := by
   have h := trans_ok
   unfold transK at h
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   exact allN_spec h q hq
 
 theorem trans_K : ∀ q : Fin 1408, ∃ g ∈ P1408, g q = 0 := by
@@ -32,13 +33,13 @@ theorem trans_K : ∀ q : Fin 1408, ∃ g ∈ P1408, g q = 0 := by
       intro q hq hd
       have h := row_ok hq
       unfold rowT at h
-      simp only [strictB_app] at h
-      rcases mkIf h with ⟨hq0, -⟩ | ⟨hq0, h⟩
+      simp only [CFSG.KS.Raw.strictB_eq] at h
+      rcases bIf_cases h with ⟨hq0, -⟩ | ⟨hq0, h⟩
       · obtain rfl : q = 0 := Nat.eq_of_beq_eq_true hq0
         exact ⟨1, one_mem _, rfl⟩
-      obtain ⟨a, h⟩ := mkA h
-      obtain ⟨b, h⟩ := mkA h
-      obtain ⟨c, e⟩ := mkA h
+      obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+      obtain ⟨b, h⟩ := SporSch.Pf.band_t h
+      obtain ⟨c, e⟩ := SporSch.Pf.band_t h
       have hq' := Nat.blt_eq.mp a
       have hj := Nat.blt_eq.mp b
       have hdep := Nat.eq_of_beq_eq_true c

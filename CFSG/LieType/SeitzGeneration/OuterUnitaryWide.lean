@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.SeitzGeneration.ClassicalOuterLeaves
 public import CFSG.LieType.SeitzGeneration.OuterSUField
 public import CFSG.LieType.SeitzGeneration.UnitaryHeisTensor
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -51,17 +53,6 @@ namespace OuterUnitaryWide
 section Diag
 
 variable {ℓ f n : ℕ} {K : Type} [Field K]
-
-theorem conjHom_eq_one_iff (h : UnitaryFieldData ℓ f K) (hn : 3 ≤ n)
-    (A : primeFormUnitary h (idGram K n)) :
-    primeFormConjHom h (idGram K n) A = 1 ↔ ∃ c : Kˣ, h.norm (c : K) = 1 ∧
-      (A : GL (Fin n) K) = Matrix.GeneralLinearGroup.scalar (Fin n) c := by
-  have hC : IsPrimeFormGram (1 : GL (Fin n) K) := isPrimeFormGram_one
-  have := primeFormPsi_eq_one_iff h hC hn ⟨A, RingEquiv.refl K⟩
-  rw [primeFormPsi_apply] at this
-  have h1 : primeFormFieldHom h hC (RingEquiv.refl K) = 1 := map_one _
-  rw [h1, mul_one] at this
-  simpa using this
 
 noncomputable def toPn (h : UnitaryFieldData ℓ f K) (n : ℕ) :
     unitarySU ℓ f K n →* primeFormP h (idGram K n) :=
@@ -218,14 +209,6 @@ end Diag
 
 end OuterUnitaryWide
 
-theorem unitaryHeisTensorPlanes_of_gu :
-    UnitaryHeisTensorPlanes := by
-  have hGU := unitaryHeisTensorPlanesGU_holds
-  intro ℓ f n K _ h hq3 hn6 hn3 x y hx hy ω hω hxy hα hβ
-  have hsu : ∀ g : GL (Fin n) K, g ∈ unitarySU ℓ f K n → g ∈ primeFormUnitary h (idGram K n) :=
-    fun g hg => ((le_of_eq (unitarySU_eq_gramSU h n)) hg).1
-  exact hGU ℓ f n K h hq3 hn6 hn3 x y (hsu x hx) (hsu y hy) ω hω hxy hα hβ
-
 theorem unitaryOuterHeisThree_of_gu : UnitaryOuterHeisThree := by
   have hGU := unitaryHeisTensorPlanesGU_holds
   intro ℓ f n p K _ h hp3 hn4 hp hp2 hpq hpn E hE hc hD hout hab
@@ -327,9 +310,6 @@ section Leaf
 
 
 
-theorem unitaryOuterHeisThree : UnitaryOuterHeisThree :=
-  unitaryOuterHeisThree_of_gu
-
 theorem planeGen_outer_su_wide (h8 : UnitaryOuterEightPlanes) (hH3 : UnitaryOuterHeisThree)
     (hH5 : UnitaryOuterHeisFive) (hA2 : UnitaryOuterAbTwo) (hA5 : UnitaryOuterAbFive)
     {ℓ f n p : ℕ} {K : Type} [Field K] (h : UnitaryFieldData ℓ f K)
@@ -347,7 +327,7 @@ theorem planeGen_outer_su_wide (h8 : UnitaryOuterEightPlanes) (hH3 : UnitaryOute
           HeisSmall.outerB12AtCard_eleven) h hpq
         (fun h2 => hne ⟨rfl, h2⟩) hE hc hD
     · have hn4 : 4 ≤ n := by omega
-      rcases prime_eq_three_or_five_le hp hp2 with rfl | hp5
+      rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | hp5
       · by_cases hab : DiagLiftsCommute h E
         · by_cases hq2 : ℓ ^ f = 2
           · obtain ⟨hℓ2, hf1⟩ := (Nat.Prime.pow_eq_iff Nat.prime_two).1 hq2

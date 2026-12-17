@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.AllPrimeDataInputs
 import CFSG.LinearAlgebra.SL2CoprimeOrder
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
@@ -156,33 +157,6 @@ private theorem centralizer_SL_isCyclic_card [Finite F] (h2 : (2 : F) ≠ 0) (g 
 
 end Matrices
 
-private theorem eq_of_comp_eq_of_perfect_II42 {Y E Q : Type*} [Group Y] [Group E] [Group Q]
-    [Group.IsPerfect Y] {π : E →* Q} (hcen : π.ker ≤ Subgroup.center E)
-    {β₁ β₂ : Y →* E} (h : ∀ y, π (β₁ y) = π (β₂ y)) : β₁ = β₂ := by
-  have hmem : ∀ x, β₁ x * (β₂ x)⁻¹ ∈ Subgroup.center E := fun x => hcen (by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, h, mul_inv_cancel])
-  let γ : Y →* Subgroup.center E :=
-    { toFun := fun x => ⟨β₁ x * (β₂ x)⁻¹, hmem x⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun x y => Subtype.ext (by
-        have hc := Subgroup.mem_center_iff.1 (hmem y)
-        change β₁ (x * y) * (β₂ (x * y))⁻¹ = β₁ x * (β₂ x)⁻¹ * (β₁ y * (β₂ y)⁻¹)
-        rw [map_mul, map_mul, mul_inv_rev]
-        calc β₁ x * β₁ y * ((β₂ y)⁻¹ * (β₂ x)⁻¹)
-            = β₁ x * ((β₁ y * (β₂ y)⁻¹) * (β₂ x)⁻¹) := by group
-          _ = β₁ x * ((β₂ x)⁻¹ * (β₁ y * (β₂ y)⁻¹)) := by rw [← hc]
-          _ = β₁ x * (β₂ x)⁻¹ * (β₁ y * (β₂ y)⁻¹) := by group) }
-  have hγ : ∀ x, γ x = 1 := by
-    intro x
-    have hx : x ∈ commutator Y := by
-      rw [Group.IsPerfect.commutator_eq_top]
-      trivial
-    exact Group.Abelianization.commutator_le_ker γ hx
-  ext x
-  have := congrArg Subtype.val (hγ x)
-  simp only [γ, MonoidHom.coe_mk, OneHom.coe_mk, OneMemClass.coe_one] at this
-  exact mul_inv_eq_one.1 this
-
 section Layer
 
 variable {G : Type} [Group G]
@@ -250,7 +224,7 @@ private theorem exists_layer_conj_matrix (t : G) {F : Type} [Field F] [Finite F]
     change (rho (barKappa t (nu t s * (y : H t) * (nu t s)⁻¹))).val = _
     rw [map_mul, map_mul, map_inv, barKappa_nu, map_mul, map_mul, map_inv]
     rfl
-  have hβ := eq_of_comp_eq_of_perfect_II42 hcen hπ
+  have hβ := eq_of_comp_eq_of_perfect hcen hπ
   refine ⟨g, hg, fun y hy hy' => ?_⟩
   exact DFunLike.congr_fun hβ ⟨y, hy⟩
 
@@ -430,16 +404,6 @@ private theorem frontier_layer_matrix_data {G : Type} [Group G] [Finite G] [IsSi
       rw [e, Matrix.neg_mul, Matrix.one_mul, Matrix.neg_mul] at h1'
       exact h1'
 
-private theorem sd_quarter_conj_s_II42 (n : ℕ) (hn : 4 ≤ n) :
-    r n ^ 2 ^ (n - 3) * s n * (r n ^ 2 ^ (n - 3))⁻¹ = z n * s n := by
-  have h1 := sd_s_conj_quarter hn
-  have hv2 : r n ^ 2 ^ (n - 3) * r n ^ 2 ^ (n - 3) = z n := by
-    rw [← pow_add, z, half, ← two_mul, ← pow_succ', show n - 3 + 1 = n - 2 by omega]
-  calc r n ^ 2 ^ (n - 3) * s n * (r n ^ 2 ^ (n - 3))⁻¹
-      = r n ^ 2 ^ (n - 3) * (s n * r n ^ 2 ^ (n - 3) * (s n)⁻¹)⁻¹ * s n := by group
-    _ = r n ^ 2 ^ (n - 3) * r n ^ 2 ^ (n - 3) * s n := by rw [h1, inv_inv]
-    _ = z n * s n := by rw [hv2]
-
 private theorem frontier_quarter_data {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
     (hGnonab : ∃ a b : G, a * b ≠ b * a)
     (n : ℕ) (hn : 4 ≤ n) (S : Sylow 2 G) (fS : SemidihedralGroup n ≃* (S : Subgroup G))
@@ -486,7 +450,7 @@ private theorem frontier_quarter_data {G : Type} [Group G] [Finite G] [IsSimpleG
   have hvs : v * (fS (s n) : G) * v⁻¹ = t * (fS (s n) : G) := by
     have hιz : FocalFusion.ambientHom n (S : Subgroup G) fS (z n) = t := hz
     have hιs : FocalFusion.ambientHom n (S : Subgroup G) fS (s n) = (fS (s n) : G) := rfl
-    rw [hv, ← hιz, ← hιs, ← map_inv, ← map_mul, ← map_mul, sd_quarter_conj_s_II42 n hn, map_mul]
+    rw [hv, ← hιz, ← hιs, ← map_inv, ← map_mul, ← map_mul, sd_quarter_conj_s n hn, map_mul]
   have hD := hanti ⟨v, hvL⟩ hvs
   have hD2 := sl_mul_self_eq_neg_one_of_anticomm h2 hD
   have htr : Matrix.trace (g : Matrix (Fin 2) (Fin 2) F) = 0 := by

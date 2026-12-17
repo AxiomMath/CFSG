@@ -12,10 +12,6 @@ open scoped commutatorElement
 
 namespace B69
 
-theorem natCard_statedSL_two {K : Type} [Field K] [Finite K] :
-    Nat.card ↥(StatedSL 2 K) = Nat.card K * (Nat.card K ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_statedSL_two K
-
 theorem odd_card_sq_sub_one {K : Type} [Field K] [Finite K] {e : ℕ} (he : 1 ≤ e)
     (hK : Nat.card K = 2 ^ e) : Odd (Nat.card K ^ 2 - 1) := by
   have h2q : 2 ∣ Nat.card K := by
@@ -37,7 +33,7 @@ theorem card_le_of_two_subgroup_natural {K : Type} [Field K] [Finite K] {e : ℕ
     Nat.card Q ≤ Nat.card K := by
   classical
   have hdvd : Nat.card ↥R ∣ Nat.card K * (Nat.card K ^ 2 - 1) :=
-    natCard_statedSL_two (K := K) ▸ Subgroup.card_dvd_of_surjective (f := π) hπ
+    GH74.GLS.Stage4.Rest.ng_card_statedSL (F := K) ▸ Subgroup.card_dvd_of_surjective (f := π) hπ
   have hQd : Nat.card ↥Q ∣ Nat.card ↥R := by
     have h1 := Subgroup.card_mul_index (Q.subgroupOf R)
     have h2 : Nat.card (Q.subgroupOf R) = Nat.card Q :=
@@ -61,7 +57,7 @@ theorem not_two_dvd_index_of_natural {K : Type} [Field K] [Finite K] {e : ℕ} (
     ¬ 2 ∣ (Q.subgroupOf R).index := by
   classical
   have hdvd : Nat.card ↥R ∣ Nat.card K * (Nat.card K ^ 2 - 1) :=
-    natCard_statedSL_two (K := K) ▸ Subgroup.card_dvd_of_surjective (f := π) hπ
+    GH74.GLS.Stage4.Rest.ng_card_statedSL (F := K) ▸ Subgroup.card_dvd_of_surjective (f := π) hπ
   have h1 := Subgroup.card_mul_index (Q.subgroupOf R)
   have h2 : Nat.card (Q.subgroupOf R) = Nat.card Q :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQR).toEquiv
@@ -124,14 +120,14 @@ theorem natural_counts (hV : ∀ v : V, v ^ 2 = 1) {X A L : Subgroup (MulAut V)}
   have hAn : ∀ a ∈ A, ∀ l ∈ L, a * l * a⁻¹ ∈ L := fun a ha l hl =>
     B19Aux.conj_mem_of_le_normalizer hAnL ha hl
   have hAW := a_stab_irr hV hA hL hLA hW
-  have hAst : A ≤ stabSub W := B1.le_stabSub_of_invariant hAW
+  have hAst : A ≤ stabSub W := le_stabSub_of_forall hAW
   have hnt : commSub W A ≠ ⊥ := commSub_ne_bot_of_irr hLA hW
   have hAU : A ≤ stabSub (W ⊓ fixV L) :=
-    B1.le_stabSub_of_invariant (isInv_inf hAW (B1Red.fixV_inv_of_normalizes hAn))
+    le_stabSub_of_forall (isInv_inf hAW (B1Red.fixV_inv_of_normalizes hAn))
   have hLinv := (mem_irrPlus_top_iff.1 hW).1
-  have hLW : L ≤ stabSub W := B1.le_stabSub_of_invariant hLinv
+  have hLW : L ≤ stabSub W := le_stabSub_of_forall hLinv
   have hLU : L ≤ stabSub (W ⊓ fixV L) :=
-    B1.le_stabSub_of_invariant (isInv_inf hLinv (isInv_fixV L))
+    le_stabSub_of_forall (isInv_inf hLinv (isInv_fixV L))
   have hS2 : Nat.card (Sec W (W ⊓ fixV L)) = Nat.card K ^ 2 := by
     rw [Nat.card_congr ε.toEquiv, Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_fin]
   obtain ⟨f, hfs, -⟩ := exists_surj_autSec hLW hLU

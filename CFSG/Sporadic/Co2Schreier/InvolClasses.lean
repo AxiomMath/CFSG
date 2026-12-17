@@ -13,12 +13,8 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Tactic.IntervalCases
 import CFSG.Certificates.Kernel.Co2Count.FuseRank
 public import CFSG.Sporadic.Co2Schreier.Classes
-public import Certificates.Certificate2049
-public import Certificates.Certificate2050
 public import Certificates.Certificate2060
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import CFSG.Sporadic.Co2Schreier.ThirdE
 

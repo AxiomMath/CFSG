@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.FiveStd.SylGlue
 public import Certificates.Kernel.FiveStd.Cover
 public import Certificates.Kernel.FiveStd.BaseGlue
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -37,7 +39,7 @@ theorem memL_eq (L : List Nat) (c : Nat) : memL L c = L.contains c := by
     change orB (Nat.beq x c) (memL L c) = _
     rw [orB_eq, ih, List.contains_cons]
     congr 1
-    rw [Bool.eq_iff_iff, beq_iff_eq', beq_iff_eq]
+    rw [Bool.eq_iff_iff, CFSG.nat_beq_iff, beq_iff_eq]
     exact eq_comm
 
 theorem swapsK_code (x : E) : swapsK x = swapsKK K1c K2c (codeE x) := by
@@ -65,7 +67,7 @@ theorem S0n_codes : S0n.map codeE = S0nL := by
 theorem bne_zE (u : E) : (u != zE) = !(Nat.beq (codeE u) zK) := by
   rw [bne, ← codeE_zE]
   congr 1
-  rw [Bool.eq_iff_iff, beq_iff_eq, beq_iff_eq']
+  rw [Bool.eq_iff_iff, beq_iff_eq, CFSG.nat_beq_iff]
   exact codeE_injective.eq_iff.symm
 
 theorem pairCond_code (t u : E) : pairCond t u = pairCondK S0sL S0nL (codeE t) (codeE u) := by
@@ -119,7 +121,7 @@ theorem cover_check : coverCheck = true := by
     unfold cwOK at hw
     rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at hw
     obtain ⟨⟨⟨⟨hk, hv⟩, hs⟩, h1⟩, h2⟩ := hw
-    obtain ⟨r, hr, hre⟩ := reps_codes _ ((blt_iff _ _).1 hk)
+    obtain ⟨r, hr, hre⟩ := reps_codes _ ((CFSG.cent_blt _ _).1 hk)
     rw [hre] at h1 h2
     set g := decE e.2.2.2 with hgd
     have hgc : codeE g = e.2.2.2 := codeE_decE (validK_lt hv)

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15ACoreMonCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -47,20 +50,6 @@ theorem pRank_quot_eq_of_le (A B : Subgroup G) [A.Normal] [B.Normal] (hAB : A �
 end Reduce
 
 section CardLemmas
-
-theorem card_comap_surj {A B : Type*} [Group A] [Group B] [Finite A] (f : A →* B)
-    (hf : Function.Surjective f) (E : Subgroup B) :
-    Nat.card (E.comap f) = Nat.card f.ker * Nat.card E := by
-  have : Finite B := Finite.of_surjective f hf
-  have h1 := Subgroup.card_mul_index (E.comap f)
-  have h2 := Subgroup.card_mul_index E
-  have h3 := Subgroup.index_comap_of_surjective E hf
-  have h4 := Subgroup.card_ker_mul_card_of_surjective hf
-  rw [h3] at h1
-  have hpos : 0 < E.index := Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite)
-  apply Nat.eq_of_mul_eq_mul_right hpos
-  rw [h1, ← h4, ← h2]
-  ring
 
 end CardLemmas
 
@@ -119,7 +108,7 @@ theorem core_elem_card_le (hperm : PermBound r m) (hr2 : r ≠ 2) (hm : 4 ≤ m)
     rw [hN, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hC₀G).toEquiv, hZr,
       Subgroup.card_map_of_injective (scE_injective hm1 he)]
   have hEhcard : Nat.card Eh = Nat.card N * Nat.card E := by
-    rw [card_comap_surj mk (QuotientGroup.mk'_surjective N) E, QuotientGroup.ker_mk']
+    rw [card_comap_of_surjective mk (QuotientGroup.mk'_surjective N) E, QuotientGroup.ker_mk']
   have hEh'card : Nat.card Eh' = Nat.card Eh :=
     Subgroup.card_map_of_injective G.subtype_injective
   have hEpg : IsPGroup r E := fun y => ⟨1, Subtype.ext (by simpa using hE.2 y y.2)⟩
@@ -217,15 +206,6 @@ theorem core_elem_card_le (hperm : PermBound r m) (hr2 : r ≠ 2) (hm : 4 ≤ m)
         ring
     _ ≤ r ^ (m - 1) * Nat.card ↥(C₀ ⊓ Ωsc r m C) := hmon
 
-omit [Fintype F] in
-theorem scalarGL_injective (hm : 1 ≤ m) :
-    Function.Injective (Matrix.GeneralLinearGroup.scalar (Fin m) : Fˣ →* GL (Fin m) F) := by
-  intro u u' h
-  have h' : diagHom m (fun _ => u) = diagHom m (fun _ => u') := by
-    rw [← scalar_eq_diagHom_const, ← scalar_eq_diagHom_const]
-    exact h
-  exact congrFun (diagHom_injective (K := F) m h') ⟨0, hm⟩
-
 open scoped Classical in
 theorem pRank_quot_core (hperm : PermBound r m) (hr2 : r ≠ 2) (hm : 4 ≤ m) [Nontrivial C]
     (hCc : IsCyclic C) (hCr : IsPGroup r C) (e : C →* Fˣ) (he : Function.Injective e)
@@ -283,7 +263,7 @@ theorem pRank_quot_core (hperm : PermBound r m) (hr2 : r ≠ 2) (hm : 4 ≤ m) [
         have := congrArg (fun w : ↥G => (w : GL (Fin m) F)) hk
         simpa using this
       have hu' : u ^ (r ^ k) = 1 := by
-        apply scalarGL_injective (F := F) hm1
+        apply l937z_suu_scalar_units_injective (K := F) hm1
         rw [map_pow, hu, hk', map_one]
       obtain ⟨z, hz⟩ := hCmax u ⟨k, hu'⟩
       have hzC₀ : z ∈ C₀ := by

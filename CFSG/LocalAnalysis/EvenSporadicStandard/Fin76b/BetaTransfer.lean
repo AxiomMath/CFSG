@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma65R1
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Sylow3
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -69,7 +70,7 @@ theorem mem_commutator_of_a6 {C : Type*} [Group C] [Finite C]
     rw [hpx]
     exact (orderOf_map_dvd p _).trans (Subgroup.orderOf_dvd_natCard _ hn)
   have hcop : Nat.gcd (2 ^ k) (Nat.card (fusionOddCore C)) = 1 :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 (odd_natCard_fusionOddCore C))
+    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 (CGT.Timmesfeld75.odd_card_fusionOddCore C))
   have hone : orderOf (p x) = 1 := Nat.dvd_one.1 (hcop ▸ Nat.dvd_gcd hd1 hd2)
   exact (QuotientGroup.eq_one_iff x).1 (orderOf_eq_one_iff.1 hone)
 

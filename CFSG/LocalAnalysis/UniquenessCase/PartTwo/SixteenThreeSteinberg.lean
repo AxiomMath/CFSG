@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThirteenB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenTwelveB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenTwelveD
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154Blocks
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -42,7 +43,7 @@ theorem s168e3_Eight_not_le_conj (D : Data G) (h1217 : R1217 D) {V₀ V L : Subg
     s168e3_comm_of_adm D h1217 h hV hL hs3 ⟨hVg, hgM⟩
   apply hB
   have hWV : wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L ≤ V :=
-    sup_le (preTil_le V₀ V hV _) (s15_Infra_v1Sub_le h.hyp151.hyp125 hV)
+    sup_le (preTil_le V₀ V hV _) (s15_LP_v1Sub_le h.hyp151.hyp125 hV)
   have hBV : conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) g ≤ conjSubgroup V g :=
     E3.conjSubgroup_mono_left g hWV
   have hcomm' : ⁅conjSubgroup V g, V⁆ = ⊥ := by
@@ -66,7 +67,7 @@ theorem s168e3_Eight_core (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
   have hVg := s168e3_Eight_not_le_conj D h1217 h hV hL hs3 hgM hB
   set B := conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) g with hBdef
   have hWV : wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L ≤ V :=
-    sup_le (preTil_le V₀ V hV _) (s15_Infra_v1Sub_le h125 hV)
+    sup_le (preTil_le V₀ V hV _) (s15_LP_v1Sub_le h125 hV)
   have hBV : B ≤ conjSubgroup V g := E3.conjSubgroup_mono_left g hWV
   have hBM : B ≤ D.M := hBV.trans hgM
   have hB2 : IsPGroup 2 B := (E3.isElemAbelian_conjSubgroup hV g).isPGroup.to_le hBV
@@ -151,7 +152,7 @@ theorem s168e3_exists_cond1512_at_three {D : Data G} {V₀ V L : Subgroup G}
     s168e3_hyp154_of_two_lt_s c hcomp hL hirr h8 (by omega)
   have hV : IsElemAbelian 2 V := h.hyp151.isElemAbelian
   have hN := s168e3_normalizer_wClos_le_M D c.std.h127 c.std.h61 c.std.hx.sig_nonempty
-    (fun p hp => by rw [UC6.groupPRank_eq_pRank]; exact c.std.hSg.three_le p hp) c.std.h1217 h hV c.ne hs3
+    (fun p hp => by rw [UniqueFourCatalog.groupPRank_eq_pRank]; exact c.std.hSg.three_le p hp) c.std.h1217 h hV c.ne hs3
   have hC := s168e3_centralizer_cClos_le_M D h hV c.ne hs3 D.k
   obtain ⟨H, A, K, hS, hA, hK, hne⟩ :=
     s15_Thirteen_exists_A_K D c.std.h126 h.hyp151.hyp125 hN hC

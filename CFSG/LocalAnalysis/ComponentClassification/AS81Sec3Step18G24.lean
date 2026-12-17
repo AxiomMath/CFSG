@@ -13,7 +13,6 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThSlp
 public import CFSG.LargeExtraspecial.AS35DStmt
 public import CFSG.LargeExtraspecial.GLRElimInv
 public import CFSG.LargeExtraspecial.GLRTransfer
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S10Five
 public import CFSG.LargeExtraspecial.S10FourA
 public import CFSG.LargeExtraspecial.S10SixA
@@ -55,14 +54,11 @@ public import CFSG.Sporadic.Schreier.RuLocal
 public import CFSG.Sporadic.SchreierLemmas.FrattiniProfile
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
-public import CFSG.Sporadic.Th.CertificateBase
 public import CFSG.Sporadic.Th.CertificateBase1
-public import CFSG.Sporadic.Th.KernelContractBase
 public import CFSG.Sporadic.ThSchreier.FullAutCoreBase
-public import CFSG.Sporadic.ThSchreier.KernelAutBase
 public import CFSG.Sporadic.ThSchreier.KernelAutBase1
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -129,7 +125,7 @@ theorem quotCenter_equiv_map_of_center_eq_bot (hA : standardComponentIsStandard 
       exact hρc
   refine ⟨⟨(QuotientGroup.quotientMulEquivOfEq hker.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective ρ hρ)⟩, ?_⟩
-  refine (RankTwoSporadic.odd_card_standardComponentOddCore (G := H)).of_dvd_nat ?_
+  refine (GMS78.odd_card_standardComponentOddCore' (H := H)).of_dvd_nat ?_
   rw [← card_map_of_injective X.subtype_injective]
   refine card_dvd_of_le ?_
   rintro _ ⟨c, hc, rfl⟩

@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.Sec13.Item13NotSLTwo
 import CFSG.RankThree.PartTwo.Sec13.Item137NormLe
 import CFSG.RankThree.PartTwo.Sec13.Item136Lift
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -25,7 +28,7 @@ theorem types_of_not_mem (h131a : Item131a) (hspor : SporadicModels131)
     Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ ∧
     ∃ D : Subgroup G, D ≤ L ∧ CFSG.Assembly.IsElemAbelian 3 D ∧ Nat.card D = 9 := by
   obtain ⟨⟨hM22p, hM22z⟩, ⟨hM12p, hM12z⟩, ⟨hJ2p, hJ2z⟩⟩ := hspor
-  have hAL : CFSG.Assembly.IsElemAbelian 3 (A ⊓ L) := isElemAbelian_inf_right h.isElemAbelian L
+  have hAL : CFSG.Assembly.IsElemAbelian 3 (A ⊓ L) := Sec18.Item185Proof.irr_isElemAbelian_inf h.isElemAbelian L
   rcases h131a G A c L h with ⟨hL3, -⟩ | ⟨hPGL, -, -⟩ | ⟨⟨φ⟩, -⟩ | ⟨⟨φ⟩, -⟩ | ⟨⟨φ⟩, -⟩ |
       ⟨⟨φ⟩, -⟩ | hSL | ⟨hHeis, -⟩
   ·
@@ -33,18 +36,18 @@ theorem types_of_not_mem (h131a : Item131a) (hspor : SporadicModels131)
     rcases hcase with ⟨hq, ⟨φ⟩⟩ | ⟨hq, ⟨φ⟩⟩
     · obtain ⟨hS, hZ⟩ := isPerfect_center_projSL p e he hq
       obtain ⟨-, h9, -, ⟨ψ⟩⟩ := facts_of_prod h hS hZ φ
-      exact ⟨Or.inl ⟨p, e, hp, he, Or.inl ⟨hq, ⟨ψ⟩⟩⟩, center_eq_bot_of_mulEquiv ψ hZ,
+      exact ⟨Or.inl ⟨p, e, hp, he, Or.inl ⟨hq, ⟨ψ⟩⟩⟩, GorensteinWalter.center_eq_bot_of_mulEquiv ψ hZ,
         A ⊓ L, inf_le_right, hAL, h9⟩
     · by_cases hq2 : 2 < p ^ e
       · obtain ⟨hS, hZ⟩ := isPerfect_center_projSU p e he hq hq2
         obtain ⟨-, h9, -, ⟨ψ⟩⟩ := facts_of_prod h hS hZ φ
-        exact ⟨Or.inl ⟨p, e, hp, he, Or.inr ⟨hq, ⟨ψ⟩⟩⟩, center_eq_bot_of_mulEquiv ψ hZ,
+        exact ⟨Or.inl ⟨p, e, hp, he, Or.inr ⟨hq, ⟨ψ⟩⟩⟩, GorensteinWalter.center_eq_bot_of_mulEquiv ψ hZ,
           A ⊓ L, inf_le_right, hAL, h9⟩
       · exfalso
         have h2 : p ^ e = 2 := by
           have : 2 ≤ p ^ e := le_trans hp.out.two_le (Nat.le_self_pow (by omega) _)
           omega
-        obtain ⟨rfl, rfl⟩ := eq_two_one_of_pow_eq_two hp.out h2
+        obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hp.out h2
         exact false_of_isSolvable h isSolvable_projSU_two φ
   ·
     obtain ⟨hL3, hZ, D, hDL, hDe, hD9⟩ := facts_of_isZ3PGLThreePi h hPGL
@@ -52,18 +55,18 @@ theorem types_of_not_mem (h131a : Item131a) (hspor : SporadicModels131)
   ·
     obtain ⟨hS, hZ⟩ := isPerfect_center_alt7
     obtain ⟨-, h9, -, ⟨ψ⟩⟩ := facts_of_prod h hS hZ φ
-    exact ⟨Or.inr (Or.inl ⟨ψ⟩), center_eq_bot_of_mulEquiv ψ hZ, A ⊓ L, inf_le_right, hAL, h9⟩
+    exact ⟨Or.inr (Or.inl ⟨ψ⟩), GorensteinWalter.center_eq_bot_of_mulEquiv ψ hZ, A ⊓ L, inf_le_right, hAL, h9⟩
   ·
     obtain ⟨-, h9, -, ⟨ψ⟩⟩ := facts_of_prod h hM22p hM22z φ
-    exact ⟨Or.inr (Or.inr (Or.inl ⟨ψ⟩)), center_eq_bot_of_mulEquiv ψ hM22z, A ⊓ L, inf_le_right,
+    exact ⟨Or.inr (Or.inr (Or.inl ⟨ψ⟩)), GorensteinWalter.center_eq_bot_of_mulEquiv ψ hM22z, A ⊓ L, inf_le_right,
       hAL, h9⟩
   ·
     obtain ⟨-, h9, -, ⟨ψ⟩⟩ := facts_of_prod h hM12p hM12z φ
-    exact ⟨Or.inr (Or.inr (Or.inr (Or.inl ⟨ψ⟩))), center_eq_bot_of_mulEquiv ψ hM12z,
+    exact ⟨Or.inr (Or.inr (Or.inr (Or.inl ⟨ψ⟩))), GorensteinWalter.center_eq_bot_of_mulEquiv ψ hM12z,
       A ⊓ L, inf_le_right, hAL, h9⟩
   ·
     obtain ⟨-, h9, -, ⟨ψ⟩⟩ := facts_of_prod h hJ2p hJ2z φ
-    exact ⟨Or.inr (Or.inr (Or.inr (Or.inr ⟨ψ⟩))), center_eq_bot_of_mulEquiv ψ hJ2z,
+    exact ⟨Or.inr (Or.inr (Or.inr (Or.inr ⟨ψ⟩))), GorensteinWalter.center_eq_bot_of_mulEquiv ψ hJ2z,
       A ⊓ L, inf_le_right, hAL, h9⟩
   · exact absurd (mem_of_isSLThreePiTwo slTwoCenter h hSL) hcL
   · exact absurd (mem_of_isHeisCentral h hHeis) hcL
@@ -111,7 +114,7 @@ theorem types_of_mem (h131a : Item131a) (hspor : SporadicModels131) (h : Sec13Da
       · have h2 : p ^ e = 2 := by
           have : 2 ≤ p ^ e := le_trans hp.out.two_le (Nat.le_self_pow (by omega) _)
           omega
-        obtain ⟨rfl, rfl⟩ := eq_two_one_of_pow_eq_two hp.out h2
+        obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hp.out h2
         exact false_of_isSolvable h isSolvable_projSU_two φ
   · exfalso
     obtain ⟨π, p, f, K, _, hK, hq, ⟨φ⟩⟩ := hPGL

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GL83PartI.I_27_9.Perm
+import CFSG.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -105,23 +106,12 @@ theorem exists_ne_one_fixing {D : Type*} [Group D] [Finite D] (f : D →* Perm �
   rw [map_mul, map_inv, Perm.mul_apply, hfx]
   simp
 
-omit [Fintype Ω] in
-theorem swap_apply_mem_iff {S : Set Ω} {a b : Ω} (ha : a ∈ S) (hb : b ∈ S) (ω : Ω) :
-    swap a b ω ∈ S ↔ ω ∈ S := by
-  rw [swap_apply_def]
-  split_ifs with h1 h2
-  · subst h1
-    exact ⟨fun _ => ha, fun _ => hb⟩
-  · subst h2
-    exact ⟨fun _ => hb, fun _ => ha⟩
-  · exact Iff.rfl
-
 theorem preserves_of_mem_zpowers_swap {S : Set Ω} {a b : Ω} (hab : a ≠ b) (ha : a ∈ S)
     (hb : b ∈ S) {σ : Perm Ω} (hσ : σ ∈ Subgroup.zpowers (swap a b)) (ω : Ω) :
     σ ω ∈ S ↔ ω ∈ S := by
   rcases zpowers_swap hab hσ with rfl | rfl
   · exact Iff.rfl
-  · exact swap_apply_mem_iff ha hb ω
+  · exact CFSG.swap_apply_mem_iff ha hb ω
 
 omit [Fintype Ω] in
 theorem swap_conj_cyc3_ne {a b x y : Ω} (hab : a ≠ b) (hxa : x ≠ a) (hxb : x ≠ b) (hya : y ≠ a)

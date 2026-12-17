@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatEvenTwo
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxPumpSporBasic
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35SporData
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafBasic
 
 public section
 
@@ -53,7 +55,7 @@ theorem false_of_noFive_comps {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
   · obtain ⟨ht2, -, -, -⟩ := h.inner hna ht
     have hfix : fixedSubgroup σ = centralizer ({t} : Set S) := by
       rw [ht]
-      exact fixedSubgroup_conj_eq t
+      exact AschbacherComponentInvolution.fixed_conjugation_eq_centralizer t
     let φ := MulEquiv.subgroupCongr hfix
     exact (hin t ht2 _ (LocalCores.isComponent_map_mulEquiv φ hcomp)).false
       ((L.equivMapOfInjective φ.toMonoidHom φ.injective).symm.trans (eL.trans eP))
@@ -76,12 +78,12 @@ theorem fiveSpor_of_comps {s : TauCeti.SporadicName}
   intro S _ _ _ hna ⟨e⟩ σ P h hex ⟨eP⟩
   exact false_of_noFive_comps hna
     (fun σ hσ => oddCore_fixedSubgroup_eq_bot_of_mulAut hna
-      (mulAut_oddCore_eq_bot_of_sporadicOddCoreFree hfree hna e) hσ)
+      (HarrisLit.N36.mulAut_oddCore_eq_bot hfree hna e) hσ)
     (hin S inferInstance hna ⟨e⟩) (hout S inferInstance hna ⟨e⟩) h hex eP
 
 theorem smallCentralQuotient_of_equiv_alt_five {Y : Type} [Group Y]
     (e : Y ≃* alternatingGroup (Fin 5)) : RestrictedStd.SmallCentralQuotient Y := by
-  have hZ : center Y = ⊥ := Even.center_eq_bot_of_equiv_alt_five e
+  have hZ : center Y = ⊥ := center_eq_bot_five e
   let f : Y ⧸ center Y ≃* alternatingGroup (Fin 5) :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e
   refine Or.inl ⟨5, 1, Nat.prime_five, by norm_num, le_rfl, by norm_num, ?_⟩
@@ -107,7 +109,7 @@ theorem false_of_not_dvd_fixed_card {S : Type} [Group S] [Finite S] {σ : MulAut
   apply hc
   have h1 : Nat.card (↥P ⧸ Open.fusionZStar ↥P) = 60 := by
     rw [Nat.card_congr eP.toEquiv]
-    exact Even.card_alt_five (MulEquiv.refl _)
+    exact Semidihedral.Principal.FiveKernel.card_eq_sixty (MulEquiv.refl _)
   rw [← h1]
   exact (Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_dvd_of_le h.2.1)
 

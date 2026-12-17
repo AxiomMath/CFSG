@@ -3,6 +3,13 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma41Inner
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm32Tools
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm33
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -91,48 +98,6 @@ theorem isSolvable_of_le_sup {K P R : Subgroup G} (hPR : P ≤ normalizer (R : S
     mem_subgroupOf] at h1
   exact ⟨⟨x, mem_inf.mpr ⟨x.2, h1⟩⟩, rfl⟩
 
-omit [Finite G] in
-theorem le_normalizer_of_commutator_le {A R : Subgroup G} (h : ⁅A, R⁆ ≤ R) :
-    A ≤ normalizer (R : Set G) := by
-  have key : ∀ a ∈ A, ∀ r ∈ R, a * r * a⁻¹ ∈ R := fun a ha r hr => by
-    have h1 := h (commutator_mem_commutator ha hr)
-    rw [commutatorElement_def] at h1
-    have h2 := mul_mem h1 hr
-    rwa [inv_mul_cancel_right] at h2
-  intro a ha
-  rw [mem_normalizer_iff]
-  intro r
-  refine ⟨key a ha r, fun hr => ?_⟩
-  have h1 := key a⁻¹ (inv_mem ha) _ hr
-  rwa [show a⁻¹ * (a * r * a⁻¹) * a⁻¹⁻¹ = r by group] at h1
-
-omit [Finite G] in
-theorem commutator_sup_le {J A B O : Subgroup G} (hA : ⁅J, A⁆ ≤ O) (hB : ⁅J, B⁆ ≤ O)
-    (hAO : A ≤ normalizer (O : Set G)) (hBO : B ≤ normalizer (O : Set G)) :
-    ⁅J, A ⊔ B⁆ ≤ O := by
-  let S : Subgroup G :=
-    { carrier := {g | g ∈ normalizer (O : Set G) ∧ ∀ x ∈ J, ⁅x, g⁆ ∈ O}
-      one_mem' := ⟨one_mem _, fun x _ => by rw [commutatorElement_one_right]; exact one_mem O⟩
-      mul_mem' := by
-        rintro g h ⟨hg, hgJ⟩ ⟨hh, hhJ⟩
-        refine ⟨mul_mem hg hh, fun x hx => ?_⟩
-        have e1 : ⁅x, g * h⁆ = ⁅x, g⁆ * (g * ⁅x, h⁆ * g⁻¹) := by
-          simp only [commutatorElement_def]; group
-        rw [e1]
-        exact mul_mem (hgJ x hx) ((mem_normalizer_iff.mp hg _).mp (hhJ x hx))
-      inv_mem' := by
-        rintro g ⟨hg, hgJ⟩
-        refine ⟨inv_mem hg, fun x hx => ?_⟩
-        have e1 : ⁅x, g⁻¹⁆ = g⁻¹ * ⁅x, g⁆⁻¹ * g⁻¹⁻¹ := by
-          simp only [commutatorElement_def]; group
-        rw [e1]
-        exact (mem_normalizer_iff.mp (inv_mem hg) _).mp (inv_mem (hgJ x hx)) }
-  have hAS : A ≤ S := fun g hg => ⟨hAO hg, fun x hx => hA (commutator_mem_commutator hx hg)⟩
-  have hBS : B ≤ S := fun g hg => ⟨hBO hg, fun x hx => hB (commutator_mem_commutator hx hg)⟩
-  rw [commutator_le]
-  intro x hx g hg
-  exact ((sup_le hAS hBS) hg).2 x hx
-
 theorem exists_mul_mem_centralizer_of_involution {O : Subgroup G} (hO : Odd (Nat.card O))
     {b : G} (hb : b * b = 1) (hbO : b ∈ normalizer (O : Set G)) {x : G}
     (hx : (b * x * b)⁻¹ * x⁻¹ * (b * x * b) * x ∈ O) :
@@ -146,7 +111,7 @@ theorem exists_mul_mem_centralizer_of_involution {O : Subgroup G} (hO : Odd (Nat
   have hOd : ¬ 2 ∣ Nat.card O := fun h => (Nat.not_even_iff_odd.mpr hO) (even_iff_two_dvd.mpr h)
   obtain ⟨n, hn, hyn⟩ := exists_mul_mem_centralizer hP hOd (zpowers_le.mpr hbO)
     (y := x * (b * x * b)) fun u hu => by
-      rcases UnbalancedGS.OrbitFixedComponent.eq_one_or_eq_of_mem_zpowers hb hu with h1 | h1
+      rcases mem_zpowers_involution hb hu with h1 | h1
       · rw [h1, one_mul, inv_one, mul_one, inv_mul_cancel]
         exact one_mem O
       · rw [h1, hbinv]
@@ -177,21 +142,6 @@ theorem oddBarConj_eq_one_of_mem_coreActionKernel' {L : Subgroup G}
   group
 
 omit [Finite G] in
-theorem conj_injective_of_center_eq_bot {S : Type*} [Group S] (hZ : center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro s hs
-  have hsZ : s ∈ center S := by
-    rw [mem_center_iff]
-    intro g
-    have h1 := DFunLike.congr_fun (MonoidHom.mem_ker.mp hs) g
-    rw [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc g * s = s * g * s⁻¹ * s := by rw [h1]
-      _ = s * g := by group
-  rw [hZ] at hsZ
-  exact hsZ
-
-omit [Finite G] in
 theorem isSolvable_comap_conj {J Q : Subgroup G} (hZ : center (J ⧸ pPrimeCore 2 J) = ⊥)
     (hQ : Group.IsSolvable Q) :
     Group.IsSolvable ↥((((Q.subgroupOf (normalizer (J : Set G))).map
@@ -199,7 +149,7 @@ theorem isSolvable_comap_conj {J Q : Subgroup G} (hZ : center (J ⧸ pPrimeCore 
   set S := J ⧸ pPrimeCore 2 J
   set N := normalizer (J : Set G)
   set Q' := (Q.subgroupOf N).map (GSThmB.oddBarConj J)
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have : Group.IsSolvable Q := hQ
   let f : ↥(Q.subgroupOf N) →* ↥Q :=
     { toFun := fun x => ⟨((x : N) : G), x.2⟩
@@ -261,7 +211,7 @@ theorem isSolvable_eqLocus_of_conjugate_ne {v w b : G} {J K : Subgroup G}
         exact mul_mem (mul_mem (mul_mem hxC hwC) (inv_mem hxC)) (inv_mem hwC)
     have hwx : w * (x : G)⁻¹ * w⁻¹ ∈ coreActionKernel J := by
       apply hJwC
-      have h1 := conj_mem_conjugate (inv_mem x.2) w
+      have h1 := LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc (inv_mem x.2) w
       rw [hwinv] at h1 ⊢
       exact h1
     have hxN : (x : G) ∈ N := le_normalizer x.2
@@ -272,7 +222,7 @@ theorem isSolvable_eqLocus_of_conjugate_ne {v w b : G} {J K : Subgroup G}
     have hρq : ρ ⟨q, hqN⟩ = MulAut.conj ((x : J) : J ⧸ pPrimeCore 2 J) := by
       have e1 : (⟨q, hqN⟩ : N) = ⟨(x : G), hxN⟩ * ⟨w * (x : G)⁻¹ * w⁻¹, hwxN⟩ :=
         Subtype.ext hqx
-      rw [e1, map_mul, oddBarConj_eq_conj' x hxN,
+      rw [e1, map_mul, CatFactsSmall.oddBarConj_of_mem x hxN,
         oddBarConj_eq_one_of_mem_coreActionKernel' (g := ⟨_, hwxN⟩) hwx, mul_one]
     show MulAut.conj ((y0 : J) : J ⧸ pPrimeCore 2 J) ∈ (Q.subgroupOf N).map ρ
     rw [← hxy, ← hρq]
@@ -287,7 +237,7 @@ theorem oddCoreOfCentralizer_le_coreActionKernel (hLB : FooteLBalanceInput) {v :
     oddCoreOfCentralizer_inf_le_normalizer hLB hv rfl hJC hJ
       (mem_inf.mpr ⟨hx, oddCoreOfCentralizer_le_centralizer v hx⟩)
   refine le_coreActionKernel_of_commutator_le hON hJC ?_
-  exact commutator_le_self_of_le_normalizer fun x hx => mem_normalizer_oddCoreOfCentralizer (hJC hx)
+  exact comm_le_of_le_normalizer fun x hx => mem_normalizer_oddCoreOfCentralizer (hJC hx)
 
 theorem exists_lift_commutator {v w b : G} {J K : Subgroup G}
     (hJC : J ≤ centralizer ({v} : Set G))
@@ -303,7 +253,7 @@ theorem exists_lift_commutator {v w b : G} {J K : Subgroup G}
   have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right hbb
   have hbO : b ∈ normalizer (O : Set G) := mem_normalizer_oddCoreOfCentralizer hbC
   have hyb : b * x * b ∈ conjugate J b := by
-    have h1 := conj_mem_conjugate hx b
+    have h1 := LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc hx b
     rwa [hbinv] at h1
   have hcomm : ⁅J, conjugate J b⁆ ≤ O :=
     commutator_le_oddCoreIn_of_ne ⟨hJC, hJ⟩
@@ -352,11 +302,11 @@ theorem lift_factors_mem_coreActionKernel (hLB : FooteLBalanceInput) {v w b : G}
   have hJwC : conjugate J w ≤ coreActionKernel J :=
     GSThmB.B5a.le_coreActionKernel_of_ne hJC (conjugate_le_of_mem hJC hwC) hJ
       (isPComponent_conjugate_subgroupOf hwC hJ) hwJ.symm
-  have h1 : b⁻¹ * x * b ∈ conjugate J b := conj_mem_conjugate hx b
+  have h1 : b⁻¹ * x * b ∈ conjugate J b := LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc hx b
   have h2 : w * n⁻¹ * w⁻¹ ∈ oddCoreOfCentralizer v :=
     (mem_normalizer_iff.mp (mem_normalizer_oddCoreOfCentralizer hwC) _).mp (inv_mem hn)
   have h3 : w * x⁻¹ * w⁻¹ ∈ conjugate J w := by
-    have h := conj_mem_conjugate (inv_mem hx) w
+    have h := LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc (inv_mem hx) w
     rw [hwinv] at h ⊢
     exact h
   exact ⟨mul_mem (mul_mem (hJbC h1) (hOJ hn)) (hOJ h2), hJwC h3⟩
@@ -374,7 +324,7 @@ theorem false_of_conjugate_ne_conjugate (hLB : FooteLBalanceInput) {v w b : G}
   set C := centralizer ({v} : Set G) with hC
   set N := normalizer (J : Set G) with hN
   set ρ := GSThmB.oddBarConj J with hρ
-  have hZ : center (J ⧸ pPrimeCore 2 J) = ⊥ := center_eq_bot_of_isSimpleGroup hna
+  have hZ : center (J ⧸ pPrimeCore 2 J) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   set T := (((K ⊓ C).subgroupOf N).map ρ).comap
     (MulAut.conj : J ⧸ pPrimeCore 2 J →* MulAut _) with hT
   have hTs : Group.IsSolvable T := isSolvable_comap_conj hZ hKs
@@ -384,7 +334,7 @@ theorem false_of_conjugate_ne_conjugate (hLB : FooteLBalanceInput) {v w b : G}
     intro h
     apply hbw
     have h1 : conjugate (conjugate J (b * w⁻¹)) w = conjugate J w := by rw [h]
-    rwa [conjugate_conjugate, mul_assoc, inv_mul_cancel, mul_one] at h1
+    rwa [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_assoc, inv_mul_cancel, mul_one] at h1
   have hJbwC : conjugate J (b * w⁻¹) ≤ coreActionKernel J :=
     GSThmB.B5a.le_coreActionKernel_of_ne hJC (conjugate_le_of_mem hJC hbwC) hJ
       (isPComponent_conjugate_subgroupOf hbwC hJ) hJbw.symm
@@ -396,7 +346,7 @@ theorem false_of_conjugate_ne_conjugate (hLB : FooteLBalanceInput) {v w b : G}
     obtain ⟨hc₁, hc₂⟩ := lift_factors_mem_coreActionKernel hLB hv hJC hJ hwC hww hwJ hbC hbb hbJ
       hx hn
     have hd : (b * w⁻¹)⁻¹ * x⁻¹ * (b * w⁻¹) ∈ coreActionKernel J :=
-      hJbwC (conj_mem_conjugate (inv_mem hx) (b * w⁻¹))
+      hJbwC (LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc (inv_mem hx) (b * w⁻¹))
     set c := (b⁻¹ * x * b) * n * (w * n⁻¹ * w⁻¹) * ((b * w⁻¹)⁻¹ * x⁻¹ * (b * w⁻¹)) *
       (w * x⁻¹ * w⁻¹) with hc
     have hcK : c ∈ coreActionKernel J := mul_mem (mul_mem hc₁ hd) hc₂
@@ -407,7 +357,7 @@ theorem false_of_conjugate_ne_conjugate (hLB : FooteLBalanceInput) {v w b : G}
     have hqN : x * c ∈ N := mul_mem hxN hcK.1
     have hρq : ρ ⟨x * c, hqN⟩ = MulAut.conj ((⟨x, hx⟩ : J) : J ⧸ pPrimeCore 2 J) := by
       have e1 : (⟨x * c, hqN⟩ : N) = ⟨x, hxN⟩ * ⟨c, hcK.1⟩ := rfl
-      rw [e1, map_mul, oddBarConj_eq_conj' ⟨x, hx⟩ hxN,
+      rw [e1, map_mul, CatFactsSmall.oddBarConj_of_mem ⟨x, hx⟩ hxN,
         oddBarConj_eq_one_of_mem_coreActionKernel' (g := ⟨c, hcK.1⟩) hcK, mul_one]
     show MulAut.conj ((⟨x, hx⟩ : J) : J ⧸ pPrimeCore 2 J) ∈ ((K ⊓ C).subgroupOf N).map ρ
     rw [← hρq]
@@ -435,14 +385,14 @@ theorem false_of_conjugate_eq_conjugate (hLB : FooteLBalanceInput) {v w b : G}
   set N := normalizer (J : Set G) with hN
   set ρ := GSThmB.oddBarConj J with hρ
   set S := J ⧸ pPrimeCore 2 J with hS
-  have hZ : center S = ⊥ := center_eq_bot_of_isSimpleGroup hna
+  have hZ : center S = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   set T := (((K ⊓ C).subgroupOf N).map ρ).comap (MulAut.conj : S →* MulAut S) with hT
   have hTs : Group.IsSolvable T := isSolvable_comap_conj hZ hKs
   have hwinv : w⁻¹ = w := inv_eq_of_mul_eq_one_right hww
   set g := (b * w⁻¹)⁻¹ with hg
   have hJg : conjugate J (b * w⁻¹) = J := by
-    rw [← conjugate_conjugate, hbw, conjugate_conjugate, mul_inv_cancel, conjugate_one]
-  have hbwN : b * w⁻¹ ∈ N := mem_normalizer_of_conjugate_eq hJg
+    rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hbw, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, LiteratureLocal.conjugate_one']
+  have hbwN : b * w⁻¹ ∈ N := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' hJg
   have hgN : g ∈ N := inv_mem hbwN
   set τ := ρ ⟨g, hgN⟩ with hτ
   have hmem : ∀ s : S, s * (τ s)⁻¹ ∈ T := by
@@ -462,7 +412,7 @@ theorem false_of_conjugate_eq_conjugate (hLB : FooteLBalanceInput) {v w b : G}
       group
     have hqN : x * c₁ * d * c₂ ∈ N := mul_mem (mul_mem (mul_mem hxN hc₁.1) hdN) hc₂.1
     have hdρ : ρ ⟨d, hdN⟩ = MulAut.conj ((τ ((⟨x, hx⟩ : J) : S))⁻¹) := by
-      rw [oddBarConj_eq_conj' ⟨d, hdJ⟩ hdN, hτ, ← map_inv,
+      rw [CatFactsSmall.oddBarConj_of_mem ⟨d, hdJ⟩ hdN, hτ, ← map_inv,
         show ((⟨x, hx⟩ : J) : S)⁻¹ = ((⟨x, hx⟩⁻¹ : J) : S) from rfl, hρ,
         GSThmB.oddBarConj_apply_mk]
       rfl
@@ -470,7 +420,7 @@ theorem false_of_conjugate_eq_conjugate (hLB : FooteLBalanceInput) {v w b : G}
         MulAut.conj (((⟨x, hx⟩ : J) : S) * (τ ((⟨x, hx⟩ : J) : S))⁻¹) := by
       have e1 : (⟨x * c₁ * d * c₂, hqN⟩ : N) =
           ⟨x, hxN⟩ * ⟨c₁, hc₁.1⟩ * ⟨d, hdN⟩ * ⟨c₂, hc₂.1⟩ := rfl
-      rw [e1, map_mul, map_mul, map_mul, oddBarConj_eq_conj' ⟨x, hx⟩ hxN,
+      rw [e1, map_mul, map_mul, map_mul, CatFactsSmall.oddBarConj_of_mem ⟨x, hx⟩ hxN,
         oddBarConj_eq_one_of_mem_coreActionKernel' (g := ⟨c₁, hc₁.1⟩) hc₁,
         oddBarConj_eq_one_of_mem_coreActionKernel' (g := ⟨c₂, hc₂.1⟩) hc₂, hdρ, mul_one,
         mul_one, map_mul]
@@ -532,9 +482,9 @@ theorem false_of_conjugate_ne (hLB : FooteLBalanceInput) (hRk : FooteL2RankThree
   set S := J ⧸ pPrimeCore 2 J with hSdef
   set N := normalizer (J : Set G) with hN
   set ρ := GSThmB.oddBarConj J with hρ
-  have : IsSimpleGroup S := isSimpleGroup_of_lieModel_psl_two hL
-  have hna : ∃ g h : S, g * h ≠ h * g := exists_mul_ne_mul_of_isQuasisimple hJq
-  have hZ : center S = ⊥ := center_eq_bot_of_isSimpleGroup hna
+  have : IsSimpleGroup S := Blueprint.LieModel.isSimpleGroup_psl_two hL
+  have hna : ∃ g h : S, g * h ≠ h * g := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hJq
+  have hZ : center S = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hSns : ¬ Group.IsSolvable S := fun h => by
     obtain ⟨g, h', hgh⟩ := hna
     exact hgh ((IsSimpleGroup.comm_iff_isSolvable.mpr h) g h')
@@ -544,13 +494,13 @@ theorem false_of_conjugate_ne (hLB : FooteLBalanceInput) (hRk : FooteL2RankThree
   have hEN : E ≤ N := by
     intro b hb
     by_contra hbN
-    have hbJ : conjugate J b ≠ J := fun h => hbN (mem_normalizer_of_conjugate_eq h)
-    have hb1 : b ≠ 1 := fun h => hbJ (by rw [h, conjugate_one])
+    have hbJ : conjugate J b ≠ J := fun h => hbN (CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' h)
+    have hb1 : b ≠ 1 := fun h => hbJ (by rw [h, LiteratureLocal.conjugate_one'])
     by_cases hbw : conjugate J b = conjugate J w
     · by_cases hbwK : b * w ∈ coreActionKernel J
       · have hab : a * b ∈ E := mul_mem ha hb
-        have hJab : conjugate J (a * b) = conjugate J b := by rw [← conjugate_conjugate, hJa]
-        have hab1 : a * b ≠ 1 := fun h => hbJ (by rw [← hJab, h, conjugate_one])
+        have hJab : conjugate J (a * b) = conjugate J b := by rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hJa]
+        have hab1 : a * b ≠ 1 := fun h => hbJ (by rw [← hJab, h, LiteratureLocal.conjugate_one'])
         have habb : a * b * (a * b) = 1 := hsq _ hab
         refine false_of_conjugate_eq_conjugate hLB hv hJC hJ hna hwC hww hwJ (hEv hab) habb
           (by rw [hJab]; exact hbJ) (by rw [hJab]; exact hbw) ?_ (hKN _ hab hab1)

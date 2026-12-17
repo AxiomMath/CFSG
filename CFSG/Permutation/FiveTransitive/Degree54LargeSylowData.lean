@@ -45,19 +45,19 @@ theorem factorization_eq_one
   rw [hi] at hm
   have hprime : p.Prime := by rcases hp with rfl | rfl | rfl <;> norm_num
   have hn := hfree s hs
-  rw [← hm,Nat.factorization_mul (by norm_num) Nat.card_pos.ne',Finsupp.add_apply,
+  rw [← hm,Nat.factorization_mul (by norm_num) Nat.card_pos.ne',add_apply,
     Nat.factorization_eq_zero_of_not_dvd hn,add_zero]
   rcases hp with rfl | rfl | rfl
   · rw [show 379501200 = 53 * 7160400 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num),Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num),add_apply,
       (show Nat.Prime 53 by norm_num).factorization,Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num),add_zero]
   · rw [show 379501200 = 17 * 22323600 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num),Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num),add_apply,
       (show Nat.Prime 17 by norm_num).factorization,Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num),add_zero]
   · rw [show 379501200 = 13 * 29192400 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num),Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num),add_apply,
       (show Nat.Prime 13 by norm_num).factorization,Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num),add_zero]
 
@@ -99,7 +99,7 @@ theorem element_cycle_type
     (by rw [hg]; rcases hp with rfl | rfl | rfl <;> norm_num)
   have hsum := u.val.sum_cycleType
   rw [hk,Multiset.sum_replicate,nsmul_eq_mul,Nat.cast_id,hg] at hsum
-  have hle : u.val.support.card ≤ 54 := hcard ▸ Finset.card_le_univ u.val.support
+  have hle : u.val.supportFinset.card ≤ 54 := hcard ▸ Finset.card_le_univ u.val.supportFinset
   have hfix := element_fixed_lt_five P hcard h5 hp hfree u hu
   rw [Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,u.val.sum_cycleType,hcard] at hfix
   have he : k + 1 = 54 / p := by rcases hp with rfl | rfl | rfl <;> omega

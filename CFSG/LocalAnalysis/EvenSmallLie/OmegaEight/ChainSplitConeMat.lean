@@ -46,15 +46,6 @@ theorem neg_two_smul (M : Matrix (Fin 6) (Fin 6) (ZMod 4)) :
     -((2 : ZMod 4) • M) = (2 : ZMod 4) • M := by
   rw [← neg_smul, show -(2 : ZMod 4) = 2 by decide]
 
-theorem lift4_zero' : lift4 (0 : Mat6) = 0 := by
-  ext i j
-  simp [lift4]
-
-theorem lift4_one' : lift4 (1 : Mat6) = 1 := by
-  ext i j
-  simp only [lift4, map_apply, Matrix.one_apply]
-  split_ifs <;> rfl
-
 theorem sq_expand (τ X N : Mat6) (hsq : lift4 τ * lift4 τ = 1 + (2 : ZMod 4) • lift4 N) :
     (lift4 τ + (2 : ZMod 4) • lift4 X) * (lift4 τ + (2 : ZMod 4) • lift4 X) =
       1 + (2 : ZMod 4) • lift4 (N + (τ * X + X * τ)) := by
@@ -95,7 +86,7 @@ theorem sq_eqn (τ X N : Mat6) (hsq : lift4 τ * lift4 τ = 1 + (2 : ZMod 4) •
   · have h' : (2 : ZMod 4) • lift4 (N + (τ * X + X * τ)) = (2 : ZMod 4) • lift4 1 := by
       have := congrArg (· - 1) h
       simp only [↓reduceIte, add_sub_cancel_left] at this
-      rw [this, lift4_one']
+      rw [this, lift4_one]
       ext i j
       simp only [Matrix.sub_apply, Matrix.neg_apply, Matrix.one_apply, Matrix.smul_apply,
         smul_eq_mul]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I19_6Red
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthD4Family
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -74,7 +75,7 @@ theorem i196_d4_localDeltaIn_eq_bot_of_field (G : Type) [Group G] {ℓ f : ℕ}
   have hconc := subfield_conclusion orthogonal_high_Witt_subfield_pointwise_centralizer Sset hE
   obtain ⟨⟨-, hsimp, hnonab⟩, hordy, hfixN, hJN, hJnorm, -, -, -, hfixJ, -⟩ := hconc
   have hd : 0 < 2 * 4 := by norm_num
-  have hinj := CFSG.RankThree.PartOne.K133C.conj_injective_of_center_bot
+  have hinj := conj_injective_of_center_bot
     (center_matrix_eq_bot hd Sset.hnd Sset.hT)
   have hg'eq : g' = fieldPair (coordinateQuadPlus 4 K) σ Sset.hQσ :=
     Subtype.ext (SemidirectProduct.ext hg'l (hg'r.trans hUr))
@@ -171,22 +172,6 @@ theorem i196_d4_outer_exists (G : Type) [Group G] {ℓ f : ℕ}
   rw [hout] at this
   exact Subgroup.mem_bot.1 this
 
-theorem i196_map_innerAut_congr {X X' : Type*} [Group X] [Group X'] (e : X ≃* X') :
-    (innerAut X).map (MulAut.congr e).toMonoidHom = innerAut X' := by
-  apply le_antisymm
-  · rintro _ ⟨_, ⟨y, rfl⟩, rfl⟩
-    refine ⟨e y, ?_⟩
-    ext z
-    simp [MulAut.congr_apply, MulAut.conj_apply]
-  · rintro _ ⟨y, rfl⟩
-    refine ⟨MulAut.conj (e.symm y), ⟨e.symm y, rfl⟩, ?_⟩
-    ext z
-    simp [MulAut.congr_apply, MulAut.conj_apply]
-
-theorem i196_isElemAbelian_map {M M' : Type*} [Group M] [Group M'] (ψ : M →* M') {p : ℕ}
-    {D : Subgroup M} (hD : IsElemAbelian p D) : IsElemAbelian p (D.map ψ) :=
-  CFSG.Open.IsElemAbelian.map hD _
-
 theorem i196_outerNine_of_mulEquiv {X X' : Type*} [Group X] [Group X'] (e : X ≃* X')
     (h : ∀ D' : Subgroup (MulAut X'), IsElemAbelian 3 D' → Nat.card D' = 3 ^ 2 →
       D' ⊓ innerAut X' = ⊥ → ∀ H' : Subgroup (MulAut X'), innerAut X' ≤ H' →
@@ -197,7 +182,7 @@ theorem i196_outerNine_of_mulEquiv {X X' : Type*} [Group X] [Group X'] (e : X �
   intro D hD hcard hout H hH
   set ψ := (MulAut.congr e).toMonoidHom with hψ
   have hinj : Function.Injective ψ := (MulAut.congr e).injective
-  have hinn : (innerAut X).map ψ = innerAut X' := i196_map_innerAut_congr e
+  have hinn : (innerAut X).map ψ = innerAut X' := map_innerAut_congr e
   have hout' : D.map ψ ⊓ innerAut X' = ⊥ := by
     rw [← hinn, ← Subgroup.map_inf D (innerAut X) ψ hinj, hout, Subgroup.map_bot]
   have hH' : innerAut X' ≤ H.map ψ := hinn ▸ Subgroup.map_mono hH
@@ -229,7 +214,7 @@ theorem defCharThreeD4Outer_proved : DefCharThreeD4Outer := by
   subst hq
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcardF : Nat.card F = q.p ^ q.exponent :=
     card_fixedField_validIndex_orth ⟨.D 4 q, hv⟩ 4 q (Or.inr (Or.inl rfl))
   let e₁ := Carrier.SpinD.typeDGroupEquivStatedProj_of_valid 4 q hv

@@ -10,6 +10,9 @@ import CFSG.LocalAnalysis.StandardType.ZS.ImpExtF4Refl
 import CFSG.LocalAnalysis.StandardType.ZS.ImpExtF4Pair
 import CFSG.LocalAnalysis.StandardType.ZS.ImpExtF4WeylMem
 import CFSG.LocalAnalysis.StandardType.GGQTwoReflLin
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.ToLin
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -19,21 +22,11 @@ namespace CFSG.StandardType.ZS.FFourCoord
 
 variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
 
-private lemma zmod3_eq_one_or_neg_one {x : ZMod 3} (hx : x ≠ 0) : x = 1 ∨ x = -1 := by
-  revert x
-  decide
-
 private lemma zmod3_sq_one : (1 : ZMod 3) * 1 = 1 := rfl
 
 private lemma zmod3_sq_neg : (-1 : ZMod 3) * (-1) = 1 := by decide
 
 private lemma zmod3_sum : (2 : ZMod 3) + -1 + -1 = 0 := by decide
-
-private lemma zmod_two_ne_zero_of_ne_two (hp : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h
-  have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-  exact hp (le_antisymm hle (Fact.out : p.Prime).two_le)
 
 private lemma sum_single_mul (a : Fin 4) (v : Fin 4 → ZMod p) :
     ∑ l, (Pi.single a (1 : ZMod p) : Fin 4 → ZMod p) l * v l = v a := by
@@ -173,7 +166,7 @@ private lemma halfU_bond (hp : p ≠ 2) {ε : Fin 4 → ZMod p}
     rw [Fin.sum_univ_four]; simp [hsq]; norm_num]
   rw [show ((2 : ZMod p)⁻¹ * 4 : ZMod p) = 2 by
     rw [show (4 : ZMod p) = 2 * 2 by norm_num, ← mul_assoc,
-      inv_mul_cancel₀ (zmod_two_ne_zero_of_ne_two hp), one_mul]]
+      inv_mul_cancel₀ (two_ne_zero_of_ne_two hp), one_mul]]
 
 private lemma halfU_sum {ε v : Fin 4 → ZMod p} (hεv : ∑ i, ε i * v i = 0) :
     ∑ l, halfU (p := p) ε l * v l = -2 * ε 3 * v 3 := by
@@ -196,7 +189,7 @@ private lemma halfU_root (hp : p ≠ 2) {ε v : Fin 4 → ZMod p}
   rw [halfU_sum hεv]
   rw [show ((2 : ZMod p)⁻¹ * (-2 * ε 3 * v 3) : ZMod p) = -ε 3 * v 3 by
     have h2 : (2 : ZMod p) * (2 : ZMod p)⁻¹ = 1 :=
-      mul_inv_cancel₀ (zmod_two_ne_zero_of_ne_two hp)
+      mul_inv_cancel₀ (two_ne_zero_of_ne_two hp)
     linear_combination (-(ε 3 * v 3)) * h2]
 
 private lemma half_conj_mem_weyl (hp : p ≠ 2) {f : Module.Basis (Fin 4) (ZMod p) U}
@@ -251,43 +244,37 @@ theorem short_zero_of_eq_three (hp : p = 3) (v : Fin 4 → ZMod p) :
     refine Or.inr ⟨![v 0, v 1, -v 2, -v 3], ?_, ?_⟩
     · intro i
       fin_cases i <;> simp
-      · exact zmod3_eq_one_or_neg_one (h 0)
-      · exact zmod3_eq_one_or_neg_one (h 1)
-      · rcases zmod3_eq_one_or_neg_one (h 2) with h2 | h2
+      · exact eq_one_or_of_ne_zero (h 0)
+      · exact eq_one_or_of_ne_zero (h 1)
+      · rcases eq_one_or_of_ne_zero (h 2) with h2 | h2
         · rw [h2]; exact Or.inr rfl
         · rw [h2]; exact Or.inl (neg_neg 1)
-      · rcases zmod3_eq_one_or_neg_one (h 3) with h3 | h3
+      · rcases eq_one_or_of_ne_zero (h 3) with h3 | h3
         · rw [h3]; exact Or.inr rfl
         · rw [h3]; exact Or.inl (neg_neg 1)
     · rw [Fin.sum_univ_four]
       simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
         Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
       have h0 : v 0 * v 0 = 1 := by
-        rcases zmod3_eq_one_or_neg_one (h 0) with h0 | h0
+        rcases eq_one_or_of_ne_zero (h 0) with h0 | h0
         · rw [h0]; exact zmod3_sq_one
         · rw [h0]; exact zmod3_sq_neg
       have h1 : v 1 * v 1 = 1 := by
-        rcases zmod3_eq_one_or_neg_one (h 1) with h1 | h1
+        rcases eq_one_or_of_ne_zero (h 1) with h1 | h1
         · rw [h1]; exact zmod3_sq_one
         · rw [h1]; exact zmod3_sq_neg
       have h2 : v 2 * v 2 = 1 := by
-        rcases zmod3_eq_one_or_neg_one (h 2) with h2 | h2
+        rcases eq_one_or_of_ne_zero (h 2) with h2 | h2
         · rw [h2]; exact zmod3_sq_one
         · rw [h2]; exact zmod3_sq_neg
       have h3 : v 3 * v 3 = 1 := by
-        rcases zmod3_eq_one_or_neg_one (h 3) with h3 | h3
+        rcases eq_one_or_of_ne_zero (h 3) with h3 | h3
         · rw [h3]; exact zmod3_sq_one
         · rw [h3]; exact zmod3_sq_neg
       have e2 : (-v 2) * v 2 = -(v 2 * v 2) := neg_mul _ _
       have e3 : (-v 3) * v 3 = -(v 3 * v 3) := neg_mul _ _
       rw [e2, e3, h0, h1, h2, h3]
       exact zmod3_sum
-
-private lemma zmod_two_ne_zero_of_five_le (hp5 : 5 ≤ p) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h
-  have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-  omega
 
 private lemma eq_zero_of_sum_eq_zero_of_eq_zero_or (hp5 : 5 ≤ p) {c : ZMod p} (hc : c ≠ 0)
     {y : Fin 4 → ZMod p} (hy : ∀ i, y i = 0 ∨ y i = c) (h : ∑ i, y i = 0) :
@@ -339,7 +326,7 @@ private lemma frame_eq_two {F : Fin 4 → ZMod p} (hp5 : 5 ≤ p)
     simp [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
     norm_num
   have h0 := eq_zero_of_sum_eq_zero_of_eq_zero_or (p := p) hp5 (c := 2)
-    (zmod_two_ne_zero_of_five_le hp5) hy hsum'
+    (two_ne_zero_of_five_le hp5) hy hsum'
   intro i
   have := h0 i
   rwa [sub_eq_zero] at this
@@ -555,7 +542,7 @@ private lemma row_sum_zero {v w : Fin 4 → ZMod p} (hp5 : 5 ≤ p)
     · rw [hi]; exact one_ne_zero
     · rw [hi]; exact neg_ne_zero.mpr one_ne_zero
   exact (mul_eq_zero.mp hzero).resolve_left
-    (mul_ne_zero (neg_ne_zero.mpr (zmod_two_ne_zero_of_five_le hp5)) hεne)
+    (mul_ne_zero (neg_ne_zero.mpr (two_ne_zero_of_five_le hp5)) hεne)
 
 private lemma s_ij_zero {v w : Fin 4 → ZMod p} (hp5 : 5 ≤ p)
     (hrow : ∀ (i : Fin 4) (ε : Fin 4 → ZMod p), (∀ l, ε l = 1 ∨ ε l = -1) →
@@ -593,7 +580,7 @@ private lemma s_ij_zero {v w : Fin 4 → ZMod p} (hp5 : 5 ≤ p)
     rw [← hdiff, h1, h2]
     ring
   have hres := (mul_eq_zero.mp hz).resolve_left
-    (mul_ne_zero (zmod_two_ne_zero_of_five_le hp5) one_ne_zero)
+    (mul_ne_zero (two_ne_zero_of_five_le hp5) one_ne_zero)
   simpa only [add_comm] using hres
 
 private lemma coord_one {v w : Fin 4 → ZMod p} (hp5 : 5 ≤ p)
@@ -657,7 +644,7 @@ theorem false_of_short_bonds (hp5 : 5 ≤ p) {v w : Fin 4 → ZMod p}
   have htwo : (2 : ZMod p) = 0 := by
     have := mul_eq_zero.mp h2v0
     exact this.resolve_right (mul_ne_zero hv0_ne hv0_ne)
-  exact absurd htwo (zmod_two_ne_zero_of_five_le hp5)
+  exact absurd htwo (two_ne_zero_of_five_le hp5)
 
 private lemma coord_bonds_of_not_weyl (hp : p ≠ 2) {f : Module.Basis (Fin 4) (ZMod p) U}
     {G : Subgroup (U ≃ₗ[ZMod p] U)} (hd : DMax p G 4) (hF : basisClosure f weylF4Mats ≤ G)
@@ -691,7 +678,7 @@ private lemma coord_bonds_of_not_weyl (hp : p ≠ 2) {f : Module.Basis (Fin 4) (
           rw [Finset.mul_sum]
       _ = 2 * v i := by rw [sum_single_mul]
   rw [hw1, hv2] at heta
-  have ht : 2 * v i ≠ 0 := mul_ne_zero (zmod_two_ne_zero_of_ne_two hp) (hv i)
+  have ht : 2 * v i ≠ 0 := mul_ne_zero (two_ne_zero_of_ne_two hp) (hv i)
   rcases mul_eq_one_or_two_of_etaOK_four heta ht with h | h
   · left; linear_combination h
   · right; linear_combination h
@@ -709,7 +696,7 @@ private lemma half_root_bond (hp : p ≠ 2) {ε : Fin 4 → ZMod p}
   rw [show (∑ l, ε l * ε l) = 4 by rw [Fin.sum_univ_four]; simp [hsq]; norm_num]
   rw [show ((2 : ZMod p)⁻¹ * 4 : ZMod p) = 2 by
     rw [show (4 : ZMod p) = 2 * 2 by norm_num, ← mul_assoc,
-      inv_mul_cancel₀ (zmod_two_ne_zero_of_ne_two hp), one_mul]]
+      inv_mul_cancel₀ (two_ne_zero_of_ne_two hp), one_mul]]
 
 private lemma half_bonds_of_not_weyl (hp : p ≠ 2) {f : Module.Basis (Fin 4) (ZMod p) U}
     {G : Subgroup (U ≃ₗ[ZMod p] U)} (hd : DMax p G 4) (hF : basisClosure f weylF4Mats ≤ G)
@@ -736,12 +723,12 @@ private lemma half_bonds_of_not_weyl (hp : p ≠ 2) {f : Module.Basis (Fin 4) (Z
     simp only [Pi.smul_apply]; ring
   rw [hw1, hv2] at heta
   have ht : (2 : ZMod p)⁻¹ * (∑ l, ε l * v l) ≠ 0 :=
-    mul_ne_zero (inv_ne_zero (zmod_two_ne_zero_of_ne_two hp)) (hv ε hε)
+    mul_ne_zero (inv_ne_zero (two_ne_zero_of_ne_two hp)) (hv ε hε)
   have hconv : (∑ i, ε i * v i) * (∑ i, ε i * w i)
       = 2 * ((∑ i, ε i * w i) * ((2 : ZMod p)⁻¹ * ∑ i, ε i * v i)) := by
     rw [show (2 : ZMod p) * ((∑ i, ε i * w i) * ((2 : ZMod p)⁻¹ * ∑ i, ε i * v i))
         = (2 * (2 : ZMod p)⁻¹) * ((∑ i, ε i * w i) * (∑ i, ε i * v i)) by ring,
-      mul_inv_cancel₀ (zmod_two_ne_zero_of_ne_two hp), one_mul, mul_comm]
+      mul_inv_cancel₀ (two_ne_zero_of_ne_two hp), one_mul, mul_comm]
   rcases mul_eq_one_or_two_of_etaOK_four heta ht with h | h
   · left; rw [hconv, h, mul_one]
   · right; rw [hconv, h]; ring

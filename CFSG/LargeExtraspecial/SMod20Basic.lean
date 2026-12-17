@@ -84,58 +84,22 @@ theorem linearMap_ext_single {f g : V →ₗ[ZMod 2] V}
     (h : ∀ m : Fin 20, f (Pi.single m 1) = g (Pi.single m 1)) : f = g :=
   (Pi.basisFun (ZMod 2) (Fin 20)).ext fun m => by rw [Pi.basisFun_apply]; exact h m
 
-theorem size_tvCols (k : Nat) : (tvCols k).size = 20 := by
-  simp [tvCols]
-
-theorem tvArr_get {k : Nat} (hk : k < 693) : tvArr[k]! = tvCols k := by
-  simp [tvArr, getElem!_pos, hk]
-
-theorem wtArr_get {i : Nat} (hi : i < 891) : wtArr[i]! = wt i := by
-  simp [wtArr, getElem!_pos, hi]
-
 @[expose] noncomputable def tvLin (k : Nat) : V →ₗ[ZMod 2] V := colsLin (tvCols k)
 
 theorem tvLin_decode (k c : Nat) : tvLin k (decode c) = decode (applyCols (tvCols k) c) :=
-  (decode_applyCols (size_tvCols k) c).symm
+  (decode_applyCols (S14.SMG.size_tvCols k) c).symm
 
 theorem tvLin_single (k : Nat) (m : Fin 20) :
     tvLin k (Pi.single m 1) = decode (tvCols k)[m.val]! :=
   colsLin_single _ m
 
-theorem tvInvCheck_holds : chkTvInv = true :=
-  Certificates.certificate21260.1
-
-theorem tvConjCheck_holds : chkTvConj = true :=
-  Certificates.certificate21260.2.1
-
-theorem ptWordsCheck_holds : chkPtWords = true :=
-  Certificates.certificate21260.2.2.1
-
-theorem pairWordsCheck_holds : chkPairWords = true :=
-  Certificates.certificate21260.2.2.2.1
-
-theorem planeWordsCheck_holds : chkPlaneWords = true :=
-  Certificates.certificate21260.2.2.2.2.1
-
-theorem twCheck_holds : chkTW = true :=
-  Certificates.certificate21260.2.2.2.2.2.1
-
-theorem planesCheck_holds : chkPlanes = true :=
-  Certificates.certificate21260.2.2.2.2.2.2.1
-
-theorem gramCheck_holds : chkGram = true :=
-  Certificates.certificate21260.2.2.2.2.2.2.2.1
-
-theorem formInvCheck_holds : chkFormInv = true :=
-  Certificates.certificate21260.2.2.2.2.2.2.2.2
-
 theorem tvInv_parts {k : Nat} (hk : k < 693) :
     ∀ m < 20, (tvCols k)[m]! < 2 ^ 20 ∧ applyCols (tvCols k) (tvCols k)[m]! = 2 ^ m := by
-  have h := tvInvCheck_holds
+  have h := CertificateChecks.KernelSmithEK.chkTvInv_eq
   simp only [chkTvInv, List.all_eq_true, List.mem_range, Bool.and_eq_true, beq_iff_eq,
     decide_eq_true_eq] at h
   obtain ⟨-, h2⟩ := h k hk
-  rw [tvArr_get hk] at h2
+  rw [CFSG.SmithE.K.tvArr_get hk] at h2
   exact h2
 
 theorem tvLin_tvLin {k : Nat} (hk : k < 693) (v : V) :
@@ -182,11 +146,11 @@ theorem tvEquiv_inv {k : Nat} (hk : k < 693) :
 theorem tvConj_parts {j a : Nat} (hj : j < 693) (ha : a < 693) :
     ptImg j a < 693 ∧ ∀ m < 20, applyCols (tvCols j) (applyCols (tvCols a) (tvCols j)[m]!) =
       (tvCols (ptImg j a))[m]! := by
-  have h := tvConjCheck_holds
+  have h := CertificateChecks.KernelSmithEK.chkTvConj_eq
   simp only [chkTvConj, List.all_eq_true, List.mem_range, Bool.and_eq_true, beq_iff_eq,
     decide_eq_true_eq] at h
   obtain ⟨hb, h2⟩ := h j hj a ha
-  rw [tvArr_get hj, tvArr_get ha, tvArr_get hb] at h2
+  rw [CFSG.SmithE.K.tvArr_get hj, CFSG.SmithE.K.tvArr_get ha, CFSG.SmithE.K.tvArr_get hb] at h2
   exact ⟨hb, h2⟩
 
 theorem ptImg_lt {j a : Nat} (hj : j < 693) (ha : a < 693) :
@@ -220,7 +184,7 @@ theorem wordImg_lt {w : List Nat} (hw : ∀ j ∈ w, j < 693)
 
 theorem exists_ptWord {a : Nat} (ha : a < 693) :
     ∃ w : List Nat, (∀ j ∈ w, j < 693) ∧ wordImg w a = 0 := by
-  have h := ptWordsCheck_holds
+  have h := CertificateChecks.KernelSmithEK.chkPtWords_eq
   simp only [chkPtWords, List.all_eq_true, List.mem_range, Bool.and_eq_true, beq_iff_eq,
     decide_eq_true_eq] at h
   obtain ⟨h1, h2⟩ := h a ha
@@ -229,7 +193,7 @@ theorem exists_ptWord {a : Nat} (ha : a < 693) :
 theorem exists_pairWord {l : Nat} (hl : l < 693)
     (h0 : hermC uPts[0]! uPts[l]! ≠ 0) :
     ∃ w : List Nat, (∀ j ∈ w, j < 693 ∧ ptImg j 0 = 0) ∧ wordImg w l = 1 := by
-  have h := pairWordsCheck_holds
+  have h := CertificateChecks.KernelSmithEK.chkPairWords_eq
   simp only [chkPairWords, List.all_eq_true, List.mem_range, Bool.or_eq_true, beq_iff_eq,
     Bool.and_eq_true, decide_eq_true_eq] at h
   rcases h l hl with h1 | ⟨h1, h2⟩
@@ -250,12 +214,6 @@ theorem mem_planeSet {i : Nat} {a : Fin 693} : a ∈ planeSet i ↔ inPlane i a.
 
 @[expose] def wtV (i : Nat) : V := decode (wt i)
 
-theorem planePtsArr_get {i : Nat} (hi : i < 891) : planePtsArr[i]! = planePts i := by
-  simp [planePtsArr, getElem!_pos, hi]
-
-theorem ptTab_get {k a : Nat} (hk : k < 693) (ha : a < 693) : (ptTab[k]!)[a]! = ptImg k a := by
-  simp [ptTab, getElem!_pos, hk, ha]
-
 theorem mem_planePts {i a : Nat} : a ∈ planePts i ↔ a < 693 ∧ inPlane i a = true := by
   simp [planePts, List.mem_filter]
 
@@ -275,9 +233,9 @@ theorem card_planeSet_eq (i : Nat) : (planeSet i).card = (planePts i).size := by
 
 theorem card_planeSet {i : Nat} (hi : i < 891) :
     (planeSet i).card = 21 := by
-  have h := planesCheck_holds
+  have h := CertificateChecks.KernelSmithEK.chkPlanes_eq
   simp only [chkPlanes, List.all_eq_true, List.mem_range, Bool.and_eq_true, beq_iff_eq] at h
-  rw [card_planeSet_eq, ← planePtsArr_get hi]
+  rw [card_planeSet_eq, ← CFSG.SmithE.K.planePtsArr_get hi]
   exact h.1 i hi
 
 theorem planePts_congr {i j : Nat} (h : planeSet i = planeSet j) : planePts i = planePts j := by
@@ -290,26 +248,26 @@ theorem planePts_congr {i j : Nat} (h : planeSet i = planeSet j) : planePts i = 
 
 theorem planeSet_injective {i j : Nat} (hi : i < 891)
     (hj : j < 891) (h : planeSet i = planeSet j) : i = j := by
-  have hc := planesCheck_holds
+  have hc := CertificateChecks.KernelSmithEK.chkPlanes_eq
   simp only [chkPlanes, List.all_eq_true, List.mem_range, Bool.and_eq_true, beq_iff_eq,
     bne_iff_ne, ne_eq] at hc
   have he := planePts_congr h
   rcases lt_trichotomy i j with hlt | rfl | hlt
-  · exact absurd (by rw [planePtsArr_get hi, planePtsArr_get hj, he]) (hc.2 j hj i hlt)
+  · exact absurd (by rw [CFSG.SmithE.K.planePtsArr_get hi, CFSG.SmithE.K.planePtsArr_get hj, he]) (hc.2 j hj i hlt)
   · rfl
-  · exact absurd (by rw [planePtsArr_get hi, planePtsArr_get hj, he]) (hc.2 i hi j hlt)
+  · exact absurd (by rw [CFSG.SmithE.K.planePtsArr_get hi, CFSG.SmithE.K.planePtsArr_get hj, he]) (hc.2 i hi j hlt)
 
 theorem tw_parts {k i : Nat} (hk : k < 693) (hi : i < 891) :
     planeImg k i < 891 ∧ wt (planeImg k i) = applyCols (tvCols k) (wt i) ∧
       ∀ a < 693, inPlane i a = true → inPlane (planeImg k i) (ptImg k a) = true := by
-  have h := twCheck_holds
+  have h := CertificateChecks.KernelSmithEK.chkTW_eq
   simp only [chkTW, List.all_eq_true, List.mem_range, Bool.and_eq_true, beq_iff_eq,
     decide_eq_true_eq, Array.all_eq_true'] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h k hk i hi
-  rw [wtArr_get h1, wtArr_get hi, tvArr_get hk] at h2
+  rw [CFSG.SmithE.K.wtArr_get h1, CFSG.SmithE.K.wtArr_get hi, CFSG.SmithE.K.tvArr_get hk] at h2
   refine ⟨h1, h2, fun a ha hai => ?_⟩
-  have := h3 a (by rw [planePtsArr_get hi]; exact mem_planePts.mpr ⟨ha, hai⟩)
-  rwa [ptTab_get hk ha] at this
+  have := h3 a (by rw [CFSG.SmithE.K.planePtsArr_get hi]; exact mem_planePts.mpr ⟨ha, hai⟩)
+  rwa [CFSG.SmithE.K.ptTab_get hk ha] at this
 
 theorem tvEquiv_wtV {k i : Nat} (hk : k < 693) (hi : i < 891) :
     tvEquiv k (wtV i) = wtV (planeImg k i) := by
@@ -323,7 +281,7 @@ theorem planeWordImg_cons (k : Nat) (w : List Nat) (i : Nat) :
 
 theorem exists_planeWord {i : Nat} (hi : i < 891) :
     ∃ w : List Nat, (∀ k ∈ w, k < 693) ∧ planeWordImg w i = 0 := by
-  have h := planeWordsCheck_holds
+  have h := CertificateChecks.KernelSmithEK.chkPlaneWords_eq
   simp only [chkPlaneWords, List.all_eq_true, List.mem_range, Bool.and_eq_true, beq_iff_eq,
     decide_eq_true_eq] at h
   obtain ⟨h1, h2⟩ := h i hi
@@ -332,7 +290,7 @@ theorem exists_planeWord {i : Nat} (hi : i < 891) :
 @[expose] def Opp (i j : Nat) : Prop := Disjoint (planeSet i) (planeSet j)
 
 theorem oppB_iff {i j : Nat} (hi : i < 891) : oppB i j = true ↔ Opp i j := by
-  rw [oppB, planePtsArr_get hi, Array.all_eq_true, Opp, Finset.disjoint_left]
+  rw [oppB, CFSG.SmithE.K.planePtsArr_get hi, Array.all_eq_true, Opp, Finset.disjoint_left]
   constructor
   · intro h a hai haj
     rw [mem_planeSet] at hai haj
@@ -396,10 +354,10 @@ theorem fModel_decode (u v : Nat) : fModel (decode u) (decode v) = bit (fB u v) 
 open Classical in
 theorem fModel_wtV {i j : Nat} (hi : i < 891) (hj : j < 891) :
     fModel (wtV i) (wtV j) = if Opp i j then 1 else 0 := by
-  have h := gramCheck_holds
+  have h := CertificateChecks.KernelSmithEK.chkGram_eq
   simp only [chkGram, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   have e := h i hi j hj
-  rw [wtArr_get hi, wtArr_get hj] at e
+  rw [CFSG.SmithE.K.wtArr_get hi, CFSG.SmithE.K.wtArr_get hj] at e
   rw [wtV, wtV, fModel_decode, e]
   by_cases ho : Opp i j
   · simp only [ho, ↓reduceIte, (oppB_iff hi).mpr ho]
@@ -413,17 +371,17 @@ theorem fModel_wtV {i j : Nat} (hi : i < 891) (hj : j < 891) :
 
 theorem fModel_tvEquiv {k : Nat} (hk : k < 693) (v w : V) :
     fModel (tvEquiv k v) (tvEquiv k w) = fModel v w := by
-  have h := formInvCheck_holds
+  have h := CertificateChecks.KernelSmithEK.chkFormInv_eq
   simp only [chkFormInv, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   have key : fModel.compl₁₂ (tvEquiv k : V →ₗ[ZMod 2] V) (tvEquiv k : V →ₗ[ZMod 2] V) =
       fModel := by
     refine LinearMap.ext_basis (Pi.basisFun (ZMod 2) (Fin 20)) (Pi.basisFun (ZMod 2) (Fin 20))
       fun a b => ?_
-    simp only [LinearMap.compl₁₂_apply, Pi.basisFun_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.compl₁₂_apply, Pi.basisFun_apply, LinearEquiv.coe_toLinearMap]
     rw [tvEquiv_single hk, tvEquiv_single hk, fModel_decode, ← decode_two_pow, ← decode_two_pow,
       fModel_decode]
     have e := h k hk a a.2 b b.2
-    rw [tvArr_get hk] at e
+    rw [CFSG.SmithE.K.tvArr_get hk] at e
     rw [e]
   have := congrArg (fun B : LinearMap.BilinForm (ZMod 2) V => B v w) key
   simpa using this
@@ -474,3 +432,53 @@ theorem fModel_nondegenerate {v : V} (h : ∀ w, fModel v w = 0) : v = 0 := by
     rfl
 
 end CFSG.LargeExtraspecial.SMod20
+
+end
+
+namespace CFSG.GF2Type.SmithTypeE.L6
+open CFSG.LargeExtraspecial
+open CFSG.LargeExtraspecial.SMod20 (V decode decode_xor decode_zero bit)
+open scoped MatrixGroups
+
+public theorem sub_eq_add_V (x y : V) : x - y = x + y := by
+  funext m
+  simp only [Pi.sub_apply, Pi.add_apply]
+  generalize x m = a
+  generalize y m = b
+  revert a b
+  decide
+
+end CFSG.GF2Type.SmithTypeE.L6
+
+namespace CFSG.GF2Type.SmithTypeE.L6
+open CFSG.LargeExtraspecial
+open CFSG.LargeExtraspecial.SMod20 (V decode decode_xor decode_zero bit)
+open scoped MatrixGroups
+
+public theorem _root_.CFSG.LargeExtraspecial.S14.SMK.decode_two_pow_smk (t : Fin 20) : decode (2 ^ t.val) = fun j => if t = j then 1 else 0 := by
+  funext j
+  rw [CFSG.LargeExtraspecial.SMod20.decode_apply, Nat.testBit_two_pow]
+  by_cases h : t = j
+  · simp [h]
+  · simp [h, Fin.val_ne_of_ne h]
+
+end CFSG.GF2Type.SmithTypeE.L6
+
+namespace CFSG.GF2Type.SmithTypeE.L6
+open CFSG.LargeExtraspecial.SMod20 (V decode decode_xor decode_zero eq_of_decode_eq)
+
+public theorem decode_mod (a : ℕ) : decode (a % 2 ^ 20) = decode a := by
+  funext m
+  rw [CFSG.LargeExtraspecial.SMod20.decode_apply, CFSG.LargeExtraspecial.SMod20.decode_apply,
+    Nat.testBit_mod_two_pow]
+  simp [m.2]
+
+end CFSG.GF2Type.SmithTypeE.L6
+
+namespace CFSG.GF2Type.SmithTypeE.L6
+open CFSG.LargeExtraspecial
+open CFSG.LargeExtraspecial.SMod20 (V decode decode_zero decode_xor eq_of_decode_eq)
+
+public theorem linv_apply (A : V ≃ₗ[ZMod 2] V) (v : V) : A⁻¹ v = A.symm v := rfl
+
+end CFSG.GF2Type.SmithTypeE.L6

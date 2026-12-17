@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec17.Item17Q0ProofTools
 import CFSG.RankThree.PartTwo.Sec15.Gagen1515FpfComm
 import CFSG.RankThree.PartTwo.Sec15.Gagen1515FpfOmega
 public import CFSG.RankThree.PartTwo.Sec15.Item15Res10ProofEnd
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -51,7 +52,7 @@ theorem exists_point_centralizer
   obtain ⟨w, hw, hS₀_eq⟩ := h1411 S hS S₀ hS₀star
   have hwA : w ∈ Subgroup.normalizer (A : Set G) := (Subgroup.mem_inf.mp hw).1
   have hS_eq : S = S₀.map (MulAut.conj w⁻¹).toMonoidHom := by
-    rw [hS₀_eq, Late.map_conj_map_conj, inv_mul_cancel, Late.map_conj_one]
+    rw [hS₀_eq, Late.map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one]
   refine ⟨w⁻¹ * c * w, ?_, ?_⟩
   ·
     have hmap : (Subgroup.zpowers c).map (MulAut.conj w⁻¹).toMonoidHom =

@@ -3,6 +3,11 @@ module
 public import CFSG.Certificates.Kernel.Th.Spec.Big
 public import CFSG.Certificates.Kernel.Th.S.SeedS
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Init.Data.Char.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.GetElem
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Char
 
 public section
 
@@ -10,12 +15,7 @@ namespace CFSG.KC.Th.Spec
 
 open CFSG.KC.Th CFSG.KC.Th.SeedS CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
 
-private theorem andB_true_th {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
-private theorem strictB_eq_th (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
+public theorem strictB_eq_th (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
   cases y <;> rfl
 
 private theorem decRun_cons (M : ℕ) (ch : Char) (cs : List Char) (ph i j acc : ℕ) :
@@ -53,45 +53,24 @@ private noncomputable def gE (E : List ℕ) (i j : ℕ) : Bool := (E[i * 248 + j
 private def rowBitsTh (m : ℕ) (f : ℕ → Bool) : ℕ :=
   (List.range m).foldl (fun acc j => if f j then acc ||| (1 <<< j) else acc) 0
 
-private theorem char_beq_th (c d : Char) : (c == d) = (c.toNat == d.toNat) := by
-  apply Bool.eq_iff_iff.mpr
-  rw [beq_iff_eq, beq_iff_eq]
-  constructor
-  · intro h
-    rw [h]
-  · intro h
-    exact Char.ext (UInt32.toNat_inj.mp h)
-
-private theorem char_le_th (c d : Char) : (c ≤ d) ↔ c.toNat ≤ d.toNat :=
-  UInt32.le_iff_toNat_le
-
-private theorem orB_eq_th (a b : Bool) : orB a b = (a || b) := by
-  cases a <;> rfl
-
-private theorem andB_eq_th (a b : Bool) : andB a b = (a && b) := by
-  cases a <;> rfl
-
-private theorem nbeq_th (x k : ℕ) : Nat.beq x k = (x == k) :=
-  Bool.eq_iff_iff.mpr (by rw [Nat.beq_eq, beq_iff_eq])
-
 private theorem isWs_eq_th (c : Char) : isWs c.toNat = wsChar c := by
   unfold isWs wsChar
-  rw [char_beq_th, char_beq_th, char_beq_th, char_beq_th]
+  rw [beq_char, beq_char, beq_char, beq_char]
   have e1 : (' ' : Char).toNat = 32 := rfl
   have e2 : ('\t' : Char).toNat = 9 := rfl
   have e3 : ('\n' : Char).toNat = 10 := rfl
   have e4 : ('\r' : Char).toNat = 13 := rfl
   rw [e1, e2, e3, e4]
-  simp only [orB_eq_th, nbeq_th, Bool.or_assoc]
+  simp only [orB_eq_th, nbeq_eq, Bool.or_assoc]
 
 private theorem ent2_eq_th (c : Char) : ent2 c.toNat = dgTh c % 2 := by
   unfold ent2 dgTh
   have e0 : ('0' : Char).toNat = 48 := rfl
   have e9 : ('9' : Char).toNat = 57 := rfl
-  rw [e0, andB_eq_th]
+  rw [e0, plAndB_eq]
   have hd : ('0' ≤ c && c ≤ '9') = (Nat.ble 48 c.toNat && Nat.ble c.toNat 57) := by
     apply Bool.eq_iff_iff.mpr
-    simp only [Bool.and_eq_true, decide_eq_true_eq, Nat.ble_eq, char_le_th, e0, e9]
+    simp only [Bool.and_eq_true, decide_eq_true_eq, Nat.ble_eq, char_le_iff, e0, e9]
   rw [hd]
   cases Nat.ble 48 c.toNat <;> cases Nat.ble c.toNat 57 <;> simp [Nat.and_one_is_mod]
 
@@ -151,15 +130,6 @@ private theorem gE_past {E : List ℕ} {i j : ℕ} (h : E.length ≤ i * 248 + j
   unfold gE
   rw [List.getElem?_eq_none h]
   rfl
-
-private theorem getD_append_left_th {pre X : List ℕ} {n : ℕ} (h : n < pre.length) :
-    (pre ++ X)[n]?.getD 0 = pre[n]?.getD 0 := by
-  rw [List.getElem?_append_left h]
-
-private theorem bit_shl_th (x m : ℕ) : (x % 2) <<< m = if (x % 2 == 1) then 1 <<< m else 0 := by
-  rcases Nat.mod_two_eq_zero_or_one x with h | h <;> rw [h]
-  · simp
-  · rfl
 
 
 private theorem dec_body (M : ℕ) : ∀ (B : List Char) (i j acc : ℕ) (pre : List ℕ),
@@ -234,14 +204,14 @@ private theorem dec_body (M : ℕ) : ∀ (B : List Char) (i j acc : ℕ) (pre : 
           have e1 : ∀ j' < j, gE pre i j' = gE (pre ++ [dgTh ch]) i j' := by
             intro j' hj'
             unfold gE
-            rw [getD_append_left_th (by rw [hl]; omega)]
+            rw [getD_append_left3 (by rw [hl]; omega)]
           rw [rowBitsTh_congr _ e1]
           have e2 : gE (pre ++ [dgTh ch]) i j = (dgTh ch % 2 == 1) := by
             unfold gE
             have : i * 248 + j = pre.length := by rw [hl]; omega
             rw [this, List.getElem?_concat_length]
             rfl
-          rw [e2, bit_shl_th]
+          rw [e2, bit_shl]
           split
           · rw [Nat.add_comm, Nat.shiftLeft_add_eq_or_of_lt (rowBitsTh_lt _ j), Nat.or_comm]
           · rw [Nat.add_zero, Nat.or_zero]
@@ -252,7 +222,7 @@ private theorem dec_body (M : ℕ) : ∀ (B : List Char) (i j acc : ℕ) (pre : 
           exact dec_body M B i (j + 1) _ (pre ++ [dgTh ch]) (fun _ => ⟨hl', by omega, hr⟩)
             (fun h' => absurd h' (by omega)) h
         · have hj1 : j + 1 = 248 := Nat.eq_of_beq_eq_true hlast
-          obtain ⟨hrow, hrest⟩ := andB_true_th h
+          obtain ⟨hrow, hrest⟩ := andB_split h
           have hrow' : row256 M i = rowBitsTh 248 (gE (pre ++ [dgTh ch]) i) := by
             rw [Nat.eq_of_beq_eq_true hrow, hr, hj1]
           have ih := dec_body M B (i + 1) 0 0 (pre ++ [dgTh ch])
@@ -264,7 +234,7 @@ private theorem dec_body (M : ℕ) : ∀ (B : List Char) (i j acc : ℕ) (pre : 
             apply rowBitsTh_congr
             intro j' hj'
             unfold gE
-            rw [getD_append_left_th (pre := pre ++ [dgTh ch]) (X := entsTh B)
+            rw [getD_append_left3 (pre := pre ++ [dgTh ch]) (X := entsTh B)
               (by rw [hl']; omega)]
           · exact ih.2 r hr1 (by omega)
       · obtain ⟨hi, hacc⟩ := h2 (Nat.le_of_ble_eq_true hb)

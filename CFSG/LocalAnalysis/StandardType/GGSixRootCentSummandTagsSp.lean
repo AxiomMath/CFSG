@@ -10,7 +10,6 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.ClassicalInvolution.QuaternionStructure
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -79,16 +78,10 @@ public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -102,15 +95,12 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.Walter.JRFacts
 public import Certificates.Certificate10
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate1021
 public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate3
-public import Certificates.Certificate3085Base
 public import Certificates.Certificate4
 public import Certificates.Certificate42
 public import Certificates.Certificate44
@@ -119,6 +109,11 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+public import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -135,17 +130,6 @@ open scoped commutatorElement
 section Transport
 
 variable {G : Type} [Group G] {U : Type*} [Group U]
-
-theorem range_inf_centralizer_of_injective {ψ : U →* G} (hψ : Function.Injective ψ) (y : U) :
-    ψ.range ⊓ centralizer {ψ y} = (centralizer {y}).map ψ := by
-  apply le_antisymm
-  · rintro _ ⟨⟨B, rfl⟩, hB⟩
-    have hB' : ψ B * ψ y = ψ y * ψ B := mem_centralizer_singleton_iff.mp hB
-    exact ⟨B, mem_centralizer_singleton_iff.mpr (hψ (by rw [map_mul, map_mul, hB'])), rfl⟩
-  · rintro _ ⟨B, hB, rfl⟩
-    refine mem_inf.mpr ⟨⟨B, rfl⟩, ?_⟩
-    have hBc : Commute B y := mem_centralizer_singleton_iff.mp hB
-    exact mem_centralizer_singleton_iff.mpr (hBc.map ψ)
 
 theorem derivedAt_congr {p : ℕ} {G₀ : Subgroup G} {r r' : G}
     (h : G₀ ⊓ centralizer {r} = G₀ ⊓ centralizer {r'}) :
@@ -217,20 +201,6 @@ theorem derivedAt_of_sup {U : Type*} [Group U] {p : ℕ} (hp : p.Prime) (hp2 : p
     rw [← hsup]
     exact mem_map_of_mem ψ (hcov c hc (hψ (by rw [map_pow, hyp, map_one])))
 
-theorem pow_mul_inv_mem {U : Type*} [Group U] {Q : Subgroup U} {q l : U} (hq : q ∈ Q)
-    (hl : l ∈ normalizer (Q : Set U)) (k : ℕ) : (q * l) ^ k * (l ^ k)⁻¹ ∈ Q := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have hlk : l ^ k ∈ normalizer (Q : Set U) := pow_mem hl k
-    have h2 : l ^ k * q * (l ^ k)⁻¹ ∈ Q := (mem_normalizer_iff.mp hlk q).mp hq
-    have e : (q * l) ^ (k + 1) * (l ^ (k + 1))⁻¹ =
-        ((q * l) ^ k * (l ^ k)⁻¹) * (l ^ k * q * (l ^ k)⁻¹) := by
-      rw [pow_succ, pow_succ]
-      group
-    rw [e]
-    exact mul_mem ih h2
-
 omit [Finite G] in
 theorem pow_eq_one_of_mul {U : Type*} [Group U] {Q L : Subgroup U}
     (hLQ : L ≤ normalizer (Q : Set U)) (hdisj : Disjoint Q L) {q l : U} (hq : q ∈ Q) (hl : l ∈ L)
@@ -247,7 +217,7 @@ theorem ggRCSX_eq_map_centralizer {U : Type*} [Group U] (ψ : U →* G) (hψ : F
     {x : U} (hgen : centralizer {x} ≤ ggOTwoPrime (centralizer {x})) :
     ggRCSX ψ.range (ψ x) = (centralizer {x}).map ψ := by
   change ggOTwoPrime (ψ.range ⊓ centralizer {ψ x}) = _
-  rw [range_inf_centralizer_of_injective hψ]
+  rw [ggRCQL_range_inf_centralizer hψ]
   exact le_antisymm (ggOTwoPrime_le _)
     ((map_mono hgen).trans (LinFusion.map_ggOTwoPrime_le ψ _))
 
@@ -308,7 +278,7 @@ theorem derivedAt_long_six {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.ca
     disjoint_transvRadical_complSp hq hl hcp
   have hl' := hodd hp hp2 ⟨l, hl⟩ (Subtype.ext (by simpa using hlp))
   rw [← hmap]
-  exact mul_mem (mem_sup_left hq) (mem_sup_right ⟨⟨l, hl⟩, hl', rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right ⟨⟨l, hl⟩, hl', rfl⟩)
 
 omit [Finite F] [CharP F 2] in
 theorem suppGroup_offPQ_two {i j : Fin 2} (hij : i ≠ j) :
@@ -492,14 +462,9 @@ theorem wRadical_le_commutator_shortBlock :
       exact commutator_mem_commutator (hL21 c) (hQP (siegPair_mem_wRadical (Or.inl rfl) _))
   exact wRadical_le_of_forall_mem h12 hD1 hD2 hP12 hL hS
 
-omit [Field F] in
-theorem sumCongr_mem_Hp (σ : Equiv.Perm (Fin n)) : Equiv.sumCongr σ σ ∈ Hp n := by
-  intro a
-  rcases a with a | a <;> rfl
-
 theorem cj_sumCongr_twoCentralElt [CharP F 2] (σ : Equiv.Perm (Fin n)) {i j k l : Fin n}
     (hk : σ k = i) (hl : σ l = j) :
-    cj (sumCongr_mem_Hp σ) (twoCentralElt n i j (0 : F) 1) = twoCentralElt n k l 0 1 := by
+    cj (RankThree.PartOne.KFCL.Sp.sumCongr_mem_Hp σ) (twoCentralElt n i j (0 : F) 1) = twoCentralElt n k l 0 1 := by
   apply mat_injective
   ext a b
   rw [CFSG.RankThree.PartOne.KFCL.Sp.mat_cj_apply, mat_twoCentralElt_eq_add,
@@ -522,7 +487,7 @@ theorem exists_conj_one_two [CharP F 2] {i j : Fin (n + 3)} (hij : i ≠ j) :
     ∃ g : StatedSp (n + 3) F,
       twoCentralElt (n + 3) i j (0 : F) 1 = g * twoCentralElt (n + 3) 1 2 0 1 * g⁻¹ := by
   obtain ⟨σ, h1, h2⟩ := exists_perm_one_two hij
-  refine ⟨permSp _ (sumCongr_mem_Hp σ), ?_⟩
+  refine ⟨permSp _ (RankThree.PartOne.KFCL.Sp.sumCongr_mem_Hp σ), ?_⟩
   have h := cj_sumCongr_twoCentralElt (F := F) σ h1 h2
   rw [← h, CFSG.RankThree.PartOne.KFCL.Sp.cj]
   group
@@ -673,7 +638,7 @@ theorem derivedAt_short_q2 (hK : Nat.card F = 2) {p : ℕ} (hp : p.Prime) (hp2 :
     · exact hp3 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h)
   have hSN : S ≤ normalizer ((QW ⊔ T : Subgroup (StatedSp (n + 3) F)) :
       Set (StatedSp (n + 3) F)) := fun g hg =>
-    ggRCST_mem_normalizer_sup (hSQ hg) (centralizer_le_normalizer _ (hST hg))
+    mem_normalizer_sup_of_mem (hSQ hg) (centralizer_le_normalizer _ (hST hg))
   have hcov : ∀ c ∈ QW ⊔ (S ⊔ T), c ^ p = 1 → c ∈ QW ⊔ T := by
     intro c hc hcp
     have hc' : c ∈ S ⊔ (QW ⊔ T) := by
@@ -735,7 +700,7 @@ theorem derivedAt_short_q2 (hK : Nat.card F = 2) {p : ℕ} (hp : p.Prime) (hp2 :
         have htp := pow_eq_one_of_mul hTQ hdisj hq' ht hcp
         have ht' := hodd hp hp2 ⟨t, ht⟩ (Subtype.ext (by simpa using htp))
         rw [← Subgroup.map_sup, ← hmap]
-        exact mem_map_of_mem ψ (mul_mem (mem_sup_left hq') (mem_sup_right ⟨⟨t, ht⟩, ht', rfl⟩))
+        exact mem_map_of_mem ψ (mul_mem (Subgroup.mem_sup_left hq') (Subgroup.mem_sup_right ⟨⟨t, ht⟩, ht', rfl⟩))
   ·
     have hTq : CFSG.IsQuasisimple T :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv (spCompl12Equiv F n)
@@ -895,7 +860,7 @@ theorem ggRCSLayer_sp_of_short (hshort : GGRootCentLayerSpShortInput) {G : Type}
       ψ.range ⊓ Subgroup.centralizer {ψ ((MulAut.conj u).toMonoidHom (elt ρ c))} =
         ψ.range ⊓ Subgroup.centralizer {ψ (u * y * u⁻¹)} := by
     intro y hy
-    rw [RCSTSp.range_inf_centralizer_of_injective hψ, RCSTSp.range_inf_centralizer_of_injective hψ]
+    rw [ggRCQL_range_inf_centralizer hψ, ggRCQL_range_inf_centralizer hψ]
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     rw [OTwoGen.centralizer_conj_eq_map, OTwoGen.centralizer_conj_eq_map,
       centralizer_elt_eq ρ hc, hy]
@@ -938,7 +903,7 @@ theorem ggRootCentLayerTag_PSp_of_short (hshort : GGRootCentLayerSpShortInput) :
   intro G _ _ p n f ψ hp hp2 hadm _ hker hC h4 r hr
   have hψ : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    exact hker.trans (center_statedSp_eq_bot (K := GaloisField 2 f) n).le
+    exact hker.trans (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := GaloisField 2 f) n).le
   exact ggRCSLayer_sp_of_short hshort ψ hp hp2 hadm hψ hC h4 hr
 
 theorem ggRootCentLayerTag_PSp_of_two (h2 : GGRootCentLayerSpShortTwoInput) :

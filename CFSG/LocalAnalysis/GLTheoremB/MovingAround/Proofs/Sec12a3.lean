@@ -17,23 +17,6 @@ theorem dbl_no_involution :
     ∀ g : Perm (Fin 7), Perm.sign g = 1 → g * dbl = dbl * g → g * g = 1 → g = 1 :=
   Sec12a3K.dbl_no_involution_K
 
-set_option maxRecDepth 100000 in
-theorem three_cent_pow_six :
-    ∀ g : Perm (Fin 7), Perm.sign g = 1 → g * S7.a = S7.a * g → g ^ 6 = 1 :=
-  Sec12a3K.three_cent_pow_six_K
-
-set_option maxRecDepth 100000 in
-theorem three_cent_involution_mem :
-    ∀ g : Perm (Fin 7), Perm.sign g = 1 → g * S7.a = S7.a * g → g * g = 1 →
-      g = 1 ∨ g = S7.x ∨ g = S7.y ∨ g = S7.x * S7.y :=
-  Sec12a3K.three_cent_involution_mem_K
-
-set_option maxRecDepth 100000 in
-theorem three_fpf_check :
-    ∀ τ : Perm (Fin 7), τ * S7.a = S7.a * τ → τ ^ 3 = 1 → τ ≠ 1 → τ ≠ S7.a → τ ≠ S7.a ^ 2 →
-      ∀ v : Perm (Fin 7), v ∈ [S7.x, S7.y, S7.x * S7.y] → τ * v * τ⁻¹ = v → v = 1 :=
-  Sec12a3K.three_fpf_check_K
-
 theorem cycleType_of_pow_three {π : Perm (Fin 7)} (h3 : π ^ 3 = 1) (h1 : π ≠ 1) :
     π.cycleType = {3} ∨ π.cycleType = {3, 3} := by
   have hdvd : orderOf π ∣ 3 := orderOf_dvd_of_pow_eq_one h3
@@ -71,7 +54,7 @@ set_option maxRecDepth 100000 in
 theorem dbl_cycleType : dbl.cycleType = {3, 3} := by
   have h3 : dbl ^ 3 = 1 := by decide
   have h1 : dbl ≠ 1 := by decide
-  have hsupp : dbl.support.card = 6 := by decide
+  have hsupp : dbl.supportFinset.card = 6 := by decide
   rcases cycleType_of_pow_three h3 h1 with h | h
   · have hs := Equiv.Perm.sum_cycleType dbl
     rw [h, hsupp] at hs
@@ -81,7 +64,7 @@ theorem dbl_cycleType : dbl.cycleType = {3, 3} := by
 theorem conj_of_cycleType_three {π : Perm (Fin 7)} (hπ : π.cycleType = {3}) :
     ∃ c : Perm (Fin 7), c * S7.a * c⁻¹ = π := by
   have hA : S7.a.cycleType = {3} := by
-    have : S7.a.IsThreeCycle := card_support_eq_three_iff.1 (by decide)
+    have : S7.a.IsThreeCycle := card_supportFinset_eq_three_iff.1 (by decide)
     exact this
   obtain ⟨c, hc⟩ := isConj_iff.1 (Equiv.Perm.isConj_iff_cycleType_eq.2 (hA.trans hπ.symm))
   exact ⟨c, hc⟩
@@ -137,7 +120,7 @@ theorem mem_conj_V_iff (c v : Perm (Fin 7)) :
 theorem elem_two_cent_mem_V {n : Perm (Fin 7)} (hn : n * S7.a = S7.a * n)
     (hs : Perm.sign n = 1) (hk : ∃ k : ℕ, n ^ 2 ^ k = 1) : n ∈ S7.V := by
   obtain ⟨k, hk'⟩ := hk
-  have h6 : n ^ 6 = 1 := three_cent_pow_six n hs hn
+  have h6 : n ^ 6 = 1 := CFSG.LocalAnalysis.GLTheoremB.MovingAround.Sec12a3K.three_cent_pow_six_K n hs hn
   have hsq : n * n = 1 := by
     rcases k with _ | j
     · simp at hk'
@@ -151,7 +134,7 @@ theorem elem_two_cent_mem_V {n : Perm (Fin 7)} (hn : n * S7.a = S7.a * n)
       rw [hcop, pow_one] at hgcd
       rw [← pow_two]
       exact hgcd
-  rcases three_cent_involution_mem n hs hn hsq with h | h | h | h <;> rw [h]
+  rcases CFSG.LocalAnalysis.GLTheoremB.MovingAround.Sec12a3K.three_cent_involution_mem_K n hs hn hsq with h | h | h | h <;> rw [h]
   · exact S7.V.one_mem
   · exact S7.x_mem_V
   · exact S7.y_mem_V
@@ -235,12 +218,12 @@ theorem three_cycle_klein {π : Perm (Fin 7)} (hπ : π.cycleType = {3}) :
       rcases (mem_klein_iff _).1 (V_le_kleinGroup hv) with h | h | h | h
       · exact h
       · have hf : (c⁻¹ * τ * c) * S7.x * (c⁻¹ * τ * c)⁻¹ = S7.x := by rw [← h]; exact hfix'
-        exact absurd (three_fpf_check _ hτ' h3' h1' ha' ha2' S7.x (by simp) hf) x_ne_one
+        exact absurd (CFSG.LocalAnalysis.GLTheoremB.MovingAround.Sec12a3K.three_fpf_check_K _ hτ' h3' h1' ha' ha2' S7.x (by simp) hf) x_ne_one
       · have hf : (c⁻¹ * τ * c) * S7.y * (c⁻¹ * τ * c)⁻¹ = S7.y := by rw [← h]; exact hfix'
-        exact absurd (three_fpf_check _ hτ' h3' h1' ha' ha2' S7.y (by simp) hf) y_ne_one
+        exact absurd (CFSG.LocalAnalysis.GLTheoremB.MovingAround.Sec12a3K.three_fpf_check_K _ hτ' h3' h1' ha' ha2' S7.y (by simp) hf) y_ne_one
       · have hf : (c⁻¹ * τ * c) * (S7.x * S7.y) * (c⁻¹ * τ * c)⁻¹ = S7.x * S7.y := by
           rw [← h]; exact hfix'
-        exact absurd (three_fpf_check _ hτ' h3' h1' ha' ha2' (S7.x * S7.y) (by simp) hf) xy_ne_one
+        exact absurd (CFSG.LocalAnalysis.GLTheoremB.MovingAround.Sec12a3K.three_fpf_check_K _ hτ' h3' h1' ha' ha2' (S7.x * S7.y) (by simp) hf) xy_ne_one
     have : v = c * (c⁻¹ * v * c) * c⁻¹ := by group
     rw [this, hw]; group
 
@@ -279,15 +262,9 @@ theorem double_cent_odd {π : Perm (Fin 7)} (hπ : π.cycleType = {3, 3}) :
   have hc' : (g : Perm (Fin 7)) = c * (c⁻¹ * (g : Perm (Fin 7)) * c) * c⁻¹ := by group
   rw [hc', this]; group
 
-set_option maxRecDepth 100000 in
-theorem centralizer_gens_trivial :
-    ∀ c : Perm (Fin 7), c * S7.x = S7.x * c → c * S7.y = S7.y * c →
-      c * S7.u = S7.u * c → c * S7.w = S7.w * c → c = 1 :=
-  Sec12a3K.centralizer_gens_trivial_K
-
 theorem eq_one_of_centralizes_alt7 {c : Perm (Fin 7)}
     (h : ∀ σ ∈ alternatingGroup (Fin 7), c * σ = σ * c) : c = 1 := by
-  apply centralizer_gens_trivial c
+  apply CFSG.LocalAnalysis.GLTheoremB.MovingAround.Sec12a3K.centralizer_gens_trivial_K c
   · exact h _ (S7.V_le_Alt7 S7.x_mem_V)
   · exact h _ (S7.V_le_Alt7 S7.y_mem_V)
   · exact h _ (S7.V'_le_Alt7 S7.u_mem_V')
@@ -471,7 +448,7 @@ theorem isTwoPrimeComp_self_of_hatSeven (J : Subgroup G) (hX : IsHatSeven (JbarQ
     exact Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)
   rw [htop]
   exact ⟨le_top, IsSubnormal.refl _,
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv Subgroup.topEquiv hq⟩
+    Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv hq⟩
 
 theorem isSubnormal_of_centralized_comp {E M : Subgroup G} {e : G}
     (hE : IsUniquenessTwoLocal 3 E M) (he : e ∈ E) (he1 : e ≠ 1)
@@ -481,10 +458,10 @@ theorem isSubnormal_of_centralized_comp {E M : Subgroup G} {e : G}
   have hJα : J ≤ alphaOf 3 M :=
     le_sup_of_le_right (le_iSup₂_of_le J ⟨rfl, hJM, hJsub, hJp, hX⟩ le_rfl)
   have hαM : alphaOf 3 M ≤ M := Sec12a.alphaOf_le_self (p := 3) M
-  have hJα' : IsSubnormal J (alphaOf 3 M) := isSubnormal_of_le_of_le hJsub hJα hαM
+  have hJα' : IsSubnormal J (alphaOf 3 M) := Quasithin.A3.subnormal_of_le_of_le hJsub hJα hαM
   have hsub : IsSubnormal (J ⊓ Subgroup.centralizer ({e} : Set G))
       (alphaOf 3 M ⊓ Subgroup.centralizer ({e} : Set G)) :=
-    Sec12a2.isSubnormal_inf hJα' _
+    ComponentClassification.GSThmB.Eight2.Three.open_inf hJα' _
   rw [inf_eq_left.2 hJe] at hsub
   have hTP : IsTwoPrimeComp (alphaOf 3 M ⊓ Subgroup.centralizer ({e} : Set G)) J :=
     isTwoPrimeComp_of_le (isTwoPrimeComp_self_of_hatSeven J hX hJp) (le_inf hJα hJe) hsub
@@ -705,23 +682,18 @@ omit [Finite G] in
 theorem compSet_le_alpha {M J : Subgroup G} (hJ : CompSet M J) : J ≤ alphaOf 3 M :=
   le_sup_of_le_right (le_iSup₂_of_le J ⟨rfl, hJ.1, hJ.2.1, hJ.2.2.1, hJ.2.2.2⟩ le_rfl)
 
-theorem exists_pow_eq_one_of_pCoreOf (H : Subgroup G) {g : G} (hg : g ∈ CFSG.Open.pCoreOf 2 H) :
-    ∃ k : ℕ, g ^ 2 ^ k = 1 := by
-  obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H ⟨g, hg⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
 theorem two_part_le_O2C {E M : Subgroup G} {e : G} (hE : IsUniquenessTwoLocal 3 E M)
     (he : e ∈ E) (he1 : e ≠ 1) {Y : Subgroup G}
     (hY : IsSubnormal Y (alphaOf 3 M ⊓ Subgroup.centralizer ({e} : Set G)))
     (hY2 : IsPGroup 2 ↥Y) : Y ≤ CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({e} : Set G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h1 : Y ≤ CFSG.Open.pCoreOf 2 (alphaOf 3 M ⊓ Subgroup.centralizer ({e} : Set G)) :=
-    Sec12a2.le_pCoreOf_of_isSubnormal hY hY2
+    AGLEmbedding.SubnormalCommute.le_pCoreOf_of_isSubnormal hY hY2
   exact h1.trans (hE.clause_b e he he1)
 
 omit [Finite G] in
 theorem isSubnormal_pCoreOf_self (Y : Subgroup G) : IsSubnormal (CFSG.Open.pCoreOf 2 Y) Y :=
-  Sec12a2.isSubnormal_of_normal (CFSG.LieType.BorelTits.pCoreOf_le 2 Y)
+  GLTheoremA.S11.y10xB_isSubnormal_of_normal_in (CFSG.LieType.BorelTits.pCoreOf_le 2 Y)
     ((Subgroup.normal_subgroupOf_iff_le_normalizer (CFSG.LieType.BorelTits.pCoreOf_le 2 Y)).2
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y))
 
@@ -751,7 +723,7 @@ theorem piece_power {E M : Subgroup G} {a e : G} {J : Subgroup G}
   refine h1.trans ?_
   apply two_part_le_O2C hE heE he1 (Y := CFSG.Open.pCoreOf 2 (J ⊓ Cg e))
   · exact Sec12a2.isSubnormal_trans (isSubnormal_pCoreOf_self (J ⊓ Cg e))
-      (Sec12a2.isSubnormal_inf hJα' _)
+      (ComponentClassification.GSThmB.Eight2.Three.open_inf hJα' _)
   · exact CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (J ⊓ Cg e)
 
 theorem piece_fpf {E M : Subgroup G} {a e : G} {J : Subgroup G}
@@ -765,12 +737,12 @@ theorem piece_fpf {E M : Subgroup G} {a e : G} {J : Subgroup G}
     have hgJa : g ∈ J ⊓ Cg a := CFSG.LieType.BorelTits.pCoreOf_le 2 _ hgV
     have hgJ : g ∈ J := (Subgroup.mem_inf.1 hgJa).1
     have hga : g ∈ Cg a := (Subgroup.mem_inf.1 hgJa).2
-    obtain ⟨k, hk⟩ := exists_pow_eq_one_of_pCoreOf _ hgV
+    obtain ⟨k, hk⟩ := Quasithin.S153E56e.R_two_pow _ hgV
     have hx := hfpf ⟨g, hgJ⟩ (Subgroup.mem_centralizer_singleton_iff.1 hga)
       (Subgroup.mem_centralizer_singleton_iff.1 hge) ⟨k, hk⟩
     exact Subgroup.mem_map.2 ⟨⟨g, hgJ⟩, hx, rfl⟩
   have hY : IsSubnormal (CFSG.Open.pCoreOf 2 J ⊓ Cg e) (alphaOf 3 M ⊓ Cg e) :=
-    Sec12a2.isSubnormal_inf (Sec12a2.isSubnormal_trans (isSubnormal_pCoreOf_self J) hJα') _
+    ComponentClassification.GSThmB.Eight2.Three.open_inf (Sec12a2.isSubnormal_trans (isSubnormal_pCoreOf_self J) hJα') _
   have hY2 : IsPGroup 2 ↥(CFSG.Open.pCoreOf 2 J ⊓ Cg e) :=
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 J).to_le inf_le_left
   exact fun g hg => two_part_le_O2C hE heE he1 hY hY2 (⟨hVsub hg, hg.2⟩ : g ∈ CFSG.Open.pCoreOf 2 J ⊓ Cg e)
@@ -791,7 +763,7 @@ theorem blockLayer_of_pow_inputs (hD : BlockDecomp) (hP : PowPiece) (hΔ : DiagP
   obtain ⟨hJC, hJT⟩ := hJ
   have hJα : J ≤ alphaOf 3 M := compSet_le_alpha hJC
   have hJα' : IsSubnormal J (alphaOf 3 M) :=
-    isSubnormal_of_le_of_le hJC.2.1 hJα (Sec12a.alphaOf_le_self (p := 3) M)
+    Quasithin.A3.subnormal_of_le_of_le hJC.2.1 hJα (Sec12a.alphaOf_le_self (p := 3) M)
   by_cases hfix : GLBConj e J = J
   · have he_norm := normalizer_of_glbConj_eq J e hfix
     obtain ⟨ι, πa, hπa, hA⟩ := hJT.2
@@ -1065,13 +1037,13 @@ theorem power_piece_of_perm (M J : Subgroup G) (a e : G) (_hJ : CompSet M J)
       have := hconjP h⁻¹ ((J ⊓ Cg e).inv_mem hh) _ hx
       simpa [mul_assoc] using this
   have hPP : P' ≤ CFSG.Open.pCoreOf 2 (J ⊓ Cg e) :=
-    Sec12a.le_pCoreOf_two_of_le_normalizer hP'sub hHnorm hP'2grp
+    ASVolI.burnsideF4nB_le_pCoreOf hP'sub hHnorm hP'2grp
   intro g hg
   obtain ⟨hgV, hgC⟩ := hg
   have hgJa : g ∈ J ⊓ Cg a := CFSG.LieType.BorelTits.pCoreOf_le 2 _ hgV
   have hgJ : g ∈ J := (Subgroup.mem_inf.1 hgJa).1
   have hgCa : g ∈ Cg a := (Subgroup.mem_inf.1 hgJa).2
-  obtain ⟨k, hk⟩ := exists_pow_eq_one_of_pCoreOf _ hgV
+  obtain ⟨k, hk⟩ := Quasithin.S153E56e.R_two_pow _ hgV
   have hgcomm : g = a * g * a⁻¹ := by
     have h := Subgroup.mem_centralizer_singleton_iff.1 hgCa
     calc g = (g * a) * a⁻¹ := by group

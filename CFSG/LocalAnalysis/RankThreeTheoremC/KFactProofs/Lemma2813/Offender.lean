@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813.TFacts
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -15,28 +19,6 @@ section B
 
 variable {A : Type} [Group A] [Finite A] {X K R P : Subgroup A}
 
-theorem off_isSimpleGroup_GL32 : IsSimpleGroup GL32 := by
-  have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 2)) :=
-    (CFSG.LinearGroups.linear_projective_simple (K := ZMod 2) (n := 3) (by norm_num)
-      (Or.inl le_rfl)).2.1
-  exact L32Insp.pslEquiv.symm.isSimpleGroup
-
-theorem off_normal_centralizer {G : Type*} [Group G] {Y W : Subgroup G}
-    (hYW : Y ≤ normalizer (W : Set G)) :
-    ((centralizer (W : Set G)).subgroupOf Y).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  rw [mem_subgroupOf, mem_centralizer_iff] at hn ⊢
-  intro w hw
-  have hg : (g : G)⁻¹ * w * (g : G) ∈ W := by
-    have := (mem_normalizer_iff.1 (hYW (inv_mem g.2)) w).1 hw
-    simpa using this
-  have h := hn _ hg
-  show w * ((g : G) * (n : G) * (g : G)⁻¹) = (g : G) * (n : G) * (g : G)⁻¹ * w
-  calc w * ((g : G) * (n : G) * (g : G)⁻¹)
-      = (g : G) * (((g : G)⁻¹ * w * (g : G)) * (n : G)) * (g : G)⁻¹ := by group
-    _ = (g : G) * ((n : G) * ((g : G)⁻¹ * w * (g : G))) * (g : G)⁻¹ := by rw [h]
-    _ = (g : G) * (n : G) * (g : G)⁻¹ * w := by group
-
 theorem Hyp2813.exists_offender (h : Hyp2813 X K R P) (hS : pCoreOf 2 P ≠ ⊥) :
     ∃ A₀ : Subgroup A, A₀ ∈ CFSG.thompsonAbelianSubgroups (pCoreOf 2 P) ∧
       ¬ A₀ ≤ pCoreOf 2 X := by
@@ -46,8 +28,8 @@ theorem Hyp2813.exists_offender (h : Hyp2813 X K R P) (hS : pCoreOf 2 P ≠ ⊥)
       normalizer (CFSG.thompsonSubgroup (pCoreOf 2 P) : Set A) :=
     normalizer_le_normalizer_thompsonSubgroup h.pCore_X_le_pCore_P hcon
   have hXN : X ≤ normalizer (CFSG.thompsonSubgroup (pCoreOf 2 P) : Set A) :=
-    (normalizer_pCoreOf X).trans hN
-  exact h.nofact (CFSG.thompsonSubgroup (pCoreOf 2 P)) (thompsonSubgroup_le' _)
+    (AGLEmbeddingD2.le_normalizer_twoCore X).trans hN
+  exact h.nofact (CFSG.thompsonSubgroup (pCoreOf 2 P)) (thompsonSubgroup_le _)
     (thompsonSubgroup_ne_bot hS) (thompsonSubgroup_characteristic _)
     (le_sup_of_le_right (le_inf le_rfl hXN))
 
@@ -61,7 +43,7 @@ theorem Hyp2813.exists_TT_not_T0 (h : Hyp2813 X K R P) (hS : pCoreOf 2 P ≠ ⊥
     intro v hv
     have hvT : v ∈ TT X := (h.mem_omegaCenter_S_iff.1 hv).1
     exact (((mem_T0_iff X).1 (hcon v hvT)).2 x hx).symm
-  exact h.nofact (CFSG.thompsonSubgroup (pCoreOf 2 P)) (thompsonSubgroup_le' _)
+  exact h.nofact (CFSG.thompsonSubgroup (pCoreOf 2 P)) (thompsonSubgroup_le _)
     (thompsonSubgroup_ne_bot hS) (thompsonSubgroup_characteristic _)
     (le_sup_of_le_left (le_inf le_rfl hXV))
 
@@ -72,7 +54,7 @@ theorem Hyp2813.faithful (h : Hyp2813 X K R P) (hS : pCoreOf 2 P ≠ ⊥) :
     Subgroup.le_normalizer.trans (normalizer_le_normalizer_TT X)
   have hCn : ((centralizer (TT X : Set A)).subgroupOf X).Normal := off_normal_centralizer hXT
   have hmapn : (((centralizer (TT X : Set A)).subgroupOf X).map ψ).Normal := hCn.map ψ hψs
-  have : IsSimpleGroup GL32 := off_isSimpleGroup_GL32
+  have : IsSimpleGroup GL32 := HardMathSupport.Meierfrankenfeld.AGL81.I542.isSimpleGroup_gl32
   have := hmapn
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
     (((centralizer (TT X : Set A)).subgroupOf X).map ψ) with hbot | htop
@@ -114,7 +96,7 @@ theorem Hyp2813.offender_ineq (h : Hyp2813 X K R P) (hS : pCoreOf 2 P ≠ ⊥) {
   have hTS : TT X ≤ pCoreOf 2 P := (TT_le_pCoreOf X).trans h.pCore_X_le_pCore_P
   have hTc : IsMulCommutative (TT X) :=
     IsMulCommutative.of_setLike_mul_comm fun _ ha _ hb => TT_comm X ha hb
-  have hA₀X : A₀ ≤ X := hAS.trans ((pCoreOf_le_self P).trans h.P_le)
+  have hA₀X : A₀ ≤ X := hAS.trans ((UniquenessCase.UC22.uc22p20b_pCoreOf_le P).trans h.P_le)
   have hCQ : A₀ ⊓ centralizer (TT X : Set A) = A₀ ⊓ pCoreOf 2 X := by
     apply le_antisymm
     · intro x hx
@@ -141,7 +123,7 @@ theorem Hyp2813.offender_ineq (h : Hyp2813 X K R P) (hS : pCoreOf 2 P ≠ ⊥) {
     · exact Subgroup.le_centralizer_iff.2 (sup_le hCT hTT)
   have hBA : Nat.card ↥((A₀ ⊓ centralizer (TT X : Set A)) ⊔ TT X) ≤ Nat.card ↥A₀ :=
     hAmax _ (sup_le (hCA.trans hAS) hTS) hBc
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := A₀ ⊓ centralizer (TT X : Set A)) (B := TT X)
     (hTC.trans (Subgroup.centralizer_le_normalizer _))
   rw [hCQ] at hprod hBA

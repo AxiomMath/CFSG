@@ -6,40 +6,13 @@ public import Mathlib.Data.ZMod.Defs
 import CFSG.Certificates.Kernel.Spor.PK.Basic
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Shared.Mathlib.Algebra.CharP.Two_2
 
 namespace CFSG.KS.SporSch.Tern
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.PK CFSG.KS.Mathieu Matrix
-
-theorem foldr_add (g : Nat → Nat) : ∀ (l : List Nat) (s : Nat),
-    l.foldr (fun j s => Nat.add s (g j)) s = s + (l.map g).sum
-  | [], s => by simp
-  | j :: l, s => by
-    rw [List.foldr_cons, foldr_add g l s, List.map_cons, List.sum_cons, Nat.add_eq]
-    omega
-
-theorem range_sum (g : Nat → Nat) (n : Nat) :
-    ((List.range n).map g).sum = ∑ j ∈ Finset.range n, g j := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
-    simp
-
-theorem foldN_add (n : Nat) (g : Nat → Nat) :
-    foldN n (fun j s => Nat.add s (g j)) 0 = ∑ j ∈ Finset.range n, g j := by
-  rw [foldN_eq, foldr_add, range_sum, Nat.zero_add]
-
-theorem nget_eq (l : List Nat) (i : Nat) : nget l i = l.getD i 0 := by
-  induction l generalizing i with
-  | nil => rfl
-  | cons x l ih =>
-    cases i with
-    | zero => rfl
-    | succ i =>
-      change nget l i = _
-      rw [ih]
-      simp
 
 theorem dig_eq (b i : Nat) : dig b i = b / 3 ^ i % 3 := rfl
 
@@ -139,7 +112,7 @@ theorem rows_ent {rows : List (List Nat)} {P : Nat} (h : rowsOK P rows = true) (
 theorem cw_eq (P b j : Nat) : cw P b j = (∑ i ∈ Finset.range 6, dig b i * ent P i j) % 3 := by
   have e : cw P b j =
       Nat.mod (foldN 6 (fun i s => Nat.add s (Nat.mul (dig b i) (ent P i j))) 0) 3 := rfl
-  rw [e, foldN_add]
+  rw [e, Orb.foldN_add]
   rfl
 
 theorem vecMul_msg {P : Nat} {Rm : Matrix (Fin 6) (Fin 12) (ZMod 3)}
@@ -222,7 +195,7 @@ theorem toFs_surj (F : Finset (Fin 12)) : ∃ x < 4096, toFs x = F := by
 theorem pop12_eq (x : Nat) : pop12 x = (toFs x).card := by
   have e : pop12 x = foldN 12 (fun j s => Nat.add s ((fun j => Nat.land (Nat.shiftRight x j) 1) j))
       0 := rfl
-  rw [e, foldN_add, toFs, Finset.card_filter,
+  rw [e, Orb.foldN_add, toFs, Finset.card_filter,
     ← Fin.sum_univ_eq_sum_range (fun j => Nat.land (Nat.shiftRight x j) 1)]
   refine Finset.sum_congr rfl fun j _ => ?_
   change x >>> (j : Nat) &&& 1 = _
@@ -249,7 +222,7 @@ theorem cnt_eq (P n : Nat) : cnt P n = ((Finset.range 729).filter fun m => wt P 
       fun b s => Nat.add s ((fun b => if wt P b = n then 1 else 0) b) := by
     funext b s
     by_cases hb : wt P b = n <;> simp [hb]
-  rw [e, hf, foldN_add, Finset.card_filter]
+  rw [e, hf, Orb.foldN_add, Finset.card_filter]
 
 theorem memL_iff (x : Nat) : ∀ S : List Nat, memL x S = true ↔ x ∈ S
   | [] => by simp [memL]
@@ -378,7 +351,7 @@ public theorem ternK_sound {rows : List (List Nat)} {P : Nat} {C S : List Nat}
   have hC : ∀ n < 13, cnt P n = C.getD n 0 := by
     intro n hn
     have := (allN_iff.1 h2) n hn
-    rwa [Nat.beq_eq, nget_eq] at this
+    rwa [Nat.beq_eq, PK.nget_eq] at this
   have hS3 : ∀ b < 729, wt P b = 6 → supp P b ∈ S := by
     intro b hb hw
     have := (allN_iff.1 h3) b hb

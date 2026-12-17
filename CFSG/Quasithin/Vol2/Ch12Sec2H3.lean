@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec2AffineN
 public import CFSG.GH74.M12.HypAsc
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.GH74.M12.HypGroup
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,12 +29,6 @@ abbrev H3 : Subgroup (GL (Fin 4) (ZMod 2)) := Subgroup.centralizer {AffN.tGL 3}
 theorem mat_mul (x y : ↥H3) : mat (x * y) = mat x * mat y := rfl
 
 @[expose] def tH : ↥H3 := ⟨AffN.tGL 3, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩
-
-theorem zmod_two_eq_zero_of_ne_one : ∀ x : ZMod 2, x ≠ 1 → x = 0 := by
-  decide
-
-theorem zmod_two_cases : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by
-  decide
 
 theorem shape {g : GL (Fin 4) (ZMod 2)} (hg : g ∈ H3) :
     (g : M4) 1 0 = 0 ∧ (g : M4) 2 0 = 0 ∧ (g : M4) 3 0 = 0 ∧ (g : M4) 3 1 = 0 ∧
@@ -55,7 +54,7 @@ theorem shape {g : GL (Fin 4) (ZMod 2)} (hg : g ∈ H3) :
     · exact h00
     · exact h01
     · exact h02
-    · exact zmod_two_eq_zero_of_ne_one _ hne
+    · exact ClassicalInvolution.Q3.Sec13.Polar.polar_zmod2_ne_one _ hne
   refine ⟨h13, h23, h00, h01, h02, ?_, h33⟩
   rw [← h33]
   linear_combination h03
@@ -196,23 +195,13 @@ theorem card_Q3 : Nat.card ↥Q3 = 32 := by
   rw [Nat.card_congr q3Equiv]
   simp
 
-theorem card_GL2 : Nat.card (GL (Fin 2) (ZMod 2)) = 6 := by
-  rw [Matrix.card_GL_field]
-  decide
-
 theorem card_H3 : Nat.card ↥H3 = 192 := by
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup Q3,
     Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective piH piH_surjective).toEquiv,
-    card_GL2, card_Q3]
+    natCard_GL_two, card_Q3]
 
 theorem isPGroup_Q3 : IsPGroup 2 ↥Q3 :=
   IsPGroup.of_card (n := 5) (by rw [card_Q3]; norm_num)
-
-theorem nonempty_gl2_mulEquiv_perm3 : Nonempty (GL (Fin 2) (ZMod 2) ≃* Equiv.Perm (Fin 3)) := by
-  let ua : GL (Fin 2) (ZMod 2) := ⟨!![1, 1; 0, 1], !![1, 1; 0, 1], by decide, by decide⟩
-  let ub : GL (Fin 2) (ZMod 2) := ⟨!![1, 0; 1, 1], !![1, 0; 1, 1], by decide, by decide⟩
-  have hab : ua * ub ≠ ub * ua := fun h => absurd (congrArg Units.val h) (by decide)
-  exact nonempty_mulEquiv_perm_three_of_card_six card_GL2 ua ub hab
 
 theorem quotient_perm_three : Nonempty (↥H3 ⧸ Q3 ≃* Equiv.Perm (Fin 3)) := by
   obtain ⟨e⟩ := nonempty_gl2_mulEquiv_perm3
@@ -230,7 +219,7 @@ theorem pCore_H3 : pCore 2 ↥H3 = Q3 := by
       Subgroup.Normal.map h1 e3.toMonoidHom e3.surjective
     have hNp : IsPGroup 2 (((pCore 2 ↥H3).map (QuotientGroup.mk' Q3)).map e3.toMonoidHom) :=
       (hK2.map (QuotientGroup.mk' Q3)).map e3.toMonoidHom
-    have hbot := eq_bot_of_normal_isPGroup_perm_three
+    have hbot := normal_isPGroup_perm_three_eq_bot
       (((pCore 2 ↥H3).map (QuotientGroup.mk' Q3)).map e3.toMonoidHom) hNp
     have hmem : e3 (QuotientGroup.mk' Q3 k) ∈
         ((pCore 2 ↥H3).map (QuotientGroup.mk' Q3)).map e3.toMonoidHom :=
@@ -358,7 +347,7 @@ theorem center_Q3_eq : Subgroup.center ↥Q3 = Subgroup.zpowers tQ := by
     have hc1 : c1 = 0 := congrFun hq 2
     have hc2 : c2 = 0 := congrFun hq 3
     rw [ha1, ha2, hc1, hc2] at e1
-    rcases zmod_two_cases b with hb | hb
+    rcases zmod2_cases b with hb | hb
     · have : q = 1 := by
         apply Subtype.ext
         apply Subtype.ext
@@ -382,11 +371,6 @@ theorem center_Q3_eq : Subgroup.center ↥Q3 = Subgroup.zpowers tQ := by
 
 theorem card_center_Q3 : Nat.card (Subgroup.center ↥Q3) = 2 := by
   rw [center_Q3_eq, Nat.card_zpowers, orderOf_tQ]
-
-theorem sq_rho (v : Multiplicative (Fin 4 → ZMod 2)) : v ^ 2 = 1 := by
-  rw [pow_two]
-  funext i
-  exact CharTwo.add_self_eq_zero _
 
 theorem isElementaryAbelian_Q3 : IsElementaryAbelian 2 (↥Q3 ⧸ Subgroup.center ↥Q3) := by
   have hcomm : ∀ a b : ↥Q3 ⧸ Subgroup.center ↥Q3, a * b = b * a := by
@@ -459,7 +443,7 @@ theorem centralizer_order_three (x : ↥H3) (hx : orderOf x = 3) (q : ↥H3) (hq
   obtain ⟨hc1, hc2⟩ := (fpf _ _ _ _ c1 c2 hB3 hB1).2 (by linear_combination -e13)
     (by linear_combination -e23)
   rw [ha1, ha2, hc1, hc2] at e
-  rcases zmod_two_cases b with hb | hb
+  rcases zmod2_cases b with hb | hb
   · have : q = 1 := by
       apply Subtype.ext
       apply Units.ext

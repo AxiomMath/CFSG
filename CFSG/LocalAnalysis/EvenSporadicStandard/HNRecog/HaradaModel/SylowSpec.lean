@@ -17,9 +17,6 @@ open Subgroup
 
 section Cert
 
-theorem sylow_card : Nat.card ↥(wordSubgroup sWords) = 2 ^ 11 :=
-  Certificates.certificate441662.sylow_card
-
 theorem elemA_mem_sylow : elemA ∈ wordSubgroup sWords :=
   Certificates.certificate441662.a_mem
 

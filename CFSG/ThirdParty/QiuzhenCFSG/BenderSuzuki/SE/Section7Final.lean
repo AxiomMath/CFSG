@@ -8,6 +8,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixII.proposition_1
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.InvolutionCore
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.StrongEmbeddingOddCore
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.CentralizerControl
+import CFSG.Mathlib.GroupTheory.Sylow
 
 namespace CFSG
 end CFSG
@@ -36,21 +37,6 @@ universe u
 
 set_option maxHeartbeats 1000000
 set_option synthInstance.maxHeartbeats 1000000
-
-private theorem subgroupOf_le_pPrimeCore_map
-    {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {K H : Subgroup G} (hKH : K ≤ H) [hKN : (K.subgroupOf H).Normal]
-    (hcop : Nat.Coprime p (Nat.card K)) :
-    K ≤ (pPrimeCore p ↥H).map H.subtype := by
-  have hcard : Nat.card (K.subgroupOf H) = Nat.card K :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKH).toEquiv
-  have hcop' : Nat.Coprime p (Nat.card (K.subgroupOf H)) := by
-    rw [hcard]
-    exact hcop
-  have hsub : K.subgroupOf H ≤ pPrimeCore p ↥H :=
-    le_sSup ⟨hKN, hcop'⟩
-  simpa [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hKH] using
-    (Subgroup.map_mono (f := H.subtype) hsub)
 
 /-- The source data available immediately after Proposition 7.2. -/
 public structure Theorem4bSection7SecondStage
@@ -121,7 +107,7 @@ public theorem IsStronglyEmbedded.theorem4b_section7_secondStage
 /-- If a coprime solvable action saturates its target and that target has a
 nontrivial `p`-subgroup, then the induced action on its first nontrivial
 `p`-layer cannot be trivial. -/
-private theorem theorem4b_section7_nontrivial_pCore_quotient_action
+public theorem theorem4b_section7_nontrivial_pCore_quotient_action
     {H A : Type*} [Group H] [Finite H] [Group A] [Finite A]
     [MulDistribMulAction A H]
     (p : ℕ) [Fact p.Prime]
@@ -160,7 +146,7 @@ private theorem theorem4b_section7_nontrivial_pCore_quotient_action
     Nat.Coprime.of_dvd_right (Subgroup.card_quotient_dvd_card K) hcoprime
   have htrivQ : ActsTrivially (A := A) (G := H ⧸ K) := by
     intro a q
-    exact section8_element_actsTrivially_of_centralizes_fitting_of_coprime
+    exact element_actsTrivially_of_centralizes_fitting_of_coprime
       hsolvQ hcoprimeQ a (fun f => by
         have hfP : (f : H ⧸ K) ∈ pCore p (H ⧸ K) := by
           rw [← hfitQ]
@@ -202,7 +188,7 @@ private theorem theorem4b_section7_nontrivial_pCore_quotient_action
 
 /-- A nontrivial action on the canonical `p`-layer of `[E,A]` is visible in
 the commutator with every Sylow `p`-subgroup of `E`. -/
-private theorem theorem4b_section7_p_dvd_commutator_card
+public theorem theorem4b_section7_p_dvd_commutator_card
     {X : Type*} [Group X] [Finite X]
     (p : ℕ) [Fact p.Prime] (E A : Subgroup X)
     (hA_norm_E : A ≤ Subgroup.normalizer (E : Set X)) :
@@ -508,58 +494,6 @@ private theorem theorem4bIsSylowSubgroupOf_isPGroup_final
   rcases hP with ⟨PE, rfl⟩
   exact PE.isPGroup.map E.subtype
 
-private theorem theorem4bIsSylowSubgroupOf_le_final
-    {X : Type u} [Group X] {p : ℕ} {P E : Subgroup X}
-    (hP : theorem4bIsSylowSubgroupOf p P E) : P ≤ E := by
-  rcases hP with ⟨PE, rfl⟩
-  intro x hx
-  rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
-  exact y.property
-
-private theorem theorem4bIsSylowSubgroupOf_of_le_final
-    {X : Type u} [Group X] [Finite X] {p : ℕ}
-    {P E D : Subgroup X}
-    (hp : Nat.Prime p)
-    (hPsyl : theorem4bIsSylowSubgroupOf p P D)
-    (hPE : P ≤ E) (hED : E ≤ D) :
-    theorem4bIsSylowSubgroupOf p P E := by
-  classical
-  let : Fact p.Prime := ⟨hp⟩
-  rcases hPsyl with ⟨PD, hP⟩
-  let ED : Subgroup D := E.subgroupOf D
-  have hPDle : (PD : Subgroup D) ≤ ED := by
-    intro x hx
-    change (x : X) ∈ E
-    apply hPE
-    rw [hP]
-    exact Subgroup.mem_map_of_mem D.subtype hx
-  let PED : Sylow p ED := PD.subtype hPDle
-  let e : ED ≃* E := Subgroup.subgroupOfEquivOfLe hED
-  let PE : Sylow p E := PED.mapSurjective (f := e.toMonoidHom) e.surjective
-  refine ⟨PE, ?_⟩
-  apply le_antisymm
-  · intro x hxP
-    rw [hP] at hxP
-    rcases Subgroup.mem_map.mp hxP with ⟨xD, hxPD, rfl⟩
-    apply Subgroup.mem_map.mpr
-    let xED : ED := ⟨xD, hPDle hxPD⟩
-    refine ⟨e xED, ?_, rfl⟩
-    have hxPED : xED ∈ PED := hxPD
-    simpa [PE] using Subgroup.mem_map_of_mem e.toMonoidHom hxPED
-  · intro x hx
-    rcases Subgroup.mem_map.mp hx with ⟨xE, hxPE, rfl⟩
-    have hxPE' : xE ∈ (PED : Subgroup ED).map e.toMonoidHom := by
-      simpa [PE] using hxPE
-    rcases Subgroup.mem_map.mp hxPE' with ⟨xED, hxPED, hx⟩
-    change (xED : D) ∈ (PD : Subgroup D) at hxPED
-    rw [hP]
-    apply Subgroup.mem_map.mpr
-    refine ⟨(xED : D), hxPED, ?_⟩
-    change (xED : X) = (xE : X)
-    calc
-      (xED : X) = (e xED : X) := by rfl
-      _ = (xE : X) := congrArg (fun y : E => (y : X)) hx
-
 /-- Lemma 7.3 supplies an initial admissible subgroup for the finite maximal
 choice: take a `z`-invariant Sylow subgroup `P` of `E` containing `W`, and set
 both `Q` and `P₁` equal to `P`. -/
@@ -581,7 +515,7 @@ public theorem IsStronglyEmbedded.theorem4b_section7_initial_admissibleQ
     apply d.data.hWne
     exact bot_unique (by simpa [hPbot] using hWP)
   have hPE : P ≤ theorem4bSection7E M d.data.z s.beta :=
-    theorem4bIsSylowSubgroupOf_le_final hPsylow
+    theorem4bIsSylowSubgroupOf_le_section7 hPsylow
   let a : Theorem4bSection7AdmissibleQ d s := {
     Q := P
     hQp := hPp
@@ -673,7 +607,7 @@ private theorem theorem4b_section7_factorization_lt_normalizerIn_of_not_sylow
   have hlt := External.hkt_factorization_lt_ambient_normalizer_of_lt_sylow
     (S := S) hPDltS
   have hcardPD : Nat.card PD = Nat.card P :=
-    natCard_subgroupOf_eq P D hPD
+    rankThree_card_subgroupOf_eq P D hPD
   have hnorm : Subgroup.normalizer (PD : Set D) =
       (Subgroup.normalizer (P : Set X)).subgroupOf D := by
     exact (Subgroup.subgroupOf_normalizer_eq hPD).symm
@@ -756,26 +690,6 @@ private theorem theorem4b_section7_normalizerIn_card_eq_of_sylow
   rw [hNDconj] at hcardConj
   exact hcardConj.symm
 
-private theorem theorem4bIsSylowSubgroupOf_of_subgroup_card_eq_final
-    {X : Type u} [Group X] [Finite X] {p : ℕ}
-    {P Q E : Subgroup X}
-    (hp : Nat.Prime p)
-    (hPsyl : theorem4bIsSylowSubgroupOf p P E)
-    (hQE : Q ≤ E) (hcard : Nat.card Q = Nat.card P) :
-    theorem4bIsSylowSubgroupOf p Q E := by
-  let : Fact p.Prime := ⟨hp⟩
-  rcases hPsyl with ⟨PE, hP⟩
-  have hPcard : Nat.card P = p ^ (Nat.card E).factorization p := by
-    rw [hP, Subgroup.card_map_of_injective E.subtype_injective]
-    exact Sylow.card_eq_multiplicity PE
-  have hQEcard : Nat.card (Q.subgroupOf E) =
-      p ^ (Nat.card E).factorization p := by
-    rw [natCard_subgroupOf_eq Q E hQE, hcard, hPcard]
-  let QE : Sylow p E := Sylow.ofCard (Q.subgroupOf E) hQEcard
-  refine ⟨QE, ?_⟩
-  change Q = (Q.subgroupOf E).map E.subtype
-  rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hQE]
-
 private theorem theorem4bIsSylowSubgroupOf_card_eq_final
     {X : Type u} [Group X] [Finite X] {p : ℕ}
     {P Q E : Subgroup X}
@@ -843,7 +757,7 @@ public theorem IsStronglyEmbedded.theorem4b_section7_maximalQ_normalizer_chain
     rw [hinit]
     exact a₀.hP₁sylow
   have hP₀leD : a₀.Q ≤ D :=
-    (theorem4bIsSylowSubgroupOf_le_final hP₀sylE).trans hED
+    (theorem4bIsSylowSubgroupOf_le_section7 hP₀sylE).trans hED
   have hP₀notD : ¬ theorem4bIsSylowSubgroupOf d.data.p a₀.Q D := by
     intro hP₀D
     have heq := (d.lemma62 hM s.hbetaK s.hbetaNe).1
@@ -851,7 +765,7 @@ public theorem IsStronglyEmbedded.theorem4b_section7_maximalQ_normalizer_chain
     rw [heq] at hltCard
     exact (Nat.lt_irrefl _ hltCard)
   have hP₁leD : a.P₁ ≤ D :=
-    (theorem4bIsSylowSubgroupOf_le_final a.hP₁sylow).trans hED
+    (theorem4bIsSylowSubgroupOf_le_section7 a.hP₁sylow).trans hED
   have hcardP₀P₁ : Nat.card a₀.Q = Nat.card a.P₁ := by
     rw [hinit]
     exact theorem4bIsSylowSubgroupOf_card_eq_final
@@ -859,7 +773,7 @@ public theorem IsStronglyEmbedded.theorem4b_section7_maximalQ_normalizer_chain
   have hP₁notD : ¬ theorem4bIsSylowSubgroupOf d.data.p a.P₁ D := by
     intro hP₁D
     apply hP₀notD
-    exact theorem4bIsSylowSubgroupOf_of_subgroup_card_eq_final
+    exact theorem4bIsSylowSubgroupOf_of_subgroup_card_eq_section7
       d.data.hp hP₁D hP₀leD hcardP₀P₁
   have hP₁p : IsPGroup d.data.p a.P₁ :=
     theorem4bIsSylowSubgroupOf_isPGroup_final a.hP₁sylow
@@ -960,7 +874,7 @@ public theorem IsStronglyEmbedded.theorem4b_section7_maximalQData
       theorem4bSection7D M s.beta
     exact inf_le_left
   have hP₁D : a.P₁ ≤ D :=
-    (theorem4bIsSylowSubgroupOf_le_final a.hP₁sylow).trans hED
+    (theorem4bIsSylowSubgroupOf_le_section7 a.hP₁sylow).trans hED
   have hP₁NDQ : a.P₁ ≤ NDQ := by
     exact le_inf hP₁D a.hP₁NormQ
   have htNormD : a.t ∈ Subgroup.normalizer (D : Set X) := by
@@ -969,7 +883,7 @@ public theorem IsStronglyEmbedded.theorem4b_section7_maximalQData
       (beta := theorem4bSection7Base (X := X) (M := M))
       a.ht (Subgroup.mem_top a.t)
     simpa [D, theorem4bSection7D, theorem4bSection7Base,
-      baseCoset_stabilizer, a.htBase] using hnorm
+      MulAction.stabilizer_quotient, a.htBase] using hnorm
   have htNormNQ : a.t ∈
       Subgroup.normalizer (Subgroup.normalizer (a.Q : Set X) : Set X) :=
     Subgroup.le_normalizer a.htNormQ
@@ -1203,64 +1117,6 @@ public theorem exists_invariant_sylow_containing_of_pPrimeCore_sup_centralizer_e
   · simpa [S] using hPQ
   · simpa [S] using huNormQ
 
-/-- The operational `Z*` factorization inherited by a subgroup containing the
-centralizer of the distinguished involution. -/
-private theorem theorem4b_lemma710_factorization_subgroup
-    {G : Type*} [Group G] [Finite G]
-    (M : Subgroup G) {z : G} (hzM : z ∈ M)
-    (hcentM : Subgroup.centralizer ({z} : Set G) ≤ M)
-    (hfactor : pPrimeCore 2 G ⊔
-      Subgroup.centralizer ({z} : Set G) = ⊤) :
-    let zM : M := ⟨z, hzM⟩
-    pPrimeCore 2 M ⊔ Subgroup.centralizer ({zM} : Set M) = ⊤ := by
-  classical
-  let zM : M := ⟨z, hzM⟩
-  let O : Subgroup G := pPrimeCore 2 G
-  let OM : Subgroup M := O.comap M.subtype
-  have hOnormal : O.Normal := by
-    dsimp [O]
-    exact pPrimeCore_normal
-  let : O.Normal := hOnormal
-  have hOMnormal : OM.Normal := by infer_instance
-  let : OM.Normal := hOMnormal
-  have hOMmapLe : OM.map M.subtype ≤ O := by
-    rw [Subgroup.map_le_iff_le_comap]
-  have hOMcard : Nat.card OM ∣ Nat.card O := by
-    calc
-      Nat.card OM = Nat.card (OM.map M.subtype) := by
-        symm
-        exact Subgroup.card_map_of_injective M.subtype_injective
-      _ ∣ Nat.card O := Subgroup.card_dvd_of_le hOMmapLe
-  have hOcop : Nat.Coprime 2 (Nat.card O) := by
-    simpa [O] using pPrimeCore_coprime_card (p := 2) (G := G)
-  have hOMcop : Nat.Coprime 2 (Nat.card OM) :=
-    Nat.Coprime.of_dvd_right hOMcard hOcop
-  have hOMle : OM ≤ pPrimeCore 2 M := le_sSup ⟨hOMnormal, hOMcop⟩
-  apply top_unique
-  intro m _hm
-  have hmSup : (m : G) ∈ O ⊔ Subgroup.centralizer ({z} : Set G) := by
-    rw [hfactor]
-    trivial
-  rcases Subgroup.mem_sup_of_normal_left.mp hmSup with
-    ⟨o, hoO, c, hcC, hoc⟩
-  have hcM : c ∈ M := hcentM hcC
-  have hoM : o ∈ M := by
-    have : (m : G) * c⁻¹ ∈ M := M.mul_mem m.property (M.inv_mem hcM)
-    rwa [← hoc, mul_inv_cancel_right] at this
-  let oM : M := ⟨o, hoM⟩
-  let cM : M := ⟨c, hcM⟩
-  have hoOM : oM ∈ OM := hoO
-  have hoCore : oM ∈ pPrimeCore 2 M := hOMle hoOM
-  have hcCM : cM ∈ Subgroup.centralizer ({zM} : Set M) := by
-    apply Subgroup.mem_centralizer_singleton_iff.mpr
-    apply Subtype.ext
-    exact Subgroup.mem_centralizer_singleton_iff.mp hcC
-  have hprod := Subgroup.mul_mem_sup hoCore hcCM
-  have hprodEq : oM * cM = m := by
-    apply Subtype.ext
-    exact hoc
-  rwa [hprodEq] at hprod
-
 /-- Cardinality comparison with a Sylow subgroup represented in an ambient
 group by `theorem4bIsSylowSubgroupOf`. -/
 private theorem theorem4b_lemma710_card_le_sylow_of_isPGroup
@@ -1276,7 +1132,7 @@ private theorem theorem4b_lemma710_card_le_sylow_of_isPGroup
   obtain ⟨S, hPES⟩ := hPEp.exists_le_sylow
   rcases hQsyl with ⟨QE, hQeq⟩
   calc
-    Nat.card P = Nat.card PE := (natCard_subgroupOf_eq P E hPE).symm
+    Nat.card P = Nat.card PE := (rankThree_card_subgroupOf_eq P E hPE).symm
     _ ≤ Nat.card (S : Subgroup E) := Subgroup.card_le_of_le hPES
     _ = Nat.card (QE : Subgroup E) := by
       rw [S.card_eq_multiplicity, QE.card_eq_multiplicity]
@@ -1301,7 +1157,7 @@ private theorem theorem4b_lemma710_card_le_P₁_of_le_tripleStabilizer
         MulAction.stabilizer X (w • delta)) :
     Nat.card P ≤ Nat.card a.P₁ := by
   obtain ⟨g, hgGamma, hgDelta, hgw⟩ :=
-    lemma61_triple_transport hM htwo d.data.hzM d.data.hz hw
+    lemma73_triple_transport hM htwo d.data.hzM d.data.hz hw
       hwGamma hgammaDelta s.hbetaNe
   have hconj := lemma73_tripleStabilizer_conjBy_eq_E
     hgGamma hgDelta hgw
@@ -1399,7 +1255,7 @@ public theorem IsStronglyEmbedded.theorem4b_lemma710
   have hzAI : IsInvolution zA := IsInvolution.subtype hzNI hzNA
   have hzAFactor : pPrimeCore 2 NA ⊔
       Subgroup.centralizer ({zA} : Set NA) = ⊤ := by
-    simpa [zA] using theorem4b_lemma710_factorization_subgroup
+    simpa [zA] using lemma311_factorization_subgroup
       NA hzNA hcentNA hzFactor
   obtain ⟨Pstar, _hbot, hzANormPstar⟩ :=
     exists_invariant_sylow_containing_of_pPrimeCore_sup_centralizer_eq_top
@@ -1441,7 +1297,7 @@ public theorem IsStronglyEmbedded.theorem4b_lemma710
       Subgroup.mem_map.mpr ⟨zN, hzNNormPstarN, rfl⟩
     exact (Subgroup.le_normalizer_map (H := PstarN) N.subtype) hzMap
   have hRleNDQ : q.R ≤ theorem4bSection7NormalizerInD M s.beta a.Q :=
-    theorem4bIsSylowSubgroupOf_le_final q.hRsylow
+    theorem4bIsSylowSubgroupOf_le_section7 q.hRsylow
   have hRN : q.R ≤ N := by
     exact hRleNDQ.trans inf_le_right
   let RN : Subgroup N := q.R.subgroupOf N
@@ -1456,7 +1312,7 @@ public theorem IsStronglyEmbedded.theorem4b_lemma710
     exact hRp.of_equiv (Subgroup.subgroupOfEquivOfLe hRN).symm
   have hRcard_le_PstarN : Nat.card q.R ≤ Nat.card PstarN := by
     have hcardRN : Nat.card RN = Nat.card q.R :=
-      natCard_subgroupOf_eq q.R N hRN
+      rankThree_card_subgroupOf_eq q.R N hRN
     rw [← hcardRN]
     exact theorem4b_lemma710_card_le_sylow_of_isPGroup d.data.hp
       hRNp hRNA ⟨Pstar, rfl⟩
@@ -1510,7 +1366,7 @@ public theorem IsStronglyEmbedded.theorem4b_lemma710
     have hnFix : ((n : N) : X) • alpha = alpha :=
       hPstarUniqueX _ hfixConj
     change ((n : N) : X) ∈ M
-    rw [← baseCoset_stabilizer M]
+    rw [← MulAction.stabilizer_quotient M]
     exact MulAction.mem_stabilizer_iff.mpr (by
       simpa [alpha, theorem4bSection7Base] using hnFix)
   have hPstarSylowTop : theorem4bIsSylowSubgroupOf d.data.p PstarN
@@ -1665,7 +1521,7 @@ private theorem theorem4b_twoRank_involutionCore_of_twoRank
   let EL : Subgroup (involutionCore G) := E.subgroupOf (involutionCore G)
   refine ⟨EL, ?_, ?_⟩
   · rw [show Nat.card EL = Nat.card E from
-      natCard_subgroupOf_eq E (involutionCore G) hEcore]
+      rankThree_card_subgroupOf_eq E (involutionCore G) hEcore]
     exact hEcard
   · intro x
     apply Subtype.ext
@@ -1707,7 +1563,7 @@ private theorem theorem4b_twoRank_stronglyEmbedded
   let AM : Subgroup M := A.subgroupOf M
   refine ⟨AM, ?_, ?_⟩
   · rw [show Nat.card AM = Nat.card A from
-      natCard_subgroupOf_eq A M hAM]
+      rankThree_card_subgroupOf_eq A M hAM]
     exact hAcard.trans hEcard
   · intro x
     apply Subtype.ext
@@ -2132,12 +1988,6 @@ public theorem theorem4b_section7_sevenF
   exact Subgroup.map_comap_eq_self_of_surjective
     (QuotientGroup.mk'_surjective (theorem4bSection7O1 M Q)) _
 
-/-- Equation `(7G)`: `M₂` is normal in `M₁`. -/
-public theorem theorem4b_section7_sevenG
-    {X : Type*} [Group X] (M Q : Subgroup X) :
-    (theorem4bSection7M2 M Q).Normal :=
-  theorem4bSection7M2_normal M Q
-
 /-- The source subgroup `M₂`, mapped back into `X`. -/
 @[expose] public def theorem4bSection7M2InX
     {X : Type*} [Group X] (M Q : Subgroup X) : Subgroup X :=
@@ -2208,7 +2058,7 @@ private theorem theorem4b_section7_quotient_sup_isPGroup
     rw [← hbr, map_mul, hqb, one_mul]
   exact IsPGroup.of_surjective hRp f hf
 
-private theorem theorem4b_section7_pPrimeCore_sup_eq
+public theorem theorem4b_section7_pPrimeCore_sup_eq
     {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     (B R : Subgroup G)
     (hRnorm : R ≤ Subgroup.normalizer (B : Set G))
@@ -2266,7 +2116,7 @@ private theorem theorem4b_section7_pPrimeCore_sup_eq
           H.subtype_injective)]
     exact pPrimeCore_coprime_card (p := p) (G := H)
   have hfirst : OHX ≤ OBX := by
-    exact subgroupOf_le_pPrimeCore_map (p := p) hOHXleB hOHXcop
+    exact subgroupOf_le_pPrimeCore_map_local (p := p) hOHXleB hOHXcop
   have hOBXleH : OBX ≤ H := by
     intro x hx
     exact hBH (by
@@ -2287,7 +2137,7 @@ private theorem theorem4b_section7_pPrimeCore_sup_eq
           (f := B.subtype) B.subtype_injective)]
     exact pPrimeCore_coprime_card (p := p) (G := B)
   have hsecond : OBX ≤ OHX := by
-    exact subgroupOf_le_pPrimeCore_map (p := p) hOBXleH hOBXcop
+    exact subgroupOf_le_pPrimeCore_map_local (p := p) hOBXleH hOBXcop
   exact le_antisymm (by simpa [OHX, OBX, H] using hfirst)
     (by simpa [OHX, OBX, H] using hsecond)
 
@@ -2322,7 +2172,7 @@ private theorem theorem4b_section7_inf_pPrimeCore_le_pPrimeCore_map
   have hKcop : Nat.Coprime p (Nat.card K) :=
     Nat.Coprime.of_dvd_right (Subgroup.card_dvd_of_le inf_le_left) hOAcop
   simpa [K, OA] using
-    subgroupOf_le_pPrimeCore_map (p := p) hKleB hKcop
+    subgroupOf_le_pPrimeCore_map_local (p := p) hKleB hKcop
 
 /-! If the ambient image of `O_{p′}(A)` has odd order, then it already lies
     in `O_{2′}(A)`, so the two-stage source subgroup `theta(A)` is exactly
@@ -2357,7 +2207,7 @@ private theorem theorem4b_section7_theta_eq_pPrimeCore_of_odd
     have hPXtwoCop : Nat.Coprime 2 (Nat.card PX) :=
       hodd.coprime_two_left
     simpa [PX, O, corollary64OddCore, twoPrimeCore] using
-      (subgroupOf_le_pPrimeCore_map (p := 2) hPXleA hPXtwoCop)
+      (subgroupOf_le_pPrimeCore_map_local (p := 2) hPXleA hPXtwoCop)
   have hOleA : O ≤ A := by
     simpa [O, corollary64OddCore] using
       (Subgroup.map_subtype_le (twoPrimeCore A))
@@ -2368,7 +2218,7 @@ private theorem theorem4b_section7_theta_eq_pPrimeCore_of_odd
     exact hOnormPX
   have hPXleT : PX ≤ T := by
     simpa [T, corollary64Theta] using
-      (subgroupOf_le_pPrimeCore_map (p := p) hPXleO hPXcop)
+      (subgroupOf_le_pPrimeCore_map_local (p := p) hPXleO hPXcop)
   have : (twoPrimeCore A).Characteristic := by
     simpa [twoPrimeCore] using
       (pPrimeCore_characteristic (p := 2) (G := A))
@@ -2399,7 +2249,7 @@ private theorem theorem4b_section7_theta_eq_pPrimeCore_of_odd
           (f := O.subtype) O.subtype_injective)]
     exact pPrimeCore_coprime_card (p := p) (G := O)
   have hTlePX : T ≤ PX := by
-    exact subgroupOf_le_pPrimeCore_map (p := p) hTleA hTcop
+    exact subgroupOf_le_pPrimeCore_map_local (p := p) hTleA hTcop
   exact le_antisymm hTlePX hPXleT
 
 private theorem theorem4b_section7_pPrimeCore_odd_of_mulEquiv
@@ -2425,7 +2275,7 @@ public theorem theorem4b_section7_R_le_normalizer_NCore
       (theorem4bSection7NCore q.chosen.Q : Set X) := by
   let N : Subgroup X := Subgroup.normalizer (q.chosen.Q : Set X)
   have hRN : q.R ≤ N :=
-    (theorem4bIsSylowSubgroupOf_le_final q.hRsylow).trans inf_le_right
+    (theorem4bIsSylowSubgroupOf_le_section7 q.hRsylow).trans inf_le_right
   have hNnormN0 : N ≤ Subgroup.normalizer
       ((involutionCore N).map N.subtype : Set X) := by
     exact Subgroup.le_normalizer.trans
@@ -2447,7 +2297,7 @@ public theorem theorem4b_section7_R_le_normalizer_M1
   let A : Subgroup N0 := theorem4bSection7M1 M q.chosen.Q
   let AX : Subgroup X := theorem4bSection7M1InX M q.chosen.Q
   have hRM : q.R ≤ M :=
-    (theorem4bIsSylowSubgroupOf_le_final q.hRsylow).trans
+    (theorem4bIsSylowSubgroupOf_le_section7 q.hRsylow).trans
       (inf_le_left.trans inf_le_left)
   have hRN0 : q.R ≤ Subgroup.normalizer (N0 : Set X) := by
     simpa [N0] using theorem4b_section7_R_le_normalizer_NCore q
@@ -2558,19 +2408,6 @@ public theorem theorem4b_section7_R_le_normalizer_M2
   apply Subgroup.mem_map.mpr
   refine ⟨(eA xA : A), ?_, rfl⟩
   exact Subgroup.mem_map_of_mem A.subtype hexA2
-
-/-- A subgroup normalized by the right commutator factor contains the
-resulting subgroup commutator. -/
-private theorem theorem4b_commutator_le_left_of_le_normalizer
-    {G : Type*} [Group G] {K P : Subgroup G}
-    (hPnormK : P ≤ Subgroup.normalizer (K : Set G)) :
-    ⁅K, P⁆ ≤ K := by
-  rw [Subgroup.commutator_le]
-  intro k hk p hp
-  have hpNorm : p ∈ Subgroup.normalizer (K : Set G) := hPnormK hp
-  have hpkInv : p * k⁻¹ * p⁻¹ ∈ K :=
-    (Subgroup.mem_normalizer_iff.mp hpNorm k⁻¹).1 (K.inv_mem hk)
-  simpa [commutatorElement_def, mul_assoc] using K.mul_mem hk hpkInv
 
 /-- Quotient glue for the source assertion `z ∈ M₂`: an involution in `M₁`
 whose involution-core image is a normal `2`-subgroup of the quotient lies in
@@ -2805,7 +2642,7 @@ public theorem IsStronglyEmbedded.theorem4b_section7_commutator_le_M2
       (theorem4bSection7M2InX M q.chosen.Q : Set X) :=
     q.hP₁R.trans (theorem4b_section7_R_le_normalizer_M2 q)
   exact (Subgroup.commutator_mono hzPow le_rfl).trans
-    (theorem4b_commutator_le_left_of_le_normalizer hP₁Norm)
+    (Quasithin.F112W.commutator_le_self_of_le_normalizer hP₁Norm)
 
 /-- Equation `(7D)` excludes the distinguished involution from the ambient
 copy of `O_{p'}(M̂₂)`. -/
@@ -2842,7 +2679,7 @@ public theorem theorem4b_section7_z_not_mem_pPrimeCore_M2Hat
     simpa [H, O, OX] using hzO
   have hCO : C ≤ OX := by
     exact (Subgroup.commutator_mono hzPowO le_rfl).trans
-      (theorem4b_commutator_le_left_of_le_normalizer hP₁normO)
+      (Quasithin.F112W.commutator_le_self_of_le_normalizer hP₁normO)
   have hcardDvd : Nat.card C ∣ Nat.card OX :=
     Subgroup.card_dvd_of_le hCO
   have hOcop : Nat.Coprime d.data.p (Nat.card OX) := by
@@ -3309,31 +3146,6 @@ private theorem theorem4b_section7_exists_sylow_normal_le
   rw [hval]
   exact hxS
 
-/-- If a Sylow subgroup maps into a quotient of order coprime to its prime,
-then it lies in the quotient kernel. -/
-private theorem theorem4b_section7_sylow_le_of_quotient_coprime
-    {G : Type*} [Group G] [Finite G] {N : Subgroup G} [N.Normal]
-    {p : ℕ} [Fact p.Prime] (P : Sylow p G)
-    (hcop : Nat.Coprime p (Nat.card (G ⧸ N))) :
-    (P : Subgroup G) ≤ N := by
-  classical
-  let q : G →* G ⧸ N := QuotientGroup.mk' N
-  let Pbar : Subgroup (G ⧸ N) := (P : Subgroup G).map q
-  have hPbarp : IsPGroup p Pbar := P.isPGroup.map q
-  have hPbarcop : Nat.Coprime p (Nat.card Pbar) :=
-    Nat.Coprime.of_dvd_right (Subgroup.card_subgroup_dvd_card Pbar) hcop
-  have hPbarCard : Nat.card Pbar = 1 := by
-    rcases hPbarp.card_eq_or_dvd with hcard | hdiv
-    · exact hcard
-    · exact False.elim
-        (((Fact.out : Nat.Prime p).coprime_iff_not_dvd).1 hPbarcop hdiv)
-  have hPbarBot : Pbar = ⊥ := Subgroup.card_eq_one.mp hPbarCard
-  intro x hx
-  have hxbar : q x ∈ Pbar := Subgroup.mem_map_of_mem q hx
-  have hxone : q x = 1 := by
-    simpa [hPbarBot] using hxbar
-  exact (QuotientGroup.eq_one_iff (N := N) (x := x)).1 hxone
-
 /-- A Sylow subgroup of a normal subgroup is Sylow in the overgroup when the
 quotient order is coprime to the prime. -/
 private theorem theorem4b_section7_sylow_of_normal_quotient_coprime
@@ -3354,7 +3166,7 @@ private theorem theorem4b_section7_sylow_of_normal_quotient_coprime
   rcases hPsyl with ⟨PN, hPeq⟩
   let S : Sylow p H := Classical.choice inferInstance
   have hSleNH : (S : Subgroup H) ≤ NH :=
-    theorem4b_section7_sylow_le_of_quotient_coprime S hcop
+    section10_sylow_le_of_quotient_coprime S hcop
   let SN : Sylow p NH := S.subtype hSleNH
   have hPcard : Nat.card P = p ^ (Nat.card N).factorization p := by
     rw [hPeq, Subgroup.card_map_of_injective N.subtype_injective]
@@ -3365,11 +3177,11 @@ private theorem theorem4b_section7_sylow_of_normal_quotient_coprime
       Nat.card (S : Subgroup H) = Nat.card (SN : Subgroup NH) := by
         symm
         simpa [SN] using
-          (natCard_subgroupOf_eq (S : Subgroup H) NH hSleNH)
+          (rankThree_card_subgroupOf_eq (S : Subgroup H) NH hSleNH)
       _ = p ^ (Nat.card NH).factorization p := SN.card_eq_multiplicity
       _ = p ^ (Nat.card N).factorization p := by
         rw [show Nat.card NH = Nat.card N by
-          simpa [NH] using natCard_subgroupOf_eq N H hNH]
+          simpa [NH] using rankThree_card_subgroupOf_eq N H hNH]
   have hPN : P ≤ N := by
     rw [hPeq]
     intro x hx
@@ -3380,7 +3192,7 @@ private theorem theorem4b_section7_sylow_of_normal_quotient_coprime
       p ^ (Nat.card H).factorization p := by
     calc
       Nat.card (P.subgroupOf H) = Nat.card P :=
-        natCard_subgroupOf_eq P H hPH
+        rankThree_card_subgroupOf_eq P H hPH
       _ = Nat.card (S : Subgroup H) := hPcard.trans hScard.symm
       _ = p ^ (Nat.card H).factorization p := S.card_eq_multiplicity
   let PH : Sylow p H := Sylow.ofCard (P.subgroupOf H) hPHcard
@@ -3512,7 +3324,7 @@ public theorem IsStronglyEmbedded.theorem4b_section7_R_isSylow_M2Hat
       hM.theorem4b_section7_sevenE hX d hrank hT2 hinduction s q
   have hP1E : P1 ≤ E := by
     simpa [P1, E] using
-      theorem4bIsSylowSubgroupOf_le_final q.chosen.hP₁sylow
+      theorem4bIsSylowSubgroupOf_le_section7 q.chosen.hP₁sylow
   have hP1R : P1 ≤ R := by
     simpa [P1, R, theorem4bSection7R] using q.hP₁R
   have hRnormN0 : R ≤ Subgroup.normalizer (N0 : Set X) := by
@@ -3531,7 +3343,7 @@ public theorem IsStronglyEmbedded.theorem4b_section7_R_isSylow_M2Hat
   have hH0E : H0 ≤ E := sup_le hOXE hP1E
   have hP1H0 : P1 ≤ H0 := le_sup_right
   have hP1sylH0 : theorem4bIsSylowSubgroupOf d.data.p P1 H0 := by
-    exact theorem4bIsSylowSubgroupOf_of_le_final d.data.hp
+    exact theorem4bIsSylowSubgroupOf_of_between d.data.hp
       q.chosen.hP₁sylow hP1H0 hH0E
   have hH0normOX : H0 ≤ Subgroup.normalizer (OX : Set X) :=
     sup_le Subgroup.le_normalizer hP1normOX
@@ -3595,9 +3407,9 @@ public theorem IsStronglyEmbedded.theorem4b_section7_R_isSylow_M2Hat
       Subgroup.card_map_of_injective N0.subtype_injective,
       Subgroup.card_map_of_injective A.subtype_injective]
   have hcardOXsub : Nat.card (OX.subgroupOf B) = Nat.card O1 :=
-    (natCard_subgroupOf_eq OX B hOXB).trans hcardOX
+    (rankThree_card_subgroupOf_eq OX B hOXB).trans hcardOX
   have hcardO1sub : Nat.card (O1.subgroupOf B0) = Nat.card O1 :=
-    natCard_subgroupOf_eq O1 B0 hO1B0
+    rankThree_card_subgroupOf_eq O1 B0 hO1B0
   have hquotCard : Nat.card (B ⧸ OX.subgroupOf B) =
       Nat.card (B0 ⧸ O1.subgroupOf B0) := by
     apply Nat.mul_right_cancel (Nat.card_pos (α := O1))
@@ -3660,7 +3472,7 @@ public theorem IsStronglyEmbedded.theorem4b_section7_R_isSylow_M2Hat
     apply hRHleS
     exact hxR
   let K : Subgroup X := Sx ⊓ B
-  have hP0B : P0 ≤ B := theorem4bIsSylowSubgroupOf_le_final hP0sylB
+  have hP0B : P0 ≤ B := theorem4bIsSylowSubgroupOf_le_section7 hP0sylB
   have hP0K : P0 ≤ K := le_inf (hP0R.trans hRSx) hP0B
   have hSxp : IsPGroup d.data.p Sx := S.isPGroup.map H.subtype
   let KS : Subgroup Sx := K.subgroupOf Sx
@@ -3798,7 +3610,7 @@ private theorem theorem4b_section7_M2_hasAbelianSylow
     apply eQuot.injective
     simpa using mul_comm' (eQuot x) (eQuot y)
   have hO1subOdd : Odd (Nat.card (O1.subgroupOf B0)) := by
-    rw [natCard_subgroupOf_eq O1 B0 hO1B0]
+    rw [rankThree_card_subgroupOf_eq O1 B0 hO1B0]
     exact hO1odd
   have hB0abel : HasAbelianSylow 2 B0 :=
     hasAbelianSylowTwo_of_odd_normal_quotient_isMulCommutative
@@ -3935,7 +3747,7 @@ private theorem theorem4b_section7_M2_solvable
     let : Group.IsNilpotent (B0 ⧸ O1.subgroupOf B0) := hnil
     infer_instance
   have hB0solv : Group.IsSolvable B0 :=
-    isSolvable_of_normal_subgroup_and_quotient (O1.subgroupOf B0)
+    Group.isSolvable_of_subgroup_quotient (O1.subgroupOf B0)
   let : Group.IsSolvable B0 := hB0solv
   let e1 : B0 ≃* B0.map A.subtype :=
     Subgroup.equivMapOfInjective B0 A.subtype A.subtype_injective
@@ -4003,22 +3815,7 @@ private theorem theorem4b_section7_M2Hat_solvable
     let : Group.IsNilpotent (H ⧸ BH) := hnil
     infer_instance
   change Group.IsSolvable H
-  exact isSolvable_of_normal_subgroup_and_quotient BH
-
-/-- `Omega₁` commutes with transport along a group equivalence. -/
-private theorem theorem4b_omega1_map_mulEquiv
-    {G H : Type*} [Group G] [Group H] {p : ℕ} (e : G ≃* H) :
-    (omega₁ (G := G) (p := p)).map e.toMonoidHom =
-      omega₁ (G := H) (p := p) := by
-  rw [omega₁, omega, MonoidHom.map_closure]
-  apply congrArg Subgroup.closure
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [pow_one] using congrArg e.toMonoidHom hx
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    simpa [pow_one] using congrArg e.symm.toMonoidHom hy
+  exact Group.isSolvable_of_subgroup_quotient BH
 
 /-- The Thompson subgroup commutes with transport along an ambient group
 equivalence. -/
@@ -4115,7 +3912,7 @@ private theorem theorem4b_corollary64Z_map_subtype
             H.subtype := by rfl
       _ = centerIn (G := X)
           ((thompsonSubgroup (G := H) P).map H.subtype) := by
-            exact centerIn_top_map_subtype H (thompsonSubgroup (G := H) P)
+            exact Glauberman.centerIn_top_map_subtype H (thompsonSubgroup (G := H) P)
       _ = thompsonCenter (G := X) (P.map H.subtype) := by
             rw [theorem4b_thompsonSubgroup_map_subtype_eq]
             rfl
@@ -4126,7 +3923,7 @@ private theorem theorem4b_corollary64Z_map_subtype
   have hOmega :
       (omega₁ (G := JH) (p := p.val)).map eJ.toMonoidHom =
         omega₁ (G := JX) (p := p.val) :=
-    theorem4b_omega1_map_mulEquiv eJ
+    omega₁_map_eq_of_mulEquiv eJ
   have hcomp :
       JX.subtype.comp eJ.toMonoidHom = H.subtype.comp JH.subtype := by
     ext x
@@ -4159,7 +3956,7 @@ private theorem theorem4b_corollary64Z_map_mulEquiv
   have hOmega :
       (omega₁ (G := JG) (p := p.val)).map eJ.toMonoidHom =
         omega₁ (G := JH) (p := p.val) :=
-    theorem4b_omega1_map_mulEquiv eJ
+    omega₁_map_eq_of_mulEquiv eJ
   have hcomp :
       JH.subtype.comp eJ.toMonoidHom =
         e.toMonoidHom.comp JG.subtype := by
@@ -4577,7 +4374,7 @@ private theorem factorization_two_subgroupOf_eq_of_eq_sup_odd_normal
     have hdiv : Nat.card (f.ker.map NB.subtype) ∣ Nat.card TB :=
       Subgroup.card_dvd_of_le hkerMapLe
     rw [show Nat.card TB = Nat.card T by
-      simpa [TB] using natCard_subgroupOf_eq T B hTB, hmapCard] at hdiv
+      simpa [TB] using rankThree_card_subgroupOf_eq T B hTB, hmapCard] at hdiv
     exact hdiv
   have hkerOdd : Odd (Nat.card f.ker) := hTodd.of_dvd_nat hkerCardDvd
   have hquotCard : Nat.card (NB ⧸ f.ker) = Nat.card (B ⧸ TB) :=
@@ -4590,17 +4387,17 @@ private theorem factorization_two_subgroupOf_eq_of_eq_sup_odd_normal
       rw [hNBcard]
     _ = (Nat.card (NB ⧸ f.ker)).factorization 2 := by
       rw [Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne')]
-      simp only [Finsupp.add_apply]
+      simp only [add_apply]
       rw [Nat.factorization_eq_zero_of_not_dvd hkerOdd.not_two_dvd_nat]
       simp
     _ = (Nat.card (B ⧸ TB)).factorization 2 := by rw [hquotCard]
     _ = (Nat.card (B ⧸ TB) * Nat.card TB).factorization 2 := by
       rw [Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne')]
-      simp only [Finsupp.add_apply]
+      simp only [add_apply]
       rw [show (Nat.card TB).factorization 2 = 0 by
         apply Nat.factorization_eq_zero_of_not_dvd
         have hTBodd : Odd (Nat.card TB) := by
-          simpa [TB, natCard_subgroupOf_eq T B hTB] using hTodd
+          simpa [TB, rankThree_card_subgroupOf_eq T B hTB] using hTodd
         exact hTBodd.not_two_dvd_nat]
       simp
     _ = (Nat.card B).factorization 2 := by rw [hBcard]
@@ -4695,40 +4492,6 @@ private theorem theorem4b_exists_conjugate_normalized_of_eq_sup_odd_normal
   · exact htT
   · exact (section11_conjBy_le_normalizer_conjBy_of_le_normalizer
       (H := N) (K := K) inf_le_right (t : G)) hzNconj
-
-/-- An odd-order subgroup maps trivially to a 2-group quotient. -/
-private theorem odd_subgroup_le_of_quotient_isPGroup_two
-    {G : Type*} [Group G] [Finite G] {T O B : Subgroup G}
-    [(O.subgroupOf B).Normal]
-    (hTB : T ≤ B)
-    (hTodd : Odd (Nat.card T))
-    (hquot2 : IsPGroup 2 (B ⧸ O.subgroupOf B)) :
-    T ≤ O := by
-  classical
-  let OB : Subgroup B := O.subgroupOf B
-  let : OB.Normal := by
-    change (O.subgroupOf B).Normal
-    infer_instance
-  let TB : Subgroup B := T.subgroupOf B
-  let qB : B →* B ⧸ OB := QuotientGroup.mk' OB
-  let Tbar : Subgroup (B ⧸ OB) := TB.map qB
-  have hTbar2 : IsPGroup 2 Tbar := hquot2.to_subgroup Tbar
-  have hTbarOdd : Odd (Nat.card Tbar) := by
-    apply hTodd.of_dvd_nat
-    have hdiv : Nat.card Tbar ∣ Nat.card TB :=
-      Subgroup.card_map_dvd (H := TB) qB
-    simpa [TB, natCard_subgroupOf_eq T B hTB] using hdiv
-  have hTbarCard : Nat.card Tbar = 1 := by
-    rcases hTbar2.card_eq_or_dvd with hcard | hdiv
-    · exact hcard
-    · exact False.elim (hTbarOdd.not_two_dvd_nat hdiv)
-  have hTbarBot : Tbar = ⊥ := Subgroup.card_eq_one.mp hTbarCard
-  intro t ht
-  let tB : B := ⟨t, hTB ht⟩
-  have htbar : qB tB ∈ Tbar :=
-    Subgroup.mem_map_of_mem qB (show tB ∈ TB from ht)
-  have htone : qB tB = 1 := by simpa [hTbarBot] using htbar
-  exact (QuotientGroup.eq_one_iff (N := OB) (x := tB)).1 htone
 
 /-- The first sentence after Lemma 7.11: an element of `theta(M₂)`
 conjugates `Z` to a subgroup normalized by the distinguished involution. -/
@@ -4864,9 +4627,9 @@ private theorem IsStronglyEmbedded.theorem4b_section7_theta_M2_le_oddCore
       Subgroup.card_map_of_injective N0.subtype_injective,
       Subgroup.card_map_of_injective A.subtype_injective]
   have hcardOXsub : Nat.card (OX.subgroupOf B) = Nat.card O1 :=
-    (natCard_subgroupOf_eq OX B hOXB).trans hcardOX
+    (rankThree_card_subgroupOf_eq OX B hOXB).trans hcardOX
   have hcardO1sub : Nat.card (O1.subgroupOf B0) = Nat.card O1 :=
-    natCard_subgroupOf_eq O1 B0 hO1B0
+    rankThree_card_subgroupOf_eq O1 B0 hO1B0
   have hquotCard : Nat.card (B ⧸ OX.subgroupOf B) =
       Nat.card (B0 ⧸ O1.subgroupOf B0) := by
     apply Nat.mul_right_cancel (Nat.card_pos (α := O1))
@@ -4895,7 +4658,7 @@ private theorem IsStronglyEmbedded.theorem4b_section7_theta_M2_le_oddCore
     exact (Subgroup.map_subtype_le _).trans (Subgroup.map_subtype_le _)
   have hTodd : Odd (Nat.card T) := by
     simpa [T] using lemma75_theta_odd_card d.data.p B
-  exact odd_subgroup_le_of_quotient_isPGroup_two
+  exact CFSG.BenderSuzuki.odd_subgroup_le_of_quotient_isPGroup_two
     (T := T) (O := OX) (B := B) hTB hTodd hAmbientQuot2
 
 /-- Conjugating by the element supplied after Lemma 7.11 produces another
@@ -4953,7 +4716,7 @@ private theorem IsStronglyEmbedded.theorem4b_section7_conjugated_admissibleQ
   let alpha : conjugateCosetSpace M := theorem4bSection7Base
   have hxAlpha : x • alpha = alpha := by
     apply MulAction.mem_stabilizer_iff.mp
-    simpa [alpha, theorem4bSection7Base, baseCoset_stabilizer] using hxM
+    simpa [alpha, theorem4bSection7Base, MulAction.stabilizer_quotient] using hxM
   have hxInvAlpha : x⁻¹ • alpha = alpha := by
     calc
       x⁻¹ • alpha = x⁻¹ • (x • alpha) :=
@@ -5012,7 +4775,7 @@ private theorem IsStronglyEmbedded.theorem4b_section7_conjugated_admissibleQ
       simp [Subgroup.conjBy]
     simpa [Zx, Subgroup.conjBy_inv, hbotConj] using hconj
   have hRD : R ≤ D := by
-    exact (theorem4bIsSylowSubgroupOf_le_final q.hRsylow).trans inf_le_left
+    exact (theorem4bIsSylowSubgroupOf_le_section7 q.hRsylow).trans inf_le_left
   have hRxD : Rx ≤ D := by
     calc
       Rx ≤ D.conjBy x := Subgroup.map_mono hRD
@@ -5053,7 +4816,7 @@ private theorem IsStronglyEmbedded.theorem4b_section7_conjugated_admissibleQ
       _ = x • alpha := by rw [q.chosen.htBeta]
       _ = alpha := hxAlpha
   have hP₁E : q.chosen.P₁ ≤ E :=
-    theorem4bIsSylowSubgroupOf_le_final q.chosen.hP₁sylow
+    theorem4bIsSylowSubgroupOf_le_section7 q.chosen.hP₁sylow
   have hP₁xE : P₁x ≤ E := by
     calc
       P₁x ≤ E.conjBy x := Subgroup.map_mono hP₁E
@@ -5061,7 +4824,7 @@ private theorem IsStronglyEmbedded.theorem4b_section7_conjugated_admissibleQ
   have hP₁xcard : Nat.card P₁x = Nat.card q.chosen.P₁ := by
     exact Subgroup.card_map_of_injective (MulAut.conj x).injective
   have hP₁xsyl : theorem4bIsSylowSubgroupOf d.data.p P₁x E :=
-    theorem4bIsSylowSubgroupOf_of_subgroup_card_eq_final d.data.hp
+    theorem4bIsSylowSubgroupOf_of_subgroup_card_eq_section7 d.data.hp
       q.chosen.hP₁sylow hP₁xE hP₁xcard
   have hP₁NormZ : q.chosen.P₁ ≤
       Subgroup.normalizer (Z : Set X) := by
@@ -5143,7 +4906,7 @@ private theorem IsStronglyEmbedded.theorem4b_section7_final_sylow
       (R.map (MulAut.conj x).toMonoidHom)
     exact hRp.map (MulAut.conj x).toMonoidHom
   have hRD : R ≤ D := by
-    exact (theorem4bIsSylowSubgroupOf_le_final q.hRsylow).trans inf_le_left
+    exact (theorem4bIsSylowSubgroupOf_le_section7 q.hRsylow).trans inf_le_left
   have hRxD : Rx ≤ D := by
     calc
       Rx ≤ D.conjBy x := Subgroup.map_mono hRD
@@ -5250,7 +5013,7 @@ public theorem IsStronglyEmbedded.theorem4bAtBase_of_section7
     exact hRxsyl
   have hRxp : IsPGroup d.data.p Rx :=
     theorem4bIsSylowSubgroupOf_isPGroup_final hRxsylD
-  have hRxD : Rx ≤ D := theorem4bIsSylowSubgroupOf_le_final hRxsylD
+  have hRxD : Rx ≤ D := theorem4bIsSylowSubgroupOf_le_section7 hRxsylD
   have hDodd : Odd (Nat.card D) := by
     simpa [D, theorem4bSection7D] using
       hM.base_inf_stabilizer_card_odd s.hbetaNe

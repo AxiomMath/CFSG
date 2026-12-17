@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO6E
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -75,7 +76,7 @@ theorem exists_involution {q : ℕ} [Fact q.Prime] (hq2 : q ≠ 2) {F : Subgroup
     (hker : ψ.ker = F) :
     ∃ s : X, s ^ 2 = 1 ∧ s ∉ F ∧ ∀ y : X, y * s * y⁻¹ * s⁻¹ ∈ F := by
   have hc := SecG.SL2.wElt_sq_mem_center (k := ZMod q)
-  have hc2 := SecG.SL2.sq_eq_one_of_mem_center hc
+  have hc2 := sq_eq_one_of_mem_center hc
   obtain ⟨x, hx⟩ := hψ (SecG.SL2.wElt ^ 2)
   have hx2 : x ^ 2 ∈ F := by
     rw [← hker, MonoidHom.mem_ker, map_pow, hx, hc2]

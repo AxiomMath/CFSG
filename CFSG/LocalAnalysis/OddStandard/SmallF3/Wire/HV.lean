@@ -23,6 +23,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lRowPSp
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lTableC
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lTwoA7
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lTwoAnSL25
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -47,7 +48,7 @@ theorem ys09asm_leaves
   exact ⟨⟨tableC_holds, a2l_coverDatum_holds hGr hC,
       a2l_chev3Datum_of_rows hGr hSchur hRows (a2l_chev3Exceptions_holds hGr hCl2),
       twoA7RankOne_holds⟩,
-    ⟨⟨ComponentClassification.CatLeafProof.gls3OddLieAutComponentsInput_holds, hCl2, closureSmallCases_holds, a2l_cl4_weak_holds, chevThreeInter_holds⟩,
+    ⟨⟨SeitzReduction.gls3OddLieAutComponentsInput, hCl2, closureSmallCases_holds, a2l_cl4_weak_holds, chevThreeInter_holds⟩,
       residualTwoRank_holds, residualNotChevOdd_holds, twoAnSL25_holds,
       a2l_chev3DatumEnd_of_rows hGr hSchur hO hRows⟩⟩
 

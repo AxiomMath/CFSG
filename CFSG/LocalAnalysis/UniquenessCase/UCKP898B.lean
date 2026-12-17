@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UCKP3Abs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,17 +16,12 @@ variable {G : Type*} [Group G]
 
 theorem eq_one_of_mem_center_of_pow_eq_one (hZ : Nat.card (center G) ∣ 3) {c : G} (hc : c ∈ center G)
     {n : ℕ} (hn : n.Coprime 3) (hcn : c ^ n = 1) : c = 1 :=
-  (pow_eq_one_iff_of_coprime hn).1 ⟨hcn, pow_three_eq_one_of_mem_center hZ hc⟩
+  (pow_eq_one_iff_of_coprime hn).1 ⟨hcn, ggL45E67_center_pow_three hZ hc⟩
 
 theorem apply_mul_inv_mem_center_of_autQuot_fixed (α : MulAut G) {z : G}
     (h : autQuot α (QuotientGroup.mk z) = QuotientGroup.mk z) : α z * z⁻¹ ∈ center G := by
   refine (QuotientGroup.eq_one_iff _).1 ?_
   rw [QuotientGroup.mk_mul, QuotientGroup.mk_inv, ← autQuot_mk, h, mul_inv_cancel]
-
-theorem apply_mem_center (α : MulAut G) {z : G} (hz : z ∈ center G) : α z ∈ center G := by
-  have h := (Subgroup.characteristic_iff_map_eq.mp (inferInstance : (center G).Characteristic)) α
-  rw [← h]
-  exact ⟨z, hz, rfl⟩
 
 theorem apply_eq_of_mem_closure (α : MulAut G) {s : Set G} (hs : ∀ y ∈ s, α y = y) {y : G}
     (hy : y ∈ closure s) : α y = y :=
@@ -59,7 +56,7 @@ theorem exists_pow_eq_of_mem_center (h3 : Nat.card (center G) = 3) {ζ : G} (hζ
 
 theorem apply_central_order_three (h3 : Nat.card (center G) = 3) {ζ : G} (hζ : ζ ∈ center G)
     (hζ3 : orderOf ζ = 3) {r : ℕ} (hr : r % 2 = 1) (α : MulAut G) (hα : α ^ r = 1) : α ζ = ζ := by
-  obtain ⟨s, hs⟩ := exists_pow_eq_of_mem_center h3 hζ hζ3 (apply_mem_center α hζ)
+  obtain ⟨s, hs⟩ := exists_pow_eq_of_mem_center h3 hζ hζ3 (mulAut_mem_center α hζ)
   have hit := pow_apply_eq_pow_pow α hs.symm r
   rw [hα, MulAut.one_apply] at hit
   have hmod : s ^ r ≡ 1 [MOD 3] := by
@@ -163,7 +160,7 @@ theorem lift_prime_fixed (hZ : Nat.card (center X) ∣ 3) {q : ℕ} (hq : q.Prim
   have hzq : (QuotientGroup.mk x : X ⧸ center X) ^ q = 1 := hzb ▸ pow_orderOf_eq_one _
   have hxq : x ^ q ∈ center X :=
     (QuotientGroup.eq_one_iff _).1 (by rw [QuotientGroup.mk_pow]; exact hzq)
-  have hxq3 : (x ^ q) ^ 3 = 1 := pow_three_eq_one_of_mem_center hZ hxq
+  have hxq3 : (x ^ q) ^ 3 = 1 := ggL45E67_center_pow_three hZ hxq
   have hcop : Nat.Coprime 3 q := (Nat.coprime_primes Nat.prime_three hq).2 (by omega)
   obtain ⟨u, hu3, huq⟩ := Nat.chineseRemainder hcop 0 1
   obtain ⟨z, hzx, hzq1⟩ : ∃ z : X,

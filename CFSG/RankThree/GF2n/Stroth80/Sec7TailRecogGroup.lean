@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailCoprimeAdjust
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailLieStmts
 public import CFSG.GroupTheory.PerfectResidualNodes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -43,7 +44,7 @@ theorem exists_perfect_sup_eq {Y : Type*} [Group Y] [Finite Y] {R N : Subgroup Y
       mul_mem (Subgroup.mem_sup_left hE) (Subgroup.mem_sup_right hn)
     rwa [mul_inv_cancel_left] at hprod
   · intro k hk
-    exact CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map
+    exact normalizer_le_normalizer_characteristic_map
       R (CFSG.perfectResidual ↥R) hchar hk
 
 theorem mem_of_orderOf_three {Y : Type*} [Group Y] [Finite Y] {Gs E N : Subgroup Y} [Gs.Normal]
@@ -252,21 +253,6 @@ theorem recog_commutator_subgroupOf {Y : Type} [Group Y] {Gs E : Subgroup Y} (hE
     (Subgroup.subgroupOfEquivOfLe hEGs).injective
   rw [h1, Subgroup.map_top_of_surjective (Subgroup.subgroupOfEquivOfLe hEGs).toMonoidHom
     (Subgroup.subgroupOfEquivOfLe hEGs).surjective]
-
-theorem recog_isElemAbelian_subgroupOf {Y : Type} [Group Y] {Gs L : Subgroup Y}
-    (hLab : IsElemAbelian 2 L) : IsElemAbelian 2 (L.subgroupOf Gs) := by
-  have hc : ∀ a b : ↥(L.subgroupOf Gs), a * b = b * a := by
-    intro a b
-    apply Subtype.ext
-    apply Subtype.ext
-    have h := congrArg Subtype.val
-      (hLab.1.is_comm.comm (⟨((a : ↥Gs) : Y), Subgroup.mem_subgroupOf.mp a.2⟩ : ↥L)
-        ⟨((b : ↥Gs) : Y), Subgroup.mem_subgroupOf.mp b.2⟩)
-    simpa using h
-  unfold IsElemAbelian
-  refine ⟨⟨⟨hc⟩⟩, fun x hx => ?_⟩
-  apply Subtype.ext
-  simpa using hLab.2 _ (Subgroup.mem_subgroupOf.mp hx)
 
 theorem recog_isPGroup_two {Y : Type} [Group Y] {Gs L : Subgroup Y}
     (hLab : IsElemAbelian 2 L) : IsPGroup 2 ↥(L.subgroupOf Gs) := by

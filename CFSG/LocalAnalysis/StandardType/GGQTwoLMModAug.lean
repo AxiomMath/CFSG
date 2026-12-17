@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLMMod
 import CFSG.LocalAnalysis.StandardType.GGTBRowPermFrameAux
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -276,7 +277,7 @@ theorem qTwoLMSkel_isAugModel_faithful {m : ℕ} {V : Type} [Group V]
     push Not at h'
     exact hne (Equiv.ext h')
   obtain ⟨c, hca, hcs⟩ : ∃ c : Fin m, c ≠ a ∧ c ≠ σ a := by
-    obtain ⟨c, h1, h2, _⟩ := TypeA.exists_fin_avoid_three (d := m) (by omega) a (σ a) a
+    obtain ⟨c, h1, h2, _⟩ := exists_ne_three (m := m) (by omega) a (σ a) a
     exact ⟨c, h1, h2⟩
   have hw : permAutV σ (rootV a c : ↥(sumZero m 3)) ≠ (rootV a c : ↥(sumZero m 3)) := by
     intro hfix

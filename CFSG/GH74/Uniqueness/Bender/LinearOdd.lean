@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Uniqueness.Bender.Dickson
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,19 +13,6 @@ open Subgroup
 section Linear
 
 variable {K : Type*} [Group K]
-
-theorem zpowers_involution_cases {w : K} (hw2 : w * w = 1) {g : K} (hg : g ∈ zpowers w) :
-    g = 1 ∨ g = w := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-  · left
-    rw [hm, zpow_mul]
-    have : w ^ (2 : ℤ) = 1 := by rw [zpow_two, hw2]
-    rw [this, one_zpow]
-  · right
-    rw [hm, zpow_add_one, zpow_mul]
-    have : w ^ (2 : ℤ) = 1 := by rw [zpow_two, hw2]
-    rw [this, one_zpow, one_mul]
 
 variable [Finite K]
 
@@ -92,7 +81,7 @@ theorem BenderType.linear_odd_subgroup
     have ha' : a ∈ ((T ⊔ zpowers w : Subgroup K) : Set K) := ha
     rw [hset] at ha'
     obtain ⟨c, hc, g, hg, rfl⟩ := Set.mem_mul.mp ha'
-    rcases zpowers_involution_cases hw2 hg with hg1 | hg1
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hw2 hg with hg1 | hg1
     · left
       rw [hg1, mul_one]
       exact hc
@@ -131,7 +120,7 @@ theorem BenderType.linear_odd_subgroup
   have hy' : y ∈ ((T ⊔ zpowers w : Subgroup K) : Set K) := hyN
   rw [hset] at hy'
   obtain ⟨d, hd, g, hg, rfl⟩ := Set.mem_mul.mp hy'
-  rcases zpowers_involution_cases hw2 hg with hg1 | hg1
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hw2 hg with hg1 | hg1
   · exfalso
     rw [hg1, mul_one] at hy2 hy1
     exact hy1 (hTsq d hd hy2)

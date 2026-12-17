@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SmithB51LnTopB
 public import CFSG.Quasithin.Background.SmithB51LnInputs
 public import CFSG.Quasithin.Background.SmithB51LnSum
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -270,8 +271,8 @@ theorem split_copies (hB492 : AsB492Split) (hV : ∀ v : V, v ^ 2 = 1) (h : B51H
       have hia : i ≠ a := fun h => ha (h ▸ hi)
       exact le_iSup₂_of_le (f := fun (j : Fin k) (_ : j ≠ a) => I j) i hia le_rfl
     have hUsinv : ∀ l ∈ L, ∀ y ∈ Us, l y ∈ Us :=
-      inv_iSup (fun i => ⨆ (_ : i ∈ s), I i) fun i =>
-        inv_iSup (fun _ : i ∈ s => I i) fun _ l hl x hx => (hI i).2.2.1 ⟨l, hl⟩ x hx
+      s16h_e3_l3_iSup_inv (fun i => ⨆ (_ : i ∈ s), I i) fun i =>
+        s16h_e3_l3_iSup_inv (fun _ : i ∈ s => I i) fun _ l hl x hx => (hI i).2.2.1 ⟨l, hl⟩ x hx
     have hR1 : RealM L (I a ⊔ Us) Us π mat :=
       (hI a).sup_bot (fun l y hy => hUsinv l l.2 y hy) hdisj
     have hnc : ¬ commSub W L ≤ Us := by
@@ -293,7 +294,7 @@ theorem split_copies (hB492 : AsB492Split) (hV : ∀ v : V, v ^ 2 = 1) (h : B51H
           _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
       omega
     have hLW : L ≤ stabSub W := hW.hLW
-    have hLUs : L ≤ stabSub Us := le_stabSub_of_inv hUsinv
+    have hLUs : L ≤ stabSub Us := RonanD34.leStab_of_inv hUsinv
     have c : SecCtx G L A W Us := ⟨hA.1, hA.2.2.1, hA.2.1, le_sup_right.trans hW.2.1,
       by rw [hLA]; exact hLW, by rw [hLA]; exact hLUs, hnc⟩
     obtain ⟨X₁, hX₁inv, -, hX₁W, hX₁U, hX₁U'⟩ :=

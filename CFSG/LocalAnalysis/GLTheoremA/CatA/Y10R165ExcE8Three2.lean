@@ -84,7 +84,7 @@ private lemma e8T3_diag_data {ε : ℤ} (hε : ε = 1 ∨ ε = -1)
       ha1 (fun z' hz' hzM' =>
         (dualWeylStabilizer_eq_closure_of_card z' (e8T3_dualStab_prime hp hp3 hε hpf hz' hzM')).le)
   have hSneg : ∀ α ∈ rootCharKernel b, -α ∈ rootCharKernel b := fun α hα =>
-    ⟨CFSG.LieType.Chevalley.IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩
+    ⟨CFSG.LieType.Chevalley.IsRoot.neg hα.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hα.2, inv_one]⟩
   have hSw : ∀ α ∈ rootCharKernel b, e8T3We ε • α ∈ rootCharKernel b := fun α hα =>
     ⟨CFSG.LieType.Chevalley.IsRoot.smul hα.1 _, by
       rw [← weylMatrix_mulVec, mem_fixedCharTuples_iff.1 hbT α, hα.2]

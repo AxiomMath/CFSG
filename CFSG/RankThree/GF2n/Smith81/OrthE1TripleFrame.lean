@@ -6,6 +6,8 @@ public import CFSG.RankThree.GF2n.Smith81.OrthE1KFLinear
 public import CFSG.CGT.PushingUpLit.A78.BenderTI
 public import CFSG.RankThree.GF2n.Smith81.OrthE1LemmaCForms
 public import CFSG.RankThree.GF2n.Smith81.OrthE1LemmaCSplit
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -21,40 +23,6 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalFourSplit
 section Tensor
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-theorem omega_tensor (hK : 4 ≤ Nat.card K) {A : GL (Fin 2 ⊕ Fin 2) K}
-    (hA : A ∈ StatedOmega (StatedQuadPlus 2 K)) :
-    ∃ z : Matrix.SpecialLinearGroup (Fin 2) K × Matrix.SpecialLinearGroup (Fin 2) K,
-      ∀ X, toMat K ((A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *ᵥ (toMat K).symm X) =
-        (z.1 : Matrix (Fin 2) (Fin 2) K) * X * ((z.2⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) :
-          Matrix (Fin 2) (Fin 2) K) := by
-  have hmem : Ψ K A ∈ (StatedOmega (StatedQuadPlus 2 K)).map (Ψ K).toMonoidHom :=
-    ⟨A, hA, rfl⟩
-  rw [map_statedOmega, commutator_eq_range hK] at hmem
-  obtain ⟨z, hz⟩ := hmem
-  refine ⟨z, fun X => ?_⟩
-  have h1 := LinearEquiv.congr_fun hz X
-  rw [Ψ_apply] at h1
-  rw [← h1]
-  exact (specialRho_apply z X).symm
-
-theorem exists_omega_of_tensor (hK : 4 ≤ Nat.card K)
-    (z : Matrix.SpecialLinearGroup (Fin 2) K × Matrix.SpecialLinearGroup (Fin 2) K) :
-    ∃ A ∈ StatedOmega (StatedQuadPlus 2 K), ∀ X,
-      toMat K ((A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *ᵥ (toMat K).symm X) =
-        (z.1 : Matrix (Fin 2) (Fin 2) K) * X * ((z.2⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) :
-          Matrix (Fin 2) (Fin 2) K) := by
-  have hmem : (rho' K z : Matrix (Fin 2) (Fin 2) K ≃ₗ[K] Matrix (Fin 2) (Fin 2) K) ∈
-      (rho' K).range := ⟨z, rfl⟩
-  rw [← commutator_eq_range hK, ← map_statedOmega] at hmem
-  obtain ⟨A, hA, hAz⟩ := hmem
-  refine ⟨A, hA, fun X => ?_⟩
-  have h1 : toMat K ((A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *ᵥ (toMat K).symm X) =
-      rho' K z X := by
-    rw [← Ψ_apply]
-    exact LinearEquiv.congr_fun hAz X
-  rw [h1]
-  exact (specialRho_apply z X).symm
 
 
 end Tensor
@@ -108,7 +76,7 @@ theorem exists_lift
 omit [Finite K] hact hK in
 theorem rel_unique {g : ↥𝔛} {z z' : Matrix.SpecialLinearGroup (Fin 2) K ×
     Matrix.SpecialLinearGroup (Fin 2) K} (h : Rel D c g z) (h' : Rel D c g z') : z = z' := by
-  apply specialRho_injective (K := K)
+  apply PartOne.specialRho_injective (K := K)
   apply Subtype.ext
   apply LinearEquiv.ext
   intro X
@@ -504,7 +472,7 @@ theorem invariant_f0 (g : ↥𝔛) (w : ↥V) :
     convert this using 2
     exact Subtype.ext (D.act_coe g w)
   rw [e1]
-  exact KFLin.isometry_of_mem_statedOmega hA (c w)
+  exact LieType.Steinberg.preserves_of_mem_statedOmega hA (c w)
 
 include hact hK in
 theorem nu_eq_kappa (hpf : ∀ v w, D.pf v w = plusPolar 2 K (c v) (c w)) {κ : K}
@@ -601,10 +569,6 @@ theorem sl_transpose_inv (A : Matrix.SpecialLinearGroup (Fin 2) K) :
     (A.transpose)⁻¹ = (A⁻¹).transpose := by
   apply Subtype.ext
   simp [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_transpose]
-
-omit [Finite K] [CharP K 2] in
-theorem sl_transpose_transpose (A : Matrix.SpecialLinearGroup (Fin 2) K) :
-    A.transpose.transpose = A := Subtype.ext (by simp)
 
 omit [Finite K] [CharP K 2] in
 theorem colSL_colSL (R : Matrix.SpecialLinearGroup (Fin 2) K) : colSL (colSL R) = R := by

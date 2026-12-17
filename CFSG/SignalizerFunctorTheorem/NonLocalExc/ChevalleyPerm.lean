@@ -16,13 +16,6 @@ open scoped Pointwise
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem isSimpleGroup_adjointGroup_of_quasisimple
-    {k : Type} [Field k] [Finite k]
-    (hq : IsQuasisimple ↥(adjointGroup τ k)) : IsSimpleGroup ↥(adjointGroup τ k) := by
-  have hZ : Subgroup.center ↥(adjointGroup τ k) = ⊥ := center_adjointGroup_eq_bot
-  exact CFSG.LieType.Simplicity.isSimpleGroup_of_mulEquiv hq
-    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
-
 theorem fixedFieldImage_le_adjointGroup
     (σ : K ≃+* K) :
     fixedFieldImage τ σ ≤ adjointGroup τ K :=

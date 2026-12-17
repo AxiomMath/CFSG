@@ -61,8 +61,6 @@ theorem not_inZ_cAz : inZ (mulC (mulC (mulC (mulC cW0 cW0) cW1) cW2) cW2) = fals
 theorem not_inZ_cAz2 : inZ (mulC (mulC (mulC (mulC (mulC cW0 cW0) cW1) cW2) cW2)
     (mulC (mulC (mulC (mulC cW0 cW0) cW1) cW2) cW2)) = false := by decide
 
-theorem genB_cA' : genB cA = true := by decide
-
 end TenNineOneThree
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

@@ -21,43 +21,6 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem inSubgroup_theta_inf_le {I J : Subgroup G} (hIJ : I ≤ J) :
-    inSubgroup (aschbacherSolvableCore 3) J ⊓ I ≤ inSubgroup (aschbacherSolvableCore 3) I := by
-  set T := inSubgroup (aschbacherSolvableCore 3) J with hT
-  set N := T ⊓ I with hN
-  have hJT : J ≤ normalizer (T : Set G) := Sec6.le_normalizer_theta J
-  obtain ⟨hTsol, -, hT3, -⟩ :=
-    solvable_prime_complement_core_characterization (H := ↥J) Nat.prime_three
-  obtain ⟨-, -, -, hmax, -⟩ :=
-    solvable_prime_complement_core_characterization (H := ↥I) Nat.prime_three
-  have hNI : N ≤ I := inf_le_right
-  have hNT : N ≤ T := inf_le_left
-  have hle : N.subgroupOf I ≤ aschbacherSolvableCore 3 ↥I := by
-    refine hmax _ ⟨fun n hn g => ?_⟩ ?_ ?_
-    · rw [mem_subgroupOf] at hn ⊢
-      simp only [coe_mul, coe_inv]
-      exact Subgroup.mem_inf.mpr ⟨(mem_normalizer_iff.mp (hJT (hIJ g.2)) _).mp hn.1,
-        I.mul_mem (I.mul_mem g.2 hn.2) (I.inv_mem g.2)⟩
-    · have e₁ : ↥(N.subgroupOf I) ≃* ↥N := subgroupOfEquivOfLe hNI
-      have e₂ : ↥T ≃* ↥(aschbacherSolvableCore 3 ↥J) :=
-        ((aschbacherSolvableCore 3 ↥J).equivMapOfInjective J.subtype J.subtype_injective).symm
-      have : Group.IsSolvable ↥T := Group.isSolvable_of_isSolvable_injective
-        (f := e₂.toMonoidHom) e₂.injective
-      have : Group.IsSolvable ↥N := Group.isSolvable_of_isSolvable_injective
-        (f := inclusion hNT) (inclusion_injective hNT)
-      exact Group.isSolvable_of_isSolvable_injective (f := e₁.toMonoidHom) e₁.injective
-    · intro h3
-      apply hT3
-      have h1 : Nat.card ↥(N.subgroupOf I) = Nat.card ↥N :=
-        Nat.card_congr (subgroupOfEquivOfLe hNI).toEquiv
-      have h2 : Nat.card ↥N ∣ Nat.card ↥T := card_dvd_of_le hNT
-      have h3' : Nat.card ↥T = Nat.card ↥(aschbacherSolvableCore 3 ↥J) :=
-        card_map_of_injective J.subtype_injective
-      rw [h1] at h3
-      exact h3.trans (h3' ▸ h2)
-  intro x hx
-  exact ⟨⟨x, hx.2⟩, hle (mem_subgroupOf.mpr hx), rfl⟩
-
 theorem mem_zpowers_of_acts_trivially {A I J : Subgroup G}
     (hAe : CFSG.Assembly.IsElemAbelian 3 A) (hIJ : I ≤ J) {a d : G} (haA : a ∈ A)
     (haI : a ∈ I) (hdA : d ∈ A) (hdI : d ∈ I) (hdc : ∀ x ∈ I, x * d = d * x) (hd1 : d ≠ 1)
@@ -172,7 +135,7 @@ theorem item2110CentAJ_of (h211 : Item211) (h45 : Sec4.Item4_5) (h219 : Item219)
     have hle : zpowers c ⊔ (A ⊓ L) ≤ A := sup_le (zpowers_le.mpr hcA) inf_le_left
     have hlt : A ⊓ L < zpowers c ⊔ (A ⊓ L) := by
       refine lt_of_le_of_ne le_sup_right fun h => hcL ?_
-      have hc' : c ∈ zpowers c ⊔ (A ⊓ L) := mem_sup_left (mem_zpowers c)
+      have hc' : c ∈ zpowers c ⊔ (A ⊓ L) := Subgroup.mem_sup_left (mem_zpowers c)
       rw [← h] at hc'
       exact hc'.2
     have hdvd : Nat.card (zpowers c ⊔ (A ⊓ L) : Subgroup G) ∣ 3 ^ 3 := by

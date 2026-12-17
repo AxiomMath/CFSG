@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.LRed4IrrB
 public import CFSG.Quasithin.EmptyFaithfulMultiple.FFLinear
 public import CFSG.Quasithin.Background.FFC4Ext
 public import CFSG.Quasithin.Background.FFC5T8
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -86,12 +89,12 @@ theorem b42_cases
   ·
     exfalso
     have h1 := card_eq_of_nat_realizes1527d hπ
-    rw [card_statedSL_two1527d, hK] at h1
-    exact sl2_ne (EmptyFaithfulMultiple.FFL.one_le_of_card hK) hc h1.symm
+    rw [GH74.GLS.Stage4.Rest.ng_card_statedSL, hK] at h1
+    exact sl2_ne (one_le_of_card_field hK) hc h1.symm
   ·
     have h1 := card_eq_of_nat_realizes1527d hπ
     rw [card_statedSL_three1527d, hK] at h1
-    rcases sl3_cases (EmptyFaithfulMultiple.FFL.one_le_of_card hK) with hm | hm
+    rcases sl3_cases (one_le_of_card_field hK) with hm | hm
     · left
       subst hm
       refine ⟨?_, _, FFC.realizesVia_zmod (by rw [hK]; norm_num) hπ⟩
@@ -102,56 +105,56 @@ theorem b42_cases
   ·
     exfalso
     have h1 := card_eq_of_nat_realizes1527d hπ
-    have h2 := sp4_ge hK (EmptyFaithfulMultiple.FFL.one_le_of_card hK)
+    have h2 := sp4_ge hK (one_le_of_card_field hK)
     rcases hc with hc | hc <;> omega
   ·
     exfalso
-    have := FFC.charP_two_of_card_pow hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have hcard : Nat.card ↥L = Nat.card ↥(CFSG.Open.quasithinG2 K) :=
       (Nat.card_congr (Equiv.ofBijective π
-        ⟨FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
+        ⟨FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
     rw [card_quasithinG2_1527d hK, hK] at hcard
-    have h2 := g2_ge (EmptyFaithfulMultiple.FFL.one_le_of_card hK)
+    have h2 := g2_ge (one_le_of_card_field hK)
     rcases hc with hc | hc <;> omega
   ·
     exfalso
-    have := EmptyFaithfulMultiple.FFL.charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have hle : ⁅CFSG.Open.quasithinG2 K, CFSG.Open.quasithinG2 K⁆ ≤ CFSG.Open.quasithinG2 K :=
       Subgroup.commutator_le.2 fun x hx y hy => by
         rw [commutatorElement_def]
         exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hx hy)
           (Subgroup.inv_mem _ hx)) (Subgroup.inv_mem _ hy)
-    have h1 := EmptyFaithfulMultiple.FFL.card_eq_of_realizesVia
+    have h1 := B5.G2D.card_eq_gam
       (EmptyFaithfulMultiple.FFL.zornQ_faithful hle) hπ
     change Nat.card ↥L = Nat.card ↥⁅CFSG.Open.quasithinG2 K, CFSG.Open.quasithinG2 K⁆ at h1
     rw [EmptyFaithfulMultiple.FFL.card_commutator_quasithinG2 (by simpa using hK)] at h1
     rcases hc with hc | hc <;> omega
   ·
     exfalso
-    have h1 := EmptyFaithfulMultiple.FFL.card_eq_of_realizesVia (G64.altDn_faithful le_rfl) hπ
+    have h1 := B5.G2D.card_eq_gam (H13.altDn_faithful_of_five_le le_rfl) hπ
     change Nat.card ↥L = Nat.card ↥(alternatingGroup (Fin 5)) at h1
-    rw [EmptyFaithfulMultiple.FFL.card_alt (by norm_num)] at h1
+    rw [card_altGroup (by norm_num)] at h1
     norm_num [Nat.factorial] at h1
     rcases hc with hc | hc <;> omega
   ·
     right
-    have h1 := EmptyFaithfulMultiple.FFL.card_eq_of_realizesVia (G64.altDn_faithful (by norm_num)) hπ
+    have h1 := B5.G2D.card_eq_gam (H13.altDn_faithful_of_five_le (by norm_num)) hπ
     change Nat.card ↥L = Nat.card ↥(alternatingGroup (Fin 6)) at h1
-    rw [EmptyFaithfulMultiple.FFL.card_alt (by norm_num)] at h1
+    rw [card_altGroup (by norm_num)] at h1
     norm_num [Nat.factorial] at h1
     exact ⟨h1, π, hπ⟩
   ·
     exfalso
-    have h1 := EmptyFaithfulMultiple.FFL.card_eq_of_realizesVia (G64.altDn_faithful (by norm_num)) hπ
+    have h1 := B5.G2D.card_eq_gam (H13.altDn_faithful_of_five_le (by norm_num)) hπ
     change Nat.card ↥L = Nat.card ↥(alternatingGroup (Fin 7)) at h1
-    rw [EmptyFaithfulMultiple.FFL.card_alt (by norm_num)] at h1
+    rw [card_altGroup (by norm_num)] at h1
     norm_num [Nat.factorial] at h1
     rcases hc with hc | hc <;> omega
   ·
     exfalso
-    have h1 := EmptyFaithfulMultiple.FFL.card_eq_of_realizesVia (G64.a7Four_faithful α) hπ
+    have h1 := B5.G2D.card_eq_gam (FFC.a7Four_faithful α) hπ
     change Nat.card ↥L = Nat.card ↥(alternatingGroup (Fin 7)) at h1
-    rw [EmptyFaithfulMultiple.FFL.card_alt (by norm_num)] at h1
+    rw [card_altGroup (by norm_num)] at h1
     norm_num [Nat.factorial] at h1
     rcases hc with hc | hc <;> omega
   ·
@@ -159,30 +162,30 @@ theorem b42_cases
     have h1 := card_eq_of_nat_realizes1527d hπ
     have h2 : Nat.card ↥Γ₀ = 1080 :=
       card_of_isHat1527d hhat (by
-        rw [card_alternatingGroup1527d 6 (by norm_num)]
+        rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
         norm_num [Nat.factorial])
     rcases hc with hc | hc <;> omega
   ·
     exfalso
     have h1 := card_eq_of_nat_realizes1527d (FFC.realizesVia_zmod (by simpa using hK) hπ)
-    rw [card_statedSL_four_zmod1527d] at h1
+    rw [Open.StatedAPI.card_statedSL_four_zmod_two] at h1
     rcases hc with hc | hc <;> omega
   ·
     exfalso
     have h1 := card_eq_of_nat_realizes1527d (FFC.realizesVia_zmod (by simpa using hK) hπ)
-    rw [card_statedSL_five_zmod1527d] at h1
+    rw [Open.StatedAPI.card_statedSL_five_zmod_two] at h1
     rcases hc with hc | hc <;> omega
   ·
     exfalso
-    have h1 := EmptyFaithfulMultiple.FFL.card_eq_of_realizesVia (FFC.extSq_faithful (by norm_num)) hπ
+    have h1 := B5.G2D.card_eq_gam (FFC.extSq_faithful (by norm_num)) hπ
     change Nat.card ↥L = Nat.card ↥(StatedSL 4 (ZMod 2)) at h1
-    rw [card_statedSL_four_zmod1527d] at h1
+    rw [Open.StatedAPI.card_statedSL_four_zmod_two] at h1
     rcases hc with hc | hc <;> omega
   ·
     exfalso
-    have h1 := EmptyFaithfulMultiple.FFL.card_eq_of_realizesVia (FFC.extSq_faithful (by norm_num)) hπ
+    have h1 := B5.G2D.card_eq_gam (FFC.extSq_faithful (by norm_num)) hπ
     change Nat.card ↥L = Nat.card ↥(StatedSL 5 (ZMod 2)) at h1
-    rw [card_statedSL_five_zmod1527d] at h1
+    rw [Open.StatedAPI.card_statedSL_five_zmod_two] at h1
     rcases hc with hc | hc <;> omega
 
 end B42
@@ -209,7 +212,7 @@ theorem b51_cases
   ·
     have h1 := card_eq_of_nat_realizes1527d (hreal 0)
     rw [card_statedSL_three1527d, hK] at h1
-    rcases sl3_cases (EmptyFaithfulMultiple.FFL.one_le_of_card hK) with hm | hm
+    rcases sl3_cases (one_le_of_card_field hK) with hm | hm
     · subst hm
       refine Or.inl ⟨by rw [h1]; norm_num, Or.inr ?_⟩
       refine FFC.DirectSumOfCopies.zmod (K := K) (by rw [hK]; norm_num) ?_
@@ -224,17 +227,17 @@ theorem b51_cases
     exfalso
     have h1 := card_eq_of_nat_realizes1527d h₁
     rcases hn with rfl | rfl
-    · rw [card_statedSL_four_zmod1527d] at h1
+    · rw [Open.StatedAPI.card_statedSL_four_zmod_two] at h1
       rcases hc with hc | hc <;> omega
-    · rw [card_statedSL_five_zmod1527d] at h1
+    · rw [Open.StatedAPI.card_statedSL_five_zmod_two] at h1
       rcases hc with hc | hc <;> omega
   ·
     exfalso
     have h1 := card_eq_of_nat_realizes1527d (hreal ⟨0, hk1⟩)
     rcases hn with rfl | rfl
-    · rw [card_statedSL_four_zmod1527d] at h1
+    · rw [Open.StatedAPI.card_statedSL_four_zmod_two] at h1
       rcases hc with hc | hc <;> omega
-    · rw [card_statedSL_five_zmod1527d] at h1
+    · rw [Open.StatedAPI.card_statedSL_five_zmod_two] at h1
       rcases hc with hc | hc <;> omega
 
 end B51

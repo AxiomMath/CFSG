@@ -5,6 +5,10 @@ public import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
 public import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.GroupTheory.Fitting.LayerTopBot
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.GroupTheory.LocalCores.Components
+import CFSG.Shared.GroupTheory.LocalCores.Layer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -19,13 +23,9 @@ variable {H : Type*} [Group H]
 theorem odd_card_assemblyOddCore [Finite H] : Odd (Nat.card (CFSG.Assembly.oddCore H)) :=
   CFSG.DisconnectedInvolutionGraph.Helpers.oddCore_odd
 
-theorem le_assemblyOddCore {N : Subgroup H} (hN : N.Normal) (hodd : Odd (Nat.card N)) :
-    N ≤ CFSG.Assembly.oddCore H :=
-  CFSG.DisconnectedInvolutionGraph.Helpers.normal_odd_le_oddCore N hN hodd
-
 theorem assemblyOddCore_map_le {H' : Type*} [Group H'] [Finite H] (e : H ≃* H') :
     (CFSG.Assembly.oddCore H).map e.toMonoidHom ≤ CFSG.Assembly.oddCore H' := by
-  refine le_assemblyOddCore ((CFSG.Assembly.oddCore_normal H).map _ e.surjective) ?_
+  refine AS76b.le_assemblyOddCore ((CFSG.Assembly.oddCore_normal H).map _ e.surjective) ?_
   rw [card_map_of_injective e.injective]
   exact odd_card_assemblyOddCore
 
@@ -49,19 +49,15 @@ theorem odd_card_oddCoreIn [Finite G] (X : Subgroup G) : Odd (Nat.card (oddCoreI
   rw [oddCoreIn, card_map_of_injective X.subtype_injective]
   exact odd_card_assemblyOddCore
 
-theorem map_subtype_subgroupOf (X : Subgroup G) (K : Subgroup X) :
-    (K.map X.subtype).subgroupOf X = K :=
-  comap_map_eq_self_of_injective X.subtype_injective K
-
 theorem oddCoreIn_subgroupOf (X : Subgroup G) :
     (oddCoreIn X).subgroupOf X = CFSG.Assembly.oddCore X :=
-  map_subtype_subgroupOf X _
+  subgroupOf_subtype_map X _
 
 theorem twoPrimeLayerIn_subgroupOf (X : Subgroup G) :
     (twoPrimeLayerIn X).subgroupOf X =
       (CFSG.layer (X ⧸ CFSG.Assembly.oddCore X)).comap
         (QuotientGroup.mk' (CFSG.Assembly.oddCore X)) :=
-  map_subtype_subgroupOf X _
+  subgroupOf_subtype_map X _
 
 theorem mem_twoPrimeLayerIn_iff {X : Subgroup G} {x : G} :
     x ∈ twoPrimeLayerIn X ↔ ∃ hx : x ∈ X,
@@ -92,10 +88,6 @@ theorem oddCoreIn_le_twoPrimeLayerIn (X : Subgroup G) : oddCoreIn X ≤ twoPrime
 theorem oddCoreIn_normalIn (X : Subgroup G) : NormalIn (oddCoreIn X) X :=
   ⟨oddCoreIn_le X, by rw [oddCoreIn_subgroupOf]; infer_instance⟩
 
-theorem layer_normal (H : Type*) [Group H] [Finite H] : (CFSG.layer H).Normal := by
-  have := CFSG.LocalCores.layer_characteristic (G := H)
-  infer_instance
-
 theorem twoPrimeLayerIn_normalIn [Finite G] (X : Subgroup G) : NormalIn (twoPrimeLayerIn X) X := by
   refine ⟨twoPrimeLayerIn_le X, ?_⟩
   rw [twoPrimeLayerIn_subgroupOf]
@@ -107,15 +99,11 @@ theorem le_oddCoreIn {N X : Subgroup G} (hN : NormalIn N X) (hodd : Odd (Nat.car
   intro x hx
   refine mem_oddCoreIn_iff.mpr ⟨hN.1 hx, ?_⟩
   have := hN.2
-  refine le_assemblyOddCore hN.2 ?_ (show (⟨x, hN.1 hx⟩ : X) ∈ N.subgroupOf X from hx)
+  refine AS76b.le_assemblyOddCore hN.2 ?_ (show (⟨x, hN.1 hx⟩ : X) ∈ N.subgroupOf X from hx)
   rw [Nat.card_congr (subgroupOfEquivOfLe hN.1).toEquiv]
   exact hodd
 
 section Transport
-
-theorem layer_map_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (CFSG.layer A).map e.toMonoidHom = CFSG.layer B :=
-  CFSG.WholeGroup.layer_map_mulEquiv e
 
 @[expose] noncomputable def quotOddCoreEquiv {A B : Type*} [Group A] [Group B] [Finite A]
     (e : A ≃* B) : A ⧸ CFSG.Assembly.oddCore A ≃* B ⧸ CFSG.Assembly.oddCore B :=
@@ -131,7 +119,7 @@ theorem mk_mem_layer_iff_of_mulEquiv {A B : Type*} [Group A] [Group B] [Finite A
     QuotientGroup.mk' (CFSG.Assembly.oddCore A) a ∈ CFSG.layer (A ⧸ CFSG.Assembly.oddCore A) ↔
       QuotientGroup.mk' (CFSG.Assembly.oddCore B) (e a) ∈
         CFSG.layer (B ⧸ CFSG.Assembly.oddCore B) := by
-  rw [← quotOddCoreEquiv_mk' e, ← layer_map_mulEquiv (quotOddCoreEquiv e)]
+  rw [← quotOddCoreEquiv_mk' e, ← Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer (quotOddCoreEquiv e)]
   exact (mem_map_iff_mem (quotOddCoreEquiv e).injective).symm
 
 theorem mem_twoPrimeLayerIn_iff_of_mulEquiv [Finite G] {G' : Type*} [Group G'] {X : Subgroup G}
@@ -245,10 +233,6 @@ end Solvable
 
 section Normal
 
-theorem normalIn_le_normalizer {M X : Subgroup G} (h : NormalIn M X) :
-    X ≤ normalizer (M : Set G) :=
-  (normal_subgroupOf_iff_le_normalizer h.1).mp h.2
-
 theorem normalIn_of_le_normalizer {M X : Subgroup G} (hMX : M ≤ X)
     (hX : X ≤ normalizer (M : Set G)) : NormalIn M X :=
   ⟨hMX, (normal_subgroupOf_iff_le_normalizer hMX).mpr hX⟩
@@ -317,7 +301,7 @@ theorem layer_map_mk_eq_top [Finite G] {N X : Subgroup G} (hNX : N ≤ X)
   let e : N ⧸ CFSG.Assembly.oddCore N ≃* M :=
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective φ hφ)
-  rw [← layer_map_mulEquiv e, show CFSG.layer (N ⧸ CFSG.Assembly.oddCore N) = ⊤ from hs,
+  rw [← Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer e, show CFSG.layer (N ⧸ CFSG.Assembly.oddCore N) = ⊤ from hs,
     map_top_of_surjective _ e.surjective]
 
 theorem le_twoPrimeLayerIn_of_normalIn [Finite G] {N X : Subgroup G} (hN : NormalIn N X)
@@ -333,10 +317,6 @@ theorem le_twoPrimeLayerIn_of_normalIn [Finite G] {N X : Subgroup G} (hN : Norma
   refine mem_twoPrimeLayerIn_iff.mpr ⟨hN.1 hn, hMle ⟨⟨n, hN.1 hn⟩, hn, rfl⟩⟩
 
 end Normal
-
-theorem layer_layer_eq_top (A : Type*) [Group A] [Finite A] :
-    CFSG.layer (CFSG.layer A) = ⊤ :=
-  CFSG.WholeGroup.layer_layer_eq_top
 
 theorem oddCoreIn_twoPrimeLayerIn [Finite G] (X : Subgroup G) :
     oddCoreIn (twoPrimeLayerIn X) = oddCoreIn X := by
@@ -380,7 +360,7 @@ theorem isSemisimpleQ_twoPrimeLayerIn [Finite G] (X : Subgroup G) :
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)
   show CFSG.layer (K ⧸ CFSG.Assembly.oddCore K) = ⊤
-  rw [← layer_map_mulEquiv e.symm, layer_layer_eq_top, map_top_of_surjective _ e.symm.surjective]
+  rw [← Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer e.symm, layer_layer_eq_top, map_top_of_surjective _ e.symm.surjective]
 
 theorem normalIn_twoPrimeLayerIn_top_of_normal [Finite G] {Q : Subgroup G} (hQ : Q.Normal) :
     NormalIn (twoPrimeLayerIn Q) (twoPrimeLayerIn (⊤ : Subgroup G)) := by
@@ -395,20 +375,9 @@ theorem normalIn_twoPrimeLayerIn_top_of_normal [Finite G] {Q : Subgroup G} (hQ :
 
 section Surjective
 
-theorem map_layer_le_layer_of_surjective {A B : Type*} [Group A] [Group B] (f : A →* B)
-    (hf : Function.Surjective f) : (CFSG.layer A).map f ≤ CFSG.layer B := by
-  rw [map_le_iff_le_comap]
-  refine sSup_le fun L hL => ?_
-  rw [← map_le_iff_le_comap]
-  by_cases hker : L ≤ f.ker
-  · rw [(map_eq_bot_iff L).mpr hker]
-    exact bot_le
-  · exact le_sSup (show CFSG.IsComponent (L.map f) from
-      ⟨CFSG.LocalCores.isQuasisimple_map hL.1 f hker, hL.2.map hf⟩)
-
 theorem layer_eq_top_of_surjective {A B : Type*} [Group A] [Group B] (f : A →* B)
     (hf : Function.Surjective f) (h : CFSG.layer A = ⊤) : CFSG.layer B = ⊤ := by
-  have := map_layer_le_layer_of_surjective f hf
+  have := GH74.GLS.Stage2.Signalizer.L64.layer_quot_le f hf
   rwa [h, map_top_of_surjective f hf, top_le_iff] at this
 
 theorem isSemisimpleQ_of_le_sup [Finite G] {J₀ J : Subgroup G} (hJ₀ : J₀ ≤ J)

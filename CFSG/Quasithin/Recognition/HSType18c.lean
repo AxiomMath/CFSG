@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.HSType18b
 public import CFSG.Quasithin.Recognition.HSTypeFactM22
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.SubMulAction
 
 public section
 
@@ -19,7 +21,7 @@ theorem eq_conj_of_map_eq {K Y : Subgroup G} {X : Subgroup M22}
     (hYX : ∀ y : ↥C.J, (y : G) ∈ Y ↔ C.Ψ y ∈ X) (m : M22)
     (h : (K.subgroupOf C.J).map C.Ψ.toMonoidHom = X.map (MulAut.conj m).toMonoidHom)
     (y : ↥C.J) : (y : G) ∈ K ↔ ((C.Ψ.symm m : G)⁻¹ * y * C.Ψ.symm m) ∈ Y := by
-  rw [← C.map_mono_iff K y, h, mem_map_conj_iff]
+  rw [← C.map_mono_iff K y, h, mem_map_conj_iff']
   have hyJ : ((C.Ψ.symm m : G)⁻¹ * y * C.Ψ.symm m) ∈ C.J :=
     C.J.mul_mem (C.J.mul_mem (C.J.inv_mem (C.Ψ.symm m).2) y.2) (C.Ψ.symm m).2
   have e : (⟨_, hyJ⟩ : ↥C.J) = (C.Ψ.symm m)⁻¹ * y * C.Ψ.symm m := rfl
@@ -72,7 +74,7 @@ theorem smul_mem_of_L_le
   have hgj : (g * j)⁻¹ ∈ Subgroup.normalizer (C.L : Set G) := by
     refine Subgroup.mem_normalizer_fintype fun k hk => ?_
     have h1 : g⁻¹ * k * g ∈ C.L.map (MulAut.conj g⁻¹).toMonoidHom := by
-      rw [mem_map_conj_iff, inv_inv, show g * (g⁻¹ * k * g) * g⁻¹ = k by group]
+      rw [mem_map_conj_iff', inv_inv, show g * (g⁻¹ * k * g) * g⁻¹ = k by group]
       exact hk
     have h2 := (hjK _ (h k hk)).mp h1
     rwa [show j⁻¹ * (g⁻¹ * k * g) * j = (g * j)⁻¹ * k * (g * j)⁻¹⁻¹ by group] at h2
@@ -107,7 +109,7 @@ theorem smul_mem_of_I0_le
   have hgj : (g * j)⁻¹ ∈ Subgroup.normalizer (C.I0 : Set G) := by
     refine Subgroup.mem_normalizer_fintype fun k hk => ?_
     have h1 : g⁻¹ * k * g ∈ C.I0.map (MulAut.conj g⁻¹).toMonoidHom := by
-      rw [mem_map_conj_iff, inv_inv, show g * (g⁻¹ * k * g) * g⁻¹ = k by group]
+      rw [mem_map_conj_iff', inv_inv, show g * (g⁻¹ * k * g) * g⁻¹ = k by group]
       exact hk
     have h2 := (hjK _ (h k hk)).mp h1
     rwa [show j⁻¹ * (g⁻¹ * k * g) * j = (g * j)⁻¹ * k * (g * j)⁻¹⁻¹ by group] at h2
@@ -145,7 +147,7 @@ theorem card_quot_eq_or_ge
   have hΓ : Γ.ncard = 77 :=
     C.ncard_orbit_eq d (C.inf_conj_d hdI hdJ') (by rw [C.card_I0, C.card_J])
   have hω : orbit (stabilizer G ω) ω = {ω} :=
-    CFSG.Sporadic.Recognition.HSWales.orbit_stabilizer_self ω
+    orbit_stabilizer_self ω
   have hdisj : ∀ x y : G ⧸ C.J, orbit (stabilizer G ω) x ≠ orbit (stabilizer G ω) y →
       Disjoint (orbit (stabilizer G ω) x) (orbit (stabilizer G ω) y) := by
     intro x y hne
@@ -220,7 +222,7 @@ theorem card_quot_eq_or_ge
       have hgN : g⁻¹ ∈ Subgroup.normalizer (C.J : Set G) := by
         refine Subgroup.mem_normalizer_fintype fun y hy => ?_
         have := hJK y hy
-        rw [mem_map_conj_iff] at this
+        rw [mem_map_conj_iff'] at this
         simpa using this
       have hg : g ∈ C.J := by
         have := C.mem_J_of_mem_normalizer hcN hcNN hcL hcJ ((Subgroup.normalizer _).inv_mem hgN)
@@ -237,7 +239,7 @@ theorem card_quot_eq_or_ge
           show (j : G)⁻¹ * ((j : G) * k * (j : G)⁻¹) * j ∈ C.L
           rwa [show (j : G)⁻¹ * ((j : G) * k * (j : G)⁻¹) * j = k by group])
         have h3 := (Subgroup.mem_inf.mp h2).2
-        rw [mem_map_conj_iff] at h3
+        rw [mem_map_conj_iff'] at h3
         rwa [show ((j : G)⁻¹ * g)⁻¹ * k * ((j : G)⁻¹ * g) =
           g⁻¹ * ((j : G) * k * (j : G)⁻¹) * g by group]
       rcases C.smul_mem_of_L_le hcN hcNN hcL h1 with h4 | h4
@@ -258,7 +260,7 @@ theorem card_quot_eq_or_ge
           show (j : G)⁻¹ * ((j : G) * k * (j : G)⁻¹) * j ∈ C.I0
           rwa [show (j : G)⁻¹ * ((j : G) * k * (j : G)⁻¹) * j = k by group])
         have h3 := (Subgroup.mem_inf.mp h2).2
-        rw [mem_map_conj_iff] at h3
+        rw [mem_map_conj_iff'] at h3
         rwa [show ((j : G)⁻¹ * g)⁻¹ * k * ((j : G)⁻¹ * g) =
           g⁻¹ * ((j : G) * k * (j : G)⁻¹) * g by group]
       rcases C.smul_mem_of_I0_le hd h1 with h4 | h4

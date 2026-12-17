@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I107F2GNot
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FPD4
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -123,7 +124,7 @@ theorem card_le_omegaPlusFour {n : ℕ} (hK : Nat.card K = 2 ^ n)
       3 ^ ((if 3 ∣ n then 1 else 0) + 1) := by
   have h14 : 1 ≤ 4 := by norm_num
   obtain ⟨θ, hθ3, hρθ, hφθ, hgen, huniq, -⟩ := plusFourTrialityInput_holds K
-  have := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+  have := fieldAut_isCyclic K
   have : (inner (matrixDerived (coordinateQuadPlus 4 K))).Normal := inner_normal _
   have h := OR107.card_le_of_triality (Inn := inner _) (AutOm.fieldAutP 4) hθ3
     (AutOm.plusRefl_mul_self h14) hρθ hφθ (AutOm.plusRefl_mul_fieldAutP h14) ?_ ?_ hE

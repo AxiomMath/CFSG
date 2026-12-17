@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.PermSylowTwo.Sym
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,7 +26,7 @@ theorem isPGroup_two_of_pairing_alt [Subsingleton γ] (hβ : 3 ≤ Fintype.card 
     · exact mem_pairCent_of_doubleSwaps (Q := H) (h := h) hβ h3 (fun b b' => hSH (hsw b b'))
         (fun b b' => H.mul_mem (H.mul_mem hh (hSH (hsw b b'))) (H.inv_mem hh))
     · exact mem_pairCent_of_doubleSwaps (Q := S) (h := h) hβ
-        (not_three_dvd_card_of_isPGroup_two hS.2.1) hsw
+        (not_three_dvd_of_isPGroup_two hS.2.1) hsw
         (fun b b' => (Subgroup.mem_normalizer_iff.mp (h3 hh) _).mp (hsw b b'))
   have hS₁ : IsSylowTwoOf ((S.subgroupOf (pairCent β γ)).map (pairHom β γ)) ⊤ :=
     isSylowTwoOf_map_pairHom (P := S) hS.2.1 hR hRS

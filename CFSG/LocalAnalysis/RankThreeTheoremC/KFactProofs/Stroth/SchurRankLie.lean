@@ -56,7 +56,7 @@ theorem four_le_pRank_of_classical (hGA : GriessAllModelsStatement) {L : Type} [
         (Nat.card K = (r ^ f) ^ 2 ∧ StatedSL n K = StatedSU n (r ^ f) K ∧ p ∣ r ^ f + 1) :=
       Or.inl ⟨hK, rfl, hpq⟩
     have hmm : CFSG.Models.LieModel (StatedProj (StatedSL n K)) .PSL n r f :=
-      lieModel_of_classical ⟨hadm, K, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩
+      Quasithin.B69K.OddCovers.lieModel_of_stated ⟨hadm, K, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩
     obtain ⟨hfin, hcard⟩ := finite_and_card_hopf hGA hmm
     have hdv : (genericOrders .PSL n r f).1 ∣
         Nat.card ((StatedScalars (Fin n) K).subgroupOf (StatedSL n K)) :=
@@ -83,7 +83,7 @@ theorem four_le_pRank_of_classical (hGA : GriessAllModelsStatement) {L : Type} [
           p ∣ r ^ f + 1) :=
       Or.inr ⟨hK, rfl, hpq⟩
     have hmm : CFSG.Models.LieModel (StatedProj (StatedSU n (r ^ f) K)) .PSU n r f :=
-      lieModel_of_classical ⟨hadm, K, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩
+      Quasithin.B69K.OddCovers.lieModel_of_stated ⟨hadm, K, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩
     obtain ⟨hfin, hcard⟩ := finite_and_card_hopf hGA hmm
     have hdv : (genericOrders .PSU n r f).1 ∣
         Nat.card ((StatedScalars (Fin n) K).subgroupOf (StatedSU n (r ^ f) K)) :=

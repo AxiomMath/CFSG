@@ -11,34 +11,13 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmes
   CFSG.HardMathSupport.Timmesfeld.Torality CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.StandardType.SCFourCover
 
-private theorem prod_zpow_eq {G : Type*} [CommGroup G] (y : G) (e : Fin Tag.E6.rank → ℤ) :
-    ∏ k, y ^ e k = y ^ ∑ k, e k := by
-  have h : ∀ n : ℤ, y ^ n = zpowersHom G y (Multiplicative.ofAdd n) := fun _ => rfl
-  simp only [h, ofAdd_sum, map_prod]
-
-private theorem rootChar_pow_val {Ω : Type} [Field Ω] (ζ : Ωˣ)
-    (x : Fin Tag.E6.rank → ZMod 3) (v : Fin Tag.E6.rank → ℤ) :
-    rootChar (fun k => ζ ^ (x k).val) v = ζ ^ ∑ k, ((x k).val : ℤ) * v k := by
-  simp only [rootChar]
-  rw [← prod_zpow_eq]
-  exact Finset.prod_congr rfl fun k _ => by rw [← zpow_natCast, ← zpow_mul]
-
-private theorem cast_sum_eq (x : Fin Tag.E6.rank → ZMod 3) (v : Fin Tag.E6.rank → ℤ) :
-    ((∑ k, ((x k).val : ℤ) * v k : ℤ) : ZMod 3) = triPairing x v := by
-  simp only [triPairing, Int.cast_sum, Int.cast_mul, Int.cast_natCast, ZMod.natCast_zmod_val]
-
 private theorem rootChar_pow_eq_iff {Ω : Type} [Field Ω] (ζ : Ωˣ) (hζ3 : ζ ^ 3 = 1)
     (hζ1 : ζ ≠ 1) (x x' : Fin Tag.E6.rank → ZMod 3) (v v' : Fin Tag.E6.rank → ℤ) :
     rootChar (fun k => ζ ^ (x k).val) v = rootChar (fun k => ζ ^ (x' k).val) v' ↔
       triPairing x v = triPairing x' v' := by
   have hζo : orderOf ζ = 3 := orderOf_eq_prime hζ3 hζ1
-  rw [rootChar_pow_val, rootChar_pow_val, zpow_eq_zpow_iff_modEq, hζo,
-    ← ZMod.intCast_eq_intCast_iff, cast_sum_eq, cast_sum_eq]
-
-private theorem triPairing_add_left (p q : Fin Tag.E6.rank → ZMod 3)
-    (v : Fin Tag.E6.rank → ℤ) :
-    triPairing (p + q) v = triPairing p v + triPairing q v := by
-  simp only [triPairing, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+  rw [SCFourCover.rootChar_pow_val, SCFourCover.rootChar_pow_val, zpow_eq_zpow_iff_modEq, hζo,
+    ← ZMod.intCast_eq_intCast_iff, SCFourCover.cast_sum_eq, SCFourCover.cast_sum_eq]
 
 private theorem triPairing_neg (p : Fin Tag.E6.rank → ZMod 3) (v : Fin Tag.E6.rank → ℤ) :
     triPairing (-p) v = -triPairing p v := by
@@ -159,11 +138,11 @@ theorem weylGoodRankFive
       calc triPairing (Multiplicative.toAdd (x * y)) (w • v)
           = triPairing (Multiplicative.toAdd x + Multiplicative.toAdd y) (w • v) := by rw [hxy]
         _ = triPairing (Multiplicative.toAdd x) (w • v) +
-              triPairing (Multiplicative.toAdd y) (w • v) := triPairing_add_left _ _ _
+              triPairing (Multiplicative.toAdd y) (w • v) := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.d4t2c_triPairing_add_left _ _ _
         _ = triPairing (Multiplicative.toAdd x) v + triPairing (Multiplicative.toAdd y) v := by
               rw [ihx v, ihy v]
         _ = triPairing (Multiplicative.toAdd x + Multiplicative.toAdd y) v :=
-              (triPairing_add_left _ _ _).symm
+              (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.d4t2c_triPairing_add_left _ _ _).symm
         _ = triPairing (Multiplicative.toAdd (x * y)) v := by rw [hxy]
     | inv x hx ihx =>
       intro v

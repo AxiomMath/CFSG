@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146C6
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -100,7 +102,7 @@ theorem stage146D4_of (h6 : Stage146D4A6) : Stage146D4 := by
   have hsup : ⁅conjClosure (VZ T M) (mcOf T), K⁆ ⊔ quasithinOmegaOneCenter T = U₁ ⊔ U₂ := hdec.sup
   have hU₁U : U₁ ≤ conjClosure (VZ T M) (mcOf T) := by
     have h1 : ⁅conjClosure (VZ T M) (mcOf T), K⁆ ≤ conjClosure (VZ T M) (mcOf T) :=
-      S145.commutator_le_of_le_normalizer hKU
+      commutator_le_left_of_le_normalizer hKU
     have h2 : U₁ ⊔ U₂ ≤ conjClosure (VZ T M) (mcOf T) := by
       rw [← hsup]
       exact sup_le h1 hZU
@@ -114,7 +116,7 @@ theorem stage146D4_of (h6 : Stage146D4A6) : Stage146D4 := by
         exact Subgroup.one_mem _
       comm := fun a ha b hb => by
         have e : a * b * a⁻¹ * b⁻¹ = 1 := by
-          rw [isElemAbelian_comm hUab (hU₁U ha) (hU₁U hb)]
+          rw [StandardType.a8nr_comm_of_mem hUab (hU₁U ha) (hU₁U hb)]
           group
         rw [e]
         exact Subgroup.one_mem _
@@ -133,13 +135,13 @@ theorem stage146D4_of (h6 : Stage146D4A6) : Stage146D4 := by
         rw [← hsup]
         exact sup_le hle le_rfl
       exact hlt.not_ge (le_sup_left.trans h1)
-    have hVU : V ≤ conjClosure (VZ T M) (mcOf T) := S145.commutator_le_of_le_normalizer hKU
+    have hVU : V ≤ conjClosure (VZ T M) (mcOf T) := commutator_le_left_of_le_normalizer hKU
     have hVT : V ≤ T := hVU.trans (hUQ.trans hQT)
     have hPT : P ≤ T := inf_le_left
     have hPU : P ≤ Subgroup.normalizer (conjClosure (VZ T M) (mcOf T) : Set G) := fun x hx =>
       hG₁U (hTG hx.1)
     have hPV : P ≤ Subgroup.normalizer (V : Set G) :=
-      S145.le_normalizer_commutator hPU inf_le_right
+      le_normalizer_commutator_of hPU inf_le_right
     have hPVT : P ⊔ V ≤ T := sup_le hPT hVT
     have hTV : P ⊔ V ≤ Subgroup.normalizer (V : Set G) :=
       sup_le hPV Subgroup.le_normalizer

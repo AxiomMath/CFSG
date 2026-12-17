@@ -12,6 +12,8 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.Proving.G23Witness
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.ExcModel
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -132,7 +134,7 @@ theorem exists_inverted_of_fixed (hK : Nat.card K = 3) {u t : adjointGroup ReeTa
     calc MulAut.conj u * φ * (MulAut.conj u * φ)
         = MulAut.conj u * (φ * MulAut.conj u * φ⁻¹) * (φ * φ) := by group
       _ = 1 := by
-        rw [CFSG.LieType.Chevalley.mulAut_mul_conj_mul_inv, hφ2, hu, ← map_mul, hu2, map_one,
+        rw [Fischer.mul_conj_mul_inv, hφ2, hu, ← map_mul, hu2, map_one,
           mul_one]
   obtain ⟨b, hb⟩ := exists_conj_eq_conj_mul_phi hK u hψ2
   rw [← hφdef] at hb
@@ -310,7 +312,7 @@ theorem noIrrFFOffender_adjointGroup_G2_three_of {K : Type} [Field K] [Finite K]
     (two_rank_adjointGroup_G2 (by rw [hK]; decide)) (exists_conj_orderOf_thirteen σ hH10) ?_
   intro ψ hψ hψ2
   obtain ⟨x, hxo, hx⟩ := exists_inverted_of_outer hK hx₀ ψ hψ hψ2
-  exact ⟨7, ⟨by norm_num⟩, x, by norm_num, by rw [FFToolkit.orderOf_two_zmod_seven],
+  exact ⟨7, ⟨by norm_num⟩, x, by norm_num, by rw [orderOf_two_zmod_seven],
     hxo.trans (hx₀o.trans hto), hx⟩
 
 theorem smallG23_of

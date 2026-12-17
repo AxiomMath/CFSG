@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S36SpESec
 public import CFSG.Quasithin.MS93.S38ESecMod
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -142,8 +143,8 @@ theorem isIrrRep_of_max [Finite G] (hs : SecData M A B S p ρ) (hBA : B ≤ A) {
   · rw [← hs.ker ⟨_, A.pow_mem ha 2⟩]
     have e : (⟨a ^ 2, A.pow_mem ha 2⟩ : ↥A) = (⟨a, ha⟩ : ↥A) ^ 2 := rfl
     rw [e, map_pow, hsq]
-  · have hqM : q ∈ M := pCoreOf_le' M hq
-    have h1 := rho_eq_one_of_pGroup hsq hirr (le_normalizer_pCoreOf M)
+  · have hqM : q ∈ M := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hq
+    have h1 := rho_eq_one_of_pGroup hsq hirr (AGLEmbeddingD2.le_normalizer_twoCore M)
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M) ⟨q, hqM⟩ hq
     exact (hs.rho_eq_one_iff ⟨q, hqM⟩).1 h1 a ha
 

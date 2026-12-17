@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.QuasithinDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -29,25 +30,17 @@ abbrev z6O : Type := quasithinZorn (ZMod 2)
 @[expose] def z6Coord (x : z6O) : Fin 8 → ZMod 2 :=
   ![x.1, x.2.2.2, x.2.1 0, x.2.1 1, x.2.1 2, x.2.2.1 0, x.2.2.1 1, x.2.2.1 2]
 
-theorem z6_zmod2 (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
 
-
-
-theorem z6_zmod2_add_self (c : ZMod 2) : c + c = 0 := by
-  revert c
-  decide
 
 theorem z6_add_self (v : z6O) : v + v = 0 := by
   obtain ⟨a, u, w, b⟩ := v
   refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_))
-  · exact z6_zmod2_add_self a
+  · exact two_add_self a
   · funext i
-    simp [z6_zmod2_add_self]
+    simp [two_add_self]
   · funext i
-    simp [z6_zmod2_add_self]
-  · exact z6_zmod2_add_self b
+    simp [two_add_self]
+  · exact two_add_self b
 
 theorem z6_cross_add_left (u u' w : Fin 3 → ZMod 2) :
     quasithinCross (u + u') w = quasithinCross u w + quasithinCross u' w := by
@@ -154,7 +147,7 @@ theorem z6_induction (P : z6O → Prop) (h0 : P 0) (hadd : ∀ x y, P x → P y 
     · simp
   rw [hx]
   refine Finset.sum_induction _ P hadd h0 (fun i _ => ?_)
-  rcases z6_zmod2 (z6Coord x i) with h | h
+  rcases zmod2_cases (z6Coord x i) with h | h
   · rw [h, zero_smul]
     exact h0
   · rw [h, one_smul]

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S10.SectionTenNodesUnconditional
 public import CFSG.RankThree.PartOne.S11.TwoActionWiring
 import CFSG.RankThree.PartOne.S10.AmbientTheta
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,10 +39,6 @@ theorem centerQuotientAction_mk {A L : Subgroup G} (hAL : A ≤ Subgroup.normali
     centerQuotientAction hAL a (l : L ⧸ Subgroup.center L) =
       ((L.normalizerMonoidHom ⟨a, hAL a.2⟩ l : L) : L ⧸ Subgroup.center L) :=
   rfl
-
-theorem coe_normalizerMonoidHom_apply {L : Subgroup G} (g : Subgroup.normalizer (L : Set G))
-    (l : L) : ((L.normalizerMonoidHom g l : L) : G) = (g : G) * l * (g : G)⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe L g l
 
 theorem centerQuotientAction_eq_one_iff {A L : Subgroup G}
     (hAL : A ≤ Subgroup.normalizer (L : Set G)) (a : A) :
@@ -80,7 +77,7 @@ theorem commute_of_centerQuotientAction_eq_one {A L : Subgroup G}
   have hid := CFSG.ComponentClassification.PerfectAutomorphisms.hom_eq_id_of_central_displacement
     φ hφ
   have hc := congrArg (fun ψ : L →* L => ((ψ l : L) : G)) hid
-  simp only [φ, MulEquiv.coe_toMonoidHom, MonoidHom.id_apply, coe_normalizerMonoidHom_apply]
+  simp only [φ, MulEquiv.coe_toMonoidHom, MonoidHom.id_apply, normalizerMonoidHom_val]
     at hc
   calc (a : G) * l = (a : G) * l * (a : G)⁻¹ * a := by group
     _ = l * a := by rw [hc]
@@ -94,7 +91,7 @@ theorem centerQuotientAction_mem_map {A L S : Subgroup G}
   obtain ⟨s, hs, rfl⟩ := hu
   refine ⟨L.normalizerMonoidHom ⟨a, hAL a.2⟩ s, ?_, rfl⟩
   have hs' : (s : G) ∈ S := Subgroup.mem_subgroupOf.mp hs
-  rw [SetLike.mem_coe, Subgroup.mem_subgroupOf, coe_normalizerMonoidHom_apply]
+  rw [SetLike.mem_coe, Subgroup.mem_subgroupOf, normalizerMonoidHom_val]
   have := (Subgroup.mem_normalizer_iff.mp (hAS a.2) (s : G)).mp hs'
   simpa using this
 
@@ -234,7 +231,7 @@ theorem moving_maximal_plane_witness (hS : SchreierFor InCatalog) {p : ℕ} {A :
         apply Subtype.ext
         rw [Subgroup.coe_subtype] at hzeq
         simp only [div_eq_mul_inv, Subgroup.coe_mul, Subgroup.coe_inv,
-          coe_normalizerMonoidHom_apply]
+          normalizerMonoidHom_val]
         rw [hzeq]
       rw [← hzl]
       exact hz
@@ -272,7 +269,7 @@ theorem moving_maximal_plane_witness (hS : SchreierFor InCatalog) {p : ℕ} {A :
           Subgroup.center L := hmove
       have hval : ((L.normalizerMonoidHom ⟨a, hAL ha⟩ ⟨s, hsL⟩ / ⟨s, hsL⟩ : L) : G) = ⁅a, s⁆ := by
         simp only [div_eq_mul_inv, Subgroup.coe_mul, Subgroup.coe_inv,
-          coe_normalizerMonoidHom_apply, commutatorElement_def]
+          normalizerMonoidHom_val, commutatorElement_def]
       have hmem : ⁅a, s⁆ ∈ (Subgroup.center L).map L.subtype :=
         ⟨_, hz, by rw [Subgroup.coe_subtype]; exact hval⟩
       rw [← commutatorElement_inv]

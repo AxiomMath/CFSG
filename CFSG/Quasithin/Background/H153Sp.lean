@@ -48,14 +48,6 @@ theorem beta4_surj : Function.Surjective beta4 := by
   obtain ⟨m, hm, hmy⟩ := c4_surj y hy
   exact ⟨toW 11 m, by rw [beta4_toW, hmy]⟩
 
-theorem toW_mem_maskSub_iff {n : ℕ} {l : List ℕ} (hl : ∀ a ∈ l, a < 2 ^ n) {m : ℕ}
-    (hm : m < 2 ^ n) : toW n m ∈ maskSub n l ↔ m ∈ combos l := by
-  constructor
-  · rintro ⟨m', hm', e⟩
-    have : m' = m := toW_inj (combos_lt hl m' hm') hm e
-    rwa [← this]
-  · exact toW_mem_maskSub
-
 theorem beta4_ker (x : W11) : beta4 x = 1 ↔ x ∈ W0 := by
   obtain ⟨m, hm, rfl⟩ := toW_surj 11 x
   rw [beta4_toW, toW_mem_maskSub_iff w0_lt hm, ← c4_ker m hm]
@@ -328,10 +320,6 @@ theorem ker_psiM : psiM.ker = piM.ker := le_antisymm ker_psiM_le ker_psiM_ge
 
 theorem card_ker_psiM : Nat.card psiM.ker = 192 := by rw [ker_psiM, card_ker_piM]
 
-theorem card_statedSp_two_zmod : Nat.card (StatedSp 2 (ZMod 2)) = 720 := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp_two, Nat.card_zmod]
-  norm_num
-
 theorem psiM_range : psiM.range = StatedSp 2 (ZMod 2) := by
   have hle : psiM.range ≤ StatedSp 2 (ZMod 2) := by
     rintro _ ⟨σ, rfl⟩
@@ -340,7 +328,7 @@ theorem psiM_range : psiM.range = StatedSp 2 (ZMod 2) := by
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup psiM.ker
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange psiM).toEquiv, card_ker_psiM,
     card_MY0] at h
-  rw [card_statedSp_two_zmod]
+  rw [LocalAnalysis.GLTheoremA.CatB.U4Sp8.card_sp_two]
   omega
 
 theorem act_trivial_iff {σ : S24} (hσ : σ ∈ MY M24g S0) :

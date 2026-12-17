@@ -6,6 +6,9 @@ public import CFSG.Certificates.Kernel.SporSch.J4SColsSound
 public import CFSG.Sporadic.Schreier.J4SSylowData
 import CFSG.Certificates.Kernel.Spor.Loops
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Task
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -63,14 +66,6 @@ theorem distinctK_sound {E SO SOI : Nat → Nat} {n : Nat} (h : distinctK E SO S
     exact fun hb => hne (Nat.eq_of_beq_eq_true hb)
   exact ne_sound (by rw [hcan _ (hSO i' hi').1, hcan _ (hSO i hi).1, hb]; rfl) heq
 
-private theorem bit_and_one (x j : Nat) :
-    Nat.land (Nat.shiftRight x j) 1 = if x.testBit j then 1 else 0 := by
-  have e : Nat.land (Nat.shiftRight x j) 1 = x / 2 ^ j % 2 := by
-    change (x >>> j) &&& 1 = _
-    rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-  rw [e, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (x / 2 ^ j) with h | h <;> simp [h]
-
 private theorem par_rec (x : Nat) : ∀ n,
     Nat.rec (motive := fun _ => Nat) (nat_lit 0)
       (fun j acc => strictN acc (fun s => Nat.xor s (Nat.land (Nat.shiftRight x j) (nat_lit 1))))
@@ -78,8 +73,8 @@ private theorem par_rec (x : Nat) : ∀ n,
   | 0 => rfl
   | n + 1 => by
     change strictN _ _ = _
-    rw [CFSG.KS.Raw.Orb.strictN_eq, par_rec x n, List.range_succ, List.foldl_append,
-      List.foldl_cons, List.foldl_nil, bit_and_one]
+    rw [QMdlK.strictN_q, par_rec x n, List.range_succ, List.foldl_append,
+      List.foldl_cons, List.foldl_nil, ExcExtK.land_one_bit]
     rfl
 
 private theorem par11_eq (x : Nat) :
@@ -119,7 +114,7 @@ theorem vecK_sound {v P : Nat} (_hv : v < 2048) (h : vecK v P = true) :
   have hj : Nat.beq (par11 (Nat.land v (colK P j))) (Nat.land (Nat.shiftRight v j) 1) = true :=
     CFSG.KS.allN_spec h j.val j.isLt
   have e := Nat.eq_of_beq_eq_true hj
-  rw [par11_eq, bit_and_one] at e
+  rw [par11_eq, ExcExtK.land_one_bit] at e
   have hcol : (unpack11 P)[j.val]?.getD 0 = colK P j := by
     simp [unpack11, unpackW, j.isLt]
     rfl
@@ -131,25 +126,6 @@ theorem vecK_sound {v P : Nat} (_hv : v < 2048) (h : vecK v P = true) :
     rfl
   rw [hsum, ← (par_spec (Nat.land v (colK P j)) 11).2, e, toVecD_apply]
   cases v.testBit j.val <;> simp
-
-private theorem testBit_foldr_or (g : Nat → Nat) (k : Nat) : ∀ (l : List Nat),
-    (l.foldr (fun c s => s ||| (1 <<< g c)) 0).testBit k = true ↔ ∃ c ∈ l, g c = k
-  | [] => by simp
-  | c :: l => by
-    rw [List.foldr_cons, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow, Bool.or_eq_true,
-      testBit_foldr_or g k l, decide_eq_true_iff]
-    simp only [List.mem_cons, exists_eq_or_imp]
-    exact or_comm
-
-private theorem full_cover (g : Nat → Nat) {N : Nat}
-    (h : (List.range N).foldr (fun c s => s ||| (1 <<< g c)) 0 = (1 <<< N) - 1) :
-    ∀ k < N, ∃ c < N, g c = k := by
-  intro k hk
-  have hb : ((List.range N).foldr (fun c s => s ||| (1 <<< g c)) 0).testBit k = true := by
-    rw [h, Nat.one_shiftLeft, Nat.testBit_two_pow_sub_one]
-    simpa using hk
-  obtain ⟨c, hc, e⟩ := (testBit_foldr_or g k _).1 hb
-  exact ⟨c, List.mem_range.1 hc, e⟩
 
 theorem injK_sound {P : Nat} (h : injK P = true) :
     ∀ c < 2048, ∀ c' < c, app11 (unpack11 P) c' ≠ app11 (unpack11 P) c := by
@@ -166,7 +142,7 @@ theorem injK_sound {P : Nat} (h : injK P = true) :
       exact Finset.mem_image.2 ⟨c, Finset.mem_range.2 hc, e⟩
     exact Finset.card_le_card hsub
   intro c hc c' hc' e
-  rw [app_eq, app_eq] at e
+  rw [app_eq', app_eq'] at e
   have := hinj (by simp; omega) (by simp; omega) e
   omega
 

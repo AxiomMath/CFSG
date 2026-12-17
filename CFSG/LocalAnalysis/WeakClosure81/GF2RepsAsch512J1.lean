@@ -8,6 +8,7 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Lemma44bOrd
 public import CFSG.LocalAnalysis.SteinbergSFRankOneSelectorSmall
 public import CFSG.Quasithin.Recognition.F112Crit.ConjAut
 public import CFSG.Blueprint.LieModelAPI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -117,7 +118,7 @@ theorem lGen_calL1_eq_of_isJ1
         Nat.card_eq_fintype_card, Fintype.card_fin]
       norm_num [Nat.factorial]
     have hBcard : Nat.card (A ⊔ U : Subgroup H) ≤ 480 := by
-      have h := CFSG.Quasithin.F112Crit.card_sup_le_of_le_normalizer hUnorm
+      have h := card_sup_le_mul_of_le_normalizer hUnorm
       rw [sup_comm] at h
       calc Nat.card (A ⊔ U : Subgroup H) ≤ Nat.card U * Nat.card A := h
         _ ≤ 8 * 60 := Nat.mul_le_mul hUcard (le_of_eq hAcard)

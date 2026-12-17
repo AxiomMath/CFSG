@@ -22,7 +22,7 @@ theorem s16t_natSum3_exists_fixing_subgroup {W : Type} [CommGroup W] [Finite W]
   classical
   have : Finite (MulAut W) := MulEquiv.finite_left
   let f : ↥A →* MulAut W := A.subtype
-  have hA2 : IsPGroup 2 ↥A := E3.isPGroup_of_isElemAbelian2 hA
+  have hA2 : IsPGroup 2 ↥A := IsElemAbelian2.isPGroup hA
   have hf2 : ∀ a : ↥A, (f a) ^ 2 = 1 := fun a => hA.2 (a : MulAut W) a.2
   have hfL : ∀ a : ↥A, L.map (MulAut.conj (f a)).toMonoidHom = L :=
     fun a => hAL (a : MulAut W) a.2

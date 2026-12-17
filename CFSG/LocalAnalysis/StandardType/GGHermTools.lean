@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Steinberg.CentralExt.HermitianBasis
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.TraceTransfer
 public import CFSG.LieType.BorelTits.CompleteFlag
+import CFSG.Mathlib.RingTheory.OreLocalization.Ring
 
 public section
 
@@ -122,21 +123,6 @@ private lemma hermTools_form_sumL {E V ι : Type} [Field E] [AddCommGroup V] [Mo
     simpa using h0
   · intro a s ha ih
     rw [Finset.sum_insert ha, Finset.sum_insert ha, haddL, hsmulL, ih]
-
-private lemma hermTools_form_sumR {E V ι : Type} [Field E] [AddCommGroup V] [Module E V]
-    (H : V → V → E)
-    (haddR : ∀ x y z, H x (y + z) = H x y + H x z)
-    (hsmulR : ∀ (c : E) x y, H x (c • y) = c * H x y)
-    (x : V) (s : Finset ι) (f : ι → E) (v : ι → V) :
-    H x (∑ i ∈ s, f i • v i) = ∑ i ∈ s, f i * H x (v i) := by
-  classical
-  refine Finset.induction_on s ?base ?step
-  · have h0 : H x 0 = 0 := by
-      have h := hsmulR 0 x (0 : V)
-      simpa using h
-    simpa using h0
-  · intro a s ha ih
-    rw [Finset.sum_insert ha, Finset.sum_insert ha, haddR, hsmulR, ih]
 
 private lemma hermTools_form_transport {E V : Type} [Field E] [AddCommGroup V] [Module E V]
     (σ : E ≃+* E) (H : V → V → E) {k : ℕ} (v : Module.Basis (Fin k) E V)

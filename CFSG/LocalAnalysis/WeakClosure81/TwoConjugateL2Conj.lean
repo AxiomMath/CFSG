@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB45L2Row
 public import CFSG.LocalAnalysis.WeakClosure81.TwoConjugateL2Trace
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -44,7 +45,7 @@ theorem exists_conj_le_u2 {B : Subgroup (SpecialLinearGroup (Fin 2) F)} (hB : Is
   have hPc : Nat.card P = Nat.card F := by
     rw [CFSG.Quasithin.B45L2.card_rootSub]
     exact Nat.card_congr (AddSubgroup.topEquiv (G := F)).toEquiv
-  have hcard := card_sl2 (F := F)
+  have hcard := card_specialLinearGroup_two (K := F)
   have hpos : 0 < Nat.card F := Nat.card_pos
   have hidx : P.index = Nat.card F ^ 2 - 1 := by
     have h := Subgroup.index_mul_card P

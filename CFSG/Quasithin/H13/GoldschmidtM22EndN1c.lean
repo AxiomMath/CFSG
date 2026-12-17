@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.G6Basic
 public import CFSG.Quasithin.H13.GoldschmidtM22EndN1b
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,22 +12,6 @@ namespace CFSG.Quasithin.H13.GM22
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin.E3 CFSG.Quasithin
 
 variable {G : Type} [Group G] [Finite G] {T M L V : Subgroup G}
-
-omit [Finite G] in
-theorem isSwap_of_sq_fin3 (σ : Equiv.Perm (Fin 3)) (h1 : σ ≠ 1) (h2 : σ * σ = 1) :
-    σ.IsSwap := by
-  have key : ∀ σ : Equiv.Perm (Fin 3), σ ≠ 1 → σ * σ = 1 → σ.support.card = 2 := by decide
-  exact Equiv.Perm.card_support_eq_two.mp (key σ h1 h2)
-
-omit [Finite G] in
-theorem mem_zpowers_involution {X : Type*} [Group X] {p : X} (hp : p * p = 1) {x : X}
-    (hx : x ∈ Subgroup.zpowers p) : x = 1 ∨ x = p := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, hp, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, zpow_two, hp, one_zpow, one_mul]
 
 section Main
 
@@ -49,7 +35,7 @@ theorem commV_rep_eq : commV (Subgroup.zpowers (rep T L V a)) =
   apply le_antisymm
   · refine (Subgroup.closure_le _).mpr ?_
     rintro _ ⟨x, hx, v, rfl⟩
-    rcases mem_zpowers_involution ha2 hx with rfl | rfl
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases ha2 hx with rfl | rfl
     · simp
     · rcases hform v with h1 | h1
       · rw [h1, mul_inv_cancel]; exact Subgroup.one_mem _

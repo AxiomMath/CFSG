@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3E6TWeak
 public import CFSG.ClassicalInvolution.Q3.Q3TWRowB
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -84,7 +85,7 @@ theorem routeD3_twistedE6_of_chain (hnab : ∃ x y : G, x * y ≠ y * x) (hC : T
     rw [hg₀]
     exact conj_mem_conjSub hz.mem
   set x : G := g₀ * z * g₀⁻¹ with hx
-  have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, isSubnormal_le hz.subnormal⟩
+  have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, Open.IsSubnormal.le hz.subnormal⟩
   have hN₀x : N₀ ∈ centralizingMembers Ω {x} := by
     rw [hx, centralizingMembers_conj hΩ.conjInvariant g₀ z]
     exact ⟨K, hKz, hg₀.symm⟩
@@ -93,7 +94,7 @@ theorem routeD3_twistedE6_of_chain (hnab : ∃ x y : G, x * y ≠ y * x) (hC : T
     have := commutes_map Ψ (commutes_rankOneHiTE6_node (p := 3) (f := 1) hj)
     rwa [hnode j] at this
   have hcommY : Commutes N₀ (U 1 ⊔ U 2 ⊔ U 3) :=
-    (commutes_sup_of_both_TE6 (commutes_sup_of_both_TE6 (hcommU 1 (by decide)).symm
+    (RouteD.commutes_sup_of_both (RouteD.commutes_sup_of_both (hcommU 1 (by decide)).symm
       (hcommU 2 (by decide)).symm) (hcommU 3 (by decide)).symm).symm
   have hLcomm : ∀ L ∈ centralizingMembers Ω {z}, L ≠ K → Commutes N₀ L := by
     intro L hL hLK

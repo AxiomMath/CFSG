@@ -40,10 +40,6 @@ theorem liftT_mem {K : Subgroup G} {w : G} {y : Fin 4 → G} (hw : w ∈ K) (hy 
   exact K.mul_mem (hpw _ _ hw) (K.mul_mem (hpw _ _ (hy 0)) (K.mul_mem (hpw _ _ (hy 1))
     (K.mul_mem (hpw _ _ (hy 2)) (hpw _ _ (hy 3)))))
 
-theorem card_QM : Nat.card QM = 32 := by
-  rw [Nat.card_eq_fintype_card]
-  rfl
-
 namespace IsTypeH2
 
 omit [Finite G] in

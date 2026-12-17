@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35N9AGen3
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Fin6
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -15,11 +16,6 @@ namespace S35.N9
 
 open S35.Fin
 
-theorem cj_top' (g : Perm (Fin 5)) : cj g (⊤ : Subgroup (Perm (Fin 5))) = ⊤ := by
-  ext x
-  rw [mem_cj]
-  simp
-
 theorem exists_three_cosets {D W : Subgroup (Perm (Fin 5))} (h : 3 ≤ D.relIndex W) :
     ∃ y ∈ W, ∃ z ∈ W, y ∉ D ∧ z ∉ D ∧ y⁻¹ * z ∉ D := by
   classical
@@ -29,9 +25,9 @@ theorem exists_three_cosets {D W : Subgroup (Perm (Fin 5))} (h : 3 ≤ D.relInde
     have : D.relIndex W = Nat.card (W ⧸ D.subgroupOf W) := rfl
     rw [← Nat.card_eq_fintype_card]; omega
   obtain ⟨a, b, c, hab, hac, hbc⟩ := Fintype.two_lt_card_iff.mp h2
-  induction a using Quotient.inductionOn' with | _ a => ?_
-  induction b using Quotient.inductionOn' with | _ b => ?_
-  induction c using Quotient.inductionOn' with | _ c => ?_
+  induction a using Quotient.inductionOn with | _ a => ?_
+  induction b using Quotient.inductionOn with | _ b => ?_
+  induction c using Quotient.inductionOn with | _ c => ?_
   have key : ∀ u v : W, (QuotientGroup.mk u : W ⧸ D.subgroupOf W) ≠ QuotientGroup.mk v →
       (u : Perm (Fin 5))⁻¹ * v ∉ D := by
     intro u v huv hD
@@ -41,15 +37,6 @@ theorem exists_three_cosets {D W : Subgroup (Perm (Fin 5))} (h : 3 ≤ D.relInde
   exact ⟨a⁻¹ * b, (a⁻¹ * b).2, a⁻¹ * c, (a⁻¹ * c).2, key a b hab, key a c hac,
     by simpa [mul_assoc] using key b c hbc⟩
 
-theorem card_sylow_two (Q : Sylow 2 (Perm (Fin 5))) : Nat.card Q = 8 := by
-  rw [Sylow.card_eq_multiplicity, Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  have h : Nat.factorial 5 = 120 := by decide
-  rw [h, Nat.factorization_def _ Nat.prime_two]
-  have h3 : multiplicity (2 : ℕ) 120 = 3 := by
-    rw [multiplicity_eq_of_dvd_of_not_dvd (k := 3) (by norm_num) (by norm_num)]
-  rw [h3]
-  norm_num
-
 theorem hat_mul (g0 g1 y : Perm (Fin 5)) :
     g0⁻¹ * g1 * (g1⁻¹ * y * g1) * (g0⁻¹ * g1)⁻¹ = g0⁻¹ * y * g0 := by group
 
@@ -58,7 +45,7 @@ theorem gen_of_two_group {D W : Subgroup (Perm (Fin 5))} (hD : Nat.card D = 8)
   obtain ⟨g0, rfl⟩ := exists_cj hD
   obtain ⟨y, hyW, z, hzW, hyD, hzD, hyzD⟩ := exists_three_cosets hidx
   obtain ⟨Q, hQ⟩ := hW.exists_le_sylow
-  obtain ⟨g1, hg1⟩ := exists_cj (card_sylow_two Q)
+  obtain ⟨g1, hg1⟩ := exists_cj (sylow_card_perm_five Q)
   have hmem : ∀ x ∈ W, g0⁻¹ * g1 * (g1⁻¹ * x * g1) * (g0⁻¹ * g1)⁻¹ = g0⁻¹ * x * g0 ∧
       g1⁻¹ * x * g1 ∈ S5SylF := by
     intro x hx
@@ -76,7 +63,7 @@ theorem gen_of_two_group {D W : Subgroup (Perm (Fin 5))} (hD : Nat.card D = 8)
   have hXtop : cj g0⁻¹ X = ⊤ → X = ⊤ := by
     intro h
     have := congrArg (cj g0) h
-    rwa [cj_cj_inv, cj_top'] at this
+    rwa [cj_cj_inv, B5.cj_top] at this
   have hWmem : ∀ x ∈ W, g0⁻¹ * x * g0 ∈ cj g0⁻¹ X := by
     intro x hx
     rw [mem_cj, show (g0⁻¹)⁻¹ * (g0⁻¹ * x * g0) * g0⁻¹ = x by group]

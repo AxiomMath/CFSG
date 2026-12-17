@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Bg.Pu5.L299FAB
 public import CFSG.GH74.GLS.Bg.Pu5.BalBBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -13,15 +15,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Assembly.LowTwoRank CFSG.GH74.GL
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_of_forall_conj_mem {N : Subgroup G} {g : G}
-    (h : ∀ x ∈ N, g * x * g⁻¹ ∈ N) : g ∈ normalizer (N : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hle : N.map (MulAut.conj g).toMonoidHom ≤ N := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  exact Subgroup.eq_of_le_of_card_ge hle
-    (Subgroup.card_map_of_injective (MulAut.conj g).injective).ge
 
 omit [Finite G] in
 theorem mem_of_pow_four_mem_of_odd_relIndex {N H : Subgroup G} {c : G} (hNH : N ≤ H) (hcH : c ∈ H)
@@ -46,29 +39,6 @@ theorem mem_of_pow_four_mem_of_odd_relIndex {N H : Subgroup G} {c : G} (hNH : N 
   have h1 : (QuotientGroup.mk c' : ↥H ⧸ N.subgroupOf H) = 1 := orderOf_eq_one_iff.1 hjo
   exact (QuotientGroup.eq_one_iff c').1 h1
 
-omit [Finite G] in
-theorem comm_of_exp_two {Q : Subgroup G} (hexp : ∀ q ∈ Q, q * q = 1) {a b : G} (ha : a ∈ Q)
-    (hb : b ∈ Q) : a * b = b * a := by
-  have h1 := hexp (a * b) (mul_mem ha hb)
-  have h2 := hexp a ha
-  have h3 := hexp b hb
-  calc a * b = a * b * (a * b * (b * a)) := by
-        have : a * b * (b * a) = 1 := by
-          calc a * b * (b * a) = a * (b * b) * a := by group
-            _ = 1 := by rw [h3, mul_one, h2]
-        rw [this, mul_one]
-    _ = (a * b * (a * b)) * (b * a) := by group
-    _ = b * a := by rw [h1, one_mul]
-
-omit [Finite G] in
-theorem pPrimeCoreOf_le_cSec (K : Subgroup G) : pPrimeCoreOf 2 K ≤ cSec K := by
-  intro r hr
-  have hrK : r ∈ K := TwoThin.pPrimeCoreOf_le K hr
-  refine ⟨le_normalizer hrK, TwoThin.mem_normalizer_pPrimeCoreOf (le_normalizer hrK), fun κ hκ => ?_⟩
-  have hκN : κ ∈ normalizer (pPrimeCoreOf 2 K : Set G) :=
-    TwoThin.mem_normalizer_pPrimeCoreOf (le_normalizer hκ)
-  exact mul_mem ((mem_normalizer_iff.1 hκN r).1 hr) (inv_mem hr)
-
 variable {z t : G} {S : Subgroup G}
 
 theorem not_inducesInner_t (h44 : II4_44) (hquat : II4_4_quat) (h296 : L296) (hC : Cfg G z t S)
@@ -80,25 +50,25 @@ theorem not_inducesInner_t (h44 : II4_44) (hquat : II4_4_quat) (h296 : L296) (hC
   have hz2 : z * z = 1 := hC.z_mul_self
   have ht2 : t * t = 1 := hC.t_mul_self
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
-  have hKC : K ≤ centralizer ({z} : Set G) := (rr_pcomp hK).1
+  have hKC : K ≤ centralizer ({z} : Set G) := (IVK.Lifted.rigid_isPCompIn hK).1
   have hSC : S ≤ centralizer ({z} : Set G) := hC.sylow.le
   have htN : t ∈ normalizer (K : Set G) := mem_normalizer_of_ncard_one hcard hK hC.tC
   set R : Subgroup G := pPrimeCoreOf 2 K with hR
-  have hRodd : Odd (Nat.card R) := TwoThin.card_pPrimeCoreOf_odd K
-  have hRK : R ≤ K := TwoThin.pPrimeCoreOf_le K
+  have hRodd : Odd (Nat.card R) := Stage2.Signalizer.L52Two.odd_card_O K
+  have hRK : R ≤ K := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K
   have hCz : ∀ g ∈ centralizer ({z} : Set G), g ∈ normalizer (R : Set G) := fun g hg =>
     TwoThin.mem_normalizer_pPrimeCoreOf (mem_normalizer_of_ncard_one hcard hK hg)
   set Q : Subgroup G := S ⊓ cSec K with hQ
   set D : Subgroup G := cSec K ⊓ centralizer ({z} : Set G) with hD
   have hQD : Q ≤ D := fun q hq => ⟨hq.2, hSC hq.1⟩
-  have hRD : R ≤ D := fun r hr => ⟨pPrimeCoreOf_le_cSec K hr, hKC (hRK hr)⟩
+  have hRD : R ≤ D := fun r hr => ⟨IVK.Lifted.pPrimeCoreOf_le_cSec K hr, hKC (hRK hr)⟩
   set N : Subgroup G := Q ⊔ R with hN
   have hND : N ≤ D := sup_le hQD hRD
   set c : G := t * k⁻¹ with hcdef
   have hkz : k⁻¹ ∈ centralizer ({z} : Set G) := (centralizer ({z} : Set G)).inv_mem (hKC hkK)
   have hcD : c ∈ D := ⟨hc, (centralizer ({z} : Set G)).mul_mem hC.tC hkz⟩
   have hcCz : c ∈ centralizer ({z} : Set G) := hcD.2
-  have hQK : IsSL2Or2A7 (Hat K) := h44 G hC.simple z hC.hz K (rr_pcomp hK) hK.2
+  have hQK : IsSL2Or2A7 (Hat K) := h44 G hC.simple z hC.hz K (IVK.Lifted.rigid_isPCompIn hK) hK.2
   have hc2K : c * c ∈ K := by
     have e : c * c = (t * k⁻¹ * t⁻¹) * k⁻¹ := by
       rw [hcdef, htinv]
@@ -140,10 +110,10 @@ theorem not_inducesInner_t (h44 : II4_44) (hquat : II4_4_quat) (h296 : L296) (hC
       rw [hcdef]
       group
     rw [e]
-    refine mul_mem (mem_sup_left (Q_conj hC hcard hK hC.tS hq)) (mem_sup_right ?_)
+    refine mul_mem (Subgroup.mem_sup_left (Q_conj hC hcard hK hC.tS hq)) (Subgroup.mem_sup_right ?_)
     exact (mem_normalizer_iff.1 (hCz t hC.tC) _).1 hρ
   have hcR : ∀ r ∈ R, c * r * c⁻¹ ∈ N := fun r hr =>
-    mem_sup_right ((mem_normalizer_iff.1 (hCz c hcCz) r).1 hr)
+    Subgroup.mem_sup_right ((mem_normalizer_iff.1 (hCz c hcCz) r).1 hr)
   have hcNorm : c ∈ normalizer (N : Set G) := by
     refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     have hle : N ≤ N.comap (MulAut.conj c).toMonoidHom := by
@@ -173,7 +143,7 @@ theorem not_inducesInner_t (h44 : II4_44) (hquat : II4_4_quat) (h296 : L296) (hC
       have e : c ^ 4 = (c * c) * (c * c) := by
         rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, pow_two]
       rw [e]
-      exact mem_sup_right hc4R
+      exact Subgroup.mem_sup_right hc4R
     exact mem_of_pow_four_mem_of_odd_relIndex hNH hcH hHN hc4N hodd
   have hz1 : z ≠ 1 := by
     intro h
@@ -195,7 +165,7 @@ theorem not_inducesInner_t (h44 : II4_44) (hquat : II4_4_quat) (h296 : L296) (hC
       hCz (S := {Q, R}) hS' (by
         intro M hM m hm
         rcases hM with rfl | hM
-        · have := comm_of_exp_two hexp hm hwQ
+        · have := four_comm hexp hm hwQ
           rw [commutatorElement_eq_one_iff_mul_comm.2 this]
           exact one_mem _
         · rw [Set.mem_singleton_iff.1 hM] at hm

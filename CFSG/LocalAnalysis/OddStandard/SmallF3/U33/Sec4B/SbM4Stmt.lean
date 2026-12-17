@@ -75,3 +75,26 @@ structure Ctx4Q (t : G) (L S : Subgroup G) (x₁ x₂ lam rho tau : G) : Prop ex
       Ctx4Q t L S x₁ x₂ lam rho (t * tau) → IsZ4Z4E4 (ctxQ t tau x₁ x₂ rho) → False
 
 end CFSG.OddStandard.SmallF3.HarrisU33
+
+end
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.L34Z
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G} (hc : Ctx4Q t L S x₁ x₂ lam rho tau)
+
+omit [Finite G] hc in
+public theorem O_le_U : ctxO t tau x₁ x₂ ≤ ctxU t tau x₁ x₂ lam := le_sup_left
+
+end CFSG.OddStandard.SmallF3.HarrisU33.L34Z
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.L34Z
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G} (hc : Ctx4Q t L S x₁ x₂ lam rho tau)
+
+omit [Finite G] hc in
+public theorem lam_mem_U : lam ∈ ctxU t tau x₁ x₂ lam :=
+  Subgroup.mem_sup_right (Subgroup.mem_zpowers lam)
+
+end CFSG.OddStandard.SmallF3.HarrisU33.L34Z

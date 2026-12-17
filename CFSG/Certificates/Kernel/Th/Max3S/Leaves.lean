@@ -37,11 +37,6 @@ elab "max3s_kernel_rfl" : tactic => withMainContext do
 
 @[expose] def bal (l : List Bool) : Bool := balF 13 l
 
-theorem andB_eq_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
 theorem balF_true : ∀ (f : ℕ) (l : List Bool), balF f l = true → ∀ b ∈ l, b = true
   | 0, l, h, b, hb => by
     rw [balF, List.all_eq_true] at h
@@ -53,7 +48,7 @@ theorem balF_true : ∀ (f : ℕ) (l : List Bool), balF f l = true → ∀ b ∈
     exact h
   | f + 1, a :: c :: t, h, b, hb => by
     rw [balF] at h
-    obtain ⟨h1, h2⟩ := andB_eq_true h
+    obtain ⟨h1, h2⟩ := Spec.andB_split h
     rw [← List.take_append_drop ((t.length + 2) / 2) (a :: c :: t), List.mem_append] at hb
     rcases hb with hb | hb
     · exact balF_true f _ h1 b hb

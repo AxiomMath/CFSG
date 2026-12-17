@@ -77,7 +77,7 @@ theorem Cfg.bar_comm_of_comm (c : Cfg T T₁) (N : Subgroup (NQuot T)) [N.Normal
   obtain ⟨h1, -⟩ := c.commute_conj_L₁ hñ hne
   have hx : ñ * y₀ * ñ⁻¹ ∈ conjSubgroup ñ (normIn T₁ T) := conj_mem_conjSubgroup ñ hy₀
   have hxy : ñ * y₀ * ñ⁻¹ * y₀ = y₀ * (ñ * y₀ * ñ⁻¹) := h1 _ hx y₀ hy₀
-  have hyy : y₀ * y₀ = 1 := elemAbelian_mul_self c.wc₁.1 (normIn_le _ _ hy₀)
+  have hyy : y₀ * y₀ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian c.wc₁.1 (normIn_le _ _ hy₀)
   have hxx : (ñ * y₀ * ñ⁻¹) * (ñ * y₀ * ñ⁻¹) = 1 := by
     have e : (ñ * y₀ * ñ⁻¹) * (ñ * y₀ * ñ⁻¹) = ñ * (y₀ * y₀) * ñ⁻¹ := by group
     rw [e, hyy]
@@ -125,7 +125,7 @@ theorem Cfg.oddNormal_comm_barSub (c : Cfg T T₁) (hcard : 4 ≤ Nat.card (norm
     (N : Subgroup (NQuot T)) [N.Normal] (hNodd : Odd (Nat.card N)) :
     ∀ n ∈ N, ∀ y ∈ barSub T (normIn T₁ T), y * n = n * y := by
   have hT₁ : IsElemAbelian 2 T₁ := c.wc₁.1
-  have hL₁ : IsElemAbelian 2 (normIn T₁ T) := isElemAbelian_of_le hT₁ (normIn_le _ _)
+  have hL₁ : IsElemAbelian 2 (normIn T₁ T) := Quasithin.S153D.isElemAbelian_mono_152 hT₁ (normIn_le _ _)
   have hel : IsElemAbelian 2 (barSub T (normIn T₁ T)) := isElemAbelian_barSub hL₁
   have hinf : normIn T₁ T ⊓ T = ⊥ := by
     rw [eq_bot_iff, ← c.symm.inf]

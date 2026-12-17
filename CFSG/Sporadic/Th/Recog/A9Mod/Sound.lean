@@ -84,9 +84,9 @@ theorem endHom_apply {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
   rfl
 
 theorem endHom_rho8p_a : endHom rho8p ⟨aPerm, aPerm_mem⟩ = toLin P8A :=
-  LinearMap.ext fun v => by rw [endHom_apply, P8A_spec, LinearEquiv.coe_coe]
+  LinearMap.ext fun v => by rw [endHom_apply, P8A_spec, LinearEquiv.coe_toLinearMap]
 
 theorem endHom_rho8p_b : endHom rho8p ⟨bPerm, bPerm_mem⟩ = toLin P8B :=
-  LinearMap.ext fun v => by rw [endHom_apply, P8B_spec, LinearEquiv.coe_coe]
+  LinearMap.ext fun v => by rw [endHom_apply, P8B_spec, LinearEquiv.coe_toLinearMap]
 
 end CFSG.Sporadic.Th.Recog.A9Mod

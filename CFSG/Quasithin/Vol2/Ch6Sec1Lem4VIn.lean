@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4EIn
 public import CFSG.Quasithin.Background.A3StructureFacts
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Native
+import CFSG.Shared.Milestones.CL_LIT_SQTK_simple_listBase
 
 public section
 
@@ -73,7 +74,7 @@ theorem sqtkSimpleList_lStar614 (hlist : A23SQTKListFact) {Γ : Type} [Group Γ]
     obtain ⟨a, b, hab⟩ := hnonab
     exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
   have := hlist ↥H hH K' ψ.ker hs' hn'
-  exact Ch1.sqtkSimpleList_of_mulEquiv e.symm this
+  exact F6.sqtkSimpleList_of_mulEquiv e.symm this
 
 theorem kg614Five_of (hlist : A23SQTKListFact) (h2 : KG614FiveL2) (h3 : KG614FiveL3)
     (hc : KG614FiveChar2) (hs : KG614FiveSpor) : KG614Five := by

@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GroupTheory.SteinbergBMCoprimeGeneration
 public import CFSG.Quasithin.SteinbergBMCenterlessComponentNormal
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -10,10 +13,6 @@ namespace CFSG.RankThree.GroupTheory.SteinbergBM
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem centralizer_zpowers_eq (y : G) :
-    centralizer ((zpowers y : Subgroup G) : Set G) = centralizer ({y} : Set G) := by
-  rw [zpowers_eq_closure, centralizer_closure]
 
 theorem small_odd_group_active_prime_line [Finite G] {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
     {F K : Subgroup G} (hK2 : IsPGroup 2 K) (hFK : F ≤ normalizer (K : Set G))
@@ -57,10 +56,10 @@ theorem small_odd_group_active_prime_line [Finite G] {q : ℕ} (hq : q.Prime) (h
       exact fun h => hy1 (zpowers_eq_bot.mp h)
     · have hFC : F ⊓ centralizer ((zpowers y : Subgroup G) : Set G) = F := by
         refine inf_eq_left.mpr fun f hf => ?_
-        rw [centralizer_zpowers_eq]
+        rw [centralizer_zpowers_om]
         exact mem_centralizer_singleton_iff.mpr
           (congrArg Subtype.val (hFe.is_comm.comm ⟨f, hf⟩ ⟨y, hy⟩))
-      rw [hFC, centralizer_zpowers_eq]
+      rw [hFC, centralizer_zpowers_om]
       exact hne
   ·
     have hpow : ∀ x ∈ F, x ^ q = 1 := fun x hx => by
@@ -79,13 +78,13 @@ theorem small_odd_group_active_prime_line [Finite G] {q : ℕ} (hq : q.Prime) (h
       have : q ^ 1 < q ^ 3 := Nat.pow_lt_pow_right hq.one_lt (by norm_num)
       rw [pow_one] at this
       omega
-    obtain ⟨x, hx, hxZ⟩ := IsConcreteLE.exists_of_lt hZlt
+    obtain ⟨x, hx, hxZ⟩ := exists_mem_notMem_of_lt hZlt
     have hx1 : x ≠ 1 := fun h => hxZ (h ▸ Z.one_mem)
     set E := zpowers x ⊔ Z with hEdef
     have hEF : E ≤ F := sup_le (zpowers_le.mpr hx) hZF
     have hZx : Z ≤ centralizer ((zpowers x : Subgroup G) : Set G) := by
       intro z hz
-      rw [centralizer_zpowers_eq]
+      rw [centralizer_zpowers_om]
       exact mem_centralizer_singleton_iff.mpr (hZcomm z hz x hx)
     have hZe : CFSG.IsElementaryAbelian q Z :=
       { toIsMulCommutative := ⟨⟨fun a b => Subtype.ext (hZcomm a a.2 b (hZF b.2))⟩⟩
@@ -105,7 +104,7 @@ theorem small_odd_group_active_prime_line [Finite G] {q : ℕ} (hq : q.Prime) (h
           eq_of_le_of_card_ge inf_le_left (by rw [h, hline x hx1 (hpow x hx)])
         exact hxZ ((heq ▸ inf_le_right : zpowers x ≤ Z) (mem_zpowers x))
     have hEcard : Nat.card E = q ^ 2 := by
-      rw [hEdef, CFSG.Quasithin.SteinbergBM.card_sup_of_commute hZx hxZb, hline x hx1 (hpow x hx),
+      rw [hEdef, card_sup_of_commute hZx hxZb, hline x hx1 (hpow x hx),
         hZc, sq]
     obtain ⟨y, hy, hy1, hyZ, hne⟩ : ∃ y ∈ E, y ≠ 1 ∧ zpowers y ≠ Z ∧
         ⁅K ⊓ centralizer ({y} : Set G), E⁆ ≠ ⊥ := by
@@ -114,7 +113,7 @@ theorem small_odd_group_active_prime_line [Finite G] {q : ℕ} (hq : q.Prime) (h
       have hKZ : K ≤ centralizer (Z : Set G) := by
         refine le_of_forall_inf_centralizer_le hEe hEcard.ge hqK (hEF.trans hFK) fun y hy hy1 => ?_
         by_cases hyZ : zpowers y = Z
-        · rw [← hyZ, centralizer_zpowers_eq]
+        · rw [← hyZ, centralizer_zpowers_om]
           exact inf_le_right
         · exact (commutator_eq_bot_iff_le_centralizer.mp (hcon y hy hy1 hyZ)).trans
             (centralizer_le (SetLike.coe_subset_coe.mpr (le_sup_right : Z ≤ E)))
@@ -130,7 +129,7 @@ theorem small_odd_group_active_prime_line [Finite G] {q : ℕ} (hq : q.Prime) (h
       have hEC : E ≤ F ⊓ centralizer ((zpowers y : Subgroup G) : Set G) := by
         intro e he
         refine mem_inf.mpr ⟨hEF he, ?_⟩
-        rw [centralizer_zpowers_eq]
+        rw [centralizer_zpowers_om]
         exact mem_centralizer_singleton_iff.mpr
           (congrArg Subtype.val (hEe.is_comm.comm ⟨e, he⟩ ⟨y, hy⟩))
       have hproper : F ⊓ centralizer ((zpowers y : Subgroup G) : Set G) ≠ F := by
@@ -142,7 +141,7 @@ theorem small_odd_group_active_prime_line [Finite G] {q : ℕ} (hq : q.Prime) (h
             rw [h]
             exact f.2
           have hfc : (f : G) ∈ centralizer ((zpowers y : Subgroup G) : Set G) := (mem_inf.mp hf).2
-          rw [centralizer_zpowers_eq] at hfc
+          rw [centralizer_zpowers_om] at hfc
           exact mem_centralizer_singleton_iff.mp hfc
         exact eq_of_le_of_card_ge (zpowers_le.mpr hyZ') (by rw [hYc, hZc])
       have hdvd1 : Nat.card (F ⊓ centralizer ((zpowers y : Subgroup G) : Set G) : Subgroup G) ∣
@@ -158,7 +157,7 @@ theorem small_odd_group_active_prime_line [Finite G] {q : ℕ} (hq : q.Prime) (h
     · rw [← hZΦ]
       intro hle
       exact hyZ (eq_of_le_of_card_ge hle (by rw [hYc, hZc]))
-    · rw [hFC, centralizer_zpowers_eq]
+    · rw [hFC, centralizer_zpowers_om]
       exact hne
 
 end CFSG.RankThree.GroupTheory.SteinbergBM

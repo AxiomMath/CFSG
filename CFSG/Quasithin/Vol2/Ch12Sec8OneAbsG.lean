@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbs
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabG
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -70,7 +71,7 @@ theorem pCoreOf_sup_eq (S : Setting V V₁ L T) {g : G} (hg : Good V₁ L g) :
     · intro x hx
       exact Subgroup.inf_normalizer_le_normalizer_inf
         ⟨Subgroup.le_normalizer hx,
-          (normalizer_le_normalizer_centralizer'' _ (S.sup_uA_le_normalizer_V hx))⟩
+          (normalizer_le_centralizer_normalizer _ (S.sup_uA_le_normalizer_V hx))⟩
     · have : (L ⊔ uA V V₁) ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 (L ⊔ T) := by
         rw [← S.centralizer]
         exact inf_le_inf_right _ S.sup_uA_le_LT
@@ -87,7 +88,7 @@ theorem pCoreOf_sup_le_T (S : Setting V V₁ L T) {g : G} (hg : Good V₁ L g) :
     rw [S.pCoreOf_sup_eq hg]
     exact inf_le_inf_right _ S.sup_uA_le_LT
   rw [S.centralizer] at h1
-  exact h1.trans (pCoreOf_two_le_of_isSylowTwoOf S.base.sylow_LT)
+  exact h1.trans (F53Push.pCoreOf_le_of_sylow S.base.sylow_LT)
 
 theorem pCoreOf_sup_le_normalizer_uA (S : Setting V V₁ L T) {g : G} (hg : Good V₁ L g) :
     pCoreOf 2 (L ⊔ uA V V₁) ≤ Subgroup.normalizer (uA V V₁ : Set G) :=
@@ -97,7 +98,7 @@ theorem pCoreOf_sup_le_normalizer_wA (S : Setting V V₁ L T) {g : G} (hg : Good
     pCoreOf 2 (L ⊔ uA V V₁) ≤ Subgroup.normalizer (wA V V₁ : Set G) := by
   intro s hs
   have h1 : s ∈ Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) :=
-    normalizer_le_normalizer_centralizer'' _ (S.sup_uA_le_normalizer_V (pCoreOf_le 2 _ hs))
+    normalizer_le_centralizer_normalizer _ (S.sup_uA_le_normalizer_V (pCoreOf_le 2 _ hs))
   exact Subgroup.inf_normalizer_le_normalizer_inf ⟨S.pCoreOf_sup_le_normalizer_uA hg hs, h1⟩
 
 theorem rconj_wA_eq (S : Setting V V₁ L T) {g : G} (hg : Good V₁ L g) :

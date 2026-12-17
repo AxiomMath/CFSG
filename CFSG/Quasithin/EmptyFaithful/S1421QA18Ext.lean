@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1421QA18D
 public import CFSG.Quasithin.EmptyFaithful.S1421Inputs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -142,16 +144,6 @@ end Iso
 
 section Ext
 
-theorem mulAut_conj_eq (ρ : MulAut D) (d : D) :
-    ρ * MulAut.conj d * ρ⁻¹ = MulAut.conj (ρ d) := by
-  ext x
-  simp [MulAut.conj_apply]
-
-theorem normal_conj_range : ((MulAut.conj : D →* MulAut D).range).Normal := by
-  refine ⟨fun n hn ρ => ?_⟩
-  obtain ⟨d, rfl⟩ := hn
-  exact ⟨ρ d, (mulAut_conj_eq ρ d).symm⟩
-
 theorem conj_mem_autStab_iff {P : Subgroup D} {d : D} :
     MulAut.conj d ∈ autStab P ↔ d ∈ Subgroup.normalizer (P : Set D) := by
   rw [Subgroup.mem_normalizer_iff]
@@ -163,20 +155,11 @@ theorem conj_mem_autStab_iff {P : Subgroup D} {d : D} :
     have := h x
     simpa [MulAut.conj_apply] using this
 
-theorem normalizer_of_forall {A M : Subgroup G}
-    (hn : ∀ m ∈ M, ∀ a ∈ A, m * a * m⁻¹ ∈ A) {m : G} (hm : m ∈ M) :
-    m ∈ Subgroup.normalizer (A : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨hn m hm h, fun hh => ?_⟩
-  have := hn m⁻¹ (M.inv_mem hm) _ hh
-  simpa [mul_assoc] using this
-
 theorem exists_mul_of_le_sup {A M N : Subgroup G} (hNM : N ≤ M)
     (hn : ∀ m ∈ M, ∀ a ∈ A, m * a * m⁻¹ ∈ A) (hM : M ≤ A ⊔ N) {m : G} (hm : m ∈ M) :
     ∃ a ∈ A, ∃ x ∈ N, a * x = m := by
   have hNn : N ≤ Subgroup.normalizer (A : Set G) := fun x hx =>
-    normalizer_of_forall hn (hNM hx)
+    fzl_nrm_of_mem hn (hNM hx)
   have h1 : m ∈ ((A ⊔ N : Subgroup G) : Set G) := hM hm
   rw [Subgroup.coe_mul_of_right_le_normalizer_left A N hNn, Set.mem_mul] at h1
   obtain ⟨a, ha, x, hx, rfl⟩ := h1
@@ -247,7 +230,7 @@ theorem exists_theta {A M N : Subgroup G}
       hmul _ ha₀ _ hb]
     have key : MulAut.conj (f (x₀ * a₁ * x₀⁻¹)) * ψ ⟨x₀, hx₀⟩ =
         ψ ⟨x₀, hx₀⟩ * MulAut.conj (f a₁) := by
-      rw [← hψ x₀ hx₀ a₁ ha₁, ← mulAut_conj_eq]
+      rw [← hψ x₀ hx₀ a₁ ha₁, ← mul_conj_mul_inv]
       group
     have hx01 : (⟨x₀ * x₁, N.mul_mem hx₀ hx₁⟩ : ↥N) = ⟨x₀, hx₀⟩ * ⟨x₁, hx₁⟩ := rfl
     rw [hx01]
@@ -326,7 +309,7 @@ theorem vertex_bijective {A M N : Subgroup G} {P P' : Subgroup D}
       ∃ (a : G) (ha : a ∈ A) (x : ↥N), ρ = MulAut.conj (f a) * ψ x := by
     intro ρ hρ
     obtain ⟨hρ1, hρ2⟩ := Subgroup.mem_inf.mp hρ
-    have := normal_conj_range (D := D)
+    have := conj_range_normal (D := D)
     rw [Subgroup.mem_sup_of_normal_left] at hρ1
     obtain ⟨_, ⟨d, rfl⟩, _, ⟨x, rfl⟩, hρe⟩ := hρ1
     have hcd : MulAut.conj d ∈ autStab P := by
@@ -452,7 +435,7 @@ theorem isExtension [Finite G] : IsExtensionOfLieAmalgam D E.M₁ E.M₂ := by
   refine ⟨(MulAut.conj : D →* MulAut D).range ⊔ E.ψ.range, E.TD, E.P₁, E.P₂, le_sup_left,
     E.yam, ?_, ?_⟩
   · intro ρ hρ hρ'
-    have := normal_conj_range (D := D)
+    have := conj_range_normal (D := D)
     rw [Subgroup.mem_sup_of_normal_left] at hρ
     obtain ⟨_, ⟨d, rfl⟩, _, ⟨x, rfl⟩, hρe⟩ := hρ
     have hψB : E.ψ x ∈ autStab (E.P₁ ⊓ E.P₂) := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.CoverUniqueBound
 public import CFSG.Sporadic.Schreier.Co3First
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -34,11 +35,6 @@ theorem nonempty_mulEquiv_co3M
     (co3MQuotHom_ker e).le (by rw [co3MQuotHom_ker, card_co3M_center])
   exact ⟨(MulEquiv.ofBijective _ hM).symm.trans
     (MulEquiv.ofBijective _ (hopfLift_bijective hX q hq hker h2))⟩
-
-theorem center_eq_zpowers_of_mulEquiv {G H : Type*} [Group G] [Group H] (θ : G ≃* H) {z : G}
-    (hz : center G = zpowers z) : center H = zpowers (θ z) := by
-  rw [← map_center_eq θ, hz]
-  exact MonoidHom.map_zpowers θ.toMonoidHom z
 
 theorem sp62_double_cover_unique
     (L : Type) [Group L] (hL : commutator L = ⊤)

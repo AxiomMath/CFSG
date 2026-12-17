@@ -64,12 +64,12 @@ theorem witK_parts {c t : Nat} {w : List Nat} (h : witK c t w = true) :
     fd (R c) 0 < 1280 ∧ fd (R c) 1 < 24 ∧ 0 < t ∧ t < 5 ∧ w.all (fun j => Nat.blt j 7) = true ∧
       pc (T0 (fd (R c) 0)) (T1 (fd (R c) 1)) = conjW w (namedP t) := by
   unfold witK at h
-  simp only [strictB_app] at h
-  obtain ⟨a, h⟩ := mkA h
-  obtain ⟨b, h⟩ := mkA h
-  obtain ⟨d, h⟩ := mkA h
-  obtain ⟨f, h⟩ := mkA h
-  obtain ⟨k, l⟩ := mkA h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨d, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨f, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨k, l⟩ := SporSch.Pf.band_t h
   exact ⟨Nat.blt_eq.mp a, Nat.blt_eq.mp b, Nat.blt_eq.mp d, Nat.blt_eq.mp f, k,
     Nat.eq_of_beq_eq_true l⟩
 

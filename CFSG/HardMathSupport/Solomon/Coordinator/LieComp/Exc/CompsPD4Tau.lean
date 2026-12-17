@@ -22,7 +22,7 @@ theorem rationalLieType_of_equiv {G G' : Type} [Group G] [Group G'] {ℓ : ℕ} 
     {C : Subgroup G'} (e : ↥R ≃* ↥C) (h : RationalLieType ℓ C) : RationalLieType ℓ R := by
   let g : (↥R ⧸ Subgroup.center ↥R) ≃* (↥C ⧸ Subgroup.center ↥C) :=
     QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)
-  exact ⟨isChevSimple_congr g.symm h.1, ⟨fun f => h.2.false (g.symm.trans f)⟩⟩
+  exact ⟨LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' g.symm h.1, ⟨fun f => h.2.false (g.symm.trans f)⟩⟩
 
 theorem rationalLieType_map_conj {G : Type} [Group G] {ℓ : ℕ} {R : Subgroup G} (φ : G ≃* G)
     (h : RationalLieType ℓ R) : RationalLieType ℓ (R.map φ.toMonoidHom) :=

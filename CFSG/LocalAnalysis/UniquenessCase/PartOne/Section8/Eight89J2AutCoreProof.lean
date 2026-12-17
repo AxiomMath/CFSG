@@ -20,7 +20,7 @@ theorem j2AutCore_holds :
   have hKcard : Nat.card K = 1080 := by
     rw [card_eq_of_isAlt6_quot hKalt, hZ]
   have hnorm : ∀ N : Subgroup K, N.Normal → N = ⊤ ∨ N ≤ center K :=
-    fun N hN => normal_eq_top_or_le_center_of_isQuasisimple hKq hN
+    fun N hN => LocalCores.quasisimple_normal_subgroups hKq hN
   obtain ⟨hKN, h16⟩ := j2AutCore_comap_conj_dvd hcard hcenter K hKcard hnorm hZ S hS hN
   exact j2AutCore_eq_bot_of_comap_eq_bot hJ K hKcard S hS hN
     (j2AutCore_eq_bot_of_card_dvd_sixteen hJ K hKcard hnorm hZ _ hKN h16)

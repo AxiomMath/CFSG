@@ -7,6 +7,7 @@ import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.Co1M.OrbitCheckOf
 public import CFSG.Sporadic.Suz.Setup
 public import CFSG.Sporadic.Suz.W64Spec
+import Certificates.Kernel.VecCert.Co1Final
 
 public section
 
@@ -26,11 +27,6 @@ theorem orb2_tables : orbitOf 2 98280 =
       ((List.range 98280).map fun h => UInt32.ofNat (lk BT 32 h)).toArray⟩ := by
   rw [orb2_eq]
   exact orbit_eq (CFSG.Sporadic.Co1.Native.co1Data ()) hA hB cm_seed (by quickRfl) (by quickRfl)
-    cmHorb cmHbfs cmHsort
-
-theorem orb2_ok : vOrbitOK 24 98280 dat.colsA dat.colsB (orbitOf 2 98280) = true := by
-  rw [orb2_eq]
-  exact orbit_ok (CFSG.Sporadic.Co1.Native.co1Data ()) hA hB cm_seed (by quickRfl) (by quickRfl)
     cmHorb cmHbfs cmHsort
 
 theorem ap_tab {f : Nat → Nat} (hf : ∀ i < 98280, f i < 98280) {i : Nat} (hi : i < 98280) :
@@ -60,7 +56,7 @@ theorem parents2 : ∀ y, 0 < y → y < 98280 → ∃ p < y, ap (orbitOf 2 98280
 theorem inPts2_iff (x : Nat) :
     CFSG.Sporadic.Co1.OddNative.inPts (orbitOf 2 98280).pts (posTable 24 (orbitOf 2 98280).pts)
       98280 x = true ↔ ∃ i < 98280, (orbitOf 2 98280).pts[i]! = x := by
-  obtain ⟨hsz, hO⟩ := vOrbitOK_facts orb2_ok
+  obtain ⟨hsz, hO⟩ := vOrbitOK_facts KernelVec.Co1.orbit_v₂
   unfold CFSG.Sporadic.Co1.OddNative.inPts
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
   constructor
@@ -85,7 +81,7 @@ theorem not_v4 : notB (orbMemK 98280 (lk S 32) 17 1) = true := by quickRfl
 theorem root2 : Nat.beq (lk Pt 32 0) 2 = true := by quickRfl
 
 theorem orbitCheck_v₂_k : orbitCheck 2 98280 [4096, 1] = true := by
-  obtain ⟨hsz, hO⟩ := vOrbitOK_facts orb2_ok
+  obtain ⟨hsz, hO⟩ := vOrbitOK_facts KernelVec.Co1.orbit_v₂
   have h0 : (orbitOf 2 98280).pts[0]! = 2 := by
     rw [orb2_eq, cm_orb_twin.2.1 0 (by norm_num)]
     exact Nat.eq_of_beq_eq_true root2
@@ -93,7 +89,7 @@ theorem orbitCheck_v₂_k : orbitCheck 2 98280 [4096, 1] = true := by
     (fun i hi => (hO i hi).2.2.1) (fun i hi => (hO i hi).2.2.2.2.1) (reach_of_parents parents2)
   unfold orbitCheck
   simp only [Bool.and_eq_true, beq_iff_eq]
-  refine ⟨⟨⟨⟨orb2_ok, h0⟩, hT.1⟩, hT.2⟩, ?_⟩
+  refine ⟨⟨⟨⟨KernelVec.Co1.orbit_v₂, h0⟩, hT.1⟩, hT.2⟩, ?_⟩
   rw [List.all_eq_true]
   intro w hw
   rw [Bool.not_eq_true']
@@ -143,7 +139,7 @@ theorem O2_eq :
     rw [pts2 hi']
 
 theorem Pt_lt {i : Nat} (hi : i < 98280) : lk Pt 32 i < 2 ^ 24 := by
-  have := ((vOrbitOK_facts orb2_ok).2 i hi).1
+  have := ((vOrbitOK_facts KernelVec.Co1.orbit_v₂).2 i hi).1
   rwa [pts2 hi] at this
 
 theorem mem_O2 {x : Nat} (hx : x < 2 ^ 24) :

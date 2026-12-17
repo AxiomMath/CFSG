@@ -83,24 +83,16 @@ theorem rowC_comb {d n : ℕ} {Y : Array V} {r : V} (hY : ∀ j : ℕ, RowC d Y[
     · exact rowC_sub ih (hY n)
     · exact ih
 
-theorem mul_size' (d : ℕ) (X Y : Array V) : (mul d X Y).size = X.size := by
-  unfold mul
-  simp
-
 theorem canonM_mul {d : ℕ} {X Y : Array V} (hXs : X.size = d) (hX : RowsWF X)
     (hY : canonM d Y = true) : canonM d (mul d X Y) = true := by
   refine canonM_of (by rw [mul_size', hXs]) fun i hi => ?_
   rw [mul_getElem! (by rw [hXs]; exact hi)]
   exact rowC_comb (rows_of_canonM hY) (hX i)
 
-theorem eqM_self {d : ℕ} {X : Array V} (hs : X.size = d) : eqM d X X = true := by
-  unfold eqM
-  simp [hs, V.beq, Nat.all_eq_finRange_all]
-
 theorem eqM_of_toMat {d : ℕ} {X Y : Array V} (hX : canonM d X = true) (hY : canonM d Y = true)
     (h : toMat d X = toMat d Y) : eqM d X Y = true := by
   rw [eq_of_canonM hX hY h]
-  exact eqM_self (canonM_spec hY).1
+  exact F3L.eqM_self (canonM_spec hY).1
 
 theorem okRows_of {X : Array V} (h : canonM 154 X = true) : okRows X = true := by
   obtain ⟨hs, -⟩ := canonM_spec h
@@ -233,3 +225,16 @@ theorem tritAt_eq {cs : List Char} (ha : ∀ c ∈ cs, c.toNat < 128) {k : ℕ} 
 end CFSG.KS.ONOut
 
 end
+
+namespace CertificateChecks.KernelONOut
+open CFSG.KS.ONOut
+open CFSG.F3.Native
+set_option maxRecDepth 400000
+
+public theorem rowsOf_canon (s : String) : canonM 154 (CFSG.F3.Native.rowsOf 154 s) = true := by
+  refine canonM_of (by unfold CFSG.F3.Native.rowsOf; simp) fun i hi => ?_
+  unfold CFSG.F3.Native.rowsOf
+  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
+  exact rowC_ofFn _ _
+
+end CertificateChecks.KernelONOut

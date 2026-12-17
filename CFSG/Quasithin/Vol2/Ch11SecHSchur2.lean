@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecHSchur
 public import CFSG.Quasithin.Vol2.Ch11SecHV
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -33,7 +34,7 @@ theorem pCoreOf_K_le_P (i : Inp32) : pCoreOf 2 (oTwoUpper H) ≤ pOf T I H h := 
   have hNn : ((pOf T I H h).subgroupOf (oTwoUpper H)).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer hKP
   have hMeq : (pCoreOf 2 (oTwoUpper H)).subgroupOf (oTwoUpper H) = CFSG.pCore 2 ↥(oTwoUpper H) :=
-    (SecC.pCore_eq_subgroupOf _).symm
+    (HSRuLoc.Lift.pCore_eq_subgroupOf_pCoreOf _).symm
   have hMn : ((pCoreOf 2 (oTwoUpper H)).subgroupOf (oTwoUpper H)).Normal := by
     rw [hMeq]
     infer_instance
@@ -94,7 +95,7 @@ theorem pCoreOf_K_le_P (i : Inp32) : pCoreOf 2 (oTwoUpper H) ≤ pOf T I H h := 
       simpa using this
     apply hkB
     rw [d.bOf_eq i]
-    exact ⟨hk.1, pCoreOf_K_le_pCoreOf_H H hkM⟩
+    exact ⟨hk.1, FixR.pCoreOf_oTwoUpper_le H hkM⟩
 
 theorem inf_centralizer_P (i : Inp32) (hB : bOf T I H ≠ ⊥) :
     oTwoUpper H ⊓ Subgroup.centralizer (pOf T I H h : Set G) = pCoreOf 2 (oTwoUpper H) := by
@@ -104,10 +105,10 @@ theorem inf_centralizer_P (i : Inp32) (hB : bOf T I H ≠ ⊥) :
     intro x hx
     rw [Subgroup.mem_centralizer_iff]
     intro p hp
-    exact comm_of_isElemAbelian hPab hp (hQP hx)
+    exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hPab hp (hQP hx)
   refine le_antisymm ?_ (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 _) hQC)
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := d.kQuot
-  have hMeq := (SecC.pCore_eq_subgroupOf (oTwoUpper H)).symm
+  have hMeq := (HSRuLoc.Lift.pCore_eq_subgroupOf_pCoreOf (oTwoUpper H)).symm
   have hMn : ((pCoreOf 2 (oTwoUpper H)).subgroupOf (oTwoUpper H)).Normal := by
     rw [hMeq]
     infer_instance
@@ -117,7 +118,7 @@ theorem inf_centralizer_P (i : Inp32) (hB : bOf T I H ≠ ⊥) :
   have hN'n : ((Subgroup.centralizer (pOf T I H h : Set G)).subgroupOf (oTwoUpper H)).Normal := by
     refine ⟨fun a ha k => ?_⟩
     rw [Subgroup.mem_subgroupOf] at ha ⊢
-    exact conj_mem_centralizer (d.K_le_normalizer_P i k.2) ha
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (d.K_le_normalizer_P i k.2) ha
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
       (((Subgroup.centralizer (pOf T I H h : Set G)).subgroupOf (oTwoUpper H)).map
         (QuotientGroup.mk' ((pCoreOf 2 (oTwoUpper H)).subgroupOf (oTwoUpper H)))) with hb | ht
@@ -151,14 +152,14 @@ theorem inf_centralizer_P (i : Inp32) (hB : bOf T I H ≠ ⊥) :
       have hb'P : b' ∈ pOf T I H h := Subgroup.mem_sup_right hb'
       have h1 : k * b' = b' * k := (Subgroup.mem_centralizer_iff.mp (hKC hk.2) b' hb'P).symm
       have hbP : b ∈ pOf T I H h := Subgroup.mem_sup_left (by rw [d.bOf_eq i]; exact hb)
-      have h2 : b * b' = b' * b := comm_of_isElemAbelian hPab hbP hb'P
+      have h2 : b * b' = b' * b := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hPab hbP hb'P
       calc k * b * b' = k * (b * b') := by group
         _ = k * (b' * b) := by rw [h2]
         _ = k * b' * b := by group
         _ = b' * k * b := by rw [h1]
         _ = b' * (k * b) := by group
     apply hB
-    have hc := card_conjSubgroup (bOf T I H) h
+    have hc := Sec1217.card_conj1217 (bOf T I H) h
     rw [hBh, Subgroup.card_bot] at hc
     exact Subgroup.eq_bot_of_card_eq _ hc.symm
 
@@ -170,7 +171,7 @@ theorem gm_equiv (i : Inp32) (hB : bOf T I H ≠ ⊥) : ∃ (F : Type) (_ : Fiel
   have hker : (SecC.autOnHom (oTwoUpper H) (pOf T I H h) hKP).ker =
       CFSG.pCore 2 ↥(oTwoUpper H) := by
     rw [SecC.ker_autOnHom, ← Subgroup.inf_subgroupOf_left, d.inf_centralizer_P i hB,
-      ← SecC.pCore_eq_subgroupOf]
+      ← HSRuLoc.Lift.pCore_eq_subgroupOf_pCoreOf]
   exact ⟨F, inferInstance, inferInstance, hF,
     ⟨(SecC.autOnEquiv _ _ hKP).trans ((QuotientGroup.quotientMulEquivOfEq hker).trans e)⟩⟩
 

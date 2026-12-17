@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.Quasithin.Background.F918C2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -99,14 +102,6 @@ theorem upper_of_mem_normalizer {γ : SpecialLinearGroup (Fin 3) K}
   exact ⟨h0.1, h0.2, h1⟩
 
 
-theorem det_diag {γ : SpecialLinearGroup (Fin 3) K} (h10 : (γ : Matrix (Fin 3) (Fin 3) K) 1 0 = 0)
-    (h20 : (γ : Matrix (Fin 3) (Fin 3) K) 2 0 = 0) (h21 : (γ : Matrix (Fin 3) (Fin 3) K) 2 1 = 0) :
-    (γ : Matrix (Fin 3) (Fin 3) K) 0 0 * (γ : Matrix (Fin 3) (Fin 3) K) 1 1 *
-      (γ : Matrix (Fin 3) (Fin 3) K) 2 2 = 1 := by
-  have h := γ.prop
-  rw [Matrix.det_fin_three, h10, h20, h21] at h
-  simpa using h
-
 theorem diag_twist [Finite K] (φ : (Fin 3 → K) ≃+ (Fin 3 → K)) {e : ℕ}
     (hφ : ∀ (x : K) (v : Fin 3 → K), φ (x • v) = x ^ e • φ v)
     (α : SpecialLinearGroup (Fin 3) K →* SpecialLinearGroup (Fin 3) K)
@@ -183,8 +178,8 @@ theorem diag_twist [Finite K] (φ : (Fin 3 → K) ≃+ (Fin 3 → K)) {e : ℕ}
     have h' := congrFun h 1
     simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, hf0L.1, hf1P, a10] at h'
     exact (h'.resolve_right hf11).symm
-  have hd := det_diag g10 g20 g21
-  have hd' := det_diag a10 a20 a21
+  have hd := diag_mul_eq_one g10 g20 g21
+  have hd' := diag_mul_eq_one a10 a20 a21
   rw [h0, h1] at hd'
   have h2 : (α γ : Matrix (Fin 3) (Fin 3) K) 2 2 = (γ : Matrix (Fin 3) (Fin 3) K) 2 2 ^ e := by
     have hpow := congrArg (· ^ e) hd
@@ -209,11 +204,6 @@ theorem isUpperTriangular_of_mem_normalizer {γ : SpecialLinearGroup (Fin 3) K}
   intro i j hij
   fin_cases i <;> fin_cases j <;> simp_all
 
-theorem pow_three_eq_one [Finite K] (hK : Nat.card K = 4) {x : K} (hx : x ≠ 0) : x ^ 3 = 1 := by
-  have := Fintype.ofFinite K
-  have h := FiniteField.pow_card_sub_one_eq_one x hx
-  rwa [← Nat.card_eq_fintype_card, hK] at h
-
 theorem mem_unitriangular_of_diag [Finite K] (hK : Nat.card K = 4)
     {γ δ : SpecialLinearGroup (Fin 3) K} (hγ : (γ : Matrix (Fin 3) (Fin 3) K).IsUpperTriangular)
     (hδ : (δ : Matrix (Fin 3) (Fin 3) K).IsUpperTriangular) {e : ℕ}
@@ -235,7 +225,7 @@ theorem mem_unitriangular_of_diag [Finite K] (hK : Nat.card K = 4)
   · exact (upperTriangular 3 K).mul_mem hδB hγB i j hij
   · rw [Matrix.SpecialLinearGroup.coe_mul, mul_apply_self_of_isUpperTriangular hδ hγ, hd, he,
       ← pow_succ]
-    exact pow_three_eq_one hK (hne i)
+    exact StandardType.QTwoFrameTorus.frame_pow_three_eq_one hK (hne i)
 
 
 theorem eq_zero_or_pow [Finite K] (hK : Nat.card K = 4) {ω : K} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1)
@@ -243,7 +233,7 @@ theorem eq_zero_or_pow [Finite K] (hK : Nat.card K = 4) {ω : K} (hω : ω ^ 3 =
   by_cases hx : x = 0
   · exact Or.inl hx
   right
-  have hx3 := pow_three_eq_one hK hx
+  have hx3 := StandardType.QTwoFrameTorus.frame_pow_three_eq_one hK hx
   have hs : 1 + ω + ω ^ 2 = 0 := by
     have h : (ω - 1) * (1 + ω + ω ^ 2) = 0 := by
       have : (ω - 1) * (1 + ω + ω ^ 2) = ω ^ 3 - 1 := by ring
@@ -342,11 +332,6 @@ theorem exists_semilinear [Finite K] (hK : Nat.card K = 4) (φ : (Fin 3 → K) �
       ring
 
 
-theorem mulVec_mulVec_SL (A B : SpecialLinearGroup (Fin 3) K) (v : Fin 3 → K) :
-    (A : Matrix (Fin 3) (Fin 3) K) *ᵥ ((B : Matrix (Fin 3) (Fin 3) K) *ᵥ v) =
-      ((A * B : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ v := by
-  rw [Matrix.mulVec_mulVec, Matrix.SpecialLinearGroup.coe_mul]
-
 abbrev SL3 (K : Type) [Field K] : Type := SpecialLinearGroup (Fin 3) K
 
 theorem model [Finite K] (hK : Nat.card K = 4) (φ : (Fin 3 → K) ≃+ (Fin 3 → K))
@@ -395,7 +380,7 @@ theorem model [Finite K] (hK : Nat.card K = 4) (φ : (Fin 3 → K) ≃+ (Fin 3 �
   have hφ'_apply : ∀ v, φ' v = ((h⁻¹ : SL3 K) : Matrix (Fin 3) (Fin 3) K) *ᵥ
       φ ((h : Matrix (Fin 3) (Fin 3) K) *ᵥ v) := fun v => by
     show (Matrix.SpecialLinearGroup.toLin' h⁻¹) (φ ((Matrix.SpecialLinearGroup.toLin' h) v)) = _
-    simp only [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply]
+    simp only [Matrix.SpecialLinearGroup.toLin'_apply]
   let α' : SL3 K →* SL3 K :=
     (MulAut.conj h⁻¹).toMonoidHom.comp (α.comp (MulAut.conj h).toMonoidHom)
   have hα'_apply : ∀ γ, α' γ = h⁻¹ * α (h * γ * h⁻¹) * h := fun γ => by

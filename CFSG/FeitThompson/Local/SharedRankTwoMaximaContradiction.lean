@@ -23,6 +23,11 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -63,7 +68,7 @@ theorem exists_conj_smul_eq_of_le_of_natCard [Finite G] {p : ℕ} (hp : p.Prime)
   have hne : ∀ {X : Subgroup G}, X ≤ Q → X ≠ Q ⊓ centralizer (Q : Set G) →
       X.subgroupOf Q ≠ center ↥Q := by
     intro X h hX hEq
-    exact hX (by rw [← hmap h, hEq, map_center_subtype])
+    exact hX (by rw [← hmap h, hEq, center_map_subtype_eq_inf_centralizer])
   have hAc : Nat.card ↥(A.subgroupOf Q) = p ^ 2 := by rw [hcard hAQ, hAcard]
   have h0c : Nat.card ↥(A₀.subgroupOf Q) = p := by rw [hcard hA₀Q, hA₀card]
   have h1c : Nat.card ↥(A₁.subgroupOf Q) = p := by rw [hcard hA₁Q, hA₁card]
@@ -105,11 +110,11 @@ theorem FNI_shared_rank_two_maxima_contradiction
     hA₀A hA₁A hA₀card hA₁card hA₀Z hA₁Z
   have hconjuniq : IsUniqueMaximalOvergroup (normalizer (A₁ : Set G)) (MulAut.conj y • M) := by
     have h := hA₀uniq.smul y
-    rwa [← normalizer_pointwise_smul, hy] at h
+    rwa [← normalizer_smul, hy] at h
   have hyM : y ∈ M := (hQR.trans (hRMT.trans inf_le_left)) hyQ
   have hMy : MulAut.conj y • M = M := by
     rw [conj_smul_eq_map_conj]
-    exact map_conj_eq_self hyM
+    exact map_conj_eq_self_of_mem_k hyM
   exact (hA₁uniq.unique (hMy ▸ hconjuniq)).symm
 
 end

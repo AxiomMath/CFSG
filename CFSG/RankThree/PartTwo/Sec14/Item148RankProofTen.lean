@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.Sporadic.J2
 import CFSG.Models.PGLOrders
 public import CFSG.Foundations.FactPrime
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -47,30 +49,11 @@ namespace Item148Rank
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem not_isoLThreePi_of_card_2520 {X : Type} [Group X] (hX : Nat.card X = 2520) (p e : ℕ)
-    [Fact p.Prime] : ¬ Sec4.IsoLThreePi X p e :=
-  KFacts.KS14.not_isoLThreePi_of_card hX
-    (KFacts.KS14.forall_of_forall_lt (B := 14) (by norm_num) (by norm_num) (by decide))
-    (KFacts.KS14.forall_of_forall_lt (B := 14) (by norm_num) (by norm_num) (by decide)) p e
-
-theorem not_isLThreeEpsAt_of_card_2520 {X : Type} [Group X] (hX : Nat.card X = 2520)
-    (p f : ℕ) [Fact p.Prime] : ¬ IsLThreeEpsAt X p f :=
-  KFacts.KS14.not_isLThreeEpsAt_of_card hX
-    (KFacts.KS14.forall_of_forall_lt (B := 14) (by norm_num) (by norm_num) (by decide))
-    (KFacts.KS14.forall_of_forall_lt (B := 14) (by norm_num) (by norm_num) (by decide)) p f
-
 theorem not_isoLThreePi_of_card_443520 {X : Type} [Group X] (hX : Nat.card X = 443520)
     (p e : ℕ) [Fact p.Prime] : ¬ Sec4.IsoLThreePi X p e :=
   KFacts.KS14.not_isoLThreePi_of_card hX
     (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) KFacts.KS14.checkSL_m22)
     (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) KFacts.KS14.checkSU_m22) p e
-
-theorem card_a7_148 : Nat.card (alternatingGroup (Fin 7)) = 2520 :=
-  KFacts.KS14.card_alternatingGroup_five_seven_ten.2.1
-
-theorem card_projSU_three_five148 :
-    Nat.card (CFSG.Assembly.RankThreeEven.projSU 3 5 1) = 126000 :=
-  CFSG.PGLModel.card_projSU_three_five
 
 theorem card_projSL_three_twentyfive148 :
     Nat.card (CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 5 2)) = 50778000000 := by
@@ -106,12 +89,12 @@ theorem cases133_of_irreducible148 (h133 : Item133)
     left
     have hA7s : IsSimpleGroup (alternatingGroup (Fin 7)) :=
       alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)
-    have hA7p := (isPerfect_center_of_isSimpleGroup hA7s (by rw [card_a7_148]; norm_num)).1
+    have hA7p := (isPerfect_center_of_isSimpleGroup hA7s (by rw [card_alt7]; norm_num)).1
     exact ⟨hW, nonempty_thetaQuot_equiv hD hA7p φ⟩
   ·
     exfalso
     refine false_of_isIrreducibleOn_wStar_of_oThree148 hirr ?_ ?_ h9
-    · exact isPGroup_three_of_pow148 hA3
+    · exact isPGroup_three_of_pow_three hA3
     · rw [hA27.2]
       norm_num
   · exact Or.inr (Or.inl hPGL)
@@ -147,7 +130,7 @@ theorem step148RankTen_of
     isIrreducibleOn_wStar148 hA27 hle hTen.2
   obtain ⟨⟨φK⟩, -⟩ := id hTen
   have hcK : Nat.card ↥(img148 A Y K) = 2520 := by
-    rw [Nat.card_congr φK.toEquiv, card_a7_148]
+    rw [Nat.card_congr φK.toEquiv, card_alt7]
   rcases hkt.2 with ⟨heΩ, hLeA, htype⟩ | ⟨hON, -⟩
   swap
   · exact hRest G A c L hstd Y hY hs ih hYB B Q e K Le hP hkt he J hJ hKJ hAJ hTen
@@ -178,7 +161,7 @@ theorem step148RankTen_of
       have hcL : Nat.card (↥Le ⧸ aschbacherSolvableCore 3 ↥Le) = 443520 := by
         rw [Nat.card_congr ψ.toEquiv, KFacts.KS14.card_nativeM22]
       rcases h13 with ⟨-, ⟨χ⟩⟩ | hPGL | hM12 | ⟨⟨χ⟩⟩
-      · rw [Nat.card_congr χ.toEquiv, card_a7_148] at hcL
+      · rw [Nat.card_congr χ.toEquiv, card_alt7] at hcL
         norm_num at hcL
       · obtain ⟨p', e'', hp', -, hiso⟩ := (facts_of_isZ3PGLThreePi hD hPGL).1
         exact not_isoLThreePi_of_card_443520 hcL p' e'' hiso
@@ -191,7 +174,7 @@ theorem step148RankTen_of
       have hcL : Nat.card (↥Le ⧸ aschbacherSolvableCore 3 ↥Le) = 50778000000 := by
         rw [Nat.card_congr ψ.toEquiv, card_projSL_three_twentyfive148]
       rcases h13 with ⟨-, ⟨χ⟩⟩ | hPGL | hM12 | ⟨⟨χ⟩⟩
-      · rw [Nat.card_congr χ.toEquiv, card_a7_148] at hcL
+      · rw [Nat.card_congr χ.toEquiv, card_alt7] at hcL
         norm_num at hcL
       · exact hRest G A c L hstd Y hY hs ih hYB B Q e K Le hP hkt he J hJ hKJ hAJ
           hTen hA hXJ (Or.inr ⟨heΩ, hLeA, Or.inl ⟨h5f, ⟨ψ⟩⟩, hPGL⟩)
@@ -203,9 +186,9 @@ theorem step148RankTen_of
     ·
       obtain ⟨h5f, ⟨ψ⟩⟩ := h5
       have hcL : Nat.card (↥Le ⧸ aschbacherSolvableCore 3 ↥Le) = 126000 := by
-        rw [Nat.card_congr ψ.toEquiv, card_projSU_three_five148]
+        rw [Nat.card_congr ψ.toEquiv, CFSG.PGLModel.card_projSU_three_five]
       rcases h13 with ⟨-, ⟨χ⟩⟩ | hPGL | hM12 | ⟨⟨χ⟩⟩
-      · rw [Nat.card_congr χ.toEquiv, card_a7_148] at hcL
+      · rw [Nat.card_congr χ.toEquiv, card_alt7] at hcL
         norm_num at hcL
       · exact hRest G A c L hstd Y hY hs ih hYB B Q e K Le hP hkt he J hJ hKJ hAJ
           hTen hA hXJ (Or.inr ⟨heΩ, hLeA, Or.inr ⟨h5f, ⟨ψ⟩⟩, hPGL⟩)

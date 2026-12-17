@@ -183,12 +183,6 @@ private theorem ommInvol_single_swap {ι : Type*} [DecidableEq ι] {σ : ι → 
   · rw [ite_eq_left h, ite_eq_left (show σ a = b by rw [h, hσ])]
   · rw [ite_eq_right h, ite_eq_right (show ¬σ a = b by intro h2; exact h (by rw [← h2, hσ]))]
 
-omit [Finite K] [CharP K 2] in
-private theorem ommInvol_single_inr_inr (t : Fin 2) :
-    (Pi.single (.inr (.inr t)) (1 : K) : Vm 4 K) = planeVec 4 (Pi.single t 1) := by
-  funext a
-  rcases a with i | i | s <;> simp [planeVec, Pi.single_apply, Sum.inr.injEq]
-
 private theorem ommInvol_n0_apply (v : Vm 4 K) :
     spinAction (quadMinus 4 K b c) ((o8mDatum hirrQ).n 0) v = ommInvolT0 v := by
   have h : (spinAction (quadMinus 4 K b c) ((o8mDatum hirrQ).n 0) :
@@ -326,11 +320,6 @@ private theorem ommInvol_n0_spinAction_sq :
   rw [ommInvol_n0_apply, ommInvol_n0_apply]
   funext a
   rw [ommInvolT0_apply, ommInvolT0_apply, ommInvolS0_invol a]
-
-private theorem ommInvol_n0_sq_self : (o8mDatum hirrQ).n 0 * (o8mDatum hirrQ).n 0 = 1 := by
-  apply CFSG.StandardType.RootCentOmega.spinAction_quadMinus_injective (n := 4) hirrQ
-  rw [map_mul, map_one]
-  exact ommInvol_n0_spinAction_sq hirrQ
 
 private theorem ommInvol_n0_type :
     suzukiLetter (quadMinus 4 K b c) (spinAction (quadMinus 4 K b c) ((o8mDatum hirrQ).n 0)) =
@@ -850,7 +839,7 @@ private theorem ommInvol_n02_sq_self :
           (o8mDatum hirrQ).n 2 := by rw [← hcomm]
     _ = ((o8mDatum hirrQ).n 0 * (o8mDatum hirrQ).n 0) *
           ((o8mDatum hirrQ).n 2 * (o8mDatum hirrQ).n 2) := by group
-    _ = 1 := by rw [ommInvol_n0_sq_self hirrQ, ommInvol_n2_sq_self hirrQ, one_mul]
+    _ = 1 := by rw [omMinusTwo_n0_sq hirrQ, ommInvol_n2_sq_self hirrQ, one_mul]
 
 private theorem ommInvol_n02_spinAction_sq :
     spinAction (quadMinus 4 K b c) ((o8mDatum hirrQ).n 0 * (o8mDatum hirrQ).n 2) *

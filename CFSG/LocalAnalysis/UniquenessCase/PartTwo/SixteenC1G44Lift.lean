@@ -12,50 +12,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16c1G44_quadF2_one {W : Type*} [CommGroup W] {Q : W → ZMod 2}
-    (hQ : IsQuadF2 Q) : Q 1 = 0 := by
-  have h := hQ.1 1 1 1
-  simp only [polarQ, mul_one] at h
-  generalize Q 1 = a at h ⊢
-  revert a
-  decide
-
-omit [Finite G] in
-theorem s16c1G44_relIndex_inf_preBarSub_eq_card_barSub {M X V₀ V : Subgroup G}
-    {hV : IsElemAbelian 2 V} (hXM : X ≤ M) (hX : X ≤ stabTil V₀ V) :
-    (X ⊓ preBarSub M V₀ V hV ⊥).relIndex X = Nat.card (barSub V₀ V hV X) := by
-  let ψ : ↥X →* MulAut (Vtil V₀ V hV) :=
-    (actTil V₀ V hV).comp (Subgroup.inclusion hX)
-  have hker : ψ.ker = (X ⊓ preBarSub M V₀ V hV ⊥).subgroupOf X := by
-    ext g
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, Subgroup.mem_inf]
-    constructor
-    · intro h
-      refine ⟨g.2, ?_⟩
-      refine (mem_preBarSub M V₀ V hV ⊥).2 ⟨hXM g.2, hX g.2, ?_⟩
-      rw [Subgroup.mem_bot]
-      exact h
-    · rintro ⟨-, hpre⟩
-      obtain ⟨-, h', hh'⟩ := (mem_preBarSub M V₀ V hV ⊥).1 hpre
-      have hh1 : actTil V₀ V hV (⟨(g : G), h'⟩ : ↥(stabTil V₀ V)) = 1 :=
-        Subgroup.mem_bot.1 hh'
-      show ψ g = 1
-      change actTil V₀ V hV (Subgroup.inclusion hX g) = 1
-      rw [show Subgroup.inclusion hX g = (⟨(g : G), h'⟩ : ↥(stabTil V₀ V))
-        from Subtype.ext rfl, hh1]
-  have hrange : ψ.range = barSub V₀ V hV X := by
-    show ((actTil V₀ V hV).comp (Subgroup.inclusion hX)).range = barSub V₀ V hV X
-    rw [MonoidHom.range_comp, Subgroup.inclusion_range]
-    rfl
-  rw [show (X ⊓ preBarSub M V₀ V hV ⊥).relIndex X =
-      ((X ⊓ preBarSub M V₀ V hV ⊥).subgroupOf X).index from rfl, ← hker,
-    Subgroup.index_ker, hrange]
-
-omit [Finite G] in
-theorem s16c1G44_mQuot_inf_left (V U : Subgroup G) : E3.mQuot V (V ⊓ U) = E3.mQuot V U := by
-  unfold E3.mQuot
-  rw [inf_comm V U, Subgroup.inf_relIndex_right]
-
 theorem s16c1G44_index_img {V₀ V : Subgroup G} {hV : IsElemAbelian 2 V} {M' : Subgroup G}
     (hidx : E3.mQuot V M' ≤ 1) : (imgTil V₀ V hV (V ⊓ M')).index ∣ 2 := by
   have h1 : (imgTil V₀ V hV (V ⊓ M')).index ∣ (intSub V hV (V ⊓ M')).index :=
@@ -131,7 +87,7 @@ theorem s16c1G44_good {D : Data G} (h22 : R1622 D) (h41 : R16_41 D)
       change v' = 1
       exact h1
     rw [hone, map_one]
-    exact s16c1G44_quadF2_one hQ.1.1
+    exact quadF2_one hQ.1.1
   have h41' := (h41 V₀ V L hV hS hc).2 Q hQ hQi
   have hCv' : Subgroup.centralizer ({v'} : Set G) ≤ D.M := by
     have h := (h41'.2 (mkTil V₀ V hV (IntMod.mk hV ⟨v', hv'V⟩)) hw').2
@@ -238,10 +194,10 @@ theorem s16c1G44_rank {D : Data G} (h22 : R1622 D) (h42 : R16_42 D) {V₀ V L : 
   have hk_le : E3.mQuot (conjSubgroup V g) X₀ ≤ 3 := by
     have hadd := E3.mQuot_add hX₀B hBg
     have h1 : E3.mQuot (conjSubgroup V g) B ≤ 1 := by
-      rw [show B = conjSubgroup V g ⊓ D.M from rfl, s16c1G44_mQuot_inf_left]
+      rw [show B = conjSubgroup V g ⊓ D.M from rfl, WeakClosure81.mQuot_inf_left]
       exact hidx
     have h2 : E3.mQuot B X₀ ≤ 2 := by
-      have hrel := s16c1G44_relIndex_inf_preBarSub_eq_card_barSub (V₀ := V₀) (V := V)
+      have hrel := s16c1_relIndex_inf_preBarSub_eq_card_barSub (V₀ := V₀) (V := V)
         (hV := hV) hBM hBstab
       have hpow : ¬ (2 ^ 3 ∣ Nat.card (barSub V₀ V hV B)) := by
         intro hdvd

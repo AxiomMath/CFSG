@@ -8,6 +8,7 @@ import CFSG.SignalizerFunctorTheorem.CatalogBridge.SmallReeFixed
 import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderSmallReeDescent
 public import CFSG.LieType.SeitzGeneration.ExtSeitzBridge
 import CFSG.CharacterTheory.Semidihedral.FixedFieldData
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 
 public noncomputable section
@@ -194,7 +195,7 @@ theorem seitzExcOuterNarrowReeG2_of_pair (hpair : SubfieldPairReeG2) :
   have := (CFSG.ComponentClassification.CatalogueBSmallRee.reeGamma_G2_simple ha X hX).2.1
   have hsimple : IsSimpleGroup (Cat ⟨.reeG2 m, hv⟩) := MulEquiv.isSimpleGroup e
   have hfin : Finite (Cat ⟨.reeG2 m, hv⟩) := Finite.of_equiv _ e.symm.toEquiv
-  have hel : IsElementaryAbelian p ↥E := isElementaryAbelian_of_isElemAbelian hE
+  have hel : IsElementaryAbelian p ↥E := Open.IsElemAbelian.isElementaryAbelian hE
   have hnab := exists_noncommuting_of_isElementaryAbelian_aut hel hc
   have hd : FieldAutData (Cat ⟨.reeG2 m, hv⟩) p :=
     (fieldAutData_reeG2 hpair hp hp5 ha hX).of_mulEquiv e hp

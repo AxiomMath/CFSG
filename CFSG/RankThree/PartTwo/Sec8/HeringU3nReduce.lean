@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec6.Item641
 import CFSG.RankThree.PartTwo.Sec6.Item612Core
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Source.PiecesContradiction
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -82,7 +83,7 @@ omit [Finite G] in
 theorem centralizer_le_normalizer_qOf (s : G) :
     Subgroup.centralizer ({s} : Set G) ≤ Subgroup.normalizer (qOf s : Set G) :=
   Subgroup.le_normalizer.trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    (Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.pCore 2 (Subgroup.centralizer ({s} : Set G))))
 
 omit [Finite G] in
@@ -168,12 +169,6 @@ theorem isTwoLocal_centralizer_of_sq {t : G} (ht1 : t ≠ 1) (ht2 : t ^ 2 = 1) :
       · calc g * t = (g * t * g⁻¹) * g := by group
           _ = t * g := by rw [h]
 
-theorem coprime_three_card_of_isPGroup_two {V : Subgroup G} (hV : IsPGroup 2 V) :
-    Nat.Coprime 3 (Nat.card V) := by
-  obtain ⟨k, hk⟩ := hV.exists_card_eq
-  rw [hk]
-  exact Nat.Coprime.pow_right k (by norm_num)
-
 theorem inCatalog_of_twoLocalData
     (h310 : Sec6.Item3_10) (hG : TheoremFourHyp G) {B S : Subgroup G} {c s : G}
     (hB : CFSG.Assembly.IsElemAbelian 3 B) (hB9 : 9 ≤ Nat.card B)
@@ -192,13 +187,13 @@ theorem inCatalog_of_twoLocalData
   have hS2 : ∀ x ∈ S, x ^ 2 = 1 := hS.2
   have hScomm : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hS.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-  have hSp : IsPGroup 2 S := Sec5.isPGroup_of_isElemAbelian hS
+  have hSp : IsPGroup 2 S := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hS
   have hS1 : S ≠ ⊥ := fun h => hs1 (by simpa [h] using hsS)
   have hs2 : s ^ 2 = 1 := hS2 s hsS
   have hQ2 : IsPGroup 2 (qOf s) := isPGroup_qOf s
   have hBQ : B ≤ Subgroup.normalizer (qOf s : Set G) :=
     hBs.trans (centralizer_le_normalizer_qOf s)
-  have hcopQ : Nat.Coprime 3 (Nat.card (qOf s)) := coprime_three_card_of_isPGroup_two hQ2
+  have hcopQ : Nat.Coprime 3 (Nat.card (qOf s)) := coprime_three_of_isPGroup_two hQ2
   have key : ∀ v ∈ B, v ≠ 1 → ∃ e ∈ deltaPrime B c s,
       qOf s ⊓ Subgroup.centralizer ({v} : Set G) ≤ rOf e s := by
     intro v hvB hv1
@@ -232,7 +227,7 @@ theorem inCatalog_of_twoLocalData
       B ≤ Subgroup.normalizer (V : Set G) → V ≤ S := by
     intro V hVQ hVe hBV
     have hcop : Nat.Coprime 3 (Nat.card V) :=
-      coprime_three_card_of_isPGroup_two (Sec5.isPGroup_of_isElemAbelian hVe)
+      coprime_three_of_isPGroup_two (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hVe)
     refine Sec5.le_of_forall_inf_centralizer_le Nat.prime_three hB hB9' hBV hcop ?_
     intro v hv hv1 x hx
     obtain ⟨e, he, hle⟩ := key v hv hv1
@@ -268,7 +263,7 @@ theorem inCatalog_of_twoLocalData
   have hMZ : M ≤ Subgroup.normalizer (omegaZ P : Set G) :=
     hMP.trans (normalizer_le_normalizer_omegaZ P)
   obtain ⟨w, hwZ, hwC, hw1⟩ : ∃ w ∈ omegaZ P, w ∈ Subgroup.centralizer (qOf s : Set G) ∧ w ≠ 1 := by
-    have hmod := Sec6.card_inf_centralizer_modEq (p := 2) hQ2 (hQM.trans hMZ)
+    have hmod := LocalAnalysis.UniquenessCase.PartTwo.Sixteen24.card_inf_centralizer_modEq (p := 2) hQ2 (hQM.trans hMZ)
     obtain ⟨x, hxZ, hx1⟩ := exists_ne_one_mem_omegaZ hP2 hP1
     have hZ2 : IsPGroup 2 (omegaZ P) := hP2.to_le (omegaZ_le P)
     obtain ⟨k, hk⟩ := hZ2.exists_card_eq
@@ -320,7 +315,7 @@ theorem inCatalog_of_twoLocalData
     rintro W ⟨hWM, hMW, hWe⟩ -
     have hWP : W ≤ P :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hWM hMW
-        (Sec5.isPGroup_of_isElemAbelian hWe)
+        (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hWe)
     exact hV W (hWP.trans hPQ) hWe (hBM.trans hMW)
   have hTI : ∀ g : G, S ⊓ S.map (MulAut.conj g).toMonoidHom = ⊥ ∨
       S ⊓ S.map (MulAut.conj g).toMonoidHom = S := by

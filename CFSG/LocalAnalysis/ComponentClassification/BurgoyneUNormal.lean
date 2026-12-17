@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLNormal
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryFourOrder
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherHermitian
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public noncomputable section
 
@@ -11,20 +12,9 @@ namespace CFSG.ComponentClassification.Burgoyne.U
 open Matrix CFSG Subgroup CFSG.Assembly.LowTwoRank
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LinearGroups
-open CFSG.ComponentClassification.Burgoyne.PSL (signMat isCompl_ker_of_sq_one)
+open CFSG.ComponentClassification.Burgoyne.PSL (signMat)
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {n : ℕ}
-
-theorem stdHermForm_eq_dotProduct (x y : Fin n → K) :
-    stdHermForm h n x y = (fun i => h.bar (x i)) ⬝ᵥ y := rfl
-
-theorem stdHermForm_mulVec {A : Matrix (Fin n) (Fin n) K} (hA : (A.map h.bar)ᵀ * A = 1)
-    (x y : Fin n → K) : stdHermForm h n (A *ᵥ x) (A *ᵥ y) = stdHermForm h n x y := by
-  rw [stdHermForm_eq_dotProduct, stdHermForm_eq_dotProduct]
-  have e : (fun i => h.bar ((A *ᵥ x) i)) = (A.map h.bar) *ᵥ (fun i => h.bar (x i)) := by
-    funext i
-    simp only [mulVec, dotProduct, map_sum, map_mul, map_apply]
-  rw [e, ← vecMul_transpose, dotProduct_mulVec, vecMul_vecMul, hA, vecMul_one]
 
 theorem exists_split_unitary_normal_form (h2 : (2 : K) ≠ 0) {A : Matrix (Fin n) (Fin n) K}
     (hA : (A.map h.bar)ᵀ * A = 1) (hAA : A * A = 1) :
@@ -32,11 +22,11 @@ theorem exists_split_unitary_normal_form (h2 : (2 : K) ≠ 0) {A : Matrix (Fin n
       A * H = H * signMat K J := by
   set T := Matrix.toLin' A with hT
   have hTT : T * T = 1 := by
-    rw [hT, Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hAA, Matrix.toLin'_one]
+    rw [hT, Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hAA, Matrix.mulVecLin_one]
     rfl
   set Vp := LinearMap.ker (T - 1) with hVp
   set Vm := LinearMap.ker (T + 1) with hVm
-  have hc : IsCompl Vp Vm := isCompl_ker_of_sq_one h2 hTT
+  have hc : IsCompl Vp Vm := isCompl_ker_sq_one h2 hTT
   have hp : ∀ v ∈ Vp, A *ᵥ v = v := by
     intro v hv
     rw [hVp, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv

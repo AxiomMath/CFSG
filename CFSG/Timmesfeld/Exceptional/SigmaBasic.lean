@@ -13,7 +13,7 @@ variable {G : Type*} [Group G] {D : Set G}
 theorem not_commute_of_orderOf_eq_three (hD : IsRootInvolutionSet D) {y c : G} (hy : y ∈ D)
     (hc : c ∈ D) (h3 : orderOf (y * c) = 3) : ¬ Commute y c := fun h => by
   have := orderOf_dvd_of_pow_eq_one
-    ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hy) (hD.mul_self_eq_one hc)).1 h)
+    ((commute_iff_sq_eq_one (hD.mul_self_eq_one hy) (hD.mul_self_eq_one hc)).1 h)
   rw [h3] at this
   exact absurd this (by decide)
 

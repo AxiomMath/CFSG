@@ -8,6 +8,7 @@ public import CFSG.CGT.T75G.Sec68Basic
 public import CFSG.CGT.Foote82.D1Steps
 public import CFSG.Timmesfeld.Bridge.Asc72YCount
 public import CFSG.GH74.GLS.AssemblyComponents
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore_2
 
 public section
 
@@ -57,11 +58,11 @@ theorem center_facts_of_ctx19_23 (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L
   have hPcore_subH : CFSG.Open.IsSubnormal (pCoreOf 2 K) H :=
     hPcore_subK.trans hKsubHopen
   have hPcoreH : pCoreOf 2 (pCoreOf 2 K) ≤ pCoreOf 2 H :=
-    CFSG.CGT.Foote82.pCoreOf_le_pCoreOf_of_isSubnormal hPcore_subH
+    PartOne.Section8.r873s52_pCoreOf_le_pCoreOf_of_isSubnormal hPcore_subH
   rw [h.hO2] at hPcoreH
   have hPself : pCoreOf 2 (pCoreOf 2 K) = pCoreOf 2 K := by
     refine le_antisymm (CFSG.LieType.BorelTits.pCoreOf_le 2 _) ?_
-    exact CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _ le_rfl
+    exact RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _ le_rfl
       (by rw [Subgroup.subgroupOf_self]; infer_instance)
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
   have hPbot : pCoreOf 2 K = ⊥ := by rw [← hPself]; exact le_bot_iff.mp hPcoreH
@@ -70,7 +71,7 @@ theorem center_facts_of_ctx19_23 (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L
       (f := K.subtype) K.subtype_injective).mp
     simpa [CFSG.Open.pCoreOf] using hPbot
   have hZcenterOdd : Odd (Nat.card (Subgroup.center ↥K)) :=
-    CFSG.Timmesfeld.Bridge.Asc72.CentralQuot.odd_card_center hKcore
+    GroupTheory.odd_card_center_of_pCore hKcore
   have hZodd : Odd (Nat.card (Zsub K)) := by
     rw [Zsub, Subgroup.card_map_of_injective K.subtype_injective]
     exact hZcenterOdd

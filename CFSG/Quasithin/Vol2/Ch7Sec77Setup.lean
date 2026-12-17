@@ -67,7 +67,7 @@ theorem fsuV_le_T : fsuV T I ≤ T := CFSG.Quasithin.H13.fsuV_le_T S.hyp.fsu S.h
 
 theorem fsuV_ne_bot : fsuV T I ≠ ⊥ := CFSG.Quasithin.H13.fsuV_ne_bot S.hyp.fsu
 
-theorem isPGroup_fsuV : IsPGroup 2 (fsuV T I) := isPGroup_of_isElemAbelian_two S.hV
+theorem isPGroup_fsuV : IsPGroup 2 (fsuV T I) := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian S.hV
 
 theorem centralizer_le_fsuM :
     Subgroup.centralizer (fsuV T I : Set G) ≤ fsuM T L :=

@@ -12,6 +12,7 @@ import CFSG.Quasithin.Background.F918V3T3C
 import CFSG.Sporadic.Presentation.McLExact
 import CFSG.Sporadic.Bridge.J4Surj
 public import CFSG.Sporadic.McL.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -35,11 +36,6 @@ end ThreeEightFive
 
 
 namespace ThreeEightFive
-
-private theorem three_dvd_card_alternatingGroup_six :
-    3 ∣ Nat.card (alternatingGroup (Fin 6)) := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  norm_num
 
 private theorem five_dvd_card_alternatingGroup_ten :
     5 ∣ Nat.card (alternatingGroup (Fin 10)) := by
@@ -134,7 +130,7 @@ theorem prime_dvd_card_of_isNineFourIndex {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 
   | cyclic _ _ => exact hi.elim
   | alternating n _ =>
     rcases hi with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact ThreeEightFive.three_dvd_card_alternatingGroup_six
+    · exact three_dvd_card_alternatingGroup_six
     · exact ThreeEightFive.five_dvd_card_alternatingGroup_ten
   | sporadic s =>
     rcases hi with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩

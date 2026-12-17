@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.CentralSL2.ConjugacyBasics
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -15,12 +16,6 @@ open CFSG.Wreathed.CentralSL2Abelianization
 section MatrixFacts
 
 variable {F : Type} [Field F]
-
-theorem cayley_hamilton_two (A : Matrix (Fin 2) (Fin 2) F) :
-    A * A = A.trace • A - A.det • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  rw [Matrix.trace_fin_two, Matrix.det_fin_two]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two] <;> ring
 
 variable [Fintype F] {E : Type} [Field E] [Algebra F E] (basis : Module.Basis (Fin 2) F E)
 
@@ -43,7 +38,7 @@ theorem eq_algebraMap_of_mulVec (s : E) {v : Fin 2 → F} (hv : v ≠ 0) {lam : 
     ext i
     have := congrFun h1 i
     simp only [Pi.smul_apply, smul_eq_mul] at this
-    rw [map_smul, Finsupp.smul_apply, smul_eq_mul, ← this, hrepr]
+    rw [map_smul, smul_apply, smul_eq_mul, ← this, hrepr]
   have h3 := basis.repr.injective h2
   rw [Algebra.smul_def] at h3
   exact mul_right_cancel₀ he0 h3
@@ -75,7 +70,7 @@ theorem algebraMap_trace_mulMatrix (e : E) :
   by_cases he : e = 0
   · subst he
     simp [mulMatrix]
-  · have hCH := cayley_hamilton_two (mulMatrix F E basis e)
+  · have hCH := fin_two_mul_self (mulMatrix F E basis e)
     have h1 : Algebra.leftMulMatrix basis (e * e) = Algebra.leftMulMatrix basis
         (algebraMap F E (mulMatrix F E basis e).trace * e -
           algebraMap F E (mulMatrix F E basis e).det) := by

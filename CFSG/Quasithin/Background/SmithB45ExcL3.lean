@@ -199,7 +199,7 @@ theorem primeLinearThreeExclusion2F (p : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) (W 
     obtain ⟨n, rfl⟩ := hKprime k
     simp
   have hperfSL : Group.IsPerfect (SpecialLinearGroup (Fin 3) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   obtain ⟨D⟩ := exists_coverData3 hp hp2 hperf hodd hKp e
   have hkerodd : Odd (Nat.card D.φ.ker) :=
     odd_card_of_pow_three fun g => Subtype.ext (by simpa using center_cube (D.ker_central g.1 g.2))

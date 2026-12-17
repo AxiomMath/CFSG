@@ -14,14 +14,9 @@ open CFSG.ComponentClassification.OuterAutomorphisms CFSG.RankThree.PartOne.Stro
 open CFSG.RankThree.PartOne.CTP CFSG.RankThree.PartOne.CTP.Fus CFSG.SectionRank
 open CFSG.SectionRank.Native CFSG.Blueprint
 
-theorem co2_beta_fus3_check :
-    fusCheck (ops2 22) NativeSporadic.Co2Seed1 NativeSporadic.Co2Seed2
-      betaCo2P3N betaCo2P3Prog betaCo2P3 = true :=
-  Certificates.certificate9474
-
 theorem fusionGenerationOf_Co2_three :
     FusionGenerationOf NativeSporadic.Co2 3 :=
-  fusionGenerationOf_of_check (spec2 22) (D := betaCo2P3) Nat.prime_three co2_beta_fus3_check
+  fusionGenerationOf_of_check (spec2 22) (D := betaCo2P3) Nat.prime_three Certificates.certificate9474
 
 theorem sporadicBetaData_Co2 :
     SporadicBetaData (NativeSporadic.Carrier .Co2) := by

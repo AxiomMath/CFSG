@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.U38Outer
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,7 +21,7 @@ variable {K : Type} [Field K] (h : UnitaryFieldData 2 3 K)
 local notation "ρ" => primeFormConjHom h (idGram K 3)
 
 theorem u38_uω_pow_three {ω : K} (hω : ω ^ 2 + ω + 1 = 0) : uω hω ^ 3 = 1 :=
-  Units.ext (by rw [Units.val_pow_eq_pow_val, uω, Units.val_mk0, u38_omega_pow_three hω,
+  Units.ext (by rw [Units.val_pow_eq_pow_val, uω, Units.val_mk0, omega_cube hω,
     Units.val_one])
 
 include h in
@@ -65,7 +68,7 @@ theorem oPrimeCore_centralizer_outer_eq_bot {x : MulAut (primeFormP h (idGram K 
     rw [← ker_primeFormFieldFactor h isPrimeFormGram_one le_rfl u38_hne]
     exact e)
   have hσ : orderOf (Fσ x) = 3 := orderOf_eq_prime (by rw [← map_pow, hx3, map_one]) hσ1
-  obtain ⟨-, -, -, -, -, M, hM⟩ := unitary_prime_semilinear_field_descent' h le_rfl u38_hne
+  obtain ⟨-, -, -, -, -, M, hM⟩ := RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h le_rfl u38_hne
     Nat.prime_three (by norm_num) x hxp (Fσ x) rfl hσ
   set σ := Fσ x with hσdef
   set c := ρ M with hc
@@ -138,7 +141,7 @@ theorem oPrimeCore_centralizer_outer_eq_bot {x : MulAut (primeFormP h (idGram K 
         _ = b₀ * (c⁻¹ * r * c) := by group
     have hcop' : Nat.Coprime 3 (orderOf (ρ s)) := by
       rw [hs']
-      have := u38_orderOf_conj c⁻¹ r
+      have := Monster.GMS.orderOf_conj_aux c⁻¹ r
       rw [inv_inv] at this
       rw [this]
       exact hcop
@@ -157,7 +160,7 @@ theorem oPrimeCore_centralizer_outer_eq_bot {x : MulAut (primeFormP h (idGram K 
         _ = e₀ * (c⁻¹ * g * c) := by group
     have hcop' : Nat.Coprime 3 (orderOf g') := by
       rw [hg']
-      have := u38_orderOf_conj c⁻¹ g
+      have := Monster.GMS.orderOf_conj_aux c⁻¹ g
       rw [inv_inv] at this
       rw [this]
       exact hcop

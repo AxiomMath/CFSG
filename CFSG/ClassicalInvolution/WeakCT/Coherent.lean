@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.WeakCT.AutExtend
 public import CFSG.ClassicalInvolution.WeakCT.StandardPair
 public import CFSG.ClassicalInvolution.WeakCT.TorusAgree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -66,7 +67,7 @@ theorem exists_adjust (hK : 4 ≤ Nat.card K) {θ θ₀ : SL(3, K) →* X} {V₀
       refine ⟨blockSL K 3 2 0 (by omega) (α.symm A), ⟨_, rfl⟩, ?_⟩
       show β (blockSL K 3 2 0 (by omega) (α.symm A)) = _
       rw [hβ0, MulEquiv.apply_symm_apply]
-  refine ⟨θ₀.comp β.toMonoidHom, ker_comp_mulEquiv_le_center hθ₀ β, ?_, ?_, ?_⟩
+  refine ⟨θ₀.comp β.toMonoidHom, Phan.ker_comp_mulEquiv_le_center hθ₀ β, ?_, ?_, ?_⟩
   · rw [map_comp_mulEquiv, hB12, h1']
   · rw [map_comp_mulEquiv, hβ1, h2]
   · refine MonoidHom.ext fun A => ?_

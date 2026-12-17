@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotInvolutionCentralizerOTwo
 import CFSG.LocalAnalysis.SeitzReduction.PerfectCentralizer
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -234,7 +235,7 @@ theorem le_radicalP_of_isPGroup_of_free_eq_empty [Finite K] [CharP K 2] (hq : 4 
     rw [← h2]
     exact h1
   have hrn : r ^ n = 1 := by
-    refine eq_of_pow_two_pow_eq (e := e) ?_
+    refine eq_of_pow_two_pow_eq_of_charTwo (e := e) ?_
     rw [← pow_mul, mul_comm, pow_mul, ← hcr, one_pow, ← Units.val_pow_eq_pow_val, hcn,
       Units.val_one]
   have hn0 : n ≠ 0 := by
@@ -301,13 +302,6 @@ theorem leviOneHom_transvection {a b : Fin k} (hab : a ≠ b) (c : K) :
     · rintro ⟨rfl, rfl⟩
       exact h ⟨P.u_mem_outer a, P.u_mem_outer b⟩
 
-theorem commutatorElement_mul_left_of_commute {G : Type*} [Group G] {x y z : G}
-    (h : Commute y z) : ⁅x * y, z⁆ = ⁅x, z⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * y * z * (x * y)⁻¹ * z⁻¹ = x * (y * z) * y⁻¹ * x⁻¹ * z⁻¹ := by group
-    _ = x * (z * y) * y⁻¹ * x⁻¹ * z⁻¹ := by rw [h.eq]
-    _ = x * z * x⁻¹ * z⁻¹ := by group
-
 theorem commutatorElement_mul_right_of_commute {G : Type*} [Group G] {x y z : G}
     (h : Commute x z) : ⁅z, x * y⁆ = x * ⁅z, y⁆ * x⁻¹ := by
   rw [commutatorElement_def, commutatorElement_def]
@@ -337,7 +331,7 @@ theorem transvection_u_free_mem_commutator (hk : 2 ≤ k) {l : Fin n} (hl : l �
   have key : ⁅P.leviOneHom K (Matrix.SpecialLinearGroup.transvection hab 1),
       Matrix.SpecialLinearGroup.transvection (P.u_ne_of_mem_free hl b) c⁆ =
       Matrix.SpecialLinearGroup.transvection (P.u_ne_of_mem_free hl a) c := by
-    rw [leviOneHom_transvection, commutatorElement_mul_left_of_commute
+    rw [leviOneHom_transvection, Walter.commutatorElement_mul_left_of_commute
       (Matrix.SpecialLinearGroup.commute_transvection _ _ (P.u_ne_w b b).symm
         (P.ne_w_of_mem_free hl a) 1 c),
       Matrix.SpecialLinearGroup.commutatorElement_transvection _ _ (P.u_ne_of_mem_free hl a) 1 c,
@@ -626,7 +620,7 @@ theorem two_le_card_free_of_radical_data [Finite K] [CharP K 2] (hq : 4 ≤ Nat.
       obtain ⟨B, hB, rfl⟩ := hsC
       refine ⟨B, hB, rfl, P.submatrix_u_mem_range_scalar_of_commute fun a b => ?_⟩
       have hcomm := (mem_centralizer_iff.1 (hSC hs)) _ (hroot a b)
-      exact InvPlacement.commute_of_proj_commute (InvPlacement.transvection_mul_self _ _)
+      exact InvPlacement.commute_of_proj_commute (StandardType.HypSixTypeA.transvection_mul_self _ _)
         hcomm.symm
     have hSR : S ≤ P.radicalP K := by
       rw [← hS, commutator_le]

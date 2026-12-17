@@ -57,3 +57,47 @@ structure InClassG (H S : Subgroup G) : Prop where
     ∃ C₁ C₂ : Subgroup Ω, IsC118Pair S C₁ C₂
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.C126
+open CFSG.QuasithinUnique
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+public theorem le_twoResidual_of_short {X B : Subgroup G} (hBX : B ≤ X) (hB : IsShort2 B) :
+    B ≤ twoResidual X := by
+  set K := twoResidual X with hK
+  have hXN : X ≤ Subgroup.normalizer (K : Set G) := le_normalizer_twoResidual X
+  set N : Subgroup ↥B := K.subgroupOf B with hN
+  have hNn : N.Normal := by
+    refine ⟨fun n hn g => ?_⟩
+    show ((g : G) * n * (g : G)⁻¹) ∈ K
+    exact (Subgroup.mem_normalizer_iff.mp (hXN (hBX g.2)) n).mp hn
+  have hp : IsPGroup 2 (↥B ⧸ N) := by
+    intro q
+    induction q using QuotientGroup.induction_on with
+    | H b =>
+      obtain ⟨k, hk⟩ := twoResidual_isTwoQuotient X b (hBX b.2)
+      refine ⟨k, ?_⟩
+      rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
+      exact hk
+  have htop := hB.1 N hp
+  intro b hb
+  have : (⟨b, hb⟩ : ↥B) ∈ N := htop ▸ Subgroup.mem_top _
+  exact this
+
+end CFSG.Quasithin.C126
+
+namespace CFSG.CGT.PushingUpLit.Glue
+open CFSG
+open CFSG.QuasithinUnique
+variable {G : Type} [Group G]
+
+public theorem charTwo_top_of_isCharacteristicP (h : CFSG.IsCharacteristicP 2 G) :
+    CharTwo (⊤ : Subgroup G) := by
+  intro x hx
+  rw [ASVolI.burnsideB2d_pCoreOf_top] at hx ⊢
+  exact h hx.2
+
+end CFSG.CGT.PushingUpLit.Glue

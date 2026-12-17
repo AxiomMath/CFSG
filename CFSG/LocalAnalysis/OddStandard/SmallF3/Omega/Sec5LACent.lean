@@ -13,16 +13,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-private theorem sec5la_aux_finrank_commSp_eq {t : OGroup Q} {r : ℕ} {α : ℤˣ}
-    (hty : invType t = (r, α)) : Module.finrank (ZMod 3) (commSp t) = r := by
-  have h := congrArg Prod.fst hty
-  simpa only [invType, invDim] using h
-
-private theorem sec5la_aux_quadSign_commSp_eq {t : OGroup Q} {r : ℕ} {α : ℤˣ}
-    (hty : invType t = (r, α)) : quadSign (Q.restrict (commSp t)) = α := by
-  have h := congrArg Prod.snd hty
-  simpa only [invType, invSign] using h
-
 private theorem sec5la_aux_quadSign_fixSp_eq (hQ : Q.Nondegenerate)
     (hdim : Module.finrank (ZMod 3) V = 6) (hsgn : quadSign Q = -1) {t : OGroup Q}
     (htt : t * t = 1) (hty : invType t = (4, 1)) :
@@ -42,7 +32,7 @@ theorem sec5la_natCard_centralizer_type_four_plus (hQ : Q.Nondegenerate)
     (huu : u * u = 1) (hty : invType u = (4, 1)) :
     Nat.card (Subgroup.centralizer ({u} : Set (OGroup Q))) = 2 ^ 10 * 3 ^ 2 := by
   have hdimC : Module.finrank (ZMod 3) (commSp u) = 4 := sec5la_aux_finrank_commSp_eq hty
-  have hsgnC : quadSign (Q.restrict (commSp u)) = 1 := sec5la_aux_quadSign_commSp_eq hty
+  have hsgnC : quadSign (Q.restrict (commSp u)) = 1 := aux_quadSign_commSp_eq hty
   have hdimU : Module.finrank (ZMod 3) (fixSp u) = 2 := by
     have h := finrank_fixSp_add_finrank_commSp (Q := Q) u
     omega

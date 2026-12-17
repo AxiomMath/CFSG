@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.DFour.Tower
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -46,22 +48,12 @@ theorem pRank_mulAut_le_of_card_bounds {S : Type} [Group S] [Finite S] {p : ℕ}
     have : m ≤ k + 1 := (Nat.pow_le_pow_iff_right hp.one_lt).mp h1
     omega
 
-theorem fixed_of_commute_conj {S : Type} [Group S] (hcen : Subgroup.center S = ⊥)
-    {t : MulAut S} {s : S} (h : t * MulAut.conj s = MulAut.conj s * t) : t s = s := by
-  have hconj : MulAut.conj (t s) = t * MulAut.conj s * t⁻¹ := by
-    ext x
-    simp only [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv, MulAut.apply_inv_self]
-  have h2 : t * MulAut.conj s * t⁻¹ = MulAut.conj s := by
-    rw [h, mul_assoc, mul_inv_cancel, mul_one]
-  exact CFSG.HardMathSupport.Timmesfeld.ComponentBalance.conj_injective_of_center_eq_bot hcen
-    (hconj.trans h2)
-
 theorem exists_fixed_of_mem {S : Type} [Group S] [Finite S] {p : ℕ}
     (hcen : Subgroup.center S = ⊥) {X : Subgroup (MulAut S)} (hX : CFSG.Open.IsElemAbelian p X)
     {t : MulAut S} (ht : t ∈ X) :
     ∃ A : Subgroup S, CFSG.Open.IsElemAbelian p A ∧ (∀ a ∈ A, t a = a) ∧
       Nat.card A = Nat.card (X ⊓ Inn S : Subgroup (MulAut S)) := by
-  have hinj := CFSG.HardMathSupport.Timmesfeld.ComponentBalance.conj_injective_of_center_eq_bot
+  have hinj := conj_injective_of_center_bot
     hcen
   have hcommX : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hX.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
@@ -74,7 +66,7 @@ theorem exists_fixed_of_mem {S : Type} [Group S] [Finite S] {p : ℕ}
   · apply hinj
     rw [map_pow, map_one]
     exact hX.2 _ ha
-  · exact fixed_of_commute_conj hcen (hcommX _ ht _ ha)
+  · exact apply_eq_of_commute_conj hcen (hcommX _ ht _ ha)
   · have hmap : (X.comap (MulAut.conj : S →* MulAut S)).map (MulAut.conj : S →* MulAut S) =
         X ⊓ Inn S := by
       rw [Subgroup.map_comap_eq, inf_comm]
@@ -96,7 +88,7 @@ theorem pRank_mulAut_le_of_trialityBound {K : Type} [Field K] [Finite K] {d : �
     CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut (matrixProjectiveDerived Q))) ≤
       CFSG.Open.pRank 3 (⊤ : Subgroup (matrixProjectiveDerived Q)) + 1 := by
   have hQv :=
-    CFSG.ComponentClassification.CatalogueBOrthogonalSemilinearFiltration.exists_nonzero_value Q hQ
+    exists_nonzero_value Q hQ
   obtain ⟨g, hgE, hg⟩ := exists_gen_image Q
   have hbound : ∀ X : Subgroup (MulAut (matrixProjectiveDerived Q)),
       CFSG.Open.IsElemAbelian 3 X →

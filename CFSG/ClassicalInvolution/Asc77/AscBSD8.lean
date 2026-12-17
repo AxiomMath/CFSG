@@ -16,11 +16,10 @@ namespace CFSG.ClassicalInvolution.Asc77.BSC.BSD
 
 open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Models
   CFSG.ClassicalInvolution.Models.SymplecticPairs CFSG.Assembly.LowTwoRank
-open CFSG.ClassicalInvolution.RouteD.Exotic (fundCorr_odd fundCorr_minus exists_inv_planeGroup)
+open CFSG.ClassicalInvolution.RouteD.Exotic (fundCorr_odd fundCorr_minus)
 open CFSG.ClassicalInvolution.RouteD (ModelFund planeGroupSet fundamentalSubgroups_psp_eq)
 open CFSG.ClassicalInvolution.RouteD.SCRSp4 (mat_scalar_of_mem_center)
-open CFSG.ClassicalInvolution.Asc77 (finrank_eq_eight_of_proj hproj_quadMinus
-  fund_noncentral_modelUniv)
+open CFSG.ClassicalInvolution.Asc77 (finrank_eq_eight_of_proj hproj_quadMinus)
 open CFSG.LieType.Universal CFSG.LieType.Universal.Spin CFSG.LieType.Universal.Symplectic.SpExtras
 open scoped MatrixGroups
 
@@ -53,8 +52,8 @@ theorem planeGroup_eq_of_mem_inv (h2 : (2 : F) ≠ 0) {n : ℕ}
     {P P' : Submodule F (Fin n ⊕ Fin n → F)} (hP : IsHyperbolicPlane P)
     (hP' : IsHyperbolicPlane P') {r : StatedSp n F} (hr : IsInvIn (planeGroup P) r)
     (hr' : IsInvIn (planeGroup P') r) : planeGroup P = planeGroup P' := by
-  obtain ⟨i, hi, hm⟩ := exists_inv_planeGroup h2 hP
-  obtain ⟨i', hi', hm'⟩ := exists_inv_planeGroup h2 hP'
+  obtain ⟨i, hi, hm⟩ := SymplecticPairs.exists_isLongRootSp2_of_isHyperbolicPlane h2 hP
+  obtain ⟨i', hi', hm'⟩ := SymplecticPairs.exists_isLongRootSp2_of_isHyperbolicPlane h2 hP'
   have h2' : r ^ 2 = 1 := by simpa [pow_two] using hr.2.1
   have e : r = i := hi.eq_of_orderOf_eq_two h2 hr.1 (orderOf_eq_prime h2' hr.2.2)
   have e' : r = i' := hi'.eq_of_orderOf_eq_two h2 hr'.1 (orderOf_eq_prime h2' hr.2.2)

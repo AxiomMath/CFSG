@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer2.L4TI
 public import CFSG.GH74.Uniqueness.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,24 +13,6 @@ namespace CFSG.GH74.GLS.C3.Layer2.L4
 open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.Uniqueness
 
 variable {C : Type} [Group C]
-
-omit [Group C] in
-theorem mem_zpowers_iff_of_mul_self {C : Type} [Group C] {v a : C} (hv : v * v = 1) :
-    a ∈ zpowers v ↔ a = 1 ∨ a = v := by
-  constructor
-  · intro ha
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 ha
-    have h2 : v ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hv
-    have hk : k = 2 * (k / 2) + k % 2 := (Int.mul_ediv_add_emod k 2).symm
-    have hv1 : v ^ k = v ^ (k % 2) := by
-      conv_lhs => rw [hk]
-      rw [zpow_add, zpow_mul, h2, one_zpow, one_mul]
-    rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-    · left; rw [hv1, h0, zpow_zero]
-    · right; rw [hv1, h1, zpow_one]
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact mem_zpowers _
 
 variable {v : C} {Zs : Set C} {S E : Subgroup C} {x : C}
 
@@ -41,7 +26,7 @@ theorem zpowers_le_S (h : TIData v Zs S E x) : zpowers v ≤ S := zpowers_le.2 (
 
 theorem zpowers_normal (h : TIData v Zs S E x) : (zpowers v).Normal := by
   refine ⟨fun a ha g => ?_⟩
-  rcases (mem_zpowers_iff_of_mul_self h.v_sq).1 ha with rfl | rfl
+  rcases (mem_zpowers_sq h.v_sq).1 ha with rfl | rfl
   · simp
   · rw [h.conj_v g]; exact mem_zpowers _
 
@@ -64,7 +49,7 @@ theorem mem_Zt_iff (h : TIData v Zs S E x) (z : C) :
   · rintro ⟨z', hz', hzz⟩
     have hzz' : (QuotientGroup.mk z' : C ⧸ zpowers v) = QuotientGroup.mk z := hzz
     rw [QuotientGroup.eq] at hzz'
-    rcases (mem_zpowers_iff_of_mul_self h.v_sq).1 hzz' with h1 | h1
+    rcases (mem_zpowers_sq h.v_sq).1 hzz' with h1 | h1
     · have : z = z' := by
         have := mul_eq_one_iff_eq_inv.1 h1
         simpa using this.symm
@@ -85,51 +70,6 @@ theorem mem_Mt_iff (h : TIData v Zs S E x) (z : C) :
     exact (normalizer (E : Set C)).mul_mem hn (h.zpowers_le_normalizer hnz')
   · intro hz
     exact ⟨z, hz, rfl⟩
-
-theorem isPGroup_closure_pair {X : Type} [Group X] {a b : X} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) : IsPGroup 2 (Subgroup.closure ({a, b} : Set X)) := by
-  have hcomm : ∀ s ∈ ({a, b} : Set X), ∀ t ∈ ({a, b} : Set X), s * t = t * s := by
-    intro s hs t ht
-    rcases hs with rfl | hs <;> rcases ht with rfl | ht
-    · rfl
-    · rw [Set.mem_singleton_iff] at ht; rw [ht]; exact hab
-    · rw [Set.mem_singleton_iff] at hs; rw [hs]; exact hab.symm
-    · rw [Set.mem_singleton_iff] at hs ht; rw [hs, ht]
-  have hsq : ∀ s ∈ ({a, b} : Set X), s * s = 1 := by
-    intro s hs
-    rcases hs with rfl | hs
-    · exact ha
-    · rw [Set.mem_singleton_iff] at hs; rw [hs]; exact hb
-  have hsub : ({a, b} : Set X) ⊆ Subgroup.centralizer ({a, b} : Set X) := by
-    intro s hs
-    exact Subgroup.mem_centralizer_iff.2 fun t ht => hcomm t ht s hs
-  have hle : Subgroup.closure ({a, b} : Set X) ≤ Subgroup.centralizer ({a, b} : Set X) :=
-    (Subgroup.closure_le _).2 hsub
-  have hle' : Subgroup.closure ({a, b} : Set X) ≤
-      Subgroup.centralizer (Subgroup.closure ({a, b} : Set X) : Set X) := by
-    rw [Subgroup.centralizer_closure]
-    exact hle
-  have hcl : ∀ y ∈ Subgroup.closure ({a, b} : Set X), y * y = 1 := by
-    intro y hy
-    induction hy using Subgroup.closure_induction with
-    | mem y hy => exact hsq y hy
-    | one => simp
-    | mul y z hy' hz' hy hz =>
-      have hyz : z * y = y * z :=
-        Subgroup.mem_centralizer_iff.1 (hle' hy') z hz'
-      calc y * z * (y * z) = y * (z * y) * z := by group
-        _ = y * (y * z) * z := by rw [hyz]
-        _ = (y * y) * (z * z) := by group
-        _ = 1 := by rw [hy, hz, one_mul]
-    | inv y _ hy =>
-      calc y⁻¹ * y⁻¹ = (y * y)⁻¹ := by group
-        _ = 1 := by rw [hy, inv_one]
-  intro g
-  obtain ⟨g, hg⟩ := g
-  refine ⟨1, Subtype.ext ?_⟩
-  show g ^ (2 ^ 1) = 1
-  rw [pow_one, sq]
-  exact hcl g hg
 
 theorem mem_S_of_mk_mem_map (h : TIData v Zs S E x) {y : C}
     (hy : (QuotientGroup.mk y : C ⧸ zpowers v) ∈ S.map (QuotientGroup.mk' (zpowers v))) :
@@ -160,7 +100,7 @@ theorem isInvariantInvolutionSet_Zt (h : TIData v Zs S E x) :
     have hne : (QuotientGroup.mk' (zpowers v) z0) ≠ 1 := by
       intro h1
       rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-      rcases (mem_zpowers_iff_of_mul_self h.v_sq).1 h1 with h2 | h2
+      rcases (mem_zpowers_sq h.v_sq).1 h1 with h2 | h2
       · exact h.Z_ne z0 hz0 h2
       · exact h.v_nmem (h2 ▸ hz0)
     exact orderOf_eq_prime hsq hne
@@ -217,7 +157,7 @@ theorem isProductDisconnected_Zt [Finite C] (h : TIData v Zs S E x) (hne : norma
     have hb2 : (QuotientGroup.mk' (zpowers v) z') * (QuotientGroup.mk' (zpowers v) z') = 1 := by
       rw [← map_mul, h.Z_sq z' hz'Z, map_one]
     have hP := isPGroup_closure_pair ha2 hb2 hab
-    obtain ⟨k, -, hk⟩ := exists_mem_conj_le_of_isSylowOf (isSylowOf_map_S h) (le_top) hP
+    obtain ⟨k, -, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 (isSylowOf_map_S h) (le_top) hP
     obtain ⟨k0, rfl⟩ := QuotientGroup.mk_surjective k
     have hz1S : k0⁻¹ * z * k0 ∈ S := by
       apply mem_S_of_mk_mem_map h
@@ -260,7 +200,7 @@ theorem isProductDisconnected_Zt [Finite C] (h : TIData v Zs S E x) (hne : norma
         QuotientGroup.mk (z * z') * QuotientGroup.mk g0 := mem_centralizer_singleton_iff.1 hy
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq] at hcomm
     have hconjE : g0⁻¹ * (z * z') * g0 ∈ E := by
-      rcases (mem_zpowers_iff_of_mul_self h.v_sq).1 hcomm with h1 | h1
+      rcases (mem_zpowers_sq h.v_sq).1 hcomm with h1 | h1
       · have : g0⁻¹ * (z * z') * g0 = z * z' := by
           have h2 : (g0 * (z * z'))⁻¹ * ((z * z') * g0) = 1 := h1
           have h3 : (z * z') * g0 = g0 * (z * z') := (inv_mul_eq_one.1 h2).symm

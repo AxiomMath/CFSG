@@ -36,7 +36,7 @@ theorem sec5z_exists_sylow_ctx (h : Sec5Ctx G t L S z) {A : Subgroup G} (hA2 : I
   set K : Subgroup G := centralizer ({t} : Set G) ⊓ centralizer ({z} : Set G) with hK
   have hSK : S ≤ K := fun s hs =>
     ⟨h.sylow.1 hs, Subgroup.mem_centralizer_singleton_iff.mpr (h.central s hs)⟩
-  obtain ⟨S', hS', hAS'⟩ := exists_isSylow2Of_ge hA2 (le_inf hAt hAz)
+  obtain ⟨S', hS', hAS'⟩ := sec68_exists_sylow_ge hA2 (le_inf hAt hAz)
   have hSyl : IsSylow2Of S' (centralizer ({t} : Set G)) :=
     sec5z_isSylow2Of_trans h.sylow hSK inf_le_left hS'
   have hzK : z ∈ K := hSK h.mem_S

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Monster.B.TwoA.Fischer.CliqueKernelLocal
 public import CFSG.Monster.B.TwoA.Unitary.CliqueMain
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -26,28 +28,9 @@ theorem image_act_eq_of_forall {a : S} {C C' : Set V} (h : ∀ y, act a y ∈ C'
   ext v
   rw [mem_image_act_iff, ← h, act_act_inv]
 
-theorem natCard_subgroupOf {G : Type*} [Group G] (H K : Subgroup G) :
-    Nat.card (H.subgroupOf K) = Nat.card ↥(H ⊓ K) := by
-  rw [← Subgroup.inf_subgroupOf_right]
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
-
 theorem natCard_eq_ker_mul_range {G G' : Type*} [Group G] [Group G'] (f : G →* G') :
     Nat.card G = Nat.card f.ker * Nat.card f.range := by
   rw [← Subgroup.index_ker, Subgroup.card_mul_index]
-
-theorem natCard_comap_of_surjective {G G' : Type*} [Group G] [Group G'] [Finite G] {f : G →* G'}
-    (hf : Function.Surjective f) (K : Subgroup G') :
-    Nat.card (K.comap f) = Nat.card K * Nat.card f.ker := by
-  have : Finite G' := Finite.of_surjective f hf
-  have h1 := Subgroup.card_mul_index (K.comap f)
-  have h2 := Subgroup.card_mul_index K
-  have h3 := natCard_eq_ker_mul_range f
-  rw [Subgroup.index_comap_of_surjective K hf] at h1
-  rw [MonoidHom.range_eq_top.2 hf, Subgroup.card_top] at h3
-  have hi : K.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  refine Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hi) ?_
-  rw [h1, h3, ← h2]
-  ring
 
 theorem mem_neighborSet_of_isSliceMaxClique {C : Set V} (hC : IsSliceMaxClique lab Y C) {u : V}
     (hu : u ∈ C) : ∀ v ∈ C, v ≠ u → v ∈ (sliceGraph lab Y).neighborSet u :=
@@ -295,7 +278,7 @@ theorem natCard_ptStab_of_chart {C : Set V} (hC : IsSliceMaxClique lab Y C) {u :
     ext b
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_comap]
     exact L.mem_ptStab_iff hS hC hu hWe b
-  have h := natCard_comap_of_surjective L.surj (kerL W)
+  have h := FeitThompson.natCard_comap_of_surjective L.surj (kerL W)
   rw [← e, natCard_subgroupOf, inf_eq_left.2 hRu, hW.natCard_kerL,
     hS.natCard_ker_φ (hC.1.1 hu) L] at h
   rw [h]
@@ -310,7 +293,7 @@ theorem natCard_setStab_inf_of_chart {C : Set V} (hC : IsSliceMaxClique lab Y C)
     ext b
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_comap]
     exact L.mem_setStab_iff hS hC hu hWe b
-  have h := natCard_comap_of_surjective L.surj (stabL W)
+  have h := FeitThompson.natCard_comap_of_surjective L.surj (stabL W)
   rw [← e, natCard_subgroupOf, hS.natCard_ker_φ (hC.1.1 hu) L] at h
   have hk : (restrL W).ker = (kerL W).subgroupOf (stabL W) := by
     ext x

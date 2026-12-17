@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29NoF
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29SL2Cent
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29Pair
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -14,35 +16,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.ABGLocalTools CFSG.GH74.GLS.Stag
 open scoped commutatorElement
 
 section Algebra
-
-theorem exists_mul_of_mem_sup_of_commute_aux {Y : Type*} [Group Y] {A B : Subgroup Y}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : Y} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact ⟨y, hy, 1, B.one_mem, by simp⟩
-    · exact ⟨1, A.one_mem, y, hy, by simp⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-  | mul y₁ y₂ _ _ h₁ h₂ =>
-    obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := h₁
-    obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := h₂
-    refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-    have := h a₂ ha₂ b₁ hb₁
-    calc a₁ * b₁ * (a₂ * b₂) = a₁ * (b₁ * a₂) * b₂ := by group
-      _ = a₁ * (a₂ * b₁) * b₂ := by rw [← this]
-      _ = a₁ * a₂ * (b₁ * b₂) := by group
-  | inv y _ h₁ =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := h₁
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    have := h a⁻¹ (A.inv_mem ha) b hb
-    calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-      _ = a⁻¹ * b⁻¹ := by
-        have h2 : a⁻¹ * b = b * a⁻¹ := this
-        calc b⁻¹ * a⁻¹ = b⁻¹ * (a⁻¹ * b) * b⁻¹ := by group
-          _ = b⁻¹ * (b * a⁻¹) * b⁻¹ := by rw [h2]
-          _ = a⁻¹ * b⁻¹ := by group
 
 theorem mem_inf_of_central {H : Type*} [Group H] {A B : Subgroup H}
     (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hA : Nat.card ↥(center ↥A) = 2)
@@ -124,7 +97,7 @@ theorem centralizer_pair_le_inf (hp : PairShape z q₁ q₂ L₁ L₂) (c : Cent
     rw [hp.fitting] at this
     exact this hcL
   rw [← hsup] at hcLB
-  obtain ⟨l₁, hl₁, l₂, hl₂, hc⟩ := exists_mul_of_mem_sup_of_commute_aux hcomm hcLB
+  obtain ⟨l₁, hl₁, l₂, hl₂, hc⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hcLB
   have hl₁c : ∀ a ∈ L₁, l₁ * a = a * l₁ := by
     intro a ha
     have h1 := hc₁ a ha

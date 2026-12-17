@@ -93,10 +93,4 @@ theorem exists_component_of_normalQuotientFixed {X : Type*} [Group X] (N Z : Sub
   exact ⟨_, isComponent_map_subtype_of_normal hM₂, ⟨e₁.trans
     ((QuotientGroup.congr _ _ (e₂.trans e₃) (Subgroup.map_center_eq _)))⟩⟩
 
-theorem oddLieCentralQuotient_of_centerQuotient_equiv {p : ℕ} {L M : Type} [Group L] [Group M]
-    (e : L ⧸ center L ≃* M ⧸ center M) (h : OddLieCentralQuotient p M) :
-    OddLieCentralQuotient p L := by
-  obtain ⟨τ', n', f', hadm, hM⟩ := h
-  exact ⟨τ', n', f', hadm, LieType.CurtisTits.lieModel_of_mulEquiv e.symm hM⟩
-
 end CFSG.ComponentClassification.CatLeafProof

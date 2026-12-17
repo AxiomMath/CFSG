@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.I22_7Defs
 public import CFSG.HardMathSupport.Solomon.Coordinator.I24_7Glue
 public import CFSG.LocalAnalysis.GLTheoremB.PCompLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -43,27 +44,15 @@ theorem i227m_map_weakCoreIn_subtype {G : Type*} [Group G] [Finite G] {p : ℕ} 
     have h1 : x ∈ Subgroup.normalizer ((E.subgroupOf K : Subgroup ↥K) : Set ↥K) := by
       rw [hEsub]
       exact hx
-    rw [normalizer_subgroupOf_eq hEK] at h1
+    rw [normalizer_subgroupOf hEK] at h1
     exact h1
-
-theorem i227m_glaPLayer_map {G G' : Type*} [Group G] [Group G'] [Finite G] {p : ℕ} (hp : p.Prime)
-    (ψ : G →* G') {A : Subgroup G} (hker : Nat.Coprime p (Nat.card ↥(A ⊓ ψ.ker))) :
-    GLAPLayer p (A.map ψ) = (GLAPLayer p A).map ψ := by
-  refine le_antisymm ?_ ?_
-  · refine sSup_le fun K' hK' => ?_
-    obtain ⟨K, hK, rfl⟩ := exists_glaPComponent_map_eq hp ψ hker hK'
-    exact Subgroup.map_mono (le_sSup hK)
-  · rw [Subgroup.map_le_iff_le_comap]
-    refine sSup_le fun K hK => ?_
-    rw [← Subgroup.map_le_iff_le_comap]
-    exact le_sSup (glaPComponent_map hp ψ hker hK)
 
 theorem i227m_layer_top_of_subtype {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     {K : Subgroup G} (h : GLAPLayer p K = K) : GLAPLayer p (⊤ : Subgroup ↥K) = ⊤ := by
   have hker : Nat.Coprime p (Nat.card ↥((⊤ : Subgroup ↥K) ⊓ K.subtype.ker)) := by
     rw [K.ker_subtype, inf_bot_eq]
     simp
-  have h1 := i227m_glaPLayer_map hp K.subtype hker
+  have h1 := i145s_layer_map hp K.subtype hker
   rw [Subgroup.map_top, Subgroup.range_subtype, h] at h1
   have h2 : (GLAPLayer p (⊤ : Subgroup ↥K)).map K.subtype = (⊤ : Subgroup ↥K).map K.subtype := by
     rw [← h1, Subgroup.map_top, Subgroup.range_subtype]

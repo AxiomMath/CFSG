@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2E6ParamA
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphTwistedNorm
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUnitaryMain
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearUnitaryField_2
 
 public section
 
@@ -13,8 +16,7 @@ namespace CFSG.SeitzReduction.F4Pilot
 open Subgroup CFSG.EvenSmallLie CFSG.Blueprint CFSG.Blueprint.Chevalley
   CFSG.LieType.Chevalley CFSG.Assembly.LowTwoRank
 open Matrix
-open CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer
-  (fixedField_charP fixedField_finite)
+open CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer (fixedField_finite)
 open CFSG.LieType.Steinberg.TwistedE6 (fixedGroup)
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
@@ -143,7 +145,7 @@ theorem exists_twoSu6Cover {t : G} (hw : F4Work L K t 1) (e : L ≃* adjointGrou
     rcases hS with ⟨-, -, h⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
     · exact h
     all_goals exact absurd h0 (by norm_num)
-  have : CharP F 2 := charP_two_of_natCard_eq_two_pow (f := 2 * 1) (by
+  have : CharP F 2 := charTwo_of_natCard_eq_two_pow (f := 2 * 1) (by
     rw [hF, ← pow_mul, mul_comm])
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set M := StatedSU 6 (2 ^ 1) F
@@ -169,7 +171,7 @@ theorem exists_twoSu6Cover {t : G} (hw : F4Work L K t 1) (e : L ≃* adjointGrou
     have hg₀ : Φ₀ g = 1 := E.subtype_injective (by rw [map_one]; exact hg)
     have h1 := hΦ₀ g
     rw [hg₀, map_one, eq_comm, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    exact statedScalars_subgroupOf_le_center M h1
+    exact HardMathSupport.Solomon.Coordinator.VacAut.scalars_subgroupOf_le_center M h1
 
 theorem exists_twoGraphLift_of_oddClosed {t : G} (hw : F4Work L K t 1)
     (e : L ≃* adjointGroup .F4 K) {X₀ : Subgroup (adjointGroup .F4 K)}
@@ -208,7 +210,7 @@ theorem exists_twoGraphLift_of_oddClosed {t : G} (hw : F4Work L K t 1)
   set χ : M →* Kb := qh.comp Φ'
   have hχs : Function.Surjective χ := hqs.comp hΦ's
   have hχker : χ.ker ≤ center M := fun g hg =>
-    CFSG.ComponentClassification.OddSelector.mem_center_of_map_mem_center Φ' hΦ'ker (hqker hg)
+    mem_center_of_map_mem_center Φ' hΦ'ker (hqker hg)
   have hχβ : ∀ g, χ (β g) = τ (χ g) := by
     intro g
     have hy : t * ((Φ' g : E) : G) * t⁻¹ ∈ E := by
@@ -221,7 +223,7 @@ theorem exists_twoGraphLift_of_oddClosed {t : G} (hw : F4Work L K t 1)
   refine ⟨β, hβ, hββ, by rw [← centerQuotientAut_mul, hββ, centerQuotientAut_one],
     fun hin => hτo (mem_range_conj_of_centerQuotientAut χ hχs hχβ hin), ?_⟩
   obtain ⟨ε⟩ := nonempty_fixedSubgroup_centerQuotientAut_equiv χ hχs hχker hχβ
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv ε.symm hτfix
+  exact LieModel.of_mulEquiv ε.symm hτfix
 
 end Cover
 
@@ -247,10 +249,10 @@ theorem exists_twoTwParamX_normalized {t : G} {f : ℕ} (hw : F4Work L K t f) (h
   have hw1 : F4Work L K t 1 := hf1 ▸ hw
   obtain ⟨F, _, _, hF1, Φ₀, hE₀, hker₀⟩ := exists_twoSu6Cover hw1 e hXJ hcyc hX₀ hk
   have hF : Nat.card F = (2 ^ f) ^ 2 := by rw [hF1, hf1]
-  have : CharP F 2 := charP_two_of_natCard_eq_two_pow (f := 2 * 1) (by
+  have : CharP F 2 := charTwo_of_natCard_eq_two_pow (f := 2 * 1) (by
     rw [hF1, ← pow_mul, mul_comm])
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h : UnitaryFieldData 2 f F := unitaryFieldData_of_card (by omega) hF
+  have h : UnitaryFieldData 2 f F := LocalAnalysis.GLTheoremA.Y10F.unitaryFieldData_of_card (by omega) hF
   have eS : StatedSU 6 (2 ^ 1) F =
       gramSU h ((1 : GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F) := by
     have e1 : (2 : ℕ) ^ 1 = 2 ^ f := by rw [hf1]
@@ -307,7 +309,7 @@ theorem exists_twoTwParamX_normalized {t : G} {f : ℕ} (hw : F4Work L K t f) (h
   have hD : perfectCore (Φ₂.range ⊓ centralizer ({t} : Set G)) = neighbourLeviG e .X := by
     rw [hE₂, perfectCore_centralizerPerfectCore_inf_centralizer_nonsplit_F4 hw1 e hXJ hcyc hX₀']
     rfl
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have := fixedField_finite h
   obtain ⟨ε⟩ := graphTorus_nonempty_ringEquiv h.card_fixedField hw.card_eq
   obtain ⟨Φ', hr', hk', hc', hn'⟩ := exists_normalized_coverU h e ε Φ₂ hker₂ hc hD

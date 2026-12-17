@@ -6,33 +6,17 @@ public section
 
 namespace CFSG.Quasithin
 
-private theorem isPGroup_three_of_isElemAbelian {G : Type*} [Group G] {E : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian 3 E) : IsPGroup 3 E := by
-  have : IsElementaryAbelian 3 E :=
-    (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 E).2 hE
-  exact IsElementaryAbelian.isPGroup 3 E
-
 private theorem card_le_nine_of_not_dvd {G : Type*} [Group G] [Finite G]
     (hG : ¬ 3 ^ 3 ∣ Nat.card G) {E : Subgroup G} (hE : CFSG.Open.IsElemAbelian 3 E) :
     Nat.card E ≤ 3 ^ 2 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (isPGroup_three_of_isElemAbelian hE)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hE)
   have hdvd : 3 ^ k ∣ Nat.card G := hk ▸ Subgroup.card_subgroup_dvd_card E
   have hk2 : k ≤ 2 := by
     by_contra h3
     exact hG ((pow_dvd_pow 3 (by omega : 3 ≤ k)).trans hdvd)
   rw [hk]
   exact Nat.pow_le_pow_right (by norm_num) hk2
-
-private theorem not_isCyclic_of_isElemAbelian_card {G : Type*} [Group G] {E : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian 3 E) (hcard : Nat.card E = 3 ^ 2) : ¬ IsCyclic E := by
-  intro hcyc
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := E)
-  have h3 : g ^ 3 = 1 :=
-    Subtype.ext (by rw [SubgroupClass.coe_pow, OneMemClass.coe_one]; exact hE.2 _ g.2)
-  have hdvd := orderOf_dvd_of_pow_eq_one h3
-  rw [hg, hcard] at hdvd
-  exact absurd hdvd (by decide)
 
 private theorem exists_compl_of_isElemAbelian {G : Type*} [Group G] {E Z : Subgroup G}
     (hE : CFSG.Open.IsElemAbelian 3 E) (hZE : Z ≤ E) :
@@ -84,7 +68,7 @@ theorem pRank_three_hatA6 {X : Type} [Group X] [Finite X]
   ·
     refine CFSG.SectionRank.pRank_le (by norm_num) fun F _ hF => ?_
     by_contra hlt
-    have hF3 : IsPGroup 3 F := isPGroup_three_of_isElemAbelian hF
+    have hF3 : IsPGroup 3 F := HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hF
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hF3
     rw [hk] at hlt
     have hdvd : 3 ^ k ∣ 1080 := by
@@ -123,7 +107,7 @@ theorem pRank_three_hatA6 {X : Type} [Group X] [Finite X]
         _ = 3 * 3 ^ 2 := by rw [hZ, hEcard]
         _ = 3 ^ 3 := by norm_num
     have hRnc : ¬ IsCyclic (E.comap (QuotientGroup.mk' (Subgroup.center X))) := fun hcyc =>
-      not_isCyclic_of_isElemAbelian_card hE hEcard
+      AGLEmbedding.BlockCyc.not_isCyclic_of_isElemAbelian_sq hE hEcard
         (isCyclic_of_surjective ((QuotientGroup.mk' (Subgroup.center X)).subgroupComap E)
           (MonoidHom.subgroupComap_surjective _ _ (QuotientGroup.mk'_surjective _)))
     obtain ⟨A, hA, hAcard⟩ := exists_isElemAbelian_card_nine_of_not_isCyclic hRcard hRnc

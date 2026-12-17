@@ -149,7 +149,7 @@ private theorem excres_inner_not_typeL2_all {τ : Tag}
     rintro rfl
     exact hL3 (by simpa using CharP.cast_eq_zero L 3)
   have hσ' : ∀ c, σ c = c ^ (r ^ (e * s)) := fun c => by rw [hσ, hq', ← pow_mul]
-  obtain ⟨hfinK, hKcard⟩ := finite_card_fixSubfield (L := L) (r := r) (n := e * s)
+  obtain ⟨hfinK, hKcard⟩ := HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := r) (n := e * s)
     (Nat.mul_pos he hs0) σ hσ'
   have hsL : ∃ u : Lˣ, u ^ 2 ≠ 1 := by
     obtain ⟨c, hc⟩ := Infinite.exists_notMem_finset ({0, 1, -1} : Finset L)
@@ -255,7 +255,7 @@ private theorem excres_outer_not_typeL2_all {τ : Tag}
     obtain ⟨h2', hn⟩ := suN_rank_ncard hk'
     obtain ⟨ν, ψ, σ, κ, hν, hψ, hκ, hnorm, hΨ⟩ :=
       exists_frame_of_typeA_tag_T_of_prime g2LongA2Frame_proved S Nat.prime_three hL3 hTp i h2' hn
-    obtain ⟨π, hπ⟩ := ssexc_suN_perm S hT i hk' hν hψ hκ hnorm hΨ
+    obtain ⟨π, hπ⟩ := Up34Exc.two_suN_perm S hT i hk' hν hψ hκ hnorm hΨ
     obtain ⟨r, e, hr, hchar, he, hq'⟩ := exists_char_pow S
     obtain ⟨σQ, hσc, f, hf1, hfker, hf2⟩ :=
       ssexc_suN_exists_hom S hT i hν hψ hΨ π hπ hr hchar he hq'
@@ -336,7 +336,7 @@ theorem exc_three_components_false {τ : Tag} (hτ : τ = .F4 ∨ τ = .E6 ∨ �
     (hL₂ : IsTypeL2 q ↥J₂) (_hL₃ : IsTypeL2 q ↥J₃) : False := by
   classical
   have hτG2 : τ ≠ .G2 := by rcases hτ with rfl | rfl | rfl | rfl <;> decide
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three (by exact_mod_cast hL3)
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S Nat.prime_three (by exact_mod_cast hL3)
     (fun h => absurd h hτG2) hT ha3 h1
   have hcls : ∀ {J : Subgroup C}, IsComponentOf J (fixSubgroup β) → IsTypeL2 q ↥J →
       ∃ i : KernelComponent (rootCharHom a), J.map ι = rationalComponent S.ρ S.Γ (rootCharHom a) i ∧

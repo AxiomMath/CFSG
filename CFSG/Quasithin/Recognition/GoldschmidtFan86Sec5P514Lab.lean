@@ -95,20 +95,10 @@ theorem conj_smul_iff (k g : G) (u : V) : g • k • u = k • u ↔ (k⁻¹ * 
   · intro h
     rw [show g • k • u = k • (k⁻¹ * g * k) • u by simp [mul_smul], h]
 
-theorem mem_nbrStab_smul_iff (F : FanTree Γ G) (k : G) (u : V) (z : G) :
-    z ∈ nbrStab Γ G (k • u) ↔ k⁻¹ * z * k ∈ nbrStab Γ G u := by
-  constructor
-  · intro h
-    have := F.conj_mem_nbrStab_smul k⁻¹ h
-    rwa [inv_smul_smul, inv_inv] at this
-  · intro h
-    have := F.conj_mem_nbrStab_smul k h
-    simpa [mul_assoc] using this
-
 theorem mem_Gcirc_smul_iff (F : FanTree Γ G) (k : G) (u v : V) (g : G) :
     g ∈ Gcirc Γ G (k • u) (k • v) ↔ k⁻¹ * g * k ∈ Gcirc Γ G u v := by
   simp only [mem_Gcirc, Subgroup.mem_inf, MulAction.mem_stabilizer_iff]
-  rw [conj_smul_iff, conj_smul_iff, mem_nbrStab_smul_iff F]
+  rw [conj_smul_iff, conj_smul_iff, nbrStab_smul_iff F]
   have : k⁻¹ * (g * g) * k = (k⁻¹ * g * k) * (k⁻¹ * g * k) := by group
   rw [this]
 

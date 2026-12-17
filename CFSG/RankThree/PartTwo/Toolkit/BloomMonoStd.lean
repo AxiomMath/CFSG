@@ -10,6 +10,7 @@ public meta import CFSG.RankThree.PartTwo.Toolkit.Cocycle
 public meta import CFSG.RankThree.PartTwo.Toolkit.PermTab
 public import CFSG.RankThree.PartTwo.Toolkit.BloomMonoStdInputs
 public import Certificates.Certificate8172
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -28,7 +29,7 @@ noncomputable abbrev Lstd (i : Fin 3) : Submodule (ZMod 3) (Fin 3 → ZMod 3) :=
 theorem translate_span_singleton (g : GL33) (v : Fin 3 → ZMod 3) :
     translate g (Submodule.span (ZMod 3) {v}) =
       Submodule.span (ZMod 3) {(g : Matrix (Fin 3) (Fin 3) (ZMod 3)) *ᵥ v} := by
-  rw [SubgroupLists.translate, Submodule.map_span, Set.image_singleton, Matrix.toLin'_apply]
+  rw [SubgroupLists.translate, Submodule.map_span, Set.image_singleton, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 theorem single_ne_zero (j : Fin 3) : (Pi.single j 1 : Fin 3 → ZMod 3) ≠ 0 := by
   intro h
@@ -39,7 +40,7 @@ theorem gl_mulVec_ne_zero (g : GL33) {v : Fin 3 → ZMod 3} (hv : v ≠ 0) :
     (g : Matrix (Fin 3) (Fin 3) (ZMod 3)) *ᵥ v ≠ 0 := by
   intro h
   apply hv
-  rw [← gl_inv_mulVec_mulVec g v, h, Matrix.mulVec_zero]
+  rw [← inv_mulVec_mulVec g v, h, Matrix.mulVec_zero]
 
 theorem translate_Lstd_eq_iff (g : GL33) (i j : Fin 3) :
     translate g (Lstd i) = Lstd j ↔
@@ -82,13 +83,10 @@ theorem mem_Lstd_iff (u : Fin 3 → ZMod 3) (j : Fin 3) :
     u ∈ Lstd j ↔ inSpanR (ofVec u) (unitV j) = true := by
   rw [mem_span_iff_inSpanR, ofVec_single]
 
-theorem mono_check : monoCheck = true :=
-  Certificates.certificate8172
-
 theorem mc_ok :
     mc1 = true ∧ mc2 = true ∧ mc3 = true ∧ mc4 = true ∧ mc5 = true ∧ mc6 = true ∧
     mc7 = true := by
-  have h := mono_check
+  have h := Certificates.certificate8172
   simp only [monoCheck, Bool.and_eq_true] at h
   exact ⟨h.1.1.1.1.1.1, h.1.1.1.1.1.2, h.1.1.1.1.2, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
 
@@ -197,7 +195,7 @@ theorem mc7_gen {c h : R9} (hc : c ∈ c3Raw) (hh : h ∈ monRaw)
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hc
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hh
   have hat := hij i (h8 ▸ hi) j (h48 ▸ hj)
-  rw [mono7At, List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj, hmove,
+  simp only [mono7At, List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj, hmove,
     Bool.false_or, Bool.and_eq_true, List.all_eq_true] at hat
   refine ⟨_, _, _, _, hat.1, fun g hg => ?_⟩
   have hm := hat.2 g hg

@@ -1,7 +1,6 @@
 module
 
 public import CFSG.Certificates.Kernel.SporSch.RuEnumSound
-public import CFSG.Certificates.Kernel.BfsPinSound
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.BfsPinUnpack
 public import CFSG.Sporadic.Schreier.RuCheckChainsInputs
@@ -12,12 +11,6 @@ namespace CertificateChecks.KernelSporSch.Rows2
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.SporSch CFSG.KC.BfsPin
   CFSG.Sporadic.RuSchreier CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
-
-theorem unpack_inj {n w p q : Nat} (hp : canonK n w (mask w) (n * w) p = true)
-    (hq : canonK n w (mask w) (n * w) q = true) (h : unpack n w p = unpack n w q) : p = q := by
-  have e := canon_eqA hp hq
-  rw [h, eqK_sound (n := n) (w := w) (Nat.beq_refl q)] at e
-  exact Nat.eq_of_beq_eq_true e.symm
 
 theorem all2_mono {n : Nat} {L : Array Level} {p q : Array Nat → Bool}
     (h : all2 n L p = true) (hpq : ∀ g, p g = true → q g = true) : all2 n L q = true := by
@@ -45,7 +38,7 @@ theorem all2_of_rows_imp {n w kS nb BP : Nat} {PS PSI LR TR TRI : Nat → Nat}
   · cases e : pK G
     · refine (decide_eq_false ?_).symm
       rintro ⟨G', hc', hu, hk'⟩
-      rw [unpack_inj hc' hG hu, e] at hk'
+      rw [CFSG.KC.L34KSnd.unpack_inj' hc' hG hu, e] at hk'
       exact Bool.false_ne_true hk'
     · exact (decide_eq_true ⟨G, hG, rfl, e⟩).symm
 

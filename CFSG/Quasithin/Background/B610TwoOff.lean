@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.B610TwoW
 public import CFSG.Quasithin.Background.F918Z8Kw2
 public import CFSG.Quasithin.Background.HConj
 public import CFSG.Quasithin.Background.B610
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -87,7 +89,7 @@ theorem NatData.card_mul_card_le [Finite G] [Finite F]
   rw [MonoidHom.range_eq_top.mpr D.βsurj, Subgroup.card_top] at e2
   have hcomm : ∀ a ∈ W, ∀ b ∈ V ⊓ Subgroup.centralizer (X : Set G), a * b = b * a :=
     fun a ha b hb => hVc a (hWV ha) b hb.1
-  have e3 := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have e3 := card_sup_mul_card_inf_of_comm hcomm
   have hinf : W ⊓ (V ⊓ Subgroup.centralizer (X : Set G)) = C₁ := by
     rw [hC₁, ← inf_assoc, inf_eq_left.mpr hWV]
   rw [hinf] at e3
@@ -126,7 +128,7 @@ theorem NatData.card_mul_card_cent_le [Finite G]
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
   have hcomm : ∀ a ∈ W, ∀ b ∈ V ⊓ Subgroup.centralizer (L : Set G), a * b = b * a :=
     fun a ha b hb => hVc a (hWV ha) b hb.1
-  have e3 := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have e3 := card_sup_mul_card_inf_of_comm hcomm
   have hinf : W ⊓ (V ⊓ Subgroup.centralizer (L : Set G)) = C₀ := by
     rw [hC₀, ← inf_assoc, inf_eq_left.mpr hWV]
   rw [hinf] at e3
@@ -141,21 +143,6 @@ theorem NatData.card_mul_card_cent_le [Finite G]
     _ = Nat.card ↥(W ⊔ (V ⊓ Subgroup.centralizer (L : Set G))) * Nat.card C₀ := e3.symm
     _ ≤ Nat.card V * Nat.card C₀ := Nat.mul_le_mul_right _ hsup
     _ = Nat.card C₀ * Nat.card V := by ring
-
-omit [Group G] in
-theorem pow_mul_eq {G : Type} [Group G] {L : Subgroup G} {l t : G} (hl : l ∈ L)
-    (ht : t ∈ Subgroup.normalizer (L : Set G)) :
-    ∀ m : ℕ, ∃ l' ∈ L, (l * t) ^ m = l' * t ^ m := by
-  intro m
-  induction m with
-  | zero => exact ⟨1, L.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨l', hl', he⟩ := ih
-    have htm : t ^ m ∈ Subgroup.normalizer (L : Set G) := Subgroup.pow_mem _ ht m
-    have h1 : t ^ m * l * (t ^ m)⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp htm l).mp hl
-    refine ⟨l' * (t ^ m * l * (t ^ m)⁻¹), L.mul_mem hl' h1, ?_⟩
-    rw [pow_succ, he, pow_succ]
-    group
 
 theorem NatData.act_faithful [Finite G] {Hp T : Subgroup G} (hred : IsTwoReducedIn Hp V)
     (hT2 : IsPGroup 2 T) (hHLT : Hp = L ⊔ T) (hHN : Hp ≤ nLV L V)
@@ -178,7 +165,7 @@ theorem NatData.act_faithful [Finite G] {Hp T : Subgroup G} (hred : IsTwoReduced
       ⟨h, hHN hh⟩ * ⟨x, hxN⟩ * (⟨h, hHN hh⟩ : ↥(nLV L V))⁻¹, MonoidHom.mem_ker.mpr ?_, rfl⟩
     rw [map_mul, map_mul, hx1, mul_one, map_inv, mul_inv_cancel]
   have hHK : Hp ≤ Subgroup.normalizer (K : Set G) := fun h hh =>
-    B6.mem_normalizer_of_forall_mem (hconj h hh) fun x hx => by
+    r5e_mem_normalizer_of_conj (hconj h hh) fun x hx => by
       simpa using hconj h⁻¹ (Hp.inv_mem hh) x hx
   have hpow : ∀ x ∈ K, ∃ k : ℕ, x ^ (2 ^ k) ∈ Subgroup.centralizer (V : Set G) := by
     intro x hx
@@ -188,7 +175,7 @@ theorem NatData.act_faithful [Finite G] {Hp T : Subgroup G} (hred : IsTwoReduced
     obtain ⟨l, hl, t, ht, rfl⟩ := hxLT
     obtain ⟨a, ha⟩ := hT2 ⟨t, ht⟩
     have hta : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-    obtain ⟨l', hl', he⟩ := pow_mul_eq hl (hTN ht) (2 ^ a)
+    obtain ⟨l', hl', he⟩ := exists_pow_eq_mul hl (hTN ht) (2 ^ a)
     rw [hta, mul_one] at he
     refine ⟨a, ?_⟩
     rw [he]
@@ -321,7 +308,7 @@ theorem NatData.offender_core [Finite G] [Finite F] [CharP F 2] {n : ℕ} (hn : 
       refine ⟨D.α ⟨_, hyl⟩, ?_⟩
       rw [← D.act_of_mem hLV ⟨_, hyl⟩, ← D.act_of_mem hLV l, ← map_inv, ← map_mul, ← map_mul]
       congr 1
-    refine B6.mem_normalizer_of_forall_mem (fun e he => ?_) fun e he => ?_
+    refine r5e_mem_normalizer_of_conj (fun e he => ?_) fun e he => ?_
     · obtain ⟨γ, rfl⟩ := he
       obtain ⟨l, rfl⟩ := D.surj γ
       exact hnorm x l

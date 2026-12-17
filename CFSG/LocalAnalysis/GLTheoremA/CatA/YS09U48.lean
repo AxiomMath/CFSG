@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Bridges
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Lemma103
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIVU48Model
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -10,29 +12,15 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 TauCeti
 
-theorem lieIndex_isU4eight {S : Type} [Group S] (h : catalogIs S S9.isU4eight) :
-    ∃ (q : PrimePower) (hv : (LieTypeIndex.twistedA 3 q).Valid), q.card = 8 ∧
-      Nonempty (S ≃* ValidLieTypeIndex.Group ⟨.twistedA 3 q, hv⟩) := by
-  obtain ⟨d, hv, hP, ⟨e⟩⟩ := CatB.exists_lieIndex h
-  cases d with
-  | twistedA r q =>
-    rcases r with _ | _ | _ | _ | r
-    · exact hP.elim
-    · exact hP.elim
-    · exact hP.elim
-    · exact ⟨q, hv, hP, ⟨e⟩⟩
-    · exact hP.elim
-  | _ => exact hP.elim
-
 section Griess
 
 
 theorem multU48At_holds (G : Type) [Group G] [Finite G] : MultU48At G := by
   intro L hQ hcat
   obtain ⟨q, hv, hq8, ⟨e⟩⟩ := lieIndex_isU4eight hcat
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 3) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 3) (by norm_num)
     (hq8.trans (by norm_num))
-  have hm := lieModel_twistedA' 3 q hv e
+  have hm := lieModel_twistedA_pp 3 q hv e
   rw [h1, h2] at hm
   have hdvd := card_center_dvd_of_table
     CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement hQ hm
@@ -47,9 +35,9 @@ end Griess
 theorem bridge_u4eight {S : Type} [Group S] (h : catalogIs S S9.isU4eight) :
     Nonempty (S ≃* CFSG.PGLModel.projSU 4 2 3) := by
   obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_isU4eight h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 3) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 3) (by norm_num)
     (hq.trans (by norm_num))
-  have hm := lieModel_twistedA' 3 q hv e
+  have hm := lieModel_twistedA_pp 3 q hv e
   rw [h1, h2] at hm
   obtain ⟨-, K, _, _, hK, ⟨e'⟩⟩ := hm.statedClassicalModel (by decide)
   have : Fintype K := Fintype.ofFinite K
@@ -61,13 +49,6 @@ theorem bridge_u4eight {S : Type} [Group S] (h : catalogIs S S9.isU4eight) :
   exact ⟨e'.trans ((CFSG.Open.StatedSUFieldChange.statedProjSUEquiv
     (FiniteField.ringEquivOfCardEq hc) 4 (2 ^ 3)).trans
     (CFSG.RankThree.PartTwo.Sec4.projSUEquivStatedProj 4 2 3).symm)⟩
-
-private theorem subsingleton_quot_of_subsingleton_auts {Q : Type} [Group Q] [Subsingleton Q]
-    (N : Subgroup Q) : Subsingleton (Q ⧸ N) :=
-  ⟨fun a b => by
-    obtain ⟨u, rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨v, rfl⟩ := QuotientGroup.mk_surjective b
-    rw [Subsingleton.elim u v]⟩
 
 theorem glaPPrimeCore_eq_bot_of_isU4eight {G : Type} [Group G] [Finite G] {X L : Subgroup G}
     (hL : GLAPComponent 3 X L) (hcat : catalogIs ↥L S9.isU4eight) :
@@ -82,7 +63,7 @@ theorem glaPPrimeCore_eq_bot_of_isU4eight {G : Type} [Group G] [Finite G] {X L :
       unfold PQuot
       rw [htop]
       exact QuotientGroup.subsingleton_quotient_top
-    exact not_subsingleton (PSimple 3 L) (subsingleton_quot_of_subsingleton_auts _)
+    exact not_subsingleton (PSimple 3 L) (caseU_subsingleton_quot _)
   exact (IsSimpleGroup.eq_bot_or_eq_top_of_normal (GLAPPrimeCore 3 ↥L)).resolve_right hne_top
 
 section AutU48
@@ -102,7 +83,7 @@ theorem autU48_holds (G : Type) [Group G] [Finite G] : AutU48At G := by
   let τ : PQuot 3 L ≃* SU4 := (eQ.trans e₀).trans equivSU4
   let Φ := (fieldFactor4.comp (MulAut.congr τ).toMonoidHom).comp
     ((barAut 3 L).comp (Subgroup.inclusion hA))
-  have hPA : IsPGroup 3 ↥A := isPGroup_of_isElemAbelian hEl
+  have hPA : IsPGroup 3 ↥A := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEl
   have hcardR : Nat.card Φ.range ∣ 6 := by
     rw [← card_ringAut_K]
     exact Subgroup.card_subgroup_dvd_card Φ.range

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Monster.GMS.Facts.Interfaces
 public import CFSG.Monster.GMS.S341
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,11 +17,11 @@ variable {G : Type} [Group G] {a z₀ b₀ z u : G}
 
 theorem orderOf_eq_two_of_isConj_a (h : TwoClasses a z₀ b₀ z u) {y : G} (hy : IsConj a y) :
     orderOf y = 2 :=
-  (orderOf_eq_of_isConj hy).symm.trans h.orderOf_a
+  (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hy).symm.trans h.orderOf_a
 
 theorem mul_self_eq_one_of_isConj_a (h : TwoClasses a z₀ b₀ z u) {y : G} (hy : IsConj a y) :
     y * y = 1 :=
-  mul_self_eq_one_of_orderOf (orderOf_eq_two_of_isConj_a h hy)
+  mul_self_of_orderOf_eq_two (orderOf_eq_two_of_isConj_a h hy)
 
 theorem comm_of_mem_twoANbr (h : TwoClasses a z₀ b₀ z u) {y e : G} (hy : IsConj a y)
     (he : e ∈ twoANbr a y) : y * e = e * y :=
@@ -218,7 +220,7 @@ theorem commute_mem_twoANbr
     rw [Subgroup.mem_centralizer_singleton_iff]
     show (f * d) * d = d * (f * d)
     rw [hdw, mul_assoc, hdd, mul_one]
-  rcases h.isConj_or_isConj_of_mem_centralizer hd.1.1 hwC (orderOf_eq_two_of_mul_self hww hw1) with
+  rcases h.isConj_or_isConj_of_mem_centralizer hd.1.1 hwC (orderOf_eq_two' hww hw1) with
     hA | hB
   · exact hA
   exfalso

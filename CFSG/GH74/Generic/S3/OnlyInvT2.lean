@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.Generic.S3.OnlyInvT1
 public import CFSG.Dihedral.Glauberman.DicksonMaxUp
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.UnitaryKernelsRootCenter
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -43,19 +47,19 @@ theorem false_of_cover_in_psl2 (hF : Nat.card F = r ^ φ) (hr2 : r ≠ 2)
   ·
     have : NeZero z := ⟨by omega⟩
     have : Group.IsSolvable (DihedralGroup z) :=
-      CFSG.ProperTwoGeneratedCore.UnitaryKernels.isSolvable_dihedralGroup z
+      isSolvable_dihedralGroup z
     exact hsolvH (Group.isSolvable_of_surjective (f := ed.symm.toMonoidHom) ed.symm.surjective)
   ·
     have := Nat.card_congr eA4.toEquiv
-    rw [card_alternatingFour'] at this
+    rw [card_alternatingGroup_four] at this
     omega
   ·
     have := Nat.card_congr eS4.toEquiv
-    rw [card_permFour] at this
+    rw [card_perm_four] at this
     omega
   ·
     have := Nat.card_congr eA5.toEquiv
-    rw [card_alternatingFive'] at this
+    rw [card_alternatingGroup_fin_five] at this
     omega
   ·
     have hEn : E.Normal := hE
@@ -115,7 +119,7 @@ theorem false_of_cover_in_psl2 (hF : Nat.card F = r ^ φ) (hr2 : r ≠ 2)
         Nat.card_congr (Equiv.ofBijective π ⟨hπinj, hπ⟩)
       have hq' : Odd (r ^ m) := (hr1.odd_of_ne_two hr2).pow
       have hord : CFSG.Open.ordA 1 (r ^ m) = Nat.card K₀ := by
-        have h2 := L3Ord.two_mul_ordA_one hq'
+        have h2 := ComponentClassification.CatFactsL4U4.two_mul_ordA_one hq'
         rw [← hcard, hcardH, hsq]
         omega
       exact L3Ord.ordA_one_ne hc.prime hc.ne_two hc.big hKle (by omega) hKdvd hq' hord
@@ -165,7 +169,7 @@ theorem false_of_cover_hom_psl2 (hF : Nat.card F = r ^ φ)
   have hle : ρ.rangeRestrict.ker ≤ π.ker := by
     rw [MonoidHom.ker_rangeRestrict]
     exact hker.trans (hc.center_le_ker π hπ)
-  obtain ⟨π', hπ'⟩ := exists_factor_of_ker_le ρ.rangeRestrict ρ.rangeRestrict_surjective π hle
+  obtain ⟨π', hπ'⟩ := exists_factor ρ.rangeRestrict ρ.rangeRestrict_surjective π hle
   have hperf : Group.IsPerfect ↥ρ.range := by
     have := hc.perfect
     exact Group.IsPerfect.range ρ

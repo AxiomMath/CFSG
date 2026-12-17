@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Alt
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.Tables112Spor
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -230,7 +233,7 @@ theorem T29Setup.isCyclic_pCore_of_center_cyclic (h : T29Setup X L x)
     (fun a ha b hb => hcomm a (hU₁L ha) b (hU₂O hb)) hinf
   have hVP : U₁ ⊔ U₂ ≤ P := sup_le hU₁P hU₂P
   have hxV : x ∈ normalizer ((U₁ ⊔ U₂ : Subgroup X) : Set X) :=
-    normalizer_sup_of_le hU₁n hU₂n hxP
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hU₁n hU₂n hxP
   have hzV : ∀ v ∈ U₁ ⊔ U₂, z * v = v * z := fun v hv => hz.central v (hVP hv)
   have hK : U₁ ⊔ U₂ ≤ commutatorSubgroupLocal hz.central x := by
     refine sup_le (fun u hu => ?_) (fun u hu => ?_)
@@ -254,7 +257,7 @@ theorem T29Setup.mem_of_triple_cover (h : T29Setup X L x) (hO : IsCyclic ↥(CFS
     rw [hZc, Subgroup.card_map_of_injective L.subtype_injective]
     exact hcard3
   have hZcpg : IsPGroup 3 Zc := IsPGroup.of_card (n := 1) (by rw [hZcard, pow_one])
-  have hZcn : Zc.Normal := normal_map_center_subtype L
+  have hZcn : Zc.Normal := map_center_normal L
   have hZO : Zc ≤ CFSG.pCore 3 X := normal_pGroup_le_pCore 3 Zc hZcn hZcpg
   have hZL : Zc ≤ L := Subgroup.map_subtype_le _
   have hZcube : ∀ z ∈ Zc, z ^ 3 = 1 := by

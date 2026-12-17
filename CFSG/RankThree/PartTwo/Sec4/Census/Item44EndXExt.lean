@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44EndX
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44EndSix
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44EndModels
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -78,9 +79,6 @@ theorem exists_minus_vectors : ∀ k : Fin 6, ∃ e f g h : Fin 4 → ZMod 2,
   · exact ⟨![0, 0, 1, 0], ![0, 1, 0, 1], ![0, 0, 0, 1], ![1, 0, 1, 0], by decide +kernel⟩
   · exact ⟨![0, 0, 0, 1], ![1, 0, 0, 1], ![0, 0, 1, 0], ![0, 1, 0, 0], by decide +kernel⟩
 
-theorem pow_four_eq_mul {M : Type*} [Monoid M] (x : M) : x ^ 4 = (x * x) * (x * x) := by
-  rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, sq]
-
 theorem conj_eq_inv_of {P : Type*} [Group P] {z x y : P} (hz : z ∈ center P) (hzz : z * z = 1)
     (hxx : x * x = z) (hyx : y * x = z * (x * y)) : y * x * y⁻¹ = x⁻¹ := by
   have hxinv : z * x = x⁻¹ := eq_inv_of_mul_eq_one_left (by rw [mul_assoc, hxx, hzz])
@@ -115,7 +113,7 @@ theorem center_cases {P : Type*} [Group P] (hcyc : IsCyclic (center P)) {z : P}
       rw [hZ, hn]
   · right
     refine ⟨g, hic, ?_, hZ⟩
-    have hi4 : ((g : P) * g) * ((g : P) * g) = 1 := by rw [← pow_four_eq_mul, h4 _ hic]
+    have hi4 : ((g : P) * g) * ((g : P) * g) = 1 := by rw [← kl_pow_four, h4 _ hic]
     rcases hinv _ (mul_mem hic hic) hi4 with h | h
     · exact absurd h hii
     · exact h
@@ -273,7 +271,7 @@ theorem extOf_q8D8 {z₀ : X} (hz₀ : z₀ ∈ center X)
     rw [hZ, zpowers_le, ← hxx]
     exact mul_mem (subset_closure (by simp)) (subset_closure (by simp))
   exact nonempty_mulEquiv_q8D8 hS32 huu hvv (by rw [sq, sq, huv, hxx])
-    (by rw [pow_four_eq_mul, hxx, h.sq_eq_one]) (by rw [sq, hxx]; exact h.ne_one)
+    (by rw [kl_pow_four, hxx, h.sq_eq_one]) (by rw [sq, hxx]; exact h.ne_one)
     (by rw [sq, sq, hyy, hxx]) (conj_eq_inv_of h.mem_center h.sq_eq_one hxx hyx)
     (hcomm0 _ _ (by rw [hu, hx, hBeg])) (hcomm0 _ _ (by rw [hu, hy, hBeh]))
     (hcomm0 _ _ (by rw [hv, hx, hBfg])) (hcomm0 _ _ (by rw [hv, hy, hBfh])) hgen
@@ -332,7 +330,7 @@ theorem extOf_z4Q8Q8 {z₀ : X} (hz₀ : z₀ ∈ center X)
   have hord : orderOf i = 4 := by
     have h1 : ¬ i ^ 2 ^ 1 = 1 := by rw [pow_one, sq, hii]; exact h.ne_one
     have h2 : i ^ 2 ^ (1 + 1) = 1 := by
-      rw [show 2 ^ (1 + 1) = 4 from rfl, pow_four_eq_mul, hii, h.sq_eq_one]
+      rw [show 2 ^ (1 + 1) = 4 from rfl, kl_pow_four, hii, h.sq_eq_one]
     exact orderOf_eq_prime_pow h1 h2
   have hS64 : Nat.card (pCore 2 X) = 64 := by
     rw [hcardS, hcard16, hZi, Nat.card_zpowers, hord]
@@ -348,7 +346,7 @@ theorem extOf_z4Q8Q8 {z₀ : X} (hz₀ : z₀ ∈ center X)
       fin_cases j <;> simp
   obtain ⟨eS⟩ := nonempty_mulEquiv_z4Q8Q8 hS64
     (fun t => (mem_center_iff.mp hic t).symm) (by rw [sq, sq, hii, hx₁])
-    (by rw [pow_four_eq_mul, hx₁, h.sq_eq_one]) (by rw [sq, hx₁]; exact h.ne_one)
+    (by rw [kl_pow_four, hx₁, h.sq_eq_one]) (by rw [sq, hx₁]; exact h.ne_one)
     (by rw [sq, sq, hy₁, hx₁]) (conj_eq_inv_of h.mem_center h.sq_eq_one hx₁ hyx₁)
     (by rw [sq, sq, hx₂, hx₁]) (by rw [sq, sq, hy₂, hx₁])
     (conj_eq_inv_of h.mem_center h.sq_eq_one hx₂ hyx₂) h11 h12 h21 h22 hgen

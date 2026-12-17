@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 import CFSG.LocalAnalysis.AGLEmbedding.GapROneBSAux
 import CFSG.LocalAnalysis.AGLEmbeddingD2.AltFiveRankTools
 import CFSG.LocalAnalysis.AGLEmbeddingD2.AltFiveFaithful
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -14,34 +16,6 @@ open CFSG.Open CFSG.AGLEmbedding
 section Cores
 
 variable {Y : Type*} [Group Y]
-
-theorem map_pCore_le_pCore_of_normal {p : ℕ} (C : Subgroup Y) [C.Normal] :
-    (CFSG.pCore p ↥C).map C.subtype ≤ CFSG.pCore p Y := by
-  have hn : ((CFSG.pCore p ↥C).map C.subtype).Normal := ⟨fun n hn g => by
-    obtain ⟨x, hx, rfl⟩ := hn
-    refine ⟨MulAut.conjNormal g x, ?_, ?_⟩
-    · have := CFSG.pCore_map_iso p (MulAut.conjNormal g : ↥C ≃* ↥C)
-      rw [← this]
-      exact ⟨x, hx, rfl⟩
-    · rfl⟩
-  exact le_sSup ⟨hn, IsPGroup.map CFSG.pCore_isPGroup C.subtype⟩
-
-theorem map_pPrimeCore_two_le_of_normal [Finite Y] (C : Subgroup Y) [C.Normal] :
-    (CFSG.pPrimeCore 2 ↥C).map C.subtype ≤ CFSG.pPrimeCore 2 Y := by
-  have hK : ((CFSG.pPrimeCore 2 ↥C).map C.subtype).Normal := by
-    refine ⟨fun x hx g => ?_⟩
-    obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hx
-    have hc := (CFSG.pPrimeCore_characteristic (p := 2) (G := ↥C)).fixed
-      (MulAut.conjNormal g)
-    have : ((MulAut.conjNormal g) y : ↥C) ∈ CFSG.pPrimeCore 2 ↥C := by
-      have h2 : y ∈ (CFSG.pPrimeCore 2 ↥C).comap (MulAut.conjNormal g).toMonoidHom := by
-        rw [hc]
-        exact hy
-      exact h2
-    exact ⟨_, this, by simp [MulAut.conjNormal_apply]⟩
-  refine le_sSup ⟨hK, ?_⟩
-  rw [Subgroup.card_map_of_injective C.subtype_injective]
-  exact CFSG.pPrimeCore_coprime_card
 
 end Cores
 
@@ -177,7 +151,7 @@ theorem exists_isElemAbelian_three_of_centerQuotient {V : Type*} [Group V] [Fini
   have hS₀nc : ¬ IsCyclic S₀ := fun h => hSnc (by
     have e := (Subgroup.equivMapOfInjective (S : Subgroup ↥Lb) Lb.subtype Lb.subtype_injective)
     exact isCyclic_of_surjective e.symm.toMonoidHom e.symm.surjective)
-  have h2 := two_le_pRank_of_isPGroup_not_isCyclic Nat.prime_three (by decide)
+  have h2 := LocalAnalysis.RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic Nat.prime_three (by decide)
     (S.isPGroup.map Lb.subtype) hS₀nc
   obtain ⟨E₀, hE₀S, hE₀, hE₀c⟩ := exists_isElemAbelian_card_sq_of_two_le_pRank Nat.prime_three h2
   exact ⟨E₀, hE₀S.trans (Subgroup.map_subtype_le _), hE₀, hE₀c⟩
@@ -366,7 +340,7 @@ theorem centralizer_layer_le_centralizer (hO2 : CFSG.pCore 2 Y = ⊥) {S : Subgr
   obtain ⟨k, hk⟩ := hS ⟨s, hs⟩
   have hsk : s ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
   refine mem_centralizer_of_pow_two_of_pPrimeCore hCO2 hCE hsk fun x hx => ?_
-  have hxS := hSO (map_pPrimeCore_two_le_of_normal C hx)
+  have hxS := hSO (GH74.GLS.C3.Layer2.pPrimeCore_map_le_of_normal C hx)
   have hsx := Subgroup.mem_centralizer_iff.mp hxS s hs
   calc s * x * s⁻¹ = x * s * s⁻¹ := by rw [hsx]
     _ = x := by group
@@ -477,7 +451,7 @@ theorem card_le_of_two_components {X : Type*} [Group X] [Finite X] {L₀ L₁ : 
   obtain ⟨hle, hE₁₁⟩ := card_le_mul_of_two_components hL₀ hL₁ h01 hall hC hout φ hX hE
   set E₁ := E ⊓ Subgroup.centralizer (L₀ : Set Y) with hE₁
   have hidx₁ := h₁ E₁ (inf_le_left.trans hN₁)
-    (CFSG.AGLEmbeddingD2.isElemAbelian_of_le hE inf_le_left)
+    (LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hE inf_le_left)
   have hcardE₁ : Nat.card E₁ ≤ 5 := by
     have h1 := Subgroup.card_mul_index
       ((E₁ ⊓ Subgroup.centralizer (L₁ : Set Y)).subgroupOf E₁)

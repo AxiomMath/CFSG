@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3Sp4Ke
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3B57N
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3BDefs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3LSL
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -29,7 +31,7 @@ theorem oddAutInner_of_card_outer_dvd {X : Type} [Group X] (hX : Group.IsPerfect
   have hΦconj : ∀ x : X, Φ (MulAut.conj x) = MulAut.conj (QuotientGroup.mk' (center X) x) :=
     fun x => by
       change PerfectAutomorphisms.onCenterQuotient (MulAut.conj x) = _
-      exact onCenterQuotient_conj x
+      exact GMS78.onCenterQuotient_conj x
   have hΦ : Function.Injective Φ := PerfectAutomorphisms.centerQuotientHom_injective X
   have hI : (inner (X ⧸ center X)).comap Φ = (MulAut.conj : X →* MulAut X).range := by
     ext β
@@ -89,7 +91,7 @@ theorem exists_blockTwo_mul_of_pow_three [Finite F] (hF : Nat.card F = 3) {σ : 
     (hy : slConjugation 4 F (signGL F σ) y = y) (hy3 : y ^ 3 = 1) :
     ∃ A B : SL(2, F),
       y = blockTwo (coordSet σ true) hJ₁ A * blockTwo (coordSet σ false) hJ₂ B := by
-  have h2 : (2 : F) ≠ 0 := Foote5.OddLieCore.two_ne_zero_of_card hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_three hF
   obtain ⟨p, hpdef⟩ : ∃ p : Fin 2 → Fin 4, p = blockPt (coordSet σ true) hJ₁ := ⟨_, rfl⟩
   have hp : p 0 ≠ p 1 := fun h => absurd (blockPt_injective _ hJ₁
     (show blockPt (coordSet σ true) hJ₁ 0 = blockPt (coordSet σ true) hJ₁ 1 by
@@ -133,7 +135,7 @@ theorem exists_blockTwo_mul_of_pow_three [Finite F] (hF : Nat.card F = 3) {σ : 
   have hdet : (Burgoyne.Proj.pairBlock (p 0) (p 1) (y : Matrix (Fin 4) (Fin 4) F)).det = 1 := by
     have h3 := congrArg Matrix.det hA3
     rw [det_mul, det_mul, det_one] at h3
-    rcases Foote5.OddLieCore.eq_zero_or_one_or_neg_one hF
+    rcases eq_zero_or_one_or_neg_one hF
       (Burgoyne.Proj.pairBlock (p 0) (p 1) (y : Matrix (Fin 4) (Fin 4) F)).det with h | h | h
     · rw [h] at h3
       simp at h3
@@ -188,7 +190,7 @@ theorem false_of_sl4 [Finite F] (hF : Nat.card F = 3) {X : Type} [Group X] [Fini
     (hJ₁ : (coordSet σ true).card = 2) (hJ₂ : (coordSet σ false).card = 2) {c : X}
     (hc : ∀ y, Ψ y = c → (y : Matrix (Fin 4) (Fin 4) F) = -1) {Q : Subgroup X}
     (hQ : IsSolvableTwoComponentIn Q (centralizer {t})) (hcQ : c ∈ Q) : False := by
-  have h2 : (2 : F) ≠ 0 := Foote5.OddLieCore.two_ne_zero_of_card hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_three hF
   have hmemC : ∀ y, Ψ y ∈ centralizer ({t} : Set X) ↔
       slConjugation 4 F (signGL F σ) y = y := by
     intro y
@@ -317,7 +319,7 @@ theorem harris82Lemma58bThreeRowAt_PSL_four : Harris82Lemma58bThreeRowAt .PSL 4 
   obtain ⟨hX, hO, hmX, -⟩ := setting_facts hz₁ hz₂ hz₁L hKc hO₁ hz₂K hz₂Z hm
   obtain ⟨F, _, _, Ψ, hF, hΨi, hΨs, hΨc⟩ := P58b3L.exists_sl_iso hX hO (by norm_num) hmX
     (P58b3L.mk_ne_one hz₁ hz₁K) (P58b3L.mk_mem_center hKc.1 hz₁K)
-  have h2 : (2 : F) ≠ 0 := Foote5.OddLieCore.two_ne_zero_of_card hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_three hF
   obtain ⟨P, σ, hf⟩ := P58b3L.exists_sign_chart h2 (by norm_num) Ψ hΨi hΨs
     (P58b3L.mk_mul_self hz₂ hz₂K)
   have hΨ'i : Function.Injective (Ψ.comp (MulAut.conj P).toMonoidHom) :=

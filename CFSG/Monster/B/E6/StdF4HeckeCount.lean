@@ -115,11 +115,6 @@ theorem chamberRoot_ptChamber
   rw [ptChamber, dite_eq_left hz, chamberRoot_mk]
   exact ((mem_rootClass_iff z).1 hz).choose_spec
 
-theorem chamberRoot_mem_rootClass
-    (c : stdChamber) : chamberRoot c ∈ rootClass := by
-  induction c using QuotientGroup.induction_on with
-  | H g => exact (mem_rootClass_iff _).2 ⟨g, rfl⟩
-
 theorem mem_residue_of_chamberRoot_eq
     {c d : stdChamber} (h : chamberRoot c = chamberRoot d) :
     c ∈ residue ncs stdDistance firstJ d := by
@@ -157,9 +152,6 @@ theorem rhoPt_eq_23_iff
     have e : chamberRoot (ptChamber z) = chamberRoot x := (chamberRoot_ptChamber hz).trans h
     rw [(chamberRoot_eq_iff _ _).1 e.symm]
     exact self_mem_residue _ _
-
-theorem plen_eq_zero_iff : ∀ β < 24, plen β = 0 → β = 23 :=
-  Certificates.certificate16029
 
 theorem gidx_ne_of_plen {k : Fin 4} {β : ℕ} (h : plen (E6Folded.gidx k β) + 1 = plen β) :
     E6Folded.gidx k β ≠ β := fun e => by rw [e] at h; omega
@@ -246,7 +238,7 @@ theorem ncard_rhoPt_relPt
   induction n with
   | zero =>
     intro β hβ hn a
-    obtain rfl := plen_eq_zero_iff β hβ hn
+    obtain rfl := Certificates.certificate16029 β hβ hn
     rw [hVec_23, hInit_getD j (rhoPt a S).2]
     have hrel : relPt (chamberRoot a) S = lidx (rhoPt a S) := by
       rw [relPt_eq (chamberRoot_mem_rootClass a) hS rfl (chamberRoot_ptChamber hS)]

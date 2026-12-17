@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSporKOrd7TwistedE6
 public import CFSG.LocalAnalysis.StandardType.GGSporKOrd7Suzuki
 public import CFSG.LocalAnalysis.StandardType.GGSporKOrd7Tits
 public import CFSG.LieType.ChevTwo.OppositeFixedExcTri
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 

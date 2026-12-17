@@ -1,8 +1,9 @@
 module
 
 public import CFSG.GH74.Tits83.DesignC.Relations
-public import TauCeti.GroupTheory.Commutator
+public import TauCeti.GroupTheory.Commutator.Basic
 public import CFSG.LieType.Steinberg.Collection
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -324,7 +325,7 @@ theorem Delta_le_normalizer_DeltaWin {i j : ℤ}
       ⁅Delta c c' θ i, Delta c c' θ k⁆ ≤ DeltaWin c c' θ i j) :
     Delta c c' θ i ≤
       Subgroup.normalizer (DeltaWin c c' θ i j : Set (G × G')) := by
-  refine CFSG.LieType.Steinberg.le_normalizer_of_map_conj_le fun a ha => ?_
+  refine le_normalizer_of_forall_map_conj_le fun a ha => ?_
   rw [DeltaWin, Subgroup.map_iSup]
   refine iSup_le fun k => ?_
   rw [Subgroup.map_iSup]
@@ -347,7 +348,7 @@ theorem Delta_le_normalizer_DeltaWin_right {i j : ℤ}
       ⁅Delta c c' θ k, Delta c c' θ j⁆ ≤ DeltaWin c c' θ i j) :
     Delta c c' θ j ≤
       Subgroup.normalizer (DeltaWin c c' θ i j : Set (G × G')) := by
-  refine CFSG.LieType.Steinberg.le_normalizer_of_map_conj_le fun a ha => ?_
+  refine le_normalizer_of_forall_map_conj_le fun a ha => ?_
   rw [DeltaWin, Subgroup.map_iSup]
   refine iSup_le fun k => ?_
   rw [Subgroup.map_iSup]

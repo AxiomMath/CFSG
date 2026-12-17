@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2AltInv
 public import CFSG.GH74.GLS.C3.Layer1.Th2L84Syl
 public import CFSG.GH74.GLS.C3.Layer1.BkL114SE
 public import CFSG.GH74.GLS.C3.Layer1.BkSEAbs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,21 +31,6 @@ section SE
 
 variable {G : Type} [Group G]
 
-theorem mem_of_conj_conj' {N : Subgroup G} {y : G} (hy : centralizer ({y} : Set G) ≤ N) {t : G}
-    {c d g : G} (hcN : c ∈ N) (hdN : d ∈ N) (hc : c * y * c⁻¹ = t)
-    (hd : d * y * d⁻¹ = g⁻¹ * t * g) : g ∈ N := by
-  have hm : d⁻¹ * g⁻¹ * c ∈ centralizer ({y} : Set G) := by
-    rw [mem_centralizer_singleton_iff]
-    calc d⁻¹ * g⁻¹ * c * y = (d⁻¹ * g⁻¹ * c * y * c⁻¹ * g * d) * (d⁻¹ * g⁻¹ * c) := by group
-      _ = (d⁻¹ * (g⁻¹ * (c * y * c⁻¹) * g) * d) * (d⁻¹ * g⁻¹ * c) := by group
-      _ = (d⁻¹ * (g⁻¹ * t * g) * d) * (d⁻¹ * g⁻¹ * c) := by rw [hc]
-      _ = (d⁻¹ * (d * y * d⁻¹) * d) * (d⁻¹ * g⁻¹ * c) := by rw [hd]
-      _ = y * (d⁻¹ * g⁻¹ * c) := by group
-  have h2 := hy hm
-  have : g = c * (d⁻¹ * g⁻¹ * c)⁻¹ * d⁻¹ := by group
-  rw [this]
-  exact N.mul_mem (N.mul_mem hcN (N.inv_mem h2)) (N.inv_mem hdN)
-
 variable [Finite G]
 
 theorem isStronglyEmbedded_of_cent {M : Subgroup G} (hM : M ≠ ⊤) {x v : G} (hxM : x ∈ M)
@@ -59,7 +45,7 @@ theorem isStronglyEmbedded_of_cent {M : Subgroup G} (hM : M ≠ ⊤) {x v : G} (
     simpa [MulAut.conj_apply] using this.trans ht2
   rcases hfus t htM ht2 with ⟨c, hcM, hc⟩ | ⟨c, hcM, hc⟩
   · rcases hfus _ hg ht2' with ⟨d, hdM, hd⟩ | ⟨d, hdM, hd⟩
-    · exact mem_of_conj_conj' hCx hcM hdM hc hd
+    · exact mem_of_conj_conj hCx hcM hdM hc hd
     · exfalso
       refine hnc (isConj_iff.2 ⟨d⁻¹ * g⁻¹ * c, ?_⟩)
       calc d⁻¹ * g⁻¹ * c * x * (d⁻¹ * g⁻¹ * c)⁻¹ = d⁻¹ * (g⁻¹ * (c * x * c⁻¹) * g) * d := by
@@ -75,7 +61,7 @@ theorem isStronglyEmbedded_of_cent {M : Subgroup G} (hM : M ≠ ⊤) {x v : G} (
         _ = d⁻¹ * (g⁻¹ * t * g) * d := by rw [hc]
         _ = d⁻¹ * (d * x * d⁻¹) * d := by rw [hd]
         _ = x := by group
-    · exact mem_of_conj_conj' hCv hcM hdM hc hd
+    · exact mem_of_conj_conj hCv hcM hdM hc hd
 
 end SE
 
@@ -101,7 +87,7 @@ theorem exists_conj_of_barMk_conj {s u : ↥M} (hs : orderOf s = 2) (hu : orderO
     rw [map_mul, map_inv, this, inv_mul_cancel]
   obtain ⟨g, hg⟩ := C3.Layer1.Bk.exists_conj_of_coset (C := ⊤) (W := pPrimeCore 2 ↥M)
     (B₁ := zpowers u) (B₂ := zpowers (c * s * c⁻¹))
-    (fun c' _ w hw => (inferInstance : (pPrimeCore 2 ↥M).Normal).conj_mem w hw c') (odd_card_pPrimeCore ↥M)
+    (fun c' _ w hw => (inferInstance : (pPrimeCore 2 ↥M).Normal).conj_mem w hw c') (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥M)
     (s := u) (u := c * s * c⁻¹) (Subgroup.mem_top u) (mem_zpowers u) (hP hu)
     (mem_zpowers _) (hP hs'2) hmem
   refine ⟨(g * c)⁻¹, ?_⟩
@@ -146,7 +132,7 @@ theorem not_isConj_of_two_adic {x v : G} (hxM : x ∈ M) (hvM : v ∈ M) (hx2 : 
   intro hconj
   obtain ⟨g, hg⟩ := isConj_iff.1 hconj
   have hcard : Nat.card ↥(centralizer ({v} : Set G)) = Nat.card ↥(centralizer ({x} : Set G)) := by
-    have h := Stage1.Thm2.Recip.map_centralizer_singleton_conj x g
+    have h := map_centralizer_singleton_conj x g
     rw [hg] at h
     rw [← h, Subgroup.card_map_of_injective (MulAut.conj g).injective]
   rw [card_centralizer_of_le hvM hCv, card_centralizer_of_le hxM hCx] at hcard

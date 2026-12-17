@@ -47,15 +47,6 @@ theorem trace_blk_two (g h : Matrix (Fin 2) (Fin 2) F) :
 theorem conjField_apply_proj (A : gsp 2 F) (σ : F ≃+* F) (x : StatedSp 2 F) :
     (conjAut 2 F A * fieldAut 2 F σ) (proj 2 F x) = proj 2 F (conjSp 2 F A (fieldSp 2 F σ x)) := rfl
 
-theorem coe_conjSp_fieldSp (A : gsp 2 F) (σ : F ≃+* F) (x : StatedSp 2 F) :
-    (((conjSp 2 F A (fieldSp 2 F σ x) : StatedSp 2 F) : GL (Fin 2 ⊕ Fin 2) F) :
-        Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) =
-      ((A : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) *
-        ((x : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F).map σ *
-        (((A : GL (Fin 2 ⊕ Fin 2) F)⁻¹ : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) := by
-  rw [coe_conjSp, Units.val_mul, Units.val_mul]
-  rfl
-
 
 theorem ringEquiv_eq_one_of_trace (σ : F ≃+* F) (h2 : (2 : F) ≠ 0)
     (h : ∀ τ : F, σ τ = τ ∨ σ τ = -τ - 4) : σ = 1 := by
@@ -307,7 +298,7 @@ theorem conjAut_sq_eq_one (A : gsp 2 F) {a₁ a₂ : F}
 
 theorem odd_aut_fix_trivial [Finite F] (hodd : Odd (Nat.card F)) {β : MulAut (StatedProj (StatedSp 2 F))}
     (hβ : Odd (orderOf β)) (hfix1 : ∀ x ∈ E1 F, β x = x) (hfix2 : ∀ x ∈ E2 F, β x = x) : β = 1 := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨A, σ, hβeq⟩ := exists_conj_field_of_odd hβ
   have hσ : σ = 1 := by
     refine fieldAut_eq_one_of_fix h2 A σ fun g => ?_

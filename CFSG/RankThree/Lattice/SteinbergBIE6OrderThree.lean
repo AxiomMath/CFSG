@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Lattice.SteinbergBIE6OrderThreeTools
 public import CFSG.RankThree.Lattice.SteinbergBIPoly
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -104,9 +105,6 @@ theorem e6T3_parabolic_card (S : Finset (Fin Tag.E6.rank)) :
   ncard_parabolicRoots_eq (P := fun i => i ∈ S) (fun _ => Finset.mem_coe) rfl
 
 instance fact_prime_seven : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-
-instance instFintypeWeylGroupE6SteinbergBIE6OrderThree : Fintype (WeylGroup Tag.E6) :=
-  Fintype.ofFinite _
 
 theorem E6_order_three_Weyl_lattice_and_seven_root_kernels :
     Nat.card (WeylGroup Tag.E6) = 51840 ∧

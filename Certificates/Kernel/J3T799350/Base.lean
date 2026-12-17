@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.J3T799350.Glue
 public import CFSG.Certificates.Kernel.Spor.RawOrbOutAgree
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 @[expose] public section
 
@@ -12,11 +14,6 @@ namespace CertificateChecks.KernelJ3T799350
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.MulH CertificateChecks.KernelSporSch
   CertificateChecks.KernelSpor CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier
   CFSG.Sporadic.SmallOddCore CFSG.Monster.B.Co2 CFSG.RankThree.PartTwo.Sec8.Hering611.J3T
-
-theorem gen_eq : Orb.Gen 6156 j3StrongArrs 2 = j3P := by
-  unfold Orb.Gen j3P
-  rw [PJ3Check.range_two (fun j => permOfArr 6156 j3StrongArrs[j]!)]
-  rfl
 
 
 theorem prep_RT {r : Nat} (hr : r < 19) : Orb.PRep 6156 13 (RT r) (initG r) := by
@@ -59,9 +56,6 @@ theorem not_out {q : Gp} (hq : q ∈ Orb.Gen 6156 j3StrongArrs 2)
   Orb.not_agree_of_outK J3KT.hd PJ3Check.binds PJ3Check.perm PJ3.ho (by norm_num)
     PJ3Check.card_le (l := 1) (by norm_num) prep_u uOut hq hag
 
-theorem inv_self_of_sq {G : Type*} [Group G] {x : G} (h : x ^ 2 = 1) : x⁻¹ = x := by
-  rw [inv_eq_iff_mul_eq_one, ← sq, h]
-
 theorem base_one_of {P R : Subgroup Gp} {u : Gp} {B : Nat → Prop}
     (hRmem : ∀ x, x ∈ R ↔ x ∈ P ∨ x * u ∈ P) (hu : u⁻¹ = u)
     (hP1 : ∀ g ∈ P, (∀ t, B t → ∀ hb : PairJ3.baseArr[t]! < 6156,
@@ -81,7 +75,7 @@ theorem base_one {g : Gp} (hg : g ∈ j3R) (h0 : g 0 = 0) (h1 : g 1 = 1) (h3 : g
     (h2 : g 2 = 2) : g = 1 := by
   obtain ⟨hU2, -, -, -, -, hRmem, -⟩ := ctuc_j3_normalizing_involution_permutation_model
   have hf := fixb h0 h1 h3 h2
-  refine base_one_of (B := fun t => t < 4) hRmem (inv_self_of_sq hU2) (fun g' hg' hf' => ?_)
+  refine base_one_of (B := fun t => t < 4) hRmem (CFSG.inv_self_of_sq hU2) (fun g' hg' hf' => ?_)
     (fun q hq hag => ?_) hg hf
   · rw [← gen_eq] at hg'
     exact base_P hg' hf'

@@ -75,28 +75,6 @@ theorem fix_center_of_pow_three {Q : Type*} [Group Q] [Finite Q] (hZ3 : Nat.card
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem exists_invariant_sylowOf' [Finite G] {p : ℕ} [Fact p.Prime] {J E : Subgroup G}
-    (hEN : E ≤ Subgroup.normalizer (J : Set G)) (hEp : IsPGroup p E) :
-    ∃ P : Subgroup G, CFSG.ABGLocalTools.IsSylowOf p P J ∧
-      E ≤ Subgroup.normalizer (P : Set G) := by
-  classical
-  set W : Subgroup G := J ⊔ E with hW
-  have hJW : J ≤ W := le_sup_left
-  have hEW : E ≤ W := le_sup_right
-  have hWN : W ≤ Subgroup.normalizer (J : Set G) := sup_le Subgroup.le_normalizer hEN
-  have hE' : IsPGroup p (E.subgroupOf W) := hEp.comap_subtype
-  obtain ⟨Q, hQ⟩ := hE'.exists_le_sylow
-  set S : Subgroup G := (Q : Subgroup W).map W.subtype with hS
-  have hSW : CFSG.ABGLocalTools.IsSylowOf p S W := ⟨Q, rfl⟩
-  have hES : E ≤ S := by
-    intro e he
-    exact ⟨⟨e, hEW he⟩, hQ (Subgroup.mem_subgroupOf.mpr he), rfl⟩
-  refine ⟨S ⊓ J, hSW.inf_of_le_normalizer hJW hWN, ?_⟩
-  intro e he
-  have h1 : e ∈ Subgroup.normalizer (S : Set G) := Subgroup.le_normalizer (hES he)
-  exact Subgroup.inf_normalizer_le_normalizer_inf ⟨h1, hEN he⟩
-
-omit [Finite G] in
 @[expose] noncomputable def conjQuot (Y : Subgroup G) (a : Subgroup.normalizer (Y : Set G)) :
     MulAut (↥Y ⧸ CFSG.pCore 2 ↥Y) :=
   mulAutQuotientHom (CFSG.pCore 2 ↥Y) (Y.normalizerMonoidHom a)
@@ -117,8 +95,8 @@ theorem mem_pCoreOf_iff_mk_eq_one {Y : Subgroup G} (y : ↥Y) :
     exact ⟨y, hu, rfl⟩
 
 theorem factorization_two_pow_mul_27 (m : ℕ) : (2 ^ m * 27).factorization 3 = 3 := by
-  rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply,
+  rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) (by norm_num), add_apply,
+    Nat.factorization_pow, smul_apply,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2), smul_zero, zero_add,
     show (27 : ℕ) = 3 ^ 3 by norm_num, Nat.Prime.factorization_pow Nat.prime_three,
     Finsupp.single_eq_same]
@@ -198,7 +176,7 @@ theorem le_of_isTripleCover_on
     rw [Nat.card_zpowers, pow_one]
     exact orderOf_eq_prime ha3 ha1)
   obtain ⟨F₀, hF₀, hF₀N⟩ :=
-    exists_invariant_sylowOf' (zpowers_le.mpr haN) hap
+    Sec21.Item2110Res3Proof.exists_invariant_sylowOf (zpowers_le.mpr haN) hap
   have hF₀E : F₀ ≤ E := hF₀.le
   have hEcard : Nat.card E = Nat.card P * 27 := by
     rw [hE, Subgroup.card_map_of_injective Y.subtype_injective]

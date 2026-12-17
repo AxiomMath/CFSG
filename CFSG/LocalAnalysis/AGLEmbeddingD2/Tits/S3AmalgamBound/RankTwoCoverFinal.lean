@@ -10,6 +10,10 @@ public import CFSG.Adapters.TauCetiExceptional.EvenBridgeG2
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
 public import CFSG.Sporadic.Schreier.Co1WeightChar
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -28,7 +32,7 @@ theorem CoverCtx.false_of_model_psl (ctx : CoverCtx L S₀ A₁ A₂) {n f : ℕ
   have : CharP F 2 :=
     charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card]; exact hcard)
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  exact ctx.false_of_psl (m := m) (by omega) (four_le_card_of_card_eq_two_pow hcard hf)
+  exact ctx.false_of_psl (m := m) (by omega) (four_le_of_card hcard hf)
     ((projectiveSpecialLinearGroupEquivStatedProj (m + 1) F).trans e.symm)
 
 theorem CoverCtx.false_of_model_psl_two (ctx : CoverCtx L S₀ A₁ A₂) {n : ℕ}
@@ -56,7 +60,7 @@ theorem CoverCtx.false_of_index (ctx : CoverCtx L S₀ A₁ A₂) (d : TauCeti.V
   cases d with
   | A r q =>
     change q.p = 2 at hd
-    have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
     rw [hd] at h
     by_cases hf : 2 ≤ q.exponent
     · exact ctx.false_of_model_psl h hf
@@ -121,7 +125,7 @@ theorem CoverCtx.false_of_index (ctx : CoverCtx L S₀ A₁ A₂) (d : TauCeti.V
       have h1 : 2 ^ q.exponent ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)
       omega
     exact ctx.false_of_g2 (e.trans b.symm)
-      (by rw [hK, hcard]; exact four_le_two_pow_of_le hm)
+      (by rw [hK, hcard]; exact four_le_two_pow hm)
   | _ => exact hd.elim
 
 theorem kFactParabolicCoverRankTwo : CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.KFactParabolicCoverRankTwo := by
@@ -167,13 +171,13 @@ theorem kFactParabolicCoverRankTwo : CFSG.AGLEmbeddingD2.Tits.MsideParabolicEsca
     rcases hd with ⟨q, hq, hdq⟩ | ⟨q, hq, hdq⟩
     · simp only at hdq
       subst hdq
-      obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_seven hq
-      have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_seven hq
+      have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       rw [hp, hf] at h
       exact Or.inr (Or.inl (CFSG.RankThree.PartTwo.Sec3.statedClassicalModel_psl_three_two_of_seven h (by norm_num)))
     · simp only at hdq
       subst hdq
-      obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_three hq
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_three hq
       have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
       rw [hp, hf] at h
       exact Or.inr (Or.inr h)

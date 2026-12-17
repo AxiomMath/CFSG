@@ -5,6 +5,7 @@ import CFSG.GroupTheory.InvariantSubgroup
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotNonsplitSL2
 import CFSG.RankThree.GF2n.Tim81.Sec6.S65
 public import CFSG.RankThree.GF2n.Tim81.Sec6.Basic
+import CFSG.Shared.CGT.Timmesfeld75.Defs
 
 public section
 
@@ -39,7 +40,7 @@ theorem exists_l2Datum {A B : Subgroup G} (hA : A ∈ sigmaSet M V) (hB : B ∈ 
     (hAB : IsL2Gen A B) : ∃ h : G, L2Datum M V A B h := by
   obtain ⟨g, rfl, hH⟩ := hA
   obtain ⟨x, hx, hord⟩ := hAB.exists_orderOf_eq_card_add_one
-  exact ⟨x, ⟨g, rfl, hH⟩, hB, hAB, hx, by rw [hord, card_conjSubgroup]⟩
+  exact ⟨x, ⟨g, rfl, hH⟩, hB, hAB, hx, by rw [hord, Stroth80.natCard_conjSubgroup]⟩
 
 omit [Finite G] in
 theorem imgQ_conjSubgroup (y : ↥M) (D : Subgroup G) :
@@ -49,7 +50,7 @@ theorem imgQ_conjSubgroup (y : ↥M) (D : Subgroup G) :
     ext m
     rw [Subgroup.mem_subgroupOf, mem_conjSubgroup, mem_conjSubgroup, Subgroup.mem_subgroupOf]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-  rw [imgQ, hsub, ← CFSG.GroupTheory.map_conjSubgroup (QuotientGroup.mk' (pCore 2 ↥M))
+  rw [imgQ, hsub, ← LocalAnalysis.WeakClosure81.TimTI.timti_map_conj75 (QuotientGroup.mk' (pCore 2 ↥M))
     (D.subgroupOf M) y, imgQ]
 
 theorem Sec6Hyp.imgQ_sup_Pc (hS : Sec6Hyp M V) {Y : Subgroup G} (hY : Y ≤ M) :
@@ -101,7 +102,7 @@ private theorem card_fiber_imgQ (hS : Sec6Hyp M V) {U₀ : Subgroup G} (hU₀ : 
   have hne : ∀ {U : Subgroup G}, U ∈ sigmaSet M V → U ≠ ⊥ := by
     intro U hU hbot
     obtain ⟨g, rfl, -⟩ := hU
-    have hcard : Nat.card (conjSubgroup g V) = Nat.card V := card_conjSubgroup g V
+    have hcard : Nat.card (conjSubgroup g V) = Nat.card V := Stroth80.natCard_conjSubgroup g V
     rw [hbot, Subgroup.card_bot] at hcard
     have h4 := hS.sec5.toRootHyp.four_le_card
     omega

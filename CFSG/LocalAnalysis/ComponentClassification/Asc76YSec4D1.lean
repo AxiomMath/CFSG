@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4Quot
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
 
 public section
 
@@ -24,18 +25,6 @@ theorem le_normalizer_of_odd (hΩ : Assumption41 Ω) {K Y : Subgroup G} (hK : K 
 theorem oddCoreIn_le_normalizer_of_le (hΩ : Assumption41 Ω) {K X : Subgroup G} (hK : K ∈ Ω)
     (hKX : K ≤ X) : oddCoreIn X ≤ normalizer (K : Set G) :=
   le_normalizer_of_odd hΩ hK (odd_card_oddCoreIn X) (hKX.trans (le_normalizer_oddCoreIn X))
-
-omit [Finite G] in
-theorem exists_mul_pow_eq {K : Subgroup G} {o : G} (ho : o ∈ normalizer (K : Set G)) {k : G}
-    (hk : k ∈ K) (m : ℕ) : ∃ k' ∈ K, (k * o) ^ m = k' * o ^ m := by
-  induction m with
-  | zero => exact ⟨1, K.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨k', hk', h⟩ := ih
-    refine ⟨k' * (o ^ m * k * (o ^ m)⁻¹), K.mul_mem hk' ?_, ?_⟩
-    · exact (mem_normalizer_iff.mp (pow_mem ho m) k).mp hk
-    · rw [pow_succ, h]
-      group
 
 theorem sec4W_mul_comm (hΩ : Assumption41 Ω) {S : Subgroup G} (hS : IsSylowOf 2 S ⊤) {a b : G}
     (ha : a ∈ sec4W Ω S) (hb : b ∈ sec4W Ω S) : a * b = b * a :=
@@ -62,6 +51,6 @@ theorem conj_mem_sup_of_mem_normalizer_imgOf {X K : Subgroup G} (hKX : K ≤ X) 
     simp only [coe_mul, coe_inv]
     group
   rw [hdecomp]
-  exact mul_mem (mem_sup_left hk'K) (mem_sup_right ⟨_, heq, rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_left hk'K) (Subgroup.mem_sup_right ⟨_, heq, rfl⟩)
 
 end CFSG.ComponentClassification.Asc76.Sec4

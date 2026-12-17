@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1OddCoresBalance
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -170,7 +171,7 @@ theorem involutionOddCore_inf_le_of_mem_e1WBar
   have hWY : W ≤ Subgroup.normalizer ((involutionOddCore a ⊓
       Subgroup.centralizer {caseC3Word (Subgroup.center J) u m y x vb} :
         Subgroup (J ⧸ Subgroup.center J)) : Set (J ⧸ Subgroup.center J)) := fun s hs =>
-    mem_normalizer_of_forall_conj_mem fun c hc' => ⟨conj_mem_involutionOddCore (hWa hs) hc'.1,
+    mem_normalizer_of_forall_conj_mem fun c hc' => ⟨GH74.GLS.Prop27.conj_mem_involutionOddCore' (hWa hs) hc'.1,
       Subgroup.mul_mem _ (Subgroup.mul_mem _ (hWb hs) hc'.2) (Subgroup.inv_mem _ (hWb hs))⟩
   have hgen' : ∀ {t : Fin 64}, c3GenW (c3Mul vb t) →
       CaseC3.Genuine (Subgroup.center J) (caseC3Word (Subgroup.center J) u m y x vb *

@@ -53,7 +53,7 @@ theorem basisGL_mem {Hf : V →ₛₗ[h.bar] V →ₗ[E] E} (e : Basis (Fin m) E
     exact (mem_gramSU_iff_isometry.mp hM).1 _ _
   · change LinearMap.det (e.equivFun.symm.toLinearMap ∘ₗ
       (M : Matrix (Fin m) (Fin m) E).mulVecLin ∘ₗ e.equivFun.symm.symm.toLinearMap) = 1
-    rw [LinearMap.det_conj, ← Matrix.toLin'_apply', LinearMap.det_toLin']
+    rw [LinearMap.det_conj, Matrix.det_mulVecLin]
     exact (mem_gramSU_iff_isometry.mp hM).2
 
 theorem exists_norm_one_not_fixed (hp : p ≠ 2) : ∃ c : E, h.bar c * c = 1 ∧ c ∉ h.fixedField := by

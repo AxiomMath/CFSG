@@ -21,10 +21,10 @@ theorem t158g_inn_of_omega {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Pri
   have hx2X : x₂ ∈ (⊤ : Subgroup G) := hBX hx2B
   have hN1 : x₁ ∈ Subgroup.normalizer (K : Set G) :=
     CFSG.LocalAnalysis.GLTheoremA.K156.normalizer_of_normalizes_component hp hK hx1X
-      (inf_le_left.trans hK.1) inf_le_left hL2 (t158g_normalizer_of_fgOn hF12)
+      (inf_le_left.trans hK.1) inf_le_left hL2 (T158.t158m_fgOn_normalizer hF12)
   have hN2 : x₂ ∈ Subgroup.normalizer (K : Set G) :=
     CFSG.LocalAnalysis.GLTheoremA.K156.normalizer_of_normalizes_component hp hK hx2X
-      (inf_le_left.trans hK.1) inf_le_left hL1 (t158g_normalizer_of_fgOn hF21)
+      (inf_le_left.trans hK.1) inf_le_left hL1 (T158.t158m_fgOn_normalizer hF21)
   set H : Subgroup G := K ⊔ Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂ with hHdef
   have hK1 : K ≤ K ⊔ Subgroup.zpowers x₁ := le_sup_left
   have hZ1 : Subgroup.zpowers x₁ ≤ K ⊔ Subgroup.zpowers x₁ := le_sup_right
@@ -85,8 +85,8 @@ theorem t158g_inn_of_omega {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Pri
   have hL2Ω := glaPComponent_forth hp hKH hx2H hN2 (hBel.2 x₂ hx2B) hN hL2
   have hC1Ω := chev_forth hp hL1H hN hC1
   have hC2Ω := chev_forth hp hL2H hN hC2
-  have hF12Ω := fgOn_forth hp hL2H hN hx1H (t158g_normalizer_of_fgOn hF12) hF12
-  have hF21Ω := fgOn_forth hp hL1H hN hx2H (t158g_normalizer_of_fgOn hF21) hF21
+  have hF12Ω := fgOn_forth hp hL2H hN hx1H (T158.t158m_fgOn_normalizer hF12) hF12
+  have hF21Ω := fgOn_forth hp hL1H hN hx2H (T158.t158m_fgOn_normalizer hF21) hF21
   have o1 := hΩ (↥H ⧸ N0) S (π x1H) (π x2H) ((L₁.subgroupOf H).map π) ((L₂.subgroupOf H).map π) hSn hqS hSp
     hQS hy1p hy2p hcommY hL1Ω hC1Ω hL2Ω hC2Ω hF12Ω hF21Ω
   have o2 := hΩ (↥H ⧸ N0) S (π x2H) (π x1H) ((L₂.subgroupOf H).map π) ((L₁.subgroupOf H).map π) hSn hqS hSp

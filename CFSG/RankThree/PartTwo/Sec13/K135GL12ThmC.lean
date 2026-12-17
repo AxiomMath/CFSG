@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec13.K135GL12Out
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.OddSporadicHolds
 public import CFSG.RankThree.PartOne.SLB4A.ClassA
 public import CFSG.RankThree.PartOne.SLB4A.ExcOddHcomb
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -588,37 +590,12 @@ theorem surv13_suzuki : ¬ 13 ^ 3 ∣ orderSuzuki (2 ^ (2 * 1 + 1)) := by decide
 
 theorem surv13_tits : ¬ 13 ^ 3 ∣ orderTits := by decide +kernel
 
-theorem gl12_conj_injective {S : Type} [Group S] (hS : IsSimpleGroup S)
-    (hnab : ∃ a b : S, a * b ≠ b * a) : Function.Injective (MulAut.conj : S →* MulAut S) := by
-  have hcen : Subgroup.center S = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      apply hab
-      have ha : a ∈ Subgroup.center S := by rw [h]; trivial
-      exact ((Subgroup.mem_center_iff.mp ha) b).symm
-  intro a b hab
-  have h1 : ∀ x : S, a * x * a⁻¹ = b * x * b⁻¹ := fun x => by
-    have := congrArg (fun f : MulAut S => f x) hab
-    simpa [MulAut.conj_apply] using this
-  have hmem : b⁻¹ * a ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have h2 : (b⁻¹ * a) * x * (b⁻¹ * a)⁻¹ = x := by
-      calc (b⁻¹ * a) * x * (b⁻¹ * a)⁻¹ = b⁻¹ * (a * x * a⁻¹) * b := by group
-        _ = b⁻¹ * (b * x * b⁻¹) * b := by rw [h1 x]
-        _ = x := by group
-    exact (mul_inv_eq_iff_eq_mul.mp h2).symm
-  rw [hcen, Subgroup.mem_bot] at hmem
-  exact (inv_mul_eq_one.mp hmem).symm
-
 
 theorem gl12_exists_P0 {S : Type} [Group S] (hS : IsSimpleGroup S)
     (hnab : ∃ a b : S, a * b ≠ b * a) {p : ℕ} (P : Subgroup (MulAut S))
     (hPinn : ∀ x ∈ P, x ∈ (MulAut.conj : S →* MulAut S).range) (hexp : ∀ x ∈ P, x ^ p = 1) :
     ∃ P0 : Subgroup S, (∀ x ∈ P0, x ^ p = 1) ∧ Nat.card P0 = Nat.card P := by
-  have hinj := gl12_conj_injective hS hnab
+  have hinj := conj_injective_of_isSimpleGroup hS hnab
   refine ⟨P.comap (MulAut.conj : S →* MulAut S), ?_, ?_⟩
   · intro x hx
     have hx' : (MulAut.conj : S →* MulAut S) x ∈ P := hx
@@ -826,7 +803,7 @@ theorem gl12_card_sporadic
     (s : SporadicName) {T : Type} [Group T]
     (e : T ≃* (CFSGIndex.sporadic s).Group) :
     Nat.card T = CFSG.ComponentClassification.GSThmB.QPUSpor.sporOrder s := by
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s
+  obtain ⟨b⟩ := PartOne.TCB.nonempty_carrier_mulEquiv_group s
   rw [Nat.card_congr e.toEquiv, ← Nat.card_congr b.toEquiv,
     CFSG.ComponentClassification.CatFC.card_carrier_eq_sporOrder_all s]
 

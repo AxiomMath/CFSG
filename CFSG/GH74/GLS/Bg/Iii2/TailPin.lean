@@ -13,22 +13,13 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Assembly.LowTwoRank CFSG.GH74.GL
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem exists_isSylowOf_ge {A C : Subgroup G} (hA : IsPGroup 2 A) (hAC : A ≤ C) :
-    ∃ T' : Subgroup G, IsSylowOf 2 T' C ∧ A ≤ T' := by
-  have hA' : IsPGroup 2 (A.subgroupOf C) := hA.comap_subtype
-  obtain ⟨Q, hQ⟩ := hA'.exists_le_sylow
-  refine ⟨(Q : Subgroup C).map C.subtype, ⟨Q, rfl⟩, ?_⟩
-  intro a ha
-  exact ⟨⟨a, hAC ha⟩, hQ ha, rfl⟩
-
 theorem rr_unique_inv (hquat : II4_4_quat) (hG : IsKProperSimple G) {u : G} {J A : Subgroup G}
     (hJ : IsRigidRankOneComp u J) (hA2 : IsPGroup 2 A) (hAJ : A ≤ J)
     (hAu : A ≤ centralizer ({u} : Set G)) {a b : G} (ha : a ∈ A) (hb : b ∈ A)
     (haa : a * a = 1) (hbb : b * b = 1) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  obtain ⟨T', hT', hAT'⟩ := exists_isSylowOf_ge hA2 hAu
+  obtain ⟨T', hT', hAT'⟩ := C3.Layer1.Bk.exists_isSylowOf_ge_two hA2 hAu
   have hq : ∃ n, IVK.IsQuaternionTwoGroup ↥(T' ⊓ J) n :=
-    hquat G hG u (rr_ord hJ) T' J hT' (rr_pcomp hJ) hJ.2
+    hquat G hG u (rr_ord hJ) T' J hT' (IVK.Lifted.rigid_isPCompIn hJ) hJ.2
   obtain ⟨z, -, -, -, -, -, hzu, -⟩ := quat_data hq
   have ha' : a ∈ T' ⊓ J := ⟨hAT' ha, hAJ ha⟩
   have hb' : b ∈ T' ⊓ J := ⟨hAT' hb, hAJ hb⟩
@@ -124,8 +115,8 @@ theorem sec (C : KleinCfg x T K₁ K₂ z₁ z₂) (h44 : II4_44) (hG : IsKPrope
   intro K hK
   have e₁ : z₁ ∈ cSec K₁ := rr_inv_mem_cSec h44 hG C.h₁ C.q₁.mem.2 C.orderOf_z₁
   have e₂ : z₂ ∈ cSec K₂ := rr_inv_mem_cSec h44 hG C.h₂ C.q₂.mem.2 C.orderOf_z₂
-  have f₁₂ : K₁ ≤ cSec K₂ := le_cSec_of_ne (rr_pcomp C.h₁) (rr_pcomp C.h₂) C.ne
-  have f₂₁ : K₂ ≤ cSec K₁ := le_cSec_of_ne (rr_pcomp C.h₂) (rr_pcomp C.h₁) C.ne.symm
+  have f₁₂ : K₁ ≤ cSec K₂ := le_cSec_of_ne (IVK.Lifted.rigid_isPCompIn C.h₁) (IVK.Lifted.rigid_isPCompIn C.h₂) C.ne
+  have f₂₁ : K₂ ≤ cSec K₁ := le_cSec_of_ne (IVK.Lifted.rigid_isPCompIn C.h₂) (IVK.Lifted.rigid_isPCompIn C.h₁) C.ne.symm
   rcases C.all K hK with rfl | rfl
   · exact ⟨e₁, f₂₁ C.q₂.mem.2⟩
   · exact ⟨f₁₂ C.q₁.mem.2, e₂⟩

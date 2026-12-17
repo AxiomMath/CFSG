@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreQuotient
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CDefs
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -16,12 +18,6 @@ namespace NineEightCondA
 section Helpers
 
 variable {X : Type*} [Group X]
-
-theorem mem_normalizer_sSup {S : Set (Subgroup X)} {n : X}
-    (h : ∀ Y ∈ S, n ∈ Subgroup.normalizer (Y : Set X)) :
-    n ∈ Subgroup.normalizer ((sSup S : Subgroup X) : Set X) := by
-  rw [sSup_eq_iSup']
-  exact Subgroup.iInf_normalizer_le_normalizer_iSup _ (Subgroup.mem_iInf.mpr fun Y => h Y Y.2)
 
 end Helpers
 
@@ -44,7 +40,7 @@ theorem primeComplementCore_le_normalizer_kSub [Fact p.Prime] (hJ : ¬ AGL81C.pL
   intro n hn
   have h1 : (n : G) ∈ Subgroup.normalizer ((AGL81C.kSub p M H : Subgroup G) : Set G) := by
     rw [kSub_eq_sSup hJ]
-    refine mem_normalizer_sSup fun Y hY => ?_
+    refine mem_normalizer_sSup_of_forall fun Y hY => ?_
     have h2 : n ∈ Subgroup.normalizer ((Y.subgroupOf H : Subgroup H) : Set H) :=
       CFSG.ComponentClassification.UnbalancedLayer.pPrimeCore_le_normalizer hY.1.2 hn
     rw [← Subgroup.subgroupOf_normalizer_eq hY.1.1] at h2

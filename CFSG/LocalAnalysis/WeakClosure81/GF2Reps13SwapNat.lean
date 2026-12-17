@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13SwapSecB
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps128D2
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps128D3
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -14,19 +15,7 @@ open scoped commutatorElement
 variable {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-private theorem w16f_le_stabSub_of_stable {X : Subgroup (MulAut W)} {U : Subgroup W}
-    (h : StableUnder X U) : X ≤ stabSub U := by
-  intro x hx
-  rw [mem_stabSub]
-  intro u
-  exact ⟨fun hxu => by
-    have h1 := h x⁻¹ (X.inv_mem hx) (x u) hxu
-    rwa [show x⁻¹ (x u) = u by
-      rw [← MulAut.mul_apply, inv_mul_cancel, MulAut.one_apply]] at h1,
-    h x hx u⟩
-
-omit [Finite W] in
-private theorem w16f_mem_stabSub_of_maps {t : MulAut W} (ht2 : orderOf t = 2) {U : Subgroup W}
+public theorem w16f_mem_stabSub_of_maps {t : MulAut W} (ht2 : orderOf t = 2) {U : Subgroup W}
     (h : ∀ u ∈ U, t u ∈ U) : t ∈ stabSub U := by
   have ht : t * t = 1 := by rw [← pow_two, ← ht2]; exact pow_orderOf_eq_one t
   rw [mem_stabSub]
@@ -35,15 +24,6 @@ private theorem w16f_mem_stabSub_of_maps {t : MulAut W} (ht2 : orderOf t = 2) {U
     have h1 := h (t u) htu
     rwa [← MulAut.mul_apply, ht, MulAut.one_apply] at h1, h u⟩
 
-private theorem w16f_map_conj_one {G : Type*} [Group G] (H : Subgroup (MulAut G)) :
-    H.map (MulAut.conj (1 : MulAut G)).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply] using hy
-  · intro hx
-    exact ⟨x, hx, by simp⟩
-
 private theorem w16f_commute_of_commutator_eq_bot {G : Type*} [Group G] {X : Subgroup G}
     (h : ⁅X, X⁆ = ⊥) : ∀ a ∈ X, ∀ b ∈ X, a * b = b * a := by
   intro a ha b hb
@@ -51,28 +31,6 @@ private theorem w16f_commute_of_commutator_eq_bot {G : Type*} [Group G] {X : Sub
     have h2 : ⁅a, b⁆ ∈ ⁅X, X⁆ := Subgroup.commutator_mem_commutator ha hb
     rwa [h, Subgroup.mem_bot] at h2
   exact commutatorElement_eq_one_iff_mul_comm.mp h1
-
-private theorem w16f_not_abelian_of_isQuasisimple {G : Type*} [Group G] {X : Subgroup G}
-    (hX : IsQuasisimple ↥X) : ¬ ∀ a ∈ X, ∀ b ∈ X, a * b = b * a := by
-  intro h
-  have hc : Subgroup.center ↥X = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact Subtype.ext (h _ y.2 _ x.2)
-  obtain ⟨a, b, hab⟩ := hX.2.1.toNontrivial.exists_pair_ne
-  apply hab
-  induction a using QuotientGroup.induction_on with
-  | H a =>
-    induction b using QuotientGroup.induction_on with
-    | H b =>
-      rw [QuotientGroup.eq, hc]
-      trivial
-
-private theorem w16f_open_isQuasisimple {G : Type*} [Group G] (h : IsQuasisimple G) :
-    CFSG.Open.IsQuasisimple G :=
-  ⟨(Group.isPerfect_def).mp h.1, h.2.1⟩
 
 private theorem w16f_isMatTensor2_congr_right {G : Type} [CommGroup G]
     {L L₁ L₂ : Subgroup (MulAut G)} {K : Type} [Field K] (h : L₁ = L₂)
@@ -99,18 +57,18 @@ private theorem w16f_sec_hntK {K : Subgroup (MulAut W)} {t : MulAut W} {U₀ U :
   exact hnt ((secImg_eq_bot_iff hX).mp hbot)
 
 omit [Finite W] in
-private theorem w16f_sec_stab {K : Subgroup (MulAut W)} {t : MulAut W} {U₀ U : Subgroup W}
+public theorem w16f_sec_stab {K : Subgroup (MulAut W)} {t : MulAut W} {U₀ U : Subgroup W}
     (hirr : IsIrrOn (K ⊔ K.map (MulAut.conj t).toMonoidHom) U U₀)
     (htU : ∀ u ∈ U, t u ∈ U) (htU₀ : ∀ u ∈ U₀, t u ∈ U₀) (ht2 : orderOf t = 2) :
     K ≤ secStabAll U U₀ ∧ K.map (MulAut.conj t).toMonoidHom ≤ secStabAll U U₀ ∧
       t ∈ secStabAll U U₀ := by
   refine ⟨?_, ?_, ?_⟩
   · intro g hg
-    exact ⟨(w16f_le_stabSub_of_stable hirr.2.1) (Subgroup.mem_sup_left hg),
-      (w16f_le_stabSub_of_stable hirr.2.2.1) (Subgroup.mem_sup_left hg)⟩
+    exact ⟨(Inputs1719.Thm14_5.le_stabSub_of_stableUnder hirr.2.1) (Subgroup.mem_sup_left hg),
+      (Inputs1719.Thm14_5.le_stabSub_of_stableUnder hirr.2.2.1) (Subgroup.mem_sup_left hg)⟩
   · intro g hg
-    exact ⟨(w16f_le_stabSub_of_stable hirr.2.1) (Subgroup.mem_sup_right hg),
-      (w16f_le_stabSub_of_stable hirr.2.2.1) (Subgroup.mem_sup_right hg)⟩
+    exact ⟨(Inputs1719.Thm14_5.le_stabSub_of_stableUnder hirr.2.1) (Subgroup.mem_sup_right hg),
+      (Inputs1719.Thm14_5.le_stabSub_of_stableUnder hirr.2.2.1) (Subgroup.mem_sup_right hg)⟩
   · exact ⟨w16f_mem_stabSub_of_maps ht2 htU, w16f_mem_stabSub_of_maps ht2 htU₀⟩
 
 omit [Finite W] in
@@ -147,7 +105,7 @@ private theorem w16f_sec_t_nontrivial {K : Subgroup (MulAut W)} {t : MulAut W}
       mem_secImg.mpr ⟨⟨t, hts⟩, by simp, rfl⟩
     rwa [hzbot, Subgroup.mem_bot] at hmem
   have hK'eq : secImg (K.map (MulAut.conj t).toMonoidHom) U U₀ = secImg K U U₀ := by
-    rw [secImg_map_conj hKs hts, hτ1, w16f_map_conj_one]
+    rw [secImg_map_conj hKs hts, hτ1, s1611e3_nine_map_conj_one]
   exact w16f_sec_false_of_eq hKs hK's hcomm hKq hK'eq
 
 omit [Finite W] in
@@ -254,7 +212,7 @@ theorem swap_chief_nat (hW : ∀ w : W, w ^ 2 = 1)
     rkIdx_fixV_secAut hU₀U hts
   obtain ⟨n, hn2, hn3, hrkIdx, F, _, _, hcard, hT⟩ :=
     w16f_swap_module (V := SecT U U₀) (L := secImg K U U₀)
-      (τ := secAut U U₀ ⟨t, hts⟩) hWs (w16f_open_isQuasisimple hKq) htτ hmoveSec hcommSec
+      (τ := secAut U U₀ ⟨t, hts⟩) hWs (GLTheoremA.T263.DX.open_of_native hKq) htτ hmoveSec hcommSec
       hirrSec hdiag (by rw [hcost]; exact hcost_le)
   refine ⟨n, hn2, hn3, ?_, F, ‹Field F›, ‹Finite F›, hcard, ?_⟩
   · rw [← hcost]

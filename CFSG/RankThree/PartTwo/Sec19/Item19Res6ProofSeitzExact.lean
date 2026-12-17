@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec19.Item19Res6ProofSeitz
 public import CFSG.LieType.SeitzGeneration.OuterHeisFixedUnitary
 import CFSG.RankThree.PartTwo.KFacts.AutPSUScalar
 import CFSG.RankThree.PartTwo.KFacts.AutPSUDet
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -78,16 +80,12 @@ theorem commute_of_card_nine {G : Type*} [Group G] [Finite G] (D : Subgroup G)
     (⟨x, hx⟩ : D) ⟨y, hy⟩
   exact congrArg Subtype.val this
 
-theorem finite_mulAut (G : Type*) [Group G] [Finite G] : Finite (MulAut G) :=
-  Finite.of_injective (fun φ : MulAut G => (φ : G → G))
-    (fun _ _ hab => MulEquiv.ext fun x => congrFun hab x)
-
 theorem not_mem_inner_of_card_nine {G : Type*} [Group G] [Finite G] (D : Subgroup (MulAut G))
     (hD : Nat.card D = 9) (hnR : ¬ D ≤ (MulAut.conj : G →* MulAut G).range)
     {s : G} (hs3 : s ^ 3 = 1) (hc1 : MulAut.conj s ≠ 1) (hcD : MulAut.conj s ∈ D)
     {e : MulAut G} (heD : e ∈ D) (hes : e s ≠ s) :
     e ∉ (MulAut.conj : G →* MulAut G).range := by
-  have := finite_mulAut G
+  have := finite_mulAut_of_finite G
   intro heR
   have hc3 : (MulAut.conj s) ^ 3 = 1 := by rw [← map_pow, hs3, map_one]
   have hcR : MulAut.conj s ∈ (MulAut.conj : G →* MulAut G).range := ⟨s, rfl⟩
@@ -117,13 +115,6 @@ theorem suConj_fix_of_matrix {p f : ℕ} {K : Type} [Field K] {h : UnitaryFieldD
       ((X : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * ((c : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) :
     suConj h c X = X :=
   suConj_fix_of_mul_eq c X (Units.ext (by simpa only [Units.val_mul] using hX))
-
-theorem conj_eq_suConj {p f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData p f K}
-    (s : unitarySU p f K 3) :
-    MulAut.conj s = suConj h ⟨(s : GL (Fin 3) K), unitarySU_le_unitaryIsom3 s.2⟩ := by
-  refine MulEquiv.ext fun X => Subtype.ext ?_
-  rw [coe_suConj, MulAut.conj_apply]
-  rfl
 
 theorem eq_sq_of_cube_roots {K : Type} [Field K] {lam x : K} (hL : lam ^ 3 = 1)
     (hl1 : lam ≠ 1) (hX : x ^ 3 = 1) (hx1 : x ≠ 1) (hxl : x ≠ lam) : x = lam ^ 2 := by
@@ -196,11 +187,6 @@ theorem conj_ne_one_of_fix {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldDat
   rw [h1] at h2
   exact hes h2
 
-theorem coe_scalar_fin3 {K : Type} [Field K] (c : Kˣ) :
-    ((GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
-      (c : K) • 1 := by
-  rw [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]
-
 theorem exists_heis_pair {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
     (hq : 2 < p ^ f) {e : MulAut (unitarySU p f K 3)} {s : unitarySU p f K 3}
     (hes : e s ≠ s) (hcomm : e * MulAut.conj s = MulAut.conj s * e)
@@ -256,7 +242,7 @@ theorem exists_heis_pair {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 
       (((s : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
         ((a : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) := by
     have h1 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K)) hAS
-    simp only [Units.val_mul, coe_scalar_fin3, Matrix.mul_smul, Matrix.smul_mul,
+    simp only [Units.val_mul, coe_scalar_eq_smul, Matrix.mul_smul, Matrix.smul_mul,
       Matrix.mul_one] at h1
     exact h1
   rw [hAm, smul_smul, inv_mul_cancel₀ hl0, one_smul]
@@ -282,10 +268,6 @@ theorem exists_heisC_one_su {ℓ f : ℕ} {K : Type} [Field K] (h : UnitaryField
   have hU := heisC_one_unitary (K := K) h
   exact ⟨⟨⟨heisC 1, ((heisC 1).map h.bar)ᵀ, mul_eq_one_comm.2 hU, hU⟩,
     (mem_unitarySU_iff h).2 ⟨det_heisC_one, hU⟩⟩, rfl⟩
-
-theorem det_heisC_gen {K : Type} [Field K] (α : K) : (heisC α).det = α := by
-  rw [heisC, Matrix.det_fin_three]
-  simp
 
 theorem scalar_of_commute_heis {K : Type} [Field K] {ω : K} (hω : IsPrimitiveRoot ω 3)
     {M : Matrix (Fin 3) (Fin 3) K} (hD : M * heisD ω = heisD ω * M)
@@ -380,15 +362,6 @@ theorem pow_succ_eq_one_of_cube {K : Type} [Field K] {q : ℕ} (hq3 : 3 ∣ q + 
     rw [← pow_mul, show (q + 1) * q = q ^ 2 + q by ring, pow_add, hF μ, pow_succ']
   exact eq_one_of_cube_pow (by omega) hx3 hxq
 
-theorem pow_sq_card_eq {p f : ℕ} {K : Type} [Field K] (hU : UnitaryFieldData p f K) (x : K) :
-    x ^ ((p ^ f) ^ 2) = x := by
-  have : Finite K := hU.finite
-  have := Fintype.ofFinite K
-  have hc : Fintype.card K = (p ^ f) ^ 2 := by
-    rw [← Nat.card_eq_fintype_card, hU.card, ← pow_mul, mul_comm]
-  rw [← hc]
-  exact FiniteField.pow_card x
-
 theorem comm_cube_matrix {p f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData p f K}
     {a : unitaryIsom3 h} (ha3 : suConj h a ^ 3 = 1) (X : unitarySU p f K 3) :
     (((a : GL (Fin 3) K) ^ 3 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
@@ -415,7 +388,7 @@ theorem exists_heisD_su {ℓ f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData
 theorem det_eq_of_mul_eq {K : Type} [Field K] {x P : Matrix (Fin 3) (Fin 3) K} {α : K}
     (hP : IsUnit P.det) (hxP : x * P = P * heisC α) : x.det = α := by
   have h1 := congrArg Matrix.det hxP
-  rw [Matrix.det_mul, Matrix.det_mul, det_heisC_gen] at h1
+  rw [Matrix.det_mul, Matrix.det_mul, Item19Res5Proof.det_heisC] at h1
   have h2 : (x.det - α) * P.det = 0 := by linear_combination h1
   exact sub_eq_zero.mp ((mul_eq_zero.mp h2).resolve_right hP.ne_zero)
 
@@ -453,7 +426,7 @@ theorem suConj_mem_range_of_det_one {p f : ℕ} {K : Type} [Field K] {h : Unitar
   have hx : (x : GL (Fin 3) K) ∈ unitarySU p f K 3 :=
     (mem_unitarySU_iff h).2 ⟨hdet, mem_unitaryIsom3.mp x.2⟩
   rw [MonoidHom.mem_range]
-  exact ⟨⟨(x : GL (Fin 3) K), hx⟩, conj_eq_suConj (h := h) ⟨(x : GL (Fin 3) K), hx⟩⟩
+  exact ⟨⟨(x : GL (Fin 3) K), hx⟩, Item19Res6Proof.conj_eq_suConj (h := h) ⟨(x : GL (Fin 3) K), hx⟩⟩
 
 theorem comm_smul_of_comm {K : Type} [Field K] {g M : Matrix (Fin 3) (Fin 3) K} (c : K)
     (hgM : g * M = M * g) : g * (c • M) = (c • M) * g := by
@@ -476,7 +449,7 @@ theorem suConj_mem_range_of_cube_det {p f : ℕ} {K : Type} [Field K] {h : Unita
   obtain ⟨u, hu⟩ : ∃ u : unitaryIsom3 h,
       ((u : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = μ⁻¹ • 1 :=
     ⟨⟨GeneralLinearGroup.scalar (Fin 3) (Units.mk0 μ⁻¹ (inv_ne_zero hμ0)),
-      scalar_mem_unitaryIsom3_of_norm hnorm⟩, coe_scalar_fin3 _⟩
+      scalar_mem_unitaryIsom3_of_norm hnorm⟩, coe_scalar_eq_smul _⟩
   have hsx : suConj h (u * a) = suConj h a := suConj_mul_of_scalar u a hu
   have hdetx : (((u * a : unitaryIsom3 h) : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = 1 := by
     rw [Subgroup.coe_mul, Units.val_mul, hu, Matrix.smul_mul, Matrix.one_mul, Matrix.det_smul,
@@ -556,7 +529,7 @@ theorem seitz199OuterUnitaryDiag_of_exact (h : UnitaryOuterHeisCoreExact) :
     Finite.of_injective
       (fun g : unitarySU p f K 3 => ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K))
       (fun x y hxy => Subtype.ext (Units.ext hxy))
-  have : Finite (MulAut (unitarySU p f K 3)) := finite_mulAut (unitarySU p f K 3)
+  have : Finite (MulAut (unitarySU p f K 3)) := finite_mulAut_of_finite (unitarySU p f K 3)
   have hq3 : 3 ∣ p ^ f + 1 := by omega
   have hqne : p ^ f ≠ 2 := by omega
   have he3 : e ^ 3 = 1 := hD3 e heD
@@ -575,7 +548,7 @@ theorem seitz199OuterUnitaryDiag_of_exact (h : UnitaryOuterHeisCoreExact) :
   have hsmem : (s : GL (Fin 3) K) ∈ primeFormUnitary hU (idGram K 3) :=
     mem_primeFormUnitary_of_isometry (unitarySU_le_unitaryIsom3 s.2)
   have hsc : suConj hU s' = MulAut.conj s := by
-    rw [conj_eq_suConj (h := hU) s]
+    rw [Item19Res6Proof.conj_eq_suConj (h := hU) s]
     congr 1
     exact Subtype.ext hs'
   have hae1 : suConj hU a ≠ 1 := by
@@ -639,7 +612,7 @@ theorem seitz199OuterUnitaryDiag_of_exact (h : UnitaryOuterHeisCoreExact) :
   have hαN : α ^ (p ^ f + 1) = 1 := pow_succ_eq_one_of_norm hαnorm
   have hnc : ¬ ∃ μ : K, μ ^ 3 = α := by
     rintro ⟨μ, hμ⟩
-    have hμN : μ ^ (p ^ f + 1) = 1 := pow_succ_eq_one_of_cube hq3 (pow_sq_card_eq hU) hμ hαN
+    have hμN : μ ^ (p ^ f + 1) = 1 := pow_succ_eq_one_of_cube hq3 (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.pow_sq_eq_self hU) hμ hαN
     have hmem := suConj_mem_range_of_cube_det a hμN (by rw [hdetA, hμ])
     rw [ha] at hmem
     exact hnin hmem

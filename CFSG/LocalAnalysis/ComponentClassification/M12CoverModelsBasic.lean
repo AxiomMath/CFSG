@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverTransferCocycle
 public import Mathlib.Algebra.Group.MinimalAxioms
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,18 +16,6 @@ namespace CFSG.ComponentClassification.M12Cover
 
 theorem packEntry_lt (T w k : ℕ) : packEntry T w k < 2 ^ w :=
   Nat.mod_lt _ (Nat.two_pow_pos w)
-
-theorem all_range {n : ℕ} {q : ℕ → Bool} (h : (List.range n).all q = true) {i : ℕ}
-    (hi : i < n) : q i = true :=
-  List.all_eq_true.1 h i (List.mem_range.2 hi)
-
-theorem zmod2_add_self (v : ZMod 2) : v + v = 0 := by
-  fin_cases v <;> rfl
-
-theorem zmod2_cases (v : ZMod 2) : v = 0 ∨ v = 1 := by
-  fin_cases v
-  · exact Or.inl rfl
-  · exact Or.inr rfl
 
 open CFSG.ComponentClassification.CentralCover in
 theorem cocycle_of_closure {Q : Type*} [Group Q] {f : Q → Q → ZMod 2} {Y : Set Q}
@@ -59,11 +50,11 @@ open CFSG.ComponentClassification.CentralCover in
   left_inv x := by
     refine CocycleExtension.ext ?_ (α.symm_apply_apply x.snd)
     change x.fst + l x.snd + l (α.symm (α x.snd)) = x.fst
-    rw [MulEquiv.symm_apply_apply, add_assoc, zmod2_add_self, add_zero]
+    rw [MulEquiv.symm_apply_apply, add_assoc, two_add_self, add_zero]
   right_inv x := by
     refine CocycleExtension.ext ?_ (α.apply_symm_apply x.snd)
     change x.fst + l (α.symm x.snd) + l (α.symm x.snd) = x.fst
-    rw [add_assoc, zmod2_add_self, add_zero]
+    rw [add_assoc, two_add_self, add_zero]
   map_mul' x y := by
     refine CocycleExtension.ext ?_ (map_mul α x.snd y.snd)
     change x.fst + y.fst + f x.snd y.snd + l (x.snd * y.snd) =
@@ -143,7 +134,7 @@ instance instGroup [h : Fact (TwistHyp τ z)] : Group (TwistExt τ z) :=
         · simp only [ha, twist_one, zpow2_one, show (1 : ZMod 2) * 1 = 1 from rfl, map_inv]
           rw [mul_assoc, ← hz, mul_assoc, inv_mul_cancel_left, inv_mul_cancel]
       · simp only [mul_def, inv_def, one_def]
-        exact zmod2_add_self a.e)
+        exact two_add_self a.e)
 
 @[expose] def equivProd : TwistExt τ z ≃ R × ZMod 2 where
   toFun a := (a.x, a.e)
@@ -195,18 +186,11 @@ theorem rootCount_map {G H : Type*} [Monoid G] [Monoid H] (φ : G ≃* H) (n : �
   change x ^ n = z ↔ φ x ^ n = φ z
   rw [← map_pow, φ.injective.eq_iff]
 
-theorem map_mem_center {G H : Type*} [Group G] [Group H] (φ : G ≃* H) {z : G}
-    (hz : z ∈ Subgroup.center G) : φ z ∈ Subgroup.center H := by
-  rw [Subgroup.mem_center_iff] at hz ⊢
-  intro y
-  obtain ⟨x, rfl⟩ := φ.surjective y
-  rw [← map_mul, ← map_mul, hz]
-
 theorem aut_apply_eq_of_rootCount {G : Type*} [Group G] (φ : MulAut G) {z : G}
     (hz : z ∈ Subgroup.center G)
     (h : ∀ w ∈ Subgroup.center G, rootCount 2 w = rootCount 2 z →
       rootCount 4 w = rootCount 4 z → w = z) : φ z = z :=
-  h _ (map_mem_center φ hz) (rootCount_map φ 2 z) (rootCount_map φ 4 z)
+  h _ (mem_center_map φ hz) (rootCount_map φ 2 z) (rootCount_map φ 4 z)
 
 theorem aut_fixes_center {G : Type*} [Group G] {z₁ z₂ z₃ : G}
     (hc : ∀ w, w ∈ Subgroup.center G ↔ w = 1 ∨ w = z₁ ∨ w = z₂ ∨ w = z₃)
@@ -220,7 +204,7 @@ theorem aut_fixes_center {G : Type*} [Group G] {z₁ z₂ z₃ : G}
         (rootCount 2 w', rootCount 4 w') ≠ (rootCount 2 w, rootCount 4 w)) → φ w = w := by
     intro w hw hwc hd
     by_contra hne
-    refine hd (φ w) (map_mem_center φ hwc) (fun h1 => hw ?_) hne
+    refine hd (φ w) (mem_center_map φ hwc) (fun h1 => hw ?_) hne
       (Prod.ext (rootCount_map φ 2 w) (rootCount_map φ 4 w))
     exact φ.injective (h1.trans (map_one φ).symm)
   intro w hw
@@ -244,16 +228,6 @@ theorem aut_fixes_center {G : Type*} [Group G] {z₁ z₂ z₃ : G}
     · exact h₁₃
     · exact h₂₃
     · exact absurd rfl hne
-
-theorem card_fin_subtype_eq_countP (N : ℕ) (q : ℕ → Bool) :
-    Nat.card {x : Fin N // q x = true} = (List.range N).countP q := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.card_filter,
-    Fin.sum_univ_eq_sum_range (fun i => if q i = true then 1 else 0) N]
-  induction N with
-  | zero => rfl
-  | succ N ih =>
-    rw [Finset.sum_range_succ, ih, List.range_succ, List.countP_append]
-    simp [List.countP_cons]
 
 @[expose] def IsTableModel {G : Type*} [Mul G] {N : ℕ} (mul : Fin N → Fin N → Fin N)
     (enc : Fin N ≃ G) : Prop :=

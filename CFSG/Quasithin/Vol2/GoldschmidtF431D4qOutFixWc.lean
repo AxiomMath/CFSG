@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qOutFixWz
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -42,7 +43,7 @@ theorem central_Ug_central_Ust {u : Cm σ} (hu : u ∈ Ug σ δ)
       s * c + σ (s * c) + σ (σ (s * c)) = 0 := by
     intro s hs
     obtain ⟨v, hvU, hv⟩ := exists_Ug_x₄ hσ3 (δ := δ) hs
-    have h := conj_eq_of_commute_d4 (hcom v hvU)
+    have h := conj_eq_of_comm (hcom v hvU)
     rw [hu', hv, coord_conj_d4x₄ σ hσ3', d4x₄_eq_d4v σ] at h
     have h' := d4v_injective σ h
     exact ⟨h'.2.2.2.1, h'.2.2.2.2⟩

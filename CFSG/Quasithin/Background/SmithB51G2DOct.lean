@@ -17,30 +17,9 @@ theorem cayleyPolar_zmk (r u₀ u₁ u₂ v₀ v₁ v₂ s t x₀ x₁ x₂ y₀
   rw [cayleyPolar_eq]
   simp [zmk, Fin.sum_univ_three]
 
-theorem cayleyPolar_comm (x y : quasithinZorn F) : cayleyPolar x y = cayleyPolar y x := by
-  rw [cayleyPolar_eq, cayleyPolar_eq]
-  simp only [Fin.sum_univ_three]
-  ring
-
-theorem cayleyPolar_add_left (x x' y : quasithinZorn F) :
-    cayleyPolar (x + x') y = cayleyPolar x y + cayleyPolar x' y := by
-  rw [zorn_eta x, zorn_eta x', zorn_eta y, zmk_add]
-  simp only [cayleyPolar_zmk]
-  ring
-
-theorem cayleyPolar_smul_left (c : F) (x y : quasithinZorn F) :
-    cayleyPolar (c • x) y = c * cayleyPolar x y := by
-  rw [zorn_eta x, zorn_eta y, zmk_smul]
-  simp only [cayleyPolar_zmk]
-  ring
-
-theorem cayleyPolar_add_right (x y y' : quasithinZorn F) :
-    cayleyPolar x (y + y') = cayleyPolar x y + cayleyPolar x y' := by
-  rw [cayleyPolar_comm, cayleyPolar_add_left, cayleyPolar_comm, cayleyPolar_comm y']
-
 theorem cayleyPolar_smul_right (c : F) (x y : quasithinZorn F) :
     cayleyPolar x (c • y) = c * cayleyPolar x y := by
-  rw [cayleyPolar_comm, cayleyPolar_smul_left, cayleyPolar_comm]
+  rw [ASInputs.C10KH.cayleyPolar_comm, G64.cayleyPolar_smul_left, ASInputs.C10KH.cayleyPolar_comm]
 
 theorem cayleyPolar_one_left (x : quasithinZorn F) : cayleyPolar (cayleyOne F) x = cayleyTr x := by
   rw [cayleyOne_eq, zorn_eta x, cayleyPolar_zmk, cayleyTr_zmk]
@@ -132,8 +111,8 @@ theorem cayleyPolar_of_tr {z z' : quasithinZorn F} (hz : cayleyTr z = 0) (hz' : 
   have h1 : cayleyTr (cayleyOne F) = 0 := by
     rw [cayleyOne_eq, cayleyTr_zmk]
     exact CharTwo.add_self_eq_zero 1
-  simp only [cayleyPolar_add_left, cayleyPolar_add_right, cayleyPolar_smul_left,
-    cayleyPolar_smul_right, cayleyPolar_one_left, cayleyPolar_comm (zI _) (cayleyOne F),
+  simp only [ASInputs.C10KH.cayleyPolar_add_left, ASInputs.C10KH.cayleyPolar_add_right, G64.cayleyPolar_smul_left,
+    cayleyPolar_smul_right, cayleyPolar_one_left, ASInputs.C10KH.cayleyPolar_comm (zI _) (cayleyOne F),
     cayleyTr_zI, cayleyPolar_zI, zP_zI, h1]
   ring
 
@@ -174,7 +153,7 @@ theorem fG_eq_zP (g : ↥(cayleyGroup F)) : fG g = zP (cgE g (zE' F) - zE' F) :=
   have hsymm : bilQ (zP (cgE g (zE' F) - zE' F)) w = bilQ w (zP (cgE g (zE' F) - zE' F)) := by
     simp only [bilQ]
     ring
-  rw [hsymm, ← cayleyPolar_zI, sub_eq_add_neg, cayleyPolar_add_right, ← neg_one_smul F (zE' F),
+  rw [hsymm, ← cayleyPolar_zI, sub_eq_add_neg, ASInputs.C10KH.cayleyPolar_add_right, ← neg_one_smul F (zE' F),
     cayleyPolar_smul_right]
   have h0 : cayleyPolar (zI w) (zE' F) = 0 := by
     rw [cayleyPolar_zE', q6_eta w, zI_q6]
@@ -197,7 +176,7 @@ theorem zP_liftX (x : quasithinZorn F) (w : Ix3 → F) : zP (liftX x w) = w := b
 
 theorem cayleyPolar_liftX {x : quasithinZorn F} (hx : cayleyTr x ≠ 0) (w : Ix3 → F) :
     cayleyPolar (liftX x w) x = 0 := by
-  rw [liftX, cayleyPolar_add_left, cayleyPolar_smul_left, cayleyPolar_one_left,
+  rw [liftX, ASInputs.C10KH.cayleyPolar_add_left, G64.cayleyPolar_smul_left, cayleyPolar_one_left,
     div_mul_cancel₀ _ hx]
   exact CharTwo.add_self_eq_zero _
 
@@ -207,7 +186,7 @@ theorem liftX_unique {x : quasithinZorn F} (hx : cayleyTr x ≠ 0) {z : quasithi
   have hc : z.1 = cayleyPolar (zI (zP z)) x / cayleyTr x := by
     have h1 : cayleyPolar z x = cayleyPolar (zI (zP z)) x + z.1 * cayleyTr x := by
       conv_lhs => rw [hdecomp]
-      rw [cayleyPolar_add_left, cayleyPolar_smul_left, cayleyPolar_one_left]
+      rw [ASInputs.C10KH.cayleyPolar_add_left, G64.cayleyPolar_smul_left, cayleyPolar_one_left]
     rw [hzx] at h1
     rw [eq_div_iff hx]
     have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
@@ -218,18 +197,13 @@ theorem liftX_unique {x : quasithinZorn F} (hx : cayleyTr x ≠ 0) {z : quasithi
 omit [CharP F 2] in
 theorem liftX_add (x : quasithinZorn F) (w w' : Ix3 → F) :
     liftX x (w + w') = liftX x w + liftX x w' := by
-  simp only [liftX, zI_add, cayleyPolar_add_left, add_div, add_smul]
+  simp only [liftX, zI_add, ASInputs.C10KH.cayleyPolar_add_left, add_div, add_smul]
   abel
-
-omit [CharP F 2] in
-theorem zI_smul (c : F) (w : Ix3 → F) : zI (c • w) = c • zI w := by
-  rw [q6_eta w, q6_smul, zI_q6, zI_q6, zmk_smul]
-  simp
 
 omit [CharP F 2] in
 theorem liftX_smul (x : quasithinZorn F) (c : F) (w : Ix3 → F) :
     liftX x (c • w) = c • liftX x w := by
-  simp only [liftX, zI_smul, cayleyPolar_smul_left, smul_add, smul_smul, mul_div_assoc]
+  simp only [liftX, zI_smul, G64.cayleyPolar_smul_left, smul_add, smul_smul, mul_div_assoc]
 
 theorem cg_liftX {x : quasithinZorn F} (hx : cayleyTr x ≠ 0) {g : ↥(cayleyGroup F)} {μ : F}
     (hg : cgE g x = x + μ • cayleyOne F) (w : Ix3 → F) :
@@ -242,9 +216,9 @@ theorem cg_liftX {x : quasithinZorn F} (hx : cayleyTr x ≠ 0) {g : ↥(cayleyGr
         cayleyPolar (cgE g (liftX x w)) (cgE g x + μ • cayleyOne F) := by rw [← h1]
       _ = cayleyPolar (cgE g (liftX x w)) (cgE g x) +
           μ * cayleyPolar (cgE g (liftX x w)) (cayleyOne F) := by
-        rw [cayleyPolar_add_right, cayleyPolar_smul_right]
+        rw [ASInputs.C10KH.cayleyPolar_add_right, cayleyPolar_smul_right]
       _ = 0 := by
-        rw [cayleyPolar_cg, cayleyPolar_liftX hx, cayleyPolar_comm _ (cayleyOne F),
+        rw [cayleyPolar_cg, cayleyPolar_liftX hx, ASInputs.C10KH.cayleyPolar_comm _ (cayleyOne F),
           cayleyPolar_one_left, htr, mul_zero, add_zero]
   rw [liftX_unique hx htr hpol, g2_zP_apply g _ (cayleyTr_liftX x w), zP_liftX, ← g2Act_apply]
 
@@ -253,7 +227,7 @@ theorem cg_liftX {x : quasithinZorn F} (hx : cayleyTr x ≠ 0) {g : ↥(cayleyGr
 
 theorem cayleyTr_mul_liftX {x : quasithinZorn F} (hx : cayleyTr x ≠ 0) (w : Ix3 → F) :
     cayleyTr (cayleyMul x (liftX x w)) = 0 := by
-  rw [cayleyTr_mul, cayleyPolar_comm, cayleyPolar_liftX hx, cayleyTr_liftX, mul_zero, add_zero]
+  rw [cayleyTr_mul, ASInputs.C10KH.cayleyPolar_comm, cayleyPolar_liftX hx, cayleyTr_liftX, mul_zero, add_zero]
 
 omit [CharP F 2] in
 theorem opJ_add (x : quasithinZorn F) (w w' : Ix3 → F) : opJ x (w + w') = opJ x w + opJ x w' := by

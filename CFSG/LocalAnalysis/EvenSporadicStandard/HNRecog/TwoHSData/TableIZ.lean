@@ -1,9 +1,12 @@
 module
 
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.TableITrue
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.TableISpec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeS5
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.InvClasses
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.HN1408.InvClassK
+import Certificates.Kernel.HN1408.TableIGlue
+public import Certificates.Certificate26772
 
 public section
 
@@ -17,7 +20,7 @@ section Cert
 
 theorem isShape_centralizer_z (hP : Nat.card ↥P1408 = 177408000) :
     IsShapeTwoTwoSixS5 ↥(P1408 ⊓ centralizer ({elemZ} : Set (Equiv.Perm (Fin 1408)))) := by
-  have h1 := tableI1OK_true
+  have h1 := KD.HN1408.tI1
   simp only [tableI1OK, Bool.and_eq_true] at h1
   obtain ⟨⟨⟨⟨⟨⟨⟨hblk, himg⟩, hN⟩, htriv⟩, hcomm⟩, hma⟩, hmz⟩, hsq⟩ := h1
   obtain ⟨⟨-, hcard, hcl⟩, -, -, -⟩ := invClasses_classSpec hP
@@ -27,7 +30,7 @@ theorem isShape_centralizer_z (hP : Nat.card ↥P1408 = 177408000) :
   obtain ⟨hNcard, hNenum⟩ := enumW_spec hN
   have hXeq : closure (elemW '' {w | w ∈ blkData1.gens}) =
       P1408 ⊓ centralizer ({elemZ} : Set (Equiv.Perm (Fin 1408))) := hcl
-  have hz2 : elemZ * elemZ = 1 := mul_self_eq_one_of_orderOf_eq_two twoHSBasic_spec.2.1
+  have hz2 : elemZ * elemZ = 1 := mul_self_of_orderOf_eq_two twoHSBasic_spec.2.1
   have hNX : closure (elemW '' {w | w ∈ nWords1}) ≤ closure (elemW '' {w | w ∈ blkData1.gens}) := by
     rw [hXeq, closure_le]
     rintro _ ⟨w, hw, rfl⟩
@@ -52,8 +55,8 @@ theorem isShape_centralizer_z (hP : Nat.card ↥P1408 = 177408000) :
     exact pair_central hx' v hv
   have hV : Nonempty (↥(closure ({elemA, elemZ} : Set (Equiv.Perm (Fin 1408)))) ≃* Elem2 2) :=
     TwoHSData.nonempty_mulEquiv_elem2_closure_pair elemA_mul_self hz2 (elemA_comm elemZ_mem)
-      (ne_one_of_orderOf_eq_two twoHSBasic_spec.1) (ne_one_of_orderOf_eq_two twoHSBasic_spec.2.1)
-      (classes_distinct hP).1
+      (fendel_ne_one twoHSBasic_spec.1) (fendel_ne_one twoHSBasic_spec.2.1)
+      (KD.HN1408.CzInv.classes_distinctK hP).1
   have hNker : ∀ (n : Equiv.Perm (Fin 1408)) (h : n ∈ closure (elemW '' {w | w ∈ nWords1})),
       φ ⟨n, hNX h⟩ = 1 := fun n h =>
     (hker ⟨n, hNX h⟩).2 (fun p => blkTriv_closure hg hNw htriv n h p)

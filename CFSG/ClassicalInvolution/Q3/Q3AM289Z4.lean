@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3AM289Shape
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -77,7 +78,7 @@ theorem su3_orderFour_triple : ∃ j d : SU3, j ∈ rootSU2₃ ∧ orderOf j = 4
     d ≠ rootInvSU₃ ∧ j * d = d * j := by
   obtain ⟨i, hi⟩ := s3_exists_sq_neg_one_F9
   have h2 : (2 : F9) ≠ 0 := two_ne_zero_F9
-  have hneg : (-1 : F9) ≠ 1 := neg_one_ne_one_of_two_ne_zero h2
+  have hneg : (-1 : F9) ≠ 1 := neg_one_ne_one_of_two h2
   set j : SU3 := blockEmb F9 3 1 3 2 0 (by omega) (jjSU hi) with hj
   set d : SU3 := blockEmb F9 3 1 3 2 1 (by omega) (negOneSU F9 3 1) with hd
   have hjj : j * j = rootInvSU₃ := by

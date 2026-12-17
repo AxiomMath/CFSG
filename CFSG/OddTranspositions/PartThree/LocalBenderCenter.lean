@@ -14,8 +14,6 @@ import CFSG.GroupTheory.ABGLocalTools.Constraint
 public import CFSG.OddTranspositions.O4PairTenWidth
 public import CFSG.OddTranspositions.Width
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 import CFSG.CGT.Timmesfeld75.Derivations
 import CFSG.CGT.Timmesfeld75.Targets
 import CFSG.LocalAnalysis.ComponentClassification.Asc76BenderFacts
@@ -27,7 +25,6 @@ import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderONan
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-import CFSG.Permutation.BurnsideSchur
 
 public section
 
@@ -148,7 +145,7 @@ theorem oddCore_le_center_localGroup (hS : Setup G D) {z u v : G}
   have hu'v' : Commute u' v' := Subtype.ext hc.eq
   have hb'z' : b' = u' * v' * z' := Subtype.ext rfl
   set O := CFSG.oddCore H with hO
-  have hOodd : Odd (Nat.card O) := CFSG.ABGLocalTools.odd_card_oddCore
+  have hOodd : Odd (Nat.card O) := GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hOleCu : O ≤ O ⊓ Subgroup.centralizer ({u'} : Set H) :=
     le_centralizer_of_mul_mul hSH hOodd hu' hv' hb' huv' hu'v' hu'2 hv'2 hu'1 hv'1 hz'c hz'2 hb'z'
   have huO : ∀ n ∈ O, Commute n u' := fun n hn =>
@@ -183,7 +180,7 @@ theorem setup_oddCore_quotient (hS : Setup G D) {z u : G} (hu : u ∈ centSet D 
   set H := localGroup D z with hH
   set O := CFSG.oddCore H with hO
   have hSH : Setup H (localSet D z) := setup_localGroup_of_transitive hS hu htrans
-  have hOodd : Odd (Nat.card O) := CFSG.ABGLocalTools.odd_card_oddCore
+  have hOodd : Odd (Nat.card O) := GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hπ1 : ∀ d ∈ localSet D z, QuotientGroup.mk' O d ≠ 1 := by
     intro d hd h1
     have hdO : (d : H) ∈ O := (QuotientGroup.eq_one_iff d).mp h1
@@ -191,7 +188,7 @@ theorem setup_oddCore_quotient (hS : Setup G D) {z u : G} (hu : u ∈ centSet D 
     have hd2 : d * d = 1 := hSH.oddT.mul_self_eq_one hd
     have hord2 : orderOf d = 2 :=
       @orderOf_eq_prime H _ d 2 ⟨Nat.prime_two⟩ (by rwa [pow_two]) hdne
-    exact CFSG.Timmesfeld.Connectivity.not_mem_of_odd_card hOodd hord2 hdO
+    exact Goldschmidt.LemmaX.not_mem_of_odd_card hOodd hord2 hdO
   exact hSH.map (QuotientGroup.mk' O) (QuotientGroup.mk'_surjective O) hπ1
 
 theorem oddCore_quotient_inf_commutator_eq_bot
@@ -258,8 +255,8 @@ theorem image_center_not_mem_commutator (hS : Setup G D)
     intro hxO
     have hord2 : orderOf x = 2 :=
       @orderOf_eq_prime H _ x 2 ⟨Nat.prime_two⟩ (by rwa [pow_two]) hx1
-    exact CFSG.Timmesfeld.Connectivity.not_mem_of_odd_card
-      (CFSG.ABGLocalTools.odd_card_oddCore (H := H)) hord2 hxO
+    exact Goldschmidt.LemmaX.not_mem_of_odd_card
+      (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := H)) hord2 hxO
   have hπx1 : QuotientGroup.mk' O x ≠ 1 := fun h1 => hxO ((QuotientGroup.eq_one_iff x).mp h1)
   intro hxK'
   have hmem : QuotientGroup.mk' O x ∈

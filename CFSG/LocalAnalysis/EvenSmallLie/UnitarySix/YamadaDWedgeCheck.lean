@@ -3,6 +3,7 @@ module
 public import Certificates.Certificate3260
 public import Mathlib.RingTheory.PiTensorProduct
 public import Mathlib.Tactic.Polynomial.Basic
+import Certificates.Kernel.UnitarySix.WedgeW
 
 public section
 
@@ -11,12 +12,6 @@ namespace CFSG.EvenSmallLie.UnitarySix.YamadaD
 open CFSG.EvenSmallLie.UnitarySix.YamadaPar Matrix
 
 section Cert
-
-theorem wedgeCheckNW_eq_true : wedgeCheckNW = true :=
-  Certificates.certificate3260.1
-
-theorem wedgeCheckWW_eq_true : wedgeCheckWW = true :=
-  Certificates.certificate3260.2
 
 variable {n m : ℕ} {M : Fin m → Matrix (Fin n) (Fin n) (ZMod 2)} {Q : Array ℕ}
 
@@ -167,7 +162,7 @@ theorem hom_wedge_N
     (hequiv : ∀ (g : Fin 5) (x y : Fin 8 → ZMod 2),
       β (wedgeMatN g *ᵥ x) (wedgeMatN g *ᵥ y) = wedgeMatN g *ᵥ β x y)
     (x y : Fin 8 → ZMod 2) : β x y = 0 :=
-  hom_wedge_gen wedgeCheckNW_eq_true β hadd₁ hadd₂ halt hequiv x y
+  hom_wedge_gen CertificateChecks.KernelU6.wedgeCheckNW_true β hadd₁ hadd₂ halt hequiv x y
 
 theorem hom_wedge_W
     (β : (Fin 4 → ZMod 2) → (Fin 4 → ZMod 2) → (Fin 4 → ZMod 2))
@@ -176,6 +171,6 @@ theorem hom_wedge_W
     (hequiv : ∀ (g : Fin 3) (x y : Fin 4 → ZMod 2),
       β (wedgeMatW g *ᵥ x) (wedgeMatW g *ᵥ y) = wedgeMatW g *ᵥ β x y)
     (x y : Fin 4 → ZMod 2) : β x y = 0 :=
-  hom_wedge_gen wedgeCheckWW_eq_true β hadd₁ hadd₂ halt hequiv x y
+  hom_wedge_gen CertificateChecks.KernelU6.wedgeCheckWW_true β hadd₁ hadd₂ halt hequiv x y
 
 end CFSG.EvenSmallLie.UnitarySix.YamadaD

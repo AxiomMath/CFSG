@@ -13,8 +13,6 @@ open CFSG.GH74.KGroups
 
 variable {G : Type} [Group G] [Finite G] {z : G}
 
-theorem card_J_A1 (h : Tim79a.ParrottHypA1 z) : Nat.card (J z) = 2 ^ 9 := h.card_J
-
 theorem z_mem_J_A1 (h : Tim79a.ParrottHypA1 z) : z ∈ J z := by
   have hz : z ∈ ⁅J z, J z⁆ := by
     rw [h.commutator]
@@ -38,9 +36,6 @@ theorem centralizer_J_eq_centerIn_A1 (h : Tim79a.ParrottHypA1 z) :
     exact ⟨h.centralizer_le hx, hx.2⟩
   · intro x hx
     exact ⟨J_le_H hx.1, hx.2⟩
-
-private theorem sigma1_ne_sigma2 : sigma1 ≠ sigma2 := by
-  decide
 
 section Coprime
 
@@ -210,11 +205,6 @@ theorem not_three_dvd_card_ker_inf (S : Subgroup ↥(H z)) :
   have h3 := (Nat.prime_three.dvd_of_dvd_pow h)
   norm_num at h3
 
-theorem orderOf_sigma2Q : orderOf (⟨sigma2, sigma2_mem_Q⟩ : QP45.originalSubgroup) = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [Subgroup.orderOf_mk]
-  exact orderOf_eq_prime sigma2_cube sigma2_ne_one
-
 theorem e9_mem_Q : e9 ∈ QP45.originalSubgroup := by
   have hnorm : (QP45.originalSubgroup.subgroupOf QA45.originalSubgroup).Normal :=
     Subgroup.normal_of_index_eq_two index_QP45
@@ -272,7 +262,7 @@ theorem exists_lift_u_swap :
       rw [qHP_liftP, map_zpow, qHP_s1HP]
       apply Commute.eq
       apply Commute.zpow_left
-      exact Subtype.ext sigma1_commute_sigma2)
+      exact Subtype.ext CertificateChecks.Parrott946.Alg.sigma1_commute_sigma2)
   rw [qHP_liftP] at hc₀
   obtain ⟨n, hn, hn3⟩ := exists_pow_lift_orderOf_eq (qHP D) (isPGroup_ker_qHP D) (c := c₀)
     (m := 3) ⟨1, rfl⟩ (by norm_num) (by rw [hc₀]; exact orderOf_sigma2Q)
@@ -287,7 +277,7 @@ theorem exists_lift_u_swap :
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, hσ₁3]
   have hτ₀q : qHP D (x₁ * σ₁ * x₁⁻¹) = ⟨sigma2, sigma2_mem_Q⟩ := by
     rw [map_mul, map_mul, map_inv, hx₁, qHP_liftP, qHP_s1HP]
-    exact Subtype.ext sigma1_conj_u
+    exact Subtype.ext CertificateChecks.Parrott946.Alg.sigma1_conj_u
   obtain ⟨j, hj, hjτ⟩ := CFSG.GroupTheory.exists_conj_of_order_three_of_mem_same_coset
     (isPGroup_J_subgroupOf (z := z)) hn3 hτ₀ (by
       rw [← ker_qHP D, MonoidHom.mem_ker, map_mul, map_inv, hσ₂q, hτ₀q, inv_mul_cancel])
@@ -308,9 +298,9 @@ theorem exists_lift_u_swap :
     rw [hτ, map_mul, map_mul, map_inv, hx₂q, qHP_s1HP]
     apply Subtype.ext
     change u⁻¹ * sigma1 * u = sigma2
-    have hu : u⁻¹ = u := inv_eq_of_mul_eq_one_right u_sq
+    have hu : u⁻¹ = u := inv_eq_of_mul_eq_one_right CertificateChecks.Parrott946.Alg.u_sq
     calc u⁻¹ * sigma1 * u = u * sigma1 * u⁻¹ := by rw [hu]
-      _ = sigma2 := sigma1_conj_u
+      _ = sigma2 := CertificateChecks.Parrott946.Alg.sigma1_conj_u
   have hστ : σ₂ = x₂ * σ₁ * x₂⁻¹ := hx₂σ.symm
   have h1 : x₂⁻¹ * σ₂ * x₂ = σ₁ := by rw [hστ]; group
   have hτC : τ ∈ Subgroup.centralizer ({σ₁} : Set ↥(H z)) := by
@@ -364,7 +354,7 @@ theorem uHP_conj_s2HP : uHP D * s2HP D * (uHP D)⁻¹ = s1HP D :=
 
 theorem qHP_s2HP : qHP D (s2HP D) = ⟨sigma2, sigma2_mem_Q⟩ := by
   rw [s2HP, map_mul, map_mul, map_inv, qHP_uHP, qHP_s1HP]
-  exact Subtype.ext sigma1_conj_u
+  exact Subtype.ext CertificateChecks.Parrott946.Alg.sigma1_conj_u
 
 theorem orderOf_s2HP : orderOf (s2HP D) = 3 := by
   rw [s2HP, ← MulAut.conj_apply, MulEquiv.orderOf_eq, orderOf_s1HP]
@@ -415,7 +405,7 @@ theorem exists_lift_t_commute :
     exact Subtype.ext hty.symm
   obtain ⟨x₁, -, hx₁, hx₁σ⟩ := exists_commute_mem_fibre (qHP D) (S := ⊤) hP1 le_top
     (not_three_dvd_card_ker_inf D ⊤) (m₀ := liftP D ⟨t, t_mem_Q⟩) (Subgroup.mem_top _)
-    (by rw [qHP_liftP]; exact htc _ _ _ (qHP_s1HP D) t_commute_sigma1)
+    (by rw [qHP_liftP]; exact htc _ _ _ (qHP_s1HP D) CertificateChecks.Parrott946.Alg.t_commute_sigma1)
   rw [qHP_liftP] at hx₁
   have hx₁C : x₁ ∈ Subgroup.centralizer ({s1HP D} : Set ↥(H z)) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -425,7 +415,7 @@ theorem exists_lift_t_commute :
     exact (commute_s1HP_s2HP D).eq.symm
   obtain ⟨x, hxC, hx, hxσ⟩ := exists_commute_mem_fibre (qHP D) hP2 hP2C
     (not_three_dvd_card_ker_inf D _) hx₁C
-    (by rw [hx₁]; exact htc _ _ _ (qHP_s2HP D) t_commute_sigma2)
+    (by rw [hx₁]; exact htc _ _ _ (qHP_s2HP D) CertificateChecks.Parrott946.Alg.t_commute_sigma2)
   refine ⟨x, hx.trans hx₁, ?_, ?_⟩
   · exact Subgroup.mem_centralizer_singleton_iff.mp hxC
   · exact (hxσ (s2HP D) (Subgroup.mem_zpowers _)).symm

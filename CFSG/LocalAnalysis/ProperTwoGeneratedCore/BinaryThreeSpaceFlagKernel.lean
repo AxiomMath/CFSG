@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BinaryThreeSpaceRegularS
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BinaryThreeSpaceSevenPoint
 public import Mathlib.CategoryTheory.Action.Concrete
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,8 +15,6 @@ namespace CFSG.ProperTwoGeneratedCore.BinaryThreeSpace
 
 open Module
 
-private theorem zmod2_eq_zero_or_one' : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
-
 section Eight
 
 variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] [Fintype W] [DecidableEq W]
@@ -25,7 +24,7 @@ theorem exists_dual_eq_one {w : W} (hw : w ≠ 0) : ∃ f : Module.Dual (ZMod 2)
   by_contra h
   push Not at h
   refine hw ((Module.forall_dual_apply_eq_zero_iff (ZMod 2) w).mp fun f => ?_)
-  rcases zmod2_eq_zero_or_one' (f w) with h0 | h1
+  rcases zmod2_cases (f w) with h0 | h1
   · exact h0
   · exact absurd h1 (h f)
 
@@ -34,7 +33,7 @@ theorem exists_eq_one_of_ne_zero {f : Module.Dual (ZMod 2) W} (hf : f ≠ 0) : �
   by_contra h
   push Not at h
   refine hf (LinearMap.ext fun w => ?_)
-  rcases zmod2_eq_zero_or_one' (f w) with h0 | h1
+  rcases zmod2_cases (f w) with h0 | h1
   · exact h0
   · exact absurd h1 (h w)
 
@@ -47,7 +46,7 @@ theorem card_filter_eq_zero (hW : Fintype.card W = 8) (φ : Module.Dual (ZMod 2)
   have hneg : (Finset.univ.filter fun v => ¬φ v = 1) = Finset.univ.filter fun v => φ v = 0 := by
     ext v
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases zmod2_eq_zero_or_one' (φ v) with h | h <;> simp [h]
+    rcases zmod2_cases (φ v) with h | h <;> simp [h]
   rw [hneg, Finset.card_univ, hW] at hpart
   rw [hW] at h1
   omega
@@ -378,7 +377,7 @@ theorem toMatrix_basisFlag (k : Fin 8) :
   rw [LinearMap.toMatrix_apply, Matrix.vecMulVec_apply]
   change b.repr (b.dualBasis.equivFun.symm (flagData k).2 (b j) •
     b.equivFun.symm (flagData k).1) i = _
-  rw [map_smul, Finsupp.smul_apply, repr_equivFun_symm, dualBasis_equivFun_symm_basis,
+  rw [map_smul, _root_.smul_apply, repr_equivFun_symm, dualBasis_equivFun_symm_basis,
     smul_eq_mul, mul_comm]
 
 end Basis
@@ -417,7 +416,7 @@ theorem natCard_traceZeroEnd (hV : finrank (ZMod 2) V = 3) :
   let b := Module.finBasisOfFinrankEq (ZMod 2) V hV
   have hsurj : Function.Surjective (LinearMap.trace (ZMod 2) V) := by
     intro c
-    rcases zmod2_eq_zero_or_one' c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · exact ⟨0, map_zero _⟩
     · refine ⟨1, ?_⟩
       rw [LinearMap.trace_one, hV]

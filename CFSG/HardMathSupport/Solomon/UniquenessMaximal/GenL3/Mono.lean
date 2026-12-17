@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.InndiagProxy
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -36,10 +37,6 @@ theorem exists_conj_into_mono [Finite F] (hF3 : 3 ∣ Nat.card Fˣ) (U : Subgrou
   have : m * g * m⁻¹ = monoHom 3 F y * ((monoHom 3 F y)⁻¹ * (m * g * m⁻¹)) := by group
   rw [this]
   exact Subgroup.mul_mem _ ⟨y, rfl⟩ hzr
-
-open Equiv in
-theorem perm_cube_cases : ∀ c : Perm (Fin 3), c ^ 3 = 1 → c ≠ 1 →
-    (c 0 = 1 ∧ c 1 = 2 ∧ c 2 = 0) ∨ (c 0 = 2 ∧ c 1 = 0 ∧ c 2 = 1) := by decide
 
 open Equiv in
 theorem perm_cube_card : Fintype.card {σ : Perm (Fin 3) // σ ^ 3 = 1} = 3 := by decide
@@ -128,7 +125,7 @@ theorem mono_diag_of_comm [Finite F] (U : Subgroup (GL (Fin 3) F))
           exact this)
       have hmk : monoHom 3 F (k : B) =
           Matrix.GeneralLinearGroup.scalar (Fin 3) ((k : MonoGroup 3 F).left 0) := by
-        rw [monoHom_apply, hk1, map_one, mul_one, ← diagHom_const]
+        rw [monoHom_apply, hk1, map_one, mul_one, ← StandardType.ggQ2s08rN_diagHom_const]
         congr 1
         funext i
         exact hconst i 0

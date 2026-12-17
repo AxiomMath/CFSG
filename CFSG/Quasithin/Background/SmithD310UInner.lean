@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.SmithD310UMat
 public import CFSG.Quasithin.EmptyFaithful.SmithD391Q
 public import CFSG.Quasithin.EmptyFaithful.SmithD391Count
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -116,27 +119,18 @@ section OddDegree
 
 variable {K : Type*} [Field K] [Finite K]
 
-theorem charP_two_of_card {m : ℕ} (hK : Nat.card K = 2 ^ m) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hp, hn⟩ := FiniteField.card K (ringChar K)
-  rw [Fintype.card_eq_nat_card, hK] at hn
-  have h1 : ringChar K ∣ 2 ^ m := by rw [hn]; exact dvd_pow_self _ n.ne_zero
-  have h3 : ringChar K = 2 :=
-    (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h1)
-  exact ringChar.of_eq h3
-
 theorem two_eq_zero_of_card {m : ℕ} (hK : Nat.card K = 2 ^ m) : (2 : K) = 0 := by
-  have := charP_two_of_card hK
+  have := char_two_of_card hK
   exact CharTwo.two_eq_zero
 
 theorem ringEquiv_apply_eq_of_sq {m : ℕ} (hK : Nat.card K = 2 ^ m) (hm : Odd m) (σ : K ≃+* K)
     (hσ : ∀ x, σ (σ x) = x) (x : K) : σ x = x := by
-  have := charP_two_of_card hK
+  have := char_two_of_card hK
   let _ : Algebra (ZMod 2) K := ZMod.algebra K 2
   have hcomm : ∀ r : ZMod 2, σ (algebraMap (ZMod 2) K r) = algebraMap (ZMod 2) K r := fun r =>
     congrArg (fun f : ZMod 2 →+* K => f r)
       (RingHom.ext_zmod (σ.toRingHom.comp (algebraMap (ZMod 2) K)) (algebraMap (ZMod 2) K))
-  let σ' : K ≃ₐ[ZMod 2] K := AlgEquiv.ofRingEquiv hcomm
+  let σ' : K ≃ₐ[ZMod 2] K := AlgEquiv.ofCommutes _ hcomm
   have hcard : Nat.card (K ≃ₐ[ZMod 2] K) = m := by
     rw [IsGalois.card_aut_eq_finrank]
     have h := FiniteField.pow_finrank_eq_natCard 2 K
@@ -200,16 +194,6 @@ theorem symm_mulVec_map (σ : K ≃+* K) (N : Matrix (Fin 3) (Fin 3) K) (w : Fin
     (fun i => σ.symm ((N.map σ *ᵥ w) i)) = N *ᵥ fun i => σ.symm (w i) := by
   funext i
   simp only [mulVec, dotProduct, Matrix.map_apply, map_sum, map_mul, RingEquiv.symm_apply_apply]
-
-theorem inv_mul_mulVec (A : GL (Fin 3) K) (w : Fin 3 → K) :
-    ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ ((A : Matrix (Fin 3) (Fin 3) K) *ᵥ w) =
-      w := by
-  rw [mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_mulVec]
-
-theorem mul_inv_mulVec (A : GL (Fin 3) K) (w : Fin 3 → K) :
-    (A : Matrix (Fin 3) (Fin 3) K) *ᵥ (((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ w) =
-      w := by
-  rw [mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_mulVec]
 
 theorem inv_conj_mulVec (A : GL (Fin 3) K) (N : Matrix (Fin 3) (Fin 3) K) (w : Fin 3 → K) :
     ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ
@@ -311,11 +295,6 @@ theorem coordMap_injective (E : U ≃* Multiplicative (Fin 3 → K)) (φ : MulAu
   simpa [coordMap] using h
 
 variable [Finite K]
-
-omit [Finite K] in
-theorem eq_one_of_mul_self (h2 : (2 : K) = 0) {x : K} (hx : x * x = 1) : x = 1 := by
-  have h : (x - 1) * (x - 1) = 0 := by linear_combination hx + (1 - x) * h2
-  exact sub_eq_zero.mp (mul_self_eq_zero.mp h)
 
 @[expose] noncomputable def slEquiv (hπ : (FFModel.nat (StatedSL 3 K)).RealizesVia H ⊤ ⊥ π) :
     SpecialLinearGroup (Fin 3) K ≃* ↥H :=
@@ -423,7 +402,7 @@ theorem mem_of_sq_eq_one {m : ℕ} (hK : Nat.card K = 2 ^ m) (hm : Odd m)
     have hdet : X.det = 1 := by
       have := congrArg Matrix.det hXX
       rw [det_mul, det_one] at this
-      exact eq_one_of_mul_self h2 this
+      exact eq_one_of_sq h2 this
     let g₀ : SpecialLinearGroup (Fin 3) K := ⟨X, hdet⟩
     have hφg : φ = ((ψ g₀ : ↥H) : MulAut U) := by
       refine MulEquiv.ext fun u => E.injective (Multiplicative.toAdd.injective ?_)
@@ -450,14 +429,6 @@ theorem mem_of_sq_eq_one {m : ℕ} (hK : Nat.card K = 2 ^ m) (hm : Odd m)
         map_eq_zero_iff _ σ.symm.injective] at this
       exact this
     rw [← mul_inv_mulVec A (f (Pi.single 0 1)), e2, mulVec_zero]
-
-omit [Finite K] in
-theorem coe_symm_apply (γ : ↥(StatedSL 3 K)) :
-    (((specialLinearGroupEquivStatedSL 3 K).symm γ : SpecialLinearGroup (Fin 3) K) :
-        Matrix (Fin 3) (Fin 3) K) = ((γ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) := by
-  have := specialLinearGroupEquivStatedSL_coe 3 K ((specialLinearGroupEquivStatedSL 3 K).symm γ)
-  rw [MulEquiv.apply_symm_apply] at this
-  exact this.symm
 
 theorem eq_one_of_forall_comm {m : ℕ} (hK : Nat.card K = 2 ^ m) (hm : Odd m)
     (hπ : (FFModel.nat (StatedSL 3 K)).RealizesVia H ⊤ ⊥ π) {x : ↥H}
@@ -796,7 +767,7 @@ theorem exists_matrices_abs [Finite Γ] {g : Γ} (hg : ¬ XMod.Iso ↥Λ Vt (g �
           simp only [inv_smul_smul, Subtype.coe_eta, MulEquiv.apply_symm_apply, toAdd_ofAdd,
             semiMap_mulVec_map] }
   · intro hP
-    obtain ⟨a, ha, hac⟩ := IsConcreteLE.not_le_iff_exists.mp hP
+    obtain ⟨a, ha, hac⟩ := not_le_iff_exists_mem_notMem.mp hP
     refine ⟨mat (χ ⟨a, ha⟩), ⟨⟨a, ha⟩, rfl⟩, fun h1 => hac ?_⟩
     exact hker ⟨a, ha⟩ (hmat_inj (h1.trans hmat_one.symm))
 
@@ -857,7 +828,7 @@ theorem exists_matrices (hD : D3Std M L T L V) (hlt : V < orbSup T V)
   have hstab : ∀ b : ↥M, (b : MulAut W) ∈ stabSub V → b • tilde L ⊤ V = tilde L ⊤ V := by
     intro b hb
     rw [smul_tildeQ hD.hyp.Mp_normal b V]
-    have h1 : (b : MulAut W) • V = V := mem_stabSub_iff_map_eq.1 hb
+    have h1 : (b : MulAut W) • V = V := StabLat.mem_stabSub_iff_map.1 hb
     rw [h1]
   have hPV : ∀ a ∈ A.subgroupOf M, a • tilde L ⊤ V = tilde L ⊤ V := fun a ha =>
     hstab a (hAV ha)

@@ -4,7 +4,9 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L34Abs
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L34Cls3
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L34Pgl
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourL34Check
-public import Certificates.Certificate5180
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import Certificates.Kernel.LocalComp.L34Aut.Glue
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -35,7 +37,7 @@ theorem wit_of_checks {i : Fin 4} {rT : Tab}
   exact witOK_spec enumerates_R hD hinv hr hw Exc hexc hy hy1 hyp hry
 
 theorem l34Facts : ∃ z, L34Facts z := by
-  have h : l34AutCheck enumS.tabs enumR.tabs = true := Certificates.certificate5180
+  have h : l34AutCheck enumS.tabs enumR.tabs = true := CertificateChecks.KernelLC.L34Aut.aut_true
   simp only [l34AutCheck, Bool.and_eq_true, and_assoc] at h
   obtain ⟨hz1, hz2, hz3, hz4, hz5, hz6, hz7, hz8, hz9, hz10, hz11, hz12, hi1, hi2, hi3, hi4,
     w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12⟩ := h
@@ -75,10 +77,10 @@ theorem l34Facts : ∃ z, L34Facts z := by
     exact not_mem_of_notInOK enumerates_S hz8 (tabRep_r₃.comp hzz)
   · intro d hd
     obtain ⟨a, ha, hda⟩ := enumerates_C₃.exists_pos hd
-    exact ((hda.comp hzrep).beq_iff (hzrep.comp hda)).1 ((allBelow_eq_true.1 hz9) a ha)
+    exact ((hda.comp hzrep).beq_iff (hzrep.comp hda)).1 ((KS.BfsReplay.allBelow_iff.1 hz9) a ha)
   · intro s hs hsz
     obtain ⟨k, hk, hsk⟩ := enumerates_S.exists_pos hs
-    have h1 := (allBelow_eq_true.1 hz10) k hk
+    have h1 := (KS.BfsReplay.allBelow_iff.1 hz10) k hk
     have h2 : (comp 42 enumS.tabs[k]! zT == comp 42 zT enumS.tabs[k]!) = true :=
       ((hsk.comp hzrep).beq_iff (hzrep.comp hsk)).2 hsz
     simp only [h2, Bool.not_true, Bool.false_or] at h1
@@ -256,12 +258,12 @@ theorem cfg_rep {z : Equiv.Perm (Fin 42)} (F : L34Facts z) (i : Fin 4) {p : ℕ}
     rw [map_mul, h.alpha_sq, map_one]
   have haN : rrR i ∈ normalizer (Xr : Set ↥R) := by
     have := Subgroup.mem_map_of_mem Φ.symm.toMonoidHom h.alpha_norm
-    rw [Transport.map_normalizer] at this
+    rw [normalizer_map_eq_of_equiv] at this
     have e : Φ.symm.toMonoidHom (Φ (rrR i)) = rrR i := Φ.symm_apply_apply _
     rwa [e] at this
   have hcomm : ⁅Xr, zpowers (rrR i)⁆ = Xr := by
     have := congrArg (Subgroup.map Φ.symm.toMonoidHom) h.comm
-    rw [Transport.map_commutator, Transport.map_zpowers, MulEquiv.symm_apply_apply] at this
+    rw [Transport.map_commutator, map_zpowers_mulEquiv, MulEquiv.symm_apply_apply] at this
     exact this
   set D : Set ↥R := {d | (d : Equiv.Perm (Fin 42)) ∈ CC i} with hD
   have hDnorm : ∀ d ∈ D, d ∈ normalizer (Xr : Set ↥R) := by
@@ -277,7 +279,7 @@ theorem cfg_rep {z : Equiv.Perm (Fin 42)} (F : L34Facts z) (i : Fin 4) {p : ℕ}
     have h1 := h.cent_norm ⟨d, hdS⟩ hcomm'
     rw [← hΦd] at h1
     have := Subgroup.mem_map_of_mem Φ.symm.toMonoidHom h1
-    rw [Transport.map_normalizer] at this
+    rw [normalizer_map_eq_of_equiv] at this
     have e : Φ.symm.toMonoidHom (Φ d) = d := Φ.symm_apply_apply _
     rwa [e] at this
   set Exc : Set ↥R := {y | i = 2 ∧ (y = ζ ∨ y = ζ⁻¹)} with hExc
@@ -318,7 +320,7 @@ theorem cfg_rep {z : Equiv.Perm (Fin 42)} (F : L34Facts z) (i : Fin 4) {p : ℕ}
     ext x
     rw [Subgroup.mem_map_equiv, hmemXr]
     simp
-  rw [hXX, hXrZ, Transport.map_zpowers]
+  rw [hXX, hXrZ, map_zpowers_mulEquiv]
 
 theorem l34AutOn_psl3Four :
     L34AutOn ↥S := by

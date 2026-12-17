@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointAbelian
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -78,7 +80,7 @@ theorem BorelData3.le_normalizer_QK_sup {P : Sylow 3 G} {M : Subgroup G} {x : G}
     (hcontain : ∀ m ∈ M, ∀ q ∈ hB.QK, m * q * m⁻¹ ∈ (P : Subgroup G) ⊔ O) :
     M ≤ normalizer ((hB.QK ⊔ O : Subgroup G) : Set G) := by
   intro m hm
-  refine mem_normalizer_of_map_conj_le ?_
+  refine mem_normalizer_of_map_le ?_
   rw [Subgroup.map_sup]
   refine sup_le ?_ ?_
   · rintro _ ⟨q, hq, rfl⟩
@@ -97,8 +99,8 @@ theorem BorelData3.le_normalizer_QK_sup {P : Sylow 3 G} {M : Subgroup G} {x : G}
     have h3 : o⁻¹ * q' * o = (o⁻¹ * (q' * o * q'⁻¹)) * q' := by group
     rw [h3]
     have hO' : q' * o * q'⁻¹ ∈ O := (mem_normalizer_iff.mp (hOM hq'M) o).mp ho
-    exact Subgroup.mul_mem _ (mem_sup_right (O.mul_mem (O.inv_mem ho) hO')) (mem_sup_left hq')
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (O.mul_mem (O.inv_mem ho) hO')) (Subgroup.mem_sup_left hq')
   · rintro _ ⟨o, ho, rfl⟩
-    exact mem_sup_right ((mem_normalizer_iff.mp (hOM hm) o).mp ho)
+    exact Subgroup.mem_sup_right ((mem_normalizer_iff.mp (hOM hm) o).mp ho)
 
 end CFSG.LocalAnalysis.RankFourTheoremC

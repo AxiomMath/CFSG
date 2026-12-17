@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3331
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -42,14 +43,6 @@ open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_inf_of_both {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  simp only [Subgroup.mem_inf] at hA hB ⊢
-  exact and_congr (hA x) (hB x)
-
 variable [Finite G]
 
 theorem stmt3_3_32_of
@@ -76,7 +69,7 @@ theorem stmt3_3_32_of
     omega
   have hT₁ : D ≤ Subgroup.normalizer
       ((pCoreOf 2 (X₁ ⊔ T) ⊓ pCoreOf 2 (X₂ ⊔ T) : Subgroup G) : Set G) :=
-    fun d hd => mem_normalizer_inf_of_both (hR₁ hd) (hR₂ hd)
+    fun d hd => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hR₁ hd) (hR₂ hd)
   rcases hcase with ⟨φ, hφT, hT₀⟩ | hJ
   · refine ⟨h1 ⟨φ⟩, ⟨φ⟩, φ, hφT, ?_⟩
     show D ≤ Subgroup.normalizer (preimageA2 T L φ : Set G)
@@ -85,15 +78,15 @@ theorem stmt3_3_32_of
   ·
     exfalso
     obtain ⟨B₀, hB₀⟩ :=
-      GammaExtra.exists_isMaxElemAbelian (pCoreOf 2 (X₁ ⊔ T) ⊓ pCoreOf 2 (X₂ ⊔ T))
+      exists_isMaxElemAbelian (pCoreOf 2 (X₁ ⊔ T) ⊓ pCoreOf 2 (X₂ ⊔ T))
     have hB₀Q := hJ B₀ hB₀
     have hDQ : D ≤ Subgroup.normalizer (qL L T : Set G) := by
       intro d hd
       have h1 := (isMaxElemAbelian_map_mulEquiv (MulAut.conj d)).mpr hB₀
-      rw [A38.map_conj_eq_iff.mpr (hT₁ hd)] at h1
+      rw [LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hT₁ hd)] at h1
       have h2 := hJ _ h1
       rw [hB₀Q] at h2
-      exact A38.map_conj_eq_iff.mp h2
+      exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h2
     exact h.not_le_normalizer h38 h39 h.toSetup331.pCoreOf_ne_bot
       (CFSG.LieType.BorelTits.pCoreOf_le 2 _) (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)
       hDQ

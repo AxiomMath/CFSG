@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenTwelveSolvSigmaDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.CZeroSubnormalCommute
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -24,11 +26,6 @@ theorem pCoreOf_le_of_isSylowOf_of_le {Y : Type*} [Group Y] [Finite Y]
   have hmap := Subgroup.map_mono (f := L.subtype) hcore
   rw [hQ, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hSL] at hmap
   exact hmap
-
-theorem conjAct_smul_eq_map_conj {Y : Type*} [Group Y] (g : Y) (J : Subgroup Y) :
-    ConjAct.toConjAct g • J = J.map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.pointwise_smul_def]
-  rfl
 
 theorem conjAct_subgroup_smul_eq_map_conj {Y : Type*} [Group Y]
     (Y₀ J : Subgroup Y) (y : Y₀) :

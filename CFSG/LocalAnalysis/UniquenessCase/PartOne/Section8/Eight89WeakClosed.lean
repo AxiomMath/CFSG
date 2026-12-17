@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight89Defs
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight89Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,30 +12,6 @@ open CFSG.Open Subgroup
 open CFSG.ABGLocalTools (IsSylowOf)
 open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.UniquenessCase.UC22.F08
-
-private theorem k89wc_map_conj_mul {G : Type} [Group G] (H : Subgroup G) (x y : G) :
-    (H.map (MulAut.conj x).toMonoidHom).map (MulAut.conj y).toMonoidHom =
-      H.map (MulAut.conj (y * x)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext h
-  simp [MulAut.conj_apply, mul_assoc]
-
-private theorem k89wc_map_conj_inv {G : Type} [Group G] (H : Subgroup G) (x : G) :
-    (H.map (MulAut.conj x).toMonoidHom).map (MulAut.conj x⁻¹).toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  have h : (MulAut.conj x⁻¹).toMonoidHom.comp (MulAut.conj x).toMonoidHom = MonoidHom.id G := by
-    ext y
-    simp [MulAut.conj_apply, mul_assoc]
-  rw [h, Subgroup.map_id]
-
-private theorem k89wc_map_conj_inv' {G : Type} [Group G] (H : Subgroup G) (x : G) :
-    (H.map (MulAut.conj x⁻¹).toMonoidHom).map (MulAut.conj x).toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  have h : (MulAut.conj x).toMonoidHom.comp (MulAut.conj x⁻¹).toMonoidHom = MonoidHom.id G := by
-    ext y
-    simp [MulAut.conj_apply, mul_assoc]
-  rw [h, Subgroup.map_id]
 
 theorem s889_weak_closed {G : Type} [Group G] [Finite G]
     (D : Data G) (h882 : R882 D) (h885 : R885 D) (h886 : R886 D) (h887 : R887 D)
@@ -47,7 +24,7 @@ theorem s889_weak_closed {G : Type} [Group G] [Finite G]
   have hZgM : Z.map (MulAut.conj g).toMonoidHom ≤ D.M := hg.trans (h887 L P hS)
   have hZ_le_Mg : Z ≤ D.M.map (MulAut.conj g⁻¹).toMonoidHom := by
     have h := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hZgM
-    rwa [k89wc_map_conj_inv] at h
+    rwa [StandardType.ggQ2s08t1c_map_conj_map_conj_inv] at h
   have hMg : D.M.map (MulAut.conj g⁻¹).toMonoidHom = D.M :=
     (h888 L P hS).2 g⁻¹ hZ_le_Mg
   have hgM : g ∈ D.M := by
@@ -102,7 +79,7 @@ theorem s889_weak_closed {G : Type} [Group G] [Finite G]
         (MulAut.conj a⁻¹).toMonoidHom ≤ P := by
       calc _ ≤ (P.map (MulAut.conj a).toMonoidHom).map (MulAut.conj a⁻¹).toMonoidHom :=
             Subgroup.map_mono (f := (MulAut.conj a⁻¹).toMonoidHom) (le_inf_iff.mp hQLa).2
-        _ = P := k89wc_map_conj_inv P a
+        _ = P := StandardType.ggQ2s08t1c_map_conj_map_conj_inv P a
     have h2 : (Z ⊔ Z.map (MulAut.conj g).toMonoidHom).map
         (MulAut.conj a⁻¹).toMonoidHom ≤ L := by
       calc _ ≤ L.map (MulAut.conj a⁻¹).toMonoidHom :=
@@ -118,20 +95,20 @@ theorem s889_weak_closed {G : Type} [Group G] [Finite G]
       (le_sup_right : Z.map (MulAut.conj g).toMonoidHom ≤
         Z ⊔ Z.map (MulAut.conj g).toMonoidHom)).trans hQmap_le
   have hZag : Z.map (MulAut.conj (a⁻¹ * g)).toMonoidHom ≤ P ⊓ L := by
-    simpa only [k89wc_map_conj_mul] using hZga'
+    simpa only [UC22.uc22p22d_map_conj_map_conj] using hZga'
   have hwc := (h886 L P hS).2.2.1
   have heq_a' : Z.map (MulAut.conj a⁻¹).toMonoidHom = Z := hwc a⁻¹ haM hZa'
   have heq_ag : Z.map (MulAut.conj (a⁻¹ * g)).toMonoidHom = Z :=
     hwc (a⁻¹ * g) (D.M.mul_mem haM hgM) hZag
   have hconj_eq : (Z.map (MulAut.conj g).toMonoidHom).map
       (MulAut.conj a⁻¹).toMonoidHom = Z.map (MulAut.conj a⁻¹).toMonoidHom := by
-    rw [k89wc_map_conj_mul, heq_ag, heq_a']
+    rw [UC22.uc22p22d_map_conj_map_conj, heq_ag, heq_a']
   calc Z.map (MulAut.conj g).toMonoidHom
       = ((Z.map (MulAut.conj g).toMonoidHom).map (MulAut.conj a⁻¹).toMonoidHom).map
           (MulAut.conj a).toMonoidHom :=
-        (k89wc_map_conj_inv' (Z.map (MulAut.conj g).toMonoidHom) a).symm
+        (map_conj_cancel (Z.map (MulAut.conj g).toMonoidHom) a).symm
     _ = (Z.map (MulAut.conj a⁻¹).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
           rw [hconj_eq]
-    _ = Z := k89wc_map_conj_inv' Z a
+    _ = Z := map_conj_cancel Z a
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

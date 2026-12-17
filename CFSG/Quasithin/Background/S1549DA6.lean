@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.S1549DA6Geo
 public import CFSG.Quasithin.Background.S1549DS
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -20,13 +23,13 @@ theorem isQuasisimple_card_of_isAlt6 {Y : Type} [Group Y] [Finite Y] (hY : IsAlt
     alternatingGroup.isSimpleGroup (by simp)
   have hsY : IsSimpleGroup Y := e6.isSimpleGroup
   have hc4 : 4 ≤ Nat.card (Fin 6) := by simp
-  obtain ⟨a, b, hab⟩ := FFC.exists_noncomm_of_center_eq_bot (alternatingGroup.center_eq_bot hc4)
+  obtain ⟨a, b, hab⟩ := exists_ne_comm_of_center_eq_bot (alternatingGroup.center_eq_bot hc4)
   have hnc : ∃ a b : Y, a * b ≠ b * a := by
     refine ⟨e6.symm a, e6.symm b, fun h => hab ?_⟩
     have := congrArg e6 h
     simpa using this
-  refine ⟨isQuasisimple_of_simple_nonab hsY hnc, ?_⟩
-  rw [Nat.card_congr e6.toEquiv, card_alternatingGroup1527d 6 (by norm_num)]
+  refine ⟨OddStandard.SmallF3.Omega.ff_isQuasisimple_of_simple hsY hnc, ?_⟩
+  rw [Nat.card_congr e6.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
   norm_num [Nat.factorial]
 
 theorem _root_.CFSG.Quasithin.S1549C.input49A6_of
@@ -112,11 +115,11 @@ theorem _root_.CFSG.Quasithin.S1549C.input49A6_of
     · exfalso
       obtain ⟨e7⟩ := h7
       have h1 := Nat.card_congr e7.toEquiv
-      rw [hLc', card_alternatingGroup1527d 7 (by norm_num)] at h1
+      rw [hLc', Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at h1
       norm_num [Nat.factorial] at h1
     · exfalso
       have h1 := card_of_isHat1527d hhat (by
-        rw [card_alternatingGroup1527d 6 (by norm_num)]
+        rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
         norm_num [Nat.factorial])
       omega
     · rwa [starOf_eq_starOfSub cx hb hLH,

@@ -37,7 +37,7 @@ theorem false_of_both_normal (hInv : KA5InvertsThree) {W : Type} [CommGroup W] [
   have htK : t ∈ Subgroup.normalizer (K : Set (MulAut W)) := hnormK htY
   have hL1 : L ≠ ⊥ :=
     (Subgroup.nontrivial_iff_ne_bot L).mp
-      (CFSG.LocalAnalysis.UniquenessCase.UC22.MinDegLow.nontrivial_of_isQuasisimple hcL.2.2)
+      (CGT.Foote82.nontrivial_of_isQuasisimple_inh hcL.2.2)
   have ht2' : t ^ 2 = 1 := by
     rw [← ht2]
     exact pow_orderOf_eq_one t
@@ -93,7 +93,7 @@ theorem false_of_both_normal (hInv : KA5InvertsThree) {W : Type} [CommGroup W] [
     have hz3 : z ^ 3 = 1 := by
       rw [← hzord]
       exact pow_orderOf_eq_one z
-    have hE : IsElemAbelian 3 (Subgroup.zpowers z) := isElemAbelian_zpowers hz3
+    have hE : IsElemAbelian 3 (Subgroup.zpowers z) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz3
     have hinv : ∀ x ∈ Subgroup.zpowers z, t * x * t⁻¹ = x⁻¹ := by
       intro x hx
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
@@ -133,8 +133,8 @@ theorem false_of_both_normal (hInv : KA5InvertsThree) {W : Type} [CommGroup W] [
         exact hcomm x hx k' hk'
       have hKnorm : K ≤ Subgroup.normalizer (L : Set (MulAut W)) :=
         hKcent.trans (Subgroup.centralizer_le_normalizer (L : Set (MulAut W)))
-      exact hKnorm.trans (le_stabSub_fixV (Y := Subgroup.normalizer (L : Set (MulAut W)))
-        (H := L) (fun y hy h hl => (Subgroup.mem_set_normalizer_iff.mp hy h).mp hl))
+      exact hKnorm.trans (H13.NQRigid.le_stabSub_fixV (J := Subgroup.normalizer (L : Set (MulAut W)))
+        (D := L) (fun y hy h hl => (Subgroup.mem_set_normalizer_iff.mp hy h).mp hl))
     have hKsimple : IsSimpleGroup ↥K := by
       obtain ⟨e⟩ := haK
       have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)

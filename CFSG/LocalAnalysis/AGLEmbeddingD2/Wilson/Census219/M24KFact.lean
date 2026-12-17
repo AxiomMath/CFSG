@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census219.M24Tc
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census219.Transport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census219.SylowExp
 public import CFSG.RankThree.PartTwo.Sec21.Item21Res7ProofCensus
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,7 +31,7 @@ theorem m24xA_mem : permOfArr 24 m24xA ∈ NativeSporadic.M24 := m24_threeSpec_r
 theorem m24_centralizer_map :
     (centralizer ({m24y} : Set NativeSporadic.M24)).map NativeSporadic.M24.subtype = m24TcQ := by
   rw [m24TcQ_eq]
-  exact map_subtype_centralizer m24y
+  exact map_subtype_centralizer_eq m24y
 
 theorem m24_layer :
     CFSG.inSubgroup CFSG.layer (centralizer ({m24y} : Set NativeSporadic.M24)) =
@@ -58,14 +59,14 @@ theorem m24_pow_three {y : NativeSporadic.M24} {k : ℕ} (hy : y ^ 3 ^ k = 1) : 
   have hQ : Nat.card ((closure (permsA 24 m24sA)).subgroupOf NativeSporadic.M24) = 3 ^ 3 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hS.1).toEquiv, hS.2]
     norm_num
-  refine pow_eq_one_of_pPower_of_exp 3 3 _ hQ (by rw [m24_card]; norm_num) (fun q hq => ?_) hy
+  refine pow_eq_one_of_pPower_of_exp 3 3 _ hQ (by rw [CFSG.Sporadic.Mathieu.card_M24]; norm_num) (fun q hq => ?_) hy
   apply Subtype.ext
   simpa using m24_sylow_exp (Subgroup.mem_subgroupOf.1 hq)
 
 theorem ks219M24 : KS219M24 := by
   intro X _ _ ⟨e⟩ x hx1 hxc
   obtain ⟨S, hScard, hSC, k, hk⟩ := isCentral218_data hxc
-  have hcardX : Nat.card X = 244823040 := by rw [Nat.card_congr e.toEquiv, m24_card]
+  have hcardX : Nat.card X = 244823040 := by rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.Mathieu.card_M24]
   have hb3 : (e x) ^ 3 = 1 := m24_pow_three (k := k) (by rw [← map_pow, hk, map_one])
   have hb1 : e x ≠ 1 := fun h => hx1 (e.injective (h.trans (map_one e).symm))
   have hord : orderOf ((e x : NativeSporadic.M24) : Perm (Fin 24)) = 3 := by
@@ -99,13 +100,13 @@ theorem ks219M24 : KS219M24 := by
           = Nat.card ↥((centralizer ({x} : Set X)).map e.toMonoidHom) :=
             (Subgroup.card_map_of_injective e.injective).symm
         _ = Nat.card ↥(centralizer ({e x} : Set NativeSporadic.M24)) := by
-            rw [Proving.centralizer_map_mulEquiv_wilson e x]
+            rw [map_centralizer_singleton_eq e x]
         _ = Nat.card ↥((centralizer ({e x} : Set NativeSporadic.M24)).map
               NativeSporadic.M24.subtype) :=
             (Subgroup.card_map_of_injective NativeSporadic.M24.subtype_injective).symm
         _ = Nat.card ↥(NativeSporadic.M24 ⊓
               centralizer ({((e x : NativeSporadic.M24) : Perm (Fin 24))} : Set (Perm (Fin 24)))) := by
-            rw [map_subtype_centralizer]
+            rw [map_subtype_centralizer_eq]
         _ = Nat.card ↥(centralizer ({((e x : NativeSporadic.M24) : Perm (Fin 24))} :
               Set (Perm (Fin 24))) ⊓ NativeSporadic.M24) := by rw [inf_comm]
         _ = Nat.card ↥(centralizer ({tp 24 m24Row3B.rep} : Set (Perm (Fin 24))) ⊓

@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.StandardType.GGA8NbrCoordLift
 public import CFSG.LocalAnalysis.StandardType.GGTableBNoncyclic
 public import CFSG.LocalAnalysis.StandardType.GGNbrMarkingLabel
 public import CFSG.LocalAnalysis.StandardType.GGD4OddCentVocab
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -97,10 +99,10 @@ private theorem a11ss_main {G : Type} [Group G] [Finite G]
       apply propext
       constructor
       · intro h
-        exact Subtype.ext (by rw [normalizerMonoidHom_apply_coe]; simpa using h)
+        exact Subtype.ext (by rw [GGRootNorm.coe_normalizerMonoidHom]; simpa using h)
       · intro h
         have := congrArg Subtype.val h
-        rw [normalizerMonoidHom_apply_coe] at this
+        rw [GGRootNorm.coe_normalizerMonoidHom] at this
         simpa using this
     rw [hx] at hψ
     rw [a11ss_largeEvenInduces_iff] at hψ
@@ -127,7 +129,7 @@ private theorem a11ss_main {G : Type} [Group G] [Finite G]
         MulAut.conj (κ₀ x) :=
     fun x => Classical.choose_spec (hInnerP _ (hI x) (hPE x))
   have hconj_inj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    mulAut_conj_injective (center_eq_bot_of_simple_nonabelian hna)
+    conj_injective_of_center_bot (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna)
   have hxy_aux : ∀ x y : ↥Bs,
       K'.normalizerMonoidHom ⟨((x * y : ↥Bs) : G)⁻¹, hBsN (Subgroup.inv_mem _ (x*y).2)⟩ =
         K'.normalizerMonoidHom ⟨((y : ↥Bs) : G)⁻¹, hBsN (Subgroup.inv_mem _ y.2)⟩ *
@@ -198,12 +200,12 @@ private theorem a11ss_main {G : Type} [Group G] [Finite G]
       have h2 : K'.normalizerMonoidHom ⟨(b : G), hBsN b.2⟩ = 1 :=
         ggInducedAut_injective_of_perfect hperf θ (by simpa using h1)
       have h3 : (b : G) ∈ Subgroup.centralizer (K' : Set G) :=
-        (normalizerMonoidHom_eq_one_iff (X := K') (hBsN b.2)).mp h2
+        (normalizerMonoidHom_eq_one_iff (A := K') (hBsN b.2)).mp h2
       exact Subgroup.mem_centralizer_iff.mp h3 k hk
     · rintro ⟨hbBs, hbK⟩
       apply hconj_inj
       have h2 : K'.normalizerMonoidHom ⟨(b : G), hBsN b.2⟩ = 1 :=
-        (normalizerMonoidHom_eq_one_iff (X := K') (hBsN b.2)).mpr hbK
+        (normalizerMonoidHom_eq_one_iff (A := K') (hBsN b.2)).mpr hbK
       have h1 : ggInducedAut θ (K'.normalizerMonoidHom ⟨(b : G), hBsN b.2⟩) = 1 := by
         rw [h2, map_one]
       rw [← hf_conj b] at h1
@@ -391,7 +393,7 @@ private theorem a11ss_main {G : Type} [Group G] [Finite G]
       intro β hβ
       have hc := congrArg (fun (a : MulAut ↥K') => (((a ((κ b : E₀) : ↥K')) : ↥K') : G))
         (hconjκ ⟨β, hβ⟩)
-      simp only [normalizerMonoidHom_apply_coe] at hc
+      simp only [GGRootNorm.coe_normalizerMonoidHom] at hc
       have hcomm : (((κ ⟨β, hβ⟩ : E₀) : ↥K') : G) * (((κ b : E₀) : ↥K') : G) =
           (((κ b : E₀) : ↥K') : G) * (((κ ⟨β, hβ⟩ : E₀) : ↥K') : G) :=
         congrArg (fun x : E₀ => ((x : ↥K') : G))
@@ -607,7 +609,7 @@ theorem a11SylowSplitInput_holds :
   have hInn : GGInnerDiagOn Bs K' := hRest.2.2.1.2 y' K' hnb
   have hmodL : StatedClassicalModel (L ⧸ Subgroup.center L) .PSL 4 2 3 := hA11.2.1
   have hCJ : Bs ⊓ Subgroup.centralizer (J : Set G) ≤ D :=
-    ggA8Nbr_bstar_inf_centralizer_J_le hMp hcfg hInnL hmodL hnb
+    a11_bstar_inf_centralizer_J_le hMp hcfg hInnL hmodL hnb
   have hJK : J ≤ K' := le_of_ggNbr hLB hcfg.1 hcfg.2.2 hExtra.1 hnb
   have hcardBs : Nat.card Bs = 7 ^ 4 := by
     rw [← hFrame.2.2.2.1]; exact hFrame.1.2.2.2.2.1

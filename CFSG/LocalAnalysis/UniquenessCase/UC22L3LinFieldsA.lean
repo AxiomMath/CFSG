@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22L3LinBasic
 public import CFSG.LocalAnalysis.UniquenessCase.UC22L3LinPGL
 import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneCoprimeCentral
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.LocalAnalysis.ComponentClassification.RankTwoL3EvenAut
 
 public section
 
@@ -62,13 +64,13 @@ theorem mem_ZS_iff {x : MulAut (projectiveSL 3 F)} :
 
 @[expose] noncomputable def t1 : GL (Fin 2) F :=
   ⟨!![1, 0; 0, -1], !![1, 0; 0, -1], by
-    ext i j; fin_cases i <;> fin_cases j <;> simp [mul_fin_two_apply], by
-    ext i j; fin_cases i <;> fin_cases j <;> simp [mul_fin_two_apply]⟩
+    ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply_two], by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply_two]⟩
 
 @[expose] noncomputable def t2 : GL (Fin 2) F :=
   ⟨!![0, 1; 1, 0], !![0, 1; 1, 0], by
-    ext i j; fin_cases i <;> fin_cases j <;> simp [mul_fin_two_apply], by
-    ext i j; fin_cases i <;> fin_cases j <;> simp [mul_fin_two_apply]⟩
+    ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply_two], by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply_two]⟩
 
 theorem rho_eq_one_iff [Finite F] (h2 : (2 : F) ≠ 0) (x : ↥(CS F)) :
     rho h2 x = 1 ↔ (x : MulAut (projectiveSL 3 F)) ∈ ZS F := by
@@ -147,7 +149,7 @@ theorem exists_of_mem_ZS [Finite F] (h2 : (2 : F) ≠ 0) {x : MulAut (projective
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [bM, h02, h12, h20, h21, c00, c01, c10, c11, ← hd] <;> field_simp
-  rw [hxA, hsc, map_mul, (ProjectivePlane.conjAut_eq_one_iff (by norm_num) _).2 ⟨_, rfl⟩, one_mul]
+  rw [hxA, hsc, map_mul, (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (by norm_num) _).2 ⟨_, rfl⟩, one_mul]
 
 theorem isCyclic_ZS [Finite F] (h2 : (2 : F) ≠ 0) : IsCyclic ↥(ZS F) := by
   set f : Fˣ →* MulAut (projectiveSL 3 F) :=
@@ -183,21 +185,6 @@ theorem KS_le_CS : KS F ≤ CS F := by
   rw [← piC_bSL]
   exact (piC _).2
 
-theorem conj_injective_Y : Function.Injective
-    (MulAut.conj : projectiveSL 3 F →* MulAut (projectiveSL 3 F)) := by
-  intro a b hab
-  have hc : b⁻¹ * a ∈ Subgroup.center (projectiveSL 3 F) := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have h : a * z * a⁻¹ = b * z * b⁻¹ := by
-      simpa only [MulAut.conj_apply] using congrArg (fun φ : MulAut _ => φ z) hab
-    calc z * (b⁻¹ * a) = b⁻¹ * (b * z * b⁻¹) * a := by group
-      _ = b⁻¹ * (a * z * a⁻¹) * a := by rw [h]
-      _ = b⁻¹ * a * z := by group
-  rw [center_projectiveSL_three_eq_bot, Subgroup.mem_bot] at hc
-  calc a = b * (b⁻¹ * a) := by group
-    _ = b := by rw [hc, mul_one]
-
 theorem eq_one_of_mem_KS_ZS [Finite F] (h2 : (2 : F) ≠ 0) {x : MulAut (projectiveSL 3 F)}
     (hxK : x ∈ KS F) (hxZ : x ∈ ZS F) (hodd : Odd (orderOf x)) : x = 1 := by
   obtain ⟨s, ⟨B, rfl⟩, rfl⟩ := hxK
@@ -225,7 +212,7 @@ theorem eq_one_of_mem_KS_ZS [Finite F] (h2 : (2 : F) ≠ 0) {x : MulAut (project
     have h2' : (MulAut.conj (tInv : projectiveSL 3 F)) ^ 2 = 1 := by
       rw [← map_pow, sq, tInv_mul_self, map_one]
     have hne : MulAut.conj (tInv : projectiveSL 3 F) ≠ 1 := fun h =>
-      tInv_ne_one h2 (conj_injective_Y (by rw [h, map_one]))
+      tInv_ne_one h2 (ComponentClassification.RankTwoL3Even.conj_injective_projectiveSL (by rw [h, map_one]))
     have hord : orderOf (MulAut.conj (tInv : projectiveSL 3 F)) = 2 :=
       orderOf_eq_prime h2' hne
     rw [hord] at hodd
@@ -276,12 +263,12 @@ theorem coe_blkHom_eSL_inv (h2 : (2 : F) ≠ 0) :
       Matrix (Fin 2) (Fin 2) F) = !![0, 1; -1, 0] := by
   have h : blkHom h2 ⟨SpecialLinearGroup.toGL eSL, toGL_eSL_mem_CenG⟩ *
       ⟨!![0, 1; -1, 0], !![0, -1; 1, 0], by
-        ext i j; fin_cases i <;> fin_cases j <;> simp [mul_fin_two_apply], by
-        ext i j; fin_cases i <;> fin_cases j <;> simp [mul_fin_two_apply]⟩ = 1 := by
+        ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply_two], by
+        ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply_two]⟩ = 1 := by
     apply Units.ext
     rw [Units.val_mul, coe_blkHom_eSL]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [mul_fin_two_apply]
+    fin_cases i <;> fin_cases j <;> simp [mul_apply_two]
   rw [inv_eq_of_mul_eq_one_right h]
 
 theorem rho_eA [Finite F] (h2 : (2 : F) ≠ 0) (he : eA F ∈ CS F) :
@@ -391,7 +378,7 @@ theorem mem_KS_of_inv [Finite F] (h2 : (2 : F) ≠ 0) (x w : ↥(CS F)) (hx : Od
   obtain ⟨W, rfl⟩ := piC_surjective w
   have h1 : piC (W * A * W⁻¹ * A) = 1 := by
     rw [map_mul, map_mul, map_mul, map_inv, hw, inv_mul_cancel]
-  obtain ⟨u, hu⟩ := (ProjectivePlane.conjAut_eq_one_iff (by norm_num) _).1
+  obtain ⟨u, hu⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (by norm_num) _).1
     (congrArg Subtype.val h1)
   have hsq : chiHom h2 A ^ 2 = 1 := by
     have e : W * A * W⁻¹ * A = ⟨GeneralLinearGroup.scalar (Fin 3) u, scalar_mem_CenG u⟩ :=
@@ -403,7 +390,7 @@ theorem mem_KS_of_inv [Finite F] (h2 : (2 : F) ≠ 0) (x w : ↥(CS F)) (hx : Od
     rw [sq, h]
   obtain ⟨k, hk⟩ := hx
   have hm : piC (A ^ orderOf (piC A)) = 1 := by rw [map_pow, pow_orderOf_eq_one]
-  obtain ⟨v, hv⟩ := (ProjectivePlane.conjAut_eq_one_iff (by norm_num) _).1
+  obtain ⟨v, hv⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (by norm_num) _).1
     (congrArg Subtype.val hm)
   have hpow : chiHom h2 A ^ orderOf (piC A) = 1 := by
     have e : A ^ orderOf (piC A) = ⟨GeneralLinearGroup.scalar (Fin 3) v, scalar_mem_CenG v⟩ :=
@@ -443,7 +430,7 @@ theorem mem_KS_of_inv [Finite F] (h2 : (2 : F) ≠ 0) (x w : ↥(CS F)) (hx : Od
     Units.ext (by rw [SpecialLinearGroup.coe_GL_coe_matrix])
   have hconj : conjAut 3 F (A : GL (Fin 3) F) = conjAut 3 F (A' : GL (Fin 3) F) := by
     rw [hA', Subgroup.coe_mul, map_mul,
-      (ProjectivePlane.conjAut_eq_one_iff (by norm_num) _).2 ⟨_, rfl⟩, one_mul]
+      (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (by norm_num) _).2 ⟨_, rfl⟩, one_mul]
   rw [coe_piC, hconj, hAg, ← hB, conjAut_toGL_eq]
   rfl
 

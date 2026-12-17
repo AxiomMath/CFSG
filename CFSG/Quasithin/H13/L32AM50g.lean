@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32AM50f
 public import CFSG.Quasithin.Background.SmithB45Alt7Res
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -141,7 +142,7 @@ theorem card_stabHat_eq (h16 : Nat.card (Hat V H W) = 16) {X : Subgroup (Hat V H
       _ = Nat.card (C.stabHat X) := by
           rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
   have hle := Finset.card_le_mul_card_image (f := f) (Finset.univ : Finset B45Alt7.A7) _ hfib
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card, Alt7.card_alt7] at hle
+  rw [Finset.card_univ, ← Nat.card_eq_fintype_card, card_alt7] at hle
   have hdvd := C.card_stabHat_dvd h16 hX
   have hpos : 0 < Nat.card (C.stabHat X) := Nat.card_pos
   have hge : 72 ≤ Nat.card (C.stabHat X) := by nlinarith

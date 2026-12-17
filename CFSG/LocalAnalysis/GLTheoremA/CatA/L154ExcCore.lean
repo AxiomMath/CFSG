@@ -47,23 +47,6 @@ theorem l154_marking_transport {X Y : Type*} [Group X] [Group Y] (hY : commutato
   rw [e]
   exact hθ
 
-theorem l154_marking_or {X : Type*} [Group X] {P₁ P₂ : LargeEvenMarkProp X}
-    (h : LargeEvenMarking X fun lab R _ I F θ => P₁ lab R I F θ ∨ P₂ lab R I F θ) :
-    LargeEvenMarking X P₁ ∨ LargeEvenMarking X P₂ := by
-  obtain ⟨hX, lab, hlab, hraw⟩ := h
-  have hraw' := CFSG.StandardType.Canonical.largeEvenRawDatum_mono
-    (Q' := fun R _ I F => (IsSimpleGroup R ∧ (∃ a b : R, a * b ≠ b * a) ∧
-        ∃ θ : X ⧸ Subgroup.center X ≃* R, P₁ lab R I F θ) ∨
-      (IsSimpleGroup R ∧ (∃ a b : R, a * b ≠ b * a) ∧
-        ∃ θ : X ⧸ Subgroup.center X ≃* R, P₂ lab R I F θ))
-    (by
-      rintro R _ I F ⟨hs, hna, θ, hθ | hθ⟩
-      · exact Or.inl ⟨hs, hna, θ, hθ⟩
-      · exact Or.inr ⟨hs, hna, θ, hθ⟩) hraw
-  rcases MI.canonRawDatum_or hraw' with h1 | h2
-  · exact Or.inl ⟨hX, lab, hlab, h1⟩
-  · exact Or.inr ⟨hX, lab, hlab, h2⟩
-
 theorem l154_induces_transfer {P₁ C M : Type*} [Group P₁] [Group C] [Group M] {JP : Subgroup C}
     {Ri : Subgroup M} (e : ↥JP ≃* ↥Ri) (e₀ : P₁ ≃* ↥JP ⧸ Subgroup.center ↥JP) (A : MulAut P₁)
     (ψ : MulAut ↥JP) (hA : ∀ s, e₀ (A s) = onCenterQuotient ψ (e₀ s)) (σ : M → M)
@@ -188,7 +171,7 @@ theorem l154_lang_of_model {p : ℕ} (hp : p.Prime) {Ω : Type} [Group Ω] [Fini
   have hJPc : GLAPComponent p (fixSubgroup φx) JP :=
     l154_JImage_glaPComponent hp hxp hxN hJ θ φx hindx
   have hTame :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame SL hTa hap ha1
+    HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame SL hTa hap ha1
   have hPIL : PerfectInLayer φx :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.perfectInLayer_of_langSetup SL ι hι
       hrange φx hβ hTa hap ha1 hTame

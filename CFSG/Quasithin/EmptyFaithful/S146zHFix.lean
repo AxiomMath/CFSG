@@ -11,7 +11,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSem
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
 public import CFSG.Quasithin.Background.A1cTransferVariants
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.G10Four
 public import CFSG.Quasithin.Background.G10Three
 public import CFSG.Quasithin.Background.G2Relaxed
@@ -38,6 +37,8 @@ public import CFSG.Quasithin.EmptyFaithful.S151cCasei
 public import CFSG.Quasithin.EmptyFaithful.S151cStmt
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabInputs
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -59,7 +60,7 @@ theorem clsU_mem_kOf_uHi (S : Setting146 G T M) (hH : IsHTM T M H)
   have hUZ : conjClosure (VZ T M) H ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) :=
     S.conjClosure_le_normalizer_Z hH
   have hcomm_le : ⁅conjClosure (VZ T M) H, Hi⁆ ≤ conjClosure (VZ T M) H :=
-    S145.commutator_le_of_le_normalizer (hHi.trans hHU)
+    commutator_le_left_of_le_normalizer (hHi.trans hHU)
   have hAN : ⁅conjClosure (VZ T M) H, Hi⁆ ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) :=
     hcomm_le.trans hUZ
   have hmul : (↑(⁅conjClosure (VZ T M) H, Hi⁆ ⊔ quasithinOmegaOneCenter T) : Set G) =
@@ -71,7 +72,7 @@ theorem clsU_mem_kOf_uHi (S : Setting146 G T M) (hH : IsHTM T M H)
   have hkUK : k ∈ ⁅conjClosure (VZ T M) H, H⁆ := Subgroup.commutator_mono le_rfl hHi hk
   have h1 := clsU_mem_kOf h hkUK
   have h2 : clsU h hu =
-      clsU h (S145.commutator_le_of_le_normalizer hHU hkUK) := by
+      clsU h (commutator_le_left_of_le_normalizer hHU hkUK) := by
     rw [clsU_eq_iff]
     have e : (k * z)⁻¹ * k = z⁻¹ := by group
     rw [e]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.AlphaFunctor
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -258,7 +259,7 @@ theorem not_isCyclic_commutator_q8 {P Q : Subgroup Γ} {z : Γ} (hP : IsPGroup 5
       rw [ha₀]
       exact Nat.Coprime.pow_right _ (by norm_num)
     exact Nat.Coprime.coprime_dvd_left h2 hcopP
-  have hcc := CFSG.HardMathSupport.Solomon.Coordinator.coprime_commutator_commutator_eq' hzP' hcop
+  have hcc := GH74.GLS.Stage2.Signalizer.Odd87.CoreA.commutator_commutator_eq_of_coprime hzP' hcop
   have hPK : ⁅P, Subgroup.zpowers z⁆ = ⊥ := hcc.symm.trans hKz
   obtain ⟨p, hp, hzp⟩ := hz
   have hmem : ⁅p, z⁆ ∈ ⁅P, Subgroup.zpowers z⁆ :=

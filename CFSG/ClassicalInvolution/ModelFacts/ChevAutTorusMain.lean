@@ -309,13 +309,6 @@ theorem cartanE6_nb : ∀ k : Fin 6, ∃ j : Fin 6, Tag.cartan .E6 j k = -1 := b
 theorem cartanE7_nb : ∀ k : Fin 7, ∃ j : Fin 7, Tag.cartan .E7 j k = -1 := by decide
 theorem cartanE8_nb : ∀ k : Fin 8, ∃ j : Fin 8, Tag.cartan .E8 j k = -1 := by decide
 
-theorem cartanE6_offDiag :
-    ∀ i j : Fin 6, i ≠ j → Tag.cartan .E6 i j = 0 ∨ Tag.cartan .E6 i j = -1 := by
-  intro i j hij
-  have h : i = j ∨ Tag.cartan .E6 i j = 0 ∨ Tag.cartan .E6 i j = -1 := by
-    fin_cases i <;> fin_cases j <;> decide
-  exact h.resolve_left hij
-
 theorem cartanE7_offDiag :
     ∀ i j : Fin 7, i ≠ j → Tag.cartan .E7 i j = 0 ∨ Tag.cartan .E7 i j = -1 := by
   intro i j hij
@@ -394,7 +387,7 @@ theorem toral_E6 {p : ℕ} [Fact p.Prime] [CharP F p] (hp2 : p ≠ 2) (hq : 5 �
   have hS := torusSetup_E6 F
   have hfin := finite_minGroup e6Data_valid F
   exact toral_ambient (p := p) hS (liftsToNormalForm_E6 F) hp2 hq (by show 0 < 6; norm_num)
-    (fun k => isLongest_single_E6 rfl _ k) cartanE6_nb cartanE6_offDiag (hC_E6 F) ψ hψ σ hσ2 hσr
+    (fun k => isLongest_single_E6 rfl _ k) cartanE6_nb TauCetiBridge.Twisted.cartan_E6_off (hC_E6 F) ψ hψ σ hσ2 hσr
     k₀ (fun i s => hfix i _ ((hS.H_iff i _).2 ⟨s, rfl⟩))
 
 theorem toral_E7 {p : ℕ} [Fact p.Prime] [CharP F p] (hp2 : p ≠ 2) (hq : 5 ≤ Nat.card F)

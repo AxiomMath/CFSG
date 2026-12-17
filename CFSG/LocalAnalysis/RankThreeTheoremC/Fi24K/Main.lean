@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoFiTwentyFour
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoSporMax
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoTools
 public import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityReduction
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -81,7 +83,7 @@ theorem nonempty_mulEquiv_he_of_isKGroup (hb : LieOrderBridge) (hOrd : SporadicO
   rcases hcases with hY | ⟨lam, hlam7, hXlam⟩
   ·
     have hCy : Subgroup.centralizer ({Y7} : Set J) ≤ W' :=
-      (centralizer_singleton_le_normalizer_zpowers Y7).trans (hEtN Y7 hY hYne)
+      (ggCentralizer_le_normalizer_zpowers Y7).trans (hEtN Y7 hY hYne)
     exfalso
     apply hWtop
     have htop : (⊤ : Subgroup J) ≤ W' := by
@@ -93,7 +95,7 @@ theorem nonempty_mulEquiv_he_of_isKGroup (hb : LieOrderBridge) (hOrd : SporadicO
       subst h0
       simp only [pow_zero, mul_one] at hXlam
       have hCX : Subgroup.centralizer ({X7} : Set J) ≤ W' :=
-        (centralizer_singleton_le_normalizer_zpowers X7).trans (hEtN X7 hXlam hXne)
+        (ggCentralizer_le_normalizer_zpowers X7).trans (hEtN X7 hXlam hXne)
       exfalso
       apply hWtop
       have htop : (⊤ : Subgroup J) ≤ W' := by
@@ -122,7 +124,7 @@ theorem nonempty_mulEquiv_he_of_isKGroup (hb : LieOrderBridge) (hOrd : SporadicO
       obtain ⟨H, hHcl, ⟨eH⟩, hQH, h, hhH, hhw⟩ := exists_he_le_closure (lam := lam) h1 h6
       have hHW : H ≤ W' := by
         refine hHcl.trans ((Subgroup.closure_le W').2 (Set.union_subset hNc ?_))
-        exact (centralizer_singleton_le_normalizer_zpowers _).trans
+        exact (ggCentralizer_le_normalizer_zpowers _).trans
           (hEtN _ hXlam (fun hne => hwc (hne ▸ Subgroup.one_mem _)))
       obtain ⟨bHe⟩ := CFSG.Sporadic.Bridge.He.nonempty_mulEquiv
       have eC : H ≃* CFSG.Blueprint.NativeSporadic.Carrier .He := eH.trans bHe.symm
@@ -180,7 +182,7 @@ theorem threeFourTwoAt_fi24Prime_of_isKGroup (hb : LieOrderBridge) (hOrd : Spora
       rw [← hWdef, htop, Subgroup.map_top_of_surjective _ e.surjective]
     intro k hk
     exact Subgroup.mem_subgroupOf.mp (h1 ▸ Subgroup.mem_top (⟨k, hk⟩ : K))
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   have hTc : Nat.card (T : Subgroup K) = 7 ^ 3 := by
     rw [Sylow.card_eq_multiplicity, hfac]
   have hRKc : Nat.card ((R : Subgroup Y) ⊓ K : Subgroup Y) = 7 ^ 3 := by

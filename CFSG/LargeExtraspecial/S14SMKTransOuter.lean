@@ -44,33 +44,6 @@ theorem card_L0_ge_succ (S : Setting G) {g : G} (hxM : g * S.z * g⁻¹ ∈ S.M)
         Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by norm_num) h4)
     _ = Nat.card (S.L0 g) := h1.symm
 
-theorem isPGroup_Lbar (S : Setting G) (g : G) : IsPGroup 2 (S.Lbar g) := by
-  have h1 : IsPGroup 2 (S.L0 g) := (S.conjBy g).isPGroup_QG.to_le (S.L0_le_Qa g)
-  have h2 : IsPGroup 2 ((S.L0 g).subgroupOf S.M) :=
-    h1.of_equiv (subgroupOfEquivOfLe (S.L0_le_M g)).symm
-  exact h2.map _
-
-theorem conj_mem_Lbar_of_commute (S : Setting G) {g m' : G} (hm'M : m' ∈ S.M)
-    (hm'x : Commute m' (g * S.z * g⁻¹)) {s : S.O} (hs : s ∈ S.Lbar g) :
-    S.ρ ⟨m', hm'M⟩ * s * (S.ρ ⟨m', hm'M⟩)⁻¹ ∈ S.Lbar g := by
-  obtain ⟨⟨k, hkM⟩, hkL, rfl⟩ := hs
-  have hkL' : k ∈ S.L0 g := mem_subgroupOf.mp hkL
-  have hcM : m' * k * m'⁻¹ ∈ S.M := S.M.mul_mem (S.M.mul_mem hm'M hkM) (S.M.inv_mem hm'M)
-  have hmL : m' * k * m'⁻¹ ∈ S.L0 g :=
-    ⟨(S.conjBy g).conj_mem_QG (mem_centralizer_singleton_iff.mpr hm'x.eq) hkL'.1, hcM⟩
-  refine ⟨⟨_, hcM⟩, mem_subgroupOf.mpr hmL, ?_⟩
-  rw [show (⟨m' * k * m'⁻¹, hcM⟩ : S.M) = ⟨m', hm'M⟩ * ⟨k, hkM⟩ * ⟨m', hm'M⟩⁻¹ from
-    Subtype.ext rfl, map_mul, map_mul, map_inv]
-
-theorem commute_of_mem_Lbar (S : Setting G) {g : G} (hxM : g * S.z * g⁻¹ ∈ S.M) {s : S.O}
-    (hs : s ∈ S.Lbar g) : s * S.ρ ⟨_, hxM⟩ = S.ρ ⟨_, hxM⟩ * s := by
-  obtain ⟨⟨k, hkM⟩, hkL, rfl⟩ := hs
-  have hkL' : k ∈ S.L0 g := mem_subgroupOf.mp hkL
-  have hkx : k * (g * S.z * g⁻¹) = (g * S.z * g⁻¹) * k :=
-    mem_centralizer_singleton_iff.mp (mem_centralizer_of_mem_Qa S hkL'.1)
-  rw [← map_mul, ← map_mul]
-  exact congrArg S.ρ (Subtype.ext hkx)
-
 theorem exists_commute_eq_of_not_isConj (S : Setting G) {g : G} (hxM : g * S.z * g⁻¹ ∈ S.M)
     (hxz : ¬ IsConj S.z (g * S.z * g⁻¹ * S.z)) {mp : S.Mbar}
     (hmp : mp * rhoM S ⟨_, hxM⟩ = rhoM S ⟨_, hxM⟩ * mp) :
@@ -135,7 +108,7 @@ theorem tvP_conj_mem_of_fix (ψ : Mbar0 S ≃* T46) {g : G} (hxM : g * S.z * g�
   obtain ⟨m', hm'x, hm'⟩ := exists_commute_eq_of_not_isConj S hxM hxz hcomm
   rw [← hm'] at hpmp
   refine ⟨rhoM S m' * m * (rhoM S m')⁻¹, ⟨mem_subgroupOf.mpr ?_, ?_⟩, ?_⟩
-  · exact conj_mem_Lbar_of_commute S m'.2 hm'x (mem_subgroupOf.mp hm.1)
+  · exact GF2Type.SmithTypeE.L6.conj_mem_Lbar_of_commute S m'.2 hm'x (mem_subgroupOf.mp hm.1)
   · exact (timmesfeldFStar_normal S.Mbar).conj_mem _ hm.2 _
   · have e : piM S ψ (rhoM S m' * m * (rhoM S m')⁻¹) =
         piM S ψ (rhoM S m') * piM S ψ m * (piM S ψ (rhoM S m'))⁻¹ := by
@@ -153,7 +126,7 @@ theorem false_of_outer (ψ : Mbar0 S ≃* T46) (hw : S.width = 10)
         ∀ r ∈ R, tvP p * r * (tvP p)⁻¹ ∈ R) →
       R = ⊥) : False := by
   have hKp : IsPGroup 2 ((S.Lbar g).subgroupOf S.Mbar) :=
-    (isPGroup_Lbar S g).of_equiv (subgroupOfEquivOfLe (S.Lbar_le_Mbar g)).symm
+    (GF2Type.SmithTypeE.L6.isPGroup_Lbar S g).of_equiv (subgroupOfEquivOfLe (S.Lbar_le_Mbar g)).symm
   have hRp : IsPGroup 2 (((S.Lbar g).subgroupOf S.Mbar ⊓ Mbar0 S).map (piM S ψ)) :=
     (hKp.to_inf_left (K := Mbar0 S)).map _
   have hRT : ((S.Lbar g).subgroupOf S.Mbar ⊓ Mbar0 S).map (piM S ψ) ≤ T46 := by

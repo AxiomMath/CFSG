@@ -17,7 +17,7 @@ theorem beta_parts {j : Nat} (hj : j < 3) :
     betaT j = tabT (CFSG.KS.Raw.unpack 11200 14 (BK j)) ∧ Cn (BK j) ∧
       invT 11200 (betaT j) = tabT (CFSG.KS.Raw.unpack 11200 14 (BKI j)) ∧ Cn (BKI j) ∧
       permOK 11200 (betaT j) = true ∧ invOK 11200 (betaT j) (invT 11200 (betaT j)) = true :=
-  word_inv (lettersOK_getD betaWords_letters j)
+  word_inv (wkLettersOK_getD betaWords_letters j)
     (List.all_eq_true.1 (Bool.and_eq_true_iff.1 e1_inv).1 j (List.mem_range.2 hj))
 
 theorem t_parts :
@@ -102,7 +102,7 @@ theorem sigBeta_eq {b j : Nat} (hb : b < 2) (hj : j < 3) :
   · simp only [↓reduceIte]
     exact ⟨(beta_parts hj).1, (beta_parts hj).2.1⟩
   · simp only [one_ne_zero, ↓reduceIte]
-    exact wordTbl_eq (lettersOK_sigWord (betaWords.getD j []))
+    exact wordTbl_eq (CFSG.KD.TwoHS.wkLettersOK_sigWord (betaWords.getD j []))
 
 theorem realEq_of {lw : List Nat} {b : Nat} {d : List Nat} {j : Nat} (hb : b < 2) (hj : j < 3)
     (hl : lettersOK lw = true) (h : realK lw b d j = true) : realEq lw b d j = true := by

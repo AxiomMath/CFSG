@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ShapeCPrimeTrans
+import Certificates.Kernel.OmegaEight.CPrimeEval
 
 public section
 
@@ -28,7 +29,7 @@ section Order3
 theorem order3_facts : bmulVec 6 6 (genRows .plus 0) 1 = 1 ∧
     (∀ x < 64, bmulVec 6 6 (genRows .plus 0) (bmulVec 6 6 (genRows .plus 0)
       (bmulVec 6 6 (genRows .plus 0) x)) = x) ∧ bmulVec 6 6 (genRows .plus 0) 2 ≠ 2 := by
-  have h := order3Check_eq
+  have h := CertificateChecks.KernelO8.cp_order3
   simp only [order3Check, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
     bne_iff_ne, ne_eq] at h
   exact ⟨h.1.1, h.1.2, h.2⟩

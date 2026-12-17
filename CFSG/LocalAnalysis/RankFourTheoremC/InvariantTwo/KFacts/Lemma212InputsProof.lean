@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma212In
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma212InputsProofBSU
 public import CFSG.LocalAnalysis.ComponentClassification.GoldschmidtTDGriess
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -31,7 +32,7 @@ theorem gl83OutDiagPowerMap_of_tables (hGA : CFSG.Open.GriessAllModelsStatement)
           Quotient.instSubsingletonQuotient _
         exact absurd e.injective.subsingleton (not_subsingleton _)
       · exact hp5.trans (Nat.le_of_dvd hn0 hpn)
-    obtain ⟨r, m, hr, hchar, -, hKr⟩ := exists_char_pow_card K
+    obtain ⟨r, m, hr, hchar, -, hKr⟩ := exists_charP_card K
     have : Fact r.Prime := ⟨hr⟩
     obtain ⟨f, -, hqf⟩ : ∃ f ≤ m, q = r ^ f := by
       refine (Nat.dvd_prime_pow hr).1 ?_

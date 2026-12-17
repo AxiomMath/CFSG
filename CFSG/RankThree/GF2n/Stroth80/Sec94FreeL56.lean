@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec94FreeL7
 public import CFSG.RankThree.GF2n.Stroth80.Sec97FiveLineX
 public import CFSG.RankThree.GF2n.Stroth80.Sec92SplitN
 public import CFSG.RankThree.GF2n.Stroth80.Sec94FreeL56U
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec39Rt
 
 public section
 
@@ -261,7 +262,7 @@ theorem l56_mem_CN_of_comm_uline (h34 : Stroth34Statement) (h311a : Stroth311aSt
       exact mul_left_cancel₀ hi h'
     have hB'1 : ((B'⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) = 1 := by
       ext i' j
-      obtain ⟨g₁, hg₁⟩ := HS9.exists_sl2_mulVec_eq hb (hsingle i')
+      obtain ⟨g₁, hg₁⟩ := exists_sl2_mulVec_eq hb (hsingle i')
       have h := congrFun (hrow g₁.transpose) j
       rw [Matrix.SpecialLinearGroup.coe_transpose, Matrix.vecMul_transpose, hg₁,
         Matrix.single_one_vecMul] at h
@@ -296,7 +297,7 @@ theorem l56_mem_CN_of_comm_uline (h34 : Stroth34Statement) (h311a : Stroth311aSt
       exact mul_right_cancel₀ hj h'
     have hA'1 : (A' : Matrix (Fin 2) (Fin 2) K) = 1 := by
       ext i j'
-      obtain ⟨g₁, hg₁⟩ := HS9.exists_sl2_mulVec_eq ha (hsingle j')
+      obtain ⟨g₁, hg₁⟩ := exists_sl2_mulVec_eq ha (hsingle j')
       have h := congrFun (hcol g₁) i
       rw [hg₁, Matrix.mulVec_single_one] at h
       simpa [Matrix.one_apply, Pi.single_apply] using h
@@ -332,7 +333,7 @@ theorem l56_split95_conj (hc : Ctx M Q Z B) {t : G} {X Y : Subgroup G}
     exact Subgroup.map_mono hQY
   · rw [hR]
     exact Subgroup.map_mono hYR
-  · rw [hR, ← hXY, conjSubgroup_sup']
+  · rw [hR, ← hXY, Tim77.conjSubgroup_sup_t77]
   · rw [← conjSubgroup_inf, hXYQ, hQz]
   · intro a ha y hy
     have h := hcomm _ (mem_conjSubgroup.mp ha) _ (mem_conjSubgroup.mp hy)
@@ -526,10 +527,10 @@ theorem l56_data (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
   have hR : Rt M (LB M Q B) u ≠ LB M Q B := by
     intro hRu
     have hLc : conjSubgroup c (LB M Q B) ≤ LB M Q B := by
-      have h1 := conjSubgroup_le_Rt hcM (hS u hu).1
+      have h1 := aux_le_Rt hcM (hS u hu).1
       rwa [hRu] at h1
     have hLc' : conjSubgroup c (LB M Q B) = LB M Q B :=
-      Subgroup.eq_of_le_of_card_ge hLc (by rw [card_conjSubgroup])
+      Subgroup.eq_of_le_of_card_ge hLc (by rw [natCard_conjSubgroup])
     have h35 := (stroth_3_5 h34 hc hs5.width hs5.n_gt hs5.noA2 hs5.gen).2.1
     have h35c := (stroth_3_5 h34 (hc.conj_of_mem hcM) hs5.width hs5.n_gt
       (hc.noA2_conj hs5.noA2 hcM) (hs5.gen.conj_of_mem hcM)).2.1
@@ -538,17 +539,17 @@ theorem l56_data (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
       rw [h35c]
       exact Subgroup.mem_sup_left hb
     have hBZVe : B ⊔ Z ≤ Vt M (LB M Q B) B Z (h * s * h⁻¹) :=
-      sup_le (hc.B_le_Vt hse.toSec5.mem) sec39_Z_le_Vt
+      sup_le (hc.B_le_Vt hse.toSec5.mem) aux_Z_le_Vt
     exact hba (hcommVe b (hBZVe hbBZ))
   have hcard : Nat.card Z ^ 3 < Nat.card ↥(Vt M (LB M Q B) B Z u) := by
     by_contra hle
     push Not at hle
     have hlV : HS9.Uline Z B (conjSubgroup h (Sec9R0 hc t x)) ≤ Vt M (LB M Q B) B Z u :=
-      sup_le sec39_Z_le_Vt (iSup₂_le fun d' hd' =>
-        sec39_conjB_le_Vt (hXhM d' hd') (l56_mem_conj_LB hcommXh hd' hu))
+      sup_le aux_Z_le_Vt (iSup₂_le fun d' hd' =>
+        aux_le_Vt (hXhM d' hd') (l56_mem_conj_LB hcommXh hd' hu))
     have heq : HS9.Uline Z B (conjSubgroup h (Sec9R0 hc t x)) = Vt M (LB M Q B) B Z u :=
       Subgroup.eq_of_le_of_card_ge hlV (by rw [hcard']; exact hle)
-    have hbVu : b ∈ Vt M (LB M Q B) B Z u := sec39_conjB_le_Vt hcM (hS u hu).1 hb
+    have hbVu : b ∈ Vt M (LB M Q B) B Z u := aux_le_Vt hcM (hS u hu).1 hb
     rw [← heq] at hbVu
     exact hba (hcommVe b (hUVe hbVu))
   exact ⟨c, hcM, d, hdM, hS, b, hb, a, hc.Vt_le_Q _ ha, hd, hba, hR, hcard⟩
@@ -605,9 +606,9 @@ theorem step94NotQB_holds (h34 : Stroth34Statement) (h311a : Stroth311aStatement
   have hsu : Sec5Hyp hc n u := ⟨hs5.width, hs5.n_gt, hs5.noA2, hs5.gen, hu.1, huQ⟩
   have hsl : SLNat hc u :=
     stroth310SLBranch_of_transv (stroth310SLTransv_of_34 h34) G M Q Z B hc n u hsu hR hV
-  have hbV : b ∈ Vt M (LB M Q B) B Z u := sec39_conjB_le_Vt hcM (hS u hu).1 hb
+  have hbV : b ∈ Vt M (LB M Q B) B Z u := aux_le_Vt hcM (hS u hu).1 hb
   have huaV : ⁅u, a⁆ ∈ Vt M (LB M Q B) B Z u :=
-    (sup_le (sec39_conjB_le_Vt hdM (hS u hu).2) sec39_Z_le_Vt) hua
+    (sup_le (aux_le_Vt hdM (hS u hu).2) aux_Z_le_Vt) hua
   exact S94F.l56u_false_of_SLNat h34 hsu hsl hcard hbV ha huaV hba
 
 theorem step94Gen_holds (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
@@ -622,7 +623,7 @@ theorem step94Gen_holds (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
     hsc s hs0 x hxL hxN hconj Y hdp hYsl hn5 u hu huQ
   refine ⟨c, hcM, d, hdM, ?_, ?_, ?_⟩
   · rw [hc.LB_conj hcM, hc.LB_conj hdM]
-    exact sup_le (conjSubgroup_le_Rt hcM (hS u hu).1) (conjSubgroup_le_Rt hdM (hS u hu).2)
+    exact sup_le (aux_le_Rt hcM (hS u hu).1) (aux_le_Rt hdM (hS u hu).2)
   · rw [hc.LB_conj hcM, hc.LB_conj hdM]
     exact S94F.l56u_gen_of_opp h34 hX hsu hR hnot hcM hdM (hS u hu).1 (hS u hu).2 hb ha hua hba
   · rw [hc.LB_conj hcM, hc.LB_conj hdM]

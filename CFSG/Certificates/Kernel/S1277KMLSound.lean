@@ -21,6 +21,7 @@ import Mathlib.Tactic.NormNum.Ordinal
 import Mathlib.Tactic.NormNum.Parity
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -35,7 +36,7 @@ theorem osChk_sound (P : List ℕ) (m18 m45 : ℕ) (h : osChk P m18 m45 = true) 
   have hall : (Nat.beq (pcN (imgM P c)) 18 == bitN m18 c) = true ∧
       (Nat.beq (pcN (imgM P c)) 45 == bitN m45 c) = true := by
     have h' := allBelow_true _ _ h c hc
-    rw [strictB_ml, andB_eq, eqB_eq, eqB_eq, Bool.and_eq_true] at h'
+    rw [C7213.strictB_eq, C7213.andB_eq, eqB_eq, eqB_eq, Bool.and_eq_true] at h'
     exact h'
   rw [orbitSize_pcN]
   obtain ⟨h1, h2⟩ := hall
@@ -43,13 +44,11 @@ theorem osChk_sound (P : List ℕ) (m18 m45 : ℕ) (h : osChk P m18 m45 = true) 
   rw [← h1, ← h2, Nat.beq_eq, Nat.beq_eq]
   exact ⟨Iff.rfl, Iff.rfl⟩
 
-theorem ofP_id : B6.ofP 34630287489 = B6.id := rfl
-
 theorem isInvP_iff (p : ℕ) :
     isInvP p = true ↔ (B6.ofP p).comp (B6.ofP p) = B6.id ∧ p ≠ 34630287489 := by
   unfold isInvP isIdP
-  rw [land63, fldN_eq, fldN_eq, fldN_eq, fldN_eq, fldN_eq]
-  simp only [andB_eq, notB_eq, Bool.and_eq_true, Nat.beq_eq, Bool.not_eq_true', appQ_eq,
+  rw [land_63, fldN_eq, fldN_eq, fldN_eq, fldN_eq, fldN_eq]
+  simp only [C7213.andB_eq, C7213.notB_eq, Bool.and_eq_true, Nat.beq_eq, Bool.not_eq_true', appQ_eq,
     B6.comp, B6.id, B6.mk.injEq, Bool.eq_false_iff, ne_eq]
   simp only [B6.ofP]
   tauto
@@ -142,13 +141,13 @@ theorem perD_of (Q : List ℕ) (m18 m45 : ℕ)
     rw [allL_eq]
     apply Bool.eq_iff_iff.2
     simp only [List.all_eq_true, List.contains_iff_mem, hD, bitN_eq, appQ_eq]
-  rw [perDP, strictB_ml, andB_eq, orB_eq, Bool.and_eq_true, Bool.or_eq_true, Nat.ble_eq,
+  rw [perDP, C7213.strictB_eq, C7213.andB_eq, C7213.orB_eq, Bool.and_eq_true, Bool.or_eq_true, Nat.ble_eq,
     Nat.blt_eq, hcnt] at h
   obtain ⟨hle, hlt | hS⟩ := h
   · rw [perD]
     simp [hle, hlt]
   set S := stabL Q m (bitsBelow m 64 []) with hSdef
-  rw [stabFacts, strictB_ml, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true, Nat.ble_eq,
+  rw [stabFacts, C7213.strictB_eq, C7213.andB_eq, C7213.andB_eq, Bool.and_eq_true, Bool.and_eq_true, Nat.ble_eq,
     allL_eq, anyL_eq, List.all_eq_true, List.any_eq_true] at hS
   obtain ⟨h4, htr, c, hc, h9⟩ := hS
   have ht18 : m &&& m18 < 2 ^ 64 := land_lt _ _ hm64
@@ -180,7 +179,7 @@ theorem mChk_sound (Q : List ℕ) (m18 m45 : ℕ)
     (h : mChk Q m18 m45 = true) :
     Certificates.Data.S1277MLine.mCheck (Q.map B6.ofP) () = true := by
   change mChkI Q (invL Q) m18 m45 = true at h
-  rw [mChkI, andB_eq, Bool.and_eq_true, allL_eq, allL_eq, List.all_eq_true, List.all_eq_true] at h
+  rw [mChkI, C7213.andB_eq, Bool.and_eq_true, allL_eq, allL_eq, List.all_eq_true, List.all_eq_true] at h
   obtain ⟨hA, hB⟩ := h
   have hmem : ∀ p ∈ Q, isInvP p = true → fixMP p ∈ invL Q := fun p hp hi => by
     rw [invL_eq]
@@ -215,7 +214,7 @@ theorem mChk_sound (Q : List ℕ) (m18 m45 : ℕ)
     · rfl
     · by_cases hl : (fixList (B6.ofP p)).length = 16
       · have h1 := hB _ (hmem p hp ((hQ p hp).trans hi))
-        rw [orB_eq, notB_eq, Bool.or_eq_true, Bool.not_eq_true', pcN_fixMP, hl] at h1
+        rw [C7213.orB_eq, C7213.notB_eq, Bool.or_eq_true, Bool.not_eq_true', pcN_fixMP, hl] at h1
         rcases h1 with h1 | h1
         · exact absurd h1 (by decide)
         · rw [perD_of Q m18 m45 h18 h45 hQ p h1]

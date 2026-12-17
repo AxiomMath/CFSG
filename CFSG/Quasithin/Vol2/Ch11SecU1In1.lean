@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsGenCoatom
 public import CFSG.Walter.Bender1970.S2.PSL2Overgroups
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -78,7 +79,7 @@ theorem inner_solvable_of_equiv (e : L ≃* PSL2 K) (hK : Nat.card K = p ^ 2) (h
     Group.IsSolvable ↥(L ⊓ Subgroup.centralizer {x}) := by
   obtain ⟨n, hn, -, ⟨d⟩⟩ := inner_dihedral_of_equiv e hK hp hp5 hxL hx
   have : NeZero n := ⟨by omega⟩
-  have := CFSG.Walter.isSolvable_dihedralGroup' n
+  have := isSolvable_dihedralGroup n
   exact Group.isSolvable_of_isSolvable_injective (f := d.toMonoidHom) d.injective
 
 theorem inner_max_of_equiv (e : L ≃* PSL2 K) (hK : Nat.card K = p ^ 2)

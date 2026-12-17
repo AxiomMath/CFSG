@@ -10,7 +10,6 @@ import CFSG.LocalAnalysis.WeakClosure81.FiveNineTwo
 import CFSG.Assembly.QuasithinDefs
 import CFSG.CGT.Timmesfeld75.Cfg214Gen
 import CFSG.CGT.Timmesfeld75.L2Real
-import CFSG.Foundations
 import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.GroupTheory.CardSupInf
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
@@ -26,9 +25,9 @@ import CFSG.OddTranspositions.BlockAction2
 import CFSG.OddTranspositions.CommutatorSize
 import CFSG.OddTranspositions.WidthOne
 import CFSG.Quasithin.Background.Basic
-import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
+import CFSG.Foundations.Catalog
 
 public section
 
@@ -66,7 +65,7 @@ theorem isSolvable_closure_of_mul_mem_map_pCore {H : Subgroup G} {a b c : G} (hb
   have : Group.IsSolvable (Subgroup.zpowers b' ⊔ Subgroup.zpowers c' : Subgroup H) :=
     CFSG.LocalAnalysis.WeakClosure81.isSolvable_sup_zpowers_of_mul_self_eq_one hb'2 hc'2
   set K : Subgroup H := CFSG.pCore 2 H ⊔ (Subgroup.zpowers b' ⊔ Subgroup.zpowers c') with hK
-  have hKs : Group.IsSolvable K := CFSG.ComponentClassification.SolvableRadical.solvable_sup _ _
+  have hKs : Group.IsSolvable K := OddStandard.HigherRank.YamadaG23.isSolvable_sup_of_normal_solvable _ _
   have hKG : Group.IsSolvable (K.map H.subtype) :=
     @Group.isSolvable_of_isSolvable_injective _ _ _ _
       (Subgroup.equivMapOfInjective K H.subtype H.subtype_injective).symm.toMonoidHom

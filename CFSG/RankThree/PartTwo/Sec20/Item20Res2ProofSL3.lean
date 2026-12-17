@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartTwo.Sec20.Item20ResProofXActs
 public import CFSG.CGT.PushingUpLit.A78.BenderTI
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.RankThree.PartTwo.Sec20.OneStepsProofV
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -14,22 +17,6 @@ namespace CFSG.RankThree.PartTwo.Sec20.Res2
 open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.CGT.T75N
 
 variable {F : Type} [Field F]
-
-theorem slCoeMul (g h : SpecialLinearGroup (Fin 3) F) :
-    ((g * h : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
-      (g : Matrix (Fin 3) (Fin 3) F) * (h : Matrix (Fin 3) (Fin 3) F) := rfl
-
-theorem slCoeOne : ((1 : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = 1 := rfl
-
-theorem slCoeInvMul (g : SpecialLinearGroup (Fin 3) F) :
-    ((g⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *
-      (g : Matrix (Fin 3) (Fin 3) F) = 1 :=
-  congrArg Subtype.val (inv_mul_cancel g)
-
-theorem slCoeMulInv (g : SpecialLinearGroup (Fin 3) F) :
-    (g : Matrix (Fin 3) (Fin 3) F) *
-      ((g⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = 1 :=
-  congrArg Subtype.val (mul_inv_cancel g)
 
 variable (F) in
 abbrev vstab : Subgroup (SpecialLinearGroup (Fin 3) F) := vecStab 3 (Pi.single 0 1)
@@ -107,7 +94,7 @@ theorem mem_vstab_of_mem_lstab_of_pow_three [Finite F] (hq : Nat.card F % 3 = 2)
   rw [hg3, slCoeOne, one_mulVec] at h3
   have h0 := congrFun h3 0
   simp only [Pi.single_eq_same, Pi.smul_apply, smul_eq_mul, mul_one] at h0
-  have ha1 : a = 1 := eq_one_of_pow_three_eq_one_of_card hq h0.symm
+  have ha1 : a = 1 := cube_eq_one_imp hq h0.symm
   show (g : Matrix (Fin 3) (Fin 3) F) *ᵥ Pi.single 0 1 = Pi.single 0 1
   rw [ha, ha1, one_smul]
 
@@ -139,16 +126,6 @@ theorem exists_mem_vstab_mulVec_e1 {u : Fin 3 → F} (hu : u 1 ≠ 0 ∨ u 2 ≠
         ext i
         fin_cases i <;> simp [mulVec, dotProduct, Fin.sum_univ_three]
 
-theorem inv_mulVec_mulVec (g : SpecialLinearGroup (Fin 3) F) (v : Fin 3 → F) :
-    ((g⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ
-      ((g : Matrix (Fin 3) (Fin 3) F) *ᵥ v) = v := by
-  rw [mulVec_mulVec, slCoeInvMul, one_mulVec]
-
-theorem mulVec_inv_mulVec (g : SpecialLinearGroup (Fin 3) F) (v : Fin 3 → F) :
-    (g : Matrix (Fin 3) (Fin 3) F) *ᵥ
-      (((g⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v) = v := by
-  rw [mulVec_mulVec, slCoeMulInv, one_mulVec]
-
 theorem mulVec_mul_mul (a b c : SpecialLinearGroup (Fin 3) F) (v : Fin 3 → F) :
     ((a * b * c : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v =
       (a : Matrix (Fin 3) (Fin 3) F) *ᵥ ((b : Matrix (Fin 3) (Fin 3) F) *ᵥ
@@ -162,9 +139,9 @@ theorem conj_mulVec_eq_iff (g r : SpecialLinearGroup (Fin 3) F) (v w : Fin 3 →
   rw [mulVec_mul_mul]
   constructor
   · intro h
-    rw [← h, mulVec_inv_mulVec]
+    rw [← h, Quasithin.Vol2.KGNat.g_ginv_mulVec]
   · intro h
-    rw [h, inv_mulVec_mulVec]
+    rw [h, Quasithin.Vol2.KGNat.ginv_g_mulVec]
 
 theorem eq_top_of_vstab_le {H : Subgroup (SpecialLinearGroup (Fin 3) F)} (hH : vstab F ≤ H)
     (hnot : ¬ H ≤ lstab F) : H = ⊤ := by
@@ -181,7 +158,7 @@ theorem eq_top_of_vstab_le {H : Subgroup (SpecialLinearGroup (Fin 3) F)} (hH : v
     obtain ⟨k₂, hk₂, hk₂e⟩ := exists_mem_vstab_mulVec_e1 hw
     refine ⟨k₂ * k₁⁻¹ * h, H.mul_mem (H.mul_mem (hH hk₂) (H.inv_mem (hH hk₁))) hhH, ?_⟩
     rw [slCoeMul, slCoeMul, ← mulVec_mulVec,
-      ← mulVec_mulVec, ← hk₁e, inv_mulVec_mulVec, hk₂e]
+      ← mulVec_mulVec, ← hk₁e, Quasithin.Vol2.KGNat.ginv_g_mulVec, hk₂e]
   rw [eq_top_iff]
   intro A _
   set w := (A : Matrix (Fin 3) (Fin 3) F) *ᵥ Pi.single 0 1 with hw
@@ -199,12 +176,12 @@ theorem eq_top_of_vstab_le {H : Subgroup (SpecialLinearGroup (Fin 3) F)} (hH : v
       obtain ⟨k₂, hk₂H, hk₂⟩ := key (w 0 • Pi.single 1 1) (Or.inl (by simp [hw0]))
       refine ⟨k₁⁻¹ * k₂, H.mul_mem (H.inv_mem hk₁H) hk₂H, ?_⟩
       rw [slCoeMul, ← mulVec_mulVec, hk₂, mulVec_smul, ← hk₁,
-        inv_mulVec_mulVec]
+        Quasithin.Vol2.KGNat.ginv_g_mulVec]
       exact (eq_smul_e0 hw'.1 hw'.2).symm
   have hq : k⁻¹ * A ∈ vstab F := by
     show ((k⁻¹ * A : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ Pi.single 0 1 =
       Pi.single 0 1
-    rw [slCoeMul, ← mulVec_mulVec, ← hw, ← hk, inv_mulVec_mulVec]
+    rw [slCoeMul, ← mulVec_mulVec, ← hw, ← hk, Quasithin.Vol2.KGNat.ginv_g_mulVec]
   have := H.mul_mem hkH (hH hq)
   rwa [mul_inv_cancel_left] at this
 
@@ -307,15 +284,6 @@ theorem unitriangular_mulVec_e1 {u : SpecialLinearGroup (Fin 3) F}
   · simpa using hdiag 1
   · simpa using hlow 2 1 (by decide)
 
-theorem eq_one_of_forall_mulVec_eq {g : SpecialLinearGroup (Fin 3) F}
-    (h : ∀ v : Fin 3 → F, (g : Matrix (Fin 3) (Fin 3) F) *ᵥ v = v) : g = 1 := by
-  apply Subtype.ext
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  rw [mulVec_single_one, col_apply] at this
-  rw [this]
-  simp [Pi.single_apply, Matrix.one_apply]
-
 theorem exists_conj_unitriangular_of_isPGroup [Finite F] [CharP F 2]
     {R : Subgroup (SpecialLinearGroup (Fin 3) F)} (hR : IsPGroup 2 R) :
     ∃ g : SpecialLinearGroup (Fin 3) F, ∀ r ∈ R, g⁻¹ * r * g ∈ LinearFlag.unitriangular 3 F := by
@@ -371,7 +339,7 @@ theorem le_urad_of_isPGroup [Finite F] [CharP F 2] {Y R : Subgroup (SpecialLinea
   ·
     have htop := hY Fix hFix _ hge0 hoff
     intro r hr
-    have : r = 1 := eq_one_of_forall_mulVec_eq fun v => by
+    have : r = 1 := eq_one_of_mulVec fun v => by
       have hv : v ∈ Fix := htop ▸ AddSubgroup.mem_top v
       exact hv r hr
     rw [this]
@@ -420,7 +388,7 @@ theorem le_urad_of_isPGroup [Finite F] [CharP F 2] {Y R : Subgroup (SpecialLinea
     have hkx : (k : Matrix (Fin 3) (Fin 3) F) *ᵥ x =
         (r : Matrix (Fin 3) (Fin 3) F) *ᵥ ((k : Matrix (Fin 3) (Fin 3) F) *ᵥ w) -
           (k : Matrix (Fin 3) (Fin 3) F) *ᵥ w := by
-      rw [hx, mulVec_sub, mulVec_mul_mul, mulVec_inv_mulVec]
+      rw [hx, mulVec_sub, mulVec_mul_mul, Quasithin.Vol2.KGNat.g_ginv_mulVec]
     have hk0 : (k : Matrix (Fin 3) (Fin 3) F) *ᵥ Pi.single 0 1 = Pi.single 0 1 := hYv hk
     rw [← hkx, hxe, mulVec_smul, hk0]
     simp
@@ -445,7 +413,7 @@ theorem le_urad_of_isPGroup [Finite F] [CharP F 2] {Y R : Subgroup (SpecialLinea
         ← h1, sub_self]
     have h3 := congrArg (fun x => ((g⁻¹ : SpecialLinearGroup (Fin 3) F) :
       Matrix (Fin 3) (Fin 3) F) *ᵥ x) h2
-    simp only [inv_mulVec_mulVec, mulVec_zero] at h3
+    simp only [Quasithin.Vol2.KGNat.ginv_g_mulVec, mulVec_zero] at h3
     have := congrFun h3 1
     simp at this
   have htop := hY Fix' hFix' _ hge1 hoff1
@@ -651,7 +619,7 @@ theorem mul_epsHom_inv_mem_urad {k : SpecialLinearGroup (Fin 3) F} (hk : k ∈ v
   rw [mem_urad_iff]
   refine ⟨(vstab F).mul_mem hk ((vstab F).inv_mem hεv), fun v => ?_⟩
   set w := ((ε⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v with hw
-  have hv : v = (ε : Matrix (Fin 3) (Fin 3) F) *ᵥ w := by rw [hw, mulVec_inv_mulVec]
+  have hv : v = (ε : Matrix (Fin 3) (Fin 3) F) *ᵥ w := by rw [hw, Quasithin.Vol2.KGNat.g_ginv_mulVec]
   rw [slCoeMul, ← mulVec_mulVec, ← hw]
   obtain ⟨hk1, hk2⟩ := mulVec_one_two_of_mem_vstab hk w
   obtain ⟨hε1, hε2⟩ := mulVec_one_two_of_mem_vstab hεv w
@@ -747,7 +715,7 @@ theorem eq_vstab_of_normal [Finite F] [CharP F 2] (h4 : 4 ≤ Nat.card F)
   have huY : urad F ≤ Y := by
     have hR : Y ⊓ urad F = urad F := by
       refine eq_urad_of_le inf_le_right (fun k hk => ?_) ?_
-      · exact Sec20.mem_normalizer_inf_of_mem (hY hk) (Subgroup.mem_normalizer_iff.mpr fun u => by
+      · exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hY hk) (Subgroup.mem_normalizer_iff.mpr fun u => by
           constructor
           · exact fun hu => conj_mem_urad (vstab_le_lstab hk) hu
           · intro hu
@@ -832,24 +800,13 @@ theorem blkSL_pow_three {c : SpecialLinearGroup (Fin 3) F} (hc : c ∈ vstab F) 
   ext i j
   fin_cases i <;> fin_cases j <;> simp [blkMat]
 
-theorem eq_zero_or_eq_one_of_card_two [Finite F] (hF : Nat.card F = 2) (a : F) :
-    a = 0 ∨ a = 1 := by
-  have := Fintype.ofFinite F
-  have h2 : a ^ 2 = a := by
-    have := FiniteField.pow_card a
-    rwa [← Nat.card_eq_fintype_card, hF] at this
-  have : a * (a - 1) = 0 := by linear_combination h2
-  rcases mul_eq_zero.mp this with h0 | h1
-  · exact Or.inl h0
-  · exact Or.inr (sub_eq_zero.mp h1)
-
 theorem det_ne_zero_of_card_two [Finite F] (hF : Nat.card F = 2) {a b p q : F}
     (hab : a ≠ 0 ∨ b ≠ 0) (hpq : p ≠ 0 ∨ q ≠ 0) (hne : ¬ (p = a ∧ q = b)) :
     a * q - b * p ≠ 0 := by
-  rcases eq_zero_or_eq_one_of_card_two hF a with h1 | h1 <;>
-  rcases eq_zero_or_eq_one_of_card_two hF b with h2 | h2 <;>
-  rcases eq_zero_or_eq_one_of_card_two hF p with h3 | h3 <;>
-  rcases eq_zero_or_eq_one_of_card_two hF q with h4 | h4 <;>
+  rcases eq_zero_or_one_of_card_two hF a with h1 | h1 <;>
+  rcases eq_zero_or_one_of_card_two hF b with h2 | h2 <;>
+  rcases eq_zero_or_one_of_card_two hF p with h3 | h3 <;>
+  rcases eq_zero_or_one_of_card_two hF q with h4 | h4 <;>
   simp_all
 
 theorem irredModE0_of_card_two [Finite F] (hF : Nat.card F = 2)
@@ -862,7 +819,7 @@ theorem irredModE0_of_card_two [Finite F] (hF : Nat.card F = 2)
   intro S hS u hu hu'
   have hsmul : ∀ (a : F), ∀ w ∈ S, a • w ∈ S := by
     intro a w hw
-    rcases eq_zero_or_eq_one_of_card_two hF a with rfl | rfl
+    rcases eq_zero_or_one_of_card_two hF a with rfl | rfl
     · rw [zero_smul]
       exact S.zero_mem
     · rw [one_smul]

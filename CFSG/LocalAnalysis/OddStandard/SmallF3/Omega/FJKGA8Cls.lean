@@ -95,7 +95,7 @@ theorem fj_involution_cases_eight_minus (hQ : Q.Nondegenerate)
       rw [ffSimOmegaAct_projOrthToProjSim]
       rfl
     · exfalso
-      obtain ⟨-, hs⟩ := (exists_mul_self_eq_piOrth_iff hQ).mp ⟨t, h1⟩
+      obtain ⟨-, hs⟩ := (aux_exists_mul_self_eq_piOrth_iff hQ).mp ⟨t, h1⟩
       rw [hsgn, hdim] at hs
       revert hs
       decide

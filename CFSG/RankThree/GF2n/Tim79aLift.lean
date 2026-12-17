@@ -75,7 +75,7 @@ theorem xOf_le_sup_of_sup_center {V H U T : Subgroup G} (hD : Sec23Data V H) (hV
   xOf_le_of_barOf_le hVH hWU (barOf_xOf_le_of_sup_center hD hK hdK)
 
 private theorem wOf_isPGroup_two (V H : Subgroup G) : IsPGroup 2 (wOf V H) :=
-  (isPGroup_pCore H).to_le (wOf_le_pCore V H)
+  (Stroth80.HS9.isPGroup_pCoreIn H).to_le (wOf_le_pCore V H)
 
 theorem centralizer_inf_wOf_ne_bot {V H : Subgroup G} [Finite G] (hW : wOf V H ≠ ⊥)
     {S : Subgroup G} (hSH : S ≤ H) (hS : IsPGroup 2 S) :

@@ -9,6 +9,8 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Certificates.Kernel.BabyMonster.Native.Dyadic
 
 public section
 
@@ -169,13 +171,6 @@ theorem tauF_hi {d M : Nat}
       omega
     · rfl
 
-theorem benes_cons (M D : Nat) (Ms Ds : List Nat) (x : Nat) :
-    benes (M :: Ms) (D :: Ds) x = benes Ms Ds (CFSG.KC.MonsterConv.Perm.dsw D M x) := by
-  show forceB (Nat.land (Nat.xor (Nat.shiftRight x D) x) M) (fun t =>
-    forceB (Nat.xor x (Nat.xor t (Nat.shiftLeft t D))) (fun x' => benes Ms Ds x')) = _
-  rw [forceB_apply, forceB_apply]
-  rfl
-
 theorem benes_fld : ∀ (Ms Ds : List Nat), allAligned Ms = true → shifts16 Ds = true →
     stagesOK Ms Ds = true → ∃ P Pi : Nat → Nat, (∀ x f, fld (benes Ms Ds x) f = fld x (P f)) ∧
       (∀ f, P (Pi f) = f) ∧ (∀ f, Pi (P f) = f) ∧ (∀ f, f < 8192 → P f < 8192) ∧
@@ -299,12 +294,6 @@ theorem fld_negF {NM v : Nat} (hN : negMaskOK NM = true) (hv : ∀ f, fld v f �
     split <;> omega), h1, h2]
   split <;> omega
 
-theorem tfield_eq (T t : Nat) : tfield T t = fld T t := by
-  unfold tfield
-  rw [land65535, fld_zero, fld]
-  change T >>> (16 * t) % 65536 = _
-  rw [Nat.shiftRight_eq_div_pow]
-
 @[expose] noncomputable def labLoX (a : Nat) : Bool :=
   Nat.rec (motive := fun _ => Bool) true
     (fun b ih => andB ih (Nat.beq (fld (labels 0 8192) (64 * a + b)) (64 * a + b))) (nat_lit 64)
@@ -388,7 +377,7 @@ theorem mono_net {Ms : List Nat} {T NM : Nat} (hs : shifts16 dyDs = true)
     have := (andB_true (@recAnd_sound (fun t => andB (Nat.blt (Nat.mod (tfield T t) (nat_lit 8192)) (nat_lit 4371))
       (Nat.blt (tfield T t) (nat_lit 16384))) (nat_lit 4371) htab t ht)).1
     have h' := Nat.le_of_ble_eq_true this
-    rw [tfield_eq] at h'
+    rw [CFSG.KC.BM.Pkt.tfield_fld] at h'
     exact h'
   have key : ∀ t < 4371, fld T t = Pi t + if fld NM (Pi t) = 65535 then 8192 else 0 := by
     intro t ht
@@ -913,7 +902,7 @@ theorem imgAcc_eq (Ds : List Nat) (x : Nat) : ∀ (Cs : List (List Nat)) (acc : 
   | [], acc => rfl
   | C :: Cs, acc => by
     change forceB (Nat.add acc (colorStep C Ds x)) (fun a => imgAcc Cs Ds x a) = _
-    rw [forceB_apply, imgAcc_eq Ds x Cs, List.map_cons, List.sum_cons]
+    rw [BenesW.forceB_eq, imgAcc_eq Ds x Cs, List.map_cons, List.sum_cons]
     change acc + colorStep C Ds x + _ = _
     rw [Nat.add_assoc]
 
@@ -974,7 +963,7 @@ theorem rowsRec_zero (Cs : List (List Nat)) (Ds : List Nat) :
         (Nat.beq (Nat.land (colorImg Cs Ds (Nat.shiftLeft 1 (Nat.mul 16 j)))
           (rep 2047 16 4371)) r))
       (fun ok' => forceB (Nat.succ j) (fun j' => rowsRec Cs Ds L j' ok')) = 0
-    rw [forceB_apply, forceB_apply]
+    rw [BenesW.forceB_eq, BenesW.forceB_eq]
     cases Nat.beq (Nat.land (colorImg Cs Ds (Nat.shiftLeft 1 (Nat.mul 16 j)))
       (rep 2047 16 4371)) r <;> exact rowsRec_zero Cs Ds L _
 
@@ -988,7 +977,7 @@ theorem rowsRec_sound (Cs : List (List Nat)) (Ds : List Nat) : ∀ (L : List Nat
         (Nat.beq (Nat.land (colorImg Cs Ds (Nat.shiftLeft 1 (Nat.mul 16 j)))
           (rep 2047 16 4371)) r))
       (fun ok' => forceB (Nat.succ j) (fun j' => rowsRec Cs Ds L j' ok')) at h
-    rw [forceB_apply, forceB_apply] at h
+    rw [BenesW.forceB_eq, BenesW.forceB_eq] at h
     cases hb : Nat.beq (Nat.land (colorImg Cs Ds (Nat.shiftLeft 1 (Nat.mul 16 j)))
       (rep 2047 16 4371)) r
     · rw [hb, rowsRec_zero] at h

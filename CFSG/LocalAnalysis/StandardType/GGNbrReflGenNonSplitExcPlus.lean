@@ -33,25 +33,11 @@ theorem torusAct_simple_involutive (τ : Tag) {p : ℕ} [NeZero p] (i : Fin τ.r
     TableBExc.torusAct τ p (simple τ i) (TableBExc.torusAct τ p (simple τ i) x) = x := by
   rw [← TableBExc.torusAct_mul, (coxeterSystem τ).simple_mul_simple_self, TableBExc.torusAct_one]
 
-theorem ggExcPlus_torusAct_simple_eq (τ : Tag) {p : ℕ} [NeZero p] (i : Fin τ.rank)
-    (x : Fin τ.rank → ZMod p) :
-    TableBExc.torusAct τ p (simple τ i) x =
-      x - (∑ j, ((τ.cartan i j : ℤ) : ZMod p) * x j) • Pi.single i 1 := by
-  funext k
-  simp only [TableBExc.torusAct, simple_smul, reflect, TableBExc.redMod, TableBExc.liftMod,
-    Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-  push_cast
-  simp only [ZMod.natCast_zmod_val]
-  congr 2
-  by_cases h : k = i
-  · subst h; simp
-  · simp [h]
-
 private theorem torusAct_simple_eq_self_iff (τ : Tag) {p : ℕ} [NeZero p] (i : Fin τ.rank)
     (x : Fin τ.rank → ZMod p) :
     TableBExc.torusAct τ p (simple τ i) x = x ↔
       ∑ j, ((τ.cartan i j : ℤ) : ZMod p) * x j = 0 := by
-  rw [ggExcPlus_torusAct_simple_eq]
+  rw [ExcFrames.torusAct_simple]
   constructor
   · intro h
     have h' := congrFun h i

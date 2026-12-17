@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3CharRad
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3CharVec
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -59,16 +60,6 @@ theorem fixFlag_stable {H : Type*} [Group H] {V : Type*} [AddCommGroup V] [Modul
       rw [← add_assoc, mem_fixFlag_succ, ih, ← mem_fixFlag_succ]
     rw [this, h]
 
-theorem eq_one_of_forall_mulVec_eq {g : SL(3, F)}
-    (h : ∀ v : Fin 3 → F, (g : Matrix (Fin 3) (Fin 3) F) *ᵥ v = v) : g = 1 := by
-  apply Matrix.SpecialLinearGroup.ext
-  intro i j
-  have := congrFun (h (Pi.single j 1)) i
-  simp [Matrix.mulVec_single] at this
-  by_cases hij : i = j
-  · subst hij; simpa using this
-  · simpa [hij, Matrix.one_apply_ne hij, Pi.single_apply, Ne.symm hij] using this
-
 variable [Finite F]
 
 theorem fixFlag_one_two (h2 : (2 : F) ≠ 0) (r : ℕ) [Fact r.Prime] [CharP F r]
@@ -97,7 +88,7 @@ theorem fixFlag_one_two (h2 : (2 : F) ≠ 0) (r : ℕ) [Fact r.Prime] [CharP F r
     apply hg1
     apply Subtype.ext
     show g = 1
-    refine eq_one_of_forall_mulVec_eq fun v => ?_
+    refine eq_one_of_mulVec fun v => ?_
     have hv : v ∈ fixFlag (slRep 3 F) R 1 := by rw [htop]; trivial
     have := hv g hg
     rw [fixFlag_zero, Submodule.mem_bot, slRep_apply, sub_eq_zero] at this

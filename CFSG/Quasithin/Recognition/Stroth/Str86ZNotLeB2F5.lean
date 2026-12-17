@@ -9,6 +9,7 @@ public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
 public import CFSG.Quasithin.Recognition.Stroth.BenderH7
 public import CFSG.Quasithin.Recognition.Stroth.F112Tree
 import CFSG.Blueprint.SourceClassicalTransport
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -69,12 +70,12 @@ theorem str86_b2_f5 {L1 L2 S A : Subgroup G} {k n : ℕ}
   have h2 : VL2 L2 := ⟨n, hL2⟩
   obtain ⟨-, hZ1Z2, hZ2H, -, hZ2CS⟩ := str86_caseI_basics hF hSB h1 hB2 h2 hZI
   have hne : ∀ X Y : Subgroup G, X.relIndex Y ≠ 0 := fun X Y =>
-    CFSG.Quasithin.D15Proof.relIndex_ne_zero _ _
+    relIndex_ne_zero_of_finite' _ _
   have hpH : pCoreOf 2 (L2 ⊔ Q2 L1 L2 S) = Q2 L1 L2 S := str86_pCoreOf_u3H hF.toW
   have hLH : IsL2Quot n (oTwoQuot ↥(L2 ⊔ Q2 L1 L2 S)) := str86_isL2Quot_u3H hF.toW hL2
   have hZ2e : IsElemAbelian 2 (Z2 L1 L2 S) := SmithC27.isElemAbelian_omegaOneCenterOf _
   have hZ2p : IsPGroup 2 ↥(Z2 L1 L2 S) := hZ2e.isPGroup
-  have hZ2Q2 : Z2 L1 L2 S ≤ Q2 L1 L2 S := omegaOneCenterOf_le _
+  have hZ2Q2 : Z2 L1 L2 S ≤ Q2 L1 L2 S := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _
   have hZ2H' : Z2 L1 L2 S ≤ L2 ⊔ Q2 L1 L2 S := hZ2Q2.trans le_sup_right
   have hQ2S : Q2 L1 L2 S ≤ S := F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P2 hF.toW)
   have hSH : S ≤ L2 ⊔ Q2 L1 L2 S := str86_s_le_u3H hF.toW hSB hn hL2

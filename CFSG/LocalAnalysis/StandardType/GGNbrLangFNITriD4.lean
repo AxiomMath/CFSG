@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangFNIRows
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangFNIExcTw
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang.RootTw
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -15,12 +17,6 @@ open CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroups
 open CFSG.HardMathSupport.Solomon.Coordinator CFSG.HardMathSupport.Solomon.Coordinator.LieComp
 open CFSG.ComponentClassification.PerfectAutomorphisms
 
-
-private theorem fniT_mulAut_congr_conj {R R' : Type} [Group R] [Group R'] (e : R ≃* R') (r : R) :
-    MulAut.congr e (MulAut.conj r) = MulAut.conj (e r) := by
-  ext y
-  change e (r * e.symm y * r⁻¹) = e r * y * (e r)⁻¹
-  rw [map_mul, map_mul, map_inv, e.apply_symm_apply]
 
 theorem kgFieldRestrictionCont_triD4 {K : Type} [Field K] [Finite K] {n p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) (hn : 1 ≤ n)
@@ -36,7 +32,7 @@ theorem kgFieldRestrictionCont_triD4 {K : Type} [Field K] [Finite K] {n p : ℕ}
       (RecipeFieldExcInn.markFieldImage (IsRoot TwistTag.D4.tag) K
         (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) := by
   have hK3 : Nat.card K = 2 ^ (3 * n) := by rw [hK, ← pow_mul, mul_comm]
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK3
+  have : CharP K 2 := YS08.LieQ.charP_two_of_card_two_pow' hK3
   obtain ⟨-, -, -, -, -, -, hZ, -⟩ :=
     even_triality_exact_automorphism_normal_form hn K hK σ hσ
   have hOneModel := kgfniTw_hOne_model (t := TwistTag.D4) hp hp2 hn hK σ hσ
@@ -56,7 +52,7 @@ theorem kgFieldRestrictionCont_triD4 {K : Type} [Field K] [Finite K] {n p : ℕ}
       rw [← CFSG.LocalAnalysis.GLTheoremA.K155X.excTriD4_orderOf_fieldActor (K := K) hn hK σ hσ δ,
         ← hδeq, MulEquiv.orderOf_eq, hord]
     have hEh : MulAut.congr eC h = MulAut.conj (eC c) := by
-      rw [hc.symm, fniT_mulAut_congr_conj]
+      rw [hc.symm, congr_conj']
     have hcomm' : MulAut.conj (eC c) * fieldActor σ δ =
         fieldActor σ δ * MulAut.conj (eC c) := by
       have h1 := congrArg (MulAut.congr eC) hcomm
@@ -65,15 +61,15 @@ theorem kgFieldRestrictionCont_triD4 {K : Type} [Field K] [Finite K] {n p : ℕ}
     have hfixδ : fieldActor σ δ (eC c) = eC c := by
       have h1 : MulAut.conj (fieldActor σ δ (eC c)) = MulAut.conj (eC c) := by
         refine mul_right_cancel (b := fieldActor σ δ) ?_
-        rw [← CFSG.LieType.Chevalley.mulAut_mul_conj, ← hcomm']
-      exact CFSG.LocalAnalysis.GLTheoremA.K155X.excTw_conj_injective hZ h1
+        rw [← aut_mul_conj, ← hcomm']
+      exact conj_inj_of_center_bot hZ h1
     have hpC : (eC c : C) ^ p = 1 := by
       have h1 : (MulAut.conj (eC c)) ^ p = 1 := by
         rw [← hEh, ← map_pow, hhp, map_one]
       have h2 : MulAut.conj ((eC c) ^ p) = 1 := by
         rw [map_pow]
         exact h1
-      exact CFSG.LocalAnalysis.GLTheoremA.K155X.excTw_conj_injective hZ
+      exact conj_inj_of_center_bot hZ
         (h2.trans (map_one _).symm)
     have hp1 : (eC c : ModGL TwistTag.D4.tag K) ^ p = 1 := by
       simpa [Subgroup.coe_pow] using congrArg (fun x : C => (x : ModGL TwistTag.D4.tag K)) hpC

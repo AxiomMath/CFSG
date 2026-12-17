@@ -6,6 +6,9 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma42
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public noncomputable section
 
@@ -19,7 +22,7 @@ theorem oddCoreOfCentralizer_inf_le {a b : Y} (ha : orderOf a = 2) (hab : a * b 
     (hb : Group.IsSolvable ↥(centralizer ({b} : Set Y))) :
     oddCoreOfCentralizer a ⊓ centralizer ({b} : Set Y) ≤ oddCoreOfCentralizer b :=
   le_oddCoreOfCentralizer_of_le_coreActionKernel ha hab le_rfl fun _ _ hJ =>
-    absurd hJ (@CatalogueBLinearTwoInvolution.no_pComponent_of_solvable _ _ hb 2 _)
+    absurd hJ (@CatalogueBGeneralLinear.no_pComponent_of_solvable _ _ hb 2 _)
 
 omit [Finite Y] in
 theorem commute_of_mul_mem {V : Subgroup Y} {f : Y} (hf : f * f = 1)
@@ -62,18 +65,6 @@ theorem commute_of_mul_mem {V : Subgroup Y} {f : Y} (hf : f * f = 1)
           _ = f * x⁻¹ := by group
       rw [this]
       exact V.inv_mem hx
-
-omit [Finite Y] in
-theorem commute_of_mul_self {a b : Y} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b * (a * b) = 1) : a * b = b * a :=
-  calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right hab).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev _ _
-    _ = b * a := by rw [inv_eq_of_mul_eq_one_right hb, inv_eq_of_mul_eq_one_right ha]
-
-omit [Finite Y] in
-theorem isElemAbelian_of_sq {E : Subgroup Y} (hsq : ∀ x ∈ E, x * x = 1) : IsElemAbelian 2 E :=
-  ⟨⟨⟨fun a b => Subtype.ext (commute_of_mul_self (hsq a a.2) (hsq b b.2)
-    (hsq _ (mul_mem a.2 b.2)))⟩⟩, fun x hx => by rw [sq]; exact hsq x hx⟩
 
 omit [Finite Y] in
 theorem mul_self_of_mem_unionMul {V : Subgroup Y} {f : Y} (hf : f * f = 1)
@@ -119,18 +110,11 @@ theorem two_mul_card_le_card_unionMul {V : Subgroup Y} {f : Y} (hf : f * f = 1)
   rwa [Nat.card_sum, ← two_mul] at h1
 
 omit [Finite Y] in
-theorem mem_kleinFour_iff {a b : Y} {ha : a * a = 1} {hb : b * b = 1} {hab : Commute a b}
-    {x : Y} : x ∈ GorensteinWalter.kleinFourOfCommutingInvolutions a b ha hb hab ↔
-      x = a * b ∨ x = a ∨ x = b ∨ x = 1 := by
-  change x ∈ ({a * b, a, b, 1} : Set Y) ↔ _
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-
-omit [Finite Y] in
 theorem mul_self_of_mem_kleinFour {a b : Y} (ha : a * a = 1) (hb : b * b = 1)
     (hab : Commute a b) :
     ∀ x ∈ GorensteinWalter.kleinFourOfCommutingInvolutions a b ha hb hab, x * x = 1 := by
   intro x hx
-  rcases mem_kleinFour_iff.mp hx with h | h | h | h <;> rw [h]
+  rcases Sol76.Sig.GSYard02.mem_kf_gsy.mp hx with h | h | h | h <;> rw [h]
   · calc a * b * (a * b) = a * (b * a) * b := by group
       _ = 1 := by rw [← hab.eq, ← mul_assoc, ha, one_mul, hb]
   · exact ha
@@ -147,26 +131,20 @@ theorem iSup_kleinFour {a b : Y} (ha : a * a = 1) (hb : b * b = 1) (hab : Commut
       _ = a := by rw [h, mul_one, inv_eq_of_mul_eq_one_right ha])
   apply le_antisymm
   · refine iSup₂_le fun v hv => iSup_le fun hv1 => ?_
-    rcases mem_kleinFour_iff.mp hv with h | h | h | h <;> rw [h]
+    rcases Sol76.Sig.GSYard02.mem_kf_gsy.mp hv with h | h | h | h <;> rw [h]
     · exact le_sup_left.trans le_sup_left
     · exact le_sup_right.trans le_sup_left
     · exact le_sup_right
     · exact absurd h hv1
   · refine sup_le (sup_le ?_ ?_) ?_
-    · exact le_iSup₂_of_le (a * b) (mem_kleinFour_iff.mpr (Or.inl rfl)) (le_iSup_of_le hab1 le_rfl)
-    · exact le_iSup₂_of_le a (mem_kleinFour_iff.mpr (Or.inr (Or.inl rfl)))
+    · exact le_iSup₂_of_le (a * b) (Sol76.Sig.GSYard02.mem_kf_gsy.mpr (Or.inl rfl)) (le_iSup_of_le hab1 le_rfl)
+    · exact le_iSup₂_of_le a (Sol76.Sig.GSYard02.mem_kf_gsy.mpr (Or.inr (Or.inl rfl)))
         (le_iSup_of_le ha1 le_rfl)
-    · exact le_iSup₂_of_le b (mem_kleinFour_iff.mpr (Or.inr (Or.inr (Or.inl rfl))))
+    · exact le_iSup₂_of_le b (Sol76.Sig.GSYard02.mem_kf_gsy.mpr (Or.inr (Or.inr (Or.inl rfl))))
         (le_iSup_of_le hb1 le_rfl)
 
 @[expose] def sigW (t f : Y) : Subgroup Y :=
   oddCoreOfCentralizer (t * f) ⊔ oddCoreOfCentralizer t ⊔ oddCoreOfCentralizer f
-
-omit [Finite Y] in
-theorem mem_normalizer_sup {A B : Subgroup Y} {x : Y} (hA : x ∈ normalizer (A : Set Y))
-    (hB : x ∈ normalizer (B : Set Y)) : x ∈ normalizer ((A ⊔ B : Subgroup Y) : Set Y) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
 
 section Completion
 
@@ -184,7 +162,7 @@ theorem sigW_spec {b : Y} (hbR : b ∈ R) (hb : b * b = 1) (hb1 : b ≠ 1) (hbt 
   have htb : Commute t b := (htc b hbR).symm
   set V := GorensteinWalter.kleinFourOfCommutingInvolutions t b ht hb htb with hV
   have hVR : V ≤ R := fun x hx => by
-    rcases mem_kleinFour_iff.mp hx with h | h | h | h <;> rw [h]
+    rcases Sol76.Sig.GSYard02.mem_kf_gsy.mp hx with h | h | h | h <;> rw [h]
     · exact R.mul_mem htR hbR
     · exact htR
     · exact hbR
@@ -192,9 +170,9 @@ theorem sigW_spec {b : Y} (hbR : b ∈ R) (hb : b * b = 1) (hb1 : b ≠ 1) (hbt 
   have hfV : ∀ v ∈ V, v * f = f * v := fun v hv => hfc v (hVR hv)
   set A := unionMul V f hf hfV with hA
   have hA2 := mul_self_of_mem_unionMul hf hfV (mul_self_of_mem_kleinFour ht hb htb)
-  have hAe : IsElemAbelian 2 A := isElemAbelian_of_sq hA2
+  have hAe : IsElemAbelian 2 A := F5.isElemAbelian_of_mul_self hA2
   have hAc : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
-    commute_of_mul_self (hA2 x hx) (hA2 y hy) (hA2 _ (mul_mem hx hy))
+    comm_of_mul_self_eq_one (hA2 x hx) (hA2 y hy) (hA2 _ (mul_mem hx hy))
   have hA8 : 8 ≤ Nat.card A := by
     have h1 : 2 * Nat.card V ≤ Nat.card A :=
       two_mul_card_le_card_unionMul hf hfV (fun h => hfR (hVR h))
@@ -222,7 +200,7 @@ theorem sigW_spec {b : Y} (hbR : b ∈ R) (hb : b * b = 1) (hb1 : b ≠ 1) (hbt 
     have h4 := (GorensteinWalter.isKleinFour_kleinFourOfCommutingInvolutions u v hu hv hu1 hv1
       (Ne.symm hvu) huv).card_four
     have hg := SignalizerFunctorTheorem.McBride.iSup_centralizer_nonidentity Nat.prime_two
-      (isElemAbelian_of_sq (mul_self_of_mem_kleinFour hu hv huv)) (by rw [h4]; norm_num)
+      (F5.isElemAbelian_of_mul_self (mul_self_of_mem_kleinFour hu hv huv)) (by rw [h4]; norm_num)
       (hle.trans hAW) (Nat.coprime_two_left.mpr hWodd)
     rw [← iSup_kleinFour hu hv huv hu1 hv1 hvu]
     calc W = _ := hg.symm
@@ -232,17 +210,17 @@ theorem sigW_spec {b : Y} (hbR : b ∈ R) (hb : b * b = 1) (hb1 : b ≠ 1) (hbt 
   have hft : f ≠ t := fun h => hfR (h ▸ htR)
   have hf1 : f ≠ 1 := fun h => hfR (h ▸ R.one_mem)
   have hW₀ : W = sigW t f := hgen t f ht hf htf ht1 hf1 hft fun x hx => by
-    rcases mem_kleinFour_iff.mp hx with h | h | h | h <;> rw [h]
+    rcases Sol76.Sig.GSYard02.mem_kf_gsy.mp hx with h | h | h | h <;> rw [h]
     · right
       rw [mul_assoc, hf, mul_one]
-      exact mem_kleinFour_iff.mpr (Or.inr (Or.inl rfl))
-    · exact Or.inl (mem_kleinFour_iff.mpr (Or.inr (Or.inl rfl)))
+      exact Sol76.Sig.GSYard02.mem_kf_gsy.mpr (Or.inr (Or.inl rfl))
+    · exact Or.inl (Sol76.Sig.GSYard02.mem_kf_gsy.mpr (Or.inr (Or.inl rfl)))
     · exact Or.inr (by rw [hf]; exact V.one_mem)
     · exact A.one_mem
   have hWb : W = oddCoreOfCentralizer (t * b) ⊔ oddCoreOfCentralizer t ⊔
       oddCoreOfCentralizer b := hgen t b ht hb htb ht1 hb1 hbt fun x hx => Or.inl hx
   rw [← hW₀]
-  exact ⟨hWodd, hWb, hAW (Or.inl (mem_kleinFour_iff.mpr (Or.inr (Or.inr (Or.inl rfl)))))⟩
+  exact ⟨hWodd, hWb, hAW (Or.inl (Sol76.Sig.GSYard02.mem_kf_gsy.mpr (Or.inr (Or.inr (Or.inl rfl)))))⟩
 
 end Completion
 
@@ -294,7 +272,7 @@ theorem normalizer_le_normalizer_sigW
 omit [Finite Y] ht1 htc hf hfR hsR hsF in
 theorem t_mem_normalizer_sigW : t ∈ normalizer (sigW t f : Set Y) := by
   have htf : t * f = f * t := hfc t htR
-  refine mem_normalizer_sup (mem_normalizer_sup ?_ ?_) ?_ <;>
+  refine mem_normalizer_sup_of_mem (mem_normalizer_sup_of_mem ?_ ?_) ?_ <;>
     refine mem_normalizer_oddCoreOfCentralizer (mem_centralizer_singleton_iff.mpr ?_)
   · show t * (t * f) = (t * f) * t
     rw [← mul_assoc, ht, one_mul, htf, mul_assoc, ht, mul_one]

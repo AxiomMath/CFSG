@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Pf2Block
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711PfTables
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerGaussUnitary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -14,10 +16,6 @@ open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711
 section Actions
 
 variable {H Ω : Type*} [Group H] [MulAction H Ω]
-
-private theorem card_stabilizer_mul_ncard_orbit [Finite H] (ω : Ω) :
-    Nat.card (MulAction.stabilizer H ω) * (MulAction.orbit H ω).ncard = Nat.card H := by
-  rw [← MulAction.index_stabilizer, Subgroup.card_mul_index]
 
 private theorem orbit_subgroup_subset (ω : Ω) (K : Subgroup H) :
     MulAction.orbit K ω ⊆ MulAction.orbit H ω := by
@@ -33,7 +31,7 @@ theorem stab_eq_of_card [Finite H] (ω : Ω) (C K : Subgroup H)
   have h1 : Nat.card C ≤ Nat.card (MulAction.stabilizer H ω) := Subgroup.card_le_of_le hC
   have h2 : (MulAction.orbit K ω).ncard ≤ (MulAction.orbit H ω).ncard :=
     Set.ncard_le_ncard (orbit_subgroup_subset ω K) hfin
-  have h3 := card_stabilizer_mul_ncard_orbit (H := H) ω
+  have h3 := Quasithin.H13.F45Ru.card_stabilizer_mul_ncard_orbit (G := H) ω
   have hs : 0 < Nat.card (MulAction.stabilizer H ω) := Nat.card_pos
   have hn : 0 < (MulAction.orbit H ω).ncard := by
     have hH : 0 < Nat.card H := Nat.card_pos
@@ -124,27 +122,11 @@ section Counting
 
 variable {G : Type} [Group G]
 
-private theorem relIndex_sup_right_aux {A B : Subgroup G}
-    (h : B ≤ Subgroup.normalizer (A : Set G)) : A.relIndex (B ⊔ A) = A.relIndex B := by
-  have : (A.subgroupOf B).Normal := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have : (A.subgroupOf (B ⊔ A)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  exact (Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient B A h).toEquiv).symm
-
-private theorem card_sup_mul_card_inf_aux {A B : Subgroup G}
-    (h : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) =
-      Nat.card A * Nat.card B := by
-  have h1 := Subgroup.relIndex_mul_card A (B ⊔ A)
-  have h2 := Subgroup.relIndex_mul_card A B
-  rw [inf_eq_left.mpr (le_sup_right : A ≤ B ⊔ A), relIndex_sup_right_aux h] at h1
-  rw [sup_comm, ← h1, ← h2]
-  ring
-
 private theorem card_dvd_of_normal_aux [Finite G] {T N S : Subgroup G} (hN : N ≤ T)
     (hnorm : T ≤ Subgroup.normalizer (N : Set G)) (hS : S ≤ T) {m : ℕ}
     (hT : Nat.card T ∣ Nat.card S * m) :
     Nat.card N ∣ Nat.card (N ⊓ S : Subgroup G) * m := by
-  have e := card_sup_mul_card_inf_aux (A := N) (B := S) (hS.trans hnorm)
+  have e := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := N) (B := S) (hS.trans hnorm)
   have d : Nat.card (N ⊔ S : Subgroup G) ∣ Nat.card T := Subgroup.card_dvd_of_le (sup_le hN hS)
   have hpos : 0 < Nat.card S := Nat.card_pos
   refine (Nat.mul_dvd_mul_iff_left hpos).1 ?_

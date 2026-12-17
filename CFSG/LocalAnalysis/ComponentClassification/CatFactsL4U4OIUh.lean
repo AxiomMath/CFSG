@@ -73,7 +73,7 @@ theorem toSesq_yHom_mem {A : GL (Fin 4) K}
       (antiunitaryMap h (A : Matrix (Fin 4) (Fin 4) K) v) =
     antiunitaryMap h (A : Matrix (Fin 4) (Fin 4) K)
       (unitaryOp (EscapingNotOddUnitary.toSesqUnitary h 4 (yHom h h2 P hmem g)) v)
-  rw [GSThmB.Catalog7U4.unitaryOp_toSesqUnitary h, Matrix.toLin'_apply, Matrix.toLin'_apply,
+  rw [GSThmB.Catalog7U4.unitaryOp_toSesqUnitary h, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
     antiunitaryMap_apply, antiunitaryMap_apply, StabU.bar_mulVec, Matrix.mulVec_mulVec,
     Matrix.mulVec_mulVec, ← hy, hyA]
 
@@ -103,7 +103,7 @@ theorem eq_toSesq_yHom (P : GL (Fin 4) K)
   have hL : (unitaryOp u).comp (Matrix.toLin' (P : Matrix (Fin 4) (Fin 4) K)) =
       Matrix.toLin' (y * (P : Matrix (Fin 4) (Fin 4) K)) := by
     refine LinearMap.pi_ext' fun i => LinearMap.ext_ring ?_
-    simp only [LinearMap.comp_apply, LinearMap.coe_single, Matrix.toLin'_apply]
+    simp only [LinearMap.comp_apply, LinearMap.coe_single, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [hreal1, ← Matrix.mulVec_mulVec, hPx, hu, ← yHom_apply_fixW h h2 P hmem ψW hPx g]
   have hPi' : (P : Matrix (Fin 4) (Fin 4) K) * (↑P⁻¹ : Matrix (Fin 4) (Fin 4) K) = 1 := by
     rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
@@ -114,10 +114,10 @@ theorem eq_toSesq_yHom (P : GL (Fin 4) K)
   have hv : v = (P : Matrix (Fin 4) (Fin 4) K) *ᵥ ((↑P⁻¹ : Matrix (Fin 4) (Fin 4) K) *ᵥ v) := by
     rw [Matrix.mulVec_mulVec, hPi', Matrix.one_mulVec]
   have h1 := LinearMap.congr_fun hL ((↑P⁻¹ : Matrix (Fin 4) (Fin 4) K) *ᵥ v)
-  rw [LinearMap.comp_apply, Matrix.toLin'_apply, Matrix.toLin'_apply, ← hv,
-    ← Matrix.mulVec_mulVec, ← hv] at h1
+  rw [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+    Matrix.mulVecLin_apply, ← hv, ← Matrix.mulVec_mulVec, ← hv] at h1
   change unitaryOp u v = unitaryOp (EscapingNotOddUnitary.toSesqUnitary h 4 (yHom h h2 P hmem g)) v
-  rw [GSThmB.Catalog7U4.unitaryOp_toSesqUnitary h, Matrix.toLin'_apply, h1]
+  rw [GSThmB.Catalog7U4.unitaryOp_toSesqUnitary h, Matrix.toLin'_apply', Matrix.mulVecLin_apply, h1]
 
 end OIU
 

@@ -15,13 +15,6 @@ section Roots
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
-theorem Ctx.QB_comm_mem (hc : Ctx M Q Z B) {a b : G} (ha : a ∈ QB B) (hb : b ∈ QB B) :
-    ⁅a, b⁆ ∈ B := by
-  obtain ⟨g, hg⟩ := hc.conj
-  rw [(Ctx.QB_eq hc hg).2] at ha hb
-  rw [hg]
-  exact hc.hyp.toHyp79.comm_mem_conj g ha hb
-
 theorem Ctx.B_central_QB (hc : Ctx M Q Z B) {b u : G} (hb : b ∈ B) (hu : u ∈ QB B) :
     b * u = u * b := by
   obtain ⟨g, hg⟩ := hc.conj
@@ -78,7 +71,7 @@ theorem Ctx.QB_le_normalizer_ZB (hc : Ctx M Q Z B) :
   refine Subgroup.mem_normalizer_fintype fun w hw => ?_
   obtain ⟨z, hz, b, hb, rfl⟩ := (Ctx.mem_sup_iff hc).mp hw
   have hzu : z ∈ QB B := (Ctx.Z_le_QB hc).1 hz
-  have hc1 : ⁅u, z⁆ ∈ B := Ctx.QB_comm_mem hc hu hzu
+  have hc1 : ⁅u, z⁆ ∈ B := Ctx.comm_QB_le_B hc hu hzu
   have hbu : b * u = u * b := Ctx.B_central_QB hc hb hu
   have e : u * (z * b) * u⁻¹ = ⁅u, z⁆ * z * b := by
     have : u * b * u⁻¹ = b := by
@@ -125,7 +118,7 @@ theorem Ctx.sup_QB_comm_inf_mem (hc : Ctx M Q Z B) {g d : G} (hg : g ∈ Q ⊔ Q
       Subgroup.mem_sup_left (comm_mem_Z hc.hyp hq hd.1)⟩
   have hBT : QB B ≤ T := fun u hu =>
     ⟨Ctx.QB_le_normalizer_ZB hc hu, fun d hd =>
-      Subgroup.mem_sup_right (Ctx.QB_comm_mem hc hu hd.2)⟩
+      Subgroup.mem_sup_right (Ctx.comm_QB_le_B hc hu hd.2)⟩
   exact (sup_le hQT hBT hg).2 d hd
 
 end Roots

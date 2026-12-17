@@ -7,6 +7,8 @@ public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5L5U5
 public import CFSG.ClassicalInvolution.Q3.TA3SmallModels
 public import CFSG.ClassicalInvolution.Q3.TL4Thm6Defs
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -21,8 +23,8 @@ theorem exitIdent_u3Ne3 : ExitIdent TA3.SmallU3Ne3 := by
   intro Y _ _ _ hnab hPF R S t hD hc
   obtain ⟨p, f, hp, hp2, hf, h3, hm⟩ := hPF
   have hL : CFSG.Blueprint.LieModel ↥(genFittingFStar Y) .PSU 3 p f := Or.inl ⟨by decide, hm⟩
-  have : (genFittingFStar Y).Normal := genFittingFStar_normal Y
-  have hC := Nobq.centralizer_genFittingFStar_eq_bot hnab
+  have : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
+  have hC := centralizer_genFittingFStar_eq_bot hnab
   set N := genFittingFStar Y with hN
   have hg : Odd (Nat.gcd 3 (p ^ f + 1)) := (by decide : Odd 3).of_dvd_nat (Nat.gcd_dvd_left 3 _)
   obtain ⟨htN, -⟩ :=
@@ -110,7 +112,7 @@ theorem exitIdent_u3Ne3 : ExitIdent TA3.SmallU3Ne3 := by
     intro s₁ h₁ s₂ h₂ hn₁ hn₂
     have hF1 : ∀ s, Ω s ∉ Dbar → F (ι s) ≠ 1 := fun s hn h =>
       hn (hDin s (by rw [← hFker]; exact h))
-    have heq := MF163.eq_of_mul_self_eq_one (hF2 s₁ h₁) (hF2 s₂ h₂) (hF1 s₁ hn₁) (hF1 s₂ hn₂)
+    have heq := eq_of_mul_self_eq_one_of_isCyclic (hF2 s₁ h₁) (hF2 s₂ h₂) (hF1 s₁ hn₁) (hF1 s₂ hn₂)
     apply hDin
     rw [← hFker, MonoidHom.mem_ker, map_mul, map_mul, map_inv, map_inv, heq, inv_mul_cancel]
   have hS2 : ∀ s ∈ S₀, Ω (s ^ 2) ∈ Dbar := fun s hs => by

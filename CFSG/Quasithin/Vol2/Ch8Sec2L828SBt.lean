@@ -62,7 +62,7 @@ theorem s828_Bt_L3 {T L I _H : Subgroup G} {h : G} {k : ℕ} [IsMulCommutative �
     (hr : ∃ n : ℕ, Row711L3Nine T L I n) :
     ⁅ch82B (fsuV T I) h, ch82LU L (ch82U (fsuV T I) h)⁆ ⊔ ch82U (fsuV T I) h =
       ch82B (fsuV T I) h := by
-  have hAp : IsPGroup 2 ↥(ch82A (fsuV T I) h) := B6.isPGroup_of_isElemAbelian hAe
+  have hAp : IsPGroup 2 ↥(ch82A (fsuV T I) h) := G92.isPGroup_two_of_elem hAe
   have hLUN : ch82LU L (ch82U (fsuV T I) h) ≤ Subgroup.normalizer (fsuV T I : Set G) :=
     (perfectCore_le _).trans (inf_le_left.trans hLN)
   have hX : autOn (ch82A (fsuV T I) h) (fsuV T I) ≤
@@ -92,7 +92,7 @@ theorem s828_Bt_cocode {T L I _H : Subgroup G} {h : G} {k : ℕ} [IsMulCommutati
     (hr : Row711M24Cocode T L I) :
     ⁅ch82B (fsuV T I) h, ch82LU L (ch82U (fsuV T I) h)⁆ ⊔ ch82U (fsuV T I) h =
       ch82B (fsuV T I) h := by
-  have hAp : IsPGroup 2 ↥(ch82A (fsuV T I) h) := B6.isPGroup_of_isElemAbelian hAe
+  have hAp : IsPGroup 2 ↥(ch82A (fsuV T I) h) := G92.isPGroup_two_of_elem hAe
   have hLUN : ch82LU L (ch82U (fsuV T I) h) ≤ Subgroup.normalizer (fsuV T I : Set G) :=
     (perfectCore_le _).trans (inf_le_left.trans hLN)
   have hX : autOn (ch82A (fsuV T I) h) (fsuV T I) ≤
@@ -122,7 +122,7 @@ theorem s828_Bt_M22 {T L I _H : Subgroup G} {h : G} {k : ℕ} [IsMulCommutative 
     (hr : Row711M22Code T L I) :
     (⁅ch82B (fsuV T I) h, ch82LU L (ch82U (fsuV T I) h)⁆ ⊔ ch82U (fsuV T I) h).relIndex
       (ch82B (fsuV T I) h) = 2 := by
-  have hAp : IsPGroup 2 ↥(ch82A (fsuV T I) h) := B6.isPGroup_of_isElemAbelian hAe
+  have hAp : IsPGroup 2 ↥(ch82A (fsuV T I) h) := G92.isPGroup_two_of_elem hAe
   have hLUN : ch82LU L (ch82U (fsuV T I) h) ≤ Subgroup.normalizer (fsuV T I : Set G) :=
     (perfectCore_le _).trans (inf_le_left.trans hLN)
   have hX : autOn (ch82A (fsuV T I) h) (fsuV T I) ≤

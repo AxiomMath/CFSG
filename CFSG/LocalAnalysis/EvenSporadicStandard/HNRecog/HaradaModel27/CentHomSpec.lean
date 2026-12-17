@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.TableIZ
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.WordSub
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.InvClasses
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.Enum
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.HN1408.TableIGlue
 
 public section
 
@@ -25,7 +27,7 @@ theorem exists_hom_centralizer_z (hP : Nat.card ↥P1408 = 177408000) :
           (blkF 5 blkData1.blk p).map (φ x)) ∧
       φ.ker = (closure (elemW '' {w | w ∈ nWords1})).subgroupOf
         (P1408 ⊓ centralizer ({elemZ} : Set (Equiv.Perm (Fin 1408)))) := by
-  have h1 := tableI1OK_true
+  have h1 := KD.HN1408.tI1
   simp only [tableI1OK, Bool.and_eq_true] at h1
   obtain ⟨⟨⟨⟨⟨⟨⟨hblk, himg⟩, hN⟩, htriv⟩, hcomm⟩, hma⟩, hmz⟩, hsq⟩ := h1
   obtain ⟨⟨-, hcard, hcl⟩, -, -, -⟩ := invClasses_classSpec hP
@@ -44,7 +46,7 @@ theorem exists_hom_centralizer_z (hP : Nat.card ↥P1408 = 177408000) :
   obtain ⟨hNcard, hNenum⟩ := enumW_spec hN
   have hXeq : closure (elemW '' {w | w ∈ blkData1.gens}) =
       P1408 ⊓ centralizer ({elemZ} : Set (Equiv.Perm (Fin 1408))) := hcl
-  have hz2 : elemZ * elemZ = 1 := mul_self_eq_one_of_orderOf_eq_two twoHSBasic_spec.2.1
+  have hz2 : elemZ * elemZ = 1 := mul_self_of_orderOf_eq_two twoHSBasic_spec.2.1
   have hNX : closure (elemW '' {w | w ∈ nWords1}) ≤ closure (elemW '' {w | w ∈ blkData1.gens}) := by
     rw [hXeq, closure_le]
     rintro _ ⟨w, hw, rfl⟩

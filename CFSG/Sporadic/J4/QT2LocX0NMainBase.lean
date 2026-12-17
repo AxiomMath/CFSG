@@ -1,8 +1,10 @@
 
 module
 
-public import CFSG.Sporadic.J4.QT2LocX0NCheck
 public import CFSG.Sporadic.J4.QT2LocX0MainBase
+import Certificates.Kernel.J4Q.C4014
+public import CFSG.Sporadic.J4.QT2LocX0NNative
+public meta import CFSG.Sporadic.J4.QT2LocX0NNative
 
 @[expose] public section
 
@@ -66,7 +68,7 @@ theorem Mx_nElt (hM : MatFacts) : Mx nElt = rowsMatrix nRows := by
 theorem nElt_conj
     (hM : MatFacts) : nElt * fiveElt = fiveElt ^ 2 * nElt := by
   apply Mx_injective
-  have h := eqRows_iff.1 chkNConj_true
+  have h := eqRows_iff.1 CertificateChecks.KernelJ4Q.c4014
   have h2 := congrArg rowsMatrix h
   rw [rowsMatrix_mulRows, rowsMatrix_mulRows, rowsMatrix_mulRows, ← Mx_nElt hM,
     ← Mx_fiveElt hM] at h2

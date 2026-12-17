@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3KGSylow
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3320S4c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -27,7 +29,7 @@ theorem not_forall_comm (hB : IsB₀ X T D B₀) : ¬ ∀ d ∈ D, ∀ t ∈ T, 
   intro hc
   apply H.hD
   obtain ⟨-, hT₀, -⟩ := H.T₀_eq hB.le hB.nor hB.inf hB.max
-  refine Main3324.le_normalizer_of_conj fun d hd r hr => ?_
+  refine CFSG.le_normalizer_of_conj fun d hd r hr => ?_
   have hrT := H.R_le_T hr
   have hdr : d * r * d⁻¹ ∈ T := (Subgroup.mem_normalizer_iff.mp (H.h.DN hd) r).mp hrT
   have hb : ⁅d, r⁆ ∈ T ⊓ B₀ := by

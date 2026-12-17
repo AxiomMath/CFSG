@@ -1,8 +1,9 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedAltSevenCertificate
 public import CFSG.Sporadic.Schreier.LyCover
 public import Certificates.Certificate3085
+public meta import CFSG.LocalAnalysis.ComponentClassification.UnbalancedAltSevenCheck
+public import Certificates.Certificate2027
 
 public noncomputable section
 
@@ -14,7 +15,7 @@ open CFSG.Sporadic.LySchreier.Native CFSG.Sporadic.He.Native
 variable (hseed : LySeed)
 
 theorem cStar_eight_mul_self : cStar hseed 8 * cStar hseed 8 = lyz hseed := by
-  have h := UnbalancedAltSeven.Native.lift_square_certificate
+  have h := Certificates.certificate2027
   unfold UnbalancedAltSeven.Native.liftSquareCheck at h
   simp only [beq_iff_eq] at h
   rw [← csArr_def] at h

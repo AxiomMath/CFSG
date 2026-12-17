@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22B
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22C
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -40,7 +41,7 @@ theorem card_eq_of_frattini (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
   have hV2 : ∀ x ∈ V, x ^ 2 = 1 := fun x hx => by simpa using congrArg Subtype.val (hV2' ⟨x, hx⟩)
   have hmin := Lem7.minParabolic h331 hyp hHs
   have hTH : T ≤ H := hmin.isSylow.1
-  have hQT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow
+  have hQT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hmin.isSylow
   have hO2 : IsPGroup 2 ↥(pCoreOf 2 H) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
   have hHO : H ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H
@@ -48,7 +49,7 @@ theorem card_eq_of_frattini (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     ((Lem21.eq_or_le_of_relIndex_eq_two (inf_le_inf_right V hUO) inf_le_right hidx).resolve_right
       fun hle => hVO (hle.trans inf_le_left)).symm
   have hidx' : (V ⊓ pCoreOf 2 H).relIndex V = 2 := by rw [inf_comm, ← hUV]; exact hidx
-  obtain ⟨v, hvV, hvO⟩ := IsConcreteLE.not_le_iff_exists.mp hVO
+  obtain ⟨v, hvV, hvO⟩ := not_le_iff_exists_mem_notMem.mp hVO
   have hv2 := hV2 v hvV
   obtain ⟨m, hmv, -, hminv⟩ := exists_inv_conj h331 hyp hHs hsol hp hp2 hPp hPH hPi hHPT hPM
     hPc hVT hTV hidx' hP1 hvV hv2 hvO

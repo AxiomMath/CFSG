@@ -46,7 +46,7 @@ theorem le_satU_member {L : Subgroup G} {w : G} : L ≤ satU (.sl2 3 1) L w := l
 theorem isSylow2In_satU {L : Subgroup G} {w : G} (hw : IsClassicalMember3 L w) {P : Subgroup G}
     (hP : IsSylow2In P L) : IsSylow2In P (satU (.sl2 3 1) L w) := by
   have hm := IsClassicalMemberU.ofQ3 hw
-  obtain ⟨V, hV⟩ := exists_isSylow2In (satU (.sl2 3 1) L w)
+  obtain ⟨V, hV⟩ := Disconnected.AschTight.Sec7.exists_isSylow2In (satU (.sl2 3 1) L w)
   have hc : Nat.card P = Nat.card V :=
     hm.natCard_isSylow2In_eq_of_members hm.satU_member hP hV
   exact hV.of_natCard_le hP.2.1 (hP.1.trans le_satU) (le_of_eq hc.symm)

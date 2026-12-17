@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbP0Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ARemXB
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbP12c
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ADefs
 
 public section
 
@@ -12,26 +14,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
-
-omit [Finite G] in
-private lemma p0_conj_zpow_inv {ρ lam : G} (hlam : lam * ρ * lam⁻¹ = ρ⁻¹) (k : ℤ) :
-    lam * ρ ^ k * lam⁻¹ = ρ ^ (-k) := by
-  rw [← conj_zpow, hlam, inv_zpow']
-
-omit [Finite G] in
-private lemma p0_mem_normalizer_zpowers_of_inv {ρ lam : G} (hlam2 : lam ^ 2 = 1)
-    (hlam : lam * ρ * lam⁻¹ = ρ⁻¹) :
-    lam ∈ Subgroup.normalizer ((zpowers ρ : Subgroup G) : Set G) := by
-  have hlinv : lam⁻¹ = lam := inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hlam2)
-  refine (Subgroup.mem_normalizer_iff).mpr fun h => ⟨fun hh => ?_, fun hh => ?_⟩
-  · obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hh
-    refine Subgroup.mem_zpowers_iff.mpr ⟨-k, ?_⟩
-    rw [← hk, p0_conj_zpow_inv hlam k]
-  · obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hh
-    refine Subgroup.mem_zpowers_iff.mpr ⟨-k, ?_⟩
-    calc ρ ^ (-k) = lam * ρ ^ k * lam⁻¹ := (p0_conj_zpow_inv hlam k).symm
-      _ = lam⁻¹ * ρ ^ k * lam := by rw [hlinv]
-      _ = h := by rw [hk]; group
 
 theorem p0_ncard_tM (hc : Ctx8 t L S x₁ x₂ lam rho tau) :
     (conjIn (ctxM t tau x₁ x₂) t).ncard = 8 := by
@@ -172,7 +154,7 @@ theorem p0_card_CMt (hc : Ctx4 t L S x₁ x₂ lam rho tau) :
 
 theorem p0_card_M (hc : Ctx8 t L S x₁ x₂ lam rho tau) :
     Nat.card ↥(ctxM t tau x₁ x₂) = 3 * 2 ^ 10 := by
-  have h := card_eq_ncard_conjIn_mul (ctxM t tau x₁ x₂) t
+  have h := L34Z.card_eq_ncard_conjIn_mul (ctxM t tau x₁ x₂) t
   rw [p0_ncard_tM hc, p0_card_CMt hc.toCtx10.toCtx4] at h
   rw [h]
   norm_num

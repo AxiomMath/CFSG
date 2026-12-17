@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRCRestrict
 public import CFSG.LocalAnalysis.StandardType.GGRCKoneKerConn
 public import CFSG.LocalAnalysis.StandardType.GGRCTypeADet
 public import CFSG.LocalAnalysis.StandardType.GGRCMonomialHom
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,24 +22,12 @@ open CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem l05nC2f_inv_mem_ggInduced {G : Type} [Group G] {H Bs : Subgroup G}
-    {φ : MulAut ↥Bs} (hφ : φ ∈ ggInduced H Bs) : φ⁻¹ ∈ ggInduced H Bs := by
-  obtain ⟨g, hgH, hgN, hg⟩ := hφ
-  refine ⟨g⁻¹, H.inv_mem hgH, Subgroup.inv_mem _ hgN, fun b => ?_⟩
-  have h : ((b : ↥Bs) : G) = g * ((φ⁻¹ b : ↥Bs) : G) * g⁻¹ := by
-    have h1 := hg (φ⁻¹ b)
-    have h2 : φ (φ⁻¹ b) = b := by simp
-    rw [h2] at h1
-    exact h1
-  rw [h]
-  group
-
 private noncomputable def l05nC2f_inducedSubgroup {G : Type} [Group G] (H Bs : Subgroup G) :
     Subgroup (MulAut ↥Bs) where
   carrier := ggInduced H Bs
   one_mem' := one_mem_ggInduced H Bs
   mul_mem' := fun ha hb => mul_mem_ggInduced ha hb
-  inv_mem' := fun ha => l05nC2f_inv_mem_ggInduced ha
+  inv_mem' := fun ha => inv_mem_ggInduced ha
 
 private theorem l05nC2f_inducedSubgroup_eq {G : Type} [Group G] (H Bs : Subgroup G) :
     l05nC2f_inducedSubgroup H Bs = ggAutomizer H Bs := by
@@ -58,52 +47,6 @@ private theorem l05nC2f_mem_ggInduced_of_mem_automizer {G : Type} [Group G] {H B
     rw [l05nC2f_inducedSubgroup_eq]
   change ψ ∈ ggInduced H Bs
   exact hsub h
-
-private theorem l05nC2f_mem_ggInduced_top_of_mem_sup {G : Type} [Group G] {L Bs K : Subgroup G}
-    {ψ : MulAut ↥Bs} (h : ψ ∈ ggAutomizer L Bs ⊔ ggAutomizer K Bs) :
-    ψ ∈ ggInduced ⊤ Bs := by
-  have hsub : ggAutomizer L Bs ⊔ ggAutomizer K Bs ≤ l05nC2f_inducedSubgroup ⊤ Bs := by
-    apply sup_le
-    · rw [l05nC2f_inducedSubgroup_eq]
-      apply Subgroup.closure_mono
-      intro x hx
-      obtain ⟨g, hgL, hgN, hg⟩ := hx
-      exact ⟨g, Subgroup.mem_top g, hgN, hg⟩
-    · rw [l05nC2f_inducedSubgroup_eq]
-      apply Subgroup.closure_mono
-      intro x hx
-      obtain ⟨g, hgK, hgN, hg⟩ := hx
-      exact ⟨g, Subgroup.mem_top g, hgN, hg⟩
-  change ψ ∈ ggInduced ⊤ Bs
-  exact hsub h
-
-private theorem l05nC2f_x_ne_one {G : Type} [Group G] [Finite G] {p : ℕ}
-    {B Bs L D J : Subgroup G} {x : G} {y : G} {K : Subgroup G}
-    (hH : GGResHyp p B Bs x L D J y K) : x ≠ 1 := by
-  intro hx1
-  have hp : p.Prime := hH.1.tableB_facts.1
-  have hpre := hH.1.2.2.1
-  have hDcard : Nat.card D = p ^ 2 := hpre.2.2.1
-  have hDea := hpre.2.1
-  have hxD : x ∈ D := hpre.2.2.2.1
-  have hDgen : D = Subgroup.closure ({x, y} : Set G) := hH.2.2.2.2.1.2.1
-  have hyD : y ∈ D := by rw [hDgen]; exact Subgroup.subset_closure (by simp)
-  have hyp : y ^ p = 1 := hDea.2 y hyD
-  have hDle : D ≤ Subgroup.zpowers y := by
-    rw [hDgen, hx1, Subgroup.closure_le]
-    intro a ha
-    have ha' : a = 1 ∨ a = y := by simpa using ha
-    rcases ha' with h | h
-    · rw [h]; exact Subgroup.one_mem _
-    · rw [h]; exact Subgroup.mem_zpowers y
-  have hyle : Nat.card (Subgroup.zpowers y) ≤ p := by
-    rw [Nat.card_zpowers]
-    exact orderOf_le_of_pow_eq_one hp.pos hyp
-  have hcon : p ^ 2 ≤ p := by
-    calc p ^ 2 = Nat.card D := hDcard.symm
-      _ ≤ Nat.card (Subgroup.zpowers y) := Subgroup.card_le_of_le hDle
-      _ ≤ p := hyle
-  nlinarith [hcon, hp.two_le]
 
 private theorem l05nC2f_automizer_fixes_x {G : Type} [Group G] [Finite G] {p : ℕ}
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
@@ -252,7 +195,7 @@ theorem ggResCaseIILargeInput_of_inputs
     obtain ⟨ψ, hψA', hψeq⟩ := Subgroup.mem_map.mp ha
     have hψsup : ψ ∈ ggAutomizer L Bs ⊔ ggAutomizer K Bs := by simpa [A'] using hψA'
     have hψind : ψ ∈ ggInduced ⊤ Bs :=
-      l05nC2f_mem_ggInduced_top_of_mem_sup hψsup
+      ggResI_mem_ggInduced_top hψsup
     have hcond' : Module.finrank (ZMod p) (ggLinMove (ggLin (p := p) ι ψ)) = 1 ∧
         ∀ w, ggLin (p := p) ι ψ (ggLin (p := p) ι ψ w - w) = ggLin (p := p) ι ψ w - w := by
       rwa [hψeq]
@@ -345,7 +288,7 @@ theorem ggResCaseIILargeInput_of_inputs
       have h1 := hL i i
       rw [hCL.1 i] at h1
       simpa using h1
-  have h2ne : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2ne : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hne : ∀ o : Option Λ, h o ≠ 0 := by
     intro o h0
     have h1 := hα o
@@ -525,7 +468,7 @@ theorem ggResCaseIILargeInput_of_inputs
           simpa using hu d hd
       by_cases hUt : U = ⊤
       ·
-        have hx_ne : x ≠ 1 := l05nC2f_x_ne_one hH
+        have hx_ne : x ≠ 1 := l6aF_x_ne_one hH
         have hIx_ne : ι (Additive.ofMul ⟨x, hxBs⟩) ≠ 0 := by
           intro h0
           have h2 : Additive.ofMul (⟨x, hxBs⟩ : ↥Bs) = Additive.ofMul (1 : ↥Bs) :=
@@ -681,7 +624,7 @@ theorem ggResCaseIILargeInput_of_inputs
         exact sub_eq_self.mp h2
       exact (smul_eq_zero.mp hX).resolve_right (hne o)
     have hIx0 : ι (Additive.ofMul ⟨x, hxBs⟩) = 0 := hkerV _ hαx
-    exact l05nC2f_x_ne_one hH (by
+    exact l6aF_x_ne_one hH (by
       have h2 : Additive.ofMul (⟨x, hxBs⟩ : ↥Bs) = Additive.ofMul (1 : ↥Bs) :=
         ι.injective (by rw [hIx0]; simp)
       exact Subtype.ext_iff.mp (Additive.ofMul.injective h2))

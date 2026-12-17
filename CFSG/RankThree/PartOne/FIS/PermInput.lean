@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.FIS.SymLocal
 public import CFSG.RankThree.PartOne.FIS.PermFacts
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -27,7 +28,7 @@ theorem perm_eq_one_of_commute_swaps {n : ℕ} (h3 : 3 ≤ n) {σ : Perm (Fin n)
   refine Equiv.ext fun i => ?_
   by_contra hne
   rw [Perm.one_apply] at hne
-  obtain ⟨k, hki, hkσ⟩ := PermFacts.exists_third h3 i (σ i)
+  obtain ⟨k, hki, hkσ⟩ := exists_ne_ne h3 i (σ i)
   have hc := congrArg (fun f : Perm (Fin n) => f i) (h (swap i k) ⟨i, k, hki.symm, rfl⟩)
   simp only [Perm.mul_apply, swap_apply_left] at hc
   rw [swap_apply_of_ne_of_ne hne hkσ.symm] at hc

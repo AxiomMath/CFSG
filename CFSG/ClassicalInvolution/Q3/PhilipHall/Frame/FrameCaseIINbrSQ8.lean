@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Generic.Frame
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,16 +11,6 @@ namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.Q8
 open CFSG.ClassicalInvolution.Generic
 
 variable {G : Type*} [Group G]
-
-private theorem q8_pow_four : ∀ x : QuaternionGroup 2, x ^ 4 = 1 := by decide
-
-private theorem q8_unique : ∀ q : QuaternionGroup 2, q * q = 1 →
-    q = 1 ∨ q = QuaternionGroup.a 2 := by decide
-
-private theorem q8_a2_ne : (QuaternionGroup.a 2 : QuaternionGroup 2) ≠ 1 := by decide
-
-private theorem q8_a2_sq : (QuaternionGroup.a 2 : QuaternionGroup 2) * QuaternionGroup.a 2 = 1 := by
-  decide
 
 private theorem q8_exists_other : ∀ p : QuaternionGroup 2, p * p ≠ 1 →
     ∃ q : QuaternionGroup 2, q * q ≠ 1 ∧ q ≠ p ∧ q ≠ p⁻¹ := by decide +kernel
@@ -30,14 +22,9 @@ section Transport
 
 variable {H : Type*} [Group H]
 
-private theorem equiv_pow_four (e : H ≃* QuaternionGroup 2) (x : H) : x ^ 4 = 1 := by
-  apply e.injective
-  rw [map_pow, map_one]
-  exact q8_pow_four _
-
 private theorem equiv_unique (e : H ≃* QuaternionGroup 2) (y : H) (hy : y * y = 1) :
     y = 1 ∨ y = e.symm (QuaternionGroup.a 2) := by
-  have := q8_unique (e y)
+  have := quat_mul_self (e y)
   simp only [← map_mul, ← map_one e, e.apply_eq_iff_eq] at this
   rcases this hy with h | h
   · exact Or.inl h
@@ -65,22 +52,9 @@ section Basic
 
 variable {R : Subgroup G}
 
-private theorem mul_self_ne_one_of_orderOf_eq_four {x : G} (h : orderOf x = 4) : x * x ≠ 1 := by
-  intro h1
-  have h2 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rwa [sq])
-  rw [h] at h2
-  omega
-
-private theorem orderOf_eq_four_of {x : G} (h4 : x ^ 4 = 1) (h2 : x * x ≠ 1) : orderOf x = 4 := by
-  have h2' : ¬ x ^ 2 ^ 1 = 1 := by
-    rw [pow_one, sq]
-    exact h2
-  have := orderOf_eq_prime_pow (p := 2) (n := 1) h2' (by simpa using h4)
-  simpa using this
-
 private theorem mk_mul_self_ne_one {x : G} (hx : x ∈ R) (h4 : orderOf x = 4) :
     (⟨x, hx⟩ : ↥R) * ⟨x, hx⟩ ≠ 1 :=
-  fun h => mul_self_ne_one_of_orderOf_eq_four h4 (congrArg Subtype.val h)
+  fun h => sq_ne_one_of_orderOf_four h4 (congrArg Subtype.val h)
 
 theorem exists_isUniqueInvolution_of_mulEquiv (hR : Nonempty (↥R ≃* QuaternionGroup 2)) :
     ∃ z, IsUniqueInvolution R z := by
@@ -88,7 +62,7 @@ theorem exists_isUniqueInvolution_of_mulEquiv (hR : Nonempty (↥R ≃* Quaterni
   refine ⟨(e.symm (QuaternionGroup.a 2) : G), (e.symm (QuaternionGroup.a 2)).2, ?_, ?_, ?_⟩
   · intro h
     have h1 : e.symm (QuaternionGroup.a 2) = 1 := Subtype.ext h
-    apply q8_a2_ne
+    apply q8_ne
     simpa using congrArg e h1
   · have : e.symm (QuaternionGroup.a 2) * e.symm (QuaternionGroup.a 2) = 1 := by
       rw [← map_mul, q8_a2_sq, map_one]
@@ -98,11 +72,6 @@ theorem exists_isUniqueInvolution_of_mulEquiv (hR : Nonempty (↥R ≃* Quaterni
     · exact Or.inl (congrArg Subtype.val h)
     · exact Or.inr (congrArg Subtype.val h)
 
-theorem natCard_eq_eight_of_mulEquiv (hR : Nonempty (↥R ≃* QuaternionGroup 2)) :
-    Nat.card ↥R = 8 := by
-  obtain ⟨e⟩ := hR
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
-
 private theorem pow_four_of_mem (hR : Nonempty (↥R ≃* QuaternionGroup 2)) {x : G} (hx : x ∈ R) :
     x ^ 4 = 1 := by
   obtain ⟨e⟩ := hR
@@ -110,7 +79,7 @@ private theorem pow_four_of_mem (hR : Nonempty (↥R ≃* QuaternionGroup 2)) {x
 
 private theorem orderOf_eq_four_iff (hR : Nonempty (↥R ≃* QuaternionGroup 2)) {x : G}
     (hx : x ∈ R) : orderOf x = 4 ↔ x * x ≠ 1 :=
-  ⟨mul_self_ne_one_of_orderOf_eq_four, fun h => orderOf_eq_four_of (pow_four_of_mem hR hx) h⟩
+  ⟨sq_ne_one_of_orderOf_four, fun h => orderOf_eq_four_of (pow_four_of_mem hR hx) h⟩
 
 private theorem exists_other (hR : Nonempty (↥R ≃* QuaternionGroup 2)) {x : G} (hx : x ∈ R)
     (hx4 : orderOf x = 4) : ∃ y ∈ R, orderOf y = 4 ∧ y ≠ x ∧ y ≠ x⁻¹ := by
@@ -133,32 +102,6 @@ end Basic
 section CentralProduct
 
 variable {R R' : Subgroup G} {z : G}
-
-theorem mem_sup_iff_exists_mul_of_forall_comm (hcomm : ∀ x ∈ R, ∀ y ∈ R', x * y = y * x) {u : G} :
-    u ∈ R ⊔ R' ↔ ∃ x ∈ R, ∃ y ∈ R', u = x * y := by
-  constructor
-  · intro hu
-    let P : Subgroup G :=
-      { carrier := {u | ∃ x ∈ R, ∃ y ∈ R', u = x * y}
-        one_mem' := ⟨1, R.one_mem, 1, R'.one_mem, by simp⟩
-        mul_mem' := by
-          rintro _ _ ⟨x, hx, y, hy, rfl⟩ ⟨x', hx', y', hy', rfl⟩
-          refine ⟨x * x', R.mul_mem hx hx', y * y', R'.mul_mem hy hy', ?_⟩
-          have h := hcomm x' hx' y hy
-          calc x * y * (x' * y') = x * (y * x') * y' := by group
-            _ = x * (x' * y) * y' := by rw [h]
-            _ = x * x' * (y * y') := by group
-        inv_mem' := by
-          rintro _ ⟨x, hx, y, hy, rfl⟩
-          refine ⟨x⁻¹, R.inv_mem hx, y⁻¹, R'.inv_mem hy, ?_⟩
-          rw [mul_inv_rev]
-          exact (hcomm x⁻¹ (R.inv_mem hx) y⁻¹ (R'.inv_mem hy)).symm }
-    have hle : R ⊔ R' ≤ P :=
-      sup_le (fun x hx => ⟨x, hx, 1, R'.one_mem, by simp⟩)
-        (fun y hy => ⟨1, R.one_mem, y, hy, by simp⟩)
-    exact hle hu
-  · rintro ⟨x, hx, y, hy, rfl⟩
-    exact Subgroup.mul_mem_sup hx hy
 
 theorem eq_one_or_eq_unique_involution_of_forall_comm (hR : Nonempty (↥R ≃* QuaternionGroup 2))
     (hz : IsUniqueInvolution R z) {t : G} (ht : t ∈ R) (h : ∀ r ∈ R, t * r = r * t) :
@@ -217,7 +160,7 @@ theorem natCard_sup_eq_32 (hR : Nonempty (↥R ≃* QuaternionGroup 2))
     rfl
   have hkerCard : Nat.card φ.ker = 2 := by rw [hker, Nat.card_zpowers, hord]
   have h64 : Nat.card (↥R × ↥R') = 64 := by
-    rw [Nat.card_prod, natCard_eq_eight_of_mulEquiv hR, natCard_eq_eight_of_mulEquiv hR']
+    rw [Nat.card_prod, card_of_quat hR, card_of_quat hR']
   have h3 := Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv, h64, hkerCard] at h3
   rw [← hrange]

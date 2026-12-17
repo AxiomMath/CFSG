@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitLift
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -8,30 +13,6 @@ namespace CFSG.ComponentClassification.TBLit
 
 open CFSG Subgroup CFSG.Blueprint
 open scoped commutatorElement Pointwise MatrixGroups
-
-theorem commutatorElement_mul_center {G : Type*} [Group G] {z z' : G} (hz : z ∈ center G)
-    (hz' : z' ∈ center G) (t t' : G) : ⁅t * z, t' * z'⁆ = ⁅t, t'⁆ := by
-  have h1 : ∀ g : G, z * g * z⁻¹ = g := fun g => by
-    rw [← mem_center_iff.mp hz g]
-    group
-  have h2 : ∀ g : G, z' * g * z'⁻¹ = g := fun g => by
-    rw [← mem_center_iff.mp hz' g]
-    group
-  have e1 : ∀ b : G, ⁅t * z, b⁆ = ⁅t, b⁆ := fun b => by
-    rw [commutatorElement_def, commutatorElement_def]
-    calc t * z * b * (t * z)⁻¹ * b⁻¹ = t * (z * b * z⁻¹) * t⁻¹ * b⁻¹ := by group
-      _ = t * b * t⁻¹ * b⁻¹ := by rw [h1]
-  have e2 : ∀ a : G, ⁅a, t' * z'⁆ = ⁅a, t'⁆ := fun a => by
-    rw [commutatorElement_def, commutatorElement_def]
-    calc a * (t' * z') * a⁻¹ * (t' * z')⁻¹ = a * t' * (z' * a⁻¹ * z'⁻¹) * t'⁻¹ := by group
-      _ = a * t' * a⁻¹ * t'⁻¹ := by rw [h2]
-  rw [e1, e2]
-
-theorem commutator_self_le {G : Type*} [Group G] (H : Subgroup G) : ⁅H, H⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem hx hy) (inv_mem hx)) (inv_mem hy)
 
 theorem exists_sl_lift (hGA : GriessMultipliersAllModels) (hGC : GriessMultipliersCentralCovers)
     {Q B : Type} [Group Q] [Group B] [Finite Q] [Finite B] (σ : Q →* B)
@@ -53,13 +34,13 @@ theorem exists_sl_lift (hGA : GriessMultipliersAllModels) (hGC : GriessMultiplie
     refine ⟨t, ht, t⁻¹ * x, hker ?_, by group⟩
     rw [MonoidHom.mem_ker, map_mul, map_inv, htx, inv_mul_cancel]
   have hTT : ⁅T, T⁆ = T := by
-    refine le_antisymm (commutator_self_le T) ?_
+    refine le_antisymm (Subgroup.commutator_le_self T) ?_
     change ⁅T₁, T₁⁆ ≤ ⁅T, T⁆
     rw [Subgroup.commutator_le]
     intro x hx y hy
     obtain ⟨t, ht, z, hz, rfl⟩ := hdec x hx
     obtain ⟨t', ht', z', hz', rfl⟩ := hdec y hy
-    rw [commutatorElement_mul_center hz hz']
+    rw [commutator_mul_central_gc hz hz']
     exact commutator_mem_commutator ht ht'
   have : Group.IsPerfect T := Subgroup.isPerfect_iff.mpr hTT
   have hφmem : ∀ x : T, σ x ∈ S := fun x => by
@@ -78,7 +59,7 @@ theorem exists_sl_lift (hGA : GriessMultipliersAllModels) (hGC : GriessMultiplie
     rw [mem_center_iff]
     intro g
     exact Subtype.ext (mem_center_iff.mp h2 g)
-  have hcomap := Quasisimple.center_comap_of_central_kernel φ hφ hφker
+  have hcomap := comap_center_eq_center φ hφ hφker
   have : Group.IsPerfect S := Subgroup.isPerfect_iff.mpr hS
   have h5 : 5 ≤ p ^ n :=
     five_le_of_isPerfect_sl hp2 hn
@@ -94,19 +75,19 @@ theorem exists_sl_lift (hGA : GriessMultipliersAllModels) (hGC : GriessMultiplie
   let eTZ : T ⧸ center T ≃* PSL(2, GaloisField p n) :=
     ((QuotientGroup.quotientMulEquivOfEq hψker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)).trans
-      (QuotientGroup.congr _ _ eS (map_center_mulEquiv eS))
+      (QuotientGroup.congr _ _ eS (center_map_mulEquiv eS))
   have hm : LieModel (T ⧸ center T) .PSL 2 p n := lieModel_psl_two_of_equiv_psl (by omega) eTZ
   have hSLq := isQuasisimple_sl_two h4
   have : IsSimpleGroup PSL(2, GaloisField p n) := hSLq.2.1
   have hTq : IsQuasisimple T := ⟨inferInstance, eTZ.isSimpleGroup,
-    exists_ne_comm_of_mulEquiv eTZ hSLq.2.2⟩
+    nonabelian_of_mulEquiv eTZ hSLq.2.2⟩
   have hF : Odd (Nat.card (GaloisField p n)) := by
     rw [GaloisField.card p n hnn]
     exact ((Fact.out : p.Prime).eq_two_or_odd'.resolve_left hp2).pow
   have hZS : Nat.card (center S) = 2 := by
     have h1 : Nat.card ((center S).map eS.toMonoidHom) = Nat.card (center S) :=
       card_map_of_injective (by exact eS.injective)
-    rw [map_center_mulEquiv eS] at h1
+    rw [center_map_mulEquiv eS] at h1
     rw [← h1]
     exact ABGLocalTools.card_center_sl2 hF
   have hZ2 : IsPGroup 2 (center T) := by

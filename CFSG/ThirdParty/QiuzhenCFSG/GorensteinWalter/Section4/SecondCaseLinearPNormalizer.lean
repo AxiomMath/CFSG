@@ -51,6 +51,6 @@ public theorem secondCase_linear_P_normalizer_eq_M
       exact hPleInf))
   · intro g hg
     exact prime_order_subgroup_fixed_by_normalizer_of_cyclic od.F_cyclic od.P_le_F
-      od.hp_prime od.P_card ((le_normalizer_of_isNormalIn od.F_normal_M) hg)
+      od.hp_prime od.P_card ((le_normalizer_of_isNormalIn_local od.F_normal_M) hg)
 
 end CFSG.GorensteinWalter

@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10TCtx
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10E1Aut
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10E1Out
 public import CFSG.HardMathSupport.Solomon.Proving.AutSixBalance
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,89 +18,6 @@ open CFSG.ComponentClassification.GSThmB.Catalog82A10 CFSG.ComponentClassificati
 open CFSG.ComponentClassification.GSThmB.Eight2
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-private theorem conj_mem_oddCoreIn' {H : Subgroup X} {h x : X} (hh : h ∈ H)
-    (hx : x ∈ oddCoreIn H) : h * x * h⁻¹ ∈ oddCoreIn H := by
-  obtain ⟨o, ho, rfl⟩ := hx
-  exact ⟨⟨h, hh⟩ * o * ⟨h, hh⟩⁻¹,
-    (inferInstance : (pPrimeCore 2 ↥H).Normal).conj_mem o ho _, rfl⟩
-
-private theorem inf_oddCoreIn_le' {Y M : Subgroup X} (hYM : Y ≤ M) :
-    Y ⊓ oddCoreIn M ≤ oddCoreIn Y := by
-  have hle : (pPrimeCore 2 ↥M).comap (inclusion hYM) ≤ pPrimeCore 2 ↥Y :=
-    UnbalancedGS.le_pPrimeCore_two_of_normal_odd inferInstance
-      (Odd.of_dvd_nat (Nat.coprime_two_left.mp pPrimeCore_coprime_card)
-        (card_comap_dvd_of_injective _ _ (inclusion_injective hYM)))
-  rintro y ⟨hyY, o, ho, hoy⟩
-  refine ⟨⟨y, hyY⟩, hle ?_, rfl⟩
-  rw [mem_comap]
-  have h1 : inclusion hYM ⟨y, hyY⟩ = o := Subtype.ext hoy.symm
-  rw [h1]
-  exact ho
-
-omit [Finite X] in
-private theorem conjugate_le_of_mem {C H : Subgroup X} {g : X} (hg : g ∈ C) (hH : H ≤ C) :
-    conjugate H g ≤ C := by
-  intro x hx
-  rw [mem_conjugate_iff] at hx
-  have h := mul_mem (mul_mem (inv_mem hg) (hH hx)) hg
-  rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at h
-
-omit [Finite X] in
-private theorem card_fusionZStar_conjugate (M : Subgroup X) (g : X) :
-    Nat.card (↥(conjugate M g) ⧸ Open.fusionZStar ↥(conjugate M g)) =
-      Nat.card (↥M ⧸ Open.fusionZStar ↥M) :=
-  (Nat.card_congr (Sol78.fusionZStarQuotCongr (M.equivMapOfInjective
-    (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective)).toEquiv).symm
-
-private theorem card_of_swap {u : X} (hu : orderOf u = 2) {C : Subgroup X} (huC : u ∈ C)
-    {M T : Subgroup X} (hMC : M ≤ C) (hM : IsPComponent 2 (M.subgroupOf C))
-    (hne : M ≠ conjugate M u) (hTK : T ≤ (M ⊔ conjugate M u) ⊓ centralizer ({u} : Set X))
-    (hT : IsPComponent 2 (T.subgroupOf ((M ⊔ conjugate M u) ⊓ centralizer ({u} : Set X)))) :
-    Nat.card (↥T ⧸ Open.fusionZStar ↥T) = Nat.card (↥M ⧸ Open.fusionZStar ↥M) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hu' : orderOf (⟨u, huC⟩ : C) = 2 := by rw [Subgroup.orderOf_mk]; exact hu
-  have hcenu := UGSChain.centralizer_mk_eq_subgroupOf huC
-  have hMuC : conjugate M u ≤ C := conjugate_le_of_mem huC hMC
-  have hKC : M ⊔ conjugate M u ≤ C := sup_le hMC hMuC
-  have hTC : T ≤ C := hTK.trans (inf_le_left.trans hKC)
-  have hconj : conjugate (M.subgroupOf C) ⟨u, huC⟩ = (conjugate M u).subgroupOf C :=
-    UnbalancedLayer.conjugate_subgroupOf_eq M C ⟨u, huC⟩
-  have hK'eq : M.subgroupOf C ⊔ conjugate (M.subgroupOf C) ⟨u, huC⟩ =
-      (M ⊔ conjugate M u).subgroupOf C := by
-    rw [hconj, subgroupOf_sup hMC hMuC]
-  have hCeq : (M.subgroupOf C ⊔ conjugate (M.subgroupOf C) ⟨u, huC⟩) ⊓
-      centralizer ({(⟨u, huC⟩ : C)} : Set C) =
-        ((M ⊔ conjugate M u) ⊓ centralizer ({u} : Set X)).subgroupOf C := by
-    rw [hK'eq, hcenu]
-    ext y
-    simp only [mem_inf, mem_subgroupOf]
-    exact ⟨fun h => ⟨h.1, h.2.1⟩, fun h => ⟨h.1, h.2, y.2⟩⟩
-  have hT'C : T.subgroupOf C ≤ (M.subgroupOf C ⊔ conjugate (M.subgroupOf C) ⟨u, huC⟩) ⊓
-      centralizer ({(⟨u, huC⟩ : C)} : Set C) := by
-    rw [hCeq]
-    intro y hy
-    exact mem_subgroupOf.mpr (hTK (mem_subgroupOf.mp hy))
-  have hT'pc : IsPComponent 2 ((T.subgroupOf C).subgroupOf
-      ((M.subgroupOf C ⊔ conjugate (M.subgroupOf C) ⟨u, huC⟩) ⊓
-        centralizer ({(⟨u, huC⟩ : C)} : Set C))) := by
-    rw [hCeq, UnbalancedCorr.isPComponent_subgroupOf_subgroupOf_iff'
-      (inf_le_left.trans hKC) 2 Nat.prime_two]
-    exact hT
-  have hne' : M.subgroupOf C ≠ conjugate (M.subgroupOf C) ⟨u, huC⟩ := by
-    rw [hconj]
-    intro h
-    rw [subgroupOf_inj, inf_of_le_left hMC, inf_of_le_left hMuC] at h
-    exact hne h
-  obtain ⟨e⟩ := CatLeaf.swap_case_type hu' (M.subgroupOf C) hM hne' (T.subgroupOf C) hT'C hT'pc
-  calc Nat.card (↥T ⧸ Open.fusionZStar ↥T)
-      = Nat.card (↥(T.subgroupOf C) ⧸ Open.fusionZStar ↥(T.subgroupOf C)) :=
-        Nat.card_congr (Sol78.fusionZStarQuotCongr (subgroupOfEquivOfLe hTC)).symm.toEquiv
-    _ = Nat.card (↥(M.subgroupOf C) ⧸ Open.fusionZStar ↥(M.subgroupOf C)) :=
-        Nat.card_congr e.toEquiv
-    _ = Nat.card (↥M ⧸ Open.fusionZStar ↥M) :=
-        Nat.card_congr (Sol78.fusionZStarQuotCongr (subgroupOfEquivOfLe hMC)).toEquiv
 
 namespace Ctx
 
@@ -142,7 +63,7 @@ private theorem fix_zpowers_iff (i : Fin 10) :
     have h1 := h c.Z.z (mem_zpowers _)
     rwa [c.φ_z] at h1
   · intro h e he
-    rcases Seven.eq_one_or_of_mem_zpowers c.orderOf_z he with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_two c.orderOf_z he with rfl | rfl
     · change c.φ 1 i = i
       rw [map_one]
       rfl
@@ -196,13 +117,13 @@ theorem mem_normalizer_Jstar0 {g : X} (hgz : g ∈ centralizer ({c.Z.z} : Set X)
   obtain ⟨hJC, hJ⟩ := c.isPComponent_Jstar0
   have hgN : g ∈ normalizer ((centralizer ({c.Z.z} : Set X) ⊓
       centralizer (c.s.h.secB0 c.s.y : Set X) : Subgroup X) : Set X) :=
-    normalizer_inf_mem (le_normalizer hgz) (B5a.mem_normalizer_centralizer hgB)
+    mem_normalizer_inf_of_mem (le_normalizer hgz) (mem_normalizer_centralizer_of_mem hgB)
   obtain ⟨h1, h2⟩ := A10T.isPComponent_conjugate hgN hJC hJ
-  exact mem_normalizer_of_conjugate_eq (c.eq_Jstar0 h1 h2)
+  exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq (c.eq_Jstar0 h1 h2)
 
 theorem not_isSolvable_Jstar0 : ¬ Group.IsSolvable ↥c.Jstar0 := by
   obtain ⟨hJC, hJ⟩ := c.isPComponent_Jstar0
-  exact not_isSolvable_of_isQuasisimple (isQuasisimple_of_isPComponent hJC hJ)
+  exact GH74.GLS.Stage2.Signalizer.Odd87.hat_not_isSolvable_of_isQuasisimple (isQuasisimple_of_isPComponent hJC hJ)
 
 private def Qz : Subgroup X where
   carrier := {s | s ∈ c.s.h.S ∧
@@ -212,11 +133,11 @@ private def Qz : Subgroup X where
     have e : u * v * j * (u * v)⁻¹ * j⁻¹ =
         u * (v * j * v⁻¹ * j⁻¹) * u⁻¹ * (u * j * u⁻¹ * j⁻¹) := by group
     rw [e]
-    exact mul_mem (conj_mem_oddCoreIn' (c.S_le_centralizer_z hu.1) (hv.2 j hj)) (hu.2 j hj)⟩
+    exact mul_mem (conj_mem_oddCoreIn (c.S_le_centralizer_z hu.1) (hv.2 j hj)) (hu.2 j hj)⟩
   inv_mem' := fun {u} hu => ⟨inv_mem hu.1, fun j hj => by
     have e : u⁻¹ * j * u⁻¹⁻¹ * j⁻¹ = u⁻¹ * (u * j * u⁻¹ * j⁻¹)⁻¹ * u⁻¹⁻¹ := by group
     rw [e]
-    exact conj_mem_oddCoreIn' (inv_mem (c.S_le_centralizer_z hu.1)) (inv_mem (hu.2 j hj))⟩
+    exact conj_mem_oddCoreIn (inv_mem (c.S_le_centralizer_z hu.1)) (inv_mem (hu.2 j hj))⟩
 
 private theorem mem_Qz {s : X} : s ∈ c.Qz ↔ s ∈ c.s.h.S ∧
     ∀ j ∈ c.Jstar0, s * j * s⁻¹ * j⁻¹ ∈ oddCoreIn (centralizer ({c.Z.z} : Set X)) :=
@@ -236,9 +157,9 @@ private theorem mem_coreActionKernel_Jstar0 {s : X} (hsS0 : s ∈ c.s.h.S ⊓ c.
     rw [show j⁻¹ * s⁻¹ * j * s = j⁻¹ * (s⁻¹ * j * s) by group]
     exact mul_mem (inv_mem hj) hj'
   have hmemO : j⁻¹ * s⁻¹ * j * s ∈ oddCoreIn (centralizer ({c.Z.z} : Set X)) := by
-    have h1 := conj_mem_oddCoreIn' (inv_mem hsz) (hc j⁻¹ (inv_mem hj))
+    have h1 := conj_mem_oddCoreIn (inv_mem hsz) (hc j⁻¹ (inv_mem hj))
     rwa [show s⁻¹ * (s * j⁻¹ * s⁻¹ * j⁻¹⁻¹) * s⁻¹⁻¹ = j⁻¹ * s⁻¹ * j * s by group] at h1
-  exact inf_oddCoreIn_le' hJz ⟨hmemJ, hmemO⟩
+  exact inf_oddCoreIn_le hJz ⟨hmemJ, hmemO⟩
 
 private theorem fix_of_mem_S0 {s : X} (hsS0 : s ∈ c.s.h.S ⊓ c.s.h.secG0 c.s.y)
     (hc : ∀ j ∈ c.Jstar0, s * j * s⁻¹ * j⁻¹ ∈ oddCoreIn (centralizer ({c.Z.z} : Set X))) :
@@ -280,7 +201,7 @@ private theorem Qz_inf_P_eq : c.Qz ⊓ c.s.h.P = c.s.h.secB0 c.s.y := by
   have hlt : c.s.h.secB0 c.s.y < c.Qz ⊓ c.s.h.P := lt_of_le_of_ne hB0le (Ne.symm hne)
   have h2 : IsPGroup 2 ↥(c.Qz ⊓ c.s.h.P) :=
     c.s.h.isPGroup_S.to_le (inf_le_right.trans c.s.h.P_le_S)
-  obtain ⟨u, hu, hunot, huN⟩ := GSLit.exists_mem_normalizer_not_mem h2 hlt
+  obtain ⟨u, hu, hunot, huN⟩ := exists_mem_normalizer_of_lt' h2 hlt
   obtain ⟨huQ, huP⟩ := mem_inf.mp hu
   exact hunot (c.mem_B0_of_mem_S0 (mem_inf.mpr ⟨(c.mem_Qz.mp huQ).1, huN⟩) huP
     (c.mem_Qz.mp huQ).2)
@@ -288,7 +209,7 @@ private theorem Qz_inf_P_eq : c.Qz ⊓ c.s.h.P = c.s.h.secB0 c.s.y := by
 private theorem Qz_le_S0 : c.Qz ≤ c.s.h.S ⊓ c.s.h.secG0 c.s.y := by
   intro s hs
   have hsS := (c.mem_Qz.mp hs).1
-  refine mem_inf.mpr ⟨hsS, mem_normalizer_of_conj_mem_fin fun b hb => ?_⟩
+  refine mem_inf.mpr ⟨hsS, mem_normalizer_of_forall fun b hb => ?_⟩
   rw [← c.Qz_inf_P_eq] at hb ⊢
   obtain ⟨hbQ, hbP⟩ := mem_inf.mp hb
   exact mem_inf.mpr ⟨mul_mem (mul_mem hs hbQ) (inv_mem hs), c.s.h.conj_mem_P hsS hbP⟩
@@ -342,10 +263,10 @@ private theorem inf_P_eq_bot_aux {Js₁ Js₂ R : Subgroup X} (hJ1 : c.Jstar0 �
       rwa [commutatorElement_def] at h1
   have hc2 : ∀ j ∈ c.Jstar0, (c.s.h.x * p * c.s.h.x⁻¹) * j * (c.s.h.x * p * c.s.h.x⁻¹)⁻¹ * j⁻¹ ∈
       oddCoreIn (centralizer ({c.Z.z} : Set X)) := fun j hj => by
-    have hj' : c.s.h.x⁻¹ * j * c.s.h.x ∈ Js₂ := hJ2 (conj_mem_conjugate hj c.s.h.x)
+    have hj' : c.s.h.x⁻¹ * j * c.s.h.x ∈ Js₂ := hJ2 (LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc hj c.s.h.x)
     have h1 := hR2 (commutator_mem_commutator hpR hj')
     rw [commutatorElement_def] at h1
-    have h2 := conj_mem_oddCoreIn' hxz h1
+    have h2 := conj_mem_oddCoreIn hxz h1
     rwa [show c.s.h.x * (p * (c.s.h.x⁻¹ * j * c.s.h.x) * p⁻¹ * (c.s.h.x⁻¹ * j * c.s.h.x)⁻¹) *
       c.s.h.x⁻¹ = (c.s.h.x * p * c.s.h.x⁻¹) * j * (c.s.h.x * p * c.s.h.x⁻¹)⁻¹ * j⁻¹ by group]
       at h2
@@ -353,7 +274,7 @@ private theorem inf_P_eq_bot_aux {Js₁ Js₂ R : Subgroup X} (hJ1 : c.Jstar0 �
   have hpB := (c.comm_Jstar0 hpS hc1).2.2.2 hpP
   have hxpB := (c.comm_Jstar0 hxpS hc2).2.2.2 (c.s.h.conj_mem_P hxS hpP)
   have hmem : p ∈ c.s.h.B ⊓ conjugate c.s.h.B c.s.h.x :=
-    mem_inf.mpr ⟨c.s.h.secB0_le_B c.s.y hpB, mem_conjugate_iff.mpr (c.s.h.secB0_le_B c.s.y hxpB)⟩
+    mem_inf.mpr ⟨c.s.h.secB0_le_B c.s.y hpB, SolAltLit.mem_conjugate_iff_conj.mpr (c.s.h.secB0_le_B c.s.y hxpB)⟩
   rwa [c.s.h.inf_conjugate_x] at hmem
 
 theorem inf_P_eq_bot_of_commutator_le {Js R : Subgroup X} (hJ0 : c.Jstar0 ≤ Js)
@@ -414,7 +335,7 @@ private theorem exists_equiv_rho :
   have hgJ : g ∈ normalizer (c.s.h.J : Set X) := c.s.J_normal hga
   have hgJ0 : ∀ j ∈ c.s.h.secJ0 c.s.y, g * j * g⁻¹ ∈ c.s.h.secJ0 c.s.y := by
     have hmap := GSLit.map_fixedLayer (MulAut.conj g) c.s.h.J (c.s.h.secB0 c.s.y)
-    rw [map_conj_eq_of_mem_normalizer hgJ, map_conj_eq_of_mem_normalizer hgG] at hmap
+    rw [map_conj_eq_self hgJ, map_conj_eq_self hgG] at hmap
     intro j hj
     have hmem : g * j * g⁻¹ ∈
         (GSLit.fixedLayer c.s.h.J (c.s.h.secB0 c.s.y)).map (MulAut.conj g).toMonoidHom :=
@@ -460,20 +381,14 @@ private theorem permCongr_restrTwo_apply {g : Perm (Fin 10)} (hg : g * sigmaTwo 
 
 private theorem support_permCongr_restrTwo_subset {g : Perm (Fin 10)}
     (hg : g * sigmaTwo = sigmaTwo * g) (T : Finset ↥fixTwo) (hT : ∀ i : ↥fixTwo, i ∉ T → g i = i) :
-    (A10Side.fixTwoEquiv.permCongr (A10Side.restrTwo g hg)).support ⊆
+    (A10Side.fixTwoEquiv.permCongr (A10Side.restrTwo g hg)).supportFinset ⊆
       T.map A10Side.fixTwoEquiv.toEmbedding := by
   intro k hk
   rw [Finset.mem_map_equiv]
   by_contra hkT
-  apply Equiv.Perm.mem_support.mp hk
+  apply Equiv.Perm.mem_supportFinset_iff.mp hk
   have h1 := permCongr_restrTwo_apply hg (A10Side.fixTwoEquiv.symm k) (hT _ hkT)
   rwa [Equiv.apply_symm_apply] at h1
-
-private theorem mul_conj_mul_inv {G : Type*} [Group G] (α : MulAut G) (u : G) :
-    α * MulAut.conj u * α⁻¹ = MulAut.conj (α u) := by
-  ext y
-  rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.inv_apply, MulAut.conj_apply, MulAut.conj_apply,
-    map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
 
 theorem x_mem_normalizer
     {Js : Subgroup X} (hJsC : Js ≤ centralizer ({c.Z.z} : Set X))
@@ -484,7 +399,7 @@ theorem x_mem_normalizer
   have hxz := c.S_le_centralizer_z hxS
   have hxJ : c.s.h.x ∈ normalizer (c.s.h.J : Set X) := c.s.h.S_le_normalizer hxS
   obtain ⟨hJs'C, hJs'⟩ := A10T.isPComponent_conjugate (le_normalizer hxz) hJsC hJs
-  have hne : conjugate Js c.s.h.x ≠ Js := fun h => hxN (mem_normalizer_of_conjugate_eq h)
+  have hne : conjugate Js c.s.h.x ≠ Js := fun h => hxN (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h)
   have hcomm := commutator_le_oddCoreIn_of_ne hJs'C hJsC hJs' hJs hne
   obtain ⟨d, hdDt, hdP⟩ := A10E1.exists_mem_Dt_not_mem_P c.s c.hA
   have hdJ : d ∈ c.Jstar0 := (map_mono c.s.D_le_J0 : c.s.Dt ≤ c.Jstar0) hdDt
@@ -492,7 +407,7 @@ theorem x_mem_normalizer
   have hdH : d ∈ c.s.h.secSub c.s.y := c.s.Dt_le_secSub hdDt
   have hda : d ∈ centralizer ({c.s.h.a} : Set X) := (mem_inf.mp (c.s.h.S_le hdS)).1
   have hdJN : d ∈ normalizer (c.s.h.J : Set X) := c.s.h.S_le_normalizer hdS
-  have hsJs' : c.s.h.x⁻¹ * d * c.s.h.x ∈ conjugate Js c.s.h.x := conj_mem_conjugate (hJ0 hdJ) _
+  have hsJs' : c.s.h.x⁻¹ * d * c.s.h.x ∈ conjugate Js c.s.h.x := LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc (hJ0 hdJ) _
   have hsS : c.s.h.x⁻¹ * d * c.s.h.x ∈ c.s.h.S := mul_mem (mul_mem (inv_mem hxS) hdS) hxS
   have hc : ∀ j ∈ c.Jstar0, (c.s.h.x⁻¹ * d * c.s.h.x) * j * (c.s.h.x⁻¹ * d * c.s.h.x)⁻¹ * j⁻¹ ∈
       oddCoreIn (centralizer ({c.Z.z} : Set X)) := fun j hj => by
@@ -526,25 +441,25 @@ theorem x_mem_normalizer
     have h2 : Seven.rhoE c.s.h.J d = 1 :=
       (map_eq_one_iff (MulAut.congr e) (MulAut.congr e).injective).mp hρd
     exact hdP (mem_inf.mpr ⟨hdS, (Seven.rhoE_eq_one_iff hdJN).mp h2⟩)
-  have hτdsupp : τd.support ⊆ (Finset.univ.filter fun j : ↥fixTwo => (j : Fin 10) ∈ fixZ).map
+  have hτdsupp : τd.supportFinset ⊆ (Finset.univ.filter fun j : ↥fixTwo => (j : Fin 10) ∈ fixZ).map
       A10Side.fixTwoEquiv.toEmbedding := by
     refine support_permCongr_restrTwo_subset hgd _ fun i hi => ?_
     have hiZ : (i : Fin 10) ∉ fixZ := fun h =>
       hi (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
-    exact Equiv.Perm.notMem_support.mp fun h => hiZ ((mem_altOn.mp hφd).2 h)
+    exact Equiv.Perm.notMem_supportFinset_iff.mp fun h => hiZ ((mem_altOn.mp hφd).2 h)
   have hτdswap : τd.IsSwap := by
     have h1 := Finset.card_le_card hτdsupp
     rw [Finset.card_map, show (Finset.univ.filter fun j : ↥fixTwo => (j : Fin 10) ∈ fixZ).card = 2
       by decide] at h1
-    exact Equiv.Perm.card_support_eq_two.mp
-      (le_antisymm h1 (Equiv.Perm.two_le_card_support_of_ne_one hτd1))
+    exact Equiv.Perm.card_supportFinset_eq_two.mp
+      (le_antisymm h1 (Equiv.Perm.two_le_card_supportFinset_of_ne_one hτd1))
   have hτsodd : sign τs = -1 := by
     by_contra hne1
     have hs1 : sign τs = 1 := (Int.units_eq_one_or (sign τs)).resolve_right hne1
     let u : alternatingGroup (Fin 6) := ⟨τs, mem_alternatingGroup.mpr hs1⟩
     have h1 : (MulAut.conjNormal τd : MulAut (alternatingGroup (Fin 6))) =
         MulAut.conjNormal ((α u : alternatingGroup (Fin 6)) : Perm (Fin 6)) := by
-      rw [MulAut.conjNormal_val, ← mul_conj_mul_inv, ← MulAut.conjNormal_val (h := u)]
+      rw [MulAut.conjNormal_val, ← Fischer.mul_conj_mul_inv, ← MulAut.conjNormal_val (h := u)]
       change MulAut.conjNormal τd = α * MulAut.conjNormal τs * α⁻¹
       rw [hrel]
       group
@@ -561,7 +476,7 @@ theorem x_mem_normalizer
     calc α⁻¹ * MulAut.conjNormal τd * α * (α⁻¹ * MulAut.conjNormal τd * α) =
         α⁻¹ * MulAut.conjNormal (τd * τd) * α := by rw [map_mul]; group
       _ = 1 := by rw [hτd2, map_one]; group
-  have hτssupp : τs.support ⊆ (Finset.univ.filter fun j : ↥fixTwo => (j : Fin 10) ∉ fixZ).map
+  have hτssupp : τs.supportFinset ⊆ (Finset.univ.filter fun j : ↥fixTwo => (j : Fin 10) ∉ fixZ).map
       A10Side.fixTwoEquiv.toEmbedding := by
     refine support_permCongr_restrTwo_subset hgs _ fun i hi => ?_
     have hiZ : (i : Fin 10) ∈ fixZ := by
@@ -630,8 +545,8 @@ theorem exists_W : ∃ W : Subgroup X, c.Jstar0 ≤ W ∧
   have hCeq : conjugate (centralizer ({c.s.h.a} : Set X) ⊓
       centralizer ((zpowers (c.s.h.a * c.b) : Subgroup X) : Set X)) c.s.t =
       centralizer ({c.Z.z} : Set X) ⊓ centralizer ({c.b} : Set X) := by
-    rw [conjugate_inf, conjugate_centralizer_singleton, UnbalancedLayer.centralizer_zpowers_eq,
-      conjugate_centralizer_singleton, c.toCtxA0.conj_t_a, c.toCtxA0.conj_t_ab]
+    rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_inf, ASVolI.burnsideJ410_conj_centralizer, UnbalancedLayer.centralizer_zpowers_eq,
+      ASVolI.burnsideJ410_conj_centralizer, c.toCtxA0.conj_t_a, c.toCtxA0.conj_t_ab]
     ext g
     simp only [mem_inf, mem_centralizer_singleton_iff]
     constructor
@@ -699,7 +614,7 @@ theorem exists_Jstar
       hcomm_of M hMC hM (c.not_dvd_of_ne hNC hN hJ0N hxN hMC hM hne)
   ·
     exfalso
-    have hcardN := card_of_swap c.orderOf_b hbC hNC hN hNb (le_inf hWN (hWC.trans inf_le_right))
+    have hcardN := propM_card_of_swap c.orderOf_b hbC hNC hN hNb (le_inf hWN (hWC.trans inf_le_right))
       hWNpc
     have hW360' : Nat.card (↥W ⧸ Open.fusionZStar ↥W) ∣ 360 := by
       rw [← hW360]
@@ -718,9 +633,9 @@ theorem exists_Jstar
             Nat.card (↥N ⧸ Open.fusionZStar ↥N) := by
           rcases hK1 with rfl | rfl | rfl | rfl
           · rfl
-          · exact card_fusionZStar_conjugate N c.b
-          · exact card_fusionZStar_conjugate N c.s.h.x
-          · rw [card_fusionZStar_conjugate, card_fusionZStar_conjugate]
+          · exact propM_card_conjugate N c.b
+          · exact propM_card_conjugate N c.s.h.x
+          · rw [propM_card_conjugate, propM_card_conjugate]
         rw [hKcard, ← hcardN]
         intro h
         have h1 := h.trans hW360'
@@ -754,7 +669,7 @@ theorem normalizer_Jstar {Js : Subgroup X} (hJsC : Js ≤ centralizer ({c.Z.z} :
   have hJ0g : c.Jstar0 ≤ conjugate Js g :=
     calc c.Jstar0 = conjugate c.Jstar0 g := (conjugate_eq_of_mem_normalizer hgN0).symm
       _ ≤ conjugate Js g := map_mono hJ0
-  exact mem_normalizer_of_conjugate_eq
+  exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
     (eq_of_le_of_le_of_not_isSolvable h1 hJsC h2 hJs hJ0g hJ0 c.not_isSolvable_Jstar0)
 
 end Ctx

@@ -49,21 +49,6 @@ section Lift
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem eq_of_map_eq_of_isPGroup {p : ℕ} [Fact p.Prime] {H R : Subgroup G} (hR : IsPGroup p R)
-    {a b : H} (ha : (a : G) ∈ R) (hb : (b : G) ∈ R)
-    (hab : QuotientGroup.mk' (primeComplementCore (G := H) p) a =
-      QuotientGroup.mk' (primeComplementCore (G := H) p) b) : a = b := by
-  have hp : p.Prime := Fact.out
-  have hN : ((a⁻¹ * b : H) : G) ∈ GLBPrimeCore p H := by
-    rw [mem_glbPrimeCore_iff_mk_eq_one, map_mul, map_inv, hab, inv_mul_cancel]
-  have hRm : ((a⁻¹ * b : H) : G) ∈ R := by
-    simpa using R.mul_mem (R.inv_mem ha) hb
-  have hbot := inf_eq_bot_of_isPGroup hp hR (glbPrimeCore_coprime p H)
-  have h1 : ((a⁻¹ * b : H) : G) ∈ R ⊓ GLBPrimeCore p H := ⟨hRm, hN⟩
-  rw [hbot, Subgroup.mem_bot] at h1
-  have : a⁻¹ * b = 1 := Subtype.ext h1
-  exact (inv_mul_eq_one.mp this)
-
 end Lift
 
 end CFSG.AGLEmbedding

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1ConstrainedLift3
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -70,7 +71,7 @@ theorem D1ConstrainedReducedData3.exists_decomposition {p : ℕ} [Fact p.Prime] 
     rw [← hstr.ker_eq, mem_ker_centerQuotientActionNormal hFZbar e]
     exact h1
   rw [← hstr.sup_eq] at hpc
-  obtain ⟨ebar, hebar, cbar, hcbar, hmul⟩ := exists_mul_eq_of_mem_sup_normal hpc
+  obtain ⟨ebar, hebar, cbar, hcbar, hmul⟩ := exists_mul_of_mem_sup_normal hpc
   obtain ⟨f₀, hf₀, rfl⟩ := hebar
   rw [← hCmap] at hcbar
   obtain ⟨y₀, hy₀, rfl⟩ := hcbar

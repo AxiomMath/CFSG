@@ -268,7 +268,7 @@ theorem z_sq_ne_z : ⁅Toolkit.M12.x, Toolkit.M12.y⁆ ^ 2 ≠ ⁅Toolkit.M12.x,
 theorem exists_conj_E : ∃ g : G12,
     g * ⁅Toolkit.M12.x, Toolkit.M12.y⁆ * g⁻¹ = Toolkit.M12.x ∧
       g * Toolkit.M12.x * g⁻¹ = ⁅Toolkit.M12.x, Toolkit.M12.y⁆ ^ 2 := by
-  obtain ⟨-, -, h3, h4, h5, h6, -⟩ := Toolkit.M12.gl_tables
+  obtain ⟨-, -, h3, h4, h5, h6, -⟩ := CertificateChecks.Batch9950.gl_tables
   have hSz := Toolkit.M12.conj_eq_of_tbl (Toolkit.M12.tbl_wE _) Toolkit.M12.tbl_z
     Toolkit.M12.tbl_z Toolkit.M12.tbl_x h3
   have hSx := Toolkit.M12.conj_eq_of_tbl (Toolkit.M12.tbl_wE _) Toolkit.M12.tbl_x
@@ -295,7 +295,7 @@ theorem exists_conj_E : ∃ g : G12,
 theorem exists_conj_F : ∃ g : G12,
     g * ⁅Toolkit.M12.x, Toolkit.M12.y⁆ * g⁻¹ = Toolkit.M12.y ∧
       g * Toolkit.M12.y * g⁻¹ = ⁅Toolkit.M12.x, Toolkit.M12.y⁆ ^ 2 := by
-  obtain ⟨-, -, -, -, -, -, -, -, h3, h4, h5, h6⟩ := Toolkit.M12.gl_tables
+  obtain ⟨-, -, -, -, -, -, -, -, h3, h4, h5, h6⟩ := CertificateChecks.Batch9950.gl_tables
   have hSz := Toolkit.M12.conj_eq_of_tbl (Toolkit.M12.tbl_wE _) Toolkit.M12.tbl_z
     Toolkit.M12.tbl_z Toolkit.M12.tbl_y h3
   have hSy := Toolkit.M12.conj_eq_of_tbl (Toolkit.M12.tbl_wE _) Toolkit.M12.tbl_y

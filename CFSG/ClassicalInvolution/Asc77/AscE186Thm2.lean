@@ -17,7 +17,7 @@ theorem le_centralizer_of_normal_two (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : Hy
     {K : Subgroup G} (hK : K ∈ Ω) {z : G} (hz : IsUniqueInvolution K z) {N : Subgroup G}
     [N.Normal] (hN2 : IsPGroup 2 ↥N) (hzN : z ∈ N) : K ≤ Subgroup.centralizer (N : Set G) := by
   have hzc : ∀ k ∈ K, k * z = z * k := fun k hk => (hz.commute_of_mem hk).symm
-  have hperf : Group.IsPerfect ↥K := perfect_of_mem hΩ hK
+  have hperf : Group.IsPerfect ↥K := HypOmegaMod.isPerfect hΩ hK
   rcases AscThmA.le_or_commutator_le_oddCoreOf hp hq hΩ hK hz N with hKN | hcomm
   ·
     exfalso

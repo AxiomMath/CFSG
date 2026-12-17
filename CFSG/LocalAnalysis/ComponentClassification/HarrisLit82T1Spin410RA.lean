@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410RF
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410b
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,7 +24,7 @@ theorem transport_swap_La_apply (A : SL(2, K)) (Y : Matrix (Fin 2) (Fin 2) K) :
     (frame01 K).transport ((frame01 K).swap.La A) Y =
       Y * ((Frame.sigmaSL A : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) := by
   rw [Frame.transport_apply, Frame.swap_La_eq_embGrp, Frame.embGrp_apply, Frame.embLin_apply]
-  simp only [map_add, map_sub, Frame.coords_incl, LinearEquiv.coe_coe, rmulEquiv_apply]
+  simp only [map_add, map_sub, Frame.coords_incl, LinearEquiv.coe_toLinearMap, rmulEquiv_apply]
   abel
 
 theorem spinNormC_eq_one_of_transportHom_eq_one [Finite K] [Invertible (2 : K)]
@@ -52,7 +53,7 @@ theorem mem_spinE_of_commute_sylow {y : spinGroup (quadOdd 3 K)}
     (hyC : y ∈ centralizer ({tSeven K} : Set (spinGroup (quadOdd 3 K))))
     {Q₂ : Subgroup (spinGroup (quadOdd 3 K))} (hQ₂ : IsSylowIn 2 Q₂ (spinJ₂ K))
     (hy : ∀ x ∈ Q₂, y * x = x * y) : y ∈ spinE K := by
-  have h2 := two_ne_zero_spin hp hp2 hK
+  have h2 := two_ne_zero_of_card_eq hp hp2 hK
   have : Invertible (2 : K) := invertibleOfNonzero h2
   have := finite_spinSeven h2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -122,7 +123,7 @@ theorem mem_spinE_of_commute_sylow {y : spinGroup (quadOdd 3 K)}
     show (frame01 K).transport (spinAction (quadOdd 3 K) y₃) X = X * b'
     rw [hy₃def, spinAction_longSL2,
       show (oddFrame 3 K).toHypFrame.toFrame fin3_zero_ne_one true false = (frame01 K).swap from
-        toFrame_not _ fin3_zero_ne_one true true, transport_swap_La_apply, hB,
+        LieType.SeitzGeneration.ExcHigh.toFrame_not' _ fin3_zero_ne_one true true, transport_swap_La_apply, hB,
       Frame.sigmaSL_sigmaSL (⟨b', hdetb'⟩ : SL(2, K))]
   have hW : transportHom (isUnit_of_invertible (2 : K)).ne_zero
       (spinCent K (c * (⟨y₃, hy₃C⟩ : C)⁻¹)) = 1 := by
@@ -133,13 +134,13 @@ theorem mem_spinE_of_commute_sylow {y : spinGroup (quadOdd 3 K)}
   have e : y = ((c * (⟨y₃, hy₃C⟩ : C)⁻¹ : C) : spinGroup (quadOdd 3 K)) * y₃ := by
     rw [Subgroup.coe_mul, Subgroup.coe_inv, inv_mul_cancel_right]
   rw [e]
-  exact mul_mem (Subgroup.mem_subgroupOf.mp hc') (mem_sup_right hy₃)
+  exact mul_mem (Subgroup.mem_subgroupOf.mp hc') (Subgroup.mem_sup_right hy₃)
 
 theorem mem_center_sylow_centralizer {T₀ : Subgroup (spinGroup (quadOdd 3 K))}
     (hT : IsSylowIn 2 T₀ (centralizer ({tSeven K} : Set (spinGroup (quadOdd 3 K)))))
     {y : spinGroup (quadOdd 3 K)} (hy : y ∈ T₀) (hyc : ∀ x ∈ T₀, y * x = x * y) :
     y = 1 ∨ y = spinZ K ∨ y = tSeven K ∨ y = spinZ K * tSeven K := by
-  have h2 := two_ne_zero_spin hp hp2 hK
+  have h2 := two_ne_zero_of_card_eq hp hp2 hK
   have := finite_spinSeven h2
   have hodd : Odd (Nat.card K) := hK ▸ (hp.odd_of_ne_two hp2).pow
   have h4 := four_le_card_spin hK h5
@@ -219,7 +220,7 @@ theorem conj_pow_tSeven_of_odd {n : spinGroup (quadOdd 3 K)}
 theorem not_le_centralizer_tSeven {S : Subgroup (spinGroup (quadOdd 3 K))}
     (hS : IsSylowIn 2 S ⊤) : ¬ S ≤ centralizer ({tSeven K} : Set (spinGroup (quadOdd 3 K))) := by
   intro hSC
-  have h2 := two_ne_zero_spin hp hp2 hK
+  have h2 := two_ne_zero_of_card_eq hp hp2 hK
   have := finite_spinSeven h2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hodd : Odd (Nat.card K) := hK ▸ (hp.odd_of_ne_two hp2).pow
@@ -325,7 +326,7 @@ theorem not_le_centralizer_tSeven {S : Subgroup (spinGroup (quadOdd 3 K))}
 theorem spinSeven_lemma410a {S₀ : Subgroup (spinGroup (quadOdd 3 K))} (hS₀ : IsSylowIn 2 S₀ ⊤)
     {x : spinGroup (quadOdd 3 K)} (hx : x ∈ S₀) (hxc : ∀ y ∈ S₀, x * y = y * x) :
     x = 1 ∨ x = spinZ K := by
-  have h2 := two_ne_zero_spin hp hp2 hK
+  have h2 := two_ne_zero_of_card_eq hp hp2 hK
   have := finite_spinSeven h2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hzz, -, hzc, htt, -, -, -, -, -, -⟩ := spinZ_facts hp hp2 hK
@@ -394,10 +395,10 @@ theorem spinSeven_lemma410a {S₀ : Subgroup (spinGroup (quadOdd 3 K))} (hS₀ :
     have hU' : IsPGroup 2 ((T₀ ⊔ zpowers x').subgroupOf C) :=
       hU.comap_of_injective _ C.subtype_injective
     have hle : (T₁ : Subgroup C) ≤ (T₀ ⊔ zpowers x').subgroupOf C := fun c hc =>
-      mem_sup_left (⟨c, hc, rfl⟩ : (c : spinGroup (quadOdd 3 K)) ∈ T₀)
+      Subgroup.mem_sup_left (⟨c, hc, rfl⟩ : (c : spinGroup (quadOdd 3 K)) ∈ T₀)
     have heq := T₁.maximal_isPGroup.eq_of_ge hU' hle
     have hmem : (⟨x', hx'C⟩ : C) ∈ (T₀ ⊔ zpowers x').subgroupOf C :=
-      mem_sup_right (mem_zpowers x')
+      Subgroup.mem_sup_right (mem_zpowers x')
     rw [heq] at hmem
     exact ⟨_, hmem, rfl⟩
   have hS'syl : IsSylowIn 2 (S' : Subgroup (spinGroup (quadOdd 3 K))) ⊤ :=

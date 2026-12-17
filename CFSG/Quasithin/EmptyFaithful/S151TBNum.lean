@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S151U5
+import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -35,14 +37,14 @@ theorem numerics_of_type {L B : Subgroup G}
   rcases htype with h3 | h6 | hg
   · obtain ⟨e, β, hs⟩ := exists_lnStr h3
     have hc : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 168 := by
-      rw [card_quot_pCore_of_surjective e hs.surj hs.ker, card_SLt_three]
+      rw [SmithC27.card_quot_eq_of_surj e hs.surj hs.ker, card_SLt_three]
     obtain ⟨q, hq⟩ := s151u_card_L hc
     have hn := s151u_card_BlockN_L3 hs
     refine ⟨h3.1, card_eq_three_mul (e := 3) (q := q) (o := 21) hB (by norm_num)
       (by rw [hq]; norm_num) (by rw [hn]), by rw [hn]; norm_num⟩
   · obtain ⟨hsh, α, hα, hker, β, hβs, hβk, -⟩ := h6
     have hc : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 360 := by
-      rw [card_quot_pCore_of_surjective α hα hker, card_alt 6 (by norm_num)]
+      rw [SmithC27.card_quot_eq_of_surj α hα hker, card_alt 6 (by norm_num)]
       decide
     obtain ⟨q, hq⟩ := s151u_card_L hc
     have hn : Nat.card (BlockN L) = 16 := by
@@ -58,7 +60,7 @@ theorem numerics_of_type {L B : Subgroup G}
       (by rw [hq]; norm_num) (by rw [hn]), by rw [hn]; norm_num⟩
   · obtain ⟨hsh, hpsu, hidx, hnatural⟩ := hg
     have hc : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 6048 :=
-      CFSG.Quasithin.H13.card_of_statedClassicalModel_psu_three_three hpsu
+      StatedAPI.card_of_statedClassicalModel_psu_three_three hpsu
     obtain ⟨q, hq⟩ := s151u_card_L hc
     have hn : Nat.card (BlockN L) = 64 := hidx
     refine ⟨hsh, card_eq_three_mul (e := 5) (q := q) (o := 189) hB (by norm_num)

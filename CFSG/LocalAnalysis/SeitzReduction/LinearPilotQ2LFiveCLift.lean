@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveCKind
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -105,7 +106,7 @@ theorem exists_lift_field_of_le_sup {s : N} (hs : orderOf s = 2) {Lb : Subgroup 
   obtain ⟨hB, hcomp, hmap, -, hN⟩ := isComponent_oddCoreLift_of_le_sup hs hLs hLq hLZ hCs hKc hsN hsC
   obtain ⟨hinf, ⟨φ⟩⟩ := inf_oddCore_eq_bot_of_oddSchurTrivial (isPerfect_iff.mp hKc.1.1) hB
     (hschurF Kc hKm)
-  exact ⟨hcomp, hinf, hmap, hN, ⟨φ⟩, LieType.CurtisTits.lieModel_of_mulEquiv φ.symm hKm⟩
+  exact ⟨hcomp, hinf, hmap, hN, ⟨φ⟩, LieModel.of_mulEquiv φ.symm hKm⟩
 
 theorem exists_lift_swap_of_le_sup {s : N} (hs : orderOf s = 2) {Lb : Subgroup N}
     (hLs : Lb ≤ centralizer ({s} : Set N)) (hLq : CFSG.Open.IsQuasisimple Lb)

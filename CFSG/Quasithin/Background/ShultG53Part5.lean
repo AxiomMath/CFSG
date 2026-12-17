@@ -82,9 +82,6 @@ instance (k : Fin 2) (y : V4) : Decidable (linePred k y) :=
   ![U2gen k, fun w => U2gen k (Matrix.mulVec (Rm k (T5 k 0)⁻¹) w),
     fun w => U2gen k (Matrix.mulVec (Rm k (T5 k 1)⁻¹) w)]
 
-theorem U2gen_notin : ∀ k : Fin 2, ∀ x : V4, ∃ w : V4, U2gen k w ≠ Cf x w :=
-  Part5Pack.U2gen_notin_code
-
 theorem uL_notin : ∀ k : Fin 2, ∀ i : Fin 3, ∀ x : V4, ∃ w : V4, uL k i w ≠ Cf x w := by
   rw [Fin.forall_fin_two]
   exact ⟨Part5Pack.uA_notin, Part5Pack.uB_notin⟩
@@ -141,7 +138,7 @@ theorem cover5_of_six (six : SixStmt) (k : Fin 2) :
   have hw0 : w ≠ 0 := by
     intro h
     obtain ⟨x, hx⟩ := (hk ⟨U2gen k, hn₀⟩).mp h
-    obtain ⟨w', hw'⟩ := U2gen_notin k x
+    obtain ⟨w', hw'⟩ := CFSG.Quasithin.ShultG53.Part5Pack.U2gen_notin_code k x
     exact hw' (congrFun hx w').symm
   have hfix : ∀ h : ↥(alternatingGroup (Fin 6)), ρk (1 - k) h (x0 (1 - k)) = x0 (1 - k) →
       C.ρ h w = w := by

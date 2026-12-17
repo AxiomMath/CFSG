@@ -3,8 +3,9 @@ module
 public import CFSG.LieType.Steinberg.CentralExt.GriessGTwoThree
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.M5Cover
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.M5Central
-public import Certificates.Certificate271037
 public import Certificates.Data.ExceptionalSL3
+import Certificates.Kernel.Misc.G23EmbFacts
+public import Certificates.Data.G23Emb
 
 public section
 
@@ -84,7 +85,7 @@ noncomputable def c0C : Cov :=
 
 theorem cover_facts_emb (hρ : Function.Injective (rhoC : Cov →* GL (Fin 54) (ZMod 2))) :
     CoverCfg (eltC uW) (eltC vW) (eltC a1W) (eltC a2W) c0C := by
-  have h := Certificates.certificate271037
+  have h := KD.Misc.G23Emb.coverEmbCheck_true
   simp only [coverEmbCheck, Bool.and_eq_true, and_assoc] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13⟩ := h
   have hU : _ = toMat 2 54 covU := mat_eltC uW

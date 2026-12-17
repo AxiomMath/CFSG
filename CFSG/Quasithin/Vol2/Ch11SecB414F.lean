@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecB414E
 public import CFSG.Quasithin.Background.SmithB45SL3Label
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -68,7 +69,7 @@ theorem injective_of_label_A (hF : Fintype.card F = 4) [Finite U]
     Function.Injective H := by
   by_contra hinj
   let _ : DecidableEq F := Classical.decEq F
-  have : Nontrivial U := ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr).1
+  have : Nontrivial U := ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp hirr).1
   have hF' : Fintype.card F = 2 ^ 2 := by
     rw [hF]
     norm_num

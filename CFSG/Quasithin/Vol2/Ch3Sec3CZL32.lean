@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3CZCore
 public import CFSG.Quasithin.Background.S1549DL3F
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -151,15 +153,6 @@ theorem b2_mem : b2 ∈ bSub := by
 theorem fix_B : ∀ v : L3.Vec, L3.act b1 v = v → L3.act b2 v = v → v = 0 ∨ v = e1 := by
   decide +kernel
 
-theorem zmod2_eq_one : ∀ a b : ZMod 2, a * b = 1 → a = 1 := by decide
-
-theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-theorem matrix_ext {A B : Matrix (Fin 3) (Fin 3) (ZMod 2)}
-    (h : ∀ v, Matrix.mulVec A v = Matrix.mulVec B v) : A = B :=
-  Matrix.toLin'.injective (LinearMap.ext fun v => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h])
-
 section Rho3
 
 variable {G : Type} [Group G] {L : Subgroup G}
@@ -242,7 +235,7 @@ theorem lin_zero (g : ↥(Subgroup.normalizer (L : Set G))) : lin β hβs g 0 = 
 include hβk in
 theorem lin_smul (g : ↥(Subgroup.normalizer (L : Set G))) (c : ZMod 2) (v : L3.Vec) :
     lin β hβs g (c • v) = c • lin β hβs g v := by
-  rcases zmod2_cases c with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
   · rw [zero_smul, zero_smul, lin_zero β hβs hβk]
   · rw [one_smul, one_smul]
 
@@ -274,7 +267,7 @@ theorem det_mat (g : ↥(Subgroup.normalizer (L : Set G))) : (mat β hβs hβk g
     rw [← mat_mul, mul_inv_cancel, mat_one]
   have h2 := congrArg Matrix.det h
   rw [Matrix.det_mul, Matrix.det_one] at h2
-  exact zmod2_eq_one _ _ h2
+  exact SzC4.zmod2_eq_one_of_mul_eq_one _ _ h2
 
 noncomputable def rho3 : ↥(Subgroup.normalizer (L : Set G)) →* L3.Γ where
   toFun g := ⟨mat β hβs hβk g, det_mat β hβs hβk g⟩
@@ -348,7 +341,7 @@ theorem mem_qL_of_ker [Finite G] {Γ' : Type} [Group Γ'] {T L : Subgroup G}
   let ρ' : ↥(L ⊔ T) →* Γ' := ρ.comp (Subgroup.inclusion hLTN)
   have hK2 : IsPGroup 2 ↥(ρ'.ker.map (L ⊔ T).subtype) := by
     rintro ⟨_, ⟨k', hk', rfl⟩⟩
-    obtain ⟨ℓ, hℓ, t, ht, hkt⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hTL).mp k'.2
+    obtain ⟨ℓ, hℓ, t, ht, hkt⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTL).mp k'.2
     obtain ⟨a, ha⟩ := hT ⟨t, ht⟩
     have ha' : t ^ 2 ^ a = 1 := by
       have := congrArg Subtype.val ha

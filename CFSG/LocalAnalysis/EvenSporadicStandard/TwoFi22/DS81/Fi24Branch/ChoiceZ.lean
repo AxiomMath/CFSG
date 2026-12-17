@@ -110,7 +110,7 @@ theorem exists_sylow_CNz (hC : CocodeFacts) (h : M24Out G E t)
     (hz : IsZ E t z) : ∃ S : Sylow 2 G, (S : Subgroup G) ≤ CNz E z := by
   have hfac : Nat.factorization (Nat.card ↥(CNz E z)) 2 = 21 := by
     rw [card_CNz h hz, show 2 ^ 21 * 3 ^ 3 * 5 = 2 ^ 21 * (3 ^ 3 * 5) by ring,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3 ^ 3 * 5)]
   let Q : Sylow 2 ↥(CNz E z) := default

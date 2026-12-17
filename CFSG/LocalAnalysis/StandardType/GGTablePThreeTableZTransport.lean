@@ -11,6 +11,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.PlanesSetup
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidCriterion
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidNorm
 public import CFSG.RankThree.PartOne.KE.E7FiveBlock
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -56,21 +57,6 @@ private theorem tzt_isSubnormal_map {H U : Type*} [Group H] [Group U] (κ : H �
   have hsub : IsSubnormal C P := IsSubnormal.step hCP hnorm (IsSubnormal.refl P)
   have hmap := (hJ.trans hsub).map κ
   rwa [hPmap] at hmap
-
-private theorem tzt_injective_on {H U : Type*} [Group H] [Group U] (κ : H →* U)
-    (J : Subgroup H) (h : J ⊓ κ.ker = ⊥) : Function.Injective (κ.subgroupMap J) := by
-  intro a b hab
-  have h1 : κ (a : H) = κ (b : H) := by
-    have := congrArg Subtype.val hab
-    simpa only [MonoidHom.subgroupMap_apply_coe] using this
-  have h2 : (a : H)⁻¹ * b ∈ κ.ker := by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, h1, inv_mul_cancel]
-  have h3 : (a : H)⁻¹ * b ∈ J := J.mul_mem (J.inv_mem a.2) b.2
-  have h4 : (a : H)⁻¹ * b = 1 := by
-    have hmem : (a : H)⁻¹ * b ∈ J ⊓ κ.ker := ⟨h3, h2⟩
-    rw [h] at hmem
-    exact Subgroup.mem_bot.mp hmem
-  exact Subtype.ext (inv_mul_eq_one.mp h4)
 
 private noncomputable def tzt_equivMap {H U : Type*} [Group H] [Group U] (κ : H →* U)
     (J : Subgroup H) (h : J ⊓ κ.ker = ⊥) : J ≃* J.map κ :=

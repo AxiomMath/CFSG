@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.MonsterPcFive.ProdAsc
 public import Certificates.Data.CFSGNative.Timmesfeld.PcFive
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.AGLEmbedding.CoverCore
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,7 +13,6 @@ namespace CFSG.KC.MonPcFive
 
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterFiveCensus (prodAsc)
 open _root_.Timmesfeld.PcFive (pw cw)
-open CFSG.KC.BM.PcFive (pow_mod_five)
 open Subgroup
 
 @[expose] def vecV (v : Array ℕ) : V9 :=
@@ -53,9 +53,6 @@ theorem prodAsc_eq_psi (v : Array ℕ) : prodAsc g v = psi (g 0) (g 1) (bG g) (g
   rw [prodAsc_nine]
   simp only [psi, nfR, vecV, mul_one, mul_assoc]
   rfl
-
-theorem psi_r (u2 u1 : G) (b : Fin 6 → G) (x : G) (r : RV) : psi u2 u1 b x ⟨0, 0, r⟩ = nfR b x r := by
-  simp [psi]
 
 theorem psi_r1 (u2 u1 : G) (b : Fin 6 → G) (x : G) (r : RV) :
     psi u2 u1 b x ⟨0, 1, r⟩ = u1 * nfR b x r := by

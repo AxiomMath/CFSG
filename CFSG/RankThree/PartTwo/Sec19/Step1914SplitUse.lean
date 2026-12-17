@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.RankThree.PartTwo.Sec19.Step1914E
 import CFSG.Fischer.Classification.Recognition.PSU6
 import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -57,7 +59,7 @@ theorem rank3II_19_14E_of_tri (htri : Step1914Tri) (hK : KFacts.KS18M12) : Step1
         rw [hzx]
         exact Subgroup.mem_zpowers c
       exact hcL ((Subgroup.zpowers_le.mpr x.2.2.2) hcx)
-    have h1 := CFSG.RankThree.CentralCover.card_sup_eq_mul_of_le_normalizer hle hdisj
+    have h1 := inv_card_sup hle hdisj
     rw [← hEeq, hE.2, Nat.card_zpowers, hc3] at h1
     omega
   rcases htri G A c L E M hctx with hLM' | ⟨-, hEeq, -⟩ | hM12
@@ -91,7 +93,7 @@ theorem rank3II_19_14E_of_tri (htri : Step1914Tri) (hK : KFacts.KS18M12) : Step1
       exact ((MulAut.conj h).orderOf_eq c).ge
     have hθc : thetaComponentsAt 3 (h * c * h⁻¹) = thetaComponentsAt 3 c := by
       rw [thetaComponentsAt_eq_thetaComponentsIn, thetaComponentsAt_eq_thetaComponentsIn,
-        centralizer_singleton_eq_of_zpowers_eq hzp]
+        centralizer_eq_of_zpowers_eq hzp]
     have hmem' : L.map (MulAut.conj h).toMonoidHom ∈ thetaComponentsAt 3 c := by
       rw [← hθc]
       exact hmem
@@ -132,7 +134,7 @@ theorem rank3II_19_14E_of_tri (htri : Step1914Tri) (hK : KFacts.KS18M12) : Step1
     fun x hx y => rfl
   have hnm : ∀ (x : G) (hx : x ∈ Subgroup.normalizer (L : Set G)) (y : L),
       ((L.normalizerMonoidHom ⟨x, hx⟩ y : L) : G) = x * y * x⁻¹ :=
-    fun x hx y => Sec4.normalizerMonoidHom_apply_coe hx y
+    fun x hx y => StandardType.GGRootNorm.coe_normalizerMonoidHom hx y
   have hρL : ∀ (l : L) (hl : (l : G) ∈ Subgroup.normalizer (L : Set G)),
       ρ ⟨l, hl⟩ = MulAut.conj (l : L ⧸ θL) := by
     intro l hl
@@ -338,7 +340,7 @@ theorem rank3II_19_14E_of_tri (htri : Step1914Tri) (hK : KFacts.KS18M12) : Step1
         _ = ((l : G)⁻¹ * a) * ((l' : G) * ((l' : G)⁻¹ * a')) := by
           rw [← mul_assoc, hlc, mul_assoc]
         _ = ((l : G)⁻¹ * a) * a' := by group
-    have hab' := Sec15.isElemAbelian_sup_zpowers hA hy3 hyc
+    have hab' := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hA hy3 hyc
     have heq := hAmax _ hab' le_sup_left
     have hyA : (l : G)⁻¹ * a ∈ A := heq ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
     have hyc' := hAF _ hyA hρy
@@ -363,7 +365,7 @@ theorem rank3II_19_14E_of_tri (htri : Step1914Tri) (hK : KFacts.KS18M12) : Step1
           Subgroup.mem_centralizer_singleton_iff.mp (hPC hyP)
         exact (Commute.zpow_left hyc0.symm k).eq
       rw [hak, mul_assoc, h2, ← mul_assoc, h1, mul_assoc]
-    have hab' := Sec15.isElemAbelian_sup_zpowers hA hy3 hyc
+    have hab' := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hA hy3 hyc
     have heq := hAmax _ hab' le_sup_left
     have hyA : (l : G)⁻¹ * e ∈ A := heq ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
     have hyc' := hAF _ hyA hρy

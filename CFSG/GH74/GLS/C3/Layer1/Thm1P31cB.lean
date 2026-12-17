@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P31cA
 public import CFSG.GH74.GLS.C3.Layer1.Thm1A7Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -111,10 +113,10 @@ theorem Env31.hz_Qa (E : Env31 x y K T f z) {a : G} (haN1 : ∀ t ∈ T, a * t *
       intro p hp n hn
       have hn' := Subgroup.mem_inf.1 hn
       refine Subgroup.mem_inf.2 ⟨E.hPnorm p hp.1 n hn'.1, ?_⟩
-      exact mem_map_conj_iff.2 (E.hQa_norm haN2 p hp.1 n (mem_map_conj_iff.1 hn'.2))
+      exact mem_conj_map.2 (E.hQa_norm haN2 p hp.1 n (mem_conj_map.1 hn'.2))
     have hzN : z ∈ N := z_mem_of_normal hP2 E.hzu hNP hNn
-      ⟨w, Subgroup.mem_inf.2 ⟨hw, mem_map_conj_iff.2 hwa⟩, hw1⟩
-    exact hzQa (mem_map_conj_iff.1 (Subgroup.mem_inf.1 hzN).2)
+      ⟨w, Subgroup.mem_inf.2 ⟨hw, mem_conj_map.2 hwa⟩, hw1⟩
+    exact hzQa (mem_conj_map.1 (Subgroup.mem_inf.1 hzN).2)
   have hcomm : ∀ w, a⁻¹ * w * a ∈ T ⊓ CxK x K → ∀ p ∈ T ⊓ K, w * p = p * w := by
     intro w hw p hp
     have hwT : w ∈ T := E.hQa_T haN1 hw
@@ -204,10 +206,10 @@ theorem Env31.hPPa (E : Env31 x y K T f z) {a : G} (haN1 : ∀ t ∈ T, a * t * 
     intro p hp n hn
     have hn' := Subgroup.mem_inf.1 hn
     refine Subgroup.mem_inf.2 ⟨E.hPnorm p hp.1 n hn'.1, ?_⟩
-    exact mem_map_conj_iff.2 (E.hPa_norm haN2 p hp.1 n (mem_map_conj_iff.1 hn'.2))
+    exact mem_conj_map.2 (E.hPa_norm haN2 p hp.1 n (mem_conj_map.1 hn'.2))
   have hzN : z ∈ N := z_mem_of_normal hP2 E.hzu hNP hNn
-    ⟨w, Subgroup.mem_inf.2 ⟨hw, mem_map_conj_iff.2 hwa⟩, hw1⟩
-  have hzP : a⁻¹ * z * a ∈ T ⊓ K := mem_map_conj_iff.1 (Subgroup.mem_inf.1 hzN).2
+    ⟨w, Subgroup.mem_inf.2 ⟨hw, mem_conj_map.2 hwa⟩, hw1⟩
+  have hzP : a⁻¹ * z * a ∈ T ⊓ K := mem_conj_map.1 (Subgroup.mem_inf.1 hzN).2
   have hzQ : a⁻¹ * z * a ∈ T ⊓ CxK x K := E.hz_Qa haN1 haN2 hxa hQ3
   have : a⁻¹ * z * a ∈ (T ⊓ K) ⊓ (T ⊓ CxK x K) := ⟨hzP, hzQ⟩
   rw [E.hPQ, Subgroup.mem_bot] at this
@@ -245,7 +247,7 @@ theorem Env31.exists_a (hG : C3Hyp G) (hS34 : P34.S_prop34) (E : Env31 x y K T f
       a * x * a⁻¹ ≠ x := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, hS, hTS'⟩ := EvenSporTransfer.exists_isSylowOf_ge (N := (⊤ : Subgroup G)) (A := T)
+  obtain ⟨S, hS, hTS'⟩ := EvenSporTransfer.exists_isSylowOf_ge (K := (⊤ : Subgroup G)) (B := T)
     le_top E.hsetup.sylowT.isPGroup
   have hS2 : IsPGroup 2 ↥S := hS.isPGroup
   have hTne : T ≠ S := by
@@ -320,7 +322,7 @@ theorem exists_dihedral_data {P : Subgroup G} {n : ℕ} (hn : 3 ≤ n) (hP : IsD
     apply hz1
     have := φ.injective (h.trans (map_one φ).symm)
     exact congrArg Subtype.val this
-  have hZ := IVK.DihedralAux.eq_r_half_of_central hkeven hk2' hZc hZ1
+  have hZ := eq_r_half_of_central hkeven hk2' hZc hZ1
   have hdiv : (4 * t) / 2 = 2 * t := by omega
   rw [hdiv] at hZ
   refine ⟨((φ.symm (DihedralGroup.sr 0) : ↥P) : G), (φ.symm (DihedralGroup.sr 0)).2,

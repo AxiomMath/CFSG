@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDPrelim
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -54,16 +60,6 @@ theorem commutator_mem_actTriv {C N : Subgroup G} {u k : G} (huC : u ∈ normali
   rw [commutatorElement_def]
   exact mul_mem (conj_mem_actTriv huC huN hk) (inv_mem hk)
 
-theorem conj_mem_centralizer {B : Subgroup G} {x n : G} (hx : x ∈ normalizer (B : Set G))
-    (hn : n ∈ centralizer (B : Set G)) : x * n * x⁻¹ ∈ centralizer (B : Set G) := by
-  rw [mem_centralizer_iff]
-  intro b hb
-  have hb' : x⁻¹ * b * x ∈ B := (mem_normalizer_iff''.mp hx b).mp hb
-  have hc := mem_centralizer_iff.mp hn _ hb'
-  calc b * (x * n * x⁻¹) = x * ((x⁻¹ * b * x) * n) * x⁻¹ := by group
-    _ = x * (n * (x⁻¹ * b * x)) * x⁻¹ := by rw [hc]
-    _ = x * n * x⁻¹ * b := by group
-
 theorem mem_normalizer_zpowers {t x : G} (hx : x * t = t * x) :
     x ∈ normalizer ((zpowers t : Subgroup G) : Set G) := by
   refine centralizer_le_normalizer _ ?_
@@ -93,7 +89,7 @@ theorem withT_A₃_le : d.withT d.A₃ ≤ centralizer (d.A₄ : Set G) ⊓ d.H 
 omit h in
 theorem mem_cent_withT_A₄ {n : G} (hn : n ∈ centralizer (d.A₄ : Set G) ⊓ d.H) :
     n ∈ centralizer ((d.withT d.A₄ : Subgroup G) : Set G) := by
-  refine mem_centralizer_sup hn.1 ?_
+  refine FeitThompson.mem_centralizer_sup hn.1 ?_
   rw [mem_centralizer_iff]
   intro g hg
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hg
@@ -115,16 +111,16 @@ omit h in
 theorem conj_mem_CA₄ {x n : G} (hx : x ∈ normalizer ((d.withT d.A₄ : Subgroup G) : Set G))
     (hn : n ∈ centralizer (d.A₄ : Set G) ⊓ d.H) :
     x * n * x⁻¹ ∈ centralizer (d.A₄ : Set G) ⊓ d.H :=
-  mem_CA₄_of_cent (conj_mem_centralizer hx (mem_cent_withT_A₄ hn))
+  mem_CA₄_of_cent (conj_mem_centralizer_of_mem_normalizer hx (mem_cent_withT_A₄ hn))
 
 omit h in
 theorem X₄_le_normalizer_CA₄ [Finite G] : normalizer ((d.withT d.A₄ : Subgroup G) : Set G) ≤
     normalizer ((centralizer (d.A₄ : Set G) ⊓ d.H : Subgroup G) : Set G) :=
-  fun _ hx => mem_normalizer_of_conj_mem fun _ hn => conj_mem_CA₄ hx hn
+  fun _ hx => mem_normalizer_of_forall fun _ hn => conj_mem_CA₄ hx hn
 
 theorem CA₄_le_normalizer_T₃ [Finite G] : centralizer (d.A₄ : Set G) ⊓ d.H ≤
     normalizer ((d.withT d.A₃ : Subgroup G) : Set G) := fun _ hn =>
-  mem_normalizer_sup (h.centA₄_le hn)
+  conj_sup_mem (h.centA₄_le hn)
     (mem_normalizer_zpowers (mem_centralizer_singleton_iff.mp hn.2))
 
 theorem isPGroup_T₃ : IsPGroup 2 (d.withT d.A₃) :=
@@ -140,7 +136,7 @@ theorem X₄_le_normalizer_T₃ [Finite G] : normalizer ((d.withT d.A₄ : Subgr
     simpa using this
   have hCP : centralizer (d.A₄ : Set G) ⊓ d.H ≤ normalizer (P : Set G) := by
     intro n hn
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     rintro _ ⟨b, hb, rfl⟩
     have hn' := conj_mem_CA₄ hx hn
     have hb' : (x * n * x⁻¹) * b * (x * n * x⁻¹)⁻¹ ∈ d.withT d.A₃ :=
@@ -151,7 +147,7 @@ theorem X₄_le_normalizer_T₃ [Finite G] : normalizer ((d.withT d.A₄ : Subgr
   have hP2 : IsPGroup 2 P := h.isPGroup_T₃.map _
   have hle := h.oTwo_CA₄ P hPC hCP hP2
   have hx' : x⁻¹ ∈ normalizer ((d.withT d.A₃ : Subgroup G) : Set G) :=
-    mem_normalizer_of_conj_mem fun b hb => hle ⟨b, hb, rfl⟩
+    mem_normalizer_of_forall fun b hb => hle ⟨b, hb, rfl⟩
   simpa using inv_mem hx'
 
 end Hyp
@@ -182,13 +178,13 @@ theorem exists_conj_U [Finite G] {a : G} (ha : a ∈ d.A₄) :
       rw [inv_inv, hct]
       exact mul_mem (le_withT _ ha) (t_mem_withT _)
   have hc' : c⁻¹ ∈ normalizer ((d.withT d.A₄ : Subgroup G) : Set G) :=
-    mem_normalizer_of_conj_mem fun b hb => hle hb
+    mem_normalizer_of_forall fun b hb => hle hb
   simpa using inv_mem hc'
 
 theorem X₄_le_normalizer_A₄ [Finite G] : normalizer ((d.withT d.A₄ : Subgroup G) : Set G) ≤
     normalizer (d.A₄ : Set G) := by
   intro x hx
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro a ha
   have h1 : x * a * x⁻¹ ∈ d.withT d.A₄ := (mem_normalizer_iff.mp hx a).mp (le_withT _ ha)
   rcases (h.mem_withT_iff h.A₄_le_L).mp h1 with h2 | h2
@@ -204,7 +200,7 @@ theorem X₄_le_normalizer_A₄ [Finite G] : normalizer ((d.withT d.A₄ : Subgr
     exact h.A₄_le_A₂ ha
 
 theorem Λ_le_X₄ [Finite G] : d.Λ ≤ normalizer ((d.withT d.A₄ : Subgroup G) : Set G) :=
-  fun _ hl => mem_normalizer_sup (h.Λ_le_normalizer hl)
+  fun _ hl => conj_sup_mem (h.Λ_le_normalizer hl)
     (mem_normalizer_zpowers (h.comm_of_mem_L (h.Λ_le_L hl)))
 
 end Hyp
@@ -252,18 +248,18 @@ theorem T₃_le_actTriv [Finite G] : d.withT d.A₃ ≤ actTriv d.CA₄ (d.withT
 
 theorem X₄_le_normalizer_actTriv [Finite G] {x : G} (hx : x ∈ d.X₄) :
     x ∈ normalizer ((actTriv d.CA₄ (d.withT d.A₃) : Subgroup G) : Set G) :=
-  mem_normalizer_of_conj_mem fun _ hy =>
+  mem_normalizer_of_forall fun _ hy =>
     conj_mem_actTriv (X₄_le_normalizer_CA₄ hx) (h.X₄_le_normalizer_T₃ hx) hy
 
 theorem X₄_le_normalizer_U₄ [Finite G] {x : G} (hx : x ∈ d.X₄) :
     x ∈ normalizer ((d.U₄ : Subgroup G) : Set G) :=
-  mem_normalizer_of_conj_mem fun _ hy =>
+  mem_normalizer_of_forall fun _ hy =>
     ⟨(mem_normalizer_iff.mp (Subgroup.le_normalizer hx) _).mp hy.1,
-      conj_mem_centralizer (h.X₄_le_normalizer_A₄ hx) hy.2⟩
+      conj_mem_centralizer_of_mem_normalizer (h.X₄_le_normalizer_A₄ hx) hy.2⟩
 
 theorem X₄_le_normalizer_Q₄ [Finite G] {x : G} (hx : x ∈ d.X₄) :
     x ∈ normalizer ((d.Q₄ : Subgroup G) : Set G) :=
-  mem_normalizer_of_conj_mem fun _ hy =>
+  mem_normalizer_of_forall fun _ hy =>
     ⟨(mem_normalizer_iff.mp (h.X₄_le_normalizer_U₄ hx) _).mp hy.1,
       (mem_normalizer_iff.mp (h.X₄_le_normalizer_actTriv hx) _).mp hy.2⟩
 
@@ -384,7 +380,7 @@ theorem P₄_le_cent [Finite G] : h.P₄ ≤ centralizer (d.A₄ : Set G) := fun
 
 theorem X₄_le_normalizer_P₄ [Finite G] : d.X₄ ≤ normalizer ((h.P₄ : Subgroup G) : Set G) := by
   intro x hx
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   rintro q ⟨hq, hq2⟩
   refine ⟨(mem_normalizer_iff.mp (h.X₄_le_normalizer_Q₄ hx) q).mp hq, ?_⟩
   have e : x * q * x⁻¹ * (x * q * x⁻¹) = x * (q * q) * x⁻¹ := by group
@@ -475,7 +471,7 @@ theorem C₄_eq [Finite G] : d.C₄ = h.P₄ := by
   have hO : d.C₄ ⊓ d.H ≤ d.withT d.A₃ := by
     refine h.oTwo_NA₄ _ (inf_le_inf_right _ (oTwo_le _)) ?_ ((isPGroup_oTwo _).to_le inf_le_left)
     intro x hx
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     rintro y ⟨hy1, hy2⟩
     exact ⟨(mem_normalizer_iff.mp (le_normalizer_oTwo _ hx.1) y).mp hy1,
       (mem_normalizer_iff.mp (Subgroup.le_normalizer hx.2) y).mp hy2⟩

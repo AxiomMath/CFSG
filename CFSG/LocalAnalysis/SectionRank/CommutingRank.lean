@@ -85,7 +85,7 @@ theorem pRank_add_card_le_of_commuting {X : Type} [Group X] [Finite X] {q : ℕ}
     have hcard : Nat.card ↥(Subgroup.zpowers (t i)) = q ^ 1 := by
       rw [Nat.card_zpowers, hto i, pow_one]
     exact CFSG.SectionRank.le_pRank hq.one_lt le_rfl
-      (CFSG.Open.isElemAbelian_zpowers (htiq i)) hcard
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (htiq i)) hcard
   have hBsum : Nat.card ι ≤ ∑ i : ι, CFSG.Open.pRank q (Subgroup.zpowers (t i)) := by
     calc Nat.card ι = Fintype.card ι := Nat.card_eq_fintype_card
       _ = ∑ _i : ι, (1 : ℕ) := by simp

@@ -3,6 +3,9 @@ module
 public import CFSG.CharacterTheory.Wreathed.ConditionalExactOrderSum
 public import CFSG.CharacterTheory.Wreathed.ConditionalFlatRelativeWeighted
 public import CFSG.CharacterTheory.Wreathed.ConditionalFlatRelativeFamily
+import CFSG.Mathlib.Basic.Complex.Basic
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Shared.Mathlib.Data.ZMod.Defs_2
 
 public section
 
@@ -36,11 +39,6 @@ theorem no_recip_of_eq {mm f δ ε q : ℤ} (hmm : 16 ∣ mm) (hδ : δ = 1 ∨ 
   refine key (δ : ZMod 16) (ε : ZMod 16) (k : ZMod 16) ?_ ?_ hcast
   · rcases hδ with rfl | rfl <;> simp
   · rcases hε with rfl | rfl <;> simp
-
-theorem vec_injective {ι : Type*} {a b c d : ι} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
-    (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) : Function.Injective ![a, b, c, d] := by
-  intro i j hij
-  fin_cases i <;> fin_cases j <;> simp_all
 
 theorem vec_ne {ι : Type*} {a b c d x : ι} (ha : a ≠ x) (hb : b ≠ x) (hc : c ≠ x) (hd : d ≠ x)
     (l : Fin 4) : ![a, b, c, d] l ≠ x := by

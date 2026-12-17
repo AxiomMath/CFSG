@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.FamDefs
 import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsUnitBorel
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -29,24 +30,6 @@ private theorem k330c_not_dvd_three_pow {q k : ℕ} (hq : q % 3 = 1) : ¬ 3 ∣ 
   have h3q : 3 ∣ q := Nat.prime_three.dvd_of_dvd_pow hd
   have : q % 3 = 0 := Nat.mod_eq_zero_of_dvd h3q
   omega
-
-private theorem k330c_card_hypSU_four {p f : ℕ} {K : Type} [Field K]
-    (h : UnitaryFieldData p f K) :
-    Nat.card (hypSU h 2 0) =
-      (p ^ f) ^ 6 * ((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1) * ((p ^ f) ^ 4 - 1) := by
-  have hZ := (card_hypSU h (r := 2) (ε := 0) (by norm_num : 1 ≤ 2 * 2 + 0)).1
-  have hIcc : Finset.Icc 2 (2 * 2 + 0) = {2, 3, 4} := by decide
-  rw [hIcc, Finset.prod_insert (by decide), Finset.prod_insert (by decide),
-    Finset.prod_singleton] at hZ
-  have h2 : 1 ≤ (p ^ f) ^ 2 := Nat.one_le_pow 2 (p ^ f) (pow_pos h.prime.pos f)
-  have h3 : 1 ≤ (p ^ f) ^ 3 := Nat.one_le_pow 3 (p ^ f) (pow_pos h.prime.pos f)
-  have h4 : 1 ≤ (p ^ f) ^ 4 := Nat.one_le_pow 4 (p ^ f) (pow_pos h.prime.pos f)
-  apply Nat.cast_injective (R := ℤ)
-  rw [hZ]
-  push_cast
-  rw [Nat.cast_sub h2, Nat.cast_sub h4]
-  push_cast
-  ring
 
 private theorem k330c_card_hypSU_five {p f : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData p f K) :
@@ -237,38 +220,6 @@ private theorem k330c_card_map_hypProj_ge {p f : ℕ} {K : Type} [Field K]
   rw [← hcard]
   exact Nat.mul_le_mul_right _ hle
 
-private theorem k330c_exists_conj_map_le_sylow {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] (P : Sylow p G) {E : Subgroup G} (hE : IsPGroup p E) :
-    ∃ c : G, E.map (MulAut.conj c).toMonoidHom ≤ (P : Subgroup G) := by
-  obtain ⟨Q, hEQ⟩ := hE.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G P Q
-  refine ⟨g⁻¹, ?_⟩
-  rintro _ ⟨x, hx, rfl⟩
-  have hxQ : x ∈ ((g • P : Sylow p G) : Subgroup G) := by rw [hg]; exact hEQ hx
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists] at hxQ
-  obtain ⟨s, hs, hsx⟩ := hxQ
-  rw [MulAut.smul_def, MulAut.conj_apply] at hsx
-  have hconj : (MulAut.conj g⁻¹).toMonoidHom x = s := by rw [← hsx]; simp; group
-  rw [hconj]; exact hs
-
-private theorem k330c_exists_conj_le_of_not_dvd_index {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] (M : Subgroup G) (hM : ¬ p ∣ M.index) {R : Subgroup G} (hR : IsPGroup p R) :
-    ∃ c : G, R.map (MulAut.conj c).toMonoidHom ≤ M := by
-  obtain ⟨S0⟩ : Nonempty (Sylow p M) := inferInstance
-  set S1 : Subgroup G := (S0 : Subgroup M).map M.subtype with hS1def
-  have hS1 : IsPGroup p S1 := S0.isPGroup.map M.subtype
-  have hidx : ¬ p ∣ S1.index := by
-    rw [hS1def, Subgroup.index_map_subtype]
-    intro h
-    rcases (Nat.Prime.dvd_mul Fact.out).mp h with h | h
-    · exact S0.not_dvd_index h
-    · exact hM h
-  obtain ⟨c, hc⟩ := k330c_exists_conj_map_le_sylow (hS1.toSylow hidx) hR
-  refine ⟨c, hc.trans ?_⟩
-  rw [IsPGroup.toSylow_coe]
-  rintro _ ⟨x, -, rfl⟩
-  exact x.2
-
 theorem torusBig_PSU (n : ℕ) (hn : n = 4 ∨ n = 5) {J : Type} [Group J] [Finite J] {p f : ℕ}
     (e : LieModel J .PSU n p f) (hq : p ^ f % 3 = 1) : TorusBig J (torusLow n (p ^ f)) := by
   obtain ⟨hp, hf, -, -⟩ := e.admissible
@@ -300,7 +251,7 @@ theorem torusBig_PSU (n : ℕ) (hn : n = 4 ∨ n = 5) {J : Type} [Group J] [Fini
     have hTJcomm : ∀ a ∈ TJ, ∀ b ∈ TJ, a * b = b * a := by
       rintro a ⟨a', ha', rfl⟩ b ⟨b', hb', rfl⟩
       rw [← map_mul, ← map_mul, hTcomm a' ha' b' hb']
-    obtain ⟨y, hy⟩ := k330c_exists_conj_le_of_not_dvd_index TJ hTJidx hZ.isPGroup
+    obtain ⟨y, hy⟩ := RankThree.PartTwo.Sec4.L34Odd.exists_conj_le_of_not_dvd_index TJ hTJidx hZ.isPGroup
     have hTJcent : TJ ≤ Subgroup.centralizer ((Z.map (MulAut.conj y).toMonoidHom) : Set J) := by
       intro t ht
       rw [Subgroup.mem_centralizer_iff]
@@ -359,7 +310,7 @@ theorem torusBig_PSU (n : ℕ) (hn : n = 4 ∨ n = 5) {J : Type} [Group J] [Fini
     have hTJcomm : ∀ a ∈ TJ, ∀ b ∈ TJ, a * b = b * a := by
       rintro a ⟨a', ha', rfl⟩ b ⟨b', hb', rfl⟩
       rw [← map_mul, ← map_mul, hTcomm a' ha' b' hb']
-    obtain ⟨y, hy⟩ := k330c_exists_conj_le_of_not_dvd_index TJ hTJidx hZ.isPGroup
+    obtain ⟨y, hy⟩ := RankThree.PartTwo.Sec4.L34Odd.exists_conj_le_of_not_dvd_index TJ hTJidx hZ.isPGroup
     have hTJcent : TJ ≤ Subgroup.centralizer ((Z.map (MulAut.conj y).toMonoidHom) : Set J) := by
       intro t ht
       rw [Subgroup.mem_centralizer_iff]

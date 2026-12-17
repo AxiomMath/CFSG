@@ -341,156 +341,6 @@ theorem normalizedAffineRingEquiv_apply
     normalizedAffineRingEquiv K hKcard alpha x =
       normalizedAffinePerm K hKcard alpha x := rfl
 
-theorem fieldAut_upper
-    (K : Type u) [Field K] (sigma : K ≃+* K) (a : K) :
-    psl2FieldAut K sigma
-        (psl2QuotientMap K (sl2UpperUnipotent a)) =
-      psl2QuotientMap K (sl2UpperUnipotent (sigma a)) := by
-  rw [psl2FieldAut_apply]
-  change psl2RingEquiv sigma
-      (QuotientGroup.mk' (Subgroup.center _) (sl2UpperUnipotent a)) = _
-  rw [psl2RingEquiv_mk]
-  congr 1
-  ext i j
-  fin_cases i <;> fin_cases j
-  · change sigma 1 = 1
-    simp
-  · change sigma a = sigma a
-    rfl
-  · change sigma 0 = 0
-    simp
-  · change sigma 1 = 1
-    simp
-
-theorem fieldAut_weyl
-    (K : Type u) [Field K] (sigma : K ≃+* K) :
-    psl2FieldAut K sigma (psl2SymplecticElement K) =
-      psl2SymplecticElement K := by
-  rw [psl2FieldAut_apply]
-  rw [psl2SymplecticElement_eq_mk]
-  rw [psl2RingEquiv_mk]
-  congr 1
-  ext i j
-  fin_cases i <;> fin_cases j
-  · change sigma 0 = 0
-    simp
-  · change sigma (-1) = -1
-    simp
-  · change sigma 1 = 1
-    simp
-  · change sigma 0 = 0
-    simp
-
-theorem weyl_smul_infinity
-    (K : Type u) [Field K] :
-    psl2SymplecticElement K • psl2ProjectiveInfinity K =
-      psl2ProjectiveZero K := by
-  let e0 : Fin 2 → K := ![1, 0]
-  let e1 : Fin 2 → K := ![0, 1]
-  rw [psl2SymplecticElement_eq_mk]
-  change sl2SymplecticMatrix K • psl2ProjectiveInfinity K =
-    psl2ProjectiveZero K
-  rw [psl2ProjectiveInfinity, psl2ProjectiveZero,
-    Projectivization.smul_mk]
-  change Projectivization.mk K
-      ((sl2SymplecticMatrix K).1 *ᵥ e0) _ =
-    Projectivization.mk K e1 _
-  rw [Projectivization.mk_eq_mk_iff']
-  refine ⟨1, ?_⟩
-  change (1 : K) • e1 = (sl2SymplecticMatrix K).1 *ᵥ e0
-  ext i
-  fin_cases i <;>
-    simp [sl2SymplecticMatrix, Matrix.mulVec,
-      Matrix.vecHead, Matrix.vecTail, e0, e1]
-
-theorem fieldAut_projectiveLine_affine
-    (K : Type u) [Field K] [Finite K]
-    {p f : ℕ} [Fact p.Prime]
-    (hKcard : Nat.card K = p ^ f)
-    (sigma : K ≃+* K) (a : K) :
-    psl2MulAutProjectiveLine K hKcard (psl2FieldAut K sigma)
-        (psl2AffinePoint K a) =
-      psl2AffinePoint K (sigma a) := by
-  let phi : MulAut (PSL2 K) := psl2FieldAut K sigma
-  let tau : Equiv.Perm (PSL2ProjectiveLine K) :=
-    psl2MulAutProjectiveLine K hKcard phi
-  let U : Sylow p (PSL2 K) := psl2UpperUnipotentSylow K hKcard
-  have hUSylow : phi • U = U := by
-    apply Sylow.ext
-    rw [Sylow.pointwise_smul_def]
-    rw [psl2UpperUnipotentSylow_coe]
-    ext g
-    change g ∈ (psl2UpperUnipotentSubgroup K).map
-      (phi : PSL2 K →* PSL2 K) ↔ g ∈ psl2UpperUnipotentSubgroup K
-    rw [Subgroup.mem_map]
-    constructor
-    · rintro ⟨h, hh, rfl⟩
-      obtain ⟨b, rfl⟩ :=
-        (mem_psl2UpperUnipotentSubgroup_iff h).1 hh
-      change phi (psl2QuotientMap K (sl2UpperUnipotent b)) ∈
-        psl2UpperUnipotentSubgroup K
-      have hmap : phi (psl2QuotientMap K (sl2UpperUnipotent b)) =
-          psl2QuotientMap K (sl2UpperUnipotent (sigma b)) := by
-        simpa [phi] using fieldAut_upper K sigma b
-      rw [hmap]
-      exact (mem_psl2UpperUnipotentSubgroup_iff _).2
-        ⟨sigma b, rfl⟩
-    · intro hg
-      obtain ⟨b, rfl⟩ :=
-        (mem_psl2UpperUnipotentSubgroup_iff g).1 hg
-      refine ⟨psl2QuotientMap K
-          (sl2UpperUnipotent (sigma.symm b)), ?_, ?_⟩
-      · exact (mem_psl2UpperUnipotentSubgroup_iff _).2
-          ⟨sigma.symm b, rfl⟩
-      · change phi (psl2QuotientMap K
-            (sl2UpperUnipotent (sigma.symm b))) =
-          psl2QuotientMap K (sl2UpperUnipotent b)
-        have hmap := fieldAut_upper K sigma (sigma.symm b)
-        simpa [phi] using hmap
-  have hInfinity : tau (psl2ProjectiveInfinity K) =
-      psl2ProjectiveInfinity K := by
-    apply (psl2ProjectiveLineEquivSylow K hKcard).injective
-    rw [psl2MulAutProjectiveLine_apply, Equiv.apply_symm_apply,
-      psl2ProjectiveLineEquivSylow_infinity]
-    simpa [phi, U] using hUSylow
-  have hZero : tau (psl2ProjectiveZero K) =
-      psl2ProjectiveZero K := by
-    have h := psl2MulAutProjectiveLine_smul K hKcard phi
-      (psl2SymplecticElement K) (psl2ProjectiveInfinity K)
-    rw [weyl_smul_infinity,
-      fieldAut_weyl, hInfinity,
-      weyl_smul_infinity] at h
-    exact h
-  have h := psl2MulAutProjectiveLine_smul K hKcard phi
-    (psl2QuotientMap K (sl2UpperUnipotent a))
-    (psl2AffinePoint K 0)
-  rw [psl2UpperUnipotent_smul_affine, zero_add] at h
-  rw [psl2AffinePoint_zero, hZero,
-    fieldAut_upper] at h
-  rw [← psl2AffinePoint_zero,
-    psl2UpperUnipotent_smul_affine, zero_add] at h
-  exact h
-
-theorem fieldAut_projectiveLine_infinity
-    (K : Type u) [Field K] [Finite K]
-    {p f : ℕ} [Fact p.Prime]
-    (hKcard : Nat.card K = p ^ f)
-    (sigma : K ≃+* K) :
-    psl2MulAutProjectiveLine K hKcard (psl2FieldAut K sigma)
-        (psl2ProjectiveInfinity K) =
-      psl2ProjectiveInfinity K := by
-  let tau : Equiv.Perm (PSL2ProjectiveLine K) :=
-    psl2MulAutProjectiveLine K hKcard (psl2FieldAut K sigma)
-  by_contra hInfinity
-  obtain ⟨b, hb, _⟩ := existsUnique_psl2AffinePoint_eq
-    (tau (psl2ProjectiveInfinity K)) hInfinity
-  obtain ⟨a, rfl⟩ := sigma.surjective b
-  have hAffine := fieldAut_projectiveLine_affine
-    K hKcard sigma a
-  have hEq : tau (psl2AffinePoint K a) =
-      tau (psl2ProjectiveInfinity K) := hAffine.trans hb
-  exact psl2AffinePoint_ne_infinity a (tau.injective hEq)
-
 theorem normalizedAut_eq_fieldAut
     (K : Type u) [Field K] [Finite K]
     {p f : ℕ} [Fact p.Prime]
@@ -506,7 +356,7 @@ theorem normalizedAut_eq_fieldAut
   · subst z
     exact (normalizedAut_fixes_triple
       K hKcard alpha).1.trans
-        (fieldAut_projectiveLine_infinity K hKcard
+        (GorensteinWalter.psl2MulAutProjectiveLine_fieldAut_infinity K hKcard
           (normalizedAffineRingEquiv K hKcard alpha)).symm
   · obtain ⟨x, hx, _⟩ := existsUnique_psl2AffinePoint_eq z hz
     calc
@@ -523,7 +373,7 @@ theorem normalizedAut_eq_fieldAut
           (psl2FieldAut K
             (normalizedAffineRingEquiv K hKcard alpha)) z := by
         rw [← hx]
-        exact (fieldAut_projectiveLine_affine K hKcard
+        exact (GorensteinWalter.psl2MulAutProjectiveLine_fieldAut_affine K hKcard
           (normalizedAffineRingEquiv K hKcard alpha) x).symm
 
 

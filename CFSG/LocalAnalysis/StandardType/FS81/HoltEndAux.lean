@@ -5,16 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.Marking
 public import CFSG.RankThree.PartTwo.Census.Alternating
 public import CFSG.LargeExtraspecial.A2ModOrdCard
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionMaximalPrimeNormalizer
-public import Certificates.Certificate8064
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasFive
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasSix
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
@@ -25,21 +17,17 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
 
 public section
 
 namespace CFSG.StandardType.FrameRoute.FS81
 
 open CFSG.Open CFSG.Assembly CFSG.StandardType CFSG.Blueprint
-
-theorem fs81Hl_not_solvable_of_commutator_top {L : Type*} [Group L] [Nontrivial L]
-    (h : commutator L = ⊤) : ¬ Group.IsSolvable L := by
-  intro hsol
-  let : Group.IsPerfect L := Group.isPerfect_def.mpr h
-  exact Group.IsPerfect.not_isSolvable L hsol
 
 theorem fs81Hl_sylow2In_sylow {G : Type} [Group G] [Finite G] {Y S : Subgroup G} {t : G}
     (hSyl : IsSylow2In S Y) (htS : t ∈ S) (hconj : ∀ g : G, g * t * g⁻¹ ∈ Y → g ∈ Y) :

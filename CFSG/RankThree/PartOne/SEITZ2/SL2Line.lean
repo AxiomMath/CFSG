@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.CTP.SeitzMaxSL2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -77,10 +79,6 @@ theorem card_dvd_card_of_root_line {k : Subfield F} {M : Subgroup (SpecialLinear
   exact Subgroup.card_dvd_of_le hle
 
 end Roots
-
-theorem alternating_five_orders :
-    ∀ x : alternatingGroup (Fin 5), x ^ 2 = 1 ∨ x ^ 3 = 1 ∨ x ^ 5 = 1 := by
-  decide +kernel
 
 theorem mem_of_pow_four_eq_self {F : Type} [Field F] [Finite F] {k : Subfield F}
     (hk : Nat.card k = 4) {a : F} (ha : a ^ 4 = a) : a ∈ k := by
@@ -180,8 +178,8 @@ theorem sl2_eq_top_of_root_lines {F : Type} [Field F] [Finite F] [CharP F 2] {k 
     {M : Subgroup (SpecialLinearGroup (Fin 2) F)} (hu : ∀ c ∈ k, u2 c ∈ M)
     (hl : ∀ c ∈ k, l2 (c * a) ∈ M) : M = ⊤ := by
   classical
-  obtain ⟨f, hf1, hF⟩ := exists_card_eq_two_pow F
-  obtain ⟨m₀, hm₀1, hk⟩ := exists_card_eq_two_pow k
+  obtain ⟨f, hf1, hF⟩ := spHomTriv_card F
+  obtain ⟨m₀, hm₀1, hk⟩ := spHomTriv_card k
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hinj := mkPSL_injective (F := F)
   have ha0 : a ≠ 0 := fun h => ha (h ▸ k.zero_mem)
@@ -271,7 +269,7 @@ theorem sl2_eq_top_of_root_lines {F : Type} [Field F] [Finite F] [CharP F 2] {k 
         apply hinj
         have := congrArg Subtype.val hn
         simpa [gH, map_pow] using this
-      rcases alternating_five_orders (e gH) with h | h | h
+      rcases alt_five_orders (e gH) with h | h | h
       · exact Or.inl (hpow 2 (e.injective (by rw [map_pow, h, map_one])))
       · exact Or.inr (Or.inl (hpow 3 (e.injective (by rw [map_pow, h, map_one]))))
       · exact Or.inr (Or.inr (hpow 5 (e.injective (by rw [map_pow, h, map_one]))))

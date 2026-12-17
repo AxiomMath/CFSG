@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.SixNine
 public import CFSG.LocalAnalysis.WeakClosure81.NineDefs
 public import CFSG.LocalAnalysis.WeakClosure81.SevenOne
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -13,18 +14,6 @@ open CFSG.Quasithin CFSG.Open CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem six_nine_two_core_mem {M V H S A : Subgroup G}
-    (hV : IsElemAbelian 2 V)
-    (hM : M ≤ normalizer (V : Set G)) (hMnorm : normalizer (V : Set G) = M)
-    (hS : IsSylowIn 2 S H) {i k n : ℕ} (hn : n = k + i)
-    (hA : A ∈ E3.gammaSet V i S) (hAV : A ≤ V) (hAne : ¬ A ≤ pCoreOf 2 H)
-    (hK : E1.IsE k H S A H) (hkV : n < rk ↥V)
-    (hr : (n : ℕ∞) < E3.rParam V)
-    (hne : ⁅twoResidual H, E3.cClos V n S⁆ ≠ ⊥)
-    (hbeta : (n : ℕ∞) < betaN i M V) :
-    ∃ g ∈ H, InCalO2 n M ⊥ V g :=
-  six_nine_two_core hV hM hMnorm hS hn hA hAV hAne hK hkV hr hne hbeta
 
 theorem lt_rParam_of_isTI {V : Subgroup G} (hTI : IsTI V) {n : ℕ} (hn : n < rk ↥V) :
     (n : ℕ∞) < E3.rParam V := by
@@ -38,7 +27,7 @@ theorem lt_rParam_of_isTI {V : Subgroup G} (hTI : IsTI V) {n : ℕ} (hn : n < rk
       exact hcent (le_trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr huU))
         (centralizer_le_normalizer_of_isTI hTI (hUV huU)
           (by simpa [Subgroup.mem_bot] using hu1)))
-    rw [hUbot, mQuot_bot]
+    rw [hUbot, nineStep6b_mQuot_bot]
     exact ENat.natCast_le_natCast.mpr (Nat.succ_le_of_lt hn)
   exact lt_of_lt_of_le (ENat.natCast_lt_natCast.mpr (Nat.lt_succ_self n)) hle
 
@@ -50,7 +39,7 @@ theorem betaN_eq_top_of_isTI {V : Subgroup G} (hTI : IsTI V) (n : ℕ) :
     intro hU
     simp only [calBn, propN, Set.mem_ofPred_eq] at hU
     obtain ⟨-, t, ht, -, W, hWV, -, -, hWt, hPropB⟩ := hU
-    rw [_root_.IsConcreteLE.le_iff] at hWt
+    rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hWt
     push Not at hWt
     obtain ⟨w, hwW, hwC⟩ := hWt
     have htw : ¬ t * w = w * t := by
@@ -91,7 +80,7 @@ theorem exists_mem_conj_of_isE {V A H S : Subgroup G} (hV : Hyp7 V) (hm : 2 < rk
     ∃ y ∈ H,
       InCalO 1 (normalizer (A : Set G)) ⊥ A y ∧ ¬ IsPGroup 2 ↥(A ⊔ conjSubgroup A y) := by
   obtain ⟨g, rfl⟩ := hA
-  have hAb : IsElemAbelian 2 (conjSubgroup V g) := isElemAbelian_conjSubgroup' hV.1 g
+  have hAb : IsElemAbelian 2 (conjSubgroup V g) := Quasithin.conjSubgroup_isElemAbelian hV.1 g
   have hTI : IsTI (conjSubgroup V g) := isTI_conj hV.2.2 g
   have hkV : 1 < rk ↥(conjSubgroup V g) := by
     rw [E3.rk_conjSubgroup]
@@ -109,7 +98,7 @@ theorem exists_mem_conj_of_isE {V A H S : Subgroup G} (hV : Hyp7 V) (hm : 2 < rk
     · rw [CFSG.Quasithin.conjSubgroup_one]
       exact E3.mQuot_self (conjSubgroup V g)
   obtain ⟨y, hyH, hInCalO, -, -, hnon2⟩ :=
-    six_nine_two_core_mem (M := normalizer (conjSubgroup V g : Set G)) hAb le_rfl rfl hS
+    six_nine_two_core (M := normalizer (conjSubgroup V g : Set G)) hAb le_rfl rfl hS
       (by norm_num) hA0 le_rfl hAH hK hkV hr hne' hbeta
   exact ⟨y, hyH, hInCalO, hnon2⟩
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S1469Three
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,7 +22,7 @@ theorem Setting146.exists_pow_mul_mem_pCoreOf (S : Setting146 G T M) {x y : G}
   have hy_LT : y ∈ L ⊔ T := hLT y hyL
   have hx_LT : x ∈ L ⊔ T := hLT x hxL
   have hyO : y ∉ pCoreOf 2 (L ⊔ T) := fun h =>
-    hy1 (eq_one_of_mem_isPGroup_of_odd_orderOf (pCoreOf_isPGroup 2 (L ⊔ T)) h hyodd)
+    hy1 (F53Push.eq_one_of_odd_of_mem (pCoreOf_isPGroup 2 (L ⊔ T)) h hyodd)
   have hc1 : Der6A.piS3 φ ⟨y, hy_LT⟩ ≠ 1 := fun h => hyO ((Der6A.piS3_eq_one_iff φ hy_LT).mp h)
   have hcube : ∀ (g : G) (hg : g ∈ L ⊔ T), Odd (orderOf g) →
       (Der6A.piS3 φ ⟨g, hg⟩) ^ 3 = 1 := by
@@ -49,7 +51,7 @@ theorem Setting146.exists_pow_mul_mem_pCoreOf (S : Setting146 G T M) {x y : G}
       have e : (⟨(y ^ k)⁻¹ * x, hykLT⟩ : ↥(L ⊔ T)) =
           (⟨y, hy_LT⟩ ^ k)⁻¹ * ⟨x, hx_LT⟩ := Subtype.ext (by simp)
       rw [e, map_mul, map_inv, map_pow, ← hk, inv_mul_cancel]
-    exact inf_pCoreOf_sup_le L T ⟨L.mul_mem (L.inv_mem hyk) hxL,
+    exact SBc17.inf_pCoreOf_sup_le L T ⟨L.mul_mem (L.inv_mem hyk) hxL,
       (Der6A.piS3_eq_one_iff φ hykLT).mp h1⟩
   rcases perm3_odd_order_fact _ _ (hcube x hx_LT hxodd) (hcube y hy_LT hyodd) hc1 with h | h | h
   · exact hmain 0 (by rw [h, pow_zero])
@@ -90,7 +92,7 @@ theorem Setting146.lI_le_of_odd_mem (S : Setting146 G T M) {I P : Subgroup G} (h
     have e : x = y ^ k * ((y ^ k)⁻¹ * x) := by group
     rw [e]
     exact Subgroup.mul_mem_sup hyk hq
-  exact mem_of_odd_orderOf_of_sup_pGroup hQ2 hQN hxNQ hxodd
+  exact odd_mem_of_sup hQ2 hQN hxNQ hxodd
 
 theorem Setting146.no_odd_of_not_lI_le (S : Setting146 G T M) {I P : Subgroup G} (hPI : P ≤ I)
     (hPinv : lI T M I ≤ Subgroup.normalizer (P : Set G)) (hnot : ¬ lI T M I ≤ P) {y : G}

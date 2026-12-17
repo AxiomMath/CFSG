@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.CaseTwoSetup
 import CFSG.LocalAnalysis.AGLEmbeddingD2.AltCentralExtOne
 import CFSG.RankThree.GroupTheory.SteinbergCEAlternatingPlaneCore
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -31,13 +32,13 @@ private lemma tc_apply_of_ne {a b c x : α} (hxa : x ≠ a) (hxb : x ≠ b) (hxc
     swap_apply_of_ne_of_ne hxa hxb]
 
 private lemma tc_support {a b c : α} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    (tc a b c).support = {a, b, c} := by
-  rw [tc, Equiv.Perm.support_swap_mul_swap]
+    (tc a b c).supportFinset = {a, b, c} := by
+  rw [tc, Equiv.Perm.supportFinset_swap_mul_swap]
   simp [hab, hac, hbc]
 
 private lemma tc_isThreeCycle {a b c : α} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
     (tc a b c).IsThreeCycle := by
-  rw [← card_support_eq_three_iff, tc_support hab hac hbc]
+  rw [← card_supportFinset_eq_three_iff, tc_support hab hac hbc]
   simp [hab, hac, hbc]
 
 omit [Fintype α] in
@@ -46,76 +47,8 @@ private lemma tc_conj (σ : Perm α) (a b c : α) :
   simp only [tc, Equiv.swap_apply_apply]
   group
 
-private lemma threeCycle_inv_eq_sq {g : Perm α} (hg : g.IsThreeCycle) : g⁻¹ = g * g := by
-  apply inv_eq_of_mul_eq_one_left (a := g * g) (b := g)
-  have h3 : g ^ 3 = 1 := by simpa [hg.orderOf] using pow_orderOf_eq_one g
-  simpa [pow_succ, pow_two] using h3
-
-private lemma threeCycle_eq_of_agree {g g' : Perm α} (hg : g.IsThreeCycle)
-    (hg' : g'.IsThreeCycle) (hss : g.support = g'.support) {a : α}
-    (ha : a ∈ g.support) (hga : g' a = g a) : g = g' := by
-  have ha' : a ∈ g'.support := by rwa [← hss]
-  have hsupp := hg.support_eq_iff_mem_support.mpr ha
-  have hnd' := hg'.nodup_iff_mem_support.mpr ha'
-  have hg'ga : g' (g a) = g (g a) := by
-    have h1 : g' (g a) ∈ g'.support := (Equiv.Perm.apply_mem_support).2
-      (by simpa [hga] using (Equiv.Perm.apply_mem_support).2 ha')
-    have h2 : g' (g a) ∉ ({a, g a} : Finset α) := by
-      rw [hga] at hnd'
-      simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      have hnd'' : (¬a = g a ∧ ¬a = g' (g a)) ∧ ¬g a = g' (g a) := by simpa using hnd'
-      exact ⟨fun h => hnd''.1.2 h.symm, fun h => hnd''.2 h.symm⟩
-    rw [← hss] at h1
-    rw [hsupp] at h1
-    simp only [Finset.mem_insert, Finset.mem_singleton] at h1
-    rcases h1 with h1a | h1b | h1c
-    · exact (h2 (by simp [h1a])).elim
-    · exact (h2 (by simp [h1b])).elim
-    · exact h1c
-  have hg'form : g' = swap a (g a) * swap (g a) (g (g a)) := by
-    calc
-      g' = swap a (g' a) * swap (g' a) (g' (g' a)) :=
-        hg'.eq_swap_mul_swap_iff_mem_support.mpr ha'
-      _ = swap a (g a) * swap (g a) (g (g a)) := by rw [hga, hg'ga]
-  have hgform : g = swap a (g a) * swap (g a) (g (g a)) :=
-    hg.eq_swap_mul_swap_iff_mem_support.mpr ha
-  exact hgform.trans hg'form.symm
-
-private lemma threeCycle_eq_or_eq_inv_of_support_eq {g g' : Perm α}
-    (hg : g.IsThreeCycle) (hg' : g'.IsThreeCycle) (hss : g.support = g'.support) :
-    g = g' ∨ g = g'⁻¹ := by
-  have hne : (g.support : Finset α).Nonempty := by
-    rw [← Finset.card_pos, hg.card_support]
-    norm_num
-  obtain ⟨a, ha⟩ := hne
-  have ha' : a ∈ g'.support := by rwa [← hss]
-  by_cases h : g' a = g a
-  · left
-    exact threeCycle_eq_of_agree hg hg' hss ha h
-  · right
-    have hg'a : g' a = g (g a) := by
-      have h1 : g' a ∈ g'.support := (Equiv.Perm.apply_mem_support).2 ha'
-      have h2 : g' a ≠ a := by simpa [Equiv.Perm.mem_support] using ha'
-      rw [← hss] at h1
-      have hsupp := hg.support_eq_iff_mem_support.mpr ha
-      rw [hsupp] at h1
-      simp only [Finset.mem_insert, Finset.mem_singleton] at h1
-      rcases h1 with h1a | h1b | h1c
-      · exact (h2 h1a).elim
-      · exact (h h1b).elim
-      · exact h1c
-    have hg'a2 : g⁻¹ a = g (g a) := by
-      rw [threeCycle_inv_eq_sq hg]
-      rfl
-    have hg' : g' = g⁻¹ := by
-      exact threeCycle_eq_of_agree hg' hg.inv
-        (by rw [Equiv.Perm.support_inv, hss])
-        (by simpa [Equiv.Perm.support_inv, hss] using ha') (hg'a2.trans hg'a.symm)
-    rw [hg']
-    simp
-
 private def pairThreeCycles (u v : α) : Set (Perm α) :=
-  {g | g.IsThreeCycle ∧ u ∈ g.support ∧ v ∈ g.support}
+  {g | g.IsThreeCycle ∧ u ∈ g.supportFinset ∧ v ∈ g.supportFinset}
 
 private lemma conj_mem_pairClosure {u v : α} {σ τ : Perm α}
     (hσ : σ ∈ Subgroup.closure (pairThreeCycles u v))
@@ -180,57 +113,57 @@ private lemma tc_general_mem_pairClosure {u v a b c d : α} (huv : u ≠ v)
   exact conj_mem_pairClosure hσ hτ
 
 private lemma tc_mem_of_both {u v k : α} (huv : u ≠ v) (huk : u ≠ k) (hvk : v ≠ k)
-    {g : Perm α} (hg : g.IsThreeCycle) (hgs : g.support = {u, v, k}) :
+    {g : Perm α} (hg : g.IsThreeCycle) (hgs : g.supportFinset = {u, v, k}) :
     g ∈ Subgroup.closure (pairThreeCycles u v) := by
   have hgen : tc u v k ∈ Subgroup.closure (pairThreeCycles u v) :=
     tc_mem_pairClosure huv huk hvk
   have htc3 : (tc u v k).IsThreeCycle := tc_isThreeCycle huv huk hvk
-  have hss : g.support = (tc u v k).support := by
+  have hss : g.supportFinset = (tc u v k).supportFinset := by
     rw [hgs, tc_support huv huk hvk]
-  rcases threeCycle_eq_or_eq_inv_of_support_eq hg htc3 hss with h | h
+  rcases GroupTheory.AutAlternating.threeCycle_eq_or_inv_of_support_eq hg htc3 hss with h | h
   · rw [h]; exact hgen
   · rw [h]; exact Subgroup.inv_mem _ hgen
 
 private lemma isThreeCycle_mem_pairClosure_of_mem_mem {u v : α} (huv : u ≠ v)
-    {g : Perm α} (hg : g.IsThreeCycle) (hu : u ∈ g.support) (hv : v ∈ g.support) :
+    {g : Perm α} (hg : g.IsThreeCycle) (hu : u ∈ g.supportFinset) (hv : v ∈ g.supportFinset) :
     g ∈ Subgroup.closure (pairThreeCycles u v) := by
   classical
-  let T := (g.support.erase u).erase v
-  have hT2 : (g.support.erase u).card = 2 := by
-    rw [Finset.card_erase_of_mem hu, hg.card_support]
+  let T := (g.supportFinset.erase u).erase v
+  have hT2 : (g.supportFinset.erase u).card = 2 := by
+    rw [Finset.card_erase_of_mem hu, hg.card_supportFinset]
   have hT : T.card = 1 := by
-    change ((g.support.erase u).erase v).card = 1
+    change ((g.supportFinset.erase u).erase v).card = 1
     rw [Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨huv.symm, hv⟩), hT2]
   obtain ⟨k, hk⟩ := Finset.card_eq_one.mp hT
   have hkT : k ∈ T := by rw [hk]; simp
   have hku : k ≠ u := (Finset.mem_erase.mp (Finset.mem_erase.mp hkT).2).1
   have hkv : k ≠ v := (Finset.mem_erase.mp hkT).1
-  have hsup : g.support = {u, v, k} := by
-    have h1 : insert v T = g.support.erase u := by
-      change insert v ((g.support.erase u).erase v) = g.support.erase u
+  have hsup : g.supportFinset = {u, v, k} := by
+    have h1 : insert v T = g.supportFinset.erase u := by
+      change insert v ((g.supportFinset.erase u).erase v) = g.supportFinset.erase u
       exact Finset.insert_erase (Finset.mem_erase.mpr ⟨huv.symm, hv⟩)
-    have h2 : insert u (g.support.erase u) = g.support := Finset.insert_erase hu
+    have h2 : insert u (g.supportFinset.erase u) = g.supportFinset := Finset.insert_erase hu
     calc
-      g.support = insert u (g.support.erase u) := h2.symm
+      g.supportFinset = insert u (g.supportFinset.erase u) := h2.symm
       _ = insert u (insert v T) := by rw [h1]
       _ = {u, v, k} := by rw [hk]
   exact tc_mem_of_both huv (Ne.symm hku) (Ne.symm hkv) hg hsup
 
 private lemma isThreeCycle_mem_pairClosure_of_mem_notMem {u v : α} (huv : u ≠ v)
     (hcard : 6 ≤ Fintype.card α) {g : Perm α} (hg : g.IsThreeCycle)
-    (hu : u ∈ g.support) (hv : v ∉ g.support) :
+    (hu : u ∈ g.supportFinset) (hv : v ∉ g.supportFinset) :
     g ∈ Subgroup.closure (pairThreeCycles u v) := by
   classical
   let p := g u
   let q := g (g u)
   have hpu : p ≠ u := by
     intro h
-    exact (Equiv.Perm.mem_support.mp hu) h
+    exact (Equiv.Perm.mem_supportFinset_iff.mp hu) h
   have hpv : p ≠ v := by
     intro h
-    exact hv (h ▸ (Equiv.Perm.apply_mem_support).2 hu)
-  have hq_supp : q ∈ g.support := (Equiv.Perm.apply_mem_support).2
-    ((Equiv.Perm.apply_mem_support).2 hu)
+    exact hv (h ▸ (Equiv.Perm.apply_mem_supportFinset).2 hu)
+  have hq_supp : q ∈ g.supportFinset := (Equiv.Perm.apply_mem_supportFinset).2
+    ((Equiv.Perm.apply_mem_supportFinset).2 hu)
   have hg3 : g ^ 3 = 1 := by simpa [hg.orderOf] using pow_orderOf_eq_one g
   have hgq : g q = u := by
     have := congrArg (fun t : Perm α => t u) hg3
@@ -260,25 +193,25 @@ private lemma isThreeCycle_mem_pairClosure_of_mem_notMem {u v : α} (huv : u ≠
   have hcp : c0 ≠ p := by intro h; exact hc0 (by simp [h])
   have hcq : c0 ≠ q := by intro h; exact hc0 (by simp [h])
   have hformu : g = tc u p q := by
-    simpa [tc, p, q] using hg.eq_swap_mul_swap_iff_mem_support.mpr hu
+    simpa [tc, p, q] using hg.eq_swap_mul_swap_iff_mem_supportFinset.mpr hu
   rw [hformu]
   exact tc_u_mem_pairClosure huv hpu hpv hqu hqv hpq hcu hcv hcp hcq
 
 private lemma isThreeCycle_mem_pairClosure_of_notMem_mem {u v : α} (huv : u ≠ v)
     (_hcard : 6 ≤ Fintype.card α) {g : Perm α} (hg : g.IsThreeCycle)
-    (hu : u ∉ g.support) (hv : v ∈ g.support) :
+    (hu : u ∉ g.supportFinset) (hv : v ∈ g.supportFinset) :
     g ∈ Subgroup.closure (pairThreeCycles u v) := by
   classical
   let p := g v
   let q := g (g v)
   have hpv : p ≠ v := by
     intro h
-    exact (Equiv.Perm.mem_support.mp hv) h
+    exact (Equiv.Perm.mem_supportFinset_iff.mp hv) h
   have hpu : p ≠ u := by
     intro h
-    exact hu (h ▸ (Equiv.Perm.apply_mem_support).2 hv)
-  have hq_supp : q ∈ g.support := (Equiv.Perm.apply_mem_support).2
-    ((Equiv.Perm.apply_mem_support).2 hv)
+    exact hu (h ▸ (Equiv.Perm.apply_mem_supportFinset).2 hv)
+  have hq_supp : q ∈ g.supportFinset := (Equiv.Perm.apply_mem_supportFinset).2
+    ((Equiv.Perm.apply_mem_supportFinset).2 hv)
   have hg3 : g ^ 3 = 1 := by simpa [hg.orderOf] using pow_orderOf_eq_one g
   have hgq : g q = v := by
     have := congrArg (fun t : Perm α => t v) hg3
@@ -297,19 +230,19 @@ private lemma isThreeCycle_mem_pairClosure_of_notMem_mem {u v : α} (huv : u ≠
     intro h
     exact hpv (g.injective (by simpa [p, q] using h)).symm
   have hformv : g = tc v p q := by
-    simpa [tc, p, q] using hg.eq_swap_mul_swap_iff_mem_support.mpr hv
+    simpa [tc, p, q] using hg.eq_swap_mul_swap_iff_mem_supportFinset.mpr hv
   rw [hformv]
   exact tc_v_mem_pairClosure huv hpu hpv hqu hqv hpq
 
 private lemma isThreeCycle_mem_pairClosure_of_notMem_notMem {u v : α} (huv : u ≠ v)
     (hcard : 6 ≤ Fintype.card α) {g : Perm α} (hg : g.IsThreeCycle)
-    (hu : u ∉ g.support) (hv : v ∉ g.support) :
+    (hu : u ∉ g.supportFinset) (hv : v ∉ g.supportFinset) :
     g ∈ Subgroup.closure (pairThreeCycles u v) := by
   classical
-  obtain ⟨a, ha⟩ : g.support.Nonempty := hg.isCycle.nonempty_support
+  obtain ⟨a, ha⟩ : g.supportFinset.Nonempty := hg.isCycle.nonempty_supportFinset
   let b := g a
   let c := g (g a)
-  have hnd : [a, g a, g (g a)].Nodup := hg.nodup_iff_mem_support.mpr ha
+  have hnd : [a, g a, g (g a)].Nodup := hg.nodup_iff_mem_supportFinset.mpr ha
   have hnd' : (a ≠ g a ∧ a ≠ g (g a)) ∧ a ≠ g a := by
     simpa using hnd
   have hab : a ≠ b := by simpa [b] using hnd'.1.1
@@ -318,9 +251,9 @@ private lemma isThreeCycle_mem_pairClosure_of_notMem_notMem {u v : α} (huv : u 
     intro h
     exact hnd'.2 (g.injective (by simpa [b, c] using h))
   have hform : g = tc a b c := by
-    simpa [tc, b, c] using hg.eq_swap_mul_swap_iff_mem_support.mpr ha
-  have hsupp : g.support = {a, b, c} := by
-    simpa [b, c] using hg.support_eq_iff_mem_support.mpr ha
+    simpa [tc, b, c] using hg.eq_swap_mul_swap_iff_mem_supportFinset.mpr ha
+  have hsupp : g.supportFinset = {a, b, c} := by
+    simpa [b, c] using hg.supportFinset_eq_iff_mem_supportFinset.mpr ha
   obtain ⟨d, hd⟩ : ∃ d, d ∉ ({u, v, a, b, c} : Finset α) := by
     have hlt : ({u, v, a, b, c} : Finset α).card < Fintype.card α := by
       have := Finset.card_le_five (a := u) (b := v) (c := a) (d := b) (e := c)
@@ -334,17 +267,17 @@ private lemma isThreeCycle_mem_pairClosure_of_notMem_notMem {u v : α} (huv : u 
   have hdb : d ≠ b := by intro h; exact hd (by simp [h])
   have hdc : d ≠ c := by intro h; exact hd (by simp [h])
   have hau : a ≠ u := by
-    intro h; exact hu (h ▸ (show a ∈ g.support from by rw [hsupp]; simp))
+    intro h; exact hu (h ▸ (show a ∈ g.supportFinset from by rw [hsupp]; simp))
   have hav : a ≠ v := by
-    intro h; exact hv (h ▸ (show a ∈ g.support from by rw [hsupp]; simp))
+    intro h; exact hv (h ▸ (show a ∈ g.supportFinset from by rw [hsupp]; simp))
   have hbu : b ≠ u := by
-    intro h; exact hu (h ▸ (show b ∈ g.support from by rw [hsupp]; simp))
+    intro h; exact hu (h ▸ (show b ∈ g.supportFinset from by rw [hsupp]; simp))
   have hbv : b ≠ v := by
-    intro h; exact hv (h ▸ (show b ∈ g.support from by rw [hsupp]; simp))
+    intro h; exact hv (h ▸ (show b ∈ g.supportFinset from by rw [hsupp]; simp))
   have hcu : c ≠ u := by
-    intro h; exact hu (h ▸ (show c ∈ g.support from by rw [hsupp]; simp))
+    intro h; exact hu (h ▸ (show c ∈ g.supportFinset from by rw [hsupp]; simp))
   have hcv : c ≠ v := by
-    intro h; exact hv (h ▸ (show c ∈ g.support from by rw [hsupp]; simp))
+    intro h; exact hv (h ▸ (show c ∈ g.supportFinset from by rw [hsupp]; simp))
   rw [hform]
   exact tc_general_mem_pairClosure huv hau hav hbu hbv hcu hcv hab hac hbc
     hdu hdv hda hdb hdc
@@ -352,11 +285,11 @@ private lemma isThreeCycle_mem_pairClosure_of_notMem_notMem {u v : α} (huv : u 
 private lemma isThreeCycle_mem_pairClosure {u v : α} (huv : u ≠ v)
     (hcard : 6 ≤ Fintype.card α) {g : Perm α} (hg : g.IsThreeCycle) :
     g ∈ Subgroup.closure (pairThreeCycles u v) := by
-  by_cases hu : u ∈ g.support
-  · by_cases hv : v ∈ g.support
+  by_cases hu : u ∈ g.supportFinset
+  · by_cases hv : v ∈ g.supportFinset
     · exact isThreeCycle_mem_pairClosure_of_mem_mem huv hg hu hv
     · exact isThreeCycle_mem_pairClosure_of_mem_notMem huv hcard hg hu hv
-  · by_cases hv : v ∈ g.support
+  · by_cases hv : v ∈ g.supportFinset
     · exact isThreeCycle_mem_pairClosure_of_notMem_mem huv hcard hg hu hv
     · exact isThreeCycle_mem_pairClosure_of_notMem_notMem huv hcard hg hu hv
 
@@ -549,14 +482,14 @@ private lemma cycleOf_mem_Y {F Y : Subgroup (alternatingGroup (Fin 11))}
   set γ : Perm (Fin 11) := xP.cycleOf p with hγ
   have hγmem : γ ∈ xP.cycleFactorsFinset := by
     rw [Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff]
-    exact Equiv.Perm.mem_support.mpr hxp
+    exact Equiv.Perm.mem_supportFinset_iff.mpr hxp
   have hγcycle : γ.IsCycle := (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hγmem).1
   have hγorder : orderOf γ = 3 :=
     CFSG.RankThree.GroupTheory.orderOf_eq_of_mem_cycleFactorsFinset
       Nat.prime_three hxorder hγmem
-  have hγcard : γ.support.card = 3 := by
+  have hγcard : γ.supportFinset.card = 3 := by
     rw [← hγcycle.orderOf, hγorder]
-  have hγ3 : γ.IsThreeCycle := card_support_eq_three_iff.mp hγcard
+  have hγ3 : γ.IsThreeCycle := card_supportFinset_eq_three_iff.mp hγcard
   let γA : alternatingGroup (Fin 11) := ⟨γ, hγ3.mem_alternatingGroup⟩
   have hcommP : Commute γ xP := Equiv.Perm.self_mem_cycle_factors_commute hγmem
   have hcommA : Commute γA xA := by
@@ -637,15 +570,15 @@ private lemma support_subset_orbitFinset {F : Subgroup (alternatingGroup (Fin 11
     (hfixu : ∀ x : F, (((x : alternatingGroup (Fin 11)) : Perm (Fin 11))) u = u)
     (hfixv : ∀ x : F, (((x : alternatingGroup (Fin 11)) : Perm (Fin 11))) v = v)
     (x : F) :
-    (((x : alternatingGroup (Fin 11)) : Perm (Fin 11))).support ⊆ orbitFinset F w := by
+    (((x : alternatingGroup (Fin 11)) : Perm (Fin 11))).supportFinset ⊆ orbitFinset F w := by
   intro z hz
   rw [mem_orbitFinset]
   by_contra hzO
   have hzcompl : z ∈ ({u, v} : Set (Fin 11)) := by rwa [← hcompl]
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hzcompl
   rcases hzcompl with rfl | rfl
-  · exact (Equiv.Perm.mem_support.mp hz) (hfixu x)
-  · exact (Equiv.Perm.mem_support.mp hz) (hfixv x)
+  · exact (Equiv.Perm.mem_supportFinset_iff.mp hz) (hfixu x)
+  · exact (Equiv.Perm.mem_supportFinset_iff.mp hz) (hfixv x)
 
 private def orbitCycles (F : Subgroup (alternatingGroup (Fin 11))) (w : Fin 11) :
     Set (alternatingGroup (Fin 11)) :=
@@ -668,10 +601,10 @@ private lemma orbitCycles_support_subset {F : Subgroup (alternatingGroup (Fin 11
     (hfixu : ∀ x : F, (((x : alternatingGroup (Fin 11)) : Perm (Fin 11))) u = u)
     (hfixv : ∀ x : F, (((x : alternatingGroup (Fin 11)) : Perm (Fin 11))) v = v)
     {g : alternatingGroup (Fin 11)} (hg : g ∈ orbitCycles F w) :
-    (g : Perm (Fin 11)).support ⊆ orbitFinset F w := by
+    (g : Perm (Fin 11)).supportFinset ⊆ orbitFinset F w := by
   obtain ⟨x, p, hx, hp, hgperm⟩ := hg
   rw [hgperm]
-  exact (Equiv.Perm.support_cycleOf_le
+  exact (Equiv.Perm.supportFinset_cycleOf_le
     (((x : alternatingGroup (Fin 11)) : Perm (Fin 11))) p).trans
     (support_subset_orbitFinset hcompl hfixu hfixv x)
 
@@ -681,21 +614,21 @@ private lemma orbitH_support_subset {F : Subgroup (alternatingGroup (Fin 11))}
     (hfixu : ∀ x : F, (((x : alternatingGroup (Fin 11)) : Perm (Fin 11))) u = u)
     (hfixv : ∀ x : F, (((x : alternatingGroup (Fin 11)) : Perm (Fin 11))) v = v)
     {h : alternatingGroup (Fin 11)} (hh : h ∈ orbitH F w) :
-    (h : Perm (Fin 11)).support ⊆ orbitFinset F w := by
+    (h : Perm (Fin 11)).supportFinset ⊆ orbitFinset F w := by
   change h ∈ Subgroup.closure (orbitCycles F w) at hh
   refine Subgroup.closure_induction (G := alternatingGroup (Fin 11))
     (k := orbitCycles F w)
-    (p := fun g _ => (g : Perm (Fin 11)).support ⊆ orbitFinset F w)
+    (p := fun g _ => (g : Perm (Fin 11)).supportFinset ⊆ orbitFinset F w)
     (mem := ?_) (one := ?_) (mul := ?_) (inv := ?_) hh
   · intro g hg
     exact orbitCycles_support_subset hcompl hfixu hfixv hg
   · rw [Subgroup.coe_one]
     simp
   · intro a b ha hb hsa hsb
-    refine (Equiv.Perm.support_mul_le (a : Perm (Fin 11)) (b : Perm (Fin 11))).trans ?_
+    refine (Equiv.Perm.supportFinset_mul_subset (a : Perm (Fin 11)) (b : Perm (Fin 11))).trans ?_
     exact Finset.union_subset hsa hsb
   · intro a ha hsa
-    rw [Subgroup.coe_inv, Equiv.Perm.support_inv]
+    rw [Subgroup.coe_inv, Equiv.Perm.supportFinset_inv]
     exact hsa
 
 end CFSG.LocalAnalysis.AGL81TheoremCD.Section14
@@ -779,10 +712,10 @@ private noncomputable def orbitG (F : Subgroup (alternatingGroup (Fin 11))) (w :
     (Equiv.Perm.ofSubtype (p := fun x : Fin 11 => x ∈ orbitFinset F w))
 
 private lemma subtypePerm_of_support_subset {f : Perm (Fin 11)} {s : Finset (Fin 11)}
-    (hs : f.support ⊆ s) :
-    Equiv.Perm.ofSubtype (f.subtypePerm (Equiv.Perm.isInvariant_of_support_le hs)) = f :=
-  Equiv.Perm.ofSubtype_subtypePerm (Equiv.Perm.isInvariant_of_support_le hs)
-    (fun _x hx => hs (Equiv.Perm.mem_support.mpr hx))
+    (hs : f.supportFinset ⊆ s) :
+    Equiv.Perm.ofSubtype (f.subtypePerm (Equiv.Perm.isInvariant_of_supportFinset_subset hs)) = f :=
+  Equiv.Perm.ofSubtype_subtypePerm (Equiv.Perm.isInvariant_of_supportFinset_subset hs)
+    (fun _x hx => hs (Equiv.Perm.mem_supportFinset_iff.mpr hx))
 
 private lemma subtypePerm_apply_val {F : Subgroup (alternatingGroup (Fin 11))}
     {w u v : Fin 11}
@@ -792,7 +725,7 @@ private lemma subtypePerm_apply_val {F : Subgroup (alternatingGroup (Fin 11))}
     {h : alternatingGroup (Fin 11)} (hh : h ∈ orbitH F w) {x : Fin 11}
     (hx : x ∈ orbitFinset F w) :
     ((((h : Perm (Fin 11)).subtypePerm
-      (Equiv.Perm.isInvariant_of_support_le
+      (Equiv.Perm.isInvariant_of_supportFinset_subset
         (orbitH_support_subset hcompl hfixu hfixv hh))) ⟨x, hx⟩ : ↥(orbitFinset F w)) : Fin 11) =
       (h : Perm (Fin 11)) x :=
   rfl
@@ -842,16 +775,16 @@ private lemma orbitG_exists_smul_eq {F Y : Subgroup (alternatingGroup (Fin 11))}
     have hγH' : γA ∈ Subgroup.closure (orbitCycles F w) :=
       Subgroup.subset_closure ⟨f, (x : Fin 11), hf1, hxO, rfl⟩
     have hγH : γA ∈ orbitH F w := hγH' 
-    have hγsupp : (γA : Perm (Fin 11)).support ⊆ orbitFinset F w :=
+    have hγsupp : (γA : Perm (Fin 11)).supportFinset ⊆ orbitFinset F w :=
       orbitH_support_subset (h := γA) hcompl hfixu hfixv (hh := hγH)
     have hσmem : (((γA : Perm (Fin 11)).subtypePerm
-        (Equiv.Perm.isInvariant_of_support_le hγsupp))) ∈ orbitG F w := by
+        (Equiv.Perm.isInvariant_of_supportFinset_subset hγsupp))) ∈ orbitG F w := by
       rw [orbitG, Subgroup.mem_comap]
       refine Subgroup.mem_map.mpr ⟨γA, hγH, ?_⟩
       exact (subtypePerm_of_support_subset hγsupp).symm
     let σ : ↥(orbitG F w) :=
       Subtype.mk (((γA : Perm (Fin 11)).subtypePerm
-        (Equiv.Perm.isInvariant_of_support_le hγsupp))) hσmem
+        (Equiv.Perm.isInvariant_of_supportFinset_subset hγsupp))) hσmem
     exact ⟨σ, by
       apply Subtype.ext
       show (((σ : Perm ↥(orbitFinset F w)) ⟨(x : Fin 11), x.2⟩ : ↥(orbitFinset F w)) : Fin 11) =
@@ -885,23 +818,23 @@ namespace CFSG.LocalAnalysis.AGL81TheoremCD.Section14
 open Equiv Equiv.Perm Subgroup
 
 private lemma subtypePerm_isThreeCycle {f : Perm (Fin 11)} {s : Finset (Fin 11)}
-    (hs : f.support ⊆ s) (hf : f.IsThreeCycle) :
-    (f.subtypePerm (Equiv.Perm.isInvariant_of_support_le hs)).IsThreeCycle := by
+    (hs : f.supportFinset ⊆ s) (hf : f.IsThreeCycle) :
+    (f.subtypePerm (Equiv.Perm.isInvariant_of_supportFinset_subset hs)).IsThreeCycle := by
   classical
-  rw [← card_support_eq_three_iff, Equiv.Perm.support_subtypePerm]
-  have hbij : ({x : ↥s | f ↑x ≠ ↑x} : Finset ↥s).card = f.support.card := by
+  rw [← card_supportFinset_eq_three_iff, Equiv.Perm.supportFinset_subtypePerm]
+  have hbij : ({x : ↥s | f ↑x ≠ ↑x} : Finset ↥s).card = f.supportFinset.card := by
     refine Finset.card_bij (fun a _ => (a : Fin 11)) ?_ ?_ ?_
     · intro a ha
       rw [Finset.mem_filter] at ha
-      exact Equiv.Perm.mem_support.mpr ha.2
+      exact Equiv.Perm.mem_supportFinset_iff.mpr ha.2
     · intro a _ b _ h
       exact Subtype.ext h
     · intro b hb
-      refine ⟨⟨b, hs (Equiv.Perm.mem_support.mpr ?_)⟩, ?_, rfl⟩
-      · exact (Equiv.Perm.mem_support.mp hb)
+      refine ⟨⟨b, hs (Equiv.Perm.mem_supportFinset_iff.mpr ?_)⟩, ?_, rfl⟩
+      · exact (Equiv.Perm.mem_supportFinset_iff.mp hb)
       · rw [Finset.mem_filter]
-        exact ⟨Finset.mem_univ _, Equiv.Perm.mem_support.mp hb⟩
-  rw [hbij, hf.card_support]
+        exact ⟨Finset.mem_univ _, Equiv.Perm.mem_supportFinset_iff.mp hb⟩
+  rw [hbij, hf.card_supportFinset]
 
 private lemma orbitG_has_threeCycle {F Y : Subgroup (alternatingGroup (Fin 11))}
     {w u v : Fin 11}
@@ -932,10 +865,10 @@ private lemma orbitG_has_threeCycle {F Y : Subgroup (alternatingGroup (Fin 11))}
   have hγH : γA ∈ orbitH F w := by
     change γA ∈ Subgroup.closure (orbitCycles F w)
     exact Subgroup.subset_closure ⟨x, p, hxne, hpO, rfl⟩
-  have hγsupp : (γA : Perm (Fin 11)).support ⊆ orbitFinset F w :=
+  have hγsupp : (γA : Perm (Fin 11)).supportFinset ⊆ orbitFinset F w :=
     orbitH_support_subset hcompl hfixu hfixv hγH
   have hσmem : (((γA : Perm (Fin 11)).subtypePerm
-      (Equiv.Perm.isInvariant_of_support_le hγsupp))) ∈ orbitG F w := by
+      (Equiv.Perm.isInvariant_of_supportFinset_subset hγsupp))) ∈ orbitG F w := by
     rw [orbitG, Subgroup.mem_comap]
     refine Subgroup.mem_map.mpr ⟨γA, hγH, ?_⟩
     exact (subtypePerm_of_support_subset hγsupp).symm
@@ -1146,7 +1079,7 @@ private lemma exists_block_setup {F : Subgroup (alternatingGroup (Fin 11))} {w :
   have hfpO : (((f : F) : alternatingGroup (Fin 11)) : Perm (Fin 11)) (p : Fin 11) ∈
       orbitFinset F w :=
     support_subset_orbitFinset hcompl hfixu hfixv f
-      ((Equiv.Perm.apply_mem_support).2 (Equiv.Perm.mem_support.mpr hfp_ne))
+      ((Equiv.Perm.apply_mem_supportFinset).2 (Equiv.Perm.mem_supportFinset_iff.mpr hfp_ne))
   exact ⟨⟨p, q1, q2, f1, f2, f, hpB, hq1B, hq2B, hq1ne, hq2ne, hdiff,
     hf1P, hf2P, hf1out, hf2out, hfne, hfp_ne, hfpO⟩⟩
 
@@ -1158,13 +1091,13 @@ private structure BlockGamma {F : Subgroup (alternatingGroup (Fin 11))} {w : Fin
     {B : Set ↥(orbitFinset F w)} (S : BlockSetup F w B) where
   γA : alternatingGroup (Fin 11)
   hγH : γA ∈ orbitH F w
-  hγsupp : (γA : Perm (Fin 11)).support ⊆ orbitFinset F w
+  hγsupp : (γA : Perm (Fin 11)).supportFinset ⊆ orbitFinset F w
   σ : ↥(orbitG F w)
   hγp : (γA : Perm (Fin 11)) (S.p : Fin 11) = blockFP S
-  hsuppγ : (γA : Perm (Fin 11)).support = {(S.p : Fin 11), blockFP S,
+  hsuppγ : (γA : Perm (Fin 11)).supportFinset = {(S.p : Fin 11), blockFP S,
     (((S.f : F) : alternatingGroup (Fin 11)) : Perm (Fin 11)) (blockFP S)}
   hσval : (σ : Perm ↥(orbitFinset F w)) =
-    ((γA : Perm (Fin 11)).subtypePerm (Equiv.Perm.isInvariant_of_support_le hγsupp))
+    ((γA : Perm (Fin 11)).subtypePerm (Equiv.Perm.isInvariant_of_supportFinset_subset hγsupp))
   hσp : (σ : Perm ↥(orbitFinset F w)) ⟨(S.p : Fin 11), S.p.2⟩ =
     ⟨blockFP S, S.hfpO⟩
 
@@ -1188,16 +1121,16 @@ private lemma exists_block_gamma {F : Subgroup (alternatingGroup (Fin 11))} {w :
     change γA ∈ Subgroup.closure (orbitCycles F w)
     exact Subgroup.subset_closure ⟨S.f, (S.p : Fin 11), S.hfne,
       mem_orbitFinset.mp S.p.2, rfl⟩
-  have hγsupp : (γA : Perm (Fin 11)).support ⊆ orbitFinset F w :=
+  have hγsupp : (γA : Perm (Fin 11)).supportFinset ⊆ orbitFinset F w :=
     orbitH_support_subset hcompl hfixu hfixv hγH
   have hσmem : (((γA : Perm (Fin 11)).subtypePerm
-      (Equiv.Perm.isInvariant_of_support_le hγsupp))) ∈ orbitG F w := by
+      (Equiv.Perm.isInvariant_of_supportFinset_subset hγsupp))) ∈ orbitG F w := by
     rw [orbitG, Subgroup.mem_comap]
     refine Subgroup.mem_map.mpr ⟨γA, hγH, ?_⟩
     exact (subtypePerm_of_support_subset hγsupp).symm
   let σ : ↥(orbitG F w) :=
     Subtype.mk (((γA : Perm (Fin 11)).subtypePerm
-      (Equiv.Perm.isInvariant_of_support_le hγsupp))) hσmem
+      (Equiv.Perm.isInvariant_of_supportFinset_subset hγsupp))) hσmem
   have hγp : (γA : Perm (Fin 11)) (S.p : Fin 11) = blockFP S := by
     change (((S.f : F) : alternatingGroup (Fin 11)) : Perm (Fin 11)).cycleOf (S.p : Fin 11)
       (S.p : Fin 11) = blockFP S
@@ -1205,19 +1138,19 @@ private lemma exists_block_gamma {F : Subgroup (alternatingGroup (Fin 11))} {w :
   have hγmem : (((S.f : F) : alternatingGroup (Fin 11)) : Perm (Fin 11)).cycleOf (S.p : Fin 11) ∈
       (((S.f : F) : alternatingGroup (Fin 11)) : Perm (Fin 11)).cycleFactorsFinset := by
     rw [Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff]
-    exact Equiv.Perm.mem_support.mpr (show blockFP S ≠ (S.p : Fin 11) from S.hfp_ne)
-  have hp_suppγ : (S.p : Fin 11) ∈ (γA : Perm (Fin 11)).support :=
-    Equiv.Perm.mem_support.mpr (by rw [hγp]; exact S.hfp_ne)
+    exact Equiv.Perm.mem_supportFinset_iff.mpr (show blockFP S ≠ (S.p : Fin 11) from S.hfp_ne)
+  have hp_suppγ : (S.p : Fin 11) ∈ (γA : Perm (Fin 11)).supportFinset :=
+    Equiv.Perm.mem_supportFinset_iff.mpr (by rw [hγp]; exact S.hfp_ne)
   have hγfp : (γA : Perm (Fin 11)) (blockFP S) =
       (((S.f : F) : alternatingGroup (Fin 11)) : Perm (Fin 11)) (blockFP S) := by
     change (((S.f : F) : alternatingGroup (Fin 11)) : Perm (Fin 11)).cycleOf (S.p : Fin 11)
       (blockFP S) =
       (((S.f : F) : alternatingGroup (Fin 11)) : Perm (Fin 11)) (blockFP S)
     exact (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hγmem).2 (blockFP S)
-      (by rw [← hγp]; exact (Equiv.Perm.apply_mem_support).2 hp_suppγ)
-  have hsuppγ : (γA : Perm (Fin 11)).support = {(S.p : Fin 11), blockFP S,
+      (by rw [← hγp]; exact (Equiv.Perm.apply_mem_supportFinset).2 hp_suppγ)
+  have hsuppγ : (γA : Perm (Fin 11)).supportFinset = {(S.p : Fin 11), blockFP S,
       (((S.f : F) : alternatingGroup (Fin 11)) : Perm (Fin 11)) (blockFP S)} := by
-    have h := h3.support_eq_iff_mem_support.mpr hp_suppγ
+    have h := h3.supportFinset_eq_iff_mem_supportFinset.mpr hp_suppγ
     rwa [hγp, hγfp] at h
   have hσp : (σ : Perm ↥(orbitFinset F w)) ⟨(S.p : Fin 11), S.p.2⟩ =
       ⟨blockFP S, S.hfpO⟩ := by
@@ -1231,7 +1164,7 @@ private lemma exists_block_gamma {F : Subgroup (alternatingGroup (Fin 11))} {w :
 private lemma block_q1_notsupp {F : Subgroup (alternatingGroup (Fin 11))} {w : Fin 11}
     {B : Set ↥(orbitFinset F w)} (S : BlockSetup F w B) (G : BlockGamma S)
     (hF : CFSG.Open.IsElemAbelian 3 F) (hstab : MulAction.stabilizer F w = ⊥) :
-    (S.q1 : Fin 11) ∉ (G.γA : Perm (Fin 11)).support := by
+    (S.q1 : Fin 11) ∉ (G.γA : Perm (Fin 11)).supportFinset := by
   rw [G.hsuppγ]
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
   have hpO : (S.p : Fin 11) ∈ MulAction.orbit F w := mem_orbitFinset.mp S.p.2
@@ -1259,7 +1192,7 @@ private lemma block_q1_notsupp {F : Subgroup (alternatingGroup (Fin 11))} {w : F
 private lemma block_q2_notsupp {F : Subgroup (alternatingGroup (Fin 11))} {w : Fin 11}
     {B : Set ↥(orbitFinset F w)} (S : BlockSetup F w B) (G : BlockGamma S)
     (hF : CFSG.Open.IsElemAbelian 3 F) (hstab : MulAction.stabilizer F w = ⊥) :
-    (S.q2 : Fin 11) ∉ (G.γA : Perm (Fin 11)).support := by
+    (S.q2 : Fin 11) ∉ (G.γA : Perm (Fin 11)).supportFinset := by
   rw [G.hsuppγ]
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
   have hpO : (S.p : Fin 11) ∈ MulAction.orbit F w := mem_orbitFinset.mp S.p.2
@@ -1286,8 +1219,8 @@ private lemma block_q2_notsupp {F : Subgroup (alternatingGroup (Fin 11))} {w : F
 
 private lemma block_final {F : Subgroup (alternatingGroup (Fin 11))} {w : Fin 11}
     {u v : Fin 11} {B : Set ↥(orbitFinset F w)} (S : BlockSetup F w B) (G : BlockGamma S)
-    (hq1 : (S.q1 : Fin 11) ∉ (G.γA : Perm (Fin 11)).support)
-    (hq2 : (S.q2 : Fin 11) ∉ (G.γA : Perm (Fin 11)).support)
+    (hq1 : (S.q1 : Fin 11) ∉ (G.γA : Perm (Fin 11)).supportFinset)
+    (hq2 : (S.q2 : Fin 11) ∉ (G.γA : Perm (Fin 11)).supportFinset)
     (hstab : MulAction.stabilizer F w = ⊥)
     (hB : MulAction.IsBlock ↥(orbitG F w) B)
     (hcompl : (MulAction.orbit F w)ᶜ = ({u, v} : Set (Fin 11)))
@@ -1323,17 +1256,17 @@ private lemma block_final {F : Subgroup (alternatingGroup (Fin 11))} {w : Fin 11
   have hσq1 : (G.σ : Perm ↥(orbitFinset F w)) S.q1 = S.q1 := by
     apply Subtype.ext
     rw [show (G.σ : Perm (↥(orbitFinset F w))) = ((G.γA : Perm (Fin 11)).subtypePerm
-      (Equiv.Perm.isInvariant_of_support_le G.hγsupp)) from G.hσval]
+      (Equiv.Perm.isInvariant_of_supportFinset_subset G.hγsupp)) from G.hσval]
     rw [subtypePerm_apply_val (u := u) (v := v) (h := G.γA) (hcompl := hcompl)
       (hfixu := hfixu) (hfixv := hfixv) (hh := G.hγH)]
-    exact Equiv.Perm.notMem_support.mp hq1
+    exact Equiv.Perm.notMem_supportFinset_iff.mp hq1
   have hσq2 : (G.σ : Perm ↥(orbitFinset F w)) S.q2 = S.q2 := by
     apply Subtype.ext
     rw [show (G.σ : Perm (↥(orbitFinset F w))) = ((G.γA : Perm (Fin 11)).subtypePerm
-      (Equiv.Perm.isInvariant_of_support_le G.hγsupp)) from G.hσval]
+      (Equiv.Perm.isInvariant_of_supportFinset_subset G.hγsupp)) from G.hσval]
     rw [subtypePerm_apply_val (u := u) (v := v) (h := G.γA) (hcompl := hcompl)
       (hfixu := hfixu) (hfixv := hfixv) (hh := G.hγH)]
-    exact Equiv.Perm.notMem_support.mp hq2
+    exact Equiv.Perm.notMem_supportFinset_iff.mp hq2
   have hσB_ne : G.σ • B ≠ B := by
     intro hEq
     have hp_mem : (G.σ : Perm ↥(orbitFinset F w)) ⟨(S.p : Fin 11), S.p.2⟩ ∈ G.σ • B := by
@@ -1444,22 +1377,22 @@ private lemma mem_orbitH_of_fixes {F Y : Subgroup (alternatingGroup (Fin 11))}
     (hgu : (g : Perm (Fin 11)) u = u) (hgv : (g : Perm (Fin 11)) v = v) :
     g ∈ orbitH F w := by
   classical
-  have hgsupp : (g : Perm (Fin 11)).support ⊆ orbitFinset F w := by
+  have hgsupp : (g : Perm (Fin 11)).supportFinset ⊆ orbitFinset F w := by
     intro x hx
     rw [mem_orbitFinset]
     by_contra hxO
     have hxcompl : x ∈ ({u, v} : Set (Fin 11)) := by rwa [← hcompl]
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hxcompl
     rcases hxcompl with rfl | rfl
-    · exact (Equiv.Perm.mem_support.mp hx) hgu
-    · exact (Equiv.Perm.mem_support.mp hx) hgv
+    · exact (Equiv.Perm.mem_supportFinset_iff.mp hx) hgu
+    · exact (Equiv.Perm.mem_supportFinset_iff.mp hx) hgv
   let σ : Perm ↥(orbitFinset F w) :=
-    (g : Perm (Fin 11)).subtypePerm (Equiv.Perm.isInvariant_of_support_le hgsupp)
+    (g : Perm (Fin 11)).subtypePerm (Equiv.Perm.isInvariant_of_supportFinset_subset hgsupp)
   have hσeven : σ ∈ alternatingGroup ↥(orbitFinset F w) := by
     rw [Equiv.Perm.mem_alternatingGroup]
     dsimp only [σ]
     have h := Equiv.Perm.sign_ofSubtype
-      ((g : Perm (Fin 11)).subtypePerm (Equiv.Perm.isInvariant_of_support_le hgsupp))
+      ((g : Perm (Fin 11)).subtypePerm (Equiv.Perm.isInvariant_of_supportFinset_subset hgsupp))
     rw [subtypePerm_of_support_subset hgsupp] at h
     rw [Equiv.Perm.mem_alternatingGroup.mp g.2] at h
     exact h.symm
@@ -1481,7 +1414,7 @@ namespace CFSG.LocalAnalysis.AGL81TheoremCD.Section14
 open Equiv Equiv.Perm Subgroup
 
 private lemma cycleFactorsFinset_card_three {x : Perm (Fin 11)}
-    (hx3 : x ^ 3 = 1) (hxsupp : x.support.card = 9) :
+    (hx3 : x ^ 3 = 1) (hxsupp : x.supportFinset.card = 9) :
     x.cycleFactorsFinset.card = 3 := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -1493,7 +1426,7 @@ private lemma cycleFactorsFinset_card_three {x : Perm (Fin 11)}
     rw [hcyc] at hsum
     simp at hsum
     omega
-  have hdef : x.cycleType = x.cycleFactorsFinset.val.map (Finset.card ∘ Equiv.Perm.support) :=
+  have hdef : x.cycleType = x.cycleFactorsFinset.val.map (Finset.card ∘ Equiv.Perm.supportFinset) :=
     Equiv.Perm.cycleType_def x
   rw [hdef] at hcard
   rwa [Multiset.card_map] at hcard
@@ -1511,7 +1444,7 @@ private noncomputable def sw (c : Perm (Fin 11)) : Perm (Fin 11) := by
 
 private lemma sw_spec {c : Perm (Fin 11)} (hc : c.IsThreeCycle) :
     sw c = swap (swapA c hc) (swapB c hc) ∧
-    swapA c hc ∈ c.support ∧ swapB c hc ∈ c.support ∧ swapA c hc ≠ swapB c hc ∧
+    swapA c hc ∈ c.supportFinset ∧ swapB c hc ∈ c.supportFinset ∧ swapA c hc ≠ swapB c hc ∧
     swap (swapA c hc) (swapB c hc) * c * (swap (swapA c hc) (swapB c hc))⁻¹ = c⁻¹ := by
   have hspec := Classical.choose_spec (Classical.choose_spec
     (CFSG.AGLEmbeddingD2.AltCentralExtOne.exists_swap_inv_of_isThreeCycle hc))
@@ -1525,7 +1458,7 @@ namespace CFSG.LocalAnalysis.AGL81TheoremCD.Section14
 open Equiv Equiv.Perm Subgroup
 
 private lemma sw_commute_cycle {c d : Perm (Fin 11)} (hc : c.IsThreeCycle)
-    (hdisj : Disjoint c.support d.support) : Commute (sw c) d := by
+    (hdisj : Disjoint c.supportFinset d.supportFinset) : Commute (sw c) d := by
   obtain ⟨hsw, ha, hb, hab, -⟩ := sw_spec hc
   rw [hsw]
   exact CFSG.AGLEmbeddingD2.AltCentralExtOne.commute_swap_of_notMem_support hab
@@ -1549,9 +1482,9 @@ private lemma mem_normalizer_zpowers_of_conj_inv {xA τA : alternatingGroup (Fin
   rw [MulAut.conj_apply, h, Subgroup.zpowers_inv]
 
 private lemma support_sw_subset {c : Perm (Fin 11)} (hc : c.IsThreeCycle)
-    {S : Finset (Fin 11)} (hcS : c.support ⊆ S) : (sw c).support ⊆ S := by
+    {S : Finset (Fin 11)} (hcS : c.supportFinset ⊆ S) : (sw c).supportFinset ⊆ S := by
   obtain ⟨hsw, ha, hb, hab, -⟩ := sw_spec hc
-  rw [hsw, Equiv.Perm.support_swap hab]
+  rw [hsw, Equiv.Perm.supportFinset_swap hab]
   intro x hx
   rcases Finset.mem_insert.mp hx with rfl | hx
   · exact hcS ha
@@ -1559,11 +1492,11 @@ private lemma support_sw_subset {c : Perm (Fin 11)} (hc : c.IsThreeCycle)
     exact hcS hb
 
 private lemma sw_apply_of_notMem_support {c : Perm (Fin 11)} (hc : c.IsThreeCycle)
-    {a : Fin 11} (ha : a ∉ c.support) : sw c a = a :=
-  Equiv.Perm.notMem_support.mp (fun h => ha (support_sw_subset hc (Finset.Subset.refl _) h))
+    {a : Fin 11} (ha : a ∉ c.supportFinset) : sw c a = a :=
+  Equiv.Perm.notMem_supportFinset_iff.mp (fun h => ha (support_sw_subset hc (Finset.Subset.refl _) h))
 
 private lemma commute_swap_of_support_subset {α : Type*} [Fintype α] [DecidableEq α]
-    {c : Perm α} {S : Finset α} {u v : α} (huv : u ≠ v) (hcS : c.support ⊆ S)
+    {c : Perm α} {S : Finset α} {u v : α} (huv : u ≠ v) (hcS : c.supportFinset ⊆ S)
     (huS : u ∉ S) (hvS : v ∉ S) : Commute (swap u v) c :=
   CFSG.AGLEmbeddingD2.AltCentralExtOne.commute_swap_of_notMem_support huv
     (fun h => huS (hcS h)) (fun h => hvS (hcS h))
@@ -1583,7 +1516,7 @@ private lemma cycleFactor_isThreeCycle {x c : Perm (Fin 11)} (hx3 : x ^ 3 = 1)
     CFSG.RankThree.GroupTheory.orderOf_eq_of_mem_cycleFactorsFinset
       Nat.prime_three hxorder hc
   have hccycle : c.IsCycle := (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc).1
-  exact card_support_eq_three_iff.mp (by rw [← hccycle.orderOf, hcorder])
+  exact card_supportFinset_eq_three_iff.mp (by rw [← hccycle.orderOf, hcorder])
 
 end CFSG.LocalAnalysis.AGL81TheoremCD.Section14
 
@@ -1685,11 +1618,11 @@ private lemma conj_three_inv {G : Type*} [Group G] {a b c t u v s : G}
     _ = (a * b * c)⁻¹ := by rw [hfin]
 
 private lemma cycleFactors_three_decomposition {x : Perm (Fin 11)}
-    (hx3 : x ^ 3 = 1) (hxsupp : x.support.card = 9) :
+    (hx3 : x ^ 3 = 1) (hxsupp : x.supportFinset.card = 9) :
     ∃ c₁ c₂ c₃ : Perm (Fin 11), c₁ ≠ c₂ ∧ c₁ ≠ c₃ ∧ c₂ ≠ c₃ ∧
       x = c₁ * c₂ * c₃ ∧ c₁.IsThreeCycle ∧ c₂.IsThreeCycle ∧ c₃.IsThreeCycle ∧
-      Disjoint c₁.support c₂.support ∧ Disjoint c₁.support c₃.support ∧
-      Disjoint c₂.support c₃.support := by
+      Disjoint c₁.supportFinset c₂.supportFinset ∧ Disjoint c₁.supportFinset c₃.supportFinset ∧
+      Disjoint c₂.supportFinset c₃.supportFinset := by
   classical
   have hcard : x.cycleFactorsFinset.card = 3 :=
     cycleFactorsFinset_card_three hx3 hxsupp
@@ -1708,15 +1641,15 @@ private lemma cycleFactors_three_decomposition {x : Perm (Fin 11)}
       · simp [hc23]
     · simp [hc12, hc13]
   have hpd := Equiv.Perm.cycleFactorsFinset_pairwise_disjoint x
-  have hd12 : Disjoint c₁.support c₂.support := by
+  have hd12 : Disjoint c₁.supportFinset c₂.supportFinset := by
     have h := hpd hc1 hc2 hc12
-    rwa [Equiv.Perm.disjoint_iff_disjoint_support] at h
-  have hd13 : Disjoint c₁.support c₃.support := by
+    rwa [Equiv.Perm.disjoint_iff_disjoint_supportFinset] at h
+  have hd13 : Disjoint c₁.supportFinset c₃.supportFinset := by
     have h := hpd hc1 hc3 hc13
-    rwa [Equiv.Perm.disjoint_iff_disjoint_support] at h
-  have hd23 : Disjoint c₂.support c₃.support := by
+    rwa [Equiv.Perm.disjoint_iff_disjoint_supportFinset] at h
+  have hd23 : Disjoint c₂.supportFinset c₃.supportFinset := by
     have h := hpd hc2 hc3 hc23
-    rwa [Equiv.Perm.disjoint_iff_disjoint_support] at h
+    rwa [Equiv.Perm.disjoint_iff_disjoint_supportFinset] at h
   have ht1 : c₁.IsThreeCycle := cycleFactor_isThreeCycle hx3 (by
     intro hx1; rw [hx1] at hxsupp; simp at hxsupp) hc1
   have ht2 : c₂.IsThreeCycle := cycleFactor_isThreeCycle hx3 (by
@@ -1739,20 +1672,20 @@ private lemma exists_tau_x {F : Subgroup (alternatingGroup (Fin 11))} {w u v : F
     (hfixu : ∀ x : F, (((x : alternatingGroup (Fin 11)) : Perm (Fin 11))) u = u)
     (hfixv : ∀ x : F, (((x : alternatingGroup (Fin 11)) : Perm (Fin 11))) v = v) :
     ∃ x : F, x ≠ 1 ∧
-      ((((x : F) : alternatingGroup (Fin 11)) : Perm (Fin 11))).support.card = 9 := by
+      ((((x : F) : alternatingGroup (Fin 11)) : Perm (Fin 11))).supportFinset.card = 9 := by
   classical
   have hcardF : Fintype.card F = 9 := by rwa [← Nat.card_eq_fintype_card]
   obtain ⟨x, hxne⟩ : ∃ x : F, x ≠ 1 :=
     Fintype.exists_ne_of_one_lt_card (by omega : 1 < Fintype.card F) 1
   let xP : Perm (Fin 11) := ((x : F) : alternatingGroup (Fin 11))
-  have hsupp_le : xP.support ⊆ orbitFinset F w :=
+  have hsupp_le : xP.supportFinset ⊆ orbitFinset F w :=
     support_subset_orbitFinset hcompl hfixu hfixv x
-  have hO_le : orbitFinset F w ⊆ xP.support := by
+  have hO_le : orbitFinset F w ⊆ xP.supportFinset := by
     intro p hp
-    rw [Equiv.Perm.mem_support]
+    rw [Equiv.Perm.mem_supportFinset_iff]
     exact moves_of_mem_orbit hF.1 hw hxne (mem_orbitFinset.mp hp)
-  have hsupp9 : xP.support.card = 9 := by
-    have hsupp_eq : xP.support = orbitFinset F w :=
+  have hsupp9 : xP.supportFinset.card = 9 := by
+    have hsupp_eq : xP.supportFinset = orbitFinset F w :=
       Finset.Subset.antisymm hsupp_le hO_le
     rw [hsupp_eq, orbitFinset_card hFcard hw]
   exact ⟨x, hxne, hsupp9⟩
@@ -1767,10 +1700,10 @@ private lemma exists_tau_cycles {F : Subgroup (alternatingGroup (Fin 11))} {w u 
     ∃ (x : F) (_hx : x ≠ 1) (c₁ c₂ c₃ : Perm (Fin 11)),
       (((x : F) : alternatingGroup (Fin 11)) : Perm (Fin 11)) = c₁ * c₂ * c₃ ∧
       c₁.IsThreeCycle ∧ c₂.IsThreeCycle ∧ c₃.IsThreeCycle ∧
-      Disjoint c₁.support c₂.support ∧ Disjoint c₁.support c₃.support ∧
-      Disjoint c₂.support c₃.support ∧
-      u ∉ c₁.support ∧ u ∉ c₂.support ∧ u ∉ c₃.support ∧
-      v ∉ c₁.support ∧ v ∉ c₂.support ∧ v ∉ c₃.support := by
+      Disjoint c₁.supportFinset c₂.supportFinset ∧ Disjoint c₁.supportFinset c₃.supportFinset ∧
+      Disjoint c₂.supportFinset c₃.supportFinset ∧
+      u ∉ c₁.supportFinset ∧ u ∉ c₂.supportFinset ∧ u ∉ c₃.supportFinset ∧
+      v ∉ c₁.supportFinset ∧ v ∉ c₂.supportFinset ∧ v ∉ c₃.supportFinset := by
   classical
   obtain ⟨x, hxne, hsupp9⟩ := exists_tau_x hF hFcard hw hcompl hfixu hfixv
   let xP : Perm (Fin 11) := ((x : F) : alternatingGroup (Fin 11))
@@ -1778,27 +1711,27 @@ private lemma exists_tau_cycles {F : Subgroup (alternatingGroup (Fin 11))} {w u 
     have h := hF.2 ((x : F) : alternatingGroup (Fin 11)) x.2
     simpa [xP] using congrArg (fun g : alternatingGroup (Fin 11) =>
       (g : Perm (Fin 11))) h
-  have hsupp_le : xP.support ⊆ orbitFinset F w :=
+  have hsupp_le : xP.supportFinset ⊆ orbitFinset F w :=
     support_subset_orbitFinset hcompl hfixu hfixv x
   obtain ⟨c₁, c₂, c₃, hc12, hc13, hc23, hxprod, hc1_3, hc2_3, hc3_3, hd12, hd13, hd23⟩ :=
     cycleFactors_three_decomposition hx3 hsupp9
-  have hd12' : Disjoint c₁ c₂ := Equiv.Perm.disjoint_iff_disjoint_support.mpr hd12
-  have hd13' : Disjoint c₁ c₃ := Equiv.Perm.disjoint_iff_disjoint_support.mpr hd13
-  have hd23' : Disjoint c₂ c₃ := Equiv.Perm.disjoint_iff_disjoint_support.mpr hd23
-  have hsupp_x : xP.support = c₁.support ∪ c₂.support ∪ c₃.support := by
-    rw [hxprod, Equiv.Perm.Disjoint.support_mul (hd13'.mul_left hd23'),
-      Equiv.Perm.Disjoint.support_mul hd12']
-  have hc1O : c₁.support ⊆ orbitFinset F w := by
+  have hd12' : Disjoint c₁ c₂ := Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr hd12
+  have hd13' : Disjoint c₁ c₃ := Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr hd13
+  have hd23' : Disjoint c₂ c₃ := Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr hd23
+  have hsupp_x : xP.supportFinset = c₁.supportFinset ∪ c₂.supportFinset ∪ c₃.supportFinset := by
+    rw [hxprod, Equiv.Perm.Disjoint.supportFinset_mul (hd13'.mul_left hd23'),
+      Equiv.Perm.Disjoint.supportFinset_mul hd12']
+  have hc1O : c₁.supportFinset ⊆ orbitFinset F w := by
     intro a ha
     apply hsupp_le
     rw [hsupp_x]
     exact Finset.mem_union_left _ (Finset.mem_union_left _ ha)
-  have hc2O : c₂.support ⊆ orbitFinset F w := by
+  have hc2O : c₂.supportFinset ⊆ orbitFinset F w := by
     intro a ha
     apply hsupp_le
     rw [hsupp_x]
     exact Finset.mem_union_left _ (Finset.mem_union_right _ ha)
-  have hc3O : c₃.support ⊆ orbitFinset F w := by
+  have hc3O : c₃.supportFinset ⊆ orbitFinset F w := by
     intro a ha
     apply hsupp_le
     rw [hsupp_x]
@@ -1821,10 +1754,10 @@ private lemma exists_swapping_normalizer_aux {F : Subgroup (alternatingGroup (Fi
     {u v : Fin 11} {x : F} {c₁ c₂ c₃ : Perm (Fin 11)}
     (hxprod : (((x : F) : alternatingGroup (Fin 11)) : Perm (Fin 11)) = c₁ * c₂ * c₃)
     (hc₁ : c₁.IsThreeCycle) (hc₂ : c₂.IsThreeCycle) (hc₃ : c₃.IsThreeCycle)
-    (hd₁₂ : Disjoint c₁.support c₂.support) (hd₁₃ : Disjoint c₁.support c₃.support)
-    (hd₂₃ : Disjoint c₂.support c₃.support)
-    (hu₁ : u ∉ c₁.support) (hu₂ : u ∉ c₂.support) (hu₃ : u ∉ c₃.support)
-    (hv₁ : v ∉ c₁.support) (hv₂ : v ∉ c₂.support) (hv₃ : v ∉ c₃.support)
+    (hd₁₂ : Disjoint c₁.supportFinset c₂.supportFinset) (hd₁₃ : Disjoint c₁.supportFinset c₃.supportFinset)
+    (hd₂₃ : Disjoint c₂.supportFinset c₃.supportFinset)
+    (hu₁ : u ∉ c₁.supportFinset) (hu₂ : u ∉ c₂.supportFinset) (hu₃ : u ∉ c₃.supportFinset)
+    (hv₁ : v ∉ c₁.supportFinset) (hv₂ : v ∉ c₂.supportFinset) (hv₃ : v ∉ c₃.supportFinset)
     (huv : u ≠ v) :
     ∃ τ : alternatingGroup (Fin 11),
       ((τ : Perm (Fin 11))) u = v ∧ ((τ : Perm (Fin 11))) v = u ∧
@@ -1876,9 +1809,9 @@ private lemma exists_swapping_normalizer_aux {F : Subgroup (alternatingGroup (Fi
       (((x : F) : alternatingGroup (Fin 11)) : Perm (Fin 11))⁻¹ := by
     have hmain := conj_three_inv (a := c₁) (b := c₂) (c := c₃) (t := t₁) (u := t₂)
       (v := t₃) (s := swap u v)
-      (Equiv.Perm.disjoint_iff_disjoint_support.mpr hd₁₂).commute
-      (Equiv.Perm.disjoint_iff_disjoint_support.mpr hd₁₃).commute
-      (Equiv.Perm.disjoint_iff_disjoint_support.mpr hd₂₃).commute
+      (Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr hd₁₂).commute
+      (Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr hd₁₃).commute
+      (Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr hd₂₃).commute
       ht1inv ht2inv ht3inv ht1c2 ht1c3 ht2c1 ht2c3 ht3c1 ht3c2 hs1 hs2 hs3
     rw [hxprod]
     exact hmain
@@ -1934,12 +1867,12 @@ private lemma caseA_tc_mem_Y
   have hxkk : xP k = k := hxk
   have hswapuv : Commute (swap u v) xP :=
     CFSG.AGLEmbeddingD2.AltCentralExtOne.commute_swap_of_notMem_support huv
-      (by rw [Equiv.Perm.notMem_support]; exact hxku)
-      (by rw [Equiv.Perm.notMem_support]; exact hxkv)
+      (by rw [Equiv.Perm.notMem_supportFinset_iff]; exact hxku)
+      (by rw [Equiv.Perm.notMem_supportFinset_iff]; exact hxkv)
   have hswapvk : Commute (swap v k) xP :=
     CFSG.AGLEmbeddingD2.AltCentralExtOne.commute_swap_of_notMem_support hvk
-      (by rw [Equiv.Perm.notMem_support]; exact hxkv)
-      (by rw [Equiv.Perm.notMem_support]; exact hxkk)
+      (by rw [Equiv.Perm.notMem_supportFinset_iff]; exact hxkv)
+      (by rw [Equiv.Perm.notMem_supportFinset_iff]; exact hxkk)
   have hcommP : Commute (tc u v k) xP := by
     simpa [tc] using hswapuv.mul_left hswapvk
   have htc3 : (tc u v k).IsThreeCycle := tc_isThreeCycle huv huk hvk
@@ -1970,22 +1903,22 @@ private lemma caseA_pairThreeCycles_le
   classical
   intro g hg
   obtain ⟨hg3, hgu, hgv⟩ := hg
-  have hcard : g.support.card = 3 := hg3.card_support
-  have hv' : v ∈ g.support.erase u := Finset.mem_erase.mpr ⟨huv.symm, hgv⟩
-  have hcard2 : (g.support.erase u).card = 2 := by
+  have hcard : g.supportFinset.card = 3 := hg3.card_supportFinset
+  have hv' : v ∈ g.supportFinset.erase u := Finset.mem_erase.mpr ⟨huv.symm, hgv⟩
+  have hcard2 : (g.supportFinset.erase u).card = 2 := by
     rw [Finset.card_erase_of_mem hgu, hcard]
-  have hcard3 : ((g.support.erase u).erase v).card = 1 := by
+  have hcard3 : ((g.supportFinset.erase u).erase v).card = 1 := by
     rw [Finset.card_erase_of_mem hv', hcard2]
   obtain ⟨k, hk⟩ := Finset.card_eq_one.mp hcard3
-  have hkT : k ∈ (g.support.erase u).erase v := by rw [hk]; simp
+  have hkT : k ∈ (g.supportFinset.erase u).erase v := by rw [hk]; simp
   have hk_notv : k ≠ v := (Finset.mem_erase.mp hkT).1
   have hk_notu : k ≠ u := (Finset.mem_erase.mp (Finset.mem_erase.mp hkT).2).1
-  have hsup : g.support = {u, v, k} := by
-    have h1 : insert v ((g.support.erase u).erase v) = g.support.erase u :=
+  have hsup : g.supportFinset = {u, v, k} := by
+    have h1 : insert v ((g.supportFinset.erase u).erase v) = g.supportFinset.erase u :=
       Finset.insert_erase hv'
-    have h2 : insert u (g.support.erase u) = g.support := Finset.insert_erase hgu
-    calc g.support = insert u (g.support.erase u) := h2.symm
-      _ = insert u (insert v ((g.support.erase u).erase v)) := by
+    have h2 : insert u (g.supportFinset.erase u) = g.supportFinset := Finset.insert_erase hgu
+    calc g.supportFinset = insert u (g.supportFinset.erase u) := h2.symm
+      _ = insert u (insert v ((g.supportFinset.erase u).erase v)) := by
           conv_lhs => rw [← h1]
       _ = insert u (insert v {k}) := by rw [hk]
       _ = {u, v, k} := rfl
@@ -1999,7 +1932,7 @@ private lemma caseA_pairThreeCycles_le
       Y.map (Subgroup.subtype (alternatingGroup (Fin 11))) :=
     Subgroup.inv_mem _ hmem
   have hge : g = tc u v k ∨ g = (tc u v k)⁻¹ :=
-    threeCycle_eq_or_eq_inv_of_support_eq hg3 htc3
+    GroupTheory.AutAlternating.threeCycle_eq_or_inv_of_support_eq hg3 htc3
       (by rw [hsup, tc_support huv huk hvk])
   rcases hge with h | h
   · rwa [h]

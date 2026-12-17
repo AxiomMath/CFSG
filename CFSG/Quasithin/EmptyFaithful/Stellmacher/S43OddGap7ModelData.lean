@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddGap7ModelHyp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,8 +29,6 @@ theorem S5Syl_cases {k : Perm (Fin 5)} (hk : k ∈ S5Syl) :
     (k ∈ S5That ∧ S5g⁻¹ * k * S5g ∈ S5That) ∨ (S5g⁻¹ * k ∈ S5That ∧ k * S5g ∈ S5That) := by
   simp only [mem_S5That_iff]
   exact S5SylF_cases k ((mem_S5Syl_iff k).mp hk)
-
-theorem S5g_mem_S5Syl : S5g ∈ S5Syl := (mem_S5Syl_iff _).mpr (by decide +kernel)
 
 theorem S5g_not_mem_S5That : S5g ∉ S5That := by
   rw [mem_S5That_iff]
@@ -171,7 +170,7 @@ theorem pt_conj (hy : Hyp S ρ) (y : ↥(stab ρ)) (h : Perm (Fin 5)) :
 theorem pt_That (hy : Hyp S ρ) {t : Perm (Fin 5)} (ht : t ∈ S5That) :
     ∃ z ∈ Zv ρ, d.pt t = z * d.u := by
   have hδv := hy.vtype_nbr d.hδ₀
-  have hρδ : ρ ∈ nbrs d.δ₀ := nbrs_symm d.hδ₀
+  have hρδ : ρ ∈ nbrs d.δ₀ := S42B1.nbrs_symm d.hδ₀
   have h1 := (d.D.mem_centralizer_Y_iff (dictLift d.D t)).mpr (by rw [ψ_dictLift]; exact ht)
   rw [← hy.hs.Yv_eq_comm_comm hy.hA hy.h26 hδv hρδ,
     ← hy.hs.Qv_sup_Qst hy.hA hy.h26 hδv hρδ] at h1

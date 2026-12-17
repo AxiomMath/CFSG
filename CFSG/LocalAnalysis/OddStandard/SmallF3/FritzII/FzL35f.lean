@@ -23,11 +23,6 @@ private lemma fzlPt_val_mem_W (h : Ctx t L S x₁ x₂ lam rho tau) (y : fzlPt t
   rw [hw]
   exact (ctxW t x₁ x₂).mul_mem (fzl_t_facts h).1 (fzl_Z_le_W h hz)
 
-private lemma fzl_W_comm (h : Ctx t L S x₁ x₂ lam rho tau) {a b : G}
-    (ha : a ∈ ctxW t x₁ x₂) (hb : b ∈ ctxW t x₁ x₂) : a * b = b * a := by
-  have hc := h.abelian_W.is_comm.comm (⟨a, ha⟩ : ↥(ctxW t x₁ x₂)) ⟨b, hb⟩
-  simpa using congrArg Subtype.val hc
-
 private lemma fzlPt_conj_mem (h : Ctx t L S x₁ x₂ lam rho tau) (hK : Nat.card (twoCore t) = 2)
     {n : G} (hn : n ∈ fzN2 t x₁ x₂) {w : G} (hw : ∃ z ∈ fourGrp x₁ x₂, w = t * z) :
     ∃ z ∈ fourGrp x₁ x₂, n * w * n⁻¹ = t * z := by
@@ -142,7 +137,7 @@ theorem fzl_35b :
     have hy : k • e.symm x = e.symm x := by
       apply Subtype.ext
       show (k : G) * (e.symm x).1 * (k : G)⁻¹ = (e.symm x).1
-      rw [fzl_W_comm hctx hkW (fzlPt_val_mem_W hctx (e.symm x))]
+      rw [S4A.ctxW_mul_comm hctx hkW (fzlPt_val_mem_W hctx (e.symm x))]
       group
     rw [hy, Equiv.apply_symm_apply]
     rfl
@@ -275,7 +270,7 @@ theorem fzl_35b :
     have hrhoW : (rho : G) ∈ ctxW t x₁ x₂ := by
       have := Subgroup.mem_subgroupOf.mp hmem
       simpa using this
-    have hcomm := fzl_W_comm hctx hrhoW (fzl_Z_le_W hctx hz1mem)
+    have hcomm := S4A.ctxW_mul_comm hctx hrhoW (fzl_Z_le_W hctx hz1mem)
     have hz : rho * x₁ ^ 2 * rho⁻¹ = x₁ ^ 2 := by rw [hcomm]; group
     exact (fzl_rho_Z hctx).2.2.2 (x₁ ^ 2) hz1mem hz1ne hz
   have hlam2 : lamN ^ 2 ∈ φ.ker := by
@@ -291,7 +286,7 @@ theorem fzl_35b :
     have hlamW : (lam : G) ∈ ctxW t x₁ x₂ := by
       have := Subgroup.mem_subgroupOf.mp hmem
       simpa using this
-    have hcomm := fzl_W_comm hctx hlamW (fzl_Z_le_W hctx hz1mem)
+    have hcomm := S4A.ctxW_mul_comm hctx hlamW (fzl_Z_le_W hctx hz1mem)
     have hz : lam * x₁ ^ 2 * lam⁻¹ = x₁ ^ 2 := by rw [hcomm]; group
     rw [(fzl_lam_Z hctx).2.2.2.1] at hz
     exact (fzl_z1_ne_z2 hctx).1 hz.symm

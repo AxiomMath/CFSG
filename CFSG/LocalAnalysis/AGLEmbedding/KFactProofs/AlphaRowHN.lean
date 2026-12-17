@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaOf
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaRowHNThree
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaRowHNFive
 public import CFSG.RankThree.PartOne.SPOR.Outer
+import CFSG.Shared.Sporadic.HNSchreier.FullAut
 
 public section
 

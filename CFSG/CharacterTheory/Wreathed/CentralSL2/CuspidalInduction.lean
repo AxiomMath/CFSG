@@ -131,16 +131,6 @@ theorem inducedFunction_mem_blocksVChar (H : Subgroup K) (χ : H →* ℂ) :
   rw [← hτ]
   exact character_mem_blocksVChar τ
 
-theorem mem_blocksIrr_of_virtual_norm_one {f : K → ℂ} (hf : f ∈ BlocksVChar K)
-    (hnorm : BlocksInnerProduct f f = 1) (hdeg : 0 < (f 1).re) : f ∈ BlocksIrr K := by
-  obtain ⟨χ, hpos | hneg⟩ := blocksVChar_norm_one_signed_irreducible hf hnorm
-  · rw [hpos]
-    exact χ.2
-  · exfalso
-    have h1 := blocksIrr_identity_re_pos χ
-    rw [hneg, Pi.neg_apply, Complex.neg_re] at hdeg
-    linarith
-
 end VirtualCharacters
 
 end CFSG.Wreathed.CentralSL2

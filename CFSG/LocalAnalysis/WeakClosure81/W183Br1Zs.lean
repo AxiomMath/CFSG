@@ -32,7 +32,7 @@ theorem br1_zs_eq (x : Ctx188 D V₀ V H i j) (M : ModDataE H (eOmegaZ H D.T)) :
     obtain ⟨hzΩ, hzE⟩ := Subgroup.mem_inf.1 hz
     exact Subgroup.mem_inf.2
       ⟨CFSG.Quasithin.A4.centerOf_le_centralizer D.T
-        (CFSG.Quasithin.A4.omegaOneCenterOf_le_centerOf D.T hzΩ), hzE⟩
+        (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le D.T hzΩ), hzE⟩
   · intro z hz
     obtain ⟨hzC, hzE⟩ := Subgroup.mem_inf.1 hz
     exact Subgroup.mem_inf.2 ⟨Subgroup.mem_closure_of_mem
@@ -89,7 +89,7 @@ theorem br1_zs_nofix (x : Ctx188 D V₀ V H i j) (M : ModDataE H (eOmegaZ H D.T)
   have hzT : z ∈ D.T := CFSG.Quasithin.A4.omegaOneCenterOf_le D.T hzΩ
   have hzC : z ∈ Subgroup.centralizer (D.T : Set G) :=
     CFSG.Quasithin.A4.centerOf_le_centralizer D.T
-      (CFSG.Quasithin.A4.omegaOneCenterOf_le_centerOf D.T hzΩ)
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le D.T hzΩ)
   have hz1 : z ≠ 1 := by
     intro h1
     apply hw0

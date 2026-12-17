@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011I1416Small
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.CrossCharOdd
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupSevenLie
+import CFSG.GH74.KGroups.L28
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -15,13 +18,12 @@ open CFSG.LocalAnalysis.GLTheoremB.MovingAround.CrossCharOdd (input3_3_OddChar_h
 
 private theorem alt5_le5 : (5 : ℕ) ≤ 5 := le_refl 5
 private theorem alt5_le6 : (5 : ℕ) ≤ 6 := by norm_num
-private theorem alt5_le8 : (5 : ℕ) ≤ 8 := by norm_num
 
 theorem i1416_sq_dvd_of_elemAb {S : Type} [Group S] [Finite S] {p : ℕ} (hp : p.Prime)
     (h : ∃ A : Subgroup (MulAut S), IsElemAbelian p A ∧ p ^ 2 ≤ Nat.card A) :
     p ^ 2 ∣ Nat.card (MulAut S) := by
   obtain ⟨A, hA, hle⟩ := h
-  obtain ⟨m, hm⟩ := exists_card_eq_pow_of_isElemAbelian hp hA
+  obtain ⟨m, hm⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hA
   have hm2 : 2 ≤ m := by
     rw [hm] at hle
     exact (Nat.pow_le_pow_iff_right hp.one_lt).1 hle
@@ -43,16 +45,12 @@ theorem i1416_amb_chev2 {S : Type} [Group S] {q : ℕ} (hq2 : q ≠ 2)
   | lie d =>
     obtain ⟨d1, hv⟩ := d
     rcases small_amb_lie hq2 hv hi with ⟨q', rfl, hq8, -⟩ | ⟨q', rfl, hq2', -⟩
-    · obtain ⟨hp2, -⟩ := primePower_eq_of_card_eq (r := 2) (s := 3) Nat.prime_two (by norm_num)
+    · obtain ⟨hp2, -⟩ := primePower_eq_of_card_pow (r := 2) (s := 3) Nat.prime_two (by norm_num)
         (hq8.trans (by norm_num))
       exact Or.inl ⟨.lie ⟨.A 1 q', hv⟩, by simp [onLie, hp2], ⟨f⟩⟩
-    · obtain ⟨hp2, -⟩ := primePower_eq_of_card_eq (r := 2) (s := 1) Nat.prime_two (by norm_num)
+    · obtain ⟨hp2, -⟩ := primePower_eq_of_card_pow (r := 2) (s := 1) Nat.prime_two (by norm_num)
         (hq2'.trans (by norm_num))
       exact Or.inl ⟨.lie ⟨.twistedA 3 q', hv⟩, by simp [onLie, hp2], ⟨f⟩⟩
-
-theorem i1416_chev3_of_u42 {S : Type} [Group S] (h : catalogIs S S9.isU4two) : IsChevSimple 3 S := by
-  obtain ⟨q, hv, hq2, ⟨e⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.lieIndex_isU4two h
-  exact Or.inr ⟨.lie ⟨.twistedA 3 q, hv⟩, ⟨hq2, rfl⟩, ⟨e⟩⟩
 
 section ArithCerts
 
@@ -62,7 +60,7 @@ theorem i1416_chev3_of_psu33 {S : Type} [Group S] (hPSU : StatedClassicalModel S
   have hL : CFSG.Blueprint.LieModel S .PSU 3 3 1 :=
     Or.inl ⟨by simp [CFSG.Blueprint.classicalTags], hPSU⟩
   have hp3 : small_pp3.p = 3 :=
-    (primePower_eq_of_card_eq (r := 3) (s := 1) Nat.prime_three (by norm_num) (small_pp3_card.trans (by norm_num))).1
+    (primePower_eq_of_card_pow (r := 3) (s := 1) Nat.prime_three (by norm_num) (small_pp3_card.trans (by norm_num))).1
   obtain ⟨eS⟩ := CFSG.GH74.KGroups.U33.equiv_of_lieModel hL
   have hT : StatedClassicalModel
       (TauCeti.ValidLieTypeIndex.Group ⟨.twistedA 2 small_pp3, small_valid_tw23⟩) .PSU 3 3 1 :=
@@ -107,7 +105,7 @@ theorem i1416Amb2 {S : Type} [Group S] {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
         rcases hi with ⟨rfl, h5 | h5⟩ | ⟨rfl, h6 | h6⟩ | ⟨rfl, h8⟩
         · exact absurd h5 hq2
         ·
-          rw [small_card_psl24 (CFSG.StandardType.ChevTwo.lieModel_psl_two_four_of_alternating_five e)] at hAut
+          rw [small_card_psl24 (OddStandard.Seitz77.lieModel_of_alt e)] at hAut
           exact small_not_sq_120 hp hp2 hAut
         · exact absurd h6 hq2
         ·
@@ -121,12 +119,12 @@ theorem i1416Amb2 {S : Type} [Group S] {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
         rcases small_amb_lie hq2 hv hi with ⟨q', rfl, hq8, rfl⟩ | ⟨q', rfl, hq2', rfl⟩
         ·
           have hM := CFSG.Models.lieModel_A 1 q' hv e
-          obtain ⟨hq2'', hq3⟩ := primePower_eq_of_card_eq (r := 2) (s := 3) Nat.prime_two (by norm_num)
+          obtain ⟨hq2'', hq3⟩ := primePower_eq_of_card_pow (r := 2) (s := 3) Nat.prime_two (by norm_num)
             (hq8.trans (by norm_num))
           have hBP := CFSG.StandardType.ChevTwo.blueprintLieModel_of_modelsLieModel
             (t := .PSL) (by simp [CFSG.Blueprint.classicalTags]) hM
           rw [hq2'', hq3] at hBP
-          rw [small_card_psl28 hBP] at hAut
+          rw [GH74.KGroups.L28.card_mulAut hBP] at hAut
           have h3 : p = 3 := small_eq3_1512 hp hp2 hAut
           subst h3
           exact hqp rfl

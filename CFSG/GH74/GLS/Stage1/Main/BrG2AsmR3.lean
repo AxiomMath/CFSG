@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Main.BrG2AsmT
 public import CFSG.GH74.GLS.Stage1.Main.BrG2NotInner
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -86,12 +88,6 @@ end R3
 
 section R3b
 
-theorem g2_not_solvable_of_quasisimple {Q : Type} [Group Q] (hQ : IsQuasisimple Q) :
-    ¬ Group.IsSolvable Q := by
-  have := CFSG.LocalCores.isQuasisimple_nontrivial hQ
-  have := hQ.1
-  exact Group.IsPerfect.not_isSolvable Q
-
 variable {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G} (C : G2Ctx z S)
 
 include C in
@@ -128,7 +124,7 @@ theorem G2Ctx.r3_K₁_normal (hcen : Cen2 G z S) (h3 : Nat.card C.F₂ = 3) : C.
   constructor
   intro n hn g
   have hconj : IsComponent (C.K₁.map (MulAut.conj g).toMonoidHom) :=
-    isComponent_map_of_isComponent (MulAut.conj g) hc₁
+    LocalCores.isComponent_map_mulEquiv (MulAut.conj g) hc₁
   have hmem : C.K₁.map (MulAut.conj g).toMonoidHom ∈ {K | IsComponent K} := hconj
   rw [C.r3_comps hcen h3] at hmem
   have h2 : g * n * g⁻¹ ∈ C.K₁.map (MulAut.conj g).toMonoidHom := ⟨n, hn, rfl⟩
@@ -349,7 +345,7 @@ variable {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G} (C : G2Ctx z S
 include C in
 theorem G2Ctx.n_eq_two_of_three (h3 : Nat.card C.F₂ = 3) : C.n = 2 := by
   have hv := C.v₂
-  rw [card_statedSL_two', h3, factorization_two_mul_sq_sub_one 3 (Or.inl rfl)] at hv
+  rw [Open.StatedAPI.card_statedSL_two, h3, factorization_two_mul_sq_sub_one 3 (Or.inl rfl)] at hv
   omega
 
 include C in

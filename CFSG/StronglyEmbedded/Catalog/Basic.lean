@@ -4,6 +4,9 @@ public import TauCeti.GroupTheory.FixedPointCandidate
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.PreambleHSU
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -35,11 +38,6 @@ variable (p : ℕ) [Fact p.Prime] (K : Type*) [Field K] [IsAlgClosed K] [CharP K
   (IsAlgClosed.lift (R := ZMod p) (M := K) (S := GaloisField p k)).toRingHom
 
 variable {p K}
-
-theorem galoisField_pow_card {k : ℕ} (hk : k ≠ 0) (y : GaloisField p k) : y ^ (p ^ k) = y := by
-  let := Fintype.ofFinite (GaloisField p k)
-  have h := FiniteField.pow_card y
-  rwa [← Nat.card_eq_fintype_card, GaloisField.card p k hk] at h
 
 theorem exists_galoisEmbedding_eq_iff {k : ℕ} (hk : k ≠ 0) (x : K) :
     (∃ y, galoisEmbedding p K k y = x) ↔ x ^ (p ^ k) = x := by
@@ -138,6 +136,6 @@ noncomputable def slFixedEquiv {k : ℕ} (hk : k ≠ 0) :
       have hc : e.symm h ∈ center _ := by
         rwa [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
           QuotientGroup.eq_one_iff] at hh
-      simpa using GorensteinWalter.preambleCenter_mem_map e hc
+      simpa using mem_center_map e hc
 
 end CFSG.BenderSuzuki.Catalog

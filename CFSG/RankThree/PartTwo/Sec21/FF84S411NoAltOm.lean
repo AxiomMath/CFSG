@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S411R
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4OmAlt
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,30 +14,12 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 open CFSG.ComponentClassification.AS81 CFSG.ComponentClassification.AS81.Sec2Omega
   CFSG.ClassicalGroups.Orthogonal MulAction
 
-theorem pm_add_left (x y z : F6) :
-    polarMinus (x + y) z = polarMinus x z + polarMinus y z := by
-  simp only [polarMinus, Pi.add_apply]
-  ring
-
-theorem pm_add_right (x y z : F6) :
-    polarMinus x (y + z) = polarMinus x y + polarMinus x z := by
-  simp only [polarMinus, Pi.add_apply]
-  ring
-
-theorem pm_smul_left (c : ZMod 2) (x z : F6) : polarMinus (c • x) z = c * polarMinus x z := by
-  simp only [polarMinus, Pi.smul_apply, smul_eq_mul]
-  ring
-
 theorem pm_zero_left (z : F6) : polarMinus 0 z = 0 := by
   simp [polarMinus]
 
-theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-theorem F6_add_self : ∀ x : F6, x + x = 0 := by decide +kernel
-
 theorem F6_sub_eq_add : ∀ a b : F6, a - b = a + b := by decide +kernel
 
-theorem tau0_add_tau0 : (tau0 : F6) + tau0 = 0 := F6_add_self _
+theorem tau0_add_tau0 : (tau0 : F6) + tau0 = 0 := add_self_F6 _
 
 theorem eich_comp_vec (k₁ k₂ x : F6) (h₁ : polarMinus k₁ tau0 = 0) (h₂ : polarMinus k₂ tau0 = 0) :
     x + polarMinus x tau0 • k₂ + (polarMinus x k₂ + qMinus k₂ * polarMinus x tau0) • tau0 +
@@ -72,9 +55,6 @@ theorem prK_tau0 : prK tau0 = 0 := by decide
 theorem prK_mem : ∀ x : F6, polarMinus x tau0 = 0 →
     polarMinus (prK x) sig0 = 0 ∧ polarMinus (prK x) tau0 = 0 := by decide +kernel
 
-theorem pm_act (g : OmG) (x y : F6) : polarMinus (g • x) (g • y) = polarMinus x y :=
-  polarMinus_apply_of_mem g.2 x y
-
 theorem smul_comm_F6 (g : OmG) (c : ZMod 2) (v : F6) : g • (c • v) = c • (g • v) :=
   map_smul (g : F6 ≃ₗ[ZMod 2] F6) c v
 
@@ -97,18 +77,18 @@ theorem conj_eichOm {h : OmG} (hh : h ∈ P2) {v : F6} (hv : polarMinus v tau0 =
     h * eichOm v * h⁻¹ = eichOm (h • v) := by
   have ht : h • tau0 = tau0 := (mem_P2.1 hh).2
   have hv' : polarMinus (h • v) tau0 = 0 := by
-    have := pm_act h v tau0
+    have := polarMinus_smul h v tau0
     rw [ht] at this
     rw [this, hv]
   refine Subtype.ext (LinearEquiv.ext fun x => ?_)
   show (h * eichOm v * h⁻¹) • x = eichOm (h • v) • x
   rw [mul_smul, mul_smul, eichOm_smul hv', eichOm_smul hv]
   have e1 : polarMinus (h⁻¹ • x) tau0 = polarMinus x tau0 := by
-    have := pm_act h (h⁻¹ • x) tau0
+    have := polarMinus_smul h (h⁻¹ • x) tau0
     rw [ht, smul_inv_smul] at this
     exact this.symm
   have e2 : polarMinus (h⁻¹ • x) v = polarMinus x (h • v) := by
-    have := pm_act h (h⁻¹ • x) v
+    have := polarMinus_smul h (h⁻¹ • x) v
     rw [smul_inv_smul] at this
     exact this.symm
   have e3 : qMinus v = qMinus (h • v) := (qMinus_apply_of_mem h.2 v).symm
@@ -154,7 +134,7 @@ theorem prK_smul_mul {g₁ : OmG} (h₁ : g₁ ∈ Eτ) (y : F6) :
   smul g x := ⟨prK (g.1 • x.1), by
     have hg := Eτ_fix_tau g.2
     have h1 : polarMinus (g.1 • x.1) tau0 = 0 := by
-      have := pm_act g.1 x.1 tau0
+      have := polarMinus_smul g.1 x.1 tau0
       rw [hg] at this
       rw [this]
       exact x.2.2
@@ -221,7 +201,7 @@ theorem Ysub_smul_P2 {h : OmG} (hh : h ∈ P2) {y : F6} (hy : y ∈ Ysub) : h �
   have ht : h • tau0 = tau0 := (mem_P2.1 hh).2
   rw [mem_Ysub] at hy ⊢
   refine ⟨?_, fun g hg => ?_⟩
-  · have := pm_act h y tau0
+  · have := polarMinus_smul h y tau0
     rw [ht] at this
     rw [this, hy.1]
   · have hg' : h⁻¹ * g * h ∈ Eτ := by
@@ -266,7 +246,7 @@ theorem sub_of_prK {a b : F6} (h : prK a = b) : a - b = 0 ∨ a - b = tau0 := by
     rw [h, sub_self]
   · right
     rw [one_smul] at h
-    rw [← h, F6_sub_eq_add, ← add_assoc, F6_add_self, zero_add]
+    rw [← h, F6_sub_eq_add, ← add_assoc, add_self_F6, zero_add]
 
 theorem F6_cancel : ∀ a b : F6, b + (a + b) = a := by decide +kernel
 
@@ -326,7 +306,7 @@ theorem Eτ_eq_eichOm {g : OmG} (hg : g ∈ Eτ) :
   have hgs : g • sig0 = sig0 + w₀ := by
     rw [hw₀, F6_cancel]
   have hB : polarMinus (g • sig0) tau0 = 1 := by
-    have := pm_act g sig0 tau0
+    have := polarMinus_smul g sig0 tau0
     rw [hgt, polarMinus_sig0_tau0] at this
     exact this
   have hw0 : polarMinus w₀ tau0 = 0 := by
@@ -339,7 +319,7 @@ theorem Eτ_eq_eichOm {g : OmG} (hg : g ∈ Eτ) :
     exact scalar_q _ _ _ h
   have key1 : ∀ y : F6, polarMinus y tau0 = 0 → g • y = y + polarMinus y w₀ • tau0 := by
     intro y hy
-    have hiso := pm_act g y sig0
+    have hiso := polarMinus_smul g y sig0
     rw [hgs] at hiso
     have hcase : ∃ c : ZMod 2, g • y = y + c • tau0 := by
       rcases Eτ_trivial_perp hg hy with h | h

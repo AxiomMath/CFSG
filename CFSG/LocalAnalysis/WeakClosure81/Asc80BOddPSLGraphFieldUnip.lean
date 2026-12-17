@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankBoundField
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoAllFields
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoGeneralLinear
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_2
 
 public section
 
@@ -126,12 +127,6 @@ private lemma map_vecMulVec (u v : Fin n → k) :
     (Matrix.vecMulVec u v).map σ = Matrix.vecMulVec (fun i => σ (u i)) (fun j => σ (v j)) := by
   ext i j
   simp [Matrix.vecMulVec_apply, map_mul]
-
-private lemma vecMulVec_mulVec_apply (u v w : Fin n → k) :
-    Matrix.vecMulVec u v *ᵥ w = (v ⬝ᵥ w) • u := by
-  rw [Matrix.vecMulVec_mulVec]
-  ext i
-  simp [MulOpposite.smul_eq_mul_unop, mul_comm]
 
 private lemma hform_adjoint {B : Matrix (Fin n) (Fin n) k} {κ : k}
     (hB2 : B * B = 1) (hBΦ : (B.map σ)ᵀ * Φ * B = κ • Φ) (x y : Fin n → k) :
@@ -331,7 +326,7 @@ private lemma rank_one_construction (hΦ : IsUnit Φ.det) (hΦh : Φ = (Φ.map �
   have hact : ∀ x : Fin n → k, (a • Matrix.vecMulVec z (fun j => ∑ k, σ (z k) * Φ k j)) *ᵥ x
       = a • (h[z, x] • z) := by
     intro x
-    rw [Matrix.smul_mulVec, vecMulVec_mulVec_apply, rowMap_dotProduct]
+    rw [Matrix.smul_mulVec, vecMulVec_mulVec_smul, rowMap_dotProduct]
   refine ⟨a • Matrix.vecMulVec z (fun j => ∑ k, σ (z k) * Φ k j), ?_, ?_, ?_, hact⟩
   · intro hN
     obtain ⟨x, hx⟩ : ∃ x : Fin n → k, h[z, x] ≠ 0 := by
@@ -451,7 +446,7 @@ private lemma rank_two_construction (hΦ : IsUnit Φ.det) (hΦh : Φ = (Φ.map �
         Matrix.vecMulVec v (fun j => ∑ k, σ (w k) * Φ k j)) *ᵥ x
       = h[v, x] • w - h[w, x] • v := by
     intro x
-    rw [Matrix.sub_mulVec, vecMulVec_mulVec_apply, vecMulVec_mulVec_apply, rowMap_dotProduct,
+    rw [Matrix.sub_mulVec, vecMulVec_mulVec_smul, vecMulVec_mulVec_smul, rowMap_dotProduct,
       rowMap_dotProduct]
   have hwv : h[w, v] = 0 := by rw [hform_comm hΦh hσ2, hvw0, map_zero]
   have hA1 : Matrix.vecMulVec w (fun j => ∑ k, σ (v k) * Φ k j) *

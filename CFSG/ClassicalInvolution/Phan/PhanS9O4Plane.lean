@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Phan.PhanS9O2Fix
 public import CFSG.ClassicalInvolution.Phan.PhanH8Gen
 import CFSG.ClassicalInvolution.Phan.PhanS9O3Num
 import CFSG.ClassicalInvolution.Phan.PhanP17Ell
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

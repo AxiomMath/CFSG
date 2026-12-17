@@ -43,7 +43,7 @@ theorem Mp_le_stab (n : D37Cfg M Mp T L V t) : Mp ≤ stabSub V :=
   insp5a_sec_Mp_le_stabSub n.std.hyp
 
 theorem L_le_Mp (n : D37Cfg M Mp T L V t) : L ≤ Mp :=
-  insp5a_sec_L_le_Mp n.std.hyp
+  n1_L_le_Mp n.std.hyp
 
 theorem Lt_le_Mp (n : D37Cfg M Mp T L V t) : conjAutSub t L ≤ Mp :=
   le_of_le_of_eq le_sup_right n.Mp_sup.symm
@@ -70,10 +70,10 @@ theorem MpT_le_M (n : D37Cfg M Mp T L V t) : Mp ⊔ T ≤ M :=
 
 theorem conj_conj (n : D37Cfg M Mp T L V t) : conjAutSub t (conjAutSub t L) = L := by
   rcases n.cases (t * t) (T.mul_mem n.tT n.tT) with h | h
-  · rw [← conjAutSub_mul]
+  · rw [← conjAutSub_mul_d36]
     exact h
   · exfalso
-    rw [conjAutSub_mul] at h
+    rw [conjAutSub_mul_d36] at h
     have h' : conjAutSub t⁻¹ (conjAutSub t (conjAutSub t L)) =
         conjAutSub t⁻¹ (conjAutSub t L) := by rw [h]
     rw [conjAutSub_inv_conjAutSub, conjAutSub_inv_conjAutSub] at h'

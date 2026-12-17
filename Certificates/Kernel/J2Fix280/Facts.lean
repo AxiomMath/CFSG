@@ -33,7 +33,7 @@ theorem get_all {a : Array ℕ} {n P : ℕ} (ha : a = unpack n 9 P)
   have hP : P < 2 ^ (n * 9) := Nat.lt_of_div_eq_zero (Nat.two_pow_pos _)
     (by rw [← Nat.shiftRight_eq_div_pow]; exact Nat.eq_of_beq_eq_true hP0)
   by_cases h : i < n
-  · exact CFSG.KC.Misc.PairCount.unpack_get h
+  · exact SporSch.unpack_getT h
   · rw [getElem!_neg _ i (by unfold unpack; rw [Array.size_ofFn]; exact h)]
     have hw : n * 9 ≤ 9 * i := by
       rw [Nat.mul_comm]

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.K1320.L4Transport
 public import CFSG.RankThree.PartOne.S12.Equivariance
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -135,14 +136,9 @@ theorem liftM_top (hψs : Function.Surjective ψ) : liftM ε ψ (⊤ : Subgroup 
 
 end
 
-omit [Group M] in
-theorem isElementaryAbelian_of_mulEquiv {p : ℕ} {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (hX : IsElementaryAbelian p X) : IsElementaryAbelian p Y :=
-  CFSG.IsElementaryAbelian.of_mulEquiv e hX
-
 theorem isElementaryAbelian_liftM {ε : ↥L →* P} {ψ : M →* P} {p : ℕ}
     (hs : Function.Surjective ε) (hi : Function.Injective ε) (hψ : Function.Injective ψ)
     {S : Subgroup M} (hS : IsElementaryAbelian p ↥S) : IsElementaryAbelian p ↥(liftM ε ψ S) :=
-  isElementaryAbelian_of_mulEquiv (liftEquiv hs hi hψ S).symm hS
+  isElementaryAbelian_of_equiv (liftEquiv hs hi hψ S).symm hS
 
 end CFSG.RankThree.PartOne.K1320

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.Balance.Reduction
 public import CFSG.RankThree.PartTwo.KFacts.AutPSU
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeModel
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -69,7 +70,7 @@ theorem psuConj_eq_one_of_primeForm (h : UnitaryFieldData p f K)
     refine ⟨MulAut.conj ((psuToPrimeForm h).symm x), hH ⟨_, rfl⟩, ?_⟩
     change MulAut.congr (psuToPrimeForm h) (MulAut.conj ((psuToPrimeForm h).symm x)) =
       MulAut.conj x
-    rw [congr_conj_apply, MulEquiv.apply_symm_apply]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply]
   have hY : primeFormConjHom h (idGram K 3)
       ⟨A, mem_primeFormUnitary_of_mem_unitaryIsom3 h A.2⟩ ∈
         localDeltaIn 3 (H.map φ.toMonoidHom) (D.map φ.toMonoidHom) := by

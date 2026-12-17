@@ -22,7 +22,6 @@ public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Certificates.WordSubgroupRel
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Pairs
-public import CFSG.Foundations
 public import CFSG.GH74.Statements
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LieType.Chevalley.LangRootArithmetic
@@ -31,7 +30,6 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoConfig
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoEscape
@@ -62,7 +60,6 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelSchreier
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
@@ -90,23 +87,11 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate3006
 public import Certificates.Certificate3008
 public import Certificates.Certificate3063
@@ -114,7 +99,6 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3082
 public import Certificates.Certificate3083
 public import Certificates.Certificate3951
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate9130
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
@@ -150,9 +134,16 @@ import CFSG.RankThree.PartOne.S10.ThetaContract
 import CFSG.RankThree.PartOne.S12.InputsBase
 import CFSG.RankThree.PartTwo.Sec19.Item194Used
 import CFSG.StronglyEmbedded
-import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
 
 public section
 
@@ -190,7 +181,7 @@ theorem kFactBlockNoG25_nineThreeTwo (hC : KFactCompParabNoG25)
     (hVM : V ≤ M) (hVV : ⁅V, V⁆ = V) {ψ' : ↥(barM M V) →* U}
     (hψ' : Function.Surjective ψ') (hd : IsG25Order (Nat.card U)) : False :=
   hC _ _ _ (LeviBlock.compParab_of_nineThreeTwo hA hL hS h2) O (barM M V) hO hPO hOc hV hPVO
-    (commutator_barM_eq_self hVM hVV) U ψ' hψ' hd
+    (AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.barM_perfect hVM hVV) U ψ' hψ' hd
 
 omit [Finite U] in
 private theorem kFactBlockNoG25_nineThreeThree_sp_aux {k : ℕ}
@@ -314,7 +305,7 @@ theorem kFactBlockNoG25_permQuotient {n : ℕ}
     {ψ' : ↥(barM M V) →* U} (hψ' : Function.Surjective ψ')
     (hd : IsG25Order (Nat.card U)) : False :=
   LeviBlock.false_of_perm_quotient_of_normal_section (P := blockParabolic M S L)
-    (W := barM M V) (O := O) hO hV hPO hPVO hOc (commutator_barM_eq_self hVM hVV) e h3U
+    (W := barM M V) (O := O) hO hV hPO hPVO hOc (AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.barM_perfect hVM hVV) e h3U
     (fun hc => LeviBlock.card_alternatingGroup_not_isG25Order n (hc ▸ hd))
     (ψ'.comp (Subgroup.subgroupOfEquivOfLe hV).toMonoidHom)
     (hψ'.comp (MulEquiv.surjective _))

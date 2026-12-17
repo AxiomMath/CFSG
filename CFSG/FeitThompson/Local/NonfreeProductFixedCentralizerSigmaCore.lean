@@ -10,6 +10,7 @@ import CFSG.FeitThompson.Local.TauOneHallFixedCentralizer
 import CFSG.FeitThompson.Local.CommonFixedActionsNormalHallFactor
 import CFSG.FeitThompson.Local.ThreePrimeComplementDecomposition
 import CFSG.FeitThompson.OddOrder.PConfigCoprimeFrobeniusAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG.FeitThompson.Proofs
 

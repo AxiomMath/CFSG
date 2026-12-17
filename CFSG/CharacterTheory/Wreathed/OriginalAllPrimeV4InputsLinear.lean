@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeIVFactsMatrix
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -10,18 +11,6 @@ open Matrix CFSG.Wreathed.CentralSL2Abelianization CFSG.Wreathed.OddFieldTorus
 open CFSG.Semidihedral.ProjectiveSL2Cover CFSG.Wreathed.OriginalAllPrime.IVFacts
 
 variable {F : Type} [Field F]
-
-theorem charP_of_card_eq_pow [Finite F] {p f : ℕ} (hp : p.Prime) (hcard : Nat.card F = p ^ f) :
-    CharP F p := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨s, hs, k, hsp, hk⟩ := FiniteField.card' (K := F)
-  rw [← Nat.card_eq_fintype_card, hcard] at hk
-  have hsr : s = p := by
-    have h1 : s ∣ p ^ f := by rw [hk]; exact dvd_pow_self s k.ne_zero
-    exact (Nat.prime_dvd_prime_iff_eq hsp hp).mp (hsp.dvd_of_dvd_pow h1)
-  rw [hsr] at hs
-  exact hs
 
 theorem trace_eq_two_of_mulVec_eq {Z : SpecialLinearGroup (Fin 2) F} {v : Fin 2 → F}
     (hv : v ≠ 0) (hZ : (Z : Matrix (Fin 2) (Fin 2) F) *ᵥ v = v) :
@@ -209,17 +198,17 @@ theorem mem_torus_of_commute {w Z : SpecialLinearGroup (Fin 2) F} (hw : w ∈ to
       ext i j
       fin_cases i <;> fin_cases j
       · change (w : Matrix (Fin 2) (Fin 2) F) 0 0 = (minusIdentity F : Matrix (Fin 2) (Fin 2) F) 0 0
-        rw [minusIdentity_coe]
+        rw [CentralSL2.minusIdentity_val]
         simp only [Matrix.neg_apply, Matrix.one_apply_eq]
         linear_combination h
       · change (w : Matrix (Fin 2) (Fin 2) F) 0 1 = (minusIdentity F : Matrix (Fin 2) (Fin 2) F) 0 1
-        rw [minusIdentity_coe, k2, hβ]
+        rw [CentralSL2.minusIdentity_val, k2, hβ]
         simp
       · change (w : Matrix (Fin 2) (Fin 2) F) 1 0 = (minusIdentity F : Matrix (Fin 2) (Fin 2) F) 1 0
-        rw [minusIdentity_coe, hβ]
+        rw [CentralSL2.minusIdentity_val, hβ]
         simp
       · change (w : Matrix (Fin 2) (Fin 2) F) 1 1 = (minusIdentity F : Matrix (Fin 2) (Fin 2) F) 1 1
-        rw [minusIdentity_coe, k1]
+        rw [CentralSL2.minusIdentity_val, k1]
         simp only [Matrix.neg_apply, Matrix.one_apply_eq]
         linear_combination h
   have hm := congrArg (fun A : SpecialLinearGroup (Fin 2) F => (A : Matrix (Fin 2) (Fin 2) F)) hZ

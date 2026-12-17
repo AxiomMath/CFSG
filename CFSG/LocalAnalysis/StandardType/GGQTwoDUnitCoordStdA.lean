@@ -19,50 +19,9 @@ theorem qtwoDB32_sum_basis (m : ℕ) (v : DVec m) :
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [Pi.basisFun_repr]
 
-theorem qtwoDB32_dPerm_eval (m : ℕ) (σ : Equiv.Perm (Fin m)) (v : DVec m) (i : Fin m) :
-    dPerm m σ v i = v (σ.symm i) := by
-  have hlin : (LinearMap.proj i).comp (dPerm m σ : DVec m →ₗ[ZMod 3] DVec m) =
-      LinearMap.proj (σ.symm i) := by
-    refine (dBasis m).ext fun k => ?_
-    change (dPerm m σ (dBasis m k)) i = (dBasis m k) (σ.symm i)
-    rw [dPerm_apply]
-    simp only [dBasis, Pi.basisFun_apply]
-    by_cases h : σ k = i
-    · have hk : σ.symm i = k := by rw [← h, Equiv.symm_apply_apply]
-      rw [h, hk, Pi.single_eq_same, Pi.single_eq_same]
-    · have hk : σ.symm i ≠ k := fun hh => h (by rw [← hh]; exact Equiv.apply_symm_apply σ i)
-      rw [Pi.single_eq_of_ne (show i ≠ σ k from fun hh => h hh.symm),
-        Pi.single_eq_of_ne hk]
-  have := congrArg (fun f : DVec m →ₗ[ZMod 3] ZMod 3 => f v) hlin
-  simpa [LinearMap.comp_apply, LinearMap.proj_apply] using this
-
 theorem qtwoDB32_dPerm_apply_self (m : ℕ) (σ : Equiv.Perm (Fin m)) (v : DVec m)
     (i : Fin m) : dPerm m σ v (σ i) = v i := by
   rw [qtwoDB32_dPerm_eval, Equiv.symm_apply_apply]
-
-theorem qtwoDB32_dTau_action (m : ℕ) (sgn : Bool) {a b : Fin m} (hab : a ≠ b) (i : Fin m) :
-    dTau m sgn a b (dBasis m i) =
-      (if sgn then (if i = a ∨ i = b then (-1 : ZMod 3) else 1) else 1) •
-        dBasis m (Equiv.swap a b i) := by
-  by_cases hia : i = a
-  · subst hia
-    rw [dTau_apply_left m sgn hab]
-    cases sgn <;> simp [Equiv.swap_apply_left]
-  · by_cases hib : i = b
-    · subst hib
-      rw [dTau_apply_right m sgn hab]
-      cases sgn <;> simp [Equiv.swap_apply_right]
-    · rw [dTau_apply_of_ne m sgn hia hib]
-      cases sgn <;> simp [Equiv.swap_apply_of_ne_of_ne hia hib, hia, hib]
-
-theorem qtwoDB32_smul_basis_inj {m : ℕ} {c c' : ZMod 3} {i j : Fin m}
-    (hc : c ≠ 0) (h : c • dBasis m i = c' • dBasis m j) : i = j := by
-  by_contra hne
-  have hval := congrFun h i
-  rw [Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul] at hval
-  simp only [dBasis, Pi.basisFun_apply] at hval
-  rw [Pi.single_eq_same, Pi.single_eq_of_ne hne, mul_zero, mul_one] at hval
-  exact hc hval
 
 @[expose] noncomputable def qtwoDB32_proj (m : ℕ) (g : dEven m) : Equiv.Perm (Fin m) :=
   Classical.choose g.2
@@ -116,7 +75,7 @@ theorem qtwoDB32_proj_dTau (m : ℕ) (sgn : Bool) {a b : Fin m} (hab : a ≠ b) 
     · rw [ite_eq_right h]
       exact one_ne_zero
   · change dTau m sgn a b (dBasis m i) = _
-    rw [qtwoDB32_dTau_action m sgn hab i]
+    rw [plh_dTau_action m sgn hab i]
 
 theorem qtwoDB32_phi_mem {m : ℕ}
     (φ : Equiv.Perm (Fin m) →* (DVec m ≃ₗ[ZMod 3] DVec m))
@@ -195,21 +154,11 @@ theorem qtwoDB32_addHom_smul {m : ℕ} (T : DVec m →+ DVec m) (a : ZMod 3) (x 
   have ha : a = 0 ∨ a = 1 ∨ a = -1 := by revert a; decide
   rcases ha with rfl | rfl | rfl <;> simp [neg_smul]
 
-theorem qtwoDB32_dPerm_const {m : ℕ} (σ : Equiv.Perm (Fin m)) (c : ZMod 3) :
-    dPerm m σ (fun _ => c) = fun _ => c := by
-  funext j
-  rw [qtwoDB32_dPerm_eval]
-
 @[expose] noncomputable def qtwoDB32_dPermHom (m : ℕ) :
     Equiv.Perm (Fin m) →* (DVec m ≃ₗ[ZMod 3] DVec m) where
   toFun := dPerm m
   map_one' := dPerm_one m
   map_mul' := dPerm_mul m
-
-theorem qtwoDB32_dPerm_inv (m : ℕ) (ρ : Equiv.Perm (Fin m)) :
-    (dPerm m ρ)⁻¹ = dPerm m ρ⁻¹ := by
-  refine inv_eq_of_mul_eq_one_right ?_
-  rw [← dPerm_mul, mul_inv_cancel, dPerm_one]
 
 @[expose] def qtwoDB32_dSgn (sgn : Bool) : ZMod 3 := if sgn then -1 else 1
 

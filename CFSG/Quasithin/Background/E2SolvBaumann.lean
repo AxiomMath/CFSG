@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.E2SolvStruct
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -41,8 +43,8 @@ theorem commutator_alpha_mem_of_isMaxElemAbelian (hred : IsTwoReducedIn H V)
     (hA : IsMaxElemAbelian T A) {x a : G}
     (hx : x ∈ omegaOneCenterOf (thompsonJ (T ⊓ Subgroup.centralizer (V : Set G))))
     (ha : a ∈ A) : x * a * x⁻¹ * a⁻¹ ∈ V := by
-  have hVT : V ≤ T := (MinParabolic.le_pCoreOf_of_isTwoReduced hred).trans
-    (B6.pCoreOf_two_le_of_isSylowTwoOf hT)
+  have hVT : V ≤ T := (A4.le_pCoreOf_of_isTwoReducedIn hred).trans
+    (pCoreOf_le_of_isSylowTwoOf hT)
   have hTN : T ≤ Subgroup.normalizer (V : Set G) := hT.1.trans hred.2.1
   obtain ⟨-, -, -, h4⟩ := alpha_facts hred.2.2.1 hVT hTN
     (not_strong (hV := hred.2.2.1) hred hsolv hT hJ)
@@ -51,7 +53,7 @@ theorem commutator_alpha_mem_of_isMaxElemAbelian (hred : IsTwoReducedIn H V)
     inf_le_left.trans (hA.1.trans hTN)
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hAN] at hxA
   obtain ⟨c, hc, v, hv, rfl⟩ := hxA
-  have hca : c * a = a * c := isElemAbelian_comm hA.2.1 hc.1 ha
+  have hca : c * a = a * c := LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 hc.1 ha
   have hcv : ∀ w ∈ V, c * w = w * c := fun w hw =>
     (Subgroup.mem_centralizer_iff.mp hc.2 w hw).symm
   have hav : a * v⁻¹ * a⁻¹ ∈ V :=
@@ -119,20 +121,6 @@ theorem cjSub_thompsonJ_le_commCentralizer (h : MinParabolic H T M) (hred : IsTw
   have := conj_mem_commCentralizer (le_normalizer_alpha h hred hJ hy) (hred.2.1 hy) (hJle hz)
   simpa [mul_assoc] using this
 
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers {M' : Type*} [Group M'] {t x : M'} (ht : t ^ 2 = 1)
-    (hx : x ∈ Subgroup.zpowers t) : x = 1 ∨ x = t := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  obtain ⟨q, r, hr, hk⟩ : ∃ q r : ℤ, (r = 0 ∨ r = 1) ∧ k = 2 * q + r :=
-    ⟨k / 2, k % 2, by omega, by omega⟩
-  have h2 : t ^ (2 : ℤ) = 1 := by simpa [zpow_two, pow_two] using ht
-  rw [hk, zpow_add, zpow_mul, h2, one_zpow, one_mul]
-  rcases hr with rfl | rfl
-  · left
-    simp
-  · right
-    simp
-
 theorem Blocks.le_sup_zpowers (B : Blocks hV H 𝓗 I) {L : Subgroup (MulAut (IntMod V hV))}
     (hL : L ∈ I) {t t' : MulAut (IntMod V hV)} (ht : t ∈ L) (ht' : t' ∈ L)
     (ht2 : orderOf t = 2) (ht'2 : orderOf t' = 2) (hne : t ≠ t') :
@@ -153,7 +141,7 @@ theorem Blocks.le_sup_zpowers (B : Blocks hV H 𝓗 I) {L : Subgroup (MulAut (In
     have hmem : t' ∈ Subgroup.zpowers t := heq ▸ (le_sup_right : Subgroup.zpowers t' ≤ Z)
       (Subgroup.mem_zpowers t')
     have htsq : t ^ 2 = 1 := by rw [← ht2]; exact pow_orderOf_eq_one t
-    rcases eq_one_or_eq_of_mem_zpowers htsq hmem with h1 | h1
+    rcases mem_zpowers_of_sq htsq hmem with h1 | h1
     · rw [h1, orderOf_one] at ht'2
       norm_num at ht'2
     · exact hne h1.symm
@@ -263,7 +251,7 @@ theorem Blocks.exists_twoResidual_le (B : Blocks hV H 𝓗 I) (h : MinParabolic 
     have hk' : k ∈ ((I₀ ⊔ pCoreOf 2 H : Subgroup G) : Set G) := hKIQ hk
     rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hI₀N] at hk'
     obtain ⟨i, hi, q, hq, rfl⟩ := hk'
-    have hqT : q ∈ T := B6.pCoreOf_two_le_of_isSylowTwoOf hT hq
+    have hqT : q ∈ T := pCoreOf_le_of_isSylowTwoOf hT hq
     have hJTN : T ≤ Subgroup.normalizer (thompsonJ T : Set G) :=
       Subgroup.le_normalizer.trans (normalizer_le_normalizer_thompsonJ T)
     have hz' : (q * t) * z * (q * t)⁻¹ ∈ thompsonJ T :=
@@ -277,7 +265,7 @@ theorem Blocks.exists_twoResidual_le (B : Blocks hV H 𝓗 I) (h : MinParabolic 
     have h1 : thompsonJ T ≤ pCoreOf 2 H :=
       h.le_pCoreOf_of_isPGroup_of_le_kerIn (hT.2.1.to_le (thompsonJ_le_self T))
         ((le_conjClosure _ _).trans hle)
-    exact h1.trans (MinParabolic.pCoreOf_le_centralizer hred)
+    exact h1.trans (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hred)
   have hclH : conjClosure (thompsonJ T) H ≤ H :=
     conjClosure_le fun y hy z hz => H.mul_mem (H.mul_mem hy (hJTH hz)) (H.inv_mem hy)
   have hKcl := (h.le_kerIn_or_twoResidual_le hclH (le_normalizer_conjClosure _ _)).resolve_left
@@ -427,7 +415,7 @@ theorem W_decomp_two {W X₁ X₂ L J : Subgroup G} (hW : IsElemAbelian 2 W) (hV
         W ⊓ Subgroup.centralizer ((X₁ ⊔ X₂ : Subgroup G) : Set G) ∧
       W = V ⊔ (W ⊓ Subgroup.centralizer (L : Set G)) := by
   set I := X₁ ⊔ X₂ with hI
-  have hcommW : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := fun a ha b hb => isElemAbelian_comm hW ha hb
+  have hcommW : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hW ha hb
   have hrank : ∀ {X : Subgroup G}, X ≤ I → (∃ g ∈ I, cjSub g X ≤ J) →
       rkIdx (fixV (autI hW X)) = rkIdx (fixV (autI hV X)) := by
     rintro X hXI ⟨g, hg, hgX⟩
@@ -497,7 +485,7 @@ theorem W_decomp_two {W X₁ X₂ L J : Subgroup G} (hW : IsElemAbelian 2 W) (hV
       rw [← h17a] at h1
       exact (mem_fixV_autI hW hLNW (IntMod.mk hW ⟨x, hxW⟩)).1 h1
   · symm
-    refine eq_of_le_of_rk_le_of_isPGroup (isPGroup_of_isElemAbelian hW)
+    refine eq_of_le_of_rk_le_of_isPGroup (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hW)
       (sup_le hVW inf_le_left) ?_
     omega
 

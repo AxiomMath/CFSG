@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S153DGen2
 public import CFSG.Quasithin.SteinbergBSResidualCentralizer
 public import CFSG.LocalAnalysis.QuasithinUnique.EscapingLocalAux
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -28,41 +29,6 @@ structure SzLift {G : Type} [Group G] (L P : Subgroup G) : Prop where
 section Lift
 
 variable {G : Type} [Group G] [Finite G] {L P : Subgroup G}
-
-omit [Finite G] in
-theorem mem_centerOf_iff_center {z : ↥L} :
-    (z : G) ∈ centerOf L ↔ z ∈ Subgroup.center ↥L := by
-  rw [centerOf, Subgroup.mem_inf, Subgroup.mem_centralizer_iff, Subgroup.mem_center_iff]
-  constructor
-  · rintro ⟨-, h⟩ g
-    exact Subtype.ext (h g g.2)
-  · intro h
-    refine ⟨z.2, fun g hg => ?_⟩
-    have := congrArg Subtype.val (h ⟨g, hg⟩)
-    exact this
-
-omit [Finite G] in
-theorem mem_normalizer_subgroupOf_iff (hPL : P ≤ L) (l : ↥L) :
-    l ∈ Subgroup.normalizer ((P.subgroupOf L : Subgroup ↥L) : Set ↥L) ↔
-      (l : G) ∈ Subgroup.normalizer (P : Set G) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h g
-    constructor
-    · intro hg
-      have := (h ⟨g, hPL hg⟩).mp (Subgroup.mem_subgroupOf.mpr hg)
-      exact Subgroup.mem_subgroupOf.mp this
-    · intro hg
-      have hgL : g ∈ L := by
-        have h1 : (l : G) * g * (l : G)⁻¹ ∈ L := hPL hg
-        have h2 : (l : G)⁻¹ * ((l : G) * g * (l : G)⁻¹) * (l : G) ∈ L :=
-          L.mul_mem (L.mul_mem (L.inv_mem l.2) h1) l.2
-        simpa [mul_assoc] using h2
-      have := (h ⟨g, hgL⟩).mpr (Subgroup.mem_subgroupOf.mpr hg)
-      exact Subgroup.mem_subgroupOf.mp this
-  · intro h g
-    have := h g
-    simpa [Subgroup.mem_subgroupOf] using this
 
 theorem szLift_of_facts (hq : CFSG.IsQuasisimple ↥L) (hPL : P ≤ L)
     (hZP : ∀ z ∈ Subgroup.center ↥L, (z : G) ∈ P) (hP2 : IsPGroup 2 P)
@@ -103,7 +69,7 @@ theorem szLift_of_facts (hq : CFSG.IsQuasisimple ↥L) (hPL : P ≤ L)
     have hBW' : Subgroup.normalizer (P' : Set ↥L) ≤ W' := by
       intro l hl
       rw [Subgroup.mem_subgroupOf]
-      exact hBW ⟨l.2, (mem_normalizer_subgroupOf_iff hPL l).mp hl⟩
+      exact hBW ⟨l.2, (kg7One_mem_normalizer_iff hPL l).mp hl⟩
     have hkerW : π.ker ≤ W' := by
       rw [hker]
       exact hZP'.trans (hP'N.trans hBW')
@@ -118,7 +84,7 @@ theorem szLift_of_facts (hq : CFSG.IsQuasisimple ↥L) (hPL : P ≤ L)
       refine le_antisymm (fun w hw => ?_) hBW
       have hw' : (⟨w, hWL hw⟩ : ↥L) ∈ W' := Subgroup.mem_subgroupOf.mpr hw
       rw [hW'eq, ← h, hNcomap] at hw'
-      exact ⟨hWL hw, (mem_normalizer_subgroupOf_iff hPL _).mp hw'⟩
+      exact ⟨hWL hw, (kg7One_mem_normalizer_iff hPL _).mp hw'⟩
     · right
       have htop := hf.coatom.2 _ h
       refine le_antisymm hWL fun l hl => ?_
@@ -133,7 +99,7 @@ theorem szLift_of_facts (hq : CFSG.IsQuasisimple ↥L) (hPL : P ≤ L)
       obtain ⟨p', hp', rfl⟩ := ht
       have hc : (⟨x, hx⟩ * p' * ⟨x, hx⟩⁻¹ * p'⁻¹ : ↥L) ∈ Z := by
         have := hcomm (p' : G) (Subgroup.mem_subgroupOf.mp hp')
-        exact mem_centerOf_iff_center.mp this
+        exact C35Pf.mem_centerOf_iff.mp this
       have hπc : π (⟨x, hx⟩ * p' * ⟨x, hx⟩⁻¹ * p'⁻¹) = 1 := by
         rw [← MonoidHom.mem_ker, hker]
         exact hc
@@ -166,7 +132,7 @@ theorem szLift_of_facts (hq : CFSG.IsQuasisimple ↥L) (hPL : P ≤ L)
     have : π ⟨h, hHL hh⟩ ∈ Subgroup.normalizer (T : Set (↥L ⧸ Z)) := h1 ⟨_, hh', rfl⟩
     have : (⟨h, hHL hh⟩ : ↥L) ∈ Subgroup.normalizer (P' : Set ↥L) := by
       rw [← hNcomap]; exact this
-    exact (mem_normalizer_subgroupOf_iff hPL _).mp this
+    exact (kg7One_mem_normalizer_iff hPL _).mp this
   ·
     intro y hyL hy3 hyc
     have hchar : Z.Characteristic := inferInstance
@@ -186,7 +152,7 @@ theorem szLift_of_facts (hq : CFSG.IsQuasisimple ↥L) (hPL : P ≤ L)
       obtain ⟨l, rfl⟩ := hsurj b
       have hl : l ∈ Subgroup.normalizer (P' : Set ↥L) := by rw [← hNcomap]; exact hb
       have hlN : (l : G) ∈ Subgroup.normalizer (P : Set G) :=
-        (mem_normalizer_subgroupOf_iff hPL l).mp hl
+        (kg7One_mem_normalizer_iff hPL l).mp hl
       have hlB : (l : G) ∈ L ⊓ Subgroup.normalizer (P : Set G) := ⟨l.2, hlN⟩
       have hlinv : (l : G)⁻¹ ∈ L ⊓ Subgroup.normalizer (P : Set G) :=
         (L ⊓ Subgroup.normalizer (P : Set G)).inv_mem hlB
@@ -240,7 +206,7 @@ theorem szLift_of_isSz
   have hPL : P ≤ L := hP.1
   have hZP : ∀ z ∈ Subgroup.center ↥L, (z : G) ∈ P := by
     intro z hz
-    have h1 : (z : G) ∈ centerOf L := mem_centerOf_iff_center.mpr hz
+    have h1 : (z : G) ∈ centerOf L := C35Pf.mem_centerOf_iff.mpr hz
     rw [hZ] at h1
     exact QuasithinUnique.EscapingLocal.pCoreOf_le_of_isSylowTwoOf hP h1
   have hP2 : IsPGroup 2 P := hP.2.1

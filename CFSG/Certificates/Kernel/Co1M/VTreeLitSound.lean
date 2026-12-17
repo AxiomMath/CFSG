@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.Kernel.J4Q.RepVOrb
 public import Certificates.Data.Kernel.Co1M.VTreeLit
 import CFSG.Certificates.Kernel.J4Q.VOrbTree
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_7
 
 public section
 
@@ -14,17 +17,6 @@ open CFSG.KC.J4Q CFSG.KC.LQT.Syl CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Co1.
 
 private theorem andB_true (a b : Bool) : andB a b = true ↔ a = true ∧ b = true := by
   cases a <;> cases b <;> decide
-
-private theorem dropK_eq : ∀ (n : Nat) (l : List Nat), dropK n l = l.drop n
-  | 0, l => rfl
-  | n + 1, l => by
-    change List.rec (motive := fun _ => List Nat) List.nil (fun _ t _ => t) (dropK n l) = _
-    rw [dropK_eq n l, ← List.tail_drop]
-    cases l.drop n <;> rfl
-
-private theorem headK_drop (n : Nat) (l : List Nat) : headK (l.drop n) = l.getD n 0 := by
-  rw [List.getD_eq_getElem?_getD, ← List.head?_drop]
-  cases l.drop n <;> rfl
 
 private theorem vtGo_sound (rm : Nat) (Rs : List (List Nat)) (P : List Nat) :
     ∀ (ch : List Nat) (ci k : Nat), vtGo rm Rs ch (P.drop ci) ci k = true →
@@ -43,42 +35,16 @@ private theorem vtGo_sound (rm : Nat) (Rs : List (List Nat)) (P : List Nat) :
     simp only [andB_true, Nat.ble_eq, Nat.blt_eq, Nat.beq_eq] at h
     obtain ⟨h1, h2, h3, h4, h5⟩ := h
     have hd : dropK (Nat.shiftRight e 114 - ci) (P.drop ci) = P.drop (Nat.shiftRight e 114) := by
-      rw [dropK_eq, List.drop_drop, Nat.add_sub_cancel' h1]
+      rw [J4Q.dropK_eq, List.drop_drop, Nat.add_sub_cancel' h1]
     rw [hd] at h4 h5
     cases j with
     | zero =>
       refine ⟨by simpa using h2, h3, ?_⟩
-      rw [← headK_drop]
+      rw [← J4Q.headK_drop]
       exact h4
     | succ j =>
       obtain ⟨ha, hb, hc⟩ := vtGo_sound rm Rs P ch _ (k + 1) h5 j (by simpa using hj)
       exact ⟨by simp only [List.getD_cons_succ]; omega, hb, hc⟩
-
-private theorem flatten_index {B : Nat} : ∀ {chs : List (List Nat)},
-    (∀ i, i + 1 < chs.length → (chs.getD i []).length = B) →
-    ∀ t < chs.flatten.length, ∃ i < chs.length, ∃ j < (chs.getD i []).length,
-      t = B * i + j ∧ chs.flatten.getD t 0 = (chs.getD i []).getD j 0
-  | [], _, t, ht => by simp at ht
-  | c :: cs, hB, t, ht => by
-    rw [List.flatten_cons, List.length_append] at ht
-    by_cases htc : t < c.length
-    · refine ⟨0, by simp, t, by simpa using htc, by simp, ?_⟩
-      rw [List.flatten_cons, List.getD_append _ _ _ _ htc]
-      rfl
-    · have hcs : cs ≠ [] := by
-        rintro rfl
-        simp at ht
-        omega
-      have hcB : c.length = B := by
-        have := hB 0 (by simpa using List.length_pos_of_ne_nil hcs)
-        simpa using this
-      obtain ⟨i, hi, j, hj, he, hg⟩ := flatten_index (chs := cs)
-        (fun i hi => by simpa using hB (i + 1) (by simpa using hi)) (t - c.length) (by omega)
-      refine ⟨i + 1, by simpa using hi, j, by simpa using hj, ?_, ?_⟩
-      · rw [Nat.mul_succ]
-        omega
-      · rw [List.flatten_cons, List.getD_append_right _ _ _ _ (by omega)]
-        simpa using hg
 
 private theorem vecLFrom_eq (x : Nat) (g : Nat → Nat) : ∀ (rs : List Nat) (k acc : Nat),
     (∀ i < rs.length, rs.getD i 0 = g (k + i)) →
@@ -125,13 +91,6 @@ private theorem foldl_lt {f : Nat → Nat → Nat} {n : Nat} : ∀ (l : List Nat
   | j :: l, acc, h, hf => foldl_lt l _ (hf j (by simp) acc h)
       (fun j' hj' => hf j' (List.mem_cons_of_mem _ hj'))
 
-private theorem vecMulN_lt (R : Array Nat) (hR : ∀ j : Nat, R[j]?.getD 0 < 2 ^ 24) (v : Nat) :
-    vecMulN 24 R v < 2 ^ 24 :=
-  foldl_lt _ 0 (by decide) fun j _ a ha => by
-    split
-    · exact Nat.xor_lt_two_pow ha (hR j)
-    · exact ha
-
 private theorem transposeRows_lt (M : Array Nat) (j : Nat) :
     (transposeRows 24 M)[j]?.getD 0 < 2 ^ 24 := by
   by_cases hj : j < 24
@@ -168,10 +127,6 @@ private theorem distinctKeys_of_nodup {l : List Nat} (h : l.Nodup) : distinctKey
   refine strictInc_of_pairwise ((hs.and hn).imp fun ⟨hab, hne⟩ => ?_)
   simp only [keyLe, decide_eq_true_iff] at hab
   omega
-
-private theorem toArray_getElem! (l : List Nat) (i : Nat) : l.toArray[i]! = l.getD i 0 := by
-  simp [List.getD_eq_getElem?_getD, getElem!_def]
-  cases l[i]? <;> rfl
 
 theorem vtLit_size (rm root : Nat) (EN : List Nat) :
     (vtLit rm root EN).pts.size = EN.length + 1 := by
@@ -220,7 +175,7 @@ theorem vtLit_sound {Gr : Array (Array Nat)} {Rs : List (List Nat)} {rm : Nat}
     obtain ⟨i, hi, j, hj, hkij, hg⟩ := flatten_index _hchs k hk
     have ht := _htree i hi
     unfold vtChunkK at ht
-    rw [dropK_eq] at ht
+    rw [J4Q.dropK_eq] at ht
     obtain ⟨h1, h2, h3⟩ := vtGo_sound rm Rs _ _ _ _ ht j hj
     rw [← hg] at h1 h2 h3
     refine ⟨by omega, by omega, ?_⟩
@@ -252,7 +207,7 @@ theorem vtLit_sound {Gr : Array (Array Nat)} {Rs : List (List Nat)} {rm : Nat}
     intro hi
     rw [hAl] at hi
     unfold vtreePointOK
-    simp only [toArray_getElem!, Bool.and_eq_true, decide_eq_true_iff]
+    simp only [arr_get, Bool.and_eq_true, decide_eq_true_iff]
     rcases i with _ | k
     · refine ⟨by rw [hA, vptsK]; simpa using _hroot, by simp [hA, vptsK]⟩
     · have hk : k < chs.flatten.length := by omega
@@ -268,7 +223,7 @@ theorem vtLit_sound {Gr : Array (Array Nat)} {Rs : List (List Nat)} {rm : Nat}
       rw [hAk k hk, hpar, hlab]
       refine ⟨?_, ?_⟩
       · rw [h3]
-        exact vecMulN_lt _ (hlt _ h2) _
+        exact Co1Orb.vecMulN_lt24 _ (hlt _ h2) _
       · simp only [Nat.add_one_ne_zero, beq_iff_eq, ite_false, Bool.and_eq_true,
           decide_eq_true_iff, beq_iff_eq]
         exact ⟨⟨h1, by rw [hGtd, Array.size_map]; exact h2⟩, h3⟩

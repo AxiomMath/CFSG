@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.OrthModel
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -19,36 +21,6 @@ theorem s16k_single_inl_dot (i : Fin m) (v : Fin m ⊕ Fin m → K) :
 theorem s16k_single_inr_dot (i : Fin m) (v : Fin m ⊕ Fin m → K) :
     (Pi.single (Sum.inr i) 1 : Fin m ⊕ Fin m → K) ⬝ᵥ (plusM m K *ᵥ v) = v (Sum.inl i) := by
   rw [single_dot_plusM]; rfl
-
-theorem s16k_Q_add_smul {ι K : Type} [Fintype ι] [Field K]
-    {Q : (ι → K) → K} {M : Matrix ι ι K} (h : IsQuadWith Q M) {a w : ι → K}
-    (hQw : Q w = 0) (haw : a ⬝ᵥ (M *ᵥ w) = 0) (μ : K) :
-    Q (a + μ • w) = Q a := by
-  rw [h.add, h.smul, hQw, Matrix.mulVec_smul, dotProduct_smul, haw, smul_eq_mul]
-  ring
-
-theorem s16k_dot_add_smul {ι K : Type} [Fintype ι] [Field K]
-    {M : Matrix ι ι K} {a b w : ι → K} (hww : w ⬝ᵥ (M *ᵥ w) = 0) (μ μ' : K) :
-    (a + μ • w) ⬝ᵥ (M *ᵥ (b + μ' • w)) =
-      a ⬝ᵥ (M *ᵥ b) + μ' * (a ⬝ᵥ (M *ᵥ w)) + μ * (w ⬝ᵥ (M *ᵥ b)) := by
-  simp only [Matrix.mulVec_add, Matrix.mulVec_smul, dotProduct_add, add_dotProduct,
-    dotProduct_smul, smul_dotProduct, smul_eq_mul, hww]
-  ring
-
-theorem s16k_dot_add_smul_eq {ι K : Type} [Fintype ι] [Field K]
-    {M : Matrix ι ι K} {a b w : ι → K} (hww : w ⬝ᵥ (M *ᵥ w) = 0)
-    (haw : a ⬝ᵥ (M *ᵥ w) = 0) (hwb : w ⬝ᵥ (M *ᵥ b) = 0) (μ μ' : K) :
-    (a + μ • w) ⬝ᵥ (M *ᵥ (b + μ' • w)) = a ⬝ᵥ (M *ᵥ b) := by
-  rw [s16k_dot_add_smul hww, haw, hwb, mul_zero, mul_zero, add_zero, add_zero]
-
-theorem s16k_v_add_smul {ι K : Type} [Fintype ι] [Field K] [CharP K 2]
-    {M : Matrix ι ι K} {a w v : ι → K} (hvw : v ⬝ᵥ (M *ᵥ w) ≠ 0) :
-    v ⬝ᵥ (M *ᵥ (a + (v ⬝ᵥ (M *ᵥ a) / (v ⬝ᵥ (M *ᵥ w))) • w)) = 0 := by
-  have hμ : (v ⬝ᵥ (M *ᵥ a) / (v ⬝ᵥ (M *ᵥ w))) * (v ⬝ᵥ (M *ᵥ w)) = v ⬝ᵥ (M *ᵥ a) :=
-    div_mul_cancel₀ _ hvw
-  simp only [Matrix.mulVec_add, Matrix.mulVec_smul, dotProduct_add, dotProduct_smul,
-    smul_eq_mul]
-  linear_combination (v ⬝ᵥ (M *ᵥ a)) * two_eq_zero_K (K := K) + hμ
 
 theorem s16k_pairs_of_singular_explicit {ι K : Type} [Fintype ι] [Field K] [CharP K 2]
     {Q : (ι → K) → K} {M : Matrix ι ι K} (h : IsQuadWith Q M)
@@ -96,18 +68,6 @@ theorem s16k_pairs_of_singular_explicit {ι K : Type} [Fintype ι] [Field K] [Ch
   · exact s16k_v_add_smul hvwc
   · exact s16k_v_add_smul hvwc
 
-theorem s16k_exists_two_ne {m : ℕ} (hm : 4 ≤ m) (c₁ c₂ : Fin m) :
-    ∃ i j : Fin m, i ≠ j ∧ i ≠ c₁ ∧ i ≠ c₂ ∧ j ≠ c₁ ∧ j ≠ c₂ := by
-  have hcard : 1 < ((Finset.univ.erase c₁).erase c₂).card := by
-    rw [Finset.card_erase_eq_ite, Finset.card_erase_eq_ite, Finset.card_univ,
-      Fintype.card_fin]
-    split_ifs <;> omega
-  obtain ⟨i, hi, j, hj, hij⟩ := Finset.one_lt_card.mp hcard
-  have hi2 : i ≠ c₂ ∧ i ∈ Finset.univ.erase c₁ := Finset.mem_erase.mp hi
-  have hj2 : j ≠ c₂ ∧ j ∈ Finset.univ.erase c₁ := Finset.mem_erase.mp hj
-  exact ⟨i, j, hij, (Finset.mem_erase.mp hi2.2).1, hi2.1,
-    (Finset.mem_erase.mp hj2.2).1, hj2.1⟩
-
 def s16k_plusD (i j : Fin m) : Fin m ⊕ Fin m → K :=
   Pi.single (Sum.inl i) 1 + Pi.single (Sum.inr i) 1 + Pi.single (Sum.inl j) 1
 
@@ -132,7 +92,7 @@ theorem s16k_dot_plusA_plusD [CharP K 2] {i j : Fin m} (hij : i ≠ j) :
   unfold plusA
   rw [add_dotProduct, s16k_single_inl_dot, s16k_single_inr_dot]
   simp [s16k_plusD, hij]
-  linear_combination two_eq_zero_K (K := K)
+  linear_combination RankThree.GF2n.Smith81.seg_two (K := K)
 
 theorem s16k_dot_plusB_plusA [CharP K 2] {i j : Fin m} (hij : i ≠ j) :
     plusB i j ⬝ᵥ (plusM m K *ᵥ plusA j) = 0 := by
@@ -140,7 +100,7 @@ theorem s16k_dot_plusB_plusA [CharP K 2] {i j : Fin m} (hij : i ≠ j) :
   rw [add_dotProduct, add_dotProduct, s16k_single_inl_dot, s16k_single_inl_dot,
     s16k_single_inr_dot]
   simp [hij]
-  linear_combination two_eq_zero_K (K := K)
+  linear_combination RankThree.GF2n.Smith81.seg_two (K := K)
 
 theorem s16k_dot_plusB_plusD [CharP K 2] {i j : Fin m} (hij : i ≠ j) :
     plusB i j ⬝ᵥ (plusM m K *ᵥ s16k_plusD (K := K) i j) = 0 := by
@@ -148,7 +108,7 @@ theorem s16k_dot_plusB_plusD [CharP K 2] {i j : Fin m} (hij : i ≠ j) :
   rw [add_dotProduct, add_dotProduct, s16k_single_inl_dot, s16k_single_inl_dot,
     s16k_single_inr_dot]
   simp [s16k_plusD, hij.symm]
-  linear_combination two_eq_zero_K (K := K)
+  linear_combination RankThree.GF2n.Smith81.seg_two (K := K)
 
 theorem s16k_plusD_apply_eq_zero {i j : Fin m} {r : Fin m ⊕ Fin m}
     (hi : plusIdx r ≠ i) (hj : plusIdx r ≠ j) :

@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol78F514Fin
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78F514Iso
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78F514L0
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78F514T3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public noncomputable section
 
@@ -37,7 +41,7 @@ theorem conj_t_eq_of_mem_R {x : G} (hx : x ∈ centralizer ({z * t} : Set G))
       _ = z * t * (x⁻¹ * t * x) := by rw [hxd]
   have hmem : x⁻¹ * z * x ∈ S ⊓ L ⊔ conjugate (S ⊓ L) s := by
     rw [hzx]
-    exact mul_mem (mul_mem (mem_sup_right H.z_mem_Rs) (mem_sup_left H.sec5.tR)) (mem_sup_left hxR)
+    exact mul_mem (mul_mem (Subgroup.mem_sup_right H.z_mem_Rs) (Subgroup.mem_sup_left H.sec5.tR)) (Subgroup.mem_sup_left hxR)
   rcases H.conj_z_eq_of_mem_sup hx hmem with h1 | h1
   · rw [hzx] at h1
     calc x⁻¹ * t * x = (z * t)⁻¹ * (z * t * (x⁻¹ * t * x)) := by group
@@ -192,7 +196,7 @@ theorem false_of_pgl (h3 : Asc76Theorem3Large) {h : G} (hhC : h ∈ centralizer 
   have hdisj : Disjoint (sigW t' f') R' := by
     rw [disjoint_iff, eq_bot_iff]
     intro x hx
-    exact mem_bot.mpr (eq_one_of_mem_isPGroup_of_mem_odd hR2 hWodd (mem_inf.mp hx).2
+    exact mem_bot.mpr (eq_one_of_pgroup_of_odd hR2 hWodd (mem_inf.mp hx).2
       (mem_inf.mp hx).1)
   have hcardK : Nat.card K = Nat.card (sigW t' f') * Nat.card R' := by
     rw [hK, sup_comm]
@@ -237,7 +241,7 @@ theorem false_of_pgl (h3 : Asc76Theorem3Large) {h : G} (hhC : h ∈ centralizer 
     intro x hx
     obtain ⟨hxz, hxt⟩ := mem_inf.mp (hCt x hx)
     have hxN := H.sec5.centralizer_le_normalizer hxz
-    rw [Asc76.Sec5.mem_normalizer_subgroupOf_iff hLC, mem_normalizer_iff]
+    rw [mem_normalizer_subgroupOf_iff' hLC, mem_normalizer_iff]
     intro y
     rw [mem_inf, mem_inf]
     exact and_congr (mem_normalizer_iff.mp hxN y) (mem_normalizer_iff.mp (le_normalizer hxt) y)
@@ -265,7 +269,7 @@ theorem false_of_pgl (h3 : Asc76Theorem3Large) {h : G} (hhC : h ∈ centralizer 
         _ = z * g := by group
     have hgN := H.sec5.centralizer_le_normalizer (mem_centralizer_singleton_iff.mpr hgz')
     have ha'R : g⁻¹ * b * g ∈ S ⊓ L :=
-      mem_inf.mpr ⟨hgS, Foote5.conj_mem_of_mem_normalizer hgN (mem_inf.mp hbR).2⟩
+      mem_inf.mpr ⟨hgS, conj_inv_mem_of_mem_normalizer hgN (mem_inf.mp hbR).2⟩
     have ha'1 : g⁻¹ * b * g ≠ 1 := fun e => hb1 (by
       calc b = g * (g⁻¹ * b * g) * g⁻¹ := by group
         _ = 1 := by rw [e]; group)
@@ -302,7 +306,7 @@ theorem false_of_pgl (h3 : Asc76Theorem3Large) {h : G} (hhC : h ∈ centralizer 
           (congrArg Subtype.val (mem_centralizer_singleton_iff.mp hx))⟩
       obtain ⟨k, hkN, hkz⟩ := hcov x hxX
       set k' : C := ⟨k, hNC hkN⟩ with hk'
-      have hk'K : k' ∈ normalizer (K : Set C) := le_normalizer (mem_sup_right (hθ (hN' hkN)))
+      have hk'K : k' ∈ normalizer (K : Set C) := le_normalizer (Subgroup.mem_sup_right (hθ (hN' hkN)))
       have hk'x : k'⁻¹ * x ∈ normalizer (K : Set C) := hCzK _ (Subtype.ext hkz)
       rw [show x = k' * (k'⁻¹ * x) by group]
       exact mul_mem hk'K hk'x
@@ -336,7 +340,7 @@ theorem false_of_pgl (h3 : Asc76Theorem3Large) {h : G} (hhC : h ∈ centralizer 
     · obtain ⟨g, hgR, hg⟩ := hcls₀ i ((hmemR i).mp hi) (congrArg Subtype.val hi2)
         (fun e => hi1 (Subtype.ext e)) (fun e => hit (Subtype.ext e))
       have hg'K : (⟨g, hRC hgR⟩ : C) ∈ normalizer (K : Set C) :=
-        le_normalizer (mem_sup_left (show (⟨g, hRC hgR⟩ : C) ∈ R' from hgR))
+        le_normalizer (Subgroup.mem_sup_left (show (⟨g, hRC hgR⟩ : C) ∈ R' from hgR))
       rcases hg with hg | hg
       · exact ⟨⟨g, hRC hgR⟩, hg'K, Or.inr (Subtype.ext hg)⟩
       · refine ⟨⟨g, hRC hgR⟩ * (h'⁻¹ * z' * h'), mul_mem hg'K hyK, Or.inr (Subtype.ext ?_)⟩
@@ -352,7 +356,7 @@ theorem false_of_pgl (h3 : Asc76Theorem3Large) {h : G} (hhC : h ∈ centralizer 
       x ∈ normalizer (K : Set C) := fun x hx =>
     mem_normalizer_of_even hRK hcls hnc hCtK (hCbK b₀ hb₀R hb₀2 hb₀1 hb₀t) hx
   set O := standardComponentOddCore C with hO
-  have hOodd : Odd (Nat.card O) := odd_card_standardComponentOddCore
+  have hOodd : Odd (Nat.card O) := GMS78.odd_card_standardComponentOddCore'
   set π := QuotientGroup.mk' O with hπ
   have hKb := tightlyEmbedded_map_mk hOodd hRK (even_of_involution htR ht2 ht1) htight
   have hRKb := isSylowOf_map_mk hOodd hRK
@@ -361,7 +365,7 @@ theorem false_of_pgl (h3 : Asc76Theorem3Large) {h : G} (hhC : h ∈ centralizer 
     intro x hx
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, hπ, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff] at hx
-    exact mem_bot.mpr (Subtype.ext (eq_one_of_mem_isPGroup_of_mem_odd hR2 hOodd x.2 hx))
+    exact mem_bot.mpr (Subtype.ext (eq_one_of_pgroup_of_odd hR2 hOodd x.2 hx))
   have eR : R' ≃* R'.map π := (MonoidHom.ofInjective hinj).trans
     (MulEquiv.subgroupCongr (by rw [MonoidHom.range_comp, range_subtype]))
   obtain ⟨m, hm1, ⟨eD⟩⟩ := H.sec5.exists_dihedral_R
@@ -426,7 +430,7 @@ theorem isSolvable_centralizer_of_mem (h3 : Asc76Theorem3Large) {d : G}
     (orderOf_eq_prime (by rw [sq]; exact hb2) hb1)
   have hconj : conjugate (centralizer ({a * b} : Set G)) g = centralizer ({z * t} : Set G) := by
     ext x
-    rw [mem_conjugate_iff, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, ← hg]
+    rw [SolAltLit.mem_conjugate_iff_conj, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, ← hg]
     constructor
     · intro h1
       calc x * (g⁻¹ * (a * b) * g) = g⁻¹ * ((g * x * g⁻¹) * (a * b)) * g := by group

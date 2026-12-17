@@ -55,15 +55,6 @@ private theorem tptd_rawDatum_recipe {lab labL : LargeEvenLabel} {Q : LargeEvenR
     omega
   · exact absurd (congrArg LargeEvenLabel.tag h8.1) (by simp)
 
-private theorem tptd_ggInducedAut_trans {X : Type} [Group X] {R R' : Type} [Group R] [Group R']
-    (θ : X ⧸ Subgroup.center X ≃* R) (e : R ≃* R') (a : MulAut X) :
-    ggInducedAut (θ.trans e) a = MulAut.congr e (ggInducedAut θ a) := by
-  show MulAut.congr (θ.trans e) (centerQuotAut X a) =
-    MulAut.congr e (MulAut.congr θ (centerQuotAut X a))
-  rw [MulAut.congr_apply, MulAut.congr_apply, MulAut.congr_apply]
-  ext x
-  rfl
-
 private theorem tptd_extract_model
     {L : Type} [Group L] [Finite L] {E : Subgroup (MulAut L)} {labL : LargeEvenLabel}
     (hlabL : LargeEvenInLambda2 labL) (htag : labL.tag = .A) (hrank : 3 ≤ labL.rank)
@@ -138,27 +129,6 @@ private theorem tptd_extract_model_lift
       (by rw [map_one, mul_one]; exact hgpow)).2
   exact ⟨c, hc.symm⟩
 
-private theorem tptd_map_fixSubgroup_eq {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (α : MulAut G) (β : MulAut H) (h : MulAut.congr e α = β) :
-    (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup α).map e.toMonoidHom =
-      CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup β := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    change α x = x at hx
-    change β (e x) = e x
-    rw [← h]
-    change e (α (e.symm (e x))) = e x
-    rw [MulEquiv.symm_apply_apply, hx]
-  · intro hy
-    change β y = y at hy
-    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    change α (e.symm y) = e.symm y
-    apply e.injective
-    rw [MulEquiv.apply_symm_apply]
-    change (MulAut.congr e α) y = y
-    rw [h, hy]
-
 private theorem tptd_component_transport {L : Type} [Group L] (_hperf : commutator L = ⊤)
     {K : Type} [Field K] {d : ℕ} {θ : L ⧸ Subgroup.center L ≃* projectiveSL d K}
     {g : GL (Fin d) K} {y : MulAut L} {J : Subgroup L}
@@ -174,7 +144,7 @@ private theorem tptd_component_transport {L : Type} [Group L] (_hperf : commutat
   have hcomp₁ : CFSG.Open.IsComponentOf (J.map (QuotientGroup.mk' (Subgroup.center L)))
       (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (centerQuotAut L y)) :=
     CFSG.LocalAnalysis.GLTheoremA.CanonInn.isComponentOf_map_centerQuot y hcomp'
-  have hcomp₂ := CFSG.Fischer.Classification.Recognition.IsComponentOf.map_mulEquiv θ hcomp₁
+  have hcomp₂ := S2MathAs3_1619Final.ltrspb3b_isComponentOf_map θ hcomp₁
   have hθ : ggInducedAut θ y = conjAut d K g := by
     ext x
     obtain ⟨z, rfl⟩ := θ.surjective x
@@ -189,24 +159,6 @@ private theorem tptd_component_transport {L : Type} [Group L] (_hperf : commutat
   rw [hfix] at hcomp₂
   rw [Subgroup.map_map] at hcomp₂
   exact isComponentOf_iff_open.mpr hcomp₂
-
-private theorem tptd_block_numerics
-    {K : Type} [Field K] [Finite K] [CharP K 2] {d p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hd : 4 ≤ d) (hf : Nat.card K = 2 ^ f)
-    {g : GL (Fin d) K} {c : Kˣ}
-    (hg : g ^ p = Matrix.GeneralLinearGroup.scalar (Fin d) c)
-    {C : Subgroup (projectiveSL d K)}
-    (hC : IsComponentOf C
-      (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (conjAut d K g)))
-    {labJ : LargeEvenLabel} (hlabJ : LargeEvenInLambda2 labJ) (hlabJtag : labJ.tag = .A)
-    (hlabJrank : labJ.rank = d - 2) (hlabJn : labJ.n = f)
-    (hlabel : GGHasLabel labJ (↥C ⧸ Subgroup.center ↥C)) :
-    ∃ h : Polynomial K, h.natDegree = 1 ∧
-      h ∈ primaryFactors (glA g : Module.End K (Fin d → K)) ∧
-      IsGoodFactor g h ∧
-      primaryMultiplicity (glA g : Module.End K (Fin d → K)) h = d - 1 ∧
-      C = (specialFactor g h).map (proj d K) :=
-  tptdB_block_numerics hp hp2 hd hf hg hC hlabJ hlabJtag hlabJrank hlabJn hlabel
 
 private theorem tptd_exists_specialFactor_not_fix
     {K : Type} [Field K] [Finite K] {d : ℕ} {g : GL (Fin d) K}
@@ -391,7 +343,7 @@ private theorem tptd_quotientScalar_exists
     have hlt : d - 1 < d := Nat.sub_lt hd (by norm_num)
     have hfinVh' : Module.finrank K Vh = d - 1 := hfinVh
     omega
-  obtain ⟨v0, -, hv0⟩ := _root_.IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hne)
+  obtain ⟨v0, -, hv0⟩ := _root_.exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hne)
   let w0 : (Fin d → K) ⧸ Vh := Submodule.mkQ Vh v0
   have hw0 : w0 ≠ 0 := by
     intro hw
@@ -426,7 +378,7 @@ private theorem tptd_quotientScalar_unique
     (hne : primaryComponent (glA g : Module.End K (Fin d → K)) h ≠ ⊤)
     {δ δ' : K} (hδ : tptd_IsQuotientScalar g h B δ)
     (hδ' : tptd_IsQuotientScalar g h B δ') : δ = δ' := by
-  obtain ⟨v, -, hv⟩ := _root_.IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hne)
+  obtain ⟨v, -, hv⟩ := _root_.exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hne)
   have h2 : (δ' - δ) • v ∈ primaryComponent (glA g : Module.End K (Fin d → K)) h := by
     have heq : (δ' - δ) • v = ((glA B : Module.End K (Fin d → K)) v - δ • v) -
         ((glA B : Module.End K (Fin d → K)) v - δ' • v) := by
@@ -575,7 +527,7 @@ private theorem tptd_cyclic_centralizer
   have hgood : IsGoodFactor g h := Or.inl (by rw [hmult]; omega)
   have hperf : ⁅specialFactor g h, specialFactor g h⁆ = specialFactor g h := by
     have := (isQuasisimple_specialFactor (A := g) hsq hh hgood).1
-    exact CFSG.GroupTheory.commutator_eq_self_of_isPerfect_subgroup
+    exact Subgroup.commutator_eq_self
   have hfin : Module.finrank K (primaryComponent (glA g : Module.End K (Fin d → K)) h) = d - 1 := by
     rw [CFSG.RankThree.PartOne.KCPrimary.finrank_primaryComponent, hdeg]
     change 1 * primaryMultiplicity (glA g : Module.End K (Fin d → K)) h = d - 1
@@ -818,7 +770,7 @@ theorem ggI1PairRankOn_TypeA_dvd
       exact Subgroup.mem_center_iff.mp hjZ (k : L)
     obtain ⟨e⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10F.quotEquiv_of_perfect_central
       (ψ.subgroupMap J) (ψ.subgroupMap_surjective J) hperfJ hker
-    exact ggHasLabel_of_mulEquiv e hhJ
+    exact ggTP_hasLabel_of_mulEquiv e hhJ
   have hcharK : CharP K 2 := by
     have : Fintype K := Fintype.ofFinite K
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -827,7 +779,7 @@ theorem ggI1PairRankOn_TypeA_dvd
   have hd4 : 4 ≤ labL.rank + 1 := by omega
   obtain ⟨c, hc⟩ := hgscalar
   obtain ⟨h, hdeg, hh, hgood, hmult, hCeq⟩ :=
-    tptd_block_numerics (K := K) (d := labL.rank + 1) (p := p) (f := labL.n)
+    tptdB_block_numerics (K := K) (d := labL.rank + 1) (p := p) (f := labL.n)
       hp hp2 hd4 hK hc hCcomp hlabJ (by rw [hlabJeq])
         (by rw [hlabJeq]; show labL.rank - 1 = labL.rank + 1 - 2; omega)
         (by rw [hlabJeq]) hlabelC

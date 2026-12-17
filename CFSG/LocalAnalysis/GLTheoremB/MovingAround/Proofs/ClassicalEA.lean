@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.OmegaFacts2
 public import CFSG.RankThree.OrthogonalInvolutions.Witt
 public import CFSG.RankThree.PartOne.KC.OrthogonalSelfDualModel
 public import CFSG.RankThree.Classical.SteinbergR3EHigherSymplecticOuterOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -35,10 +41,6 @@ theorem mem_ptw {S : Submodule K V} {g : V ≃ₗ[K] V} : g ∈ ptw S ↔ ∀ x 
 theorem inv_apply_eq_of_apply_eq {g : V ≃ₗ[K] V} {x y : V} (h : g x = y) : g⁻¹ y = x := by
   rw [← h]
   have h1 : (g⁻¹ * g) x = x := by rw [inv_mul_cancel]; rfl
-  exact h1
-
-theorem apply_inv_apply (g : V ≃ₗ[K] V) (y : V) : g (g⁻¹ y) = y := by
-  have h1 : (g * g⁻¹) y = y := by rw [mul_inv_cancel]; rfl
   exact h1
 
 @[expose] noncomputable def glue {W W' : Submodule K V} (hc : IsCompl W W') (g : V →ₗ[K] V) :
@@ -116,18 +118,9 @@ theorem nondeg_iff {W : Submodule (ZMod 2) V} :
   rw [Submodule.disjoint_def]
   exact ⟨fun h w hw hu => h w hw hu, fun h w hw hu => h w hw hu⟩
 
-theorem nsmul_odd {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] {p : ℕ} (hp : Odd p) (c : M) :
-    p • c = c := by
-  obtain ⟨k, rfl⟩ := hp
-  have h2 : (2 : ℕ) • c = 0 := by
-    rw [two_nsmul, ← two_smul (ZMod 2) c]
-    have : (2 : ZMod 2) = 0 := rfl
-    rw [this, zero_smul]
-  rw [add_nsmul, one_nsmul, mul_nsmul, h2, nsmul_zero, zero_add]
-
 theorem sum_range_odd {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] {p : ℕ} (hp : Odd p)
     (c : M) : ∑ _i ∈ Finset.range p, c = c := by
-  rw [Finset.sum_const, Finset.card_range, nsmul_odd hp]
+  rw [Finset.sum_const, Finset.card_range, odd_nsmul_eq_self hp]
 
 variable (hBs : ∀ x y, B x y = B y x)
 include hBs
@@ -175,7 +168,7 @@ theorem IsIsom.pow {g : V ≃ₗ[ZMod 2] V} (hg : IsIsom B g) (n : ℕ) : IsIsom
 
 theorem IsIsom.inv {g : V ≃ₗ[ZMod 2] V} (hg : IsIsom B g) : IsIsom B g⁻¹ := by
   intro x y
-  rw [← hg (g⁻¹ x) (g⁻¹ y), apply_inv_apply, apply_inv_apply]
+  rw [← hg (g⁻¹ x) (g⁻¹ y), lh_app_inv, lh_app_inv]
 
 theorem apply_orbitSum {g : V ≃ₗ[ZMod 2] V} {p : ℕ} (hgp : g ^ p = 1) (v : V) :
     g (∑ i ∈ Finset.range p, (g ^ i) v) = ∑ i ∈ Finset.range p, (g ^ i) v := by
@@ -221,20 +214,11 @@ theorem nondeg_inf_fixSp (_hBs : ∀ x y, B x y = B y x) {y : V ≃ₗ[ZMod 2] V
     rw [Finset.sum_congr rfl this, sum_range_odd hp]
   rw [← h2, h1]
 
-theorem pow_apply_eq_self {g : V ≃ₗ[ZMod 2] V} {w : V} (h : g w = w) (n : ℕ) : (g ^ n) w = w := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, h]
-
 theorem pow_apply_mem {g : V ≃ₗ[ZMod 2] V} {W : Submodule (ZMod 2) V} (hgW : ∀ w ∈ W, g w ∈ W)
     (n : ℕ) {w : V} (hw : w ∈ W) : (g ^ n) w ∈ W := by
   induction n with
   | zero => simpa using hw
   | succ n ih => rw [pow_succ', mul_apply_eq_comp]; exact hgW _ ih
-
-theorem pow_eq_pow_mod {G : Type*} [Monoid G] {c : G} {p : ℕ} (hc : c ^ p = 1) (n : ℕ) :
-    c ^ n = c ^ (n % p) := by
-  conv_lhs => rw [← Nat.div_add_mod n p, pow_add, pow_mul, hc, one_pow, one_mul]
 
 theorem orbitSum_eq_zero {g : V ≃ₗ[ZMod 2] V} {p : ℕ} (hgp : g ^ p = 1)
     {W : Submodule (ZMod 2) V} (hgW : ∀ w ∈ W, g w ∈ W) (hf : ∀ w ∈ W, g w = w → w = 0)
@@ -248,8 +232,8 @@ theorem fpf_pow {c : V ≃ₗ[ZMod 2] V} {p : ℕ} (hp : p.Prime) (hc : c ^ p = 
   have hcop : Nat.Coprime i p := Nat.coprime_comm.1 ((Nat.Prime.coprime_iff_not_dvd hp).2 hi)
   obtain ⟨m, -, hm⟩ := Nat.exists_mul_mod_eq_one_of_coprime hcop hp.one_lt
   apply hcf w hw
-  have h1 := pow_apply_eq_self hwi m
-  rw [← pow_mul, pow_eq_pow_mod hc, hm, pow_one] at h1
+  have h1 := s12_mem_fixSpace_pow hwi m
+  rw [← pow_mul, pow_eq_pow_mod_of_pow_eq_one hc, hm, pow_one] at h1
   exact h1
 
 theorem eq_bot_of_fpf_pair {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {a c : V ≃ₗ[ZMod 2] V}
@@ -317,7 +301,7 @@ theorem commSp_fpf {e : V ≃ₗ[ZMod 2] V} {p : ℕ} (hp : Odd p) (hep : e ^ p 
     (hw : w ∈ commSp e) (hew : e w = w) : w = 0 := by
   obtain ⟨v, rfl⟩ := mem_commSp_iff.1 hw
   have h1 : ∑ i ∈ Finset.range p, (e ^ i) (e v - v) = e v - v := by
-    rw [Finset.sum_congr rfl (fun i _ => pow_apply_eq_self hew i), sum_range_odd hp]
+    rw [Finset.sum_congr rfl (fun i _ => s12_mem_fixSpace_pow hew i), sum_range_odd hp]
   have h2 : ∑ i ∈ Finset.range p, (e ^ i) (e v - v) = 0 := by
     have : ∀ i ∈ Finset.range p, (e ^ i) (e v - v) = (e ^ (i + 1)) v - (e ^ i) v := fun i _ => by
       rw [map_sub, pow_succ, mul_apply_eq_comp]
@@ -365,12 +349,6 @@ end OddOrder
 section Groups
 
 variable {G : Type*} [Group G]
-
-theorem card_sup_of_inf_eq_bot [Finite G] {A C : Subgroup G} (hAC : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a)
-    (hd : A ⊓ C = ⊥) : Nat.card ↥(A ⊔ C) = Nat.card A * Nat.card C := by
-  have h := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute A C hAC).1
-  rw [hd, Subgroup.card_bot, mul_one] at h
-  exact h
 
 theorem mem_sup_iff_of_commute [Finite G] {A C : Subgroup G}
     (hAC : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a) {x : G} :
@@ -497,7 +475,7 @@ theorem glueE_pow {W W' : Submodule (ZMod 2) V} (hc : IsCompl W W') (g : V ≃�
       rw [pow_succ, mul_apply_eq_comp, glueE_left hc _ _ hw, ih _ (hg _w hw), pow_succ,
         mul_apply_eq_comp]
   · rw [glueE_right hc _ _ hx]
-    exact pow_apply_eq_self (glueE_right hc _ _ hx) n
+    exact s12_mem_fixSpace_pow (glueE_right hc _ _ hx) n
 
 omit hBs hB in
 theorem zpowers_inf_ptw_eq_bot {p : ℕ} (hp : p.Prime) {b : V ≃ₗ[ZMod 2] V} (hbp : b ^ p = 1)
@@ -634,7 +612,7 @@ theorem exists_block_step {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G : Subgroup
       exact Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 hx).2,
         (Subgroup.mem_inf.1 (Subgroup.mem_inf.1 hx).1).2⟩
     conv_lhs => rw [hEq]
-    rw [card_sup_of_inf_eq_bot hcomm hinf, card_zpowers_of_prime hp (hEp e₁ he₁) he₁1, mul_comm]
+    rw [reduce_card_sup hcomm hinf, card_zpowers_of_prime hp (hEp e₁ he₁) he₁1, mul_comm]
   obtain ⟨e₀, he₀E, hmov₀⟩ := hmove
   have he₀W : e₀ ∉ ptw W := fun h => by
     obtain ⟨w, hw, hne⟩ := hmov₀
@@ -717,7 +695,7 @@ theorem exists_block_step {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G : Subgroup
         have : g ^ p = 1 := Subtype.ext (hEp _ g.2)
         rw [this, map_one]
     have hFEA : IsElemAbelian p (ρ.range ⊔ Subgroup.zpowers c) :=
-      IsElemAbelian.sup_of_commute hrangeEA (isElemAbelian_zpowers hcp) hcomm
+      IsElemAbelian.sup_of_commute hrangeEA (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hcp) hcomm
     have hFG : ρ.range ⊔ Subgroup.zpowers c ≤ G ⊓ ptw (B.orthogonal U) :=
       sup_le hρG (Subgroup.zpowers_le.2 hcG)
     have hinf : ρ.range ⊓ Subgroup.zpowers c = ⊥ := by
@@ -727,7 +705,7 @@ theorem exists_block_step {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G : Subgroup
       obtain ⟨g, rfl⟩ := hx1
       exact Subgroup.mem_inf.2 ⟨hx2, fun w hw => hρappW g w hw⟩
     have hcardF : Nat.card ↥(ρ.range ⊔ Subgroup.zpowers c) = Nat.card E * p := by
-      rw [card_sup_of_inf_eq_bot hcomm hinf, card_zpowers_of_prime hp hcp hc1,
+      rw [reduce_card_sup hcomm hinf, card_zpowers_of_prime hp hcp hc1,
         ← Nat.card_congr (MonoidHom.ofInjective hρinj).toEquiv]
     have h1 := hmax _ hFG hFEA
     rw [hcardF] at h1
@@ -806,9 +784,9 @@ theorem exists_block_step {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {G : Subgroup
     have hle : F ⊔ Subgroup.zpowers b ≤ G ⊓ ptw (B.orthogonal U) :=
       sup_le (fun f hf => Subgroup.mem_inf.2 ⟨(hF hf).1, hFU f hf⟩)
         (Subgroup.zpowers_le.2 (hEU hbE))
-    have hea := IsElemAbelian.sup_of_commute hFea (isElemAbelian_zpowers (hEp b hbE)) hcomm
+    have hea := IsElemAbelian.sup_of_commute hFea (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hEp b hbE)) hcomm
     have h1 := hmax _ hle hea
-    rw [card_sup_of_inf_eq_bot hcomm hinf, card_zpowers_of_prime hp (hEp b hbE) hb1,
+    rw [reduce_card_sup hcomm hinf, card_zpowers_of_prime hp (hEp b hbE) hb1,
       hcardE] at h1
     rw [mul_comm] at h1
     exact Nat.le_of_mul_le_mul_left h1 hp.pos
@@ -1090,9 +1068,9 @@ theorem isBlock_pow {B : LinearMap.BilinForm (ZMod 2) V} {p : ℕ} (hp : p.Prime
   have hcop : Nat.Coprime k p := Nat.coprime_comm.1 ((Nat.Prime.coprime_iff_not_dvd hp).2 hk)
   obtain ⟨m, -, hm⟩ := Nat.exists_mul_mod_eq_one_of_coprime hcop hp.one_lt
   have hb : b = (b ^ k) ^ m := by
-    rw [← pow_mul, pow_eq_pow_mod hbp (k * m), hm, pow_one]
+    rw [← pow_mul, pow_eq_pow_mod_of_pow_eq_one hbp (k * m), hm, pow_one]
   refine ⟨hWnd, hW0, fun w hw => pow_apply_mem hbW k hw,
-    fun x hx => pow_apply_eq_self (hbW' x hx) k, fpf_pow hp hbp hbf hk,
+    fun x hx => s12_mem_fixSpace_pow (hbW' x hx) k, fpf_pow hp hbp hbf hk,
     fun W' hle hW'0 hW'nd hW'b => hmin W' hle hW'0 hW'nd fun w hw => ?_⟩
   rw [hb]
   exact pow_apply_mem hW'b m hw
@@ -1169,7 +1147,7 @@ theorem exists_pow_factor (hQ : (polarBilin Q).Nondegenerate) {p : ℕ} (hp : p.
   have hWc := isCompl_of_nondeg (polarBilin_symm Q) hWnd
   have hcW : ∀ w ∈ W₂, c w ∈ W₂ := fun w hw => pow_apply_mem hbW k hw
   have hcW' : ∀ x ∈ LinearMap.BilinForm.orthogonal (polarBilin Q) W₂, c x = x := fun x hx =>
-    pow_apply_eq_self (hbW' x hx) k
+    s12_mem_fixSpace_pow (hbW' x hx) k
   have hle3 : orbitSpace c.toLinearMap h₁ ≤ W₂ := by
     refine sup_le (fun v hv => ?_) (fun v hv => ?_)
     · exact mem_of_aeval_eq_zero hWc hcW hcW' (eval_one_ne_zero hirr₁ hmon₁ hne₁)
@@ -1605,10 +1583,10 @@ theorem conj_maxEA_orthogonalGroup (hQ : (polarBilin Q).Nondegenerate) {p : ℕ}
         intro w hw
         have hgw : g w ∈ W' i := hmapW i ▸ Submodule.mem_map_of_mem hw
         show polarBilin Q w ((g⁻¹ : V ≃ₗ[ZMod 2] V) x) = 0
-        rw [← hgiso w, apply_inv_apply]
+        rw [← hgiso w, lh_app_inv]
         exact hx _ hgw
       show g (b i ((g⁻¹ : V ≃ₗ[ZMod 2] V) x)) = (b' i ^ k i) x
-      rw [(hbl i).2.2.2.1 _ hx', apply_inv_apply, pow_apply_eq_self ((hbl' i).2.2.2.1 x hx)]
+      rw [(hbl i).2.2.2.1 _ hx', lh_app_inv, s12_mem_fixSpace_pow ((hbl' i).2.2.2.1 x hx)]
   refine ⟨g, hgO, (Subgroup.eq_of_le_of_card_ge ?_ ?_).symm⟩
   · rw [hcl, MonoidHom.map_closure, Subgroup.closure_le]
     rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩
@@ -1626,22 +1604,16 @@ open CFSG.ClassicalGroups.Alternating CFSG.LocalAnalysis.ComponentInitial
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
   {B : LinearMap.BilinForm (ZMod 2) V}
 
-omit [FiniteDimensional (ZMod 2) V] in
-theorem add_self_zmod_two (x : V) : x + x = 0 := by
-  rw [← two_smul (ZMod 2) x]
-  have : (2 : ZMod 2) = 0 := rfl
-  rw [this, zero_smul]
-
 theorem isRestrClosed_isometryGroup (hBs : ∀ x y, B x y = B y x) :
-    IsRestrClosed B (LinearMap.BilinForm.isometryGroup B) := by
-  refine ⟨fun g hg => LinearMap.BilinForm.mem_isometryGroup_iff.1 hg,
+    IsRestrClosed B (LinearMap.isometryGroup B) := by
+  refine ⟨fun g hg => LinearMap.mem_isometryGroup_iff.1 hg,
     fun g hg W hW hgW g' h1 h2 => ?_⟩
-  rw [LinearMap.BilinForm.mem_isometryGroup_iff]
+  rw [LinearMap.mem_isometryGroup_iff]
   intro v v'
   have hc := isCompl_of_nondeg hBs hW
   obtain ⟨w, hw, x, hx, rfl⟩ := exists_add_of_isCompl hc v
   obtain ⟨w', hw', x', hx', rfl⟩ := exists_add_of_isCompl hc v'
-  have hgiso := LinearMap.BilinForm.mem_isometryGroup_iff.1 hg
+  have hgiso := LinearMap.mem_isometryGroup_iff.1 hg
   have e1 : B (g w) x' = 0 := hx' _ (hgW w hw)
   have e2 : B x (g w') = 0 := by rw [hBs]; exact hx _ (hgW w' hw')
   have e3 : B w x' = 0 := hx' _ hw
@@ -1660,8 +1632,8 @@ theorem tvE_apply (a x : V) : tvE hBa a x = x + B x a • a := by
   rw [symplecticTransvection_apply, one_mul]
 
 omit [FiniteDimensional (ZMod 2) V] in
-theorem tvE_mem (a : V) : tvE hBa a ∈ LinearMap.BilinForm.isometryGroup B := by
-  rw [LinearMap.BilinForm.mem_isometryGroup_iff]
+theorem tvE_mem (a : V) : tvE hBa a ∈ LinearMap.isometryGroup B := by
+  rw [LinearMap.mem_isometryGroup_iff]
   intro x y
   exact (mem_bilinIsometryGroup.1 (symplecticTransvection_mem_bilinIsometryGroup hBa a 1)) x y
 
@@ -1670,18 +1642,18 @@ theorem conj_tvE {g : V ≃ₗ[ZMod 2] V} (hg : IsIsom B g) (a : V) :
     g * tvE hBa a * g⁻¹ = tvE hBa (g a) := by
   ext x
   rw [mul_apply_eq_comp, mul_apply_eq_comp, tvE_apply, tvE_apply, map_add, map_smul,
-    apply_inv_apply]
+    lh_app_inv]
   congr 2
-  rw [← hg (g⁻¹ x) a, apply_inv_apply]
+  rw [← hg (g⁻¹ x) a, lh_app_inv]
 
 theorem isometryGroup_le_of_tvE (hB : B.Nondegenerate) {H : Subgroup (V ≃ₗ[ZMod 2] V)}
-    (hH : ∀ a, tvE hBa a ∈ H) : LinearMap.BilinForm.isometryGroup B ≤ H := by
+    (hH : ∀ a, tvE hBa a ∈ H) : LinearMap.isometryGroup B ≤ H := by
   intro g hg
   let ε := LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) V
   have h1 : ε.symm g ∈ bilinIsometryGroup B := by
     rw [mem_bilinIsometryGroup]
     intro x y
-    exact LinearMap.BilinForm.mem_isometryGroup_iff.1 hg x y
+    exact LinearMap.mem_isometryGroup_iff.1 hg x y
   rw [alternating_transvection_generation hBa hB] at h1
   have h2 : Subgroup.closure {t | ∃ (a : V) (c : ZMod 2), t = symplecticTransvection B hBa a c} ≤
       H.comap ε.toMonoidHom := by
@@ -1700,10 +1672,10 @@ theorem isometryGroup_le_iSup_centralizer (hBs : ∀ x y, B x y = B y x) (hB : B
     {r : ℕ} {b : Fin r → V ≃ₗ[ZMod 2] V} {W : Fin r → Submodule (ZMod 2) V}
     (hbl : ∀ i, IsBlock B (b i) (W i)) (hbiso : ∀ i, IsIsom B (b i))
     (horth : ∀ i j, i ≠ j → W i ≤ B.orthogonal (W j)) {s : ℕ} (hs : s + 2 ≤ r) :
-    LinearMap.BilinForm.isometryGroup B ≤ ⨆ (S : Finset (Fin r)) (_ : S.card = s),
-      LinearMap.BilinForm.isometryGroup B ⊓ Subgroup.centralizer (b '' (S : Set (Fin r))) := by
+    LinearMap.isometryGroup B ≤ ⨆ (S : Finset (Fin r)) (_ : S.card = s),
+      LinearMap.isometryGroup B ⊓ Subgroup.centralizer (b '' (S : Set (Fin r))) := by
   classical
-  set G := LinearMap.BilinForm.isometryGroup B with hG
+  set G := LinearMap.isometryGroup B with hG
   set H := ⨆ (S : Finset (Fin r)) (_ : S.card = s), G ⊓ Subgroup.centralizer (b '' (S : Set (Fin r)))
     with hH
   have hHG : H ≤ G := iSup_le fun S => iSup_le fun _ => inf_le_left
@@ -1782,7 +1754,7 @@ theorem isometryGroup_le_iSup_centralizer (hBs : ∀ x y, B x y = B y x) (hB : B
           apply hk
           have : tvE hBa a v = yj + y := by
             rw [hv', ha, hvj']
-            have := add_self_zmod_two xj
+            have := GroupTheory.GLnTwoSplitting.two_add_self xj
             calc xj + yj + (y + xj) = yj + y + (xj + xj) := by abel
               _ = yj + y := by rw [this, add_zero]
           rw [this]
@@ -1803,7 +1775,7 @@ theorem isometryGroup_le_iSup_centralizer (hBs : ∀ x y, B x y = B y x) (hB : B
       exact hk' k hki hkj
   refine isometryGroup_le_of_tvE hBa hB fun v => ?_
   obtain ⟨h, hh, i, j, hij, hk⟩ := hcollapse _ v rfl
-  have hhiso : IsIsom B h := LinearMap.BilinForm.mem_isometryGroup_iff.1 (hHG hh)
+  have hhiso : IsIsom B h := LinearMap.mem_isometryGroup_iff.1 (hHG hh)
   have h1 := conj_tvE hBa hhiso v
   have h2 : tvE hBa v = h⁻¹ * tvE hBa (h v) * h := by
     rw [← h1]
@@ -1898,7 +1870,7 @@ theorem split_of_inner {p : ℕ} {J B : Subgroup X} (hB : IsElemAbelian p B)
     intro A hAJ hAea
     have h := hmax (A ⊔ c.range) (sup_le (hAJ.trans le_sup_right) hDBJ)
       (IsElemAbelian.sup_of_commute hAea hDea fun a ha d hd => hcommJ a (hAJ ha) d hd)
-    rw [card_sup_of_inf_eq_bot (fun a ha d hd => hcommJ a (hAJ ha) d hd) (hinfJ A hAJ), ← hDF]
+    rw [reduce_card_sup (fun a ha d hd => hcommJ a (hAJ ha) d hd) (hinfJ A hAJ), ← hDF]
       at h
     exact Nat.le_of_mul_le_mul_right h hDpos
   have hTF : jB.range = F :=
@@ -1961,36 +1933,36 @@ theorem mem_statedSp_iff {n : ℕ} (A : GL (Fin n ⊕ Fin n) (ZMod 2)) :
   constructor
   · intro h x y
     have h1 := congrArg (fun M => Matrix.toBilin' M x y) h
-    rw [← Matrix.toBilin'_comp, LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply,
-      Matrix.toLin'_apply] at h1
+    rw [← Matrix.toBilin'_comp, LinearMap.BilinForm.comp_apply, Matrix.mulVecLin_apply,
+      Matrix.mulVecLin_apply] at h1
     exact h1
   · intro h
     apply Matrix.toBilin'.injective
     rw [← Matrix.toBilin'_comp]
     refine LinearMap.ext₂ fun x y => ?_
-    rw [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply, Matrix.toLin'_apply]
+    rw [LinearMap.BilinForm.comp_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
     exact h x y
 
 theorem nonempty_statedSp_mulEquiv (n : ℕ) :
-    Nonempty (↥(StatedSp n (ZMod 2)) ≃* ↥(LinearMap.BilinForm.isometryGroup (spForm n))) := by
+    Nonempty (↥(StatedSp n (ZMod 2)) ≃* ↥(LinearMap.isometryGroup (spForm n))) := by
   let e : GL (Fin n ⊕ Fin n) (ZMod 2) ≃* ((Fin n ⊕ Fin n → ZMod 2) ≃ₗ[ZMod 2]
       (Fin n ⊕ Fin n → ZMod 2)) :=
     Matrix.GeneralLinearGroup.toLin.trans
       (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) _)
   have he : ∀ (A : GL (Fin n ⊕ Fin n) (ZMod 2)) x, e A x = (A : Matrix _ _ (ZMod 2)) *ᵥ x :=
     fun _ _ => rfl
-  have hmap : (StatedSp n (ZMod 2)).map e.toMonoidHom = LinearMap.BilinForm.isometryGroup (spForm n) := by
+  have hmap : (StatedSp n (ZMod 2)).map e.toMonoidHom = LinearMap.isometryGroup (spForm n) := by
     ext g
     constructor
     · rintro ⟨A, hA, rfl⟩
-      rw [LinearMap.BilinForm.mem_isometryGroup_iff]
+      rw [LinearMap.mem_isometryGroup_iff]
       intro x y
       simp only [MulEquiv.coe_toMonoidHom, he]
       exact (mem_statedSp_iff A).1 hA x y
     · intro hg
       refine ⟨e.symm g, (mem_statedSp_iff _).2 fun x y => ?_, by simp⟩
       rw [← he, ← he, MulEquiv.apply_symm_apply]
-      exact LinearMap.BilinForm.mem_isometryGroup_iff.1 hg x y
+      exact LinearMap.mem_isometryGroup_iff.1 hg x y
   exact ⟨(e.subgroupMap (StatedSp n (ZMod 2))).trans (MulEquiv.subgroupCongr hmap)⟩
 
 end SpModel
@@ -2036,7 +2008,7 @@ theorem mem_gamma_of_commute {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : p.
     fun u hu v hv => hB.comm (Subgroup.zpowers_le.2 haB hu) (Subgroup.zpowers_le.2 hcB hv)
   have hinf : Subgroup.zpowers a ⊓ Subgroup.zpowers c = ⊥ := zpowers_inf_eq_bot hp (hB.2 a haB) hac
   have hcard : Nat.card U = p ^ 2 := by
-    rw [hU, card_sup_of_inf_eq_bot hcomm hinf, card_zpowers_of_prime hp (hB.2 a haB) ha1,
+    rw [hU, reduce_card_sup hcomm hinf, card_zpowers_of_prime hp (hB.2 a haB) ha1,
       card_zpowers_of_prime hp (hB.2 c hcB) hc1, sq]
   have h2 : 2 ≤ CFSG.Open.pRank p U := CFSG.SectionRank.le_pRank hp.one_lt le_rfl (hB.mono hUB) hcard
   have hUC : U ≤ Subgroup.centralizer ({x} : Set X) :=
@@ -2049,14 +2021,6 @@ theorem mem_gamma_of_commute {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : p.
     exact Subgroup.mem_centralizer_singleton_iff.1 (hUC hu)
   exact Subgroup.mem_iSup_of_mem U (Subgroup.mem_iSup_of_mem hUB
     (Subgroup.mem_iSup_of_mem h2 ⟨hxJ, hxN⟩))
-
-theorem statedScalars_zmod_two_eq_bot' (n : ℕ) : StatedScalars (Fin n ⊕ Fin n) (ZMod 2) = ⊥ := by
-  rw [eq_bot_iff]
-  rintro _ ⟨u, rfl⟩
-  have hu : u = 1 := Units.ext (((by decide : ∀ c : ZMod 2, c = 0 ∨ c = 1) (u : ZMod 2)).resolve_left
-    (Units.ne_zero u))
-  rw [hu, map_one]
-  exact Subgroup.one_mem _
 
 theorem statedSp_aut_inner {n : ℕ} (hn : 3 ≤ n) (σ : MulAut ↥(StatedSp n (ZMod 2))) :
     ∃ y, σ = MulAut.conj y := by
@@ -2134,7 +2098,7 @@ theorem inputI2319Sp_holds : OmegaFacts2.InputI2319Sp := by
     Claims138.pRank_split hp hB hsplit hinf
   have hFea : IsElemAbelian p F := hB.mono inf_le_left
   obtain ⟨Φ₀⟩ := nonempty_statedSp_mulEquiv n
-  set G := LinearMap.BilinForm.isometryGroup (spForm n) with hG
+  set G := LinearMap.isometryGroup (spForm n) with hG
   let Φ : ↥J ≃* ↥G := e₁.trans Φ₀
   let ι : ↥J →* ((Fin n ⊕ Fin n → ZMod 2) ≃ₗ[ZMod 2] (Fin n ⊕ Fin n → ZMod 2)) :=
     G.subtype.comp Φ.toMonoidHom
@@ -2171,10 +2135,10 @@ theorem inputI2319Sp_holds : OmegaFacts2.InputI2319Sp := by
       ((hFea.subgroupOf J).map ι) hF'max
   have hr : r = CFSG.Open.pRank p F := by
     have := hcard
-    rw [hF'card, Claims138.card_eq_pow_pRank hp hFea] at this
+    rw [hF'card, Claims1116.card_eq_pow_pRank' hp hFea] at this
     exact (Nat.pow_right_injective hp.two_le this).symm
   have hbiso : ∀ i, IsIsom (spForm n) (b i) := fun i =>
-    LinearMap.BilinForm.mem_isometryGroup_iff.1 (hF'G (hbE i))
+    LinearMap.mem_isometryGroup_iff.1 (hF'G (hbE i))
   choose f hfF hfb using fun i => Subgroup.mem_map.1 (hbE i)
   have hfF' : ∀ i, ((f i : ↥J) : X) ∈ F := fun i => Subgroup.mem_subgroupOf.1 (hfF i)
   have hfB : ∀ i, ((f i : ↥J) : X) ∈ B := fun i => (Subgroup.mem_inf.1 (hfF' i)).1
@@ -2232,7 +2196,7 @@ theorem inputI2319Sp_holds : OmegaFacts2.InputI2319Sp := by
     obtain ⟨k, hkK, hk1⟩ := (K.bot_or_exists_ne_one).resolve_left hK0
     have hK1 : CFSG.Open.pRank p K = 1 := by
       have h1 : 1 ≤ CFSG.Open.pRank p K := CFSG.SectionRank.le_pRank hp.one_lt
-        (Subgroup.zpowers_le.2 hkK) (CFSG.Open.isElemAbelian_zpowers (hB.2 k hkK.1))
+        (Subgroup.zpowers_le.2 hkK) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hB.2 k hkK.1))
         (by rw [card_zpowers_of_prime hp (hB.2 k hkK.1) hk1, pow_one])
       omega
     refine (isometryGroup_le_iSup_centralizer (spForm_isAlt n) (spForm_symm n)

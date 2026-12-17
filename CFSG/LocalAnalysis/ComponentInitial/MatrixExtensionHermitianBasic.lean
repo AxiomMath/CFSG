@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 public import CFSG.Assembly.Defs
 public import CFSG.LinearAlgebra.LinearGroups.Elementary
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Matrix.Basis
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -17,28 +22,7 @@ section Four
 
 variable {K : Type*} [Field K]
 
-theorem four_pow_four (hK : Nat.card K = 4) (a : K) : a ^ 4 = a := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.pow_card a
-  rwa [← Nat.card_eq_fintype_card, hK] at h
-
-theorem four_pow_three (hK : Nat.card K = 4) {a : K} (ha : a ≠ 0) : a ^ 3 = 1 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.pow_card_sub_one_eq_one a ha
-  rwa [← Nat.card_eq_fintype_card, hK] at h
-
-theorem four_charP (hK : Nat.card K = 4) : CharP K 2 :=
-  finite_field_prime_power_characteristic Nat.prime_two (k := 2) (by norm_num) hK
-
 variable [CharP K 2]
-
-theorem four_add_self (a : K) : a + a = 0 :=
-  CharTwo.add_self_eq_zero a
-
-theorem four_neg (a : K) : -a = a :=
-  CharTwo.neg_eq a
 
 theorem four_sq_add (a b : K) : (a + b) ^ 2 = a ^ 2 + b ^ 2 :=
   CharTwo.add_sq a b
@@ -57,7 +41,7 @@ theorem four_exists_omega (hK : Nat.card K = 4) : ∃ ω : K, ω ≠ 0 ∧ ω �
 
 theorem four_omega_sq (hK : Nat.card K = 4) {ω : K} (h0 : ω ≠ 0) (h1 : ω ≠ 1) :
     ω ^ 2 = ω + 1 := by
-  have h3 := four_pow_three hK h0
+  have h3 := LinearFieldFour.pow_three_eq_one hK h0
   have h : (ω - 1) * (ω ^ 2 + ω + 1) = 0 := by linear_combination h3
   rcases mul_eq_zero.mp h with h' | h'
   · exact absurd (sub_eq_zero.mp h') h1
@@ -298,24 +282,6 @@ theorem hElem_congr_hermD (a b : Fin r) (t : K) (k : Fin r) :
     rw [show (0 : K) ^ 3 = 0 by ring, single_zero, add_zero]
 
 omit [CharP K 2] in
-theorem diagonal_mul_single' (d : Fin r → K) (a b : Fin r) (t : K) :
-    diagonal d * single a b t = single a b (d a * t) := by
-  ext k l
-  rw [diagonal_mul, single_apply, single_apply]
-  split_ifs with h
-  · rw [h.1]
-  · rw [mul_zero]
-
-omit [CharP K 2] in
-theorem single_mul_diagonal' (d : Fin r → K) (a b : Fin r) (t : K) :
-    single a b t * diagonal d = single a b (t * d b) := by
-  ext k l
-  rw [mul_diagonal, single_apply, single_apply]
-  split_ifs with h
-  · rw [h.2]
-  · rw [zero_mul]
-
-omit [CharP K 2] in
 theorem diagonal_mul_hElem (d : Fin r → K) {a b : Fin r} (hb : d b ≠ 0) (t : K) :
     diagonal d * hElem a b t = hElem a b (d a * t * (d b)⁻¹) * diagonal d := by
   rw [hElem, hElem, Matrix.mul_add, Matrix.add_mul, mul_one, one_mul, diagonal_mul_single',
@@ -415,7 +381,7 @@ theorem hTorusGL_pow_three (hK : Nat.card K = 4) (d : Fin r → Kˣ) : hTorusGL 
   rw [Units.val_pow_eq_pow_val, hTorusGL_coe, diagonal_pow, Units.val_one, ← diagonal_one]
   congr 1
   funext i
-  exact four_pow_three hK (d i).ne_zero
+  exact LinearFieldFour.pow_three_eq_one hK (d i).ne_zero
 
 end GeneralLinear
 

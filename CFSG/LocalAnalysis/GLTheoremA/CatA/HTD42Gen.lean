@@ -1,19 +1,18 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I264tTD42Aux
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.HTD42
 
 open CFSG.Open
-
-theorem pow_three_zpow_eq_one {G : Type*} [Group G] {x : G} (hx : x ^ 3 = 1) (k : ℤ) :
-    (x ^ k) ^ 3 = 1 := by
-  have key : (x ^ k) ^ ((3 : ℕ) : ℤ) = (x ^ ((3 : ℕ) : ℤ)) ^ k := by
-    rw [← zpow_mul, ← zpow_mul, mul_comm]
-  have h3 : x ^ ((3 : ℕ) : ℤ) = 1 := by rw [zpow_natCast]; exact hx
-  rw [← zpow_natCast, key, h3, one_zpow]
 
 theorem sup_zpowers_card_nine {G : Type*} [Group G] [Finite G] {a b : G}
     (ha3 : a ^ 3 = 1) (ha1 : a ≠ 1) (hb3 : b ^ 3 = 1)
@@ -31,11 +30,11 @@ theorem sup_zpowers_card_nine {G : Type*} [Group G] [Finite G] {a b : G}
   have hcomm : Commute b a := hab.symm
   have hBN : Subgroup.zpowers b ≤ Subgroup.normalizer (Subgroup.zpowers a : Set G) := by
     rw [Subgroup.zpowers_le]
-    apply mem_normalizer_of_comm
+    apply mem_normalizer_of_commutes
     intro h hh
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
     exact (hcomm.zpow_right k).eq
-  have hmul := card_sup_mul_card_inf_of_le_normalizer hBN
+  have hmul := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBN
   have hinf : Nat.card (Subgroup.zpowers a ⊓ Subgroup.zpowers b : Subgroup G) = 1 := by
     have hdvd : Nat.card (Subgroup.zpowers a ⊓ Subgroup.zpowers b : Subgroup G) ∣ 3 := by
       rw [← hcA]
@@ -74,13 +73,13 @@ theorem sup_zpowers_card_nine {G : Type*} [Group G] [Finite G] {a b : G}
     have hpowA : ∀ x ∈ Subgroup.zpowers a, x ^ 3 = 1 := by
       intro x hx
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-      exact pow_three_zpow_eq_one ha3 k
+      exact zpow_pow_three ha3 k
     have hpowB : ∀ x ∈ Subgroup.zpowers b, x ^ 3 = 1 := by
       intro x hx
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-      exact pow_three_zpow_eq_one hb3 k
+      exact zpow_pow_three hb3 k
     intro x hx
-    obtain ⟨h1, hh1, l1, hl1, rfl⟩ := mem_sup_exists_of_commute hcAB hx
+    obtain ⟨h1, hh1, l1, hl1, rfl⟩ := mem_sup_of_comm hcAB hx
     have hcom : Commute h1 l1 := hcAB h1 hh1 l1 hl1
     rw [hcom.mul_pow, hpowA h1 hh1, hpowB l1 hl1, one_mul]
 
@@ -93,7 +92,7 @@ theorem fixed_of_sup_zpowers {G : Type*} [Group G] {a b : G} (hab : a * b = b * 
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hl
     exact ((show Commute a b from hab).zpow_zpow k m).eq
   intro x hx
-  obtain ⟨h1, hh1, l1, hl1, rfl⟩ := mem_sup_exists_of_commute hcAB hx
+  obtain ⟨h1, hh1, l1, hl1, rfl⟩ := mem_sup_of_comm hcAB hx
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh1
   obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hl1
   rw [map_mul, map_zpow, map_zpow, ha, hb]

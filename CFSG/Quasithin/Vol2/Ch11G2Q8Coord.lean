@@ -52,7 +52,7 @@ theorem exists_coord_G2 {G : Type} [Group G] [Finite G] {L V T : Subgroup G} {n 
         hkind).elim
     · exact hG2
   have : CharP K 2 := KGNat.charP_two_of_card (by omega) hK
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   have hTL' : QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
     B6.isSylowTwoOf_inf_normal hTS le_sup_left (sup_le Subgroup.le_normalizer hTL)

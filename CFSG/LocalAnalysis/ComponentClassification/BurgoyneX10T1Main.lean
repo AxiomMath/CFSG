@@ -82,7 +82,7 @@ theorem twE6TwentyP_model :
   have hθα₄ : (D.withOrbit J').θ (toReal (e6D5TwRoot 0)) = toReal (e6D5TwRoot 0) := by
     change D.θ _ = _
     rw [hθ]
-    exact congrArg toReal thetaMap_e6_alpha4
+    exact congrArg toReal E2.TwE6In.thetaMap_e6_alpha4
   have hσy : ∀ c, quadAut (D.withOrbit J') hθ2 (y c) = y (c ^ p ^ D.e) := by
     intro c
     apply Subtype.ext

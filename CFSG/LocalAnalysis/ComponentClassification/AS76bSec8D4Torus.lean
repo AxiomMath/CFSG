@@ -43,6 +43,9 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public noncomputable section
 
@@ -183,13 +186,6 @@ theorem exists_bruhat_of_commute_torus_d4
     calc s * n = n * s * n⁻¹ * n := by rw [h2]
       _ = n * s := by group
 
-theorem eq_zero_of_mul_eq_self_d4 {F : Type} [Field F] {x a : F} (hx : x ≠ 1) (h : x * a = a) :
-    a = 0 := by
-  have h1 : (x - 1) * a = 0 := by rw [sub_mul, h, one_mul, sub_self]
-  rcases mul_eq_zero.1 h1 with h2 | h2
-  · exact absurd (sub_eq_zero.1 h2) hx
-  · exact h2
-
 end TorusCent
 
 section Torus
@@ -201,22 +197,14 @@ theorem trialityTorusHom_apply_d4
     trialityTorusHom σ (a, b) = trialityOuterTorus K σ a * trialityMiddleTorus K σ b :=
   rfl
 
-theorem hm_one_d4 :
-    trialityMiddleTorus K σ 1 = 1 := by
-  rw [trialityMiddleTorus, map_one, torusElt_one]
-
 theorem ho_eq_d4 (a : Kˣ) :
     trialityOuterTorus K σ a = trialityTorusHom σ (a, 1) := by
-  rw [trialityTorusHom_apply_d4, hm_one_d4, mul_one]
-
-theorem ho_one_d4 :
-    trialityOuterTorus K σ 1 = 1 := by
-  rw [ho_eq_d4, show ((1 : Kˣ), (1 : (trialityFixedField K σ.toRingHom)ˣ)) = 1 from rfl, map_one]
+  rw [trialityTorusHom_apply_d4, LocalAnalysis.GLTheoremB.MovingAround.Input289c.trialityMiddleTorus_one, mul_one]
 
 theorem hm_eq_d4
     (b : (trialityFixedField K σ.toRingHom)ˣ) :
     trialityMiddleTorus K σ b = trialityTorusHom σ (1, b) := by
-  rw [trialityTorusHom_apply_d4, ho_one_d4, one_mul]
+  rw [trialityTorusHom_apply_d4, Quasithin.trialityOuterTorus_one, one_mul]
 
 end Torus
 
@@ -301,21 +289,14 @@ section SL2
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
 
-omit [Field F] [CharP F 2] in
-theorem exists_finset_card_four_d4 (h4 : 4 ≤ Nat.card F) : ∃ s : Finset F, s.card = 4 := by
-  have := Fintype.ofFinite F
-  obtain ⟨t, -, ht⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset F)) (n := 4)
-    (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact h4)
-  exact ⟨t, ht⟩
-
 omit [CharP F 2] in
 theorem sl2_commutator_d4 (h4 : 4 ≤ Nat.card F) : commutator (SL2 F) = ⊤ :=
   (CFSG.LinearGroups.special_linear_isPerfect (K := F) (n := 2) le_rfl
-    (Or.inr (exists_finset_card_four_d4 h4))).commutator_eq_top
+    (Or.inr (exists_finset_four h4))).commutator_eq_top
 
 theorem sl2_isSimpleGroup_d4 (h4 : 4 ≤ Nat.card F) : IsSimpleGroup (SL2 F) := by
   obtain ⟨-, hs, -⟩ := CFSG.LinearGroups.linear_projective_simple (K := F) (n := 2) le_rfl
-    (Or.inr (exists_finset_card_four_d4 h4))
+    (Or.inr (exists_finset_four h4))
   exact (CFSG.Walter.psl2MulEquivSL2OfCharTwo (K := F)).symm.isSimpleGroup
 
 theorem sl2_facts_d4 {L : Type} [Group L] (e : L ≃* SL2 F) (h4 : 4 ≤ Nat.card F) :
@@ -337,7 +318,7 @@ theorem sl2_facts_d4 {L : Type} [Group L] (e : L ≃* SL2 F) (h4 : 4 ≤ Nat.car
     intro z hz
     have hz' : e z ∈ center (SL2 F) := mem_center_iff.2 fun y => by
       rw [← e.apply_symm_apply y, ← map_mul, ← map_mul, mem_center_iff.1 hz]
-    rw [CFSG.Walter.sl2_center_eq_bot_of_charTwo, mem_bot] at hz'
+    rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, mem_bot] at hz'
     rw [mem_bot, ← e.symm_apply_apply z, hz', map_one]
   have e₁ : L ⧸ center L ≃* L :=
     (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot

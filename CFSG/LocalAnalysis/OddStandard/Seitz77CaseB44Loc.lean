@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB44Elem
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB44Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals_2
 
 public section
 
@@ -15,32 +17,19 @@ section Gen
 
 variable {G : Type} [Group G]
 
-theorem perfect_sup {H K : Subgroup G} (hH : ⁅H, H⁆ = H) (hK : ⁅K, K⁆ = K) :
-    ⁅H ⊔ K, H ⊔ K⁆ = H ⊔ K := by
-  refine le_antisymm ?_ (sup_le ?_ ?_)
-  · rw [Subgroup.commutator_le]
-    intro a ha b hb
-    rw [commutatorElement_def]
-    exact (H ⊔ K).mul_mem ((H ⊔ K).mul_mem ((H ⊔ K).mul_mem ha hb) ((H ⊔ K).inv_mem ha))
-      ((H ⊔ K).inv_mem hb)
-  · calc H = ⁅H, H⁆ := hH.symm
-      _ ≤ ⁅H ⊔ K, H ⊔ K⁆ := Subgroup.commutator_mono le_sup_left le_sup_left
-  · calc K = ⁅K, K⁆ := hK.symm
-      _ ≤ ⁅H ⊔ K, H ⊔ K⁆ := Subgroup.commutator_mono le_sup_right le_sup_right
-
 theorem le_normalizer_sup_of_cent_norm [Finite G] {K X Y : Subgroup G}
     (hXY : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) (hKY : ∀ k ∈ K, ∀ y ∈ Y, k * y = y * k)
     (hKX : ∀ k ∈ K, ∀ x ∈ X, k * x * k⁻¹ ∈ X) : K ≤ normalizer ((X ⊔ Y : Subgroup G) : Set G) := by
   intro k hk
   refine Subgroup.mem_normalizer_fintype fun w hw => ?_
-  obtain ⟨x, hx, y, hy, rfl⟩ := mem_sup_of_forall_comm (O := X) (E := Y) hXY hw
+  obtain ⟨x, hx, y, hy, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := X) (C := Y) hXY hw
   have hky : k * y * k⁻¹ = y := by rw [hKY k hk y hy]; group
   have e : k * (x * y) * k⁻¹ = (k * x * k⁻¹) * y := by
     calc k * (x * y) * k⁻¹ = (k * x * k⁻¹) * (k * y * k⁻¹) := by group
       _ = (k * x * k⁻¹) * y := by rw [hky]
   show k * (x * y) * k⁻¹ ∈ X ⊔ Y
   rw [e]
-  exact mul_mem (mem_sup_left (hKX k hk x hx)) (mem_sup_right hy)
+  exact mul_mem (Subgroup.mem_sup_left (hKX k hk x hx)) (Subgroup.mem_sup_right hy)
 
 theorem inf_eq_of_W_eq {A B X W M₁ M₂ S : Subgroup G} {t : G} (P : SwapPair A B t)
     (hX : X ≤ A) (hW : W = X ⊔ cs t X) (hS₁ : S ⊓ M₁ = A) (hS₂ : S ⊓ M₂ = B) (hWS : W ≤ S) :
@@ -54,7 +43,7 @@ theorem inf_eq_of_W_eq {A B X W M₁ M₂ S : Subgroup G} {t : G} (P : SwapPair 
   · refine le_antisymm (fun y hy => ?_) (le_inf hXW (hX.trans hA))
     have hyA : y ∈ A := hS₁ ▸ (⟨hWS hy.1, hy.2⟩ : y ∈ S ⊓ M₁)
     have hyW : y ∈ X ⊔ cs t X := hW ▸ hy.1
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_forall_comm (O := X) (E := cs t X)
+    obtain ⟨a, ha, b, hb, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := X) (C := cs t X)
       (fun x hx z hz => P.comm_X_cs hX hx hz) hyW
     have hb1 : b ∈ A ⊓ B := ⟨by
       have := A.mul_mem (A.inv_mem (hX ha)) hyA
@@ -65,7 +54,7 @@ theorem inf_eq_of_W_eq {A B X W M₁ M₂ S : Subgroup G} {t : G} (P : SwapPair 
   · refine le_antisymm (fun y hy => ?_) (le_inf hcsW (hcsB.trans hB))
     have hyB : y ∈ B := hS₂ ▸ (⟨hWS hy.1, hy.2⟩ : y ∈ S ⊓ M₂)
     have hyW : y ∈ X ⊔ cs t X := hW ▸ hy.1
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_forall_comm (O := X) (E := cs t X)
+    obtain ⟨a, ha, b, hb, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := X) (C := cs t X)
       (fun x hx z hz => P.comm_X_cs hX hx hz) hyW
     have ha1 : a ∈ A ⊓ B := ⟨hX ha, by
       have := B.mul_mem hyB (B.inv_mem (hcsB hb))
@@ -94,7 +83,7 @@ theorem CommonSylow.loc (hZ₁ : c₁.OddCoreCentral) (hZ₂ : c₂.OddCoreCentr
   have aux : ∀ H : Subgroup G, ⁅H, H⁆ = H → H ≤ M₁ ⊔ N₁ ⊔ (M₂ ⊔ N₂) → S ≤ H →
       H ≤ normalizer (W : Set G) →
       S ≤ perfectResidualOf (normalizer (W : Set G) ⊓ (M₁ ⊔ N₁ ⊔ (M₂ ⊔ N₂))) :=
-    fun H hperf hG hSH hN => hSH.trans (le_prOf hperf (le_inf hN hG))
+    fun H hperf hG hSH hN => hSH.trans (QuasithinUnique.Id2519.le_perfectResidualOf hperf (le_inf hN hG))
   have hM₁G : M₁ ≤ M₁ ⊔ N₁ ⊔ (M₂ ⊔ N₂) := le_sup_left.trans le_sup_left
   have hN₁G : N₁ ≤ M₁ ⊔ N₁ ⊔ (M₂ ⊔ N₂) := le_sup_right.trans le_sup_left
   have hM₂G : M₂ ≤ M₁ ⊔ N₁ ⊔ (M₂ ⊔ N₂) := le_sup_left.trans le_sup_right

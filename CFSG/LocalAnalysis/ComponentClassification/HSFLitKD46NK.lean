@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7NK
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD46NCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,14 +13,6 @@ open CFSG Subgroup Equiv L2K L2KD
 
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : L2Data t L}
   {C : A.CaseKD} {S : KDBase A C} {R : Subgroup X}
-
-private theorem odd_card_oddCore''' (H : Type*) [Group H] [Finite H] :
-    Odd (Nat.card (CFSG.oddCore H)) := by
-  have h := LocalCores.piCore_isPiSubgroup (G := H) {q : Nat.Primes | q.val ≠ 2}
-  rw [← CFSG.oddCore_eq_piCore] at h
-  rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
-  intro h2
-  exact h ⟨2, Nat.prime_two⟩ h2 rfl
 
 namespace Inst
 
@@ -30,7 +24,7 @@ theorem odd_orderOf_of_mem_K {k : X} (hk : k ∈ A7Base.oddCoreIn (normalizer (I
   have h1 := orderOf_dvd_natCard (⟨o, ho⟩ : CFSG.oddCore (normalizer (I.E : Set X)))
   rw [Subgroup.orderOf_mk] at h1
   rw [Subgroup.coe_subtype, Subgroup.orderOf_coe]
-  exact (odd_card_oddCore''' _).of_dvd_nat h1
+  exact (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _).of_dvd_nat h1
 
 theorem conj_mem_K {n k : X} (hn : n ∈ normalizer (I.E : Set X))
     (hk : k ∈ A7Base.oddCoreIn (normalizer (I.E : Set X))) :
@@ -47,7 +41,7 @@ theorem exists_mul_K {c : X} (hc : c ∈ centralizer (I.E : Set X)) :
 
 theorem eq_one_of_mem_E_K {e : X} (he : e ∈ I.E)
     (hk : e ∈ A7Base.oddCoreIn (normalizer (I.E : Set X))) : e = 1 :=
-  eq_one_of_odd_of_pow_two_pow (I.odd_orderOf_of_mem_K hk) (a := 1) (by simpa using I.sq_eq_one he)
+  eq_one_of_odd_orderOf (I.odd_orderOf_of_mem_K hk) (n := 1) (by simpa using I.sq_eq_one he)
 
 theorem eq_of_mul_K {e e' k k' : X} (he : e ∈ I.E) (he' : e' ∈ I.E)
     (hk : k ∈ A7Base.oddCoreIn (normalizer (I.E : Set X)))
@@ -98,7 +92,7 @@ theorem commute_of_mem_K {Q : Subgroup X} (hQ : IsPGroup 2 Q) (hQN : Q ≤ norma
   have hca : c ^ (2 ^ a) = 1 := by
     have := congrArg Subtype.val ha
     simpa using this
-  have h1 := eq_one_of_odd_of_pow_two_pow (I.odd_orderOf_of_mem_K hcK) hca
+  have h1 := eq_one_of_odd_orderOf (I.odd_orderOf_of_mem_K hcK) hca
   have := mul_inv_eq_one.mp h1
   calc k * q = k * q * k⁻¹ * k := by group
     _ = q * k := by rw [this]

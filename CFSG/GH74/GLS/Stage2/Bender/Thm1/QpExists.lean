@@ -4,6 +4,10 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Omega1
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Critical
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Closed
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Elem
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -50,7 +54,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem qp_exists_thm : QP_exists := by
   intro G _ _ z p P hp hp2 hz hPp hzP hnc
   have : Fact p.Prime := ⟨hp⟩
-  have hz2 : z * z = 1 := mul_self_eq_one_of_orderOf_two hz
+  have hz2 : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hz
   obtain ⟨⟨D, hD⟩, -⟩ := CFSG.SectionRank.Ccomm.thompson_critical_subgroup (P := ↥P) (p := p) hPp
   obtain ⟨hDchar, -, hDP, hDcen⟩ := hD
   have hD'P : D.map P.subtype ≤ P := Subgroup.map_subtype_le D
@@ -68,7 +72,7 @@ theorem qp_exists_thm : QP_exists := by
   have hQP : Q ≤ P := hQD.trans hD'P
   have hzD : z ∈ normalizer ((D.map P.subtype : Subgroup G) : Set G) := by
     have := hDchar
-    exact le_normalizer_of_characteristic (L := P) (H := zpowers z) (Subgroup.zpowers_le.mpr hzP) D
+    exact le_normalizer_map_of_characteristic (K := P) (L := zpowers z) (Subgroup.zpowers_le.mpr hzP) D
       (Subgroup.mem_zpowers z)
   have hQchar : (Q.subgroupOf P).Characteristic := by
     refine ⟨fun φ => ?_⟩
@@ -89,7 +93,7 @@ theorem qp_exists_thm : QP_exists := by
     rw [hDx, hDx, hc, hc, hφD, hφp]
   have hPQ : P ≤ normalizer (Q : Set G) := by
     have := hQchar
-    have h := le_normalizer_of_characteristic (L := P) (H := P) Subgroup.le_normalizer (Q.subgroupOf P)
+    have h := le_normalizer_map_of_characteristic (K := P) (L := P) Subgroup.le_normalizer (Q.subgroupOf P)
     rwa [Subgroup.map_subgroupOf_eq_of_le hQP] at h
   refine ⟨Q, hQP, hQchar, fun x hx => ((hQ x).mp hx).2, ?_, ?_, ?_⟩
   · rw [eq_bot_iff, ← hDcl]
@@ -136,7 +140,7 @@ theorem qp_exists_thm : QP_exists := by
     apply hnc
     have hR0 : ⁅⁅P, zpowers z⁆, zpowers z⁆ = ⁅P, zpowers z⁆ :=
       commutator_zpowers_idem hz hp hp2 hPp hzP
-    have hRP : ⁅P, zpowers z⁆ ≤ P := commutator_le_left_of_normalizes (Subgroup.zpowers_le.mpr hzP)
+    have hRP : ⁅P, zpowers z⁆ ≤ P := commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hzP)
     have h3 : ⁅⁅P, zpowers z⁆, D.map P.subtype⁆ = ⊥ := by
       refine Subgroup.commutator_commutator_eq_bot_of_rotate ?_ ?_
       · rw [commutator_comm (zpowers z) _, commutator_zpowers_eq_bot_iff.mpr hD'z, Subgroup.commutator_bot_left]

@@ -41,10 +41,10 @@ theorem excluded
   have hf := global_fixed_card Q hQ g hc hg hlocal horbits
   change Nat.card (Function.fixedPoints g.val.val) = 30 at hf
   rw [Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,g.val.val.sum_cycleType,hcard] at hf
-  have hs : g.val.val.support.card = 24 := by omega
+  have hs : g.val.val.supportFinset.card = 24 := by omega
   have hne : g.val.val ≠ 1 := by
     intro he
-    rw [he,Equiv.Perm.support_one,Finset.card_empty] at hs
+    rw [he,Equiv.Perm.supportFinset_one,Finset.card_empty] at hs
     omega
   have hm := HighDegreeManningSupport.degree_le_two_mul_support P (by omega)
     h5 hnotAlt g.val.property hne

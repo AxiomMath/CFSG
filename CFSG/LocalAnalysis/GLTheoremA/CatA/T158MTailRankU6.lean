@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.I91T1
 public import CFSG.RankThree.PartTwo.Census.TripleCoverLift
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeLowerBase
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FRResAll
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -145,7 +146,7 @@ theorem uniTorus_of_cover (hK : UnitaryFieldData ℓ f K) (hℓ2 : ℓ = 2) (hp 
   have hDp : ∀ x ∈ D, x ^ p = 1 := by
     rintro _ ⟨a, rfl⟩
     rw [← map_pow]
-    have ha : a ^ p = 1 := CFSG.RankThree.CentralCover.pow_eq_one_of_zmod a
+    have ha : a ^ p = 1 := pow_eq_one_zmod a
     rw [ha, map_one]
   set g : Fin r → unitaryPSU hK n := fun j => θ (Multiplicative.ofAdd (Pi.single j 1)) with hgdef
   have hgp : ∀ j, g j ^ p = 1 := fun j => hDp _ (by rw [hDdef]; exact ⟨_, rfl⟩)

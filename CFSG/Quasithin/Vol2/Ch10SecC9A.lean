@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecABasicV
 public import CFSG.Quasithin.Vol2.Ch10StatementsC
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -69,7 +70,7 @@ theorem le_normalizer_of_part_one {T L I K : Subgroup G} (hyp : Hyp10 G T L I)
     · exact ⟨1, (fsuM T L).one_mem, hK.trans (SecA.conjugate_one L).symm⟩
     · exact ⟨s, hTM hs, hK⟩
   have hvc : v ∈ ⁅fsuVM T L I, CFSG.conjugate L (r * c)⁆ := by
-    have hcomm := SecA.conjugate_commutator (fsuVM T L I) (CFSG.conjugate L r) c
+    have hcomm := LocalAnalysis.UniquenessCase.UC22.InS3.UC49.Ctx49.irred_conjugate_comm (fsuVM T L I) (CFSG.conjugate L r) c
     rw [SecA.conjugate_fsuVM hcM] at hcomm
     rw [← SecA.conjugate_conjugate, ← hcomm]
     have hcv : c⁻¹ * v * c = v := by
@@ -88,7 +89,7 @@ theorem le_normalizer_of_part_one {T L I K : Subgroup G} (hyp : Hyp10 G T L I)
     have hX : Subgroup.normalizer (fsuVM T L I : Set G) ⊓
         Subgroup.normalizer ((CFSG.conjugate L r : Subgroup G) : Set G) ≤
         Subgroup.normalizer ((⁅fsuVM T L I, CFSG.conjugate L r⁆ : Subgroup G) : Set G) :=
-      SecA.le_normalizer_commutator inf_le_left inf_le_right
+      A5.le_normalizer_commutator inf_le_left inf_le_right
     exact hX ⟨SecA.fsuM_le_normalizer_fsuVM T L I hcM, hcn⟩
   ·
     exfalso

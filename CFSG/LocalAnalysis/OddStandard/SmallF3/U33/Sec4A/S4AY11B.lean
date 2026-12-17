@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AY11A
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -88,7 +89,7 @@ theorem m11_card_cent_inv (Y : Subgroup G) (hY16 : Nat.card Y = 16)
     · rintro ⟨-, h1⟩
       apply Subtype.ext
       show (v : G) * (a * (v : G) * a⁻¹) = 1
-      rw [n4_conj_eq_of_comm h1]
+      rw [comm_of_conj_eq_inv h1]
       exact hY2 _ v.2
   have hrange : nm.range ≤ (Y ⊓ centralizer ({a} : Set G)).subgroupOf Y := by
     rintro _ ⟨v, rfl⟩
@@ -185,14 +186,14 @@ theorem m11_lamt_sq (h : L41GPh5 t L S x₁ x₂ lam rho) : lam * t * (lam * t) 
   calc lam * t * (lam * t) = lam * (t * lam) * t := by group
     _ = lam * (lam * t) * t := by rw [htl]
     _ = (lam * lam) * (t * t) := by group
-    _ = 1 := by rw [hl2, t_mul_self h.hyp, one_mul]
+    _ = 1 := by rw [hl2, S4B.p12a_hyp_t_sq h.hyp, one_mul]
 
 theorem m11_lamt_rho (h : L41GPh5 t L S x₁ x₂ lam rho) :
     lam * t * rho * (lam * t)⁻¹ = rho⁻¹ := by
   have htc : ∀ g ∈ L, t * g = g * t := fun g hg =>
     n4_zpowers_t_comm h (Subgroup.mem_zpowers t) hg
   calc lam * t * rho * (lam * t)⁻¹ = lam * (t * rho * t⁻¹) * lam⁻¹ := by group
-    _ = lam * rho * lam⁻¹ := by rw [n4_conj_eq_of_comm (htc rho h.rho_mem).symm]
+    _ = lam * rho * lam⁻¹ := by rw [comm_of_conj_eq_inv (htc rho h.rho_mem).symm]
     _ = rho⁻¹ := h.lam_rho
 
 theorem m11_card_cent_lam (h : L41GPh10 t L S x₁ x₂ lam rho) :

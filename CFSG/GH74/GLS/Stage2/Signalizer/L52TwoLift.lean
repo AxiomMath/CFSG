@@ -4,6 +4,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.GH74.GLS.Stage2.Local.Defs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,49 +16,6 @@ open scoped commutatorElement
 section Abstract
 
 variable {K : Type} [Group K]
-
-theorem exists_fixed_mem_coset_of_odd {E N : Subgroup K} (hE : IsPGroup 2 ↥E)
-    (hN : Odd (Nat.card ↥N)) (hEN : ∀ e ∈ E, ∀ n ∈ N, e * n * e⁻¹ ∈ N) {x : K}
-    (hx : ∀ e ∈ E, x⁻¹ * (e * x * e⁻¹) ∈ N) :
-    ∃ n ∈ N, ∀ e ∈ E, e * (x * n) * e⁻¹ = x * n := by
-  classical
-  set 𝒞 : Set K := {c | x⁻¹ * c ∈ N} with h𝒞
-  have hmem : ∀ e ∈ E, ∀ c ∈ 𝒞, e * c * e⁻¹ ∈ 𝒞 := by
-    intro e he c hc
-    show x⁻¹ * (e * c * e⁻¹) ∈ N
-    have h1 : x⁻¹ * (e * c * e⁻¹) = (x⁻¹ * (e * x * e⁻¹)) * (e * (x⁻¹ * c) * e⁻¹) := by group
-    rw [h1]
-    exact N.mul_mem (hx e he) (hEN e he _ hc)
-  let inst : MulAction ↥E ↥𝒞 :=
-    { smul := fun e c => ⟨(e : K) * c * (e : K)⁻¹, hmem e e.2 c c.2⟩
-      one_smul := fun c => Subtype.ext (by
-        change (1 : K) * (c : K) * (1 : K)⁻¹ = c
-        group)
-      mul_smul := fun e e' c => Subtype.ext (by
-        change ((e * e' : ↥E) : K) * (c : K) * ((e * e' : ↥E) : K)⁻¹ =
-          (e : K) * ((e' : K) * (c : K) * (e' : K)⁻¹) * (e : K)⁻¹
-        simp only [Subgroup.coe_mul]
-        group) }
-  have hcard : Nat.card ↥𝒞 = Nat.card ↥N := by
-    refine Nat.card_congr ⟨fun c => ⟨x⁻¹ * c, c.2⟩, fun n => ⟨x * n, ?_⟩, ?_, ?_⟩
-    · show x⁻¹ * (x * (n : K)) ∈ N
-      simp
-    · intro c
-      apply Subtype.ext
-      simp
-    · intro n
-      apply Subtype.ext
-      simp
-  have hodd : ¬ 2 ∣ Nat.card ↥𝒞 := by
-    rw [hcard]
-    exact fun h => (Nat.not_even_iff_odd.mpr hN) (even_iff_two_dvd.mpr h)
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨⟨c, hc⟩, hfix⟩ := hE.nonempty_fixed_point_of_prime_not_dvd_card (↥𝒞) hodd
-  refine ⟨x⁻¹ * c, hc, fun e he => ?_⟩
-  have h1 : (e : K) * c * (e : K)⁻¹ = c := congrArg Subtype.val (hfix ⟨e, he⟩)
-  have h2 : x * (x⁻¹ * c) = c := by group
-  rw [h2]
-  exact h1
 
 theorem exists_two_lift [Finite K] {N : Subgroup K} [N.Normal] (hN : Odd (Nat.card ↥N))
     {E A : Subgroup K} (hE2 : IsPGroup 2 ↥E) (hA2 : IsPGroup 2 ↥A)
@@ -124,10 +82,6 @@ section Lift
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem odd_card_pPrimeCore {X : Type} [Group X] [Finite X] : Odd (Nat.card ↥(pPrimeCore 2 X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact Nat.coprime_two_left.1 (pPrimeCore_coprime_card (p := 2) (G := X))
-
 theorem exists_lift_centralizer_gen {H E A : Subgroup G} (hEH : E ≤ H) (hE2 : IsPGroup 2 ↥E)
     (hAH : A ≤ H) (hA2 : IsPGroup 2 ↥A) (hAE : A ≤ centralizer (E : Set G))
     {Qb : Subgroup (HBar H)} (hQ2 : IsPGroup 2 ↥Qb)
@@ -135,7 +89,7 @@ theorem exists_lift_centralizer_gen {H E A : Subgroup G} (hEH : E ≤ H) (hE2 : 
     (hAQ : barIn H A ≤ Qb) :
     ∃ Q : Subgroup G, Q ≤ H ∧ Q ≤ centralizer (E : Set G) ∧ IsPGroup 2 ↥Q ∧ A ≤ Q ∧
       barIn H Q = Qb := by
-  have hN : Odd (Nat.card ↥(pPrimeCore 2 ↥H)) := odd_card_pPrimeCore
+  have hN : Odd (Nat.card ↥(pPrimeCore 2 ↥H)) := Odd87.SubAbs.pPrimeCore_odd
   have hAE' : A.subgroupOf H ≤ centralizer ((E.subgroupOf H : Subgroup ↥H) : Set ↥H) := by
     intro a ha
     rw [Subgroup.mem_centralizer_iff]

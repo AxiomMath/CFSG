@@ -24,11 +24,11 @@ theorem local_theta_component_quotient_normalization_embedding :
       (hk ▸ orderOf_map_dvd (QuotientGroup.mk' (aschbacherSolvableCore p H)) x)
     exact ⟨j, hj⟩
   obtain ⟨J, hJ, hYJ⟩ := theta_free_normalized_layer_local_component_embedding hS
-    (H ⧸ aschbacherSolvableCore p H) (EmbeddingTransport.isKGroup_quotient hK _) p hp
+    (H ⧸ aschbacherSolvableCore p H) (IsKGroup.quotient hK _) p hp
     hQ.2.2.1 _ hx' _ (EmbeddingTransport.map_mem_thetaComponentsAt_quotient hp _ hNs hNp hx hY)
     (fun L hL => (hnorm L hL).1) (fun L hL => (hnorm L hL).2)
   obtain ⟨hL, -⟩ := perfectResidual_comap_mem_thetaComponents hp hJ
-  exact ⟨_, hL, EmbeddingTransport.le_inSubgroup_perfectResidual_of_isPerfect
+  exact ⟨_, hL, U4F.le_inSubgroup_perfectResidual_of_perfect
     (Subgroup.map_le_iff_le_comap.mp hYJ)
     (isPerfect_of_mem_thetaComponentsAt hY)⟩
 

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGWeylNoEichlerBCDAux
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDWeyl
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -10,48 +13,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly Module QTwoLin
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma ggBCDE_D_zero_one {n : ℕ} (hn : 4 ≤ n) {a0 b0 : Fin n}
-    (ha0 : (a0 : ℕ) = 0) (hb0 : (b0 : ℕ) = 1) : CartanMatrix.D n a0 b0 ≠ 0 := by
-  rw [CartanMatrix.D]
-  simp only [Matrix.of_apply, Fin.ext_iff]
-  split_ifs <;> omega
-
-private lemma ggBCDE_D_zero_other {n : ℕ} (hn : 4 ≤ n) {a0 c : Fin n}
-    (ha0 : (a0 : ℕ) = 0) (hc0 : (c : ℕ) ≠ 0) (hc1 : (c : ℕ) ≠ 1) :
-    CartanMatrix.D n a0 c = 0 := by
-  rw [CartanMatrix.D]
-  simp only [Matrix.of_apply, Fin.ext_iff]
-  split_ifs <;> omega
-
-private lemma ggBCDE_sum_ggDSimple (p m : ℕ) (i : Fin m) (hi : (i : ℕ) + 1 < m)
-    (g : Fin m → ZMod p) :
-    ∑ l : Fin m, ggDSimple p m i l * g l = g i - g ⟨(i : ℕ) + 1, hi⟩ := by
-  have hpoint : ∀ l : Fin m, ggDSimple p m i l =
-      (if (l : ℕ) = (i : ℕ) then (1 : ZMod p) else 0) +
-      (if (l : ℕ) = (i : ℕ) + 1 then (-1 : ZMod p) else 0) := by
-    intro l
-    rw [ggDSimple, ite_eq_left hi]
-    by_cases h1 : (l : ℕ) = (i : ℕ)
-    · have h2 : ¬ (l : ℕ) = (i : ℕ) + 1 := by omega
-      simp [h1]
-    · by_cases h2 : (l : ℕ) = (i : ℕ) + 1
-      simp [h2]
-      · simp [h1, h2]
-  calc ∑ l : Fin m, ggDSimple p m i l * g l
-      = ∑ l : Fin m, ((if (l : ℕ) = (i : ℕ) then (1 : ZMod p) else 0) * g l +
-              (if (l : ℕ) = (i : ℕ) + 1 then (-1 : ZMod p) else 0) * g l) := by
-          apply Finset.sum_congr rfl
-          intro l _
-          rw [hpoint l]
-          ring
-    _ = (∑ l : Fin m, (if (l : ℕ) = (i : ℕ) then (1 : ZMod p) else 0) * g l) +
-        (∑ l : Fin m, (if (l : ℕ) = (i : ℕ) + 1 then (-1 : ZMod p) else 0) * g l) := by
-          rw [Finset.sum_add_distrib]
-    _ = 1 * g i + (-1) * g ⟨(i : ℕ) + 1, hi⟩ := by
-          rw [ggBCDE_sum_nat_indicator (k := (i : ℕ)) (hk := i.isLt),
-            ggBCDE_sum_nat_indicator (k := (i : ℕ) + 1) (hk := hi)]
-    _ = g i - g ⟨(i : ℕ) + 1, hi⟩ := by ring
 
 private lemma ggBCDE_sum_ggDSimple_fork (p m : ℕ) (hm : 2 ≤ m) (i : Fin m)
     (hi : ¬ (i : ℕ) + 1 < m) (g : Fin m → ZMod p) :
@@ -198,7 +159,7 @@ private lemma ggBCDE_root_inj_D {n : ℕ} (hn : 2 ≤ n)
       x j = x ⟨(j : ℕ) + 1, hj⟩ := by
     intro j hj
     have h := hx j
-    rw [ggBCDE_sum_ggDSimple 3 n j hj] at h
+    rw [ggQ2x_sum_ggDSimple 3 n j hj] at h
     exact sub_eq_zero.mp h
   have hfork : x ⟨n - 2, by omega⟩ + x last = 0 := by
     have h := hx last
@@ -231,8 +192,8 @@ private lemma ggBCDE_root_inj_D {n : ℕ} (hn : 2 ≤ n)
   rw [hall j, hlast0]
   rfl
 
-private theorem ggBCDE_rho_D {n : ℕ} (hn : 5 ≤ n) :
-    GGWeylNoEichlerRho (CartanMatrix.D n) := by
+public theorem ggBCDE_rho_D {n : ℕ} (hn : 5 ≤ n) :
+    GGWeylNoEichlerRho ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) := by
   classical
   intro U instACG instMod h α hb hspan hα g hg hgne
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
@@ -245,7 +206,7 @@ private theorem ggBCDE_rho_D {n : ℕ} (hn : 5 ≤ n) :
   let D' : GGQ2Lin 3 :=
     { ι := Fin n
       coxeter := ggCoxeterMatrixD n
-      cartan := CartanMatrix.D n
+      cartan := (CartanMatrix.D n).submatrix Fin.rev Fin.rev
       V := U
       coroot := h
       root := α
@@ -346,9 +307,6 @@ private theorem ggBCDE_rho_D {n : ℕ} (hn : 5 ≤ n) :
   push Not at hcon
   have hN : ∀ v, g (g v) + g v + v = 0 := fun v => hinj _ (fun i => hcon v i)
   exact hne ⟨hgne, hN⟩
-
-theorem ggWeylNoEichlerRho_D {n : ℕ} (hn : 5 ≤ n) : GGWeylNoEichlerRho (CartanMatrix.D n) :=
-  ggBCDE_rho_D hn
 
 end CFSG.StandardType
 

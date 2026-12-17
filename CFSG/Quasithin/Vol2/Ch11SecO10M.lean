@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecE42S3a
 public import CFSG.Quasithin.Vol2.Ch11SecE44Nat
 public import CFSG.Quasithin.Vol2.Ch11SecO10J
 public import CFSG.Quasithin.Vol2.Ch11SecO10K
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -79,7 +80,7 @@ theorem false_of_rOf_eq_rOf_two (hF43 : Facts43) (hF44 : Facts44) (hF15 : SecA.F
     have h2 : c * l * c⁻¹ * l⁻¹ ∈ pCoreOf 2 (LOf (kz L V₁ z) V'₂) := hcx.2.2.2 l (hLK hl)
     have hle : LOf L V₁ ⊓ pCoreOf 2 (LOf (kz L V₁ z) V'₂) ≤ pCoreOf 2 (LOf L V₁) :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-        (fun y hy => SecD.mem_normalizer_inf (Subgroup.le_normalizer hy)
+        (fun y hy => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hy)
           (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ (hLK hy)))
         ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_right)
     exact hle ⟨h1, h2⟩

@@ -43,7 +43,7 @@ theorem rootChar_phi6Matrix_mulVec (q : ℕ)
   have : (Matrix.scalar (Fin Tag.E6.rank) (q : ℤ)) *ᵥ μ = (q : ℤ) • μ := by
     ext i
     rw [Matrix.scalar_apply, Matrix.mulVec_diagonal, Pi.smul_apply, smul_eq_mul]
-  rw [this, rootChar_zsmul, zpow_natCast]
+  rw [this, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_natCast]
 
 theorem mem_ker_monomialHom_iff_forall (N : Matrix (Fin Tag.E6.rank) (Fin Tag.E6.rank) ℤ)
     (b : Fin Tag.E6.rank → Lˣ) :
@@ -61,7 +61,7 @@ theorem mem_ker_monomialHom_iff_forall (N : Matrix (Fin Tag.E6.rank) (Fin Tag.E6
       simp [Finset.sum_apply, Pi.single_apply]
     rw [hμ, Matrix.mulVec_sum, rootChar_sum]
     refine Finset.prod_eq_one fun j _ => ?_
-    rw [Matrix.mulVec_smul, rootChar_zsmul, hcol, h, Pi.one_apply, one_zpow]
+    rw [Matrix.mulVec_smul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hcol, h, Pi.one_apply, one_zpow]
   · intro h
     funext j
     rw [← hcol, h, Pi.one_apply]

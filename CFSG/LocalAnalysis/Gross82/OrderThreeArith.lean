@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
 import CFSG.Permutation.SylowTwoNormalizer.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -42,21 +44,6 @@ theorem false_of_card_fixedSubgroup_dvd (hLie : LieOrderFormulasInput) {K : Type
     rw [hN] at hlt
     omega
 
-private lemma pow_mod_three_of_mod_two_even {s i : ℕ} (hs : s % 3 = 2) (hi : Even i) :
-    s ^ i % 3 = 1 := by
-  obtain ⟨j, hj⟩ := even_iff_exists_two_mul.mp hi
-  subst hj
-  rw [pow_mul, Nat.pow_mod, show s ^ 2 % 3 = 1 by rw [Nat.pow_mod, hs]]
-  norm_num
-
-private lemma pow_mod_three_of_mod_two_odd {s i : ℕ} (hs : s % 3 = 2) (hi : Odd i) :
-    s ^ i % 3 = 2 := by
-  obtain ⟨j, hj⟩ := hi
-  have h2 : i = 2 * j + 1 := by omega
-  rw [h2, pow_succ, Nat.mul_mod, pow_mul, Nat.pow_mod,
-    show s ^ 2 % 3 = 1 by rw [Nat.pow_mod, hs]]
-  norm_num [hs]
-
 private lemma padicValNat_three_sq_sub_one_of_not_dvd_add {x : ℕ} (hx : 2 ≤ x)
     (h : ¬ 3 ∣ x + 1) : padicValNat 3 (x ^ 2 - 1) = padicValNat 3 (x - 1) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -90,10 +77,10 @@ private lemma padicValNat_three_pow_two_mul_sub_one {s i : ℕ} (hs : 2 ≤ s) (
   by_cases he : Even i
   · rw [ite_eq_left he]
     exact padicValNat_three_sq_sub_one_of_not_dvd_add hsi
-      (by have h := pow_mod_three_of_mod_two_even hs3 he; omega)
+      (by have h := pow_mod_three_of_even hs3 he; omega)
   · rw [ite_eq_right he]
     exact padicValNat_three_sq_sub_one_of_not_dvd_sub hsi
-      (by have h := pow_mod_three_of_mod_two_odd hs3 (Nat.not_even_iff_odd.mp he); omega)
+      (by have h := pow_mod_three_of_odd hs3 (Nat.not_even_iff_odd.mp he); omega)
 
 theorem padicValNat_three_lieOrder_psl_sq_eq_psu {s n : ℕ} (hs : 2 ≤ s) (h3 : 3 ∣ s + 1) :
     padicValNat 3 (lieOrderNumerator .PSL n (s ^ 2)) =
@@ -122,7 +109,7 @@ theorem padicValNat_three_lieOrder_psl_sq_eq_psu {s n : ℕ} (hs : 2 ≤ s) (h3 
     CFSG.Permutation.SylowTwoNormalizer.padicValNat_prod _ hne2]
   have hsnd : ¬ 3 ∣ s := by omega
   have hs2nd : ¬ 3 ∣ s ^ 2 := by
-    have h := pow_mod_three_of_mod_two_even hs3 (show Even 2 by norm_num)
+    have h := pow_mod_three_of_even hs3 (show Even 2 by norm_num)
     omega
   have hL : padicValNat 3 ((s ^ 2) ^ (n * (n - 1) / 2)) = 0 := by
     rw [Nat.padicValNat_def, Nat.multiplicity_pow,

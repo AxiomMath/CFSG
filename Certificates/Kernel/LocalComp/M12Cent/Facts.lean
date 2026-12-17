@@ -7,6 +7,10 @@ import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.SporSch.MathieuOCSound
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutCheckBase
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Certificates.Kernel.SporSch.ChainKPack
+import Certificates.Kernel.SporSch.Mathieu.M12Facts
+import Certificates.Kernel.SporSch.Mathieu.M12MFacts
 
 public section
 
@@ -19,18 +23,10 @@ open CFSG.Sporadic.Schreier.Native CFSG.Monster.B.Mathieu CFSG.ComponentClassifi
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.M11 CFSG.KS.MEnum CFSG.KS.SporSch.MOC
 open CFSG.KS.SporSch.CodesImg CFSG.KC.Child3
 
-theorem and_of_bAnd {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  cases a <;> simp_all
-
 theorem img_of_bind {n w : Nat} {g : Equiv.Perm (Fin n)} {l : List Nat} {P : Nat}
     (hl : l = imageList g) (h : bindListK n w P l = true) :
     imageList g = (unpack n w P).toList := by
   rw [← hl, ← toArray_eq_of_bindListK h]
-
-theorem getD_map_of_lt {α β : Type} (f : α → β) {ws : List α} (d : α) (e : β) {j : Nat}
-    (hj : j < ws.length) : (ws.map f).getD j e = f (ws.getD j d) := by
-  rw [List.getD_eq_getElem _ _ (by simpa using hj), List.getD_eq_getElem _ _ hj,
-    List.getElem_map]
 
 theorem gens_img {n w : Nat} (hsz : szOK n w = true) {gA gB : Equiv.Perm (Fin n)} {A B : Nat}
     (hA : imageList gA = (unpack n w A).toList) (hB : imageList gB = (unpack n w B).toList)
@@ -43,8 +39,8 @@ theorem gens_img {n w : Nat} (hsz : szOK n w = true) {gA gB : Equiv.Perm (Fin n)
     ∀ j < ws.length, imageList ((ws.map (evalCodes [gA, gB])).getD j 1) =
       (unpack n w (S j)).toList := by
   intro j hj
-  obtain ⟨h1, h2⟩ := and_of_bAnd (allN_spec h j hj)
-  rw [getD_map_of_lt _ [] 1 hj, abWordK_rep hsz hA hB pA pB h1, Nat.eq_of_beq_eq_true h2]
+  obtain ⟨h1, h2⟩ := SporSch.CodesImg.bAnd_true (allN_spec h j hj)
+  rw [CFSG.getD_map_of_lt _ [] 1 hj, SporSch.MOC.abWordK_rep' hsz hA hB pA pB h1, Nat.eq_of_beq_eq_true h2]
 
 theorem gens_img_push {n w : Nat} {ws : List (List Int)} {gA gB s : Equiv.Perm (Fin n)}
     {S : Nat → Nat} {P : Nat}
@@ -74,25 +70,9 @@ theorem reps_img {n w : Nat} (hsz : szOK n w = true) {gs : List (Equiv.Perm (Fin
     ∀ i < ws.length, imageList ((ws.map (evalCodes gs)).getD i 1) =
       (unpack n w (Ps i)).toList := by
   intro i hi
-  obtain ⟨h1, h2⟩ := and_of_bAnd (allN_spec hk i hi)
-  rw [getD_map_of_lt _ [] 1 hi, evalCodes_img hsz hg (fun j hj => allN_spec hp j hj) hid h1,
+  obtain ⟨h1, h2⟩ := SporSch.CodesImg.bAnd_true (allN_spec hk i hi)
+  rw [CFSG.getD_map_of_lt _ [] 1 hi, evalCodes_img hsz hg (fun j hj => allN_spec hp j hj) hid h1,
     Nat.eq_of_beq_eq_true h2]
-
-theorem ord_all {n w e c : Nat} (hsz : szOK n w = true) {reps : List (Equiv.Perm (Fin n))}
-    {Ps : Nat → Nat} (hr : reps.length = c)
-    (hi : ∀ i < c, imageList (reps.getD i 1) = (unpack n w (Ps i)).toList)
-    (hk : allN c (fun i => bAnd(canonK n w (mask w) (n * w) (Ps i),
-      ordIs n w (mask w) (pidn n w) (Ps i) (e - 1))) = true) (he : 0 < e) :
-    (reps.map toTable).all (ordTest n e) = true := by
-  rw [List.all_eq_true]
-  intro t ht
-  obtain ⟨r, hr', rfl⟩ := List.mem_map.1 ht
-  obtain ⟨i, hi', rfl⟩ := List.getElem_of_mem hr'
-  have hic : i < c := hr ▸ hi'
-  obtain ⟨h1, h2⟩ := and_of_bAnd (allN_spec hk i hic)
-  have himg := hi i hic
-  rw [List.getD_eq_getElem _ _ hi'] at himg
-  exact ordTest_of_ordIs hsz himg h1 he h2
 
 theorem comm_all {n w : Nat} {gs : List (Equiv.Perm (Fin n))} {S : Nat → Nat}
     {h : Equiv.Perm (Fin n)} {H : Nat}
@@ -105,10 +85,7 @@ theorem comm_all {n w : Nat} {gs : List (Equiv.Perm (Fin n))} {S : Nat → Nat}
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hg'
   have himg := hg j hj
   rw [List.getD_eq_getElem _ _ hj] at himg
-  exact commT_of_commK himg hh (allN_spec hk j hj)
-
-theorem sz12 : szOK 12 4 = true := by quickRfl
-theorem sz24 : szOK 24 5 = true := by quickRfl
+  exact SporSch.MOC.commT_of_commK' himg hh (allN_spec hk j hj)
 
 theorem LA_eq : LA = imageList m12gA := by decide
 theorem LB_eq : LB = imageList m12gB := by decide
@@ -138,8 +115,6 @@ theorem pA1 : permOK 24 5 (mask 5) (24 * 5) PA1 (pinvS 24 5 (mask 5) PA1) = true
 theorem pB1 : permOK 24 5 (mask 5) (24 * 5) PB1 (pinvS 24 5 (mask 5) PB1) = true := by quickRfl
 
 theorem one12 : imageList (1 : Equiv.Perm (Fin 12)) = (unpack 12 4 (pidn 12 4)).toList := by
-  decide
-theorem one24 : imageList (1 : Equiv.Perm (Fin 24)) = (unpack 24 5 (pidn 24 5)).toList := by
   decide
 theorem cOne12 : canonK 12 4 (mask 4) (12 * 4) One12 = true := by quickRfl
 theorem cOne24 : canonK 24 5 (mask 5) (24 * 5) One24 = true := by quickRfl
@@ -173,19 +148,19 @@ theorem q4Gens_eq : q4Gens = q4GWords.map (evalCodes [m12A1, m12B1]) ++ [m12Sigm
   rfl
 
 theorem img1 : ∀ j < k1Gens.length, imageList (k1Gens.getD j 1) = (unpack 12 4 (C1.S j)).toList :=
-  gens_img sz12 imgA imgB pA pB kG1
+  gens_img KernelSporSch.M12OC.szOK' imgA imgB pA pB kG1
 
 theorem img3 : ∀ j < k3Gens.length, imageList (k3Gens.getD j 1) = (unpack 12 4 (C3.S j)).toList :=
-  gens_img sz12 imgA imgB pA pB kG3
+  gens_img KernelSporSch.M12OC.szOK' imgA imgB pA pB kG3
 
 theorem img2 : ∀ j < q2Gens.length, imageList (q2Gens.getD j 1) = (unpack 24 5 (Q2.S j)).toList :=
-  gens_img_push (gens_img sz24 imgA1 imgB1 pA1 pB1 kG2) imgS kS2
+  gens_img_push (gens_img KernelSporSch.M12MOC.szOK' imgA1 imgB1 pA1 pB1 kG2) imgS kS2
 
 theorem img4 : ∀ j < q4Gens.length, imageList (q4Gens.getD j 1) = (unpack 24 5 (Q4.S j)).toList :=
-  q4Gens_eq ▸ gens_img_push (gens_img sz24 imgA1 imgB1 pA1 pB1 kG4) imgS kS4
+  q4Gens_eq ▸ gens_img_push (gens_img KernelSporSch.M12MOC.szOK' imgA1 imgB1 pA1 pB1 kG4) imgS kS4
 
 theorem img5 : ∀ j < q5Gens.length, imageList (q5Gens.getD j 1) = (unpack 24 5 (Q5.S j)).toList :=
-  gens_img_push (gens_img sz24 imgA1 imgB1 pA1 pB1 kG5) imgS kS5
+  gens_img_push (gens_img KernelSporSch.M12MOC.szOK' imgA1 imgB1 pA1 pB1 kG5) imgS kS5
 
 theorem chain1 : ChainK 12 4 k1Gens m12CentChainWords1 (#v[0, 1, 2] : Vector (Fin 12) 3)
     C1.S C1.SI C1.LR C1.TR C1.TRI 8 C1.BP 1 16 :=
@@ -303,26 +278,26 @@ theorem kN4 : Nat.beq (ordK Q4.LR 3) 480 = true := by quickRfl
 theorem kN5 : Nat.beq (ordK Q5.LR 3) 240 = true := by quickRfl
 
 theorem checkK1_eq : checkK1 = true := by
-  have hri := reps_img sz12 img1 kP1 one12 kW1
+  have hri := reps_img KernelSporSch.M12OC.szOK' img1 kP1 one12 kW1
   obtain ⟨h1, h2⟩ := repsOK_of_img (cap := 1000) (X := cosetOrderTables m12CentQ1 1 4)
     (by decide : k1Gens.length = 4) img1 (fun j hj => allN_spec kP1 j hj)
-    (fun j hj => and_of_bAnd (allN_spec kC1 j hj)) (by decide : k1Reps.length = R1.CS.length)
+    (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec kC1 j hj)) (by decide : k1Reps.length = R1.CS.length)
     (fun i hi => hri i (lt_of_lt_of_eq hi (by decide))) kOff1 kPos1 cnt1
     (fun j hj => allN_spec kR1 j hj)
-  have h3 := ord_all sz12 (reps := k1Reps) (e := 4) (by decide)
+  have h3 := ExcGlue.ord_all KernelSporSch.M12OC.szOK' (reps := k1Reps) (e := 4) (by decide)
     (fun i hi => hri i hi) kO1 (by norm_num)
   unfold checkK1 listTables
   rw [h1, h2, h3]
   decide
 
 theorem checkK3_eq : checkK3 = true := by
-  have hri := reps_img sz12 img3 kP3 one12 kW3
+  have hri := reps_img KernelSporSch.M12OC.szOK' img3 kP3 one12 kW3
   obtain ⟨h1, h2⟩ := repsOK_of_img (cap := 1000) (X := cosetOrderTables m12CentQ2 1 4)
     (by decide : k3Gens.length = 3) img3 (fun j hj => allN_spec kP3 j hj)
-    (fun j hj => and_of_bAnd (allN_spec kC3 j hj)) (by decide : k3Reps.length = R3.CS.length)
+    (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec kC3 j hj)) (by decide : k3Reps.length = R3.CS.length)
     (fun i hi => hri i (lt_of_lt_of_eq hi (by decide))) kOff3 kPos3 cnt3
     (fun j hj => allN_spec kR3 j hj)
-  have h3 := ord_all sz12 (reps := k3Reps) (e := 4) (by decide)
+  have h3 := ExcGlue.ord_all KernelSporSch.M12OC.szOK' (reps := k3Reps) (e := 4) (by decide)
     (fun i hi => hri i hi) kO3 (by norm_num)
   unfold checkK3 listTables
   rw [h1, h2, h3]
@@ -331,13 +306,13 @@ theorem checkK3_eq : checkK3 = true := by
 theorem checkQ2_eq : checkQ2 = true := by
   obtain ⟨hc, ho⟩ : q2Q.check = true ∧ q2Q.orderCertificate = ordK Q2.LR 3 :=
     chainK_check (by decide) (by decide) chain2
-  have hri := reps_img sz24 img2 kP2 one24 kW2
+  have hri := reps_img KernelSporSch.M12MOC.szOK' img2 kP2 one24 kW2
   obtain ⟨h1, h2⟩ := repsOK_of_img (cap := 1000) (X := cosetOrderTables q2Q 1 4)
     (by decide : q2Gens.length = 5) img2 (fun j hj => allN_spec kP2 j hj)
-    (fun j hj => and_of_bAnd (allN_spec kC2 j hj)) (by decide : q2Reps.length = R2.CS.length)
+    (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec kC2 j hj)) (by decide : q2Reps.length = R2.CS.length)
     (fun i hi => hri i (lt_of_lt_of_eq hi (by decide))) kOff2 kPos2 cnt2
     (fun j hj => allN_spec kR2 j hj)
-  have h3 := ord_all sz24 (reps := q2Reps) (e := 4) (by decide)
+  have h3 := ExcGlue.ord_all KernelSporSch.M12MOC.szOK' (reps := q2Reps) (e := 4) (by decide)
     (fun i hi => hri i hi) kO2 (by norm_num)
   have h4 := comm_all img2 imgA1 kM2
   unfold checkQ2 listTables
@@ -347,13 +322,13 @@ theorem checkQ2_eq : checkQ2 = true := by
 theorem checkQ4_eq : checkQ4 = true := by
   obtain ⟨hc, ho⟩ : q4Q.check = true ∧ q4Q.orderCertificate = ordK Q4.LR 3 :=
     chainK_check (by decide) (by decide) chain4
-  have hri := reps_img sz24 img4 kP4 one24 kW4
+  have hri := reps_img KernelSporSch.M12MOC.szOK' img4 kP4 one24 kW4
   obtain ⟨h1, h2⟩ := repsOK_of_img (cap := 1000) (X := cosetOrderTables q4Q 1 4)
     (by decide : q4Gens.length = 4) img4 (fun j hj => allN_spec kP4 j hj)
-    (fun j hj => and_of_bAnd (allN_spec kC4 j hj)) (by decide : q4Reps.length = R4.CS.length)
+    (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec kC4 j hj)) (by decide : q4Reps.length = R4.CS.length)
     (fun i hi => hri i (lt_of_lt_of_eq hi (by decide))) kOff4 kPos4 cnt4
     (fun j hj => allN_spec kR4 j hj)
-  have h3 := ord_all sz24 (reps := q4Reps) (e := 4) (by decide)
+  have h3 := ExcGlue.ord_all KernelSporSch.M12MOC.szOK' (reps := q4Reps) (e := 4) (by decide)
     (fun i hi => hri i hi) kO4 (by norm_num)
   have h4 := comm_all img4 imgZ kM4
   unfold checkQ4 listTables
@@ -367,7 +342,7 @@ theorem checkQ5_eq : checkQ5 = true := by
     (reps := []) (CS := []) (OFF := []) (N := 0) (CI := fun _ => 0) (E := fun _ => 0)
     (P := fun _ => 0) (L := fun _ => 0) (K := fun _ => 0) (S := fun _ => 0) (SI := fun _ => 0)
     (by decide : q5Gens.length = 4) img5 (fun j hj => allN_spec kP5 j hj)
-    (fun j hj => and_of_bAnd (allN_spec kC5 j hj)) rfl (fun i hi => absurd hi (by simp))
+    (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec kC5 j hj)) rfl (fun i hi => absurd hi (by simp))
     kOff5 rfl cnt5 (fun j hj => absurd hj (by omega))
   have h4 := comm_all img5 imgS kM5
   unfold checkQ5 listTables

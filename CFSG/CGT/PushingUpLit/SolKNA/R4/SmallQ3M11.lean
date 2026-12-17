@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.SmallQ3CheckSound
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.SmallQ3Models
 public import CFSG.GH74.KGroups.M11
 public import Certificates.Certificate9752
+import Certificates.Kernel.Misc.KGroups.M11Valid
 
 public section
 
@@ -16,7 +17,7 @@ theorem m11_noQ16 :
   noQ16_of_noQ16Check (ι := M11.Q.originalSubgroup.subtype) Subtype.val_injective
     (L := elemsT M11.Q)
     (fun m => by
-      rw [mem_elemsT M11.Q M11.Q_ok m]
+      rw [mem_elemsT M11.Q CertificateChecks.KernelMisc.M11C.valid m]
       exact ⟨fun hm => ⟨⟨m, hm⟩, rfl⟩, fun ⟨y, hy⟩ => hy ▸ y.2⟩)
     Certificates.certificate9752
 

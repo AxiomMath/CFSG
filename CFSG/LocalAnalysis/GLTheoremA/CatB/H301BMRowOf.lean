@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301BMAut
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301BMCore
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301BMTwoA
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301BDefs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -25,8 +26,8 @@ variable {X Y : Type*} [Group X] [Group Y]
 private theorem map_mem_center_map (e : X ≃* Y) {R : Subgroup X} {z : X}
     (hz : z ∈ (Subgroup.center ↥R).map R.subtype) :
     e z ∈ (Subgroup.center ↥(R.map e.toMonoidHom)).map (R.map e.toMonoidHom).subtype := by
-  obtain ⟨hzR, hzc⟩ := mem_center_map_iff.1 hz
-  refine mem_center_map_iff.2 ⟨⟨z, hzR, rfl⟩, ?_⟩
+  obtain ⟨hzR, hzc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.1 hz
+  refine Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨⟨z, hzR, rfl⟩, ?_⟩
   rintro _ ⟨r, hr, rfl⟩
   exact (map_mul e r z).symm.trans ((congrArg e (hzc r hr)).trans (map_mul e z r))
 

@@ -155,3 +155,31 @@ end PhanCode
 end CFSG.ClassicalInvolution.Phan.PhanE
 
 end
+
+namespace CFSG.ClassicalInvolution.Phan.PhanE
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] [CharP K 2] in
+public theorem plh_mem_Vsub_three_iff (v : Fin 4 → K) : v ∈ Vsub 4 3 ↔ v 3 = 0 := by
+  constructor
+  · intro hv
+    exact hv 3 (by norm_num)
+  · intro hv j hj
+    have hj3 : j = 3 := Fin.ext (by omega)
+    subst hj3
+    exact hv
+
+end CFSG.ClassicalInvolution.Phan.PhanE
+
+namespace CFSG.ClassicalInvolution.Phan.PhanE.Flag
+open CFSG.ClassicalInvolution.Phan.PhanE
+variable {K : Type} [Field K] [Finite K] {f : ℕ} [CharP K 2]
+
+public theorem q2cFNC_sg_ne_one (hK : Nat.card K = (2 ^ f) ^ 2) :
+    (sg K f : K ≃+* K) ≠ 1 := by
+  obtain ⟨a, ha⟩ := CFSG.LieType.BorelTits.exists_unitaryInvolution_ne (K := K) (p := 2)
+    (f := f) hK
+  intro h
+  exact ha (by simpa using congrArg (fun φ : K ≃+* K => φ a) h)
+
+end CFSG.ClassicalInvolution.Phan.PhanE.Flag

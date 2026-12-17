@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU7Bar
 public import CFSG.GH74.Uniqueness.SU.SU7Model
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -41,7 +44,7 @@ theorem card_cent {S T : Subgroup G} (hJ : J2Facts S T x z) {s : G} (hsS : s ∈
     (hs2 : s ^ 2 = 1) : Nat.card ↥(S ⊓ centralizer ({s} : Set G)) = 16 := by
   obtain ⟨c, hcS, hcx⟩ := hJ.conj_invol s hsS hsT hs2
   obtain ⟨-, -, -, -, -, hcard⟩ := hJ.Q
-  rw [← hcx, Gen.inf_centralizer_conj hcS x, Subgroup.card_map_of_injective (MulAut.conj c).injective]
+  rw [← hcx, inf_centralizer_conj_eq_map_of_mem hcS x, Subgroup.card_map_of_injective (MulAut.conj c).injective]
   exact hcard
 
 omit [Finite G] in
@@ -102,7 +105,7 @@ theorem lemma191 : Lemma191Stmt := by
   have hJ := Base.j2facts hH hconf hcl
   have hemb := (Base.emb_zgen hH hconf hcl).1
   have hmemZ := Base.mem_Zc_iff hH hconf hcl
-  have hxS := Base.x_mem_S hconf
+  have hxS := Conf18H.x_mem_S hconf
   have hx2 := Base.x_mul_self hconf
   have hs2' : s ^ 2 = 1 := by rw [← hs2]; exact pow_orderOf_eq_one s
   have hss : s * s = 1 := by rw [← pow_two]; exact hs2'
@@ -202,7 +205,7 @@ theorem lemma191 : Lemma191Stmt := by
   have haU : a ∈ normalizer (U : Set G) := by
     have hconj : ∀ p ∈ U, a * p * a⁻¹ ∈ U := fun p hp =>
       (hmemZ _).1 (Base.mem_Zc_of_normalizer haT ((hmemZ p).2 hp))
-    exact Gen.mem_normalizer_of_conj_le hconj
+    exact StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem hconj
   have hxU : x ∈ normalizer (U : Set G) := hH.normal hxS
   have hU4 : Nat.card U = 4 := by rw [hH.four.2.2]; norm_num
   have hUc : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := (isElemAbelian_iff.1 hH.four.2.1).1

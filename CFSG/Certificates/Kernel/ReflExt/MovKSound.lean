@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.ReflExt.MovK
 public import Certificates.Data.CFSGNative.DepFrame.Moving
 public import CFSG.Certificates.Kernel.ReflExt.NineKSound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -41,18 +43,18 @@ theorem partM_verify (P : Pt) (d : FDN) (h : ∀ i < 16, partM P d i = true) :
   have h15 := h 15 (by norm_num)
   unfold partN at h0 h9
   unfold partM at h14 h15
-  simp only [Nat.beq_refl, _root_.Bool.cond_true, beqF (by norm_num : (9 : Nat) ≠ 0),
-    bltF (by norm_num : ¬ (9 : Nat) < 9), Bool.cond_false] at h0 h9
-  simp only [Nat.beq_refl, _root_.Bool.cond_true, bltF (by norm_num : ¬ (14 : Nat) < 10),
-    bltF (by norm_num : ¬ (14 : Nat) < 14), bltF (by norm_num : ¬ (15 : Nat) < 10),
-    bltF (by norm_num : ¬ (15 : Nat) < 14), beqF (by norm_num : (15 : Nat) ≠ 14), Bool.cond_false,
+  simp only [Nat.beq_refl, _root_.Bool.cond_true, nbeqF (by norm_num : (9 : Nat) ≠ 0),
+    blt_false (by norm_num : ¬ (9 : Nat) < 9), Bool.cond_false] at h0 h9
+  simp only [Nat.beq_refl, _root_.Bool.cond_true, blt_false (by norm_num : ¬ (14 : Nat) < 10),
+    blt_false (by norm_num : ¬ (14 : Nat) < 14), blt_false (by norm_num : ¬ (15 : Nat) < 10),
+    blt_false (by norm_num : ¬ (15 : Nat) < 14), nbeqF (by norm_num : (15 : Nat) ≠ 14), Bool.cond_false,
     Bool.true_and] at h14 h15
   have hmsk : ∀ k < 8, mskB (ptF P) P.D (cloE (gensK P) rows)
       (slc (Nat.succ (Nat.div bk.length 8)) k bk) = true := by
     intro k hk
     have := hN (k + 1) (by omega)
     unfold partN at this
-    simp only [beqF (by omega : k + 1 ≠ 0), Bool.cond_false,
+    simp only [nbeqF (by omega : k + 1 ≠ 0), Bool.cond_false,
       Nat.blt_eq.mpr (by omega : k + 1 < 9), _root_.Bool.cond_true] at this
     exact this
   have htg : ∀ k < 4, all2 (tagM (ptF P) P.D (gensK P).length
@@ -62,7 +64,7 @@ theorem partM_verify (P : Pt) (d : FDN) (h : ∀ i < 16, partM P d i = true) :
     intro k hk
     have := h (k + 10) (by omega)
     unfold partM at this
-    simp only [bltF (by omega : ¬ k + 10 < 10), Bool.cond_false,
+    simp only [blt_false (by omega : ¬ k + 10 < 10), Bool.cond_false,
       Nat.blt_eq.mpr (by omega : k + 10 < 14), _root_.Bool.cond_true] at this
     exact this
   change (Nat.beq P.p 3 && Nat.ble 1 P.D && Nat.ble P.D 9 && allK (reflOK (fdB 3 P.D)) (gensK P) &&
@@ -172,7 +174,7 @@ theorem partM_verify (P : Pt) (d : FDN) (h : ∀ i < 16, partM P d i = true) :
       exact absurd h2 (by decide)
     · rw [e] at h3
       exact h3
-    · rw [beqF e, Bool.cond_false] at h3
+    · rw [nbeqF e, Bool.cond_false] at h3
       simp only [recBad, Bool.and_eq_true, Bool.or_eq_true, Nat.beq_eq] at h3
       exact h3.2
   have hv0 : vFixN P = true := by
@@ -239,7 +241,7 @@ theorem partM_verify (P : Pt) (d : FDN) (h : ∀ i < 16, partM P d i = true) :
     · exact absurd (List.cons.inj e1).1 (by decide)
     · exact absurd (List.cons.inj e1).1 (by decide)
     · obtain ⟨rfl, rfl⟩ := List.cons.inj (List.cons.inj e1).2
-      rw [nthK_eq', List.getD_eq_getElem _ _ hj] at heq
+      rw [LaneSound.nthK_eq, List.getD_eq_getElem _ _ hj] at heq
       obtain ⟨hca, hreal⟩ := hcanR i hi u _ hu heq
       have hget : T.reps[j]? = some (NK.NS.mk1 P cd R1[j]) := by
         change ((fillL (cn P.D) R1).map (NK.NS.mk1 P cd))[j]? = _
@@ -308,7 +310,7 @@ theorem partM_verify (P : Pt) (d : FDN) (h : ∀ i < 16, partM P d i = true) :
     · exact absurd (List.cons.inj e1).1 (by decide)
     · exact absurd (List.cons.inj e1).1 (by decide)
     · obtain ⟨rfl, rfl⟩ := List.cons.inj (List.cons.inj e1).2
-      rw [nthK_eq', List.getD_eq_getElem _ _ hj] at heq
+      rw [LaneSound.nthK_eq, List.getD_eq_getElem _ _ hj] at heq
       obtain ⟨hca, -⟩ := hcanR i hi u _ hu heq
       have hget : T.reps[j]? = some (NK.NS.mk1 P cd R1[j]) := by
         change ((fillL (cn P.D) R1).map (NK.NS.mk1 P cd))[j]? = _
@@ -316,7 +318,7 @@ theorem partM_verify (P : Pt) (d : FDN) (h : ∀ i < 16, partM P d i = true) :
         rfl
       have hc' : (bne (Nat.beq 2 2) true || bne (Nat.beq (nthK r10 R1 j).2.1 0) true ||
           eqPM (fdB 3 P.D) P.D cd[i] (nthK r10 R1 j).1) = true := hc
-      rw [nthK_eq', List.getD_eq_getElem _ _ hj] at hc'
+      rw [LaneSound.nthK_eq, List.getD_eq_getElem _ _ hj] at hc'
       unfold centEntryOK
       rw [hget]
       by_cases hz : R1[j].2.1 = 0

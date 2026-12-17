@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec13.Steps
 import CFSG.RankThree.PartTwo.Sec13.Item136E
 import CFSG.RankThree.PartTwo.Sec13.Item131Facts
 import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -41,7 +42,7 @@ theorem item135A7Z3HypT_of_K
       · have h2 : p ^ e = 2 := by
           have : 2 ≤ p ^ e := le_trans hp.out.two_le (Nat.le_self_pow (by omega) _)
           omega
-        obtain ⟨rfl, rfl⟩ := eq_two_one_of_pow_eq_two hp.out h2
+        obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hp.out h2
         exact false_of_isSolvable hD isSolvable_projSU_two φ
   ·
     exfalso

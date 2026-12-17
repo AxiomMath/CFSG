@@ -39,15 +39,6 @@ lemma hdRo7SmKeysAux_countTwo_eq_card {m : ℕ} (a : Vec m) :
   rw [countTwo, hdRo7SmKeysAux_countP_finRange]
   congr 1
 
-lemma hdRo7SmKeysAux_zmod3_trichotomy (a : ZMod 3) :
-    a = 0 ∨ a = 1 ∨ a = 2 := by
-  have h := ZMod.val_lt a
-  have hcast : ((a.val : ℕ) : ZMod 3) = a := ZMod.natCast_zmod_val a
-  interval_cases a.val
-  · left; rw [← hcast]; norm_num
-  · right; left; rw [← hcast]; norm_num
-  · right; right; rw [← hcast]; norm_num
-
 @[expose] def hdRo7SmKeysAux_trans (m : ℕ) (i j : Fin m) : Vec m :=
   Pi.single i (1 : ZMod 3) - Pi.single j (1 : ZMod 3)
 

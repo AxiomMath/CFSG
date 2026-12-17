@@ -1,7 +1,10 @@
 module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A520g
-public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A520hS331
+public import CFSG.Quasithin.H13.L32A520h
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -35,7 +38,7 @@ theorem mem_cSec_F4 {y : G} (hy : y ∈ kY T V Y) (hodd : Odd (orderOf y)) :
     rw [show l * y * l⁻¹ * y⁻¹ = l * (y * l⁻¹ * y⁻¹) by group]
     exact mul_mem hl h2
   · have h2 : l * y * l⁻¹ ∈ Subgroup.centralizer (V : Set G) :=
-      (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_centralizer _ (S14.LV_F4 hl))
+      (Subgroup.mem_normalizer_iff.mp (normalizer_le_centralizer_normalizer _ (S14.LV_F4 hl))
         y).mp hyV
     exact mul_mem h2 (inv_mem hyV)
 
@@ -52,7 +55,7 @@ theorem normalizer_K_le_F4 :
     (Subgroup.closure_le _).mpr fun y hy => C.mem_cSec_F4 hy.1 hy.2
   have hN := normalizer_le_of_le_cSec_F4 C.h1332 C.S
     ((oTwoUpper_le _).trans ((kY_le T V Y).trans C.YH))
-    (C.T_le_N_K_F4.trans (normalizer_le_normalizer_oTwoUpper _)) (oTwoUpper_oTwoUpper _) hX1 hXC
+    (C.T_le_N_K_F4.trans (normalizer_le_normalizer_oTwoUpper _)) (S15221.oTwoUpper_idem_eq _) hX1 hXC
   exact (normalizer_le_normalizer_oTwoUpper _).trans hN
 
 theorem not_H_le_N_K_F4 : ¬ H ≤ Subgroup.normalizer ((kY T V Y : Subgroup G) : Set G) :=
@@ -60,7 +63,7 @@ theorem not_H_le_N_K_F4 : ¬ H ≤ Subgroup.normalizer ((kY T V Y : Subgroup G) 
 
 theorem lineOf_mem_F4 {w : G} (hwY : w ∈ Y) (hwQ : w ∉ pCoreOf 2 Y) : lineOf Y w ∈ linesY Y :=
   ⟨le_sup_right, sup_le (Subgroup.zpowers_le.mpr hwY) (pCoreOf_le 2 Y),
-    relIndex_lineOf_F4 hwY hwQ (C.Y3 w hwY)⟩
+    relIndex_lineOf hwY hwQ (C.Y3 w hwY)⟩
 
 theorem eq_lineOf_F4 {W : Subgroup G} (hW : W ∈ linesY Y) {w : G} (hw : w ∈ W)
     (hwQ : w ∉ pCoreOf 2 Y) : W = lineOf Y w := by
@@ -110,7 +113,7 @@ theorem mem_lines_cases_F4 {x k : G} (hx : x ∈ l1 T L V ⊔ pCoreOf 2 Y) (hkK 
     exact hWK (C.line_eq_F4 hW C.K_mem_lines_F4 hw.1 hw.2 hwQ)
   have hYW : Y ≤ Subgroup.normalizer (W : Set G) := le_normalizer_of_comm_mem hW.1 C.comm_F4 hW.2.1
   have hsup : W ⊔ kY T V Y = Y := by
-    have h1 := U3.relIndex_sup_eq (K := W) (T := kY T V Y) ((kY_le T V Y).trans hYW)
+    have h1 := burnsideF429_relIndex_sup (L := W) (T := kY T V Y) ((kY_le T V Y).trans hYW)
     rw [hinf, hW.2.2] at h1
     have hle : W ⊔ kY T V Y ≤ Y := sup_le hW.2.1 (kY_le T V Y)
     have hKY : (kY T V Y).relIndex Y = 3 := by
@@ -261,7 +264,7 @@ theorem H_le_N_L1Q_F4 :
   have hodd : ¬ 2 ∣ O.ncard := by
     rw [hOcard]
     intro h2
-    have hsyl := isSylowTwoOf_of_quasithinIsSylowTwo C.S.hyp.fsu.sylow C.TH_F4
+    have hsyl := isSylowTwoOf_of_isSylowTwo C.S.hyp.fsu.sylow C.TH_F4
     refine hsyl.2.2 (h2.trans (Subgroup.index_dvd_of_le fun t ht => ?_))
     exact Subgroup.mem_subgroupOf.mpr (C.T_le_N_K_F4 (Subgroup.mem_subgroupOf.mp ht))
   have hne1 : O.ncard ≠ 1 := by

@@ -5,6 +5,7 @@ public import CFSG.Monster.B.TwoA.Base.Space34ABase
 import all CFSG.Monster.B.TwoA.Base.Space34ABase
 
 public import Certificates.Certificate16035
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -17,27 +18,12 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Lifts CFSG.Monster.Visible
   CFSG.Monster.VisQuot CFSG.Monster.ScalarKernel CFSG.Monster.SpinLattice
   CFSG.Monster.B.Short CFSG.Monster.B.Co2 CFSG.Monster.VisCert CFSG.Sporadic.Mathieu
 
-theorem dec_v0 :
-    dec 12288 = v0 := by
-  rw [v0_eq_pairCls]
-  exact (cls_pairN_eq (by decide) (pairN_eq 0 1 (by decide)) (r := 12288)
-    (by exact Certificates.certificate16035.1)).symm
-
-theorem rCoord_check :
-    ∀ i : Fin 7, rowCheck (pairN (pa7 i) (pb7 i)) (rCoord i) = true :=
-  Certificates.certificate16035.2.1
-
-theorem sCoord_act : ∀ i : Fin 7,
-    Native.actD 22 Native.quotientBasis (sCoord i) = rCoord i ∨
-      Native.actD 22 Native.quotientBasis (sCoord i) = rCoord i ^^^ 12288 :=
-  Certificates.certificate16035.2.2.1
-
 theorem sP_eq
     (i : Fin 7) : sP i = decW (sCoord i) := by
   obtain ⟨hm, he⟩ := decW_eq_mk (sCoord i)
   rw [he, sP, pairW]
-  have hr := cls_pairN_eq (offPair7 i).ne (pairN_eq _ _ (offPair7 i).ne) (rCoord_check i)
-  rcases sCoord_act i with h | h
+  have hr := cls_pairN_eq (offPair7 i).ne (pairN_eq _ _ (offPair7 i).ne) (CertificateChecks.Batch16035.rCoord_check_1 i)
+  rcases CertificateChecks.Batch16035.sCoord_act_2 i with h | h
   · congr 1
     apply Subtype.ext
     change pairCls (pa7 i) (pb7 i) 0 = dec (Native.actD 22 Native.quotientBasis (sCoord i))
@@ -45,7 +31,7 @@ theorem sP_eq
   · rw [Submodule.Quotient.eq]
     change pairCls (pa7 i) (pb7 i) 0 - dec (Native.actD 22 Native.quotientBasis (sCoord i)) ∈
       vLineL v0
-    rw [h, dec_xor, dec_v0, hr, sub_add_cancel_left]
+    rw [h, dec_xor, Tri.Leech.dec_12288, hr, sub_add_cancel_left]
     exact Submodule.neg_mem _ (Submodule.mem_span_singleton_self _)
 
 theorem sP_one
@@ -62,28 +48,6 @@ theorem sP_b
   · rw [sel, ite_eq_left rfl]
     exact sP_one i
 
-theorem xsel4_cases :
-    ∀ c : Fin 4 → ZMod 2, xsel4 c = 0 ∨ xsel4 c = 31 ∨
-    ∃ i : Fin 7, ∃ b : ZMod 2, xsel4 c = sCoord i ^^^ sel b 31 :=
-  Certificates.certificate16035.2.2.2.1
-
-theorem xsel4_exists :
-    ∀ (i : Fin 7) (b : ZMod 2), ∃ c : Fin 4 → ZMod 2,
-    xsel4 c = sCoord i ^^^ sel b 31 :=
-  Certificates.certificate16035.2.2.2.2.1
-
-theorem xsel3_cases : ∀ c : Fin 3 → ZMod 2,
-    xsel3 c = 0 ∨
-      xsel3 c = 31 ∨
-      ∃ i : Fin 7, (i : ℕ) < 3 ∧ ∃ b : ZMod 2,
-        xsel3 c = sCoord i ^^^ sel b 31 :=
-  Certificates.certificate16035.2.2.2.2.2.1
-
-theorem xsel3_exists :
-    ∀ (i : Fin 7), (i : ℕ) < 3 → ∀ b : ZMod 2, ∃ c : Fin 3 → ZMod 2,
-    xsel3 c = sCoord i ^^^ sel b 31 :=
-  Certificates.certificate16035.2.2.2.2.2.2.1
-
 theorem pairSpace_U4 :
     PairSpace U4 A3 where
   pairs D hD := by
@@ -93,7 +57,7 @@ theorem pairSpace_U4 :
     rw [mem_U4_iff_exists]
     constructor
     · rintro ⟨c, rfl⟩
-      rcases xsel4_cases c with h | h | ⟨i, b, h⟩
+      rcases CertificateChecks.Batch16035.xsel4_cases_3 c with h | h | ⟨i, b, h⟩
       · left; rw [h, decW_zero]
       · right; left; rw [h, wFr_eq_decW]
       · right; right
@@ -103,7 +67,7 @@ theorem pairSpace_U4 :
       · exact ⟨Pi.single 0 1, by rw [show xsel4 (Pi.single 0 1) = 31 by decide,
           wFr_eq_decW]⟩
       · obtain ⟨i, hi⟩ := A3_eq_duad7 _ hD
-        obtain ⟨c, hc⟩ := xsel4_exists i b
+        obtain ⟨c, hc⟩ := CertificateChecks.Batch16035.xsel4_exists_4 i b
         exact ⟨c, by rw [pairW_of_duad_eq h hi, sP_b, hc]⟩
 
 theorem pairSpace_U3 :
@@ -115,7 +79,7 @@ theorem pairSpace_U3 :
     rw [mem_U3_iff_exists]
     constructor
     · rintro ⟨c, rfl⟩
-      rcases xsel3_cases c with h | h | ⟨i, hi, b, h⟩
+      rcases CertificateChecks.Batch16035.xsel3_cases_5 c with h | h | ⟨i, hi, b, h⟩
       · left; rw [h, decW_zero]
       · right; left; rw [h, wFr_eq_decW]
       · right; right
@@ -127,7 +91,7 @@ theorem pairSpace_U3 :
           rw [show xsel3 (Pi.single 0 1) = 31 by decide,
             wFr_eq_decW]⟩
       · obtain ⟨i, hi3, hi⟩ := A2_eq_duad7 _ hD
-        obtain ⟨c, hc⟩ := xsel3_exists i hi3 b
+        obtain ⟨c, hc⟩ := CertificateChecks.Batch16035.xsel3_exists_6 i hi3 b
         exact ⟨c, by rw [pairW_of_duad_eq h hi, sP_b, hc]⟩
 
 theorem linearIndependent_gen4 :

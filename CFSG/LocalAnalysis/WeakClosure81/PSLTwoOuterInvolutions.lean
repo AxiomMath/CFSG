@@ -12,6 +12,8 @@ import CFSG.LocalAnalysis.WeakClosure81.SecU1ElemAbelianPair
 import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsDihedral
 import CFSG.GH74.GLS.Bg.TwoGroups.Free2
 import CFSG.Quasithin.Vol2.Ch11SecU1Crit
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -31,8 +33,8 @@ theorem card_inf_centralizer_of_conjNormal_mem_innDiagSub
   have hσ2 : (MulAut.conjNormal b : MulAut ↥L) ^ 2 = 1 := by
     rw [pow_two, ← map_mul, hb, map_one]
   have hinj : Function.Injective (MulAut.conjNormal : Q →* MulAut ↥L) :=
-    CFSG.Wreathed.SimpleOddIndexQuotient.conjNormal_injective_of_centralizer_eq_bot
-      (G := Q) L hC
+    conjNormal_injective_of_centralizer
+      (Y := Q) L hC
   have hσ1 : (MulAut.conjNormal b : MulAut ↥L) ≠ 1 := by
     intro h1
     have hb1 : b = 1 := hinj (by rw [h1, map_one])
@@ -100,7 +102,7 @@ theorem exists_involution_ne_centralizer_pgl2 {F₀ : Type} [Field F₀] [Finite
   have hoddPP : IsOddPrimePower q₀ := by
     rw [hq₀def]
     exact CFSG.GH74.GLS.IVK.isOddPrimePower_of_L2Field hF₀
-  obtain ⟨ε₀, hε₀1, hε₀⟩ := L2Seitz.exists_eps hF₀
+  obtain ⟨ε₀, hε₀1, hε₀⟩ := C3.Layer1.PumpL2.exists_eps_of_l2Field hF₀
   obtain ⟨m, hm, ⟨eD⟩⟩ :
       ∃ m : ℕ, ((m : ℤ) = q₀ - ε₀ ∨ (m : ℤ) = q₀ + ε₀) ∧
         Nonempty (↥(Subgroup.centralizer ({A} : Set (PGL2 F₀))) ≃* DihedralGroup m) := by
@@ -227,7 +229,7 @@ private theorem exists_conj_mem_of_centralizing (hS : CFSG.Quasithin.Vol2.Ch11.S
     (hyA : ∀ a ∈ A, a * y = y * a) :
     ∃ A' ∈ Ω, A' ≤ T ∧ ∃ a ∈ A', orderOf a = 2 ∧ a ∈ L ∧ a ≠ z := by
   have hyzpow : CFSG.Open.IsElemAbelian 2 (Subgroup.zpowers y) := by
-    apply CFSG.Open.isElemAbelian_zpowers
+    apply Quasithin.isElemAbelian_zpowers_of_pow_eq_one
     rw [← hy2]
     exact pow_orderOf_eq_one y
   have hcommAY : ∀ a ∈ A, ∀ c ∈ Subgroup.zpowers y, a * c = c * a := by
@@ -250,7 +252,7 @@ private theorem exists_conj_mem_of_centralizing (hS : CFSG.Quasithin.Vol2.Ch11.S
     have h : g⁻¹ * (g * z * g⁻¹) * g = z := by group
     rw [h]
     exact hzA
-  · rw [CFSG.Quasithin.Vol2.Ch11.SecU1.orderOf_conj']
+  · rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
     exact hz2
   · exact (inferInstance : L.Normal).conj_mem z hzL g
   · intro he

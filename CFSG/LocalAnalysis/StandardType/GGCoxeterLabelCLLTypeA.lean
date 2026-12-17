@@ -195,7 +195,7 @@ theorem ggChainConj_apply (hP : GGChainPairing m hJ αJ ha αa) (S : ℕ → (M 
     have key := conj_apply_of_reflection_formula
       (Q := (ggChainProd m S (k + 1) * T * (ggChainProd m S (k + 1))⁻¹).toLinearMap)
       (S := (S k).toLinearMap) (fun w => ih' w) (fun w => hS k hkm w) hkk z
-    simp only [LinearEquiv.coe_coe] at key
+    simp only [LinearEquiv.coe_toLinearMap] at key
     simp only [mul_apply_eq_comp] at key ⊢
     rw [key, hP.chainRoot_succ_apply hkm, hP.root_coroot_succ hkm, ggChainRoot_of_lt hkm,
       ggChainCoroot_of_lt hkm, LinearMap.add_apply]

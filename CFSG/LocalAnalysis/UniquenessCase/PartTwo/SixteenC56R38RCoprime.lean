@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.PGroup.ElemAbelianSq
 public import CFSG.Quasithin.Vol2.Ch11SecA12Cop
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -9,22 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Open Subgroup
 open scoped Pointwise
-
-private theorem card_sup_mul_card_inf_of_normalizes' {G : Type*} [Group G] {X N : Subgroup G}
-    (hXN : X ≤ Subgroup.normalizer (N : Set G)) :
-    Nat.card (X ⊔ N : Subgroup G) * Nat.card (X ⊓ N : Subgroup G) = Nat.card X * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hXN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hXN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient X N hXN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf X)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (X ⊔ N))
-  have h3 : Nat.card (N.subgroupOf X) = Nat.card (X ⊓ N : Subgroup G) := by
-    rw [← Subgroup.card_map_of_injective X.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (X ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
 
 private theorem le_centralizer_of_isCyclic {G : Type*} [Group G] {p r : ℕ} (hp : p.Prime)
     (hr : r.Prime) (hpr : p ≠ r) (hpr1 : ¬ p ∣ r - 1) {Q S : Subgroup G} [Finite S]
@@ -171,7 +156,7 @@ theorem exists_isElemAbelian_le_centralizer_of_coprime_action {M : Type} {H : Ty
     le_antisymm hfac_dvd hfac_le
   have hYC_comm : Y ⊔ C = X := hX_eq.symm
   have hprod : Nat.card X * Nat.card ↥(Y ⊓ C) = Nat.card Y * Nat.card C := by
-    have h := card_sup_mul_card_inf_of_normalizes' (G := M) (X := Y) (N := C)
+    have h := card_sup_mul_card_inf_of_normalizes (X := M) (H := Y) (N := C)
       (inf_le_left.trans hXker)
     rwa [hYC_comm] at h
   have hfac_X : (Nat.card X).factorization r = (Nat.card Y).factorization r := by
@@ -179,7 +164,7 @@ theorem exists_isElemAbelian_le_centralizer_of_coprime_action {M : Type} {H : Ty
         (Nat.card Y * Nat.card C).factorization := by rw [hprod]
     have h1 := congrArg (fun f : ℕ →₀ ℕ => f r) h0
     simp only [Nat.factorization_mul hX_ne hYC_ne, Nat.factorization_mul hY_ne hC_ne,
-      Finsupp.coe_add, Pi.add_apply] at h1
+      FunLike.coe_add, Pi.add_apply] at h1
     omega
   obtain ⟨TY, hS_TY⟩ := (hS_pg.comap_subtype (K := Y)).exists_le_sylow
   let T : Subgroup M := (TY : Subgroup ↥Y).map Y.subtype

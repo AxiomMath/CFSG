@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.SylowSpec2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Interface
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.SylowSpec
+import Certificates.Kernel.HN1408.SylSGlue
 
 public section
 
@@ -14,11 +15,8 @@ open scoped commutatorElement
 section Cert
 
 
-theorem sylowP_card : Nat.card ↥(wordSubgroupP sWords) = 2 ^ 11 := by
-  rw [card_wordSubgroupP sWords, sylow_card]
-
 theorem sylowP_isPGroup : IsPGroup 2 ↥(wordSubgroupP sWords) :=
-  IsPGroup.of_card (n := 11) sylowP_card
+  IsPGroup.of_card (n := 11) KD.HN1408.SylSG.card_S
 
 private theorem closure_subgroupOf_eq {X : Set (Equiv.Perm (Fin 1408))} (hX : X ⊆ P1408) :
     (Subgroup.closure X).subgroupOf P1408 = Subgroup.closure (P1408.subtype ⁻¹' X) := by

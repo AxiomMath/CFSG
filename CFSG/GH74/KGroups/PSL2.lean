@@ -156,10 +156,6 @@ section Model
 
 open CFSG.Assembly.LowTwoRank CFSG.Blueprint
 
-theorem stated_of_lieModel_psl {K : Type} [Group K] {n p f : ℕ} (h : LieModel K .PSL n p f) :
-    StatedClassicalModel K .PSL n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-
 theorem psl2_equiv_of_stated {K : Type} [Group K] {F : Type} [Field F] [Finite F] (p f : ℕ)
     [Fact p.Prime] (hf : 0 < f) (hF : Nat.card F = p ^ f)
     (h : StatedClassicalModel K .PSL 2 p f) :
@@ -173,7 +169,7 @@ theorem psl2_equiv_of_stated {K : Type} [Group K] {F : Type} [Field F] [Finite F
 theorem psl2_equiv_of_lieModel {K : Type} [Group K] {F : Type} [Field F] [Finite F] (p f : ℕ)
     [Fact p.Prime] (hf : 0 < f) (hF : Nat.card F = p ^ f) (h : LieModel K .PSL 2 p f) :
     Nonempty (K ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) :=
-  psl2_equiv_of_stated p f hf hF (stated_of_lieModel_psl h)
+  psl2_equiv_of_stated p f hf hF (Generic.BProg.B2.T4.T4OutCore.stated_PSL h)
 
 end Model
 

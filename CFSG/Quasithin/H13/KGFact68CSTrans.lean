@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.KGFact68LieRed
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,23 +15,12 @@ section Transport
 
 variable {X S : Type} [Group X] [Group S] (e : X ≃* S)
 
-theorem congr_apply_apply (ρ : MulAut X) (s : S) : MulAut.congr e ρ s = e (ρ (e.symm s)) :=
-  rfl
-
-theorem congr_conj (p : X) : MulAut.congr e (MulAut.conj p) = MulAut.conj (e p) := by
-  ext s
-  rw [congr_apply_apply, MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
-
 theorem mem_map_equiv_iff {H : Subgroup X} {s : S} : s ∈ H.map e.toMonoidHom ↔ e.symm s ∈ H := by
   constructor
   · rintro ⟨x, hx, rfl⟩
     simpa using hx
   · intro hs
     exact ⟨e.symm s, hs, by simp⟩
-
-theorem card_map_equiv (H : Subgroup X) : Nat.card (H.map e.toMonoidHom) = Nat.card H :=
-  Subgroup.card_map_of_injective e.injective
 
 variable {e}
 
@@ -43,7 +34,7 @@ theorem CartanSingerHyp.map {P : Subgroup X} {𝓡 : Subgroup (MulAut X)} {G : S
     simp
   · rintro _ ⟨p, hp, rfl⟩
     refine ⟨MulAut.conj p, h.inner p hp, ?_⟩
-    exact congr_conj e p
+    exact congr_conj' e p
   · rintro _ ⟨g, hg, rfl⟩
     refine ⟨⟨g, (h.le g hg).1, rfl⟩, ?_⟩
     rintro _ ⟨t, ht, rfl⟩
@@ -52,7 +43,7 @@ theorem CartanSingerHyp.map {P : Subgroup X} {𝓡 : Subgroup (MulAut X)} {G : S
   · rintro _ ⟨g, hg, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom]
     rw [← map_mul, h.sq g hg, map_one]
-  · rw [card_map_equiv]
+  · rw [LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv]
     exact h.four_le
   · rintro _ ⟨ρ, hρ, rfl⟩ _ ⟨g, hg, rfl⟩
     simp [h.fixed ρ hρ g hg]
@@ -86,14 +77,14 @@ theorem CartanSingerConcl.of_map {P : Subgroup X} {𝓡 : Subgroup (MulAut X)} {
   · intro ρ hρ
     have h1 := hxR (MulAut.congr e ρ) ⟨ρ, hρ, rfl⟩
     rw [mem_map_equiv_iff] at h1
-    simpa [congr_apply_apply] using h1
+    simpa [CFSG.szT_congr_apply] using h1
   · intro hxG j
     have hxG' : ∀ g ∈ G.map e.toMonoidHom, x * g * x⁻¹ ∈ G.map e.toMonoidHom := by
       intro g hg
       rw [mem_map_equiv_iff] at hg ⊢
       have := hxG _ hg
       simpa using this
-    rw [← card_map_equiv e G, ← hxS hxG' j]
+    rw [← LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv e G, ← hxS hxG' j]
     constructor
     · intro hj g hg
       rw [mem_map_equiv_iff] at hg

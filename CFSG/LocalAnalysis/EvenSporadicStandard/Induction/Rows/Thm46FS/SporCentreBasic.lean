@@ -6,6 +6,9 @@ public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -30,7 +33,7 @@ theorem map_component_eq (ρ : E →* K) (hρ : Function.Surjective ρ)
   have hcomm : ⁅B.map ρ, B.map ρ⁆ = B.map ρ := by rw [← Subgroup.map_commutator, hBB]
   have hle : B.map ρ ≤ D := by
     rw [← hcomm]
-    exact (Subgroup.commutator_mono le_top le_top).trans (commutator_le_of_index_two hDi)
+    exact (Subgroup.commutator_mono le_top le_top).trans (Sporadic.FischerOddCore.commutator_le_of_index_two' hDi)
   have hsubD : ((B.map ρ).subgroupOf D).IsSubnormal := (hsub.map hρ).subgroupOf
   rcases hsubD.eq_bot_or_top_of_isSimpleGroup hDs with h | h
   · exfalso
@@ -74,7 +77,7 @@ theorem center_map_eq [Finite E] (ρ : E →* K) (hρ : Function.Surjective ρ)
       apply Subtype.ext
       have := center_map_le ρ B hz (g : K) (by rw [hBD]; exact g.2)
       exact this.symm
-    rw [center_eq_bot_of_simple' hDs hDnc, Subgroup.mem_bot] at hc
+    rw [sd_center_eq_bot_of_simple hDs hDnc, Subgroup.mem_bot] at hc
     exact congrArg Subtype.val hc
   · rintro ⟨hxB, hxk⟩
     refine ⟨⟨x, hxB⟩, ?_, rfl⟩
@@ -208,30 +211,10 @@ end Core
 
 section KleinFour
 
-theorem isKleinFour_of_card_four {H : Type*} [Group H] (h4 : Nat.card H = 4)
-    (hsq : ∀ x : H, x ^ 2 = 1) : _root_.IsKleinFour H := by
-  refine ⟨h4, ?_⟩
-  rcases (Nat.dvd_prime Nat.prime_two).mp (Monoid.exponent_dvd_of_forall_pow_eq_one hsq) with
-    h | h
-  · have : Subsingleton H := Monoid.exp_eq_one_iff.mp h
-    have := Nat.card_of_subsingleton (1 : H)
-    omega
-  · exact h
-
-theorem isKleinFour_prod_zmod_two :
-    _root_.IsKleinFour (Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) :=
-  isKleinFour_of_card_four (by simp) (by decide)
-
 theorem nonempty_mulEquiv_of_isKleinFour {H : Type*} [Group H] [_root_.IsKleinFour H] :
     Nonempty (H ≃* (Multiplicative (ZMod 2) × Multiplicative (ZMod 2))) :=
-  haveI := isKleinFour_prod_zmod_two
+  haveI := isKleinFour_prod
   IsKleinFour.nonempty_mulEquiv
-
-theorem nonempty_mulEquiv_of_card_four {H : Type*} [Group H] (h4 : Nat.card H = 4)
-    (hsq : ∀ x : H, x ^ 2 = 1) :
-    Nonempty (H ≃* (Multiplicative (ZMod 2) × Multiplicative (ZMod 2))) :=
-  have := isKleinFour_of_card_four h4 hsq
-  nonempty_mulEquiv_of_isKleinFour
 
 theorem nonempty_mulEquiv_zmod_four {H : Type*} [Group H] [IsCyclic H] (h4 : Nat.card H = 4) :
     Nonempty (H ≃* Multiplicative (ZMod 4)) :=

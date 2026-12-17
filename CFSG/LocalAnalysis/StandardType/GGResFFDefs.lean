@@ -40,7 +40,7 @@ theorem ggO2a_center_eq_bot (hZ : GGO2aCentreKnown) {K : Type} [Group K] [Finite
 theorem ggO2a_hasLabel_of_centre (hZ : GGO2aCentreKnown) {K : Type} [Group K] [Finite K]
     (hperf : commutator K = ⊤) {lab : LargeEvenLabel} (hlab : lab = ⟨.A, 5, 1⟩ ∨ lab = ⟨.A, 6, 1⟩)
     (hhas : GGHasLabel lab (K ⧸ Subgroup.center K)) : GGHasLabel lab K :=
-  ggHasLabel_of_mulEquiv ((QuotientGroup.quotientMulEquivOfEq
+  ggTP_hasLabel_of_mulEquiv ((QuotientGroup.quotientMulEquivOfEq
     (ggO2a_center_eq_bot hZ hperf hlab hhas)).trans QuotientGroup.quotientBot) hhas
 
 end CFSG.StandardType

@@ -73,7 +73,7 @@ theorem exists_mul_mem_normalizer_of_isSylowTwoIn {A C Z : Subgroup X} (hAC : A 
     Subgroup.card_map_of_injective (MulAut.conj ((g : X)⁻¹ * c)).injective
   have heq : Z.map (MulAut.conj ((g : X)⁻¹ * c)).toMonoidHom = Z :=
     Subgroup.eq_of_le_of_card_ge hle hcardZ.ge
-  have hn : (g : X)⁻¹ * c ∈ normalizer (Z : Set X) := mem_normalizer_of_map_conj_eq heq
+  have hn : (g : X)⁻¹ * c ∈ normalizer (Z : Set X) := Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq heq
   have hmC : (g : X)⁻¹ * c ∈ C := Subgroup.mul_mem _ (Subgroup.inv_mem _ (hAC g.2)) hc
   exact ⟨(g : X), g.2, (g : X)⁻¹ * c, ⟨hn, hmC⟩, by group⟩
 
@@ -182,7 +182,7 @@ theorem conj_mem_zStar {K : Subgroup X} {c : X} (hc : c ∈ normalizer (K : Set 
     (ha : a ∈ zStar K) : c * a * c⁻¹ ∈ zStar K := by
   have hP : (pPrimeCoreOf 2 K).map (MulAut.conj c).toMonoidHom = pPrimeCoreOf 2 K := by
     rw [← pPrimeCoreOf_map_mulEquiv, map_conj_eq_of_mem_normalizer hc]
-  have hcP : c ∈ normalizer (pPrimeCoreOf 2 K : Set X) := mem_normalizer_of_map_conj_eq hP
+  have hcP : c ∈ normalizer (pPrimeCoreOf 2 K : Set X) := Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq hP
   obtain ⟨haK, -, haP, hcomm⟩ := ha
   have hc' : c⁻¹ ∈ normalizer (K : Set X) := (normalizer (K : Set X)).inv_mem hc
   have hcP' : c⁻¹ ∈ normalizer (pPrimeCoreOf 2 K : Set X) :=
@@ -243,5 +243,45 @@ theorem lemma33a_of_isSylowTwoIn {Z : Subgroup X}
   fun s hs hs2 hks => centralizer_eq_oddCoreOf_sup_of_isSylowTwoIn (h s hs hs2 hks)
 
 end Assembly
+
+end CFSG.OddStandard.Solomon75
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+public theorem IsSylowTwoIn.exists_conj_eq {W P Q : Subgroup X} (hP : IsSylowTwoIn W P)
+    (hQ : IsSylowTwoIn W Q) : ∃ y ∈ W, Q = P.map (MulAut.conj y).toMonoidHom := by
+  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨hPW, hPp, hPidx⟩ := hP
+  obtain ⟨hQW, hQp, hQidx⟩ := hQ
+  let P' : Sylow 2 ↥W := IsPGroup.toSylow (P := P.subgroupOf W)
+    (hPp.of_equiv (Subgroup.subgroupOfEquivOfLe hPW).symm) hPidx
+  let Q' : Sylow 2 ↥W := IsPGroup.toSylow (P := Q.subgroupOf W)
+    (hQp.of_equiv (Subgroup.subgroupOfEquivOfLe hQW).symm) hQidx
+  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (↥W) P' Q'
+  refine ⟨(g : X), g.2, ?_⟩
+  ext x
+  constructor
+  · intro hx
+    have hxW : x ∈ W := hQW hx
+    have hmem : (⟨x, hxW⟩ : ↥W) ∈ ((g • P' : Sylow 2 ↥W) : Subgroup ↥W) := by
+      rw [hg]; exact hx
+    rw [mem_smul_sylow_iff] at hmem
+    have h2 : (g : X)⁻¹ * x * g ∈ P := hmem
+    exact ⟨(g : X)⁻¹ * x * g, h2, by simp [MulAut.conj_apply, mul_assoc]⟩
+  · rintro ⟨y, hy, rfl⟩
+    have hyW : y ∈ W := hPW hy
+    have hmem : (⟨(g : X) * y * (g : X)⁻¹, mul_mem (mul_mem g.2 hyW) (inv_mem g.2)⟩ : ↥W) ∈
+        ((g • P' : Sylow 2 ↥W) : Subgroup ↥W) := by
+      rw [mem_smul_sylow_iff]
+      show (g : X)⁻¹ * ((g : X) * y * (g : X)⁻¹) * g ∈ P
+      simpa [mul_assoc] using hy
+    rw [hg] at hmem
+    exact hmem
 
 end CFSG.OddStandard.Solomon75

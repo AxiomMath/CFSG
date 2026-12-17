@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Fischer.Aut.Complete
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 

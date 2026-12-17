@@ -39,10 +39,6 @@ theorem wordT_congr {n : ℕ} {f g : ℤ → Table} {w : List ℤ} (h : ∀ z �
     simp only [wordT, List.foldr_cons] at ih ⊢
     rw [h z List.mem_cons_self, ih fun z' hz' => h z' (List.mem_cons_of_mem _ hz')]
 
-private theorem getElem!_push {α : Type*} [Inhabited α] (L : Array α) (x : α) {i : ℕ}
-    (hi : i < L.size) : (L.push x)[i]! = L[i]! := by
-  rw [getElem!_pos _ i (by simp; omega), Array.getElem_push_lt hi, getElem!_pos L i hi]
-
 private theorem slpLetterT_extend {gens : ℤ → Table} {L L' : Array Table}
     (hext : ∀ i < L.size, L'[i]! = L[i]!) {z : ℤ}
     (hz : z.natAbs ≤ 2 ∨ 2 * (z.natAbs - 3) + 1 < L.size) :
@@ -62,7 +58,7 @@ theorem slpInv_full {n : ℕ} {gens : ℤ → Table} {words : Array (List ℤ)}
   have hw : ∀ j < words.size, ∀ z ∈ words[j]!, z.natAbs ≤ 2 ∨ z.natAbs < j + 3 := by
     intro j hj z hz
     unfold slpOK at hok
-    have := (allIn_eq_true.1 hok) j (Nat.zero_le _) hj
+    have := (KS.PK.mth_allIn_iff.1 hok) j (Nat.zero_le _) hj
     rw [List.all_eq_true] at this
     have := this z hz
     simp only [Bool.and_eq_true, bne_iff_ne, ne_eq, Bool.or_eq_true, decide_eq_true_eq] at this
@@ -79,9 +75,9 @@ theorem slpInv_full {n : ℕ} {gens : ℤ → Table} {words : Array (List ℤ)}
     have hsz' : ((L.push T).push (invT n T)).size = 2 * (i.1 + 1) := by simp [hsz]; ring
     have hext : ∀ k < L.size, ((L.push T).push (invT n T))[k]! = L[k]! := by
       intro k hk
-      rw [getElem!_push _ _ (by simp; omega), getElem!_push _ _ hk]
+      rw [KS.PK.push_getElem!_lt _ _ (by simp; omega), KS.PK.push_getElem!_lt _ _ hk]
     have hT : ((L.push T).push (invT n T))[2 * i.1]! = T := by
-      rw [getElem!_push _ _ (by simp; omega), getElem!_pos _ _ (by simp; omega)]
+      rw [KS.PK.push_getElem!_lt _ _ (by simp; omega), getElem!_pos _ _ (by simp; omega)]
       simp [Array.getElem_push, hsz]
     have hTi : ((L.push T).push (invT n T))[2 * i.1 + 1]! = invT n T := by
       rw [getElem!_pos _ _ (by simp; omega)]
@@ -121,7 +117,7 @@ theorem rep_slpLetters (hn : n < 2 ^ 32) {gens : ℤ → Table} {gensG : ℤ →
   have hw : ∀ j < words.size, ∀ z ∈ words[j]!, z.natAbs ≤ 2 ∨ z.natAbs < j + 3 := by
     intro j hj z hz
     unfold slpOK at hok
-    have := (allIn_eq_true.1 hok) j (Nat.zero_le _) hj
+    have := (KS.PK.mth_allIn_iff.1 hok) j (Nat.zero_le _) hj
     rw [List.all_eq_true] at this
     have := this z hz
     simp only [Bool.and_eq_true, bne_iff_ne, ne_eq, Bool.or_eq_true, decide_eq_true_eq] at this
@@ -165,12 +161,12 @@ theorem slpG_mem_closure {gensG : ℤ → G} {words : Array (List ℤ)} (hok : s
       obtain ⟨z, hz, rfl⟩ := List.mem_map.1 hx
       have hz3 : 3 ≤ z.natAbs := by
         unfold slpPure at hpure
-        have := (allIn_eq_true.1 hpure) j h2 hj
+        have := (KS.PK.mth_allIn_iff.1 hpure) j h2 hj
         rw [List.all_eq_true] at this
         simpa using this z hz
       have hzj : z.natAbs - 3 < j := by
         unfold slpOK at hok
-        have := (allIn_eq_true.1 hok) j (Nat.zero_le _) hj
+        have := (KS.PK.mth_allIn_iff.1 hok) j (Nat.zero_le _) hj
         rw [List.all_eq_true] at this
         have := this z hz
         simp only [Bool.and_eq_true, bne_iff_ne, ne_eq, Bool.or_eq_true, decide_eq_true_eq]

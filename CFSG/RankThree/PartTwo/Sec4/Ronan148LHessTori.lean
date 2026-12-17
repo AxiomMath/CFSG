@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LHessU
 public import CFSG.RankThree.PartTwo.Sec14.Wales1411WL3Tori
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,34 +25,10 @@ theorem map_pCoreOf_mulAut (p : ℕ) (φ : MulAut X) (H : Subgroup X) :
   congr 1
 
 omit [Finite X] in
-theorem map_conj_centralizer_singleton (n b : X) :
-    (Subgroup.centralizer ({b} : Set X)).map (MulAut.conj n).toMonoidHom =
-      Subgroup.centralizer ({n * b * n⁻¹} : Set X) := by
-  ext g
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, MulAut.conj_symm_apply]
-  constructor
-  · intro h
-    calc g * (n * b * n⁻¹) = n * (n⁻¹ * g * n * b) * n⁻¹ := by group
-      _ = n * (b * (n⁻¹ * g * n)) * n⁻¹ := by rw [h]
-      _ = n * b * n⁻¹ * g := by group
-  · intro h
-    calc n⁻¹ * g * n * b = n⁻¹ * (g * (n * b * n⁻¹)) * n := by group
-      _ = n⁻¹ * (n * b * n⁻¹ * g) * n := by rw [h]
-      _ = b * (n⁻¹ * g * n) := by group
-
-omit [Finite X] in
-theorem centralizer_singleton_eq_of_zpowers_eq {y y' : X}
-    (h : Subgroup.zpowers y = Subgroup.zpowers y') :
-    Subgroup.centralizer ({y} : Set X) = Subgroup.centralizer ({y'} : Set X) := by
-  rw [← Subgroup.centralizer_closure, ← Subgroup.zpowers_eq_closure, h,
-    Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
-omit [Finite X] in
 theorem map_conj_hessU (n b : X) :
     (pCoreOf 2 (Subgroup.centralizer ({b} : Set X))).map (MulAut.conj n).toMonoidHom =
       pCoreOf 2 (Subgroup.centralizer ({n * b * n⁻¹} : Set X)) := by
-  rw [map_pCoreOf_mulAut, map_conj_centralizer_singleton]
+  rw [map_pCoreOf_mulAut, map_centralizer_conj]
 
 omit [Finite X] in
 theorem map_conj_hessU_of_map_zpowers {n x x' : X}

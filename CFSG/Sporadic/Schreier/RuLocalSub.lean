@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Schreier.RuLocalRes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.SporSch.Ru.O2256P
 
 public noncomputable section
 
@@ -187,7 +189,7 @@ theorem ruResY_ruZ :
   rw [← hrep i, Equiv.Perm.one_apply, resA, getElem!_ofFn_nat _ (by rw [ruY_size]; exact i.2)]
   have hi : (i : ℕ) < ruY.size := by rw [ruY_size]; exact i.2
   rw [ruZ_check.2.2.2.2 i i.2]
-  exact (ptPosOK_spec ruOrbits_check.2.1).2 i hi
+  exact (ptPosOK_spec CertificateChecks.KernelSporSch.RuOr.facts.2.1).2 i hi
 
 theorem ruResY_ker :
     ruResY.ker = Subgroup.zpowers ⟨ruZ, ruZ_memC⟩ := by
@@ -195,10 +197,27 @@ theorem ruResY_ker :
   apply Subgroup.eq_of_le_of_card_ge
   · rw [Subgroup.zpowers_le]
     exact ruResY_ruZ
-  · have h1 := card_ker_mul_card_range ruResY
+  · have h1 := Subgroup.card_ker_mul_card_range ruResY
     rw [card_ruResY_range, card_ruC] at h1
     have h2 : Nat.card ruResY.ker = 2 :=
       Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 122880) (h1.trans (by norm_num))
     rw [h2, Nat.card_zpowers, Subgroup.orderOf_mk, orderOf_ruZ]
 
 end CFSG.Sporadic.RuSchreier
+
+end
+
+namespace CFSG.Quasithin.H13.KGRu
+open CFSG.Sporadic.RuSchreier
+
+public theorem _root_.CFSG.QuasithinUnique.Vol2Native.L239.RuPairs.eq_one_or_of_mem_zpowers_ruZ
+    {w : Equiv.Perm (Fin 4060)} (hw : w ∈ Subgroup.zpowers ruZ) : w = 1 ∨ w = ruZ := by
+  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
+  have hz2 : ruZ ^ 2 = 1 := by rw [← orderOf_ruZ]; exact pow_orderOf_eq_one ruZ
+  rcases Int.even_or_odd k with ⟨m, rfl⟩ | ⟨m, rfl⟩
+  · left
+    rw [show (m + m : ℤ) = 2 * m by ring, zpow_mul, zpow_two, ← pow_two, hz2, one_zpow]
+  · right
+    rw [zpow_add_one, zpow_mul, zpow_two, ← pow_two, hz2, one_zpow, one_mul]
+
+end CFSG.Quasithin.H13.KGRu

@@ -685,3 +685,19 @@ theorem orthogonal_geometry_split_D_signed_descent {r : ℕ} (hr : 3 ≤ r) :
 
 
 end CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit
+
+end
+
+namespace CFSG.LieType.Chevalley.C2E6Std
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit
+open scoped commutatorElement
+
+public theorem smul_mem_roots {ε : ℤ} (hε : ε = 1 ∨ ε = -1) {α : Fin 4 → ℤ} (hα : α ∈ roots 4) :
+    ε • α ∈ roots 4 := by
+  rcases hε with rfl | rfl
+  · rwa [one_smul]
+  · rw [neg_one_smul]
+    exact neg_mem_roots hα
+
+end CFSG.LieType.Chevalley.C2E6Std

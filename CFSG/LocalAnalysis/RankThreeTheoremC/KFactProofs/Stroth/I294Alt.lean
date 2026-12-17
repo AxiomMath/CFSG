@@ -4,27 +4,13 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294AltCom
 import CFSG.HardMathSupport.Timmesfeld.Tables.Alt.Rank
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294Defs
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3
 
 open CFSG CFSG.Open Subgroup
-
-private theorem i294_conjNormal_injective_alt {Y : Type} [Group Y] {L : Subgroup Y}
-    [L.Normal] (hc : centralizer (L : Set Y) = ⊥) :
-    Function.Injective (MulAut.conjNormal : Y →* MulAut ↥L) := by
-  rw [injective_iff_map_eq_one]
-  intro a ha
-  have hcent : a ∈ centralizer (L : Set Y) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro l hl
-    have h1 : a * l * a⁻¹ = l := by
-      have := congrArg (fun σ : MulAut ↥L => ((σ ⟨l, hl⟩ : ↥L) : Y)) ha
-      simpa [MulAut.conjNormal_apply] using this
-    exact (mul_inv_eq_iff_eq_mul.mp h1).symm
-  rw [hc, Subgroup.mem_bot] at hcent
-  exact hcent
 
 theorem i294_false_of_alternating {p : ℕ} {Y : Type} [Group Y] [Finite Y] {L : Subgroup Y}
     [L.Normal] {z g : Y} {D : Subgroup Y} (h : I294Cfg p L z g D) (hDL : D ≤ L) {n : ℕ}
@@ -34,7 +20,7 @@ theorem i294_false_of_alternating {p : ℕ} {Y : Type} [Group Y] [Finite Y] {L :
   have : Fact p.Prime := ⟨hp⟩
   have hrankL : 3 ≤ CFSG.Open.pRank p (⊤ : Subgroup (MulAut ↥L)) := by
     have h1 := CFSG.SectionRank.pRank_top_le_of_injective hp.one_lt
-      (MulAut.conjNormal : Y →* MulAut ↥L) (i294_conjNormal_injective_alt h.cent)
+      (MulAut.conjNormal : Y →* MulAut ↥L) (EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective h.cent)
     rw [h.rank] at h1
     exact h1
   have h3p : 3 * p ≤ n := by

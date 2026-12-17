@@ -225,3 +225,216 @@ theorem root_character_kernel_orthogonal_central_product
   · exact ⟨fun q => Quotient.inductionOn q fun α => Set.notMem_empty _ (h.subset α.2)⟩
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.I1431
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+open Matrix
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {τ : Tag}
+
+end CFSG.HardMathSupport.Dickson.Sec6.I1431
+
+namespace CFSG.StandardType.LangRat
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped commutatorElement
+
+open Matrix in
+public theorem _root_.CFSG.StandardType.LieCore.ggLieCentOrbit_kernelComponent_eq_iff {τ : Tag} {M : Type*} [CommGroup M]
+    {χ : Multiplicative (Fin τ.rank → ℤ) →* M} (x y : kernelRoots χ) :
+    (⟦x⟧ : KernelComponent χ) = ⟦y⟧ ↔ Relation.EqvGen
+      (fun α β : kernelRoots χ =>
+        (α : Fin τ.rank → ℤ) ⬝ᵥ (τ.symmetrizedCartan *ᵥ (β : Fin τ.rank → ℤ)) ≠ 0) x y :=
+  Quotient.eq (r := kernelRootSetoid χ)
+
+end CFSG.StandardType.LangRat
+
+namespace CFSG.StandardType.LangRat
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped commutatorElement
+
+public theorem _root_.CFSG.StandardType.dictOrb_iterate_mem_kernelRoots {τ : Tag} {M : Type*} [CommGroup M]
+    {ρ : Equiv.Perm (Fin τ.rank → ℤ)} {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
+    (hker : ∀ γ ∈ kernelRoots χ, ρ γ ∈ kernelRoots χ) (k : ℕ) {γ : Fin τ.rank → ℤ}
+    (hγ : γ ∈ kernelRoots χ) :
+    (ρ : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ))^[k] γ ∈ kernelRoots χ := by
+  induction k with
+  | zero => exact hγ
+  | succ k ih =>
+    rw [Function.iterate_succ_apply']
+    exact hker _ ih
+
+end CFSG.StandardType.LangRat
+
+namespace CFSG.StandardType.LieCore
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped Matrix
+
+public lemma ggLieE6A_mem_iff_of_eqvGen {τ : Tag} {M : Type*} [CommGroup M]
+    (χ : Multiplicative (Fin τ.rank → ℤ) →* M) {a b : Fin τ.rank → ℤ}
+    (h : Relation.EqvGen (fun (u v : Fin τ.rank → ℤ) =>
+        u ∈ kernelRoots χ ∧ v ∈ kernelRoots χ ∧
+        u ⬝ᵥ (τ.symmetrizedCartan *ᵥ v) ≠ 0) a b) :
+    a ∈ kernelRoots χ ↔ b ∈ kernelRoots χ := by
+  induction h with
+  | rel x y hxy => exact ⟨fun _ => hxy.2.1, fun _ => hxy.1⟩
+  | refl x => exact Iff.rfl
+  | symm x y _ ih => exact ih.symm
+  | trans x y z _ _ ih1 ih2 => exact ih1.trans ih2
+
+end CFSG.StandardType.LieCore
+
+namespace CFSG.StandardType.LieCore
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped Matrix
+
+public lemma ggLieE6A_eqvGen_transfer_forward {τ : Tag} {M : Type*} [CommGroup M]
+    (χ : Multiplicative (Fin τ.rank → ℤ) →* M) :
+    ∀ (a b : kernelRoots χ),
+      Relation.EqvGen (fun (u v : kernelRoots χ) =>
+        (u : Fin τ.rank → ℤ) ⬝ᵥ (τ.symmetrizedCartan *ᵥ (v : Fin τ.rank → ℤ)) ≠ 0) a b →
+      ∀ (_hα : a.1 ∈ kernelRoots χ) (_hβ : b.1 ∈ kernelRoots χ),
+        Relation.EqvGen (fun (u v : Fin τ.rank → ℤ) =>
+          u ∈ kernelRoots χ ∧ v ∈ kernelRoots χ ∧
+          u ⬝ᵥ (τ.symmetrizedCartan *ᵥ v) ≠ 0) a.1 b.1 := by
+  intro a b h
+  refine Relation.EqvGen.rec (motive := fun (x y : kernelRoots χ)
+      (_ : Relation.EqvGen (fun (u v : kernelRoots χ) =>
+        (u : Fin τ.rank → ℤ) ⬝ᵥ (τ.symmetrizedCartan *ᵥ (v : Fin τ.rank → ℤ)) ≠ 0) x y) =>
+    ∀ (_hα : x.1 ∈ kernelRoots χ) (_hβ : y.1 ∈ kernelRoots χ),
+      Relation.EqvGen (fun (u v : Fin τ.rank → ℤ) =>
+        u ∈ kernelRoots χ ∧ v ∈ kernelRoots χ ∧
+        u ⬝ᵥ (τ.symmetrizedCartan *ᵥ v) ≠ 0) x.1 y.1) ?_ ?_ ?_ ?_ h
+  · intro x y hxy _hα _hβ
+    exact Relation.EqvGen.rel _ _ ⟨_hα, _hβ, hxy⟩
+  · intro x _hα _hβ
+    exact Relation.EqvGen.refl x.1
+  · intro x y hxy ih _hα _hβ
+    exact Relation.EqvGen.symm _ _ (ih _hβ _hα)
+  · intro x y z hxy hyz ih1 ih2 _hα _hβ
+    exact Relation.EqvGen.trans _ _ _ (ih1 _hα y.2) (ih2 y.2 _hβ)
+
+end CFSG.StandardType.LieCore
+
+namespace CFSG.LieType.Chevalley.OddToralOrdinary
+open CFSG.Blueprint.Chevalley
+variable {τ : Tag} {M : Type*} {M' : Type*} [CommGroup M] [CommGroup M'] {χ : Multiplicative (Fin τ.rank → ℤ) →* M} {χ' : Multiplicative (Fin τ.rank → ℤ) →* M'}
+
+public theorem mk_eq_mk_of_kernelRoots_subset (h : kernelRoots χ ⊆ kernelRoots χ')
+    {x y : kernelRoots χ} (hxy : (⟦x⟧ : KernelComponent χ) = ⟦y⟧) :
+    (⟦⟨x.1, h x.2⟩⟧ : KernelComponent χ') = ⟦⟨y.1, h y.2⟩⟧ := by
+  have hr : Relation.EqvGen _ x y := Quotient.exact hxy
+  clear hxy
+  apply Quotient.sound
+  change Relation.EqvGen _ _ _
+  induction hr with
+  | rel a b hab => exact Relation.EqvGen.rel _ _ hab
+  | refl a => exact Relation.EqvGen.refl _
+  | symm a b _ ih => exact Relation.EqvGen.symm _ _ ih
+  | trans a b c _ _ ih₁ ih₂ => exact Relation.EqvGen.trans _ _ _ ih₁ ih₂
+
+end CFSG.LieType.Chevalley.OddToralOrdinary
+
+namespace CFSG.HardMathSupport.Timmesfeld.LangTorus
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped commutatorElement
+open Matrix
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {L : Type} [Field L] {χ : Multiplicative (Fin τ.rank → ℤ) →* Lˣ}
+
+public theorem kernelComponent_eq_iff (x y : kernelRoots χ) :
+    (⟦x⟧ : KernelComponent χ) = ⟦y⟧ ↔ Relation.EqvGen
+      (fun α β : kernelRoots χ =>
+        (α : Fin τ.rank → ℤ) ⬝ᵥ (τ.symmetrizedCartan *ᵥ (β : Fin τ.rank → ℤ)) ≠ 0) x y :=
+  Quotient.eq (r := kernelRootSetoid χ)
+
+end CFSG.HardMathSupport.Timmesfeld.LangTorus
+
+namespace CFSG.LieType.Chevalley.E6GraphLevi
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open scoped commutatorElement Pointwise
+variable {E : Type} [Field E]
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6
+    {α β : Fin TwistTag.E6.tag.rank → ℤ}
+    (hα : IsRoot TwistTag.E6.tag α) (hβ : IsRoot TwistTag.E6.tag β) (hne : α ≠ β)
+    (hne' : α ≠ -β) (h : ¬IsRoot TwistTag.E6.tag (α + β)) (c d : E) :
+    Commute (pinnedX TwistTag.E6.tag E α c) (pinnedX TwistTag.E6.tag E β d) :=
+  (simply_laced_root_commutator_unit TwistTag.E6.tag (Or.inr (Or.inl rfl)) hα hβ hne hne').2 h E _
+    (mem_rootSubgroup.2 ⟨c, rfl⟩) _ (mem_rootSubgroup.2 ⟨d, rfl⟩)
+
+end CFSG.LieType.Chevalley.E6GraphLevi
+
+namespace CFSG.StandardType.LieCore
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.StandardType
+open CFSG.LieType.Chevalley
+open scoped Matrix
+
+public lemma ggLieE6A_eqvGen_transfer_backward {τ : Tag} {M : Type*} [CommGroup M]
+    (χ : Multiplicative (Fin τ.rank → ℤ) →* M) :
+    ∀ (a b : Fin τ.rank → ℤ),
+      Relation.EqvGen (fun (u v : Fin τ.rank → ℤ) =>
+        u ∈ kernelRoots χ ∧ v ∈ kernelRoots χ ∧
+        u ⬝ᵥ (τ.symmetrizedCartan *ᵥ v) ≠ 0) a b →
+      ∀ (hα : a ∈ kernelRoots χ) (hβ : b ∈ kernelRoots χ),
+        Relation.EqvGen (fun (u v : kernelRoots χ) =>
+          (u : Fin τ.rank → ℤ) ⬝ᵥ (τ.symmetrizedCartan *ᵥ (v : Fin τ.rank → ℤ)) ≠ 0)
+          ⟨a, hα⟩ ⟨b, hβ⟩ := by
+  intro a b h
+  refine Relation.EqvGen.rec (motive := fun (x y : Fin τ.rank → ℤ)
+      (_ : Relation.EqvGen (fun (u v : Fin τ.rank → ℤ) =>
+        u ∈ kernelRoots χ ∧ v ∈ kernelRoots χ ∧
+        u ⬝ᵥ (τ.symmetrizedCartan *ᵥ v) ≠ 0) x y) =>
+    ∀ (hα : x ∈ kernelRoots χ) (hβ : y ∈ kernelRoots χ),
+      Relation.EqvGen (fun (u v : kernelRoots χ) =>
+        (u : Fin τ.rank → ℤ) ⬝ᵥ (τ.symmetrizedCartan *ᵥ (v : Fin τ.rank → ℤ)) ≠ 0)
+        ⟨x, hα⟩ ⟨y, hβ⟩) ?_ ?_ ?_ ?_ h
+  · intro x y hxy hα hβ
+    exact Relation.EqvGen.rel _ _ hxy.2.2
+  · intro x hα hβ
+    exact Relation.EqvGen.refl _
+  · intro x y hxy ih hα hβ
+    exact Relation.EqvGen.symm _ _ (ih hβ hα)
+  · intro x y z hxy hyz ih1 ih2 hα hβ
+    have hy : y ∈ kernelRoots χ := (ggLieE6A_mem_iff_of_eqvGen χ hxy).1 hα
+    exact Relation.EqvGen.trans _ _ _ (ih1 hα hy) (ih2 hy hβ)
+
+end CFSG.StandardType.LieCore
+
+namespace CFSG.StandardType.LieCore
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.StandardType
+open CFSG.LieType.Chevalley
+open scoped Matrix
+
+public lemma ggLieE6A_eqvGen_transfer {τ : Tag} {M : Type*} [CommGroup M]
+    (χ : Multiplicative (Fin τ.rank → ℤ) →* M) {α β : Fin τ.rank → ℤ}
+    (hα : α ∈ kernelRoots χ) (hβ : β ∈ kernelRoots χ) :
+    Relation.EqvGen (fun (u v : kernelRoots χ) =>
+        (u : Fin τ.rank → ℤ) ⬝ᵥ (τ.symmetrizedCartan *ᵥ (v : Fin τ.rank → ℤ)) ≠ 0)
+        ⟨α, hα⟩ ⟨β, hβ⟩ ↔
+      Relation.EqvGen (fun (u v : Fin τ.rank → ℤ) =>
+        u ∈ kernelRoots χ ∧ v ∈ kernelRoots χ ∧
+        u ⬝ᵥ (τ.symmetrizedCartan *ᵥ v) ≠ 0) α β := by
+  constructor
+  · intro h
+    exact ggLieE6A_eqvGen_transfer_forward χ ⟨α, hα⟩ ⟨β, hβ⟩ h hα hβ
+  · intro h
+    exact ggLieE6A_eqvGen_transfer_backward χ α β h hα hβ
+
+end CFSG.StandardType.LieCore

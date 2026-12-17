@@ -6,6 +6,14 @@ public import CFSG.Quasithin.H13.NQBlockRadicalR2Max
 public import CFSG.Quasithin.H13.A7Nat1238NQBase
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem9
 public import CFSG.Quasithin.Vol2.Ch10SecA1012Five
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.H13.StatementsFSU
+import CFSG.Shared.Quasithin.H13.StatementsFSU_2
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -44,7 +52,7 @@ theorem exists_vecStab_transpose_ne (hn : 2 ≤ n) {x₀ w : Fin n → ZMod 2} (
   refine ⟨s * t * s⁻¹, ?_, ?_⟩
   · rw [VecStab.mem_vecStab, Matrix.SpecialLinearGroup.coe_mul,
       Matrix.SpecialLinearGroup.coe_mul, ← mulVec_mulVec, ← mulVec_mulVec, ← hs,
-      VecStab.inv_mulVec_mulVec, htk]
+      sl_mulVec_inv_self, htk]
   · intro h
     set u := ((s : Matrix (Fin n) (Fin n) (ZMod 2))ᵀ) *ᵥ w with hu
     have hdot : u k = x₀ ⬝ᵥ w := by
@@ -91,11 +99,6 @@ section Split
 variable {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-theorem commV_invariant {K : Subgroup (MulAut W)} {k : MulAut W} (hk : k ∈ K) {w : W}
-    (hw : w ∈ commV K) : k w ∈ commV K :=
-  CFSG.Quasithin.commV_apply_mem_of_mem hk hw
-
-omit [Finite W] in
 theorem card_of_realizesVia {n : ℕ} {K : Subgroup (MulAut W)} {X : Subgroup W}
     {D : FFModel} (hD : D.sec = ⊤ ∧ D.ker = ⊥) (hcard : Nat.card D.Amb = 2 ^ n)
     {π : D.Gam →* ↥K} (h : D.RealizesVia K X ⊥ π) : Nat.card X = 2 ^ n := by
@@ -123,7 +126,7 @@ theorem b51_split {J K : Subgroup (MulAut W)} (hB : B51Conclusion J K) {U₁ U�
     commV K = U₁ ⊔ U₂ ∧ commV K ⊔ fixV J = ⊤ := by
   classical
   obtain ⟨-, -, h3, -, h5', -⟩ := hB
-  have hUinv : ∀ k ∈ K, ∀ w ∈ commV K, k w ∈ commV K := fun k hk w hw => commV_invariant hk hw
+  have hUinv : ∀ k ∈ K, ∀ w ∈ commV K, k w ∈ commV K := fun k hk w hw => CGT.PushingUpLit.BHS5.map_mem_commV_of_mem hk hw
   have hcard12 : Nat.card ↥(U₁ ⊔ U₂) = 2 ^ 8 := by
     have h := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute U₁ U₂
       (fun x _ y _ => mul_comm x y)).1
@@ -267,7 +270,7 @@ theorem not_surjective_statedSL_five {K : Type} [Group K] (hK : Nat.card K = 201
   rcases hs.eq_bot_or_eq_top_of_normal π'.ker with h | h
   · have hinj : Function.Injective π' := (MonoidHom.ker_eq_bot_iff _).mp h
     have hc := Nat.card_eq_of_bijective π' ⟨hinj, hπ'⟩
-    rw [Vol2.Ch10.SecA.card_SL_five_two, hK] at hc
+    rw [card_sl_five_zmod_two, hK] at hc
     norm_num at hc
   · have hall : ∀ k : K, k = 1 := by
       intro k
@@ -298,14 +301,14 @@ theorem charTwo_M : CharTwo (Subgroup.normalizer (L : Set G)) := by
     ⟨c.S.ctx.hTL, hOM1⟩
 
 theorem charTwo_L : CharTwo L :=
-  A4.charTwo_of_subnormal (A4.subnormal_of_normal Subgroup.le_normalizer
+  A4.charTwo_of_subnormal (A3.subnormal_of_normal Subgroup.le_normalizer
     ((Subgroup.normal_subgroupOf_iff_le_normalizer Subgroup.le_normalizer).mpr le_rfl))
     c.charTwo_M
 
 theorem isSylowTwoOf_LT₁ : IsSylowTwoOf (T ⊓ Subgroup.normalizer (V₁ : Set G))
     (L ⊔ (T ⊓ Subgroup.normalizer (V₁ : Set G))) := by
   have := c.S.ctx.hVe.1
-  exact Sec1215.isSylowTwoOf_of_le_of_le
+  exact ya7_isSylowTwoOf_restrict
     (Sec1215.isSylowTwoOf_inf_normalizer c.S.ctx.hyp c.S.ctx.hTL).2 le_sup_right
     (sup_le (le_inf Subgroup.le_normalizer c.S.ctx.hyp.norm₁) (le_inf c.S.ctx.T₁_le_NL inf_le_right))
 
@@ -408,7 +411,7 @@ theorem Z₁_le_R : omegaOneCenterOf (T ⊓ Subgroup.normalizer (V₁ : Set G)) 
 
 theorem R_le_T₁ : reducedAggregate (L ⊔ (T ⊓ Subgroup.normalizer (V₁ : Set G))) ≤
     T ⊓ Subgroup.normalizer (V₁ : Set G) := fun _ hx =>
-  B6.pCoreOf_two_le_of_isSylowTwoOf c.isSylowTwoOf_LT₁
+  pCoreOf_le_of_isSylowTwoOf c.isSylowTwoOf_LT₁
     (NQBlock.mem_omegaOneCenterOf_iff.mp (NQBlock.reducedAggregate_le_omegaOneCenterOf _ hx)).1
 
 theorem exists_offender_R (hFF : LemH9FF4) :
@@ -435,7 +438,7 @@ theorem inf_centralizer_R : L ⊓ Subgroup.centralizer
     have h1 : pCoreOf 2 L ≤ pCoreOf 2 (L ⊔ (T ⊓ Subgroup.normalizer (V₁ : Set G))) :=
       le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 L).trans le_sup_left)
         (fun g hg => normalizer_le_normalizer_pCoreOf 2 L (hYL hg)) (pCoreOf_isPGroup 2 L)
-    exact h1.trans (NQBlock.pCoreOf_le_centralizer_reducedAggregate _)
+    exact h1.trans (pCoreOf_le_centralizer_reducedAggregate _)
 
 theorem exists_mul_of_mem_omegaOneCenterOf (hFF : LemH9FF4) (hA21 : AsA21SQTKSection)
     (h51 : AsB51) {z : G} (hz : z ∈ omegaOneCenterOf (T ⊓ Subgroup.normalizer (V₁ : Set G))) :
@@ -492,7 +495,7 @@ theorem exists_mul_of_mem_omegaOneCenterOf (hFF : LemH9FF4) (hA21 : AsA21SQTKSec
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact (Subgroup.mem_centralizer_iff.mp (h hlL) v (hV₁R c.S.ctx.v_mem_V₁)).symm
   have h1a : pCoreOf 2 Y ≤ Y ⊓ Subgroup.centralizer (R : Set G) :=
-    le_inf (pCoreOf_le 2 Y) (NQBlock.pCoreOf_le_centralizer_reducedAggregate Y)
+    le_inf (pCoreOf_le 2 Y) (pCoreOf_le_centralizer_reducedAggregate Y)
   have hB51 := Sec1211Nq.b51Hyp_of_offender hA21 hSQ (Sec121Thm.isQuasisimple_of_hyp121 c.S.ctx.hyp)
     c.T₁_two c.S.ctx.T₁_le_NL h1a hred hnt (autI_mono hR hA₀.1) hA
   have hW2 : ∀ r : ↥R, r ^ 2 = 1 := fun r => Subtype.ext (by simpa using hR.2 r r.2)
@@ -511,12 +514,12 @@ theorem exists_mul_of_mem_omegaOneCenterOf (hFF : LemH9FF4) (hA21 : AsA21SQTKSec
   have hCVL : ∀ x ∈ V, (∀ l ∈ L, l * x * l⁻¹ = x) → x = 1 := by
     intro x hx hxL
     have hx' : x ∈ V₁ ⊔ V₂ := by rw [c.S.ctx.hyp.sup]; exact hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := Sec121Thm.exists_mul_of_mem_sup
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup'
       (fun a ha b hb => c.S.ctx.comm (c.S.ctx.V₁_le ha) (c.S.ctx.V₂_le hb)) hx'
     have hfix : ∀ l ∈ L, l * a * l⁻¹ = a ∧ l * b * l⁻¹ = b := by
       intro l hl
       have h1 : (l * a * l⁻¹) * (l * b * l⁻¹) = a * b := by rw [← hxL l hl]; group
-      exact Sec1212.decomp_unique c.S.ctx.hyp.inf
+      exact tcpr_unique c.S.ctx.hyp.inf
         ((Subgroup.mem_normalizer_iff.mp (c.S.ctx.hyp.norm₁ hl) a).mp ha)
         ((Subgroup.mem_normalizer_iff.mp (c.S.ctx.hyp.norm₂ hl) b).mp hb) ha hb h1
     have hb1 : b = 1 := eq_one_of_fixed_V₂ c.S hb fun l hl =>
@@ -545,7 +548,7 @@ theorem exists_mul_of_mem_omegaOneCenterOf (hFF : LemH9FF4) (hA21 : AsA21SQTKSec
       rintro _ ⟨x, hx, rfl⟩
       exact hX hx
     have hLX : L ≤ Subgroup.normalizer (X.map R.subtype : Set G) := fun l hl =>
-      Sec121Swap.mem_normalizer_of_conj_mem fun y hy => by
+      mem_normalizer_of_forall_conj_mem fun y hy => by
         obtain ⟨x, hx, rfl⟩ := hy
         have h1 := hXinv _ (hconjK (X := L) hl (hLR hl)) x hx
         exact ⟨_, h1, hca ⟨l, hLR hl⟩ x⟩
@@ -626,7 +629,7 @@ theorem exists_mul_of_mem_omegaOneCenterOf (hFF : LemH9FF4) (hA21 : AsA21SQTKSec
     exact h1
   have hKcard : Nat.card ↥K = 20160 := by
     rw [Nat.card_congr ((Vol2.Ch10.SecA.autOnEquivQuotOf hLR c.inf_centralizer_R).trans
-      (Classical.choice c.S.ctx.hyp.iso)).toEquiv, Vol2.Ch10.SecA.card_SL_four_two]
+      (Classical.choice c.S.ctx.hyp.iso)).toEquiv, card_SL_four_two]
   obtain ⟨hUeq, htop⟩ := b51_split hC hU₁ hU₂ hirr₁ hirr₂ h12 hc₁ hc₂ hUc hfix hPK hP₁ hP₂
     fun π => not_surjective_statedSL_five hKcard π
   have hzR : (⟨z, c.Z₁_le_R hz⟩ : ↥R) ∈ commV K ⊔ fixV J := htop ▸ Subgroup.mem_top _

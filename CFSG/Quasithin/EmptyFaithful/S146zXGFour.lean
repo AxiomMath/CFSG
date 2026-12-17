@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zXGOrder
 public import CFSG.Quasithin.Background.GoldschmidtS146RFour
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
 
 public section
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S7Sigma
 public import CFSG.LargeExtraspecial.S5Five
 public import CFSG.LargeExtraspecial.S7Four
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -31,7 +32,7 @@ theorem conj_mem_Obar {x y : S.O} (hx : x ∈ S.Mbar) (hy : y ∈ Obar S) :
     x * y * x⁻¹ ∈ Obar S := by
   obtain ⟨y', hy', rfl⟩ := hy
   exact ⟨⟨x, hx⟩ * y' * ⟨x, hx⟩⁻¹,
-    (S5.timmesfeldOddCore_normal S.Mbar).conj_mem y' hy' ⟨x, hx⟩, rfl⟩
+    (GF2Type.Smith1979.W4O83.normal_timmesfeldOddCore S.Mbar).conj_mem y' hy' ⟨x, hx⟩, rfl⟩
 
 theorem card_Obar : Nat.card (Obar S) = Nat.card (timmesfeldOddCore S.Mbar) :=
   card_map_of_injective S.Mbar.subtype_injective
@@ -39,7 +40,7 @@ theorem card_Obar : Nat.card (Obar S) = Nat.card (timmesfeldOddCore S.Mbar) :=
 theorem Cbar_le_Mbar {t : S.O} : Cbar S t ≤ S.Mbar := inf_le_left
 
 theorem comm_of_mem_Cbar {t c : S.O} (hc : c ∈ Cbar S t) : c * t = t * c :=
-  (mem_centralizer_iff.mp hc.2 t (mem_sup_right (mem_zpowers t))).symm
+  (mem_centralizer_iff.mp hc.2 t (Subgroup.mem_sup_right (mem_zpowers t))).symm
 
 theorem exists_conj_ne (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g) (ht1 : t ≠ 1) :
     ∃ x ∈ S.Mbar, x * t * x⁻¹ ≠ t := by
@@ -48,7 +49,7 @@ theorem exists_conj_ne (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g) (ht1 : t �
   push Not at hcon
   have hP := Setting.s12_noNormalTwo_Mbar S (zpowers t) (zpowers_le.mpr (S.Lbar_le_Mbar g ht))
     (IsPGroup.of_card (n := 1) (by rw [card_zpowers_eq_two H ht ht1, pow_one]))
-    (fun m hm => S4.mem_normalizer_of_conj_le fun p hp => by
+    (fun m hm => mem_normalizer_of_forall fun p hp => by
       rcases (mem_zpowers_iff_of_mem_Lbar H ht).mp hp with hp1 | hp1
       · rw [hp1, mul_one, mul_inv_cancel]
         exact one_mem _

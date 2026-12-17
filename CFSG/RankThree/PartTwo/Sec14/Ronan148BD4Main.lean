@@ -9,6 +9,8 @@ import CFSG.RankThree.PartTwo.Sec10.Item101
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepCases
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
 import CFSG.RankThree.PartTwo.Sec14.Item148HJRes2ProofA6
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -64,7 +66,7 @@ theorem img148_le_pPrimeCoreOf148 (hAY : A ≤ Subgroup.normalizer (Y : Set G))
     rintro x (rfl | rfl)
     · exact he
     · exact hb
-  have hD3 : IsPGroup 3 D := isPGroup_three_of_pow148 fun d hd => hA3 d (hDA hd)
+  have hD3 : IsPGroup 3 D := isPGroup_three_of_pow_three fun d hd => hA3 d (hDA hd)
   set O := pPrimeCoreOf 3 (Y ⊓ Subgroup.centralizer (D : Set G)) with hOdef
   set M := img148 A Y J ⊓ Subgroup.centralizer {alpha148 A Y e he} ⊓
     Subgroup.centralizer {alpha148 A Y b hb} with hMdef
@@ -121,7 +123,7 @@ theorem mem_sup_of_alpha148_mem148 (hAY : A ≤ Subgroup.normalizer (Y : Set G))
       (pPrimeCoreOf 3 Y ⊓ Subgroup.centralizer ({b} : Set G)) := by
   have hJM : J ≤ Y ⊔ A := hJY.trans le_sup_left
   rw [img148_inf_centralizer_alpha148 hAY hJM hAJ hb (hA3 b hb),
-    ← img148_commutator_eq hWM (inf_le_left.trans hJM)] at hmem
+    ← Item148PtRes.img148_commutator hWM (inf_le_left.trans hJM)] at hmem
   obtain ⟨w, hwM, hwmem, hwb⟩ := mem_img148_iff.mp hmem
   have hwO : w⁻¹ * b ∈ pPrimeCoreOf 3 Y :=
     mk'_ker148_eq_iff.mp (hwb.trans (alpha148_eq_mk' hb))
@@ -165,7 +167,7 @@ theorem commutator_zpowers_eq148 {A D W : Subgroup G} (hA : Late.IsE27 A) (hD : 
     rw [Subgroup.commutator_le]
     intro w hw x hx
     rw [hA'] at hx
-    obtain ⟨k, d, hd, rfl⟩ := Sec10.exists_zpow_mul_of_mem_sup_zpowers
+    obtain ⟨k, d, hd, rfl⟩ := exists_zpow_mul_of_mem_sup_zpowers
       (fun d hd => hAc d (hD.1 hd) a haA) hx
     have hwd : w * d = d * w := (Subgroup.mem_centralizer_iff.mp (hWD hw) d hd).symm
     have key : ⁅w, a ^ k * d⁆ = ⁅w, a ^ k⁆ := by

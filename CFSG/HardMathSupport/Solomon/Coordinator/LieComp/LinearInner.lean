@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.CentralQuotient
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LinearInner
 public import CFSG.RankThree.PartOne.KC.LinearPlaneBlocks
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -16,34 +17,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
 universe u
 
 variable {n : ℕ} {k : Type u} [Field k] [Finite k]
-
-private theorem isSolvable_pi_of_finite' {ι : Type*} [Finite ι] {G : ι → Type*}
-    [∀ i, Group (G i)] [∀ i, Group.IsSolvable (G i)] : Group.IsSolvable (∀ i, G i) := by
-  cases nonempty_fintype ι
-  have hle : ∀ m : ℕ, Subgroup.derivedSeries (∀ i, G i) m ≤
-      Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m) := by
-    intro m
-    induction m with
-    | zero =>
-      simp only [Subgroup.derivedSeries_zero, Subgroup.pi_top, le_top]
-    | succ m ih =>
-      rw [Subgroup.derivedSeries_succ]
-      calc ⁅Subgroup.derivedSeries (∀ i, G i) m, Subgroup.derivedSeries (∀ i, G i) m⁆
-          ≤ ⁅Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m),
-              Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m)⁆ :=
-            Subgroup.commutator_mono ih ih
-        _ ≤ Subgroup.pi Set.univ (fun i => ⁅Subgroup.derivedSeries (G i) m, Subgroup.derivedSeries (G i) m⁆) :=
-            Subgroup.commutator_pi_pi_le _ _
-        _ = Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) (m + 1)) := by
-            simp_rw [Subgroup.derivedSeries_succ]
-  choose d hd using fun i => (inferInstance : Group.IsSolvable (G i)).solvable
-  refine ⟨⟨Finset.univ.sup d, ?_⟩⟩
-  rw [eq_bot_iff]
-  refine (hle _).trans ?_
-  rw [le_bot_iff, Subgroup.pi_eq_bot_iff]
-  intro i
-  rw [eq_bot_iff, ← hd i]
-  exact Subgroup.derivedSeries_antitone (G i) (Finset.le_sup (f := d) (Finset.mem_univ i))
 
 theorem linear_inner_components {p : ℕ} (hpk : (p : k) ≠ 0) {A : GL (Fin n) k} {c : kˣ}
     (hA : A ^ p = Matrix.GeneralLinearGroup.scalar (Fin n) c)
@@ -59,7 +32,7 @@ theorem linear_inner_components {p : ℕ} (hpk : (p : k) ≠ 0) {A : GL (Fin n) 
       (AdjoinRoot (b : k[X]))ˣ) := inferInstance
   have : Group.IsSolvable ((b : {b : primaryFactors (glA A : Module.End k (Fin n → k)) //
       ¬ IsGoodFactor A b}) → blockGL (glA A : Module.End k (Fin n → k)) b.1.1) :=
-    isSolvable_pi_of_finite'
+    isSolvable_pi_of_finite
   exact components_of_centralQuotient (LinearFlag.proj n k) (LinearFlag.proj_surjective n k)
     (by rw [LinearFlag.ker_proj]; exact LinearFlag.scalars_le_center n k)
     (CatalogueBHigherLinearAction.slConjugation n k A) (LinearFlag.conjAut n k A)

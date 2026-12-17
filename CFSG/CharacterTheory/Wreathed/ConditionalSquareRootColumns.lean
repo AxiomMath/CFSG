@@ -57,7 +57,7 @@ theorem actualRoot_odd_columns_gram {G : Type} [Group G] [Fintype G]
     intro hmod
     have hmod' : (2 * i + 1) % 2 ^ n = (2 * i' + 1) % 2 ^ n := by
       have h1 : (((2 * i + 1) % 2 ^ n : ℕ) : ℤ) = (((2 * i' + 1) % 2 ^ n : ℕ) : ℤ) := by
-        rw [Int.natCast_mod, Int.natCast_mod]
+        rw [Int.natCast_emod, Int.natCast_emod]
         exact hmod
       exact_mod_cast h1
     rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at hmod'

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KSP6.Aut
+import CFSG.Mathlib.Data.Matrix.Basis
 
 public section
 
@@ -12,16 +13,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
 section Root
 
 variable {K : Type} [Field K]
-
-theorem mul_single_mul_apply {n : Type} [Fintype n] [DecidableEq n] (P Q : Matrix n n K)
-    (r c : n) (s : K) (i j : n) :
-    (P * Matrix.single r c s * Q) i j = P i r * s * Q c j := by
-  simp only [Matrix.mul_apply, Matrix.single_apply]
-  rw [Finset.sum_eq_single c]
-  · simp [mul_assoc]
-  · intro x _ hx
-    simp [Ne.symm hx]
-  · simp
 
 theorem nmat_single (a : K) :
     nmat (Matrix.single (0 : Fin 3) 0 a) = Matrix.single (Sum.inl 0) (Sum.inr 0) a := by
@@ -72,7 +63,7 @@ theorem longRoot_central {u x : StatedSp 3 K} (hu : u ∈ unipotent 3 K) (hx : x
   have h20 : A 2 0 = 0 := hA.1 (show (0 : Fin 3) < 2 by decide)
   have hAe : A * Matrix.single 0 0 a * Aᵀ = Matrix.single 0 0 a := by
     ext i j
-    rw [mul_single_mul_apply]
+    rw [mul_single_mul_apply']
     fin_cases i <;> fin_cases j <;> simp [Matrix.transpose_apply, h10, h20, hA.2 0]
   apply mat_inj
   rw [mat_mul, mat_mul, hum', hxa, blockMat_mul_siegel hA.isUnit_det, hAe]
@@ -121,7 +112,7 @@ theorem longRoot_stable {β : MulAut (StatedSp 3 K)}
       · obtain ⟨rfl, rfl⟩ := h
         simp
       · simp [h]
-    rw [this, nmat_single, mul_single_mul_apply]
+    rw [this, nmat_single, mul_single_mul_apply']
   have hfix : ∀ a' b' c' : K, ut3 a' b' c' * C' * (ut3 a' b' c')ᵀ = C' := by
     intro a' b' c'
     obtain ⟨u, hu, hum⟩ := exists_mem_unipotent (isUnitriangular_ut3 a' b' c')

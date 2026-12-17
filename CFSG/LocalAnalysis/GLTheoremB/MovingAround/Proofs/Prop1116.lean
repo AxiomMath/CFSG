@@ -124,24 +124,6 @@ theorem pi19Ty_dvd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hOm : InputOmegaDvd
     · exact h2
   · exact hOm Y p ε n hn hO hfp
 
-theorem le_cg_of_mem_elemAbelian {G : Type} [Group G] {p : ℕ} {A : Subgroup G} (hAel : IsElemAbelian p A)
-    {a : G} (ha : a ∈ A) : A ≤ Subgroup.centralizer ({a} : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_centralizer_iff]
-  intro h hh
-  rw [Set.mem_singleton_iff] at hh
-  rw [hh]
-  exact congrArg Subtype.val (hAel.1.is_comm.comm ⟨a, ha⟩ ⟨x, hx⟩)
-
-theorem cex117_false {G : Type} [Group G] [Finite G] (h117 : Prop117_cex_falseStatement) {m p : ℕ}
-    {B M E A K : Subgroup G} {a : G} (hb : Cex117Base G m p B M E A a K) : False := by
-  classical
-  by_cases hex : ∃ (E' A' : Subgroup G) (a' : G) (K' : Subgroup G),
-      Cex117Base G m p B M E' A' a' K' ∧ ¬ NormalizesCyc M A' a'
-  · obtain ⟨E', A', a', K', hb', hn'⟩ := hex
-    exact h117 ⟨hb', fun _ => hn'⟩
-  · exact h117 ⟨hb, fun h' => absurd h' hex⟩
-
 section Family
 
 variable {G : Type} [Group G] [Finite G]
@@ -271,7 +253,7 @@ theorem no_bad {p m : ℕ} {B M E A : Subgroup G} {a : G} {K : Subgroup G}
   have hAcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hAel.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hApow : ∀ x ∈ A, x ^ p = 1 := fun x hx => hAel.2 x hx
-  have hACg : A ≤ Cg a := le_cg_of_mem_elemAbelian hAel ha
+  have hACg : A ≤ Cg a := GLTheoremA.isElemAbelian_le_centralizer hAel ha
   set A0 : Subgroup G := E ⊓ A with hA0
   have hA0A : A0 ≤ A := inf_le_right
   have hA0C : A0 ≤ Cg a := hA0A.trans hACg
@@ -364,7 +346,7 @@ theorem no_bad {p m : ℕ} {B M E A : Subgroup G} {a : G} {K : Subgroup G}
       rw [hzeq, map_one]
     have hzpow : (z : G) ^ p = 1 := hApow _ hzA.2
     have hzC : (z : G) ∈ Cg a := z.2
-    have hzp : IsPGroup p (Subgroup.zpowers (z : G)) := l119_isPGroup_zpowers hzpow
+    have hzp : IsPGroup p (Subgroup.zpowers (z : G)) := ggIsPGroup_zpowers hzpow
     have hbord : orderOf (QuotientGroup.mk' (GLAPPrimeCore p ↥(Cg a)) z) = p := by
       apply orderOf_eq_prime
       · rw [← map_pow]

@@ -19,7 +19,7 @@ theorem nParam_le_one_of_l32_or_alt6
   rcases h with h32 | hA6
   · have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
     exact E22L2.nParam_le_one_of_psl2_prime (p := 7) (Or.inr rfl) le_rfl
-      (CFSG.QuasithinUnique.Vol2Native.statedClassicalModel_psl_two_seven_of_three_two h32)
+      (StatedAPI.statedClassicalModel_psl_two_seven_of_psl_three_two h32)
   · exact E2.E22N.nParam_le_one_of_alt6 hA6
 
 theorem nParam_eq_of_typeLie

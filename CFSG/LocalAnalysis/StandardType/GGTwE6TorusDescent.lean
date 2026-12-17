@@ -36,7 +36,7 @@ theorem exists_gf4_algClosure {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
         exact mul_right_cancel₀ h0 (by rw [hc, one_mul])
       have hpos : 0 < 2 ^ n - 1 := by
         have h1 : 1 < 2 ^ n :=
-          one_lt_pow' (by norm_num : (1 : ℕ) < 2) (Nat.pos_iff_ne_zero.mp hn)
+          one_lt_pow (by norm_num : (1 : ℕ) < 2) (Nat.pos_iff_ne_zero.mp hn)
         omega
       exact IsAlgebraic.of_pow (r := c) (n := 2 ^ n - 1) hpos
         (by rw [hpow]; simpa using isAlgebraic_natCast (R := ZMod 2) (A := L) 1)

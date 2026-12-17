@@ -48,15 +48,10 @@ end Perfect
 
 section Quasisimple
 
-theorem normal_eq_top_or_le_center {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q)
-    {N : Subgroup Q} (hN : N.Normal) : N = ⊤ ∨ N ≤ Subgroup.center Q :=
-  CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2.eq_top_or_le_center_of_isQuasisimple
-    hQ hN
-
 theorem eq_bot_of_odd_normal {Q : Type} [Group Q] [Finite Q] (hq : CFSG.Open.IsQuasisimple Q)
     (hZ : Nat.card (Subgroup.center Q) = 2) (N : Subgroup Q) [N.Normal]
     (hN : Odd (Nat.card N)) : N = ⊥ := by
-  rcases normal_eq_top_or_le_center hq (inferInstance : N.Normal) with h | h
+  rcases LocalAnalysis.GLTheoremB.MovingAround.Claims139.quasisimple_normal hq (inferInstance : N.Normal) with h | h
   · exfalso
     have h1 : Nat.card N = Nat.card Q := by rw [h, Subgroup.card_top]
     have h2 : 2 ∣ Nat.card Q := hZ ▸ Subgroup.card_subgroup_dvd_card (Subgroup.center Q)
@@ -118,20 +113,11 @@ section Six3
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
-theorem mem_kPerp_of_twin (hΩ : HypOmegaGen Ω) {K L : Subgroup G} (hK : K ∈ Ω) (hL : L ∈ Ω)
-    {z : G} (hzK : IsUniqueInvolution K z) (hzL : IsUniqueInvolution L z) : K ∈ KPerp Ω L :=
-  CFSG.ClassicalInvolution.Q3.Q3T7M.mem_kPerp_of_twin hΩ hK hL hzK hzL
-
 end Six3
 
 section OddGen
 
 variable {G : Type} [Group G]
-
-theorem le_of_sq_mem_of_oddGen {K L : Subgroup G}
-    (hK : Subgroup.closure {x : G | x ∈ K ∧ Odd (orderOf x)} = K) (h : ∀ x ∈ K, x * x ∈ L) :
-    K ≤ L :=
-  CFSG.ClassicalInvolution.Q3.Q3T7M.le_of_sq_mem_of_oddGen hK h
 
 end OddGen
 
@@ -304,7 +290,7 @@ theorem HypOmega.isQuasisimple [Finite G] (hΩ : HypOmega Ω) {K : Subgroup G} (
   obtain ⟨z, hz⟩ := hΩ.classical K hK
   let e : ↥K ⧸ classicalInvolutionOddCore ↥K ≃* ↥K :=
     (QuotientGroup.quotientMulEquivOfEq (hΩ.exact K hK)).trans QuotientGroup.quotientBot
-  exact CFSG.ComponentClassification.Components.quasisimple_of_equiv e.symm hz.witness.1
+  exact Open.IsQuasisimple.of_mulEquiv e.symm hz.witness.1
 
 end ExactHyp
 

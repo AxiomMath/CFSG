@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.B.Geometry.ChamberSystem
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 

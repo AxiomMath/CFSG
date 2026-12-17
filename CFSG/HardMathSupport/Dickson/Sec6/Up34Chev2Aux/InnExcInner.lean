@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcData
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcSmall
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcUni
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerSmallF4Two
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -21,34 +23,6 @@ namespace Up34Exc
 section Counting
 
 variable {τ : Tag}
-
-theorem ncard_eq_two_mul_ncard_posRoots {Ψ : Set (Fin τ.rank → ℤ)} (hΨ : IsRootComponent Ψ)
-    (hfin : Ψ.Finite) : Ψ.ncard = 2 * (posRoots Ψ).ncard := by
-  classical
-  have hu : Ψ = posRoots Ψ ∪ negRoots Ψ := by
-    ext α
-    constructor
-    · intro hα
-      exact (mem_posRoots_or_mem_negRoots hΨ hα).elim Or.inl Or.inr
-    · rintro (h | h)
-      · exact h.1
-      · exact ((mem_negRoots_iff hΨ).1 h).1
-  have hdisj : Disjoint (posRoots Ψ) (negRoots Ψ) :=
-    Set.disjoint_left.2 fun α h1 h2 => not_mem_negRoots_of_mem_posRoots h1 h2
-  have himg : negRoots Ψ = (fun α : Fin τ.rank → ℤ => -α) '' posRoots Ψ := by
-    ext α
-    constructor
-    · intro h
-      exact ⟨-α, h, by simp⟩
-    · rintro ⟨β, hβ, rfl⟩
-      change -(-β) ∈ posRoots Ψ
-      rw [neg_neg]
-      exact hβ
-  have hfp : (posRoots Ψ).Finite := hfin.subset fun α hα => hα.1
-  have hfn : (negRoots Ψ).Finite := by rw [himg]; exact hfp.image _
-  conv_lhs => rw [hu]
-  rw [Set.ncard_union_eq hdisj hfp hfn, himg, Set.ncard_image_of_injective _ neg_injective]
-  ring
 
 end Counting
 
@@ -132,20 +106,6 @@ theorem inner_a1_false (D : InnerData S a i)
       Nat.le_of_dvd Nat.card_pos (Subgroup.card_quotient_dvd_card _)
     omega
 
-theorem eq_zero_or_one_of_card_two' {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2)
-    (c : F) : c = 0 ∨ c = 1 := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  have : Fintype F := Fintype.ofFinite F
-  have h3 : ({0, 1, c} : Finset F).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
-    · simpa using hcon.2.symm
-    · simp [hcon.1.symm, zero_ne_one]
-  have := Finset.card_le_univ ({0, 1, c} : Finset F)
-  rw [h3, ← Nat.card_eq_fintype_card, hF] at this
-  omega
-
 theorem exists_pair_of_two_lt_ncard {Ψ : Set (Fin τ.rank → ℤ)} (hne : Ψ.Nonempty)
     (h : 2 < Ψ.ncard) : ∃ α ∈ Ψ, ∃ δ ∈ Ψ, δ ≠ α ∧ δ ≠ -α := by
   classical
@@ -192,7 +152,7 @@ theorem isPerfect_componentRootSpan_of_big (hτ : τ = .F4 ∨ τ = .E6 ∨ τ =
           omega
         rw [D.hKcard, hes]
         norm_num
-      have hK2' : ∀ x : fixSubfield D.σ, x = 0 ∨ x = 1 := eq_zero_or_one_of_card_two' hK2
+      have hK2' : ∀ x : fixSubfield D.σ, x = 0 ∨ x = 1 := eq_zero_or_one_of_card_two hK2
       refine isPerfect_componentRootSpan_F4_two hK2' i ?_
       by_contra hno
       push Not at hno
@@ -224,7 +184,7 @@ theorem inner_big_false (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) 
   have hΨ := isRootComponent_componentRoots (χ := rootCharHom a) i
   have hfin : (componentRoots (rootCharHom a) i).Finite :=
     (finite_setOf_isRoot τ).subset fun γ hγ => hΨ.isRoot γ hγ
-  have h2N := ncard_eq_two_mul_ncard_posRoots hΨ hfin
+  have h2N := StandardType.LangRat.ncard_eq_two_mul_posRoots hΨ hfin
   have hN : 7 ≤ (posRoots (componentRoots (rootCharHom a) i)).ncard := by omega
   have hK2 : 2 ≤ Nat.card (fixSubfield D.σ) := Finite.one_lt_card
   have hbig' : 64 < Nat.card (fixSubfield D.σ) ^

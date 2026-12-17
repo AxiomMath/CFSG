@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.Semidihedral.Local.OddCoreQuotientSimpleSuppo
 public import CFSG.LinearAlgebra.SL2OrderFifteen
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition84Residual
 public import CFSG.CharacterTheory.Semidihedral.ActualFourGroupNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -170,7 +172,7 @@ theorem inf_normalizer_eq_of_card_five {G : Type*} [Group G] [Finite G] (C X W :
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWC).toEquiv, hW]
   have hfac : (Nat.card C).factorization 5 = 1 := by
     rw [hC, show (1440 : ℕ) = 5 ^ 1 * 288 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   let P : Sylow 5 C := Sylow.ofCard (W.subgroupOf C) (by rw [hWcard, hfac, pow_one])
@@ -371,7 +373,7 @@ theorem relIndex_centralizer_eq_two_of_inverts_card_five {G : Type*} [Group G] {
     rw [hker, Subgroup.mem_subgroupOf] at h3
     exact h3
   have heq : φ ⟨h, hh⟩ = φ ⟨d, hdL⟩ :=
-    eq_of_card_eq_two h2 ⟨_, rfl⟩ ⟨_, rfl⟩ hφh hφd
+    LieType.Multipliers.L34Upper.eq_of_card_two h2 ⟨_, rfl⟩ ⟨_, rfl⟩ hφh hφd
   have h1 := hφ ⟨h, hh⟩ ⟨w, hw⟩
   rw [heq, hφ] at h1
   rw [← h1]

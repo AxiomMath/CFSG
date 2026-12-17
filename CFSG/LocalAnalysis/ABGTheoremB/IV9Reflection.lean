@@ -7,6 +7,12 @@ import CFSG.GroupTheory.ABGLocalTools.ReflectionFourGroup
 import CFSG.GroupTheory.ABGLocalTools.ReflectionOrderEight
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.LocalAnalysis.ABGTheoremB.Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -19,115 +25,6 @@ universe u
 section General
 
 variable {G : Type u} [Group G]
-
-private theorem conj_mem_of_mem_normalizer {X : Subgroup G} {g x : G}
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) (hx : x ∈ X) : g * x * g⁻¹ ∈ X :=
-  (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-
-private theorem mem_normalizer_of_conj_mem [Finite G] {K : Subgroup G} {x : G}
-    (h : ∀ k ∈ K, x * k * x⁻¹ ∈ K) : x ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro _ ⟨k, hk, rfl⟩
-    exact h k hk
-  · rw [Subgroup.card_map_of_injective (MulAut.conj x).injective]
-
-private theorem mem_normalizer_sup {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-private theorem isSolvable_solvRadIn [Finite G] (H : Subgroup G) :
-    Group.IsSolvable (solvRadIn H) := by
-  have : Group.IsSolvable (CFSG.solvableRadical H) := solvableRadical_isSolvable
-  exact Group.isSolvable_of_surjective
-    (f := ((CFSG.solvableRadical H).equivMapOfInjective H.subtype
-      H.subtype_injective).toMonoidHom)
-    ((CFSG.solvableRadical H).equivMapOfInjective H.subtype H.subtype_injective).surjective
-
-private theorem le_solvRadIn {H K : Subgroup G} (hKH : K ≤ H)
-    (hnorm : H ≤ Subgroup.normalizer (K : Set G)) (hK : Group.IsSolvable K) :
-    K ≤ solvRadIn H := by
-  have hnormal : (K.subgroupOf H).Normal := by
-    constructor
-    intro a ha h
-    exact (Subgroup.mem_normalizer_iff.mp (hnorm h.property) a).mp ha
-  have hsolv : Group.IsSolvable (K.subgroupOf H) :=
-    Group.isSolvable_of_isSolvable_injective
-      (f := (Subgroup.subgroupOfEquivOfLe hKH).toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe hKH).injective
-  have hle : K.subgroupOf H ≤ CFSG.solvableRadical H := le_sSup ⟨hnormal, hsolv⟩
-  intro k hk
-  exact ⟨⟨k, hKH hk⟩, hle hk, rfl⟩
-
-private theorem le_normalizer_solvRadIn (H : Subgroup G) :
-    H ≤ Subgroup.normalizer ((solvRadIn H : Subgroup G) : Set G) :=
-  have : (CFSG.solvableRadical H).Normal := solvableRadical_normal
-  le_normalizer_map_subtype H (CFSG.solvableRadical H)
-
-private theorem le_solvRadIn_of_pow_mem [Finite G] {r : ℕ} (hr : r.Prime) {H Z : Subgroup G}
-    (hZH : Z ≤ H) (hHZ : H ≤ Subgroup.normalizer (Z : Set G))
-    (hpow : ∀ g ∈ Z, g ^ r ∈ solvRadIn H) : Z ≤ solvRadIn H := by
-  have : Fact r.Prime := ⟨hr⟩
-  apply le_solvRadIn hZH hHZ
-  set S := solvRadIn H with hS
-  have hHS := le_normalizer_solvRadIn H
-  set N : Subgroup Z := (Z ⊓ S).subgroupOf Z with hN
-  have hNn : N.Normal := by
-    constructor
-    intro n hn g
-    rw [hN, Subgroup.mem_subgroupOf] at hn ⊢
-    obtain ⟨hnZ, hnS⟩ := hn
-    refine ⟨Z.mul_mem (Z.mul_mem g.2 hnZ) (Z.inv_mem g.2), ?_⟩
-    exact conj_mem_of_mem_normalizer (hHS (hZH g.2)) hnS
-  have hNs : Group.IsSolvable N := by
-    have hle : Z ⊓ S ≤ S := inf_le_right
-    have : Group.IsSolvable S := isSolvable_solvRadIn H
-    have : Group.IsSolvable (Z ⊓ S : Subgroup G) :=
-      Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)
-        (Subgroup.inclusion_injective hle)
-    exact Group.isSolvable_of_isSolvable_injective
-      (f := (Subgroup.subgroupOfEquivOfLe (inf_le_left : Z ⊓ S ≤ Z)).toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe (inf_le_left : Z ⊓ S ≤ Z)).injective
-  have hQp : IsPGroup r (Z ⧸ N) := by
-    intro q
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
-    refine ⟨1, ?_⟩
-    rw [pow_one, ← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, hN, Subgroup.mem_subgroupOf]
-    exact ⟨Z.pow_mem g.2 r, by simpa using hpow g g.2⟩
-  have : Group.IsNilpotent (Z ⧸ N) := hQp.isNilpotent
-  exact Group.isSolvable_of_subgroup_quotient N
-
-private theorem mem_map_conj_iff {K : Subgroup G} {g y : G} :
-    y ∈ K.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ K := by
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hw
-  · intro h
-    exact ⟨g⁻¹ * y * g, h, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-private theorem isSylowOf_map_conj [Finite G] {p : ℕ} [Fact p.Prime] {P K : Subgroup G}
-    (hP : IsSylowOf p P K) {g : G} (hg : g ∈ Subgroup.normalizer (K : Set G)) :
-    IsSylowOf p (P.map (MulAut.conj g).toMonoidHom) K := by
-  refine isSylowOf_of_card (fun y hy => ?_) ?_
-  · rw [mem_map_conj_iff] at hy
-    have h := (Subgroup.mem_normalizer_iff.mp hg (g⁻¹ * y * g)).mp (hP.le hy)
-    rwa [show g * (g⁻¹ * y * g) * g⁻¹ = y by group] at h
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hP.card_eq]
-
-private theorem exists_mem_normalizer_mul_of_isSylowOf [Finite G] {p : ℕ} [Fact p.Prime]
-    {P K : Subgroup G} (hP : IsSylowOf p P K) {x : G}
-    (hx : x ∈ Subgroup.normalizer (K : Set G)) :
-    ∃ n ∈ Subgroup.normalizer (P : Set G), ∃ k ∈ K, x = n * k := by
-  obtain ⟨k, hk, hconj⟩ := hP.exists_mem_conj (isSylowOf_map_conj hP (inv_mem hx))
-  refine ⟨x * k, ?_, k⁻¹, inv_mem hk, by group⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have h := hconj (k * y * k⁻¹)
-  rw [mem_map_conj_iff, inv_inv, show k⁻¹ * (k * y * k⁻¹) * k = y by group] at h
-  rw [show x * k * y * (x * k)⁻¹ = x * (k * y * k⁻¹) * x⁻¹ by group]
-  exact h.symm
 
 private theorem mem_solvRadIn_of_scalar [Finite G] {K W : Subgroup G}
     (hKW : K ≤ Subgroup.normalizer (W : Set G))
@@ -154,7 +51,7 @@ private theorem mem_solvRadIn_of_scalar [Finite G] {K W : Subgroup G}
         rintro g ⟨hgK, hg⟩
         refine ⟨K.inv_mem hgK, ?_⟩
         have hw' : ∀ w ∈ W, g⁻¹ * w * g⁻¹⁻¹ ∈ W := fun w hw =>
-          conj_mem_of_mem_normalizer (hKW (K.inv_mem hgK)) hw
+          uq_conj_mem (hKW (K.inv_mem hgK)) hw
         have e : ∀ w : G, g * (g⁻¹ * w * g⁻¹⁻¹) * g⁻¹ = w := fun w => by group
         rcases hg with hg | hg
         · refine Or.inl fun w hw => ?_
@@ -168,11 +65,11 @@ private theorem mem_solvRadIn_of_scalar [Finite G] {K W : Subgroup G}
   have hZK : Z ≤ K := fun g hg => hg.1
   have hKZ : K ≤ Subgroup.normalizer (Z : Set G) := by
     intro k hk
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     rintro g ⟨hgK, hg⟩
     refine ⟨K.mul_mem (K.mul_mem hk hgK) (K.inv_mem hk), ?_⟩
     have hw' : ∀ w ∈ W, k⁻¹ * w * k⁻¹⁻¹ ∈ W := fun w hw =>
-      conj_mem_of_mem_normalizer (hKW (K.inv_mem hk)) hw
+      uq_conj_mem (hKW (K.inv_mem hk)) hw
     have e : ∀ w : G, k * g * k⁻¹ * w * (k * g * k⁻¹)⁻¹ =
         k * (g * (k⁻¹ * w * k⁻¹⁻¹) * g⁻¹) * k⁻¹ := fun w => by group
     have e' : ∀ w : G, k * (k⁻¹ * w * k⁻¹⁻¹) * k⁻¹ = w := fun w => by group
@@ -182,7 +79,7 @@ private theorem mem_solvRadIn_of_scalar [Finite G] {K W : Subgroup G}
   have hpow : ∀ g ∈ Z, g ^ 2 ∈ solvRadIn K := by
     rintro g ⟨hgK, hg⟩
     refine hCW ⟨K.pow_mem hgK 2, Subgroup.mem_centralizer_iff.mpr fun w hw => ?_⟩
-    have hgw : g * w * g⁻¹ ∈ W := conj_mem_of_mem_normalizer (hKW hgK) hw
+    have hgw : g * w * g⁻¹ ∈ W := uq_conj_mem (hKW hgK) hw
     have e : g ^ 2 * w * (g ^ 2)⁻¹ = g * (g * w * g⁻¹) * g⁻¹ := by
       rw [pow_two]
       group
@@ -223,15 +120,15 @@ private theorem solvRadIn_inf_N_le {r : ℕ} (hr : σ.HypIV7 r) (d : σ.IV7Data 
       have e : k = k * o * o⁻¹ := by group
       rw [e]
       exact σ.N.mul_mem hg (σ.N.inv_mem hoN)
-    refine Subgroup.mul_mem _ (mem_normalizer_sup (σ.N_le_normalizer_ON hkN) ?_) ?_
+    refine Subgroup.mul_mem _ (mem_normalizer_sup' (σ.N_le_normalizer_ON hkN) ?_) ?_
     · exact Subgroup.inf_normalizer_le_normalizer_inf
         ⟨le_normalizer_solvRadIn K hk, Subgroup.le_normalizer hkN⟩
-    · apply mem_normalizer_of_conj_mem
+    · apply mem_normalizer_of_forall
       intro x hx
       have hxN : x ∈ σ.N := hXN hx
       have h1 : o * (x * o⁻¹ * x⁻¹) ∈ σ.ON :=
         σ.ON.mul_mem ho
-          (conj_mem_of_mem_normalizer (σ.N_le_normalizer_ON hxN) (σ.ON.inv_mem ho))
+          (uq_conj_mem (σ.N_le_normalizer_ON hxN) (σ.ON.inv_mem ho))
       have e : o * x * o⁻¹ = o * (x * o⁻¹ * x⁻¹) * x := by group
       rw [e]
       exact X.mul_mem (hOX h1) hx
@@ -240,7 +137,7 @@ private theorem solvRadIn_inf_N_le {r : ℕ} (hr : σ.HypIV7 r) (d : σ.IV7Data 
       constructor
       intro a ha b
       rw [Subgroup.mem_subgroupOf] at ha ⊢
-      exact conj_mem_of_mem_normalizer (σ.N_le_normalizer_ON (hXN b.2)) ha
+      exact uq_conj_mem (σ.N_le_normalizer_ON (hXN b.2)) ha
     have h1 : Group.IsSolvable (σ.ON.subgroupOf X) := by
       have : Group.IsSolvable σ.ON := CFSG.FeitThompson.isSolvable_of_odd_natCard _ (odd_card_oddCoreIn σ.N)
       exact Group.isSolvable_of_isSolvable_injective
@@ -266,11 +163,11 @@ private theorem solvRadIn_inf_N_le {r : ℕ} (hr : σ.HypIV7 r) (d : σ.IV7Data 
       rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
       change y⁻¹ * (x : G) ∈ σ.ON
       rw [← hoy]
-      have := conj_mem_of_mem_normalizer
+      have := uq_conj_mem
         (σ.N_le_normalizer_ON (σ.N.inv_mem (hYN hy))) ho
       simpa [mul_assoc] using this
     exact Group.isSolvable_of_subgroup_quotient (σ.ON.subgroupOf X)
-  exact hYX.trans (le_solvRadIn hXN hnorm hsolv)
+  exact hYX.trans (le_solvRadIn_of_isSolvable hXN hnorm hsolv)
 
 private theorem x_not_mem_ON (hσ : σ.IsValid) : σ.x ∉ σ.ON := by
   intro h
@@ -348,7 +245,7 @@ private theorem exists_pow_mul_eq {a c : G} (ha : a ∈ σ.N) (hc : c ∈ σ.ON)
   | succ n ih =>
     obtain ⟨c', hc', h⟩ := ih
     refine ⟨a⁻¹ * c' * a * c, σ.ON.mul_mem ?_ hc, ?_⟩
-    · have := conj_mem_of_mem_normalizer (σ.N_le_normalizer_ON (σ.N.inv_mem ha)) hc'
+    · have := uq_conj_mem (σ.N_le_normalizer_ON (σ.N.inv_mem ha)) hc'
       simpa using this
     · rw [pow_succ, h, pow_succ]
       group
@@ -395,8 +292,8 @@ theorem reflection_element_of_commutator (hσ : σ.IsValid) (hN : σ.NStructure)
       σ.x₂ * (k * o) * σ.x₂⁻¹ * (k * o)⁻¹ = ρ * c := by
     refine ⟨k * (σ.x₂ * o * σ.x₂⁻¹ * o⁻¹) * k⁻¹, ?_, by rw [hρ]; group⟩
     have h1 : σ.x₂ * o * σ.x₂⁻¹ ∈ σ.ON :=
-      conj_mem_of_mem_normalizer (σ.N_le_normalizer_ON hx₂N) ho
-    exact conj_mem_of_mem_normalizer (σ.N_le_normalizer_ON hkN)
+      uq_conj_mem (σ.N_le_normalizer_ON hx₂N) ho
+    exact uq_conj_mem (σ.N_le_normalizer_ON hkN)
       (σ.ON.mul_mem h1 (σ.ON.inv_mem ho))
   rw [hceq] at hgs hg1
   have hρs : ρ ^ s ∈ σ.ON := by
@@ -443,16 +340,16 @@ theorem reflection_element_of_commutator (hσ : σ.IsValid) (hN : σ.NStructure)
   have hCx' : W ⊓ Subgroup.centralizer {x'} =
       (W ⊓ Subgroup.centralizer {σ.x₂}).map (MulAut.conj u).toMonoidHom := by
     ext w
-    rw [mem_map_conj_iff, Subgroup.mem_inf, Subgroup.mem_inf,
+    rw [mem_map_conj_iff', Subgroup.mem_inf, Subgroup.mem_inf,
       Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
     constructor
     · rintro ⟨hw, hwx⟩
-      refine ⟨by simpa using conj_mem_of_mem_normalizer (hKW (K.inv_mem huK)) hw, ?_⟩
+      refine ⟨by simpa using uq_conj_mem (hKW (K.inv_mem huK)) hw, ?_⟩
       calc u⁻¹ * w * u * σ.x₂ = u⁻¹ * (w * x') * u := by rw [hx']; group
         _ = u⁻¹ * (x' * w) * u := by rw [hwx]
         _ = σ.x₂ * (u⁻¹ * w * u) := by rw [hx']; group
     · rintro ⟨hw, hwx⟩
-      refine ⟨by simpa [mul_assoc] using conj_mem_of_mem_normalizer (hKW huK) hw, ?_⟩
+      refine ⟨by simpa [mul_assoc] using uq_conj_mem (hKW huK) hw, ?_⟩
       calc w * x' = u * (u⁻¹ * w * u * σ.x₂) * u⁻¹ := by rw [hx']; group
         _ = u * (σ.x₂ * (u⁻¹ * w * u)) * u⁻¹ := by rw [hwx]
         _ = x' * w := by rw [hx']; group

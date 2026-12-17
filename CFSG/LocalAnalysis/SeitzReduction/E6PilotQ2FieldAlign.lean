@@ -52,11 +52,6 @@ theorem baseChangeGL_q2WordElt {k : Type} [Field k] (ι : k →+* K)
   congr 1
   exact List.map_congr_left fun i _ => baseChangeGL_weylElt_one_E6 ι i
 
-theorem weylElt_one_mul_self_E6 [CharP K 2] (i : Fin (Tag.rank .E6)) :
-    weylElt .E6 K i 1 * weylElt .E6 K i 1 = 1 := by
-  rw [CFSG.LieType.Chevalley.weylElt_one_mul_self,
-    show (-1 : Kˣ) = 1 from Units.ext (CharTwo.neg_eq 1), torusElt_one]
-
 theorem q2WordElt_reverse [CharP K 2] (ω : List (Fin (Tag.rank .E6))) :
     q2WordElt K ω.reverse = (q2WordElt K ω)⁻¹ := by
   refine eq_inv_of_mul_eq_one_left ?_
@@ -67,7 +62,7 @@ theorem q2WordElt_reverse [CharP K 2] (ω : List (Fin (Tag.rank .E6))) :
     calc q2WordElt K ω.reverse * weylElt .E6 K i 1 * (weylElt .E6 K i 1 * q2WordElt K ω) =
         q2WordElt K ω.reverse * (weylElt .E6 K i 1 * weylElt .E6 K i 1) * q2WordElt K ω := by
           group
-      _ = 1 := by rw [weylElt_one_mul_self_E6, mul_one, ih]
+      _ = 1 := by rw [LocalAnalysis.GLTheoremA.Y10F.TwE6B.weylElt_one_sq_eq_one, mul_one, ih]
 
 theorem weylElt_mem_rootSpan_E6 {S : Set (Fin (Tag.rank .E6) → ℤ)} {i : Fin (Tag.rank .E6)}
     (h1 : (Pi.single i 1 : Fin (Tag.rank .E6) → ℤ) ∈ S) (h2 : -Pi.single i 1 ∈ S) :
@@ -97,17 +92,6 @@ section Conj
 
 variable {K : Type} [Field K] [CharP K 2]
 
-theorem weylElt_conj_pinnedX_E6 (i : Fin (Tag.rank .E6)) {δ : Fin (Tag.rank .E6) → ℤ}
-    (hδ : IsRoot .E6 δ) (c : K) :
-    weylElt .E6 K i 1 * pinnedX .E6 K δ c * (weylElt .E6 K i 1)⁻¹ =
-      pinnedX .E6 K (reflect .E6 i δ) c := by
-  obtain ⟨ε, hε, h⟩ := weylElt_mul_pinnedX_mul_inv K i hδ
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have hε1 : ε = 1 := by
-    have hsq : (ε - 1) ^ 2 = 0 := by linear_combination hε - (ε - 1) * h2
-    exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 hsq)
-  rw [h, hε1, one_mul]
-
 theorem q2WordElt_conj_pinnedX (ω : List (Fin (Tag.rank .E6))) {δ : Fin (Tag.rank .E6) → ℤ}
     (hδ : IsRoot .E6 δ) (c : K) :
     q2WordElt K ω * pinnedX .E6 K δ c * (q2WordElt K ω)⁻¹ =
@@ -120,7 +104,7 @@ theorem q2WordElt_conj_pinnedX (ω : List (Fin (Tag.rank .E6))) {δ : Fin (Tag.r
           (weylElt .E6 K i 1 * q2WordElt K ω)⁻¹ =
         weylElt .E6 K i 1 * (q2WordElt K ω * pinnedX .E6 K δ c * (q2WordElt K ω)⁻¹) *
           (weylElt .E6 K i 1)⁻¹ := by group
-      _ = _ := by rw [ih, weylElt_conj_pinnedX_E6 i (IsRoot.smul hδ _)]
+      _ = _ := by rw [ih, weylElt_conj_pinnedX_charTwo i (IsRoot.smul hδ _)]
 
 theorem q2WordElt_reflWord_mem_rootSpan {S : Set (Fin (Tag.rank .E6) → ℤ)}
     (v : List (Fin (Tag.rank .E6))) (i : Fin (Tag.rank .E6))
@@ -364,7 +348,7 @@ theorem TwoCover.exists_twistAt_tripleRoot {N N' : E6Neighbour} {E E' : Subgroup
   have hRmem : ∀ A, R A ∈ rootSpan .E6 K {tripleRoot, -tripleRoot} := fun A => by
     rw [rootSpan_pair_E6, ← hrangeR]
     exact ⟨A, rfl⟩
-  have hRC : ∀ A, R A ∈ adjointGroup .E6 K := fun A => rootSpan_le_adjointGroup_E6 _ (hRmem A)
+  have hRC : ∀ A, R A ∈ adjointGroup .E6 K := fun A => RankThree.Lattice.e6RootSpan_le_adjointGroup _ (hRmem A)
   set ψ : SL2 K →* tripleRootSL2 K := (R.codRestrict (adjointGroup .E6 K) hRC).codRestrict
     (tripleRootSL2 K) fun A => mem_subgroupOf.2 (hRmem A) with hψdef
   have hψ : ∀ A, (((ψ A : tripleRootSL2 K) : adjointGroup .E6 K) : ModGL .E6 K) = R A :=
@@ -491,7 +475,7 @@ theorem single_mem_orthRoots_E6 {N : E6Neighbour} {j : Fin (Tag.rank .E6)} (hj :
 
 theorem neg_mem_orthRoots_E6 {N : E6Neighbour} {γ : Fin (Tag.rank .E6) → ℤ}
     (hγ : γ ∈ orthRoots N.root) : -γ ∈ orthRoots N.root :=
-  ⟨IsRoot.neg hγ.1, by rw [iform_neg_right_E6, hγ.2, neg_zero]⟩
+  ⟨IsRoot.neg hγ.1, by rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.iform_neg_right_E6, hγ.2, neg_zero]⟩
 
 theorem q2WordElt_mem_of_nodes {F : Type} [Field F] {N : E6Neighbour}
     {ω : List (Fin (Tag.rank .E6))} (h : ∀ i ∈ ω, i ∈ N.nodes) :

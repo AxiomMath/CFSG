@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenInfra
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKbar
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenLin
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -57,27 +58,6 @@ theorem s15_Core_imgTil_eq_bot_of_le {V₀ V U : Subgroup G} (hV : IsElemAbelian
   rw [Subgroup.mem_bot, ← map_one (mkTil V₀ V hV), mkTil_eq_iff]
   simpa using hU hx
 
-theorem s15_Core_commSub_map_conj {W : Type*} [CommGroup W]
-    (U : Subgroup W) (Y : Subgroup (MulAut W)) (α : MulAut W) :
-    commSub (U.map α.toMonoidHom) (Y.map (MulAut.conj α).toMonoidHom) =
-      (commSub U Y).map α.toMonoidHom := by
-  unfold commSub
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext c
-  constructor
-  · rintro ⟨x, hx, w, hw, rfl⟩
-    obtain ⟨x₀, hx₀, rfl⟩ := hx
-    obtain ⟨w₀, hw₀, rfl⟩ := hw
-    refine ⟨x₀ w₀ * w₀⁻¹, ⟨x₀, hx₀, w₀, hw₀, rfl⟩, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MulAut.mul_apply,
-      MulAut.inv_apply_self, map_mul, map_inv]
-  · rintro ⟨s, hs, rfl⟩
-    obtain ⟨x₀, hx₀, w₀, hw₀, rfl⟩ := hs
-    refine ⟨MulAut.conj α x₀, ⟨x₀, hx₀, rfl⟩, α w₀, ⟨w₀, hw₀, rfl⟩, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MulAut.mul_apply,
-      MulAut.inv_apply_self, map_mul, map_inv]
-
 theorem s15_Core_map_eq_self_of_card_le_two {A : Type*} [Group A] [Finite A] (U : Subgroup A)
     (e : MulAut A) (hU : Nat.card U ≤ 2) (hmap : ∀ u ∈ U, e u ∈ U) : ∀ u ∈ U, e u = u := by
   classical
@@ -108,20 +88,6 @@ theorem s15_Core_map_eq_self_of_card_le_two {A : Type*} [Group A] [Finite A] (U 
       exact hle
     omega
 
-theorem s15_Core_ncard_range_eq {α β γ : Type*} (f : α → β) (g : α → γ)
-    (h : ∀ a b, f a = f b ↔ g a = g b) : (Set.range f).ncard = (Set.range g).ncard := by
-  refine Set.ncard_congr (s := Set.range f) (t := Set.range g)
-    (fun y hy => g (Classical.choose hy)) ?_ ?_ ?_
-  · intro y hy
-    exact ⟨Classical.choose hy, rfl⟩
-  · intro y z hy hz hEq
-    have hf : f (Classical.choose hy) = f (Classical.choose hz) := (h _ _).2 hEq
-    rw [← Classical.choose_spec hy, hf, Classical.choose_spec hz]
-  · intro b hb
-    obtain ⟨a, rfl⟩ := hb
-    refine ⟨f a, ⟨a, rfl⟩, ?_⟩
-    exact (h _ _).1 (Classical.choose_spec (show f a ∈ Set.range f from ⟨a, rfl⟩))
-
 theorem s15_Core_barSub_conj_eq_bot_iff {D : Data G} {V₀ V L : Subgroup G}
     (h : Hyp151 D V₀ V L) {m : G} (hm : m ∈ D.M) :
     barSub V₀ V h.isElemAbelian (conjSubgroup L m) = ⊥ ↔
@@ -143,10 +109,10 @@ theorem s15_Core_commSub_wTil_conj {D : Data G} {V₀ V L : Subgroup G}
   have hW := s15_Infra_wTil_conjSubgroup V₀ V L hV hm₁
   have hK := s15_Infra_barSub_conjSubgroup V₀ V hV hm₁ L
   have hmain : commSub (wTil V₀ V hV L) (barSub V₀ V hV L) = wTil V₀ V hV L := by
-    have h1 := s15_Lin_commSub_commSub_eq_of_no_two_quotient (s15_Infra_vtil_sq_eq_one V₀ V hV)
+    have h1 := s15_Lin_commSub_commSub_eq_of_no_two_quotient (s15_LP_vtil_sq_eq_one V₀ V hV)
       (s15_Kbar_no_two_quotient h)
     simpa only [wTil] using h1
-  rw [hW, hK, s15_Core_commSub_map_conj, hmain]
+  rw [hW, hK, s15_Kbar_commSub_map_conj, hmain]
 
 theorem s15_Core_wTil_conj_eq_iff {D : Data G} {V₀ V L : Subgroup G} (h : Hyp151 D V₀ V L)
     (hL : barSub V₀ V h.isElemAbelian L ≠ ⊥) {m m' : G} (hm : m ∈ D.M) (hm' : m' ∈ D.M) :
@@ -376,7 +342,7 @@ theorem s15_Core_imgTil_wSub_conj_eq_iff {D : Data G} {V₀ V L : Subgroup G}
         _ ≤ imgTil V₀ V hV (conjSubgroup (wSub V₀ V hV L) m ⊔ v1Sub D.M V₀ V hV L) := hmono
         _ = imgTil V₀ V hV (conjSubgroup (wSub V₀ V hV L) m) ⊔
               imgTil V₀ V hV (v1Sub D.M V₀ V hV L) :=
-            s15_Core_imgTil_sup hV (hwV ⟨m, hm⟩) (s15_Infra_v1Sub_le h.hyp125 hV)
+            s15_Core_imgTil_sup hV (hwV ⟨m, hm⟩) (s15_LP_v1Sub_le h.hyp125 hV)
         _ = wTil V₀ V hV (conjSubgroup L m) ⊔ imgTil V₀ V hV (v1Sub D.M V₀ V hV L) := by
             rw [← s15_Infra_wSub_conjSubgroup V₀ V L hV (hMs hm), wSub, imgTil_preTil]
     have hfix1 : wTil V₀ V hV (conjSubgroup L m) ≤
@@ -556,7 +522,7 @@ theorem s15_Core_wTil_le_imgTil_v1Sub_of_gamma_le_one {D : Data G} {V₀ V L : S
   have hMs : D.M ≤ stabTil V₀ V :=
     le_stabTil h.hyp125.pairFacts.le_normalizer h.hyp125.pairFacts.le_normalizer₀
   have hWcomm : commSub (wTil V₀ V hV L) (barSub V₀ V hV L) = wTil V₀ V hV L := by
-    have h1 := s15_Lin_commSub_commSub_eq_of_no_two_quotient (s15_Infra_vtil_sq_eq_one V₀ V hV)
+    have h1 := s15_Lin_commSub_commSub_eq_of_no_two_quotient (s15_LP_vtil_sq_eq_one V₀ V hV)
       (s15_Kbar_no_two_quotient h)
     simpa only [wTil] using h1
   have hinv : ∀ x' ∈ barSub V₀ V hV L, ∀ u ∈ wTil V₀ V hV L, x' u ∈ wTil V₀ V hV L := by
@@ -568,7 +534,7 @@ theorem s15_Core_wTil_le_imgTil_v1Sub_of_gamma_le_one {D : Data G} {V₀ V L : S
     rw [show x' u = (x' u * u⁻¹) * u by group]
     exact (wTil V₀ V hV L).mul_mem h1 hu
   have hcard : Nat.card (wStar D.M V₀ V hV L) ≤ 2 := by
-    rw [card_eq_two_pow (s15_Infra_vtil_sq_eq_one (v1Sub D.M V₀ V hV L) V hV)
+    rw [card_eq_two_pow (s15_LP_vtil_sq_eq_one (v1Sub D.M V₀ V hV L) V hV)
       (wStar D.M V₀ V hV L)]
     have hγ' : gamma15 D.M V₀ V hV L ≤ 1 := hγ
     calc 2 ^ rk ↥(wStar D.M V₀ V hV L) = 2 ^ gamma15 D.M V₀ V hV L := rfl
@@ -582,7 +548,7 @@ theorem s15_Core_wTil_le_imgTil_v1Sub_of_gamma_le_one {D : Data G} {V₀ V L : S
   have hlM : (l : G) ∈ D.M := h.le hlX
   have hl1 : (l : G) ∈ stabTil (v1Sub D.M V₀ V hV L) V :=
     le_stabTil h.hyp125.pairFacts.le_normalizer
-      (s15_Infra_le_normalizer_v1Sub h.hyp125 hV) hlM
+      (s15_LP_le_normalizer_v1Sub h.hyp125 hV) hlM
   have hw' : w ∈ imgTil V₀ V hV (wSub V₀ V hV L) := by
     rw [wSub, imgTil_preTil]
     exact hw
@@ -635,7 +601,7 @@ theorem two_le_gamma15 (D : Data G) {V₀ V L : Subgroup G}
   have hcomm : commSub (wTil V₀ V hV L) (barSub V₀ V hV L) = ⊥ :=
     commSub_eq_bot_iff.mpr (hWle.trans hfix)
   have hWcomm : commSub (wTil V₀ V hV L) (barSub V₀ V hV L) = wTil V₀ V hV L := by
-    have h1 := s15_Lin_commSub_commSub_eq_of_no_two_quotient (s15_Infra_vtil_sq_eq_one V₀ V hV)
+    have h1 := s15_Lin_commSub_commSub_eq_of_no_two_quotient (s15_LP_vtil_sq_eq_one V₀ V hV)
       (s15_Kbar_no_two_quotient h)
     simpa only [wTil] using h1
   have hWbot : wTil V₀ V hV L = ⊥ := by rw [← hWcomm]; exact hcomm
@@ -705,7 +671,7 @@ theorem inf_normalizer_wSub_sup_v1Sub_eq_nBar (D : Data G)
       exact ⟨hm, h.hyp125.pairFacts.le_normalizer₀ hm⟩
   · constructor
     · rintro ⟨hm, hnorm⟩
-      have hV₁V : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le h.hyp125 hV
+      have hV₁V : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le h.hyp125 hV
       have hWV : wSub V₀ V hV L ≤ V := preTil_le V₀ V hV _
       have hconj : conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) m =
           wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L :=
@@ -723,13 +689,13 @@ theorem inf_normalizer_wSub_sup_v1Sub_eq_nBar (D : Data G)
       have hImg : imgTil (v1Sub D.M V₀ V hV L) V hV
           (conjSubgroup (wSub V₀ V hV L) m ⊔ v1Sub D.M V₀ V hV L) =
           imgTil (v1Sub D.M V₀ V hV L) V hV (conjSubgroup (wSub V₀ V hV L) m) :=
-        s15_Infra_imgTil_sup_left (V₀ := v1Sub D.M V₀ V hV L)
-          (U := conjSubgroup (wSub V₀ V hV L) m) hV hU hV₁V
+        WeakClosure81.imgTil_sup_V₀ (V₀ := v1Sub D.M V₀ V hV L)
+          (N := conjSubgroup (wSub V₀ V hV L) m) hV hU hV₁V
       have hWst : wStar D.M V₀ V hV L =
           imgTil (v1Sub D.M V₀ V hV L) V hV (conjSubgroup (wSub V₀ V hV L) m) := by
         rw [wStar]
-        rw [← s15_Infra_imgTil_sup_left (V₀ := v1Sub D.M V₀ V hV L)
-          (U := wSub V₀ V hV L) hV hWV hV₁V]
+        rw [← WeakClosure81.imgTil_sup_V₀ (V₀ := v1Sub D.M V₀ V hV L)
+          (N := wSub V₀ V hV L) hV hWV hV₁V]
         rw [show wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L =
             conjSubgroup (wSub V₀ V hV L) m ⊔ v1Sub D.M V₀ V hV L from hWm.symm]
         exact hImg
@@ -771,9 +737,9 @@ theorem preBarSub_stabSub_wStar (D : Data G) {V₀ V L : Subgroup G}
   have hMs : D.M ≤ stabTil V₀ V :=
     le_stabTil h.hyp125.pairFacts.le_normalizer h.hyp125.pairFacts.le_normalizer₀
   let V₁ : Subgroup G := v1Sub D.M V₀ V hV L
-  have hV₁V : V₁ ≤ V := s15_Infra_v1Sub_le h.hyp125 hV
+  have hV₁V : V₁ ≤ V := s15_LP_v1Sub_le h.hyp125 hV
   have hMnorm₁ : D.M ≤ normalizer (V₁ : Set G) :=
-    s15_Infra_le_normalizer_v1Sub h.hyp125 hV
+    s15_LP_le_normalizer_v1Sub h.hyp125 hV
   ext m
   rw [mem_preBarSub]
   by_cases hL : barSub V₀ V hV L = ⊥
@@ -930,7 +896,7 @@ theorem ncard_wStarConj (D : Data G) {V₀ V L : Subgroup G}
         exact ⟨⟨m, hm⟩, rfl⟩
       · rintro ⟨m, rfl⟩
         exact ⟨m, m.2, rfl⟩
-    rw [hrangeW, s15_Core_ncard_range_eq
+    rw [hrangeW, ncard_range_eq_of_iff
       (f := fun m : D.M => imgTil (v1Sub D.M V₀ V hV L) V hV
         (conjSubgroup (wSub V₀ V hV L) (m : G)))
       (g := fun m : D.M => barSub V₀ V hV (conjSubgroup L (m : G)))
@@ -979,7 +945,7 @@ theorem ncard_wConj (D : Data G) {V₀ V L : Subgroup G}
         exact ⟨⟨m, hm⟩, rfl⟩
       · rintro ⟨m, rfl⟩
         exact ⟨m, m.2, rfl⟩
-    rw [hrangeW, s15_Core_ncard_range_eq
+    rw [hrangeW, ncard_range_eq_of_iff
       (f := fun m : D.M => conjSubgroup (wSub V₀ V hV L) (m : G))
       (g := fun m : D.M => barSub V₀ V hV (conjSubgroup L (m : G)))
       (fun a b => by
@@ -1019,19 +985,19 @@ theorem mem_v1Sub_of_commutator_mem (D : Data G) {V₀ V L : Subgroup G}
     rw [s15_Infra_nBar_eq_of_barSub_eq_bot h.hyp125 hV hbot]
     exact hx
   have hWV : w ∈ V :=
-    (sup_le (preTil_le V₀ V hV _) (s15_Infra_v1Sub_le h.hyp125 hV)) hw
+    (sup_le (preTil_le V₀ V hV _) (s15_LP_v1Sub_le h.hyp125 hV)) hw
   set z : IntMod V hV := IntMod.mk hV ⟨w, hWV⟩ with hzdef
   set wstar : vStar D.M V₀ V hV L :=
     mkTil (v1Sub D.M V₀ V hV L) V hV z with hwdef
   have hxst : x ∈ stabTil (v1Sub D.M V₀ V hV L) V :=
-    le_stabTil h.hyp125.pairFacts.le_normalizer (s15_Infra_le_normalizer_v1Sub h.hyp125 hV) hx
+    le_stabTil h.hyp125.pairFacts.le_normalizer (s15_LP_le_normalizer_v1Sub h.hyp125 hV) hx
   have hw_mem : wstar ∈ wStar D.M V₀ V hV L := by
     have h1 : wstar ∈ imgTil (v1Sub D.M V₀ V hV L) V hV
         (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) :=
       (mem_imgTil (v1Sub D.M V₀ V hV L) V hV _ z).2 ⟨z, hw, rfl⟩
     rw [s15_Core_imgTil_sup (V₀ := v1Sub D.M V₀ V hV L) (V := V)
       (A := wSub V₀ V hV L) (B := v1Sub D.M V₀ V hV L) hV
-      (preTil_le V₀ V hV _) (s15_Infra_v1Sub_le h.hyp125 hV),
+      (preTil_le V₀ V hV _) (s15_LP_v1Sub_le h.hyp125 hV),
       s15_Core_imgTil_eq_bot_of_le hV le_rfl, sup_bot_eq] at h1
     rwa [← wStar] at h1
   have hfixw : actTil (v1Sub D.M V₀ V hV L) V hV ⟨x, hxst⟩ wstar = wstar := by
@@ -1094,5 +1060,43 @@ theorem mem_v1Sub_of_commutator_mem (D : Data G) {V₀ V L : Subgroup G}
     rfl
   rw [h1'] at h1
   exact h1
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {D : Data G} {V₀ : Subgroup G} {V : Subgroup G} {L : Subgroup G}
+
+public theorem s15_Three_centralizes_v1 (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V)
+    (hV0 : V₀ = ⊥) : ∀ k ∈ L, ∀ x ∈ v1Sub D.M V₀ V hV L, k * x * k⁻¹ = x := by
+  intro k hk x hx
+  have hMs : D.M ≤ stabTil V₀ V :=
+    le_stabTil h.hyp125.pairFacts.le_normalizer h.hyp125.pairFacts.le_normalizer₀
+  have hxV : x ∈ V := s15_LP_v1Sub_le h.hyp125 hV hx
+  have hkstab : k ∈ stabTil V₀ V := hMs (h.le hk)
+  have hfix := s15_Core_imgTil_v1Sub_le_fixV h (m := (1 : G)) D.M.one_mem
+  have hmem : mkTil V₀ V hV (IntMod.mk hV ⟨x, hxV⟩) ∈
+      imgTil V₀ V hV (v1Sub D.M V₀ V hV L) := by
+    rw [mem_imgTil]
+    exact ⟨IntMod.mk hV ⟨x, hxV⟩, hx, rfl⟩
+  have hkbar : actTil V₀ V hV ⟨k, hkstab⟩ ∈
+      barSub V₀ V hV (conjSubgroup L (1 : G)) := by
+    rw [conjSubgroup_one]
+    exact actTil_mem_barSub V₀ V hV hk hkstab
+  have h1 := mem_fixV.mp (hfix hmem) (actTil V₀ V hV ⟨k, hkstab⟩) hkbar
+  rw [actTil_mk, mkTil_eq_iff, actStab_apply_val] at h1
+  have hV0mem : ∀ e : G, e ∈ V₀ → e = 1 := by
+    intro e he
+    rw [hV0] at he
+    exact Subgroup.mem_bot.mp he
+  have h2 : k * x * k⁻¹ * x⁻¹ = 1 := hV0mem _ h1
+  rw [mul_inv_eq_one] at h2
+  exact h2
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

@@ -90,7 +90,7 @@ theorem not_isTransvectionWith {g : GL (Fin 3) (ZMod 3)} (hg : g ∈ monomial) {
     abel
   have hsq : ((g : Mat3) - 1) * ((g : Mat3) - 1) = 0 := by
     refine Matrix.toLin'.injective (LinearMap.ext fun y => ?_)
-    rw [Matrix.toLin'_mul, LinearMap.comp_apply, Matrix.toLin'_apply, Matrix.toLin'_apply,
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.comp_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
       hsub, hsub, map_smul, e.symm_apply_apply, map_smul, hfv, smul_zero, zero_smul, map_zero,
       LinearMap.zero_apply]
   have h1 := eq_one_of_sub_one_sq_eq_zero hg hsq

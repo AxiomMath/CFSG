@@ -13,18 +13,18 @@ variable {K K' : Type} [Group K] [Group K']
 
 theorem ofLieType_of_mulEquiv (e : K ≃* K') (h : OfLieType K) : OfLieType K' := by
   obtain ⟨t, n, p, f, hmod⟩ := h
-  exact ⟨t, n, p, f, CFSG.GH74.lieModel_of_mulEquiv
+  exact ⟨t, n, p, f, LieModel.of_mulEquiv
     (QuotientGroup.congr (center K) (center K') e (Subgroup.map_center_eq e)) hmod⟩
 
 theorem isL3Odd_of_mulEquiv (e : K ≃* K') (h : IsL3Odd K) : IsL3Odd K' := by
   obtain ⟨p, f, hp, hp2, h⟩ := h
-  exact ⟨p, f, hp, hp2, h.imp (CFSG.GH74.lieModel_of_mulEquiv e)
-    (CFSG.GH74.lieModel_of_mulEquiv e)⟩
+  exact ⟨p, f, hp, hp2, h.imp (LieModel.of_mulEquiv e)
+    (LieModel.of_mulEquiv e)⟩
 
 theorem isL3OddGt3_of_mulEquiv (e : K ≃* K') (h : IsL3OddGt3 K) : IsL3OddGt3 K' := by
   obtain ⟨p, f, hp, hp2, hq, h⟩ := h
-  exact ⟨p, f, hp, hp2, hq, h.imp (CFSG.GH74.lieModel_of_mulEquiv e)
-    (CFSG.GH74.lieModel_of_mulEquiv e)⟩
+  exact ⟨p, f, hp, hp2, hq, h.imp (LieModel.of_mulEquiv e)
+    (LieModel.of_mulEquiv e)⟩
 
 theorem inCalK2_of_mulEquiv (e : K ≃* K') (h : InCalK2 K) : InCalK2 K' := by
   obtain ⟨hq, hc, hk⟩ := h
@@ -44,7 +44,7 @@ theorem inG2Depth_of_mulEquiv {i : ℕ} (e : K ≃* K') (h : InG2Depth i K) : In
   refine ⟨inG2_of_mulEquiv e hG, ?_⟩
   have hn : ¬ OfLieType K → ¬ OfLieType K' := fun hn h' => hn (ofLieType_of_mulEquiv e.symm h')
   have hS : ∀ {s : TauCeti.SporadicName}, NativeSporadic.IsSporadic K s →
-      NativeSporadic.IsSporadic K' s := fun h => CFSG.GH74.isSporadic_of_mulEquiv e h
+      NativeSporadic.IsSporadic K' s := fun h => ComponentClassification.GSThmB.OddQuot.isSporadic_of_equiv e h
   have hA : ∀ {n : ℕ}, Nonempty (K ≃* alternatingGroup (Fin n)) →
       Nonempty (K' ≃* alternatingGroup (Fin n)) :=
     fun h => CFSG.GH74.nonempty_alternating_of_mulEquiv e h
@@ -71,7 +71,7 @@ theorem d2_congr (e : K ≃* K') : d2 K = d2 K' := by
 
 theorem hasFValue_of_mulEquiv (e : K ≃* K') {v : ℕ} (h : HasFValue K v) : HasFValue K' v := by
   obtain ⟨t, n, p, f₀, hmod, hv⟩ := h
-  exact ⟨t, n, p, f₀, CFSG.GH74.lieModel_of_mulEquiv
+  exact ⟨t, n, p, f₀, LieModel.of_mulEquiv
     (QuotientGroup.congr (center K) (center K') e (Subgroup.map_center_eq e)) hmod, hv⟩
 
 theorem fRank_congr (e : K ≃* K') : FRank K = FRank K' := by

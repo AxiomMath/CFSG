@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergBVGMSNormalRootFamily
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -184,9 +189,9 @@ theorem gms_normalizer_P_le [Finite D] (h : GMSNormalRootData J R X U P n) :
     rw [CFSG.conjugate]
     calc (U ⊔ R).map (MulAut.conj g⁻¹).toMonoidHom ≤ P.map (MulAut.conj g⁻¹).toMonoidHom :=
           (map_conj_le_map_conj_iff _).2 (sup_le hUP hRP)
-      _ = P := map_conj_eq_self_iff.2 (inv_mem hg)
+      _ = P := ClassicalInvolution.map_conj_eq_iff_mem_normalizer.2 (inv_mem hg)
   have h1 := hweak g hle
-  rw [CFSG.conjugate, map_conj_eq_self_iff] at h1
+  rw [CFSG.conjugate, ClassicalInvolution.map_conj_eq_iff_mem_normalizer] at h1
   simpa using inv_mem h1
 
 theorem gms_fix_or_swap [Finite D] (h : GMSNormalRootData J R X U P n)
@@ -203,7 +208,7 @@ theorem gms_fix_or_swap [Finite D] (h : GMSNormalRootData J R X U P n)
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hR' hU'
   rcases hR' with hR' | hR'
   · left
-    exact ⟨map_conj_eq_self_iff.2 (gms_LR_normalizes h hl (map_conj_eq_self_iff.1 hR')).2.1, hR'⟩
+    exact ⟨ClassicalInvolution.map_conj_eq_iff_mem_normalizer.2 (gms_LR_normalizes h hl (ClassicalInvolution.map_conj_eq_iff_mem_normalizer.1 hR')).2.1, hR'⟩
   · right
     refine ⟨?_, hR'⟩
     rcases hU' with hU' | hU'
@@ -347,7 +352,7 @@ theorem gms_two_conjugates_interchange [Finite D] (h : GMSNormalRootData J R X U
     rw [heq] at hcard2
     have h1 : 0 < Nat.card P₁ := Nat.card_pos
     omega
-  obtain ⟨y, hyP₁, hyP⟩ := IsConcreteLE.exists_of_lt hPlt
+  obtain ⟨y, hyP₁, hyP⟩ := exists_mem_notMem_of_lt hPlt
   have hP₁R : P₁ ⊓ normalizer (R : Set D) = P :=
     eq_of_sylow_le TP hTP hPN inf_le_right (le_inf hPP₁ hPN) (hP₁2.to_le inf_le_left)
   have hyR : y ∉ normalizer (R : Set D) := fun hy => hyP (by
@@ -356,7 +361,7 @@ theorem gms_two_conjugates_interchange [Finite D] (h : GMSNormalRootData J R X U
   have hyL := hP₁L hyP₁
   have hZΔ : R.map (MulAut.conj y).toMonoidHom ∈ gmsRootConjugates (U ⊔ R) R :=
     map_conj_mem_gmsRootConjugates gms_R_mem hyL
-  have hZR : R.map (MulAut.conj y).toMonoidHom ≠ R := fun h1 => hyR (map_conj_eq_self_iff.1 h1)
+  have hZR : R.map (MulAut.conj y).toMonoidHom ≠ R := fun h1 => hyR (ClassicalInvolution.map_conj_eq_iff_mem_normalizer.1 h1)
   have hΔ2 : gmsRootConjugates (U ⊔ R) R = {R, R.map (MulAut.conj y).toMonoidHom} := by
     symm
     apply Set.eq_of_subset_of_ncard_le
@@ -385,8 +390,8 @@ theorem gms_two_conjugates_interchange [Finite D] (h : GMSNormalRootData J R X U
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hcZ
       rcases hcZ with hcZ | hcZ
       · exact absurd (Subgroup.map_injective (MulAut.conj c).injective
-          (hcZ.trans (map_conj_eq_self_iff.2 hcR).symm)) hZR
-      · exact map_conj_eq_self_iff.1 hcZ
+          (hcZ.trans (ClassicalInvolution.map_conj_eq_iff_mem_normalizer.2 hcR).symm)) hZR
+      · exact ClassicalInvolution.map_conj_eq_iff_mem_normalizer.1 hcZ
   have hΔeq : gmsRootConjugates (U ⊔ R) R = {R, U} := by rw [hΔ2, hZU]
   have hRcard : Nat.card R = 2 ^ n := by rw [← hUcard, ← hZU, card_map_conj]
   have hdich : ∀ l ∈ normalizer ((U ⊔ R : Subgroup D) : Set D),
@@ -404,14 +409,14 @@ theorem gms_two_conjugates_interchange [Finite D] (h : GMSNormalRootData J R X U
     rcases hdich x (hP₁L hx) with ⟨-, hxR⟩ | hxs
     · refine absurd ?_ hxP
       rw [← hP₁R]
-      exact mem_inf.2 ⟨hx, map_conj_eq_self_iff.1 hxR⟩
+      exact mem_inf.2 ⟨hx, ClassicalInvolution.map_conj_eq_iff_mem_normalizer.1 hxR⟩
     · exact hxs
   have hyP_of : ∀ t ∈ P₁, t ∉ P → y⁻¹ * t ∈ P := by
     intro t ht htP
     obtain ⟨-, htR⟩ := hP₁cover t ht htP
     rw [← hP₁R]
-    refine mem_inf.2 ⟨mul_mem (inv_mem hyP₁) ht, map_conj_eq_self_iff.1 ?_⟩
-    rw [map_conj_mul, htR, ← hyswap.2, map_conj_inv_map_conj]
+    refine mem_inf.2 ⟨mul_mem (inv_mem hyP₁) ht, ClassicalInvolution.map_conj_eq_iff_mem_normalizer.1 ?_⟩
+    rw [map_conj_mul_eq, htR, ← hyswap.2, conj_conj_inv]
   have hP₁syl : ∃ T : Sylow 2 (normalizer ((U ⊔ R : Subgroup D) : Set D)),
       (T : Subgroup _) = P₁.subgroupOf (normalizer ((U ⊔ R : Subgroup D) : Set D)) := by
     have hP₁2' : IsPGroup 2 (P₁.subgroupOf (normalizer ((U ⊔ R : Subgroup D) : Set D))) :=
@@ -439,11 +444,11 @@ theorem gms_two_conjugates_interchange [Finite D] (h : GMSNormalRootData J R X U
       rcases hdich t (hT'L ht) with ⟨-, htR⟩ | ⟨-, htR⟩
       · left
         rw [← hT'R]
-        exact mem_inf.2 ⟨ht, map_conj_eq_self_iff.1 htR⟩
+        exact mem_inf.2 ⟨ht, ClassicalInvolution.map_conj_eq_iff_mem_normalizer.1 htR⟩
       · right
         rw [← hT'R]
-        refine mem_inf.2 ⟨mul_mem (inv_mem (hP₁T' hyP₁)) ht, map_conj_eq_self_iff.1 ?_⟩
-        rw [map_conj_mul, htR, ← hyswap.2, map_conj_inv_map_conj]
+        refine mem_inf.2 ⟨mul_mem (inv_mem (hP₁T' hyP₁)) ht, ClassicalInvolution.map_conj_eq_iff_mem_normalizer.1 ?_⟩
+        rw [map_conj_mul_eq, htR, ← hyswap.2, conj_conj_inv]
     have hT'eq := Subgroup.eq_of_le_of_card_ge hP₁T' hT'card
     rw [hT'eq]
     exact (Subgroup.comap_map_eq_self_of_injective (Subgroup.subtype_injective _) _).symm
@@ -462,7 +467,7 @@ theorem gms_two_conjugates_interchange [Finite D] (h : GMSNormalRootData J R X U
       · exact Or.inl ⟨QuotientGroup.mk ⟨t, ht⟩, rfl⟩
       · exact Or.inr ⟨QuotientGroup.mk ⟨y⁻¹ * t, hyP_of t t.2 ht⟩, rfl⟩
   have hVcard : Nat.card ↥(U ⊔ R) = 2 ^ (n + n) := by
-    rw [SteinbergBT.card_sup_of_centralizes hRU hUR, hUcard, hRcard, pow_add]
+    rw [card_sup_of_commute hRU hUR, hUcard, hRcard, pow_add]
   have hVo : CFSG.Open.IsElemAbelian 2 (U ⊔ R) :=
     (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 _).1 hVel
   have hrV : CFSG.pRank 2 ↥(U ⊔ R) = n + n :=
@@ -483,7 +488,7 @@ theorem gms_two_conjugates_interchange [Finite D] (h : GMSNormalRootData J R X U
           U ⊓ centralizer {y * x * y⁻¹} := by
         ext w
         rw [← hyswap.2]
-        simp only [mem_map_conj_iff, mem_inf, mem_centralizer_singleton_iff]
+        simp only [mem_map_conj_iff', mem_inf, mem_centralizer_singleton_iff]
         constructor
         · rintro ⟨h1, h2⟩
           refine ⟨h1, ?_⟩
@@ -533,7 +538,7 @@ theorem gms_two_conjugates_interchange [Finite D] (h : GMSNormalRootData J R X U
       have hx'C : y * x * y⁻¹ ∈ centralizer (U : Set D) := by
         rw [mem_centralizer_iff]
         intro u hu
-        rw [SetLike.mem_coe, ← hyswap.2, mem_map_conj_iff] at hu
+        rw [SetLike.mem_coe, ← hyswap.2, mem_map_conj_iff'] at hu
         have h1 := mem_centralizer_iff.1 hxC _ hu
         calc u * (y * x * y⁻¹) = y * ((y⁻¹ * u * y) * x) * y⁻¹ := by group
           _ = y * (x * (y⁻¹ * u * y)) * y⁻¹ := by rw [h1]
@@ -543,7 +548,7 @@ theorem gms_two_conjugates_interchange [Finite D] (h : GMSNormalRootData J R X U
         exact mem_inf.2 ⟨hx', hx'C⟩
       exact (mem_normalizer_iff.1 hyL x).2 hmem
     · exact le_inf hVP fun v hv =>
-        mem_centralizer_iff.2 fun r hr => hcommV r (mem_sup_right hr) v hv
+        mem_centralizer_iff.2 fun r hr => hcommV r (Subgroup.mem_sup_right hr) v hv
   have hCP₁V : P₁ ⊓ centralizer ((U ⊔ R : Subgroup D) : Set D) = U ⊔ R := by
     apply le_antisymm
     · intro x hx
@@ -554,7 +559,7 @@ theorem gms_two_conjugates_interchange [Finite D] (h : GMSNormalRootData J R X U
       · obtain ⟨hxU, -⟩ := hP₁cover x hxP₁ hxP
         refine absurd ?_ hUne
         rw [← hxU]
-        exact (map_conj_eq_self_iff.2 (centralizer_le_normalizer _
+        exact (ClassicalInvolution.map_conj_eq_iff_mem_normalizer.2 (centralizer_le_normalizer _
           (centralizer_le (SetLike.coe_subset_coe.2 le_sup_left) hxC))).symm
     · exact le_inf hVP₁ (le_centralizer_iff_isMulCommutative.2 hVel.toIsMulCommutative)
   have hkerπ : (gmsRootConjugateAction (U ⊔ R) R).ker =
@@ -585,21 +590,21 @@ theorem gms_two_conjugates_interchange [Finite D] (h : GMSNormalRootData J R X U
     change Xor ((b : D) * y ∈ normalizer (R : Set D)) ((b : D) ∈ normalizer (R : Set D))
     have hby : R.map (MulAut.conj ((b : D) * y)).toMonoidHom =
         U.map (MulAut.conj (b : D)).toMonoidHom := by
-      rw [map_conj_mul, hyswap.2]
+      rw [map_conj_mul_eq, hyswap.2]
     rcases hdich b b.2 with ⟨hbU, hbR⟩ | ⟨hbU, hbR⟩
-    · refine Or.inr ⟨map_conj_eq_self_iff.1 hbR, fun h1 => hUne ?_⟩
-      have h2 := map_conj_eq_self_iff.2 h1
+    · refine Or.inr ⟨ClassicalInvolution.map_conj_eq_iff_mem_normalizer.1 hbR, fun h1 => hUne ?_⟩
+      have h2 := ClassicalInvolution.map_conj_eq_iff_mem_normalizer.2 h1
       rw [hby, hbU] at h2
       exact h2
-    · refine Or.inl ⟨map_conj_eq_self_iff.1 (by rw [hby, hbU]), fun h1 => hUne ?_⟩
-      have h2 := map_conj_eq_self_iff.2 h1
+    · refine Or.inl ⟨ClassicalInvolution.map_conj_eq_iff_mem_normalizer.1 (by rw [hby, hbU]), fun h1 => hUne ?_⟩
+      have h2 := ClassicalInvolution.map_conj_eq_iff_mem_normalizer.2 h1
       rw [hbR] at h2
       exact h2
   refine ⟨hΔeq, hRcard, hUcard, ⟨P₁, hsylD, hPP₁, hcard2, hPn, fun x hx => ?_,
     ⟨y, hyP₁, hyswap⟩, hstrong₁, hstrongP, hCPU, hCPR, hCP₁V, hVn₁, hquot₁, hn3, hrank⟩,
     hkerπ, hindex⟩
   by_cases hxP : x ∈ P
-  · exact Or.inl ⟨map_conj_eq_self_iff.2 (hPNU hxP), map_conj_eq_self_iff.2 (hPN hxP)⟩
+  · exact Or.inl ⟨ClassicalInvolution.map_conj_eq_iff_mem_normalizer.2 (hPNU hxP), ClassicalInvolution.map_conj_eq_iff_mem_normalizer.2 (hPN hxP)⟩
   · exact Or.inr (hP₁cover x hx hxP)
 
 end Roots

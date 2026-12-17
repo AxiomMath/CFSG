@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6L2Transport
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DeterminantSquare
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Outer
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -163,29 +164,6 @@ private lemma eq_of_dvd_card_of_simple {G : Type*} [Group G] [Finite G]
     rw [hk, hJcard, hN]
     omega
 
-private lemma eq_of_orderOf_eq_two_of_isCyclic {P : Type*} [Group P] [Finite P]
-    [IsCyclic P] {a b : P} (ha : orderOf a = 2) (hb : orderOf b = 2) : a = b := by
-  have hcard : Nat.card (Subgroup.zpowers a) = Nat.card (Subgroup.zpowers b) := by
-    rw [Nat.card_zpowers, Nat.card_zpowers, ha, hb]
-  have heq : Subgroup.zpowers a = Subgroup.zpowers b :=
-    (IsCyclic.subgroup_eq_iff_card_eq).mpr hcard
-  have ha_mem : a ∈ Subgroup.zpowers b := by
-    rw [← heq]
-    exact Subgroup.mem_zpowers a
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp ha_mem
-  have hb2 : b ^ (2 : ℤ) = 1 := by
-    rw [zpow_two, ← pow_two, ← hb]
-    exact pow_orderOf_eq_one b
-  rcases Int.emod_two_eq_zero_or_one n with hn0 | hn1
-  · have h1 : a = 1 := by
-      rw [← Int.mul_ediv_add_emod n 2, hn0, add_zero, zpow_mul, hb2, one_zpow] at hn
-      exact hn.symm
-    rw [h1, orderOf_one] at ha
-    omega
-  · rw [← Int.mul_ediv_add_emod n 2, hn1, zpow_add, zpow_mul, hb2, one_zpow, one_mul,
-      zpow_one] at hn
-    exact hn.symm
-
 private lemma odd_orderOf_of_mem_torus {K : Type*} [Field K] [Finite K]
     {U : Subgroup (PGL2 K)} {s x : PGL2 K} (hUc : IsCyclic U) (hsU : s ∈ U)
     (hsJ : s ∉ pslRange K) (hs2 : s * s = 1) (hs1 : s ≠ 1) (hxU : x ∈ U)
@@ -215,7 +193,7 @@ private lemma odd_orderOf_of_mem_torus {K : Type*} [Field K] [Finite K]
     rw [Subgroup.orderOf_mk]
     exact hsord
   have heq : (⟨z, hzU⟩ : U) = ⟨s, hsU⟩ :=
-    eq_of_orderOf_eq_two_of_isCyclic (P := ↥U) (a := ⟨z, hzU⟩) (b := ⟨s, hsU⟩) hzU' hsU'
+    eq_of_orderOf_two_of_isCyclic (A := ↥U) (x := ⟨z, hzU⟩) (y := ⟨s, hsU⟩) hzU' hsU'
   have hzs : z = s := congrArg Subtype.val heq
   exact hsJ (hzs ▸ hzJ)
 

@@ -191,7 +191,7 @@ theorem index_fixV_dihedral_le [Finite W] (b h : MulAut W) :
       ≤ (fixV (Subgroup.zpowers b)).index * (fixV (Subgroup.zpowers (h * b * h⁻¹))).index :=
         index_fixV_mul_le b _
     _ = (fixV (Subgroup.zpowers b)).index * (fixV (Subgroup.zpowers b)).index := by
-        rw [index_fixV_conj]
+        rw [HatM22.index_fixV_conj]
 
 end Dihedral
 

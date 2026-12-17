@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34InputsOddAm
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem522X
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Odd
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -21,7 +22,7 @@ theorem D_le_normalizer_H (hI : L2OddInnerFact) : D ≤ Subgroup.normalizer (H :
   have hDT : D ≤ Subgroup.normalizer (T : Set G) :=
     s.hyp.notation59.2.1.1.trans (hh.borelL_le_normalizer_T_of_odd hI s.odd)
   rw [s.hyp.H_eq_sup]
-  exact le_normalizer_sup_of_le s.D_le_normalizer hDT
+  exact Ch4.CentK.le_normalizer_sup_centKU5 s.D_le_normalizer hDT
 
 theorem two_rank_le
     (hI : L2OddInnerFact) (hAut : L34AutTwoRankFact) {E : Subgroup G} (hEH : E ≤ H ⊔ D)
@@ -42,7 +43,7 @@ theorem two_rank_le
     intro x hxE hxC
     have hxH : x ∈ H := by
       have hz2 : IsPGroup 2 (Subgroup.zpowers x) :=
-        (isPGroup_of_isElemAbelian hE).to_le (Subgroup.zpowers_le.mpr hxE)
+        (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE).to_le (Subgroup.zpowers_le.mpr hxE)
       obtain ⟨y, hy, hyT⟩ := exists_conj_le_of_isSylowTwoOf hTsyl
         ((Subgroup.zpowers_le.mpr hxE).trans hEH) hz2
       have h1 : y * x * y⁻¹ ∈ H := hTH (hyT (mul_mem_conjSub (Subgroup.mem_zpowers x)))
@@ -53,7 +54,7 @@ theorem two_rank_le
   set φ := quotConjAut (oTwoUpper H) with hφ
   set E' := E.subgroupOf Mp with hE'
   have hE'ab : IsElemAbelian 2 E' :=
-    ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext (F7.isElemAbelian_comm hE a.2 b.2))⟩⟩,
+    ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext (StandardType.a8nr_comm_of_mem hE a.2 b.2))⟩⟩,
       fun x hx => Subtype.ext (by simpa using hE.2 (x : G) hx)⟩
   have himg : Nat.card ↥(E'.map φ) ≤ 2 ^ 4 :=
     hAut _ s.hyp.l34 _ (CFSG.SectionRank.isElemAbelian_map hE'ab φ)

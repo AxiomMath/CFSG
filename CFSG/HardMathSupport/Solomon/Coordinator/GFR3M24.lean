@@ -2,7 +2,28 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicOne
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM24
-public import Certificates.Certificate13508
+import Certificates.Kernel.GFR3.M24Facts
+public import CFSG.HardMathSupport.Solomon.Coordinator.GFR3Core
+public meta import CFSG.HardMathSupport.Solomon.Coordinator.GFR3Core
+public import CFSG.HardMathSupport.Solomon.Coordinator.GFR3M24Inputs
+public meta import CFSG.HardMathSupport.Solomon.Coordinator.GFR3M24Inputs
+public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Core
+public meta import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Core
+public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
+public meta import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
+public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
+public meta import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
+public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
+public meta import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
+public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
+public meta import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
+public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
+public meta import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
+public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+public meta import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
+public meta import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -27,7 +48,7 @@ theorem rep_m24ThreeB : CFSG.Monster.B.Co2.Rep 24 m24ThreeB (List.formPerm [0, 3
 
 theorem balance_M24_three :
     IsLocallyBalancedAbs 3 2 ↥NativeSporadic.M24 := by
-  have h := Certificates.certificate13508
+  have h := CertificateChecks.KernelGFR3.M24.m24_ok
   simp only [m24ThreeCheck, Bool.and_eq_true, Bool.not_eq_true', beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, hvA⟩, hvB⟩, -⟩, hcent⟩, hord⟩, hne⟩, hclass⟩ := h
   have hA := rep_of_validA hvA
@@ -42,19 +63,19 @@ theorem balance_M24_three :
     (c := m24ThreeCert ()) (N := 1080) (e := 3) (f := 1) (by decide) (by simp [m24ThreeGens])
     hcent hord hne (by norm_num) hclass
   have hinner : CFSG.ComponentClassification.OuterAutomorphisms.inner NativeSporadic.M24 = ⊤ :=
-    inner_eq_top_of_card_le m24_center_eq_bot' m24_mulAut_card
+    inner_eq_top_of_card_le RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot m24_mulAut_card
   have hall : ∀ α : MulAut NativeSporadic.M24, α ∈ innerAut NativeSporadic.M24 := fun α => by
     have : α ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner NativeSporadic.M24 := by rw [hinner]; trivial
     exact this
   have hnc : ∃ x y : ↥NativeSporadic.M24, x ^ 3 = 1 ∧ y ^ 3 = 1 ∧ x * y ≠ y * x ∧
       IsPGroup 3 (Subgroup.closure ({x, y} : Set ↥NativeSporadic.M24)) := pair_M24_three
   have h81 : ¬ 3 ^ 4 ∣ Nat.card ↥NativeSporadic.M24 := by
-    rw [m24_card]
+    rw [CFSG.Sporadic.Mathieu.card_M24]
     norm_num
   have hzo' : orderOf (⟨z, hz⟩ : ↥NativeSporadic.M24) = 3 := by
     rw [← Subgroup.orderOf_coe]
     exact hzo
-  exact gfr3_locallyBalanced_of_good m24_center_eq_bot' (gfr3_card_outer_le_two_of_inner hall)
+  exact gfr3_locallyBalanced_of_good RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot (gfr3_card_outer_le_two_of_inner hall)
     (gfr3_exists_good_of_sylow hnc h81 hzo' h27 (gfr3_good_of_inner hall hO))
 
 end CFSG.HardMathSupport.Solomon.Coordinator

@@ -73,20 +73,6 @@ theorem eq_bot_of_isPGroup_two_of_dvd {G : Type*} [Group G] [Finite G] {P Q : Su
     rw [hn, pow_succ] at hdvd
     exact (Dvd.intro_left _ rfl).trans hdvd
 
-theorem not_isPGroup_two_of_isQuasisimple {G : Type*} [Group G] [Finite G]
-    (hG : CFSG.IsQuasisimple G) : ¬ IsPGroup 2 G := by
-  intro hp
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnil := hp.isNilpotent
-  obtain ⟨hperf, hs, -⟩ := hG
-  have hnt : Nontrivial G := by
-    by_contra hnt
-    rw [not_nontrivial_iff_subsingleton] at hnt
-    have : Subsingleton (G ⧸ Subgroup.center G) := Quotient.instSubsingletonQuotient _
-    exact hs.toNontrivial.exists_pair_ne.elim fun a ha => ha.elim fun b hab => hab
-      (Subsingleton.elim a b)
-  exact Group.IsPerfect.not_isNilpotent G hnil
-
 omit [Finite Γ] in
 theorem open_pCore_bar (H : Subgroup Γ) : CFSG.Open.pCore 2 (↥H ⧸ CFSG.pCore 2 ↥H) = ⊥ := by
   exact pCore_two_quotient_pCore_two ↥H
@@ -251,7 +237,7 @@ theorem isQuasisimple_quotient_pCore (h36 : A36CoreForSQTKCat) :
       have hPf : (P.map f).Normal := hPn.map f hfs
       rcases CFSG.LocalCores.quasisimple_normal_subgroups hq hPf with htop | hcen
       · exfalso
-        apply not_isPGroup_two_of_isQuasisimple hq
+        apply Vol2.Ch10.A312A.not_isPGroup_two_of_quasisimple hq
         have h2 : IsPGroup 2 (P.map f) := hP2.map f
         rw [htop] at h2
         exact h2.of_equiv Subgroup.topEquiv

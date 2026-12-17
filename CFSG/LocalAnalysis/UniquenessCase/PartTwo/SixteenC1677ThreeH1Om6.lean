@@ -5,6 +5,7 @@ public import CFSG.CGT.Foote82.T66.ProofCaseIISplit
 public import CFSG.Quasithin.Background.RealizesFaithful
 import CFSG.Quasithin.Background.G11Basic
 import CFSG.CGT.Foote82.T66.FaithfulBasic
+import CFSG.Shared.Quasithin.Background.G11Basic
 
 public section
 

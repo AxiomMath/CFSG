@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.AS91Coc
 public import CFSG.Certificates.Kernel.Spor.PcompFacts
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -101,9 +103,6 @@ theorem valK_xor (x₁ x₂ y₁ y₂ : Nat) (l : CocL) :
   · rfl
   · exact xorLin_act11K PB y₁ y₂
 
-theorem xor4 (a b c d : Nat) : (a ^^^ b) ^^^ (c ^^^ d) = (a ^^^ c) ^^^ (b ^^^ d) := by
-  rw [Nat.xor_assoc, ← Nat.xor_assoc b, Nat.xor_comm b c, Nat.xor_assoc, ← Nat.xor_assoc]
-
 theorem foldK_xor (x₁ x₂ y₁ y₂ : Nat) : ∀ w : List CocL,
     (foldK (x₁ ^^^ x₂) (y₁ ^^^ y₂) w).2 = (foldK x₁ y₁ w).2 ^^^ (foldK x₂ y₂ w).2
   | [] => (Nat.xor_self 0).symm
@@ -113,7 +112,7 @@ theorem foldK_xor (x₁ x₂ y₁ y₂ : Nat) : ∀ w : List CocL,
       (act11K (foldK x₁ y₁ ls).1 (valK x₁ y₁ l) ^^^ (foldK x₁ y₁ ls).2) ^^^
         (act11K (foldK x₂ y₂ ls).1 (valK x₂ y₂ l) ^^^ (foldK x₂ y₂ ls).2)
     rw [foldK_fst _ _ ls, foldK_fst x₁ y₁ ls, foldK_fst x₂ y₂ ls, foldK_xor x₁ x₂ y₁ y₂ ls,
-      valK_xor, xorLin_act11K, xor4]
+      valK_xor, xorLin_act11K, xor_xor_xor]
 
 theorem xorLin_x (w : List CocL) : XorLin fun x => (foldK x 0 w).2 := fun a b => by
   have := foldK_xor a b 0 0 w
@@ -135,9 +134,6 @@ theorem cocWalk_spec {g : Nat → Nat → Bool} : ∀ (L : List Nat) (i : Nat), 
       have := cocWalk_spec L (Nat.succ i) h.2 k (by simpa using hk)
       rw [List.getD_cons_succ]
       rwa [show i + (k + 1) = Nat.succ i + k by omega]
-
-theorem arr_getD (a : Array Nat) (i : Nat) : a.getD i 0 = a.toList.getD i 0 := by
-  simp [List.getD_eq_getElem?_getD]
 
 theorem mw_eq (hM : ∀ c < 5, mwChunk c = true) :
     cocRelWords.map (fun w => matOf 11 (fun y => (foldK 0 y w).2)) = cocMW := by
@@ -191,7 +187,7 @@ theorem cocCertA_of (hM : (matOf 11 (fun x => (foldK x 0 cocAFive).2) == cocMA) 
   have hlen : cocTabA.toList.length = 2048 := by decide +kernel
   have h := cocWalk_spec _ 0 hW x (by rw [hlen]; exact hx')
   rw [Nat.zero_add] at h
-  rw [maskVal_x hA hAi hB hBi hx' (beq_iff_eq.1 hM), cocCobMask, act11_eq hAi, arr_getD]
+  rw [maskVal_x hA hAi hB hBi hx' (beq_iff_eq.1 hM), cocCobMask, act11_eq hAi, getD_arr]
   exact h
 
 theorem cocCertB_of (hM : ∀ c < 5, mwChunk c = true)
@@ -210,7 +206,7 @@ theorem cocCertB_of (hM : ∀ c < 5, mwChunk c = true)
     simp only [Function.comp_apply]
     rw [(fold_twin hA hAi hB hBi 0 y w).2, actM_matOf (xorLin_y w) 11 y hy']
   rw [hrel, cocCobMask, cocCobMask, act11_eq hAi, act11_eq hBi, cocWitW, cocWitAlpha, cocWitBeta,
-    arr_getD]
+    getD_arr]
   rw [cocGB] at h
   simpa only [decide_eq_true_eq] using h
 

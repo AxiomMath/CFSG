@@ -67,7 +67,7 @@ theorem ggSixSeventeenOmSmallInput_holds : GGSixSeventeenOmSmallInput := by
   rcases ht with rfl | rfl
   · revert ψ
     by_cases hn : 3 ≤ n
-    · rw [ggU_POmegaPlus_eq hn]
+    · rw [ggU_pOmegaPlus hn]
       intro ψ hctx s1 b L₁ hpair hpL
       obtain ⟨hb, hb1, hL₁, hex⟩ := hpair
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -85,7 +85,7 @@ theorem ggSixSeventeenOmSmallInput_holds : GGSixSeventeenOmSmallInput := by
         (AutOm.spinModelPlus hn)
         ⟨AutOm.spinModelPlus_injective hn, AutOm.spinModelPlus_surjective hn⟩ hCψ
         (fun b hb => PsiDiag.SpinP.exists_mem_centralizer hn ψ hker (hctx.2.2.2.2.2.2.1.2 b hb))
-        hctx.prime hctx.ne_two hctx.bstar (SevOm.card_bstar_ge hctx) hsmall hb hb1 hL₁ hex hpL
+        hctx.prime hctx.ne_two hctx.bstar (GGSixCtxV2.pow_four_le_card_bstar hctx) hsmall hb hb1 hL₁ hex hpL
     · intro ψ hctx
       exact absurd hctx.2.2.2.1.1.2.2 (by omega)
   · revert ψ
@@ -110,7 +110,7 @@ theorem ggSixSeventeenOmSmallInput_holds : GGSixSeventeenOmSmallInput := by
       ⟨AutOm.spinModelMinus_injective hn hirr, AutOm.spinModelMinus_surjective hn hirr⟩ hCψ
       (fun b hb => PsiDiag.SpinM.exists_mem_centralizer hirr hn ψ hker
         (hctx.2.2.2.2.2.2.1.2 b hb))
-      hctx.prime hctx.ne_two hctx.bstar (SevOm.card_bstar_ge hctx) hsmall hb hb1 hL₁ hex hpL
+      hctx.prime hctx.ne_two hctx.bstar (GGSixCtxV2.pow_four_le_card_bstar hctx) hsmall hb hb1 hL₁ hex hpL
 
 theorem ggSixSeventeenWitnessDvdOn_POmegaPlus :
     GGSixSeventeenWitnessDvdOn (fun t _ _ _ => t = .POmegaPlus) :=

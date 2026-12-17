@@ -79,12 +79,12 @@ theorem centralizer_le_of_mem_E_nine_of_inputs
     have hCH : N ⊓ centralizer ({e₁} : Set X) ≤ H := fun z hz =>
       hCC (mem_inf.mpr ⟨hNC (mem_inf.mp hz).1, (mem_inf.mp hz).2⟩)
     exact false_of_pump_held hρ le_rfl hHN hker he₁2 he₁N
-      (UnbalancedCorr.commutator_eq_of_isPComponent hNC hNpc) hCH hOH
+      (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hNC hNpc) hCH hOH
       (le_inf hL₀N' (hL₀C.trans inf_le_left)) hpc χ hFL₀ hF4 hFsq hFH hDY4 hFY ψ
   ·
     have hJH : J ≤ H := S.le_normalizer_completion h33 h35
     have he₀H : e₀ ∈ H := hJH (S.le he₀E)
-    have he₀4 : (ρ ⟨e₀, hHN he₀H⟩).support.card = 4 :=
+    have he₀4 : (ρ ⟨e₀, hHN he₀H⟩).supportFinset.card = 4 :=
       S.card_support_of_mem_E htM hJM (by norm_num) (by norm_num) hρ he₀E he₀1
     have hF2 : IsPGroup 2 F := IsPGroup.of_card (n := 2) (by rw [hF4]; norm_num)
     have hCC' : centralizer ({e₁} : Set X) ⊓ centralizer ({e₀} : Set X) ≤ H :=
@@ -108,7 +108,7 @@ theorem claimA_nine_of_inputs
     {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 11)}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 11)} (hρ : IsPermAction θ ρ) :
     ∀ (x : X) (hx : x ∈ normalizer (Sol78.signalizerCompletion E E : Set X)), x * x = 1 →
-      (ρ ⟨x, hHN hx⟩).support.card = 4 →
+      (ρ ⟨x, hHN hx⟩).supportFinset.card = 4 →
         centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X) := by
   obtain ⟨a₁, a₂, -, h₁, h₂, -, h₁₁, h₂₁, -, h₁₂, -, -⟩ := exists_three_of_klein S.klein
   have hJH : J ≤ normalizer (Sol78.signalizerCompletion E E : Set X) :=

@@ -6,6 +6,7 @@ public import CFSG.LieType.Chevalley.OrthogonalSemilinearFixedTotalComponents
 public import CFSG.LieType.Chevalley.RationalToralSignDiagramDefs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofRootComponentGen
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -18,44 +19,11 @@ open CFSG CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg
 open CFSG.LieType.Chevalley.OrthogonalSemilinearFixedRootDatum
 open scoped commutatorElement Pointwise
 
-theorem commutator_le_of_eq_mul {G : Type*} [Group G] {H A N : Subgroup G}
-    (hN : ∀ h ∈ H, ∀ n ∈ N, h * n * h⁻¹ ∈ N) (hAH : A ≤ H)
-    (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hH : ∀ h ∈ H, ∃ a ∈ A, ∃ n ∈ N, h = a * n) :
-    ⁅H, H⁆ ≤ N := by
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  obtain ⟨a₁, ha₁, n₁, hn₁, rfl⟩ := hH x hx
-  obtain ⟨a₂, ha₂, n₂, hn₂, rfl⟩ := hH y hy
-  have hcomm : a₁ * a₂ * a₁⁻¹ = a₂ := by rw [hA a₁ ha₁ a₂ ha₂]; group
-  have e : ⁅a₁ * n₁, a₂ * n₂⁆ = (a₁ * (n₁ * (a₂ * (n₂ * n₁⁻¹) * a₂⁻¹)) * a₁⁻¹) *
-      ((a₁ * a₂ * a₁⁻¹) * n₂⁻¹ * a₂⁻¹) := by
-    rw [commutatorElement_def]
-    group
-  rw [e, hcomm]
-  have hn₁H : n₁ ∈ H := by
-    have h1 : a₁⁻¹ * (a₁ * n₁) ∈ H := mul_mem (inv_mem (hAH ha₁)) hx
-    rwa [inv_mul_cancel_left] at h1
-  have hn₂H : n₂ ∈ H := by
-    have h1 : a₂⁻¹ * (a₂ * n₂) ∈ H := mul_mem (inv_mem (hAH ha₂)) hy
-    rwa [inv_mul_cancel_left] at h1
-  refine mul_mem (hN _ (hAH ha₁) _ (mul_mem hn₁ (hN _ (hAH ha₂) _ (mul_mem hn₂ (inv_mem hn₁)))))
-    ?_
-  have e2 : a₂ * n₂⁻¹ * a₂⁻¹ = (a₂ * n₂⁻¹ * a₂⁻¹) := rfl
-  rw [e2]
-  exact hN _ (hAH ha₂) _ (inv_mem hn₂)
-
 variable {p : ℕ} [Fact p.Prime] {k : Type} [Field k] [CharP k p] [IsAlgClosed k]
 
 section Generic
 
 variable {τ : Tag}
-
-omit [Fact p.Prime] [CharP k p] [IsAlgClosed k] in
-theorem torus_mul_comm
-    {h h' : ModGL τ k} (hh : h ∈ torusGroup τ k)
-    (hh' : h' ∈ torusGroup τ k) : h * h' = h' * h := by
-  obtain ⟨a, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hh
-  exact rootDiagUnit_mul_comm_of_mem_torusGroup a hh'
 
 theorem commutator_fixedGroup_le
     (D : OrthogonalSemilinearFixedRootDatum τ p k) :
@@ -67,7 +35,7 @@ theorem commutator_fixedGroup_le
       ⟨h, hh⟩
     exact Subgroup.mem_subgroupOf.1 h1
   · apply Subtype.ext
-    exact torus_mul_comm (unionTorus_le_torusGroup (D.mem_fixedTorus.1 ha).1)
+    exact RankThree.Chevalley.SteinbergBT.TrialityPlane.mul_comm_of_mem_torusGroup' (unionTorus_le_torusGroup (D.mem_fixedTorus.1 ha).1)
       (unionTorus_le_torusGroup (D.mem_fixedTorus.1 hb).1)
   · have hmul : h ∈ (D.fixedTorus : Set (adjointGroup τ k)) *
         (D.orbitGroupC : Set (adjointGroup τ k)) := by
@@ -211,14 +179,5 @@ theorem three_le_q
     _ ≤ p ^ D.e := Nat.pow_le_pow_right hp.pos D.one_le_e
 
 end Generic
-
-omit [Fact p.Prime] [CharP k p] [IsAlgClosed k] in
-theorem eq_one_of_sq_eq_one_of_odd {G : Type*} [Group G] {g : G} (hg : g ^ 2 = 1)
-    (hodd : Odd (orderOf g)) : g = 1 := by
-  have h1 : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one hg
-  rcases (Nat.dvd_prime Nat.prime_two).1 h1 with h | h
-  · exact orderOf_eq_one_iff.1 h
-  · rw [h] at hodd
-    exact absurd hodd (by decide)
 
 end CFSG.ComponentClassification.Burgoyne.E2.TwE6In

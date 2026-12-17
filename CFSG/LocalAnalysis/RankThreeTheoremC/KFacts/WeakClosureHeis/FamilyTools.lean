@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.LocalVocabulary_9
 
 public section
 
@@ -11,50 +13,7 @@ open scoped commutatorElement
 
 section Tools
 
-theorem isMulCommutative_map_iff_of_injective {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Injective f) (S : Subgroup G) :
-    IsMulCommutative (S.map f) ↔ IsMulCommutative S := by
-  rw [isMulCommutative_iff, isMulCommutative_iff]
-  constructor
-  · intro h a b
-    have h1 := h ⟨f a, Subgroup.mem_map_of_mem f a.2⟩ ⟨f b, Subgroup.mem_map_of_mem f b.2⟩
-    have h2 : f ((a : G) * b) = f ((b : G) * a) := by
-      simpa [map_mul] using congrArg Subtype.val h1
-    exact Subtype.ext (hf h2)
-  · intro h a b
-    obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.1 a.2
-    obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.1 b.2
-    apply Subtype.ext
-    show (a : H) * b = b * a
-    rw [← hxa, ← hyb, ← map_mul, ← map_mul]
-    have := congrArg (fun z : S => f z) (h ⟨x, hx⟩ ⟨y, hy⟩)
-    simpa using this
-
-theorem isElemAbelian_map_iff_of_injective {p : ℕ} {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Injective f) (E : Subgroup G) :
-    IsElemAbelian p (E.map f) ↔ IsElemAbelian p E := by
-  unfold IsElemAbelian
-  rw [isMulCommutative_map_iff_of_injective f hf E]
-  refine and_congr_right fun _ => ?_
-  constructor
-  · intro h x hx
-    apply hf
-    rw [map_pow, map_one]
-    exact h _ (Subgroup.mem_map_of_mem f hx)
-  · rintro h _ ⟨x, hx, rfl⟩
-    rw [← map_pow, h x hx, map_one]
-
 variable {K : Type} [Group K] [Finite K] {p : ℕ}
-
-theorem le_pRank_of_elemAbelian (hp : 1 < p) {H E : Subgroup K} (hEH : E ≤ H)
-    (hE : IsElemAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) : k ≤ CFSG.Open.pRank p H := by
-  unfold CFSG.Open.pRank
-  apply le_csSup
-  · refine ⟨Nat.card K, ?_⟩
-    rintro k' ⟨E', -, -, hk'⟩
-    have h1 : p ^ k' ≤ Nat.card K := hk' ▸ Subgroup.card_le_card_group E'
-    exact (Nat.lt_pow_self hp).le.trans h1
-  · exact ⟨E, hEH, hE, hk⟩
 
 theorem pRank_map_mulEquiv {L : Type} [Group L] [Finite L] (e : K ≃* L) (H : Subgroup K) :
     CFSG.Open.pRank p (H.map e.toMonoidHom) = CFSG.Open.pRank p H := by
@@ -116,7 +75,7 @@ theorem of_elemAbelian (hp : p.Prime) {E : Subgroup K} (hE : IsElemAbelian p E) 
     (hk : Nat.card E = p ^ k) (h4 : 4 ≤ k) : SylowDichotomyAt K p := by
   have : Fact p.Prime := ⟨hp⟩
   exact of_four_le_pRank (IsPGroup.of_card hk)
-    (h4.trans (le_pRank_of_elemAbelian hp.one_lt le_rfl hE hk))
+    (h4.trans (le_pRank_of_isElemAbelian' hp.one_lt le_rfl hE hk))
 
 theorem of_card_elemAbelian_le (hp : p.Prime)
     (h : ∀ F : Subgroup K, IsElemAbelian p F → Nat.card F ≤ p ^ 2) : SylowDichotomyAt K p := by

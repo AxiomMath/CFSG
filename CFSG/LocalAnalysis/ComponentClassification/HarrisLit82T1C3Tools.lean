@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1PullBackSpin
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74Reduce
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T23Two
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
 
 public noncomputable section
 
@@ -11,34 +13,11 @@ namespace CFSG.ComponentClassification.HarrisLit.T1
 open CFSG Subgroup Assembly.LowTwoRank CFSG.ComponentClassification.UnbalancedLayer
 open scoped MatrixGroups commutatorElement
 
-theorem isCoverOf_of_mulEquiv {τ : StatedLieTag} {n p f c : ℕ} {A B : Type} [Group A]
-    [Group B] (e : A ≃* B) (h : IsCoverOf τ n p f c A) : IsCoverOf τ n p f c B :=
-  CFSG.ComponentClassification.HarrisLit.T1.S74.isCoverOf_congr e h
-
-theorem isSLTwoOver_of_mulEquiv' {q : ℕ} {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : IsSLTwoOver q A) : IsSLTwoOver q B := by
-  obtain ⟨F, i₁, i₂, hF, ⟨eF⟩⟩ := h
-  exact ⟨F, i₁, i₂, hF, ⟨e.symm.trans eF⟩⟩
-
-theorem card_comap_mk' {Y : Type*} [Group Y] [Finite Y] (N : Subgroup Y) [N.Normal]
-    (H : Subgroup (Y ⧸ N)) :
-    Nat.card ↥(H.comap (QuotientGroup.mk' N)) = Nat.card N * Nat.card H := by
-  have h1 := Subgroup.card_mul_index (H.comap (QuotientGroup.mk' N))
-  have h2 := Subgroup.card_mul_index H
-  rw [Subgroup.index_comap_of_surjective _ (QuotientGroup.mk'_surjective N)] at h1
-  have h3 := Subgroup.card_eq_card_quotient_mul_card_subgroup N
-  have hi : H.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have : Nat.card ↥(H.comap (QuotientGroup.mk' N)) * H.index =
-      Nat.card N * Nat.card H * H.index := by
-    rw [h1, h3, ← h2]
-    ring
-  exact Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hi) this
-
 theorem card_fusionZStar (Y : Type) [Group Y] [Finite Y] :
     Nat.card ↥(Open.fusionZStar Y) =
       Nat.card ↥(pPrimeCore 2 Y) * Nat.card ↥(center (Y ⧸ pPrimeCore 2 Y)) := by
-  have hO : Open.fusionOddCore Y = pPrimeCore 2 Y := GSLit.oddCore_eq_pPrimeCore_two Y
-  have h := card_comap_mk' (Open.fusionOddCore Y) (center (Y ⧸ Open.fusionOddCore Y))
+  have hO : Open.fusionOddCore Y = pPrimeCore 2 Y := BMCase.gmat_oddCore_eq_pPrimeCore_two Y
+  have h := card_comap_mk_eq_mul (Open.fusionOddCore Y) (center (Y ⧸ Open.fusionOddCore Y))
   change Nat.card ↥(Open.fusionZStar Y) = _ at h
   rw [h]
   congr 1
@@ -49,19 +28,19 @@ theorem card_fusionZStar (Y : Type) [Group Y] [Finite Y] :
 theorem ordProj_two_mul_of_odd {a b : ℕ} (ha : Odd a) (hb : b ≠ 0) :
     ordProj[2] (a * b) = ordProj[2] b := by
   have ha0 : a ≠ 0 := by rintro rfl; exact absurd ha (by decide)
-  rw [Nat.factorization_mul ha0 hb, Finsupp.add_apply,
+  rw [Nat.factorization_mul ha0 hb, add_apply,
     Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr ha)
       (even_iff_two_dvd.mpr h)), zero_add]
 
 theorem isMTypeSchur_of_bar_equiv {p : ℕ} {A B : Type} [Group A] [Group B] [Finite A]
     [Finite B] (hA : IsMTypeSchur p A) (hB : IsTwoQuasisimple B)
     (e : A ⧸ pPrimeCore 2 A ≃* B ⧸ pPrimeCore 2 B) : IsMTypeSchur p B := by
-  obtain ⟨eZ⟩ := FooteLit.nonempty_fusionZStar_equiv_of_quotient_equiv e
+  obtain ⟨eZ⟩ := GSThmB.TwoQuot.nonempty_fusionZStar_equiv_of_pPrimeCore_equiv e
   have hcZ : Nat.card ↥(center (B ⧸ pPrimeCore 2 B)) =
       Nat.card ↥(center (A ⧸ pPrimeCore 2 A)) := by
     rw [← OuterAutomorphisms.center_map_equiv e, Subgroup.card_map_of_injective e.injective]
-  have hoA := odd_card_pPrimeCore_two A
-  have hoB := odd_card_pPrimeCore_two B
+  have hoA := OddStandard.ThmC.O2.A8.oc_odd_card A
+  have hoB := OddStandard.ThmC.O2.A8.oc_odd_card B
   have hcA : Nat.card ↥(center (A ⧸ pPrimeCore 2 A)) ≠ 0 := Nat.card_pos.ne'
   have hev : Even (Nat.card ↥(Open.fusionZStar A)) → Even (Nat.card ↥(Open.fusionZStar B)) := by
     rw [card_fusionZStar, card_fusionZStar, Nat.even_mul, Nat.even_mul, hcZ]
@@ -73,10 +52,10 @@ theorem isMTypeSchur_of_bar_equiv {p : ℕ} {A B : Type} [Group A] [Group B] [Fi
     rw [card_fusionZStar, card_fusionZStar, ordProj_two_mul_of_odd hoB (hcZ ▸ hcA),
       ordProj_two_mul_of_odd hoA hcA, hcZ]
   rcases hA with ⟨-, ⟨τ, n, f, hm⟩, hevA, hc⟩ | ⟨hp3, ⟨e'⟩⟩
-  · refine .inl ⟨hB, ⟨τ, n, f, GSThmB.OddQuot.lieModel_of_equiv eZ hm⟩, hev hevA,
+  · refine .inl ⟨hB, ⟨τ, n, f, Blueprint.LieModel.of_mulEquiv eZ hm⟩, hev hevA,
       fun n' r hn hr hm' => ?_⟩
-    rw [hord, hc n' r hn hr (hm'.imp (GSThmB.OddQuot.lieModel_of_equiv eZ.symm)
-      (GSThmB.OddQuot.lieModel_of_equiv eZ.symm)),
+    rw [hord, hc n' r hn hr (hm'.imp (Blueprint.LieModel.of_mulEquiv eZ.symm)
+      (Blueprint.LieModel.of_mulEquiv eZ.symm)),
       Nat.card_congr (LieType.Steinberg.CentralExt.griessHopfMultiplierCongr eZ).toEquiv]
   · exact .inr ⟨hp3, ⟨e.symm.trans e'⟩⟩
 
@@ -86,21 +65,21 @@ theorem inductionTypeField_of_bar_equiv {p : ℕ} {A B : Type} [Group A] [Group 
   obtain ⟨f, hf, h⟩ := h
   refine ⟨f, hf, ?_⟩
   rcases h with h | h | h | h | ⟨hev, h⟩
-  · exact .inl (isCoverOf_of_mulEquiv e h)
-  · exact .inr (.inl (isCoverOf_of_mulEquiv e h))
-  · exact .inr (.inr (.inl (isCoverOf_of_mulEquiv e h)))
-  · exact .inr (.inr (.inr (.inl (isCoverOf_of_mulEquiv e h))))
-  · exact .inr (.inr (.inr (.inr ⟨hev, isSLTwoOver_of_mulEquiv' e h⟩)))
+  · exact .inl (S74.isCoverOf_congr e h)
+  · exact .inr (.inl (S74.isCoverOf_congr e h))
+  · exact .inr (.inr (.inl (S74.isCoverOf_congr e h)))
+  · exact .inr (.inr (.inr (.inl (S74.isCoverOf_congr e h))))
+  · exact .inr (.inr (.inr (.inr ⟨hev, OddStandard.SmallF3.HypA2.isSLTwoOver_of_iso e h⟩)))
 
 theorem inductionType_of_bar_equiv {p : ℕ} {A B : Type} [Group A] [Group B]
     (e : A ⧸ pPrimeCore 2 A ≃* B ⧸ pPrimeCore 2 B) (h : InductionType p A) :
     InductionType p B := by
   rcases h with h | ⟨hp3, h⟩
   · exact .inl (inductionTypeField_of_bar_equiv e h)
-  · obtain ⟨eZ⟩ := FooteLit.nonempty_fusionZStar_equiv_of_quotient_equiv e
+  · obtain ⟨eZ⟩ := GSThmB.TwoQuot.nonempty_fusionZStar_equiv_of_pPrimeCore_equiv e
     refine .inr ⟨hp3, ?_⟩
     rcases h with ⟨τ, n, hm⟩ | he'
-    · exact .inl ⟨τ, n, GSThmB.OddQuot.lieModel_of_equiv eZ hm⟩
+    · exact .inl ⟨τ, n, Blueprint.LieModel.of_mulEquiv eZ hm⟩
     · obtain ⟨e'⟩ := he'
       exact .inr ⟨e.symm.trans e'⟩
 
@@ -138,14 +117,14 @@ theorem isSimpleChevalleyOver_of_isChevalleyOver {Y : Type} [Group Y] [Finite Y]
     IsSimpleChevalleyOver p (Y ⧸ Open.fusionZStar Y) := by
   obtain ⟨eZ⟩ := L35.nonempty_fusionZStar_quotient_equiv Y
   rcases h with ⟨-, τ, n, f, hm⟩ | ⟨-, hS⟩
-  · exact ⟨τ, n, f, GSThmB.OddQuot.lieModel_of_equiv eZ.symm hm⟩
+  · exact ⟨τ, n, f, Blueprint.LieModel.of_mulEquiv eZ.symm hm⟩
   · exfalso
     refine not_le_24_of_isQuasisimple hY.2 ?_
     rcases hS with hS | hS
     · obtain ⟨e⟩ := hS
-      rw [Nat.card_congr e.toEquiv, card_specialLinearGroup_two_zmod_three]
+      rw [Nat.card_congr e.toEquiv, sl23_card]
     · obtain ⟨e⟩ := hS
-      rw [Nat.card_congr e.toEquiv, ← card_specialLinearGroup_two_zmod_three]
+      rw [Nat.card_congr e.toEquiv, ← sl23_card]
       exact Nat.card_le_card_of_surjective _ QuotientGroup.mk_surjective
 
 theorem sixty_le_card_bar {J : Type} [Group J] [Finite J] (hJ : IsTwoQuasisimple J) :
@@ -163,7 +142,7 @@ theorem not_m11_of_twoQuasisimple
   rintro ⟨eM⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set π := QuotientGroup.mk' (pPrimeCore 2 K)
-  have hz' : orderOf (π z) = 2 := orderOf_mk_eq_two (odd_card_pPrimeCore_two K) hz
+  have hz' : orderOf (π z) = 2 := orderOf_mk_eq_two (OddStandard.ThmC.O2.A8.oc_odd_card K) hz
   have hH : J.map π ≤ centralizer {π z} := by
     rintro _ ⟨j, hj, rfl⟩
     exact mem_centralizer_singleton_iff.mpr ((mem_centralizer_singleton_iff.mp (hJz hj)).map π)
@@ -180,7 +159,7 @@ theorem not_m11_of_twoQuasisimple
       rw [← Subgroup.card_map_of_injective J.subtype_injective]
       exact Subgroup.card_dvd_of_le hle
     intro h2
-    exact (Nat.not_even_iff_odd.mpr (odd_card_pPrimeCore_two K))
+    exact (Nat.not_even_iff_odd.mpr (OddStandard.ThmC.O2.A8.oc_odd_card K))
       (even_iff_two_dvd.mpr (h2.trans hc))
   obtain ⟨e⟩ := GSThmB.OddQuot.nonempty_pPrimeCore_equiv_of_surjective φ hφ hker
   have h60 : 60 ≤ Nat.card ↥(J.map π) := by
@@ -225,7 +204,7 @@ theorem isSimpleChevalleyOver_of_knownRow
     refine ⟨eKZ.symm a, eKZ.symm b, fun hc => hab (eKZ.symm.injective ?_)⟩
     rw [map_mul, map_mul, hc]
   have hcatK : Blueprint.Catalog (↥K ⧸ Open.fusionZStar ↥K) :=
-    QuasithinUnique.catalog_of_kProper_of_surjective hK K hKtop _ hnab
+    EvenSporadicStandard.Induction.Hyp.catalog_of_kProper_of_surjective hK K hKtop _ hnab
       (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
   obtain ⟨eZ⟩ := FooteLit.nonempty_quotient_fusionZStar_equiv e
   have hcatN := SectionRank.catalog_of_mulEquiv eZ hcatK

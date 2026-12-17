@@ -109,7 +109,7 @@ theorem original_low_rank_component_action_of_faithful_image
     simpa [V, Sbar, π, CFSG.GH74.GLS.Th2.Bal.piBar] using h
   have hO : CFSG.Open.goldschmidtOddCore (CFSG.GH74.CentralizerBar a) = ⊥ := by
     have h := CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot (p := 2) (G := ↥H)
-    rw [CFSG.Goldschmidt.goldschmidtOddCore_eq_pPrimeCore (CFSG.GH74.CentralizerBar a)]
+    rw [EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local (CFSG.GH74.CentralizerBar a)]
     exact h
   have hVne : V ≠ ⊥ := by
     intro hbot

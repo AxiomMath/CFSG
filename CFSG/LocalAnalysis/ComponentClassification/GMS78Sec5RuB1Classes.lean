@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Schreier.RuAutInner
 public import CFSG.Sporadic.Schreier.RuOddCoreBase
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -9,22 +10,6 @@ namespace CFSG.ComponentClassification.GMS78.RuB1
 
 open Subgroup CFSG.Sporadic.RuSchreier CFSG.Blueprint
 
-
-theorem card_centralizer_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) (a : A) :
-    Nat.card (centralizer ({a} : Set A)) = Nat.card (centralizer ({e a} : Set B)) := by
-  refine Nat.card_congr (e.toEquiv.subtypeEquiv fun c => ?_)
-  simp only [mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv]
-  exact (commute_map_iff e.injective).symm
-
-theorem card_centralizer_subtype {Ω : Type*} [Group Ω] (P : Subgroup Ω) (y : P) :
-    Nat.card (centralizer ({y} : Set P)) = Nat.card ↥(P ⊓ centralizer ({(y : Ω)} : Set Ω)) := by
-  refine Nat.card_congr
-    { toFun := fun c => ⟨c.1, mem_inf.2 ⟨c.1.2, mem_centralizer_singleton_iff.2
-        (congrArg Subtype.val (mem_centralizer_singleton_iff.1 c.2))⟩⟩
-      invFun := fun c => ⟨⟨c.1, (mem_inf.1 c.2).1⟩, mem_centralizer_singleton_iff.2
-        (Subtype.ext (mem_centralizer_singleton_iff.1 (mem_inf.1 c.2).2))⟩
-      left_inv := fun c => rfl
-      right_inv := fun c => rfl }
 
 theorem ruP_involution_cases {t : Equiv.Perm (Fin 4060)} (ht : t ∈ ruP) (h2 : orderOf t = 2) :
     (t ∈ ruZP ∧ Nat.card ↥(ruP ⊓ centralizer ({t} : Set (Equiv.Perm (Fin 4060)))) = 245760) ∨
@@ -77,7 +62,7 @@ theorem ru_involution_classes {K : Type*} [Group K] (hK : Nonempty (K ≃* Nativ
   have hcard : ∀ x : K, Nat.card (centralizer ({x} : Set K)) =
       Nat.card ↥(ruP ⊓ centralizer ({((E x : ruP) : Equiv.Perm (Fin 4060))} :
         Set (Equiv.Perm (Fin 4060)))) := fun x => by
-    rw [card_centralizer_mulEquiv E x, card_centralizer_subtype]
+    rw [card_centralizer_congr E x, card_centralizer_subgroup]
   obtain ⟨h1, h2⟩ := ruP_involution_classes (E t).2 (E t').2 (by rw [hord, ht])
     (by rw [hord, ht'])
   refine ⟨by rw [hcard]; exact h1, ?_⟩
@@ -103,8 +88,8 @@ theorem ru_involution_classes_sub {G : Type*} [Group G] {L₀ : Subgroup G}
         Nat.card ↥(L₀ ⊓ centralizer ({t'} : Set G))) := by
   obtain ⟨h1, h2⟩ := ru_involution_classes hL₀ (t := ⟨t, htL⟩) (t' := ⟨t', ht'L⟩)
     (by rw [orderOf_mk_subgroup, ht]) (by rw [orderOf_mk_subgroup, ht'])
-  rw [card_centralizer_subtype, card_centralizer_subtype] at h2
-  rw [card_centralizer_subtype] at h1
+  rw [card_centralizer_subgroup, card_centralizer_subgroup] at h2
+  rw [card_centralizer_subgroup] at h1
   refine ⟨h1, ?_⟩
   rw [← h2, isConj_iff]
   constructor

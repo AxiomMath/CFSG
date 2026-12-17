@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GF2Type.SmithTypeE.L6.ModConj
+import CFSG.Shared.GF2Type.SmithTypeE.LMod.Basic
+import CFSG.Shared.LargeExtraspecial.SMod20Basic
 
 public section
 
@@ -59,11 +61,6 @@ theorem code_decode {c : Nat} (hc : c < 2 ^ 20) : SMG.code (decode c) = c := by
   · exact (Nat.testBit_lt_two_pow (lt_of_lt_of_le hc (Nat.pow_le_pow_right (by norm_num)
       (by omega)))).symm
 
-theorem applyCols_tvCols_lt {k : Nat} (hk : k < 1953) (c : Nat) :
-    applyCols (tvCols k) c < 2 ^ 20 :=
-  SMG.applyCols_lt (fun m hm => (tvInv_parts hk m (by
-    simpa [CFSG.SmithL6.tvCols] using hm)).1) c
-
 theorem acts_iff {x : G} (hx : x ∈ S.M) {k : Nat}
     (hk : k < 1953) :
     (∀ y ∈ S.QG, SMG.code (φ (S.cl (x * y * x⁻¹))) =
@@ -78,7 +75,7 @@ theorem acts_iff {x : G} (hx : x ∈ S.M) {k : Nat}
   · intro h y hy
     have e := congrArg (fun f : V ≃ₗ[ZMod 2] V => f (φ (S.cl y))) h
     simp only [Phi_cl ⟨x, hx⟩ hy] at e
-    rw [e, ← decode_code (φ (S.cl y)), tvEquiv_decode hk, code_decode (applyCols_tvCols_lt hk _),
+    rw [e, ← decode_code (φ (S.cl y)), tvEquiv_decode hk, code_decode (CFSG.GF2Type.SmithTypeE.L6.applyCols_tv_lt hk _),
       decode_code]
 
 end CFSG.GF2Type.SmithTypeE.L6

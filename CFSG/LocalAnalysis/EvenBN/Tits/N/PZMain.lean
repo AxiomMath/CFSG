@@ -425,14 +425,6 @@ theorem qq_u_one (hd : d.Hyp) {a : G → G} (tw : Twist d a) {u : G} (huV : u �
         = (d.s56Y * (u * u) * d.s56Y⁻¹) * (d.s56Y * d.pv 10 * d.s56Y⁻¹) := by group
       _ = u * u * d.pv 10 := by rw [hfix, h10]
 
-theorem comm_of_sq_eq_one {V : Subgroup G} (h : ∀ v ∈ V, v * v = 1) {a b : G} (ha : a ∈ V)
-    (hb : b ∈ V) : a * b = b * a := by
-  have hab := h (a * b) (mul_mem ha hb)
-  have h1 : a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right hab).symm
-  have h2 : a⁻¹ = a := inv_eq_of_mul_eq_one_right (h a ha)
-  have h3 : b⁻¹ = b := inv_eq_of_mul_eq_one_right (h b hb)
-  rw [h1, mul_inv_rev, h2, h3]
-
 theorem comm_of_inverted {V : Subgroup G} {t : G} (h : ∀ v ∈ V, t * v * t = v⁻¹)
     (ht : t * t = 1) {a b : G} (ha : a ∈ V) (hb : b ∈ V) : a * b = b * a := by
   have h1 := h (a * b) (mul_mem ha hb)

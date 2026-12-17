@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.GLTwoHabDischarge
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -67,7 +68,7 @@ theorem isL2Natural_center_trivial (h : IsL2Natural L C n) :
     rw [Nat.card_eq_fintype_card, hF]
     exact dvd_pow_self 2 (by omega)
   have hchar : CharP F 2 :=
-    CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.GLTwoHabDischarge.charP_two_of_two_dvd_card F h2d
+    charP_two_of_two_dvd_card F h2d
   have hcen : e ⟨z, hz⟩ ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) := by
     rw [Subgroup.mem_center_iff]
     intro B

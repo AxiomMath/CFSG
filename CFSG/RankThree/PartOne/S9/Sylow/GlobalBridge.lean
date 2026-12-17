@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.S9.Defs
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -60,19 +61,6 @@ theorem isPGroup_map_iff (hf : Function.Injective f) {p : ℕ} {X : Subgroup K} 
   ⟨fun h => h.of_equiv (X.equivMapOfInjective f hf).symm,
     fun h => h.of_equiv (X.equivMapOfInjective f hf)⟩
 
-theorem isElementaryAbelian_iff_forall {p : ℕ} {X : Subgroup G} :
-    IsElementaryAbelian p ↥X ↔ (∀ x ∈ X, ∀ y ∈ X, x * y = y * x) ∧ ∀ x ∈ X, x ^ p = 1 := by
-  constructor
-  · intro h
-    refine ⟨fun x hx y hy => ?_, fun x hx => elemPow_eq_one_of_isElementaryAbelian x hx⟩
-    simpa using congrArg Subtype.val
-      ((IsMulCommutative.is_comm (M := X)).comm ⟨x, hx⟩ ⟨y, hy⟩)
-  · rintro ⟨h1, h2⟩
-    exact
-      { toIsMulCommutative := ⟨⟨fun a b => Subtype.ext (h1 a.1 a.2 b.1 b.2)⟩⟩
-        exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.2
-          fun x => Subtype.ext (by simpa using h2 x.1 x.2) }
-
 theorem isElementaryAbelian_map_iff (hf : Function.Injective f) {p : ℕ} {X : Subgroup K} :
     IsElementaryAbelian p ↥(X.map f) ↔ IsElementaryAbelian p ↥X := by
   rw [isElementaryAbelian_iff_forall, isElementaryAbelian_iff_forall]
@@ -131,18 +119,6 @@ theorem map_inf_centralizer_map (hf : Function.Injective f) (X Y : Subgroup K) :
       rw [map_mul, map_mul]
       exact Subgroup.mem_centralizer_iff.mp hg2 (f y) (Subgroup.mem_map_of_mem f hy))
 
-theorem characteristic_map_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    {N : Subgroup X} (h : N.Characteristic) : (N.map e.toMonoidHom).Characteristic := by
-  refine ⟨fun φ => ?_⟩
-  have hψ := h.fixed (e.trans (φ.trans e.symm))
-  ext y
-  rw [Subgroup.mem_comap, Subgroup.mem_map_equiv, Subgroup.mem_map_equiv]
-  have h2 : e.symm (φ y) ∈ N ↔
-      e.symm y ∈ N.comap (e.trans (φ.trans e.symm)).toMonoidHom := by
-    simp
-  show e.symm (φ y) ∈ N ↔ e.symm y ∈ N
-  rw [h2, hψ]
-
 @[expose] def normalizerConj (Q : Subgroup G) (g : G) (hg : g ∈ Subgroup.normalizer (Q : Set G)) :
     ↥Q ≃* ↥Q where
   toFun x := ⟨g * x * g⁻¹, (Subgroup.mem_normalizer_iff.mp hg x).mp x.2⟩
@@ -156,34 +132,6 @@ theorem characteristic_map_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃
 @[simp] theorem normalizerConj_apply_coe (Q : Subgroup G) (g : G)
     (hg : g ∈ Subgroup.normalizer (Q : Set G)) (x : ↥Q) :
     ((normalizerConj Q g hg x : ↥Q) : G) = g * x * g⁻¹ := rfl
-
-theorem mem_normalizer_of_characteristic {Q D : Subgroup G} (hDQ : D ≤ Q)
-    (hc : (D.subgroupOf Q).Characteristic) {g : G} (hg : g ∈ Subgroup.normalizer (Q : Set G)) :
-    g ∈ Subgroup.normalizer (D : Set G) := by
-  have hfix := hc.fixed (normalizerConj Q g hg)
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hxQ : (⟨x, hDQ hx⟩ : Q) ∈ D.subgroupOf Q := hx
-    rw [← hfix] at hxQ
-    exact hxQ
-  · intro hx
-    have hxQ : g * x * g⁻¹ ∈ Q := hDQ hx
-    have hxQ' : x ∈ Q := (Subgroup.mem_normalizer_iff.mp hg x).mpr hxQ
-    have : (⟨x, hxQ'⟩ : Q) ∈ (D.subgroupOf Q).comap (normalizerConj Q g hg).toMonoidHom := hx
-    rw [hfix] at this
-    exact this
-
-theorem map_frattini_mulEquiv {P Q : Type*} [Group P] [Group Q] (e : P ≃* Q) :
-    (frattini P).map e.toMonoidHom = frattini Q := by
-  apply le_antisymm
-  · rw [Subgroup.map_le_iff_le_comap]
-    exact frattini_le_comap_frattini_of_surjective e.surjective
-  · intro x hx
-    have h := frattini_le_comap_frattini_of_surjective (φ := e.symm.toMonoidHom) e.symm.surjective
-    have hx' : e.symm x ∈ frattini P := h hx
-    exact ⟨e.symm x, hx', by simp⟩
 
 theorem map_inSubgroup_frattini (hf : Function.Injective f) (Y : Subgroup K) :
     (inSubgroup frattini Y).map f = inSubgroup frattini (Y.map f) := by

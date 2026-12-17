@@ -33,16 +33,11 @@ theorem card_Lset : Nat.card {x : Fin 128 // x ∈ Lset} = 8 := by
 section Model
 
 
-theorem encR_zero : M12Cover.InternalSylow.encR 0 = 1 := by
-  have h := M12Cover.InternalSylow.isTableModel_star 0 0
-  rw [star_zero_zero] at h
-  exact left_eq_mul.mp h
-
 theorem mul_self_eq_one_of_mem {a : M12Cover.InternalSylow.R}
     (ha : M12Cover.InternalSylow.encR.symm a ∈ Lset) : a * a = 1 := by
   have h := M12Cover.InternalSylow.isTableModel_star (M12Cover.InternalSylow.encR.symm a)
     (M12Cover.InternalSylow.encR.symm a)
-  rw [Lset_sq _ ha, encR_zero, Equiv.apply_symm_apply] at h
+  rw [Lset_sq _ ha, M12Cover.InternalSylow.encR_zero, Equiv.apply_symm_apply] at h
   exact h.symm
 
 def AR : Subgroup M12Cover.InternalSylow.R where
@@ -61,7 +56,7 @@ def AR : Subgroup M12Cover.InternalSylow.R where
     exact Lset_mul _ ha _ hb
   one_mem' := by
     show M12Cover.InternalSylow.encR.symm 1 ∈ Lset
-    rw [← encR_zero, Equiv.symm_apply_apply]
+    rw [← M12Cover.InternalSylow.encR_zero, Equiv.symm_apply_apply]
     exact zero_mem_Lset
   inv_mem' := by
     intro a ha
@@ -138,7 +133,7 @@ theorem coverLeafM12_holds :
     rw [Nat.card_congr ι.toEquiv, M12Cover.InternalSylow.card_R]
   have hindexS : M12Cover.InternalSylow.S.index = 1485 := by
     have h1 := Subgroup.card_mul_index M12Cover.InternalSylow.S
-    rw [M12Cover.InternalSylow.card_S, CFSG.Sporadic.Schreier.m12_card] at h1
+    rw [M12Cover.InternalSylow.card_S, CFSG.Sporadic.Mathieu.card_M12] at h1
     omega
   have hindex : (M12Cover.InternalSylow.S.comap π).index = 1485 := by
     rw [Subgroup.index_comap_of_surjective _ hπs, hindexS]

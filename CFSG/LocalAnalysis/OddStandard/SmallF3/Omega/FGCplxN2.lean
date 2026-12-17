@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FGCyc4
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MN2Core
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFModelFix
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MShapes
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders_2
 
 public section
 
@@ -93,14 +94,14 @@ theorem fg_cent_kn2 (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6
     simpa using h
   obtain ⟨hlie, hΩ, -⟩ := ff6m_N2_core hQ hdim hsgn hp
   rw [← ff_fixSub_orthToSim p] at hlie hΩ
-  have hsn := ff_simple_of_lieModel_psu3 hlie
+  have hsn := ClassicalInvolution.Q3.PhilipHall.Frame.u33_isSimpleGroup hlie
   have hperf := (ff_isQuasisimple_of_simple hsn.1 hsn.2).1
   have hcard : ¬ Nat.card ↥⁅fixSub (simAct Q (orthToSim Q p)),
       fixSub (simAct Q (orthToSim Q p))⁆ ∣ 11232 := by
-    rw [ff_card_model_psu3 hlie]
+    rw [LieModel.card_psu_three_three hlie]
     norm_num
-  have ha := fg_ha_of_component hQ h2 (fun E _ hE => ff_simple_of_lieModel_psu3 hE) hLM hJ hΩ
-    (fg_comm_le_self _) hperf hAJ
+  have ha := fg_ha_of_component hQ h2 (fun E _ hE => ClassicalInvolution.Q3.PhilipHall.Frame.u33_isSimpleGroup hE) hLM hJ hΩ
+    (Subgroup.commutator_le_self _) hperf hAJ
   obtain ⟨g, hg⟩ := fg_exists_gamma0 hpO hpp
   obtain ⟨e2, e3, e4⟩ := fg_gamma0_pow hpp hg
   have hA : A ≤ Subgroup.zpowers (QuotientGroup.mk g : ProjSim Q) := by

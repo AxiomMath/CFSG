@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.JonesParshallWedge
 public import CFSG.Quasithin.Background.JonesParshallSmallSL
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -22,7 +23,7 @@ variable (K : Type) [Field K]
   map_one' := AddMonoidHom.ext fun w => by
     change (wedgeEquiv K) (exteriorPower.map 2 (Matrix.toLin' (1 : Matrix (Fin 5) (Fin 5) K))
         ((wedgeEquiv K).symm w)) = w
-    rw [Matrix.toLin'_one, exteriorPower.map_id, LinearMap.id_apply,
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_one, exteriorPower.map_id, LinearMap.id_apply,
       LinearEquiv.apply_symm_apply]
   map_mul' g h := AddMonoidHom.ext fun w => by
     change (wedgeEquiv K) (exteriorPower.map 2
@@ -31,7 +32,7 @@ variable (K : Type) [Field K]
       (wedgeEquiv K) (exteriorPower.map 2 (Matrix.toLin' (g : Matrix (Fin 5) (Fin 5) K))
         ((wedgeEquiv K).symm ((wedgeEquiv K) (exteriorPower.map 2
           (Matrix.toLin' (h : Matrix (Fin 5) (Fin 5) K)) ((wedgeEquiv K).symm w)))))
-    rw [LinearEquiv.symm_apply_apply, Matrix.toLin'_mul, exteriorPower.map_comp]
+    rw [LinearEquiv.symm_apply_apply, Matrix.toLin'_apply', Matrix.mulVecLin_mul, exteriorPower.map_comp]
     rfl
 
 theorem muW_apply (g : SpecialLinearGroup (Fin 5) K) (w : Fin 10 → K) :
@@ -51,15 +52,6 @@ variable {n k m : ℕ} {R : Type*} [CommRing R]
   | [] => fun _ => 0
   | i :: w => fun l => (if i = l then 1 else 0) + mats i * foxDM mats w l
 
-theorem sum_ite_mulVec (vals : Fin k → Fin n → R) (i : Fin k) :
-    ∑ l, (if i = l then (1 : Matrix (Fin n) (Fin n) R) else 0) *ᵥ vals l = vals i := by
-  rw [Finset.sum_eq_single i]
-  · simp
-  · intro b _ hb
-    simp [Ne.symm hb]
-  · intro h
-    exact absurd (Finset.mem_univ i) h
-
 theorem foxEvalM_eq_sum (mats : Fin k → Matrix (Fin n) (Fin n) R) (vals : Fin k → Fin n → R)
     (w : List (Fin k)) : foxEvalM mats vals w = ∑ l, foxDM mats w l *ᵥ vals l := by
   induction w with
@@ -69,23 +61,6 @@ theorem foxEvalM_eq_sum (mats : Fin k → Matrix (Fin n) (Fin n) R) (vals : Fin 
       ∑ l, ((if i = l then 1 else 0) + mats i * foxDM mats w l) *ᵥ vals l
     rw [ih, mulVec_sum]
     simp only [add_mulVec, Finset.sum_add_distrib, ← mulVec_mulVec, sum_ite_mulVec]
-
-theorem eq_cob_of_cert (A : Fin k → Matrix (Fin n) (Fin n) R)
-    (D : Fin m → Fin k → Matrix (Fin n) (Fin n) R) (P : Fin k → Matrix (Fin n) (Fin n) R)
-    (C : Fin k → Fin m → Matrix (Fin n) (Fin n) R)
-    (hcert : ∀ j l, (if j = l then 1 else 0) - (A j - 1) * P l = ∑ r, C j r * D r l)
-    {v : Fin k → Fin n → R} (hv : ∀ r, ∑ l, D r l *ᵥ v l = 0) (j : Fin k) :
-    v j = A j *ᵥ (∑ l, P l *ᵥ v l) - ∑ l, P l *ᵥ v l := by
-  have h1 : ∑ l, ((if j = l then 1 else 0) - (A j - 1) * P l) *ᵥ v l = 0 := by
-    simp_rw [hcert, sum_mulVec, ← mulVec_mulVec]
-    rw [Finset.sum_comm]
-    simp_rw [← mulVec_sum, hv, mulVec_zero, Finset.sum_const_zero]
-  have h2 : ∑ l, ((if j = l then 1 else 0) - (A j - 1) * P l) *ᵥ v l =
-      v j - (A j *ᵥ (∑ l, P l *ᵥ v l) - ∑ l, P l *ᵥ v l) := by
-    simp_rw [sub_mulVec, Finset.sum_sub_distrib, sum_ite_mulVec, ← mulVec_mulVec, ← mulVec_sum,
-      sub_mulVec, one_mulVec]
-  rw [h2] at h1
-  exact sub_eq_zero.mp h1
 
 end Fox
 
@@ -253,12 +228,12 @@ theorem Z1A_eq_B1A_wedge
     rw [← foxEvalM_eq_sum, ← hfox]
     exact h2.symm
   set x : Fin 10 → ZMod 2 := ∑ l, certP l *ᵥ v l
-  have hv : ∀ j, v j = matsW j *ᵥ x - x := eq_cob_of_cert matsW (fun r l => foxDM matsW (relsW r) l)
+  have hv : ∀ j, v j = matsW j *ᵥ x - x := LocalAnalysis.UniquenessCase.PartTwo.eq_cob_of_foxCert matsW (fun r l => foxDM matsW (relsW r) l)
     certP certC cert_spec hrel
   have hf' : f - coboundaryA (muW (ZMod 2)) x ∈ Z1A (muW (ZMod 2)) :=
     sub_mem hf (B1A_le_Z1A _ ⟨x, rfl⟩)
   have h0 := eq_zero_of_vanish_closure hf'
-    (closure_range_eq_top (by rw [gens5_coe]; exact tw5_spec)) (by
+    (closure_range_eq_top (by rw [gens5_coe]; exact CertificateChecks.Batch17001.tw5_spec_3)) (by
       rintro _ ⟨i, rfl⟩
       change f (gens5 i) - (muW (ZMod 2) (gens5 i) x - x) = 0
       rw [muW_gens5, sub_eq_zero]

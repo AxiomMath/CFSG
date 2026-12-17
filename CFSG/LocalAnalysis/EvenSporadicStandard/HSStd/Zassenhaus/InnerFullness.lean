@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.HSInvolut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Steps
 public import CFSG.Monster.B.TwoA.Base.ElemAut
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.FeitThompson.Representations.ColumnOrthogonalityCentralizerOrders
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -53,7 +57,7 @@ theorem card_le_two_mul_card_inf [Finite G] {D L : Subgroup G} {t : G}
   · have : D ⊓ L = D := inf_eq_left.2 hD
     rw [this]
     omega
-  · obtain ⟨x₀, hx₀D, hx₀L⟩ := IsConcreteLE.not_le_iff_exists.1 hD
+  · obtain ⟨x₀, hx₀D, hx₀L⟩ := not_le_iff_exists_mem_notMem.1 hD
     have key : ∀ x ∈ D, x ∉ L → x₀⁻¹ * x ∈ D ⊓ L := by
       intro x hx hxL
       refine ⟨D.mul_mem (D.inv_mem hx₀D) hx, ?_⟩
@@ -77,18 +81,6 @@ theorem card_le_two_mul_card_inf [Finite G] {D L : Subgroup G} {t : G}
     have := Nat.card_le_card_of_injective f hf
     rw [Nat.card_prod, Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at this
     omega
-
-theorem card_centralizer_subtype (L : Subgroup G) {ℓ : G} (hℓ : ℓ ∈ L) :
-    Nat.card (centralizer ({(⟨ℓ, hℓ⟩ : ↥L)} : Set ↥L)) =
-      Nat.card ↥(L ⊓ centralizer ({ℓ} : Set G)) := by
-  refine Nat.card_congr
-    { toFun := fun x => ⟨x.1.1, x.1.2, mem_centralizer_singleton_iff.2 (by
-        have := mem_centralizer_singleton_iff.1 x.2
-        exact (congrArg Subtype.val this))⟩
-      invFun := fun x => ⟨⟨x.1, x.2.1⟩, mem_centralizer_singleton_iff.2 (Subtype.ext (by
-        exact mem_centralizer_singleton_iff.1 x.2.2))⟩
-      left_inv := fun x => rfl
-      right_inv := fun x => rfl }
 
 end General
 
@@ -119,7 +111,7 @@ theorem t_not_mem_of_isSporadic_hs (hL : IsSporadic ↥L .HS)
 theorem card_centralizer_t (hL : IsSporadic ↥L .HS) (htL : t ∈ centralizer (L : Set G))
     (ht2 : orderOf t = 2) (hin : centralizer ({t} : Set G) = L ⊔ zpowers t) :
     Nat.card (centralizer ({t} : Set G)) = 88704000 := by
-  have hL' := card_eq_of_isSporadic_hs hL
+  have hL' := Outer.card_of_hs hL
   have ht : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two_fullness ht2
   have hc : ∀ a ∈ L, a * t = t * a := fun a ha => mem_centralizer_iff.1 htL a ha
   have htn := t_not_mem_of_isSporadic_hs hL htL ht2
@@ -127,7 +119,7 @@ theorem card_centralizer_t (hL : IsSporadic ↥L .HS) (htL : t ∈ centralizer (
     (fun x hx => mem_or_inv_mul_mem_of_mem_sup_zpowers ht hc hx)
   rw [inf_eq_right.2 le_sup_left] at hle
   have hge := two_mul_card_le_of_exists (K := L) (C := L ⊔ zpowers t) le_sup_left
-    ⟨t, mem_sup_right (mem_zpowers t), htn⟩
+    ⟨t, Subgroup.mem_sup_right (mem_zpowers t), htn⟩
   rw [hin]
   omega
 
@@ -206,7 +198,7 @@ theorem not_isConj_t_u (c : InnerD8Config L t) (hL : IsSporadic ↥L .HS)
     (htL : t ∈ centralizer (L : Set G)) (ht2 : orderOf t = 2)
     (hin : centralizer ({t} : Set G) = L ⊔ zpowers t) : ¬ IsConj t c.u := by
   intro h
-  have h1 := card_centralizer_eq_of_isConj h
+  have h1 := FeitThompson.natCard_centralizer_eq_of_isConj h
   rw [card_centralizer_t hL htL ht2 hin] at h1
   have h2 := dvd_card_P c
   have h3 : Nat.card ↥c.P = 88704000 := h1.symm
@@ -310,7 +302,7 @@ theorem ncard_conjCommSet_u_t_le (c : InnerD8Config L t) (hL : IsSporadic ↥L .
   have hc : ∀ a ∈ L, a * t = t * a := fun a ha => mem_centralizer_iff.1 htL a ha
   have hsub : conjCommSet c.u t ⊆ {g : G | g ∈ L ∧ orderOf g = 2} := by
     rintro g ⟨hug, hgt⟩
-    have hord : orderOf g = 2 := (orderOf_eq_of_isConj' hug).symm.trans c.u_ord
+    have hord : orderOf g = 2 := (HNRecog.Section3.orderOf_eq_of_isConj_five hug).symm.trans c.u_ord
     have hg2 : g * g = 1 := mul_self_eq_one_of_orderOf_eq_two_fullness hord
     have hgC : g ∈ centralizer ({t} : Set G) := mem_centralizer_singleton_iff.2 hgt.eq
     rw [hin] at hgC
@@ -430,7 +422,7 @@ theorem InnerD8Config.rho_surjective (c : InnerD8Config L t) (hL : IsSporadic �
     (htL : t ∈ centralizer (L : Set G)) (ht2 : orderOf t = 2)
     (hin : centralizer ({t} : Set G) = L ⊔ zpowers t) {S : Subgroup G} {z n : G}
     (hf : HSFusionData L t S z n) : c.rho.range = ⊤ :=
-  c.rho_range_eq_top hL htL ht2 hin hf card_centralizer_le_of_involution
+  c.rho_range_eq_top hL htL ht2 hin hf CFSG.EvenSporadicStandard.HSStd.Zassenhaus.AutA6Invol.card_centralizer_aut_le
     closure_involutions_eq_top
 
 end Config

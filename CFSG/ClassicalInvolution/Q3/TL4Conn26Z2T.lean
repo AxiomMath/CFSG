@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4Conn26Z2F
 public import CFSG.ClassicalInvolution.Q3.TL4S289ZA
 public import CFSG.ClassicalInvolution.Q3.TL4S289Lnk
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -18,33 +20,6 @@ namespace Z2T
 section Groups
 
 variable {M M' : Type} [Group M] [Group M']
-
-theorem center_eq_bot_of_simple (hs : IsSimpleGroup M) (hna : ∃ a b : M, a * b ≠ b * a) :
-    Subgroup.center M = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center M) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
-
-theorem isQuasisimple_of_simple (hs : IsSimpleGroup M) (hna : ∃ a b : M, a * b ≠ b * a) :
-    CFSG.IsQuasisimple M := by
-  have hZ := center_eq_bot_of_simple hs hna
-  have hperf : Group.IsPerfect M := by
-    refine ⟨?_⟩
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator M) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hna
-      have : ⁅a, b⁆ = 1 := by
-        rw [← Subgroup.mem_bot, ← h]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      exact hab (commutatorElement_eq_one_iff_mul_comm.mp this)
-    · exact h
-  let e : M ≃* M ⧸ Subgroup.center M :=
-    QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
-  refine ⟨hperf, e.symm.isSimpleGroup, ?_⟩
-  obtain ⟨a, b, hab⟩ := hna
-  exact ⟨e a, e b, fun h => hab (e.injective (by rw [map_mul, map_mul, h]))⟩
 
 theorem innerFour_of_pairs [Finite M] (hZ : Subgroup.center M = ⊥)
     (hconj : ∀ a a' : M, a * a = 1 → a ≠ 1 → a' * a' = 1 → a' ≠ 1 → ∃ g : M, g * a * g⁻¹ = a')
@@ -239,9 +214,9 @@ theorem hyp51At_t (hL : TightLargeHypR r n Y R S t) (hF : Z2FrameAt R t J J₂ J
   have hvΛ := hF.v_mem_linkLayer hL
   have hutC : u ∈ Subgroup.centralizer ({t} : Set Y) := linkLayerAt_le_centralizer huΛ
   have hvtC : v ∈ Subgroup.centralizer ({t} : Set Y) := linkLayerAt_le_centralizer hvΛ
-  have hFn : (genFittingFStar ↥(linkGrp R t)).Normal := genFittingFStar_normal _
-  have hQF := Z2T.isQuasisimple_of_simple hsimp hnab
-  have hZF := Z2T.center_eq_bot_of_simple hsimp hnab
+  have hFn : (genFittingFStar ↥(linkGrp R t)).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal _
+  have hQF := OddStandard.SmallF3.Omega.ff_isQuasisimple_of_simple hsimp hnab
+  have hZF := center_eq_bot_of_simple' hsimp hnab
   have huN' : oddQuotMk t ⟨u, hutC⟩ ∈ modOdd t (linkLayer R t) := oddQuotMk_mem_modOdd huΛ hutC
   have hvN' : oddQuotMk t ⟨v, hvtC⟩ ∈ modOdd t (linkLayer R t) := oddQuotMk_mem_modOdd hvΛ hvtC
   have hsqF : ∀ (c : Y) (hc : c ∈ Subgroup.centralizer ({t} : Set Y))

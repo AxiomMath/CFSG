@@ -5,6 +5,12 @@ public import CFSG.RankThree.PartTwo.KFacts.KS222U5
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherU54
 import CFSG.RankThree.PartTwo.Sec21.Item222ProofStar
 public import CFSG.RankThree.PartTwo.Sec4.Item47Unitary
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.RankThree.PartTwo.Sec4.Item413Orders
 
 public section
 
@@ -18,10 +24,10 @@ open CFSG.Assembly (IsElemAbelian)
 open CFSG.Assembly.RankThreeEven (projSL projSU)
 open CFSG.Assembly.LowTwoRank (StatedProj StatedSU)
 open CFSG.RankThree.PartOne (suQ isCentralPQuot_suQ)
-open CFSG.RankThree.PartOne.KFU (dvec5 diagU diagU_mul permGL permGL_mem_SU permGL_conj_diagU
-  torus6 mem_torus6_iff torus6_pow_eq_one b6 coe_b6 diagU_dvec5_mem_SU suBlock6 suBlock6_injective
+open CFSG.RankThree.PartOne.KFU (dvec5 diagU diagU_mul permGL permGL_mem_SU permGL_conj_diagU torus6
+  mem_torus6_iff torus6_pow_eq_one b6 coe_b6 diagU_dvec5_mem_SU suBlock6 suBlock6_injective
   perfectResidual_centralizer_b6 card_center_range_suBlock6 exists_conj_into_d8Tor_su d8Comb_five
-  IsCentralPQuot exists_toral_quot map_inSubgroup_perfectResidual card_center_mulEquiv)
+  IsCentralPQuot exists_toral_quot map_inSubgroup_perfectResidual)
 
 variable {G : Type} [Group G]
 
@@ -42,7 +48,7 @@ theorem isCentralPQuot_qU : IsCentralPQuot 3 qU :=
     card_K16
 
 noncomputable def projSUEquivU54 : projSU 5 2 2 ≃* U54 :=
-  (MulEquiv.subgroupCongr (Census.projImage_statedSU 5 2 2).symm).trans
+  (MulEquiv.subgroupCongr (PGLModel.projImage_statedSU 5 2 2).symm).trans
     (Census.statedProjEquivProjImage _).symm
 
 theorem card_mu3 : Nat.card (rootsOfUnity 3 K16) = 3 :=
@@ -121,7 +127,7 @@ theorem exists_model_U54 [Finite G] {A Z : Subgroup G}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hAe : IsElemAbelian 3 A := hA.prop
   have hZc : Subgroup.center Z = ⊥ := by
-    have h := card_center_mulEquiv eZ
+    have h := card_center_congr eZ
     rw [Sec4.Item434SmallTwoOther.U54.center_U54, Subgroup.card_bot] at h
     exact Subgroup.eq_bot_of_card_eq _ h
   have hCI : Sec4.CubeInner Z :=
@@ -232,10 +238,6 @@ theorem nonempty_perfectResidual_centralizer_qU {ζ : rootsOfUnity 3 K16} (hζ :
     ((MulEquiv.ofBijective _ ⟨hinj, qU.subgroupMap_surjective H⟩).symm.trans
       ((MulEquiv.subgroupCongr hH).trans
         (MonoidHom.ofInjective (suBlock6_injective σ16 σ16_involutive)).symm))⟩
-
-theorem eq_of_dvd_twentySeven {n : ℕ} (h : n ∣ 3 ^ 3) : n = 1 ∨ n = 3 ∨ n = 9 ∨ n = 27 := by
-  obtain ⟨k, hk, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp h
-  interval_cases k <;> simp
 
 theorem exists_mu3_ne_one : ∃ ζ : rootsOfUnity 3 K16, ζ ≠ 1 := by
   have : Nontrivial (rootsOfUnity 3 K16) :=
@@ -363,7 +365,7 @@ theorem u54LongRoot : U54LongRoot := by
     intro h
     have h1 : C ≤ Z ⊓ Subgroup.centralizer (Z : Set G) :=
       le_inf (h.trans (Subgroup.zpowers_le.mpr hx0Z)) inf_le_right
-    rw [inf_centralizer_self_eq_bot hZc] at h1
+    rw [inf_centralizer_eq_bot_of_center hZc] at h1
     have h2 := Subgroup.card_le_of_le h1
     rw [hC3, Subgroup.card_bot] at h2
     omega
@@ -407,14 +409,12 @@ theorem u54LongRoot : U54LongRoot := by
   have hmapL : U4Lines.mapL e (Subgroup.zpowers x0) = Subgroup.zpowers (qU (tt ζ ζ)) := by
     rw [U4Lines.mapL, hsub, MonoidHom.map_zpowers]
     exact congrArg Subgroup.zpowers hx0e
-  rw [hmapL, top_inf_eq, Item222Proof.centralizer_zpowers_eq (qU (tt ζ ζ))] at e₁
+  rw [hmapL, top_inf_eq, centralizer_zpowers' (qU (tt ζ ζ))] at e₁
   obtain ⟨e₂⟩ := nonempty_perfectResidual_centralizer_qU hζ
   exact ⟨(MulEquiv.subgroupCongr hPR).trans (e₁.trans (e₂.trans (projSLTwoEquivSL K16).symm))⟩
 
 end CFSG.RankThree.PartTwo.Sec21.Item233Res3Proof
 
 namespace CFSG.RankThree.PartTwo.Sec21
-
-theorem u54LongRoot : U54LongRoot := Item233Res3Proof.u54LongRoot
 
 end CFSG.RankThree.PartTwo.Sec21

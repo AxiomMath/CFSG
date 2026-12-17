@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Milestones.ASVolI.C31.J4NP.Base
 public import CFSG.Milestones.ASVolI.C31.J4NP.HClDefs
 public import Certificates.Data.CFSGNative.J4Tree.Node
+import CFSG.Shared.Sporadic.J4_5
 
 public section
 
@@ -21,7 +22,7 @@ theorem burnsideJ4NP_Is2A_sq {x : J} (h : burnsideJ4NP_Is2A x) : x * x = 1 := by
   obtain ⟨g, rfl⟩ := h
   calc g * CFSG.Quasithin.J4Loc.z0 * g⁻¹ * (g * CFSG.Quasithin.J4Loc.z0 * g⁻¹)
       = g * (CFSG.Quasithin.J4Loc.z0 * CFSG.Quasithin.J4Loc.z0) * g⁻¹ := by group
-    _ = 1 := by rw [burnsideJ4NP_z0_sq]; group
+    _ = 1 := by rw [Quasithin.H13.S126C.z0_mul_self]; group
 
 end Node
 

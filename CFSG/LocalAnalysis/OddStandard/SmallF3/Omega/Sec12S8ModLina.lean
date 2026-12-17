@@ -19,13 +19,6 @@ open Polynomial
 variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
 
 omit [Finite W] in
-theorem sec12S8Mod_charTwo (x : W) : x + x = 0 := by
-  have h : (2 : ZMod 2) • x = 0 := by
-    rw [show (2 : ZMod 2) = 0 by decide]
-    simp
-  simpa [two_smul] using h
-
-omit [Finite W] in
 theorem sec12S8Mod_commute_aeval (g c : Module.End (ZMod 2) W) (h : c * g = g * c)
     (p : (ZMod 2)[X]) : c * aeval g p = aeval g p * c := by
   have hc : Commute c g := h

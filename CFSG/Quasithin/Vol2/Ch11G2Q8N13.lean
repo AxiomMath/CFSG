@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11G2Q8LeviG2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -86,10 +87,10 @@ theorem stabQ_three_le_one : stabQ (stdF F 3) ≤ stabQ (stdF F 1) := by
   intro g hg
   refine mem_stabQ.mpr fun w => ⟨fun hw => ?_, fun hw => ?_⟩
   · obtain ⟨t, rfl⟩ := mem_stdF_one_iff.mp hw
-    rw [g2Act_smul]
+    rw [JonesParshall.g2Act_smul]
     exact (stdF F 1).smul_mem t (key g hg)
   · obtain ⟨t, ht⟩ := mem_stdF_one_iff.mp hw
-    rw [← g2Act_inv_apply g w, ht, g2Act_smul]
+    rw [← g2Act_inv_apply g w, ht, JonesParshall.g2Act_smul]
     exact (stdF F 1).smul_mem t (key g⁻¹ ((stabQ (stdF F 3)).inv_mem hg))
 
 theorem stabQ_one_le_three : stabQ (stdF F 1) ≤ stabQ (stdF F 3) := by
@@ -101,9 +102,9 @@ theorem stabQ_one_le_three : stabQ (stdF F 1) ≤ stabQ (stdF F 3) := by
       ring
     have hgz : cgE g (zU0 F) = c • zU0 F := by
       have h := cgE_zI_of_norm (g := g) (w := eu 0 1) (by rw [zI_eu, hN0]) (by
-        rw [hc, zI_smul, zI_eu, zU0, zmk_smul, cayleyNorm_zmk]
+        rw [hc, B5.G2D.zI_smul, zI_eu, zU0, zmk_smul, cayleyNorm_zmk]
         ring)
-      rw [zI_eu, hc, zI_smul, zI_eu] at h
+      rw [zI_eu, hc, B5.G2D.zI_smul, zI_eu] at h
       exact h
     have h0 : cayleyMul (zU0 F) (zI w) = 0 := by
       obtain ⟨h1, h2, h3⟩ := mem_stdF_three.mp hw
@@ -126,18 +127,6 @@ theorem stabQ_one_eq_three : stabQ (stdF F 1) = stabQ (stdF F 3) :=
 section Map
 
 variable {W : Type*} [CommGroup W]
-
-theorem inv_conj_mem_of_conj_mem' {G : Type*} [Group G] {H : Subgroup G} [Finite H] {τ : G}
-    (hτ : ∀ h ∈ H, τ * h * τ⁻¹ ∈ H) : ∀ h ∈ H, τ⁻¹ * h * τ ∈ H := by
-  let φ : ↥H → ↥H := fun h => ⟨τ * h * τ⁻¹, hτ h h.2⟩
-  have hφ : Function.Injective φ := fun a b hab => Subtype.ext (by
-    have h1 : τ * (a : G) * τ⁻¹ = τ * b * τ⁻¹ := congrArg Subtype.val hab
-    exact mul_left_cancel (mul_right_cancel h1))
-  intro h hh
-  obtain ⟨h', hh'⟩ := Finite.surjective_of_injective hφ ⟨h, hh⟩
-  have h1 : τ * (h' : G) * τ⁻¹ = h := congrArg Subtype.val hh'
-  rw [← h1, show τ⁻¹ * (τ * (h' : G) * τ⁻¹) * τ = h' by group]
-  exact h'.2
 
 theorem isFlagW_map {H P : Subgroup (MulAut W)} {Z U : Subgroup W} {q i : ℕ}
     (hU : Ch11.SecA.IsFlagW H P Z q i U) {τ : MulAut W} (hτZ : τ ∈ Ch11.SecA.stabW Z)
@@ -204,7 +193,7 @@ theorem factN13G2_holds : Ch11.SecA.FactN13G2 := by
   intro K _ _ n hn hK W _ _ hW H Z π hπ P hP U₁ U₃ hU₁ hU₃ τ hτZ hτH
   have : CharP K 2 := KGNat.charP_two_of_card (by omega) hK
   have : Finite (MulAut W) := Finite.of_injective _ MulEquiv.toEquiv_injective
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_U0 hK (by omega) hf hc0 hc1 hP
   have hU₁' : Ch11.SecA.IsFlagW H P Z (Nat.card K) 1 U₁ := by rw [hK]; exact hU₁
@@ -220,7 +209,7 @@ theorem factN13G2_holds : Ch11.SecA.FactN13G2 := by
     obtain ⟨S', hS', hc', rfl⟩ := exists_eq_preG_of_isFlagW hW hf hc0 hc1 hg hU₃'
     rw [eq_stdF_of_card hS hc, eq_stdF_of_card hS' hc', ← map_stabQ_eq hf hc0 hc1 g,
       ← map_stabQ_eq hf hc0 hc1 g, stabQ_one_eq_three]
-  have hτH' := inv_conj_mem_of_conj_mem' hτH
+  have hτH' := conj_inv_mem_of_conj_mem hτH
   have hP₁ : P ≤ Ch11.SecA.stabW U₁ := hU₁.2.2.2
   have hP₃ : P ≤ Ch11.SecA.stabW U₃ := hU₃.2.2.2
   have hPH : P ≤ H := hP.1

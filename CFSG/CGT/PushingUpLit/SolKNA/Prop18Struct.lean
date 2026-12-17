@@ -5,6 +5,8 @@ public import CFSG.RankThree.GF2n.ConjModule
 public import CFSG.RankThree.GF2n.NaturalDecomp
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.RankThree.GF2n.BenderStrongWC
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.CGT.Timmesfeld75.L2Defs
 
 public section
 
@@ -19,14 +21,6 @@ open CFSG.RankThree.GF2n
   (conjHom conjEndHom coe_conjHom_apply conjEndHom_apply supIndep_image_of_lattice_hom
     sup_image_of_sup_hom exists_supIndep_natural)
 open scoped MatrixGroups
-
-theorem utri_eq_upperUnipotent' (F : Type) [Field F] : utri F = upperUnipotent F := by
-  ext g
-  rw [mem_utri_iff, mem_upperUnipotent_iff F]
-  have e : ∀ s : F, utriElt s = upperElt F s := fun s =>
-    sl2_ext (by simp [utriElt_apply_00, upperElt]) (by simp [utriElt_apply_01, upperElt])
-      (by simp [utriElt_apply_10, upperElt]) (by simp [utriElt_apply_11, upperElt])
-  simp only [e]
 
 variable {X : Type} [Group X] [Finite X]
 
@@ -94,7 +88,7 @@ theorem exists_sl2_equiv {f : ℕ} (hf : 2 ≤ f) (e : X ⧸ N ≃* PSL(2, Galoi
   have hTeq := hL2.eq_of_isWC hTP hT0 hS.isWC
   rw [← hTeq] at hL2
   obtain ⟨F, hF, hFin, hchar, e', hcard, hmap⟩ := hL2
-  exact ⟨F, hF, hFin, hchar, e', hcard, by rw [hmap, utri_eq_upperUnipotent']⟩
+  exact ⟨F, hF, hFin, hchar, e', hcard, by rw [hmap, RankThree.GF2n.Tim77.utri_eq_upperUnipotent]⟩
 
 theorem struct_psl {f : ℕ} (hf : 2 ≤ f) (e : X ⧸ N ≃* PSL(2, GaloisField 2 f)) :
     ∃ (F : Type) (_ : Field F) (_ : Finite F) (_ : CharP F 2) (ψ : X →* SL(2, F)),

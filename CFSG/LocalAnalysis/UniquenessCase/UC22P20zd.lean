@@ -43,10 +43,6 @@ theorem uc22pwu_swap {D : Data G} {L K K' : Subgroup G} (hL : L ∈ calL D.T D.M
   exact uc22pwu_mem_img_iff hKL (hL.1 g.2) x
 
 omit [Finite G] in
-theorem uc22pwu_cj_inv_cj (s : G) (K : Subgroup G) : uc22p20bCj s⁻¹ (uc22p20bCj s K) = K := by
-  rw [uc22p20b_cj_cj, inv_mul_cancel, uc22p20b_cj_one]
-
-omit [Finite G] in
 theorem uc22pwu_cj_injective (s : G) {A B : Subgroup G} (h : uc22p20bCj s A = uc22p20bCj s B) : A = B := by
   have := congrArg (uc22p20bCj s⁻¹) h
   rwa [uc22pwu_cj_inv_cj, uc22pwu_cj_inv_cj] at this
@@ -131,21 +127,16 @@ theorem uc22pwu_shape_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {n :
   · exact Or.inr (Or.inl (CFSG.Blueprint.LieModel.of_mulEquiv e h))
   · exact Or.inr (Or.inr (uc22p20p_isSU3_of_mulEquiv e h))
 
-theorem uc22pwu_card_center_eq {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) :
-    Nat.card (Subgroup.center Y) = Nat.card (Subgroup.center X) := by
-  rw [← Subgroup.map_center_eq e]
-  exact Subgroup.card_map_of_injective e.injective
-
 theorem uc22pwu_hZ (hu38 : uc22p20oU38Witness) {X : Type} [Group X] [Finite X]
     (hq : CFSG.Open.IsQuasisimple X) (hodd : Odd (Nat.card (Subgroup.center X))) {n : ℕ} (hn : 2 < n)
     (hsh : IsSz X n ∨ IsL2 X n ∨ (n = 3 ∧ IsSU3 X 3)) :
     ∀ p : ℕ, p.Prime → p ∣ 2 ^ n - 1 → ¬ p ∣ Nat.card (Subgroup.center X) := by
   intro p hp hpd hpZ
   rcases hsh with hsh | hsh | ⟨rfl, hsu⟩
-  · rw [uc22p20g_center_bot_of_simple hq (uc22p20g_simple_nonab_SzL2 hn (Or.inl hsh)).1,
+  · rw [PartTwo.Inputs1719.r1asm_center_eq_bot hq (uc22p20g_simple_nonab_SzL2 hn (Or.inl hsh)).1,
       Subgroup.card_bot] at hpZ
     exact hp.one_lt.ne' (Nat.dvd_one.1 hpZ)
-  · rw [uc22p20g_center_bot_of_simple hq (uc22p20g_simple_nonab_SzL2 hn (Or.inr hsh)).1,
+  · rw [PartTwo.Inputs1719.r1asm_center_eq_bot hq (uc22p20g_simple_nonab_SzL2 hn (Or.inr hsh)).1,
       Subgroup.card_bot] at hpZ
     exact hp.one_lt.ne' (Nat.dvd_one.1 hpZ)
   · obtain ⟨-, hU⟩ := hsu

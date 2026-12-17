@@ -45,10 +45,6 @@ theorem mem_pointClass_of_isConj {z r : G} (h : IsConj z r) : r ∈ involutionPo
   obtain ⟨c, hc⟩ := isConj_iff.mp h
   exact ⟨c⁻¹, by rw [← hc]; simp [rightConjugateElem]⟩
 
-theorem isConj_of_mem_pointClass {z r : G} (h : r ∈ involutionPointClass z) : IsConj z r := by
-  obtain ⟨g, rfl⟩ := h
-  exact isConj_iff.mpr ⟨g⁻¹, by simp [rightConjugateElem]⟩
-
 variable [Finite G]
 
 theorem minimalLocalFailure_trivial_pair_two_core_forces_root_two_core_of_conclusions

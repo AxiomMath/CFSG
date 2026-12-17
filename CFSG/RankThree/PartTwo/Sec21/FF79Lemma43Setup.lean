@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec21.FF79Lemma44
 import CFSG.GroupTheory.GL52.Simple
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Shared.RankThree.PartTwo.Sec21.FF79Vocab_2
 
 public section
 
@@ -15,68 +16,6 @@ open CFSG CFSG.RankThree.PartTwo.Sec21
 section Gen
 
 variable {G : Type} [Group G]
-
-theorem s43_mem_cen {x g : G} (h : x * g = g * x) : g ∈ Cen x :=
-  Subgroup.mem_centralizer_singleton_iff.mpr h.symm
-
-theorem s43_cen_comm {x g : G} (hg : g ∈ Cen x) : x * g = g * x :=
-  (Subgroup.mem_centralizer_singleton_iff.mp hg).symm
-
-theorem s43_mem_sup_of_comm {A H : Subgroup G} (hc : ∀ a ∈ A, ∀ h ∈ H, a * h = h * a)
-    {g : G} (hg : g ∈ A ⊔ H) : ∃ a ∈ A, ∃ h ∈ H, g = a * h := by
-  let S : Subgroup G :=
-    { carrier := {g | ∃ a ∈ A, ∃ h ∈ H, g = a * h}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, h, hh, rfl⟩ ⟨a', ha', h', hh', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', h * h', H.mul_mem hh hh', ?_⟩
-        have := hc a' ha' h hh
-        calc a * h * (a' * h') = a * (h * a') * h' := by simp only [mul_assoc]
-          _ = a * (a' * h) * h' := by rw [this]
-          _ = a * a' * (h * h') := by simp only [mul_assoc]
-      one_mem' := ⟨1, A.one_mem, 1, H.one_mem, (one_mul 1).symm⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, h, hh, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, h⁻¹, H.inv_mem hh, ?_⟩
-        have : Commute a h := hc a ha h hh
-        rw [mul_inv_rev]
-        exact ((this.inv_inv).symm.eq) }
-  have hle : A ⊔ H ≤ S := by
-    refine sup_le (fun a ha => ⟨a, ha, 1, H.one_mem, (mul_one a).symm⟩)
-      (fun h hh => ⟨1, A.one_mem, h, hh, (one_mul h).symm⟩)
-  exact hle hg
-
-theorem s43_Jnorm {b : G} {J : Subgroup G} (hstd : FFStandardJ b J) {b₁ : G}
-    (hb₁J : b₁ ∈ J) (hb₁o : orderOf b₁ = 3) :
-    ∀ c ∈ Cen b, ∀ j ∈ J, c * j * c⁻¹ ∈ J := by
-  intro c hc j hj
-  let φ : ↥(Cen b) ≃* ↥(Cen b) := MulAut.conj (⟨c, hc⟩ : ↥(Cen b))
-  have hcomp : CFSG.IsComponent (J.subgroupOf (Cen b)) := hstd.2.1
-  have hcomp' := CFSG.LocalCores.isComponent_map_mulEquiv φ hcomp
-  have hb₁C : b₁ ∈ Cen b := hstd.1 hb₁J
-  have hmem : (⟨b₁, hb₁C⟩ : ↥(Cen b)) ∈ J.subgroupOf (Cen b) := hb₁J
-  have hdvd : 3 ∣ Nat.card (J.subgroupOf (Cen b)) := by
-    have := Subgroup.orderOf_dvd_natCard (J.subgroupOf (Cen b)) hmem
-    rwa [Subgroup.orderOf_mk, hb₁o] at this
-  have hdvd' : 3 ∣ Nat.card ((J.subgroupOf (Cen b)).map φ.toMonoidHom) := by
-    rwa [Subgroup.card_map_of_injective φ.injective]
-  have heq := hstd.2.2 _ hcomp' hdvd'
-  have hjC : j ∈ Cen b := hstd.1 hj
-  have hjK : (⟨j, hjC⟩ : ↥(Cen b)) ∈ J.subgroupOf (Cen b) := hj
-  have : φ ⟨j, hjC⟩ ∈ (J.subgroupOf (Cen b)).map φ.toMonoidHom :=
-    Subgroup.mem_map.mpr ⟨_, hjK, rfl⟩
-  rw [heq] at this
-  exact this
-
-theorem s43_isElementaryAbelian_of_le {p : ℕ} {B A : Subgroup G} (hB : IsElementaryAbelian p B)
-    (hAB : A ≤ B) : IsElementaryAbelian p A := by
-  have hcomm : ∀ a b : A, a * b = b * a := fun a b => by
-    have h := congrArg (fun z : B => (z : G))
-      (hB.toIsMulCommutative.is_comm.comm ⟨a.1, hAB a.2⟩ ⟨b.1, hAB b.2⟩)
-    exact Subtype.ext h
-  refine
-    { is_comm := ⟨hcomm⟩
-      exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.2 fun x => ?_ }
-  exact Subtype.ext (elemPow_eq_one_of_isElementaryAbelian (A := B) x.1 (hAB x.2))
 
 end Gen
 
@@ -147,13 +86,13 @@ theorem setup_of_sec4 {b : G} {J B : Subgroup G} {b₁ b₂ : G} (h4 : FF79Sec4 
   have hBc : ∀ u ∈ B, ∀ v ∈ B, u * v = v * u := fun u hu v hv =>
     congrArg Subtype.val (he27.toIsMulCommutative.is_comm.comm ⟨u, hu⟩ ⟨v, hv⟩)
   have hb₁o : orderOf b₁ = 3 := (s43_orders h4).1
-  have hJn := s43_Jnorm h4.hyp.std hb₁J hb₁o
+  have hJn := br_Jnorm h4.hyp.std hb₁J hb₁o
   have hbJ : b ∉ J := by
     intro hbJ
     have : (⟨b, hbJ⟩ : J) ∈ Subgroup.center J := by
       rw [Subgroup.mem_center_iff]
       intro g
-      exact Subtype.ext (s43_cen_comm (hJC g.2)).symm
+      exact Subtype.ext (cen_comm (hJC g.2)).symm
     rw [hZ, Subgroup.mem_bot] at this
     have h1 : b = 1 := congrArg Subtype.val this
     rw [h1, orderOf_one] at hbo
@@ -181,7 +120,7 @@ theorem setup_of_sec4 {b : G} {J B : Subgroup G} {b₁ b₂ : G} (h4 : FF79Sec4 
     · exact hkv
     · exact absurd hkv hne
   have he9 : IsElemAb 3 2 (B ⊓ J) :=
-    ⟨s43_isElementaryAbelian_of_le he27 inf_le_left, hcard9⟩
+    ⟨PartOne.AlphaTheory.isElementaryAbelian_of_le_alpha he27 inf_le_left, hcard9⟩
   have hzB : Subgroup.zpowers b ≤ B := Subgroup.zpowers_le.mpr hbB
   have hzJ : Subgroup.zpowers b ⊓ (B ⊓ J) = ⊥ := by
     rw [Subgroup.eq_bot_iff_forall]
@@ -206,12 +145,12 @@ theorem setup_of_sec4 {b : G} {J B : Subgroup G} {b₁ b₂ : G} (h4 : FF79Sec4 
     exact Subgroup.eq_of_le_of_card_ge (sup_le hzB inf_le_left)
       (by rw [hprod, hcardB]; norm_num)
   have hbC : b ∈ CenS J := Subgroup.mem_centralizer_iff.mpr fun j hj =>
-    (s43_cen_comm (hJC hj)).symm
+    (cen_comm (hJC hj)).symm
   have hBC : B ⊓ CenS J = Subgroup.zpowers b := by
     refine le_antisymm ?_ (le_inf hzB (Subgroup.zpowers_le.mpr hbC))
     rintro x ⟨hxB, hxC⟩
     have hx : x ∈ Subgroup.zpowers b ⊔ (B ⊓ J) := by rw [hsup]; exact hxB
-    obtain ⟨a, ha, u, hu, rfl⟩ := s43_mem_sup_of_comm hcommzB hx
+    obtain ⟨a, ha, u, hu, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcommzB hx
     have hu' : u ∈ CenS J := by
       have := (CenS J).mul_mem ((CenS J).inv_mem ((Subgroup.zpowers_le.mpr hbC) ha)) hxC
       simpa using this

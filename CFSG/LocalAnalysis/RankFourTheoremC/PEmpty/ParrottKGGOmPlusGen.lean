@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.ParrottKGGOmPlusFrame
 public import CFSG.LieType.SeitzGeneration.RootPairOrthTailCenter
 public import CFSG.LieType.SeitzGeneration.RootPairOrthModel
 public import CFSG.HardMathSupport.Timmesfeld.Proving.OmegaEmbed
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -23,7 +25,7 @@ theorem semilinear_eichler_apply {K V : Type*} [Field K] [AddCommGroup V] [Modul
   · have hu : Q (T u) = 0 := by rw [hTQ, h.1, map_zero]
     have hw : polar Q (T u) (T w) = 0 := by rw [hpol, h.2, map_zero]
     rw [eichler_apply h.1 h.2, eichler_apply hu hw, hpol, hpol, hTQ]
-    simp only [map_sub, map_add, map_smulₛₗ, RingEquiv.coe_toRingHom, map_mul]
+    simp only [map_sub, map_add, map_smulₛₗ, RingHom.coe_coe, map_mul]
   · have h' : ¬(Q (T u) = 0 ∧ polar Q (T u) (T w) = 0) := by
       rwa [hTQ, hpol, map_eq_zero_iff σ σ.injective, map_eq_zero_iff σ σ.injective]
     rw [eichler_of_not h, eichler_of_not h']
@@ -33,10 +35,6 @@ namespace KGF
 
 open CFSG.ComponentClassification.UnbalancedCatalog CFSG.LieType.SeitzGeneration.RootPairOrth
   CFSG.HardMathSupport.Timmesfeld.Proving
-
-theorem starNat_lt_six {a : ℕ} (ha : a < 6) : starNat a < 6 := by
-  unfold starNat
-  split_ifs <;> omega
 
 theorem starNat_starNat {a : ℕ} (ha : a < 6) : starNat (starNat a) = a := by
   interval_cases a <;> decide
@@ -59,7 +57,7 @@ variable {F : Type} [Field F]
   hyp := Finset.univ.filter fun a => a.val < 6
   star a := ⟨starNat a.val, starNat_lt hd a⟩
   star_mem a ha := Finset.mem_filter.mpr ⟨Finset.mem_univ _,
-    starNat_lt_six (Finset.mem_filter.mp ha).2⟩
+    CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.ParrottKGGOmPlus.KGE.starNat_lt (Finset.mem_filter.mp ha).2⟩
   star_star a ha := Fin.ext (starNat_starNat (Finset.mem_filter.mp ha).2)
   star_ne a ha h := starNat_ne (Finset.mem_filter.mp ha).2 (congrArg Fin.val h)
   Q_single a ha := hQ a (Finset.mem_filter.mp ha).2
@@ -90,7 +88,7 @@ theorem polar_comp_equivFun_symm_single {ι V : Type*} [Fintype ι] [DecidableEq
     [AddCommGroup V] [Module F V] (Q : QuadraticForm F V) (b : Basis ι F V) {a s : ι}
     (h : ∀ j, polar Q (b a) (b j) = if j = s then 1 else 0) (w : ι → F) :
     polar (Q.comp (b.equivFun.symm : (ι → F) →ₗ[F] V)) (Pi.single a 1) w = w s := by
-  simp only [polar_comp_linearMap, LinearEquiv.coe_coe]
+  simp only [polar_comp_linearMap, LinearEquiv.coe_toLinearMap]
   rw [Basis.equivFun_symm_single, Basis.equivFun_symm_apply, ← polarBilin_apply_apply, map_sum]
   simp only [map_smul, polarBilin_apply_apply, h, smul_eq_mul, mul_ite, mul_one, mul_zero,
     Finset.sum_ite_eq', Finset.mem_univ, ite_true]
@@ -102,7 +100,7 @@ variable {V V' : Type*} [AddCommGroup V] [Module F V] [AddCommGroup V'] [Module 
 
 theorem nondegenerate_of_iso (e : V ≃ₗ[F] V') (he : ∀ x, Q' (e x) = Q x)
     (hQ : (polarBilin Q).Nondegenerate) : (polarBilin Q').Nondegenerate := by
-  refine CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun x hx => ?_
+  refine nondegenerate_polarBilin fun x hx => ?_
   have h : ∀ y, polar Q (e.symm x) y = 0 := fun y => by
     rw [← polar_iso e he, LinearEquiv.apply_symm_apply]
     exact hx (e y)
@@ -149,9 +147,9 @@ theorem elementaryGroup_le_of_adapted {d : ℕ} (hd : 6 ≤ d) {Q : QuadraticFor
   set Q' : QuadraticForm F (Fin d → F) :=
     Q.comp (b.equivFun.symm : (Fin d → F) →ₗ[F] (Fin d → F)) with hQ'
   have he : ∀ x, Q' (b.equivFun x) = Q x := fun x => by
-    rw [hQ', QuadraticMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+    rw [hQ', QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
   have hQs : ∀ a : Fin d, a.val < 6 → Q' (Pi.single a 1) = 0 := fun a ha => by
-    rw [hQ', QuadraticMap.comp_apply, LinearEquiv.coe_coe, Basis.equivFun_symm_single]
+    rw [hQ', QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap, Basis.equivFun_symm_single]
     exact hbQ a ha
   have hps : ∀ a : Fin d, a.val < 6 → ∀ w : Fin d → F,
       polar Q' (Pi.single a 1) w = w ⟨starNat a.val, starNat_lt hd a⟩ := by
@@ -191,7 +189,7 @@ theorem semilinear_equivFun_symm_fixed {ι : Type*} [Fintype ι] (b : Basis ι F
     T (b.equivFun.symm x) = b.equivFun.symm x := by
   rw [Basis.equivFun_symm_apply, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [map_smulₛₗ, RingEquiv.coe_toRingHom, hx, hb]
+  rw [map_smulₛₗ, RingHom.coe_coe, hx, hb]
 
 theorem restrictFix_mem_orthogonalGroup {Q : QuadraticForm F V} (hTQ : ∀ v, Q (T v) = σ (Q v))
     {g : V ≃ₗ[F] V} (hgO : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q)

@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartOne.KSP6.Outer
 public import CFSG.RankThree.PartOne.KSP6.Transport
 public import CFSG.RankThree.PartOne.KC.SymplecticInnerPlaneCore
 public import CFSG.RankThree.PartOne.S15K.Row2
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -26,7 +28,7 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
 theorem conj_injective_sp :
     Function.Injective (MulAut.conj : StatedSp 3 K →* MulAut (StatedSp 3 K)) := by
-  obtain ⟨f, hf⟩ := exists_card_eq_two_pow (K := K)
+  obtain ⟨f, hf⟩ := orthMinus_card_eq_two_pow (F := K)
   have hf1 : 1 ≤ f := by
     by_contra h
     have : f = 0 := by omega
@@ -51,11 +53,6 @@ theorem conj_injective_sp :
     rw [← map_mul, ← map_mul, h3]
   rw [hcenter, Subgroup.mem_bot] at h1
   exact hbij.1 (h1.trans (map_one (proj 3 K)).symm)
-
-theorem mulAut_mul_conj_mul_inv {L : Type} [Group L] (t : MulAut L) (g : L) :
-    t * MulAut.conj g * t⁻¹ = MulAut.conj (t g) := by
-  ext x
-  simp [MulAut.mul_apply, MulAut.conj_apply]
 
 theorem isSylowOf_unipotent :
     IsSylowOf 2 ((unipotent 3 K).map (MulAut.conj : StatedSp 3 K →* MulAut (StatedSp 3 K)))
@@ -84,9 +81,9 @@ theorem stable_unipotent {T : Subgroup (MulAut (StatedSp 3 K))}
     exact this.1
   have h1 : t * MulAut.conj u * t⁻¹ ∈ T ⊓ InnL (StatedSp 3 K) := by
     refine ⟨T.mul_mem (T.mul_mem ht hcj) (T.inv_mem ht), ?_⟩
-    rw [mulAut_mul_conj_mul_inv]
+    rw [mul_conj_mul_inv]
     exact ⟨t u, rfl⟩
-  rw [hT, mulAut_mul_conj_mul_inv] at h1
+  rw [hT, mul_conj_mul_inv] at h1
   obtain ⟨u', hu', hu'e⟩ := h1
   have := conj_injective_sp hu'e
   rwa [← this]
@@ -119,7 +116,7 @@ theorem card_siegel_centralizer_le {T : Subgroup (MulAut (StatedSp 3 K))}
     rw [← hvy] at hcomm
     have h2 : t * MulAut.conj v * t⁻¹ = MulAut.conj v := by
       rw [hcomm, mul_assoc, mul_inv_cancel, mul_one]
-    rw [mulAut_mul_conj_mul_inv] at h2
+    rw [mul_conj_mul_inv] at h2
     exact hinj h2
   choose vof hvof1 hvof2 using key
   have hle : Nat.card ↥(((siegelRadicalSp 3 K).map
@@ -142,7 +139,7 @@ theorem pushingUpS_eq_siegel (hq : 2 < Nat.card K) {T : Subgroup (MulAut (Stated
     pushingUpS T =
       (siegelRadicalSp 3 K).map (MulAut.conj : StatedSp 3 K →* MulAut (StatedSp 3 K)) := by
   classical
-  obtain ⟨f, hf⟩ := exists_card_eq_two_pow (K := K)
+  obtain ⟨f, hf⟩ := orthMinus_card_eq_two_pow (F := K)
   have hinj := conj_injective_sp (K := K)
   set cj : StatedSp 3 K →* MulAut (StatedSp 3 K) := MulAut.conj with hcj
   have hVU : (siegelRadicalSp 3 K).map cj ≤ (unipotent 3 K).map cj :=
@@ -285,7 +282,7 @@ theorem xHat_normalized {T : Subgroup (MulAut (StatedSp 3 K))}
           (MulAut.conj : StatedSp 3 K →* MulAut (StatedSp 3 K)) := by
   intro t ht x hx
   obtain ⟨x₀, hx₀, rfl⟩ := hx
-  rw [mulAut_mul_conj_mul_inv]
+  rw [mul_conj_mul_inv]
   exact ⟨t x₀, longRoot_stable (stable_unipotent hT ht) x₀ hx₀, rfl⟩
 
 theorem hA_sp {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hpq : p ∣ Nat.card K - 1) :

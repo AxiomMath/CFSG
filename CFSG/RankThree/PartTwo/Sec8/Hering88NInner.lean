@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec8.Hering88NG2TwoResidual
 import CFSG.HardMathSupport.Lang.E27Lie.TrialityTwo
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res7ProofD4N
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts3ProofPairModels
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -59,7 +60,7 @@ theorem isInnerAut_of_residual_projSL (h47 : Sec4.Inputs47ClassesD4)
       rcases hL1 with hD | hG
       · obtain ⟨-, K, _, _, σ, hKc, hσ, ⟨e⟩⟩ := Item812Res7.exists_trialityD4_model hD
         have hK2 : ringChar K = 2 :=
-          Item8KFacts3.ringChar_eq_two_of_card (f := 3) (by rw [hKc]; norm_num)
+          exc_ringChar_two (n := 3) (by rw [hKc]; norm_num)
         have hα3 : (KFacts.inducedAutHom L e ⟨b, hbN⟩) ^ 3 = 1 :=
           KFacts.inducedAutHom_pow_eq_one L e hbN hb3
         have hαout : ¬ KFacts.IsInnerAut (KFacts.inducedAutHom L e ⟨b, hbN⟩) :=
@@ -86,7 +87,7 @@ theorem isInnerAut_of_residual_projSL (h47 : Sec4.Inputs47ClassesD4)
     · rw [card_inSubgroup_perfectResidual_of_isoGTwoEven_one hG2b] at hcard
       norm_num at hcard
     · have hdvd := Subgroup.card_dvd_of_le
-        (Item87Proof.residual_le (barCentralizer (Subgroup.zpowers b) L))
+        (PartOne.FieldFix.inSubgroup_perfectResidual_le_self (barCentralizer (Subgroup.zpowers b) L))
       rw [hcard, h216] at hdvd
       norm_num at hdvd
   · intro h1

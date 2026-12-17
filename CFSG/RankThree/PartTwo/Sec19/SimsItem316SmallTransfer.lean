@@ -63,7 +63,7 @@ theorem false_of_invariant_addSubgroup [Finite G] {L : Subgroup G} (hL : IsShort
     exact u.2
   have hZW : blockZ L ≤ W := by
     intro z hz
-    have hzU : z ∈ blockU L := blockZ_le_blockU L hz
+    have hzU : z ∈ blockU L := Quasithin.H13.Ch4.G2Ru.blockZ_le_blockU L hz
     have hk : (⟨z, hzU⟩ : blockU L) ∈ β.ker := by
       rw [hβker]
       exact hz

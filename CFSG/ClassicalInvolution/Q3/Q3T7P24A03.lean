@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T7P24A02
 public import CFSG.ClassicalInvolution.Asc77.AscT7EFrame
 import CFSG.ClassicalInvolution.Q3.Q3T7P24EngA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -235,14 +236,14 @@ theorem false_of_not_four_dvd (hΩ : Asc77.HypOmegaMod Ω)
     intro x hx
     rcases hx with h | h
     · subst x
-      refine mem_normalizer_closure_pair ?_ ?_
+      refine OddStandard.SmallF3.HarrisU33.S4A.mem_normalizer_closure_pair_of_conj_mem ?_ ?_
       · rw [hrz, hZ]
         exact Or.inr (Or.inl rfl)
       · rw [hrj, hZ, ← hzj']
         exact Or.inr (Or.inr (Or.inr rfl))
     · rw [Set.mem_singleton_iff] at h
       subst x
-      refine mem_normalizer_closure_pair ?_ ?_
+      refine OddStandard.SmallF3.HarrisU33.S4A.mem_normalizer_closure_pair_of_conj_mem ?_ ?_
       · rw [htz, hZ]
         exact Or.inr (Or.inr (Or.inr rfl))
       · rw [htj, hZ]
@@ -259,7 +260,7 @@ theorem false_of_not_four_dvd (hΩ : Asc77.HypOmegaMod Ω)
       conjSub w (Subgroup.zpowers u), conjSub_mono hd.U_le_K, ?_, isPGroup_conjSub w hU2,
       by rw [natCard_conjSub, Nat.card_zpowers]; exact hd.four_le⟩
     · have hzZ : w * z * w⁻¹ ∈ Subgroup.closure ({z, j} : Set G) :=
-        conj_mem_of_mem_normalizer (hH₀Z hw) (Subgroup.subset_closure (by simp))
+        conj_mem_of_mem_normalizer' (hH₀Z hw) (Subgroup.subset_closure (by simp))
       rw [hZ] at hzZ
       rcases hzZ with h | h | h | h
       · exact absurd (conj_eq_one_iff.mp h) hd.uinv.ne_one
@@ -594,14 +595,14 @@ theorem W_le_closure (c : Q3CL.Thompson.Ctx Ω W) (F : Frame4 Ω W)
         show σ.img = F.ρ.img * F.ρ₃.img * F.ρ.img⁻¹
         rw [hinv]
         exact e1
-      rw [inf_W_conj_of_img c F.ρ.r_mem_normalizer σ F.ρ₃ hval, hKW, ← h₃, conjSub_zpowers', r₃]
+      rw [inf_W_conj_of_img c F.ρ.r_mem_normalizer σ F.ρ₃ hval, hKW, ← h₃, ExactLayer.conjSub_zpowers, r₃]
       exact Subgroup.zpowers_le.mpr (Wc.mul_mem hx₃ hx₁)
     · have e1 : σ.img = F.ρ'.img * F.ρ₃.img * F.ρ'.img := congrArg Subtype.val h
       have hval : σ.img = Thompson.piG W F.ρ'.r * F.ρ₃.img * (Thompson.piG W F.ρ'.r)⁻¹ := by
         show σ.img = F.ρ'.img * F.ρ₃.img * F.ρ'.img⁻¹
         rw [hinv]
         exact e1
-      rw [inf_W_conj_of_img c F.ρ'.r_mem_normalizer σ F.ρ₃ hval, hKW, ← h₃, conjSub_zpowers', t₃]
+      rw [inf_W_conj_of_img c F.ρ'.r_mem_normalizer σ F.ρ₃ hval, hKW, ← h₃, ExactLayer.conjSub_zpowers, t₃]
       exact Subgroup.zpowers_le.mpr (Wc.mul_mem hx₃ hx₂)
     · have e1 : σ.img = F.ρ.img * F.ρ'.img * F.ρ₃.img * F.ρ'.img * F.ρ.img :=
         congrArg Subtype.val h
@@ -613,7 +614,7 @@ theorem W_le_closure (c : Q3CL.Thompson.Ctx Ω W) (F : Frame4 Ω W)
           (Thompson.piG W (F.ρ.r * F.ρ'.r))⁻¹ := by
         rw [hpm, mul_inv_rev, hinv, hinv, e1]
         simp only [mul_assoc]
-      rw [inf_W_conj_of_img c hm σ F.ρ₃ hval, hKW, ← h₃, conjSub_zpowers']
+      rw [inf_W_conj_of_img c hm σ F.ρ₃ hval, hKW, ← h₃, ExactLayer.conjSub_zpowers]
       have : (F.ρ.r * F.ρ'.r) * x₃ * (F.ρ.r * F.ρ'.r)⁻¹ = x₃ * x₁ * x₂ := by
         calc (F.ρ.r * F.ρ'.r) * x₃ * (F.ρ.r * F.ρ'.r)⁻¹
             = F.ρ.r * (F.ρ'.r * x₃ * F.ρ'.r⁻¹) * F.ρ.r⁻¹ := by group

@@ -2,7 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenElems
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenLocalCore
-public import Certificates.Certificate17450
+import Certificates.Kernel.BabyMonster.SevenLocal
 
 public section
 
@@ -157,7 +157,7 @@ theorem bMat_locals :
     bMat sThree = sm CFSG.KC.BM.SevenLocal.s3 ∧ bMat sFour = sm CFSG.KC.BM.SevenLocal.s4 ∧
       bMat fSeven = sm CFSG.KC.BM.SevenLocal.f ∧ bMat uOne = sm CFSG.KC.BM.SevenLocal.u1 ∧
       bMat uTwo = sm CFSG.KC.BM.SevenLocal.u2 := by
-  obtain ⟨-, h3, h4, hf, h1, h2, -⟩ := Certificates.certificate17450
+  obtain ⟨-, h3, h4, hf, h1, h2, -⟩ := CertificateChecks.KernelBM.SevenFacts.fact17450
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [h3, sThree, CFSG.KC.BM.SevenFacts.w3W]
     simp only [map_mul, map_pow, bMat_ySeven, bMat_tauOne, bMat_tauTwo, bMat_eSeven]
@@ -174,6 +174,6 @@ theorem localParts_of_certificate :
     LocalParts alphaB xSeven tauOne sThree sFour fSeven uOne uTwo := by
   obtain ⟨h3, h4, hf, h1, h2⟩ := bMat_locals
   exact localParts_of bMat_alphaB bMat_xSeven bMat_tauOne h3 h4 hf h1 h2
-    Certificates.certificate17450.2.2.2.2.2.2
+    CertificateChecks.KernelBM.SevenFacts.fact17450.2.2.2.2.2.2
 
 end CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenLocal

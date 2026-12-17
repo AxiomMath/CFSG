@@ -12,12 +12,6 @@ open CFSG.Open CFSG.Quasithin
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem oTwoUpper_idem_eq (X : Subgroup G) : oTwoUpper (oTwoUpper X) = oTwoUpper X := by
-  apply le_antisymm (oTwoUpper_le _)
-  refine (Subgroup.closure_le _).mpr fun x hx => ?_
-  exact mem_oTwoUpper_of_odd (mem_oTwoUpper_of_odd hx.1 hx.2) hx.2
-
 theorem exists_Y0_eq {K D : Subgroup G} (hDK : D ≤ K) (hD2 : IsPGroup 2 D)
     (hDi : ¬ 2 ∣ (D.subgroupOf K).index)
     (hK : Nonempty (OTwoQuot K ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 4) (ZMod 2))) :

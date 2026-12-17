@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.C31BasicPf
 public import CFSG.Quasithin.Background.C31SporPf
 public import CFSG.Quasithin.Background.C31NonLie
 public import CFSG.Quasithin.Background.KGSchurMult2Pf
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 

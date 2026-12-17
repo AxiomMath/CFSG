@@ -25,14 +25,6 @@ private abbrev p9uRMD_A (m : ℕ) (i₀ : Fin m) :=
     a (Pi.single i₀ 1) = Pi.single i₀ 1 ∧
       ∀ w ∈ dEvenStab m (Pi.single i₀ 1), a * w * a⁻¹ ∈ dEvenStab m (Pi.single i₀ 1)}
 
-private lemma p9uRMD_if_decide_neg_one {x : ZMod 3} (hx : x = 1 ∨ x = -1) :
-    (if decide (x = -1) = true then (-1 : ZMod 3) else 1) = x := by
-  rcases hx with h | h
-  · rw [h]
-    decide +kernel
-  · rw [h]
-    decide +kernel
-
 private noncomputable def p9uRMD_monSigma {m : ℕ} (hm : 6 ≤ m) (i₀ : Fin m)
     (a : p9uRMD_A m i₀) : Equiv.Perm (Fin m) :=
   (qtwoDRMStab_D_monomial hm i₀ a.1 a.2.1 a.2.2).choose

@@ -9,11 +9,12 @@ public import Certificates.Kernel.SporSch.Ru.SmallFacts
 public import Certificates.Kernel.SporSch.Ru.R2257P
 public import Certificates.Kernel.SporSch.Ru.Rows2
 public import CFSG.Sporadic.Schreier.RuCheckCentersInputs
-public meta import CFSG.Sporadic.Schreier.RuCheckSylow
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Sporadic.Schreier.RuCheckLocalBase
-public import CFSG.Sporadic.Schreier.RuCheckOrbitsBase
 public import CFSG.Sporadic.Schreier.RuRestrictBase
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -41,26 +42,6 @@ theorem cLI1 : canonK 1920 11 (mask 11) (1920 * 11) (RuLI1920 1) = true := by qu
 theorem eLen1 : Nat.beq (lenNL (ebfsK Ns0 Ns1 Ns0I Ns1I Z).2.1) 7 = true := by quickRfl
 theorem eLen2 : Nat.beq (lenNL (ebfsK Ns0 Ns1 Ns0I Ns1I Z).2.2) 7 = true := by quickRfl
 theorem cK0 : Nat.beq (rcnt (RuKS.LR 0)) 512 = true := by quickRfl
-
-theorem toArray_getD {l : List Nat} {i : Nat} (hi : i < l.length) : l.toArray[i]! = l.getD i 0 := by
-  rw [getElem!_pos _ i (by simpa using hi), List.getElem_toArray, List.getD_eq_getElem?_getD,
-    List.getElem?_eq_getElem hi, Option.getD_some]
-
-theorem bool_eq_of_iff {a b : Bool} (h : a = true ↔ b = true) : a = b := by
-  cases a <;> cases b <;> simp_all
-
-theorem allLt_eq_allN {n : Nat} {f g : Nat → Bool} (h : ∀ i < n, f i = g i) : allLt n f = allN n g :=
-  bool_eq_of_iff ⟨fun hf => allN_of_forall fun i hi => (h i hi) ▸ allLt_iff.1 hf i hi,
-    fun hg => allLt_iff.2 fun i hi => (h i hi).symm ▸ allN_spec hg i hi⟩
-
-theorem lt_of_blt {a b : Nat} (h : Nat.blt a b = true) : a < b := Nat.le_of_ble_eq_true h
-
-theorem beq_false_of_ne {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
-theorem not_true_or (b : Bool) : (!true || b) = b := by cases b <;> rfl
 
 theorem cEi {i : Nat} (hi : i < 7) : canonK 4060 12 (mask 12) (4060 * 12) (EA i) = true :=
   allN_spec cE i hi
@@ -140,11 +121,11 @@ theorem eFacts : ruEArr.size = 7 ∧ ruEPar.size = 7 ∧ ruEGen.size = 7 ∧ ruE
     rw [e_eq hi, h1]
     exact h2
   · have h := allN_spec eTree i hi
-    rw [beq_false_of_ne (by omega : i ≠ 0), Bool.false_or, sb_eq, sb_eq] at h
+    rw [CFSG.nbeqF (by omega : i ≠ 0), Bool.false_or, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
     obtain ⟨hp, h⟩ := (bAnd_iff _ _).1 h
     obtain ⟨hg, h⟩ := (bAnd_iff _ _).1 h
-    have hp' : (ebfsK Ns0 Ns1 Ns0I Ns1I Z).2.1.getD i 0 < i := lt_of_blt hp
-    have hg' : (ebfsK Ns0 Ns1 Ns0I Ns1I Z).2.2.getD i 0 < 2 := lt_of_blt hg
+    have hp' : (ebfsK Ns0 Ns1 Ns0I Ns1I Z).2.1.getD i 0 < i := CFSG.lt_of_blt hp
+    have hg' : (ebfsK Ns0 Ns1 Ns0I Ns1I Z).2.2.getD i 0 < 2 := CFSG.lt_of_blt hg
     rw [par_eq hi, gen_eq hi]
     refine ⟨hp', hg', ?_⟩
     rw [e_eq hi, conj_eq hg' (by omega), eqA_canon (cEi hi) (cConj hg' (by omega)), h]
@@ -152,23 +133,23 @@ theorem eFacts : ruEArr.size = 7 ∧ ruEPar.size = 7 ∧ ruEGen.size = 7 ∧ ruE
     refine ⟨j, hj, ?_⟩
     rw [conj_eq hg hi, e_eq hj, eqA_canon (cConj hg hi) (cEi hj), h]
   · have h := allN_spec (allN_spec eDist i hi) j hj
-    rw [beq_false_of_ne hij, Bool.false_or] at h
+    rw [CFSG.nbeqF hij, Bool.false_or] at h
     rw [e_eq hi, e_eq hj, eqA_canon (cEi hi) (cEi hj)]
     cases e : Nat.beq (EA i) (EA j)
     · rfl
     · rw [e] at h
       exact absurd h Bool.false_ne_true
   · have h := allN_spec eNe i hi
-    rw [e_eq hi, RuB1K.idA_eq, eqA_canon (cEi hi) RuB1K.cId]
+    rw [e_eq hi, RuPres.hidA, eqA_canon (cEi hi) RuB1K.cId]
     cases e : Nat.beq (EA i) (pidn 4060 12)
     · rfl
     · rw [e] at h
       exact absurd h Bool.false_ne_true
-  · rw [e_eq hi, compA_unpack (cEi hi) (cEi hi), RuB1K.idA_eq,
+  · rw [e_eq hi, compA_unpack (cEi hi) (cEi hi), RuPres.hidA,
       eqA_canon (canonK_pcomp (cEi hi) (cEi hi)) RuB1K.cId]
     exact allN_spec eSq i hi
   · have h := allN_spec (allN_spec eProd i hi) j hj
-    rw [beq_false_of_ne hij, Bool.false_or] at h
+    rw [CFSG.nbeqF hij, Bool.false_or] at h
     obtain ⟨k, hk, h⟩ := anyK_spec h
     refine ⟨k, hk, ?_⟩
     rw [e_eq hi, e_eq hj, e_eq hk, compA_unpack (cEi hi) (cEi hj),
@@ -221,7 +202,7 @@ theorem zkFacts : all2 1920 ruKLevels (fun g => !(allLt 8 fun k => ruComm1920 g 
     (rowsK ZK.all)
   have hA : (allLt 8 fun k => ruComm1920 (unpack 1920 11 G) (ruKF k)) =
       allN 8 (fun k => cm G (RuT1920.L (Nat.add 14 k))) :=
-    allLt_eq_allN fun k hk => by
+    KernelU6.Sec3.allLt_congrN fun k hk => by
       rw [kf_eq (by omega)]
       exact comm_eq hG (cLj (by omega))
   unfold zkpK at h
@@ -230,7 +211,7 @@ theorem zkFacts : all2 1920 ruKLevels (fun g => !(allLt 8 fun k => ruComm1920 g 
   · rfl
   · rw [hc] at h
     have h' : bIf(Nat.beq G (pidn 1920 11), true, anyK 7 (fun i => Nat.beq G (RF i))) = true := h
-    rw [not_true_or, RuP.idA_eq, eqA1920 hG RuP.cId]
+    rw [CFSG.not_true_or, RuP.idA_eq, eqA1920 hG RuP.cId]
     cases e : Nat.beq G (pidn 1920 11)
     · rw [e] at h'
       have h'' : anyK 7 (fun i => Nat.beq G (RF i)) = true := h'
@@ -266,14 +247,14 @@ theorem tstep_spec {k : Nat} (hk : k < 120) (h1 : 1 ≤ k) : parT k < k ∧ genT
         (gen2 (RuLI1920 0) (RuLI1920 1) (genT k)) = TO (Nat.add (Nat.mul 7 k) i) := by
   have h := TS.all k hk
   unfold tstep at h
-  rw [beq_false_of_ne (by omega : k ≠ 0), sb_eq, sb_eq] at h
+  rw [CFSG.nbeqF (by omega : k ≠ 0), CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   have h' : bAnd(Nat.blt (parT k) k, bAnd(Nat.blt (genT k) 2, allN 7 (fun i =>
       Nat.beq (qc (qc (gen2 (RuT1920.L 0) (RuT1920.L 1) (genT k))
         (TO (Nat.add (Nat.mul 7 (parT k)) i))) (gen2 (RuLI1920 0) (RuLI1920 1) (genT k)))
         (TO (Nat.add (Nat.mul 7 k) i))))) = true := h
   obtain ⟨hp, h'⟩ := (bAnd_iff _ _).1 h'
   obtain ⟨hg, h'⟩ := (bAnd_iff _ _).1 h'
-  exact ⟨lt_of_blt hp, lt_of_blt hg, fun i hi => Nat.eq_of_beq_eq_true (allN_spec h' i hi)⟩
+  exact ⟨CFSG.lt_of_blt hp, CFSG.lt_of_blt hg, fun i hi => Nat.eq_of_beq_eq_true (allN_spec h' i hi)⟩
 
 theorem hs : ∀ k, 1 ≤ k → k < 120 → parT k < k ∧ genT k < 2 ∧ ∀ i < 7, tupA k i =
     compA 1920 (compA 1920 (ruField1920 0)[genT k]! (tupA (parT k) i))
@@ -336,7 +317,7 @@ theorem hKJ : all2 1920 ruKLevels (fun g => !(allLt 6 fun j => ruComm1920 g (ruJ
     (rowsK CJ.all)
   have hA : (allLt 6 fun j => ruComm1920 (unpack 1920 11 G) (ruJF j)) =
       allN 6 (fun j => cm G (RuT1920.L (Nat.add 24 j))) :=
-    allLt_eq_allN fun j hj => by
+    KernelU6.Sec3.allLt_congrN fun j hj => by
       rw [jf_eq (by omega)]
       exact comm_eq hG (cLj (by omega))
   unfold cjpK at h
@@ -348,7 +329,7 @@ theorem hKJ : all2 1920 ruKLevels (fun g => !(allLt 6 fun j => ruComm1920 g (ruJ
         siftK 1920 11 (mask 11) (1920 * 11) (pidn 1920 11) RuJS2.LR RuJS2.TRI RuJS2.BP 2 0 G) =
           true := h
     obtain ⟨-, h2⟩ := (bAnd_iff _ _).1 h'
-    rw [not_true_or]
+    rw [CFSG.not_true_or]
     exact siftK_sound RuSF.bindsJ RuSF.pJ RuJS2.hl rfl (range_of_canonK hG) h2
 
 open Certificates in

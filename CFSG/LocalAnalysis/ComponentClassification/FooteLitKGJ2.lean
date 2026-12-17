@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitKGA5
 public import CFSG.Sporadic.SmallOddCore.J2Local
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,13 +25,13 @@ theorem card_centralizer_dvd_of_J2
   have hc : Nat.card ↥(centralizer ({t} : Set G)) =
       Nat.card ↥(j2P ⊓ centralizer ({u} : Set (Equiv.Perm (Fin 315)))) := by
     rw [← Subgroup.card_map_of_injective (f := θ.toMonoidHom) θ.injective,
-      map_centralizer_equiv θ t,
+      map_centralizer_singleton_eq θ t,
       ← Subgroup.card_map_of_injective (f := j2P.subtype) j2P.subtype_injective,
       map_centralizer_subtype]
     rfl
   obtain ⟨-, -, -, hrows, hcover, -, hshape, -⟩ :=
     ctuc_j2_all_involution_fixed_subgroups_odd_core_trivial
-  obtain ⟨r, hr, g, hg, hug⟩ := hcover u (j2P_le_j2R huP) hu2
+  obtain ⟨r, hr, g, hg, hug⟩ := hcover u (GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinJ2.le_j2R huP) hu2
   obtain ⟨-, -, hrouter, -, hcard, -⟩ := hrows r hr
   have hrP : tp 315 r.rep ∈ j2P := by
     have : tp 315 r.rep = g⁻¹ * u * g := by rw [hug]; group

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census423Three.AlphaCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -20,7 +21,7 @@ theorem alphaVanishes_of_local_inner (hZ : Subgroup.center X = ⊥)
     (H3 : ∀ g : X, (∀ q ∈ qRes b₁, g * q * g⁻¹ = q) → ¬ 3 ∣ orderOf g → g = 1) :
     AlphaVanishes X D := by
   intro Y hY
-  have hinj := conj_injective_of_center hZ
+  have hinj := conj_inj_of_center_bot hZ
   set B := (D.map (MulAut.conj : X →* MulAut X)).subgroupOf Y with hB
   have hJ : thetaJ 3 B = ⊥ := thetaJ_eq_bot_of_local hZ H1 H2 hY
   have hT : thetaT 3 B = ⊥ := by

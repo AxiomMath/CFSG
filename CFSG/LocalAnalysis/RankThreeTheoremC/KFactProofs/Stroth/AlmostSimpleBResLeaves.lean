@@ -36,12 +36,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.RelativePairInputs
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.Background.B5Statement
 public import CFSG.RankThree.PartOne.KC.LinearSubfieldPointwise
@@ -50,29 +47,14 @@ public import CFSG.RankThree.PartOne.RF4.FinalSec66
 public import CFSG.RankThree.PartOne.S11b.OuterPrimeTwoSporadicOpen
 public import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
 public import Certificates.Certificate3122
@@ -97,6 +79,20 @@ public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
 public import Certificates.Certificate9124
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -239,7 +235,7 @@ theorem chevTwoOuterFixesPair_suzuki : ChevTwoOuterFixesPair LieIndexSuzuki := b
     have : Finite (CFSG.BenderSuzuki.MatrixGroups.SuzukiMatrixGroup m) :=
       Finite.of_equiv L eL.toEquiv
     set E' := E.map eL.toMonoidHom with hE'
-    have := isElementaryAbelian_of_isElemAbelian (CFSG.Open.IsElemAbelian.map hE eL.toMonoidHom)
+    have := RankThree.PartTwo.Sec13.F135Last.r5b_isElementaryAbelian_of_isElemAbelian (CFSG.Open.IsElemAbelian.map hE eL.toMonoidHom)
     have hE'c : Nat.card E' = p ^ 2 := by
       rw [hE', Subgroup.card_map_of_injective eL.injective]
       exact hEc

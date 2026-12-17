@@ -11,18 +11,6 @@ open Subgroup CFSG.Open CFSG.LocalAnalysis.RankThreeTheoremC.A6.I1435
 
 variable {Y : Type} [Group Y] [Finite Y]
 
-omit [Finite Y] in
-private theorem map_conj_eq_self {B : Subgroup Y} {k : Y} (hk : k ∈ B) :
-    B.map (MulAut.conj k).toMonoidHom = B := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact B.mul_mem (B.mul_mem hk hy) (B.inv_mem hk)
-  · intro hx
-    refine ⟨k⁻¹ * x * k, B.mul_mem (B.mul_mem (B.inv_mem hk) hx) hk, ?_⟩
-    show k * (k⁻¹ * x * k) * k⁻¹ = x
-    group
-
 private theorem exists_conj_mem_of_le {P : Sylow 3 Y} {B V : Subgroup Y}
     (hPB : (P : Subgroup Y) ≤ B) (hVB : V ≤ B) (hV : IsPGroup 3 V) :
     ∃ k ∈ B, ∀ v ∈ V, k * v * k⁻¹ ∈ (P : Subgroup Y) := by
@@ -63,7 +51,7 @@ theorem eq_normalizer_thompsonSubgroup (P : Sylow 3 Y) (e : ↥(P : Subgroup Y) 
       rw [← map_mul, ← map_mul, hab]
     · rw [card_map_of_injective (MulAut.conj k).injective, hV27]
   have hX : (B ⊓ normalizer (V : Set Y)).map (MulAut.conj k).toMonoidHom = B ⊓ N₁ := by
-    rw [map_inf_eq _ _ _ (MulAut.conj k).injective, map_conj_eq_self hkB,
+    rw [map_inf_eq _ _ _ (MulAut.conj k).injective, UniquenessCase.PartOne.Section8.k891centaz_map_conj_self hkB,
       map_equiv_normalizer_eq, ← hV', hV'J]
   have h4X : 4 ∣ Nat.card (B ⊓ N₁ : Subgroup Y) := by
     rw [← hX, card_map_of_injective (MulAut.conj k).injective]

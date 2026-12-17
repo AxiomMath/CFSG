@@ -75,7 +75,7 @@ theorem run_factsN : LK 0 = pidn 243 8 ∧ PLK 0 = 0 ∧
   refine ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, fun k hk => ?_,
     distinctK_inj h4, Nat.eq_of_beq_eq_true h5⟩
   have := allN_spec h3 k hk
-  rwa [strictB_eq] at this
+  rwa [CFSG.KS.PF.strictB_eqP] at this
 
 include h in
 theorem PP_LN {k : Nat} (hk : k < N) : PP 243 8 (LK k) :=

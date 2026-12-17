@@ -30,7 +30,7 @@ theorem sup_mem_invariant {A X K Y M T P : Subgroup G} (hC : Ctx155 A X K Y M T)
     (Sylow155F.r_le_u155 hE hRP).trans (Subgroup.le_normalizer.trans
       (normalizer_le_normalizer_pPrimeCoreOf 3 _))
   exact ⟨le_top, isPiSubgroup_piCompl_sup hR3 hU0.2.1 hRU0,
-    le_normalizer_sup (Sylow155B1.le_normalizer_r hC) hU0.2.2⟩
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Sylow155B1.le_normalizer_r hC) hU0.2.2⟩
 
 theorem sup_le_u155 {A X K Y M T P : Subgroup G} (hE : End155N A X K Y M T P)
     (hRP : CFSG.Open.pCoreOf 2 Y ≤ P) :
@@ -40,7 +40,7 @@ theorem sup_le_u155 {A X K Y M T P : Subgroup G} (hE : End155N A X K Y M T P)
 theorem p_le_normalizer_sup {A X K Y M T P : Subgroup G} (hE : End155N A X K Y M T P) :
     P ≤ Subgroup.normalizer
       ((CFSG.Open.pCoreOf 2 Y ⊔ pPrimeCoreOf 3 (u155 A M X) : Subgroup G) : Set G) :=
-  le_normalizer_sup (le_sup_left.trans (Sylow155F.sup_le_normalizer_r hE))
+  Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (le_sup_left.trans (Sylow155F.sup_le_normalizer_r hE))
     (Sylow155B1.p_le_normalizer_of_host hE (normalizer_le_normalizer_pPrimeCoreOf 3 _))
 
 end Sylow155S

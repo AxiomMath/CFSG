@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10Reselect.JGroup
 public import CFSG.Quasithin.Vol2.Ch10Reselect.GLemma
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,28 +15,6 @@ open CFSG.Quasithin.Vol2.Ch10 CFSG.Quasithin.Vol2.Ch10.SecA
 open scoped IsMulCommutative commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private lemma homog_mem_conjugate {H : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  unfold CFSG.conjugate
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hh
-  · intro hx
-    exact ⟨g * x * g⁻¹, hx, by simp [mul_assoc]⟩
-
-omit [Finite G] in
-private lemma homog_normalizer_inf {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro h
-  constructor
-  · rintro ⟨hhA, hhB⟩
-    exact ⟨(hA h).mp hhA, (hB h).mp hhB⟩
-  · rintro ⟨hgA, hgB⟩
-    exact ⟨(hA h).mpr hgA, (hB h).mpr hgB⟩
 
 omit [Finite G] in
 private lemma homog_normalizer_of_comm {V K : Subgroup G} {a : G}
@@ -54,29 +35,6 @@ private lemma homog_normalizer_of_comm {V K : Subgroup G} {a : G}
       rwa [key] at h2
     rw [hc h hhV] at hah
     exact hah
-
-omit [Finite G] in
-private lemma homog_normalizer_centralizer {L0 : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (L0 : Set G)) :
-    g ∈ Subgroup.normalizer ((Subgroup.centralizer (L0 : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hc s hs
-    have hs' : g⁻¹ * s * g⁻¹⁻¹ ∈ L0 :=
-      (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) s).mp hs
-    rw [inv_inv] at hs'
-    have h := hc _ hs'
-    calc s * (g * c * g⁻¹) = g * ((g⁻¹ * s * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * s * g)) * g⁻¹ := by rw [h]
-      _ = (g * c * g⁻¹) * s := by group
-  · intro hd s hs
-    have hs' : g * s * g⁻¹ ∈ L0 := (Subgroup.mem_normalizer_iff.mp hg s).mp hs
-    have h := hd _ hs'
-    calc s * c = g⁻¹ * ((g * s * g⁻¹) * (g * c * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * c * g⁻¹) * (g * s * g⁻¹)) * g := by rw [h]
-      _ = c * s := by group
 
 omit [Finite G] in
 theorem commutator_mem_of_sectionIso {X C J' K : Subgroup G} (h : IsXSectionIso X C J' K) {x : G}
@@ -138,21 +96,21 @@ theorem irrPlus_homog (h37 : Vol2Native.A37ForSQTKCat)
   have hJN : J ≤ Subgroup.normalizer (CFSG.conjugate J t : Set G) :=
     fun a ha => homog_normalizer_of_comm hcomm hJtV (hJV ha)
   have hVN : V ≤ Subgroup.normalizer (C : Set G) := fun v hv =>
-    homog_normalizer_inf (Subgroup.le_normalizer (hVR hv)) (homog_normalizer_centralizer (hVM hv))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hVR hv)) (mem_normalizer_centralizer_of_mem_normalizer (hVM hv))
   have hH : conjClosure J T ≤ Subgroup.normalizer (C : Set G) := by
     rw [hV_eq]
     exact sup_le (hJV.trans hVN) (hJtV.trans hVN)
-  obtain ⟨v, hv, c, hc, rfl⟩ := mem_sup_of_le_normalizer hH (hJ'V hj')
+  obtain ⟨v, hv, c, hc, rfl⟩ := mem_sup_of_normalizer hH (hJ'V hj')
   rw [hV_eq] at hv
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_le_normalizer hJN hv
+  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_normalizer hJN hv
   obtain ⟨b₀, hb₀def⟩ : ∃ b₀ : G, b₀ = t * b * t⁻¹ := ⟨_, rfl⟩
   have hb_eq : b = t⁻¹ * b₀ * t := by rw [hb₀def]; group
-  have hb₀J : b₀ ∈ J := by rw [hb₀def]; exact homog_mem_conjugate.mp hb
+  have hb₀J : b₀ ∈ J := by rw [hb₀def]; exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hb
   have hb₀U : b₀ ∈ U := hJU hb₀J
   have hb₀V : b₀ ∈ V := hJV hb₀J
   have hbR : b ∈ R := hVR (hJtV hb)
   have htN : t ∈ Subgroup.normalizer ((Subgroup.centralizer (L0 : Set G) : Subgroup G) : Set G) :=
-    homog_normalizer_centralizer (hTM ht)
+    mem_normalizer_centralizer_of_mem_normalizer (hTM ht)
   have hCsub : C ≤ Subgroup.centralizer (L0 : Set G) := inf_le_right
   have hbx : ∀ x ∈ CFSG.conjugate L t, b⁻¹ * (x * b * x⁻¹) ∈ C := by
     intro x hx
@@ -194,7 +152,7 @@ theorem irrPlus_homog (h37 : Vol2Native.A37ForSQTKCat)
   have hwC : ∀ y ∈ L, b₀⁻¹ * (y * b₀ * y⁻¹) ∈ Subgroup.centralizer (L0 : Set G) := by
     intro y hy
     have hxmem : t⁻¹ * y * t ∈ CFSG.conjugate L t := by
-      rw [homog_mem_conjugate]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have e : t * (t⁻¹ * y * t) * t⁻¹ = y := by group
       rw [e]
       exact hy
@@ -221,7 +179,7 @@ theorem irrPlus_homog (h37 : Vol2Native.A37ForSQTKCat)
     intro l hl
     have hlV : l * b₀ * l⁻¹ ∈ V :=
       (Subgroup.mem_normalizer_iff.mp
-        (CFSG.Quasithin.Vol2.Ch10Reselect.le_normalizer_fsuVM_of_L T L I hl) b₀).mp hb₀V
+        (SecB.L_le_normalizer_fsuVM T L I hl) b₀).mp hb₀V
     have hcm : b₀ * (l * b₀ * l⁻¹) = (l * b₀ * l⁻¹) * b₀ := hcomm b₀ hb₀V _ hlV
     have e : l * b₀ * l⁻¹ * b₀⁻¹ = b₀⁻¹ * (l * b₀ * l⁻¹) := by
       calc l * b₀ * l⁻¹ * b₀⁻¹ = b₀⁻¹ * (b₀ * (l * b₀ * l⁻¹)) * b₀⁻¹ := by group

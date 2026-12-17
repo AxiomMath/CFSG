@@ -101,3 +101,36 @@ theorem Ctx.commutator_centralizer_B (hc : Ctx M Q Z B) (h : GlobalModelData M Q
   exact Subgroup.commutator_mem_commutator hxC hyC
 
 end CFSG.RankThree.GF2n.Stroth80
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80.Gl37
+open CFSG
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G} {Z : Subgroup G} {K : Type} [Field K] [Finite K] {γ : G → K} {M₀ : Tim79.QuadModel Q Z K γ}
+
+omit [Finite G] [Finite K] in
+public theorem img_le_of_le_sup_Z (h : GlobalModelData M Q Z γ M₀) {C D : Subgroup G}
+    (hC : C ≤ Q) (hDC : D ≤ C ⊔ Z) : M₀.img D ≤ M₀.img C := by
+  have hle : C ⊔ Z ≤ M₀.lift (M₀.img C) := by
+    refine sup_le (fun u hu => ⟨hC hu, M₀.pi_mem_img hu (hC hu)⟩) (fun z hz => ?_)
+    refine ⟨h.reg.V_le hz, ?_⟩
+    rw [(M₀.π_ker z (h.reg.V_le hz)).mpr hz]
+    exact AddSubgroup.zero_mem _
+  rintro _ ⟨x, hxD, -, rfl⟩
+  exact (hle (hDC hxD)).2
+
+end CFSG.RankThree.GF2n.Stroth80.Gl37
+
+namespace CFSG.RankThree.GF2n.Stroth80
+
+public theorem tsm_sup_le_lift {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
+    {K : Type} [Field K] [Finite K] {γ : G → K} {M₀ : Tim79.QuadModel Q Z K γ}
+    (hc : Ctx M Q Z B) (h : GlobalModelData M Q Z γ M₀) :
+    (B ⊔ Z : Subgroup G) ≤ M₀.lift (M₀.img B) := by
+  refine sup_le (fun u hu => ⟨hc.le hu, M₀.pi_mem_img hu (hc.le hu)⟩) (fun z hz => ?_)
+  refine ⟨h.reg.V_le hz, ?_⟩
+  rw [(M₀.π_ker z (h.reg.V_le hz)).mpr hz]
+  exact AddSubgroup.zero_mem _
+
+end CFSG.RankThree.GF2n.Stroth80

@@ -45,7 +45,7 @@ theorem ggA2EightRA_holds : GGTablePKnownR fun p n labJ labX => GGRegimeA2Eight 
       tara_le_twoLocalRank_of_torusLift (p := 7) (by norm_num) hT e hperf
     omega
   ·
-    exact absurd hdvdq (ggA8Nbr_not_seven_dvd_two_pow_add_one labX.n)
+    exact absurd hdvdq (not_seven_dvd_two_pow_add_one labX.n)
 
 end CFSG.StandardType
 

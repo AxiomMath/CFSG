@@ -9,6 +9,7 @@ public import CFSG.Sporadic.Schreier.ONPermArr
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.SporSch.HNF5KronTSound
 import CFSG.Certificates.Kernel.PackSetSound
+import CFSG.Init.Core
 
 public section
 
@@ -55,12 +56,12 @@ theorem canonU (k : Nat) (hk : k < 62) : Canon5 (su k) := (entKU hk).1
 
 theorem specL {K : Nat} (hK : K < 62) : HNI.L K < 62 ∧ HNI.R K < 62 := by
   have hs := CFSG.KC.Pack.allN_spec specLt K hK
-  rw [CFSG.KC.Pack.band_iff, Nat.blt_eq, Nat.blt_eq] at hs
+  rw [CFSG.band_true, Nat.blt_eq, Nat.blt_eq] at hs
   exact hs
 
 theorem specLU {K : Nat} (hK : K < 62) : HNIU.L K < 62 ∧ HNIU.R K < 62 := by
   have hs := CFSG.KC.Pack.allN_spec HNInvolU.specLt K hK
-  rw [CFSG.KC.Pack.band_iff, Nat.blt_eq, Nat.blt_eq] at hs
+  rw [CFSG.band_true, Nat.blt_eq, Nat.blt_eq] at hs
   exact hs
 
 theorem canonX (i : Nat) (hi : i < 462) : canon5 (sx 58 i) = true := by
@@ -103,19 +104,15 @@ theorem cols_eq {K l : Nat} (hK : K < 62) (ho : HNI.OP K = 3) (hl : HNI.L K = l)
     subst hl
     exact (entK hK).2.2.2 ho (canon _ (specL hK).1))).2
 
-theorem rows_eq {X T : Nat → Nat} (h : allN 133 (fun i => Nat.beq (X i) (T i)) = true) :
-    rows5 X = rows5 T :=
-  rows5_congr fun i hi => Nat.eq_of_beq_eq_true (allN_spec h i hi)
-
 theorem isId {X : Nat → Nat} (h : allN 133 (fun i => Nat.beq (X i) (idRow5 i)) = true) :
     (rows5 X == idM 133) = true :=
   eqId5_sound fun i hi => Nat.eq_of_beq_eq_true (allN_spec h i hi)
 
 theorem rowsA_eq : rowsA = rows5 (sx 0) := by
-  rw [HNStrong.rowsA_eq, rows_eq eqA]
+  rw [HNStrong.rowsA_eq, HNIntr.rows_eq eqA]
 
 theorem rowsB_eq : rowsB = rows5 (sx 1) := by
-  rw [HNStrong.rowsB_eq, rows_eq eqB]
+  rw [HNStrong.rowsB_eq, HNIntr.rows_eq eqB]
 
 theorem F_eq {j : Nat} (hj : j < 17) : F j = rows5 (sx (4 + j)) := by
   have := allN_spec eqH j hj
@@ -213,7 +210,7 @@ theorem U_eq : wordM (seedSel rowsA rowsB) LocalData.outerWord = rows5 (su 59) :
   simp only [chainUB, List.all_eq_true, List.mem_range, Bool.and_eq_true, beq_iff_eq] at hc
   have hl : ∀ l ∈ LocalData.outerWord, ltc l < 62 := fun l h => by
     rcases outer_mem l h with rfl | rfl <;> decide
-  rw [HNSeeds.rowsA_eq, HNSeeds.rowsB_eq, ← rows_eq HNInvolU.eqA, ← rows_eq HNInvolU.eqB]
+  rw [HNSeeds.rowsA_eq, HNSeeds.rowsB_eq, ← HNIntr.rows_eq HNInvolU.eqA, ← HNIntr.rows_eq HNInvolU.eqB]
   have := wordM5_chain (Ms := seedSel (rows5 (su 0)) (rows5 (su 1))) (LT := fun l => su (ltc l))
     (Q := fun t => su (1 + t)) (w := LocalData.outerWord) (by rw [outer_len]; omega)
     (fun l h => sel_rowsU (outer_mem l h)) (fun l h => canonU _ (hl l h))
@@ -229,7 +226,7 @@ theorem U_eq : wordM (seedSel rowsA rowsB) LocalData.outerWord = rows5 (su 59) :
     exact this
 
 theorem Ui_eq : invM 5 133 (rows5 (su 59)) = rows5 (sx 34) := by
-  rw [rows_eq eqUi]
+  rw [HNIntr.rows_eq eqUi]
   exact invM5_eq (canonU 59 (by omega)) (canonU 60 (by omega)) fun i hi => by
     rw [mulEU (K := 61) (l := 59) (r := 60) (by omega) rfl rfl rfl i hi]
     exact Nat.eq_of_beq_eq_true (allN_spec id61 i hi)
@@ -401,9 +398,6 @@ theorem tau_get {i : Nat} (hi : i < 462) : tauIdx[i]! = HNTau i := by
   rw [tauIdx, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn, hf]
   rfl
 
-theorem bnot {b : Bool} (h : Bool.not b = true) : b = false := by
-  cases b <;> simp_all
-
 theorem facts : involChecks rowsA rowsB (rowsOf 5 133 LocalData.normalizerPayload)
     (rowsOf 5 133 LocalData.involutionPayload) tauIdx labMasks = true := by
   obtain ⟨xsz, xget, xall⟩ := xvec5_sound (MT := HNI.MT) (kA := 21) (kB := 22) (kV := 58)
@@ -424,19 +418,19 @@ theorem facts : involChecks rowsA rowsB (rowsOf 5 133 LocalData.normalizerPayloa
   refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨?_, strongOK⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · rw [regs_ok.1]
     rfl
-  · rw [U_eq, Ui_eq, rows_eq eqUi, mulM5_sound (canonU 59 (by omega)) (canonU 60 (by omega))
+  · rw [U_eq, Ui_eq, HNIntr.rows_eq eqUi, mulM5_sound (canonU 59 (by omega)) (canonU 60 (by omega))
       (mulEU (K := 61) (l := 59) (r := 60) (by omega) rfl rfl rfl)]
     exact isId id61
   · rw [U_eq, Ui_eq, D_eq, hS, hC,
       mul_eq (K := 37) (l := 33) (r := 34) (by omega) (by omega) (by omega) rfl rfl rfl,
-      mul_eq (K := 38) (l := 37) (r := 35) (by omega) (by omega) (by omega) rfl rfl rfl, rows_eq e38]
+      mul_eq (K := 38) (l := 37) (r := 35) (by omega) (by omega) (by omega) rfl rfl rfl, HNIntr.rows_eq e38]
     exact beq_self_eq_true _
   · rw [hC, mul_eq (K := 39) (l := 36) (r := 36) (by omega) (by omega) (by omega) rfl rfl rfl]
     exact isId id39
   · rw [hC]
     obtain ⟨i, hi, hn⟩ := anyN_spec ne36
     refine notId5_sound (canon 36 (by omega)) ⟨i, hi, fun he => ?_⟩
-    have := bnot hn
+    have := Bool.eq_false_of_not_eq_true' hn
     rw [he, Nat.beq_refl] at this
     exact absurd this (by decide)
   · rw [hC, hCt, rootVec_eq, mulVec5_sound (canon 40 (by omega)) (canon 57 (by omega) 0 (by omega)),
@@ -444,13 +438,13 @@ theorem facts : involChecks rowsA rowsB (rowsOf 5 133 LocalData.normalizerPayloa
     exact beq_self_eq_true _
   · rw [hS, rowsA_eq,
       mul_eq (K := 41) (l := 35) (r := 0) (by omega) (by omega) (by omega) rfl rfl rfl,
-      mul_eq (K := 42) (l := 0) (r := 35) (by omega) (by omega) (by omega) rfl rfl rfl, rows_eq e41]
+      mul_eq (K := 42) (l := 0) (r := 35) (by omega) (by omega) (by omega) rfl rfl rfl, HNIntr.rows_eq e41]
     exact beq_self_eq_true _
   · rw [hS, rowsA_eq, rowsB_eq, W_eq,
       mul_eq (K := 53) (l := 35) (r := 1) (by omega) (by omega) (by omega) rfl rfl rfl,
       mul_eq (K := 54) (l := 52) (r := 53) (by omega) (by omega) (by omega) rfl rfl rfl,
       mul_eq (K := 55) (l := 52) (r := 35) (by omega) (by omega) (by omega) rfl rfl rfl,
-      mul_eq (K := 56) (l := 1) (r := 55) (by omega) (by omega) (by omega) rfl rfl rfl, rows_eq e54]
+      mul_eq (K := 56) (l := 1) (r := 55) (by omega) (by omega) (by omega) rfl rfl rfl, HNIntr.rows_eq e54]
     exact beq_self_eq_true _
   · rw [rowsA_eq, rowsB_eq, rootVec_eq, x0_eq, xsz]
     rfl

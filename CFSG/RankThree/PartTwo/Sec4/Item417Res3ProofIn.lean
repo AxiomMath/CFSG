@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRestJ3
 import CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRestON
 import CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRestG2
 import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Models.PGL
+import CFSG.Shared.Models.Transport
 
 public section
 
@@ -18,11 +21,6 @@ open CFSG.ComponentClassification.TBLit (GriessMultipliersAllModels)
 
 
 namespace Res417Three
-
-theorem pow_eq_one_of_dvd_zmod {a N : ℕ} (h : a ∣ N) (x : Multiplicative (ZMod a)) :
-    x ^ N = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one, nsmul_eq_mul, (ZMod.natCast_eq_zero_iff _ _).mpr h, zero_mul]
 
 theorem pow_twelve_multiplier_U43 (x : Multiplier.generic .PSU 4 3 1 ×
     Multiplier.exceptional .PSU 4 3 1) : x ^ 12 = 1 := by
@@ -38,7 +36,7 @@ theorem pow_twelve_eq_one_of_center_U43 (hGA : GriessMultipliersAllModels) {Q : 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hadm : CFSG.Assembly.LowTwoRank.StatedLieAdmissible .PSU 4 3 1 :=
     ⟨Nat.prime_three, le_rfl, by norm_num, by decide⟩
-  have hm := KFacts.KS21Mult.lieModel_of_mulEquiv φ (KFacts.KS21Mult.lieModel_projSU hadm)
+  have hm := KFacts.KS21Mult.lieModel_of_mulEquiv φ (PGLModel.lieModel_projSU hadm)
   obtain ⟨eT⟩ := (hGA _ .PSU 4 3 1 hm).2
   set e₀ := MulEquiv.refl (Q ⧸ Subgroup.center Q)
   have hq := PerfectCover.centralQuotientMap_surjective e₀

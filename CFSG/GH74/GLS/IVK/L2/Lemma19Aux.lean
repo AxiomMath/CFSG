@@ -15,27 +15,6 @@ section Residual
 
 variable {X : Type*} [Group X]
 
-theorem oPrimeResidual_normal_gen (p : ℕ) : (oPrimeResidual p X).Normal := by
-  constructor
-  intro n hn g
-  unfold oPrimeResidual at hn ⊢
-  induction hn using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨k, hk⟩ := hx
-    apply Subgroup.subset_closure
-    refine ⟨k, ?_⟩
-    rw [conj_pow, hk]
-    group
-  | one => simp
-  | mul a b _ _ ha hb =>
-    have : g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
-    rw [this]
-    exact Subgroup.mul_mem _ ha hb
-  | inv a _ ha =>
-    have : g * a⁻¹ * g⁻¹ = (g * a * g⁻¹)⁻¹ := by group
-    rw [this]
-    exact Subgroup.inv_mem _ ha
-
 theorem mem_oPrimeResidual_of_pow {p k : ℕ} {x : X} (h : x ^ (p ^ k) = 1) :
     x ∈ oPrimeResidual p X :=
   Subgroup.subset_closure ⟨k, h⟩

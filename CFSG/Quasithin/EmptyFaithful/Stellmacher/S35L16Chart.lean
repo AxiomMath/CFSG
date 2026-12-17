@@ -25,13 +25,6 @@ open S34 (Cb)
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G} {β α' : Geo H M}
 
 omit [Finite G] in
-theorem isPGroup_bar2 {δ : Geo H M} (c : Chart2 δ) {A : Subgroup G} (hA : A ≤ stab δ)
-    (h : IsPGroup 2 A) : IsPGroup 2 (c.bar A) := by
-  have h1 : IsPGroup 2 (A.subgroupOf (stab δ)) :=
-    h.of_equiv (Subgroup.subgroupOfEquivOfLe hA).symm
-  exact h1.map c.θ
-
-omit [Finite G] in
 theorem isElemAb_bar2 {δ : Geo H M} (c : Chart2 δ) {A : Subgroup G} (hA : IsElemAbelian 2 A) :
     IsElemAb (c.bar A) := by
   refine ⟨fun a ha => ?_, fun a ha b hb => ?_⟩
@@ -43,7 +36,7 @@ theorem isElemAb_bar2 {δ : Geo H M} (c : Chart2 δ) {A : Subgroup G} (hA : IsEl
     obtain ⟨w, hw, rfl⟩ := c.mem_bar_iff.mp hb
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (F7.isElemAbelian_comm hA hu hw)
+    exact Subtype.ext (StandardType.a8nr_comm_of_mem hA hu hw)
 
 omit [Finite G] in
 theorem isQuad_bar2 {δ : Geo H M} (c : Chart2 δ) {A : Subgroup G} (hAs : A ≤ stab δ)
@@ -54,7 +47,7 @@ theorem isQuad_bar2 {δ : Geo H M} (c : Chart2 δ) {A : Subgroup G} (hAs : A ≤
   obtain ⟨r, hr, rfl⟩ := (c.mem_img_iff').mp hw
   refine (c.comm_mem_iff u r).mp ?_
   have hun : (u : G) ∈ Subgroup.normalizer (Cb δ : Set G) :=
-    S34.bl12_stab_le_normalizer_Cb δ u.2
+    S34.stab_le_normalizer_Cb δ u.2
   have hK : commSec A (Cb δ) (Vn δ) ≤ fixSecIn (Subgroup.zpowers (u : G)) (Cb δ) (Vn δ) := by
     refine sup_le ?_ ?_
     · rw [Subgroup.commutator_le]

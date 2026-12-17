@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.A5Rows
 public import CFSG.LocalAnalysis.QuasithinUnique.CatalogBridgeLinear
 public import CFSG.Quasithin.Background.FFC4Real
 public import Certificates.Data.A5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -284,31 +285,6 @@ theorem false_of_alt7_eq (hc : Cond1321 G L v) (hGL : G = L)
 
 end Exclude
 
-theorem nonempty_sl2_four_equiv_alt5 {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4) :
-    Nonempty (Matrix.SpecialLinearGroup (Fin 2) K ≃* ↥(alternatingGroup (Fin 5))) := by
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K = 2 ^ 2 := by rw [← Nat.card_eq_fintype_card, hK]; norm_num
-  have : CharP K 2 := charP_of_card_eq_prime_pow (p := 2) (f := 2) hcard
-  have hZ : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
-    refine center_sl_eq_bot fun r hr => ?_
-    have h1 : (r + 1) ^ 2 = 0 := by
-      rw [add_sq, hr, mul_one, one_pow, two_mul, CharTwo.add_self_eq_zero, add_zero,
-        CharTwo.add_self_eq_zero]
-    have h2 : r + 1 = 0 := pow_eq_zero_iff (by norm_num) |>.mp h1
-    calc r = (r + 1) - 1 := by ring
-      _ = 1 := by rw [h2, zero_sub, CharTwo.neg_eq]
-  let ePSL : Matrix.ProjectiveSpecialLinearGroup (Fin 2) K ≃*
-      Matrix.SpecialLinearGroup (Fin 2) K :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K) :=
-    CFSG.BenderSuzuki.External.huppert_II_6_13 2 le_rfl (Or.inr (by omega))
-      (Or.inr (by omega))
-  have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) K) := ePSL.symm.isSimpleGroup
-  have h60 : Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) = 60 := by
-    rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hK]
-    norm_num
-  exact nonempty_mulEquiv_alternatingGroup_five_of_card_sixty h60
-
 theorem factA5Rows1321 : FactA5Rows1321 := by
   intro V _ _ hV G L v hB4 hc hrow
   have hq : CFSG.IsQuasisimple ↥L := hB4.2.2.1
@@ -323,7 +299,7 @@ theorem factA5Rows1321 : FactA5Rows1321 := by
       obtain ⟨K, hKf, hKfin, hchar, hK, hR⟩ := h'
       obtain ⟨π, hπ⟩ := hR
       have hK4 : Nat.card K = 4 := by simpa using hK
-      obtain ⟨e5⟩ := nonempty_sl2_four_equiv_alt5 hK4
+      obtain ⟨e5⟩ := S153D.nonempty_SL_two_four_equiv_alt_five hK4
       have hA5 : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
         alternatingGroup.isSimpleGroup (by simp)
       have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) K) :=
@@ -341,7 +317,7 @@ theorem factA5Rows1321 : FactA5Rows1321 := by
           exact ha (MonoidHom.mem_ker.1 (h ▸ Subgroup.mem_top g))
       exact ⟨K, hKf, hKfin, hK4, ⟨(MulEquiv.ofBijective π' ⟨hinj, hπ'⟩).symm⟩⟩
   obtain ⟨e⟩ := hiso
-  obtain ⟨e5⟩ := nonempty_sl2_four_equiv_alt5 hK
+  obtain ⟨e5⟩ := S153D.nonempty_SL_two_four_equiv_alt_five hK
   exact false_of_alt5 hB4 hc (e.trans e5)
 
 theorem factSymRows1321 : FactSymRows1321 := by
@@ -349,7 +325,7 @@ theorem factSymRows1321 : FactSymRows1321 := by
   obtain ⟨⟨n, hn, π, hπ, -⟩, -⟩ := h5
   have hn5 : 5 ≤ n := by rcases hn with rfl | rfl <;> norm_num
   obtain ⟨e⟩ := nonempty_mulEquiv_of_realizesVia (G64.symDn_faithful hn5) hπ
-  obtain ⟨f⟩ := nonempty_commutator_equiv_alternating hn5 e
+  obtain ⟨f⟩ := commutator_equiv_alternating hn5 e
   have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr (by omega)
   have : IsSimpleGroup ↥(alternatingGroup (Fin n)) :=
     alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; exact hn5)

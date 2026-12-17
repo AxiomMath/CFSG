@@ -37,17 +37,17 @@ public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartTwo.Sec4.Census.WiringDoubleCover
 public import CFSG.Sporadic.FischerOddCore.AlmostSimple
 public import CFSG.Sporadic.FischerOddCore.PairComp
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.InvCentralizerBounds
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import Certificates.Certificate9124
+import Certificates.Kernel.Sporadic.Suz.Order2306
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
 
 public section
 
@@ -59,7 +59,7 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Raw.Orb CFSG.KS.PSearch CFSG.KS.Hy
   CFSG.KC.Misc.ArrEnum CFSG.KC.B3S3K CertificateChecks.KernelSpor
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzT
   CFSG.RankThree.Native
-open CFSG.Sporadic.SuzOddCore (suzM smallChain smallChain_arrays smallChain_check smallChain_valid
+open CFSG.Sporadic.SuzOddCore (suzM smallChain smallChain_arrays smallChain_valid
   smallChain_originalSubgroup mem_suzM_iff_siftA smallStrongArrs smallBaseNat)
 open CFSG.Monster.B.Co2 (permOfArr)
 
@@ -69,15 +69,11 @@ theorem prep_of_permB13637 {p : ℕ} (hp : permB 1782 11 p = true) :
     PRep 1782 11 p (permOfArr 1782 (unpack 1782 11 p)) :=
   prep_of_rep (rep_of_validA (validA_of hp))
 
-theorem prep_eq13637 {P : ℕ} {g h : Equiv.Perm (Fin 1782)} (hg : PRep 1782 11 P g)
-    (hh : PRep 1782 11 P h) : g = h :=
-  Equiv.ext fun x => Fin.ext ((hg x).symm.trans (hh x))
-
 theorem mem_of_inPK {g : ℕ}
     (h : inPK 1782 11 SuzC.LR SuzC.TRI SuzC.BP g = true) :
     permB 1782 11 g = true ∧ permOfArr 1782 (unpack 1782 11 g) ∈ suzM := by
   unfold inPK at h
-  rw [bAnd_eqS, Bool.and_eq_true] at h
+  rw [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨hp, hs⟩ := h
   refine ⟨hp, (mem_suzM_iff_siftA (rep_of_validA (validA_of hp))).1 ?_⟩
   obtain ⟨h1, -, h3⟩ := permOK_facts (n := 1782) (w := 11) hp
@@ -101,7 +97,7 @@ theorem d_parts {i : ℕ} (hi : i < 5) :
   have h0 := d_ok
   unfold dOK at h0
   have h := allN_iff.1 h0 i hi
-  rw [Orb.strictB_eq, bAnd_eqS, bAnd_eqS, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [Orb.strictB_eq, Orb.bAnd_eq, Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
   refine ⟨h.1, Nat.eq_of_beq_eq_true h.2.1, fun j hj => ?_⟩
   have h2 := allN_iff.1 h.2.2 j hj
   rw [Orb.strictB_eq] at h2
@@ -148,7 +144,7 @@ theorem prep_mulD {d x a : ℕ} {Dp X : Equiv.Perm (Fin 1782)} (hd : PRep 1782 1
   · change PRep 1782 11 (pcomp 1782 11 (mask 11) d x) _
     simpa using prep_pcomp n32_13637 hd hx
   · change PRep 1782 11 (strictN (pcomp 1782 11 (mask 11) d x) (pcomp 1782 11 (mask 11) d)) _
-    rw [strictN_eq, pow_two, mul_assoc]
+    rw [QMdlK.strictN_q, pow_two, mul_assoc]
     exact prep_pcomp n32_13637 hd (prep_pcomp n32_13637 hd hx)
 
 theorem dg3_lt (k t : ℕ) : dg3 k t < 3 := Nat.mod_lt _ (by norm_num)
@@ -156,7 +152,7 @@ theorem dg3_lt (k t : ℕ) : dg3 k t < 3 := Nat.mod_lt _ (by norm_num)
 theorem prep_ePg {x : ℕ} {X : Equiv.Perm (Fin 1782)} (hx : PRep 1782 11 x X) (k : ℕ) :
     PRep 1782 11 (ePg 1782 11 F.D k x) (φK (Multiplicative.ofAdd (vec k)) * X) := by
   unfold ePg
-  simp only [strictN_eq]
+  simp only [QMdlK.strictN_q]
   have h4 := prep_mulD (prep_d (i := 4) (by norm_num)) hx (dg3_lt k 4)
   have h3 := prep_mulD (prep_d (i := 3) (by norm_num)) h4 (dg3_lt k 3)
   have h2 := prep_mulD (prep_d (i := 2) (by norm_num)) h3 (dg3_lt k 2)
@@ -234,7 +230,7 @@ theorem φK_injective : Function.Injective φK := by
 
 theorem card_DK : Nat.card DK = 243 := by
   rw [DK, MonoidHom.range_eq_map, Subgroup.card_map_of_injective φK_injective, Subgroup.card_top,
-    Co3T.card_vec]
+    ggKGTr_card_multiplicative]
   norm_num
 
 theorem DK_comm : ∀ x ∈ DK, ∀ y ∈ DK, x * y = y * x := by
@@ -353,7 +349,7 @@ theorem n_parts {i : ℕ} (hi : i < 2) : ∃ q : ℕ, inPK 1782 11 SuzC.LR SuzC.
   change strictB g (fun g => bAnd(ok, bAnd(inPK 1782 11 SuzC.LR SuzC.TRI SuzC.BP g,
     allN 5 fun l => Nat.beq (pcomp 1782 11 (mask 11) g (nthN F.D l))
       (ePg 1782 11 F.D (nthN (nthL F.M i) l) g)))) = true at h
-  rw [Orb.strictB_eq, bAnd_eqS, bAnd_eqS, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [Orb.strictB_eq, Orb.bAnd_eq, Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
   exact ⟨g, h.2.1, fun l hl => Nat.eq_of_beq_eq_true (allN_iff.1 h.2.2 l hl)⟩
 
 theorem conj_φK {Q : Equiv.Perm (Fin 1782)} {M : List ℕ}
@@ -458,10 +454,10 @@ theorem bind_parts {r : ℕ} (hr : r < 17) : ∃ g : ℕ,
     allN 10 fun t => strictB (nthN (List.append (nthL F.Yl r) (nthL F.Yp r)) t) fun Y =>
       bAnd(permB 1782 11 Y, Nat.beq (pcomp 1782 11 (mask 11) g Y)
         (ePg 1782 11 F.D (nthN (nthL F.ks r) t) g))))) = true at h
-  rw [Orb.strictB_eq, bAnd_eqS, bAnd_eqS, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [Orb.strictB_eq, Orb.bAnd_eq, Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
   refine ⟨g, h.2.1, fun t ht => ?_⟩
   have h2 := allN_iff.1 h.2.2 t ht
-  rw [Orb.strictB_eq, bAnd_eqS, Bool.and_eq_true] at h2
+  rw [Orb.strictB_eq, Orb.bAnd_eq, Bool.and_eq_true] at h2
   exact ⟨h2.1, Nat.eq_of_beq_eq_true h2.2⟩
 
 theorem orth_parts {r : ℕ} (hr : r < 17) : ∀ t < 10,
@@ -469,10 +465,10 @@ theorem orth_parts {r : ℕ} (hr : r < 17) : ∀ t < 10,
   have h0 := orth_ok
   have h := allN_iff.1 h0 r hr
   unfold orthOK at h
-  rw [bAnd_eqS, Bool.and_eq_true] at h
+  rw [Orb.bAnd_eq, Bool.and_eq_true] at h
   intro t ht
   have h2 := allN_iff.1 h.2 t ht
-  rw [bAnd_eqS, Bool.and_eq_true, Nat.blt_eq] at h2
+  rw [Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at h2
   exact ⟨h2.1, Nat.eq_of_beq_eq_true h2.2⟩
 
 theorem len_parts {r : ℕ} (hr : r < 17) :
@@ -480,7 +476,7 @@ theorem len_parts {r : ℕ} (hr : r < 17) :
   have h0 := len_ok
   unfold lenOK at h0
   have h := allN_iff.1 h0 r hr
-  rw [bAnd_eqS, Bool.and_eq_true] at h
+  rw [Orb.bAnd_eq, Bool.and_eq_true] at h
   exact ⟨Nat.eq_of_beq_eq_true h.1, Nat.eq_of_beq_eq_true h.2⟩
 
 theorem good_root {r : ℕ}
@@ -531,7 +527,7 @@ theorem good_root {r : ℕ}
       _ = _ := by group
   have hcard : Nat.card K ≤ 243 := by
     refine card_le_of_searchOK smallChain_arrays
-      (CFSG.Certificates.chainCheckFacts smallChain_check.1) smallChain_valid Suz2306.binds
+      (CFSG.Certificates.chainCheckFacts Suz2306.facts.1) smallChain_valid Suz2306.binds
       Suz2306.perm SuzC.hl (chS r hr)
       (Y := fun l => G⁻¹ * φK (Multiplicative.ofAdd (vec (nthN (nthL F.ks r) l))) * G)
       (fun l hl => ?_) ?_ (fun x hx l hl => hKc x hx l (by omega)) ?_
@@ -584,11 +580,11 @@ theorem good_rows :
   | [], _, _, _ => by simp
   | row :: fr, seen, hs, h => by
     have h' : bAnd(rowOK F.hm F.M seen row, rowsOK F.hm F.M fr (nthN row 0 :: seen)) = true := h
-    rw [bAnd_eqS, Bool.and_eq_true] at h'
+    rw [Orb.bAnd_eq, Bool.and_eq_true] at h'
     obtain ⟨hrow, hrest⟩ := h'
     have hgood : Good (nthN row 0) := by
       unfold rowOK at hrow
-      rw [bAnd_eqS, Bool.and_eq_true] at hrow
+      rw [Orb.bAnd_eq, Bool.and_eq_true] at hrow
       obtain ⟨-, hb⟩ := hrow
       cases hg : Nat.beq (nthN row 2) 2
       · have hb' : bAnd(Nat.blt (nthN row 2) 2, bAnd(memN seen (nthN row 1),
@@ -598,7 +594,7 @@ theorem good_rows :
                 mapsTo (nthL F.M (nthN row 2)) (nthN row 1) (nthN row 0)))) = true := hb
           rw [hg] at this
           exact this
-        rw [bAnd_eqS, bAnd_eqS, Bool.and_eq_true, Bool.and_eq_true, Nat.blt_eq] at hb'
+        rw [Orb.bAnd_eq, Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Nat.blt_eq] at hb'
         exact good_child hb'.1 (hs _ hb'.2.1) hb'.2.2
       · have hb' : bAnd(Nat.beq (nthN row 1) (nthN row 0), memN F.hm (nthN row 0)) = true := by
           have : bIf(Nat.beq (nthN row 2) 2, bAnd(Nat.beq (nthN row 1) (nthN row 0),
@@ -606,7 +602,7 @@ theorem good_rows :
                 mapsTo (nthL F.M (nthN row 2)) (nthN row 1) (nthN row 0)))) = true := hb
           rw [hg] at this
           exact this
-        rw [bAnd_eqS, Bool.and_eq_true] at hb'
+        rw [Orb.bAnd_eq, Bool.and_eq_true] at hb'
         obtain ⟨r, hr, e⟩ := memN_spec _ _ hb'.2
         rw [hm_length] at hr
         rw [← e]
@@ -640,7 +636,7 @@ theorem centralizer_hyp
   have hx0 : idx f ≠ 0 := fun h => hf0 ((idx_eq_zero_iff f).1 h)
   have hfr := fr_ok
   unfold frOK at hfr
-  rw [bAnd_eqS, Bool.and_eq_true] at hfr
+  rw [Orb.bAnd_eq, Bool.and_eq_true] at hfr
   have hcov := allN_iff.1 hfr.2 (idx f) (idx_lt f)
   have hcov' : memR F.fr (canon5 (idx f)) = true := by
     have : bIf(Nat.beq (idx f) 0, true, memR F.fr (canon5 (idx f))) = true := hcov

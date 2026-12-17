@@ -40,6 +40,6 @@ theorem six_three {G T E Q : Subgroup Γ} (hT : IsSylowOf 2 T G) (hE : IsBTBlock
     have h := opResidual_conjSub 2 q (E ⊔ baum T)
     rw [h1, hres] at h
     exact h.symm
-  exact mem_normalizer_of_conjSub_eq h2
+  exact FourOneTools.mem_normalizer_of_conjSub_eq h2
 
 end CFSG.CGT.PushingUpLit.BHS6

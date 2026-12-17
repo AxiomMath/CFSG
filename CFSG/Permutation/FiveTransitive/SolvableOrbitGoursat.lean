@@ -225,7 +225,7 @@ private theorem alternatingGroup_le_of_invariant_fixed_action_of_solvable_orbit_
     congrArg Subtype.val hnComplementRange
   let nP : P := n
   let nPerm : Equiv.Perm X := nP
-  have hnSupportSubset : (nPerm.support : Set X) ⊆ F := by
+  have hnSupportSubset : (nPerm.supportFinset : Set X) ⊆ F := by
     intro x hx
     by_contra hxF
     have hxFC : x ∈ FC := by
@@ -235,18 +235,18 @@ private theorem alternatingGroup_le_of_invariant_fixed_action_of_solvable_orbit_
     have happ :=
       congrFun (congrArg DFunLike.coe hnComplement) y
     have hfix : nPerm x = x := congrArg Subtype.val happ
-    exact Equiv.Perm.mem_support.mp hx hfix
+    exact Equiv.Perm.mem_supportFinset_iff.mp hx hfix
   let valEmbedding : F ↪ X := Function.Embedding.subtype _
   have hsupportMap :
-      Finset.map valEmbedding q.support = nPerm.support := by
+      Finset.map valEmbedding q.supportFinset = nPerm.supportFinset := by
     ext x
     constructor
     · intro hx
       rw [Finset.mem_map] at hx
       obtain ⟨y, hy, rfl⟩ := hx
-      apply Equiv.Perm.mem_support.mpr
+      apply Equiv.Perm.mem_supportFinset_iff.mpr
       intro hfix
-      apply Equiv.Perm.mem_support.mp hy
+      apply Equiv.Perm.mem_supportFinset_iff.mp hy
       have happ := congrFun (congrArg DFunLike.coe hnFixed) y
       apply Subtype.ext
       exact congrArg Subtype.val
@@ -256,26 +256,26 @@ private theorem alternatingGroup_le_of_invariant_fixed_action_of_solvable_orbit_
       let y : F := ⟨x, hxF⟩
       rw [Finset.mem_map]
       refine ⟨y, ?_, rfl⟩
-      apply Equiv.Perm.mem_support.mpr
+      apply Equiv.Perm.mem_supportFinset_iff.mpr
       intro hfix
-      apply Equiv.Perm.mem_support.mp hx
+      apply Equiv.Perm.mem_supportFinset_iff.mp hx
       have happ := congrFun (congrArg DFunLike.coe hnFixed) y
       exact congrArg Subtype.val (happ.trans hfix)
-  have hnSupportCard : nPerm.support.card = 3 := by
+  have hnSupportCard : nPerm.supportFinset.card = 3 := by
     calc
-      nPerm.support.card =
-          (Finset.map valEmbedding q.support).card := by
+      nPerm.supportFinset.card =
+          (Finset.map valEmbedding q.supportFinset).card := by
             rw [hsupportMap]
-      _ = q.support.card := Finset.card_map valEmbedding
-      _ = 3 := hqThree.card_support
+      _ = q.supportFinset.card := Finset.card_map valEmbedding
+      _ = 3 := hqThree.card_supportFinset
   have hnNe : nPerm ≠ 1 := by
     intro hnOne
-    rw [hnOne, Equiv.Perm.support_one] at hnSupportCard
+    rw [hnOne, Equiv.Perm.supportFinset_one] at hnSupportCard
     norm_num at hnSupportCard
   apply
     FiveTransitive.Helpers.alternatingGroup_le_of_nontrivial_card_support_le_five
       X P h5 hdegree nP.prop hnNe
-  change nPerm.support.card ≤ 5
+  change nPerm.supportFinset.card ≤ 5
   omega
 
 private theorem alternatingGroup_le_of_prime_cyclic_complement_orbits
@@ -415,9 +415,9 @@ theorem alternatingGroup_le_of_prime_cyclic_complement_cycle_count
     (hcycles : g.cycleType.card < Fintype.card F) :
     alternatingGroup X ≤ P := by
   classical
-  have hsupport : g.support = Finset.univ := by
+  have hsupport : g.supportFinset = Finset.univ := by
     ext x
-    simp only [Equiv.Perm.mem_support, Finset.mem_univ,
+    simp only [Equiv.Perm.mem_supportFinset_iff, Finset.mem_univ,
       iff_true]
     exact hfree x
   have hsum :

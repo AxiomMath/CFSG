@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.IsoOn
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -15,11 +16,6 @@ private theorem conjNormal_injective_eight :
     Function.Injective (MulAut.conjNormal (H := alternatingGroup (Fin 8)) :
       Equiv.Perm (Fin 8) →* MulAut (alternatingGroup (Fin 8))) :=
   CFSG.GroupTheory.AutAlternating.conjNormal_injective_alternatingGroup 8 (by norm_num)
-
-private theorem nat_card_alternatingGroup_eight :
-    Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  norm_num
 
 private theorem nat_card_sym_eight : Nat.card (Sym 8) = 40320 := by
   change Nat.card (Equiv.Perm (Fin 8)) = 40320
@@ -53,7 +49,7 @@ theorem not_inner_of_equiv_sym_eight {K : Subgroup G} {c : G}
   obtain ⟨φ⟩ := hK
   have hcardK : Nat.card K = 20160 := by
     rw [← Nat.card_congr φ.toEquiv]
-    exact nat_card_alternatingGroup_eight
+    exact card_alt8
   have hcardH : Nat.card H = 20160 := by
     change Nat.card ((K.subgroupOf M).map ψ.toMonoidHom) = 20160
     rw [Subgroup.card_map_of_injective (K := K.subgroupOf M) (f := ψ.toMonoidHom) ψ.injective,

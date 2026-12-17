@@ -6,6 +6,8 @@ public import CFSG.Adapters.StatedSLPerfect
 public import CFSG.Models.PGLSimple
 public import CFSG.ClassicalGroups.Symplectic.ProjectivePerfect
 public import CFSG.Alternating.Multipliers.Small
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,10 +18,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Assembly.LowTwoRank
 section KStar
 
 variable {G : Type} [Group G] [Finite G] {T V L V₁ Vp H K I : Subgroup G}
-
-theorem card_center_congr' {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    Nat.card (Subgroup.center X) = Nat.card (Subgroup.center Y) :=
-  Nat.card_congr (Subgroup.centerCongr e).toEquiv
 
 theorem kstar_quot_equiv (h : HypF918 T V L V₁ Vp H K) (hIU : I ≤ conjClosure Vp H)
     (hnt : ¬ ∀ k ∈ conjClosure K T, ∀ i ∈ I, k * i * k⁻¹ * i⁻¹ ∈ V₁) :
@@ -38,7 +36,7 @@ theorem kstar_equiv_of_card (h : HypF918 T V L V₁ Vp H K) (hIU : I ≤ conjClo
     Nonempty (↥(autIH V₁ Vp H K) ≃* Γ) := by
   obtain ⟨e⟩ := kstar_quot_equiv h hIU hnt
   obtain ⟨φ⟩ := mulEquiv_of_card_center_le (toAutI h Vp) (toAutI h I) (toAutI_surjective h Vp)
-    (toAutI_surjective h I) (toAutI_ker_le h hIU) e (hZ.trans (card_center_congr' π).le)
+    (toAutI_surjective h I) (toAutI_ker_le h hIU) e (hZ.trans (card_center_congr π).le)
   exact ⟨φ.trans π.symm⟩
 
 theorem isPerfect_statedSp_of_four_le {F : Type} [Field F] [Finite F] (n : ℕ) (h4 : 4 ≤ Nat.card F) :

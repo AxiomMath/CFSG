@@ -117,28 +117,6 @@ end Lattice
 
 section Presented
 
-theorem evalW_eq_lift {m : ℕ} {G : Type*} [Group G] (g : Fin m → G) (w : List (Fin m × Bool)) :
-    FreeGroup.lift g (FreeGroup.mk w) = evalW g w := by
-  induction w with
-  | nil => simp [evalW]
-  | cons p w ih =>
-    have hc : FreeGroup.mk (p :: w) = FreeGroup.mk [p] * FreeGroup.mk w := by
-      rw [FreeGroup.mul_mk]
-      rfl
-    rw [hc, map_mul, ih, evalW_cons]
-    obtain ⟨i, b⟩ := p
-    cases b <;> simp
-
-theorem relsHold_of {m : ℕ} (ws : List (List (Fin m × Bool))) :
-    RelsHold (fun j => (PresentedGroup.of j : PG m ws)) ws := by
-  intro w hw
-  have h : FreeGroup.lift (fun j => (PresentedGroup.of j : PG m ws)) =
-      PresentedGroup.mk _ := by
-    ext j
-    rfl
-  rw [← evalW_eq_lift, h]
-  exact PresentedGroup.one_of_mem (List.mem_map_of_mem hw)
-
 @[expose] def commRel (a b : Fin 12) : List (Fin 12 × Bool) :=
   [(a, false), (b, false), (a, true), (b, true)]
 
@@ -153,7 +131,7 @@ theorem collCommOK :
 theorem commute_of_commRel {m : ℕ} {ws : List (List (Fin m × Bool))} (a b : Fin m)
     (h : [(a, false), (b, false), (a, true), (b, true)] ∈ ws) :
     Commute (PresentedGroup.of a : PG m ws) (PresentedGroup.of b) := by
-  have h1 := relsHold_of ws _ h
+  have h1 := Q3TW.relsHold_of ws _ h
   simp only [evalW, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one,
     Bool.false_eq_true, ite_false, ite_true] at h1
   have h2 : (PresentedGroup.of b : PG m ws)⁻¹ * PresentedGroup.of a * PresentedGroup.of b =
@@ -206,7 +184,7 @@ theorem v6Collapse_of_checkFast (h : V6CollapseCheckFast) : V6Collapse := by
     exact Set.centralizer_centralizer_comm_of_comm hgc a (hmem a) b (hmem b)
   let _ : CommGroup (PG 12 ws) := { (inferInstance : Group (PG 12 ws)) with mul_comm := hcommAll }
   have hone : ∀ j, (PresentedGroup.of j : PG 12 ws) = 1 := fun j =>
-    eq_one_of_lattice (fun j => (PresentedGroup.of j : PG 12 ws)) (relsHold_of ws)
+    eq_one_of_lattice (fun j => (PresentedGroup.of j : PG 12 ws)) (Q3TW.relsHold_of ws)
       (collLatticeOK_v6a k) j
   obtain ⟨f, hf⟩ := exists_hom_of_relsHold ws g hg
   rw [← hf i, hone i, map_one]

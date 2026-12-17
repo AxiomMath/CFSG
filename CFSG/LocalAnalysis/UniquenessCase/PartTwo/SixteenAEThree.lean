@@ -74,7 +74,7 @@ theorem s16ae_calABar_eq_empty_of_case168_3 (D : Data G) {V L : Subgroup G}
   have h4 : Nat.card A ≤ 4 :=
     s16c167_card_le_four_of_le_normalizer_lbar hWsq hWcard h3.1 (hAX.trans hnorm) hAel
   have hpow : Nat.card A = 2 ^ rk ↥A :=
-    card_eq_two_pow_of_isPGroup (E3.isPGroup_of_isElemAbelian2 hAel)
+    card_eq_two_pow_of_isPGroup (IsElemAbelian2.isPGroup hAel)
   have hmq : E3.mQuot A ⊥ = rk ↥A := by
     unfold E3.mQuot
     rw [Subgroup.relIndex_bot_left]

@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec16.Item162Res7PushA7
 import CFSG.RankThree.PartTwo.Sec17.Item17Q0Proof
 import CFSG.RankThree.PartTwo.Sec14.Item147
 public import CFSG.RankThree.PartTwo.Sec16.Item162Res2ProofSeven
+import CFSG.Shared.RankThree.PartTwo.Sec17.Item17Q0ProofTools
 
 public section
 
@@ -89,7 +90,7 @@ theorem inf_inf_R_eq_bot (h : Conf683 A c L Y₁ Y₂ S b Lb) :
   rw [eq_bot_iff, ← h.free]
   exact le_inf inf_le_right ((inf_le_left.trans inf_le_right).trans
     (h.sec15R_b.toSec13Data.le_centralizer.trans
-      (centralizer_singleton_le_normalizer_zpowers b)))
+      (ggCentralizer_le_normalizer_zpowers b)))
 
 theorem commutator_b_mem (h : Conf683 A c L Y₁ Y₂ S b Lb) {x : G} (hx : x ∈ Y₂ ⊔ S) :
     b * x * b⁻¹ * x⁻¹ ∈ CFSG.Open.pCoreOf 2 (Y₂ ⊔ S) := by
@@ -137,7 +138,7 @@ private theorem sup_inf_R_V_eq (h : Conf683 A c L Y₁ Y₂ S b Lb) :
     exact S.mul_mem ((Subgroup.mem_normalizer_iff.mp (hbS hk) s).mp hs) (S.inv_mem hs)
   have hcommR : ⁅S, Subgroup.zpowers b⁆ ≤ CFSG.Open.pCoreOf 2 (Y₂ ⊔ S) := by
     have hAR : A ≤ Subgroup.normalizer (CFSG.Open.pCoreOf 2 (Y₂ ⊔ S) : Set G) :=
-      (le_normalizer_sup h.maxCE.1.mem₂.prop.1.1.2 h.maxCE.1.s₂.prop.1.1.1.2.2).trans
+      (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 h.maxCE.1.mem₂.prop.1.1.2 h.maxCE.1.s₂.prop.1.1.1.2.2).trans
         (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 (Y₂ ⊔ S))
     have hbCS : b ∈ commutatorInSubgroup S (CFSG.Open.pCoreOf 2 (Y₂ ⊔ S)) := by
       refine ⟨hAR hbA, fun q hq => ?_⟩
@@ -163,7 +164,7 @@ theorem R_le (h : Conf683 A c L Y₁ Y₂ S b Lb) :
       (S ⊓ Subgroup.centralizer ({b} : Set G)) := sup_inf_R_V_eq h
   have hnorm : ((S ⊓ CFSG.Open.pCoreOf 2 (Y₂ ⊔ S)).subgroupOf S).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left]
-    exact Late.le_normalizer_inf Subgroup.le_normalizer
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
       (le_sup_right.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (Y₂ ⊔ S)))
   have hDN : Y₂ ⊓ Lb ≤ Subgroup.normalizer (CFSG.Open.pCoreOf 2 Y₂ : Set G) :=
     inf_le_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y₂)
@@ -217,7 +218,7 @@ theorem V_inf_R (h : Conf683 A c L Y₁ Y₂ S b Lb) :
     (S ⊓ Subgroup.centralizer ({b} : Set G)) ⊓ CFSG.Open.pCoreOf 2 (Y₂ ⊔ S) = ⊥ := by
   rw [eq_bot_iff, ← h.free]
   exact le_inf inf_le_right (inf_le_left.trans (inf_le_right.trans
-    (centralizer_singleton_le_normalizer_zpowers b)))
+    (ggCentralizer_le_normalizer_zpowers b)))
 
 end Conf683
 

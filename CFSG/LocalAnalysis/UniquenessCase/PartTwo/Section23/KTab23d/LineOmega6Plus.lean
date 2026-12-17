@@ -22,7 +22,7 @@ theorem kTab23d_omegaPlusSix {W : Type} [CommGroup W] [Finite W] (H : Subgroup (
   obtain ⟨-, K, hKf, hKfin, hK, hreal⟩ := h.2
   let := hKf
   let := hKfin
-  have : CharP K 2 := uc22p22d_charP_two (by omega) hK
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two (by omega) hK
   have hK4 : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num

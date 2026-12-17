@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenElevenOneLieClRankFour
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -65,39 +68,34 @@ variable {K : Type} [Field K]
 
 variable [CharP K 2]
 
-theorem one_add_one_eq_zero : (1 : K) + 1 = 0 := CharTwo.add_self_eq_zero 1
-
-theorem zmod3_cases (x : ZMod 3) : x = 0 ∨ x = 1 ∨ x = 2 := by
-  revert x; decide
-
 theorem ca_add (x y : ZMod 3) : (ca (x + y) : K) = ca x * ca y + cb x * cb y := by
-  rcases zmod3_cases x with rfl | rfl | rfl <;> rcases zmod3_cases y with rfl | rfl | rfl <;>
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases x with rfl | rfl | rfl <;> rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases y with rfl | rfl | rfl <;>
     simp +decide [ca, cb, one_add_one_eq_zero]
 
 theorem cb_add (x y : ZMod 3) : (cb (x + y) : K) = ca x * cb y + cb x * cd y := by
-  rcases zmod3_cases x with rfl | rfl | rfl <;> rcases zmod3_cases y with rfl | rfl | rfl <;>
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases x with rfl | rfl | rfl <;> rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases y with rfl | rfl | rfl <;>
     simp +decide [ca, cb, cd, one_add_one_eq_zero]
 
 theorem cb_add' (x y : ZMod 3) : (cb (x + y) : K) = cb x * ca y + cd x * cb y := by
-  rcases zmod3_cases x with rfl | rfl | rfl <;> rcases zmod3_cases y with rfl | rfl | rfl <;>
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases x with rfl | rfl | rfl <;> rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases y with rfl | rfl | rfl <;>
     simp +decide [ca, cb, cd, one_add_one_eq_zero]
 
 theorem cd_add (x y : ZMod 3) : (cd (x + y) : K) = cb x * cb y + cd x * cd y := by
-  rcases zmod3_cases x with rfl | rfl | rfl <;> rcases zmod3_cases y with rfl | rfl | rfl <;>
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases x with rfl | rfl | rfl <;> rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases y with rfl | rfl | rfl <;>
     simp +decide [cb, cd, one_add_one_eq_zero]
 
 theorem det_eq (x : ZMod 3) : (ca x * cd x - cb x * cb x : K) = 1 := by
-  rcases zmod3_cases x with rfl | rfl | rfl <;>
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases x with rfl | rfl | rfl <;>
     simp +decide [ca, cb, cd, CharTwo.sub_eq_add]
 
 omit [CharP K 2] in
 theorem cb_eq_zero {x : ZMod 3} (h : (cb x : K) = 0) : x = 0 := by
-  rcases zmod3_cases x with rfl | rfl | rfl <;> simp +decide [cb] at h ⊢
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases x with rfl | rfl | rfl <;> simp +decide [cb] at h ⊢
 
 omit [CharP K 2] in
 theorem map_c (τ : K ≃+* K) (x : ZMod 3) :
     τ (ca x) = ca x ∧ τ (cb x) = cb x ∧ τ (cd x) = cd x := by
-  rcases zmod3_cases x with rfl | rfl | rfl <;> simp +decide [ca, cb, cd]
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases x with rfl | rfl | rfl <;> simp +decide [ca, cb, cd]
 
 @[expose] def spE (v : Fin 3 → ZMod 3) : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) K :=
   fromBlocks (diagonal fun i => ca (v i)) (diagonal fun i => cb (v i))

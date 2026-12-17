@@ -38,7 +38,7 @@ theorem card_class :
     ⟨mclGen 0, Subgroup.subset_closure (by simp)⟩
     (McLZOrb.sem (mclGen_img (j := 0) (by omega)) (mclGen_img (j := 1) (by omega)))
   rw [← Fintype.card_subtype, ← Nat.card_eq_fintype_card,
-    Nat.eq_of_beq_eq_true McLSylFacts.dc0] at h
+    Nat.eq_of_beq_eq_true McL2285.dc0] at h
   exact h
 
 end CertificateChecks.KernelSporSch.McLClass

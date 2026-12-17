@@ -39,7 +39,7 @@ variable {K : Type} [Field K]
 theorem isInnerAut_commutator_linear [Finite K] (α β : MulAut (projectiveSL 3 K)) {k : ℕ}
     (hk : (α * β * α⁻¹ * β⁻¹) ^ 2 ^ k = 1) : IsInnerAut (α * β * α⁻¹ * β⁻¹) := by
   have hmem := OuterDerived.commutator_mem_linearAutGroup (le_refl 3) α β
-  rw [Sec4.linearAutGroup_three_eq_range] at hmem
+  rw [GH74.GLS.Stage2.Signalizer.Ivk8.linearAutGroup_three_eq_range] at hmem
   obtain ⟨A, hA⟩ := hmem
   have hAk : A ^ 2 ^ k ∈ StatedScalars (Fin 3) K := by
     rw [← Sec4.ker_conjAut_three, MonoidHom.mem_ker, map_pow, hA, hk]
@@ -74,7 +74,7 @@ theorem isInnerAut_commutator_unitary (h : UnitaryFieldData p f K) (hq2 : 2 < p 
     exact (A ^ 2 ^ k).2
   have hcn : c ^ (p ^ f + 1) = 1 := pow_succ_eq_one_of_scalar_mem h hcmem
   have hdn : GeneralLinearGroup.det (A : GL (Fin 3) K) ^ (p ^ f + 1) = 1 :=
-    det_pow_succ_eq_one_of_mem h A.2
+    KFacts.det_pow_succ_eq_one_of_mem_unitaryIsom3 h A.2
   have hdet : GeneralLinearGroup.det (A : GL (Fin 3) K) ^ 2 ^ k = c ^ 3 := by
     rw [← map_pow, show (A : GL (Fin 3) K) ^ 2 ^ k = ((A ^ 2 ^ k : unitaryIsom3 h) :
       GL (Fin 3) K) from rfl, ← hc, GeneralLinearGroup.det_scalar, Fintype.card_fin]

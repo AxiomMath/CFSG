@@ -28,10 +28,6 @@ theorem fc_dcomm627 : ∀ s t : Equiv.Perm (Fin 5), s * s = 1 → t * t = 1 → 
 
 variable {Q : Type} [CommGroup Q]
 
-theorem mem_fixV_zpowers627 {a : MulAut Q} {v : Q} :
-    v ∈ fixV (Subgroup.zpowers a) ↔ a v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 @[expose] def commHom627 {U : Subgroup Q} (a : MulAut Q) (hU : ∀ u ∈ U, a u ∈ U) : ↥U →* ↥U where
   toFun u := ⟨a u * (u : Q)⁻¹, U.mul_mem (hU u u.2) (U.inv_mem u.2)⟩
   map_one' := by
@@ -72,7 +68,7 @@ theorem false_of_d5_627 [Finite Q] {A : Subgroup (MulAut Q)} {U : Subgroup Q}
     intro a ha
     have ha' : (a : MulAut Q) ≠ 1 := fun h => ha (Subtype.ext h)
     ext u
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, ← hfix a a.2 ha', mem_fixV_zpowers627]
+    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, ← hfix a a.2 ha', Vol2.Ch10.SecB.KL7.mem_fixV_zp]
     constructor
     · intro h
       have := congrArg Subtype.val h
@@ -162,30 +158,6 @@ theorem false_of_d5_627 [Finite Q] {A : Subgroup (MulAut Q)} {U : Subgroup Q}
   apply hne
   rw [← Finset.coe_inj, himg, himg, heq a ha1, heq b hb1]
 
-theorem zpowers_allOnes_inf_coreMod_five627 :
-    Subgroup.zpowers (G6.allOnes 5) ⊓ G6.coreMod 5 = ⊥ := by
-  rw [eq_bot_iff]
-  rintro x ⟨⟨k, rfl⟩, hk⟩
-  rw [Subgroup.mem_bot]
-  have hval : ∀ i, Multiplicative.toAdd ((G6.allOnes 5) ^ k) i = (k : ZMod 2) := by
-    intro i
-    simp [G6.allOnes, toAdd_zpow]
-  have hk' := G6.mem_coreMod.mp hk
-  simp only [hval, Finset.sum_const, Finset.card_univ, Fintype.card_fin] at hk'
-  have hk0 : (k : ZMod 2) = 0 := by
-    have h5 : ∀ c : ZMod 2, (5 : ℕ) • c = c := by decide
-    rw [← h5 (k : ZMod 2)]
-    exact hk'
-  apply Multiplicative.toAdd.injective
-  funext i
-  rw [hval, hk0]
-  rfl
-
-theorem altDn_five_ker627 :
-    (FFModel.altDn 5).ker.subgroupOf (FFModel.altDn 5).sec = ⊥ := by
-  show (Subgroup.zpowers (G6.allOnes 5) ⊓ G6.coreMod 5).subgroupOf (G6.coreMod 5) = ⊥
-  rw [zpowers_allOnes_inf_coreMod_five627, Subgroup.bot_subgroupOf]
-
 theorem symDn_five_ker627 :
     (FFModel.symDn 5).ker.subgroupOf (FFModel.symDn 5).sec = ⊥ := by
   show (Subgroup.zpowers (G6.allOnes 5) ⊓ G6.coreMod 5).subgroupOf (G6.coreMod 5) = ⊥
@@ -198,10 +170,10 @@ theorem false_of_altD5_627 [Finite Q] {L A : Subgroup (MulAut Q)} {U Z : Subgrou
   classical
   obtain ⟨π, hπ⟩ := h
   have hinj : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFC.altDn_faithful (by norm_num)) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFC.altDn_faithful (by norm_num)) hπ
   obtain ⟨hsurj, -, -, hUinv, -, -, -, β₀, hβs, -, hβe⟩ := hπ
   set e := MulEquiv.ofBijective π ⟨hinj, hsurj⟩ with he
-  set ι := (QuotientGroup.quotientMulEquivOfEq altDn_five_ker627).trans
+  set ι := (QuotientGroup.quotientMulEquivOfEq GroupTheory.altDn_five_ker_subgroupOf_eq_bot).trans
     (QuotientGroup.quotientBot (G := ↥(FFModel.altDn 5).sec)) with hι
   have hιmk : ∀ m : ↥(FFModel.altDn 5).sec, ι (QuotientGroup.mk m) = m := fun m => rfl
   have hmkι : ∀ x, QuotientGroup.mk (ι x) = x := fun x => by
@@ -247,7 +219,7 @@ theorem false_of_symD5_627 [Finite Q] {J A : Subgroup (MulAut Q)} {U Z : Subgrou
   classical
   obtain ⟨π, hπ⟩ := h
   have hinj : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFC.symDn_faithful (by norm_num)) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFC.symDn_faithful (by norm_num)) hπ
   obtain ⟨hsurj, -, -, hUinv, -, -, -, β₀, hβs, -, hβe⟩ := hπ
   set e := MulEquiv.ofBijective π ⟨hinj, hsurj⟩ with he
   set ι := (QuotientGroup.quotientMulEquivOfEq symDn_five_ker627).trans

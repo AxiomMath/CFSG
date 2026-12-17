@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.SporSch.PairJ3.C81Base
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -22,8 +24,6 @@ noncomputable abbrev G (j : Nat) : Equiv.Perm (Fin 6156) := Tb (j + 1)
 
 noncomputable abbrev Ssub : Subgroup (Equiv.Perm (Fin 6156)) :=
   closure (tp 6156 '' {x | x ∈ j3SylowGenTbls.toArray})
-
-theorem blt_iff {a b : Nat} (h : Nat.blt a b = true) : a < b := by simpa [Nat.blt_eq] using h
 
 theorem sRow {i : Nat} (hi : i < 256) : sAt i = true := by
   have h0 : allBlk (Nat.mul (Nat.add (Nat.mul (i / 128) 2) (i / 64 % 2)) 64) sAt 64 = true :=
@@ -49,7 +49,7 @@ theorem sParts {i : Nat} (hi : i < 256) : nfValidK 4 PJ3.LR (C81D.SN i) = true �
   obtain ⟨h4, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h5, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h6, h7⟩ := (bAnd_iff _ _).1 h
-  refine ⟨h1, blt_iff h2, fun h0 => ?_, fun h0 => ?_, fun j hj => ?_, blt_iff h5, fun hl => ?_,
+  refine ⟨h1, CFSG.lt_of_blt h2, fun h0 => ?_, fun h0 => ?_, fun j hj => ?_, CFSG.lt_of_blt h5, fun hl => ?_,
     fun hb => ?_⟩
   · subst h0
     simp only [Nat.beq_refl, bAnd_iff] at h3
@@ -59,11 +59,11 @@ theorem sParts {i : Nat} (hi : i < 256) : nfValidK 4 PJ3.LR (C81D.SN i) = true �
       | zero => exact absurd rfl h0
       | succ k => rfl
     simp only [e, bAnd_iff] at h3
-    exact ⟨blt_iff h3.1, blt_iff h3.2.1, h3.2.2⟩
+    exact ⟨CFSG.lt_of_blt h3.1, CFSG.lt_of_blt h3.2.1, h3.2.2⟩
   · obtain ⟨a, b⟩ := (bAnd_iff _ _).1 (allN_spec h4 j hj)
-    exact ⟨blt_iff a, b⟩
-  · rw [blt_true hl] at h6
-    exact blt_iff h6
+    exact ⟨CFSG.lt_of_blt a, b⟩
+  · rw [CFSG.blt_t hl] at h6
+    exact CFSG.lt_of_blt h6
   · rw [hb] at h7
     exact h7
 
@@ -157,7 +157,7 @@ theorem gen_eq {g : Equiv.Perm (Fin 6156)} (hg : g ∈ tp 6156 '' {x | x ∈ j3S
   exact ⟨j, List.mem_range.1 hj, rfl⟩
 
 theorem mem_eS : ∀ x ∈ Ssub, ∃ i < 256, x = eS i := by
-  refine PJ3C81.closure_subset_of_mul_left (T := {x | ∃ i < 256, x = eS i}) ⟨0, by norm_num,
+  refine CFSG.closure_subset_of_mul_left (T := {x | ∃ i < 256, x = eS i}) ⟨0, by norm_num,
     eS_zero.symm⟩ ?_
   rintro g hg y ⟨i, hi, rfl⟩
   obtain ⟨j, hj, rfl⟩ := gen_eq hg
@@ -196,9 +196,9 @@ theorem sKey_eq {i i' : Nat} (hi : i < 256) (hi' : i' < 256) (h : eS i = eS i') 
       rw [eS, mul_assoc, Upow2 (sParts hi').2.1, mul_one]
     rw [e1, e2, h, hb]
   have hk : keyL 6156 (nfp (C81D.SN i)) bs = keyL 6156 (nfp (C81D.SN i')) bs :=
-    keyL_congr 6156 fun b hb' => (nfp_rep (sParts hi).1 b (hbs b hb')).trans
-      ((congrArg (fun g : Equiv.Perm (Fin 6156) => (g ⟨b, hbs b hb'⟩ : ℕ)) hE).trans
-        (nfp_rep (sParts hi').1 b (hbs b hb')).symm)
+    CFSG.KS.SporSch.keyL_congr' 6156 fun b hb' => (nfp_rep (sParts hi).1 b (CFSG.Sporadic.Schreier.j3_bs_lt b hb')).trans
+      ((congrArg (fun g : Equiv.Perm (Fin 6156) => (g ⟨b, CFSG.Sporadic.Schreier.j3_bs_lt b hb'⟩ : ℕ)) hE).trans
+        (nfp_rep (sParts hi').1 b (CFSG.Sporadic.Schreier.j3_bs_lt b hb')).symm)
   unfold sKey
   rw [hb, hk]
 
@@ -235,7 +235,7 @@ theorem card_S : Nat.card Ssub = 256 := by
     simpa using this
 
 theorem eS_R {i : Nat} (hi : i < 256) : eS i ∈ j3P ⊔ zpowers U := by
-  refine mul_mem (mem_sup_left ?_) (mem_sup_right (pow_mem (mem_zpowers U) _))
+  refine mul_mem (Subgroup.mem_sup_left ?_) (Subgroup.mem_sup_right (pow_mem (mem_zpowers U) _))
   rw [P_eq3]
   exact E_mem (sParts hi).1
 
@@ -259,7 +259,7 @@ theorem outer_conj {s : Equiv.Perm (Fin 6156)} (hs : s ∈ Ssub) (hsP : s ∉ P3
   by_cases h1 : C81D.SW i = 1
   · rw [h1] at hw
     have hsq : eqOnL bs (fun x => eP i (eP i x)) (fun x => x) = true :=
-      eqOnL_of_eq hbs ((eP_rep hi).comp (eP_rep hi)) (hs2 ▸ RepF.one)
+      eqOnL_of_eq CFSG.Sporadic.Schreier.j3_bs_lt ((eP_rep hi).comp (eP_rep hi)) (hs2 ▸ RepF.one)
     rw [hsq] at hw
     have hf : false = true := hw
     exact absurd hf Bool.false_ne_true

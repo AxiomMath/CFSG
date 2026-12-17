@@ -90,3 +90,21 @@ theorem exists_mem_elementaryGroup_apply_eq_of_mem (hW : PolarNondegOn Q W) {P P
     exact (g' ⟨w, hw⟩).2
 
 end CFSG.ClassicalGroups.Orthogonal
+
+end
+
+namespace CFSG.RankThree.PartOne.K159H
+open QuadraticMap
+open CFSG.ClassicalGroups.Orthogonal
+open Module
+variable {K : Type} {V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V} {S : Submodule K V}
+
+public theorem coe_eichler_restrict {u w : V} (hu : Q u = 0) (hw : polar Q u w = 0) (huS : u ∈ S) (hwS : w ∈ S)
+    (x : S) :
+    ((eichler (Q.restrict S) ⟨u, huS⟩ ⟨w, hwS⟩ x : S) : V) = eichler Q u w x := by
+  have hu' : (Q.restrict S) ⟨u, huS⟩ = 0 := hu
+  have hw' : polar (Q.restrict S) ⟨u, huS⟩ ⟨w, hwS⟩ = 0 := by rw [polar_restrict]; exact hw
+  rw [eichler_apply (Q := Q.restrict S) hu' hw', eichler_apply hu hw]
+  simp [polar_restrict]
+
+end CFSG.RankThree.PartOne.K159H

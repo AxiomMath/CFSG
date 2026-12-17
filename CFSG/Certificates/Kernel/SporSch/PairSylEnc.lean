@@ -536,15 +536,12 @@ theorem parse_encSyl (n w : Nat) (ss : List SylP) :
   simp only [Array.empty_append]
   rfl
 
-theorem bAnd_tt {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all
-
 theorem permsK_mem {n w : Nat} {Ps : List Nat} (h : permsK n w Ps = true) :
     ∀ P ∈ Ps, permK n w P = true := by
   induction Ps with
   | nil => simp
   | cons P Ps ih =>
-    obtain ⟨h1, h2⟩ := bAnd_tt h
+    obtain ⟨h1, h2⟩ := Pf.band_t h
     intro Q hQ
     rcases List.mem_cons.1 hQ with rfl | hQ
     · exact h1
@@ -576,7 +573,7 @@ theorem letters1_sound {x : List Int}
   induction x with
   | nil => simp
   | cons a y ih =>
-    obtain ⟨g1, g2⟩ := bAnd_tt h
+    obtain ⟨g1, g2⟩ := Pf.band_t h
     intro b hb
     rcases List.mem_cons.1 hb with rfl | hb
     · exact letterK_sound g1
@@ -587,7 +584,7 @@ theorem lettersK_sound {ws : List (List Int)} (h : lettersK ws = true) :
   induction ws with
   | nil => simp
   | cons x ws ih =>
-    obtain ⟨h1, h2⟩ := bAnd_tt h
+    obtain ⟨h1, h2⟩ := Pf.band_t h
     intro y hy
     rcases List.mem_cons.1 hy with rfl | hy
     · exact letters1_sound h1
@@ -597,7 +594,7 @@ theorem ltL_sound {n : Nat} {bs : List Nat} (h : ltL n bs = true) : ∀ b ∈ bs
   induction bs with
   | nil => simp
   | cons b bs ih =>
-    obtain ⟨h1, h2⟩ := bAnd_tt h
+    obtain ⟨h1, h2⟩ := Pf.band_t h
     intro c hc
     rcases List.mem_cons.1 hc with rfl | hc
     · exact Nat.blt_eq.mp h1
@@ -607,7 +604,7 @@ theorem notMemK_sound {x : Nat} {l : List Nat} (h : notMemK x l = true) : x ∉ 
   induction l with
   | nil => simp
   | cons y l ih =>
-    obtain ⟨h1, h2⟩ := bAnd_tt h
+    obtain ⟨h1, h2⟩ := Pf.band_t h
     intro hm
     rcases List.mem_cons.1 hm with rfl | hm
     · rw [Nat.beq_refl] at h1
@@ -618,7 +615,7 @@ theorem nodupK_sound {l : List Nat} (h : nodupK l = true) : l.Nodup := by
   induction l with
   | nil => exact List.nodup_nil
   | cons x l ih =>
-    obtain ⟨h1, h2⟩ := bAnd_tt h
+    obtain ⟨h1, h2⟩ := Pf.band_t h
     exact List.nodup_cons.2 ⟨notMemK_sound h1, ih h2⟩
 
 theorem prefK_sound : ∀ {g s : List Nat}, prefK g s = true →
@@ -626,7 +623,7 @@ theorem prefK_sound : ∀ {g s : List Nat}, prefK g s = true →
   | [], s, _ => ⟨Nat.zero_le _, fun k h1 => absurd h1 (Nat.not_lt_zero k)⟩
   | a :: g, [], h => Bool.noConfusion h
   | a :: g, b :: s, h => by
-    obtain ⟨h1, h2⟩ := bAnd_tt h
+    obtain ⟨h1, h2⟩ := Pf.band_t h
     obtain ⟨l, e⟩ := prefK_sound h2
     refine ⟨by simpa using l, fun k k1 k2 => ?_⟩
     rcases k with _ | k

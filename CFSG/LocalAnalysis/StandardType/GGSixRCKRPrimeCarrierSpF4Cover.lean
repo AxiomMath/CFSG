@@ -26,7 +26,6 @@ import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma28b
 import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma55
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.PlanesSetup
 import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ExcInnerTorus
-import CFSG.LargeExtraspecial.OrthoF2
 import CFSG.LargeExtraspecial.S2Basic
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherWalterSchurEight
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Block
@@ -42,10 +41,8 @@ import CFSG.Quasithin.Background.B5CompB
 import CFSG.Quasithin.Background.B69Core
 import CFSG.Quasithin.Background.C1GNSolvConnect
 import CFSG.Quasithin.Background.C1PackS1531Top
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Dihedral
 import CFSG.Quasithin.Background.E2Statements
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F6CatRecogL2
@@ -98,11 +95,7 @@ import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
 import CFSG.RankThree.PartOne.KE.E7FiveBlock
 import CFSG.RankThree.PartOne.KE.ThreeA1Group
 import CFSG.Sporadic.Schreier.J4SProfileNode
-import CFSG.Timmesfeld.RankOne
 import CFSG.Timmesfeld.Transvection.Statement
-import CFSG.Walter.J1Props
-import CFSG.Walter.J1Recog
-import CFSG.Walter.PSL2Facts
 import CFSG.Walter.W67.Statements
 import Certificates.Kernel.J4Count.Prim
 
@@ -143,44 +136,6 @@ private def conjActsOn {H G : Type*} [Group H] [Group G] (ψ : H →* G) : Subgr
         = g⁻¹ * (g * ψ (W⁻¹ * X * W) * g⁻¹) * g := by rw [h1, inv_inv]
       _ = ψ (W⁻¹ * X * W) := by group
       _ = ψ (W⁻¹ * X * (W⁻¹)⁻¹) := by rw [inv_inv]
-
-private theorem sp_norm_conj {G : Type*} [Group G] {F : G →* G} {s : ℕ} [NeZero s]
-    (P : CycFamily F s) (y : P.S 0) {g : G} (hg : g ∈ P.S 0) :
-    (P.norm y : G) * g * (P.norm y : G)⁻¹ = (y : G) * g * (y : G)⁻¹ := by
-  classical
-  set u : ∀ k, P.S k := P.diag y with hu
-  have hu0 : u 0 = y := by
-    show P.iter 0 y = y
-    ext
-    rw [CycFamily.coe_iter]
-    simp
-  have hdecomp : u = Pi.mulSingle 0 y * Function.update u 0 1 := by
-    funext j
-    by_cases hj : j = 0
-    · subst hj
-      simp [hu0]
-    · simp [Pi.mul_apply, Pi.mulSingle_eq_of_ne hj, Function.update_of_ne hj]
-  set m : G := P.mu (Function.update u 0 1) with hm
-  have hnorm : (P.norm y : G) = (y : G) * m := by
-    rw [CycFamily.norm, MonoidHom.comp_apply, ← hu, hdecomp, map_mul, P.mu_mulSingle]
-  have hm_comm : Commute (g : G) m := by
-    have h1 : Commute (P.mu (Pi.mulSingle 0 ⟨g, hg⟩)) (P.mu (Function.update u 0 1)) := by
-      refine P.commute_mu_of_commute _ _ ?_
-      funext j
-      by_cases hj : j = 0
-      · subst hj
-        simp
-      · simp [Pi.mul_apply, Pi.mulSingle_eq_of_ne hj, Function.update_of_ne hj]
-    rwa [P.mu_mulSingle] at h1
-  calc (P.norm y : G) * g * (P.norm y : G)⁻¹
-      = ((y : G) * m) * g * (((y : G) * m))⁻¹ := by rw [hnorm]
-    _ = (y : G) * g * (y : G)⁻¹ := by
-      rw [_root_.mul_inv_rev]
-      calc ((y : G) * m) * g * (m⁻¹ * (y : G)⁻¹)
-          = (y : G) * (m * g * m⁻¹) * (y : G)⁻¹ := by group
-        _ = (y : G) * g * (y : G)⁻¹ := by
-          rw [hm_comm.eq.symm]
-          group
 
 omit [Algebra (ZMod 2) L] [Algebra.IsAlgebraic (ZMod 2) L] in
 theorem sp_exists_hom_act_of_frame
@@ -275,7 +230,7 @@ theorem sp_exists_hom_act_of_frame
     rw [e1, e2] at this
     simpa using this
   have hcenterL : Subgroup.center ↥(StatedSp n L) = ⊥ :=
-    CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot (K := L) n
+    LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := L) n
   have hcentral : ∀ X : ↥(StatedSp n L), ψ X ∈ P.Z → X = 1 := by
     intro X hX
     have hXc : X ∈ Subgroup.center ↥(StatedSp n L) := by
@@ -382,12 +337,12 @@ theorem sp_exists_hom_act_of_frame
     · exact hh
   have hkspos : 0 < h * s := Nat.mul_pos hpos hs0'
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hfinK, hKcard⟩ := finite_card_fixSubfield (L := L) (r := 2) (n := h * s)
+  obtain ⟨hfinK, hKcard⟩ := HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := 2) (n := h * s)
     hkspos σQ hσeq
   have : Fintype ↥K := Fintype.ofFinite ↥K
   have : CharP ↥K 2 := Subfield.charP K 2
   have hcenterK : Subgroup.center ↥(StatedSp n ↥K) = ⊥ :=
-    CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot (K := ↥K) n
+    LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := ↥K) n
   have hperfHyp : (∃ t : Finset ↥K, t.card = 4) ∨
       (Nat.card ↥K = 3 ∧ 2 ≤ n) ∨ (Nat.card ↥K = 2 ∧ 3 ≤ n) := by
     rcases hnQ with hn3 | h4
@@ -445,7 +400,7 @@ theorem sp_exists_hom_act_of_frame
     have hgP : g ∈ P.S 0 := by rw [hP0]; exact hg
     change P.norm (θ₀ X) * g * (P.norm (θ₀ X))⁻¹ =
       (z * ψ (ι X) * z⁻¹) * g * (z * ψ (ι X) * z⁻¹)⁻¹
-    rw [sp_norm_conj P (θ₀ X) hgP]
+    rw [HardMathSupport.Solomon.Coordinator.LieComp.u3split_norm_conj P (θ₀ X) hgP]
     change θ X * g * (θ X)⁻¹ =
       (z * ψ (ι X) * z⁻¹) * g * (z * ψ (ι X) * z⁻¹)⁻¹
     rw [hθ X]
@@ -488,7 +443,7 @@ theorem sp_exists_cover_torusConj_of_frame
     rw [hq, h0, pow_zero] at hqr
     exact (Nat.one_lt_pow he.ne' hr.one_lt).ne hqr
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hfin, hcard⟩ := finite_card_fixSubfield (L := L) (r := 2)
+  obtain ⟨hfin, hcard⟩ := HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := 2)
     (Nat.mul_pos hh hs0) σQ hσQ
   exact ⟨σQ, hfin, by rw [hcard, hq, ← pow_mul], f, hfrange, hfinj, fun b hb =>
     exists_spConj_of_mem_torus S hT i σQ hψinj hψrange hψact hz f hfrange hfact hb⟩

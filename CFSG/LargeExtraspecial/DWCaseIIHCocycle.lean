@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.DWCaseIIHScalar
 public import CFSG.LargeExtraspecial.DWCaseIIHData
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Trace
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -165,7 +168,7 @@ theorem exists_tvData (hω : ω.IsAlt) (hnd : ω.Nondegenerate) (h4 : 4 ≤ finr
     · rw [huv']
     simp only [hu, hv, ↓reduceIte]
     have h1 := H.sw_tvVal_comm hω huv
-    have hvu : ω v u = 0 := by rw [bilin_comm_of_isAlt hω, huv]
+    have hvu : ω v u = 0 := by rw [alt_comm hω, huv]
     rw [he v hv, he u hu] at h1
     simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self, sw_apply, huv,
       hvu, zero_smul, add_zero, sw_add_right, sw_smul_right, sw_self, smul_zero, zero_add] at h1
@@ -173,7 +176,7 @@ theorem exists_tvData (hω : ω.IsAlt) (hnd : ω.Nondegenerate) (h4 : 4 ≤ finr
     have h2 : (ω u (e v) + ω v (e u)) • sw ω u v = 0 := by
       rw [add_smul, h1, ZModModule.add_self]
     rcases smul_eq_zero.mp h2 with h3 | h3
-    · exact zmod_two_eq_of_add_eq_zero h3
+    · exact zmod2_eq_of_add_eq_zero h3
     · rcases mem_span_singleton_iff_zmod_two.mp (mem_span_of_sw_eq_zero hω hnd hu h3) with h4 | h4
       · exact absurd h4 hv
       · exact absurd h4.symm huv'

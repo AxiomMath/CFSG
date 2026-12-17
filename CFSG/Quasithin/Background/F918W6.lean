@@ -10,20 +10,20 @@ namespace CFSG.Quasithin.D35ValChk
 
 open Matrix
 
-private theorem expand_kid : expand kid = idm := by decide
+public theorem expand_kid : expand kid = idm := by decide
 
-private theorem toM_expand_kid : toM (expand kid) = 1 := by
+public theorem toM_expand_kid : toM (expand kid) = 1 := by
   rw [expand_kid, toM_idm]
 
-private theorem toM_expand_kmul {a b : Nat} (ha : a < 2 ^ 18) (hb : b < 2 ^ 18) :
+public theorem toM_expand_kmul {a b : Nat} (ha : a < 2 ^ 18) (hb : b < 2 ^ 18) :
     toM (expand (kmul a b)) = toM (expand a) * toM (expand b) := by
   rw [expand_kmul ha hb, toM_bmul]
 
-private theorem code_inj {a b : Nat} (ha : a < 2 ^ 18) (hb : b < 2 ^ 18)
+public theorem code_inj {a b : Nat} (ha : a < 2 ^ 18) (hb : b < 2 ^ 18)
     (h : toM (expand a) = toM (expand b)) : a = b :=
   expand_inj ha hb (toM_inj (expand_lt a) (expand_lt b) h)
 
-private theorem kid_lt : kid < 2 ^ 18 := by decide
+public theorem kid_lt : kid < 2 ^ 18 := by decide
 
 private theorem kmul_kid_left {a : Nat} (ha : a < 2 ^ 18) : kmul kid a = a :=
   code_inj (kmul_lt _ _) ha (by rw [toM_expand_kmul kid_lt ha, toM_expand_kid, Matrix.one_mul])
@@ -36,14 +36,6 @@ private theorem kmul_assoc' {a b c : Nat} (ha : a < 2 ^ 18) (hb : b < 2 ^ 18) (h
   code_inj (kmul_lt _ _) (kmul_lt _ _) (by
     rw [toM_expand_kmul (kmul_lt _ _) hc, toM_expand_kmul ha hb, toM_expand_kmul ha (kmul_lt _ _),
       toM_expand_kmul hb hc, Matrix.mul_assoc])
-
-private theorem genK_cases (i : Nat) : genK i = u0 ∨ genK i = a0 ∨ genK i = b0 := by
-  unfold genK
-  split
-  · exact Or.inl rfl
-  · split
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inr (Or.inr rfl)
 
 private theorem genK_lt (i : Nat) : genK i < 2 ^ 18 := by
   rcases genK_cases i with h | h | h <;> rw [h] <;> decide
@@ -139,11 +131,11 @@ theorem exists_G0 (hF : D35Facts) {c : Nat} (hc : c ∈ gl) : ∃ g : G0,
     ((g : Matrix.GeneralLinearGroup (Fin 6) (ZMod 2)) : Matrix (Fin 6) (Fin 6) (ZMod 2)) = toM (expand c) :=
   exists_G0_of_inClos (hF.gl_gen c hc)
 
-private theorem isScalK_iff (m : Nat) : isScalK m = true ↔ m = kid ∨ m = kom ∨ m = kom2 := by
+public theorem isScalK_iff (m : Nat) : isScalK m = true ↔ m = kid ∨ m = kom ∨ m = kom2 := by
   unfold isScalK
   simp [Nat.beq_eq, or_assoc]
 
-private theorem scal_lt {c : Nat} (h : isScalK c = true) : c < 2 ^ 18 := by
+public theorem scal_lt {c : Nat} (h : isScalK c = true) : c < 2 ^ 18 := by
   rcases (isScalK_iff c).mp h with rfl | rfl | rfl <;> decide
 
 private theorem scal_mem_gl (hF : D35Facts) {c : Nat} (h : isScalK c = true) : c ∈ gl := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.NQS13410A
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -17,8 +19,8 @@ theorem card_Z_le_four {K W : Subgroup G} (hTW : T ≤ normalizer (W : Set G))
       (U3.cZ T K ≤ W ∧ Nat.card ↥(W ⊓ centralizer (T : Set G)) ≤ 4)) :
     Nat.card ↥(quasithinOmegaOneCenter T) ≤ 4 := by
   set Z := quasithinOmegaOneCenter T with hZdef
-  have hZT : Z ≤ centralizer (T : Set G) := fun x hx => (U3.s134_Z_le_center T hx).2
-  have hZTT : Z ≤ T := fun x hx => (U3.s134_Z_le_center T hx).1
+  have hZT : Z ≤ centralizer (T : Set G) := fun x hx => (SzF53B2.B2Base.zb_le_S T hx).2
+  have hZTT : Z ≤ T := fun x hx => (SzF53B2.B2Base.zb_le_S T hx).1
   have hcN : U3.cZ T K ≤ normalizer (W : Set G) := (inf_le_left.trans hZTT).trans hTW
   have hZWT : Z ⊓ W ≤ W ⊓ centralizer (T : Set G) := fun x hx =>
     mem_inf.2 ⟨(mem_inf.1 hx).2, hZT (mem_inf.1 hx).1⟩
@@ -27,7 +29,7 @@ theorem card_Z_le_four {K W : Subgroup G} (hTW : T ≤ normalizer (W : Set G))
     have hsurj : Function.Surjective fun p : ↥(Z ⊓ W) × ↥(U3.cZ T K) =>
         (⟨(p.1 : G) * p.2, mul_mem (mem_inf.1 p.1.2).1 (mem_inf.1 p.2.2).1⟩ : ↥Z) := by
       rintro ⟨x, hx⟩
-      obtain ⟨w, hw, c, hc, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hcN (hZW hx)
+      obtain ⟨w, hw, c, hc, rfl⟩ := SBd8.mem_sup_of_le_normalizer hcN (hZW hx)
       have hwZ : w ∈ Z := by
         have : w = w * c * c⁻¹ := by group
         rw [this]

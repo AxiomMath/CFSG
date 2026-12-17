@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.GMS.Facts.Interfaces
 public import CFSG.Monster.GMS.S342
 public import CFSG.Monster.Tri.TwoAShort
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -554,29 +555,6 @@ section TriMax
 
 variable {G : Type} [Group G]
 
-theorem map_conj_centralizer (g a : G) :
-    (Subgroup.centralizer ({a} : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ({g * a * g⁻¹} : Set G) := by
-  ext x
-  rw [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc g * y * g⁻¹ * (g * a * g⁻¹) = g * (y * a) * g⁻¹ := by group
-      _ = g * (a * y) * g⁻¹ := by rw [hy]
-      _ = g * a * g⁻¹ * (g * y * g⁻¹) := by group
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-    · rw [Subgroup.mem_centralizer_singleton_iff]
-      have h2 : g * (g⁻¹ * x * g * a) * g⁻¹ = g * (a * (g⁻¹ * x * g)) * g⁻¹ :=
-        calc g * (g⁻¹ * x * g * a) * g⁻¹ = x * (g * a * g⁻¹) := by group
-          _ = g * a * g⁻¹ * x := hx
-          _ = g * (a * (g⁻¹ * x * g)) * g⁻¹ := by group
-      exact mul_left_cancel (mul_right_cancel h2)
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-
 @[expose] def TriMax (x y z : G) : Prop :=
   ∀ F : Subgroup G,
     Subgroup.centralizer {x} ⊓ Subgroup.centralizer {y} ⊓ Subgroup.centralizer {z} ≤ F →
@@ -594,15 +572,15 @@ theorem TriMax.conj {x y z : G} (h : TriMax x y z) (g : G) :
     Subgroup.comap_map_eq_self_of_injective (MulAut.conj g).injective K
   have hE : (Subgroup.centralizer {x} ⊓ Subgroup.centralizer {y}).map φ =
       Subgroup.centralizer {g * x * g⁻¹} ⊓ Subgroup.centralizer {g * y * g⁻¹} := by
-    rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, hφ, map_conj_centralizer,
-      map_conj_centralizer]
+    rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, hφ, map_centralizer_conj,
+      map_centralizer_conj]
   have hP : (Subgroup.centralizer {x} ⊓ Subgroup.centralizer {y} ⊓
       Subgroup.centralizer {z}).map φ =
       Subgroup.centralizer {g * x * g⁻¹} ⊓ Subgroup.centralizer {g * y * g⁻¹} ⊓
         Subgroup.centralizer {g * z * g⁻¹} := by
     rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
-      Subgroup.map_inf _ _ _ (MulAut.conj g).injective, hφ, map_conj_centralizer,
-      map_conj_centralizer, map_conj_centralizer]
+      Subgroup.map_inf _ _ _ (MulAut.conj g).injective, hφ, map_centralizer_conj,
+      map_centralizer_conj, map_centralizer_conj]
   have h1 : Subgroup.centralizer {x} ⊓ Subgroup.centralizer {y} ⊓ Subgroup.centralizer {z} ≤
       F.comap φ := by
     rw [← hcomapmap (Subgroup.centralizer {x} ⊓ Subgroup.centralizer {y} ⊓

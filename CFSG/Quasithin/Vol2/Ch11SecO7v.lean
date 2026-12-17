@@ -36,48 +36,6 @@ noncomputable def modO2EquivQuot {V : Subgroup B} [V.Normal] (hV : IsPGroup 2 V)
     (hQ : CFSG.pCore 2 (B ⧸ V) = ⊥) : B ⧸ CFSG.pCore 2 B ≃* B ⧸ V :=
   QuotientGroup.quotientMulEquivOfEq (pCore_eq_of_quot hV hQ)
 
-theorem isPGroup_of_isE2 {V : Type} [Group V] {k : ℕ} (h : IsE2 k V) : IsPGroup 2 V := by
-  obtain ⟨e⟩ := (h : Nonempty (V ≃* Multiplicative (Fin k → ZMod 2)))
-  refine IsPGroup.of_card (n := k) ?_
-  rw [Nat.card_congr e.toEquiv]
-  show Nat.card (Fin k → ZMod 2) = 2 ^ k
-  rw [Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-
-theorem isPGroup_of_isExtraspecial2 {V : Type} [Group V] {m : ℕ} (h : IsExtraspecial2 m V) :
-    IsPGroup 2 V :=
-  IsPGroup.of_card h.2
-
-theorem isPGroup_of_isZ4Cubed {V : Type} [Group V] (h : IsZ4Cubed V) : IsPGroup 2 V := by
-  obtain ⟨e⟩ := h
-  refine IsPGroup.of_card (n := 6) ?_
-  rw [Nat.card_congr e.toEquiv]
-  show Nat.card (Fin 3 → ZMod 4) = 2 ^ 6
-  rw [Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-  norm_num
-
-theorem isPGroup_of_isZ4StarExtra2 {V : Type} [Group V] (h : IsZ4StarExtra2 V) :
-    IsPGroup 2 V := by
-  obtain ⟨Z, E, hZ4, -, hE, hZc, hZE, -⟩ := h
-  have : Z.Normal := ⟨fun z hz g => by
-    rw [Subgroup.mem_center_iff.mp (hZc hz) g, mul_inv_cancel_right]
-    exact hz⟩
-  intro v
-  have hv : v ∈ ((E ⊔ Z : Subgroup V) : Set V) := by rw [sup_comm, hZE]; exact Subgroup.mem_top v
-  rw [Subgroup.mul_normal] at hv
-  obtain ⟨e, he, z, hz, rfl⟩ := hv
-  refine ⟨5, ?_⟩
-  have hcomm : Commute e z := Subgroup.mem_center_iff.mp (hZc hz) e
-  have hE32 : e ^ 32 = 1 := by
-    have : (⟨e, he⟩ : E) ^ Nat.card E = 1 := pow_card_eq_one'
-    rw [hE.2] at this
-    exact congrArg Subtype.val this
-  have hZ4' : z ^ 4 = 1 := by
-    have : (⟨z, hz⟩ : Z) ^ Nat.card Z = 1 := pow_card_eq_one'
-    rw [hZ4] at this
-    exact congrArg Subtype.val this
-  rw [hcomm.mul_pow, show 2 ^ 5 = 32 from rfl, hE32, show 32 = 4 * 8 from rfl, pow_mul, hZ4',
-    one_pow, one_mul]
-
 theorem card_of_surj_sl2 {X : Type} [Group X] [Finite B] (e : B ⧸ CFSG.pCore 2 B ≃* X)
     (hX : CFSG.IsQuasisimple X) (hZ : Nat.card (Subgroup.center X) ∣ 3) {q : ℕ} [hq : Fact q.Prime]
     (hq5 : 5 ≤ q) (φ : B →* Matrix.SpecialLinearGroup (Fin 2) (ZMod q))
@@ -118,7 +76,7 @@ theorem card_of_surj_sl2 {X : Type} [Group X] [Finite B] (e : B ⧸ CFSG.pCore 2
     · exfalso
       have h60 : 1 < Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod q)) := by
         rw [hcard]
-        have := cube_sub_le (by norm_num : 1 ≤ 5) hq5
+        have := ComponentClassification.UnbalancingLocal.cubeSub_le_cubeSub (by norm_num : 1 ≤ 5) hq5
         norm_num at this
         omega
       have := Finite.one_lt_card_iff_nontrivial.mp h60

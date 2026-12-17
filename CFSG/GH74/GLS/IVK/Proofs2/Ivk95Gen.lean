@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk95L3U3
 public import CFSG.GH74.GLS.Stage2.Final.ModelLayerTransport
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -49,16 +50,9 @@ theorem Ivk95Cfg.of_hyps {J : Type} [Group J] [Finite J] {z : J} (hz : orderOf z
     exact h5
 
 
-theorem Ez_map_equiv' {J J' : Type} [Group J] [Group J'] (Φ : J ≃* J') (z : J) :
-    (Ez z).map Φ.toMonoidHom = Ez (Φ z) := by
-  unfold Ez
-  rw [Subgroup.map_map, ← CFSG.GH74.GLS.Stage2.Final.ModelLT.layer_map_equiv
-    (CFSG.GH74.GLS.Stage2.Final.ModelLT.centralizerEquiv Φ z), Subgroup.map_map,
-    CFSG.GH74.GLS.Stage2.Final.ModelLT.subtype_comp_centralizerEquiv]
-
 theorem Ivk95Cfg.of_equiv {J J' : Type} [Group J] [Finite J] [Group J'] [Finite J'] (Φ : J ≃* J')
     {z : J} (h : Ivk95Cfg z) : Ivk95Cfg (Φ z) := by
-  have hEz := Ez_map_equiv' Φ z
+  have hEz := Ez_map Φ z
   have hmem : ∀ y : J', y ∈ Ez (Φ z) ↔ Φ.symm y ∈ Ez z := by
     intro y
     rw [← hEz]
@@ -129,7 +123,7 @@ theorem sl2_exists_order_four {F : Type} [Field F] (h2 : (2 : F) ≠ 0) :
     fin_cases i <;> fin_cases j <;> simp [g, pow_two, Matrix.mul_apply, Fin.sum_univ_two]
   refine ⟨g, ?_, ?_⟩
   · rw [hg2]
-    exact CFSG.GH74.KGroups.L3Eps.neg_one_ne_one h2
+    exact neg_one_ne_one_sl2 h2
   · rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, hg2]
     ext i j
     fin_cases i <;> fin_cases j <;> simp
@@ -176,7 +170,7 @@ theorem sl2_exists_quaternion {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.c
       Matrix.SpecialLinearGroup.coe_mul]
     ext r s
     fin_cases r <;> fin_cases s <;> simp [i, j, Matrix.mul_apply, Fin.sum_univ_two]
-  have hne : (-1 : SL(2, F)) ≠ 1 := CFSG.GH74.KGroups.L3Eps.neg_one_ne_one h2
+  have hne : (-1 : SL(2, F)) ≠ 1 := neg_one_ne_one_sl2 h2
   have hneg1 : ∀ x : SL(2, F), -x = (-1 : SL(2, F)) * x := by
     intro x
     apply Subtype.ext
@@ -275,7 +269,7 @@ namespace Ivk95Cfg
 
 variable {J : Type} [Group J] [Finite J] {z : J}
 
-theorem le_cent (_h : Ivk95Cfg z) : Ez z ≤ centralizer ({z} : Set J) := Ez_le_centralizer z
+theorem le_cent (_h : Ivk95Cfg z) : Ez z ≤ centralizer ({z} : Set J) := Lifted.Ez_le_centralizer z
 
 theorem card_eq (h : Ivk95Cfg z) :
     ∃ q : ℕ, Odd q ∧ 5 ≤ q ∧ Nat.card ↥(Ez z) = q * (q ^ 2 - 1) := by
@@ -301,7 +295,7 @@ theorem exists_order_four (h : Ivk95Cfg z) : ∃ g ∈ Ez z, g ^ 2 ≠ 1 ∧ g ^
     exact h4
 
 theorem not_solvable (h : Ivk95Cfg z) : ¬ Group.IsSolvable ↥(Ez z) :=
-  CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple h.quasi
+  RankThree.PartTwo.Sec11.fieldCent_not_isSolvable h.quasi
 
 theorem perfect (h : Ivk95Cfg z) : ⁅Ez z, Ez z⁆ = Ez z :=
   Subgroup.isPerfect_iff.mp h.quasi.1

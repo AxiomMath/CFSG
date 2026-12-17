@@ -91,7 +91,7 @@ theorem not_isMulCommutative_centralizer_conjOf (hinj : Function.Injective ψ)
     ¬ IsMulCommutative ↥(Subgroup.centralizer (conjOf ψ D : Set H)) := by
   intro hcomm
   rw [range_inf_centralizer_eq_conjOf hinj hDs] at hJle
-  obtain ⟨⟨a, ha⟩, ⟨b, hb⟩, hab⟩ := exists_mul_ne_of_isQuasisimple hJ
+  obtain ⟨⟨a, ha⟩, ⟨b, hb⟩, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hJ
   obtain ⟨c, hc, rfl⟩ := hJle ha
   obtain ⟨c', hc', rfl⟩ := hJle hb
   refine hab (Subtype.ext ?_)

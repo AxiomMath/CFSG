@@ -4,6 +4,7 @@ module
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19USp4Aut
 import CFSG.LocalAnalysis.ComponentInitial.SymplecticPerfectCoverOuterPrime
 public import CFSG.Quasithin.EmptyFaithful.Insp7NumT
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -59,7 +60,7 @@ theorem numFactAt_sp44 : NumFactAt (fun L _ => StatedClassicalModel L .PSp 2 2 2
     have hs2 : e z ^ 2 = 1 := by rw [sq, ← map_mul, hz2, map_one]
     have hcard : Nat.card (Subgroup.centralizer ({z} : Set L)) =
         Nat.card (Subgroup.centralizer ({e z} : Set (StatedProj (StatedSp 2 K)))) := by
-      rw [← map_centralizer_singleton_mulEquiv e z]
+      rw [← map_centralizer_singleton_eq e z]
       exact Nat.card_congr (Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).toEquiv
     rw [hcard] at h9
     have hone := CFSG.QuasithinUnique.Id2519.USp4.eq_one_of_centralizes_of_nine_dvd hK4 h9 hs2

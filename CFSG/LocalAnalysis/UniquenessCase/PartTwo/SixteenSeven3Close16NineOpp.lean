@@ -72,10 +72,10 @@ private theorem c16n9o_pRank_le_one {D : Data G} (h63 : UC6.R6_3 D)
   by_contra hgt
   have h2 : 2 ≤ CFSG.Open.pRank 3 N := by omega
   obtain ⟨E, hEN, hE, hEcard⟩ := CFSG.SectionRank.exists_isElemAbelian_card_of_le_pRank h2
-  obtain ⟨P, hP, hUP⟩ := UC6.exists_isSylowOf_ge hUN hU3
+  obtain ⟨P, hP, hUP⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge hUN hU3
   have hPM : P ≤ D.M := hSP.le_of_isPGroup_inf hP.isPGroup
     (fun h => hU1 (eq_bot_iff.2 (by rw [← h]; exact le_inf hUP hUM)))
-  obtain ⟨k, hkN, hk⟩ := UC6.exists_conj_le_of_isSylowOf hP hEN hE.isPGroup
+  obtain ⟨k, hkN, hk⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hP hEN hE.isPGroup
   obtain ⟨E', hE'P, hE'N, hE'el, hE'card⟩ : ∃ E' : Subgroup G, E' ≤ P ∧ E' ≤ N ∧
       IsElemAbelian 3 E' ∧ Nat.card E' = 3 ^ 2 := by
     refine ⟨E.map (MulAut.conj k⁻¹).toMonoidHom, ?_, ?_, hE.map _, ?_⟩
@@ -103,7 +103,7 @@ private theorem c16n9o_mem_calH9 {D : Data G} (h63 : UC6.R6_3 D)
   have hU3 : IsPGroup 3 (Subgroup.zpowers u) :=
     IsPGroup.of_card (n := 1) (by rw [hUcard]; norm_num)
   have hUX : Subgroup.zpowers u ≤ Opp 3 Y := Subgroup.zpowers_le.2 huX
-  have hUY : Subgroup.zpowers u ≤ Y := hUX.trans (close16_opp_le 3 Y)
+  have hUY : Subgroup.zpowers u ≤ Y := hUX.trans (F09.opp_le_self 3 Y)
   have hUne : Subgroup.zpowers u ≠ ⊥ := fun h => hu1 (Subgroup.zpowers_eq_bot.1 h)
   have hrk : CFSG.Open.pRank 3 N ≤ 1 :=
     c16n9o_pRank_le_one h63 hSP hN.1 hNM (hUY.trans hN.2) (hUY.trans hYM) hU3 hUne
@@ -111,9 +111,9 @@ private theorem c16n9o_mem_calH9 {D : Data G} (h63 : UC6.R6_3 D)
   · refine (CFSG.SectionRank.pRank_mono (by norm_num) ?_).trans hrk
     refine iSup_le fun h => ?_
     rintro _ ⟨x, hx, rfl⟩
-    have hxN : x ∈ N := hN.2 ((close16_opp_le 3 Y) hx)
+    have hxN : x ∈ N := hN.2 ((F09.opp_le_self 3 Y) hx)
     simpa [MulAut.conj_apply] using N.mul_mem (N.mul_mem h.2 hxN) (N.inv_mem h.2)
-  · refine CFSG.SectionRank.le_pRank (by norm_num) ?_ (isElemAbelian_zpowers hu)
+  · refine CFSG.SectionRank.le_pRank (by norm_num) ?_ (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hu)
       (by rw [hUcard, pow_one])
     intro x hx
     refine le_iSup (fun h : ↥N => (Opp 3 Y).map (MulAut.conj (h : G)).toMonoidHom) 1 ?_
@@ -148,6 +148,6 @@ theorem r9_21Opp_of_r6_3 (D : Data G) (h63 : UC6.R6_3 D) : R9_21Opp D := by
   · by_cases hHM : H = D.M
     · exact Or.inr hHM
     · exact Or.inl (c16n9o_mem_calH9 h63 hSP hX hYM hH hHM)
-  · exact hA A ⟨hAmem.1, hAmem.2.1, (close16_opp_le 3 Y).trans hAmem.2.2⟩
+  · exact hA A ⟨hAmem.1, hAmem.2.1, (F09.opp_le_self 3 Y).trans hAmem.2.2⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

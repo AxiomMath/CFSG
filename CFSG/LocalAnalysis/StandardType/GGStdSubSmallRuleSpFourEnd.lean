@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRuleSpFourTwo
 public import CFSG.LocalAnalysis.StandardType.GGIOneOrthEndSmall
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Components
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -14,13 +20,6 @@ open Module Polynomial CFSG.RankThree.Classical CFSG.RankThree.PartOne
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (proj)
 open CFSG.Open (StatedSp)
 
-theorem exists_noncomm_of_quasisimple {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q) :
-    ∃ a b : Q, a * b ≠ b * a := by
-  obtain ⟨-, -, a, b, hab⟩ := hQ
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨a, b, fun h => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h])⟩
-
 theorem layer_eq_of_commute {G : Type*} [Group G] [Finite G] {C D : Subgroup G}
     (hD : IsComponentOf D C)
     (hcomm : ∀ g ∈ C, g ∈ Subgroup.centralizer (D : Set G) → ∀ g' ∈ C, g * g' = g' * g) :
@@ -31,8 +30,8 @@ theorem layer_eq_of_commute {G : Type*} [Group G] [Finite G] {C D : Subgroup G}
   exfalso
   obtain ⟨hKC, hKs, hKqA⟩ := hK
   obtain ⟨hDC, hDs, hDqA⟩ := hD
-  have hKq : CFSG.IsQuasisimple K := (TableBSymp.isQuasisimple_iff _).mp hKqA
-  have hDq : CFSG.IsQuasisimple D := (TableBSymp.isQuasisimple_iff _).mp hDqA
+  have hKq : CFSG.IsQuasisimple K := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hKqA
+  have hDq : CFSG.IsQuasisimple D := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hDqA
   have hK'c : CFSG.IsComponent (K.subgroupOf C) :=
     ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKC).symm hKq,
       hKs.subgroupOf⟩
@@ -52,7 +51,7 @@ theorem layer_eq_of_commute {G : Type*} [Group G] [Finite G] {C D : Subgroup G}
       have h3 := Subgroup.mem_centralizer_iff.mp (h1 h2) ⟨d, hDC hd⟩
         (show (⟨d, hDC hd⟩ : ↥C) ∈ D.subgroupOf C from hd)
       exact congrArg Subtype.val h3
-    obtain ⟨a, b, hab⟩ := exists_noncomm_of_quasisimple hKq
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hKq
     exact hab (Subtype.ext (hcomm a (hKC a.2) (hKcentr a a.2) b (hKC b.2)))
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ}
@@ -67,14 +66,14 @@ theorem isCyclicOn_of_finrank_two (hK : Nat.card K = 2) {y : StatedSp m K} (hy3 
     omega
   obtain ⟨w₀, hw₀W, hw₀⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hW0
   have hw₁W : spEnd y w₀ ∈ W := OddIso.range_invariant (spEnd y) hw₀W
-  have hw₁ : spEnd y w₀ ≠ 0 := fun h => hw₀ (spEnd_injective' y (h.trans (map_zero _).symm))
+  have hw₁ : spEnd y w₀ ≠ 0 := fun h => hw₀ (LocalAnalysis.WeakClosure81.spUCited_spEnd_injective y (h.trans (map_zero _).symm))
   have hw₁₀ : spEnd y w₀ ≠ w₀ := fun h =>
     hw₀ (OddIso.eq_zero_of_fixed_range (p := 3) ⟨1, by norm_num⟩ (spEnd_pow hy3) hw₀W h)
   have hindep : LinearIndependent K ![w₀, spEnd y w₀] := by
     rw [LinearIndependent.pair_iff]
     intro s t hst
-    rcases eq_zero_or_eq_one_of_card hK s with rfl | rfl <;>
-      rcases eq_zero_or_eq_one_of_card hK t with rfl | rfl
+    rcases eq_zero_or_one_of_card_two hK s with rfl | rfl <;>
+      rcases eq_zero_or_one_of_card_two hK t with rfl | rfl
     · exact ⟨rfl, rfl⟩
     · rw [zero_smul, one_smul, zero_add] at hst
       exact absurd hst hw₁
@@ -84,7 +83,7 @@ theorem isCyclicOn_of_finrank_two (hK : Nat.card K = 2) {y : StatedSp m K} (hy3 
       have h1 : spEnd y w₀ = -w₀ := eq_neg_of_add_eq_zero_right hst
       refine absurd ?_ hw₁₀
       rw [h1]
-      exact neg_eq_of_add_eq_zero_right (SpFin.add_self_eq_zero_mod K w₀)
+      exact neg_eq_of_add_eq_zero_right (vec_add_self K w₀)
   have hspan : finrank K (Submodule.span K (Set.range ![w₀, spEnd y w₀])) = 2 := by
     rw [finrank_span_eq_card hindep]
     simp
@@ -110,7 +109,7 @@ theorem eq_zpowers_of_fix (hK : Nat.card K = 2) {Ã : Subgroup (StatedSp m K)}
     (hfix : ∀ u ∈ LinearMap.ker (spEnd y - 1), spEnd s u = u) : s ∈ Subgroup.zpowers y := by
   classical
   have := SpFin.finite_statedSp_group (K := K) (m := m)
-  have := finite_units_end (K := K) (V := Fin m ⊕ Fin m → K)
+  have := finite_endUnits (k := K) (S := Fin m ⊕ Fin m → K)
   have hy3 : y ^ 3 = 1 := hÃ.2 y hy
   set Z : Subgroup (StatedSp m K) := Ã ⊓ fixSub (LinearMap.ker (spEnd y - 1)) with hZ
   have hyZ : y ∈ Z := ⟨hy, fun u hu => mem_ker_sub_one_iff.mp hu⟩
@@ -134,7 +133,7 @@ theorem eq_zpowers_of_fix (hK : Nat.card K = 2) {Ã : Subgroup (StatedSp m K)}
     rintro _ ⟨⟨a, ha, rfl⟩, haf⟩
     rw [Subgroup.mem_bot]
     have h2 : a = 1 := by
-      apply spEnd_injective
+      apply LocalAnalysis.GLTheoremA.T171Sh.spEnd_injective
       refine LinearMap.ext fun v => ?_
       obtain ⟨v₁, hv₁, w, hw, rfl⟩ := OddIso.exists_fix_add_range (p := 3) ⟨1, by norm_num⟩
         (spEnd_pow hy3) v
@@ -163,7 +162,7 @@ theorem endNodeAt_of_six (hK : Nat.card K = 2) {Ã : Subgroup (StatedSp 4 K)}
   have hsum : finrank K (LinearMap.ker (spEnd y - 1)) +
       finrank K (LinearMap.range (spEnd y - 1)) = 2 * 4 := by
     have h := Submodule.finrank_add_eq_of_isCompl (SpFin.isCompl_fix_rng hy3')
-    rw [SpFin.finrank_spSpace 4] at h
+    rw [GroupTheory.WeirSylow.finrank_quadPlus_space 4] at h
     exact h
   have hfix : finrank K (LinearMap.ker (spEnd y - 1)) = spFixedDim y := by
     rw [← blocks.fixed_eq]
@@ -194,11 +193,11 @@ theorem endNodeAt_of_six (hK : Nat.card K = 2) {Ã : Subgroup (StatedSp 4 K)}
         omega
       obtain ⟨u₀, hu₀, hu₀0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hker0
       have hl1 : l = 1 := by
-        rcases eq_zero_or_eq_one_of_card hK l with hl0 | hl1
+        rcases eq_zero_or_one_of_card_two hK l with hl0 | hl1
         · exfalso
           have h1 := hl u₀ hu₀
           rw [hl0, zero_smul] at h1
-          exact hu₀0 (spEnd_injective' s (h1.trans (map_zero _).symm))
+          exact hu₀0 (LocalAnalysis.WeakClosure81.spUCited_spEnd_injective s (h1.trans (map_zero _).symm))
         · exact hl1
       refine eq_zpowers_of_fix hK hÃ hy hy1 hrk hs fun u hu => ?_
       rw [hl u hu, hl1, one_smul]

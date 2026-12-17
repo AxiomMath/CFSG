@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.SuzOddCore.InvGraph
+import Certificates.Kernel.Sporadic.OddCore.S2301Final
 
 public noncomputable section
 
@@ -48,16 +49,6 @@ theorem refineIterT_inv {col : Array ℕ} (hc : ColInv 1782 col σ) :
 
 end Inv
 
-theorem getElem!_set!_eq {col : Array ℕ} {p x : ℕ} (hp : p < col.size) :
-    (col.set! p x)[p]! = x := by
-  rw [getElem!_pos _ p (by simpa using hp)]
-  simp [Array.set!]
-
-theorem getElem!_set!_ne {col : Array ℕ} {p q x : ℕ} (hq : q < col.size) (hpq : p ≠ q) :
-    (col.set! p x)[q]! = col[q]! := by
-  rw [getElem!_pos _ q (by simpa using hq), getElem!_pos col q hq]
-  exact Array.getElem_setIfInBounds_ne hq hpq
-
 theorem indivPoint_inv {col : Array ℕ} (hsz : col.size = 1782) {p j : ℕ} (hp : p < 1782)
     {σ : Equiv.Perm (Fin 1782)} (hσp : σ ⟨p, hp⟩ = ⟨p, hp⟩) (hc : ColInv 1782 col σ) :
     ColInv 1782 (indivPoint col p j) σ := by
@@ -72,8 +63,8 @@ theorem indivPoint_inv {col : Array ℕ} (hsz : col.size = 1782) {p j : ℕ} (hp
       have : σ v = ⟨p, hp⟩ := Fin.ext h
       rw [← hσp] at this
       exact congrArg Fin.val (σ.injective this)
-    rw [getElem!_set!_ne (by rw [hsz]; exact (σ v).2) (Ne.symm hσv),
-      getElem!_set!_ne (by rw [hsz]; exact v.2) (Ne.symm hv), hc v]
+    rw [KC.S2301.set_get_ne (by rw [hsz]; exact (σ v).2) (Ne.symm hσv),
+      KC.S2301.set_get_ne (by rw [hsz]; exact v.2) (Ne.symm hv), hc v]
 
 theorem refineIterT_size (tt col : Array ℕ) : ∀ k, (refineIterT tt col k).size = col.size ∨
     (refineIterT tt col k).size = 1782
@@ -100,7 +91,7 @@ theorem stepPoints_lt
     {i s : ℕ} (hi : i < 4) (hs : s < (stepPoints i).length) :
     (stepPoints i).getD s 0 < 1782 := by
   rw [List.getD_eq_getElem _ _ hs]
-  exact invGraph_check.2.2.2.2.2.2 i hi _ (List.getElem_mem hs)
+  exact CertificateChecks.KernelSpor.S2301.facts2301.2.2.2.2.2.2 i hi _ (List.getElem_mem hs)
 
 theorem stepPoints_length (i : ℕ) : (stepPoints i).length = (invSteps.getD i []).length := by
   simp [stepPoints]
@@ -180,7 +171,7 @@ theorem invCentStab_orbit
     (MulAction.orbit (invCentStab i s) (invBasePt i s)).ncard ≤
       ((invSteps.getD i []).getD s []).getD 1 0 := by
   have hs' : s < (invSteps.getD i []).length := by rw [← stepPoints_length]; exact hs
-  refine le_trans ?_ (invGraph_check.2.2.2.2.1 i hi s hs')
+  refine le_trans ?_ (CertificateChecks.KernelSpor.S2301.facts2301.2.2.2.2.1 i hi s hs')
   rw [classCount, ← Set.ncard_coe_finset]
   refine Set.ncard_le_ncard ?_ (Set.toFinite _)
   rintro _ ⟨⟨σ, hσ⟩, rfl⟩
@@ -195,7 +186,7 @@ theorem invCentStab_last
   intro σ hσ
   rw [Subgroup.mem_bot]
   have hc := colInv_of_stab hi le_rfl hσ
-  obtain ⟨hnd, hsize⟩ := invGraph_check.2.2.2.2.2.1 i hi
+  obtain ⟨hnd, hsize⟩ := CertificateChecks.KernelSpor.S2301.facts2301.2.2.2.2.2.1 i hi
   rw [← stepPoints_length] at hnd hsize
   apply Subtype.ext
   refine RelIso.ext fun v => Fin.ext ?_

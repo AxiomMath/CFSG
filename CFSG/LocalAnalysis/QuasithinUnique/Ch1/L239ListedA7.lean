@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239ListedInputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -65,22 +66,6 @@ theorem eq_one_of_mem_center_of_charTwo {L X : Subgroup G} (hXL : X ≤ L) (hX :
     exact (Nat.not_even_iff_odd.mpr hodd') (Nat.even_pow.mpr ⟨even_two, hne⟩)
   rw [hi0, pow_zero, orderOf_eq_one_iff] at hi
   exact hi
-
-theorem commutator_mul_central {Λ : Type*} [Group Λ] {a b c d : Λ} (hc : c ∈ Subgroup.center Λ)
-    (hd : d ∈ Subgroup.center Λ) : ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-  rw [Subgroup.mem_center_iff] at hc hd
-  have hc' : ∀ g, c * g * c⁻¹ = g := fun g => by rw [mul_inv_eq_iff_eq_mul]; exact (hc g).symm
-  have hd' : ∀ g, d * g * d⁻¹ = g := fun g => by rw [mul_inv_eq_iff_eq_mul]; exact (hd g).symm
-  have e1 : ∀ y : Λ, ⁅a * c, y⁆ = ⁅a, y⁆ := by
-    intro y
-    simp only [commutatorElement_def, mul_inv_rev]
-    calc a * c * y * (c⁻¹ * a⁻¹) * y⁻¹ = a * (c * y * c⁻¹) * a⁻¹ * y⁻¹ := by group
-      _ = a * y * a⁻¹ * y⁻¹ := by rw [hc']
-  have e2 : ⁅a, b * d⁆ = ⁅a, b⁆ := by
-    simp only [commutatorElement_def, mul_inv_rev]
-    calc a * (b * d) * a⁻¹ * (d⁻¹ * b⁻¹) = a * b * (d * a⁻¹ * d⁻¹) * b⁻¹ := by group
-      _ = a * b * a⁻¹ * b⁻¹ := by rw [hd']
-  rw [e1, e2]
 
 end Central
 
@@ -218,7 +203,7 @@ theorem isPartitionStabilizerImage_of_a7 (ha7 : L239A7Overgroups) {L M : Subgrou
       intro l₁ _ l₂ _
       obtain ⟨m₁, c₁, hc₁, h₁⟩ := key l₁
       obtain ⟨m₂, c₂, hc₂, h₂⟩ := key l₂
-      rw [h₁, h₂, commutator_mul_central hc₁ hc₂, Subgroup.mem_subgroupOf]
+      rw [h₁, h₂, commutatorElement_mul_center hc₁ hc₂, Subgroup.mem_subgroupOf]
       have : ⁅i m₁, i m₂⁆ = i ⁅m₁, m₂⁆ := (map_commutatorElement i m₁ m₂).symm
       rw [this]
       exact (⁅m₁, m₂⁆ : ↥ML).2
@@ -231,9 +216,9 @@ theorem isPartitionStabilizerImage_of_a7 (ha7 : L239A7Overgroups) {L M : Subgrou
     have := htopL (Subgroup.mem_top ⟨x, hx⟩)
     exact (Subgroup.mem_subgroupOf.mp this).2
   have hYchar : CharTwo g.range :=
-    charTwo_iff_internal.mpr
+    F6.charTwo_iff_centralizer_le.mpr
       (CFSG.RankThreeCoreUniqueness.Helpers.self_centralizing_pCore_of_mulEquiv 2
-        (MonoidHom.ofInjective hginj) (charTwo_iff_internal.mp hML))
+        (MonoidHom.ofInjective hginj) (F6.charTwo_iff_centralizer_le.mp hML))
   have hY : ((ML.subgroupOf L).map π).map φ.toMonoidHom = g.range := by
     ext a
     constructor

@@ -2,6 +2,9 @@ module
 
 public import CFSG.GroupTheory.OddInversion
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -37,7 +40,7 @@ theorem card_eq_sq_of_conj_swap {A : Subgroup G} (hA : Odd (Nat.card A)) {e f z 
     intro v hv
     obtain ⟨hvA, hvC⟩ := Subgroup.mem_inf.1 hv
     have hve : v * e = e * v := Subgroup.mem_centralizer_singleton_iff.1 hvC
-    refine ⟨conj_mem_of_mem_normalizer hfN hvA, ?_⟩
+    refine ⟨uq_conj_mem hfN hvA, ?_⟩
     have hzv := hz' v hvA
     have hev : e * v⁻¹ * e⁻¹ = v⁻¹ := by
       rw [show e * v⁻¹ * e⁻¹ = (e * v * e⁻¹)⁻¹ by group, ← hve]
@@ -52,7 +55,7 @@ theorem card_eq_sq_of_conj_swap {A : Subgroup G} (hA : Odd (Nat.card A)) {e f z 
     obtain ⟨hwA, hwe⟩ := hw
     have hfiN : f⁻¹ ∈ Subgroup.normalizer (A : Set G) := Subgroup.inv_mem _ hfN
     have hA' : f⁻¹ * w * f ∈ A := by
-      have := conj_mem_of_mem_normalizer hfiN hwA
+      have := uq_conj_mem hfiN hwA
       rwa [inv_inv] at this
     refine Subgroup.mem_inf.2 ⟨hA', Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
     have hzw := hz w hwA
@@ -81,45 +84,6 @@ theorem card_eq_sq_of_conj_swap {A : Subgroup G} (hA : Odd (Nat.card A)) {e f z 
   have hCc : Nat.card C = (C : Set G).ncard := Nat.card_coe_set_eq (C : Set G)
   rw [hAc, hCc, hprod, ← hCI, sq]
 
-theorem normalizer_inf_centralizer {A : Subgroup G} {g e' : G}
-    (hgN : g ∈ Subgroup.normalizer (A : Set G)) (hge : g * e' = e' * g) :
-    g ∈ Subgroup.normalizer ((A ⊓ Subgroup.centralizer {e'} : Subgroup G) : Set G) := by
-  have hge' : g⁻¹ * e' = e' * g⁻¹ := by
-    calc g⁻¹ * e' = g⁻¹ * (e' * g) * g⁻¹ := by group
-      _ = g⁻¹ * (g * e') * g⁻¹ := by rw [hge]
-      _ = e' * g⁻¹ := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro v
-  constructor
-  · intro hv
-    obtain ⟨hvA, hvC⟩ := Subgroup.mem_inf.1 hv
-    refine Subgroup.mem_inf.2 ⟨conj_mem_of_mem_normalizer hgN hvA,
-      Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    have hve : v * e' = e' * v := Subgroup.mem_centralizer_singleton_iff.1 hvC
-    calc g * v * g⁻¹ * e' = g * v * (g⁻¹ * e') := by group
-      _ = g * v * (e' * g⁻¹) := by rw [hge']
-      _ = g * (v * e') * g⁻¹ := by group
-      _ = g * (e' * v) * g⁻¹ := by rw [hve]
-      _ = (g * e') * v * g⁻¹ := by group
-      _ = (e' * g) * v * g⁻¹ := by rw [hge]
-      _ = e' * (g * v * g⁻¹) := by group
-  · intro hv
-    obtain ⟨hvA, hvC⟩ := Subgroup.mem_inf.1 hv
-    have hgiN : g⁻¹ ∈ Subgroup.normalizer (A : Set G) := Subgroup.inv_mem _ hgN
-    have hvA' : v ∈ A := by
-      have := conj_mem_of_mem_normalizer hgiN hvA
-      rwa [show g⁻¹ * (g * v * g⁻¹) * g⁻¹⁻¹ = v by group] at this
-    refine Subgroup.mem_inf.2 ⟨hvA', Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    have hve : g * v * g⁻¹ * e' = e' * (g * v * g⁻¹) :=
-      Subgroup.mem_centralizer_singleton_iff.1 hvC
-    calc v * e' = g⁻¹ * (g * v * g⁻¹ * (g * e')) := by group
-      _ = g⁻¹ * (g * v * g⁻¹ * (e' * g)) := by rw [hge]
-      _ = g⁻¹ * ((g * v * g⁻¹ * e') * g) := by group
-      _ = g⁻¹ * ((e' * (g * v * g⁻¹)) * g) := by rw [hve]
-      _ = g⁻¹ * (e' * g) * v := by group
-      _ = g⁻¹ * (g * e') * v := by rw [hge]
-      _ = e' * v := by group
-
 theorem card_eq_pow_sixteen {A : Subgroup G} (hA : Odd (Nat.card A)) {z : G} (e f : Fin 4 → G)
     (he : ∀ i, orderOf (e i) = 2) (heN : ∀ i, e i ∈ Subgroup.normalizer (A : Set G))
     (hfN : ∀ i, f i ∈ Subgroup.normalizer (A : Set G)) (hz : ∀ v ∈ A, z * v * z⁻¹ = v⁻¹)
@@ -137,13 +101,13 @@ theorem card_eq_pow_sixteen {A : Subgroup G} (hA : Odd (Nat.card A)) {z : G} (e 
   have h23 : A₂ ≤ A := inf_le_left.trans h12
   have h34 : A₃ ≤ A := inf_le_left.trans h23
   have nA₁ : ∀ g, g ∈ Subgroup.normalizer (A : Set G) → g * e 0 = e 0 * g →
-      g ∈ Subgroup.normalizer (A₁ : Set G) := fun g hg hge => normalizer_inf_centralizer hg hge
+      g ∈ Subgroup.normalizer (A₁ : Set G) := fun g hg hge => h1b_mem_normalizer_inf_centralizer hg hge
   have nA₂ : ∀ g, g ∈ Subgroup.normalizer (A : Set G) → g * e 0 = e 0 * g →
       g * e 1 = e 1 * g → g ∈ Subgroup.normalizer (A₂ : Set G) := fun g hg h0 h1 =>
-    normalizer_inf_centralizer (nA₁ g hg h0) h1
+    h1b_mem_normalizer_inf_centralizer (nA₁ g hg h0) h1
   have nA₃ : ∀ g, g ∈ Subgroup.normalizer (A : Set G) → g * e 0 = e 0 * g →
       g * e 1 = e 1 * g → g * e 2 = e 2 * g → g ∈ Subgroup.normalizer (A₃ : Set G) :=
-    fun g hg h0 h1 h2 => normalizer_inf_centralizer (nA₂ g hg h0 h1) h2
+    fun g hg h0 h1 h2 => h1b_mem_normalizer_inf_centralizer (nA₂ g hg h0 h1) h2
   have s0 := card_eq_sq_of_conj_swap hA (he 0) (heN 0) (hfN 0) hz (hzf 0) (hfe 0)
   have s1 := card_eq_sq_of_conj_swap (hodd h12) (he 1) (nA₁ _ (heN 1) (hee 1 0))
     (nA₁ _ (hfN 1) (hfe' 0 1 (by decide))) (fun v hv => hz v (h12 hv)) (hzf 1) (hfe 1)

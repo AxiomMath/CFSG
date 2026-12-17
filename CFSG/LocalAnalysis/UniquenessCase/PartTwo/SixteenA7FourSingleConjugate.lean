@@ -44,7 +44,7 @@ theorem s168e3_false_of_a7Four_of_s15_eq_one
   let W := Vtil V₀ V hV
   let H : Subgroup (MulAut W) := lBar V₀ V hV L
   let A : Subgroup (MulAut W) := Mbar D.M V₀ V hV
-  have hW2 : ∀ w : W, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW2 : ∀ w : W, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hW2mul : ∀ w : W, w * w = 1 := fun w => by simpa [pow_two] using hW2 w
   have hcomm : commSub (⊤ : Subgroup W) H = ⊤ := by
     simpa [wTil, H, W, lBar] using wTil_eq_top_of_case163_2 c.conc hs
@@ -61,7 +61,7 @@ theorem s168e3_false_of_a7Four_of_s15_eq_one
     CFSG.Quasithin.Vol2.Ch10.SecB.C11AmS.K8.card_of_a7Four hrowTopBot
   have hWcard : Nat.card W = 2 ^ 4 := by
     have h16 := CFSG.Quasithin.Vol2.Ch10.SecB.C11AmS.K8.card_of_a7Four_bot
-      (V := W) (L := H) (U := ⊤) hrowTopBot
+      (V := W) (K := H) (U := ⊤) hrowTopBot
     rw [Subgroup.card_top] at h16
     rw [h16]
     norm_num
@@ -93,7 +93,7 @@ theorem s168e3_false_of_a7Four_of_s15_eq_one
     have hp50 : p ≤ 50 := by
       by_contra h
       have h51 : 51 ≤ p := by omega
-      have hle' : 51 ^ 2 ≤ p ^ 2 := pow_le_pow_left' h51 2
+      have hle' : 51 ^ 2 ≤ p ^ 2 := pow_le_pow_left h51 2
       norm_num at hle'
       omega
     have hcheck : ∀ q : Fin 51, (q : ℕ).Prime → (q : ℕ) ≠ 2 → (q : ℕ) ^ 2 ∣ 2520 →
@@ -104,7 +104,7 @@ theorem s168e3_false_of_a7Four_of_s15_eq_one
   have hfixA : ∀ x : W, x ≠ 1 → ∃ b ∈ A, orderOf b = 3 ∧ b x = x := by
     obtain ⟨α, π, hπ⟩ := hrowTopBot
     have hπinj : Function.Injective π :=
-      FFC.injective_of_faithful_sec (FFC.a7Four_faithful α) hπ
+      FFModel.RealizesVia.injective_of_faithful_on (FFC.a7Four_faithful α) hπ
     let θ : ↥(alternatingGroup (Fin 7)) →* MulAut W := H.subtype.comp π
     have hθinj : Function.Injective θ := by
       intro a b hab

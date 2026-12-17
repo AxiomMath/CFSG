@@ -42,7 +42,7 @@ theorem s16k_b42TypeU33_of_g2 (hU : S16kG2IsU33) {Q : Type} [CommGroup Q]
   obtain ⟨K, hKfield, hKfin, hc, π, hπ⟩ := h
   let := hKfield
   let := hKfin
-  have hchar : CharP K 2 := FFC.charP_two_of_card_pow hc
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hc
   have hc2 : Nat.card K = 2 := by rw [hc, pow_one]
   have hΓ : ⁅quasithinG2 K, quasithinG2 K⁆ ≤ quasithinG2 K := by
     rw [Subgroup.commutator_le]

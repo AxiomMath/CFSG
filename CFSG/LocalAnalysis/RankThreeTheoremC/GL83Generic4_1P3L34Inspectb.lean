@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.PGroup
 import CFSG.GH74.Constrained
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointInvTwo
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.InvariantTwoWithin
 
 public section
 
@@ -111,7 +112,7 @@ theorem l34insp_lift {J U S : Subgroup G} {x u : G} {Q : Type*} [Group Q] (f : �
   have hSĈ : S ≤ Ĉg := fun s hs => ⟨⟨s, hSJ hs⟩, hSV s hs, rfl⟩
   obtain ⟨W, hSW, hW⟩ := exists_invariantTwoMaximalWithin_containing U Ĉg S hSĈ hS2 hUS
   have hWs : CFSG.ABGLocalTools.IsSylowOf 2 W Ĉg :=
-    isSylowOf_two_of_invariantTwoMaximalWithin hp hU hUĈ hcop hW
+    isSylowOf_of_maximalInvariantTwoIn hp hU hUĈ hcop hW
   have hWJ : W ≤ J := hW.1.trans hĈJ
   set W' : Subgroup ↥J := W.subgroupOf J with hW'
   have hW'W : W'.map J.subtype = W := by

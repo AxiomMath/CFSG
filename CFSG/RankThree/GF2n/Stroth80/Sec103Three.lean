@@ -29,11 +29,11 @@ theorem Good101.exists_mem_inf_comm_eq (h34 : Stroth34Statement)
     (hhQ : h ∈ Q) (hz : z ∈ Z) {m : G} (hm : m ∈ M) (htm : t ∈ conjSubgroup m (LB M Q B))
     (hnc : ¬ conjSubgroup m B ≤ Subgroup.centralizer ({h} : Set G)) :
     ∃ a ∈ Q ⊓ QB Y ⊓ Vt M (LB M Q B) B Z t, ⁅h, a⁆ = z := by
-  obtain ⟨b, hb, hbc⟩ := IsConcreteLE.not_le_iff_exists.mp hnc
+  obtain ⟨b, hb, hbc⟩ := not_le_iff_exists_mem_notMem.mp hnc
   have hbh : b * h ≠ h * b := fun e =>
     hbc (Subgroup.mem_centralizer_singleton_iff.mpr e)
   obtain ⟨β, hβ, hβh⟩ := (hc.conj_of_mem hm).exists_mem_comm_eq hb hhQ hbh (Z.inv_mem hz)
-  have hβV : β ∈ Vt M (LB M Q B) B Z t := sec39_conjB_le_Vt hm htm hβ
+  have hβV : β ∈ Vt M (LB M Q B) B Z t := aux_le_Vt hm htm hβ
   have hVle := H.Vt_le (stroth_5_7 h34 hspread) ht
   rw [inf_QB_zpowers_eq hs] at hVle
   have hnorm : Q ⊓ QB Y ≤ Subgroup.normalizer (Z : Set G) :=
@@ -43,7 +43,7 @@ theorem Good101.exists_mem_inf_comm_eq (h34 : Stroth34Statement)
     have h1 : a = β * z'⁻¹ := by rw [← haz]; group
     rw [h1]
     exact (Vt M (LB M Q B) B Z t).mul_mem hβV ((Vt M (LB M Q B) B Z t).inv_mem
-      (sec39_Z_le_Vt hz'))
+      (aux_Z_le_Vt hz'))
   refine ⟨a, ⟨ha, haV⟩, ?_⟩
   have hβQ : β ∈ Q := (hc.conj_of_mem hm).le hβ
   have hzc : z' * h = h * z' := Z_central hc.hyp hz' hhQ

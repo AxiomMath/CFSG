@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGE6DepKGlueDefs
 public import CFSG.LocalAnalysis.StandardType.GGE6DepModelShapeDefs
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.LocalAnalysis.StandardType.GGE6DepModelDefs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,9 +16,6 @@ namespace E6Dep
 open Matrix
 
 private lemma zmod_refl_aux : ∀ a c d : ZMod 3, a - (2 * c) * d = a + c * d := by
-  decide +kernel
-
-private lemma zmod_ne_zero_sq : ∀ x : ZMod 3, x ≠ 0 → x * x = 1 := by
   decide +kernel
 
 private lemma zmod_mul_right_cancel :
@@ -30,14 +30,6 @@ private lemma reflNorm_mulVec (u v : Vec6) :
   ext i
   simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   exact zmod_refl_aux (u i) (u ⬝ᵥ Matrix.mulVec gram6 v) (v i)
-
-private lemma bil6_smul_left (a : ZMod 3) (u w : Vec6) :
-    bil6 (a • u) w = a * bil6 u w := by
-  simp only [bil6, smul_dotProduct, smul_eq_mul]
-
-private lemma bil6_smul_right (b : ZMod 3) (u w : Vec6) :
-    bil6 u (b • w) = b * bil6 u w := by
-  simp only [bil6, Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul]
 
 theorem refl_equivariance {M k : Mat6} {c : Vec6}
     (hMonto : ∀ v : Vec6, v 5 = 0 → ∃ u, M.mulVec u = v)
@@ -83,7 +75,7 @@ theorem refl_equivariance {M k : Mat6} {c : Vec6}
     intro h0
     rw [h0, mul_zero] at hmul
     exact one_ne_zero hmul.symm
-  have hlam_sq : lam * lam = 1 := zmod_ne_zero_sq lam hlam_ne
+  have hlam_sq : lam * lam = 1 := zmod3_sq_eq_one lam hlam_ne
   have hEq : ∀ v : Vec6, bil6 (M.mulVec v) d = bil6 v c * lam := by
     intro v
     have h := hE v

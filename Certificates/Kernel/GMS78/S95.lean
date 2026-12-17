@@ -10,10 +10,11 @@ public import Certificates.Kernel.GMS78.S17H0
 public import Certificates.Kernel.GMS78.S17H1
 public import Certificates.Kernel.GMS78.P117
 public import CFSG.Certificates.Kernel.GMS78RuSSound
-public import CFSG.Certificates.Kernel.GMS78RuSCentSound
 public import CFSG.Certificates.Kernel.GMS78RuSGrpSound
 public import CFSG.Certificates.Kernel.GMS78RuSCent16Sound
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.GMS78RuSC.Main
+import CFSG.Certificates.Kernel.GMS78RuSM.Check16
 
 public section
 
@@ -44,20 +45,20 @@ theorem check17_eq (ε : Bool) : check17 ε = Gen.check17G gamArr dPartArr dCode
 
 theorem check16_false : check16 false = true := by
   rw [check16_eq]
-  exact check16_sound gamArr dPartArr dCodeTab false GT DPR LIN DM DO0 I160 K160 sTabs_false
+  exact SM.check16_sound gamArr dPartArr dCodeTab false GT DPR LIN DM DO0 I160 K160 sTabs_false
     (czListEq_eq j16f) (fun i hi => by
       rw [len_I160] at hi
       have := CFSG.KC.Co3Bfs.cover_of_blocks (by norm_num) (by norm_num) c16fB.all i hi
-      rw [c16fF, neGet_eq, neGet_eq] at this
+      rw [c16fF, CzJ.neGet_eq, CzJ.neGet_eq] at this
       exact kKey16_sound _ _ _ _ _ _ _ this) g16f
 
 theorem check16_true : check16 true = true := by
   rw [check16_eq]
-  exact check16_sound gamArr dPartArr dCodeTab true GT DPR LIN DM DO1 I161 K161 sTabs_true
+  exact SM.check16_sound gamArr dPartArr dCodeTab true GT DPR LIN DM DO1 I161 K161 sTabs_true
     (czListEq_eq j16t) (fun i hi => by
       rw [len_I161] at hi
       have := CFSG.KC.Co3Bfs.cover_of_blocks (by norm_num) (by norm_num) c16tB.all i hi
-      rw [c16tF, neGet_eq, neGet_eq] at this
+      rw [c16tF, CzJ.neGet_eq, CzJ.neGet_eq] at this
       exact kKey16_sound _ _ _ _ _ _ _ this) g16t
 
 theorem all17f : ∀ i < 558, kAll17 GT DPR LIN DM DO0 (neGet 0 I170 i) (neGet 0 K170 i) = true := by
@@ -89,22 +90,22 @@ theorem check17_false : check17 false = true := by
   have hA : ∀ i < I170.length, kAll17 GT DPR LIN DM DO0 (I170.getD i 0) (K170.getD i 0) = true := by
     intro i hi
     rw [len_I170] at hi
-    rw [← neGet_eq, ← neGet_eq]
+    rw [← CzJ.neGet_eq, ← CzJ.neGet_eq]
     exact all17f i hi
   exact check17_sound gamArr dPartArr dCodeTab false GT DPR LIN DM DO0 I170 K170 sTabs_false
-    (czListEq_eq i17f) (fun i hi => (kAll17_sound _ _ _ _ _ _ _ (hA i hi)).1)
-    (fun i hi => (kAll17_sound _ _ _ _ _ _ _ (hA i hi)).2) f17f
+    (czListEq_eq i17f) (fun i hi => (SC.kAll17_sound _ _ _ _ _ _ _ (hA i hi)).1)
+    (fun i hi => (SC.kAll17_sound _ _ _ _ _ _ _ (hA i hi)).2) f17f
 
 theorem check17_true : check17 true = true := by
   rw [check17_eq]
   have hA : ∀ i < I171.length, kAll17 GT DPR LIN DM DO1 (I171.getD i 0) (K171.getD i 0) = true := by
     intro i hi
     rw [len_I171] at hi
-    rw [← neGet_eq, ← neGet_eq]
+    rw [← CzJ.neGet_eq, ← CzJ.neGet_eq]
     exact all17t i hi
   exact check17_sound gamArr dPartArr dCodeTab true GT DPR LIN DM DO1 I171 K171 sTabs_true
-    (czListEq_eq i17t) (fun i hi => (kAll17_sound _ _ _ _ _ _ _ (hA i hi)).1)
-    (fun i hi => (kAll17_sound _ _ _ _ _ _ _ (hA i hi)).2) f17t
+    (czListEq_eq i17t) (fun i hi => (SC.kAll17_sound _ _ _ _ _ _ _ (hA i hi)).1)
+    (fun i hi => (SC.kAll17_sound _ _ _ _ _ _ _ (hA i hi)).2) f17t
 
 end CertificateChecks.KernelGMS78.SD
 

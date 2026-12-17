@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec12.Hering129HKFacts
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -55,8 +56,6 @@ theorem le_ordTrialityD4 {a : ℕ} (ha : 2 ≤ a) : ordTrialityD4 2 ≤ ordTrial
 
 theorem ordG2_three : ordG2 3 = 4245696 := by norm_num [ordG2]
 
-theorem ordTrialityD4_two : ordTrialityD4 2 = 211341312 := by norm_num [ordTrialityD4]
-
 
 theorem card_of_isoGTwo {X : Type} [Group X] {r : TauCeti.PrimePower} (h : Sec4.IsoGTwo X r) :
     Nat.card X = ordG2 r.card := by
@@ -93,7 +92,7 @@ theorem lt_card_of_isG2D4 {X : Type} [Group X] {r : TauCeti.PrimePower} {δ : �
     omega
   · rw [hc]
     have := le_ordTrialityD4 hr
-    rw [ordTrialityD4_two] at this
+    rw [LargeExtraspecial.A2Mod.Ord.ordTrialityD4_two] at this
     omega
 
 theorem three_le_card_of_isG2D4_one {X : Type} [Group X] {r : TauCeti.PrimePower}
@@ -101,10 +100,6 @@ theorem three_le_card_of_isG2D4_one {X : Type} [Group X] {r : TauCeti.PrimePower
   rcases h with ⟨-, hX⟩ | ⟨h3, -⟩
   · exact three_le_card_of_isoGTwo hX
   · omega
-
-theorem two_le_card (r : TauCeti.PrimePower) : 2 ≤ r.card := by
-  rw [TauCeti.PrimePower.card_def]
-  exact r.prime_p.two_le.trans (Nat.le_self_pow r.exponent_pos.ne' _)
 
 theorem isG2D4_unique {X : Type} [Group X] {r r' : TauCeti.PrimePower} {δ δ' : ℕ}
     (h : IsG2D4 X r δ) (h' : IsG2D4 X r' δ') : δ = δ' ∧ r.card = r'.card := by
@@ -126,8 +121,8 @@ theorem isG2D4_unique {X : Type} [Group X] {r r' : TauCeti.PrimePower} {δ δ' :
     have e : ordTrialityD4 r.card = ordTrialityD4 r'.card := hc.symm.trans hc'
     by_contra hne
     rcases Nat.lt_or_gt_of_ne hne with hlt | hgt
-    · exact (ordTrialityD4_lt (two_le_card r) hlt).ne e
-    · exact (ordTrialityD4_lt (two_le_card r') hgt).ne e.symm
+    · exact (ordTrialityD4_lt (card_ge_two r) hlt).ne e
+    · exact (ordTrialityD4_lt (card_ge_two r') hgt).ne e.symm
 
 end Hering129KOrders
 

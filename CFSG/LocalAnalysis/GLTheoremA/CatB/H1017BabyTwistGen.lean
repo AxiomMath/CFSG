@@ -60,7 +60,7 @@ theorem noTwist_of_hyperplane {r : ℕ} (hr : 1 ≤ r)
     have haD : a ∈ Subgroup.centralizer (D : Set K) := by
       rw [Subgroup.mem_centralizer_iff]
       intro d hd
-      exact comm_of_isElemAbelian' hE (hDE hd) ha
+      exact IsElemAbelian.comm hE (hDE hd) ha
     rw [Subgroup.mem_normalizer_iff]
     intro x
     have hxT := Subgroup.mem_normalizer_iff.1 (hEN ha) x
@@ -93,7 +93,7 @@ theorem NoTwistRank.comm_of_subgroup {s : TauCeti.SporadicName} {r : ℕ} (hs : 
   have hT' : IsPGroup 2 (T.subgroupOf H) := by
     rw [← Subgroup.comap_subtype]
     exact hT.comap_subtype
-  have key := hs ↥H ⟨.sporadic s, rfl, hH⟩ (E.subgroupOf H) (isElemAbelian_subgroupOf hE H)
+  have key := hs ↥H ⟨.sporadic s, rfl, hH⟩ (E.subgroupOf H) (IsElemAbelian.subgroupOf hE H)
     (by rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEH).toEquiv]) (T.subgroupOf H) hT' hN'
     ⟨e, hEH he⟩ (Subgroup.mem_subgroupOf.2 he) ⟨t, hTH ht⟩ (Subgroup.mem_subgroupOf.2 ht)
   exact congrArg Subtype.val key
@@ -115,7 +115,7 @@ theorem comm_of_pow_mul_index_two {r : ℕ} (hr : 1 ≤ r) {Q H E T : Subgroup K
   have hEdec : ∀ e ∈ E, ∃ k : ℕ, ∃ q ∈ E ⊓ Q, e = s ^ k * q := by
     intro e he
     obtain ⟨k, q, hq, rfl⟩ := hdecomp e
-      (Subgroup.mem_centralizer_singleton_iff.2 (comm_of_isElemAbelian' hE he hsE))
+      (Subgroup.mem_centralizer_singleton_iff.2 (IsElemAbelian.comm hE he hsE))
     refine ⟨k, q, Subgroup.mem_inf.2 ⟨?_, hq⟩, rfl⟩
     have e1 : q = (s ^ k)⁻¹ * (s ^ k * q) := by group
     rw [e1]

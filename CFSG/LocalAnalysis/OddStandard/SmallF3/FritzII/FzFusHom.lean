@@ -24,12 +24,6 @@ structure FzfDict (t x₁ x₂ lam : G) (T₂ : Subgroup G) (a₁₂ a₂₂ a�
   eq_iff : ∀ g h : Model, π g = π h ↔ KEq g h
   rangeR_eq : (π.comp SemidirectProduct.inl).range = fzR6 t x₁ x₂ a₁₂ a₂₂ a₃₂
 
-private theorem fzfus_dict_q8Hom_mem {K : Subgroup G} {p q : G} (hpq : IsQ8Pair p q)
-    (hp : p ∈ K) (hq : q ∈ K) (r : Q8) : q8Hom hpq r ∈ K := by
-  cases r with
-  | a i => change p ^ i.val ∈ K; exact K.pow_mem hp _
-  | xa i => change q * p ^ i.val ∈ K; exact K.mul_mem hq (K.pow_mem hp _)
-
 theorem fzfus_dict {t x₁ x₂ lam : G} {T₂ : Subgroup G} {a₁₂ a₂₂ a₃₂ : G}
     (hs : FzSpShape t x₁ x₂ lam T₂ a₁₂ a₂₂ a₃₂) (ht : t ^ 2 = 1) (_h1 : t * x₁ = x₁ * t)
     (h2 : t * x₂ = x₂ * t) (_h12 : x₁ * x₂ = x₂ * x₁) :
@@ -62,12 +56,12 @@ theorem fzfus_dict {t x₁ x₂ lam : G} {T₂ : Subgroup G} {a₁₂ a₂₂ a�
         ext <;> simp
       simp only [hsplit, map_mul, mul_assoc, hπ1, hπ2, hπ3]
       refine (fzR6 t x₁ x₂ a₁₂ a₂₂ a₃₂).mul_mem ?_ ?_
-      · exact fzfus_dict_q8Hom_mem hs.quat₁
+      · exact fzl_q8Hom_mem hs.quat₁
           (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp)) a
       · refine (fzR6 t x₁ x₂ a₁₂ a₂₂ a₃₂).mul_mem ?_ ?_
-        · exact fzfus_dict_q8Hom_mem hs.quat₂
+        · exact fzl_q8Hom_mem hs.quat₂
             (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp)) b
-        · exact fzfus_dict_q8Hom_mem hs.quat₃
+        · exact fzl_q8Hom_mem hs.quat₃
             (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp)) c
     · rw [fzR6, Subgroup.closure_le]
       intro g hg

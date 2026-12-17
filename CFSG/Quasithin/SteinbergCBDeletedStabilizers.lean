@@ -37,6 +37,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -68,9 +69,6 @@ theorem sign_kleinFiveFun : ∀ p : Multiplicative (ZMod 2) × Multiplicative (Z
 theorem kleinFiveFun_fix : ∀ (p : Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) (i : Fin 5),
     fourVecFive ((kleinFiveFun p)⁻¹ i) = fourVecFive i := by
   decide +kernel
-
-theorem klein_pow_two : ∀ p : Multiplicative (ZMod 2) × Multiplicative (ZMod 2), p ^ 2 = 1 := by
-  decide
 
 @[expose] def kleinFiveHom : Multiplicative (ZMod 2) × Multiplicative (ZMod 2) →* Perm (Fin 5) :=
   MonoidHom.mk' kleinFiveFun kleinFiveFun_mul

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootStructN0Bad
 public import CFSG.Timmesfeld.Bridge.RootStructR2Degen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -52,7 +54,7 @@ theorem conj_mem_rootSet_iff_mem_normalizer (h : Hyp G D) (hc : RootClosure D) {
   have := h.finite
   constructor
   · intro hg
-    exact RootSubgroup.mem_normalizer_of_map_eq (RootDegen.map_conj_eq_of_forall fun u hu =>
+    exact mem_normalizer_of_map_conj_eq' (map_conj_eq_of_forall_conj fun u hu =>
       conj_mem_rootGroup_of_conj_mem_rootSet h.isClass hg hu)
   · intro hg
     have h1 : g * d * g⁻¹ ∈ rootGroup D d :=

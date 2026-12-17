@@ -179,7 +179,7 @@ omit [Fintype ι'] [DecidableEq ι'] in
 theorem exists_leviMat3_of_commute (e : ι ≃ (Fin 2 ⊕ Fin 2) ⊕ ι') {δ : ι → Kˣ} {ζ : Kˣ}
     (hζ1 : ζ ≠ 1) (hζ2 : ζ ≠ ζ⁻¹) (hδa : ∀ i, δ (e.symm (.inl (.inl i))) = ζ)
     (hδb : ∀ i, δ (e.symm (.inl (.inr i))) = ζ⁻¹) (hδr : ∀ x, δ (e.symm (.inr x)) = 1)
-    {c : GL ι K} (hc : c * TauCeti.diagGL δ = TauCeti.diagGL δ * c) :
+    {c : GL ι K} (hc : c * Matrix.GeneralLinearGroup.diagonal δ = Matrix.GeneralLinearGroup.diagonal δ * c) :
     ∃ A B C, (c : Matrix ι ι K) = leviMat3 e A B C := by
   have hc' := TableBOrth.commute_diagGL_iff.mp hc
   have h0 : ∀ x y, (δ x : K) ≠ δ y → (c : Matrix ι ι K) x y = 0 := fun x y h =>
@@ -215,14 +215,14 @@ theorem exists_leviMat3_of_commute (e : ι ≃ (Fin 2 ⊕ Fin 2) ⊕ ι') {δ : 
 theorem exists_conj_leviMat (e : ι ≃ (Fin 2 ⊕ Fin 2) ⊕ ι') {δ : ι → Kˣ} {ζ : Kˣ}
     (hζ1 : ζ ≠ 1) (hζ2 : ζ ≠ ζ⁻¹) (hδa : ∀ i, δ (e.symm (.inl (.inl i))) = ζ)
     (hδb : ∀ i, δ (e.symm (.inl (.inr i))) = ζ⁻¹) (hδr : ∀ x, δ (e.symm (.inr x)) = 1)
-    {c : GL ι K} (hc : c * TauCeti.diagGL δ = TauCeti.diagGL δ * c)
+    {c : GL ι K} (hc : c * Matrix.GeneralLinearGroup.diagonal δ = Matrix.GeneralLinearGroup.diagonal δ * c)
     (A B : Matrix (Fin 2) (Fin 2) K) :
     ∃ A' B', (c : Matrix ι ι K) * leviMat e A B * ((c⁻¹ : GL ι K) : Matrix ι ι K) =
       leviMat e A' B' := by
-  have hci : c⁻¹ * TauCeti.diagGL δ = TauCeti.diagGL δ * c⁻¹ := by
-    calc c⁻¹ * TauCeti.diagGL δ = c⁻¹ * (TauCeti.diagGL δ * c) * c⁻¹ := by group
-      _ = c⁻¹ * (c * TauCeti.diagGL δ) * c⁻¹ := by rw [hc]
-      _ = TauCeti.diagGL δ * c⁻¹ := by group
+  have hci : c⁻¹ * Matrix.GeneralLinearGroup.diagonal δ = Matrix.GeneralLinearGroup.diagonal δ * c⁻¹ := by
+    calc c⁻¹ * Matrix.GeneralLinearGroup.diagonal δ = c⁻¹ * (Matrix.GeneralLinearGroup.diagonal δ * c) * c⁻¹ := by group
+      _ = c⁻¹ * (c * Matrix.GeneralLinearGroup.diagonal δ) * c⁻¹ := by rw [hc]
+      _ = Matrix.GeneralLinearGroup.diagonal δ * c⁻¹ := by group
   obtain ⟨c₁, c₂, c₃, hc₁⟩ := exists_leviMat3_of_commute e hζ1 hζ2 hδa hδb hδr hc
   obtain ⟨c₁', c₂', c₃', hc₂⟩ := exists_leviMat3_of_commute e hζ1 hζ2 hδa hδb hδr hci
   have h1 : leviMat3 e (c₁ * c₁') (c₂ * c₂') (c₃ * c₃') = leviMat3 e 1 1 1 := by
@@ -275,7 +275,7 @@ theorem conj_mem_range_leviHom (e : ι ≃ (Fin 2 ⊕ Fin 2) ⊕ ι') {Q : (ι �
     {δ : ι → Kˣ} {ζ : Kˣ} (hζ1 : ζ ≠ 1) (hζ2 : ζ ≠ ζ⁻¹)
     (hδa : ∀ i, δ (e.symm (.inl (.inl i))) = ζ) (hδb : ∀ i, δ (e.symm (.inl (.inr i))) = ζ⁻¹)
     (hδr : ∀ x, δ (e.symm (.inr x)) = 1) {c : GL ι K} (hcO : c ∈ LargeEvenOrthGroup Q)
-    (hc : c * TauCeti.diagGL δ = TauCeti.diagGL δ * c) {M : GL ι K}
+    (hc : c * Matrix.GeneralLinearGroup.diagonal δ = Matrix.GeneralLinearGroup.diagonal δ * c) {M : GL ι K}
     (hM : M ∈ (leviHom e).range) : c * M * c⁻¹ ∈ (leviHom e).range := by
   obtain ⟨A, rfl⟩ := hM
   obtain ⟨A', B', h⟩ := exists_conj_leviMat e hζ1 hζ2 hδa hδb hδr hc
@@ -325,7 +325,7 @@ theorem range_leviSL_eq_commutator [Finite K] (e : ι ≃ (Fin 2 ⊕ Fin 2) ⊕ 
     (h4 : 4 ≤ Nat.card K) :
     (leviSL (K := K) e).range = ⁅(leviSL (K := K) e).range, (leviSL (K := K) e).range⁆ := by
   have hperf : commutator (Matrix.SpecialLinearGroup (Fin 2) K) = ⊤ :=
-    Group.isPerfect_def.mp (CFSG.LieType.HighestRoot.isQuasisimple_SL2_of_four_le h4).1
+    Group.isPerfect_def.mp (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4).1
   calc (leviSL (K := K) e).range = (⊤ : Subgroup _).map (leviSL e) := MonoidHom.range_eq_map _
     _ = (commutator (Matrix.SpecialLinearGroup (Fin 2) K)).map (leviSL e) := by rw [hperf]
     _ = ⁅(⊤ : Subgroup _).map (leviSL e), (⊤ : Subgroup _).map (leviSL e)⁆ := by
@@ -362,7 +362,7 @@ theorem conj_mem_range_leviSL [Finite K] (e : ι ≃ (Fin 2 ⊕ Fin 2) ⊕ ι') 
     {δ : ι → Kˣ} {ζ : Kˣ} (hζ1 : ζ ≠ 1) (hζ2 : ζ ≠ ζ⁻¹)
     (hδa : ∀ i, δ (e.symm (.inl (.inl i))) = ζ) (hδb : ∀ i, δ (e.symm (.inl (.inr i))) = ζ⁻¹)
     (hδr : ∀ x, δ (e.symm (.inr x)) = 1) {c : GL ι K} (hcO : c ∈ LargeEvenOrthGroup Q)
-    (hc : c * TauCeti.diagGL δ = TauCeti.diagGL δ * c) {y : GL ι K}
+    (hc : c * Matrix.GeneralLinearGroup.diagonal δ = Matrix.GeneralLinearGroup.diagonal δ * c) {y : GL ι K}
     (hy : y ∈ (leviSL (K := K) e).range) : c * y * c⁻¹ ∈ (leviSL (K := K) e).range := by
   have hmap : ((leviHom (K := K) e).range).map (MulAut.conj c).toMonoidHom ≤
       (leviHom e).range := by

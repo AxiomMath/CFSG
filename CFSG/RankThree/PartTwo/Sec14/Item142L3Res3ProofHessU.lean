@@ -6,6 +6,10 @@ public import CFSG.RankThree.PartTwo.Sec14.Item142L3Res2ProofNine
 public import CFSG.RankThree.PartTwo.Sec14.Item142L3ResProofHessList
 import CFSG.RankThree.PartTwo.Sec19.Step1915WProofLie3K
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -22,9 +26,6 @@ open CFSG.RankThree.PartTwo.Sec14.L3PGLU
 
 variable {K : Type} [Field K]
 
-theorem cycThree_pow_three' : (cycThree : GL (Fin 3) K) ^ 3 = 1 :=
-  CFSG.RankThree.PartTwo.Sec4.cycThree_pow_three
-
 section HessU
 
 variable {p f : ℕ} [Finite K] (hπ : false = false → UnitaryFieldData p f K)
@@ -38,7 +39,7 @@ theorem map_conj_cyc_le {Y : Subgroup (projImage (slPi false 3 (p ^ f) K))}
     (hY : Y.map (Res8Hess.conjM' hπ hc2).toMonoidHom ≤ Y) :
     Y.map (Res8Hess.conjM' hπ hc).toMonoidHom ≤ Y := by
   have h3 : ProjGenLinGroup.mk (cycThree : GL (Fin 3) K) ^ 3 = 1 := by
-    rw [← map_pow, cycThree_pow_three', map_one]
+    rw [← map_pow, Sec13.RonanItem137PGL.cycThree_cube, map_one]
   rintro _ ⟨y, hy, rfl⟩
   have e : Res8Hess.conjM' hπ hc y =
       Res8Hess.conjM' hπ hc2 (Res8Hess.conjM' hπ hc2 y) := by
@@ -81,7 +82,7 @@ theorem fourierGL_mem_normGU (hq3 : 3 ∣ p ^ f + 1) {ε : K} (hε : (hπ rfl).b
     rw [ProjGenLinGroup.mk_eq_mk_iff]
     refine ⟨τu, Units.ext ?_⟩
     have hc2i : (cycThree : GL (Fin 3) K) ^ 2 = cycThree⁻¹ := by
-      rw [eq_inv_iff_mul_eq_one, ← pow_succ, cycThree_pow_three']
+      rw [eq_inv_iff_mul_eq_one, ← pow_succ, Sec13.RonanItem137PGL.cycThree_cube]
     rw [hc2i, Units.val_mul, Units.val_mul, Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar,
       coe_fourierGL, Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal, Matrix.mul_smul,
       Matrix.mul_one, Matrix.smul_mul, fourier_mul_diagTau hτ, Matrix.mul_smul, smul_smul,
@@ -125,7 +126,7 @@ theorem hessU_top (h9 : p ^ f % 9 = 8) (h8 : p ^ f ≠ 8) :
       Matrix.GeneralLinearGroup.scalar (Fin 3) c ∈ Q := fun c hc' =>
     scalar_mem_normGU hπ ((scalar_mem_glPi_false_iff h c).mpr
       (by rw [← Units.val_pow_eq_pow_val, hc', Units.val_one]))
-  obtain ⟨a₀, ha₀⟩ := CFSG.LieType.SeitzGeneration.exists_orderOf_eq h
+  obtain ⟨a₀, ha₀⟩ := LieType.SeitzGeneration.ug83_exists_orderOf h
   obtain ⟨r, hr⟩ := hm9
   have hr0 : r ≠ 0 := by
     rintro rfl
@@ -309,19 +310,6 @@ theorem hessU_top (h9 : p ^ f % 9 = 8) (h8 : p ^ f ≠ 8) :
 
 end HessU
 
-theorem eq_two_three_of_pow_eq_eight {p f : ℕ} (hp : p.Prime) (h8 : p ^ f = 8) :
-    p = 2 ∧ f = 3 := by
-  have hf0 : f ≠ 0 := by
-    rintro rfl
-    norm_num at h8
-  have hp2 : p = 2 := by
-    have hd : p ∣ 2 ^ 3 := by
-      rw [show (2 : ℕ) ^ 3 = 8 by norm_num, ← h8]
-      exact dvd_pow_self p hf0
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hd)
-  subst hp2
-  exact ⟨rfl, Nat.pow_right_injective le_rfl (h8.trans (by norm_num))⟩
-
 end L3PGLU27
 
 open L3PGLU27 L3PGLU Res8Hess in
@@ -339,7 +327,7 @@ theorem ks142L3HessGenNineModel_unitary (p f : ℕ) (K : Type)
   have hfin := finite_pgl (K := K)
   have hq' : p ^ f % 3 = 2 := hq
   have h9' : p ^ f % 9 = 8 := by omega
-  have h8 : p ^ f ≠ 8 := fun e => h28 (eq_two_three_of_pow_eq_eight h.prime e)
+  have h8 : p ^ f ≠ 8 := fun e => h28 (prime_pow_eq_eight h.prime e)
   have hcS : (cycThree : GL (Fin 3) K) ∈ slPi false 3 (p ^ f) K := cycThree_mem_slPi hπ
   have hdS : diagTau hτ ∈ slPi false 3 (p ^ f) K := diagTau_mem_slPi hπ (fun _ => hq) hτ
   have hc : (cycThree : GL (Fin 3) K) ∈ glPi false 3 (p ^ f) K := slPi_le_glPi hπ hcS
@@ -366,8 +354,8 @@ theorem ks142L3HessGenNineModel_unitary (p f : ℕ) (K : Type)
   rw [hconjd] at hXd
   have hEY : Subgroup.zpowers dM ⊔ Subgroup.zpowers cM ≤
       Subgroup.normalizer (X : Set (projImage (slPi false 3 (p ^ f) K))) :=
-    sup_le (Subgroup.zpowers_le.mpr (L3PGLU.mem_normalizer_of_map_le hXd))
-      (Subgroup.zpowers_le.mpr (L3PGLU.mem_normalizer_of_map_le hXc))
+    sup_le (Subgroup.zpowers_le.mpr (mem_normalizer_of_map_le hXd))
+      (Subgroup.zpowers_le.mpr (mem_normalizer_of_map_le hXc))
   obtain ⟨b, hb, hb1, hXb⟩ :=
     L3PGL.hess_le_thetaC hτ hτ1 hK hq hdM hcM hdc hdo hco hcd hX3 hEY
   exact le_trans hXb (le_iSup₂_of_le b hb (le_iSup_of_le hb1 le_rfl))

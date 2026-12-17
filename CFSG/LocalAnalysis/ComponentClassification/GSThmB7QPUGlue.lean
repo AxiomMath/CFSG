@@ -15,6 +15,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Order
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSAFixedPrimeLayer
 public import CFSG.LocalAnalysis.SectionRank.NativeKGroup
 public import CFSG.RankThree.GroupTheory.SteinbergCEThetaSubnormalDichotomy
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Adapters.StatedSmallProjOrders
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.Adapters.LieModelSimple
 
 public section
 
@@ -44,58 +49,10 @@ theorem exists_not_commute {L M : Subgroup G} (hLM : L ≤ M)
     rw [← map_mul, ← map_mul, mem_center_iff.mp hTZ l]
   rw [hZ, mem_bot, ← MonoidHom.mem_ker, QuotientGroup.ker_mk'] at hTc
   have h2 : IsPGroup 2 (zpowers T) :=
-    Pump516.isPGroup_zpowers_of_pow ⟨1, by rw [pow_one, pow_two]; exact Subtype.ext ht2⟩
+    LocalAnalysis.GLTheoremB.MovingAround.AltFacts2.isPGroup_zpowers_two ⟨1, by rw [pow_one, pow_two]; exact Subtype.ext ht2⟩
   have h3 : T ∈ zpowers T ⊓ pPrimeCore 2 ↥L := mem_inf.mpr ⟨mem_zpowers T, hTc⟩
   rw [OddQuot.inf_pPrimeCore_eq_bot h2, mem_bot] at h3
   exact ht1 (congrArg Subtype.val h3)
-
-omit [Finite G] in
-theorem centralizer_mul_of_mem_center {g c : G} (hc : c ∈ center G) :
-    centralizer ({g * c} : Set G) = centralizer ({g} : Set G) := by
-  ext w
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  have hcw : w * c = c * w := mem_center_iff.mp hc w
-  constructor
-  · intro h
-    have h' : w * g * c = g * w * c := by
-      calc w * g * c = w * (g * c) := by group
-        _ = g * c * w := h
-        _ = g * (c * w) := by group
-        _ = g * (w * c) := by rw [hcw]
-        _ = g * w * c := by group
-    exact mul_right_cancel h'
-  · intro h
-    calc w * (g * c) = w * g * c := by group
-      _ = g * w * c := by rw [h]
-      _ = g * (w * c) := by group
-      _ = g * (c * w) := by rw [hcw]
-      _ = g * c * w := by group
-
-theorem nonempty_fixedLayer_quot_equiv {J E : Subgroup G}
-    (hJq : IsQuasisimple (↥J ⧸ pPrimeCore 2 ↥J)) (hE : E ≤ coreActionKernel J)
-    (hE2 : IsPGroup 2 E) :
-    Nonempty (↥(GSLit.fixedLayer J E) ⧸ pPrimeCore 2 ↥(GSLit.fixedLayer J E) ≃*
-      ↥J ⧸ pPrimeCore 2 ↥J) := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hJEJ : GSLit.fixedLayer J E ≤ J := (GSLit.fixedLayer_le_inf J E).trans inf_le_left
-  obtain ⟨hsup, -⟩ := GSLit.fixedLayer_sup_pPrimeCore hJq hE hE2
-  have hY : Function.Surjective ((QuotientGroup.mk' (pPrimeCore 2 ↥J)).comp
-      ((GSLit.fixedLayer J E).subgroupOf J).subtype) := by
-    have h1 : (GSLit.fixedLayer J E).subgroupOf J ⊔ pPrimeCore 2 ↥J = ⊤ := by
-      have h2 : (GSLit.fixedLayer J E ⊔ (pPrimeCore 2 ↥J).map J.subtype).subgroupOf J = ⊤ := by
-        rw [hsup]
-        exact subgroupOf_self J
-      have h3 : ((pPrimeCore 2 ↥J).map J.subtype).subgroupOf J = pPrimeCore 2 ↥J :=
-        comap_map_eq_self_of_injective J.subtype_injective _
-      rwa [subgroupOf_sup hJEJ (map_subtype_le _), h3] at h2
-    rw [← MonoidHom.range_eq_top, MonoidHom.range_comp, range_subtype]
-    have h2 := congrArg (Subgroup.map (QuotientGroup.mk' (pPrimeCore 2 ↥J))) h1
-    rwa [Subgroup.map_sup, QuotientGroup.map_mk'_self, sup_bot_eq,
-      Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h2
-  obtain ⟨φ, -⟩ := UnbalancedGS.FixedPrimeLayer.exists_quotient_mulEquiv _ hY
-  exact ⟨(UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
-    (subgroupOfEquivOfLe hJEJ)).symm.trans φ⟩
 
 theorem eq_of_card_psl_two_eq {a b : ℕ} (ha : Odd a) (hb : Odd b)
     (h : a * (a ^ 2 - 1) / 2 = b * (b ^ 2 - 1) / 2) : a = b := by
@@ -122,7 +79,7 @@ theorem eq_of_isPComponent_psp {p f p₁ f₁ : ℕ} (hp : p.Prime) (hp2 : p ≠
     (hMLie : Blueprint.LieModel (↥M ⧸ pPrimeCore 2 ↥M) .PSL 2 p₁ f₁) : p₁ = p ∧ f₁ = f := by
   obtain ⟨-, hf, K, _, _, hK, ⟨e⟩⟩ := CFSG.GH74.Generic.lieModel_psp_data hG
   have hodd := CatFactsSp4.odd_card_of_card_eq hp hp2 hK
-  have h2 := CatFactsSp4.two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hO : pPrimeCore 2 ↥M = ⊥ := CatFactsSp4.cfSp4Comp G p f hp hp2 hf hG t ht M hMt hM
   have hcl : Assembly.LowTwoRank.StatedClassicalModel (↥M ⧸ pPrimeCore 2 ↥M) .PSL 2 p₁ f₁ := by
     rcases hMLie with ⟨-, h⟩ | ⟨-, h, -⟩ | ⟨-, h, -⟩ | ⟨-, h, -⟩
@@ -134,7 +91,7 @@ theorem eq_of_isPComponent_psp {p f p₁ f₁ : ℕ} (hp : p.Prime) (hp2 : p ≠
     (show orderOf (e t) = 2 by rw [MulEquiv.orderOf_eq, ht])
   have hM' := CatFactsSp4.isPComponent_map_subgroupOf 2 (e.trans φ) hMt hM
   have hMX' := Subgroup.map_mono (f := (e.trans φ).toMonoidHom) hMt
-  rw [CatFactsSp4.map_centralizer_singleton, MulEquiv.trans_apply] at hM' hMX'
+  rw [map_centralizer_singleton_eq, MulEquiv.trans_apply] at hM' hMX'
   let eM : ↥(M.map (e.trans φ).toMonoidHom) ≃*
       Assembly.LowTwoRank.StatedProj (Assembly.LowTwoRank.StatedSL 2 K₁) :=
     (M.equivMapOfInjective (e.trans φ).toMonoidHom (e.trans φ).injective).symm.trans
@@ -170,7 +127,7 @@ theorem eq_of_isPComponent_psp {p f p₁ f₁ : ℕ} (hp : p.Prime) (hp2 : p ≠
     obtain ⟨hL, -⟩ := CatFactsSp4.pComponent_centralizer_u2 hodd hMX' hM'
     have hcard : Nat.card K * (Nat.card K ^ 2 - 1) / 2 =
         Nat.card K₁ * (Nat.card K₁ ^ 2 - 1) / 2 := by
-      rw [← CatFactsSp4.card_Lsub hodd, ← CatFactsSp4.card_statedProj_statedSL_two_odd hodd₁,
+      rw [← CatFactsSp4.card_Lsub hodd, ← Open.StatedAPI.card_statedProj_statedSL_two_of_odd hodd₁,
         ← hL]
       exact Nat.card_congr eM.toEquiv
     have hq := eq_of_card_psl_two_eq hodd hodd₁ hcard
@@ -207,7 +164,7 @@ theorem le_and_equiv_or_config {M P K J JB : Subgroup Y} {t : Y} (hM : IsPCompon
   obtain ⟨Mb, hMb, hMs, hMbeq, -⟩ := id hM
   subst hMbeq
   have hsol : Group.IsSolvable (pPrimeCore 2 Y) :=
-    CFSG.FeitThompson.isSolvable_of_odd_natCard _ OddQuot.odd_card_pPrimeCore
+    CFSG.FeitThompson.isSolvable_of_odd_natCard _ Burgoyne.C.odd_card_pPrimeCore
   have hKp : Group.IsPerfect ↥K := B5a.isPerfect_of_isPComponent_subgroupOf hKC hK
   have hJp : Group.IsPerfect ↥J := B5a.isPerfect_of_isPComponent_subgroupOf hJC hJ
   have hKM' : K ≤ M :=
@@ -217,14 +174,14 @@ theorem le_and_equiv_or_config {M P K J JB : Subgroup Y} {t : Y} (hM : IsPCompon
   have hJBb1 : JB.map π ≠ ⊥ := by
     intro h1
     rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h1
-    exact hJB1 (Pump516.eq_bot_of_perfect_of_le_odd hJBp h1 OddQuot.odd_card_pPrimeCore)
+    exact hJB1 (Pump516.eq_bot_of_perfect_of_le_odd hJBp h1 Burgoyne.C.odd_card_pPrimeCore)
   obtain ⟨hJbC, hJbpc⟩ :=
     Pump516.isPComponent_map_centralizer ⟨1, by rw [pow_one, pow_two, ht2]⟩ hJC hJ
   have hJBO : ¬ JB.map π ≤ (pPrimeCore 2 ↥(J.map π)).map (J.map π).subtype := by
     intro hle
     have hodd : Odd (Nat.card ↥((pPrimeCore 2 ↥(J.map π)).map (J.map π).subtype)) := by
       rw [card_map_of_injective (J.map π).subtype_injective]
-      exact OddQuot.odd_card_pPrimeCore
+      exact Burgoyne.C.odd_card_pPrimeCore
     exact hJBb1 (Pump516.eq_bot_of_perfect_of_le_odd hJBbp hle hodd)
   have hJMb : J.map π ≤ M.map π := Pump516.le_of_isPComponent_of_perfect hJbC hJbpc hMb.2
     (map_mono hJBJ) ((map_mono hJBK).trans hKMb) hJBbp hJBO
@@ -250,20 +207,20 @@ theorem le_and_equiv_or_config {M P K J JB : Subgroup Y} {t : Y} (hM : IsPCompon
       Set (Y ⧸ pPrimeCore 2 Y)) := (map_mono hKC).trans (OddQuot.centralizer_map_eq hP).ge
   have hLpc := OddQuot.isPComponent_map π hker hKC hK
   rw [← OddQuot.centralizer_map_eq hP] at hLpc
-  have hKLieb := OddQuot.lieModel_of_equiv eK hKLie
+  have hKLieb := Blueprint.LieModel.of_mulEquiv eK hKLie
   have hZ : center (↥(K.map π) ⧸ pPrimeCore 2 ↥(K.map π)) = ⊥ := by
     have := Seven.isSimpleGroup_of_lieModel_psp hKLieb
     have : Group.IsPerfect ↥(K.map π) := Subgroup.isPerfect_iff.mpr (by
       rw [← map_commutator, Subgroup.isPerfect_iff.mp hKp])
     have : Group.IsPerfect (↥(K.map π) ⧸ pPrimeCore 2 ↥(K.map π)) :=
       Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective _)
-    exact Seven.center_eq_bot_of_isPerfect
+    exact center_eq_bot_of_isSimpleGroup_of_isPerfect
   have ht2b : π t * π t = 1 := by rw [← map_mul, ht2, map_one]
   have ht1b : π t ≠ 1 := by
     intro h1
     apply ht1
     have h2 : IsPGroup 2 (zpowers t) :=
-      Pump516.isPGroup_zpowers_of_pow ⟨1, by rw [pow_one, pow_two, ht2]⟩
+      LocalAnalysis.GLTheoremB.MovingAround.AltFacts2.isPGroup_zpowers_two ⟨1, by rw [pow_one, pow_two, ht2]⟩
     exact OddQuot.injOn_of_isPGroup h2 (mem_zpowers t) (one_mem _) (by rw [h1, map_one])
   have htZ := exists_not_commute hKMb hZ (mem_map_of_mem π htK) ht2b ht1b
   obtain ⟨eJ⟩ := OddQuot.nonempty_quotient_pPrimeCore_equiv π hker J
@@ -273,7 +230,7 @@ theorem le_and_equiv_or_config {M P K J JB : Subgroup Y} {t : Y} (hM : IsPCompon
     rw [← h1, ← Subgroup.map_sup, hJB]
   exact config_of_component hO hMb (hP.map π) hPM hKMb hLC hLpc hKMeq hp' hp2' hf' h5' hKLieb
     (mem_map_of_mem π htK) ht2b htZ hJMb hJbC hJbpc hp hp2 hf h5 hpp hff
-    (OddQuot.lieModel_of_equiv eJ hJLie) (map_mono hJBK) (map_mono hJBJ) hJ₀
+    (Blueprint.LieModel.of_mulEquiv eJ hJLie) (map_mono hJBK) (map_mono hJBJ) hJ₀
 
 end Quotient
 
@@ -331,7 +288,7 @@ theorem Setting.exists_sl2_inf_of_catalog (hQ : CFQPUJStatement71) (hConj : CFSp
         exact huv ((mem_center_iff.mp (h1 ▸ mem_top v : v ∈ center X)) u)
     rw [hbot] at hcen
     exact mem_bot.mp hcen
-  have hKY : SectionRank.IsKGroupCat ↥Y := isKGroupCat_of_ne_top' hK hYne
+  have hKY : SectionRank.IsKGroupCat ↥Y := EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK hYne
   have hB0Y : B0 s.h s.y ≤ Y := fun c hc =>
     normalizer_B0_le_U hb0 (mem_inf.mpr ⟨s.B0_le_S hc, le_normalizer hc⟩)
   have hCB0Y : centralizer (B0 s.h s.y : Set X) ≤ Y :=
@@ -343,7 +300,7 @@ theorem Setting.exists_sl2_inf_of_catalog (hQ : CFQPUJStatement71) (hConj : CFSp
   have hJq := B5a.isQuasisimple_J s.h
   have hbJ : zpowers b ≤ coreActionKernel s.h.J := (zpowers_le.mpr hbB0).trans s.B0_le_kernel
   have hb2g : IsPGroup 2 (zpowers b) :=
-    Pump516.isPGroup_zpowers_of_pow ⟨1, by rw [pow_one, pow_two, hbb]⟩
+    LocalAnalysis.GLTheoremB.MovingAround.AltFacts2.isPGroup_zpowers_two ⟨1, by rw [pow_one, pow_two, hbb]⟩
   have hbCa : zpowers b ≤ centralizer ({s.h.a} : Set X) :=
     zpowers_le.mpr (mem_centralizer_singleton_iff.mpr (s.h.comm_a (s.B0_le_S hbB0)))
   obtain ⟨-, -, hJs, -, -⟩ := id s.h.isPComponent_J
@@ -376,7 +333,7 @@ theorem Setting.exists_sl2_inf_of_catalog (hQ : CFQPUJStatement71) (hConj : CFSp
   set P : Subgroup Y := (B0 s.h s.y).subgroupOf Y
   have hP : IsPGroup 2 P := s.isPGroup_B0.comap_subtype
   have hCP : centralizer (P : Set Y) = (centralizer (B0 s.h s.y : Set X)).subgroupOf Y :=
-    B5a.centralizer_subgroupOf hB0Y
+    StandardSubgroupAPI.centralizer_subgroupOf hB0Y
   set K : Subgroup Y := (Lay s.h s.y).subgroupOf Y
   have hKC : K ≤ centralizer (P : Set Y) := by
     rw [hCP]
@@ -388,7 +345,7 @@ theorem Setting.exists_sl2_inf_of_catalog (hQ : CFQPUJStatement71) (hConj : CFSp
   set J : Subgroup Y := Jb.subgroupOf Y
   have hCtY : (centralizer ({s.h.a} : Set X) ⊓ Y).subgroupOf Y =
       centralizer ({a' * b'} : Set Y) := by
-    rw [QPUJ.centralizer_mul_of_mem_center hbZ]
+    rw [centralizer_mul_central hbZ]
     ext w
     simp only [mem_subgroupOf, mem_inf, SetLike.coe_mem, and_true,
       mem_centralizer_singleton_iff]
@@ -425,11 +382,11 @@ theorem Setting.exists_sl2_inf_of_catalog (hQ : CFQPUJStatement71) (hConj : CFSp
       map_subgroupOf_eq_of_le hLY, map_subgroupOf_eq_of_le hMC]
     exact hLM
   have hKLie : Blueprint.LieModel (↥K ⧸ pPrimeCore 2 ↥K) .PSp 2 s.p' s.f' :=
-    OddQuot.lieModel_of_equiv (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
+    Blueprint.LieModel.of_mulEquiv (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
       (subgroupOfEquivOfLe hLY).symm) s.hLLie
   obtain ⟨eJb⟩ := QPUJ.nonempty_fixedLayer_quot_equiv hJq hbJ hb2g
   have hJLie : Blueprint.LieModel (↥J ⧸ pPrimeCore 2 ↥J) .PSL 2 s.p s.f :=
-    OddQuot.lieModel_of_equiv ((UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
+    Blueprint.LieModel.of_mulEquiv ((UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
       (subgroupOfEquivOfLe hJbY)).trans eJb).symm s.hJLie
   have hq : s.p = s.p' ∧ s.f = s.f' := by
     set tL : ↥(Lay s.h s.y) := ⟨s.h.a * b, habL⟩
@@ -439,16 +396,16 @@ theorem Setting.exists_sl2_inf_of_catalog (hQ : CFQPUJStatement71) (hConj : CFSp
       le_inf s.J0_le_L (Setting.J0_le_centralizer_ac hbB0)
     have hpc1 : IsPComponent 2 ((J0 s.h s.y).subgroupOf
         (Lay s.h s.y ⊓ centralizer ({s.h.a * b} : Set X))) :=
-      UnbalancedCorr.isPComponent_subgroupOf_of_le hJ0Lt (s.L_inf_centralizer_le hbB0)
+      B5a.isPComponent_subgroupOf_of_le hJ0Lt (s.L_inf_centralizer_le hbB0)
         s.isPComponent_J0
     have hpc2 : IsPComponent 2 (((J0 s.h s.y).subgroupOf (Lay s.h s.y)).subgroupOf
         (centralizer ({tL} : Set ↥(Lay s.h s.y)))) := by
-      rw [← inf_centralizer_subgroupOf habL]
+      rw [← inf_centralizer_subgroupOf_eq habL]
       exact (UnbalancedCorr.isPComponent_subgroupOf_subgroupOf_iff' inf_le_left 2
         Nat.prime_two).mpr hpc1
     have hMt : (J0 s.h s.y).subgroupOf (Lay s.h s.y) ≤
         centralizer ({tL} : Set ↥(Lay s.h s.y)) := by
-      rw [← inf_centralizer_subgroupOf habL]
+      rw [← inf_centralizer_subgroupOf_eq habL]
       intro v hv
       exact mem_subgroupOf.mpr (hJ0Lt (mem_subgroupOf.mp hv))
     obtain ⟨hMbt, hMbpc⟩ := isPComponent_centralizer_map htL2 hMt hpc2
@@ -457,10 +414,10 @@ theorem Setting.exists_sl2_inf_of_catalog (hQ : CFQPUJStatement71) (hConj : CFSp
       (QuotientGroup.mk' (pPrimeCore 2 ↥(Lay s.h s.y))) OddQuot.not_two_dvd_card_ker
       ((J0 s.h s.y).subgroupOf (Lay s.h s.y))
     exact QPUJ.eq_of_isPComponent_psp s.hp' s.hp2' s.hLLie (orderOf_mk_eq_two htL2 htL1) hMbt
-      hMbpc s.hp s.hp2 s.hf s.h5 (OddQuot.lieModel_of_equiv
+      hMbpc s.hp s.hp2 s.hf s.h5 (Blueprint.LieModel.of_mulEquiv
         ((UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
           (subgroupOfEquivOfLe s.J0_le_L)).symm.trans e1)
-        (OddQuot.lieModel_of_equiv e0.symm s.hJLie))
+        (Blueprint.LieModel.of_mulEquiv e0.symm s.hJLie))
   have h5' : 5 ≤ s.p' ^ s.f' := by
     rw [← hq.1, ← hq.2]
     exact s.h5
@@ -473,7 +430,7 @@ theorem Setting.exists_sl2_inf_of_catalog (hQ : CFQPUJStatement71) (hConj : CFSp
   ·
     obtain ⟨eM⟩ := heM
     have hLieM : Blueprint.LieModel (↥M ⧸ pPrimeCore 2 ↥M) .PSp 2 s.p' s.f' :=
-      OddQuot.lieModel_of_equiv ((UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
+      Blueprint.LieModel.of_mulEquiv ((UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
         (subgroupOfEquivOfLe hMC).symm).trans (eM.trans
           (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
             (subgroupOfEquivOfLe hLY)))).symm s.hLLie
@@ -520,7 +477,7 @@ theorem Setting.exists_sl2_inf_of_catalog (hQ : CFQPUJStatement71) (hConj : CFSp
   ·
     exfalso
     have hKYb : SectionRank.IsKGroupCat (↥Y ⧸ pPrimeCore 2 ↥Y) :=
-      OddQuot.isKGroupCat_of_surjective hKY _ (QuotientGroup.mk'_surjective _)
+      SectionRank.IsKGroupCat.of_surjective hKY _ (QuotientGroup.mk'_surjective _)
     have := hconf.1.2.1
     exact hQ _ s.p' s.f' s.p s.f hconf (SectionRank.catalog_of_isKGroupCat_of_surjective hKYb
       ((M.subgroupOf Y).map (QuotientGroup.mk' (pPrimeCore 2 ↥Y)))

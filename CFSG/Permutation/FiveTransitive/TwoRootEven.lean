@@ -25,12 +25,12 @@ theorem even_two_card [Finite X] (g : Perm X) : Even (Nat.card (TwoRoot g)) := b
   have hp : twoRootPerm g ^ 2 = 1 := by
     ext x
     exact x.property.1
-  have hs : (twoRootPerm g).support = Finset.univ := by
+  have hs : (twoRootPerm g).supportFinset = Finset.univ := by
     ext x
-    simp only [Perm.mem_support, Finset.mem_univ, iff_true]
+    simp only [Perm.mem_supportFinset_iff, Finset.mem_univ, iff_true]
     intro h
     exact x.property.2 (congrArg Subtype.val h)
-  have hd := Perm.two_dvd_card_support hp
+  have hd := Perm.two_dvd_card_supportFinset hp
   rw [hs, Finset.card_univ, ← Nat.card_eq_fintype_card] at hd
   exact even_iff_two_dvd.mpr hd
 

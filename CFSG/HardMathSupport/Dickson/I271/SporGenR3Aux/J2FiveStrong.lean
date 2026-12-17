@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.NoSigStrong
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.J2Five
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -25,9 +26,6 @@ theorem sporStrong_J2_five (hOut : SporadicOuterLeTwo) : SporStrong .J2 5 := by
     (j2PermEquiv.symm.trans b₀)
     (fun R Y hR hR9 hY3 hRY => j2Five_noSig R hR hR9 Y
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_five).2 hY3) hRY) b₀ offPair_J2
-
-theorem coprime_five_of_le_two {n : ℕ} (h : n ≤ 2) (hpos : 0 < n) : Nat.Coprime 5 n := by
-  interval_cases n <;> norm_num
 
 theorem j2P_elemAbelian_twentyfive :
     ∃ E₀ : Subgroup ↥j2P, IsElemAbelian 5 E₀ ∧ Nat.card E₀ = 5 ^ 2 := by

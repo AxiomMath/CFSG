@@ -26,7 +26,7 @@ theorem ggNSPosPA_commute_of_scalar_commutator {d : ℕ} {K : Type} [Field K]
       (h : GL (Fin d) K)⁻¹ ∈ LargeEvenScalars (Fin d) K) :
     ∀ g ∈ H, (X : GL (Fin d) K) * g = g * (X : GL (Fin d) K) := by
   classical
-  have hker := CFSG.LocalAnalysis.GLTheoremA.K155X.l154_ker_projMk_le_center H
+  have hker := LayerCC.ker_largeEvenProjMk_le_center H
   have h : ∀ u : ↥H, LargeEvenProjMk H (H.normalizerMonoidHom X u) = LargeEvenProjMk H u := by
     intro u
     let zh : ↥H := (H.normalizerMonoidHom X u) * u⁻¹

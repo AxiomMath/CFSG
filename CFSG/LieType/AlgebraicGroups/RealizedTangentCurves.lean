@@ -234,8 +234,8 @@ private theorem rootDiag_conj_entry (a : Fin τ.rank → Lˣ) (e : ModGL τ L)
     (rootChar a (labelWt τ a' - labelWt τ b') : L) *
       ((e : Module.End L (RootModule τ L)) (Finsupp.single b' 1) a')
   rw [rootDiag_apply]
-  rw [Finsupp.finsetSum_apply, Finset.sum_eq_single a']
-  · simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
+  rw [sum_apply, Finset.sum_eq_single a']
+  · simp only [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
     have h1 : (rootChar a⁻¹ (labelWt τ b') : L) = ((rootChar a (labelWt τ b'))⁻¹ : L) := by
       rw [rootChar_inv L a (labelWt τ b'), Units.val_inv_eq_inv_val]
     have h2 : (rootChar a (labelWt τ a' - labelWt τ b') : L) =
@@ -352,7 +352,7 @@ private theorem tangentH_single_of_ne {i : Fin τ.rank} {a' b' : Label τ} (h : 
   rw [tangentH, Finsupp.linearCombination_single]
   rcases b' with j | ⟨α, hα⟩
   · simp
-  · rw [one_smul, Finsupp.smul_apply]
+  · rw [one_smul, smul_apply]
     have h0 : (Finsupp.single (Sum.inr ⟨α, hα⟩) 1 : Label τ →₀ L) a' = 0 :=
       Finsupp.single_eq_of_ne h
     rw [h0, smul_zero]

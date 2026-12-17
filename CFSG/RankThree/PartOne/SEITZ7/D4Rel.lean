@@ -100,9 +100,6 @@ theorem cone_pos {a b k : ℕ} (ha : a ∈ posT) (hb : b ∈ posT) (hk : k < 12)
 
 variable {K : Type} [Field K] (σ : K →+* K)
 
-theorem isRoot_d4 {k : ℕ} (hk : k < 24) : IsRoot d4 (d4Root k) :=
-  isRoot_d4Root (by rw [d4_roots_length]; exact hk)
-
 theorem twistSign_char2 [CharP K 2] (γ : Fin d4.rank → ℤ) : twistSign σ γ = 1 := by
   rcases twistSign_eq_one_or σ γ with h | h
   · exact h
@@ -118,35 +115,35 @@ variable {σ}
 
 theorem mem_XB (hσ : ∀ c, σ (σ (σ c)) = c) (g : adjointGroup d4 K) :
     g ∈ twistedRootSubgroupD4 σ (rt 0) ↔ ∃ c, σ c = c ∧ g = xB c :=
-  mem_twistedRootSubgroupD4_iff_of_fixed hσ (isRoot_d4 (by norm_num)) proj_dict.1 rho_dict.1 g
+  mem_twistedRootSubgroupD4_iff_of_fixed hσ (SEITZ8.isRoot_d4 (by norm_num)) proj_dict.1 rho_dict.1 g
 
 theorem mem_XN (hσ : ∀ c, σ (σ (σ c)) = c) (g : adjointGroup d4 K) :
     g ∈ twistedRootSubgroupD4 σ (rt 3) ↔ ∃ c, σ c = c ∧ g = xN c :=
-  mem_twistedRootSubgroupD4_iff_of_fixed hσ (isRoot_d4 (by norm_num)) proj_dict.2.2.2.2.1
+  mem_twistedRootSubgroupD4_iff_of_fixed hσ (SEITZ8.isRoot_d4 (by norm_num)) proj_dict.2.2.2.2.1
     rho_dict.2.1 g
 
 theorem mem_XH (hσ : ∀ c, σ (σ (σ c)) = c) (g : adjointGroup d4 K) :
     g ∈ twistedRootSubgroupD4 σ (rt 7) ↔ ∃ c, σ c = c ∧ g = xH c :=
-  mem_twistedRootSubgroupD4_iff_of_fixed hσ (isRoot_d4 (by norm_num)) proj_dict.2.2.2.2.2
+  mem_twistedRootSubgroupD4_iff_of_fixed hσ (SEITZ8.isRoot_d4 (by norm_num)) proj_dict.2.2.2.2.2
     rho_dict.2.2.1 g
 
 theorem mem_XA [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) (g : adjointGroup d4 K) :
     g ∈ twistedRootSubgroupD4 σ (rt 1) ↔ ∃ a, g = xA σ a := by
-  rw [mem_twistedRootSubgroupD4_iff_of_orbit hσ (isRoot_d4 (by norm_num)) proj_dict.2.1
+  rw [mem_twistedRootSubgroupD4_iff_of_orbit hσ (SEITZ8.isRoot_d4 (by norm_num)) proj_dict.2.1
     rho_ne_dict.1 g]
   simp only [xOrbit_eq σ rho_dict.2.2.2.1 rho_dict.2.2.2.2.1]
   rfl
 
 theorem mem_XAB [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) (g : adjointGroup d4 K) :
     g ∈ twistedRootSubgroupD4 σ (rt 4) ↔ ∃ c, g = xAB σ c := by
-  rw [mem_twistedRootSubgroupD4_iff_of_orbit hσ (isRoot_d4 (by norm_num)) proj_dict.2.2.1
+  rw [mem_twistedRootSubgroupD4_iff_of_orbit hσ (SEITZ8.isRoot_d4 (by norm_num)) proj_dict.2.2.1
     rho_ne_dict.2.1 g]
   simp only [xOrbit_eq σ rho_dict.2.2.2.2.2.1 rho_dict.2.2.2.2.2.2.1]
   rfl
 
 theorem mem_XAAB [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) (g : adjointGroup d4 K) :
     g ∈ twistedRootSubgroupD4 σ (rt 8) ↔ ∃ c, g = xAAB σ c := by
-  rw [mem_twistedRootSubgroupD4_iff_of_orbit hσ (isRoot_d4 (by norm_num)) proj_dict.2.2.2.1
+  rw [mem_twistedRootSubgroupD4_iff_of_orbit hσ (SEITZ8.isRoot_d4 (by norm_num)) proj_dict.2.2.2.1
     rho_ne_dict.2.2 g]
   simp only [xOrbit_eq σ rho_dict.2.2.2.2.2.2.2.1 rho_dict.2.2.2.2.2.2.2.2]
   rfl
@@ -171,7 +168,7 @@ theorem comm_condT :
     (⨆ ε ∈ openCone {β | IsRoot .G2 β} (rt a) (rt b), twistedRootSubgroupD4 σ ε) ≤ _) h
   obtain ⟨hεR, i, j, hi, hj, hεij⟩ := hε
   obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq (Tag.rootCertificate_check .G2) hεR
-  have hk12 : k < 12 := by simpa [len_roots] using hk
+  have hk12 : k < 12 := by simpa [RankTwo.g2CommRoot_length] using hk
   obtain ⟨hkp, hkh⟩ := cone_pos ha hb hk12 hi hj hεij
   exact le_iSup₂_of_le (f := fun c (_ : c ∈ posT) =>
     ⨆ (_ : min (hT a) (hT b) < hT c), twistedRootSubgroupD4 σ (rt c)) k hkp

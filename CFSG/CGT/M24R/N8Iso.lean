@@ -2,7 +2,8 @@ module
 
 public import CFSG.CGT.M24R.N8Sem
 public import CFSG.CGT.M24R.Interfaces
-public import Certificates.Certificate21192
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import Certificates.Kernel.N8.Assembly
 
 public section
 
@@ -14,11 +15,7 @@ open CFSG.CGT.T75JM CFSG.CGT.Timmesfeld75 CFSG.CosetTable
 global instance so that `Finite (PG 10 relsN8Ten)` never has to be assumed as a concrete
 (variable free) instance hypothesis. -/
 instance N8Iso_finitePG10RelsN8Ten : Finite (PG 10 relsN8Ten) :=
-  Certificates.certificate21192.1.1
-
-theorem card_alt8 : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Fintype.card_fin, Nat.factorial]
+  CertificateChecks.N8K.proof21192.1.1
 
 variable {G : Type} [Group G] {T : Subgroup G}
 

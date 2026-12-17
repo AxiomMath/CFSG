@@ -2,6 +2,12 @@ module
 
 public import CFSG.Walter.ReeOrder.JT.Section4G
 public import CFSG.Walter.ReeOrder.JT.Section3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -17,15 +23,11 @@ theorem ncard_orbit_le {Λ : Set X} (hΛf : Λ.Finite) {a : X} (ha : MulAction.o
     (MulAction.orbit N a).ncard ≤ Λ.ncard :=
   Set.ncard_le_ncard ha hΛf
 
-theorem card_stabilizer_mul_ncard_orbit (a : X) :
-    Nat.card (MulAction.stabilizer N a) * (MulAction.orbit N a).ncard = Nat.card N := by
-  rw [← MulAction.index_stabilizer, Subgroup.card_mul_index]
-
 theorem ncard_orbit_eq_three {Λ : Set X} (hΛ : Λ.ncard ≤ 4) (hΛf : Λ.Finite) {a : X}
     (ha : MulAction.orbit N a ⊆ Λ) (h27 : 27 ∣ Nat.card N) (h8 : ¬ 8 ∣ Nat.card N)
     (hs : ¬ 27 ∣ Nat.card (MulAction.stabilizer N a)) {τ : N} (hτ : orderOf τ = 2)
     (hτa : τ • a = a) : (MulAction.orbit N a).ncard = 3 := by
-  have hrel := card_stabilizer_mul_ncard_orbit (N := N) a
+  have hrel := card_stab_mul_ncard (G := N) a
   set o := (MulAction.orbit N a).ncard with ho
   have hle : o ≤ 4 := (ncard_orbit_le hΛf ha).trans hΛ
   have hpos : 0 < o := (Set.ncard_pos (hΛf.subset ha)).mpr ⟨a, MulAction.mem_orbit_self a⟩
@@ -99,7 +101,7 @@ theorem false_of_orbit_two {Λ : Set X} (hΛ : Λ.ncard ≤ 4) (hΛf : Λ.Finite
     (h27 : ¬ 27 ∣ Nat.card N) (h8 : ¬ 8 ∣ Nat.card N)
     (h9 : 9 ∣ Nat.card (MulAction.stabilizer N a))
     (h4 : 4 ∣ Nat.card (MulAction.stabilizer N a)) : False := by
-  have hrel := card_stabilizer_mul_ncard_orbit (N := N) a
+  have hrel := card_stab_mul_ncard (G := N) a
   set o := (MulAction.orbit N a).ncard with ho
   have hle : o ≤ 4 := (ncard_orbit_le hΛf ha).trans hΛ
   have hge : 2 ≤ o := by
@@ -133,10 +135,6 @@ theorem mem_zpowers_iff_of_orderOf_three {z x : X} (hz : orderOf z = 3) :
     · exact ⟨0, by norm_num, pow_zero _⟩
     · exact ⟨1, by norm_num, pow_one _⟩
     · exact ⟨2, by norm_num, rfl⟩
-
-omit [Finite X] in
-theorem pow_three_eq_one_of_orderOf {z : X} (hz : orderOf z = 3) : z ^ 3 = 1 :=
-  hz ▸ pow_orderOf_eq_one z
 
 theorem disjoint_zpowers_of_not_mem (hμ : (orderOf μ).Prime) (hμy : μ ∉ Subgroup.zpowers y) :
     Disjoint (Subgroup.zpowers y) (Subgroup.zpowers μ) := by
@@ -207,8 +205,8 @@ theorem subgroup_eq_of_card_three (hy : orderOf y = 3) (hμ : orderOf μ = 3)
     (hK : K ≤ Subgroup.zpowers y ⊔ Subgroup.zpowers μ) (hK3 : Nat.card K = 3) :
     K = Subgroup.zpowers y ∨ K = Subgroup.zpowers μ ∨ K = Subgroup.zpowers (y * μ) ∨
       K = Subgroup.zpowers (y ^ 2 * μ) := by
-  have hy3 := pow_three_eq_one_of_orderOf hy
-  have hμ3 := pow_three_eq_one_of_orderOf hμ
+  have hy3 := cube_eq_one_of_orderOf hy
+  have hμ3 := cube_eq_one_of_orderOf hμ
   have hK1 : K ≠ ⊥ := fun h0 => by
     rw [h0, Subgroup.card_bot] at hK3
     omega
@@ -276,14 +274,14 @@ theorem eq_of_conj_mem_of_card_three (hy : orderOf y = 3) (hμ : orderOf μ = 3)
     (huμ : u * μ * u⁻¹ = μ) {K : Subgroup X}
     (hK : K ≤ Subgroup.zpowers y ⊔ Subgroup.zpowers μ) (hK3 : Nat.card K = 3)
     (huK : ∀ x ∈ K, u * x * u⁻¹ ∈ K) : K = Subgroup.zpowers y ∨ K = Subgroup.zpowers μ := by
-  have hy3 := pow_three_eq_one_of_orderOf hy
+  have hy3 := cube_eq_one_of_orderOf hy
   have hcomm : Commute y μ := hc
   have hyinv : y⁻¹ = y ^ 2 := inv_eq_of_mul_eq_one_right (by rw [← pow_succ', hy3])
   have key : ∀ i j i' j' : ℕ, i < 3 → j < 3 → i' < 3 → j' < 3 →
       y ^ i * μ ^ j = y ^ i' * μ ^ j' → i = i' ∧ j = j' :=
     fun _ _ _ _ hi hj hi' hj' h => pow_mul_pow_inj hy hμ hμy hi hj hi' hj' h
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hμ3 := pow_three_eq_one_of_orderOf hμ
+  have hμ3 := cube_eq_one_of_orderOf hμ
   have hyμ : orderOf (y * μ) = 3 := by
     refine orderOf_eq_prime (by rw [hcomm.mul_pow, hy3, hμ3, one_mul]) (fun h0 => hμy ?_)
     rw [eq_inv_of_mul_eq_one_right h0]
@@ -341,24 +339,17 @@ variable {X : Type*} [Group X] [Finite X]
 theorem mem_normalizer_sup_zpowers {A : Subgroup X} {μ g : X}
     (hA : ∀ x ∈ A, g * x * g⁻¹ ∈ A) (hμ : g * μ * g⁻¹ ∈ A ⊔ Subgroup.zpowers μ) :
     g ∈ Subgroup.normalizer ((A ⊔ Subgroup.zpowers μ : Subgroup X) : Set X) := by
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
   have hle : A ⊔ Subgroup.zpowers μ ≤
       (A ⊔ Subgroup.zpowers μ).comap (MulAut.conj g).toMonoidHom :=
     sup_le (fun a ha => Subgroup.mem_sup_left (hA a ha)) ((Subgroup.zpowers_le).mpr hμ)
   exact hle hx
 
-omit [Finite X] in
-theorem mem_normalizer_zpowers_of_commute {g x : X} (hgx : g * x = x * g) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers x : Set X) := by
-  refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun z hz => ?_)
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  exact ((Commute.zpow_left hgx.symm n).eq)
-
 theorem conj_smul_eq_iff {g : X} {K : Subgroup X} :
     MulAut.conj g • K = K ↔ g ∈ Subgroup.normalizer (K : Set X) := by
   constructor
   · intro hK
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
     rw [← hK]
     exact ⟨x, hx, rfl⟩
   · intro hg
@@ -367,14 +358,6 @@ theorem conj_smul_eq_iff {g : X} {K : Subgroup X} :
       exact (Subgroup.mem_normalizer_iff.mp hg x).mp hx
     · change Nat.card K ≤ Nat.card (K.map (MulAut.conj g).toMonoidHom)
       rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
-theorem eq_of_le_of_isCyclic {W A B : Subgroup X} (hW : IsCyclic W) (hA : A ≤ W) (hB : B ≤ W)
-    (hAB : Nat.card A = Nat.card B) : A = B := by
-  have h1 : A.subgroupOf W = B.subgroupOf W := IsCyclic.subgroup_eq_iff_card_eq.mpr (by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hA).toEquiv,
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hB).toEquiv, hAB])
-  rw [Subgroup.subgroupOf_inj, inf_eq_left.mpr hA, inf_eq_left.mpr hB] at h1
-  exact h1
 
 end Conj
 
@@ -419,7 +402,7 @@ include hp
 theorem pow_three_mem_centralizer_T
     {y : G} (hyT : y ∈ Subgroup.normalizer (s.T : Set G)) :
     y ^ 3 ∈ Subgroup.centralizer (s.T : Set G) := by
-  have := centralizer_subgroupOf_normalizer_normal s.T
+  have := centralizer_normal_normalizer s.T
   have h2 := Subgroup.pow_index_mem ((Subgroup.centralizer (s.T : Set G)).subgroupOf
     (Subgroup.normalizer (s.T : Set G))) (⟨y, hyT⟩ : Subgroup.normalizer (s.T : Set G))
   rw [← Subgroup.relIndex, s.relIndex_centralizer_T_normalizer_T hp,
@@ -452,13 +435,13 @@ theorem factorization_card_normalizer_Q
       (Nat.card s.Q).factorization 3 + 1 := by
   have hQ0 : Nat.card s.Q ≠ 0 := Nat.card_pos.ne'
   rcases s.card_normalizer_Q hp hS with h1 | h1 <;>
-    rw [h1, Nat.factorization_mul (by norm_num) hQ0, Finsupp.add_apply]
+    rw [h1, Nat.factorization_mul (by norm_num) hQ0, add_apply]
   · rw [show (24 : ℕ) = 3 * 8 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_three,
+      add_apply, Nat.Prime.factorization_self Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     ring
   · rw [show (120 : ℕ) = 3 * 40 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_three,
+      add_apply, Nat.Prime.factorization_self Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     ring
 
@@ -575,7 +558,7 @@ theorem false_of_factorization_eq_one
   have ht₁μ : c.t₁ * c.μ * c.t₁⁻¹ = c.μ := by rw [← c.comm, mul_inv_cancel_right]
   have ht₁NY : c.t₁ ∈ Subgroup.normalizer (Y : Set G) := hNQY ht₁N
   have ht₁NM : c.t₁ ∈ Subgroup.normalizer (M : Set G) :=
-    mem_normalizer_zpowers_of_commute (by rw [c.comm])
+    normalizer_zpowers_of_commute (by rw [c.comm])
   have ht₁NW : c.t₁ ∈ Subgroup.normalizer (W : Set G) :=
     mem_normalizer_sup_zpowers (fun x hx => (Subgroup.mem_normalizer_iff.mp ht₁NY x).mp hx)
       (by rw [ht₁μ]; exact hμW)
@@ -687,7 +670,7 @@ theorem false_of_factorization_eq_one
     have huNW : u ∈ NW := NW.mul_mem (NW.mul_mem hn'N ht₁NW) (NW.inv_mem hn'N)
     have huT : u ∈ Subgroup.centralizer (c.T : Set G) := by
       have huNY : u ∈ Subgroup.normalizer (Y : Set G) :=
-        mem_normalizer_zpowers_of_commute (huY y (Subgroup.mem_zpowers y))
+        normalizer_zpowers_of_commute (huY y (Subgroup.mem_zpowers y))
       have huNT : u ∈ Subgroup.normalizer (c.T : Set G) := h44 ▸ hNY ▸ huNY
       have h3 := c.toSetup.pow_three_mem_centralizer_T hp huNT
       rwa [pow_succ, pow_two, huu, one_mul] at h3
@@ -753,7 +736,7 @@ theorem false_of_factorization_eq_one
   ·
     obtain ⟨l₀, hl₀, d₀, hd₀, hμld⟩ := hLD.exists_mul hμN
     have hcld : Commute l₀ d₀ := hLD.commute hl₀ hd₀
-    have hμ3 := pow_three_eq_one_of_orderOf c.orderOf_μ
+    have hμ3 := cube_eq_one_of_orderOf c.orderOf_μ
     have h3 : l₀ ^ 3 * d₀ ^ 3 = 1 := by rw [← hcld.mul_pow, hμld, hμ3]
     have hl₀3 : l₀ ^ 3 = 1 := by
       have hinv : l₀ ^ 3 = (d₀ ^ 3)⁻¹ := eq_inv_of_mul_eq_one_left h3
@@ -789,7 +772,7 @@ theorem false_of_factorization_eq_one
     have hd2 : orderOf d = 2 := by rw [hd, Subgroup.orderOf_coe, hd']
     have haC : ∀ x ∈ D, a * x * a⁻¹ = x := fun x hx => by
       rw [hLD.commute haL hx, mul_inv_cancel_right]
-    have haNY : a ∈ Subgroup.normalizer (Y : Set G) := mem_normalizer_of_conj_mem fun x hx => by
+    have haNY : a ∈ Subgroup.normalizer (Y : Set G) := CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => by
       rw [haC x (hQD (hYQ hx))]
       exact hx
     have hd₀W : d₀ ∈ W := Subgroup.mem_sup_left hd₀Y
@@ -909,7 +892,7 @@ theorem false_of_two_le_factorization
     omega
   have hNWC : Subgroup.normalizer (W : Set G) ≤ Subgroup.normalizer (C : Set G) := by
     intro g hg
-    refine mem_normalizer_of_conj_mem fun z hz => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun z hz => ?_
     have hle : C ≤ C.comap (MulAut.conj g).toMonoidHom := by
       rw [hCdef, Subgroup.closure_le]
       rintro _ ⟨w, hw, rfl⟩

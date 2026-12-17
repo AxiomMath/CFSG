@@ -108,17 +108,11 @@ theorem card_pR1 : Nat.card {p : NF // pR1 p} = 8 := by
 theorem card_pR2 : Nat.card {p : NF // pR2 p} = 8 := by
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype]; decide +kernel
 
-theorem Q8_gen : ∀ u : QuaternionGroup 2, ∃ m < 4, ∃ n < 2,
-    u = (QuaternionGroup.a 1) ^ m * (QuaternionGroup.xa 0) ^ n := by decide +kernel
-
 theorem Q8_rels : (QuaternionGroup.a 1 : QuaternionGroup 2) * QuaternionGroup.a 1 =
       QuaternionGroup.xa 0 * QuaternionGroup.xa 0 ∧
     (QuaternionGroup.a 1 : QuaternionGroup 2) * QuaternionGroup.a 1 ≠ 1 ∧
     (QuaternionGroup.a 1 : QuaternionGroup 2) * QuaternionGroup.xa 0 ≠
       QuaternionGroup.xa 0 * QuaternionGroup.a 1 := by decide +kernel
-
-theorem card_Q8 : Nat.card (QuaternionGroup 2) = 8 := by
-  rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
 
 theorem R1_not_le_R2 : ∃ p, pR1 p ∧ ¬ pR2 p := by decide +kernel
 

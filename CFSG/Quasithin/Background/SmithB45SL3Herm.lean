@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SmithB45SL3Move
 public import CFSG.Quasithin.Background.HL3NineComm
 public import CFSG.Quasithin.Background.SmithB45SL3Fix
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -341,15 +342,6 @@ open CFSG.Quasithin.H.L3Nine CFSG.Quasithin.H.SU3
 variable {F : Type} [Field F] [Fintype F] [CharP F 2] {f : ℕ}
   {U : Type} [AddCommGroup U] [Module (ZMod 2) U]
 
-omit [CharP F 2] in
-theorem pow_two_pow_mod (hF : Fintype.card F = 2 ^ f) (x : F) (j : ℕ) :
-    x ^ 2 ^ j = x ^ 2 ^ (j % f) := by
-  conv_lhs => rw [← Nat.mod_add_div j f, pow_add, pow_mul]
-  rw [pow_mul]
-  induction j / f with
-  | zero => simp
-  | succ q ih => rw [pow_succ, pow_mul, ih, ← hF, FiniteField.pow_card]
-
 theorem twistMat_mul_mul (hF : Fintype.card F = 2 ^ f) {m : ℕ} {i i' : ℕ}
     (hi' : i' = (i + m) % f) (h : SL(3, F)) (Y : Matrix (Fin 3) (Fin 3) F) :
     twistMat F i h * (frK F i).mapMatrix Y * (twistMat F i' h)ᵀ =
@@ -521,7 +513,7 @@ theorem exists_herm_equiv (hF : Fintype.card F = 2 ^ f) {m : ℕ} (hm : 1 ≤ m)
       refine ⟨rho hK (ψ g) X, ?_⟩
       rw [hHm, hX]
       rfl
-    rcases ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr).2 R hR with h0 | h1
+    rcases ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp hirr).2 R hR with h0 | h1
     · exfalso
       have hmem : Multiplicative.toAdd (Hm (e00 hK)) ∈ R := ⟨e00 hK, rfl⟩
       rw [h0, Submodule.mem_bot] at hmem

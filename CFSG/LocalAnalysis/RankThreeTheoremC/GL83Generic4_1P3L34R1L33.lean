@@ -6,6 +6,10 @@ import CFSG.LocalAnalysis.RankFourTheoremC.PPointPlane
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericCaseSetup
 import CFSG.LocalAnalysis.RankThreeTheoremC.InvariantTwoConstrained
 import CFSG.RankThree.PartOne.HNB.Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,7 +34,7 @@ theorem l34_false_of_bad_conj_line (hS : Setting G) (hU0 : FullCoreLocal G) (hD1
   set E : Subgroup G := ((P : Subgroup G) ⊓ J) ⊔ zpowers x with hE
   have hEM : E ≤ M := (sup_le inf_le_left (zpowers_le.mpr hgen.1)).trans hPM
   have hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
-    p34_comm_of_isMulCommutative hEel.1 ha hb
+    szb_comm_of_isMulComm hEel.1 ha hb
   set T₀ : Subgroup G := pCoreOf 2 M with hT₀
   have hT₀2 : IsPGroup 2 T₀ := CFSG.PreuniquenessRankFour.Helpers.pCoreOf_isPGroup 2 M
   have hMT₀ : M ≤ normalizer (T₀ : Set G) :=
@@ -42,7 +46,7 @@ theorem l34_false_of_bad_conj_line (hS : Setting G) (hU0 : FullCoreLocal G) (hD1
   have hEL : E ≤ centralizer (L₀ : Set G) := fun q hq =>
     mem_centralizer_iff.mpr fun l hl => hEc l (hL₀E hl) q hq
   have hEA : E ≤ normalizer (A : Set G) := fun q hq =>
-    p34_mem_normalizer_inf (hMT₀ (hEM hq)) (p34_mem_normalizer_centralizer_of_le (hEL hq))
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (hMT₀ (hEM hq)) (p34_mem_normalizer_centralizer_of_le (hEL hq))
   have hED : E ≤ normalizer (D : Set G) := fun q hq =>
     centralizer_le_normalizer D (mem_centralizer_iff.mpr fun d hd => hEc d (hDE hd) q hq)
   have hDA : D ≤ normalizer (A : Set G) := fun d hd => hEA (hDE hd)
@@ -61,12 +65,12 @@ theorem l34_false_of_bad_conj_line (hS : Setting G) (hU0 : FullCoreLocal G) (hD1
       exact Nat.Coprime.pow _ _ (by norm_num)
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hnil : Group.IsNilpotent A := hA2.isNilpotent
-    exact CFSG.RankThree.PartOne.HNB.commutator_double_eq_self_of_coprime_solvable D A hDA hcop
+    exact GL83.commutator_double_eq_self D A hDA hcop
       inferInstance
   have hT2 : IsPGroup 2 T := hA2.to_le hTA
   have hTL : T ≤ centralizer (L₀ : Set G) := hTA.trans inf_le_right
   have hET : E ≤ normalizer (T : Set G) := fun q hq =>
-    p34_mem_normalizer_commutator (hEA hq) (hED hq)
+    mem_normalizer_commutator_of_mem (hEA hq) (hED hq)
   set κ : G →* G := (MulAut.conj g⁻¹).toMonoidHom with hκ
   have hκinj : Function.Injective κ := (MulAut.conj g⁻¹).injective
   have hxL : g * x * g⁻¹ ∈ L₀ := hg ▸ ⟨x, mem_zpowers x, rfl⟩

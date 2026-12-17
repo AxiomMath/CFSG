@@ -91,7 +91,7 @@ theorem stepW_sound (hd : CentralSwap e₀ α d) {wm y y' : List (Fin 5 × Bool)
     unfold commT at hc
     have h1 := Rep.compT hrep (rep_tblW wJ)
     have h2 := Rep.compT (rep_tblW wJ) hrep
-    have h3 := (tblEq_iff_eq h1 h2).1 hc
+    have h3 := (KS.Tbl.tblEq_iff_eq h1 h2).1 hc
     rw [wordVal_wJ] at h3
     have h4 : kapM ((p.1, μ⁻¹ * p.2 * μ) * (1, Jelt)) =
         kapM ((1, Jelt) * (p.1, μ⁻¹ * p.2 * μ)) := by

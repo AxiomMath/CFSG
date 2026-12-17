@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRootCentNbr
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSThreeNbrTags
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandTagsSp
 public import CFSG.LocalAnalysis.StandardType.GGPRankBoundsSpEight
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -117,7 +118,7 @@ theorem derivedAtQ_long_six {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.c
     disjoint_transvRadical_complSp hq hl hcp
   have hl' := hodd hp hp2 ⟨l, hl⟩ (Subtype.ext (by simpa using hlp))
   rw [← hmap]
-  exact mul_mem (mem_sup_left hq) (mem_sup_right ⟨⟨l, hl⟩, hl', rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right ⟨⟨l, hl⟩, hl', rfl⟩)
 
 theorem derivedAtQ_short_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hF4 : 4 ≤ Nat.card F)
     (ψ : StatedSp 2 F →* G) (hψ : Function.Injective ψ) {i j : Fin 2} (hij : i ≠ j) :
@@ -330,7 +331,7 @@ theorem ggRCSLayerNbr_sp {G : Type} [Group G] [Finite G] {n f : ℕ}
       ψ.range ⊓ Subgroup.centralizer {ψ ((MulAut.conj u).toMonoidHom (elt ρ c))} =
         ψ.range ⊓ Subgroup.centralizer {ψ (u * y * u⁻¹)} := by
     intro y hy
-    rw [RCSTSp.range_inf_centralizer_of_injective hψ, RCSTSp.range_inf_centralizer_of_injective hψ]
+    rw [ggRCQL_range_inf_centralizer hψ, ggRCQL_range_inf_centralizer hψ]
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     rw [OTwoGen.centralizer_conj_eq_map, OTwoGen.centralizer_conj_eq_map,
       centralizer_elt_eq ρ hc, hy]
@@ -410,7 +411,7 @@ theorem ggRootCentLayerNbrTag_PSp : GGRootCentLayerNbrTag .PSp := by
   intro G _ _ n f ψ hadm _ hker hC h4 _ r hr
   have hψ : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    exact hker.trans (center_statedSp_eq_bot (K := GaloisField 2 f) n).le
+    exact hker.trans (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := GaloisField 2 f) n).le
   exact ggRCSLayerNbr_sp ψ hadm hψ hC h4 hr
 
 end Tag

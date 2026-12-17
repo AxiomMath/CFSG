@@ -17,13 +17,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.StandardType.TableBExc.E6Three CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.HardMathSupport.Timmesfeld.LangTorus
 
-private theorem rootDiagAutHom_apply_coe
-    {K : Type} [Field K]
-    (a : Fin Tag.E6.rank → Kˣ) (x : adjointGroup .E6 K) :
-    ((rootDiagAutHom .E6 K a x : adjointGroup .E6 K) : ModGL .E6 K) =
-      rootDiagUnit Tag.E6 a * (x : ModGL .E6 K) * (rootDiagUnit Tag.E6 a)⁻¹ :=
-  rfl
-
 theorem componentMarking_congr_equiv {X Y : Type} [Group X] [Group Y] (γ : X ≃* Y)
     {A : Subgroup (MulAut X)} {J : Subgroup X}
     (h : (∀ b ∈ A.map (MulAut.congr γ).toMonoidHom,
@@ -124,15 +117,15 @@ private theorem q1E6ThreeModel_diag
     have hdiagM : rootDiagUnit Tag.E6 (umap a) ∈ S.D.model := by
       change rootDiagUnit Tag.E6 (fun i =>
         Units.map (algebraMap K L).toMonoidHom (a i)) ∈ S.D.model
-      rw [← baseChangeGL_rootDiagUnit (τ := Tag.E6) ι a]
+      rw [← SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map (τ := Tag.E6) ι a]
       exact hSmodel _ (by
-        rw [baseChangeGL_rootDiagUnit]
+        rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
         exact (exceptional_Lang_adjoint_diagonal_lift Tag.E6 L _).1)
     exact CFSG.RankThree.PartOne.KE.mem_twistedTorusOf.mpr
       ⟨hdiagT, (LangDatum.mem_model S.D).mp hdiagM |>.2⟩
   let aL : Fin Tag.E6.rank → Lˣ := umap a_u
   have hbc_d : baseChangeGL (τ := Tag.E6) ι (rootDiagUnit Tag.E6 a_u) =
-      rootDiagUnit Tag.E6 aL := baseChangeGL_rootDiagUnit (τ := Tag.E6) ι a_u
+      rootDiagUnit Tag.E6 aL := SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map (τ := Tag.E6) ι a_u
   have hd : rootDiagUnit Tag.E6 aL ∈ S.D.torus := hT a_u
   have hd3 : ∀ j, aL j ^ 3 = 1 := by
     have h : aL ^ 3 = 1 := by rw [← map_pow, ha_u3, map_one]
@@ -186,7 +179,7 @@ private theorem q1E6ThreeModel_diag
       · refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
         have hm : rootDiagUnit Tag.E6 a_u * (u : ModGL .E6 K) *
             (rootDiagUnit Tag.E6 a_u)⁻¹ = (u : ModGL .E6 K) := by
-          simpa only [rootDiagAutHom_apply_coe] using congrArg Subtype.val hu
+          simpa only [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.bmN_coe_rootDiagAutHom] using congrArg Subtype.val hu
         have h2 : rootDiagUnit Tag.E6 a_u * (u : ModGL .E6 K) =
             (u : ModGL .E6 K) * rootDiagUnit Tag.E6 a_u := by
           have h3 := congrArg (fun z : ModGL .E6 K => z * rootDiagUnit Tag.E6 a_u) hm
@@ -209,7 +202,7 @@ private theorem q1E6ThreeModel_diag
         rw [map_mul, map_mul]
         exact hc
       apply Subtype.ext
-      rw [rootDiagAutHom_apply_coe]
+      rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.bmN_coe_rootDiagAutHom]
       rw [← hcomm]
       group
   have hKopen : CFSG.Open.IsComponentOf K_L
@@ -217,7 +210,7 @@ private theorem q1E6ThreeModel_diag
     have hJopen : CFSG.Open.IsComponentOf J
         (ggAutFixedSubgroup (rootDiagAutHom .E6 K a_u)) :=
       CFSG.Assembly.isComponentOf_iff_open.mp hJ
-    have hmap := CFSG.LieType.SemisimpleCentralizers.Held.isComponentOf_map_of_injective
+    have hmap := TableCRes.isComponentOf_map_injective
       ιR hιRinj hJopen
     rwa [hfixmap] at hmap
   have hGE : GGInnerDiagOn E_L K_L :=
@@ -240,14 +233,14 @@ private theorem q1E6ThreeModel_diag
         (((rootDiagAutHom .E6 K a' x : adjointGroup .E6 K) : ModGL .E6 K)) =
       rootDiagUnit Tag.E6 (umap a') * baseChangeGL (τ := Tag.E6) ι (x : ModGL .E6 K) *
         (rootDiagUnit Tag.E6 (umap a'))⁻¹
-    rw [rootDiagAutHom_apply_coe]
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.bmN_coe_rootDiagAutHom]
     change baseChangeGL (τ := Tag.E6) ι
         (rootDiagUnit Tag.E6 a' * (x : ModGL .E6 K) * (rootDiagUnit Tag.E6 a')⁻¹) =
       rootDiagUnit Tag.E6 (fun i => Units.map (algebraMap K L).toMonoidHom (a' i)) *
         baseChangeGL (τ := Tag.E6) ι (x : ModGL .E6 K) *
         (rootDiagUnit Tag.E6 (fun i =>
           Units.map (algebraMap K L).toMonoidHom (a' i)))⁻¹
-    rw [map_mul, map_mul, map_inv, baseChangeGL_rootDiagUnit]
+    rw [map_mul, map_mul, map_inv, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   let eJK : ↥J ≃* ↥K_L := J.equivMapOfInjective ιR hιRinj
   have hcoeJK : ∀ j : ↥J, ((eJK j : ↥K_L) : ModGL .E6 L) =
       ιR (j : adjointGroup .E6 K) := fun _ => rfl
@@ -292,7 +285,7 @@ private theorem q1E6ThreeModel_diag
     have hmemL : rootDiagUnit Tag.E6 aL' ∈ E_L :=
       Subgroup.mem_map.mpr ⟨a', ha'E, rfl⟩
     have hnormK : E_L ≤ Subgroup.normalizer (K_L : Set (ModGL .E6 L)) :=
-      CFSG.StandardType.GGDichotomy.le_normalizer_of_innerDiagOn hGE
+      ggInnerDiagOn_le_normalizer hGE
     have hjK : ιR (j : adjointGroup .E6 K) ∈ K_L :=
       Subgroup.mem_map.mpr ⟨j, hj, rfl⟩
     have hmemK : ιR (a (j : adjointGroup .E6 K)) ∈ K_L := by
@@ -346,7 +339,7 @@ theorem q1E6ThreeModel_holds
   have hJ' : CFSG.Assembly.IsComponentOf J' (ggAutFixedSubgroup v) := by
     have hJopen : CFSG.Open.IsComponentOf J (ggAutFixedSubgroup u) :=
       CFSG.Assembly.isComponentOf_iff_open.mp hJ
-    have hmap := CFSG.isComponentOf_map_mulEquiv γ hJopen
+    have hmap := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map γ hJopen
     rw [show (ggAutFixedSubgroup u).map γ.toMonoidHom = ggAutFixedSubgroup v from
       (gdf_fixed_congr γ u).symm] at hmap
     exact CFSG.Assembly.isComponentOf_iff_open.mpr hmap

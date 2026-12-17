@@ -14,15 +14,10 @@ public import CFSG.ClassicalInvolution.Asc77.Lemma310
 public import CFSG.ClassicalInvolution.Asc77.ThmEStatement
 public import CFSG.ClassicalInvolution.Balance.LocalBalance
 public import CFSG.ClassicalInvolution.ModelFacts.FundPerfectMain
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-public import CFSG.ClassicalInvolution.Models.SymplecticPairs
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
 public import CFSG.ClassicalInvolution.Q3.ModelCenter
 public import CFSG.ClassicalInvolution.RouteD.LocalLift
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Statements
 public import CFSG.GH74.M12.HypT2
 public import CFSG.GH74.M12.Reductions
@@ -33,7 +28,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma26
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XTheorem4
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
-public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalLSide
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitGlaubermanCore
 public import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquality
@@ -56,12 +50,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2pFactsPSL2More
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Milestones.CL_LIT_Goldschmidt_strongly_closed_abelian_models
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -74,7 +66,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -83,7 +74,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -91,18 +81,14 @@ public import CFSG.Quasithin.Background.E3Cent
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.EmptyFaithful.S1414Defs
 public import CFSG.Quasithin.EmptyFaithful.S1417Sylow
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
 public import CFSG.Timmesfeld.Moufang.Cases
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
-public import CFSG.Walter.J1Recog
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
 public import CFSG.Walter.W67.W2Lemma26A
 public import Certificates.Certificate7000
@@ -119,8 +105,29 @@ public import Certificates.Certificate7010
 public import Certificates.Certificate7011
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+public import Certificates.Certificate7014
+public import CFSG.ClassicalInvolution.ModelFacts.OddCover.Standard
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCRecognition
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -207,9 +214,9 @@ theorem altFiveM12NotTopNF :
   let eG : G ≃* NativeSporadic.Carrier .M12 :=
     (Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr hX.symm)).trans e
   have hR4 : 4 ≤ Nat.card R := by
-    obtain ⟨U, hUK, hU, hU4⟩ := RankTwoSporadic.exists_four_le_of_two_le_pRank hH.rank
+    obtain ⟨U, hUK, hU, hU4⟩ := Asc75.exists_card_four hH.rank
     obtain ⟨S, hS, hUS⟩ :=
-      exists_isSylowOf_le hUK (fun v => ⟨1, Subtype.ext (by simpa using hU.2 v v.2)⟩)
+      RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hUK (fun v => ⟨1, Subtype.ext (by simpa using hU.2 v v.2)⟩)
     obtain ⟨c, -, hSc⟩ := Lemma22.exists_conj_eq_of_isSylowOf hR hS
     have h4 := Subgroup.card_le_of_le hUS
     rw [hSc, Lemma34.card_conj, hU4] at h4
@@ -259,10 +266,10 @@ theorem altFiveM12NotTopNF :
   have hle : (A ⊔ R) ⊔ zpowers t ≤ centralizer ({r₀} : Set G) :=
     sup_le (sup_le hCA (le_sup_right.trans hCW)) (le_sup_left.trans hCW)
   have hcAR : Nat.card ↥(A ⊔ R) = Nat.card A * Nat.card R :=
-    card_sup_eq_mul (hRA.trans (centralizer_le_normalizer _))
+    inv_card_sup (hRA.trans (centralizer_le_normalizer _))
       (inf_eq_bot_of_odd_center hodd hR.isPGroup hRA)
   have hnT : zpowers t ≤ normalizer ((A ⊔ R : Subgroup G) : Set G) :=
-    zpowers_le.mpr (RankTwoAltFive.mem_normalizer_sup htA htR)
+    zpowers_le.mpr (mem_normalizer_sup_of_mem htA htR)
   have hinf : (A ⊔ R) ⊓ zpowers t = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
@@ -275,7 +282,7 @@ theorem altFiveM12NotTopNF :
     · rw [show ((2 : ℕ) : ℤ) = 2 by rfl, h, zpow_one] at hxAR
       exact absurd hxAR htAR
   have hcard : Nat.card ↥((A ⊔ R) ⊔ zpowers t) = Nat.card A * Nat.card R * 2 := by
-    rw [card_sup_eq_mul hnT hinf, hcAR, Nat.card_zpowers, hto]
+    rw [inv_card_sup hnT hinf, hcAR, Nat.card_zpowers, hto]
   have h480 : 480 ≤ Nat.card (centralizer ({r₀} : Set G)) := by
     have h1 := Subgroup.card_le_of_le hle
     rw [hcard] at h1

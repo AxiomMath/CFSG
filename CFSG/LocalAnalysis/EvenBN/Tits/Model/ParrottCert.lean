@@ -6,6 +6,7 @@ public import Certificates.Certificate27011
 public import Certificates.Certificate27012
 public import Certificates.Certificate27013
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import Certificates.Kernel.Sporadic.Tits.Final2268
 
 public noncomputable section
 
@@ -65,17 +66,17 @@ theorem rep_eltArr {A : Array (Array ℕ)}
 
 theorem chainGen_H_rep {i : ℕ} (hi : i < 3) :
     Rep 1755 titsHArrs[i]! (chainGen titsHArrs i) :=
-  rep_of_allPermsOK titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  rep_of_allPermsOK CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     (by rw [titsHArrs_size]; omega)
 
 theorem chainGen_N_rep {i : ℕ} (hi : i < 4) :
     Rep 1755 titsNArrs[i]! (chainGen titsNArrs i) :=
-  rep_of_allPermsOK titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  rep_of_allPermsOK CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     (by rw [titsNArrs_size]; omega)
 
 theorem chainGen_J_rep {i : ℕ} (hi : i < 4) :
     Rep 1755 titsJArrs[i]! (chainGen titsJArrs i) :=
-  rep_of_allPermsOK titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  rep_of_allPermsOK CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     (by rw [titsJArrs_size]; omega)
 
 theorem titsH_eq_closure_chainGen :
@@ -186,13 +187,10 @@ theorem parrottV_mem_titsD_iff
     intro h
     exact CFSG.Quasithin.tπ_not_mem_D (by simpa using titsD.mul_mem (titsD.inv_mem hg) h)
 
-theorem relCheck_eq_true : relCheck = true :=
-  Certificates.certificate27010
-
 theorem relCheck_parts :
     sqOK = true ∧ neOneOK = true ∧ commOK = true ∧ commuteOK = true ∧
       eqA 1755 (vA 12) titsZArr = true := by
-  have h := relCheck_eq_true
+  have h := CertificateChecks.Batch27010.tits_parrott_check_0
   simp only [relCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   exact ⟨h1, h2, h3, h4, h5⟩
@@ -200,9 +198,6 @@ theorem relCheck_parts :
 theorem parrottSq_lt (i : ℕ) : ∀ j ∈ parrottSq i, j < 13 := by
   unfold parrottSq
   split_ifs <;> simp
-
-theorem parrottComm_lt : ∀ r ∈ parrottComm, r.1 < 13 ∧ r.2.1 < 13 ∧ ∀ j ∈ r.2.2, j < 13 := by
-  decide
 
 theorem parrottV_mul_self
     {i : ℕ} (h1 : 1 ≤ i) (h12 : i ≤ 12) :
@@ -224,7 +219,7 @@ theorem parrottV_comm
     parrottV r.1 * parrottV r.2.1 =
       parrottV r.2.1 * parrottV r.1 * (r.2.2.map parrottV).prod := by
   have h := List.all_eq_true.1 relCheck_parts.2.2.1 r hr
-  obtain ⟨h1, h2, h3⟩ := parrottComm_lt r hr
+  obtain ⟨h1, h2, h3⟩ := CertificateChecks.Batch27010.commLet r hr
   exact eq_of_eqA (rep_compA (rep_vA h1) (rep_vA h2))
     (rep_compA (rep_compA (rep_vA h2) (rep_vA h1)) (rep_vProd h3)) h
 
@@ -288,9 +283,6 @@ theorem orderOf_parrottV
   · rw [ite_eq_right hD]
     exact inv i h1 h12 hD
 
-theorem genCheck_eq_true : genCheck = true :=
-  Certificates.certificate27011
-
 theorem genCheck_parts :
     (List.range 3).all (fun j => eqA 1755 titsSArrs[j]! (vProd (sInV.getD j []))) = true ∧
       eqA 1755 CFSG.Quasithin.titsPiArr (vProd piInV) = true ∧
@@ -302,7 +294,7 @@ theorem genCheck_parts :
       (List.range 4).all (fun k => eqA 1755 titsJArrs[k]! (vProd (jInU.getD k []))) = true ∧
       (List.range 32).all (fun a => (List.range 32).all fun b =>
         a == b || !eqA 1755 (vProd (u8Bits a)) (vProd (u8Bits b))) = true := by
-  have h := genCheck_eq_true
+  have h := CertificateChecks.Batch27011.tits_parrott_check_0
   unfold genCheck at h
   repeat rw [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, -⟩, -⟩, h5⟩, -⟩, h7⟩, h8⟩, -⟩, -⟩, -⟩, h12⟩ := h
@@ -535,9 +527,6 @@ theorem hatE_eq_parrottU_eight :
   rw [card_hatE.2.2.2]
   exact le_card_parrottU_eight
 
-theorem reeCheck_eq_true : reeCheck = true :=
-  Certificates.certificate27012
-
 theorem reeCheck_parts :
     reeConj₁.all (fun p => conjEqA w1Arr (vA p.1) (vA p.2)) = true ∧
       reeConj₂.all (fun p => conjEqA w2Arr (vA p.1) (vA p.2)) = true ∧
@@ -551,7 +540,7 @@ theorem reeCheck_parts :
         eqA 1755 titsHArrs[k]! (prodArr (vArrs.push w1Arr) (hInTW.getD k []))) = true ∧
       (List.range 4).all (fun k =>
         eqA 1755 titsNArrs[k]! (prodArr (vArrs.push w2Arr) (nInTW.getD k []))) = true := by
-  have h := reeCheck_eq_true
+  have h := CertificateChecks.Batch27012.tits_parrott_check_1
   unfold reeCheck at h
   repeat rw [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, -⟩, h10⟩, h11⟩, -⟩, -⟩ := h
@@ -606,15 +595,12 @@ theorem reeW_orders :
     rw [(eqA_iff (rep_powA h12 4) rep_idA).2 he] at h7
     exact absurd h7 (by decide)
 
-theorem xCheck_eq_true : xCheck = true :=
-  Certificates.certificate27013
-
 theorem hatX_facts :
     hatX ∈ titsH ∧ orderOf hatX = 5 ∧ parrottV 1 * hatX * (parrottV 1)⁻¹ = hatX ^ 3 ∧
       parrottV 5 * hatX = hatX * parrottV 5 ∧
       ∀ y ∈ twoF4P, y * hatX = hatX * y →
         y = 1 ∨ y = parrottV 5 ∨ y = parrottV 12 ∨ y = parrottV 5 * parrottV 12 := by
-  have h := xCheck_eq_true
+  have h := CertificateChecks.Batch27013.tits_x_check_0
   unfold xCheck at h
   repeat rw [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h

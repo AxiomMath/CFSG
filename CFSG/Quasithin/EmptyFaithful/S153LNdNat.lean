@@ -173,7 +173,7 @@ theorem natSum_stab {V : Type} [CommGroup V] [Finite V] {L B : Subgroup (MulAut 
   obtain ⟨i₀, hi₀⟩ := not_forall.1 hall
   have hπs : Function.Surjective π := (hreal i₀).1
   have hπi : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFModel.nat_faithful _) (hreal i₀)
+    FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) (hreal i₀)
   let θ : FLc.SLt 4 →* ↥L :=
     π.comp (specialLinearGroupEquivStatedSL 4 (ZMod 2)).toMonoidHom
   have hθs : Function.Surjective θ := hπs.comp (specialLinearGroupEquivStatedSL 4 (ZMod 2)).surjective

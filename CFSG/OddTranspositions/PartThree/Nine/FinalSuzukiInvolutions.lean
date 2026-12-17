@@ -1,6 +1,7 @@
 module
 
 public import CFSG.OddTranspositions.PartThree.Nine.FinalSuzukiSylow
+import CFSG.Shared.Open.Catalog
 
 public section
 

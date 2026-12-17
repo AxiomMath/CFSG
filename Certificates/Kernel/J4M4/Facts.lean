@@ -34,8 +34,6 @@ theorem wf_of_rc {a : Code} {K : ℕ} (h : RC a K) : a.wf = true := by
 
 theorem rc_cc' (ce : ℕ × ℕ) : RC (cc ce) (ccK ce) := rc_cc u_wf k_wf ce
 
-theorem contains_iff {l : List ℕ} {a : ℕ} : l.contains a = true ↔ a ∈ l := by simp
-
 theorem closure_eq (G : List Code) : closureOf G = bfsFrom G rmul 1 64 := rfl
 
 theorem orbit_eq (gp : List (Code × Code)) (x : Code) : orbitOf gp x = bfsFrom gp conjP x 64 := rfl
@@ -70,7 +68,7 @@ theorem set_contains {y : Code} {k : ℕ} (hy : RC y k) (hk : SL.contains k = tr
     (closureOf (L.map cc)).contains y = true := by
   rw [closure_eq]
   exact contains_of_cert (d := 1) (rmul_step (rc_gen L)) rc_one (hT' hT) (hC' hC) hy
-    (contains_iff.mp hk)
+    (CFSG.KD.HS589207.Final.contains_iff.mp hk)
 
 theorem set_not_contains {y : Code} {k : ℕ} (hy : RC y k)
     (hk : SL.all (fun k' => !eqC k' k) = true) : (closureOf (L.map cc)).contains y = false := by

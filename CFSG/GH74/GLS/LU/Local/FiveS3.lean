@@ -5,6 +5,7 @@ public import Mathlib.Algebra.Group.Subgroup.Defs
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.SetTheory.Cardinal.NatCard
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,10 +13,6 @@ namespace CFSG.GH74.GLS.LU.Local.Five
 
 theorem perm_fin3_normal_gen : ∀ s τ : Equiv.Perm (Fin 3), s ≠ 1 → τ ^ 3 = 1 →
     τ = 1 ∨ τ = s ∨ τ = s * s ∨ ∃ g : Equiv.Perm (Fin 3), τ = s * (g * s * g⁻¹) := by decide
-
-theorem perm_fin3_no_fixed : ∀ σ : Equiv.Perm (Fin 3), σ ^ 3 = 1 → σ ≠ 1 → ∀ a, σ a ≠ a := by decide
-
-theorem perm4_pow_three_or_four : ∀ g : Equiv.Perm (Fin 4), g ^ 3 = 1 ∨ g ^ 4 = 1 := by decide
 
 section Transport
 
@@ -48,7 +45,7 @@ theorem perm3_no_fixed (hT : Nat.card T = 3) {σ : Equiv.Perm T} (h3 : σ ^ 3 = 
   have h1' : φ σ ≠ 1 := fun h => h1 (φ.injective (by rw [h, map_one]))
   have h3' : φ σ ^ 3 = 1 := by rw [← map_pow, h3, map_one]
   intro hfix
-  have := perm_fin3_no_fixed (φ σ) h3' h1' (e a)
+  have := perm3_fpf (φ σ) h3' h1' (e a)
   apply this
   show e (σ (e.symm (e a))) = e a
   rw [Equiv.symm_apply_apply, hfix]

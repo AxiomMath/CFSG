@@ -3,24 +3,14 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3A6KFacts
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3A6SylowProved
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3A6KleinModel
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC
 
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools Subgroup A6Model
-
-private theorem le_pRank {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : 1 < p) {H E : Subgroup G}
-    {k : ℕ} (hE : E ≤ H) (hEa : IsElemAbelian p E) (hk : Nat.card E = p ^ k) :
-    k ≤ CFSG.Open.pRank p H := CFSG.SectionRank.le_pRank hp hE hEa hk
-
-private theorem klein_identities {G : Type*} [Group G] {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : x * y = y * x) : x * (x * y) = y ∧ y * x = x * y ∧ y * (x * y) = x ∧
-      x * y * x = y ∧ x * y * y = x ∧ x * y * (x * y) = 1 := by
-  have e4 : x * y * x = y := by rw [mul_assoc, ← hxy, ← mul_assoc, hx, one_mul]
-  exact ⟨by rw [← mul_assoc, hx, one_mul], hxy.symm,
-    by rw [← mul_assoc, ← hxy, mul_assoc, hy, mul_one], e4, by rw [mul_assoc, hy, mul_one],
-    by rw [← mul_assoc, e4, hy]⟩
 
 private def klein {G : Type*} [Group G] (x y : G) (hx : x * x = 1) (hy : y * y = 1)
     (hxy : x * y = y * x) : Subgroup G where
@@ -68,7 +58,7 @@ private theorem klein_normalizer {G : Type} [Group G] {x y u : G} (hx : x * x = 
   have hixy : u⁻¹ * (x * y) * u = y := by
     calc u⁻¹ * (x * y) * u = (u⁻¹ * x * u) * (u⁻¹ * y * u) := by group
       _ = y := by rw [hix, hiy, e4]
-  refine mem_normalizer_of_conj (fun t ht => ?_) (fun t ht => ?_)
+  refine mem_normalizer_of_conj' (fun t ht => ?_) (fun t ht => ?_)
   · rcases mem_klein.mp ht with h | h | h | h <;> subst h <;> simp only [mem_klein]
     · simp
     · exact Or.inr (Or.inr (Or.inl hux))
@@ -103,7 +93,7 @@ theorem a6TwoSignalizer_proved : KFactA6TwoSignalizer := by
   obtain ⟨hel, hcard, hmax⟩ := a6SylowData_proved K hK T
   obtain ⟨Φ, hΦ⟩ := exists_equiv_of_sylow hK T
   have hrank : 1 ≤ CFSG.Open.pRank 3 (T : Subgroup K) :=
-    (show 1 ≤ 2 by norm_num).trans (le_pRank (by norm_num) le_rfl hel hcard)
+    (show 1 ≤ 2 by norm_num).trans (pRank_ge_of_elemAbelian_card (by norm_num) le_rfl hel hcard)
   have hu' : u ∈ uHom.range.map Φ.toMonoidHom := hΦ ▸ huT
   obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.mp hu'
   obtain ⟨a, rfl⟩ := mem_range_iff.mp hz

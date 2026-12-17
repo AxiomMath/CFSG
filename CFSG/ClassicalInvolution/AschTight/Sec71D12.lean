@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.AschTight.Sec71Orbit2
 public import CFSG.ClassicalInvolution.AschTight.Sec71Cases
 public import CFSG.ClassicalInvolution.AschTight.Sec71Orbit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,18 +14,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
   {W R K T J : Subgroup G} {u r z v t j : G}
-
-theorem mem_normalizer_closure_pair {z j g : G}
-    (hz : g * z * g⁻¹ ∈ Subgroup.closure ({z, j} : Set G))
-    (hj : g * j * g⁻¹ ∈ Subgroup.closure ({z, j} : Set G)) :
-    g ∈ Subgroup.normalizer ((Subgroup.closure ({z, j} : Set G) : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_conjSub_eq]
-  refine Sec7.conjSub_eq_of_le_self ?_
-  rw [conjSub, MonoidHom.map_closure, Set.image_pair, Subgroup.closure_le]
-  intro x hx
-  rcases hx with rfl | rfl
-  · simpa using hz
-  · simpa using hj
 
 theorem false_of_not_four_dvd (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω)
     (hd : DData Ω W R K u r z) (hd' : DData Ω W T J v t j)
@@ -60,14 +49,14 @@ theorem false_of_not_four_dvd (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaM
     intro x hx
     rcases hx with h | h
     · subst x
-      refine mem_normalizer_closure_pair ?_ ?_
+      refine OddStandard.SmallF3.HarrisU33.S4A.mem_normalizer_closure_pair_of_conj_mem ?_ ?_
       · rw [hrz, hZ]
         exact Or.inr (Or.inl rfl)
       · rw [hrj, hZ, ← hzj']
         exact Or.inr (Or.inr (Or.inr rfl))
     · rw [Set.mem_singleton_iff] at h
       subst x
-      refine mem_normalizer_closure_pair ?_ ?_
+      refine OddStandard.SmallF3.HarrisU33.S4A.mem_normalizer_closure_pair_of_conj_mem ?_ ?_
       · rw [htz, hZ]
         exact Or.inr (Or.inr (Or.inr rfl))
       · rw [htj, hZ]
@@ -84,7 +73,7 @@ theorem false_of_not_four_dvd (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaM
       conjSub w (Subgroup.zpowers u), conjSub_mono hd.U_le_K, ?_, isPGroup_conjSub w hU2,
       by rw [natCard_conjSub, Nat.card_zpowers]; exact hd.four_le⟩
     · have hzZ : w * z * w⁻¹ ∈ Subgroup.closure ({z, j} : Set G) :=
-        conj_mem_of_mem_normalizer (hH₀Z hw) (Subgroup.subset_closure (by simp))
+        conj_mem_of_mem_normalizer' (hH₀Z hw) (Subgroup.subset_closure (by simp))
       rw [hZ] at hzZ
       rcases hzZ with h | h | h | h
       · exact absurd (conj_eq_one_iff.mp h) hd.uinv.ne_one

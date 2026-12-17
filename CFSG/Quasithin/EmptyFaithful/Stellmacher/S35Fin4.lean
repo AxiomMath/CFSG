@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Fin3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -18,7 +20,7 @@ theorem mem_commW_swap_iff {a b : Fin 5} (h : a ≠ b) (w : orth.W) :
 theorem commW_swap {a b : Fin 5} (h : a ≠ b) :
     commW orth (Subgroup.zpowers (swap a b)) ⊤ = Subgroup.zpowers (ep a b) := by
   ext w
-  rw [mem_commW_swap_iff h, mem_zpowers_iff_of_mul_self (ep_mul_self a b)]
+  rw [mem_commW_swap_iff h, mem_zpowers_sq (ep_mul_self a b)]
 
 theorem card_commW_zpowers_le_two_iff (g : Perm (Fin 5)) :
     Nat.card (commW orth (Subgroup.zpowers g) ⊤) ≤ 2 ↔ g = 1 ∨ g.IsSwap := by

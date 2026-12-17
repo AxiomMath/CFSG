@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Curtis.Coordinator.TorCenterSetup
 public import CFSG.HardMathSupport.Curtis.Coordinator.TorCenterSylow
 public import CFSG.HardMathSupport.Curtis.Coordinator.TorCenterRegAut
 public import CFSG.HardMathSupport.Curtis.Coordinator.TorCenterSL3Core
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,8 +33,8 @@ theorem toral_a [Finite K] (ψ : ↥L ≃* Matrix.SpecialLinearGroup (Fin 3) K) 
   intro x hxL hxC
   have : Finite ↥L := Finite.of_equiv _ ψ.symm.toEquiv
   set z : ↥L := ⟨ζ, hζL⟩ with hz
-  have hzc : z ∈ Subgroup.center ↥L := (mem_center_iff_mem_centralizer z).mpr hζC
-  have hxc : (⟨x, hxL⟩ : ↥L) ∈ Subgroup.center ↥L := (mem_center_iff_mem_centralizer _).mpr hxC
+  have hzc : z ∈ Subgroup.center ↥L := (mem_center_subtype_iff z).mpr hζC
+  have hxc : (⟨x, hxL⟩ : ↥L) ∈ Subgroup.center ↥L := (mem_center_subtype_iff _).mpr hxC
   have hz3 : z ^ 3 = 1 := Subtype.ext (by simpa [hz] using hζ3)
   have hz1 : z ≠ 1 := fun h => hζ1 (by simpa [hz] using congrArg Subtype.val h)
   have hord : orderOf z = 3 := orderOf_eq_prime hz3 hz1
@@ -73,7 +75,7 @@ theorem toral_b [Finite K] [CharP K 2] {ψ : ↥L ≃* Matrix.SpecialLinearGroup
     simpa using congrArg Subtype.val this
   · intro hC
     apply hvS
-    have := (ψ_mem_scalars_iff ψ (ψ.symm v)).mpr ((mem_center_iff_mem_centralizer _).mpr hC)
+    have := (ψ_mem_scalars_iff ψ (ψ.symm v)).mpr ((mem_center_subtype_iff _).mpr hC)
     simpa using this
   · have h1 : (ψ.symm v) * t = t * (ψ.symm v) := ψ.injective (by
       rw [map_mul, map_mul, MulEquiv.apply_symm_apply]; exact hvs)
@@ -198,7 +200,7 @@ theorem aut_diag_small [Finite K] [CharP K 2] [Finite Y]
         normAut ψ xN g ∈ stabilizer (flagSpace 3 K d) ↔ g ∈ stabilizer (flagSpace 3 K d) := by
       intro g
       obtain ⟨l, rfl⟩ := ψ.surjective g
-      rw [normAut_apply, ← cfg.hJ, ← cfg.hJ, coe_normalizerMonoidHom, hxNc]
+      rw [normAut_apply, ← cfg.hJ, ← cfg.hJ, normalizerMonoidHom_val, hxNc]
       constructor
       · intro h
         have h1 := hQJ x⁻¹ (Subgroup.inv_mem _ hxQ) (Subgroup.inv_mem _ hxL) _ h
@@ -369,7 +371,7 @@ theorem toralF_b_big [Finite K] [CharP K 2] [Finite Y]
       rw [normAut_apply]
       congr 1
       refine Subtype.ext ?_
-      rw [coe_normalizerMonoidHom]
+      rw [normalizerMonoidHom_val]
       exact hxu
     have hβT : normAut ψ xN g ∈ T := by
       refine mem_diagSub_of_comm hb hr hbs ?_ hc3m ?_
@@ -383,7 +385,7 @@ theorem toralF_b_big [Finite K] [CharP K 2] [Finite Y]
     rw [MulEquiv.apply_symm_apply] at this
     have h2 : ψ.symm (normAut ψ xN g) = (Subgroup.normalizerMonoidHom L xN) (ψ.symm g) := by
       rw [this, MulEquiv.symm_apply_apply]
-    rw [h2, coe_normalizerMonoidHom]
+    rw [h2, normalizerMonoidHom_val]
   have hX3 : IsPGroup 3 X := IsPGroup.to_le hY3 hXY
   have hTYX : TY ≤ X := by
     have hsup3 : IsPGroup 3 (X ⊔ TY : Subgroup Y) := hX3.to_sup_of_normal_right' hTY3 hXTY
@@ -411,7 +413,7 @@ theorem toralF_b_big [Finite K] [CharP K 2] [Finite Y]
     rintro _ ⟨_, ⟨l, hl, rfl⟩, rfl⟩
     refine ⟨Subgroup.normalizerMonoidHom L yN l, ?_, ?_⟩
     · refine Subgroup.mem_subgroupOf.mpr ?_
-      rw [coe_normalizerMonoidHom]
+      rw [normalizerMonoidHom_val]
       exact Yg.mul_mem (Yg.mul_mem hy (Subgroup.mem_subgroupOf.mp hl)) (Yg.inv_mem hy)
     · simp [normAut_apply]
   have hβR : R.map (normAut ψ yN).toMonoidHom = R := by
@@ -422,7 +424,7 @@ theorem toralF_b_big [Finite K] [CharP K 2] [Finite Y]
     hb2 hs hR3 hTR hβpow hβR
   set w : ↥L := (Subgroup.normalizerMonoidHom L yN t) * t⁻¹ with hw
   have hwY : (w : Y) = y * u * y⁻¹ * u⁻¹ := by
-    rw [hw, Subgroup.coe_mul, Subgroup.coe_inv, coe_normalizerMonoidHom]
+    rw [hw, Subgroup.coe_mul, Subgroup.coe_inv, normalizerMonoidHom_val]
   have hc'0 : c' ≠ 0 := fun h0 => by rw [h0] at hc'3; simp at hc'3
   have hψw : ψ w ∈ scalars 3 K := by
     refine ⟨Units.mk0 c' hc'0, Units.ext (by simpa using hc'3), ?_⟩
@@ -433,7 +435,7 @@ theorem toralF_b_big [Finite K] [CharP K 2] [Finite Y]
       rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one]
     rw [this, Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal]
     rfl
-  have hwc := (mem_center_iff_mem_centralizer w).mp ((ψ_mem_scalars_iff ψ w).mp hψw)
+  have hwc := (mem_center_subtype_iff w).mp ((ψ_mem_scalars_iff ψ w).mp hψw)
   rw [hwY] at hwc
   exact hwc
 
@@ -460,7 +462,7 @@ theorem toralF_a [Finite K] [CharP K 2] [Finite Y]
   have hPL : perfectJoin J ≤ L := (perfectJoin_le J).trans hJL
   have hu' := hjoin
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _
-    (hPL.trans (ToralCensus.le_normalizer_centralizer L))] at hu'
+    (hPL.trans (le_normalizer_cent L))] at hu'
   obtain ⟨j, hj, c, hc, hjc⟩ := hu'
   set t : ↥L := ⟨j, hPL hj⟩ with ht
   have htc : (t : Y) * c = u := hjc
@@ -481,7 +483,7 @@ theorem toralF_a [Finite K] [CharP K 2] [Finite Y]
   intro r hr hru
   set r' : ↥L := ⟨r, hr⟩ with hr'
   have hwc : (r'⁻¹ * t : ↥L) ∈ Subgroup.center ↥L := by
-    rw [mem_center_iff_mem_centralizer]
+    rw [mem_center_subtype_iff]
     have h1 : ((r'⁻¹ * t : ↥L) : Y) = (r⁻¹ * u) * c⁻¹ := by
       rw [← htc, Subgroup.coe_mul, Subgroup.coe_inv]
       show r⁻¹ * (t : Y) = r⁻¹ * ((t : Y) * c) * c⁻¹
@@ -491,7 +493,7 @@ theorem toralF_a [Finite K] [CharP K 2] [Finite Y]
   set w : ↥L := r'⁻¹ * t with hw
   have hwscal : ψ w ∈ scalars 3 K := (ψ_mem_scalars_iff ψ w).mpr hwc
   have hrw : r' = t * w⁻¹ := by rw [hw]; group
-  have hw3 : w ^ 3 = 1 := ψ.injective (by rw [map_pow, pow_three_of_mem_scalars hwscal, map_one])
+  have hw3 : w ^ 3 = 1 := ψ.injective (by rw [map_pow, GH74.GLS.IVK.Proofs2.Ivk41R.scalars_pow_three hwscal, map_one])
   have ht3 : t ^ 3 = 1 := ψ.injective (by rw [map_pow, hs31, map_one])
   have hcomm : Commute t w⁻¹ :=
     Commute.inv_right (show Commute t w from (Subgroup.mem_center_iff.mp hwc t))
@@ -510,7 +512,7 @@ theorem toralF_a [Finite K] [CharP K 2] [Finite Y]
     obtain ⟨z, hzc, hz⟩ := exists_center_of_conj hc htc xN hxu'
     have hzP : (z : Y) ∈ perfectJoin J := by
       have h1 : ((Subgroup.normalizerMonoidHom L xN t : ↥L) : Y) = x * j * x⁻¹ := by
-        rw [coe_normalizerMonoidHom]
+        rw [normalizerMonoidHom_val]
       have h2 : x * j * x⁻¹ ∈ perfectJoin J := perfectJoin_conj_le (hQJ x hxQ hxN) hj
       have h3 : ((t * z : ↥L) : Y) ∈ perfectJoin J := by rw [← hz, h1]; exact h2
       rw [Subgroup.coe_mul] at h3
@@ -530,7 +532,7 @@ theorem toralF_a [Finite K] [CharP K 2] [Finite Y]
     have hxr : Subgroup.normalizerMonoidHom L xN r' = r' := by
       rw [hrw, map_mul, hxt, hxw]
     have := congrArg Subtype.val hxr
-    rw [coe_normalizerMonoidHom] at this
+    rw [normalizerMonoidHom_val] at this
     simp only [hr'] at this
     exact (mul_inv_eq_iff_eq_mul.mp this)
 

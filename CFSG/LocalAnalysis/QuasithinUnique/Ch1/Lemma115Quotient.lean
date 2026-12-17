@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Datum
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SubnormalCore
 public import CFSG.Quasithin.Background.A1a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -26,7 +27,7 @@ theorem charTwo_of_normal_of_forall_pow_mem {D X : Subgroup K} (hDX : D ≤ X)
   set Y : Subgroup K := X ⊓ Subgroup.centralizer (Q : Set K) with hY
   have hYX : Y ≤ X := inf_le_left
   have hXY : X ≤ Subgroup.normalizer (Y : Set K) :=
-    CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf X X _
+    SignalizerFunctor.Helpers.normalizer_inf_of_le X X _
       Subgroup.le_normalizer
       (hXQ.trans (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_centralizer Q))
   have hYp : IsPGroup 2 Y := by
@@ -133,7 +134,7 @@ theorem InvDatum.charTwo_quotient (h : InvDatum L α) : CharTwo (fixedSubgroup (
       rfl
   have hDchar : CharTwo D := by
     have hCint : Subgroup.centralizer (CFSG.Open.pCore 2 C : Set C) ≤ CFSG.Open.pCore 2 C :=
-      charTwo_iff_internal.mp h.charTwo
+      Quasithin.F6.charTwo_iff_centralizer_le.mp h.charTwo
     let f : C →* D := (π.comp C.subtype).codRestrict D (fun c => ⟨c, c.2, rfl⟩)
     have hf : Function.Surjective f := by
       rintro ⟨_, y, hy, rfl⟩
@@ -145,36 +146,12 @@ theorem InvDatum.charTwo_quotient (h : InvDatum L α) : CharTwo (fixedSubgroup (
       rw [Subgroup.mem_center_iff]
       intro g
       exact Subtype.ext (Subgroup.mem_center_iff.mp hcL (g : L))
-    exact charTwo_iff_internal.mpr (charTwoInternal_of_surjective_central_kernel f hf hker hCint)
+    exact Quasithin.F6.charTwo_iff_centralizer_le.mpr (charTwoInternal_of_surjective_central_kernel f hf hker hCint)
   exact charTwo_of_normal_of_forall_pow_mem hDX hn hq hDchar
-
-theorem center_quotient_eq_bot {L : Type} [Group L] (hq : CFSG.IsQuasisimple L) :
-    Subgroup.center (L ⧸ Subgroup.center L) = ⊥ := by
-  have hs := hq.2.1
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (Subgroup.center (L ⧸ Subgroup.center L)) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hq.2.2
-    exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top a)) b).symm
-
-theorem isQuasisimple_quotient {L : Type} [Group L] (hq : CFSG.IsQuasisimple L) :
-    CFSG.IsQuasisimple (L ⧸ Subgroup.center L) := by
-  have hbot := center_quotient_eq_bot hq
-  have e : (L ⧸ Subgroup.center L) ⧸ Subgroup.center (L ⧸ Subgroup.center L) ≃*
-      (L ⧸ Subgroup.center L) :=
-    (QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot
-  refine ⟨?_, e.isSimpleGroup_congr.mpr hq.2.1, ?_⟩
-  · have := hq.1
-    exact Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (Subgroup.center L))
-      (QuotientGroup.mk'_surjective _)
-  · obtain ⟨a, b, hab⟩ := hq.2.2
-    exact ⟨e.symm a, e.symm b, fun h =>
-      hab (e.symm.injective (by rw [map_mul, map_mul]; exact h))⟩
 
 theorem InvDatum.quotient (h : InvDatum L α) :
     InvDatum (L ⧸ Subgroup.center L) (quotAut α) := by
-  have hbot := center_quotient_eq_bot h.quasisimple
+  have hbot := EvenSporadicStandard.Induction.fi24out_center_bot h.quasisimple
   refine ⟨isQuasisimple_quotient h.quasisimple, h.quotAut_involutory, ?_, h.quotAut_sylow, ?_,
     h.charTwo_quotient⟩
   · obtain ⟨y, hy⟩ := h.quotAut_nontrivial

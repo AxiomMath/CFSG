@@ -3,6 +3,10 @@ module
 public import CFSG.CGT.PushingUpLit.LIT.A4.Pair
 public import CFSG.CGT.PushingUpLit.LIT.A4.Leaves
 public import CFSG.CGT.PushingUpLit.LIT.A4.Unique
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,16 +17,6 @@ open CFSG CFSG.RankThree.PartOne CFSG.CGT.PushingUpLit CFSG.CGT.PushingUp CFSG.A
 section General
 
 variable {G : Type} [Group G]
-
-theorem isKleinFour_of_card_four_sq {H : Type*} [Group H] (h4 : Nat.card H = 4)
-    (hsq : ∀ x : H, x ^ 2 = 1) : IsKleinFour H := by
-  refine ⟨h4, ?_⟩
-  rcases (Nat.dvd_prime Nat.prime_two).mp (Monoid.exponent_dvd_of_forall_pow_eq_one hsq) with
-    h | h
-  · have : Subsingleton H := Monoid.exp_eq_one_iff.mp h
-    have := Nat.card_of_subsingleton (1 : H)
-    omega
-  · exact h
 
 theorem exists_isKleinFour_of_sq [Finite G] {K : Subgroup G} (hsq : ∀ x ∈ K, x * x = 1)
     (hcard : 4 ≤ Nat.card K) : ∃ U : Subgroup G, U ≤ K ∧ IsKleinFour ↥U := by
@@ -147,12 +141,6 @@ theorem exists_sylow_ge [Finite G] {M B : Subgroup G} (hB : IsPGroup 2 B) (hBM :
   · intro x hx
     exact ⟨⟨x, hBM hx⟩, hP (Subgroup.mem_subgroupOf.2 hx), rfl⟩
 
-theorem relIndex_ne_zero_of_finite [Finite G] (H K : Subgroup G) : H.relIndex K ≠ 0 := by
-  intro h0
-  have := Subgroup.relIndex_mul_card H K
-  rw [h0, zero_mul] at this
-  exact (Nat.card_pos (α := ↥K)).ne' this.symm
-
 theorem centralizer_conj_le {g d : G} {H : Subgroup G}
     (h : Subgroup.centralizer ({d} : Set G) ≤ H) :
     Subgroup.centralizer ({g * d * g⁻¹} : Set G) ≤ conjSub g H := by
@@ -234,7 +222,7 @@ theorem pairCent_le (c : A4Cfg G M X) (h : TwoConj M X m) : pairCent X m ≤ M :
   have hAn := normalizer_le_of_normal c (isPGroup_two_of_sq (baseTwo_sq c h)) (baseTwo_ne_bot c)
     (fun k hk => conjSub_baseTwo h hk)
   apply hAn
-  apply centralizer_le_normalizer' (baseTwo X m)
+  apply centralizer_le_normalizer_self (baseTwo X m)
   rw [Subgroup.mem_centralizer_iff]
   intro a ha
   exact (Subgroup.mem_centralizer_iff.1 (hA ha) z (Set.mem_singleton z)).symm
@@ -364,7 +352,7 @@ theorem exists_klein_of_relIndex {M A' B : Subgroup G} {g : G} (hA : ∀ x ∈ A
     ∃ U : Subgroup G, U ≤ M ∧ U ≤ conjSub g B ∧ IsKleinFour ↥U := by
   have hle : conjSub g B ≤ conjSub g A' := conjSub_map_le g hBA
   have h1 : M.relIndex (conjSub g B) ≤ 2 :=
-    (Subgroup.relIndex_le_of_le_right hle (relIndex_ne_zero_of_finite _ _)).trans hrel
+    (Subgroup.relIndex_le_of_le_right hle (Quasithin.Stroth.s1_relIndex_ne_zero _ _)).trans hrel
   have h2 := Subgroup.relIndex_mul_card M (conjSub g B)
   have hcardBg : Nat.card ↥(conjSub g B) = Nat.card B := conjSub_card g B
   have hK : 4 ≤ Nat.card ↥(M ⊓ conjSub g B) := by
@@ -388,7 +376,7 @@ theorem pairCent_eq_bot (hT : HaradaTransfer211) (hL : Lemma34Two M) (c : A4Cfg 
   have hQn : ∀ k ∈ M, conjSub k (pCoreOf 2 M) = pCoreOf 2 M := fun k hk =>
     conjSub_eq_of_conj_mem (fun k hk y hy => SolK.pCoreOf_normalized M hk hy) hk
   have hD2 : IsPGroup 2 ↥(pairCent X m ⊓ pCoreOf 2 M) :=
-    (SolK.isPGroup_pCoreOf' M).to_le inf_le_right
+    (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M).to_le inf_le_right
   have hDn : ∀ k ∈ M, conjSub k (pairCent X m ⊓ pCoreOf 2 M) = pairCent X m ⊓ pCoreOf 2 M := by
     intro k hk
     rw [conjSub_inf, conjSub_pairCent h hk, hQn k hk]

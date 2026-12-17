@@ -31,19 +31,6 @@ private theorem mul_conj_mem_centralizer {G : Type*} [Group G] {D : Subgroup G} 
     _ = d * (y * (d⁻¹ * e)) := by rw [← h1]
     _ = (d * y * d⁻¹) * e := by group
 
-private theorem conj_mem_centralizer {G : Type*} [Group G] {K : Subgroup G} {g y : G}
-    (hg : g ∈ normalizer (K : Set G)) (hy : y ∈ centralizer (K : Set G)) :
-    g * y * g⁻¹ ∈ centralizer (K : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hy ⊢
-  intro e he
-  have hge : g⁻¹ * e * g ∈ K := by
-    simpa using (Subgroup.mem_normalizer_iff.mp (inv_mem hg) e).mp he
-  have hy1 : (g⁻¹ * e * g) * y = y * (g⁻¹ * e * g) := hy _ hge
-  calc e * (g * y * g⁻¹) = g * (g⁻¹ * e * g) * y * g⁻¹ := by group
-    _ = g * ((g⁻¹ * e * g) * y) * g⁻¹ := by group
-    _ = g * (y * (g⁻¹ * e * g)) * g⁻¹ := by rw [hy1]
-    _ = (g * y * g⁻¹) * e := by group
-
 private theorem pow_three_mul_mem_centralizer {G : Type*} [Group G] {K : Subgroup G} {g m : G}
     (hg : g ∈ normalizer (K : Set G)) (hg3 : g ^ 3 ∈ centralizer (K : Set G))
     (hm : m ∈ centralizer (K : Set G)) : (g * m) ^ 3 ∈ centralizer (K : Set G) := by
@@ -51,9 +38,9 @@ private theorem pow_three_mul_mem_centralizer {G : Type*} [Group G] {K : Subgrou
     rw [pow_two]
     exact (Subgroup.normalizer (K : Set G)).mul_mem hg hg
   have h1 : g⁻¹ * m * g ∈ centralizer (K : Set G) := by
-    simpa using conj_mem_centralizer (inv_mem hg) hm
+    simpa using conj_mem_centralizer_of_mem_normalizer (inv_mem hg) hm
   have h2 : (g ^ 2)⁻¹ * m * g ^ 2 ∈ centralizer (K : Set G) := by
-    simpa using conj_mem_centralizer (inv_mem hg2) hm
+    simpa using conj_mem_centralizer_of_mem_normalizer (inv_mem hg2) hm
   have hkey : (g * m) ^ 3
       = g ^ 3 * ((g ^ 2)⁻¹ * m * g ^ 2) * (g⁻¹ * m * g) * m := by
     simp only [pow_succ, pow_zero, one_mul]
@@ -69,7 +56,7 @@ theorem isElemAbelian_sup_zpowers_of_notMem {X : Type*} [Group X] [Finite X] {p 
   have hy1 : y ≠ 1 := fun h => hy (h ▸ A.one_mem)
   have hyord : orderOf y = p := orderOf_eq_prime hyp hy1
   have hcardE : Nat.card (zpowers y) = p := by rw [Nat.card_zpowers, hyord]
-  have hEab : IsElemAbelian p (zpowers y) := isElemAbelian_zpowers hyp
+  have hEab : IsElemAbelian p (zpowers y) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hyp
   have hEA : zpowers y ≤ centralizer (A : Set X) :=
     Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_iff.mpr hcomm)
   have hcomm' : ∀ a ∈ A, ∀ b ∈ zpowers y, a * b = b * a :=
@@ -144,7 +131,7 @@ theorem exists_mul_commute_of_mem_normalizer (h714 : SevenOneFourField) {X : Typ
       change (D.subgroupOf N) ⊔ centralizer (D.subgroupOf N : Set ↥N) =
         (D ⊔ centralizer (D : Set X)).subgroupOf N
       rw [Subgroup.subgroupOf_sup hNd (Subgroup.centralizer_le_normalizer (D : Set X)),
-        CFSG.centralizer_subgroupOf_eq D N hNd]
+        l937z_df_centralizer_subgroupOf D N hNd]
     have hx'sup : x' ∉ L ⊔ centralizer (L : Set ↥N) := by
       intro hmem
       rw [hsup_eq, Subgroup.mem_subgroupOf] at hmem
@@ -353,7 +340,7 @@ theorem mem_layer_of_mem_compNormalizer (h714 : SevenOneFourField) (h72 : KFactO
   let A₃ : Subgroup X := A₂ ⊔ zpowers (z 2)
   have hA₁ : IsElemAbelian 3 A₁ ∧ Nat.card A₁ = 3 ^ 1 := by
     have h := isElemAbelian_sup_zpowers (p := 3) Nat.prime_three (A := (⊥ : Subgroup X))
-      (C := Ci 0) (e := z 0) (a := 0) (CFSG.SectionRank.isElemAbelian_bot 3)
+      (C := Ci 0) (e := z 0) (a := 0) (UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux 3)
       (by rw [Subgroup.card_bot, pow_zero]) bot_le (hz 0).1 (hz 0).2.1 (hnc 0)
     simpa [A₁] using h
   have hA₁cent : A₁ ≤ centralizer (Ci 1 : Set X) := by

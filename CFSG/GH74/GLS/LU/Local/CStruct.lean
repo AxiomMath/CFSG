@@ -4,6 +4,11 @@ public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 public import CFSG.Milestones.OO_odd_order_solvable
 public import CFSG.GH74.GLS.LU.Local.Conj
 public import CFSG.GH74.GLS.LU.Local.GenCore
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -46,20 +51,6 @@ theorem two_elem_centralizer_K (hs : LUSyl G z S K₁ K₂ t u) (hc : LUComps G 
     _ = c * z ^ i * c⁻¹ := conj_zpow
 
 
-omit [Finite G] in
-theorem le_pPrimeCoreOf_odd {N X : Subgroup G} (hNX : N ≤ X)
-    (hnorm : X ≤ Subgroup.normalizer (N : Set G)) (hcop : Nat.Coprime 2 (Nat.card N)) :
-    N ≤ pPrimeCoreOf 2 X := by
-  have hnormal : (N.subgroupOf X).Normal := by
-    refine ⟨fun a ha h => ?_⟩
-    rw [Subgroup.mem_subgroupOf] at ha ⊢
-    simpa using (Subgroup.mem_normalizer_iff.mp (hnorm h.2) a).mp ha
-  have hcop' : Nat.Coprime 2 (Nat.card (N.subgroupOf X)) := by
-    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNX).toEquiv]
-  have hle : N.subgroupOf X ≤ pPrimeCore 2 X := le_sSup ⟨hnormal, hcop'⟩
-  rw [← Subgroup.map_subgroupOf_eq_of_le hNX]
-  exact Subgroup.map_mono hle
-
 @[expose] def CCK (z : G) (K₁ K₂ : Subgroup G) : Subgroup G :=
   Cz z ⊓ centralizer ((K₁ ⊔ K₂ : Subgroup G) : Set G)
 
@@ -91,7 +82,7 @@ theorem conj_mem_CCK (hc : LUComps G q z K₁ K₂) {c e : G} (hcC : c ∈ Cz z)
 theorem z_mem_CCK (hc : LUComps G q z K₁ K₂) : z ∈ CCK z K₁ K₂ := by
   rw [mem_CCK]
   refine ⟨mem_centralizer_singleton_iff.mpr rfl, fun k hk => ?_⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hc.comm hk
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc.comm hk
   have h1 := hc.cz₁ ha
   have h2 := hc.cz₂ hb
   calc z * (a * b) = (z * a) * b := by group
@@ -191,24 +182,6 @@ theorem odd_mem_A0_of_centralizes (hs : LUSyl G z S K₁ K₂ t u) (hc : LUComps
   exact hN''A0 (hall e he hodd)
 
 
-omit [Finite G] in
-theorem mem_zpowers_of_centralizes₁ (hc : LUComps G q z K₁ K₂) {a : G} (ha : a ∈ K₁)
-    (h : ∀ k ∈ K₁, a * k = k * a) : a ∈ zpowers z := by
-  have : (⟨a, ha⟩ : ↥K₁) ∈ center ↥K₁ := by
-    rw [Subgroup.mem_center_iff]
-    intro k
-    apply Subtype.ext
-    exact (h k k.2).symm
-  have h1 : a ∈ (center ↥K₁).map K₁.subtype := ⟨⟨a, ha⟩, this, rfl⟩
-  rw [hc.cen₁] at h1
-  exact h1
-
-omit [Finite G] in
-theorem two_pow_of_commute {a b : G} (hab : Commute a b) {m n : ℕ} (ha : a ^ (2 ^ m) = 1)
-    (hb : b ^ (2 ^ n) = 1) : (a * b) ^ (2 ^ (m + n)) = 1 := by
-  rw [hab.mul_pow, pow_add, pow_mul, ha, one_pow, mul_comm (2 ^ m) (2 ^ n), pow_mul, hb, one_pow,
-    mul_one]
-
 theorem cs₁_aux (hc : LUComps G q z K₁ K₂) (hs : LUSyl G z S K₁ K₂ t u) {s : G}
     (hsS : s ∈ (S : Subgroup G)) (hsK : ∀ k ∈ K₁, s * k = k * s) (hsK' : s ∉ K₁ ⊔ K₂) :
     s ∈ K₂ := by
@@ -264,8 +237,8 @@ theorem cs₁_aux (hc : LUComps G q z K₁ K₂) (hs : LUSyl G z S K₁ K₂ t u
   have hs'S : s' ∈ (S : Subgroup G) := (S : Subgroup G).mul_mem ((S : Subgroup G).mul_mem htS hsS)
     ((S : Subgroup G).inv_mem htS)
   have hs'C : s' ∈ Cz z := hs.S_le_Cz hs'S
-  have ht1 : ∀ k ∈ K₂, t * k * t⁻¹ ∈ K₁ := fun k hk => LUComps.mem_of_map hs.t_swap₂ hk
-  have ht1' : ∀ k ∈ K₁, t * k * t⁻¹ ∈ K₂ := fun k hk => LUComps.mem_of_map hs.t_swap hk
+  have ht1 : ∀ k ∈ K₂, t * k * t⁻¹ ∈ K₁ := fun k hk => mem_of_map hs.t_swap₂ hk
+  have ht1' : ∀ k ∈ K₁, t * k * t⁻¹ ∈ K₂ := fun k hk => mem_of_map hs.t_swap hk
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
   have hs'K₂ : ∀ k ∈ K₂, s' * k = k * s' := by
     intro k hk
@@ -312,7 +285,7 @@ theorem cs₁_aux (hc : LUComps G q z K₁ K₂) (hs : LUSyl G z S K₁ K₂ t u
       · intro h; exact absurd h hs'2)
     exact this
   have hqQ : s⁻¹ * s' ∈ Q := hq
-  obtain ⟨k₁', hk₁', k₂', hk₂', hq'⟩ := mem_sup_of_commute hc.comm hqQ.2
+  obtain ⟨k₁', hk₁', k₂', hk₂', hq'⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc.comm hqQ.2
   have hs'eq : s' = s * (k₁' * k₂') := by rw [← hq']; group
   have hk₂C : k₂' ∈ Cz z := hc.comp₂.1 hk₂'
   have heK₂ : ∀ k ∈ K₂, (s * k₂') * k = k * (s * k₂') := by
@@ -339,7 +312,7 @@ theorem cs₁_aux (hc : LUComps G q z K₁ K₂) (hs : LUSyl G z S K₁ K₂ t u
   have heC : s * k₂' ∈ Cz z := (Cz z).mul_mem hsC hk₂C
   have heK : ∀ k ∈ K₁ ⊔ K₂, (s * k₂') * k = k * (s * k₂') := by
     intro k hk
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hc.comm hk
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc.comm hk
     have h1 := hsK a ha
     have h2 : a * k₂' = k₂' * a := hc.comm a ha k₂' hk₂'
     have h3 := heK₂ b hb
@@ -388,9 +361,9 @@ theorem cs₁ (hc : LUComps G q z K₁ K₂) (hs : LUSyl G z S K₁ K₂ t u) {s
   have hsC : s ∈ Cz z := hs.S_le_Cz hsS
   have hz2 : z ∈ K₂ := hc.z_mem₂
   by_cases hsK' : s ∈ K₁ ⊔ K₂
-  · obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hc.comm hsK'
+  · obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc.comm hsK'
     have haz : a ∈ zpowers z := by
-      refine mem_zpowers_of_centralizes₁ hc ha (fun k hk => ?_)
+      refine Stage1.Thm3.Sec8.Fin81.ModelCfg.mem_zpowers_of_central_left hc ha (fun k hk => ?_)
       have h1 := hsK k hk
       have hbk : b * k = k * b := (hc.comm k hk b hb).symm
       have h2 : (a * k) * b = (k * a) * b := by
@@ -477,7 +450,7 @@ theorem perfect_le_K (hc : LUComps G q z K₁ K₂) (hs : LUSyl G z S K₁ K₂ 
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe (Fstar_le_Cz hc hs)).toEquiv
     rw [h2]; exact Nat.coprime_two_left.mp h1
   have hPodd : Odd (Nat.card ↥(Ax ⊔ Fx)) := by
-    refine odd_card_sup_of_le_normalizer ?_ hAxodd hFxodd
+    refine odd_card_sup_of_odd ?_ hAxodd hFxodd
     rw [(Subgroup.normalizer_eq_top_iff).mpr (inferInstance : Ax.Normal)]
     exact le_top
   set T : Subgroup (↥X ⧸ Kx) := (Ax ⊔ Fx).map π with hT

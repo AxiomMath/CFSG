@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.E2.Terminal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

@@ -113,7 +113,7 @@ theorem mem_normalizer_of_mem_centralizer (h45 : Item4_5) {A M : Subgroup G} (h 
   have hK : IsComponent K := isComponent_map_of_mem_thetaComponents Nat.prime_three hL
   have hθ : aschbacherSolvableCore 3 (G ⧸ N) = ⊥ :=
     (solvable_prime_complement_core_quotient_centralizers Nat.prime_three N hNs hN3).2.2.1
-  have hZO : Z ≤ CFSG.pCore 3 (G ⧸ N) := Item447.center_component_le_pCore_three hθ hK
+  have hZO : Z ≤ CFSG.pCore 3 (G ⧸ N) := Theta.center_map_le_pCore_three hθ hK
   have hZp : IsPGroup 3 Z := CFSG.pCore_isPGroup.to_le hZO
   have h3L : 3 ∣ Nat.card L := by
     by_contra h3

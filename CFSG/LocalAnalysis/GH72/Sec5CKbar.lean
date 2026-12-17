@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GH72.Sec5C
 public import CFSG.LocalAnalysis.GH72.Sec5B
 public import CFSG.LocalAnalysis.GH72.Sec5CBar
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 
@@ -41,7 +42,7 @@ theorem U_le_K₁ : 𝔨.U ≤ 𝔨.K₁ := 𝔨.U_le_Pstar.trans 𝔨.Pstar_le_
 theorem U_le_centralizer_X : 𝔨.U ≤ centralizer (ρ.X : Set G) :=
   inf_le_left.trans inf_le_right
 
-theorem oddCore_bar_K₁ : CFSG.oddCore (Bar 𝔨.K₁) = ⊥ := oddCore_quotient_oddCore_eq_bot _
+theorem oddCore_bar_K₁ : CFSG.oddCore (Bar 𝔨.K₁) = ⊥ := ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot _
 
 theorem bar_W_normal {W : Subgroup G} (hWK₁ : W ≤ 𝔨.K₁)
     (hWn : ((W ⊔ O 𝔨.K₁).subgroupOf 𝔨.K₁).Normal) : (bar 𝔨.K₁ W).Normal := by
@@ -96,7 +97,7 @@ theorem quotIs_N₀ :
   refine ⟨_, _, QuotientGroup.mk' _, QuotientGroup.mk'_surjective _, QuotientGroup.ker_mk' _, ?_⟩
   rcases hWL with hL | ⟨-, hL⟩
   · exact Or.inl (isL2OrA7_of_mulEquiv e.symm hL)
-  · exact Or.inr (@isKleinFour_of_mulEquiv _ _ _ _ hL e)
+  · exact Or.inr (@Semidihedral.Local.isKleinFour_of_mulEquiv _ _ _ _ hL e)
 
 theorem isKleinFour_bar_X : IsKleinFour (bar 𝔨.K₁ ρ.X) :=
   isKleinFour_bar_of_le 𝔨.X_le_K₁ ρ.isKleinFour_X

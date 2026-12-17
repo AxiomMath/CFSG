@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamNSetup
 public import CFSG.Quasithin.Background.F6GoldschmidtList
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -67,10 +68,10 @@ theorem nonempty_mulEquiv_dihedral_six_left (h : IsGoldschmidtAmalgam G₁ G₂)
     intro g hg q' hq'
     have hgq : g * q' * g⁻¹ ∈ pCoreOf 2 G₁ :=
       (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 G₁ hg) q').mp hq'
-    rcases eq_one_or_eq_of_card_two hQ1 hq hq1 hq' with h0 | h0
+    rcases eq_one_or_eq_of_mem_of_card_eq_two hQ1 hq hq1 hq' with h0 | h0
     · rw [h0]; group
     · rw [h0] at hgq ⊢
-      rcases eq_one_or_eq_of_card_two hQ1 hq hq1 hgq with h1 | h1
+      rcases eq_one_or_eq_of_mem_of_card_eq_two hQ1 hq hq1 hgq with h1 | h1
       · exfalso
         apply hq1
         have := congrArg (fun z => g⁻¹ * z * g) h1

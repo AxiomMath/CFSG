@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FactsCore3
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FactsModel
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -81,7 +82,7 @@ theorem mem_masksOf : ∀ (n : ℕ) (m : List Bool), m.length = n → m ∈ Core
 theorem class_sub {k : ℕ} {c : List ℕ} (hc : c ∈ Core.p0Classes.getD k []) : c ∈ Core.p0Lit := by
   have h := Core.cls_sub
   rw [List.all_eq_true] at h
-  rcases getD_mem_or_default Core.p0Classes k [] with hk | hk
+  rcases getD_mem_or Core.p0Classes k [] with hk | hk
   · have h1 := h _ hk
     rw [List.all_eq_true] at h1
     exact List.contains_iff_mem.mp (h1 c hc)
@@ -93,7 +94,7 @@ theorem class_orbit {k : ℕ} {c c' : List ℕ} (hc : c ∈ Core.p0Classes.getD 
     ∃ g ∈ Core.p0Lit, Core.cmul g c = Core.cmul c' g := by
   have h := Core.cls_orbit
   rw [List.all_eq_true] at h
-  rcases getD_mem_or_default Core.p0Classes k [] with hk | hk
+  rcases getD_mem_or Core.p0Classes k [] with hk | hk
   · have h1 := h _ hk
     rw [List.all_eq_true] at h1
     have h2 := h1 c hc

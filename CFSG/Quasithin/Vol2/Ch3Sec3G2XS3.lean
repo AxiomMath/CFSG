@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3G2Rho
 public import CFSG.Quasithin.Vol2.Ch3Sec3G2Data
 public import CFSG.Quasithin.Background.S1549DL3N
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -127,7 +129,7 @@ theorem parabolic_gen' [Finite G] [Finite Γ]
     le_antisymm (hcore _ CFSG.pCore_normal CFSG.pCore_isPGroup)
       (le_sSup ⟨hNn, hRp⟩)
   refine ⟨?_, ⟨(QuotientGroup.quotientMulEquivOfEq hcore1).trans ψ⟩, ?_⟩
-  · rw [sup_comm, ← CFSG.Quasithin.F6.twoResidual_eq_oTwoUpper]
+  · rw [sup_comm, ← twoResidual_eq_oTwoUpper_bridge]
     exact CFSG.Quasithin.sup_twoResidual_eq hTsyl
   · rw [pCoreOf, hcore1]
     exact Subgroup.map_subgroupOf_eq_of_le hRP
@@ -157,10 +159,7 @@ theorem r₀_le : r₀ ≤ sSubG := by
   rintro _ ⟨k, hk, rfl⟩
   exact mem_sSubG.mpr ⟨2 * k, by omega, rfl⟩
 
-theorem isPGroup_sSubG : IsPGroup 2 ↥sSubG :=
-  IsPGroup.of_card (n := 6) (by rw [card_sSubG]; norm_num)
-
-theorem isPGroup_r₀ : IsPGroup 2 ↥r₀ := isPGroup_sSubG.to_le r₀_le
+theorem isPGroup_r₀ : IsPGroup 2 ↥r₀ := U3.GC137.S2.isPGroup_S.to_le r₀_le
 
 @[expose] def pw (w : ModQ) : Subgroup ↥(quasithinG2 (ZMod 2)) where
   carrier := {g | g2QAct (ZMod 2) g w = w}
@@ -392,22 +391,6 @@ theorem card_r₀ : Nat.card ↥r₀ = 32 := by
       exact ⟨⟨k, hk⟩, rfl⟩
   rw [← Nat.card_congr (Equiv.ofBijective _ hbij), Nat.card_eq_fintype_card, Fintype.card_fin]
 
-theorem eq_of_le_of_odd {Γ : Type*} [Group Γ] [Finite Γ] {P Q : Subgroup Γ} (hPQ : P ≤ Q)
-    (hQ : IsPGroup 2 ↥Q) (hP : ¬ 2 ∣ P.index) : P = Q := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  apply le_antisymm hPQ
-  have h1 : ¬ 2 ∣ P.relIndex Q := fun h2 => hP (h2.trans (Subgroup.relIndex_dvd_index_of_le hPQ))
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hQ
-  have h2 : P.relIndex Q ∣ 2 ^ n := by
-    rw [← hn]
-    exact Dvd.intro _ (Subgroup.relIndex_mul_card (H := P) (K := Q))
-  obtain ⟨m, -, hm'⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2
-  have hm0 : m = 0 := by
-    by_contra hm0
-    exact h1 (hm' ▸ dvd_pow_self 2 hm0)
-  rw [hm0, pow_zero] at hm'
-  exact Subgroup.relIndex_eq_one.mp hm'
-
 theorem cZ_eq [Finite G]
     (h38 : A38ForSQTKCat) (h39 : A39ForSQTKCat) {T M L D : Subgroup G} (h : Hyp331 G T M L D)
     (hTL : T ≤ Subgroup.normalizer (L : Set G)) (hG2 : IsG2Block L)
@@ -443,7 +426,7 @@ theorem cZ_eq [Finite G]
       rintro _ ⟨x, hx, rfl⟩
       exact Subgroup.mem_subgroupOf.mpr (hρT x.1 (Subgroup.mem_subgroupOf.mp hx).1)
     have hQ2 : IsPGroup 2 ↥(sSubG.subgroupOf (g2Derived (ZMod 2))) :=
-      isPGroup_sSubG.comap_of_injective (g2Derived (ZMod 2)).subtype
+      U3.GC137.S2.isPGroup_S.comap_of_injective (g2Derived (ZMod 2)).subtype
         (g2Derived (ZMod 2)).subtype_injective
     have hPidx : ¬ 2 ∣ (((T ⊓ L).subgroupOf L).map ρL).index := fun h2 => hsylL.2.2
       (h2.trans (Subgroup.index_map_dvd _ hρLs))
@@ -725,7 +708,7 @@ theorem eq_one_of_commute [Finite G]
     rw [← inv_mul_eq_one, e2]
     apply hker _ hab
     rw [← e1, h1, inv_mul_cancel]
-  obtain ⟨g, hgT, rfl⟩ := CFSG.QuasithinUnique.Setup.mem_autOn_iff.mp hz
+  obtain ⟨g, hgT, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hz
   have hgLT : (g : G) ∈ L ⊔ T := Subgroup.mem_sup_right hgT
   have hcomm : ∀ c ∈ g2Derived (ZMod 2), c ∈ pw w₀ → c ^ 3 = 1 →
       ρ ⟨g, hLTN hgLT⟩ * c = c * ρ ⟨g, hLTN hgLT⟩ := by
@@ -737,7 +720,7 @@ theorem eq_one_of_commute [Finite G]
     rw [← hX] at hk
     have hkLT : ℓ ^ 2 ^ k ∈ L ⊔ T := (L ⊔ T).pow_mem hℓLT _
     have hyk := hy (conjAct (vPlus L T) ⟨ℓ ^ 2 ^ k, hLTV hkLT⟩)
-      (CFSG.QuasithinUnique.Setup.mem_autOn_iff.mpr ⟨⟨ℓ ^ 2 ^ k, hLTV hkLT⟩, hk, rfl⟩)
+      (CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨ℓ ^ 2 ^ k, hLTV hkLT⟩, hk, rfl⟩)
     have hgk : (g : G) * ℓ ^ 2 ^ k ∈ L ⊔ T := (L ⊔ T).mul_mem hgLT hkLT
     have hkg : ℓ ^ 2 ^ k * (g : G) ∈ L ⊔ T := (L ⊔ T).mul_mem hkLT hgLT
     have e1 : conjAct (vPlus L T) ⟨(g : G) * ℓ ^ 2 ^ k, hLTV hgk⟩ =

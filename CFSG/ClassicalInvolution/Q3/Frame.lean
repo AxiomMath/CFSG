@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Chart
 public import CFSG.ClassicalInvolution.Balance.WeakFrame.Frame
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -149,7 +150,7 @@ theorem mem_of_central [Finite G] {K : Subgroup G} (hK : K ∈ S) {z : G}
   exact hz₀E
 
 theorem comm {x y : G} (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x :=
-  comm_of_sq_eq_one Fr.elem hx hy
+  comm_of_sq Fr.elem hx hy
 
 theorem mem_axisSub_of_central [Finite G] {K : Subgroup G} (hK : K ∈ S) {z : G}
     (hz : IsCentralInvolution K z) : z ∈ axisSub E K :=

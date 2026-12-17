@@ -41,13 +41,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Monster.GMS Subgroup
 
 attribute [local irreducible] Matrix.instHMulOfFintypeOfMulOfAddCommMonoid
 
-private theorem factorization_three_mul {a c : ℕ} (hc : ¬ 3 ∣ c) :
-    (3 ^ a * c).factorization 3 = a := by
-  have hc0 : c ≠ 0 := by rintro rfl; exact hc (dvd_zero 3)
-  rw [Nat.factorization_mul (by positivity) hc0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hc, add_zero]
-
 
 theorem card_le_of_babyInv_three {X : NativeSporadic.B} (hX : BabyInv 3 X)
     (E : Subgroup NativeSporadic.B) (hEX : E ≤ centralizer ({X} : Set NativeSporadic.B))
@@ -70,7 +63,7 @@ theorem card_le_of_babyInv_three {X : NativeSporadic.B} (hX : BabyInv 3 X)
       (⊤ : Subgroup (centralizer ({X} : Set NativeSporadic.B)))).factorization 3 := by
     rw [card_map_of_injective L.subtype_injective, hQ, card_top, hX.2,
       show babyCentOrder 3 = 3 ^ 6 * 36336094412800 by decide +kernel,
-      factorization_three_mul (by norm_num)]
+      H1017.Fi22Twist.factorization_three_mul (by norm_num)]
   have hE₁ := hE.subgroupOf (centralizer ({X} : Set NativeSporadic.B))
   obtain ⟨g, -, hg⟩ := H1017.exists_conj_into_of_card
     (H := (⊤ : Subgroup (centralizer ({X} : Set NativeSporadic.B)))) le_top hQc le_top

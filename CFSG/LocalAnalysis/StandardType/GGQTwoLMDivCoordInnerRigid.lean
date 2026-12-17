@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLMDivCoordInnerDefs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -8,24 +9,6 @@ namespace CFSG.StandardType.QTwo
 
 open CFSG.StandardType CFSG.Blueprint CFSG.Open CFSG.StandardType.UCoord
   CFSG.ClassicalInvolution.Phan CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits Matrix
-
-private lemma qTwoLMDivCoordInner_rigid_cube_root {F0 : Type} [Field F0] [Finite F0]
-    (hF0 : Nat.card F0 = 4) :
-    ∃ ω : F0, ω ^ 3 = 1 ∧ ω ≠ 1 ∧ ω ≠ 0 := by
-  have hcard : Nat.card F0ˣ = 3 := by
-    have h := Nat.card_units F0
-    omega
-  obtain ⟨ζ, hζ⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := F0ˣ)
-  rw [hcard] at hζ
-  refine ⟨(ζ : F0), ?_, ?_, ?_⟩
-  · have hζ3 : ζ ^ 3 = 1 := by rw [← hζ]; exact pow_orderOf_eq_one ζ
-    rw [← Units.val_pow_eq_pow_val, hζ3, Units.val_one]
-  · intro h
-    have hζ1 : ζ = 1 := Units.ext h
-    rw [hζ1] at hζ
-    have : (1 : ℕ) = 3 := by simp at hζ
-    omega
-  · exact ζ.ne_zero
 
 private lemma qTwoLMDivCoordInner_rigid_diag_mem {F0 : Type} [Field F0] [Finite F0] [CharP F0 2]
     {m : ℕ} [NeZero m] (hm : 4 ≤ m) {ω : F0} (hω : ω ^ 3 = 1) :
@@ -277,7 +260,7 @@ theorem qTwoLMDivCoordInner_rigid {F0 : Type} [Field F0] [Finite F0] [CharP F0 2
       exact hdiag i
     · rw [ite_eq_right hij, hoff i j hij]
       exact hb
-  · obtain ⟨ω, hω3, hω1, hω0⟩ := qTwoLMDivCoordInner_rigid_cube_root hF0
+  · obtain ⟨ω, hω3, hω1, hω0⟩ := qTwoFour_exists_cube_root hF0
     obtain ⟨t, htmat⟩ := qTwoLMDivCoordInner_rigid_diag_mem hm hω3
     let d : Fin m → F0 := fun i => if i = 0 then ω else if i = 1 then ω ^ 2 else 1
     have htmat' : ((t : GL (Fin m) F0) : Matrix (Fin m) (Fin m) F0) = Matrix.diagonal d := by

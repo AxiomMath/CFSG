@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotGraphOmegaGlobal
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaModel
 public import CFSG.RankThree.PartOne.AUTSL.OmegaOut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.FieldTheory.Perfect
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -25,7 +28,7 @@ theorem frobeniusEquiv_pow_ne_one {K : Type} [Field K] [Finite K] [CharP K 2] {f
   have := Fintype.ofFinite K
   have hx : ∀ x : K, x ^ 2 ^ m = x := fun x => by
     have h1 : ((frobeniusEquiv K 2) ^ m) x = x := congrArg (fun σ : K ≃+* K => σ x) h
-    rw [CFSG.RankThree.PartOne.AUTSL.frobeniusEquiv_pow_apply] at h1
+    rw [frobeniusEquiv_pow_apply] at h1
     exact h1
   have hp : 1 < 2 ^ m := Nat.one_lt_two_pow hm0.ne'
   apply Polynomial.X_pow_sub_X_ne_zero (R := K) hp
@@ -132,11 +135,6 @@ theorem reflMat_eq_symmetryGL {K : Type} [Field K] [CharP K 2] {d : ℕ}
     ((symmetryGL Q w : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) *ᵥ x
   rw [reflMat_mulVec, symmetryGL_mulVec_of_charTwo hw, hw, div_one, sub_eq_add_neg, ← neg_smul,
     CharTwo.neg_eq]
-
-theorem mul_conj_eq_conj_apply_mul {G : Type*} [Group G] (φ : MulAut G) (y : G) :
-    φ * MulAut.conj y = MulAut.conj (φ y) * φ := by
-  ext z
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
 
 theorem omegaMinusOutInput_holds : OmegaMinusOutInput := by
   intro K _ _ _ N hN4 b c hirr
@@ -274,7 +272,7 @@ theorem omegaMinusOutInput_holds : OmegaMinusOutInput := by
     have hgT : g = T ^ i * ((T ^ i)⁻¹ * g) := (mul_inv_cancel_left (T ^ i) g).symm
     rw [← hg]
     change matrixProjectiveConjugationHom Q g = _
-    rw [hgT, map_mul, hℓB, hyk, map_pow, ← hτ, ← mul_assoc, mul_conj_eq_conj_apply_mul, pow_add,
+    rw [hgT, map_mul, hℓB, hyk, map_pow, ← hτ, ← mul_assoc, aut_mul_conj, pow_add,
       mul_assoc]
 
 section Rows

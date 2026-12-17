@@ -577,3 +577,14 @@ theorem center_T0 (z : T0) (hz : ∀ g : T0, z * g = g * z) : z = 1 ∨ z = e 0 
     exact absurd h (by simp)
 
 end CFSG.CGT.PushingUpLit.T2KR.Model613
+
+end
+
+namespace CFSG.CGT.PushingUpLit.T2KR.Model613.Struct613Rel
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem pow_mod_two {x : G} (hx : x * x = 1) (n : ℕ) : x ^ (n % 2) = x ^ n := by
+  conv_rhs => rw [← Nat.div_add_mod n 2, pow_add, pow_mul, pow_two, hx, one_pow, one_mul]
+
+end CFSG.CGT.PushingUpLit.T2KR.Model613.Struct613Rel

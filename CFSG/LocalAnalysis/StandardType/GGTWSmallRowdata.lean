@@ -28,12 +28,12 @@ lemma l05nQD_row_facts {p : ℕ} {J X : LargeEvenLabel}
     refine ⟨Or.inl hJ, Or.inl rfl, rfl, ?_, ?_⟩
     · have he : (J.rank + 2) + 1 = J.rank + 3 := by omega
       rw [he]; exact hdvd
-    · rw [ggTWR_ggTorM_A]; exact hp
+    · rw [l05nAL_ggTorM_A]; exact hp
   · subst hX
     refine ⟨Or.inr hJ, Or.inr rfl, rfl, ?_, ?_⟩
     · have he : (J.rank + 2) + 1 = J.rank + 3 := by omega
       rw [he]; exact hdvd
-    · rw [ggTWR_ggTorM_twA]; exact hp
+    · rw [l05nAL_ggTorM_twA]; exact hp
   · subst hX
     have h0 : (⟨.E6, 0, J.n⟩ : LargeEvenLabel).rank = 0 := rfl
     rw [h0] at h4; omega

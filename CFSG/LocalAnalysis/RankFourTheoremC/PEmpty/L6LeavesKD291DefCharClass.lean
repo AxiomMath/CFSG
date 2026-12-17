@@ -94,7 +94,7 @@ theorem statedClassicalModel_B2 (q : PrimePower) (hv : (LieTypeIndex.B 2 q).Vali
     CFSG.Models.card_fixedField_of (LieTypeIndex.characteristic_B 2 q)
       (LieTypeIndex.fieldExponent_B 2 q)
   refine ⟨⟨q.prime_p, q.exponent_pos, le_rfl, ?_⟩, _, inferInstance,
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _, hK,
+    ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _, hK,
     ⟨e.trans (CFSG.QuasithinUnique.SQTK.typeB2GroupEquivStatedProj q hv)⟩⟩
   intro h
   simp only [Prod.mk.injEq] at h
@@ -109,7 +109,7 @@ theorem statedClassicalModel_Bodd (r : ℕ) (hr3 : 3 ≤ r) (q : PrimePower)
     CFSG.Models.card_fixedField_of (LieTypeIndex.characteristic_B r q)
       (LieTypeIndex.fieldExponent_B r q)
   exact ⟨⟨q.prime_p, q.exponent_pos, hr3, hq2⟩, _, inferInstance,
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _, hK,
+    ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _, hK,
     ⟨e.trans (CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj_odd r q hv
       hq2 hr3)⟩⟩
 

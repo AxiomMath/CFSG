@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.FieldBonus.SU3Core
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_Tools
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -95,7 +96,7 @@ theorem two_le_glaTwoLocalRank_of_torus [Finite K] (hω : orderOf ω = 3)
   refine le_glaTwoLocalRank_subgroup (by norm_num) H hTH (E :=
     (pairHom _ _ (torusA_pow_three hω3) (torusB_pow_three hω3) torusA_comm_torusB).range)
     ?_ hT h2 (isElemAbelian_range_of_comm_pow (p := 3) (A := Multiplicative (ZMod 3 × ZMod 3))
-      (fun a b => mul_comm a b) zmod3_pow_three _) ?_ (k := 2)
+      (fun a b => mul_comm a b) LocalAnalysis.UniquenessCase.PartOne.Section7.ThreeKIB.cube_nine _) ?_ (k := 2)
     (by rw [card_range_pairHom _ _ (torusA_pow_three hω3) (torusB_pow_three hω3)
       torusA_comm_torusB (torusPair_indep hω)]; norm_num)
   · rintro _ ⟨x, rfl⟩

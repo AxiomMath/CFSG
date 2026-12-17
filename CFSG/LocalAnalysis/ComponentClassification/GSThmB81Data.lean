@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81Setup
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Q3Data
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma512c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

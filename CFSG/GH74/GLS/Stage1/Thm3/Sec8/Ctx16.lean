@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx6
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -19,8 +21,8 @@ theorem card_S_of (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) :
     ((S = S1 S K₁ ∧ Nat.card ↥S = Nat.card ↥(S1 S K₁)) ∨
       (S ≠ S1 S K₁ ∧ Nat.card ↥S = 2 * Nat.card ↥(S1 S K₁))) := by
   have hle : (S1 S K₁).relIndex S ≤ 2 := hs.fused.p66.2.1.1
-  have hpos : (S1 S K₁).relIndex S ≠ 0 := Basic.relIndex_ne_zero' _ _
-  have hmul := Basic.card_mul_relIndex_of_le (S1_le_S : S1 S K₁ ≤ S)
+  have hpos : (S1 S K₁).relIndex S ≠ 0 := relIndex_ne_zero_of_finite' _ _
+  have hmul := ComponentClassification.AutL2Facts.card_mul_relIndex (Sec7.Cfg7.S1_le_S : S1 S K₁ ≤ S)
   by_cases hSS : S = S1 S K₁
   · left
     refine ⟨hSS, ?_⟩
@@ -30,7 +32,7 @@ theorem card_S_of (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) :
     refine ⟨hSS, ?_⟩
     have h1 : (S1 S K₁).relIndex S = 2 := by
       have hne : (S1 S K₁).relIndex S ≠ 1 := fun h' =>
-        hSS (le_antisymm (Subgroup.relIndex_eq_one.1 h') S1_le_S)
+        hSS (le_antisymm (Subgroup.relIndex_eq_one.1 h') Sec7.Cfg7.S1_le_S)
       omega
     rw [← hmul, h1, mul_comm]
 

@@ -5,6 +5,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DerivedSubgroup
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DeterminantSquare
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 namespace CFSG
 end CFSG
@@ -64,30 +66,6 @@ private lemma two_ne_zero_of_odd_card (K : Type u) [Field K] [Finite K]
   have hprime_dvd : (2 : ℕ) ∣ Nat.card K := by
     simpa [Nat.card_eq_fintype_card] using hdvd_card
   exact hodd.not_two_dvd_nat hprime_dvd
-
-private lemma card_sup_eq_mul_of_disjoint_of_le_normalizer_card_four
-    {G : Type u} [Group G]
-    (A B : Subgroup G)
-    (hnormal : B ≤ Subgroup.normalizer (A : Set G))
-    (hdisjoint : Disjoint A B) :
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  let toSup : A × B → ↥(A ⊔ B) := fun z =>
-    ⟨(z.1 : G) * (z.2 : G), Subgroup.mul_mem_sup z.1.2 z.2.2⟩
-  have hinjective : Function.Injective toSup := by
-    intro x y hxy
-    apply Subgroup.mul_injective_of_disjoint hdisjoint
-    exact congrArg Subtype.val hxy
-  have hsurjective : Function.Surjective toSup := by
-    intro z
-    have hz : (z : G) ∈ (A : Set G) * (B : Set G) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left A B hnormal]
-      exact z.2
-    rcases hz with ⟨a, ha, b, hb, hab⟩
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  calc
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card (A × B) :=
-      Nat.card_congr (Equiv.ofBijective toSup ⟨hinjective, hsurjective⟩).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod A B
 
 set_option maxHeartbeats 8000000 in
 /-- The standard full split torus involution has dihedral normalizer: its
@@ -441,7 +419,7 @@ public theorem pgl2_fullSplitTorus_centralizer_data
       rwa [hx'] at hxU''
   have hsup_card : Nat.card (U ⊔ Subgroup.zpowers w : Subgroup (PGL2 K)) =
       2 * Nat.card U := by
-    rw [card_sup_eq_mul_of_disjoint_of_le_normalizer_card_four
+    rw [lemma101_natCard_sup_eq_mul
       U (Subgroup.zpowers w) hw_normalizes hUinf]
     rw [hzpow2]
     rw [mul_comm]

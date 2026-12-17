@@ -44,12 +44,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -59,6 +56,7 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -101,7 +99,7 @@ theorem outerThreeBig_of_modelPSp {K : Type} [Group K] [Finite K] {n ℓ f : ℕ
       rw [hFcard, hcard, ← pow_mul, Nat.div_mul_cancel hpf]
     have hpF : ¬ 3 ∣ Nat.card F := by
       rw [hFcard]
-      exact CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291OL.OFRC.not_dvd_pow_of_ne
+      exact not_dvd_pow
         Nat.prime_three hℓprime hℓ3
     have hK : CFSG.Open.pRank 3 (⊤ : Subgroup K) =
         CFSG.Open.pRank 3 (⊤ : Subgroup (StatedProj (StatedSp n F))) :=

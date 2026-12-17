@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi23Local
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -12,31 +13,6 @@ namespace CFSG.EvenSporadicStandard.Induction
 
 open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic CFSG.EvenSporadicStandard
   CFSG.EvenSporadicStandard.Solomon78
-
-theorem oddCore_eq_bot_of_quasisimple {X : Type} [Group X] [Finite X] (hq : CFSG.IsQuasisimple X)
-    (hZ : Nat.card (center X) = 2) (heven : Even (Nat.card (X ⧸ center X))) :
-    CFSG.oddCore X = ⊥ := by
-  refine le_bot_iff.1 (sSup_le fun M hM => ?_)
-  obtain ⟨hMn, hModd⟩ := hM
-  have hs : IsSimpleGroup (X ⧸ center X) := hq.2.1
-  have hMc : M ≤ center X := by
-    have hn : (M.map (QuotientGroup.mk' (center X))).Normal :=
-      hMn.map _ (QuotientGroup.mk'_surjective _)
-    rcases hn.eq_bot_or_eq_top with h | h
-    · rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-      exact h
-    · exfalso
-      have hd : Nat.card (M.map (QuotientGroup.mk' (center X))) ∣ Nat.card M :=
-        Subgroup.card_map_dvd _ _
-      rw [h, Subgroup.card_top] at hd
-      exact (Nat.not_even_iff_odd.2 (hModd.of_dvd_nat hd)) heven
-  have hdvd : Nat.card M ∣ 2 := hZ ▸ Subgroup.card_dvd_of_le hMc
-  have h1 : Nat.card M = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h
-    · exact h
-    · rw [h] at hModd
-      exact absurd hModd (by decide)
-  exact le_of_eq (Subgroup.eq_bot_of_card_eq _ h1)
 
 theorem isQuasisimple_inf_centralizer_of_isConj {H Y : Type} [Group H] [Group Y] {L : Subgroup H}
     (ψ : ↥L ≃* Y) {u : H} (hu : u ∈ L) {d : Y} (hconj : IsConj d (ψ ⟨u, hu⟩))
@@ -97,7 +73,7 @@ theorem exists_fiLoc_pair_of_isSporadic_fi23 {H : Type} [Group H] [Finite H] {K 
       (center ↥(K ⊓ centralizer ({u₀} : Set H)))
     rw [hcard, hZ] at h1
     exact ⟨32280875827200, by omega⟩
-  have hO := oddCore_eq_bot_of_quasisimple hq hZ hev
+  have hO := Fi.oddCore_eq_bot_of_center_two hq hZ hev
   refine ⟨K ⊓ centralizer ({u₀} : Set H), u₀, hu₀K, ⟨hu₀K, hu₂, hcard⟩, rfl, hKL hu₀K, hu₂,
     inf_le_left.trans hKL, fun k hk => mem_centralizer_singleton_iff.1 hk.2, hq, ?_⟩
   rw [hO, Nat.card_congr QuotientGroup.quotientBot.toEquiv, hcard]

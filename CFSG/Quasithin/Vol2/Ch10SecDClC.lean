@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecDClB
 public import CFSG.Quasithin.Vol2.Ch10SecD33H
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,7 +16,7 @@ variable {G : Type} [Group G] [Finite G]
 omit [Finite G] in
 theorem conjugate_le_of_mem {A B : Subgroup G} {g : G} (hAB : A ≤ B) (hg : g ∈ B) :
     CFSG.conjugate A g ≤ B := fun x hx => by
-  have hx' : g * x * g⁻¹ ∈ A := SecA.mem_conjugate_iff.mp hx
+  have hx' : g * x * g⁻¹ ∈ A := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx
   have e1 : x = g⁻¹ * (g * x * g⁻¹) * g := by group
   rw [e1]
   exact B.mul_mem (B.mul_mem (B.inv_mem hg) (hAB hx')) hg
@@ -35,8 +37,8 @@ theorem false_of_comm (hW : FactSymFiveWrTwo) {Y K₁ H H' : Subgroup G}
   have hyN2 : y ∈ Subgroup.normalizer (K₂ : Set G) := sup_le h12 Subgroup.le_normalizer hyK
   have hK₂H' : K₂ ≤ H' := conjugate_le_of_mem hK₁H' hsH'
   have hO2 : ∀ K : Subgroup G, K ≤ H' → K ⊓ pCoreOf 2 H' ≤ pCoreOf 2 K := fun K hK =>
-    le_pCoreOf_of_normalizes inf_le_left
-      (fun k hk => mem_normalizer_inf (Subgroup.le_normalizer hk)
+    GroupTheory.le_pCoreOf_of_le_normalizer' inf_le_left
+      (fun k hk => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hk)
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H' (hK hk)))
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H').to_le inf_le_right)
   have hcK : ∀ {K : Subgroup G}, y ∈ Subgroup.normalizer (K : Set G) → ∀ k ∈ K,
@@ -45,7 +47,7 @@ theorem false_of_comm (hW : FactSymFiveWrTwo) {Y K₁ H H' : Subgroup G}
   have hu1 : y ∈ barCent K₁ :=
     mem_barCent_iff.mpr ⟨hyN1, fun k hk => hO2 K₁ hK₁H' ⟨hcK hyN1 k hk, hc1 k hk⟩⟩
   have hu2 : y ∈ barCent K₂ := mem_barCent_iff.mpr ⟨hyN2, fun k' hk' => by
-    have hk : s * k' * s⁻¹ ∈ K₁ := SecA.mem_conjugate_iff.mp hk'
+    have hk : s * k' * s⁻¹ ∈ K₁ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hk'
     have h1 := hc2 _ hk
     have e1 : s * y * s⁻¹ * (s * k' * s⁻¹) * (s * y * s⁻¹)⁻¹ * (s * k' * s⁻¹)⁻¹ =
         s * (y * k' * y⁻¹ * k'⁻¹) * s⁻¹ := by group
@@ -58,7 +60,7 @@ theorem false_of_comm (hW : FactSymFiveWrTwo) {Y K₁ H H' : Subgroup G}
     exact hO2 K₂ hK₂H' ⟨hcK hyN2 k' hk', h2⟩⟩
   have hyO := le_pCoreOf_of_barCent hW e hHY (subnormal_of_mem_cComp hK₁)
     (subnormal_of_mem_cComp hK₂) h12 hO hY2 hyH hu1 hu2
-  exact hy1 (eq_one_of_odd_of_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H) hyO hyo)
+  exact hy1 (F53Push.eq_one_of_odd_of_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H) hyO hyo)
 
 theorem comm_mem_of_commutator_le {K' J H' : Subgroup G} (hK' : IsSubnormal K' H')
     (h : ⁅K', J⁆ ≤ pCoreOf 2 K') : ∀ j ∈ J, ∀ k ∈ K', j * k * j⁻¹ * k⁻¹ ∈ pCoreOf 2 H' := by

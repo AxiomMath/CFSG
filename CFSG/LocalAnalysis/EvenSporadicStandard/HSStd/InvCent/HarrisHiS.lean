@@ -11,6 +11,10 @@ import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.InnEquiv
 import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.LemmaR
 import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.NormalClosure
 import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_6
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -23,10 +27,6 @@ theorem orderOf_mul_of_orders_three_five {M : Type*} [Group M] {a b : M} (ha : o
   rw [Commute.orderOf_mul_eq_mul_orderOf_of_coprime (show Commute a b from hab)
     (by rw [ha, hb]; norm_num), ha, hb]
 
-theorem natCard_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 theorem false_of_equiv_alternatingGroup_six_le_centralizer {G : Type*} [Group G] [Finite G]
     {g : G}
     (f : ↥(centralizer ({g} : Set G)) ⧸ CFSG.Open.fusionOddCore ↥(centralizer ({g} : Set G)) ≃*
@@ -36,14 +36,14 @@ theorem false_of_equiv_alternatingGroup_six_le_centralizer {G : Type*} [Group G]
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup ↥X := ψ.isSimpleGroup
   exact false_of_simple_le_centralizer f hX inferInstance
-    ((Nat.card_congr ψ.toEquiv).trans natCard_alternatingGroup_six)
+    ((Nat.card_congr ψ.toEquiv).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six)
 
 theorem harris311HiS_of_cat (h : CatHarrisAS) (h15 : NoFifteen) (hout : OutNoOdd) :
     Harris311HiS := by
   intro G _ _ hK hO t ht ⟨e⟩ g hg ⟨f⟩
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   have hnab : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a :=
-    exists_noncommute_of_center_eq_bot (alternatingGroup.center_eq_bot (by simp))
+    exists_ne_comm_of_center_eq_bot (alternatingGroup.center_eq_bot (by simp))
   have hR := rhyp_mulAut hnab
   have hL : centralizerDerived t =
       (MulAut.conj : alternatingGroup (Fin 6) →* MulAut (alternatingGroup (Fin 6))).range.map

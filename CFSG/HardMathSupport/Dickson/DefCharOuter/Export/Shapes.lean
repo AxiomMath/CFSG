@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.KData
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerCriterion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,8 +12,8 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
   CFSG.HardMathSupport.Solomon.Coordinator CFSG.HardMathSupport.Timmesfeld.Coordinator
   CFSG.HardMathSupport.Timmesfeld.ComponentBalance CFSG.LocalAnalysis.GLTheoremA
   CFSG.Yardstones.Md0ec50421ce4
-open CFSG.HardMathSupport.Dickson.I271 (isChevSimple_of_mulEquiv isLTwoTwentySeven_of_mulEquiv
-  isHatSix_of_mulEquiv pQuotEquiv pSimpleEquiv fixSubgroup_congr coprime_ker_mulEquiv)
+open CFSG.HardMathSupport.Dickson.I271 (isLTwoTwentySeven_of_mulEquiv isHatSix_of_mulEquiv
+  pQuotEquiv pSimpleEquiv)
 
 structure SimpleNormalData (p : ℕ) {S : Type} [Group S] (β : MulAut S) (M : Subgroup S) :
     Prop where
@@ -37,7 +38,7 @@ theorem SimpleNormalData.eq_of_glaPComponent (h : SimpleNormalData p β M) {I : 
   have hperf : ⁅I, I⁆ = I := glaPComponent_perfect hI
   have hIM : I ≤ M :=
     LieSemisimple.perfect_le_of_solvable_quotient h.le h.solvable_quotient hIC hperf
-  have hsn : IsSubnormal I M := isSubnormal_of_le_of_le hI.2.1 hIM h.le
+  have hsn : IsSubnormal I M := Quasithin.A3.subnormal_of_le_of_le hI.2.1 hIM h.le
   rcases IsSubnormal.eq_bot_or_eq_of_isSimpleGroup hsn h.simple with h0 | h0
   · exact absurd h0 (glaPComponent_ne_bot' hI)
   · exact h0
@@ -80,7 +81,7 @@ theorem SimpleNormalData.core_eq_bot (hp : p.Prime) (h : SimpleNormalData p β M
   set C := fixSubgroup β with hC
   have hWC : ∀ w ∈ GLAPPrimeCoreOf p C, w ∈ C := fun w hw => Subgroup.map_subtype_le _ hw
   have hcon : ∀ t ∈ C, ∀ w ∈ GLAPPrimeCoreOf p C, t * w * t⁻¹ ∈ GLAPPrimeCoreOf p C :=
-    fun t ht w hw => CFSG.HardMathSupport.Dickson.I271.conj_mem_glaPPrimeCoreOf p C ht hw
+    fun t ht w hw => LocalAnalysis.GLTheoremA.GLAPPrimeCoreOf_conj p C ht hw
   have hndvd := not_dvd_card_glaPPrimeCoreOf hp C
   have hinf : GLAPPrimeCoreOf p C ⊓ M = ⊥ := by
     have hnorm : ((GLAPPrimeCoreOf p C ⊓ M).subgroupOf M).Normal := by
@@ -171,7 +172,7 @@ theorem OuterCentData.ofSimpleNormal (hp : p.Prime) (h : SimpleNormalData p β M
   unique I J hI hJ := (h.eq_of_glaPComponent hI).trans (h.eq_of_glaPComponent hJ).symm
   chev I hI := by
     rw [h.eq_of_glaPComponent hI]
-    exact isChevSimple_of_mulEquiv (h.pSimpleEquivSelf hp).symm h.chev
+    exact I141F.isChevSimple_congr' (h.pSimpleEquivSelf hp).symm h.chev
   core _ := h.core_eq_bot hp
   cent := cent
   noHatSix hp3 I hI := by
@@ -212,7 +213,7 @@ theorem OuterCentData.ofNoComponent {p : ℕ} {S : Type} [Group S] {β : MulAut 
 theorem noComponent_of_solvable {p : ℕ} {S : Type} [Group S] [Finite S] {β : MulAut S}
     (hC : Group.IsSolvable ↥(fixSubgroup β)) :
     ∀ I : Subgroup S, ¬ GLAPComponent p (fixSubgroup β) I :=
-  fun _ hI => not_glaPComponent_of_solvable hC hI
+  fun _ hI => Bal207.excVac_false_of_solvable hC hI
 
 theorem false_of_perfect_le_solvable {G : Type} [Group G] {I X : Subgroup G}
     (hX : Group.IsSolvable ↥X) (hIX : I ≤ X) (hperf : ⁅I, I⁆ = I) (hne : I ≠ ⊥) : False := by
@@ -237,9 +238,9 @@ theorem noComponent_of_pConstrained {G : Type} [Group G] [Finite G] {p : ℕ} (h
     rw [hcore, le_bot_iff] at h1
     exact (Subgroup.map_eq_bot_iff_of_injective _ I.subtype_injective).1 h1
   have hq : CFSG.Open.IsQuasisimple ↥I :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hOI).trans QuotientGroup.quotientBot)
-      (CFSG.HardMathSupport.Solomon.UniquenessMaximal.isQuasisimple_quotient_of_glaPComponent hp hI)
+      (Solomon.LocalBalance.isQuasisimple_quot_of_component hp hI)
   have hcomp : CFSG.Open.IsComponentOf I X := ⟨hIX, hI.2.1, hq⟩
   have hPsn : CFSG.Open.IsSubnormal P X :=
     CFSG.Open.IsSubnormal.step hPX hPn (CFSG.Open.IsSubnormal.refl X)
@@ -261,7 +262,7 @@ section Congr
 theorem OuterCentData.of_congr {p : ℕ} (hp : p.Prime) {S T : Type} [Group S] [Group T] [Finite S]
     (e : S ≃* T) {β : MulAut S} (h : OuterCentData p (MulAut.congr e β)) :
     OuterCentData p β := by
-  have hfix := fixSubgroup_congr e β
+  have hfix := LocalAnalysis.GLTheoremA.kdc_fixSubgroup_congr e β
   have hmap : ∀ {I : Subgroup S}, GLAPComponent p (fixSubgroup β) I →
       GLAPComponent p (fixSubgroup (MulAut.congr e β)) (I.map e.toMonoidHom) := fun hI => by
     rw [hfix]
@@ -276,7 +277,7 @@ theorem OuterCentData.of_congr {p : ℕ} (hp : p.Prime) {S T : Type} [Group S] [
       noHatSix := fun hp3 I hI => ?_
       l227 := fun hp3 I hI hL β' hβ3 hβ'β hmapI => ?_ }
   · exact Subgroup.map_injective e.injective (h.unique _ _ (hmap hI) (hmap hJ))
-  · exact isChevSimple_of_mulEquiv (pSimpleEquiv p (e.subgroupMap I)).symm (h.chev _ (hmap hI))
+  · exact I141F.isChevSimple_congr' (pSimpleEquiv p (e.subgroupMap I)).symm (h.chev _ (hmap hI))
   · have h1 := h.core fun ⟨h3, h27⟩ => hexc ⟨h3, hL27.2 h27⟩
     rw [hfix, ← map_glaPPrimeCoreOf_of_injective p e.toMonoidHom e.injective] at h1
     exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).1 h1
@@ -338,5 +339,21 @@ theorem OuterCentData.of_conj {p : ℕ} (hp : p.Prime) {S : Type} [Group S] [Fin
   exact h
 
 end Conj
+
+end CFSG.HardMathSupport.Dickson.DefCharOuter.Export
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.DefCharOuter.Export
+variable {p : ℕ} {S : Type} [Group S]
+
+public theorem OuterCentData.of_conj_aut (hp : p.Prime) [Finite S] {β : MulAut S} (δ : MulAut S)
+    (h : OuterCentData p (δ * β * δ⁻¹)) : OuterCentData p β := by
+  refine OuterCentData.of_congr hp (δ : S ≃* S) ?_
+  have : MulAut.congr (δ : S ≃* S) β = δ * β * δ⁻¹ := by
+    ext x
+    simp [MulAut.congr_apply]
+  rw [this]
+  exact h
 
 end CFSG.HardMathSupport.Dickson.DefCharOuter.Export

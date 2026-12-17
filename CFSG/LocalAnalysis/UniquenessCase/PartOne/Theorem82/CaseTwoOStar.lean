@@ -11,6 +11,7 @@ import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma27Aux10
 import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.KBasic
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoShapeB
 import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.SolQuot.Hom
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -206,7 +207,7 @@ private lemma S_maximal {U X : Subgroup G} {L : Subgroup Γ}
   have hXbar_le : X₀.map fU ≤ L := hfU_range ▸ Subgroup.map_le_range fU X₀
   have hXbar_normal : ((X₀.map fU).subgroupOf L).Normal := by
     rw [← hfU_range]
-    exact CFSG.Semidihedral.LocalPrincipalCompatibility.normal_image_in_range fU X₀
+    exact normal_image_in_range fU X₀
   have hXbar_inv : Ā ≤ Subgroup.normalizer ((X₀.map fU : Subgroup Γ) : Set Γ) := by
     refine t.le_normalizer_image_of_invariant hĀ hUN hKN hUK ?_
     intro k hk x hx
@@ -326,7 +327,7 @@ private lemma pCore_two_le {U : Subgroup G} {L J : Subgroup Γ}
   have hTbar_le : Tbar ≤ L := hfU_range ▸ Subgroup.map_le_range fU T
   have hTbar_normal : (Tbar.subgroupOf L).Normal := by
     rw [← hfU_range]
-    exact CFSG.Semidihedral.LocalPrincipalCompatibility.normal_image_in_range fU T
+    exact normal_image_in_range fU T
   have hTbar_inv : Ā ≤ Subgroup.normalizer (Tbar : Set Γ) := by
     refine t.le_normalizer_image_of_invariant hĀ hUN hKN hUK ?_
     intro k hk x hx

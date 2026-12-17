@@ -13,9 +13,9 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiSLOn
 public import CFSG.RankThree.PartTwo.Sec7.ThreeTranspositions
 public import CFSG.RankThree.PartTwo.Sec8.Pairs
 public import Certificates.Certificate3084
-public import Certificates.Certificate3139
-public import Certificates.Certificate3168
-public import Certificates.Certificate3169
+public import Certificates.Data.CFSGNative.J3.Data
+public import Certificates.Data.CFSGNative.J2.Certificate
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -36,13 +36,9 @@ variable {G : Type} [Group G] {u v r₁ r₂ w : G}
 
 instance : DecidablePred IsMono := fun e => by unfold IsMono; infer_instance
 
-theorem pow_val_add (hu : u ^ 3 = 1) (a c : ZMod 3) : u ^ (a + c).val = u ^ a.val * u ^ c.val := by
-  rw [← pow_add, ZMod.val_add]
-  conv_rhs => rw [← Nat.mod_add_div (a.val + c.val) 3, pow_add, pow_mul, hu, one_pow, mul_one]
-
 theorem ψ_add (h : E9Data u v) (p q : Z3) : ψ u v (p + q) = ψ u v p * ψ u v q := by
   unfold ψ
-  rw [Prod.fst_add, Prod.snd_add, pow_val_add h.a3, pow_val_add h.b3]
+  rw [Prod.fst_add, Prod.snd_add, pow_val_add_eq h.a3, pow_val_add_eq h.b3]
   have hc : Commute (v ^ p.2.val) (u ^ q.1.val) := (Commute.pow_pow h.comm.symm _ _)
   calc u ^ p.1.val * u ^ q.1.val * (v ^ p.2.val * v ^ q.2.val)
       = u ^ p.1.val * (u ^ q.1.val * v ^ p.2.val) * v ^ q.2.val := by group

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Lemma86Aux5
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Lemma86Aux4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -53,22 +54,6 @@ theorem gLBConj_inv_eq_iff {W : Subgroup A} {g : A} :
     ext y
     rw [mem_gLBConj]
     exact ((Subgroup.mem_normalizer_iff.1 (inv_mem hg)) y).symm
-
-theorem card_sup_mul_card_inf_of_le_normalizer {B N : Subgroup A}
-    (hBN : B ≤ Subgroup.normalizer (N : Set A)) :
-    Nat.card (B ⊔ N : Subgroup A) * Nat.card (B ⊓ N : Subgroup A) = Nat.card B * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hBN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hBN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient B N hBN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf B)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (B ⊔ N))
-  have h3 : Nat.card (N.subgroupOf B) = Nat.card (B ⊓ N : Subgroup A) := by
-    rw [← Subgroup.card_map_of_injective B.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (B ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
 
 theorem lt_three_pow_succ (j : ℕ) : j + 2 < 3 ^ (j + 1) := by
   induction j with
@@ -174,7 +159,7 @@ theorem Decomp.mem_normalizer_of_count [Finite A] {X : Subgroup A} {r : ℕ}
   obtain ⟨S, hSel, hSle, hScard⟩ := exists_elemAbelian_pi (V := fun x : O => (x : Subgroup A))
     (E := fun x : O => GLBConj (g x) E₀) hEx hcomm hind hExel hExcard
   set B₁ : Subgroup A := B' ⊓ Subgroup.centralizer (W 0 : Set A) with hB₁
-  have hB₁el : IsElemAbelian p B₁ := isElemAbelian_mono hB'el inf_le_left
+  have hB₁el : IsElemAbelian p B₁ := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hB'el inf_le_left
   have hB₁x : ∀ x : O, ∀ y ∈ (x : Subgroup A), ∀ z ∈ B₁, z * y = y * z := by
     intro x y hy z hz
     rw [hgx x, mem_gLBConj] at hy
@@ -213,11 +198,11 @@ theorem Decomp.mem_normalizer_of_count [Finite A] {X : Subgroup A} {r : ℕ}
       exact hB₁x x y hy t hz
     have := Subgroup.mem_centralizer_iff.1 (hle hs') z (Set.mem_singleton z)
     exact this.symm
-  have hTel : IsElemAbelian p (B₁ ⊔ S) := isElemAbelian_sup_of_commute hB₁el hSel hB₁S
+  have hTel : IsElemAbelian p (B₁ ⊔ S) := AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hB₁el hSel hB₁S
   have hTX : B₁ ⊔ S ≤ X := sup_le (inf_le_left.trans hB'X) (hSle.trans (iSup_le hxX))
   have hSnorm : B₁ ≤ Subgroup.normalizer (S : Set A) :=
     hB₁S.trans (Subgroup.centralizer_le_normalizer _)
-  have hTcard := card_sup_mul_card_inf_of_le_normalizer hSnorm
+  have hTcard := card_sup_mul_card_inf_of_normalizes hSnorm
   rw [hSB₁, Subgroup.card_bot, mul_one, hScard] at hTcard
   have hTle := hX _ hTX hTel
   rw [hTcard, ← Nat.card_eq_fintype_card] at hTle

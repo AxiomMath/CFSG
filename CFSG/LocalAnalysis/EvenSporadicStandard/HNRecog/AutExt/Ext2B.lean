@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.AutXCent
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.Ext2A
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.Ext2BB
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -11,29 +12,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section4
 open Section3
 
 variable {G G' : Type} [Group G] [Group G'] {a z : G} {a' z' : G'}
-
-private theorem Gx_inf_mul_self {H : Type} [Group H] {x t : H} (hx2 : x * x = 1) :
-    Gx x ⊓ Gx (x * t) = Gx x ⊓ Gx t := by
-  have ht_eq : x * (x * t) = t := by rw [← mul_assoc, hx2, one_mul]
-  ext g
-  simp only [Subgroup.mem_inf, mem_Gx]
-  constructor
-  · rintro ⟨hgx, hgxt⟩
-    refine ⟨hgx, ?_⟩
-    calc t * g = x * (x * t) * g := by rw [ht_eq]
-      _ = x * ((x * t) * g) := by rw [mul_assoc]
-      _ = x * (g * (x * t)) := by rw [hgxt]
-      _ = (x * g) * (x * t) := by rw [← mul_assoc]
-      _ = (g * x) * (x * t) := by rw [hgx]
-      _ = g * (x * (x * t)) := by rw [mul_assoc]
-      _ = g * t := by rw [ht_eq]
-  · rintro ⟨hgx, hgt⟩
-    refine ⟨hgx, ?_⟩
-    calc (x * t) * g = x * (t * g) := by rw [mul_assoc]
-      _ = x * (g * t) := by rw [hgt]
-      _ = (x * g) * t := by rw [← mul_assoc]
-      _ = (g * x) * t := by rw [hgx]
-      _ = g * (x * t) := by rw [mul_assoc]
 
 private theorem isConj_z_mul_of_orb2B {w d : G} (h : F5Std a z)
     (hw : w ∈ orb2AB a z a) (hd1 : d ∈ orb2A a a) (hd2 : d ∈ orb2B a z (a * w)) :
@@ -78,7 +56,7 @@ private theorem isConj_z_mul_of_orb2B {w d : G} (h : F5Std a z)
     have hwd_eq : w = d := by
       have h2 : d = w⁻¹ := eq_inv_of_mul_eq_one_right h1
       rw [h2, inv_eq_of_mul_eq_one_right hw2]
-    exact not_isConj_of_isF5Type h.iface h.typ (hd1.1.trans ((hwd_eq ▸ hw.1).symm))
+    exact Section3.not_isConj_of_isF5Type' h.iface h.typ (hd1.1.trans ((hwd_eq ▸ hw.1).symm))
   have hord : orderOf (w * d) = 2 := orderOf_eq_prime hwd2 hne
   rcases h.loc.gzClass.self.inv_two (w * d) hord with hA | hZ
   · exfalso

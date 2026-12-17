@@ -10,6 +10,7 @@ public import CFSG.Quasithin.Background.F918Z8Kk5
 public import CFSG.Quasithin.EmptyFaithful.R3c2Types
 public import CFSG.Quasithin.Background.F918Z8Loc3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Lemma19
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_4
 
 public section
 
@@ -17,34 +18,6 @@ namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.QuasithinUnique.Bridge
 open scoped Pointwise
-
-theorem loc_out_three {X : Type} [Group X] (hΛ : IsPSL 3 2 1 X) :
-    Subgroup.center X = ⊥ ∧ Nat.card (MulAut X) ≤ 2 * Nat.card X :=
-  CFSG.Quasithin.lkf_out_three hΛ
-
-theorem loc_out_alt5 {X : Type} [Group X] (e : X ≃* ↥(alternatingGroup (Fin 5))) :
-    Subgroup.center X = ⊥ ∧ Nat.card (MulAut X) ≤ 2 * Nat.card X := by
-  have hcard : Nat.card X = 60 := by
-    rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
-      Fintype.card_fin]
-    decide
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  have : IsSimpleGroup X := e.isSimpleGroup
-  have : Finite X := Finite.of_equiv _ e.symm.toEquiv
-  have hcen : Subgroup.center X = ⊥ := by
-    rcases (inferInstance : IsSimpleGroup X).eq_bot_or_eq_top_of_normal (Subgroup.center X) with
-      hc | hc
-    · exact hc
-    · exfalso
-      have : IsMulCommutative X := Subgroup.center_eq_top_iff.mp hc
-      have hp : (Nat.card X).Prime := Group.is_simple_iff_prime_card.mp inferInstance
-      rw [hcard] at hp
-      norm_num at hp
-  refine ⟨hcen, ?_⟩
-  rw [Nat.card_congr (MulAut.congr e).toEquiv]
-  have h1 := FFC.card_mulAut_alternating_le (n := 5) (Or.inl rfl)
-  have h2 : Nat.card ↥(alternatingGroup (Fin 5)) = Nat.card X := (Nat.card_congr e.toEquiv).symm
-  omega
 
 
 variable {Y : Type} [CommGroup Y] [Finite Y] {Γ Λ S : Subgroup (MulAut Y)} {V : Subgroup Y}
@@ -113,7 +86,7 @@ theorem d321LocFaith_of_inputs
   obtain ⟨hrkA, hAV, hAfV, hEe, hrkE, hEN⟩ := loc_A_data h hA hAS hAf
   have hFF := loc_ff h hA hAS hAf
   obtain ⟨hID, hV0, -⟩ := loc_irr_data h
-  have hLs : Λ ≤ stabSub V := le_stabSub_of_forall_mem hID
+  have hLs : Λ ≤ stabSub V := RonanD34.leStab_of_inv hID
   have hfaith := loc_faithful h
   have hΓn : Γ ≤ Subgroup.normalizer (Λ : Set (MulAut Y)) := fun g hg => h.std.hyp.Mp_normal hg
   have hgen : (⨆ g ∈ Γ, V.map g.toMonoidHom) = ⊤ := h.std.hyp.gen
@@ -144,7 +117,7 @@ theorem d321LocFaith_of_inputs
     exact Or.inr ⟨n, loc_isPSL_two h hn hnat, K, hKf, hKfin, hK, hds⟩
   ·
     have hΛ3 : IsPSL 3 2 1 ↥Λ := loc_isPSL_three h hnat3
-    obtain ⟨hZ, hAut⟩ := loc_out_three hΛ3
+    obtain ⟨hZ, hAut⟩ := lkf_out_three hΛ3
     have hiso := d321k_iso_conj_of_out_two h hZ hAut
     have hnatΛ : BinaryNaturalSL Λ V ⊥ 3 1 :=
       binaryNaturalSL_of_autSub hLs hLZ bot_le hfaith (by rwa [hbot])
@@ -164,7 +137,7 @@ theorem d321LocFaith_of_inputs
   ·
     exfalso
     obtain ⟨e5⟩ := loc_alt5_equiv h halt
-    obtain ⟨hZ, hAut⟩ := loc_out_alt5 e5
+    obtain ⟨hZ, hAut⟩ := lka_out_alt5 e5
     have hiso := d321k_iso_conj_of_out_two h hZ hAut
     have halt' : AlternatingNatural Λ V ⊥ 5 :=
       alternatingNatural_of_autSub hLs hLZ bot_le hfaith (by rwa [hbot])

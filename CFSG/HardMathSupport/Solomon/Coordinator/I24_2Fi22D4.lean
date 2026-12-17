@@ -1,10 +1,12 @@
 module
 
 public import CFSG.RankThree.Native.Fi22FiveCentralizers
-public import Certificates.Certificate13506
-public import Certificates.Certificate13507
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
+import Certificates.Kernel.I242.Action
+import Certificates.Kernel.I242.Chain
+import Certificates.Kernel.Sporadic.Fi22.Five8124S
+public import CFSG.HardMathSupport.Solomon.Coordinator.I24_2Inputs
 
 public section
 
@@ -70,7 +72,7 @@ theorem i242_action_facts :
     ∀ r < 8, (∀ v < 120, (i242YArr r)[i242Sigma.getD v 0]! =
         i242Sigma.getD ((genArrs[r]!)[v]!) 0) ∧
       ∀ p < 3510, (i242SigmaInv[(i242YArr r)[p]!]! < 120 ↔ i242SigmaInv[p]! < 120) := by
-  have h := Certificates.certificate13507
+  have h := CertificateChecks.KernelI242.action_k
   simp only [i242ActionCheck, Bool.and_eq_true, List.all_eq_true, List.mem_range,
     decide_eq_true_eq, beq_iff_eq, Bool.or_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨hlen, hlet⟩, _⟩, _⟩, _⟩, hF⟩, hG⟩, hH⟩ := h
@@ -98,7 +100,7 @@ theorem i242_chain :
     rawChainOK 3510 (i242S.extract 0 8) i242S (i242Base.map Fin.val).toArray
         (wordsOf 8 omegaWords) 4 = true ∧
       rawOrbitSizes 3510 i242S (i242Base.map Fin.val).toArray = [120, 63, 30, 12, 8, 4, 2] := by
-  have h := Certificates.certificate13506
+  have h := CertificateChecks.KernelI242.chain_k
   simp only [i242ChainCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact h
 
@@ -148,13 +150,13 @@ theorem i242y_mem_J
       permOfArr 3510 i242DGens[j]! ∈ i242J := by
     intro j hj
     rw [i242DGens_size] at hj
-    rw [getElem!_rawInvs' (by rw [i242DGens_size]; exact hj), i242DGens_getElem! hj]
+    rw [KS.Raw.Orb.rawInvs_get (by rw [i242DGens_size]; exact hj), i242DGens_getElem! hj]
     have hi : j / 2 < 6 := by omega
     have hl : j % 2 < 2 := Nat.mod_lt _ (by norm_num)
     have hv := valid_dgen ⟨j / 2, hi⟩ hl
     refine ⟨rep_of_validA hv, rep_inv_of_validA hv, ?_⟩
     refine le_iSup (fun i : Fin 6 => fi22FiveD i) ⟨j / 2, hi⟩ ?_
-    rw [fi22FiveD_eq]
+    rw [CertificateChecks.KernelSpor.Fv8124.d_eq]
     exact Subgroup.subset_closure (mem_permsA (by rw [fi22FiveDGenArrs_size]; exact hl))
   obtain ⟨g, hg, hrep⟩ := wordA_mem' hS (i242Words.getD r [])
     (by rw [i242DGens_size]; exact (i242_action_facts.1 r hr))
@@ -259,3 +261,16 @@ theorem i242_exists_Y :
   ⟨i242Y, i242Y_le_J, ⟨i242YEquiv.trans omegaRestrictEquiv.symm⟩⟩
 
 end CFSG.HardMathSupport.Solomon.Coordinator
+
+end
+
+namespace CFSG.Monster.B.Fischer
+open CFSG.HardMathSupport.Solomon.Coordinator
+open CFSG.RankThree.Native
+open scoped Pointwise
+
+public theorem i242Y_le_fi22P :
+    i242Y ≤ fi22P :=
+  i242Y_le_J.trans (iSup_le fun i => fi22FiveD_le_P i)
+
+end CFSG.Monster.B.Fischer

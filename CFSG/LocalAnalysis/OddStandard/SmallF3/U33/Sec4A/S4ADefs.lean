@@ -43,3 +43,26 @@ variable {G : Type} [Group G]
   Y ≤ S ∧ CFSG.Open.IsElemAbelian 2 Y ∧ Nat.card Y = 16
 
 end CFSG.OddStandard.SmallF3.HarrisU33
+
+end
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {t : G} {x₁ : G} {x₂ : G} {tau : G}
+
+omit [Finite G] in
+public theorem p0_t_mem_X (t tau x₁ x₂ : G) : t ∈ ctxX t tau x₁ x₂ :=
+  Subgroup.subset_closure (by simp)
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4B
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4A
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {t : G} {x₁ : G} {x₂ : G}
+
+omit [Finite G] in
+public theorem n4_t_mem_A (t x₁ x₂ : G) : t ∈ ctxE t x₁ x₂ := Subgroup.subset_closure (by simp)
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4A

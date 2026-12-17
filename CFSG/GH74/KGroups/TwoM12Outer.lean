@@ -18,15 +18,6 @@ abbrev Ext (σ : MulAut L) : Type := L ⋊[(zpowers σ).subtype] ↥(zpowers σ)
 instance (σ : MulAut L) : Finite (Ext σ) :=
   Finite.of_equiv (L × ↥(zpowers σ)) (SemidirectProduct.equivProd (φ := (zpowers σ).subtype)).symm
 
-theorem isQuasisimple_of_mulEquiv' {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.Assembly.IsQuasisimple A) : CFSG.Assembly.IsQuasisimple B := by
-  refine ⟨?_, ?_⟩
-  · have := (map_commutator_eq e.toMonoidHom)
-    rw [h.1, MonoidHom.range_eq_top.mpr e.surjective, ← _root_.commutator_def] at this
-    rw [← this, ← MonoidHom.range_eq_map, MonoidHom.range_eq_top.mpr e.surjective]
-  · exact (MulEquiv.isSimpleGroup_congr
-      (QuotientGroup.congr (center A) (center B) e (map_center_eq e))).mp h.2
-
 theorem card_le_sixty_of_outer
     (hc : IsCover t π) (hq : CFSG.Assembly.IsQuasisimple L)
     (σ : MulAut L) (hσ2 : σ * σ = 1) (hσ1 : σ ≠ 1) (hout : ¬ ∃ u : L, ∀ x : L, σ x = u * x * u⁻¹)
@@ -85,7 +76,7 @@ theorem card_le_sixty_of_outer
         exact Subgroup.mem_zpowers_iff.2 ⟨k, rfl⟩
       exact h1
   have hkerZ' : π'.ker = center L' := hker'.trans hZ'.symm
-  have hLq' : CFSG.Assembly.IsQuasisimple L' := isQuasisimple_of_mulEquiv' eL hq
+  have hLq' : CFSG.Assembly.IsQuasisimple L' := ExcSelector.assembly_isQuasisimple_of_equiv eL hq
   have htH : ((t' : L') : Ext σ) = ι t := rfl
   have hCL : centralizer (L' : Set (Ext σ)) = zpowers ((t' : L') : Ext σ) := by
     apply le_antisymm

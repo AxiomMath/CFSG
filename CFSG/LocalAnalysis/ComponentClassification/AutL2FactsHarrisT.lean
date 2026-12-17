@@ -3,7 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsHarrisBase
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsShape
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFieldAut
-public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsHilbert90
+import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGammaL2ProjectiveHilbert90
 
 public noncomputable section
 
@@ -17,10 +17,6 @@ variable {F : Type} [Field F] [Finite F]
 omit [Finite F] in
 theorem nm_one_false (σ : F ≃+* F) : nm F 1 false σ = SemidirectProduct.inr σ :=
   SemidirectProduct.ext (by simp) rfl
-
-omit [Finite F] in
-theorem right_pow (x : PGammaL2 F) (n : ℕ) : (x ^ n).right = x.right ^ n :=
-  map_pow SemidirectProduct.rightHom x n
 
 omit [Finite F] in
 theorem twist_not (ε : Bool) (y : Fˣ) : twist F (!ε) y = (twist F ε y)⁻¹ := by
@@ -84,7 +80,7 @@ theorem HarrisHyp.le_sylS0 (hH : HarrisHyp F) {Q : Subgroup (PGammaL2 F)} (hQ : 
     have h1 : x ^ 2 ^ k = 1 := by
       have := congrArg Subtype.val hk
       simpa using this
-    rw [← right_pow, h1]
+    rw [← ClassicalInvolution.Q3.TL4.Z2W.right_pow, h1]
     rfl
   have h1 := hnorm _ (nm_mem_rStd hH.sq (one_mem _) true)
   rw [hxb, nm_conj_refl, map_one, twist_one, mul_one] at h1
@@ -298,18 +294,18 @@ theorem HarrisHyp.vStd_pow_half (hH : HarrisHyp F) (hψK : SemidirectProduct.inr
 
 theorem isFieldInvModel_of_involution (hodd : IsOddPrimePower (Nat.card F)) {x : PGammaL2 F}
     (hx : orderOf x = 2) (hr : x.right ≠ 1) : IsFieldInvModel x := by
-  obtain ⟨C, hC⟩ := exists_conj_inr_of_involution hodd x hx hr
+  obtain ⟨C, hC⟩ := GorensteinWalter.pGammaL2_involution_conj_inr hodd x hx hr
   refine ⟨SemidirectProduct.inl C, x.right, ?_, ?_⟩
   · apply orderOf_eq_prime _ hr
     have h2 : x ^ 2 = 1 := orderOf_dvd_iff_pow_eq_one.mp (by rw [hx])
-    rw [← right_pow, h2]
+    rw [← ClassicalInvolution.Q3.TL4.Z2W.right_pow, h2]
     rfl
   · rw [← hC]
     group
 
 theorem isFieldAutModel_of_involution (hodd : IsOddPrimePower (Nat.card F)) {x : PGammaL2 F}
     (hx : orderOf x = 2) (hr : x.right ≠ 1) : IsFieldAutModel x := by
-  obtain ⟨C, hC⟩ := exists_conj_inr_of_involution hodd x hx hr
+  obtain ⟨C, hC⟩ := GorensteinWalter.pGammaL2_involution_conj_inr hodd x hx hr
   exact ⟨SemidirectProduct.inl C, x.right, hr, by rw [← hC]; group⟩
 
 theorem HarrisHyp.isFieldInvModel_v0Std (hH : HarrisHyp F) : IsFieldInvModel (v0Std F) :=
@@ -338,8 +334,8 @@ theorem HarrisHyp.mem_sup_of (hH : HarrisHyp F) {c : Fˣ} (hc : c ∈ zpowers (s
     rw [hv, nm_mul, map_one, twist_one, mul_one, one_mul, Bool.xor_assoc, Bool.xor_self,
       Bool.xor_false]
   rw [this]
-  exact mul_mem (mem_sup_left (nm_mem_rStd hH.sq hc _))
-    (mem_sup_right (pow_mem (mem_zpowers _) j))
+  exact mul_mem (Subgroup.mem_sup_left (nm_mem_rStd hH.sq hc _))
+    (Subgroup.mem_sup_right (pow_mem (mem_zpowers _) j))
 
 theorem HarrisHyp.stdTS_inf_centralizer_v0Std (hH : HarrisHyp F)
     (hK : pGammaL2PSLRange F ≤ K) :

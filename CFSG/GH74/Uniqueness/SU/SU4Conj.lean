@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU4Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -82,7 +83,7 @@ theorem isPGroup_conjSub {p : ℕ} {g : G} {E : Subgroup G} (h : IsPGroup p E) :
 
 theorem isElemAbelian_conjSub {p : ℕ} {g : G} {E : Subgroup G} (h : Open.IsElemAbelian p E) :
     Open.IsElemAbelian p (conjSub g E) := by
-  rw [SU1.isElemAbelian_iff] at h ⊢
+  rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff] at h ⊢
   refine ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
   · rw [mem_conjSub] at ha hb
     have := h.1 _ ha _ hb

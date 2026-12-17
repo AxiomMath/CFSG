@@ -86,21 +86,10 @@ theorem kComp_holds : KComp := by
   ∀ (X : Type) [Group X] [Finite X] (P : Subgroup X),
     CFSG.Open.IsSubnormal P ⊤ → IsPGroup 2 P → P ≤ CFSG.pCore 2 X
 
-private theorem pCoreOf_top_eq (X : Type) [Group X] :
-    CFSG.Open.pCoreOf 2 (⊤ : Subgroup X) = CFSG.pCore 2 X := by
-  unfold CFSG.Open.pCoreOf
-  rw [← CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 (Subgroup.topEquiv (G := X)).symm,
-    Subgroup.map_map]
-  have : (Subgroup.subtype ⊤).comp (Subgroup.topEquiv (G := X)).symm.toMonoidHom =
-      MonoidHom.id X := by
-    ext x
-    rfl
-  rw [this, Subgroup.map_id]
-
 theorem kSubn_holds : KSubn := by
   intro X _ _ P hsub hP
   have h := CFSG.RankThreeEvenClassification.Helpers.subnormal_pSubgroup_le_pCoreOf 2 hsub hP
-  rwa [pCoreOf_top_eq] at h
+  rwa [ASVolI.burnsideB2d_pCoreOf_top] at h
 
 @[expose] def KCop : Prop :=
   ∀ (X : Type) [Group X] [Finite X] (N : Subgroup X) (h : X), IsPGroup 2 N →
@@ -203,7 +192,7 @@ theorem kWiel_holds : KWiel := by
   have hAB0 : Nat.card (A ⊓ B : Subgroup X) ≠ 0 := Nat.card_pos.ne'
   have hval := congrArg (fun n => n.factorization p) hprod2
   simp only [Nat.factorization_mul hA0 hB0, Nat.factorization_mul hX0 hAB0,
-    Finsupp.add_apply] at hval
+    add_apply] at hval
   have hcA := hRA.card_eq
   have hcB := hRB.card_eq
   obtain ⟨k, hk⟩ := (hRA.isPGroup.to_le (inf_le_left : P₁ ⊓ P₂ ≤ P₁)).exists_card_eq

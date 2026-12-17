@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3DStand
 public import CFSG.ClassicalInvolution.Q3.Q3NLExact
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -144,7 +146,7 @@ theorem hypOmegaModU_exactPair3 (hs : AscStand3 Ω K) (hc2 : IsPGroup 2 (Subgrou
     have hcard : Nat.card ↥((exactCore3 c K₀).subgroupOf (exactLayer3 Ω c) ⊓
         (exactCore3 c J₀).subgroupOf (exactLayer3 Ω c)) =
         Nat.card ↥(exactCore3 c K₀ ⊓ exactCore3 c J₀) := by
-      rw [inf_subgroupOf_eq]
+      rw [subgroupOf_inf_subgroupOf]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans hKcY)).toEquiv
     rw [hcard]
     refine ⟨h1, fun h => ?_⟩
@@ -177,7 +179,7 @@ theorem hypOmegaModU_exactPair3 (hs : AscStand3 Ω K) (hc2 : IsPGroup 2 (Subgrou
       (congrArg Subtype.val hvz)
     have hvc : (v : G) ∈ Subgroup.centralizer ({c} : Set G) := exactLayer3_le_centralizer Ω c v.2
     exact (mem_normalizer_subgroupOf_iff hKcY).mp
-      (mem_normalizer_inf hn (Subgroup.le_normalizer hvc))
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hn (Subgroup.le_normalizer hvc))
 
 end Layer
 

@@ -18,7 +18,7 @@ theorem g2_exists_conj_of_mem_rootQ {β : Fin Tag.G2.rank → ℤ} (hβ : IsRoot
     ∃ (g : adjointGroup Tag.G2 K) (j : Fin Tag.G2.rank) (A : SL2 K),
       ((g * y * g⁻¹ : adjointGroup Tag.G2 K) : ModGL Tag.G2 K) =
         simpleRootSL2 Tag.G2 K j A := by
-  rw [← range_rootSL2_of_isRoot hβ] at hy
+  rw [← ComponentClassification.ExcSelector.range_rootSL2_eq hβ] at hy
   obtain ⟨A, hA⟩ := hy
   rw [rootSL2_apply] at hA
   set W : adjointGroup Tag.G2 K := ⟨pinnedWeyl Tag.G2 K β, pinnedWeyl_mem_adjointGroup β⟩

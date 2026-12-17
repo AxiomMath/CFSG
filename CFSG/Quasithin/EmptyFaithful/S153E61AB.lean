@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153E58O
 public import CFSG.Quasithin.EmptyFaithful.S153E61AA
 public import CFSG.Quasithin.EmptyFaithful.S153E58M
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,8 +21,6 @@ section Abstract
 
 variable {W : Type} [CommGroup W] [Finite W] {H K : Subgroup (MulAut W)} {W₁ W₂ : Subgroup W}
   {bil : W → W → ZMod 2}
-
-theorem z2_eq_of_add_eq_zero : ∀ x y : ZMod 2, x + y = 0 → y = x := by decide
 
 theorem bil_zero_W₂ (hS : S153E58.Setup58 H K W₁ W₂ bil) {π : ↥(StatedSL 3 (ZMod 2)) →* ↥K}
     (hπ : (FFModel.nat (StatedSL 3 (ZMod 2))).RealizesVia K W₁ ⊥ π) :

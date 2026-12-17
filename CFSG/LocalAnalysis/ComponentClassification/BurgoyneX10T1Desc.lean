@@ -197,18 +197,6 @@ theorem exists_quadGroup_equiv_pairSpan
 
 end Split
 
-theorem thetaMap_e6_alpha4 :
-    thetaMap (ToralSign.wordElt .E6 []) TwistTag.E6.perm (Pi.single (e6Node 3) 1) =
-      Pi.single (e6Node 3) 1 := by
-  rw [thetaMap_e6_nil_apply]
-  funext j
-  change (Pi.single (e6Node 3) 1 : Fin (Tag.rank .E6) → ℤ) (TwistTag.E6.perm.symm j) =
-    (Pi.single (e6Node 3) 1 : Fin (Tag.rank .E6) → ℤ) j
-  have h : ∀ i : Fin 6, (Pi.single 3 1 : Fin 6 → ℤ)
-      ((Equiv.swap (0 : Fin 6) 5 * Equiv.swap 2 4).symm i) = (Pi.single 3 1 : Fin 6 → ℤ) i := by
-    decide
-  exact h j
-
 theorem excCompModel_of_root_fixed {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hf : 1 ≤ f) (hK : Nat.card K = p ^ f)
     (α : MulAut (matrixProjectiveDerived (coordinateQuadPlus 5 K))) (hα2 : α ^ 2 = 1)

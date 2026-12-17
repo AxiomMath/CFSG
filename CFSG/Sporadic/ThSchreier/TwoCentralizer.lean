@@ -29,7 +29,7 @@ namespace CFSG.Sporadic.ThSchreier
 open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Th.Max3
 
 theorem twoC0_mem : twoC0 ∈ localH :=
-  wordG_mem _ (pairLetters_mem _ localX_mem_H localY_mem_H) _
+  Quasithin.KGC31.wordG_mem_of _ (pairLetters_mem _ localX_mem_H localY_mem_H) _
 
 @[expose] noncomputable def twoG : J := transporterV * twoK * transporterV⁻¹
 
@@ -55,18 +55,6 @@ theorem isRows_hLetter (l : ℤ) : IsRows (hLetterRows l) (pairLetters localX lo
 theorem isRows_hRows (w : List ℤ) : IsRows (hRows w) (wordG (pairLetters localX localY) w) :=
   isRows_signedRows isRows_hLetter w
 
-private theorem native_two_facts :
-    eqRows (mulRows (hRows centWord0) rowsT) (mulRows rowsT (hRows centWord0)) = true ∧
-    eqRows (mulRows (hRows centWord1) rowsT) (mulRows rowsT (hRows centWord1)) = true ∧
-    (∀ R ∈ twoRowsList, eqRows (mulRows R (invRows R)) idRows = true ∧
-      (invRows R).size = 248 ∧ ∀ r ∈ invRows R, r.wf = true) ∧
-    twoRowsList.length = 10 ∧
-    eqRows (signedRows (tupleRows twoRowsList) origWord0) rowsLX = true ∧
-    eqRows (signedRows (tupleRows twoRowsList) origWord1) rowsLY = true ∧
-    eqRows rowsTwoR rowsE217 = true ∧ eqRows rowsTwoR idRows = false ∧
-    eqRows rowsTwoR rowsZ = false :=
-  Certificates.certificate2324
-
 theorem isRows_kInv : IsRows (hRows (invWord kWord)) twoK⁻¹ := by
   have h := isRows_hRows (invWord kWord)
   rw [wordG_invWord localX localY kWord kWord_letters] at h
@@ -79,21 +67,21 @@ theorem forall₂_twoRows4 : List.Forall₂ IsRows twoRows4 twoU4 := by
     List.Forall₂.nil)))
 
 theorem forall₂_twoRowsList : List.Forall₂ IsRows twoRowsList twoList :=
-  foldl_forall₂ strongWords twoRows4 twoU4 forall₂_twoRows4 native_two_facts.2.2.1
+  foldl_forall₂ strongWords twoRows4 twoU4 forall₂_twoRows4 Certificates.certificate2324.2.2.1
 
 theorem twoList_length : twoList.length = 10 := by
   rw [← forall₂_twoRowsList.length_eq]
-  exact native_two_facts.2.2.2.1
+  exact Certificates.certificate2324.2.2.2.1
 
 theorem origWords_eq : wordG (tupleLetters twoList) origWord0 = localX ∧
     wordG (tupleLetters twoList) origWord1 = localY := by
-  obtain ⟨-, -, hinv, -, h0, h1, -⟩ := native_two_facts
+  obtain ⟨-, -, hinv, -, h0, h1, -⟩ := Certificates.certificate2324
   have hR := isRows_tupleRows forall₂_twoRowsList hinv
   exact ⟨(isRows_signedRows hR origWord0).eq_of_eqRows isRows_localX h0,
     (isRows_signedRows hR origWord1).eq_of_eqRows isRows_localY h1⟩
 
 theorem twoC_comm : twoC0 * involT = involT * twoC0 ∧ twoC1 * involT = involT * twoC1 := by
-  obtain ⟨h0, h1, -⟩ := native_two_facts
+  obtain ⟨h0, h1, -⟩ := Certificates.certificate2324
   exact ⟨((isRows_hRows _).mul isRows_rowsT).eq_of_eqRows (isRows_rowsT.mul (isRows_hRows _)) h0,
     ((isRows_hRows _).mul isRows_rowsT).eq_of_eqRows (isRows_rowsT.mul (isRows_hRows _)) h1⟩
 
@@ -101,9 +89,9 @@ theorem localH_le_twoH4 : localH ≤ twoH4 := by
   rw [localH, Subgroup.closure_le]
   rintro _ (rfl | rfl)
   · rw [← origWords_eq.1]
-    exact wordG_mem _ (tupleLetters_mem twoList_mem_twoH4) _
+    exact Quasithin.KGC31.wordG_mem_of _ (tupleLetters_mem twoList_mem_twoH4) _
   · rw [← origWords_eq.2]
-    exact wordG_mem _ (tupleLetters_mem twoList_mem_twoH4) _
+    exact Quasithin.KGC31.wordG_mem_of _ (tupleLetters_mem twoList_mem_twoH4) _
 
 theorem localH_eq_twoH4 : localH = twoH4 := by
   refine le_antisymm localH_le_twoH4 ?_
@@ -136,7 +124,7 @@ theorem isRows_E217 : IsRows rowsE217 (zP * qP 2 * qP 3 * qP 5 * qP 6) :=
 
 theorem twoR_eq : twoR = EP 217 := by
   rw [EP_217]
-  exact isRows_twoR.eq_of_eqRows isRows_E217 native_two_facts.2.2.2.2.2.2.1
+  exact isRows_twoR.eq_of_eqRows isRows_E217 Certificates.certificate2324.2.2.2.2.2.2.1
 
 theorem twoR_mul_self : twoR * twoR = 1 := by
   rw [twoR]
@@ -144,10 +132,10 @@ theorem twoR_mul_self : twoR * twoR = 1 := by
   rw [h, AllConj.a_mul_self, mul_one, mul_inv_cancel]
 
 theorem twoR_ne_one : twoR ≠ 1 :=
-  isRows_twoR.ne_of_eqRows IsRows.one native_two_facts.2.2.2.2.2.2.2.1
+  isRows_twoR.ne_of_eqRows IsRows.one Certificates.certificate2324.2.2.2.2.2.2.2.1
 
 theorem twoR_ne_z : twoR ≠ z :=
-  isRows_twoR.ne_of_eqRows isRows_z native_two_facts.2.2.2.2.2.2.2.2
+  isRows_twoR.ne_of_eqRows isRows_z Certificates.certificate2324.2.2.2.2.2.2.2.2
 
 theorem twoR_mem_Q : twoR ∈ Q := (mem_Q_iff_EP twoR).2 ⟨217, twoR_eq.symm⟩
 

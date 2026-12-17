@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.A318PL3Core
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -96,7 +97,7 @@ theorem innFrame_core (hC : ∀ c : X, (∀ s ∈ S, c * s = s * c) → c = 1) (
   by_contra hxS
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set θ : X →* MulAut ↥S := MulAut.conjNormal with hθ
-  have hinj : Function.Injective θ := conjNormal_injective hC
+  have hinj : Function.Injective θ := conjNormal_injective_of_cent_trivial hC
   obtain ⟨y, hyS, hy3, j, hj⟩ := exists_pow_not_mem_cube_mem hxS hk
   obtain ⟨i, hi, c, hic⟩ := F.three_mem (θ y) j (by rw [orderOf_injective θ hinj y]; exact hj)
   have hmapθ : S.map θ = inner ↥S := map_conjNormal_eq_inner

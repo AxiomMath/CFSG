@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL4G2Main
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL5Rel
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamNBasic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -99,7 +100,7 @@ omit [Finite D] in
 theorem card_T' : Nat.card ↥(G₁' ⊓ G₂') = 64 := by rw [← H.eT]; exact H.card
 
 theorem card_T : Nat.card ↥(G₁ ⊓ G₂) = 128 := by
-  have := card_eq_of_relIndex_two H.T'_le_T H.relIndex_T
+  have := card_of_relIndex_two H.T'_le_T H.relIndex_T
   rw [H.card_T'] at this
   omega
 
@@ -115,7 +116,7 @@ theorem card_pCore₁ : Nat.card ↥(pCoreOf 2 G₁') = 32 := by
   exact (Nat.card_congr (Subgroup.equivMapOfInjective Q1r _ H.emb_injective).toEquiv).symm
 
 theorem card_pCoreT₁ : Nat.card ↥(pCoreOf 2 G₁) = 64 := by
-  have := card_eq_of_relIndex_two H.amalgam.pCoreOf_left_le H.amalgam.relIndex_pCoreOf_T_left
+  have := card_of_relIndex_two H.amalgam.pCoreOf_left_le H.amalgam.relIndex_pCoreOf_T_left
   rw [H.card_T] at this
   omega
 

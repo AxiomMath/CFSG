@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614HRad
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614HLayer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -26,7 +27,7 @@ theorem exists_core33 (hyp : Hyp P M x z H S) (hα : HasPrimeConstraint (G := M)
     hNn.comap _
   refine ⟨(primeComplementCore (G := M) 3).map M.subtype,
     (Nb.comap (QuotientGroup.mk' (primeComplementCore (G := M) 3))).map M.subtype,
-    le_normalizer_map_subtype _, ?_, le_normalizer_map_subtype _, ?_, ?_⟩
+    burnsideA315y_le_normalizer_map _, ?_, burnsideA315y_le_normalizer_map _, ?_, ?_⟩
   · rw [card_map_of_injective M.subtype_injective]
     exact primeComplementCore_coprime 3
   · rintro _ ⟨m, hm, rfl⟩

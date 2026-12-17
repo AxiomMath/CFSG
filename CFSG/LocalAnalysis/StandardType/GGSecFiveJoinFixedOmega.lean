@@ -145,7 +145,7 @@ theorem eight_le_finrank_of_guarded_fixed_omega_block
     have hd := eight_le_card_of_guarded_component_of_statedOmega Φ₁ hnd hCo' hmark'
     rwa [hcard] at hd
   · let : Group.IsSolvable H := hsol
-    exact (ResU3Three.not_isSolvable_of_isQuasisimple hCo.2.2
+    exact (Line63.H5.isQuasisimple_not_isSolvable hCo.2.2
       (inferInstance : Group.IsSolvable (C.subgroupOf H))).elim
 
 end Guard

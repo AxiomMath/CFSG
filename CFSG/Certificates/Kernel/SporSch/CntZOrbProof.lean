@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.SporSch.CntZKProof
 public import Certificates.Data.Kernel.SporSch.ZOrbK
 public import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -45,8 +47,6 @@ theorem orb_sum (T : Nat → Bool) {c nr q : Nat} (OJ OE RP : Nat → Nat) (hc :
           rw [(Finset.mem_filter.1 hk).2], hfib j hj]
     _ = q * ∑ j ∈ range nr, if T (RP j) = true then 1 else 0 := (Finset.mul_sum _ _ _).symm
 
-theorem strictB_eqZ (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
 @[expose] noncomputable def oF (OT : Nat → Nat) (i k : Nat) : Nat := pg 16 65535 (OT k) i
 
 theorem zOrbK_spec {n w m nr q Z : Nat} {RP OT : Nat → Nat} {d : ClsD} {k : Nat} (hk : k < d.c)
@@ -56,7 +56,7 @@ theorem zOrbK_spec {n w m nr q Z : Nat} {RP OT : Nat → Nat} {d : ClsD} {k : Na
         oF OT 2 (oF OT 0 k) + 1 = oF OT 2 k ∧
         pcomp n w m Z (d.ST (oF OT 0 k)) = pcomp n w m (d.ST k) Z) := by
   unfold zOrbK at h
-  simp only [strictB_eqZ] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   have hk' : Nat.blt k d.c = true := by
     rw [Nat.blt_eq]
     exact hk
@@ -118,9 +118,6 @@ variable {n w : Nat} {PS PSI LR TR TRI : Nat → Nat} {kS nb BP NS CH : Nat}
   {S : Array (Array Nat)} {base : Array Nat} {D : List (List Int)} {gA gB : Equiv.Perm (Fin n)}
 
 open scoped Classical
-
-theorem orderOf_cj {G : Type*} [Group G] (c x : G) : orderOf (c * x * c⁻¹) = orderOf x :=
-  (MulAut.conj c).orderOf_eq x
 
 theorem xyWordP_conj {G : Type*} [Group G] (c x y xi yi : G) (wd : List Nat) :
     xyWordP (c * x * c⁻¹) (c * y * c⁻¹) (c * xi * c⁻¹) (c * yi * c⁻¹) wd =
@@ -218,7 +215,7 @@ theorem cntZOrb_sem (hQ : ChainS n w PS PSI LR TR TRI kS 2 nb BP S base D NS CH)
       simp only [mul_assoc]
     have hyp : ∀ e : Nat, (c * (x ^ (mx - 1) * z) * c⁻¹) ^ e = c * (x ^ (mx - 1) * z) ^ e * c⁻¹ :=
       fun e => conj_pow
-    simp only [Cond, hp, hy, hyp, xyWordP_conj, orderOf_cj]
+    simp only [Cond, hp, hy, hyp, xyWordP_conj, Monster.GMS.orderOf_conj_aux]
   let el : ∀ k, k < d.c → Equiv.Perm (Fin n) := fun k hk => Classical.choose (hE k hk)
   have hel : ∀ k (hk : k < d.c), el k hk ∈ CFSG.Sporadic.SmallOddCore.conjClass (gen2 gA gB)
       (r : Equiv.Perm (Fin n)) ∧ PRep n w (d.ST k) (el k hk) :=
@@ -251,7 +248,7 @@ theorem cntZOrb_sem (hQ : ChainS n w PS PSI LR TR TRI kS 2 nb BP S base D NS CH)
       have q1 := prep_pcomp h32 pU (hel _ hp).2
       have q2 := prep_pcomp h32 (hel k hk).2 pU
       rw [hpc] at q1
-      have hzz : (u : Equiv.Perm (Fin n)) * el _ hp = el k hk * u := MOC.prep_unique q1 q2
+      have hzz : (u : Equiv.Perm (Fin n)) * el _ hp = el k hk * u := Suz27216.suzPrep_eq q1 q2
       have hk' : el k hk = (u : Equiv.Perm (Fin n)) * el _ hp * (u : Equiv.Perm (Fin n))⁻¹ := by
         rw [hzz, mul_inv_cancel_right]
       rw [hk', ihp]

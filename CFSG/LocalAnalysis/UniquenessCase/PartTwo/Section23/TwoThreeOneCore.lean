@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeNormalCoreTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 
@@ -28,10 +30,10 @@ theorem commutator_le_pCoreOf {D : Data G} {L R : Subgroup G} (hL : L ∈ calL D
     Subgroup.le_normalizer_iff_commutator_le_left.mp
       ((le_sup_left : L ≤ L ⊔ D.T).trans hRn)
   have hLR : L ≤ Subgroup.normalizer ((⁅R, L⁆ : Subgroup G) : Set G) :=
-    CFSG.GorensteinWalter.le_normalizer_commutator_of_le_normalizer L R L
+    normalizes_commutator_pair L R L
       ((le_sup_left : L ≤ L ⊔ D.T).trans hRn) Subgroup.le_normalizer
   have hTR : D.T ≤ Subgroup.normalizer ((⁅R, L⁆ : Subgroup G) : Set G) :=
-    CFSG.GorensteinWalter.le_normalizer_commutator_of_le_normalizer D.T R L
+    normalizes_commutator_pair D.T R L
       ((le_sup_right : D.T ≤ L ⊔ D.T).trans hRn) hL.1
   have hQleL : CFSG.Open.pCoreOf 2 L ≤ L :=
     CFSG.LieType.BorelTits.pCoreOf_le 2 L
@@ -98,40 +100,6 @@ private theorem isPGroup_sup_quotient_L_S01 {D : Data G} {L : Subgroup G}
     (CFSG.ABGLocalTools.IsSylowOf.isPGroup D.sylowG)
 
 omit [Finite G] in
-private theorem closure_twoElements_subgroup_eq_top_S01 {R : Subgroup G}
-    (hgen : ∃ S : Set G, (∀ x ∈ S, ∃ n : ℕ, x ^ (2 ^ n) = 1) ∧ R = Subgroup.closure S) :
-    (⊤ : Subgroup ↥R) ≤ Subgroup.closure {x : ↥R | ∃ n : ℕ, x ^ 2 ^ n = 1} := by
-  obtain ⟨S, hS2, hSR⟩ := hgen
-  have hSsub : ∀ x ∈ S, x ∈ R := fun x hx => by
-    rw [hSR]
-    exact Subgroup.subset_closure hx
-  let S' : Set ↥R := {x | (x : G) ∈ S}
-  have hS'2 : ∀ x ∈ S', ∃ n : ℕ, x ^ 2 ^ n = 1 := by
-    rintro x hx
-    obtain ⟨n, hn⟩ := hS2 (x : G) hx
-    exact ⟨n, Subtype.ext (by simpa using hn)⟩
-  have hS'gen : Subgroup.closure S' = ⊤ := by
-    have himg : R.subtype '' S' = S := by
-      ext x
-      exact ⟨fun h => by obtain ⟨y, hy, rfl⟩ := h; exact hy,
-        fun hx => ⟨⟨x, hSsub x hx⟩, hx, rfl⟩⟩
-    have hmap : (Subgroup.closure S').map R.subtype = R := by
-      rw [MonoidHom.map_closure, himg]
-      exact hSR.symm
-    refine Subgroup.map_injective R.subtype_injective ?_
-    rw [hmap, Subgroup.map_top, Subgroup.range_subtype]
-  rw [← hS'gen]
-  exact Subgroup.closure_mono hS'2
-
-private theorem closure_twoElements_quotient_eq_top_S01 {R : Type*} [Group R]
-    {N : Subgroup R} [N.Normal]
-    (hgen : (⊤ : Subgroup R) ≤ Subgroup.closure {x : R | ∃ n : ℕ, x ^ 2 ^ n = 1}) :
-    (⊤ : Subgroup (R ⧸ N)) ≤ Subgroup.closure {y : R ⧸ N | ∃ n : ℕ, y ^ 2 ^ n = 1} := by
-  have hS : Subgroup.closure {x : R | ∃ n : ℕ, x ^ 2 ^ n = 1} = ⊤ := top_le_iff.mp hgen
-  rw [← closure_twoElements_map_eq_top (QuotientGroup.mk' N)
-    (QuotientGroup.mk'_surjective N) (fun x hx => hx) hS]
-
-omit [Finite G] in
 private theorem card_image_eq_card_barImage_S01 {L R : Subgroup G}
     [hKn : ((R ⊓ L ⊓ CFSG.Open.pCoreOf 2 L).subgroupOf R).Normal] :
     Nat.card (((R ⊓ L).subgroupOf R).map
@@ -156,7 +124,7 @@ private theorem card_image_eq_card_barImage_S01 {L R : Subgroup G}
         (Subgroup.inclusion inf_le_right x) = 1 ↔
         (x : G) ∈ CFSG.Open.pCoreOf 2 L :=
       (QuotientGroup.eq_one_iff (N := CFSG.pCore 2 ↥L)
-        (Subgroup.inclusion inf_le_right x)).trans (CFSG.mem_openPCoreOf_iff _).symm
+        (Subgroup.inclusion inf_le_right x)).trans (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).symm
     rw [hiff]
     exact ⟨fun h => ⟨x.2, h⟩, fun h => h.2⟩
   have hcard : Nat.card f₁.range = Nat.card f₂.range :=
@@ -198,7 +166,7 @@ private theorem odd_card_barImage_S01 {D : Data G} {L R : Subgroup G}
     barImage_le_center_of_mem_calL hL inf_le_right hLR₀ hTR₀ hR₀not
   have hoddCenter : Odd (Nat.card (Subgroup.center (Bar2 L))) :=
     odd_card_center_bar2 (Bar2 L)
-      (CFSG.Timmesfeld.Bridge.RootClosure.pCore_quotient_pCore_eq_bot (K := ↥L))
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbl2cyc_pCore_quotient (Y := ↥L))
   exact hoddCenter.of_dvd_nat (Subgroup.card_dvd_of_le hcenter)
 
 private theorem odd_card_image_inf_M_S01 {D : Data G} {L R : Subgroup G}
@@ -276,10 +244,10 @@ private theorem isPGroup_quotient_inf_M_S01 {D : Data G} {L R : Subgroup G}
     image_inf_L0_le_center_S01 hL hR hRn hRM
   have hKodd : Odd (Nat.card K) := odd_card_image_inf_M_S01 hL hRn hRM
   have hgenR : (⊤ : Subgroup ↥R) ≤ Subgroup.closure {x : ↥R | ∃ n : ℕ, x ^ 2 ^ n = 1} :=
-    closure_twoElements_subgroup_eq_top_S01 hgen
+    closure_twoElements_subgroup_eq_top hgen
   have hgenH : (⊤ : Subgroup (↥R ⧸ K₀.subgroupOf R)) ≤
       Subgroup.closure {x : ↥R ⧸ K₀.subgroupOf R | ∃ n : ℕ, x ^ 2 ^ n = 1} :=
-    closure_twoElements_quotient_eq_top_S01 (N := K₀.subgroupOf R) hgenR
+    closure_twoElements_quotient_eq_top (N := K₀.subgroupOf R) hgenR
   exact isPGroup_two_of_central_odd_quotient hKcenter hKodd hquot hgenH
 
 theorem isPGroup_of_normal {D : Data G} {L R : Subgroup G} (hL : L ∈ calL D.T D.M)

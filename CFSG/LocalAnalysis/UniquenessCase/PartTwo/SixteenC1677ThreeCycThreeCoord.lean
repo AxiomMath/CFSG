@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.Asc81cTenFourA
 public import CFSG.HardMathSupport.Meierfrankenfeld.Proving.PUMul
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightD5Schur
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -21,21 +23,14 @@ private lemma s168e3_cyc3_map_zpowers_conj_eq {x y : MulAut W} (hxy : x * y = y 
   rw [MulAut.conj_apply, hxy]
   group
 
-private lemma s168e3_cyc3_x_stable_commSub {x y : MulAut W} (hxy : x * y = y * x) :
+public lemma s168e3_cyc3_x_stable_commSub {x y : MulAut W} (hxy : x * y = y * x) :
     ∀ z ∈ commSub ⊤ (Subgroup.zpowers y), x z ∈ commSub ⊤ (Subgroup.zpowers y) := by
   have hmapY := s168e3_cyc3_map_zpowers_conj_eq hxy
-  have h := CFSG.Quasithin.Asc81c.commSub_map_conj (Subgroup.zpowers y) x
+  have h := s15_Infra_commSub_top_map_conj (Subgroup.zpowers y) x
   rw [hmapY] at h
   intro z hz
   rw [h]
   exact Subgroup.mem_map.mpr ⟨z, hz, rfl⟩
-
-private lemma s168e3_cyc3_ext_of_eq_on {Z₁ Z₂ : Subgroup W} (hZtop : Z₁ ⊔ Z₂ = ⊤)
-    {g h : MulAut W} (h₁ : ∀ z ∈ Z₁, g z = h z) (h₂ : ∀ z ∈ Z₂, g z = h z) : g = h := by
-  refine MulEquiv.ext fun w => ?_
-  have hw : w ∈ Z₁ ⊔ Z₂ := by rw [hZtop]; exact Subgroup.mem_top w
-  obtain ⟨z₁, hz₁, z₂, hz₂, rfl⟩ := Subgroup.mem_sup.mp hw
-  rw [map_mul, map_mul, h₁ z₁ hz₁, h₂ z₂ hz₂]
 
 private lemma s168e3_cyc3_pow_apply_eq {g ξ : MulAut W} {Z : Subgroup W} {e : ℕ}
     (hstab : ∀ z ∈ Z, g z ∈ Z) (hg : ∀ z ∈ Z, g z = (ξ ^ e) z) :
@@ -66,12 +61,6 @@ private lemma s168e3_cyc3_pow_fix {y : MulAut W} {Z : Subgroup W} (hy : ∀ z �
   | succ n ih =>
       intro z hz
       rw [pow_succ, MulAut.mul_apply, ih (y z) (by rw [hy z hz]; exact hz), hy z hz]
-
-private lemma s168e3_cyc3_zpowers_fix {y : MulAut W} {z : W} (h : y z = z) :
-    ∀ m ∈ Subgroup.zpowers y, m z = z := by
-  intro m hm
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hm
-  exact CFSG.HardMathSupport.Meierfrankenfeld.Proving.zpow_apply_eq_of_apply_eq h k
 
 private lemma s168e3_cyc3_schur_coord {Z : Subgroup W} (hZ : Nat.card ↥Z = 4)
     {x b : MulAut W} (hx3 : x ^ 3 = 1) (hfpf : ∀ w : W, x w = w → w = 1)
@@ -126,7 +115,7 @@ private lemma s168e3_cyc3_pow_eq_of_coord {Z₁ Z₂ : Subgroup W} (hZtop : Z₁
     (hp : x ^ (e * m) = x ^ a) (hk₁ : ∀ z ∈ Z₁, k z = (x ^ a) z)
     (hyfix₂ : ∀ z ∈ Z₂, y z = z) (hkfix₂ : ∀ z ∈ Z₂, k z = z) :
     y ^ m = k := by
-  refine s168e3_cyc3_ext_of_eq_on hZtop (g := y ^ m) (h := k) ?_ ?_
+  refine mulAut_eq_of_eqOn_sup hZtop (g := y ^ m) (h := k) ?_ ?_
   · intro z hz
     rw [s168e3_cyc3_pow_apply_eq_pow hyZ₁ hy₁ hp z hz, hk₁ z hz]
   · intro z hz
@@ -175,7 +164,7 @@ theorem s168e3_cyc3_coord [Finite W] (_hW : ∀ w : W, w ^ 2 = 1) {A E : Subgrou
     obtain ⟨hbA, hbC, hbS₁, hbS₂⟩ := hBmem b hb
     have hb₁ : ∀ z ∈ Z₁, b z ∈ Z₁ := fun z hz => (mem_stabSub.mp hbS₁ z).2 hz
     have hb₂ : ∀ z ∈ Z₂, b z ∈ Z₂ := fun z hz => (mem_stabSub.mp hbS₂ z).2 hz
-    refine s168e3_cyc3_ext_of_eq_on hZtop (g := b ^ 3) (h := 1) ?_ ?_
+    refine mulAut_eq_of_eqOn_sup hZtop (g := b ^ 3) (h := 1) ?_ ?_
     · intro z hz
       rw [s168e3_cyc3_pow_three_eq hb₁ h₁ hx3 z hz, MulAut.one_apply]
     · intro z hz
@@ -195,7 +184,7 @@ theorem s168e3_cyc3_coord [Finite W] (_hW : ∀ w : W, w ^ 2 = 1) {A E : Subgrou
       ((Subgroup.mem_centralizer_iff.mp haC) x (Subgroup.mem_zpowers x)).symm
     have hbx : b * x = x * b :=
       ((Subgroup.mem_centralizer_iff.mp hbC) x (Subgroup.mem_zpowers x)).symm
-    refine s168e3_cyc3_ext_of_eq_on hZtop (g := a * b) (h := b * a) ?_ ?_
+    refine mulAut_eq_of_eqOn_sup hZtop (g := a * b) (h := b * a) ?_ ?_
     · intro z hz
       rw [s168e3_cyc3_mul_apply_pow hax ha₁ hb₁ z hz,
         s168e3_cyc3_mul_apply_pow' hbx ha₁ hb₁ z hz]
@@ -231,7 +220,7 @@ theorem s168e3_cyc3_coord [Finite W] (_hW : ∀ w : W, w ^ 2 = 1) {A E : Subgrou
         exact y₂.injective h
       rw [mem_fixV]
       intro m hm
-      exact s168e3_cyc3_zpowers_fix h2 m hm
+      exact fixed_zpowers h2 m hm
     · intro hu
       rw [mem_fixV] at hu ⊢
       intro m hm
@@ -268,7 +257,7 @@ theorem s168e3_cyc3_coord [Finite W] (_hW : ∀ w : W, w ^ 2 = 1) {A E : Subgrou
     have he'0 : e' ≠ 0 := by
       intro h0
       apply hy₂
-      refine s168e3_cyc3_ext_of_eq_on hZtop (g := y₂) (h := 1) ?_ ?_
+      refine mulAut_eq_of_eqOn_sup hZtop (g := y₂) (h := 1) ?_ ?_
       · intro z hz
         rw [hy₁ z hz, h0, pow_zero, MulAut.one_apply]
       · intro z hz
@@ -332,7 +321,7 @@ theorem s168e3_cyc3_not_commute [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {E : Subg
     · rw [h]; decide
     · rw [h]; decide
   have hZbot : Z₁ ⊓ fixV (Subgroup.zpowers y₂) = ⊥ := by
-    have h := CFSG.Quasithin.Asc81c.fixV_inf_commSub_eq_bot' (Y := Subgroup.zpowers y₂) hW hYodd
+    have h := EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot (Y := Subgroup.zpowers y₂) hW hYodd
     rw [inf_comm] at h
     rw [hcom₂] at h
     exact h
@@ -356,7 +345,7 @@ theorem s168e3_cyc3_not_commute [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {E : Subg
       rw [mem_fixV]
       intro m hm
       have hzfix : y₂ z = z := by rw [hye z hz, h0, pow_zero, MulAut.one_apply]
-      exact s168e3_cyc3_zpowers_fix hzfix m hm
+      exact fixed_zpowers hzfix m hm
     have hle' : Z₁ ≤ Z₁ ⊓ fixV (Subgroup.zpowers y₂) := le_inf le_rfl hle
     rw [hZbot] at hle'
     have hZb : Z₁ = ⊥ := le_bot_iff.mp hle'
@@ -368,7 +357,7 @@ theorem s168e3_cyc3_not_commute [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {E : Subg
       (Subgroup.mem_zpowers t)
   have htZ₁ : ∀ z ∈ Z₁, t z ∈ Z₁ := by
     have hmapY := s168e3_cyc3_map_zpowers_conj_eq htcomm
-    have h := CFSG.Quasithin.Asc81c.commSub_map_conj (Subgroup.zpowers y₂) t
+    have h := s15_Infra_commSub_top_map_conj (Subgroup.zpowers y₂) t
     rw [hmapY, hcom₂] at h
     intro z hz
     rw [h]
@@ -384,7 +373,7 @@ theorem s168e3_cyc3_not_commute [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {E : Subg
         _ = t⁻¹ * (y₂ * t) := by rw [mul_assoc]
         _ = t⁻¹ * (t * y₂) := by rw [← htcomm]
         _ = y₂ := by group
-    have h := CFSG.Quasithin.Asc81c.commSub_map_conj (Subgroup.zpowers y₂) t⁻¹
+    have h := s15_Infra_commSub_top_map_conj (Subgroup.zpowers y₂) t⁻¹
     rw [hmapY, hcom₂] at h
     intro z hz
     rw [h]

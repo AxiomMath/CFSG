@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6RegularLongRoot
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6RegularLeviAbstract
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -45,24 +46,6 @@ theorem IsPSU6Cover.of_mulEquiv {G G' : Type*} [Group G] [Group G'] {J : Subgrou
       exact Subgroup.card_map_of_injective e.injective
     rw [h1]
     exact hZ
-
-theorem map_centralizer_eq_of_mulAut {G : Type*} [Group G] (e : MulAut G) (S : Subgroup G) :
-    (Subgroup.centralizer (S : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ((S.map e.toMonoidHom : Subgroup G) : Set G) := by
-  ext g
-  rw [Subgroup.mem_map, Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro ⟨c, hc, rfl⟩ t ht
-    obtain ⟨s, hs, rfl⟩ := Subgroup.mem_map.1 ht
-    have := Subgroup.mem_centralizer_iff.1 hc s hs
-    change e s * e c = e c * e s
-    rw [← map_mul, ← map_mul, this]
-  · intro h
-    refine ⟨e.symm g, Subgroup.mem_centralizer_iff.2 fun s hs => ?_, e.apply_symm_apply g⟩
-    apply e.injective
-    have := h (e s) (Subgroup.mem_map_of_mem _ hs)
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact this
 
 theorem commutator_centralizer_invariant {G : Type*} [Group G] (S : Subgroup G) (e : MulAut G)
     (hS : S.map e.toMonoidHom = S) {u : G}

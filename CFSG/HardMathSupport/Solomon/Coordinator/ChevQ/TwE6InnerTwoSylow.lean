@@ -28,13 +28,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThr
 
 set_option linter.unusedSectionVars false
 
-private theorem twE6Sylow_hv (γ : Fin TwistTag.E6.tag.rank → ℤ) :
-    e6HRReflProd • permLattice TwistTag.E6.perm γ = -γ := by
-  rw [e6HRReflProd_smul]
-  congr 1
-  funext i
-  simp only [permLattice, Function.comp_apply, e6_perm_symm_apply, perm6_perm6]
-
 private theorem twE6Sylow_not_three_dvd_index {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
     (hq3 : ℓ ^ f % 3 = 2) {K : Type} [Field K] [Finite K] (hK : Nat.card K = (ℓ ^ f) ^ 2)
     (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (ℓ ^ f))
@@ -55,7 +48,7 @@ private theorem twE6Sylow_not_three_dvd_index {ℓ f : ℕ} (hℓ : ℓ.Prime) (
   set L := AlgebraicClosure K
   have : CharP L ℓ := charP_of_injective_algebraMap (algebraMap K L).injective ℓ
   have hσ' : ∀ c, σ.toRingHom c = c ^ (ℓ ^ f) := fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ]
   have hq1 : 1 < ℓ ^ f := Nat.one_lt_pow (by omega) hℓ.one_lt
   have hw0 : ∀ u : Fin TwistTag.E6.tag.rank → ℤ,
       e6HRReflProd • u = -permLattice TwistTag.E6.perm u := fun u => e6HRReflProd_smul u
@@ -157,7 +150,7 @@ private theorem twE6Sylow_not_three_dvd_index {ℓ f : ℕ} (hℓ : ℓ.Prime) (
       simp
     · rw [h, Nat.padicValNat_def, Nat.Prime.multiplicity_self]
   have hJcard : Nat.card J = CFSG.Open.ordTwistedE6 (ℓ ^ f) :=
-    CFSG.HardMathSupport.Malle.E27Lie.card_graphFixedRootGroup_E6 hℓ hf hK σ.toRingHom hσ'
+    ClassicalInvolution.card_graphFixedRootGroup_E6 hℓ hf hK σ.toRingHom hσ'
   have hvJ : padicValNat 3 (Nat.card J) = 6 * v + 3 := by
     rw [hJcard, CFSG.HardMathSupport.Malle.E27Lie.padicValNat_three_ordTwistedE6_of_mod_two hq1 hq3]
   have hidx : Z.index * Nat.card Z = Nat.card J := Subgroup.index_mul_card Z
@@ -208,7 +201,7 @@ theorem twE6SylowMonoTwo_holds :
   set Fr : L →+* L := iterateFrobenius L ℓ f
   have hFr : ∀ c, Fr c = c ^ (ℓ ^ f) := fun c => iterateFrobenius_def ℓ f c
   have hσ' : ∀ c, σ.toRingHom c = c ^ (ℓ ^ f) := fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ]
   obtain ⟨g0, hg0C, hg0⟩ := lang_conjugator_twisted K (ℓ := ℓ) hf L e6HRReflProd
   have hidx := twE6Sylow_not_three_dvd_index hℓ hf hq hK σ hσ Fr hFr hg0C hg0
   have : Finite (ModGL TwistTag.E6.tag K) := inferInstance
@@ -220,7 +213,7 @@ theorem twE6SylowMonoTwo_holds :
     K hK σ.toRingHom hσ' L Fr hFr
   have hbR : b ∈ twistedFixedGroup TwistTag.E6 L Fr := hle ⟨g, g.2, rfl⟩
   obtain ⟨hbC, hbF⟩ := (mem_twistedFixedGroup_iff_twistHom _ _ _).1 hbR
-  refine ⟨Fr, hFr, e6HRReflProd, twE6Sylow_hv, b⁻¹ * g0, mul_mem (inv_mem hbC) hg0C, ?_,
+  refine ⟨Fr, hFr, e6HRReflProd, StandardType.TwE6RootAs.w0_smul_permLattice, b⁻¹ * g0, mul_mem (inv_mem hbC) hg0C, ?_,
     fun x hx => ?_⟩
   · rw [map_mul, map_inv, hbF, hg0, mul_assoc]
   · have hm := hg (Subgroup.mem_map_of_mem (MulAut.conj g).toMonoidHom hx)

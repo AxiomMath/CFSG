@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2Lay2
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2FlagCheck
+import Certificates.Kernel.UnitarySix.FlagW
 
 public section
 
@@ -190,7 +191,7 @@ theorem s2Check_spec :
       s2Fb z (s2Sol z) = s2Target z) ∧
     (∀ z, 2 ≤ z → z < 4 → (∀ j < 128, par640 (s2Farkas z &&& s2Fb z (2 ^ j)) = false) ∧
       par640 (s2Farkas z &&& s2Target z) = true) := by
-  have h := s2CheckW_eq_true
+  have h := CertificateChecks.KernelU6.s2CheckW_true
   simp only [s2CheckW, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq,
     Bool.not_eq_eq_eq_not, Bool.not_true] at h
   refine ⟨fun z hz => h.1 z hz, fun z hz2 hz4 => ?_⟩

@@ -41,6 +41,9 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -60,7 +63,7 @@ theorem subgroup_cases {p : ℕ} (hp : p.Prime) (hodd : Odd p)
   have hK : Nat.card (GaloisField 2 p) = 2 ^ p := GaloisField.card 2 p hp.ne_zero
   have hg : Nat.gcd (2 ^ p - 1) 2 = 1 := by
     refine Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr ?_)
-    have := Nat.odd_iff.mp (odd_two_pow_sub_one hp.pos)
+    have := Nat.odd_iff.mp (Timmesfeld.Orders.odd_two_pow_sub_one hp.pos)
     omega
   rcases CFSG.Glauberman.Dickson.huppert_II_8_27_dickson_psl2_subgroup_classification hK H with
     hEl | ⟨z, -, -, hcyc⟩ | ⟨z, hz, hHz, hD⟩ | ⟨hA4, -⟩ | ⟨h16, -⟩ | ⟨hA5, -⟩ |
@@ -101,7 +104,7 @@ theorem subgroup_cases {p : ℕ} (hp : p.Prime) (hodd : Odd p)
       rw [← hcompl.card_mul_card, hNcard, hDcard]
   · right; right; right
     refine ⟨m, hm, hmp, ?_, ⟨eP⟩⟩
-    rw [Nat.card_congr eP.toEquiv, CFSG.Walter.psl2_even_card hm]
+    rw [Nat.card_congr eP.toEquiv, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hm]
   · exfalso
     have h2 : 2 ∣ p := (dvd_mul_right 2 m).trans hmp
     obtain ⟨k, hk⟩ := hodd
@@ -147,7 +150,7 @@ theorem card_dvd_of_overgroup {p : ℕ} (hp : p.Prime) (hodd : Odd p)
     Nat.card H ∣ 2 * (2 ^ p + 1) := by
   rcases overgroup_cases hp hodd hC hCnc hCH hH with rfl | ⟨z, hz, hHz, -⟩
   · rw [hC]
-    obtain ⟨k, hk⟩ := three_dvd_pow_add_one hodd
+    obtain ⟨k, hk⟩ := three_dvd_two_pow_add_one hodd
     exact ⟨k, by omega⟩
   · rw [hHz]
     exact Nat.mul_dvd_mul_left 2 hz

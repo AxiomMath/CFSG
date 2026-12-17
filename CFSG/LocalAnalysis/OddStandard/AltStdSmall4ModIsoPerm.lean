@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4N0StructPerm
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BinaryThreeSpaceFixedCodimensions
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -57,15 +58,6 @@ end Bits
 section Xor
 
 theorem xr_self (v : Fin 8) : xr v v = 0 := Fin.ext (Nat.xor_self v.val)
-
-theorem xor_xor_cancel (a b : ℕ) : a ^^^ b ^^^ b = a := by
-  rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
-
-theorem xor_linear (x y c : ℕ) : x ^^^ y ^^^ c ^^^ c = (x ^^^ c) ^^^ (y ^^^ c) := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_xor]
-  cases x.testBit i <;> cases y.testBit i <;> cases c.testBit i <;> rfl
 
 end Xor
 
@@ -129,7 +121,8 @@ theorem linPerm8_injective : Function.Injective linPerm8 := by
   rw [Units.val_one]
   apply Matrix.toLin'.injective
   refine LinearMap.ext fun v => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h, one_mulVec]
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, h,
+    one_mulVec]
 
 theorem isXorAdd_linPerm8 (A : GL (Fin 3) (ZMod 2)) : N0.IsXorAdd (linPerm8 A) := fun i j => by
   rw [← N0.xr_eq_xor, linPerm8_xr, N0.xr_eq_xor]
@@ -286,7 +279,7 @@ theorem mem_AGL (hn : 8 ≤ n) (hn11 : n ≤ 11) {σ : alternatingGroup (Fin n)}
   have hfinj : Function.Injective f := by
     intro i j h
     have h1 := congrArg (fun x : Fin 8 => x.val ^^^ b.val) h
-    simp only [hfv, xor_xor_cancel] at h1
+    simp only [hfv, Nat.xor_xor_cancel_right] at h1
     have h2 := s.injective (Fin.ext h1)
     have h3 := congrArg Fin.val h2
     exact Fin.ext h3
@@ -299,7 +292,7 @@ theorem mem_AGL (hn : 8 ≤ n) (hn11 : n ≤ 11) {σ : alternatingGroup (Fin n)}
       exact (linPerm8 A _).2
     apply Fin.ext
     rw [hνdef, Perm.mul_apply, val_tr_of_lt hn b h8, val_linPerm_of_lt hn A hi, hA, hfv]
-    exact xor_xor_cancel _ _
+    exact Nat.xor_xor_cancel_right _ _
   have hν8 : ∀ i : Fin n, 8 ≤ i.val → ν i = i := by
     intro i hi
     rw [hνdef, Perm.mul_apply, linPerm_of_ge hn A hi, tr_of_ge hn b hi]
@@ -345,16 +338,6 @@ theorem mem_AGL (hn : 8 ≤ n) (hn11 : n ≤ 11) {σ : alternatingGroup (Fin n)}
 end Decomp
 
 section Card
-
-theorem card_le_eight {K : Subgroup (GL (Fin 3) (ZMod 2))} (hK : IsPGroup 2 K) :
-    Nat.card K ≤ 8 := by
-  obtain ⟨g, hg⟩ := FixedCodim.exists_conj_le_sylowT hK
-  have hle : K.map (MulAut.conj g⁻¹).toMonoidHom ≤ sylowT := by
-    rintro _ ⟨k, hk, rfl⟩
-    have h := hg k hk
-    rwa [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-  have h := Subgroup.card_le_of_le hle
-  rwa [card_map_of_injective (MulAut.conj g⁻¹).injective, card_sylowT] at h
 
 end Card
 

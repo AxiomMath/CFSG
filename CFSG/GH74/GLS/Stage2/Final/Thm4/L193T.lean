@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.L193FactA
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -90,15 +92,6 @@ theorem fb {p : ℕ} [hp : Fact p.Prime] {P U : Subgroup G} (hP : IsPGroup p P)
   rw [hfin, hci, one_mul]
   exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers z₀) _
 
-omit [Finite G] in
-theorem isPGroup_zpowers' {p : ℕ} {x : G} (hx : x ^ p = 1) : IsPGroup p ↥(zpowers x) := by
-  intro a
-  refine ⟨1, ?_⟩
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp a.2
-  apply Subtype.ext
-  rw [pow_one, Subgroup.coe_pow, ← hk, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-  rfl
-
 @[expose] def NEp (p : ℕ) (P U : Subgroup G) : Prop :=
   U ≤ P ∧ (∀ g ∈ P, ∀ u ∈ U, g * u * g⁻¹ ∈ U) ∧ Open.IsElemAbelian p U ∧ Nat.card ↥U = p ^ 2
 
@@ -106,8 +99,8 @@ theorem fb' {p : ℕ} [hp : Fact p.Prime] {P U : Subgroup G} (hP : IsPGroup p P)
     {z₀ : G} (hz₀U : z₀ ∈ U) (hz₀1 : z₀ ≠ 1) (hz₀c : ∀ g ∈ P, g * z₀ = z₀ * g)
     {c : G} (hcU : c ∈ U) {g : G} (hg : g ∈ P) : g * c * g⁻¹ * c⁻¹ ∈ zpowers z₀ := by
   obtain ⟨hUP, hUn, hUel, hUc⟩ := hU
-  have hUcomm := (isElemAbelian_iff.mp hUel).1
-  have hUp := (isElemAbelian_iff.mp hUel).2
+  have hUcomm := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hUel).1
+  have hUp := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hUel).2
   by_cases hcz : c ∈ zpowers z₀
   · obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hcz
     have : g * z₀ ^ m * g⁻¹ = z₀ ^ m := by
@@ -122,7 +115,7 @@ theorem fb' {p : ℕ} [hp : Fact p.Prime] {P U : Subgroup G} (hP : IsPGroup p P)
     have hdec : ∀ u ∈ U, ∃ a b : ℤ, u = c ^ a * z₀ ^ b := by
       intro u hu
       rw [← hUeq] at hu
-      obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute (fun a ha b hb => by
+      obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm (fun a ha b hb => by
         obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
         exact ((Commute.zpow_zpow (show Commute z₀ c from hUcomm z₀ hz₀U c hcU) m n)).eq) hu
@@ -139,8 +132,8 @@ theorem Tcore {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {P : Subgroup G} (hP
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
   have hU' := hU
   obtain ⟨hUP, hUn, hUel, hUc⟩ := hU
-  have hUcomm := (isElemAbelian_iff.mp hUel).1
-  have hUp := (isElemAbelian_iff.mp hUel).2
+  have hUcomm := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hUel).1
+  have hUp := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hUel).2
   have hfixiff : ∀ y : G, t * y * t⁻¹ = y → t * y = y * t := fun y h => by
     calc t * y = (t * y * t⁻¹) * t := by group
       _ = y * t := by rw [h]
@@ -190,7 +183,7 @@ theorem Tcore {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {P : Subgroup G} (hP
       have : t * z₀ ^ m * t⁻¹ = z₁ ^ m := by rw [hz₁, conj_zpow]
       rw [this]; exact Subgroup.zpow_mem _ hz₁Z m
     have hZinv : ∀ e ∈ Z₀, t * e * t⁻¹ = e⁻¹ :=
-      inverted_of_no_fixed (isPGroup_zpowers' hz₀p) ht2 hZnorm (fun e he hte hep =>
+      inverted_of_no_fixed (ggIsPGroup_zpowers hz₀p) ht2 hZnorm (fun e he hte hep =>
         FA U hU' e (hZ₀P he) (fun u hu => (hzc e he u (hUP hu)).symm) (hfixiff e hte) hep)
     obtain ⟨c, hcU, hct⟩ : ∃ c ∈ U, t * c * t⁻¹ ∉ U := by
       by_contra hno
@@ -321,7 +314,7 @@ theorem Tcore {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {P : Subgroup G} (hP
     have hU''P : zpowers x ⊔ zpowers z₀ ≤ P := sup_le (Subgroup.zpowers_le.mpr hxP) hZ₀P
     have hU''n : ∀ g ∈ P, ∀ u ∈ zpowers x ⊔ zpowers z₀, g * u * g⁻¹ ∈ zpowers x ⊔ zpowers z₀ := by
       intro g hg u hu
-      obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hxz₀ hu
+      obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hxz₀ hu
       obtain ⟨ζ', hζ'Z, hζ'⟩ := hconjx g hg
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
       have hga : g * x ^ k * g⁻¹ = ζ' ^ k * x ^ k := by
@@ -335,13 +328,13 @@ theorem Tcore {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {P : Subgroup G} (hP
         (Subgroup.mem_sup_right hb)
     have hU'' : NEp p P (zpowers x ⊔ zpowers z₀) := ⟨hU''P, hU''n, hel'', hcard''⟩
     have hxU'' : x ∈ zpowers x ⊔ zpowers z₀ := Subgroup.mem_sup_left (Subgroup.mem_zpowers x)
-    exact hm2 (FA _ hU'' x hxP (fun u hu => (isElemAbelian_iff.mp hel'').1 x hxU'' u hu)
+    exact hm2 (FA _ hU'' x hxP (fun u hu => (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hel'').1 x hxU'' u hu)
       (hfixiff x hxt) hm1)
   ·
     obtain ⟨hel2, hcard2⟩ := isElemAbelian_card_sup_zpowers hp.out hz₀p hz₁p hz₀1 hz₁Z (hz₀c z₁ hz₁P).symm
     have hU₂c : ∀ u ∈ zpowers z₀ ⊔ zpowers z₁, ∀ g ∈ P, g * u = u * g := by
       intro u hu g hg
-      obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute (fun a ha b hb => by
+      obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm (fun a ha b hb => by
         obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
         exact ((Commute.zpow_zpow (show Commute z₀ z₁ from (hz₀c z₁ hz₁P).symm) m n)).eq) hu
@@ -389,7 +382,7 @@ theorem lemma19_3a (h : Ab G z t g p) {U : Subgroup G} (hU : IsU z p U) :
     ∀ y ∈ Qof p (Cen z) U, t * y * t⁻¹ = y⁻¹ := by
   have : Fact p.Prime := ⟨h.prime⟩
   have hPp : IsPGroup p ↥(Op p (Cen z)) := isPGroup_Op p _
-  have hTP : ∀ x ∈ Op p (Cen z), t * x * t⁻¹ ∈ Op p (Cen z) := fun x hx => Op_norm p _ h.t_mem_M hx
+  have hTP : ∀ x ∈ Op p (Cen z), t * x * t⁻¹ ∈ Op p (Cen z) := fun x hx => Op_normalized p _ h.t_mem_M hx
   have FA : ∀ V : Subgroup G, NEp p (Op p (Cen z)) V → ∀ x ∈ Op p (Cen z), (∀ u ∈ V, x * u = u * x) →
       t * x = x * t → x ^ p = 1 → x = 1 := fun V hV x hx hxV hxt hxp =>
     by_contra fun hx1 => factA h (IsU_of_NEp hV) hx hxV hxt hxp hx1

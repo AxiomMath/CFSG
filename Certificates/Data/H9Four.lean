@@ -971,3 +971,24 @@ structure Elt where
       decide (128 ≤ (spanList (gam3Pts E)).length)
 
 end CFSG.Quasithin.H13.H9Four
+
+end
+
+namespace CFSG.Quasithin.H13.H9Four
+
+public theorem elems_cons (g : Elt) (gs : List Elt) :
+    elems (g :: gs) = elems gs ++ (elems gs).map (Elt.mul g) := rfl
+
+end CFSG.Quasithin.H13.H9Four
+
+namespace CFSG.KC.H9Four.Sound
+open CFSG.Quasithin.H13.H9Four
+
+public theorem elems_length (es : List Elt) : (elems es).length = 2 ^ es.length := by
+  induction es with
+  | nil => rfl
+  | cons g es ih =>
+    rw [Quasithin.H13.H9Four.elems_cons, List.length_append, List.length_map, ih, List.length_cons, pow_succ]
+    ring
+
+end CFSG.KC.H9Four.Sound

@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporComp
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.LyThree
 public import CFSG.RankThree.PartTwo.KFacts.K426McL
 import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporCrit
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,18 +18,6 @@ open CFSG.Open CFSG.Blueprint CFSG.HardMathSupport.Solomon.LocalBalance
   CFSG.RankThree.PartTwo.KFacts.K426 CFSG.Sporadic.Recognition.LyonsSims
   CFSG.GH74.GLS.Stage2.Bender.Thm1
 open scoped commutatorElement
-
-private theorem isMulCommutative_of_card_le_two {Q : Type*} [Group Q] [Finite Q]
-    (h : Nat.card Q ≤ 2) : IsMulCommutative Q := by
-  have h1 : Nat.card Q = 1 ∨ Nat.card Q = 2 := by
-    have := Nat.card_pos (α := Q)
-    omega
-  rcases h1 with h1 | h1
-  · have : Subsingleton Q := (Nat.card_eq_one_iff_unique.1 h1).1
-    exact ⟨⟨fun a b => Subsingleton.elim _ _⟩⟩
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have : IsCyclic Q := isCyclic_of_prime_card (p := 2) h1
-    infer_instance
 
 private theorem commutator_mem_of_card_le {G : Type*} [Group G] [Finite G] {C Q : Subgroup G}
     (hQC : Q ≤ C) (hcard : Nat.card C ≤ 2 * Nat.card Q) {a b : G} (ha : a ∈ C) (hb : b ∈ C) :
@@ -102,43 +92,6 @@ private theorem noA6_centralizer_of_mulEquiv_mcl
   exact mclThreeCentralizer (φ s) hφs _ hKc (f.comp (ψ.symm : _ →* _))
     (hf.comp ψ.symm.surjective)
 
-private theorem hat_of_mulEquiv {X X' Q : Type*} [Group X] [Group X'] [Group Q] (e : X ≃* X')
-    (h : commutator X = ⊤ ∧ Nat.card (Subgroup.center X) = 3 ∧
-      Nonempty ((X ⧸ Subgroup.center X) ≃* Q)) :
-    commutator X' = ⊤ ∧ Nat.card (Subgroup.center X') = 3 ∧
-      Nonempty ((X' ⧸ Subgroup.center X') ≃* Q) := by
-  obtain ⟨hc, hcard, ⟨f⟩⟩ := h
-  have hcen : (Subgroup.center X).map e.toMonoidHom = Subgroup.center X' :=
-    Subgroup.map_center_eq e
-  refine ⟨?_, ?_, ⟨(QuotientGroup.congr _ _ e hcen).symm.trans f⟩⟩
-  · have h1 := congrArg (Subgroup.map e.toMonoidHom) hc
-    rw [commutator, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective e.toMonoidHom e.surjective] at h1
-    rw [commutator]
-    exact h1
-  · rw [← hcen, Subgroup.card_map_of_injective e.injective, hcard]
-
-private theorem isHatSix_of_mulEquiv {X X' : Type*} [Group X] [Group X'] (e : X ≃* X')
-    (h : IsHatSix X) : IsHatSix X' := hat_of_mulEquiv e h
-
-private theorem isComponentOf_map_mulEquiv {G H : Type*} [Group G] [Group H] (φ : G ≃* H)
-    {K C : Subgroup G} (h : IsComponentOf K C) :
-    IsComponentOf (K.map φ.toMonoidHom) (C.map φ.toMonoidHom) :=
-  ⟨Subgroup.map_mono h.1, h.2.1.map φ.toMonoidHom,
-    CFSG.Open.IsQuasisimple.of_mulEquiv (K.equivMapOfInjective _ φ.injective).symm h.2.2⟩
-
-private theorem map_centralizer_singleton {G H : Type*} [Group G] [Group H] (φ : G ≃* H)
-    (d : G) : (Subgroup.centralizer ({d} : Set G)).map φ.toMonoidHom =
-      Subgroup.centralizer ({φ d} : Set H) := by
-  ext h
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    exact hg.map φ.toMonoidHom
-  · intro hh
-    refine ⟨φ.symm h, ?_, φ.apply_symm_apply h⟩
-    simpa using hh.map φ.symm.toMonoidHom
-
 private theorem noHatSix_of_isConj {S : Type*} [Group S] {s x : S} (hc : IsConj s x)
     (H : ∀ K : Subgroup S, IsComponentOf K (Subgroup.centralizer ({x} : Set S)) →
       IsHatSix ↥K → False)
@@ -151,11 +104,11 @@ private theorem noHatSix_of_isConj {S : Type*} [Group S] {s x : S} (hc : IsConj 
     exact hcx
   have hmap : (Subgroup.centralizer ({s} : Set S)).map e.toMonoidHom =
       Subgroup.centralizer ({x} : Set S) := by
-    rw [map_centralizer_singleton e s, hes]
+    rw [map_centralizer_singleton_eq e s, hes]
   have hK' : IsComponentOf (K.map e.toMonoidHom) (Subgroup.centralizer ({x} : Set S)) := by
     rw [← hmap]
-    exact isComponentOf_map_mulEquiv e hK
-  exact H _ hK' (isHatSix_of_mulEquiv (K.equivMapOfInjective e.toMonoidHom e.injective) h)
+    exact S2MathAs3_1619Final.ltrspb3b_isComponentOf_map e hK
+  exact H _ hK' (gfr1_isHatSix_of_equiv (K.equivMapOfInjective e.toMonoidHom e.injective) h)
 
 section
 
@@ -178,7 +131,7 @@ private theorem no_hatSix_of_class_one {S : Type} [Group S] [Finite S] {t : S}
     @MulEquiv.isSimpleGroup _ _ NativeSporadic.McL _ CFSG.Sporadic.McL.isSimpleGroup_McL e
   have hnab : ∃ a b : ↥(Subgroup.centralizer ({(x₁ : S)} : Set S)) ⧸
       Subgroup.center ↥(Subgroup.centralizer ({(x₁ : S)} : Set S)), a * b ≠ b * a :=
-    LyMult.exists_noncomm_of_simple
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card
       (by rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.McL.card_McL]; norm_num)
   have hquasi : CFSG.IsQuasisimple ↥(Subgroup.centralizer ({(x₁ : S)} : Set S)) :=
     ⟨hperf, hsimple, hnab⟩
@@ -281,13 +234,13 @@ theorem sporNoPumpup_Ly
   have : Finite (NativeSporadic.Carrier .Ly) :=
     Nat.finite_of_card_ne_zero (by
       show Nat.card NativeSporadic.Ly ≠ 0
-      rw [CFSG.Sporadic.Ly.card_Ly]
+      rw [CFSG.Sporadic.Ly.card_Ly']
       norm_num)
   have : Finite (TauCeti.CFSGIndex.sporadic .Ly).Group := Finite.of_equiv _ e0.symm.toEquiv
   refine sporNoPumpup_of_components hSpM hOG hOut ?_ ?_ ?_ ?_
   · rw [Nat.card_congr e0.toEquiv]
     show Nat.card NativeSporadic.Ly = sporOrd .Ly
-    rw [CFSG.Sporadic.Ly.card_Ly]
+    rw [CFSG.Sporadic.Ly.card_Ly']
     norm_num [sporOrd, CFSG.Open.orderLy]
   · exact oPrimeCoreTrivialAt_Ly_three _ ⟨e0⟩
   · intro s hs K hK h

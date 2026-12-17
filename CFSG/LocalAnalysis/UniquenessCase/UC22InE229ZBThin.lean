@@ -36,7 +36,7 @@ theorem uc22ine229_card_le_of_isSimple (hOut : RankThreeTheoremC.KFactOutCyclic)
     ((CFSG.SectionRank.le_pRank hp.one_lt le_top hR hk).trans (by omega))
 
 omit [Finite G] in
-private theorem nonabelian_bar2 {M L : Subgroup G} (hL : L ∈ calC M) :
+public theorem nonabelian_bar2 {M L : Subgroup G} (hL : L ∈ calC M) :
     ∃ x y : Bar2 L, x * y ≠ y * x := by
   by_contra h
   push Not at h

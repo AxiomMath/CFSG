@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.MS93.S4A42W
 public import CFSG.Quasithin.MS93.S4A42
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -151,7 +154,7 @@ theorem usup_le_usup_sup_dloc (hC : CentHyp (puAmalgam h.le))
     have hcomm : u⁻¹ * (y * u * y⁻¹) ∈ Uloc h.le L α ⊓ Dloc h.le L α := by
       constructor
       · exact Subgroup.mul_mem _ (Subgroup.inv_mem _ hu)
-          ((Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α
+          ((Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α
             hys) _).mp hu)
       · have : u⁻¹ * (y * u * y⁻¹) = d * (y * d⁻¹ * y⁻¹) := by
           have e1 : y * u * y⁻¹ = (y * (u * d) * y⁻¹) * (y * d⁻¹ * y⁻¹) := by group
@@ -177,10 +180,6 @@ section Min
 
 include h
 
-theorem imM_sup {K K' : Subgroup G} (hK : K ≤ M) (hK' : K' ≤ M) :
-    imM h.le (K ⊔ K') = imM h.le K ⊔ imM h.le K' := by
-  rw [imM, imM, imM, Subgroup.subgroupOf_sup hK hK', Subgroup.map_sup]
-
 theorem usup_le_zh_base (hmin : PUMin M T L) {N : Subgroup (puAmalgam h.le).Universal}
     (hN : stab (puAmalgam h.le) (baseB _) ≤
       Subgroup.normalizer (N : Set (puAmalgam h.le).Universal))
@@ -203,7 +202,7 @@ theorem usup_le_zh_base (hmin : PUMin M T L) {N : Subgroup (puAmalgam h.le).Univ
     Subgroup.centralizer (N : Set (puAmalgam h.le).Universal) with hT₁
   have hT₁n : stab (puAmalgam h.le) (baseB _) ≤
       Subgroup.normalizer (T₁ : Set (puAmalgam h.le).Universal) :=
-    le_normalizer_inf (stab_le_normalizer_qv _ _) (le_normalizer_centralizer hN)
+    le_normalizer_inf' (stab_le_normalizer_qv _ _) (le_normalizer_centralizer_of_le_normalizer hN)
   have hLD : Ltil h.le L (baseA _) ≤ Subgroup.centralizer
       (Dloc h.le L (baseA _) : Set (puAmalgam h.le).Universal) := by
     rw [Subgroup.le_centralizer_iff, Dloc, h.puTrans_Dq hα]
@@ -229,7 +228,7 @@ theorem usup_le_zh_base (hmin : PUMin M T L) {N : Subgroup (puAmalgam h.le).Univ
       _ = x * (u * d) := by rw [← mul_assoc, ← hxu, mul_assoc]
   set T₁' : Subgroup G := (T₁.comap (puAmalgam.ofT h.le)).map T.subtype with hT₁'
   have hT₁'T : T₁' ≤ T := Subgroup.map_subtype_le _
-  have hsub : T₁'.subgroupOf T = T₁.comap (puAmalgam.ofT h.le) := PU.map_subtype_subgroupOf _
+  have hsub : T₁'.subgroupOf T = T₁.comap (puAmalgam.ofT h.le) := map_subtype_subgroupOf_eq _
   have hrange : imM h.le T = (puAmalgam.ofT h.le).range := by
     rw [imM_of_le h.le le_rfl, Subgroup.subgroupOf_self, ← MonoidHom.range_eq_map]
   have himT₁ : imM h.le T₁' = T₁ := by
@@ -251,9 +250,9 @@ theorem usup_le_zh_base (hmin : PUMin M T L) {N : Subgroup (puAmalgam h.le).Univ
     rw [heq]
     exact (Subgroup.mem_normalizer_iff.mp (hT₁n hg) _).mp ht
   have hmincond : (L ⊔ T₁') ⊓ pCoreOf 2 M ≤ T₁' := by
-    have hKM : (L ⊔ T₁') ⊓ pCoreOf 2 M ≤ M := inf_le_right.trans (pCoreOf_le' M)
+    have hKM : (L ⊔ T₁') ⊓ pCoreOf 2 M ≤ M := inf_le_right.trans (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)
     rw [← imM_le_imM_iff h.le hKM, imM_inf, imM_sup h h.L_le (hT₁'T.trans h.le), himT₁,
-      ← puTrans_baseA h.le (S4A.L_normal h),
+      ← puTrans_baseA h.le (S36.L_normal h),
       ← puAmalgam.qv_baseA_eq_pCoreOf h.le h.isPGroup h.pCore_le]
     exact hkey
   have hT₁eq : T₁' = T := hmin T₁' hT₁'T hchar hmincond
@@ -291,7 +290,7 @@ theorem s42_of (h32 : S32) : S42 := by
   have hC := centHyp_of_S32 h32 h
   obtain ⟨n, hn⟩ := hφ.1
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hn]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   rw [← Nat.card_eq_fintype_card] at hcard
   obtain ⟨g, rfl, rfl⟩ := exists_smul_base_edge _ hα hαβ
   rw [usup_smul, zh_smul]
@@ -312,7 +311,7 @@ theorem s42_of (h32 : S32) : S42 := by
     Usup (puAmalgam h.le) δ (baseB _) with hNdef
   have hN : stab (puAmalgam h.le) (baseB _) ≤
       Subgroup.normalizer (N : Set (puAmalgam h.le).Universal) := by
-    refine le_normalizer_of_map_conj_le fun s hs => ?_
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun s hs => ?_
     rw [hNdef, Subgroup.map_iSup]
     refine iSup_le fun δ => ?_
     rw [Subgroup.map_iSup]

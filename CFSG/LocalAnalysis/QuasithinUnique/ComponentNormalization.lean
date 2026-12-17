@@ -7,6 +7,7 @@ public import CFSG.GroupTheory.LocalCores.PrimeSetCore
 public import CFSG.LocalAnalysis.QuasithinUnique.CompNormSylow
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.CentralSylowTransferDerived
 public import CFSG.Assembly.Defs
+import CFSG.Shared.GroupTheory.PCore.Defs
 
 public section
 
@@ -16,15 +17,6 @@ open CFSG.Open
 open scoped commutatorElement
 
 variable {H : Type*} [Group H] [Finite H]
-
-omit [Finite H] in
-theorem mem_map_conj_inv_iff (L : Subgroup H) (g x : H) :
-    x ∈ L.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * x * g⁻¹ ∈ L := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [mul_assoc] using hy
-  · intro hx
-    exact ⟨g * x * g⁻¹, hx, by simp [mul_assoc]⟩
 
 theorem piCore_eq_bot_of_isSubnormal {π : Set Nat.Primes} (hcore : CFSG.piCore π H = ⊥)
     {K : Subgroup H} (hK : K.IsSubnormal) : CFSG.piCore π K = ⊥ := by
@@ -56,7 +48,7 @@ theorem central_sylow_normalizes_components {p : ℕ} [Fact p.Prime]
   have _hzS := hzS
   by_contra hnorm
   let M : Subgroup H := L.map (MulAut.conj z⁻¹).toMonoidHom
-  have hmemM : ∀ x : H, x ∈ M ↔ z * x * z⁻¹ ∈ L := mem_map_conj_inv_iff L z
+  have hmemM : ∀ x : H, x ∈ M ↔ z * x * z⁻¹ ∈ L := ProperTwoGeneratedCore.RankOnePair.mem_map_conj_inv_iff L z
   have hM : CFSG.IsComponent M := CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj z⁻¹) hL
   have hne : L ≠ M := fun h =>
     hnorm (Subgroup.mem_normalizer_iff.mpr fun x => (SetLike.ext_iff.mp h x).trans (hmemM x))
@@ -137,23 +129,6 @@ theorem simple_sylow_normalizer_commutator_ne_bot {K : Type*} [Group K] [Finite 
   have h' : (a * b)⁻¹ * (b * a) = 1 := h
   rw [inv_mul_eq_one] at h'
   exact h'
-
-theorem isPGroup_two_center_of_oddCore_eq_bot {Q : Type*} [Group Q] [Finite Q]
-    (hcore : CFSG.oddCore Q = ⊥) : IsPGroup 2 (Subgroup.center Q) := by
-  intro z
-  obtain ⟨k, m, hm, hord⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos (z : Q)).ne'
-  refine ⟨k, Subtype.ext ?_⟩
-  have hy : orderOf ((z : Q) ^ 2 ^ k) = m := by
-    rw [orderOf_pow_of_dvd (by positivity) (hord ▸ dvd_mul_right _ _), hord,
-      Nat.mul_div_cancel_left _ (by positivity)]
-  have hyc : (z : Q) ^ 2 ^ k ∈ Subgroup.center Q := Subgroup.pow_mem _ z.2 _
-  have hzp : Subgroup.zpowers ((z : Q) ^ 2 ^ k) ≤ Subgroup.center Q :=
-    (Subgroup.zpowers_le).mpr hyc
-  have hnormal : (Subgroup.zpowers ((z : Q) ^ 2 ^ k)).Normal := Subgroup.normal_of_le_center hzp
-  have hle : Subgroup.zpowers ((z : Q) ^ 2 ^ k) ≤ CFSG.oddCore Q :=
-    le_sSup ⟨hnormal, by rwa [Nat.card_zpowers, hy]⟩
-  rw [hcore, le_bot_iff, Subgroup.zpowers_eq_bot] at hle
-  exact_mod_cast hle
 
 omit [Finite H] in
 theorem mul_inv_conj_mem_of_stronglyClosed {S U : Subgroup H} (hUS : U ≤ S)
@@ -255,7 +230,7 @@ theorem false_of_commute_conj_of_stronglyClosed (S : Sylow 2 H) {U : Subgroup H}
     (ha : a ∈ U)
     (hKM : ∀ k ∈ K, ∀ m ∈ K.map (MulAut.conj a⁻¹).toMonoidHom, k * m = m * k) : False := by
   have haM : ∀ x ∈ K, a⁻¹ * x * a ∈ K.map (MulAut.conj a⁻¹).toMonoidHom := fun x hx =>
-    (mem_map_conj_inv_iff K a _).mpr (by simpa [mul_assoc] using hx)
+    (ProperTwoGeneratedCore.RankOnePair.mem_map_conj_inv_iff K a _).mpr (by simpa [mul_assoc] using hx)
   obtain ⟨T, hT⟩ := exists_sylow_map_eq_inf_of_subnormal S hKsn
   have hTmem : ∀ t : K, t ∈ (T : Subgroup K) ↔ (t : H) ∈ (S : Subgroup H) := by
     intro t
@@ -283,15 +258,6 @@ theorem false_of_commute_conj_of_stronglyClosed (S : Sylow 2 H) {U : Subgroup H}
   rw [Subgroup.mem_center_iff]
   intro g
   exact Subtype.ext (hKM g g.2 _ hmain)
-
-theorem oddCore_eq_bot_of_isSimpleGroup_of_even {Q : Type*} [Group Q] [Finite Q] [IsSimpleGroup Q]
-    (heven : Even (Nat.card Q)) : CFSG.oddCore Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.oddCore Q) with h | h
-  · exact h
-  · exfalso
-    have hπ := CFSG.LocalCores.piCore_isPiSubgroup (G := Q) {q : Nat.Primes | q.val ≠ 2}
-    rw [← CFSG.oddCore_eq_piCore, h, CFSG.IsPiSubgroup, Subgroup.card_top] at hπ
-    exact hπ ⟨2, Nat.prime_two⟩ (even_iff_two_dvd.mp heven) rfl
 
 omit [Finite H] in
 theorem isSubnormal_of_commuting_family {ι : Type*} (K : ι → Subgroup H)
@@ -331,7 +297,7 @@ theorem strongly_closed_normalizes_simple_factors {ι : Type*} (S : Sylow 2 H) {
   have hji : j ≠ i := by
     rintro rfl
     exact hna (Subgroup.mem_normalizer_iff.mpr fun x =>
-      (SetLike.ext_iff.mp hj x).symm.trans (mem_map_conj_inv_iff _ a x))
+      (SetLike.ext_iff.mp hj x).symm.trans (ProperTwoGeneratedCore.RankOnePair.mem_map_conj_inv_iff _ a x))
   have := hsimple i
   have hKM : ∀ k ∈ K i, ∀ m ∈ (K i).map (MulAut.conj a⁻¹).toMonoidHom, k * m = m * k := by
     rw [hj]
@@ -352,7 +318,7 @@ theorem strongly_closed_normalizes_components (hcore : CFSG.oddCore H = ⊥) (S 
   intro a ha
   by_contra hna
   let M : Subgroup H := L.map (MulAut.conj a⁻¹).toMonoidHom
-  have hmemM : ∀ x : H, x ∈ M ↔ a * x * a⁻¹ ∈ L := mem_map_conj_inv_iff L a
+  have hmemM : ∀ x : H, x ∈ M ↔ a * x * a⁻¹ ∈ L := ProperTwoGeneratedCore.RankOnePair.mem_map_conj_inv_iff L a
   have hM : CFSG.IsComponent M := CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj a⁻¹) hL
   have hne : L ≠ M := fun h =>
     hna (Subgroup.mem_normalizer_iff.mpr fun x => (SetLike.ext_iff.mp h x).trans (hmemM x))

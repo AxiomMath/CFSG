@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch9Sec3Sp4Gen
 public import CFSG.RankThree.SubgroupLists.SymplecticRegulus
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -98,9 +102,9 @@ theorem sym_all [Fintype K] (hK : Fintype.card K = 4) (P : Matrix (Fin 2) (Fin 2
       P ((m : Matrix (Fin 2) (Fin 2) K) * S * (m : Matrix (Fin 2) (Fin 2) K)ᵀ))
     {S₀ : Matrix (Fin 2) (Fin 2) K} (hS₀ : P S₀) (hsym : S₀ᵀ = S₀)
     (hdiag : S₀ 0 0 ≠ 0 ∨ S₀ 1 1 ≠ 0) : ∀ x z y : K, P !![x, z; z, y] := by
-  have := charP_two_of_card_four hK
+  have := burnsideB4h_unq_charP hK
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  obtain ⟨μ, hμ0, hμ1⟩ := exists_ne_zero_ne_one_of_card_four hK
+  obtain ⟨μ, hμ0, hμ1⟩ := exists_ne_zero_ne_one hK
   let u : K → SL(2, K) := fun t => ⟨!![1, t; 0, 1], by simp [det_fin_two_of]⟩
   let d : SL(2, K) := ⟨!![μ, 0; 0, μ⁻¹], by simp [det_fin_two_of, hμ0]⟩
   let w : SL(2, K) := ⟨!![0, 1; 1, 0], by simp [det_fin_two_of]; linear_combination -h2⟩
@@ -194,7 +198,7 @@ theorem commute_of_fix_lagInl [Fintype K] (hK : Fintype.card K = 4)
     (hL : ∀ l ∈ Lb, ∀ v ∈ lagInl, (l : Matrix V₄ V₄ K) *ᵥ v ∈ lagInl)
     (hW : ∀ w ∈ Wb, ∀ v ∈ lagInl, (w : Matrix V₄ V₄ K) *ᵥ v = v) :
     ∀ w ∈ Wb, ∀ l ∈ Lb, w * l = l * w := by
-  have := charP_two_of_card_four hK
+  have := burnsideB4h_unq_charP hK
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   have h21 : ∀ l : ↥Lb, ∀ i j, ((l : GL V₄ K) : Matrix V₄ V₄ K) (Sum.inr i) (Sum.inl j) = 0 :=
     fun l => entry_inr_inl_eq_zero (hL l l.2)
@@ -216,7 +220,7 @@ theorem commute_of_fix_lagInl [Fintype K] (hK : Fintype.card K = 4)
       map_mul' := hmul }
   have hdet : ∀ l : ↥Lb, (blkMon l).det = 1 := by
     intro l
-    have h := eq_one_of_perfect hperf ((Matrix.detMonoidHom.comp blkMon).toHomUnits) l
+    have h := sp4_eq_one_of_perfect hperf ((Matrix.detMonoidHom.comp blkMon).toHomUnits) l
     have h' := congrArg (fun u : Kˣ => (u : K)) h
     simpa using h'
   let blk : ↥Lb →* SL(2, K) :=

@@ -3,6 +3,12 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInnerDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeCenDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Grp
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,17 +24,6 @@ set_option linter.unusedSectionVars false
 section Grp
 
 variable {G : Type*} [Group G]
-
-theorem e6Plane_pow_mod_three {x : G} (hx : x ^ 3 = 1) (k : ℕ) : x ^ k = x ^ (k % 3) := by
-  conv_lhs => rw [← Nat.div_add_mod k 3, pow_add, pow_mul, hx, one_pow, one_mul]
-
-theorem e6Plane_exists_pow_of_mem_zpowers {x y : G} (hx : x ^ 3 = 1)
-    (hy : y ∈ Subgroup.zpowers x) : ∃ k : ℕ, y = x ^ k := by
-  obtain ⟨z, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  refine ⟨(z % 3).toNat, ?_⟩
-  have h3 : x ^ (3 : ℤ) = 1 := by exact_mod_cast hx
-  rw [← zpow_natCast, Int.toNat_of_nonneg (Int.emod_nonneg _ (by norm_num))]
-  conv_lhs => rw [← Int.mul_ediv_add_emod z 3, zpow_add, zpow_mul, h3, one_zpow, one_mul]
 
 theorem e6Plane_exists_pow_mul_pow {a b : G} (hab : Commute a b) (ha : a ^ 3 = 1)
     (hb : b ^ 3 = 1) {y : G} (hy : y ∈ Subgroup.zpowers a ⊔ Subgroup.zpowers b) :
@@ -79,7 +74,7 @@ theorem e6Plane_not_fixesForm_pow {w : WeylGroup Tag.E6} (hw : w ^ 3 = 1)
     ∀ l : Fin Tag.E6.rank → ℤ, l ≠ 0 → ¬ FixesForm (w ^ j) l := by
   intro l hl
   have hj' : j % 3 = 1 ∨ j % 3 = 2 := by omega
-  rw [e6Plane_pow_mod_three hw]
+  rw [pow_mod_three hw]
   rcases hj' with h | h
   · rw [h, pow_one]
     exact hell l hl
@@ -101,7 +96,7 @@ theorem e6Plane_bmMono_conj_line {K : Type} [Field K] (ω : Kˣ) :
 
 theorem e6Plane_pow_three_of_conj {K : Type} [Field K] [Finite K] (s : adjointGroup Tag.E6 K)
     (h : MulAut.conj s ^ 3 = 1) : s ^ 3 = 1 :=
-  conj_injective_of_center_eq_bot' (G := adjointGroup Tag.E6 K) center_adjointGroup_eq_bot
+  conj_injective_of_center_bot (G := adjointGroup Tag.E6 K) center_adjointGroup_eq_bot
     (by rw [map_pow, h, map_one])
 
 theorem e6Plane_finrank_inv {K : Type} [Field K] (s : adjointGroup Tag.E6 K) :
@@ -143,7 +138,7 @@ theorem e6Plane_cube_map {K : Type} [Field K] [Finite K] (φ : MulAut (adjointGr
   · rw [Subgroup.card_map_of_injective (MulAut.congr φ).injective, hEc]
   · rintro _ ⟨ε, hε, rfl⟩
     obtain ⟨s, rfl⟩ := CFSG.Fischer.mem_innerAut.1 (hEi hε)
-    rw [congr_toMonoidHom_apply, e6Cen_mul_conj_mul_inv]
+    rw [congr_toMonoidHom_apply, Fischer.mul_conj_mul_inv]
     exact CFSG.Fischer.mem_innerAut.2 ⟨_, rfl⟩
 
 theorem e6Plane_map {K : Type} [Field K] [Finite K] {φ : MulAut (adjointGroup Tag.E6 K)}
@@ -162,7 +157,7 @@ theorem e6Plane_map {K : Type} [Field K] [Finite K] {φ : MulAut (adjointGroup T
     simpa [mul_assoc] using h2
   · rw [Subgroup.card_map_of_injective (MulAut.congr φ⁻¹).injective, hPc]
   · have hs' := (e6Cen_mem_map_congr (φ⁻¹) (E := P)).1 hs
-    rw [inv_inv, e6Cen_mul_conj_mul_inv] at hs'
+    rw [inv_inv, Fischer.mul_conj_mul_inv] at hs'
     have h2 : φ s ≠ 1 := fun h' => hs1 (φ.injective (h'.trans (map_one φ).symm))
     rw [← e6Cen_finrank_apply hφ s]
     exact hP (φ s) hs' h2
@@ -177,7 +172,7 @@ theorem e6Plane_exists_elliptic (hFix : E6MonoFixNormalizes) (hWeyl : E6WeylElli
     {E : Subgroup (MulAut (adjointGroup Tag.E6 K))} (hE : IsElemAbelian 3 E)
     (hER : ¬ E6NormalizesR K E) (hmono : ∀ X ∈ E, ∃ v, BmMono X v) :
     ∃ X ∈ E, ∃ w, BmMono X w ∧ ∀ l : Fin Tag.E6.rank → ℤ, l ≠ 0 → ¬ FixesForm w l := by
-  have hK4 : 4 ≤ Nat.card K := e6Cen_four_le_card hK
+  have hK4 : 4 ≤ Nat.card K := four_le_card_of_three_dvd hK
   have hnofix : ∀ l : Fin Tag.E6.rank → ℤ, l ≠ 0 → ∃ w ∈ e6CenImage E, ¬ FixesForm w l := by
     intro l hl
     by_contra hall
@@ -201,10 +196,10 @@ theorem e6Plane_of_elliptic (hF24 : E6MonoEllipticFix24) (hWit : E6ThreeA2Witnes
       Module.finrank K (LinearMap.ker
         (((s : ModGL .E6 K) : Module.End K (RootModule .E6 K)) - 1)) = 24 := by
   classical
-  have hK4 : 4 ≤ Nat.card K := e6Cen_four_le_card hK
-  have hinj := conj_injective_of_center_eq_bot' (G := adjointGroup Tag.E6 K)
+  have hK4 : 4 ≤ Nat.card K := four_le_card_of_three_dvd hK
+  have hinj := conj_injective_of_center_bot (G := adjointGroup Tag.E6 K)
     center_adjointGroup_eq_bot
-  have hσ1 : MulAut.conj (e6LineElt ω) ≠ 1 := bm_ch_ne_one h1
+  have hσ1 : MulAut.conj (e6LineElt ω) ≠ 1 := E6Three.conj_e6LineElt_ne_one h1
   have hσ3 : MulAut.conj (e6LineElt ω) ^ 3 = 1 := hE.2 _ hσ
   have hh3 : e6LineElt ω ^ 3 = 1 := hinj (by rw [map_pow, hσ3, map_one])
   have hX3 : X ^ 3 = 1 := hE.2 X hX
@@ -220,7 +215,7 @@ theorem e6Plane_of_elliptic (hF24 : E6MonoEllipticFix24) (hWit : E6ThreeA2Witnes
       (e6Plane_fixesForm_one _)
   have hnzp : X ∉ Subgroup.zpowers (MulAut.conj (e6LineElt ω)) := by
     intro hmem
-    obtain ⟨k, hk⟩ := e6Plane_exists_pow_of_mem_zpowers hσ3 hmem
+    obtain ⟨k, hk⟩ := mem_zpowers_iff_pow hσ3 hmem
     have h' : BmMono X (1 ^ k) := by
       rw [hk]
       exact (e6Plane_bmMono_conj_line ω).pow k
@@ -234,11 +229,11 @@ theorem e6Plane_of_elliptic (hF24 : E6MonoEllipticFix24) (hWit : E6ThreeA2Witnes
   obtain ⟨i, j, hij⟩ := e6Plane_exists_pow_mul_pow hcomm hσ3 hX3 hs
   by_cases hj : j % 3 = 0
   ·
-    have hXj : X ^ j = 1 := by rw [e6Plane_pow_mod_three hX3, hj, pow_zero]
+    have hXj : X ^ j = 1 := by rw [pow_mod_three hX3, hj, pow_zero]
     have hsi : s = e6LineElt ω ^ i := by
       apply hinj
       rw [map_pow, hij, hXj, mul_one]
-    rw [e6Plane_pow_mod_three hh3] at hsi
+    rw [pow_mod_three hh3] at hsi
     have hi : i % 3 = 1 ∨ i % 3 = 2 := by
       by_contra hc
       have h0 : i % 3 = 0 := by omega
@@ -293,7 +288,7 @@ theorem e6Plane_of_mono (hLine : E6InnerSylowMonoLine) (hFix : E6MonoFixNormaliz
     ∃ P ≤ E, Nat.card P = 3 ^ 2 ∧ ∀ s : adjointGroup Tag.E6 K, MulAut.conj s ∈ P → s ≠ 1 →
       Module.finrank K (LinearMap.ker
         (((s : ModGL .E6 K) : Module.End K (RootModule .E6 K)) - 1)) = 24 := by
-  obtain ⟨ω, h3, h1⟩ := e6Line_exists_cube_root_unit hK
+  obtain ⟨ω, h3, h1⟩ := exists_prim_three hK
   obtain ⟨X, hX, w, hXw, hell⟩ := e6Plane_exists_elliptic hFix hWeyl hK hE hER hmono
   obtain ⟨s, rfl⟩ := CFSG.Fischer.mem_innerAut.1 (hEi hX)
   have hs3 : s ^ 3 = 1 := e6Plane_pow_three_of_conj s (hE.2 _ hX)

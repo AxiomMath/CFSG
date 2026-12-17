@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3WASTSign
 public import CFSG.ClassicalInvolution.Q3.Q3WALoc
 public import CFSG.ClassicalInvolution.Q3.Q3WAPow
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -130,21 +131,12 @@ end Lift
 
 section Chain
 
-theorem isPerfect_su3 {n : ℕ} (hn3 : 3 ≤ n) :
-    Group.IsPerfect (Phan.Su (GaloisField 3 2) 3 1 n) := by
-  have hK : Nat.card (GaloisField 3 2) = (3 ^ 1) ^ 2 := card_galoisField_two_mul 3 1 le_rfl
-  have h := (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (n := n) hK hn3
-    (by intro h; have := congrArg Prod.snd h; norm_num at this)).1
-  have h2 := CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv
-    (MulEquiv.subgroupCongr (CFSG.LieType.Universal.Unitary.SUid_eq_statedSU hK n)).symm h
-  exact h2.1
-
 theorem unitaryBlockStandardPair_map3 {M Y : Type} [Group M] [Group Y] {W U V : Subgroup M}
     (h : UnitaryBlockStandardPair (GaloisField 3 2) 3 1 W U V) (ψ : M →* Y)
     (hψ : ψ.ker ≤ Subgroup.center M) :
     UnitaryBlockStandardPair (GaloisField 3 2) 3 1 (W.map ψ) (U.map ψ) (V.map ψ) := by
   obtain ⟨θ, c, hW, hker, hUV⟩ := h
-  have : Group.IsPerfect (Phan.Su (GaloisField 3 2) 3 1 3) := isPerfect_su3 le_rfl
+  have : Group.IsPerfect (Phan.Su (GaloisField 3 2) 3 1 3) := isPerfect_su_three_le le_rfl
   refine ⟨ψ.comp θ, c, ?_, Balance.ker_comp_le_center_of_perfect θ ψ hker hψ, ?_⟩
   · rw [MonoidHom.range_comp, hW]
   · rcases hUV with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -239,7 +231,7 @@ theorem chainSign_of_lifts3 {t : StatedLieTag} {n : ℕ}
       (fun a ha l hl => (hR₁₃ _ ⟨l, hl, rfl⟩ _ ⟨a, ha, rfl⟩).symm) y hy x hx).symm
   have h₁₃ : c₁ * c₃ = c₃ * c₁ := hR₁₃' c₁ hc₁ c₃ hc₃
   have hz13 : c₁ * c₃ ∈ Subgroup.center (Generic.modelUniv t n 3 1 Nat.prime_three).K := by
-    refine mem_center_of_comm_mem_center fun s => hker ?_
+    refine CFSG.mem_center_of_forall_commutator_mem_center fun s => hker ?_
     rw [MonoidHom.mem_ker, map_commutatorElement]
     have : φ (c₁ * c₃) = a₁ * a₃ := by rw [map_mul, ← ha₁', ← ha₃']
     rw [this]

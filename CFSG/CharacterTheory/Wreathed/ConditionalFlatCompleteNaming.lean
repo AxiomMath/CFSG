@@ -1,16 +1,13 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.ConditionalFlatCompleteExclusion
+import CFSG.Mathlib.Data.Int.Init
 
 public section
 
 open scoped BigOperators Matrix
 
 namespace CFSG.Wreathed.FlatComplete
-
-theorem sign_pos_eq {γ γ' x x' : ℤ} (hγ : γ = 1 ∨ γ = -1) (hγ' : γ' = 1 ∨ γ' = -1)
-    (hx : 0 < x) (hx' : 0 < x') (h : γ * x = γ' * x') : γ = γ' ∧ x = x' := by
-  rcases hγ with rfl | rfl <;> rcases hγ' with rfl | rfl <;> constructor <;> linarith
 
 theorem exists_pair (l : Fin 4) : ∃ f : Fin 2, l = pairA f ∨ l = pairB f := by
   revert l
@@ -27,10 +24,6 @@ theorem pairA_ne_pairB (f : Fin 2) : pairA f ≠ pairB f := by
 
 theorem eq_one_sub_of_ne {e f : Fin 2} (h : f ≠ e) : f = 1 - e := by
   revert e f
-  decide
-
-theorem one_sub_ne (e : Fin 2) : 1 - e ≠ e := by
-  revert e
   decide
 
 theorem sum_fin_four_pairs {β : Type*} [AddCommMonoid β] (g : Fin 4 → β) :

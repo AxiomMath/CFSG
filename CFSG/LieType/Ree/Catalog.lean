@@ -35,3 +35,19 @@ theorem relationExponent_eq (t : ReeTag) (a : ℕ) (i : Fin t.tag.rank) :
   split_ifs <;> ring
 
 end CFSG.LieType.Ree.ReeTag
+
+end
+
+namespace CFSG.ComponentClassification.HarrisLit.T1.F3FG
+open CFSG
+open Subgroup
+open Assembly.LowTwoRank
+open Blueprint
+open scoped MatrixGroups
+
+public theorem lieModel_exceptional {S : Type} [Group S] {τ : StatedLieTag} {n p f : ℕ}
+    (ht : τ ∈ chevalleyExceptionalTags) (h : LieModel S τ n p f) :
+    ChevalleyExceptionalModel S τ p f :=
+  CFSG.Blueprint.LieModel.chevalleyExceptionalModel h ht
+
+end CFSG.ComponentClassification.HarrisLit.T1.F3FG

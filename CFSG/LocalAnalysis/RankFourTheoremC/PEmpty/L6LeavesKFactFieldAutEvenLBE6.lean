@@ -21,7 +21,7 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.HardMathSupport.Lang.E6Descent
   (card_fixedSubgroup_conj fixedSubgroup_pow_eq exists_conj_entrywise_of_outer_E)
-open CFSG.HardMathSupport.Lang.Coordinator (card_fixedSubgroup_congr congr_mem_inner_iff)
+open CFSG.HardMathSupport.Lang.Coordinator (card_fixedSubgroup_congr)
 
 theorem fixedLower_adjointE6
     {ℓ f f₀ p : ℕ} [Fact ℓ.Prime] (hf : 1 ≤ f) (hf₀ : f = p * f₀) (K : Type) [Field K]
@@ -59,7 +59,7 @@ theorem fixedLowerBoundAt_E6
         QuotientGroup.quotientBot)
     have hβp : MulAut.congr θ α ^ p = 1 := by rw [← map_pow, hαp, map_one]
     have hβout : MulAut.congr θ α ∉ inner (adjointGroup Tag.E6 F) := fun hin =>
-      hαin ((congr_mem_inner_iff θ α).mp hin)
+      hαin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).mp hin)
     rw [← card_fixedSubgroup_congr θ α]
     have h := fixedLower_adjointE6 hf1 hf F hFcard hp hp5 _ hβp hβout
     have h1 : lieOrderDivisor .E6 0 (ℓ ^ f₀) = Nat.gcd 3 (ℓ ^ f₀ - 1) := rfl

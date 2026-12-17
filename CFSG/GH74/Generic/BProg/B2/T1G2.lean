@@ -11,12 +11,15 @@ import CFSG.GH74.Generic.BProg.B2.T1Comp
 import CFSG.GH74.Generic.BProg.B2.Prop31
 import CFSG.GH74.Generic.JMaxCongr
 public import Certificates.Kernel.ThCent.Leaves
-public import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCert
 public import CFSG.GH74.AS16.Defs
 public import CFSG.GH74.E2.OddRankG
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk94G4Defs
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import Certificates.Certificate5007
+public import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+public meta import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+public import Certificates.Certificate9310
+import CFSG.Shared.LocalAnalysis.ComponentClassification.FooteLitLemma43
 
 public section
 
@@ -32,7 +35,7 @@ theorem inCalK2_of_isComponent_Mbar (hG : IsKProperSimple G) (hM : M ≠ ⊤) {L
     (hL : IsComponent L) : InCalK2 ↥L := by
   obtain ⟨-, -, hKP⟩ := hG
   refine ⟨hL.1, ?_, ?_⟩
-  · have hX : pPrimeCore 2 (Mbar M) = ⊥ := CFSG.GH74.GLS.pPrimeCore_quotient_eq_bot ↥M
+  · have hX : pPrimeCore 2 (Mbar M) = ⊥ := Uniqueness.pPrimeCore_quotient_pPrimeCore ↥M
     apply le_antisymm
     · exact le_sSup ⟨inferInstance, isPGroup_two_center_of_subnormal hX hL.2⟩
     · have hN : (pCore 2 ↥L).Normal := inferInstance
@@ -61,7 +64,7 @@ theorem inCalK2_of_isComponent_Mbar (hG : IsKProperSimple G) (hM : M ≠ ⊤) {L
 
 theorem inG2_barIn_K (hs : Stage2Setup G x K A M P Q) (hKM : K ≤ M) (hKc : IsComponent (barIn M K)) :
     InG2 ↥(barIn M K) := by
-  obtain ⟨e⟩ := SD2.SDCheap.exists_equiv_barIn hKM hKc
+  obtain ⟨e⟩ := T3Sect13C1.exists_equiv_barIn hKM hKc
   exact inG2_of_mulEquiv e hs.pair.1.1.2
 
 theorem inG2_barIn_K_of_center (hs : Stage2Setup G x K A M P Q) (hKM : K ≤ M)
@@ -88,7 +91,7 @@ theorem h_G2_of_pre
     have hLH' : L = barIn M H := Thm2AssemblyBasic.components_c2 hF hsimple L hL
     have hHt := puTargetG4_of_c2_pre hL4m hG2r hB hPump hs h1 hF hsimple
     have hnab := Thm2AssemblyC2.barIn_nonabelian_of_simple hs h1.K_le hF hsimple
-    have hgen : Gen4 ↥(barIn M H) := Gen4.subgroup _ (sectionalTwoRankLE_Mbar hs)
+    have hgen : Gen4 ↥(barIn M H) := Gen4.subgroup _ (SD2.SDCheap.sectionalTwoRankLE_Mbar hs)
     obtain ⟨hC2, hT2⟩ := not_inC2_not_inT2_of_puTargetG4 hsimple hnab hgen hHt
     rw [hLH'] at hCal ⊢
     exact ⟨hCal, hC2, hT2⟩
@@ -121,7 +124,7 @@ theorem h_G2_of_pre
         Subgroup.commutator_eq_bot_iff_le_centralizer.1
           ((CFSG.LocalCores.distinct_components_commute hL₁ hL₂).resolve_left hne)
       exact (Subgroup.mem_centralizer_iff.1 (hle ha) b hb).symm
-    have hZ1 : center ↥L₁ = ⊥ := Thm2AssemblyC3.center_eq_bot_of_simple_quasisimple hL₁.1 hs₁
+    have hZ1 : center ↥L₁ = ⊥ := L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hL₁.1 hs₁
     have hcap : L₁ ⊓ L₂ = ⊥ := by
       rw [eq_bot_iff]
       intro z hz
@@ -147,7 +150,7 @@ theorem h_G2_of_pre
     let e' : ↥(barIn M K) ≃* ↥L₁ := (MulEquiv.subgroupCongr hKN).trans e.symm
     have hKsimple : IsSimpleGroup ↥(barIn M K) := e'.isSimpleGroup
     have hKG2 : InG2 ↥(barIn M K) := inG2_barIn_K_of_center hs h1.K_le hKq
-      (Thm2AssemblyC3.center_eq_bot_of_simple_quasisimple hKq hKsimple)
+      (L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hKq hKsimple)
     have hG21 : InG2 ↥L₁ := inG2_of_mulEquiv e' hKG2
     rcases hall L hL with rfl | rfl
     · exact hG21

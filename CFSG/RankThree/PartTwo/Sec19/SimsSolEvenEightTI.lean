@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenTI
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenEightLen2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -76,7 +77,7 @@ theorem mem_M_of_len_ne_two (hR : Nat.card ↥(Rc X) ≤ 2)
     have hET : conjSubgroup g C.qB ≤ TOf M h := fun e he =>
       hle (mem_conjSubgroup.2 (C.qB_le_Q (mem_conjSubgroup.1 he)))
     exact mem_M_of_conj_qB_le_TOf D hR hh hIc hI hET
-  · have hcent := centralizer_singleton_eq_zpowers h
+  · have hcent := y10xA_centralizer_singleton_eq h
     have hTQ : TOf M h ≤ CFSG.Open.pCoreOf 2 M := by
       have h1 := D.pCore_centralizer_le_Q_of_len hR ⟨h, hh⟩ ⟨hlen, hl4⟩
       have h2 : CFSG.Open.pCoreOf 2 (M ⊓ Subgroup.centralizer ({h} : Set G)) ≤
@@ -180,7 +181,7 @@ theorem qB_weaklyClosed (hR : Nat.card ↥(Rc X) ≤ 2)
     (hH : ∀ x ∈ CFSG.Open.pCoreOf 2 M, x ≠ 1 → Subgroup.centralizer ({x} : Set G) ≤ M) :
     WeaklyClosedIn C.qB (Subgroup.normalizer ((C.qB : Subgroup G) : Set G)) := by
   have hQ := C.Q_comm hR
-  refine TI.weaklyClosed_of_cent C.qB_le_Q (qB_ne_bot C hR) (isPGroup_pCoreOf' M) ?_
+  refine TI.weaklyClosed_of_cent C.qB_le_Q (qB_ne_bot C hR) (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) ?_
     ((C.normalizer_qB_eq hR).trans C.S.normalizer_Q_eq.symm)
     (fun _ hg => conj_eq_of_inf_ne_bot C D hR hH hg)
   intro c hc

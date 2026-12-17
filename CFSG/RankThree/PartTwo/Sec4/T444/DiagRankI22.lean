@@ -3,6 +3,11 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.T444.DiagSetting
 public import CFSG.RankThree.PartTwo.Sec4.T444.DiagRank
 public import CFSG.RankThree.PartTwo.Sec4.T444.DiagRankLift
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -12,26 +17,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.Assembly.RankThreeEven (projSL projSU)
 
 open scoped commutatorElement
-
-theorem ys03_I22_normalizer_map_le {K H : Type} [Group K] [Group H] (φ : K →* H)
-    {R E : Subgroup K} (hE : E ≤ Subgroup.normalizer (R : Set K)) :
-    E.map φ ≤ Subgroup.normalizer ((R.map φ : Subgroup H) : Set H) := by
-  rintro _ ⟨e, he, rfl⟩
-  have hem := Subgroup.mem_normalizer_iff.mp (hE he)
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    obtain ⟨r, hr, rfl⟩ := Subgroup.mem_map.mp hh
-    refine Subgroup.mem_map.mpr ⟨e * r * e⁻¹, (hem r).mp hr, ?_⟩
-    simp [map_mul, map_inv]
-  · intro hh
-    obtain ⟨r, hr, hreq⟩ := Subgroup.mem_map.mp hh
-    have hconj : e * (e⁻¹ * r * e) * e⁻¹ = r := by group
-    have hkey : e⁻¹ * r * e ∈ R := (hem _).mpr (by rw [hconj]; exact hr)
-    refine Subgroup.mem_map.mpr ⟨e⁻¹ * r * e, hkey, ?_⟩
-    rw [map_mul, map_mul, map_inv, hreq]
-    group
 
 theorem ys03_I22_witness_map {H K : Type} [Group H] [Group K] [Finite K] (ψ : K →* H)
     (hψ : Function.Injective ψ) {X : Subgroup H} (hX : ∀ k : K, ψ k ∈ X)
@@ -64,13 +49,6 @@ theorem ys03_I22_witness_map {H K : Type} [Group H] [Group K] [Finite K] (ψ : K
     apply Subgroup.map_injective hψ
     rw [h0, Subgroup.map_bot]
 
-theorem ys03_I22_commute_of_bot {Q : Type} [Group Q] {X Y : Subgroup Q} (hc : ⁅X, Y⁆ = ⊥) :
-    ∀ x ∈ X, ∀ y ∈ Y, Commute x y := by
-  intro x hx y hy
-  have hxC : x ∈ Subgroup.centralizer (Y : Set Q) :=
-    Subgroup.commutator_eq_bot_iff_le_centralizer.mp hc hx
-  exact (Subgroup.mem_centralizer_iff.mp hxC y hy).symm
-
 theorem ys03_I22_cap_le {Q : Type} [Group Q] [Finite Q] {X Y : Subgroup Q}
     (hXY : ∀ x ∈ X, ∀ y ∈ Y, Commute x y) :
     Nat.card (X ⊓ Y : Subgroup Q) ≤ Nat.card (Subgroup.center X) := by
@@ -91,20 +69,6 @@ theorem ys03_I22_three_dvd_of_ne_bot {Y : Type} [Group Y] [Finite Y] {Z : Subgro
   · exact absurd (Subgroup.eq_bot_of_card_eq Z (by rw [hk, h0, pow_zero])) hZ1
   · rw [hk]
     exact dvd_pow_self 3 hpos.ne'
-
-theorem ys03_I22_card_comap {Y : Type} [Group Y] [Finite Y] (Z : Subgroup Y) [Z.Normal]
-    (V : Subgroup (Y ⧸ Z)) :
-    Nat.card (V.comap (QuotientGroup.mk' Z)) = Nat.card V * Nat.card Z := by
-  have h1 : (V.comap (QuotientGroup.mk' Z)).index = V.index :=
-    V.index_comap_of_surjective (QuotientGroup.mk'_surjective Z)
-  have h2 := (V.comap (QuotientGroup.mk' Z)).index_mul_card
-  have h3 := V.index_mul_card
-  have h4 := Subgroup.card_eq_card_quotient_mul_card_subgroup Z
-  have hpos : 0 < V.index := Nat.pos_of_ne_zero V.index_ne_zero_of_finite
-  rw [h1] at h2
-  apply Nat.eq_of_mul_eq_mul_left hpos
-  rw [h2, h4, ← h3]
-  ring
 
 theorem ys03_I22_lift_E27 {Y : Type} [Group Y] [Finite Y]
     (hZ : CFSG.Assembly.IsElemAbelian 3 (Subgroup.center Y)) (hZ1 : Subgroup.center Y ≠ ⊥)
@@ -137,7 +101,7 @@ theorem ys03_I22_lift_E27 {Y : Type} [Group Y] [Finite Y]
     exact (QuotientGroup.eq_one_iff (x ^ 3)).mp h1
   have hbig : 81 * Nat.card (Subgroup.center Y) ≤
       Nat.card (V.comap (QuotientGroup.mk' (Subgroup.center Y))) := by
-    rw [ys03_I22_card_comap]
+    rw [card_comap_quot]
     exact Nat.mul_le_mul_right _ hV81
   obtain ⟨E, _, hE, h27⟩ := ys03_I19_lift_E81 (le_refl _) hZ hZ1 hZ9 hZN hcomm hcube hbig
   exact ⟨E, hE, h27⟩
@@ -161,7 +125,7 @@ theorem ys03_I22_rank_contradiction {G : Type} [Group G] [Finite G] {A M H : Sub
   have hXY : ∀ x ∈ L.map (starQuot G), ∀ y ∈ J.map (starQuot G), Commute x y := by
     rcases CFSG.LocalCores.distinct_components_commute hLc hJc with hEq | hcomm
     · exact absurd (le_of_eq hEq.symm) hJL
-    · exact ys03_I22_commute_of_bot hcomm
+    · exact i2_commute_of_bot hcomm
   have hcap : Nat.card ((L.map (starQuot G)) ⊓ (J.map (starQuot G)) :
       Subgroup (G ⧸ CFSG.pPrimeCore 3 G)) ≤ 3 :=
     (ys03_I22_cap_le hXY).trans
@@ -175,7 +139,7 @@ theorem ys03_I22_rank_contradiction {G : Type} [Group G] [Finite G] {A M H : Sub
   have hk2 : 2 ≤ CFSG.Assembly.RankThreeEven.localRank 3
       (Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2)) :=
     (CFSG.RankThree.PartTwo.KFacts.L34.localRank_three_specialLinearGroup
-      CFSG.RankThree.PartTwo.KFacts.L34.card_galoisField_two_two).ge
+      card_galoisField_two_two).ge
   obtain ⟨R, hRX, hR2, hR1, E₂, hE₂, hE₂ab, hE₂card⟩ :=
     ys03_I22_witness_map _ hψi hψX hk2
   obtain ⟨E₀, hE₀ab, hE₀27⟩ := ys03_I22_lift_E27 hZab hZ1 hZ9 hVab hV81

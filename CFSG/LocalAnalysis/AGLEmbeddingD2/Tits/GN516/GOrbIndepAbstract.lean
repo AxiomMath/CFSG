@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.GOrbIndepGroup
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.GOrbPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -108,7 +109,7 @@ theorem indep_abstract {S ι : Type*} [Group S] [Finite S] [Finite ι]
         · subst hji
           exact le_sup_right.trans Subgroup.le_normalizer
         · exact CFSG.LieType.Steinberg.le_normalizer_sup ((hLW j hj).trans hWVt)
-            (le_normalizer_of_le_centralizer (hcomm j hj i hi hji))
+            (le_normalizer_of_le_centralizer' (hcomm j hj i hi hji))
     · refine hW.le.trans (sup_le ?_ (iSup₂_le fun j hj => ?_))
       · refine hVVt.trans ?_
         calc Vt = Vt.map (1 : ↥𝒜).1.toMonoidHom := (hmap_one Vt).symm
@@ -129,6 +130,6 @@ theorem indep_abstract {S ι : Type*} [Group S] [Finite S] [Finite ι]
             Subgroup.commutator_mono le_rfl hC
         _ ≤ Vt := commutator_sup_sup_le ((hLW i hi).trans hWVt) ((hLW _ (hσJ a)).trans hWVt)
             (hcomm i hi _ (hσJ a) (Ne.symm hne))
-        _ ≤ pCoreOf 2 Wg := le_pCoreOf_two hVtW hWVt hVt2
+        _ ≤ pCoreOf 2 Wg := LocalAnalysis.RankThreeUC.S15.exists_k21dData_aux_le_pCoreOf hVtW hWVt hVt2
 
 end CFSG.AGLEmbeddingD2.Tits.GN516.Indep

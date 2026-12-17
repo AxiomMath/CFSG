@@ -9,8 +9,6 @@ public import CFSG.LieType.Steinberg.CentralExt.SUOddClosed
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSetup
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.QuaternionStructure
-public import CFSG.Foundations
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -85,21 +83,14 @@ public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.Schreier.TitsOther
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate1021
-public import Certificates.Certificate3085Base
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 
@@ -300,7 +291,7 @@ theorem exists_nsParam_of_proj {m r : ℕ} [Finite K] [CharP K 2] (e : L ≃* St
         ((e.symm ((complSpEquiv k x : complSp K k) : StatedSp (m + 1) K) : L) : G) := by
   have : Finite K' := h.finite
   have := CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer.fixedField_finite h
-  have := CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer.fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   set π := QuotientGroup.mk' (normOneScalars h (gramSU h (C₀ : Matrix (Fin r) (Fin r) K')) r)
     with hπdef
   set ε := nsComplSpToCore hK hm e k with hεdef
@@ -315,7 +306,7 @@ theorem exists_nsParam_of_proj {m r : ℕ} [Finite K] [CharP K 2] (e : L ≃* St
       apply hεinj
       rw [map_mul, map_mul]
       exact mem_center_iff.mp hc (ε y)
-    rw [center_statedSp_eq_bot m] at hxc
+    rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot m] at hxc
     exact hxc
   have hfix : ∀ x, primeFormFieldHom h hC (UnitaryPilot.barRingEquiv h) ((ρ'.comp ε) x) =
       (ρ'.comp ε) x := by

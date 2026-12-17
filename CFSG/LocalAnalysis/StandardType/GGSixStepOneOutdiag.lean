@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBNoncyclic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,16 +29,11 @@ theorem inn_le_ggInndiag : (MulAut.conj : R →* MulAut R).range ≤ ggInndiag R
 theorem subset_ggInndiag : I ⊆ ggInndiag R I := fun _ h =>
   Subgroup.mem_sup_right (Subgroup.subset_closure h)
 
-theorem ggMulAut_conj_inn_outdiag (α : MulAut R) (r : R) :
-    α * MulAut.conj r * α⁻¹ = MulAut.conj (α r) := by
-  ext s
-  simp [MulAut.conj_apply]
-
 theorem ggInndiagNormal_of_subset_inn (h : I ⊆ (MulAut.conj : R →* MulAut R).range) :
     GGInndiagNormal R I := by
   intro α φ hφ
   obtain ⟨r, rfl⟩ := h hφ
-  rw [ggMulAut_conj_inn_outdiag]
+  rw [mul_conj_mul_inv]
   exact inn_le_ggInndiag ⟨α r, rfl⟩
 
 theorem GGInndiagNormal.conj_mem (h : GGInndiagNormal R I) (α : MulAut R) {φ : MulAut R}
@@ -45,7 +42,7 @@ theorem GGInndiagNormal.conj_mem (h : GGInndiagNormal R I) (α : MulAut R) {φ :
     refine sup_le ?_ ?_
     · rintro _ ⟨r, rfl⟩
       show (MulAut.conj α) (MulAut.conj r) ∈ ggInndiag R I
-      rw [MulAut.conj_apply, ggMulAut_conj_inn_outdiag]
+      rw [MulAut.conj_apply, mul_conj_mul_inv]
       exact inn_le_ggInndiag ⟨α r, rfl⟩
     · rw [Subgroup.closure_le]
       intro ψ hψ
@@ -193,19 +190,6 @@ theorem le_sup_centralizer_of_inndiag (hK : commutator K = ⊤) (hO : GGOutdiagC
     _ ≤ ⁅ggInndiagPre K θ I, ggInndiagPre K θ I⁆ := Subgroup.commutator_mono hXW hD
     _ ≤ K ⊔ Subgroup.centralizer (K : Set G) := commutator_ggInndiagPre_le hK hO
 
-omit [Group R] in
-theorem ggConj_mem_centralizer_of_mem_normalizer {n c : G}
-    (hn : n ∈ Subgroup.normalizer (K : Set G)) (hc : c ∈ Subgroup.centralizer (K : Set G)) :
-    n * c * n⁻¹ ∈ Subgroup.centralizer (K : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro k hk
-  have hk' : n⁻¹ * k * n⁻¹⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp (inv_mem hn) k).mp hk
-  have h := hc _ hk'
-  rw [inv_inv] at h
-  calc k * (n * c * n⁻¹) = n * ((n⁻¹ * k * n) * c) * n⁻¹ := by group
-    _ = n * (c * (n⁻¹ * k * n)) * n⁻¹ := by rw [h]
-    _ = n * c * n⁻¹ * k := by group
-
 theorem exists_zpow_ggLAut_mem_inn (hO : GGOutdiagCyclic R I) (hN : GGInndiagNormal R I)
     (n : Subgroup.normalizer (K : Set G)) :
     ∃ m : ℤ, ∀ s : Subgroup.normalizer (K : Set G), ggLAut K θ s ∈ ggInndiag R I →
@@ -262,7 +246,7 @@ theorem normalizer_le_normalizer_sup_of_inndiag (hK : commutator K = ⊤)
       · exact Subgroup.mem_sup_right
           (Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hn k).mp hk))
       · exact Subgroup.mem_sup_right
-          (Subgroup.mem_sup_right (ggConj_mem_centralizer_of_mem_normalizer hn hc))
+          (Subgroup.mem_sup_right (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hn hc))
     have := hle hh
     rwa [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
   intro n hn
@@ -276,3 +260,25 @@ theorem normalizer_le_normalizer_sup_of_inndiag (hK : commutator K = ⊤)
 end Main
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I141F
+
+public theorem mem_of_mem_ggInndiag {R : Type} [Group R] {I : Set (MulAut R)}
+    (hmul : ∀ φ ∈ I, ∀ ψ ∈ I, φ * ψ ∈ I) (hinv : ∀ φ ∈ I, φ⁻¹ ∈ I)
+    (hinn : ∀ r : R, MulAut.conj r ∈ I) {φ : MulAut R}
+    (h : φ ∈ CFSG.StandardType.ggInndiag R I) : φ ∈ I := by
+  let Isub : Subgroup (MulAut R) :=
+    { carrier := I
+      mul_mem' := fun {φ ψ} hφ hψ => hmul φ hφ ψ hψ
+      one_mem' := by simpa using hinn 1
+      inv_mem' := fun {φ} hφ => hinv φ hφ }
+  have : CFSG.StandardType.ggInndiag R I ≤ Isub := by
+    refine sup_le ?_ ?_
+    · rintro _ ⟨r, rfl⟩
+      exact hinn r
+    · exact (Subgroup.closure_le Isub).2 fun φ hφ => hφ
+  exact this h
+
+end CFSG.LocalAnalysis.GLTheoremA.I141F

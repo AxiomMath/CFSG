@@ -2,13 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneInnerBasic
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneExceptional
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.SeitzReduction
 
 open Subgroup CFSG.LieType.Chevalley
-open CFSG.ComponentClassification.UnbalancedCatalog (conj_injective)
 
 theorem innerInvolutionInput_of_criterion {C : Type*} [Group C]
     (h : ∀ t : C, orderOf (MulAut.conj t) = 2 → InnerCentralizerCriterion t) :
@@ -37,9 +37,9 @@ theorem innerCentralizerCriterion_of_conj_radical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hZ, -, -, hpt⟩ := D.radical_facts 2 hJ
   have hpt' := pointwise_stabilizer_map_conj D.conj_range_le_actors hpt g
-  refine innerCentralizerCriterion_of_pointwise (conj_injective hZ) hodd fun β hβ => ?_
+  refine innerCentralizerCriterion_of_pointwise (conj_injective_of_center_bot hZ) hodd fun β hβ => ?_
   obtain ⟨z, hz, rfl⟩ := (hpt' β).1 ⟨hout β hβ, hβ⟩
-  obtain ⟨hzU, hzc⟩ := mem_map_center_subtype_iff.1 hz
+  obtain ⟨hzU, hzc⟩ := s16c167_frame_mem_centerF.1 hz
   exact ⟨z, rfl, hcen z hzU hzc⟩
 
 theorem innerCentralizerCriterion_of_conj_radical_of_actors_eq_top

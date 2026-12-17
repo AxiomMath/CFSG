@@ -13,7 +13,7 @@ theorem val_inv_smul_simpleRoot
     {τ : Tag} (ω : List (Fin τ.rank)) (i : Fin τ.rank) :
     (((coxeterSystem τ).wordProd ω)⁻¹ • simpleRoot τ i).1 =
       ω.reverse.foldr (reflect τ) (Pi.single i 1) := by
-  rw [coe_smul_root, ← CoxeterSystem.wordProd_reverse, wordProd_smul]
+  rw [coe_smul_root, ← CoxeterSystem.wordProd_reverse, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   rfl
 
 @[expose] def g2LongWord : List (Fin Tag.G2.rank) := ([0, 1, 0, 1, 0, 1] : List (Fin 2))

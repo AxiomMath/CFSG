@@ -7,6 +7,9 @@ public import CFSG.RankThree.PartTwo.Sec14.Item146General
 public import CFSG.RankThree.PartTwo.Sec16.Item169HJ
 public import CFSG.RankThree.PartTwo.Sec17.RouteForms
 import CFSG.RankThree.PartTwo.KFacts.KS14HJBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -92,16 +95,6 @@ theorem le_zpowers_sup_of_not_mem {A B : Subgroup G} (hB : IsHyperplane A B) {a 
     exact Subgroup.relIndex_eq_one.mp this
 
 omit [Finite G] in
-theorem le_normalizer_inf {K H₁ H₂ : Subgroup G} (h₁ : K ≤ Subgroup.normalizer (H₁ : Set G))
-    (h₂ : K ≤ Subgroup.normalizer (H₂ : Set G)) :
-    K ≤ Subgroup.normalizer ((H₁ ⊓ H₂ : Subgroup G) : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  rw [Subgroup.mem_inf, Subgroup.mem_inf]
-  rw [Subgroup.mem_normalizer_iff.mp (h₁ hx) y, Subgroup.mem_normalizer_iff.mp (h₂ hx) y]
-
-omit [Finite G] in
 theorem inf_centralizer_le_of_mem_sup {x y d : G}
     (hd : d ∈ Subgroup.zpowers x ⊔ Subgroup.zpowers y) :
     Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer ({y} : Set G) ≤
@@ -121,31 +114,6 @@ theorem centralizer_le_of_zpowers_eq {b c : G} (h : Subgroup.zpowers b = Subgrou
     Subgroup.centralizer ({b} : Set G) ≤
       Subgroup.centralizer ((Subgroup.zpowers c : Subgroup G) : Set G) := by
   rw [← h, Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
-omit [Finite G] in
-theorem commutator_sup_le {O X A : Subgroup G} (hAO : A ≤ Subgroup.normalizer (O : Set G))
-    (hXO : X ≤ Subgroup.normalizer (O : Set G)) (hXA : X ≤ Subgroup.centralizer (A : Set G)) :
-    ⁅O ⊔ X, A⁆ ≤ O := by
-  rw [Subgroup.commutator_le]
-  intro g hg a ha
-  have hg' : g ∈ ((O : Set G) * (X : Set G)) := by
-    rw [← Subgroup.coe_mul_of_right_le_normalizer_left O X hXO]
-    exact hg
-  obtain ⟨o, ho, x, hx, rfl⟩ := hg'
-  have hxa : a * x = x * a := Subgroup.mem_centralizer_iff.mp (hXA hx) a ha
-  have hxa' : x * a * x⁻¹ = a := by rw [← hxa, mul_inv_cancel_right]
-  have heq : ⁅o * x, a⁆ = o * (a * o⁻¹ * a⁻¹) := by
-    rw [commutatorElement_def, mul_inv_rev]
-    calc o * x * a * (x⁻¹ * o⁻¹) * a⁻¹ = o * (x * a * x⁻¹) * o⁻¹ * a⁻¹ := by group
-      _ = o * (a * o⁻¹ * a⁻¹) := by rw [hxa']; group
-  rw [heq]
-  exact O.mul_mem ho ((Subgroup.mem_normalizer_iff.mp (hAO ha) o⁻¹).mp (O.inv_mem ho))
-
-theorem coprime_three_of_isPGroup_two {Q : Subgroup G} (hQ : IsPGroup 2 Q) :
-    Nat.Coprime 3 (Nat.card Q) := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hQ
-  rw [hk]
-  exact Nat.Coprime.pow_right k (by norm_num)
 
 theorem pCoreOf_two_mem_scriptQ {A : Subgroup G} (hAab : IsMulCommutative A) {a : G}
     (ha : a ∈ A) :
@@ -171,7 +139,7 @@ theorem pCoreOf_two_mem_scriptQ {A : Subgroup G} (hAab : IsMulCommutative A) {a 
       Subgroup.centralizer_le (Set.singleton_subset_iff.mpr haB)
     have hle : Q ⊓ Subgroup.centralizer (B : Set G) ≤
         pPrimeCoreOf 3 (Subgroup.centralizer (B : Set G)) :=
-      le_pPrimeCoreOf inf_le_right (le_normalizer_inf (hCB.trans hCaQ) Subgroup.le_normalizer)
+      le_pPrimeCoreOf inf_le_right (le_normalizer_inf' (hCB.trans hCaQ) Subgroup.le_normalizer)
         hcop
     exact hle.trans (le_sup_left.trans le_sup_left)
   · have hAM := le_zpowers_sup_of_not_mem hB ha haB
@@ -193,7 +161,7 @@ theorem pCoreOf_two_mem_scriptQ {A : Subgroup G} (hAab : IsMulCommutative A) {a 
       exact (Subgroup.mem_centralizer_singleton_iff.mp (hsub (hAM hy)))
     have hle : Q ⊓ Subgroup.centralizer (B : Set G) ≤
         pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)) :=
-      le_pPrimeCoreOf hleA (le_normalizer_inf (hCACa.trans hCaQ)
+      le_pPrimeCoreOf hleA (le_normalizer_inf' (hCACa.trans hCaQ)
         (hCAB.trans Subgroup.le_normalizer)) hcop
     exact hle.trans (le_sup_right.trans le_sup_left)
 
@@ -218,7 +186,7 @@ theorem centralizer_le_normalizer_thetaCen (X : Set G) :
   have : (aschbacherSolvableCore 3 ↥(Subgroup.centralizer X)).Characteristic :=
     (solvable_prime_complement_core_characterization Nat.prime_three).2.1
   exact Subgroup.le_normalizer.trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
 
 theorem le_inSubgroup_theta_of_subnormal {X O T : Subgroup G} (hOX : O ≤ X) (hTO : T ≤ O)
     (hXO : X ≤ Subgroup.normalizer (O : Set G)) (hOT : O ≤ Subgroup.normalizer (T : Set G))
@@ -267,10 +235,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
   CFSG.RankThree.PartTwo.Sec16 CFSG.GH74.GLS
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isElemAbelian_of_le {p : ℕ} {A B : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian p A)
-    (hBA : B ≤ A) : CFSG.Assembly.IsElemAbelian p B := CFSG.Open.IsElemAbelian.mono hA hBA
 
 theorem zpowers_eq_of_mem_of_ne_one {x c : G} (hc : Nat.card (Subgroup.zpowers c) = 3)
     (hx : x ∈ Subgroup.zpowers c) (hx1 : x ≠ 1) : Subgroup.zpowers x = Subgroup.zpowers c := by
@@ -407,7 +371,7 @@ theorem step1616_of (h1611 : Step1611) (h1614 : Step1614) (h1615 : Step1615)
   have hBS : B ≤ Subgroup.normalizer (S : Set G) := hBA.trans hS.prop.1.1.1.2.2
   have hS3 : ¬ 3 ∣ Nat.card S :=
     (isPiSubgroup_piCompl_iff Nat.prime_three S).mp hS.prop.1.1.1.2.1
-  have hBe : CFSG.Assembly.IsElemAbelian 3 B := isElemAbelian_of_le h.isElemAbelian hBA
+  have hBe : CFSG.Assembly.IsElemAbelian 3 B := LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le h.isElemAbelian hBA
   by_cases hSc : ⁅S, Subgroup.zpowers c⁆ = ⊥
   · rcases hFix G A c L h hPGL S hS hSc with hSA | hev
     · obtain ⟨E, hEA, hE9, hEev⟩ :=
@@ -442,23 +406,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
   CFSG.RankThree.PartTwo.Sec16 CFSG.GH74.GLS
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isoLThreePi_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {p k : ℕ}
-    [Fact p.Prime] (h : Sec4.IsoLThreePi X p k) : Sec4.IsoLThreePi Y p k := by
-  rcases h with ⟨h3, ⟨f⟩⟩ | ⟨h3, ⟨f⟩⟩
-  · exact Or.inl ⟨h3, ⟨e.symm.trans f⟩⟩
-  · exact Or.inr ⟨h3, ⟨e.symm.trans f⟩⟩
-
-omit [Finite G] in
-theorem three_dvd_card_of_j2 {K : Subgroup G}
-    (hK : Nonempty (↥K ⧸ aschbacherSolvableCore 3 ↥K ≃* CFSG.Blueprint.NativeSporadic.J2)) :
-    3 ∣ Nat.card K := by
-  obtain ⟨e⟩ := hK
-  have h1 : Nat.card (↥K ⧸ aschbacherSolvableCore 3 ↥K) = 604800 := by
-    rw [Nat.card_congr e.toEquiv, KFacts.KS14.card_nativeJ2]
-  have h2 := Subgroup.card_quotient_dvd_card (aschbacherSolvableCore 3 ↥K)
-  rw [h1] at h2
-  exact (show 3 ∣ 604800 by norm_num).trans h2
 
 omit [Finite G] in
 theorem normalClosureSub_spec {O P : Subgroup G} (hPO : P ≤ O) :
@@ -547,7 +494,7 @@ theorem step1618_of (h1614 : Step1614) (h1617 : Step1617) (hT : Step1618Trans) :
     exact hc'Lg (Subgroup.mem_inf.mp hc'D).2
   obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hBD
   have hy1' : y ≠ 1 := fun h1 => hy1 (Subtype.ext h1)
-  obtain ⟨z, hzD, hzB⟩ := IsConcreteLE.not_le_iff_exists.mp hDB
+  obtain ⟨z, hzD, hzB⟩ := not_le_iff_exists_mem_notMem.mp hDB
   have hz1 : z ≠ 1 := fun h1 => hzB (h1 ▸ B.one_mem)
   obtain ⟨w, hw, hwyz⟩ := htr y (Subgroup.mem_inf.mp hy).2 hy1' z hzD hz1
   obtain ⟨hwW, hwLg⟩ := Subgroup.mem_inf.mp hw
@@ -588,7 +535,7 @@ theorem step1621_of (h1616 : Step1616) (h1619 : Step1619) (hU38 : Step169U38)
   have hPY' : P ≤ (delta A (lB A) (Subgroup.normalizer (C : Set G))).map
       (MulAut.conj w⁻¹).toMonoidHom := by
     have hm := Subgroup.map_mono (f := (MulAut.conj w⁻¹).toMonoidHom) hPwY
-    rwa [Late.map_conj_map_conj, inv_mul_cancel, Late.map_conj_one] at hm
+    rwa [Late.map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one] at hm
   have hP1 : P ≠ ⊥ := by
     intro hbot
     have hc := hD.card

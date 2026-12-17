@@ -89,3 +89,17 @@ theorem thetaAlpha_conjugate {p : ℕ} (hp : p.Prime) {X : Type*} [Group X] [Fin
   exact thetaAlpha_map_equiv hp (MulAut.conj g⁻¹) B
 
 end CFSG.RankThree.LocalRank
+
+end
+
+namespace CFSG.RankThree.Chevalley.PlaneAssembly
+open CFSG
+open CFSG.RankThree.LocalRank
+open scoped Pointwise commutatorElement
+variable {H : Type*} [Group H]
+
+public theorem thetaT_le_core {p : ℕ} {E : Subgroup H} {b : H} (hb : b ∈ E) (hb1 : b ≠ 1) :
+    thetaT p E ≤ inSubgroup (aschbacherSolvableCore p) (Subgroup.centralizer ({b} : Set H)) :=
+  fun _ hx => Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 hx b) hb) hb1
+
+end CFSG.RankThree.Chevalley.PlaneAssembly

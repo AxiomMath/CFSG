@@ -12,6 +12,8 @@ import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 import CFSG.RankThree.PartTwo.Sec12.Item125Basic
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.RankThree.PartTwo.Sec15.Item152StepsConf
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -45,7 +47,7 @@ theorem le_inf_sup_theta_of_item142
   have hAC : A ≤ Subgroup.centralizer ({c} : Set G) := fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hS13.commute ha hcA)
   have hCH : Subgroup.centralizer ({c} : Set G) ≤ H :=
-    centralizer_singleton_le_normalizer_zpowers c
+    ggCentralizer_le_normalizer_zpowers c
   have hCL : Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (L : Set G) :=
     centralizer_le_normalizer_of_j2 h hJ
   have hHO : H ≤ Subgroup.normalizer (O : Set G) := le_normalizer_pPrimeCoreOf 3 H
@@ -68,8 +70,8 @@ theorem le_inf_sup_theta_of_item142
     rw [Subgroup.subgroupOf_self,
       Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
   have hCN : X ⊓ Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (N : Set G) :=
-    Late.le_normalizer_inf (inf_le_left.trans Subgroup.le_normalizer)
-      (inf_le_right.trans (le_normalizer_sup hCL (hCH.trans hHO)))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (inf_le_left.trans Subgroup.le_normalizer)
+      (inf_le_right.trans (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hCL (hCH.trans hHO)))
   have hNn := Proof152Gen.map_subgroupOf_normal_of_le_normalizer hCN hcovc
   have hNne : (N.subgroupOf X).map (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥X)) ≠ ⊥ := by
     intro hbot
@@ -90,7 +92,7 @@ theorem le_inf_sup_theta_of_item142
         have hWinv : W ∈ invariantPiSubgroups H A (piCompl 3) :=
           ⟨inf_le_right.trans hCH,
             fun r hr => hQ.1.2.1 r (hr.trans (Subgroup.card_dvd_of_le inf_le_left)),
-            Late.le_normalizer_inf hAQ (hAC.trans Subgroup.le_normalizer)⟩
+            LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAQ (hAC.trans Subgroup.le_normalizer)⟩
         have hWX : W ≤ X := inf_le_left.trans hQX
         have hWA : ⁅W, A⁆ ≤ N := by
           refine le_inf (Subgroup.commutator_le.mpr fun w hw b hb => ?_)
@@ -132,7 +134,7 @@ theorem le_inf_sup_theta_of_item142
       have hc : ∀ x : ↥X, (((X.normalizerMonoidHom ⟨a, hAX ha⟩ x)⁻¹ * x : ↥X) : G) =
           (a * (x : G) * a⁻¹)⁻¹ * x := by
         intro x
-        rw [Subgroup.coe_mul, Subgroup.coe_inv, Sec4.normalizerMonoidHom_apply_coe]
+        rw [Subgroup.coe_mul, Subgroup.coe_inv, StandardType.GGRootNorm.coe_normalizerMonoidHom]
       have hE : ∀ x : ↥X, (a * (x : G) * a⁻¹)⁻¹ * x ∈ θX →
           x ∈ f.eqLocus (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥X)) := by
         intro x hx
@@ -171,7 +173,7 @@ theorem le_inf_sup_theta_of_item142
   have hNtop : (N.subgroupOf X).map (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥X)) = ⊤ :=
     hNn.eq_bot_or_eq_top.resolve_left hNne
   have hMn := Proof152Gen.map_subgroupOf_normal_of_le_normalizer (V := X ⊓ L)
-    (Late.le_normalizer_inf (inf_le_left.trans Subgroup.le_normalizer)
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (inf_le_left.trans Subgroup.le_normalizer)
       (inf_le_right.trans hLON)) hNtop
   have hMne : ((X ⊓ L).subgroupOf X).map (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥X)) ≠
       ⊥ := by
@@ -226,7 +228,7 @@ theorem isThreeCentralIn_of_cover
   obtain ⟨-, hX60⟩ := Proof152Gen.isSimpleGroup_theta_quot_of_ctx152 hctx
   have hWtop := Proof152Gen.map_subgroupOf_eq_top_of_le_sup (inf_le_left : X ⊓ L ≤ X) hcov
   have hdW : d ∈ Subgroup.normalizer ((X ⊓ L : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf hctx.norm_x hS13.le_normalizer hdA
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hctx.norm_x hS13.le_normalizer hdA
   have hW' := Proof152Gen.map_inf_centralizer_eq_top inf_le_left hdW hd3 hdC hWtop
   obtain ⟨q, hq⟩ := exists_prime_orderOf_dvd_card'
     (G := ↥X ⧸ aschbacherSolvableCore 3 ↥X) 5 (by rw [hX60]; norm_num)
@@ -293,9 +295,9 @@ theorem isThreeCentralIn_of_cover
     by_contra hzZ
     obtain ⟨-, ⟨eN⟩, -⟩ := h4 ((A.subgroupOf L).map ρ) ⟨hBP, hB9⟩ z hzB hzZ
     have h72 : Nat.card (Subgroup.normalizer (Subgroup.zpowers z : Set (↥L ⧸ θL))) = 72 := by
-      rw [Nat.card_congr eN.toEquiv, Nat.card_prod, natCard_perm_fin_three,
-        natCard_alternatingGroup_fin_four]
-    have h1 := h5C.trans (Subgroup.card_dvd_of_le (centralizer_singleton_le_normalizer_zpowers z))
+      rw [Nat.card_congr eN.toEquiv, Nat.card_prod, card_perm_three,
+        card_alternatingGroup_four]
+    have h1 := h5C.trans (Subgroup.card_dvd_of_le (ggCentralizer_le_normalizer_zpowers z))
     rw [h72] at h1
     norm_num at h1
   exact ⟨hdL, S1, hdS1, le_centralizer_of_mk_mem_center S1 hdS1 hzZ.2⟩

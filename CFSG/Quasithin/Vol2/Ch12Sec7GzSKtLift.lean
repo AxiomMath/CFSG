@@ -107,16 +107,6 @@ theorem card_ktQuotSub {K V : Subgroup G} (hVK : V ≤ K)
   rw [← h]
   exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVK).toEquiv
 
-theorem isElemAbelian_two_of_sq {H : Type} [Group H] (E : Subgroup H)
-    (h : ∀ x ∈ E, x ^ 2 = 1) : IsElemAbelian 2 E := by
-  have hinv : ∀ x ∈ E, x⁻¹ = x := fun x hx =>
-    inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact h x hx)
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, h⟩
-  have hab : ((a : H) * (b : H))⁻¹ = (a : H) * (b : H) :=
-    inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact h _ (E.mul_mem a.2 b.2))
-  rw [mul_inv_rev, hinv _ a.2, hinv _ b.2] at hab
-  exact hab.symm
-
 omit [Finite G] in
 theorem isElemAbelian_ktQuotSub {K V : Subgroup G} (hVab : IsElemAbelian 2 V) :
     IsElemAbelian 2 (ktQuotSub K V) := by

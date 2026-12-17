@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step32
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3G2V
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -17,25 +21,6 @@ open CFSG.ComponentClassification.RankTwoStandard
 open scoped Pointwise
 
 namespace Sec3
-
-theorem eq_one_or_eq_of_mem_zpowers {M : Type*} [Group M] {c y : M} (hc : c * c = 1)
-    (hy : y ∈ zpowers c) : y = 1 ∨ y = c := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  have hc2 : c ^ 2 = 1 := by rw [sq, hc]
-  rcases Int.even_or_odd k with ⟨m, rfl⟩ | ⟨m, rfl⟩
-  · left
-    rw [show m + m = 2 * m by ring, zpow_mul, zpow_ofNat, hc2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_ofNat, hc2, one_zpow, one_mul, zpow_one]
-
-theorem quaternion_central_of_mul_self (q r : QuaternionGroup 2) (hq : q * q = 1) :
-    q * r = r * q := by
-  revert q r
-  decide
-
-theorem zpowers_subgroupOf {M : Type*} [Group M] {C : Subgroup M} (c : ↥C) :
-    (zpowers (c : M)).subgroupOf C = zpowers c :=
-  (eq_subgroupOf_of_map_eq (MonoidHom.map_zpowers _ c)).symm
 
 end Sec3
 
@@ -184,7 +169,7 @@ theorem exists_sec3Q0_model
   have hT₁4 : Nat.card ↥(T ⊓ J) = 4 := by
     rw [hD.T₁_sylow.card_eq, hJ60]
     have h1 : (60 : ℕ) = 2 ^ 2 * 15 := by norm_num
-    rw [h1, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h1, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by decide)]
     norm_num
@@ -210,12 +195,12 @@ theorem exists_sec3Q0_model
     have h1 : f ⟨_, hXa1⟩ ∈ F ⊓ A₁ := by
       rw [← hM.F_eq]
       exact ⟨⟨_, hXa1⟩, mem_subgroupOf.mpr ⟨1, 0, rfl⟩, rfl⟩
-    exact mem_sup_right h1.1
+    exact Subgroup.mem_sup_right h1.1
   have hfb' : f ⟨_, hXb1⟩ ∈ E ⊔ F := by
     have h1 : f ⟨_, hXb1⟩ ∈ E ⊓ A := by
       rw [← hM.E_eq]
       exact ⟨⟨_, hXb1⟩, mem_subgroupOf.mpr ⟨1, 0, rfl⟩, rfl⟩
-    exact mem_sup_left h1.1
+    exact Subgroup.mem_sup_left h1.1
   have hcomm : ∀ {w : ↥(adjointGroup .G2 K)}, f w ∈ E ⊔ F → (b : ModGL .G2 K) * w = w * b := by
     intro w hw
     have h1 := mem_centralizer_iff.mp hzc _ hw
@@ -276,7 +261,7 @@ theorem exists_sec3Q0_model
   ·
     rw [hSz.Q_center, tr_centerIn hfinj hQ0C,
       show centerIn (G2.g2Q0 K l) = zpowers (g2N 0 0 0 0 0 l) from G2.centerIn_g2Q0 hK hl0, ← hl,
-      zpowers_subgroupOf, MonoidHom.map_zpowers, hfb]
+      theorem_3_10_zpowers_subgroupOf_eq, MonoidHom.map_zpowers, hfb]
   ·
     intro Q' hQ'V hxQ' ⟨e'⟩ hcQ'
     have hQ'A : Q' ≤ f.range := hQ'V.trans (map_le_range _ _)
@@ -293,7 +278,7 @@ theorem exists_sec3Q0_model
       exact h1
     have hN : torusElt .G2 K g2ir t₀ ∈ normalizer (Y : Set (ModGL .G2 K)) := by
       have hxinv : x⁻¹ ∈ normalizer (Q' : Set G) := inv_mem hxQ'
-      refine G2.mem_normalizer_of_conj (fun w hw => ?_) (fun w hw => ?_)
+      refine mem_normalizer_of_both (fun w hw => ?_) (fun w hw => ?_)
       · obtain ⟨w', hw', rfl⟩ := hw
         refine ⟨h₀ * w' * h₀⁻¹, ?_, by
           rw [show torusElt .G2 K g2ir t₀ = (h₀ : ModGL .G2 K) from ht₀]
@@ -331,7 +316,7 @@ theorem exists_sec3Q0_model
       have hbb : b * b = 1 := Subtype.ext (by
         rw [Subgroup.coe_mul, hl, G2.g2N_uv_mul, Subgroup.coe_one, ← g2N_zero]
         exact g2N_eq_g2N rfl rfl (by ring) (by ring) (by ring) (by char2_ring))
-      rcases eq_one_or_eq_of_mem_zpowers hbb hcent with h | h
+      rcases mem_zpowers_involution hbb hcent with h | h
       · left
         rw [h]
         rfl

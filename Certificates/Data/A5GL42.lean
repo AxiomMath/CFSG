@@ -199,3 +199,48 @@ structure Facts : Prop where
   kleinO : KleinO
 
 end Certificates.A5GL42
+
+end
+
+namespace CFSG.KC.Misc.T84Q
+open Certificates.A5GL42 (Mat4 Vec4 ofCode vecOfCode)
+
+public theorem vecOfCode_zero : vecOfCode 0 = 0 := by
+  funext i
+  simp [vecOfCode]
+
+end CFSG.KC.Misc.T84Q
+
+namespace Certificates.A5GL42
+
+public theorem HN_eq : HN = (codesN.map ofCode).toFinset := by unfold HN; rfl
+
+end Certificates.A5GL42
+
+namespace Certificates.A5GL42
+
+public theorem HO_eq : HO = (codesO.map ofCode).toFinset := by unfold HO; rfl
+
+end Certificates.A5GL42
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Certificates.A5GL42 (Mat4 Vec4)
+
+public lemma t84_exists_vecOfCode (w : Vec4) :
+    ∃ c < 16, Certificates.A5GL42.vecOfCode c = w := by
+  have h : ∃ c ∈ Finset.range 16, Certificates.A5GL42.vecOfCode c = w := by
+    revert w
+    decide
+  obtain ⟨c, hc, hcw⟩ := h
+  exact ⟨c, Finset.mem_range.mp hc, hcw⟩
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.GH74.QTGen4.DSGen4.Lin2C
+open Certificates.A5GL42 (HN aN bN Facts)
+open scoped commutatorElement Matrix
+
+public theorem bN_cube : bN * bN * bN = 1 := by
+  decide
+
+end CFSG.GH74.QTGen4.DSGen4.Lin2C

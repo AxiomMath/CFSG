@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5WMRepoint
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5WFamily
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5SolRepointFam
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5WCenter
+import CFSG.Shared.Adapters.WholeGroupLayer
 
 public section
 
@@ -54,7 +55,7 @@ theorem footePointedMaximal_of_residual_conj {L : Subgroup G}
     rcases Nat.even_or_odd (orderOf (z * a)) with h | h
     · exact h
     obtain ⟨k, hk⟩ := exists_conj_of_odd_orderOf hzz haa h
-    exact (hg _ (mem_normalizer_of_le_centralizer (le_centralizer_pow hAz hAa k)) hk).elim
+    exact (hg _ (e16k_mem_normalizer (le_centralizer_pow hAz hAa k)) hk).elim
   obtain ⟨hco, hcz, hca⟩ := dihedral_center hzz haa heven
   have hAc : A ≤ centralizer ({(z * a) ^ (orderOf (z * a) / 2)} : Set G) :=
     le_centralizer_pow hAz hAa _
@@ -78,10 +79,10 @@ theorem footePointedMaximal_of_residual_conj {L : Subgroup G}
     exact twoLayerIn_eq_self (X := centralizer ({z} : Set G)) ⟨hAz, hApz⟩
   have hAB : A ≤ B ⊔ conjugate B z := hAeq.symm.le.trans hTB
   have hAq := isQuasisimple_quotient_of_isPComponent hAz hApz
-  have hAperf : ⁅A, A⁆ = A := UnbalancedCorr.commutator_eq_of_isPComponent hAz hApz
+  have hAperf : ⁅A, A⁆ = A := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hAz hApz
   have hAL : A ≤ twoLayerIn Cc := hAB.trans
     (sup_le (le_twoLayerIn_of_isTwoComponentIn hB) (le_twoLayerIn_of_isTwoComponentIn hBz))
-  obtain ⟨X, hX, hmv⟩ := exists_moved hAL hAperf (ne_bot_of_isQuasisimple hAq)
+  obtain ⟨X, hX, hmv⟩ := exists_moved hAL hAperf (SolMax.ne_bot_of_isQuasisimple_coreQuot hAq)
   have hXX : X ⊔ conjugate X z = B ⊔ conjugate B z :=
     sup_conjugate_eq_of_mem_pair hzz (mem_pair_of_moved hB hBz hX hAB hmv)
   have hAX : A ≤ X ⊔ conjugate X z := hXX ▸ hAB
@@ -149,7 +150,7 @@ theorem footePointedMaximal_of_residual_conj {L : Subgroup G}
       have hAX1 : A ≤ X := hAT.le.trans (hTle.trans inf_le_left)
       have hAXz : A ≤ conjugate X z := by
         have h1 : conjugate A z ≤ conjugate X z := map_mono hAX1
-        rwa [UnbalancedCorr.conjugate_eq_self_of_le_centralizer hAz] at h1
+        rwa [StandardType.GGPumpup.conjugate_eq_of_le_centralizer hAz] at h1
       exact hAXz.trans (Foote5.SolMax.le_coreActionKernel_of_ne hX hXz (Ne.symm hXz1))
   ·
     have hXa2 : conjugate X a = conjugate X z := hpair.resolve_left hXa1
@@ -194,8 +195,8 @@ theorem gsMirrorMaximal_of_conjugatePair {G : Type} [Group G] [Finite G] {L : Su
           have hYX := Foote5.SolMax.sup_conjugate_eq_of_fixedLayer ha ha rfl hYa hYpc hXa hXpc
             ⟨ha, hYa, hYpc⟩ hbN hbO hTX
             ((UnbalancedGS.gsFixedLayer_le_inf _ a).trans (inf_le_left.trans le_sup_left))
-          rw [UnbalancedCorr.conjugate_eq_self_of_le_centralizer hYa,
-            UnbalancedCorr.conjugate_eq_self_of_le_centralizer hXa, sup_idem, sup_idem] at hYX
+          rw [StandardType.GGPumpup.conjugate_eq_of_le_centralizer hYa,
+            StandardType.GGPumpup.conjugate_eq_of_le_centralizer hXa, sup_idem, sup_idem] at hYX
           rw [← hYX]
           exact ⟨hYF, ⟨e⟩⟩
         · have hpt := Foote5.SolMax.footePointedStep_of_gsWeakCorr hcorr hab

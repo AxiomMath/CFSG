@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCorePB1
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreC2Inv
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -51,9 +52,6 @@ theorem mem_and_mem_of_caseB2 (hc : PartC T Q P e u) (hT : T ≤ Q ⊔ P)
   · exact absurd (hc.commute a haQ b hbP) hab
   · exact absurd (hc.commute b hbQ a haP).symm hab
   · exact Or.inr ⟨haP, hbP⟩
-
-theorem conj_mul_eq_mul_conj (x c d : G) : x * (c * d) * x⁻¹ = x * c * x⁻¹ * (x * d * x⁻¹) := by
-  group
 
 theorem conj_cases_of_caseB2 (hc : PartC T Q P e u) (hT : T ≤ Q ⊔ P)
     (φ : P ≃* QuaternionGroup 2) {R : Subgroup G} (ψ : R ≃* QuaternionGroup 2) (heR : e ∈ R)

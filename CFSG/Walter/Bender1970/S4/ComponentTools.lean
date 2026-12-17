@@ -2,6 +2,12 @@ module
 
 public import CFSG.Walter.Bender1970.S4.Solvable
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.NormalizerEqOfNontrivialNormalInCoatom
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -34,13 +40,6 @@ theorem not_le_centralizer_self_of_isComponentOf {K A : Subgroup G} (hK : IsComp
   intro h
   obtain ⟨a, b, hab⟩ := exists_mul_ne_mul_of_isQuasisimple hK.2.2
   exact hab (Subtype.ext ((Subgroup.mem_centralizer_iff.mp (h a.2)) b b.2).symm)
-
-omit [Finite G] in
-theorem ne_bot_of_isComponentOf {K A : Subgroup G} (hK : IsComponentOf K A) : K ≠ ⊥ := by
-  intro h
-  apply not_le_centralizer_self_of_isComponentOf hK
-  rw [h]
-  exact bot_le
 
 theorem le_centralizer_of_isComponentOf_ne {K K' A : Subgroup G} (hK : IsComponentOf K A)
     (hK' : IsComponentOf K' A) (hne : K ≠ K') : K ≤ Subgroup.centralizer (K' : Set G) :=
@@ -130,15 +129,6 @@ theorem le_commutator_zpowers_of_not_le_centralizer {L : Subgroup G}
 end General
 
 omit [Finite G] in
-theorem map_conj_map_conj (K : Subgroup G) (a b : G) :
-    (K.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      K.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-omit [Finite G] in
 theorem normalizer_sSup_isComponentOf_eq [IsSimpleGroup G] {H K : Subgroup G}
     (hHco : IsCoatom H) (𝒯 : Subgroup G → Prop)
     (h𝒯 : ∀ (J : Subgroup G) (g : G), 𝒯 J → 𝒯 (J.map (MulAut.conj g).toMonoidHom))
@@ -147,7 +137,7 @@ theorem normalizer_sSup_isComponentOf_eq [IsSimpleGroup G] {H K : Subgroup G}
   set N := sSup {J | IsComponentOf J H ∧ 𝒯 J} with hNdef
   have hKN : K ≤ N := le_sSup ⟨hK, hPK⟩
   have hNH : N ≤ H := sSup_le fun J hJ => hJ.1.1
-  have hN1 : N ≠ ⊥ := fun h0 => ne_bot_of_isComponentOf hK (le_bot_iff.mp (h0 ▸ hKN))
+  have hN1 : N ≠ ⊥ := fun h0 => Bender37.ne_bot_of_isComponentOf hK (le_bot_iff.mp (h0 ▸ hKN))
   have hHN : H ≤ Subgroup.normalizer (N : Set G) := fun g hg =>
     mem_normalizer_sSup_of_map_mem
       (fun J hJ => ⟨isComponentOf_map_conj hJ.1 (Subgroup.le_normalizer hg), h𝒯 J g hJ.2⟩)
@@ -175,15 +165,15 @@ theorem le_normalizer_of_forall_map_conj_eq {Y K : Subgroup G} (hY : IsAStar Y)
   have hA2 : A.index = 2 := by
     rw [Subgroup.index_eq_two_iff]
     refine ⟨⟨g, hgY⟩, fun b => xor_iff_iff_not.mpr ⟨fun hbg hb => ?_, fun hb => ?_⟩⟩
-    · rw [hmemA, Subgroup.coe_mul, ← map_conj_map_conj] at hbg
+    · rw [hmemA, Subgroup.coe_mul, ← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj] at hbg
       rw [hmemA] at hb
       exact hK'K (hinj b K' K (hbg.trans hb.symm))
     · rw [hmemA] at hb
-      rw [hmemA, Subgroup.coe_mul, ← map_conj_map_conj]
+      rw [hmemA, Subgroup.coe_mul, ← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
       by_contra hne
       have h1 := huniq _ (Y.mul_mem b.2 hgY) _ b.2
-        (by rw [← map_conj_map_conj]; exact hne) hb
-      rw [← map_conj_map_conj] at h1
+        (by rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]; exact hne) hb
+      rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj] at h1
       exact hK'K (hinj b K' K h1)
   have hTA : (T : Subgroup G).subgroupOf Y ≤ A := fun x hx =>
     Subgroup.mem_subgroupOf.mpr (component_sylow_le_normalizer hY hK T hTY hx)
@@ -213,12 +203,12 @@ theorem isComponentOf_of_isComponentOf_inf_centralizer {H K J : Subgroup G}
     le_inf (CFSG.fittingSubgroupOf_le H) ((fittingSubgroupOf_le_centralizer_layer H).trans
       (Subgroup.centralizer_le (le_componentLayerOf_of_isComponentOf hK)))
   have hFs : Group.IsSolvable (CFSG.fittingSubgroupOf H) := by
-    have := CFSG.fittingSubgroupOf_isNilpotent H
+    have := OddStandard.HigherRank.YamadaG23.litFit_nilpotent H
     infer_instance
   have hJF : CFSG.fittingSubgroupOf H ≤ Subgroup.centralizer (J : Set G) :=
     Subgroup.le_centralizer_iff.mp (Subgroup.commutator_eq_bot_iff_le_centralizer.mp
       (isComponentOf_commutator_eq_bot_of_isSolvable hJ hFs hFC
-        (inf_le_left.trans (le_normalizer_of_isNormalIn (fittingSubgroupOf_isNormalIn H)))))
+        (inf_le_left.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (fittingSubgroupOf_isNormalIn H)))))
   have hJE : componentLayerOf H ≤ Subgroup.centralizer (J : Set G) := by
     refine sSup_le fun L hL => ?_
     by_cases hLK : L = K
@@ -278,7 +268,7 @@ theorem centralizer_le_and_eq_of_forall_isComponentOf [IsSimpleGroup G] {H K : S
   have hCN : C ≤ Subgroup.normalizer (N : Set G) := by
     intro g hg
     rw [hNeq]
-    refine mem_normalizer_sup (Subgroup.centralizer_le_normalizer _ hg) ?_
+    refine mem_normalizer_sup' (Subgroup.centralizer_le_normalizer _ hg) ?_
     exact mem_normalizer_sSup_of_map_mem
       (fun J hJ => ⟨isComponentOf_map_conj hJ.1 (Subgroup.le_normalizer hg), h𝒯 J g hJ.2⟩)
       (fun J hJ => ⟨isComponentOf_map_conj hJ.1 (Subgroup.le_normalizer (C.inv_mem hg)),
@@ -307,7 +297,7 @@ theorem exists_isComponentOf_of_le
     have hEY₀ : E ≤ Y₀ := sSup_le fun J hJ => hJ.1
     have hLEc : IsComponentOf L E := isComponentOf_of_le hLY₀ hLE' hEY₀
     have hEt : Y ⊓ Subgroup.centralizer ({x} : Set G) ≤ Subgroup.normalizer (E : Set G) :=
-      fun g hg => mem_normalizer_componentLayerOf (mem_normalizer_inf
+      fun g hg => mem_normalizer_componentLayerOf (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
         (mem_normalizer_componentLayerOf (Subgroup.le_normalizer hg.1))
         (Subgroup.le_normalizer hg.2))
     exact bender1970_2_3_subgroup hY hxY hx (hEY₀.trans inf_le_left) hEt hLEc

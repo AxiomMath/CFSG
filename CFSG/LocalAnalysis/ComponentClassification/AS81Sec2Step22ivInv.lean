@@ -44,7 +44,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -57,7 +56,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -66,7 +64,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -90,12 +87,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2S0LeQuotientTorus
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -107,11 +101,12 @@ public import Certificates.Certificate8
 public import Certificates.Certificate9
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -132,7 +127,7 @@ variable {A R : Subgroup G} {g : G} {E F : Subgroup G}
 theorem mem_normalizer_of_conj_mem_R (hF : Frame G A A R g E F) {r n : G} (hr : r ∈ R)
     (hr1 : r ≠ 1) (hn : n * r * n⁻¹ ∈ R) : n ∈ normalizer (A : Set G) := by
   have hstd := hF.base.hyp.standard
-  have hKte := AS76b.tightlyEmbedded_centralizer hstd
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hstd
   have hNK := AS76b.normalizer_centralizer_eq hstd
   rw [← hNK]
   by_contra hnK
@@ -151,12 +146,12 @@ theorem mem_R_of_mem_centralizer (hF : Frame G A A R g E F) {c : G}
     (hc2 : ∃ k : ℕ, c ^ 2 ^ k = 1) : c ∈ R := by
   obtain ⟨k, hk⟩ := hc2
   have hX : IsPGroup 2 (R ⊔ zpowers c : Subgroup G) :=
-    IsPGroup.to_sup_of_normal_left' hF.sylowR.isPGroup (Sec2Quot.isPGroup_zpowers_of_pow hk)
+    IsPGroup.to_sup_of_normal_left' hF.sylowR.isPGroup (HSFLit.Sec8.isPGroup_zpowers_of_pow hk)
       (zpowers_le.mpr hcR)
   have heq := hF.sylowR.eq_of_le le_sup_left
     (sup_le hF.sylowR.le (zpowers_le.mpr hcK)) hX
   rw [← heq]
-  exact mem_sup_right (mem_zpowers c)
+  exact Subgroup.mem_sup_right (mem_zpowers c)
 
 theorem exists_conj_eq_of_sq_mem (hF : Frame G A A R g E F) {x : G}
     (hxR : x ∈ normalizer (R : Set G)) (hx2 : ∀ r ∈ R, x * x * r * (x * x)⁻¹ = r) :
@@ -273,10 +268,10 @@ theorem card_inf_centralizer_le {x : G} (hxW : x ∈ normalizer (sec2W A E y : S
     have hc2 : ∃ k : ℕ, (u⁻¹ * x) ^ 2 ^ k = 1 := by
       obtain ⟨k, hk⟩ := hx2
       have hX : IsPGroup 2 (W ⊔ zpowers x : Subgroup G) :=
-        IsPGroup.to_sup_of_normal_left' (isPGroup_two_of_isElemAbelian hW)
-          (Sec2Quot.isPGroup_zpowers_of_pow hk) (zpowers_le.mpr hxW)
-      obtain ⟨j, hj⟩ := hX ⟨u⁻¹ * x, mul_mem (mem_sup_left (W.inv_mem (hUW hu)))
-        (mem_sup_right (mem_zpowers x))⟩
+        IsPGroup.to_sup_of_normal_left' (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hW)
+          (HSFLit.Sec8.isPGroup_zpowers_of_pow hk) (zpowers_le.mpr hxW)
+      obtain ⟨j, hj⟩ := hX ⟨u⁻¹ * x, mul_mem (Subgroup.mem_sup_left (W.inv_mem (hUW hu)))
+        (Subgroup.mem_sup_right (mem_zpowers x))⟩
       exact ⟨j, by simpa using congrArg Subtype.val hj⟩
     have hcR := mem_R_of_mem_centralizer hF hc (mul_mem (inv_mem huR) hxR) hc2
     have hc1 : u⁻¹ * x ≠ 1 := fun h => hxW' (by
@@ -309,7 +304,7 @@ theorem card_inf_centralizer_le {x : G} (hxW : x ∈ normalizer (sec2W A E y : S
         _ = 4 := by norm_num
     obtain ⟨δ, hδ⟩ := exists_commutatorHom hWc hrW
     set C₁ := W ⊓ centralizer ({x} : Set G) with hC₁
-    have hcount := Sec2Quot.card_map_mul_card_inf_ker δ (C₁.subgroupOf W)
+    have hcount := l2cr_su5t_card_map_mul_card_inf_ker δ (C₁.subgroupOf W)
     have hU₀W : U₀ ≤ W := inf_le_left.trans hUW
     have hC₁W : C₁ ≤ W := inf_le_left
     rw [Nat.card_congr (subgroupOfEquivOfLe hC₁W).toEquiv] at hcount

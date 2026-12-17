@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.CF3Sp
 public import CFSG.ClassicalInvolution.Q3.Q3VFrameComm
 public import CFSG.ClassicalInvolution.Q3.Q3VLocDef
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -62,10 +63,6 @@ theorem exists_ne_eq_of_inj {l : Fin (m + 1)} {p : Fin (m + 1) → Fin m}
   obtain ⟨j, hj⟩ := Finite.injective_iff_surjective.1 hinj q
   exact ⟨l.succAbove j, Fin.succAbove_ne l j, hj⟩
 
-private theorem natCard_gf3 : Nat.card (GaloisField 3 1) = 3 := by
-  rw [GaloisField.card 3 1 one_ne_zero]
-  norm_num
-
 theorem layerSub_eq (hm : 3 ≤ m) {Ω : Set (Subgroup G)} (hnonab : ∀ M ∈ Ω, ¬ Commutes M M)
     {K : Fin (m + 1) → Subgroup G} (_hK : IsMemberFrame Ω K) {l : Fin (m + 1)}
     {Θ : StatedSp m (GaloisField 3 1) →* G} (hΘ : IsLocLift m Ω (K l) Θ)
@@ -76,7 +73,7 @@ theorem layerSub_eq (hm : 3 ≤ m) {Ω : Set (Subgroup G)} (hnonab : ∀ M ∈ �
     layerSub Ω K a b = (pairEmbed (GaloisField 3 1) hpab).range.map Θ := by
   have hrange : (pairEmbed (GaloisField 3 1) hpab).range =
       pairPlaneSubgroup (GaloisField 3 1) m (p a) (p b) := by
-    rw [range_pairEmbed, pairPlaneSubgroup_eq3 natCard_gf3 hpab]
+    rw [range_pairEmbed, pairPlaneSubgroup_eq3 Q3Z.natCard_galoisField_three hpab]
   rw [hrange, pairPlaneSubgroup, Subgroup.map_iSup]
   apply le_antisymm
   · unfold layerSub

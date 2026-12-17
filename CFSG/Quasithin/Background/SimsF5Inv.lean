@@ -19,23 +19,11 @@ local notation:max "mat(" g ")" => ((g : GL6) : Matrix (Fin 6) (Fin 6) (ZMod 3))
 
 local instance inv_two : Invertible (2 : ZMod 3) := invertibleOfNonzero (by decide)
 
-theorem inv_mem_commSp_iff (g : GL6) (w : V6) :
-    w ∈ commSp g ↔ ∃ v : V6, mat(g) *ᵥ v - v = w := by
-  simp only [commSp, LinearMap.mem_range, Matrix.mulVecLin_apply, Matrix.sub_mulVec,
-    Matrix.one_mulVec]
-
-theorem inv_mulVec_mulVec {g : GL6} (hgg : g * g = 1) (v : V6) :
-    mat(g) *ᵥ (mat(g) *ᵥ v) = v := by
-  rw [Matrix.mulVec_mulVec, ← Units.val_mul, hgg, Units.val_one, Matrix.one_mulVec]
-
 theorem inv_neg_of_mem_commSp {w : GL6} (hww : w * w = 1) {a : V6} (ha : a ∈ commSp w) :
     mat(w) *ᵥ a = -a := by
-  obtain ⟨v, rfl⟩ := (inv_mem_commSp_iff w a).1 ha
-  rw [Matrix.mulVec_sub, inv_mulVec_mulVec hww]
+  obtain ⟨v, rfl⟩ := (mem_commSp_iff w a).1 ha
+  rw [Matrix.mulVec_sub, mulVec_mulVec_of_sq hww]
   exact (neg_sub _ _).symm
-
-theorem inv_bil_sub_left (u v c : V6) : bil (u - v) c = bil u c - bil v c := by
-  rw [bil_comm, bil_sub_right, bil_comm c u, bil_comm c v]
 
 theorem inv_bil_neg_right (u v : V6) : bil u (-v) = -bil u v := by
   have h := bil_smul_right (-1 : ZMod 3) u v
@@ -43,10 +31,10 @@ theorem inv_bil_neg_right (u v : V6) : bil u (-v) = -bil u v := by
 
 theorem inv_bil_commSp_fix {w : GL6} (hw : w ∈ OVq) {a c : V6} (ha : a ∈ commSp w)
     (hc : mat(w) *ᵥ c = c) : bil a c = 0 := by
-  obtain ⟨v, rfl⟩ := (inv_mem_commSp_iff w a).1 ha
+  obtain ⟨v, rfl⟩ := (mem_commSp_iff w a).1 ha
   have h := bil_mulVec_of_mem_OVq hw v c
   rw [hc] at h
-  rw [inv_bil_sub_left, h, sub_self]
+  rw [bil_sub_left, h, sub_self]
 
 theorem inv_decomp {w : GL6} (hww : w * w = 1) (v : V6) :
     v = (mat(w) *ᵥ v - v) + (-(v + mat(w) *ᵥ v)) ∧
@@ -55,7 +43,7 @@ theorem inv_decomp {w : GL6} (hww : w * w = 1) (v : V6) :
   · funext i
     simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply]
     exact (by decide : ∀ a b : ZMod 3, a = (b - a) + -(a + b)) _ _
-  · rw [Matrix.mulVec_neg, Matrix.mulVec_add, inv_mulVec_mulVec hww, add_comm]
+  · rw [Matrix.mulVec_neg, Matrix.mulVec_add, mulVec_mulVec_of_sq hww, add_comm]
 
 theorem inv_bil_nondeg {a : V6} (h : ∀ v, bil a v = 0) : a = 0 :=
   QV_nondeg.1 a fun y => by rw [QuadraticMap.polarBilin_apply_apply, polar_QV]; exact h y
@@ -65,7 +53,7 @@ theorem inv_isNondegSub {w : GL6} (hw : w ∈ OVq) (hww : w * w = 1) : IsNondegS
   apply inv_bil_nondeg
   intro v
   obtain ⟨hv, hc⟩ := inv_decomp hww v
-  have h1 : mat(w) *ᵥ v - v ∈ commSp w := (inv_mem_commSp_iff w _).2 ⟨v, rfl⟩
+  have h1 : mat(w) *ᵥ v - v ∈ commSp w := (mem_commSp_iff w _).2 ⟨v, rfl⟩
   have h2 := inv_bil_commSp_fix hw ha hc
   have h3 := hperp _ h1
   have : bil a v = bil a ((mat(w) *ᵥ v - v) + (-(v + mat(w) *ᵥ v))) := congrArg (bil a) hv
@@ -80,18 +68,18 @@ theorem inv_eq_of_commSp_eq {w w' : GL6} (hw : w ∈ OVq) (hw' : w' ∈ OVq) (hw
   obtain ⟨hv, hc⟩ := inv_decomp hww v
   set a := mat(w) *ᵥ v - v with ha_def
   set c := -(v + mat(w) *ᵥ v) with hc_def
-  have ha : a ∈ commSp w := (inv_mem_commSp_iff w _).2 ⟨v, rfl⟩
+  have ha : a ∈ commSp w := (mem_commSp_iff w _).2 ⟨v, rfl⟩
   have ha' : a ∈ commSp w' := h ▸ ha
   have hc' : mat(w') *ᵥ c = c := by
-    have hd : mat(w') *ᵥ c - c ∈ commSp w := h ▸ (inv_mem_commSp_iff w' _).2 ⟨c, rfl⟩
+    have hd : mat(w') *ᵥ c - c ∈ commSp w := h ▸ (mem_commSp_iff w' _).2 ⟨c, rfl⟩
     have h0 : mat(w') *ᵥ c - c = 0 := by
       apply hnd _ hd
       intro a'' ha''
       have ha''' : a'' ∈ commSp w' := h ▸ ha''
-      rw [inv_bil_sub_left]
+      rw [bil_sub_left]
       have e1 := inv_bil_commSp_fix hw ha'' hc
       have e2 := bil_mulVec_of_mem_OVq hw' (mat(w') *ᵥ c) a''
-      rw [inv_mulVec_mulVec hww', inv_neg_of_mem_commSp hww' ha''', inv_bil_neg_right] at e2
+      rw [mulVec_mulVec_of_sq hww', inv_neg_of_mem_commSp hww' ha''', inv_bil_neg_right] at e2
       rw [bil_comm] at e1
       have e3 : bil (mat(w') *ᵥ c) a'' = 0 := by rw [← e2, e1, neg_zero]
       rw [e3, e1, sub_zero]
@@ -104,7 +92,7 @@ theorem inv_mem_commSp_conj (g w : GL6) (u : V6) :
     u ∈ commSp (g * w * g⁻¹) ↔ mat(g⁻¹) *ᵥ u ∈ commSp w := by
   have hgi : mat(g⁻¹) * mat(g) = 1 := Units.inv_mul g
   have hig : mat(g) * mat(g⁻¹) = 1 := Units.mul_inv g
-  rw [inv_mem_commSp_iff, inv_mem_commSp_iff]
+  rw [mem_commSp_iff, mem_commSp_iff]
   constructor
   · rintro ⟨v, rfl⟩
     refine ⟨mat(g⁻¹) *ᵥ v, ?_⟩
@@ -145,7 +133,7 @@ theorem inv_hasTS_map (φ : V6 ≃ₗ[ZMod 3] V6) (hφ : ∀ v, qV (φ v) = qV v
 theorem inv_map_symm_map (φ : V6 ≃ₗ[ZMod 3] V6) (W : Sub6) :
     (W.map φ.toLinearMap).map φ.symm.toLinearMap = W := by
   ext x
-  simp only [Submodule.mem_map, LinearEquiv.coe_coe, exists_exists_and_eq_and,
+  simp only [Submodule.mem_map, LinearEquiv.coe_toLinearMap, exists_exists_and_eq_and,
     LinearEquiv.symm_apply_apply, exists_eq_right]
 
 theorem inv_hasTS_map_iff (φ : V6 ≃ₗ[ZMod 3] V6) (hφ : ∀ v, qV (φ v) = qV v) {W : Sub6} :
@@ -244,7 +232,7 @@ theorem inv_prod_eq {w : GL6} (hw : w ∈ OVq) (hww : w * w = 1) {n : ℕ} (u : 
   obtain ⟨hv, hc⟩ := inv_decomp hww v
   set a := mat(w) *ᵥ v - v with ha_def
   set c := -(v + mat(w) *ᵥ v) with hc_def
-  have ha : a ∈ commSp w := (inv_mem_commSp_iff w _).2 ⟨v, rfl⟩
+  have ha : a ∈ commSp w := (mem_commSp_iff w _).2 ⟨v, rfl⟩
   rw [hv, Matrix.mulVec_add, Matrix.mulVec_add, hneg a ha, inv_neg_of_mem_commSp hww ha, hfix c hc,
     hc]
 
@@ -406,7 +394,7 @@ theorem inv_dim {w : GL6} (hw : w ∈ MDot) (hw1 : w ≠ 1) (hww : w * w = 1) :
     apply Units.ext
     apply mat_eq_of_mulVec_eq
     intro v
-    have : mat(w) *ᵥ v - v ∈ commSp w := (inv_mem_commSp_iff w _).2 ⟨v, rfl⟩
+    have : mat(w) *ᵥ v - v ∈ commSp w := (mem_commSp_iff w _).2 ⟨v, rfl⟩
     rw [h, Submodule.mem_bot, sub_eq_zero] at this
     rw [this, Units.val_one, Matrix.one_mulVec]
   have h6 : Module.finrank (ZMod 3) (commSp w) ≠ 6 := by
@@ -485,7 +473,7 @@ theorem inv_conj_of_dim_eq {w₁ w₂ : GL6} (h₁ : w₁ ∈ MDot) (h₂ : w₂
   obtain ⟨f⟩ := inv_equiv_of_dim_eq h₁ h₂ hw₁ hw₂ hd
   have hnd : (QV.restrict (commSp w₁)).Nondegenerate := by
     obtain ⟨-, ⟨e₁⟩⟩ := inv_type h₁ hw₁
-    exact e₁.nondegenerate_iff.2 (QuadraticMap.nondegenerate_weightedSumSquares
+    exact e₁.nondegenerate_iff.2 (QuadraticMap.nondegenerate_weightedSumSquares_iff.mpr
       fun _ => isRegular_one)
   obtain ⟨g, hgO, hg⟩ := inv_conj_of_equiv (MDot_le_OVq h₁) (MDot_le_OVq h₂) hw₁ hw₂ hnd f
   obtain ⟨p, hpO, hpc, hgp⟩ := hP g hgO
@@ -608,7 +596,7 @@ theorem inv_exists_z {w : GL6} (hw : w ∈ MDot) (hww : w * w = 1)
 
 theorem inv_exists_f {w : GL6} (hw : w ∈ MDot) (hww : w * w = 1)
     (hd : Module.finrank (ZMod 3) (commSp w) = 2) : ∃ g ∈ MDot, g * fDot * g⁻¹ = w :=
-  inv_conj_of_dim_eq fDot_mem_MDot hw fDot_mul_self hww
+  inv_conj_of_dim_eq fDot_mem_MDot hw CFSG.Quasithin.SimsF5.mono_fDot_mul_self hww
     (by rw [commSp_fDot, finrank_V2minus, hd]) (inv_adjust_of_comm fDot invT_comm_fDot)
 
 theorem inv_classes :

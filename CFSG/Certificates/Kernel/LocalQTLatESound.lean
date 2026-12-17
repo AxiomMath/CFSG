@@ -7,6 +7,8 @@ import CFSG.Certificates.Kernel.LocalQTDiagExtSound
 import CFSG.Certificates.Kernel.LocalQTLatSixCSound
 import CFSG.Certificates.Kernel.LocalQTChainMSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermExtCheck
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -76,9 +78,6 @@ theorem coverG_intro {n F K : ℕ} {C : List Lvl} {Tm : MemG} {lab : List ℕ}
         (Nat.div (Nat.mul (chainF Tm.2.1) (chainF Tm.2.1)) k)
         (Nat.beq (Nat.mod (Nat.mul (chainF Tm.2.1) (chainF Tm.2.1)) k) 0))) reps) F
 
-theorem img_mul_lt {n s t i : ℕ} (hi : i < n) : P.img (P.mul n s t) i = P.img s (P.img t i) := by
-  rw [P.img_eq, P.mul, P.ofFn_eq, P.E_digit (fun j _ => by rw [P.img_eq]; omega) hi]
-
 theorem coverPt_of_memG {n : ℕ} {Tm : MemG} {a t b : ℕ}
     (h : memG n Tm (P.mul n (P.mul n a t) b) = true) : coverPt n Tm.2.1 a t b = true := by
   obtain ⟨G, C, W⟩ := Tm
@@ -87,11 +86,11 @@ theorem coverPt_of_memG {n : ℕ} {Tm : MemG} {a t b : ℕ}
   | cons lv C =>
     change orB (notB (andB (Nat.blt lv.1 n) (Nat.blt (P.img b lv.1) n)))
       (notB (Nat.beq (getK lv.2.1 (P.img a (P.img t (P.img b lv.1)))) 0)) = true
-    rw [P.orB_iff, P.notB_iff, P.notB_iff, P.andB_iff, P.blt_iff, P.blt_iff, P.beq_iff]
+    rw [P.orB_iff, P.notB_iff, P.notB_iff, P.andB_iff, blt_eq_true, blt_eq_true, beq_eq_true]
     by_cases hb : lv.1 < n ∧ P.img b lv.1 < n
     · refine Or.inr fun h0 => ?_
       have e : P.img (P.mul n (P.mul n a t) b) lv.1 = P.img a (P.img t (P.img b lv.1)) := by
-        rw [img_mul_lt hb.1, img_mul_lt hb.2]
+        rw [Syl.Pf24.img_mulS hb.1, Syl.Pf24.img_mulS hb.2]
       change Nat.blt (idxM n (lv :: C) (chainF (lv :: C)) _) (chainF (lv :: C)) = true at h
       rw [CFSG.KC.LQT.CM.idxM_sift] at h
       simp [CFSG.KC.LQT.CM.sift, e, h0] at h
@@ -108,7 +107,7 @@ theorem andB_coverPt (n : ℕ) (Tm : MemG) (a t b : ℕ) :
 theorem coverDQ_eq (n : ℕ) (Tm : MemG) (K : ℕ) (lab : List ℕ)
     (reps : List (ℕ × ℕ × List (List ℕ))) :
     coverDQ n (allChain n Tm.2.1) Tm K lab reps = coverD n Tm K lab reps := by
-  simp only [coverDQ, coverD, P.letB_eq, andB_coverPt]
+  simp only [coverDQ, coverD, Misc.E6Std.letB_eq', andB_coverPt]
 
 theorem allA_mono {α : Type} {f g : α → Bool} (h : ∀ x, f x = true → g x = true) :
     ∀ l : List α, allA l f = true → allA l g = true
@@ -127,7 +126,7 @@ theorem coverDQ_mono {n : ℕ} {A B : (ℕ → Bool) → Bool} (hAB : ∀ f, A f
   | r :: rs, h => by
     obtain ⟨h1, h2⟩ := P.andB_iff.1 h
     refine P.andB_iff.2 ⟨?_, coverDQ_mono (n := n) hAB Tm K lab rs h2⟩
-    simp only [P.letB_eq] at h1 ⊢
+    simp only [Misc.E6Std.letB_eq'] at h1 ⊢
     refine allA_mono (fun r' hr' => ?_) rs h1
     rw [P.orB_iff] at hr' ⊢
     exact hr'.imp id (hAB _)
@@ -143,14 +142,8 @@ theorem chainFrom_mono {n : ℕ} {f g : ℕ → Bool} (h : ∀ x, f x = true →
     rw [P.allN_iff] at hf ⊢
     intro j hj
     have hj' := hf j hj
-    rw [P.impB_iff, P.letB_eq] at hj' ⊢
+    rw [P.impB_iff, Misc.E6Std.letB_eq'] at hj' ⊢
     exact fun hu => chainFrom_mono h C _ (hj' hu)
-
-theorem memL_iff_mem (c : ℕ) : ∀ l : List ℕ, CFSG.KC.LQT.S.memL c l = true ↔ c ∈ l
-  | [] => by simp [CFSG.KC.LQT.S.memL]
-  | x :: l => by
-    change orB (Nat.beq c x) (CFSG.KC.LQT.S.memL c l) = true ↔ _
-    rw [P.orB_iff, Nat.beq_eq, memL_iff_mem c l, List.mem_cons]
 
 theorem coverDL_sound {n : ℕ} {Tm : MemG} {TE : List ℕ} {K : ℕ} {lab : List ℕ}
     {reps : List (ℕ × ℕ × List (List ℕ))} (h : coverDL n Tm TE K lab reps = true) :
@@ -158,11 +151,11 @@ theorem coverDL_sound {n : ℕ} {Tm : MemG} {TE : List ℕ} {K : ℕ} {lab : Lis
   rw [coverDL, P.andB_iff] at h
   rw [← coverDQ_eq]
   exact coverDQ_mono (fun f hf => chainFrom_mono (fun t ht =>
-    (P.allL_iff TE f).1 hf t ((memL_iff_mem t TE).1 ht)) Tm.2.1 (P.one n) h.1) Tm K lab reps h.2
+    (P.allL_iff TE f).1 hf t ((S.memL_iff t TE).1 ht)) Tm.2.1 (P.one n) h.1) Tm K lab reps h.2
 
 theorem coverNP_eq (n F : ℕ) (Tm : MemG) (reps : List (ℕ × ℕ × List (List ℕ))) :
     coverNP n F Tm reps = coverN n F Tm reps := by
-  simp only [coverNP, coverN, CFSG.KC.LQT.CM.strictN_eq, andB_coverPt]
+  simp only [coverNP, coverN, KS.Ord.strictN_eqO, andB_coverPt]
 
 @[expose] def repsWith {n : ℕ} (cs : List ℕ) (reps : List (Perm (Fin n) × ℕ × List (List ℕ))) :
     List (ℕ × ℕ × List (List ℕ)) :=
@@ -183,7 +176,7 @@ theorem repsCode_eq_with {n : ℕ} (c : LatCert (Perm (Fin n))) (cs : List ℕ)
     cases cs with
     | nil => simp [repsCodesOK] at h
     | cons k cs =>
-      rw [repsCodesOK, P.andB_iff, P.beq_iff] at h
+      rw [repsCodesOK, P.andB_iff, beq_eq_true] at h
       rw [List.map_cons, List.zipWith_cons_cons, h.1, ih cs h.2]
 
 theorem latG_sound {n : ℕ} (hn : n ≤ 32) (C : List Lvl) (MW : List (List (List ℕ))) (k : ℕ)

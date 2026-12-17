@@ -4,18 +4,14 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion2.C
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.NotConj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion3.Conj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
-
-private theorem tableVTrans_orderOf_eq_of_isConj {G : Type} [Group G] {a b : G}
-    (h : IsConj a b) : orderOf a = orderOf b := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  rw [← hc]
-  simpa [MulAut.conj_apply] using (MulEquiv.orderOf_eq (MulAut.conj c) a).symm
 
 private theorem tableVTrans_exists_conj_of_exists_conj {G : Type} [Group G] {a x b b' : G}
     (hb : ∃ k ∈ Gx a, k * x * k⁻¹ = b) (hb' : ∃ k ∈ Gx a, k * x * k⁻¹ = b') :
@@ -32,9 +28,9 @@ private theorem tableVTrans_orb2B_conj_az0 (hI : TwoHSInterface) {G : Type} [Gro
     {b : G} (hbA : IsConj a b) (habz : IsConj z (a * b)) :
     ∃ k ∈ Gx a, k * (a * z₀ : G) * k⁻¹ = b := by
   have hb_ord : orderOf b = 2 :=
-    (tableVTrans_orderOf_eq_of_isConj hbA).symm.trans h.orderOf_a
+    (orderOf_eq_of_isConj_class hbA).symm.trans h.orderOf_a
   have hab_ord : orderOf (a * b) = 2 :=
-    (tableVTrans_orderOf_eq_of_isConj habz).symm.trans h.orderOf_z
+    (orderOf_eq_of_isConj_class habz).symm.trans h.orderOf_z
   have ha2 : a ^ 2 = 1 := by rw [← h.orderOf_a]; exact pow_orderOf_eq_one a
   have hb2 : b ^ 2 = 1 := by rw [← hb_ord]; exact pow_orderOf_eq_one b
   have hab2 : (a * b) ^ 2 = 1 := by rw [← hab_ord]; exact pow_orderOf_eq_one (a * b)
@@ -51,12 +47,12 @@ private theorem tableVTrans_orb2B_conj_az0 (hI : TwoHSInterface) {G : Type} [Gro
       have h := habz
       rw [hba] at h
       rwa [show a * a = 1 from by rw [← pow_two]; exact ha2] at h
-    have hord := tableVTrans_orderOf_eq_of_isConj hz1
+    have hord := orderOf_eq_of_isConj_class hz1
     rw [h.orderOf_z, orderOf_one] at hord
     omega
   ·
     exfalso
-    exact not_isConj_of_isF5Type hI h (hbA.trans (hz₀.trans (isConj_iff.mpr ⟨k, hkb⟩)).symm)
+    exact not_isConj_of_isF5Type' hI h (hbA.trans (hz₀.trans (isConj_iff.mpr ⟨k, hkb⟩)).symm)
   ·
     exact ⟨k, hk, hkb⟩
   ·
@@ -66,10 +62,10 @@ private theorem tableVTrans_orb2B_conj_az0 (hI : TwoHSInterface) {G : Type} [Gro
     have hmc : a * b = k * (a * (b₀ : G)) * k⁻¹ := by
       rw [← hkb]; exact mul_conj_of_fix hkfix
     have ha_b : IsConj a (a * b) := hab₀A.trans (isConj_iff.mpr ⟨k, hmc.symm⟩)
-    exact not_isConj_of_isF5Type hI h (ha_b.trans habz.symm)
+    exact not_isConj_of_isF5Type' hI h (ha_b.trans habz.symm)
   ·
     exfalso
-    exact not_isConj_of_isF5Type hI h (hbA.trans (hu₀B.trans (isConj_iff.mpr ⟨k, hkb⟩)).symm)
+    exact not_isConj_of_isF5Type' hI h (hbA.trans (hu₀B.trans (isConj_iff.mpr ⟨k, hkb⟩)).symm)
 
 private theorem tableVTrans_orb2AB_conj_z0 (hI : TwoHSInterface) {G : Type} [Group G] {a z : G}
     (h : IsF5Type a z) {z₀ b₀ u₀ : ↥(Gx a)} (hF : TwoHSFacts ↥(Gx a) (GxSelf a) z₀ b₀ u₀)
@@ -77,9 +73,9 @@ private theorem tableVTrans_orb2AB_conj_z0 (hI : TwoHSInterface) {G : Type} [Gro
     {w : G} (hwz : IsConj z w) (hawA : IsConj a (a * w)) :
     ∃ k ∈ Gx a, k * (z₀ : G) * k⁻¹ = w := by
   have hw_ord : orderOf w = 2 :=
-    (tableVTrans_orderOf_eq_of_isConj hwz).symm.trans h.orderOf_z
+    (orderOf_eq_of_isConj_class hwz).symm.trans h.orderOf_z
   have haw_ord : orderOf (a * w) = 2 :=
-    (tableVTrans_orderOf_eq_of_isConj hawA).symm.trans h.orderOf_a
+    (orderOf_eq_of_isConj_class hawA).symm.trans h.orderOf_a
   have ha2 : a ^ 2 = 1 := by rw [← h.orderOf_a]; exact pow_orderOf_eq_one a
   have hw2 : w ^ 2 = 1 := by rw [← hw_ord]; exact pow_orderOf_eq_one w
   have haw2 : (a * w) ^ 2 = 1 := by rw [← haw_ord]; exact pow_orderOf_eq_one (a * w)
@@ -95,17 +91,17 @@ private theorem tableVTrans_orb2AB_conj_z0 (hI : TwoHSInterface) {G : Type} [Gro
     have hza : IsConj z a := by
       have h := hwz
       rwa [hwa] at h
-    exact not_isConj_of_isF5Type hI h hza.symm
+    exact not_isConj_of_isF5Type' hI h hza.symm
   ·
     exact ⟨k, hk, hkw⟩
   ·
     exfalso
     have ha_w : IsConj a w := hz₀a.trans (isConj_iff.mpr ⟨k, hkw⟩)
-    exact not_isConj_of_isF5Type hI h (ha_w.trans hwz.symm)
+    exact not_isConj_of_isF5Type' hI h (ha_w.trans hwz.symm)
   ·
     exfalso
     have ha_w : IsConj a w := hb₀A.trans (isConj_iff.mpr ⟨k, hkw⟩)
-    exact not_isConj_of_isF5Type hI h (ha_w.trans hwz.symm)
+    exact not_isConj_of_isF5Type' hI h (ha_w.trans hwz.symm)
   ·
     exfalso
     have hkfix : k * a * k⁻¹ = a := by
@@ -113,7 +109,7 @@ private theorem tableVTrans_orb2AB_conj_z0 (hI : TwoHSInterface) {G : Type} [Gro
     have hmc : a * w = k * (a * (u₀ : G)) * k⁻¹ := by
       rw [← hkw]; exact mul_conj_of_fix hkfix
     have hz_aw : IsConj z (a * w) := hau₀B.trans (isConj_iff.mpr ⟨k, hmc.symm⟩)
-    exact not_isConj_of_isF5Type hI h (hawA.trans hz_aw.symm)
+    exact not_isConj_of_isF5Type' hI h (hawA.trans hz_aw.symm)
 
 theorem tableV_exists_conj_orb2B (hI : TwoHSInterface) {G : Type} [Group G] {a z : G}
     (h : IsF5Type a z) (hF1 : Fusion1Facts a z) (hF2 : Fusion2Facts a z) {b b' : G}

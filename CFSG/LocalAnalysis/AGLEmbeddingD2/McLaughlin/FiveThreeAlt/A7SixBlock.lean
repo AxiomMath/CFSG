@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.BlockLift
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.NaturalBridgeHeart
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.EightTenOutcomeFive
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -42,21 +44,6 @@ end Setting
 
 section Alt7
 
-theorem not_isPGroup_two_alt7 : ¬ IsPGroup 2 (alternatingGroup (Fin 7)) := by
-  intro h
-  rw [IsPGroup.iff_card] at h
-  obtain ⟨n, hn⟩ := h
-  have hc : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-    rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-    simp [Nat.factorial]
-  rw [hc] at hn
-  have h3 : 3 ∣ 2 ^ n := hn ▸ (by norm_num : 3 ∣ 2520)
-  have := (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3)
-  omega
-
-theorem isSimpleGroupAlt7 : IsSimpleGroup (alternatingGroup (Fin 7)) :=
-  alternatingGroup.isSimpleGroup (by norm_num : 5 ≤ Nat.card (Fin 7))
-
 end Alt7
 
 section Image
@@ -66,7 +53,7 @@ variable {X : Type} [Group X] [Finite X] {T : Subgroup X} {L : Subgroup (X ⧸ g
 omit [Finite X] in
 theorem gnImg_blkE (eL : ↥L ≃* alternatingGroup (Fin 7)) (hD : ¬ gnD T ⊓ preL T L ≤ gnC T) :
     gnImg T (blkE T L) = L := by
-  have := isSimpleGroupAlt7
+  have := alt7_simple
   have : IsSimpleGroup ↥L := eL.isSimpleGroup
   apply le_antisymm
   · rintro _ ⟨e, he, rfl⟩
@@ -101,7 +88,7 @@ theorem gnImg_blkE (eL : ↥L ≃* alternatingGroup (Fin 7)) (hD : ¬ gnD T ⊓ 
 
 theorem gnImg_blkY (eL : ↥L ≃* alternatingGroup (Fin 7)) (hD : ¬ gnD T ⊓ preL T L ≤ gnC T) :
     gnImg T (blkY T L) = L := by
-  have := isSimpleGroupAlt7
+  have := alt7_simple
   have : IsSimpleGroup ↥L := eL.isSimpleGroup
   have hE := gnImg_blkE eL hD
   have hYiL : gnImg T (blkY T L) ≤ L := (Subgroup.map_mono blkY_le_blkE).trans hE.le
@@ -120,7 +107,7 @@ theorem gnImg_blkY (eL : ↥L ≃* alternatingGroup (Fin 7)) (hD : ¬ gnD T ⊓ 
       rfl
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((gnImg T (blkY T L)).subgroupOf L) with h | h
   · exfalso
-    apply not_isPGroup_two_alt7
+    apply alt7_not_pgroup
     have hL2 : IsPGroup 2 ↥L := by
       intro l
       obtain ⟨e, he, hel⟩ : (l : X ⧸ gnC T) ∈ gnImg T (blkE T L) := by rw [hE]; exact l.2
@@ -141,14 +128,6 @@ section Subnormal
 
 variable {X : Type} [Group X] [Finite X] {T : Subgroup X} {L : Subgroup (X ⧸ gnC T)}
 
-theorem isSubnormal_comap' {X Y : Type*} [Group X] [Group Y] {A B : Subgroup Y}
-    (h : IsSubnormal A B) (f : X →* Y) : IsSubnormal (A.comap f) (B.comap f) :=
-  h.comap f
-
-theorem isSubnormal_subgroupOf'' {G : Type*} [Group G] {A B : Subgroup G} (h : IsSubnormal A B) :
-    (A.subgroupOf B).IsSubnormal :=
-  h.subgroupOf
-
 omit [Finite X] in
 theorem preL_normalizer_blkE (g : X) (hg : g ∈ preL T L) : g ∈ Subgroup.normalizer (blkE T L : Set X) :=
   have := normal_gnD T
@@ -158,7 +137,7 @@ theorem preL_normalizer_blkE (g : X) (hg : g ∈ preL T L) : g ∈ Subgroup.norm
 omit [Finite X] in
 theorem isSubnormal_blkY (hL : IsComponentOf L ⊤) : IsSubnormal (blkY T L) ⊤ := by
   have h1 : IsSubnormal (preL T L) ⊤ := by
-    have := isSubnormal_comap' hL.2.1 (QuotientGroup.mk' (gnC T))
+    have := GN.isSubnormal_comap hL.2.1 (QuotientGroup.mk' (gnC T))
     rwa [Subgroup.comap_top] at this
   refine IsSubnormal.step blkY_le_blkE ?_ (IsSubnormal.step blkE_le_preL ?_ h1)
   · rw [Subgroup.normal_subgroupOf_iff_le_normalizer blkY_le_blkE]
@@ -169,7 +148,7 @@ theorem isSubnormal_blkY (hL : IsComponentOf L ⊤) : IsSubnormal (blkY T L) ⊤
 omit [Finite X] in
 theorem isSubnormal_blkY' (hL : IsComponentOf L ⊤) :
     ((blkY T L).subgroupOf (⊤ : Subgroup X)).IsSubnormal :=
-  isSubnormal_subgroupOf'' (isSubnormal_blkY hL)
+  IsSubnormal.subgroupOf (isSubnormal_blkY hL)
 
 end Subnormal
 
@@ -190,7 +169,7 @@ theorem blkY_inf_gnC_le (hX : GNSetting X T) : blkY T L ⊓ gnC T ≤ pCoreOf 2 
 
 theorem pCoreOf_blkY_le_gnC (eL : ↥L ≃* alternatingGroup (Fin 7))
     (hD : ¬ gnD T ⊓ preL T L ≤ gnC T) : pCoreOf 2 (blkY T L) ≤ gnC T := by
-  have := isSimpleGroupAlt7
+  have := alt7_simple
   have : IsSimpleGroup ↥L := eL.isSimpleGroup
   have hY := gnImg_blkY eL hD
   have hR2 : IsPGroup 2 (pCoreOf 2 (blkY T L)) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
@@ -218,7 +197,7 @@ theorem pCoreOf_blkY_le_gnC (eL : ↥L ≃* alternatingGroup (Fin 7))
     rw [h, Subgroup.mem_bot] at hmem
     exact (QuotientGroup.eq_one_iff r).1 (congrArg Subtype.val hmem)
   · exfalso
-    apply not_isPGroup_two_alt7
+    apply alt7_not_pgroup
     have hL2 : IsPGroup 2 ↥L := by
       intro l
       have hmem : (l : ↥L) ∈ (gnImg T (pCoreOf 2 (blkY T L))).subgroupOf L := by rw [h]; trivial
@@ -278,35 +257,21 @@ theorem noPQuotient_of_twoResidual_eq {K : Subgroup X} (hK : twoResidual K = K)
   have : y = x := Subtype.ext hyx
   rwa [this] at hy
 
-omit [Finite X] in
-theorem mem_pCore_iff_mem_pCoreOf (H : Subgroup X) (y : ↥H) :
-    y ∈ CFSG.pCore 2 ↥H ↔ (y : X) ∈ pCoreOf 2 H := by
-  exact ⟨fun h => ⟨y, h, rfl⟩, fun ⟨z, hz, e⟩ => (Subtype.ext e) ▸ hz⟩
-
 end Generic
 
 section Alt7Facts
 
-theorem exists_nonComm_alt7 :
-    ∃ a b : alternatingGroup (Fin 7), a * b ≠ b * a := by
-  refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩,
-    ⟨Equiv.swap 0 1 * Equiv.swap 1 3, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩, ?_⟩
-  intro h
-  have := congrArg Subtype.val h
-  revert this
-  decide
-
 theorem exists_ne_one_alt7 : ∃ a : alternatingGroup (Fin 7), a ≠ 1 := by
-  obtain ⟨a, b, h⟩ := exists_nonComm_alt7
+  obtain ⟨a, b, h⟩ := alt7_nonab
   by_contra hcon
   push Not at hcon
   exact h (by rw [hcon a, hcon b])
 
 theorem isQuasisimple_of_equiv_alt7 {Q : Type*} [Group Q] (e : Q ≃* alternatingGroup (Fin 7)) :
     CFSG.IsQuasisimple Q := by
-  have hs7 := isSimpleGroupAlt7
+  have hs7 := alt7_simple
   have hs : IsSimpleGroup Q := e.isSimpleGroup
-  obtain ⟨a, b, hab⟩ := exists_nonComm_alt7
+  obtain ⟨a, b, hab⟩ := alt7_nonab
   have hnc : ∃ x y : Q, x * y ≠ y * x := ⟨e.symm a, e.symm b, fun h => hab (by
     have := congrArg e h
     simpa using this)⟩
@@ -335,14 +300,6 @@ theorem isQuasisimple_of_equiv_alt7 {Q : Type*} [Group Q] (e : Q ≃* alternatin
 end Alt7Facts
 
 section AltHeartFacts
-
-theorem altHeart_add_self {n : ℕ} (a : altHeart n) : a + a = 0 := by
-  obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective a
-  have hx : x + x = 0 := Subtype.ext (funext fun i => by
-    have : ∀ t : ZMod 2, t + t = 0 := by decide
-    exact this _)
-  rw [← QuotientAddGroup.mk_add, hx]
-  rfl
 
 theorem exists_ne_zero_altHeart : ∃ a : altHeart 7, a ≠ 0 := by
   refine ⟨QuotientAddGroup.mk (pairEW (0 : Fin 7) 1), fun h => ?_⟩
@@ -603,7 +560,7 @@ theorem sq_eq_one_of_mem_blkN {x : X} (hx : x ∈ blkN T L) : x ^ 2 = 1 := by
   have h1 : S.φ ⟨x, hx⟩ * S.φ ⟨x, hx⟩ = 1 := by
     apply Multiplicative.toAdd.injective
     rw [toAdd_mul, toAdd_one]
-    exact altHeart_add_self _
+    exact LocalAnalysis.UniquenessCase.PartTwo.s16e_twoAR_altHeart_add_self _
   have h2 : (⟨x, hx⟩ : ↥(blkN T L)) * ⟨x, hx⟩ = 1 := S.hφ.1 (by rw [map_mul, map_one, h1])
   rw [sq]
   exact congrArg Subtype.val h2
@@ -647,7 +604,7 @@ theorem alphaY_ker : (alphaY S).ker = CFSG.pCore 2 ↥(blkY T L) := by
       rw [h3, map_one]
   have key2 : QuotientGroup.mk' (gnC T) (y : X) = 1 ↔ (y : X) ∈ gnC T :=
     QuotientGroup.eq_one_iff (y : X)
-  rw [MonoidHom.mem_ker, key, key2, mem_pCore_iff_mem_pCoreOf, pCoreOf_blkY_eq S.hX S.eL S.hD]
+  rw [MonoidHom.mem_ker, key, key2, ASVolI.burnsideJ7_mem_pCore_iff, pCoreOf_blkY_eq S.hX S.eL S.hD]
   exact ⟨fun h => ⟨y.2, h⟩, fun h => h.2⟩
 
 include S in

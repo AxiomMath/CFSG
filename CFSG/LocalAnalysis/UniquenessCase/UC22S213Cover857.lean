@@ -17,6 +17,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P22i
 import CFSG.LocalAnalysis.UniquenessCase.UC22P20c
 import CFSG.LocalAnalysis.UniquenessCase.UC22P20e
 import CFSG.Adapters.StatedPSLTwoSeven
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -209,7 +210,7 @@ theorem uc22s213_closed_of_psu4 (hGA : GriessAllModelsStatement) {M L : Subgroup
       have := uc22p22i_lt_of_primitive hpp h2f
       omega
     have hq1 : r ∣ 2 ^ f + 1 := by
-      have hfac := CFSG.Timmesfeld.IsPrimitivePrimeDivisor.two_pow_two_mul_sub_one f
+      have hfac := two_pow_double_sub_one f
       have hd : r ∣ (2 ^ f - 1) * (2 ^ f + 1) := by
         rw [← hfac]
         exact hpp.dvd
@@ -281,7 +282,7 @@ theorem uc22s213_closed_of_psp4 (hGA : GriessAllModelsStatement) {M L : Subgroup
         have := uc22p22i_lt_of_primitive hpp h2f
         omega
       have hq1 : r ∣ 2 ^ f + 1 := by
-        have hfac := CFSG.Timmesfeld.IsPrimitivePrimeDivisor.two_pow_two_mul_sub_one f
+        have hfac := two_pow_double_sub_one f
         have hd : r ∣ (2 ^ f - 1) * (2 ^ f + 1) := by
           rw [← hfac]
           exact hpp.dvd
@@ -446,7 +447,7 @@ theorem uc22s213_closed_of_psl5 (hGA : GriessAllModelsStatement) {M L : Subgroup
         ·
           have hfo : Odd f := Nat.not_even_iff_odd.mp hfe
           have h5d : ¬ 5 ∣ 2 ^ f - 1 := by
-            have hmod := CFSG.SignalizerFunctorTheorem.McBride.NearSolvable.two_pow_mod_five hfo
+            have hmod := two_pow_odd_mod_five hfo
             intro h5
             have h1 : 2 ^ f % 5 = 1 := by
               have h0 : (2 ^ f - 1) % 5 = 0 := Nat.dvd_iff_mod_eq_zero.mp h5
@@ -500,7 +501,7 @@ theorem uc22s213_closed_of_psu5 (hGA : GriessAllModelsStatement) {M L : Subgroup
         obtain ⟨r, hpp⟩ := CFSG.Timmesfeld.exists_isPrimitivePrimeDivisor hk2 hk6
         have h2f : 0 < 2 * f := by omega
         have hdvd : r ∣ 2 ^ f + 1 := by
-          have hfac := CFSG.Timmesfeld.IsPrimitivePrimeDivisor.two_pow_two_mul_sub_one f
+          have hfac := two_pow_double_sub_one f
           have hd : r ∣ (2 ^ f - 1) * (2 ^ f + 1) := by
             rw [← hfac]
             exact hpp.dvd
@@ -530,7 +531,7 @@ theorem uc22s213_closed_of_psu5 (hGA : GriessAllModelsStatement) {M L : Subgroup
       ·
         have hfo : Odd f := Nat.not_even_iff_odd.mp hfe
         have h3mod : 2 ^ f % 3 = 2 :=
-          CFSG.SignalizerFunctorTheorem.McBride.NearSolvable.two_pow_mod_three hfo
+          two_pow_mod_three_odd hfo
         have h3d : 3 ∣ 2 ^ f + 1 := by
           rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod, h3mod]
         have he : exceptionalOrders .PSU 5 2 f = (1, 1) := rfl

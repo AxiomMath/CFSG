@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieSL2
 public import CFSG.ClassicalInvolution.SolvableCase.SL2Three
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -11,16 +12,6 @@ open Subgroup CFSG.Open CFSG.ComponentClassification.AS76b CFSG.ClassicalInvolut
 open scoped MatrixGroups commutatorElement
 
 variable {H : Type*} [Group H] {F : Type*} [Field F] {B T X : Subgroup H}
-
-theorem exists_mul_of_mem_sup_of_le_centralizer {T C : Subgroup H}
-    (hC : C ≤ centralizer (T : Set H)) {x : H} (hx : x ∈ T ⊔ C) : ∃ t ∈ T, ∃ c ∈ C, x = t * c := by
-  have hTC : T ≤ normalizer (C : Set H) := fun t ht =>
-    centralizer_le_normalizer _ ((Subgroup.le_centralizer_iff.mp hC) ht)
-  have := coe_mul_of_left_le_normalizer_right T C hTC
-  have hx' : x ∈ ((T ⊔ C : Subgroup H) : Set H) := hx
-  rw [this] at hx'
-  obtain ⟨t, ht, c, hc, rfl⟩ := hx'
-  exact ⟨t, ht, c, hc, rfl⟩
 
 theorem Hyp46.mem_of_twoGroup [Finite H] (h : Hyp46 B T X) {Q : Subgroup H} (hQB : Q ≤ T ⊔ B)
     (hQ2 : IsPGroup 2 Q) (hTQ : T ≤ normalizer (Q : Set H)) (hTQ1 : T ⊓ Q = ⊥)
@@ -48,7 +39,7 @@ theorem Hyp46.mem_of_twoGroup [Finite H] (h : Hyp46 B T X) {Q : Subgroup H} (hQB
   have hKne : ¬ S ≤ K := by
     intro hSK
     have hQC : Q ≤ centralizer (T : Set H) := fun q hq =>
-      (Subgroup.mem_inf.mp (hKQ q (hSK (mem_sup_right hq)) hq)).2
+      (Subgroup.mem_inf.mp (hKQ q (hSK (Subgroup.mem_sup_right hq)) hq)).2
     have hTC : T ≤ centralizer (Q : Set H) := Subgroup.le_centralizer_iff.mp hQC
     have hT1 : T = ⊥ := by rw [← hfaith]; exact (inf_eq_left.mpr hTC).symm
     have := h.four_le
@@ -81,16 +72,16 @@ theorem Hyp46.mem_of_twoGroup [Finite H] (h : Hyp46 B T X) {Q : Subgroup H} (hQB
     intro t ht
     have e1 : a * t * a⁻¹ = t'⁻¹ * ((y : H) * t * (y : H)⁻¹) * t' := by rw [hya]; group
     rw [e1]
-    exact K.mul_mem (K.mul_mem (K.inv_mem (mem_sup_left ht')) (hyNK t (mem_sup_left ht)))
-      (mem_sup_left ht')
+    exact K.mul_mem (K.mul_mem (K.inv_mem (Subgroup.mem_sup_left ht')) (hyNK t (Subgroup.mem_sup_left ht)))
+      (Subgroup.mem_sup_left ht')
   have haC : a ∉ C := by
     intro haC
     apply hyK
     rw [mem_subgroupOf, hya]
-    exact K.mul_mem (mem_sup_left ht') (mem_sup_right haC)
+    exact K.mul_mem (Subgroup.mem_sup_left ht') (Subgroup.mem_sup_right haC)
   have hφC : ∀ t ∈ T, a * t * a⁻¹ * t⁻¹ ∈ C := by
     intro t ht
-    refine hKQ _ (K.mul_mem (haT t ht) (K.inv_mem (mem_sup_left ht))) ?_
+    refine hKQ _ (K.mul_mem (haT t ht) (K.inv_mem (Subgroup.mem_sup_left ht))) ?_
     have e1 : a * t * a⁻¹ * t⁻¹ = a * (t * a⁻¹ * t⁻¹) := by group
     rw [e1]
     exact Q.mul_mem ha ((mem_normalizer_iff.mp (hTQ ht) _).mp (Q.inv_mem ha))
@@ -141,7 +132,7 @@ theorem Hyp46.false_of_centralInv_mem [Finite H] [Finite F] (h : Hyp46 B T X) (e
     (hF : Odd (Nat.card F)) (hz : centralInv e ∈ X) : False := by
   have hBX : B ≤ normalizer (X : Set H) := fun b hb =>
     h.inf_centralizer_le hz (centralInv_ne_one e hF) 1 (by simpa using centralInv_sq e)
-      (Subgroup.mem_inf.mpr ⟨mem_sup_right hb, by
+      (Subgroup.mem_inf.mpr ⟨Subgroup.mem_sup_right hb, by
         rw [mem_centralizer_singleton_iff]
         exact (mem_centralizer_iff.mp (centralInv_mem_centralizer e)) b hb⟩)
   have hTC := h.le_centralizer_of_le_normalizer e hF h.le_normalizer hBX
@@ -277,7 +268,7 @@ theorem Hyp46.centralInv_mem_of_le_sup [Finite H] [Finite F] (h : Hyp46 B T X) (
         · rw [h2]; exact centralInv_mem_centralizer e
     · exact h1
   have hb₂N : b₂ ∈ normalizer (X : Set H) := by
-    refine h.inf_centralizer_le_of_mem ht₂ ht₂1 (Subgroup.mem_inf.mpr ⟨mem_sup_right hb₂, ?_⟩)
+    refine h.inf_centralizer_le_of_mem ht₂ ht₂1 (Subgroup.mem_inf.mpr ⟨Subgroup.mem_sup_right hb₂, ?_⟩)
     rw [mem_centralizer_singleton_iff]
     have := hb₂t b₂ hb₂
     calc b₂ * t₂ = t₂ * b₂ * t₂⁻¹ * t₂ := by rw [this]; group
@@ -288,10 +279,6 @@ theorem Hyp46.centralInv_mem_of_le_sup [Finite H] [Finite F] (h : Hyp46 B T X) (
   have e1 : t₁ * b₂ * t₁⁻¹ * b₂⁻¹ = t₁ * (b₂ * t₁⁻¹ * b₂⁻¹) := by group
   rw [e1]
   exact X.mul_mem (h.le_X ht₁) ((mem_normalizer_iff.mp hb₂N _).mp (X.inv_mem (h.le_X ht₁)))
-
-private theorem sl2Three_centralizer_Q_aux :
-    ∀ x : SL(2, ZMod 3), (∀ y : SL(2, ZMod 3), y ^ 4 = 1 → x * y = y * x) → x = 1 ∨ x = -1 := by
-  decide +kernel
 
 noncomputable def sl2EquivThree [Finite F] (h3 : Nat.card F = 3) : SL(2, F) ≃* SL(2, ZMod 3) := by
   classical

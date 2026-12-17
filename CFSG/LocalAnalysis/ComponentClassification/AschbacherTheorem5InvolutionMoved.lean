@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5InvolutionOrderFour
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5InvolutionDiagonal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OddCore
 
 public section
 

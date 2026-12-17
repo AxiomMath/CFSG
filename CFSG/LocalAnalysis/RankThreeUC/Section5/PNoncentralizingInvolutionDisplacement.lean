@@ -9,6 +9,9 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P22vb
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.CommRankDef
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.FaithfulPImageVocabulary.FaithfulPImageVocabulary
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -44,7 +47,7 @@ theorem mem_normalizer_twoCoreCommutator (hS : Setting G p P T B) {t : G} (ht : 
     hS.abelian hS.oddOrder hS.prod_comm.symm).2 t ht
   obtain ⟨hnT, hnB⟩ := Subgroup.mem_inf.mp hn
   have hnS : n ∈ Subgroup.normalizer ((twoCoreCommutator T B : Subgroup G) : Set G) :=
-    NotIsPrimePowTwoPowSubOne.mem_normalizer_commutator_of
+    mem_normalizer_commutator_of_mem
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (B ⊔ T) (Subgroup.mem_sup_right hnT)) hnB
   have hsS : s ∈ twoCoreCommutator T B := hs
   exact Subgroup.mul_mem _ (Subgroup.le_normalizer hsS) hnS
@@ -107,7 +110,7 @@ theorem exists_linearIndependent_pair (hc : BinaryActionRankCounterexample G p P
   have hPE : ¬ P ≤ E := fun h => by
     rw [Subgroup.relIndex_eq_one.mpr h] at hidx
     exact hc.oddPrimeClassTwoAction.setting.prime.one_lt.ne hidx
-  obtain ⟨x, hxP, hxE⟩ := IsConcreteLE.not_le_iff_exists.mp hPE
+  obtain ⟨x, hxP, hxE⟩ := not_le_iff_exists_mem_notMem.mp hPE
   have hxu : ρ x u ∈ fixedSubmodule ρ E := apply_mem_fixedSubmodule hc hEP hxP hu
   have hxu0 : ρ x u ≠ 0 := by
     intro h
@@ -132,7 +135,7 @@ theorem exists_apply_ne_of_inverts (hc : BinaryActionRankCounterexample G p P T 
   have hPE : ¬ P ≤ E := fun h => by
     rw [Subgroup.relIndex_eq_one.mpr h] at hidx
     exact hS.prime.one_lt.ne hidx
-  obtain ⟨x, hxP, hxE⟩ := IsConcreteLE.not_le_iff_exists.mp hPE
+  obtain ⟨x, hxP, hxE⟩ := not_le_iff_exists_mem_notMem.mp hPE
   by_contra hall
   push Not at hall
   have hmul : ∀ (a b : G) (w : V), ρ (a * b) w = ρ a (ρ b w) := fun a b w => by rw [map_mul]; rfl
@@ -183,7 +186,7 @@ theorem lt_commRank_of_not_mem_centralizer (hc : BinaryActionRankCounterexample 
   have hF := hc.faithfulBinaryIrreducibleAction
   have hP : P.Normal := hF.normal
   have : FiniteDimensional (ZMod 2) V :=
-    CFSG.LinearAlgebra.CoprimeActions.IrreducibleFiniteGroupFiniteDimensional.finiteDimensional_of_irreducible
+    finiteDimensional_of_irreducible
       ρ hF.irreducible
   have : Fintype ↥(Delta p P ρ) := Fintype.ofFinite _
   have h520 := cyclic_actor_and_hyperplane_transitivity_and_irreducible_commutator_action hc
@@ -223,7 +226,7 @@ theorem lt_commRank_of_not_mem_centralizer (hc : BinaryActionRankCounterexample 
     have hsS : s ∈ twoCoreCommutator T B := hs
     obtain ⟨hnT, hnB⟩ := Subgroup.mem_inf.mp hn
     have hnD : n ∈ Subgroup.normalizer (D₀ : Set G) :=
-      NotIsPrimePowTwoPowSubOne.mem_normalizer_commutator_of hnB (hS.normT hnT)
+      mem_normalizer_commutator_of_mem hnB (hS.normT hnT)
     have hsD : s ∈ Subgroup.normalizer (D₀ : Set G) := by
       have h1 : s = t * n⁻¹ := by rw [hsn, mul_inv_cancel_right]
       rw [h1]
@@ -370,7 +373,7 @@ theorem lt_commRank_of_not_mem_centralizer_of_orderOf_eq_two (hc : BinaryActionR
   obtain ⟨Q, hQ⟩ := h2.exists_le_sylow
   obtain ⟨x, hx⟩ := MulAction.exists_smul_eq G T₀ Q
   have htQ : t ∈ (Q : Subgroup G) := hQ (Subgroup.mem_zpowers t)
-  rw [← hx, NotIsPrimePowTwoPowSubOne.mem_smul_sylow_iff, hT₀] at htQ
+  rw [← hx, mem_smul_sylow, hT₀] at htQ
   have hord : orderOf (x⁻¹ * t * x) = 2 := by
     have h := (MulAut.conj x⁻¹).orderOf_eq t
     rw [MulAut.conj_apply, inv_inv] at h

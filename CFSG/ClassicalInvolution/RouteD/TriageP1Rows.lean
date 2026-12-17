@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.SmallTwinChainAssembly
 public import CFSG.ClassicalInvolution.RouteD.TwinSL4BridgeMain
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.ClassicalInvolution.ModelFacts.OddCover.Standard
 
 public section
 
@@ -125,7 +127,7 @@ theorem twinSp2Chain (h : ProductOfTwoP1Rows p f) (hlink : TwinSp2Linked p f) :
   obtain ⟨Λ⟩ := hshape.nonempty_spLayer
   obtain ⟨j₀, hj₀, hKj₀⟩ := SpLayer.exists_other_of_self S.five (mem_conjClass_self K) S.cls Λ
   obtain ⟨K₁, K₂, z₁, hK₁, hK₂, hz₁, c02, p01, p12, hK₂i⟩ :=
-    exists_chain_of_layer S.odd S.five (center_eq_bot hnab) S.inClass S.exact S.ih
+    exists_chain_of_layer S.odd S.five (center_eq_bot_of_nonabelian hnab) S.inClass S.exact S.ih
       (mem_conjClass_self K) (single_class K) S.cls S.p1 Λ.D Λ.i₁
       (by have := Λ.card_eq; omega) Λ.rest
       (by
@@ -144,7 +146,7 @@ theorem twinSU4ChainData (h : ProductOfTwoP1Rows p f) (hlink : TwinSU4Linked p f
   obtain ⟨Λ⟩ := hshape.nonempty_suLayer
   obtain ⟨j₀, hj₀, hKj₀⟩ := Λ.exists_other_of_self S.odd S.five (mem_conjClass_self K) S.cls
   obtain ⟨K₁, K₂, z₁, hK₁, hK₂, hz₁, c02, p01, p12, hK₂i⟩ :=
-    exists_chain_of_layer S.odd S.five (center_eq_bot hnab) S.inClass S.exact S.ih
+    exists_chain_of_layer S.odd S.five (center_eq_bot_of_nonabelian hnab) S.inClass S.exact S.ih
       (mem_conjClass_self K) (single_class K) S.cls S.p1 Λ.D Λ.i₁
       (by have := Λ.card_eq; omega) Λ.rest
       (by
@@ -162,7 +164,7 @@ theorem twinSL4Bridge (h : ProductOfTwoP1Rows p f)
     TwinSL4Bridge p f := by
   intro G _ _ _ hnab K z S hshape β hβ t ht hKβ j hjΩ hjK hjβ hj12 hp01 hp02
   classical
-  have hcen := center_eq_bot hnab
+  have hcen := center_eq_bot_of_nonabelian hnab
   have hΩ : InClass p f (conjClass K) := S.inClass
   have hex := S.exact
   have hf : 0 < f := pos_of_five_le S.five
@@ -196,7 +198,7 @@ theorem twinSL4Bridge (h : ProductOfTwoP1Rows p f)
     hbig hβΩ ht
   have hnotK : ¬ K ≤ Subgroup.centralizer ({t} : Set G) :=
     S.not_le_centralizer_of_linear hcen (mem_conjClass_self K) hβΩ ht ⟨W₀, hW₀⟩
-  have hKx₀ : K ≤ Subgroup.centralizer ({x₀} : Set G) := le_centralizer_of_commutes (hjK 1) hx₀.mem
+  have hKx₀ : K ≤ Subgroup.centralizer ({x₀} : Set G) := Q3.Q3W.le_centralizer_of_commutes3 (hjK 1) hx₀.mem
   have htx : t ≠ x₀ := by
     intro h'
     apply hnotK
@@ -204,7 +206,7 @@ theorem twinSL4Bridge (h : ProductOfTwoP1Rows p f)
     exact hKx₀
   have hj1β : Commutes β (j 1) := hjβ 1 (by decide)
   have hj1t : j 1 ∈ centralizingMembers (conjClass K) {t} :=
-    ⟨hjΩ 1, le_centralizer_of_commutes (Commutes.symm hj1β) ht.mem⟩
+    ⟨hjΩ 1, Q3.Q3W.le_centralizer_of_commutes3 (Commutes.symm hj1β) ht.mem⟩
   have hj1ne : j 1 ≠ β := fun h' =>
     not_commutes_of_linearBlockStandardPair hW₀ (h' ▸ hjK 1)
   have hj1T : j 1 ≠ T := by
@@ -223,7 +225,7 @@ theorem twinSL4Bridge (h : ProductOfTwoP1Rows p f)
   have hnc : ¬ Commutes β (j 0) := by
     intro hc
     have h1 : j 0 ≤ Subgroup.centralizer ({t} : Set G) :=
-      le_centralizer_of_commutes (Commutes.symm hc) ht.mem
+      Q3.Q3W.le_centralizer_of_commutes3 (Commutes.symm hc) ht.mem
     have h2 : j 0 ≤ Subgroup.centralizer ({x₀} : Set G) := fun n hn =>
       mem_centralizer_right_of_mul (hj0 hn) (h1 hn)
     exact S.not_le_centralizer_of_linear hcen (hjΩ 0) (hjΩ 1) hx₀ hp01 h2

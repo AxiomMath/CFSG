@@ -45,9 +45,6 @@ theorem card_le_two_of_central_of_extraspecial_s3 [Finite G] {Y D K : Subgroup G
     _ ≤ Nat.card (Subgroup.center ↥D) := Subgroup.card_le_of_le hle
     _ = 2 := hc
 
-theorem comm_of_isElemAbelian {E : Subgroup G} (hE : IsElemAbelian 2 E) {a b : G} (ha : a ∈ E)
-    (hb : b ∈ E) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hE ha hb
-
 theorem centralizes_conjClosure {U V K H Mc : Subgroup G} (hU : IsElemAbelian 2 U)
     (hVU : V ≤ U) (hKU : K ≤ U) (hHMc : H ≤ Mc) (hKN : Mc ≤ Subgroup.normalizer (K : Set G)) :
     ∀ k ∈ K, ∀ y ∈ conjClosure V H, k * y = y * k := by
@@ -58,7 +55,7 @@ theorem centralizes_conjClosure {U V K H Mc : Subgroup G} (hU : IsElemAbelian 2 
     have hhN : h⁻¹ ∈ Subgroup.normalizer (K : Set G) := Subgroup.inv_mem _ (hKN (hHMc hh))
     have hk' : h⁻¹ * k * h ∈ K := by
       simpa using (Subgroup.mem_normalizer_iff.mp hhN k).mp hk
-    have hcomm := comm_of_isElemAbelian hU (hKU hk') (hVU hv)
+    have hcomm := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hU (hKU hk') (hVU hv)
     calc k * (h * v * h⁻¹) = h * ((h⁻¹ * k * h) * v) * h⁻¹ := by group
       _ = h * (v * (h⁻¹ * k * h)) * h⁻¹ := by rw [hcomm]
       _ = h * v * h⁻¹ * k := by group

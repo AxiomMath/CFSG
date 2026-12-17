@@ -89,7 +89,7 @@ theorem up34C2Inn_F4_of_kinds (hI : Char2Hrat Tag.F4 .inner) (hS : Char2Hrat Tag
       · exact hE'.2
       · exact absurd ht' (by decide)
       · exact absurd ht' (by decide)
-    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
     rw [hq2] at hFcard
     exact not_up34Pumpup_of_equiv_adjoint_two (Or.inl rfl) hI hS hD hE q.exponent_pos hFcard θ x
   | _ => exact hF.elim
@@ -107,7 +107,7 @@ theorem up34C2Inn_E7_of_kinds (hI : Char2Hrat Tag.E7 .inner) (hS : Char2Hrat Tag
       · exact hE'.2
       · exact absurd ht' (by decide)
       · exact absurd ht' (by decide)
-    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
     rw [hq2] at hFcard
     exact not_up34Pumpup_of_equiv_adjoint_two (Or.inr (Or.inr (Or.inl rfl))) hI hS hD hE
       q.exponent_pos hFcard θ x
@@ -126,7 +126,7 @@ theorem up34C2Inn_E8_of_kinds (hI : Char2Hrat Tag.E8 .inner) (hS : Char2Hrat Tag
       · exact hE'.2
       · exact absurd ht' (by decide)
       · exact absurd ht' (by decide)
-    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
     rw [hq2] at hFcard
     exact not_up34Pumpup_of_equiv_adjoint_two (Or.inr (Or.inr (Or.inr rfl))) hI hS hD hE
       q.exponent_pos hFcard θ x

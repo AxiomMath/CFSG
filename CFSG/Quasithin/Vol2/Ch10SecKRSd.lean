@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKRSc
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57SL
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -192,7 +193,7 @@ theorem nr_mul_self (r : Multiplicative (Fin 4 → ZMod 2)) : nr r * nr r = 1 :=
     apply Multiplicative.toAdd.injective
     funext k
     simp only [toAdd_mul, toAdd_one, Pi.add_apply, Pi.zero_apply]
-    exact zmod2_add_self _
+    exact two_add_self _
   rw [this, map_one]
 
 theorem nr_single_mem_theta (j : Fin 4) : nr (Multiplicative.ofAdd (Pi.single j 1)) ∈ theta Q1 := by

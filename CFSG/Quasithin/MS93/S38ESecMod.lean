@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S38EIrr
 public import CFSG.Quasithin.MS93.S38ESec
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -74,11 +75,6 @@ end Pairing
 section Card
 
 variable {G H : Type*} [Group G] [Group H]
-
-theorem card_map_eq_relIndex_ker (f : G →* H) (A : Subgroup G) :
-    Nat.card (A.map f) = f.ker.relIndex A := by
-  rw [← MonoidHom.domRestrict_range, ← Subgroup.index_ker, MonoidHom.ker_domRestrict]
-  rfl
 
 theorem fixV_ne_bot_of_isPGroup {F : Type*} [CommGroup F] [Finite F] [Nontrivial F]
     (hsq : ∀ v : F, v ^ 2 = 1) {P : Subgroup (MulAut F)} (hP : IsPGroup 2 ↥P) :
@@ -289,7 +285,7 @@ theorem secRho_eq_one_of_mem {P : Subgroup U₀} (hPG : P ≤ G₀)
     simpa using this
 
 theorem le_card_eS : e ≤ Nat.card (hS.eS lam hlam1) := by
-  rw [card_map_eq_relIndex_ker]
+  rw [card_map_eq_relIndex]
   have h1 := hS.le_relIndex_kerRel lam hlam1 _ _ hirr (hS.nonCent_sec lam hlam1 hirr)
   refine h1.trans (le_of_eq ?_)
   rw [← Subgroup.relIndex_comap, ← Subgroup.inf_relIndex_right,

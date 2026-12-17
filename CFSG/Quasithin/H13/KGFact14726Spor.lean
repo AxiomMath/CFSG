@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.KG14726L115CDefs
 public import CFSG.Quasithin.H13.KGFactAutCover
 public import CFSG.Quasithin.H13.KGFactX27Over
 public import CFSG.Sporadic.Schreier.PairJ2Pairs
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -33,18 +34,6 @@ theorem false_of_sporData {X : Type} [Group X] [Finite X] (hq : CFSG.IsQuasisimp
   obtain ⟨H, P, hP2, hPi, hPH, hHc⟩ := exists_overgroup_of_odd_index hout' hA hBA hodd hB
   exact hno _ ⟨(innerEquiv X).symm.trans eZ⟩ H P hP2 hPi hPH hHc
 
-theorem card_outer_le_two_of_card_mulAut_le {Y : Type} [Group Y] [Finite Y]
-    (hc : Subgroup.center Y = ⊥) (h : Nat.card (MulAut Y) ≤ 2 * Nat.card Y) :
-    Nat.card (Outer Y) ≤ 2 := by
-  have hI := CFSG.Sporadic.Schreier.card_inner_of_center_eq_bot hc
-  have h1 := Subgroup.card_mul_index (inner Y)
-  rw [hI, Subgroup.index_eq_card] at h1
-  have hpos : 0 < Nat.card Y := Nat.card_pos
-  have h2 : Nat.card Y * Nat.card (Outer Y) ≤ Nat.card Y * 2 := by
-    rw [h1, mul_comm]
-    exact h
-  exact Nat.le_of_mul_le_mul_left h2 hpos
-
 theorem noIndexOvergroup_of_card {S : Type} [Group S] {N : ℕ} (hS : Nat.card S = N)
     (hN : ¬ 27 ∣ N) : NoIndexOvergroup 27 fun (Y : Type) [Group Y] => Nonempty (Y ≃* S) :=
   noIndexOvergroup_of_not_dvd fun Y _ _ ⟨e⟩ => by
@@ -67,7 +56,7 @@ theorem sporData_m22 :
     SporData (NativeSporadic.Carrier .M22) :=
   ⟨CFSG.Sporadic.Mathieu.fam_m22_simplicity.2.2,
     card_outer_le_two_of_card_mulAut_le (Y := ↥NativeSporadic.M22)
-      CFSG.Sporadic.Schreier.m22_center_eq_bot'
+      J4.center_M22
       CFSG.Sporadic.Schreier.m22_mulAut_card,
     noIndexOvergroup_of_card CFSG.Sporadic.Mathieu.card_M22 (by norm_num)⟩
 
@@ -81,7 +70,7 @@ theorem sporData_m24 :
     SporData (NativeSporadic.Carrier .M24) :=
   ⟨CFSG.Sporadic.Mathieu.fam_m24_simplicity.2.2,
     card_outer_le_two_of_card_mulAut_le (Y := ↥NativeSporadic.M24)
-      CFSG.Sporadic.Schreier.m24_center_eq_bot'
+      RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot
       (CFSG.Sporadic.Schreier.m24_mulAut_card.trans (Nat.le_mul_of_pos_left _ (by norm_num))),
     noIndexOvergroup_m24⟩
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4HDNConn
+import CFSG.Shared.Adapters.WholeGroupLayer
 
 public section
 
@@ -61,7 +62,7 @@ theorem false_of_normal
       have hνM : (m⁻¹ * m')⁻¹ ∈ M := by
         rw [hMW]
         exact inv_mem (mul_mem (inv_mem hmN) hm'N)
-      have := conj_mem_coreActionKernel_of_mem (hKn hνM) (mem_inf.mp hp).2
+      have := FooteLit.conj_mem_coreActionKernel (hKn hνM) (mem_inf.mp hp).2
       rwa [inv_inv] at this
   have htop : GeneralizedFitting.subgroup X = ⊤ := GSLit.generalizedFitting_eq_top_of_simple
   let eF : GeneralizedFitting.subgroup X ≃* X := (MulEquiv.subgroupCongr htop).trans topEquiv

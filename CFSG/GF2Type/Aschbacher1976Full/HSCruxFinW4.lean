@@ -2,6 +2,8 @@ module
 
 public import CFSG.GF2Type.Aschbacher1976Full.HSCruxFinW3
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Data.List.Basic
+import Mathlib.Data.Set.Finite.Lemmas
 
 public section
 
@@ -120,10 +122,6 @@ theorem qOf_map {N : Subgroup (V ≃ₗ[ZMod 2] V)} [Finite N] {g : V ≃ₗ[ZMo
   · rw [ite_eq_left (hx.imp h0.2 hf.2), ite_eq_left hx]
   · rw [ite_eq_right (fun h => hx (h.imp h0.1 hf.1)), ite_eq_right hx]
 
-theorem getD_range_map (f : ℕ → ℕ) {z : ℕ} (hz : z < 16) :
-    ((List.range 16).map f).getD z 0 = f z := by
-  simp [List.getD_eq_getElem?_getD, hz]
-
 section Core
 
 variable (bs : Module.Basis (Fin 2 ⊕ Fin 2) (ZMod 2) V) (β : LinearMap.BilinForm (ZMod 2) V)
@@ -197,8 +195,8 @@ theorem qOf_quad (x y : V) : qOf N (x + y) = qOf N x + qOf N y + β x y := by
         exact hn1 (by simp)
       exact hz p hp hp0 (by rw [← cc_prod, hfix])
   have hq := hquad (cc bs x) (cc_lt bs x) (cc bs y) (cc_lt bs y)
-  rw [← cc_add, getD_range_map _ (cc_lt bs _), getD_range_map _ (cc_lt bs _),
-    getD_range_map _ (cc_lt bs _), bf_cc bs β h1 h2 h3 halt] at hq
+  rw [← cc_add, getD_map_range16 _ (cc_lt bs _), getD_map_range16 _ (cc_lt bs _),
+    getD_map_range16 _ (cc_lt bs _), bf_cc bs β h1 h2 h3 halt] at hq
   have hQ : ∀ z : V, ((Qc (tupOf bs a) (tupOf bs c) (cc bs z) : ℕ) : ZMod 2) = qOf N z := by
     intro z
     unfold qOf Qc

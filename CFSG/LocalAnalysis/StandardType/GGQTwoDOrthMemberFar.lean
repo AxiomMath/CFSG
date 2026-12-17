@@ -57,7 +57,7 @@ theorem qtwoOrth_farEdgeEdge (hF : Nat.card Φ.F = 2)
   have h6 : 6 ≤ Φ.r := omFar_six_le_of_comm (Fact.out) h12' h34' h13' h14' h23' h24'
   obtain ⟨w, hw, hw0, hw1, hw3, hw4⟩ :=
     omSigned_conj_far (Fact.out) h6 h12' h34' h13' h14' h23' h24'
-  obtain ⟨μ, hμ, hμw⟩ := qtwoOrth_realize Φ hF hw
+  obtain ⟨μ, hμ, hμw⟩ := OrthFrameCore.exists_realize Φ hF hw
   obtain ⟨m, hm⟩ : ∃ m, Φ.r = m + 1 := ⟨Φ.r - 1, by omega⟩
   have hm3 : 3 ≤ m := by omega
   obtain ⟨alg, E, χ, _hχQ, hstd1, hstd2⟩ := qtwoOrth_std Φ hF hZ hBs m hm3 hm

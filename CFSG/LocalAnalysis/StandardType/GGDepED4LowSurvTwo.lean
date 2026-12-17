@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGDepED4LowModel
 public import CFSG.LocalAnalysis.StandardType.GGDepED4LowKillFrame
 public import CFSG.LocalAnalysis.StandardType.GGDepED4Pat2
 public import CFSG.LocalAnalysis.StandardType.GGResLeviLE3BridgeA
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 public section
 namespace CFSG.StandardType
 open CFSG CFSG.Assembly
@@ -90,7 +91,7 @@ theorem ggDepELSurv2_cell {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     rw [heK]
     exact l05nBL_reindex_trans CoxeterMatrix.E₆ eK ee.symm
   have hWK' : GGIsWeylMatrix MK' := Or.inr (Or.inl ⟨eK.trans ee.symm, hMK'⟩)
-  have hCK' : GGIntCartan MK' CK' := l05nBL_intCartan_reindex hCK ee
+  have hCK' : GGIntCartan MK' CK' := l05nTA_intCartan_reindex hCK ee
   have hcast : ∀ i j : {c : Fin 6 // GGDepED4In c},
       ((CK' (Sum.inl i) (Sum.inl j) : ℤ) : ZMod 3) =
         (((CartanMatrix.E 6) i.1 j.1 : ℤ) : ZMod 3) := by

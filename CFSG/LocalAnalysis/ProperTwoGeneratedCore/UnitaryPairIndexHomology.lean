@@ -62,7 +62,7 @@ theorem unitary_homology_subgroup_saturates_hyperbolic_rightCoset {K : Type} [Fi
     simp only [ι, Ξ, MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
       QuotientGroup.mk'_apply, Subgroup.coe_subtype]
     rw [← QuotientGroup.congr_mk C Z₀ Θ rfl g, MulEquiv.symm_apply_apply]
-  obtain ⟨μ, hμ⟩ := exists_add_bar_eq_one hK
+  obtain ⟨μ, hμ⟩ := ASVolI.burnsideF429a_U4_exists_trace_one hK
   obtain ⟨e₀, he₀⟩ := exists_basis_eq_hyperbolicVec hJ hμ
   have he₀o : ∀ i j, hermForm hK J (e₀ i) (e₀ j) = if i = j then 1 else 0 := fun i j => by
     rw [he₀]

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Walter.W67.Section6.Core62L
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -212,7 +215,7 @@ theorem false_of_caseB_zeta : False := by
     rw [← hk, (Commute.zpow_right (show Commute z a₁ from hza) k).eq, mul_inv_cancel_right,
       mul_inv_cancel]
   have ht₀o : orderOf t₀ = r :=
-    orderOf_eq_prime (IsT.pow_eq_one_of_mem_zpowers h.y₀_pow ht₀Y) ht₀1
+    orderOf_eq_prime (zpowers_pow_eq_one h.y₀_pow ht₀Y) ht₀1
   obtain ⟨d', hd'S, hd'P, hd'J, hd'x, ⟨m, hd'y, hm1⟩, hd'o⟩ :=
     h.exists_d' c.hS c.hScard c.hPS c.hJS c.hSP c.hx
   have hd'Y : ∀ u ∈ Subgroup.zpowers y₀, d' * u * d'⁻¹ = u ^ m := by
@@ -234,7 +237,7 @@ theorem false_of_caseB_zeta : False := by
   obtain ⟨a, rfl⟩ := (isOfFinOrder_of_finite z).mem_powers_iff_mem_zpowers.mpr he₁
   have hc₀Y : z * x₀ * z⁻¹ * x₀⁻¹ ∈ Subgroup.zpowers y₀ := c.hx.2.2 z hz
   have hc₀o : orderOf (z * x₀ * z⁻¹ * x₀⁻¹) = r :=
-    orderOf_eq_prime (IsT.pow_eq_one_of_mem_zpowers h.y₀_pow hc₀Y) hzx
+    orderOf_eq_prime (zpowers_pow_eq_one h.y₀_pow hc₀Y) hzx
   have hpx : p * x₀ * p⁻¹ * x₀⁻¹ = 1 := by
     rw [Subgroup.mem_centralizer_iff.mp h.x₀_mem_center p hp, mul_inv_cancel_right,
       mul_inv_cancel]
@@ -253,7 +256,7 @@ theorem false_of_caseB_zeta : False := by
       _ = (d' * J) * y₁ * (d' * J)⁻¹ := by rw [hd'J]
       _ = d' * (J * y₁ * J⁻¹) * d'⁻¹ := by group
       _ = (d' * y₁ * d'⁻¹)⁻¹ := by rw [h.P₁_inv y₁ hy₁]; group
-  have hzz := zpowers_eq_of_cyclic h.P₁_cyc hd'P₁ hy₁ (orderOf_conj_mul d' y₁)
+  have hzz := zpowers_eq_of_cyclic h.P₁_cyc hd'P₁ hy₁ (Monster.GMS.orderOf_conj_aux d' y₁)
   obtain ⟨b, hb⟩ := (isOfFinOrder_of_finite y₁).mem_powers_iff_mem_zpowers.mpr
     (hzz ▸ Subgroup.mem_zpowers (d' * y₁ * d'⁻¹))
   have hb' : y₁ ^ b = d' * y₁ * d'⁻¹ := hb

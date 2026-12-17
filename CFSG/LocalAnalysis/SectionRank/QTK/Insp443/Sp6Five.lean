@@ -2,8 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.Sp6E32
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.PermCands
-public import Certificates.Certificate725105
-public import Certificates.Certificate725106
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.Sp6Insp443.Final5
+import Certificates.Kernel.Sp6Insp443.OrbFacts
 
 public section
 
@@ -152,7 +153,7 @@ theorem conclK_cand {L V MK : Subgroup co3X36} (h : KConfig co3X36 L V MK)
   · have hcard : Nat.card (eSub (liftB_basis hwH hwb)) =
         2 * Nat.card (eSub (liftB_basis huH hub)) := by
       rw [card_eSub, card_eSub, ← hl, pow_succ, mul_comm]
-    rcases eq_or_eq_of_le_of_card hUV hVW hcard with hV | hV
+    rcases eq_or_eq_of_between hUV hVW hcard with hV | hV
     · exact (false_e16 h hc hgS hhS hwb hwH hS hub huH hCU hsub (r := 0) (by norm_num) hspan
         hV).elim
     · exact conclK_e32 h hc haS hgS hhS hwb hwH hC hS hV
@@ -192,13 +193,13 @@ section Cert
 
 
 theorem exists_x5_of_cert : ∃ x : co3X36, Rep 36 x5T (x : Perm (Fin 36)) ∧ orderOf x = 5 :=
-  exists_x5 Certificates.certificate725105
+  exists_x5 CertificateChecks.KernelS6I.chkOrb_true
 
 theorem conclK_five_of_cert {L V MK : Subgroup co3X36} (h : KConfig co3X36 L V MK) {x : co3X36}
     (hxT : Rep 36 x5T (x : Perm (Fin 36))) (hx : orderOf x = 5) {y t : co3X36} (hy : y ∈ L)
     (hyx : y ∈ Subgroup.zpowers x) (ht : t ∈ V) (hyt : y * t * y⁻¹ ≠ t) :
     ConclK co3X36 L V MK :=
-  conclK_five Certificates.certificate725105 Certificates.certificate725106 h hxT hx
+  conclK_five CertificateChecks.KernelS6I.chkOrb_true CertificateChecks.KernelS6I.chkP5_true h hxT hx
     hy hyx ht hyt
 
 end Cert

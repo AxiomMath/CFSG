@@ -52,7 +52,7 @@ theorem step86NotUnitary_of (h34 : Stroth34Statement) (h51 : Stroth51Statement)
   obtain ⟨Z0, hZ0⟩ := hc.exists_centre ht
   have hRM : Rt M (LB M Q B) t ≤ M := hc.Rt_le_M t
   have hNR : hc.CN t ≤ Rt M (LB M Q B) t := fun y hy => (Ctx.mem_CN.1 hy).1
-  have hQN : Q ≤ hc.CN t := sec8_Q_le_CN hc ht
+  have hQN : Q ≤ hc.CN t := endgO_Q_le_CN hc ht
   have hQZ0 : Q ≤ Z0 := hc.Q_le_centre ht hZ0
   have hZ0N : Z0 ≤ hc.CN t := sec8_Z0_le_CN hc hs hZ0
   have hnormR : ∀ ρ ∈ Rt M (LB M Q B) t, ∀ y ∈ Q, ρ * y * ρ⁻¹ ∈ Q := fun ρ hρ y hy =>

@@ -12,6 +12,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Lemma83
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Cardinalities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -28,12 +29,6 @@ section TwCount
 variable {L : Type} [Field L]
 
 local notation "ρ6" => TwistTag.E6.perm
-
-theorem rootChar_zpow_exps {τ : Tag} (u : Lˣ) (e : Fin τ.rank → ℤ) (v : Fin τ.rank → ℤ) :
-    rootChar (fun j => u ^ e j) v = u ^ ∑ j, e j * v j := by
-  rw [rootChar, ← prodZpowSum]
-  refine Finset.prod_congr rfl fun j _ => ?_
-  rw [← zpow_mul]
 
 theorem cartan_diag6 (i : Fin TwistTag.E6.tag.rank) : TwistTag.E6.tag.cartan i i = 2 := by
   revert i

@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesTorus
 import CFSG.LocalAnalysis.StandardType.GGSixBstarE8FiveFrameCentralizer
 import CFSG.LieType.Chevalley.GraphFixedD4TorusWords
 import CFSG.LieType.Chevalley.RootCharacterConjugation
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public section
 
@@ -79,17 +80,6 @@ theorem M_mulVec_sigma_invariant (v : ExcRaw.V 1) :
     ring_nf <;>
     revert v <;>
     decide +kernel
-
-theorem exists_root_sq_add_self_add_one (L : Type) [Field L] [IsAlgClosed L] :
-    ∃ z : L, z ^ 2 + z + 1 = 0 := by
-  obtain ⟨z, hz⟩ := IsAlgClosed.exists_root (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial L)
-    (by
-      have h : (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial L).natDegree = 2 := by
-        compute_degree!
-      intro h0
-      rw [Polynomial.degree_eq_natDegree (fun h1 => by simp [h1] at h), h] at h0
-      exact absurd h0 (by decide))
-  exact ⟨z, by simpa [Polynomial.IsRoot] using hz⟩
 
 noncomputable def zeta (L : Type) [Field L] [IsAlgClosed L] (_h2 : (2 : L) = 0) : L :=
   (exists_root_sq_add_self_add_one L).choose

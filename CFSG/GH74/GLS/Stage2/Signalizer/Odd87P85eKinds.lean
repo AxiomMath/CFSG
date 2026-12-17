@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P85eBar
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L208g2Inst
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der75Main
+import CFSG.Shared.GH74.GLS.Stage2.Local.Lemma23
 
 public section
 
@@ -93,7 +94,7 @@ theorem lpairCtx_of_pair {q : ℕ} (hpair : Stage1Pair G z S q L₁ L₂) (hz : 
       sl₂ := ⟨q, hpair.odd, hpair.sl₂⟩ }
   have hsup : LBar z = L₁ ⊔ L₂ := hpair.prod.1.symm
   have hzbar : toBar z ⟨z, mem_Cen_self z⟩ ∈ LBar z :=
-    mem_barOf_iff.mpr ⟨z, mem_Cen_self z, Stage2.Bender.Thm1.z_mem_LC_of_pair hpair hz, rfl⟩
+    Final.Thm6.SL2Bound.bar_mem_barOf_iff.mpr ⟨z, mem_Cen_self z, Ivk8.BT.ResD.z_mem_LC hpair hz, rfl⟩
   exact lpairCtx_of_data hz hSL hsup hzbar (fun g hg => normalizes_both hpair.ne hpair.comps hg) hidx
 
 end Kinds

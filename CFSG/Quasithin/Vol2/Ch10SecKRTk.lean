@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S153LComp
 public import CFSG.Quasithin.EmptyFaithful.S146G1
 public import CFSG.Quasithin.Vol2.Ch10SecKIK2f
 public import CFSG.Quasithin.Vol2.Ch10SecKRTc
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -17,10 +18,10 @@ theorem oddCore_map_mulEquiv' {X Y : Type} [Group X] [Group Y] [Finite X] [Finit
     (e : X ≃* Y) : (CFSG.oddCore X).map e.toMonoidHom = CFSG.oddCore Y := by
   apply le_antisymm
   · exact le_sSup ⟨(CFSG.oddCore_normal X).map _ e.surjective,
-      by rw [Subgroup.card_map_of_injective e.injective]; exact A312.odd_card_oddCore X⟩
+      by rw [Subgroup.card_map_of_injective e.injective]; exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X⟩
   · have hle : (CFSG.oddCore Y).map e.symm.toMonoidHom ≤ CFSG.oddCore X :=
       le_sSup ⟨(CFSG.oddCore_normal Y).map _ e.symm.surjective,
-        by rw [Subgroup.card_map_of_injective e.symm.injective]; exact A312.odd_card_oddCore Y⟩
+        by rw [Subgroup.card_map_of_injective e.symm.injective]; exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore Y⟩
     intro y hy
     exact ⟨e.symm y, hle ⟨y, hy, rfl⟩, by simp⟩
 
@@ -54,7 +55,7 @@ theorem false_of_22 (h56 : AsB56) (h1022 : Stmt10_2_2) (cfg : B0KConfig G T L I 
   have : IsMulCommutative ↥V := hel.1
   have hH₀V : H₀ ≤ Subgroup.normalizer (V : Set G) := ff.red.2.1
   have hJV : J ≤ Subgroup.normalizer (V : Set G) := le_sup_left.trans hH₀V
-  have hO := SecC.C10KH.pCoreOf_le_centralizer ff.red le_sup_left hJH₀
+  have hO := Ch11.SecB.pCoreOf_le_centralizer_of_isTwoReducedIn ff.red le_sup_left hJH₀
   have hnt : ¬ J ≤ Subgroup.centralizer (V : Set G) := fun h => ff.K_not (cfg.hKJ.trans h)
   obtain ⟨π₀, hπ⟩ := exists_pi cfg hel hJV hO
   set Js := autOn J V with hJs
@@ -117,7 +118,7 @@ theorem false_of_22 (h56 : AsB56) (h1022 : Stmt10_2_2) (cfg : B0KConfig G T L I 
       (f := (Subgroup.subgroupOfEquivOfLe hK₀J).symm.toMonoidHom)
       (Subgroup.subgroupOfEquivOfLe hK₀J).symm.injective)
   have htop := eq_top_of_not_isSolvable
-    (isPerfect_of_commutator_eq (perfect_of_mem_cComp (Jbar_mem_cComp cfg))) hp hp5' hpSL hNpn
+    (isPerfect_of_comm_eq_self (perfect_of_mem_cComp (Jbar_mem_cComp cfg))) hp hp5' hpSL hNpn
     hNps
   have heq : Js = K₀ := by
     refine le_antisymm (fun y hy => ?_) hK₀J

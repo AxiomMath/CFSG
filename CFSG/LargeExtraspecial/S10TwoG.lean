@@ -52,7 +52,7 @@ theorem exists_complement_y (hCE : CentralExtInput.{u}) (X : Hyp10 S g t) (F : F
   have hyN : ∀ n ∈ Nbar S g t, n * y = y * n := fun n hn =>
     comm_of_mem_sup_of_mem_inf X hy (hN ▸ hn)
   have hhy : Commute (S.ρ k) y := comm_h_of_mem_inf X F hxL hπx hkR hk3 hs hs3 hy hyN
-  have hxy : Commute x y := S4.Lbar_comm S X.haQ hxL hy.1
+  have hxy : Commute x y := Setting.Lbar_comm S X.haQ hxL hy.1
   have hyy : y * y = 1 := S4.mul_self_of_mem_Lbar S X.haQ hy.1
   have hR0y : ∀ r ∈ F.pre Γ₁, Commute r y := by
     intro r hr

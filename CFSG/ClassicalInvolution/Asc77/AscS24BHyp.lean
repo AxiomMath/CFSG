@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscS24BHJ
 public import CFSG.ClassicalInvolution.Asc77.AscS24Hyp51
 public import CFSG.ClassicalInvolution.Asc77.AscT7K9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.ClassicalInvolution.ModelFacts.Orth15D4Inner
 
 public section
 
@@ -15,41 +18,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 namespace S24B
 
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
-
-theorem mem_normalizer_of_conj_le {L : Subgroup G} {n : G}
-    (h : ∀ y ∈ L, n * y * n⁻¹ ∈ L) : n ∈ Subgroup.normalizer (L : Set G) := by
-  have hle : conjSub n L ≤ L := by
-    intro x hx
-    rw [mem_conjSub_iff] at hx
-    have e : x = n * (n⁻¹ * x * n) * n⁻¹ := by group
-    rw [e]
-    exact h _ hx
-  have hcard : Nat.card ↥(conjSub n L) = Nat.card ↥L := by
-    have hinj : Function.Injective (MulAut.conj n).toMonoidHom := (MulAut.conj n).injective
-    rw [show conjSub n L = L.map (MulAut.conj n).toMonoidHom from rfl,
-      Subgroup.card_map_of_injective hinj]
-  exact mem_normalizer_iff_conjSub_eq.mpr (Subgroup.eq_of_le_of_card_ge hle hcard.ge)
-
-theorem mem_normalizer_closure {X : Set G} {n : G}
-    (h : ∀ x ∈ X, n * x * n⁻¹ ∈ Subgroup.closure X) :
-    n ∈ Subgroup.normalizer ((Subgroup.closure X : Subgroup G) : Set G) := by
-  have hle : Subgroup.closure X ≤ (Subgroup.closure X).comap (MulAut.conj n).toMonoidHom := by
-    rw [Subgroup.closure_le]
-    intro x hx
-    exact h x hx
-  exact mem_normalizer_of_conj_le fun y hy => hle hy
-
-omit [Finite G] in
-theorem mem_closure₁ {x y w : G} : x ∈ Subgroup.closure ({x, y, w} : Set G) :=
-  Subgroup.subset_closure (by simp)
-
-omit [Finite G] in
-theorem mem_closure₂ {x y w : G} : y ∈ Subgroup.closure ({x, y, w} : Set G) :=
-  Subgroup.subset_closure (by simp)
-
-omit [Finite G] in
-theorem mem_closure₃ {x y w : G} : w ∈ Subgroup.closure ({x, y, w} : Set G) :=
-  Subgroup.subset_closure (by simp)
 
 namespace HCtx
 
@@ -79,20 +47,20 @@ theorem closure_le_B {x y w : G} (hx : x ∈ H.B) (hy : y ∈ H.B) (hw : w ∈ H
   exacts [hx, hy, hw]
 
 theorem B_eq_zja : H.B = Subgroup.closure ({z, H.C.D.F.j, H.a} : Set G) := by
-  refine le_antisymm (H.B_le (Subgroup.mul_mem _ mem_closure₂ mem_closure₃) mem_closure₂
-    mem_closure₁) (H.closure_le_B H.z_mem_B H.j_mem_B H.a_mem_B)
+  refine le_antisymm (H.B_le (Subgroup.mul_mem _ mem_closure_snd mem_closure_thd) mem_closure_snd
+    mem_closure_fst) (H.closure_le_B H.z_mem_B H.j_mem_B H.a_mem_B)
 
 theorem B_eq_zjza : H.B = Subgroup.closure ({z, H.C.D.F.j, z * H.a} : Set G) := by
   have ha : H.a ∈ Subgroup.closure ({z, H.C.D.F.j, z * H.a} : Set G) := by
     have h := Subgroup.mul_mem _
-      (Subgroup.inv_mem _ (mem_closure₁ : z ∈ Subgroup.closure ({z, H.C.D.F.j, z * H.a} : Set G)))
-      (mem_closure₃ : z * H.a ∈ Subgroup.closure ({z, H.C.D.F.j, z * H.a} : Set G))
+      (Subgroup.inv_mem _ (mem_closure_fst : z ∈ Subgroup.closure ({z, H.C.D.F.j, z * H.a} : Set G)))
+      (mem_closure_thd : z * H.a ∈ Subgroup.closure ({z, H.C.D.F.j, z * H.a} : Set G))
     rwa [inv_mul_cancel_left] at h
-  refine le_antisymm (H.B_le (Subgroup.mul_mem _ mem_closure₂ ha) mem_closure₂ mem_closure₁)
+  refine le_antisymm (H.B_le (Subgroup.mul_mem _ mem_closure_snd ha) mem_closure_snd mem_closure_fst)
     (H.closure_le_B H.z_mem_B H.j_mem_B (H.B.mul_mem H.z_mem_B H.a_mem_B))
 
 theorem B_eq_jzja : H.B = Subgroup.closure ({H.C.D.F.j, z, H.C.D.F.j * H.a} : Set G) :=
-  le_antisymm (H.B_le mem_closure₃ mem_closure₁ mem_closure₂)
+  le_antisymm (H.B_le mem_closure_thd mem_closure_fst mem_closure_snd)
     (H.closure_le_B H.j_mem_B H.z_mem_B H.ja_mem_B)
 
 theorem hyp51At_z [IsSimpleGroup G] : Hyp51At H.B z := by
@@ -149,7 +117,7 @@ theorem r_mem_normalizer_B : H.C.D.F.ρ.r ∈ Subgroup.normalizer (H.B : Set G) 
     rw [(e189_commute_of_mem H.C.hzK H.C.r_mem_K).symm]; group
   have hra : H.C.D.F.ρ.r * H.a * H.C.D.F.ρ.r⁻¹ = H.a := by rw [H.comm_r]; group
   have hrj := H.C.r_conj_j
-  refine mem_normalizer_closure fun x hx => ?_
+  refine mem_normalizer_of_maps_gens fun x hx => ?_
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
   rcases hx with h | h | h <;> rw [h]
   · have e : H.C.D.F.ρ.r * (H.C.D.F.j * H.a) * H.C.D.F.ρ.r⁻¹ =

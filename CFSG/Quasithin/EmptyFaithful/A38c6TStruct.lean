@@ -75,24 +75,9 @@ private theorem tst_eq_V (g : P8) (hg : g ∈ Smu) : ⇑g = tstV (g 0) (g 2) (g 
   · rfl
   · exact h 6
 
-private theorem tst_cls (x y : Fin 8) (h : x.val / 2 = y.val / 2) : y = x ∨ y = partner x := by
-  revert x y; decide
-
-private theorem tst_partner_div (x : Fin 8) : (partner x).val / 2 = x.val / 2 := by
-  revert x; decide
-
-private theorem tst_cls_ne {g : P8} (hg : g ∈ Smu) {x y : Fin 8} (h : x.val / 2 ≠ y.val / 2) :
-    (g x).val / 2 ≠ (g y).val / 2 := by
-  intro e
-  have hg' : ∀ x, g (partner x) = partner (g x) := hg
-  rcases tst_cls _ _ e with h1 | h1
-  · exact h (by rw [g.injective h1])
-  · rw [← hg' x] at h1
-    exact h (by rw [g.injective h1, tst_partner_div])
-
 private theorem tst_valid_of_smu {g : P8} (hg : g ∈ Smu) : tstValid (g 0) (g 2) (g 4) (g 6) :=
-  ⟨tst_cls_ne hg (by decide), tst_cls_ne hg (by decide), tst_cls_ne hg (by decide),
-    tst_cls_ne hg (by decide), tst_cls_ne hg (by decide), tst_cls_ne hg (by decide)⟩
+  ⟨A38c5.Fm.aff_cls_ne hg (by decide), A38c5.Fm.aff_cls_ne hg (by decide), A38c5.Fm.aff_cls_ne hg (by decide),
+    A38c5.Fm.aff_cls_ne hg (by decide), A38c5.Fm.aff_cls_ne hg (by decide), A38c5.Fm.aff_cls_ne hg (by decide)⟩
 
 private theorem tst_sq_fix {B : Finset (Fin 8)} {q : P8} (hq : q ∈ PStab B) (x : Fin 8) :
     (q * q) x ∈ B ↔ x ∈ B := by

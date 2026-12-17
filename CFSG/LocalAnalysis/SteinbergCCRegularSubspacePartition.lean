@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SteinbergCCTransitiveSpreadAlternative
 public import CFSG.LocalAnalysis.SteinbergCCOddSuborbitPairing
 public import CFSG.LocalAnalysis.SteinbergCCHyperplaneTournament
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -37,15 +38,6 @@ theorem le_iff_mem_of_finrank_eq_one {L W : Submodule (ZMod 2) V}
   refine ⟨fun h => h hy, fun h w hw => ?_⟩
   obtain ⟨c, rfl⟩ := exists_smul_eq_of_finrank_eq_one hL hy hy0 w hw
   exact W.smul_mem c h
-
-theorem eq_of_finrank_eq_one {L : Submodule (ZMod 2) V} (hL : Module.finrank (ZMod 2) L = 1)
-    {x y : V} (hx : x ∈ L) (hy : y ∈ L) (hx0 : x ≠ 0) (hy0 : y ≠ 0) : x = y := by
-  obtain ⟨c, rfl⟩ := exists_smul_eq_of_finrank_eq_one hL hy hy0 x hx
-  have hc : c ≠ 0 := by
-    rintro rfl
-    exact hx0 (zero_smul _ y)
-  have key : ∀ c : ZMod 2, c ≠ 0 → c = 1 := by decide
-  rw [key c hc, one_smul]
 
 end RegularPartition
 

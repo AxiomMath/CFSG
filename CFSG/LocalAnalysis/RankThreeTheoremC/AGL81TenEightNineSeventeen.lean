@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.LayerRankTwo
 import CFSG.LocalAnalysis.GLTheoremA.S8.Close
 public import CFSG.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionLift
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.Nongeneration
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -25,7 +27,7 @@ theorem exists_pComponent_not_le_of_ne_bot {p : ℕ} {M N : Subgroup G} (hK : d1
   obtain ⟨L, hLc, hLX⟩ := exists_component_of_d1KBar_ne_bot hK
   set π := QuotientGroup.mk' (primeComplementCore (G := N) p)
   obtain ⟨Y', hY', hYL⟩ := CFSG.LocalAnalysis.ComponentInitial.exists_isPComponent_of_isComponent
-    p (isComponent_of_isComponentOf_top'' hLc)
+    p (fstar_isComponent_of_open hLc)
   have hYL' : Y'.map π = L := hYL
   have hYY : (Y'.map N.subtype).subgroupOf N = Y' :=
     Subgroup.comap_map_eq_self_of_injective N.subtype_injective _
@@ -98,7 +100,7 @@ theorem d1KBar_ne_bot_of_pRank_le_two_of_bases (h31 : KFactThreeOne) (h75 : KFac
       (((catalogSimpleSections_of_isKProper hKP N hNtop).quotient _).subgroup L')
     exact hSch _ hL'.2.2.2
       (CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian _ hL'.2.2)
-      (isCatalogGroup_center_quotient hK' hL'.2.2)
+      (GLTheoremA.I2611.isCatalogGroup_center_quotient' hK' hL'.2.2)
   have hPρ := le_layer_sup_centralizer_of_isPerfect he.ne_two hcoreY hrankY hout hPerf
   have hT : (Pc ⊓ (CFSG.layer (N ⧸ O)).comap ρ).map ψ = ⊥ := by
     refine eq_bot_of_normal_le_d1X0 h31 hKP he hB hBH hHtop hKH ⟨fun t ht k => ?_⟩ ?_

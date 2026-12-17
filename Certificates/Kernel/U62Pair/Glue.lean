@@ -6,6 +6,7 @@ public import Certificates.Kernel.U62Pair.Chk
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.NativeClasses
 import CFSG.Certificates.Kernel.Spor.Loops
 public import Certificates.Kernel.UnitarySix.LettersBase
+import CFSG.Init.Core
 
 public section
 
@@ -65,9 +66,6 @@ section PoolDet
 
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.F4M CFSG.KC.F4M.Aux CFSG.KC.U62P.Snd Matrix
 
-theorem bAndU62 {a b : Bool} : Bool.rec (motive := fun _ => Bool) false b a = true ↔
-    a = true ∧ b = true := CFSG.KS.bAnd_iff a b
-
 theorem ent_zero_of_land {U M : ℕ} (h : Nat.land U M = 0) (i j : ℕ)
     (h0 : M.testBit (2 * (6 * i + j)) = true) (h1 : M.testBit (2 * (6 * i + j) + 1) = true) :
     CFSG.KC.F4M.ent U i j = 0 := by
@@ -100,15 +98,15 @@ theorem cF4_dgN (L U : ℕ) : ∀ n, cF4 (dgN L U n) =
 
 theorem det_lt4 (P : ℕ) : CFSG.KC.F4M.det P < 4 := by
   unfold CFSG.KC.F4M.det
-  rw [strictN_eq]
+  rw [CFSG.KS.Ord.strictN_eqO]
   exact fget2_lt _ _
 
 theorem det_of_detLU {P R L U : ℕ} (h : detLU P R L U = true) (hR : CFSG.KC.F4M.det R = 1) :
     CFSG.KC.F4M.det P = 1 := by
   unfold detLU at h
-  obtain ⟨hL, h⟩ := bAndU62.1 h
-  obtain ⟨hU, h⟩ := bAndU62.1 h
-  obtain ⟨hm, hd⟩ := bAndU62.1 h
+  obtain ⟨hL, h⟩ := CFSG.band_true.1 h
+  obtain ⟨hU, h⟩ := CFSG.band_true.1 h
+  obtain ⟨hm, hd⟩ := CFSG.band_true.1 h
   have hL' := Nat.eq_of_beq_eq_true hL
   have hU' := Nat.eq_of_beq_eq_true hU
   have hm' := Nat.eq_of_beq_eq_true hm
@@ -148,13 +146,13 @@ theorem poolAt_of_poolL {PV LW UW RI RT NR p : ℕ}
     (h : poolL PV LW UW RI RT NR p = true) : poolAt PV p = true := by
   unfold poolL at h
   rw [strictB_eq, strictB_eq] at h
-  obtain ⟨h1, h⟩ := bAndU62.1 h
-  obtain ⟨h2, h3⟩ := bAndU62.1 h
+  obtain ⟨h1, h⟩ := CFSG.band_true.1 h
+  obtain ⟨h2, h3⟩ := CFSG.band_true.1 h
   have hr : f8 RI p < NR := by rwa [Nat.blt_eq] at h2
   have hdet := det_of_detLU h3 (hR _ hr)
   unfold poolAt
   rw [strictB_eq]
-  refine bAndU62.2 ⟨h1, ?_⟩
+  refine CFSG.band_true.2 ⟨h1, ?_⟩
   rw [hdet]
   rfl
 
@@ -212,9 +210,6 @@ theorem rec_all : ∀ g < 896, rec g = true := by
     exacts [kRec_0, kRec_1]
   exact blocks h
 
-theorem bAnd_iff' {a b : Bool} : Bool.rec (motive := fun _ => Bool) false b a = true ↔
-    a = true ∧ b = true := CFSG.KS.bAnd_iff a b
-
 theorem f72_blk (T W n k j : ℕ) (hW : W = 72 * n) (hj : j < n) :
     f72 (Nat.land (Nat.shiftRight T (Nat.mul W k)) (Nat.sub (Nat.shiftLeft 1 W) 1)) j =
       f72 T (n * k + j) := by
@@ -233,6 +228,7 @@ theorem f72_blk (T W n k j : ℕ) (hW : W = 72 * n) (hj : j < n) :
     simp [ht, e, e2]
   · simp [ht]
 
+set_option shiftLeft.threshold 3000000 in
 theorem lvFU_eq : lvFU = f72 D.LV := by
   funext i
   unfold lvFU
@@ -278,13 +274,19 @@ theorem lst_parts {i : Nat} (hi : i < 32768) :
   have h := lst_all i hi
   unfold lst at h
   rw [lvFU_eq] at h
-  obtain ⟨h1, h⟩ := bAnd_iff'.1 h
-  obtain ⟨h2, h3⟩ := bAnd_iff'.1 h
+  obtain ⟨h1, h⟩ := CFSG.band_true.1 h
+  obtain ⟨h2, h3⟩ := CFSG.band_true.1 h
   exact ⟨h1, h2, h3⟩
 
 theorem tv_D : D.TV = CertificateChecks.KernelU6.U.TV := rfl
 
 theorem up_D : D.UP = CertificateChecks.KernelU6.U.UP := rfl
+
+theorem et0_LV : ET0.LV = D.LV := by
+  simp only [ET0]
+
+theorem et0_RV : ET0.RV = D.RV := by
+  simp only [ET0]
 
 theorem facts :
     U62Facts := by
@@ -301,7 +303,7 @@ theorem facts :
     (fun i hi => (lst_parts hi).1) (fun i hi => (lst_parts hi).2.1)
     (fun q hq => below kPhi q (Nat.zero_le _) (Nat.lt_of_lt_of_eq hq hNO))
     (fun k hk => below kNorm k (Nat.zero_le _) (by omega))
-    (fun q hq => below kFix q (Nat.zero_le _) (by omega)) (fun i hi => (lst_parts hi).2.2) rfl rfl
+    (fun q hq => below kFix q (Nat.zero_le _) (by omega)) (fun i hi => (lst_parts hi).2.2) et0_LV et0_RV
     (fun p hp => pool_all p (hNP ▸ hp)) (fun g hg => rec_all g (hNG ▸ hg))
     (fun q hq => ent_all q (hNO ▸ hq))
   obtain ⟨h1, h3, h4, h6⟩ := hK

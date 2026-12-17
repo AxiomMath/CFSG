@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndOddLayer
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public noncomputable section
 
@@ -38,7 +39,7 @@ theorem false_of_component {G : Type} [Group G] [Finite G] {M : Subgroup G} {y :
   have hAn' : ∀ g ∈ Y'.map π, ∀ a ∈ A, g * a * g⁻¹ ∈ A := hCbar ▸ hAn
   rcases h44 with h2 | hL
   ·
-    obtain ⟨e₁⟩ := nonempty_bar_map_equiv π not_two_dvd_card_ker_mk' Y'
+    obtain ⟨e₁⟩ := nonempty_bar_map_equiv π GSThmB.OddQuot.not_two_dvd_card_ker Y'
     obtain ⟨e₂⟩ := nonempty_bar_map_equiv M.subtype (not_two_dvd_card_ker_subtype M) Y'
     rw [hYmap] at e₂
     have hP : IsPGroup 2 (↥(Y'.map π) ⧸ pPrimeCore 2 ↥(Y'.map π)) :=
@@ -62,18 +63,18 @@ theorem false_of_component {G : Type} [Group G] [Finite G] {M : Subgroup G} {y :
         _ ≤ pLayer ↥(Y'.map π) 2) (show (⟨x, hAC' hx⟩ : ↥(Y'.map π)) ∈ A.subgroupOf _ from hx),
         rfl⟩
     have hΛmap : (GSThmB.layerIn Y').map π = Λ :=
-      GSThmB.OddQuot.map_layerIn π not_two_dvd_card_ker_mk' Y'
+      GSThmB.OddQuot.map_layerIn π GSThmB.OddQuot.not_two_dvd_card_ker Y'
     have hΛmap' : (GSThmB.layerIn Y').map M.subtype =
         GSThmB.layerIn (centralizer ({y} : Set G) ⊓ M) := by
       rw [GSThmB.OddQuot.map_layerIn M.subtype (not_two_dvd_card_ker_subtype M) Y', hYmap]
-    obtain ⟨e₁⟩ := nonempty_bar_map_equiv π not_two_dvd_card_ker_mk' (GSThmB.layerIn Y')
+    obtain ⟨e₁⟩ := nonempty_bar_map_equiv π GSThmB.OddQuot.not_two_dvd_card_ker (GSThmB.layerIn Y')
     obtain ⟨e₂⟩ := nonempty_bar_map_equiv M.subtype (not_two_dvd_card_ker_subtype M)
       (GSThmB.layerIn Y')
     rw [hΛmap] at e₁
     rw [hΛmap'] at e₂
     have hLΛ : Blueprint.LieModel (↥Λ ⧸ pPrimeCore 2 ↥Λ) .PSL 2 7 1 :=
       lieModel_psl2_of_mulEquiv (e₁.trans e₂.symm) hL
-    have hsimp : IsSimpleGroup (↥Λ ⧸ pPrimeCore 2 ↥Λ) := isSimpleGroup_of_lieModel_psl2 hLΛ
+    have hsimp : IsSimpleGroup (↥Λ ⧸ pPrimeCore 2 ↥Λ) := Blueprint.LieModel.isSimpleGroup_psl_two hLΛ
     have h168 : Nat.card (↥Λ ⧸ pPrimeCore 2 ↥Λ) = 168 := by
       obtain ⟨hp, -, -, F, _, _, hF, ⟨e⟩⟩ := exists_psl2_of_lieModel hLΛ
       rw [Nat.card_congr e.toEquiv, SectionRank.OddCover.card_psl_two hp (by norm_num) hF]

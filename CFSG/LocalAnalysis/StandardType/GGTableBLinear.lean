@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBNoncyclic
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,18 +19,6 @@ instance largeEvenSLGroup_normal : (LargeEvenSLGroup ι K).Normal := by
   unfold LargeEvenSLGroup
   infer_instance
 
-variable {ι K} in
-theorem map_eq_self_of_forall_eq {H : Type*} [Group H] (f : H ≃* H) {N : Subgroup H}
-    (hf : ∀ n ∈ N, f n = n) : N.map f.toMonoidHom = N := by
-  ext y
-  constructor
-  · rintro ⟨n, hn, rfl⟩
-    show f n ∈ N
-    rw [hf n hn]
-    exact hn
-  · intro hy
-    exact ⟨y, hy, hf y hy⟩
-
 theorem conjNormal_scalar_eq (A : GL ι K)
     (z : LargeEvenSLGroup ι K) (hz : z ∈ (LargeEvenScalars ι K).subgroupOf (LargeEvenSLGroup ι K)) :
     MulAut.conjNormal A z = z := by
@@ -44,7 +33,7 @@ theorem conjNormal_scalar_eq (A : GL ι K)
 @[expose] noncomputable def linConjAut :
     GL ι K →* MulAut (LargeEvenProj (LargeEvenSLGroup ι K)) where
   toFun A := QuotientGroup.congr _ _ (MulAut.conjNormal A)
-    (map_eq_self_of_forall_eq _ (conjNormal_scalar_eq ι K A))
+    (map_eq_of_forall_eq _ (conjNormal_scalar_eq ι K A))
   map_one' := by
     ext x
     induction x using QuotientGroup.induction_on

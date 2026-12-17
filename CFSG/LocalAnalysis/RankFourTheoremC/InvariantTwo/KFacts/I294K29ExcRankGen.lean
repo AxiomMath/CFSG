@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294K29ExcRankLang
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.PlanesToral
 public import CFSG.RankThree.Chevalley.SteinbergBID4A2CharStab
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -63,7 +64,7 @@ theorem exists_toral_conj_gen {τ : Tag} {p : ℕ} (hp : p.Prime) (hmon : Monomi
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hy'p, one_zpow]
   obtain ⟨c, hcC, hc⟩ := exists_conj_le_monomial_bar (L := AlgebraicClosure K) hℓp
-    (isAlgebraic_zmod_algebraicClosure_of_finite K (ringChar K)) hBC hBfin hBexp
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K (ringChar K)) hBC hBfin hBexp
   have hn : c * y' * c⁻¹ ∈ monomialSubgroup τ (AlgebraicClosure K) :=
     hc y' (Subgroup.mem_zpowers y')
   have hnp : (c * y' * c⁻¹) ^ p = 1 := by rw [conj_pow, hy'p, mul_one, mul_inv_cancel]
@@ -118,7 +119,7 @@ theorem exists_fixed_datum_gen {τ : Tag} {p n : ℕ} (hp : p.Prime) (hmon : Mon
       congr 1
       rw [← hq, Nat.card_eq_fintype_card]
       exact FiniteField.pow_card c
-    rw [hΦ, entrywiseFrobGL, CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+    rw [hΦ, entrywiseFrobGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
   have hn : (g0⁻¹ * Φ g0) * Φ (rootDiagUnit τ a) * (g0⁻¹ * Φ g0)⁻¹ = rootDiagUnit τ a := by
     have h := hFix
@@ -281,7 +282,7 @@ theorem centralizer_rank_of_cover {τ : Tag} {p n d : ℕ} (hp : p.Prime) (hp3 :
   have hEC : E ≤ adjointGroup τ L := by
     intro x hx
     obtain ⟨b, -, rfl⟩ := (hEmem x).1 hx
-    exact mul_mem (mul_mem hgC (CFSG.RankThree.PartOne.KE.torusGroup_le_adjointGroup'
+    exact mul_mem (mul_mem hgC (crossExc_torusGroup_le_adjointGroup
       (rootDiagUnit_mem_torusGroup b))) (inv_mem hgC)
   have hEF : ∀ x ∈ E, Units.map (entrywiseHom Fr) x = x := by
     intro x hx

@@ -7,7 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRootGenLift
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveNbr
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRootGenTypeABlock
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorOrthLift
-public import TauCeti.GroupTheory.PGroup
+public import TauCeti.GroupTheory.PGroup.Basic
 public import CFSG.CharacterTheory.Semidihedral.OddFieldLift
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
@@ -43,6 +43,8 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.GGTypeACompatFarCore
 
 public section
 
@@ -164,31 +166,7 @@ theorem slDiagUnits_pow_eq_one {p : ℕ} (d : Fin m → Fˣ) (h : ∏ i, d i = 1
   rw [hfun]
   exact Matrix.diagonal_one
 
-private theorem ggDiagConj_eq_conjSL_diagGL' {m : ℕ} (d : Fin (m + 1) → Fˣ)
-    (s : SpecialLinearGroup (Fin (m + 1)) F) :
-    ggDiagConj d s = InnerDiagA.conjSL (InnerDiagA.diagGL d) s := by
-  apply Subtype.ext
-  rw [coe_ggDiagConj, InnerDiagA.coe_conjSL, InnerDiagA.coe_diagGL,
-    InnerDiagA.coe_diagGL_inv]
-
 end MatrixAux
-
-private theorem exists_notMem_pair {m : ℕ} (hm : 3 ≤ m) (a b : Fin m) :
-    ∃ k : Fin m, k ≠ a ∧ k ≠ b := by
-  have hcard : ({a, b} : Finset (Fin m)).card < (Finset.univ : Finset (Fin m)).card := by
-    rw [Finset.card_univ, Fintype.card_fin]
-    exact lt_of_le_of_lt Finset.card_le_two (by omega)
-  obtain ⟨k, -, hk⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
-  exact ⟨k, by simpa only [Finset.mem_insert, Finset.mem_singleton, not_or] using hk⟩
-
-private theorem exists_notMem_three {m : ℕ} (hm : 4 ≤ m) (a b c : Fin m) :
-    ∃ k : Fin m, k ≠ a ∧ k ≠ b ∧ k ≠ c := by
-  have hcard : ({a, b, c} : Finset (Fin m)).card <
-      (Finset.univ : Finset (Fin m)).card := by
-    rw [Finset.card_univ, Fintype.card_fin]
-    exact lt_of_le_of_lt Finset.card_le_three (by omega)
-  obtain ⟨k, -, hk⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
-  exact ⟨k, by simpa only [Finset.mem_insert, Finset.mem_singleton, not_or] using hk⟩
 
 theorem slPerm_mem_blockSpecialLinear_pair {F : Type} [Field F] {m : ℕ} (h2 : (2 : F) = 0)
     {a b : Fin m} (hab : a ≠ b) :
@@ -268,7 +246,7 @@ theorem GGFarCtx.natCard_ne_two [Finite F] (hC : GGFarCtx p Bs φ₁ φ₂ x y) 
 
 private theorem exists_notMemPair_of_three {n : ℕ} (hn : 3 ≤ n) (a b : Fin (n + 1)) :
     ∃ k : Fin (n + 1), k ≠ a ∧ k ≠ b :=
-  exists_notMem_pair (by omega) a b
+  exists_ne_ne (by omega) a b
 
 theorem GGFarCtx.permAut₁_swap_fix_imp_lamHom [Finite F] (hC : GGFarCtx p Bs φ₁ φ₂ x y)
     {a b : Fin (n + 1)} (_hab : a ≠ b) {u : ↥Bs}
@@ -390,7 +368,7 @@ theorem GGFarCtx.exists_mem_ggFixG_vec_ne [Finite ↥Bs] [Finite F]
   classical
   have hn : 3 ≤ n := hC.three_le
   obtain ⟨τ, hτ, hvecs⟩ := hC.exists_vecs₁
-  obtain ⟨j', hj'a, hj'b, hj'j⟩ := exists_notMem_three (by omega) a b j
+  obtain ⟨j', hj'a, hj'b, hj'j⟩ := exists_ne_three (by omega) a b j
   obtain ⟨zj, hzj, hvj⟩ := hvecs j
   obtain ⟨zj', hzj', hvj'⟩ := hvecs j'
   let d : Fin (n + 1) → Fˣ := diagAt j τ * diagAt j' τ⁻¹
@@ -438,7 +416,7 @@ theorem GGFarCtx.isComponentOf_block_fix [Finite G] [Finite F] (hC : GGFarCtx p 
     intro c
     rw [LinFusion.mem_ggInducedPairs]
     intro u
-    rw [hdvec c u, ggDiagConj_eq_conjSL_diagGL' (m := n)]
+    rw [hdvec c u, ggDiagConj_eq_conjSL_diagGL (m := n)]
   have hb_mem : b ∈ LinSemisimple.eigClass dvec a := by
     rw [LinSemisimple.mem_eigClass]
     intro c

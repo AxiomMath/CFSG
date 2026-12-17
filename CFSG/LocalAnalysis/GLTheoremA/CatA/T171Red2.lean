@@ -21,7 +21,7 @@ theorem i171two_of_facts (G : Type) [Group G] [Finite G] (hType : T171SmallTypeF
   obtain ⟨T, hTN, hTC, hT2, hBT, hne⟩ := exists_T_of_sstarMax Nat.prime_three (by norm_num) hS
   have hBx : B ≤ Subgroup.centralizer ({x} : Set G) := fun b hb => by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact isElemAbelian_commute hcfg.elem hb hcfg.mem
+    exact RankThreeUC.S15.tiPair_comm hcfg.elem hb hcfg.mem
   have hLX : L ≤ (L ⊔ B) ⊔ T := le_sup_left.trans le_sup_left
   have hBX : B ≤ (L ⊔ B) ⊔ T := le_sup_right.trans le_sup_left
   have hTX : T ≤ (L ⊔ B) ⊔ T := le_sup_right

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Item228InspProofStatements
 public import CFSG.RankThree.PartTwo.Sec21.Item22DStar
 import CFSG.RankThree.PartTwo.Sec21.Item228InspProofRefl
 import CFSG.RankThree.PartOne.LIT.RankMatrix
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -58,11 +60,6 @@ theorem card_le_nine_of_le_SL3 {X H : Subgroup G} {m : ℕ} (e : X ≃* SL3 m) (
       exact (e x).2)
   rw [hcard] at hb
   simpa using hb
-
-theorem three_dvd_two_pow_sub_one_of_even {m : ℕ} (hme : Even m) : 3 ∣ 2 ^ m - 1 := by
-  obtain ⟨k, rfl⟩ := hme
-  rw [← two_mul, pow_mul]
-  simpa using Nat.sub_one_dvd_pow_sub_one 4 k
 
 theorem exists_central_SL3 {m : ℕ} (hm0 : 0 < m) (hme : Even m) :
     ∃ z : SL3 m, z ≠ 1 ∧ z ^ 3 = 1 ∧ ∀ g : SL3 m, g * z = z * g := by
@@ -183,8 +180,8 @@ theorem mulComm_ne_of_SL3 [Finite G] (h222 : Item222) {A E U L : Subgroup G} {c 
     have hψv : ψ v = v⁻¹ := inv_of_mem_commOf hAc hψψ hv
     rw [map_mul, hφu, hφv] at hfixφ
     rw [map_mul, hψu, hψv] at hfixψ
-    have hu1 : u = 1 := eq_one_of_eq_inv hA3 (mul_right_cancel hfixφ).symm
-    have hv1 : v = 1 := eq_one_of_eq_inv hA3 (mul_left_cancel hfixψ).symm
+    have hu1 : u = 1 := Item222Proof.eq_one_of_eq_inv hA3 (mul_right_cancel hfixφ).symm
+    have hv1 : v = 1 := Item222Proof.eq_one_of_eq_inv hA3 (mul_left_cancel hfixψ).symm
     apply hz₀1
     rw [← ha, hu1, hv1, mul_one]
     rfl

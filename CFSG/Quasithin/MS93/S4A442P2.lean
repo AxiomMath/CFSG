@@ -44,7 +44,6 @@ public import CFSG.Open.MonsterY443Defs
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.A3Structure319
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.C124AsmClassify
 public import CFSG.Quasithin.Background.C124L2PClass
@@ -55,9 +54,7 @@ public import CFSG.Quasithin.Background.C126Defs
 public import CFSG.Quasithin.Background.C1GNC124
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6Amalgams
@@ -97,6 +94,8 @@ public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.Sporadic.Schreier.TitsOther
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -152,7 +151,7 @@ theorem exists_isCritical_path (h : Hyp20 X) (hb : 0 < critDist X)
       apply eq_geo_of_dist X e1
       rw [e1, tdist_comm X _ ρ, tdist_comm X (geo X α α' (critDist X - 2 * i)) ρ, hρv]
       omega
-    obtain ⟨ρ', hρρ', hρ'c⟩ := exists_isCritical_step X h hb hρc (hV ρ _ hρc)
+    obtain ⟨ρ', hρρ', hρ'c⟩ := step_v X h hb hρc (hV ρ _ hρc)
     rw [← hw] at hρ'c
     have hρ'w : X.treeGraph.dist ρ' (geo X α α' (critDist X - 2 * (i + 1))) = critDist X :=
       hρ'c.2.1
@@ -235,36 +234,6 @@ theorem fixN_le_commN_of_lt_card [Finite F] [CharP F 2] {E : Subgroup (SL3 F)}
     omega
   · omega
 
-theorem commutator_sup_left_le_of {Γ : Type*} [Group Γ] {A B Y N : Subgroup Γ}
-    (hAN : A ≤ Subgroup.normalizer (N : Set Γ)) (hBN : B ≤ Subgroup.normalizer (N : Set Γ))
-    (hA : ⁅A, Y⁆ ≤ N) (hB : ⁅B, Y⁆ ≤ N) : ⁅A ⊔ B, Y⁆ ≤ N := by
-  let S : Subgroup Γ :=
-    { carrier := {y | y ∈ Subgroup.normalizer (N : Set Γ) ∧ ∀ x ∈ Y, ⁅y, x⁆ ∈ N}
-      one_mem' := ⟨one_mem _, fun x _ => by simp⟩
-      mul_mem' := by
-        rintro y₁ y₂ ⟨hy₁, h₁⟩ ⟨hy₂, h₂⟩
-        refine ⟨mul_mem hy₁ hy₂, fun x hx => ?_⟩
-        have e : ⁅y₁ * y₂, x⁆ = y₁ * ⁅y₂, x⁆ * y₁⁻¹ * ⁅y₁, x⁆ := by
-          simp only [commutatorElement_def]; group
-        rw [e]
-        exact mul_mem ((Subgroup.mem_normalizer_iff.mp hy₁ _).mp (h₂ x hx)) (h₁ x hx)
-      inv_mem' := by
-        rintro y ⟨hy, h⟩
-        refine ⟨inv_mem hy, fun x hx => ?_⟩
-        have e : ⁅y⁻¹, x⁆ = y⁻¹ * ⁅y, x⁆⁻¹ * y := by
-          simp only [commutatorElement_def]; group
-        rw [e]
-        have hy' : y⁻¹ ∈ Subgroup.normalizer (N : Set Γ) := inv_mem hy
-        have := (Subgroup.mem_normalizer_iff.mp hy' _).mp (inv_mem (h x hx))
-        simpa [mul_assoc] using this }
-  have hAS : A ≤ S := fun y hy =>
-    ⟨hAN hy, fun x hx => hA (Subgroup.commutator_mem_commutator hy hx)⟩
-  have hBS : B ≤ S := fun y hy =>
-    ⟨hBN hy, fun x hx => hB (Subgroup.commutator_mem_commutator hy hx)⟩
-  rw [Subgroup.commutator_le]
-  intro y hy x hx
-  exact (sup_le hAS hBS hy).2 x hx
-
 end Lin
 
 section Main
@@ -312,9 +281,9 @@ theorem false_of_conf (hC : CentHyp 𝔛) (hb : 4 < critDist 𝔛)
   have hδ₁ : (𝔛).treeGraph.Adj α (geo 𝔛 α δ 1) := adj_geo_one _ (by omega)
   obtain ⟨g, hg, hgβ⟩ := exists_mem_stab_smul _ hβ hδ₁
   have hgα : g • α = α := (mem_stab _).mp hg
-  have hν : IsMVtx 𝔛 (g • geo 𝔛 α α' 2) := (isMVtx_smul _ g _).mpr hγ
+  have hν : IsMVtx 𝔛 (g • geo 𝔛 α α' 2) := (PU.isMVtx_smul _ g _).mpr hγ
   have hdαν : (𝔛).treeGraph.dist α (g • geo 𝔛 α α' 2) = 2 := by
-    have := dist_smul (𝔛) g α (geo 𝔛 α α' 2)
+    have := PU.dist_smul (𝔛) g α (geo 𝔛 α α' 2)
     rwa [hgα, hdγ] at this
   have hδ₁ν : (𝔛).treeGraph.Adj (geo 𝔛 α δ 1) (g • geo 𝔛 α α' 2) := by
     rw [← hgβ]
@@ -352,14 +321,14 @@ theorem false_of_conf (hC : CentHyp 𝔛) (hb : 4 < critDist 𝔛)
     exact hνne ((eq_geo_one (𝔛) hδ₁ν h1).trans hδ₂e.symm)
   have hV₁g : (conjCl (stab 𝔛 (geo 𝔛 α α' 2)) (ZM 𝔛 α)).map (MulAut.conj g).toMonoidHom =
       conjCl (stab 𝔛 (g • geo 𝔛 α α' 2)) (ZM 𝔛 α) := by
-    rw [conjCl_map_conj, ← stab_smul, ← zm_smul, hgα]
+    rw [conjCl_map_conj, ← PU.stab_smul, ← zm_smul, hgα]
   have hVg : (conjCl (stab 𝔛 α) (ZM 𝔛 (geo 𝔛 α α' 2))).map (MulAut.conj g).toMonoidHom =
       conjCl (stab 𝔛 α) (ZM 𝔛 (geo 𝔛 α α' 2)) :=
-    map_conj_eq_of_mem_normalizer (le_normalizer_conjCl _ _ hg)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (le_normalizer_conjCl _ _ hg)
   have hV₁le : conjCl (stab 𝔛 (geo 𝔛 α α' 2)) (ZM 𝔛 α) ≤
       conjCl (stab 𝔛 (g • geo 𝔛 α α' 2)) (ZM 𝔛 α) ⊔
         conjCl (stab 𝔛 α) (ZM 𝔛 (geo 𝔛 α α' 2)) := by
-    have e := map_conj_eq_of_mem_normalizer (hN hg)
+    have e := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hN hg)
     rw [Subgroup.map_sup, hV₁g, hVg] at e
     rw [e]
     exact le_sup_left
@@ -389,21 +358,21 @@ theorem false_of_conf (hC : CentHyp 𝔛) (hb : 4 < critDist 𝔛)
   have hkν : ∀ k ∈ stab 𝔛 (g • geo 𝔛 α α' 2),
       (𝔛).treeGraph.dist (k • α) (g • geo 𝔛 α α' 2) = 2 := by
     intro k hk
-    have := dist_smul (𝔛) k α (g • geo 𝔛 α α' 2)
+    have := PU.dist_smul (𝔛) k α (g • geo 𝔛 α α' 2)
     rwa [(mem_stab _).mp hk, hdαν] at this
   have hV₁gQ : conjCl (stab 𝔛 (g • geo 𝔛 α α' 2)) (ZM 𝔛 α) ≤ Qv 𝔛 (geo 𝔛 α α' 1) := by
     refine iSup₂_le fun k hk => ?_
     rw [← zm_smul]
-    refine zm_le_qv_of_dist_lt _ ((isMVtx_smul _ k α).mpr hα) ?_
+    refine zm_le_qv_of_dist_lt _ ((PU.isMVtx_smul _ k α).mpr hα) ?_
     have t := dist_triangle (𝔛) (k • α) (g • geo 𝔛 α α' 2) (geo 𝔛 α α' 1)
     have := hkν k hk
     omega
   have hVQ : conjCl (stab 𝔛 α) (ZM 𝔛 (geo 𝔛 α α' 2)) ≤ Qv 𝔛 (geo 𝔛 α α' 1) := by
     refine iSup₂_le fun k hk => ?_
     rw [← zm_smul]
-    refine zm_le_qv_of_dist_lt _ ((isMVtx_smul _ k _).mpr hγ) ?_
+    refine zm_le_qv_of_dist_lt _ ((PU.isMVtx_smul _ k _).mpr hγ) ?_
     have h1 : (𝔛).treeGraph.dist (k • geo 𝔛 α α' 2) α = 2 := by
-      have := dist_smul (𝔛) k (geo 𝔛 α α' 2) α
+      have := PU.dist_smul (𝔛) k (geo 𝔛 α α' 2) α
       rwa [(mem_stab _).mp hk, tdist_comm _ (geo 𝔛 α α' 2) α, hdγ] at this
     have t := dist_triangle (𝔛) (k • geo 𝔛 α α' 2) α (geo 𝔛 α α' 1)
     rw [h1, dist_eq_one_of_adj _ hβ] at t
@@ -417,7 +386,7 @@ theorem false_of_conf (hC : CentHyp 𝔛) (hb : 4 < critDist 𝔛)
     have hK2 := not_commutator_conjCl_le_zm h hφ hC hV hcγδ
     rw [hgeoγδ] at hK2
     exact hK2 ((Subgroup.commutator_mono hV₁le le_rfl).trans
-      (commutator_sup_left_le_of (hV₁gQ.trans hQβγ) (hVQ.trans hQβγ) hle hVZ))
+      (CFSG.commutator_sup_le_of (hV₁gQ.trans hQβγ) (hVQ.trans hQβγ) hle hVZ))
   have h441αν : Concl441 h.le L α (g • geo 𝔛 α α' 2) := by
     have := (concl441_smul h g α (geo 𝔛 α α' 2)).mpr (h441 α α' hc)
     rwa [hgα] at this
@@ -441,7 +410,7 @@ theorem false_of_conf (hC : CentHyp 𝔛) (hb : 4 < critDist 𝔛)
   have hV₁gδ : conjCl (stab 𝔛 (g • geo 𝔛 α α' 2)) (ZM 𝔛 α) ≤ stab 𝔛 δ := by
     refine iSup₂_le fun k hk => ?_
     rw [← zm_smul]
-    refine zm_le_stab_of_dist_le _ ((isMVtx_smul _ k α).mpr hα) hb0 ?_
+    refine zm_le_stab_of_dist_le _ ((PU.isMVtx_smul _ k α).mpr hα) hb0 ?_
     have t := dist_triangle (𝔛) (k • α) (g • geo 𝔛 α α' 2) δ
     have := hkν k hk
     omega
@@ -466,7 +435,7 @@ theorem false_of_conf (hC : CentHyp 𝔛) (hb : 4 < critDist 𝔛)
     push Not at hlt
     obtain ⟨n', hn'⟩ := hφ.1
     have hFn : Nat.card F = 2 ^ n' := by rw [Nat.card_eq_fintype_card, hn']
-    have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+    have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
     obtain ⟨ψ, -, hψ⟩ := exists_natural_Uloc h hφ hα
     have hcardE := S46.card_natImage_eq_relIndex h hφ hα hψ hVδα
     have hE2 : ∀ x ∈ natImage ψ (Vv 𝔛 δ), x * x = 1 := by
@@ -622,7 +591,7 @@ theorem false_of_conf (hC : CentHyp 𝔛) (hb : 4 < critDist 𝔛)
       ⁅ZM 𝔛 (geo 𝔛 α α' 2), Vv 𝔛 δ ⊓ Qv 𝔛 α⁆ := sup_le hR''R₂ hS
   have : Finite ↥(⁅ZM 𝔛 (geo 𝔛 α α' 2), ZM 𝔛 δ⁆ ⊔ ⁅ZM 𝔛 (g • geo 𝔛 α α' 2), Vv 𝔛 δ⁆) :=
     Finite.of_injective _ (Subgroup.inclusion_injective hsupR₂)
-  have hmul := card_mul_card_le_card_sup hinter
+  have hmul := card_mul_card_le_card_sup' hinter
   have heq := Subgroup.eq_of_le_of_card_ge hsupR₂ (by
     rw [hcR₂, sq]
     calc Fintype.card F * Fintype.card F

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43Even20AC
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Quasithin.EmptyFaithful.SzF53BasE
 
 public section
 
@@ -11,16 +15,6 @@ open CFSG.LieType.BorelTits
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
-
-omit [Finite G] in
-theorem le_normalizer_centralizer {X Q : Subgroup G}
-    (h : X ≤ Subgroup.normalizer (Q : Set G)) :
-    X ≤ Subgroup.normalizer
-      ((Subgroup.centralizer (Q : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ X, conjSub g (Subgroup.centralizer (Q : Set G)) ≤
-      Subgroup.centralizer (Q : Set G) := fun g hg => by
-    rw [← conjSub_centralizer, conjSub_eq_of_mem_normalizer (h hg)]
-  exact fun g hg => F7.mem_normalizer_of_conj_le (key g hg) (key g⁻¹ (X.inv_mem hg))
 
 variable {α β : Geo H M}
 
@@ -88,9 +82,9 @@ theorem centralizer_Qgrp_eq (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : S
     ⟨hZV hz, Subgroup.mem_centralizer_iff.mpr fun y hy =>
       comm_Zv_of_mem_stab hA h26 hs hβv ((mem_Qgrp_iff hA).mp hy).1.2 hz⟩
   rcases eq_Zv_or_eq_Vst hA h26 hs hb hβ h4 hZK inf_le_left
-    (le_normalizer_inf (stab_le_normalizer_Vst β)
-      (le_normalizer_centralizer (stab_le_normalizer hA h26 hs hβ).1))
-    (le_normalizer_inf hV (le_normalizer_centralizer (Mab_le_normalizer hA h26 hs hβ hV).1))
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (C18.stab_le_normalizer_Vst β)
+      (le_normalizer_centralizer_of_le_normalizer (stab_le_normalizer hA h26 hs hβ).1))
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hV (le_normalizer_centralizer_of_le_normalizer (Mab_le_normalizer hA h26 hs hβ hV).1))
     with h | h
   · exact h
   exfalso
@@ -103,8 +97,8 @@ theorem centralizer_Qgrp_eq (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : S
   have hCα : Cst β ≤ Qv α := by
     rw [← hs.centralizer_Zv hA hs.vα]
     intro c hc
-    refine ⟨Qv_le_stab_of_mem_nbrs hA (nbrs_symm hβ) hc.1, ?_⟩
-    exact Subgroup.centralizer_le (Sit43.Zv_le_Vn hβ) hc.2
+    refine ⟨Qv_le_stab_of_mem_nbrs hA (S42B1.nbrs_symm hβ) hc.1, ?_⟩
+    exact Subgroup.centralizer_le (F53B3.O2.Zv_mu_le_Vn hβ) hc.2
   have hQαE : Qv α ≤ stab α ⊓ stab β := le_inf (pCoreOf_le 2 _) (Qv_le_stab_of_mem_nbrs hA hβ)
   have h8 := relIndex_Qgrp_edge hA h26 hs hb hβ h4
   rw [hQeq, ← Subgroup.relIndex_mul_relIndex _ _ _ hCα hQαE,
@@ -123,7 +117,7 @@ theorem relIndex_Cst_Qgrp (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit
     (hC : stab α ⊓ stab β ⊓ Subgroup.centralizer (Vst β : Set G) = Cst β) :
     (Cst β).relIndex (Qgrp α β) = 8 := by
   have hβv : vtype β = true := Sit43.vtype_true_of_adj hs.vα hβ
-  have hαβ : α ∈ nbrs β := nbrs_symm hβ
+  have hαβ : α ∈ nbrs β := S42B1.nbrs_symm hβ
   have hK := centralizer_Qgrp_eq hA h26 hs hb hβ h4 hV hC
   obtain ⟨p, hpY, hpZ⟩ : ∃ p ∈ Yv β, p ∉ Zv β := by
     by_contra hcon
@@ -190,11 +184,11 @@ theorem relIndex_Cst_Qgrp (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit
       (⁅Zv α, Qv β⁆).mul_mem (pw_mem (hYA hpY) _) (pw_mem ha _)
     have hwZ : pw p (x 0) * pw a (x 1) * pw c (x 2) ∉ Zv β := by
       intro hw
-      rcases eq_zero_or_eq_one (x 2) with h2' | h2'
+      rcases zmod2_cases (x 2) with h2' | h2'
       · rw [h2', pw_zero, mul_one] at hw
-        rcases eq_zero_or_eq_one (x 1) with h1 | h1
+        rcases zmod2_cases (x 1) with h1 | h1
         · rw [h1, pw_zero, mul_one] at hw
-          rcases eq_zero_or_eq_one (x 0) with h0 | h0
+          rcases zmod2_cases (x 0) with h0 | h0
           · exact hx012 ⟨h0, h1, h2'⟩
           · rw [h0, pw_one] at hw
             exact hpZ hw

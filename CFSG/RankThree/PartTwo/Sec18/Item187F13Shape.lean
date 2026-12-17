@@ -7,6 +7,14 @@ public import CFSG.GroupTheory.PRankCoprimeQuotient
 public import CFSG.LocalAnalysis.SectionRank.AmbientRank
 public import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 import CFSG.RankThree.PartTwo.Sec18.SylowPlane
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -18,32 +26,6 @@ open scoped commutatorElement Pointwise
 section Helpers
 
 variable {Γ Y : Type} [Group Γ] [Group Y]
-
-private theorem f13_normalizer_map (f : Γ →* Y) (S : Subgroup Γ) (g : Γ)
-    (hg : g ∈ Subgroup.normalizer (S : Set Γ)) :
-    f g ∈ Subgroup.normalizer ((S.map f : Subgroup Y) : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨t, ht, rfl⟩
-    have h1 : g * t * g⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.mp hg t).mp ht
-    have h2 : f g * f t * (f g)⁻¹ = f (g * t * g⁻¹) := by simp only [map_mul, map_inv]
-    rw [h2]
-    exact Subgroup.mem_map_of_mem f h1
-  · intro hy
-    obtain ⟨u, hu, hu'⟩ := hy
-    have h1 : g⁻¹ * u * g ∈ S := (Subgroup.mem_normalizer_iff''.mp hg u).mp hu
-    refine ⟨g⁻¹ * u * g, h1, ?_⟩
-    simp only [map_mul, map_inv, hu']
-    group
-
-private theorem f13_mem_normalizer_subgroupOf {G : Type} [Group G] {K S : Subgroup G} {g : G}
-    (hgK : g ∈ K) (hg : g ∈ Subgroup.normalizer (S : Set G)) :
-    (⟨g, hgK⟩ : K) ∈ Subgroup.normalizer ((S.subgroupOf K : Subgroup K) : Set K) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv]
-  exact Subgroup.mem_normalizer_iff.mp hg (y : G)
 
 private theorem f13_pRank_five_range {T V : Type} [Group T] [Finite T] [Group V] [Finite V]
     (φ : T →* V) (hker : ∀ t : T, φ t = 1 → ∃ n : ℕ, t ^ 2 ^ n = 1) :
@@ -68,18 +50,6 @@ private theorem f13_pRank_five_range {T V : Type} [Group T] [Finite T] [Group V]
 
 end Helpers
 
-private theorem f13_le_normalizer_commutator {G : Type} [Group G] {K H L : Subgroup G}
-    (hH : K ≤ Subgroup.normalizer (H : Set G)) (hL : K ≤ Subgroup.normalizer (L : Set G)) :
-    K ≤ Subgroup.normalizer ((⁅H, L⁆ : Subgroup G) : Set G) := by
-  intro k hk
-  have h1 := Subgroup.mem_normalizer_iff_map_conj_eq.mp (hH hk)
-  have h2 := Subgroup.mem_normalizer_iff_map_conj_eq.mp (hL hk)
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator, h1, h2]
-
-private theorem f13_comm_mul_left {G : Type} [Group G] (a b c : G) :
-    ⁅a * b, c⁆ = a * ⁅b, c⁆ * a⁻¹ * ⁅a, c⁆ := by
-  simp only [commutatorElement_def]; group
-
 private theorem f13_commute_of_centralizer {G : Type} [Group G] {c d : G}
     (hd : d ∈ Subgroup.centralizer ({c} : Set G)) : Commute d c :=
   (Subgroup.mem_centralizer_iff.mp hd c (Set.mem_singleton c)).symm
@@ -91,47 +61,6 @@ private theorem f13_conj_zpowers {G : Type} [Group G] {c g : G} (hC : Commute g 
     rw [(hC.zpow_right n).eq, mul_inv_cancel_right]
   rw [e]
   exact hh
-
-private theorem f13_mem_normalizer_zpowers {G : Type} [Group G] {c g : G} (hC : Commute g c) :
-    g ∈ Subgroup.normalizer ((Subgroup.zpowers c : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => f13_conj_zpowers hC hh, fun hh => ?_⟩
-  have h2 := f13_conj_zpowers hC.inv_left hh
-  have e : g⁻¹ * (g * h * g⁻¹) * g⁻¹⁻¹ = h := by group
-  rw [e] at h2
-  exact h2
-
-private theorem f13_mem_sup_prod {G : Type} [Group G] {N S : Subgroup G}
-    (hS : S ≤ Subgroup.normalizer (N : Set G)) {x : G} (hx : x ∈ N ⊔ S) :
-    ∃ n ∈ N, ∃ s ∈ S, x = n * s := by
-  let T : Subgroup G :=
-    { carrier := {g | ∃ n ∈ N, ∃ s ∈ S, g = n * s}
-      one_mem' := ⟨1, N.one_mem, 1, S.one_mem, (mul_one 1).symm⟩
-      mul_mem' := fun {a b} ha hb => by
-        obtain ⟨n1, hn1, s1, hs1, rfl⟩ := ha
-        obtain ⟨n2, hn2, s2, hs2, rfl⟩ := hb
-        refine ⟨n1 * (s1 * n2 * s1⁻¹),
-          N.mul_mem hn1 ((Subgroup.mem_normalizer_iff.mp (hS hs1) n2).mp hn2), s1 * s2,
-          S.mul_mem hs1 hs2, ?_⟩
-        group
-      inv_mem' := fun {a} ha => by
-        obtain ⟨n, hn, s, hs, rfl⟩ := ha
-        refine ⟨s⁻¹ * n⁻¹ * s, (Subgroup.mem_normalizer_iff''.mp (hS hs) n⁻¹).mp (N.inv_mem hn),
-          s⁻¹, S.inv_mem hs, ?_⟩
-        group }
-  have hle : N ⊔ S ≤ T :=
-    sup_le (fun n hn => ⟨n, hn, 1, S.one_mem, (mul_one n).symm⟩)
-      (fun s hs => ⟨1, N.one_mem, s, hs, (one_mul s).symm⟩)
-  exact hle hx
-
-private theorem f13_commutator_le_left {G : Type} [Group G] {K L : Subgroup G}
-    (hL : L ≤ Subgroup.normalizer (K : Set G)) : ⁅K, L⁆ ≤ K := by
-  refine Subgroup.commutator_le.mpr fun p hp z hz => ?_
-  have hzp : z * p⁻¹ * z⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp (hL hz) p⁻¹).mp (K.inv_mem hp)
-  have e : ⁅p, z⁆ = p * (z * p⁻¹ * z⁻¹) := by simp only [commutatorElement_def]; group
-  rw [e]
-  exact K.mul_mem hp hzp
 
 private theorem f13_comm_of_E27 {G : Type} [Group G] {A : Subgroup G}
     (hA : IsE27 A) {x y : G} (hx : x ∈ A) (hy : y ∈ A) : Commute x y := by
@@ -147,16 +76,6 @@ private theorem f13_commute_zpowers {G : Type} [Group G] {t c z : G} (ht : Commu
 private theorem f13_comm_eq_one {G : Type} [Group G] {t z : G} (h : Commute t z) :
     ⁅t, z⁆ = 1 :=
   commutatorElement_eq_one_iff_mul_comm.mpr h.eq
-
-private theorem f13_mem_normalizer_of_inv {G : Type} [Group G] {W : Subgroup G} {g : G}
-    (hg : ∀ y ∈ W, g * y * g⁻¹ ∈ W) (hg' : ∀ y ∈ W, g⁻¹ * y * g⁻¹⁻¹ ∈ W) :
-    g ∈ Subgroup.normalizer (W : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => hg h hh, fun hh => ?_⟩
-  have h2 := hg' _ hh
-  have e : g⁻¹ * (g * h * g⁻¹) * g⁻¹⁻¹ = h := by group
-  rwa [e] at h2
 
 private theorem f13_conj_sup_mem {G : Type} [Group G] {K L W : Subgroup G} {g : G}
     (hK : K ≤ W.comap (MulAut.conj g).toMonoidHom)
@@ -190,9 +109,6 @@ private theorem f13_comm_quot {G : Type} [Group G] (N : Subgroup G) [N.Normal] (
 private theorem f13_pow_eq_one_of_coe {G : Type} [Group G] {K : Subgroup G} {n : ℕ} (x : K)
     (h : (x : G) ^ n = 1) : x ^ n = 1 :=
   Subtype.ext (by simpa using h)
-
-private theorem f13_comm_inv {G : Type} [Group G] (a b : G) : ⁅a, b⁆ = ⁅b, a⁆⁻¹ := by
-  simp only [commutatorElement_def]; group
 
 private theorem f13_shape81_abstract {Kg : Type} [Group Kg] [Finite Kg] {Y : Type} [Group Y]
     (N S0 P0 : Subgroup Kg) [N.Normal] [P0.Normal] (c0 : Kg) (ψ : Kg →* Y)
@@ -376,7 +292,7 @@ theorem MinCex.shape81_map (h1812 : Item181_2) (h184 : Item184_1) (h186 : Item18
       (oTwoFive X).subgroupOf (X ⊔ Subgroup.zpowers c) := by
     intro t ht
     exact Subgroup.mem_subgroupOf.mpr (hQP (Subgroup.mem_subgroupOf.mp ht))
-  have hcS' := f13_mem_normalizer_subgroupOf hcK hcS
+  have hcS' := mem_normalizer_subgroupOf' hcK hcS
   have hc3' : (⟨c, hcK⟩ : ↥(X ⊔ Subgroup.zpowers c)) ^ 3 = 1 :=
     f13_pow_eq_one_of_coe _ hc3G
   have hPpow : ∀ y ∈ (oTwoFive X).subgroupOf (X ⊔ Subgroup.zpowers c),
@@ -474,11 +390,11 @@ theorem MinCex.oTwoFive_le_commutator_sup (h1812 : Item181_2) (h184 : Item184_1)
   have hSZ : ⁅CFSG.Open.pCoreOf 2 (H ⊓ M), Subgroup.zpowers c⁆ ≤
       ⁅CFSG.Open.pCoreOf 2 X, Subgroup.zpowers c⁆ := by
     refine Subgroup.commutator_le.mpr fun s hs z hz => ?_
-    obtain ⟨q, hq, t, ht, rfl⟩ := f13_mem_sup_prod hStQ (hSdec hs)
+    obtain ⟨q, hq, t, ht, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hStQ (hSdec hs)
     have ht1 : ⁅t, z⁆ = 1 :=
       f13_comm_eq_one (f13_commute_zpowers (f13_commute_of_centralizer (Subgroup.mem_inf.mp ht).2) hz)
     have e : ⁅q * t, z⁆ = ⁅q, z⁆ := by
-      rw [f13_comm_mul_left, ht1]; group
+      rw [commutatorElement_mul_left', ht1]; group
     rw [e]
     exact Subgroup.commutator_mem_commutator hq hz
   have hQZ : ⁅CFSG.Open.pCoreOf 2 X, Subgroup.zpowers c⁆ ≤
@@ -495,12 +411,12 @@ theorem MinCex.oTwoFive_le_commutator_sup (h1812 : Item181_2) (h184 : Item184_1)
   have hCN : X ⊓ Subgroup.centralizer ({c} : Set G) ≤
       Subgroup.normalizer ((⁅CFSG.Open.pCoreOf 2 (H ⊓ M), Subgroup.zpowers c⁆ : Subgroup G) : Set G) := by
     rw [le_antisymm hSZ hQZ]
-    exact f13_le_normalizer_commutator hK3 hK2
+    exact le_normalizer_commutator_of hK3 hK2
   have hCN' : X ⊓ Subgroup.centralizer ({c} : Set G) ≤
       Subgroup.normalizer (inSubgroup perfectResidual H : Set G) :=
     hCN.trans (MinCex.normalizer_commutator_le h1812 h184 h186 hX)
   have hPZ : ⁅oTwoFive X, Subgroup.zpowers c⁆ ≤ oTwoFive X :=
-    f13_commutator_le_left (Subgroup.zpowers_le.mpr hcP)
+    commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hcP)
   have hWP : ⁅oTwoFive X, Subgroup.zpowers c⁆ ⊔ CFSG.Open.pCoreOf 2 X ≤ oTwoFive X :=
     sup_le hPZ hQP
   have hWX : ⁅oTwoFive X, Subgroup.zpowers c⁆ ⊔ CFSG.Open.pCoreOf 2 X ≤ X := hWP.trans hPX
@@ -524,19 +440,19 @@ theorem MinCex.oTwoFive_le_commutator_sup (h1812 : Item181_2) (h184 : Item184_1)
       exact Subgroup.mem_sup_right (hQN g (hQX hg) q hq)
   have hQN_W : CFSG.Open.pCoreOf 2 X ≤ Subgroup.normalizer
       ((⁅oTwoFive X, Subgroup.zpowers c⁆ ⊔ CFSG.Open.pCoreOf 2 X : Subgroup G) : Set G) :=
-    fun q hq => f13_mem_normalizer_of_inv (hQconj q hq) (hQconj q⁻¹ (inv_mem hq))
+    fun q hq => keyRR_mem_normalizer_of (hQconj q hq) (hQconj q⁻¹ (inv_mem hq))
   have hAPZ : A ≤ Subgroup.normalizer ((⁅oTwoFive X, Subgroup.zpowers c⁆ : Subgroup G) : Set G) :=
-    f13_le_normalizer_commutator hAP (fun a ha => f13_mem_normalizer_zpowers (hAc a ha))
+    le_normalizer_commutator_of hAP (fun a ha => f13_mem_normalizer_zpowers (hAc a ha))
   have hAW : A ≤ Subgroup.normalizer
       ((⁅oTwoFive X, Subgroup.zpowers c⁆ ⊔ CFSG.Open.pCoreOf 2 X : Subgroup G) : Set G) :=
-    le_normalizer_sup hAPZ hAQ
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAPZ hAQ
   have hCW : X ⊓ Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer
       ((⁅oTwoFive X, Subgroup.zpowers c⁆ ⊔ CFSG.Open.pCoreOf 2 X : Subgroup G) : Set G) :=
-    le_normalizer_sup (f13_le_normalizer_commutator hK1 hK2) hK3
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (le_normalizer_commutator_of hK1 hK2) hK3
   have hSW : CFSG.Open.pCoreOf 2 (H ⊓ M) ≤ Subgroup.normalizer
       ((⁅oTwoFive X, Subgroup.zpowers c⁆ ⊔ CFSG.Open.pCoreOf 2 X : Subgroup G) : Set G) := by
     intro s hs
-    obtain ⟨q, hq, t, ht, rfl⟩ := f13_mem_sup_prod hStQ (hSdec hs)
+    obtain ⟨q, hq, t, ht, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hStQ (hSdec hs)
     exact mul_mem (hQN_W hq)
       (hCW (Subgroup.mem_inf.mpr ⟨hSX (Subgroup.mem_inf.mp ht).1, (Subgroup.mem_inf.mp ht).2⟩))
   have hcW : c ∈ Subgroup.normalizer
@@ -547,10 +463,10 @@ theorem MinCex.oTwoFive_le_commutator_sup (h1812 : Item181_2) (h184 : Item184_1)
     refine Subgroup.commutator_le.mpr fun x hx z hz => ?_
     have hx' : x ∈ oTwoFive X ⊔ CFSG.Open.pCoreOf 2 (H ⊓ M) := by
       rw [hsup]; exact hx
-    obtain ⟨p, hp, s, hs, rfl⟩ := f13_mem_sup_prod hSP hx'
+    obtain ⟨p, hp, s, hs, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hSP hx'
     have hsz : ⁅s, z⁆ ∈ CFSG.Open.pCoreOf 2 X :=
       hcent (Subgroup.commutator_mem_commutator hs hz)
-    rw [f13_comm_mul_left]
+    rw [commutatorElement_mul_left']
     exact mul_mem (Subgroup.mem_sup_right (hQN p (hPX hp) _ hsz))
       (Subgroup.mem_sup_left (Subgroup.commutator_mem_commutator hp hz))
   have hRW : (X ⊓ Subgroup.centralizer ({c} : Set G)) ⊔
@@ -567,7 +483,7 @@ theorem MinCex.oTwoFive_le_commutator_sup (h1812 : Item181_2) (h184 : Item184_1)
   have hp' : p ∈ (⁅oTwoFive X, Subgroup.zpowers c⁆ ⊔ CFSG.Open.pCoreOf 2 X) ⊔
       CFSG.Open.pCoreOf 2 (H ⊓ M) := by
     rw [hWS]; exact hPX hp
-  obtain ⟨w, hw, s, hs, rfl⟩ := f13_mem_sup_prod hSW hp'
+  obtain ⟨w, hw, s, hs, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hSW hp'
   have hsP : s ∈ oTwoFive X := by
     have h := mul_mem (inv_mem (hWP hw)) hp
     rwa [inv_mul_cancel_left] at h

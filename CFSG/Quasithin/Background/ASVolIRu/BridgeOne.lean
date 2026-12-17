@@ -6,6 +6,13 @@ public import CFSG.Quasithin.Background.ASVolIRu.StUniqueDefs
 public import CFSG.Quasithin.Vol2.Ch10SecAElemAb
 public import CFSG.Open.StatedZModTwo
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -33,34 +40,9 @@ theorem centerOf_eq (W : Subgroup G) : centerOf W = CFSG.Quasithin.centerOf W :=
 
 theorem frattiniOf_eq (W : Subgroup G) : frattiniOf W = CFSG.Quasithin.frattiniOf W := rfl
 
-theorem pCoreOf_le_self (H : Subgroup G) : pCoreOf 2 H ≤ H := Subgroup.map_subtype_le _
-
-theorem subgroupOf_pCoreOf (H : Subgroup G) : (pCoreOf 2 H).subgroupOf H = CFSG.pCore 2 ↥H :=
-  Subgroup.comap_map_eq_self_of_injective H.subtype_injective _
-
-theorem isPGroup_pCoreOf (H : Subgroup G) : IsPGroup 2 ↥(pCoreOf 2 H) :=
-  (CFSG.pCore_isPGroup (p := 2) (G := ↥H)).of_equiv
-    (Subgroup.equivMapOfInjective _ H.subtype H.subtype_injective)
-
-theorem conj_mem_pCoreOf {H : Subgroup G} {l x : G} (hl : l ∈ H) (hx : x ∈ pCoreOf 2 H) :
-    l * x * l⁻¹ ∈ pCoreOf 2 H := by
-  have hn : (CFSG.pCore 2 ↥H).Normal := CFSG.pCore_normal
-  have hx' : (⟨x, pCoreOf_le_self H hx⟩ : H) ∈ CFSG.pCore 2 ↥H := by
-    rw [← subgroupOf_pCoreOf, Subgroup.mem_subgroupOf]
-    exact hx
-  have := hn.conj_mem _ hx' ⟨l, hl⟩
-  rw [← subgroupOf_pCoreOf, Subgroup.mem_subgroupOf] at this
-  exact this
-
-theorem det_GL_zmod_two {n : ℕ} (A : GL (Fin n) (ZMod 2)) :
-    (A : Matrix (Fin n) (Fin n) (ZMod 2)).det = 1 := by
-  have h : Matrix.GeneralLinearGroup.det A = 1 := Subsingleton.elim _ _
-  have := congrArg Units.val h
-  rwa [Matrix.GeneralLinearGroup.val_det_apply, Units.val_one] at this
-
 @[expose] noncomputable def glToSL (n : ℕ) :
     GL (Fin n) (ZMod 2) →* Matrix.SpecialLinearGroup (Fin n) (ZMod 2) where
-  toFun A := ⟨A, det_GL_zmod_two A⟩
+  toFun A := ⟨A, det_eq_one_of_zmod_two A⟩
   map_one' := by
     ext i j
     rfl
@@ -82,26 +64,6 @@ theorem glToSL_injective (n : ℕ) : Function.Injective (glToSL n) := by
 
 theorem glToSL_surjective (n : ℕ) : Function.Surjective (glToSL n) := fun A =>
   ⟨Matrix.SpecialLinearGroup.toGL A, by ext i j; rfl⟩
-
-theorem mulAutPiEquivGL_symm_apply (d : ℕ) (γ : GL (Fin d) (ZMod 2))
-    (x : Multiplicative (Fin d → ZMod 2)) :
-    (CFSG.Quasithin.Vol2.Ch10.SecA.mulAutPiEquivGL d).symm γ x =
-      Multiplicative.ofAdd ((γ : Matrix (Fin d) (Fin d) (ZMod 2)).mulVec
-        (Multiplicative.toAdd x)) := by
-  simp [CFSG.Quasithin.Vol2.Ch10.SecA.mulAutPiEquivGL,
-    CFSG.Quasithin.Vol2.Ch10.SecA.mulAutPiEquivLinearEquiv,
-    LinearMap.GeneralLinearGroup.generalLinearEquiv]
-
-theorem mulAutPiEquivGL_mulVec (d : ℕ) (φ : MulAut (Multiplicative (Fin d → ZMod 2)))
-    (v : Fin d → ZMod 2) :
-    ((CFSG.Quasithin.Vol2.Ch10.SecA.mulAutPiEquivGL d φ : GL (Fin d) (ZMod 2)) :
-      Matrix (Fin d) (Fin d) (ZMod 2)).mulVec v =
-        Multiplicative.toAdd (φ (Multiplicative.ofAdd v)) := by
-  have h := mulAutPiEquivGL_symm_apply d (CFSG.Quasithin.Vol2.Ch10.SecA.mulAutPiEquivGL d φ)
-    (Multiplicative.ofAdd v)
-  rw [MulEquiv.symm_apply_apply] at h
-  rw [h]
-  rfl
 
 @[expose] def conjAct (L X : Subgroup G) (h : L ≤ Subgroup.normalizer (X : Set G)) :
     ↥L →* MulAut ↥X :=
@@ -172,23 +134,6 @@ theorem repV_ker {L V : Subgroup G} (hLV : L ≤ Subgroup.normalizer (V : Set G)
       (conjAct L V hLV l)) = 1
     rw [h1, map_one, map_one]
 
-theorem nonempty_mulEquiv_fin_zmod_two {E : Type*} [Group E] [Finite E]
-    (hcomm : ∀ a b : E, a * b = b * a) (hE : ∀ x : E, x ^ 2 = 1) {n : ℕ}
-    (hcard : Nat.card E = 2 ^ n) : Nonempty (E ≃* Multiplicative (Fin n → ZMod 2)) := by
-  let _ : CommGroup E := { (inferInstance : Group E) with mul_comm := hcomm }
-  exact CFSG.Quasithin.Vol2.Ch10.SecA.nonempty_mulEquiv_pi_of_sq_eq_one hE hcard
-
-theorem card_of_statedClassicalModel {X : Type} [Group X]
-    (h : StatedClassicalModel X .PSL 3 2 1) : Nat.card X = 168 := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-  have hK2 : Nat.card K = 2 := by simpa using hK
-  rw [Nat.card_congr e.toEquiv]
-  have hbot : (StatedScalars (Fin 3) K).subgroupOf (StatedSL 3 K) = ⊥ := by
-    rw [statedScalars_eq_bot_of_card_two hK2, Subgroup.bot_subgroupOf]
-  rw [Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hbot).toEquiv,
-    Nat.card_congr (QuotientGroup.quotientBot).toEquiv]
-  exact card_statedSL_three_of_card_eq_two hK2
-
 section FromRuType
 
 variable [Finite G] {L V T : Subgroup G}
@@ -208,7 +153,7 @@ theorem S_comm_V (h : RuType G L V T) {v s : G} (hv : v ∈ V) (hs : s ∈ SRu L
   simpa using congrArg Subtype.val this
 
 theorem card_L_quotient (h : RuType G L V T) : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 168 :=
-  card_of_statedClassicalModel h.LS_L32
+  StatedAPI.card_of_statedClassicalModel_psl_three_two h.LS_L32
 
 theorem conjAct_surjective (h : RuType G L V T) :
     ∀ φ : MulAut ↥V, ∃ l : ↥L, conjAct L V (L_le_normalizer h) l = φ := by
@@ -243,9 +188,9 @@ theorem ker_repV (h : RuType G L V T) (e : ↥V ≃* Multiplicative (Fin 3 → Z
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup θ.ker
   have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup ((pCoreOf 2 L).subgroupOf L)
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective θ hsurj).toEquiv,
-    CFSG.Quasithin.RuType.SL3.card_SL3] at h1
+    Quasithin.E9P2.FinL3.card_sl3] at h1
   have hq : Nat.card (↥L ⧸ (pCoreOf 2 L).subgroupOf L) = 168 := by
-    rw [subgroupOf_pCoreOf]
+    rw [Quasithin.subgroupOf_pCoreOf_eq]
     exact card_L_quotient h
   rw [hq] at h2
   exact (Subgroup.eq_of_le_of_card_ge hle (by omega)).symm
@@ -427,13 +372,6 @@ theorem exists_chi (hSt : StUniqueStatement) {K Q : Type} [Group K] [Group Q]
       Multiplicative.ofAdd (stAct (θ k) (χ0 (Multiplicative.toAdd (π q))))
     rw [← hρK, ← hρ, hequi]
 
-theorem mulAut_mem_center {Q : Type*} [Group Q] (σ : MulAut Q) {q : Q}
-    (hq : q ∈ Subgroup.center Q) : σ q ∈ Subgroup.center Q := by
-  rw [Subgroup.mem_center_iff] at hq ⊢
-  intro r
-  obtain ⟨r', rfl⟩ := σ.surjective r
-  rw [← map_mul, ← map_mul, hq r']
-
 end Abstract
 
 section Steinberg
@@ -441,22 +379,6 @@ section Steinberg
 open CFSG.Quasithin.RuType (IsTraceZero stAct StUniqueStatement)
 
 variable [Finite G] {L V T : Subgroup G}
-
-omit [Finite G] in
-theorem le_normalizer_of_conj_mem {L X : Subgroup G}
-    (h : ∀ l ∈ L, ∀ x ∈ X, l * x * l⁻¹ ∈ X) : L ≤ Subgroup.normalizer (X : Set G) := by
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h l hl x hx, fun hx => ?_⟩
-  have := h l⁻¹ (L.inv_mem hl) _ hx
-  convert this using 1
-  group
-
-omit [Finite G] in
-theorem L_le_normalizer_S (L : Subgroup G) :
-    L ≤ Subgroup.normalizer ((pCoreOf 2 L : Subgroup G) : Set G) :=
-  le_normalizer_of_conj_mem fun _ hl _ hx => conj_mem_pCoreOf hl hx
 
 theorem exists_chi_of_ruType (hSt : StUniqueStatement) (h : RuType G L V T)
     (θ : ↥L →* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) (hθs : Function.Surjective θ)
@@ -483,11 +405,11 @@ theorem exists_chi_of_ruType (hSt : StUniqueStatement) (h : RuType G L V T)
   have hsqS : ∀ x : ↥(pCoreOf 2 L), x ^ 2 ∈ Subgroup.center ↥(pCoreOf 2 L) := by
     intro x
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have : Fact (IsPGroup 2 ↥(pCoreOf 2 L)) := ⟨isPGroup_pCoreOf L⟩
+    have : Fact (IsPGroup 2 ↥(pCoreOf 2 L)) := ⟨Quasithin.H13.I1277.pcore_isPGroup L⟩
     rw [← hfc]
     exact CFSG.pth_power_mem_frattini_of_isPGroup (p := 2) x
   obtain ⟨M, _, _, _, π, hπs, hπk, hMcard⟩ := exists_module_quotient hcommS hsqS
-  let act : ↥L →* MulAut ↥(pCoreOf 2 L) := conjAct L (pCoreOf 2 L) (L_le_normalizer_S L)
+  let act : ↥L →* MulAut ↥(pCoreOf 2 L) := conjAct L (pCoreOf 2 L) (AGLEmbeddingD2.le_normalizer_twoCore L)
   have hactker : ∀ (k : ↥L) (q : ↥(pCoreOf 2 L)), π q = 1 → π (act k q) = 1 := by
     intro k q hq
     have hq' : q ∈ Subgroup.center ↥(pCoreOf 2 L) := by rw [← hπk]; exact hq
@@ -519,7 +441,7 @@ theorem exists_chi_of_ruType (hSt : StUniqueStatement) (h : RuType G L V T)
       exact Subgroup.map_mono hB
     have h2 : B.map (pCoreOf 2 L).subtype ≤ SRu L := Subgroup.map_subtype_le B
     have h3 : L ≤ Subgroup.normalizer ((B.map (pCoreOf 2 L).subtype : Subgroup G) : Set G) := by
-      refine le_normalizer_of_conj_mem fun l hl x hx => ?_
+      refine le_normalizer_of_conj fun l hl x hx => ?_
       obtain ⟨b, hb, rfl⟩ := hx
       exact ⟨act ⟨l, hl⟩ b, hBinv ⟨l, hl⟩ b hb, rfl⟩
     rcases h.SV_steinberg.2 _ h1 h2 h3 with h4 | h4

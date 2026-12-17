@@ -3,6 +3,8 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection10.lemma_10_5
 import Mathlib.GroupTheory.Schreier
 import Mathlib.LinearAlgebra.Projectivization.Cardinality
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG
 end CFSG
@@ -51,7 +53,7 @@ private theorem CFSG.section10_omegaOneCenter_ne_bot_of_sylow_prime_mem
   have hPne : (P : Subgroup M) ≠ ⊥ := P.ne_bot_of_dvd_card hpM
   have hPGne : PG ≠ ⊥ := by
     simpa [PG, section10AmbientSylowSubgroup] using
-      section10_map_subtype_ne_bot_of_ne_bot (G := G) (M := M) hPne
+      CFSG.map_subtype_ne_bot_of_ne_bot (G := G) (L := M) hPne
   let : Nontrivial PG := (Subgroup.nontrivial_iff_ne_bot PG).2 hPGne
   have hPGp : IsPGroup p.val PG := by
     change IsPGroup p.val ((P : Subgroup M).map M.subtype)
@@ -69,7 +71,7 @@ private theorem CFSG.section10_omegaOneCenter_ne_bot_of_sylow_prime_mem
     simpa [Ω₁Z] using
       omega₁_map_subtype_ne_bot (M := Subgroup.center PG) (p := p.val) hpdvd_center
   simpa [PG, section10OmegaOneCenter] using
-    section10_map_subtype_ne_bot_of_ne_bot (G := G) (M := PG) hΩlocal_ne_bot
+    CFSG.map_subtype_ne_bot_of_ne_bot (G := G) (L := PG) hΩlocal_ne_bot
 
 omit [IsMinCE G] in
 private theorem CFSG.section10_exists_nontrivial_mem_omegaOneCenter_of_sylow_prime_mem
@@ -114,7 +116,7 @@ public theorem CFSG.section10_omegaOneCenter_le_centralizer
   rcases Subgroup.mem_map.mp hx with ⟨xP, hxΩ, rfl⟩
   let yP : P := ⟨y, hy⟩
   have hx_center : xP ∈ Subgroup.center P :=
-    section10_omega1Z_le_center_pre p.val P hxΩ
+    CFSG.omega1Z_le_center p.val P hxΩ
   exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hx_center yP)
 
 omit [Finite G] [IsMinCE G] in
@@ -165,18 +167,6 @@ public theorem CFSG.section10_elementCentralizerIn_eq_subgroupCentralizerIn_zpow
     subst y
     exact (Subgroup.mem_centralizer_iff.mp hg.2) x (Subgroup.mem_zpowers x)
 
-omit [IsMinCE G] in
-private theorem CFSG.section10_primeRank_le_groupRank_pre
-    {H : Type*} [Group H] [Finite H] {q : ℕ} (hq : Nat.Prime q) :
-    primeRank q H ≤ groupRank H := by
-  rw [groupRank]
-  refine le_csSup ?_ ?_
-  · refine ⟨Nat.card H, ?_⟩
-    intro n hn
-    rcases hn with ⟨r, _hr, hnr⟩
-    exact hnr.trans (section10_primeRank_le_natCard_pre (q := r) H)
-  · exact ⟨q, hq, le_rfl⟩
-
 public theorem CFSG.section10_isZGroup_of_subgroup_groupRank_le_one
     (K : Subgroup G) (hrank : groupRank K ≤ 1) :
     IsZGroup K := by
@@ -190,7 +180,7 @@ public theorem CFSG.section10_isZGroup_of_subgroup_groupRank_le_one
         (hqdvd.trans (Subgroup.card_subgroup_dvd_card K))
     let q' : Nat.Primes := ⟨q, hq⟩
     have hqrank : primeRank q K ≤ 1 :=
-      (section10_primeRank_le_groupRank_pre (H := K) hq).trans hrank
+      (CFSG.primeRank_le_groupRank (R := K) hq).trans hrank
     exact section10_sylow_isCyclic_of_primeRank_le_one
       (G := G) (M := K) (p := q') P hqodd hqrank
   · have hP_not_dvd : ¬ q ∣ Nat.card P := by
@@ -285,11 +275,11 @@ private theorem CFSG.section10_centralizer_family_eq_singleton_of_not_zgroup_mal
     subst y
     exact (Subgroup.mem_centralizer_iff.mp hgcent) x (Subgroup.mem_zpowers x)
   have hDuniq_eq : section9MaximalSubgroupsContaining D = {M} :=
-    section10_unique_overgroups_eq_of_contains_maximal' hDunique hM hDleM
+    CFSG.section9_unique_overgroups_eq_of_contains_maximal hDunique hM hDleM
   have hCx_proper : Cx ≠ ⊤ :=
-    section8_centralizer_singleton_ne_top_of_ne_one (G := G) hxne
+    CFSG.centralizer_singleton_ne_top_of_ne_one (G := G) hxne
   have hCx_le_M : Cx ≤ M :=
-    section10_le_unique_maximal_of_le' hDleCx hCx_proper hDuniq_eq
+    CFSG.section9_c92_le_unique_maximal_of_le hDleCx hCx_proper hDuniq_eq
   ext N
   constructor
   · intro hN
@@ -346,7 +336,7 @@ public theorem CFSG.lemma_10_4_b
       Subgroup.normalizer (PG : Set G) ≤
         Subgroup.normalizer (section10OmegaOneCenter p PG : Set G) := by
     have hnorm :=
-      section10_normalizer_le_normalizer_map_subtype_of_characteristic_pre
+      CFSG.normalizer_le_normalizer_map_characteristic
         (G := G) PG (Ω₁Z p.val PG)
     simpa [section10OmegaOneCenter] using hnorm
   have hu_inv_normΩ : u⁻¹ ∈ Subgroup.normalizer (section10OmegaOneCenter p PG : Set G) :=
@@ -398,7 +388,7 @@ public theorem CFSG.lemma_10_4_b
   have hMnorm : Subgroup.normalizer (M : Set G) = M :=
     section10_maximal_normalizer_eq_self_of_sigma hM hqσ
   have hu_norm_M : u ∈ Subgroup.normalizer (M : Set G) :=
-    section10_mem_normalizer_of_conjBy_eq hMu_eq_M
+    CFSG.mem_normalizer_of_conjBy_eq_local hMu_eq_M
   exact hu_notM (by simpa [hMnorm] using hu_norm_M)
 
 end Section10

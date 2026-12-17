@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.L62
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -23,21 +25,11 @@ theorem rho_injective : Function.Injective rho := by
   apply Units.ext
   exact (Matrix.toLinAlgEquiv' (R := ZMod 2) (n := L62Model.ι)).injective h
 
-theorem card_alt7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  have h := two_mul_card_alternatingGroup (α := Fin 7)
-  have hp : Nat.card (Equiv.Perm (Fin 7)) = 5040 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]; rfl
-  simp only [← Nat.card_eq_fintype_card] at h
-  omega
-
 theorem simple_of_iso {I : Type} [Group I] (e : I ≃* alternatingGroup (Fin 7)) (N : Subgroup I) [N.Normal] :
     N = ⊥ ∨ N = ⊤ := by
   have : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup I := e.isSimpleGroup
   exact Subgroup.Normal.eq_bot_or_eq_top N
-
-theorem card_of_iso {I : Type} [Group I] (e : I ≃* alternatingGroup (Fin 7)) : Nat.card I = 2520 := by
-  rw [Nat.card_congr e.toEquiv, card_alt7]
 
 theorem hom_trivial_of_small {I : Type} [Group I] (e : I ≃* alternatingGroup (Fin 7)) {M : Type} [Monoid M]
     (φ : I →* M) (hsmall : Nat.card (Set.range φ) < 2520) (i : I) : φ i = 1 := by
@@ -128,7 +120,7 @@ theorem comm_bound (A : Type) [AddCommGroup A] [Module (ZMod 2) A] [Module.Finit
     intro h
     rw [h, finrank_top, hA] at hfin
     omega
-  obtain ⟨a2, -, ha2⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨a2, -, ha2⟩ := _root_.exists_mem_notMem_of_lt hlt
   have ha2' : a2 ∉ P1 := ha2
   have hkey : ∀ x y : ZMod 2, x • a2 + y • R a2 ∈ P1 → x = 0 ∧ y = 0 := by
     intro x y hxy
@@ -333,15 +325,6 @@ def stabV (v : Vx) : Subgroup Gx where
     have h1 : rho a⁻¹ (rho a v) = v := by
       rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
     rw [ha] at h1; exact h1
-
-theorem even_of_two_pow_mod_three (k : ℕ) (h : 2 ^ k % 3 = 1) : Even k := by
-  rcases Nat.even_or_odd k with hk | ⟨m, rfl⟩
-  · exact hk
-  · exfalso
-    have : 2 ^ (2 * m + 1) % 3 = 2 := by
-      rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]; norm_num
-    rw [this] at h
-    norm_num at h
 
 theorem even_finrank_range {d : Gx} (hd : d ^ 3 = 1) (hd1 : d ≠ 1) :
     Even (Module.finrank (ZMod 2) (LinearMap.range (epsE d))) := by

@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.SporSch.Co1TowerSound
 public import CFSG.Certificates.Kernel.SporSch.Co1StabWSound
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Certificates.Kernel.SporSch.Co1TowerLib
 
 public section
 
@@ -33,7 +34,7 @@ theorem cols_eq : stabColsT =
 
 theorem tower : stabTowerCheck = true := by
   unfold stabTowerCheck
-  rw [cols_eq, tower_sound (M := SD.M) (K := 85) ?_ ?_, dag_eq, Nat.eq_of_beq_eq_true kN]
+  rw [cols_eq, TowerLib.tower_ok (M := SD.M) (K := 85) ?_ ?_, dag_eq, Nat.eq_of_beq_eq_true kN]
   · simp
   · intro i hi
     have : i < 5 := by simpa [Data.stabTowerBase] using hi

@@ -4,6 +4,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnLinRed
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnLinPComp
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GField
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.Transfer
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -67,18 +69,6 @@ private theorem i167CLin_data_aux2 {S : Type} [Group S] {d : ℕ} {K : Type} [Fi
   rw [hMEq]
   exact hg' h h' hh
 
-private theorem i167CLin_data_aux3 {K : Type} [Field K] [Finite K] {n : ℕ}
-    (hcard : Nat.card K = 2 ^ n) : (2 : K) = 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨q, hq, m, hqp, hqcard⟩ := FiniteField.card' K
-  rw [Nat.card_eq_fintype_card, hqcard] at hcard
-  have hdvd : q ∣ 2 ^ n := by
-    rw [← hcard]
-    exact dvd_pow_self q (PNat.ne_zero m)
-  have hq2 : q = 2 := (Nat.prime_dvd_prime_iff_eq hqp Nat.prime_two).mp (hqp.dvd_of_dvd_pow hdvd)
-  subst hq2
-  exact_mod_cast CharP.cast_eq_zero K 2
-
 private theorem i167CLin_data_aux4 {S : Type} [Group S] {labK : GLALabel} {α : MulAut S}
     (hcen : Subgroup.center S = ⊥) (hin : InnDiagKind S labK α) : IsSimpleGroup S := by
   obtain ⟨-, -, -, R, hgrp, I, F, θ, hR, -, -⟩ :=
@@ -109,7 +99,7 @@ private theorem i167CLin_data_aux5 {S : Type} [Group S] {d : ℕ} {K : Type} [Fi
       IsSimpleGroup S := by
   obtain ⟨A', e', hg', hns'⟩ := i167CLin_data_aux2 hH hcen θ u A hA hind hα1
   exact ⟨d, K, inferInstance, inferInstance, A', e', hd_eq, hd2,
-    i167CLin_data_aux3 hcardcanon, hcardcanon, hg', hns', hsimpleS⟩
+    two_eq_zero_of_natCard_pow hcardcanon, hcardcanon, hg', hns', hsimpleS⟩
 
 theorem i167CLin_data {S : Type} [Group S] [Finite S] {labK : GLALabel} {α : MulAut S}
     (hcen : Subgroup.center S = ⊥) (hFam : FamLin labK) (hα1 : α ≠ 1) (hin : InnDiagKind S labK α) :
@@ -181,7 +171,7 @@ theorem i167CLin_normalize {K : Type} [Field K] [Finite K] (h2 : (2 : K) = 0) {d
     exact one_ne_zero hu1.symm
   let z : Kˣ := Units.mk0 c hc0
   have hz : A ^ p = Matrix.GeneralLinearGroup.scalar (Fin d) z :=
-    Units.ext (by rw [Y10GInnLin.val_scalar_gl]; exact hc)
+    Units.ext (by rw [val_scalar_gl]; exact hc)
   have hcop : (Nat.card Kˣ).Coprime p :=
     ((Nat.Prime.coprime_iff_not_dvd hp).2 (by rwa [Nat.card_units])).symm
   obtain ⟨w, hw⟩ := (Nat.Coprime.pow_left_bijective hcop).2 z
@@ -277,7 +267,7 @@ private theorem i167CLin_lift_aux2 {K : Type} [Field K] [Finite K] {d : ℕ} {p 
         have htriv : ∀ x : ↥M, f x = 1 := fun x =>
           MonoidHom.mem_ker.mp (by rw [htop]; exact Subgroup.mem_top x)
         have hnt : Nontrivial (PQuot p J') :=
-          isQuasisimple_nontrivial (isQuasisimple_pQuot_of_glaPComponent hp hJ')
+          ComponentClassification.Quasisimple.nontrivial (isQuasisimple_pQuot_of_glaPComponent hp hJ')
         obtain ⟨a, b, hab⟩ := hnt.exists_pair_ne
         obtain ⟨x, hx⟩ := hf a
         obtain ⟨y, hy⟩ := hf b

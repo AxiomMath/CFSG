@@ -39,7 +39,7 @@ theorem no_wild_plus6_of (h34 : Stroth34Statement) (hA : Sec7AExistsStatement)
   have hWN := sec7_N_comm_W_le_V h52a hA hc hs
   have hVW : Vt M (LB M Q B) B Z t ≤ Wt Q (Vt M (LB M Q B) B Z t) := sec7_V_le_W h310chi hc hs
   have hWQ : Wt Q (Vt M (LB M Q B) B Z t) ≤ Q := inf_le_left
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hQM : M ≤ Subgroup.normalizer (Q : Set G) := hc.hyp.Q_normal.2
   have hRM : Rt M (LB M Q B) t ≤ M := hc.Rt_le_M t
   have hWn : ∀ r ∈ Rt M (LB M Q B) t, ∀ y ∈ Wt Q (Vt M (LB M Q B) B Z t),
@@ -175,7 +175,7 @@ theorem no_wild_plus6_of (h34 : Stroth34Statement) (hA : Sec7AExistsStatement)
   have hcardP : Nat.card ↥P ≤
       Nat.card ↥(Vt M (LB M Q B) B Z t ⊔ conjSubgroup g (Vt M (LB M Q B) B Z t)) :=
     Nat.card_mono (Set.toFinite _) hPle
-  have h1 := card_sup_conj_mul_le hc sec39_Z_le_Vt (hc.Vt_le_Q t) hg
+  have h1 := card_sup_conj_mul_le hc aux_Z_le_Vt (hc.Vt_le_Q t) hg
   have hV3 := n12N_card_V hc t 3 (by norm_num) (Or.inl hp)
   have hZpos : 0 < Nat.card ↥Z := Nat.card_pos
   have hPbound : Nat.card ↥P ≤ Nat.card ↥(Vt M (LB M Q B) B Z t) * Nat.card ↥Z ^ 6 := by

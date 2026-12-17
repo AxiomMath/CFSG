@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M22TNum
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -70,20 +72,6 @@ section Struct
 
 variable {W : Type} [CommGroup W]
 
-theorem pow_odd_eq_self_W (hW : ∀ w : W, w * w = 1) {p : ℕ} (hp : Odd p) (w : W) :
-    w ^ p = w := by
-  obtain ⟨k, rfl⟩ := hp
-  rw [pow_succ, pow_mul, sq, hW w, one_pow, one_mul]
-
-theorem exists_pow_pow_eq_self_W {p : ℕ} [hp : Fact p.Prime] {G : Type*} [Monoid G] {g : G}
-    (hg : g ^ p = 1) {m : ℕ} (hm : ¬ p ∣ m) : ∃ n : ℕ, (g ^ m) ^ n = g := by
-  have hcop : Nat.Coprime m p :=
-    Nat.coprime_comm.1 ((Nat.Prime.coprime_iff_not_dvd hp.out).2 hm)
-  obtain ⟨n, -, hn⟩ := Nat.exists_mul_mod_eq_one_of_coprime hcop hp.out.one_lt
-  refine ⟨n, ?_⟩
-  rw [← pow_mul, ← Nat.div_add_mod (m * n) p, hn, pow_add, pow_mul, hg, one_pow, one_mul,
-    pow_one]
-
 @[expose] def cHom (z : MulAut W) : W →* W where
   toFun v := z v * v⁻¹
   map_one' := by simp
@@ -132,7 +120,7 @@ theorem eq_one_of_mem_imgT_fixed (hW : ∀ w : W, w * w = 1) {p : ℕ} (hodd : O
 theorem nrmW_pow_of_mem_imgT {p : ℕ} [Fact p.Prime] {z : MulAut W} (hz : z ^ p = 1) {m : ℕ}
     (hm : ¬ p ∣ m) {t : W} (ht : t ∈ imgT z) : nrmW p (z ^ m) t = 1 := by
   obtain ⟨v, rfl⟩ := mem_imgT.1 ht
-  obtain ⟨n, hn⟩ := exists_pow_pow_eq_self_W hz hm
+  obtain ⟨n, hn⟩ := exists_pow_pow_eq_self hz hm
   have hg : (z ^ m) ^ p = 1 := by rw [← pow_mul, mul_comm, pow_mul, hz, one_pow]
   have h := pow_apply_div (z ^ m) n v
   rw [hn] at h
@@ -158,7 +146,7 @@ structure ExtraCfg (p : ℕ) (x y z : MulAut W) : Prop where
 
 theorem mem_eigE {x z : MulAut W} {j : ℕ} {t : W} :
     t ∈ eigE x z j ↔ t ∈ imgT z ∧ (x * z ^ j) t = t := by
-  rw [eigE, Subgroup.mem_inf, mem_fixV_zpowers]
+  rw [eigE, Subgroup.mem_inf, Vol2.Ch10.SecB.KL7.mem_fixV_zp]
 
 variable {p : ℕ} {x y z : MulAut W}
 

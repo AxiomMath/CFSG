@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S512NQ
 public import CFSG.Quasithin.MS93.S5B57
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -38,7 +40,7 @@ theorem commutator_conj_eq_one_M (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F 
     refine ⟨⟨z, hzM⟩ * e' * ⟨z, hzM⟩⁻¹, Subgroup.mem_subgroupOf.2 hc, ?_⟩
     simp [map_mul, map_inv]
   have hyn : a ⟨y, hyM⟩ ∈ Subgroup.normalizer (Ē : Set (MSP.Sp4 F)) := by
-    refine mem_normalizer_of_map_conj_le (key y hy hyM) ?_
+    refine Ch1Sec3.mem_normalizer_of_map_conj_le (key y hy hyM) ?_
     have := key y⁻¹ (inv_mem hy) (inv_mem hyM)
     rwa [show (⟨y⁻¹, inv_mem hyM⟩ : ↥M) = (⟨y, hyM⟩ : ↥M)⁻¹ from rfl, map_inv] at this
   have hys : a ⟨y, hyM⟩ ∈ MSP.stab p := by
@@ -87,7 +89,7 @@ theorem commutator_conj_eq_one_at (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F
     (hu : u ∈ S5.uSub h.le L σ) : ⁅e, y * u * y⁻¹ * u⁻¹⁆ = 1 := by
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hσ
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hσ
   obtain ⟨E₀, hE₀M, rfl⟩ := S5B.exists_eq_map_imM h.le g hE
   obtain ⟨P₀, hP₀M, rfl⟩ := S5B.exists_eq_map_imM h.le g hP
   obtain ⟨hE₀2, hE₀O⟩ := S5B.isPGroup_not_le_of_smul h g hE₀M hE2 hEQ
@@ -101,7 +103,7 @@ theorem commutator_conj_eq_one_at (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F
   rw [S5B.relIndex_centralizer_smul h g hE₀M] at hrel
   have hPE₀ : P₀ ≤ Subgroup.normalizer (E₀ : Set G) := by
     refine le_normalizer_of_imM h.le hE₀M hP₀M ?_
-    rw [le_normalizer_map_conj_iff, map_conj_inv_map_conj] at hPE
+    rw [le_normalizer_map_conj_iff, conj_conj_inv] at hPE
     exact hPE
   obtain ⟨_, ⟨e₀, he₀, rfl⟩, rfl⟩ := he
   obtain ⟨_, ⟨y₀, hy₀, rfl⟩, rfl⟩ := hy

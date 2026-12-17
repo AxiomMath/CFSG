@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R6Lem510
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Extremal
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1Glue2
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1Glue4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -74,8 +76,8 @@ theorem core61 (h14 : IVK_1_4a_quat) (h119 : IVK_1_19_lift) {G : Type} [Group G]
     False := by
   obtain ⟨c, hcC, hcaS, hext⟩ := h.exists_extremal_conj haS
   have hcC' : c ∈ Cz z := hcC
-  have ha2' : a * a = 1 := mul_self_eq_one_of_orderOf_eq_two ha2
-  have ha1 : a ≠ 1 := ne_one_of_orderOf_eq_two ha2
+  have ha2' : a * a = 1 := mul_self_of_orderOf_eq_two ha2
+  have ha1 : a ≠ 1 := fendel_ne_one ha2
   have hsq : (c * a * c⁻¹) * (c * a * c⁻¹) = 1 := by
     calc (c * a * c⁻¹) * (c * a * c⁻¹) = c * (a * a) * c⁻¹ := by group
       _ = 1 := by rw [ha2']; group
@@ -84,7 +86,7 @@ theorem core61 (h14 : IVK_1_4a_quat) (h119 : IVK_1_19_lift) {G : Type} [Group G]
     apply ha1
     calc a = c⁻¹ * (c * a * c⁻¹) * c := by group
       _ = 1 := by rw [e]; group
-  have hord : orderOf (c * a * c⁻¹) = 2 := orderOf_eq_two_of_mul_self_eq_one hsq hne
+  have hord : orderOf (c * a * c⁻¹) = 2 := orderOf_eq_two' hsq hne
   have hnot : c * a * c⁻¹ ∉ commBar z := by
     intro hm
     apply hanot
@@ -125,8 +127,8 @@ theorem exists_invol_ne {G : Type} [Group G] [Finite G] {H : Subgroup G} {z : G}
       have hx2' := elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := A) x hxA
       have hxx : (x : ↥H) * x = 1 := by simpa [pow_two] using hx2'
       have hxx' : (x : G) * (x : G) = 1 := by simpa using congrArg Subtype.val hxx
-      exact hno (x : G) x.2 (orderOf_eq_two_of_mul_self_eq_one hxx' hx1)
-  have h1 := B.card_subgroup_le_finset (A.map H.subtype) _ hsub
+      exact hno (x : G) x.2 (orderOf_eq_two' hxx' hx1)
+  have h1 := card_subgroup_le_finset (A.map H.subtype) _ hsub
   have h2 : Nat.card (A.map H.subtype) = Nat.card A :=
     Subgroup.card_map_of_injective H.subtype_injective
   have h3 : ({1, z} : Finset G).card ≤ 2 := Finset.card_le_two
@@ -137,9 +139,9 @@ theorem one_le_pRank_of_invol {G : Type} [Group G] [Finite G] {H : Subgroup G} {
   obtain ⟨zz, hzzv⟩ : ∃ zz : ↥H, (zz : G) = z := ⟨⟨z, hz⟩, rfl⟩
   have hzz : zz * zz = 1 := Subtype.ext (by simpa [hzzv] using hz2)
   have hz1' : zz ≠ 1 := fun e => hz1 (by rw [← hzzv, e]; rfl)
-  have hord : orderOf zz = 2 := orderOf_eq_two_of_mul_self_eq_one hzz hz1'
+  have hord : orderOf zz = 2 := orderOf_eq_two' hzz hz1'
   have hEA : IsElementaryAbelian 2 ↥(Subgroup.zpowers zz) := by
-    apply isElemAbelian_of_sq_one
+    apply Sec8.isElemAb_of_sq_one
     intro a ha
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
     rw [← zpow_add, ← two_mul, zpow_mul]

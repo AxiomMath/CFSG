@@ -19,7 +19,7 @@ theorem rowLin_sub_one_eq (h : J) :
       Matrix.mulVecLin (φ h⁻¹ - 1)ᵀ := by
   apply LinearMap.ext
   intro v
-  rw [LinearMap.sub_apply, LinearEquiv.coe_coe, rowLin_apply, LinearMap.id_apply,
+  rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, rowLin_apply, LinearMap.id_apply,
     Matrix.mulVecLin_apply, Matrix.mulVec_transpose, Matrix.vecMul_sub, Matrix.vecMul_one, φ_apply,
     Subgroup.coe_inv]
 
@@ -29,7 +29,7 @@ theorem rank_rowLin_sub_one (h : J) :
         (Fin 112 → ZMod 2) →ₗ[ZMod 2] (Fin 112 → ZMod 2)) - LinearMap.id)) =
       (φ h⁻¹ - 1).rank := by
   rw [rowLin_sub_one_eq, ← Matrix.rank_transpose (φ h⁻¹ - 1)]
-  rfl
+  exact Matrix.finrank_range_mulVecLin _
 
 theorem small_rank_rowGroup :
     ∀ g ∈ rowGroup, (orderOf g = 2 ∨ orderOf g = 3) →
@@ -46,7 +46,7 @@ theorem ker_rowLin_qz : LinearMap.ker
     (((rowLin qz : (Fin 112 → ZMod 2) ≃ₗ[ZMod 2] (Fin 112 → ZMod 2)) :
       (Fin 112 → ZMod 2) →ₗ[ZMod 2] (Fin 112 → ZMod 2)) - 1) = rowFix (φ qz) := by
   ext v
-  rw [LinearMap.mem_ker, mem_rowFix, LinearMap.sub_apply, LinearEquiv.coe_coe, rowLin_apply,
+  rw [LinearMap.mem_ker, mem_rowFix, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, rowLin_apply,
     one_apply_eq_self, sub_eq_zero]
   have e1 : (((qz : GL (Fin 112) (ZMod 2))⁻¹ : GL (Fin 112) (ZMod 2)) :
       Matrix (Fin 112) (Fin 112) (ZMod 2)) * φ qz = 1 := by

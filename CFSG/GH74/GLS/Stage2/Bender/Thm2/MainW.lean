@@ -8,6 +8,8 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L102Final
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.P112CenU
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4W51
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -112,7 +114,7 @@ theorem prop_10_3_w (hk : KInfty_facts) (h101 : Prop10_1) (h102 : Lemma10_2) (h1
     normalizer_ne_top ctx.ctx9.simple hMne (hR₀R.trans hRM) hR₀ne
   have hHOKM : HOK k T U M := ⟨fun x hx => Subgroup.le_normalizer (ctx.T_le_M hx), Cov10.mono inf_le_left hR.1.2.2.2.2⟩
   have hHOKMN : HOK k T U (M ⊓ N) :=
-    ⟨fun x hx => mem_normalizer_inf (Subgroup.le_normalizer (ctx.T_le_M hx)) (Subgroup.le_normalizer (hTN hx)),
+    ⟨fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (ctx.T_le_M hx)) (Subgroup.le_normalizer (hTN hx)),
       Cov10.mono inf_le_left hVmax.1.2.2.2.2⟩
   have hHOKN : HOK k T U N :=
     ⟨fun x hx => Subgroup.le_normalizer (hTN hx), Cov10.mono (inf_le_left.trans inf_le_right) hVmax.1.2.2.2.2⟩
@@ -183,7 +185,7 @@ theorem prop_10_4_w (h103 : Prop10_3) (h102 : Lemma10_2) (h10I : Remark10Iw) :
   have hHOKN : HOK k T U N := ⟨fun x hx => Subgroup.le_normalizer (hTN hx), Cov10.mono (inf_le_left) hRN0.2.2.2.2⟩
   have hNRle : normalizer (R : Set G) ≤ M := (normalizer_le_kInfty R).trans (hall R hRp)
   have hHOKNR : HOK k T U (N ⊓ normalizer (R : Set G)) :=
-    ⟨fun x hx => mem_normalizer_inf (Subgroup.le_normalizer (hTN hx)) (Subgroup.le_normalizer (hRN0.2.2.2.1 hx)),
+    ⟨fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hTN hx)) (Subgroup.le_normalizer (hRN0.2.2.2.1 hx)),
       by simpa [inf_assoc] using hRN0.2.2.2.2⟩
   have hR1 := ((h102 G z k S M p Q T U t g ctx N N hNne hNne hHOKN hHOKN).2.1 R hRN0).1
   obtain ⟨V, hVmax, hRV⟩ := exists_maxIn_above
@@ -234,7 +236,7 @@ theorem thm2_false_w
     (hqp : QP_exists) (h47 : Prop4_7cS) (h51 : Signalizer.Ivk8.Prop5_1w') (h48 : L48.Lemma4_8w)
     (h34 : Leaf_Prop34) (h915 : Lemma9_15) (hOdd : Gap56.OddCoreThreeLy) :
     Thm2False := by
-  have h101 := prop_10_1 (prop_9_14c_of h915) (prop_9_27 ig_5_12_thm) h47
+  have h101 := prop_10_1 (prop_9_14c_of h915) (prop_9_27 CFSG.GH74.GLS.Stage2.Bender.Thm2.IG512Proof.ig_5_12_thm) h47
   have h102 := lemma_10_2 lemma10_2b_C2_thm
   have h10I := remark_10I_w h51
   have h103 := prop_10_3_w kInfty_facts_thm h101 h102 h10I

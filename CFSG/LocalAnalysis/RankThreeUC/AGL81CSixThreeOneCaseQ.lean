@@ -215,7 +215,7 @@ private theorem fixedBySubmodule_eq_bot {p : ℕ} [Fact p.Prime]
         rw [h]
         exact Submodule.mem_top
       have := hv _ (Subgroup.mem_map_of_mem G.subtype l.2)
-      simpa [Matrix.toLin'_apply] using this
+      simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
     exact hl1' (Subtype.ext (Units.ext hfix))
 
 private theorem eq_one_of_mem_centralizer_of_pow {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p)

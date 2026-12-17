@@ -49,7 +49,7 @@ theorem card_centralizer_model {N : Type} [Group N] {K : Subgroup N} [K.Normal] 
 theorem card_centralizer_QP (t : Equiv.Perm (Fin 17)) :
     Nat.card ↥(centralizer ({t} : Set (Equiv.Perm (Fin 17))) ⊓ QP.originalSubgroup) =
       Certificates.Seitz77Sec27.l216CommCount (elemsT QP) t := by
-  have h := card_filter QP QP_ok (fun g : Equiv.Perm (Fin 17) => g * t = t * g)
+  have h := card_filter QP KC.L216Syl.QP_ok' (fun g : Equiv.Perm (Fin 17) => g * t = t * g)
   refine Eq.trans (Nat.card_congr ?_) (h.trans rfl)
   exact
     { toFun := fun x =>
@@ -73,10 +73,10 @@ theorem l216CensusCheck_spec
   · exact absurd ht2 (by simpa [ht1] using h1)
   · refine ⟨fun hP => ?_, fun hP => ?_⟩
     · rw [card_centralizer_QP]
-      have hmem : t ∈ elemsT QP := (mem_elemsT QP QP_ok t).2 hP
+      have hmem : t ∈ elemsT QP := (mem_elemsT QP KC.L216Syl.QP_ok' t).2 hP
       simpa [hmem] using h1
     · rw [card_centralizer_QP]
-      have hmem : t ∉ elemsT QP := fun h => hP ((mem_elemsT QP QP_ok t).1 h)
+      have hmem : t ∉ elemsT QP := fun h => hP ((mem_elemsT QP KC.L216Syl.QP_ok' t).1 h)
       simpa [hmem] using h1
 
 theorem caseAL216

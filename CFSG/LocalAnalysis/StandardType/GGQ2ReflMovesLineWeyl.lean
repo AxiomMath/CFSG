@@ -7,21 +7,13 @@ import CFSG.LocalAnalysis.StandardType.GGRCWeylConnected
 import CFSG.LocalAnalysis.StandardType.GGReflectionBasic
 import CFSG.LocalAnalysis.StandardType.GGTypeABstarFarProofRefl
 import CFSG.LocalAnalysis.StandardType.GGSimplyLacedWeyl
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
-
-private theorem ggQ2rw_zpowers_subtype_iff {G : Type} [Group G] {Bs : Subgroup G} {u : G}
-    (hu : u ∈ Bs) (b : ↥Bs) :
-    (b : G) ∈ Subgroup.zpowers u ↔ b ∈ Subgroup.zpowers (⟨u, hu⟩ : ↥Bs) := by
-  constructor
-  · rintro ⟨k, hk⟩
-    exact Subgroup.mem_zpowers_iff.mpr ⟨k, Subtype.ext (by simpa using hk)⟩
-  · rintro ⟨k, hk⟩
-    exact Subgroup.mem_zpowers_iff.mpr ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 private theorem ggQ2rw_eq_inv_of_mem_zpowers {H : Type} [Group H] [Finite H] {x y : H}
     (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) (hy : y ∈ Subgroup.zpowers x) (hy1 : y ≠ 1)
@@ -87,16 +79,6 @@ private theorem ggQ2rw_reflCentre_of_inv {G : Type} [Group G] [Finite G] {Bs : S
   intro b
   exact htop (Subgroup.mem_top b)
 
-private theorem ggQ2rw_eq_one_or_of_mem_zpowers_of_sq {H : Type} [Group H] {r : H}
-    (hr : r ^ 2 = 1) {x : H} (hx : x ∈ Subgroup.zpowers r) : x = 1 ∨ x = r := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [← hk]
-  have hr' : r ^ (2 : ℤ) = 1 := by simpa using hr
-  rw [zpow_eq_zpow_emod k hr']
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; rw [h]; simp
-  · right; rw [h]; simp
-
 theorem ggQ2_refl_movesLine_of_weylGroup {G : Type} [Group G] [Finite G] {Bs : Subgroup G}
     (hBs : IsElemAbelian 3 Bs) (hNT : GGNoTransvection 3 Bs) {u : G} (hu : u ∈ Bs)
     {A W : Subgroup (MulAut ↥Bs)} (hWG : W ≤ ggAutomizer ⊤ Bs) (hW : GGWeylReflectionGroup 3 W)
@@ -134,7 +116,7 @@ theorem ggQ2_refl_movesLine_of_weylGroup {G : Type} [Group G] [Finite G] {Bs : S
     rw [← MonoidHom.map_closure, hgenM, Subgroup.map_top]
     exact MonoidHom.range_eq_top.mpr f.surjective
   have hline_iff : ∀ b : ↥Bs, (b : G) ∈ Subgroup.zpowers u ↔ b ∈ Subgroup.zpowers x0 :=
-    fun b => ggQ2rw_zpowers_subtype_iff hu b
+    fun b => gg2ldml_zpowers_subtype_iff hu b
   let LinePres : MulAut ↥Bs → Prop :=
     fun φ => ∀ b : ↥Bs, b ∈ Subgroup.zpowers x0 → φ b ∈ Subgroup.zpowers x0
   have hmoves_iff : ∀ φ : MulAut ↥Bs,
@@ -320,7 +302,7 @@ theorem ggQ2_refl_movesLine_of_weylGroup {G : Type} [Group G] [Finite G] {Bs : S
     intro φ hφ
     have hφW : φ ∈ W := hAW hφ
     have hmem : (⟨φ, hφW⟩ : ↥W) ∈ Subgroup.zpowers rW := hleW ⟨φ, hφW⟩
-    rcases ggQ2rw_eq_one_or_of_mem_zpowers_of_sq hrW_sq hmem with h1 | hr
+    rcases shapeThree_mem_zpowers hrW_sq hmem with h1 | hr
     · exact congrArg Subtype.val h1
     · exfalso
       have hφr : φ = r := congrArg Subtype.val hr

@@ -4,6 +4,10 @@ public import CFSG.ClassicalInvolution.SmallCases.Hat2A7Facts
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7Embed
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.ClassicalInvolution.QuaternionStructure.OddCoreQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import Certificates.Kernel.Hat2A7.Facts
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -87,7 +91,7 @@ theorem not_isPerfect_of_split_over_sylow {E : Type*} [Group E] [Finite E] {z : 
     exact Nat.eq_of_mul_eq_mul_left hpos this
   obtain ⟨ϕ, hϕ⟩ := exists_hom_zmod_two_of_index_two hindex
   obtain ⟨ψ, hψ⟩ := exists_hom_of_central_involution_of_odd_index hz hz2 P hP hzP ϕ
-  have hker := hom_trivial_of_perfect_of_commute hperf ψ (fun x y => mul_comm _ _) z
+  have hker := Quasithin.H13.Ch9.KGFF.eq_one_of_perfect hperf ψ (fun x y => mul_comm _ _) z
   exact hzC ((hϕ ⟨z, hzP⟩).mp (hψ.symm.trans hker))
 
 theorem card_A7 : Nat.card A7 = 2520 := by
@@ -143,7 +147,7 @@ theorem exists_lift_involution (h : IsDoubleCoverA7 π z) {w : E} (hw : w * w = 
     rcases (h.ker_iff w).mp h1 with h2 | h2
     exacts [hw1 h2, hwz h2]
   have hπw2 : π w * π w = 1 := by rw [← map_mul, hw, map_one]
-  obtain ⟨g₀, hg₀⟩ := a7_involution_conj (π w) hπw hπw2
+  obtain ⟨g₀, hg₀⟩ := Certificates.Kernel.Hat2A7.a7_involution_conj (π w) hπw hπw2
   obtain ⟨x₀, hx₀⟩ := h.surjective g₀
   have hu₀ : (x₀⁻¹ * w * x₀) * (x₀⁻¹ * w * x₀) = 1 := by
     calc (x₀⁻¹ * w * x₀) * (x₀⁻¹ * w * x₀) = x₀⁻¹ * (w * w) * x₀ := by group
@@ -152,7 +156,7 @@ theorem exists_lift_involution (h : IsDoubleCoverA7 π z) {w : E} (hw : w * w = 
     rw [map_mul, map_mul, map_inv, hx₀, ← hg₀]
     group
   intro y hy hy2
-  obtain ⟨g, hg⟩ := a7_involution_conj y hy hy2
+  obtain ⟨g, hg⟩ := Certificates.Kernel.Hat2A7.a7_involution_conj y hy hy2
   obtain ⟨x, hx⟩ := h.surjective g
   refine ⟨x * (x₀⁻¹ * w * x₀) * x⁻¹, ?_, ?_⟩
   · calc x * (x₀⁻¹ * w * x₀) * x⁻¹ * (x * (x₀⁻¹ * w * x₀) * x⁻¹)
@@ -204,7 +208,7 @@ theorem eq_one_or_eq_z_of_sq_eq_one (h : IsDoubleCoverA7 π z) {w : E} (hw : w *
     exact h.ne_one (congrArg Subtype.val hmem)
   set P : Subgroup E := D8.comap π with hP
   have hPcard : Nat.card P = 2 * 8 := by
-    rw [hP, QuaternionStructure.natCard_comap_eq π h.surjective D8, h.card_ker, card_D8]
+    rw [hP, natCard_comap_eq_card_ker_mul π h.surjective D8, h.card_ker, card_D8]
   have hCP : C ≤ P := Subgroup.map_le_iff_le_comap.mp hmap.le
   have hzP : z ∈ P := by
     show π z ∈ D8
@@ -223,20 +227,6 @@ theorem eq_one_or_eq_z_of_sq_eq_one (h : IsDoubleCoverA7 π z) {w : E} (hw : w *
 end Involutions
 
 end IsDoubleCoverA7
-
-theorem mulAut_eq_one_of_perfect_of_central {G : Type*} [Group G] (hperf : Group.IsPerfect G)
-    (α : MulAut G) (hc : ∀ x : G, x⁻¹ * α x ∈ Subgroup.center G) : α = 1 := by
-  let θ : G →* G := MonoidHom.mk' (fun x => x⁻¹ * α x) (by
-    intro x y
-    have h1 : y⁻¹ * (x⁻¹ * α x) = (x⁻¹ * α x) * y⁻¹ := Subgroup.mem_center_iff.mp (hc x) y⁻¹
-    calc (x * y)⁻¹ * α (x * y) = y⁻¹ * (x⁻¹ * α x) * α y := by rw [map_mul]; group
-      _ = (x⁻¹ * α x) * y⁻¹ * α y := by rw [h1]
-      _ = (x⁻¹ * α x) * (y⁻¹ * α y) := by group)
-  have hθ := hom_trivial_of_perfect_of_commute hperf θ (fun x y =>
-    Subgroup.mem_center_iff.mp (hc y) (x⁻¹ * α x))
-  ext x
-  have h1 : x⁻¹ * α x = 1 := hθ x
-  exact inv_mul_eq_one.mp h1 |>.symm
 
 namespace IsDoubleCoverA7
 
@@ -348,7 +338,7 @@ theorem autPerm_injective (h : IsDoubleCoverA7 π z) : Function.Injective h.autP
   intro α hα
   rw [MonoidHom.mem_ker] at hα
   rw [Subgroup.mem_bot]
-  apply mulAut_eq_one_of_perfect_of_central h.perfect
+  apply mulAut_eq_one_of_central h.perfect
   intro x
   have h1 : h.indAut α = 1 := by
     have : conjEquiv.symm (h.indHom α) = 1 := hα
@@ -429,7 +419,7 @@ theorem exists_fixed_two_subgroup (h : IsDoubleCoverA7 π z) (α : MulAut E) (h�
     exact g.2
   set H : Subgroup E := B.comap π with hH
   have hHcard : Nat.card H = 16 := by
-    rw [hH, QuaternionStructure.natCard_comap_eq π h.surjective B, h.card_ker, hBcard]
+    rw [hH, natCard_comap_eq_card_ker_mul π h.surjective B, h.card_ker, hBcard]
   have hfix : ∀ x ∈ H, π (α x) = π x := fun x hx => by
     apply Subtype.ext
     rw [h.autPerm_spec α x, ← hσdef]
@@ -477,7 +467,7 @@ theorem mulAut_eq_one_of_centralizes_D8 (h : IsDoubleCoverA7 π z) (α : MulAut 
     apply h.autPerm_injective
     rw [map_one]
     exact h1
-  obtain ⟨a, ha1, ha2⟩ := exists_commuting_conj σ hσ2 hσne
+  obtain ⟨a, ha1, ha2⟩ := Certificates.Kernel.Hat2A7.exists_commuting_conj σ hσ2 hσne
   set C : Subgroup A7 := evenCentralizer σ with hCdef
   have hDC : D8 ≤ C := fun d hd => hcomm d hd
   have h8C : 8 ∣ Nat.card C := card_D8 ▸ Subgroup.card_dvd_of_le hDC
@@ -489,10 +479,10 @@ theorem mulAut_eq_one_of_centralizes_D8 (h : IsDoubleCoverA7 π z) (α : MulAut 
     exact Odd.of_dvd_nat (by decide) h2
   set HC : Subgroup E := C.comap π with hHCdef
   have hHC : Nat.card HC = 16 * m := by
-    rw [hHCdef, QuaternionStructure.natCard_comap_eq π h.surjective C, h.card_ker, hm]
+    rw [hHCdef, natCard_comap_eq_card_ker_mul π h.surjective C, h.card_ker, hm]
     ring
   have hHD : Nat.card (D8.comap π) = 16 := by
-    rw [QuaternionStructure.natCard_comap_eq π h.surjective D8, h.card_ker, card_D8]
+    rw [natCard_comap_eq_card_ker_mul π h.surjective D8, h.card_ker, card_D8]
   have hfixC : ∀ x ∈ HC, π (α x) = π x := fun x hx => h.map_apply_eq_of_mem_evenCentralizer α hx
   have hcardC := card_le_two_mul_card_fixedIn h α HC hfixC
   have hDHC : D8.comap π ≤ HC := Subgroup.comap_mono hDC
@@ -572,14 +562,14 @@ theorem mulAut_eq_one_of_centralizes_D8 (h : IsDoubleCoverA7 π z) (α : MulAut 
   exact this
 
 theorem card_E (h : IsDoubleCoverA7 π z) : Nat.card E = 5040 := by
-  have := QuaternionStructure.natCard_comap_eq π h.surjective ⊤
+  have := natCard_comap_eq_card_ker_mul π h.surjective ⊤
   rw [Subgroup.comap_top, Subgroup.card_top, Subgroup.card_top, h.card_ker, card_A7] at this
   omega
 
 theorem mulAut_eq_one_of_centralizes_sylow (h : IsDoubleCoverA7 π z) (Q : Sylow 2 E)
     (α : MulAut E) (hα : ∀ x ∈ (Q : Subgroup E), α x = x) : α = 1 := by
   have hcard : Nat.card (D8.comap π) = 2 ^ (Nat.card E).factorization 2 := by
-    rw [QuaternionStructure.natCard_comap_eq π h.surjective D8, h.card_ker, card_D8, h.card_E,
+    rw [natCard_comap_eq_card_ker_mul π h.surjective D8, h.card_ker, card_D8, h.card_E,
       Nat.factorization_def _ Nat.prime_two,
       multiplicity_eq_of_dvd_of_not_dvd (show 2 ^ 4 ∣ 5040 by norm_num)
         (show ¬ 2 ^ 5 ∣ 5040 by norm_num)]

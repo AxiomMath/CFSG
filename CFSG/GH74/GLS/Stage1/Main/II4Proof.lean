@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.IVK.Lifted.Quat44
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBRankOneCover
 public import CFSG.Dihedral.GorensteinWalter
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R9Quat
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,34 +16,13 @@ namespace CFSG.GH74.GLS.Stage1.Main
 
 section Pure
 
-theorem natCard_center_congr {A B : Type} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (Subgroup.center B) = Nat.card (Subgroup.center A) := by
-  rw [← Subgroup.map_center_eq e, Subgroup.card_map_of_injective (f := (e : A →* B)) e.injective]
-
-theorem conj_eq_one_of_mem_center' {Q : Type} [Group Q] {c : Q} (hc : c ∈ Subgroup.center Q) :
-    MulAut.conj c = 1 := by
-  ext x
-  rw [MulAut.conj_apply, MulAut.one_apply]
-  have := Subgroup.mem_center_iff.1 hc x
-  calc c * x * c⁻¹ = x * c * c⁻¹ := by rw [← this]
-    _ = x := mul_inv_cancel_right x c
-
-theorem mem_center_of_conj_eq_one {Q : Type} [Group Q] {c : Q} (h : MulAut.conj c = 1) :
-    c ∈ Subgroup.center Q := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have := DFunLike.congr_fun h g
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  rw [mul_inv_eq_iff_eq_mul] at this
-  exact this.symm
-
 theorem isSL2Or2A7_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : IsSL2Or2A7 A) :
     IsSL2Or2A7 B := by
   obtain ⟨h1, h2⟩ := h
-  refine ⟨?_, (natCard_center_congr e).trans h2⟩
+  refine ⟨?_, (LocalAnalysis.GLTheoremA.Y10F.card_center_congr e).trans h2⟩
   rcases h1 with ⟨F, hF, hFin, hP, ⟨e1⟩⟩ | ⟨hq, hc, ⟨e7⟩⟩
   · exact Or.inl ⟨F, hF, hFin, hP, ⟨e.symm.trans e1⟩⟩
-  · exact Or.inr ⟨LocalCores.isQuasisimple_of_mulEquiv e hq, (natCard_center_congr e).trans hc,
+  · exact Or.inr ⟨LocalCores.isQuasisimple_of_mulEquiv e hq, (LocalAnalysis.GLTheoremA.Y10F.card_center_congr e).trans hc,
       ⟨(QuotientGroup.congr (Subgroup.center B) (Subgroup.center A) e.symm
         (Subgroup.map_center_eq e.symm)).trans e7⟩⟩
 
@@ -108,7 +89,7 @@ theorem mem_zStar_iff {K : Subgroup G} {x : G} (hx : x ∈ K) :
     x ∈ zStar K ↔ hatMk K ⟨x, hx⟩ ∈ Subgroup.center (Hat K) := by
   have h1 : x ∈ zStar K ↔ x ∈ cSec K := ⟨fun h => h.2, fun h => ⟨hx, h⟩⟩
   rw [h1, ← phi_eq_one_iff K (le_normalizer hx), phi_of_mem K hx]
-  exact ⟨mem_center_of_conj_eq_one, conj_eq_one_of_mem_center'⟩
+  exact ⟨ii4_mem_center_of_conj_eq_one, conj_eq_one_of_mem_center⟩
 
 theorem exists_sylow_inf {z : G} {S K : Subgroup G}
     (hS : CFSG.ABGLocalTools.IsSylowOf 2 S (centralizer ({z} : Set G)))

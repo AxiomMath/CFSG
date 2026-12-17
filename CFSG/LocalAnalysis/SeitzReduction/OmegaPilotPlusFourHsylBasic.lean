@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotTori
+import CFSG.Init.Core
 
 public section
 
@@ -48,17 +49,6 @@ end Pair
 section Solid
 
 variable {K : Type} [Field K]
-
-theorem fin_four_eq_of_ne {a b c k : Fin 4} (hab : a ≠ b) (hac : a ≠ c) (hak : a ≠ k)
-    (hbc : b ≠ c) (hbk : b ≠ k) (hck : c ≠ k) (i : Fin 4) :
-    i = a ∨ i = b ∨ i = c ∨ i = k := by
-  rcases a with ⟨a, ha⟩
-  rcases b with ⟨b, hb⟩
-  rcases c with ⟨c, hc⟩
-  rcases k with ⟨k, hk⟩
-  rcases i with ⟨i, hi⟩
-  simp only [ne_eq, Fin.mk.injEq] at hab hac hak hbc hbk hck ⊢
-  omega
 
 theorem polar_quadPlus_right_single_inl {n : ℕ} (x : Fin n ⊕ Fin n → K) (i : Fin n) :
     polar (quadPlus n K) x (Pi.single (.inl i) 1) = x (.inr i) := by
@@ -173,12 +163,12 @@ theorem false_of_invariant_solid_quadPlus {a b c k : Fin 4} (hab : a ≠ b) (hac
         x (.inr k) • Pi.single (.inr k) 1 := by
       funext j
       rcases j with i | i
-      · rcases fin_four_eq_of_ne hab hac hak hbc hbk hck i with rfl | rfl | rfl | rfl
+      · rcases eq_of_four hab hac hak hbc hbk hck i with rfl | rfl | rfl | rfl
         · simp [hak]
         · simp [hab.symm, hbk, hxeb x hx]
         · simp [hac.symm, hck, hxec x hx]
         · simp [hak.symm]
-      · rcases fin_four_eq_of_ne hab hac hak hbc hbk hck i with rfl | rfl | rfl | rfl
+      · rcases eq_of_four hab hac hak hbc hbk hck i with rfl | rfl | rfl | rfl
         · simp [hak, hxfa x hx]
         · simp [hbk, hxfb x hx]
         · simp [hck, hxfc x hx]

@@ -33,15 +33,11 @@ theorem hyp7_of_inCalV (D : Data G) {V : Subgroup G} (hV : InCalV D.M V) (hTI : 
     (h8 : 8 ≤ Nat.card V) : Hyp7 V :=
   ⟨hV.2.2.2, by omega, hTI⟩
 
-theorem k_le_two (D : Data G) : D.k ≤ 2 := by
-  unfold Data.k CFSG.LocalAnalysis.RankThreeUC.kParam
-  split_ifs <;> norm_num
-
 theorem isCalH_of_mem_hSet (D : Data G) {V H : Subgroup G} (hV : InCalV D.M V)
     (hH : H ∈ RankThreeUC.hSet D.T D.M) : IsCalH V H := by
   have hN : normalizer (V : Set G) = D.M := normalizer_eq_of_inCalV D hV
   have hSylH : IsSylowIn 2 D.T H := TwelveShort.isSylowIn_of_le D hH.1
-  refine ⟨(uc22p22p_le_T_of_inCalV D hV).trans hH.1, hH.2.2, ?_⟩
+  refine ⟨(UC22.uc22p22na_le_T_of_inCalV D hV).trans hH.1, hH.2.2, ?_⟩
   have hoddH : Odd (D.T.relIndex H) :=
     Nat.not_even_iff_odd.mp fun hEven => hSylH.not_dvd_relIndex (even_iff_two_dvd.mp hEven)
   have hdvd : (H ⊓ normalizer (V : Set G)).relIndex H ∣ D.T.relIndex H :=
@@ -80,7 +76,7 @@ theorem wClos_zero_eq_inf_centralizer (D : Data G) {V : Subgroup G} (hV : InCalV
     rw [hN, inf_eq_left.2 hgM]
     intro h
     apply hV.1
-    have h1 := E3.card_conjSubgroup V g
+    have h1 := S153E.card_conjSubgroup153 V g
     rw [h, Subgroup.card_bot] at h1
     exact Subgroup.card_eq_one.1 h1.symm
   rcases two_conj_eq_or_comm hVab hTI ⟨g, rfl⟩ ⟨1, (conjSubgroup_one V).symm⟩ hne with

@@ -40,7 +40,7 @@ private lemma mem_normalizer_stdLayer_of_mem_centralizer {G₀ : Type} [Group G�
     _ = GLALayer ((Subgroup.centralizer ({d} : Set G₀)).map (MulAut.conj g).toMonoidHom) :=
         (Y10F.glaLayer_map (ι := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective _).symm
     _ = GLALayer (Subgroup.centralizer ({d} : Set G₀)) := by
-        rw [CFSG.centralizer_singleton_map, hconj]
+        rw [map_centralizer_singleton_eq, hconj]
     _ = stdLayer d := rfl
 
 theorem ModelFactV.modelFactO {p : ℕ} {G₀ : Type} [Group G₀] [Finite G₀]
@@ -53,7 +53,7 @@ private lemma isElemAbelian_sup_zpowers_and_centralizes {p : ℕ} {G₀ : Type} 
     IsElemAbelian p (A ⊔ Subgroup.zpowers y) ∧
       A ⊔ Subgroup.zpowers y ≤ Subgroup.centralizer ({d} : Set G₀) := by
   constructor
-  · exact hA.sup_of_commute (isElemAbelian_zpowers hyp) (fun a ha b hb => by
+  · exact hA.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hyp) (fun a ha b hb => by
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       exact ((show Commute a y from Subgroup.mem_centralizer_iff.1 hyA a ha).zpow_right n).eq)
   · refine sup_le ?_ ?_
@@ -62,7 +62,7 @@ private lemma isElemAbelian_sup_zpowers_and_centralizes {p : ℕ} {G₀ : Type} 
       intro z hz
       rw [Set.mem_singleton_iff] at hz
       subst z
-      exact (isElemAbelian_commute hA ha hd).symm
+      exact (RankThreeUC.S15.tiPair_comm hA ha hd).symm
     · rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
       intro z hz
       rw [Set.mem_singleton_iff] at hz
@@ -187,7 +187,7 @@ private lemma split_P'_of_sup_zpowers {p : ℕ} {Ω : Type} [Group Ω] [Finite �
   rw [hA'split] at hqE
   obtain ⟨k, hk, n, hn, hkn⟩ :=
     (CFSG.mem_sup_of_commute (fun a ha b hb =>
-      isElemAbelian_commute hA'el (Subgroup.mem_inf.1 ha).1 (Subgroup.mem_inf.1 hb).1)).1 hqE
+      RankThreeUC.S15.tiPair_comm hA'el (Subgroup.mem_inf.1 ha).1 (Subgroup.mem_inf.1 hb).1)).1 hqE
   have hkE : k ∈ piImg M P' := by rw [hP'E]; exact hk.1
   obtain ⟨r, hrP', hrk⟩ := Subgroup.mem_map.1 hkE
   have hnE : n ∈ piImg M P' := by rw [hP'E]; exact hn.1
@@ -238,7 +238,7 @@ private lemma split_B'_of_split {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω]
     rw [← hP'split]; exact hqP
   obtain ⟨r, hr, s, hs, hrs⟩ :=
     (CFSG.mem_sup_of_commute (fun a ha b hb =>
-      isElemAbelian_commute hP'el (Subgroup.mem_inf.1 ha).1 (Subgroup.mem_inf.1 hb).1)).1 hq_split
+      RankThreeUC.S15.tiPair_comm hP'el (Subgroup.mem_inf.1 ha).1 (Subgroup.mem_inf.1 hb).1)).1 hq_split
   have hzN : z ∈ Subgroup.normalizer (U : Set Ω) := by
     have hUS : (U : Set Ω) ⊆ (S : Set Ω) := fun u hu => (hUK.trans hKS) hu
     have hxN : x ∈ Subgroup.normalizer (U : Set Ω) :=

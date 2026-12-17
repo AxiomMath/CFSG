@@ -17,9 +17,6 @@ theorem allLt_iff (n : Nat) (w : List Nat) : allLt n w = true ↔ ∀ e ∈ w, e
     change (Nat.blt a n && allLt n w) = true ↔ _
     rw [Bool.and_eq_true, Nat.blt_eq, ih, List.forall_mem_cons]
 
-theorem fld_lt (P c : Nat) : fld P c < 4096 :=
-  Nat.lt_of_le_of_lt (Nat.and_le_right) (by norm_num)
-
 section
 variable {SP VT PS n : Nat} {L : List Nat} {P : Nat → Bool}
 
@@ -98,8 +95,8 @@ theorem exists_P_of_mem {E : List (List Nat)}
     rcases hr with ⟨hg, hp, heq⟩ | ⟨hw, hP | hP⟩
     · refine ih _ hp (by omega) (hU' _ hg _ ?_)
       rwa [heq]
-    · exact ⟨_, fld_lt _ _, hP, hjU⟩
-    · refine ⟨_, Nat.xor_lt_two_pow (n := 12) (fld_lt _ _) (apW_lt (fld_lt _ _) _), hP, ?_⟩
+    · exact ⟨_, GUS.fld_lt _ _, hP, hjU⟩
+    · refine ⟨_, Nat.xor_lt_two_pow (n := 12) (GUS.fld_lt _ _) (apW_lt (GUS.fld_lt _ _) _), hP, ?_⟩
       rw [vecOf_xor]
       exact U.add_mem hjU (apW_mem hU hjU _ hw)
 
@@ -119,7 +116,7 @@ theorem exists_index {N : Nat} (hE : ∀ j < N, fld PS (fld VT j) = j ∧ fld VT
   have hsub : S ⊆ T := by
     intro x hx
     obtain ⟨j, hj, rfl⟩ := Finset.mem_image.1 hx
-    exact Finset.mem_sdiff.2 ⟨Finset.mem_range.2 (fld_lt _ _),
+    exact Finset.mem_sdiff.2 ⟨Finset.mem_range.2 (GUS.fld_lt _ _),
       fun h => (hE j (Finset.mem_range.1 hj)).2 (List.mem_toFinset.1 h)⟩
   have hT : T.card = N := by
     have hLs : L.toFinset ⊆ Finset.range 4096 := fun x hx =>

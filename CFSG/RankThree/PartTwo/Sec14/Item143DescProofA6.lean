@@ -7,6 +7,10 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Lift46
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.RankThree.PartTwo.Sec14.Notation
 import CFSG.RankThree.PartTwo.KFacts.K412Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -73,10 +77,6 @@ private theorem emb_injective (φ : X ≃* alternatingGroup (Fin 6)) :
 private theorem sign_emb (φ : X ≃* alternatingGroup (Fin 6)) (x : X) :
     Perm.sign (emb φ x) = 1 :=
   Perm.mem_alternatingGroup.mp (φ x).2
-
-private theorem sign_conj (g y : Perm (Fin 6)) : Perm.sign (g * y * g⁻¹) = Perm.sign y := by
-  rw [Perm.sign_mul, Perm.sign_mul, Perm.sign_inv, mul_comm (Perm.sign g), mul_assoc,
-    Int.units_mul_self, mul_one]
 
 private theorem exists_conj_emb (φ : X ≃* alternatingGroup (Fin 6)) {x : X} (hx3 : x ^ 3 = 1)
     (hx1 : x ≠ 1) :
@@ -165,24 +165,15 @@ theorem exists_klein (φ : X ≃* alternatingGroup (Fin 6)) {x : X} (hx3 : x ^ 3
 
 variable [Finite X]
 
-omit [Finite X] in
-theorem card_eq (φ : X ≃* alternatingGroup (Fin 6)) : Nat.card X = 360 := by
-  rw [Nat.card_congr φ.toEquiv, CFSG.CGT.Timmesfeld75.card_alternatingGroup_six]
-
-omit [Finite X] in
-theorem isSimpleGroup (φ : X ≃* alternatingGroup (Fin 6)) : IsSimpleGroup X :=
-  haveI : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  MulEquiv.isSimpleGroup φ
-
 theorem eq_top_of_index_le_five (φ : X ≃* alternatingGroup (Fin 6)) {H : Subgroup X}
     (hH : H.index ≤ 5) : H = ⊤ := by
-  have := isSimpleGroup φ
+  have := isSimpleGroup_of_alt6 φ
   rcases (Subgroup.normalCore_normal H).eq_bot_or_eq_top with hb | ht
   · exfalso
     have hinj : Function.Injective (MulAction.toPermHom X (X ⧸ H)) := by
       rw [← MonoidHom.ker_eq_bot_iff, ← Subgroup.normalCore_eq_ker, hb]
     have h1 := Nat.card_le_card_of_injective _ hinj
-    rw [Nat.card_perm, card_eq φ] at h1
+    rw [Nat.card_perm, card_six φ] at h1
     have h2 : (Nat.card (X ⧸ H)).factorial ≤ 120 :=
       (Nat.factorial_le (show Nat.card (X ⧸ H) ≤ 5 from hH)).trans (by decide)
     omega
@@ -376,7 +367,7 @@ private theorem false_of_card_eq_36 (φ : X ≃* alternatingGroup (Fin 6)) {H : 
 theorem eq_top_of_le (φ : X ≃* alternatingGroup (Fin 6)) {H : Subgroup X} (h9 : 9 ∣ Nat.card H)
     {s t : X} (hsH : s ∈ H) (htH : t ∈ H) (hs2 : s ^ 2 = 1) (ht2 : t ^ 2 = 1) (hs1 : s ≠ 1)
     (ht1 : t ≠ 1) (hst : s ≠ t) (hcomm : s * t = t * s) : H = ⊤ := by
-  have hX := card_eq φ
+  have hX := card_six φ
   have h4 : 4 ∣ Nat.card H := by
     rw [← card_sup_eq_four hs2 ht2 hs1 ht1 hst hcomm]
     exact Subgroup.card_dvd_of_le
@@ -400,28 +391,6 @@ theorem eq_top_of_le (φ : X ≃* alternatingGroup (Fin 6)) {H : Subgroup X} (h9
   have hk1 : k = 1 := by omega
   rw [hk1] at hk
   exact false_of_card_eq_36 φ hk hsH htH hs2 ht2 hs1 ht1 hst hcomm
-
-omit [Finite X] in
-private theorem mem_normalizer_map_conj {M : Subgroup X} {g p : X}
-    (hg : p⁻¹ * g * p ∈ Subgroup.normalizer (M : Set X)) :
-    g ∈ Subgroup.normalizer ((M.map (MulAut.conj p).toMonoidHom : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro y
-  constructor
-  · rintro ⟨m, hm, rfl⟩
-    refine ⟨p⁻¹ * g * p * m * (p⁻¹ * g * p)⁻¹, (hg m).mp hm, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-  · rintro ⟨m, hm, hmy⟩
-    refine ⟨(p⁻¹ * g * p)⁻¹ * m * (p⁻¹ * g * p), ?_, ?_⟩
-    · have := (hg ((p⁻¹ * g * p)⁻¹ * m * (p⁻¹ * g * p))).mpr (by
-        rw [show p⁻¹ * g * p * ((p⁻¹ * g * p)⁻¹ * m * (p⁻¹ * g * p)) * (p⁻¹ * g * p)⁻¹ = m by
-          group]
-        exact hm)
-      exact this
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hmy ⊢
-      calc p * ((p⁻¹ * g * p)⁻¹ * m * (p⁻¹ * g * p)) * p⁻¹ = g⁻¹ * (p * m * p⁻¹) * g := by group
-        _ = y := by rw [hmy]; group
 
 theorem sSup_eq_top (hq : CFSG.IsQuasisimple X)
     (htc : Sec4.IsTripleCover X (alternatingGroup (Fin 6))) {E : Subgroup X}
@@ -572,7 +541,7 @@ theorem sSup_eq_top (hq : CFSG.IsQuasisimple X)
   obtain ⟨P, hEP⟩ := hEp.exists_le_sylow
   have hX : Nat.card X = 1080 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup Z
-    rw [Nat.card_congr ψ.toEquiv, CFSG.CGT.Timmesfeld75.card_alternatingGroup_six, hZ3] at h1
+    rw [Nat.card_congr ψ.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hZ3] at h1
     omega
   have hP27 : Nat.card (P : Subgroup X) = 27 := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp P.isPGroup

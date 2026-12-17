@@ -2,8 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.ModelFactsAutCount
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.ModelFactsSd16
-public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.ModelFactsSylowConj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.ModelFactsAutCard
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -45,7 +45,7 @@ theorem l33_involutions_conj (hL : LieModel L .PSL 3 3 1)
     exact (isConj_iff.mpr ⟨a, ha⟩).symm
   have key : ∀ {w : L}, w ^ 2 = 1 → w ≠ 1 → IsConj w (h.elX ^ 4) := by
     intro w hw2 hw1
-    obtain ⟨g, hgw⟩ := exists_conj_mem_of_sylow_two hS hidx hw2
+    obtain ⟨g, hgw⟩ := exists_conj_mem_of_index hS hidx hw2
     set w' : L := g * w * g⁻¹ with hw'
     have hw'S : w' ∈ S := by rw [hw']; exact hgw
     have hw'2 : w' ^ 2 = 1 := by rw [hw', conj_pow, hw2]; group

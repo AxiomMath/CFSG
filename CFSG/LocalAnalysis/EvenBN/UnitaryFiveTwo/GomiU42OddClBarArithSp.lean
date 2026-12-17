@@ -22,8 +22,8 @@ theorem u42_arith_bar_sp {f m ε e X : ℕ} (hf : 1 ≤ f) (hm : 2 ≤ m) (hε :
   have hv : (X * e * ε).factorization 3 = (u42Sp (3 ^ f) m).factorization 3 := by rw [h]
   have hL : (X * e * ε).factorization 3
       = X.factorization 3 + e.factorization 3 + ε.factorization 3 := by
-    rw [Nat.factorization_mul (mul_ne_zero hX0 he0) hε0, Finsupp.add_apply,
-      Nat.factorization_mul hX0 he0, Finsupp.add_apply]
+    rw [Nat.factorization_mul (mul_ne_zero hX0 he0) hε0, add_apply,
+      Nat.factorization_mul hX0 he0, add_apply]
   have hX3 : X.factorization 3 = 4 := u42_arithC_v3_C₀ hX
   have he3 : e.factorization 3 = 0 := u42_arithC_v3_zero_of_dvd hd1 he_dvd
   have hε3 : ε.factorization 3 = 0 :=

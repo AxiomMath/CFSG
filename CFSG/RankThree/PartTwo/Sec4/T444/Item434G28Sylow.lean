@@ -1,10 +1,14 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434G28Model
-public import Certificates.Certificate9546
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import Certificates.Kernel.G28.Glue9546
+public import Certificates.Data.Item434G28
 
 set_option linter.unusedSectionVars false
 
@@ -13,20 +17,6 @@ public section
 namespace CFSG.RankThree.PartTwo.Sec4.Item434G28
 
 open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley
-
-theorem exists_conj_le_of_card {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {Q E : Subgroup G} (hQ : Nat.card Q = p ^ (Nat.card G).factorization p)
-    (hE : IsPGroup p E) : ∃ g : G, ∀ e ∈ E, g⁻¹ * e * g ∈ Q := by
-  let S0 : Sylow p G := Sylow.ofCard Q hQ
-  obtain ⟨S, hS⟩ := hE.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S0 S
-  refine ⟨g, fun e he => ?_⟩
-  have hmem : e ∈ ((g • S0 : Sylow p G) : Subgroup G) := by
-    rw [hg]
-    exact hS he
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv,
-    MulAut.smul_def, MulAut.conj_apply, inv_inv] at hmem
-  exact hmem
 
 theorem factorization_eq_of_mul {n m k p : ℕ} [Fact p.Prime] (h : n = p ^ k * m) (hm : ¬ p ∣ m) :
     n.factorization p = k := by
@@ -127,7 +117,7 @@ theorem t3L_spec :
     t3L.size = 243 ∧ t3L[0]! = idCode ∧ (∀ i < 243, ∀ j < i, t3L[i]! ≠ t3L[j]!) ∧
     (∀ i < 243, ∀ j < 243, ∃ k < 243, mulCode t3L[i]! t3L[j]! = t3L[k]!) ∧
     (∀ i < 243, ∃ j < 243, mulCode t3L[i]! t3L[j]! = idCode) :=
-  t3OK_spec Certificates.certificate9546.1
+  t3OK_spec Certificates.Kernel.G28.t3Checks9546.1
 
 namespace G28Model
 
@@ -189,33 +179,11 @@ theorem exists_conj_T3 (hK : Nat.card K = 8) {E : Subgroup ↥(adjointGroup .G2 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite ↥(adjointGroup .G2 K) := Subtype.finite
   exact exists_conj_le_of_card (by rw [M.card_T3, factorization_X hK]; norm_num)
-    (CFSG.RankThree.PartTwo.Sec5.isPGroup_of_isElemAbelian hE)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
 
 end G28Model
 
 end Sylow
-
-theorem exists_mem_notMem_zpowers {H : Type*} [Group H] [Finite H] {E : Subgroup H}
-    (hE9 : Nat.card E = 9) (t : H) (ht3 : t ^ 3 = 1) : ∃ f ∈ E, f ∉ Subgroup.zpowers t := by
-  by_contra hc
-  push Not at hc
-  have h1 := Subgroup.card_le_of_le (show E ≤ Subgroup.zpowers t from hc)
-  rw [hE9, Nat.card_zpowers] at h1
-  have h2 : orderOf t ≤ 3 := Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one ht3)
-  omega
-
-theorem eq_one_or_eq_or_eq_sq_of_mem_zpowers {H : Type*} [Group H] {a g : H} (ha : a ^ 3 = 1)
-    (hg : g ∈ Subgroup.zpowers a) : g = 1 ∨ g = a ∨ g = a * a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  have h3 : a ^ (3 : ℤ) = 1 := by exact_mod_cast ha
-  have hk : a ^ k = a ^ (k % 3) := by
-    have := Int.emod_add_mul_ediv k 3
-    conv_lhs => rw [← this, zpow_add, zpow_mul, h3, one_zpow, mul_one]
-  have h3 : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases h3 with h | h | h
-  · exact Or.inl (by rw [hk, h]; simp)
-  · exact Or.inr (Or.inl (by rw [hk, h]; simp))
-  · exact Or.inr (Or.inr (by rw [hk, h, zpow_two]))
 
 section Classify
 
@@ -226,7 +194,7 @@ theorem uz_spec :
     uCode ≠ idCode ∧ powCode uCode 3 = idCode ∧ powCode zCode 3 = idCode ∧
       mulCode uCode zCode = mulCode zCode uCode ∧ zCode ≠ idCode ∧ zCode ≠ uCode ∧
       zCode ≠ mulCode uCode uCode :=
-  goodPair_spec Certificates.certificate9546.2.1
+  goodPair_spec Certificates.Kernel.G28.t3Checks9546.2.1
 
 namespace G28Model
 
@@ -255,15 +223,12 @@ theorem uE_mul_zE : M.uE * M.zE = M.zE * M.uE := by
 
 theorem zE_notMem_zpowers_uE : M.zE ∉ Subgroup.zpowers M.uE := by
   intro h
-  rcases eq_one_or_eq_or_eq_sq_of_mem_zpowers M.uE_pow_three h with h | h | h
+  rcases mem_zpowers_cases M.uE_pow_three h with h | h | h
   · exact M.zE_ne_one h
   · exact uz_spec.2.2.2.2.2.1 ((M.eq_iff_codes valid_zCode valid_uCode M.rho_zE M.rho_uE).1 h)
   · exact uz_spec.2.2.2.2.2.2
       ((M.eq_iff_codes valid_zCode (valid_mulCode valid_uCode valid_uCode) M.rho_zE
         (M.rho_mul_code valid_uCode valid_uCode M.rho_uE M.rho_uE)).1 h)
-
-theorem isElemAbelian_zpowers {H : Type*} [Group H] {a : H} (ha : a ^ 3 = 1) :
-    CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers a) := CFSG.Open.isElemAbelian_zpowers ha
 
 theorem orderOf_uE : orderOf M.uE = 3 := orderOf_eq_prime M.uE_pow_three M.uE_ne_one
 
@@ -275,7 +240,7 @@ theorem isElemAbelian_E0_card :
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     exact (Commute.zpow_left M.uE_mul_zE k).eq
   obtain ⟨h1, h2⟩ := CFSG.RankThree.PartTwo.Sec5.isElemAbelian_sup_zpowers
-    (isElemAbelian_zpowers M.uE_pow_three) M.zE_notMem_zpowers_uE M.zE_pow_three hcomm
+    (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube M.uE_pow_three) M.zE_notMem_zpowers_uE M.zE_pow_three hcomm
   refine ⟨h1, ?_⟩
   rw [E0, h2, Nat.card_zpowers, M.orderOf_uE]
 
@@ -315,7 +280,7 @@ theorem exists_conj_E0 (hK : Nat.card K = 8) {E : Subgroup ↥(adjointGroup .G2 
     rw [hbot, Subgroup.card_bot] at hE9
     omega
   have ha3 : a ^ 3 = 1 := hE.2 a haE
-  obtain ⟨b, hbE, hb⟩ := exists_mem_notMem_zpowers hE9 a ha3
+  obtain ⟨b, hbE, hb⟩ := exists_mem_not_mem_zpowers hE9 a ha3
   have hb1 : b ≠ 1 := fun h => hb (h ▸ Subgroup.one_mem _)
   have hba : b ≠ a := fun h => hb (h ▸ Subgroup.mem_zpowers a)
   have hba2 : b ≠ a * a := fun h => hb (h ▸ Subgroup.mul_mem _ (Subgroup.mem_zpowers a)
@@ -353,8 +318,8 @@ theorem exists_conj_E0 (hK : Nat.card K = 8) {E : Subgroup ↥(adjointGroup .G2 
         rw [map_mul]
         exact (M.eq_iff_codes hvj (valid_mulCode hvi hvi) hbj
           (M.rho_mul_code hvi hvi hai hai)).2 h))
-  obtain ⟨-, hconj⟩ := conjOK_spec Certificates.certificate9546.2.2
-  obtain ⟨hinvs, -⟩ := conjOK_spec Certificates.certificate9546.2.2
+  obtain ⟨-, hconj⟩ := conjOK_spec Certificates.Kernel.G28.t3Checks9546.2.2
+  obtain ⟨hinvs, -⟩ := conjOK_spec Certificates.Kernel.G28.t3Checks9546.2.2
   obtain ⟨v, hv, ⟨m1, hm1, e1⟩, ⟨m2, hm2, e2⟩⟩ := hconj i hi j hj hgood
   have hvW : v < conjW.size := by simpa [conjG] using hv
   have hm1' : m1 < 9 := by simpa [e0L, size_e0List] using hm1
@@ -386,7 +351,7 @@ theorem exists_conj_E0 (hK : Nat.card K = 8) {E : Subgroup ↥(adjointGroup .G2 
     exact M.e0Elt_mem
   have hA := himg a i hi hai m1 hm1' e1
   have hB := himg b j hj hbj m2 hm2' e2
-  have hAab : CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers a) := isElemAbelian_zpowers ha3
+  have hAab : CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers a) := Quasithin.SBd19F.isElemAbelian_zpowers_of_cube ha3
   have hcomm : ∀ x ∈ Subgroup.zpowers a, x * b = b * x := by
     intro x hx
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx

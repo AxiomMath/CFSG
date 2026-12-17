@@ -20,11 +20,6 @@ section Simple
 
 variable {S₁ S₂ : Type*} [Group S₁] [Group S₂]
 
-theorem exists_mul_ne_mul (hS : ¬ IsMulCommutative S₁) : ∃ x y : S₁, x * y ≠ y * x := by
-  by_contra hcon
-  push Not at hcon
-  exact hS ⟨⟨hcon⟩⟩
-
 theorem exists_not_commute [IsSimpleGroup S₁] (hS : ¬ IsMulCommutative S₁) {a : S₁}
     (ha : a ≠ 1) : ∃ c : S₁, a * c ≠ c * a := by
   by_contra hcon

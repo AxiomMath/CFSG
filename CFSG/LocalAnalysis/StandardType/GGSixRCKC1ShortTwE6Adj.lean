@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotCentralizerU
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCentralizerYF3Done
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotClassesRoots
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR7Split
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -17,15 +18,6 @@ local instance rckTwE6Adj_neZeroE6 : NeZero Tag.E6.rank := ⟨by decide⟩
 local instance rckTwE6Adj_neZeroF4 : NeZero Tag.F4.rank := ⟨by decide⟩
 
 local instance rckTwE6Adj_neZeroTw : NeZero TwistTag.E6.tag.rank := ⟨by decide⟩
-
-private theorem rckTwE6Adj_exists_pow_two_eq_one_of_mem_pCoreOf {X : Type*} [Group X]
-    {H : Subgroup X} {k : X} (hk : k ∈ pCoreOf 2 H) :
-    ∃ b : ℕ, k ^ (2 ^ b) = 1 := by
-  have hP : IsPGroup 2 (pCoreOf 2 H) := by
-    change IsPGroup 2 ((pCore 2 ↥H).map H.subtype)
-    exact (CFSG.pCore_isPGroup (p := 2) (G := ↥H)).map H.subtype
-  obtain ⟨b, hb⟩ := hP ⟨k, hk⟩
-  exact ⟨b, by simpa using congrArg (Subtype.val) hb⟩
 
 theorem pCoreOf_two_le_of_levi_decomp {G : Type*} [Group G] {C Q M L : Subgroup G}
     (hQM : Q ⊓ M = ⊥) (hMN : M ≤ normalizer (Q : Set G)) (hLC : L ≤ C) (hLM : L ≤ M)
@@ -74,7 +66,7 @@ theorem pCoreOf_two_le_of_levi_decomp {G : Type*} [Group G] {C Q M L : Subgroup 
   have hS2 : ∀ m ∈ S, ∃ b : ℕ, m ^ 2 ^ b = 1 := by
     intro m hm
     obtain ⟨hmM, q, hq, hqm⟩ := (hSmem m).1 hm
-    obtain ⟨b, hb⟩ := rckTwE6Adj_exists_pow_two_eq_one_of_mem_pCoreOf hqm
+    obtain ⟨b, hb⟩ := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_two hqm
     obtain ⟨qn, hqn, hqn'⟩ := hsplit q m (2 ^ b) hq hmM
     have hmQ : m ^ 2 ^ b ∈ Q := by
       have e : m ^ 2 ^ b = qn⁻¹ * (q * m) ^ 2 ^ b := by rw [hqn']; group
@@ -148,40 +140,6 @@ private theorem rckTwE6Adj_perm_mem_nodes16 {i : Fin TwistTag.E6.tag.rank}
       TwistTag.E6.perm j ≠ 0 ∧ TwistTag.E6.perm j ≠ 5 := by
     decide
   exact h i hi
-
-private theorem rckTwE6Adj_twistHom_mem_parabolicLevi (σ : K →+* K) {t : TwistTag}
-    {A : Set (Fin t.tag.rank)} (hA : ∀ i ∈ A, t.perm i ∈ A) {g : ModGL t.tag K}
-    (hg : g ∈ parabolicLevi t.tag K A) :
-    twistHom t K σ g ∈ parabolicLevi t.tag K A := by
-  have hM : parabolicLevi t.tag K A = Subgroup.closure
-      (Set.range (fun p : Fin t.tag.rank × Kˣ => torusElt t.tag K p.1 p.2) ∪
-        {g | ∃ j ∈ A, ∃ c : K, g = xUnit t.tag K j c ∨ g = yUnit t.tag K j c}) := by
-    rw [Subgroup.closure_union]
-    rfl
-  rw [hM] at hg ⊢
-  induction hg using Subgroup.closure_induction'' with
-  | mem g hgs =>
-    rcases hgs with ⟨⟨i, u⟩, rfl⟩ | ⟨j, hj, c, rfl | rfl⟩
-    · rw [twistHom_torusElt]
-      exact Subgroup.subset_closure (Or.inl ⟨(t.perm i, Units.map σ.toMonoidHom u), rfl⟩)
-    · rw [twistHom_xUnit]
-      exact Subgroup.subset_closure (Or.inr ⟨t.perm j, hA j hj, σ c, Or.inl rfl⟩)
-    · rw [twistHom_yUnit]
-      exact Subgroup.subset_closure (Or.inr ⟨t.perm j, hA j hj, σ c, Or.inr rfl⟩)
-  | inv_mem g hgs =>
-    rw [map_inv]
-    refine Subgroup.inv_mem _ ?_
-    rcases hgs with ⟨⟨i, u⟩, rfl⟩ | ⟨j, hj, c, rfl | rfl⟩
-    · rw [twistHom_torusElt]
-      exact Subgroup.subset_closure (Or.inl ⟨(t.perm i, Units.map σ.toMonoidHom u), rfl⟩)
-    · rw [twistHom_xUnit]
-      exact Subgroup.subset_closure (Or.inr ⟨t.perm j, hA j hj, σ c, Or.inl rfl⟩)
-    · rw [twistHom_yUnit]
-      exact Subgroup.subset_closure (Or.inr ⟨t.perm j, hA j hj, σ c, Or.inr rfl⟩)
-  | one => simp
-  | mul g h hg hh ihg ihh =>
-    rw [map_mul]
-    exact Subgroup.mul_mem _ ihg ihh
 
 private theorem rckTwE6Adj_yLeviF4_le_parabolicLevi :
     E6Pilot.yLeviF4 K ≤ parabolicLevi .E6 K E6Pilot.nodes16 := by
@@ -361,7 +319,7 @@ theorem rckTwE6_exists_mul_of_mem_centralizer [CharP K 2] (hK : Nat.card K = (2 
   have hgC : (g.1 : ModGL .E6 K) ∈
       centralizer ({(E6Pilot.e6ASRep K 1 : ModGL .E6 K)} : Set (ModGL TwistTag.E6.tag K)) := by
     have hx1 := hg
-    rw [mem_centralizer_subtype_iff] at hx1
+    rw [CFSG.SeitzReduction.TwistedE6Pilot.mem_centralizer_subtype_iff] at hx1
     have hx' : (g.1 : ModGL .E6 K) ∈
         centralizer ({stdRep K 1} : Set (ModGL TwistTag.E6.tag K)) := hx1
     rw [hu] at hx'
@@ -383,7 +341,7 @@ theorem rckTwE6_exists_mul_of_mem_centralizer [CharP K 2] (hK : Nat.card K = (2 
   have hFq : twistHom TwistTag.E6 K σ q ∈ parabolicRadical .E6 K E6Pilot.nodes16 :=
     twistHom_mem_parabolicRadical_nodes16 σ hq
   have hFm : twistHom TwistTag.E6 K σ m ∈ parabolicLevi .E6 K E6Pilot.nodes16 :=
-    rckTwE6Adj_twistHom_mem_parabolicLevi (t := TwistTag.E6) (A := E6Pilot.nodes16) σ
+    LocalAnalysis.GLTheoremA.twistHom_mem_parabolicLevi (t := TwistTag.E6) (A := E6Pilot.nodes16) σ
       (fun i hi => rckTwE6Adj_perm_mem_nodes16 hi) hm
   have huniq' := huniq (twistHom TwistTag.E6 K σ q, twistHom TwistTag.E6 K σ m)
     ⟨hFq, hFm, by rw [← hF, hqm, map_mul]⟩
@@ -457,7 +415,7 @@ theorem rckTwE6_pCoreOf_centralizer_stdRepC_one_le [CharP K 2] (hf : 1 ≤ f)
         Set (graphFixedRootGroup TwistTag.E6 K σ)) := by
     intro x hx
     rw [mem_subgroupOf] at hx
-    rw [mem_centralizer_subtype_iff]
+    rw [CFSG.SeitzReduction.TwistedE6Pilot.mem_centralizer_subtype_iff]
     have h := E6Pilot.yLeviF4_le_centralizer (mem_inf.1 hx).1
     rw [← twistedE6ClassU_eq_e6ASRep] at h
     exact h
@@ -477,7 +435,7 @@ theorem rckTwE6_pCoreOf_centralizer_stdRepC_one_le [CharP K 2] (hf : 1 ≤ f)
       have hgC : (g : ModGL TwistTag.E6.tag K) ∈
           centralizer ({(E6Pilot.e6ASRep K 1 : ModGL .E6 K)} : Set (ModGL TwistTag.E6.tag K)) := by
         have hx1 := hg
-        rw [mem_centralizer_subtype_iff] at hx1
+        rw [CFSG.SeitzReduction.TwistedE6Pilot.mem_centralizer_subtype_iff] at hx1
         have hx' : (g : ModGL TwistTag.E6.tag K) ∈
             centralizer ({stdRep K 1} : Set (ModGL TwistTag.E6.tag K)) := hx1
         rw [hu] at hx'

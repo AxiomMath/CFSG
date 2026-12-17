@@ -87,7 +87,7 @@ theorem twoParabolics_POmegaPlus {n f : ℕ} {S : Type} [Group S] [Finite S]
   have hn4' : 4 ≤ n := hn4
   have hm' := hm
   obtain ⟨-, K, _, hfin, hcard, ⟨e⟩⟩ := hm'
-  have : CharP K q := charP_of_natCard_eq hcard
+  have : CharP K q := SectionRank.charP_of_natCard_eq_pow hcard
   have hn3 : 3 ≤ n := by omega
   have h0 : 0 < n := by omega
   have h1 : 1 < n := by omega

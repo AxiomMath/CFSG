@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeGlu
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.BlockSpec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeFiveC
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeSeven
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -69,10 +71,10 @@ theorem isShapeCentralizerSeven_of_shape7OK (h : shape7OK = true) (ha2 : elemA *
   have hrw : Rep 1408 (tabW w7Word) (elemW w7Word) := rep_elemW_of_gensOK hg hww
   have hr7 : orderOf (elemW fix7.rep) = 7 := orderOf_eq_of_primeOrderOK hrr hord
   have hw2' : orderOf (elemW w7Word) = 2 := orderOf_eq_of_primeOrderOK hrw hord2
-  have hw2 := mul_self_eq_one_of_orderOf_eq_two hw2'
-  have hw1 := ne_one_of_orderOf_eq_two hw2'
+  have hw2 := mul_self_of_orderOf_eq_two hw2'
+  have hw1 := fendel_ne_one hw2'
   have hwa : elemA ≠ elemW w7Word := fun hh => by
-    have := (tblEq_iff_eq hrw hrA).2 hh.symm
+    have := (KS.Tbl.tblEq_iff_eq hrw hrA).2 hh.symm
     rw [this] at hne
     exact absurd hne (by decide)
   have haw : elemA * elemW w7Word = elemW w7Word * elemA := hacen _ (elemW_mem _)
@@ -98,7 +100,7 @@ theorem isShapeCentralizerSeven_of_shape7OK (h : shape7OK = true) (ha2 : elemA *
   refine TwoHSData.isShapeCentralizerSeven_of_data _ _ _ hVX hLX hX hV4 hS7 ?_ ?_ ?_
   · intro v hv x hx
     have hx' : x ∈ closure (elemW '' {w | w ∈ fix7.cent}) := by rw [hcl]; exact hx
-    have := commute_of_closure (S := ({elemA, elemW w7Word} : Set (Equiv.Perm (Fin 1408))))
+    have := LieType.Chevalley.closure_commute (S := ({elemA, elemW w7Word} : Set (Equiv.Perm (Fin 1408))))
       (T := elemW '' {w | w ∈ fix7.cent}) ?_ v hv x hx'
     · exact this.symm
     · intro s hs t ht
@@ -110,7 +112,7 @@ theorem isShapeCentralizerSeven_of_shape7OK (h : shape7OK = true) (ha2 : elemA *
         exact ((commTT_iff (rep_elemW_of_gensOK hg (List.all_eq_true.1 hcw c hc)) hrw).1
           (List.all_eq_true.1 hcc c hc)).symm
   · intro v hv
-    rcases (TwoHSData.mem_closure_pair_iff ha2 hw2 haw).1 hv with h1 | h1 | h1 | h1
+    rcases (mem_four_iff ha2 hw2 haw).1 hv with h1 | h1 | h1 | h1
     · rw [h1, one_mul]
     · rw [h1]
       exact ha2

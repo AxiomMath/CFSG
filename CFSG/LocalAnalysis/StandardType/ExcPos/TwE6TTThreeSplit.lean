@@ -89,7 +89,7 @@ theorem twistedE6RootGroup_threeSubgroup_split
     have hH : IsElemAbelian 3 (E₀'.map (MulAut.conj g).toMonoidHom) :=
       (hel.subgroupOf _).map _
     have h1 : IsElemAbelian 3 Y_pre :=
-      CFSG.LieType.SeitzGeneration.isElemAbelian_comap_of_injective
+      ExcFrames.isElemAbelian_comap_frame
         (CFSG.HardMathSupport.Lang.AnisoE6.phiG σ hfix)
         (CFSG.HardMathSupport.Lang.AnisoE6.phiG_injective σ hfix) hH
     exact h1.map Γ.subtype

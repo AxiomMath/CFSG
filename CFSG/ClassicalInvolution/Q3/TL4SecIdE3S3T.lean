@@ -22,7 +22,6 @@ public import CFSG.ClassicalInvolution.Q3.Q3T8B10
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26T01
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26T02
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26TH01
-public import CFSG.ClassicalInvolution.Q3.TA3SOLCore
 public import CFSG.ClassicalInvolution.Q3.TA3SOLCoreRank
 public import CFSG.ClassicalInvolution.Q3.TL3S8Gold
 public import CFSG.ClassicalInvolution.Q3.TL3S8Sd
@@ -37,7 +36,6 @@ public import CFSG.ClassicalInvolution.Q3.TL4OddMu4D
 public import CFSG.ClassicalInvolution.Q3.TL4OddMu4F
 public import CFSG.ClassicalInvolution.Q3.TL4OddMu4Y
 public import CFSG.ClassicalInvolution.Q3.TL4VtxFree
-public import CFSG.Foundations
 public import CFSG.GH74.BNPair.Defs
 public import CFSG.GH74.GLS.IVK.L2.F1
 public import CFSG.Goldschmidt.Steps.G310Core2
@@ -52,7 +50,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakC
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Timmesfeld.Moufang.Three
 
 public section

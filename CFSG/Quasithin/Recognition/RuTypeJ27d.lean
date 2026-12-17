@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Recognition.RuTypeJ27c
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,9 +23,6 @@ theorem exists_conj_mul_order_five : ∀ a : SigmaL2F4, (a ^ 2 = 1 ∧ a ≠ 1 �
   decide +kernel
 
 end Sigma
-
-theorem quaternion_sq_eq_one : ∀ x : QuaternionGroup 2, x * x = 1 → x = 1 ∨ x = .a 2 := by
-  decide
 
 theorem quaternion_a_one_ne : (QuaternionGroup.a 1 : QuaternionGroup 2) ≠ 1 ∧
     (QuaternionGroup.a 1 : QuaternionGroup 2) ≠ .a 2 := by decide
@@ -64,7 +64,7 @@ theorem mem_HC_of_comm_mem_Z {h q : G} (hh : h ∈ M.HC) (hU : h ∉ ruU M.L M.T
     omega
   have heq : (M.HC).subgroupOf (ruQ M.T) = f.ker := by
     refine Subgroup.eq_of_le_of_card_ge hker ?_
-    rw [hcardk, card_subgroupOf_of_le M.HC_le_Q, M.card_HC]
+    rw [hcardk, GH74.GLS.TwoThin.card_subgroupOf_eq M.HC_le_Q, M.card_HC]
   have hmem : (⟨q, hq⟩ : ruQ M.T) ∈ f.ker := by
     rw [MonoidHom.mem_ker]
     show Multiplicative.ofAdd (M.Fh h hh ⟨q, hq⟩) = 1
@@ -275,7 +275,7 @@ theorem exists_T5_conj_of_conjU
   obtain ⟨e⟩ := T5_quaternion hxH hx5
   have hZe : ∀ s : M.T5 x, (s : G) ∈ ruZ M.T → e s = 1 ∨ e s = .a 2 := by
     intro s hs
-    apply quaternion_sq_eq_one
+    apply quat_mul_self
     rw [← map_mul]
     have : s * s = 1 := Subtype.ext (by
       rcases M.mem_Z_iff.mp hs with h | h
@@ -412,7 +412,7 @@ theorem exists_inv_T5_conj
   set x' := c * x * c⁻¹
   have hx'5 : orderOf x' = 5 := by
     show orderOf (c * x * c⁻¹) = 5
-    rw [orderOf_conj_eq, hx5]
+    rw [Monster.GMS.orderOf_conj_aux, hx5]
   have hzp : Subgroup.zpowers x' = Subgroup.zpowers b := by
     refine Subgroup.eq_of_le_of_card_ge ((Subgroup.zpowers_le).mpr hcx) (le_of_eq ?_)
     rw [Nat.card_zpowers, Nat.card_zpowers, hx'5, hb5]

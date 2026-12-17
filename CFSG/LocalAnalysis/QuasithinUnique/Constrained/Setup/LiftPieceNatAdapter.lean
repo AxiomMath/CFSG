@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftPieceAdapterCore
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftNatDecomp
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -18,7 +19,7 @@ theorem natAdapterProp : NatAdapterProp := by
   have : Finite F := Nat.finite_of_card_ne_zero (by rw [hS.card_eq]; positivity)
   have : CharP F 2 := by
     have := Fintype.ofFinite F
-    exact charP_two_of_card_pow (n := n) (by rw [← Nat.card_eq_fintype_card]; exact hS.card_eq)
+    exact charP_two_of_card_pow_nl2 (n := n) (by rw [← Nat.card_eq_fintype_card]; exact hS.card_eq)
   have hbase := hloc.base
   have hbasic := hloc.basic
   have himage := hloc.image

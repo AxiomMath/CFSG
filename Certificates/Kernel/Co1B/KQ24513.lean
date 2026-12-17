@@ -23,7 +23,7 @@ theorem bfsK_of_gtPinK {GM : Nat → Nat} {ng cap N : Nat} {P PAR LAB W S : Nat 
     (h : gtPinK GM ng cap N P PAR LAB W S = true) :
     bfsK (gtStepK GM) P PAR LAB W S ng cap N idM = true := by
   unfold gtPinK at h
-  simp only [MatL.bAnd_eq, Bool.and_eq_true] at h
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
   exact h.1
 
 theorem kQh : gtHeadK ST.P ST.PAR ST.LAB ST.N 256 128 = true := by quickRfl

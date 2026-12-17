@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.SEITZ4.SpPlane
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -25,43 +27,36 @@ theorem qMat_mulVec (z a : Fin r ⊕ Fin r → K) (γ : K) (x : Fin r ⊕ Fin r 
 theorem qMat_zero_zero (z : Fin r ⊕ Fin r → K) :
     qMat z (0 : Fin r ⊕ Fin r → K) (0 : K) = 1 := by
   refine Matrix.toLin'.injective (LinearMap.ext fun x => ?_)
-  simp [Matrix.toLin'_apply, qMat_mulVec]
+  simp [Matrix.toLin'_apply', qMat_mulVec]
 
 theorem qMat_zero_vec (z : Fin r ⊕ Fin r → K) (γ : K) :
     qMat z (0 : Fin r ⊕ Fin r → K) γ = spTransMat z γ := by
   refine Matrix.toLin'.injective (LinearMap.ext fun x => ?_)
-  simp [Matrix.toLin'_apply, qMat_mulVec, spTransMat_mulVec]
+  simp [Matrix.toLin'_apply', qMat_mulVec, spTransMat_mulVec]
 
 section Char2
 
 variable [CharP K 2] {z a a' : Fin r ⊕ Fin r → K} {γ γ' : K}
 
-theorem spForm_comm_char2 (x y : Fin r ⊕ Fin r → K) : spForm r K x y = spForm r K y x :=
-  spForm_comm' x y
-
 theorem qMat_mul (ha : spForm r K z a = 0) (ha' : spForm r K z a' = 0) :
     qMat z a γ * qMat z a' γ' = qMat z (a + a') (γ + γ' + spForm r K a' a) := by
   have hz : spForm r K z z = 0 := spForm_self z
-  have haz : spForm r K a z = 0 := by rw [spForm_comm_char2]; exact ha
-  have ha'z : spForm r K a' z = 0 := by rw [spForm_comm_char2]; exact ha'
+  have haz : spForm r K a z = 0 := by rw [spForm_comm']; exact ha
+  have ha'z : spForm r K a' z = 0 := by rw [spForm_comm']; exact ha'
   refine Matrix.toLin'.injective (LinearMap.ext fun x => ?_)
-  simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, qMat_mulVec]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, qMat_mulVec]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hz, haz,
-    ha'z, mul_zero, add_zero, spForm_comm_char2 z a]
+    ha'z, mul_zero, add_zero, spForm_comm' z a]
   match_scalars <;> ring
 
-theorem add_self_vec' (x : Fin r ⊕ Fin r → K) : x + x = 0 := by
-  funext i
-  simp [CharTwo.add_self_eq_zero]
-
 theorem qMat_self (ha : spForm r K z a = 0) : qMat z a γ * qMat z a γ = 1 := by
-  rw [qMat_mul ha ha, add_self_vec', CharTwo.add_self_eq_zero, spForm_self, add_zero,
+  rw [qMat_mul ha ha, add_self_vec, CharTwo.add_self_eq_zero, spForm_self, add_zero,
     qMat_zero_zero z]
 
 theorem qMat_add_smul (t : K) : qMat z (a + t • z) γ = qMat z a γ := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   refine Matrix.toLin'.injective (LinearMap.ext fun x => ?_)
-  simp only [Matrix.toLin'_apply, qMat_mulVec, map_add, map_smul, smul_eq_mul]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, qMat_mulVec, map_add, map_smul, smul_eq_mul]
   match_scalars <;> first | ring1 | linear_combination (t * spForm r K x z) * h2
 
 theorem qMat_symplectic (ha : spForm r K z a = 0) (x y : Fin r ⊕ Fin r → K) :
@@ -69,10 +64,10 @@ theorem qMat_symplectic (ha : spForm r K z a = 0) (x y : Fin r ⊕ Fin r → K) 
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have hz : spForm r K z z = 0 := spForm_self z
   have haa : spForm r K a a = 0 := spForm_self a
-  have haz : spForm r K a z = 0 := by rw [spForm_comm_char2]; exact ha
+  have haz : spForm r K a z = 0 := by rw [spForm_comm']; exact ha
   simp only [qMat_mulVec]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hz, haa,
-    haz, ha, mul_zero, add_zero, spForm_comm_char2 z y, spForm_comm_char2 a y]
+    haz, ha, mul_zero, add_zero, spForm_comm' z y, spForm_comm' a y]
   linear_combination
     (spForm r K x z * spForm r K y a + spForm r K x a * spForm r K y z +
       γ * spForm r K x z * spForm r K y z) * h2
@@ -137,11 +132,11 @@ theorem qMat_eq_spTrans_prod {e w : Fin r ⊕ Fin r → K} {β₁ β₂ : K} (he
     qMat (β₂ • e + β₁ • w) (β₁⁻¹ • e) 0 =
       spTransMat (e + w) 1 * spTransMat e 1 * spTransMat w 1 := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have hwe : spForm r K w e = 0 := by rw [spForm_comm_char2]; exact hew
+  have hwe : spForm r K w e = 0 := by rw [spForm_comm']; exact hew
   have hee : spForm r K e e = 0 := spForm_self e
   have hww : spForm r K w w = 0 := spForm_self w
   refine Matrix.toLin'.injective (LinearMap.ext fun x => ?_)
-  simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, qMat_mulVec, spTransMat_mulVec]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, qMat_mulVec, spTransMat_mulVec]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hew, hwe,
     hee, hww, mul_zero, add_zero]
   match_scalars <;> field_simp <;> ring_nf
@@ -152,7 +147,7 @@ theorem qMat_three {b₁ b₂ : Fin r ⊕ Fin r → K} (hb₁ : spForm r K z b�
     (hb₂ : spForm r K z b₂ = 0) :
     qMat z b₁ 0 * qMat z b₂ 0 * qMat z (b₁ + b₂) 0 = spTransMat z (spForm r K b₂ b₁) := by
   have hb₁₂ : spForm r K z (b₁ + b₂) = 0 := by rw [map_add, hb₁, hb₂, add_zero]
-  rw [qMat_mul hb₁ hb₂, qMat_mul hb₁₂ hb₁₂, add_self_vec', spForm_self, add_zero, zero_add,
+  rw [qMat_mul hb₁ hb₂, qMat_mul hb₁₂ hb₁₂, add_self_vec, spForm_self, add_zero, zero_add,
     zero_add, add_zero, qMat_zero_vec]
 
 theorem qSp_three (z b₁ b₂ : Fin r ⊕ Fin r → K) (hb₁ : spForm r K z b₁ = 0)

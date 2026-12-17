@@ -240,7 +240,7 @@ theorem sylow_ne_bot_of_ctx (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A : 
     refine dvd_trans ?_ (Subgroup.card_dvd_of_le hV0HM)
     rw [hk]
     exact dvd_pow_self 2 hkpos.ne'
-  exact CFSG.ABGTheoremB.V56.ne_bot_of_isSylowOf Nat.prime_two hS h2dvd
+  exact ABGTheoremB.Setting.ne_bot_of_isSylowOf_of_dvd_nc Nat.prime_two hS h2dvd
 
 theorem exists_normalU_of_trichotomy (D : Data G) {V₀ V : Subgroup G} {p : ℕ}
     {L A : Subgroup G} {t : G} {B : Subgroup G} {r : ℕ} {A₀ H : Subgroup G}
@@ -265,7 +265,7 @@ theorem exists_normalU_of_trichotomy (D : Data G) {V₀ V : Subgroup G} {p : ℕ
         (Subgroup.map_eq_bot_iff_of_injective _ S.subtype_injective).mp hbot
       exact (Subgroup.nontrivial_iff_ne_bot _).mp inferInstance hcenterbot
     · have : (Subgroup.center ↥S).Characteristic := Subgroup.centerCharacteristic
-      exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      exact Holt.General.NoRelevant.normalizer_le_normalizer_map
         (Subgroup.center ↥S)
     · have hZle : (Subgroup.center ↥S).map S.subtype ≤ A ⊔ S :=
         (Subgroup.map_subtype_le _).trans le_sup_right
@@ -275,7 +275,7 @@ theorem exists_normalU_of_trichotomy (D : Data G) {V₀ V : Subgroup G} {p : ℕ
     · exact CFSG.LocalAnalysis.RankThreeTheoremC.thompsonSubgroup_ne_bot hSne
     · have : ((CFSG.Open.thompsonSubgroup S).subgroupOf S).Characteristic :=
         CFSG.LocalAnalysis.RankThreeTheoremC.thompsonSubgroup_characteristic S
-      have hchar := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      have hchar := Holt.General.NoRelevant.normalizer_le_normalizer_map
         ((CFSG.Open.thompsonSubgroup S).subgroupOf S)
       simpa [Subgroup.subgroupOf_map_subtype,
         inf_eq_left.mpr (CFSG.ambientMaxCardThompson_le S)] using hchar

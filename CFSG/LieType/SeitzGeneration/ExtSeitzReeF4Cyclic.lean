@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.SEITZX.ReeSplit
 public import CFSG.RankThree.PartOne.K128.ReeShape
 public import CFSG.RankThree.PartOne.S11d.PSLRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -35,7 +36,7 @@ theorem extSeitzAtInnerFor_reeF4_cyclic (m : ℕ) :
     have h0 := Subgroup.card_subgroup_dvd_card E₁
     rw [hcard₁, Nat.card_congr e.toEquiv] at h0
     exact (dvd_pow_self p two_ne_zero).trans h0
-  have h5 := CFSG.LieType.SteinbergBR.le_pRank_of_card hp.one_lt E₁ hE₁ hcard₁
+  have h5 := RankThree.PartOne.le_pRank_of_elementaryAbelian hp.one_lt E₁ hE₁ hcard₁
   have h6 := CFSG.RankThree.PartOne.pRank_eq_of_mulEquiv_of_one_lt hp.one_lt e
   rcases (CFSG.RankThree.LargeReeOrder.large_Ree_exact_native_order_and_prime_factor_exhaustion
     m X hX).2 p hp (by omega) hdvd with h7 | h7 | h7 | h7 | h7

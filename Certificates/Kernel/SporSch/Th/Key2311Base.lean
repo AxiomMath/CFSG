@@ -14,7 +14,7 @@ namespace CertificateChecks.KernelSporSch.ThKey
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.SporSch CFSG.Sporadic.Th.Native CFSG.Sporadic.ThSchreier
 open CertificateChecks.KernelSporSch
-open CertificateChecks.KernelSporSch.ThRow (sh1 lt_of ltFC bindFC)
+open CertificateChecks.KernelSporSch.ThRow (lt_of ltFC bindFC)
 
 def C1 : Nat := 0xb9318bc60b06215ff4eb15e228ba41526fe75848bd0133807208caa1fa8551
 

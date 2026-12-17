@@ -32,11 +32,6 @@ theorem apL_code {g : Equiv.Perm (Fin 64)} (hg : g ∈ addSub) (v : Fin 64) :
     (g v).val = apL (codeL g) v.val :=
   (apL_codeL (mem_addSub.1 hg) v).symm
 
-theorem orB_eq_true82 {a b : Bool} (h : CFSG.KC.Ord.orB a b = true) : a = true ∨ b = true := by
-  cases a
-  · exact Or.inr h
-  · exact Or.inl rfl
-
 theorem negK_eq_true {b : Bool} (h : negK b = true) : b = false := by
   cases b
   · rfl

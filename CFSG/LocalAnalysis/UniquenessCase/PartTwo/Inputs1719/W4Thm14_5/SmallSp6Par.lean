@@ -19,6 +19,11 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsFiveKNshape
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotSetup
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S20
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -291,7 +296,7 @@ private theorem isSolvable_spFlagLeviBlock_of_len_two [Finite K] (hK2 : Nat.card
     {I : Set ℕ} (hI : ∀ i ∈ I, i ≤ 3) (t : ℕ) {j : Fin (3 + 1)} (hj0 : (j : ℕ) ≠ 0)
     (hj : (j : ℕ) ∈ I) (hlen : (j : ℕ) - spFlagPrev I j = 2) :
     Group.IsSolvable ↥(spFlagLeviBlock (K := K) hI t j) := by
-  have := CFSG.SeitzReduction.SymplecticPilot.isSolvable_SL2_of_natCard_two hK2
+  have := isSolvable_SL_two hK2
   let e : ↥(spFlagLeviBlock (K := K) hI t j) ≃* Matrix.SpecialLinearGroup (Fin 2) K :=
     (spFlagLeviBlockMemEquiv (K := K) hI t hj0 hj).trans
       (MulEquiv.cast (M := fun m : ℕ => Matrix.SpecialLinearGroup (Fin m) K) hlen)
@@ -301,7 +306,7 @@ omit [Finite K] [CharP K 2] in
 private theorem isSolvable_spFlagLeviBlock_zero_of_two [Finite K] (hK2 : Nat.card K = 2)
     {I : Set ℕ} (hI : ∀ i ∈ I, i ≤ 3) :
     Group.IsSolvable ↥(spFlagLeviBlock (K := K) hI 2 0) := by
-  have := CFSG.SeitzReduction.SymplecticPilot.isSolvable_SL2_of_natCard_two hK2
+  have := isSolvable_SL_two hK2
   have hsp : Group.IsSolvable ↥(StatedSp (3 - 2) K) :=
     Group.isSolvable_of_isSolvable_injective (f := statedSpOneEquiv.toMonoidHom)
       statedSpOneEquiv.injective
@@ -484,9 +489,6 @@ theorem hinf_spFlagStab_three_eq_bot_of_card_two (hK2 : Nat.card K = 2) {I : Set
     rw [hbot]
     infer_instance
 
-private theorem isPerfect_alt_six : Group.IsPerfect ↥(alternatingGroup (Fin 6)) :=
-  Group.isPerfect_def.mpr (commutator_alternatingGroup_eq_top (by simp))
-
 private theorem pCore_alt_six_eq_bot : CFSG.pCore 2 ↥(alternatingGroup (Fin 6)) = ⊥ := by
   have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) :=
     CFSG.Quasithin.EmptyFaithfulMultiple.AltSix.isSimpleGroup
@@ -494,7 +496,7 @@ private theorem pCore_alt_six_eq_bot : CFSG.pCore 2 ↥(alternatingGroup (Fin 6)
   rcases (CFSG.pCore_normal (p := 2) (G := ↥(alternatingGroup (Fin 6)))).eq_bot_or_eq_top with
     hbot | htop
   · exact hbot
-  · have : Group.IsPerfect ↥(alternatingGroup (Fin 6)) := isPerfect_alt_six
+  · have : Group.IsPerfect ↥(alternatingGroup (Fin 6)) := alternatingGroup_six_isPerfect
     exact absurd ((CFSG.pCore_isPGroup (p := 2) (G := ↥(alternatingGroup (Fin 6)))).of_equiv
       ((MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv)).isNilpotent
       (Group.IsPerfect.not_isNilpotent ↥(alternatingGroup (Fin 6)))
@@ -524,13 +526,8 @@ theorem nonempty_bar2_hinf_spFlagStab_three_one_of_card_two (hK2 : Nat.card K = 
       (CFSG.SignalizerFunctorTheorem.NonLocal.commutatorSpTwoEquiv hK2)
   refine KTabD.nonempty_bar2_hinf_equiv_of_leviHom_mulSingle _ (spFlagLeviHom (K := K) hI htI)
     (isPGroup_ker_spFlagLeviHom hI htI hI1) 0 (spFlagLeviBlock (K := K) hI 1) hB (fun y hy => ?_)
-    (commutator_range_spFlagLeviHom_le hI htI) e isPerfect_alt_six pCore_alt_six_eq_bot
+    (commutator_range_spFlagLeviHom_le hI htI) e alternatingGroup_six_isPerfect pCore_alt_six_eq_bot
   exact pi_le_range_spFlagLeviHom hI htI hmax ((Subgroup.mulSingle_mem_pi _ _).mpr fun _ => hy)
-
-private theorem le_three_of_two_pow_dvd_360 {k : ℕ} (h : 2 ^ k ∣ 360) : k ≤ 3 := by
-  have h1 : 2 ^ k ∣ 2 ^ 3 * 45 := by norm_num [h]
-  have h2 : Nat.Coprime (2 ^ k) 45 := Nat.Coprime.pow_left k (by norm_num)
-  exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).mp (h2.dvd_of_dvd_mul_right h1)
 
 private theorem not_nParamSingle_of_card_eq_360 {X : Type} [Group X] [Finite X]
     (hX : Nat.card X = 360) {n : ℕ} (hn : 2 < n) : ¬ NParamSingle X n := by
@@ -547,7 +544,7 @@ private theorem not_nParamSingle_of_card_eq_360 {X : Type} [Group X] [Finite X]
     obtain ⟨r, hr, hm⟩ :=
       (CFSG.Timmesfeld.Orders.profile_ordA (n := 1) le_rfl (by omega : 1 ≤ n)).two
     have h1 : 2 ^ (n * (1 * (1 + 1) / 2)) * r = 2 ^ 3 * 45 := by rw [← hm, ← hc, hX, h360]
-    have hn3 : n * (1 * (1 + 1) / 2) = 3 := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hr h45 h1
+    have hn3 : n * (1 * (1 + 1) / 2) = 3 := eq_of_pow_mul_odd hr h45 h1
     have hn3' : n = 3 := by omega
     subst hn3'
     rw [hX] at hc
@@ -558,7 +555,7 @@ private theorem not_nParamSingle_of_card_eq_360 {X : Type} [Group X] [Finite X]
       (CFSG.Timmesfeld.Orders.profile_ordTwistedA (n := 2) le_rfl (by omega : 1 ≤ n)).two
     have h1 : 2 ^ (n * (2 * (2 + 1) / 2)) ∣ 360 :=
       (Dvd.intro r (by rw [← hm, ← hc])).trans hXZ
-    have := le_three_of_two_pow_dvd_360 h1
+    have := lred3_le_three_of_two_pow_dvd h1
     omega
   · have hc : Nat.card (X ⧸ Subgroup.center X) = ordA 2 (2 ^ n) :=
       CFSG.Blueprint.LieModel.card_eq_lieOrd (by norm_num) hSL3.2
@@ -566,45 +563,14 @@ private theorem not_nParamSingle_of_card_eq_360 {X : Type} [Group X] [Finite X]
       (CFSG.Timmesfeld.Orders.profile_ordA (n := 2) (by norm_num) (by omega : 1 ≤ n)).two
     have h1 : 2 ^ (n * (2 * (2 + 1) / 2)) ∣ 360 :=
       (Dvd.intro r (by rw [← hm, ← hc])).trans hXZ
-    have := le_three_of_two_pow_dvd_360 h1
+    have := lred3_le_three_of_two_pow_dvd h1
     omega
   · have hc : Nat.card X = ordBC 2 (2 ^ n) :=
       CFSG.Blueprint.LieModel.card_eq_lieOrd (by norm_num) hSp4
     obtain ⟨r, -, hm⟩ := (CFSG.Timmesfeld.Orders.profile_ordBC (n := 2) (by omega : 1 ≤ n)).two
     have h1 : 2 ^ (n * (2 * 2)) ∣ 360 := Dvd.intro r (by rw [← hm, ← hc, hX])
-    have := le_three_of_two_pow_dvd_360 h1
+    have := lred3_le_three_of_two_pow_dvd h1
     omega
-
-private theorem isQuasisimple_alt_six : CFSG.Open.IsQuasisimple ↥(alternatingGroup (Fin 6)) := by
-  have hs : IsSimpleGroup ↥(alternatingGroup (Fin 6)) :=
-    CFSG.Quasithin.EmptyFaithfulMultiple.AltSix.isSimpleGroup
-  have hcomm : commutator ↥(alternatingGroup (Fin 6)) = ⊤ :=
-    commutator_alternatingGroup_eq_top (by simp)
-  have hZ : Subgroup.center ↥(alternatingGroup (Fin 6)) = ⊥ := by
-    rcases (Subgroup.center ↥(alternatingGroup (Fin 6))).normal_of_characteristic.eq_bot_or_eq_top
-      with h | h
-    · exact h
-    · exfalso
-      have hc : commutator ↥(alternatingGroup (Fin 6)) = ⊥ :=
-        (commutator_eq_bot_iff_center_eq_top _).mpr h
-      rw [hcomm] at hc
-      exact top_ne_bot hc
-  refine ⟨hcomm, ?_⟩
-  let f : ↥(alternatingGroup (Fin 6)) →* ↥(alternatingGroup (Fin 6)) ⧸
-      Subgroup.center ↥(alternatingGroup (Fin 6)) :=
-    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.toMonoidHom
-  have hf : Function.Surjective f :=
-    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.surjective
-  have : Nontrivial (↥(alternatingGroup (Fin 6)) ⧸ Subgroup.center ↥(alternatingGroup (Fin 6))) :=
-    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).toEquiv.nontrivial
-  exact IsSimpleGroup.isSimpleGroup_of_surjective f hf
-
-private theorem card_alt_six : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-  have h := two_mul_card_alternatingGroup (α := Fin 6)
-  rw [Fintype.card_perm, Fintype.card_fin] at h
-  rw [Nat.card_eq_fintype_card]
-  have h720 : Nat.factorial 6 = 720 := by decide
-  omega
 
 private theorem exists_conj_eq_flagStabilizer {Q : Subgroup ↥(StatedSp 3 K)}
     (hQ : IsParabolicTwo ↥(StatedSp 3 K) Q) :
@@ -709,9 +675,9 @@ theorem nParam_eq_of_lieModel_psp6_parabolic {G : Type} [Group G] [Finite G]
       have he1' : e = 1 := by omega
       obtain ⟨ε⟩ := nonempty_bar2_hinf_spFlagStab_three_one_of_card_two (hK2 he1')
       have hq : CFSG.Open.IsQuasisimple (Bar2 (Hinf P)) :=
-        (CFSG.Open.IsQuasisimple.congr (χ.trans ε)).mpr isQuasisimple_alt_six
+        (CFSG.Open.IsQuasisimple.congr (χ.trans ε)).mpr HardMathSupport.Dickson.I271.alt6_isQuasisimple
       have hcard : Nat.card (Bar2 (Hinf P)) = 360 := by
-        rw [Nat.card_congr (χ.trans ε).toEquiv, card_alt_six]
+        rw [Nat.card_congr (χ.trans ε).toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
       exact not_nParamSingle_of_card_eq_360 hcard hn (nParamSingle_of_nParam_of_isQuasisimple hN hq)
     · obtain ⟨ε⟩ := nonempty_bar2_hinf_spFlagStab_three_one (hK4 he2)
       have hSp4 : IsSp4 (Bar2 (Hinf P)) e :=

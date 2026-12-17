@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Nilpotent
 public import CFSG.ThirdParty.BrauerInduction.Background.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
 
 public section
 
@@ -56,7 +57,7 @@ lemma Subgroup.inf_center_ne_bot_of_normal_ne_bot_of_nilpotent [Group.IsNilpoten
     by_contra h_ne
     have h_lt : m < k := by rw [hm]; exact Nat.lt_succ_self m
     exact Nat.find_min h_ex h_lt h_ne
-  obtain ⟨z, hz_mem, hz_ne⟩ := Subgroup.exists_mem_ne_one_of_ne_bot hk_min
+  obtain ⟨z, hz_mem, hz_ne⟩ := CFSG.exists_ne_one_of_ne_bot hk_min
   have hz_cen : z ∈ center G := by
     rw [mem_center_iff]
     intro g
@@ -105,7 +106,7 @@ lemma Group.exists_center_mem_normalClosure_singleton_of_ne_one
         N hN_ne_bot
 
   obtain ⟨z, hz_inter, hz_ne⟩ :=
-    Subgroup.exists_mem_ne_one_of_ne_bot h_inter
+    CFSG.exists_ne_one_of_ne_bot h_inter
 
   exact ⟨z, hz_inter.2, hz_inter.1, hz_ne⟩
 
@@ -166,10 +167,10 @@ lemma Group.exists_normal_abelian_gt_center [Group.IsNilpotent G]
       exact (lt_irrefl (⊤ : Subgroup G)) hbad
 
   rw [h_Z1_eq_center] at h_Z1_lt_Z2
-  obtain ⟨x, hx_in_Z2, hx_not_center⟩ := _root_.IsConcreteLE.exists_of_lt h_Z1_lt_Z2
+  obtain ⟨x, hx_in_Z2, hx_not_center⟩ := _root_.exists_mem_notMem_of_lt h_Z1_lt_Z2
   let A := Subgroup.closure (insert x (Subgroup.center G : Set G))
   have h_A_gt : Subgroup.center G < A := by
-    apply IsConcreteLE.lt_iff_le_and_exists.mpr
+    apply lt_iff_le_and_exists_mem_notMem.mpr
     constructor
     · intro z hz
       apply Subgroup.subset_closure

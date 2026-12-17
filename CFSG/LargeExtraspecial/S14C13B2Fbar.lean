@@ -75,7 +75,7 @@ theorem exists_psi [IsSimpleGroup G] (hCE : CentralExtInput.{0}) {t : S.O} [NQHy
   have H := hSt.hyp4
   have haQ := H.conj_mem
   have ht := hSt.mem
-  have htN : t ∈ Nbar S g t := S6.self_mem_Nbar H ht
+  have htN : t ∈ Nbar S g t := S5.mem_Nbar_self H ht
   have hne := exists_mem_Nbar_not_mem_zpowers hext htN hSt.ne_one fun y hy =>
     (commute_of_mem_Rbar haQ (Nbar_le_Rbar hy)).symm
   have hex := exists_mem_comm_mem_of_lt (Nbar_le_FCt haQ hext.1) hF.symm

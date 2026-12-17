@@ -47,7 +47,7 @@ theorem normalIn_or_exists_or_isCyclic (h3 : AschbacherTheorem3.Theorem3Statemen
     have hWT : relativeWeakClosure (bar K K) (bar K T) (bar K (R ⊔ T)) = bar K T := by
       refine le_antisymm (iSup_le fun c => iSup_le fun _ => ?_)
         (subgroup_le_relative_weak_closure _ _ _ (bar_mono K le_sup_right))
-      have hc := h2 (mem_sup_left c.2)
+      have hc := h2 (Subgroup.mem_sup_left c.2)
       rw [mem_normalizer_iff_map_conj_eq] at hc
       exact hc.le
     rw [hbarW, hWT]

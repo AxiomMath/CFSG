@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.DW2AAlphaGamma
 public import CFSG.LargeExtraspecial.OrthoF2PairsCases
 public import CFSG.RankThree.OrthogonalInvolutions.Conjugacy
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -225,8 +226,8 @@ theorem eq_one_of_mem_center [IsSimpleGroup G] (h2 : 2 ≤ S.width) {y : S.O}
         ((u : S.Qt ≃ₗ[ZMod 2] S.Qt) v - v) + (u : S.Qt ≃ₗ[ZMod 2] S.Qt) v := by
       rw [← h1]
       abel
-    rw [e, sub_add_eq_add_sub, add_self_zmod2, zero_sub, neg_eq_iff_add_eq_zero,
-      add_self_zmod2]
+    rw [e, sub_add_eq_add_sub, f2_add_self, zero_sub, neg_eq_iff_add_eq_zero,
+      f2_add_self]
   have hZ2 : IsPGroup 2 Z := by
     intro u
     refine ⟨1, Subtype.ext ?_⟩

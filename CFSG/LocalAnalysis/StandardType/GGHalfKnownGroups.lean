@@ -11,6 +11,7 @@ public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartOne.TAIL.KSideCen
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -55,7 +56,7 @@ theorem exists_slLift_two {G : Type} [Group G] {H : Subgroup G} {m : ℕ} (hm : 
         intro a _ b _
         have ea : a = σ (π a) * ((σ (π a))⁻¹ * a) := by group
         have eb : b = σ (π b) * ((σ (π b))⁻¹ * b) := by group
-        rw [ea, eb, commutatorElement_mul_mem_center (hdecomp a) (hdecomp b),
+        rw [ea, eb, CFSG.commutatorElement_mul_center (hdecomp a) (hdecomp b),
           ← map_commutatorElement]
         exact ⟨_, rfl⟩
       intro l hl

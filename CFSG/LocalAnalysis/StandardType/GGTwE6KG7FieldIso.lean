@@ -63,12 +63,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Che
   CFSG.LieType.Steinberg.Exceptional CFSG.HardMathSupport.Lang.E6Descent
   CFSG.StandardType.SCFourCover
 
-private theorem kg7field_congr_trans {G H I : Type*} [Group G] [Group H] [Group I]
-    (e : G ≃* H) (f : H ≃* I) (φ : MulAut G) :
-    MulAut.congr (e.trans f) φ = MulAut.congr f (MulAut.congr e φ) := by
-  ext x
-  simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_trans_apply]
-
 private theorem kg7field_congr_symm {G H : Type*} [Group G] [Group H]
     (e : G ≃* H) (φ : MulAut H) :
     (MulAut.congr e).symm φ = MulAut.congr e.symm φ := by
@@ -80,7 +74,7 @@ private theorem kg7field_congr_symm_trans {G₀ G₁ G₂ : Type*}
     (a : G₁ ≃* G₀) (b : G₂ ≃* G₁) (φ : MulAut G₀) :
     MulAut.congr (a.symm.trans b.symm) φ =
       (MulAut.congr b).symm ((MulAut.congr a).symm φ) := by
-  rw [kg7field_congr_trans a.symm b.symm φ]
+  rw [congr_trans_apply a.symm b.symm φ]
   rw [← kg7field_congr_symm a φ]
   rw [← kg7field_congr_symm b ((MulAut.congr a).symm φ)]
 

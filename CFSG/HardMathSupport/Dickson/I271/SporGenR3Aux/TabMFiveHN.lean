@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMFiveEmb
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMFiveE8
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterTwoA
 public import CFSG.Sporadic.HN.Local.Main
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -85,7 +88,7 @@ theorem HNInvolutions.of_classData {K : Type} [Group K] (hK : HNClassData K) {H 
   obtain ⟨hcard, ⟨S, ⟨θ⟩⟩, t₂, t₄, sq₂, ne₂, sq₄, ne₄, hcov, hc₂, hc₄⟩ := hK
   have hcent : ∀ s : ↥H, Nat.card ↥(H ⊓ Subgroup.centralizer ({(s : G)} : Set G)) =
       Nat.card ↥(Subgroup.centralizer ({e s} : Set K)) := fun s =>
-    (card_centralizer_subtype s).symm.trans (natCard_centralizer_mulEquiv e s).symm
+    (card_centralizer_singleton s).symm.trans (card_centralizer_equiv e s).symm
   have hcls : ∀ u : K, orderOf u = 2 →
       (IsConj t₂ u ∧ Nat.card ↥(Subgroup.centralizer ({u} : Set K)) = 177408000) ∨
       (IsConj t₄ u ∧ Nat.card ↥(Subgroup.centralizer ({u} : Set K)) = 3686400) := by
@@ -97,9 +100,9 @@ theorem HNInvolutions.of_classData {K : Type} [Group K] (hK : HNClassData K) {H 
       norm_num at hu
     rcases hcov u hu2 hu1 with h | h
     · left
-      exact ⟨h, by rw [← TabMSeven.card_centralizer_eq_of_isConj h]; exact hc₂⟩
+      exact ⟨h, by rw [← natCard_centralizer_eq_of_isConj h]; exact hc₂⟩
     · right
-      exact ⟨h, by rw [← TabMSeven.card_centralizer_eq_of_isConj h]; exact hc₄⟩
+      exact ⟨h, by rw [← natCard_centralizer_eq_of_isConj h]; exact hc₄⟩
   have hord : ∀ (t : G) (ht : t ∈ H), orderOf t = 2 → orderOf (e ⟨t, ht⟩) = 2 := by
     intro t ht ho
     rw [MulEquiv.orderOf_eq, ← Subgroup.orderOf_coe]
@@ -128,7 +131,7 @@ theorem HNInvolutions.of_classData {K : Type} [Group K] (hK : HNClassData K) {H 
         rw [h1, h2, hct', hcu'] at hcard'
         norm_num at hcard'
       · exact hcu.symm.trans hct
-    obtain ⟨c, hc⟩ := isConj_iff.1 ((CFSG.Sporadic.HN.Local.isConj_equiv_iff e _ _).1 key)
+    obtain ⟨c, hc⟩ := isConj_iff.1 ((isConj_equiv_iff e _ _).1 key)
     refine ⟨(c : G), c.2, ?_⟩
     exact congrArg Subtype.val hc
   · have ho : orderOf (e.symm t₂) = 2 := by
@@ -211,7 +214,7 @@ theorem centFiveA_of_bounds'
   have hclsA : ∀ t : G, IsConj a t →
       Nat.card ↥(Subgroup.centralizer ({t} : Set G)) = 2 * monsterBabyOrder := fun t ht => by
     rw [← hαc]
-    exact (TabMSeven.card_centralizer_eq_of_isConj (hαA.symm.trans ht)).symm
+    exact (natCard_centralizer_eq_of_isConj (hαA.symm.trans ht)).symm
   have hclsB : ∀ t : G, IsConj z t →
       Nat.card ↥(Subgroup.centralizer ({t} : Set G)) = twoBCentralizerOrder := fun t ht =>
     (hB t ht).2.2.2.2.1
@@ -241,7 +244,7 @@ theorem centFiveA_of_bounds'
       Nat.card ↥(Subgroup.centralizer ({t} : Set G)) = twoBCentralizerOrder := by
     intro t ht ho hc
     obtain ⟨g, -, hgu⟩ := hHI.conj t ht u huH ho huo (hc.trans hu3.symm)
-    rw [← hgu, TabMSeven.card_centralizer_conj]
+    rw [← hgu, natCard_centralizer_conj]
     exact huc
   have hup : ∀ t ∈ H, orderOf t = 2 →
       Nat.card ↥(Subgroup.centralizer ({t} : Set G) ⊓ Subgroup.centralizer ({k} : Set G)) ≤

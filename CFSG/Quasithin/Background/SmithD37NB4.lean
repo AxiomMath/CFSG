@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Background.InternalSecIrr
 public import CFSG.Quasithin.Background.SmithD37Row
 public import CFSG.Quasithin.Background.SmithD37ClsDefs
 public import CFSG.Quasithin.Background.InternalSecTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -14,76 +18,24 @@ open scoped commutatorElement
 
 section Sup
 
-private theorem commutator_eq_top_of_simple {X : Type*} [Group X] (hs : IsSimpleGroup X)
-    (hnc : ∃ a b : X, a * b ≠ b * a) : commutator X = ⊤ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    apply hab
-    have hmem : ⁅a, b⁆ ∈ commutator X := by
-      rw [commutator_eq_closure]
-      exact Subgroup.subset_closure (commutator_mem_commutatorSet a b)
-    rw [h, Subgroup.mem_bot] at hmem
-    exact commutatorElement_eq_one_iff_mul_comm.mp hmem
-  · exact h
-
-private theorem center_eq_bot_of_simple {X : Type*} [Group X] (hs : IsSimpleGroup X)
-    (hnc : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have hb : b ∈ Subgroup.center X := h ▸ Subgroup.mem_top b
-    exact hab (Subgroup.mem_center_iff.1 hb a)
-
-theorem isQuasisimple_of_simple {X : Type*} [Group X] (hs : IsSimpleGroup X)
-    (hnc : ∃ a b : X, a * b ≠ b * a) : CFSG.IsQuasisimple X := by
-  have e : X ⧸ Subgroup.center X ≃* X :=
-    (QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_simple hs hnc)).trans
-      QuotientGroup.quotientBot
-  refine ⟨⟨commutator_eq_top_of_simple hs hnc⟩, e.isSimpleGroup, ?_⟩
-  obtain ⟨a, b, hab⟩ := hnc
-  refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
-  simpa using congrArg e h
-
 variable {Ω : Type*} [Group Ω] {L B : Subgroup Ω}
-
-theorem le_normalizer_of_conj (hBN : ∀ b ∈ B, ∀ l ∈ L, b * l * b⁻¹ ∈ L) :
-    B ≤ Subgroup.normalizer L := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨hBN b hb h, fun hh => ?_⟩
-  have e : b⁻¹ * (b * h * b⁻¹) * b⁻¹⁻¹ = h := by group
-  rw [← e]
-  exact hBN b⁻¹ (B.inv_mem hb) _ hh
 
 theorem conj_mem_of_sup (hBN : ∀ b ∈ B, ∀ l ∈ L, b * l * b⁻¹ ∈ L) :
     ∀ y ∈ L ⊔ B, ∀ l ∈ L, y * l * y⁻¹ ∈ L := by
   intro y hy l hl
   have hle : L ⊔ B ≤ Subgroup.normalizer L :=
-    sup_le Subgroup.le_normalizer (le_normalizer_of_conj hBN)
+    sup_le Subgroup.le_normalizer (HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward hBN)
   exact (Subgroup.mem_normalizer_iff.1 (hle hy) l).1 hl
-
-theorem exists_mul_pow_eq (hBN : ∀ b ∈ B, ∀ l ∈ L, b * l * b⁻¹ ∈ L) {l b : Ω} (hl : l ∈ L)
-    (hb : b ∈ B) (n : ℕ) : ∃ l' ∈ L, (l * b) ^ n = l' * b ^ n := by
-  induction n with
-  | zero => exact ⟨1, L.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨l', hl', he⟩ := ih
-    refine ⟨l' * (b ^ n * l * (b ^ n)⁻¹), L.mul_mem hl' (hBN _ (B.pow_mem hb n) l hl), ?_⟩
-    rw [pow_succ, he, pow_succ]
-    group
 
 theorem two_pow_mem_of_sup (hB : IsPGroup 2 ↥B) (hBN : ∀ b ∈ B, ∀ l ∈ L, b * l * b⁻¹ ∈ L) :
     ∀ y ∈ L ⊔ B, ∃ e : ℕ, y ^ 2 ^ e ∈ L := by
   intro y hy
   have hy' : y ∈ ((L ⊔ B : Subgroup Ω) : Set Ω) := hy
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left L B (le_normalizer_of_conj hBN)] at hy'
+  rw [Subgroup.coe_mul_of_right_le_normalizer_left L B (HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward hBN)] at hy'
   obtain ⟨l, hl, b, hb, rfl⟩ := hy'
   obtain ⟨e, he⟩ := hB ⟨b, hb⟩
   have hbe : b ^ 2 ^ e = 1 := by simpa using congrArg Subtype.val he
-  obtain ⟨l', hl', h'⟩ := exists_mul_pow_eq hBN hl hb (2 ^ e)
+  obtain ⟨l', hl', h'⟩ := pow_mul_eq hBN hl hb (2 ^ e)
   exact ⟨e, by rw [h', hbe, mul_one]; exact hl'⟩
 
 end Sup
@@ -96,7 +48,7 @@ theorem pCoreOf_sup_eq_bot (hQ : ∀ v : Q, v ^ 2 = 1) {L B : Subgroup (MulAut Q
     (hs : IsSimpleGroup ↥L) (hnc : ∃ a b : ↥L, a * b ≠ b * a)
     (hirr : XMod.IsIrrSec ↥L (⊥ : Subgroup Q) ⊤) (hBN : ∀ b ∈ B, ∀ l ∈ L, b * l * b⁻¹ ∈ L) :
     pCoreOf 2 (L ⊔ B) = ⊥ := by
-  have hq := isQuasisimple_of_simple hs hnc
+  have hq := H13.S126T2.isQuasisimple_of_simple_nc hs hnc
   have hqo : CFSG.Open.IsQuasisimple ↥L := ⟨Group.isPerfect_def.mp hq.1, hq.2.1⟩
   have hO2 : IsPGroup 2 ↥(pCoreOf 2 (L ⊔ B)) :=
     CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (L ⊔ B)
@@ -104,7 +56,7 @@ theorem pCoreOf_sup_eq_bot (hQ : ∀ v : Q, v ^ 2 = 1) {L B : Subgroup (MulAut Q
   have hnot : ¬ L ≤ pCoreOf 2 (L ⊔ B) := by
     intro hle
     obtain ⟨a, b, hab⟩ := hnc
-    exact hab (InternalSec.commute_of_isPGroup_two (hO2.to_le hle) a b)
+    exact hab (commute_of_isPGroup_two (hO2.to_le hle) a b)
   have hLO : ∀ l ∈ L, ∀ n ∈ pCoreOf 2 (L ⊔ B), l * n * l⁻¹ ∈ pCoreOf 2 (L ⊔ B) :=
     fun l hl n hn => (Subgroup.mem_normalizer_iff.mp
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ B) (Subgroup.mem_sup_left hl)) n).mp hn
@@ -131,7 +83,7 @@ theorem b4Hyp_sup (hQ : ∀ v : Q, v ^ 2 = 1) [Nontrivial Q]
     (hirr : ∀ J : Subgroup Q, (∀ l ∈ L, ∀ v ∈ J, l v ∈ J) → J = ⊥ ∨ J = ⊤)
     (hB : IsPGroup 2 ↥B) (hBN : ∀ b ∈ B, ∀ l ∈ L, b * l * b⁻¹ ∈ L) :
     B4Hyp (L ⊔ B) L := by
-  have hq := isQuasisimple_of_simple hs hnc
+  have hq := H13.S126T2.isQuasisimple_of_simple_nc hs hnc
   have hqo : CFSG.Open.IsQuasisimple ↥L := ⟨Group.isPerfect_def.mp hq.1, hq.2.1⟩
   have hirrL : XMod.IsIrrSec ↥L (⊥ : Subgroup Q) ⊤ :=
     ⟨bot_lt_top, fun J hJ _ _ => hirr J fun l hl v hv => hJ ⟨l, hl⟩ v hv⟩
@@ -148,16 +100,6 @@ section NatHelpers
 open scoped Matrix
 
 variable {F : Type} [Field F] {d : ℕ}
-
-theorem glAut_injective :
-    Function.Injective (glAut : Matrix.GeneralLinearGroup (Fin d) F →* MulAut (natMod F d)) := by
-  intro g h hgh
-  apply Units.ext
-  apply Matrix.toLin'.injective
-  refine LinearMap.ext fun v => ?_
-  have hv := congrArg (fun φ : MulAut (natMod F d) =>
-    Multiplicative.toAdd (φ (Multiplicative.ofAdd v))) hgh
-  simpa [glAut_apply] using hv
 
 theorem natMod_sq [CharP F 2] (v : natMod F d) : v ^ 2 = 1 := by
   rw [← toAdd_eq_zero, toAdd_pow]

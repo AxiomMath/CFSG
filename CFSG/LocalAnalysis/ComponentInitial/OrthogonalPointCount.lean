@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Universal.Spin.Forms
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

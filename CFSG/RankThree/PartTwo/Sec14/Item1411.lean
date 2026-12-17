@@ -80,24 +80,6 @@ theorem normalizer_ne_top_of_isPGroup (hsimp : IsSimpleGroup G)
     have : IsSimpleGroup G := hsimp
     exact hab (IsSimpleGroup.comm_iff_isSolvable.2 inferInstance a b)
 
-omit [Finite G] in
-theorem centralizer_singleton_ne_top (hsimp : IsSimpleGroup G)
-    (hnab : ∃ a b : G, a * b ≠ b * a) {a : G} (ha : a ≠ 1) :
-    Subgroup.centralizer ({a} : Set G) ≠ ⊤ := by
-  intro htop
-  have hz : a ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have hg : g ∈ Subgroup.centralizer ({a} : Set G) := htop ▸ Subgroup.mem_top g
-    exact Subgroup.mem_centralizer_singleton_iff.mp hg
-  have : IsSimpleGroup G := hsimp
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · rw [h, Subgroup.mem_bot] at hz
-    exact ha hz
-  · obtain ⟨x, y, hxy⟩ := hnab
-    have hy : y ∈ Subgroup.center G := h ▸ Subgroup.mem_top y
-    exact hxy ((Subgroup.mem_center_iff.mp hy x))
-
 theorem isConjIn_of_local_scriptY {p : ℕ} [Fact p.Prime] (hp3 : p ≠ 3)
     (hsimp : IsSimpleGroup G) (hnab : ∃ a b : G, a * b ≠ b * a)
     (hA : IsE27 A) (hnat : IsNaturalFamily A LB) {V : Subgroup G}
@@ -123,7 +105,7 @@ theorem isConjIn_of_local_scriptY {p : ℕ} [Fact p.Prime] (hp3 : p ≠ 3)
     exact hD.1.1.1.2.2.trans Subgroup.le_normalizer
   ·
     intro a ha ha1
-    refine hlocY _ ⟨centralizer_singleton_ne_top hsimp hnab ha1, ?_⟩
+    refine hlocY _ ⟨AGLEmbedding.centralizer_singleton_ne_top hsimp hnab ha1, ?_⟩
     refine le_trans (fun b hb => ?_) Subgroup.le_normalizer
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact congrArg Subtype.val (hAab.is_comm.comm ⟨b, hb⟩ ⟨a, ha⟩)

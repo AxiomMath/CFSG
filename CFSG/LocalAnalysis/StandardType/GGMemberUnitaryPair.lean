@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSADefs
 import CFSG.LocalAnalysis.StandardType.GGMemberUnitaryPairAux
 import CFSG.LocalAnalysis.StandardType.GGMemberUnitaryRk1Aux
 import CFSG.LocalAnalysis.StandardType.GGSecFiveKGPosBridge
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -80,7 +81,7 @@ private theorem ggPairConcl_comm_upp {G : Type} [Group G] [Finite G]
   obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp ha
   obtain ⟨v, hv, rfl⟩ := Subgroup.mem_map.mp hb
   simpa only [map_mul] using
-    congrArg ψ (ggMUP1_suPairBlock_comm hac had hbc hbd u hu v hv)
+    congrArg ψ (ggPhanNSAPairAux_suPairBlock_comm hac had hbc hbd u hu v hv)
 
 private theorem ggPairConcl_noncomm_upp {G : Type} [Group G] [Finite G]
     {Bs X : Subgroup G} {K : Type} [Field K] [Finite K] [CharP K 2] {f n : ℕ}
@@ -109,14 +110,14 @@ private theorem ggPairConcl_noncomm_upp {G : Type} [Group G] [Finite G]
     rw [← hr_eq, ← hr'_eq] at h3
     exact h3
   obtain ⟨x, y, z, hxy, hyz, hxz, hxy_eq, hyz_eq⟩ :=
-    ggMUP1_share3 hab₁ hcd₁ hnc_swap
+    ggPhanNSAPairAux_share3 hab₁ hcd₁ hnc_swap
   obtain ⟨W, hW⟩ := ggPhanNSAPairAux_stdPair (K := K) (f := f) (n := n) ψ hker
     (by omega) hxy hyz hxz
   have e1 : (ggSuPairBlock K 2 f n x y).map ψ = ggRankOneIn X Bs r := by
-    rw [ggMUP1_suPairBlock_congr (K := K) (p := 2) (f := f) (n := n)
+    rw [ggPhanNSAPairAux_suPairBlock_congr (K := K) (p := 2) (f := f) (n := n)
       (a := x) (b := y) (c := a₁) (d := b₁) hxy_eq.symm, ← hrS]
   have e2 : (ggSuPairBlock K 2 f n y z).map ψ = ggRankOneIn X Bs r' := by
-    rw [ggMUP1_suPairBlock_congr (K := K) (p := 2) (f := f) (n := n)
+    rw [ggPhanNSAPairAux_suPairBlock_congr (K := K) (p := 2) (f := f) (n := n)
       (a := y) (b := z) (c := c₁) (d := d₁) hyz_eq.symm, ← hr'S]
   rw [e1, e2] at hW
   exact ⟨W, ggPhanNSAPairAux_stdPair_of_card hKcard hK' hW hS⟩
@@ -131,8 +132,8 @@ theorem ggPairConcl_of_unitary_position {G : Type} [Group G] [Finite G] {p : ℕ
     GGPairConcl Bs X r r' := by
   classical
   obtain ⟨ε, hεrefl, hεlevi⟩ := hpos
-  obtain ⟨a₁, b₁, hab₁, hr_eq⟩ := ggMUR1_refl_eq_swap hp hp2 hBs ε hεrefl hrA hrefl
-  obtain ⟨c₁, d₁, hcd₁, hr'_eq⟩ := ggMUR1_refl_eq_swap hp hp2 hBs ε hεrefl hrA' hrefl'
+  obtain ⟨a₁, b₁, hab₁, hr_eq⟩ := ggPhanNSAPairAux_refl_eq_swap hp hp2 hBs ε hεrefl hrA hrefl
+  obtain ⟨c₁, d₁, hcd₁, hr'_eq⟩ := ggPhanNSAPairAux_refl_eq_swap hp hp2 hBs ε hεrefl hrA' hrefl'
   have hrS : ggRankOneIn X Bs r = (ggSuPairBlock K 2 f n a₁ b₁).map ψ := by
     rw [hr_eq]; exact hεlevi a₁ b₁ hab₁
   have hr'S : ggRankOneIn X Bs r' = (ggSuPairBlock K 2 f n c₁ d₁).map ψ := by

@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppEStep6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -29,7 +35,7 @@ theorem sc_conj {R B P : Subgroup G} {g : G}
       simp only [commutatorElement_def]; group
     rw [e]
     exact mem_conjSubgroup_iff.1 (h _ hb')
-  obtain ⟨b₂, hb₂, p₂, hp₂, hrr⟩ := C5.mem_sup_of_le_normalizer hBP (hSC _ hr' key)
+  obtain ⟨b₂, hb₂, p₂, hp₂, hrr⟩ := mem_sup_of_normalizer hBP (hSC _ hr' key)
   have hb₃ : g⁻¹ * b₂ * g ∈ B := by
     have := (Subgroup.mem_normalizer_iff.1 (inv_mem hgB) b₂).1 hb₂
     simpa using this
@@ -48,12 +54,12 @@ variable (D : Dbl T M H S L n t)
 include D
 
 theorem S_le_normalizer_R1 : S ≤ normalizer ((R1 S L : Subgroup G) : Set G) := fun _ hg =>
-  normalizer_of_relIndex_two R1_le_S D.relIndex_R1 hg
+  le_normalizer_of_relIndex_two R1_le_S D.relIndex_R1 hg
 
 theorem H1_inf_centralizer : H1 S L ⊓ centralizer (blockU L : Set G) = pCoreOf 2 (H1 S L) := by
   have hR2 : IsPGroup 2 (R1 S L) := D.hcs.sylow.isPGroup.to_le R1_le_S
   exact C1.inf_centralizer_blockU_eq D.hL L_le_H1 H1_le_normalizer_L fun _ hg =>
-    C1.exists_pow_mem_of_mem_sup hR2 R1_le_normalizer_L hg
+    exists_pow_mem hR2 R1_le_normalizer_L hg
 
 theorem SC₁ : ∀ r ∈ R1 S L, (∀ b ∈ baum S, ⁅r, b⁆ ∈ R1 S L ⊓ centralizer (blockU L : Set G)) →
     r ∈ baum S ⊔ (R1 S L ⊓ centralizer (blockU L : Set G)) := by
@@ -67,7 +73,7 @@ theorem SC₁ : ∀ r ∈ R1 S L, (∀ b ∈ baum S, ⁅r, b⁆ ∈ R1 S L ⊓ c
   have hBN : baum S ≤ normalizer ((pCoreOf 2 (H1 S L) : Subgroup G) : Set G) := fun g hg =>
     CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 (H1 S L)
       (R1_le_H1 (D.baum_le_R1 hg))
-  obtain ⟨b', hb', p', hp', hrbp⟩ := C5.mem_sup_of_le_normalizer hBN hr'
+  obtain ⟨b', hb', p', hp', hrbp⟩ := mem_sup_of_normalizer hBN hr'
   have hb'R : b' ∈ R1 S L := D.baum_le_R1 hb'
   have hp'R : p' ∈ R1 S L := by
     have : p' = b'⁻¹ * r := by rw [hrbp]; group
@@ -89,8 +95,8 @@ theorem SC₂ : ∀ r ∈ R1 S L, (∀ b ∈ baum S, ⁅r, b⁆ ∈ R1 S L ⊓
       centralizer ((conjSubgroup (blockU L) t : Subgroup G) : Set G)) →
     r ∈ baum S ⊔ (R1 S L ⊓ centralizer ((conjSubgroup (blockU L) t : Subgroup G) : Set G)) := by
   have hBP : baum S ≤ normalizer ((R1 S L ⊓ centralizer (blockU L : Set G) : Subgroup G) : Set G) :=
-    fun g hg => C5.mem_normalizer_inf (Subgroup.le_normalizer (D.baum_le_R1 hg))
-      (C5.mem_normalizer_centralizer (C1.mem_normalizer_blockU (D.baum_le_normalizer hg)))
+    fun g hg => mem_normalizer_inf_of_mem (Subgroup.le_normalizer (D.baum_le_R1 hg))
+      (mem_normalizer_centralizer_of_mem (C1.mem_normalizer_blockU (D.baum_le_normalizer hg)))
   have := sc_conj D.SC₁ (D.S_le_normalizer_R1 D.ht) D.t_normalizer_baum hBP
   rwa [D.conj_P₁_t] at this
 
@@ -114,7 +120,7 @@ theorem conj_P₂ : conjSubgroup (R1 S L ⊓
 theorem R1_le_normalizer_U₂ : R1 S L ≤ normalizer ((conjSubgroup (blockU L) t : Subgroup G) : Set G) := by
   intro g hg
   have h := C1.mem_normalizer_blockU (P.D.R1_le_normalizer_L₂ hg)
-  rw [blockU_conjR] at h
+  rw [YG.DoubleA3.blockU_conjR] at h
   exact h
 
 theorem P₁_le : R1 S L ⊓ centralizer (blockU L : Set G) ≤
@@ -126,8 +132,8 @@ theorem P₁_le : R1 S L ⊓ centralizer (blockU L : Set G) ≤
     inf_le_left P.x_normalizes_R1 P.hxB (not_conj_inv_le P.loc.rk P.hxB P.good) hkf.Q_eq
     (fun u hu a ha => Subgroup.mem_centralizer_iff.1 ha.2 u (P.U₁_le_L hu)) hkf.D_le
     (fun g hg => C1.mem_normalizer_blockU (R1_le_normalizer_L hg))
-    (fun g hg => C5.mem_normalizer_inf (Subgroup.le_normalizer hg)
-      (C5.mem_normalizer_centralizer (C1.mem_normalizer_blockU (R1_le_normalizer_L hg))))
+    (fun g hg => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hg)
+      (mem_normalizer_centralizer_of_mem (C1.mem_normalizer_blockU (R1_le_normalizer_L hg))))
     (fun u hu => ⟨P.D.baum_le_R1 (P.U₁_le_B hu),
       Subgroup.mem_centralizer_iff.mpr fun v hv => P.loc.rk.U_comm v hv u hu⟩)
     (fun b hb => ⟨P.D.baum_le_R1 hb.1, hb.2⟩) P.D.baum_le_R1
@@ -144,8 +150,8 @@ theorem P₂_le : R1 S L ⊓ centralizer ((conjSubgroup (blockU L) t : Subgroup 
     inf_le_left P.x_normalizes_R1 P.hxB (not_conj_inv_le P.loc₂.rk P.hxB P.good₂) hkf.Q_eq
     (fun u hu a ha => Subgroup.mem_centralizer_iff.1 ha.2 u (P.U₂_le_L₂ hu)) hkf.D_le
     (fun g hg => P.R1_le_normalizer_U₂ hg)
-    (fun g hg => C5.mem_normalizer_inf (Subgroup.le_normalizer hg)
-      (C5.mem_normalizer_centralizer (P.R1_le_normalizer_U₂ hg)))
+    (fun g hg => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hg)
+      (mem_normalizer_centralizer_of_mem (P.R1_le_normalizer_U₂ hg)))
     (fun u hu => ⟨P.D.baum_le_R1 (P.U₂_le_B hu),
       Subgroup.mem_centralizer_iff.mpr fun v hv => P.loc₂.rk.U_comm v hv u hu⟩)
     (fun b hb => by
@@ -183,7 +189,7 @@ theorem O_le_sup : pCoreOf 2 H ≤ (blockU L ⊔ conjSubgroup (blockU L) t) ⊔
   have hcomm₁ : ∀ u ∈ blockU L, ∀ c ∈ R1 S L ⊓ centralizer (blockU L : Set G) ⊓
       conjSubgroup (R1 S L ⊓ centralizer (blockU L : Set G)) x, u * c = c * u :=
     fun u hu c hc => Subgroup.mem_centralizer_iff.1 hc.1.2 u hu
-  obtain ⟨u₁, hu₁, c, hc, rfl⟩ := mem_sup_of_commute hcomm₁ (P.P₁_le hp₁)
+  obtain ⟨u₁, hu₁, c, hc, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm₁ (P.P₁_le hp₁)
   have hcR : c ∈ R1 S L := hc.1.1
   have hcC₁ : c ∈ centralizer (blockU L : Set G) := hc.1.2
   have hcX₁ : c ∈ centralizer ((conjSubgroup (blockU L) x : Subgroup G) : Set G) := by
@@ -205,7 +211,7 @@ theorem O_le_sup : pCoreOf 2 H ≤ (blockU L ⊔ conjSubgroup (blockU L) t) ⊔
       centralizer ((conjSubgroup (blockU L) t : Subgroup G) : Set G) ⊓
       conjSubgroup (R1 S L ⊓ centralizer ((conjSubgroup (blockU L) t : Subgroup G) : Set G)) x,
       u * c = c * u := fun u hu c hc => Subgroup.mem_centralizer_iff.1 hc.1.2 u hu
-  obtain ⟨u₂, hu₂, c', hc', rfl⟩ := mem_sup_of_commute hcomm₂ (P.P₂_le ⟨hcR, hcC₂⟩)
+  obtain ⟨u₂, hu₂, c', hc', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm₂ (P.P₂_le ⟨hcR, hcC₂⟩)
   have hc'R : c' ∈ R1 S L := hc'.1.1
   have hc'C₂ : c' ∈ centralizer ((conjSubgroup (blockU L) t : Subgroup G) : Set G) := hc'.1.2
   have hc'X₂ : c' ∈ centralizer ((conjSubgroup (conjSubgroup (blockU L) t) x : Subgroup G) : Set G) := by
@@ -282,7 +288,7 @@ theorem O_elemAb : ElemAb2 (pCoreOf 2 H) := by
     · exact conjSubgroup_eq_iff_mem_normalizer.mp
         (C5.conjSubgroup_sqSub_of_mem_normalizer (hOH (P.D.hcs.sylow.le hg)))
   have hP2 : ∀ p ∈ pCoreOf 2 H, p ^ 2 = 1 := sqSub_eq_bot_iff.mp hbot
-  exact ⟨comm_of_sq_eq_one hP2, hP2⟩
+  exact ⟨HardMathSupport.Cooperstein.Coordinator.FFExc.comm_of_exp_two hP2, hP2⟩
 
 theorem DU_le_O : baumD S L ⊔ (blockU L ⊔ conjSubgroup (blockU L) t) ≤ pCoreOf 2 H := by
   rw [← P.Y₁₁_eq]
@@ -316,7 +322,7 @@ theorem blockD_eq : blockD S L = baumD S L := by
   refine le_antisymm ?_ (inf_le_inf_right _ (inf_le_left : baum S ≤ S))
   intro g hg
   have hUK : (blockU L ⊔ conjSubgroup (blockU L) t : Subgroup G) ≤ conjJoin S L :=
-    sup_le (P.U₁_le_L.trans (Dbl.L_le_K (S := S) (L := L))) (P.U₂_le_L₂.trans P.D.L₂_le_K)
+    sup_le (P.U₁_le_L.trans (L246Double.le_conjJoin_self (S := S) (K := L))) (P.U₂_le_L₂.trans P.D.L₂_le_K)
   have hgC : g ∈ centralizer ((blockU L ⊔ conjSubgroup (blockU L) t : Subgroup G) : Set G) :=
     Subgroup.centralizer_le (fun u hu => hUK hu) hg.2
   have hgO : g ∈ pCoreOf 2 H := by

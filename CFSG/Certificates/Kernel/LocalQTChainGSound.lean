@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.LocalQTBfsWordSound
 public import CFSG.Certificates.Kernel.LocalQTChainMSound
 public import CFSG.Certificates.Kernel.LocalQTLatKSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -21,15 +23,9 @@ theorem img_ge (hn : n ≤ 32) {x : ℕ} (hx : FC n x) {i : ℕ} (hi : n ≤ i) 
     exact lt_of_lt_of_le h1 (Nat.pow_le_pow_right (by norm_num) hi)
   rw [P.img_eq, Nat.div_eq_of_lt hlt]
 
-theorem code_mul' (hn : n ≤ 32) (σ τ : Perm (Fin n)) :
-    P.mul n (P.code σ) (P.code τ) = P.code (σ * τ) := P.code_mul hn σ τ
-
 theorem code_inv_mul (hn : n ≤ 32) (σ τ : Perm (Fin n)) :
     P.mul n (P.inv n (P.code τ)) (P.code σ) = P.code (τ⁻¹ * σ) := by
   rw [P.code_inv hn, P.code_mul hn]
-
-theorem img_code_fix (hn : n ≤ 32) (σ : Perm (Fin n)) {b : ℕ} (hb : b < n) :
-    P.img (P.code σ) b = σ ⟨b, hb⟩ := P.img_code hn σ ⟨b, hb⟩
 
 abbrev InC (n : ℕ) (C : List Lvl) (σ : Perm (Fin n)) : Prop := (sift n C (P.code σ)).isSome
 
@@ -59,14 +55,14 @@ theorem lvP_of {lv : Lvl} {prev : List ℕ}
     (h3 : CFSG.KC.Ord.andB (Nat.blt 0 lv.2.2.2) (Nat.beq (validCnt n lv.2.1) lv.2.2.2) = true) :
     LvP n prev lv := by
   refine ⟨lvOK_of h1 h2 h3, fun j hj e => ?_, fun i hi => ?_,
-    P.blt_iff.1 (P.andB_iff.1 h3).1⟩
+    blt_eq_true.1 (P.andB_iff.1 h3).1⟩
   · rw [P.allN_iff] at h1
     have := h1 j hj
-    rw [P.impB_iff, P.notB_iff, P.beq_iff, P.letB_eq, P.andB_iff, P.andB_iff, P.andB_iff,
-      P.allL_iff, P.beq_iff] at this
+    rw [P.impB_iff, P.notB_iff, beq_eq_true, Misc.E6Std.letB_eq', P.andB_iff, P.andB_iff, P.andB_iff,
+      P.allL_iff, beq_eq_true] at this
     obtain ⟨-, hb, hj', -⟩ := this e
-    exact ⟨fun b hb' => P.beq_iff.1 (hb b hb'), hj'⟩
-  · rw [P.beq_iff] at h2
+    exact ⟨fun b hb' => beq_eq_true.1 (hb b hb'), hj'⟩
+  · rw [beq_eq_true] at h2
     rw [← testBit_posMask lv i n, h2]
     change (1 <<< lv.2.2.2 - 1).testBit i = true
     rw [Nat.one_shiftLeft, Nat.testBit_two_pow_sub_one, decide_eq_true_iff]
@@ -182,7 +178,7 @@ theorem chainFrom_sound (hn : n ≤ 32) (f : ℕ → Bool) : ∀ {C : List Lvl},
       (P.letB (P.mul n (P.code π) (getK lv.2.1 j)) (chainFrom n C f))) = true at h
     rw [P.allN_iff] at h
     have := h j hj
-    rw [P.impB_iff, P.notB_iff, P.beq_iff, P.letB_eq, ← hτ, P.code_mul hn] at this
+    rw [P.impB_iff, P.notB_iff, beq_eq_true, Misc.E6Std.letB_eq', ← hτ, P.code_mul hn] at this
     have := chainFrom_sound hn f (fun l hl => hC l (List.mem_cons_of_mem _ hl)) (π * τ) (τ⁻¹ * σ)
       (this (by rwa [hτ])) (by rw [InC, h']; rfl)
     rwa [mul_assoc, mul_inv_cancel_left] at this
@@ -195,7 +191,7 @@ theorem allChain_sound (hn : n ≤ 32) {C : List Lvl} (hC : ∀ lv ∈ C, LvOK n
 theorem inC_iff (hn : n ≤ 32) {C : List Lvl} (hC : ∀ lv ∈ C, LvOK n lv) (σ : Perm (Fin n)) :
     inC n C (chainF C) (P.code σ) = true ↔ InC n C σ := by
   unfold inC InC
-  rw [P.blt_iff, idxM_sift]
+  rw [blt_eq_true, idxM_sift]
   cases e : sift n C (P.code σ) with
   | none => simp
   | some k =>
@@ -274,18 +270,18 @@ theorem words_of_inC (hn : n ≤ 32) (G : List (Perm (Fin n))) : ∀ (C : List L
         (Nat.beq (CFSG.KC.LQT.W.evalWK n (G.map P.code) (CFSG.KC.LQT.M.getW ws j)) (getK lv.2.1 j)))
       (P.letB (maxLen n ws) fun len => CFSG.KC.Ord.andB (Nat.ble len budget)
         (wordsGo n (G.map P.code) C W (Nat.sub budget len))) = true at h
-    rw [P.andB_iff, P.letB_eq, P.andB_iff, P.allN_iff, Nat.ble_eq] at h
+    rw [P.andB_iff, Misc.E6Std.letB_eq', P.andB_iff, P.allN_iff, Nat.ble_eq] at h
     obtain ⟨hw, hle, hrest⟩ := h
     obtain ⟨k, hk⟩ := Option.isSome_iff_exists.1 hσ
     obtain ⟨j, hj, τ, hτ, e, -, k', h', -⟩ :=
       sift_cons_code hn (hC lv (List.mem_cons_self ..)) σ hk
     have hwj := hw j hj
-    rw [P.impB_iff, P.notB_iff, P.beq_iff, P.beq_iff, LK.evalWK_code hn, ← hτ] at hwj
+    rw [P.impB_iff, P.notB_iff, beq_eq_true, beq_eq_true, LK.evalWK_code hn, ← hτ] at hwj
     have hτ' : evalW G (CFSG.KC.LQT.M.getW ws j) = τ := P.code_inj hn (hwj (by rwa [hτ]))
     obtain ⟨l', hl'G, hl'len, hl'⟩ := words_of_inC hn G C W _ hrest
       (fun l hl => hC l (List.mem_cons_of_mem _ hl)) (τ⁻¹ * σ) (by rw [InC, h']; rfl)
     have hlen := maxLen_ge ws n j hj
-    rw [LK.lenA_eq] at hlen
+    rw [BW.Pf.lenA_eq] at hlen
     refine ⟨(CFSG.KC.LQT.M.getW ws j).filterMap (fun i => G[i]?) ++ l', fun g hg => ?_, ?_, ?_⟩
     · rcases List.mem_append.1 hg with hg | hg
       · obtain ⟨i, -, hi⟩ := List.mem_filterMap.1 hg

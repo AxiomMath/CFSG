@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S152Defs
 public import CFSG.Quasithin.EmptyFaithful.S152NQuot
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223Quot
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -16,7 +17,7 @@ variable {G : Type} [Group G] {T H V H₁ H₂ : Subgroup G}
 
 theorem card_H (φ : OTwoQuot H ≃* S152N.W3) : Nat.card H = 72 * Nat.card (pCoreOf 2 H) := by
   have h := card_eq_image_mul (pCoreOf_le 2 H) le_rfl
-  rw [imageOTwoQuot_self_top, Subgroup.card_top, Nat.card_congr φ.toEquiv,
+  rw [QA12.imageOTwoQuot_self, Subgroup.card_top, Nat.card_congr φ.toEquiv,
     S152N.W3.card_eq] at h
   exact h
 
@@ -54,7 +55,7 @@ theorem card_sup_pair (hP : IsHPair H V H₁ H₂) :
   have hQ : pCoreOf 2 H ≤ H₁ ⊔ H₂ := hP.le₁.1.trans le_sup_left
   have h1 := card_eq_image_mul hQ hle
   rw [imageOTwoQuot_sup hP.le₁.2 hP.le₂.2] at h1
-  have h2 := B2F.card_sup_mul_card_inf_of_commute (imageOTwoQuot_commute hP.comm)
+  have h2 := card_sup_mul_card_inf_of_comm (imageOTwoQuot_commute hP.comm)
   rw [image_pair_inf hP, Subgroup.card_bot, (card_image_pair hP).1,
     (card_image_pair hP).2] at h2
   have h36 : Nat.card ↥(imageOTwoQuot H H₁ ⊔ imageOTwoQuot H H₂) = 36 := by omega

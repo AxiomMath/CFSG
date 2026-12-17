@@ -3,42 +3,13 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGR4JMeetKGDefs
 public import CFSG.LocalAnalysis.StandardType.GGTBJRankLift
 public import CFSG.LocalAnalysis.StandardType.GGE6CoverThreeHolds
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG.Assembly
-
-private theorem aex_three_dvd_pow_two_sub_or_add (n : ℕ) :
-    3 ∣ 2 ^ n - 1 ∨ 3 ∣ 2 ^ n + 1 := by
-  induction n with
-  | zero => left; norm_num
-  | succ n ih =>
-    have h2 : (2 : ZMod 3) = -1 := by decide
-    rcases ih with h | h
-    · right
-      have hz : ((2 : ZMod 3)) ^ n = 1 := by
-        have h0 : ((2 ^ n - 1 : ℕ) : ZMod 3) = 0 :=
-          (ZMod.natCast_eq_zero_iff _ 3).mpr h
-        rw [Nat.cast_sub (Nat.one_le_two_pow (n := n)), Nat.cast_one] at h0
-        have : ((2 ^ n : ℕ) : ZMod 3) = 1 := sub_eq_zero.mp h0
-        simpa using this
-      apply (ZMod.natCast_eq_zero_iff (2 ^ (n + 1) + 1) 3).mp
-      push_cast
-      rw [pow_succ, hz, h2]
-      decide
-    · left
-      have hz : ((2 : ZMod 3)) ^ n = -1 := by
-        have h0 : ((2 ^ n + 1 : ℕ) : ZMod 3) = 0 :=
-          (ZMod.natCast_eq_zero_iff _ 3).mpr h
-        push_cast at h0
-        exact eq_neg_of_add_eq_zero_left h0
-      apply (ZMod.natCast_eq_zero_iff (2 ^ (n + 1) - 1) 3).mp
-      rw [Nat.cast_sub (Nat.one_le_two_pow (n := n + 1)), Nat.cast_one]
-      push_cast
-      rw [pow_succ, hz, h2]
-      decide
 
 theorem ggR4AmbExcl_E6 :
     GGR4AmbExcl fun lab => lab.tag = .E6 ∧ ¬ 3 ∣ 2 ^ lab.n + 1 := by
@@ -52,7 +23,7 @@ theorem ggR4AmbExcl_E6 :
   have hrank : rank = 0 := by simpa using hlab.2
   have hn : 1 ≤ n := hlab.1
   have h3 : 3 ∣ 2 ^ n - 1 := by
-    rcases aex_three_dvd_pow_two_sub_or_add n with h | h
+    rcases ltqS1_three_dvd n with h | h
     · exact h
     · exact absurd h hnot
   have hhas : GGHasLabel (⟨.E6, rank, n⟩ : LargeEvenLabel)

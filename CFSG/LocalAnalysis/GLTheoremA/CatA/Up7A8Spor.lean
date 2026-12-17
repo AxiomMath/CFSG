@@ -22,32 +22,6 @@ open CFSG.LocalAnalysis.GLTheoremA.AltDown
 
 @[expose] def I1415SevenSporS : Prop := SporAltNoComp 7
 
-theorem up7a8_exists_conjAut {Q : Type} [Group Q] {K : Subgroup Q} {y : Q}
-    (hyN : y ∈ Subgroup.normalizer (K : Set Q)) {n : ℕ} (hy : y ^ n = 1) :
-    ∃ β : MulAut ↥K, β ^ n = 1 ∧
-      fixSubgroup β = (K ⊓ Subgroup.centralizer ({y} : Set Q)).subgroupOf K := by
-  obtain ⟨β, hβdef⟩ : ∃ β : MulAut ↥K, β = Subgroup.normalizerMonoidHom K ⟨y, hyN⟩ :=
-    ⟨_, rfl⟩
-  have hβapp : ∀ k : ↥K, ((β k : ↥K) : Q) = y * (k : Q) * y⁻¹ := by
-    intro k
-    rw [hβdef]
-    rfl
-  refine ⟨β, ?_, ?_⟩
-  · have h3 : (⟨y, hyN⟩ : Subgroup.normalizer (K : Set Q)) ^ n = 1 := Subtype.ext hy
-    rw [hβdef, ← map_pow, h3, map_one]
-  · ext k
-    rw [mem_fixSubgroup, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
-      Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · intro hk
-      have h1 : ((β k : ↥K) : Q) = (k : Q) := congrArg Subtype.val hk
-      rw [hβapp] at h1
-      exact ⟨k.2, (mul_inv_eq_iff_eq_mul.1 h1).symm⟩
-    · rintro ⟨-, hk⟩
-      apply Subtype.ext
-      rw [hβapp]
-      exact mul_inv_eq_iff_eq_mul.2 hk.symm
-
 theorem up7a8_central_inj {T : Type} [Group T] [Finite T] {H : Subgroup T} {m : ℕ} (hm : 5 ≤ m)
     (e : PQuot 3 H ≃* alternatingGroup (Fin m)) (hT : CFSG.pPrimeCore 3 T = ⊥) {x : T} (hxH : x ∈ H)
     (hxZ : x ∈ Subgroup.center T) : x = 1 := by

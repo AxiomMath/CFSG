@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.SubgroupFixedInvolution
 public import CFSG.GH74.Uniqueness.SU.SU1Basic
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -27,8 +29,8 @@ private theorem sec63P_elem_sup_ge_four [Finite G] {a b : G} (ha : orderOf a = 2
   have hb2 : b ^ 2 = 1 := by simpa [hb] using pow_orderOf_eq_one b
   have hElem : CFSG.Open.IsElemAbelian 2 (Subgroup.zpowers a ⊔ Subgroup.zpowers b) := by
     refine CFSG.Open.IsElemAbelian.sup_of_commute
-      (CFSG.Open.isElemAbelian_zpowers (p := 2) ha2)
-      (CFSG.Open.isElemAbelian_zpowers (p := 2) hb2) ?_
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 2) ha2)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 2) hb2) ?_
     intro x hx y hy
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
@@ -121,19 +123,19 @@ theorem sec63P_rank_ge_three [Finite G] {E : Subgroup G} {v : G}
     Subgroup.mem_centralizer_iff.mp (hzv hb) a ha
   have hEsup : CFSG.Open.IsElemAbelian 2 (E ⊔ Subgroup.zpowers v) :=
     CFSG.Open.IsElemAbelian.sup_of_commute hE
-      (CFSG.Open.isElemAbelian_zpowers (p := 2) hv2) hAB
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 2) hv2) hAB
   have hlt : E < E ⊔ Subgroup.zpowers v :=
     lt_of_le_of_ne le_sup_left fun hEq =>
       hvE (hEq ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers v))
-  obtain ⟨m, hEm⟩ := CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.exists_card Nat.prime_two hE
-  obtain ⟨k, hEk⟩ := CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.exists_card Nat.prime_two hEsup
+  obtain ⟨m, hEm⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_two hE
+  obtain ⟨k, hEk⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_two hEsup
   have hm2 : 2 ≤ m := by
     have h4 : (2 : ℕ) ^ 2 ≤ 2 ^ m := by
       rw [← hEm]
       simpa using hcard
     exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp h4
   have hmk : m < k := by
-    have hcl := CFSG.GH74.Uniqueness.SU.SU1.card_lt_of_lt hlt
+    have hcl := SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt
     rw [hEm, hEk] at hcl
     exact (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 2)).mp hcl
   have hk3 : 3 ≤ k := by omega
@@ -259,28 +261,6 @@ theorem sec63P_card_inf_ge_four [Finite G] {R H : Subgroup G} (h8 : Nat.card R =
   push Not at hlt
   have hb := Nat.mul_le_mul hrel (show Nat.card ↥(R ⊓ H) ≤ 3 by omega)
   omega
-
-theorem sec63P_mem_sup_zpowers {a c x : G} (ha : orderOf a = 2) (hc : orderOf c = 2)
-    (hac : a * c = c * a) (hx : x ∈ zpowers a ⊔ zpowers c) :
-    x = 1 ∨ x = a ∨ x = c ∨ x = a * c := by
-  classical
-  have hcomm : ∀ u ∈ zpowers a, ∀ v ∈ zpowers c, u * v = v * u := by
-    intro u hu v hv
-    obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
-    exact ((show Commute a c from hac).zpow_zpow m n).eq
-  obtain ⟨u, hu, v, hv, rfl⟩ := sec63P_mem_sup_of_comm hcomm hx
-  have hpow : ∀ {d : G}, orderOf d = 2 → ∀ w ∈ zpowers d, w = 1 ∨ w = d := by
-    intro d hd w hw
-    obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hw
-    have hm2 : m % (orderOf d : ℤ) = 0 ∨ m % (orderOf d : ℤ) = 1 := by
-      simpa [hd] using Int.emod_two_eq_zero_or_one m
-    have h := zpow_mod_orderOf d m
-    rcases hm2 with h0 | h1
-    · left; rw [← hm, ← h]; simp [h0]
-    · right; rw [← hm, ← h]; simp [h1]
-  rcases hpow ha u hu with rfl | rfl <;> rcases hpow hc v hv with rfl | rfl <;>
-    simp [mul_one, one_mul]
 
 theorem sec63P_exists_fixed_involution [Finite G] {J : Subgroup G} {y : G} (hy : orderOf y = 2)
     (hJ : y ∈ normalizer (J : Set G)) (heven : Even (Nat.card J)) :

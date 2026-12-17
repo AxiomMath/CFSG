@@ -22,7 +22,6 @@ public import CFSG.Quasithin.Background.A1cTransferVariants
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -35,7 +34,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -44,7 +42,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -57,8 +54,9 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutHalf
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ASevenInvolutionCount
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -105,29 +103,6 @@ theorem mc_centerOf_subgroupOf {A K : Subgroup X} (hAK : A ≤ K) :
     exact congrArg Subtype.val this
   · rintro ⟨hx, hc⟩
     refine ⟨hx, fun a ha => Subtype.ext (hc a ha)⟩
-
-theorem mc_normalizer_subgroupOf {B K : Subgroup X} (hBK : B ≤ K) :
-    Subgroup.normalizer ((B.subgroupOf K : Subgroup ↥K) : Set ↥K) =
-      (K ⊓ Subgroup.normalizer (B : Set X)).subgroupOf K := by
-  ext g
-  simp only [Subgroup.mem_normalizer_iff, Subgroup.mem_subgroupOf, Subgroup.mem_inf]
-  constructor
-  · intro h
-    refine ⟨g.2, fun b => ?_⟩
-    constructor
-    · intro hb
-      have := (h ⟨b, hBK hb⟩).1 hb
-      simpa using this
-    · intro hb
-      have hbK : b ∈ K := by
-        have : (g : X)⁻¹ * ((g : X) * b * (g : X)⁻¹) * (g : X) = b := by group
-        rw [← this]
-        exact K.mul_mem (K.mul_mem (K.inv_mem g.2) (hBK hb)) g.2
-      have := (h ⟨b, hbK⟩).2 hb
-      simpa using this
-  · rintro ⟨-, h⟩ b
-    have := h (b : X)
-    simpa using this
 
 end SubgroupOf
 
@@ -206,7 +181,7 @@ theorem modelIso_toG_xB : modelIso.toG xB = zDotM := by
   exact lamA_xA
 
 theorem modelCtx_res : pResidual 2 ↥MDot = ⊤ :=
-  pResidual_two_eq_top isSimpleGroup_MDot exists_noncomm_MDot
+  EvenSmallLie.OmegaEight.Stage2.pResidual_eq_top_of_simple isSimpleGroup_MDot exists_noncomm_MDot
 
 theorem modelCtx_cz : Subgroup.centralizer ({zDotM} : Set ↥MDot) ≤ M1Dot.subgroupOf MDot := by
   intro g hg
@@ -214,24 +189,6 @@ theorem modelCtx_cz : Subgroup.centralizer ({zDotM} : Set ↥MDot) ≤ M1Dot.sub
   refine ⟨g.2, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
   have := Subgroup.mem_centralizer_singleton_iff.1 hg
   exact congrArg Subtype.val this
-
-theorem mc_mem_zpowers_of_mul_self {Y : Type*} [Group Y] {a x : Y} (ha : a * a = 1)
-    (hx : x ∈ Subgroup.zpowers a) : x = 1 ∨ x = a := by
-  obtain ⟨k, rfl⟩ := hx
-  show a ^ k = 1 ∨ a ^ k = a
-  have ha2 : a ^ (2 : ℤ) = 1 := by rw [zpow_two, ha]
-  have hk' : a ^ k = a ^ (k % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 2]
-    rw [zpow_add, zpow_mul, ha2, one_zpow, mul_one]
-  rw [hk']
-  have hk : k % 2 = 0 ∨ k % 2 = 1 := by omega
-  rcases hk with h | h <;> rw [h] <;> simp
-
-theorem mc_zDot_ne_one : zDot ≠ 1 := fun h => by
-  have := congrArg (fun g : GL6 => (g : Matrix (Fin 6) (Fin 6) (ZMod 3)) 0 0) h
-  revert this
-  simp only [zDot, eJ]
-  decide
 
 theorem mc_normalizer_zpowers_zDot :
     MDot ⊓ Subgroup.normalizer ((Subgroup.zpowers zDot : Subgroup GL6) : Set GL6) = M1Dot := by
@@ -243,8 +200,8 @@ theorem mc_normalizer_zpowers_zDot :
   · rintro ⟨hg, h⟩
     refine ⟨hg, ?_⟩
     have hmem : g * zDot * g⁻¹ ∈ Subgroup.zpowers zDot := (h zDot).1 (Subgroup.mem_zpowers zDot)
-    have hz1 : zDot ≠ 1 := mc_zDot_ne_one
-    rcases (mc_mem_zpowers_of_mul_self hz2 hmem) with h1 | h1
+    have hz1 : zDot ≠ 1 := CFSG.Quasithin.SimsF5.o2_zDot_ne_one
+    rcases (mem_zpowers_involution hz2 hmem) with h1 | h1
     · exfalso
       apply hz1
       have : zDot = g⁻¹ * (g * zDot * g⁻¹) * g := by group

@@ -57,7 +57,7 @@ theorem burnsideA315y_cartan : burnsideA315y_CartanStatement := by
   have hUQbot : U ⊓ Q = ⊥ := disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard (hcopU hpQ))
   have hperm : (U : Set X) * (Q : Set X) = (Q : Set X) * (U : Set X) :=
     (Subgroup.set_mul_normalizer_comm (Q : Set X) U (fun x hx => hQN hx)).symm
-  have hTcard : Nat.card ↥T = Nat.card ↥U * Nat.card ↥Q := burnsideA315x_card_sup hperm hUQbot
+  have hTcard : Nat.card ↥T = Nat.card ↥U * Nat.card ↥Q := Quasithin.H.Tri.card_sup_eq_mul hperm hUQbot
   set NT : Subgroup ↥T := U.subgroupOf T with hNTdef
   have : NT.Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hUT).2 (sup_le Subgroup.le_normalizer hQN)

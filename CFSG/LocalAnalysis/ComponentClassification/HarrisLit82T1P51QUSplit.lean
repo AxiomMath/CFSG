@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QUEig
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherScalarCommutantSpace
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public noncomputable section
 
@@ -45,10 +46,10 @@ theorem exists_split_unitary_coord (hp2 : p ≠ 2) (a : gramSU h (idGram K n)) {
       ∀ v w, gramForm h 1 v w =
         gramForm h 1 (eigCoord hc eP eM v).1 (eigCoord hc eP eM w).1 +
           gramForm h 1 (eigCoord hc eP eM v).2 (eigCoord hc eP eM w).2 := by
-  have htwo := two_ne_zero_of_odd h hp2
+  have htwo := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   set A := unitaryOp (suOp h a)
   have hc : IsCompl (eigP l A) (eigM l A) :=
-    isCompl_ker_sub_one_ker_add_one htwo (invSMulOp_mul_self hl0 hAA)
+    isCompl_ker_sq_one htwo (invSMulOp_mul_self hl0 hAA)
   set B := idForm h n
   have hT : ∀ v w, B (invSMulOp l A v) (invSMulOp l A w) = B v w := fun v w => by
     rw [sesq_invSMulOp l (suOp h a) v w, hlN, inv_one, one_mul]

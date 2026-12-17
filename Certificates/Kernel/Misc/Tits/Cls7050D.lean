@@ -143,3 +143,35 @@ theorem k2A : siftD (TK.F 2) = true := by quickRfl
 end CertificateChecks.KernelMisc.Tits7050
 
 end
+
+namespace CertificateChecks.KernelMisc.E7043
+open CFSG
+open CFSG.KS
+open CertificateChecks.KernelMisc
+open CertificateChecks.KernelMisc.Tits7050
+open CertificateChecks.KernelSpor.Tits2264
+set_option maxRecDepth 400000
+
+public theorem pK {j : Nat} (hj : j < 5) : permC (TK.F j) = true := allN_spec permK j hj
+
+end CertificateChecks.KernelMisc.E7043
+
+namespace CertificateChecks.Batch7050
+open CFSG
+open CFSG.Quasithin
+open CFSG.Quasithin.RuRank3
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+open scoped MatrixGroups
+open CFSG.KS
+open CFSG.KS.Raw
+open CertificateChecks.KernelMisc
+open CertificateChecks.KernelMisc.Tits7050
+set_option maxRecDepth 400000
+
+public theorem x_eq : titsX13Arr = unpack 1755 11 X := by
+  change hexTable 3 1755 (1755 * 0) titsX13Text = _
+  rw [TX.eq]
+  exact CFSG.KC.Misc.HexFlat.hexTable_sound TX.all 0 (by norm_num)
+
+end CertificateChecks.Batch7050

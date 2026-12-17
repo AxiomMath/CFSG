@@ -17,7 +17,7 @@ theorem false_of_invariant_totSingular {ι : Type} [Fintype ι] [DecidableEq ι]
     (hC : ∀ g ∈ StatedOmega Φ.Q, g * M = M * g → ∀ w ∈ W, (g : Matrix ι ι K) *ᵥ w ∈ W) :
     False := by
   set T : (ι → K) →ₗ[K] (ι → K) := Matrix.toLin' (M : Matrix ι ι K) with hTdef
-  have hT : ∀ v, T v = (M : Matrix ι ι K) *ᵥ v := fun v => Matrix.toLin'_apply _ _
+  have hT : ∀ v, T v = (M : Matrix ι ι K) *ᵥ v := fun v => Matrix.mulVecLin_apply _ _
   have hT5 : T ^ 5 = 1 := by
     have h1 : T ^ 5 = Matrix.toLinAlgEquiv' ((M : Matrix ι ι K) ^ 5) := by
       rw [map_pow]
@@ -32,10 +32,10 @@ theorem false_of_invariant_totSingular {ι : Type} [Fintype ι] [DecidableEq ι]
     obtain ⟨A, hA, hAv⟩ := exists_mem_statedOmega_eichler' Φ hι hx hxy
     have hAM : A * M = M * A := by
       apply Units.ext
-      apply Matrix.toLin'.injective
+      apply Matrix.mulVecLin_injective
       apply LinearMap.ext
       intro v
-      rw [Units.val_mul, Units.val_mul, Matrix.toLin'_apply, Matrix.toLin'_apply,
+      rw [Units.val_mul, Units.val_mul, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
         ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hAv, ← hT, hAv, hcomm, hT]
     have := hC A hA hAM w hw
     rwa [hAv] at this

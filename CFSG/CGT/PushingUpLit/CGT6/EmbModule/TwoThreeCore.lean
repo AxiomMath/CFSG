@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.TwoThreeBasic
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.GraphLemma
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.NormMap
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -35,10 +36,10 @@ theorem T'_le_G : D.T' ≤ G := by
   exact D.lo_mem s
 
 theorem commOn_T_le_U : commOn D.T (commV G) ≤ commV G :=
-  (commOn_le_commV _).trans (commV_mono D.T_le_G)
+  (commOn_le_commV _).trans (GroupTheory.commV_mono_g7m D.T_le_G)
 
 theorem commOn_T'_le_U : commOn D.T' (commV G) ≤ commV G :=
-  (commOn_le_commV _).trans (commV_mono D.T'_le_G)
+  (commOn_le_commV _).trans (GroupTheory.commV_mono_g7m D.T'_le_G)
 
 theorem commOn_T_le_P : commOn D.T (commV G) ≤ D.P := by
   unfold commOn
@@ -339,26 +340,6 @@ section Final
 
 variable [CharP K 2] [Finite K] [Finite V]
 
-omit [CharP K 2] in
-theorem exists_two_ne_one {H : Type*} [Group H] [Finite H] (h : 3 ≤ Nat.card H) :
-    ∃ a b : H, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
-  by_contra hcon
-  push Not at hcon
-  by_cases htriv : ∀ a : H, a = 1
-  · have hsub : Subsingleton H := ⟨fun a b => by rw [htriv a, htriv b]⟩
-    rw [Nat.card_of_subsingleton (1 : H)] at h
-    omega
-  · push Not at htriv
-    obtain ⟨a, ha⟩ := htriv
-    have hsurj : Function.Surjective (fun b : Bool => if b then (1 : H) else a) := by
-      intro g
-      by_cases hg : g = 1
-      · exact ⟨true, by simp [hg]⟩
-      · exact ⟨false, by simp [hcon a g ha hg]⟩
-    have := Nat.card_le_card_of_surjective _ hsurj
-    simp at this
-    omega
-
 theorem P_le_commV_pair (hV : ∀ v : V, v ^ 2 = 1) (h4 : 4 ≤ Nat.card K) {B : Subgroup (MulAut V)}
     {s₁ s₂ : K} (h1 : s₁ ≠ 0) (h2 : s₂ ≠ 0) (h12 : s₁ ≠ s₂) (hB1 : D.up s₁ ∈ B)
     (hB2 : D.up s₂ ∈ B) : D.P ≤ commV B := by
@@ -416,7 +397,7 @@ theorem sylow_facts (hV : ∀ v : V, v ^ 2 = 1) (h4 : 4 ≤ Nat.card K) :
   · rw [← D.P_eq_inf_fixV_T hV]
     exact le_antisymm hTP hPT
   · intro B hBT hB
-    exact le_antisymm (commV_mono hBT)
+    exact le_antisymm (GroupTheory.commV_mono_g7m hBT)
       (hTP.trans (D.P_le_commV_of_card hV h4 hBT (by omega)))
 
 end Final

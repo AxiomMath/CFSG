@@ -4,6 +4,9 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Quasithin.MS93.S33LamW
 public import CFSG.Quasithin.MS93.S38PU
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Quasithin.MS93.SkHyp_2
 
 public section
 
@@ -30,10 +33,10 @@ theorem OffEqAt.smul {γ ρ : Vtx X} (hO : OffEqAt X γ ρ) (g : X.Universal) :
     OffEqAt X (g • γ) (g • ρ) := by
   have back : ∀ K : Subgroup X.Universal,
       (K.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = K := fun K => by
-    rw [map_conj_map_conj, mul_inv_cancel, map_conj_one]
+    rw [Subgroup.map_conj_map_conj, mul_inv_cancel, map_conj_one]
   intro F hF
   have h := hO _ ((isOffAt_smul_iff X g).mp hF)
-  rw [← back F, ← centralizer_map_mulEquiv, xm_smul, qv_smul,
+  rw [← back F, ← map_centralizer_mulAut, xm_smul, qv_smul,
     Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective,
     Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective]
   exact h
@@ -43,18 +46,6 @@ theorem offEqAt_of_edge {α β : Vtx X} (hα : IsMVtx X α) (hαβ : X.treeGraph
     OffEqAt X γ ρ := by
   obtain ⟨g, rfl, rfl⟩ := exists_smul_edge_of_isMVtx X hα hαβ hγ hγρ
   exact hO.smul g
-
-private theorem relIndex_ne_zero_of_le'' {H K P : Subgroup X.Universal} (hKP : K ≤ P)
-    [Finite P] : H.relIndex K ≠ 0 := by
-  have : Finite K := Finite.of_injective _ (Subgroup.inclusion_injective hKP)
-  exact Subgroup.index_ne_zero_of_finite
-
-private theorem relIndex_centralizer_le'' {Q V E P : Subgroup X.Universal} (hEP : E ≤ P)
-    [Finite P] (hQV : Q ≤ Subgroup.centralizer (V : Set X.Universal)) :
-    (Subgroup.centralizer (V : Set X.Universal)).relIndex E ≤ Q.relIndex E := by
-  rw [← Subgroup.inf_relIndex_right, ← Subgroup.inf_relIndex_right (H := Q)]
-  exact Subgroup.relIndex_le_of_le_left (inf_le_inf_right _ hQV)
-    (relIndex_ne_zero_of_le'' hEP)
 
 variable (h : Hyp20 X) (hb : 0 < critDist X) (hC : CentHyp X)
 include h hb hC
@@ -74,9 +65,9 @@ theorem isOffAt_xm_of_eq {α α' : Vtx X} (hc : IsCritical X α α')
   have hn : ¬ XM X α' ≤ Qv X α := xm_not_le_qv_of_isCritical h hb hC hc
   have hn' : ¬ XM X α ≤ Qv X α' := xm_not_le_qv_of_isCritical h hb hC hc'
   have hca : (Subgroup.centralizer (XM X α' : Set X.Universal)).relIndex (XM X α) ≤
-      (Qv X α').relIndex (XM X α) := relIndex_centralizer_le'' hXγ (qv_le_centralizer_xm X α')
+      (Qv X α').relIndex (XM X α) := relIndex_centralizer_le' hXγ (qv_le_centralizer_xm X α')
   have hca' : (Subgroup.centralizer (XM X α : Set X.Universal)).relIndex (XM X α') ≤
-      (Qv X α).relIndex (XM X α') := relIndex_centralizer_le'' hXβ (qv_le_centralizer_xm X α)
+      (Qv X α).relIndex (XM X α') := relIndex_centralizer_le' hXβ (qv_le_centralizer_xm X α)
   rcases le_or_gt ((Qv X α').relIndex (XM X α)) ((Qv X α).relIndex (XM X α')) with hle | hlt
   · have h1 : IsOffAt X α (geo X α α' 1) (XM X α') :=
       ⟨hXβ, isElemAbelian_xm X α', hn, hca.trans hle⟩
@@ -185,7 +176,7 @@ theorem commutator_le_of_offEq (h : PUHyp M T L)
         Subgroup.centralizer (XM (puAmalgam h.le) (baseA _) : Set _) := by
       rw [hYY'] at hYX
       exact hYX ⟨y, hy, rfl⟩
-    rw [← hgμ, xm_smul, PU.centralizer_map_mulEquiv] at hy'
+    rw [← hgμ, xm_smul, centralizer_map_mulEquiv_toMonoidHom] at hy'
     exact (Subgroup.mem_map_iff_mem (MulAut.conj g).injective).1 hy'
   have hcomm := imM_commutator_pre h hμ hET
   have hR : critR (puAmalgam h.le) (baseA _) α' =
@@ -202,7 +193,7 @@ theorem commutator_le_of_offEq (h : PUHyp M T L)
         Subgroup.centralizer (critR (puAmalgam h.le) (baseA _) α' : Set _) := by
       rw [hYY'] at hYR
       exact hYR ⟨y, hy, rfl⟩
-    rw [hR, PU.centralizer_map_mulEquiv] at hy'
+    rw [hR, centralizer_map_mulEquiv_toMonoidHom] at hy'
     exact (Subgroup.mem_map_iff_mem (MulAut.conj g).injective).1 hy'
   have hYqle : pre h.le (Y.map (MulAut.conj g⁻¹).toMonoidHom) ≤
       pre h.le (XM (puAmalgam h.le) (g⁻¹ • baseA _)) ⊔ pCoreOf 2 M := fun y hy =>
@@ -211,7 +202,7 @@ theorem commutator_le_of_offEq (h : PUHyp M T L)
       Subgroup.normalizer (Xq M : Set G) := hFT.trans (h.le.trans (le_normalizer_Xq M))
   have hQ : pCoreOf 2 M ≤ Subgroup.centralizer (Xq M : Set G) := by
     rw [← Subgroup.le_centralizer_iff]
-    exact (PU.omegaOneCenterOf_le_centerOf _).trans inf_le_right
+    exact (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans inf_le_right
   have h1 : ⁅Z0q M T, pre h.le (Y.map (MulAut.conj g⁻¹).toMonoidHom)⁆ ≤
       ⁅Xq M, pre h.le (XM (puAmalgam h.le) (g⁻¹ • baseA _))⁆ :=
     calc ⁅Z0q M T, pre h.le (Y.map (MulAut.conj g⁻¹).toMonoidHom)⁆

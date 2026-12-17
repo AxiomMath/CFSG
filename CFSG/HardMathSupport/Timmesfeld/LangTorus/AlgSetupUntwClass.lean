@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.AlgSetupUntw
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyClass
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -87,13 +88,13 @@ theorem exists_lang_untw_alg_class (hF : FrobeniusOnRoots) {τ : Tag} (d : ℕ)
     rw [hcard]
     exact (Nat.pow_right_injective hp.two_le hordN).le
   have hK0 : ((Nat.card K : ℕ) : L) = 0 := by
-    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, FiniteField.cast_card_eq_zero K,
+    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, Nat.cast_card_eq_zero K,
       map_zero]
   have hqpow : IsPrimePow D.q ∧ ((D.q : ℕ) : L) = 0 :=
     ⟨by rw [show D.q = Fintype.card K from Nat.card_eq_fintype_card]
         exact FiniteField.isPrimePow_card K, hK0⟩
   obtain ⟨S, hSD, hsyl, hequiv⟩ := exists_langSetup_of_descent hF D hp
-    (Or.inl (five_le_of_three_lt hp hp3)) hqpow hpq ι hι hd hord
+    (Or.inl (five_le_of_prime hp hp3)) hqpow hpq ι hι hd hord
   refine ⟨L, inferInstance, inferInstance, S, by rw [hSD]; rfl,
     S.isAlgebraic_of_isAlgClosure K 1 (by rw [pow_one, hSD]; rfl), hsyl, hequiv, ?_⟩
   rintro rfl

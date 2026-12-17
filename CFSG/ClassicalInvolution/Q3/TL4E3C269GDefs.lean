@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4InductDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,38 +20,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.Blueprint
 namespace E3C269G
 
 variable {G P : Type*} [Group G] [Group P]
-
-theorem map_centralizer_singleton (e : G ≃* P) (x : G) :
-    (Subgroup.centralizer ({x} : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ({e x} : Set P) := by
-  ext y
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hg
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    show e g * e x = e x * e g
-    rw [← map_mul, ← map_mul, hg]
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hy
-
-theorem sup_centralizer_eq_top_of_equiv (e : G ≃* P) {t s : G}
-    (h : Subgroup.centralizer ({e t} : Set P) ⊔ Subgroup.centralizer ({e s} : Set P) = ⊤) :
-    Subgroup.centralizer ({t} : Set G) ⊔ Subgroup.centralizer ({s} : Set G) = ⊤ := by
-  rw [← map_centralizer_singleton, ← map_centralizer_singleton, ← Subgroup.map_sup] at h
-  rw [eq_top_iff]
-  intro y _
-  have hy : e y ∈ (Subgroup.centralizer ({t} : Set G) ⊔
-      Subgroup.centralizer ({s} : Set G)).map e.toMonoidHom := by
-    rw [h]
-    exact Subgroup.mem_top _
-  obtain ⟨z, hz, hzy⟩ := hy
-  rw [← e.injective hzy]
-  exact hz
 
 theorem sup_centralizer_eq_top_of_conj {t s c : G} (hc : c * t = t * c)
     (h : Subgroup.centralizer ({t} : Set G) ⊔

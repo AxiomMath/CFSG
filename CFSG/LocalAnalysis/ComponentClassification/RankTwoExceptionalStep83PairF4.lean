@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoExceptionalStep83PairReduce
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcF4Two
 public import CFSG.LieType.Chevalley.ExceptionalG2F4ModelSchreier
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -27,17 +32,10 @@ theorem commute_of_mem_closure {G : Type*} [Group G] {s y : G} (hD : Step83Pair.
     | inv a _ ha => exact ha.inv_left
   exact h.eq
 
-theorem odd_orderOf_of_pow_three {G : Type*} [Group G] {g : G} (h : g ^ 3 = 1) :
-    Odd (orderOf g) :=
-  Odd.of_dvd_nat (by decide) (orderOf_dvd_of_pow_eq_one h)
-
-theorem units_neg_one [CharP K 2] : (-1 : Kˣ) = 1 :=
-  Units.ext (by rw [Units.val_neg, Units.val_one, CharTwo.neg_eq])
-
 theorem weylElt_mul_self_two
     [CharP K 2] (i : Fin Tag.F4.rank) :
     weylElt .F4 K i 1 * weylElt .F4 K i 1 = 1 := by
-  rw [weylElt_one_mul_self, units_neg_one, torusElt_one]
+  rw [weylElt_one_mul_self, neg_one_unit, torusElt_one]
 
 theorem weylElt_eq_xyx
     [CharP K 2] {j a b : ℕ}
@@ -82,8 +80,8 @@ theorem commute_f4x_of_rule
     (h : f4CommuteRule a b = true) (s t : K) : f4x K a s * f4x K b t = f4x K b t * f4x K a s := by
   have e := congrArg Subtype.val (f4_commute_sound (K := K) hK ha hb h)
   simp only [Subgroup.coe_mul] at e
-  rcases eq_zero_or_eq_one_of_card_two hK s with rfl | rfl <;>
-    rcases eq_zero_or_eq_one_of_card_two hK t with rfl | rfl
+  rcases eq_zero_or_eq_one_of_card hK s with rfl | rfl <;>
+    rcases eq_zero_or_eq_one_of_card hK t with rfl | rfl
   · rw [f4x_zero, f4x_zero]
   · rw [f4x_zero, one_mul, mul_one]
   · rw [f4x_zero, one_mul, mul_one]
@@ -136,7 +134,7 @@ theorem eq_of_oddCommute_t
     (by norm_num) (by decide +kernel) (mul_right_cancel hconj)
   subst hc
   rw [f4x_zero, one_mul] at hcd
-  rcases eq_zero_or_eq_one_of_card_two hK d with rfl | rfl
+  rcases eq_zero_or_eq_one_of_card hK d with rfl | rfl
   · exact Or.inl (Subtype.ext (by rw [← hcd, f4x_zero]; rfl))
   · exact Or.inr (Subtype.ext (by rw [← hcd]; rfl))
 
@@ -181,8 +179,8 @@ theorem eq_of_oddCommute_tu
   obtain ⟨z, hz, hzy⟩ := (hpt' (MulAut.conj y')).1
     ⟨(f4RootDatum K).conj_range_le_actors ⟨y', rfl⟩, fun q hq => by
       rw [MulAut.conj_apply, ← hR q hq, mul_inv_cancel_right]⟩
-  have hyz : z = y' := UnbalancedCatalog.conj_injective hZ hzy
-  obtain ⟨hzR, hzc⟩ := mem_map_center_subtype_iff.1 hz
+  have hyz : z = y' := conj_injective_of_center_bot hZ hzy
+  obtain ⟨hzR, hzc⟩ := s16c167_frame_mem_centerF.1 hz
   obtain ⟨c, d, hcd⟩ := exists_of_commute_parabolicRadical_mid (mem_map_radicalIn_one_iff.1 hzR)
     fun p hp => congrArg Subtype.val (hzc ⟨f4x K p 1, pinnedX_mem_adjointGroup _ _⟩
       (mem_map_radicalIn_one_iff.2 (f4x_mem_parabolicRadical_mid hp 1)))
@@ -191,8 +189,8 @@ theorem eq_of_oddCommute_tu
   have hcomm : f4x K 44 1 * f4x K 47 1 = f4x K 47 1 * f4x K 44 1 :=
     (commute_f4x_of_f4CollComm_eq_nil (K := K) (p := 44) (q := 47)
       ⟨by norm_num, by norm_num⟩ ⟨by norm_num, by norm_num⟩ (fun _ => by decide) 1 1).eq
-  rcases eq_zero_or_eq_one_of_card_two hK c with rfl | rfl <;>
-    rcases eq_zero_or_eq_one_of_card_two hK d with rfl | rfl
+  rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl <;>
+    rcases eq_zero_or_eq_one_of_card hK d with rfl | rfl
   · exact Or.inl (Subtype.ext (by rw [hy, f4x_zero, f4x_zero, one_mul]; rfl))
   · exact Or.inr (Or.inl (Subtype.ext (by rw [hy, f4x_zero, one_mul]; rfl)))
   · exact Or.inr (Or.inr (Or.inl (Subtype.ext (by rw [hy, f4x_zero, mul_one]; rfl))))
@@ -340,7 +338,7 @@ theorem eq_of_oddCommute_v
     decide
   have hy6 : (y : ModGL .F4 K) = f4x K 41 (c 41) * f4x K 43 (c 43) * f4x K 44 (c 44) *
       f4x K 45 (c 45) * (f4x K 46 (c 46) * f4x K 47 (c 47)) := by
-    rw [hc, ← list_prod_map_filter_of_eq_one f4PosList
+    rw [hc, ← classDescent_prod_map_filter f4PosList
       (fun i => decide (i ∈ ([41, 43, 44, 45, 46, 47] : List ℕ))) _ (fun i hi hne => by
         rw [h0 i (hcover i hi hne), f4x_zero]),
       show f4PosList.filter (fun i => decide (i ∈ ([41, 43, 44, 45, 46, 47] : List ℕ))) =
@@ -382,8 +380,8 @@ theorem eq_of_oddCommute_v
       f4x K 41 1 := rfl
   have h45 : ((xr (K := K) (orbitCertRoot .F4 45) : adjointGroup .F4 K) : ModGL .F4 K) =
       f4x K 45 1 := rfl
-  rcases eq_zero_or_eq_one_of_card_two hK (c 41) with e1 | e1 <;>
-    rcases eq_zero_or_eq_one_of_card_two hK (c 45) with e2 | e2 <;> rw [e1, e2] at hy6
+  rcases eq_zero_or_eq_one_of_card hK (c 41) with e1 | e1 <;>
+    rcases eq_zero_or_eq_one_of_card hK (c 45) with e2 | e2 <;> rw [e1, e2] at hy6
   · exact Or.inl (Subtype.ext (by rw [hy6, f4x_zero, f4x_zero, one_mul]; rfl))
   · exact Or.inr (Or.inr (Or.inl (Subtype.ext (by rw [hy6, f4x_zero, one_mul, h45]))))
   · exact Or.inr (Or.inl (Subtype.ext (by rw [hy6, f4x_zero, mul_one, h41])))
@@ -426,11 +424,6 @@ theorem xr_commute
       xr (orbitCertRoot .F4 q) * xr (orbitCertRoot .F4 p) :=
   Subtype.ext (commute_f4x_of_f4CollComm_eq_nil hp hq h 1 1).eq
 
-theorem ne_one_of_orderOf_two {G : Type*} [Group G] {y : G} (hy : orderOf y = 2) : y ≠ 1 := by
-  rintro rfl
-  rw [orderOf_one] at hy
-  exact absurd hy (by norm_num)
-
 theorem eq_of_oddCommute_root
     [Finite K] [CharP K 2] (hK : Nat.card K = 2)
     {r y : adjointGroup .F4 K}
@@ -442,7 +435,7 @@ theorem eq_of_oddCommute_root
     have hD' := Step83Pair.oddCommute_conj g⁻¹ hD
     rw [← hg, show g⁻¹ * (g * s * g⁻¹) * g⁻¹⁻¹ = s by group] at hD'
     rcases hs _ hD' with h | h
-    · exact absurd (conj_eq_one_iff.1 h) (ne_one_of_orderOf_two hy)
+    · exact absurd (conj_eq_one_iff.1 h) (fendel_ne_one hy)
     · rw [← hg, ← h]
       group
   rcases hr with hr | hr <;> obtain ⟨g, hg⟩ := isConj_iff.1 hr
@@ -467,7 +460,7 @@ theorem mul_mem_rootInv
     {x y : adjointGroup .F4 K} (hx : orderOf x = 2) (hy : orderOf y = 2) (hxy : x * y = y * x)
     (hne : x ≠ y) (hD : Step83Pair.OddCommute x y) : x * y ∈ rootInv K := by
   have hx2 : x * x = 1 := by rw [← sq, ← hx, pow_orderOf_eq_one]
-  obtain ⟨s, hs, hsx⟩ := classesCover_AS (K := K) x hx2 (ne_one_of_orderOf_two hx)
+  obtain ⟨s, hs, hsx⟩ := classesCover_AS (K := K) x hx2 (fendel_ne_one hx)
   obtain ⟨g, rfl⟩ := isConj_iff.1 hsx
   set y' := g⁻¹ * y * g with hy'
   have hyy : y = g * y' * g⁻¹ := by rw [hy']; group
@@ -475,7 +468,7 @@ theorem mul_mem_rootInv
     have h := Step83Pair.oddCommute_conj g⁻¹ hD
     rwa [show g⁻¹ * (g * s * g⁻¹) * g⁻¹⁻¹ = s by group,
       show g⁻¹ * y * g⁻¹⁻¹ = y' by rw [hy', inv_inv]] at h
-  have hy'1 : y' ≠ 1 := fun h => ne_one_of_orderOf_two hy (by rw [hyy, h]; group)
+  have hy'1 : y' ≠ 1 := fun h => fendel_ne_one hy (by rw [hyy, h]; group)
   have hy's : y' ≠ s := fun h => hne (by rw [hyy, h])
   have hmul : g * s * g⁻¹ * y = g * (s * y') * g⁻¹ := by rw [hyy]; group
   rw [hmul]
@@ -525,7 +518,7 @@ theorem false_of_oddCommute
     have h := congrArg (· * y⁻¹) hyx
     simp only [mul_inv_cancel, mul_inv_cancel_right] at h
     exact h.symm
-  exact ne_one_of_orderOf_two hx hx1
+  exact fendel_ne_one hx hx1
 
 theorem not_pairCent_F4
     {S : Type} [Group S]

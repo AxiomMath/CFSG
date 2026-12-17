@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Interface2
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,24 +24,13 @@ theorem exists_isMaxBInvariantTwo (B U : Subgroup G) (hU : IsPGroup 2 U)
   refine ⟨T, ⟨hTS.1, hTS.2.1, fun T' h2 hB hle => ?_⟩, hTS.2.2⟩
   exact le_antisymm (hTmax ⟨h2, hB, hTS.2.2.trans hle⟩ hle) hle
 
-omit [Finite G] in
-theorem mem_centerOf_iff' {P : Subgroup G} {z : G} :
-    z ∈ centerOf P ↔ z ∈ P ∧ ∀ y ∈ P, z * y = y * z := by
-  constructor
-  · rintro ⟨z', hz', rfl⟩
-    refine ⟨z'.2, fun y hy => ?_⟩
-    exact congrArg Subtype.val ((Subgroup.mem_center_iff.1 hz') ⟨y, hy⟩).symm
-  · rintro ⟨hz, hc⟩
-    refine ⟨⟨z, hz⟩, Subgroup.mem_center_iff.2 fun g => ?_, rfl⟩
-    exact Subtype.ext (hc g g.2).symm
-
 theorem jOf_le (T : Subgroup G) : jOf T ≤ T := iSup₂_le fun _ hE => hE.1
 
 theorem jOneOf_le (T : Subgroup G) : jOneOf T ≤ T := iSup₂_le fun _ hE => hE.1
 
 omit [Finite G] in
 theorem omegaOneZ_le (X : Subgroup G) : omegaOneZ X ≤ X :=
-  (Subgroup.closure_le X).2 fun _ hx => (mem_centerOf_iff'.1 hx.1).1
+  (Subgroup.closure_le X).2 fun _ hx => (RankThree.PartTwo.Sec18.Item187Proof.mem_centerOf_iff.1 hx.1).1
 
 theorem omegaOneZ_jOneOf_le (T : Subgroup G) : omegaOneZ (jOneOf T) ≤ T :=
   (omegaOneZ_le _).trans (jOneOf_le T)
@@ -50,11 +41,8 @@ theorem tripleOf_one (T : Subgroup G) : tripleOf T 1 = omegaOneZ (jOneOf T) := r
 
 theorem tripleOf_two (T : Subgroup G) : tripleOf T 2 = omegaOneZ T := rfl
 
-theorem fin_three_cases (i : Fin 3) : i = 0 ∨ i = 1 ∨ i = 2 := by
-  revert i; decide
-
 theorem tripleOf_le (T : Subgroup G) (i : Fin 3) : tripleOf T i ≤ T := by
-  rcases fin_three_cases i with rfl | rfl | rfl
+  rcases fin3_cases i with rfl | rfl | rfl
   · rw [tripleOf_zero]; exact jOf_le T
   · rw [tripleOf_one]; exact omegaOneZ_jOneOf_le T
   · rw [tripleOf_two]; exact omegaOneZ_le T
@@ -63,34 +51,12 @@ theorem tripleOf_isPGroup {T : Subgroup G} (hT : IsPGroup 2 T) (i : Fin 3) :
     IsPGroup 2 (tripleOf T i) :=
   hT.to_le (tripleOf_le T i)
 
-theorem exists_orderOf_eq_two_mem {T : Subgroup G} (hT : IsPGroup 2 T) (hne : T ≠ ⊥) :
-    ∃ x ∈ T, orderOf x = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := hT.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    exact hne (Subgroup.card_eq_one.1 (by simpa using hn))
-  have hdvd : 2 ∣ Nat.card T := by
-    rw [hn]; exact dvd_pow_self 2 hn0
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := T) 2 hdvd
-  refine ⟨x, x.2, ?_⟩
-  rw [← hx]
-  exact Subgroup.orderOf_coe x
-
-omit [Finite G] in
-theorem isElemAbelian_zpowers_of_orderOf_eq_two {x : G} (hx : orderOf x = 2) :
-    IsElemAbelian 2 (Subgroup.zpowers x) := by
-  refine ⟨inferInstance, fun y hy => ?_⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hx, pow_orderOf_eq_one,
-    one_zpow]
-
 theorem exists_elemAbelian_ne_bot {T : Subgroup G} (hT : IsPGroup 2 T) (hne : T ≠ ⊥) :
     ∃ E : Subgroup G, E ≤ T ∧ IsElemAbelian 2 E ∧ Nat.card E = 2 ^ CFSG.Open.pRank 2 T ∧ E ≠ ⊥ := by
-  obtain ⟨x, hxT, hx2⟩ := exists_orderOf_eq_two_mem hT hne
+  obtain ⟨x, hxT, hx2⟩ := exists_orderOf_eq_two_of_isPGroup hT hne
   have h1 : 1 ≤ CFSG.Open.pRank 2 T := by
     refine CFSG.SectionRank.le_pRank Nat.one_lt_two (E := Subgroup.zpowers x)
-      ((Subgroup.zpowers_le).2 hxT) (isElemAbelian_zpowers_of_orderOf_eq_two hx2) (k := 1) ?_
+      ((Subgroup.zpowers_le).2 hxT) (GH74.Uniqueness.Sec165.isElemAbelian_zpowers_two hx2) (k := 1) ?_
     rw [Nat.card_zpowers, hx2]; rfl
   obtain ⟨E, hET, hE, hcard⟩ := CFSG.SectionRank.exists_pRank Nat.one_lt_two T
   refine ⟨E, hET, hE, hcard, fun hbot => ?_⟩
@@ -118,7 +84,7 @@ theorem omegaOneZ_ne_bot {X : Subgroup G} (hX : IsPGroup 2 X) (hne : X ≠ ⊥) 
   have := hX.center_nontrivial
   have hZ2 : IsPGroup 2 ↥(Subgroup.center ↥X) := hX.to_subgroup _
   have hZne : Subgroup.center ↥X ≠ ⊥ := (Subgroup.nontrivial_iff_ne_bot _).1 inferInstance
-  obtain ⟨z, hzZ, hz2⟩ := exists_orderOf_eq_two_mem hZ2 hZne
+  obtain ⟨z, hzZ, hz2⟩ := exists_orderOf_eq_two_of_isPGroup hZ2 hZne
   intro hbot
   have hzc : (z : G) ∈ centerOf X := ⟨z, hzZ, rfl⟩
   have hz2' : (z : G) ^ 2 = 1 := by
@@ -135,19 +101,10 @@ theorem omegaOneZ_ne_bot {X : Subgroup G} (hX : IsPGroup 2 X) (hne : X ≠ ⊥) 
 
 theorem tripleOf_ne_bot {T : Subgroup G} (hT : IsPGroup 2 T) (hne : T ≠ ⊥) (i : Fin 3) :
     tripleOf T i ≠ ⊥ := by
-  rcases fin_three_cases i with rfl | rfl | rfl
+  rcases fin3_cases i with rfl | rfl | rfl
   · rw [tripleOf_zero]; exact jOf_ne_bot hT hne
   · rw [tripleOf_one]; exact omegaOneZ_ne_bot (hT.to_le (jOneOf_le T)) (jOneOf_ne_bot hT hne)
   · rw [tripleOf_two]; exact omegaOneZ_ne_bot hT hne
-
-omit [Finite G] in
-theorem mem_normalizer_of_conj_mem {Y : Subgroup G} {g : G} (h1 : ∀ x ∈ Y, g * x * g⁻¹ ∈ Y)
-    (h2 : ∀ x ∈ Y, g⁻¹ * x * g ∈ Y) : g ∈ Subgroup.normalizer (Y : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have := h2 _ hx
-  simpa [mul_assoc] using this
 
 theorem conj_mem_jOf {T : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (T : Set G)) {x : G}
     (hx : x ∈ jOf T) : g * x * g⁻¹ ∈ jOf T := by
@@ -182,8 +139,8 @@ theorem conj_mem_omegaOneZ {X : Subgroup G} {g : G} (hg : g ∈ Subgroup.normali
   refine Subgroup.closure_induction (p := fun x _ => g * x * g⁻¹ ∈ omegaOneZ X) ?_ ?_ ?_ ?_ hx
   · rintro s ⟨hs, hs2⟩
     refine Subgroup.subset_closure ⟨?_, ?_⟩
-    · obtain ⟨hsX, hsc⟩ := mem_centerOf_iff'.1 hs
-      refine mem_centerOf_iff'.2 ⟨(Subgroup.mem_normalizer_iff.1 hg s).1 hsX, fun y hy => ?_⟩
+    · obtain ⟨hsX, hsc⟩ := RankThree.PartTwo.Sec18.Item187Proof.mem_centerOf_iff.1 hs
+      refine RankThree.PartTwo.Sec18.Item187Proof.mem_centerOf_iff.2 ⟨(Subgroup.mem_normalizer_iff.1 hg s).1 hsX, fun y hy => ?_⟩
       have hy' : g⁻¹ * y * g ∈ X := by
         simpa [mul_assoc] using (Subgroup.mem_normalizer_iff.1 hg' y).1 hy
       have := hsc _ hy'
@@ -203,19 +160,19 @@ theorem normalizer_le_normalizer_tripleOf (T : Subgroup G) (i : Fin 3) :
     Subgroup.normalizer (T : Set G) ≤ Subgroup.normalizer (tripleOf T i : Set G) := by
   intro g hg
   have hg' : g⁻¹ ∈ Subgroup.normalizer (T : Set G) := inv_mem hg
-  rcases fin_three_cases i with rfl | rfl | rfl
+  rcases fin3_cases i with rfl | rfl | rfl
   · rw [tripleOf_zero]
-    exact mem_normalizer_of_conj_mem (fun x hx => conj_mem_jOf hg hx)
+    exact OddStandard.HigherRank.YamadaG23.y6_mem_normalizer_of_conj (fun x hx => conj_mem_jOf hg hx)
       (fun x hx => by simpa using conj_mem_jOf hg' hx)
   · rw [tripleOf_one]
     have hJ : ∀ {g : G}, g ∈ Subgroup.normalizer (T : Set G) →
         g ∈ Subgroup.normalizer (jOneOf T : Set G) := fun {g} hg =>
-      mem_normalizer_of_conj_mem (fun x hx => conj_mem_jOneOf hg hx)
+      OddStandard.HigherRank.YamadaG23.y6_mem_normalizer_of_conj (fun x hx => conj_mem_jOneOf hg hx)
         (fun x hx => by simpa using conj_mem_jOneOf (inv_mem hg) hx)
-    exact mem_normalizer_of_conj_mem (fun x hx => conj_mem_omegaOneZ (hJ hg) hx)
+    exact OddStandard.HigherRank.YamadaG23.y6_mem_normalizer_of_conj (fun x hx => conj_mem_omegaOneZ (hJ hg) hx)
       (fun x hx => by simpa using conj_mem_omegaOneZ (hJ hg') hx)
   · rw [tripleOf_two]
-    exact mem_normalizer_of_conj_mem (fun x hx => conj_mem_omegaOneZ hg hx)
+    exact OddStandard.HigherRank.YamadaG23.y6_mem_normalizer_of_conj (fun x hx => conj_mem_omegaOneZ hg hx)
       (fun x hx => by simpa using conj_mem_omegaOneZ hg' hx)
 
 theorem le_normalizer_tripleOf {B T : Subgroup G} (hBT : B ≤ Subgroup.normalizer (T : Set G))
@@ -249,3 +206,19 @@ theorem exists_common_cover (hS : GLStanding G 4 3) {B : Subgroup G}
     (tripleOf_isPGroup hT.1 i)
 
 end CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.I28_8.Th1J1
+open CFSG.Open
+open CFSG.HardMathSupport.Solomon.UniquenessMaximal
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem isElemAbelian_omegaOneZ (X : Subgroup G) : IsElemAbelian 2 (omegaOneZ X) := by
+  unfold omegaOneZ
+  refine IsElemAbelian.closure_of_commute (fun a ha b hb => ?_) (fun a ha => ha.2)
+  exact (RankThree.PartTwo.Sec18.Item187Proof.mem_centerOf_iff.1 ha.1).2 b (RankThree.PartTwo.Sec18.Item187Proof.mem_centerOf_iff.1 hb.1).1
+
+end CFSG.HardMathSupport.Solomon.Coordinator.I28_8.Th1J1

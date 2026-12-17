@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Parrott.Section4Theorem4
 public import CFSG.GroupTheory.PCoreSurjective
 public import CFSG.RankThree.GF2n.Parrott.LiftClaimC
 public import CFSG.RankThree.GF2n.Parrott.CaseII
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -46,19 +47,6 @@ theorem H_le_centralizer_of_mem_centerIn (hZ : centerIn (J z) = centerIn (H z))
 @[expose] def quotW (hzC : z ∈ Subgroup.centralizer ({z₁} : Set G)) : QuotC z₁ :=
   QuotientGroup.mk (⟨z, hzC⟩ : ↥(Subgroup.centralizer ({z₁} : Set G)))
 
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two {c : G} (hz₁2 : orderOf z₁ = 2)
-    (hc : c ∈ Subgroup.zpowers z₁) : c = 1 ∨ c = z₁ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
-  have h2 : z₁ ^ (2 : ℤ) = 1 := by
-    rw [zpow_ofNat, ← hz₁2]
-    exact pow_orderOf_eq_one z₁
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-  · left
-    rw [hm, zpow_mul, h2, one_zpow]
-  · right
-    rw [hm, zpow_add_one, zpow_mul, h2, one_zpow, one_mul]
-
 theorem centralizer_quotW_eq_map (h : Tim79a.ParrottHyp z) (hZ : centerIn (J z) = centerIn (H z))
     (hz₁ : z₁ ∈ centerIn (J z)) (hz₁z : z₁ ∉ Subgroup.zpowers z) (hz₁2 : orderOf z₁ = 2)
     (hzC : z ∈ Subgroup.centralizer ({z₁} : Set G)) :
@@ -88,7 +76,7 @@ theorem centralizer_quotW_eq_map (h : Tim79a.ParrottHyp z) (hZ : centerIn (J z) 
     refine Subgroup.mem_map.mpr ⟨x, ?_, rfl⟩
     rw [Subgroup.mem_subgroupOf]
     show (x : G) ∈ H z
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hz₁2 h2 with h3 | h3
+    rcases eq_one_or_eq_of_mem_zpowers_two hz₁2 h2 with h3 | h3
     ·
       rw [H_eq_centralizer, Subgroup.mem_centralizer_singleton_iff]
       have e : (x : G) * z * (z⁻¹ * (x : G)⁻¹ * z * (x : G)) = z * (x : G) := by group
@@ -229,7 +217,7 @@ theorem zpowers_inf_zpowers_eq_bot_of_orderOf_eq_two (_hz : orderOf z = 2)
   rw [eq_bot_iff]
   intro x hx
   rw [Subgroup.mem_bot]
-  rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hz₁2 hx.2 with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_two hz₁2 hx.2 with h1 | h1
   · exact h1
   · exact absurd (h1 ▸ hx.1) hz₁z
 
@@ -255,7 +243,7 @@ theorem quotW_ne_one (h : Tim79a.ParrottHyp z) (hz₁z : z₁ ∉ Subgroup.zpowe
       (Subgroup.zpowers z₁).subgroupOf (Subgroup.centralizer ({z₁} : Set G)) :=
     (QuotientGroup.eq_one_iff _).mp h1
   have h3 : z ∈ Subgroup.zpowers z₁ := Subgroup.mem_subgroupOf.mp h2
-  rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hz₁2 h3 with h4 | h4
+  rcases eq_one_or_eq_of_mem_zpowers_two hz₁2 h3 with h4 | h4
   · have := h.1
     rw [h4, orderOf_one] at this
     exact absurd this (by norm_num)

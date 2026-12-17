@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PumpOddChar
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Aux.LieArith
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -122,7 +123,7 @@ theorem lieModel_odd_psl_two_unique {X : Type} [Group X]
           (((r ^ f) ^ lieSylowExponent t n) ^ 2 - 1) := by
       have hodd : Odd (r' ^ f') := (hadm'.1.odd_of_ne_two hr').pow
       have hdiv : lieOrderDivisor .PSL 2 (r' ^ f') = 2 :=
-        CFSG.ClassicalInvolution.gcd_two_sub_one_of_odd hodd
+        gcd_two_sub_one_of_odd hodd
       have hnum' : lieOrderNumerator .PSL 2 (r' ^ f') =
           r' ^ f' * ((r' ^ f') ^ 2 - 1) := by
         simp [lieOrderNumerator]

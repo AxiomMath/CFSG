@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2TwistedE6CaseLQuot
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2TwistedE6CaseLEleven
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2E6CaseL
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2TwistedE6XiExclusion
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -35,8 +40,8 @@ theorem natCard_fixSubgroup_xi_twistedE6_two {k : Type} [Field k] [Finite k] (σ
     rw [pow_one]
     exact hσ c
   have hkG : Nat.card (GaloisField 2 1) = 2 ^ 1 := GaloisField.card 2 1 (by omega)
-  have := charP_two_of_natCard_eq_two_pow hkG
-  have : Finite (GaloisField 2 1) := finite_of_natCard_eq_two_pow hkG
+  have := charTwo_of_natCard_eq_two_pow hkG
+  have : Finite (GaloisField 2 1) := finite_of_card_eq_two_pow hkG
   obtain ⟨ι⟩ := E6GraphFullCoset.nonempty_ringHom_of_card le_rfl hkG hk'
   let _ : Algebra (GaloisField 2 1) k := ι.toAlgebra
   obtain ⟨ht, -, -, -, -, ⟨eJ, -, heJ, hsec⟩⟩ :=
@@ -168,7 +173,7 @@ theorem exists_root_of_mulEquiv_inf_centralizer {G : Type} [Group G] [Finite G]
   have hx₀C : x₀ ∈ centralizer ({yRep K κ} : Set (adjointGroup .F4 K)) := by
     obtain ⟨Q, -, hQM, -, -⟩ := hF3 κ
     rw [← hQM]
-    exact mem_sup_right (rootSL2_rootR_le_levi κ (hXJ' hx₀X))
+    exact Subgroup.mem_sup_right (rootSL2_rootR_le_levi κ (hXJ' hx₀X))
   set x₀' : centralizer ({yRep K κ} : Set (adjointGroup .F4 K)) := ⟨x₀, hx₀C⟩ with hx₀'def
   set z : Λ := ΨE.symm x₀' with hzdef
   have hz : c₁ * e ⟨z, hΛL z.2⟩ * c₁⁻¹ = x₀ := congrArg Subtype.val (ΨE.apply_symm_apply x₀')
@@ -270,7 +275,7 @@ theorem twoTwistedE6XiCaseLInput_holds : TwoTwistedE6XiCaseLInput := by
       Nat.card (perfectCore (M ⊓ centralizer ({t} : Set G))) := by
     rw [← hcardPM, ← map_subtype_perfectCore_subgroupOf M t,
       card_map_of_injective M.subtype_injective]
-    exact natCard_map_dvd _ _
+    exact card_map_dvd_card _ _
   obtain ⟨κ, c₁, hκtu, hc₁, hΛeq, hΛcard⟩ := exists_yRep_of_le_of_dvd hK e hwL hw1 hΛcL hΛcw hdvdΛ
   have hΛperf : ⁅L ⊓ centralizer ({w} : Set G), L ⊓ centralizer ({w} : Set G)⁆ =
       L ⊓ centralizer ({w} : Set G) := by
@@ -414,7 +419,7 @@ theorem twoTwistedE6XiCaseLInput_holds : TwoTwistedE6XiCaseLInput := by
   have hRz' : R ≤ centralizer ({(z' : G)} : Set G) := by
     rintro _ ⟨r, hr, rfl⟩
     have h1 := CFSG.Quasithin.perfectCore_le _ hr
-    rw [centralizer_zpowers_coe_eq, mem_centralizer_singleton_iff] at h1
+    rw [centralizer_zpowers_om, mem_centralizer_singleton_iff] at h1
     rw [mem_centralizer_singleton_iff]
     have h2 := congrArg Subtype.val h1
     exact h2
@@ -470,12 +475,12 @@ theorem twoTwistedE6XiCaseLInput_holds : TwoTwistedE6XiCaseLInput := by
       zpowers_eq_of_mem_of_card_prime Nat.prime_three (by rw [natCard_subgroupToG, hcardH]) hzG
         hz'1
     refine ⟨le_centralizerPerfectCore hRperf ?_, ?_⟩
-    · rw [← hzpG, centralizer_zpowers_coe_eq]
+    · rw [← hzpG, centralizer_zpowers_om]
       exact hRz'
     · intro x hx
       have hwC : e ⟨w, hwL⟩ ∈ centralizer ((H.map (MulAut.conj (c₁⁻¹ * c)).toMonoidHom :
           Subgroup (adjointGroup .F4 K)) : Set (adjointGroup .F4 K)) := by
-        rw [← hzpF, centralizer_zpowers_coe_eq, mem_centralizer_singleton_iff]
+        rw [← hzpF, centralizer_zpowers_om, mem_centralizer_singleton_iff]
         exact hwz'
       exact (mem_centralizer_iff.1 hwC _ ⟨x, hx, rfl⟩).symm
   rcases hmem with hmem | hmem
@@ -506,8 +511,8 @@ theorem twoTwistedE6XiCaseLInput_holds : TwoTwistedE6XiCaseLInput := by
       exact Nat.dvd_of_mul_dvd_mul_left Nat.card_pos h
     apply not_eleven_dvd_card_centralizerPerfectCore_omegaPlus8 hw (e.trans (graphAutF4 K).symm)
       hXJ hcyc hX₀ hκ8
-    rw [subgroupToG_trans_symm_eq_map,
-      ← natCard_centralizerPerfectCore_subgroupToG_map_conj e _ (c₁⁻¹ * c)]
+    rw [subgroupToG_trans_symm,
+      ← card_centralizerPerfectCore_subgroupToG_map_conj e _ (c₁⁻¹ * c)]
     refine dvd_trans ?_ (Subgroup.card_dvd_of_le hRE)
     rw [← hEidx] at h11
     exact h11.trans (Subgroup.index_dvd_card _)

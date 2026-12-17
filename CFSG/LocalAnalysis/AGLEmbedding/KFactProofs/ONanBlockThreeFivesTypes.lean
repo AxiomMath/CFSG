@@ -12,20 +12,6 @@ namespace CFSG.AGLEmbedding.ThreeFives
 
 open Equiv CFSG.Open CFSG.QuasithinUnique CFSG.AGLEmbedding
 
-theorem isPGroup_ker_quotient_pCore {X Q : Type*} [Group X] [Group Q]
-    (e : X ⧸ CFSG.pCore 2 X ≃* Q) :
-    IsPGroup 2 (e.toMonoidHom.comp (QuotientGroup.mk' (CFSG.pCore 2 X))).ker := by
-  have := CFSG.pCore_normal (p := 2) (G := X)
-  have hker : (e.toMonoidHom.comp (QuotientGroup.mk' (CFSG.pCore 2 X))).ker =
-      CFSG.pCore 2 X := by
-    ext x
-    rw [MonoidHom.mem_ker, MonoidHom.comp_apply]
-    change e (QuotientGroup.mk' _ x) = 1 ↔ _
-    rw [map_eq_one_iff e e.injective, ← QuotientGroup.eq_one_iff]
-    rfl
-  rw [hker]
-  exact CFSG.pCore_isPGroup
-
 theorem surjective_quotient_pCore {X Q : Type*} [Group X] [Group Q]
     (e : X ⧸ CFSG.pCore 2 X ≃* Q) :
     Function.Surjective (e.toMonoidHom.comp (QuotientGroup.mk' (CFSG.pCore 2 X))) :=
@@ -42,7 +28,7 @@ theorem false_of_quotient_perm {P O : Subgroup Y} {J : Fin 3 → Subgroup Y}
     (e : ↥P ⧸ CFSG.pCore 2 ↥P ≃* Perm (Fin n)) : False := by
   have := CFSG.pCore_normal (p := 2) (G := ↥P)
   have hψ := surjective_quotient_pCore e
-  have hker := isPGroup_ker_quotient_pCore e
+  have hker := LeviBlock.isPGroup_ker_comp_mk e
   by_cases hn : n ≤ 4
   · exact false_of_hom_perm_small (hJ 0) hn _ hψ hker
   by_cases hn5 : n = 5
@@ -66,7 +52,7 @@ theorem false_of_quotient_simple {P O J : Subgroup Y} (hOP : O ≤ P)
     False := by
   have := CFSG.pCore_normal (p := 2) (G := ↥P)
   exact false_of_hom_simple hOP hN hsec hQ (exists_noncomm_of_simple hQ h4) h60 _
-    (surjective_quotient_pCore e) (isPGroup_ker_quotient_pCore e) hJ
+    (surjective_quotient_pCore e) (LeviBlock.isPGroup_ker_comp_mk e) hJ
 
 end Main
 

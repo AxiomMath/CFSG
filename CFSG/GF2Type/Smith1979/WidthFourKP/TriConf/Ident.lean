@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.LieModelSmallOrders
 public import CFSG.GF2Type.Smith1980Orth.Ident
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -44,7 +45,7 @@ theorem odd_81_mul_index (S : Setting G) : Odd (81 * S.M.index) := by
 private theorem psl_triality {n e i : ℕ} (hn : 3 ≤ n) (he : e ≤ 1) (hodd : Odd (81 * i))
     (h : 2 ^ (n * (n - 1) / 2) * ∏ j ∈ Finset.Icc 2 n, (2 ^ j - 1) =
       2 ^ (12 + e) * (81 * i)) : False := by
-  obtain ⟨hexp, -⟩ := two_pow_mul_odd_inj (odd_prod_two_pow_sub_one n) hodd h
+  obtain ⟨hexp, -⟩ := two_pow_mul_odd_eq (odd_prod_two_pow_sub_one n) hodd h
   have hnn : n * (n - 1) = 2 * (12 + e) := by
     have := Nat.even_mul_pred_self n
     rw [Nat.even_iff] at this
@@ -66,7 +67,7 @@ private theorem psp_triality {n e : ℕ} (hn : 3 ≤ n) (he : e ≤ 1) : n * n �
 private theorem pomega_triality {n e i : ℕ} {b : Bool} (hn : 4 ≤ n) (he : e ≤ 1)
     (hidx : e = 0 → i % 8 = 7) (hodd : Odd (81 * i))
     (h : 2 ^ (n * (n - 1)) * omegaOdd b n = 2 ^ (12 + e) * (81 * i)) : False := by
-  obtain ⟨hexp, hU⟩ := two_pow_mul_odd_inj (odd_omegaOdd b (by omega)) hodd h
+  obtain ⟨hexp, hU⟩ := two_pow_mul_odd_eq (odd_omegaOdd b (by omega)) hodd h
   have hn4 : n = 4 := by
     by_contra hne
     have : 5 * 4 ≤ n * (n - 1) := Nat.mul_le_mul (by omega) (by omega)
@@ -106,25 +107,25 @@ private theorem outcome_triality
     obtain rfl : f = 1 := by
       by_contra hne
       exact hFI G .PSL n f (by omega) (Or.inl ⟨rfl, hn⟩) h D hD34
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [(Timmesfeld.card_statedClassicalModel_two hc).1 rfl, ordA_two (by omega)] at hcard
     exact psl_triality hn he hodd hcard
   ·
     obtain rfl : f = 1 := by
       by_contra hne
       exact hFI G .PSp n f (by omega) (Or.inr (Or.inl ⟨rfl, hn⟩)) h D hD34
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [(Timmesfeld.card_statedClassicalModel_two hc).2.2.1 rfl] at hcard
     obtain ⟨r, hr, hr'⟩ := (Timmesfeld.Orders.profile_ordBC (n := n) (le_refl 1)).two
     rw [hr'] at hcard
-    obtain ⟨hexp, -⟩ := two_pow_mul_odd_inj hr hodd hcard
+    obtain ⟨hexp, -⟩ := two_pow_mul_odd_eq hr hodd hcard
     exact psp_triality hn he (by simpa using hexp)
   ·
     obtain rfl : f = 1 := by
       by_contra hne
       exact (hFI G .POmegaPlus n f (by omega)
         (Or.inr (Or.inr (Or.inl ⟨Or.inl rfl, hn⟩))) h D hD34).elim
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [(Timmesfeld.card_statedClassicalModel_two hc).2.2.2.1 rfl, ordD_two (by omega)] at hcard
     exact pomega_triality hn he hi hodd hcard
   ·
@@ -132,7 +133,7 @@ private theorem outcome_triality
       by_contra hne
       exact (hFI G .POmegaMinus n f (by omega)
         (Or.inr (Or.inr (Or.inl ⟨Or.inr rfl, hn⟩))) h D hD34).elim
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [(Timmesfeld.card_statedClassicalModel_two hc).2.2.2.2 rfl,
       ordTwistedD_two (by omega)] at hcard
     exact pomega_triality hn he hi hodd hcard
@@ -147,7 +148,7 @@ private theorem outcome_triality
       refine hFI G t 0 f (by omega) (Or.inr (Or.inr (Or.inr ⟨rfl, ?_⟩))) h D hD34
       simp only [Finset.mem_insert, Finset.mem_singleton] at ht ⊢
       tauto
-    have hc := Timmesfeld.Final.chevalleyExceptionalModel_of_lieModel hct h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional hct h
     simp only [Finset.mem_insert, Finset.mem_singleton] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
     ·
@@ -155,39 +156,39 @@ private theorem outcome_triality
         Timmesfeld.card_chevalleyExceptionalModel_two hc
       have hval : ordTrialityD4 (2 ^ 1) = 2 ^ 12 * 51597 := by decide
       rw [hm', hval] at hcard
-      obtain ⟨hexp, hU⟩ := two_pow_mul_odd_inj (by decide : Odd 51597) hodd hcard
+      obtain ⟨hexp, hU⟩ := two_pow_mul_odd_eq (by decide : Odd 51597) hodd hcard
       have he0 : e = 0 := by omega
       exact trialityD4_triality (hi he0) hU
     ·
       have hm' : Nat.card G = ordF4 (2 ^ 1) := Timmesfeld.card_chevalleyExceptionalModel_two hc
       obtain ⟨r, hr, hr'⟩ := (Timmesfeld.Orders.profile_ordF4 (f := 1) le_rfl).two
       rw [hm', hr'] at hcard
-      obtain ⟨hexp, -⟩ := two_pow_mul_odd_inj hr hodd hcard
+      obtain ⟨hexp, -⟩ := two_pow_mul_odd_eq hr hodd hcard
       omega
     ·
       have hm' : Nat.card G = ordE6 (2 ^ 1) := Timmesfeld.card_chevalleyExceptionalModel_two hc
       obtain ⟨r, hr, hr'⟩ := (Timmesfeld.Orders.profile_ordE6 (f := 1) le_rfl).two
       rw [hm', hr'] at hcard
-      obtain ⟨hexp, -⟩ := two_pow_mul_odd_inj hr hodd hcard
+      obtain ⟨hexp, -⟩ := two_pow_mul_odd_eq hr hodd hcard
       omega
     ·
       have hm' : Nat.card G = ordTwistedE6 (2 ^ 1) :=
         Timmesfeld.card_chevalleyExceptionalModel_two hc
       obtain ⟨r, hr, hr'⟩ := (Timmesfeld.Orders.profile_ordTwistedE6 (f := 1) le_rfl).two
       rw [hm', hr'] at hcard
-      obtain ⟨hexp, -⟩ := two_pow_mul_odd_inj hr hodd hcard
+      obtain ⟨hexp, -⟩ := two_pow_mul_odd_eq hr hodd hcard
       omega
     ·
       have hm' : Nat.card G = ordE7 (2 ^ 1) := Timmesfeld.card_chevalleyExceptionalModel_two hc
       obtain ⟨r, hr, hr'⟩ := (Timmesfeld.Orders.profile_ordE7 (f := 1) le_rfl).two
       rw [hm', hr'] at hcard
-      obtain ⟨hexp, -⟩ := two_pow_mul_odd_inj hr hodd hcard
+      obtain ⟨hexp, -⟩ := two_pow_mul_odd_eq hr hodd hcard
       omega
     ·
       have hm' : Nat.card G = ordE8 (2 ^ 1) := Timmesfeld.card_chevalleyExceptionalModel_two hc
       obtain ⟨r, hr, hr'⟩ := (Timmesfeld.Orders.profile_ordE8 (f := 1) le_rfl).two
       rw [hm', hr'] at hcard
-      obtain ⟨hexp, -⟩ := two_pow_mul_odd_inj hr hodd hcard
+      obtain ⟨hexp, -⟩ := two_pow_mul_odd_eq hr hodd hcard
       omega
   ·
     have h6048 : Nat.card G = 6048 := LieModel.card_psu_three_three h

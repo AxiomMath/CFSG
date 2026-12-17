@@ -268,21 +268,21 @@ theorem rankOne_commute_of_orthogonal {r r' : Fin τ.rank}
       change xUnit τ K r c * yUnit τ K r' d = yUnit τ K r' d * xUnit τ K r c
       rw [← pinnedX_single, ← pinnedX_neg_single]
       exact CFSG.LieType.Chevalley.pinnedX_commute_of_iform_eq_zero K (isRoot_single τ r)
-        (isRoot_neg_single τ r') (by rw [iform_neg_right, h0, neg_zero])
+        (isRoot_neg_single τ r') (by rw [Timmesfeld.CrossChar.iform_neg_snd, h0, neg_zero])
         (by simpa [sub_eq_add_neg] using hm) c d
     · apply Subtype.ext
       rw [Subgroup.coe_mul, Subgroup.coe_mul]
       change yUnit τ K r c * xUnit τ K r' d = xUnit τ K r' d * yUnit τ K r c
       rw [← pinnedX_neg_single, ← pinnedX_single]
       exact CFSG.LieType.Chevalley.pinnedX_commute_of_iform_eq_zero K (isRoot_neg_single τ r)
-        (isRoot_single τ r') (by rw [iform_neg_left, h0, neg_zero])
+        (isRoot_single τ r') (by rw [Timmesfeld.CrossChar.iform_neg_fst, h0, neg_zero])
         (by intro h; exact hm (by simpa [sub_eq_add_neg, add_comm] using IsRoot.neg h)) c d
     · apply Subtype.ext
       rw [Subgroup.coe_mul, Subgroup.coe_mul]
       change yUnit τ K r c * yUnit τ K r' d = yUnit τ K r' d * yUnit τ K r c
       rw [← pinnedX_neg_single, ← pinnedX_neg_single]
       exact CFSG.LieType.Chevalley.pinnedX_commute_of_iform_eq_zero K (isRoot_neg_single τ r)
-        (isRoot_neg_single τ r') (by rw [iform_neg_left, iform_neg_right, h0, neg_zero, neg_zero])
+        (isRoot_neg_single τ r') (by rw [Timmesfeld.CrossChar.iform_neg_fst, Timmesfeld.CrossChar.iform_neg_snd, h0, neg_zero, neg_zero])
         (by intro h; exact hp (by simpa [add_comm] using IsRoot.neg h)) c d
   have hcomm := CFSG.LieType.Chevalley.closure_commute
     (G := adjointGroup τ K) (S := Set.range (xC τ K r) ∪ Set.range (yC τ K r))

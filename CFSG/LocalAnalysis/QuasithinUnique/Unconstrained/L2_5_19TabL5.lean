@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CanonicalLocalObstruction
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdInputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -101,7 +102,7 @@ theorem patL5_main (G : Type) [Group G] [Finite G] (X K : Subgroup G) (t : G)
   have hX : Group.IsPerfect ↥X := hXq.1
   have hKXt : K ≤ X ⊓ Subgroup.centralizer ({t} : Set G) := by
     rw [hK]
-    exact perfectResidualOf_le _
+    exact OddStandard.Seitz77.prOf_le _
   have hKX : K ≤ X := hKXt.trans inf_le_left
   have hα2 := quotAct_mul_self π hπ hker ht ht2
   have hα1 := quotAct_ne_one π hπ hker ht hXq hcomm

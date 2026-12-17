@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBF4
 public import CFSG.LocalAnalysis.StandardType.GGTBRowF4Core
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyWeylGenModel
 public import CFSG.LocalAnalysis.StandardType.GGTBJF4ModelAux
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -61,7 +62,7 @@ theorem ggTBJ_f4_stdModel
     rw [Nat.card_congr s.toEquiv, ← hcardE, hcardp]
   have hk : k = 4 := Nat.pow_right_injective hp.two_le (by
     change p ^ k = p ^ 4
-    rw [← CFSG.RankThree.CentralCover.card_multiplicative_fin_zmod k]
+    rw [← SectionRank.OddCover.card_multiplicative_zmod k]
     exact hcardA)
   subst hk
   have hdet : IsUnit ((Tag.F4.cartan.det : ℤ) : ZMod p) := by

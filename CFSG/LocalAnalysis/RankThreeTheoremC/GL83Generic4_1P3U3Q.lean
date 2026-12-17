@@ -12,19 +12,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem u3q_mk_inj {C : Type*} [Group C] [Finite C] {T : Subgroup C} (hT : IsPGroup 3 T)
-    {a b : C} (ha : a ∈ T) (hb : b ∈ T)
-    (h : QuotientGroup.mk' (primeComplementCore (G := C) 3) a =
-      QuotientGroup.mk' (primeComplementCore (G := C) 3) b) : a = b := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hO : a⁻¹ * b ∈ primeComplementCore (G := C) 3 := QuotientGroup.eq.mp h
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hT ⟨a⁻¹ * b, T.mul_mem (T.inv_mem ha) hb⟩
-  rw [Subgroup.orderOf_mk] at hk
-  have h1 : orderOf (a⁻¹ * b) = 1 := Nat.eq_one_of_dvd_coprimes
-    (Nat.Coprime.pow_left k (primeComplementCore_coprime 3)) (dvd_of_eq hk)
-    (Subgroup.orderOf_dvd_natCard _ hO)
-  rwa [orderOf_eq_one_iff, inv_mul_eq_one] at h1
-
 private theorem u3q_sylow_facts (hK1 : U3SylowData) {P : Sylow 3 G} {M : Subgroup G} {x : G}
     (hgen : IsGenericPoint 3 P M x) {J : Subgroup G} (hJ : IsU3Normal M x J)
     (hPC : (P : Subgroup G) ≤ centralizer ({x} : Set G)) :

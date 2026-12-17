@@ -128,9 +128,6 @@ theorem e8RootL_eq :
     (List.range 240).map (fun k => List.ofFn ((Tag.rootCertificate .E8).root k)) = e8RootL := by
   decide +kernel
 
-theorem e8_roots_length : (Tag.rootCertificate .E8).roots.length = 240 :=
-  Tag.rootCertificate_length .E8
-
 theorem not_mem_rootFinset_E8 {v : Fin (Tag.rank .E8) → ℤ}
     (h : e8RootL.contains (List.ofFn v) = false) : v ∉ rootFinset .E8 := by
   intro hv
@@ -183,10 +180,10 @@ theorem pinnedX_commute_hex_E8 {σ : Fin (Tag.rank .E8) → ℤ} (hσ : IsRoot .
   have hδ := isPartnerE8_deltaE8.1
   rcases hγ with rfl | rfl | rfl | rfl
   · exact pinnedX_commute_of_kernel hσ hθ h1 n1 x y
-  · exact pinnedX_commute_of_kernel hσ (IsRoot.neg hθ) (by rw [iform_neg_left, h1, neg_zero])
+  · exact pinnedX_commute_of_kernel hσ (IsRoot.neg hθ) (by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, h1, neg_zero])
       n2 x y
   · exact pinnedX_commute_of_kernel hσ hδ h2 n3 x y
-  · exact pinnedX_commute_of_kernel hσ (IsRoot.neg hδ) (by rw [iform_neg_left, h2, neg_zero])
+  · exact pinnedX_commute_of_kernel hσ (IsRoot.neg hδ) (by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, h2, neg_zero])
       n4 x y
 
 theorem mem_diagAct_of_levi_comm_E8 (hk : ringChar k ≠ 2) {s : ModGL .E8 k}
@@ -240,7 +237,7 @@ theorem mem_diagAct_of_levi_comm_E8 (hk : ringChar k ≠ 2) {s : ModGL .E8 k}
       rintro _ ⟨x, rfl⟩
       refine ⟨1, fun γ hγ hr y => ?_⟩
       rw [pinnedX_commute_hex_E8 hσr h1 h2 hγ x y]
-      simp [rootChar_one']
+      simp [RankThree.PartOne.KE.CTTorus.rootChar_one]
   exact hle hsM
 
 end DiagAct
@@ -265,7 +262,7 @@ theorem cocycle_conj_pinnedX_E8 (p : ℕ) [Fact p.Prime] [CharP k p] (hk : ringC
   have hθ := isRoot_thetaE8
   have hδ := isPartnerE8_deltaE8.1
   refine cocycle_conj_pinnedX_gen (J := JE8) p hk e hθ hδ hFc hd
-    (entrywiseFrobGL_rootDiagUnit_of_sign p e (thetaDiag_neg_one_eq_one_or_neg_one deltaE8)) hm
+    (AlgebraicGroups.entrywiseFrobGL_rootDiagUnit p e (thetaDiag_neg_one_eq_one_or_neg_one deltaE8)) hm
     (nWordE8_mem_levi l0E8_mem_J) hcoc (nuElt_comm_rootDiagUnit_thetaDiag hθ l0E8 l0E8_comm)
     ?_ ?_ ?_ ?_ (fun s hs hsd => mem_diagAct_of_levi_comm_E8 hk hs hsd)
   · exact nuElt_conj_pinnedX hθ l0E8 hθ (by

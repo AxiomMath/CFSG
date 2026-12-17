@@ -166,12 +166,6 @@ section Lemma17
 
 variable {G : Type*} [Group G] [Finite G] {Q : Type*} [Group Q]
 
-private theorem two_pow_sub_one_mul (n : ℕ) : (2 ^ n - 1) * (2 ^ n + 1) = 2 ^ (2 * n) - 1 := by
-  have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  rw [pow_mul', sq]
-  zify [h1, Nat.one_le_two_pow (n := n) |>.trans (Nat.le_mul_self _)]
-  ring
-
 private theorem unitary_cartan_order {n : ℕ} (hn : 2 ≤ n) :
     (2 ^ n - 1) * ((2 ^ n + 1) / Nat.gcd 3 (2 ^ n + 1)) = 2 ^ (2 * n) - 1 ∨
       (3 * ((2 ^ n - 1) * ((2 ^ n + 1) / Nat.gcd 3 (2 ^ n + 1))) = 2 ^ (2 * n) - 1 ∧

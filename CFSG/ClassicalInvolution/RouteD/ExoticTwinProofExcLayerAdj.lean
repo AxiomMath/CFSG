@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.RouteD.ExoticTwinProofExcLayerBasic
 public import CFSG.ClassicalInvolution.RouteD.ExoticTwinProofExcLayerShape
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalAdjoint
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalRootGrading
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -111,7 +112,7 @@ theorem stdLayer_adjoint (hK : ringChar K ≠ 2) (h5 : 5 ≤ Nat.card K) (k : Fi
   refine ⟨L, ?_, ?_, ?_, ?_, ?_⟩
   ·
     have hq : CFSG.IsQuasisimple ↥S₂ := isQuasisimple_componentRootSpan_of_five_le hK h5 χ i₂
-    exact (open_isQuasisimple_congr (Subgroup.subgroupOfEquivOfLe hS₂le)).2 (open_isQuasisimple hq)
+    exact (Open.IsQuasisimple.congr (Subgroup.subgroupOfEquivOfLe hS₂le)).2 (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq)
   ·
     intro x hx
     rw [Subgroup.mem_centralizer_iff]

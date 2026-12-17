@@ -125,7 +125,7 @@ theorem mem_M_of_cen {s t : G} {x : G} (hxs : x ∈ Cen s) (hxt : x ∈ Cen t) :
 
 theorem Ctx411.cenT_le_S (C : Ctx411 S e ψ s t b) {x : G} (hxT : x ∈ Op 2 (Cen (t : G)))
     (hxs : x ∈ Cen (s : G)) : x ∈ S := by
-  have hxt : x ∈ Cen (t : G) := S3.Op_le 2 _ hxT
+  have hxt : x ∈ Cen (t : G) := FF79.m42_Op_le 2 _ hxT
   have hM := mem_M_of_cen hxs hxt
   have hxN : x ∈ Nor S := M_le_nor C.H C.hes C.het hM
   let N : Subgroup G := Op 2 (Cen (t : G)) ⊓ Cen (s : G)
@@ -134,7 +134,7 @@ theorem Ctx411.cenT_le_S (C : Ctx411 S e ψ s t b) {x : G} (hxT : x ∈ Op 2 (Ce
     intro g hg
     obtain ⟨n, hn, rfl⟩ := Subgroup.mem_map.1 hg
     have hnN : (n : G) ∈ N := hn
-    have := mem_M_of_cen (Subgroup.mem_inf.1 hnN).2 (S3.Op_le 2 _ (Subgroup.mem_inf.1 hnN).1)
+    have := mem_M_of_cen (Subgroup.mem_inf.1 hnN).2 (FF79.m42_Op_le 2 _ (Subgroup.mem_inf.1 hnN).1)
     exact (M_psi C.H C.hes C.het n).1 this
   have hXnorm : ∀ h ∈ P2, ∀ g ∈ X, h * g * h⁻¹ ∈ X := by
     intro h hh g hg
@@ -238,7 +238,7 @@ theorem Ctx411.not_S_le_T (C : Ctx411 S e ψ s t b) : ¬ S ≤ Op 2 (Cen (t : G)
   have hA'le : A' ≤ Op 2 (Cen b ⊓ Cen (t : G)) := by
     refine S3.le_Op_of_normal 2 (Cen b ⊓ Cen (t : G)) A' ?_ ?_ ?_
     · exact fun x hx => Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 hx).2,
-        S3.Op_le 2 _ (Subgroup.mem_inf.1 hx).1⟩
+        FF79.m42_Op_le 2 _ (Subgroup.mem_inf.1 hx).1⟩
     · exact (S3.Op_isPGroup 2 _).to_le (inf_le_left)
     · intro h hh m hm
       obtain ⟨hmT, hmb⟩ := Subgroup.mem_inf.1 hm

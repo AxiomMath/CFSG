@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J1.Sigma
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J1.Stage
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J1.Fusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -133,7 +134,7 @@ theorem coset_fixed_of_small_index {R : Type*} [Group R] [Finite R] {S : Subgrou
   have hf7 : f ^ 7 ^ 1 = 1 := by
     have : ∀ x : R ⧸ S, (f ^ 7 ^ 1) x = x := by
       intro x
-      induction x using Quotient.inductionOn' with
+      induction x using Quotient.inductionOn with
       | h a =>
         have := hf (7 ^ 1) a
         rw [pow_one] at this ⊢
@@ -179,13 +180,6 @@ theorem card_eq_card_conj_mul {M : Subgroup G} (z : G) :
       exact ⟨MulAut.conj m, ⟨m, hm, rfl⟩, rfl⟩
   rw [key] at h1
   exact h1.symm
-
-omit [Finite G] in
-theorem normalizerMonoidHom_pow_apply {K : Subgroup G} {σ : G} (hσ : σ ∈ normalizer (K : Set G))
-    (i : ℕ) (a : K) :
-    ((K.normalizerMonoidHom ⟨σ, hσ⟩ ^ i) a : G) = σ ^ i * a * (σ ^ i)⁻¹ := by
-  rw [← map_pow]
-  rfl
 
 namespace Stage
 

@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.GoldschmidtAmalgamLab7Red
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamLab8Main
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamLab8PushUp
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamVBHyp
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -62,8 +63,8 @@ theorem noACentral_of_notNormalBTwoSys (hP : NotNormalBTwoSys D) (h3 : GoldHyp3 
   intro ω hωZ hω2 hωA
   by_contra hne
   by_cases hBω : ∀ y ∈ B, y * ω * y⁻¹ = ω
-  · exact hne (h3.gold.eq_one_of_commute_both hωZ.1 (fun g hg => mul_eq_of_conj_eq (hωA g hg))
-      (fun g hg => mul_eq_of_conj_eq (hBω g hg)))
+  · exact hne (h3.gold.eq_one_of_commute_both hωZ.1 (fun g hg => CFSG.commute_of_conj_eq (hωA g hg))
+      (fun g hg => CFSG.commute_of_conj_eq (hBω g hg)))
   · push Not at hBω
     obtain ⟨y, hyB, hy⟩ := hBω
     obtain ⟨x, c, V₂, -, -, -, -, hn₂, -⟩ :=

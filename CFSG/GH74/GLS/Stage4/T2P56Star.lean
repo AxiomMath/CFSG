@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.GLS.Stage4.T2P56Mat
 public import CFSG.GH74.GLS.Stage4.T2P56Transfer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -36,16 +41,6 @@ theorem eq_one_of_mem_inf_of_sl2' {X : Type} [Group X] (N : Subgroup X) (hN : Od
     exact hkN
   rw [h1, Subgroup.mem_bot] at hk
   exact congrArg Subtype.val hk
-
-theorem ringChar_ne_two_of_odd {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F)) :
-    ringChar F ≠ 2 := by
-  intro h
-  have : CharP F 2 := by rw [← h]; exact ringChar.charP F
-  have := Fintype.ofFinite F
-  have h1 : Fintype.card F % 2 = 0 := FiniteField.even_card_of_char_two (by simpa using h)
-  rw [← Nat.card_eq_fintype_card] at h1
-  have := Nat.odd_iff.mp hodd
-  omega
 
 theorem star_local {G : Type} [Group G] [Finite G] {z u y : G} {K₁ K₂ H C₁ : Subgroup G}
     {F₁ F₂ : Type} [Field F₁] [Field F₂] [Finite F₁] [Finite F₂]
@@ -87,8 +82,8 @@ theorem star_local {G : Type} [Group G] [Finite G] {z u y : G} {K₁ K₂ H C₁
   have hdC₁ : d ∈ C₁ := by
     have h1 := hC₁n b₀ hb₀z u huC₁
     exact C₁.mul_mem h1 (C₁.inv_mem huC₁)
-  have hdK : d ∈ K₁ ⊔ K₂ := t2C_odd_mem_of_index_two hidx hdC₁ hdodd
-  obtain ⟨k₁, hk₁, k₂, hk₂, hdk⟩ := (mem_sup_iff_of_comm hKc d).1 hdK
+  have hdK : d ∈ K₁ ⊔ K₂ := mem_of_relIndex_eq_two_of_odd hidx hdC₁ hdodd
+  obtain ⟨k₁, hk₁, k₂, hk₂, hdk⟩ := (mem_sup_iff_of_comm' hKc d).1 hdK
   have hP₂ : ∀ q, q = Nat.card F₂ → Odd q ∧ 3 ≤ q := fun q hq => by rw [hq]; exact ⟨hF₂, hF₂3⟩
   have hsl₂ : HasSL2Model ↥K₂ (fun q => q = Nat.card F₂) :=
     ⟨F₂, inferInstance, inferInstance, rfl,
@@ -119,7 +114,7 @@ theorem star_local {G : Type} [Group G] [Finite G] {z u y : G} {K₁ K₂ H C₁
           _ = k₁ * (k * k₂) := by group
       exact mul_left_cancel h2
     have hz₂c : ∀ a ∈ K₂, a * z = z * a := fun a ha => (hKc z hzK₁ a ha).symm
-    have hcent := (CFSG.GH74.Generic.S3.sl2_img_eq_z (ringChar_ne_two_of_odd hF₂) e₂.symm hzK₂ hz₂c hz1).1
+    have hcent := (CFSG.GH74.Generic.S3.sl2_img_eq_z (ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hF₂) e₂.symm hzK₂ hz₂c hz1).1
     rcases hcent k₂ hk₂ hk₂c with h | h
     · rw [hdk, h, mul_one]; exact hk₁
     · rw [hdk, h]; exact K₁.mul_mem hk₁ hzK₁
@@ -137,7 +132,7 @@ theorem star_local {G : Type} [Group G] [Finite G] {z u y : G} {K₁ K₂ H C₁
   have hdsq : d * d = 1 := by
     calc d * d = d * d⁻¹ := by rw [← hdd]
       _ = 1 := mul_inv_cancel d
-  have hd1 : d = 1 := eq_one_of_sq_eq_one_of_odd hBodd hdB hdsq
+  have hd1 : d = 1 := eq_one_of_mul_self_of_odd hBodd hdB hdsq
   calc b₀ * u = d * (u * b₀) := by rw [hd]; group
     _ = u * b₀ := by rw [hd1, one_mul]
 

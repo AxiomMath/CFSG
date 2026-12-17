@@ -12,6 +12,7 @@ import CFSG.RankThree.PartTwo.Sec16.Item16Tail13Tools
 import CFSG.RankThree.PartTwo.Sec16.Item16Tail13PGL
 import CFSG.RankThree.PartTwo.Sec16.Item16Tail14Tools
 public import CFSG.RankThree.PartTwo.Sec16.Item1613ResProofFix
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -138,7 +139,7 @@ theorem step1616OmegaSolv_of (h1612 : Step1612) (hNoSz : KSL3PiNoSz) : Step1616O
     hPC.trans (centralizer_le_normalizer_L h.toSec14Std)
   set T := ↥L ⧸ aschbacherSolvableCore 3 ↥L with hT
   have hTL : IsLThreePi T := (facts_of_isZ3PGLThreePi h.toSec13Data hPGL).1
-  have : Finite (MulAut T) := KFacts.KP7.finite_mulAut T
+  have : Finite (MulAut T) := finite_mulAut_of_finite T
   set ρ : ↥P →* MulAut T :=
     ((Sec4.thetaQuotMulAut ↥L).comp L.normalizerMonoidHom).comp (Subgroup.inclusion hPNL)
     with hρ
@@ -173,7 +174,7 @@ theorem step1616OmegaSolv_of (h1612 : Step1612) (hNoSz : KSL3PiNoSz) : Step1616O
       _ = x * l := by group
   have hP2 : ¬ 2 ∣ Nat.card P := by
     intro h2
-    have hA3 : IsPGroup 3 A := isPGroup_three_of_isElemAbelian hA
+    have hA3 : IsPGroup 3 A := LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hA
     obtain ⟨Q, hQ, hQ1⟩ :=
       CFSG.SignalizerFunctor.Helpers.normalized_subgroup_invariant_sylow_nontrivial 3 2
         Nat.prime_three Nat.prime_two A P hA3 hAP

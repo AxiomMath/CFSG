@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellShort
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1NmB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -40,20 +42,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique
 
 namespace Sec1211Ns
 
-theorem mul_pow_mem_of_mem {G : Type} [Group G] {N : Subgroup G} {l y : G} (hl : l ∈ N)
-    (hy : y ∈ Subgroup.normalizer (N : Set G)) (j : ℕ) : (l * y) ^ j * (y ^ j)⁻¹ ∈ N := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    have h1 : y ^ j * l * (y ^ j)⁻¹ ∈ N :=
-      (Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ hy j) l).mp hl
-    have e : (l * y) ^ (j + 1) * (y ^ (j + 1))⁻¹ =
-        ((l * y) ^ j * (y ^ j)⁻¹) * (y ^ j * l * (y ^ j)⁻¹) := by
-      rw [pow_succ, pow_succ]
-      group
-    rw [e]
-    exact N.mul_mem ih h1
-
 namespace Setting
 
 variable {G : Type} [Group G] [Finite G] {T L V V₁ V₂ : Subgroup G} {n : ℕ} {a₀ c₀ : G}
@@ -85,7 +73,7 @@ theorem lv_eq_oTwoUpper :
     have hXN : X ≤ Subgroup.normalizer (Lv : Set G) :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hLvX).mp hLvn
     have hyX : (l : G)⁻¹ * x ∈ X := X.mul_mem (X.inv_mem hlX) hx
-    have h1 := mul_pow_mem_of_mem hl (hXN hyX) (2 ^ k)
+    have h1 := mul_pow_mul_inv_mem hl (hXN hyX) (2 ^ k)
     rw [show (l : G) * ((l : G)⁻¹ * x) = x by group, hk', inv_one, mul_one] at h1
     exact h1
   refine le_antisymm ?_ (oTwoUpper_le_of_pow_mem hpow)
@@ -155,7 +143,7 @@ theorem false_of_lin (h331 : Stmt3_3_1) (hLin : Lem1211NormalLin) (F : Frame S m
     exact (Subgroup.mem_centralizer_iff.mp hxC w hw).symm
   have hO₂B : pCoreOf 2 B ≤ T ⊓ Subgroup.centralizer (V : Set G) :=
     (Setup.Campbell.pCoreOf_le_of_isSubnormal 2 hB.1.2.1 hB.1.2.2).trans
-      (B6.pCoreOf_two_le_of_isSylowTwoOf hQY)
+      (pCoreOf_le_of_isSylowTwoOf hQY)
   have hVO : V ≤ Subgroup.centralizer ((pCoreOf 2 B : Subgroup G) : Set G) := by
     intro w hw
     rw [Subgroup.mem_centralizer_iff]

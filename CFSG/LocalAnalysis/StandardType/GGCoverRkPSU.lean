@@ -13,11 +13,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly TableB
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.StandardType.LineU
 
-private theorem finite_largeEvenProj_PSU {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    [Finite K] (H : Subgroup (GL ι K)) : Finite (LargeEvenProj H) := by
-  have : Finite H := Subtype.finite
-  exact Finite.of_surjective _ (QuotientGroup.mk'_surjective _)
-
 theorem ggCoverPTableBRk_PSU
     {d n p : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2) (hn : 1 ≤ n)
     (hd : 5 ≤ d) (hp : p.Prime) (hpq : p ∣ 2 ^ n + 1) (hpd : p ∣ d) :
@@ -26,7 +21,7 @@ theorem ggCoverPTableBRk_PSU
         (LargeEvenGUSet (Fin d) K (2 ^ n))) (d - 1) := by
   intro M _ _ L' E θ hE hP hr6 a ha
   have : Finite (LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n))) :=
-    finite_largeEvenProj_PSU _
+    SCFourCover.finite_largeEvenProj_plainOrd _
   have : Finite (MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)))) :=
     Finite.of_injective
       (fun f : MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n))) =>
@@ -37,7 +32,7 @@ theorem ggCoverPTableBRk_PSU
     simpa only [show d - 1 - 1 = d - 2 by omega] using
       pow_pred_le_card_ggLAutImage hP hp hr6
   have hA : IsElemAbelian p (ggLAutImage L' θ E) :=
-    ggIsElemAbelian_map (ggIsElemAbelian_subgroupOf hP.2.1 _) (ggLAut L' θ)
+    ggIsElemAbelian_map (Open.IsElemAbelian.subgroupOf hP.2.1 _) (ggLAut L' θ)
   have hI : (ggLAutImage L' θ E : Set
         (MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n))))) ⊆
       LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K (2 ^ n)))

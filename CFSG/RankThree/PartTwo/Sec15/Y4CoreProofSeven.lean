@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item148PtRes2ProofInner
 import CFSG.RankThree.PartTwo.KFacts.KS14PGL
 public import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -15,21 +16,6 @@ namespace CFSG.RankThree.PartTwo.Sec15.Y4Core
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.GH74.GLS
 open CFSG.Assembly.RankThreeEven (projImage)
 open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
-
-theorem exists_ne_comm_of_isPerfect {Q : Type*} [Group Q] [Nontrivial Q]
-    (hQ : Group.IsPerfect Q) : ∃ a b : Q, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  have hbot : commutator Q = ⊥ := by
-    rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro x _
-    rw [Subgroup.mem_centralizer_iff]
-    intro y _
-    exact hc y x
-  have htop : commutator Q = ⊤ := hQ.commutator_eq_top
-  rw [hbot] at htop
-  obtain ⟨x, hx⟩ := exists_ne (1 : Q)
-  exact hx (Subgroup.mem_bot.mp (htop ▸ Subgroup.mem_top x))
 
 theorem commutator_eq_self_of_inf_eq_bot {Q : Type*} [Group Q] {J K : Subgroup Q} [J.Normal]
     [K.Normal] (hQ : Group.IsPerfect Q) (hsup : J ⊔ K = ⊤) (hinf : J ⊓ K = ⊥) :

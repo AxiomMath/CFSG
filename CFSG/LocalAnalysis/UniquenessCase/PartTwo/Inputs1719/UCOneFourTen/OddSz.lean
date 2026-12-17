@@ -7,6 +7,7 @@ import CFSG.Monster.B.TwoA.Census.PermClasses
 import CFSG.Sporadic.Fi22.Simple
 import CFSG.Sporadic.McL.Simple
 import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -26,7 +27,7 @@ theorem noSzOverTwo_of_injective {M M' : Type} [Group M] [Group M'] (φ : M →*
   have hN'p : IsPGroup 2 (N.map e.toMonoidHom) := hN.map e.toMonoidHom
   have e' : H ⧸ N ≃* H.map φ ⧸ N.map e.toMonoidHom := QuotientGroup.congr N _ e rfl
   exact h (H.map φ) (N.map e.toMonoidHom) hN'p p f
-    (CFSG.RankThree.PartTwo.Sec16.suzukiModel_of_mulEquiv e'.symm hSz)
+    (EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e'.symm hSz)
 
 theorem noSzOverTwo_of_surjective {M M' : Type} [Group M] [Group M'] (φ : M →* M')
     (hφ : Function.Surjective φ) (hker : IsPGroup 2 φ.ker) (h : NoSzOverTwo M) :
@@ -53,7 +54,7 @@ theorem noSzOverTwo_of_surjective {M M' : Type} [Group M] [Group M'] (φ : M →
     rw [h1]
     exact hN'.comap_of_ker_isPGroup (φ.subgroupComap H') hϕker
   exact h H ψ.ker hkerψ p f
-    (CFSG.RankThree.PartTwo.Sec16.suzukiModel_of_mulEquiv
+    (EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv
       (QuotientGroup.quotientKerEquivOfSurjective ψ hψs) hSz)
 
 theorem NoSzOverTwo.not_suzukiModel_quotient {M : Type} [Group M] (h : NoSzOverTwo M)
@@ -70,13 +71,7 @@ theorem NoSzOverTwo.not_suzukiModel_quotient {M : Type} [Group M] (h : NoSzOverT
   have e' : (⊤ : Subgroup M) ⧸ (N.subgroupOf ⊤) ≃* M ⧸ N :=
     QuotientGroup.congr (N.subgroupOf ⊤) N Subgroup.topEquiv hmap
   exact h ⊤ (N.subgroupOf ⊤) hNsub p f
-    (CFSG.RankThree.PartTwo.Sec16.suzukiModel_of_mulEquiv e' hSz)
-
-private lemma orderOf_two_zmod_three : orderOf (2 : ZMod 3) = 2 := by
-  refine (orderOf_eq_iff (by norm_num : 0 < 2)).2 ⟨by decide, ?_⟩
-  intro m hm hmn
-  interval_cases m
-  decide
+    (EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e' hSz)
 
 private lemma orderOf_two_zmod_five : orderOf (2 : ZMod 5) = 4 := by
   refine (orderOf_eq_iff (by norm_num : 0 < 4)).2 ⟨by decide, ?_⟩

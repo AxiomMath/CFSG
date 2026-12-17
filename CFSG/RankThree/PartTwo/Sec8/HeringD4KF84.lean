@@ -10,6 +10,7 @@ public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityTorus2
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie7Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item1118Res3ProofPairingU3Zs
 public import CFSG.RankThree.PartTwo.Sec21.Item219LieProofD4U2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

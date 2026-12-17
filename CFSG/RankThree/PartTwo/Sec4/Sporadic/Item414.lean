@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item414Local
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.M12Sig
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -51,20 +53,16 @@ theorem SigAt.map {G G' : Type} [Group G] [Finite G] [Group G'] [Finite G'] (φ 
   intro B' hB' h9
   have hB : B'.map φ.symm.toMonoidHom ≤ P := by
     have := Subgroup.map_mono (f := φ.symm.toMonoidHom) hB'
-    rwa [map_symm_map] at this
+    rwa [map_symm_map_mulEquiv] at this
   have h9' : Nat.card (B'.map φ.symm.toMonoidHom) = 9 := by
     rw [Subgroup.card_map_of_injective φ.symm.injective, h9]
   have := (h _ hB h9').map φ
-  rwa [map_map_symm] at this
+  rwa [StandardType.GGRootNorm.map_map_symm] at this
 
 section Concrete
 
 open CFSG.RankThree.PartTwo.Toolkit.M12 CFSG.RankThree.PartTwo.Sec4.Sporadic.M12Sig
 open CFSG.GH74.M12.Hyp (G12)
-
-theorem card_perm_three : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
 
 theorem not_gl_of_card {B : Subgroup G12} (h : Nat.card (Automizer B) = 6) :
     ¬ Nonempty (autIn ⊤ B ≃* GL (Fin 2) (ZMod 3)) := by
@@ -85,10 +83,10 @@ theorem not_perm_of_gl {B : Subgroup G12}
   omega
 
 theorem sigB_E : SigB P0 E :=
-  ⟨fun _ => invariant_E, fun h => absurd h (not_perm_of_gl automizer_E)⟩
+  ⟨fun _ => CFSG.RankThree.PartTwo.Sec4.Sporadic.M12Sig.sig_invariant_E, fun h => absurd h (not_perm_of_gl automizer_E)⟩
 
 theorem sigB_F : SigB P0 F :=
-  ⟨fun _ => invariant_F, fun h => absurd h (not_perm_of_gl automizer_F)⟩
+  ⟨fun _ => CFSG.RankThree.PartTwo.Sec4.Sporadic.M12Sig.sig_invariant_F, fun h => absurd h (not_perm_of_gl automizer_F)⟩
 
 theorem sigB_A : SigB P0 A := by
   refine ⟨fun h => absurd h (not_gl_of_card card_automizer_A), fun _ => ⟨gamma_A, ?_⟩⟩

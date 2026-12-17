@@ -6,7 +6,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.G24AutRep
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.IsoOfGeneratorCard
 public import CFSG.Sporadic.Co1Block.TwoBD
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
-public import Certificates.Certificate27211
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.G24Match.C27211
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.G24ModelMatch
 
 public section
 
@@ -71,7 +73,7 @@ theorem rep_gE {π : Subgroup.closure genSet →* Equiv.Perm (Fin nLines)}
   have h := hom_apply_gE hπ ⟨l, hl16⟩ x
   have e : gE l = gE ((⟨l, hl16⟩ : Fin 16) : Nat) := rfl
   rw [e, h]
-  rw [pgArrs, getElem!_ofFn' _ hl16, getElem!_ofFn' _ x.2]
+  rw [pgArrs, getElem!_ofFn_lt _ hl16, getElem!_ofFn_lt _ x.2]
   rfl
 
 end Act
@@ -81,7 +83,7 @@ section Match
 
 theorem matchOK_parts : waWord.all (· < 16) = true ∧ wbWord.all (· < 16) = true ∧
     eqA nn (prodA pgArrs waWord) xa = true ∧ eqA nn (prodA pgArrs wbWord) ya = true := by
-  have h := Certificates.certificate27211
+  have h := CertificateChecks.KernelG24.Match27211.matchOK_true
   unfold matchOK at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
@@ -110,8 +112,8 @@ theorem prod_gE {π : Subgroup.closure genSet →* Equiv.Perm (Fin nLines)}
     have h2 := (CFSG.Monster.B.Co2.eqA_iff h1 hg).1 heq
     rw [map_list_prod, List.map_map]
     exact h2
-  exact ⟨(key hwa (strong_rep (by norm_num : 0 < 6)) hxa).trans strong0_eq,
-    (key hwb (strong_rep (by norm_num : 1 < 6)) hya).trans strong1_eq⟩
+  exact ⟨(key hwa (CertificateChecks.KernelCo1B.Tri2045.strong_rep (by norm_num : 0 < 6)) hxa).trans strong0_eq,
+    (key hwb (CertificateChecks.KernelCo1B.Tri2045.strong_rep (by norm_num : 1 < 6)) hya).trans strong1_eq⟩
 
 theorem card_closure_genSet : Nat.card (Subgroup.closure genSet) = 251596800 := by
   rw [← Cmat_eq_closure, Cmat, Subgroup.card_map_of_injective e₀.injective,

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeQuot
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
 
 public section
 
@@ -111,7 +115,7 @@ theorem exists_perfect_dvd_of_leviData {L : ι → Subgroup G} {p : ℕ} (hp : p
     · subst hFe
       simp only [Finset.notMem_empty, iSup_false, iSup_bot, Subgroup.card_bot]
       exact fun h => by have := Nat.le_of_dvd one_pos h; omega
-    · obtain ⟨j, hj⟩ := Finset.nonempty_iff_ne_empty.2 hFe
+    · obtain ⟨j, hj⟩ := Finset.ne_empty_iff_nonempty.1 hFe
       by_cases hpart : ∃ j' ∈ F, j' ≠ j ∧ adj j j'
       · obtain ⟨j', hj', hjj', hadj⟩ := hpart
         have hexc : exc j j' := hedge j (hFB hj) j' (hFB hj') hjj'.symm hadj
@@ -310,14 +314,14 @@ theorem pair_reflection_left_mem_roots {i j : Fin D.rank} {z : ℤ × ℤ}
     (hz : pair i j z ∈ D.roots) :
     pair i j (-z.1 - D.cartan i j * z.2, z.2) ∈ D.roots := by
   have := (RootSystem.ofCartan D.isFiniteType D.divisible).refl_mem i _ hz
-  rwa [RootSystem.ofCartan_refl_apply, reflection_pair_left j (D.isFiniteType.apply_self i)]
+  rwa [RootSystem.ofCartan_refl_apply, reflection_pair_left j (D.isFiniteType.isGeneralizedCartan.diag i)]
     at this
 
 theorem pair_reflection_right_mem_roots {i j : Fin D.rank} {z : ℤ × ℤ}
     (hz : pair i j z ∈ D.roots) :
     pair i j (z.1, -z.2 - D.cartan j i * z.1) ∈ D.roots := by
   have := (RootSystem.ofCartan D.isFiniteType D.divisible).refl_mem j _ hz
-  rwa [RootSystem.ofCartan_refl_apply, reflection_pair_right i (D.isFiniteType.apply_self j)]
+  rwa [RootSystem.ofCartan_refl_apply, reflection_pair_right i (D.isFiniteType.isGeneralizedCartan.diag j)]
     at this
 
 theorem nsmul_add_nsmul_eq_pair (i j : Fin D.rank) (σ τ : ℤ) (a b : ℕ) :
@@ -405,27 +409,15 @@ theorem le_of_mem_of_card_eq_two {X N : Subgroup K} (hX : Nat.card X = 2) {y : K
   rw [← this]
   exact (Subgroup.zpowers_le).2 hyN
 
-theorem conj_mem_commutator_self {S : Subgroup K} {g : K} (hg : g ∈ S) {z : K}
-    (hz : z ∈ ⁅S, S⁆) : g * z * g⁻¹ ∈ ⁅S, S⁆ := by
-  have h1 : (⁅S, S⁆).map (MulAut.conj g).toMonoidHom =
-      ⁅S.map (MulAut.conj g).toMonoidHom, S.map (MulAut.conj g).toMonoidHom⁆ :=
-    Subgroup.map_commutator _ _ _
-  have h2 : S.map (MulAut.conj g).toMonoidHom ≤ S := by
-    rintro _ ⟨s, hs, rfl⟩
-    exact mul_mem (mul_mem hg hs) (inv_mem hg)
-  have h3 : (⁅S, S⁆).map (MulAut.conj g).toMonoidHom ≤ ⁅S, S⁆ :=
-    h1 ▸ Subgroup.commutator_mono h2 h2
-  exact h3 ⟨z, hz, rfl⟩
-
 theorem weylAction_simple_pair_left (i j : Fin D.rank) (z : ℤ × ℤ) :
     weylAction D.isFiniteType ((coxeterMatrix D.isFiniteType).toCoxeterSystem.simple i)
         (pair i j z) = pair i j (-z.1 - D.cartan i j * z.2, z.2) := by
-  rw [weylAction_simple, reflection_pair_left j (D.isFiniteType.apply_self i)]
+  rw [weylAction_simple, reflection_pair_left j (D.isFiniteType.isGeneralizedCartan.diag i)]
 
 theorem weylAction_simple_pair_right (i j : Fin D.rank) (z : ℤ × ℤ) :
     weylAction D.isFiniteType ((coxeterMatrix D.isFiniteType).toCoxeterSystem.simple j)
         (pair i j z) = pair i j (z.1, -z.2 - D.cartan j i * z.1) := by
-  rw [weylAction_simple, reflection_pair_right i (D.isFiniteType.apply_self j)]
+  rw [weylAction_simple, reflection_pair_right i (D.isFiniteType.isGeneralizedCartan.diag j)]
 
 theorem single_eq_pair_left (i j : Fin D.rank) :
     (Pi.single i 1 : Fin D.rank → ℤ) = pair i j (1, 0) := by
@@ -479,12 +471,6 @@ theorem openCone_pair_subset {i j : Fin D.rank} (hij : i ≠ j) (hAij : D.cartan
     · exact Or.inl (by simp)
     · exact Or.inr (by simp)
 
-theorem conj_ne_one {g c : K} (hc : c ≠ 1) : g * c * g⁻¹ ≠ 1 := by
-  intro h
-  apply hc
-  calc c = g⁻¹ * (g * c * g⁻¹) * g := by group
-    _ = 1 := by rw [h]; group
-
 theorem pair_one_one_mem_roots {i j : Fin D.rank} (hAji : D.cartan j i = -1) :
     pair i j ((1 : ℤ), (1 : ℤ)) ∈ D.roots := by
   have := pair_reflection_right_mem_roots (D := D) (i := i) (j := j) (z := (1, 0))
@@ -506,7 +492,7 @@ theorem commutator_rankOne_sup_eq
       rankOne D.rootGroup i ⊔ rankOne D.rootGroup j := by
   set S := rankOne D.rootGroup i ⊔ rankOne D.rootGroup j with hS
   set N := ⁅S, S⁆ with hN
-  refine le_antisymm (commutator_self_le S) ?_
+  refine le_antisymm (Subgroup.commutator_le_self S) ?_
   obtain ⟨xi, hxi, xj, hxj, hc1⟩ := hnc
   have hLiS : rankOne D.rootGroup i ≤ S := le_sup_left
   have hLjS : rankOne D.rootGroup j ≤ S := le_sup_right
@@ -542,10 +528,10 @@ theorem commutator_rankOne_sup_eq
     have h := hct.conj_mem j _ hδ c hcX
     rw [weylAction_simple_pair_right] at h
     simpa [hAji, ← single_eq_pair_left] using h
-  have hyjN : n i * c * (n i)⁻¹ ∈ N := conj_mem_commutator_self hniS hcN
-  have hziN : n j * c * (n j)⁻¹ ∈ N := conj_mem_commutator_self hnjS hcN
-  have hyj1 : n i * c * (n i)⁻¹ ≠ 1 := conj_ne_one hc1
-  have hzi1 : n j * c * (n j)⁻¹ ≠ 1 := conj_ne_one hc1
+  have hyjN : n i * c * (n i)⁻¹ ∈ N := twE6Two_conj_mem_commutator hniS hcN
+  have hziN : n j * c * (n j)⁻¹ ∈ N := twE6Two_conj_mem_commutator hnjS hcN
+  have hyj1 : n i * c * (n i)⁻¹ ≠ 1 := LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hc1
+  have hzi1 : n j * c * (n j)⁻¹ ≠ 1 := LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hc1
   have hXj : D.rootGroup (Pi.single j 1) ≤ N := le_of_mem_of_card_eq_two hcj hyj hyj1 hyjN
   have hXi : D.rootGroup (Pi.single i 1) ≤ N := le_of_mem_of_card_eq_two hci hzi hzi1 hziN
   have hneg : ∀ (k : Fin D.rank) {y : K}, y ∈ D.rootGroup (Pi.single k 1) →
@@ -554,11 +540,11 @@ theorem commutator_rankOne_sup_eq
     have h := hct.conj_mem k _ ((RootSystem.ofCartan D.isFiniteType D.divisible).single_mem k) y hy
     rwa [weylAction_simple_single] at h
   have hXj' : D.rootGroup (-Pi.single j 1) ≤ N :=
-    le_of_mem_of_card_eq_two hcj' (hneg j hyj) (conj_ne_one hyj1)
-      (conj_mem_commutator_self hnjS (hXj hyj))
+    le_of_mem_of_card_eq_two hcj' (hneg j hyj) (LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hyj1)
+      (twE6Two_conj_mem_commutator hnjS (hXj hyj))
   have hXi' : D.rootGroup (-Pi.single i 1) ≤ N :=
-    le_of_mem_of_card_eq_two hci' (hneg i hzi) (conj_ne_one hzi1)
-      (conj_mem_commutator_self hniS (hXi hzi))
+    le_of_mem_of_card_eq_two hci' (hneg i hzi) (LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hzi1)
+      (twE6Two_conj_mem_commutator hniS (hXi hzi))
   exact sup_le (sup_le hXi hXi') (sup_le hXj hXj')
 
 theorem card_rootGroup_of_param {k : Type*} [Field k]
@@ -772,7 +758,7 @@ theorem _root_.CFSG.AGLEmbedding.ParabHub.BorelQuotient.parabCore_two [Finite K]
     · exact h1
     · exact absurd h1 hpB
   have hsymm : ∀ i j, D.cartan i j ≠ 0 → D.cartan j i ≠ 0 := fun i j h1 h2 =>
-    h1 (D.isFiniteType.apply_eq_zero_iff.2 h2)
+    h1 ((D.isFiniteType.isGeneralizedCartan.zero_comm _ _).2 h2)
   have hLD := hL.leviData π' hker3 hsymm
     (fun i j hij hA => commutes_rankOne_of_cartan_eq_zero h.extras hij hA) hp hp5
   obtain ⟨V, hVΛ, hV, hpV⟩ := exists_perfect_dvd_of_leviData hp hp5 hLD I hpΛ
@@ -806,7 +792,7 @@ theorem not_dvd_card_rankOne_of_sl2 {i : Fin D.rank} {k : Type} [Field k] [Finit
   intro p hp hp5 hd
   rw [rankOne_eq_range_of_sl2 hx hU hL] at hd
   have h6 : Nat.card ρ.range ∣ 2 * 3 := (Subgroup.card_range_dvd ρ).trans (by
-    rw [card_sl2, hk]
+    rw [card_specialLinearGroup_two, hk]
     norm_num)
   rcases (Nat.Prime.dvd_mul hp).1 (hd.trans h6) with h | h <;>
     have := Nat.le_of_dvd (by norm_num) h <;> omega

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.Data.Rat.Floor
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,23 +12,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {S : Type*} [Group S]
-
-theorem card_sup_mul_card_inf_of_le_normalizer {A B : Subgroup S}
-    (hAB : A ≤ normalizer (B : Set S)) :
-    Nat.card (A ⊔ B : Subgroup S) * Nat.card (A ⊓ B : Subgroup S) =
-      Nat.card A * Nat.card B := by
-  have : (B.subgroupOf (A ⊔ B)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer hAB
-  have : (B.subgroupOf A).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hAB
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient A B hAB
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (B.subgroupOf A)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (B.subgroupOf (A ⊔ B))
-  have h3 : Nat.card (B.subgroupOf A) = Nat.card (A ⊓ B : Subgroup S) := by
-    rw [← Subgroup.card_map_of_injective A.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (B.subgroupOf (A ⊔ B)) = Nat.card B :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
 
 theorem exists_conj_ne {D R : Subgroup S} (hDR : D ≤ normalizer (R : Set S))
     (hinf : D ⊓ R = ⊥) (hc : ⁅D, R⁆ ≠ ⊥) :
@@ -78,7 +62,7 @@ theorem exists_pair_card_odd [Finite S] {D R : Subgroup S} {ℓ : ℕ} (hℓ : �
     rw [h2]
     exact Subgroup.mul_mem_sup (R.mul_mem hr h1) hy
   have hcardRD : Nat.card (R ⊔ D : Subgroup S) = Nat.card R * 3 := by
-    have h := card_sup_mul_card_inf_of_le_normalizer hDR
+    have h := card_sup_mul_card_inf_of_normalizes hDR
     rw [hinf, Subgroup.card_bot, mul_one, hD, sup_comm] at h
     rw [h, mul_comm]
   obtain ⟨k, hk⟩ := hR.exists_card_eq

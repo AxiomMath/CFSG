@@ -21,3 +21,16 @@ open CFSG.KC.Enum CFSG.KC.Ord CFSG.KS CFSG.KS.SporSch.LyM CFSG.Sporadic.LySchrei
 end CFSG.KS.SporSch.LySyl
 
 end
+
+namespace CertificateChecks.KernelSporSch.LySyF
+open CFSG.KS
+open CFSG.KS.SporSch.LySyl
+set_option maxRecDepth 400000
+
+public theorem tbl_get {MT : Nat → Nat} {n i j : Nat} (hi : i < n) (hj : j < n) :
+    ((TBL MT n)[i]!)[j]! = tmK MT i j := by
+  unfold TBL
+  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn,
+    getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn]
+
+end CertificateChecks.KernelSporSch.LySyF

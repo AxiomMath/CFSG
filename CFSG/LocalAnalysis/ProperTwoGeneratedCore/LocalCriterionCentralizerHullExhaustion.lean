@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionCentralizerHullFusion
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionCentralizerHullPartition
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public noncomputable section
 
@@ -34,7 +35,7 @@ theorem normal_quotient_central_involution_action
     intro l _
     exact Subgroup.mem_center_iff.mp huZ l
   have hker : u ∈ (MulAut.conjNormal (H := L)).ker := by
-    rw [normal_conjugation_ker]
+    rw [ker_conjNormal]
     exact huK
   have hconj : MulAut.conjNormal (H := L) u = 1 := hker
   change CFSG.FiveTransitive.CharacteristicAutomorphism.quotient N

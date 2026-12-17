@@ -210,27 +210,11 @@ theorem exists_isComp_not_le (hR : E111Reduced G X T) {A : Subgroup G} (hA : A �
   rw [hR.2.2.2.2.1] at h2
   exact le_bot_iff.mp h2
 
-omit [Finite G] in
-theorem pCoreOf_top_eq : pCoreOf 2 (⊤ : Subgroup G) = CFSG.Open.pCore 2 G := by
-  unfold pCoreOf
-  rw [← CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 (Subgroup.topEquiv (G := G)).symm,
-    Subgroup.map_map]
-  have : (Subgroup.subtype ⊤).comp (Subgroup.topEquiv (G := G)).symm.toMonoidHom =
-      MonoidHom.id G := by
-    ext x
-    rfl
-  rw [this, Subgroup.map_id]
-
-omit [Finite G] in
-theorem pCoreOf_top_normal : (pCoreOf 2 (⊤ : Subgroup G)).Normal := by
-  rw [pCoreOf_top_eq]
-  exact CFSG.LieType.BorelTits.pCore_normal 2
-
 theorem pCoreOf_two_eq_bot (hR : E111Reduced G X T) : pCoreOf 2 (⊤ : Subgroup G) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨S, hS⟩ := exists_isComp hR
   have hXn := hR.1
-  rw [pCoreOf_top_eq]
+  rw [LocalAnalysis.UniquenessCase.UC22.pCoreOf_top_eq_pCore_two]
   set P := CFSG.Open.pCore 2 G
   have hPn : P.Normal := CFSG.LieType.BorelTits.pCore_normal 2
   have hP2 : IsPGroup 2 P := CFSG.LieType.BorelTits.pCore_isPGroup 2

@@ -3,9 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitLocalBalance
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aOddQuotIso
 public import CFSG.Sporadic.He.Simple
-public import Certificates.Certificate3168
 public import CFSG.ClassicalInvolution.Balance.LocalBalance
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -38,7 +38,7 @@ theorem nonempty_fusionZStar_equiv_held {J : Type*} [Group J]
     (e : J ⧸ pPrimeCore 2 J ≃* Blueprint.NativeSporadic.He) :
     Nonempty (J ⧸ Open.fusionZStar J ≃* Blueprint.NativeSporadic.He) := by
   have : IsSimpleGroup Blueprint.NativeSporadic.He := Sporadic.He.isSimpleGroup_He
-  have hZ : center Blueprint.NativeSporadic.He = ⊥ := center_eq_bot_of_simple exists_mul_ne_held
+  have hZ : center Blueprint.NativeSporadic.He = ⊥ := center_eq_bot_of_nonabelian exists_mul_ne_held
   have heq : Open.fusionZStar J = pPrimeCore 2 J := by
     ext l
     rw [GSThmB.OddQuot.mem_fusionZStar_iff]

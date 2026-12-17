@@ -2,6 +2,12 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.K1Count
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Lemma12_9b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -66,7 +72,7 @@ theorem EV_card : Nat.card (V ⊔ Subgroup.zpowers x : Subgroup G) = 8 := card_E
 
 theorem P_comm_x : ∀ p ∈ P, ∀ b ∈ Subgroup.zpowers x, p * b = b * p := by
   intro p hp b hb
-  rcases zpowers_sq_cases c.base.x_sq hb with rfl | rfl
+  rcases mem_zpowers_involution c.base.x_sq hb with rfl | rfl
   · simp
   · exact (c.base.x_central p (c.base.P_le_T hp)).symm
 
@@ -78,7 +84,7 @@ theorem rd_eq_T {F' : Subgroup G} (hF'T : F' ≤ T) (hFinf : F' ⊓ Rd = Subgrou
   classical
   have hF : F' ≤ Subgroup.zpowers x := by
     by_contra hnle
-    obtain ⟨f, hfF', hfx⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+    obtain ⟨f, hfF', hfx⟩ := not_le_iff_exists_mem_notMem.1 hnle
     obtain ⟨m, hm⟩ := (IsPGroup.iff_orderOf.1 c.base.T_pgroup) ⟨f, hF'T hfF'⟩
     have hm' : orderOf f = 2 ^ m := by rw [← hm]; exact (Subgroup.orderOf_mk f _).symm
     have hex : ∃ j : ℕ, f ^ (2 ^ j) ∈ Subgroup.zpowers x :=
@@ -96,7 +102,7 @@ theorem rd_eq_T {F' : Subgroup G} (hF'T : F' ≤ T) (hFinf : F' ⊓ Rd = Subgrou
     have hwT : f ^ (2 ^ i) ∈ T := hF'T hwF
     have hww : f ^ (2 ^ i) * f ^ (2 ^ i) = x := by
       rw [hw]
-      rcases zpowers_sq_cases c.base.x_sq hj with h1 | h1
+      rcases mem_zpowers_involution c.base.x_sq hj with h1 | h1
       · exfalso
         have h2 : f ^ (2 ^ i) * f ^ (2 ^ i) = 1 := by rw [hw, h1]
         have h3 : f ^ (2 ^ i) ∈ F' ⊓ Rd := ⟨hwF, c.inv_mem_Rd hwT h2⟩
@@ -134,11 +140,11 @@ theorem Ea_facts {a : G} (haT : a ∈ T) (ha2 : a * a = 1) (haZ : a ∉ omegaZ T
   have hdisj : omegaZ T ⊓ Subgroup.zpowers a = ⊥ := by
     rw [eq_bot_iff]
     rintro b ⟨hbZ, hba⟩
-    rcases zpowers_sq_cases ha2 hba with rfl | rfl
+    rcases mem_zpowers_involution ha2 hba with rfl | rfl
     · exact Subgroup.one_mem _
     · exact absurd hbZ haZ
   refine ⟨(omegaZ_isElemAb2 T).sup (isElemAb2_zpowers ha2) hcomm, ?_, ?_⟩
-  · rw [card_sup_of_commute hcomm hdisj, c.h4, card_zpowers_of_sq ha2 ha1]
+  · rw [card_sup_of_comm hcomm hdisj, c.h4, card_zpowers_of_sq ha2 ha1]
   · exact sup_le (fun u hu => c.inv_mem_Rd hu.1 hu.2.1)
       ((Subgroup.zpowers_le).2 (c.inv_mem_Rd haT ha2))
 
@@ -197,7 +203,7 @@ theorem card_cent_le_of_dih {a : G} (haT : a ∈ T) (ha2 : a * a = 1) (haZ : a �
       rwa [mul_assoc, c.base.x_sq, mul_one] at this
   have hzc : ∀ b ∈ Subgroup.zpowers x, ∀ t ∈ T, b * t = t * b := by
     intro b hb t ht
-    rcases zpowers_sq_cases c.base.x_sq hb with rfl | rfl
+    rcases mem_zpowers_involution c.base.x_sq hb with rfl | rfl
     · simp
     · exact c.base.x_central t ht
   rcases hdat.inv_cases d hdD hd2 with e | e | ⟨i, e⟩
@@ -209,7 +215,7 @@ theorem card_cent_le_of_dih {a : G} (haT : a ∈ T) (ha2 : a * a = 1) (haZ : a �
     rw [← hT] at ht'
     have hc' : ∀ a' ∈ D, ∀ b ∈ Subgroup.zpowers x, a' * b = b * a' :=
       fun a' ha' b hb => (hzc b hb a' (hDT ha')).symm
-    obtain ⟨u, hu, b, hb, rfl⟩ := mem_sup_of_commute hc' ht'
+    obtain ⟨u, hu, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc' ht'
     have h1 : d * u = u * d := by rw [e]; exact hdat.z0_central u hu
     have h2 : d * b = b * d := (hzc b hb d (hDT hdD)).symm
     calc d * (u * b) = (d * u) * b := by group
@@ -245,13 +251,13 @@ theorem complement_facts {a : G} (haT : a ∈ T) (ha2 : a * a = 1) (haRd : a ∈
   have hmem : ∀ y ∈ P ⊔ Subgroup.zpowers a, y ∈ P ∨ ∃ p ∈ P, y = a * p := by
     intro y hy
     obtain ⟨a', ha', p, hp, rfl⟩ := mem_sup_zpowers_of_normalIn c.base.P_normal haT hy
-    rcases zpowers_sq_cases ha2 ha' with e | e
+    rcases mem_zpowers_involution ha2 ha' with e | e
     · left; rw [e, one_mul]; exact hp
     · right; exact ⟨p, hp, by rw [e]⟩
   have hinf : (P ⊔ Subgroup.zpowers a) ⊓ Subgroup.zpowers x = ⊥ := by
     rw [eq_bot_iff]
     rintro y ⟨hyD, hyx⟩
-    rcases zpowers_sq_cases c.base.x_sq hyx with h1 | h1
+    rcases mem_zpowers_involution c.base.x_sq hyx with h1 | h1
     · rw [h1]; exact Subgroup.one_mem _
     · exfalso
       rw [h1] at hyD
@@ -286,9 +292,9 @@ theorem card_cent_le {a : G} (haT : a ∈ T) (ha2 : a * a = 1) (haZ : a ∉ omeg
     have haRd : a ∈ Rd := c.inv_mem_Rd haT ha2
     by_cases haR : a ∈ P ⊔ Subgroup.zpowers x
     · by_cases hR : P ⊔ Subgroup.zpowers x = Rd
-      · obtain ⟨p, hp, b, hb, rfl⟩ := mem_sup_of_commute c.P_comm_x haR
+      · obtain ⟨p, hp, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm c.P_comm_x haR
         have hda : p = p * b ∨ p = p * b * x := by
-          rcases zpowers_sq_cases c.base.x_sq hb with rfl | rfl
+          rcases mem_zpowers_involution c.base.x_sq hb with rfl | rfl
           · left; rw [mul_one]
           · right; rw [mul_assoc, c.base.x_sq, mul_one]
         exact c.card_cent_le_of_dih haT ha2 haZ c.base.P_le_T (hR.trans hRdT) c.PX_disj

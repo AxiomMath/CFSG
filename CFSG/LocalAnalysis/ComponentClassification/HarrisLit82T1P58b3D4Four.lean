@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3D4Blk
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3LDFour
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -175,7 +176,7 @@ theorem false_of_sign_four_plus (hK3 : Nat.card K = 3) {J : Finset (Fin d)}
         apply Subtype.ext
         have e' : (((B ^ 3)⁻¹ * 1 : matrixDerived (oQ (diagGL hw))) : GL (Fin d) K) ^ 2 =
             GeneralLinearGroup.scalar (Fin d) (c ^ 2) := by rw [← hc, map_pow]
-        rw [P58b3.units_sq_eq_one hK3 c, map_one, mul_one] at e'
+        rw [units_sq_eq_one_of_card_three hK3 c, map_one, mul_one] at e'
         rw [Subgroup.coe_pow, e', Subgroup.coe_one]
       rw [inv_pow, inv_eq_one] at e
       exact e

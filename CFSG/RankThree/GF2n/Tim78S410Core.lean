@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.GF2n.Tim78S49
 import CFSG.RankThree.GF2n.Tim78Critical
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.CGT.Timmesfeld75.Defs
 
 public section
 
@@ -18,24 +21,10 @@ theorem mem_classD_conj {B : Subgroup G} {x : G} (hx : x ∈ classD B) (g : G) :
   obtain ⟨k, b, hb, hb1, rfl⟩ := hx
   exact ⟨g * k, b, hb, hb1, by group⟩
 
-theorem conj_conj_self_of_mul_self_eq_one {x : G} (hx : x * x = 1) (y : G) :
-    x * (x * y * x⁻¹) * x⁻¹ = y := by
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  rw [hxi]
-  calc x * (x * y * x) * x = (x * x) * y * (x * x) := by group
-    _ = y := by rw [hx]; group
-
-theorem conj_comm_inv_of_mul_self_eq_one {x : G} (hx : x * x = 1) (e : G) :
-    x * ⁅x, e⁆ * x⁻¹ = ⁅x, e⁆⁻¹ := by
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  simp only [commutatorElement_def, hxi, mul_inv_rev, inv_inv, mul_assoc]
-  calc x * (x * (e * (x * (e⁻¹ * x)))) = (x * x) * (e * (x * (e⁻¹ * x))) := by group
-    _ = e * (x * (e⁻¹ * x)) := by rw [hx, one_mul]
-
 theorem comm_mul_conj_of_mul_self_eq_one {x : G} (hx : x * x = 1) (e : G) :
     ⁅x, e⁆ * x * ⁅x, e⁆⁻¹ = x * (⁅x, e⁆ * ⁅x, e⁆)⁻¹ := by
   have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have h1 := conj_comm_inv_of_mul_self_eq_one hx e
+  have h1 := conj_commutator_eq_inv hx e
   rw [hxi] at h1
   calc ⁅x, e⁆ * x * ⁅x, e⁆⁻¹ = (x * x) * ⁅x, e⁆ * x * ⁅x, e⁆⁻¹ := by rw [hx, one_mul]
     _ = x * (x * ⁅x, e⁆ * x) * ⁅x, e⁆⁻¹ := by group
@@ -74,7 +63,7 @@ theorem commutator_conj_mul {x e f : G} (hxC : ∀ b ∈ B, x * b = b * x) (hx2 
     have h2 : x * ⁅a2, e⁆ * x⁻¹ = ⁅a1, f⁆⁻¹ := by
       have : x * ⁅a2, e⁆ * x⁻¹ = ⁅x * a2 * x⁻¹, x * e * x⁻¹⁆ := by
         simp only [commutatorElement_def]; group
-      rw [this, ha2, conj_conj_self_of_mul_self_eq_one hx2, ← ha1, commutatorElement_inv]
+      rw [this, ha2, conj_conj_eq_of_mul_self hx2, ← ha1, commutatorElement_inv]
     rw [← h1, h2]
     exact inv_mul_cancel _
   rw [hxef, H.commutator_mul_right_of_mem_Q (Q.mul_mem he' hf') he hf,
@@ -94,7 +83,7 @@ theorem conj_mul_member {x g : G} (hxM : x ∈ M) (hg : conjSubgroup g B ≤ P)
     simpa using this))⟩
   rw [conjSubgroup_mul]
   have h1 : conjSubgroup x (conjSubgroup g B) ≤ conjSubgroup x P := Subgroup.map_mono hg
-  rwa [conjSubgroup_eq_self_iff.mpr (H.M_le_normalizer_P hxM)] at h1
+  rwa [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (H.M_le_normalizer_P hxM)] at h1
 
 theorem exists_sq_eq_of_noncomm {x : G} (hxM : x ∈ M) (hx2 : x * x = 1)
     (hxC : ∀ b ∈ B, x * b = b * x) {g : G} (hg : conjSubgroup g B ≤ P)
@@ -137,7 +126,7 @@ theorem exists_sq_eq_of_noncomm {x : G} (hxM : x ∈ M) (hx2 : x * x = 1)
       exact hnc fun a ha b hb => (hall b hb a ha).symm
     exact Subtype.ext (mul_left_cancel (hef1.trans (H.conj_sq e.2).symm)).symm
   have hθsurj : Function.Surjective θ :=
-    (hθinj.bijective_of_nat_card_le (by rw [card_conjSubgroup])).2
+    (hθinj.bijective_of_nat_card_le (by rw [Stroth80.natCard_conjSubgroup])).2
   intro b hb
   obtain ⟨e, he⟩ := hθsurj ⟨b, hb⟩
   refine ⟨e, e.2, ?_⟩
@@ -162,7 +151,7 @@ theorem le_conj_Q_of_centralizes_P (hCen : BenderCenterInput) (hU : UnitaryTwoGe
   have hMgQg : ∀ m ∈ conjSubgroup g M, ∀ z ∈ conjSubgroup g Q, m * z * m⁻¹ ∈ conjSubgroup g Q := by
     intro m hm z hz
     have : m ∈ Subgroup.normalizer (conjSubgroup g Q : Set G) := by
-      rw [normalizer_conjSubgroup]
+      rw [Stroth80.normalizer_conj_aux]
       exact Subgroup.map_mono H.M_le_normalizer_Q hm
     exact (Subgroup.mem_normalizer_iff.mp this z).mp hz
   set Qg := conjSubgroup g Q with hQg
@@ -283,7 +272,7 @@ theorem commutator_mem_B_of_comm (hCen : BenderCenterInput) (hU : UnitaryTwoGene
     CFSG.Open.IsElemAbelian.sup_of_commute H.elemAb (isElemAbelian_conjSubgroup H.elemAb g) hBEc
   obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp H.isPGroup_B
   have hcardU : Nat.card (B ⊔ conjSubgroup g B : Subgroup G) = 2 ^ (2 * n) := by
-    rw [card_sup_of_comm hBE hBEc, card_conjSubgroup, hn, ← pow_add, ← two_mul]
+    rw [card_sup_of_comm hBE hBEc, Stroth80.natCard_conjSubgroup, hn, ← pow_add, ← two_mul]
   have hxU : x ∈ Subgroup.normalizer ((B ⊔ conjSubgroup g B : Subgroup G) : Set G) := by
     have hsup : conjSubgroup x (B ⊔ conjSubgroup g B) =
         conjSubgroup x B ⊔ conjSubgroup x (conjSubgroup g B) := Subgroup.map_sup _ _ _
@@ -291,8 +280,8 @@ theorem commutator_mem_B_of_comm (hCen : BenderCenterInput) (hU : UnitaryTwoGene
       rw [hsup, H.conj_eq_iff.mpr hxM, ← conjSubgroup_mul]
       exact sup_le le_sup_left h49
     have heq : conjSubgroup x (B ⊔ conjSubgroup g B) = B ⊔ conjSubgroup g B :=
-      Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
-    exact conjSubgroup_eq_self_iff.mp heq
+      Subgroup.eq_of_le_of_card_ge hle (by rw [Stroth80.natCard_conjSubgroup])
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp heq
   obtain ⟨⟨b1, hb1⟩, hb11⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp H.B_ne_bot
   have hb11' : b1 ≠ 1 := fun h => hb11 (Subtype.ext h)
   obtain ⟨e1, he1, he11⟩ := H.exists_ne_one_mem_conj g
@@ -390,7 +379,7 @@ theorem exists_conj_eq_mul_of_comm (hCen : BenderCenterInput)
         (commutatorElement_eq_one_iff_mul_comm.mp h1).symm
     exact Subtype.ext (mul_left_cancel (hef1.trans (H.conj_sq e.2).symm)).symm
   have hθsurj : Function.Surjective θ :=
-    (hθinj.bijective_of_nat_card_le (by rw [card_conjSubgroup])).2
+    (hθinj.bijective_of_nat_card_le (by rw [Stroth80.natCard_conjSubgroup])).2
   intro b hb
   obtain ⟨e, he⟩ := hθsurj ⟨b, hb⟩
   refine ⟨e, ?_⟩

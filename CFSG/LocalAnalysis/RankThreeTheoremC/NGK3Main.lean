@@ -13,6 +13,10 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.ZLayer3Onan
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ZLayer3Small
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ZLayer3SmallAut
 import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.CatalogComponent
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
 
 public section
 
@@ -29,53 +33,7 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
       IsNonabelianPlane 3 (P : Subgroup X) D → (P : Subgroup X) ≤ normalizer (D : Set X) →
       z ∈ D → Nat.card D = 3 ^ 3 → ⊤ ≤ rankThreeAschCore 2 3 (P : Subgroup X)
 
-private theorem le_zpowers_of_cyclic_of_exponent_three {K : Type} [Group K] [Finite K]
-    (hc : IsCyclic K) (hexp : ∀ w : K, w ^ 3 = 1) {z : K} (hz3 : orderOf z = 3) :
-    ∀ w : K, w ∈ zpowers z := by
-  have := hc
-  have hdvd : Nat.card K ∣ 3 := by
-    rw [← IsCyclic.exponent_eq_card]
-    exact Monoid.exponent_dvd_of_forall_pow_eq_one hexp
-  have hle : Nat.card K ≤ 3 := Nat.le_of_dvd (by norm_num) hdvd
-  have hz : Nat.card (zpowers z) = 3 := by rw [Nat.card_zpowers, hz3]
-  have hz' : Nat.card (zpowers z) ≤ Nat.card K := Subgroup.card_le_card_group _
-  intro w
-  rw [Subgroup.eq_top_of_card_eq (zpowers z) (by omega)]
-  exact Subgroup.mem_top w
-
 variable {Y : Type} [Group Y] [Finite Y]
-
-private theorem onan_hypotheses' (R : Sylow 3 Y) (K : Subgroup Y) [K.Normal] {z : Y} (hzK : z ∈ K)
-    (hzc : ∀ k ∈ K, z * k = k * z) (hz3 : orderOf z = 3) (hZp : IsPGroup 3 (center K))
-    (hZc : IsCyclic (center K))
-    (hexp : ∀ T : Sylow 3 K, ∀ t ∈ (T : Subgroup K), t ^ 3 = 1)
-    (hcomm : ∀ T : Sylow 3 K, ∀ x ∈ (T : Subgroup K), ∀ y ∈ (T : Subgroup K),
-      x * y * x⁻¹ * y⁻¹ ∈ center K) :
-    (∀ t ∈ (R : Subgroup Y) ⊓ K, t ^ 3 = 1) ∧
-      ∀ x ∈ (R : Subgroup Y) ⊓ K, ∀ y ∈ (R : Subgroup Y) ⊓ K,
-        x * y * x⁻¹ * y⁻¹ ∈ zpowers z := by
-  obtain ⟨T, hT⟩ := CFSG.Glauberman.sylow_inf_normal R (N := K)
-  have hmemT : ∀ (t : Y) (ht : t ∈ (R : Subgroup Y) ⊓ K), (⟨t, ht.2⟩ : K) ∈ (T : Subgroup K) := by
-    intro t ht
-    rw [hT, Subgroup.mem_subgroupOf]
-    exact ht
-  have hzc' : (⟨z, hzK⟩ : K) ∈ center K := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (hzc g g.2).symm
-  have hZle : ∀ w : center K, w ∈ zpowers (⟨⟨z, hzK⟩, hzc'⟩ : center K) := by
-    refine le_zpowers_of_cyclic_of_exponent_three hZc (fun w => ?_) ?_
-    · have hw : (w : K) ∈ (T : Subgroup K) := hZp.le_sylow_of_normal T w.2
-      exact Subtype.ext (hexp T _ hw)
-    · rw [Subgroup.orderOf_mk, Subgroup.orderOf_mk, hz3]
-  have hcenter : ∀ c : K, c ∈ center K → (c : Y) ∈ zpowers z := by
-    intro c hc
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (hZle ⟨c, hc⟩)
-    refine Subgroup.mem_zpowers_iff.mpr ⟨n, ?_⟩
-    simpa using congrArg (fun u : center K => ((u : K) : Y)) hn
-  refine ⟨fun t ht => ?_, fun x hx y hy => ?_⟩
-  · simpa using congrArg Subtype.val (hexp T _ (hmemT t ht))
-  · exact hcenter _ (hcomm T _ (hmemT x hx) _ (hmemT y hy))
 
 theorem exists_generation_and_out_of_beta_data (R : Sylow 3 Y) (K : Subgroup Y) [K.Normal] {z : Y}
     (hq : CFSG.Open.IsQuasisimple K) (hkg : CFSG.IsKGroup K) (he : CFSG.twoLocalOddRank K ≤ 3)
@@ -102,7 +60,7 @@ theorem exists_generation_and_out_of_beta_data (R : Sylow 3 Y) (K : Subgroup Y) 
       (hSmall K hq hZ hZp hZc (Or.inr (Or.inr e))) hΩ (by omega)).elim
   · exfalso
     obtain ⟨hout, hexp, hcomm⟩ := hOn K hq hZ hZp hZc e
-    obtain ⟨hexp', hcomm'⟩ := onan_hypotheses' R K hzK hzc hz3 hZp hZc hexp hcomm
+    obtain ⟨hexp', hcomm'⟩ := onan_hypotheses R K hzK hzc hz3 hZp hZc hexp hcomm
     exact hDn (normalizer_of_exponent_three_onan_type R K hout hzK (hDR hzD) hexp' hcomm' hΩ hDR
       hD3 hzD)
   · exact ⟨hLift Y R K z d hd hq e hzY hzK hz3 hΩ (by omega), hOut K hq d hd e⟩
@@ -138,7 +96,7 @@ theorem top_le_of_kOutNormalSylow {X : Type} [Group X] [Finite X] (R : Sylow 3 X
     (hNΓ : normalizer ((R : Subgroup X) : Set X) ≤ Γ) : ⊤ ≤ Γ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : (MulAut.conj : K →* MulAut K).range.Normal :=
-    CFSG.AGLEmbedding.normal_range_mulAutConj K
+    CFSG.normal_range_conj K
   obtain ⟨S, hS⟩ := (R.isPGroup.map (MulAut.conjNormal (H := K))).exists_le_sylow
   have hWn := (hout S).comap (MulAut.conjNormal (H := K))
   have hNΓ' : (MulAut.conj : K →* MulAut K).range.comap (MulAut.conjNormal (H := K)) ≤ Γ :=

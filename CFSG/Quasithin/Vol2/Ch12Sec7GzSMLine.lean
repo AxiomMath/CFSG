@@ -44,7 +44,7 @@ theorem conjAct_eq_one_of_mem {g : G} (hg : g ∈ Subgroup.normalizer (V : Set G
     conjAct V ⟨g, hg⟩ = 1 := by
   ext x
   show (((conjAct V ⟨g, hg⟩) x : ↥V) : G) = ((x : ↥V) : G)
-  rw [conjAct_val]
+  rw [Ch4.G2Ru.conjAct_apply_coe]
   have hc : g * (x : G) = (x : G) * g :=
     congrArg Subtype.val (IsMulCommutative.is_comm.comm ⟨g, hgV⟩ x)
   rw [hc]
@@ -81,7 +81,7 @@ omit [Finite G] [IsMulCommutative ↥V] in
 theorem card_autOn_four {W : Subgroup G} (hWV : W ≤ Subgroup.normalizer (V : Set G))
     (hCV : Subgroup.centralizer (V : Set G) = V) (hW64 : Nat.card W = 64)
     (hWV16 : Nat.card ↥(W ⊓ V) = 16) : Nat.card (autOn W V) = 4 := by
-  rw [card_autOn_eq_relIndex hWV, hCV]
+  rw [AutOn.card_autOn_eq_relIndex hWV, hCV]
   have h := Subgroup.relIndex_mul_card (H := W ⊓ V) (K := W)
   rw [inf_eq_left.2 (inf_le_left : W ⊓ V ≤ W), hWV16, hW64] at h
   omega
@@ -109,8 +109,8 @@ theorem fix_mem_of_mem {H W : Subgroup G} (hH : H ≤ Subgroup.normalizer (V : S
     intro x hx
     have hxW : (x : G) ∈ W := (Subgroup.mem_inf.1 (Subgroup.mem_subgroupOf.1 hx)).1
     apply Subtype.ext
-    rw [conjAct_val]
-    have hc : w * (x : G) = (x : G) * w := comm_of_isElemAbelian hW hwW hxW
+    rw [Ch4.G2Ru.conjAct_apply_coe]
+    have hc : w * (x : G) = (x : G) * w := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hW hwW hxW
     rw [hc]
     group
   intro x hx
@@ -141,8 +141,8 @@ theorem codes_fixList {H W : Subgroup G} (hH : H ≤ Subgroup.normalizer (V : Se
       have hxW : (x : G) ∈ W := (Subgroup.mem_inf.1 hx).1
       have hAx : A x = x := by
         apply Subtype.ext
-        rw [hA, conjAct_val]
-        have hc : w * (x : G) = (x : G) * w := comm_of_isElemAbelian hW hwW hxW
+        rw [hA, Ch4.G2Ru.conjAct_apply_coe]
+        have hc : w * (x : G) = (x : G) * w := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hW hwW hxW
         rw [hc]
         group
       rw [mem_fixList]
@@ -203,7 +203,7 @@ theorem invs_three {H W : Subgroup G} (hH : H ≤ Subgroup.normalizer (V : Set G
     (invsD Γ Dl).length = 3 ∧ ∀ B ∈ invsD Γ Dl, ∃ a ∈ autOn W V, a ≠ 1 ∧ C.cB a = B := by
   classical
   have hWC : ∀ y ∈ W, ∀ z ∈ W ⊓ V, z * y = y * z := fun y hy z hz =>
-    comm_of_isElemAbelian hW (Subgroup.mem_inf.1 hz).1 hy
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hW (Subgroup.mem_inf.1 hz).1 hy
   have hcardA : Nat.card (autOn W V) = 4 := card_autOn_four (hWH.trans hH) hCV hW64 hWV16
   have hncA : (autOn W V : Set (MulAut ↥V)).ncard = 4 := by
     rw [← Nat.card_coe_set_eq]
@@ -278,9 +278,9 @@ theorem M1_part {H W : Subgroup G} (hH : H ≤ Subgroup.normalizer (V : Set G))
       have hc2 : conjAct V ⟨w, hWN hwW⟩ = conjAct V ⟨w', hw'N⟩ := hwa
       rw [hc2]
       apply Subtype.ext
-      rw [conjAct_val]
+      rw [Ch4.G2Ru.conjAct_apply_coe]
       change w' * x * w'⁻¹ = x
-      have hcm : w' * x = x * w' := comm_of_isElemAbelian hW'el hw'W' hxW'
+      have hcm : w' * x = x * w' := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hW'el hw'W' hxW'
       rw [hcm]
       group
     exact (Subgroup.mem_inf.1 (fix_mem_of_mem hH hW hWH hWV16 hCV hΓ hΓ1 hwW _hwV ⟨x, hxV⟩ hx)).1
@@ -336,7 +336,7 @@ theorem M1_part {H W : Subgroup G} (hH : H ≤ Subgroup.normalizer (V : Set G))
       rw [hw_inv, h2, h3]
     have hfix_u : conjAct V ⟨w, hWN hwW⟩ ⟨u, huV⟩ = ⟨u, huV⟩ := by
       apply Subtype.ext
-      rw [conjAct_val]
+      rw [Ch4.G2Ru.conjAct_apply_coe]
       exact hwu
     have huW : u ∈ W :=
       (Subgroup.mem_inf.1 (fix_mem_of_mem hH hW hWH hWV16 hCV hΓ hΓ1 hwW _hwV ⟨u, huV⟩ hfix_u)).1
@@ -462,13 +462,13 @@ theorem relIndex18_of_set77
     (Subgroup.centralizer ({t} : Set G)).relIndex L = 18 := by
   classical
   have hyp := s.d.hyp
-  have hLV : L ≤ Subgroup.normalizer (V : Set G) := S127.Mod.L_le_normalizer hyp
+  have hLV : L ≤ Subgroup.normalizer (V : Set G) := L5.le_normalizer_V hyp
   have hCV : Subgroup.centralizer (V : Set G) = V := s.centralizer_V_eq h1222 h1226 h331
   have hVL : V ≤ L := s.d.v_le_lt.trans (Set77.lt_le_L : Lt L t ≤ L)
   have hcardV : Nat.card ↥V = 2 ^ 6 := (S127.card_eq_of_1222 h1222 hyp).2.1
   have h1080 : Nat.card (autOn L V) = 1080 := S127.card_autOn_L hyp.hatA6 hLV
   have hrel : V.relIndex L = 1080 := by
-    have h := card_autOn_eq_relIndex hLV
+    have h := AutOn.card_autOn_eq_relIndex hLV
     rw [hCV, inf_eq_right.2 hVL, h1080] at h
     exact h.symm
   have hL : Nat.card ↥L = 69120 := by

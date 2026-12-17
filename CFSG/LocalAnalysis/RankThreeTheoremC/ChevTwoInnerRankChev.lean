@@ -19,7 +19,7 @@ variable {K : Type} [Field K]
 theorem sl2Upper_one_mul_self (h2 : (1 : K) + 1 = 0) :
     sl2Upper (1 : K) * sl2Upper 1 = 1 := by
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper]
+  rw [Matrix.SpecialLinearGroup.coe_mul, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
   simp only [Matrix.mul_fin_two]
   simp [h2]
   exact Matrix.one_fin_two.symm
@@ -27,7 +27,7 @@ theorem sl2Upper_one_mul_self (h2 : (1 : K) + 1 = 0) :
 theorem sl2Lower_one_mul_self (h2 : (1 : K) + 1 = 0) :
     sl2Lower (1 : K) * sl2Lower 1 = 1 := by
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Lower]
+  rw [Matrix.SpecialLinearGroup.coe_mul, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
   simp only [Matrix.mul_fin_two]
   simp [h2]
   exact Matrix.one_fin_two.symm

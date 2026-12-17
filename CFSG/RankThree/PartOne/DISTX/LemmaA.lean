@@ -31,7 +31,7 @@ theorem commute_of_member_centre (hS : SchreierFor InCatalog) (hRe : Sec13Reinst
     · exact h2.quasisimple
   have hKsX : kZero p E s ≤ X := hF13.kt_le X hX s hs hsX (kZero p E s) hLs.isKt
   have hDel : IsElementaryAbelian p ↥(autFixedInG E t) :=
-    isElementaryAbelian_of_le' h.E_elem (Subgroup.map_subtype_le _)
+    AlphaTheory.isElementaryAbelian_of_le_alpha h.E_elem (Subgroup.map_subtype_le _)
   obtain ⟨I, hI, hKtI⟩ := exists_thetaComponentsAt_ge_of_hyp h hS hcX1 hDel hcXt
     (kZero_le_centralizer_fixed p E t) (kZero_mem_thetaComponents hp hLt.1)
   by_cases hIX : I = X

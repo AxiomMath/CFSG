@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.A1aFStar
 public import CFSG.Quasithin.Background.F7Basic
 public import CFSG.Quasithin.Background.InternalSecAutOn
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -97,7 +98,7 @@ theorem minimal_isElemAbelian {X N : Subgroup M} {p : ℕ} [hp : Fact p.Prime] (
     (∀ a ∈ N, ∀ b ∈ N, a * b = b * a) ∧ ∀ a ∈ N, a ^ p = 1 := by
   have hZX : X ≤ Subgroup.normalizer
       ((N ⊓ Subgroup.centralizer (N : Set M) : Subgroup M) : Set M) := fun x hx =>
-    F7.mem_normalizer_inf (hXN hx) (InternalSec.le_normalizer_centralizer hXN hx)
+    ABGLocalTools.mem_normalizer_inf (hXN hx) (CFSG.le_normalizer_centralizer_of_le hXN hx)
   have hNnt : Nontrivial ↥N := (Subgroup.nontrivial_iff_ne_bot N).mpr hN
   have hZnt : Nontrivial ↥(Subgroup.center ↥N) := hNp.center_nontrivial
   have hZ1 : (N ⊓ Subgroup.centralizer (N : Set M) : Subgroup M) ≠ ⊥ := by

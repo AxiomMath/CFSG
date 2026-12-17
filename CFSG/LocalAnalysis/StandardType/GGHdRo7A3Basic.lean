@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7A3Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -165,7 +167,7 @@ private theorem hdRo7A3BasicAux_ker_subtype (hfr : A3Frame p m θ z) (hpm : p �
     rw [← hc]
     simp [hM]
 
-private theorem hdRo7A3BasicAux_finrank_map (hfr : A3Frame p m θ z) (hpm : p ∣ m) (hm : 2 ≤ m)
+public theorem hdRo7A3BasicAux_finrank_map (hfr : A3Frame p m θ z) (hpm : p ∣ m) (hm : 2 ≤ m)
     (hM : θ (fun _ => 1) = 0) : Module.finrank (ZMod p) ((a3Aug p m).map θ) = m - 2 := by
   let g : ↥(a3Aug p m) →ₗ[ZMod p] V := θ.comp (a3Aug p m).subtype
   have hrange : LinearMap.range g = (a3Aug p m).map θ := by
@@ -271,17 +273,6 @@ theorem a3_finrank (hfr : A3Frame p m θ z) (hpm : p ∣ m) (hm : 2 ≤ m) :
     rw [hdimsup, hdiminf, hMfin, hspan1] at h
     omega
 
-theorem a3_finrank_M (hfr : A3Frame p m θ z) (hpm : p ∣ m) (hm : 2 ≤ m)
-    (hM : θ (fun _ => 1) = 0) : Module.finrank (ZMod p) ((a3Aug p m).map θ) = m - 2 :=
-  hdRo7A3BasicAux_finrank_map hfr hpm hm hM
-
-private lemma hdRo7A3BasicAux_exists_notMem (s : Finset (Fin m)) (h : s.card < m) :
-    ∃ k : Fin m, k ∉ s := by
-  have h' : s.card < (Finset.univ : Finset (Fin m)).card := by
-    simpa [Finset.card_univ, Fintype.card_fin] using h
-  obtain ⟨k, -, hk⟩ := Finset.exists_mem_notMem_of_card_lt_card h'
-  exact ⟨k, hk⟩
-
 private lemma hdRo7A3BasicAux_mem_pair_iff {a b k : Fin m} (hab : a ≠ b) :
     k ∈ ({a, b} : Finset (Fin m)) ↔
       ((Pi.single a (1 : ZMod p) : Fin m → ZMod p) -
@@ -312,7 +303,7 @@ private theorem hdRo7A3BasicAux_pair_sets (hfr : A3Frame p m θ z) (hm : 5 ≤ m
   have hS : ({σ i, σ j, τ i, τ j} : Finset (Fin m)).card < m := by
     have hle : ({σ i, σ j, τ i, τ j} : Finset (Fin m)).card ≤ 4 := Finset.card_le_four
     omega
-  obtain ⟨k, hk⟩ := hdRo7A3BasicAux_exists_notMem ({σ i, σ j, τ i, τ j} : Finset (Fin m)) hS
+  obtain ⟨k, hk⟩ := exists_notMem_of_card_lt ({σ i, σ j, τ i, τ j} : Finset (Fin m)) hS
   have hk' : k ≠ σ i ∧ k ≠ σ j ∧ k ≠ τ i ∧ k ≠ τ j := by
     simpa only [Finset.mem_insert, Finset.mem_singleton, not_or] using hk
   have hwk : wσ k = 0 := by
@@ -393,7 +384,7 @@ theorem a3_theta_single_sub_ne_zero (hfr : A3Frame p m θ z) (hm : 3 ≤ m) {i j
     (hij : i ≠ j) : θ (Pi.single i 1 - Pi.single j 1) ≠ 0 := by
   intro h0
   obtain ⟨c, hc⟩ := hfr.1 _ (a3_single_sub_mem i j) h0
-  obtain ⟨k, hk⟩ := hdRo7A3BasicAux_exists_notMem ({i, j} : Finset (Fin m)) (by
+  obtain ⟨k, hk⟩ := exists_notMem_of_card_lt ({i, j} : Finset (Fin m)) (by
     have hle : ({i, j} : Finset (Fin m)).card ≤ 2 := Finset.card_le_two
     omega)
   have hki : k ≠ i := by
@@ -432,7 +423,7 @@ private theorem hdRo7A3BasicAux_liftQ_apply
     LinearMap.quotKerEquivOfSurjective_apply_mk F hF x
   have h2 : (LinearMap.quotKerEquivOfSurjective F hF).symm (F x) = Submodule.Quotient.mk x := by
     rw [← h1, LinearEquiv.symm_apply_apply]
-  simp only [hdRo7A3BasicAux_liftQ, LinearMap.comp_apply, LinearEquiv.coe_coe, h2,
+  simp only [hdRo7A3BasicAux_liftQ, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, h2,
     Submodule.liftQ_apply]
 
 private theorem hdRo7A3BasicAux_const_of_ker (hfr : A3Frame p m θ z) (hpm : p ∣ m)
@@ -601,8 +592,6 @@ private lemma hdRo7A3BasicAux_swap_fun {i j : Fin m} (hij : i ≠ j) (u : Fin m 
       simp [hki]
     · simp [hki, hkj]
 
-private lemma hdRo7A3BasicAux_neg_two_eq_one : (-(2 : ZMod 3)) = 1 := by decide
-
 theorem a3_transp (hp : p = 3) (hfr : A3Frame p m θ z) (hpm : p ∣ m) (hm : 3 ≤ m) {i j : Fin m}
     (hij : i ≠ j) :
     ∃ (t : V ≃ₗ[ZMod p] V) (ψ : Module.Dual (ZMod p) V),
@@ -691,7 +680,7 @@ theorem a3_transp (hp : p = 3) (hfr : A3Frame p m θ z) (hpm : p ∣ m) (hm : 3 
         rw [hformula root]
         module
       rw [hsub, hψroot]
-      have hneg : (-(2 : ZMod 3)) = 1 := hdRo7A3BasicAux_neg_two_eq_one
+      have hneg : (-(2 : ZMod 3)) = 1 := hdRo7A3ReflAux_neg_two_eq_one
       rw [hneg, one_smul]
   refine ⟨t, ψ, ht, htz, hψu, hψz, hformula, htt, ?_⟩
   rw [hrange, finrank_span_singleton hroot_ne]

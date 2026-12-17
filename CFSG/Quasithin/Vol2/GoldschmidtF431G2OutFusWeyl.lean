@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431G2OutFusChain
 public import CFSG.Quasithin.Vol2.GoldschmidtF431G2ClsRoot
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public noncomputable section
 
@@ -121,7 +123,7 @@ theorem torus_xb {β : K} (hβ : β ≠ 0) :
 
 theorem torus_xa [Finite K] {α : K} (hα : α ≠ 0) :
     ∃ g ∈ torusSub Tag.G2 K, g * xa α * g⁻¹ = xa 1 := by
-  obtain ⟨s, hs⟩ := exists_sq_eq α⁻¹
+  obtain ⟨s, hs⟩ := exists_sq_K α⁻¹
   have hs0 : s ≠ 0 := by
     rintro rfl
     apply inv_ne_zero hα

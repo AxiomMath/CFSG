@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.Section7Theta
 public import CFSG.GH74.Uniqueness.Section4Basic
 public import CFSG.GH74.Uniqueness.Section6Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -111,7 +112,7 @@ theorem oPrimePrime_le_of_mul_centralizer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 
     oPrimePrime p E ≤ oPrimePrime p D := by
   have : Fact p.Prime := ⟨hp⟩
   have hθO : oPrimePrime p E ≤ pPrimeCoreIn D :=
-    (oPrimePrime_le_pPrimeCoreIn p E).trans (pPrimeCoreIn_le_of_mul hED hDC hCE)
+    (Section6A.oPrimePrime_le_pPrimeCoreIn p E).trans (pPrimeCoreIn_le_of_mul hED hDC hCE)
   set O := pPrimeCoreIn D
   have hW₁D : W₁ ≤ D := hW₁E.trans hED
   have hW₁O : W₁ ≤ normalizer (O : Set X) := hW₁D.trans (pPrimeCoreIn_normalizes D)
@@ -163,7 +164,7 @@ theorem IsProductDisconnected.lemma76 {X : Type} [Group X] [Finite X] {Z : Set X
     intro c hc
     obtain ⟨hcD, hcC⟩ := Subgroup.mem_inf.mp hc
     have hcomm : c * z = z * c := Subgroup.mem_centralizer_singleton_iff.mp hcC
-    refine Subgroup.mem_inf.mpr ⟨hcD, mem_conjugate_iff.mpr ?_⟩
+    refine Subgroup.mem_inf.mpr ⟨hcD, Bender.mem_conjugate_iff_mul_inv.mpr ?_⟩
     have e : z * c * z⁻¹ = c := by rw [← hcomm]; group
     rw [e]
     exact (Subgroup.mem_inf.mp hcD).2

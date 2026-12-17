@@ -2,16 +2,13 @@ module
 
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.HardMathSupport.Curtis.Proving
 
 variable {G : Type*} [Group G]
-
-theorem card_quotient_eq_relIndex (T X : Subgroup G) :
-    Nat.card (T ⧸ X.subgroupOf T) = X.relIndex T := by
-  rw [Subgroup.relIndex, Subgroup.index_eq_card]
 
 theorem subgroupOf_normal_of_comm {T X : Subgroup G}
     (hcomm : ∀ a ∈ T, ∀ b ∈ T, a * b * a⁻¹ * b⁻¹ ∈ X) :
@@ -24,18 +21,6 @@ theorem subgroupOf_normal_of_comm {T X : Subgroup G}
     rw [e]
     exact X.mul_mem h hn
   exact key
-
-theorem quotient_mul_comm {T X : Subgroup G} [(X.subgroupOf T).Normal]
-    (hcomm : ∀ a ∈ T, ∀ b ∈ T, a * b * a⁻¹ * b⁻¹ ∈ X) (x y : T ⧸ X.subgroupOf T) :
-    x * y = y * x := by
-  induction x using QuotientGroup.induction_on with
-  | H a =>
-    induction y using QuotientGroup.induction_on with
-    | H b =>
-      rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq,
-        Subgroup.mem_subgroupOf]
-      have h := hcomm ((b : G))⁻¹ (T.inv_mem b.2) ((a : G))⁻¹ (T.inv_mem a.2)
-      simpa [mul_assoc] using h
 
 theorem quotient_pow_eq_one {p : ℕ} {T X : Subgroup G} [(X.subgroupOf T).Normal]
     (hpow : ∀ a ∈ T, a ^ p ∈ X) (x : T ⧸ X.subgroupOf T) : x ^ p = 1 := by
@@ -97,7 +82,7 @@ theorem exists_proper_intermediate {p : ℕ} [hp : Fact p.Prime] {T X : Subgroup
       obtain ⟨a, rfl⟩ := QuotientGroup.mk'_surjective (X.subgroupOf T) q
       exact hall a
     have hcardQ : Nat.card (T ⧸ X.subgroupOf T) = p ^ 4 := by
-      rw [card_quotient_eq_relIndex, hidx]
+      rw [card_section, hidx]
     have hcardZ : Nat.card (Subgroup.zpowers y) = p := by
       rw [Nat.card_zpowers, quotient_orderOf_eq hpow ht htX]
     have h1 : Nat.card (Subgroup.zpowers y) = Nat.card (T ⧸ X.subgroupOf T) := by

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13F4F
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3L3CoordC
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13F4GAux1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
 
 public section
 
@@ -13,20 +15,6 @@ open CFSG.LocalAnalysis.UniquenessCase CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open scoped commutatorElement
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-omit [Finite W] in
-private theorem f4g_mem_sup {K K' : Subgroup (MulAut W)}
-    (hKK' : ∀ a ∈ K, ∀ b ∈ K', a * b = b * a) {x : MulAut W}
-    (hx : x ∈ K ⊔ K') : ∃ a ∈ K, ∃ b ∈ K', a * b = x := by
-  let hom : ↥K × ↥K' →* MulAut W :=
-    MonoidHom.noncommCoprod K.subtype K'.subtype
-      (fun a b => show Commute (K.subtype a) (K'.subtype b) from hKK' a a.2 b b.2)
-  have hrange : hom.range = K ⊔ K' := by
-    show (MonoidHom.noncommCoprod K.subtype K'.subtype _).range = K ⊔ K'
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  have hx' : x ∈ hom.range := by rwa [hrange]
-  obtain ⟨p, hp⟩ := MonoidHom.mem_range.mp hx'
-  exact ⟨p.1, p.1.2, p.2, p.2.2, hp⟩
 
 theorem s134b_tensor_of_irr (hW : ∀ w : W, w ^ 2 = 1) {K K' : Subgroup (MulAut W)}
     (hKK' : ∀ a ∈ K, ∀ b ∈ K', a * b = b * a) (hL3 : UC22.IsL3 ↥K 1) (hL3' : UC22.IsL3 ↥K' 1)
@@ -43,9 +31,9 @@ theorem s134b_tensor_of_irr (hW : ∀ w : W, w ^ 2 = 1) {K K' : Subgroup (MulAut
   have hK'R : ∀ k ∈ K', ∀ r ∈ R, (k : MulAut W) r ∈ R :=
     fun k hk r hr => hirr.2.1 k (Subgroup.mem_sup_right hk) r hr
   obtain ⟨σ, hσ⟩ := f4g_sigma_of_coords hKK' hKR hK'R ρ ψ hψ
-    (s134b_isSimpleGroup_of_isL3 hL3') (card_eq_of_isL3 hL3') hK'nt
+    (PartTwo.s168e3_isSimpleGroup_of_isL3 hL3') (card_eq_of_isL3 hL3') hK'nt
   let hTop : StatedSL 3 (ZMod 2) = ⊤ :=
-    le_antisymm le_top (fun x _ => FFC.mem_statedSL_zmod x)
+    le_antisymm le_top (fun x _ => StatedAPI.mem_statedSL_zmod_two x)
   let ιe : GL (Fin 3) (ZMod 2) ≃* ↥(StatedSL 3 (ZMod 2)) :=
     Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr hTop).symm
   have hιe : ∀ δ : GL (Fin 3) (ZMod 2),
@@ -144,7 +132,7 @@ theorem s134b_tensor_of_irr (hW : ∀ w : W, w ^ 2 = 1) {K K' : Subgroup (MulAut
         tensorAct 3 (ZMod 2) γ 1 = 1 := by
       intro γ
       simp [tensorAct]
-    exact ⟨π, S153EB6.realizesVia_of_equiv (tensorAct 3 (ZMod 2)) hact1 π hπ
+    exact ⟨π, S153E58.realizesVia_mk_sub (tensorAct 3 (ZMod 2)) hact1 π hπ
       (fun h u hu => hirr.2.1 h h.2 u hu) ψ he⟩
 
 end CFSG.LocalAnalysis.WeakClosure81

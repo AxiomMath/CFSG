@@ -7,6 +7,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -44,7 +45,7 @@ theorem w4Lem7_7_two_le [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {Y K A : Subgroup
   have h2prime : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hq : CFSG.Open.IsQuasisimple ↥K := hK.2.2
   have h2 : 2 ∣ Nat.card ↥K :=
-    CFSG.Goldschmidt.LemmaX.two_dvd_card_of_isQuasisimple hq
+    GLTheoremA.I113.two_dvd_card_of_quasisimple hq
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥K) 2 h2
   have hto : orderOf (x : MulAut W) = 2 := by
     rw [Subgroup.orderOf_coe, hx]
@@ -62,7 +63,7 @@ theorem w4Lem7_7_two_le [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {Y K A : Subgroup
     exact htne (Subgroup.mem_bot.mp hmem)
   have hmem : Subgroup.zpowers (x : MulAut W) ∈ E3.aSet 1 K := by
     rw [E3.aSet_one]
-    exact ⟨Subgroup.zpowers_le.mpr x.2, hzp, E3.isElemAbelian2_zpowers ht2⟩
+    exact ⟨Subgroup.zpowers_le.mpr x.2, hzp, StabLat.isElemAbelian2_zpowers ht2⟩
   have h1 : 1 ≤ E3.aParam K := E3.le_aParam_of_mem_aSet (by norm_num) hmem
   have hlt' : E3.aParam K < k := hlt (E3.aParam K) (nonempty_acandidate_aParam_self hW hK)
   omega

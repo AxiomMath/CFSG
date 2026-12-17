@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.Small
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -68,10 +69,10 @@ theorem smallLeafR_of_noQ16 {r : ℕ} (hr : 4 ≤ r) {P : ∀ (F : Type) [Group 
     SmallLeafR r P := by
   intro Y _ _ _ hnab _ hPF R S t hd hc _
   exfalso
-  have := genFittingFStar_normal Y
+  have := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   obtain ⟨A, _, hE, hA⟩ := h _ hPF
   obtain ⟨f, hf⟩ := hE Y (genFittingFStar Y) ⟨MulEquiv.refl _⟩
-    (Nobq.centralizer_genFittingFStar_eq_bot hnab)
+    (ClassicalInvolution.centralizer_genFittingFStar_eq_bot hnab)
   obtain ⟨e⟩ := hc.1
   let ι : QuaternionGroup (2 ^ (r - 2)) →* Y :=
     R.subtype.comp ((S : Subgroup R).subtype.comp e.symm.toMonoidHom)

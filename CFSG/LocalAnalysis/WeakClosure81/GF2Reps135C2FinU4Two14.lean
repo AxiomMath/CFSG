@@ -19,7 +19,7 @@ theorem finU4Two14_holds :
     FinU4Two14 := by
   intro W _ _ hW Y L g hctx hgY hg2 hL hcard
   have hZ := finU4_center_eq_bot hctx hL
-  have hL' : LieModel ↥L .PSU 4 2 1 := CFSG.Blueprint.LieModel.of_quotient_center hZ hL
+  have hL' : LieModel ↥L .PSU 4 2 1 := GH74.E2.lieModel_of_center_bot hZ hL
   have hU4 : CFSG.LocalAnalysis.RankThreeUC.IsU4Group 1 L := finU4_isU4Group hL'
   have hI := hctx.2.2.2.2.2
   have hirr : CFSG.LocalAnalysis.RankThreeUC.IsIrrOn L := fun J hJ => hI.2.2.2 J hJ bot_le le_top

@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.RankThreeUC.GN15LayerCrit
 import CFSG.Quasithin.EmptyFaithful.S153DGen3
 import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.Bridge
 import CFSG.LocalAnalysis.RankThreeTheoremC.LayerNormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Adapters.GeneralizedFittingTop
 
 public section
 
@@ -139,14 +141,6 @@ end HCon
 
 section Commutator
 
-private theorem mul_comm_of_mem_sup_aux {G : Type} [Group G] {A B : Subgroup G} {z : G}
-    (hA : ∀ a ∈ A, a * z = z * a) (hB : ∀ b ∈ B, b * z = z * b) :
-    ∀ g ∈ A ⊔ B, g * z = z * g := fun g hg => by
-  have h : A ⊔ B ≤ Subgroup.centralizer ({z} : Set G) :=
-    sup_le (fun a ha => Subgroup.mem_centralizer_singleton_iff.2 (hA a ha))
-      (fun b hb => Subgroup.mem_centralizer_singleton_iff.2 (hB b hb))
-  exact Subgroup.mem_centralizer_singleton_iff.1 (h hg)
-
 private theorem commutator_mem_centralizer_sup {G : Type} [Group G] {E W : Subgroup G}
     [E.Normal] [W.Normal] {h j : G} (hh : h ∈ Subgroup.centralizer (E : Set G))
     (hj : j ∈ Subgroup.centralizer (W : Set G)) :
@@ -165,7 +159,7 @@ private theorem commutator_mem_centralizer_sup {G : Type} [Group G] {E W : Subgr
     have : ⁅h, j⁆ = (h * j * h⁻¹) * j⁻¹ := by rw [commutatorElement_def]
     rw [this]
     exact mul_mem h1 (inv_mem hj)
-  exact Subgroup.mem_centralizer_iff.2 (mul_comm_of_mem_sup_aux (Subgroup.mem_centralizer_iff.1 hE)
+  exact Subgroup.mem_centralizer_iff.2 (commute_sup_of_commute (Subgroup.mem_centralizer_iff.1 hE)
     (Subgroup.mem_centralizer_iff.1 hW))
 
 variable {X : Type} [Group X] [Finite X] {T : Subgroup X}
@@ -201,26 +195,20 @@ section Y0
 
 variable {X : Type} [Group X] {T T₁ T₂ : Subgroup X}
 
-private theorem isComponentOf_conjSub_aux {G : Type*} [Group G] {L : Subgroup G}
-    (hL : IsComponentOf L ⊤) (g : G) : IsComponentOf (B6.conjSub g L) ⊤ :=
-  (CFSG.isComponent_iff_open _).1
-    (CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj g)
-      ((CFSG.isComponent_iff_open L).2 hL))
-
 private theorem conj_mem_Y0 {g : X} (h1 : g ∈ Subgroup.normalizer (T₁ : Set X))
     (h2 : g ∈ Subgroup.normalizer (T₂ : Set X)) {y : X} (hy : y ∈ Y0 T T₁ T₂) :
     g * y * g⁻¹ ∈ Y0 T T₁ T₂ := by
   have hA : toStar T g ∈ Subgroup.normalizer
       ((gnImg T (Subgroup.centralizer (T₁ : Set X)) : Subgroup (X ⧸ gnC T)) : Set (X ⧸ gnC T)) :=
     Subgroup.le_normalizer_map (toStar T)
-      ⟨g, CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup T₁ h1, rfl⟩
+      ⟨g, normalizer_le_centralizer_normalizer T₁ h1, rfl⟩
   have hB : toStar T g ∈ Subgroup.normalizer
       ((gnImg T (Subgroup.normalizer (T₂ : Set X)) : Subgroup (X ⧸ gnC T)) : Set (X ⧸ gnC T)) :=
     Subgroup.le_normalizer_map (toStar T) ⟨g, Subgroup.le_normalizer h2, rfl⟩
   have hconj : ∀ L, GNYComponent T T₁ T₂ L →
       GNYComponent T T₁ T₂ (B6.conjSub (toStar T g) L) := by
     rintro L ⟨hL, hLA, hLB⟩
-    refine ⟨isComponentOf_conjSub_aux hL _, fun h => hLA ?_, fun h => hLB ?_⟩
+    refine ⟨AGLEmbeddingD2.Tits.GN516.isComponentOf_conjSub hL _, fun h => hLA ?_, fun h => hLB ?_⟩
     · have h' : B6.conjSub (toStar T g) L ≤ B6.conjSub (toStar T g)
           (gnImg T (Subgroup.centralizer (T₁ : Set X))) := by
         rwa [B6.conjSub_eq_self hA]
@@ -256,8 +244,8 @@ theorem gnT_le_normalizer_Y0 (hP : IsC118Pair T T₁ T₂) :
   intro g hg
   have hT1 : T₁ ≤ T := (h1Z.trans (C1GN.omegaOneCenterOf_le_baum T)).trans (C1GN.baum_le T)
   refine mem_normalizer_Y0 (T := T) ?_ ?_
-  · exact normalizer_le_normalizer_of_characteristic_subgroupOf hT1 h1c (Subgroup.le_normalizer hg)
-  · exact normalizer_le_normalizer_of_characteristic_subgroupOf h2B h2c
+  · exact CFSG.Quasithin.normalizer_le_normalizer_of_characteristic_subgroupOf hT1 h1c (Subgroup.le_normalizer hg)
+  · exact CFSG.Quasithin.normalizer_le_normalizer_of_characteristic_subgroupOf h2B h2c
       (normalizer_le_normalizer_baum T (Subgroup.le_normalizer hg))
 
 private theorem Ystar_le_layer : Ystar T T₁ T₂ ≤ rankThreeLayer (⊤ : Subgroup (X ⧸ gnC T)) :=

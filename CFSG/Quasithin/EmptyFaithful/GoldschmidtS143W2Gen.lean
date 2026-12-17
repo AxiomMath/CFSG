@@ -66,7 +66,7 @@ theorem numFactW_of_big_inv {F : ∀ (L : Type) [Group L], Prop}
   have h1 : Nat.card (MulAut.conj : L →* MulAut L).range ∣ Nat.card ρ.range :=
     Subgroup.card_dvd_of_le hInn
   have h2 : Nat.card (MulAut.conj : L →* MulAut L).range = Nat.card (L ⧸ Subgroup.center L) := by
-    rw [← Insp7.ker_conj_eq_center]
+    rw [← qtwoDB40_ker_conj]
     exact (Nat.card_congr
       (QuotientGroup.quotientKerEquivRange (MulAut.conj : L →* MulAut L)).toEquiv).symm
   have h3 : Nat.card ρ.range = Nat.card Gc := Nat.card_range_of_injective hρ

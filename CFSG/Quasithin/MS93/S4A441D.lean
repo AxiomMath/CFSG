@@ -5,6 +5,10 @@ public import CFSG.Quasithin.MS93.S4A432D
 public import CFSG.Quasithin.MS93.S4A44U
 public import CFSG.Quasithin.MS93.S4A432N
 public import CFSG.Quasithin.MS93.S4A44Stmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -18,28 +22,6 @@ open scoped commutatorElement Matrix Pointwise
 section Grp
 
 variable {Γ : Type*} [Group Γ]
-
-theorem card_sup_mul_card_inf {A B : Subgroup Γ}
-    (hB : B ≤ Subgroup.normalizer (A : Set Γ)) :
-    Nat.card (A ⊔ B : Subgroup Γ) * Nat.card (A ⊓ B : Subgroup Γ) = Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set Γ)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have hc : ∀ X : Subgroup Γ, X ≤ N → Nat.card (X.subgroupOf N) = Nat.card X := fun X hX =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX).toEquiv
-  have h1 := Subgroup.relIndex_mul_card (H := A.subgroupOf N)
-    (K := B.subgroupOf N ⊔ A.subgroupOf N)
-  have h2 := Subgroup.relIndex_mul_card (H := A.subgroupOf N) (K := B.subgroupOf N)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : A.subgroupOf N ≤ _)] at h1
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (Subgroup.subgroupOf_sup hAN hB).symm
-  have hinf : A.subgroupOf N ⊓ B.subgroupOf N = (A ⊓ B).subgroupOf N :=
-    Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hc _ (sup_le hAN hB), hc A hAN] at h1
-  rw [hinf, hc _ (inf_le_left.trans hAN), hc B hB] at h2
-  rw [← h1, ← h2]
-  ring
 
 end Grp
 
@@ -112,7 +94,7 @@ theorem dual_point (hb : 4 < critDist 𝔛) {F : Type} [Field F] [Fintype F]
   have hVs : Vv 𝔛 γ ≤ stab 𝔛 γ := (vv_le_qv h (by omega) hγ).trans hQs
   have hZαs : ZM 𝔛 α ≤ stab 𝔛 γ := hZαV.trans hVs
   have hUn : stab 𝔛 γ ≤ Subgroup.normalizer (Uloc h.le L γ : Set 𝔘) :=
-    stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) γ
+    stab_le_normalizer_puTrans h.le (S36.Uq_normal h) γ
   have hDn : stab 𝔛 γ ≤ Subgroup.normalizer (Dloc h.le L γ : Set 𝔘) :=
     stab_le_normalizer_puTrans h.le (S4A.Dq_normal h) γ
   have hDs : Dloc h.le L γ ≤ stab 𝔛 γ := puTrans_le_stab h.le _ γ
@@ -133,7 +115,7 @@ theorem dual_point (hb : 4 < critDist 𝔛) {F : Type} [Field F] [Fintype F]
     have := finite_qv _ h20 hβH
     have hle : Usup 𝔛 α β ≤ Qv _ β := by
       rw [Usup, zv_of_isMVtx _ hα]
-      exact commutator_le_of_le ((zm_le_qv_self _ hα hb0).trans (qv_le_qv _ h20 hα hαβ))
+      exact commutator_le_M ((zm_le_qv_self _ hα hb0).trans (qv_le_qv _ h20 hα hαβ))
         le_rfl
     exact Finite.of_injective _ (Subgroup.inclusion_injective hle)
   have hRq2 := card_usup_le_sq h hfull hφ hα hαβ
@@ -227,7 +209,7 @@ theorem dual_point (hb : 4 < critDist 𝔛) {F : Type} [Field F] [Fintype F]
     have hku : (k : 𝔘) * u * (k : 𝔘)⁻¹ ∈ Uloc h.le L γ :=
       (Subgroup.mem_normalizer_iff.mp (hUn k.2) _).mp u.2
     exact ⟨⟨_, hku⟩, ⟨hku, hkRD k hg _ hu.2⟩, natVec_conj hψ' k u ⟨_, hku⟩ rfl⟩
-  have : Finite ↥(stab 𝔛 γ) := finite_stab h hγ
+  have : Finite ↥(stab 𝔛 γ) := S310.finite_stab_of_isMVtx h hγ
   have hfinT : Finite ↥Tt := Finite.of_injective _ (Subgroup.inclusion_injective
     (inf_le_left.trans hUs))
   let f : ↥Tt → ↥Sc := fun t => ⟨natVec hψ' ⟨t, t.2.1⟩, ⟨⟨t, t.2.1⟩, t.2, rfl⟩⟩
@@ -297,7 +279,7 @@ theorem dual_point (hb : 4 < critDist 𝔛) {F : Type} [Field F] [Fintype F]
       Finite.of_injective _ (Subgroup.inclusion_injective (sup_le (inf_le_left.trans hUs) hDs))
     have hfinRiD : Finite ↥(R ⊓ Dloc h.le L γ) :=
       Finite.of_injective _ (Subgroup.inclusion_injective (inf_le_right.trans hDs))
-    have h1 := card_sup_mul_card_inf (A := Dloc h.le L γ) (B := R) (hRsR.trans hDn)
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := Dloc h.le L γ) (B := R) (hRsR.trans hDn)
     have hTD : Tt ⊓ Dloc h.le L γ = ⊥ := by
       rw [eq_bot_iff, ← hZD]
       exact inf_le_inf_right _ inf_le_left
@@ -437,7 +419,7 @@ theorem dual_local (hC : CentHyp 𝔛) (hb : 4 < critDist 𝔛) {F : Type} [Fiel
   have hγU : Usup 𝔛 γ β ≤ Uloc h.le L γ := by
     rw [usup_eq_commutator_uloc h hfull hγ hγβ]
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp
-      (hTs.trans (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) γ))
+      (hTs.trans (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) γ))
   apply le_antisymm
   · intro v hv
     have hv' : v ∈ ((Uloc h.le L γ ⊔ Dloc h.le L γ : Subgroup _) : Set 𝔘) :=

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmPlusCurtis
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQTrivType
 import CFSG.LieType.Steinberg.CurtisDatum.TorusSums
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -12,11 +13,6 @@ open CFSG.LieType.Universal.Spin CFSG.LieType.Steinberg CFSG.Quasithin.SmithCurt
 
 variable {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F] [Finite F] [CharP F 2]
   {k : Type*} [Field k] [CharP k 2]
-
-private theorem c2slomqpl_mul_self_ne_one_of_ne_one {K : Type*} [Field K] [CharP K 2] {a : K}
-    (ha : a ≠ 1) : a * a ≠ 1 := by
-  rw [← pow_two, sq_ne_one_iff]
-  exact ⟨ha, by simpa [CharTwo.neg_eq] using ha⟩
 
 include hn in
 theorem omq_omPlus_dScalar_eq_one (χ : spinGroup (quadPlus n F) → k) (i : Fin n)
@@ -60,7 +56,7 @@ theorem omq_omPlus_dScalar_eq_zero (χ : spinGroup (quadPlus n F) → k)
   have hχt : χ (torusD F hn i a) *
       χ ((weylD F hn i)⁻¹ * (torusD F hn i a)⁻¹ * weylD F hn i) ≠ 1 := by
     rw [hconj]
-    exact c2slomqpl_mul_self_ne_one_of_ne_one ha
+    exact mul_self_ne_one_of_ne_one ha
   exact CFSG.LieType.Steinberg.curtisDatumOf_dScalar_eq_zero_of_conj
     (SpinPlus.isCTGroupDatum hn) (plusDatum_steinbergExtras hn)
     (CFSG.StandardType.GGRootSpinPlus.bruhatExtras hn) 2

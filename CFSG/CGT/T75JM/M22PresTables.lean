@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.T75JM.M22PresInputs
 public import CFSG.Sporadic.Mathieu.M22
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -143,7 +144,7 @@ theorem lift_m22Gen_mem_closure (v : FreeGroup (Fin 7)) :
 theorem closure_m22Gen (h : m22TabCheck = true) :
     Subgroup.closure (Set.range m22Gen) = ⊤ := by
   have hab : Subgroup.closure ({m22a, m22b} : Set NativeSporadic.M22) = ⊤ :=
-    closure_pair_eq_top m22_eq _ _
+    closure_pair_top m22_eq _ _
   rw [eq_top_iff, ← hab, Subgroup.closure_le]
   have hA : m22a = FreeGroup.lift m22Gen (FreeGroup.mk (m22OfCodes m22SurjACodes)) := by
     rw [← wordG_m22ImgG_map_letterZ]

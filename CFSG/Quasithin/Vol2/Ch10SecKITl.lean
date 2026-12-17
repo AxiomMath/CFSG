@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch10SecKITk
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieCoprime
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.Vol2.Ch10SecKITd
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,17 +18,11 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {M T L X X₁ X₂ : Subgroup G} {n : ℕ}
 
-theorem mem_normalizer_of_map_le {W : Subgroup G} {x : G}
-    (h : W.map (MulAut.conj x).toMonoidHom ≤ W) : x ∈ Subgroup.normalizer (W : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  exact Subgroup.eq_of_le_of_card_ge h (by
-    rw [Subgroup.card_map_of_injective (MulAut.conj x).injective])
-
 theorem le_normalizer_sup (hT : IsSylowTwoOf T M) (hL : L ∈ cComp M) (hX : X ∈ lFamily T)
     (hXL : X ≤ L) (h : IsNatBlock X n) (hB : X ⊓ pCoreOf 2 L = blockU X) {V : Subgroup G}
     (hVQ : V ≤ pCoreOf 2 L) : X ≤ Subgroup.normalizer ((blockU X ⊔ V : Subgroup G) : Set G) := by
   intro x hx
-  apply mem_normalizer_of_map_le
+  apply CFSG.mem_normalizer_of_map_le
   rw [Subgroup.map_sup]
   refine sup_le ?_ ?_
   · rintro _ ⟨u, hu, rfl⟩
@@ -47,7 +45,7 @@ theorem le_centralizer_of_le_sup (h : IsNatBlock X n) {Q W : Subgroup G} (hQ : I
     (hle : X ≤ Subgroup.centralizer (W : Set G) ⊔ Q) :
     X ≤ Subgroup.centralizer (W : Set G) := by
   have hQC : Q ≤ Subgroup.normalizer (Subgroup.centralizer (W : Set G) : Set G) :=
-    hQW.trans (Vol2Native.L239.Lie.normalizer_le_normalizer_centralizer W)
+    hQW.trans (normalizer_le_centralizer_normalizer W)
   have hrep : ∀ x ∈ X, ∃ q ∈ Q, ∀ w ∈ W, x * w * x⁻¹ = q * w * q⁻¹ := by
     intro x hx
     have hx' : x ∈ ((Subgroup.centralizer (W : Set G) ⊔ Q : Subgroup G) : Set G) := hle hx
@@ -101,19 +99,13 @@ theorem le_centralizer_of_le_sup (h : IsNatBlock X n) {Q W : Subgroup G} (hQ : I
   exact Subgroup.mem_subgroupOf.mp this
 
 omit [Finite G] in
-theorem modO2Image_sup (hX₁L : X₁ ≤ L) (hX₂L : X₂ ≤ L) :
-    modO2Image L (X₁ ⊔ X₂) = modO2Image L X₁ ⊔ modO2Image L X₂ := by
-  unfold modO2Image
-  rw [Subgroup.subgroupOf_sup hX₁L hX₂L, Subgroup.map_sup]
-
-omit [Finite G] in
 theorem le_pCoreOf_of_modO2Image_eq_bot {K : Subgroup G} (hKL : K ≤ L)
     (h : modO2Image L K = ⊥) : K ≤ pCoreOf 2 L := by
   intro k hk
   have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥L) ⟨k, hKL hk⟩ ∈ modO2Image L K :=
     ⟨⟨k, hKL hk⟩, hk, rfl⟩
   rw [h, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-  exact (C1Pack.coe_mem_pCoreOf_iff L _).mpr h1
+  exact (H13.U3.GC137.mem_pCoreOf_iff_gc L _).mpr h1
 
 theorem false_of_typeB_pair (hT : IsSylowTwoOf T M) (hL : L ∈ cComp M)
     (hX₁ : X₁ ∈ lFamily T) (hX₂ : X₂ ∈ lFamily T) (hX₁L : X₁ ≤ L) (hX₂L : X₂ ≤ L)
@@ -151,7 +143,7 @@ theorem false_of_typeB_pair (hT : IsSylowTwoOf T M) (hL : L ∈ cComp M)
     norm_num at this ⊢
     exact this
   have hQW : Q ≤ Subgroup.normalizer (W : Set G) := fun q hq =>
-    Vol2Native.L239.Lie.mem_normalizer_sup (hQN₁ hq) (hQN₂ hq)
+    mem_normalizer_sup' (hQN₁ hq) (hQN₂ hq)
   have hX₁W : X₁ ≤ Subgroup.normalizer (W : Set G) :=
     le_normalizer_sup hT hL hX₁ hX₁L h₁ hB₁ hU₂Q
   have hX₂W : X₂ ≤ Subgroup.normalizer (W : Set G) := by
@@ -167,8 +159,8 @@ theorem false_of_typeB_pair (hT : IsSylowTwoOf T M) (hL : L ∈ cComp M)
     exact ⟨x, Subgroup.mem_subgroupOf.mpr (hAB (Subgroup.mem_subgroupOf.mp hx)), rfl⟩
   have hHK : H ≤ Subgroup.normalizer ((H ⊓ C : Subgroup G) : Set G) := fun h hh =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hh,
-      Vol2Native.L239.Lie.normalizer_le_normalizer_centralizer W (hHW hh)⟩
-  have hHbe : modO2Image L H = modO2Image L X₁ ⊔ modO2Image L X₂ := modO2Image_sup hX₁L hX₂L
+      normalizer_le_centralizer_normalizer W (hHW hh)⟩
+  have hHbe : modO2Image L H = modO2Image L X₁ ⊔ modO2Image L X₂ := H13.L32A.R727.modO2Image_sup hX₁L hX₂L
   have hKb : modO2Image L (H ⊓ C) ≤ modO2Image L X₁ ⊔ modO2Image L X₂ :=
     hHbe ▸ hmono inf_le_left
   have hKbn : ((modO2Image L (H ⊓ C)).subgroupOf (modO2Image L X₁ ⊔ modO2Image L X₂)).Normal := by

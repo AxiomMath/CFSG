@@ -6,6 +6,8 @@ public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.LinearAlgebra.LinearGroups.LinearTwo
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -109,28 +111,15 @@ theorem torusElement_pow' (i : Fin (Tag.rank .G2)) (s : Kˣ) (m : ℕ) :
     torusElement .G2 K i s ^ m = torusElement .G2 K i (s ^ m) :=
   ((torusHom K i).map_pow s m).symm
 
-theorem card_sub_one_odd [Finite K] [CharP K 2] : Odd (Nat.card K - 1) := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hp, hn⟩ := FiniteField.card K 2
-  rw [Nat.card_eq_fintype_card, hn]
-  have hev : Even (2 ^ (n : ℕ)) := (Nat.even_pow' n.ne_zero).2 even_two
-  exact Nat.Even.sub_odd (Nat.one_le_two_pow) hev odd_one
-
-theorem unit_pow_card_sub_one [Finite K] (a : Kˣ) : a ^ (Nat.card K - 1) = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  refine Units.ext ?_
-  rw [Units.val_pow_eq_pow_val, Units.val_one, Nat.card_eq_fintype_card]
-  exact FiniteField.pow_card_sub_one_eq_one _ a.ne_zero
-
 theorem Tg_odd_order [Finite K] [CharP K 2] {t : adjointGroup .G2 K} (ht : t ∈ Tg K) :
     Odd (orderOf t) := by
   obtain ⟨a, b, rfl⟩ := mem_Tg_iff.1 ht
   have hcomm : Commute (torusElement .G2 K e0 a) (torusElement .G2 K e1 b) :=
     torusElement_comm e0 e1 a b
   have h : (torusElement .G2 K e0 a * torusElement .G2 K e1 b) ^ (Nat.card K - 1) = 1 := by
-    rw [hcomm.mul_pow, torusElement_pow', torusElement_pow', unit_pow_card_sub_one,
-      unit_pow_card_sub_one, torusElement_one_eq, torusElement_one_eq, mul_one]
-  exact Odd.of_dvd_nat card_sub_one_odd (orderOf_dvd_of_pow_eq_one h)
+    rw [hcomm.mul_pow, torusElement_pow', torusElement_pow', GroupTheory.WeirSylow.units_pow_card_sub_one,
+      GroupTheory.WeirSylow.units_pow_card_sub_one, torusElement_one_eq, torusElement_one_eq, mul_one]
+  exact Odd.of_dvd_nat odd_card_sub_one (orderOf_dvd_of_pow_eq_one h)
 
 @[expose] noncomputable def Wg (K : Type) [Field K] : adjointGroup .G2 K :=
   weylElement .G2 K e0 * weylElement .G2 K e1

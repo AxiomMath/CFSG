@@ -6,6 +6,7 @@ public import CFSG.GH74.E2.Local
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -70,21 +71,6 @@ theorem conjNormal_surjective {C : Type} [Group C] [Finite C] {K : Subgroup C} [
       exact huInn (this huR)
   have hRtop : R = ⊤ := Subgroup.index_eq_one.1 hRidx
   exact MonoidHom.range_eq_top.1 hRtop
-
-theorem zpowers_involution {X : Type*} [Group X] {x : X} (hx2 : x * x = 1) :
-    ∀ y ∈ Subgroup.zpowers x, y = 1 ∨ y = x := by
-  intro y hy
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  have h2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hx2
-  obtain ⟨k, hk⟩ : ∃ k : ℤ, m = 2 * k ∨ m = 2 * k + 1 := by
-    rcases Int.even_or_odd' m with ⟨k, hk | hk⟩
-    · exact ⟨k, Or.inl hk⟩
-    · exact ⟨k, Or.inr hk⟩
-  rcases hk with hk | hk
-  · left
-    rw [hk, zpow_mul, h2, one_zpow]
-  · right
-    rw [hk, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
 
 theorem card_sup_zpowers_of_normal {X : Type} [Group X] [Finite X] (N : Subgroup X) [N.Normal]
     {x : X} (hx2 : x * x = 1) (hxN : x ∉ N) :

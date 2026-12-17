@@ -6,10 +6,8 @@ public import CFSG.ClassicalInvolution.SmallCases.Sporadic.Normalizer
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.J2Data
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutOddCore
 public import CFSG.Sporadic.Schreier.RuEnum
-public import Certificates.Certificate10019
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.J2Inputs
 public import Certificates.Certificate9308
-public import Certificates.Certificate3139
 public meta import CFSG.ClassicalInvolution.SmallCases.Sporadic.ChainTools
 public meta import CFSG.ClassicalInvolution.SmallCases.Sporadic.J2Data
 public meta import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutCheck
@@ -65,10 +63,6 @@ theorem nChain_ok : rawChainOK 315 (nStrong.extract 0 3) nStrong
 theorem cent2A_ok :
     rawChainOK 315 (cent2AStrong.extract 0 2) cent2AStrong
     (([0, 1, 2] : List (Fin 315)).map Fin.val).toArray cent2AWords 4 = true := cent2A_check.1
-
-theorem cent2B_ok :
-    rawChainOK 315 (cent2BStrong.extract 0 2) cent2BStrong
-    (([0, 3] : List (Fin 315)).map Fin.val).toArray cent2BWords 4 = true := cent2B_check.1
 
 theorem uStrong_size : uStrong.size = 4 := by simp [uStrong]
 

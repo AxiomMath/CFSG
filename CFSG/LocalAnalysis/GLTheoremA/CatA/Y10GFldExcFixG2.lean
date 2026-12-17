@@ -10,6 +10,7 @@ public import CFSG.LieType.Steinberg.G2.Perfect
 public import CFSG.Quasithin.Recognition.CertG2Two
 public import CFSG.Quasithin.Recognition.CertU33Simple
 public import CFSG.Quasithin.Background.B5FinG2U33
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -22,34 +23,8 @@ open CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Blueprint.Chevalley (Tag adjointGroup IsRoot)
 open CFSG.LieType.Chevalley (entrywiseAdjointAut fixedFieldImage fixedFieldImage_le fixedFieldImageEquiv entrywiseFixedGroup_eq_fixedFieldImage_of_ringChar_two center_adjointGroup_eq_bot fixSubfield)
 
-theorem fixG2_commutator_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) :
-    Nonempty (↥(commutator A) ≃* ↥(commutator B)) := by
-  have hr : e.toMonoidHom.range = ⊤ := MonoidHom.range_eq_top.2 e.surjective
-  have h : (commutator A).map e.toMonoidHom = commutator B := by
-    rw [map_commutator_eq, hr, commutator_def]
-  exact ⟨(Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).trans
-    (MulEquiv.subgroupCongr h)⟩
-
 section G2
 
-
-theorem fixG2_fixed_equiv {K : Type} [Field K] [Finite K] {n : ℕ} (_hn : 1 ≤ n)
-    (hK : Nat.card K = 2 ^ n) (σ : K ≃+* K) :
-    Nonempty (adjointGroup Tag.G2 (fixSubfield σ) ≃*
-      ↥(ggAutFixedSubgroup (entrywiseAdjointAut Tag.G2 σ))) := by
-  have : Fintype K := Fintype.ofFinite K
-  have hcharP : CharP K 2 :=
-    charP_of_card_eq_prime_pow (p := 2) (f := n)
-      (by rw [← Nat.card_eq_fintype_card]; exact hK)
-  have hchar : ringChar K = 2 := ringChar.eq K 2
-  have hfix : ggAutFixedSubgroup (entrywiseAdjointAut Tag.G2 σ) =
-      (fixedFieldImage Tag.G2 σ).subgroupOf (adjointGroup Tag.G2 K) := by
-    rw [gff_ggAutFixedSubgroup_eq_entrywiseFixedGroup Tag.G2 σ,
-      entrywiseFixedGroup_eq_fixedFieldImage_of_ringChar_two (Or.inl rfl) hchar σ]
-  have hJC : fixedFieldImage Tag.G2 σ ≤ adjointGroup Tag.G2 K :=
-    fun x hx => (fixedFieldImage_le hx).1
-  exact ⟨(fixedFieldImageEquiv (τ := Tag.G2) σ).trans
-    ((Subgroup.subgroupOfEquivOfLe hJC).symm.trans (MulEquiv.subgroupCongr hfix.symm))⟩
 
 theorem fixG2_chevFixGroupOn {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 1 ≤ n)
     (hK : Nat.card K = 2 ^ n) {p : ℕ} (_hp : 0 < p) :
@@ -69,7 +44,7 @@ theorem fixG2_chevFixGroupOn {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 1 �
   obtain ⟨-, hcard⟩ := CFSG.RankThree.Chevalley.SteinbergBT.card_fixSubfield (p := 2) (f := n)
     Nat.prime_two hn hK σ
   rw [hσp] at hcard
-  obtain ⟨E⟩ := fixG2_fixed_equiv hn hK σ
+  obtain ⟨E⟩ := T156.g2_fixed_equiv hn hK σ
   let m : LargeEvenCenterQuot (adjointGroup Tag.G2 K) ≃* adjointGroup Tag.G2 K :=
     centerQuotEquivOfBot center_adjointGroup_eq_bot
   have key : ∀ x, ((1 : MulAut (adjointGroup Tag.G2 K)) * entrywiseAdjointAut Tag.G2 σ * 1⁻¹)
@@ -144,7 +119,7 @@ theorem fixGapG2_holds : FixGapG2 := by
       exact ⟨k, hkF, hkfin, hk2, ⟨eD.symm⟩⟩
     have e1 : ↥(ggFixDer f) ≃* ↥⁅adjointGroup Tag.G2 k, adjointGroup Tag.G2 k⁆ :=
       (ggCommutatorEquiv (ggFixSub f)).trans
-        ((fixG2_commutator_mulEquiv E).some.symm.trans
+        ((mulEquiv_commutator E).some.symm.trans
           (ggCommutatorEquiv (adjointGroup Tag.G2 k)).symm)
     refine ⟨CFSG.Blueprint.DerivedCentralQuotient (adjointGroup Tag.G2 k), inferInstance,
       (⟨.G2der, 0, 1⟩ : LargeEvenLabel), hsimp, hnab, ⟨le_refl _, rfl, rfl⟩, ?_, hlab,

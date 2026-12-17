@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.SpMatAlg
 public import Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -104,16 +106,16 @@ theorem false_of_perm_order_fifteen (σ : Equiv.Perm (Fin 8)) (h0 : σ 0 = 0) (h
     · exact absurd (h ▸ pow_orderOf_eq_one σ) h3
     · exact absurd (h ▸ pow_orderOf_eq_one σ) h5
     · rfl
-  have hsupp : σ.support.card ≤ 7 := by
-    have hsub : σ.support ⊆ Finset.univ.erase 0 := fun x hx =>
-      Finset.mem_erase.mpr ⟨fun h => Equiv.Perm.mem_support.mp hx (h ▸ h0), Finset.mem_univ _⟩
-    calc σ.support.card ≤ (Finset.univ.erase (0 : Fin 8)).card := Finset.card_le_card hsub
+  have hsupp : σ.supportFinset.card ≤ 7 := by
+    have hsub : σ.supportFinset ⊆ Finset.univ.erase 0 := fun x hx =>
+      Finset.mem_erase.mpr ⟨fun h => Equiv.Perm.mem_supportFinset_iff.mp hx (h ▸ h0), Finset.mem_univ _⟩
+    calc σ.supportFinset.card ≤ (Finset.univ.erase (0 : Fin 8)).card := Finset.card_le_card hsub
       _ = 7 := by simp
   have hmem : ∀ a ∈ σ.cycleType, a = 3 ∨ a = 5 := by
     intro a ha
     have h1 : a ∣ 15 := hord ▸ Equiv.Perm.dvd_of_mem_cycleType ha
     have h2 := Equiv.Perm.two_le_of_mem_cycleType ha
-    have h7 : a ≤ 7 := (Equiv.Perm.le_card_support_of_mem_cycleType ha).trans hsupp
+    have h7 : a ≤ 7 := (Equiv.Perm.le_card_supportFinset_of_mem_cycleType ha).trans hsupp
     interval_cases a <;> first | exact Or.inl rfl | exact Or.inr rfl | norm_num at h1
   have hlcm := σ.lcm_cycleType
   have h3m : 3 ∈ σ.cycleType := by
@@ -149,14 +151,6 @@ section Rep
 
 @[expose] def rep8 (ε : ZMod 3) : Fin 8 → ZMod 3 := fun i => if i = 0 then ε else 1
 
-theorem mul_self_of_ne_zero {a : ZMod 3} (ha : a ≠ 0) : a * a = 1 := by
-  revert a
-  decide
-
-theorem eq_one_or_of_ne_zero {a : ZMod 3} (ha : a ≠ 0) : a = 1 ∨ a = -1 := by
-  revert a
-  decide
-
 theorem card_filter_val_lt (w : ℕ) (hw : w ≤ 8) :
     (Finset.univ.filter fun i : Fin 8 => (i : ℕ) < w).card = w := by
   interval_cases w <;> decide
@@ -191,7 +185,7 @@ theorem exists_spMat_mulVec_eq_repW (v : Fin 8 → ZMod 3) (hv : wt v ≤ 7) :
     omega
   have hP : (∏ i ∈ S, v i) * (∏ i ∈ S, v i) = 1 := by
     rw [← Finset.prod_mul_distrib]
-    exact Finset.prod_eq_one fun i hi => mul_self_of_ne_zero ((hmemS i).mp hi)
+    exact Finset.prod_eq_one fun i hi => sign_sq ((hmemS i).mp hi)
   refine ⟨σ, fun x => (if x ∈ S then v x else 1) * (if x = j₀ then ∏ i ∈ S, v i else 1),
     fun x => ?_, ?_, ?_⟩
   · show _ * _ = 1 ∨ _ * _ = -1
@@ -214,7 +208,7 @@ theorem exists_spMat_mulVec_eq_repW (v : Fin 8 → ZMod 3) (hv : wt v ≤ 7) :
     by_cases hy : σ.symm i ∈ S
     · have hiT : i ∈ T := hi ▸ (hσS _).mp hy
       have hne : σ.symm i ≠ j₀ := fun h => hj₀ (h ▸ hy)
-      rw [ite_eq_left hy, ite_eq_right hne, mul_one, mul_self_of_ne_zero ((hmemS _).mp hy)]
+      rw [ite_eq_left hy, ite_eq_right hne, mul_one, sign_sq ((hmemS _).mp hy)]
       exact (ite_eq_left ((hmemT i).mp hiT)).symm
     · have hiT : i ∉ T := fun h => hy ((hσS _).mpr (hi.symm ▸ h))
       have hv0 : v (σ.symm i) = 0 := by
@@ -235,7 +229,7 @@ theorem exists_spMat_mulVec_eq_rep8 (v : Fin 8 → ZMod 3) (hv : wt v = 8) :
     omega
   have hP : (∏ i, v i) * (∏ i, v i) = 1 := by
     rw [← Finset.prod_mul_distrib]
-    exact Finset.prod_eq_one fun i _ => mul_self_of_ne_zero (hv0 i)
+    exact Finset.prod_eq_one fun i _ => sign_sq (hv0 i)
   refine ⟨1, fun x => (if x = 0 then ∏ i, v i else 1) * v x, fun x => ?_, ?_, ?_⟩
   · show _ * _ = 1 ∨ _ * _ = -1
     have h1 : (if x = 0 then ∏ i, v i else 1) = 1 ∨ (if x = 0 then ∏ i, v i else 1) = -1 := by
@@ -249,7 +243,7 @@ theorem exists_spMat_mulVec_eq_rep8 (v : Fin 8 → ZMod 3) (hv : wt v = 8) :
   · rw [spMat_mulVec]
     funext i
     simp only [← Equiv.Perm.inv_def 1, inv_one, Equiv.Perm.one_apply]
-    rw [mul_assoc, mul_self_of_ne_zero (hv0 i), mul_one]
+    rw [mul_assoc, sign_sq (hv0 i), mul_one]
     first | rfl
 
 theorem card_wt_one : (Finset.univ.filter fun v : Fin 8 → ZMod 3 => wt v = 1).card = 16 := by

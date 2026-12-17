@@ -99,7 +99,7 @@ theorem le_iSup_conj_of_not_central {J W : Subgroup Q} (hJq : CFSG.Open.IsQuasis
     simpa [mul_assoc] using this
   have hnorm : (Ncl.subgroupOf J).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hNJ).2 hJN
-  rcases normal_le_center_or_eq_top' hJq (Ncl.subgroupOf J) with hc | htop
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hJq (Ncl.subgroupOf J) with hc | htop
   · exfalso
     obtain ⟨w, hwW, hwJ, hwc⟩ := hnc
     apply hwc

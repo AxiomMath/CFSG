@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT8V4
 public import CFSG.ClassicalInvolution.Asc77.AscT8V5
 public import CFSG.ClassicalInvolution.Asc77.AscT8W2
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 
 public section
 
@@ -21,28 +22,6 @@ section Triv
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
   {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G} {z t : G}
 
-
-theorem oddCoreOf_inf_le_oddCoreOf {L Y : Subgroup G} (hLY : L ≤ Y) :
-    oddCoreOf Y ⊓ L ≤ oddCoreOf L := by
-  set N : Subgroup G := oddCoreOf Y ⊓ L with hN
-  have hNL : N ≤ L := inf_le_right
-  have hnorm : L ≤ Subgroup.normalizer (N : Set G) := by
-    intro u hu
-    rw [Subgroup.mem_normalizer_iff]
-    intro n
-    have hu' : u ∈ Y := hLY hu
-    have h1 := mem_normalizer_oddCoreOf hu'
-    constructor
-    · rintro ⟨hn1, hn2⟩
-      refine ⟨(Subgroup.mem_normalizer_iff.mp h1 n).mp hn1, ?_⟩
-      exact L.mul_mem (L.mul_mem hu hn2) (L.inv_mem hu)
-    · rintro ⟨hn1, hn2⟩
-      refine ⟨(Subgroup.mem_normalizer_iff.mp h1 n).mpr hn1, ?_⟩
-      have := L.mul_mem (L.mul_mem (L.inv_mem hu) hn2) hu
-      simpa [mul_assoc] using this
-  have hodd : Odd (Nat.card N) :=
-    (oddCoreOf_odd_natCard Y).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
-  exact fun x hx => T8V.le_oddCoreOf_of_normal_odd' hNL hnorm hodd hx
 
 theorem mem_oddCoreOf_layerRes_of_mk_mem {a : G} {M : Subgroup G} (hM : T8.XMem Ω a M)
     (c : ↥(T8.layerJoin Ω a)) (hcM : (c : G) ∈ T8.layerRes a M)

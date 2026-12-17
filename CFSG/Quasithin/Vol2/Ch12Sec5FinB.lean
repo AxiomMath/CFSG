@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec5FinA
 public import CFSG.Quasithin.H13.U3L14Grp
 public import CFSG.Quasithin.Vol2.Ch12Sec5L2G
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -55,10 +58,6 @@ theorem exists_surj_of_quot {X V : Subgroup G} {Q : Type*} [Group Q]
 theorem commutator_mem_sl2 : ∀ a b : Matrix.SpecialLinearGroup (Fin 2) (ZMod 2),
     a * b * a⁻¹ * b⁻¹ = 1 ∨ a * b * a⁻¹ * b⁻¹ = sl2Three ∨
       a * b * a⁻¹ * b⁻¹ = sl2Three * sl2Three := by
-  decide
-
-theorem card_sl2 : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod 2)) = 6 := by
-  rw [Nat.card_eq_fintype_card]
   decide
 
 theorem le_ker_snd_of_perfect
@@ -150,7 +149,7 @@ theorem le_sup_of_prod {M L₁ T : Subgroup G} {b : G}
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer hOL).mpr ?_
     have hchar : (CFSG.Open.pCore 2 ↥L₁).Characteristic := by
       infer_instance
-    exact hL₁n.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    exact hL₁n.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.Open.pCore 2 ↥L₁))
   have hO2 : IsPGroup 2 ↥O :=
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L₁).of_equiv
@@ -202,7 +201,7 @@ theorem le_sup_of_prod {M L₁ T : Subgroup G} {b : G}
     simpa [hy] using this
   have hyo : orderOf y = 3 := by
     have h1 : orderOf y ∣ 3 ^ k := orderOf_dvd_of_pow_eq_one hy3
-    have h2 : orderOf y ∣ 6 := card_sl2 ▸ orderOf_dvd_natCard y
+    have h2 : orderOf y ∣ 6 := FFC.card_sl2_two ▸ orderOf_dvd_natCard y
     obtain ⟨i, hi, hie⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp h1
     have hy1' : orderOf y ≠ 1 := fun h => hy1 (orderOf_eq_one_iff.mp h)
     rcases i with _ | _ | i
@@ -237,7 +236,7 @@ theorem le_sup_of_prod {M L₁ T : Subgroup G} {b : G}
         (Matrix.SpecialLinearGroup (Fin 2) (ZMod 2)))).index = 2 := by
     rw [Subgroup.index_comap_of_surjective _ Prod.snd_surjective]
     have h := Subgroup.index_mul_card (Subgroup.zpowers y)
-    rw [Nat.card_zpowers, hyo, card_sl2] at h
+    rw [Nat.card_zpowers, hyo, FFC.card_sl2_two] at h
     omega
   have hidx : (Y.map π).index = 1 := by
     have h1 := Subgroup.index_dvd_of_le hYimg
@@ -281,9 +280,9 @@ theorem mi_le_sup (h1222 : Stmt12_2_2) {T L V : Subgroup G} {F : Frame125 T L V}
   have hL₁M : li L F.V1 ≤ mi T L F.V1 :=
     (Subgroup.map_subtype_le _).trans (inf_le_inf_right _ le_sup_left)
   have hT : QuasithinUnique.IsSylowTwoOf T (mi T L F.V1) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hH.hyp.sylow hTM
+    isSylowTwoOf_of_isSylowTwo hH.hyp.sylow hTM
   exact le_sup_of_prod π hπ hker hL₁M (inf_le_right.trans hG₁N) hL₁c.2.1
-    (U3.not_isPGroup_of_perfect hL₁c.2.1 hL₁c.1) hbM hb3 hb1 hbc hT
+    (not_isPGroup_two_of_perfect hL₁c.2.1 hL₁c.1) hbM hb3 hb1 hbc hT
 
 end S125Fin
 

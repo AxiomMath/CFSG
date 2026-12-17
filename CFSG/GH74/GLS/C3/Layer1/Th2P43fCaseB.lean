@@ -44,12 +44,12 @@ theorem fuses_case_b [Finite G] (hG : C3Hyp G) {y : G} (hs : Th2Std x y K T S)
     · exact ⟨1, one_mem _, by rw [huz]; group⟩
     · exact F.frat_lift hD hθ hu hu1 huz
   have hDaP : ∀ q ∈ conjugate D a, q ∈ conjugate (T ⊓ K) a := fun q hq => by
-    rw [mem_conjugate_iff'] at hq ⊢
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hq ⊢
     exact hD.1 hq
   obtain ⟨u, hu, q, hq, hbuq⟩ :=
-    CFSG.GH74.GLS.C3.Layer1.Bk.mem_sup_of_commute
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp
       (fun d hd q hq => F.core.comm_P_conj d (hD.1 hd) q (hDaP q hq)) hbB
-  have hwD : a * q * a⁻¹ ∈ D := mem_conjugate_iff'.1 hq
+  have hwD : a * q * a⁻¹ ∈ D := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hq
   have hq' : q = a⁻¹ * (a * q * a⁻¹) * a := by group
   by_cases hw1 : a * q * a⁻¹ = 1
   · have hq1 : q = 1 := by rw [hq', hw1]; group

@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecATorus
 public import CFSG.Quasithin.Vol2.Ch10SecAFactsOrthEmb
 public import CFSG.Quasithin.Vol2.Ch10SecAFactsTorus
 public import CFSG.Quasithin.Vol2.Ch10SecALiftSyl
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 

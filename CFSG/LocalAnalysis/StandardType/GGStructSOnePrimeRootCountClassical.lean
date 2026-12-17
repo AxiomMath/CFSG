@@ -309,7 +309,7 @@ theorem ggRootInvolCountTag_PSp : GGRootInvolCountTag .PSp := by
     rw [← Nat.card_eq_fintype_card, GaloisField.card 2 f (by omega)]
   have hψ : Function.Injective ψ' := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    exact hker'.trans (center_statedSp_eq_bot (K := GaloisField 2 f) n).le
+    exact hker'.trans (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := GaloisField 2 f) n).le
   obtain ⟨hr2, γ, hγ, u, hru⟩ := hr'
   obtain ⟨-, ⟨x, hx, rfl⟩, rfl⟩ := hru
   have hx1 : x ≠ 1 := by

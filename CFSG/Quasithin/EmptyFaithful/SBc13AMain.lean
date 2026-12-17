@@ -24,7 +24,7 @@ theorem gap3Pair_of_shapeOne (hset : Setup14615 T M H H₁ H₂ K₁ K₂ s)
   have hC : conjSub x K₂ ∈ cComp (mcOf T) := conjSub_mem_cComp_of_mem hc₂ hx
   have hle : conjSub x K₂ ≤ K₁ ⊔ K₂ :=
     calc conjSub x K₂ ≤ conjSub x (K₁ ⊔ K₂) := conjSub_mono x le_sup_right
-      _ = K₁ ⊔ K₂ := conjSub_eq_of_mem_normalizer (hKz hx)
+      _ = K₁ ⊔ K₂ := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hKz hx)
   rcases eq_or_eq_of_mem_cComp_of_le_sup hc₁ hc₂ hC hle with h | h
   · exact Or.inr h
   · exact Or.inl h

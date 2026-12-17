@@ -70,7 +70,7 @@ theorem comm_mem_of_campbell (h : TwoSys A B z V c V₂)
     exact (oddOrderSubgroup H).mul_mem o1 o2
   have hcard : Nat.card X ≤ 4 := hcamp X hXodd (hR2.to_le hXR)
   have hab : ∀ a ∈ V₂, ∀ b ∈ V₂, a * b = b * a := fun a ha b hb =>
-    isElemAbelian_comm h.nat₂.reduced.2.2.1 ha hb
+    StandardType.a8nr_comm_of_mem h.nat₂.reduced.2.2.1 ha hb
   have hyV : ∀ x ∈ V₂, y * x * y⁻¹ ∈ V₂ := fun x hx =>
     (Subgroup.mem_normalizer_iff.mp (h.nat₂.reduced.2.1 hyB) x).mp hx
   have hNX : V₂ ≤ X := fun n hn => by

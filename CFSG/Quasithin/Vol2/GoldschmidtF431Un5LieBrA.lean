@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Un5System
 public import CFSG.Quasithin.Vol2.GoldschmidtF431BNYam
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsModU5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -34,16 +36,6 @@ noncomputable def un5Abs : SU (unitaryInvolution F 2 2) 5 ⧸
 
 variable (ζ : traceZero (unitaryInvolution F 2 2)) [Fact ((ζ : F) ≠ 0)]
 
-theorem map_map_symm {G H : Type*} [Group G] [Group H] (e : G ≃* H) (M : Subgroup G) :
-    (M.map e.toMonoidHom).map e.symm.toMonoidHom = M := by
-  ext x
-  simp only [Subgroup.mem_map]
-  constructor
-  · rintro ⟨_, ⟨m, hm, rfl⟩, rfl⟩
-    simpa using hm
-  · intro hx
-    exact ⟨e x, ⟨x, hx, rfl⟩, by simp⟩
-
 theorem exists_un5Eps :
     ∃ ε : hypPSU (un5FD hF) 2 1 ≃* SU (unitaryInvolution F 2 2) 5 ⧸
         Subgroup.center (SU (unitaryInvolution F 2 2) 5),
@@ -69,7 +61,7 @@ theorem exists_un5Eps :
       rw [Subgroup.map_map]
       rfl
     rw [this, ← hX]
-    exact map_map_symm (un5Abs hF) X
+    exact map_symm_map_mulEquiv (un5Abs hF) X
   refine ⟨ε, key _ _ hcU, ?_⟩
   rcases hcP with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact Or.inl ⟨key _ _ h1, key _ _ h2⟩

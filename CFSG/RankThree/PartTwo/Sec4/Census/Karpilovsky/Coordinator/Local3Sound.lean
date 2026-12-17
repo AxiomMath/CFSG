@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.Local3Check
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.LocalWitness
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -11,15 +14,6 @@ open CFSG.SectionRank CFSG.SectionRank.Native CFSG.SectionRank.LocalWitness CFSG
 open scoped Matrix
 
 section Push
-
-theorem push_getElem!_lt {α : Type} [Inhabited α] (A : Array α) (x : α) {i : Nat}
-    (h : i < A.size) : (A.push x)[i]! = A[i]! := by
-  rw [getElem!_pos (A.push x) i (by simpa using Nat.lt_succ_of_lt h), getElem!_pos A i h,
-    Array.getElem_push_lt]
-
-theorem push_getElem!_size {α : Type} [Inhabited α] (A : Array α) (x : α) :
-    (A.push x)[A.size]! = x := by
-  rw [getElem!_pos (A.push x) A.size (by simp), Array.getElem_push_eq]
 
 theorem xor_one_eq (c : Nat) : c ^^^ 1 = if c % 2 = 0 then c + 1 else c - 1 := by
   apply Nat.eq_of_testBit_eq
@@ -87,15 +81,15 @@ theorem extendLetters_spec : ∀ (ds : List (List Nat)) {L : Array M}
       intro c hc
       rw [hsz'] at hc
       by_cases hc0 : c < L.size
-      · rw [push_getElem!_lt _ _ (by simp; omega), push_getElem!_lt _ _ hc0]
+      · rw [get!_push_lt _ _ (by simp; omega), get!_push_lt _ _ hc0]
         exact hL c hc0
       · by_cases hc1 : c = L.size
         · subst hc1
-          rw [push_getElem!_lt _ _ (by simp), push_getElem!_size]
+          rw [get!_push_lt _ _ (by simp), get!_push_eq]
           exact h1
         · have : c = L.size + 1 := by omega
           subst this
-          have := push_getElem!_size (L.push (evalLetters O L w)) (evalLetters O L (invCodes w))
+          have := get!_push_eq (L.push (evalLetters O L w)) (evalLetters O L (invCodes w))
           simp only [Array.size_push] at this
           rw [this]
           exact h2
@@ -178,19 +172,19 @@ theorem orbVecs_spec (gens : Array M) (w0 : V) (par lab : Array Nat) :
       · subst hn
         rw [show (0 : Nat) = A.size by rw [hs]]
         simp
-      · rw [push_getElem!_lt A _ (by rw [hs]; omega)]
+      · rw [get!_push_lt A _ (by rw [hs]; omega)]
         exact h0 0 (by omega) rfl
     · by_cases hin : i < n
       · have hpn : par[i]! < A.size := by rw [hs]; omega
-        rw [push_getElem!_lt A _ (by rw [hs]; exact hin), push_getElem!_lt A _ hpn]
+        rw [get!_push_lt A _ (by rw [hs]; exact hin), get!_push_lt A _ hpn]
         exact hst i hin hpos hp
       · have hi' : i = n := by omega
         subst hi'
         have hpn : par[i]! < A.size := by rw [hs]; exact hp
-        have e1 := push_getElem!_size A
+        have e1 := get!_push_eq A
           (if i = 0 then w0 else O.vmul A[par[i]!]! gens[lab[i]!]!)
         rw [hs] at e1
-        rw [e1, push_getElem!_lt A _ hpn, ite_eq_right hpos.ne']
+        rw [e1, get!_push_lt A _ hpn, ite_eq_right hpos.ne']
 
 variable {p d : Nat} (Sp : OpsSpec O p d)
   {G : Type*} [Group G] [Finite G] (φ : G →* Matrix (Fin d) (Fin d) (ZMod p))

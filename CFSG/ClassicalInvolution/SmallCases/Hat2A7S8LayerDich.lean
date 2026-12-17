@@ -6,6 +6,8 @@ import CFSG.ClassicalInvolution.Q3.Q3T6CoreLift
 import CFSG.ClassicalInvolution.Asc77.AscT8Y1Eng
 public import CFSG.ClassicalInvolution.Asc77.AscE184Basic
 public import CFSG.ClassicalInvolution.Uniform.UHypOmegaGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
 
 public section
 
@@ -24,12 +26,6 @@ open scoped commutatorElement
 section Lift
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {N : Subgroup G} [N.Normal]
-
-theorem exists_conj_of_map_eq_gen (hΩ : HypOmegaGen Ω) (hN : Odd (Nat.card N))
-    {K L : Subgroup G} (hK : K ∈ Ω) (hL : L ∈ Ω)
-    (h : K.map (QuotientGroup.mk' N) = L.map (QuotientGroup.mk' N)) :
-    ∃ n ∈ N, L = conjSub n K :=
-  CFSG.ClassicalInvolution.Q3.Q3T6.exists_conj_of_map_eq_gen hΩ hN hK hL h
 
 end Lift
 
@@ -72,7 +68,7 @@ theorem LayerFam.hypOmegaModU (hF : LayerFam Ω x Λ) (hL : LayerHyp Ω x) :
     obtain ⟨h1, h2⟩ := layerRes_omega4 hL.gen hL.cls hL.sq hK hJ hKJ
     have hcard : Nat.card ↥((layerRes x K).subgroupOf (famJoin Λ) ⊓
         (layerRes x J).subgroupOf (famJoin Λ)) = Nat.card ↥(layerRes x K ⊓ layerRes x J) := by
-      rw [inf_subgroupOf_eq]
+      rw [subgroupOf_inf_subgroupOf]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans hKY)).toEquiv
     rw [hcard]
     refine ⟨h1, fun h => ?_⟩
@@ -124,7 +120,7 @@ theorem exists_oddCore_conj_of_layerImg_eq (hL : LayerHyp Ω x) (hK : XMem Ω x 
       restrictFamily (layerSet Ω x) (layerJoin Ω x) := ⟨_, hKL, le_layerJoin hKL, rfl⟩
   have hJ'Λ : (layerRes x J).subgroupOf (layerJoin Ω x) ∈
       restrictFamily (layerSet Ω x) (layerJoin Ω x) := ⟨_, hJL, le_layerJoin hJL, rfl⟩
-  obtain ⟨m, hm, hJ'⟩ := exists_conj_of_map_eq_gen hΛ hodd hK'Λ hJ'Λ h
+  obtain ⟨m, hm, hJ'⟩ := T3CII.exists_conj_of_map_eq_gen hΛ hodd hK'Λ hJ'Λ h
   have hmy : ((m : ↥(layerJoin Ω x)) : G) ∈ layerJoin Ω x := m.2
   have hmc : ((m : ↥(layerJoin Ω x)) : G) ∈ cenZ x := layerJoin_le_cenZ x hmy
   refine ⟨(m : G), ⟨m, hm, rfl⟩, ?_⟩
@@ -148,7 +144,7 @@ theorem exists_oddCore_conj_omegaNbr_of_commute (hL : LayerHyp Ω x) (hK : XMem 
   obtain ⟨Ra, hRa, -⟩ := IsSylow2In.exists_ge (IsPGroup.of_bot : IsPGroup 2 (⊥ : Subgroup G))
     (bot_le : (⊥ : Subgroup G) ≤ layerRes x J)
   have hRaJ : IsSylow2In Ra J := XMem.isSylow2In_of_layerRes hΩ hL.cls hL.sq hJ hRa
-  have hodd : Odd (Nat.card (oddCoreOf (layerJoin Ω x))) := odd_natCard_oddCoreOf _
+  have hodd : Odd (Nat.card (oddCoreOf (layerJoin Ω x))) := Asc77.oddCoreOf_odd_natCard _
   have hRaY : Ra ≤ layerJoin Ω x := hRa.1.trans (le_layerJoin ⟨J, hJ, rfl⟩)
   obtain ⟨o, ho, hoK⟩ := exists_nbr_conj hΩ hJ.1 hK.1 hzK (mem_RSet_of_isSylow2In hJ.1 hRaJ)
     hRaJ.1 hodd (fun e he o ho => by
@@ -192,7 +188,7 @@ theorem exists_oddCore_conj_mem_dComp (hL : LayerHyp Ω x) (hK : XMem Ω x K) (h
       refine ⟨n⁻¹, (oddCoreOf _).inv_mem hn, ?_⟩
       have h1 := omegaNbr_conj hL.gen.conjInvariant hnb n⁻¹
       rw [conjSub_inv_conjSub] at h1
-      exact mem_dComp_of_mem_omegaNbr h1
+      exact T7A.mem_dComp_of_mem_omegaNbr h1
 
 theorem layerJoin_le_sigmaNorm_of_oddCoreOf_le (hL : LayerHyp Ω x) (hK : XMem Ω x K)
     (hO : oddCoreOf (layerJoin Ω x) ≤ sigmaNorm Ω K) : layerJoin Ω x ≤ sigmaNorm Ω K := by

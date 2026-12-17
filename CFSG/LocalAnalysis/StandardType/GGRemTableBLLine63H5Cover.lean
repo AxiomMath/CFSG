@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineUModel
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLine63H5StepOne
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -50,7 +51,7 @@ theorem exists_cover_actsAs [Finite K] {G : Type} [Group G] [Finite G]
           mul_inv_cancel]
       have hx : x = (x * (φ₀ s)⁻¹) * φ₀ s := by group
       have hy : y = (y * (φ₀ s')⁻¹) * φ₀ s' := by group
-      rw [hx, hy, comm_mul_central hz hz']
+      rw [hx, hy, commutator_central_mul hz hz']
       exact ⟨⁅s, s'⁆, by rw [map_commutatorElement]⟩
     have htop : (⁅(⊤ : Subgroup ↥L), (⊤ : Subgroup ↥L)⁆ : Subgroup ↥L) = ⊤ := hL
     rw [htop] at hcomm
@@ -101,7 +102,7 @@ theorem exists_cover_actsAs [Finite K] {G : Type} [Group G] [Finite G]
       exact (hgraph s (conjN A hAN s) rfl).symm ▸ rfl
     have h' := congrArg (fun f : ↥(unitarySU 2 n K 6) →* ↥L => ((f s : ↥L) : G)) hf
     simp only [hf₁, hf₂, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-      normalizerMonoidHom_coe] at h'
+      CFSG.nmh_coe] at h'
     exact h'
 
 theorem exists_scalar_of_proj_eq_one [Finite K] (hKd : UnitaryFieldData 2 n K)

@@ -15,35 +15,6 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
-private theorem isComponentOf_of_map_map {H G : Type*} [Group H] [Group G]
-    (f : H →* G) (hf : Function.Injective f) (L K : Subgroup H)
-    (h : IsComponentOf (L.map f) (K.map f)) : IsComponentOf L K := by
-  obtain ⟨hle, hsub, hq⟩ := h
-  refine ⟨?_, ?_, ?_⟩
-  · intro x hx
-    obtain ⟨k, hk, hfk⟩ := Subgroup.mem_map.mp (hle (Subgroup.mem_map.mpr ⟨x, hx, rfl⟩))
-    rwa [hf hfk] at hk
-  · have h' := hsub.comap f
-    rwa [Subgroup.comap_map_eq_self_of_injective hf L,
-      Subgroup.comap_map_eq_self_of_injective hf K] at h'
-  · exact (CFSG.Assembly.IsQuasisimple.congr (L.equivMapOfInjective f hf)).2 hq
-
-private theorem fixedSubgroup_conj_eq_centralizer {R : Type*} [Group R] (x : R) :
-    CFSG.ComponentClassification.FixedCommutingProduct.fixedSubgroup (MulAut.conj x) =
-      Subgroup.centralizer ({x} : Set R) := by
-  ext g
-  rw [CFSG.ComponentClassification.FixedCommutingProduct.fixedSubgroup,
-    Subgroup.mem_centralizer_singleton_iff]
-  change (MulAut.conj x) g = g ↔ g * x = x * g
-  rw [MulAut.conj_apply]
-  constructor
-  · intro h
-    calc g * x = x * g * x⁻¹ * x := by rw [h]
-      _ = x * g := by group
-  · intro h
-    rw [← h]
-    group
-
 theorem ggE0Model_e6
     (K : Type) [Field K] [Finite K] [CharP K 2] :
     GGE0ModelOn (fun p => ¬ (p = 3 ∧ 3 ∣ Nat.card K - 1)) ↥(adjointGroup .E6 K)
@@ -117,7 +88,7 @@ theorem ggE0Model_e6
     hE'cent.trans (ggE0_e6_normalizes hp hp2 hR hs1 hsp hX')
   have hfix : CFSG.ComponentClassification.FixedCommutingProduct.fixedSubgroup (MulAut.conj s) =
       Subgroup.centralizer ({s} : Set ↥(adjointGroup .E6 K)) :=
-    fixedSubgroup_conj_eq_centralizer s
+    ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer s
   have hXfix : IsComponentOf X'
       (CFSG.ComponentClassification.FixedCommutingProduct.fixedSubgroup β) := by
     rw [← hs, hfix]

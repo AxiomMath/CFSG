@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalNormPlaneFactors
 public import CFSG.LocalAnalysis.ComponentInitial.StandardBasics
 public import CFSG.ClassicalInvolution.Orders.OrthogonalCount
 import all CFSG.LocalAnalysis.ComponentInitial.CLSFourGroupOrthogonalAbelianization
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public noncomputable section
 
@@ -773,7 +774,7 @@ private theorem exists_mem_frameU1_norm (F : FrameData Q) (c : K) :
     rw [h] at hzero
     exact F.two_ne_zero hzero
   obtain ⟨a, b, hab⟩ :=
-    CFSG.LocalAnalysis.ComponentInitial.finite_odd_field_two_squares hchar c
+    finite_odd_field_two_squares hchar c
   refine ⟨a • F.e 0 + b • F.e 1, ?_, ?_⟩
   · exact Submodule.add_mem _ (Submodule.smul_mem _ a (frameU1_e0_mem F))
       (Submodule.smul_mem _ b (frameU1_e1_mem F))
@@ -791,7 +792,7 @@ private theorem exists_mem_frameU2_norm (F : FrameData Q) (c : K) :
     rw [h] at hzero
     exact F.two_ne_zero hzero
   obtain ⟨a, b, hab⟩ :=
-    CFSG.LocalAnalysis.ComponentInitial.finite_odd_field_two_squares hchar c
+    finite_odd_field_two_squares hchar c
   refine ⟨a • F.e 2 + b • F.e 3, ?_, ?_⟩
   · exact Submodule.add_mem _ (Submodule.smul_mem _ a (frameU2_e2_mem F))
       (Submodule.smul_mem _ b (frameU2_e3_mem F))

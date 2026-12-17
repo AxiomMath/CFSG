@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.A6S13821zo
 public import CFSG.Quasithin.H13.A6S13821zh
 public import CFSG.Quasithin.H13.L32AC44g
 public import CFSG.Quasithin.H13.A6S13821za
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 

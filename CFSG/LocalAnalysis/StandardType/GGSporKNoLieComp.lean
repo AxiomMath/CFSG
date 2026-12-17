@@ -82,7 +82,7 @@ private theorem gkn_card_Th
     : Nat.card (TauCeti.CFSGIndex.sporadic .Th).Group = 90745943887872000 := by
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Th.nonempty_mulEquiv
   rw [← Nat.card_congr b.toEquiv]
-  exact CFSG.RankThree.OddKernel.card_Th_eq
+  exact CFSG.Sporadic.Th.card_nativeTh_kernel
 
 private theorem gkn_card_HN
     : Nat.card (TauCeti.CFSGIndex.sporadic .HN).Group = 273030912000000 := by

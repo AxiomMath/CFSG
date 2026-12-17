@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.E2.Cen
 public import CFSG.GH74.E2.FrattiniRank2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -20,17 +25,6 @@ open scoped commutatorElement
 section Aux
 
 variable {G : Type*} [Group G]
-
-theorem eq_one_of_pgroup_of_pow {Q : Subgroup G} (hQ : IsPGroup 2 Q) {x : G} (hx : x ∈ Q)
-    {n : ℕ} (hn : Odd n) (hxn : x ^ n = 1) : x = 1 := by
-  obtain ⟨k, hk⟩ := hQ ⟨x, hx⟩
-  have h1 : x ^ (2 ^ k) = 1 := congrArg Subtype.val hk
-  have h2 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h1
-  have h3 : orderOf x ∣ n := orderOf_dvd_of_pow_eq_one hxn
-  have hcop : Nat.Coprime (2 ^ k) n :=
-    Nat.Coprime.pow_left k (Nat.coprime_comm.1 hn.coprime_two_right)
-  have : orderOf x = 1 := (Nat.Coprime.coprime_dvd_left h2 hcop).eq_one_of_dvd h3
-  exact orderOf_eq_one_iff.1 this
 
 theorem eq_zpow_mul_of_mem {A B : Subgroup G} {a : G}
     (hAcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x) (hAcard : Nat.card A = 27) (hB : B ≤ A)
@@ -68,14 +62,6 @@ theorem rank_le_four_of_subgroup {G : Type*} [Group G] [Finite G] (hG : Gen4 G) 
   have h2 := Gen4.rank_le_four hG h1
   rwa [← Group.rank_congr (P.equivMapOfInjective Q.subtype Q.subtype_injective)] at h2
 
-theorem commutator_le_center_of_class_two {X : Type*} [Group X]
-    (h : ∀ x y z : X, ⁅⁅x, y⁆, z⁆ = 1) : commutator X ≤ center X := by
-  rw [commutator_def, Subgroup.commutator_def, Subgroup.closure_le]
-  rintro _ ⟨x, -, y, -, rfl⟩
-  rw [SetLike.mem_coe, Subgroup.mem_center_iff]
-  intro z
-  exact ((commutatorElement_eq_one_iff_mul_comm).1 (h x y z)).symm
-
 theorem pCore_conj_mem {D : Subgroup G} {x : G} (hx : x ∈ normalizer (D : Set G)) {ω : G}
     (hω : ω ∈ (CFSG.pCore 2 ↥D).map D.subtype) :
     x * ω * x⁻¹ ∈ (CFSG.pCore 2 ↥D).map D.subtype := by
@@ -87,14 +73,6 @@ theorem pCore_conj_mem {D : Subgroup G} {x : G} (hx : x ∈ normalizer (D : Set 
     rw [← hφ]
     exact ⟨d, hd, rfl⟩
   exact ⟨φ d, this, rfl⟩
-
-theorem sq_eq_one_of_orderOf {x : G} (hx : orderOf x = 2) : x ^ 2 = 1 := by
-  have := pow_orderOf_eq_one x
-  rwa [hx] at this
-
-theorem cube_eq_one_of_orderOf {x : G} (hx : orderOf x = 3) : x ^ 3 = 1 := by
-  have := pow_orderOf_eq_one x
-  rwa [hx] at this
 
 end Aux
 
@@ -207,7 +185,7 @@ theorem Qt_not_comm_t' (hH : Hyp G) {t t' a : G} {A B : Subgroup G} (hc : CaseII
       obtain ⟨i, b, hb, rfl⟩ := eq_zpow_mul_of_mem hc.elemAb.1 hc.card_A hc.B_le hc.card_B hc.a_mem haB x hx
       exact mul_mem (Subgroup.zpow_mem _ haN i) (le_normalizer (hBD hb))
   have hAnormΩ : ∀ x ∈ A, ∀ ω ∈ Ω, x * ω * x⁻¹ ∈ Ω := fun x hx ω hω => pCore_conj_mem (hAN x hx) hω
-  have hAnorm := le_normalizer_of_normalizes hAnormΩ
+  have hAnorm := le_normalizer_of_forall_conj hAnormΩ
   have hfaith : ∀ x ∈ A, (∀ ω ∈ Ω, x * ω * x⁻¹ = ω) → x = 1 := by
     intro x hx h
     have htΩ : t ∈ Ω := hQΩ (t_mem_Qt hc.order_t)
@@ -247,7 +225,7 @@ theorem false_of_caseII_noComponent (hCl2 : Cl2Statement) (hH : Hyp G) {t t' a :
       calc b * q = (b * q * b⁻¹) * b := by group
         _ = q * b := by rw [this])
     exact eq_one_of_pgroup_of_pow hQ2 hbQ (n := 3) (by decide) (hBab.2 b hb)
-  have hnormB : B ≤ normalizer (Qt t : Set G) := le_normalizer_of_normalizes hBnorm
+  have hnormB : B ≤ normalizer (Qt t : Set G) := le_normalizer_of_forall_conj hBnorm
   let φ : B →* MulAut (Qt t) := conjAction B (Qt t) hnormB
   have hφapp : ∀ (b : B) (q : Qt t), ((φ b q : Qt t) : G) = (b : G) * q * (b : G)⁻¹ :=
     fun _ _ => rfl

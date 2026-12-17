@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.S1.Exo.ExoticFixed
 public import CFSG.GH74.Generic.S1.ExoticGlue
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -43,7 +45,7 @@ theorem IsExoticAutAt.exoticFixedGroup {q : ℕ} {α : MulAut K} (h : IsExoticAu
     (hz : z ∈ Subgroup.center K) (hz1 : z ≠ 1) : ExoticFixedGroup α z q := by
   rcases h with ⟨F, _, _, e, hF, h3, hβ⟩ | ⟨F, _, _, e, hF, hq, hβ⟩
   · refine ExoticFixedGroup.of_congr e ?_
-    have hc := (mem_center_iff_of_mulEquiv e z).2 hz
+    have hc := (mem_center_iff_equiv e z).2 hz
     have hneg : ((e z : ↥(StatedSL 4 F)) : GL (Fin 4) F) = -1 := by
       rcases (mem_center_statedSL_four_iff (by omega) _).1 hc with h | h
       · exfalso
@@ -55,7 +57,7 @@ theorem IsExoticAutAt.exoticFixedGroup {q : ℕ} {α : MulAut K} (h : IsExoticAu
     have := exoticFixedGroup_lin (by omega) hβ (e z) hneg
     rwa [hF] at this
   · refine ExoticFixedGroup.of_congr e ?_
-    have hc := (mem_center_iff_of_mulEquiv e z).2 hz
+    have hc := (mem_center_iff_equiv e z).2 hz
     have hneg : ((e z : ↥(StatedSU 4 q F)) : GL (Fin 4) F) = -1 := by
       obtain ⟨p, f, hp, hchar, rfl⟩ := exists_prime_pow_of_card_eq_sq hF
       rcases (mem_center_statedSU_four_iff hF hq _).1 hc with h | h
@@ -83,7 +85,7 @@ theorem ExoticFixedGroup.exists_involution_full {β : MulAut Γ} {z : Γ} {q : �
   have h2 : 2 ∣ Nat.card ↥Ω := by
     have h4 : 4 ∣ Nat.card ↥Ω * 2 := by
       rw [hc]
-      exact Dvd.dvd.mul_left (Dvd.dvd.trans (by norm_num : 4 ∣ 16) (sixteen_dvd_pow_four_sub_one hq)) _
+      exact Dvd.dvd.mul_left (Dvd.dvd.trans (by norm_num : 4 ∣ 16) (sixteen_dvd_fourth_sub hq)) _
     omega
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥Ω) 2 h2
   refine ⟨(x : Γ), x.2, ?_, ?_⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec6Defs
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3CenterFree
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -38,15 +39,9 @@ section Product
 
 variable {G : Type*} [Group G] [Finite G]
 
-private theorem map_pPrimeCore_eq_inf_of_isSubnormal {A : Subgroup G} (hA : A.IsSubnormal) :
-    (pPrimeCore 2 A).map A.subtype = A ⊓ pPrimeCore 2 G := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [pPrimeCore_eq_piCore, pPrimeCore_eq_piCore]
-  exact LocalCores.prime_set_core_subnormal_intersection _ hA
-
 private theorem pPrimeCore_eq_subgroupOf_of_isSubnormal {A : Subgroup G} (hA : A.IsSubnormal) :
     pPrimeCore 2 A = (pPrimeCore 2 G).subgroupOf A := by
-  have h := congrArg (Subgroup.comap A.subtype) (map_pPrimeCore_eq_inf_of_isSubnormal hA)
+  have h := congrArg (Subgroup.comap A.subtype) (ComponentClassification.UnbalancedCorr.map_pPrimeCore_eq_inf_of_isSubnormal hA)
   rw [Subgroup.comap_map_eq_self_of_injective A.subtype_injective] at h
   rw [h]
   ext x
@@ -76,7 +71,7 @@ theorem commute_of_mem_map_of_isPComponent {L L' : Subgroup G} (hL : IsPComponen
   have hcore : ∀ a ∈ L, ∀ b ∈ L', ⁅a, b⁆ ∈ pPrimeCore 2 G := by
     intro a ha b hb
     have h1 := (hc (Subgroup.commutator_mem_commutator ha hb)).1
-    rw [map_pPrimeCore_eq_inf_of_isSubnormal hL.choose_spec.2.1] at h1
+    rw [ComponentClassification.UnbalancedCorr.map_pPrimeCore_eq_inf_of_isSubnormal hL.choose_spec.2.1] at h1
     exact h1.2
   have h := inv_mem (hcore a⁻¹ (inv_mem ha) b⁻¹ (inv_mem hb))
   simp only [Commute, SemiconjBy]
@@ -121,23 +116,6 @@ end Product
 section Subgroup
 
 variable {X : Type} [Group X] [Finite X]
-
-private theorem card_quot_pPrimeCore_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (A ⧸ pPrimeCore 2 A) = Nat.card (B ⧸ pPrimeCore 2 B) :=
-  Nat.card_congr (QuotientGroup.congr _ _ e (pPrimeCore_map_iso 2 e)).toEquiv
-
-private theorem center_quot_pPrimeCore_eq_bot_congr {A B : Type*} [Group A] [Group B]
-    (e : A ≃* B) (h : center (A ⧸ pPrimeCore 2 A) = ⊥) : center (B ⧸ pPrimeCore 2 B) = ⊥ := by
-  rw [← Subgroup.map_center_eq (QuotientGroup.congr _ _ e (pPrimeCore_map_iso 2 e)), h,
-    Subgroup.map_bot]
-
-omit [Finite X] in
-private theorem iSup_subgroupOf_eq {H : Subgroup X} (S : Finset (Subgroup X))
-    (hle : ∀ L ∈ S, L ≤ H) : ⨆ L ∈ S, L.subgroupOf H = (⨆ L ∈ S, L).subgroupOf H := by
-  apply Subgroup.map_injective H.subtype_injective
-  rw [Subgroup.map_subgroupOf_eq_of_le (iSup₂_le hle)]
-  simp only [Subgroup.map_iSup]
-  exact iSup_congr fun L => iSup_congr fun hL => Subgroup.map_subgroupOf_eq_of_le (hle L hL)
 
 theorem modOddCard_iSup_of_isPCompIn {H : Subgroup X} (S : Finset (Subgroup X))
     (hS : ∀ L ∈ S, IsPCompIn 2 H L) (hZ : ∀ L ∈ S, center (↥L ⧸ pPrimeCore 2 ↥L) = ⊥) :
@@ -240,5 +218,15 @@ theorem modOddCard_Sec6M_le_iff
   exact Nat.pow_le_pow_iff_right (one_lt_card_of_isSec6MType hQ)
 
 end Subgroup
+
+end CFSG.OddStandard.Solomon75
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open scoped commutatorElement
 
 end CFSG.OddStandard.Solomon75

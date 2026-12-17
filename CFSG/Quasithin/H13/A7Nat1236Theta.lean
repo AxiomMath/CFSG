@@ -6,6 +6,10 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Lem8Cases
 public import CFSG.Quasithin.H13.VolIA36
 public import CFSG.Quasithin.H13.A7SharedCubicSylow
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppEPerm
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,19 +20,6 @@ open Equiv Equiv.Perm Subgroup CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 section Theta
 
 variable {G : Type} [Group G]
-
-theorem theta_mono {A B : Subgroup G} (h : A ≤ B) : thetaOf A ≤ thetaOf B :=
-  closure_mono fun _ hx => ⟨h hx.1, hx.2⟩
-
-theorem conj_mem_theta {A : Subgroup G} {g x : G} (hg : g ∈ normalizer (A : Set G))
-    (hx : x ∈ thetaOf A) : g * x * g⁻¹ ∈ thetaOf A := by
-  have : thetaOf A ≤ (thetaOf A).comap (MulAut.conj g).toMonoidHom := by
-    refine (closure_le _).2 fun y hy => ?_
-    show g * y * g⁻¹ ∈ thetaOf A
-    refine subset_closure ⟨(mem_normalizer_iff.1 hg y).1 hy.1, ?_⟩
-    rw [← hy.2]
-    exact orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective y
-  exact this hx
 
 theorem le_thetaOf_of_simple_quotient {L : Subgroup G}
     (hL1 : ∀ (N : Subgroup ↥L) [N.Normal], IsPGroup 2 (↥L ⧸ N) → N = ⊤)
@@ -82,14 +73,6 @@ theorem le_thetaOf_of_simple_quotient {L : Subgroup G}
     have : (⟨l, hl⟩ : ↥L) ∈ W' := by rw [htop]; trivial
     exact mem_subgroupOf.1 this
 
-theorem exists_orderOf_three_alternating {m : ℕ} (hm : 3 ≤ m) :
-    ∃ σ : alternatingGroup (Fin m), orderOf σ = 3 := by
-  have h3 : IsThreeCycle (swap (⟨0, by omega⟩ : Fin m) ⟨1, by omega⟩ *
-      swap (⟨0, by omega⟩ : Fin m) ⟨2, by omega⟩) :=
-    isThreeCycle_swap_mul_swap_same (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
-      (by simp [Fin.ext_iff])
-  exact ⟨⟨_, h3.mem_alternatingGroup⟩, by rw [Subgroup.orderOf_mk]; exact h3.orderOf⟩
-
 theorem le_thetaOf_of_isChi0Block [Finite G] {X L : Subgroup G} (hL : IsChi0Block X L) :
     L ≤ thetaOf L := by
   classical
@@ -99,7 +82,7 @@ theorem le_thetaOf_of_isChi0Block [Finite G] {X L : Subgroup G} (hL : IsChi0Bloc
       L ≤ thetaOf L := by
     intro m hm hsimp hA
     obtain ⟨α, hαs, hαk, -⟩ := hA
-    obtain ⟨σ, hσ⟩ := exists_orderOf_three_alternating hm
+    obtain ⟨σ, hσ⟩ := exists_orderOf_three_alt hm
     obtain ⟨y, hy⟩ := hαs σ
     have h3 : 3 ∣ Nat.card ↥L := by
       rw [← hσ, ← hy]
@@ -114,7 +97,7 @@ theorem le_thetaOf_of_isChi0Block [Finite G] {X L : Subgroup G} (hL : IsChi0Bloc
     exact le_thetaOf_of_simple_quotient hshort.1 α hαs hαk z.2
       (by rw [Subgroup.orderOf_coe]; exact hz)
   · refine halt 3 le_rfl (isSimpleGroup_of_prime_card (p := 3) ?_) h3
-    rw [Lem8.card_alternatingGroup_fin (by norm_num)]
+    rw [card_altGroup (by norm_num)]
     decide
   · exact halt 5 (by norm_num) (alternatingGroup.isSimpleGroup (by rw [Nat.card_fin])) h5
 
@@ -179,7 +162,7 @@ theorem thetaOf_le_of_A6
       ← CFSG.SectionRank.pRank_quotient_eq (CFSG.pCore 2 ↥K) h2K]
     omega
   have hZQ : Nat.card (center (↥K' ⧸ CFSG.pCore 2 ↥K')) ∣ 3 := by
-    rw [Lem8.card_center_eq_of_mulEquiv eQ]
+    rw [card_center_congr eQ]
     rcases hZ13 with h | h <;> rw [h]
     exact one_dvd 3
   obtain ⟨g3, hg3⟩ := Lem8.exists_orderOf_eq_three_of_two_le_pRank (le_trans (by norm_num) hR)
@@ -190,7 +173,7 @@ theorem thetaOf_le_of_A6
   have hcardX : Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) =
       360 * Nat.card (center (↥K ⧸ CFSG.pCore 2 ↥K)) := by
     rw [card_eq_card_quotient_mul_card_subgroup (center _), Nat.card_congr e6.toEquiv,
-      Lem8.card_alternatingGroup_fin (by norm_num)]
+      card_altGroup (by norm_num)]
     rfl
   have hcardS : Nat.card ↥(starImage 3 K') = 360 ∨ Nat.card ↥(starImage 3 K') = 1080 := by
     rw [← Nat.card_congr e.toEquiv, hcardX]
@@ -205,7 +188,7 @@ theorem thetaOf_le_of_A6
   have hXhat : Nat.card (center ↥(starImage 3 K')) = 3 →
       Nat.card ↥(starImage 3 K') = 1080 ∨ Nat.card ↥(starImage 3 K') = 7560 := fun h => by
     left
-    rw [← Lem8.card_center_eq_of_mulEquiv e] at h
+    rw [← card_center_congr e] at h
     rw [← Nat.card_congr e.toEquiv, hcardX, h]
   rcases a318 hF hsqtk (VolI.a36ForSQTK_holds _ hhyp) (h38 _ hhyp) hcomp hQ' Nat.prime_three
       (by norm_num) hrank with h1 | ⟨-, s, q, hq, hpsl, -⟩ | ⟨-, h3g, h3⟩

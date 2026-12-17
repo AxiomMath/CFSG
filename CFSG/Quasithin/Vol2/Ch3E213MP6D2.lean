@@ -64,7 +64,7 @@ theorem pair_of_sp4Diag
     have h1 : θ.symm (P6D.diagSLμ μ' g) ∈ Subgroup.normalizer
         (((barIn M H T ⊓ kZero H M).subgroupOf (kZero H M) : Subgroup (kZero H M)) :
           Set (kZero H M)) := by
-      rw [← H13.QRC.map_symm_eq_of_map_eq θ hN]
+      rw [← QuasiDihedralFusion.map_symm_eq_of_map_eq θ hN]
       exact ⟨_, P6D.diagSLμ_mem_normalizer μ' hg, rfl⟩
     rw [← H13.QRC.inf_normalizer_subgroupOf inf_le_right] at h1
     exact h1

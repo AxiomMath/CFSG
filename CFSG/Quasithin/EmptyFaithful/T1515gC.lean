@@ -12,12 +12,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open scoped Pointwise commutatorElement
 
-theorem card_eq_quot_mul_two_pow {G : Type} [Group G] [Finite G] (L : Subgroup G) :
-    ∃ k : ℕ, Nat.card ↥L = Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) * 2 ^ k := by
-  obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥L)).exists_card_eq
-  refine ⟨k, ?_⟩
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥L), hk]
-
 theorem two_pow_ne_of_prime_dvd {m p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hd : p ∣ m) (j : ℕ) :
     2 ^ j ≠ m := by
   intro h
@@ -128,7 +122,7 @@ theorem a7CaseOneStep
     · rw [card_eq_of_isSporadic1522 (s := .M22) CFSG.Sporadic.Mathieu.card_M22 h1] at hj
       exact two_pow_ne_of_prime_dvd (p := 11) (by norm_num) (by norm_num) (by norm_num : 11 ∣ 176)
         j (by omega)
-    · rw [card_eq_of_isSporadic1522 (s := .M23) card_nativeM23_1522 h1] at hj
+    · rw [card_eq_of_isSporadic1522 (s := .M23) Sporadic.Schreier.m23_card h1] at hj
       exact two_pow_ne_of_prime_dvd (p := 11) (by norm_num) (by norm_num) (by norm_num : 11 ∣ 4048)
         j (by omega)
     · rw [card_eq_of_isSporadic1522 (s := .M24) CFSG.Sporadic.Mathieu.card_M24 h1] at hj

@@ -7,8 +7,6 @@ public import CFSG.GH74.Generic.AltDepth
 public import CFSG.GH74.Generic.S45.LLiftJ
 public import CFSG.GH74.Generic.S1.NbrCompFinal
 public import Certificates.Kernel.ThCent.Leaves
-public import CFSG.Sporadic.HN.CertificateBase
-public import CFSG.Sporadic.ON.SimpleBase
 
 public section
 

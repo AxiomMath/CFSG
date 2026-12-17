@@ -4,6 +4,8 @@ public import CFSG.Open.StatedDefs
 public import CFSG.ClassicalGroups.Orthogonal.CharTwoTransvection
 public import CFSG.ClassicalGroups.Orthogonal.Matrix
 public import CFSG.LieType.Universal.Spin.Forms
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
 
 public section
 namespace CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration
@@ -215,7 +217,7 @@ theorem O6_le_range (A : GL ι6 (ZMod 2)) (hA : A ∈ O6) : A ∈ psi.range := b
       refine ⟨psi (Equiv.swap i j), ⟨_, rfl⟩, ?_⟩
       ext x
       rw [MulEquiv.coe_toMonoidHom, toLinEquiv_apply, psi_val, swap_formula i j hij,
-        reflect_apply_of_map_eq_one h1, huv, CFSG.LieType.Universal.Spin.polar_quadPlus, polar6_eq]
+        LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one h1, huv, CFSG.LieType.Universal.Spin.polar_quadPlus, polar6_eq]
   have hA' : toLinEquiv ι6 (ZMod 2) A ∈ TauCeti.QuadraticMap.orthogonalGroup
       (CFSG.LieType.Universal.Spin.quadPlus 3 (ZMod 2)) := by
     rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
@@ -260,14 +262,10 @@ open SmallOmegaSix in
     (Subgroup.equivMapOfInjective _ O6.subtype O6.subtype_injective).symm).trans
     ((MulEquiv.subgroupMap o6MulEquivPerm.symm _).trans (MulEquiv.subgroupCongr h2))
 
-theorem card_alternatingGroup_eight : Nat.card ↥(alternatingGroup (Fin 8)) = 20160 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.factorial]
-
 theorem card_statedOmega_quadPlus_three :
     Nat.card ↥(StatedOmega (StatedQuadPlus 3 (ZMod 2))) = 20160 := by
   rw [Nat.card_congr statedOmega_quadPlus_three_mulEquiv_alt8.toEquiv]
-  exact card_alternatingGroup_eight
+  exact card_alt8
 
 theorem isSimpleGroup_statedOmega_quadPlus_three :
     IsSimpleGroup ↥(StatedOmega (StatedQuadPlus 3 (ZMod 2))) :=

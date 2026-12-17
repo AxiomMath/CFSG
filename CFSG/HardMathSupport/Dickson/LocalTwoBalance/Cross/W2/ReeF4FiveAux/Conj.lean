@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.ReeF4FiveAux.Plane
 public import CFSG.RankThree.PartOne.SEITZ3.PlaneCount
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

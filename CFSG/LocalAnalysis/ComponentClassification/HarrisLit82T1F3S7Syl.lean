@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3S7Step4
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Step9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -22,7 +26,7 @@ theorem S7Config.eq_of_central (hI : S7Inputs) (h : S7Config G z L) {S : Subgrou
   set φ := QuotientGroup.mk' (pPrimeCore 2 ↥L) with hφ
   have hA : IsSylowOf 2 (S ⊓ L) L := hS.inf_of_le_normalizer h.hL.1 hHN
   have hA' : IsSylowOf 2 ((S ⊓ L).subgroupOf L) ⊤ := (isSylowOf_map_subtype_iff L).mp (by
-    rwa [subgroupOf_map_subtype, map_subtype_top', inf_eq_left.mpr inf_le_right])
+    rwa [subgroupOf_map_subtype, map_top_subtype, inf_eq_left.mpr inf_le_right])
   have hS₀ : IsSylowOf 2 (((S ⊓ L).subgroupOf L).map φ) ⊤ := by
     have h1 := IsSylowOf.map φ hA'
     rwa [Subgroup.map_top_of_surjective φ (QuotientGroup.mk'_surjective _)] at h1
@@ -37,17 +41,17 @@ theorem S7Config.eq_of_central (hI : S7Inputs) (h : S7Config G z L) {S : Subgrou
   have hzS : z ∈ S := IsSylowOf.mem_of_central hS (mem_centralizer_singleton_iff.mpr rfl)
     (fun k hk => mem_centralizer_singleton_iff.mp hk) (n := 1)
     (by rw [pow_one, ← h.hz, pow_orderOf_eq_one])
-  have hodd := odd_card_pPrimeCore_map L
+  have hodd := SolMax.SwapP2.ya_odd_card_core L
   rcases hcen with h1 | h1
   · left
     obtain ⟨n, hn⟩ := hS.isPGroup ⟨x, hxS⟩
     have h2 : (⟨x, hxL⟩ : ↥L) ∈ pPrimeCore 2 ↥L := (QuotientGroup.eq_one_iff _).mp h1
-    exact eq_one_of_two_pow_of_odd hodd ⟨_, h2, rfl⟩ (n := n)
+    exact eq_one_of_mem_odd hodd ⟨_, h2, rfl⟩ (a := n)
       (by simpa using congrArg Subtype.val hn)
   · right
     have h2 : (⟨z, h.hzL⟩ : ↥L)⁻¹ * ⟨x, hxL⟩ ∈ pPrimeCore 2 ↥L := QuotientGroup.eq.mp h1.symm
     obtain ⟨n, hn⟩ := hS.isPGroup ⟨z⁻¹ * x, mul_mem (inv_mem hzS) hxS⟩
-    have h3 := eq_one_of_two_pow_of_odd hodd ⟨_, h2, rfl⟩ (n := n)
+    have h3 := eq_one_of_mem_odd hodd ⟨_, h2, rfl⟩ (a := n)
       (by simpa using congrArg Subtype.val hn)
     rw [show x = z * (z⁻¹ * x) by group]
     simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv] at h3
@@ -80,7 +84,7 @@ theorem S7Config.closure_inf_eq (hI : S7Inputs) (h : S7Config G z L) {t : G} (ht
     rwa [inf_comm L (centralizer {t}), ← inf_assoc, inf_eq_left.mpr hTt,
       inf_comm (centralizer {t}) L] at h1
   have hB' : IsSylowOf 2 ((T ⊓ L).subgroupOf L) (centralizer ({⟨t, htL⟩} : Set ↥L)) := by
-    rw [← inf_centralizer_subgroupOf htL]
+    rw [← inf_centralizer_subgroupOf_eq htL]
     exact (isSylowOf_map_subtype_iff L).mp (by
       rwa [subgroupOf_map_subtype, subgroupOf_map_subtype, inf_eq_left.mpr inf_le_right,
         inf_eq_left.mpr inf_le_left])
@@ -89,10 +93,10 @@ theorem S7Config.closure_inf_eq (hI : S7Inputs) (h : S7Config G z L) {t : G} (ht
     rw [← sq, ← ht', pow_orderOf_eq_one]
   have hT₀ : IsSylowOf 2 (((T ⊓ L).subgroupOf L).map φ) (centralizer {φ ⟨t, htL⟩}) := by
     have h1 := IsSylowOf.map φ hB'
-    rwa [hφ, map_centralizer_eq (odd_card_pPrimeCore_two ↥L) htt] at h1
+    rwa [hφ, map_centralizer_eq (OddStandard.ThmC.O2.A8.oc_odd_card ↥L) htt] at h1
   have hzc := mem_center_of_le_centralizer h.hL.1 h.hzL
   have hz' : orderOf (⟨z, h.hzL⟩ : ↥L) = 2 := by rw [Subgroup.orderOf_mk]; exact h.hz
-  have ht2 : orderOf (φ ⟨t, htL⟩) = 2 := orderOf_mk_eq_two (odd_card_pPrimeCore_two ↥L)
+  have ht2 : orderOf (φ ⟨t, htL⟩) = 2 := orderOf_mk_eq_two (OddStandard.ThmC.O2.A8.oc_odd_card ↥L)
     (by rw [Subgroup.orderOf_mk]; exact ht)
   have hcl := lemma410f_three (by norm_num) h.hcov ht2 htZ (isSylowIn_iff_isSylowOf.mpr hT₀)
   have hBp : IsPGroup 2 ↥((T ⊓ L).subgroupOf L) :=
@@ -115,7 +119,7 @@ section Certified
 theorem S7Config.isSylowOf_top (hI : S7Inputs) (h : S7Config G z L) {S : Subgroup G}
     (hS : IsSylowOf 2 S (centralizer {z})) : IsSylowOf 2 S ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hP, hSP⟩ := exists_isSylowOf_le (le_top : S ≤ ⊤) hS.isPGroup
+  obtain ⟨P, hP, hSP⟩ := EvenSporTransfer.exists_isSylowOf_ge (le_top : S ≤ ⊤) hS.isPGroup
   rcases eq_or_lt_of_le hSP with heq | hlt
   · exact heq ▸ hP
   exfalso
@@ -124,7 +128,7 @@ theorem S7Config.isSylowOf_top (hI : S7Inputs) (h : S7Config G z L) {S : Subgrou
     have h1 : (⟨x, hx⟩ : ↥P) ∈ S.subgroupOf P := htop ▸ mem_top _
     exact h1
   obtain ⟨g, hgN, hgS⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt')
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt')
   set g₀ : G := (g : G) with hg₀
   have hg₀S : g₀ ∉ S := hgS
   have hcS : ∀ s ∈ S, g₀ * s * g₀⁻¹ ∈ S := fun s hs =>
@@ -168,9 +172,9 @@ theorem S7Config.isSylowOf_top (hI : S7Inputs) (h : S7Config G z L) {S : Subgrou
     have h1 := hcS' _ hs
     rwa [show g₀⁻¹ * (g₀ * s * g₀⁻¹) * g₀ = s by group] at h1
   have hsup : IsPGroup 2 ↥(S ⊔ zpowers g₀) :=
-    IsPGroup.to_sup_of_normal_left' hS.isPGroup (isPGroup_zpowers_of_pow hgn) hgN'
+    IsPGroup.to_sup_of_normal_left' hS.isPGroup (Quasithin.B2F.isPGroup_zpowers hgn) hgN'
   have heq := hS.eq_of_le le_sup_left (sup_le hS.le (zpowers_le.mpr hgH)) hsup
-  exact hg₀S (heq ▸ mem_sup_right (mem_zpowers g₀))
+  exact hg₀S (heq ▸ Subgroup.mem_sup_right (mem_zpowers g₀))
 
 theorem S7Config.not_dvd_index (hI : S7Inputs) (h : S7Config G z L) {S : Subgroup G}
     (hS : IsSylowOf 2 S (centralizer {z})) : ¬ 2 ∣ S.index := by

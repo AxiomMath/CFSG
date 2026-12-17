@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.StandardType.GGQ2OrthTorusAutBasic
 import CFSG.LocalAnalysis.StandardType.GGQ2PlaneShapes
 import CFSG.LocalAnalysis.StandardType.GGQ2SpBlocksSU
 import CFSG.ClassicalInvolution.Phan.PhanDn.QTwo.SUFour
+import CFSG.Shared.LocalAnalysis.StandardType.GGQ2OrthTorusAutBasic
 
 public section
 
@@ -381,7 +382,7 @@ theorem ggCommonJOmPlusTwo_label (hK : Nat.card K = 2) {m : ℕ}
             funext i
             refine Fin.addCases (fun j => ?_) (fun j => ?_) i <;>
               simp [liftV, Fin.append_left, Fin.append_right]
-          exact he (liftV_injective m 1 (h0.trans hzero.symm))
+          exact he (OrthPlacement.oef_liftV_injective m 1 (h0.trans hzero.symm))
         obtain ⟨E, hEfield, hEfin, hEchar, hEcard, ⟨φB⟩⟩ :=
           SpBlocks.exists_blockGroup_extension_mulEquiv (ζ := otc_zeta K) (m := m + 1)
             hK (otc_zeta_injective K) he'

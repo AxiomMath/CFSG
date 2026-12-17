@@ -12,6 +12,7 @@ public import Certificates.Kernel.Misc.Perm.J2Cent
 public import CFSG.Certificates.Kernel.J2CentSound
 public import CFSG.Certificates.Kernel.J2Enum.Group
 import CFSG.Certificates.Kernel.Common.Harness
+import Certificates.Kernel.J2Cover.K19
 
 public section
 
@@ -21,7 +22,7 @@ namespace CertificateChecks.KernelC12643
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KC.J2Enum CFSG.KC.J2Cent CFSG.KC.Child3
 open CertificateChecks.KernelJ2Cover CFSG.ComponentClassification.J2Cover
-open CertificateChecks.KernelMisc.J2Cent (sumF_congr kL0 k20 chainPA)
+open CertificateChecks.KernelMisc.J2Cent (kL0)
 
 theorem allC5 : ∀ a < 315, fC5 a = true := by
   intro a ha
@@ -61,13 +62,13 @@ theorem allC7 : ∀ a < 315, fC7 a = true := by
 
 theorem sumC5 : sumF (rcnt (PA.LR 0)) (blkCent 315 9 PA.LR PA.TR PA.BP X5A X5C) =
     sumF 315 (fun a => lget CT5 (blkKey 315 9 PA.LR PA.TR PA.BP a)) := by
-  rw [kL0]
-  exact sumF_congr 315 fun a ha => Nat.eq_of_beq_eq_true (allC5 a ha)
+  rw [CertificateChecks.KernelMisc.J2Cent.kL0]
+  exact KernelJ2Cover.sumF_congr 315 fun a ha => Nat.eq_of_beq_eq_true (allC5 a ha)
 
 theorem sumC7 : sumF (rcnt (PA.LR 0)) (blkCent 315 9 PA.LR PA.TR PA.BP X7 E1) =
     sumF 315 (fun a => lget CT7 (blkKey 315 9 PA.LR PA.TR PA.BP a)) := by
-  rw [kL0]
-  exact sumF_congr 315 fun a ha => Nat.eq_of_beq_eq_true (allC7 a ha)
+  rw [CertificateChecks.KernelMisc.J2Cent.kL0]
+  exact KernelJ2Cover.sumF_congr 315 fun a ha => Nat.eq_of_beq_eq_true (allC7 a ha)
 
 theorem k5a : Nat.beq (fld20 (sumF 315 (fun a => lget CT5 (blkKey 315 9 PA.LR PA.TR PA.BP a))) 0)
     300 = true := by quickRfl
@@ -98,28 +99,28 @@ theorem card_cent_x5a {ξ : Equiv.Perm (Fin 315)} (hξ : ξ ∈ Raw.Orb.Gen 315 
     Nat.card {g : Equiv.Perm (Fin 315) // g ∈ Raw.Orb.Gen 315 autStrong 2 ∧ g * ξ = ξ * g} =
       300 := by
   obtain ⟨ν, hν, hV⟩ := memX5C
-  rw [(cntComm_sound chainPA k20 hξ hX hν hV).1, sumC5, Nat.eq_of_beq_eq_true k5a]
+  rw [(cntComm_sound KernelJ2Cover.chainPA KernelJ2Cover.k20 hξ hX hν hV).1, sumC5, Nat.eq_of_beq_eq_true k5a]
 
 theorem card_cent_x5c {ν : Equiv.Perm (Fin 315)} (hν : ν ∈ Raw.Orb.Gen 315 autStrong 2)
     (hV : Raw.Orb.PRep 315 9 X5C ν) :
     Nat.card {g : Equiv.Perm (Fin 315) // g ∈ Raw.Orb.Gen 315 autStrong 2 ∧ g * ν = ν * g} =
       50 := by
   obtain ⟨ξ, hξ, hX⟩ := memX5A
-  rw [(cntComm_sound chainPA k20 hξ hX hν hV).2, sumC5, Nat.eq_of_beq_eq_true k5c]
+  rw [(cntComm_sound KernelJ2Cover.chainPA KernelJ2Cover.k20 hξ hX hν hV).2, sumC5, Nat.eq_of_beq_eq_true k5c]
 
 theorem card_cent_x7 {ξ : Equiv.Perm (Fin 315)} (hξ : ξ ∈ Raw.Orb.Gen 315 autStrong 2)
     (hX : Raw.Orb.PRep 315 9 X7 ξ) :
     Nat.card {g : Equiv.Perm (Fin 315) // g ∈ Raw.Orb.Gen 315 autStrong 2 ∧ g * ξ = ξ * g} =
       7 := by
   obtain ⟨ν, hν, hV⟩ := memE1
-  rw [(cntComm_sound chainPA k20 hξ hX hν hV).1, sumC7, Nat.eq_of_beq_eq_true k7]
+  rw [(cntComm_sound KernelJ2Cover.chainPA KernelJ2Cover.k20 hξ hX hν hV).1, sumC7, Nat.eq_of_beq_eq_true k7]
 
 theorem card_cent_e1 {ν : Equiv.Perm (Fin 315)} (hν : ν ∈ Raw.Orb.Gen 315 autStrong 2)
     (hV : Raw.Orb.PRep 315 9 E1 ν) :
     Nat.card {g : Equiv.Perm (Fin 315) // g ∈ Raw.Orb.Gen 315 autStrong 2 ∧ g * ν = ν * g} =
       240 := by
   obtain ⟨ξ, hξ, hX⟩ := memX7
-  rw [(cntComm_sound chainPA k20 hξ hX hν hV).2, sumC7, Nat.eq_of_beq_eq_true ke1]
+  rw [(cntComm_sound KernelJ2Cover.chainPA KernelJ2Cover.k20 hξ hX hν hV).2, sumC7, Nat.eq_of_beq_eq_true ke1]
 
 end CertificateChecks.KernelC12643
 

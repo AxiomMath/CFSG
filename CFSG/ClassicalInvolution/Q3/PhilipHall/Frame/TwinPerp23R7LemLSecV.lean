@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7LemL
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7LemLFam
+import CFSG.Shared.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf5Hyp
 
 public section
 

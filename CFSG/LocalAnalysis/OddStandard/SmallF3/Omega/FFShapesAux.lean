@@ -15,16 +15,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem ff_card_model_psp {X : Type} [Group X] (h : LieModel X .PSp 2 3 1) :
-    Nat.card X = 25920 := by
-  rw [h.card_eq_lieOrd (by norm_num)]
-  decide +kernel
-
-theorem ff_card_model_psl2 {X : Type} [Group X] (h : LieModel X .PSL 2 3 2) :
-    Nat.card X = 360 := by
-  rw [h.card_eq_lieOrd (by norm_num)]
-  decide +kernel
-
 theorem ff_card_model_psl3 {X : Type} [Group X] (h : LieModel X .PSL 3 3 1) :
     Nat.card X = 5616 := by
   rw [h.card_eq_lieOrd (by norm_num)]
@@ -53,13 +43,6 @@ theorem ff_fin_simple_psl3 {X : Type} [Group X] (h : LieModel X .PSL 3 3 1) :
     ⟨.PSL, 3, 3, 1, h.statedClassicalModel_of_ne_zero (by norm_num : (3 : ℕ) ≠ 0)⟩
   exact ⟨this.1, this.2.2⟩
 
-theorem ff_noncomm_of_simple_card {X : Type} [Group X] [Finite X] (hs : IsSimpleGroup X)
-    (hp : ¬ (Nat.card X).Prime) : ∃ a b : X, a * b ≠ b * a := by
-  by_contra hne
-  push Not at hne
-  let : CommGroup X := { (inferInstance : Group X) with mul_comm := fun a b => hne a b }
-  exact hp (IsSimpleGroup.prime_card (α := X))
-
 theorem ff_oddCore_eq_bot_of_simple_even {X : Type} [Group X] [Finite X] (hs : IsSimpleGroup X)
     (hev : 2 ∣ Nat.card X) : oddCore X = ⊥ := by
   have := hs
@@ -81,9 +64,6 @@ theorem ff_card_quot_bot {X : Subgroup G} (h : X = ⊥) : Nat.card (↥X ⧸ odd
   have : Subsingleton ↥X := by subst h; infer_instance
   have : Subsingleton (↥X ⧸ oddCore ↥X) := QuotientGroup.mk_surjective.subsingleton
   exact Nat.card_unique
-
-theorem ff_orderOf_conj {E : Type} [Group E] (k g : E) : orderOf (k * g * k⁻¹) = orderOf g :=
-  orderOf_injective (MulAut.conj k).toMonoidHom (MulAut.conj k).injective g
 
 theorem ff_exists_odd_ne_one {E : Type} [Group E] [Finite E] (hs : IsSimpleGroup E)
     (hnc : ∃ a b : E, a * b ≠ b * a) : ∃ g : E, Odd (orderOf g) ∧ g ≠ 1 := by
@@ -145,30 +125,6 @@ theorem ff_closure_filter_eq {B : Type} [Group B] (E : Subgroup B) (hs : IsSimpl
     refine Subgroup.closure_mono ?_ this
     rintro _ ⟨g, hg, rfl⟩
     exact ⟨g.2, hg⟩
-
-theorem ff_isQuasisimple_of_simple {E : Type} [Group E] (hs : IsSimpleGroup E)
-    (hnc : ∃ a b : E, a * b ≠ b * a) : CFSG.IsQuasisimple E := by
-  have := hs
-  have hc : center E = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center E) with h | h
-    · exact h
-    · obtain ⟨a, b, hab⟩ := hnc
-      exact absurd ((mem_center_iff.mp (h ▸ mem_top b)) a) hab
-  have e : E ⧸ center E ≃* E :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  have hperf : Group.IsPerfect E := by
-    rw [Group.isPerfect_def]
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator E) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnc
-      have h1 : ⁅a, b⁆ = 1 := by
-        rw [← Subgroup.mem_bot, ← h]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      exact hab (commutatorElement_eq_one_iff_mul_comm.mp h1)
-    · exact h
-  refine ⟨hperf, e.isSimpleGroup, ?_⟩
-  obtain ⟨a, b, hab⟩ := hnc
-  exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
 
 theorem ff_perfect_le_of_quot_two {B : Type} [Group B] [Finite B] (E : Subgroup B) [E.Normal]
     (h2 : IsPGroup 2 (B ⧸ E)) (K : Subgroup B) (hK : Group.IsPerfect ↥K) : K ≤ E := by

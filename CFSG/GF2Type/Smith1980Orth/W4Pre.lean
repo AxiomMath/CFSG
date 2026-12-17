@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Smith1980Orth.GoodT
 public import CFSG.GF2Type.Smith1980Orth.FourW4
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -39,10 +40,10 @@ theorem comm_of_mem_Cb {c x : S.O} (hc : c ∈ Cb S k t) (hx : x ∈ zpowers k �
   mem_centralizer_iff.mp hc.2 x hx
 
 theorem k_comm_of_mem_Cb {c : S.O} (hc : c ∈ Cb S k t) : k * c = c * k :=
-  comm_of_mem_Cb hc (mem_sup_left (mem_zpowers k))
+  comm_of_mem_Cb hc (Subgroup.mem_sup_left (mem_zpowers k))
 
 theorem t_comm_of_mem_Cb {c : S.O} (hc : c ∈ Cb S k t) : t * c = c * t :=
-  comm_of_mem_Cb hc (mem_sup_right (mem_zpowers t))
+  comm_of_mem_Cb hc (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem apply_mem_Vt_of_mem_Cb {g : G} (H : Hyp4 S g) {c : S.O} (hc : c ∈ Cb S k t) {u : S.Qt}
     (hu : u ∈ Vt S g t) : (c : S.Qt ≃ₗ[ZMod 2] S.Qt) u ∈ Vt S g t := by
@@ -77,7 +78,7 @@ omit hk3 in
 theorem mem_sup_cases {s : S.O} (hs : s ∈ zpowers k ⊔ zpowers t) :
     ∃ n : ℤ, s = k ^ n ∨ s = k ^ n * t := by
   have hle : zpowers t ≤ normalizer ((zpowers k : Subgroup S.O) : Set S.O) :=
-    zpowers_le.mpr (S4.mem_normalizer_of_conj_le fun p hp => by
+    zpowers_le.mpr (CFSG.mem_normalizer_of_forall fun p hp => by
       obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hp
       rw [conj_zpow_k htk n]
       exact zpow_mem (mem_zpowers k) _)
@@ -87,7 +88,7 @@ theorem mem_sup_cases {s : S.O} (hs : s ∈ zpowers k ⊔ zpowers t) :
     exact hs
   obtain ⟨o, ho, m, hm, rfl⟩ := Set.mem_mul.mp hs'
   obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp ho
-  rcases (Setting.mem_zpowers_iff_of_mul_self htt).mp hm with rfl | rfl
+  rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq htt).mp hm with rfl | rfl
   · exact ⟨n, Or.inl (mul_one _)⟩
   · exact ⟨n, Or.inr rfl⟩
 
@@ -156,7 +157,7 @@ theorem Nbar_le_zpowers {g : G} (H : Hyp4 S g) (ht : t ∈ S.Lbar g) (hirr : ¬ 
       x = s * c) :
     Nbar S g t ≤ zpowers t := by
   have htt : t * t = 1 := S4.mul_self_of_mem_Lbar S H.conj_mem ht
-  have htV : ∀ v ∈ Vt S g t, (t : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := (S6.self_mem_Nbar H ht).2
+  have htV : ∀ v ∈ Vt S g t, (t : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := (S5.mem_Nbar_self H ht).2
   set F : Submodule (ZMod 2) S.Qt := Submodule.span (ZMod 2)
     {v | ∃ u ∈ Vt S g t, ∃ n : ℤ, v = ((k ^ n : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) u} with hF
   have hgen : ∀ {x : S.O}, x ∈ S.Mbar → ∀ u ∈ Vt S g t, ∀ n : ℤ,
@@ -206,7 +207,7 @@ theorem Nbar_le_zpowers {g : G} (H : Hyp4 S g) (ht : t ∈ S.Lbar g) (hirr : ¬ 
     by_contra hne
     refine hirr ⟨F, fun h => ?_, hne, hinv⟩
     rw [h] at haF
-    exact cl_conj_z_ne_zero S H.conj_mem H.conj_ne ((Submodule.mem_bot _).mp haF)
+    exact Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne ((Submodule.mem_bot _).mp haF)
   intro n hn
   have hnM : n ∈ S.Mbar := S4.Rbar_le_Mbar hn.1
   have hnt : n * t = t * n := S4.commute_of_mem_Rbar H.conj_mem hn.1
@@ -248,7 +249,7 @@ theorem card_RmodN_dvd {g : G} (H : Hyp4 S g) (ht : t ∈ S.Lbar g) (hirr : ¬ S
     Nat.card (RmodN S g t) ∣ Nat.card (Cb S k t) := by
   have htt : t * t = 1 := S4.mul_self_of_mem_Lbar S H.conj_mem ht
   have hN := Nbar_le_zpowers H ht hirr hk3 htk hdec
-  have htV : ∀ v ∈ Vt S g t, (t : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := (S6.self_mem_Nbar H ht).2
+  have htV : ∀ v ∈ Vt S g t, (t : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := (S5.mem_Nbar_self H ht).2
   have hmem : ∀ y : (Cb S k t).subgroupOf (Rbar S g t),
       resV H.conj_mem t (y : Rbar S g t) ∈ RmodN S g t := fun y => by
     rw [← range_resV H.conj_mem t]
@@ -262,7 +263,7 @@ theorem card_RmodN_dvd {g : G} (H : Hyp4 S g) (ht : t ∈ S.Lbar g) (hirr : ¬ S
     have h1 := (resV_eq_one_iff H.conj_mem _).mp h0
     have hC : (((a : Rbar S g t)⁻¹ * (b : Rbar S g t) : Rbar S g t) : S.O) ∈ Cb S k t :=
       mul_mem (inv_mem (mem_subgroupOf.mp a.2)) (mem_subgroupOf.mp b.2)
-    rcases (Setting.mem_zpowers_iff_of_mul_self htt).mp (hN h1) with h | h
+    rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq htt).mp (hN h1) with h | h
     · have h2 : (a : Rbar S g t)⁻¹ * (b : Rbar S g t) = 1 := Subtype.ext h
       exact Subtype.ext (inv_mul_eq_one.mp h2)
     · exfalso
@@ -314,7 +315,7 @@ theorem card_RmodN_of_a6Case {g : G} {H : Hyp4 S g} {C : Cons311 S g} {ht : t �
   obtain ⟨-, -, hi, -⟩ := S45Q.commutator_isometryGroup_four hβ hnd hA.finrank_eq
   obtain ⟨Φ⟩ := S45Q.nonempty_isometryGroup_equiv_perm hβ hnd hA.finrank_eq
   rw [hA.eq_commutator]
-  set Sp := LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ)
+  set Sp := LinearMap.isometryGroup (beta H C ht ht1 hVQ)
   have hSp : Nat.card Sp = 720 := by
     rw [Nat.card_congr Φ.toEquiv, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
     rfl
@@ -340,7 +341,7 @@ theorem goodT_of_width_eq_four (hCE : CentralExtInput.{0}) {g : G} (H : Hyp4 S g
       ¬ PGL25Case H C ht ht1 hVQ) :
     GoodT S g t ∧ finrank (ZMod 2) (Vt S g t) = S.width := by
   have hN : Nbar S g t = zpowers t :=
-    le_antisymm (Nbar_le_zpowers H ht hirr hk3 htk hdec) (zpowers_le.mpr (S6.self_mem_Nbar H ht))
+    le_antisymm (Nbar_le_zpowers H ht hirr hk3 htk hdec) (zpowers_le.mpr (S5.mem_Nbar_self H ht))
   have hdvd := card_RmodN_dvd H ht hirr hk1 hk3 htk hdec
   rcases timmesfeld_4_5 H hNo C ht ht1 with h | hL | ⟨hVQ, hSp | hA | hΩ | hP⟩
   · exact absurd h hR

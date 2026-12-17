@@ -1,23 +1,14 @@
 module
 
 public import CFSG.Quasithin.Background.B5Part3
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch10.SecB.C10P34
 
 open CFSG.Quasithin CFSG.Assembly.LowTwoRank
-
-theorem eq_zero_or_eq_one_of_card_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
-    (c : K) : c = 0 ∨ c = 1 := by
-  have := Fintype.ofFinite K
-  have hq : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  have h := FiniteField.pow_card c
-  rw [hq, pow_two] at h
-  have h0 : c * (c - 1) = 0 := by rw [mul_sub, mul_one, h, sub_self]
-  rcases mul_eq_zero.mp h0 with h1 | h1
-  · exact Or.inl h1
-  · exact Or.inr (sub_eq_zero.mp h1)
 
 theorem eq_of_comm_trv {n : ℕ} (hn : 2 ≤ n) {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
     (Y : Multiplicative (Fin n → K) →* Multiplicative (Fin n → K)) (hY : Function.Injective Y)
@@ -48,14 +39,14 @@ theorem eq_of_comm_trv {n : ℕ} (hn : 2 ≤ n) {K : Type} [Field K] [Finite K] 
       have h2 := congrFun (congrArg Multiplicative.toAdd (hY h1)) i
       rw [toAdd_ofAdd, Pi.single_eq_same] at h2
       exact one_ne_zero h2
-    have hc1 : c = 1 := (eq_zero_or_eq_one_of_card_two hK c).resolve_left hc0
+    have hc1 : c = 1 := (eq_zero_or_one_of_card_two hK c).resolve_left hc0
     rw [hc1] at hb
     exact congrArg Multiplicative.ofAdd hb
   have hv : ∀ v : Fin n → K, Y (Multiplicative.ofAdd v) = Multiplicative.ofAdd v := by
     intro v
     rw [← Finset.univ_sum_single v, ofAdd_sum, map_prod]
     refine Finset.prod_congr rfl fun i _ => ?_
-    rcases eq_zero_or_eq_one_of_card_two hK (v i) with h | h
+    rcases eq_zero_or_one_of_card_two hK (v i) with h | h
     · rw [h, Pi.single_zero, ofAdd_zero, map_one]
     · rw [h]
       exact hbasis i

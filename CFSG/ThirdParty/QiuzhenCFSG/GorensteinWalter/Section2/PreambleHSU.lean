@@ -3,6 +3,11 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2Center
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Center
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import Mathlib.GroupTheory.IndexNormal
 
 namespace CFSG
 end CFSG
@@ -35,113 +40,11 @@ open Matrix
 open scoped MatrixGroups LinearAlgebra.Projectivization Pointwise
 
 /-! ## Setup infrastructure: `S ≤ H` (`t` is central in `S`) -/
-/-- In a cyclic group of order `2^m` with `m ≥ 1`, every two involutions
-coincide.  Proof: with a generator `g`, every involution equals
-`g ^ (2 ^ (m - 1))`. -/
-private lemma unique_involution_of_cyclic_two_group {A : Type*} [Group A] [Finite A]
-    (hcyc : IsCyclic A) {m : ℕ} (hm : 1 ≤ m)
-    (hcard : Nat.card A = 2 ^ m) :
-    ∀ x y : A, x ≠ 1 → x ^ 2 = 1 → y ≠ 1 → y ^ 2 = 1 → x = y := by
-  classical
-  let : IsCyclic A := hcyc
-  rcases IsCyclic.exists_monoid_generator (α := A) with ⟨g, hg⟩
-  have hord : orderOf g = 2 ^ m := by
-    rw [← hcard]
-    apply orderOf_eq_card_of_forall_mem_zpowers
-    intro x
-    rcases hg x with ⟨k, rfl⟩
-    exact ⟨k, zpow_natCast g k⟩
-  have hmm : m - 1 + 1 = m := Nat.sub_add_cancel hm
-  have h2m : 2 * 2 ^ (m - 1) = 2 ^ m := by
-    calc
-      2 * 2 ^ (m - 1) = 2 ^ (m - 1) * 2 := by rw [Nat.mul_comm]
-      _ = 2 ^ (m - 1 + 1) := by exact (pow_succ 2 (m - 1)).symm
-      _ = 2 ^ m := by rw [hmm]
-  have hgpow : g ^ (2 ^ m) = 1 := by
-    exact (orderOf_dvd_iff_pow_eq_one (x := g) (n := 2 ^ m)).1 (by simp [hord])
-  have h2h : (g ^ (2 ^ (m - 1))) ^ 2 = 1 := by
-    calc
-      (g ^ (2 ^ (m - 1))) ^ 2 = g ^ (2 ^ (m - 1) * 2) := by
-        exact (pow_mul g (2 ^ (m - 1)) 2).symm
-      _ = g ^ (2 * 2 ^ (m - 1)) := by rw [Nat.mul_comm]
-      _ = g ^ (2 ^ m) := by rw [h2m]
-      _ = 1 := hgpow
-  have h_pow_odd : ∀ k : ℕ, (g ^ (2 ^ (m - 1))) ^ (2 * k + 1) = g ^ (2 ^ (m - 1)) := by
-    intro k
-    calc
-      (g ^ (2 ^ (m - 1))) ^ (2 * k + 1) =
-          (g ^ (2 ^ (m - 1))) ^ (2 * k) * g ^ (2 ^ (m - 1)) := by
-        exact pow_succ (g ^ (2 ^ (m - 1))) (2 * k)
-      _ = ((g ^ (2 ^ (m - 1))) ^ 2) ^ k * g ^ (2 ^ (m - 1)) := by
-        exact congrArg (fun z : A => z * g ^ (2 ^ (m - 1)))
-          (pow_mul (g ^ (2 ^ (m - 1))) 2 k)
-      _ = 1 ^ k * g ^ (2 ^ (m - 1)) := by rw [h2h]
-      _ = g ^ (2 ^ (m - 1)) := by simp
-  intro x y hx1 hx2 hy1 hy2
-  rcases hg x with ⟨a, rfl⟩
-  rcases hg y with ⟨b, rfl⟩
-  have hxa : orderOf g ∣ 2 * a := by
-    apply (orderOf_dvd_iff_pow_eq_one (x := g) (n := 2 * a)).2
-    simpa [pow_mul, Nat.mul_comm] using hx2
-  have hya : orderOf g ∣ 2 * b := by
-    apply (orderOf_dvd_iff_pow_eq_one (x := g) (n := 2 * b)).2
-    simpa [pow_mul, Nat.mul_comm] using hy2
-  have hdiv_a : 2 ^ (m - 1) ∣ a := by
-    rw [hord] at hxa
-    rw [← h2m] at hxa
-    exact Nat.dvd_of_mul_dvd_mul_left (by norm_num) hxa
-  have hdiv_b : 2 ^ (m - 1) ∣ b := by
-    rw [hord] at hya
-    rw [← h2m] at hya
-    exact Nat.dvd_of_mul_dvd_mul_left (by norm_num) hya
-  rcases hdiv_a with ⟨a', rfl⟩
-  rcases hdiv_b with ⟨b', rfl⟩
-  have hx_ne : (g ^ (2 ^ (m - 1))) ^ a' ≠ 1 := by
-    simpa [pow_mul] using hx1
-  have hy_ne : (g ^ (2 ^ (m - 1))) ^ b' ≠ 1 := by
-    simpa [pow_mul] using hy1
-  have hodd_a : Odd a' := by
-    rcases Nat.even_or_odd a' with he | ho
-    · exfalso
-      rcases he with ⟨k, rfl⟩
-      have hkk : (g ^ (2 ^ (m - 1))) ^ (k + k) = 1 := by
-        calc
-          (g ^ (2 ^ (m - 1))) ^ (k + k) = (g ^ (2 ^ (m - 1))) ^ (2 * k) := by
-            rw [Nat.two_mul]
-          _ = ((g ^ (2 ^ (m - 1))) ^ 2) ^ k := by
-            exact pow_mul (g ^ (2 ^ (m - 1))) 2 k
-          _ = 1 ^ k := by rw [h2h]
-          _ = 1 := by simp
-      exact hx_ne hkk
-    · exact ho
-  have hodd_b : Odd b' := by
-    rcases Nat.even_or_odd b' with he | ho
-    · exfalso
-      rcases he with ⟨k, rfl⟩
-      have hkk : (g ^ (2 ^ (m - 1))) ^ (k + k) = 1 := by
-        calc
-          (g ^ (2 ^ (m - 1))) ^ (k + k) = (g ^ (2 ^ (m - 1))) ^ (2 * k) := by
-            rw [Nat.two_mul]
-          _ = ((g ^ (2 ^ (m - 1))) ^ 2) ^ k := by
-            exact pow_mul (g ^ (2 ^ (m - 1))) 2 k
-          _ = 1 ^ k := by rw [h2h]
-          _ = 1 := by simp
-      exact hy_ne hkk
-    · exact ho
-  rcases hodd_a with ⟨ka, rfl⟩
-  rcases hodd_b with ⟨kb, rfl⟩
-  calc
-    g ^ (2 ^ (m - 1) * (2 * ka + 1)) = (g ^ (2 ^ (m - 1))) ^ (2 * ka + 1) := by
-      exact pow_mul g (2 ^ (m - 1)) (2 * ka + 1)
-    _ = g ^ (2 ^ (m - 1)) := h_pow_odd ka
-    _ = (g ^ (2 ^ (m - 1))) ^ (2 * kb + 1) := (h_pow_odd kb).symm
-    _ = g ^ (2 ^ (m - 1) * (2 * kb + 1)) := by
-      exact (pow_mul g (2 ^ (m - 1)) (2 * kb + 1)).symm
 
 /-- `t` is centralized by the Sylow `2`-subgroup `S`: `t` is the unique
 involution of the cyclic index-2 subgroup `S0` of the dihedral group `S`, and
 every conjugate of `t` by an element of `S` is again an involution of `S0`. -/
-private lemma t_mem_center_S {G : Type u} [Group G] [Finite G] (c : CentralizerSetup G) :
+public lemma t_mem_center_S {G : Type u} [Group G] [Finite G] (c : CentralizerSetup G) :
     ∀ s : G, s ∈ (c.S : Subgroup G) → c.t * s * c.t⁻¹ = s := by
   classical
   let S' : Subgroup G := c.S
@@ -342,18 +245,6 @@ public lemma preambleCentralInvolutionQuotient
 
 /-! ## D-group branch elimination -/
 
-public lemma preambleCenter_eq_bot_A7 :
-    Subgroup.center (alternatingGroup (Fin 7)) = ⊥ := by
-  exact alternatingGroup.center_eq_bot (by norm_num)
-
-public lemma preambleCenter_mem_map
-    {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    {a : A} (ha : a ∈ Subgroup.center A) : e a ∈ Subgroup.center B := by
-  rw [Subgroup.mem_center_iff]
-  intro b
-  rcases e.surjective b with ⟨x, rfl⟩
-  simpa [map_mul] using congrArg e (Subgroup.mem_center_iff.mp ha x)
-
 /-- The odd-index normal linear subgroup in the linear `IsDGroup` branch
 contains every element of order two. -/
 public lemma preamble_mem_of_odd_index
@@ -400,10 +291,10 @@ public theorem preambleCentralInvolution_quotient_two_of_dgroup
   · simpa [Q, U] using htwo
   ·
     have hecenter : e7.some tb ∈ Subgroup.center (alternatingGroup (Fin 7)) :=
-      preambleCenter_mem_map e7.some htq
+      mem_center_map e7.some htq
     have heone : e7.some tb = 1 := by
       have hempty : e7.some tb ∈ (⊥ : Subgroup (alternatingGroup (Fin 7))) := by
-        simpa [preambleCenter_eq_bot_A7] using hecenter
+        simpa [center_alt7] using hecenter
       exact Subgroup.mem_bot.mp hempty
     exfalso
     apply htqne
@@ -420,7 +311,7 @@ public theorem preambleCentralInvolution_quotient_two_of_dgroup
       exact (Subgroup.mem_center_iff.mp htq) (y : Q)
     rcases hLmodel with hpsl | hpgl
     · have hmodelc : hpsl.some tbL ∈ Subgroup.center (PSL2 K) :=
-        preambleCenter_mem_map hpsl.some htLc
+        mem_center_map hpsl.some htLc
       have hmodelone : hpsl.some tbL = 1 := by
         have hmempty : hpsl.some tbL ∈ (⊥ : Subgroup (PSL2 K)) := by
           simpa [psl2_center_eq_bot] using hmodelc
@@ -430,7 +321,7 @@ public theorem preambleCentralInvolution_quotient_two_of_dgroup
       have htbLeone : tbL = 1 := hpsl.some.injective (by simpa using hmodelone)
       simpa [tbL] using congrArg (fun z : ↥L => (z : Q)) htbLeone
     · have hmodelc : hpgl.some tbL ∈ Subgroup.center (PGL2 K) :=
-        preambleCenter_mem_map hpgl.some htLc
+        mem_center_map hpgl.some htLc
       have hmodelone : hpgl.some tbL = 1 := by
         have hmempty : hpgl.some tbL ∈ (⊥ : Subgroup (PGL2 K)) := by
           simpa [pgl2_center_eq_bot] using hmodelc

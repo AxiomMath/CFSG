@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.SporSch.J3F80.Pad
 public import CFSG.Sporadic.Schreier.PairF2Sep
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -11,38 +13,6 @@ open CFSG.KC.Enum CFSG.KC.J4Q CFSG.KS.SporSch.J4B CFSG.KS.SporSch.J3F CFSG.KS.Sp
 open CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Schreier.PairF2
 
 variable {c rm one pad t0 t1 t2 t3 t4 t5 t6 : Nat}
-
-private theorem strictN_eq (y : Nat) (k : Nat → Nat) : CFSG.KC.Enum.strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem nIf_eq (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-private theorem one_bit (k : Nat) : (1 : Nat).testBit k = decide (k = 0) := by
-  cases k with
-  | zero => simp
-  | succ j => simp [Nat.testBit_succ]
-
-private theorem lt_bit {x n k : Nat} (h : x < 2 ^ n) (hk : x.testBit k = true) : k < n := by
-  by_contra hc
-  rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le h (Nat.pow_le_pow_right (by omega) (by omega)))] at hk
-  exact Bool.false_ne_true hk
-
-private theorem pow_sub_bit {d a t : Nat} (ha : a ≤ d) :
-    (2 ^ d - 2 ^ a).testBit t = (decide (a ≤ t) && decide (t < d)) := by
-  have e : 2 ^ d - 2 ^ a = (2 ^ (d - a) - 1) <<< a := by
-    rw [Nat.shiftLeft_eq, Nat.sub_mul, one_mul, ← Nat.pow_add, Nat.sub_add_cancel ha]
-  rw [e, Nat.testBit_shiftLeft, Nat.testBit_two_pow_sub_one]
-  apply Bool.eq_iff_iff.2
-  simp only [Bool.and_eq_true, decide_eq_true_eq, ge_iff_le]
-  omega
-
-private theorem wf_row_lt {X : Array Nat} (hX : Wf80 X) (i : Nat) : X[i]?.getD 0 < 2 ^ 80 := by
-  by_cases hi : i < 80
-  · exact hX.2 i hi
-  · rw [Array.getElem?_eq_none (by have := hX.1; omega)]
-    exact Nat.two_pow_pos _
 
 private theorem wf_of_rows {X : Array Nat} (hs : X.size = 80)
     (h : ∀ i < 80, X[i]?.getD 0 < 2 ^ 80) : Wf80 X := ⟨hs, h⟩
@@ -58,7 +28,7 @@ private theorem foldS_bit (g : Nat → Nat) (n p : Nat) :
   | succ n ih =>
     have e : foldS g (n + 1) = foldS g n ||| g n := by
       change CFSG.KC.Enum.strictN (foldS g n) (fun a => Nat.lor a (g n)) = _
-      rw [strictN_eq]
+      rw [QMdlK.strictN_q]
       rfl
     rw [e, Nat.testBit_or, Bool.or_eq_true, ih]
     constructor
@@ -83,7 +53,7 @@ private theorem foldS_fields {g f : Nat → Nat} {n : Nat} (hg : ∀ i < n, g i 
     rw [hg i hi, Nat.testBit_shiftLeft] at h
     simp only [Bool.and_eq_true, decide_eq_true_eq, ge_iff_le] at h
     obtain ⟨h1, h2⟩ := h
-    have h3 := lt_bit (hf i hi) h2
+    have h3 := bit_lt (hf i hi) h2
     have e : p / 128 = i := by omega
     have e2 : p % 128 = p - 128 * i := by omega
     rw [e, e2]
@@ -208,7 +178,7 @@ private theorem pack_bit_row {U : Array Nat} (hU : Wf80 U) {i : Nat} (hi : i < 8
   · rintro ⟨k, hk, h1, h2⟩
     rcases Nat.lt_trichotomy k i with h | h | h
     · have := off_le (i := k) i (by omega) (by omega)
-      have := lt_bit (wf_row_lt hU k) h2
+      have := bit_lt (Pad.pdLt hU k) h2
       omega
     · subst h
       have : pairIdx 80 k k + s - pairIdx 80 k k = s := by omega
@@ -293,7 +263,7 @@ private theorem canon_bit (X : Array Nat) {i : Nat} (t : Nat) (hi : i < 80) :
         ((X[i]?.getD 0).testBit t && decide (t = i))) := by
   simp only [canonRows, Array.getElem?_ofFn, hi, ↓reduceDIte, Option.getD_some]
   rw [Nat.testBit_or, Nat.testBit_and, Nat.testBit_shiftLeft, Nat.testBit_shiftRight,
-    Nat.testBit_xor, Nat.testBit_shiftLeft, one_bit]
+    Nat.testBit_xor, Nat.testBit_shiftLeft, testBit_one']
   have e : ∀ b : Bool, (decide (t ≥ i + 1) && b) = (decide (i + 1 ≤ t) && b) := fun b => rfl
   by_cases h1 : i + 1 ≤ t
   · have e1 : i + 1 + (t - (i + 1)) = t := by omega
@@ -312,7 +282,7 @@ theorem canonK_eq (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {X : Array Nat
       canonK t0 t1 t2 t3 t4 t5 t6 usK dgK (enc80 X) = enc80 (canonRows 80 X) := by
   obtain ⟨hT, hTr⟩ := tr80 hK hX
   have hbit : ∀ (Y : Array Nat), Wf80 Y → ∀ i k, 80 ≤ k → (Y[i]?.getD 0).testBit k = false :=
-    fun Y hY i k hk => Nat.testBit_lt_two_pow (lt_of_lt_of_le (wf_row_lt hY i)
+    fun Y hY i k hk => Nat.testBit_lt_two_pow (lt_of_lt_of_le (Pad.pdLt hY i)
       (Nat.pow_le_pow_right (by norm_num) hk))
   have hC : Wf80 (canonRows 80 X) := by
     refine wf_of_rows (by simp [canonRows]) fun i hi => ?_
@@ -322,7 +292,7 @@ theorem canonK_eq (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {X : Array Nat
     simp
   refine ⟨hC, ?_⟩
   unfold canonK
-  rw [strictN_eq, hTr]
+  rw [QMdlK.strictN_q, hTr]
   apply Nat.eq_of_testBit_eq
   intro p
   rw [enc80_bit hC p]
@@ -354,7 +324,7 @@ private theorem xor_enc80 {X Y : Array Nat} (hX : Wf80 X) (hY : Wf80 Y) :
   have hW : Wf80 (addRows X Y) := by
     refine wf_of_rows (by simp [addRows, hX.1, hY.1]) fun i hi => ?_
     rw [hrow i hi]
-    exact Nat.xor_lt_two_pow (wf_row_lt hX i) (wf_row_lt hY i)
+    exact Nat.xor_lt_two_pow (Pad.pdLt hX i) (Pad.pdLt hY i)
   refine ⟨hW, ?_⟩
   apply Nat.eq_of_testBit_eq
   intro p
@@ -370,7 +340,7 @@ theorem polarK_eq (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) (z : Nat) :
   obtain ⟨hW, hE⟩ := xor_enc80 (wf_tri z) hT
   refine ⟨hW, ?_⟩
   unfold polarK
-  rw [strictN_eq, triK_eq, hTr]
+  rw [QMdlK.strictN_q, triK_eq, hTr]
   exact hE
 
 private noncomputable def projR (D v k n : Nat) : Nat :=
@@ -391,12 +361,12 @@ private theorem projR_bit {D v k : Nat} (hk : k < 80) (n p : Nat) :
         (Nat.xor (projR D v k n) (Nat.shiftLeft (Nat.shiftLeft 1 k) (Nat.mul 128 n)))
         (Nat.beq (Nat.land (Nat.shiftRight v n) 1) 1) = _
       have h1 : Nat.land (Nat.shiftRight v n) 1 = if v.testBit n then 1 else 0 :=
-        CFSG.KC.J4Q.and_one_bit v n
+        KC.CTIBq.Aux.shr_and_one v n
       rw [h1]
       cases hb : v.testBit n <;> simp; rfl
     rw [e]
     have hb : (1 <<< k <<< (128 * n)).testBit p = (decide (p / 128 = n) && decide (p % 128 = k)) := by
-      rw [Nat.testBit_shiftLeft, Nat.testBit_shiftLeft, one_bit]
+      rw [Nat.testBit_shiftLeft, Nat.testBit_shiftLeft, testBit_one']
       apply Bool.eq_iff_iff.2
       simp only [Bool.and_eq_true, decide_eq_true_eq, ge_iff_le]
       omega
@@ -466,7 +436,7 @@ theorem tri_pack {U : Array Nat} (hU : Wf80 U)
       · obtain ⟨s, rfl⟩ : ∃ s, t = i + s := ⟨t - i, by omega⟩
         rw [triR_bit, pack_bit_row hU hi (by omega)]
         simp [show s < 80 - i by omega]
-      · have e1 := Nat.testBit_lt_two_pow (lt_of_lt_of_le (wf_row_lt hU i)
+      · have e1 := Nat.testBit_lt_two_pow (lt_of_lt_of_le (Pad.pdLt hU i)
           (Nat.pow_le_pow_right (by norm_num) (by omega : 80 ≤ t)))
         have e2 := Nat.testBit_lt_two_pow (lt_of_lt_of_le (triR_lt (packRowsZ 80 U) i hi)
           (Nat.pow_le_pow_right (by norm_num) (by omega : 80 ≤ t)))
@@ -492,7 +462,7 @@ theorem pack_tri {z : Nat} (hz : z < 2 ^ 3240) : packRowsZ 80 (triRowsZ 80 z) = 
     rw [e] at h2
     exact h2.2
   · intro h
-    have hm : m < pairIdx 80 80 80 := by rw [off_80]; exact lt_bit hz h
+    have hm : m < pairIdx 80 80 80 := by rw [off_80]; exact bit_lt hz h
     obtain ⟨i, hi, h1, h2⟩ := off_cover 80 le_rfl m hm
     refine ⟨i, hi, h1, ?_⟩
     rw [tri_get z hi, triR_bit]

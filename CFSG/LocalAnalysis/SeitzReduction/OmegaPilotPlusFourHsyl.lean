@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPlusFourHsylBasic
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotFiveFamily
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogOmegaThreeFamily
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -25,7 +28,7 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalPointPlusBorel
     mem_statedDerivedSubspaceStabilizer)
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointPlusFamilyOrbit
   (stated_pointFamily_orbit_subset plusCoordinateEquiv plusCoordinate_pointFamily
-    familyTransport_automorphism automorphismTransport_symm_apply)
+  familyTransport_automorphism)
 open CFSG.ComponentClassification.UnbalancedCatalog.ThreeFamily
   (conjugacyFamily_eq_image statedPointFamily_eq_image)
 open scoped Pointwise
@@ -200,7 +203,7 @@ theorem exists_mem_pairTorus_eq_conj_four (hq : 3 ≤ Nat.card K) (k : Fin 4)
     {β : MulAut (matrixProjectiveDerived (coordinateQuadPlus 4 K))}
     (hX : ∀ x ∈ pairTorus (K := K) k, β x = x) (hD : ∀ x ∈ pairPerp (K := K) k, β x = x) :
     ∃ x ∈ pairTorus (K := K) k, β = MulAut.conj x := by
-  obtain ⟨i, j, hik, hjk, hij⟩ := exists_two_ne (by norm_num : 3 ≤ 4) k
+  obtain ⟨i, j, hik, hjk, hij⟩ := exists_three_distinct (by norm_num : 3 ≤ 4) k
   exact exists_mem_pairTorusOf_eq_conj (regular_coordinateQuadPlus 4 K (by norm_num)).1
     (isHypCoord_coordinateQuadPlus k) (isHypCoord_coordinateQuadPlus i)
     (isHypCoord_coordinateQuadPlus j) (pairDisjoint_plus hik.symm) (pairDisjoint_plus hjk.symm)
@@ -210,7 +213,7 @@ theorem eq_one_of_two_pow_fix_pairTorus_four (hq : 3 ≤ Nat.card K) (k : Fin 4)
     {β : MulAut (matrixProjectiveDerived (coordinateQuadPlus 4 K))} {m : ℕ} (hβ : β ^ 2 ^ m = 1)
     (hX : ∀ x ∈ pairTorus (K := K) k, β x = x) (hD : ∀ x ∈ pairPerp (K := K) k, β x = x) :
     β = 1 := by
-  obtain ⟨i, j, hik, hjk, hij⟩ := exists_two_ne (by norm_num : 3 ≤ 4) k
+  obtain ⟨i, j, hik, hjk, hij⟩ := exists_three_distinct (by norm_num : 3 ≤ 4) k
   exact eq_one_of_two_pow_fix_pairTorusOf (regular_coordinateQuadPlus 4 K (by norm_num)).1
     (isHypCoord_coordinateQuadPlus k) (isHypCoord_coordinateQuadPlus i)
     (isHypCoord_coordinateQuadPlus j) (pairDisjoint_plus hik.symm) (pairDisjoint_plus hjk.symm)
@@ -261,7 +264,7 @@ theorem neighbour_standard_pairTorus_four (hL : CFSG.Open.standardComponentIsSta
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) :=
   neighbour_standard_of_mulEquiv hL htC ht hK e (centralizer_pairTorus hq k)
     (isHypCoord_coordinateQuadPlus k).pairTorusOf_le_centralizer_pairPerpOf
-    (F4Pilot.le_centralizer_self_of_isCyclic (isCyclic_pairTorus k))
+    (le_centralizer_self_of_isCyclic (isCyclic_pairTorus k))
     (isQuasisimple_pairPerp (by norm_num) k)
     (fun _ hX hD _ hβ => eq_one_of_two_pow_fix_pairTorus_four (by omega) k hβ hX hD) hX htX hDe
 
@@ -285,7 +288,7 @@ theorem neighbour_standard_pairTorus_of_seitzSetting_four (hset : SeitzSetting G
         Nat.card U ≤ 2) ∧
       CFSG.Open.standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   exact neighbour_standard_pairTorus_four hset.standardSetting.standard htC ht
     (inf_centralizer_eq_zpowers_plus hset (by norm_num) hKc e htC ht) hq k e hX htX hDe

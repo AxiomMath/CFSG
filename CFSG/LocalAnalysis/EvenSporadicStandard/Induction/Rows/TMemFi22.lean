@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.CoverAut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Closing.TransferComm
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.TMemStd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Stage3Glob
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -20,15 +23,6 @@ open Subgroup Cover CFSG.EvenSporadicStandard CFSG.EvenSporadicStandard.Solomon7
     18393661440 ≤ Nat.card ↥(centralizer ({uY} : Set Y)) →
       ∀ β ∈ autFixing (centralizer ({uY} : Set Y)), ∃ y : Y, β = MulAut.conj y
 
-theorem isCyclic_of_card_le_two {X : Type*} [Group X] [Finite X] (h : Nat.card X ≤ 2) :
-    IsCyclic X := by
-  have hpos : 0 < Nat.card X := Nat.card_pos
-  rcases (by omega : Nat.card X = 1 ∨ Nat.card X = 2) with h1 | h2
-  · have : Subsingleton X := (Nat.card_eq_one_iff_unique.1 h1).1
-    infer_instance
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact isCyclic_of_prime_card h2
-
 theorem two_le_twoAdic_of_perfect {X : Type} [Group X] [Finite X] {M : Subgroup X}
     (hperf : Group.IsPerfect ↥M) (hne : M ≠ ⊥) : 2 ≤ twoAdic M := by
   by_contra h
@@ -41,7 +35,7 @@ theorem two_le_twoAdic_of_perfect {X : Type} [Group X] [Finite X] {M : Subgroup 
       have : twoAdic M ≤ 1 := by omega
       calc 2 ^ twoAdic M ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) this
         _ = 2 := by norm_num
-    exact isCyclic_of_card_le_two hle
+    exact isCyclic_of_natCard_le_two hle
   have hsolv : Group.IsSolvable ↥M := isSolvable_of_cyclic_sylow_two hcyc
   have : Nontrivial ↥M := (Subgroup.nontrivial_iff_ne_bot M).2 hne
   exact Group.IsPerfect.not_isSolvable ↥M hsolv
@@ -111,7 +105,7 @@ theorem tMemOfNotMax_fi22_proved (hAut : Fi22AutFixInner) :
   have hC2 : Nat.card ↥(centralizer ((centralizer ({ū} : Set (↥L ⧸ center ↥L)) :
       Subgroup (↥L ⧸ center ↥L)) : Set (↥L ⧸ center ↥L))) ≤ 2 := hmodel.card_centralizer
   have hcycU : IsCyclic ↥(centralizer ((centralizer ({ū} : Set (↥L ⧸ center ↥L)) :
-      Subgroup (↥L ⧸ center ↥L)) : Set (↥L ⧸ center ↥L))) := isCyclic_of_card_le_two hC2
+      Subgroup (↥L ⧸ center ↥L)) : Set (↥L ⧸ center ↥L))) := isCyclic_of_natCard_le_two hC2
   have hūU : ū ∈ centralizer ((centralizer ({ū} : Set (↥L ⧸ center ↥L)) :
       Subgroup (↥L ⧸ center ↥L)) : Set (↥L ⧸ center ↥L)) :=
     mem_centralizer_iff.2 fun y hy => mem_centralizer_singleton_iff.1 hy
@@ -137,7 +131,7 @@ theorem tMemOfNotMax_fi22_proved (hAut : Fi22AutFixInner) :
         refine orderOf_eq_prime ?_ h1
         rw [pow_two, ← QuotientGroup.mk_mul, hww]
         rfl
-      have heq := Closing.eq_of_orderOf_eq_two_of_cyclic hcycU hwU hūU hwbar2 hū2
+      have heq := sec64_unique_inv hcycU hwU hūU hwbar2 hū2
       have h3 := Closing.eq_of_mk_eq_of_sq hodd hww hu1 heq
       have h4 : w = u := congrArg Subtype.val h3
       rw [h4]

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.InternalSecData
 public import CFSG.Quasithin.Vol2.Ch10SecA1012Five
 public import CFSG.Quasithin.Vol2.Ch10SecA1012Two
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -58,7 +59,7 @@ theorem inf_centralizer_fsuUL_eq (h37 : Vol2Native.A37ForSQTKCat)
     (le_fsuL0 T L).trans (fsuL0_le_normalizer_fsuVM T L I)
   have hUV : fsuUL T L I ≤ fsuVM T L I := Subgroup.le_normalizer_iff_commutator_le_left.mp hLV
   have hLU : L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    le_normalizer_commutator hLV Subgroup.le_normalizer
+    A5.le_normalizer_commutator hLV Subgroup.le_normalizer
   exact le_antisymm (inf_centralizer_le_pCoreOf h37 h38 hyp hLU hne)
     (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 L)
       ((pCoreOf_le_centralizer_fsuVM h322 hyp).trans (Subgroup.centralizer_le hUV)))
@@ -108,22 +109,22 @@ theorem isec_of_one
     exact hyp.fsu.irrPlus.2.1
   have hYU : (fsuL0 T L ⊔ T) ⊓ Subgroup.normalizer (L : Set G) ≤
       Subgroup.normalizer (fsuUL T L I : Set G) :=
-    le_normalizer_commutator (inf_le_left.trans hHN) inf_le_right
+    A5.le_normalizer_commutator (inf_le_left.trans hHN) inf_le_right
   have hLU : L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    le_normalizer_commutator hLV Subgroup.le_normalizer
+    A5.le_normalizer_commutator hLV Subgroup.le_normalizer
   have hCU := inf_centralizer_fsuUL_eq h37 h38 h322 hyp hne
   have hs := isSimpleGroup_of_not_normal h37 h38 hyp.fsu.simple hyp.fsu.nonabelian hyp.fsu.qtke
     hyp.fsu.faithful hyp.not_normal
   set e := autOnEquivQuotOf hLU hCU
   have hsU : IsSimpleGroup ↥(autOn L (fsuUL T L I)) := e.isSimpleGroup
   have hncU : ∃ a b : ↥(autOn L (fsuUL T L I)), a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := exists_ne_of_isQuasisimple hyp.fsu.quasisimple
+    obtain ⟨a, b, hab⟩ := GH74.GLS.C3.Layer1.PumpCalc.exists_noncomm_of_isQuasisimple' hyp.fsu.quasisimple
     refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
     simpa using congrArg e h
   have hUab : IsMulCommutative ↥(fsuUL T L I) := isMulCommutative_of_le hUV
   refine ⟨fun u hu => hel.2 u (hUV hu), hYU, le_inf ((le_fsuL0 T L).trans le_sup_left)
     Subgroup.le_normalizer, inf_le_right, fun y hy => ?_, ?_, ?_, hcomm, ?_, ?_,
-    pCoreOf_eq_bot_of_simple hncU, isQuasisimple_of_simple' hncU⟩
+    pCoreOf_eq_bot_of_simple hncU, EvenSporadicStandard.Co3Std.CentT.isQuasisimple_of_isSimpleGroup_nonab hncU⟩
   ·
     obtain ⟨e', he'⟩ := InternalSec.two_of_sup hyp.fsu.sylow.1 (le_fsuM T L) y hy.1
     refine ⟨e', ?_⟩

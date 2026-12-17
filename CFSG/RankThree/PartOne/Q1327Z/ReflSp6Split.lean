@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.Q1327Z.SpRoot
 public import CFSG.RankThree.PartOne.Q1327C.BSp6
 public import CFSG.RankThree.PartOne.N143X.PRankTorus
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -129,7 +131,7 @@ theorem refl_sp6split {p : ℕ} {X A₀ F : Subgroup G} (h : Q1327.T123Base p X 
   have hEel : IsElementaryAbelian p E := barF_elem h
   let Em : Subgroup (StatedSp 3 K) := E.map Ψ.toMonoidHom
   have hEmP : IsPGroup p Em := (IsElementaryAbelian.isPGroup p E).map Ψ.toMonoidHom
-  obtain ⟨g, hg⟩ := N143X.exists_conj_map_le_of_not_dvd_index' hidx hEmP
+  obtain ⟨g, hg⟩ := exists_conj_map_le hidx hEmP
   let χ : (↥X ⧸ Subgroup.center ↥X) ≃* StatedSp 3 K := Ψ.trans (MulAut.conj g)
   have hEχ : E.map χ.toMonoidHom = Em.map (MulAut.conj g).toMonoidHom := by
     rw [Subgroup.map_map]

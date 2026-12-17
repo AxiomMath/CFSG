@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.HFCode24B
 public import Certificates.Certificate7225
 public import Certificates.Certificate7238
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -12,13 +14,9 @@ open CFSG.Monster.Code CFSG.QuasithinUnique.Setup.X1
 
 variable {V : Type*} [CommGroup V] {L M : Subgroup (MulAut V)}
 
-theorem hf22All :
-    forallGreedyAll pos22s2 inv22s2 predHF22 5 [] = true :=
-  Certificates.certificate7225
-
 theorem hf22Greedy {k : ℕ}
     (hk : k ≤ 5) : forallGreedy T22s2.invols predHF22 k [] = true :=
-  (forallGreedyP_eq pos22s2_eq predHF22 k []).symm.trans (forallGreedyAll_le 5 [] hf22All k hk)
+  (forallGreedyP_eq pos22s2_eq predHF22 k []).symm.trans (forallGreedyAll_le 5 [] Certificates.certificate7225 k hk)
 
 theorem codeFixTab22_get {a : T22s2.Elem} (ha : a * a = 1) :
     codeFixTab22[a.idx]! = fixMasks 10 codeAct22 [a] := by
@@ -26,19 +24,13 @@ theorem codeFixTab22_get {a : T22s2.Elem} (ha : a * a = 1) :
   have : T22s2.elemEquiv.symm ⟨a.idx, a.lt⟩ = a := rfl
   simp only [this, ha, ↓reduceIte]
 
-theorem codeFixMasks22_eq {l : List T22s2.Elem}
-    (hl : ∀ a ∈ l, a * a = 1) : codeFixMasks22 l = fixMasks 10 codeAct22 l := by
-  cases l with
-  | nil => rfl
-  | cons a l => rw [codeFixMasks22, codeFixTab22_get (hl a List.mem_cons_self), ← fixMasks_cons]
-
 theorem predHF22_spec {l : List T22s2.Elem} (hl : IndepList l)
     (h : predHF22 l = true) :
     (1 ≤ l.length → 10 - Nat.log 2 (fixMasks 10 codeAct22 l).length ≤ l.length + 1 →
         6 ≤ 10 - Nat.log 2 (fixMasks 10 codeAct22 l).length) ∧
       (l.length = 5 → normalChainB T22s2 l = true) := by
   have hinv : ∀ a ∈ l, a * a = 1 := (isCommInvol_of_indepList hl).1
-  rw [predHF22, codeFixMasks22_eq hinv] at h
+  rw [predHF22, CertificateChecks.KernelHMathieu.T22.codeFixMasks_eq hinv] at h
   simp only [Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, Bool.not_eq_true',
     decide_eq_false_iff_not, decide_eq_true_eq, bne_iff_ne, ne_eq] at h
   obtain ⟨h1, h2⟩ := h
@@ -87,7 +79,7 @@ theorem chainHF22
   obtain ⟨g, l, hind, hpred, hchain⟩ := exists_chainModel psiC22 rhoC10_mog22plus_injective
     phi22 (T22s2.toSub_injective _ _) card_T22s2 (fun _ h1 h2 => T22s2.mem_invols h1 h2)
     (hf22Greedy hk) e (map_le_rangeC22 hLM he hA) hAe hcard
-  have hcl := card_of_chainSub hchain (chainAutC22_injective e g) hind
+  have hcl := ASVolI.AppH.chain_card hchain (chainAutC22_injective e g) hind
   rw [hcard] at hcl
   exact ⟨g, l, hind, hpred, hchain, (Nat.pow_right_injective (le_refl 2) hcl).symm⟩
 
@@ -100,16 +92,16 @@ theorem rkIdx_fixV_chainC22 {e : V ≃* W10} {g : ↥mog22plus}
 theorem code22_alphaSet
     [Finite V] (hLM : IsOver L M) (h : MathieuCode22 L ⊤ ⊥) : ∀ k ∈ alphaSet M, 6 ≤ k := by
   rintro k ⟨hk2, U, -, hUk, hkle⟩
-  have : Finite (MulAut V) := finite_mulAut V
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
   obtain ⟨e, he⟩ := code22_std h
-  obtain ⟨E, hEM, hE, hEc⟩ := exists_isElemAbelian_card_pRank (M ⊓ centSub U)
+  obtain ⟨E, hEM, hE, hEc⟩ := ComponentClassification.TwoRankTransport.witness (M ⊓ centSub U)
   have hE2 : IsElemAbelian2 E := isElemAbelian2_iff.2 hE
   have hj5 := code22_card_le hLM h (hEM.trans inf_le_left) hE2 hEc
   obtain ⟨g, l, hind, hpred, hchain, hlen⟩ :=
     chainHF22 hLM he (hEM.trans inf_le_left) hE2 hj5 hEc
   have hr := rkIdx_fixV_chainC22 hchain
   have hUE : U ≤ fixV E := fun u hu x hx => mem_centSub.1 (hEM hx).2 u hu
-  have hle := rkIdx_le_rkIdx_of_le hUE
+  have hle := Quasithin.rkIdx_anti hUE
   have h1 := (predHF22_spec hind hpred).1 (by omega) (by omega)
   omega
 
@@ -137,7 +129,7 @@ theorem oddC22_case
   have hX : ∀ m < 2 ^ 10,
       (MaskCoords.ofEquiv e').vm m ∈ fixV (Subgroup.zpowers z) ↔ act s m = m := by
     intro m hm
-    rw [mem_fixV_zpowers_iff, MaskCoords.ofEquiv_vm]
+    rw [mem_fixV_zpowers_iff_apply, MaskCoords.ofEquiv_vm]
     have h1 : e' (z (e'.symm (toW 10 m))) = toW 10 (act s m) := by
       rw [apply_of_congrHom_eq hgs, MulEquiv.apply_symm_apply, hact m hm]
     have h2 : z (e'.symm (toW 10 m)) = e'.symm (toW 10 (act s m)) := by
@@ -189,7 +181,7 @@ theorem code22_odd_le
 
 theorem code22_betaH
     [Finite V] (hLM : IsOver L M) (h : MathieuCode22 L ⊤ ⊥) : (6 : ℕ∞) ≤ betaH M := by
-  have : Finite (MulAut V) := finite_mulAut V
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
   refine le_betaH_iff_isPGroup.mpr fun U _ hnp => ?_
   obtain ⟨p, hp, hp2, hpdvd⟩ : ∃ p : ℕ, p.Prime ∧ p ≠ 2 ∧ p ∣ Nat.card ↥(M ⊓ centSub U) := by
     by_contra hno
@@ -203,9 +195,9 @@ theorem code22_betaH
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := ↥(M ⊓ centSub U)) p hpdvd
   have hyo : orderOf (y : MulAut V) = p := by rw [Subgroup.orderOf_coe, hy]
   have hUy : U ≤ fixV (Subgroup.zpowers (y : MulAut V)) := fun u hu =>
-    mem_fixV_zpowers_iff.mpr (mem_centSub.mp y.2.2 u hu)
+    mem_fixV_zpowers_iff_apply.mpr (mem_centSub.mp y.2.2 u hu)
   have h6 := code22_odd_le hLM h y.2.1 hp hp2 hyo
-  exact_mod_cast h6.trans (rkIdx_le_rkIdx_of_le hUy)
+  exact_mod_cast h6.trans (Quasithin.rkIdx_anti hUy)
 
 theorem hP22 :
     ∀ B : Subgroup T22s2.Elem, (∀ x ∈ B, ∀ y ∈ B, x * y = y * x) → (∀ x ∈ B, x * x = 1) →

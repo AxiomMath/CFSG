@@ -12,11 +12,6 @@ namespace CFSG.Sporadic.Bridge.M12
 
 open CFSG.Certificates CFSG.Certificates.CosetEnumeration TauCeti Equiv
 
-theorem generatorCount_eq : Sporadic.m12Presentation.generatorCount = 2 :=
-  Sporadic.m12Presentation_generatorCount
-
-private theorem presentation_eq : SporadicName.M12.presentation = Sporadic.m12Presentation := rfl
-
 @[expose] def subWord : List (Fin Sporadic.m12Presentation.generatorCount × Bool) :=
   [(⟨1, by simp⟩, false), (⟨0, by simp⟩, true)]
 
@@ -57,11 +52,11 @@ theorem index_le :
       subst hw
       exact Subgroup.mem_zpowers subElt)
     (by
-      rw [codes_relators, Sporadic.m12Presentation_relatorLetters, generatorCount_eq]
+      rw [codes_relators, Sporadic.m12Presentation_relatorLetters, TauCeti.Sporadic.m12Presentation_generatorCount]
       decide +kernel)
     M12Data.live_zero (by norm_num)
-    (by rw [hc, generatorCount_eq]; exact M12Data.facts_all)
-    (by rw [generatorCount_eq]; exact M12Data.cover_all)
+    (by rw [hc, TauCeti.Sporadic.m12Presentation_generatorCount]; exact M12Data.facts_all)
+    (by rw [TauCeti.Sporadic.m12Presentation_generatorCount]; exact M12Data.cover_all)
   rw [M12Data.liveCount_eq] at h
   exact h
 
@@ -74,7 +69,7 @@ theorem tauCeti_finite_card_le :
     Finite SporadicName.M12.Group ∧ Nat.card SporadicName.M12.Group ≤ 95040 := by
   show Finite SporadicName.M12.presentation.Group ∧
     Nat.card SporadicName.M12.presentation.Group ≤ 95040
-  rw [presentation_eq]
+  rw [SporadicName.presentation_M12]
   exact finite_card_le
 
 @[expose] def gen (i : ℕ) : Perm (Fin 12) :=
@@ -343,7 +338,7 @@ theorem toNative_surjective : Function.Surjective toNative := by
     intro i hi
     refine ⟨wordProd (presGen _) (genWord i), ?_⟩
     rw [toNative, presHom_wordProd _ img relators_eval (genWord i) (by
-      rw [generatorCount_eq]
+      rw [TauCeti.Sporadic.m12Presentation_generatorCount]
       rcases List.mem_pair.mp hi with rfl | rfl <;> decide)]
     exact Subtype.ext (by rw [coe_wordProd]; exact (gen_eq_wordProd i hi).symm)
   intro y
@@ -366,7 +361,7 @@ theorem nonempty_mulEquiv :
     Nonempty (↥Blueprint.NativeSporadic.M12 ≃* SporadicName.M12.Group) := by
   obtain ⟨hfin, hcard⟩ := finite_card_le
   show Nonempty (↥Blueprint.NativeSporadic.M12 ≃* SporadicName.M12.presentation.Group)
-  rw [presentation_eq]
+  rw [SporadicName.presentation_M12]
   exact nonempty_mulEquiv_of_surjective toNative toNative_surjective hcard le_card_native
 
 end CFSG.Sporadic.Bridge.M12

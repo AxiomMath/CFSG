@@ -36,7 +36,7 @@ theorem isClassicalTwoOrG2_cases
   ·
     rcases hn with rfl | rfl | rfl
     · exact .inl ⟨.PSL, 2, 2, Or.inl rfl,
-        (CFSG.StandardType.ChevTwo.lieModel_psl_two_four_of_alternating_five e).statedClassicalModel
+        (OddStandard.Seitz77.lieModel_of_alt e).statedClassicalModel
           (by simp [classicalTags])⟩
     · exact .inr (.inr (.inl ⟨e⟩))
     · exact .inl ⟨.PSL, 4, 1, Or.inl rfl,

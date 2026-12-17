@@ -4,6 +4,7 @@ public import CFSG.Sporadic.Schreier.MathieuOddCoreM22
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import Certificates.Kernel.SporSch.Mathieu.M22Facts
 
 public section
 
@@ -19,7 +20,7 @@ theorem m22_involution_cover :
       (toTable r) 2000).1.size ≤ (conjClass m22Certificate.originalSubgroup r).ncard) := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m22Certificate := m22Certificate_check
-  obtain ⟨hok, -, -⟩ := m22_oddcore_cover
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M22OC.cover
   obtain ⟨hr1, hro1, -, -, -⟩ := m22_rep_data1
   have hA : m22gA ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
   have hB : m22gB ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
@@ -44,14 +45,14 @@ theorem m22_involution_conj
 theorem m22_involution_centralizer :
     Nat.card (centralizerIn NativeSporadic.M22 m22Rep1) = 384 := by
   obtain ⟨-, hsize⟩ := m22_involution_cover
-  obtain ⟨-, hsz, -⟩ := m22_oddcore_cover
+  obtain ⟨-, hsz, -⟩ := CertificateChecks.KernelSporSch.M22OC.cover
   obtain ⟨-, -, hK, hKc, -⟩ := m22_rep_data1
   rw [m22InvReps_eq] at hsz
   simp only [repSizes, List.map_cons, List.map_nil, List.cons.injEq, and_true] at hsz
   have hle := hsize m22Rep1 (by simp)
   rw [hsz] at hle
   have hc := centralizerIn_eq_of_le m22Certificate.originalSubgroup m22Rep1 hK hle
-    (by rw [hKc, m22Certificate_originalSubgroup, m22_card])
+    (by rw [hKc, m22Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M22])
   rw [← m22Certificate_originalSubgroup, hc, hKc]
 
 variable {X : Type} [Group X]
@@ -122,31 +123,12 @@ theorem exists_conj_of_orderOf_two
       _ = 1 := by rw [hζ2, hζ3, inv_one, mul_one]
   rw [hb', hζ1, mul_one]
 
-theorem card_centralizerIn_conj {M : Type*} [Group M] (H : Subgroup M) {c : M} (hc : c ∈ H)
-    (u : M) : Nat.card (centralizerIn H (c * u * c⁻¹)) = Nat.card (centralizerIn H u) := by
-  have heq :
-      centralizerIn H (c * u * c⁻¹) = (centralizerIn H u).map (MulAut.conj c).toMonoidHom := by
-    ext x
-    simp only [mem_centralizerIn, Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    constructor
-    · rintro ⟨hx, hxu⟩
-      refine ⟨c⁻¹ * x * c, ⟨H.mul_mem (H.mul_mem (H.inv_mem hc) hx) hc, ?_⟩, by group⟩
-      calc c⁻¹ * x * c * u = c⁻¹ * (x * (c * u * c⁻¹)) * c := by group
-        _ = c⁻¹ * ((c * u * c⁻¹) * x) * c := by rw [hxu]
-        _ = u * (c⁻¹ * x * c) := by group
-    · rintro ⟨y, ⟨hy, hyu⟩, rfl⟩
-      refine ⟨H.mul_mem (H.mul_mem hc hy) (H.inv_mem hc), ?_⟩
-      calc c * y * c⁻¹ * (c * u * c⁻¹) = c * (y * u) * c⁻¹ := by group
-        _ = c * (u * y) * c⁻¹ := by rw [hyu]
-        _ = c * u * c⁻¹ * (c * y * c⁻¹) := by group
-  rw [heq, Subgroup.card_map_of_injective (MulAut.conj c).injective]
-
 theorem m22_involution_centralizer_card
     {u : Equiv.Perm (Fin 22)}
     (hu : u ∈ NativeSporadic.M22) (ho : orderOf u = 2) :
     Nat.card (centralizerIn NativeSporadic.M22 u) = 384 := by
   obtain ⟨c, hc, rfl⟩ := m22_involution_conj hu ho
-  rw [card_centralizerIn_conj _ hc, m22_involution_centralizer]
+  rw [AppendixH.H14.card_centralizerIn_conj _ hc, m22_involution_centralizer]
 
 theorem card_centralizer_dvd
     [Finite X]

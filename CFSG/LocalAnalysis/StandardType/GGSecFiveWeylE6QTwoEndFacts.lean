@@ -40,7 +40,7 @@ theorem GGSecFiveE6QTwoCfg.exists_join
         Nat.card ↥(ggAutomizer L Bs ⊔ ggAutomizer K Bs) ≤ 51840 := by
   obtain ⟨𝒦, hR, -, ι, M, e, hP, ⟨e', rfl⟩, -⟩ := hC
   have hcardJoin : Nat.card ↥(ggAutomizerJoin L Bs 𝒦) = 51840 := by
-    rw [← Nat.card_congr e.toEquiv, card_coxeterGroup_reindex, card_coxeterE6_group]
+    rw [← Nat.card_congr e.toEquiv, card_coxeterGroup_reindex, OrthF3.ct_od2_card_coxeterE6]
   refine ⟨ggAutomizerJoin L Bs 𝒦, ?_, ggAutomizerJoin_le_top L Bs 𝒦, ?_, hcardJoin, ?_⟩
   · exact le_sup_left
   · exact GGWeylOfType.of_reindex (M := CoxeterMatrix.E₆) (e := e') ⟨e, hP.2⟩

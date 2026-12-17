@@ -5,6 +5,9 @@ public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.YuBasic
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.AltSplit
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.SL2Alt5
 public import CFSG.GroupTheory.OrderBelowSixtySolvable
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -19,21 +22,6 @@ theorem false_of_perfect_small {Γ A : Type*} [Group Γ] [Group.IsPerfect Γ] [G
   have : Group.IsPerfect A := Group.IsPerfect.ofSurjective hf
   have : Group.IsSolvable A := CFSG.GroupTheory.groups_order_below_sixty_solvable hA
   exact Group.IsPerfect.not_isSolvable A inferInstance
-
-theorem eq_top_of_perfect_two_quotient {E : Type*} [Group E] [Finite E] [Group.IsPerfect E]
-    (I : Subgroup E) [I.Normal] (h : ∀ e : E, ∃ n : ℕ, e ^ 2 ^ n ∈ I) : I = ⊤ := by
-  have hp : IsPGroup 2 (E ⧸ I) := fun x => by
-    obtain ⟨e, rfl⟩ := QuotientGroup.mk_surjective x
-    obtain ⟨n, hn⟩ := h e
-    exact ⟨n, by rw [← QuotientGroup.mk_pow]; exact (QuotientGroup.eq_one_iff _).mpr hn⟩
-  have : Group.IsNilpotent (E ⧸ I) := hp.isNilpotent
-  have : Group.IsSolvable (E ⧸ I) := inferInstance
-  by_contra hne
-  have hnt : Nontrivial (E ⧸ I) := by
-    have h1 : 1 < I.index := Subgroup.one_lt_index_of_ne_top hne
-    rw [Subgroup.index_eq_card] at h1
-    exact Finite.one_lt_card_iff_nontrivial.mp h1
-  exact Group.IsPerfect.not_isSolvable (E ⧸ I) inferInstance
 
 section Yu
 
@@ -183,7 +171,7 @@ theorem center_eq_bot_of_alt [Group.IsPerfect ↥Y] (hV : ∀ v : V, v ^ 2 = 1)
       show ρ (g * h) v * v⁻¹ = ρ g (ρ h v * v⁻¹) * (ρ g v * v⁻¹)
       rw [map_mul, MulAut.mul_apply, map_mul, map_inv]
       group
-    have hχ := mult_trivial_of_perfect (M := V) (fun g => r (u g)) (fun g h => by
+    have hχ := perfect_map_eq_one (M := V) (fun g => r (u g)) (fun g h => by
       show r (u (g * h)) = r (u g) * r (u h)
       rw [hu, map_mul, hrg g (u h)]
       exact mul_comm _ _) z
@@ -216,7 +204,7 @@ theorem center_cases_of_sl (hM4 : SchurMultL2Two) [Group.IsPerfect ↥Y] (hV : �
     have : Nontrivial (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 1)) :=
       Finite.one_lt_card_iff_nontrivial.mp (by omega)
     exact false_of_perfect_small (Γ := ↥Y) (by omega) (yuTheta Y φ) hθs
-  have hcenter := sl2_center_eq_bot (GaloisField 2 n)
+  have hcenter := center_sl_eq_bot (GaloisField 2 n)
   have hZ := yuTheta_center_le_ker Y φ hV hcenter
   have hRc := yuTheta_ker_le_center Y φ hV hX
   have hcR : Subgroup.center ↥Y = (yuTheta Y φ).ker := le_antisymm hZ hRc
@@ -240,7 +228,7 @@ theorem center_cases_of_sl (hM4 : SchurMultL2Two) [Group.IsPerfect ↥Y] (hV : �
     have hno2 : ∀ I : Subgroup ↥Y, I.Normal → (∀ y : ↥Y, ∃ n : ℕ, y ^ 2 ^ n ∈ I) → I = ⊤ :=
       fun I hI h => by
         have := hI
-        exact eq_top_of_perfect_two_quotient I h
+        exact eq_top_of_perfect_of_pow_mem I h
     rcases alt5_cover_cases' ρ (e.surjective.comp hθs) (by rw [hkerρ]; exact hRc)
       (by rw [hkerρ]; exact yuTheta_ker_isPGroup Y φ) hno2 with hinj | ⟨hiso, hcard⟩
     · left

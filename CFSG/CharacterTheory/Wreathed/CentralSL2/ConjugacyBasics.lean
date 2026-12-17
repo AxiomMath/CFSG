@@ -16,36 +16,6 @@ section General
 
 variable {K : Type*} [Group K]
 
-theorem card_isConj_mul_card_centralizer [Finite K] (g : K) :
-    Nat.card {h : K // IsConj g h} * Nat.card (Subgroup.centralizer {g} : Subgroup K) =
-      Nat.card K := by
-  let f : K → {h : K // IsConj g h} := fun k => ⟨k * g * k⁻¹, isConj_iff.mpr ⟨k, rfl⟩⟩
-  have hfib : ∀ h : {h : K // IsConj g h},
-      Nat.card {k // f k = h} = Nat.card (Subgroup.centralizer {g} : Subgroup K) := by
-    intro h
-    obtain ⟨k₀, hk₀⟩ := isConj_iff.mp h.2
-    refine Nat.card_congr
-      { toFun := fun k => ⟨k₀⁻¹ * k, ?_⟩
-        invFun := fun c => ⟨k₀ * c, ?_⟩
-        left_inv := fun k => Subtype.ext (mul_inv_cancel_left _ _)
-        right_inv := fun c => Subtype.ext (inv_mul_cancel_left _ _) }
-    · rw [Subgroup.mem_centralizer_singleton_iff]
-      have hk := congrArg Subtype.val k.2
-      change (k : K) * g * (k : K)⁻¹ = h.1 at hk
-      rw [← hk₀] at hk
-      calc k₀⁻¹ * k * g = k₀⁻¹ * ((k : K) * g * (k : K)⁻¹) * k := by group
-        _ = g * (k₀⁻¹ * k) := by rw [hk]; group
-    · apply Subtype.ext
-      change k₀ * (c : K) * g * (k₀ * c)⁻¹ = h.1
-      have hc := Subgroup.mem_centralizer_singleton_iff.mp c.2
-      rw [← hk₀]
-      calc k₀ * (c : K) * g * (k₀ * c)⁻¹ = k₀ * ((c : K) * g) * (c : K)⁻¹ * k₀⁻¹ := by group
-        _ = k₀ * g * k₀⁻¹ := by rw [hc]; group
-  have : Fintype {h : K // IsConj g h} := Fintype.ofFinite _
-  rw [← Nat.card_congr (Equiv.sigmaFiberEquiv f), Nat.card_sigma]
-  simp only [hfib]
-  rw [Finset.sum_const, Finset.card_univ, smul_eq_mul, Nat.card_eq_fintype_card]
-
 variable {Ω : Type*} [MulAction K Ω]
 
 theorem card_fixed_conj (k g : K) :

@@ -40,7 +40,7 @@ theorem liftL_isQuasisimple
     (hKs : IsSimpleGroup ↥K) (hKn : ∃ a b : ↥K, a * b ≠ b * a) (hK : ⁅K, K⁆ = K) :
     IsQuasisimple ↥(S1.liftL x K) := by
   have hperf : Group.IsPerfect ↥(S1.liftL x K) :=
-    Subgroup.isPerfect_iff.mpr (S1.perfectResidualOf_perfect _)
+    Subgroup.isPerfect_iff.mpr (QuasithinUnique.Id2519.HSAut.commutator_perfectResidualOf _)
   have hs := S1.piL_surjective hK (x := x)
   have hcent : (S1.piL x K).ker ≤ center ↥(S1.liftL x K) := by
     intro n hn
@@ -109,19 +109,6 @@ end Lift
 section TwoComp
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isPCompIn_of_subnormal_block {V B : Subgroup G} (hBV : B ≤ V)
-    (hsub : (B.subgroupOf V).IsSubnormal) (hq : IsQuasisimple ↥B) :
-    CFSG.GH74.GLS.IsPCompIn 2 V B := by
-  have hcomp : IsComponent (B.subgroupOf V) :=
-    ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hBV).symm hq, hsub⟩
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hCO : Group.IsSolvable (pPrimeCore 2 ↥V) := by
-    apply CFSG.FeitThompson.isSolvable_of_odd_natCard _
-    have := pPrimeCore_coprime_card (p := 2) (G := ↥V)
-    exact (Nat.coprime_two_left.1 this)
-  exact ⟨hBV, CFSG.LocalAnalysis.ComponentInitial.isPComponent_of_isComponent_of_not_le 2 hcomp
-    (CFSG.LocalAnalysis.ComponentInitial.not_le_of_isComponent_of_isSolvable hcomp hCO)⟩
 
 end TwoComp
 

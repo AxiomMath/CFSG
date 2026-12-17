@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.T75H.Classify
 public import CFSG.CGT.Timmesfeld75.JLemmaQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -117,27 +119,6 @@ theorem eq_one_of_mem_pCore {z : R} (hz : z ∈ CFSG.pCore 2 R) {q k : ℕ} (hq 
     omega
 
 omit [Finite R] in
-theorem mem_normalizer_map {Y : Type} [Group Y] (f : R →* Y) {H : Subgroup R} {g : R}
-    (hg : g ∈ Subgroup.normalizer (H : Set R)) :
-    f g ∈ Subgroup.normalizer ((H.map f : Subgroup Y) : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  have key : ∀ g' ∈ Subgroup.normalizer (H : Set R), ∀ h' ∈ H.map f,
-      f g' * h' * (f g')⁻¹ ∈ H.map f := by
-    intro g' hg' h' hh'
-    obtain ⟨r, hr, rfl⟩ := Subgroup.mem_map.1 hh'
-    refine Subgroup.mem_map.2 ⟨g' * r * g'⁻¹, (Subgroup.mem_normalizer_iff.1 hg' r).1 hr, ?_⟩
-    simp
-  constructor
-  · exact key g hg h
-  · intro h'
-    have := key g⁻¹ ((Subgroup.normalizer (H : Set R)).inv_mem hg) _ h'
-    have e : f g⁻¹ * (f g * h * (f g)⁻¹) * (f g⁻¹)⁻¹ = h := by
-      rw [map_inv]
-      group
-    rwa [e] at this
-
-omit [Finite R] in
 theorem map_conjSubgroup' {Y : Type} [Group Y] (f : R →* Y) (x : R) (T : Subgroup R) :
     (conjSubgroup x T).map f = conjSubgroup (f x) (T.map f) := by
   ext u
@@ -191,7 +172,7 @@ theorem local_A {n : ℕ} (hInd : SimpleCaseUpTo n) (h215 : Lemma215Stmt)
   have hℓinv : ℓ⁻¹ = ℓ := inv_eq_of_mul_eq_one_right C.ℓℓ
   have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right C.aa
   have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right C.yy
-  have hbb : b * b = 1 := elemAbelian_mul_self hT.1 C.hb
+  have hbb : b * b = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT.1 C.hb
   have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right hbb
   have hφℓℓ : φ ℓ * φ ℓ = 1 := by rw [← map_mul, C.ℓℓ, map_one]
   have hφℓinv : (φ ℓ)⁻¹ = φ ℓ := inv_eq_of_mul_eq_one_right hφℓℓ
@@ -292,7 +273,7 @@ theorem local_A {n : ℕ} (hInd : SimpleCaseUpTo n) (h215 : Lemma215Stmt)
       rwa [e] at this
     have haN : jMap R a ∈ Subgroup.normalizer
         (((conjSubgroup x₁ T).map (jMap R) : Subgroup (jQuot R)) : Set (jQuot R)) :=
-      mem_normalizer_map _ haN0
+      soc_mem_normalizer_map _ haN0
     have hπa1 : jMap R a ≠ 1 := by
       intro h
       have : a ∈ T ⊓ (jMap R).ker := ⟨C.ha, h⟩

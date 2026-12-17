@@ -8,6 +8,7 @@ import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpSuzuki
 public import CFSG.Quasithin.Vol2.Ch3E213MP6BC
 public import CFSG.Quasithin.Vol2.Ch3E213MP6BD
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 
@@ -25,17 +26,6 @@ open CFSG.ABGLocalTools (IsSylowOf)
 open CFSG.Timmesfeld (exists_isPrimitivePrimeDivisor)
 
 variable {k : Type} [Field k] [CharP k 2] [Finite k]
-
-omit [CharP k 2] [Finite k] in
-theorem minorJ_mul_mul_minorJ_apply (M : Matrix (Fin 4) (Fin 4) k) (i j : Fin 4) :
-    (minorJ k * M * minorJ k) i j = M (Fin.rev i) (Fin.rev j) := by
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_four, minorJ_apply, Fin.rev]
-
-omit [CharP k 2] [Finite k] in
-theorem isElementaryAbelian_of {G : Type*} [Group G] {E : Subgroup G}
-    (hcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (hsq : ∀ a ∈ E, a * a = 1) :
-    IsElementaryAbelian 2 E := CFSG.IsElementaryAbelian.two_of_forall_mul_self hcomm hsq
 
 omit [CharP k 2] [Finite k] in
 theorem inSubgroup_pCore_map {G G' : Type} [Group G] [Group G'] {f : G' →* G}
@@ -115,7 +105,7 @@ theorem glMat_wLong_conj (g : ↥(suzukiGroup a ↥F₀)) (i j : Fin 4) :
       wLong : antiSp k) : GL (Fin 4) k) i j =
       (((g : GL (Fin 4) ↥F₀) : Matrix (Fin 4) (Fin 4) ↥F₀) (Fin.rev i) (Fin.rev j) : k) := by
   change (minorJ k * glMat (subAntiSp F₀ _ : GL (Fin 4) k) * minorJ k) i j = _
-  rw [minorJ_mul_mul_minorJ_apply, glMat_subAntiSp]
+  rw [QuasithinUnique.Setup.X7b.minorJ_mul_mul_minorJ_apply, glMat_subAntiSp]
   rfl
 
 theorem wLong_conj_suzukiS_mem (u v : ↥F₀) :
@@ -236,7 +226,7 @@ theorem exists_sz_member_card
     rw [CFSG.ComponentClassification.UnbalancedCatalog.SpChain.uElt_mul,
       CFSG.ComponentClassification.UnbalancedCatalog.SpChain.uElt_mul]
     congr 1 <;> ring
-  have : IsElementaryAbelian 2 E := isElementaryAbelian_of
+  have : IsElementaryAbelian 2 E := IsElementaryAbelian.two_of_forall_mul_self
     (fun x hx y hy => hι (by rw [map_mul, map_mul]; exact hZc _ (hWZ hx) _ (hWZ hy)))
     (fun x hx => hι (by
       obtain ⟨b, c, hbc⟩ := hWZ hx

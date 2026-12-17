@@ -15,19 +15,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem le_zpowers_sup_of_card_inf_nine {A L : Subgroup G} {c : G} (h : Sec13Data G A c L)
-    (hcL : c ∉ L) (h9 : Nat.card (A ⊓ L : Subgroup G) = 9) :
-    A ≤ Subgroup.zpowers c ⊔ L := by
-  have hc3 : c ^ 3 = 1 := h.isElemAbelian.2 c h.mem_A
-  have hBL : A ⊓ L ≤ L := inf_le_right
-  have hAB : A = Subgroup.zpowers c ⊔ (A ⊓ L) := by
-    have hle : Subgroup.zpowers c ⊔ (A ⊓ L) ≤ A :=
-      sup_le (Subgroup.zpowers_le.mpr h.mem_A) inf_le_left
-    have hcard := (isElemAbelian_zpowers_sup_of_card_nine hc3 (fun hcB => hcL (hBL hcB)) le_rfl h9
-      (fun b hb => h.isElemAbelian.2 b hb.1) (fun b hb => h.commute h.mem_A hb.1)).2
-    exact (Subgroup.eq_of_le_of_card_ge hle (by rw [h.card_eq, hcard])).symm
-  exact hAB.le.trans (sup_le_sup_left inf_le_right _)
-
 theorem not_le_zpowers_sup_of_isZ3PGLThreePi {A L : Subgroup G} {c : G}
     (h : Sec13Data G A c L) (hPGL : Sec8.IsZ3PGLThreePi (lBarA c L A)) :
     ¬ A ≤ Subgroup.zpowers c ⊔ L := by
@@ -55,7 +42,7 @@ theorem not_le_zpowers_sup_of_isZ3PGLThreePi {A L : Subgroup G} {c : G}
         ← QuotientGroup.mk_mul]
       congr 1
       apply Subtype.ext
-      rw [Sec4.normalizerMonoidHom_apply_coe]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
       calc c ^ k * l * (l' : G) * (c ^ k * l)⁻¹ = c ^ k * (l * l' * l⁻¹) * (c ^ k)⁻¹ := by group
         _ = l * l' * l⁻¹ := by
@@ -71,9 +58,9 @@ theorem facts131_of_isZ3PGLThreePi (h131 : Item131) (hspor : SporadicModels131)
       ∃ x ∈ A, Sec4.InducesTypeOn L x 3 := by
   rcases cases131 h131 hspor slTwoCenter h with
     ⟨hcL, h9, -, -⟩ | ⟨hcL, h9, -, -⟩ | ⟨hcL, -, hautIn, hx⟩ | ⟨hcmem, -⟩
-  · exact absurd (le_zpowers_sup_of_card_inf_nine h hcL h9)
+  · exact absurd (le_zpowers_sup_of_card_inf h hcL h9)
       (not_le_zpowers_sup_of_isZ3PGLThreePi h hPGL)
-  · exact absurd (le_zpowers_sup_of_card_inf_nine h hcL h9)
+  · exact absurd (le_zpowers_sup_of_card_inf h hcL h9)
       (not_le_zpowers_sup_of_isZ3PGLThreePi h hPGL)
   · exact ⟨hcL, hautIn, hx⟩
   · exact absurd hcmem (not_mem_of_center_eq_bot h (facts_of_isZ3PGLThreePi h hPGL).2.1)

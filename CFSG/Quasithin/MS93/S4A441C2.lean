@@ -103,11 +103,11 @@ theorem claim2_of (h2w : S441C2Wlog) (h2n : S441C2NonCrit) (h2c : S441C2Cent)
   have hμ₀e : μ₀ = g⁻¹ • α := by rw [← hgμ, inv_smul_smul]
   have hαe : α = g⁻¹ • geo (puAmalgam h.le) α α' 2 := by rw [← hgα, inv_smul_smul]
   have hdμ₀ : (puAmalgam h.le).treeGraph.dist α μ₀ = 2 := by
-    have h1 := dist_smul (puAmalgam h.le) g μ₀ α
+    have h1 := PU.dist_smul (puAmalgam h.le) g μ₀ α
     rw [hgμ, hgα] at h1
     rw [tdist_comm, ← h1, dist_geo _ (by omega)]
   have hμ₀M : IsMVtx (puAmalgam h.le) μ₀ := by
-    rw [hμ₀e, isMVtx_smul]
+    rw [hμ₀e, PU.isMVtx_smul]
     exact hα
   have hH0 : ¬ ⁅ZM (puAmalgam h.le) μ₀, Qv (puAmalgam h.le) α⁆ ≤ Dloc h.le L α := by
     intro hle
@@ -127,11 +127,11 @@ theorem claim2_of (h2w : S441C2Wlog) (h2n : S441C2NonCrit) (h2c : S441C2Cent)
     intro k hk hkQ hkne
     have hkα : k • α = α := (mem_stab _).mp hk
     have hdk : (puAmalgam h.le).treeGraph.dist α (k • μ₀) = 2 := by
-      have := dist_smul (puAmalgam h.le) k α μ₀
+      have := PU.dist_smul (puAmalgam h.le) k α μ₀
       rw [hkα, hdμ₀] at this
       exact this
     have hkM : IsMVtx (puAmalgam h.le) (k • μ₀) := by
-      rw [isMVtx_smul]
+      rw [PU.isMVtx_smul]
       exact hμ₀M
     have hdist : (puAmalgam h.le).treeGraph.dist (k • μ₀) (geo (puAmalgam h.le) α' α 2) =
         critDist (puAmalgam h.le) := by
@@ -165,7 +165,7 @@ theorem claim2_of (h2w : S441C2Wlog) (h2n : S441C2NonCrit) (h2c : S441C2Cent)
           (⁅ZM (puAmalgam h.le) μ₀, Qv (puAmalgam h.le) α⁆).map (MulAut.conj k).toMonoidHom :=
         ⟨x, hx, rfl⟩
       rwa [Subgroup.map_commutator, ← zm_smul,
-        map_conj_eq_of_mem_normalizer (stab_le_normalizer_qv _ α hk)] at h1
+        LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_qv _ α hk)] at h1
     have h1 : ⁅k * x * k⁻¹, w⁆ ∈
         ⁅⁅ZM (puAmalgam h.le) (k • μ₀), Qv (puAmalgam h.le) α⁆, ZM (puAmalgam h.le) α'⁆ :=
       Subgroup.commutator_mem_commutator hkx hw
@@ -195,11 +195,11 @@ theorem claim2_of (h2w : S441C2Wlog) (h2n : S441C2NonCrit) (h2c : S441C2Cent)
       h2w G M T L h F inferInstance inferInstance φ hH hb α α' μ₀ hc hfail hconj₀ x hx hxD hxB
     have hkα : k • α = α := (mem_stab _).mp hk
     have hdk : (puAmalgam h.le).treeGraph.dist α (k • μ₀) = 2 := by
-      have := dist_smul (puAmalgam h.le) k α μ₀
+      have := PU.dist_smul (puAmalgam h.le) k α μ₀
       rw [hkα, hdμ₀] at this
       exact this
     have hkM : IsMVtx (puAmalgam h.le) (k • μ₀) := by
-      rw [isMVtx_smul]
+      rw [PU.isMVtx_smul]
       exact hμ₀M
     have hconjk : ∃ g : (puAmalgam h.le).Universal,
         g • (k • μ₀) = α ∧ g • α = geo (puAmalgam h.le) α α' 2 := by
@@ -214,12 +214,12 @@ theorem claim2_of (h2w : S441C2Wlog) (h2n : S441C2NonCrit) (h2c : S441C2Cent)
           (⁅ZM (puAmalgam h.le) μ₀, Qv (puAmalgam h.le) α⁆).map (MulAut.conj k).toMonoidHom :=
         ⟨x, hx, rfl⟩
       rwa [Subgroup.map_commutator, ← zm_smul,
-        map_conj_eq_of_mem_normalizer (stab_le_normalizer_qv _ α hk)] at h1
+        LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_qv _ α hk)] at h1
     have hkxD : k * x * k⁻¹ ∉ Dloc h.le L α := by
       intro hm
       apply hxD
       have h1 : k * x * k⁻¹ ∈ (Dloc h.le L α).map (MulAut.conj k).toMonoidHom := by
-        rwa [map_conj_eq_of_mem_normalizer (stab_le_normalizer_dloc h α hk)]
+        rwa [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_dloc h α hk)]
       obtain ⟨y, hy, hyx⟩ := h1
       have : y = x := by
         simpa using hyx
@@ -232,7 +232,7 @@ theorem claim2_of (h2w : S441C2Wlog) (h2n : S441C2NonCrit) (h2c : S441C2Cent)
         stab_le_normalizer_of_smul (F := fun δ => Bloc h.le L δ) _
           (fun g δ => bloc_smul h g δ) α
       have h1 : k * x * k⁻¹ ∈ (Bloc h.le L α).map (MulAut.conj k).toMonoidHom := by
-        rwa [map_conj_eq_of_mem_normalizer (hBn hk)]
+        rwa [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hBn hk)]
       obtain ⟨y, hy, hyx⟩ := h1
       have : y = x := by
         simpa using hyx
@@ -252,7 +252,7 @@ theorem claim2_of (h2w : S441C2Wlog) (h2n : S441C2NonCrit) (h2c : S441C2Cent)
         rw [Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer] at hbot
         exact hbot
       have hZs : ZM (puAmalgam h.le) α' ≤ stab _ α := zm_le_stab_of_isCritical _ h20 hb0 hc
-      exact le_normalizer_sup (hcen.trans (Subgroup.centralizer_le_normalizer _))
+      exact A1a.le_normalizer_sup (hcen.trans (Subgroup.centralizer_le_normalizer _))
         (hZs.trans (stab_le_normalizer_zm _ α))
 
 end Claim2

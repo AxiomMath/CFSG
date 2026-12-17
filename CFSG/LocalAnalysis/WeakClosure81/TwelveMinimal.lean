@@ -11,11 +11,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open CFSG.SignalizerFunctorTheorem.Quadratic CFSG.Quasithin.G11 CFSG.Open Subgroup
 open CFSG.GH74.Uniqueness.Bender
 
-private theorem b12_TwelveMinimal_isPGroup_of_isElemAbelian {G : Type} [Group G]
-    {A : Subgroup G} (hA : IsElemAbelian 2 A) : IsPGroup 2 A := fun a => ⟨1, by
-  have h : a ^ 2 = 1 := Subtype.ext (hA.2 a a.2)
-  simpa using h⟩
-
 section Minimal
 
 variable {G : Type} [Group G] [Finite G] {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
@@ -59,15 +54,15 @@ theorem rankOne_minimal_type {n : ℕ}
       intro hbot
       have : Nat.card A = 1 := by rw [hbot, Subgroup.card_bot]
       omega
-    obtain ⟨E, hEA, hEelem, hEcard⟩ := exists_four_subgroup hA h4
+    obtain ⟨E, hEA, hEelem, hEcard⟩ := OddStandard.Solomon75.exists_fourSub_of_le_card hA h4
     have hEL : E ≤ L := hEA.trans hL.1
     rcases rankOne_subgroup_cases hG hLtop hEL hEelem hEcard with hbor | hsub
     · exfalso
       obtain ⟨S', hLS'⟩ := hbor
       obtain ⟨S, hBS⟩ := exists_sylow_of_isBorelIn hB
-      have hA2 : IsPGroup 2 A := b12_TwelveMinimal_isPGroup_of_isElemAbelian hA
-      have hAS : A ≤ (S : Subgroup G) := le_sylow_of_le_normalizer hA2 (hBS ▸ hAB)
-      have hAS' : A ≤ (S' : Subgroup G) := le_sylow_of_le_normalizer hA2 (hL.1.trans hLS')
+      have hA2 : IsPGroup 2 A := b12_TwelveSubgroup_isPGroup_of_isElemAbelian hA
+      have hAS : A ≤ (S : Subgroup G) := b12_TwelveSubgroup_le_sylow_of_le_normalizer hA2 (hBS ▸ hAB)
+      have hAS' : A ≤ (S' : Subgroup G) := b12_TwelveSubgroup_le_sylow_of_le_normalizer hA2 (hL.1.trans hLS')
       have hS'eq : S' = S := rankOne_sylow_eq_of_ne_bot hG hA1 hAS hAS'
       exact hL.2.1 (by rw [hBS, ← hS'eq]; exact hLS')
     · exact hsub

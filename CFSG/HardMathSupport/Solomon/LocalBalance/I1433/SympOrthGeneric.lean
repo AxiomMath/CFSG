@@ -3,6 +3,10 @@ module
 public import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.SimpleCfg
 public import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.SympOrthLinear
 import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,11 +15,6 @@ namespace CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalBalance
   CFSG.HardMathSupport.Solomon.Coordinator CFSG.Assembly.LowTwoRank
 open scoped commutatorElement
-
-theorem congr_conj_apply_so {S G : Type*} [Group S] [Group G] (e : S ≃* G) (s : S) :
-    MulAut.congr e (MulAut.conj s) = MulAut.conj (e s) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
 
 theorem inner_of_mem_commutator_of_equiv {S T : Type} [Group S] [Group T] (e : S ≃* T)
     (h : ∀ β ∈ commutator (MulAut T), β ^ 3 = 1 → ∃ t : T, MulAut.conj t = β)
@@ -29,21 +28,7 @@ theorem inner_of_mem_commutator_of_equiv {S T : Type} [Group S] [Group T] (e : S
   obtain ⟨t, ht⟩ := h _ hmem (by rw [← map_pow, hβ3, map_one])
   refine ⟨e.symm t, ?_⟩
   apply (MulAut.congr e).injective
-  rw [congr_conj_apply_so, MulEquiv.apply_symm_apply, ht]
-
-theorem injective_conj_of_center_eq_bot {S : Type*} [Group S] (hS : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [injective_iff_map_eq_one]
-  intro a ha
-  have hc : a ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have := congrArg (fun φ : MulAut S => φ g) ha
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc g * a = a * g * a⁻¹ * a := by rw [this]
-      _ = a * g := by group
-  rw [hS, Subgroup.mem_bot] at hc
-  exact hc
+  rw [congr_conj_eq, MulEquiv.apply_symm_apply, ht]
 
 theorem I1433SCfg.exists_heisenberg {S : Type} [Group S] [Finite S] (hS : Subgroup.center S = ⊥)
     {Q : Subgroup (MulAut S)} {x : S} {J : Subgroup S} {q : ℕ} (c : I1433SCfg Q x J q)
@@ -52,7 +37,7 @@ theorem I1433SCfg.exists_heisenberg {S : Type} [Group S] [Finite S] (hS : Subgro
       ∀ L : Subgroup S, GLAPComponent 3 (Subgroup.centralizer ({x} : Set S)) L →
         ∀ l ∈ L, ⁅a, l⁆ = 1 ∧ ⁅b, l⁆ = 1 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hinj := injective_conj_of_center_eq_bot hS
+  have hinj := conj_injective_of_center_bot hS
   have hx3 : x ^ 3 = 1 := by rw [← c.order]; exact pow_orderOf_eq_one x
   obtain ⟨α, hα, β, hβ, hne⟩ := c.nonabelian
   have hnaQ : ¬ ∀ a b : ↥Q, a * b = b * a := fun h =>
@@ -217,26 +202,6 @@ theorem commutator_eq_one_of_perfect {G : Type*} [Group G] {Z : Subgroup G}
   rw [Subgroup.mem_centralizer_iff] at hg'
   exact commutatorElement_eq_one_iff_mul_comm.mpr (hg' A (Set.mem_singleton A))
 
-theorem commutator_cube_eq_one {G : Type*} [Group G] {A B : G} (hA3 : A ^ 3 = 1)
-    (hzA : Commute ⁅A, B⁆ A) (_hzB : Commute ⁅A, B⁆ B) : ⁅A, B⁆ ^ 3 = 1 := by
-  set z : G := ⁅A, B⁆ with hz
-  have hAB : MulAut.conj A B = z * B := by
-    rw [MulAut.conj_apply, hz, commutatorElement_def]; group
-  have hAz : MulAut.conj A z = z := by
-    rw [MulAut.conj_apply]
-    have : A * z = z * A := hzA.symm.eq
-    rw [this]; group
-  have hpow : ∀ n : ℕ, (MulAut.conj A ^ n) B = z ^ n * B := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [pow_succ', MulAut.mul_apply, ih, map_mul, map_pow, hAz, hAB, pow_succ, mul_assoc]
-  have h3 := hpow 3
-  rw [← map_pow, hA3, map_one] at h3
-  have : z ^ 3 * B = 1 * B := by rw [← h3]; simp
-  exact mul_right_cancel this
-
 @[expose] def selfCentralizer {G : Type*} [Group G] (X : G) :
     Subgroup.centralizer ({X} : Set G) :=
   ⟨X, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩
@@ -344,13 +309,6 @@ theorem hasLowRankBlock_of_perfect {G S : Type} [Group G] [Group S] (π : G →*
   exact ⟨E, inferInstance, U, inferInstance, inferInstance, inferInstance, ρ, ω, P, hPC, g,
     hgP, hω1, hω3, hρX, hperf, hJ, hr0, hr3⟩
 
-theorem fixSubgroup_conj_eq_centralizer_so {X : Type*} [Group X] (x : X) :
-    fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set X) := by
-  ext g
-  rw [mem_fixSubgroup, MulAut.conj_apply, mul_inv_eq_iff_eq_mul,
-    Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
-
 theorem I1433SCfg.false_of_lowRank {S G : Type} [Group S] [Finite S] [Group G] (π : G →* S)
     (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center G)
     (hker2 : ∀ z ∈ π.ker, z ^ 2 = 1) (hS : Subgroup.center S = ⊥)
@@ -379,7 +337,7 @@ theorem I1433SCfg.false_of_lowRank {S G : Type} [Group S] [Finite S] [Group G] (
   obtain ⟨X, hπX, hX3⟩ := lift3 x hx3
   obtain ⟨A, hπA, hA3⟩ := lift3 a ha3
   obtain ⟨B, hπB, hB3⟩ := lift3 b hb3
-  have hfix := fixSubgroup_conj_eq_centralizer_so x
+  have hfix := Coordinator.b3Lie_fixSubgroup_conj x
   have hcomp3 : GLAPComponent 3 (fixSubgroup (MulAut.conj x)) J := by rw [hfix]; exact c.comp
   have hJperf : ⁅J, J⁆ = J := glaPComponent_perfect c.comp
   have hJle : J ≤ GLALayer (fixSubgroup (MulAut.conj x)) :=

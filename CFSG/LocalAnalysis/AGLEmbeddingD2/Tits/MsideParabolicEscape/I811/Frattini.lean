@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.CoreSylow
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.AGL81I811Reduction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -112,7 +113,7 @@ theorem normalizer_map_le_map_normalizer {B : Type} [Group B] [Finite B] (O : Su
     rw [inf_comm, hAO, Subgroup.card_bot, mul_one, hA] at h3
     rw [← h2, h1, h3, mul_comm]
   have hDfac : (Nat.card D).factorization 3 = 1 := by
-    rw [hDcard, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply,
+    rw [hDcard, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply,
       Nat.Prime.factorization_self Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd hO]
   have hAg : A.map (MulAut.conj g).toMonoidHom ≤ D := by
@@ -196,7 +197,7 @@ theorem sup_normalizer_eq_top {Y : Type} [Group Y] [Finite Y] {K : Subgroup Y} [
     intro g hg
     rw [Subgroup.mem_normalizer_iff_conj_image_eq]
     have hAg : A.map (MulAut.conj g).toMonoidHom ≤ P₀ := by
-      rw [← map_conj_eq_of_mem_normalizer' hg]
+      rw [← map_conj_eq_self hg]
       exact Subgroup.map_mono hAP₀
     have hcomm : A.map (MulAut.conj g).toMonoidHom ≤ Subgroup.normalizer (A : Set Y) := by
       refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)

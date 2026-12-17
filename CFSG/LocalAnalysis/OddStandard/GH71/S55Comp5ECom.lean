@@ -44,12 +44,6 @@ theorem index_mul_of_commute [Finite G] [Finite A] [Finite B] (ι₁ : A →* G)
   refine ⟨Nat.card μ.ker, Nat.card_pos, Nat.card_le_card_of_injective _ hinj, ?_⟩
   rw [hcard, ← mul_assoc, ← hrange, index_mul_card]
 
-theorem card_center_SL2_le {K : Type} [Field K] :
-    Nat.card (center (Matrix.SpecialLinearGroup (Fin 2) K)) ≤ 2 := by
-  have : NeZero (max (Fintype.card (Fin 2)) 1) := ⟨by simp⟩
-  rw [Nat.card_congr (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity).toEquiv]
-  exact (card_rootsOfUnity K _).trans (by simp)
-
 theorem le_normalizer_of_commute (ι₁ : A →* G) (ι₂ : B →* G)
     (hc : ∀ a b, ι₁ a * ι₂ b = ι₂ b * ι₁ a) :
     ι₁.range ⊔ ι₂.range ≤ normalizer (ι₁.range : Set G) := by

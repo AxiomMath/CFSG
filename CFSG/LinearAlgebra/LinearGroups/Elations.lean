@@ -2,6 +2,7 @@ module
 
 public import CFSG.LinearAlgebra.LinearGroups.Generation
 public import Mathlib.LinearAlgebra.Projectivization.PSL.Stabilizer
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -86,11 +87,6 @@ theorem smul_eq_self_of_mem_elationGenerators {L : Submodule K (Fin n → K)}
   · rintro ⟨u, hu, rfl⟩
     rwa [(mem_elationGenerators_iff.mp hA).2 u hu]
   · exact fun hw => ⟨w, hw, (mem_elationGenerators_iff.mp hA).2 w hw⟩
-
-theorem exists_eq_span_of_finrank_eq_one {L : Submodule K (Fin n → K)} (hL : finrank K L = 1) :
-    ∃ v : Fin n → K, v ≠ 0 ∧ L = K ∙ v :=
-  ⟨(Projectivization.mk'' L hL).rep, Projectivization.rep_ne_zero _, by
-    rw [← Projectivization.submodule_eq, Projectivization.submodule_mk'']⟩
 
 theorem elationGenerators_eq_lineStab {L : Submodule K (Fin n → K)} (hL : finrank K L = 1) :
     elationGenerators L =
@@ -209,3 +205,37 @@ theorem linear_elation_conjugate_generation {L : Submodule K (Fin n → K)}
   exact hconj g (hgL ▸ linear_elation_elementary_containment hij c)
 
 end CFSG.LinearGroups
+
+end
+
+namespace CFSG.GroupTheory.GL52
+
+public theorem center_SL_five_two_eq_bot :
+    Subgroup.center (Matrix.SpecialLinearGroup (Fin 5) (ZMod 2)) = ⊥ := by
+  refine eq_bot_iff.2 fun A hA => ?_
+  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
+  have key : ∀ x : ZMod 2, x ^ 5 = 1 → x = 1 := by decide
+  rw [Fintype.card_fin] at hr
+  rw [Subgroup.mem_bot]
+  ext i j
+  rw [← hrA, key r hr]
+  simp
+
+end CFSG.GroupTheory.GL52
+
+namespace CFSG.Literature.GL52
+open Matrix
+
+public theorem bijective_toGL :
+    Function.Bijective (Matrix.SpecialLinearGroup.toGL :
+      SpecialLinearGroup (Fin 5) (ZMod 2) →* GL (Fin 5) (ZMod 2)) := by
+  refine ⟨Matrix.SpecialLinearGroup.toGL_injective, fun g => ?_⟩
+  have hdet : (g : Matrix (Fin 5) (Fin 5) (ZMod 2)).det = 1 := by
+    have hu : IsUnit (g : Matrix (Fin 5) (Fin 5) (ZMod 2)).det := g.isUnit.map Matrix.detMonoidHom
+    obtain ⟨u, hu⟩ := hu
+    rw [← hu]
+    have : u = 1 := Subsingleton.elim _ _
+    rw [this, Units.val_one]
+  exact ⟨⟨g, hdet⟩, Units.ext (Matrix.SpecialLinearGroup.coe_GL_coe_matrix _)⟩
+
+end CFSG.Literature.GL52

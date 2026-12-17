@@ -130,9 +130,9 @@ theorem mem_kernelWeylGroup_of_stabCert {S : StabCert3} (hS : S.check e6Certific
   obtain ⟨u, hu, hwu⟩ := exists_mul_mem_kernelPosStabilizer hw
   have hwu0 : triPairing (vec3 (τ := .E6) S.vec) (e6Shift (w * u)) = 0 := by
     rw [triPairing_e6Shift_mul hw, triPairing_e6Shift_of_mem_kernelWeylGroup hu, h0, add_zero]
-  obtain ⟨t, ht, hrep⟩ := StabCert3.exists_passing_of_mem e6Certificate_check hS hwu
+  obtain ⟨t, ht, hrep⟩ := StabCert3.exists_passing_of_mem CertificateChecks.Batch113.e6Certificate_check hS hwu
   rcases hpass t ht with rfl | htest
-  · have h1 : w * u = 1 := represents_unique hrep (represents_one e6Certificate_check)
+  · have h1 : w * u = 1 := represents_unique hrep (represents_one CertificateChecks.Batch113.e6Certificate_check)
     rw [eq_inv_of_mul_eq_one_left h1]
     exact inv_mem hu
   · simp only [e6ScTest, decide_eq_true_eq] at htest
@@ -143,7 +143,7 @@ theorem e6ThreeScCheck_spec :
     orbitCheck3 .E6 e6ThreeReps e6ThreeOrbit = true ∧
       ∀ S ∈ e6ThreeStabs, S.check e6Certificate = true ∧ ∀ t ∈ S.passing e6Certificate,
         t = List.range Tag.E6.rank ∨ e6ScTest e6Certificate S.vec t = true := by
-  have h := Certificates.certificate13657
+  have h := CertificateChecks.Batch13657.e6_three_sc_check_0
   simp only [e6ThreeScCheck, Bool.and_eq_true, List.all_eq_true, Bool.or_eq_true, beq_iff_eq] at h
   exact ⟨h.1, fun S hS => ⟨(h.2 S hS).1, (h.2 S hS).2⟩⟩
 
@@ -201,3 +201,24 @@ theorem mem_kernelReflectionGroup_of_e6Shift {K : Type} [Field K]
   exact e6Shift_mem_kernelWeylGroup _ hw h1'
 
 end CFSG.HardMathSupport.Timmesfeld.CrossChar
+
+end
+
+namespace CFSG.LieType.SeitzGeneration.ExcWideThree.HeisD4
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.HardMathSupport.Timmesfeld.Steinberg
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {b : Fin Tag.E6.rank → ZMod 3}
+
+public theorem pow_charStab_shift {w : WeylGroup Tag.E6} (hw : w ∈ charStabilizer (triChar b)) (n : ℕ) :
+    triPairing b (e6Shift (w ^ n)) = n * triPairing b (e6Shift w) := by
+  induction n with
+  | zero => simp [e6Shift_one, triPairing_zero]
+  | succ n ih =>
+    rw [pow_succ, triPairing_e6Shift_mul (pow_mem hw n), ih]
+    push_cast
+    ring
+
+end CFSG.LieType.SeitzGeneration.ExcWideThree.HeisD4

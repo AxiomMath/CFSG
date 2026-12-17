@@ -39,7 +39,7 @@ theorem e8_toral_D8_hasBigLieSub {K : Type} [Field K] [Finite K] {p f : ℕ} (hp
   let e₂ := Subgroup.subgroupOfEquivOfLe hSX
   let e := e₂.trans e₁.symm
   exact HasBigLieSub.of_subgroup _ (LocalCores.isQuasisimple_of_mulEquiv e.symm hqs) hadm
-    (by decide) (lieModel_of_mulEquiv
+    (by decide) (LieModel.of_mulEquiv
       (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)) hlie)
 
 theorem e8_toral_E7_hasBigLieSub {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime)
@@ -71,7 +71,7 @@ theorem e8_toral_hasBigLieSub {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : 
   have : CharP K p :=
     LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp hf hK
   have hK2 : ringChar K ≠ 2 := by rw [ringChar.eq K p]; exact hp2
-  refine hasBigLieSub_toralCentralizer_of_orbitCheck hK2 e8SignOrbit_check
+  refine hasBigLieSub_toralCentralizer_of_orbitCheck hK2 CertificateChecks.Batch3952.e8SignOrbit_check_0
     (fun ρ hρ hne => ?_) hb hb1
   have hlen : e8SignReps.length = 3 := rfl
   rw [hlen] at hρ
@@ -127,7 +127,7 @@ theorem oddA6Shape_E8 (hO : LieOrderFormulasInput) (_hgls : GLS3OddFamilyInput .
     OddA6Shape .E8 := by
   refine oddA6Shape_of_concrete fun S _ _ n p f hp hp2 hadm hm => ?_
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .E8
-    ((GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2 :
+    ((HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2 :
       UntwistedChevalleyModel S .E8 (p ^ f))
   have : Finite ↥(adjointGroup .E8 F) := Finite.of_equiv S e.toEquiv
   exact ⟨↥(adjointGroup .E8 F), inferInstance, inferInstance, e, fun σ D hσ hD =>

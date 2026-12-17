@@ -15,7 +15,6 @@ public import CFSG.Combinatorics.AperiodicOppositeComponents
 public import CFSG.Combinatorics.AperiodicSixteenGraphDistances
 public import CFSG.Combinatorics.OuterLayerPredecessors
 public import CFSG.GH74.GLS.Bg.Statements
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.Generic.Certificates
 public import CFSG.GH74.Statements
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNine
@@ -23,19 +22,13 @@ public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineInvolutions
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm47Statement
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Critical
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF3
-public import CFSG.LocalAnalysis.SignalizerFunctor
-public import CFSG.Permutation.AlternatingAutomorphism
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRestNative
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Recognition.CoverTransferWords
 public import CFSG.Sporadic.Recognition.McLASThreeCount
 public import CFSG.Sporadic.Recognition.McLMultiplierMatrix
@@ -43,11 +36,25 @@ public import CFSG.Sporadic.Schreier.J4SSylow
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.StronglyEmbedded.TheoremSE.BenderLowRank
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_1_12
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
-public import Certificates.Certificate3085Base
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 
@@ -63,7 +70,7 @@ theorem lyMult_three
   obtain ⟨eT⟩ := hT
   have hcard : Nat.card T = 51765179004000000 := by
     rw [Nat.card_congr eT.toEquiv]
-    exact CFSG.Sporadic.Ly.card_Ly
+    exact CFSG.Sporadic.Ly.card_Ly'
   have hfin : Finite T := Finite.of_surjective π hπ
   obtain ⟨t, ρ, D⟩ := exists_lyData_of_oneClassDoubleCover (oneClassDoubleCover_of_ly ⟨eT⟩)
   obtain ⟨x₁, x₂, x₃, S⟩ := D.exists_lyStd

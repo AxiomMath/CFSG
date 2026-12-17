@@ -17,11 +17,6 @@ section Faithful
 
 variable {τ : Tag} {p : ℕ}
 
-theorem adAct_add (w : WeylGroup τ) (x y : Fin τ.rank → ZMod p) :
-    adAct τ p w (x + y) = adAct τ p w x + adAct τ p w y := by
-  funext i
-  simp only [adAct, Pi.add_apply, mul_add, Finset.sum_add_distrib]
-
 theorem adAct_sub (w : WeylGroup τ) (x y : Fin τ.rank → ZMod p) :
     adAct τ p w (x - y) = adAct τ p w x - adAct τ p w y := by
   funext i
@@ -38,7 +33,7 @@ theorem eq_one_of_adAct [Fact p.Prime] (hp2 : p ≠ 2) {w : WeylGroup τ}
       Finset.mem_univ, ite_true] using h
   refine inv_eq_one.mp (NoOffExc.eq_one_of_torusAct hp2 fun x => ?_)
   funext k
-  rw [TableBExc.torusAct, weyl_smul_eq_sum]
+  rw [TableBExc.torusAct, LieType.Chevalley.smul_eq_sum_smul_single]
   simp only [TableBExc.redMod, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Int.cast_sum,
     Int.cast_mul, hij, mul_ite, mul_one, mul_zero]
   simp [TableBExc.liftMod]
@@ -58,7 +53,7 @@ theorem actNoOffender_adPerm_E6 :
     ActNoOffender (adPerm .E6 3) 3 := by
   refine actNoOffender_of_sylow Nat.prime_three (S := modelHomE6.range) ?_
     fun A hAS hA hA1 => ?_
-  · rw [NoOffExc.index_eq_of_card card_range_modelHomE6 NoOffExc.card_weyl_E6
+  · rw [NoOffExc.index_eq_of_card card_range_modelHomE6 HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6
       (show 81 * 640 = 51840 by norm_num) (by norm_num)]
     norm_num
   · have h := noOffender_E6ad A hAS hA hA1
@@ -167,3 +162,28 @@ end Hyp
 end NoOffRest
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.TwE6ThreeRootGen
+open CFSG.Blueprint.Chevalley
+
+public theorem coordSet_eq_univ_or_hypE6
+    {L' : Type} [Group L'] {A : Subgroup (MulAut L')}
+    {κ : A →* Multiplicative (Fin Tag.E6.rank → ZMod 3)}
+    (hκrange : κ.range = ⊤ ∨
+      ∀ x, Multiplicative.ofAdd x ∈ κ.range ↔ x ∈ NoOffRest.hypE6) :
+    ({x : Fin Tag.E6.rank → ZMod 3 | Multiplicative.ofAdd x ∈ κ.range} = Set.univ ∨
+      {x : Fin Tag.E6.rank → ZMod 3 | Multiplicative.ofAdd x ∈ κ.range} =
+        (NoOffRest.hypE6 : Set (Fin Tag.E6.rank → ZMod 3))) := by
+  rcases hκrange with h | h
+  · left
+    ext x
+    change Multiplicative.ofAdd x ∈ κ.range ↔ True
+    rw [h]
+    exact ⟨fun _ => trivial, fun _ => Subgroup.mem_top _⟩
+  · right
+    ext x
+    exact h x
+
+end CFSG.StandardType.TwE6ThreeRootGen

@@ -120,17 +120,6 @@ theorem eq_of_conj_eq_of_complement {G : Type*} [Group G] {I : Type*} {U N : Sub
     rw [← hw', h, one_mul]
   exact (huniq _ hn2 1 (one_mem N) c c' h1).2.symm
 
-theorem exists_ne_zero_one {K : Type} [Field K] [Finite K] (hK : 4 ≤ Nat.card K) :
-    ∃ ω : K, ω ≠ 0 ∧ ω ≠ 1 := by
-  classical
-  have := Fintype.ofFinite K
-  have hcard : ({0, 1} : Finset K).card < (Finset.univ : Finset K).card := by
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
-    exact lt_of_le_of_lt Finset.card_le_two (by omega)
-  obtain ⟨ω, -, hω⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hω
-  exact ⟨ω, hω.1, hω.2⟩
-
 end Strong
 
 theorem centralizes_of_mulEquiv {G : Type} [Group G] [Finite G] {H S U L : Subgroup G}

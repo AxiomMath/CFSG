@@ -34,12 +34,6 @@ theorem not_muIsoS3_or_S4 {W : Subgroup G} (h : MuIsoWylD4 Ω W) :
   · rintro ⟨e4⟩
     exact MuTab.not_wyl_equiv_perm4 ⟨e.symm.trans e4⟩
 
-omit [Finite G] in
-theorem exists_four {α : Type*} {C : Set α} (hC : C.ncard = 4) {a b : α}
-    (ha : a ∈ C) (hb : b ∈ C) (hab : a ≠ b) :
-    ∃ c d : α, C = {a, b, c, d} ∧ c ≠ d ∧ c ≠ a ∧ c ≠ b ∧ d ≠ a ∧ d ≠ b :=
-  CFSG.ClassicalInvolution.Asc77.T8X.exists_four_gen hC ha hb hab
-
 theorem ncard_cent_eq_four (hs : Std8 p f Ω K J S R T W z t) (hμ : MuIsoWylD4 Ω W)
     (hnc : ¬ DbarConnected Ω W) (ρ : Rep Ω W) :
     (Star3T.cent (muDelta Ω W) (muTabElt ρ)).ncard = 4 := by
@@ -77,7 +71,7 @@ theorem exists_frame (hs : Std8 p f Ω K J S R T W z t) (hμ : MuIsoWylD4 Ω W)
   have h0C : muTabElt ρ0 ∈ C := Star3T.self_mem_cent (muTabElt_mem ρ0)
   have h1C : muTabElt ρ1 ∈ C := ⟨muTabElt_mem ρ1,
     ((muTab_commute_iff hP hW ρ0 ρ1 hne01).mpr (by rw [hK0, hK1]; exact hs.hJ)).symm⟩
-  obtain ⟨c, d, hCe, hcd, hca, hcb, hda, hdb⟩ := exists_four hC4 h0C h1C hd01
+  obtain ⟨c, d, hCe, hcd, hca, hcb, hda, hdb⟩ := CFSG.ClassicalInvolution.Asc77.T8X.exists_four_gen hC4 h0C h1C hd01
   have hcC : c ∈ C := by rw [hCe]; simp
   have hdC : d ∈ C := by rw [hCe]; simp
   obtain ⟨ρ2, hρ2⟩ := MuTab.exists_rep_of_mem_muDelta hcC.1

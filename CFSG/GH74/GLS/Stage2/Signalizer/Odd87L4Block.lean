@@ -23,12 +23,12 @@ theorem exists_fixed_sl3_block_of_sq_gen {m : ℕ} (hm : 1 ≤ m) (hK : ringChar
   have hDd : (D : Matrix (Fin (3 + m)) (Fin (3 + m)) K) = diagonal d := by
     rw [hD]
     ext a c
-    rw [LinearMap.toMatrix_apply, toLin'_apply, hb c, map_smul, Basis.repr_self,
-      Finsupp.smul_apply, Finsupp.single_apply, diagonal_apply]
+    rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hb c, map_smul, Basis.repr_self,
+      _root_.smul_apply, Finsupp.single_apply, diagonal_apply]
     by_cases hac : a = c
     · subst hac
       simp [hd]
-    · simp [hac, Ne.symm hac]
+    · simp [hac]
   have hconj : conjAut (3 + m) K B =
       conjAut (3 + m) K P * conjAut (3 + m) K D * (conjAut (3 + m) K P)⁻¹ := by
     rw [← hPD, ← map_inv, ← map_mul, ← map_mul]

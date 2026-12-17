@@ -23,7 +23,7 @@ open scoped MatrixGroups
 private theorem ggPhanOrbAux_quasisimple_normal_le_center_or_eq_top {G : Type} [Group G]
     (h : CFSG.Assembly.IsQuasisimple G) (N : Subgroup G) [N.Normal] :
     N ≤ Subgroup.center G ∨ N = ⊤ :=
-  CFSG.ClassicalInvolution.Asc77.SCV.isQuasisimple_normal_le_center_or_eq_top h N
+  LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple h N
 
 private theorem ggPhanOrb_exists_le_of_comm {G : Type} [Group G] {L : Subgroup G}
     (hL : CFSG.Assembly.IsQuasisimple ↥L) {ι : Type} (S : ι → Subgroup G) (hSL : ∀ i, S i ≤ L)

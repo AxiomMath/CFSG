@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.S151S4E
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtL2BlockType
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRk2ParGen
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneCComp
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -22,18 +24,6 @@ structure RankTwoPar (Y : Type) [Group Y] (U : Subgroup Y) (P : Fin 2 → Subgro
   inv : ∀ α : MulAut Y, U.map α.toMonoidHom = U → ∀ j, (P j).map α.toMonoidHom = P j
   good : ∀ j, GoodLocal (P j)
 
-theorem no_two_power_quotient {K : Subgroup G} (hKp : ⁅K, K⁆ = K) (N : Subgroup ↥K) [N.Normal]
-    (hN : IsPGroup 2 (↥K ⧸ N)) : N = ⊤ := by
-  have : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr hKp
-  have : Group.IsSolvable (↥K ⧸ N) := by
-    have := hN.isNilpotent
-    infer_instance
-  have : Group.IsPerfect (↥K ⧸ N) :=
-    Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N)
-  have := CFSG.ComponentClassification.SolvableKernelContainment.perfect_solvable_subsingleton
-    (G := ↥K ⧸ N)
-  exact QuotientGroup.subsingleton_iff.mp this
-
 theorem mem_lFamilyOf_of_normalized {T Mc M Z₁ Z₂ V₁ V₂ L K : Subgroup G}
     (hc : Ctx15120 T Mc M Z₁ Z₂ V₁ V₂ L) (hKL : K ≤ L) (hKp : ⁅K, K⁆ = K)
     (hKq : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K))
@@ -47,7 +37,7 @@ theorem mem_lFamilyOf_of_normalized {T Mc M Z₁ Z₂ V₁ V₂ L K : Subgroup G
   have hsyl : IsSylowTwoOf (s1516 T Z₁) (K ⊔ s1516 T Z₁) :=
     A4.isSylowTwoOf_mono hc.h18.four le_sup_right hKS
   have hcomp : K ∈ cComp (K ⊔ s1516 T Z₁) :=
-    H13.mem_cComp_of_quasisimple_quotient (no_two_power_quotient hKp) hKq
+    H13.mem_cComp_of_quasisimple_quotient (noTwoQuotient_of_perfect hKp) hKq
       (A3.subnormal_of_normal le_sup_left
         ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr hXK))
   have hpc : pCoreOf 2 (g1_1516 Z₁) ≠ ⊥ := hc.ctx.setting.pCore_g1_ne_bot hc.ctx.qtfe hc.ctx.mf
@@ -82,7 +72,7 @@ theorem le_mZ_of_not_chi0 (h118 : TheoremC118) (h126 : TheoremC126) (h42 : AsB42
     ⟨m, hm, hKm⟩ hblock
   apply hnX
   refine ⟨K, ⟨hblock.1, hKX, ?_⟩, ?_⟩
-  · exact (isSubnormal_iff_subgroupOf hKX).mp (A3.subnormal_of_normal hKX hKXn)
+  · exact (IsSubnormal.iff_subgroupOf hKX).mp (A3.subnormal_of_normal hKX hKXn)
   · rcases htype with h5 | h2
     · exact Or.inr (Or.inr h5)
     · exact Or.inl h2

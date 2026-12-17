@@ -57,12 +57,9 @@ public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-public import Certificates.Certificate1
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
-public import Certificates.Certificate2
 public import Certificates.Kernel.SporSch.Th.Plane2320
 
 public section
@@ -74,19 +71,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.LieType.AlgebraicGroups
   CFSG.LieType.Steinberg.Adjoint CFSG.RankThree.Classical2
 open scoped MatrixGroups
-
-private theorem langRatBF_kac_normal_form
-    {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {m : ℕ}
-    (hm : 0 < m) (hmL : (m : L) ≠ 0) {K : KacData τ} (hK : K.Facts)
-    {a : Fin τ.rank → Lˣ} (hTm : rootDiagUnit τ a ^ m = 1) :
-    ∃ (v : WeylGroup τ) (μ : Fin τ.rank → ℤ), K.IsNormal m μ ∧
-      ∀ i : KernelComponent (rootCharHom a), ∃ x, K.IsZ m μ x ∧
-        componentRoots (rootCharHom a) i = (fun α => v • α) '' K.rootsOf (K.comp m μ x) := by
-  have : NeZero (m : L) := ⟨hmL⟩
-  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot L m
-  have hu : IsUnit ζ := hζ.isUnit hm.ne'
-  exact K.exists_smul_rootsOf hK hm (ζ := hu.unit) (by simpa using hζ) a
-    (pow_eq_one_of_rootDiagUnit_pow hTm)
 
 private theorem langRatBF_frame_of_order_m
     {τ : Tag} (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
@@ -122,7 +106,7 @@ private theorem langRatBF_frame_of_order_m
       IsSLFrame ψ σ ∧ (∀ a b, a ≠ b → iform (σ a b) (σ a b) = 2 * 1) ∧
         componentRoots (rootCharHom a) i = frameRoots σ := by
   classical
-  obtain ⟨v, μ, -, hall⟩ := langRatBF_kac_normal_form hm hmL hK hTm
+  obtain ⟨v, μ, -, hall⟩ := HardMathSupport.Timmesfeld.LangTorus.exists_kacT_of_pos hm hmL hK hTm
   obtain ⟨x, hx, hi⟩ := hall i
   obtain ⟨c, hc, hcomp⟩ := K.exists_comp_eq_of_check hT hadj (adm := fun _ => true) hcheck rfl hx
   set C : Finset (Option (Fin τ.rank)) := (c.map (idxNode (r := τ.rank))).toFinset with hCdef
@@ -168,7 +152,7 @@ private theorem langRatBF_frame_of_order_m
   obtain ⟨ψ, σ, hψ, hσ⟩ := exists_frame_of_path hτ K (List.nodup_iff_injective_get.1 hnd) hG hA2 v
   refine ⟨P.length + 1, ψ, σ, by omega, hψ, fun a b hab => ?_, ?_⟩
   · rw [mul_one]
-    exact CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ (hψ.isRoot a b hab)
+    exact HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ (hψ.isRoot a b hab)
   · rw [hi', hCP, hσ]
 
 theorem langRatB_frame_exists

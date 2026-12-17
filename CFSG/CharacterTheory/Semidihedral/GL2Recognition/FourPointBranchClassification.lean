@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.FourPointCentralizer
 public import CFSG.CharacterTheory.Semidihedral.GL2Recognition.OddCoreFreeGL2Recognition
 public import CFSG.CharacterTheory.Semidihedral.Local.InvolutionCentralizerAlternatives
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,7 +17,7 @@ open CFSG.Semidihedral.FourPointCentralizer
 
 theorem ambientZ_centralizer_eq_zpowers {G : Type*} [Group G] (t : G) :
     CentralQuotients.ambientZ (⟨t, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩ :
-      Subgroup.centralizer ({t} : Set G)) (Local.self_mem_center_centralizer t) =
+      Subgroup.centralizer ({t} : Set G)) (self_mem_center_centralizer t) =
       Subgroup.zpowers ⟨t, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩ :=
   rfl
 
@@ -26,7 +27,7 @@ theorem four_point_reduced_centralizer_GL2_quotient {G : Type*} [Group G] [Finit
     (φ : (Subgroup.centralizer ({t} : Set G) ⧸
       (CFSG.pPrimeCore 2 (Subgroup.centralizer ({t} : Set G)) ⊔
         CentralQuotients.ambientZ (⟨t, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩ :
-          Subgroup.centralizer ({t} : Set G)) (Local.self_mem_center_centralizer t))) ≃*
+          Subgroup.centralizer ({t} : Set G)) (self_mem_center_centralizer t))) ≃*
       Equiv.Perm (Fin 4)) :
     n = 4 ∧ (∀ u v : G, orderOf u = 2 → orderOf v = 2 → IsConj u v) ∧
     ∃ π : Subgroup.centralizer ({t} : Set G) →* Matrix.GeneralLinearGroup (Fin 2) (ZMod 3),
@@ -66,7 +67,7 @@ theorem four_point_reduced_centralizer_branch_classification
     (φ : (Subgroup.centralizer ({t} : Set G) ⧸
       (CFSG.pPrimeCore 2 (Subgroup.centralizer ({t} : Set G)) ⊔
         CentralQuotients.ambientZ (⟨t, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩ :
-          Subgroup.centralizer ({t} : Set G)) (Local.self_mem_center_centralizer t))) ≃*
+          Subgroup.centralizer ({t} : Set G)) (self_mem_center_centralizer t))) ≃*
       Equiv.Perm (Fin 4)) :
     n = 4 ∧ CFSG.pPrimeCore 2 (Subgroup.centralizer ({t} : Set G)) = ⊥ ∧
       Nonempty (Subgroup.centralizer ({t} : Set G) ≃* GL (Fin 2) (ZMod 3)) ∧

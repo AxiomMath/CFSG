@@ -192,3 +192,42 @@ theorem linearIndependent_of_wcls
 end Weights
 
 end CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc
+
+end
+
+namespace CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc
+open CFSG.Blueprint.Chevalley
+set_option linter.unusedSectionVars false
+
+public theorem mExp_comb {τ : Tag} (i : Fin τ.rank) (a b : ℤ) (x y : Fin τ.rank → ℤ) :
+    mExp τ i (a • x - b • y) = a * mExp τ i x - b * mExp τ i y := by
+  unfold mExp
+  simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
+  exact Finset.sum_congr rfl fun j _ => by ring
+
+end CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc
+
+namespace CFSG.HardMathSupport.Cooperstein.Coordinator.F4Exc
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc
+set_option linter.unusedSectionVars false
+variable {τ : Tag}
+
+public theorem mExp_singleF (i s : Fin τ.rank) :
+    mExp τ i (Pi.single s (1 : ℤ)) = τ.cartan i s := by
+  unfold mExp
+  simp [Pi.single_apply]
+
+end CFSG.HardMathSupport.Cooperstein.Coordinator.F4Exc
+
+namespace CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc
+open CFSG.Blueprint.Chevalley
+set_option linter.unusedSectionVars false
+
+public theorem mExp_sub {τ : Tag} (i : Fin τ.rank) (x y : Fin τ.rank → ℤ) :
+    mExp τ i (x - y) = mExp τ i x - mExp τ i y := by
+  have := mExp_comb i 1 1 x y
+  simpa using this
+
+end CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc

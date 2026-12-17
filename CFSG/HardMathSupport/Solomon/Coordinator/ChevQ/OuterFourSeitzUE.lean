@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterFourSeitzD4
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -43,12 +44,6 @@ theorem mem_gramSU_one_of_mem (h : UnitaryFieldData p f K) {n : ℕ} {g : GL (Fi
   have hg' : g ∈ unitarySU p f K n := hg
   rwa [unitarySU_eq_gramSU_one h n] at hg'
 
-theorem mem_statedSU_of_mem_gramSU (h : UnitaryFieldData p f K) {n : ℕ} {g : GL (Fin n) K}
-    (hg : g ∈ gramSU h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) :
-    g ∈ StatedSU n (p ^ f) K := by
-  rw [← unitarySU_eq_gramSU_one h n] at hg
-  exact hg
-
 theorem statedProjEquivPrimeFormOne_mk (h : UnitaryFieldData p f K) {n : ℕ} (hn : 1 ≤ n)
     (g : StatedSU n (p ^ f) K) :
     statedProjEquivPrimeFormOne h hn (QuotientGroup.mk g) =
@@ -68,7 +63,7 @@ theorem isEntrywiseProj_congr_primeFormFieldHom (h : UnitaryFieldData p f K) {n 
         (primeFormFieldHom h isPrimeFormGram_one σ)) := by
   intro g
   have hmem : glAut σ (g : GL (Fin n) K) ∈ StatedSU n (p ^ f) K :=
-    mem_statedSU_of_mem_gramSU h
+    LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseA.mem_stated_of_mem_gramSU_one h
       (glAut_mem_gramSU h isPrimeFormGram_one σ (mem_gramSU_one_of_mem h g.2))
   refine ⟨⟨glAut σ (g : GL (Fin n) K), hmem⟩, ?_, ?_⟩
   · apply Units.ext
@@ -107,7 +102,7 @@ theorem fieldAutU_of_fieldFactor_ne_one {S : Type} [Group S] {K : Type} [Field K
   have hσ3 : (Θ β) ^ 3 = 1 := by rw [← map_pow, hβ3, map_one]
   have hσord : orderOf (Θ β) = 3 := orderOf_eq_prime hσ3 hΘ
   obtain ⟨-, -, -, -, -, M, hM⟩ :=
-    CFSG.HardMathSupport.Lang.Coordinator.unitary_prime_semilinear_field_descent' h
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h
       (n := 6) (by norm_num) (by norm_num) Nat.prime_three (by norm_num) β hβord (Θ β) rfl hσord
   refine ⟨K, inferInstance, inferInstance, eS, Θ β,
     MulAut.congr V.symm (primeFormConjHom h _ M)⁻¹, hK, hΘ, ?_, ?_⟩
@@ -377,3 +372,79 @@ theorem seitz2310FourFreeAt_twE6_of (hL : SeitzHyperLie fun d p _ => SeitzGoodIn
 end TwistedE6
 
 end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterFourSeitz
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T171Sh
+open Matrix
+open CFSG.Open
+open CFSG.Assembly
+open CFSG.StandardType
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterFourSeitz
+variable {a : ℕ} {n : ℕ} {E : Type} [Field E]
+
+public lemma congr_statedProj_projConj (h : UnitaryFieldData 2 n E) (ha : 1 ≤ a)
+    (M : GL (Fin a) E) (hN : M ∈ Subgroup.normalizer (unitarySU 2 n E a : Set (GL (Fin a) E)))
+    (c : Eˣ)
+    (hNunitary : (GeneralLinearGroup.scalar (Fin a) c * M : GL (Fin a) E) ∈
+      primeFormUnitary h ((1 : GL (Fin a) E) : Matrix (Fin a) (Fin a) E)) :
+    MulAut.congr
+        (show LargeEvenProj (unitarySU 2 n E a) ≃* primeFormP h
+            ((1 : GL (Fin a) E) : Matrix (Fin a) (Fin a) E) from
+          statedProjEquivPrimeFormOne h ha)
+        (TableB.projConj (unitarySU 2 n E a) ⟨M, hN⟩) =
+      primeFormConjHom h ((1 : GL (Fin a) E) : Matrix (Fin a) (Fin a) E)
+        ⟨GeneralLinearGroup.scalar (Fin a) c * M, hNunitary⟩ := by
+  set e : LargeEvenProj (unitarySU 2 n E a) ≃* primeFormP h
+      ((1 : GL (Fin a) E) : Matrix (Fin a) (Fin a) E) :=
+    statedProjEquivPrimeFormOne h ha with he
+  refine MulEquiv.ext fun x => ?_
+  obtain ⟨y, rfl⟩ := e.surjective x
+  induction y using QuotientGroup.induction_on with
+  | H g =>
+    rw [he]
+    change statedProjEquivPrimeFormOne h ha
+        (TableB.projConj (unitarySU 2 n E a) ⟨M, hN⟩ (QuotientGroup.mk g)) =
+      primeFormConjHom h ((1 : GL (Fin a) E) : Matrix (Fin a) (Fin a) E)
+        ⟨GeneralLinearGroup.scalar (Fin a) c * M, hNunitary⟩
+        (statedProjEquivPrimeFormOne h ha (QuotientGroup.mk g))
+    rw [TableB.projConj_mk, statedProjEquivPrimeFormOne_mk, statedProjEquivPrimeFormOne_mk,
+      primeFormConjHom_mk]
+    congr 1
+    apply Subtype.ext
+    rw [Subgroup.normalizerMonoidHom_apply_apply_coe]
+    show (M : GL (Fin a) E) * (g : GL (Fin a) E) * M⁻¹ =
+      (GeneralLinearGroup.scalar (Fin a) c * M) * (g : GL (Fin a) E) *
+        (GeneralLinearGroup.scalar (Fin a) c * M)⁻¹
+    have hpM : GeneralLinearGroup.scalar (Fin a) c * (M : GL (Fin a) E) =
+        M * GeneralLinearGroup.scalar (Fin a) c := (commute_scalar c M).eq.symm
+    have hpg : GeneralLinearGroup.scalar (Fin a) c * (g : GL (Fin a) E) =
+        (g : GL (Fin a) E) * GeneralLinearGroup.scalar (Fin a) c :=
+      (commute_scalar c (g : GL (Fin a) E)).eq.symm
+    have hpMinv : GeneralLinearGroup.scalar (Fin a) c * (M : GL (Fin a) E)⁻¹ =
+        M⁻¹ * GeneralLinearGroup.scalar (Fin a) c :=
+      (commute_scalar c (M⁻¹)).eq.symm
+    have hX : GeneralLinearGroup.scalar (Fin a) c *
+        ((M : GL (Fin a) E) * (g : GL (Fin a) E) * M⁻¹) =
+        ((M : GL (Fin a) E) * (g : GL (Fin a) E) * M⁻¹) *
+          GeneralLinearGroup.scalar (Fin a) c := by
+      calc GeneralLinearGroup.scalar (Fin a) c * ((M : GL (Fin a) E) * g * M⁻¹)
+          = (GeneralLinearGroup.scalar (Fin a) c * M) * g * M⁻¹ := by group
+        _ = (M * GeneralLinearGroup.scalar (Fin a) c) * g * M⁻¹ := by rw [hpM]
+        _ = M * (GeneralLinearGroup.scalar (Fin a) c * g) * M⁻¹ := by group
+        _ = M * (g * GeneralLinearGroup.scalar (Fin a) c) * M⁻¹ := by rw [hpg]
+        _ = (M * g * M⁻¹) * GeneralLinearGroup.scalar (Fin a) c := by
+          rw [show M * (g * GeneralLinearGroup.scalar (Fin a) c) * M⁻¹ =
+            M * g * (GeneralLinearGroup.scalar (Fin a) c * M⁻¹) by group, hpMinv]
+          group
+    calc M * g * M⁻¹
+        = (GeneralLinearGroup.scalar (Fin a) c * (M * g * M⁻¹)) *
+            (GeneralLinearGroup.scalar (Fin a) c)⁻¹ := by
+          rw [hX, mul_inv_cancel_right]
+      _ = (GeneralLinearGroup.scalar (Fin a) c * M) * g *
+            (GeneralLinearGroup.scalar (Fin a) c * M)⁻¹ := by group
+
+end CFSG.LocalAnalysis.GLTheoremA.T171Sh

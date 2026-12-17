@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152He12F
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.EmptyFaithful.S152He12A
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoOfNoComponent
 
 public section
 
@@ -85,7 +86,7 @@ theorem stage15215TailW_of_core_F4 (hlist : Lemma115_3_List)
   obtain ⟨L, hL, hLMi⟩ : ∃ L : Subgroup G, IsComponentIn L I ∧ ¬ L ≤ Mc ⊓ I := by
     by_contra hcon
     push Not at hcon
-    refine hnot (DoubleA3.charTwo_of_no_component (fun K hK => ?_) c20.oddCore)
+    refine hnot (H13.Sec1216Gen.charTwo_of_no_component (fun K hK => ?_) c20.oddCore)
     exact DoubleA3.not_isComponentIn_of_charTwo c20.charTwo K
       (BenderBranch.isComponentIn_of_le hK (hcon K hK) inf_le_right)
   have hLnot : ¬ L ≤ Mc := fun h => hLMi (le_inf h hL.1)
@@ -165,7 +166,7 @@ theorem stage15215TailW_of_core_F4 (hlist : Lemma115_3_List)
         (fun x hx hx3 => mem_of_orderOf_three_F4 h15208 h15209 hs hH hI hx hx3)
         (fun x hx hxa z hz => ?_)
       obtain ⟨a, ha⟩ := hxa
-      exact pCoreOf_le_pCoreOf_of_normalizer hKMc hKn
+      exact S1549D.pCoreOf_le_pCoreOf_of_normalizes hKMc hKn
         (He8.commutator_mem_of_three hsylH hsylMc hHMc φ hKn hx ha z hz)
     · left
       exact ⟨c12.eq_oThreePrime_of_ne hI, c12.cases⟩

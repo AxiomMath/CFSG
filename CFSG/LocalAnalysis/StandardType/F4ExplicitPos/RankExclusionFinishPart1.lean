@@ -67,11 +67,6 @@ theorem frobeniusFixed_component_models_of_coord
   rw [ha', rootDiagUnit_one] at hm
   exact CFSG.StandardType.F4ExplicitPos.LowRankModels.frobeniusFixed_component_models a i hp hp2 hm
 
-theorem center_adjointGroup_f4_charTwo_eq_bot
-    {k : Type} [Field k] [CharP k 2] :
-    Subgroup.center (adjointGroup .F4 k) = ⊥ :=
-  CFSG.StandardType.F4ExplicitPos.CenterProofFast.center_adjointGroup_F4_charTwo_eq_bot
-
 theorem rank_exclusion_actual_theta_models
     {Ω : Type} [Field Ω] [CharP Ω 2] [IsSepClosed Ω] [IsAlgClosed Ω]
     (halg : letI := ZMod.algebra Ω 2; Algebra.IsAlgebraic (ZMod 2) Ω)

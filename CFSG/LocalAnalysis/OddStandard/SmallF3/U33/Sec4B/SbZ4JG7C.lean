@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JG5B
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JG6A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JG7A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JG7B
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -19,13 +20,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
-
-private lemma z4j_mul_sq_of_comm {H : Type*} [Group H] {a b : H} (hab : a * b = b * a)
-    (ha : a * a = 1) (hb : b * b = 1) : (a * b) * (a * b) = 1 := by
-  calc (a * b) * (a * b) = a * (b * a) * b := by group
-    _ = a * (a * b) * b := by rw [hab.symm]
-    _ = (a * a) * (b * b) := by group
-    _ = 1 := by rw [ha, hb, one_mul]
 
 namespace Ctx4Z
 

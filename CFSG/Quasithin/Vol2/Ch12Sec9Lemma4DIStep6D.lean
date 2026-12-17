@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIStep6C
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIStep6B
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIStep6
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,20 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Blueprint CFSG.Quasithin.H13
 section Assembly
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem order_three_not_mem_two_group {H : Subgroup G} (hH : IsPGroup 2 H) {y : G}
-    (hy : y ∈ H) (hy3 : orderOf y = 3) : False := by
-  obtain ⟨n, hn⟩ := hH ⟨y, hy⟩
-  have h : y ^ 2 ^ n = 1 := by
-    have := congrArg Subtype.val hn
-    simpa using this
-  have hd : orderOf y ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one h
-  rw [hy3] at hd
-  have : (3 : ℕ) ∣ 2 ^ n := hd
-  have h3 : Nat.Prime 3 := Nat.prime_three
-  have := (Nat.Prime.dvd_of_dvd_pow h3 this)
-  omega
 
 theorem step6_main (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (h1289 : Lemma12_8_9W)
     (h12810 : Lemma12_8_10) (h12812 : Lemma12_8_12_two) (h12813 : Lemma12_8_13)
@@ -97,7 +84,7 @@ theorem step6_main (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (h1289 : Lemma12_
     rw [D.ρ_π ⟨y₀, hy₀U⟩ a (le_conjClosure V _ (hs.v2.1 haV₂)), hfixa]
   have hρy₀Ω : D.ρ ⟨y₀, hy₀U⟩ ∈ (D.img K₁) := L128A.HatU.rho_mem_img D hy₀K hy₀U
   have hρy₀ne : D.ρ ⟨y₀, hy₀U⟩ ≠ 1 := fun h =>
-    order_three_not_mem_two_group (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K₁)
+    false_of_orderOf_three_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K₁)
       ((hker y₀ hy₀K hy₀U).1 h) hy₀3
   have hρy₀S : D.ρ ⟨y₀, hy₀U⟩ ∈ stabS S := rho_stab_S D hSV hSπ hy₀V hy₀U
   have hρy₀stab : D.ρ ⟨y₀, hy₀U⟩ ∈ stabS (Submodule.span (ZMod 2) {D.π a}) :=

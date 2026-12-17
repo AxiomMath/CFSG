@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.StatedAPI
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -50,24 +51,6 @@ theorem excTL_commute_of_commute_nonscalar {F : Type*} [Field F] {u v w : Matrix
   fin_cases i <;> fin_cases j <;> simp only [Matrix.mul_apply, Fin.sum_univ_two,
     Fin.zero_eta, Fin.mk_one] <;> simp only [ha, ha', hb, hc, hb', hc'] <;> ring
 
-theorem excTL_comm_mul_central {S : Type*} [Group S] {x z g : S} (hz : z ∈ Subgroup.center S) :
-    ⁅x * z, g⁆ = ⁅x, g⁆ := by
-  have h : z * g * z⁻¹ = g := by
-    rw [mul_inv_eq_iff_eq_mul, ← Subgroup.mem_center_iff.1 hz g]
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc x * z * g * (z⁻¹ * x⁻¹) * g⁻¹ = x * (z * g * z⁻¹) * x⁻¹ * g⁻¹ := by group
-    _ = x * g * x⁻¹ * g⁻¹ := by rw [h]
-
-theorem excTL_comm_mul_of_central {S : Type*} [Group S] {x y g : S}
-    (hy : ⁅y, g⁆ ∈ Subgroup.center S) : ⁅x * y, g⁆ = ⁅x, g⁆ * ⁅y, g⁆ := by
-  calc ⁅x * y, g⁆ = x * ⁅y, g⁆ * (g * x⁻¹ * g⁻¹) := by
-        simp only [commutatorElement_def]; group
-    _ = ⁅y, g⁆ * x * (g * x⁻¹ * g⁻¹) := by rw [← Subgroup.mem_center_iff.1 hy x]
-    _ = ⁅y, g⁆ * ⁅x, g⁆ := by simp only [commutatorElement_def]; group
-    _ = ⁅x, g⁆ * ⁅y, g⁆ := by
-        have hc := Subgroup.mem_center_iff.1 hy ⁅x, g⁆
-        exact hc.symm
-
 theorem excTL_exists_comm_hom {S : Type*} [Group S] (Z : Subgroup S) [Z.Normal]
     (hZ : Z ≤ Subgroup.center S) {H : Type*} [Group H] (f : H →* S ⧸ Z) (ĝ : S)
     (hf : ∀ a, Commute (f a) (QuotientGroup.mk' Z ĝ)) :
@@ -82,7 +65,7 @@ theorem excTL_exists_comm_hom {S : Type*} [Group S] (Z : Subgroup S) [Z.Normal]
     rw [hl, map_mul, map_mul, hl, hl]
   obtain ⟨z, hz, hzeq⟩ : ∃ z ∈ Z, l (a * b) = l a * l b * z :=
     ⟨(l a * l b)⁻¹ * l (a * b), QuotientGroup.eq.1 h1.symm, by group⟩
-  rw [hzeq, excTL_comm_mul_central (hZ hz), excTL_comm_mul_of_central (hZ (hcent b))]
+  rw [hzeq, excTL_comm_mul_central (hZ hz), commutatorElement_mul_left_of_mem_center (hZ (hcent b))]
 
 theorem excTL_scalar_mul_self {F : Type} [Field F] {w : ↥(StatedSL 2 F)}
     (hw : w ∈ (StatedScalars (Fin 2) F).subgroupOf (StatedSL 2 F)) : w * w = 1 := by

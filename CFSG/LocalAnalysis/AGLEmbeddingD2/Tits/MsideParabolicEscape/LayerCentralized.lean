@@ -136,7 +136,7 @@ theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.D2L34BetaConf3.commutator_me
       have hn' : A.map (MulAut.conj n).toMonoidHom = A :=
         Subgroup.mem_normalizer_iff_map_conj_eq.mp hn
       show B.map (MulAut.conj (g * n * g⁻¹)).toMonoidHom = B
-      rw [hBg, ← map_conj_mul', show g * n * g⁻¹ * g = g * n by group, map_conj_mul', hn']
+      rw [hBg, ← swap_map_conj_mul, show g * n * g⁻¹ * g = g * n by group, swap_map_conj_mul, hn']
     · rw [← hna]
       group
   have hNBM : ∀ h ∈ Subgroup.normalizer (B : Set G), h ∈ M := by

@@ -5,6 +5,9 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.B3Spor3Mathieu
 public import CFSG.HardMathSupport.Solomon.Coordinator.B2FamAlt
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma52
 public import CFSG.LocalAnalysis.GLTheoremA.S8.HNAlt12
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -19,58 +22,6 @@ open Subgroup CFSG.HardMathSupport.Solomon.Coordinator.B3S3 CFSG.Monster.B.Co2
   CFSG.Monster.B.Fischer CFSG.RankThree.Native CFSG.RankThree.PartOne
   CFSG.RankThree.PartTwo.KFacts.K426
 open scoped commutatorElement
-
-theorem caseOK_card {D : Data} {k : Case} {x : Array ℕ} {A B : Equiv.Perm (Fin D.n)}
-    (hA : Rep D.n D.A A) (hB : Rep D.n D.B B) (h : caseOK D k x = true) :
-    permOfArr D.n x ^ 3 = 1 ∧
-      Nat.card ↥(centralizer {permOfArr D.n x} ⊓ closure {A, B}) = k.card := by
-  have hx : Rep D.n x (permOfArr D.n x) := rep_of_validA (caseOK_valid h)
-  unfold caseOK at h
-  simp only [Bool.and_eq_true, decide_eq_true_eq] at h
-  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨-, -⟩, -⟩, hchain⟩, hnd⟩, hlt⟩, hn1⟩, hk2⟩, hcent⟩, hcube⟩, hcrit⟩ := h
-  obtain ⟨bs, hbs, hbsm⟩ := exists_fin_list (n := D.n) k.base.toList hlt hnd
-  have hbase : (bs.map Fin.val).toArray = k.base := by rw [hbsm]
-  have hchain' : caseChainOK2P D.n k.S (bs.map Fin.val).toArray k.W D.A D.B = true := by
-    rw [hbase]; exact hchain
-  have hcent' : centOKP 3 D.n k.S (bs.map Fin.val).toArray x k.rels k.gens k.base.toList
-      (enumBfs D.n k.gens k.base.toList (k.card + 1)) k.card = true := by
-    rw [hbase]; exact hcent
-  obtain ⟨hC, hCcard⟩ := case_centralizer2P (p := 3) hn1 hk2 hbs hA hB hchain' hx hlt hcent'
-  refine ⟨(eqA_iff (rep_powArr hx 3) rep_idA).1 hcube, ?_⟩
-  rw [← hC]
-  exact hCcard
-
-theorem card_conj_class {n : ℕ} {P : Subgroup (Equiv.Perm (Fin n))} {X k : Equiv.Perm (Fin n)}
-    (hX3 : X ^ 3 = 1) (hk : k ∈ P) {e : ℕ} (he : e = 1 ∨ e = 2) :
-    Nat.card ↥(centralizer {k * X ^ e * k⁻¹} ⊓ P) = Nat.card ↥(centralizer {X} ⊓ P) := by
-  have hXe : (X ^ e) ^ e = X := by
-    rcases he with rfl | rfl
-    · simp
-    · calc (X ^ 2) ^ 2 = X ^ 3 * X := by group
-        _ = X := by rw [hX3, one_mul]
-  have hmap : (centralizer {X} ⊓ P).map (MulAut.conj k).toMonoidHom =
-      centralizer {k * X ^ e * k⁻¹} ⊓ P := by
-    ext y
-    simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-      MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    constructor
-    · rintro ⟨z, ⟨hzc, hzP⟩, rfl⟩
-      have hz : z * X ^ e = X ^ e * z := (Commute.pow_right (show Commute z X from hzc) e).eq
-      refine ⟨?_, P.mul_mem (P.mul_mem hk hzP) (P.inv_mem hk)⟩
-      calc k * z * k⁻¹ * (k * X ^ e * k⁻¹) = k * (z * X ^ e) * k⁻¹ := by group
-        _ = k * (X ^ e * z) * k⁻¹ := by rw [hz]
-        _ = k * X ^ e * k⁻¹ * (k * z * k⁻¹) := by group
-    · rintro ⟨hyc, hyP⟩
-      refine ⟨k⁻¹ * y * k, ⟨?_, P.mul_mem (P.mul_mem (P.inv_mem hk) hyP) hk⟩, by group⟩
-      have h1 : k⁻¹ * y * k * X ^ e = X ^ e * (k⁻¹ * y * k) := by
-        calc k⁻¹ * y * k * X ^ e = k⁻¹ * (y * (k * X ^ e * k⁻¹)) * k := by group
-          _ = k⁻¹ * ((k * X ^ e * k⁻¹) * y) * k := by rw [hyc]
-          _ = X ^ e * (k⁻¹ * y * k) := by group
-      have h2 : (Commute (k⁻¹ * y * k) (X ^ e)) := h1
-      have h3 := Commute.pow_right h2 e
-      rw [hXe] at h3
-      exact h3.eq
-  rw [← hmap, Subgroup.card_map_of_injective (MulAut.conj k).injective]
 
 theorem check_card_lt (D : Data) {A B : Equiv.Perm (Fin D.n)} (hA : Rep D.n D.A A)
     (hB : Rep D.n D.B B) (h : check D = true)
@@ -94,7 +45,7 @@ theorem check_card_lt (D : Data) {A B : Equiv.Perm (Fin D.n)} (hA : Rep D.n D.A 
     rw [card_closure_two_of_chainOK hn1 hk2 hbs hA hB hchain', hbase, hprod]
   have hfac : (Nat.card (closure {A, B})).factorization 3 = D.k3 := by
     rw [hcardP, hord]
-    exact factorization_pow_mulG Nat.prime_three (fun hd => hm3 (Nat.mod_eq_zero_of_dvd hd))
+    exact factorization_pow_mul Nat.prime_three (fun hd => hm3 (Nat.mod_eq_zero_of_dvd hd))
   have hQcard : Nat.card (closure (permsA D.n D.QGens)) = D.N3 := linesOK3_card hlt hlines
   have hQP : closure (permsA D.n D.QGens) ≤ closure {A, B} := by
     rw [closure_le]
@@ -116,7 +67,7 @@ theorem check_card_lt (D : Data) {A B : Equiv.Perm (Fin D.n)} (hA : Rep D.n D.A 
     (fun j hj => transOK2_spec hmemP (fun j hj => hcaseX _ (hrec' j hj))
       (fun j hj => (linesOK3_line hlines hj).1) htrans hj) hxP hxo
   have hcj := hrec' j hj
-  obtain ⟨hX3, hcard⟩ := caseOK_card hA hB (allLt_spec hcases hcj)
+  obtain ⟨hX3, hcard⟩ := HardMathSupport.Solomon.Coordinator.B3S3.caseOK_card hA hB (allLt_spec hcases hcj)
   rw [card_conj_class hX3 hk he, hcard]
   exact hc _ hcj
 
@@ -127,10 +78,6 @@ end Check
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
   CFSG.LocalAnalysis.GLTheoremA
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
-
-theorem catalogIs_congr {S T : Type} [Group S] [Group T] (e : S ≃* T)
-    {Q : TauCeti.CFSGIndex → Prop} : catalogIs S Q ↔ catalogIs T Q :=
-  ⟨fun ⟨i, h, ⟨f⟩⟩ => ⟨i, h, ⟨e.symm.trans f⟩⟩, fun ⟨i, h, ⟨f⟩⟩ => ⟨i, h, ⟨e.trans f⟩⟩⟩
 
 theorem kLevel_congr {S T : Type} [Group S] [Group T] (e : S ≃* T) (p : ℕ) :
     kLevel p S = kLevel p T := by
@@ -149,22 +96,13 @@ theorem kLevel_congr {S T : Type} [Group S] [Group T] (e : S ≃* T) (p : ℕ) :
       · rw [ite_eq_left c, ite_eq_left (h3.1 c)]
       · rw [ite_eq_right c, ite_eq_right (fun h => c (h3.2 h))]
 
-theorem kLevel_le_two {p : ℕ} {S : Type} [Group S] (h : catalogIs S (k2 p)) : kLevel p S ≤ 2 := by
-  unfold kLevel
-  split_ifs <;> first | omega
-
-theorem kLevel_le_three {p : ℕ} {S : Type} [Group S] (h : catalogIs S (k3 p)) :
-    kLevel p S ≤ 3 := by
-  unfold kLevel
-  split_ifs <;> first | omega
-
 theorem false_of_glaPComponent_of_solvable {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     {X I : Subgroup G} (hX : Group.IsSolvable X) (hI : GLAPComponent p X I) : False := by
   have hL : GLAPLayer p X = ⊥ :=
     CFSG.HardMathSupport.Solomon.Coordinator.B2FamAlt.glaPLayer_eq_bot_of_isSolvable hp
   have hle : I ≤ GLAPLayer p X := by unfold GLAPLayer; exact le_sSup hI
   rw [hL] at hle
-  exact CFSG.HardMathSupport.Solomon.LocalBalance.glaPComponent_ne_bot hI (eq_bot_iff.2 hle)
+  exact MovingAround.glaPComponent_ne_bot' hI (eq_bot_iff.2 hle)
 
 theorem eq_top_of_glaPComponent_top {S : Type} [Group S] [Finite S] [IsSimpleGroup S] {p : ℕ}
     {I : Subgroup S} (hI : GLAPComponent p ⊤ I) : I = ⊤ := by
@@ -174,7 +112,7 @@ theorem eq_top_of_glaPComponent_top {S : Type} [Group S] [Finite S] [IsSimpleGro
     have h1 := (Subgroup.normal_subgroupOf_iff_le_normalizer (le_top : M ≤ ⊤)).1 hMn
     exact Subgroup.normalizer_eq_top_iff.1 (eq_top_iff.2 h1)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal M with h | h
-  · exact CFSG.HardMathSupport.Solomon.LocalBalance.glaPComponent_ne_bot hI
+  · exact MovingAround.glaPComponent_ne_bot' hI
       (eq_bot_iff.2 (h ▸ hIM))
   · exact hMne h
 
@@ -187,7 +125,7 @@ theorem nonempty_pSimple_top_equiv {S : Type} [Group S] [Finite S] [IsSimpleGrou
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (GLAPPrimeCore p ↥(⊤ : Subgroup S)) with h | h
     · exact h
     · exfalso
-      have hnt := isQuasisimple_nontrivial hq
+      have hnt := ComponentClassification.Quasisimple.nontrivial hq
       have : Subsingleton (PQuot p (⊤ : Subgroup S)) := by
         refine ⟨fun a b => ?_⟩
         obtain ⟨a, rfl⟩ := QuotientGroup.mk'_surjective _ a
@@ -206,18 +144,6 @@ theorem nonempty_pSimple_top_equiv {S : Type} [Group S] [Finite S] [IsSimpleGrou
         exact absurd ((Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b)) a) hab
     rw [← Subgroup.map_center_eq e1.symm, hcS, Subgroup.map_bot]
   exact ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e1⟩
-
-theorem fixSubgroup_conj_eq {S : Type} [Group S] (k : S) :
-    fixSubgroup (MulAut.conj k) = Subgroup.centralizer ({k} : Set S) := by
-  ext x
-  rw [mem_fixSubgroup, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc x * k = k * x * k⁻¹ * k := by rw [h]
-      _ = k * x := by group
-  · intro h
-    rw [← h]
-    group
 
 theorem downLe_of_centralizers {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (hnc : ∃ a b : S, a * b ≠ b * a)
@@ -246,7 +172,7 @@ theorem downLe_of_centralizers {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     rw [kLevel_congr e]
     exact htop
   · have hord : orderOf s = p := orderOf_eq_prime hsp hs1
-    rw [fixSubgroup_conj_eq] at hI
+    rw [u42_fix_conj] at hI
     exact hcent s hord I hI
 
 theorem downLe_of_small_centralizers {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
@@ -265,7 +191,7 @@ theorem card_centralizer_of_model {n : ℕ} {P : Subgroup (Equiv.Perm (Fin n))} 
       Nat.card ↥(Subgroup.centralizer ({((b.symm x : P) : Equiv.Perm (Fin n))} : Set _) ⊓ P) := by
   rw [← CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_subtype,
     Subgroup.card_map_of_injective P.subtype_injective,
-    ← CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_mulEquiv b.symm x,
+    ← map_centralizer_singleton_eq b.symm x,
     Subgroup.card_map_of_injective b.symm.injective]
 
 theorem kdSporRow_three_of_perm {name : TauCeti.SporadicName} {n : ℕ}
@@ -281,7 +207,7 @@ theorem kdSporRow_three_of_perm {name : TauCeti.SporadicName} {n : ℕ}
   have : Finite G := Finite.of_equiv _ b.toEquiv
   have hcG : Nat.card G = Nat.card ↥P := (Nat.card_congr b.toEquiv).symm
   have hnc : ∃ a c : G, a * c ≠ c * a :=
-    CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hcG]; exact hcard)
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hcG]; exact hcard)
   have hout := hOut G inferInstance hnc name ⟨MulEquiv.refl _⟩
   have hsm : ∀ x : G, orderOf x = 3 → Nat.card (Subgroup.centralizer ({x} : Set G)) < 60 := by
     intro x hx
@@ -289,9 +215,9 @@ theorem kdSporRow_three_of_perm {name : TauCeti.SporadicName} {n : ℕ}
     refine hsmall _ (b.symm x).2 ?_
     rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq, hx]
   refine ⟨fun h2 => downLe_of_small_centralizers hnc hout Nat.prime_three (by norm_num)
-      (kLevel_le_two ⟨_, h2, ⟨MulEquiv.refl _⟩⟩) hsm,
+      (i1412L_kLevel_le_two ⟨_, h2, ⟨MulEquiv.refl _⟩⟩) hsm,
     fun h3 => downLe_of_small_centralizers hnc hout Nat.prime_three (by norm_num)
-      (kLevel_le_three ⟨_, h3, ⟨MulEquiv.refl _⟩⟩) hsm⟩
+      (i1412L_kLevel_le_three ⟨_, h3, ⟨MulEquiv.refl _⟩⟩) hsm⟩
 
 open CFSG.HardMathSupport.Solomon.Coordinator CFSG.HardMathSupport.Solomon.Coordinator.B3S3 in
 theorem kdSporRow_M11_three

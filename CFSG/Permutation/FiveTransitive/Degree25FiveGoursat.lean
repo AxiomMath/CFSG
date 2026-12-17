@@ -25,11 +25,11 @@ private theorem order_five_mem_five_stabilizer_support_cases
     (u : fixingSubgroup P s)
     (huorder : orderOf u = 5) :
     ((((u : fixingSubgroup P s) : P) :
-        Equiv.Perm X).support.card = 10) ∨
+        Equiv.Perm X).supportFinset.card = 10) ∨
       ((((u : fixingSubgroup P s) : P) :
-        Equiv.Perm X).support.card = 15) ∨
+        Equiv.Perm X).supportFinset.card = 15) ∨
       ((((u : fixingSubgroup P s) : P) :
-        Equiv.Perm X).support.card = 20) := by
+        Equiv.Perm X).supportFinset.card = 20) := by
   classical
   let g : Equiv.Perm X := (u : P)
   have hgorder : orderOf g = 5 := by
@@ -62,10 +62,10 @@ private theorem order_five_mem_five_stabilizer_support_cases
           (MulAction.fixedBy X (u : P)) := by
         rw [← Nat.card_coe_set_eq,
           Nat.card_eq_fintype_card]
-  have hsupportLe : g.support.card ≤ 20 := by
+  have hsupportLe : g.supportFinset.card ≤ 20 := by
     have huSupportLe :
         ((((u : fixingSubgroup P s) : P) :
-          Equiv.Perm X).support.card ≤ 20) := by
+          Equiv.Perm X).supportFinset.card ≤ 20) := by
       rw [Degree15.card_fixedBy_subgroup_perm,
         hcard] at hfixedAtLeast
       omega
@@ -77,16 +77,16 @@ private theorem order_five_mem_five_stabilizer_support_cases
       by_contra hle
       have hfive : 5 ≤ k + 1 := by omega
       have htwentyFive :
-          25 ≤ g.support.card := by
+          25 ≤ g.supportFinset.card := by
         calc
           25 = 5 * 5 := by norm_num
           _ ≤ (k + 1) * 5 :=
             Nat.mul_le_mul_right 5 hfive
-          _ = g.support.card := hsum
+          _ = g.supportFinset.card := hsum
       omega
     omega
   rcases hkCases with hkOne | hkTwo | hkThree | hkFour
-  · have hsupport : g.support.card = 5 := by
+  · have hsupport : g.supportFinset.card = 5 := by
       omega
     exact False.elim
       (hnotAlt
@@ -102,19 +102,19 @@ private theorem order_five_mem_five_stabilizer_support_cases
             rw [hgOne, orderOf_one] at hgorder
             norm_num at hgorder)
           (by
-            change g.support.card ≤ 7
+            change g.supportFinset.card ≤ 7
             omega)))
   · left
     simpa only [g] using
-      (show g.support.card = 10 by omega)
+      (show g.supportFinset.card = 10 by omega)
   · right
     left
     simpa only [g] using
-      (show g.support.card = 15 by omega)
+      (show g.supportFinset.card = 15 by omega)
   · right
     right
     simpa only [g] using
-      (show g.support.card = 20 by omega)
+      (show g.supportFinset.card = 20 by omega)
 
 theorem alternatingGroup_le_of_sylow_five_card_five
     (X : Type) [Fintype X] [DecidableEq X]
@@ -172,9 +172,9 @@ theorem alternatingGroup_le_of_sylow_five_card_five
       Degree24.sylowFixedPoints_eq_fixedPoints_generator
         X P s S hScard u huNe
   have hsupportCases :
-      g.support.card = 10 ∨
-        g.support.card = 15 ∨
-        g.support.card = 20 := by
+      g.supportFinset.card = 10 ∨
+        g.supportFinset.card = 15 ∨
+        g.supportFinset.card = 20 := by
     simpa only [H, g] using
       order_five_mem_five_stabilizer_support_cases
         X P hcard h5 hnotAlt s hs (u : H) (by
@@ -232,13 +232,13 @@ theorem alternatingGroup_le_of_sylow_five_card_five
         Nat.card_congr
           (MulAut.congr eSR.symm).toEquiv
       _ = 4 := hAutS
-  let gSupport : Equiv.Perm g.support :=
-    g.subtypePerm (fun _ => g.apply_mem_support)
+  let gSupport : Equiv.Perm g.supportFinset :=
+    g.subtypePerm (fun _ => g.apply_mem_supportFinset)
   have hgSupportExtend :
       Equiv.Perm.ofSubtype gSupport = g :=
     Equiv.Perm.ofSubtype_subtypePerm
-      (fun _ => g.apply_mem_support)
-      (fun x hx => Equiv.Perm.mem_support.mpr hx)
+      (fun _ => g.apply_mem_supportFinset)
+      (fun x hx => Equiv.Perm.mem_supportFinset_iff.mpr hx)
   have hgSupportCycleType :
       gSupport.cycleType = g.cycleType := by
     rw [← Equiv.Perm.cycleType_ofSubtype,
@@ -257,7 +257,7 @@ theorem alternatingGroup_le_of_sylow_five_card_five
         Nat.card
             (Subgroup.centralizer
               ({gSupport} :
-                Set (Equiv.Perm g.support))) <
+                Set (Equiv.Perm g.supportFinset))) <
           Nat.card (alternatingGroup F)) :
       alternatingGroup X ≤ P := by
     apply
@@ -293,7 +293,7 @@ theorem alternatingGroup_le_of_sylow_five_card_five
       rw [Nat.card_eq_fintype_card,
         card_alternatingGroup, hFtype]
       norm_num
-    have hgSupport : g.support.card = 10 := by
+    have hgSupport : g.supportFinset.card = 10 := by
       have hfixedFormula :=
         Equiv.Perm.card_fixedPoints g
       rw [hcard, Equiv.Perm.sum_cycleType] at hfixedFormula
@@ -319,13 +319,13 @@ theorem alternatingGroup_le_of_sylow_five_card_five
       rw [hk, hgOrder, hkTwo]
       norm_num
     have hsupportTypeCard :
-        Fintype.card g.support = 10 := by
+        Fintype.card g.supportFinset = 10 := by
       rw [Fintype.card_coe, hgSupport]
     have hSupportCentralizer :
         Nat.card
             (Subgroup.centralizer
               ({gSupport} :
-                Set (Equiv.Perm g.support))) = 50 := by
+                Set (Equiv.Perm g.supportFinset))) = 50 := by
       rw [Equiv.Perm.nat_card_centralizer,
         hgSupportCycleType, hgCycleType,
         hsupportTypeCard]
@@ -355,7 +355,7 @@ theorem alternatingGroup_le_of_sylow_five_card_five
       rw [Nat.card_eq_fintype_card,
         card_alternatingGroup, hFtype]
       norm_num
-    have hgSupport : g.support.card = 15 := by
+    have hgSupport : g.supportFinset.card = 15 := by
       have hfixedFormula :=
         Equiv.Perm.card_fixedPoints g
       rw [hcard, Equiv.Perm.sum_cycleType] at hfixedFormula
@@ -381,13 +381,13 @@ theorem alternatingGroup_le_of_sylow_five_card_five
       rw [hk, hgOrder, hkThree]
       norm_num
     have hsupportTypeCard :
-        Fintype.card g.support = 15 := by
+        Fintype.card g.supportFinset = 15 := by
       rw [Fintype.card_coe, hgSupport]
     have hSupportCentralizer :
         Nat.card
             (Subgroup.centralizer
               ({gSupport} :
-                Set (Equiv.Perm g.support))) = 750 := by
+                Set (Equiv.Perm g.supportFinset))) = 750 := by
       rw [Equiv.Perm.nat_card_centralizer,
         hgSupportCycleType, hgCycleType,
         hsupportTypeCard]
@@ -434,7 +434,7 @@ theorem alternatingGroup_le_of_sylow_five_card_five
       rw [Nat.card_eq_fintype_card,
         card_alternatingGroup, hFtype]
       norm_num
-    have hgSupport : g.support.card = 20 := by
+    have hgSupport : g.supportFinset.card = 20 := by
       have hfixedFormula :=
         Equiv.Perm.card_fixedPoints g
       rw [hcard, Equiv.Perm.sum_cycleType] at hfixedFormula
@@ -460,7 +460,7 @@ theorem alternatingGroup_le_of_sylow_five_card_five
       rw [hk, hgOrder, hkFour]
       norm_num
     have hsupportTypeCard :
-        Fintype.card g.support = 20 := by
+        Fintype.card g.supportFinset = 20 := by
       rw [Fintype.card_coe, hgSupport]
     have hcycleFactorsCard :
         Fintype.card gSupport.cycleFactorsFinset = 4 := by

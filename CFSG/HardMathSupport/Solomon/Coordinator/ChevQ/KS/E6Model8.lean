@@ -32,12 +32,12 @@ theorem twE6Eight_twFrob_rootDiagUnit {Fr : L →+* L} (hFr : ∀ c, Fr c = c ^ 
   have hi : (Pi.single i 1 : Fin TwistTag.E6.tag.rank → ℤ) =
       permLattice TwistTag.E6.perm (Pi.single (TwistTag.E6.perm.symm i) 1) := by
     rw [permLattice_single, Equiv.apply_symm_apply]
-  rw [weylTuple, twE6W0_inv_smul, hi, twE6W0_smul_permLattice, rootChar_neg_vec_E6Four,
+  rw [weylTuple, twE6W0_inv_smul, hi, twE6W0_smul_permLattice, ClassicalInvolution.G2D4Models.rootChar_neg_inv,
     rootChar, Finset.prod_eq_single (TwistTag.E6.perm.symm i) (fun j _ hj => by
       rw [Pi.single_eq_of_ne hj, zpow_zero]) (fun h => absurd (Finset.mem_univ _) h)]
   simp only [Pi.single_eq_same, zpow_one]
   ext1
-  simp [hFr, Pi.pow_apply, twistPerm_symm_symm_apply_E6]
+  simp [hFr, Pi.pow_apply, E6SignedGraph.perm_symm_symm]
 
 
 theorem frobRootMap_neg8 [IsAlgClosed L] {Fr : L →+* L} (hFr : ∀ c, Fr c = c ^ 8)
@@ -46,7 +46,7 @@ theorem frobRootMap_neg8 [IsAlgClosed L] {Fr : L →+* L} (hFr : ∀ c, Fr c = c
     FrobRootMap D (Equiv.neg (Fin TwistTag.E6.tag.rank → ℤ)) where
   isRoot_iff γ := ⟨fun h => by simpa using IsRoot.neg h, fun h => IsRoot.neg h⟩
   neg_eq γ := rfl
-  iform_eq γ δ := TwE6InnerAbs.iform_neg_neg' γ δ
+  iform_eq γ δ := StandardType.LangRat.j4cSix_iform_neg_neg γ δ
   map_rootSubgroup γ hγ := by
     have hsurj : Function.Surjective Fr := fun y => by
       obtain ⟨x, hx⟩ := IsAlgClosed.exists_pow_nat_eq y (by norm_num : 0 < 8)
@@ -81,9 +81,9 @@ theorem frobRootMap_neg8 [IsAlgClosed L] {Fr : L →+* L} (hFr : ∀ c, Fr c = c
       rw [← rootDiagUnit_pow, rootDiagUnit_one]
       exact h9
     have hap : ∀ i, a i ^ 9 = 1 := fun i => by simpa using congrFun ha9 i
-    have h4 := TwE6InnerAbs.rootChar_pow_eq_one' hap γ
+    have h4 := CTTorus.rootChar_pow_eq_one hap γ
     change rootChar a (-γ) = rootChar a γ ^ D.q
-    rw [hq, TwE6InnerAbs.rootChar_neg']
+    rw [hq, ClassicalInvolution.G2D4Models.rootChar_neg_inv]
     apply inv_eq_of_mul_eq_one_left
     rw [← pow_succ]
     exact h4

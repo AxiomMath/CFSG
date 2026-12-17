@@ -9,6 +9,8 @@ public import CFSG.Quasithin.EmptyFaithful.A38c10Ctx
 public import CFSG.Quasithin.EmptyFaithful.A38c10MSc
 public import CFSG.Quasithin.EmptyFaithful.A38c10Main
 public import CFSG.Quasithin.EmptyFaithful.T1531In62
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -124,7 +126,7 @@ theorem chiC_X_corrM (A : ChiAPI) {L S : Subgroup G} {α : ↥L →* SLt 4} {Pba
   have hKO : K ≤ Subgroup.normalizer (pCoreOf 2 (K ⊔ S) : Set G) := fun l hl =>
     le_normalizer_pCoreOf 2 (K ⊔ S) (Subgroup.mem_sup_left hl)
   have hgQ : g ∈ Subgroup.normalizer (Q : Set G) :=
-    SBd5.mem_normalizer_commutator_of (hKO hgK) (Subgroup.le_normalizer hgK)
+    mem_normalizer_commutator_of_mem (hKO hgK) (Subgroup.le_normalizer hgK)
   have hgX : g ∈ Subgroup.normalizer (X : Set G) := le_normalizer_pCoreOf 2 L (hKL hgK)
   have hgQ0 : g ∈ Subgroup.normalizer ((Q ⊓ X : Subgroup G) : Set G) :=
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hgQ, hgX⟩
@@ -169,12 +171,12 @@ theorem chiC_X_corrM (A : ChiAPI) {L S : Subgroup G} {α : ↥L →* SLt 4} {Pba
       have hxH : (x : G) ∈ K ⊔ S := (X_le_PP h.ker hpb |>.trans h.PKS) x.2
       have hQN : K ⊔ S ≤ Subgroup.normalizer (Q : Set G) := by
         refine sup_le (fun k hk => ?_) (fun s hs => ?_)
-        · exact SBd5.mem_normalizer_commutator_of (hKO hk) (Subgroup.le_normalizer hk)
+        · exact mem_normalizer_commutator_of_mem (hKO hk) (Subgroup.le_normalizer hk)
         · have hSO : s ∈ Subgroup.normalizer (pCoreOf 2 (K ⊔ S) : Set G) :=
             le_normalizer_pCoreOf 2 (K ⊔ S) (Subgroup.mem_sup_right hs)
           have hSK : s ∈ Subgroup.normalizer (K : Set G) :=
             normalizer_le_normalizer_perfectCore P (h.SP hs)
-          exact SBd5.mem_normalizer_commutator_of hSO hSK
+          exact mem_normalizer_commutator_of_mem hSO hSK
       exact (Subgroup.mem_normalizer_iff.mp (hQN hxH) n).mp hn.1
     · exact X.mul_mem (X.mul_mem x.2 hn.2) (X.inv_mem x.2)
   let π' : ↥X →* ↥X ⧸ (Q ⊓ X).subgroupOf X := QuotientGroup.mk' ((Q ⊓ X).subgroupOf X)
@@ -302,11 +304,11 @@ theorem case4_of_msgat_corrM (hC34 : C134L32CorrM) {G : Type} [Group G] [Finite 
     ⟨(QuotientGroup.quotientMulEquivOfEq hα.2.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective α hα.1)⟩
   have hLie := SBd7.isRankTwoLie2Derived_of_modO2 α hα.1 hα.2
-  have hcomp : K ∈ cComp (K ⊔ S) := SBd5.mem_cComp_sup' (MS.perfectCore_mem_cComp_self hPsi) hSK
+  have hcomp : K ∈ cComp (K ⊔ S) := S151TC.mem_cComp_sup_of_normalizer (MS.perfectCore_mem_cComp_self hPsi) hSK
   have hLSN : L ⊔ S ≤ Subgroup.normalizer (L : Set G) :=
     sup_le (fun x hx => Subgroup.le_normalizer hx) hSL
   have hsylLS : IsSylowTwoOf S (L ⊔ S) :=
-    SBd7.isSylowTwoOf_of_le_of_le' c.facts.sylow le_sup_right (sup_le hLle hSI)
+    ya7_isSylowTwoOf_restrict c.facts.sylow le_sup_right (sup_le hLle hSI)
   have hOLS : pCoreOf 2 L ≤ S := by
     have hOL : pCoreOf 2 L ≤ pCoreOf 2 (L ⊔ S) :=
       le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 L).trans le_sup_left)
@@ -348,7 +350,7 @@ theorem case4_of_msgat_corrM (hC34 : C134L32CorrM) {G : Type} [Group G] [Finite 
     MS.isMSPair_sup_S_of_K c hKI hSK hchar hcomp hLie hKM hV'
   have hKSI : K ⊔ S ≤ I := sup_le hKI hSI
   have hsyl : IsSylowTwoOf S (K ⊔ S) :=
-    SBd7.isSylowTwoOf_of_le_of_le' c.facts.sylow le_sup_right hKSI
+    ya7_isSylowTwoOf_restrict c.facts.sylow le_sup_right hKSI
   obtain ⟨i, hi⟩ := hC34 G (K ⊔ S) S K hMSp hcomp hset
     ⟨ZMod 2, inferInstance, inferInstance, α, ZMod.card 2, hα⟩
   have hVpH : Vp ≤ pCoreOf 2 (K ⊔ S) :=
@@ -369,9 +371,9 @@ theorem case4_of_msgat_corrM (hC34 : C134L32CorrM) {G : Type} [Group G] [Finite 
     exact (pCoreOf 2 (K ⊔ S)).mul_mem hx h1
   have hQS : c134Q (K ⊔ S) K ≤ S := hQO.trans hOSyl
   have hKQ : K ≤ Subgroup.normalizer (c134Q (K ⊔ S) K : Set G) := fun l hl =>
-    SBd5.mem_normalizer_commutator_of (hKO hl) (Subgroup.le_normalizer hl)
+    mem_normalizer_commutator_of_mem (hKO hl) (Subgroup.le_normalizer hl)
   have hSQ : S ≤ Subgroup.normalizer (c134Q (K ⊔ S) K : Set G) := fun s hs =>
-    SBd5.mem_normalizer_commutator_of (hSO hs) (hSK hs)
+    mem_normalizer_commutator_of_mem (hSO hs) (hSK hs)
   match i, hi with
   | 0, hi => exact hi.elim
   | 1, hi =>

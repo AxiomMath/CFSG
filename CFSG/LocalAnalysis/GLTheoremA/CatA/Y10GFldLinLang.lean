@@ -11,7 +11,7 @@ open CFSG.Open CFSG.Assembly CFSG.LieType.SemisimpleCentralizers.HeldLang
 open CFSG.HardMathSupport.Foote.ModuleExclusions
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 open CFSG.HardMathSupport.Solomon.LocalBalance
-open CFSG.LocalAnalysis.GLTheoremA.Y10GFldLinTw (scalar_eq_smul_one units_eq_one_of_sq)
+open CFSG.LocalAnalysis.GLTheoremA.Y10GFldLinTw (units_eq_one_of_sq)
 open CFSG.LocalAnalysis.GLTheoremA.Y10GInnLinFld
   (pslEquivLarge pslEquivLarge_mk nonempty_psl_equiv_statedProj isSimpleGroup_statedProj_of_three_le
     isPerfect_statedProj_of_three_le component_eq_of_fixed nonempty_quotCenter_equiv)
@@ -71,18 +71,6 @@ theorem lang_fixed_nz {d : ℕ} [NeZero d] {K : Type} [Field K] [Finite K] (A : 
     (e₀.trans eP)
 
 
-
-theorem isPerfect_statedSL_two_of_four_le {F : Type} [Field F] [Finite F] (hF : 4 ≤ Nat.card F) :
-    Group.IsPerfect (StatedSL 2 F) := by
-  classical
-  let : Fintype F := Fintype.ofFinite F
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset F)) (n := 4)
-    (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact hF)
-  have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) F) :=
-    CFSG.LinearGroups.special_linear_dimension_two_perfect ⟨s, hs⟩
-  exact Group.IsPerfect.ofSurjective
-    (f := (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 F).toMonoidHom)
-    (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 F).surjective
 
 theorem isSimpleGroup_statedProj_two_of_four_le {F : Type} [Field F] [Finite F] (hF : 4 ≤ Nat.card F) :
     IsSimpleGroup (StatedProj (StatedSL 2 F)) :=
@@ -150,7 +138,7 @@ theorem card_statedProj_two_eq_six {F : Type} [Field F] [Finite F] (h2 : (2 : F)
       rw [hS]
       exact x.2
     have hd1 := mem_slGL.1 hx1
-    rw [← hc, Matrix.GeneralLinearGroup.coe_scalar, scalar_eq_smul_one] at hd1
+    rw [← hc, Matrix.GeneralLinearGroup.coe_scalar, StandardType.lblk_scalar_eq_smul_one] at hd1
     rw [Matrix.det_smul, Matrix.det_one, mul_one, Fintype.card_fin] at hd1
     have hc1 : c = 1 := units_eq_one_of_sq h2 c hd1
     rw [Subgroup.mem_bot]
@@ -191,7 +179,7 @@ theorem fixed_component_iso {d : ℕ} (hd : 2 ≤ d) {K : Type} [Field K] [Finit
   · have h4' : 4 ≤ Nat.card (fixField σ) := h4.resolve_left (by omega)
     subst h2d
     have := isSimpleGroup_statedProj_two_of_four_le h4'
-    have := isPerfect_statedSL_two_of_four_le h4'
+    have := StatedAPI.isPerfect_statedSL_two_of_four_le_card h4'
     have : Group.IsPerfect (StatedProj (StatedSL 2 ↥(fixField σ))) :=
       Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
     have : IsSimpleGroup ↥Y := eY.isSimpleGroup
@@ -227,7 +215,7 @@ theorem no_pComponent_two_two {K : Type} [Field K] [Finite K] (h2 : (2 : K) = 0)
     have h3 : Nat.card ↥(J.subgroupOf Y) ∣ Nat.card ↥Y := Subgroup.card_subgroup_dvd_card _
     rw [h1, hYcard] at h3
     exact h3
-  exact glaPComponent_ne_bot hJ (Subgroup.card_eq_one.1 (card_eq_one_of_perfect_of_dvd_six ↥J hdvd))
+  exact GLTheoremB.MovingAround.glaPComponent_ne_bot' hJ (Subgroup.card_eq_one.1 (card_eq_one_of_perfect_of_dvd_six ↥J hdvd))
 
 end CFSG.LocalAnalysis.GLTheoremA.Y10GFldLinLang
 

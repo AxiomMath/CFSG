@@ -63,3 +63,11 @@ open CFSG.SmithD6
 end CFSG.KD.SmithD6Reps
 
 end
+
+namespace CertificateChecks.SmithD6Reps
+open CFSG.SmithD6
+open CFSG.KD.SmithD6Reps
+
+public theorem tvCols_eq (k : Nat) : tvCols k = tvColsP (linePair k) := rfl
+
+end CertificateChecks.SmithD6Reps

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SixBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -49,8 +51,8 @@ theorem oddCore_eq_bot_of_le {C G : Subgroup X} (hCG : C ≤ G)
   have : (CFSG.oddCore C).Characteristic := OddCore.characteristic C
   have hle : (CFSG.oddCore C).map C.subtype ≤ (CFSG.oddCore G).map G.subtype :=
     le_map_oddCore ((Subgroup.map_subtype_le _).trans hCG)
-      (fun x hx => mem_normalizer_map_of_characteristic (CFSG.oddCore C) (hN hx))
-      (by rw [Subgroup.card_map_of_injective C.subtype_injective]; exact odd_card_oddCore C)
+      (fun x hx => mem_normalizer_map_subtype_of_characteristic (CFSG.oddCore C) (hN hx))
+      (by rw [Subgroup.card_map_of_injective C.subtype_injective]; exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore C)
   rw [hO, Subgroup.map_bot, le_bot_iff] at hle
   exact (Subgroup.map_eq_bot_iff_of_injective _ C.subtype_injective).mp hle
 
@@ -164,13 +166,13 @@ theorem exists_odd_extension (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤) {N 
   set Kb : Subgroup (X ⧸ N) := (CFSG.oddCore (G.map π)).map (G.map π).subtype with hKb
   have hKbodd : Odd (Nat.card Kb) := by
     rw [hKb, Subgroup.card_map_of_injective (G.map π).subtype_injective]
-    exact odd_card_oddCore _
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
   have hKbn : Kb.Normal := by
     have : (CFSG.oddCore (G.map π)).Characteristic := OddCore.characteristic _
     have hGbn : (G.map π).Normal := hGn.map π (QuotientGroup.mk'_surjective N)
     rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff]
     intro y _
-    exact mem_normalizer_map_of_characteristic _ (by
+    exact mem_normalizer_map_subtype_of_characteristic _ (by
       rw [Subgroup.normalizer_eq_top]; exact Subgroup.mem_top y)
   refine ⟨Kb.comap π, fun z hz => ?_, ?_, hKbn.comap π, ?_, ?_, ?_⟩
   · show π z ∈ Kb

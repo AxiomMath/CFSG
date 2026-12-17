@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.SmallRanks.Basic
 public import CFSG.Adapters.LinearCatalog
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,67 +11,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Open
 
 namespace L34Rank
-
-theorem isPGroup_two_closure_pair {H : Type*} [Group H] {a b : H} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : (a * b) ^ 4 = 1) : IsPGroup 2 (Subgroup.closure ({a, b} : Set H)) := by
-  set r : H := a * b with hr
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have hri : r⁻¹ = r ^ 3 := inv_eq_of_mul_eq_one_right (by rw [← pow_succ']; exact hab)
-  have hr3 : r ^ 3 = b * a := by rw [← hri, hr, mul_inv_rev, hai, hbi]
-  have har : a * r = r ^ 3 * a := by
-    rw [hr3, hr, ← mul_assoc, ha, one_mul, mul_assoc, ha, mul_one]
-  have hapow : ∀ j : ℕ, a * r ^ j = r ^ (3 * j) * a := by
-    intro j
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      rw [pow_succ, ← mul_assoc, ih, mul_assoc, har, ← mul_assoc, ← pow_add,
-        show 3 * (j + 1) = 3 * j + 3 by ring]
-  have hrinv : ∀ i : ℕ, (r ^ i)⁻¹ = r ^ (3 * i) := by
-    intro i
-    rw [← inv_pow, hri, ← pow_mul]
-  let T : Subgroup H :=
-    { carrier := {g | ∃ i : ℕ, g = r ^ i ∨ g = r ^ i * a}
-      one_mem' := ⟨0, Or.inl (by simp)⟩
-      mul_mem' := by
-        rintro g h ⟨i, hi | hi⟩ ⟨j, hj | hj⟩
-        · exact ⟨i + j, Or.inl (by rw [hi, hj, pow_add])⟩
-        · exact ⟨i + j, Or.inr (by rw [hi, hj, pow_add, mul_assoc])⟩
-        · refine ⟨i + 3 * j, Or.inr ?_⟩
-          calc g * h = r ^ i * (a * r ^ j) := by rw [hi, hj]; simp only [mul_assoc]
-            _ = r ^ i * (r ^ (3 * j) * a) := by rw [hapow]
-            _ = r ^ (i + 3 * j) * a := by rw [pow_add]; simp only [mul_assoc]
-        · refine ⟨i + 3 * j, Or.inl ?_⟩
-          calc g * h = r ^ i * (a * r ^ j) * a := by rw [hi, hj]; simp only [mul_assoc]
-            _ = r ^ i * (r ^ (3 * j) * a) * a := by rw [hapow]
-            _ = r ^ (i + 3 * j) * (a * a) := by rw [pow_add]; simp only [mul_assoc]
-            _ = r ^ (i + 3 * j) := by rw [ha, mul_one]
-      inv_mem' := by
-        rintro g ⟨i, hi | hi⟩
-        · exact ⟨3 * i, Or.inl (by rw [hi, hrinv])⟩
-        · exact ⟨3 * (3 * i), Or.inr (by rw [hi, mul_inv_rev, hai, hrinv, hapow])⟩ }
-  have hsub : ({a, b} : Set H) ⊆ (T : Set H) := by
-    intro g hg
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
-    rcases hg with hg | hg
-    · exact ⟨0, Or.inr (by rw [hg]; simp)⟩
-    · exact ⟨3, Or.inr (by rw [hg, hr3, mul_assoc, ha, mul_one])⟩
-  have hg4 : ∀ g ∈ T, g ^ 4 = 1 := by
-    rintro g ⟨i, hi | hi⟩
-    · rw [hi, ← pow_mul, mul_comm, pow_mul, hab, one_pow]
-    · have h2 : g * g = 1 := by
-        calc g * g = r ^ i * (a * r ^ i) * a := by rw [hi]; simp only [mul_assoc]
-          _ = r ^ i * (r ^ (3 * i) * a) * a := by rw [hapow]
-          _ = r ^ (i + 3 * i) * (a * a) := by rw [pow_add]; simp only [mul_assoc]
-          _ = 1 := by
-            rw [ha, mul_one, show i + 3 * i = 4 * i by ring, pow_mul, hab, one_pow]
-      rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, pow_two, h2, mul_one]
-  have hclos : Subgroup.closure ({a, b} : Set H) ≤ T := (Subgroup.closure_le T).2 hsub
-  intro g
-  refine ⟨2, Subtype.ext ?_⟩
-  have h4 := hg4 g.1 (hclos g.2)
-  simpa using h4
 
 theorem card_lt_two_pow_of_abelian {Q : Type*} [Group Q] [Finite Q] {a b : Q}
     (hD : IsPGroup 2 (Subgroup.closure ({a, b} : Set Q))) (hab : a * b ≠ b * a)
@@ -263,14 +203,14 @@ theorem card_le_thirtyTwo_of_isElemAbelian_psl3 {F : Type} [Field F] [Finite F]
     have hQ0 : Nat.card (S ⧸ Subgroup.center S) ≠ 0 := Nat.card_pos.ne'
     have hZ0 : Nat.card (Subgroup.center S) ≠ 0 := Nat.card_pos.ne'
     have h1 := congrArg (fun n => n.factorization 2) hcard
-    simp only [Nat.factorization_mul hQ0 hZ0, Finsupp.add_apply] at h1
+    simp only [Nat.factorization_mul hQ0 hZ0, add_apply] at h1
     have hZ2 : (Nat.card (Subgroup.center S)).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (by
         intro hd
         exact (Nat.not_even_iff_odd.2 hZ) (even_iff_two_dvd.2 hd))
     have h60 : (60480 : ℕ).factorization 2 = 6 := by
       rw [show (60480 : ℕ) = 2 ^ 6 * 945 by norm_num,
-        Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+        Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_two,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
       simp
@@ -292,10 +232,10 @@ theorem card_le_thirtyTwo_of_isElemAbelian_psl3 {F : Type} [Field F] [Finite F]
         _ = 1 := by rw [yS_mul_yS h11, mul_one, xS_mul_xS h11]
     rw [hinv, yxS_sq h11] at h
     exact zS_not_mem_center h
-  have hD := isPGroup_two_closure_pair hxx hyy hxy4
+  have hD := isPGroup_closure_dihedral hxx hyy hxy4
   have hEc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-  have hE2 : IsPGroup 2 E := CFSG.GH74.SmallRanks.isPGroup_two_of_isElemAbelian hE
+  have hE2 : IsPGroup 2 E := Quasithin.G92.isPGroup_two_of_elem hE
   have hlt := card_lt_two_pow_of_abelian hD hne hEc hE2
   rw [hQ6] at hlt
   obtain ⟨k, hk⟩ := hE2.exists_card_eq
@@ -318,7 +258,7 @@ theorem twoRank_lt_six_of_odd_center_quotient {J : Type} [Group J] [Finite J]
   have hr : twoRank J ≤ 5 := by
     show CFSG.Open.pRank 2 (⊤ : Subgroup J) ≤ 5
     refine CFSG.SectionRank.pRank_le Nat.one_lt_two (k := 5) (fun E _ hE => ?_)
-    have hP : IsPGroup 2 E := CFSG.GH74.SmallRanks.isPGroup_two_of_isElemAbelian hE
+    have hP : IsPGroup 2 E := Quasithin.G92.isPGroup_two_of_elem hE
     obtain ⟨kE, hkE⟩ := hP.exists_card_eq
     set φ : E →* J ⧸ Subgroup.center J :=
       (QuotientGroup.mk' (Subgroup.center J)).comp E.subtype with hφ

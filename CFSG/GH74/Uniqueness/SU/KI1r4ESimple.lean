@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.KI1r3Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -26,7 +29,7 @@ theorem Cfg.false_of_centerless_component {T : Sylow 2 H} {x : H} (h : Cfg H T x
   have huv : u * v = v * u := (Subgroup.mem_centralizer_iff.mp huC v hvL).symm
   have hnot : v ∉ zpowers u := by
     intro hmem
-    rcases LemmaYAux.eq_one_or_eq_of_mem_zpowers hu2 hmem with h1 | h1
+    rcases mem_zpowers_involution hu2 hmem with h1 | h1
     · exact hv1 h1
     · apply hu1
       refine hZL u (by rw [← h1]; exact hvL) (fun l hl => ?_)
@@ -51,9 +54,9 @@ theorem Cfg.false_of_centerless_component {T : Sylow 2 H} {x : H} (h : Cfg H T x
     have hcomm' : ∀ a ∈ zpowers u, ∀ b ∈ zpowers v, a * b = b * a := by
       rintro a ⟨m, rfl⟩ b ⟨n, rfl⟩
       exact ((Commute.zpow_zpow (show Commute u v from huv) m n)).eq
-    obtain ⟨a, ha, b, hb, hab⟩ := SU1.mem_sup_of_commute hcomm' hx
-    rcases LemmaYAux.eq_one_or_eq_of_mem_zpowers hu2 ha with ha1 | ha1
-    · rcases LemmaYAux.eq_one_or_eq_of_mem_zpowers hv2 hb with hb1 | hb1
+    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_comm hcomm' hx
+    rcases mem_zpowers_involution hu2 ha with ha1 | ha1
+    · rcases mem_zpowers_involution hv2 hb with hb1 | hb1
       ·
         have := h.x2
         rw [ha1, hb1, one_mul] at hab
@@ -62,7 +65,7 @@ theorem Cfg.false_of_centerless_component {T : Sylow 2 H} {x : H} (h : Cfg H T x
       ·
         rw [ha1, hb1, one_mul] at hab
         exact h.x_notMem_component hL (hab ▸ hvL)
-    · rcases LemmaYAux.eq_one_or_eq_of_mem_zpowers hv2 hb with hb1 | hb1
+    · rcases mem_zpowers_involution hv2 hb with hb1 | hb1
       ·
         rw [ha1, hb1, mul_one] at hab
         apply h.component_not_inner_of_centerless hL hZL hxL

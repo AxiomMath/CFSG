@@ -28,7 +28,7 @@ theorem line_conj (hP : autI h.hVe P = H2.map F.ρ) {A : Subgroup G}
   obtain ⟨g, hgP, hg⟩ := (mem_autI h.hVe).1 hρ
   refine ⟨cjSub g A, isMaxElemAbelian_cjSub
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 P hgP) hA, ?_⟩
-  rw [← autI_cjSub h.hVe g.2, hg, hAK, ← F.conjAut_map_ρ, conjAut_eq_map_gc]
+  rw [← autI_cjSub h.hVe g.2, hg, hAK, ← F.conjAut_map_ρ, B3.conjAut_eq_map_conj]
 
 theorem line_Z_all (hP : autI h.hVe P = H2.map F.ρ)
     (hR : autI h.hVe (pCoreOf 2 P) = R2.map F.ρ)

@@ -89,3 +89,9 @@ theorem exists_twoComponent_centralizer {H : Type} [Group H] [Finite H] (K : Sub
   have h := Subgroup.map_le_iff_le_comap.1 hle
   rwa [Subgroup.comap_map_eq, QuotientGroup.ker_mk'] at h
 end CFSG.ClassicalInvolution.LBalanceProof
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Final.Thm6.L2011.Ad
+
+end CFSG.GH74.GLS.Stage2.Final.Thm6.L2011.Ad

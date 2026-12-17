@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotFieldNormalizeAutDescent
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotFieldNormalizeExists
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -30,7 +32,7 @@ theorem normalizationProperty_of_conj_of_extension {A B : Type} [Group A] [Group
     exact MulEquiv.ext fun _ => rfl
   have hrange : (ψ.toMonoidHom.comp ε).range = j.range := by
     rw [MonoidHom.range_comp, hεr, CFSG.Quasithin.map_perfectCore,
-      ← CFSG.ComponentClassification.ExcSelector.fixedSubgroup_congr, hc, hj₀]
+      ← ComponentClassification.CatFC.fixedSubgroup_congr_eq, hc, hj₀]
   have hinj : Function.Injective (ψ.toMonoidHom.comp ε) := ψ.injective.comp hε
   let δ : MulAut A := ((MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)).trans
     (MonoidHom.ofInjective hj).symm
@@ -51,7 +53,7 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
 
 theorem exists_natCard_fixSubfield {σ : K ≃+* K} (hσ : orderOf σ = 2) :
     ∃ g : ℕ, 1 ≤ g ∧ Nat.card (fixSubfield σ) = 2 ^ g ∧ Nat.card K = 2 ^ (2 * g) := by
-  obtain ⟨f, hf, hK⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := K)
+  obtain ⟨f, hf, hK⟩ := spFlag_card_eq_two_pow (K := K)
   have hσσ : σ * σ = 1 := by rw [← pow_two, ← hσ, pow_orderOf_eq_one]
   have hσ1 : σ ≠ 1 := by
     rintro rfl

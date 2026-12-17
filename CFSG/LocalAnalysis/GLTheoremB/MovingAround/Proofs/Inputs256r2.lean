@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256r
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256q2
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -14,20 +16,14 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMat
   CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple CFSG.HardMathSupport.Timmesfeld.CrossChar
   CFSG.StandardType.RecipeExcLang
 
-theorem ringEquiv_eq_one_of_pow_three_of_card_four {F : Type} [Field F] [Finite F] (hF : Nat.card F = 4)
-    (σ : F ≃+* F) (hσ3 : σ ^ 3 = 1) : σ = 1 := by
-  have h2 := Inputs256q.ringEquiv_sq_eq_one_of_card_four hF σ
-  calc σ = σ ^ 3 * (σ ^ 2)⁻¹ := by group
-    _ = 1 := by rw [hσ3, h2]; group
-
 theorem exists_inndiag_FG_gf4 {τ : Tag} (hτ : τ = .F4 ∨ τ = .G2) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 4) (β : MulAut ↥(adjointGroup τ K)) (hβ3 : β ^ 3 = 1) (hβ1 : β ≠ 1) :
     ∃ h ∈ inndiagGroup τ K, (∀ c : adjointGroup τ K, (β c : ModGL τ K) = h * c * h⁻¹) ∧
       h ^ 3 = 1 ∧ h ≠ 1 := by
   classical
-  obtain ⟨g, σ, hβe, hσp⟩ := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ExcCopy.exists_form_FG hτ
+  obtain ⟨g, σ, hβe, hσp⟩ := HardMathSupport.Solomon.Coordinator.LieSemisimple.exists_form_FG hτ
     (fun _ => by rw [hK]; norm_num) Nat.prime_three (by norm_num) β hβ3
-  obtain rfl : σ = 1 := ringEquiv_eq_one_of_pow_three_of_card_four hK σ hσp
+  obtain rfl : σ = 1 := ringEquiv_eq_one_of_pow_three hK σ hσp
   rw [exactNormalAut_one_one_zero, mul_one] at hβe
   subst hβe
   have hgp : g ^ 3 = 1 := by
@@ -48,7 +44,7 @@ theorem exists_inndiag_E_gf4 {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E
   classical
   obtain ⟨g, a, σ, hβe, hσp⟩ := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ExcCopy.exists_form_E hτ
     Nat.prime_three (by norm_num) β hβ3
-  obtain rfl : σ = 1 := ringEquiv_eq_one_of_pow_three_of_card_four hK σ hσp
+  obtain rfl : σ = 1 := ringEquiv_eq_one_of_pow_three hK σ hσp
   have hβw : ∀ c : adjointGroup τ K, (β c : ModGL τ K) =
       ((g : ModGL τ K) * rootDiagUnit τ a) * c * ((g : ModGL τ K) * rootDiagUnit τ a)⁻¹ := by
     intro c
@@ -125,7 +121,7 @@ theorem twoElt_mem_glaLayer_adjoint_gf4 {τ : Tag} (hτ : τ = .G2 ∨ τ = .F4 
     exists_langSetup_of_inner_untw hτ Nat.prime_three hpK (Or.inr hK.ge) hmon hperf _ h
       (baseChange_mem_adjointGroup_of_mem_inndiag hh) hβh hp1 hh1
   exact twoElt_mem_glaLayer_of_langSetup_congr hK2 S' (by rw [hSq, hK]) e ι hinj hrange β hconj hT hap h1
-    (langSetup_hTame S' hT hap h1) hs hsm
+    (HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame S' hT hap h1) hs hsm
 
 theorem twoElt_mem_glaLayer_twE6_gf4 {K : Type} [Field K] (hK : Nat.card K = (2 ^ 2) ^ 2) (σ : K ≃+* K)
     (hσ : ∀ c, σ c = c ^ (2 ^ 2)) {S : Type} [Group S] (e : S ≃* ↥(twistedE6RootGroup K σ))
@@ -172,7 +168,7 @@ theorem twoElt_mem_glaLayer_twE6_gf4 {K : Type} [Field K] (hK : Nat.card K = (2 
       (fun h' => hh1 (Subtype.ext h'))
   rw [hh] at hconj
   exact twoElt_mem_glaLayer_of_langSetup_congr hK2 S' (by rw [hSq]; norm_num) e ι hinj hrange β hconj hT hap h1
-    (langSetup_hTame S' hT hap h1) hs hsm
+    (HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame S' hT hap h1) hs hsm
 
 theorem twoElt_mem_glaLayer_triD4_inner_gf4 {K : Type} [Field K] [Finite K] (hK : Nat.card K = (2 ^ 2) ^ 3)
     (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (2 ^ 2)) {S : Type} [Group S]
@@ -205,7 +201,7 @@ theorem twoElt_mem_glaLayer_triD4_inner_gf4 {K : Type} [Field K] [Finite K] (hK 
       (Or.inr (by norm_num)) hmon (e y) hxp hx1
   rw [← hβ'] at hconj
   exact twoElt_mem_glaLayer_of_langSetup_congr hK2 S' (by rw [hSq]; norm_num) e ι hinj hrange _ hconj hT hap h1
-    (langSetup_hTame S' hT hap h1) hs hsm
+    (HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame S' hT hap h1) hs hsm
 
 theorem twoEltLayerRest_holds : Inputs256q.TwoEltLayerRest := by
   intro S _ _ d hd he β hβ hinn s hs hs2
@@ -242,13 +238,13 @@ theorem twoEltLayerRest_holds : Inputs256q.TwoEltLayerRest := by
       CFSG.LieType.SeitzGeneration.exists_catEquiv_adjointGroup CFSG.TauCetiBridge.Even.chevalleyBridgesAll.g2 q hv
     exact twoElt_mem_glaLayer_adjoint_gf4 (τ := .G2) (by simp) (hK.trans hd4) (eS.trans eK) β hβ hs hm
   | twistedE6 q =>
-    obtain ⟨hp2, he2⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq (r := 2) (s := 2)
+    obtain ⟨hp2, he2⟩ := primePower_eq_of_card_pow (r := 2) (s := 2)
       Nat.prime_two (by norm_num) (hd4.trans (by norm_num))
     obtain ⟨K, _, σ, hK, hσ, ⟨eK⟩⟩ := CFSG.LieType.SeitzGeneration.exists_catEquiv_twistedE6 q hv
     rw [hp2, he2] at hK hσ
     exact twoElt_mem_glaLayer_twE6_gf4 hK σ hσ (eS.trans eK) β hβ hs hm
   | trialityD4 q =>
-    obtain ⟨hp2, he2⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq (r := 2) (s := 2)
+    obtain ⟨hp2, he2⟩ := primePower_eq_of_card_pow (r := 2) (s := 2)
       Nat.prime_two (by norm_num) (hd4.trans (by norm_num))
     obtain ⟨K, _, _, σ, hK, hσ, -, ⟨eK⟩⟩ := CFSG.HardMathSupport.Timmesfeld.CrossChar.exists_catEquiv_trialityD4 q hv
     rw [hp2, he2] at hK hσ

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S2112a
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -65,24 +67,6 @@ theorem ch214_odd_card {B : Subgroup G} {n : ℕ} (h : piSet B = etaSet n) : Odd
   omega
 
 omit [Finite G] in
-theorem ch214_eq_one_of_sq {B : Subgroup G} (hB : Odd (Nat.card B)) {b : G} (hb : b ∈ B)
-    (h : b ^ 2 = 1) : b = 1 := by
-  have h2 : b ^ Nat.card B = 1 := congrArg Subtype.val (pow_card_eq_one' (x := (⟨b, hb⟩ : B)))
-  have h3 := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h) (orderOf_dvd_of_pow_eq_one h2)
-  rw [(Nat.coprime_two_left.2 hB).gcd_eq_one] at h3
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 h3)
-
-omit [Finite G] in
-theorem ch214_eq_one {T B : Subgroup G} (hT : IsPGroup 2 T) (hB : Odd (Nat.card B)) {x : G}
-    (hxB : x ∈ B) (hxT : x ∈ T) : x = 1 := by
-  obtain ⟨k, hk⟩ := hT ⟨x, hxT⟩
-  have h1 : x ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
-  have h2 : x ^ Nat.card B = 1 := congrArg Subtype.val (pow_card_eq_one' (x := (⟨x, hxB⟩ : B)))
-  have h3 := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h1) (orderOf_dvd_of_pow_eq_one h2)
-  rw [(Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hB)).gcd_eq_one] at h3
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 h3)
-
-omit [Finite G] in
 theorem ch214_conj_eq {T B : Subgroup G} (hT : IsPGroup 2 T) (hB : Odd (Nat.card B)) {x t : G}
     (hxB : x ∈ B) (hxT : x ∈ normalizer (T : Set G)) (htT : t ∈ T)
     (htB : t ∈ normalizer (B : Set G)) : t * x * t⁻¹ = x := by
@@ -90,7 +74,7 @@ theorem ch214_conj_eq {T B : Subgroup G} (hT : IsPGroup 2 T) (hB : Odd (Nat.card
   have h2 : x * t * x⁻¹ * t⁻¹ ∈ B := by
     have h := B.mul_mem hxB ((mem_normalizer_iff.1 htB x⁻¹).1 (B.inv_mem hxB))
     simpa [mul_assoc] using h
-  have h3 := ch214_eq_one hT hB h2 h1
+  have h3 := uc22pws_eq_one_of_mem_inf hT hB h2 h1
   have h4 : x * t = t * x := by
     have := congrArg (· * (t * x)) h3
     simpa [mul_assoc] using this

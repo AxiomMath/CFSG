@@ -11,13 +11,15 @@ public import CFSG.LocalAnalysis.AGLEmbedding.Signalizer
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.InvariantTwoWithin
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.PointConfigCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.InvariantTwoWithin
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
 
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools Subgroup
-open CFSG.LocalAnalysis.RankFourTheoremC (isSylowOf_two_of_invariantTwoMaximalWithin)
 open CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3 (u3S u3T)
 
 variable {G : Type} [Group G] [Finite G]
@@ -83,7 +85,7 @@ theorem typeII_exists_rankTwoMaximal_of_reduced {p : ℕ} (hp : p.Prime) (hp2 : 
   obtain ⟨W, -, hW⟩ := exists_invariantTwoMaximalWithin_containing U Ĵg ⊥ bot_le
     (IsPGroup.of_card (n := 0) (by simp)) hUbot
   have hWs : CFSG.ABGLocalTools.IsSylowOf 2 W Ĵg :=
-    isSylowOf_two_of_invariantTwoMaximalWithin hp hU hUĴ hcop hW
+    isSylowOf_of_maximalInvariantTwoIn hp hU hUĴ hcop hW
   have hĴJ : Ĵg ≤ J := Subgroup.map_subtype_le _
   have hWJ : W ≤ J := hW.1.trans hĴJ
   set W' : Subgroup J := W.subgroupOf J with hW'
@@ -214,7 +216,7 @@ theorem typeII_image_le_normalizer {p : ℕ} [Fact p.Prime] {J M T : Subgroup G}
       rw [← hT'coe]; exact hq
     obtain ⟨n, hn, hπn⟩ := typeII_frattini_ker π' (by rw [hπ'ker]; exact hker) Tsyl.isPGroup hj
     have hnG : (n : G) ∈ normalizer (((Tsyl : Subgroup ↥J).map J.subtype : Subgroup G) : Set G) :=
-      u3main_mem_normalizer_map hn
+      Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hn
     rw [hTsyl, Subgroup.map_subgroupOf_eq_of_le hT.le] at hnG
     exact ⟨n, Subgroup.mem_subgroupOf.mpr (hNT hnG), hπn⟩
   have hHtop : H ≠ ⊤ := by
@@ -236,7 +238,7 @@ theorem typeII_image_le_normalizer {p : ℕ} [Fact p.Prime] {J M T : Subgroup G}
   obtain ⟨j, hj, rfl⟩ := hv
   have h1 : π' j ∈ H := ⟨j, hj, rfl⟩
   rw [hHeq] at h1
-  have h2 := u3main_mem_normalizer_map h1
+  have h2 := Quasithin.H13.Ch4.E443.coe_mem_normalizer_map h1
   rw [hT'map, ← hRK] at h2
   exact h2
 

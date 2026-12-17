@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5L510B
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFooteRankThree
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L53B
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L56J
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -27,7 +29,7 @@ theorem card_le_four_of_le_Q {E : Subgroup G} (hEQ : E ≤ Q) (hEsq : ∀ e ∈ 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (h.isPGroup_Q.to_le hEQ)
   have hE : CFSG.Open.IsElemAbelian 2 E :=
-    ⟨⟨⟨fun a b => Subtype.ext (commute_of_sq_eq_one hEsq a.2 b.2)⟩⟩, fun a ha => by
+    ⟨⟨⟨fun a b => Subtype.ext (four_comm hEsq a.2 b.2)⟩⟩, fun a ha => by
       rw [sq]; exact hEsq a ha⟩
   have h1 := SectionRank.le_pRank one_lt_two hEQ hE hk
   rw [h.open_pRank_Q] at h1
@@ -60,7 +62,7 @@ theorem exists_fourgroup_R_of_image (h𝕊 : FooteSimpleType 𝕊) {E : Subgroup
       r₂ ≠ 1 ∧ r₁ ≠ r₂ ∧ ∀ e ∈ E, e * r₁ = r₁ * e ∧ e * r₂ = r₂ * e := by
   classical
   have hEN : E ≤ normalizer (L : Set G) := hES.trans h.S_le
-  have hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb => commute_of_sq_eq_one hEsq ha hb
+  have hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb => four_comm hEsq ha hb
   set Eb := actImage L ε E with hEb
   have hEb2 : ∀ α ∈ Eb, α * α = 1 := by
     intro α hα
@@ -71,7 +73,7 @@ theorem exists_fourgroup_R_of_image (h𝕊 : FooteSimpleType 𝕊) {E : Subgroup
   obtain ⟨α₁, hα₁, hα₁1⟩ : ∃ α ∈ Eb ⊓ innAut5 𝕊, α ≠ 1 := by
     by_contra hno
     push Not at hno
-    have h1 := SmallLocal.card_le_of_forall_mem_finset ({1} : Finset (MulAut 𝕊)) fun α hα => by
+    have h1 := card_le_of_forall_mem_finset ({1} : Finset (MulAut 𝕊)) fun α hα => by
       rw [hno α hα]
       exact Finset.mem_singleton_self _
     rw [Finset.card_singleton] at h1
@@ -79,7 +81,7 @@ theorem exists_fourgroup_R_of_image (h𝕊 : FooteSimpleType 𝕊) {E : Subgroup
   obtain ⟨α₂, hα₂, hα₂1, hα₁₂⟩ : ∃ α ∈ Eb ⊓ innAut5 𝕊, α ≠ 1 ∧ α₁ ≠ α := by
     by_contra hno
     push Not at hno
-    have h1 := SmallLocal.card_le_of_forall_mem_finset ({1, α₁} : Finset (MulAut 𝕊))
+    have h1 := card_le_of_forall_mem_finset ({1, α₁} : Finset (MulAut 𝕊))
       fun α hα => by
         by_cases hα1 : α = 1
         · rw [hα1]

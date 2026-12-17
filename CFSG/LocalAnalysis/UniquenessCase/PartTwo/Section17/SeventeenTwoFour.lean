@@ -13,6 +13,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.CtxCommute
 public import CFSG.GroupTheory.IrreducibleAbelianAction
 public import CFSG.LocalAnalysis.RankThreeUC.BinaryRepresentations.HyperplaneOrbitBounds
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.SpArith
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -62,7 +64,7 @@ theorem seventeen_two_four (D : Data G) {V₀ V : Subgroup G} (hV : Hyp125 D V�
   have hnorm : ∀ y ∈ Mb, ∀ a ∈ Db, y * a * y⁻¹ ∈ Db := by
     intro y hy a ha
     exact (Subgroup.mem_normalizer_iff.mp (hMb_norm hy) a).mp ha
-  have hWsq : ∀ w : W, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hVe
+  have hWsq : ∀ w : W, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hVe
   have hDb_odd : Odd (Nat.card Db) := by
     rw [hDb_card]
     exact hp.odd_of_ne_two hp2
@@ -223,7 +225,7 @@ theorem seventeen_two_four (D : Data G) {V₀ V : Subgroup G} (hV : Hyp125 D V�
               right_inv := fun w => rfl }
           · have hu := u.2
             rw [LinearMap.mem_ker] at hu
-            rw [mem_fixV_zpowers]
+            rw [ASVolI.ChH.mem_fixV_zpowers]
             have hu' : (ρ t' - 1) u.1 = 0 := hu
             rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hu'
             have h2 : ρ t' u.1 = Additive.ofMul (t (Additive.toMul u.1)) := rfl
@@ -231,7 +233,7 @@ theorem seventeen_two_four (D : Data G) {V₀ V : Subgroup G} (hV : Hyp125 D V�
             exact Additive.ofMul.injective hu'
           · rw [LinearMap.mem_ker]
             have hw : t w.1 = w.1 :=
-              (mem_fixV_zpowers t w.1).1 w.2
+              (ASVolI.ChH.mem_fixV_zpowers t w.1).1 w.2
             have h1 : ρ t' (Additive.ofMul w.1) = Additive.ofMul (t w.1) := rfl
             rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, h1, hw]
         have : Module.Finite (ZMod 2)
@@ -306,7 +308,7 @@ theorem seventeen_two_four (D : Data G) {V₀ V : Subgroup G} (hV : Hyp125 D V�
             have hUdvd : orderOf (2 : ZMod 17) ∣ rk U :=
               CFSG.GroupTheory.orderOf_two_dvd_rk_of_inf_fixV_eq_bot hWsq hDb_p
                 (W := U) hU (by rw [hfix_bot, inf_bot_eq])
-            rw [CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.orderOf_two_zmod_seventeen] at hUdvd
+            rw [orderOf_two_zmod_seventeen] at hUdvd
             have hrkUle : rk U ≤ 8 := by
               have h := rk_mono (le_top : U ≤ ⊤)
               simpa [rk_top, hrkW] using h
@@ -383,7 +385,7 @@ theorem seventeen_two_four (D : Data G) {V₀ V : Subgroup G} (hV : Hyp125 D V�
         let A : Subgroup Mb := E ⊔ Db'
         have : IsMulCommutative A := by
           dsimp [A]
-          exact CFSG.OddStandard.SmallF3.HarrisU33.isMulCommutative_sup_of_commute
+          exact isMulCommutative_sup_of_elementwise_commute
             hEDcomm hE_elem.1 (IsCyclic.isMulCommutative (α := Db'))
         have hAcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
           intro a ha b hb

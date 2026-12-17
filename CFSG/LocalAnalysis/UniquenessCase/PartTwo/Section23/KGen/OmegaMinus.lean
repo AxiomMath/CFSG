@@ -7,7 +7,6 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KGen.OmegaEmbed
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KGen.OmegaThree
 import CFSG.RankThree.GF2n.Smith81.OrthE1KFSmall
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -20,17 +19,14 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Quasithin.Background.A1bGroups
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.Module
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
@@ -48,14 +44,10 @@ import CFSG.Certificates.WordSubgroupHom
 import CFSG.ClassicalGroups.Orthogonal.DiagonalTorusRankOddMinus
 import CFSG.ClassicalGroups.SpecialLinear.InvariantForms
 import CFSG.ClassicalGroups.SpecialLinear.NaturalDualSum
-import CFSG.ClassicalInvolution.ModelFacts.OddCover
 import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Rank1
 import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Generic
 import CFSG.ClassicalInvolution.Models.LinearFrames
-import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-import CFSG.ClassicalInvolution.Models.Transfer
 import CFSG.ClassicalInvolution.Models.UnitaryFrames
-import CFSG.ClassicalInvolution.Models.UnitaryPairs
 import CFSG.GroupTheory.HuppertProduct.Quotient
 import CFSG.HardMathSupport.Dickson.Bal207.LocalBalClassical
 import CFSG.HardMathSupport.Dickson.Bal207.LocalBalRows
@@ -126,8 +118,6 @@ import CFSG.Quasithin.Background.A3Structure314Defs
 import CFSG.Quasithin.Background.C1PackS15212C
 import CFSG.Quasithin.Background.C1PackS1531Top
 import CFSG.Quasithin.Background.C2PushThree
-import CFSG.Quasithin.Background.D2
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F918H5
@@ -202,17 +192,16 @@ import CFSG.SignalizerFunctorTheorem.CatalogBridge.StabilizerLift
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Gaschutz
 import CFSG.Sporadic.Fi24.Faithful
 import CFSG.Sporadic.Fi24.SepSpec
-import CFSG.Sporadic.Presentation.Co2Base
-import CFSG.Sporadic.Presentation.Co2Cover
-import CFSG.Sporadic.Presentation.Co2Fusion
 import CFSG.Sporadic.Presentation.Co2FusionInputs
-import CFSG.Sporadic.Presentation.McLExactData
 import CFSG.Sporadic.Presentation.McLExactInputs
-import CFSG.Walter.J1Props
-import CFSG.Walter.J1Recog
-import CFSG.Walter.PSL2Facts
-import Certificates.Certificate1016Base
 import Certificates.Certificate9530
+import Certificates.Certificate9102
+import Certificates.Certificate9103
+import CFSG.Certificates.KernelBound
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 

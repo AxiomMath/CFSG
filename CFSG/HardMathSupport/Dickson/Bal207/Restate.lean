@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal207
 public import CFSG.HardMathSupport.Dickson.I271.Support.Action
 public import CFSG.HardMathSupport.Dickson.Bal207.Corr
 public import CFSG.HardMathSupport.Dickson.I271.I202Full
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -363,7 +364,7 @@ theorem bal207PlusBody_of_inputs (G : ∀ (S : Type) [Group S], MulAut S → Pro
       have hIHof : ∀ A : Subgroup X, A ⊓ Subgroup.centralizer (K : Set X) = ⊥ →
           Bal207PlusIH G A := by
         intro A hdisj a haA ha1
-        have haC := not_mem_centralizer_of_inf_eq_bot hdisj haA ha1
+        have haC := not_mem_centralizer_of_faithful hdisj haA ha1
         have hlt := card_centralizer_singleton_lt (K := K) haC
         exact ih _ (hX.subgroup (Subgroup.centralizer ({a} : Set X))) (by omega)
       obtain ⟨d, ⟨e⟩, hd⟩ := hyp

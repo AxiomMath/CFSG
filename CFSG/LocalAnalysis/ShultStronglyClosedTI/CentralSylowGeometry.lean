@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.NormalGraphFusion
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -22,15 +24,6 @@ theorem map_centralizer_equiv (z : G) (e : G ≃* G) :
     rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have h := congrArg e.symm (Subgroup.mem_centralizer_singleton_iff.mp hx)
     simpa only [map_mul, MulEquiv.symm_apply_apply] using h
-
-theorem centralizer_card_eq_of_isConj {z a : G} (hconj : IsConj z a) :
-    Nat.card (Subgroup.centralizer ({z} : Set G)) =
-      Nat.card (Subgroup.centralizer ({a} : Set G)) := by
-  obtain ⟨g, rfl⟩ := isConj_iff.mp hconj
-  change Nat.card (Subgroup.centralizer ({z} : Set G)) =
-    Nat.card (Subgroup.centralizer ({(MulAut.conj g) z} : Set G))
-  rw [← map_centralizer_equiv z (MulAut.conj g)]
-  exact (Subgroup.card_map_of_injective (MulAut.conj g).injective).symm
 
 theorem index_two_le (H K L : Subgroup G)
     (hindex : (H.subgroupOf K).index = 2) {t : G} (htK : t ∈ K) (htH : t ∉ H)
@@ -115,7 +108,7 @@ theorem centralizer_two_subgroup_card_le (z a : G)
   have hcard := Subgroup.card_le_of_le hP
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKcentral).toEquiv,
     P.card_eq_multiplicity] at hcard
-  have hCcard := centralizer_card_eq_of_isConj hconj
+  have hCcard := natCard_centralizer_eq_of_isConj hconj
   change Nat.card (Subgroup.centralizer ({z} : Set G)) = Nat.card C at hCcard
   rw [← hCcard, ← S.card_eq_multiplicity] at hcard
   simpa only [Subgroup.card_map_of_injective
@@ -158,7 +151,7 @@ theorem centralizer_sylow_no_extra_two_factor (D : Set G)
     have hle := Subgroup.card_le_of_le hRH
     have hpos : 0 < Nat.card H := Nat.card_pos
     omega
-  obtain ⟨t, htR, htH⟩ := IsConcreteLE.not_le_iff_exists.mp hRnotH
+  obtain ⟨t, htR, htH⟩ := not_le_iff_exists_mem_notMem.mp hRnotH
   have htN : t ∈ Subgroup.normalizer (H : Set G) := hRN htR
   by_cases hfixed : (MulAut.conj t) (z : G) = z
   · have hRC : R ≤ C := index_two_le H R C hindex htR htH hHC

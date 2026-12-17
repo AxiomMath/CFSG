@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S9.StatementsAlpha
 public import CFSG.RankThree.PartOne.S9.StatementsSylow
 import CFSG.RankThree.PartOne.S9.Vanishing.Basic
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -22,7 +23,7 @@ theorem coreVanishingDichotomy_of (hUAV : SectionNineUniformAlphaVerification)
       have := hS.three_lt
       omega
     have hBP : B ≤ (P : Subgroup G) := hBA.trans hAP
-    have hBe : IsElementaryAbelian p B := Vanish.isElementaryAbelian_of_le hA hBA
+    have hBe : IsElementaryAbelian p B := IsElementaryAbelian.of_le hA hBA
     have hrank : 3 ≤
         CFSG.Assembly.pRank p ((P : Subgroup G) ⊓ Subgroup.centralizer (B : Set G)) := by
       refine Vanish.le_assemblyPRank hS.prime.one_lt (E := A) (le_inf hAP ?_) hA hAcard

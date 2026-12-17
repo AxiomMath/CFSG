@@ -24,7 +24,7 @@ theorem commutes_planeGroup_stdPlane_of_le_centralizer {F : Type} [Field F] {n :
     (hle : planeGroup P ≤ Subgroup.centralizer ({longInv F n k} : Set (StatedSp n F)))
     (hne : planeGroup P ≠ planeGroup (stdPlane F n k)) :
     Commutes (planeGroup P) (planeGroup (stdPlane F n k)) := by
-  obtain ⟨i, hi, hm⟩ := exists_inv_planeGroup h2 hP
+  obtain ⟨i, hi, hm⟩ := Models.SymplecticPairs.exists_isLongRootSp2_of_isHyperbolicPlane h2 hP
   have hc : Commute i (longInv F n k) :=
     Subgroup.mem_centralizer_singleton_iff.mp (hle (hi.isClassicalSL2 h2).mem)
   have hne' : i ≠ longInv F n k := by

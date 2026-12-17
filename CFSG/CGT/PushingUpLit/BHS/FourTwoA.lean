@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS.FourOneA
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -15,22 +16,8 @@ section GroupTools
 
 variable {Γ : Type*} [Group Γ]
 
-theorem conjSub_inv_conjSub (g : Γ) (A : Subgroup Γ) : conjSub g⁻¹ (conjSub g A) = A :=
-  Glauberman.map_conj_inv_map_conj g A
-
-theorem conjSub_conjSub_inv (g : Γ) (A : Subgroup Γ) : conjSub g (conjSub g⁻¹ A) = A :=
-  Glauberman.map_conj_map_conj_inv g A
-
 theorem conjSub_injective (g : Γ) : Function.Injective (conjSub g) :=
   fun _ _ e => (conjSub_inj g).1 e
-
-theorem mem_normalizer_of_conjSub_le {a : Γ} {H : Subgroup Γ} (h₁ : conjSub a H ≤ H)
-    (h₂ : conjSub a⁻¹ H ≤ H) : a ∈ Subgroup.normalizer (H : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h₁ (mem_conjSub_of_mem hx), fun hx => ?_⟩
-  have := h₂ (mem_conjSub_of_mem (g := a⁻¹) hx)
-  simpa [mul_assoc] using this
 
 theorem conjSub_image_eq_of_subset [Finite Γ] {S : Set (Subgroup Γ)} (m : Γ)
     (h : S ⊆ conjSub m '' S) : conjSub m '' S = S :=
@@ -41,7 +28,7 @@ theorem exists_conjSub_ge [Finite Γ] {K T R : Subgroup Γ} (hT : IsSylowOf 2 T 
   obtain ⟨k, hk, hkR⟩ := Glauberman.exists_conj_le_of_isSylowOf hT hR hRK
   refine ⟨k⁻¹, K.inv_mem hk, ?_⟩
   have := Subgroup.map_mono (f := (MulAut.conj k⁻¹).toMonoidHom) hkR
-  rwa [Glauberman.map_conj_inv_map_conj] at this
+  rwa [map_conj_inv_map_conj_eq] at this
 
 theorem isSylowOf_inf_of_le_normalizer [Finite Γ] {K N T : Subgroup Γ} (hT : IsSylowOf 2 T K)
     (hNK : N ≤ K) (hKN : K ≤ Subgroup.normalizer (N : Set Γ)) : IsSylowOf 2 (N ⊓ T) N := by
@@ -57,7 +44,7 @@ theorem mem_setNormalizer_of_comm {P : Subgroup Γ} {S : Set (Subgroup Γ)} {g :
       have e' : conjSub g⁻¹ (conjSub g B) = conjSub g B :=
         FourOneTools.conjSub_eq_of_comm fun x hx =>
           (Commute.inv_left (show Commute g x from hg _ hB x hx)).eq
-      rwa [conjSub_inv_conjSub] at e'
+      rwa [E1.conjSub_inv_left_cancel] at e'
     rw [e]
     exact hB
 
@@ -105,7 +92,7 @@ theorem mem_setNormalizer_dInter (h : Hyp41 P D) {U : Subgroup (MulAut V)} {g : 
     fun hA => ?_⟩⟩
   have h1 := h.conj_mem _ hA.1 g⁻¹ (P.inv_mem hgP)
   have h2 : conjSub g⁻¹ (conjSub g A) ≤ U := Glauberman.map_conj_le (U.inv_mem hgU) hA.2
-  rw [FourTwoTools.conjSub_inv_conjSub] at h1 h2
+  rw [E1.conjSub_inv_left_cancel] at h1 h2
   exact ⟨h1, h2⟩
 
 theorem dInter_conjSub (h : Hyp41 P D) {m : MulAut V} (hm : m ∈ P) (U : Subgroup (MulAut V)) :
@@ -114,9 +101,9 @@ theorem dInter_conjSub (h : Hyp41 P D) {m : MulAut V} (hm : m ∈ P) (U : Subgro
   constructor
   · rintro ⟨hBD, hBU⟩
     refine ⟨conjSub m⁻¹ B, ⟨h.conj_mem B hBD m⁻¹ (P.inv_mem hm), ?_⟩,
-      FourTwoTools.conjSub_conjSub_inv m B⟩
+      E1.conjSub_inv_right_cancel m B⟩
     have := conjSub_mono m⁻¹ hBU
-    rwa [FourTwoTools.conjSub_inv_conjSub] at this
+    rwa [E1.conjSub_inv_left_cancel] at this
   · rintro ⟨B', ⟨hB'D, hB'U⟩, rfl⟩
     exact ⟨h.conj_mem B' hB'D m hm, conjSub_mono m hB'U⟩
 

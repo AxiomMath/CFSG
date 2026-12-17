@@ -5,7 +5,9 @@ public import CFSG.ClassicalInvolution.Asc77.AscT3Sym
 public import CFSG.ClassicalInvolution.Asc77.AscL62Main
 public import CFSG.ClassicalInvolution.Asc77.AscSix63
 public import CFSG.ClassicalInvolution.Asc77.WP3LayerSec
-import CFSG.ClassicalInvolution.Asc77.AscT7AHyp51Eng
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -21,74 +23,7 @@ section Group
 
 variable {G : Type} [Group G]
 
-theorem commutes_closure {s : Set G} (h : ∀ a ∈ s, ∀ b ∈ s, a * b = b * a) :
-    ∀ x ∈ Subgroup.closure s, ∀ y ∈ Subgroup.closure s, x * y = y * x := by
-  exact CFSG.ClassicalInvolution.Asc77.T7AHyp51Eng.commutes_closure_gen h
-
-theorem sq_closure {s : Set G} (hs : ∀ a ∈ s, a * a = 1)
-    (h : ∀ a ∈ s, ∀ b ∈ s, a * b = b * a) : ∀ x ∈ Subgroup.closure s, x * x = 1 := by
-  exact CFSG.ClassicalInvolution.Asc77.T7AHyp51Eng.sq_closure_gen hs h
-
-theorem le_normalizer_of_commutes {A B : Subgroup G} (h : Commutes A B) :
-    B ≤ Subgroup.normalizer (A : Set G) := by
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : y * x * y⁻¹ = x := by
-      have := h x hx y hy
-      calc y * x * y⁻¹ = (x * y) * y⁻¹ := by rw [this]
-        _ = x := by group
-    rw [this]
-    exact hx
-  · intro hx
-    have h2 := h _ hx y⁻¹ (B.inv_mem hy)
-    have : x = y * x * y⁻¹ := by
-      calc x = y⁻¹ * (y * x * y⁻¹) * y := by group
-        _ = (y * x * y⁻¹) * y⁻¹ * y := by rw [← h2]
-        _ = y * x * y⁻¹ := by group
-    rw [this]
-    exact hx
-
-theorem card_sup_mul_card_inf' {A C : Subgroup G} (hC : C ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (C ⊔ A : Subgroup G) * Nat.card (A ⊓ C : Subgroup G) =
-      Nat.card A * Nat.card C := by
-  let := Subgroup.normal_subgroupOf_of_le_normalizer hC
-  let := Subgroup.normal_subgroupOf_sup_of_le_normalizer hC
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient C A hC
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (A.subgroupOf C)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (A.subgroupOf (C ⊔ A))
-  have h3 : Nat.card (A.subgroupOf (C ⊔ A)) = Nat.card A :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  have h4 : Nat.card (A.subgroupOf C) = Nat.card (A ⊓ C : Subgroup G) := by
-    rw [← Subgroup.inf_subgroupOf_right]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
-  rw [h2, h3, h1, h4, Nat.card_congr e.toEquiv]
-  ring
-
-theorem eq_one_or_eq_of_mem_zpowers {a x : G} (ha : orderOf a = 2) (hx : x ∈ Subgroup.zpowers a) :
-    x = 1 ∨ x = a := by
-  exact CFSG.ClassicalInvolution.Asc77.T7AHyp51Eng.eq_one_or_eq_of_mem_zpowers_gen ha hx
-
 section Triple
-
-theorem mem_closure_four {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) {x : G}
-    (hx : x ∈ Subgroup.closure ({a, b} : Set G)) : x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
-  have c : b * a = a * b := hab.symm
-  have s1' : ∀ y, a * (a * y) = y := fun y => by rw [← mul_assoc, ha, one_mul]
-  have c' : ∀ y, b * (a * y) = a * (b * y) := fun y => by rw [← mul_assoc, c, mul_assoc]
-  have i1 : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have i2 : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  refine Subgroup.closure_induction
-    (p := fun x _ => x = 1 ∨ x = a ∨ x = b ∨ x = a * b) ?_ ?_ ?_ ?_ hx
-  · intro y hy
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
-    rcases hy with hy | hy <;> subst hy <;> simp
-  · simp
-  · rintro u v - - (hu | hu | hu | hu) (hv | hv | hv | hv) <;> subst hu <;> subst hv <;>
-      simp [mul_assoc, ha, hb, s1', c, c']
-  · rintro u - (hu | hu | hu | hu) <;> subst hu <;> simp [mul_inv_rev, i1, i2, c]
 
 theorem mem_closure_eight {a b c : G} (ha : a * a = 1) (hb : b * b = 1) (hc : c * c = 1)
     (hab : a * b = b * a) (hac : a * c = c * a) (hbc : b * c = c * b) {x : G}
@@ -117,20 +52,6 @@ theorem mem_closure_eight {a b c : G} (ha : a * a = 1) (hb : b * b = 1) (hc : c 
       simp [mul_assoc, ha, hb, hc, s1', s2', c12, c13, c23, c12', c13', c23']
   · rintro u - (hu | hu | hu | hu | hu | hu | hu | hu) <;> subst hu <;>
       simp [mul_assoc, mul_inv_rev, i1, i2, i3, c12, c13, c23, c12']
-
-theorem two_mul_card_le_of_lt [Finite G] {A B : Subgroup G} (h : A < B) :
-    2 * Nat.card A ≤ Nat.card B := by
-  obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le h.le
-  have hA : 0 < Nat.card A := Nat.card_pos
-  have hB : 0 < Nat.card B := Nat.card_pos
-  have hk1 : k ≠ 1 := by
-    rintro rfl
-    exact h.ne (Subgroup.eq_of_le_of_card_ge h.le (by omega))
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    omega
-  have hk2 : 2 ≤ k := by omega
-  nlinarith
 
 theorem card_closure_triple_eq_eight [Finite G] {a b c : G} (ha : a * a = 1) (hb : b * b = 1)
     (hc : c * c = 1) (hab : a * b = b * a) (hac : a * c = c * a) (hbc : b * c = c * b)
@@ -193,14 +114,14 @@ theorem card_closure_triple_eq_eight [Finite G] {a b c : G} (ha : a * a = 1) (hb
       have hc' : c ∈ A₂ := by
         rw [hh]
         exact Subgroup.subset_closure (by simp)
-      rcases mem_closure_four ha hb hab hc' with h | h | h | h
+      rcases mem_closure_pair_of_comm ha hb hab hc' with h | h | h | h
       · exact hc1 h
       · exact hca h
       · exact hcb h
       · exact hcab h
-    have c1 := two_mul_card_le_of_lt h1
-    have c2 := two_mul_card_le_of_lt h2
-    have c3 := two_mul_card_le_of_lt h3
+    have c1 := card_ge_of_lt h1
+    have c2 := card_ge_of_lt h2
+    have c3 := card_ge_of_lt h3
     have hbot : Nat.card (⊥ : Subgroup G) = 1 := Subgroup.card_bot
     omega
 
@@ -244,7 +165,7 @@ theorem trivialOnQuot_of_isUniqueInvolution (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
   have hzz : z₀ = z := hz.eq (ConnectedA2.isUniqueInvolution_of_isClassicalMember hp hq hz₀) |>.symm
   subst hzz
   refine trivialOnQuot_of_mem_of_commute hz₀.mem fun x hx => ?_
-  exact Subgroup.mem_centralizer_iff.mp (isSubnormal_le hz₀.subnormal hx) z₀
+  exact Subgroup.mem_centralizer_iff.mp (IsSubnormal.le hz₀.subnormal hx) z₀
     (Set.mem_singleton z₀)
 
 namespace ChainFrameData
@@ -294,7 +215,7 @@ theorem comm_zt (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) (h : ChainFrameData Ω
   have h8 := hΩ.eight_le_of_mem_RSet hp hR
   have htR : t ∈ R := mem_of_isUniqueInvolution_of_isPGroup h.ht hRsyl.1 hRsyl.2.1 (by omega)
   exact (Subgroup.mem_centralizer_singleton_iff.mp
-    (le_centralizer_of_le_normalizer h.hz hRN htR)).symm
+    (T3.le_centralizer_of_le_normalizer' h.hz hRN htR)).symm
 
 theorem comm_zz' (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) (h : ChainFrameData Ω K J K' z t z') :
     z * z' = z' * z := by
@@ -304,7 +225,7 @@ theorem comm_zz' (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) (h : ChainFrameData �
   have hz'R : z' ∈ R :=
     mem_of_isUniqueInvolution_of_isPGroup h.hz' hRsyl.1 hRsyl.2.1 (by omega)
   exact (Subgroup.mem_centralizer_singleton_iff.mp
-    (le_centralizer_of_le_normalizer h.hz hRN hz'R)).symm
+    (T3.le_centralizer_of_le_normalizer' h.hz hRN hz'R)).symm
 
 theorem t_ne_z (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω)
     (h : ChainFrameData Ω K J K' z t z') : t ≠ z := by
@@ -359,10 +280,10 @@ theorem sq_gen (h : ChainFrameData Ω K J K' z t z') : ∀ a ∈ ({z, t, z'} : S
 theorem isElemAbelian (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω)
     (h : ChainFrameData Ω K J K' z t z') :
     IsElemAbelian 2 (Subgroup.closure ({z, t, z'} : Set G)) := by
-  have hcomm := ChainFrame.commutes_closure (h.comm_gen hp hΩ)
+  have hcomm := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm (h.comm_gen hp hΩ)
   refine ⟨⟨⟨fun a b => Subtype.ext (hcomm _ a.2 _ b.2)⟩⟩, fun x hx => ?_⟩
   rw [pow_two]
-  exact ChainFrame.sq_closure h.sq_gen (h.comm_gen hp hΩ) x hx
+  exact sq_closure h.sq_gen (h.comm_gen hp hΩ) x hx
 
 theorem natCard_eight (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω)
     (h : ChainFrameData Ω K J K' z t z') :

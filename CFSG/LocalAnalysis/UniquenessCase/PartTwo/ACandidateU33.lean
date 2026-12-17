@@ -77,7 +77,7 @@ theorem lieModel_barInf_of_classicalTag {G : Type} [Group G] [Finite G] {M L : S
     (t : StatedLieTag) (ht : t ∈ CFSG.Blueprint.classicalTags) (hL : L ∈ calC M)
     (h : LieModel (Bar2 L) t 3 3 1) : LieModel (BarInf L) t 3 3 1 := by
   have : IsSimpleGroup (Bar2 L) := LieModel.isSimpleGroup_of_mem_classicalTags ht h
-  have hc : Subgroup.center (Bar2 L) = ⊥ := uc22p21k_center_eq_bot hL.2.2
+  have hc : Subgroup.center (Bar2 L) = ⊥ := GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2
   obtain ⟨e⟩ := uc22p21k_barInf_equiv_of_center_bot hL.2.2 hc
   exact LieModel.of_mulEquiv e.symm h
 

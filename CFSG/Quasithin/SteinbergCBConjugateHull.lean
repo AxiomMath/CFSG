@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.SteinbergCBIrreducibleTI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -36,9 +38,9 @@ theorem linear_conjugate_hull_normalizer_containment [Finite G] {V T : Subgroup 
         hWY (Subgroup.mem_iSup_of_mem (⟨g, hg⟩ : {g : G // MulAut.conj g⁻¹ • V ≤ T}) hy)
       have hle : MulAut.conj (g * n⁻¹)⁻¹ • V ≤ T := by
         intro y hy
-        rw [mem_conj_inv_smul_iff] at hy
+        rw [H13.A7.mem_conj_smul_iff] at hy
         have h1 : n⁻¹ * y * n ∈ MulAut.conj g⁻¹ • V := by
-          rw [mem_conj_inv_smul_iff]
+          rw [H13.A7.mem_conj_smul_iff]
           have : g * (n⁻¹ * y * n) * g⁻¹ = g * n⁻¹ * y * (g * n⁻¹)⁻¹ := by group
           rw [this]
           exact hy
@@ -47,7 +49,7 @@ theorem linear_conjugate_hull_normalizer_containment [Finite G] {V T : Subgroup 
         rw [this] at h2
         exact hYT h2
       refine Subgroup.mem_iSup_of_mem (⟨g * n⁻¹, hle⟩ : {g : G // MulAut.conj g⁻¹ • V ≤ T}) ?_
-      rw [mem_conj_inv_smul_iff] at hx ⊢
+      rw [H13.A7.mem_conj_smul_iff] at hx ⊢
       have : g * n⁻¹ * (n * x * n⁻¹) * (g * n⁻¹)⁻¹ = g * x * g⁻¹ := by group
       change g * n⁻¹ * (n * x * n⁻¹) * (g * n⁻¹)⁻¹ ∈ V
       rw [this]

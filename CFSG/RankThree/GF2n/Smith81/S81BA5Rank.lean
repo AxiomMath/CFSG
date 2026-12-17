@@ -54,11 +54,6 @@ theorem finrank_imgS0 (G : GL (Fin 6) K) : Module.finrank K (imgS0 G) = 3 := by
   rw [imgS0, ← (Submodule.equivMapOfInjective _ hinj (S0 K)).finrank_eq]
   exact finrank_S0
 
-private theorem a8_imgS0_mul (H G : GL (Fin 6) K) :
-    imgS0 (H * G) = (imgS0 G).map (Matrix.mulVecLin (H : Matrix (Fin 6) (Fin 6) K)) := by
-  unfold imgS0
-  rw [Units.val_mul, Matrix.mulVecLin_mul, Submodule.map_comp]
-
 private theorem a8_span_smul_image {V : Type*} [AddCommGroup V] [Module K V] {ι : Type*}
     (s : Set ι) (f : ι → V) (d : ι → K) (hd : ∀ i, d i ≠ 0) :
     Submodule.span K ((fun i => d i • f i) '' s) = Submodule.span K (f '' s) := by
@@ -393,7 +388,7 @@ theorem class_invariant {G G' : GL (Fin 6) K} (_hG : (G : Matrix (Fin 6) (Fin 6)
   have hU : conjSub (rhoEquiv K H) (U0 K) = U0 K := U0_norm (rhoEquiv K H) hΓ ⟨c₁, hc₁, hHp⟩
   have hline : (Submodule.span K {p0 K}).map (rhoEquiv K H : Cube K →ₗ[K] Cube K) =
       Submodule.span K {p0 K} := by
-    rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe, hHp,
+    rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap, hHp,
       Submodule.span_singleton_smul_eq (isUnit_iff_ne_zero.mpr hc₁)]
   have hW : (Wsp (Submodule.span K {p0 K}) (U0 K)).map (rhoEquiv K H : Cube K →ₗ[K] Cube K) =
       Wsp (Submodule.span K {p0 K}) (U0 K) := by
@@ -568,13 +563,13 @@ private theorem nfFam034 : ιMulti K 3 (fun i => e K (![(0 : Fin 6), 3, 4] i)) =
   funext i
   fin_cases i <;> rfl
 
-private theorem nfP0MemW0 : p0 K ∈ Wsp (Submodule.span K {p0 K}) (U0 K) := by
+public theorem nfP0MemW0 : p0 K ∈ Wsp (Submodule.span K {p0 K}) (U0 K) := by
   rw [mem_Wsp]
   intro u hu
   rw [U0_fix u hu, sub_self]
   exact Submodule.zero_mem _
 
-private theorem nfCube013NotMem : cubeBasis K S013 ∉ Wsp (Submodule.span K {p0 K}) (U0 K) := by
+public theorem nfCube013NotMem : cubeBasis K S013 ∉ Wsp (Submodule.span K {p0 K}) (U0 K) := by
   intro hmem
   have hodd : 2 ≤ (S013.val.filter (fun i : Fin 6 => i.val % 2 = 1)).card := by
     show 2 ≤ (({0, 1, 3} : Finset (Fin 6)).filter (fun i : Fin 6 => i.val % 2 = 1)).card
@@ -592,13 +587,13 @@ private theorem nfCube135NotMem : cubeBasis K S135 ∉ Wsp (Submodule.span K {p0
   rw [coord_cubeBasis, ite_eq_left rfl] at h1
   exact one_ne_zero h1
 
-private theorem nfBeta013 : beta K (p0 K) (cubeBasis K S013) = 0 := by
+public theorem nfBeta013 : beta K (p0 K) (cubeBasis K S013) = 0 := by
   have hnd : ¬ Disjoint S024.val S013.val := by
     show ¬ Disjoint ({0, 2, 4} : Finset (Fin 6)) ({0, 1, 3} : Finset (Fin 6))
     decide
   exact beta_cubeBasis_of_not_disjoint hnd
 
-private theorem nfBeta135 : beta K (p0 K) (cubeBasis K S135) ≠ 0 := by
+public theorem nfBeta135 : beta K (p0 K) (cubeBasis K S135) ≠ 0 := by
   have hd : Disjoint S024.val S135.val := by
     show Disjoint ({0, 2, 4} : Finset (Fin 6)) ({1, 3, 5} : Finset (Fin 6))
     decide
@@ -671,13 +666,10 @@ theorem exists_normal_form (k : ℕ) (hk : k ≤ 3) :
   · exact nfTwo
   · exact nfThree
 
-private theorem s81b2e_rho_one : rho K (1 : GL (Fin 6) K) = 1 :=
-  map_one (TauCeti.extPowerRep K 6 3)
-
 private theorem s81b2e_rho_p0_ne_zero (G : GL (Fin 6) K) : rho K G (p0 K) ≠ 0 := by
   intro h0
   have h1 : rho K G⁻¹ (rho K G (p0 K)) = p0 K := by
-    rw [← mul_apply_eq_comp, ← rho_mul, inv_mul_cancel, s81b2e_rho_one, one_apply_eq_self]
+    rw [← mul_apply_eq_comp, ← rho_mul, inv_mul_cancel, qn_rho_one, one_apply_eq_self]
   rw [h0, map_zero] at h1
   exact p0_ne_zero (K := K) h1.symm
 
@@ -719,8 +711,6 @@ theorem beta_rho_p0_eq_zero_iff {G : GL (Fin 6) K} (hG : (G : Matrix (Fin 6) (Fi
   obtain ⟨Gk, hdet, hkk, -, hbeta⟩ :=
     exists_normal_form (K := K) (Module.finrank K ↥(imgS0 G ⊓ S0 K)) hk3
   exact (class_invariant hG hdet hkk.symm).2.trans hbeta
-
-private theorem a5_rho_one : rho K (1 : GL (Fin 6) K) = 1 := map_one (TauCeti.extPowerRep K 6 3)
 
 private theorem a5_imgS0_one : imgS0 (1 : GL (Fin 6) K) = S0 K := by
   unfold imgS0
@@ -778,7 +768,7 @@ theorem a5_rank4 : ∀ g₁ ∈ Gam K, ∀ g₂ ∈ Gam K,
   have e3 : rhoEquiv K H (rhoEquiv K G₁ (p0 K)) = rho K (H * G₁) (p0 K) := by
     simp only [rhoEquiv_apply, rho_mul, mul_apply_eq_comp]
   refine ⟨rhoEquiv K H, hHmem, ⟨c, hc, ?_⟩, ⟨c', hc', ?_⟩⟩
-  · rw [rhoEquiv_apply, hcH, a5_rho_one, one_apply_eq_self]
+  · rw [rhoEquiv_apply, hcH, qn_rho_one, one_apply_eq_self]
   · rw [e3, hcG, rhoEquiv_apply]
 
 theorem U0_card [Finite K] : Nat.card (U0 K) = Nat.card K ^ 9 := by

@@ -19,7 +19,7 @@ variable [Finite X] [IsSimpleGroup X] {t : X} {J : Subgroup X}
 theorem exists_fixed_layer_seven_of_four (S : Sig36 X t J 11 e E D)
     {ρJ : ↥(normalizer (J : Set X)) →* Perm (Fin 11)} (hρJ : IsPermAction e ρJ) {c : X}
     (hcJ : c ∈ normalizer (J : Set X)) (hc2 : c * c = 1)
-    (h4 : (ρJ ⟨c, hcJ⟩).support.card = 4) :
+    (h4 : (ρJ ⟨c, hcJ⟩).supportFinset.card = 4) :
     ∃ (L₀ F : Subgroup X) (χ : ↥L₀ ⧸ pPrimeCore 2 ↥L₀ ≃* alternatingGroup (Fin 7))
       (DY : Finset (Fin 7)), L₀ ≤ J ∧
       L₀ ≤ centralizer ({t} : Set X) ⊓ centralizer ({c} : Set X) ∧
@@ -37,7 +37,7 @@ theorem exists_fixed_layer_seven_of_four (S : Sig36 X t J 11 e E D)
   have hL₀J' : L₀ ≤ J := hL₀J.trans inf_le_left
   have hL₀C : L₀ ≤ centralizer ({t} : Set X) ⊓ centralizer ({c} : Set X) :=
     le_inf (hL₀J'.trans S.pair.1.2.1) (hL₀J.trans inf_le_right)
-  have hβ : Fintype.card ↥((ρJ ⟨c, hcJ⟩).supportᶜ : Finset (Fin 11)) = 7 := by
+  have hβ : Fintype.card ↥((ρJ ⟨c, hcJ⟩).supportFinsetᶜ : Finset (Fin 11)) = 7 := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, h4]
   set π := Fintype.equivFinOfCardEq hβ with hπdef
   set χ : ↥L₀ ⧸ pPrimeCore 2 ↥L₀ ≃* alternatingGroup (Fin 7) := χ₀.trans π.altCongrHom
@@ -62,7 +62,7 @@ theorem exists_fixed_layer_seven_of_four (S : Sig36 X t J 11 e E D)
   have hFsq : ∀ x ∈ F, x * x = 1 := fun x hx => by rw [← sq]; exact hFsq' x hx
   have hFJ : F ≤ J := hFL₀.trans hL₀J'
   set κ : Fin 7 → Fin 11 := fun i =>
-    ((π.symm i : ↥((ρJ ⟨c, hcJ⟩).supportᶜ : Finset (Fin 11))) : Fin 11) with hκdef
+    ((π.symm i : ↥((ρJ ⟨c, hcJ⟩).supportFinsetᶜ : Finset (Fin 11))) : Fin 11) with hκdef
   have hκ : Function.Injective κ := fun i j hij => π.symm.injective (Subtype.ext hij)
   set DF : Finset (Fin 11) := DY.map ⟨κ, hκ⟩ with hDFdef
   have hDF : DF.card = 4 := by rw [hDFdef, Finset.card_map, hDY4]
@@ -73,7 +73,7 @@ theorem exists_fixed_layer_seven_of_four (S : Sig36 X t J 11 e E D)
   have hcore : ((e (x : J ⧸ pPrimeCore 2 J) : alternatingGroup (Fin 11)) : Perm (Fin 11)) =
       coreImage e (show (x₀ : X) ∈ J from x.2) := rfl
   rw [hcore, ← hx₀]
-  by_cases hωF : ω ∈ (ρJ ⟨c, hcJ⟩).supportᶜ
+  by_cases hωF : ω ∈ (ρJ ⟨c, hcJ⟩).supportFinsetᶜ
   ·
     set i := π ⟨ω, hωF⟩ with hidef
     have hiω : κ i = ω := by

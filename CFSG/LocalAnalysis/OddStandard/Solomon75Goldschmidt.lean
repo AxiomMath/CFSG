@@ -5,6 +5,9 @@ public import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
 public import CFSG.LocalAnalysis.SignalizerFunctor.NormalizedProductFixedPoints
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -136,7 +139,7 @@ theorem exists_hyperplane_commutator_lt [Finite G] {A X : Subgroup G}
   let _ : CommGroup (X ⧸ N.subgroupOf X) :=
     { (inferInstance : Group (X ⧸ N.subgroupOf X)) with mul_comm := hcomm }
   have : IsElementaryAbelian 2 A :=
-    { toIsMulCommutative := ⟨⟨fun a b => Subtype.ext (comm_of_sq_eq_one hA2 a.2 b.2)⟩⟩
+    { toIsMulCommutative := ⟨⟨fun a b => Subtype.ext (ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hA2 a.2 b.2)⟩⟩
       exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.mpr
         (fun a => Subtype.ext (by simpa using hA2 a a.2)) }
   have : Nontrivial A := Finite.one_lt_card_iff_nontrivial.mp (by omega)
@@ -197,22 +200,22 @@ theorem goldschmidt_aux {A : Subgroup G} (hA2 : ∀ a ∈ A, a ^ 2 = 1) (hA4 : 4
   obtain ⟨K, hKA, hK1, hKX⟩ := exists_hyperplane_commutator_lt hA2 hA4 hAX hodd hX1
   have hpK : IsPGroup 2 K := isPGroup_two_of_sq (fun k hk => hA2 k (hKA hk))
   have hKXn : K ≤ normalizer (X : Set G) := hKA.trans hAX
-  have hcommA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy => comm_of_sq_eq_one hA2 hx hy
+  have hcommA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy => ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hA2 hx hy
   have hAK : A ≤ normalizer (K : Set G) := by
     refine Subgroup.le_normalizer_iff.mpr fun a ha k hk => ?_
     have h : a * k = k * a := hcommA a ha k (hKA hk)
     rw [h, mul_assoc, mul_inv_cancel, mul_one]
     exact hk
   set W := ⁅X, K⁆ with hWdef
-  have hWX : W ≤ X := commutator_le_of_normalizing X K hKXn
+  have hWX : W ≤ X := commutator_le_of_normalized X K hKXn
   have hWodd : Odd (Nat.card W) := hodd.of_dvd_nat (Subgroup.card_dvd_of_le hWX)
-  have hAW : A ≤ normalizer (W : Set G) := fun a ha => mem_normalizer_commutator (hAX ha) (hAK ha)
+  have hAW : A ≤ normalizer (W : Set G) := fun a ha => mem_normalizer_commutator_of_mem (hAX ha) (hAK ha)
   have hXW : X ≤ normalizer (W : Set G) := normalized_commutator_target_normalizes K X hKXn
   have hWW : ⁅W, A⁆ = W := by
     have h1 : ⁅W, K⁆ = W :=
       coprime_normalized_commutator_idempotent 2 Nat.prime_two K X hpK hKXn
         (Nat.coprime_two_left.mpr hodd)
-    refine le_antisymm (commutator_le_of_normalizing W A hAW) ?_
+    refine le_antisymm (commutator_le_of_normalized W A hAW) ?_
     calc W = ⁅W, K⁆ := h1.symm
       _ ≤ ⁅W, A⁆ := Subgroup.commutator_mono_right hKA
   have hWlt : Nat.card W < n := hXn ▸ Subgroup.card_lt_of_lt hKX
@@ -221,7 +224,7 @@ theorem goldschmidt_aux {A : Subgroup G} (hA2 : ∀ a ∈ A, a ^ 2 = 1) (hA4 : 4
   have hAcK : A ≤ centralizer (K : Set G) := fun a ha =>
     mem_centralizer_iff.mpr (fun k hk => hcommA k (hKA hk) a ha)
   have hAXK : A ≤ normalizer (XK : Set G) := fun a ha =>
-    mem_normalizer_inf (hAX ha) (Subgroup.le_normalizer (hAcK ha))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hAX ha) (Subgroup.le_normalizer (hAcK ha))
   have hXKX : XK ≤ X := inf_le_left
   have hXKodd : Odd (Nat.card XK) := hodd.of_dvd_nat (Subgroup.card_dvd_of_le hXKX)
   have hfactK : W ⊔ XK = X :=
@@ -229,12 +232,12 @@ theorem goldschmidt_aux {A : Subgroup G} (hA2 : ∀ a ∈ A, a ^ 2 = 1) (hA4 : 4
       (Nat.coprime_two_left.mpr hodd)
   set M := ⁅XK, A⁆ with hMdef
   set D := XK ⊓ W with hDdef
-  have hMXK : M ≤ XK := commutator_le_of_normalizing XK A hAXK
+  have hMXK : M ≤ XK := commutator_le_of_normalized XK A hAXK
   have hDXK : D ≤ XK := inf_le_left
   have hAM : A ≤ normalizer (M : Set G) := normalized_commutator_normalized A XK hAXK
   have hXKD : XK ≤ normalizer (D : Set G) := fun x hx =>
-    mem_normalizer_inf (Subgroup.le_normalizer hx) (hXW (hXKX hx))
-  have hAD : A ≤ normalizer (D : Set G) := fun a ha => mem_normalizer_inf (hAXK ha) (hAW ha)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx) (hXW (hXKX hx))
+  have hAD : A ≤ normalizer (D : Set G) := fun a ha => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hAXK ha) (hAW ha)
   have hAXA : ⁅X, A⁆ ≤ W ⊔ M := by
     rw [commutator_le]
     intro x hx a ha
@@ -296,8 +299,8 @@ theorem goldschmidtGen_le {A X : Subgroup G} (hA2 : ∀ a ∈ A, a ^ 2 = 1)
     (hAX : A ≤ normalizer (X : Set G)) : goldschmidtGen A X ≤ X ⊓ centralizer (A : Set G) := by
   refine iSup_le fun a => iSup_le fun ha => iSup_le fun _ => ?_
   have hAT : A ≤ normalizer ((X ⊓ cen a : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_inf (hAX hx) (Subgroup.le_normalizer (mem_cen_of_mem hA2 ha hx))
-  exact fun x hx => ⟨(commutator_le_of_normalizing _ _ hAT hx.2).1, hx.1⟩
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hAX hx) (Subgroup.le_normalizer (mem_cen_of_mem hA2 ha hx))
+  exact fun x hx => ⟨(commutator_le_of_normalized _ _ hAT hx.2).1, hx.1⟩
 
 theorem goldschmidt72_thm23 :
     ∀ (G : Type) [Group G] [Finite G] (A X : Subgroup G), (∀ a ∈ A, a ^ 2 = 1) →

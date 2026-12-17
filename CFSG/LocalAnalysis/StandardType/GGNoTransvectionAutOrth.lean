@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGNoTransvectionAutExc
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyOrthExcEvenLabels
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,12 +21,6 @@ variable {p k : ℕ} [Fact p.Prime]
 variable (p) in
 @[expose] def dneg (a j : Fin k) (x : Fin k → ZMod p) : Fin k → ZMod p :=
   fun l => if l = a ∨ l = j then -x l else x l
-
-theorem addMonoidHom_smul (T : (Fin k → ZMod p) →+ (Fin k → ZMod p)) (c : ZMod p)
-    (v : Fin k → ZMod p) : T (c • v) = c • T v := by
-  have h := map_nsmul T c.val v
-  rwa [← Nat.cast_smul_eq_nsmul (ZMod p), ZMod.natCast_zmod_val, ← Nat.cast_smul_eq_nsmul (ZMod p),
-    ZMod.natCast_zmod_val] at h
 
 theorem addMonoidHom_eq_sum (T : (Fin k → ZMod p) →+ (Fin k → ZMod p)) (x : Fin k → ZMod p) :
     T x = ∑ a, x a • T (Pi.single a 1) := by
@@ -147,7 +144,7 @@ theorem ggNoTransvectionSC_of_evenSignedPermEltSC {kP : ℕ → Prop} (hp : p.Pr
     GGNoTransvectionSC p R I := by
   have := Fact.mk hp
   intro Eh hEhI hEhA h3 hscR a htv
-  have hinj := OrthRest.conj_injective hZ
+  have hinj := conj_inj_of_center_bot hZ
   set E := Eh.comap (MulAut.conj : R →* MulAut R) with hE
   have hmap : E.map (MulAut.conj : R →* MulAut R) = Eh := by
     rw [hE, Subgroup.map_comap_eq, inf_eq_right.mpr]
@@ -180,7 +177,7 @@ theorem ggNoTransvectionSC_of_evenSignedPermEltSC {kP : ℕ → Prop} (hp : p.Pr
   have haE : ∀ b : Subgroup.normalizer (Eh : Set (MulAut R)), ∀ e ∈ E, (b : MulAut R) e ∈ E := by
     intro b e he
     show MulAut.conj ((b : MulAut R) e) ∈ Eh
-    rw [← TableBOrth.mulAut_mul_conj_mul_inv]
+    rw [← Fischer.mul_conj_mul_inv]
     exact (Subgroup.mem_normalizer_iff.mp b.2 (MulAut.conj e)).mp he
   have hex : ∀ f, ∃ f', (a : MulAut R) (τ f) = τ f' := fun f => by
     have h1 : (a : MulAut R) (τ f) ∈ τ.range := hτE ▸ haE a _ (hτmem f)
@@ -217,7 +214,7 @@ theorem ggNoTransvectionSC_of_evenSignedPermEltSC {kP : ℕ → Prop} (hp : p.Pr
       exact ⟨ofAdd fun i => toAdd (f i), rfl⟩
   obtain ⟨hfix, hN⟩ := transvection_coords (t := T) hι hιB (fun b s hb => by
       show (a : MulAut R) * b * (a : MulAut R)⁻¹ = ι (ofAdd (T s))
-      rw [hb, hιapp, hιapp, TableBOrth.mulAut_mul_conj_mul_inv, hu]
+      rw [hb, hιapp, hιapp, Fischer.mul_conj_mul_inv, hu]
       rfl) htv
   have hsp : ∀ w : R, (∀ e ∈ E, w * e * w⁻¹ ∈ E) →
       ∀ g : (Fin k → ZMod p) → (Fin k → ZMod p),

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.TriD4ThreeSixAux.Three
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialSet
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -47,22 +48,22 @@ theorem core_two_negOne [CharP L 2] (hsl : ∀ i, τ.symmetrizer i i = 1)
   have hj := isRoot_single τ j
   have hk := isRoot_single τ k
   have hne : (Pi.single j 1 : Fin τ.rank → ℤ) ≠ Pi.single k 1 := fun e => by
-    rw [e, iform_self_eq_two hsl hk] at hjk
+    rw [e, StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hk] at hjk
     exact absurd hjk (by decide)
   have hne' : (Pi.single j 1 : Fin τ.rank → ℤ) ≠ -Pi.single k 1 := fun e => by
-    rw [e, SimplyLacedCover.iform_neg_left, iform_self_eq_two hsl hk] at hjk
+    rw [e, Timmesfeld.CrossChar.iform_neg_fst, StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hk] at hjk
     exact absurd hjk (by decide)
   have hne₂ : α ≠ β := fun e => by
-    rw [e, iform_self_eq_two hsl hβ] at hab
+    rw [e, StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hβ] at hab
     exact absurd hab (by decide)
   have hne₂' : α ≠ -β := fun e => by
-    rw [e, SimplyLacedCover.iform_neg_left, iform_self_eq_two hsl hβ] at hab
+    rw [e, Timmesfeld.CrossChar.iform_neg_fst, StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hβ] at hab
     exact absurd hab (by decide)
   obtain ⟨w, hwj, hwk⟩ := exists_weyl_pair_negOne hinj hj hk hα hβ hne hne' hne₂ hne₂' hjk hab
   set n := canonicalRep (coxeterSystem τ) L w with hn
   have hconj : ∀ {γ : Fin τ.rank → ℤ}, IsRoot τ γ → ∀ c : L,
       n * pinnedX τ L γ c * n⁻¹ = pinnedX τ L (w • γ) c := fun hγ c =>
-    canonicalRep_conj_pinnedX_two w hγ c
+    QuasithinUnique.K1.canonicalRep_conj_charTwo w hγ c
   have hback : ∀ {γ : Fin τ.rank → ℤ}, IsRoot τ γ → ∀ c : L,
       pinnedX τ L γ c = n⁻¹ * pinnedX τ L (w • γ) c * n := fun hγ c => by
     rw [← hconj hγ c]; group
@@ -71,7 +72,7 @@ theorem core_two_negOne [CharP L 2] (hsl : ∀ i, τ.symmetrizer i i = 1)
       (n⁻¹ * z * n) * pinnedX τ L γ 1 = pinnedX τ L γ 1 * (n⁻¹ * z * n) := by
     intro γ hγ δ hδ h
     rw [hback hγ 1, hδ]
-    exact commute_conj_aux n h
+    exact conj_inv_comm n h
   have hnj : w • (-Pi.single j 1 : Fin τ.rank → ℤ) = -α := by rw [smul_neg, hwj]
   have hnk : w • (-Pi.single k 1 : Fin τ.rank → ℤ) = -β := by rw [smul_neg, hwk]
   have c1 := hcomm hj hwj h1
@@ -102,10 +103,6 @@ section D4
 
 variable {L : Type} [Field L]
 
-theorem symmetrizer_diag_one_D4 : ∀ i, Tag.D4.symmetrizer i i = 1 := by
-  intro i
-  simp [Tag.symmetrizer]
-
 theorem core_two_D4 [CharP L 2] (z : ModGL Tag.D4 L) {α β : Fin Tag.D4.rank → ℤ}
     (hα : IsRoot Tag.D4 α) (hβ : IsRoot Tag.D4 β) (hab : iform α β = -1)
     (h1 : z * pinnedX Tag.D4 L α 1 = pinnedX Tag.D4 L α 1 * z)
@@ -114,7 +111,7 @@ theorem core_two_D4 [CharP L 2] (z : ModGL Tag.D4 L) {α β : Fin Tag.D4.rank �
     (h4 : z * pinnedX Tag.D4 L (-β) 1 = pinnedX Tag.D4 L (-β) 1 * z) (c : L) :
     z * pinnedX Tag.D4 L α c = pinnedX Tag.D4 L α c * z := by
   have h2L : (2 : L) = 0 := CharTwo.two_eq_zero
-  exact core_two_negOne symmetrizer_diag_one_D4 pairInjectiveNegOne_D4
+  exact core_two_negOne GH74.GLS.Stage2.Bender.Thm1.symmetrizer_D4_diag pairInjectiveNegOne_D4
     (j := ⟨0, by decide⟩) (k := ⟨2, by decide⟩) (by decide +kernel)
     (fun z a b c d e => (commute_xOp_yOp_D4 h2L z a b c d e).1) z hα hβ hab h1 h2 h3 h4 c
 
@@ -125,7 +122,7 @@ theorem d4TwoPoly_holds : D4TwoPoly := by
   have hz' : ∀ γ ∈ Ψ, (zu⁻¹ * z * zu) * pinnedX Tag.D4 L γ 1 =
       pinnedX Tag.D4 L γ 1 * (zu⁻¹ * z * zu) := by
     intro γ hγ
-    have := commute_conj_aux zu (hz γ hγ)
+    have := conj_inv_comm zu (hz γ hγ)
     simpa only [mul_assoc, inv_mul_cancel_left, mul_inv_cancel_left, inv_mul_cancel, mul_one]
       using this
   have key : ∀ g ∈ rootSpan Tag.D4 L Ψ, Commute z g := by
@@ -134,7 +131,7 @@ theorem d4TwoPoly_holds : D4TwoPoly := by
     have hδr := hΨ δ hδ
     have hγr := hΨ γ hγ
     have hab : iform γ (-δ) = -1 := by
-      rw [SimplyLacedCover.iform_neg_right, hγδ]
+      rw [Timmesfeld.CrossChar.iform_neg_snd, hγδ]
     have key := core_two_D4 (zu⁻¹ * z * zu) hγr (IsRoot.neg hδr) hab (hz' γ hγ)
       (hz' _ (hneg γ hγ)) (hz' _ (hneg δ hδ)) (by simpa only [neg_neg] using hz' δ hδ) c
     calc z * (zu * pinnedX Tag.D4 L γ c * zu⁻¹)

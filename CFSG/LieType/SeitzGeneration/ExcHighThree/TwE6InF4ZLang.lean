@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.Purity
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6InF4ZPlane
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -44,9 +45,9 @@ theorem lang_core_three_elt {K : Type} [Field K] [Finite K] {Ω : Type} [Field �
   have hFmem : ∀ g ∈ adjointGroup Tag.F4 Ω,
       entrywiseFrobGL Tag.F4 Ω p f g ∈ adjointGroup Tag.F4 Ω := by
     intro g hg
-    have h := CFSG.HardMathSupport.Lang.AnisoE6.baseChangeGL_mem_adjointGroup_of_mem
+    have h := Quasithin.R3c18.baseChangeGL_mem_adj
       (iterateFrobenius Ω p f) hg
-    rwa [← units_map_entrywiseHom_eq_baseChangeGL_self] at h
+    rwa [← HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL] at h
   have hconj' : baseChangeGL (algebraMap K Ω) (e₀ : ModGL Tag.F4 K) =
       (P * Dz⁻¹) * baseChangeGL (algebraMap K Ω) (z : ModGL Tag.F4 K) * (P * Dz⁻¹)⁻¹ := by
     rw [hz, hē]
@@ -80,13 +81,6 @@ theorem lang_core_three_elt {K : Type} [Field K] [Finite K] {Ω : Type} [Field �
   group
 
 
-theorem zpow_eq_of_emod_three_f4 {K : Type} [Field K] (ω : Kˣ) (hω : orderOf ω = 3) (m n : ℤ)
-    (h : m % 3 = n % 3) : ω ^ m = ω ^ n := by
-  have h3 : ω ^ (3 : ℤ) = 1 := by
-    rw [zpow_ofNat, ← hω, pow_orderOf_eq_one]
-  have hmn : m = n + 3 * ((m - n) / 3) := by omega
-  rw [hmn, zpow_add, zpow_mul, h3, one_zpow, mul_one]
-
 theorem f4_cube_root_data {Ω : Type} [Field Ω] (ω : Ωˣ) (hω : orderOf ω = 3) :
     ((ω ^ 2 : Ωˣ) : Ω) ^ 2 + ((ω ^ 2 : Ωˣ) : Ω) + 1 = 0 ∧ ((ω ^ 2 : Ωˣ) : Ω) ≠ 1 ∧
       (fun j => (ω ^ 2) ^ f4Exp j) = Pi.mulSingle f4One ω := by
@@ -113,10 +107,10 @@ theorem f4_cube_root_data {Ω : Type} [Field Ω] (ω : Ωˣ) (hω : orderOf ω =
     fin_cases j
     · show ω ^ (2 * (-3 : ℤ)) = (Pi.mulSingle f4One ω : Fin Tag.F4.rank → Ωˣ) ⟨0, by decide⟩
       rw [Pi.mulSingle_eq_of_ne (by decide)]
-      rw [zpow_eq_of_emod_three_f4 ω hω _ 0 (by norm_num), zpow_zero]
+      rw [zpow_eq_of_emod_three ω hω _ 0 (by norm_num), zpow_zero]
     · show ω ^ (2 * (2 : ℤ)) = (Pi.mulSingle f4One ω : Fin Tag.F4.rank → Ωˣ) ⟨1, by decide⟩
       rw [show (⟨1, by decide⟩ : Fin Tag.F4.rank) = f4One from rfl, Pi.mulSingle_eq_same]
-      rw [zpow_eq_of_emod_three_f4 ω hω _ 1 (by norm_num), zpow_one]
+      rw [zpow_eq_of_emod_three ω hω _ 1 (by norm_num), zpow_one]
     · show ω ^ (2 * (0 : ℤ)) = (Pi.mulSingle f4One ω : Fin Tag.F4.rank → Ωˣ) ⟨2, by decide⟩
       rw [Pi.mulSingle_eq_of_ne (by decide)]
       simp

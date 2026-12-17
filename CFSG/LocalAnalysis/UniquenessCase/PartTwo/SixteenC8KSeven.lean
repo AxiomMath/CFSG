@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8KDefs
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8KE64
 import CFSG.Assembly.OrderReductions.InvariantSylow
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -118,7 +119,7 @@ theorem c8k_exists_inv_sylow7 {Γ : Type} [Group Γ] [Finite Γ] {O : Subgroup �
     exact absurd (Nat.prime_three.dvd_of_dvd_pow h32) (by norm_num)
   have hA : IsPGroup 3 ↥(Subgroup.zpowers d) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hd]; norm_num)
-  obtain ⟨S, hS⟩ := CFSG.OrderReductions.InvariantSylow.exists_invariant_sylow_of_coprime
+  obtain ⟨S, hS⟩ := exists_invariant
     (actor := ↥(Subgroup.zpowers d)) (group := ↥O) 3 7 hA h3
     ((MulAut.conjNormal (H := O)).comp (Subgroup.zpowers d).subtype)
   let R : Subgroup Γ := (S : Subgroup ↥O).map O.subtype

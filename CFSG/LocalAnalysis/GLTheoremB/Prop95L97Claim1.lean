@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95L97Quot
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95L97QGroup
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,7 +18,7 @@ variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
 theorem chief_le_M {p : ℕ} {M D X W : Subgroup G} (h : Lemma97Chief p M D X W) :
-    W ≤ M := h.le_core.trans (GLAPPrimeCoreOf_le p M)
+    W ≤ M := h.le_core.trans (HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p M)
 
 omit [Finite G] in
 theorem piM_comm_of_commutator_mem {M : Subgroup G} {a b : ↥M}
@@ -44,7 +46,7 @@ theorem claim1 {p : ℕ} {M D X W : Subgroup G} (hD : Prop95Hyp p M D)
   obtain ⟨hT, hWn, hXn, hXWt, hTX⟩ := lemma97_Qdata hD h
   have key : ⁅tl M (gammaD D), tl M W⁆ = ⊥ → ⁅gammaD D, W⁆ ≤ pCoreOf 2 M := by
     intro hbot g hg
-    have hgM : g ∈ M := commutator_le_of_le hΓM hWM hg
+    have hgM : g ∈ M := commutator_le_M hΓM hWM hg
     have h1 : piM M ⟨g, hgM⟩ ∈ tl M ⁅gammaD D, W⁆ := piM_mem_tl hg
     rw [tl_commutator hΓM hWM, hbot, Subgroup.mem_bot, piM_eq_one_iff] at h1
     exact h1
@@ -133,20 +135,6 @@ theorem lemma97_two_power_mem {p : ℕ} {M D X W : Subgroup G} (hD : Prop95Hyp p
     refine (claim1 hD h).2 fun w hw => ?_
     have : w ∈ V2 := by rwa [h2]
     exact this.2
-
-theorem commutator_pow_of_commute {R : Type*} [Group R] {a w : R}
-    (hc : Commute a ⁅a, w⁆) (n : ℕ) : ⁅a ^ n, w⁆ = ⁅a, w⁆ ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have e : ⁅a ^ (n + 1), w⁆ = a * ⁅a ^ n, w⁆ * (a⁻¹ * ⁅a, w⁆) := by
-      simp only [commutatorElement_def, pow_succ', mul_inv_rev]
-      group
-    rw [e, ih, pow_succ]
-    have h2 : a * ⁅a, w⁆ ^ n = ⁅a, w⁆ ^ n * a := (hc.pow_right n).eq
-    calc a * ⁅a, w⁆ ^ n * (a⁻¹ * ⁅a, w⁆) = (a * ⁅a, w⁆ ^ n) * a⁻¹ * ⁅a, w⁆ := by group
-      _ = (⁅a, w⁆ ^ n * a) * a⁻¹ * ⁅a, w⁆ := by rw [h2]
-      _ = ⁅a, w⁆ ^ n * ⁅a, w⁆ := by group
 
 theorem lemma97_false_of_commutator_le_normalizer {p : ℕ} {M D X W : Subgroup G}
     (hD : Prop95Hyp p M D) (h : Lemma97Chief p M D X W) (hab : ⁅W, W⁆ ≤ X)

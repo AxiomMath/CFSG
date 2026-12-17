@@ -6,6 +6,8 @@ public import CFSG.Sporadic.Schreier.RuIso
 public import CFSG.Sporadic.Schreier.RuCenters
 public import CFSG.Sporadic.J4.QTElem
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoRu.FourthPowerFacts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -276,7 +278,7 @@ theorem inf_ker_eq_bot {L Q : Type*} [Group L] [Finite L] [Group Q] (θ : L →*
   rintro x ⟨hxV, hxK⟩
   obtain ⟨c, hc, rfl⟩ := (mem_Eg_iff he).1 (hVU hxV)
   rw [hker] at hxK
-  rcases eq_one_or_eq_of_mem_zpowers ht hxK with h1 | h1
+  rcases GH72.eq_one_or_eq_of_mem_zpowers ht hxK with h1 | h1
   · rw [h1]
     exact Subgroup.one_mem _
   · exact absurd h1 (het c (by simpa using hc))

@@ -5,6 +5,11 @@ public import CFSG.Quasithin.Vol2.Ch11SecQ9aS4K
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aShB
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListSp4
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aS4E
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -30,30 +35,17 @@ theorem blkQ_qSp (x y z : K) (h : qSp x y z ∈ Q2 K 1) : blkQ 1 ⟨qSp x y z, h
   ext i k
   fin_cases i <;> fin_cases k <;> simp [blkIdx, sigma2, qMat]
 
-theorem blkQ_nSp (r : K) (h : nSp r ∈ Q2 K 0) : blkQ 0 ⟨nSp r, h⟩ = 1 := by
-  rw [blkQ_apply]
-  change blkIdx (sigma2 0) (mat 2 K (lSp K (uGL r))) = 1
-  rw [mat_lSp]
-  ext i k
-  fin_cases i <;> fin_cases k <;> simp [blkIdx, sigma2, uGL]
-
 theorem nSp_inj {r r' : K} (h : nSp r = nSp r') : r = r' := by
   have h1 := congrArg (fun g : StatedSp 2 K => mat 2 K g (Sum.inl 0) (Sum.inl 1)) h
   simpa [nSp, mat_lSp, uGL] using h1
-
-theorem eq_zero_of_mul_eq {b c : K} (hb : b ≠ 1) (h : b * c = c) : c = 0 := by
-  have h' : (b - 1) * c = 0 := by rw [sub_mul, h, one_mul, sub_self]
-  rcases mul_eq_zero.mp h' with h1 | h1
-  · exact absurd (sub_eq_zero.mp h1) hb
-  · exact h1
 
 variable [Finite K] [CharP K 2]
 
 theorem sp4_commutator_ne_bot (hK : Nat.card K = 4) (j : Fin 2) :
     ⁅pCoreOf 2 (perfectCore (Q2 K j)), perfectCore (Q2 K j)⁆ ≠ ⊥ := by
   have hK4 : ∃ s : Finset K, s.card = 4 := exists_finset_card_four hK.ge
-  obtain ⟨a, ha⟩ := C11P9A.exists_units_ne_one hK
-  have ha3 : a ^ 3 = 1 := C11P9A.pow_three_units hK a
+  obtain ⟨a, ha⟩ := StandardType.FrameRoute.SUSix.exists_unit_ne_one hK
+  have ha3 : a ^ 3 = 1 := unit_pow_three hK a
   have ha1 : (a : K) ≠ 1 := fun h => ha (Units.ext h)
   have ha2 : (a : K) ^ 2 ≠ 1 := by
     intro h
@@ -81,7 +73,7 @@ theorem sp4_commutator_ne_bot (hK : Nat.card K = 4) (j : Fin 2) :
     have hfix : (torusHom ![1, a] : StatedSp 2 K) * nSp r * (torusHom ![1, a])⁻¹ = nSp r := by
       rw [← hc, mul_inv_cancel_right]
     rw [hconj] at hfix
-    have hr0 := eq_zero_of_mul_eq hai1 (nSp_inj hfix)
+    have hr0 := LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one hai1 (nSp_inj hfix)
     exact hai1 (sub_eq_zero.mp hr0)
   ·
     change ⁅pCoreOf 2 (perfectCore (Q2 K 1)), perfectCore (Q2 K 1)⁆ = ⊥ at h0
@@ -111,14 +103,8 @@ theorem sp4_commutator_ne_bot (hK : Nat.card K = 4) (j : Fin 2) :
         qSp x 0 0 := by
       rw [← hc, mul_inv_cancel_right]
     rw [hconj] at hfix
-    have hx0 := eq_zero_of_mul_eq ha2 (qSp_injective hfix).1
+    have hx0 := LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one ha2 (qSp_injective hfix).1
     exact ha2 (sub_eq_zero.mp hx0)
-
-omit [Field K] [Finite K] [CharP K 2] in
-theorem map_map_symm {G H : Type} [Group G] [Group H] (e : G ≃* H) (N : Subgroup G) :
-    (N.map e.toMonoidHom).map e.symm.toMonoidHom = N := by
-  ext x
-  simp
 
 omit [Field K] [Finite K] [CharP K 2] in
 theorem parabRadical_sp4 {Q : Type} [Group Q] [Finite Q]
@@ -131,7 +117,7 @@ theorem parabRadical_sp4 {Q : Type} [Group Q] [Finite Q]
   have hpp := C11P9A.parabPair_of_residual hS hres fun j =>
     C11P9A.dInf_projStabilizer_ne_bot hK4 φ j
   have hker : (proj 2 K).ker = ⊥ := by
-    rw [ker_proj, CFSG.QuasithinUnique.Vol2Native.A312L.spScalars_eq_bot]
+    rw [ker_proj, RankThree.PartTwo.KFacts.spScalars_eq_bot]
   set ψ : StatedSp 2 K →* Q := φ.symm.toMonoidHom.comp (proj 2 K) with hψ
   have hψi : Function.Injective ψ :=
     φ.symm.injective.comp ((MonoidHom.ker_eq_bot_iff _).mp hker)
@@ -144,12 +130,12 @@ theorem parabRadical_sp4 {Q : Type} [Group Q] [Finite Q]
     intro j h0
     have hBe : dInf ((projStabilizer 2 K (flag 2 K ((j : ℕ) + 1))).map φ.symm.toMonoidHom) =
         (perfectCore (Q2 K j)).map e.toMonoidHom := by
-      rw [dInf_eq_perfectCore, projStabilizer, Subgroup.map_map, map_perfectCore]
+      rw [QuasithinUnique.A5.Kc3G2.dInf_eq_perfectCore', projStabilizer, Subgroup.map_map, map_perfectCore]
       rfl
     rw [hBe] at h0
     have h1 := commutator_pCoreOf_map_eq_bot e.symm.toMonoidHom
       (by rw [(MonoidHom.ker_eq_bot_iff _).mpr e.symm.injective, inf_bot_eq]) h0
-    rw [map_map_symm] at h1
+    rw [map_symm_map_equiv] at h1
     exact sp4_commutator_ne_bot hK4' j h1
   rcases hpp.eq_or_eq_of_isL24Sub hB with hj | hj | hj
   · rw [hj]

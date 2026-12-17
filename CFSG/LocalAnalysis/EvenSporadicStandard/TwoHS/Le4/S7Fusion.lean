@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.Sect6Abelian
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,60 +13,11 @@ open Subgroup
 
 variable {G : Type*} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_normalizer_zpowers_of_conj_mem_both {a x : G} (h1 : x * a * x⁻¹ ∈ zpowers a)
-    (h2 : x⁻¹ * a * x ∈ zpowers a) : x ∈ normalizer (zpowers a : Set G) := by
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hh
-    have : x * a ^ k * x⁻¹ = (x * a * x⁻¹) ^ k := by rw [← conj_zpow]
-    rw [this]
-    exact zpow_mem h1 k
-  · intro hh
-    obtain ⟨m, hm⟩ := mem_zpowers_iff.1 hh
-    have : h = (x⁻¹ * a * x) ^ m := by
-      have e : (x⁻¹ * a * x) ^ m = x⁻¹ * a ^ m * x := by
-        simpa using (conj_zpow (a := x⁻¹) (b := a) (i := m))
-      rw [e, hm]; group
-    rw [this]
-    exact zpow_mem h2 m
-
-omit [Finite G] in
-theorem exists_mul_zpow_of_mem_sup {L : Subgroup G} {f : G} (hcom : ∀ l ∈ L, l * f = f * l) {x : G}
-    (hx : x ∈ L ⊔ zpowers f) : ∃ l ∈ L, ∃ i : ℤ, x = l * f ^ i := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 0, by simp⟩
-    · obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-      exact ⟨1, L.one_mem, k, by simp⟩
-  | one => exact ⟨1, L.one_mem, 0, by simp⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨l, hl, i, rfl⟩ := hx
-    obtain ⟨l', hl', j, rfl⟩ := hy
-    refine ⟨l * l', L.mul_mem hl hl', i + j, ?_⟩
-    have hc : Commute l' f := hcom l' hl'
-    have h1 : f ^ i * l' = l' * f ^ i := (hc.zpow_right i).eq.symm
-    calc l * f ^ i * (l' * f ^ j) = l * (f ^ i * l') * f ^ j := by group
-      _ = l * (l' * f ^ i) * f ^ j := by rw [h1]
-      _ = l * l' * (f ^ i * f ^ j) := by group
-      _ = l * l' * f ^ (i + j) := by rw [zpow_add]
-  | inv x _ hx =>
-    obtain ⟨l, hl, i, rfl⟩ := hx
-    refine ⟨l⁻¹, L.inv_mem hl, -i, ?_⟩
-    have hc : Commute l⁻¹ f := hcom l⁻¹ (L.inv_mem hl)
-    calc (l * f ^ i)⁻¹ = (f ^ i)⁻¹ * l⁻¹ := mul_inv_rev _ _
-      _ = f ^ (-i) * l⁻¹ := by rw [zpow_neg]
-      _ = l⁻¹ * f ^ (-i) := (hc.zpow_right (-i)).eq.symm
-
 
 omit [Finite G] in
 theorem sq_mem_of_mem_sup_zpowers {L : Subgroup G} {f : G} (hcom : ∀ l ∈ L, l * f = f * l)
     (hf2 : f ^ 2 ∈ L) {x : G} (hx : x ∈ L ⊔ zpowers f) : x ^ 2 ∈ L := by
-  obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup hcom hx
+  obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup_zpowers hcom hx
   have hc : Commute l f := hcom l hl
   have h1 : f ^ i * l = l * f ^ i := (hc.zpow_right i).eq.symm
   have hfi : f ^ (i + i) = (f ^ 2) ^ i := by
@@ -109,7 +63,7 @@ theorem ne_conj_sq_of_mem_coset {L : Subgroup G} {f : G} (hf : orderOf f = 4)
   have h2 : f⁻¹ * f' * f ∈ zpowers f' := by
     have := hN' f⁻¹ hc.inv_left.eq
     simpa using this
-  have hfn : f ∈ normalizer (zpowers f' : Set G) := mem_normalizer_zpowers_of_conj_mem_both h1 h2
+  have hfn : f ∈ normalizer (zpowers f' : Set G) := mem_normalizer_zpowers_of_conj h1 h2
   have h2grp : ∀ a : G, orderOf a = 4 → IsPGroup 2 (zpowers a) := fun a ha =>
     IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, ha]; norm_num)
   have hP : IsPGroup 2 (zpowers f' ⊔ zpowers f : Subgroup G) :=
@@ -126,47 +80,6 @@ theorem ne_conj_sq_of_mem_coset {L : Subgroup G} {f : G} (hf : orderOf f = 4)
   exact L.mul_mem (L.inv_mem hl) hsq
 
 omit [Finite G] in
-theorem mem_or_exists_of_mem_sup_zpowers {A : Subgroup G} {y : G} (hy : y * y = 1)
-    (hA : ∀ a ∈ A, y * a * y⁻¹ ∈ A) {x : G} (hx : x ∈ A ⊔ zpowers y) :
-    x ∈ A ∨ ∃ a ∈ A, x = a * y := by
-  have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  have h2 : y ^ 2 = 1 := by rw [sq]; exact hy
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact Or.inl hx
-    · obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-      rcases Int.even_or_odd k with ⟨m, rfl⟩ | ⟨m, rfl⟩
-      · left
-        have : y ^ (m + m) = 1 := by rw [← two_mul, zpow_mul]; simp [h2]
-        rw [this]; exact A.one_mem
-      · right
-        refine ⟨1, A.one_mem, ?_⟩
-        have : y ^ (2 * m + 1) = y := by rw [zpow_add, zpow_mul]; simp [h2]
-        rw [this]; group
-  | one => exact Or.inl A.one_mem
-  | mul x z _ _ hx hz =>
-    rcases hx with hx | ⟨a, ha, rfl⟩
-    · rcases hz with hz | ⟨b, hb, rfl⟩
-      · exact Or.inl (A.mul_mem hx hz)
-      · exact Or.inr ⟨x * b, A.mul_mem hx hb, by group⟩
-    · rcases hz with hz | ⟨b, hb, rfl⟩
-      · refine Or.inr ⟨a * (y * z * y⁻¹), A.mul_mem ha (hA z hz), ?_⟩
-        group
-      · left
-        have : a * y * (b * y) = a * (y * b * y⁻¹) * (y * y) := by group
-        rw [this, hy, mul_one]
-        exact A.mul_mem ha (hA b hb)
-  | inv x _ hx =>
-    rcases hx with hx | ⟨a, ha, rfl⟩
-    · exact Or.inl (A.inv_mem hx)
-    · refine Or.inr ⟨y * a⁻¹ * y⁻¹, hA _ (A.inv_mem ha), ?_⟩
-      calc (a * y)⁻¹ = y⁻¹ * a⁻¹ := mul_inv_rev _ _
-        _ = y * a⁻¹ := by rw [hyinv]
-        _ = (y * a⁻¹ * y⁻¹) * y := by group
-
-omit [Finite G] in
 theorem mem_sup_zpowers_of_commute_of_centralizer_eq {L : Subgroup G} {f y : G} (hf : orderOf f = 4)
     (hcom : ∀ l ∈ L, l * f = f * l) (hyy : y * y = 1) (hyf : y * f * y⁻¹ = f⁻¹)
     (hyL : y ∈ normalizer (L : Set G))
@@ -174,7 +87,7 @@ theorem mem_sup_zpowers_of_commute_of_centralizer_eq {L : Subgroup G} {f y : G} 
     (hx : x * f = f * x) : x ∈ L ⊔ zpowers f := by
   have hA : ∀ a ∈ L ⊔ zpowers f, y * a * y⁻¹ ∈ L ⊔ zpowers f := by
     intro a ha
-    obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup hcom ha
+    obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup_zpowers hcom ha
     have e : y * (l * f ^ i) * y⁻¹ = (y * l * y⁻¹) * (y * f * y⁻¹) ^ i := by
       rw [conj_zpow]; group
     rw [e, hyf]
@@ -188,10 +101,10 @@ theorem mem_sup_zpowers_of_commute_of_centralizer_eq {L : Subgroup G} {f y : G} 
     have : Commute x f := hx
     exact (this.pow_right 2).eq.symm
   rw [hN] at hxC
-  rcases mem_or_exists_of_mem_sup_zpowers hyy hA hxC with h | ⟨a, ha, rfl⟩
+  rcases mem_sup_zpowers_of_sq hyy hA hxC with h | ⟨a, ha, rfl⟩
   · exact h
   · exfalso
-    obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup hcom ha
+    obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup_zpowers hcom ha
     have hc : Commute (l * f ^ i) f := by
       have : Commute l f := hcom l hl
       exact this.mul_left (Commute.zpow_left (Commute.refl f) i)
@@ -225,7 +138,7 @@ theorem no_fusion_of_fy {L : Subgroup G} {f : G} {T U : Subgroup G} (hf : orderO
   intro w hw hwT hwU g
   have hwy := hU w hwT hw hwU
   by_cases hwA : w ∈ L ⊔ zpowers f
-  · obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup hcom hwA
+  · obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup_zpowers hcom hwA
     rcases Int.even_or_odd i with ⟨m, rfl⟩ | ⟨m, rfl⟩
     · exfalso
       apply hwy

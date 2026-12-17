@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.U3S13473B
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -13,7 +16,7 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 
 theorem s134_thompsonJ_ne_bot (S : A6.Setting134 G T L V) : thompsonJ T ≠ ⊥ :=
-  S1414.thompsonJ_ne_bot S.h13.sylow.1 fun h => S.irr.2.1 (le_bot_iff.1 (h ▸ S.V_le_T))
+  thompsonJ_ne_bot' S.h13.sylow.1 fun h => S.irr.2.1 (le_bot_iff.1 (h ▸ S.V_le_T))
 
 theorem s1347_thompsonJ_not_le_pCoreOf (S : A6.Setting134 G T L V)
     (he : Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* alternatingGroup (Fin 6))) {H₁ H₂ : Subgroup G}
@@ -23,8 +26,8 @@ theorem s1347_thompsonJ_not_le_pCoreOf (S : A6.Setting134 G T L V)
   intro hle
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hOT : pCoreOf 2 Y ≤ T :=
-    pCoreOf_two_le_of_isSylowTwoOf (A5.isSylowTwoOf_of_le S.h13.sylow hTY)
-  have hJeq : thompsonJ (pCoreOf 2 Y) = thompsonJ T := B6.thompsonJ_eq_of_le hle hOT
+    F53Push.pCoreOf_le_of_sylow (A5.isSylowTwoOf_of_le S.h13.sylow hTY)
+  have hJeq : thompsonJ (pCoreOf 2 Y) = thompsonJ T := GammaExtra.thompsonJ_eq_of_le hle hOT
   have hYJ : Y ≤ normalizer (thompsonJ T : Set G) := by
     rw [← hJeq]
     exact (le_normalizer_pCoreOf 2 Y).trans (normalizer_le_normalizer_thompsonJ _)
@@ -46,7 +49,7 @@ theorem s1347_thompsonJ_not_le_R (S : A6.Setting134 G T L V)
   intro hle
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hJeq : thompsonJ (pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T)) = thompsonJ T :=
-    B6.thompsonJ_eq_of_le hle (NQS134.s134_R_le_T S)
+    GammaExtra.thompsonJ_eq_of_le hle (NQS134.s134_R_le_T S)
   have h1 : L₁Of L (fsuV1 T V) ⊔ T ≤ normalizer (thompsonJ T : Set G) := by
     rw [← hJeq]
     exact (le_normalizer_pCoreOf 2 _).trans (normalizer_le_normalizer_thompsonJ _)
@@ -67,23 +70,6 @@ theorem s1347_iii_pCoreOf_ne (S : A6.Setting134 G T L V)
   rw [heq]
   exact le_pCoreOf_of_le_normalizer 2 ((B6.thompsonJ_le T).trans le_sup_right)
     ((sup_le hY₂H hTH).trans hJ) (S.h13.sylow.1.to_le (B6.thompsonJ_le T))
-
-omit [Finite G] in
-theorem mem_normalizer_sup_u3 {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ h : G, h ∈ normalizer (A : Set G) → h ∈ normalizer (B : Set G) →
-      ∀ x ∈ A ⊔ B, h * x * h⁻¹ ∈ A ⊔ B := by
-    intro h hA' hB' x hx
-    have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj h).toMonoidHom := by
-      refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-      · show h * a * h⁻¹ ∈ A ⊔ B
-        exact mem_sup_left ((mem_normalizer_iff.1 hA' a).1 ha)
-      · show h * b * h⁻¹ ∈ A ⊔ B
-        exact mem_sup_right ((mem_normalizer_iff.1 hB' b).1 hb)
-    exact hle hx
-  exact B6.mem_normalizer_of_forall_mem (key g hA hB) fun x hx => by
-    have := key g⁻¹ (inv_mem hA) (inv_mem hB) x hx
-    simpa using this
 
 theorem s134_comm_thompsonJ_L1 (S : A6.Setting134 G T L V)
     (he : Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* alternatingGroup (Fin 6)))
@@ -123,17 +109,17 @@ theorem s134_comm_thompsonJ_L1 (S : A6.Setting134 G T L V)
             hle (commutator_mem_commutator hg ha)
           have e : g * a * g⁻¹ = (g * a * g⁻¹ * a⁻¹) * a := by group
           rw [e]
-          exact mul_mem (mem_sup_right h1) (mem_sup_left ha)
+          exact mul_mem (Subgroup.mem_sup_right h1) (Subgroup.mem_sup_left ha)
         · show g * o * g⁻¹ ∈ thompsonJ T ⊔ pCoreOf 2 (L₁Of L (fsuV1 T V))
-          exact mem_sup_right ((mem_normalizer_iff.1 (le_normalizer_pCoreOf 2 _ hg) o).1 ho)
+          exact Subgroup.mem_sup_right ((mem_normalizer_iff.1 (le_normalizer_pCoreOf 2 _ hg) o).1 ho)
       exact hle' hx
     have hPN : L₁Of L (fsuV1 T V) ⊔ T ≤
         normalizer ((thompsonJ T ⊔ pCoreOf 2 (L₁Of L (fsuV1 T V)) : Subgroup G) : Set G) := by
       refine sup_le (fun l hl => ?_) (fun t ht => ?_)
-      · exact B6.mem_normalizer_of_forall_mem (key l hl) fun x hx => by
+      · exact r5e_mem_normalizer_of_conj (key l hl) fun x hx => by
           have := key l⁻¹ (inv_mem hl) x hx
           simpa using this
-      · exact mem_normalizer_sup_u3
+      · exact mem_normalizer_sup_of_mem
           (normalizer_le_normalizer_thompsonJ T (le_normalizer ht))
           (normalizer_le_normalizer_pCoreOf 2 _ (hTL ht))
     exact le_sup_left.trans (le_pCoreOf_of_le_normalizer 2
@@ -154,7 +140,7 @@ theorem s134_comm_thompsonJ_L1 (S : A6.Setting134 G T L V)
   refine le_antisymm hCL ?_
   calc L₁Of L (fsuV1 T V) = oTwoRes (L₁Of L (fsuV1 T V)) := (S14.oTwoRes_idem _).symm
     _ ≤ oTwoRes (⁅L₁Of L (fsuV1 T V), thompsonJ T⁆ ⊔ pCoreOf 2 (L₁Of L (fsuV1 T V))) :=
-      oTwoRes_mono' hsup
+      ASVolI.burnsideF4j_oTwoRes_mono hsup
     _ ≤ ⁅L₁Of L (fsuV1 T V), thompsonJ T⁆ := oTwoRes_sup_le' (pCoreOf_isPGroup 2 _) hON
 
 theorem s1347_not_comm_of (S : A6.Setting134 G T L V)
@@ -173,18 +159,18 @@ theorem s1347_not_comm_of (S : A6.Setting134 G T L V)
       · show g * y * g⁻¹ ∈ Y₂ ⊔ Q
         have e : g * y * g⁻¹ = y * (y⁻¹ * g * y⁻¹⁻¹ * g⁻¹) := by group
         rw [e]
-        exact mul_mem (mem_sup_left hy) (mem_sup_right (hcomm y⁻¹ (inv_mem hy) g hg))
+        exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right (hcomm y⁻¹ (inv_mem hy) g hg))
       · show g * o * g⁻¹ ∈ Y₂ ⊔ Q
-        exact mem_sup_right ((mem_normalizer_iff.1 (hL₁Q hg) o).1 ho)
+        exact Subgroup.mem_sup_right ((mem_normalizer_iff.1 (hL₁Q hg) o).1 ho)
     exact hle hx
   have hL₁N : L₁Of L (fsuV1 T V) ≤ normalizer ((Y₂ ⊔ Q : Subgroup G) : Set G) := fun l hl =>
-    B6.mem_normalizer_of_forall_mem (key l hl) fun x hx => by
+    r5e_mem_normalizer_of_conj (key l hl) fun x hx => by
       have := key l⁻¹ (inv_mem hl) x hx
       simpa using this
   have hres : oTwoRes (Y₂ ⊔ Q) = Y₂ := by
     refine le_antisymm (oTwoRes_sup_le' hQ2 (hQT.trans hTN)) ?_
     calc Y₂ = oTwoRes Y₂ := hY₂.symm
-      _ ≤ oTwoRes (Y₂ ⊔ Q) := oTwoRes_mono' le_sup_left
+      _ ≤ oTwoRes (Y₂ ⊔ Q) := ASVolI.burnsideF4j_oTwoRes_mono le_sup_left
   have hL₁Y : L₁Of L (fsuV1 T V) ≤ normalizer (Y₂ : Set G) := by
     have := hL₁N.trans (normalizer_le_normalizer_oTwoRes _)
     rwa [hres] at this

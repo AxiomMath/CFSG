@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepQuot
 import CFSG.RankThree.PartTwo.Sec4.LThreePiAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -57,7 +59,7 @@ theorem mem_map_of_commute_of_coprime (A : Subgroup G) (hAF : A ∈ partTwoF G) 
       exact QuotientGroup.eq.mp h2.symm
     simpa using hNC _ h3
   obtain ⟨y, hy, hyA⟩ := exists_commute_mem_coset148 (k := (j : G))
-    (isPGroup_three_of_pow148 hA3) hN3 hBN hk
+    (isPGroup_three_of_pow_three hA3) hN3 hBN hk
   obtain ⟨t, ht, hte⟩ := Subgroup.mem_map.mp hy
   have hyC : y ∈ C := by
     have h1 : (j : G)⁻¹ * y ∈ C := by
@@ -89,7 +91,7 @@ theorem mem_map_of_commute_of_coprime (A : Subgroup G) (hAF : A ∈ partTwoF G) 
         rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h5
         exact h5
       exact hNC _ h6
-    refine eq_one_of_pow_three_pow_eq_one148 hN3 h1 (k := k) ?_
+    refine eq_one_of_pow_three_pow hN3 h1 (k := k) ?_
     rw [← pow_mul, show 3 * 3 ^ k = 3 ^ k * 3 by ring, pow_mul, hv, one_pow]
   have hvA : ∀ a ∈ A, a * y ^ m = y ^ m * a := fun a ha => (Commute.pow_right (hyA a ha) m).eq
   have hvAm : y ^ m ∈ A :=

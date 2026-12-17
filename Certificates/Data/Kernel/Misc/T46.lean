@@ -151,3 +151,11 @@ where
 end CFSG.KC.Misc.T46
 
 end
+
+namespace CFSG.KC.Misc.Lines
+open CFSG.KC.Misc.T46
+set_option exponentiation.threshold 1000
+
+public theorem crdK_lt (c i : Nat) : crdK c i < 4 := Nat.mod_lt _ (by decide)
+
+end CFSG.KC.Misc.Lines

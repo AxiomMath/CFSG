@@ -18,13 +18,6 @@ variable [Finite G] {z : G} (S : JWSetup z)
 
 abbrev Nbar : Type := ↥S.Ng ⧸ S.Mg.subgroupOf S.Ng
 
-theorem u43_odd_card_oddCore {K : Type} [Group K] [Finite K] : Odd (Nat.card (CFSG.oddCore K)) := by
-  rw [CFSG.BrauerSuzuki.Helpers.odd_natCard_iff_no_involution]
-  intro x hx
-  have := CFSG.Adapters.odd_orderOf_of_mem_oddCore x.2
-  rw [Subgroup.orderOf_coe, hx] at this
-  exact absurd this (by decide)
-
 theorem Mg_le_oddCore_Ng : S.Mg.subgroupOf S.Ng ≤ CFSG.oddCore ↥S.Ng := by
   have hodd : Odd (Nat.card (S.Mg.subgroupOf S.Ng)) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe S.Mg_le_Ng).toEquiv]
@@ -37,7 +30,7 @@ theorem oddCore_Ng : CFSG.oddCore ↥S.Ng = S.Mg.subgroupOf S.Ng := by
   set Yg : Subgroup G := Y.map S.Ng.subtype with hYg
   have hcard : Nat.card Yg = Nat.card Y :=
     Subgroup.card_map_of_injective S.Ng.subtype_injective
-  have hYodd : Odd (Nat.card Y) := u43_odd_card_oddCore
+  have hYodd : Odd (Nat.card Y) := OddTranspositions.oddCore_odd_cfsg
   have hconj : ∀ g : G, g ∈ S.Ng → ∀ x ∈ Yg, g * x * g⁻¹ ∈ Yg := by
     rintro g hg _ ⟨y, hy, rfl⟩
     refine ⟨⟨g, hg⟩ * y * ⟨g, hg⟩⁻¹, ?_, rfl⟩
@@ -73,7 +66,7 @@ theorem oddCore_Nbar : CFSG.oddCore S.Nbar = ⊥ := by
       exact hx2 ▸ pow_orderOf_eq_one _
     have hπx : π x ∈ CFSG.oddCore S.Nbar := x.2
     have hπ2 : (π x) ^ 2 = 1 := by rw [← map_pow, hx, map_one]
-    have hodd1 : Odd (orderOf (π x)) := CFSG.Adapters.odd_orderOf_of_mem_oddCore hπx
+    have hodd1 : Odd (orderOf (π x)) := OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore hπx
     have hdvd : orderOf (π x) ∣ 2 := orderOf_dvd_of_pow_eq_one hπ2
     have h1 : orderOf (π x) = 1 := by
       rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
@@ -84,7 +77,7 @@ theorem oddCore_Nbar : CFSG.oddCore S.Nbar = ⊥ := by
     have hxM : (x : ↥S.Ng) ∈ CFSG.oddCore ↥S.Ng := by
       rw [S.oddCore_Ng]
       exact (QuotientGroup.eq_one_iff _).mp hπ1
-    have := CFSG.Adapters.odd_orderOf_of_mem_oddCore hxM
+    have := OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore hxM
     rw [Subgroup.orderOf_coe, hx2] at this
     exact absurd this (by decide)
   have hle : Y' ≤ CFSG.oddCore ↥S.Ng := CFSG.BrauerSuzuki.Helpers.normal_odd_le_oddCore _ hnorm hodd

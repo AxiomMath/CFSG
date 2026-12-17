@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCoverBridge
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusSwap
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -157,7 +159,7 @@ theorem mem_image_iff_smul_pointFamily {n : ℕ} (hn : 4 ≤ n) [CharP k 2]
     δ ∈ matrixProjectiveImage (coordinateQuadPlus n k) ↔
       δ • projectivePointFamily (coordinateQuadPlus n k) =
         projectivePointFamily (coordinateQuadPlus n k) := by
-  obtain ⟨f, hf, hk⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := k)
+  obtain ⟨f, hf, hk⟩ := spFlag_card_eq_two_pow (K := k)
   have hmod : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadPlus n k)))
       .POmegaPlus n 2 f :=
     ⟨⟨Nat.prime_two, hf, hn⟩, k, inferInstance, inferInstance, hk, ⟨MulEquiv.refl _⟩⟩

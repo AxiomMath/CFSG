@@ -7,6 +7,12 @@ public import CFSG.CGT.Timmesfeld75.Sec4CaseIGDich
 public import CFSG.CGT.T75D.ComponentSplit
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
 public import CFSG.GroupTheory.PCore.FixedSubgroupCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -194,11 +200,6 @@ theorem Cor2BetaB4Core.exists_sylow (h : Cor2BetaB4Core K) (P : Sylow 2 Y) :
   rw [hPK, Subgroup.mem_subgroupOf, Subgroup.mem_inf]
   exact ⟨fun h => h.1, fun h => ⟨h, x.2⟩⟩
 
-theorem cor2Beta_b4_mem_smul {A : Type} [Group A] (T : Sylow 2 A) (g y : A) :
-    y ∈ ((g • T : Sylow 2 A) : Subgroup A) ↔ g⁻¹ * y * g ∈ (T : Subgroup A) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp [MulAut.smul_def]
-
 theorem Cor2BetaB4Core.exists_conj (h : Cor2BetaB4Core K) (P P' : Sylow 2 Y) :
     ∃ k ∈ K, ∀ x ∈ K, x ∈ (P' : Subgroup Y) → k * x * k⁻¹ ∈ (P : Subgroup Y) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -285,27 +286,6 @@ theorem cor2Beta_b4_abelian (T : Sylow 2 A) (hZT : Subgroup.center A ≤ (T : Su
   intro a ha b hb
   exact (Subgroup.mem_centralizer_iff.mp (key a ha) b hb).symm
 
-theorem cor2Beta_b4_isPGroup_zpowers {M : Type} [Group M] {u : M} (hu : u * u = 1) :
-    IsPGroup 2 (Subgroup.zpowers u) := by
-  intro g
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  have hu2 : u ^ 2 = 1 := by rw [sq]; exact hu
-  rw [Subgroup.coe_pow, ← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul]
-  simp [hu2]
-
-theorem cor2Beta_b4_isPGroup_pair {M : Type} [Group M] {u v : M} (hu : u * u = 1) (hv : v * v = 1)
-    (huv : u * v = v * u) : IsPGroup 2 (Subgroup.zpowers u ⊔ Subgroup.zpowers v : Subgroup M) := by
-  have hnorm : Subgroup.zpowers v ≤ Subgroup.normalizer (Subgroup.zpowers u : Set M) := by
-    refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
-    rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
-    intro h hh
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-    exact ((Commute.zpow_left (show Commute u v from huv) k)).eq
-  rw [sup_comm]
-  exact (cor2Beta_b4_isPGroup_zpowers hv).to_sup_of_normal_right'
-    (cor2Beta_b4_isPGroup_zpowers hu) hnorm
-
 theorem cor2Beta_b4_lift_commute (T : Sylow 2 A) (hZT : Subgroup.center A ≤ (T : Subgroup A))
     (hTab : ∀ a ∈ (T : Subgroup A), ∀ b ∈ (T : Subgroup A), a * b = b * a)
     {τ : A} (_hτT : τ ∈ (T : Subgroup A)) (hτ2 : τ * τ ∈ Subgroup.center A) (x₀ : A)
@@ -329,7 +309,7 @@ theorem cor2Beta_b4_lift_commute (T : Sylow 2 A) (hZT : Subgroup.center A ≤ (T
   have hy2 : q (x₀ * τ * x₀⁻¹) * q (x₀ * τ * x₀⁻¹) = 1 := by
     rw [← map_mul, hττ, map_mul]
     exact hs2
-  have hR := cor2Beta_b4_isPGroup_pair hs2 hy2 hy.symm
+  have hR := isPGroup_two_zpowers_sup hs2 hy2 hy.symm
   obtain ⟨Q, hRQ⟩ := hR.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (A ⧸ Subgroup.center A) (T.mapSurjective hq0) Q
   obtain ⟨x₁, rfl⟩ := hq0 g
@@ -714,26 +694,6 @@ end ClaimData
 
 section Transport
 
-theorem cor2Beta_b4_quotCenter_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B) :
-    Nonempty ((A ⧸ Subgroup.center A) ≃* (B ⧸ Subgroup.center B)) := by
-  refine ⟨QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e ?_⟩
-  ext x
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨g', rfl⟩ := e.surjective g
-    have := Subgroup.mem_center_iff.mp ha g'
-    simpa using congrArg e this
-  · intro hx
-    refine ⟨e.symm x, ?_, by simp⟩
-    show e.symm x ∈ Subgroup.center A
-    rw [Subgroup.mem_center_iff]
-    intro g
-    apply e.injective
-    have := Subgroup.mem_center_iff.mp hx (e g)
-    simpa using this
-
 theorem cor2Beta_b4_isBender_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (h : CFSG.BenderSuzuki.IsBenderGroup X) : CFSG.BenderSuzuki.IsBenderGroup Y := by
   rcases h with ⟨n, hn, e'⟩ | ⟨n, hn, e'⟩ | ⟨n, hn, e'⟩
@@ -798,11 +758,11 @@ theorem cor2Beta_b4_final {X : Type} [Group X] [Finite X] {Hb Kb : Subgroup X} [
   obtain ⟨hWS, hsc⟩ := CFSG.LargeExtraspecial.S11.wcl_stronglyClosed S htS htc hab
   set KY : Subgroup ↥Hb := Kb.subgroupOf Hb with hKY
   let eK : ↥KY ≃* ↥Kb := Subgroup.subgroupOfEquivOfLe hKH
-  obtain ⟨eQ⟩ := cor2Beta_b4_quotCenter_equiv eK
+  obtain ⟨eQ⟩ := psimple_equiv eK
   have := hKs
   have hKYs : IsSimpleGroup (↥KY ⧸ Subgroup.center ↥KY) := eQ.isSimpleGroup
   have hGtY : goldschmidtSimpleType (↥KY ⧸ Subgroup.center ↥KY) :=
-    CFSG.CGT.T75D.goldschmidtSimpleType_of_mulEquiv eQ.symm hGt
+    Goldschmidt.goldschmidtSimpleType_congr eQ.symm hGt
   obtain ⟨g₀, y₀, hy₀K, hy₀⟩ := cor2Beta_b4_noncentral_conj (t := t) (hKH.trans hHt) hKs
   set S' : Sylow 2 X := g₀ • S with hS'
   set t' : X := g₀ * t * g₀⁻¹ with ht'
@@ -1001,12 +961,6 @@ theorem cor2Beta_b4_central_two_power {Y : Type} [Group Y] [Finite Y]
   rw [hO] at hRle
   exact Subgroup.mem_bot.mp (hRle (Subgroup.mem_zpowers w))
 
-theorem cor2Beta_b4_isComponentOf_top {X : Type} [Group X] {Kb Hb : Subgroup X}
-    (hK : IsComponentOf Kb Hb) : IsComponentOf (Kb.subgroupOf Hb) (⊤ : Subgroup ↥Hb) :=
-  (CFSG.isComponent_iff_open _).mp
-    ((CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hK.1).mp
-      (CFSG.Assembly.isComponentOf_iff_open.mpr hK))
-
 theorem cor2Beta_b4_core_of_goldschmidt {Q Y : Type} [Group Q] [Group Y] [Finite Y] (ψ : Q ≃* Y)
     (ha : CFSG.Open.pCore 2 Q ⊔ goldschmidtLayer Q = ⊤)
     (hc : ∀ K' : Subgroup Q, IsComponentOf K' ⊤ →
@@ -1049,8 +1003,8 @@ theorem cor2Beta_b4_core_of_goldschmidt {Q Y : Type} [Group Q] [Group Y] [Finite
     exact cor2Beta_b4_central_two_power hO hcen
   have hG := hc K' hK'c
   let e1 : ↥K ≃* ↥K' := K.equivMapOfInjective ψ.symm.toMonoidHom ψ.symm.injective
-  obtain ⟨e2⟩ := cor2Beta_b4_quotCenter_equiv e1
-  exact ⟨⟨hfac, htwo⟩, CFSG.CGT.T75D.goldschmidtSimpleType_of_mulEquiv e2.symm hG⟩
+  obtain ⟨e2⟩ := psimple_equiv e1
+  exact ⟨⟨hfac, htwo⟩, Goldschmidt.goldschmidtSimpleType_congr e2.symm hG⟩
 
 end Glue
 
@@ -1085,9 +1039,9 @@ theorem cor2Beta_b4_oddCore_bot {G : Type} [Group G] [Finite G] (H N : Subgroup 
     (hN : N = CFSG.Goldschmidt.oddCoreOf H) :
     goldschmidtOddCore ↥(H.map (QuotientGroup.mk' N)) = ⊥ := by
   obtain ⟨ψ⟩ := cor2Beta_b4_psi H N hN
-  rw [CFSG.Goldschmidt.goldschmidtOddCore_eq_pPrimeCore]
+  rw [EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
   refine CFSG.pPrimeCore_eq_bot_of_mulEquiv 2 ψ ?_
-  rw [← CFSG.Goldschmidt.goldschmidtOddCore_eq_pPrimeCore]
+  rw [← EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
   exact CFSG.Goldschmidt.goldschmidtOddCore_quotient_eq_bot ↥H
 
 theorem cor2Beta_b4_wcl_map {G : Type} [Group G] [Finite G] {N : Subgroup G} [N.Normal]
@@ -1156,14 +1110,14 @@ theorem cor2Beta_component_data {G : Type} [Group G] [Finite G]
   obtain ⟨ψ⟩ := cor2Beta_b4_psi M N hN
   have hKc := cor2Beta_b4_isComponentOf_top hK
   obtain ⟨hcore, hGtY⟩ := cor2Beta_b4_core_of_goldschmidt ψ ha hc hOY hKc
-  obtain ⟨eQ⟩ := cor2Beta_b4_quotCenter_equiv
+  obtain ⟨eQ⟩ := psimple_equiv
     (Subgroup.subgroupOfEquivOfLe hKH : ↥(Kb.subgroupOf (M.map (QuotientGroup.mk' N))) ≃* ↥Kb)
   have hGt : goldschmidtSimpleType (↥Kb ⧸ Subgroup.center ↥Kb) :=
-    CFSG.CGT.T75D.goldschmidtSimpleType_of_mulEquiv eQ hGtY
+    Goldschmidt.goldschmidtSimpleType_congr eQ hGtY
   have hKs : IsSimpleGroup (↥Kb ⧸ Subgroup.center ↥Kb) := hK.2.2.2
   have ht1 : QuotientGroup.mk' N t ≠ 1 := by
     intro h
-    exact hs.ne_one (cor2Beta_eq_one_of_odd hNodd ((QuotientGroup.eq_one_iff _).mp h) hs.sq)
+    exact hs.ne_one (eq_one_of_mul_self_of_odd hNodd ((QuotientGroup.eq_one_iff _).mp h) hs.sq)
   have ht2 : QuotientGroup.mk' N t * QuotientGroup.mk' N t = 1 := by
     rw [← map_mul, hs.sq, map_one]
   have htS : QuotientGroup.mk' N t ∈ (Sylow.mapSurjective hπs S : Subgroup (G ⧸ N)) :=
@@ -1175,7 +1129,7 @@ theorem cor2Beta_component_data {G : Type} [Group G] [Finite G]
   have hwcl := cor2Beta_b4_wcl_map hNodd hs.ne_one hs.sq
   have hab : IsMulCommutative ↥(CFSG.LargeExtraspecial.S11.wcl (QuotientGroup.mk' N t)) := by
     rw [← hwcl]
-    exact CFSG.Goldschmidt.isMulCommutative_map hs.abelian _
+    exact isMulCommutative_map_conjSub hs.abelian _
   have hHt : M.map (QuotientGroup.mk' N) ≤ Subgroup.normalClosure
       ({QuotientGroup.mk' N t} : Set (G ⧸ N)) := by
     rw [hMH, hHbt]

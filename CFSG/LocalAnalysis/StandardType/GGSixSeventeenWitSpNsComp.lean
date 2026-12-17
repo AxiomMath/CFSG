@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KC.SymplecticIsotypicBlocks
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryOrder
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelSLCompParts
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -42,10 +43,6 @@ theorem exists_pow_mul_pow_eq_one {E : Type*} [Field E] {p : ℕ} (hp : p.Prime)
 
 variable {r : ℕ} {K : Type} [Field K]
 
-theorem spSupported_le_centralizer (x : StatedSp r K) (O : Set K[X]) :
-    spSupported x O ≤ Subgroup.centralizer ({x} : Set (StatedSp r K)) := fun _ hg =>
-  Subgroup.mem_centralizer_singleton_iff.mpr (mem_spSupported.mp hg).1
-
 theorem spSupported_normalized (x : StatedSp r K) (O : Set K[X]) :
     ∀ m ∈ Subgroup.centralizer ({x} : Set (StatedSp r K)), ∀ g ∈ spSupported x O,
       m * g * m⁻¹ ∈ spSupported x O := by
@@ -76,8 +73,8 @@ theorem exists_le_spSupported [Finite K] {ℓ f p : ℕ} {x : StatedSp r K}
       spSupported x (O : Set K[X]) ≤ Subgroup.centralizer (L : Set (StatedSp r K)) := by
     rintro ⟨O, hO⟩
     obtain ⟨h, hh, rfl⟩ := hO
-    rcases CoordSL.le_or_commutator_eq_bot_of_normal hL (spSupported_le_centralizer x _)
-      (normal_subgroupOf_of_normalized (spSupported_le_centralizer x _)
+    rcases CoordSL.le_or_commutator_eq_bot_of_normal hL (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.spSupported_le_centralizer x _)
+      (normal_subgroupOf_of_normalized (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.spSupported_le_centralizer x _)
         (spSupported_normalized x _)) with h1 | h1
     · exact absurd h1 (hno h hh)
     · rw [Subgroup.commutator_comm] at h1
@@ -144,7 +141,7 @@ theorem eq_spPull_of_le [Finite K] {x : StatedSp r K} {h : K[X]} {L : Subgroup (
   have hLq : CFSG.IsQuasisimple ↥L :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native L).1 hL.2.2
   have hLP : L ≤ spPull x h := by
-    rw [← LayerFacts.ggCommutator_eq_of_isQuasisimple hLq]
+    rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hLq]
     exact (Subgroup.commutator_mono hLO hLO).trans (commutator_le_spPull x h)
   have hPc := SpNonsplitComp.isComponentOf_of_normalizes (spPull_le_centralizer x h)
     (spPull_normalized x h) hq
@@ -207,10 +204,10 @@ theorem fixed_case [Finite K] [CharP K 2] {f p : ℕ} (hK : Nat.card K = 2 ^ f) 
   ·
     obtain ⟨hq, hodd⟩ := spFixed_four_two h42.2 blocks h42.1
     have hLP : L ≤ ⁅spFixedFactor x, spFixedFactor x⁆ := by
-      rw [← LayerFacts.ggCommutator_eq_of_isQuasisimple hLq]
+      rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hLq]
       exact Subgroup.commutator_mono hLF hLF
-    have hn := SpNonsplitComp.normalized_commutator (spFixedFactor_normalized x)
-    have hLeq := key _ hLP ((commutator_le_self _).trans (spFixedFactor_le_centralizer x)) hn hq
+    have hn := normalized_commutator (spFixedFactor_normalized x)
+    have hLeq := key _ hLP ((Subgroup.commutator_le_self _).trans (spFixedFactor_le_centralizer x)) hn hq
     refine ⟨fun m hm g hg => ?_, fun u hu hup => ?_⟩
     · rw [hLeq] at hg ⊢
       exact hn m hm g hg
@@ -292,10 +289,6 @@ theorem isQuasisimple_spPull_selfDual {f d : ℕ} {x : StatedSp r K} {h : primar
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
     (comapSpLinEquiv _ (fun _ hg => spLin_mem_sesq_of_mem_specialBlock hg)).symm hSB
 
-theorem card_primeFactors_unitary_two {n : ℕ} (hn : n = 18 ∨ n = 648) :
-    n.primeFactors.card ≤ 2 :=
-  LayerCores.card_primeFactors_small hn
-
 open CFSG.LocalAnalysis.ComponentInitial in
 theorem isSolvable_spSupported_selfDual [Finite K] {f d : ℕ} {x : StatedSp r K}
     {h : primaryFactors (spEnd x)} (hE : UnitaryFieldData 2 (f * d) (AdjoinRoot (h : K[X])))
@@ -325,7 +318,7 @@ theorem isSolvable_spSupported_selfDual [Finite K] {f d : ℕ} {x : StatedSp r K
   have hcard : Nat.card ↥(spSupported x {(h : K[X])}) = Nat.card (sesqUnitaryGroup Hf) :=
     Nat.card_congr φ.toEquiv
   exact CFSG.LocalAnalysis.ComponentInitial.isSolvable_of_card_primeFactors_le_two
-    (hcard ▸ card_primeFactors_unitary_two hcardU)
+    (hcard ▸ CFSG.StandardType.LayerCores.card_primeFactors_small hcardU)
 
 theorem isQuasisimple_spPull_of_le [Finite K] {f p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
     {x : StatedSp r K} (blocks : SpPrimaryBlocks 2 f p x (proj r K x))
@@ -385,7 +378,7 @@ theorem isQuasisimple_spPull_of_le [Finite K] {f p : ℕ} (hp : p.Prime) (hp2 : 
       omega
     have : Finite (AdjoinRoot (h : K[X])) := Nat.finite_of_card_ne_zero (by omega)
     have facts := spBlockFacts_of_paired ((spOrbitEquiv x rfl).trans φ) (fun g v hv => by
-      rw [MulEquiv.trans_apply, hφ, spEnd_orbitEquiv]) (exists_finset_card_four_of_card hcard4)
+      rw [MulEquiv.trans_apply, hφ, spEnd_orbitEquiv]) (exists_finset_card_four_of_le hcard4)
     by_cases hm : 2 ≤ primaryMultiplicity (spEnd x) (h : K[X])
     · exact spPull_isQuasisimple facts hm
     · exfalso

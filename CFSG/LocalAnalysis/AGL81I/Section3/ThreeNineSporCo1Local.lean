@@ -2,13 +2,15 @@ module
 
 public import CFSG.RankThree.PartOne.SPOR.Co1FiveFixed
 public import CFSG.RankThree.PartOne.SPOR.Co1SylowGenSound
-public import Certificates.Certificate1322150
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1FiveA
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1FiveB
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1FiveC
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1Census
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1Thirteen
 public import Certificates.Certificate13670
+import Certificates.Kernel.Co1Syl5.Glue
+import Certificates.Kernel.Co1Syl5.Glue14962
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
   instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
@@ -25,12 +27,6 @@ open CFSG.HardMathSupport.Dickson.I271.TabCo1FiveA
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1F
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1Thirteen
-
-private theorem card_center_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H) :
-    Nat.card (Subgroup.center G) = Nat.card (Subgroup.center H) := by
-  let c : Subgroup.center G ≃* Subgroup.center H := Subgroup.centerCongr e
-  let ee : ↥(Subgroup.center G) ≃ ↥(Subgroup.center H) := c.toEquiv
-  exact Nat.card_congr ee
 
 private theorem center_card_eq_five {G : Type} [Group G] [Finite G] {P : Subgroup G} {x : G}
     (hP : Nat.card ↥P = 625) (hx5 : x ^ 5 = 1)
@@ -162,7 +158,7 @@ theorem card_center_sylow_Co1
       CFSG.Sporadic.Co1.card_Co1
     rw [hco1]
     have hnum : (4157776806543360000 : ℕ) = 5 ^ 4 * 6652442890469376 := by norm_num
-    rw [hnum, Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+    rw [hnum, Nat.factorization_mul (by positivity) (by positivity), add_apply,
       Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   let S : Sylow 5 (Carrier .Co1) := Sylow.ofCard P (by rw [hPcard, hfac]; norm_num)
@@ -172,10 +168,10 @@ theorem card_center_sylow_Co1
   let Qe : Sylow 5 (Carrier .Co1) := Q.mapSurjective (f := e.toMonoidHom) e.surjective
   have h1 : Nat.card (Subgroup.center ↥(Q : Subgroup L)) =
       Nat.card (Subgroup.center ↥((Q : Subgroup L).map e.toMonoidHom)) :=
-    card_center_mulEquiv (MulEquiv.subgroupMap e (Q : Subgroup L))
+    card_center_transfer (MulEquiv.subgroupMap e (Q : Subgroup L))
   have h2 : Nat.card (Subgroup.center ↥((Q : Subgroup L).map e.toMonoidHom)) =
       Nat.card (Subgroup.center ↥(S : Subgroup (Carrier .Co1))) :=
-    card_center_mulEquiv (Sylow.equiv Qe S)
+    card_center_transfer (Sylow.equiv Qe S)
   rw [h1, h2, hScenter]
 
 theorem exists_sylow_generators_Co1
@@ -184,7 +180,7 @@ theorem exists_sylow_generators_Co1
     ∃ g₁ g₂ : L, g₁ ^ 5 = 1 ∧ g₂ ^ 5 = 1 ∧
       Nat.card (Subgroup.closure ({g₁, g₂} : Set L)) = 5 ^ 4 := by
   obtain ⟨a₁, a₂, h1, h2, h3⟩ := co1SylowGen_sound co1Iota co1Iota_injective
-    co1_base_rep co1_base_mem co1_sylow_check Certificates.certificate1322150
+    co1_base_rep co1_base_mem CertificateChecks.KernelCo1Syl5.check14962 CertificateChecks.KernelCo1Syl5.check
   set b₁ : Carrier .Co1 := a₁ with hb₁
   set b₂ : Carrier .Co1 := a₂ with hb₂
   have h1' : b₁ ^ 5 = 1 := h1
@@ -207,10 +203,10 @@ theorem card_centralizer_Co1_of_five_central
     (e : L ≃* Carrier .Co1) {z : L} (hz : orderOf z = 5)
     (h54 : 5 ^ 4 ∣ Nat.card (Subgroup.centralizer ({z} : Set L))) :
     Nat.card (Subgroup.centralizer ({z} : Set L)) = 15000 := by
-  have hG : GOK := Certificates.certificate13670
+  have hG : GOK := CertificateChecks.KernelCo1FiveK.globalOK_eq_true
   have hcard : Nat.card (Subgroup.centralizer ({z} : Set L)) =
       Nat.card (Subgroup.centralizer ({co1MatEquiv (e z)} : Set ↥GA)) :=
-    (card_centralizer_mulEquiv e z).symm.trans (card_centralizer_co1 (e z))
+    (card_centralizer_map_equiv e z).symm.trans (card_centralizer_co1 (e z))
   have hs5 : orderOf (co1MatEquiv (e z)) = 5 :=
     (orderOf_co1MatEquiv (e z)).trans ((MulEquiv.orderOf_eq e z).trans hz)
   have h54s : 5 ^ 4 ∣ Nat.card (Subgroup.centralizer ({co1MatEquiv (e z)} : Set ↥GA)) :=
@@ -219,31 +215,31 @@ theorem card_centralizer_Co1_of_five_central
   · exfalso
     have hdvd : 604800 ∣
         Nat.card (Subgroup.centralizer ({co1MatEquiv (e z)} : Set ↥GA)) :=
-      (card_centralizer_conj c (co1MatEquiv (e z))) ▸ fiveA_card_cent_dvd _ hc
+      (natCard_centralizer_conj c (co1MatEquiv (e z))) ▸ fiveA_card_cent_dvd _ hc
     have hlcm : 15120000 ∣
         Nat.card (Subgroup.centralizer ({co1MatEquiv (e z)} : Set ↥GA)) := by
       have h := Nat.lcm_dvd hdvd h54s
       have hnum : Nat.lcm 604800 (5 ^ 4) = 15120000 := by norm_num
       rwa [hnum] at h
     have hupper : Nat.card (Subgroup.centralizer ({co1MatEquiv (e z)} : Set ↥GA)) ≤ 3024000 :=
-      (card_centralizer_conj c (co1MatEquiv (e z))).symm.le.trans (card_cent_fiveA_le _ hc)
+      (natCard_centralizer_conj c (co1MatEquiv (e z))).symm.le.trans (card_cent_fiveA_le _ hc)
     have := Nat.le_of_dvd (by norm_num) hlcm
     omega
   · exfalso
     have hdvd : 36000 ∣
         Nat.card (Subgroup.centralizer ({co1MatEquiv (e z)} : Set ↥GA)) :=
-      (card_centralizer_conj c (co1MatEquiv (e z))) ▸ fiveB_card_cent_dvd _ hc
+      (natCard_centralizer_conj c (co1MatEquiv (e z))) ▸ fiveB_card_cent_dvd _ hc
     have hlcm : 180000 ∣
         Nat.card (Subgroup.centralizer ({co1MatEquiv (e z)} : Set ↥GA)) := by
       have h := Nat.lcm_dvd hdvd h54s
       have hnum : Nat.lcm 36000 (5 ^ 4) = 180000 := by norm_num
       rwa [hnum] at h
     have hupper : Nat.card (Subgroup.centralizer ({co1MatEquiv (e z)} : Set ↥GA)) ≤ 36000 :=
-      (card_centralizer_conj c (co1MatEquiv (e z))).symm.le.trans (card_cent_fiveB_le _ hc)
+      (natCard_centralizer_conj c (co1MatEquiv (e z))).symm.le.trans (card_cent_fiveB_le _ hc)
     have := Nat.le_of_dvd (by norm_num) hlcm
     omega
   · have heq : Nat.card (Subgroup.centralizer ({co1MatEquiv (e z)} : Set ↥GA)) = 15000 :=
-      (card_centralizer_conj c (co1MatEquiv (e z))).symm.trans (fiveC_card_cent_eq _ hc)
+      (natCard_centralizer_conj c (co1MatEquiv (e z))).symm.trans (fiveC_card_cent_eq _ hc)
     rw [hcard, heq]
 
 theorem card_centralizer_Co1_thirteen
@@ -252,6 +248,6 @@ theorem card_centralizer_Co1_thirteen
     Nat.card (Subgroup.centralizer ({x} : Set L)) = 156 := by
   have hx13 : orderOf (e x) = 13 := by rw [MulEquiv.orderOf_eq]; exact hx
   have h := (co1_thirteen_facts (e x) hx13).1
-  exact (card_centralizer_mulEquiv e x).symm.trans h
+  exact (card_centralizer_map_equiv e x).symm.trans h
 
 end CFSG.LocalAnalysis.AGL81I.Section3.SporBig

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36I
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -39,7 +42,7 @@ theorem exists_conj_of_le_sup_odd' [Finite X] {A B O : Subgroup X}
     (by rw [hsup]; exact le_top) hcard'
   refine ⟨k, k.2, ?_⟩
   have h1 := congrArg (Subgroup.map K.subtype) hk
-  rw [map_subtype_map_conj, map_subgroupOf_eq_of_le hAK', map_subgroupOf_eq_of_le hBK] at h1
+  rw [map_subtype_conj, map_subgroupOf_eq_of_le hAK', map_subgroupOf_eq_of_le hBK] at h1
   exact h1
 
 abbrev coreNOf (N : Subgroup X) : Subgroup X := (pPrimeCore 2 ↥N).map N.subtype
@@ -87,7 +90,7 @@ theorem mem_of_normalizes {H : Subgroup X} (hFH : normalizer (F : Set X) ≤ H) 
       change x * f * x⁻¹ = _
       group
     rw [h1]
-    exact mul_mem (mem_sup_right hff') (mem_sup_left hf')
+    exact mul_mem (Subgroup.mem_sup_right hff') (Subgroup.mem_sup_left hf')
   have hcard : Nat.card (F.map (MulAut.conj x).toMonoidHom) = Nat.card F :=
     card_map_of_injective (MulAut.conj x).injective
   obtain ⟨k, hk, hkF⟩ := exists_conj_of_le_sup_odd' P.F_le_normalizer_coreN P.isPGroup_F
@@ -149,7 +152,7 @@ theorem le (hn : 13 ≤ n) {H : Subgroup X} (hFH : normalizer (F : Set X) ≤ H)
         change θN (QuotientGroup.mk' (pPrimeCore 2 ↥N) x) = 1 ↔ _
         rw [map_eq_one_iff _ θN.injective, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
       rw [h1]
-      refine inf_eq_bot_of_two_odd ?_ ?_
+      refine RankThree.OddKernel.inf_eq_bot_of_odd ?_ ?_
       · exact P.isPGroup_F.of_equiv (subgroupOfEquivOfLe hFN).symm
       · exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
     have hV4 : Nat.card V = 4 := by
@@ -178,28 +181,28 @@ theorem le (hn : 13 ≤ n) {H : Subgroup X} (hFH : normalizer (F : Set X) ≤ H)
       rw [hz]
       refine hπker _ ?_
       rw [map_mul, map_mul, map_mul, map_inv, map_inv, hff', mul_inv_cancel]
-    have hcF : 9 ≤ (τ'.supportᶜ).card := by
+    have hcF : 9 ≤ (τ'.supportFinsetᶜ).card := by
       rw [Finset.card_compl, Fintype.card_fin]
       have := P.τk
       omega
     obtain ⟨d, hd⟩ := Finset.card_pos.mp (by rw [P.DN4]; norm_num : 0 < DN.card)
     obtain ⟨u, hu, hun⟩ := Finset.exists_mem_notMem_of_card_lt_card
-      (s := DN) (t := τ'.supportᶜ) (by rw [P.DN4]; omega)
+      (s := DN) (t := τ'.supportFinsetᶜ) (by rw [P.DN4]; omega)
     obtain ⟨v, hv, hvn⟩ := Finset.exists_mem_notMem_of_card_lt_card
-      (s := insert u DN) (t := τ'.supportᶜ)
+      (s := insert u DN) (t := τ'.supportFinsetᶜ)
       (lt_of_le_of_lt (Finset.card_insert_le _ _) (by rw [P.DN4]; omega))
     rw [Finset.mem_insert, not_or] at hvn
     have hdu : d ≠ u := fun h => hun (h ▸ hd)
     have hdv : d ≠ v := fun h => hvn.2 (h ▸ hd)
     have huv : u ≠ v := Ne.symm hvn.1
-    have hdF : d ∈ τ'.supportᶜ := P.DNfix hd
+    have hdF : d ∈ τ'.supportFinsetᶜ := P.DNfix hd
     set b₀ : alternatingGroup (Fin r) := ⟨swap d u * swap d v, by
       rw [Perm.mem_alternatingGroup, map_mul, Perm.sign_swap hdu, Perm.sign_swap hdv]
       decide⟩ with hb₀
     have hb₀F : b₀ ∈ fixAlt τ' := by
       rw [mem_fixAlt]
       intro z hz
-      have hz' : (swap d u * swap d v) z ≠ z := Perm.mem_support.mp hz
+      have hz' : (swap d u * swap d v) z ≠ z := Perm.mem_supportFinset_iff.mp hz
       by_contra hzF
       apply hz'
       have hzd : z ≠ d := fun h => hzF (h ▸ hdF)
@@ -231,10 +234,10 @@ theorem le (hn : 13 ≤ n) {H : Subgroup X} (hFH : normalizer (F : Set X) ≤ H)
       rcases P.case with h | ⟨h, -⟩
       · exact h
       · exact absurd h hfix
-    have hτ0 : τ'.support = ∅ := by
+    have hτ0 : τ'.supportFinset = ∅ := by
       have h1 := P.τk
-      have h2 : τ'.support.card ≤ r := by
-        have := Finset.card_le_univ τ'.support
+      have h2 : τ'.supportFinset.card ≤ r := by
+        have := Finset.card_le_univ τ'.supportFinset
         rwa [Fintype.card_fin] at this
       rw [← Finset.card_eq_zero]
       omega

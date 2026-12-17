@@ -4,6 +4,8 @@ public import Certificates.Kernel.Misc.Perm.HS100.BaseGlue
 public import Certificates.Kernel.Misc.Perm.HS100.FiveChecks
 public import CFSG.Certificates.Kernel.ConjOrbSound
 public import CFSG.Certificates.Kernel.Misc.ChainTailSound
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Init.Prelude
 
 set_option maxRecDepth 400000
 
@@ -45,7 +47,7 @@ theorem pw_eq (x : Array ℕ) : ∀ e, pw x e = CFSG.Monster.B.Mathieu.powArr 10
 
 theorem ppow_succ (p e : ℕ) : ppow 100 7 (mask 7) (pidn 100 7) p (e + 1) =
     pcomp 100 7 (mask 7) p (ppow 100 7 (mask 7) (pidn 100 7) p e) :=
-  CFSG.KS.PEnum.strictN_app' _ _
+  QMdlK.strictN_q _ _
 
 theorem ppow_canon {p : ℕ} (hp : canonK 100 7 (mask 7) (100 * 7) p = true) :
     ∀ e, canonK 100 7 (mask 7) (100 * 7) (ppow 100 7 (mask 7) (pidn 100 7) p e) = true
@@ -64,14 +66,11 @@ theorem commA_F {p q : ℕ} (hp : canonK 100 7 (mask 7) (100 * 7) p = true)
       Nat.beq (pcomp 100 7 (mask 7) p q) (pcomp 100 7 (mask 7) q p) := by
   rw [commA, compA_unpack hp hq, compA_unpack hq hp, eqA_F (canonK_pcomp hp hq) (canonK_pcomp hq hp)]
 
-theorem and_of {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true := by
-  simpa using h
-
 theorem keysOK : ∀ p ∈ keys, p < 100 := by decide
 
 theorem cu_get : ∀ k < CU.ng, cuGens[k]! = unpack 100 7 (CU.G k) := by
   intro k hk
-  have hk3 : k < 3 := by have := and_of nums; simp_all
+  have hk3 : k < 3 := by have := CFSG.and_of nums; simp_all
   rw [Nat.eq_of_beq_eq_true (allN_spec gCU k hk3)]
   interval_cases k
   · exact tab_eq 2 (by norm_num)
@@ -231,7 +230,7 @@ theorem cuWit : (cuCert.pts.toList.all fun x => !eqA 100 (pw x 5) (idA 100) ||
   have hc := hcu i hi'
   have hw := allN_spec hW5 i hi'
   unfold ordWitPt at hw
-  rw [CFSG.KC.ConjOrb.strictB_eq, CFSG.KC.ConjOrb.strictB_eq] at hw
+  rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq] at hw
   rw [pw_unpack hc, hidA, eqA_F (ppow_canon hc 5) pidPP.1, eqA_F hc pidPP.1]
   simp only [Bool.or_eq_true, Bool.and_eq_true, Nat.blt_eq] at hw ⊢
   rcases hw with (h | h) | ⟨hj, he⟩
@@ -249,7 +248,7 @@ theorem c8 : allLt cuGens.size (fun k => commA 100 cuGens[k]! u0 && s5InP cuGens
   have hk' : Nat.add 2 k < 21 := by simp only [Nat.add_eq]; omega
   rw [cu_get k (by rw [nums'.1]; exact hk3), Nat.eq_of_beq_eq_true (allN_spec gCU k hk3), u0_eq,
     commA_F (cF _ hk') (cF 0 (by norm_num)), inP hk', Bool.and_true]
-  have h := (and_of (and_of comms).1).1
+  have h := (CFSG.and_of (CFSG.and_of comms).1).1
   exact allN_spec h k hk3
 
 theorem c9 : validA 100 f0 = true ∧ s5InP f0 = true ∧ eqA 100 (pw f0 5) (idA 100) = true ∧
@@ -283,7 +282,7 @@ theorem f3 : allLt cfGens.size (fun k => commA 100 cfGens[k]! f0 && s5InP cfGens
   have hk' : Nat.add 5 k < 21 := by simp only [Nat.add_eq]; omega
   rw [cf_get k (by rw [nums'.2.2.1]; exact hk3), Nat.eq_of_beq_eq_true (allN_spec gCF k hk3), f0_eq,
     commA_F (cF _ hk') (cF 1 (by norm_num)), inP hk', Bool.and_true]
-  have h := (and_of (and_of comms).1).2
+  have h := (CFSG.and_of (CFSG.and_of comms).1).2
   exact allN_spec h k hk3
 
 theorem f6 : allLt aGens.size (fun k => commA 100 aGens[k]! f0 && s5InP aGens[k]!) = true := by
@@ -293,7 +292,7 @@ theorem f6 : allLt aGens.size (fun k => commA 100 aGens[k]! f0 && s5InP aGens[k]
   have hk' : Nat.add 8 k < 21 := by simp only [Nat.add_eq]; omega
   rw [a_get k (by rw [nums'.2.2.2.2.1]; exact hk2), Nat.eq_of_beq_eq_true (allN_spec gAA k hk2), f0_eq,
     commA_F (cF _ hk') (cF 1 (by norm_num)), inP hk', Bool.and_true]
-  have h := (and_of comms).2
+  have h := (CFSG.and_of comms).2
   exact allN_spec h k hk2
 
 theorem cfList : cfCert.pts.toList = (List.range CF.N).map fun i => unpack 100 7 (CF.T i) := by
@@ -321,7 +320,7 @@ theorem f4 : ptailOK 100 s5Levels hs100BaseArr f0 (pow5A 100 f0) rels cfCert.pts
   rw [hb]
   unfold s5Levels
   refine CFSG.KC.Misc.ChainTail.ptailK_sound c_binds cperm C.hl f0_eq (allN_spec fperm 1 (by norm_num))
-    (XP := fP) (fun e he => ?_) (fun r hr => ?_) cfList (fun e he => allN_spec (and_of tperm).1 e he)
+    (XP := fP) (fun e he => ?_) (fun r hr => ?_) cfList (fun e he => allN_spec (CFSG.and_of tperm).1 e he)
     (by norm_num) (fun k hk => allN_spec br k ?_)
   · rw [hp5] at he
     rw [getElem!_pos _ e (by rw [hp5]; exact he)]
@@ -342,8 +341,8 @@ theorem keyInj {N : ℕ} {T : ℕ → ℕ} {SK : List ℕ} (hK : keysSK 100 7 ke
   exact keysSK_spec hK i hi j hj e
 
 theorem f7 : conjSimpleOK 100 keys aCert = true := by
-  refine conjSimpleOK_of_ctree (WT := WT) sz keysOK aOK aPts (fun i hi => allN_spec (and_of tperm).2 i hi)
-    (Nat.eq_of_beq_eq_true (and_of (and_of misc).1).1) (keyInj kAA) (fun k hk => ?_)
+  refine conjSimpleOK_of_ctree (WT := WT) sz keysOK aOK aPts (fun i hi => allN_spec (CFSG.and_of tperm).2 i hi)
+    (Nat.eq_of_beq_eq_true (CFSG.and_of (CFSG.and_of misc).1).1) (keyInj kAA) (fun k hk => ?_)
   have h := allN_spec ctree k hk
   rw [Bool.or_eq_true] at h
   exact h.imp id fun h' => allN_spec h'
@@ -370,7 +369,7 @@ theorem f9 : (cfCert.pts.toList.all fun x => (List.range 5).any fun e =>
   obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hx
   have hi' := List.mem_range.1 hi
   have hw := allN_spec hWF i hi'
-  rw [CFSG.KC.ConjOrb.strictB_eq] at hw
+  rw [CFSG.KS.Raw.strictB_eq] at hw
   simp only [Bool.and_eq_true, Nat.blt_eq] at hw
   obtain ⟨⟨he, hj⟩, hq⟩ := hw
   refine List.any_eq_true.2 ⟨_, List.mem_range.2 he, List.any_eq_true.2
@@ -379,32 +378,12 @@ theorem f9 : (cfCert.pts.toList.all fun x => (List.range 5).any fun e =>
     eqA_F (hcf i hi') (canonK_pcomp (ppow_canon (cF 1 (by norm_num)) _) (ha _ hj))]
   exact hq
 
-theorem card_filter_fin (m : ℕ) (f : ℕ → Bool) :
-    (Finset.univ.filter fun i : Fin m => f i.1 = true).card = (List.range m).countP f := by
-  have e : (Finset.univ.filter fun i : Fin m => f i.1 = true).map Fin.valEmbedding =
-      (Finset.range m).filter fun i => f i = true := by
-    ext x
-    simp only [Finset.mem_map, Finset.mem_filter, Finset.mem_univ, true_and, Fin.valEmbedding_apply,
-      Finset.mem_range]
-    constructor
-    · rintro ⟨i, hi, rfl⟩
-      exact ⟨i.2, hi⟩
-    · rintro ⟨hx, hf⟩
-      exact ⟨⟨x, hx⟩, hf, rfl⟩
-  rw [← Finset.card_map Fin.valEmbedding, e, Finset.card_filter]
-  clear e
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Finset.sum_range_succ, ih, List.range_succ, List.countP_append]
-    cases h : f m <;> simp [h]
-
 theorem aGet : ∀ i < AA.N, aCert.pts[i]! = unpack 100 7 (AA.T i) := by
   intro i hi
   rw [aPts, getElem!_pos _ i (by rw [Array.size_ofFn]; exact hi), Array.getElem_ofFn]
 
 theorem f10 : (aCommCount == 4) = true := by
-  have e := card_filter_fin aCert.pts.size (fun i => commA 100 u0 aCert.pts[i]!)
+  have e := CFSG.card_filter_fin aCert.pts.size (fun i => commA 100 u0 aCert.pts[i]!)
   have hsz : aCert.pts.size = AA.N := by rw [aPts, Array.size_ofFn]
   have hc : (List.range AA.N).countP (fun i => commA 100 u0 aCert.pts[i]!) =
       cntK AA.N (fun i => Nat.beq (pcomp 100 7 (mask 7) (FX.F 0) (AA.T i))
@@ -455,7 +434,7 @@ theorem s4 : (sCert.pts.toList.all fun s => eqA 100 s (idA 100) ||
   obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hx
   have hi' := List.mem_range.1 hi
   have hw := allN_spec hWS i hi'
-  rw [Bool.or_eq_true, CFSG.KC.ConjOrb.strictB_eq] at hw
+  rw [Bool.or_eq_true, CFSG.KS.Raw.strictB_eq] at hw
   rw [hidA, eqA_F (hs i hi') pidPP.1, Bool.or_eq_true]
   rcases hw with h | h
   · exact Or.inl h

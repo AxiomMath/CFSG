@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T23Three
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,7 +15,7 @@ theorem exists_involution_pair {Q : Type} [Group Q] {Y₀ Y₁ : Subgroup Q}
     (hcc : ∀ y : Q, y * c = c * y) (hc : c ∈ Y₀ ⊔ Y₁) :
     ∃ a ∈ Y₀, ∃ b ∈ Y₁, a * b = c ∧ a * a = 1 ∧ b * b = 1 ∧
       (∀ y ∈ Y₀, y * a = a * y) ∧ (∀ y ∈ Y₁, y * b = b * y) := by
-  obtain ⟨a, ha, b, hb, hab⟩ := T23.mem_sup_of_commute hcomm hc
+  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup' hcomm hc
   have haZ : ∀ y ∈ Y₀, y * a = a * y := by
     intro y hy
     have h1 := hcc y

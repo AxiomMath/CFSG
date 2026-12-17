@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.Timmesfeld75.Sec4TwoStruct
 public import CFSG.CGT.Timmesfeld75.Core214Proof
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -26,17 +28,6 @@ theorem odd_orderOf_mul_of_sec3 [Finite G] {T T' N : Subgroup G} (hS : Sec3 T T'
   · rw [← hy]
     exact hc
   · exact fun hcM => hcN (hM hcM)
-
-theorem eq_pow_sq_of_odd_orderOf {g : G} (hg : Odd (orderOf g)) :
-    ∃ k : ℕ, g = (g ^ 2) ^ k := by
-  obtain ⟨e, he⟩ := hg
-  refine ⟨e + 1, ?_⟩
-  have h1 : g ^ orderOf g = 1 := pow_orderOf_eq_one g
-  rw [← pow_mul]
-  have h2 : g ^ (2 * (e + 1)) = g ^ (orderOf g) * g := by
-    rw [← pow_succ, he]
-    congr 1
-  rw [h2, h1, one_mul]
 
 theorem mul_mem_of_sq_mem_of_odd_orderOf {Y P : Subgroup G}
     (hsq : ∀ x ∈ Y, ∀ y ∈ Y, x * x = 1 → y * y = 1 → (x * y) ^ 2 ∈ P)

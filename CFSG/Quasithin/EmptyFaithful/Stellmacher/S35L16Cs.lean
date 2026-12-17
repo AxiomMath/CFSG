@@ -42,7 +42,7 @@ theorem relIndex_cI_Zv (hS : Sit H M S) {δ : Geo H M} (hδ : vtype δ = false) 
 theorem relIndex_cI_Cb (hS : Sit H M S) (δ : Geo H M) {q : G} (hq : q ∈ stab δ) :
     (cI hS δ hq ⊓ Cb δ).relIndex (cI hS δ hq) = secIdx (Subgroup.zpowers q) (Cb δ) (Vn δ) :=
   relIndex_commImg (Vn_isElemAbelian hS δ).1 (Vn_normal δ hq)
-    (S34.bl12_stab_le_normalizer_Cb δ hq) (S34.Cb_le_Vn δ)
+    (S34.stab_le_normalizer_Cb δ hq) (S34.Cb_le_Vn δ)
 
 omit [Finite G] in
 theorem secIdx_Zv_eq_idx (hRk : S35.II.RkZvEq H M) {δ : Geo H M} (c : Chart2 δ)

@@ -1,7 +1,8 @@
 module
 
-public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.CentralizerK.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515.PartB
 
 public section
 
@@ -42,13 +43,13 @@ theorem lcalA_eq_lcal_of_kDown_eq_bot
   by_contra hJA
   have hJS : J ∈ lcal G \ lcalA G A := ⟨hJ, hJA⟩
   have hdp : IsDirectProduct (lcal G \ lcalA G A) (sSup (lcal G \ lcalA G A)) :=
-    isDirectProduct_of_subset (isDirectProduct_lcal_kOf hsol) Set.sdiff_subset
+    Near.Thm210.isDirectProduct_of_subset (isDirectProduct_lcal_kOf hsol) Set.sdiff_subset
   have hsolv := isSolvable_inf_centralizer_of_isDirectProduct hdp
     (fun a ha _ hJ' => map_conj_mem_lcal_diff_lcalA hJ' (h.normalizes ha) (Or.inl ha))
     (fun J' hJ' => (isSolvable_inf_centralizer_iff_smear h.normalizes hJ'.1).mpr (by
       by_contra hns
       exact hJ'.2 ⟨hJ'.1, hns⟩))
-  have hY := theorem_5_15_a h (isDAInvariant_sSup_lcal_diff_lcalA h.normalizes) hsolv
+  have hY := T515ab.le_kDown_of_isSolvable_inf_centralizer h (isDAInvariant_sSup_lcal_diff_lcalA h.normalizes) hsolv
   rw [hKA] at hY
   exact ne_bot_of_not_isMulCommutative (mem_lcal_iff.mp hJ).2.2.2
     (le_bot_iff.mp ((le_sSup hJS).trans hY))

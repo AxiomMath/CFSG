@@ -10,9 +10,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank
 
 variable {V : Type} [CommGroup V]
 
-theorem commV_le_commV {H K : Subgroup (MulAut V)} (h : H ≤ K) : commV H ≤ commV K :=
-  Subgroup.closure_mono fun _ ⟨g, hg, v, hv⟩ => ⟨g, h hg, v, hv⟩
-
 theorem false_of_realizesVia_of_le {D : FFModel} {H : Subgroup (MulAut V)} {U Z : Subgroup V}
     {π : D.Gam →* ↥H} (h : D.RealizesVia H U Z π) (hUZ : U ≤ Z) {m : D.Amb} (hm : m ∈ D.sec)
     (hm' : m ∉ D.ker) : False := by
@@ -60,14 +57,5 @@ theorem not_b56Piece_self [Finite V] {Gi : Subgroup (MulAut V)} {C : Subgroup V}
   · have hpos : 0 < Nat.card ↥C := Nat.card_pos
     rw [show (2 : ℕ) ^ 4 = 16 by norm_num] at hcard
     omega
-
-theorem commV_le_of_b56Piece {Gi : Subgroup (MulAut V)} {Wi C : Subgroup V}
-    (h : B56Piece Gi Wi C) : commV Gi ≤ Wi := by
-  rcases h with ⟨hW, -⟩ | ⟨hW, -⟩ | ⟨-, hle, -⟩
-  · rw [hW]
-    exact le_sup_left
-  · rw [hW]
-    exact le_sup_left
-  · exact hle
 
 end CFSG.Quasithin.InternalSec

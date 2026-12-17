@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixFivePumpup
 public import CFSG.LocalAnalysis.StandardType.GGPComponentInvolutionNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,8 +52,8 @@ theorem ggLe_centralizer_of_rootTwoData {J V E : Subgroup G} {r : G}
       refine Subgroup.mem_inf.mpr ⟨hfE, ?_⟩
       have hcE : ⁅v, f⁆ ∈ E := ggCommutatorElement_mem_right hfE (hJE (hVJ hv))
       have hcP : ⁅v, f⁆ ∈ pCoreOf 2 (Subgroup.centralizer ({r} : Set G)) :=
-        ggCommutatorElement_mem_left (hVP hv) (mem_normalizer_pCoreOf hfr)
-      have h1 := ggEq_one_of_mem_odd_of_mem_two hE (ggIsPGroup_pCoreOf_two _) hcE hcP
+        comm_mem_of_normalizer (hVP hv) (ggMem_normalizer_pCoreOf hfr)
+      have h1 := ggEq_one_of_mem_odd_of_mem_two hE (Quasithin.H13.I1277.pcore_isPGroup _) hcE hcP
       rw [commutatorElement_eq_one_iff_mul_comm] at h1
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact h1.symm
@@ -82,8 +85,8 @@ theorem ggLe_centralizer_of_rootTwoData {J V E : Subgroup G} {r : G}
     exact Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hf).2
   have hJN : J ≤ Subgroup.normalizer
       ((J ⊓ Subgroup.centralizer (E : Set G) : Subgroup G) : Set G) := fun j hj =>
-    ggMem_normalizer_inf_of (Subgroup.le_normalizer hj)
-      (normalizer_le_normalizer_centralizer E (hJE hj))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hj)
+      (normalizer_le_normalizer_CE E (hJE hj))
   rcases ggLe_center_or_eq_of_normalized hJ inf_le_left hJN with h | h
   · exact absurd (h ⟨hVJ hrV, hrE (Subgroup.mem_zpowers r)⟩) hrZ
   · rw [Subgroup.le_centralizer_iff]

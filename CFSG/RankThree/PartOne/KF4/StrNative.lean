@@ -36,7 +36,7 @@ variable (K : Type) [Field K]
 @[expose] def vec (k : Fin n) : RootModule τ K := Finsupp.single (D.label k) 1
 
 theorem rootVec_w (k : Fin n) : rootVec τ K (w k) = D.vec K k :=
-  CFSG.TauCetiBridge.Minuscule.rootVec_eq_single K (D.isRoot k)
+  LieType.Ree.rootVec_eq_single K (D.isRoot k)
 
 @[expose] def module : Submodule K (RootModule τ K) := Submodule.span K (Set.range (D.vec K))
 
@@ -45,18 +45,18 @@ variable {K}
 theorem vec_apply (k i : Fin n) : D.vec K k (D.label i) = if i = k then 1 else 0 := by
   rw [vec, Finsupp.single_apply]
   by_cases h : i = k
-  · rw [ite_eq_left (congrArg D.label h).symm, ite_eq_left h]
-  · rw [ite_eq_right fun e => h (D.label_injective e).symm, ite_eq_right h]
+  · rw [ite_eq_left (congrArg D.label h), ite_eq_left h]
+  · rw [ite_eq_right fun e => h (D.label_injective e), ite_eq_right h]
 
 theorem rootVec_apply_label (γ : Fin τ.rank → ℤ) (i : Fin n) :
     rootVec τ K γ (D.label i) = if γ = w i then 1 else 0 := by
   by_cases hγ : IsRoot τ γ
-  · rw [CFSG.TauCetiBridge.Minuscule.rootVec_eq_single K hγ, Finsupp.single_apply]
+  · rw [LieType.Ree.rootVec_eq_single K hγ, Finsupp.single_apply]
     by_cases h : γ = w i
     · subst h
       rw [ite_eq_left rfl, ite_eq_left rfl]
-    · rw [ite_eq_right fun e => h (congrArg Subtype.val (Sum.inr_injective e)), ite_eq_right h]
-  · rw [rootVec, dite_eq_right hγ, Finsupp.zero_apply, ite_eq_right]
+    · rw [ite_eq_right fun e => h (congrArg Subtype.val (Sum.inr_injective e)).symm, ite_eq_right h]
+  · rw [rootVec, dite_eq_right hγ, zero_apply, ite_eq_right]
     rintro rfl
     exact hγ (D.isRoot i)
 
@@ -74,12 +74,12 @@ theorem eq_sum_of_mem_module {m : RootModule τ K} (hm : m ∈ D.module K) :
     conv_lhs => rw [hx, hy]
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Finsupp.add_apply, add_smul]
+    rw [add_apply, add_smul]
   | smul c x _ hx =>
     conv_lhs => rw [hx]
     rw [Finset.smul_sum]
     refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Finsupp.smul_apply, smul_eq_mul, mul_smul]
+    rw [smul_apply, smul_eq_mul, mul_smul]
 
 
 theorem xOp_vec {i : Fin τ.rank} (hi : i ∈ J) (c : K) (k : Fin n) :
@@ -158,8 +158,8 @@ theorem Mat_eq_of_col {g : ModGL τ K} (X : Matrix (Fin n) (Fin n) K)
     (h : ∀ b, (g : Module.End K (RootModule τ K)) (D.vec K b) = ∑ a, X a b • D.vec K a) :
     D.Mat g = X := by
   ext a b
-  rw [Mat, Matrix.of_apply, h b, Finsupp.finsetSum_apply]
-  simp only [Finsupp.smul_apply, D.vec_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
+  rw [Mat, Matrix.of_apply, h b, sum_apply]
+  simp only [smul_apply, D.vec_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
     Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
 theorem apply_vec {g : ModGL τ K} (hg : g ∈ subsystemGroup τ K J) (j : Fin n) :
@@ -174,9 +174,9 @@ theorem Mat_mul {g h : ModGL τ K} (_hg : g ∈ subsystemGroup τ K J)
     (hh : h ∈ subsystemGroup τ K J) : D.Mat (g * h) = D.Mat g * D.Mat h := by
   ext i j
   rw [Mat, Matrix.of_apply, Units.val_mul, mul_apply_eq_comp, D.apply_vec hh, map_sum,
-    Finsupp.finsetSum_apply, Matrix.mul_apply]
+    sum_apply, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [map_smul, Finsupp.smul_apply, smul_eq_mul, mul_comm]
+  rw [map_smul, smul_apply, smul_eq_mul, mul_comm]
   rfl
 
 theorem Mat_inv {g : ModGL τ K} (hg : g ∈ subsystemGroup τ K J) : D.Mat g⁻¹ = (D.Mat g)⁻¹ := by
@@ -197,25 +197,25 @@ theorem Mat_xUnit_apply {i : Fin τ.rank} (hi : i ∈ J) (t : K) (a b : Fin n) :
       ∑ j ∈ Finset.range (stringUp τ i (w b) + 1),
         (((stringDown τ i (w b) + j).choose j : K) * t ^ j) *
           (if w b + (j : ℤ) • Pi.single i 1 = w a then 1 else 0) := by
-  rw [Mat, Matrix.of_apply, coe_xUnit, D.xOp_vec hi, Finsupp.finsetSum_apply]
+  rw [Mat, Matrix.of_apply, coe_xUnit, D.xOp_vec hi, sum_apply]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [Finsupp.smul_apply, D.rootVec_apply_label, smul_eq_mul]
+  rw [smul_apply, D.rootVec_apply_label, smul_eq_mul]
 
 theorem Mat_yUnit_apply {i : Fin τ.rank} (hi : i ∈ J) (t : K) (a b : Fin n) :
     D.Mat (yUnit τ K i t) a b =
       ∑ j ∈ Finset.range (stringDown τ i (w b) + 1),
         (((stringUp τ i (w b) + j).choose j : K) * t ^ j) *
           (if w b - (j : ℤ) • Pi.single i 1 = w a then 1 else 0) := by
-  rw [Mat, Matrix.of_apply, coe_yUnit, D.yOp_vec hi, Finsupp.finsetSum_apply]
+  rw [Mat, Matrix.of_apply, coe_yUnit, D.yOp_vec hi, sum_apply]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [Finsupp.smul_apply, D.rootVec_apply_label, smul_eq_mul]
+  rw [smul_apply, D.rootVec_apply_label, smul_eq_mul]
 
 theorem Mat_torusElt (i : Fin τ.rank) (a : Kˣ) :
     D.Mat (torusElt τ K i a) = Matrix.diagonal fun k =>
       ((a ^ (∑ j, τ.cartan i j * w k j) : Kˣ) : K) := by
   ext p q
   rw [Mat, Matrix.of_apply, ← D.rootVec_w, torusElt_rootVec i a (D.isRoot q), D.rootVec_w,
-    Finsupp.smul_apply, D.vec_apply, Matrix.diagonal_apply]
+    smul_apply, D.vec_apply, Matrix.diagonal_apply]
   by_cases h : p = q
   · subst h
     rw [ite_eq_left rfl, ite_eq_left rfl, smul_eq_mul, mul_one]

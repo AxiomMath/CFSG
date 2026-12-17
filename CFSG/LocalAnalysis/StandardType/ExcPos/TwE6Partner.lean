@@ -10,23 +10,6 @@ open CFSG.Assembly CFSG.Open CFSG.StandardType CFSG.StandardType.GGFinModel
   CFSG.StandardType.LieCore CFSG.LieType.Universal CFSG.Blueprint CFSG.Blueprint.Chevalley
 
 
-private theorem lk0xttpart_exists_lam {G Y : Type} [Group G] [Group Y] {G₀ D : Subgroup G}
-    {Φ : Subgroup Y} {θ : ↥G₀ →* Y}
-    (hcent : ∀ z ∈ Φ, (∀ x : ↥G₀, z * θ x = θ x * z) → z = 1)
-    (hDN : D ≤ Subgroup.normalizer (G₀ : Set G))
-    (hpart : ∀ d ∈ D, ∃ a ∈ Φ, GGLiePartner G₀ θ d a) :
-    ∃ lam : ↥D →* Y, ∀ d : ↥D, lam d ∈ Φ ∧ GGLiePartner G₀ θ (d : G) (lam d) := by
-  classical
-  choose f hfΦ hfp using fun d : ↥D => hpart d d.2
-  have hmul : ∀ d d' : ↥D, f (d * d') = f d * f d' := by
-    intro d d'
-    refine GGLiePartner.unique hcent (hDN (d * d').2) (hfΦ (d * d'))
-      (mul_mem (hfΦ d) (hfΦ d')) ?_ ?_
-    · exact hfp (d * d')
-    · rw [Subgroup.coe_mul]
-      exact GGLiePartner.mul (hDN d.2) (hDN d'.2) (hfp d) (hfp d')
-  exact ⟨MonoidHom.mk' f hmul, fun d => ⟨hfΦ d, hfp d⟩⟩
-
 theorem exists_twE6_partner {X : Type} [Group X] [Finite X] {n f p : ℕ} (hf : 1 ≤ f)
     {ψ : (ggU .twistedE6 n f).K →* X} {G₀ A : Subgroup X} (_hp : p.Prime) (_hp2 : p ≠ 2)
     (hHyp : GGLieBridgeHyp .twistedE6 n f p ψ G₀ A) :
@@ -46,7 +29,7 @@ theorem exists_twE6_partner {X : Type} [Group X] [Finite X] {n f p : ℕ} (hf : 
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ h₁ h₂)
       (Subgroup.inv_mem _ h₁)) (Subgroup.inv_mem _ h₂)
   obtain ⟨-, -, -, hDN, hDinn, -, -⟩ := hHyp
-  obtain ⟨Θ, hΘ⟩ := lk0xttpart_exists_lam (G₀ := G₀) (D := A)
+  obtain ⟨Θ, hΘ⟩ := F4ExplicitPos.Partner.exists_partner_hom (G₀ := G₀) (D := A)
     (Φ := ggFixGp .twistedE6 f) (θ := θ) hθcent hDN
     (fun d hd => ggLiePartner_exists ht hf hpres hΓ hθc (hDN hd) (hDinn d hd))
   have hker_clause : ∀ a : ↥A, Θ a = 1 ↔ (a : X) ∈ Subgroup.centralizer (G₀ : Set X) := by

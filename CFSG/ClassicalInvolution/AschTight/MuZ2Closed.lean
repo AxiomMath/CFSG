@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.MuZ2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -10,27 +14,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77
 
 variable {G : Type} [Group G]
-
-theorem exists_conj_mem_of_sylow_le [Finite G] (S : Sylow 2 G) {H : Subgroup G}
-    (hSH : (S : Subgroup G) ≤ H) {x : G} (hxH : x ∈ H) (hx2 : IsPGroup 2 (Subgroup.zpowers x)) :
-    ∃ m ∈ H, m * x * m⁻¹ ∈ (S : Subgroup G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let S' : Sylow 2 H := S.subtype hSH
-  have hW : IsPGroup 2 ((Subgroup.zpowers x).subgroupOf H) :=
-    hx2.of_equiv (Subgroup.subgroupOfEquivOfLe (Subgroup.zpowers_le.mpr hxH)).symm
-  obtain ⟨P, hP⟩ := hW.exists_le_sylow
-  obtain ⟨m, hm⟩ := MulAction.exists_smul_eq H P S'
-  refine ⟨(m : G), m.2, ?_⟩
-  have hxP : (⟨x, hxH⟩ : H) ∈ (P : Subgroup H) :=
-    hP (Subgroup.mem_subgroupOf.mpr (Subgroup.mem_zpowers x))
-  have hmem : MulAut.conj m (⟨x, hxH⟩ : H) ∈ ((m • P : Sylow 2 H) : Subgroup H) := by
-    rw [Sylow.coe_subgroup_smul]
-    exact Subgroup.smul_mem_pointwise_smul _ _ _ hxP
-  rw [hm] at hmem
-  have hmem' : MulAut.conj m (⟨x, hxH⟩ : H) ∈ (S : Subgroup G).subgroupOf H := by
-    rw [← Sylow.coe_subtype S hSH]
-    exact hmem
-  exact hmem'
 
 namespace SDData
 
@@ -70,7 +53,7 @@ theorem mem_sup_of_conj_mem_of_mem_centralizer (ht : S19R.TightStd p f K z)
   have htb := ht.toTightBranch
   have hI := isUniqueInvolution_of_tight htb
   have hU := uniqueInvolutionNormal_of_tight htb
-  have hNC := normalizer_eq_centralizer_of_tight htb
+  have hNC := S19R.TightStdDelta.normEq htb
   have hcl : ∀ h : G, h * z * h⁻¹ ∈ (S : Subgroup G) →
       h * z * h⁻¹ ∈ R ⊔ Subgroup.zpowers (g * z * g⁻¹) := fun h hh =>
     mem_sup_of_allTypeTwo ht hA hR hRK S.isPGroup hRS hSN hSz htS htz hh
@@ -94,10 +77,10 @@ theorem mem_sup_of_conj_mem_of_mem_centralizer (ht : S19R.TightStd p f K z)
       exact hI.ne_one (by rw [this]; group))
     exact htz (hU.2.2.1 t htK h2)
   have hPK : ∀ y ∈ R ⊔ Subgroup.zpowers t, y ∉ K → y * t ∈ R := fun y hy hyK =>
-    (mem_or_mul_mem_of_mem_sup_zpowers ht2 (hSN htS) hy).resolve_left fun h => hyK (hRK h)
+    (mem_or_mul_mem_of_mem_sup ht2 (hSN htS) hy).resolve_left fun h => hyK (hRK h)
   have hPK' : ∀ y ∈ R ⊔ Subgroup.zpowers t, y ∉ K → y * t⁻¹ ∈ K := fun y hy hyK => by
     rw [hti]; exact hRK (hPK y hy hyK)
-  rcases mem_or_mul_mem_of_mem_sup_zpowers ht2 (hSN htS) hxP with hxR | hxR
+  rcases mem_or_mul_mem_of_mem_sup ht2 (hSN htS) hxP with hxR | hxR
   · exact Subgroup.mem_sup_left (hSKR ⟨hcx, hN c hc x (hRK hxR)⟩)
   · obtain ⟨r, hr⟩ : ∃ r : G, x * t = r := ⟨_, rfl⟩
     rw [hr] at hxR
@@ -122,7 +105,7 @@ theorem mem_sup_of_conj_mem_of_mem_centralizer (ht : S19R.TightStd p f K z)
       rw [_root_.sq, ← ht₁]
       calc c * t * c⁻¹ * (c * t * c⁻¹) = c * (t * t) * c⁻¹ := by group
         _ = 1 := by rw [ht2]; group
-    obtain ⟨m, hmH, hmS⟩ := exists_conj_mem_of_sylow_le S le_sup_left ht₁H ht₁2
+    obtain ⟨m, hmH, hmS⟩ := exists_conj_into_sylow S le_sup_left ht₁H ht₁2
     have hm : m ∈ (((S : Subgroup G) ⊔ K : Subgroup G) : Set G) := hmH
     rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hSKN] at hm
     obtain ⟨s, hs, k, hk', rfl⟩ := Set.mem_mul.mp hm
@@ -192,7 +175,7 @@ theorem false_of_mul_self_eq (ht : S19R.TightStd p f K z) (hA : AllTypeTwo K z) 
     · rw [show 2 ^ (1 + 1) = 2 * 2 by norm_num, pow_mul, _root_.sq w, hw, _root_.sq, ht2]
   have hV4 : Nat.card (Subgroup.zpowers w) = 4 := by rw [Nat.card_zpowers, hw4]
   have hVN : Subgroup.zpowers w ≤ Subgroup.normalizer (K : Set G) := by
-    rw [Subgroup.zpowers_le, normalizer_eq_centralizer_of_tight htb,
+    rw [Subgroup.zpowers_le, S19R.TightStdDelta.normEq htb,
       Subgroup.mem_centralizer_singleton_iff]
     exact hwz
   have hV2 : IsPGroup 2 (Subgroup.zpowers w) :=

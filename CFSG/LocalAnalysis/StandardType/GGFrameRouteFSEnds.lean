@@ -14,29 +14,6 @@ namespace CFSG.StandardType.FrameRoute
 
 open CFSG.Open CFSG.Assembly
 
-private theorem fsEnds_not_isCyclic_of_card {R : Type} [Group R] {E : Subgroup R} {k : ℕ}
-    (hE : IsElemAbelian 3 E) (hcard : Nat.card E = 3 ^ k) (hk : 2 ≤ k) :
-    ¬ IsCyclic E := by
-  intro hcyc
-  have : IsCyclic E := hcyc
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := E)
-  have hg3 : g ^ 3 = 1 := Subtype.ext (by simpa using hE.2 (g : R) g.2)
-  have hdvd : orderOf g ∣ 3 := orderOf_dvd_iff_pow_eq_one.mpr hg3
-  have hle : Nat.card E ≤ 3 := by
-    rw [← hg]
-    exact Nat.le_of_dvd (by norm_num) hdvd
-  have h9 : 9 ≤ Nat.card E := by
-    rw [hcard]
-    calc 9 = 3 ^ 2 := by norm_num
-      _ ≤ 3 ^ k := Nat.pow_le_pow_right (by norm_num) hk
-  omega
-
-private theorem isPGroup_of_isElemAbelian_three {R : Type} [Group R] {E : Subgroup R}
-    (hE : IsElemAbelian 3 E) : IsPGroup 3 E := by
-  rw [isPGroup_iff_pow_pow_eq_one]
-  intro x
-  exact ⟨1, Subtype.ext (by simpa using hE.2 (x : R) x.2)⟩
-
 private theorem fsEnds_noncyclic_three_of_surjective {L R : Type} [Group L] [Group R] [Finite L]
     (π : L →* R) (hπ : Function.Surjective π)
     (hE : ∃ E : Subgroup R, IsPGroup 3 E ∧ ¬ IsCyclic E) :
@@ -118,7 +95,7 @@ private theorem e7_model_noncyclic_three
     (TableBExcTwoTB.tE K TableBExcTwo.frameE7).range
   have hTp : IsPGroup 3 T := by
     have hdom : IsPGroup 3 (⊤ : Subgroup (Multiplicative (Fin 7 → ZMod 3))) :=
-      isPGroup_of_isElemAbelian_three (isElemAbelian_top_multiplicative_pi_zmod3 7)
+      LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' (isElemAbelian_top_multiplicative_pi_zmod3 7)
     have h := hdom.map (TableBExcTwoTB.tE K TableBExcTwo.frameE7)
     rw [← MonoidHom.range_eq_map] at h
     simpa [T] using h
@@ -160,7 +137,7 @@ private theorem exists_noncyclic_three_of_fsLab_marking
       OrthRestTail.torus_plus (K := K) (m := 6) hK2 (by norm_num)
     refine fsEnds_noncyclic_three_of_surjective
       (θ.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L)))
-      (θ.surjective.comp (QuotientGroup.mk'_surjective (Subgroup.center L))) ⟨E, isPGroup_of_isElemAbelian_three hEab, ?_⟩
+      (θ.surjective.comp (QuotientGroup.mk'_surjective (Subgroup.center L))) ⟨E, LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hEab, ?_⟩
     exact fsEnds_not_isCyclic_of_card hEab hEcard (by norm_num)
   ·
     subst ht; subst hl; subst hn
@@ -175,7 +152,7 @@ private theorem exists_noncyclic_three_of_fsLab_marking
         (by norm_num) Nat.prime_three (by norm_num) (by norm_num) hirr
     refine fsEnds_noncyclic_three_of_surjective
       (θ.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L)))
-      (θ.surjective.comp (QuotientGroup.mk'_surjective (Subgroup.center L))) ⟨E, isPGroup_of_isElemAbelian_three hEab, ?_⟩
+      (θ.surjective.comp (QuotientGroup.mk'_surjective (Subgroup.center L))) ⟨E, LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hEab, ?_⟩
     exact fsEnds_not_isCyclic_of_card hEab hEcard (by norm_num)
   ·
     subst ht; subst hl; subst hn

@@ -18,8 +18,8 @@ theorem commutes_of_le (hD : ThmDHyp r Φ) {L M : Subgroup X} (hL : L ∈ Φ) (h
     Commutes L M := by
   obtain ⟨P, hP⟩ := hQ.exists_le_sylow
   exact Q3CP.l67Gen X _ hD.hyp P L
-    (mem_RSet_of_isSylow2In hL (AlphaFr.E2A.isSylow2In_self (hD.two L hL))) M
-    (mem_RSet_of_isSylow2In hM (AlphaFr.E2A.isSylow2In_self (hD.two M hM))) (hLQ.trans hP)
+    (mem_RSet_of_isSylow2In hL (Sec13.e15b_isSylow2In_self (hD.two L hL))) M
+    (mem_RSet_of_isSylow2In hM (Sec13.e15b_isSylow2In_self (hD.two M hM))) (hLQ.trans hP)
     (hMQ.trans hP) hne
 
 omit [Finite X] in
@@ -92,7 +92,7 @@ theorem mem_omegaNbr_of_disjoint_labels (hD : ThmDHyp r Φ) {m : ℕ}
     (hlab' : (M.subgroupOf (pSpan Φ)).map φ = AE.memBar β h' b') (hdisj : Disjoint α β) :
     M ∈ omegaNbr Φ L :=
   have hne := ne_of_disjoint_labels φ hlab hlab' hdisj
-  mem_omegaNbr_of_commutes hM (Ne.symm hne)
+  C25J.mem_omegaNbr_of_commutes' hM (Ne.symm hne)
     (commutes_of_disjoint_labels hD φ hker hL hM hne hlab hlab' hdisj)
 
 theorem two_nbrs_of_labels (hD : ThmDHyp r Φ) {m : ℕ} (hm : 5 ≤ m)

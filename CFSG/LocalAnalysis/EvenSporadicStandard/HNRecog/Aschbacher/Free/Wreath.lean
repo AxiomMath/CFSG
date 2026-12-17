@@ -1,29 +1,15 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.BaseEmb
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog
 
 open Subgroup
-
-private theorem coord_cases (q : Multiplicative (ZMod 2)) :
-    q = 1 ∨ q = Multiplicative.ofAdd 1 := by
-  rcases (show ∀ e : ZMod 2, e = 0 ∨ e = 1 by decide) (Multiplicative.toAdd q) with h | h
-  · left
-    rw [← ofAdd_toAdd q, h]
-    rfl
-  · right
-    rw [← ofAdd_toAdd q, h]
-
-private theorem ofAdd_one_ne_one :
-    (Multiplicative.ofAdd 1 : Multiplicative (ZMod 2)) ≠ 1 := by
-  decide
-
-private theorem sigmaC2_mul_self :
-    (Multiplicative.ofAdd (1 : ZMod 2)) * Multiplicative.ofAdd (1 : ZMod 2) = 1 := by
-  decide
 
 theorem A5WrTwo.exists_conj_baseEmb {u : A5WrTwo} (hu : u ∉ commutator A5WrTwo) (hu2 : u ^ 2 = 1) :
     ∃ x₀ : alternatingGroup (Fin 5), ∀ x y : alternatingGroup (Fin 5),
@@ -32,7 +18,7 @@ theorem A5WrTwo.exists_conj_baseEmb {u : A5WrTwo} (hu : u ∉ commutator A5WrTwo
     intro h
     exact hu (by rw [A5WrTwo.commutator_eq_ker]; exact h)
   have hur : u.right = Multiplicative.ofAdd (1 : ZMod 2) := by
-    rcases coord_cases u.right with h | h
+    rcases zmodTwo_cases u.right with h | h
     · exact absurd h hu_ne
     · exact h
   let s : A5WrTwo := ⟨1, Multiplicative.ofAdd 1⟩
@@ -41,7 +27,7 @@ theorem A5WrTwo.exists_conj_baseEmb {u : A5WrTwo} (hu : u ∉ commutator A5WrTwo
     apply RegularWreathProduct.ext
     · funext q
       simp [s, RegularWreathProduct.mul_def]
-    · simp [s, RegularWreathProduct.mul_def, sigmaC2_mul_self]
+    · simp [s, RegularWreathProduct.mul_def, ofAdd_one_mul_self]
   have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs2
   have hswap : ∀ x y, s * A5WrTwo.baseEmb (x, y) * s⁻¹ = A5WrTwo.baseEmb (y, x) := by
     intro x y

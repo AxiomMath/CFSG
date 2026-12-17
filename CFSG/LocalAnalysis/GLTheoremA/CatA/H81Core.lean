@@ -46,30 +46,7 @@ theorem exists_choice_component {p : ℕ} (hp : p.Prime) {L : Subgroup G} (yK : 
     have heq : T.map (QuotientGroup.mk' (GLAPPrimeCore p ↥L)) =
         JK.map (QuotientGroup.mk' (GLAPPrimeCore p ↥L)) := h2.trans hmap.symm
     exact component_eq_of_map_eq hp _ hψ hT hJK heq
-  refine ⟨JK, hJK, hmap, huniq, layer_eq_of_unique hJK huniq⟩
-
-omit [Finite G] in
-theorem map_subtype_centralizer {L : Subgroup G} (yK : ↥L) :
-    (Subgroup.centralizer ({yK} : Set ↥L)).map L.subtype =
-      L ⊓ Subgroup.centralizer ({(yK : G)} : Set G) := by
-  ext g
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    have hk' : yK * k = k * yK := by
-      have := Subgroup.mem_centralizer_iff.1 hk yK (Set.mem_singleton _)
-      exact this
-    refine ⟨k.2, Subgroup.mem_centralizer_iff.2 fun h hh => ?_⟩
-    rw [Set.mem_singleton_iff] at hh
-    subst hh
-    have := congrArg Subtype.val hk'
-    simpa using this
-  · rintro ⟨hgL, hg⟩
-    refine ⟨⟨g, hgL⟩, Subgroup.mem_centralizer_iff.2 fun h hh => ?_, rfl⟩
-    rw [Set.mem_singleton_iff] at hh
-    subst hh
-    apply Subtype.ext
-    have := Subgroup.mem_centralizer_iff.1 hg (h : G) (Set.mem_singleton _)
-    simpa using this
+  refine ⟨JK, hJK, hmap, huniq, HardMathSupport.Solomon.UniquenessMaximal.ia_layer_eq hJK huniq⟩
 
 theorem component_map_subtype {p : ℕ} (hp : p.Prime) {L : Subgroup G} {K S : Subgroup ↥L}
     (hS : GLAPComponent p K S) : GLAPComponent p (K.map L.subtype) (S.map L.subtype) :=

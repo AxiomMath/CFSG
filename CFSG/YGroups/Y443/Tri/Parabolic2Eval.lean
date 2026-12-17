@@ -7,13 +7,6 @@ public import Certificates.Certificate6007
 public import Certificates.Certificate10093
 public import Certificates.Certificate10098
 public import Certificates.Certificate10103
-public import Certificates.Certificate10115
-public import Certificates.Certificate10116
-public import Certificates.Certificate10117
-public import Certificates.Certificate10118
-public import Certificates.Certificate10119
-public import Certificates.Certificate10123
-public import Certificates.Certificate10127
 
 public section
 
@@ -39,25 +32,17 @@ theorem y443RhoM_evalM : ∀ l : List ℕ, (∀ c ∈ l, c ≤ 11) →
     rw [y443RhoM_axL (h a (by simp)), y443RhoM_axL (h b (by simp)),
       y443RhoM_evalM l (fun c hc => h c (by simp [hc]))]
 
-theorem slet_map_ρL : slet.map ρL =
-    (List.replicate 9 [0, 5, 6, 7, 1, 2, 9]).flatten ++
-      (List.replicate 9 [0, 9, 10, 11, 5, 6, 1]).flatten :=
-  Certificates.certificate16004.1
-
-theorem slet_map_ρL_le : ∀ c ∈ slet.map ρL, c ≤ 11 :=
-  Certificates.certificate16004.2
-
 theorem y443C'_eq_evalM : y443C' = evalM (slet.map ρL) := by
   show y443RhoM y443C = _
   rw [y443C_eq_evalM, y443RhoM_evalM slet slet_le]
 
 theorem fM_y443C'_eq_evalGL :
     ((fM y443C' : Gmat) : SpaceB ≃ₗ[ℚ] SpaceB) = evalGL (slet.map ρL) := by
-  rw [y443C'_eq_evalM, fM_evalM _ slet_map_ρL_le]
+  rw [y443C'_eq_evalM, fM_evalM _ CertificateChecks.Batch16004.slet_map_ρL_le_1]
 
 theorem fM_y443C'_eq :
     ((fM y443C' : Gmat) : SpaceB ≃ₗ[ℚ] SpaceB) = wordLin (wcWordOf (slet.map ρL)) := by
-  rw [fM_y443C'_eq_evalGL, wordLin_wcWordOf _ slet_map_ρL_le]
+  rw [fM_y443C'_eq_evalGL, wordLin_wcWordOf _ CertificateChecks.Batch16004.slet_map_ρL_le_1]
 
 theorem fM_rhoM_y443C_eq :
     ((fM (y443RhoM y443C) : Gmat) : SpaceB ≃ₗ[ℚ] SpaceB) = wordLin (wcWordOf (slet.map ρL)) :=

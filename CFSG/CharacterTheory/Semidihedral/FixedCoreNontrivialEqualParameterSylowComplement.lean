@@ -2,6 +2,9 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialEqualParameterLocal
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialEqualParameterSylowBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -89,18 +92,18 @@ theorem coprime_card_U_B (h : EqualParameterData G t s₀ d d₁ J p f F κ F' �
     sup_le (sup_le hQC hWC) hL.B_le
   have htD : t ∈ Subgroup.normalizer
       ((Q₁ ⊔ torusW G t s₀ ⊔ (N t).map (C t).subtype : Subgroup G) : Set G) :=
-    mem_normalizer_of_conj_mem fun x hx => by
+    mem_normalizer_of_forall fun x hx => by
       rw [← Subgroup.mem_centralizer_singleton_iff.mp (hDt hx), mul_inv_cancel_right]
       exact hx
   have hsC : s₀ ∈ C t := Subgroup.mem_centralizer_singleton_iff.mpr hL.ts.symm
   have hsD : s₀ ∈ Subgroup.normalizer
       ((Q₁ ⊔ torusW G t s₀ ⊔ (N t).map (C t).subtype : Subgroup G) : Set G) := by
-    refine sup_mem_normalizer (sup_mem_normalizer
+    refine conj_sup_mem (conj_sup_mem
       (hsW (Subgroup.mem_sup_left (Subgroup.mem_zpowers s₀))) ?_) ?_
-    · exact mem_normalizer_of_conj_mem fun w hw => by
+    · exact mem_normalizer_of_forall fun w hw => by
         rw [(h.mem_centralizer_V_iff.mp (hWV hw)).2, mul_inv_cancel_right]
         exact hw
-    · exact mem_normalizer_of_conj_mem fun b hb => hL.B_conj s₀ hsC b hb
+    · exact mem_normalizer_of_forall fun b hb => hL.B_conj s₀ hsC b hb
   have hVD : Subgroup.zpowers t ⊔ Subgroup.zpowers s₀ ≤ Subgroup.normalizer
       ((Q₁ ⊔ torusW G t s₀ ⊔ (N t).map (C t).subtype : Subgroup G) : Set G) := by
     rw [sup_le_iff, Subgroup.zpowers_le, Subgroup.zpowers_le]
@@ -112,7 +115,7 @@ theorem coprime_card_U_B (h : EqualParameterData G t s₀ d d₁ J p f F κ F' �
       Nat.card (torusW G t s₀) * p ^ f * Nat.card ((N t).map (C t).subtype) := by
     have hBn : Q₁ ⊔ torusW G t s₀ ≤
         Subgroup.normalizer (((N t).map (C t).subtype : Subgroup G) : Set G) := fun x hx =>
-      mem_normalizer_of_conj_mem fun y hy => hL.B_conj x (sup_le hQC hWC hx) y hy
+      mem_normalizer_of_forall fun y hy => hL.B_conj x (sup_le hQC hWC hx) y hy
     have h1 := card_sup_dvd_mul_of_le_normalizer hBn
     have h2 := card_sup_dvd_mul_of_le_normalizer
       (le_sup_right.trans hsW : torusW G t s₀ ≤ Subgroup.normalizer (Q₁ : Set G))
@@ -209,7 +212,7 @@ theorem complement_facts (h : EqualParameterData G t s₀ d d₁ J p f F κ F' �
     exact Nat.Coprime.mul_right hcopW hcopB
   have hVU : Subgroup.zpowers t ⊔ Subgroup.zpowers s₀ ≤ Subgroup.normalizer (U : Set G) := by
     intro v hv
-    exact mem_normalizer_of_conj_mem (conj_mem_of_coprime_relIndex hUR hRU hUrel (hVR hv))
+    exact mem_normalizer_of_forall (conj_mem_of_coprime_relIndex hUR hRU hUrel (hVR hv))
   refine ⟨hUodd, hVU, ?_, ?_, ?_, ?_⟩
   · apply le_of_coprime_relIndex hUR hRU hQR
     rw [hcard, hrel]
@@ -224,7 +227,7 @@ theorem complement_facts (h : EqualParameterData G t s₀ d d₁ J p f F κ F' �
     obtain ⟨c, hc⟩ := isConj_iff.mp (h.conj_t x hx)
     have hCx : Nat.card (Subgroup.centralizer {x}) = Nat.card (C t) := by
       rw [← hc]
-      exact (card_centralizer_conj c x).symm
+      exact (natCard_centralizer_conj c x).symm
     have hUX : Nat.Coprime (Nat.card U) (2 ^ 4 *
         (Nat.card (torusW G t s₀) * Nat.card ((N t).map (C t).subtype) ^ 2)) :=
       Nat.Coprime.mul_right (Nat.Coprime.pow_right 4 hUodd.coprime_two_right)

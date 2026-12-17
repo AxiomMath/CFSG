@@ -5,6 +5,11 @@ import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldFullAu
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.PartTwo.NotationBlocks
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -91,11 +96,6 @@ private theorem sbT_exists_tor_of_comm {ω : Fˣ} (hω : ω ≠ ω⁻¹) {k : SL
     have h' : k.1 1 0 * ((ω : F) - ((ω⁻¹ : Fˣ) : F)) = 0 := by linear_combination h
     exact (mul_eq_zero.1 h').resolve_right (sub_ne_zero.2 fun h => hω (Units.ext h))
 
-private theorem sbT_trace_conj (p N : SL(2, F)) : (p * N * p⁻¹).1.trace = N.1.trace := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, Matrix.trace_mul_comm,
-    ← Matrix.mul_assoc, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
-    Matrix.SpecialLinearGroup.coe_one, Matrix.one_mul]
-
 private theorem sbT_sq_eq_one_of_trace_eq_zero [CharP F 2] (a : SL(2, F))
     (h : a.1 0 0 + a.1 1 1 = 0) : a ^ 2 = 1 := by
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
@@ -116,11 +116,6 @@ private theorem sbT_sq_eq_one_of_trace_eq_zero [CharP F 2] (a : SL(2, F))
   · simpa [pow_two, Matrix.mul_apply, Fin.sum_univ_two] using e01
   · simpa [pow_two, Matrix.mul_apply, Fin.sum_univ_two] using e10
   · simpa [pow_two, Matrix.mul_apply, Fin.sum_univ_two] using e11
-
-private theorem sbT_conj_pow {G : Type*} [Group G] (P X : G) (m : ℕ) :
-    (P⁻¹ * X * P) ^ m = P⁻¹ * X ^ m * P := by
-  have := conj_pow (a := P⁻¹) (b := X) (i := m)
-  rwa [inv_inv] at this
 
 private theorem sbT_exists_diag [Finite F] [CharP F 2] {n : ℕ} (hF : Nat.card F = 2 ^ n)
     (hev : Even n) {a : SL(2, F)} (ha3 : orderOf a = 3) :
@@ -166,7 +161,7 @@ private theorem sbT_exists_diag [Finite F] [CharP F 2] {n : ℕ} (hF : Nat.card 
   obtain ⟨hP01, hP10⟩ := IVK.L2Torus.mem_diagSub.1 hP
   obtain ⟨ω, hω⟩ := sbT_exists_tor hP01 hP10
   have hω3 : sbT_tor ω ^ 3 = 1 := by
-    rw [← hω, sbT_conj_pow, ha1]
+    rw [← hω, Wreathed.BrauerWong.inv_conj_pow, ha1]
     group
   refine ⟨P, ω, ?_, ?_, ?_⟩
   · apply sbT_tor_injective
@@ -284,7 +279,7 @@ private theorem sbT_core [Finite F] [CharP F 2] {n : ℕ} (hF : Nat.card F = 2 ^
   have htr : (α (sbT_tor g)).1.trace =
       (Matrix.SpecialLinearGroup.map σ.toRingHom (sbT_tor g)).1.trace := by
     rw [hpσ' (sbT_tor g)]
-    exact sbT_trace_conj p _
+    exact trace_conj_SL p _
   rw [hαg] at htr
   have hxx : (g : F) + (g : F)⁻¹ = σ (g : F) + (σ (g : F))⁻¹ := by
     rw [sbT_map_tor] at htr
@@ -377,7 +372,7 @@ private theorem sbT_inner [Finite F] [CharP F 2] {n : ℕ} (hF : Nat.card F = 2 
     have hx : β k * k⁻¹ = P⁻¹ * (α (P * k * P⁻¹) * (P * k * P⁻¹)⁻¹) * P := by
       rw [hβ]
       group
-    rw [hx, sbT_conj_pow, h12]
+    rw [hx, Wreathed.BrauerWong.inv_conj_pow, h12]
     group
   obtain ⟨p', hp'⟩ := sbT_core hF hn hω3 hω1 β hβω hββ hβc
   refine ⟨P * p' * P⁻¹, fun x => ?_⟩
@@ -412,7 +407,7 @@ private noncomputable def sbT_slEquiv (F : Type) [Field F] [CharP F 2] :
         rw [MonoidHom.mem_ker] at hA ⊢
         exact congrArg Subtype.val hA
       rw [Matrix.SpecialLinearGroup.toPGL_ker,
-        CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField.sl2_center_eq_bot] at h
+        ShultStronglyClosedTI.linearCover_sl_center_eq_bot] at h
       exact h,
      by
       rintro ⟨x, hx⟩

@@ -25,17 +25,6 @@ theorem mem_centerP {P : Subgroup G} {x : G} :
   · rintro ⟨h, hx⟩
     exact ⟨⟨x, h⟩, hx, rfl⟩
 
-theorem commutator_mem_center {P : Subgroup G} (h : ⁅⁅P, P⁆, P⁆ = ⊥) (x y : P) :
-    ⁅x, y⁆ ∈ Subgroup.center ↥P := by
-  rw [Subgroup.mem_center_iff]
-  intro z
-  have hxy : ((⁅x, y⁆ : P) : G) ∈ ⁅P, P⁆ :=
-    Subgroup.commutator_mem_commutator x.2 y.2
-  have : ⁅((⁅x, y⁆ : P) : G), (z : G)⁆ ∈ ⁅⁅P, P⁆, P⁆ :=
-    Subgroup.commutator_mem_commutator hxy z.2
-  rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-  exact Subtype.ext (by simpa using this.symm)
-
 instance instCommGroupPbar (P : Subgroup G) [Fact (⁅⁅P, P⁆, P⁆ = ⊥)] : CommGroup (Pbar P) :=
   { (inferInstance : Group (Pbar P)) with
     mul_comm := fun a b => by
@@ -45,7 +34,7 @@ instance instCommGroupPbar (P : Subgroup G) [Fact (⁅⁅P, P⁆, P⁆ = ⊥)] :
       have h3 : (x * y)⁻¹ * (y * x) = ⁅y⁻¹, x⁻¹⁆ := by
         simp [commutatorElement_def, mul_assoc]
       rw [h3]
-      exact commutator_mem_center (Fact.out : ⁅⁅P, P⁆, P⁆ = ⊥) _ _ }
+      exact ProofSupport.PPartAnnihilation.comm_central (Fact.out : ⁅⁅P, P⁆, P⁆ = ⊥) _ _ }
 
 instance instModulePbar (P : Subgroup G) (p : ℕ) [Fact p.Prime] [Fact (⁅⁅P, P⁆, P⁆ = ⊥)]
     [Fact (Monoid.exponent ↥P = p)] : Module (ZMod p) (Additive (Pbar P)) :=

@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.LinearAlgebra.Matrix.IsDiag
 import CFSG.LocalAnalysis.UniquenessCase.UC1K326SL3GenMatrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
 
 public section
 

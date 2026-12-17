@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KC.UnitaryNoninnerPlaneGeneral
 public import CFSG.RankThree.PartOne.FOC.Assemble
 public import CFSG.RankThree.PartOne.S11c.Sec66TFamily
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,7 +11,7 @@ namespace CFSG.RankThree.PartOne.FOC
 
 open Subgroup CFSG CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.ClassicalGroups.UnitaryFlag
-open CFSG.RankThree.PartOne.Sec66T (fixSub innerAut fixSubEquiv congr_self_eq)
+open CFSG.RankThree.PartOne.Sec66T (fixSub innerAut fixSubEquiv)
 open CFSG.RankThree.Classical
 
 theorem outerComp_psu {ℓ f n p : ℕ} {K : Type} [Field K] (h : UnitaryFieldData ℓ f K)

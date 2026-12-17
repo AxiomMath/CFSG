@@ -7,21 +7,19 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentHeInn
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentHeInnerData
 public meta import CFSG.Sporadic.HeldB.InnerData
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.BfsPinUnpack
 public import CFSG.Certificates.Kernel.SporSch.MathieuOCSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentMathData
 public import CFSG.Sporadic.HeldB.ClassCount
 public import CFSG.Sporadic.HeldB.InnerCheck
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Schreier.M23Base
-public import CFSG.Sporadic.Schreier.M23CheckBase
 public import CFSG.Sporadic.Schreier.M24Base
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM22
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM22OuterData
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM23Data
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM24Data
 public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
+public meta import CFSG.Sporadic.Schreier.M23Data
 
 public section
 
@@ -61,8 +59,6 @@ theorem e1 : nlE 42 6 (mask 6) (42 * 6) (pidn 42 6) X1Q.LR X1Q.TRI X1Q.BP 6 X1Q.
     E1 = true := by quickRfl
 
 theorem n1 : Nat.ble (ordK X1Q.LR 6) (11 * 1024) = true := by quickRfl
-
-theorem len_X1 : heInnerSigma1.length = 9 := rfl
 
 theorem chainX1 : ChainK 42 6 (heInnerSigma1.map (permOrId 42)) heInnerChainWords1
     (#v[0, 1, 7, 10, 3, 2] : Vector (Fin 42) 6) X1Q.S X1Q.SI X1Q.LR X1Q.TR X1Q.TRI 17 X1Q.BP 3

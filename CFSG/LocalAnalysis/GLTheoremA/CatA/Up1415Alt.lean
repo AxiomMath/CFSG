@@ -23,29 +23,29 @@ theorem up1415_altExactRoot {n p : ℕ} (hn : 5 ≤ n) (hp : p.Prime) (hp2 : p �
   have hσp : (x : Perm (Fin n)) ^ p = 1 := by simpa using congrArg Subtype.val hxp
   have hσ1 : (x : Perm (Fin n)) ≠ 1 := fun h => hx1 (Subtype.ext h)
   have hIF := le_range_ofSubtype_of_glaPComponent hp hp2 hxp hI
-  obtain ⟨m, hm⟩ : ∃ m, ((x : Perm (Fin n)).support)ᶜ.card = m := ⟨_, rfl⟩
+  obtain ⟨m, hm⟩ : ∃ m, ((x : Perm (Fin n)).supportFinset)ᶜ.card = m := ⟨_, rfl⟩
   have : Fact p.Prime := ⟨hp⟩
-  have hcard : ((x : Perm (Fin n)).support).card + m = n := by
-    have h := Finset.card_compl ((x : Perm (Fin n)).support)
+  have hcard : ((x : Perm (Fin n)).supportFinset).card + m = n := by
+    have h := Finset.card_compl ((x : Perm (Fin n)).supportFinset)
     rw [Fintype.card_fin, hm] at h
-    have h2 : ((x : Perm (Fin n)).support).card ≤ n := by
-      simpa using Finset.card_le_univ ((x : Perm (Fin n)).support)
+    have h2 : ((x : Perm (Fin n)).supportFinset).card ≤ n := by
+      simpa using Finset.card_le_univ ((x : Perm (Fin n)).supportFinset)
     omega
   have hmn : m ≤ n := by omega
   have hmod : m ≡ n [MOD p] := by
-    have h := Equiv.Perm.card_compl_support_modEq (n := 1) (σ := (x : Perm (Fin n)))
+    have h := Equiv.Perm.card_compl_supportFinset_modEq (n := 1) (σ := (x : Perm (Fin n)))
       (by rw [pow_one]; exact hσp)
     rw [Fintype.card_fin, hm] at h
     exact h
   obtain ⟨k, hk⟩ := (Nat.modEq_iff_dvd' hmn).1 hmod
-  have hpos : p ≤ ((x : Perm (Fin n)).support).card := le_card_support_of_pow_eq_one hp hσp hσ1
+  have hpos : p ≤ ((x : Perm (Fin n)).supportFinset).card := le_card_support_of_pow_eq_one hp hσp hσ1
   have hkpos : 0 < k := by
     have hp_two := hp.two_le
     rcases Nat.eq_zero_or_pos k with h0 | h0
     · subst h0; omega
     · exact h0
   have hnk : n = m + k * p := by rw [Nat.mul_comm]; omega
-  obtain ⟨e⟩ := nonempty_range_ofSubtype_equiv ((x : Perm (Fin n)).support)ᶜ m hm
+  obtain ⟨e⟩ := nonempty_range_ofSubtype_equiv ((x : Perm (Fin n)).supportFinset)ᶜ m hm
   have hIdvd : Nat.card I ∣ m.factorial := by
     have h1 := Subgroup.card_dvd_of_le hIF
     rw [Nat.card_congr e.toEquiv] at h1
@@ -58,9 +58,9 @@ theorem up1415_altExactRoot {n p : ℕ} (hn : 5 ≤ n) (hp : p.Prime) (hp2 : p �
       (hIdvd.trans (factorial_dvd_twentyFour (not_le.1 hlt)))
   have hm5' : 5 ≤ Nat.card (Fin m) := by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; exact hm5
   have : IsSimpleGroup (alternatingGroup (Fin m)) := alternatingGroup.isSimpleGroup hm5'
-  have : IsSimpleGroup ↥(alternatingGroup.ofSubtype ((x : Perm (Fin n)).support)ᶜ).range :=
+  have : IsSimpleGroup ↥(alternatingGroup.ofSubtype ((x : Perm (Fin n)).supportFinset)ᶜ).range :=
     e.isSimpleGroup
-  have hFC : (alternatingGroup.ofSubtype ((x : Perm (Fin n)).support)ᶜ).range ≤
+  have hFC : (alternatingGroup.ofSubtype ((x : Perm (Fin n)).supportFinset)ᶜ).range ≤
       fixSubgroup (MulAut.conj x) := fun k hk => mem_fixSubgroup_conj.2
         (Subtype.ext (commute_of_mem_range_ofSubtype_compl hk).eq)
   have hIeq := eq_of_isSubnormal_of_isSimpleGroup (glaPComponent_of_le hp hI hIF hFC).2.1
@@ -68,17 +68,6 @@ theorem up1415_altExactRoot {n p : ℕ} (hn : 5 ≤ n) (hp : p.Prime) (hp2 : p �
   exact ⟨m, k, hm5, hkpos, hnk, nonempty_pSimple_equiv hp hI
     (alternatingGroup.center_eq_bot (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; omega))
     ((MulEquiv.subgroupCongr hIeq).trans e)⟩
-
-theorem up1415_alt_index_eq {m m' : ℕ} (hm : 5 ≤ m) (hm' : 5 ≤ m')
-    (e : alternatingGroup (Fin m) ≃* alternatingGroup (Fin m')) : m = m' := by
-  have hc : Nat.card (alternatingGroup (Fin m)) = Nat.card (alternatingGroup (Fin m')) :=
-    Nat.card_congr e.toEquiv
-  rw [natCard_alt_fin m (by omega), natCard_alt_fin m' (by omega)] at hc
-  have h2 : ∀ k : ℕ, 2 ≤ k → k.factorial = 2 * (k.factorial / 2) := fun k hk =>
-    (Nat.mul_div_cancel' (Nat.dvd_factorial (by norm_num) hk)).symm
-  have hfac : m.factorial = m'.factorial := by
-    rw [h2 m (by omega), h2 m' (by omega), hc]
-  exact (Nat.factorial_inj (by omega : 1 < m)).1 hfac
 
 theorem up1415_pSimple_alt {G : Type} [Group G] [Finite G] {p m : ℕ} {J : Subgroup G} (hm : 5 ≤ m)
     (h : IsAltPType p J m) : Nonempty (PSimple p J ≃* alternatingGroup (Fin m)) := by

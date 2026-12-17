@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627Defs
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
 import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowAmbient
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,24 +13,13 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem exists_mem_normalizer_not_mem_of_lt_aux {H : Type} [Group H] [Finite H] {p : ℕ}
-    [Fact p.Prime] {R Q : Subgroup H} (hR : IsPGroup p R) (hQR : Q < R) :
-    ∃ r ∈ R, r ∈ normalizer (Q : Set H) ∧ r ∉ Q := by
-  have : Group.IsNilpotent R := hR.isNilpotent
-  have hQ : Q.subgroupOf R < ⊤ :=
-    lt_top_iff_ne_top.mpr fun h => hQR.not_ge (subgroupOf_eq_top.mp h)
-  obtain ⟨a, ha, haQ⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hQ)
-  refine ⟨a, a.2, ?_, haQ⟩
-  rw [← subgroupOf_normalizer_eq hQR.le] at ha
-  exact ha
-
 private theorem exists_mem_normalizer_isPGroup_sup_zpowers_aux {p : ℕ} [Fact p.Prime]
     {C Q : Subgroup G} (hQC : Q ≤ C) (hQ : IsPGroup p Q) (hdvd : p ∣ (Q.subgroupOf C).index) :
     ∃ r ∈ C, r ∈ normalizer (Q : Set G) ∧ r ∉ Q ∧ IsPGroup p (Q ⊔ zpowers r : Subgroup G) := by
   obtain ⟨R, hR⟩ := (hQ.comap_subtype (K := C)).exists_le_sylow
   have hlt : Q.subgroupOf C < R :=
     lt_of_le_of_ne hR fun h => R.not_dvd_index (h ▸ hdvd)
-  obtain ⟨a, haR, hanorm, haQ⟩ := exists_mem_normalizer_not_mem_of_lt_aux R.isPGroup hlt
+  obtain ⟨a, haR, hanorm, haQ⟩ := r889_exists_mem_normalizer_of_lt R.isPGroup hlt
   refine ⟨a, a.2, ?_, haQ, ?_⟩
   · rw [← subgroupOf_normalizer_eq hQC] at hanorm
     exact hanorm
@@ -64,7 +54,7 @@ theorem exists_smallRankPoint (hS : Setting G) (hU0 : FullCoreLocal G) {p : ℕ}
   set S₁ : Subgroup G := Q₀ ⊔ zpowers r with hS₁
   have hS₁M : S₁ ≤ M := sup_le hQ₀M (zpowers_le.mpr (hN hrN))
   have hS₁C : S₁ ≤ centralizer ({x} : Set G) := sup_le inf_le_right (zpowers_le.mpr hrC)
-  have hrS₁ : r ∈ S₁ := mem_sup_right (mem_zpowers r)
+  have hrS₁ : r ∈ S₁ := Subgroup.mem_sup_right (mem_zpowers r)
   have hQ₀S₁ : Q₀ ≤ S₁ := le_sup_left
   have hcard : Nat.card Q₀ < Nat.card S₁ :=
     card_lt_of_lt (lt_of_le_of_ne hQ₀S₁ fun h => (show r ∉ Q₀ from hrQ) (h ▸ hrS₁))

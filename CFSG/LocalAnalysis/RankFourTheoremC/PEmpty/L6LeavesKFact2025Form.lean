@@ -169,16 +169,6 @@ section Stated
 
 open CFSG.Open
 
-theorem statedSL_eq (n : ℕ) (K : Type) [Field K] :
-    StatedSL n K = (Matrix.GeneralLinearGroup.det : GL (Fin n) K →* Kˣ).ker := by
-  have hset : {A : GL (Fin n) K | (A : Matrix (Fin n) (Fin n) K).det = 1} =
-      ((Matrix.GeneralLinearGroup.det : GL (Fin n) K →* Kˣ).ker : Set (GL (Fin n) K)) := by
-    ext A
-    simp [MonoidHom.mem_ker, Units.ext_iff]
-  unfold StatedSL
-  rw [hset]
-  exact Subgroup.closure_eq _
-
 theorem statedSp_eq (n : ℕ) (K : Type) [Field K] :
     StatedSp n K = formGroup (RingHom.id K)
       (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) := by
@@ -231,13 +221,13 @@ theorem kxSection_sl (h2 : (2 : K) ≠ 0) {A : Type} [Group A] {L S : Subgroup A
     KxSection z (normalizer (S : Set A) ⊓ L) 3 := by
   have hdet : ∀ g ∈ StatedSL 4 K, (g : Matrix (Fin 4) (Fin 4) K).det = 1 := by
     intro g hg
-    rw [statedSL_eq] at hg
+    rw [StatedAPI.statedSL_eq_ker_det] at hg
     simpa [MonoidHom.mem_ker, Units.ext_iff] using hg
   refine kxSection_of_stated_proj h2 (Fintype.card_fin 4) (StatedSL 4 K)
     (fun c hc => scalar_pow_four_of_det (Fintype.card_fin 4) hdet c hc) ?_ e hp hp5 hzp hzL hSL
     hS2 hS1 hzS hcomm
   intro x u w hx hu hxx hw
-  rw [statedSL_eq]
+  rw [StatedAPI.statedSL_eq_ker_det]
   simp only [MonoidHom.mem_ker]
   apply Units.ext
   simpa using det_W h2 (Fintype.card_fin 4) (hdet x hx) hxx hw

@@ -99,21 +99,6 @@ section PartOne
 
 open CFSG.ClassicalGroups.Orthogonal
 
-omit [Finite G] in
-theorem polarBilin_toQuadraticForm_nondegenerate {QF V : Subgroup G} {K : Type} [Field K]
-    {γ : G → K} (M₀ : Tim79.QuadModel QF V K γ) :
-    (QuadraticMap.polarBilin M₀.toQuadraticForm).Nondegenerate := by
-  have hpolar : ∀ x y, QuadraticMap.polar M₀.toQuadraticForm x y = M₀.B x y :=
-    Tim79.QuadModel.polar_toQuadraticForm M₀
-  have hBeq : QuadraticMap.polarBilin M₀.toQuadraticForm = M₀.B := by
-    refine LinearMap.ext fun x => LinearMap.ext fun y => ?_
-    rw [QuadraticMap.polarBilin_apply_apply, hpolar]
-  have hnd : M₀.B.Nondegenerate := by
-    refine ⟨fun x hx => M₀.nondeg x hx, fun y hy => M₀.nondeg y fun f => ?_⟩
-    rw [Tim79.QuadModel.B_comm, hy f, neg_zero]
-  rw [hBeq]
-  exact hnd
-
 theorem Ctx.card_LB_lt_of_width_two (hc : Ctx M Q Z B) (hw : Width Q Z 2) :
     Nat.card (LB M Q B) < Nat.card Q * Nat.card Z ^ 2 := by
   classical
@@ -129,10 +114,10 @@ theorem Ctx.card_LB_lt_of_width_two (hc : Ctx M Q Z B) (hw : Width Q Z 2) :
   obtain ⟨Φ, hΦπ, hΦker, hΦiso⟩ := hc.exists_actionHom_LB h
   have hBcard : Nat.card B = Nat.card Z := by
     obtain ⟨g, hg⟩ := hc.conj
-    rw [hg, card_conjSubgroup]
+    rw [hg, natCard_conjSubgroup]
   have hZD : Z ≤ Q ⊓ QB B := le_inf hc.Z_le_Q (hc.Z_le_QB).1
   have hBD : B ≤ Q ⊓ QB B := le_inf hc.le hc.B_le_QB
-  have hDle := card_mul_le_of_inf_eq_bot hZD hBD hc.inf_eq_bot
+  have hDle := EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.card_mul_le_card_of_inf_eq_bot hZD hBD hc.inf_eq_bot
   rw [hBcard] at hDle
   have hmul := hc.card_LB_mul hw
   have hqpos : 0 < Nat.card Z := Nat.card_pos
@@ -176,7 +161,7 @@ theorem Ctx.card_LB_lt_of_width_two (hc : Ctx M Q Z B) (hw : Width Q Z 2) :
     rintro _ ⟨r, rfl⟩
     exact hmem r
   have hcardroot : Nat.card (rootGroup M₀.toQuadraticForm b) = Nat.card Z ^ 2 := by
-    rw [card_rootGroup (polarBilin_toQuadraticForm_nondegenerate M₀) hQ'b hb0, hdim, hKcard]
+    rw [card_rootGroup (nondegenerate_polarBilin_of_model M₀) hQ'b hb0, hdim, hKcard]
   have hcardrange : Nat.card Φ.range = Nat.card Z ^ 2 := by
     have h6 := card_eq_card_mul_range (H := LB M Q B) le_sup_left Φ hΦker
     rw [hL2] at h6

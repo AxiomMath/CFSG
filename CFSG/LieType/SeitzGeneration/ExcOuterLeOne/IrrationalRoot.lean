@@ -113,3 +113,18 @@ theorem eq_top_of_irrational_rootElt {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨
   exact this γ hγ
 
 end CFSG.LieType.SeitzGeneration.ExcOuterLeOne
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+open CFSG.LieType.SeitzGeneration.ExcOuterLeOne (exists_adjData_valid_E)
+
+public theorem exists_adjData_valid {τ : Tag} (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) :
+    ∃ D : AdjData τ, D.Valid ∧ NoG2 τ := by
+  rcases hτ with rfl | hE
+  · exact ⟨_, f4Data_valid, noG2_F4⟩
+  · exact exists_adjData_valid_E hE
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three

@@ -5,6 +5,8 @@ public import CFSG.GH74.Generic.BProg.B3.S3T2A7LocGen
 public import CFSG.GH74.Generic.BProg.B3.S3T2A7L3
 public import CFSG.GH74.Generic.BProg.B3.S3T2A7Asm
 public import CFSG.GH74.KGroups.U33
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,11 +31,11 @@ theorem autModel_facts :
   have hRcard : Nat.card ↥(P ⊔ zpowers U) = 2 * Nat.card P := card_sup_zpowers hU2 hUn hUP
   have hC := centralizer_eq_bot
   have hout : Nat.card (Outer ↥P) ≤ 2 := by
-    have hinj := conj_injective (center_eq_bot_of_centralizer hC)
+    have hinj := conj_inj_of_center_bot (kdSporC_center_eq_bot hC)
     have hInn : Nat.card (inner ↥P) = Nat.card ↥P :=
       (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
     have hAut : Nat.card (MulAut ↥P) = 12096 := KGroups.U33.card_mulAut (MulEquiv.refl _)
-    have hcP : Nat.card ↥P = 6048 := card_P
+    have hcP : Nat.card ↥P = 6048 := LargeExtraspecial.AS35YR.card_QP
     have h := (inner ↥P).card_eq_card_quotient_mul_card_subgroup
     rw [hAut, hInn, hcP] at h
     change Nat.card (MulAut ↥P ⧸ inner ↥P) ≤ 2
@@ -59,7 +61,7 @@ theorem locBal1Two_U33
     [Finite T] (h : S3T2A7.U33 T) : S3T2A7.LocBal1Two T := by
   obtain ⟨ψ⟩ := KGroups.U33.equiv_of_lieModel h
   obtain ⟨R, hR, hidx, hodd⟩ := U33Cent.autModel_facts
-  exact locBal1Two_of_normal_equiv ψ (center_eq_bot_of_centralizer U33Cent.centralizer_eq_bot)
+  exact locBal1Two_of_normal_equiv ψ (kdSporC_center_eq_bot U33Cent.centralizer_eq_bot)
     fun X _ _ S _ hS hC t ht => oddCore_centralizer_eq_bot hR hidx hodd S hS.some hC t ht
 
 theorem locBal1For_U33 :

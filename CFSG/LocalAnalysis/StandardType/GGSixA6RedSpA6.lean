@@ -34,7 +34,7 @@ namespace CFSG.StandardType.A6Red
 open CFSG.Assembly CFSG.Blueprint CFSG.Assembly.LowTwoRank
 open LinearMap (BilinForm)
 
-private theorem ggA6ShapeSimple_statedSp {K : Type} [Field K] [Finite K] [CharP K 2]
+public theorem ggA6ShapeSimple_statedSp {K : Type} [Field K] [Finite K] [CharP K 2]
     {n e : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ e) (hne : (n, 2 ^ e) ≠ (2, 2)) :
     GGA6CharTwoLie (StatedSp n K) ∧ IsSimpleGroup (StatedSp n K) := by
   have hK2 : 2 ≤ Nat.card K := by
@@ -46,7 +46,7 @@ private theorem ggA6ShapeSimple_statedSp {K : Type} [Field K] [Finite K] [CharP 
     · exact h
   have hadm : StatedLieAdmissible .PSp n 2 e := ⟨Nat.prime_two, he, hn, hne⟩
   have hZ : Subgroup.center (StatedSp n K) = ⊥ :=
-    CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (m := n) (F := K) (by omega)
+    Timmesfeld.Transvection.center_statedSp_eq_bot (n := n) (K := K) (by omega)
   have hmodel : StatedClassicalModel
       (StatedSp n K ⧸ Subgroup.center (StatedSp n K)) .PSp n 2 e :=
     CFSG.LieType.Universal.Symplectic.statedClassicalModel_center_quotient (n := n) (F := K)
@@ -58,7 +58,7 @@ private theorem ggA6ShapeSimple_statedSp {K : Type} [Field K] [Finite K] [CharP 
   refine ⟨⟨.PSp, n, e, Or.inl ⟨by decide, hmodel⟩⟩, ?_⟩
   exact CFSG.ClassicalGroups.Symplectic.isSimpleGroup_of_statedClassicalModel_PSp _ n 2 e hclass
 
-private theorem ggA6ShapeSimple_statedSp_one {K : Type} [Field K] [Finite K] [CharP K 2] {e : ℕ}
+public theorem ggA6ShapeSimple_statedSp_one {K : Type} [Field K] [Finite K] [CharP K 2] {e : ℕ}
     (hK : Nat.card K = 2 ^ e) (h4 : 4 ≤ Nat.card K) :
     GGA6CharTwoLie (StatedSp 1 K) ∧ IsSimpleGroup (StatedSp 1 K) := by
   have he : 1 ≤ e := by
@@ -96,7 +96,7 @@ private theorem ggA6ShapeSimple_statedSp_one {K : Type} [Field K] [Finite K] [Ch
     GGA6CharTwoLie.of_mulEquiv
       (CFSG.RankThree.GF2n.Stroth80.nonempty_statedSp_one_mulEquiv_statedSL_two K).some.symm hshapeSL
   have hZ : Subgroup.center (StatedSp 1 K) = ⊥ :=
-    CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (m := 1) (F := K) (by omega)
+    Timmesfeld.Transvection.center_statedSp_eq_bot (n := 1) (K := K) (by omega)
   have hsub : (StatedScalars (Fin 1 ⊕ Fin 1) K).subgroupOf (StatedSp 1 K) = ⊥ := by
     rw [← CFSG.LieType.Universal.Symplectic.center_eq 1 K, hZ]
   have hproj : IsSimpleGroup (StatedProj (StatedSp 1 K)) :=

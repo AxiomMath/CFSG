@@ -14,10 +14,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KC.KGC31P CFSG.KC.Misc.ArrEnum CFSG.K
   CFSG.Sporadic.Th.Native
 open CFSG.KC.Child3 (tabP)
 
-theorem strictB_eqR3 (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem strictN_eqR3 (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem withL_eq (L : Int → Nat) (k : (Int → Nat) → Bool) : withL L k = k L := by
   have ite_L : ∀ {c z : Int} {X : Nat}, X = L z → (if z = c then L c else X) = L z :=
     fun {c z X} h => by
@@ -25,7 +21,7 @@ theorem withL_eq (L : Int → Nat) (k : (Int → Nat) → Bool) : withL L k = k 
       · rw [ite_eq_left e, e]
       · rw [ite_eq_right e, h]
   unfold withL
-  repeat (rw [strictB_eqR3])
+  repeat (rw [CFSG.KS.PF.strictB_eqP])
   exact congrArg k (funext fun z => by
     repeat (refine ite_L ?_)
     rfl)
@@ -73,7 +69,7 @@ theorem tabEq_tabP {a b : Nat} (ha : PP 24 5 a) (hb : PP 24 5 b) :
   cases h : Nat.beq a b
   · cases e : tabEq (tabP 24 5 a) (tabP 24 5 b)
     · rfl
-    · have hall := allIn_eq_true.1 e
+    · have hall := PK.mth_allIn_iff.1 e
       obtain ⟨-, hw, sa, -⟩ := PF.canon_facts ha.1
       obtain ⟨-, -, sb, -⟩ := PF.canon_facts hb.1
       have hab : a = b := PF.eq_of_fields (PF.w_pos hw) sa sb fun i hi => by
@@ -82,14 +78,14 @@ theorem tabEq_tabP {a b : Nat} (ha : PP 24 5 a) (hb : PP 24 5 b) :
       rw [hab, Nat.beq_refl] at h
       exact absurd h (by decide)
   · rw [Nat.eq_of_beq_eq_true h]
-    exact allIn_eq_true.2 fun i _ _ => beq_self_eq_true _
+    exact PK.mth_allIn_iff.2 fun i _ _ => beq_self_eq_true _
 
 theorem wordK_pword (L : Int → Nat) :
     ∀ u, wordK 24 5 (pidn 24 5) L u = pword 24 5 L u
   | [] => rfl
   | z :: u => by
     change strictN (wordK 24 5 (pidn 24 5) L u) (fun T => pcomp 24 5 (mask 5) (L z) T) = _
-    rw [strictN_eqR3, wordK_pword L u]
+    rw [CFSG.KS.PF.strictN_eqP, wordK_pword L u]
     rfl
 
 theorem nEq_eq (w w' : N0Word) : nEq w w' = eqWd gP w w' := by

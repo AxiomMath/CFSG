@@ -124,10 +124,6 @@ theorem odd_card_torus [Finite K] {f : ℕ} (hK : Nat.card K = 2 ^ f) (hf : 1 �
     omega
   omega
 
-theorem exists_orderOf_eq [Finite K] : ∃ u : Kˣ, orderOf u = Nat.card K - 1 := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Kˣ)
-  exact ⟨g, by rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_units]⟩
-
 theorem orderOf_eq_two_pow_sub_one [Finite K] {f : ℕ} (hK : Nat.card K = 2 ^ f) {g : Kˣ}
     (hg : orderOf g = Nat.card K - 1) : ((orderOf g : ℕ) : ℤ) = 2 ^ f - 1 := by
   rw [hg, hK, Nat.cast_sub Nat.one_le_two_pow, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one]
@@ -136,7 +132,7 @@ theorem rootChar_ne_one [Finite K] {f : ℕ} (hK : Nat.card K = 2 ^ f) {α : Fin
     (h : ∃ k, ¬ (2 ^ f - 1 : ℤ) ∣ cartanCoord α k) : rootChar K α ≠ 1 := by
   intro h1
   obtain ⟨k, hk⟩ := h
-  obtain ⟨g, hg⟩ := exists_orderOf_eq (K := K)
+  obtain ⟨g, hg⟩ := Ree.ReeTag.exists_orderOf_eq_card_sub_one (K := K)
   have h0 : g ^ cartanCoord α k = 1 := by
     rw [← rootChar_mulSingle, h1, MonoidHom.one_apply]
   rw [← orderOf_dvd_iff_zpow_eq_one, orderOf_eq_two_pow_sub_one hK hg] at h0
@@ -187,7 +183,7 @@ theorem rootChar_form_eq_zero [Finite K] [CharP K 2] {f : ℕ} (hf : 1 ≤ f)
         rootChar K β t ^ 2 ^ (j : ℕ) : Kˣ) : K) = 1 := fun t => by
       rw [Units.val_mul, Units.val_pow_eq_pow_val, Units.val_pow_eq_pow_val]
       exact (mul_eq_left₀ hne).1 (hcoef t i j)
-    obtain ⟨g, hg⟩ := exists_orderOf_eq (K := K)
+    obtain ⟨g, hg⟩ := Ree.ReeTag.exists_orderOf_eq_card_sub_one (K := K)
     refine hnd i j i.2 j.2 fun k => ?_
     have h := key (Pi.mulSingle k g)
     rw [rootChar_mulSingle, rootChar_mulSingle] at h

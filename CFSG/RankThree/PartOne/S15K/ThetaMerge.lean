@@ -12,27 +12,6 @@ namespace CFSG.RankThree.PartOne.S15K
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank
 open scoped commutatorElement
 
-theorem commutator_mem_solvableCore {H : Type*} [Group H] [Finite H] {p : ℕ} (hp : p.Prime)
-    {L₁ L₂ : Subgroup H} (h₁ : L₁ ∈ thetaComponents p H) (h₂ : L₂ ∈ thetaComponents p H)
-    (hne : L₁ ≠ L₂) {x y : H} (hx : x ∈ L₁) (hy : y ∈ L₂) :
-    ⁅x, y⁆ ∈ aschbacherSolvableCore p H := by
-  set N := aschbacherSolvableCore p H with hN
-  have hchar : N.Characteristic := (solvable_prime_complement_core_characterization hp).2.1
-  have hNn : N.Normal := inferInstance
-  obtain ⟨hbij, -, -⟩ := theta_component_quotient_correspondence (H := H) hp
-  have hK₁ := isComponent_map_of_mem_thetaComponents hp h₁
-  have hK₂ := isComponent_map_of_mem_thetaComponents hp h₂
-  have hKne : L₁.map (QuotientGroup.mk' N) ≠ L₂.map (QuotientGroup.mk' N) := fun h =>
-    hne (hbij.injOn h₁ h₂ h)
-  have hcomm := (LocalCores.distinct_components_commute hK₁ hK₂).resolve_left hKne
-  have h1 : ⁅QuotientGroup.mk' N x, QuotientGroup.mk' N y⁆ ∈
-      ⁅L₁.map (QuotientGroup.mk' N), L₂.map (QuotientGroup.mk' N)⁆ :=
-    Subgroup.commutator_mem_commutator (Subgroup.mem_map_of_mem _ hx)
-      (Subgroup.mem_map_of_mem _ hy)
-  rw [hcomm, Subgroup.mem_bot] at h1
-  rw [← map_commutatorElement] at h1
-  exact (QuotientGroup.eq_one_iff _).1 h1
-
 theorem le_center_of_solvable_normal {Q : Type*} [Group Q]
     (hQ : IsSimpleGroup (Q ⧸ Subgroup.center Q)) {R : Subgroup Q} (hR : Group.IsPerfect ↥R)
     (hRne : R ≠ ⊥) (W : Subgroup Q) [W.Normal] (hW : Group.IsSolvable ↥W) :

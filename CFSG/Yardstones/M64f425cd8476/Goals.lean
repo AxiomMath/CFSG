@@ -137,20 +137,12 @@ public import Certificates.Certificate8089
 public import Certificates.Certificate8090
 public import Certificates.Certificate8091
 public import Certificates.Certificate8092
-public import Certificates.Certificate8152
 public import Certificates.Certificate8153
 public import Certificates.Certificate8156
 public import Certificates.Certificate8157
-public import Certificates.Certificate1002
-public import Certificates.Certificate1003
 public import Certificates.Certificate1004
 public import Certificates.Certificate1005
-public import Certificates.Certificate1009
 public import Certificates.Certificate1011
-public import Certificates.Certificate1012
-public import Certificates.Certificate1016
-public import Certificates.Certificate1018
-public import Certificates.Certificate3038
 public import Certificates.Certificate8126
 public import Certificates.Certificate431004
 import CFSG.LocalAnalysis.SectionRank.QTK.Main
@@ -615,8 +607,6 @@ public import CFSG.Quasithin.Vol2.Ch11SecBHBMainC
 public import CFSG.Quasithin.Vol2.Ch10SecB3CartanC
 public import CFSG.Quasithin.Vol2.Ch10SecB3MainC
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CE22E
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate13
 public import Certificates.Certificate14
 public import Certificates.Certificate15
@@ -653,73 +643,28 @@ public import Certificates.Certificate115
 public import Certificates.Certificate116
 public import Certificates.Certificate120
 public import Certificates.Certificate123
-public import Certificates.Certificate2111
-public import Certificates.Certificate2112
 public import Certificates.Certificate2164
-public import Certificates.Certificate2165
-public import Certificates.Certificate2166
-public import Certificates.Certificate2167
-public import Certificates.Certificate2191
 public import Certificates.Certificate2192
-public import Certificates.Certificate2193
 public import Certificates.Certificate2194
 public import Certificates.Certificate2195
-public import Certificates.Certificate2196
 public import Certificates.Certificate2197
-public import Certificates.Certificate2198
-public import Certificates.Certificate2218
-public import Certificates.Certificate2219
-public import Certificates.Certificate2220
-public import Certificates.Certificate2221
-public import Certificates.Certificate2223
-public import Certificates.Certificate2224
-public import Certificates.Certificate2225
 public import Certificates.Certificate2247
-public import Certificates.Certificate2248
-public import Certificates.Certificate2249
-public import Certificates.Certificate2251
-public import Certificates.Certificate2253
-public import Certificates.Certificate2256
-public import Certificates.Certificate2257
-public import Certificates.Certificate2258
 public import Certificates.Certificate2259
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
-public import Certificates.Certificate3017
-public import Certificates.Certificate3029
 public import Certificates.Certificate3046
 public import Certificates.Certificate3084
-public import Certificates.Certificate3086
-public import Certificates.Certificate3119
 public import Certificates.Certificate3120
-public import Certificates.Certificate3139
 public import Certificates.Certificate3157
 public import Certificates.Certificate3158
-public import Certificates.Certificate3167
-public import Certificates.Certificate3168
-public import Certificates.Certificate3172
 public import Certificates.Certificate3951
-public import Certificates.Certificate4000
-public import Certificates.Certificate4001
-public import Certificates.Certificate4002
-public import Certificates.Certificate4003
 public import Certificates.Certificate4008
-public import Certificates.Certificate4016
 public import Certificates.Certificate4017
 public import Certificates.Certificate4018
 public import Certificates.Certificate4019
 public import Certificates.Certificate4020
 public import Certificates.Certificate4021
-public import Certificates.Certificate4022
 public import Certificates.Certificate4023
-public import Certificates.Certificate4024
-public import Certificates.Certificate4025
 public import Certificates.Certificate4033
 public import Certificates.Certificate4034
 public import Certificates.Certificate4051
@@ -729,52 +674,26 @@ public import Certificates.Certificate4055
 public import Certificates.Certificate4056
 public import Certificates.Certificate4058
 public import Certificates.Certificate4063
-public import Certificates.Certificate4068
 public import Certificates.Certificate4075
 public import Certificates.Certificate4079
-public import Certificates.Certificate4080
 public import Certificates.Certificate4082
 public import Certificates.Certificate4083
 public import Certificates.Certificate4084
 public import Certificates.Certificate4086
-public import Certificates.Certificate4102
-public import Certificates.Certificate4103
-public import Certificates.Certificate4105
 public import Certificates.Certificate4106
 public import Certificates.Certificate4107
-public import Certificates.Certificate4139
 public import Certificates.Certificate4140
 public import Certificates.Certificate4141
 public import Certificates.Certificate4143
 public import Certificates.Certificate4145
-public import Certificates.Certificate7065
 public import Certificates.Certificate7124
-public import Certificates.Certificate4027
-public import Certificates.Certificate4013
 public import Certificates.Certificate4009
-public import Certificates.Certificate4004
 public import Certificates.Certificate8005
-public import Certificates.Certificate8010
-public import Certificates.Certificate8011
-public import Certificates.Certificate8012
-public import Certificates.Certificate8013
-public import Certificates.Certificate8014
-public import Certificates.Certificate8015
-public import Certificates.Certificate8016
-public import Certificates.Certificate8017
 public import Certificates.Certificate8018
 public import Certificates.Certificate8019
 public import Certificates.Certificate8020
-public import Certificates.Certificate8021
-public import Certificates.Certificate8022
 public import Certificates.Certificate8024
-public import Certificates.Certificate8025
-public import Certificates.Certificate8026
-public import Certificates.Certificate8027
-public import Certificates.Certificate8028
 public import Certificates.Certificate8029
-public import Certificates.Certificate8030
-public import Certificates.Certificate8031
 public import Certificates.Certificate8032
 public import Certificates.Certificate8033
 public import Certificates.Certificate8051
@@ -783,7 +702,6 @@ public import Certificates.Certificate8081
 public import Certificates.Certificate8952
 public import Certificates.Certificate8953
 public import Certificates.Certificate9951
-public import Certificates.Certificate10019
 public import Certificates.Certificate17001
 public import Certificates.Certificate17002
 public import Certificates.Certificate17025
@@ -791,39 +709,14 @@ public import Certificates.Certificate17028
 public import Certificates.Certificate17951
 public import Certificates.Certificate18000
 public import Certificates.Certificate19953
-public import Certificates.Certificate2110
 public import Certificates.Certificate2114
-public import Certificates.Certificate2115
-public import Certificates.Certificate2116
-public import Certificates.Certificate2118
-public import Certificates.Certificate2168
 public import Certificates.Certificate2173
-public import Certificates.Certificate2177
-public import Certificates.Certificate2178
-public import Certificates.Certificate2179
-public import Certificates.Certificate2182
-public import Certificates.Certificate2183
-public import Certificates.Certificate2200
-public import Certificates.Certificate2201
-public import Certificates.Certificate2202
-public import Certificates.Certificate2203
-public import Certificates.Certificate2204
-public import Certificates.Certificate2205
 public import Certificates.Certificate2222
-public import Certificates.Certificate2233
 public import Certificates.Certificate2234
-public import Certificates.Certificate2235
 public import Certificates.Certificate2250
-public import Certificates.Certificate2252
 public import Certificates.Certificate2254
-public import Certificates.Certificate2255
-public import Certificates.Certificate2260
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
 public import Certificates.Certificate2272
-public import Certificates.Certificate2274
-public import Certificates.Certificate2278
-public import Certificates.Certificate4026
 public import Certificates.Certificate4036
 public import Certificates.Certificate4037
 public import Certificates.Certificate4038
@@ -831,9 +724,6 @@ public import Certificates.Certificate4057
 public import Certificates.Certificate4059
 public import Certificates.Certificate4069
 public import Certificates.Certificate4070
-public import Certificates.Certificate4126
-public import Certificates.Certificate4127
-public import Certificates.Certificate4134
 public import Certificates.Certificate4135
 public import Certificates.Certificate4136
 public import Certificates.Certificate4137
@@ -844,16 +734,13 @@ public import Certificates.Certificate17022
 public import Certificates.Certificate17023
 public import Certificates.Certificate17026
 public import Certificates.Certificate18950
-public import Certificates.Certificate260140
 public import Certificates.Certificate2004
-public import Certificates.Certificate4010
 public import Certificates.Certificate4092
 public import Certificates.Certificate17019
 public import CFSG.Quasithin.EmptyFaithful.S152HeProp134
 public import CFSG.Quasithin.Vol2.Ch10SecE9HeB
 public import Certificates.Certificate2117
 public import Certificates.Certificate2329
-public import Certificates.Certificate7136
 public import CFSG.Quasithin.EmptyFaithful.E111L2F
 public import CFSG.Quasithin.Vol2.Ch11SecU1EpsOut
 public import CFSG.Quasithin.Vol2.Ch3E213MG41PF7
@@ -1013,16 +900,10 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6L12TwoHeCent
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12TwoRuP
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31NoSzLtFinal
 public import Certificates.Certificate5167
-public import Certificates.Certificate733001
 public import Certificates.Certificate733002
 public import Certificates.Certificate733004
 public import Certificates.Certificate733006
 public import Certificates.Certificate733007
-public import Certificates.Certificate733008
-public import Certificates.Certificate733009
-public import Certificates.Certificate733010
-public import Certificates.Certificate733011
-public import Certificates.Certificate733012
 public import Certificates.Certificate733020
 public import Certificates.Certificate733021
 import CFSG.Quasithin.H13.QTH13Slot11RqEq
@@ -1062,10 +943,7 @@ public import CFSG.Milestones.ASVolI.C31.J4NP.Is2AAffHBase
 public import CFSG.Milestones.ASVolI.C31.J4NP.VerdictColGen
 public import CFSG.Milestones.ASVolI.C31.J4NP.VerdictColSpec
 public import CFSG.Quasithin.AppendixH.H16.N6Coord
-public import CFSG.Quasithin.EmptyFaithful.GoldschmidtL2BlockSecA
-public import CFSG.Quasithin.EmptyFaithful.GoldschmidtL2BlockSecB
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtL2BlockSecC
-public import CFSG.Quasithin.Vol2.KGFactJ4L5NSDC
 public import CFSG.RankThree.PartOne.K159H.O3Omega
 public import CFSG.RankThree.PartOne.S9.Sylow.GlobalRelative
 public import CFSG.RankThree.PartTwo.Sec13.Item135
@@ -1117,7 +995,6 @@ import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryStartInner
 import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryStartNormalizer
 import CFSG.LocalAnalysis.SteinbergSFSingleCommModel3UnitaryGen
 import CFSG.Milestones.CL_LIT_Gorenstein_Walter_L_balance
-import CFSG.Quasithin.Background.Harris.R1.J2VertPres
 import CFSG.Quasithin.EmptyFaithful.S1421Q9D
 import CFSG.Quasithin.EmptyFaithful.S1421QA19Bend
 import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.Hss33Final
@@ -1141,18 +1018,15 @@ import CFSG.RankThree.GF2n.Tim78Normal
 import CFSG.RankThree.GF2n.Tim79aMinCex
 import CFSG.RankThree.GF2n.Tim81.Sec4.SL2Borel
 import CFSG.StronglyEmbedded.UniqueCoset
+public import CFSG.Quasithin.Recognition.St84.G24BorelFacts
+public import CFSG.Quasithin.Recognition.St84.G24ModelFrameFacts
+public import CFSG.Quasithin.Recognition.St84.G24RadFacts
+public import CFSG.Quasithin.Recognition.St84.J2VtxInputs
+public import Certificates.Data.G24LinEq
 
 public section
 
 namespace CFSG.Yardstones.M64f425cd8476
-
-theorem ys01_chapter3Theorems :
-    Chapter3Theorems :=
-  CFSG.Quasithin.H13.ys01_of_holds
-
-theorem ys02_chapter4Theorems :
-    Chapter4Theorems :=
-  CFSG.Quasithin.H13.ys02_of_holds
 
 theorem ys10_inputAS91 :
     CFSG.Quasithin.H13.InputAS91 :=
@@ -1169,34 +1043,30 @@ theorem ys12_literatureRecognitionInputs :
 
 theorem ys03_stmt5_2_3 :
     CFSG.Quasithin.H13.Stmt5_2_3 :=
-  ys03_of_slots_big_slicesPlus ys01_chapter3Theorems ys11_appendixCFInputs.c132
+  ys03_of_slots_big_slicesPlus CFSG.Quasithin.H13.ys01_of_holds ys11_appendixCFInputs.c132
     ys11_appendixCFInputs.dsAL2 ys11_appendixCFInputs.dsB ys11_appendixCFInputs.dsC
     ys12_literatureRecognitionInputs
 
 theorem ys04_stmt6_2_20 :
     CFSG.Quasithin.H13.Stmt6_2_20 :=
-  ys04_of_slots_big_slicesPlus ys01_chapter3Theorems ys02_chapter4Theorems ys03_stmt5_2_3
+  ys04_of_slots_big_slicesPlus CFSG.Quasithin.H13.ys01_of_holds CFSG.Quasithin.H13.ys02_of_holds ys03_stmt5_2_3
     ys11_appendixCFInputs.c132 ys11_appendixCFInputs.dsAL2 ys11_appendixCFInputs.dsB
     ys11_appendixCFInputs.dsBL2 ys11_appendixCFInputs.dsC ys12_literatureRecognitionInputs
 
 theorem ys05_theorem701Steps :
     Theorem701Steps :=
-  ys05_of_slots_big_slicesPlus ys01_chapter3Theorems ys02_chapter4Theorems
+  ys05_of_slots_big_slicesPlus CFSG.Quasithin.H13.ys01_of_holds CFSG.Quasithin.H13.ys02_of_holds
     ys11_appendixCFInputs.c132 ys11_appendixCFInputs.dsAL2 ys11_appendixCFInputs.dsBL2
     ys12_literatureRecognitionInputs
-
-theorem ys06_section82Steps :
-    Section82Steps :=
-  CFSG.Quasithin.H13.ys06_of_holds
 
 theorem ys07_stmt11_0_1
 
  :
     CFSG.Quasithin.H13.Stmt11_0_1 := by
-  have h01 : Chapter3Theorems := ys01_chapter3Theorems
-  have h02 : Chapter4Theorems := ys02_chapter4Theorems
+  have h01 : Chapter3Theorems := CFSG.Quasithin.H13.ys01_of_holds
+  have h02 : Chapter4Theorems := CFSG.Quasithin.H13.ys02_of_holds
   have h05 : Theorem701Steps := ys05_theorem701Steps
-  have h06 : Section82Steps := ys06_section82Steps
+  have h06 : Section82Steps := CFSG.Quasithin.H13.ys06_of_holds
   have h10 : CFSG.Quasithin.H13.InputAS91 := ys10_inputAS91
   have hA5 : CFSG.Quasithin.F112R.F112SliceA5 := ys11_appendixCFInputs.sliceA5
   have hL0 : CFSG.Quasithin.H13.Stmt3_3_1 := h01.stmt3_3_1
@@ -1243,18 +1113,18 @@ theorem ys07_stmt11_0_1
 
 theorem ys08_chapter12Section2Inputs :
     Chapter12Section2Inputs :=
-  ys08_of_slots_big2 ys01_chapter3Theorems ys02_chapter4Theorems ys04_stmt6_2_20
-    ys05_theorem701Steps ys06_section82Steps ys07_stmt11_0_1 ys10_inputAS91
+  ys08_of_slots_big2 CFSG.Quasithin.H13.ys01_of_holds CFSG.Quasithin.H13.ys02_of_holds ys04_stmt6_2_20
+    ys05_theorem701Steps CFSG.Quasithin.H13.ys06_of_holds ys07_stmt11_0_1 ys10_inputAS91
 
 theorem ys09_fiveQuotientEliminations
 
  :
     FiveQuotientEliminations := by
-  have h01 : Chapter3Theorems := ys01_chapter3Theorems
-  have h02 : Chapter4Theorems := ys02_chapter4Theorems
+  have h01 : Chapter3Theorems := CFSG.Quasithin.H13.ys01_of_holds
+  have h02 : Chapter4Theorems := CFSG.Quasithin.H13.ys02_of_holds
   have h04 : CFSG.Quasithin.H13.Stmt6_2_20 := ys04_stmt6_2_20
   have h05 : Theorem701Steps := ys05_theorem701Steps
-  have h06 : Section82Steps := ys06_section82Steps
+  have h06 : Section82Steps := CFSG.Quasithin.H13.ys06_of_holds
   have h07 : CFSG.Quasithin.H13.Stmt11_0_1 := ys07_stmt11_0_1
   have h08 : Chapter12Section2Inputs := ys08_chapter12Section2Inputs
   have h10 : CFSG.Quasithin.H13.InputAS91 := ys10_inputAS91
@@ -1319,23 +1189,23 @@ theorem ys09_fiveQuotientEliminations
 
 theorem ys13_chapter13LocalInputs :
     Chapter13LocalInputs :=
-  ys13_of_leaves_big3 ys01_chapter3Theorems ys02_chapter4Theorems ys03_stmt5_2_3 ys04_stmt6_2_20
-    ys05_theorem701Steps ys06_section82Steps ys07_stmt11_0_1 ys08_chapter12Section2Inputs
+  ys13_of_leaves_big3 CFSG.Quasithin.H13.ys01_of_holds CFSG.Quasithin.H13.ys02_of_holds ys03_stmt5_2_3 ys04_stmt6_2_20
+    ys05_theorem701Steps CFSG.Quasithin.H13.ys06_of_holds ys07_stmt11_0_1 ys08_chapter12Section2Inputs
     ys09_fiveQuotientEliminations ys10_inputAS91 ys11_appendixCFInputs.sliceA5
     ys12_literatureRecognitionInputs
 
 theorem ys14_section138Inputs :
     Section138Inputs :=
-  ys14_of_slots_big ys01_chapter3Theorems ys02_chapter4Theorems ys04_stmt6_2_20
-    ys05_theorem701Steps ys06_section82Steps ys07_stmt11_0_1 ys08_chapter12Section2Inputs
+  ys14_of_slots_big CFSG.Quasithin.H13.ys01_of_holds CFSG.Quasithin.H13.ys02_of_holds ys04_stmt6_2_20
+    ys05_theorem701Steps CFSG.Quasithin.H13.ys06_of_holds ys07_stmt11_0_1 ys08_chapter12Section2Inputs
     ys10_inputAS91 CFSG.Quasithin.H13.asC132_holds
     ⟨CFSG.ASVolI.burnsideJ4KW_twoLocals_holds, CFSG.Quasithin.G23Type.Ctx.statementI45_holds⟩
     ys13_chapter13LocalInputs
 
 theorem ys15_chapter14Inputs :
     Chapter14Inputs :=
-  ys15_of_slots_big3 ys01_chapter3Theorems ys02_chapter4Theorems ys03_stmt5_2_3 ys04_stmt6_2_20
-    ys05_theorem701Steps ys06_section82Steps ys07_stmt11_0_1 ys08_chapter12Section2Inputs
+  ys15_of_slots_big3 CFSG.Quasithin.H13.ys01_of_holds CFSG.Quasithin.H13.ys02_of_holds ys03_stmt5_2_3 ys04_stmt6_2_20
+    ys05_theorem701Steps CFSG.Quasithin.H13.ys06_of_holds ys07_stmt11_0_1 ys08_chapter12Section2Inputs
     ys10_inputAS91 ys11_appendixCFInputs.sliceA5 ys13_chapter13LocalInputs ys14_section138Inputs
 
 end CFSG.Yardstones.M64f425cd8476

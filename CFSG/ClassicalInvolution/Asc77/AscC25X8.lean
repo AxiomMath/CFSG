@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscC25X6
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterU4Model
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -20,16 +22,6 @@ namespace C25X
 section MatrixU
 
 variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p]
-
-omit [Finite K] in
-theorem zMat_pair01_u : zMat K 4 ({0, 1} : Finset (Fin 4)) = Matrix.diagonal ![-1, -1, 1, 1] := by
-  ext a b
-  fin_cases a <;> fin_cases b <;> simp [zMat]
-
-omit [Finite K] in
-theorem zMat_pair02_u : zMat K 4 ({0, 2} : Finset (Fin 4)) = Matrix.diagonal ![-1, 1, -1, 1] := by
-  ext a b
-  fin_cases a <;> fin_cases b <;> simp [zMat]
 
 @[expose] noncomputable def diagSU4 {i : K} (hi : i * i = -1)
     (hσi : unitaryInvolution K p f i = -i) : Su K p f 4 :=
@@ -111,7 +103,7 @@ theorem nc4SU : NC4SU p := by
   intro e hadm hp2 hq h3
   have hf : 1 ≤ e := hadm.2.1
   have : NeZero (2 * e) := ⟨by omega⟩
-  have hK : Nat.card (GaloisField p (2 * e)) = (p ^ e) ^ 2 := card_galoisField_two_mul_eq hq
+  have hK : Nat.card (GaloisField p (2 * e)) = (p ^ e) ^ 2 := card_K hq
   obtain ⟨φ, hφ⟩ := psu_model_equiv hp2 hadm
   obtain ⟨ω, hω, hσω⟩ : ∃ ω : GaloisField p (2 * e), ω * ω = -1 ∧
       unitaryInvolution (GaloisField p (2 * e)) p e ω = -ω := by
@@ -131,7 +123,7 @@ theorem nc4SU : NC4SU p := by
     have hm : p ^ e = 4 * (p ^ e / 4) + 3 := by omega
     rw [hm, pow_add, pow_mul, hω4, one_pow, one_mul]
     linear_combination ω * hω
-  have h2 : (2 : GaloisField p (2 * e)) ≠ 0 := two_ne_zero_of_charP_ne_two (K := GaloisField p
+  have h2 : (2 : GaloisField p (2 * e)) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := GaloisField p
     (2 * e)) hp2
   obtain ⟨R₁, hR₁, R₂, hR₂, y, hy, x₂, hx₂, h1, h2', h3', h4', h5, h6⟩ :=
     nc4_su4_matrix (p := p) (f := e) h2 hω hσω
@@ -167,7 +159,7 @@ theorem nc4SU : NC4SU p := by
     have h' : φ.symm (y * y * x₂) ∈ Subgroup.center (modelUniv .PSU 4 p e Fact.out).K := by
       rw [map_mul, map_mul]
       exact h
-    exact (CFSG.ClassicalInvolution.ModelFacts.Orth15.mulEquiv_mem_center_iff φ.symm _).mp h'
+    exact (mem_center_mulEquiv_iff φ.symm _).mp h'
 
 end Row
 

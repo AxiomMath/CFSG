@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34SuzStdOddDichSetup
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34SuzStdOddZeroSingle
 import CFSG.GroupTheory.CommuteOfSqEqOne
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -38,14 +39,14 @@ theorem isComponent_of_isComponent_map_of_l34SuzOdd
     exact Subgroup.mem_centralizer_iff.mp hS.t_mem v (hD.le_A hv)
   have hVea : Open.IsElemAbelian 2 V := by
     have h := Open.IsElemAbelian.closure_of_commute (p := 2) (s := (V : Set G))
-      (fun a ha b hb => CFSG.commute_of_sq_eq_one
+      (fun a ha b hb => mul_comm_of_sq
         (by rw [pow_two]; exact hD.mul_self a ha)
         (by rw [pow_two]; exact hD.mul_self b hb)
         (by rw [pow_two]; exact hD.mul_self (a * b) (V.mul_mem ha hb)))
       (fun a ha => by rw [pow_two]; exact hD.mul_self a ha)
     simpa [Subgroup.closure_eq] using h
   have hFea : Open.IsElemAbelian 2 (V ⊔ zpowers t) :=
-    hVea.sup_of_commute (Open.isElemAbelian_zpowers ht2) fun v hv w hw =>
+    hVea.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ht2) fun v hv w hw =>
       Subgroup.mem_centralizer_iff.mp ((Subgroup.zpowers_le.mpr htV) hw) v hv
   have hF8 : 8 ≤ Nat.card ↥(V ⊔ zpowers t) := by
     rw [card_sup_zpowers_of_l34SuzOdd hS hD]

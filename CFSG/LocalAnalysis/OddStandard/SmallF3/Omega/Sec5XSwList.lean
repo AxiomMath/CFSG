@@ -19,21 +19,18 @@ public import CFSG.Combinatorics.AperiodicOppositeComponents
 public import CFSG.Combinatorics.AperiodicSixteenGraphDistances
 public import CFSG.Combinatorics.OuterLayerPredecessors
 public import CFSG.GH74.GLS.Bg.Statements
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.Statements
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LieType.Chevalley.LangRootArithmetic
 public import CFSG.LieType.Multipliers.U42Bridge
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNine
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineInvolutions
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionQuaternion
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitCover
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBFixedLayer
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelSchreier
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5BSwKer
@@ -41,7 +38,6 @@ public import CFSG.Monster.B.Classical.PlaneAut
 public import CFSG.Monster.B.TwoA.Amalgam.Data
 public import CFSG.Monster.B.TwoA.Sp8.Par1
 public import CFSG.Monster.B.TwoA.Unitary.LinThree
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface46
 public import CFSG.Sporadic.Presentation.Common
@@ -51,7 +47,6 @@ public import CFSG.Sporadic.Suz.W64Spec
 public import CFSG.Sporadic.Th.Max3.Core
 public import CFSG.StronglyEmbedded.TheoremSE.BenderLowRank
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_1_12
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
@@ -61,20 +56,10 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -85,6 +70,14 @@ public import Certificates.Certificate3082
 public import Certificates.Certificate3083
 public import Certificates.Certificate3951
 public import Certificates.Certificate9130
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
+import CFSG.Shared.Monster.B.Co2.PermArr_2
 
 public section
 
@@ -121,7 +114,7 @@ private lemma isOddA_iff_odd {t : Array ℕ} {s : X₀} (hC : Stage2HCard) (hs :
   rw [show (psi s) ^ 9 = 1 ↔ s ^ 9 = 1 from by
     constructor
     · intro h
-      exact psi_inj (by simpa [map_pow] using h)
+      exact CFSG.LieType.Multipliers.U43.psi_injective (by simpa [map_pow] using h)
     · intro h
       simpa [map_pow] using congrArg psi h]
   exact (sw_odd_iff_pow9 hC hs).symm
@@ -256,7 +249,7 @@ theorem sw_oddNe_cover :
       intro h
       have h1 : psi s = (1 : Equiv.Perm (Fin 820)) :=
         (eqA_iff hrep (rep_idA (n := 820))).1 h
-      exact hsne (psi_inj (by simpa [map_one] using h1))
+      exact hsne (CFSG.LieType.Multipliers.U43.psi_injective (by simpa [map_one] using h1))
     have hfalse : eqA 820 ((elemList 820 tabA tabB).filter (isOddA 820))[j]! (idA 820) =
         false := Bool.eq_false_iff.2 hnot
     have hp : (!eqA 820 ((elemList 820 tabA tabB).filter (isOddA 820))[j]! (idA 820)) = true := by
@@ -271,3 +264,14 @@ theorem sw_rep_inv {L Li : Array (Array ℕ)} (h : invsOK 820 L Li = true) {i : 
   simpa [map_inv] using rep_inv_of_isInvA hs (invsOK_spec h i hi)
 
 end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CertificateChecks.KernelU43Swap
+open Certificates.Asc82Swap
+
+public theorem map_conjArr_get {O Oi O1 : Array (Array ℕ)} {a : ℕ} (ha : a < O1.size) :
+    (O1.map (conjArr 820 O Oi))[a]! = conjArr 820 O Oi O1[a]! := by
+  rw [getElem!_pos _ a (by simpa using ha), Array.getElem_map, getElem!_pos O1 a ha]
+
+end CertificateChecks.KernelU43Swap

@@ -114,14 +114,14 @@ theorem exists_xMem_of_fixed (h : TypeRFam r Ω) {s : G}
       Q ≤ Subgroup.centralizer ({x} : Set G) ∧ Q ≤ Subgroup.centralizer ({s} : Set G) := by
   obtain ⟨M₁, hM₁, rfl⟩ := mem_secFam_iff.mp hMb
   have hcl := h.hyp.conjInvariant
-  have hs2' : IsPGroup 2 (Subgroup.zpowers s) := Balance.isPGroup_zpowers_of_mul_self_eq_one hs2
+  have hs2' : IsPGroup 2 (Subgroup.zpowers s) := RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hs2
   have hVN : Subgroup.zpowers s ≤ Subgroup.normalizer (oddCoreOf (layerY Ω x) : Set G) :=
     Subgroup.zpowers_le.mpr (mem_normalizer_oddCore_of_mem_normalizer
       (mem_normalizer_layerY hcl hs))
   have hperm : ∀ v ∈ Subgroup.zpowers s, ∃ n ∈ oddCoreOf (layerY Ω x),
       conjSub v M₁ = conjSub n M₁ := by
     intro v hv
-    rcases Balance.Bootstrap.mem_zpowers_involution hs2 hv with rfl | rfl
+    rcases OddStandard.SmallF3.Omega.mem_zpowers_two hs2 hv with rfl | rfl
     · exact ⟨1, (oddCoreOf _).one_mem, rfl⟩
     · have himg : secImg Ω x M₁ = secImg Ω x (conjSub v M₁) := by
         rw [secImg_conjSub_eq_map hcl hs]

@@ -70,23 +70,6 @@ theorem uc22p22n_isTI_of_noncyclic (D : Data G) (h61 : UC6.R6_1 D) {p : ℕ} (hp
   change V ⊓ conjSubgroup g V = V
   rw [hVc, inf_idem]
 
-omit [Finite G] in
-theorem uc22p22n_isElemAbelian_of_le {p : ℕ} {E F : Subgroup G} (hFE : F ≤ E)
-    (hE : IsElemAbelian p E) : IsElemAbelian p F :=
-  ⟨⟨⟨fun a b => Subtype.ext (hE.comm (hFE a.2) (hFE b.2))⟩⟩, fun x hx => hE.2 x (hFE hx)⟩
-
-theorem uc22p22n_not_isCyclic_of_card {p : ℕ} (hp : p.Prime) {P : Subgroup G}
-    (hP : IsElemAbelian p P) (h : p ^ 2 ≤ Nat.card P) : ¬ IsCyclic P := by
-  intro hcyc
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (uc22p22e_isPGroup_of_elem hP)
-  have hk2 : 2 ≤ k := by
-    rw [hk] at h
-    exact (Nat.pow_le_pow_iff_right hp.one_lt).1 h
-  have h1 := CFSG.SectionRank.pRank_le_one_of_isCyclic hp hcyc
-  have h2 := CFSG.SectionRank.le_pRank hp.one_lt le_rfl hP hk
-  omega
-
 theorem uc22p22n_pRank_centralizer_le_one (D : Data G) (h61 : UC6.R6_1 D) {V : Subgroup G}
     (hV : InCalV D.M V) (hTI : ¬ IsTI V) :
     ∀ p ∈ D.sig, CFSG.Open.pRank p (D.M ⊓ centralizer (V : Set G)) ≤ 1 := by
@@ -96,8 +79,8 @@ theorem uc22p22n_pRank_centralizer_le_one (D : Data G) (h61 : UC6.R6_1 D) {V : S
   obtain ⟨E, hEC, hEel, hEcard⟩ :=
     CFSG.SectionRank.exists_pRank hpP.one_lt (D.M ⊓ centralizer (V : Set G))
   refine hTI (uc22p22n_isTI_of_noncyclic D h61 hp hV (hEC.trans inf_le_left)
-    (uc22p22e_isPGroup_of_elem hEel) ?_ (hEC.trans inf_le_right))
-  refine uc22p22n_not_isCyclic_of_card hpP hEel ?_
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel) ?_ (hEC.trans inf_le_right))
+  refine PartTwo.s16k_not_isCyclic_of_elemAbelian hpP hEel ?_
   rw [hEcard]
   exact Nat.pow_le_pow_right hpP.pos (by omega)
 
@@ -110,9 +93,9 @@ theorem uc22p22n_exists_good (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) {V
   obtain ⟨E, hEM, hEel, hEcard⟩ := CFSG.SectionRank.exists_pRank hpP.one_lt D.M
   have hk3 : 3 ≤ CFSG.Open.pRank p D.M := hx.three_le p hp
   have hAel : IsElemAbelian p (E ⊓ centralizer (V : Set G)) :=
-    uc22p22n_isElemAbelian_of_le inf_le_left hEel
+    RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono inf_le_left hEel
   have hAcard : Nat.card ↥(E ⊓ centralizer (V : Set G)) ≤ p := by
-    obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp (uc22p22e_isPGroup_of_elem hAel)
+    obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hAel)
     have h1 : j ≤ CFSG.Open.pRank p (D.M ⊓ centralizer (V : Set G)) :=
       CFSG.SectionRank.le_pRank hpP.one_lt (le_inf (inf_le_left.trans hEM) inf_le_right) hAel hj
     have h2 := uc22p22n_pRank_centralizer_le_one D h61 hV hTI p hp
@@ -120,7 +103,7 @@ theorem uc22p22n_exists_good (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) {V
     calc p ^ j ≤ p ^ 1 := Nat.pow_le_pow_right hpP.pos (by omega)
       _ = p := pow_one p
   obtain ⟨P, hPE, hPA, hcardP⟩ := uc22p22nb_exists_complement hpP hEel inf_le_left hAcard
-  refine ⟨P, hPE.trans hEM, uc22p22n_isElemAbelian_of_le hPE hEel, ?_, ?_⟩
+  refine ⟨P, hPE.trans hEM, RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono hPE hEel, ?_, ?_⟩
   · rw [eq_bot_iff]
     intro x hx
     have hmem : x ∈ P ⊓ (E ⊓ centralizer (V : Set G)) := ⟨hx.1, hPE hx.1, hx.2⟩
@@ -153,7 +136,7 @@ theorem uc22p22n_one_lt_pRank_mbar (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1
     have hmem : (a : G) ∈ P ⊓ centralizer (V : Set G) := ⟨a.2, hc⟩
     rw [hPV] at hmem
     exact Subgroup.mem_bot.2 (Subtype.ext (Subgroup.mem_bot.mp hmem))
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (uc22p22e_isPGroup_of_elem hPel)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hPel)
   have hk2 : 2 ≤ k := by
     rw [hk] at hP2
     exact (Nat.pow_le_pow_iff_right hpP.one_lt).1 hP2
@@ -175,7 +158,7 @@ theorem uc22p22n_eight_le_card (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) 
     omega
   obtain ⟨P, hPM, hPel, hPV, hP2⟩ := uc22p22n_exists_good D hx h61 hV hTI hp
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (uc22p22e_isPGroup_of_elem hV.2.2.2)
+  obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hV.2.2.2)
   have h4 : Nat.card V ≤ 4 := by
     rw [hm] at hlt ⊢
     by_contra h5
@@ -194,7 +177,7 @@ theorem uc22p22n_inCalV1_of_not_isTI (D : Data G) (hx : DataExt D) (h61 : UC6.R6
   have hpP : p.Prime := (D.sig_prime p hp).1
   have : Fact p.Prime := ⟨hpP⟩
   obtain ⟨P, hPM, hPel, hPV, hP2⟩ := uc22p22n_exists_good D hx h61 hV hTI hp
-  exact uc22p22nc_inCalV1_of_good D h61 hp hV hPM (uc22p22e_isPGroup_of_elem hPel)
-    (uc22p22n_not_isCyclic_of_card hpP hPel hP2) hPV
+  exact uc22p22nc_inCalV1_of_good D h61 hp hV hPM (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hPel)
+    (PartTwo.s16k_not_isCyclic_of_elemAbelian hpP hPel hP2) hPV
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

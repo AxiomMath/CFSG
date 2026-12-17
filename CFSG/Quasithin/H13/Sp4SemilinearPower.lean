@@ -27,18 +27,4 @@ theorem conjAut_apply_eq (g : StatedSp 2 k) (x : StatedProj (StatedSp 2 k)) :
   rw [h, map_mul, map_mul, map_inv]
   rfl
 
-theorem exists_ringEquiv_eq_pow [Finite k] [CharP k 2] (φ : k ≃+* k) :
-    ∃ i : ℕ, ∀ x : k, φ x = x ^ (2 ^ i) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let _ : Algebra (ZMod 2) k := ZMod.algebra k 2
-  let g : k ≃ₐ[ZMod 2] k := AlgEquiv.ofRingEquiv (f := φ) fun x => by
-    have h := RingHom.ext_zmod ((φ : k →+* k).comp (algebraMap (ZMod 2) k))
-      (algebraMap (ZMod 2) k)
-    exact congrArg (fun F : ZMod 2 →+* k => F x) h
-  obtain ⟨i, hi⟩ := FiniteField.exists_forall_apply_eq_pow (ZMod 2) 2 k g
-  refine ⟨i, fun x => ?_⟩
-  have h := hi x
-  rw [Nat.card_zmod] at h
-  exact h
-
 end CFSG.Quasithin.H13.Sp4

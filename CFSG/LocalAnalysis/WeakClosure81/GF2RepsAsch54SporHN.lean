@@ -8,6 +8,7 @@ public import CFSG.Sporadic.HN.Local.InvolutionClasses
 public import CFSG.Sporadic.HNSchreier.FullAut
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.PermV
 public import Certificates.Certificate75346
+import Certificates.Kernel.HNLocal.Fix
 
 public section
 
@@ -33,8 +34,6 @@ theorem pairT_spec : Nat.card pairT = 2 ^ 14 ∧ wG 13 ∈ pairT ∧ wG 13 ≠ 1
   Certificates.certificate75346.choose_spec.choose_spec.choose_spec
 
 theorem t_mem : wG 13 ∈ pairT := pairT_spec.2.1
-
-theorem t_ne_one : wG 13 ≠ 1 := pairT_spec.2.2.1
 
 theorem center_pairT : ∀ x ∈ pairT, (∀ p ∈ pairT, x * p = p * x) → x = 1 ∨ x = wG 13 :=
   pairT_spec.2.2.2.1
@@ -127,7 +126,7 @@ theorem asch54SporGenAt_hn :
       f.symm.trans CFSG.Sporadic.Bridge.HN.nativeEquiv)
     (fun X _ _ hX => (isCalL0_nonabelian_not_sectionalTwoRankLE X hX).1)
     card_outer_J_le isSylowIn_pairT isLPair_pair fun ψ hψ =>
-      map_centralizer_normalizer_zTwoOf_eq t_mem t_ne_one t_comm t_mul_self center_pairT ψ hψ
+      map_centralizer_normalizer_zTwoOf_eq t_mem CertificateChecks.KernelHNLocal.t4_ne_one t_comm t_mul_self center_pairT ψ hψ
 
 end CFSG.LocalAnalysis.WeakClosure81
 

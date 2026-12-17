@@ -31,7 +31,6 @@ public import CFSG.ClassicalInvolution.AschTight.Sec7L98J
 public import CFSG.ClassicalInvolution.Balance.BootNoTripleStrong
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterSp4Model
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15SSec
-public import CFSG.ClassicalInvolution.Models.TwistedPairs
 public import CFSG.ClassicalInvolution.RouteD.G2D4Ih8
 public import CFSG.ClassicalInvolution.RouteD.G2D4Ih8G2
 public import CFSG.ClassicalInvolution.Uniform.U3Datum
@@ -42,11 +41,7 @@ public import CFSG.GroupTheory.ABGLocalTools.PStabilityDefs
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.Milestones.CL_LIT_Goldschmidt_strongly_closed_abelian_models
 public import CFSG.RankThree.PartTwo.KFacts.K72OmegaL2
-public import CFSG.Sporadic.Bridge.M11CheckInputs
-public import CFSG.Walter.J1
-public import CFSG.Walter.J1Recog
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
 public import Certificates.Certificate110
 public import Certificates.Certificate7000

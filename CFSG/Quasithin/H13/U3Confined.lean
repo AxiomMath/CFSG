@@ -5,6 +5,11 @@ public import CFSG.Quasithin.H13.U3GlobalTI
 public import CFSG.Quasithin.H13.A7HyperplaneConfine
 public import CFSG.Quasithin.SteinbergBSSmallRankEscape
 public import CFSG.Quasithin.SteinbergCBConjugateHull
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -25,33 +30,16 @@ open scoped Pointwise
 
 variable {G : Type} [Group G]
 
-theorem conjugate_one' (V : Subgroup G) : CFSG.conjugate V 1 = V := by
-  ext x
-  rw [mem_conjugate_iff', one_mul, inv_one, mul_one]
-
 theorem conjugate_eq_smul (V : Subgroup G) (g : G) :
     CFSG.conjugate V g = MulAut.conj g⁻¹ • V := by
   ext x
-  rw [mem_conjugate_iff', mem_conj_inv_smul_iff]
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, A7.mem_conj_smul_iff]
 
 theorem iSup_conjugate_eq (V T : Subgroup G) :
     (⨆ (g : G) (_ : CFSG.conjugate V g ≤ T), CFSG.conjugate V g) =
       ⨆ g : {g : G // MulAut.conj g⁻¹ • V ≤ T}, MulAut.conj (g : G)⁻¹ • V := by
   simp only [conjugate_eq_smul]
   rw [iSup_subtype']
-
-theorem isSylowTwoOf_top_of_quasithin {T : Subgroup G} (hT : quasithinIsSylowTwo T) :
-    IsSylowTwoOf T ⊤ := by
-  refine ⟨le_top, hT.1, ?_⟩
-  have h : (T.subgroupOf ⊤).index = T.index := Subgroup.relIndex_top_right T
-  rw [h]
-  exact hT.2
-
-theorem isSylowTwoOf_of_le {T H : Subgroup G} (hT : quasithinIsSylowTwo T) (hTH : T ≤ H) :
-    IsSylowTwoOf T H := by
-  refine ⟨hTH, hT.1, fun h2 => hT.2 ?_⟩
-  rw [← Subgroup.relIndex_mul_index hTH]
-  exact Dvd.dvd.mul_right h2 _
 
 theorem u3_confined_centralizer_overgroup
     (h1332 : Stmt13_3_2)
@@ -107,7 +95,7 @@ theorem u3_confined_centralizer_overgroup
     · right
       obtain ⟨⟨u, huV, hux⟩, hu1⟩ := ne_bot_iff_exists_ne_one.1 hb
       have hu1' : u ≠ 1 := fun h => hu1 (Subtype.ext h)
-      have hv : x * u * x⁻¹ ∈ V := mem_conjugate_iff'.1 hux
+      have hv : x * u * x⁻¹ ∈ V := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hux
       have hv1 : x * u * x⁻¹ ≠ 1 := by
         intro h
         apply hu1'
@@ -137,8 +125,8 @@ theorem u3_confined_centralizer_overgroup
   set W := (⨆ (g : G) (_ : CFSG.conjugate V g ≤ T), CFSG.conjugate V g : Subgroup G) with hW
   have hVW : V ≤ W := by
     have h : CFSG.conjugate V 1 ≤ W := le_iSup₂_of_le (f := fun g (_ : CFSG.conjugate V g ≤ T) =>
-      CFSG.conjugate V g) 1 (by rw [conjugate_one']; exact hVT) le_rfl
-    rwa [conjugate_one'] at h
+      CFSG.conjugate V g) 1 (by rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_one]; exact hVT) le_rfl
+    rwa [OddStandard.SmallF3.Omega.sec5b517_conjugate_one] at h
   have hWQ : W ≤ pCoreOf 2 (L ⊔ T) := hTC ▸ hWT
   have hQT : pCoreOf 2 (L ⊔ T) ≤ T := hTC ▸ (inf_le_left : T ⊓ centralizer (V : Set G) ≤ T)
   have hhull := linear_conjugate_hull_normalizer_containment (V := V) (T := T) hVT
@@ -155,7 +143,7 @@ theorem u3_confined_centralizer_overgroup
   have hLTW : L ⊔ T ≤ normalizer (W : Set G) :=
     (LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ T)).trans hNQW
   have hNWM : normalizer (W : Set G) ≤ M :=
-    normalizer_le_of_uniqueMaxTwoLocal hU.2.2 hW1 hW2 hLTW
+    L1444CTL.normalizer_le_of_unique hU.2.2 hW1 hW2 hLTW
   have hNTM : normalizer (T : Set G) ≤ M := hNTW.trans hNWM
   have hzZ : z ∈ quasithinOmegaOneCenter T := by
     refine Subgroup.subset_closure ⟨⟨hVT hzV, ?_⟩, ?_⟩
@@ -175,8 +163,8 @@ theorem u3_confined_centralizer_overgroup
     intro hbot
     have hB1 : B = ⊥ := le_bot_iff.1 (hbot ▸ le_inf (hB.trans inf_le_left)
       ((hB.trans inf_le_right).trans hTV))
-    have h1 := card_mul_relIndex (hB.trans inf_le_left)
-    rw [hB1, card_bot, one_mul, card_conjugate] at h1
+    have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex (hB.trans inf_le_left)
+    rw [hB1, card_bot, one_mul, LocalAnalysis.GorensteinLyons.card_conjugate_wc] at h1
     rw [hB1] at hidx
     rw [← h1] at hV64
     omega
@@ -236,7 +224,7 @@ theorem u3_confined_centralizer_overgroup
     by_contra hAM
     have hRA : pCoreOf 2 H ≤ pCoreOf 2 A := by
       have hRT : pCoreOf 2 H ≤ T :=
-        QuasithinUnique.EscapingLocal.pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_le hH.sylow hTH)
+        QuasithinUnique.EscapingLocal.pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_isSylowTwo hH.sylow hTH)
       refine LieType.BorelTits.le_pCoreOf 2 (hRT.trans hTA) ?_
         (LieType.BorelTits.pCoreOf_isPGroup 2 H)
       exact (normal_subgroupOf_iff_le_normalizer (hRT.trans hTA)).2

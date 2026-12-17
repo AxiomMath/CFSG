@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofMonster
 public import CFSG.YGroups.Y443.Tri.Finiteness
 public import CFSG.LocalAnalysis.ComponentClassification.BMCaseBabySchreier
 public import CFSG.Monster.B.CTIB.ComponentsSeventeen
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -68,7 +69,7 @@ theorem fi22_fixedRootFree :
         (CFSG.Sporadic.FischerOddCore.CTI_Fi22_involution_local_components_unitary_quotient_order
           e t ht B hB)) (fun G _ _ _ hG β hβ2 hβ B hB => ?_)
   rcases CFSG.Sporadic.FischerOddCore.fi22OuterComponentsInput_holds G hG β
-      (mul_self_eq_one_of_orderOf_eq_two hβ2) hβ B hB with h | h <;> simp [h]
+      (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hβ2) hβ B hB with h | h <;> simp [h]
 
 theorem fi23_fixedRootFree :
     SporadicFixedRootFree .Fi23 := by
@@ -103,7 +104,7 @@ theorem fi24prime_fixedRootFree :
         (CTI_Fi24prime_involution_local_components_simple_quotient_divisible_by_eleven
           e t ht B hB).1) (fun G _ _ _ hG β hβ2 hβ B hB => ?_)
   rcases CFSG.Sporadic.FischerOddCore.fi24primeOuterComponentsInput_holds G hG β
-      (mul_self_eq_one_of_orderOf_eq_two hβ2) hβ B hB with h | h <;> simp [h]
+      (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hβ2) hβ B hB with h | h <;> simp [h]
 
 theorem hn_fixedRootFree :
     SporadicFixedRootFree .HN := by

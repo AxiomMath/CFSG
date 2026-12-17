@@ -6,20 +6,12 @@ public import CFSG.Monster.B.TwoA.Base.FullCent
 public import CFSG.Monster.B.CTIB.QModel
 public import Certificates.Data.CFSGNative.CTIB.Data
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
-public import Certificates.Certificate3045
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3027
 
@@ -37,19 +29,15 @@ local notation "MatB" => Matrix (Fin 4370) (Fin 4370) (ZMod 2)
 noncomputable local instance instAddCommGroupVst' : AddCommGroup Vst :=
   Module.addCommMonoidToAddCommGroup ℚ
 
-theorem betaS_explicit :
-    IsExplicitBinary Dyadic.betaS :=
-  CFSG.Monster.B.betaS_explicit
-
 @[expose] noncomputable def iotaS :
     NativeSporadic.B →* Sbp :=
-  Classical.choose (iota_facts betaS_explicit)
+  Classical.choose (iota_facts CFSG.Monster.B.betaS_explicit)
 
 theorem iotaS_spec :
     Function.Injective iotaS ∧
     (∀ X, ((betaRow Dyadic.betaS (iotaS X) : MatBˣ) : MatB) = Tmat * bMat X * Tmat⁻¹) ∧
     iotaS bA₁ = aB ∧ iotaS bA₂ = bB ∧ iotaS.range = HB :=
-  Classical.choose_spec (iota_facts betaS_explicit)
+  Classical.choose_spec (iota_facts CFSG.Monster.B.betaS_explicit)
 
 theorem iotaS_beta
     (X : NativeSporadic.B) :
@@ -113,7 +101,7 @@ theorem native_involution_certificate_data :
     rs 8 = hs 6 * qS 46090 ∧ rs 9 = hs 8 * qS 0 ∧ rs 10 = hs 8 * qS 128 ∧
     rs 11 = hs 8 * qS 35764 ∧ rs 12 = hs 10 * qS 107 ∧ rs 13 = hs 10 * qS 66038 ∧
     (∀ s : Sbp, (toShat s : Dfull) = iotaD s.unop) := by
-  refine ⟨betaS_explicit, iotaS_beta, rfl, rfl, rfl, rfl, rfl, fun _ => rfl, fun n => ?_, rfl, rfl,
+  refine ⟨CFSG.Monster.B.betaS_explicit, iotaS_beta, rfl, rfl, rfl, rfl, rfl, fun _ => rfl, fun n => ?_, rfl, rfl,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, fun _ => rfl⟩
   · rw [qS, qOf, xpow, ordProd]
   · simp only [hs, liftWordS, seed10, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,

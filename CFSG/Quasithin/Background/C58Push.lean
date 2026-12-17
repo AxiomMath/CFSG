@@ -8,6 +8,9 @@ public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedChar
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245BaumannSetting
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -23,72 +26,6 @@ section Transport
 
 variable {H : Subgroup G}
 
-theorem mem_centralizer_subgroupOf_iff' {X : Subgroup G} (hXH : X ≤ H) {g : H} :
-    g ∈ centralizer (X.subgroupOf H : Set H) ↔ (g : G) ∈ centralizer (X : Set G) := by
-  simp only [mem_centralizer_iff, SetLike.mem_coe, mem_subgroupOf]
-  constructor
-  · intro h x hx
-    exact congrArg Subtype.val (h ⟨x, hXH hx⟩ hx)
-  · intro h x hx
-    exact Subtype.ext (h (x : G) hx)
-
-theorem isTwoReducedIn_top_subgroupOf {V : Subgroup G} (h : IsTwoReducedIn H V) :
-    IsTwoReducedIn (⊤ : Subgroup H) (V.subgroupOf H) := by
-  obtain ⟨hVH, hHN, ⟨hcomm, hsq⟩, hD⟩ := h
-  refine ⟨le_top, ?_, ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩, ?_⟩
-  · intro g _
-    rw [mem_normalizer_iff]
-    intro x
-    simp only [mem_subgroupOf, coe_mul, coe_inv]
-    exact mem_normalizer_iff.mp (hHN g.2) x
-  · have := hcomm.is_comm.comm ⟨((a : H) : G), mem_subgroupOf.mp a.2⟩
-      ⟨((b : H) : G), mem_subgroupOf.mp b.2⟩
-    have h2 : ((a : H) : G) * ((b : H) : G) = ((b : H) : G) * ((a : H) : G) :=
-      congrArg Subtype.val this
-    exact Subtype.ext (Subtype.ext h2)
-  · apply Subtype.ext
-    simpa using hsq (x : G) (mem_subgroupOf.mp hx)
-  · intro D _ hDn hDpow
-    have hD₀H : D.map H.subtype ≤ H := Subgroup.map_subtype_le D
-    have hD₀N : H ≤ normalizer ((D.map H.subtype : Subgroup G) : Set G) := by
-      intro g hg
-      rw [mem_normalizer_iff]
-      intro x
-      constructor
-      · rintro ⟨d, hd, rfl⟩
-        refine ⟨⟨g, hg⟩ * d * ⟨g, hg⟩⁻¹, ?_, rfl⟩
-        exact (mem_normalizer_iff.mp (hDn (mem_top (⟨g, hg⟩ : H))) d).mp hd
-      · rintro ⟨d, hd, hdx⟩
-        have hxH : x ∈ H := by
-          have : g⁻¹ * (g * x * g⁻¹) * g ∈ H := mul_mem (mul_mem (inv_mem hg) (hdx ▸ d.2)) hg
-          simpa [mul_assoc] using this
-        refine ⟨⟨x, hxH⟩, ?_, rfl⟩
-        have h1 := (mem_normalizer_iff.mp (hDn (mem_top (⟨g, hg⟩ : H))) ⟨x, hxH⟩).mpr
-        apply h1
-        have : (⟨g, hg⟩ : H) * ⟨x, hxH⟩ * (⟨g, hg⟩ : H)⁻¹ = d := Subtype.ext hdx.symm
-        rw [this]; exact hd
-    have hD₀ := hD (D.map H.subtype) hD₀H hD₀N (by
-      rintro _ ⟨d, hd, rfl⟩
-      obtain ⟨k, hk⟩ := hDpow d hd
-      refine ⟨k, ?_⟩
-      rw [mem_centralizer_subgroupOf_iff' hVH] at hk
-      simpa using hk)
-    intro d hd
-    rw [mem_centralizer_subgroupOf_iff' hVH]
-    exact hD₀ ⟨d, hd, rfl⟩
-
-theorem map_oddOrderSubgroup_top (H : Subgroup G) :
-    (oddOrderSubgroup (⊤ : Subgroup H)).map H.subtype = oddOrderSubgroup H := by
-  unfold oddOrderSubgroup
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext y
-  constructor
-  · rintro ⟨x, ⟨-, hx⟩, rfl⟩
-    exact ⟨x.2, by rw [subtype_apply, Subgroup.orderOf_coe]; exact hx⟩
-  · rintro ⟨hyH, hy⟩
-    exact ⟨⟨y, hyH⟩, ⟨mem_top _, by rw [Subgroup.orderOf_mk]; exact hy⟩, rfl⟩
-
 theorem oddOrderSubgroup_eq_oTwoUpper (H : Subgroup G) : oddOrderSubgroup H = oTwoUpper H := rfl
 
 theorem oddOrderSubgroup_top_eq [Finite G] (H : Subgroup G) :
@@ -97,16 +34,6 @@ theorem oddOrderSubgroup_top_eq [Finite G] (H : Subgroup G) :
   rw [oddOrderSubgroup_eq_oTwoUpper H] at h
   rw [← h]
   exact (Subgroup.comap_map_eq_self_of_injective H.subtype_injective _).symm
-
-theorem characteristic_map_mulEquiv {A B : Type*} [Group A] [Group B] {K : Subgroup A}
-    (hK : K.Characteristic) (e : A ≃* B) : (K.map e.toMonoidHom).Characteristic := by
-  refine Subgroup.characteristic_iff_map_eq.mpr fun φ => ?_
-  have h := Subgroup.characteristic_iff_map_eq.mp hK ((e.trans φ).trans e.symm)
-  rw [Subgroup.map_map]
-  calc K.map (φ.toMonoidHom.comp e.toMonoidHom)
-      = (K.map ((e.trans φ).trans e.symm).toMonoidHom).map e.toMonoidHom := by
-        rw [Subgroup.map_map]; congr 1; ext x; simp
-    _ = K.map e.toMonoidHom := by rw [h]
 
 theorem noCharNormal_top_subgroupOf {S : Subgroup G} (hSH : S ≤ H)
     (hnc : ∀ C : Subgroup G, C ≤ S → C ≠ ⊥ → (C.subgroupOf S).Characteristic →
@@ -147,19 +74,11 @@ theorem noCharNormal_top_subgroupOf {S : Subgroup G} (hSH : S ≤ H)
       have : (⟨g, hg⟩ : H) * ⟨x, hxH⟩ * (⟨g, hg⟩ : H)⁻¹ = c := Subtype.ext hcx.symm
       rw [this]; exact hc
 
-theorem charTwo_top_of_charTwo (h : CharTwo H) : CharTwo (⊤ : Subgroup H) := by
-  have := Ch1.charTwo_subgroupOf (le_refl H) h
-  rwa [Subgroup.subgroupOf_self] at this
-
 end Transport
 
 section CommV
 
 variable {V : Type*} [CommGroup V]
-
-theorem commV_invariant' {X : Subgroup (MulAut V)} {x : MulAut V} (hx : x ∈ X) {w : V}
-    (hw : w ∈ commV X) : x w ∈ commV X :=
-  CFSG.Quasithin.commV_apply_mem_of_mem hx hw
 
 theorem exists_proj {A B : Subgroup V} (hinf : A ⊓ B = ⊥) (hsup : A ⊔ B = ⊤) :
     ∃ π : V →* B, (∀ b : B, π b = b) ∧ ∀ v : V, π v = 1 ↔ v ∈ A := by
@@ -244,7 +163,7 @@ theorem pushUp_block {H₀ S M : Subgroup G} (hmin : MinParabolic H₀ S M)
   have hZ1 : Z ≠ ⊥ := quasithinOmegaOneCenter_ne_bot hS2 hS1
   have hZS : Z ≤ S := by
     rw [hZ, ← omegaOneCenterOf_eq]
-    exact C1GN.omegaOneCenterOf_le_self S
+    exact RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le S
   have hZchar : (Z.subgroupOf S).Characteristic := characteristic_omegaOneCenterOf S
   have hHV : ¬ H₀ ≤ centralizer (V : Set G) := by
     intro h
@@ -256,8 +175,8 @@ theorem pushUp_block {H₀ S M : Subgroup G} (hmin : MinParabolic H₀ S M)
     intro h
     have hinf := hmin.inf_centralizer_eq_pCoreOf hred hHV
     have hJQ : thompsonJ S ≤ pCoreOf 2 H₀ := hinf ▸ le_inf (B6.thompsonJ_le S) h
-    have hQS : pCoreOf 2 H₀ ≤ S := B6.pCoreOf_two_le_of_isSylowTwoOf hS
-    have hJeq : thompsonJ (pCoreOf 2 H₀) = thompsonJ S := B6.thompsonJ_eq_of_le hJQ hQS
+    have hQS : pCoreOf 2 H₀ ≤ S := pCoreOf_le_of_isSylowTwoOf hS
+    have hJeq : thompsonJ (pCoreOf 2 H₀) = thompsonJ S := GammaExtra.thompsonJ_eq_of_le hJQ hQS
     refine hnc (thompsonJ S) (B6.thompsonJ_le S) (thompsonJ_ne_bot hS2 hS1)
       (characteristic_thompsonJ S) ?_
     rw [← hJeq]
@@ -356,7 +275,7 @@ theorem pushUp_block {H₀ S M : Subgroup G} (hmin : MinParabolic H₀ S M)
     intro x
     obtain ⟨w, hw⟩ := φ₀.surjective (Multiplicative.ofAdd x)
     have hlw : (l : MulAut (IntMod V hVe)) (w : IntMod V hVe) ∈ commV L :=
-      commV_invariant' l.2 w.2
+      commV_apply_mem_of_mem l.2 w.2
     have e1 := hρ₀ ⟨g, hgH⟩ (w : IntMod V hVe)
     have e2 := hφ₀ l w hlw
     rw [hactl, show (l : MulAut (IntMod V hVe)) (w : IntMod V hVe) =
@@ -379,7 +298,7 @@ theorem pushUp_block {H₀ S M : Subgroup G} (hmin : MinParabolic H₀ S M)
   have hρ : ∀ g : H₀, ((ρ g : Gamma (ZMod 2)) : Equiv.Perm (Fin 2 → ZMod 2)) =
       slPerm (ZMod 2) (ρ₀ g) := fun _ => rfl
   have hodd : oddOrderSubgroup (⊤ : Subgroup H₀) = (twoResidual H₀).subgroupOf H₀ := by
-    rw [oddOrderSubgroup_top_eq, F6.twoResidual_eq_oTwoUpper]
+    rw [oddOrderSubgroup_top_eq, H13.twoResidual_eq_oTwoUpper_bridge]
   have hset : IsNatQuotSetting R' M' V' ρ φ :=
     { sylow := hmin'.isSylow
       nonnormal := fun hn => hmin'.not_normal (by

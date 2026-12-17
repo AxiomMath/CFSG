@@ -8,9 +8,6 @@ namespace CFSG.KC.Ssa3Split
 
 open CFSG.KC.Loop CFSG.KC.Ssa3
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 @[expose] def eqLN : List Nat → List Nat → Bool
   | [], [] => true
   | a :: as, b :: bs => Nat.beq a b && eqLN as bs
@@ -46,7 +43,7 @@ theorem runC_succ (R : Ar) (D : SData) (lo : Nat) (fin : List Nat → Nat) (m j 
     runC R D lo fin (m + 1) j L = stepV R D lo j L (nodeV R D lo L j) (runC R D lo fin m) := by
   show (bif okC D lo j then strictN (nodeV R D lo L j) (fun v =>
       bif okS R D j v then runC R D lo fin m (j + 1) (L ++ [v]) else 0) else 0) = _
-  rw [strictN_eq]; rfl
+  rw [KS.Ord.strictN_eqO]; rfl
 
 theorem stepV_congr {R : Ar} {D : SData} {lo j : Nat} {L : List Nat} {v : Nat}
     {k k' : Nat → List Nat → Nat} (h : ∀ L', k (j + 1) L' = k' (j + 1) L') :
@@ -179,7 +176,7 @@ theorem powTop_ck {mul : Nat → Nat → Nat} {X e k A : Nat} :
     change powS mul X e (k + t) (powTop mul X e k (ckP A) t) acc st = 1 at h
     show powS mul X e (k + t) (powTop mul X e k C t) acc st = _
     unfold powS at h ⊢
-    simp only [strictN_eq] at h ⊢
+    simp only [KS.Ord.strictN_eqO] at h ⊢
     cases st <;> cases hb : Nat.beq (Nat.land (Nat.shiftRight e (k + t)) 1) 1 <;>
       simp only [hb, Bool.cond_true, Bool.cond_false] at h ⊢ <;> exact powTop_ck h C
 

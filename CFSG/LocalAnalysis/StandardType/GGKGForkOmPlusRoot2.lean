@@ -23,7 +23,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 
 public section
 
@@ -148,7 +147,7 @@ private theorem ggKGOmR_commRank_eq_finrank_commSpace {m : ℕ} {K : Type} [Fiel
       LinearMap.range ((M : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) - 1).mulVecLin := by
     ext v
     simp [commSpace, toLinEquiv_apply]
-  rw [commRank, Matrix.rank, ← hrange]
+  rw [commRank, hrange, ← Matrix.finrank_range_mulVecLin]
 
 private theorem ggKGOmR_commRank_flip {m : ℕ} {K : Type} [Field K] (i : Fin m) :
     commRank (OmegaPilot.flipGL K {i}) = 1 := by

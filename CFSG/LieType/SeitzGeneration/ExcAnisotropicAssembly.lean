@@ -8,6 +8,7 @@ public import CFSG.LieType.SeitzGeneration.ExcVacuousSuzuki
 public import CFSG.LieType.SeitzGeneration.ExcVacuousTits
 public import CFSG.HardMathSupport.Seitz.G2Anisotropic.Coordinator.Cover
 public import CFSG.RankThree.PartOne.SEITZ6.G2MaxDone
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -41,7 +42,7 @@ theorem seitzExcAnisotropicG2_notThreePlus (h9 : SeitzExcAnisotropicG2NineFive)
       (InnerPlane d p E ∧ IsG2Index d.1 ∧ RankLE2 p (Cat d) ∧ ¬ NormalizesRSubgroup d E) ∧
         ¬ (p = 3 ∧ ∃ q : PrimePower, d.1 = .G2 q ∧ 3 ∣ q.card + 1) := by
   intro d p hp hp2 hpd hex E hE hc ⟨⟨hin, hG, hr, hn⟩, hnot⟩
-  rcases PrimeRange.eq_three_or_five_le hp hp2 with h3p | h5
+  rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with h3p | h5
   · obtain ⟨q, hq⟩ := hG
     exact h3 d p hp hp2 hpd hex E hE hc
       ⟨hin, ⟨q, hq⟩, ⟨h3p, q, hq, fun hdiv => hnot ⟨h3p, q, hq, hdiv⟩⟩, hr, hn⟩

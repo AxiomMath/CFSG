@@ -33,12 +33,12 @@ theorem jcoreOm_diag {n : ℕ} {F : Type} [Field F] (hn : 3 ≤ n)
   have hdiag : ∀ v c, spinAction (quadPlus n F) u v c = d c * v c := by
     intro v c
     have h1 := LinearMap.toMatrix'_mulVec (spinAction (quadPlus n F) u).toLinearMap v
-    rw [LinearEquiv.coe_coe] at h1
+    rw [LinearEquiv.coe_toLinearMap] at h1
     rw [← h1]
     change ∑ b, LinearMap.toMatrix' (spinAction (quadPlus n F) u).toLinearMap c b * v b = _
     rw [Finset.sum_eq_single c (fun b _ hbc => ?_) (fun h => absurd (Finset.mem_univ c) h)]
     · rfl
-    · rw [LinearMap.toMatrix'_apply, LinearEquiv.coe_coe, hoff c b (Ne.symm hbc), zero_mul]
+    · rw [LinearMap.toMatrix'_apply, LinearEquiv.coe_toLinearMap, hoff c b (Ne.symm hbc), zero_mul]
   have hsingle : ∀ c, spinAction (quadPlus n F) u (Pi.single c 1) = d c • Pi.single c 1 := by
     intro c
     funext b

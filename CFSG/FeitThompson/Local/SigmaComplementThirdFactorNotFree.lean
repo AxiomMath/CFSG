@@ -14,6 +14,12 @@ import CFSG.FeitThompson.Local.SigmaConjugateIntersectionCyclic
 import CFSG.FeitThompson.Local.BetaNormalPrimeCentralizerPosition
 import CFSG.FeitThompson.Local.ConstrainedCentralizerCoreCoverage
 import CFSG.FeitThompson.Local.FittingOverlapPrimeCoreNoncyclic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.FeitThompson.Foundations.SylowNormalizerSelfNormalizing
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.FeitThompson.Statements.KappaResidualCoreStatements_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -29,12 +35,9 @@ universe u
 
 variable {G : Type*} [Group G]
 
-theorem coe_conj_smul (c : G) (H : Subgroup G) :
-    (MulAut.conj c • H : Subgroup G) = H.map (MulAut.conj c : G →* G) := (rfl)
-
 theorem mem_conj_smul_conj (c : G) (H : Subgroup G) (y : G) :
     c * y * c⁻¹ ∈ (MulAut.conj c • H : Subgroup G) ↔ y ∈ H := by
-  rw [coe_conj_smul]
+  rw [conj_smul_eq_map_conj]
   exact Subgroup.mem_map_iff_mem (f := (MulAut.conj c : G →* G)) (MulAut.conj c).injective
 
 theorem le_normalizer_of_le_normalizer_conj_smul {E X : Subgroup G} {c : G} (hc : c ∈ E)
@@ -78,7 +81,7 @@ theorem FNI_tau13_nonfree_third_factor_structure
   have hMsolv : Group.IsSolvable ↥M := hG.isSolvable_of_ne_top M hM.1
   have hEsolv : Group.IsSolvable ↥E := @isSolvable_of_le _ _ _ _ hEM hMsolv
   have hxCsing : (sigmaCore M ⊓ centralizer ({x} : Set G) : Subgroup G) ≠ ⊥ := by
-    rw [← centralizer_coe_zpowers, ← centralizerIn_eq]
+    rw [← centralizer_zpowers_om, ← centralizerIn_eq]
     exact hxC
   have hE₃ne : E₃ ≠ ⊥ := fun h => hx1 (by rw [h] at hxE₃; simpa using hxE₃)
   have hcyc₁ := hfac.isCyclic_E₁
@@ -115,7 +118,7 @@ theorem FNI_tau13_nonfree_third_factor_structure
     by_contra hPnc
     refine hxCsing ?_
     have h := h₅ G hG M E E₁ E₂ E₃ hfac (Nat.card ↥P) hPprime P hPE₁ rfl hPnc x hxE₃ hx1
-    rwa [centralizerIn_eq, centralizer_coe_zpowers] at h
+    rwa [centralizerIn_eq, centralizer_zpowers_om] at h
   obtain ⟨p, hp, hpdvd⟩ := Nat.exists_prime_and_dvd
     (fun hc => hE₁ne (Subgroup.card_eq_one.1 hc))
   obtain ⟨P, hPE₁, hPcard⟩ := exists_le_natCard_eq_of_prime_dvd hp hpdvd
@@ -124,11 +127,11 @@ theorem FNI_tau13_nonfree_third_factor_structure
     intro hb; rw [hb, Subgroup.card_bot] at hPcard; exact hp.ne_one hPcard.symm
   obtain ⟨b, hbP, hb1⟩ := P.bot_or_exists_ne_one.resolve_left hPne
   have hbcentE₃ : E₃ ≤ centralizer ({b} : Set G) := by
-    have h := le_centralizer_of_le_centralizer (A := E₃) (Y := (zpowers b : Subgroup G))
+    have h := CFSG.le_centralizer_comm (Y := E₃) (T' := (zpowers b : Subgroup G))
       (zpowers_le.2 (hPcent hbP))
-    rwa [centralizer_coe_zpowers] at h
+    rwa [centralizer_zpowers_om] at h
   have hbfix : centralizerIn E₃ (zpowers b) ≠ ⊥ := by
-    rw [centralizerIn_eq, centralizer_coe_zpowers]
+    rw [centralizerIn_eq, centralizer_zpowers_om]
     intro hbot
     exact hE₃ne (le_bot_iff.1 (hbot ▸ le_inf le_rfl hbcentE₃))
   refine ⟨hE₂, hE₁ne, houter, ?_, ?_⟩
@@ -152,7 +155,7 @@ theorem FNI_tau13_nonfree_third_factor_structure
         mem_of_dvd_natCard_of_isHallPiSubgroup_subgroupOf hfac.le_E₁ hfac.hall_E₁ hXprime h1
       have hXpi : IsPiSubgroup (tau1Primes M) X :=
         isPiSubgroup_of_natCard_eq_pow hXprime hq1 ⟨1, by rw [pow_one]⟩
-      obtain ⟨H, hH, hXH⟩ := exists_isHallPiSubgroupOf_ge_of_isPiSubgroup hEsolv hXE hXpi
+      obtain ⟨H, hH, hXH⟩ := exists_isHallPiSubgroupOf_ge hEsolv hXE hXpi
       obtain ⟨c, hcE, hconj⟩ := exists_mem_conj_smul_eq_of_isHallPiSubgroupOf hEsolv hH
         ⟨hfac.le_E₁, hfac.hall_E₁⟩
       have hX'E₁ : (MulAut.conj c • X : Subgroup G) ≤ E₁ := by
@@ -162,7 +165,7 @@ theorem FNI_tau13_nonfree_third_factor_structure
         rw [natCard_conj_smul]; exact hXprime
       have hX'cent := hcent _ hX'E₁ hX'prime
       have hE₃n : E₃ ≤ normalizer ((MulAut.conj c • X : Subgroup G) : Set G) :=
-        (le_centralizer_of_le_centralizer hX'cent).trans (centralizer_le_normalizer _)
+        (CFSG.le_centralizer_comm hX'cent).trans (centralizer_le_normalizer _)
       have hE₁n : E₁ ≤ normalizer ((MulAut.conj c • X : Subgroup G) : Set G) :=
         le_normalizer_of_le_of_isCyclic hX'E₁ Subgroup.le_normalizer
       refine le_normalizer_of_le_normalizer_conj_smul hcE ?_

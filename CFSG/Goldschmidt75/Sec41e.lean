@@ -3,6 +3,8 @@ module
 public import CFSG.Goldschmidt75.Sec41d
 public import CFSG.Goldschmidt75.ZStar24
 public import CFSG.Goldschmidt.Steps.StrongEmb
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -74,7 +76,7 @@ theorem MinCE.closure_invClass (h : MinCE G T S₁ S₂) : closure (invClass S�
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (normalClosure (invClass S₁)) with h0 | h0
   · exfalso
     obtain ⟨z, hzS, hz2, -⟩ := exists_central_involution T h.le₁ h.sc₁ h.ne_bot
-    have hz1 : z ≠ 1 := ne_one_of_orderOf_eq_two hz2
+    have hz1 : z ≠ 1 := OddStandard.Solomon75.sca_ne_one hz2
     have hzsq : z ^ 2 = 1 := by rw [← hz2]; exact pow_orderOf_eq_one z
     have hmem : z ∈ normalClosure (invClass S₁) :=
       subset_normalClosure ⟨1, z, hzS, hz1, hzsq, by group⟩
@@ -100,6 +102,6 @@ theorem MinCE.iSup_centralizer_eq_top
     rw [inv_inv, hc] at h2
     have h3 : z₂ ∈ S₁ ⊓ S₂ := ⟨h2, hz₂S⟩
     rw [h.disj, mem_bot] at h3
-    exact ne_one_of_orderOf_eq_two hz₂2 h3
+    exact OddStandard.Solomon75.sca_ne_one hz₂2 h3
 
 end CFSG.Goldschmidt75

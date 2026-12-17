@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.HypR
 import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 import CFSG.RankThree.PartTwo.Sec13.Item136Pair
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -25,18 +28,18 @@ theorem center_eq_bot_of_types {K : Subgroup G} {a : G} (hK : K ∈ thetaCompone
   have hq : IsQuasisimple (K ⧸ aschbacherSolvableCore 3 K) :=
     Sec6.isQuasisimple_of_mem_thetaComponentsAt hK
   rcases htypes with ⟨⟨φ⟩⟩ | hL3 | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩
-  · exact center_eq_bot_of_mulEquiv φ hJ2z
+  · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ hJ2z
   · obtain ⟨p, e, hp, he, hcase⟩ := hL3
     rcases hcase with ⟨hq3, ⟨φ⟩⟩ | ⟨hq3, ⟨φ⟩⟩
-    · exact center_eq_bot_of_mulEquiv φ (isPerfect_center_projSL p e he hq3).2
+    · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ (isPerfect_center_projSL p e he hq3).2
     · by_cases hq2 : 2 < p ^ e
-      · exact center_eq_bot_of_mulEquiv φ (isPerfect_center_projSU p e he hq3 hq2).2
+      · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ (isPerfect_center_projSU p e he hq3 hq2).2
       ·
         exfalso
         have h2 : p ^ e = 2 := by
           have : 2 ≤ p ^ e := le_trans hp.out.two_le (Nat.le_self_pow (by omega) _)
           omega
-        obtain ⟨rfl, rfl⟩ := eq_two_one_of_pow_eq_two hp.out h2
+        obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hp.out h2
         have := isSolvable_projSU_two
         have hsol : Group.IsSolvable (K ⧸ aschbacherSolvableCore 3 K) :=
           Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective
@@ -51,9 +54,9 @@ theorem center_eq_bot_of_types {K : Subgroup G} {a : G} (hK : K ∈ thetaCompone
           exact Subsingleton.elim _ _
         have := hq.1
         exact Group.IsPerfect.not_isSolvable _ hsol
-  · exact center_eq_bot_of_mulEquiv φ isPerfect_center_alt7.2
-  · exact center_eq_bot_of_mulEquiv φ hM22z
-  · exact center_eq_bot_of_mulEquiv φ hM12z
+  · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ isPerfect_center_alt7.2
+  · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ hM22z
+  · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ hM12z
 
 theorem Sec15R.hypS {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R G A c L) : HypS A := by
   refine ⟨h.toSec13Data.mem_partTwoE, h.not_mem_partTwoT, fun a ha K hK => ?_⟩

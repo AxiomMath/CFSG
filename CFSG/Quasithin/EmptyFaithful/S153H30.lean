@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S153D30
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
 import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -59,14 +60,6 @@ theorem card_psl_two_two {n : ℕ} {X : Type} [Group X] (h : IsPSL 2 2 n X) :
 theorem card_psl_three_two {X : Type} [Group X] (h : IsPSL 3 2 1 X) : Nat.card X = 168 :=
   CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_two h
 
-theorem card_psu_three_three {X : Type} [Group X] (h : IsPSU 3 3 1 X) : Nat.card X = 6048 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_three h
-
-theorem card_alt_six {X : Type} [Group X] (h : IsAlt 6 X) : Nat.card X = 360 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
 
 theorem pslTwo_card_ne {n : ℕ} (hn : 1 ≤ n) {m : ℕ} (hm : m = 168 ∨ m = 360 ∨ m = 6048) :
     2 ^ n * ((2 ^ n) ^ 2 - 1) ≠ m := by
@@ -83,8 +76,8 @@ theorem not_iso_small {n : ℕ} {X : Type} [Group X] (h : IsPSL 2 2 n X) :
   obtain ⟨hn, hcard⟩ := card_psl_two_two h
   refine ⟨fun h' => ?_, fun h' => ?_, fun h' => ?_⟩
   · exact pslTwo_card_ne hn (Or.inl rfl) (hcard.symm.trans (card_psl_three_two h'))
-  · exact pslTwo_card_ne hn (Or.inr (Or.inl rfl)) (hcard.symm.trans (card_alt_six h'))
-  · exact pslTwo_card_ne hn (Or.inr (Or.inr rfl)) (hcard.symm.trans (card_psu_three_three h'))
+  · exact pslTwo_card_ne hn (Or.inr (Or.inl rfl)) (hcard.symm.trans (SBc11.card_of_isAlt_six h'))
+  · exact pslTwo_card_ne hn (Or.inr (Or.inr rfl)) (hcard.symm.trans (Vol2.Ch11.SecA.card_of_isPSU_three h'))
 
 theorem not_normal_perm_eight {n : ℕ} (N : Subgroup (Equiv.Perm (Fin 8))) (hN : N.Normal)
     (h : IsPSL 2 2 n ↥N) : False := by
@@ -178,7 +171,7 @@ theorem isBorelIn_of_isPSL (c : Ctx15330 T Mc M V₁ V₂ Yp I L t) {n : ℕ}
     have hle : Star153 T I L ≤ Star153 T I I := autOn_le_autOn (UI153 T I) hLI
     have hnorm : Star153 T I I ≤ Subgroup.normalizer
         (Star153 T I L : Set (MulAut ↥(UI153 T I))) :=
-      autOn_le_normalizer_autOn hUN hLU c.c27.normal
+      Setup.Lift.autOn_le_normalizer_autOn hUN hLU c.c27.normal
     have hN : ((Star153 T I L).subgroupOf (Star153 T I I)).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr hnorm
     have hiso : IsPSL 2 2 n ↥((Star153 T I L).subgroupOf (Star153 T I I)) :=

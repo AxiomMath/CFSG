@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.Basic
 public import CFSG.GroupTheory.LocalCores.Fitting
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -26,9 +29,6 @@ variable {z : K} {B : Subgroup K}
 
 namespace Setting
 
-theorem mem_cent_iff {x : K} : x ∈ centralizer ({z} : Set K) ↔ x * z = z * x :=
-  mem_centralizer_singleton_iff
-
 theorem fixed_mem_zpowers [Finite K] (h : Setting K z B) {W : Subgroup K} [W.Normal]
     (hW : IsPGroup 2 W) : ∀ w ∈ W, z * w = w * z → w ∈ zpowers z := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -38,9 +38,9 @@ theorem fixed_mem_zpowers [Finite K] (h : Setting K z B) {W : Subgroup K} [W.Nor
     · exact h1
     · exact absurd (hW.to_le h1) (not_isPGroup_of_simple_nonabelian h.simple h.nonab)
   intro w hw hwz
-  apply h.cent w (mem_cent_iff.2 hwz.symm)
+  apply h.cent w (cen_mem_iff.2 hwz.symm)
   intro b hb
-  have hwb : w * b * w⁻¹ ∈ B := h.norm w (mem_cent_iff.2 hwz.symm) b hb
+  have hwb : w * b * w⁻¹ ∈ B := h.norm w (cen_mem_iff.2 hwz.symm) b hb
   have h1 : (w * b * w⁻¹) * b⁻¹ ∈ B ⊓ W := by
     refine ⟨B.mul_mem hwb (B.inv_mem hb), ?_⟩
     have : w * (b * w⁻¹ * b⁻¹) = (w * b * w⁻¹) * b⁻¹ := by group
@@ -63,7 +63,7 @@ theorem eq_bot_of_normal_two_group [Finite K] (h : Setting K z B) {W : Subgroup 
       have hcomm : z * (c : W).1 = (c : W).1 * z := by
         have := Subgroup.mem_center_iff.1 c.2 ⟨z, hzW⟩
         exact congrArg Subtype.val this
-      rcases (mem_zpowers_iff_of_mul_self_eq_one h.z_sq).1
+      rcases (wsup_mem_zpowers_iff h.z_sq).1
         (hfix (c : W).1 (c : W).2 hcomm) with h1 | h1
       · exfalso
         apply hc1
@@ -73,7 +73,7 @@ theorem eq_bot_of_normal_two_group [Finite K] (h : Setting K z B) {W : Subgroup 
     have hzcen : (⟨z, hzW⟩ : W) ∈ Subgroup.center W := by rw [← hcz]; exact c.2
     have hWz : ∀ w ∈ W, w = 1 ∨ w = z := by
       intro w hw
-      apply (mem_zpowers_iff_of_mul_self_eq_one h.z_sq).1
+      apply (wsup_mem_zpowers_iff h.z_sq).1
       apply hfix w hw
       have := Subgroup.mem_center_iff.1 hzcen ⟨w, hw⟩
       exact (congrArg Subtype.val this).symm
@@ -90,16 +90,16 @@ theorem eq_bot_of_normal_two_group [Finite K] (h : Setting K z B) {W : Subgroup 
     exact h.z_ne (h.center z hzc)
   · have hfp : ∀ w ∈ W, z * w = w * z → w = 1 := by
       intro w hw hwz
-      rcases (mem_zpowers_iff_of_mul_self_eq_one h.z_sq).1 (hfix w hw hwz) with h1 | h1
+      rcases (wsup_mem_zpowers_iff h.z_sq).1 (hfix w hw hwz) with h1 | h1
       · exact h1
       · exact absurd (h1 ▸ hw) hzW
     have hσ : ∀ x, (MulAut.conj z) ((MulAut.conj z) x) = x := by
       intro x
-      simpa [MulAut.conj_apply] using conj_conj_of_mul_self_eq_one h.z_sq x
+      simpa [MulAut.conj_apply] using conj_conj_of_sq h.z_sq x
     have hWσ : ∀ w ∈ W, (MulAut.conj z) w ∈ W := fun w hw => by
       simpa [MulAut.conj_apply] using (inferInstance : W.Normal).conj_mem w hw z
     have hfpσ : ∀ w ∈ W, (MulAut.conj z) w = w → w = 1 := fun w hw hw' =>
-      hfp w hw (conj_eq_self_iff.1 (by simpa [MulAut.conj_apply] using hw'))
+      hfp w hw (conj_eq_iff_commute.1 (by simpa [MulAut.conj_apply] using hw'))
     have hinv := fixedPointFree_inverts (MulAut.conj z) hσ hWσ hfpσ
     have h2 : 2 ∣ Nat.card W := by
       obtain ⟨n, hn⟩ := hW.exists_card_eq
@@ -124,7 +124,7 @@ theorem eq_bot_of_normal_two_group [Finite K] (h : Setting K z B) {W : Subgroup 
     have hxi : (MulAut.conj z) (x : K) = (x : K)⁻¹ := hinv x x.2
     have hxinv : (x : K)⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
     rw [hxinv] at hxi
-    exact hx1 (hfp x x.2 (conj_eq_self_iff.1 (by simpa [MulAut.conj_apply] using hxi)))
+    exact hx1 (hfp x x.2 (conj_eq_iff_commute.1 (by simpa [MulAut.conj_apply] using hxi)))
 
 theorem fitting_eq_bot [Finite K] (h : Setting K z B) : CFSG.fittingSubgroup K = ⊥ := by
   rw [CFSG.LocalCores.fittingSubgroup_eq_iSup_pCore]

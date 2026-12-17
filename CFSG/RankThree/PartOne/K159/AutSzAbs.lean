@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -43,14 +44,6 @@ theorem card_dvd_of_free_invariant {Q X : Type*} [Group Q] [MulAction Q X] [Fini
     have := congrArg Subtype.val hx
     exact this))
 
-
-theorem card_ne_add_one {Ω : Type*} [Finite Ω] (ω₁ : Ω) :
-    Nat.card {ω : Ω // ω ≠ ω₁} + 1 = Nat.card Ω := by
-  classical
-  have := Nat.card_congr (Equiv.sumCompl (fun ω : Ω => ω = ω₁))
-  rw [← this, Nat.card_sum]
-  have h2 : Nat.card {ω : Ω // ω = ω₁} = 1 := Nat.card_unique
-  rw [h2, add_comm]
 
 theorem card_fixed_eq_of_regular {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     (U : Subgroup G) (ω₁ : Ω) (hU1 : ∀ u ∈ U, u • ω₁ = ω₁)
@@ -164,7 +157,7 @@ theorem card_centralizer_modEq {G : Type*} [Group G] [Finite G] (p : ℕ) [Fact 
 theorem factorization_five : (32537600 : ℕ).factorization 5 = 2 := by
   have h : (32537600 : ℕ) = 5 ^ 2 * (2 ^ 10 * 31 * 41) := by norm_num
   rw [h, Nat.factorization_mul (by norm_num) (by norm_num)]
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   rw [Nat.Prime.factorization_pow (by norm_num)]
   have : ¬ 5 ∣ 2 ^ 10 * 31 * 41 := by norm_num
   rw [Nat.factorization_eq_zero_of_not_dvd this]
@@ -173,7 +166,7 @@ theorem factorization_five : (32537600 : ℕ).factorization 5 = 2 := by
 theorem factorization_two : (32537600 : ℕ).factorization 2 = 10 := by
   have h : (32537600 : ℕ) = 2 ^ 10 * (5 ^ 2 * 31 * 41) := by norm_num
   rw [h, Nat.factorization_mul (by norm_num) (by norm_num)]
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   rw [Nat.Prime.factorization_pow (by norm_num)]
   have : ¬ 2 ∣ 5 ^ 2 * 31 * 41 := by norm_num
   rw [Nat.factorization_eq_zero_of_not_dvd this]
@@ -439,7 +432,7 @@ theorem fixed_all [Finite H] (hSz : SzSylow ↥S) {T : Subgroup H}
     have h1 := congrArg Subtype.val hxy
     exact Subtype.ext h1
   have h1 := Nat.card_le_card_of_injective _ hinj
-  have h2' := card_ne_add_one W
+  have h2' := card_subtype_ne_add_one W
   omega
 
 theorem faithful [Finite H] (hSz : SzSylow ↥S) (hsimple : IsSimpleGroup ↥S)

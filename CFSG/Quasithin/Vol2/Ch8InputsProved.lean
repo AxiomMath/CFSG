@@ -35,7 +35,7 @@ theorem input7_0_2_unique_proved :
       congrArg Subtype.val (hV.1.is_comm.comm ⟨w, hw⟩ ⟨v, hv⟩)⟩
   have hQ1 : Q ≠ ⊥ := fun h => fsuV_ne_bot hyp.fsu (le_bot_iff.1 (h ▸ hVQ))
   have hQ2 : IsPGroup 2 Q := hyp.fsu.sylow.1.to_le inf_le_left
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge (⟨Q, hQ1, hQ2, rfl⟩ :
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (⟨Q, hQ1, hQ2, rfl⟩ :
     IsTwoLocal (Subgroup.normalizer (Q : Set G)))
   have hM'eq : M' = fsuM T L := hU.2 M' ⟨hM', hLTQ.trans hle⟩
   exact ⟨⟨hU.1.1, hM'eq ▸ hle⟩, fun M'' hM'' => hU.2 M'' ⟨hM''.1, hLTQ.trans hM''.2⟩⟩

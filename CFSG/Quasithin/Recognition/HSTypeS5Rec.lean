@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.I4Recognition
 public import CFSG.Quasithin.Recognition.HSTypeAutA5
 public import CFSG.LinearAlgebra.LinearGroups.SmallFieldModels
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -16,9 +18,6 @@ theorem dihedral_four_central : ∀ a : DihedralGroup 4, a * a = 1 → a ≠ 1 �
 
 theorem dihedral_four_conj_mul : ∀ a : DihedralGroup 4, a * a = 1 → a ≠ 1 →
     a ≠ DihedralGroup.r 2 → ∃ b : DihedralGroup 4, b * a * b⁻¹ = DihedralGroup.r 2 * a := by
-  decide
-
-theorem dihedral_four_sq : (DihedralGroup.r 1 : DihedralGroup 4) ^ 2 = DihedralGroup.r 2 := by
   decide
 
 theorem eq_bot_of_inf_centralizer_eq_bot_three {G : Type*} [Group G] [Finite G]
@@ -160,21 +159,6 @@ theorem exists_embedding_of_alt {C : Type*} [Group C] {n : ℕ} {L : Subgroup C}
     rw [show σ = ((eA m : ↥(alternatingGroup (Fin n))) : Equiv.Perm (Fin n)) by rw [hm], ← e1]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
 
-theorem card_centralizer_subtype {G : Type*} [Group G] (L : Subgroup G) {z : G} (hz : z ∈ L) :
-    Nat.card (Subgroup.centralizer ({⟨z, hz⟩} : Set ↥L)) =
-      Nat.card ↥(L ⊓ Subgroup.centralizer ({z} : Set G)) := by
-  refine Nat.card_congr
-    { toFun := fun x => ⟨x.1.1, x.1.2, Subgroup.mem_centralizer_singleton_iff.mpr
-        (congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp x.2))⟩
-      invFun := fun y => ⟨⟨y.1, y.2.1⟩, Subgroup.mem_centralizer_singleton_iff.mpr
-        (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp y.2.2))⟩
-      left_inv := fun x => rfl
-      right_inv := fun y => rfl }
-
-theorem dihedral_four_center : ∀ a : DihedralGroup 4,
-    (∀ b : DihedralGroup 4, a * b = b * a) → a = 1 ∨ a = DihedralGroup.r 2 := by
-  decide
-
 theorem s4_or_s5_of_dihedral
     {C : Type} [Group C] [Finite C] (D : Sylow 2 C) (eD : (D : Subgroup C) ≃* DihedralGroup 4)
     {z : C} (hz : orderOf z = 2) (hC : Subgroup.centralizer ({z} : Set C) = D)
@@ -250,11 +234,11 @@ theorem s4_or_s5_of_dihedral
     let f7 : C ≃* alternatingGroup (Fin 7) := eQ.symm.trans h7
     have hfz : orderOf (f7 z) = 2 := by rw [MulEquiv.orderOf_eq, hz]
     obtain ⟨g, hg⟩ := aSeven_involutions_conjugate (f7 z) a7t
-      (isInvolution_of_orderOf_eq_two hfz) a7t_involution
+      (ComponentClassification.AschbacherStrongEmbedding.isInvolution_of_orderOf hfz) a7t_involution
     have h24 : (24 : ℕ) = 8 := by
       rw [← a7t_centralizer_card, ← hg]
       change Nat.card (Subgroup.centralizer {(MulAut.conj g) (f7 z)}) = 8
-      rw [card_centralizer_map, card_centralizer_map, hC, hcardD]
+      rw [card_centralizer_map_equiv, card_centralizer_map_equiv, hC, hcardD]
     norm_num at h24
   ·
     obtain ⟨p, fexp, hp, hpodd, hf0, hKcard⟩ := hK
@@ -333,7 +317,7 @@ theorem s4_or_s5_of_dihedral
       obtain ⟨h1, h3⟩ := CFSG.Walter.psl2_centralizer_involution K hKcard hpodd hf0 ht
       have hcC : Nat.card (Subgroup.centralizer ({eL'' ⟨z, hzL''⟩} : Set (PSL2 K))) =
           Nat.card ↥(L'' ⊓ Subgroup.centralizer ({z} : Set C)) := by
-        rw [card_centralizer_map, card_centralizer_subtype]
+        rw [card_centralizer_map_equiv, EvenSporadicStandard.HSStd.Zassenhaus.card_centralizer_subtype]
       have hdvd8 : Nat.card ↥(L'' ⊓ Subgroup.centralizer ({z} : Set C)) ∣ 8 := by
         rw [← hcardD, ← hC]
         exact Subgroup.card_dvd_of_le inf_le_right

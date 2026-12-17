@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.MinimalInvar
 public import CFSG.SignalizerFunctorTheorem.MinimalAction.AbelianCase
 public import CFSG.SignalizerFunctorTheorem.MinimalAction.Baer
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -141,7 +142,7 @@ theorem thompson_main {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       GorensteinWalter.SchurZassenhaus.commutator_lt_of_pGroups X X hX hX
         Subgroup.le_normalizer hXbot
     have hBX' : Q ⊔ P ≤ Subgroup.normalizer ((⁅X, X⁆ : Subgroup G) : Set G) :=
-      GorensteinWalter.le_normalizer_commutator_of_le_normalizer _ X X hBX hBX
+      normalizes_commutator_pair _ X X hBX hBX
     have hX'Q : ⁅⁅X, X⁆, Q⁆ = ⊥ := hind _ hX'lt hBX'
     have hXX' : ⁅X, ⁅X, X⁆⁆ = ⊥ := by
       have h1 : ⁅⁅X, ⁅X, X⁆⁆, Q⁆ = ⊥ := by
@@ -149,7 +150,7 @@ theorem thompson_main {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
         rw [← hX'Q]
         refine Subgroup.commutator_mono ?_ le_rfl
         exact Subgroup.le_normalizer_iff_commutator_le_right.mp
-          (GorensteinWalter.le_normalizer_commutator_of_le_normalizer X X X
+          (normalizes_commutator_pair X X X
             Subgroup.le_normalizer Subgroup.le_normalizer)
       have h2 : ⁅⁅⁅X, X⁆, Q⁆, X⁆ = ⊥ := by rw [hX'Q]; exact Subgroup.commutator_bot_left X
       have h3 := Subgroup.commutator_commutator_eq_bot_of_rotate (H₁ := Q) (H₂ := X)

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3320S7d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -185,7 +188,7 @@ theorem concl5 (hL2s : FactL2pSylowFour) (hA : AS_A_1_31) (hB : IsB₀ X T D B�
     have hZcB : Zc ≤ X ⊔ T ⊔ D := (Subgroup.map_subtype_le _).trans hYTB
     obtain ⟨hsB, hnabB⟩ := H.simple_quot hA hB hY hYB₀ htop
     have hYTZ : conjClosure X D ⊔ T ≤ Subgroup.normalizer (Zc : Set G) := by
-      refine Main3324.le_normalizer_of_conj fun y hy c hc' => ?_
+      refine CFSG.le_normalizer_of_conj fun y hy c hc' => ?_
       obtain ⟨c', hc'', rfl⟩ := hc'
       have h1 := Subgroup.mem_center_iff.mp hc'' ⟨y, hy⟩
       have h2 : y * (c' : G) = (c' : G) * y := congrArg Subtype.val h1
@@ -204,7 +207,7 @@ theorem concl5 (hL2s : FactL2pSylowFour) (hA : AS_A_1_31) (hB : IsB₀ X T D B�
         (mk_mem_normalizer_star hyB (hYTZ (Subgroup.mem_sup_left hy))) n).mp hn
     have hZcs : Group.IsSolvable ↥Zc :=
       Group.isSolvable_of_surjective ((conjClosure X D ⊔ T).subtype.subgroupMap_surjective _)
-    have hstar := eq_bot_of_isSolvable hnabB _ (isSolvable_star hZcB hZcs)
+    have hstar := eq_bot_of_solvable_normal_of_simple hnabB _ (isSolvable_star hZcB hZcs)
     rw [star_eq_bot_iff hZcB] at hstar
     have hzB₀ : (z : G) ∈ B₀ := hstar ⟨z, hz, rfl⟩
     have hzO : (z : G) ∈ pCoreOf 2 (conjClosure X D ⊔ T) := by

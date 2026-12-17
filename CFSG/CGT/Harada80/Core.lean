@@ -50,7 +50,7 @@ theorem exists_involution_blockW (hE : EvenCase J m) :
     ∃ z ∈ blockW J, z ≠ 1 ∧ z ^ 2 = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hW2 : IsPGroup 2 (blockW J) :=
-    CFSG.CGT.PushingUpLit.SolK.isPGroup_pCoreOf' _
+    LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf _
   have hcard_gt : 1 < Nat.card ↥(blockW J) :=
     (Subgroup.one_lt_card_iff_ne_bot (H := blockW J)).2 hE.ne_bot
   have hcard : 2 ∣ Nat.card ↥(blockW J) := by
@@ -86,8 +86,8 @@ theorem blockW_le_pCoreOf : blockW J ≤ pCoreOf 2 M := by
 
 theorem blockU_le_pCoreOf : blockU J ≤ pCoreOf 2 M := by
   have hA2 : IsPGroup 2 (blockU J) :=
-    CFSG.CGT.PushingUpLit.SolK.isPGroup_of_le
-      (CFSG.CGT.PushingUpLit.SolK.isPGroup_pCoreOf' J) (blockU_le_blockQ S)
+    S36_isPGroup_mono
+      (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf J) (blockU_le_blockQ S)
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     ((blockU_le_blockQ S).trans ((blockQ_le).trans S.le)) ?_ hA2
   rw [S.normalizer_blockU_eq]
@@ -172,8 +172,8 @@ private theorem commutator_mem_blockQ_of_mem_pCoreOf {H : Subgroup G}
             S.normal (S.le (J.inv_mem hj)) hdJ
           have h4 : j⁻¹ * (j * d * j⁻¹) * (j⁻¹)⁻¹ = d := by group
           rwa [h4] at h3
-    · exact CFSG.CGT.PushingUpLit.SolK.isPGroup_of_le
-        (CFSG.CGT.PushingUpLit.SolK.isPGroup_pCoreOf' H) inf_le_left
+    · exact S36_isPGroup_mono
+        (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf H) inf_le_left
   have hmem : y * g * y⁻¹ * g⁻¹ ∈ pCoreOf 2 H ⊓ J := by
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
     · have hcong : g * y⁻¹ * g⁻¹ ∈ pCoreOf 2 H :=
@@ -221,7 +221,7 @@ theorem exists_mul_of_mem_pCoreOf (hE : BlockCase J m) {x : G}
   have hxM : x ∈ M := CFSG.LieType.BorelTits.pCoreOf_le 2 M hx
   have hx2 : ∃ k : ℕ, x ^ (2 ^ k) = 1 := by
     obtain ⟨k, hk⟩ :=
-      CFSG.CGT.PushingUpLit.SolK.isPGroup_pCoreOf' M ⟨x, hx⟩
+      LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M ⟨x, hx⟩
     exact ⟨k, by simpa using congrArg Subtype.val hk⟩
   have hxJ : ∀ g ∈ J, x * g * x⁻¹ * g⁻¹ ∈ blockQ J :=
     fun g hg => commutator_mem_blockQ_of_mem_pCoreOf S le_rfl S.le hx hg
@@ -304,13 +304,13 @@ theorem pCoreOf_centralizer_eq (hE : BlockCase J m) {w : G} (hw : w ∈ blockW J
   have hle : pCoreOf 2 M ≤ pCoreOf 2 H :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hOH
       (hHM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M))
-      (CFSG.CGT.PushingUpLit.SolK.isPGroup_pCoreOf' M)
+      (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M)
   refine le_antisymm ?_ hle
   intro y hy
   have hyH : y ∈ H := CFSG.LieType.BorelTits.pCoreOf_le 2 H hy
   have hyM : y ∈ M := hHM hyH
   have hy2 : ∃ k : ℕ, y ^ (2 ^ k) = 1 := by
-    obtain ⟨k, hk⟩ := CFSG.CGT.PushingUpLit.SolK.isPGroup_pCoreOf' H ⟨y, hy⟩
+    obtain ⟨k, hk⟩ := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf H ⟨y, hy⟩
     exact ⟨k, by simpa using congrArg Subtype.val hk⟩
   have hyJ : ∀ g ∈ J, y * g * y⁻¹ * g⁻¹ ∈ blockQ J :=
     fun g hg => commutator_mem_blockQ_of_mem_pCoreOf S hHM hJH hy hg
@@ -381,8 +381,8 @@ theorem normalizer_vOmega (hE : BlockCase J m) :
           _ = x⁻¹ * 1 * x := by rw [hsq]
           _ = 1 := by group
   have hV2 : IsPGroup 2 (vOmega M) :=
-    CFSG.CGT.PushingUpLit.SolK.isPGroup_of_le
-      (CFSG.CGT.PushingUpLit.SolK.isPGroup_pCoreOf' M) (vOmega_le_pCoreOf M)
+    S36_isPGroup_mono
+      (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) (vOmega_le_pCoreOf M)
   have hloc : IsPLocal 2 (Subgroup.normalizer (vOmega M : Set G)) :=
     ⟨vOmega M, vOmega_ne_bot (S := S) hE, hV2, rfl⟩
   by_contra hne

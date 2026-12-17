@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO1A
 public import CFSG.Quasithin.Vol2.Ch11SecSCartanT3
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -47,17 +48,6 @@ theorem eq_of_le_mul_of_perfect {G : Type} [Group G] [Finite G] {L M P : Subgrou
   refine le_antisymm hML fun x hx => ?_
   have h1 : (QuotientGroup.mk (⟨x, hx⟩ : ↥L) : ↥L ⧸ M.subgroupOf L) = 1 := Subsingleton.elim _ _
   exact Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp h1)
-
-theorem le_normalizer_sup {G : Type} [Group G] {A B C : Subgroup G}
-    (hA : C ≤ Subgroup.normalizer (A : Set G)) (hB : C ≤ Subgroup.normalizer (B : Set G)) :
-    C ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := fun c hc => by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA hc),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB hc)]
-
-theorem autOn_mono' {G : Type} [Group G] {A B V : Subgroup G} (h : A ≤ B) :
-    autOn A V ≤ autOn B V :=
-  Subgroup.map_mono fun _ hx => h hx
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ}
 
@@ -138,14 +128,14 @@ theorem sup_conj_eq_of_sup_eq_top (hS : SecD.NatSetting11 G T L I n) {V₁ : Sub
     rw [e]
     exact SecA.conjV_mem_autOn hx hxV
   refine eq_of_autOn_le hS (sup_le (hconjL y₁ hy₁) (hconjL y₂ hy₂))
-    (le_normalizer_sup (inf_centralizer_le_normalizer_conj hS hV₁V hy₁)
+    (le_normalizer_sup_of (inf_centralizer_le_normalizer_conj hS hV₁V hy₁)
       (inf_centralizer_le_normalizer_conj hS hV₁V hy₂)) fun x hx => ?_
   obtain ⟨γ, rfl⟩ := hρ x hx
   have hle : (⊤ : Subgroup Γ) ≤ (autOn (conjSubgroup (LOf L V₁) y₁ ⊔
       conjSubgroup (LOf L V₁) y₂) (fsuV T I)).comap ρ := by
     rw [← htop]
-    exact sup_le ((hpart y₁ hy₁ δ₁ hδ₁).trans (Subgroup.comap_mono (autOn_mono' le_sup_left)))
-      ((hpart y₂ hy₂ δ₂ hδ₂).trans (Subgroup.comap_mono (autOn_mono' le_sup_right)))
+    exact sup_le ((hpart y₁ hy₁ δ₁ hδ₁).trans (Subgroup.comap_mono (SBc17.autOn_mono_left le_sup_left)))
+      ((hpart y₂ hy₂ δ₂ hδ₂).trans (Subgroup.comap_mono (SBc17.autOn_mono_left le_sup_right)))
   exact hle (Subgroup.mem_top γ)
 
 end CFSG.Quasithin.Vol2.Ch11.SecO1b

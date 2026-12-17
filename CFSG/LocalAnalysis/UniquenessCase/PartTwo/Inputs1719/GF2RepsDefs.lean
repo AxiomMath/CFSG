@@ -115,3 +115,20 @@ structure ACandidate (H : Type) [Group H] [Finite H] (n : ℕ) where
 end ACandidate
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
+
+end
+
+namespace CFSG.GroupTheory
+open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719 (O2Trivial)
+variable {W : Type} [CommGroup W]
+
+public theorem _root_.CFSG.GroupTheory.pCore_two_eq_bot_of_o2Trivial {H : Subgroup (MulAut W)} (hO2 : O2Trivial H) :
+    CFSG.pCore 2 ↥H = ⊥ := by
+  have h := hO2 ((CFSG.pCore 2 ↥H).map H.subtype) (Subgroup.map_subtype_le _)
+    (by
+      rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
+      infer_instance)
+    (CFSG.pCore_isPGroup.map H.subtype)
+  exact (Subgroup.map_eq_bot_iff_of_injective _ H.subtype_injective).1 h
+
+end CFSG.GroupTheory

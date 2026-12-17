@@ -12,26 +12,6 @@ namespace CFSG.Quasithin.F134
 
 open CFSG.Quasithin CFSG.Quasithin.M12Amal CFSG.Quasithin.P134 Equiv
 
-theorem m12ATab_one : List.range 12 ∈ m12ATab :=
-  Certificates.certificate17019.1
-
-theorem m12BTab_one : List.range 12 ∈ m12BTab :=
-  Certificates.certificate17019.2.1
-
-theorem m12ATab_closed :
-    ∀ l ∈ m12ATab, ∀ k ∈ [0, 1, 2, 3], compL l (genTab.getD k []) ∈ m12ATab :=
-  Certificates.certificate17019.2.2.1
-
-theorem m12BTab_closed :
-    ∀ l ∈ m12BTab, ∀ k ∈ [0, 1, 2, 4], compL l (genTab.getD k []) ∈ m12BTab :=
-  Certificates.certificate17019.2.2.2.1
-
-theorem m12ATab_length : m12ATab.length = 192 :=
-  Certificates.certificate17019.2.2.2.2.1
-
-theorem m12BTab_length : m12BTab.length = 192 :=
-  Certificates.certificate17019.2.2.2.2.2
-
 @[expose] def valList (σ : Perm (Fin 12)) : List ℕ := List.ofFn fun i => (σ i : ℕ)
 
 theorem repL_valList (σ : Perm (Fin 12)) : RepL (valList σ) σ := by
@@ -86,12 +66,12 @@ theorem m12Data_B_eq :
   simp [eq_comm]
 
 theorem card_m12_A_le : Nat.card m12Data.A ≤ 192 := by
-  rw [m12Data_A_eq, ← m12ATab_length]
-  exact card_closure_le_of_tab _ (by decide) _ m12ATab_one m12ATab_closed
+  rw [m12Data_A_eq, ← CertificateChecks.Batch17019.m12ATab_length_4]
+  exact card_closure_le_of_tab _ (by decide) _ CertificateChecks.Batch17019.m12ATab_one_0 CertificateChecks.Batch17019.m12ATab_closed_2
 
 theorem card_m12_B_le : Nat.card m12Data.B ≤ 192 := by
-  rw [m12Data_B_eq, ← m12BTab_length]
-  exact card_closure_le_of_tab _ (by decide) _ m12BTab_one m12BTab_closed
+  rw [m12Data_B_eq, ← CertificateChecks.Batch17019.m12BTab_length_5]
+  exact card_closure_le_of_tab _ (by decide) _ CertificateChecks.Batch17019.m12BTab_one_1 CertificateChecks.Batch17019.m12BTab_closed_3
 
 theorem eleven_dvd_card_m12 : 11 ∣ Nat.card M12G := by
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩

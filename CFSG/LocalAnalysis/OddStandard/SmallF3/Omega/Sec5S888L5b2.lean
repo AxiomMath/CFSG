@@ -18,12 +18,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {z r : G}
   {B A K₁ K₂ : Subgroup G} {h : G}
 
-omit [Finite G] in
-private lemma s888l5b2_kfam_zero : Kfam5 K₁ K₂ h 0 = K₁ := by simp [Kfam5]
-
-omit [Finite G] in
-private lemma s888l5b2_kfam_one : Kfam5 K₁ K₂ h 1 = K₂ := by simp [Kfam5]
-
 theorem relIndex_inf_C6_le_two (h514 : Asc82Lemma514) (h52a : Asc82Lemma52a)
     (h37 : Asc82Lemma37) (hF3 : Asc82FactOm6CentD) (c : Sec5HCtx G t L S z r B A K₁ K₂ h)
     {U : Subgroup G}
@@ -37,7 +31,7 @@ theorem relIndex_inf_C6_le_two (h514 : Asc82Lemma514) (h52a : Asc82Lemma52a)
   have hpair01 : twoCoreIn (K₁ ⊔ K₂) = Sec5B517Q8.pair hq 0 1 := by
     have h := Sec5B517Q8.twoCoreIn_sup_eq_pair (K := Kfam5 K₁ K₂ h) hq (i := 0) (j := 1)
       (by decide)
-    rwa [s888l5b2_kfam_zero, s888l5b2_kfam_one] at h
+    rwa [sec5b517_kfam0, sec5b517_kfam1] at h
   have hP2le : twoCoreIn (K₁ ⊔ K₂) ≤ K₁ ⊔ K₂ := by
     rw [hpair01]
     exact inf_le_right
@@ -60,8 +54,8 @@ theorem relIndex_inf_C6_le_two (h514 : Asc82Lemma514) (h52a : Asc82Lemma52a)
       intro a ha b hb
       exact Subgroup.mem_centralizer_iff.mp hb.2 a (hP2le ha)
     obtain ⟨p, hp, ν, hν, hu_eq⟩ :=
-      sec5b_mem_sup_of_comm (K₃ := twoCoreIn (K₁ ⊔ K₂))
-        (K₄ := normalizer (L : Set G) ⊓
+      LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := twoCoreIn (K₁ ⊔ K₂))
+        (C := normalizer (L : Set G) ⊓
           centralizer ((K₁ ⊔ K₂ : Subgroup G) : Set G)) hcomm hu6
     have hp_pair : p ∈ Sec5B517Q8.pair hq 0 1 := hpair01 ▸ hp
     have hpQ : p ∈ Qsub K₁ K₂ h := by
@@ -69,7 +63,7 @@ theorem relIndex_inf_C6_le_two (h514 : Asc82Lemma514) (h52a : Asc82Lemma52a)
       exact hp_pair.1
     have hp_sup : p ∈ K₁ ⊔ K₂ := by
       have h := hp_pair.2
-      rwa [s888l5b2_kfam_zero, s888l5b2_kfam_one] at h
+      rwa [sec5b517_kfam0, sec5b517_kfam1] at h
     have hpL : p ∈ L := hKsupL hp_sup
     have hν_eq : ν = p⁻¹ * u := by rw [hu_eq]; group
     have hνt : ν ∈ centralizer ({t} : Set G) := by

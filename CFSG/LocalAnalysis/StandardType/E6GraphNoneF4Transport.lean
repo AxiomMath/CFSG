@@ -34,12 +34,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTorus
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsBorLie
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsThree
@@ -70,24 +67,13 @@ public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzOther
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzRest
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RowsProofSeitzSz
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
@@ -102,6 +88,19 @@ public import Certificates.Certificate3176
 public import Certificates.Certificate3179
 public import Certificates.Certificate8160
 public import Certificates.Certificate9124
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -115,7 +114,7 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThr
 
 open CFSG.HardMathSupport.Timmesfeld.Tables.T1b (weylAct)
 
-private theorem embE6F4_coe_eq_twistedFixedGroup {L : Type} [Field L]
+public theorem embE6F4_coe_eq_twistedFixedGroup {L : Type} [Field L]
     (y : adjointGroup Tag.F4 L) :
     ((embE6F4 L y : adjointGroup .E6 L) : ModGL Tag.E6 L) =
       (((e6FixedF4EquivAll L).symm y :
@@ -169,14 +168,14 @@ private theorem embE6F4_langEquation {L : Type} [Field L] (D : LangDatum Tag.F4 
       ((embE6F4 L ⟨D.g0, D.g0_mem⟩ : adjointGroup .E6 L) : ModGL Tag.E6 L) *
         weylWord (τ := Tag.E6) L (unfoldF4 ω) := by
   have hFg : baseChangeGL Fr D.g0 = D.g0 * D.n := by
-    rw [← units_map_entrywiseHom_eq_baseChangeGL_self, ← hΦ]
+    rw [← HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, ← hΦ]
     exact D.lang
   have hFmem : baseChangeGL Fr D.g0 ∈ adjointGroup Tag.F4 L := by
     rw [hFg]
     exact mul_mem D.g0_mem hn
   have hsub : (⟨_, hFmem⟩ : adjointGroup Tag.F4 L) = ⟨D.g0, D.g0_mem⟩ * ⟨D.n, hn⟩ :=
     Subtype.ext hFg
-  rw [units_map_entrywiseHom_eq_baseChangeGL_self,
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
     ← embE6F4_baseChangeGL Fr ⟨D.g0, D.g0_mem⟩ hFmem, hsub, map_mul, Subgroup.coe_mul, hnimg]
 
 private theorem embE6F4_rootDiagUnit_conj {L : Type} [Field L] (D : LangDatum Tag.F4 L)

@@ -7,6 +7,7 @@ public import CFSG.Quasithin.H13.NQRigidAsmTransport
 public import CFSG.Quasithin.H13.NQRigidFacts
 public import CFSG.Quasithin.H13.NQRigidObl
 public import CFSG.Quasithin.H13.NQRigidR2bTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -148,7 +149,7 @@ theorem normalizerFrattiniConj_ne_one_of_not_mem_radical
   have : Fact p.Prime := ⟨hp⟩
   have hLC := NQSetup.isCComponent_top_of_qtnq h
   have hLN : L ≤ normalizer (X : Set G) :=
-    le_normalizer.trans (NQSetup.normalizer_le_normalizer_of_characteristic hXL hXc)
+    le_normalizer.trans (normalizer_le_normalizer_of_characteristic hXL hXc)
   have : Fact (IsPGroup p (X ⧸ CFSG.pCore 2 X)) := ⟨hXA⟩
   have : CFSG.IsElementaryAbelian p ((X ⧸ CFSG.pCore 2 X) ⧸ frattini (X ⧸ CFSG.pCore 2 X)) :=
     CFSG.isElementaryAbelian_quotient_frattini
@@ -220,7 +221,7 @@ theorem oblRigidCPUSymplecticFourDeleted_of_center
   have hp2 : p ≠ 2 := by omega
   have hXA : IsPGroup p (X ⧸ CFSG.pCore 2 X) := isPGroup_of_exponent hexp
   have hLN : L ≤ normalizer (X : Set G) :=
-    le_normalizer.trans (NQSetup.normalizer_le_normalizer_of_characteristic hXL hXc)
+    le_normalizer.trans (normalizer_le_normalizer_of_characteristic hXL hXc)
   have hXH : X ≤ centralizer ({v} : Set G) := le_centralizer_of_le_radical h β θ hθ hXL hXR hv
   have hθi : Function.Injective fun x : qtnqU L M => (θ (Additive.ofMul x) : Ω → ZMod 2) :=
     fun x y hxy => Additive.ofMul.injective (θ.injective (Subtype.ext hxy))

@@ -40,7 +40,7 @@ theorem sixK_k5
     Syl.isPGroup.map _
   have hEXs : ∀ x : E, x * x = 1 := fun x => Subtype.ext (hEX (x : G) x.2)
   have hE2 : IsPGroup 2 E := IsPGroup.of_card (two_pow_rank_eq_card_of_sq hEXs).symm
-  obtain ⟨c, -, hconj⟩ := GomiFusion.Setup.exists_conj_le_sylow Syl hEC hE2
+  obtain ⟨c, -, hconj⟩ := OddStandard.SmallF3.Omega.exists_conj_le_sylow_of_isPGroup Syl hEC hE2
   obtain ⟨E', hE'⟩ : ∃ E' : Subgroup G, E' = E.map (MulAut.conj c⁻¹).toMonoidHom := ⟨_, rfl⟩
   have hmemE' : ∀ x ∈ E', ∃ y ∈ E, (MulAut.conj c⁻¹).toMonoidHom y = x := by
     intro x hx

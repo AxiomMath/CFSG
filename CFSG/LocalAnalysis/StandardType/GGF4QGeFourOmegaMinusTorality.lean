@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.StandardType.GGF4QGeFourSpinLifts
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagMpStdAssembly
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveKGPosDefs
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentralizerBasic
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -25,15 +26,6 @@ open scoped Matrix
 section Model
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {b c : F} {n : ℕ}
-
-private theorem b_ne_zero_of_irr (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) : b ≠ 0 := by
-  intro hb
-  obtain ⟨s, hs⟩ := FiniteField.isSquare_of_char_two (ringChar.eq F 2) c
-  refine hirr s ?_
-  have h2 : (2 : F) = 0 := by simpa using (CharP.cast_eq_zero F 2)
-  calc s ^ 2 + b * s + c = s ^ 2 + s * s := by rw [hb, hs]; ring
-    _ = (2 : F) * s ^ 2 := by ring
-    _ = 0 := by rw [h2, zero_mul]
 
 omit [Finite F] [CharP F 2] in
 private theorem single_plane_eq (j : Fin 2) :
@@ -108,7 +100,7 @@ theorem mem_ggTorus_of_commute_twShortRoot (hirr : ∀ s : F, s ^ 2 + b * s + c 
     t ∈ ggTorus (minusDatum n hirr) := by
   classical
   have h2 : (2 : F) = 0 := by simpa using (CharP.cast_eq_zero F 2)
-  have hb : b ≠ 0 := b_ne_zero_of_irr hirr
+  have hb : b ≠ 0 := ne_zero_of_irr hirr
   have hfix : ∀ l, l ≠ k → spinAction (quadMinus n F b c) t (eVec n l) = eVec n l ∧
       spinAction (quadMinus n F b c) t (fVec n l) = fVec n l ∧
       ∀ P, spinAction (quadMinus n F b c) t (planeVec n P) = planeVec n P := by
@@ -195,7 +187,7 @@ theorem mem_ggTorus_of_commute_twShortRoot (hirr : ∀ s : F, s ^ 2 + b * s + c 
       · subst hij
         simp
       · simp [hij]
-    rw [hr, LinearEquiv.coe_coe, LinearEquiv.coe_coe, map_smul, map_smul]
+    rw [hr, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, map_smul, map_smul]
     congr 1
     rcases i with l | l | j
     · exact hge l

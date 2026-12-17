@@ -14,9 +14,6 @@ section Field
 
 variable {F : Type*} [Field F] (hF : UnitaryFieldData 2 1 F)
 
-theorem bar_eq_sq (a : F) : hF.bar a = a ^ 2 := by
-  rw [hF.bar_apply, pow_one]
-
 include hF in
 theorem two_eq_zero : (2 : F) = 0 := by
   have := hF.charP

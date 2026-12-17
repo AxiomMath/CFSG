@@ -182,7 +182,7 @@ theorem co1_swapFacts_of_check
     exact h1.1.1.1.1.1.1.1.1.1.1.1.1
   have he₂ : MRep (entryR (Native.dag co1EndBase (d.map Native.decWord)).1 (idx.getD 0 0))
       co1E2G := by
-    rw [he₂r, co1E2G_eq]
+    rw [he₂r, CFSG.ComponentClassification.RankTwoSporadic.Co1.co1E2G_def]
     exact rep_co1E2C
   have hS := swapFacts_of_rows he₂ (mrep_entry hrep (idx.getD 1 0))
     (mrep_entry hrep (idx.getD 2 0)) (mrep_entry hrep (idx.getD 3 0))

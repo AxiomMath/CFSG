@@ -40,10 +40,10 @@ private theorem ggQ2CentExcTwoAux_at
     rintro a ⟨b, rfl⟩
     obtain ⟨r, hr⟩ := hinnI (ggBeta_mem L θ' hN hBs3 b)
     exact ⟨r, hr.symm⟩
-  have hZ := ggQ2Cent_center_eq_bot hperf θ'
+  have hZ := center_eq_bot_of_marking hperf θ'
   have hinj : Function.Injective (MulAut.conj :
       TableBExc.RecipeGroup τ K →* MulAut (TableBExc.RecipeGroup τ K)) :=
-    fun a b hab => ggQ2Cent_eq_of_conj_eq hZ hab
+    fun a b hab => eq_of_conj_eq_conj hZ hab
   let E := (ggBeta L θ' hN).range.comap (MulAut.conj :
       TableBExc.RecipeGroup τ K →* MulAut (TableBExc.RecipeGroup τ K))
   have hEmap : E.map MulAut.conj = (ggBeta L θ' hN).range := by

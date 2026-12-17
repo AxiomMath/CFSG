@@ -73,7 +73,7 @@ theorem lin_component_support {p n d : ℕ} {F : Type} [Field F] [Finite F]
     exact hay.symm.trans h1
   have hK1 : CFSG.Open.IsComponentOf (Kbar.map ψ.toMonoidHom)
       (Subgroup.centralizer ({LinMk d F a} : Set (LinPSL d F))) := by
-    have h1 := CFSG.CGT.Foote82.BranchAAux.isComponentOf_map_equiv ψ hK
+    have h1 := S2MathAs3_1619Final.ltrspb3b_isComponentOf_map ψ hK
     have h2 : (Subgroup.centralizer ({y} : Set Q)).map ψ.toMonoidHom =
         Subgroup.centralizer ({LinMk d F a} : Set (LinPSL d F)) := by
       ext z

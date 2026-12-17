@@ -63,13 +63,11 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporCo3
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporRed
 public import CFSG.LargeExtraspecial.S12FourteenB
 public import CFSG.LargeExtraspecial.S14C10Apply
-public import CFSG.LieType.Universal.Spin
 public import CFSG.LocalAnalysis.AGL81TheoremCD.RankFour.CStarGenFour
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimLieGeneric
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimThree
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanAltTwoPGamma
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentOffCharGen
-public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeCase
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieZZK0ShapeFacts
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenCore
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenModule
@@ -157,19 +155,12 @@ public import CFSG.RankThree.PartTwo.Sec4.Item424Res2ProofTools
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434O8pE9Local
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Defs
 public import Certificates.Certificate12623
-public import Certificates.Certificate14973
-public import Certificates.Certificate19800
-public import Certificates.Certificate295200
 public import Certificates.Certificate310101
 public import Certificates.Certificate41501
-public import Certificates.Certificate9461
-public import Certificates.Certificate9551
-public import Certificates.Certificate9552
-public import Certificates.Certificate9553
 public import Certificates.Certificate9554
-public import Certificates.Certificate9555
-public import Certificates.Certificate9556
 public import Certificates.Certificate9567
+public import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaListLiftsG2Data
+public import CFSG.RankThree.PartOne.K159.AutTitsInputs
 
 public section
 

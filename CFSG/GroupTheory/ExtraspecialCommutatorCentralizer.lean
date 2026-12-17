@@ -4,6 +4,9 @@ public import CFSG.GroupTheory.Extraspecial2PG
 public import CFSG.GroupTheory.ExtraspecialCentralizerInnerAut
 public import CFSG.GroupTheory.SupCommute
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.CoprimeDecomp
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -45,7 +48,7 @@ theorem commutator_eq_inf_centralizer_inf_centralizer {p : ℕ} (hp : p.Prime) (
     simpa only [hC, hK, Subgroup.commutator_comm] using h1
   have hKF : K ≤ F := by
     simpa only [hK, Subgroup.commutator_comm] using
-      commutator_le_of_normalizer (Y := F) (B := P) hNP
+      comm_le_of_le_normalizer (H := F) (L := P) hNP
   have hCK : ⁅C, K⁆ = ⊥ := by
     have hZP : ⁅Z, P⁆ = ⊥ := by
       rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
@@ -82,7 +85,7 @@ theorem commutator_eq_inf_centralizer_inf_centralizer {p : ℕ} (hp : p.Prime) (
           (Subgroup.centralizer_le_normalizer (K : Set G))
       have hKnorm : K ≤ normalizer (K : Set G) := Subgroup.le_normalizer
       exact hdecomp.trans (sup_le hCnorm hKnorm)
-    have hKFK : ⁅K, F⁆ ≤ K := commutator_le_of_normalizer (Y := K) (B := F) hFnorm
+    have hKFK : ⁅K, F⁆ ≤ K := comm_le_of_le_normalizer (H := K) (L := F) hFnorm
     have hKFZ : ⁅K, F⁆ ≤ Z := (Subgroup.commutator_mono hKF le_rfl).trans hZF.le
     have hZKne : Z ⊓ K ≠ ⊥ := by
       intro hbot

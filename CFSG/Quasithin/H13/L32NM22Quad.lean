@@ -133,8 +133,8 @@ theorem eq_quad_of_comm {S : Set (GL (Fin n) (ZMod 2))} {Q₀ Minv : Matrix (Fin
     apply Matrix.toLin'.injective
     apply LinearMap.ext
     intro v
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
-      hAcomm g hg]
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+      ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hAcomm g hg]
   rcases hcomm Am hAmcomm with h0 | h1
   · exfalso
     apply hB'

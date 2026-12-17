@@ -15,6 +15,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ry
 public import CFSG.LocalAnalysis.UniquenessCase.UC22InE229Diag2
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Local
 public import CFSG.GroupTheory.BarImageConj
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 public section
 
@@ -147,7 +149,7 @@ theorem r899_sp_of_facts_swap {D : Data G}
   have hA₀el : IsElemAbelian p (barImage D.M A₀) := (hA₀.subgroupOf D.M).map (uc22p21cPi D.M)
   have hA₀card : Nat.card (barImage D.M A₀) = p ^ 4 := by
     rw [← hA₀c, ← Nat.card_congr (Subgroup.subgroupOfEquivOfLe hA₀M).toEquiv]
-    exact UC6S846.card_map_of_disjoint_ker (uc22p21cPi D.M) (A₀.subgroupOf D.M) hdisj
+    exact RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint (uc22p21cPi D.M) (A₀.subgroupOf D.M) hdisj
   have hKSf : ∀ i, ∀ y ∈ Kb i, y ∈ normalizer (Sf i : Set (Bar2 D.M)) → orderOf y ≠ p :=
     fun i => hKS (Kf i) (hKfS i) (Sf i) (hSfS i)
   obtain ⟨d, hdo, hdN⟩ := uc22r899c4_exists_frattini3 hpp hr hSfS hKSf
@@ -236,7 +238,7 @@ theorem r899_sp_of_swap {D : Data G}
         CFSG.LocalAnalysis.EvenBN.GMSK.exists_mulEquiv_sz_of_lieModel_twistedB2 (hY K hK)
       rw [← Nat.card_congr e.toEquiv, Nat.card_congr
         (e'.trans (CFSG.SignalizerFunctorTheorem.McBride.SzModel.szEquiv a)).toEquiv,
-        CFSG.SectionRank.card_suzukiMatrixGroup a ha, ← hna]
+        BenderSuzuki.lemma114_suzukiMatrixGroup_card_formula a ha, ← hna]
       have h5 : p ∣ (2 ^ n) ^ 2 + 1 := by
         rw [← pow_mul, mul_comm]
         exact hpn

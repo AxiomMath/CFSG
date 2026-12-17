@@ -4,6 +4,7 @@ public import Certificates.Kernel.Sporadic.Fi24PairK.PTabVCk
 public import Certificates.Kernel.Sporadic.Fi24Net.PTabSound
 import CFSG.Certificates.Kernel.Common.ForallTree
 import CFSG.Certificates.Kernel.Spor.Fi24PairPcSound
+import CFSG.Shared.Certificates.Kernel.Sporadic.Fi24PairK.Data
 
 public section
 
@@ -85,12 +86,6 @@ theorem blt13_f {j : Nat} (h : 13 ≤ j) : Nat.blt j 13 = false := by
   · rfl
   · rw [Nat.blt_eq] at e
     omega
-
-omit hn in
-theorem NV_lt13 {j : Nat} (h : j < 13) : NV j = CFSG.KD.Fi24Net.NW j := by
-  funext l
-  unfold NV
-  rw [Nat.blt_eq.mpr h]
 
 theorem ptFT_eq : ptFT = fun j x => ptF (NV j) x := by
   funext j x

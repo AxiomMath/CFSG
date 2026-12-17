@@ -13,12 +13,6 @@ open scoped commutatorElement
 
 variable {F : Type} [Group F] [Finite F]
 
-omit [Finite F] in
-theorem forall_comm_of_mk_mem_center {K : Subgroup F} {a : F} (haK : a ∈ K)
-    (h : (QuotientGroup.mk (⟨a, haK⟩ : ↥K) : OddQuot K) ∈ Subgroup.center (OddQuot K)) :
-    ∀ u ∈ K, ⁅a, u⁆ ∈ oddCoreOf K :=
-  CFSG.ClassicalInvolution.Uniform.U4.forall_comm_of_mk_mem_center haK h
-
 theorem oddQuot_eq_one_or_eq {K : Subgroup F} {z : F} (hK : IsClassical2A7 ⊤ K z)
     {w : OddQuot K} (hw : w * w = 1) :
     w = 1 ∨ w = (QuotientGroup.mk (⟨z, hK.mem⟩ : ↥K) : OddQuot K) := by
@@ -27,17 +21,6 @@ theorem oddQuot_eq_one_or_eq {K : Subgroup F} {z : F} (hK : IsClassical2A7 ⊤ K
     ((hcen _).mp (mk_mem_center hK)).resolve_left (mk_ne_one hK)
   rw [hz']
   exact hcov.eq_one_or_eq_z_of_sq_eq_one hw
-
-theorem eq_of_mk_eq {K R : Subgroup F} (hR2 : IsPGroup 2 R) {x y : F} (hxR : x ∈ R)
-    (hyR : y ∈ R) (hxK : x ∈ K) (hyK : y ∈ K)
-    (h : (QuotientGroup.mk (⟨x, hxK⟩ : ↥K) : OddQuot K) = QuotientGroup.mk (⟨y, hyK⟩ : ↥K)) :
-    x = y := by
-  rw [QuotientGroup.eq] at h
-  have hmem : x⁻¹ * y ∈ oddCoreOf K :=
-    mem_oddCoreOf_iff.mpr ⟨K.mul_mem (K.inv_mem hxK) hyK, h⟩
-  have h1 := eq_one_of_isPGroup_of_mem_odd (oddCoreOf_odd_natCard K) hmem
-    (hR2.to_le (Subgroup.zpowers_le.mpr (R.mul_mem (R.inv_mem hxR) hyR)))
-  exact (inv_mul_eq_one.mp h1)
 
 theorem exists_fixed_of_inner {K R : Subgroup F} {z t u : F} (hK : IsClassical2A7 ⊤ K z)
     (hR2 : IsPGroup 2 R) (hRK : IsSylow2In (R ⊓ K) K) (htR : t ∈ R) (ht2 : t * t = 1)
@@ -77,7 +60,7 @@ theorem exists_fixed_of_inner {K R : Subgroup F} {z t u : F} (hK : IsClassical2A
         = (h * (h * (QuotientGroup.mk y : OddQuot K) * h⁻¹) * h⁻¹) * (h * h) := by rw [← h1]
       _ = h * h * (QuotientGroup.mk y : OddQuot K) := by group
   have hhnc : h ∉ Subgroup.center (OddQuot K) := fun hc =>
-    hnc (forall_comm_of_mk_mem_center huK hc)
+    hnc (Uniform.U4.forall_comm_of_mk_mem_center huK hc)
   have hh2 : h * h = (QuotientGroup.mk (⟨z, hK.mem⟩ : ↥K) : OddQuot K) := by
     rcases (mem_center_oddQuot_iff hK _).mp hh2c with h1 | h1
     · exfalso
@@ -122,11 +105,11 @@ theorem exists_fixed_of_inner {K R : Subgroup F} {z t u : F} (hK : IsClassical2A
   have hzV : z ∈ R ⊓ K := mem_of_isSylow2In (isUniqueInvolution hK) hRK
     (isQuatSub_of_isSylow2In hK hRK)
   refine ⟨(a' : F), ⟨haR, a'.2⟩, ?_, ?_⟩
-  · refine eq_of_mk_eq hR2 (R.mul_mem haR haR) hzV.1 (K.mul_mem a'.2 a'.2) hK.mem ?_
+  · refine Uniform.U4.eq_of_mk_eq hR2 (R.mul_mem haR haR) hzV.1 (K.mul_mem a'.2 a'.2) hK.mem ?_
     rw [← hh2, ← hφa']
     rfl
   · have h1 : t * (a' : F) * t⁻¹ = a' := by
-      refine eq_of_mk_eq hR2 (R.mul_mem (R.mul_mem htR haR) (R.inv_mem htR)) haR
+      refine Uniform.U4.eq_of_mk_eq hR2 (R.mul_mem (R.mul_mem htR haR) (R.inv_mem htR)) haR
         (htm _ a'.2) a'.2 ?_
       rw [hconj a']
       have e : (QuotientGroup.mk a' : OddQuot K) = h := hφa'

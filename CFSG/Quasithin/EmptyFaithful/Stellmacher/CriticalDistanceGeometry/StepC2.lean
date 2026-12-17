@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.StepA
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.S5Overgroup
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 

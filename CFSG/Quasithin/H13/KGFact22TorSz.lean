@@ -6,6 +6,7 @@ public import CFSG.Models.BenderSuzuki
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.StronglyEmbedded.MatrixGroups.SzModel
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
+import CFSG.Shared.Open.Catalog
 
 public section
 

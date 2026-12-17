@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseXL48TailFrob
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,7 +34,7 @@ theorem mem_of_maxPSubgroup_of_le_centralizer {p : ℕ} {H₀ P : Subgroup G} {x
     have hgx : g * x = x * g := Subgroup.mem_centralizer_singleton_iff.mp (hxc (hPH hg))
     exact (Commute.zpow_left (show Commute x g from hgx.symm) k).eq
   have hQ := hPmax (P ⊔ Subgroup.zpowers x) (sup_le hPH (Subgroup.zpowers_le.mpr hxH))
-    (IsPGroup.to_sup_of_normal_right' hPp (GGL48.isPGroup_zpowers_of_pow_eq_one hxp) hPN)
+    (IsPGroup.to_sup_of_normal_right' hPp (isPGroup_zpowers_four hxp) hPN)
     le_sup_left
   rw [← hQ]
   exact Subgroup.mem_sup_right (Subgroup.mem_zpowers x)

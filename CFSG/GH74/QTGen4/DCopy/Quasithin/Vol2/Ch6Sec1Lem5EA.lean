@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5EA
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec1Basic
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec1Lem5Cut
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec1Lem5EFF
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -95,15 +96,15 @@ theorem res615E_of_F4 (h432 : Stmt4_3_2_F4) (hFF : Res615EFF_F4) : Res615E_F4 :=
   have hloc : IsTwoLocal (Subgroup.normalizer (Subgroup.zpowers z : Set G)) :=
     ⟨_, hPne, hP2, rfl⟩
   have hLT : L ⊔ T ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) :=
-    sup_le (fun l hl => Cx615C.mem_normalizer_zpowers_ch615
+    sup_le (fun l hl => LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm
       (Subgroup.mem_centralizer_iff.mp hzL l hl))
-      (fun t ht => Cx615C.mem_normalizer_zpowers_ch615
+      (fun t ht => LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm
         (Subgroup.mem_centralizer_iff.mp hzZ.2.1 t ht))
   have hNM := le_of_isUniqueM_of_le_twoLocal (h.isUniqueM_F4 h432) hLT hloc
 
   intro x hx
   have hxz : x * z = z * x := (Subgroup.mem_centralizer_iff.mp hx.2 z rfl).symm
-  have hxM : x ∈ M := hNM (Cx615C.mem_normalizer_zpowers_ch615 hxz)
+  have hxM : x ∈ M := hNM (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hxz)
   have hxL : x ∈ Subgroup.normalizer (L : Set G) := h.normal hxM
   have hxX : x ∈ Subgroup.normalizer ((borelL T L ⊔ H : Subgroup G) : Set G) :=
     Subgroup.le_normalizer hx.1

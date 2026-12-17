@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyP2Cover
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -141,7 +142,7 @@ theorem eq_one_of_centralizes [Finite X] {Y L T₀ : Subgroup X} (hY : Y = L ⊔
   have h2 : ∀ c ∈ C, ∃ m : ℕ, c ^ 2 ^ m = 1 := by
     intro c hc
     have hcLT : (c : X) ∈ L ⊔ T₀ := by rw [← hY]; exact c.2
-    obtain ⟨l, hl, t, ht, hlt⟩ := mem_sup_of_le_normalizer hT₀N hcLT
+    obtain ⟨l, hl, t, ht, hlt⟩ := exists_mul_of_sup hT₀N hcLT
     obtain ⟨m, hm⟩ := hT₀ ⟨t, ht⟩
     have hm' : t ^ 2 ^ m = 1 := congrArg Subtype.val hm
     refine ⟨m, ?_⟩

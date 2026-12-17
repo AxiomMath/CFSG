@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSetup
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14OmegaSpA
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCoresModel
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotSwapLiftDecomp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -33,7 +34,7 @@ theorem mem_or_mul_mem_of_mem_centralizer_two (hset : SeitzSetting G L) (hK : Na
     {N : ℕ} (hN : 3 ≤ N) (e : L ≃* StatedSp N K) {t : G} (ht : orderOf t = 2)
     (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t) {c : G}
     (hc : c ∈ centralizer ({t} : Set G)) : c ∈ L ∨ t * c ∈ L := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hcN : c ∈ normalizer (L : Set G) :=
     CFSG.EvenSmallLie.centralizer_le_normalizer_of_standard hset.standardSetting.standard htC ht hc
   obtain ⟨s, σ, hs⟩ := exists_eq_conj_mul_fieldSp hN
@@ -109,7 +110,7 @@ omit [Finite K] [CharP K 2] in
 theorem not_mem_of_inf_eq_zpowers_two (hset : SeitzSetting G L) {t : G} (ht : orderOf t = 2)
     (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t) : t ∉ L :=
   LinearPilot.not_mem_of_mem_centralizer hset.center_eq_bot
-    (LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt)
+    (mem_centralizer_of_inf_eq_zpowers hKt)
     (fun h => by rw [h, orderOf_one] at ht; exact absurd ht (by decide))
 
 theorem mem_of_odd_of_mem_centralizer_two (hset : SeitzSetting G L) (hK : Nat.card K = 2)
@@ -132,7 +133,7 @@ theorem card_inf_centralizer_eq_two_mul (hset : SeitzSetting G L) (hK : Nat.card
     (hxL : x ∈ L) :
     Nat.card (centralizer ({t} : Set G) ⊓ centralizer ({x} : Set G) : Subgroup G) =
       2 * Nat.card (L ⊓ centralizer ({x} : Set G) : Subgroup G) := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htL := not_mem_of_inf_eq_zpowers_two hset ht hKt
   set A : Subgroup G := centralizer ({t} : Set G) ⊓ centralizer ({x} : Set G) with hA
   set C : Subgroup G := L ⊓ centralizer ({x} : Set G) with hC
@@ -160,17 +161,6 @@ theorem card_inf_centralizer_eq_two_mul (hset : SeitzSetting G L) (hK : Nat.card
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hCA).toEquiv
   rw [hidx, h2] at h1
   rw [← h1, mul_comm]
-
-theorem mem_of_odd_of_index_eq_two {X : Type*} [Group X] {H : Subgroup X} (hH : H.index = 2)
-    {y : X} (hy : Odd (orderOf y)) : y ∈ H := by
-  have : H.Normal := Subgroup.normal_of_index_eq_two hH
-  have h2 : y ^ 2 ∈ H := hH ▸ Subgroup.pow_index_mem H y
-  obtain ⟨m, hm⟩ := hy
-  have h3 : y = (y ^ 2) ^ (m + 1) := by
-    rw [← pow_mul, show 2 * (m + 1) = orderOf y + 1 by omega, pow_succ, pow_orderOf_eq_one,
-      one_mul]
-  rw [h3]
-  exact pow_mem h2 _
 
 end Structure
 

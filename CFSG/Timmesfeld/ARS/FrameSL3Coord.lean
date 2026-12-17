@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.ARS.Sec3Natural
+import CFSG.Mathlib.ModelTheory.Algebra.Field.Basic
 
 public section
 
@@ -83,7 +84,7 @@ end ParMem
 
 theorem lowerElt_mulVec_sub (t : K) (v : Fin 2 → K) :
     (lowerElt K t : Matrix (Fin 2) (Fin 2) K) *ᵥ v - v = ![0, t * v 0] := by
-  rw [lowerElt_mulVec]
+  rw [Bridge.Higman.lowerElt_mulVec]
   ext i
   fin_cases i <;> simp
 
@@ -123,7 +124,7 @@ theorem map_vec_add_right (s t : K) : θ ![0, s + t] = θ ![0, s] * θ ![0, t] :
   fin_cases i <;> simp
 
 theorem map_vec_zero : θ ![0, 0] = 1 := by
-  rw [NaturalModule.vec2_zero, hθ.map_zero]
+  rw [vec_zero_two, hθ.map_zero]
 
 theorem injective_left : Function.Injective fun s : K => θ ![s, 0] := fun _ _ h => by
   have := congrFun (hθ.injective h) 0

@@ -3,6 +3,13 @@ module
 public import CFSG.Quasithin.H13.L32AL2Ic
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AL2Ia
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AL2Ib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -38,12 +45,12 @@ theorem card_inf_centralizer_eq_two_F4 {T L V V₂ : Subgroup G} [IsMulCommutati
       group
     rw [e, hxxx, one_mul, inv_one, mul_one]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hc := Equiv.Perm.card_compl_support_modEq hσ
-  have hfix1 : (σ.supportᶜ : Finset ↥V).card = Nat.card {v : ↥V // σ v = v} := by
+  have hc := Equiv.Perm.card_compl_supportFinset_modEq hσ
+  have hfix1 : (σ.supportFinsetᶜ : Finset ↥V).card = Nat.card {v : ↥V // σ v = v} := by
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
     congr 1
     ext v
-    simp [Equiv.Perm.mem_support]
+    simp [Equiv.Perm.mem_supportFinset_iff]
   have hfix2 : Nat.card {v : ↥V // σ v = v} = Nat.card F := by
     refine Nat.card_congr
       { toFun := fun v => ⟨v.1, v.1.2, ?_⟩
@@ -60,7 +67,7 @@ theorem card_inf_centralizer_eq_two_F4 {T L V V₂ : Subgroup G} [IsMulCommutati
       change x * (f : G) * x⁻¹ = f
       have h2 : (f : G) * x = x * f := Subgroup.mem_centralizer_singleton_iff.mp f.2.2
       rw [← h2, mul_inv_cancel_right]
-  have hfix : (σ.supportᶜ : Finset ↥V).card = Nat.card F := hfix1.trans hfix2
+  have hfix : (σ.supportFinsetᶜ : Finset ↥V).card = Nat.card F := hfix1.trans hfix2
   rw [hfix, ← Nat.card_eq_fintype_card, S14.card_V_F4] at hc
 
   obtain ⟨k, hk3, hk⟩ : ∃ k ≤ 3, Nat.card F = 2 ^ k := by
@@ -137,7 +144,7 @@ theorem oTwoUpper_l1_sup_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h13
       ⟨hqC.1, Subgroup.centralizer_le_normalizer _ (Subgroup.centralizer_le inf_le_left hqC.2)⟩
     exact normalizer_le_normalizer_oTwoUpper _ (Subgroup.le_normalizer hqN)
   refine le_antisymm (L32A.oTwoUpper_sup_le_of_two (pCoreOf_isPGroup 2 L) hO2N) ?_
-  calc l1 T L V = oTwoUpper (l1 T L V) := (oTwoUpper_oTwoUpper _).symm
+  calc l1 T L V = oTwoUpper (l1 T L V) := (S15221.oTwoUpper_idem_eq _).symm
     _ ≤ _ := oTwoUpper_mono le_sup_left
 
 theorem odd_mem_normalizer_l1_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4)
@@ -156,14 +163,14 @@ theorem odd_mem_normalizer_l1_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4)
   have hXL : lY T L V z' ⊔ pCoreOf 2 L ≤ L := sup_le (l1_le_L.trans' lY_le_l1) (pCoreOf_le 2 L)
   have hcX := mem_normalizer_of_mem_centralizerSection hc le_sup_right hXL
   have hlcX : l * c ∈ Subgroup.normalizer ((lY T L V z' ⊔ pCoreOf 2 L : Subgroup G) : Set G) :=
-    mem_normalizer_sup' (D.a114Y_le_normalizer_lY_F4 h1332 hy)
+    mem_normalizer_sup_of_mem (D.a114Y_le_normalizer_lY_F4 h1332 hy)
       (normalizer_le_normalizer_pCoreOf 2 L hyM)
   have hlX : l ∈ Subgroup.normalizer ((lY T L V z' ⊔ pCoreOf 2 L : Subgroup G) : Set G) := by
     have := Subgroup.mul_mem _ hlcX (Subgroup.inv_mem _ hcX)
     rwa [mul_inv_cancel_right] at this
   have hlV1 : l ∈ Subgroup.normalizer (fsuV1 T V : Set G) := by
     rw [← D.inf_centralizer_eq_V1_F4 h1222 h1332 h1334]
-    exact mem_normalizer_inf (S14.LV_F4 hl) (mem_normalizer_centralizer hlX)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (S14.LV_F4 hl) (mem_normalizer_centralizer_of_mem_normalizer hlX)
   have hl1 : l ∈ Subgroup.normalizer (l1 T L V : Set G) :=
     normalizer_le_normalizer_oTwoUpper _ (Subgroup.le_normalizer ⟨hl, hlV1⟩)
   have hc1 : c ∈ Subgroup.normalizer (l1 T L V : Set G) := by

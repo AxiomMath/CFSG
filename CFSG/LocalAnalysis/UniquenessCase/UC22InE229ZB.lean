@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22InE229G898
 public import CFSG.LocalAnalysis.UniquenessCase.UCKU3b
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -24,25 +25,6 @@ theorem uc22ine229_pRank_le_three {D : Data G} (hSg : UC6S846.SigmaStd D) {q : �
   by_contra h
   exact hqs (hSg.four_mem q hq hq2 (by omega))
 
-theorem uc22ine229_pCoreOf_le_of_isSubnormal {K L : Subgroup G} (h : IsSubnormal K L) :
-    pCoreOf 2 K ≤ pCoreOf 2 L := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  induction h with
-  | refl A => exact le_rfl
-  | @step A B C hAB hn _ ih =>
-    refine le_trans ?_ ih
-    refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      ((CFSG.LieType.BorelTits.pCoreOf_le 2 A).trans hAB) ?_
-      (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 A)
-    exact ((Subgroup.normal_subgroupOf_iff_le_normalizer hAB).mp hn).trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 A)
-
-omit [Finite G] in
-private theorem conj_mem_pCoreOf {M : Subgroup G} {x o : G} (hx : x ∈ M)
-    (ho : o ∈ pCoreOf 2 M) : x * o * x⁻¹ ∈ pCoreOf 2 M :=
-  (Subgroup.mem_normalizer_iff.1
-    ((Subgroup.le_normalizer.trans (UC6S846.normalizer_le_normalizer_pCoreOf M)) hx) o).1 ho
-
 private def centMO2 (M Y : Subgroup G) : Subgroup G where
   carrier := {x | x ∈ M ∧ ∀ y ∈ Y, x * y * x⁻¹ * y⁻¹ ∈ pCoreOf 2 M}
   mul_mem' := by
@@ -51,14 +33,14 @@ private def centMO2 (M Y : Subgroup G) : Subgroup G where
     have h1 : a * b * y * (a * b)⁻¹ * y⁻¹ =
         a * (b * y * b⁻¹ * y⁻¹) * a⁻¹ * (a * y * a⁻¹ * y⁻¹) := by group
     rw [h1]
-    exact (pCoreOf 2 M).mul_mem (conj_mem_pCoreOf haM (hb y hy)) (ha y hy)
+    exact (pCoreOf 2 M).mul_mem (Quasithin.H13.kzPCoreOfConj_kz3 haM (hb y hy)) (ha y hy)
   one_mem' := ⟨M.one_mem, fun y _ => by simp⟩
   inv_mem' := by
     rintro a ⟨haM, ha⟩
     refine ⟨M.inv_mem haM, fun y hy => ?_⟩
     have h1 : a⁻¹ * y * a⁻¹⁻¹ * y⁻¹ = a⁻¹ * (a * y * a⁻¹ * y⁻¹)⁻¹ * a⁻¹⁻¹ := by group
     rw [h1]
-    exact conj_mem_pCoreOf (M.inv_mem haM) (inv_mem (ha y hy))
+    exact Quasithin.H13.kzPCoreOfConj_kz3 (M.inv_mem haM) (inv_mem (ha y hy))
 
 theorem uc22ine229_le_normalizer {M Y : Subgroup G} (hY : Y ∈ calC M) {p q : ℕ} (hp : p.Prime)
     (hp5 : 5 ≤ p) (hq : q.Prime) (hq2 : q ≠ 2) {X : Subgroup G} (hXY : X ≤ Y)
@@ -114,7 +96,7 @@ theorem uc22ine229_exists_kernel {M Y : Subgroup G} (hY : IsSubnormal Y M) {p : 
   refine ⟨B₀, hB₀K.trans hKB, hB₀el, hB₀c, fun b hb y hy => ?_⟩
   obtain ⟨_, ⟨k, hk, rfl⟩, rfl⟩ := hB₀K hb
   have h1 : UC6S846.rhoL Y (k : ↥(normalizer (Y : Set G))) = 1 := (MonoidHom.mem_ker).1 hk
-  exact uc22ine229_pCoreOf_le_of_isSubnormal hY
+  exact Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hY
     ((UC6S846.rhoL_fix_iff Y (k : ↥(normalizer (Y : Set G))) ⟨y, hy⟩).1
       (by rw [h1, MulAut.one_apply]))
 
@@ -158,20 +140,20 @@ theorem uc22ine229_exists_elemAbelian_sq (hSyl : UCK.U3SylOmega) {Y : Subgroup G
   refine ⟨Q.map Y.subtype, Subgroup.map_subtype_le _,
     (UC6S846.isElemAbelian_of_disjoint_ker π Q hQdisj (by rw [hQmap]; exact hEbel)).map _, ?_⟩
   rw [Subgroup.card_map_of_injective Y.subtype_injective,
-    ← UC6S846.card_map_of_disjoint_ker π Q hQdisj, hQmap, hEbc]
+    ← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π Q hQdisj, hQmap, hEbc]
 
 theorem uc22ine229_exists_conj_sq (hSyl : UCK.U3SylOmega) {M Y : Subgroup G} (hY : Y ∈ calC M)
     {n : ℕ} (hX : IsSU3 (Bar2 Y) n) {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) (hpn : p ∣ 2 ^ n + 1)
     (hnorm : ¬ M ≤ normalizer (Y : Set G)) :
     ∃ B₀ : Subgroup G, B₀ ≤ M ∧ IsElemAbelian p B₀ ∧ Nat.card B₀ = p ^ 2 ∧
       ∀ b ∈ B₀, ∀ y ∈ Y, b * y * b⁻¹ * y⁻¹ ∈ pCoreOf 2 M := by
-  obtain ⟨m, hmM, hmN⟩ := IsConcreteLE.not_le_iff_exists.1 hnorm
+  obtain ⟨m, hmM, hmN⟩ := not_le_iff_exists_mem_notMem.1 hnorm
   obtain ⟨E, hEY, hEel, hEc⟩ := uc22ine229_exists_elemAbelian_sq hSyl hX hp hp3 hpn
   let f : MulAut G := MulAut.conj m
   have hM : M.map f.toMonoidHom = M :=
-    UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer hmM)
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer hmM)
   have hY' : Y.map f.toMonoidHom ∈ calC M := UC6S846.calC_map M f hM hY
-  have hne : Y.map f.toMonoidHom ≠ Y := fun h => hmN (UC6S846.mem_normalizer_iff_map_conj.2 h)
+  have hne : Y.map f.toMonoidHom ≠ Y := fun h => hmN (sz32b_mem_normalizer_iff_map.2 h)
   refine ⟨E.map f.toMonoidHom, (Subgroup.map_mono hEY).trans hY'.1.le, hEel.map _, ?_,
     fun b hb y hy => uc22ine229_commutator_mem_of_ne hY' hY hne (Subgroup.map_mono hEY hb) hy⟩
   rw [Subgroup.card_map_of_injective f.injective, hEc]
@@ -184,7 +166,7 @@ theorem uc22ine229_exists_copy {M Y : Subgroup G} (hYM : Y ≤ M) {p q : ℕ} (h
     ∃ B₁ : Subgroup G, B₁ ≤ M ∧ IsElemAbelian p B₁ ∧ Nat.card B₁ = p ^ 2 ∧
       B₁ ≤ centralizer (E : Set G) ∧ ∀ b ∈ B₁, ∀ y ∈ Y, b * y * b⁻¹ * y⁻¹ ∈ pCoreOf 2 M := by
   have hMN : M ≤ normalizer (pCoreOf 2 M : Set G) :=
-    Subgroup.le_normalizer.trans (UC6S846.normalizer_le_normalizer_pCoreOf M)
+    Subgroup.le_normalizer.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf M)
   obtain ⟨B₁, hB₁C, hB₁le, ⟨e⟩⟩ := UC6S846.exists_centralizing_copy hq hq2 hp hp2
     (pCoreOf 2 M) B₀ E (UC6S846.isPGroup_pCoreOf M) (hB₀M.trans hMN)
     ((hEY.trans hYM).trans hMN) hB₀.isPGroup hE (fun x hx b hb => by
@@ -195,7 +177,7 @@ theorem uc22ine229_exists_copy {M Y : Subgroup G} (hYM : Y ≤ M) {p q : ℕ} (h
     ⟨CFSG.LieType.BorelTits.pCoreOf_le 2 M ho, fun y hy => by
       have h1 : o * y * o⁻¹ * y⁻¹ = o * (y * o⁻¹ * y⁻¹) := by group
       rw [h1]
-      exact (pCoreOf 2 M).mul_mem ho (conj_mem_pCoreOf (hYM hy) (inv_mem ho))⟩
+      exact (pCoreOf 2 M).mul_mem ho (Quasithin.H13.kzPCoreOfConj_kz3 (hYM hy) (inv_mem ho))⟩
   have hle : B₁ ≤ centMO2 M Y := hB₁le.trans (sup_le (fun b hb => ⟨hB₀M hb, hB₀Y b hb⟩) hOle)
   exact ⟨B₁, fun x hx => (hle hx).1, UC6S846.isElemAbelian_of_mulEquiv e hB₀,
     by rw [Nat.card_congr e.toEquiv, hB₀c], hB₁C, fun b hb => (hle hb).2⟩

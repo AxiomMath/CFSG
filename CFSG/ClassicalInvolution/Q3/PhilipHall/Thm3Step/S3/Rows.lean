@@ -2,6 +2,7 @@ module
 
 import CFSG.ClassicalInvolution.Balance.WeakFrameExistsBasic
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf49G3Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,13 +29,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 section Transport
 
-theorem oddCore_eq_bot_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : classicalInvolutionOddCore B = ⊥) : classicalInvolutionOddCore A = ⊥ := by
-  have h1 : (classicalInvolutionOddCore A).map e.toMonoidHom = classicalInvolutionOddCore B :=
-    CFSG.ComponentClassification.OddCore.equiv_invariant e
-  rw [h] at h1
-  exact (Subgroup.map_eq_bot_iff_of_injective (f := e.toMonoidHom) _ e.injective).mp h1
-
 theorem oddCore_eq_bot_of_oddCoreIn {G : Type} [Group G] {H : Subgroup G}
     (h : Balance.oddCoreIn H = ⊥) : classicalInvolutionOddCore ↥H = ⊥ :=
   (Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.subtype_injective _)).mp h
@@ -44,26 +38,11 @@ theorem oddCoreIn_eq_bot {G : Type} [Group G] {H : Subgroup G}
   show (classicalInvolutionOddCore ↥H).map _ = ⊥
   rw [h, Subgroup.map_bot]
 
-theorem map_centralizer_singleton {G H : Type} [Group G] [Group H] (e : G ≃* H) (g : G) :
-    (Subgroup.centralizer ({g} : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ({e g} : Set H) := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h1 := congrArg e h
-    rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h1
-  · intro h
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact h
-
 theorem oddCore_centralizer_eq_bot_of_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
     {g : G} (h : classicalInvolutionOddCore ↥(Subgroup.centralizer ({e g} : Set H)) = ⊥) :
     classicalInvolutionOddCore ↥(Subgroup.centralizer ({g} : Set G)) = ⊥ :=
-  oddCore_eq_bot_of_mulEquiv
-    ((e.subgroupMap _).trans (MulEquiv.subgroupCongr (map_centralizer_singleton e g))) h
+  oddCore_eq_bot_of_equiv
+    ((e.subgroupMap _).trans (MulEquiv.subgroupCongr (lmap_centralizer e g))) h
 
 theorem oddCore_inf_centralizer_eq_bot {Y : Type} [Group Y] {P : Subgroup Y} {z : Y}
     (hz : z ∈ P)
@@ -79,7 +58,7 @@ theorem oddCore_inf_centralizer_eq_bot {Y : Type} [Group Y] {P : Subgroup Y} {z 
       exact Subtype.ext hx
     · intro hx
       exact ⟨x.2, congrArg Subtype.val hx⟩
-  exact oddCore_eq_bot_of_mulEquiv
+  exact oddCore_eq_bot_of_equiv
     ((Subgroup.subgroupOfEquivOfLe inf_le_left).symm.trans (MulEquiv.subgroupCongr heq)) h
 
 end Transport
@@ -129,11 +108,6 @@ theorem oddCore_centralizer_eq_bot_of_index_two {N : Subgroup X} (hidx : N.index
   rw [hNC, le_bot_iff] at h2
   exact oddCore_eq_bot_of_oddCoreIn h2
 
-theorem isPGroup_of_mem_WSet {Ω : Set (Subgroup X)} {W : Subgroup X} (hW : W ∈ WSet Ω) :
-    IsPGroup 2 W := by
-  obtain ⟨η, ⟨S, hS, -⟩, rfl⟩ := hW
-  exact S.isPGroup.to_le (iSup₂_le fun U hU => (hS.1 hU).2)
-
 theorem oddCore_centralizer_mul_self_eq_bot_of_rows (hF : RowCentralizerFacts) {Y : Type}
     [Group Y] [Finite Y] {Δ : Set (Subgroup Y)} {P : Subgroup Y} (hrows : Thm3RowsG Δ P)
     {a : SecQuot P} (ha : a * a * (a * a) = 1) (ha1 : a * a ≠ 1) :
@@ -149,7 +123,7 @@ theorem oddCore_centralizer_mul_self_eq_bot_of_rows (hF : RowCentralizerFacts) {
   · exact hF.2.1 _ hM _ ha ha1
   · obtain ⟨E, hE, hEab, -, ⟨e⟩⟩ := hL
     exact oddCore_eq_bot_of_oddCoreIn (oddCoreIn_centralizer_eq_bot_of_l3e8 hO hEab e ha)
-  · have hW2 : IsPGroup 2 W := isPGroup_of_mem_WSet (hWset ▸ Set.mem_singleton W)
+  · have hW2 : IsPGroup 2 W := Frame.FrameAEmptyPf.isPGroup_of_mem_WSet (hWset ▸ Set.mem_singleton W)
     exact oddCore_centralizer_eq_bot_of_mem_normal hO hW hW2 (mul_self_mem_of_dihedral d ha)
 
 end Rows

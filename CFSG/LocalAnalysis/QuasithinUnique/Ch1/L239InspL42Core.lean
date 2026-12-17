@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239InspL42Check
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -100,7 +102,7 @@ theorem card_P0 : Nat.card P0 = 64 := by
       right_inv := fun a => Subtype.ext (by
         show pn (wg _) = a.1
         rw [pn_wg, (Classical.choose_spec (exists_word_of_mem a.2)).2]) }
-  rw [Nat.card_congr e, card_subtype_mem p0_check.2.2.2.2.1, p0_check.2.2.2.2.2.1]
+  rw [Nat.card_congr e, OddStandard.HigherRank.YamadaG23.card_mem_list p0_check.2.2.2.2.1, p0_check.2.2.2.2.2.1]
 
 theorem cent_P0 {x : Perm (Fin 8)} (hxs : Perm.sign x = 1) (hx : ∀ p ∈ P0, p * x = x * p) :
     x = 1 ∨ x = tau0 := by
@@ -151,12 +153,12 @@ def gam (j : Nat) : Perm (Fin 8) := if h : j < 6 then swap 0 1 * swap 1 ⟨j + 2
 
 theorem pn_gam {j : Nat} (hj : j < 6) : pn (gam j) = pm (pswap 0 1) (pswap 1 (j + 2)) := by
   simp only [gam, hj, dite_true]
-  rw [pn_mul, pn_swap_lit, pn_swap_lit]
+  rw [pn_mul, CFSG.QuasithinUnique.Vol2Native.L239.L42Insp.pn_swap, CFSG.QuasithinUnique.Vol2Native.L239.L42Insp.pn_swap]
   rfl
 
 theorem pn_gam_inv {j : Nat} (hj : j < 6) : pn (gam j)⁻¹ = pm (pswap 1 (j + 2)) (pswap 0 1) := by
   simp only [gam, hj, dite_true, mul_inv_rev, swap_inv]
-  rw [pn_mul, pn_swap_lit, pn_swap_lit]
+  rw [pn_mul, CFSG.QuasithinUnique.Vol2Native.L239.L42Insp.pn_swap, CFSG.QuasithinUnique.Vol2Native.L239.L42Insp.pn_swap]
   rfl
 
 def wgam (w : List Nat) : Perm (Fin 8) :=
@@ -192,12 +194,12 @@ theorem alt_le_of_gamma {Y : Subgroup (Perm (Fin 8))} (hY : ∀ j, gam j ∈ Y) 
   rw [← Perm.closure_three_cycles_eq_alternating (α := Fin 8), Subgroup.closure_le]
   intro σ hσ
   have h3 : σ.IsThreeCycle := hσ
-  obtain ⟨a, ha⟩ : ∃ a, a ∈ σ.support := by
+  obtain ⟨a, ha⟩ : ∃ a, a ∈ σ.supportFinset := by
     by_contra hne
     push Not at hne
-    exact h3.ne_one (Equiv.Perm.support_eq_empty_iff.mp (Finset.eq_empty_of_forall_notMem hne))
-  have hnd := h3.nodup_iff_mem_support.mpr ha
-  have heq := h3.eq_swap_mul_swap_iff_mem_support.mpr ha
+    exact h3.ne_one (Equiv.Perm.supportFinset_eq_empty_iff.mp (Finset.eq_empty_of_forall_notMem hne))
+  have hnd := h3.nodup_iff_mem_supportFinset.mpr ha
+  have heq := h3.eq_swap_mul_swap_iff_mem_supportFinset.mpr ha
   rw [List.nodup_cons, List.nodup_cons] at hnd
   obtain ⟨hmem, hrest, -⟩ := hnd
   have hab : a ≠ σ a := fun h => hmem (by simp [← h])
@@ -215,7 +217,7 @@ theorem alt_le_of_gamma {Y : Subgroup (Perm (Fin 8))} (hY : ∀ j, gam j ∈ Y) 
   · exact absurd (Fin.ext hac') hac
   · have hw : pn (wgam (triTbl.getD (64 * a.val + 8 * b.val + c.val) [])) =
         pn (swap a b * swap b c) := by
-      rw [pn_wgam hlet, hpw, pn_mul, pn_swap_lit, pn_swap_lit]
+      rw [pn_wgam hlet, hpw, pn_mul, CFSG.QuasithinUnique.Vol2Native.L239.L42Insp.pn_swap, CFSG.QuasithinUnique.Vol2Native.L239.L42Insp.pn_swap]
     rw [heq, ← pn_inj hw]
     exact wgam_mem hY _
 

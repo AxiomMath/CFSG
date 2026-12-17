@@ -29,7 +29,7 @@ theorem s16h_e3_sl28_cover_exists (D : Data G) (S : s16h_Std D) {V L : Subgroup 
     exists_calC_cover_of_component (D := D) (V₀ := ⊥) (V := V) h125 S.h127 S.h119 hcomp
   have ha : (actTil ⊥ V hV ⟨x, hMs hxM⟩)⁻¹ ∈ Mbar D.M ⊥ V hV :=
     (Mbar D.M ⊥ V hV).inv_mem (actTil_mem_barSub ⊥ V hV hxM (hMs hxM))
-  have hcomp' := isComponentOf_map_equiv
+  have hcomp' := Goldschmidt.G37.open_isComponentOf_map
     (MulAut.conj (actTil ⊥ V hV ⟨x, hMs hxM⟩)⁻¹) hcomp
   have hMbar_fix : (Mbar D.M ⊥ V hV).map
       (MulAut.conj (actTil ⊥ V hV ⟨x, hMs hxM⟩)⁻¹).toMonoidHom = Mbar D.M ⊥ V hV :=

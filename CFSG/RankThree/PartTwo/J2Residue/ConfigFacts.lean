@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.J2Residue.Config
 public import CFSG.RankThree.PartTwo.Sec3.Item321
 public import CFSG.RankThree.PartTwo.Sec3.ThompsonFamilyG
 import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 
@@ -644,30 +645,5 @@ theorem omegaZOf_pCoreOf_ne_bot {X : Subgroup G} (hX : CFSG.Open.pCoreOf 2 X ≠
   intro hbot
   have : ((z : Q) : G) ∈ (⊥ : Subgroup G) := by rw [← hbot]; exact hzmem
   exact hz1 (Subgroup.mem_bot.mp this)
-
-omit [Finite G] in
-theorem le_normalizer_omegaZOf_pCoreOf {X Y : Subgroup G}
-    (hY : Y ≤ Subgroup.normalizer (X : Set G)) :
-    Y ≤ Subgroup.normalizer (Sec3.omegaZOf (CFSG.Open.pCoreOf 2 X) : Set G) := by
-  rw [omegaZOf_eq_omegaG]
-  refine Subgroup.le_normalizer_iff.mpr ?_
-  intro y hy z hz
-  obtain ⟨hzQ, hzc, hz2⟩ :=
-    (CFSG.RankThree.PartTwo.Sec3.mem_omegaG).mp hz
-  have hyN : y ∈ Subgroup.normalizer (CFSG.Open.pCoreOf 2 X : Set G) :=
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 X) (hY hy)
-  refine (CFSG.RankThree.PartTwo.Sec3.mem_omegaG).mpr ⟨?_, ?_, ?_⟩
-  · exact (Subgroup.mem_normalizer_iff.mp hyN z).mp hzQ
-  · intro x hx
-    have hx' : y⁻¹ * x * y ∈ CFSG.Open.pCoreOf 2 X := by
-      have := (Subgroup.mem_normalizer_iff.mp
-        ((Subgroup.normalizer (CFSG.Open.pCoreOf 2 X : Set G)).inv_mem hyN) x).mp hx
-      simpa using this
-    have h := hzc _ hx'
-    calc y * z * y⁻¹ * x = y * (z * (y⁻¹ * x * y)) * y⁻¹ := by group
-      _ = y * ((y⁻¹ * x * y) * z) * y⁻¹ := by rw [h]
-      _ = x * (y * z * y⁻¹) := by group
-  · calc y * z * y⁻¹ * (y * z * y⁻¹) = y * (z * z) * y⁻¹ := by group
-      _ = 1 := by rw [hz2, mul_one, mul_inv_cancel]
 
 end CFSG.RankThree.PartTwo.J2Residue

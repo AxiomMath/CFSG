@@ -26,7 +26,7 @@ theorem isGB_of_kd264KLie {G : Type} [Group G] [Finite G] {p : ℕ} (hKL : KD264
     (hlev : fullCoverLevel p (PQuot p L) = 4) (hlie : catalogIs (PSimple p L) (onLie fun _ => True)) :
     IsGB p B L := by
   have : Fact p.Prime := ⟨hp⟩
-  have hBp : IsPGroup p B := isPGroup_of_isElemAbelian hBab
+  have hBp : IsPGroup p B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBab
   set M : Subgroup G := L ⊔ B with hM
   have hLM : L ≤ M := le_sup_left
   have hBM : B ≤ M := le_sup_right
@@ -37,7 +37,7 @@ theorem isGB_of_kd264KLie {G : Type} [Group G] [Finite G] {p : ℕ} (hKL : KD264
   have hOL : GLAPPrimeCoreOf p M ≤ L := ys03_glaPPrimeCoreOf_sup_le hp hBp hBN
   have eK : ↥(barX p M L) ≃* (↥L ⧸ GLAPPrimeCore p ↥L) := (quotEquivBarX hp hLM hsn).symm
   have hKq : CFSG.Open.IsQuasisimple ↥(barX p M L) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eK.symm
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eK.symm
       (isQuasisimple_pQuot_of_glaPComponent hp hL)
   have hKcore : GLAPPrimeCore p ↥(barX p M L) = ⊥ := by
     have h1 := glaPPrimeCore_map_iso p eK
@@ -58,7 +58,7 @@ theorem isGB_of_kd264KLie {G : Type} [Group G] [Finite G] {p : ℕ} (hKL : KD264
       rw [← hM, Subgroup.subgroupOf_self]
     rw [htop, Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
   have hpow : p ^ 4 ≤ Nat.card (barX p M B) := by
-    rw [ys03_card_barX_of_isPGroup hp hBp hBM]
+    rw [MovingAround.Lemma1315b.card_barX_eq hp hBp hBM]
     exact hpB
   have hcop : ¬ p ∣ Nat.card (GLAPPrimeCore p ↥M) :=
     (Nat.Prime.coprime_iff_not_dvd hp).1 CFSG.pPrimeCore_coprime_card
@@ -69,12 +69,12 @@ theorem isGB_of_kd264KLie {G : Type} [Group G] [Finite G] {p : ℕ} (hKL : KD264
     have hle := hmax (S.map M.subtype) (Subgroup.map_subtype_le S) hS0
     have hc1 : Nat.card (S.map M.subtype) = Nat.card S :=
       Subgroup.card_map_of_injective M.subtype_injective
-    rw [ys03_card_barX_of_isPGroup hp hBp hBM]
+    rw [MovingAround.Lemma1315b.card_barX_eq hp hBp hBM]
     have : Nat.card E = Nat.card S := hSc.symm
     omega
   have hDM : D ≤ M := hDB.trans hBM
   have hDp : IsPGroup p D := hBp.to_le hDB
-  have hDcard : Nat.card (barX p M D) = Nat.card D := ys03_card_barX_of_isPGroup hp hDp hDM
+  have hDcard : Nat.card (barX p M D) = Nat.card D := MovingAround.Lemma1315b.card_barX_eq hp hDp hDM
   have hDle : barX p M D ≤ barX p M B ⊓ Subgroup.centralizer
       ((barX p M L : Subgroup (PQuot p M)) : Set (PQuot p M)) := by
     refine le_inf ?_ ?_
@@ -111,7 +111,7 @@ theorem isGB_of_kd264KLie {G : Type} [Group G] [Finite G] {p : ℕ} (hKL : KD264
     have hEM : E ≤ M := hEB.trans hBM
     have hEp : IsPGroup p E := hBp.to_le hEB
     have hEcard : Nat.card E = p ^ 3 := by
-      rw [← ys03_card_barX_of_isPGroup hp hEp hEM, hEq]
+      rw [← MovingAround.Lemma1315b.card_barX_eq hp hEp hEM, hEq]
       exact hE''card
     have hcE := ys03_barX_inf_centralizer_eq hp hLM hEM hEp hOL
     rw [hEq] at hcE
@@ -134,7 +134,7 @@ theorem isGB_of_kd264KLie {G : Type} [Group G] [Finite G] {p : ℕ} (hKL : KD264
       rw [Ne, Subgroup.map_eq_bot_iff_of_injective _ M.subtype_injective]
       exact hK₂ne
     unfold IsGB
-    refine ⟨E, hEB, isElemAbelian_mono hBab hEB, hEcard, hEB.trans hBN, ?_⟩
+    refine ⟨E, hEB, MovingAround.l1110_isElemAbelian_of_le hBab hEB, hEcard, hEB.trans hBN, ?_⟩
     intro hbot
     have hle : K₂.map M.subtype ≤ GLAPLayer p (L ⊓ Subgroup.centralizer (E : Set G)) :=
       le_sSup hK₂G
@@ -158,11 +158,11 @@ theorem false_of_isGB_of_nl (hS : CFSG.ComponentClassification.CatalogueRelative
     have h1 := Subgroup.card_le_of_le (show E ≤ D from fun g hg => hcon g hg)
     rw [hEcard] at h1
     omega
-  have hEp : IsPGroup 3 E := isPGroup_of_isElemAbelian hEel
+  have hEp : IsPGroup 3 E := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel
   have hEe : E ≤ Subgroup.centralizer ({e} : Set G) := fun g hg =>
-    Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hEel hg heE)
+    Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hEel hg heE)
   have hle := CFSG.HardMathSupport.Solomon.Proving.kZeroOf_le_layer_inf_centralizer hS
-    (HDesc.isKGroup_of_le hKG _) hEp heE hEN hEe
+    (openIsKGroup_subgroup_held hKG _) hEp heE hEN hEe
   rw [hnl e (hEB heE) heD, le_bot_iff] at hle
   exact hlay hle
 
@@ -266,7 +266,7 @@ theorem false_of_case1_lie {G : Type} [Group G] [Finite G] (hKG : CFSG.Open.IsKG
       | lie d => trivial
       | _ => exact hi.elim
   have hGB := isGB_of_kd264KLie (kd264KLie_of_odd 3 Nat.prime_three (by norm_num)) Nat.prime_three hB hDB
-    hDL hD.ge hL (HDesc.isKGroup_of_le hKG L) hBN hB4 hmax (fullCoverLevel_eq_four_of_f4_te6 hc) hlie
+    hDL hD.ge hL (openIsKGroup_subgroup_held hKG L) hBN hB4 hmax (fullCoverLevel_eq_four_of_f4_te6 hc) hlie
   exact false_of_isGB_of_nl (CFSG.RankThree.PartOne.TCB.schreierFor_inCatalog
     CFSG.RankThree.PartOne.SPOR.schreierFor_catalog) hKG hD.le hGB hnl
 

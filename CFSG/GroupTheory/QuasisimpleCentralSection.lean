@@ -2,6 +2,7 @@ module
 
 public import CFSG.Foundations.Basic
 import CFSG.GroupTheory.PerfectCentralExtensionUnique
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -76,7 +77,7 @@ theorem eq_top_and_exists_central_surjection_of_quasisimple_section :
     rw [hmap, Subgroup.comap_top, hqVker] at h
     exact h.symm
   have hHtop : H = ⊤ := by
-    exact @eq_top_of_sup_le_center_of_isPerfect V _ hV.1 H (Subgroup.center V) le_rfl hsup
+    exact @ComponentClassification.GSThmB.SpMult.eq_top_of_sup_center V _ hV.1 H (Subgroup.center V) le_rfl hsup
   let eH : H ≃* V := MulEquiv.ofBijective H.subtype
     ⟨Subgroup.subtype_injective H,
       fun v => ⟨⟨v, by rw [hHtop]; exact Subgroup.mem_top v⟩, rfl⟩⟩

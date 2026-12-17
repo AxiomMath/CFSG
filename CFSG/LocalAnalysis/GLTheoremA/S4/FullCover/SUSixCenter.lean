@@ -1,20 +1,14 @@
 module
 
 public import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.FullCover
 
 open CFSG.Open Matrix
-
-private theorem sixTwo_units_pow_three {K : Type} [Field K] (hK : Nat.card K = 4) (c : Kˣ) :
-    c ^ 3 = 1 := by
-  have h3 : Nat.card Kˣ = 3 := by rw [Nat.card_units, hK]
-  have hd : orderOf c ∣ 3 := by
-    have := orderOf_dvd_natCard c
-    rwa [h3] at this
-  exact orderOf_dvd_iff_pow_eq_one.mp hd
 
 private theorem sixTwo_scalar_mem {K : Type} [Field K] {c : Kˣ} (hc : c ^ 3 = 1) :
     Matrix.GeneralLinearGroup.scalar (Fin 6) c ∈ StatedSU 6 2 K := by
@@ -52,7 +46,7 @@ theorem card_center_statedSU_six_two {K : Type} [Field K] [Finite K] (hK : Nat.c
       (StatedScalars (Fin 6) K).subgroupOf (StatedSU 6 2 K) :=
     (isQuasisimple_statedSU_six_two hK).2
   let φ : Kˣ → Subgroup.center ↥(StatedSU 6 2 K) := fun c =>
-    ⟨⟨Matrix.GeneralLinearGroup.scalar (Fin 6) c, sixTwo_scalar_mem (sixTwo_units_pow_three hK c)⟩,
+    ⟨⟨Matrix.GeneralLinearGroup.scalar (Fin 6) c, sixTwo_scalar_mem (unit_pow_three hK c)⟩,
       Subgroup.mem_center_iff.mpr fun g => Subtype.ext
         (Matrix.GeneralLinearGroup.scalar_commute c (g : Matrix.GeneralLinearGroup (Fin 6) K)).symm⟩
   have hφi : Function.Injective φ := fun c₁ c₂ h => by

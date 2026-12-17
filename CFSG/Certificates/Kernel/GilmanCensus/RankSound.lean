@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.GilmanCensus.LinAlgSound
 import all Certificates.Data.Census
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Control.Id
+import CFSG.Init.Data.List.Control
 
 public section
 
@@ -126,18 +129,18 @@ theorem rankQ_fold (rows : Array (Array Int)) :
   · have h0' : (rows.size == 0) = false := by simpa using h0
     simp only [h0', h0, Bool.false_eq_true, ↓reduceIte, Std.Legacy.Range.forIn_eq_forIn_range',
       Std.Legacy.Range.size, Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one]
-    rw [forIn_yield (fun s j => rqM rows[0]!.size rows.size j s)]
+    rw [CFSG.forIn_yield (fun s j => rqM rows[0]!.size rows.size j s)]
     · rfl
     · intro j s
       unfold rqM
       split
-      · rw [forIn_yield (fun q i => if (q.isNone && s.1[i]![j]! != 0) = true then some i else q)
-          _ (fun i q => by split <;> rfl), foldl_first, idBind]
+      · rw [CFSG.forIn_yield (fun q i => if (q.isNone && s.1[i]![j]! != 0) = true then some i else q)
+          _ (fun i q => by split <;> rfl), foldl_first, CFSG.idBind]
         cases List.find? (fun i => s.1[i]![j]! != 0) (List.range' s.2 (rows.size - s.2)) with
         | none => rfl
         | some qq =>
           dsimp only
-          rw [idBind, forIn_ifs]
+          rw [CFSG.idBind, forIn_ifs]
           rfl
       · rfl
 
@@ -165,8 +168,8 @@ theorem rqRow_toList (n : Nat) (rowr rowi : Array Int) (j : Nat) (hr : rowr.size
       have hc : c < n := by simpa using h1
       simp only [Array.toList_ofFn, List.getElem_ofFn, List.getElem_zipWith]
       rw [getElem!_eq_getD_toListI, getElem!_eq_getD_toListI, getElem!_eq_getD_toListI,
-        getElem!_eq_getD_toListI, getD_lt rowi.toList 0 (i := c) (by simp [hi, hc]),
-        getD_lt rowr.toList 0 (i := c) (by simp [hr, hc])]
+        getElem!_eq_getD_toListI, CFSG.getD_lt rowi.toList 0 (i := c) (by simp [hi, hc]),
+        CFSG.getD_lt rowr.toList 0 (i := c) (by simp [hr, hc])]
   unfold rqRow gcdL
   dsimp only
   rw [← Array.foldl_toList, hnr]
@@ -254,7 +257,7 @@ theorem rq_step (n m j : Nat) (s : Array (Array Int) × Nat) (st : List (List In
       generalize hW : ((rest.set 0 (rest.getD t [])).set t (rest.getD 0 [])).tail = W at hR1 ⊢
       generalize hpd : rest.getD t [] = p at hR1 ⊢
       have hpmem : p ∈ rest := by
-        rw [← hpd, getD_lt _ _ htl]
+        rw [← hpd, CFSG.getD_lt _ _ htl]
         exact List.getElem_mem htl
       have hWmem : ∀ r ∈ W, r ∈ rest := by
         intro r hr
@@ -306,7 +309,7 @@ theorem rq_step (n m j : Nat) (s : Array (Array Int) × Nat) (st : List (List In
                   have e4 : A.length + (i - A.length - 1 + 1) = i := by omega
                   rw [e4, List.getD_cons_succ] at e3
                   exact e3
-                rw [hgi, hgi2, getD_lt W [] (i := i - A.length - 1) (by omega)]
+                rw [hgi, hgi2, CFSG.getD_lt W [] (i := i - A.length - 1) (by omega)]
                 exact hsz _ (hWmem _ (List.getElem_mem _))
               rw [rqRow_toList n _ _ j (by rw [← Array.length_toList, hR1k, hpl])
                 (by simpa using hri), hR1k]

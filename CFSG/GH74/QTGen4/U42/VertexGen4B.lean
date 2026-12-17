@@ -5,6 +5,8 @@ public import CFSG.GH74.QTGen4.GL4.NoNine
 public import CFSG.GH74.QTGen4.U42.L28Nine
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Local
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 public section
 
@@ -13,14 +15,9 @@ namespace CFSG.GH74.QTGen4.U42.VertexGen4B
 open CFSG.Open CFSG.BenderSuzuki CFSG.BenderSuzuki.MatrixGroups
 open scoped MatrixGroups
 
-theorem card_GL4_two : Nat.card (GL (Fin 4) (ZMod 2)) = 20160 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.SectionRank.Ccomm.card_GL_zmod 4]
-  norm_num [Fin.prod_univ_four]
-
 theorem card_dvd_GL4 {Q : Type} [Group Q] (ψ : Q →* GL (Fin 4) (ZMod 2))
     (hψ : Function.Injective ψ) : Nat.card Q ∣ 20160 := by
-  rw [← card_GL4_two]
+  rw [← card_GL_four_two]
   exact Subgroup.card_dvd_of_injective ψ hψ
 
 theorem card_psl_galois {n : ℕ} (hn : 1 ≤ n) :
@@ -49,7 +46,7 @@ theorem card_sz_formula {a : ℕ} (ha : 1 ≤ a) :
     Nat.card (Sz a) =
       ((2 ^ (2 * a + 1)) ^ 2 + 1) * (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) := by
   rw [Nat.card_congr (CFSG.SignalizerFunctorTheorem.McBride.SzModel.szEquiv a).toEquiv]
-  exact CFSG.SectionRank.card_suzukiMatrixGroup a ha
+  exact BenderSuzuki.lemma114_suzukiMatrixGroup_card_formula a ha
 
 theorem sz_card_gt {q : ℕ} (hq : 8 ≤ q) : 20160 < (q ^ 2 + 1) * q ^ 2 * (q - 1) := by
   have h1 : 64 ≤ q ^ 2 := by nlinarith

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.U3S13227
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -103,7 +105,7 @@ theorem s134_card_coords_E8 (S : A6.Setting134 G T L V) {A : Subgroup G}
       ∃ a : ↥(normalizer (V : Set G)), (a : G) ∈ A ∧ S.frame.ρ a = e8F i := fun i =>
     decide_eq_true_iff
   refine ⟨f, hf, ?_, ?_⟩
-  · rw [← card_autOn_eq_relIndex hAN]
+  · rw [← AutOn.card_autOn_eq_relIndex hAN]
     set X := (A.subgroupOf (normalizer (V : Set G))).map S.frame.ρ with hX
     have h1 : Nat.card ↥(autOn A V) = Nat.card ↥X :=
       Nat.card_congr (mapMulEquivOfKer (conjAct V) S.frame.ρ (s134_conjAct_eq_one_iff_rho S)
@@ -166,14 +168,14 @@ theorem s134_sylow_L2T (S : A6.Setting134 G T L V) : IsSylowTwoOf T (l2Of S ⊔ 
   A5.isSylowTwoOf_of_le S.h13.sylow le_sup_right
 
 theorem s134_R2_le_T (S : A6.Setting134 G T L V) : pCoreOf 2 (l2Of S ⊔ T) ≤ T :=
-  pCoreOf_two_le_of_isSylowTwoOf (s134_sylow_L2T S)
+  F53Push.pCoreOf_le_of_sylow (s134_sylow_L2T S)
 
 theorem s134_rho_E8 (S : A6.Setting134 G T L V) {g : G} (hg : g ∈ pCoreOf 2 (l2Of S ⊔ T))
     (hgN : g ∈ normalizer (V : Set G)) : InE8 (S.frame.ρ ⟨g, hgN⟩) := by
   obtain ⟨c, hcL2, hcN, hcρ⟩ := s134_exists_c2_mem_L2 S
   have hgT := s134_R2_le_T S hg
   have hcg : c * g * c⁻¹ ∈ pCoreOf 2 (l2Of S ⊔ T) :=
-    (mem_normalizer_iff.1 (le_normalizer_pCoreOf 2 (l2Of S ⊔ T) (mem_sup_left hcL2)) g).1 hg
+    (mem_normalizer_iff.1 (le_normalizer_pCoreOf 2 (l2Of S ⊔ T) (Subgroup.mem_sup_left hcL2)) g).1 hg
   have hcgN : c * g * c⁻¹ ∈ normalizer (V : Set G) := mul_mem (mul_mem hcN hgN) (inv_mem hcN)
   have h1 : InD6 (S.frame.ρ ⟨c * g * c⁻¹, hcgN⟩) := S.frame.T_D _ (s134_R2_le_T S hcg)
   have e : (⟨c * g * c⁻¹, hcgN⟩ : ↥(normalizer (V : Set G))) =
@@ -182,7 +184,7 @@ theorem s134_rho_E8 (S : A6.Setting134 G T L V) {g : G} (hg : g ∈ pCoreOf 2 (l
   exact inE8_of_inD6_conj _ (S.frame.T_D _ hgT) h1
 
 theorem s134_pCoreOf_L_le_T (S : A6.Setting134 G T L V) : pCoreOf 2 L ≤ T :=
-  (A6.pCoreOf_le_pCoreOf_sup S.T_le_NL).trans (pCoreOf_le_of_sylow S.h13.sylow le_sup_right)
+  (pCoreOf_le_pCoreOf_sup_of_le S.T_le_NL).trans (pCoreOf_le_of_sylow S.h13.sylow le_sup_right)
 
 theorem s134_mem_T_of_inD6 (S : A6.Setting134 G T L V)
     (he : Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* alternatingGroup (Fin 6))) {x : G}
@@ -279,8 +281,8 @@ theorem s134_no_conj (S : A6.Setting134 G T L V)
       have e : (⟨_, hN⟩ : ↥(normalizer (V : Set G))) = g * b * g⁻¹ := rfl
       rw [e, map_mul, map_mul, map_inv, hgρ]
     have hx : (g : G) * b * (g : G)⁻¹ ∈ L ⊔ T :=
-      mul_mem (mul_mem (mem_sup_left hgL) (mem_sup_right (hA.1 (hBA hb))))
-        (inv_mem (mem_sup_left hgL))
+      mul_mem (mul_mem (Subgroup.mem_sup_left hgL) (Subgroup.mem_sup_right (hA.1 (hBA hb))))
+        (inv_mem (Subgroup.mem_sup_left hgL))
     exact ⟨s134_mem_T_of_inD6 S he hx hN (by rw [hρ]; exact hwD b hb), hN, hρ⟩
   set B' := B6.conjSub (g : G) B with hB'
   have hB'T : B' ≤ T := by
@@ -330,7 +332,7 @@ theorem s134_offender (S : A6.Setting134 G T L V)
     obtain ⟨b, hb, hbj⟩ := (hf j).1 hj
     exact (hf _).2 ⟨a * b, A.mul_mem ha hb, by rw [map_mul, hai, hbj, e8F_mul]⟩
   have hfne : ∃ i, i ≠ 0 ∧ f i = true := by
-    obtain ⟨a, ha, haC⟩ := IsConcreteLE.not_le_iff_exists.1 hAC
+    obtain ⟨a, ha, haC⟩ := not_le_iff_exists_mem_notMem.1 hAC
     obtain ⟨i, hi⟩ := e8F_surj _ (hAE ⟨a, hAN ha⟩ ha)
     refine ⟨i, fun h0 => haC ?_, (hf i).2 ⟨⟨a, hAN ha⟩, ha, hi.symm⟩⟩
     have : S.frame.ρ ⟨a, hAN ha⟩ = 1 := by rw [← hi, h0, e8F_zero]

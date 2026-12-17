@@ -44,8 +44,6 @@ public import Certificates.Certificate74
 public import Certificates.Certificate75
 public import Certificates.Certificate8150
 public import Certificates.Certificate8151
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.SpinOmega
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
 
 public section

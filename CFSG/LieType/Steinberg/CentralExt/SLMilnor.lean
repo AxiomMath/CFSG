@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Steinberg.CentralExt.SLCentrallyClosed
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -19,7 +20,7 @@ theorem commutatorElement_assoc {G : Type*} [Group G] {a b c : G} (hac : a * c =
     rw [commutatorElement_def]
     group
   have e1 : a * ⁅b, c⁆ * a⁻¹ = ⁅b, c⁆ * ⁅⁅a, b⁆, c⁆ := by
-    rw [conjugate_commutatorElement, hc, hb, RootLift.commutatorElement_mul_left_conj, h1,
+    rw [conjugate_commutatorElement, hc, hb, commutatorElement_mul_left_eq_conj_mul, h1,
       mul_inv_cancel_right]
   calc ⁅a, ⁅b, c⁆⁆ = a * ⁅b, c⁆ * a⁻¹ * ⁅b, c⁆⁻¹ := commutatorElement_def _ _
     _ = ⁅b, c⁆ * ⁅⁅a, b⁆, c⁆ * ⁅b, c⁆⁻¹ := by rw [e1]
@@ -31,7 +32,7 @@ open _root_.Classical in
 
 theorem mid_spec (hm : 2 ≤ m) (i j : Fin (m + 1)) : mid i j ≠ i ∧ mid i j ≠ j := by
   classical
-  have h := exists_ne_ne hm i j
+  have h := exists_ne_two hm i j
   rw [mid, dite_eq_left h]
   exact h.choose_spec
 
@@ -44,7 +45,7 @@ include hcen hπ in
 theorem lift_commute (hm : 4 ≤ m) {i j k l : Fin (m + 1)} (hij : i ≠ j) (hkl : k ≠ l)
     (hjk : j ≠ k) (hli : l ≠ i) {a b : E} {s t : F} (ha : π a = tv F i j s)
     (hb : π b = tv F k l t) : a * b = b * a := by
-  obtain ⟨h, hhi, hhj, hhk, hhl⟩ := exists_ne4 hm i j k l
+  obtain ⟨h, hhi, hhj, hhk, hhl⟩ := exists_fin_ne hm i j k l
   obtain ⟨c, hc⟩ := hπ (tv F i h s)
   obtain ⟨e, he⟩ := hπ (tv F h j 1)
   have hce : π ⁅c, e⁆ = π a := by
@@ -109,7 +110,7 @@ theorem XM_add {i j : Fin (m + 1)} (h : i ≠ j) (s s' : F) :
       XM hπ i j s' * TorusLift.lift hπ (tv F i (mid i j) s) :=
     lift_commute hcen hπ hm h1.symm h h1 (Ne.symm h) (TorusLift.map_lift hπ _)
       (map_XM hπ (by omega) h s')
-  rw [hsum, RootLift.commutatorElement_mul_left_conj]
+  rw [hsum, commutatorElement_mul_left_eq_conj_mul]
   change TorusLift.lift hπ (tv F i (mid i j) s) * XM hπ i j s' *
     (TorusLift.lift hπ (tv F i (mid i j) s))⁻¹ * XM hπ i j s = _
   rw [hcomm, mul_inv_cancel_right]

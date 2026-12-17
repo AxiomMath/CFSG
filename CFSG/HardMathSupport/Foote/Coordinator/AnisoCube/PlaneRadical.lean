@@ -22,7 +22,7 @@ theorem isPGroup_radicalIn_E6 (K : Type) [Field K] [Fintype K] {r : ℕ} [Fact r
     IsPGroup r (parabolicRadicalIn Tag.E6 K (e6FrameLeviSet 0 ∪ e6FrameLeviSet 1)) := by
   obtain ⟨n, -, hn⟩ := FiniteField.card K r
   have hn' : Nat.card K = r ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card]; exact hn
-  have hQA := parabolicRadical_le_adjointGroup (τ := Tag.E6) (K := K)
+  have hQA := Solomon.Coordinator.YS08.LieQ.parabolicRadical_le_adjointGroup' (τ := Tag.E6) (K := K)
     (e6FrameLeviSet 0 ∪ e6FrameLeviSet 1)
   have hrad : IsPGroup r (parabolicRadical Tag.E6 K (e6FrameLeviSet 0 ∪ e6FrameLeviSet 1)) :=
     IsPGroup.of_card (n := (n : ℕ) * (parabolicRadicalRoots Tag.E6

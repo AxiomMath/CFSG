@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Universal.Unitary.Clause0
 public import CFSG.Open.StatedSUFieldChange
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -38,24 +40,9 @@ theorem coprime_three_card_center [Finite H] (h : ∀ x ∈ Subgroup.center H, x
 
 end Cover
 
-private theorem charP_of_card_sq {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime]
-    (hK : Nat.card K = (p ^ f) ^ 2) : CharP K p := by
-  have : Fintype K := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (f := 2 * f)
-    (by rw [← Nat.card_eq_fintype_card, hK, ← pow_mul, mul_comm])
-
 private theorem eq_unitaryInvolution {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime]
     [CharP K p] {σ : K ≃+* K} (hσ : ∀ c, σ c = c ^ p ^ f) : σ = unitaryInvolution K p f :=
   RingEquiv.ext fun c => by rw [hσ c, unitaryInvolution_apply]
-
-private theorem conj_mem_center_iff {G : Type*} [Group G] (P g : G) :
-    P * g * P⁻¹ ∈ Subgroup.center G ↔ g ∈ Subgroup.center G := by
-  constructor
-  · intro h
-    have := (Subgroup.center G).normal_of_characteristic.conj_mem _ h P⁻¹
-    rwa [show P⁻¹ * (P * g * P⁻¹) * P⁻¹⁻¹ = g by group] at this
-  · intro h
-    exact (Subgroup.center G).normal_of_characteristic.conj_mem _ h P
 
 theorem mem_center_SU_iff {K : Type} [Field K] [Finite K] (σ : K ≃+* K) {q : ℕ}
     (hK : Nat.card K = q ^ 2) (hσ : ∀ c, σ c = c ^ q) (hq : ∃ p f : ℕ, p.Prime ∧ q = p ^ f)
@@ -67,21 +54,21 @@ theorem mem_center_SU_iff {K : Type} [Field K] [Finite K] (σ : K ≃+* K) {q : 
   · intro hz
     obtain ⟨p, f, hp, rfl⟩ := hq
     have : Fact p.Prime := ⟨hp⟩
-    have : CharP K p := charP_of_card_sq hK
+    have : CharP K p := ClassicalGroups.Unitary.charP_of_card_sq hK
     obtain rfl := eq_unitaryInvolution hσ
     set P := (exists_wittMatrix hK 6).choose
     let e : SU (unitaryInvolution K p f) 6 ≃* StatedSU 6 (p ^ f) K :=
       (conjEquiv P (exists_wittMatrix hK 6).choose_spec).trans
         (MulEquiv.subgroupCongr (SUid_eq_statedSU hK 6))
     have hcen : e z ∈ Subgroup.center (StatedSU 6 (p ^ f) K) := by
-      rw [← map_center_mulEquiv e]
+      rw [← ComponentClassification.OuterAutomorphisms.center_map_equiv e]
       exact ⟨z, hz, rfl⟩
     rw [(isQuasisimple_statedSU_of_card hK (n := 6) (by norm_num) (by simp)).2,
       Subgroup.mem_subgroupOf, StatedScalars,
       ← Matrix.GeneralLinearGroup.center_eq_range_scalar] at hcen
     have hcoe : ((e z : StatedSU 6 (p ^ f) K) : GL (Fin 6) K) =
         P * (z : GL (Fin 6) K) * P⁻¹ := rfl
-    rw [hcoe, conj_mem_center_iff, Matrix.GeneralLinearGroup.center_eq_range_scalar] at hcen
+    rw [hcoe, mem_center_conj_iff, Matrix.GeneralLinearGroup.center_eq_range_scalar] at hcen
     obtain ⟨u, hu⟩ := hcen
     refine ⟨(u : K), ?_⟩
     have := congrArg (fun g : GL (Fin 6) K => (g : Matrix (Fin 6) (Fin 6) K)) hu
@@ -114,7 +101,7 @@ theorem su6_cover {K : Type} [Field K] [Finite K] (σ : K ≃+* K) {q : ℕ}
   have : Fact Q.p.Prime := ⟨Q.prime_p⟩
   subst hQ
   have hK' : Nat.card K = (Q.p ^ Q.exponent) ^ 2 := by rw [hK, TauCeti.PrimePower.card_def]
-  have : CharP K Q.p := charP_of_card_sq hK'
+  have : CharP K Q.p := ClassicalGroups.Unitary.charP_of_card_sq hK'
   obtain rfl := eq_unitaryInvolution fun c => (hσ c).trans (by rw [TauCeti.PrimePower.card_def])
   have hnq : (6, Q.p ^ Q.exponent) ≠ (3, 2) := by simp
   have hqs := isQuasisimple_statedSU_of_card (n := 6) hK' (by norm_num) hnq

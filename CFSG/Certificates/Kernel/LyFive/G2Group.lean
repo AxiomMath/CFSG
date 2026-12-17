@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.Kernel.LyFive.G2Count
 import CFSG.Certificates.Kernel.SporSch.LyLoop
 public import CFSG.Sporadic.Schreier.LySevenProofBase
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -30,7 +33,7 @@ theorem invChk_spec {cols ui : List ℕ} (hc : ∀ x ∈ cols, Can x) (hl : cols
     bAnd(Nat.beq (mvL cols (getL ui 4)) 1208925819614629174706176,
     bAnd(Nat.beq (mvL cols (getL ui 5)) 1267650600228229401496703205376,
       Nat.beq (mvL cols (getL ui 6)) 1329227995784915872903807060280344576)))))) = true at h
-  simp only [CFSG.KS.SporSch.LyLoop.bAnd_eqP, Bool.and_eq_true, Nat.beq_eq] at h
+  simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at h
   obtain ⟨h0, h1, h2, h3, h4, h5, h6⟩ := h
   have key : ∀ t : Fin 7, mvL cols (getL ui t.val) = Nat.shiftLeft 1 (Nat.mul 20 t.val) := by
     intro t
@@ -76,17 +79,10 @@ theorem isAut_of_autChk {CC : List (List ℕ)} (hCC : TabOK CC) {g : List ℕ} (
   rw [colM_mulVec_single, colM_mulVec_single, ← e2, e1]
   rfl
 
-theorem arr_get! (R : List ℕ) (k : ℕ) : (⟨R⟩ : Array ℕ)[k]! = R.getD k 0 := by
-  by_cases h : k < R.length
-  · rw [getElem!_pos (⟨R⟩ : Array ℕ) k (by simpa using h), List.getD_eq_getElem _ _ h]
-    rfl
-  · rw [getElem!_neg (⟨R⟩ : Array ℕ) k (by simpa using h), List.getD_eq_default _ _ (by omega)]
-    rfl
-
 theorem packCol_eq (R : List ℕ) (j : ℕ) :
     packCol R j = laneSum (fun L => getL R (7 * L + j)) 7 := by
   unfold packCol laneSum
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, shl_eq, Nat.add_eq]
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, k7_shl, Nat.add_eq]
   norm_num
   ring_nf
 
@@ -118,7 +114,7 @@ theorem colM_packCols {R : List ℕ} (hR : ∀ x ∈ R, x < 5) : colM (packCols 
     simp only
     interval_cases k <;> simp only [List.getD_cons_succ, List.getD_cons_zero]
   simp only [colM, of_apply, mat7]
-  rw [e, packCol_eq, dv_laneSum hlt, getL_eq, arr_get!]
+  rw [e, packCol_eq, dv_laneSum hlt, getL_eq, arr_getElem!_eq_getD]
 
 theorem packCols_ok {R : List ℕ} (hR : ∀ x ∈ R, x < 5) :
     (packCols R).length ≤ 7 ∧ ∀ x ∈ packCols R, Can x := by

@@ -1,17 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.QuadraticActions
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
 namespace CFSG.RankThreeEvenClassification.Helpers
 
 universe u
-
-theorem characteristic_map_equiv_eq {G : Type u} [Group G]
-    (subgroup : Subgroup G) [subgroup.Characteristic] (equivalence : MulAut G) :
-    subgroup.map (equivalence : G →* G) = subgroup :=
-  Subgroup.characteristic_iff_map_eq.mp (inferInstance : subgroup.Characteristic) equivalence
 
 @[expose] noncomputable def characteristicQuotientAction {G : Type u} [Group G]
     (subgroup : Subgroup G) [subgroup.Characteristic] : MulAut G →* MulAut (G ⧸ subgroup) where

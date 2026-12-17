@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Chain.Quasi
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35Normal
 public import CFSG.LocalAnalysis.OddStandard.AltStdFaithfulRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -26,7 +27,7 @@ theorem le_normalizer_of_cyclic_centralizer [Finite H] {R T M : Subgroup H}
   intro x hx
   by_contra hxn
   have hne : M.map (MulAut.conj x).toMonoidHom ≠ M := fun h =>
-    hxn (Solomon78.mem_normalizer_iff_map_conj_eq.2 h)
+    hxn (sz32b_mem_normalizer_iff_map.2 h)
   have hM₁ : IsCompIn (M.map (MulAut.conj x).toMonoidHom) (centralizer (R : Set H)) :=
     hM.map_conj (hT hx)
   have hc := hM₁.commute_of_ne hM hne

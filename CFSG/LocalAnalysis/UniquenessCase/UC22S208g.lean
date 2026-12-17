@@ -9,6 +9,9 @@ public import CFSG.GroupTheory.PCoreSurjective
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20j
 import CFSG.RankThree.PartTwo.Sec18.Components
 import CFSG.RankThree.PartTwo.Sec18.Notation
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.LocalAnalysis.UniquenessCase.UC22P20m
 
 public section
 
@@ -81,47 +84,11 @@ theorem s208g_eq_of_sup {A B R : Subgroup G} (hBp : ⁅B, B⁆ = B) (hAB : A ≤
     (CFSG.Quasithin.A3.subnormal_of_normal hAB
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hAB).2 hBn)) hR hBR
 
-open CFSG.RankThree.PartTwo.Sec18 in
-omit [Finite G] in
-theorem s208g_le_of_perfect_sup {Y : Type*} [Group Y] [Finite Y] {X N O : Subgroup Y}
-    (hX : ⁅X, X⁆ = X) (hXNO : X ≤ N ⊔ O) (hOn : O ≤ normalizer (N : Set Y)) (hO : IsPGroup 2 O) :
-    X ≤ N := by
-  have hNU : N ≤ N ⊔ O := le_sup_left
-  have hUn : N ⊔ O ≤ normalizer (N : Set Y) := sup_le Subgroup.le_normalizer hOn
-  have hNn : (N.subgroupOf (N ⊔ O)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hNU).2 hUn
-  have : Group.IsNilpotent ↥O := hO.isNilpotent
-  have : Group.IsSolvable ↥O := inferInstance
-  have hsurj : Function.Surjective ((QuotientGroup.mk' (N.subgroupOf (N ⊔ O))).comp
-      (Subgroup.inclusion (le_sup_right : O ≤ N ⊔ O))) := by
-    intro q
-    obtain ⟨⟨x, hx⟩, rfl⟩ := QuotientGroup.mk'_surjective (N.subgroupOf (N ⊔ O)) q
-    have hx' : x ∈ ((N ⊔ O : Subgroup Y) : Set Y) := hx
-    rw [Subgroup.coe_mul_of_right_le_normalizer_left N O hOn] at hx'
-    obtain ⟨n, hn, o, ho, rfl⟩ := hx'
-    refine ⟨⟨o, ho⟩, ?_⟩
-    simp only [MonoidHom.comp_apply, QuotientGroup.mk'_apply]
-    rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
-    simpa [mul_assoc] using (Subgroup.mem_normalizer_iff''.1 (hOn ho) n).1 hn
-  have hsolv : Group.IsSolvable ((N ⊔ O : Subgroup Y) ⧸ N.subgroupOf (N ⊔ O)) :=
-    Group.isSolvable_of_surjective hsurj
-  exact (le_inSubgroup_perfectResidual hX hXNO).trans
-    (inSubgroup_perfectResidual_le_of_isSolvable hNU hsolv)
-
-theorem s208g_center_eq_bot_of_simple {X : Type} [Group X] [IsSimpleGroup X]
-    (hnab : ∃ a b : X, a * b ≠ b * a) : center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ center X := h ▸ Subgroup.mem_top a
-    exact hab ((Subgroup.mem_center_iff.1 ha b).symm)
-
 theorem s208g_center_eq_bot_of_SzL2 {X : Type} [Group X] {n : ℕ} (hn : 2 < n)
     (h : IsSz X n ∨ IsL2 X n) : center X = ⊥ := by
   obtain ⟨hs, hnab⟩ := uc22p20g_simple_nonab_SzL2 hn h
   have := hs
-  exact s208g_center_eq_bot_of_simple hnab
+  exact center_eq_bot_of_nonabelian hnab
 
 theorem s208g_center_eq_bot_of_prod {X : Type} [Group X] {n : ℕ} (hn : 2 < n)
     (h : IsSzL2Product X n) : center X = ⊥ := by
@@ -240,7 +207,7 @@ theorem s208g_pRank_add (D : Data G) {H L B : Subgroup G} (hTH : D.T ≤ H)
     intro t ht s hs h
     apply hne
     have hCB' : CB = uc22p20bCj (s⁻¹ * t) CL := by
-      rw [← uc22p20b_cj_cj, h, s208a_cj_inv_cj]
+      rw [← uc22p20b_cj_cj, h, uc22pwu_cj_inv_cj]
     calc L = uc22p20bOrb D.T CL := hLCL
       _ = uc22p20bOrb D.T (uc22p20bCj (s⁻¹ * t) CL) :=
         (s208g_orb_cj (D.T.mul_mem (D.T.inv_mem hs) ht)).symm
@@ -377,7 +344,7 @@ theorem s208g_not_config (D : Data G) (hLevi : KLeviRank208)
             rw [hbeq]
             exact Subgroup.mul_mem_sup (Subgroup.mem_subgroupOf.1 ha) ⟨_, hk, rfl⟩
           · exact sup_le hAB (uc22p20b_pCoreOf_le B)
-        refine s208g_eq_of_sup hBperf hAB ?_ (uc22p20b_isPGroup_pCoreOf B) hBeq2
+        refine s208g_eq_of_sup hBperf hAB ?_ (Quasithin.H13.I1277.pcore_isPGroup B) hBeq2
         rw [hBeq2]
         exact sup_le Subgroup.le_normalizer ((uc22p20i_pCoreOf_le D hBof.1).trans hBnA)
       have hshY : IsL2 (Bar2 Y) n ∨ IsSz (Bar2 Y) n ∨ IsSzL2Product (Bar2 Y) n := by
@@ -393,7 +360,7 @@ theorem s208g_not_config (D : Data G) (hLevi : KLeviRank208)
         apply le_antisymm
         · exact CFSG.RankThree.PartTwo.Sec18.le_inSubgroup_perfectResidual hYperf
             (le_sup_left.trans hYSP)
-        · exact s208g_le_of_perfect_sup
+        · exact uc22p20m_le_of_perfect_sup
             (CFSG.RankThree.PartTwo.Sec18.commutator_inSubgroup_perfectResidual P) hPY hSY hS2
       have hPtop : P ≠ ⊤ := by
         rintro rfl
@@ -450,7 +417,7 @@ theorem s208g_not_config (D : Data G) (hLevi : KLeviRank208)
       have hSyl : CFSG.Quasithin.IsSylowIn 2 (D.T ⊓ B) B :=
         CFSG.ABGLocalTools.isSylowOf_iff.1 (uc22p20i_isSylowOf_inf D hBof.1)
       have hTJ : D.T ≤ normalizer ((A ⊔ (D.T ⊓ B) : Subgroup G) : Set G) :=
-        s208f_le_normalizer_sup hTA
+        Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hTA
           ((le_inf Subgroup.le_normalizer hTB).trans Subgroup.inf_normalizer_le_normalizer_inf)
       rcases kRankOneBorel_holds (T := D.T) (L := B) (J := A ⊔ (D.T ⊓ B)) D.sylowM.isPGroup hTB
           hSyl hBperf hshape10 le_sup_right (sup_le hAB inf_le_right) hTJ with hJN | hJB

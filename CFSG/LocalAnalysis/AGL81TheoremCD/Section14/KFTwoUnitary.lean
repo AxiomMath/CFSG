@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.KInputsIdent
 import CFSG.LocalAnalysis.UniquenessCase.UC6K35Red2
 import CFSG.RankThree.PartOne.S12.Sec1511SPEFStar
 import CFSG.CharacterTheory.Wreathed.SimpleOddIndexQuotient
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -175,7 +176,7 @@ theorem pRank_three_commutator_le_one_of_unitary (hp5 : 5 ≤ p)
       (by rw [hTmap]; exact inf_le_left.trans hPN)
   let ρ : X →* MulAut ↥K := MulAut.conjNormal (G := X) (H := K)
   have hρinj : Function.Injective ρ :=
-    CFSG.Wreathed.SimpleOddIndexQuotient.conjNormal_injective_of_centralizer_eq_bot K hKC
+    conjNormal_injective_of_centralizer K hKC
   have hA : ∀ α ∈ N.map ρ, (T : Subgroup ↥K).map α.toMonoidHom = T := by
     intro α hα
     obtain ⟨n, hn, rfl⟩ := Subgroup.mem_map.mp hα

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticSixCoverCore
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverFour
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -67,30 +69,14 @@ theorem levi_inj (hK : 4 ≤ Nat.card K) (h2 : IsPGroup 2 θ.ker) {f : E}
       rw [hθFι, hsmul, MonoidHom.comp_apply, BinarySymplecticSix.map_liftConj_apply, ← hθFι,
         torusHom_mul_leviSL_mul_inv]
     rw [leviSL_injective h1]
-    change (TauCeti.diagGL t : Matrix (Fin 3) (Fin 3) K) * _ *
-      (((TauCeti.diagGL t)⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = _
-    rw [coe_units_inv, TauCeti.diagGL_coe]
+    change (Matrix.GeneralLinearGroup.diagonal t : Matrix (Fin 3) (Fin 3) K) * _ *
+      (((Matrix.GeneralLinearGroup.diagonal t)⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = _
+    rw [coe_units_inv, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   have hbot := (LinearCover.even_linear_three_diagonal_action_central_two_cover_trivial hK θF
     hθF hcenF h2F hfix hd).1
   have hk : (⟨f, hf⟩ : F) ∈ θF.ker := (hθFker _).mpr hθf
   rw [hbot, Subgroup.mem_bot] at hk
   exact congrArg Subtype.val hk
-
-theorem odd_card_units_of_charTwo : Odd (Nat.card Kˣ) := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hcard⟩ := FiniteField.card K 2
-  rw [Nat.card_units, Nat.card_eq_fintype_card, hcard]
-  have h1 : 1 ≤ 2 ^ (n : ℕ) := Nat.one_le_two_pow
-  have h2 : 2 ≤ 2 ^ (n : ℕ) := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ (n : ℕ) := Nat.pow_le_pow_right (by norm_num) n.pos
-  refine ⟨2 ^ ((n : ℕ) - 1) - 1, ?_⟩
-  have h3 : 2 ^ (n : ℕ) = 2 * 2 ^ ((n : ℕ) - 1) := by
-    rw [← pow_succ']
-    congr 1
-    have := n.pos
-    omega
-  omega
 
 omit [Finite E] in
 include hC in
@@ -131,7 +117,7 @@ theorem eq_one_of_conj_mul_inv (h2 : IsPGroup 2 θ.ker) {s : Kˣ} {g₀ : E}
   have hn' : x ^ 2 ^ n = 1 := by
     simpa using congrArg (fun w : θ.ker => (w : E)) hn
   have hcop : Nat.Coprime (2 ^ n) m := Nat.Coprime.pow_left n
-    (Nat.coprime_two_left.mpr odd_card_units_of_charTwo)
+    (Nat.coprime_two_left.mpr odd_card_units)
   have hord : orderOf x = 1 := Nat.eq_one_of_dvd_coprimes hcop
     (orderOf_dvd_of_pow_eq_one hn') (orderOf_dvd_of_pow_eq_one hxm)
   exact orderOf_eq_one_iff.mp hord
@@ -173,11 +159,11 @@ theorem torusHom_const_mul_upperUnipotentSp_mul_inv (s : Kˣ) {B : Matrix (Fin 3
     torusHom (fun _ => s) * upperUnipotentSp 3 K hB * (torusHom (fun _ => s))⁻¹ =
       upperUnipotentSp 3 K (show (((s : K) ^ 2) • B)ᵀ = ((s : K) ^ 2) • B by
         rw [transpose_smul, hB]) := by
-  change leviSp (TauCeti.diagGL fun _ => s) * upperUnipotentSp 3 K hB *
-    (leviSp (TauCeti.diagGL fun _ => s))⁻¹ = _
+  change leviSp (Matrix.GeneralLinearGroup.diagonal fun _ => s) * upperUnipotentSp 3 K hB *
+    (leviSp (Matrix.GeneralLinearGroup.diagonal fun _ => s))⁻¹ = _
   rw [leviSp_mul_upperUnipotentSp_mul_inv]
   refine upperUnipotentSp_congr 3 _ _ ?_
-  rw [TauCeti.diagGL_coe, diagonal_transpose]
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, diagonal_transpose]
   ext i j
   rw [mul_diagonal, diagonal_mul, Matrix.smul_apply, smul_eq_mul]
   ring

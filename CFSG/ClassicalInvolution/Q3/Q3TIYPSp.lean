@@ -35,8 +35,8 @@ theorem twinMFNotCentralizing3_psp2
     {S : Subgroup (modelUniv .PSp 2 3 1 Nat.prime_three).K}
     (hS : S ∈ fundamentalSubgroups .PSp (modelUniv .PSp 2 3 1 Nat.prime_three).D)
     (hc : ∀ s ∈ S, (a * a') * s = s * (a * a')) : False := by
-  have hadm : StatedLieAdmissible .PSp 2 3 1 := Q3Z.statedLieAdmissible_psp2
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := Q3W.two_ne_zero_gf3
+  have hadm : StatedLieAdmissible .PSp 2 3 1 := Q3Z.admissible_psp_two_three
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have hR := (exists_isLongRootSp2_iff h2 R).mpr
     ((mem_fundamentalSubgroups_PSp_iff hadm R).mp hd.mem)
   have hR' := (exists_isLongRootSp2_iff h2 R').mpr

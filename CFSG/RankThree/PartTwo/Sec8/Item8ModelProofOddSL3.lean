@@ -179,7 +179,7 @@ theorem kF82OddSL3Model_holds : KF82OddSL3Model := by
     have hL' := hM e'
     rw [Nat.card_congr
         (CFSG.ShultStronglyClosedTI.SuzukiModel.suzukiGroupEquivSuzukiMatrixGroup hK).toEquiv,
-      CFSG.RankThree.PartTwo.Census.card_suzukiMatrixGroup (by omega), suzuki_eq_ordSuzuki]
+      Quasithin.opq4d_card_suzukiMatrixGroup (by omega), suzuki_eq_ordSuzuki]
       at hL'
     obtain ⟨hp2, -⟩ := hL'.eq_of_modelPart (modelPart_ordSuzuki (f := 2 * a + 1) (by omega))
     omega

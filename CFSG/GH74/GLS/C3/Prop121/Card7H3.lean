@@ -63,14 +63,14 @@ theorem ev_mem_IL
 theorem exists_of_mem_IL {σ : P11} (h : σ ∈ IL) :
     ∃ a : H11, ev a = σ ∧ a * tau1 = tau1 * a ∧ IsInv a := by
   obtain ⟨h0, h1, h2, h3⟩ := mem_IL.1 h
-  refine ⟨mkH σ (HL_hp σ h0), ev_mkH _ _, ?_, ?_⟩
+  refine ⟨mkH σ (CertificateChecks.Batch5080.hp_of_mem_HL σ h0), ev_mkH _ _, ?_, ?_⟩
   · rw [ev_comm_iff, ev_mkH, ev_tau1]; exact h1
   · rw [ev_isInv, ev_mkH]; exact ⟨h2, h3⟩
 
 theorem exists_of_mem_B0L {σ : P11} (h : σ ∈ B0L) :
     ∃ a : H11, ev a = σ ∧ a * tau1 = tau1 * a := by
   obtain ⟨h0, h1⟩ := mem_B0L.1 h
-  refine ⟨mkH σ (HL_hp σ h0), ev_mkH _ _, ?_⟩
+  refine ⟨mkH σ (CertificateChecks.Batch5080.hp_of_mem_HL σ h0), ev_mkH _ _, ?_⟩
   rw [ev_comm_iff, ev_mkH, ev_tau1]; exact h1
 
 theorem zpowers_iff (a b : H11) (ha : ev a ∈ IL) (hb : ev b ∈ IL) :

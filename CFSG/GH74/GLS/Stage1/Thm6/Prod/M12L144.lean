@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm6.Prod.M12Ctx
 public import CFSG.GH74.GLS.Stage1.Thm6.Prod.M12L144Fin
 public import CFSG.GH74.GLS.Stage1.Thm6.Prod.M12L144Bar
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -53,7 +55,7 @@ theorem exists_conj_U_to_z_comm (o : Out13 G x T V S a b y) {f : G} (hf3 : Is3El
       apply z_ne_one h
       have e : f * nu a b y x zNF * f⁻¹ = 1 := by rw [hwZ, nu_zero]
       rw [hZ]
-      exact conj_inj_aux (f := f) (u := nu a b y x zNF) (w := 1) (by rw [e]; group)
+      exact qdd_conj_injective (g := f) (a := nu a b y x zNF) (b := 1) (by rw [e]; group)
     · exfalso
       apply hmoves
       rw [hZ]; exact hwZ
@@ -152,11 +154,11 @@ theorem exists_odd_conj_z (h91 : IVK_9_1) (hK : IsKProperSimple G) (o : Out13 G 
     rw [hR']; exact (nu_mem_nfSub hd closed_pR _).2 pR_a2
   have hzz : a' ^ 2 * b' ^ 2 = nu a' b' y' x' zNF := zG_eq
   have hez : nu a' b' y' x' (2, 0, 0, 0) ∉ zpowers (a' ^ 2 * b' ^ 2) := by
-    rw [mem_zpowers_involution (z_sq hd), hzz]
+    rw [mem_zpowers_iff_of_mul_self (z_sq hd), hzz]
     rintro (e | e)
     · rw [← nu_zero (a := a') (b := b') (y := y') (x := x')] at e
-      exact a2_ne_one (nu_injective hd e)
-    · exact a2_ne_z (nu_injective hd e)
+      exact CFSG.GH74.GLS.Stage1.Thm6.M12Facts.a2_ne_zero (nu_injective hd e)
+    · exact CFSG.GH74.GLS.Stage1.Thm6.M12Facts.a2_ne_zNF (nu_injective hd e)
   have hfree := cfg.free_mod_z X hXgen hx₀3 he_mem hez
   have hconj : x₀ * nu a' b' y' x' (2, 0, 0, 0) * x₀⁻¹ ∈ Rsub S' a' b' :=
     hRn.conj_mem _ he_mem x₀
@@ -180,7 +182,7 @@ theorem exists_odd_conj_z (h91 : IVK_9_1) (hK : IsKProperSimple G) (o : Out13 G 
           = x₀⁻¹ * (x₀ * nu a' b' y' x' (2, 0, 0, 0) * x₀⁻¹) * x₀ := by group
         _ = 1 := by rw [hpe]; group
     rw [← nu_zero (a := a') (b := b') (y := y') (x := x')] at h1
-    exact a2_ne_one (nu_injective hd h1)
+    exact CFSG.GH74.GLS.Stage1.Thm6.M12Facts.a2_ne_zero (nu_injective hd h1)
   have hpz : p ≠ zNF := by
     rintro rfl
     rw [← hzz] at hpe
@@ -191,7 +193,7 @@ theorem exists_odd_conj_z (h91 : IVK_9_1) (hK : IsKProperSimple G) (o : Out13 G 
         _ = (a' ^ 2 * b' ^ 2) * x₀⁻¹ * x₀ := by rw [hcen x₀⁻¹]
         _ = a' ^ 2 * b' ^ 2 := by group
     rw [hzz] at h1
-    exact a2_ne_z (nu_injective hd h1)
+    exact CFSG.GH74.GLS.Stage1.Thm6.M12Facts.a2_ne_zNF (nu_injective hd h1)
   have hp1 : p ≠ (2, 0, 0, 0) := by
     rintro rfl
     apply hfree
@@ -255,11 +257,11 @@ theorem exists_odd_conj_z (h91 : IVK_9_1) (hK : IsKProperSimple G) (o : Out13 G 
     obtain ⟨f, hf3, hfN, -, v, hv, hfv⟩ := o.f3
     have hvU : v ∈ nfSub h pU closed_pU := by rw [← U_eq h, ← o.V_eq]; exact hv
     have hu : nu a b y x (2, 0, 0, 0) ∈ nfSub h pU closed_pU :=
-      (nu_mem_nfSub h closed_pU _).2 pU_a2
+      (nu_mem_nfSub h closed_pU _).2 CFSG.GH74.GLS.Stage1.Thm6.M12Facts.pU_two_zero
     have hu1' : nu a b y x (2, 0, 0, 0) ≠ 1 := by
       intro e
       rw [← nu_zero (a := a) (b := b) (y := y) (x := x)] at e
-      exact a2_ne_one (nu_injective h e)
+      exact CFSG.GH74.GLS.Stage1.Thm6.M12Facts.a2_ne_zero (nu_injective h e)
     obtain ⟨m, -, hm⟩ := exists_conj_U_to_z o hf3 hfN hvU hfv hu hu1'
     have hcz : IsConj (a ^ 2 * b ^ 2) (a ^ 2) := by
       refine isConj_iff.2 ⟨m⁻¹, ?_⟩

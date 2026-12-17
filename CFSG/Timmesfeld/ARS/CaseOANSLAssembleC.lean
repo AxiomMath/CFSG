@@ -4,6 +4,7 @@ public import CFSG.Timmesfeld.ARS.CaseOANSLAssemble
 public import CFSG.Timmesfeld.ARS.CaseOANSLFrameC
 public import CFSG.Timmesfeld.ARS.ExclNSFrames
 public import CFSG.LieType.CurtisTits.Symplectic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -102,19 +103,6 @@ section Cent
 
 variable {G : Type} [Group G]
 
-theorem conj_mem_centralizer {D : Subgroup G} {y g : G} (hy : y ∈ Subgroup.normalizer (D : Set G))
-    (hg : g ∈ Subgroup.centralizer (D : Set G)) :
-    y * g * y⁻¹ ∈ Subgroup.centralizer (D : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hg ⊢
-  intro d hd
-  have hd' : y⁻¹ * d * y ∈ D := by
-    have := (Subgroup.mem_normalizer_iff.1 (inv_mem hy) d).1 hd
-    simpa using this
-  have := hg _ hd'
-  calc d * (y * g * y⁻¹) = y * ((y⁻¹ * d * y) * g) * y⁻¹ := by group
-    _ = y * (g * (y⁻¹ * d * y)) * y⁻¹ := by rw [this]
-    _ = y * g * y⁻¹ * d := by group
-
 theorem mem_centralizer_commutator {A₀ C : Subgroup G} {g : G}
     (h₀ : g ∈ Subgroup.centralizer (A₀ : Set G)) (hC : g ∈ Subgroup.centralizer (C : Set G)) :
     g ∈ Subgroup.centralizer ((⁅A₀, C⁆ : Subgroup G) : Set G) := by
@@ -200,7 +188,7 @@ theorem long_mem_centralizer [CharP F₀ 2] (hk : 1 ≤ k) (Θ : StatedSp (k + 2
     rw [e, map_mul, map_inv, map_commutatorElement, commutatorElement_def]
     refine mul_mem (inv_mem (hc2 t)) ?_
     rw [mul_assoc, mul_assoc, ← mul_assoc _ _ (Θ (Sp.x (k + 2) F₀ (Pi.single ⟨k + 1, _⟩ 1) t))⁻¹]
-    exact mul_mem (hc1 1) (conj_mem_centralizer hy (inv_mem (hc1 1)))
+    exact mul_mem (hc1 1) (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hy (inv_mem (hc1 1)))
   have hpos : ∀ t, Θ (Sp.x (k + 2) F₀ (Pi.single ⟨k + 1, by omega⟩ 1) t) ∈
       Subgroup.centralizer (D : Set G) := by
     intro t
@@ -208,13 +196,13 @@ theorem long_mem_centralizer [CharP F₀ 2] (hk : 1 ≤ k) (Θ : StatedSp (k + 2
       (mem_roots_B2long (N := k + 2) (i := ⟨k, by omega⟩) rfl) t
     rw [reflection_long k] at e
     rw [← e, map_mul, map_mul, map_inv]
-    exact conj_mem_centralizer (hw _ (by simp only; omega)) (hlong t)
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hw _ (by simp only; omega)) (hlong t)
   refine ⟨hpos c, ?_⟩
   have e := weylElement_conj_x (F₀ := F₀) (⟨k + 1, by omega⟩ : Fin (k + 2))
     (hroot ⟨k + 1, by omega⟩) c
   rw [reflection_single_self (cartanC_self _)] at e
   rw [← e, map_mul, map_mul, map_inv]
-  exact conj_mem_centralizer (hw _ (by simp)) (hpos c)
+  exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hw _ (by simp)) (hpos c)
 
 end LongRoot
 
@@ -228,12 +216,12 @@ theorem map_upperUnipotent_ringEquiv {F F' : Type} [Field F] [Field F'] (e : F �
   constructor
   · rintro ⟨g', hg', rfl⟩
     obtain ⟨t, rfl⟩ := (RankOne.mem_upperUnipotent_iff F).1 hg'
-    exact (RankOne.mem_upperUnipotent_iff F').2 ⟨e t, map_sl2Upper (e : F →+* F') t⟩
+    exact (RankOne.mem_upperUnipotent_iff F').2 ⟨e t, SeitzReduction.SymplecticPilot.usa_map_sl2Upper (e : F →+* F') t⟩
   · intro hg
     obtain ⟨t, rfl⟩ := (RankOne.mem_upperUnipotent_iff F').1 hg
     refine ⟨RankOne.upperElt F (e.symm t), (RankOne.mem_upperUnipotent_iff F).2 ⟨_, rfl⟩, ?_⟩
-    have := map_sl2Upper (e : F →+* F') (e.symm t)
-    rw [RingEquiv.coe_toRingHom, e.apply_symm_apply] at this
+    have := SeitzReduction.SymplecticPilot.usa_map_sl2Upper (e : F →+* F') (e.symm t)
+    rw [RingHom.coe_coe, e.apply_symm_apply] at this
     exact this
 
 theorem map_lowerUnipotent_ringEquiv {F F' : Type} [Field F] [Field F'] (e : F ≃+* F') :
@@ -242,12 +230,12 @@ theorem map_lowerUnipotent_ringEquiv {F F' : Type} [Field F] [Field F'] (e : F �
   constructor
   · rintro ⟨g', hg', rfl⟩
     obtain ⟨t, rfl⟩ := (RankOne.mem_lowerUnipotent_iff F).1 hg'
-    exact (RankOne.mem_lowerUnipotent_iff F').2 ⟨e t, map_sl2Lower (e : F →+* F') t⟩
+    exact (RankOne.mem_lowerUnipotent_iff F').2 ⟨e t, SeitzReduction.SymplecticPilot.usa_map_sl2Lower (e : F →+* F') t⟩
   · intro hg
     obtain ⟨t, rfl⟩ := (RankOne.mem_lowerUnipotent_iff F').1 hg
     refine ⟨RankOne.lowerElt F (e.symm t), (RankOne.mem_lowerUnipotent_iff F).2 ⟨_, rfl⟩, ?_⟩
-    have := map_sl2Lower (e : F →+* F') (e.symm t)
-    rw [RingEquiv.coe_toRingHom, e.apply_symm_apply] at this
+    have := SeitzReduction.SymplecticPilot.usa_map_sl2Lower (e : F →+* F') (e.symm t)
+    rw [RingHom.coe_coe, e.apply_symm_apply] at this
     exact this
 
 theorem map_injective_of_injective {F F' : Type} [Field F] [Field F'] {f : F →+* F'}
@@ -471,11 +459,11 @@ theorem output_of_frame_C (hset : CaseOASetting G R A A₀ Δ₁ Δ₂)
       φ₁10 := fun c => (hφ₁ c).2.1
       φ₁12 := fun c => by
         rw [(hφ₁ c).2.2.1, hρ2, hρX, MonoidHom.comp_apply, MonoidHom.comp_apply,
-          LevisExtras.tv01_eq_sl2Upper, map_sl2Upper, hφU]
+          LevisExtras.tv01_eq_sl2Upper, SeitzReduction.SymplecticPilot.usa_map_sl2Upper, hφU]
         rfl
       φ₁21 := fun c => by
         rw [(hφ₁ c).2.2.2, hρ2, hρX, MonoidHom.comp_apply, MonoidHom.comp_apply,
-          LevisExtras.tv10_eq_sl2Lower, map_sl2Lower, hφL]
+          LevisExtras.tv10_eq_sl2Lower, SeitzReduction.SymplecticPilot.usa_map_sl2Lower, hφL]
         rfl
       V := fun g b => (hc₁₂ (Θ b) (liftHom_mem hZ Ψ b) (ρ 0 g) (hg0 g)).symm
       E := fun j hj g d => ⟨key g _ (hcentJ j hj d).1.1 (hcentJ j hj d).1.2 (hV₁A₀ _),

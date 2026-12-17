@@ -7,7 +7,10 @@ import CFSG.Adapters.StatedSLTwoField
 import CFSG.LocalAnalysis.StandardType.GGFFSLSylow
 import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
-import CFSG.ClassicalGroups
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Mathlib.Algebra.Group.End
 
 @[expose] public section
 
@@ -31,17 +34,12 @@ private theorem card_J_cases {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {
     rw [hc]
     decide
 
-private theorem mulAut_congr_conj {A B : Type} [Group A] [Group B] (e : A ≃* B) (k : A) :
-    MulAut.congr e (MulAut.conj k) = MulAut.conj (e k) := by
-  ext x
-  simp [MulAut.congr, MulAut.conj_apply, MulEquiv.trans_apply]
-
 theorem center_J {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subgroup G}
     {z : Fin 3 → ↥L} (h : Counterexample G n b L z) {J : Subgroup G} (hJ : JData n L z J) :
     ∀ x ∈ J, (∀ y ∈ J, x * y = y * x) → x = 1 := by
   intro x hxJ hx
   have : IsSimpleGroup ↥J :=
-    CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hJ.model
+    OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hJ.model
   have hcen : Subgroup.center ↥J = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center ↥J) with hb | ht
     · exact hb
@@ -68,7 +66,7 @@ theorem inner_odd_J {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subgr
     CFSG.StandardType.GGFF.inner_odd_SL hm' (MulAut.congr e α) m hm hα'
   refine ⟨e.symm k, ?_⟩
   apply (MulAut.congr e).injective
-  rw [hk, mulAut_congr_conj e (e.symm k), e.apply_symm_apply]
+  rw [hk, congr_conj' e (e.symm k), e.apply_symm_apply]
 
 private theorem vecElt_mem_J_of_zero {G : Type} [Group G] [Finite G] {n : ℕ} {b : G}
     {L : Subgroup G} {z : Fin 3 → ↥L} (h : Counterexample G n b L z) {J : Subgroup G}

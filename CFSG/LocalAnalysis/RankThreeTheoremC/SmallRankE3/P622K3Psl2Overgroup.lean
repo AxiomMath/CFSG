@@ -1,10 +1,12 @@
 module
 
-public import CFSG.Open.QuasithinDickson
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.P622K3Psl2Torus
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.P622K3SmallOrders
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.P622K3DihCyc
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.P622K3PglOrders
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+public import CFSG.Milestones.CL_LIT_AS_vol_I_background
 
 public section
 
@@ -16,14 +18,6 @@ open scoped MatrixGroups
 theorem finite_psl2 (F : Type) [Field F] [Finite F] : Finite PSL(2, F) :=
   Finite.of_surjective (CFSG.PSL2Table.mk : Matrix.SpecialLinearGroup (Fin 2) F →* _)
     CFSG.PSL2Table.mk_surjective
-
-theorem mem_normalizer_zpowers_of_commute {G : Type} [Group G] {z t : G} (h : z * t = t * z) :
-    t ∈ normalizer (zpowers z : Set G) := by
-  apply centralizer_le_normalizer
-  rw [mem_centralizer_iff]
-  intro g hg
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp (SetLike.mem_coe.mp hg)
-  exact (Commute.zpow_left (show Commute z t from h) k).eq
 
 theorem exists_elt_orderOf_card_of_cyclic {G : Type} [Group G] [Finite G] (J T : Subgroup G)
     [IsCyclic T] (hTJ : T ≤ J) {z : G} (hzT : z ∈ T) (hz : orderOf z = 3) :
@@ -83,7 +77,7 @@ theorem psl2_overgroup_eq_top {p f : ℕ} [Fact p.Prime]
   have hTJ : T ≤ J := by
     intro t ht
     apply hNJ
-    apply mem_normalizer_zpowers_of_commute
+    apply mem_normalizer_zpowers_of_mul_eq_mul
     let : CommGroup T := IsCyclic.commGroup
     exact congrArg Subtype.val (mul_comm (⟨z, hzT⟩ : T) ⟨t, ht⟩)
   obtain ⟨gJ, hgJord, hg3⟩ := exists_elt_orderOf_card_of_cyclic J T hTJ hzT hz
@@ -107,7 +101,7 @@ theorem psl2_overgroup_eq_top {p f : ℕ} [Fact p.Prime]
     intro h
     obtain ⟨y, hy, hne⟩ := hnc'
     exact hne (h y hy)
-  rcases CFSG.Open.Thm.quasithin_dickson_psl2_subgroups p f (Nat.one_le_iff_ne_zero.mpr hf) J with
+  rcases Open.ASVolIRegistered.red_1 p f (Nat.one_le_iff_ne_zero.mpr hf) J with
     ⟨-, m, -, hcardJ⟩ | ⟨hcyc, -⟩ | ⟨d, -, ⟨e⟩⟩ | ⟨-, ⟨e⟩⟩ | ⟨-, ⟨e⟩⟩ | ⟨-, ⟨e⟩⟩ |
     ⟨m, t, P, hPn, -, hPcard, hcycq, -, -, -⟩ | ⟨m, hm, ⟨e⟩⟩ | ⟨m, hm, ⟨e⟩⟩
   ·
@@ -130,7 +124,7 @@ theorem psl2_overgroup_eq_top {p f : ℕ} [Fact p.Prime]
     omega
   ·
     exfalso
-    have h := orderOf_le_four_perm_four (e gJ)
+    have h := orderOf_perm_four_le (e gJ)
     rw [MulEquiv.orderOf_eq] at h
     omega
   ·

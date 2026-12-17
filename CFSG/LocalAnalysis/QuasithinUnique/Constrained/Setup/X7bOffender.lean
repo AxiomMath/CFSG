@@ -520,3 +520,30 @@ theorem diagram_normalizer_excludes_offenders
 end Transport
 
 end CFSG.QuasithinUnique.Setup.X7b
+
+end
+
+namespace CFSG.Quasithin.B42G2F
+open CFSG.QuasithinUnique.Setup.X7b
+variable {M : Type} [AddCommGroup M] [Module (ZMod 2) M] [Module.Finite (ZMod 2) M]
+
+omit [Module.Finite (ZMod 2) M] in
+public theorem dispRank_conj (u s : M ≃ₗ[ZMod 2] M) : dispRank (u * s * u⁻¹) = dispRank s := by
+  unfold dispRank
+  have hu : ∀ x, u (u⁻¹ x) = x := fun x => u.apply_symm_apply x
+  have hu' : ∀ x, u⁻¹ (u x) = x := fun x => u.symm_apply_apply x
+  have e : LinearMap.range ((u * s * u⁻¹).toLinearMap - 1) =
+      (LinearMap.range (s.toLinearMap - 1)).map u.toLinearMap := by
+    ext v
+    constructor
+    · rintro ⟨w, rfl⟩
+      refine ⟨s (u⁻¹ w) - u⁻¹ w, ⟨u⁻¹ w, rfl⟩, ?_⟩
+      change u (s (u⁻¹ w) - u⁻¹ w) = u (s (u⁻¹ w)) - w
+      rw [map_sub, hu]
+    · rintro ⟨_, ⟨w, rfl⟩, rfl⟩
+      refine ⟨u w, ?_⟩
+      change u (s (u⁻¹ (u w))) - u w = u (s w - w)
+      rw [hu', map_sub]
+  rw [e, LinearEquiv.finrank_map_eq]
+
+end CFSG.Quasithin.B42G2F

@@ -16,16 +16,10 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomy
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -56,7 +50,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsE
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.OddLieFun
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20b
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.OddKernel.CompleteRankComparison
 public import CFSG.RankThree.PartOne.KF.ClsPSL
@@ -92,6 +85,11 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22Bridge
 import CFSG.LocalAnalysis.UniquenessCase.UC22P21a
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214a
 import CFSG.RankThree.SteinbergR3ELinearTwoOddFieldFixed
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -110,7 +108,7 @@ theorem uc22s2112r34_exists_sylow_barInf {D : Data G} {L : Subgroup G} (hL : L �
     ∃ P : Sylow 2 (BarInf L), (P : Subgroup (BarInf L)) =
       ((D.T ⊓ L).subgroupOf L).map (QuotientGroup.mk' (CFSG.solvableRadical ↥L)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := (uc22p2214_isSylowOf_inf D.sylowM hL.1).exists_sylow_eq_subgroupOf
+  obtain ⟨Q, hQ⟩ := (ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1).exists_sylow_eq_subgroupOf
   exact ⟨Q.mapSurjective (QuotientGroup.mk'_surjective _), by rw [Sylow.coe_mapSurjective, hQ]⟩
 
 theorem uc22s2112r34_funHyp_barInf {M L : Subgroup G} (hL : L ∈ calC M) {t : StatedLieTag}

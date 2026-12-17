@@ -43,7 +43,7 @@ theorem isSylowOf_of_normalizer_inf_le (hT : IsSylowOf p T (H ⊓ M))
         trivial
       exact Subgroup.mem_subgroupOf.mp hy'
     exact hne (le_antisymm hSgT hTSg)
-  obtain ⟨x, hxN, hxT⟩ := _root_.IsConcreteLE.exists_of_lt (hnc (T.subgroupOf Sg) hlt')
+  obtain ⟨x, hxN, hxT⟩ := _root_.exists_mem_notMem_of_lt (hnc (T.subgroupOf Sg) hlt')
   have hxS : (x : G) ∈ Sg := x.2
   have hxnorm : (x : G) ∈ Subgroup.normalizer (T : Set G) := by
     have hx : x ∈ (Subgroup.normalizer (T : Set G)).subgroupOf Sg := by

@@ -33,12 +33,6 @@ theorem hom_ext_x3_roots {K H : Type} [Field K] [CharP K 2] [Group H]
         Ψ (Sp.x 3 K γ c) = Ψ' (Sp.x 3 K γ c)) : Ψ = Ψ' :=
   B3Naturality.hom_ext_x3_alg_b3 (K := K) (H := H) fun γ hγ c => h γ c hγ
 
-theorem iBΩ_natural_apply
-    (Ω : Type) [Field Ω] [CharP Ω 2] [Algebra (ZMod 2) Ω]
-    [Algebra.IsAlgebraic (ZMod 2) Ω] (Fr : Ω →+* Ω) (g : ↥(StatedSp 3 Ω)) :
-    j (τ := .F4) Fr ((iBΩ Ω) g) = (iBΩ Ω) (statedSpMap Fr 3 g) :=
-  CFSG.StandardType.F4ExplicitPos.B3Naturality.iBΩ_natural_apply (Ω := Ω) Fr g
-
 noncomputable def conjBM
     (Ω : Type) [Field Ω] [CharP Ω 2] [Algebra (ZMod 2) Ω]
     [Algebra.IsAlgebraic (ZMod 2) Ω] (n : ModGL .F4 Ω) : ↥(StatedSp 3 Ω) →* ModGL .F4 Ω :=
@@ -84,7 +78,7 @@ theorem conjBM_natural
     n * (((iBΩ Ω) (statedSpMap Fr 3 (Sp.x 3 Ω γ c)) :
       adjointGroup .F4 Ω) : ModGL .F4 Ω) * n⁻¹
   rw [map_mul, map_mul, map_inv, hn, ← j_apply (τ := .F4) Fr ((iBΩ Ω) (Sp.x 3 Ω γ c)),
-    iBΩ_natural_apply]
+    B3Naturality.iBΩ_natural_apply]
 
 theorem range_conjBM
     (Ω : Type) [Field Ω] [CharP Ω 2] [Algebra (ZMod 2) Ω]

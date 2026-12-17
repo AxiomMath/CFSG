@@ -43,7 +43,7 @@ theorem FiveFrame.shape (F : FiveFrame α d z) :
     exact F.card_z
   rcases hn_involution_cover (e u) hw2 hw1 with h | h
   · exfalso
-    have h1 := card_centralizer_eq_of_isConj' (X := NativeSporadic.HN) h
+    have h1 := ASVolI.burnsideF4ja_card_centralizer_of_isConj (G := NativeSporadic.HN) h
     rw [hn_card_centralizer_t2, hcw] at h1
     norm_num at h1
   · have hw : IsExtraspecialPlusByA5WrTwo (centralizer ({e u} : Set NativeSporadic.HN)) :=

@@ -53,14 +53,6 @@ private theorem blkA_lev (A : Matrix (Fin 2) (Fin 2) K) (hA : IsUnit A.det) :
   rw [mat_lev]
   exact blkA_oddDiag A _
 
-private theorem lev_mem_u5LnStab (A : Matrix (Fin 2) (Fin 2) K) (hA : IsUnit A.det) :
-    lev A hA ∈ u5LnStab h := by
-  rw [mem_u5LnStab_iff]
-  intro a b hb ha
-  rw [mat_lev]
-  rcases hb with rfl | rfl <;> rcases ha with rfl | rfl | rfl <;>
-    simp [oddDiag]
-
 end Block
 
 @[expose] noncomputable def lnBlk (h : UnitaryFieldData 2 f K) :
@@ -123,9 +115,6 @@ end Kernel
 section Action
 
 variable {h : UnitaryFieldData 2 f K}
-
-private theorem Yof_one : Yof (1 : hypSU h 2 1) = 0 :=
-  Yof_eq (by rw [mat_one, oddUni_zero])
 
 private theorem eq_of_Yof_eq {v w : hypSU h 2 1} (hv : v ∈ Vsub h) (hw : w ∈ Vsub h)
     (h : Yof v = Yof w) : v = w :=
@@ -222,7 +211,7 @@ theorem Vsub_irreducible (R : Subgroup (hypSU h 2 1)) (hR : R ≤ Vsub h)
     refine ⟨⟨lev (A : Matrix (Fin 2) (Fin 2) K) (by simp) * (v : hypSU h 2 1) *
       (lev (A : Matrix (Fin 2) (Fin 2) K) (by simp))⁻¹, hmem⟩, ?_⟩
     have hmain := Yof_conj_of_mem_u5LnStab
-      (lev_mem_u5LnStab (A : Matrix (Fin 2) (Fin 2) K) (by simp)) (hR v.2)
+      (F431.Un.lev_mem_u5LnStab (A : Matrix (Fin 2) (Fin 2) K) (by simp)) (hR v.2)
     have hfrob : frobPow f (A : Matrix (Fin 2) (Fin 2) K) =
         (A : Matrix (Fin 2) (Fin 2) K).map h.bar := by
       ext i j

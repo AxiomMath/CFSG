@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.HS3850.Fours
 public import Certificates.Kernel.HS3850.FusFacts
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.MulHGlue_2
 
 public section
 
@@ -29,7 +30,7 @@ theorem fourK_spec {L R : Nat} {w : List Nat} (h : fourK L R w = true) :
       invEqK 3850 12 (mask 12) (3850 * 12) R (pinvS 3850 12 (mask 12) R) = true ∧
       ordK (pc (pc (pc L R) (pinvS 3850 12 (mask 12) L)) (pinvS 3850 12 (mask 12) R)) 2 = true := by
   unfold fourK at h
-  simp only [CFSG.KS.PEnum.strictB_app', bAnd_iff] at h
+  simp only [KC.C690.gcSB, bAnd_iff] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
   exact ⟨Nat.eq_of_beq_eq_true h1, h2, h3, h4, h5, h6, h7, h8⟩
 
@@ -57,8 +58,8 @@ theorem foursData_true :
   obtain ⟨h0, h1⟩ := (by simpa only [bAnd_iff] using ok25370 :
     fourK (FG.F 0) (HC.F 21) fw0 = true ∧ fourK (FG.F 1) (HC.F 34) fw1 = true)
   unfold foursData
-  rw [foursWit_of (by decide) (fours_tab (k := 0) (by norm_num)) (cent_tab (k := 21) (by norm_num)) h0,
-    foursWit_of (by decide) (fours_tab (k := 1) (by norm_num)) (cent_tab (k := 34) (by norm_num)) h1]
+  rw [foursWit_of (by decide) (fours_tab (k := 0) (by norm_num)) (LQT.TB.cent_tab (k := 21) (by norm_num)) h0,
+    foursWit_of (by decide) (fours_tab (k := 1) (by norm_num)) (LQT.TB.cent_tab (k := 34) (by norm_num)) h1]
   rfl
 
 end CFSG.KD.HS3850

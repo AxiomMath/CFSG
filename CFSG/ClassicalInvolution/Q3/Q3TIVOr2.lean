@@ -52,9 +52,9 @@ theorem twinProductCentral3_odd {n : ℕ} (hn : 3 ≤ n) : TwinProductCentral3 .
     ring
   have hsame : SameOrOrth (quadOdd n (GaloisField 3 1)) := by
     by_cases h3 : n = 3
-    · exact sameOrOrth_of_lt_eight Q3W.odd_gf3 (by rw [hdim]; omega)
-    · exact sameOrOrth_of_nine_le Q3W.odd_gf3
-        (nondegenerate_polarBilin_quadOdd n (GaloisField 3 1) Q3W.two_ne_zero_gf3)
+    · exact sameOrOrth_of_lt_eight Quasithin.Ch3E213M.OLB.odd_card_gf3 (by rw [hdim]; omega)
+    · exact sameOrOrth_of_nine_le Quasithin.Ch3E213M.OLB.odd_card_gf3
+        (nondegenerate_polarBilin_quadOdd n (GaloisField 3 1) two_ne_zero_gf3)
         (by rw [hdim]; omega)
   have hperf : Group.IsPerfect (modelUniv .POmegaOdd n 3 1 Nat.prime_three).K :=
     perfectK_of_admissible Nat.prime_three trivial hadm
@@ -64,7 +64,7 @@ theorem twinProductCentral3_odd {n : ℕ} (hn : 3 ≤ n) : TwinProductCentral3 .
       (t := .POmegaOdd) trivial hadm (by decide) (by decide) hR
   exact twinProductCentral3_of_ctx (tY := .POmegaOdd) (nY := n)
     (X := spinGroup (quadOdd n (GaloisField 3 1))) (D := oddDatum n (GaloisField 3 1)) rfl
-    Q3W.odd_gf3 (spinAction (quadOdd n (GaloisField 3 1))) (Q3TWY.centralQuot3_odd hn) hperf hsl
+    Quasithin.Ch3E213M.OLB.odd_card_gf3 (spinAction (quadOdd n (GaloisField 3 1))) (Q3TWY.centralQuot3_odd hn) hperf hsl
     hsame
 
 theorem twinProductCentral3_minus {n : ℕ} (hn : 4 ≤ n) : TwinProductCentral3 .POmegaMinus n := by
@@ -78,10 +78,10 @@ theorem twinProductCentral3_minus {n : ℕ} (hn : 4 ≤ n) : TwinProductCentral3
       (minusCoeffs 3 1).2) := by
     by_cases h4 : n = 4
     · subst h4
-      exact sameOrOrth_of_noOrth Q3W.odd_gf3 (fun F₀ F₁ hF =>
-        ModelFacts.TG3.false_of_orth_quadMinus_four3 Q3W.two_ne_zero_gf3 (minusCoeffs_irr 3 1)
+      exact sameOrOrth_of_noOrth Quasithin.Ch3E213M.OLB.odd_card_gf3 (fun F₀ F₁ hF =>
+        ModelFacts.TG3.false_of_orth_quadMinus_four3 two_ne_zero_gf3 (minusCoeffs_irr 3 1)
           (by rw [Q3W.card_gf3]; norm_num) F₀ F₁ hF)
-    · exact sameOrOrth_of_nine_le Q3W.odd_gf3
+    · exact sameOrOrth_of_nine_le Quasithin.Ch3E213M.OLB.odd_card_gf3
         (nondegenerate_polarBilin_quadMinus_of_finite n (GaloisField 3 1) (minusCoeffs_irr 3 1))
         (by rw [hdim]; omega)
   have hperf : Group.IsPerfect (modelUniv .POmegaMinus n 3 1 Nat.prime_three).K :=
@@ -93,7 +93,7 @@ theorem twinProductCentral3_minus {n : ℕ} (hn : 4 ≤ n) : TwinProductCentral3
       (t := .POmegaMinus) trivial hadm (by decide) (by decide) hR
   exact twinProductCentral3_of_ctx (tY := .POmegaMinus) (nY := n)
     (X := spinGroup (quadMinus n (GaloisField 3 1) (minusCoeffs 3 1).1 (minusCoeffs 3 1).2))
-    (D := Twisted.minusDatum n (minusCoeffs_irr 3 1)) rfl Q3W.odd_gf3
+    (D := Twisted.minusDatum n (minusCoeffs_irr 3 1)) rfl Quasithin.Ch3E213M.OLB.odd_card_gf3
     (spinAction (quadMinus n (GaloisField 3 1) (minusCoeffs 3 1).1 (minusCoeffs 3 1).2))
     (Q3TY.centralQuot3_minus hadm) hperf hsl hsame
 
@@ -105,8 +105,8 @@ theorem twinProductCentral3_plus {n : ℕ} (hn : 4 ≤ n) : TwinProductCentral3 
     ring
   have hsame : SameOrOrth (quadPlus n (GaloisField 3 1)) := by
     by_cases h4 : n = 4
-    · exact sameOrOrth_of_eight Q3W.odd_gf3 (by rw [hdim]; omega)
-    · exact sameOrOrth_of_nine_le Q3W.odd_gf3
+    · exact sameOrOrth_of_eight Quasithin.Ch3E213M.OLB.odd_card_gf3 (by rw [hdim]; omega)
+    · exact sameOrOrth_of_nine_le Quasithin.Ch3E213M.OLB.odd_card_gf3
         (nondegenerate_polarBilin_quadPlus n (GaloisField 3 1)) (by rw [hdim]; omega)
   have hperf : Group.IsPerfect (modelUniv .POmegaPlus n 3 1 Nat.prime_three).K :=
     perfectK_of_admissible Nat.prime_three trivial hadm
@@ -117,7 +117,7 @@ theorem twinProductCentral3_plus {n : ℕ} (hn : 4 ≤ n) : TwinProductCentral3 
       (t := .POmegaPlus) trivial hadm (by decide) (by decide) hR
   exact twinProductCentral3_of_ctx (tY := .POmegaPlus) (nY := n)
     (X := spinGroup (quadPlus n (GaloisField 3 1))) (D := plusDatum n (GaloisField 3 1) hn3)
-    (modelUniv_POmegaPlus_eq (p := 3) (f := 1) hn3) Q3W.odd_gf3
+    (modelUniv_POmegaPlus_eq (p := 3) (f := 1) hn3) Quasithin.Ch3E213M.OLB.odd_card_gf3
     (spinAction (quadPlus n (GaloisField 3 1))) (Q3TY.centralQuot3_plus hn) hperf hsl hsame
 
 end CFSG.ClassicalInvolution.Q3.Q3TIV

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,14 +35,6 @@ theorem map_eq_one_of_odd_closure {N A : Type*} [Group N] [CommGroup A] (f : N �
   rw [hgen] at hle
   obtain ⟨n, hn, h⟩ := hle (Subgroup.mem_top b)
   exact eq_one_of_pow_two_pow_of_odd hn (by rw [← map_pow, hb, map_one]) h
-
-theorem gl_comm_of_le_one {R : Type*} [CommRing R] {n : ℕ} (hn : n ≤ 1) (a b : GL (Fin n) R) :
-    a * b = b * a := by
-  apply Units.ext
-  ext i j
-  interval_cases n
-  · exact Fin.elim0 i
-  · simp [Matrix.mul_apply, Fin.fin_one_eq_zero i, Fin.fin_one_eq_zero j, mul_comm]
 
 variable {p : ℕ}
 
@@ -184,12 +178,6 @@ section Action
 variable {N : Type*} [Group N]
 
 omit hp in
-theorem pow_two_pow_of_mem {B : Subgroup N} (hB2 : IsPGroup 2 B) {b : N} (hb : b ∈ B) :
-    ∃ m : ℕ, b ^ 2 ^ m = 1 := by
-  obtain ⟨m, hm⟩ := hB2 ⟨b, hb⟩
-  exact ⟨m, by simpa using congrArg Subtype.val hm⟩
-
-omit hp in
 theorem gl2_not_comm {Γ : Type*} [Group Γ] (ψ : N →* Γ) {B : Subgroup N} (hB2 : IsPGroup 2 B)
     {x : N} (hx3 : x ^ 3 = 1) (hNB : ∀ n : N, ∃ b ∈ B, ∃ k : ℕ, n = b * x ^ k)
     (hgen : Subgroup.closure {y : N | Odd (orderOf y)} = ⊤) (hne : ∃ b ∈ B, ψ b ≠ 1) :
@@ -201,7 +189,7 @@ theorem gl2_not_comm {Γ : Type*} [Group Γ] (ψ : N →* Γ) {B : Subgroup N} (
     obtain ⟨b, hb, k, rfl⟩ := hNB y
     have hcomm : Commute (ψ b) (ψ x ^ k) :=
       Commute.pow_right (show Commute (ψ b) (ψ x) from (hc b hb).symm) k
-    obtain ⟨m, hm⟩ := pow_two_pow_of_mem hB2 hb
+    obtain ⟨m, hm⟩ := exists_pow_two_pow_eq_one hB2 hb
     set n := orderOf (b * x ^ k) with hn
     have h1 : ψ b ^ n * (ψ x ^ k) ^ n = 1 := by
       rw [← hcomm.mul_pow, ← map_pow, ← map_mul, ← map_pow, pow_orderOf_eq_one, map_one]
@@ -225,7 +213,7 @@ theorem gl2_not_comm {Γ : Type*} [Group Γ] (ψ : N →* Γ) {B : Subgroup N} (
   have h3 : ψ b₀ ^ 3 = 1 := by
     rw [← hj, ← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast,
       ← map_pow, hx3, map_one, _root_.one_zpow]
-  obtain ⟨m, hm⟩ := pow_two_pow_of_mem hB2 hb₀
+  obtain ⟨m, hm⟩ := exists_pow_two_pow_eq_one hB2 hb₀
   exact hne₀ (eq_one_of_pow_two_pow_of_odd (by decide) (by rw [← map_pow, hm, map_one]) h3)
 
 theorem eq_zero_of_mulVec_eq_zero (X : GL (Fin 2) (ZMod p)) {w : Fin 2 → ZMod p}
@@ -321,7 +309,7 @@ theorem gl2_irreducible (hp2 : p ≠ 2) (ψ : N →* GL (Fin 2) (ZMod p)) {B : S
           exact hcmul m n) }
     have key : ∀ b ∈ B, ψ b = 1 := by
       intro b hb
-      obtain ⟨m, hm⟩ := pow_two_pow_of_mem hB2 hb
+      obtain ⟨m, hm⟩ := exists_pow_two_pow_eq_one hB2 hb
       have hl : lam b = 1 := map_eq_one_of_odd_closure lam hgen hm
       have hd : (Matrix.GeneralLinearGroup.det.comp ψ) b = 1 :=
         map_eq_one_of_odd_closure _ hgen hm

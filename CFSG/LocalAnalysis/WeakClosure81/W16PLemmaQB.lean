@@ -29,7 +29,7 @@ private theorem exists_mem_mul_inv_mem_centralizer_of_coboundary
     intro heq
     apply q.not_isPGroup
     rw [heq, sup_idem]
-    exact CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian q.hyp.elemAbelian₀
+    exact G92.isPGroup_two_of_elem q.hyp.elemAbelian₀
   have hVcomm : ∀ v ∈ V, ∀ w ∈ V, v * w = w * v := fun v hv w hw =>
     congrArg Subtype.val (q.hyp.h6.elemAbelian.1.is_comm.comm ⟨v, hv⟩ ⟨w, hw⟩)
   have hτV₀ : ∀ v ∈ V₀, v * τ = τ * v := fun v hv =>

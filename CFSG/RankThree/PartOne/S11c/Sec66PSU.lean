@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartOne.S11c.Sec66Conj
 public import CFSG.RankThree.PartOne.KC.EvenUnitaryFiveFieldActor
 public import CFSG.RankThree.Classical.SteinbergBTHigherUnitaryPrimeSubfield
 public import CFSG.RankThree.PartOne.S11d.OutUnitary
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -130,7 +131,7 @@ theorem lieModel_fixRes_fieldHom {n p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {σ 
     push Not at this
     exact this
   have hZ : Subgroup.center (primeFormP h₀ ((1 : GL (Fin n) (fixSubfield σ)) :
-      Matrix (Fin n) (Fin n) (fixSubfield σ))) = ⊥ := center_eq_bot_of_simple' hnab
+      Matrix (Fin n) (Fin n) (fixSubfield σ))) = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   let eN : ↥N ⧸ Subgroup.center ↥N ≃* primeFormP h₀ ((1 : GL (Fin n) (fixSubfield σ)) :
       Matrix (Fin n) (Fin n) (fixSubfield σ)) :=
     (centerQuotientCongr eJ.symm).trans (centerQuotientEquivSelf hZ)

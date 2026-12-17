@@ -52,17 +52,6 @@ public theorem CFSG.subgroup_le_centralizer_fitting_of_le_centralizer_pCores
   exact subgroup_le_centralizer_iSup_of_le_centralizer
     (fun q : (Nat.card G).primeFactors.attach => pCore q.1.1 G) h
 
-public theorem CFSG.fitting_pCore_le_sylow
-    {G : Type u} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (S : Sylow p G) :
-    pCore p G ≤ (S : Subgroup G) := by
-  have hsup_p : IsPGroup p (((S : Subgroup G) ⊔ pCore p G : Subgroup G)) := by
-    exact IsPGroup.to_sup_of_normal_right (p := p) (H := (S : Subgroup G))
-      (K := pCore p G) S.isPGroup (pCore_isPGroup (G := G) (p := p))
-  have hEq : (((S : Subgroup G) ⊔ pCore p G : Subgroup G)) = (S : Subgroup G) :=
-    le_antisymm (S.maximal_isPGroup.le_of_ge hsup_p le_sup_left) le_sup_left
-  exact sup_eq_left.mp hEq
-
 public theorem CFSG.pSubgroup_le_centralizer_pCore_of_cyclic_sylow_fitting
     {G : Type u} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {P : Subgroup G} (hPp : IsPGroup p P)
@@ -71,7 +60,7 @@ public theorem CFSG.pSubgroup_le_centralizer_pCore_of_cyclic_sylow_fitting
   classical
   obtain ⟨S, hP_le_S⟩ := IsPGroup.exists_le_sylow (G := G) (p := p) hPp
   have hcore_le_S : pCore p G ≤ (S : Subgroup G) :=
-    fitting_pCore_le_sylow S
+    BenderSuzuki.External.hkt_pCore_le_sylow S
   intro x hxP
   rw [Subgroup.mem_centralizer_iff]
   intro y hyCore
@@ -211,7 +200,7 @@ public theorem CFSG.centralizer_fittingSubgroup_le_fittingSubgroup_of_solvable
           have hnorm : (fittingSubgroupOf (G := H) C).Normal :=
             fittingSubgroupOf_normal (G := H) C (by infer_instance)
           have hnil : Group.IsNilpotent (fittingSubgroupOf (G := H) C) :=
-            fittingSubgroupOf_isNilpotent (G := H) C
+            OddStandard.HigherRank.YamadaG23.litFit_nilpotent (Γ := H) C
           exact le_sSup ⟨hnorm, hnil⟩
 
         refine (Subgroup.mem_centralizer_iff
@@ -250,3 +239,80 @@ public theorem CFSG.centralizer_fittingSubgroup_le_fittingSubgroup_of_solvable
 
   have : P (Nat.card G) := hP (Nat.card G)
   simpa using this G rfl hsolv
+
+section
+
+/-- Helper lemma extracted from `faithful_on_fitting_of_coprime`:
+If a group element `a` acts trivially on the Fitting subgroup of `G`,
+and its order is coprime to `|G|`, then it acts trivially on all of `G`. -/
+public theorem CFSG.element_actsTrivially_of_centralizes_fitting_of_coprime
+    {G A : Type*} [Group G] [Finite G] [Group A] [MulDistribMulAction A G]
+    (hsolv : Group.IsSolvable G) (hcoprime : Nat.Coprime (Nat.card A) (Nat.card G))
+    (a : A) (ha_fitting : ∀ f : fittingSubgroup G, a • (f : G) = (f : G)) :
+    ∀ g : G, a • g = g := by
+  classical
+  have hcop_a : Nat.Coprime (orderOf a) (Nat.card G) :=
+    Nat.Coprime.of_dvd_left (orderOf_dvd_natCard a) hcoprime
+  intro g
+  set x : G := g⁻¹ * (a • g) with hx_def
+  have hx_centralizer :
+      x ∈ Subgroup.centralizer (fittingSubgroup G : Set G) := by
+    refine (Subgroup.mem_centralizer_iff (g := x) (s := (fittingSubgroup G : Set G))).2 ?_
+    intro f hf
+    have hf_fix : a • (f : G) = f := ha_fitting ⟨f, hf⟩
+    have hconj : g * f * g⁻¹ ∈ fittingSubgroup G :=
+      (inferInstance : (fittingSubgroup G).Normal).conj_mem f hf g
+    have hconj_fix : a • (g * f * g⁻¹) = g * f * g⁻¹ :=
+      ha_fitting ⟨g * f * g⁻¹, hconj⟩
+    have hconj_eq : g * f * g⁻¹ = (a • g) * f * (a • g)⁻¹ := by
+      have : (a • g) * f * (a • g)⁻¹ = g * f * g⁻¹ := by
+        simpa [smul_mul', smul_inv', hf_fix, mul_assoc] using hconj_fix
+      simpa using this.symm
+    have h1 : g * f * g⁻¹ * (a • g) = (a • g) * f := by
+      calc
+        g * f * g⁻¹ * (a • g) = ((a • g) * f * (a • g)⁻¹) * (a • g) := by
+          simpa [mul_assoc] using congrArg (fun t => t * (a • g)) hconj_eq
+        _ = (a • g) * f := by simp [mul_assoc]
+    have h2 : f * g⁻¹ * (a • g) = g⁻¹ * (a • g) * f := by
+      have := congrArg (fun t : G => g⁻¹ * t) h1
+      simpa [mul_assoc] using this
+    simpa [hx_def, mul_assoc] using h2
+  have hx_mem_F : x ∈ fittingSubgroup G :=
+    (centralizer_fittingSubgroup_le_fittingSubgroup_of_solvable (G := G) hsolv) hx_centralizer
+  have hx_fix : a • x = x := by
+    have := ha_fitting ⟨x, hx_mem_F⟩
+    simpa using this
+  have hx_fix_pow : ∀ n : ℕ, (a ^ n) • x = x := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih => simp [pow_succ, mul_smul, hx_fix, ih]
+  have ha_g : a • g = g * x := by simp [hx_def]
+  have hpow : ∀ n : ℕ, (a ^ n) • g = g * x ^ n := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      calc
+        (a ^ (n + 1)) • g = (a ^ n) • (a • g) := by simp [pow_succ, mul_smul]
+        _ = (a ^ n) • (g * x) := by simp [ha_g]
+        _ = ((a ^ n) • g) * ((a ^ n) • x) := by simp [smul_mul']
+        _ = (g * x ^ n) * x := by simp [ih, hx_fix_pow n]
+        _ = g * x ^ (n + 1) := by simp [pow_succ, mul_assoc]
+  have hx_pow_order : x ^ orderOf a = 1 := by
+    have ha_pow : a ^ orderOf a = (1 : A) := pow_orderOf_eq_one a
+    have : g = g * x ^ orderOf a := by
+      calc
+        g = (1 : A) • g := by simp
+        _ = (a ^ orderOf a) • g := by simp [ha_pow]
+        _ = g * x ^ orderOf a := hpow (orderOf a)
+    have := congrArg (fun t : G => g⁻¹ * t) this
+    simpa [mul_assoc] using this.symm
+  have h_order_dvd : orderOf x ∣ orderOf a :=
+    (orderOf_dvd_iff_pow_eq_one).2 hx_pow_order
+  have h_order_one : orderOf x = 1 :=
+    Nat.eq_one_of_dvd_coprimes hcop_a h_order_dvd (orderOf_dvd_natCard x)
+  have hx_one : x = 1 := (orderOf_eq_one_iff).1 h_order_one
+  simp [hx_one, ha_g]
+
+end

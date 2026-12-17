@@ -89,7 +89,7 @@ theorem linkedIn_of_layer {F : Set (Subgroup M)} (hF : ∀ R ∈ F, ∀ g : M, c
       ⟨y, hΛL R₁ hR₁Λ hy⟩
     exact congrArg Subtype.val this.symm
   have hLM₀ : L ≤ M₀ := by
-    rcases normal_eq_top_or_le_center hLq hM₀normal with h | h
+    rcases LocalAnalysis.GLTheoremB.MovingAround.Claims139.quasisimple_normal hLq hM₀normal with h | h
     · exact Subgroup.subgroupOf_eq_top.mp h
     · exact absurd h (hnoncentral M₀ hM₀L (le_iSup (fun R : ↥Λ => R.1) ⟨R₁, hR₁Λ⟩))
   have hLHH' : L ≤ H ⊔ H' := hLM₀.trans (iSup_le fun R => hle_sup R.1 R.2)
@@ -117,7 +117,7 @@ theorem linkedIn_of_layer {F : Set (Subgroup M)} (hF : ∀ R ∈ F, ∀ g : M, c
     exact (Subgroup.mem_normalizer_iff.mp (hnormlz (hLHH' g.2)) n).mp hn
   have hR₁H : R₁ ≤ H := le_iSup (fun R : ↥B => R.1) ⟨R₁, hR₁B⟩
   have hLH : L ≤ H := by
-    rcases normal_eq_top_or_le_center hLq hHnormal with h | h
+    rcases LocalAnalysis.GLTheoremB.MovingAround.Claims139.quasisimple_normal hLq hHnormal with h | h
     · exact Subgroup.subgroupOf_eq_top.mp h
     · exact absurd h (hnoncentral H hHL hR₁H)
   by_contra hnl

@@ -15,11 +15,6 @@ section Generic
 
 variable {Γ : Type*} [Group Γ] [Finite Γ]
 
-theorem mem_commV_of_conj_ch615 {V : Type*} [CommGroup V] {X : Subgroup (MulAut V)}
-    {t : MulAut V} (ht : ∀ x ∈ X, t * x * t⁻¹ ∈ X) {w : V} (hw : w ∈ commV X) :
-    t w ∈ commV X :=
-  CFSG.Quasithin.commV_apply_mem_of_normalizes ht hw
-
 theorem exists_fix_ch615 {V : Type*} [CommGroup V] [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
     {P : Subgroup (MulAut V)} (hP : IsPGroup 2 P) {W : Subgroup V} (hW : W ≠ ⊥)
     (hPW : ∀ p ∈ P, ∀ w ∈ W, p w ∈ W) : ∃ w ∈ W, w ≠ 1 ∧ ∀ p ∈ P, p w = w := by
@@ -54,22 +49,6 @@ end Generic
 
 variable {G : Type} [Group G] [Finite G] {T M L V H : Subgroup G} {n : ℕ}
 
-omit [Finite G] in
-theorem autI_commutator_ch615 {V : Subgroup G} (hV : IsElemAbelian 2 V) {A B : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (V : Set G)) (hB : B ≤ Subgroup.normalizer (V : Set G)) :
-    autI hV ⁅A, B⁆ = ⁅autI hV A, autI hV B⁆ := by
-  have hAB : ⁅A, B⁆ ≤ Subgroup.normalizer (V : Set G) :=
-    Subgroup.commutator_le.2 fun a ha b hb => by
-      rw [commutatorElement_def]
-      exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ (hA ha) (hB hb))
-        (Subgroup.inv_mem _ (hA ha))) (Subgroup.inv_mem _ (hB hb))
-  unfold autI
-  rw [← Subgroup.map_commutator]
-  congr 1
-  apply Subgroup.map_injective (Subgroup.normalizer (V : Set G)).subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA,
-    Subgroup.map_subgroupOf_eq_of_le hB, Subgroup.map_subgroupOf_eq_of_le hAB]
-
 namespace Cx615C
 
 theorem isSylowTwoOf_autI_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 2 (UX615 T L H)) :
@@ -78,7 +57,7 @@ theorem isSylowTwoOf_autI_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 2
   have hXN : borelL T L ⊔ H ≤ Subgroup.normalizer (UX615 T L H : Set G) :=
     le_normalizer_conjClosure _ _
   have hsyl : IsSylowTwoOf T (borelL T L ⊔ H) := c.hyp.toHyp5_0_1.isSylowTwoOf hTX
-  have := Setup.Wreath.isSylowTwoOf_map_hom hsyl (convHom hU _ hXN)
+  have := A38c7.isSylowTwoOf_map_hom_range hsyl (convHom hU _ hXN)
   rwa [range_convHom, ← autI_eq_map_convHom hU hXN hTX] at this
 
 theorem isPGroup_autI_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 2 (UX615 T L H)) :

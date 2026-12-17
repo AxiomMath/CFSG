@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SmithB42Holds
 public import CFSG.Quasithin.Background.SmithB51Assembly
 public import CFSG.Quasithin.EmptyFaithfulMultiple.TheoremEInputs
+import CFSG.Shared.Quasithin.H13.VolII16SL3
 
 public section
 
@@ -20,7 +21,7 @@ theorem asB56_of_b51
     (hB51 : AsB51) : AsB56 :=
   FFC.asB56_of_exc_b59 B15P4.asB15Part4 hB51 asB42_holds asA21SQTKSection
       (FFC.b57Exc_of B15P4.asB15Part4 hB51 asA21SQTKSection)
-      (SmithB57.b59Last_holds hB51 asB42_holds asA21SQTKSection) asI16Cover_of
+      (SmithB57.b59Last_holds hB51 asB42_holds asA21SQTKSection) H13.VolI.asI16Cover_holds
 
 end CFSG.Quasithin
 

@@ -1,6 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81S7a
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -21,10 +28,6 @@ namespace Data
 
 variable {d : Data H₁}
 
-omit [Finite H] in
-theorem _root_.CFSG.ComponentClassification.GSThmB.Eight.conj_mul_distrib_right (n x y : H) :
-    n * (x * y) * n⁻¹ = (n * x * n⁻¹) * (n * y * n⁻¹) := by group
-
 theorem conj_c_asigma : h.x * d.g * (h.a * d.sigma) * (h.x * d.g)⁻¹ = d.b := by
   rw [← conj_b]; group
 
@@ -34,7 +37,7 @@ theorem conj_c_a (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement) (hCF23 : 
     h.x * d.g * h.a * (h.x * d.g)⁻¹ = d.tau := by
   have h1 : d.g * h.a * d.g⁻¹ = h.a * d.tau := by
     have h2 : d.g⁻¹ * (h.a * d.tau) * d.g = h.a := by
-      rw [Eight.conj_mul_distrib, d.a_g, d.tau_g, mul_assoc, d.tau_sq, mul_one]
+      rw [conj_mul_distrib, d.a_g, d.tau_g, mul_assoc, d.tau_sq, mul_one]
     calc d.g * h.a * d.g⁻¹ = d.g * (d.g⁻¹ * (h.a * d.tau) * d.g) * d.g⁻¹ := by rw [h2]
       _ = h.a * d.tau := by group
   have h2 : h.x * (h.a * d.tau) * h.x⁻¹ = d.tau := by
@@ -50,7 +53,7 @@ theorem conj_c_sigma (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
         h.x * d.g * (h.a * (h.a * d.sigma)) * (h.x * d.g)⁻¹ := by
         rw [← mul_assoc h.a h.a d.sigma, haa, one_mul]
     _ = (h.x * d.g * h.a * (h.x * d.g)⁻¹) * (h.x * d.g * (h.a * d.sigma) * (h.x * d.g)⁻¹) :=
-        Eight.conj_mul_distrib_right (h.x * d.g) h.a (h.a * d.sigma)
+        conj_mul_eq_mul_conj (h.x * d.g) h.a (h.a * d.sigma)
     _ = d.tau * d.b := by rw [conj_c_a hB1 hB6 hCF23 hCF24 hCFc hCF1 hCF2 F, conj_c_asigma]
 
 theorem centralizer_asigma_le_normalizer_L :
@@ -86,8 +89,8 @@ theorem centralizer_asigma_le_normalizer_L :
   have hwK : c * w * c⁻¹ ∈ normalizer (h.K : Set H) := by
     rw [← H₁.kloc.V_eq_K]
     exact mem_normalizer_layerIn hwB
-  refine Eight.mem_normalizer_of_conj_mem fun y hy => ?_
-  rw [mem_conjugate_iff] at hy ⊢
+  refine StandardType.mem_normalizer_of_forall_conj_mem fun y hy => ?_
+  rw [SolAltLit.mem_conjugate_iff_conj] at hy ⊢
   have h1 := (mem_normalizer_iff.mp (inv_mem hwK) _).mp hy
   rwa [show (c * w * c⁻¹)⁻¹ * (c * y * c⁻¹) * (c * w * c⁻¹)⁻¹⁻¹ = c * (w⁻¹ * y * w) * c⁻¹ by
     group] at h1
@@ -121,24 +124,24 @@ theorem sigma_mem_E32 {A : Subgroup H} (hAU : A ≤ h.U81 v) (hA2 : ∀ e ∈ A,
   have hσF := d.F32_le_centralizer_sigma I.rk I.j I.c I.b1 I.b6 I.cf23 I.cf24 I.cfc I.cf1 I.cf2 F
   have hc : ∀ x ∈ A, ∀ y ∈ zpowers d.sigma, x * y = y * x := by
     intro x hx y hy
-    rcases eq_one_or_of_mem_zpowers_of_mul_self d.sigma_mul_self hy with rfl | rfl
+    rcases mem_zpowers_involution d.sigma_mul_self hy with rfl | rfl
     · rw [one_mul, mul_one]
     · exact (mem_centralizer_singleton_iff.mp (hσF (hAF hx)))
   have hdisj : A ⊓ zpowers d.sigma = ⊥ := by
     rw [eq_bot_iff]
     intro y hy
-    rcases eq_one_or_of_mem_zpowers_of_mul_self d.sigma_mul_self (mem_inf.mp hy).2 with h1 | h1
+    rcases mem_zpowers_involution d.sigma_mul_self (mem_inf.mp hy).2 with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ (mem_inf.mp hy).1) hσA
   have hσ1 : d.sigma ≠ 1 := fun h1 => hσA (h1 ▸ one_mem _)
   have hcσ : Nat.card (zpowers d.sigma) = 2 := by
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime (by rw [pow_two]; exact d.sigma_mul_self) hσ1
-  have hcard := Seven.card_sup_of_commute hc hdisj
+  have hcard := card_sup_eq_mul hc hdisj
   rw [hA32, hcσ] at hcard
   have hsq : ∀ w ∈ A ⊔ zpowers d.sigma, w * w = 1 := by
     refine Seven.sup_sq_eq_one hA2 (fun w hw => ?_) hc
-    rcases eq_one_or_of_mem_zpowers_of_mul_self d.sigma_mul_self hw with rfl | rfl
+    rcases mem_zpowers_involution d.sigma_mul_self hw with rfl | rfl
     · rw [one_mul]
     · exact d.sigma_mul_self
   have := d.card_elem_le I.rk (sup_le hAS (zpowers_le.mpr d.sigma_mem_S)) hsq
@@ -155,7 +158,7 @@ theorem exists_mem_E32_P {A : Subgroup H} (hAU : A ≤ h.U81 v) (hA2 : ∀ e ∈
     d.D_comm_R0 F x (mem_inf.mp hx).2 y (mem_inf.mp hy).2
   have hdD : (A ⊓ h.D) ⊓ (A ⊓ d.R0) = ⊥ :=
     eq_bot_iff.mpr ((inf_le_inf inf_le_right inf_le_right).trans (d.D_inf_R0 I.cf1 I.cf2 F).le)
-  have hcard := Seven.card_sup_of_commute hcD hdD
+  have hcard := card_sup_eq_mul hcD hdD
   rw [← hsplit, hA32] at hcard
   have hD4 := d.card_elem_D I.rk I.cf1 I.cf2 F (inf_le_right : A ⊓ h.D ≤ h.D)
     (fun x hx => hA2 x (mem_inf.mp hx).1)
@@ -164,15 +167,15 @@ theorem exists_mem_E32_P {A : Subgroup H} (hAU : A ≤ h.U81 v) (hA2 : ∀ e ∈
     intro r hr
     obtain ⟨π, hπ, hr' | hr'⟩ := d.mem_R0_cases (mem_inf.mp hr).2
     · subst hr'
-      exact mem_sup_left (mem_inf.mpr ⟨(mem_inf.mp hr).1, hπ⟩)
+      exact Subgroup.mem_sup_left (mem_inf.mpr ⟨(mem_inf.mp hr).1, hπ⟩)
     · have hπA : π ∈ A := by
         have := mul_mem (mem_inf.mp hr).1 (inv_mem hσA)
         rwa [hr', mul_inv_cancel_right] at this
       rw [hr']
-      exact mul_mem (mem_sup_left (mem_inf.mpr ⟨hπA, hπ⟩)) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨hπA, hπ⟩)) (Subgroup.mem_sup_right (mem_zpowers _))
   have hc2 : ∀ x ∈ A ⊓ h.P, ∀ y ∈ zpowers d.sigma, x * y = y * x := by
     intro x hx y hy
-    rcases eq_one_or_of_mem_zpowers_of_mul_self d.sigma_mul_self hy with rfl | rfl
+    rcases mem_zpowers_involution d.sigma_mul_self hy with rfl | rfl
     · rw [one_mul, mul_one]
     · exact (hσP x (mem_inf.mp hx).2).symm
   have h1 := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute _ _ hc2).1
@@ -232,28 +235,28 @@ theorem isSylowIn_R (h6 : ∃ c : H, c⁻¹ * (h.a * d.sigma) * c = d.z * d.sigm
       rw [MulAut.smul_def, ← map_inv, MulAut.conj_apply, inv_inv]
     have hFg : conjugate h.F32 g ≤ h.U81 v := by
       intro f hf
-      rw [mem_conjugate_iff] at hf
+      rw [SolAltLit.mem_conjugate_iff_conj] at hf
       have := hmem _ (hTU' (hFT hf))
       rwa [show g⁻¹ * (g * f * g⁻¹) * g = f by group] at this
     have hgF : g ∈ normalizer (h.F32 : Set H) := by
       have heq := weaklyClosed_F hv I g hFg
-      refine Eight.mem_normalizer_of_conj_mem fun x hx => ?_
-      rw [← heq, mem_conjugate_iff, show g * (g⁻¹ * x * g) * g⁻¹ = x by group]
+      refine StandardType.mem_normalizer_of_forall_conj_mem fun x hx => ?_
+      rw [← heq, SolAltLit.mem_conjugate_iff_conj, show g * (g⁻¹ * x * g) * g⁻¹ = x by group]
       exact hx
     have hTg : conjugate T g ≤ h.U81 v := fun u hu => by
-      rw [mem_conjugate_iff] at hu
+      rw [SolAltLit.mem_conjugate_iff_conj] at hu
       have := hmem _ (hTU' hu)
       rwa [show g⁻¹ * (g * u * g⁻¹) * g = u by group] at this
     have hTgC : ∀ u ∈ conjugate T g, u * (g⁻¹ * (h.a * d.sigma) * g) =
         (g⁻¹ * (h.a * d.sigma) * g) * u := by
       intro u hu
-      rw [mem_conjugate_iff] at hu
+      rw [SolAltLit.mem_conjugate_iff_conj] at hu
       have h1 := mem_centralizer_singleton_iff.mp (hTC hu)
       calc u * (g⁻¹ * (h.a * d.sigma) * g) = g⁻¹ * ((g * u * g⁻¹) * (h.a * d.sigma)) * g := by
             group
         _ = g⁻¹ * ((h.a * d.sigma) * (g * u * g⁻¹)) * g := by rw [h1]
         _ = (g⁻¹ * (h.a * d.sigma) * g) * u := by group
-    have hcardT : Nat.card T = Nat.card (conjugate T g) := (Eight.card_conjugate' T g).symm
+    have hcardT : Nat.card T = Nat.card (conjugate T g) := (GH74.GLS.Stage1.Thm3.Sec8.conjugate_card T g).symm
     rcases conj_asigma_cases hv I F h3 hgF with h1 | h1 <;> rw [h1] at hTgC
     · rw [hcardT]
       refine Subgroup.card_le_of_le fun u hu => mem_inf.mpr ⟨hTg hu, ?_⟩
@@ -261,7 +264,7 @@ theorem isSylowIn_R (h6 : ∃ c : H, c⁻¹ * (h.a * d.sigma) * c = d.z * d.sigm
     ·
       have hle : conjugate (conjugate T g) y₂⁻¹ ≤ R := by
         intro u hu
-        rw [mem_conjugate_iff, inv_inv] at hu
+        rw [SolAltLit.mem_conjugate_iff_conj, inv_inv] at hu
         refine mem_inf.mpr ⟨?_, mem_centralizer_singleton_iff.mpr ?_⟩
         · have h2 := mul_mem (mul_mem hy₂U (hTg hu)) (inv_mem hy₂U)
           rwa [show y₂ * (y₂⁻¹ * u * y₂) * y₂⁻¹ = u by group] at h2
@@ -273,7 +276,7 @@ theorem isSylowIn_R (h6 : ∃ c : H, c⁻¹ * (h.a * d.sigma) * c = d.z * d.sigm
             _ = y₂ * ((d.z * d.sigma) * (y₂⁻¹ * u * y₂)) * y₂⁻¹ := by rw [h2]
             _ = y₂ * (d.z * d.sigma) * y₂⁻¹ * u := by group
             _ = h.a * d.sigma * u := by rw [hza]
-      rw [hcardT, ← Eight.card_conjugate' (conjugate T g) y₂⁻¹]
+      rw [hcardT, ← GH74.GLS.Stage1.Thm3.Sec8.conjugate_card (conjugate T g) y₂⁻¹]
       exact Subgroup.card_le_of_le hle
   have hF2 : IsPGroup 2 h.F32 := h.toHyp52.isPGroup_S.to_le h.F32_le_S
   obtain ⟨T₀, hT₀⟩ := (hF2.comap_subtype (K := C)).exists_le_sylow
@@ -285,7 +288,7 @@ theorem isSylowIn_R (h6 : ∃ c : H, c⁻¹ * (h.a * d.sigma) * c = d.z * d.sigm
   obtain ⟨T₂, hT₂⟩ := (hRP.comap_subtype (K := C)).exists_le_sylow
   refine ⟨hRC, T₂, le_antisymm ?_ hT₂⟩
   have hRcard : Nat.card (R.subgroupOf C) = Nat.card R := by
-    rw [Six.card_subgroupOf_eq, inf_eq_left.mpr hRC]
+    rw [natCard_subgroupOf_eq_inf, inf_eq_left.mpr hRC]
   have hT₂card : Nat.card (T₂ : Subgroup ↥C) = Nat.card (T₀ : Subgroup ↥C) := by
     rw [Sylow.card_eq_multiplicity, Sylow.card_eq_multiplicity]
   refine (eq_of_le_of_card_ge hT₂ ?_).symm.le

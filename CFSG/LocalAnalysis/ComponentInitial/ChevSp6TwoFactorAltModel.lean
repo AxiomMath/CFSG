@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6TwoFactorAction
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
+import CFSG.Shared.Mathlib.FieldTheory.Finite.GaloisField_2
 
 public section
 
@@ -125,7 +129,7 @@ theorem exists_tensor_model_of_sym (hW : finrank (ZMod 2) W = 9) :
       · rw [h, AddSubgroup.card_bot] at hcard
         norm_num at hcard
       · exact fun B hB => (h B).1 hB
-      · rw [h, AddSubgroup.card_top, card_symThree] at hcard
+      · rw [h, AddSubgroup.card_top, SymThreeCosetData.card_sym] at hcard
         norm_num at hcard
     apply symThreeDiag_congr_sub_ne_zero
     apply hdiag0
@@ -138,7 +142,7 @@ end Nine
 
 @[expose] def alphaHat (α : S ≃* S) : Ehat ≃* Ehat :=
   SemidirectProduct.congr (MulEquiv.prodCongr α α) (MulEquiv.refl _) fun ε => by
-    rcases mult_two_cases ε with rfl | rfl
+    rcases zmodTwo_cases ε with rfl | rfl
     · exact MulEquiv.ext fun k => rfl
     · exact MulEquiv.ext fun k => rfl
 
@@ -276,7 +280,7 @@ theorem exists_model_of_two_factor9 (hC : Nat.card C = 2 ^ 9) (κ : F →* MulAu
     intro y
     change (alphaHat α (Ω₀ y)).right = χ y
     rw [alphaHat_right]
-    rcases mult_two_cases (χ y) with h | h
+    rcases zmodTwo_cases (χ y) with h | h
     · have hy : y ∈ D := by rw [← hχ]; exact h
       rw [h, show y = ((⟨y, hy⟩ : D) : Y) from rfl, hΩD]
       rfl
@@ -326,7 +330,7 @@ theorem exists_model_of_two_factor9 (hC : Nat.card C = 2 ^ 9) (κ : F →* MulAu
     intro r hr q x
     rw [map_mul, map_mul, mul_apply_eq_comp, map_mul, hΩR r hr, one_mul, hRtriv r hr, hΦQ]
   intro f x
-  rcases mult_two_cases (χ (θ f)) with h | h
+  rcases zmodTwo_cases (χ (θ f)) with h | h
   · have hf : f ∈ D.comap θ := by
       rw [mem_comap, ← hχ]
       exact h
@@ -334,7 +338,7 @@ theorem exists_model_of_two_factor9 (hC : Nat.card C = 2 ^ 9) (κ : F →* MulAu
     exact hinner r hr q x
   · have hf : f * a ∈ D.comap θ := by
       rw [mem_comap, ← hχ, MonoidHom.mem_ker, map_mul, map_mul, h, hχa]
-      exact ofAdd_one_mul_ofAdd_one
+      exact ofAdd_one_mul_self
     obtain ⟨r, hr, q, hrq⟩ := hRQmul (f * a) hf
     have hfeq : f = r * q * a := by
       rw [← hrq, mul_assoc, ha, mul_one]

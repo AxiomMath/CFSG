@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.A1cA133Two
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -49,21 +51,12 @@ theorem hom_eq_one_of_sl2_three {L A : Type*} [Group L] [Group A] (π : L →* S
   rw [map_mul, map_inv, MonoidHom.mem_ker.1 hk, inv_one, one_mul] at h2
   simpa using h2
 
-theorem matrix_eq_one_or_neg_one_of_sq_eq_one {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
-    {M : Matrix (Fin 2) (Fin 2) F} (hM : M * M = 1) (hdet : M.det = 1) : M = 1 ∨ M = -1 := by
-  by_contra hcon
-  push Not at hcon
-  have h3 := det_eq_neg_one_of_sq_eq_one hM hcon.1 hcon.2
-  rw [hdet] at h3
-  apply h2
-  linear_combination h3
-
 theorem sl2_eq_negOne_of_sq_eq_one_three {g : SL(2, ZMod 3)} (hg : g * g = 1) (hg1 : g ≠ 1) :
     g = sl2NegOne 3 := by
   have h2 : (2 : ZMod 3) ≠ 0 := by decide
   have hM : (g : Matrix (Fin 2) (Fin 2) (ZMod 3)) * g = 1 := by
     simpa using congrArg Subtype.val hg
-  rcases matrix_eq_one_or_neg_one_of_sq_eq_one h2 hM g.2 with h | h
+  rcases fin_two_eq_one_or_eq_neg_one h2 hM g.2 with h | h
   · exact absurd (Subtype.ext h) hg1
   · apply Subtype.ext
     rw [h]
@@ -100,7 +93,7 @@ theorem exists_actGL {P : Subgroup L} [P.Normal] (hP : IsPOnePlusTwo p ↥P) :
     rw [hPcard, CFSG.IsExtraspecial.center_order_p p ↥P] at h1
     have h3 : p ^ 3 = p ^ 2 * p := by ring
     exact (Nat.eq_of_mul_eq_mul_right hp.out.pos (h3.symm.trans h1)).symm
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := p) hVcomm hVpow hVcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := p) hVcomm hVpow hVcard
   let ε := CFSG.SectionRank.Ccomm.elemAutEquivGL e
   refine ⟨ε.toMonoidHom.comp (actV P), fun g => ?_, fun g => ?_⟩
   · rw [← actV_eq_one_iff]

@@ -21,9 +21,6 @@ omit [Finite G] in
 theorem conj_Z_mem (hc : Ctx M Q Z B) {k z : G} (hk : k ∈ M) (hz : z ∈ Z) : k * z * k⁻¹ ∈ Z :=
   (Subgroup.mem_normalizer_iff.mp (hc.hyp.Z_normal.2 hk) z).mp hz
 
-theorem comm_mem_Z_of_Q (hc : Ctx M Q Z B) {x y : G} (hx : x ∈ Q) (hy : y ∈ Q) : ⁅x, y⁆ ∈ Z :=
-  hc.hyp.toHyp79.comm_mem_V hx hy
-
 theorem Q1_mul_right (hc : Ctx M Q Z B) {y q : G} (hy : y ∈ M) (hq : q ∈ Q) :
     Q1 hc (y * q) = Q1 hc y := by
   have hyq : y * q ∈ M := M.mul_mem hy (hc.hyp.Q_normal.1 hq)
@@ -62,7 +59,7 @@ theorem Env.conj_CN_eq_of_B_le (I : Inputs) (e : Env hc n t m X)
   have hρM : ρ ∈ M := hc.Rt_le_M t hρ
   have hk : g⁻¹ * ρ ∈ M := M.mul_mem (M.inv_mem hg) hρM
   have hle : conjSubgroup (g⁻¹ * ρ) B ⊔ Z ≤ Vt M (LB M Q B) B Z t := by
-    refine sup_le ?_ sec39_Z_le_Vt
+    refine sup_le ?_ aux_Z_le_Vt
     have h1 : conjSubgroup (g⁻¹ * ρ) B ≤
         conjSubgroup g⁻¹ (conjSubgroup g (Vt M (LB M Q B) B Z t)) := by
       rw [conjSubgroup_mul]
@@ -79,7 +76,7 @@ theorem Env.conj_CN_eq_of_B_le (I : Inputs) (e : Env hc n t m X)
     have h1 : conjSubgroup g (hc.CN t) ≤ conjSubgroup g (conjSubgroup (g⁻¹ * ρ) (LB M Q B)) :=
       Subgroup.map_mono hNL
     rwa [← conjSubgroup_mul, mul_inv_cancel_left] at h1
-  refine Subgroup.eq_of_le_of_card_ge (fun y hy => ?_) (by rw [card_conjSubgroup])
+  refine Subgroup.eq_of_le_of_card_ge (fun y hy => ?_) (by rw [natCard_conjSubgroup])
   have hyL : ρ⁻¹ * y * ρ ∈ LB M Q B := mem_conjSubgroup.mp (hNgL hy)
   have hx : g⁻¹ * y * g ∈ hc.CN t := mem_conjSubgroup.mp hy
   have hx' : ρ⁻¹ * (g⁻¹ * y * g) * ρ ∈ hc.CN t := by
@@ -191,7 +188,7 @@ theorem OmegaModel.exists_scalar (I : Inputs) (e : Env hc n t m X) (hX : AddComm
   have haM : a ∈ M := hc.Rt_le_M t haR
   have hQM : ∀ r ∈ Rt M (LB M Q B) t, ∀ x ∈ Q, r * x * r⁻¹ ∈ Q := fun r hr x hx =>
     (hc.conj_mem_Q_of_mem_M (hc.Rt_le_M t hr)).1 x hx
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hc1 : ∀ x ∈ Q, ⁅a, x⁆ ∈ Vt M (LB M Q B) B Z t := fun x hx => e.comm_mem_V I.h34 ha hx
   have hQQ : ∀ x ∈ Q, ∀ y ∈ Q, ⁅x, y⁆ ∈ Z := fun x hx y hy => comm_mem_Z_of_Q hc hx hy
@@ -262,7 +259,7 @@ theorem OmegaModel.exists_elt_scalar (I : Inputs) (e : Env hc n t m X)
     ∃ a ∈ hc.CN t, ∀ x ∈ Q, vecOf ψ ⁅a, x⁆ = lam • vecOf ψ ⁅x, t⁆ := by
   classical
   have ht := e.hs.toSec5.mem
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hQN : Q ≤ hc.CN t := hc.Q_le_CN ht
   have hNM : hc.CN t ≤ M := e.CN_le_M
@@ -346,7 +343,7 @@ theorem OmegaModel.exists_B_le_Q1 (I : Inputs) (e : Env hc n t m X) (hg : OmegaG
     ∃ ρ ∈ Rt M (LB M Q B) t, conjSubgroup ρ B ≤ Q1 hc c := by
   classical
   have ht := e.hs.toSec5.mem
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hVR := hc.Rt_normalizes_Vt ht
   let lift : (ι → K) → ↥(Vt M (LB M Q B) B Z t) := fun w =>

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenFlags
 public import CFSG.LieType.BorelTits.Symplectic
 import CFSG.RankThree.PartTwo.Census.Classical.EvenWitness
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -18,10 +20,10 @@ variable {K : Type} [Field K]
     SpecialLinearGroup (Fin n) K →* Module.End K (Fin n → K) where
   toFun g := Matrix.toLin' (g : Matrix (Fin n) (Fin n) K)
   map_one' := by
-    rw [Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_one]
+    rw [Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   map_mul' g h := by
-    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_mul]
+    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     rfl
 
 theorem slRep_apply {n : ℕ} (g : SpecialLinearGroup (Fin n) K) :
@@ -32,7 +34,7 @@ theorem slRep_injective (n : ℕ) : Function.Injective (slRep n K) := fun _ _ hg
   Subtype.ext (Matrix.toLin'.injective hgh)
 
 theorem det_slRep {n : ℕ} (g : SpecialLinearGroup (Fin n) K) : LinearMap.det (slRep n K g) = 1 := by
-  rw [slRep_apply, LinearMap.det_toLin']
+  rw [slRep_apply, Matrix.toLin'_apply', Matrix.det_mulVecLin]
   exact g.2
 
 theorem exists_slRep_eq_smul {n : ℕ} {z : SpecialLinearGroup (Fin n) K}
@@ -40,7 +42,7 @@ theorem exists_slRep_eq_smul {n : ℕ} {z : SpecialLinearGroup (Fin n) K}
   obtain ⟨c, -, hc⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hz
   refine ⟨c, ?_⟩
   rw [slRep_apply, ← hc, Matrix.scalar_apply, ← smul_one_eq_diagonal, map_smul,
-    Matrix.toLin'_one]
+    Matrix.toLin'_apply', Matrix.mulVecLin_one]
   rfl
 
 theorem coprime_card_center_SL [Finite K] [CharP K 2] {n : ℕ} (hn : 1 ≤ n) :
@@ -146,11 +148,6 @@ theorem localRank_three_PSL_three_le [Finite K] [CharP K 2] :
   calc Nat.card E ≤ 9 * Nat.card (Subgroup.center (SpecialLinearGroup (Fin 3) K)) := h
     _ = 3 ^ 2 * Nat.card (Subgroup.center (SpecialLinearGroup (Fin 3) K)) := by norm_num
 
-theorem card_SL_five_two : Nat.card (SpecialLinearGroup (Fin 5) (GaloisField 2 1)) = 9999360 := by
-  have : Fintype (GaloisField 2 1) := Fintype.ofFinite _
-  rw [Matrix.card_SL_field, ← Nat.card_eq_fintype_card, GaloisField.card 2 1 one_ne_zero]
-  decide
-
 theorem localRank_three_PSL_five_two_le :
     localRank 3 (ProjectiveSpecialLinearGroup (Fin 5) (GaloisField 2 1)) ≤ 2 := by
   refine localRank_le_of_pRank_le Nat.prime_three (pRank_le_two_of_not_dvd Nat.prime_three ?_)
@@ -197,7 +194,7 @@ theorem det_natRep_statedSp [CharP K 2] {n : ℕ} (g : StatedSp n K) :
       linear_combination hdet
     exact mul_right_cancel₀ hJ0 this
   change LinearMap.det (Matrix.toLin' A) = 1
-  rw [LinearMap.det_toLin']
+  rw [Matrix.toLin'_apply', Matrix.det_mulVecLin]
   exact eq_one_of_mul_self_eq_one hg
 
 theorem localRank_three_statedSp_two_le [Finite K] [CharP K 2] :

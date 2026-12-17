@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKDefs
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS5Star
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS5Grp
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -111,16 +112,6 @@ theorem nk_fork_contra {Q : Type} [Group Q] (Ks Vs Ms : Subgroup Q) [hKn : Ks.No
     exact hzg
   omega
 
-theorem center_eq_bot_of_simple_nonab {X : Type} [Group X] (hs : IsSimpleGroup X)
-    (hna : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  have := hs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have ha : a ∈ Subgroup.center X := h ▸ Subgroup.mem_top a
-    exact hab ((Subgroup.mem_center_iff.mp ha b).symm)
-
 theorem nk_fork_star_data {G : Type} [Group G] [Finite G] {H T M K V : Subgroup G}
     (hT : IsSylowTwoOf T H) (hTM : T ≤ M) (hHK : H = K ⊔ T)
     (hTK : T ≤ Subgroup.normalizer (K : Set G))
@@ -152,7 +143,7 @@ theorem nk_fork_star_data {G : Type} [Group G] [Finite G] {H T M K V : Subgroup 
       fun N hN hN2 => by
         have := hN
         exact normal_twoGroup_starQuot_eq_bot_cs5 hT hTM N hN2
-    exact eq_one_of_centralizes_normal_cs5 (center_eq_bot_of_simple_nonab hs hna) hYX hO2
+    exact eq_one_of_centralizes_normal_cs5 (center_eq_bot_of_simple' hs hna) hYX hO2
 
 theorem nk_fork_star {G : Type} [Group G] [Finite G] {H T M K V : Subgroup G}
     (hT : IsSylowTwoOf T H) (hTM : T ≤ M) (hHK : H = K ⊔ T)

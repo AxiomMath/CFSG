@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscR10E1
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcOrthHull
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -18,7 +19,7 @@ open CFSG.ClassicalInvolution.WeakCT (LinearBlockStandardPair)
 open CFSG.ClassicalInvolution.Phan (UnitaryBlockStandardPair)
 open CFSG.ClassicalInvolution.Asc77.T3CII (GenSq eq_of_map_eq_of_genSq
   commute_of_map_commute_of_genSq genSq_of_equiv_sl2 ne_two_of_pow_eq_three
-  eq_three_of_pow_eq_three neg_one_commutator_sl2_three)
+  eq_three_of_pow_eq_three)
 open scoped MatrixGroups commutatorElement
 
 
@@ -80,7 +81,7 @@ theorem mem_commutator_of_orderOf_eq_two_of_mem_longestFundamental3 (h3 : p ^ e 
   have hodd := odd_natCard_galoisField_of_pow_eq_three h3
   have hF : Nat.card (GaloisField p e) = 3 := by
     rw [GaloisField.card p e (by rintro rfl; simp at h3), h3]
-  obtain ⟨A, B, hAB⟩ := neg_one_commutator_sl2_three hF
+  obtain ⟨A, B, hAB⟩ := neg_one_eq_commutator_sl2 hF
   have h1 := (orderOf_eq_two_iff_of_equiv_sl2 hodd φ ⟨c, hc⟩).1
     ((Subgroup.orderOf_mk c hc).trans ho)
   have h2 : (⟨c, hc⟩ : R) = ⁅φ.symm A, φ.symm B⁆ := by

@@ -2,6 +2,9 @@
 module
 
 public import Certificates.Kernel.Sporadic.Q3A.Glue4
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
@@ -42,7 +45,7 @@ theorem q2_ok {k : Nat} (hk : k < 2) (hq : ∀ t < 486, q2Sl k t = true) :
   intro t ht
   have h := hq t ht
   unfold q2Sl at h
-  rw [sB, sB, sB, sB] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   generalize actK (cA (rtK k)) (n0K t) = g at h ⊢
   generalize Q3AQ (Nat.add (Nat.mul 512 k) t) = w at h
   rw [Bool.or_eq_true, Bool.or_eq_true, vDist_eq hv hf hds]
@@ -50,25 +53,25 @@ theorem q2_ok {k : Nat} (hk : k < 2) (hq : ∀ t < 486, q2Sl k t = true) :
   swap
   · exact Or.inl (Or.inl (by simpa using hg2))
   have hg := (vdK_two hg2).1
-  rw [bIf_eq] at h
+  rw [Orb.bIf_eq] at h
   split_ifs at h with hw
   · rw [hg2] at h
     exact absurd h (by decide)
-  rw [band] at h
+  rw [CFSG.KS.bAnd_iff] at h
   obtain ⟨ha, h⟩ := h
-  have ha' := nblt.1 ha
-  rw [bIf_eq] at h
+  have ha' := CFSG.blt_eq_true.1 ha
+  rw [Orb.bIf_eq] at h
   split_ifs at h with hty
   · refine Or.inl (Or.inr (Array.any_eq_true'.2 ⟨_, cr_mem hv hf hds hk ha', ?_⟩))
     rw [adjWith_ds hv hf hds hci hk ha' hg]
     exact h
-  · rw [band, sB, band, sB, band] at h
+  · rw [CFSG.KS.bAnd_iff, CFSG.KS.PF.strictB_eqP, CFSG.KS.bAnd_iff, CFSG.KS.PF.strictB_eqP, CFSG.KS.bAnd_iff] at h
     obtain ⟨-, hu, hc1, hc2⟩ := h
     refine Or.inr (Array.any_eq_true'.2 ⟨_, cr_mem hv hf hds hk ha', ?_⟩)
-    have hc' := vdK_one.1 (nbeq.1 hc1)
+    have hc' := vdK_one.1 (CFSG.beq_eq_true.1 hc1)
     have hmem : actK (cA g) (n0K (Nat.div w 128)) ∈ nbrsOf g := by
       rw [nbrsOf_eq hv hf hg, List.mem_toArray]
-      exact List.mem_map.2 ⟨Nat.div w 128, List.mem_range.2 (nblt.1 hu), rfl⟩
+      exact List.mem_map.2 ⟨Nat.div w 128, List.mem_range.2 (CFSG.blt_eq_true.1 hu), rfl⟩
     refine Array.any_eq_true'.2 ⟨_, Array.mem_filter.2 ⟨hmem, (isNbr0_iff hv hf _).2 hc'⟩, ?_⟩
     rw [adjWith_ds hv hf hds hci hk ha' hc'.1]
     exact hc2

@@ -79,7 +79,7 @@ theorem Ctx.exists_comm_form' (hc : Ctx M Q Z B)
     have hx' : τ x - x = w := by simpa [Tm] using hx
     rw [← hx', map_sub, LinearMap.sub_apply]
     have h1 := Tim79.QuadModel.B_iso (T := (τ : M₀.E →ₗ[K] M₀.E)) hτiso x z
-    simp only [LinearEquiv.coe_coe] at h1
+    simp only [LinearEquiv.coe_toLinearMap] at h1
     rw [hz] at h1
     rw [h1, sub_self]
   have hAlt : F.IsAlt := by

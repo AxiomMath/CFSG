@@ -29,13 +29,6 @@ variable {F : Type} [Field F]
 theorem coe_negTwo : ((negTwo F : SL(4, F)) : Matrix (Fin 4) (Fin 4) F) =
     !![1, 0, 0, 0; 0, 1, 0, 0; 0, 0, -1, 0; 0, 0, 0, -1] := rfl
 
-theorem blockMat_four_one (A : Matrix (Fin 2) (Fin 2) F) :
-    CFSG.ClassicalInvolution.Phan.blockMat 4 1 A =
-      !![1, 0, 0, 0; 0, A 0 0, A 0 1, 0; 0, A 1 0, A 1 1, 0; 0, 0, 0, 1] := by
-  ext a b
-  rw [CFSG.ClassicalInvolution.Phan.blockMat_apply]
-  fin_cases a <;> fin_cases b <;> simp
-
 theorem closure_union_eq_top (Mgl : GL (Fin 4) F) (S₁ S₂ : Set SL(4, F))
     (h₁ : ∀ i : Fin 3, i ≠ 2 → ∀ s ∈ (blockSL2 F 3 i).range,
       CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation 4 F Mgl s ∈ S₁)
@@ -95,10 +88,6 @@ end Chain
 section Inner
 
 variable {F : Type} [Field F]
-
-theorem mapMatrix_refl' (X : Matrix (Fin 4) (Fin 4) F) : (RingEquiv.refl F).mapMatrix X = X := by
-  ext i j
-  simp
 
 theorem alpha_fix_of_comm {G Gi : Matrix (Fin 4) (Fin 4) F} (hGGi : G * Gi = 1)
     {x : Matrix (Fin 4) (Fin 4) F} (h : G * x = x * G) : G * x * Gi = x := by

@@ -14,9 +14,6 @@ namespace RankOneData
 variable {K : Type} [Field K] [Fintype K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
   {D : RankOneData K V}
 
-private theorem rankOne_bitSum_empty {f : ℕ} : bitSum (∅ : Finset (Fin f)) = 0 := by
-  simp [bitSum]
-
 private theorem rankOne_bitSum_singleton {f : ℕ} (r : Fin f) :
     bitSum ({r} : Finset (Fin f)) = 2 ^ (r : ℕ) := by
   simp [bitSum]
@@ -79,11 +76,11 @@ theorem rankOne_core [FiniteDimensional K V] {f : ℕ} (hf : Fintype.card K = 2 
         exact hnot ((hB' c).1 hne')
       rw [hz, smul_zero]
     have h0 : t ^ bitSum (∅ : Finset (Fin f)) • X.E ∅ (D.s v₀) = D.s v₀ := by
-      rw [X.hE0, one_apply_eq_self, rankOne_bitSum_empty, pow_zero, one_smul]
+      rw [X.hE0, one_apply_eq_self, bitSum_empty, pow_zero, one_smul]
     have hsum' : ∑ B : Finset (Fin f), t ^ bitSum B • X.E B (D.s v₀) =
         t ^ bitSum (∅ : Finset (Fin f)) • X.E ∅ (D.s v₀) +
           t ^ bitSum ({r} : Finset (Fin f)) • X.E {r} (D.s v₀) :=
-      Finset.sum_eq_add _ _ (Finset.empty_ne_singleton r) (fun c _ hc => hterm c hc.1 hc.2)
+      Finset.sum_eq_add _ _ (Finset.singleton_nonempty r).ne_empty.symm (fun c _ hc => hterm c hc.1 hc.2)
         (fun h' => absurd (Finset.mem_univ _) h') (fun h' => absurd (Finset.mem_univ _) h')
     rw [hexp t, hsum', h0]
   obtain ⟨c0, hc0⟩ : ∃ c0 : K, c0 • v₀ = X.E {r} (D.s v₀) := by

@@ -5,6 +5,7 @@ public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.Tactic.Simproc.Factors
+public import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -19,13 +20,8 @@ variable {V : Type} [Group V]
 theorem inv_eq_self_of_mul_self (h2 : ∀ v : V, v * v = 1) (v : V) : v⁻¹ = v :=
   inv_eq_of_mul_eq_one_right (h2 v)
 
-theorem mul_comm_of_mul_self (h2 : ∀ v : V, v * v = 1) (a b : V) : a * b = b * a := by
-  calc a * b = (a * b)⁻¹ := (inv_eq_self_of_mul_self h2 _).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [inv_eq_self_of_mul_self h2, inv_eq_self_of_mul_self h2]
-
 abbrev commGroupOfMulSelf (h2 : ∀ v : V, v * v = 1) : CommGroup V :=
-  { ‹Group V› with mul_comm := mul_comm_of_mul_self h2 }
+  { ‹Group V› with mul_comm := exp_two_comm h2 }
 
 theorem two_nsmul_eq_zero (h2 : ∀ v : V, v * v = 1) (x : Additive V) : 2 • x = 0 := by
   rw [two_nsmul]
@@ -197,13 +193,9 @@ theorem exists_orderOf_seven_normalizing {G : Type*} [Group G] (hG : Nat.card G 
 
 end GL32Aux
 
-theorem card_mulAut_elemAb8 {V : Type} [Group V] (hcard : Nat.card V = 8)
-    (h2 : ∀ v : V, v * v = 1) : Nat.card (MulAut V) = 168 :=
-  GL32Aux.card_mulAut_aux hcard h2
-
 theorem eq_top_of_dvd_84 {V : Type} [Group V] (hcard : Nat.card V = 8)
     (h2 : ∀ v : V, v * v = 1) (H : Subgroup (MulAut V)) (h84 : 84 ∣ Nat.card H) : H = ⊤ := by
-  have hA : Nat.card (MulAut V) = 168 := card_mulAut_elemAb8 hcard h2
+  have hA : Nat.card (MulAut V) = 168 := GL32Aux.card_mulAut_aux hcard h2
   have : Finite (MulAut V) := Nat.finite_of_card_ne_zero (by omega)
   have hdvd : Nat.card H ∣ 168 := hA ▸ Subgroup.card_subgroup_dvd_card H
   have hle : Nat.card H ≤ 168 := Nat.le_of_dvd (by norm_num) hdvd
@@ -230,7 +222,7 @@ theorem card_map_sylow_eq_eight {V : Type} [Group V] (hcard : Nat.card V = 8)
   have h84 : 84 ∣ Nat.card ρ.range := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) h12 h7
   have hsurj : Function.Surjective ρ :=
     MonoidHom.range_eq_top.mp (eq_top_of_dvd_84 hcard h2 ρ.range h84)
-  have hA : Nat.card (MulAut V) = 168 := card_mulAut_elemAb8 hcard h2
+  have hA : Nat.card (MulAut V) = 168 := GL32Aux.card_mulAut_aux hcard h2
   have : Finite (MulAut V) := Nat.finite_of_card_ne_zero (by omega)
   have h := (P.mapSurjective hsurj).card_eq_multiplicity
   rw [hA, show (168 : ℕ).factorization 2 = 3 by simp [Nat.factorization]] at h

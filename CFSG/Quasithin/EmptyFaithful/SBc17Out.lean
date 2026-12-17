@@ -14,16 +14,6 @@ open scoped commutatorElement
 
 namespace SBc17
 
-theorem charP_two_of_card_eq_pow {F : Type} [Field F] [Fintype F] {n : ℕ}
-    (h : Fintype.card F = 2 ^ n) : CharP F 2 := by
-  obtain ⟨p, hpc, m, hprime, hm⟩ := FiniteField.card' F
-  have hdvd : p ∣ 2 ^ n := by
-    rw [← h, hm]
-    exact dvd_pow_self p m.pos.ne'
-  have hp2 : p = 2 :=
-    (Nat.prime_dvd_prime_iff_eq hprime Nat.prime_two).mp (hprime.dvd_of_dvd_pow hdvd)
-  rwa [hp2] at hpc
-
 theorem exists_mulAut_comp {L S : Type*} [Group L] [Group S] (α : L →* S)
     (hα : Function.Surjective α) (c : L ≃* L) (hc : ∀ x, α (c x) = 1 ↔ α x = 1) :
     ∃ φ : MulAut S, ∀ x, φ (α x) = α (c x) := by
@@ -55,10 +45,6 @@ section Block
 
 variable {G : Type} [Group G]
 
-theorem map_eq_one_iff_mem_pCoreOf {L : Subgroup G} {S : Type*} [Group S] {α : ↥L →* S}
-    (hker : α.ker = CFSG.pCore 2 ↥L) (x : ↥L) : α x = 1 ↔ (x : G) ∈ pCoreOf 2 L := by
-  rw [← MonoidHom.mem_ker, hker, ← SBc13.pCoreOf_subgroupOf_eq_pCore_J1, Subgroup.mem_subgroupOf]
-
 theorem coe_normalizerMonoidHom (L : Subgroup G) {k : G} (hk : k ∈ Subgroup.normalizer (L : Set G))
     (x : ↥L) : ((Subgroup.normalizerMonoidHom L ⟨k, hk⟩ x : ↥L) : G) = k * x * k⁻¹ :=
   Subgroup.normalizerMonoidHom_apply_apply_coe L ⟨k, hk⟩ x
@@ -67,8 +53,8 @@ theorem map_normalizerMonoidHom_eq_one_iff {L : Subgroup G} {S : Type*} [Group S
     (hker : α.ker = CFSG.pCore 2 ↥L) {k : G} (hk : k ∈ Subgroup.normalizer (L : Set G)) (x : ↥L) :
     α (Subgroup.normalizerMonoidHom L ⟨k, hk⟩ x) = 1 ↔ α x = 1 := by
   rw [map_eq_one_iff_mem_pCoreOf hker, map_eq_one_iff_mem_pCoreOf hker, coe_normalizerMonoidHom]
-  refine ⟨fun h => ?_, conj_mem_pCoreOf hk⟩
-  simpa [mul_assoc] using conj_mem_pCoreOf (inv_mem hk) h
+  refine ⟨fun h => ?_, LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.hypPCore_conj_pCoreOf hk⟩
+  simpa [mul_assoc] using LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.hypPCore_conj_pCoreOf (inv_mem hk) h
 
 theorem mem_innerSub_of_std (hInn : InnerAutStatement) (hLe : LeUpperStatement)
     {L B W : Subgroup G} {k : G} {F : Type} [Field F] [Fintype F] [CharP F 2]

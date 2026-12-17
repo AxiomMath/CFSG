@@ -3,6 +3,10 @@ module
 public import CFSG.Certificates.Kernel.BabyMonster.Native.VStrip
 public import CFSG.Certificates.Kernel.BabyMonster.StripLib
 public import Mathlib.Data.Nat.Bitwise
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -24,7 +28,7 @@ open CFSG.KC.BM.SL in
 theorem vrow_rowOf (X t : Nat) (j : Fin 4370) :
     vrow (rowOf X t) j = bz (X.testBit (64 * j.val + t)) := by
   unfold vrow rowOf
-  rw [nland, nshr, Nat.testBit_and, Nat.testBit_shiftRight, SM_eq, testBit_SMn_mul,
+  rw [CFSG.KC.Benes.nland, CFSG.KC.Benes.nshr, Nat.testBit_and, Nat.testBit_shiftRight, SM_eq, testBit_SMn_mul,
     decide_eq_true j.isLt, Bool.and_true, Nat.add_comm t]
   rfl
 
@@ -47,67 +51,15 @@ theorem mulS_rows {B : List Nat} (hB : wfMat B = true) (X : Nat) {t : Nat} (ht :
   · have := wf_bit' hB (Nat.mod_lt _ (by norm_num)) hb
     omega
 
-theorem forceB_eq (v : Nat) (k : Nat → Nat) : forceB v k = k v := by
-  unfold forceB
-  cases Nat.beq v 0 <;> rfl
-
-theorem mulW_cons (B : List Nat) (Ws : List (List Nat)) (A : Nat) :
-    mulW (B :: Ws) A = mulW Ws (mulS B A) := by
-  change forceB (mulS B A) (mulW Ws) = mulW Ws (mulS B A)
-  rw [forceB_eq]
-
 theorem mulW_rows : ∀ {Ws : List (List Nat)}, (∀ W ∈ Ws, wfMat W = true) → ∀ (X : Nat) {t : Nat},
     t < 64 → vrow (rowOf (mulW Ws X) t) = vrow (rowOf X t) ᵥ* (Ws.map stripMat).prod
   | [], _, X, t, _ => by
     change vrow (rowOf X t) = vrow (rowOf X t) ᵥ* ([] : List _).prod
     rw [List.prod_nil, Matrix.vecMul_one]
   | B :: Ws, hW, X, t, ht => by
-    rw [mulW_cons, mulW_rows (fun W hW' => hW W (List.mem_cons_of_mem _ hW')) _ ht,
+    rw [F4.mulW_cons, mulW_rows (fun W hW' => hW W (List.mem_cons_of_mem _ hW')) _ ht,
       mulS_rows (hW B List.mem_cons_self) X ht, List.map_cons, List.prod_cons,
       Matrix.vecMul_vecMul]
-
-theorem add_eq_xor_of_disj : ∀ (n a b : Nat), a < 2 ^ n → b < 2 ^ n →
-    (∀ q, a.testBit q = true → b.testBit q = false) → a + b = a ^^^ b
-  | 0, a, b, ha, hb, _ => by
-    have : a = 0 := by omega
-    have : b = 0 := by omega
-    subst_vars
-    rfl
-  | n + 1, a, b, ha, hb, hd => by
-    have ea : a = 2 ^ 1 * (a / 2) + a % 2 := by omega
-    have eb : b = 2 ^ 1 * (b / 2) + b % 2 := by omega
-    have hd2 : ∀ q, (a / 2).testBit q = true → (b / 2).testBit q = false := by
-      intro q hq
-      rw [← Nat.testBit_succ] at hq ⊢
-      exact hd _ hq
-    have ih := add_eq_xor_of_disj n (a / 2) (b / 2) (by rw [Nat.pow_succ] at ha; omega)
-      (by rw [Nat.pow_succ] at hb; omega) hd2
-    have h0 : a % 2 + b % 2 = a % 2 ^^^ b % 2 := by
-      rcases Nat.mod_two_eq_zero_or_one a with h1 | h1 <;>
-        rcases Nat.mod_two_eq_zero_or_one b with h2 | h2 <;> rw [h1, h2]
-      · rfl
-      · rfl
-      · rfl
-      · exfalso
-        have := hd 0 (by rw [Nat.testBit_zero, h1]; rfl)
-        rw [Nat.testBit_zero, h2] at this
-        exact absurd this (by decide)
-    have hlt : a % 2 ^^^ b % 2 < 2 ^ 1 :=
-      Nat.xor_lt_two_pow (by omega) (by omega)
-    have e : a + b = 2 ^ 1 * (a / 2 ^^^ b / 2) + (a % 2 ^^^ b % 2) := by
-      rw [← ih, ← h0]
-      omega
-    rw [e]
-    apply Nat.eq_of_testBit_eq
-    intro q
-    have ha' : a.testBit q = if q < 1 then (a % 2).testBit q else (a / 2).testBit (q - 1) := by
-      conv_lhs => rw [ea]
-      exact Nat.testBit_two_pow_mul_add _ (by omega) q
-    have hb' : b.testBit q = if q < 1 then (b % 2).testBit q else (b / 2).testBit (q - 1) := by
-      conv_lhs => rw [eb]
-      exact Nat.testBit_two_pow_mul_add _ (by omega) q
-    rw [Nat.testBit_two_pow_mul_add _ hlt, Nat.testBit_xor a b, ha', hb']
-    split <;> simp only [Nat.testBit_xor]
 
 theorem sub_land_eq (P m : Nat) : P - (P &&& m) = P ^^^ (P &&& m) := by
   obtain ⟨n, hn⟩ : ∃ n, P < 2 ^ n := ⟨P, Nat.lt_two_pow_self⟩
@@ -156,7 +108,7 @@ theorem rowUpd_rows {B : List Nat} (hB : wfMat B = true) (P : Nat) {i t : Nat} (
     · simp [e]
   rw [wfMat_eq] at hB
   funext j
-  rw [vrow_rowOf, nlor, nsub, nland, nshl, sub_land_eq, Nat.testBit_or, Nat.testBit_xor]
+  rw [vrow_rowOf, CFSG.KC.Benes.nlor, CFSG.KC.Benes.nsub, CFSG.KC.Benes.nland, CFSG.KC.Benes.nshl, sub_land_eq, Nat.testBit_or, Nat.testBit_xor]
   have hU := congrFun (mulS_rows (by rw [wfMat_eq]; exact hB) (P &&& (SM <<< i)) ht) j
   rw [hrow t ht, vrow_rowOf] at hU
   by_cases e : t = i
@@ -194,7 +146,7 @@ theorem row0_rec : ∀ (Ms : List (List Nat)) (t0 acc : Nat), t0 + Ms.length ≤
     change (forceB _ (fun a => List.rec (motive := fun _ => Nat → Nat → Nat) (fun _ acc => acc)
         (fun M _ ih t acc => forceB (Nat.lor acc (Nat.shiftLeft (Nat.land (nthN M (nat_lit 0)) SM) t))
           (fun a => ih (Nat.succ t) a)) Ms (Nat.succ t0) a)).testBit _ = _
-    rw [forceB_eq', row0_rec Ms (Nat.succ t0) _ (by simp at hl; omega) j t' ht', nlor, nshl, nland,
+    rw [BenesW.forceB_eq, row0_rec Ms (Nat.succ t0) _ (by simp at hl; omega) j t' ht', CFSG.KC.Benes.nlor, CFSG.KC.Benes.nshl, CFSG.KC.Benes.nland,
       Nat.testBit_or, Nat.testBit_shiftLeft, Nat.testBit_and, SM_eq, testBit_SMn, nthN_zero,
       Bool.or_assoc]
     congr 1
@@ -249,7 +201,7 @@ theorem rep_rows (M : List Nat) {c k t : Nat} (hc : c + 1 = 2 ^ k) (hk : k ≤ 6
     intro p hp
     rw [Nat.testBit_and, Bool.and_eq_true, SM_eq] at hp
     exact SMn_sparse 4370 p hp.2
-  rw [vrow_rowOf, e0_vecMul, nmul, nland, Nat.mul_comm, testBit_mul_sparse hc64 j.val _ hy t
+  rw [vrow_rowOf, e0_vecMul, CFSG.KC.Benes.nmul, CFSG.KC.Benes.nland, Nat.mul_comm, testBit_mul_sparse hc64 j.val _ hy t
     (by omega), hc', Nat.testBit_two_pow_sub_one, decide_eq_true ht, Bool.true_and,
     Nat.testBit_and, SM_eq, testBit_SMn_mul, decide_eq_true j.isLt, Bool.and_true, nthN_zero]
 
@@ -268,9 +220,9 @@ theorem commRec_cons (D D' i C : Nat) (Cs : List Nat) (j acc : Nat) :
       (if rowOf C i = rowOf D j then acc else if rowOf C i = rowOf D' j then acc + 2 ^ j
         else 2 ^ 64) := by
   change forceB _ (fun acc' => forceB (Nat.succ j) (fun j' => commRec D D' i Cs j' acc')) = _
-  rw [CFSG.KC.BM.SL.forceB_eq', CFSG.KC.BM.SL.forceB_eq']
+  rw [BenesW.forceB_eq, BenesW.forceB_eq]
   congr 1
-  simp only [CFSG.KC.BM.SL.bool_rec_eq, Nat.beq_eq, CFSG.KC.BM.SL.nadd, CFSG.KC.BM.SL.nshl,
+  simp only [bool_rec_eq, Nat.beq_eq, CFSG.KC.Benes.nadd, CFSG.KC.Benes.nshl,
     Nat.one_shiftLeft]
   rfl
 
@@ -363,7 +315,7 @@ theorem commRow_sound {Cs : List Nat} {D D' i r : Nat} (h : commRow Cs D D' i = 
 theorem vmR_succ (k M v acc : Nat) :
     vmR (k + 1) M v acc = vmR k (M >>> 32) (v >>> 1) (acc ^^^ (v &&& 1) * (M &&& (2 ^ 32 - 1))) := by
   change forceB _ (fun acc' => vmR k (Nat.shiftRight M 32) (Nat.shiftRight v 1) acc') = _
-  rw [CFSG.KC.BM.SL.forceB_eq']
+  rw [BenesW.forceB_eq]
   rfl
 
 theorem vmR_lt : ∀ (k M v acc : Nat), acc < 2 ^ 32 → vmR k M v acc < 2 ^ 32

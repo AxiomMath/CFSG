@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.PreuniquenessRankFour.PrimeCore
 import CFSG.LocalAnalysis.SectionRank.DerivedQuotient
 import CFSG.LocalAnalysis.SectionRank.SubgroupRank
 import CFSG.LocalAnalysis.SectionRank.TwoGenerators
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 

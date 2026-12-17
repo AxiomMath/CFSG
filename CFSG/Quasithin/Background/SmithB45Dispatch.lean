@@ -68,8 +68,8 @@ theorem b45FamilyType_of_cubic
     rw [← pow_two]
     exact hV v
   have hodd :=
-    Setup.Family.odd_card_center_of_irreducible hW (Bridge.TypeList.irr_of_isIrrSec hirr)
-  have hSL := B42Dispatch.sqtkGroup_of_le hSG hLG
+    Setup.Family.odd_card_center_of_irreducible hW (B42Ln.irr_of_isIrrSec hirr)
+  have hSL := InternalSec.sqtkGroup_mono hSG hLG
   obtain ⟨hDL, h7⟩ := hD V hW L hq hirr (B42Dispatch.a23List_center_quotient hSG hLG hq) A
     (hA.1.trans hGN) hA.2.1 hA.2.2 hA3 ((rAV_le_two_iff hV hA).1 hr)
   rcases hDL with hCA | ⟨s, hs, ⟨e⟩⟩

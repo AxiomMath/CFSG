@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoAllFields
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,25 +15,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open scoped MatrixGroups
 
 variable {K : Type} [Field K]
-
-theorem eq_one_of_sq_eq_one [CharP K 2] {c : K} (h : c ^ 2 = 1) : c = 1 := by
-  have h1 : (c + 1) ^ 2 = 0 := by
-    rw [CharTwo.add_sq, h, one_pow, CharTwo.add_self_eq_zero]
-  have h2 : c + 1 = 0 := pow_eq_zero_iff (n := 2) (by norm_num) |>.mp h1
-  rw [eq_neg_of_add_eq_zero_left h2, CharTwo.neg_eq]
-
-theorem center_sl_eq_bot [CharP K 2] : Subgroup.center (SL(2, K)) = ⊥ := by
-  refine eq_bot_iff.mpr fun A hA => ?_
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  rw [eq_one_of_sq_eq_one hr, map_one] at hrA
-  rw [Subgroup.mem_bot]
-  exact Subtype.ext hrA.symm
-
-theorem psl2QuotientMap_injective [CharP K 2] : Function.Injective (psl2QuotientMap K) := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  change (QuotientGroup.mk' (Subgroup.center (SL(2, K)))).ker = ⊥
-  rw [QuotientGroup.ker_mk', center_sl_eq_bot]
 
 @[expose] noncomputable def conjSL (G : GL (Fin 2) K) (A : SL(2, K)) : SL(2, K) :=
   ⟨(G : Matrix (Fin 2) (Fin 2) K) * A * ((G⁻¹ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K), by
@@ -62,12 +44,6 @@ theorem pglAction_mk (G : GL (Fin 2) K) (A : SL(2, K)) :
   ext i j
   simp [coe_conjSL]
 
-theorem psl2FieldAut_mk (σ : K ≃+* K) (A : SL(2, K)) :
-    psl2FieldAut K σ (psl2QuotientMap K A) =
-      psl2QuotientMap K (SpecialLinearGroup.map σ.toRingHom A) := by
-  rw [psl2FieldAut_apply]
-  exact psl2RingEquiv_mk σ A
-
 theorem mem_unip_iff [CharP K 2] (A : SL(2, K)) :
     psl2QuotientMap K A ∈ psl2UpperUnipotentSubgroup K ↔
       (A : Matrix (Fin 2) (Fin 2) K) 0 0 = 1 ∧ (A : Matrix (Fin 2) (Fin 2) K) 1 0 = 0 ∧
@@ -75,7 +51,7 @@ theorem mem_unip_iff [CharP K 2] (A : SL(2, K)) :
   rw [mem_psl2UpperUnipotentSubgroup_iff]
   constructor
   · rintro ⟨x, hx⟩
-    have h := psl2QuotientMap_injective hx
+    have h := Walter.psl2QuotientMap_injective_of_charTwo hx
     subst h
     simp [sl2UpperUnipotent]
   · rintro ⟨h00, h10, h11⟩

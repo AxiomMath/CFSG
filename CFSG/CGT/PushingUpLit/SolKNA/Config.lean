@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.Asc76Lemma22Weak
 import CFSG.CGT.PushingUp.TwoLocals
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoFoundationFinal
 import CFSG.RankThree.GF2n.Tim78Normal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Goldschmidt.Final
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 
 public section
 
@@ -14,8 +19,8 @@ open CFSG CFSG.RankThree.GF2n CFSG.RankThree.GF2n.Tim78
 open CFSG.ComponentClassification.AschbacherTightEmbedding
 open CFSG.ComponentClassification.AschbacherTheorem3 (exists_isSylowOf_le IsDihedralTwoGroup
   rightConjugate_le_rightConjugate exists_rightConjugate_eq_of_isSylowOf)
-open CFSG.ComponentClassification.AS76b (oUpperTwoPrime oddCoreIn oddCoreIn_le odd_card_oddCoreIn
-  normalizer_le_normalizer_oddCoreIn tightlyEmbedded_rightConjugate)
+open CFSG.ComponentClassification.AS76b (oUpperTwoPrime oddCoreIn odd_card_oddCoreIn
+  normalizer_le_normalizer_oddCoreIn)
 open CFSG.ComponentClassification.Asc76 (Asc76Lemma22 Asc76Theorem3Large IsSzOrU3)
 open CFSG.ComponentClassification.Asc76.Lemma22 (weakClosure)
 open CFSG.ABGLocalTools (IsSylowOf isSylowOf_of_card)
@@ -37,7 +42,7 @@ theorem isTI_of_normal_le_pCoreOf {K B : Subgroup G} (hK : TightlyEmbedded K)
   intro g
   by_cases hg : g ∈ Subgroup.normalizer (K : Set G)
   · right
-    rw [conjSubgroup_eq_self_iff.mpr (hBM hg), inf_idem]
+    rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hBM hg), inf_idem]
   · left
     rw [eq_bot_iff]
     rintro x ⟨hxB, hxg⟩
@@ -47,7 +52,7 @@ theorem isTI_of_normal_le_pCoreOf {K B : Subgroup G} (hK : TightlyEmbedded K)
     have hmem : x ∈ K ⊓ rightConjugate K g⁻¹ :=
       ⟨hBK hxB, (mem_rightConjugate_iff K g⁻¹ x).mpr (by simpa using hBK hxg')⟩
     have hox : Odd (orderOf x) := Odd.of_dvd_nat hodd (Subgroup.orderOf_dvd_natCard _ hmem)
-    exact Subgroup.mem_bot.mpr (eq_one_of_odd_of_isPGroup hB2 hxB hox)
+    exact Subgroup.mem_bot.mpr (Quasithin.F53Push.eq_one_of_odd_of_mem hB2 hxB hox)
 
 end TI
 
@@ -67,14 +72,6 @@ theorem isCommSubgroup_of_rightConjugate {G : Type} [Group G] {P : Subgroup G} (
     _ = b * a := by group
 
 variable [Finite G]
-
-theorem one_lt_pRank_rightConjugate {K : Subgroup G} (hm : 1 < CFSG.Open.pRank 2 K) (g : G) :
-    1 < CFSG.Open.pRank 2 (rightConjugate K g) := by
-  obtain ⟨E, hEK, hE, hE4⟩ := CFSG.ComponentClassification.Asc76X.exists_fourGroup_le hm
-  exact CFSG.ComponentClassification.Asc76X.one_lt_pRank_of_fourGroup
-    (rightConjugate_le_rightConjugate hEK g)
-    (CFSG.ComponentClassification.Asc76X.isElemAbelian_rightConjugate hE g)
-    (by rw [rightConjugate_card, hE4])
 
 end Conj
 
@@ -108,7 +105,7 @@ theorem T_le_normalizer (h : NAConfig G K R T g) : T ≤ Subgroup.normalizer (K 
 theorem T_isPGroup (h : NAConfig G K R T g) : IsPGroup 2 T := h.sylowT.isPGroup
 
 theorem one_lt_pRank_K (h : NAConfig G K R T g) : 1 < CFSG.Open.pRank 2 K := by
-  obtain ⟨E, hER, hE, hE4⟩ := CFSG.ComponentClassification.Asc76X.exists_fourGroup_le
+  obtain ⟨E, hER, hE, hE4⟩ := ComponentClassification.AS76b.exists_elemAbelian_four
     (show 1 < CFSG.Open.pRank 2 R by have := h.rank; omega)
   exact CFSG.ComponentClassification.Asc76X.one_lt_pRank_of_fourGroup (hER.trans h.R_le_K) hE hE4
 
@@ -126,21 +123,21 @@ theorem inf_normalizer_eq (h : NAConfig G K R T g) :
   CFSG.ComponentClassification.Asc76.Sec5.inf_normalizer_eq_inf_centralizer h.T_norm h.inf_R
 
 theorem oddCoreIn_eq_bot (h : NAConfig G K R T g) : oddCoreIn K = ⊥ :=
-  h.stSetting.eq_bot_of_normal_of_odd_card ((oddCoreIn_le K).trans Subgroup.le_normalizer)
+  h.stSetting.eq_bot_of_normal_of_odd_card ((ComponentClassification.Asc76X.oddCoreIn_le K).trans Subgroup.le_normalizer)
     ((Subgroup.normal_subgroupOf_iff_le_normalizer
-      ((oddCoreIn_le K).trans Subgroup.le_normalizer)).mpr (normalizer_le_normalizer_oddCoreIn K))
+      ((ComponentClassification.Asc76X.oddCoreIn_le K).trans Subgroup.le_normalizer)).mpr (normalizer_le_normalizer_oddCoreIn K))
     (odd_card_oddCoreIn K)
 
 theorem rightConjugate_eq_of_mem_R (h : NAConfig G K R T g) {r : G} (hr : r ∈ R)
     (hne : T ⊓ rightConjugate T r ≠ ⊥) : rightConjugate T r = T := by
-  have hJ : TightlyEmbedded (rightConjugate K g) := tightlyEmbedded_rightConjugate h.tight g
+  have hJ : TightlyEmbedded (rightConjugate K g) := LIT.Foote.tightlyEmbedded_conj h.tight g
   have hrJ : r ∈ Subgroup.normalizer ((rightConjugate K g : Subgroup G) : Set G) := by
     by_contra hrJ
-    refine hne (two_subgroup_of_odd_eq_bot (T ⊓ rightConjugate T r)
+    refine hne (two_in_odd_eq_bot (T ⊓ rightConjugate T r)
       (rightConjugate K g ⊓ rightConjugate (rightConjugate K g) r) h.T_isPGroup.to_inf_left
       (hJ.2 r hrJ) (inf_le_inf h.T_le_J (rightConjugate_le_rightConjugate h.T_le_J r)))
   have hbot : rightConjugate K g ⊓ R = ⊥ :=
-    two_subgroup_of_odd_eq_bot (rightConjugate K g ⊓ R) (K ⊓ rightConjugate K g)
+    two_in_odd_eq_bot (rightConjugate K g ⊓ R) (K ⊓ rightConjugate K g)
       h.sylowR.isPGroup.to_inf_right (h.tight.2 g h.g_not)
       (le_inf (inf_le_right.trans h.R_le_K) inf_le_left)
   have hcent : r ∈ Subgroup.centralizer (T : Set G) := by
@@ -162,7 +159,7 @@ theorem rightConjugate_eq_of_mem_R (h : NAConfig G K R T g) {r : G} (hr : r ∈ 
 theorem isTI_T (h : NAConfig G K R T g) :
     ∀ x ∈ R ⊔ T, T ⊓ rightConjugate T x ≠ ⊥ → rightConjugate T x = T := by
   intro x hx hne
-  obtain ⟨r, hr, t, ht, rfl⟩ := exists_mul_of_mem_sup h.T_norm hx
+  obtain ⟨r, hr, t, ht, rfl⟩ := exists_mul_of_sup h.T_norm hx
   have htT : rightConjugate T t = T :=
     (rightConjugate_eq_self_iff T t).mpr (Subgroup.le_normalizer ht)
   have e : rightConjugate T (r * t) = rightConjugate (rightConjugate T r) t :=
@@ -229,9 +226,9 @@ theorem not_isDihedral_of (h3L : Asc76Theorem3Large) (h : NAConfig G K R T g) :
 theorem ne_weakClosure (h22 : Asc76Lemma22) (h : NAConfig G K R T g) :
     T ≠ weakClosure K T (R ⊔ T) := by
   obtain ⟨⟨h1, -⟩, -⟩ := h22 G K (rightConjugate K g) T R h.tight
-    (tightlyEmbedded_rightConjugate h.tight g) (h.tight.2 g h.g_not)
+    (LIT.Foote.tightlyEmbedded_conj h.tight g) (h.tight.2 g h.g_not)
     (by rw [rightConjugate_card]) h.sylowT h.T_ne h.sylowR h.T_norm h.one_lt_pRank_K
-    (one_lt_pRank_rightConjugate h.one_lt_pRank_K g)
+    (ComponentClassification.Asc76.Sec5.Overlap.one_lt_pRank_rightConjugate h.one_lt_pRank_K g)
   intro hTW
   have hRN : R ≤ Subgroup.normalizer (T : Set G) := by
     intro r hr
@@ -256,9 +253,9 @@ theorem ne_weakClosure (h22 : Asc76Lemma22) (h : NAConfig G K R T g) :
 theorem not_isCyclic_of (h22 : Asc76Lemma22) (h3L : Asc76Theorem3Large) (h : NAConfig G K R T g) :
     ¬ IsCyclic T := by
   obtain ⟨-, h2, -⟩ := h22 G K (rightConjugate K g) T R h.tight
-    (tightlyEmbedded_rightConjugate h.tight g) (h.tight.2 g h.g_not)
+    (LIT.Foote.tightlyEmbedded_conj h.tight g) (h.tight.2 g h.g_not)
     (by rw [rightConjugate_card]) h.sylowT h.T_ne h.sylowR h.T_norm h.one_lt_pRank_K
-    (one_lt_pRank_rightConjugate h.one_lt_pRank_K g)
+    (ComponentClassification.Asc76.Sec5.Overlap.one_lt_pRank_rightConjugate h.one_lt_pRank_K g)
   exact fun hc => h.not_isDihedral_of h3L (h2 (h.ne_weakClosure h22) hc).1
 
 theorem basic_of (h22 : Asc76Lemma22) (h3L : Asc76Theorem3Large) (h : NAConfig G K R T g) :
@@ -271,9 +268,9 @@ theorem basic_of (h22 : Asc76Lemma22) (h3L : Asc76Theorem3Large) (h : NAConfig G
     K ⊔ T ≤ Subgroup.normalizer (weakClosure K T (R ⊔ T) : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨⟨h1, -⟩, -, h3, -, h5, -, h7⟩ := h22 G K (rightConjugate K g) T R h.tight
-    (tightlyEmbedded_rightConjugate h.tight g) (h.tight.2 g h.g_not)
+    (LIT.Foote.tightlyEmbedded_conj h.tight g) (h.tight.2 g h.g_not)
     (by rw [rightConjugate_card]) h.sylowT h.T_ne h.sylowR h.T_norm h.one_lt_pRank_K
-    (one_lt_pRank_rightConjugate h.one_lt_pRank_K g)
+    (ComponentClassification.Asc76.Sec5.Overlap.one_lt_pRank_rightConjugate h.one_lt_pRank_K g)
   have hTW := h.ne_weakClosure h22
   have hnotcyc : ¬ IsCyclic ↥T := h.not_isCyclic_of h22 h3L
   have hnotSyl : ¬ IsSylowOf 2 T (rightConjugate K g) := by
@@ -324,12 +321,12 @@ theorem exists_config_or_szU3 (S : STSetting G K) (hK : oUpperTwoPrime K = K) {R
   have hKT : K ⊔ T ≤ Subgroup.normalizer (K : Set G) := sup_le Subgroup.le_normalizer hTN
   have hR : IsSylowOf 2 (S₁ ⊓ K) K := hS₁.inf_of_le_normalizer le_sup_left hKT
   have hTR : T ≤ Subgroup.normalizer ((S₁ ⊓ K : Subgroup G) : Set G) := fun t ht =>
-    mem_normalizer_inf (Subgroup.le_normalizer (hTS₁ ht)) (hTN ht)
+    ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer (hTS₁ ht)) (hTN ht)
   obtain ⟨c, -, hcR⟩ := exists_rightConjugate_eq_of_isSylowOf hR hR₀
   have hncR : ¬ IsCommSubgroup (S₁ ⊓ K) := fun hc =>
     hnc (isCommSubgroup_of_rightConjugate c (hcR ▸ hc))
   have hrkR : 2 ≤ CFSG.Open.pRank 2 (S₁ ⊓ K) := by
-    have := one_lt_pRank_rightConjugate (K := R₀) (by omega) c
+    have := ComponentClassification.Asc76.Sec5.Overlap.one_lt_pRank_rightConjugate (K := R₀) (by omega) c
     rw [hcR] at this
     omega
   obtain ⟨S₂, hS₂, hTS₂⟩ := exists_isSylowOf_le hT.isPGroup hTJ
@@ -360,7 +357,7 @@ theorem exists_config_or_szU3 (S : STSetting G K) (hK : oUpperTwoPrime K = K) {R
 theorem mtOutcome_or_exists_config (S : STSetting G K) (R : Sylow 2 K)
     (hnc : ¬ IsCommSubgroup (sylowImg R)) (hrk : 2 ≤ CFSG.Open.pRank 2 (sylowImg R)) :
     MTOutcome G K R ∨ ∃ (R₁ T : Subgroup G) (g : G), NAConfig G (oUpperTwoPrime K) R₁ T g := by
-  rcases exists_config_or_szU3 (stSetting_oUpperTwoPrime S) (oUpperTwoPrime_oUpperTwoPrime K)
+  rcases exists_config_or_szU3 (stSetting_oUpperTwoPrime S) (ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.oUpperTwoPrime_idem K)
     (isSylowOf_oUpperTwoPrime R) hnc hrk with hSz | h
   · exact Or.inl (szU3_mtOutcome S hSz R)
   · exact Or.inr h

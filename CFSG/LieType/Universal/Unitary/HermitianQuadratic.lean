@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Universal.Unitary.Hermitian
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Tactic.NoncommRing
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -11,23 +13,6 @@ namespace CFSG.LieType.Universal.Unitary
 open Matrix
 
 variable {F : Type*} [Field F] {σ : F ≃+* F} {r : ℕ}
-
-private theorem sub_one_mul_self_eq_zero [CharP F 2] {A : Matrix (Fin r) (Fin r) F}
-    (hA : A * A = 1) : (A - 1) * (A - 1) = 0 := by
-  have h2 : (1 : Matrix (Fin r) (Fin r) F) + 1 = 0 := by
-    ext i j
-    simp only [Matrix.add_apply, Matrix.zero_apply]
-    exact CharTwo.add_self_eq_zero _
-  have hAA : A + A = 0 := by
-    ext i j
-    simp only [Matrix.add_apply, Matrix.zero_apply]
-    exact CharTwo.add_self_eq_zero _
-  have h : (A - 1) * (A - 1) = A * A + 1 - (A + A) := by noncomm_ring
-  rw [h, hA, h2, hAA, sub_zero]
-
-private theorem sub_one_mul_sub_one_comm {A B : Matrix (Fin r) (Fin r) F}
-    (hAB : A * B = B * A) : (A - 1) * (B - 1) = (B - 1) * (A - 1) := by
-  noncomm_ring [hAB]
 
 private theorem add_self_eq_zero [CharP F 2] (A : Matrix (Fin r) (Fin r) F) : A + A = 0 := by
   ext i j
@@ -81,7 +66,7 @@ private theorem eq_zero_of_forall_hermitian [CharP F 2]
         conjTr σ (ζ • single i j 1 + σ ζ • single j i 1) = 0 := by
       have hc : conjTr σ (ζ • single i j 1 + σ ζ • single j i 1) =
           ζ • single i j 1 + σ ζ • single j i 1 := by
-        simp only [conjTr_add, conjTr_smul, conjTr_single, hσ, map_one]
+        simp only [conjTr_add, StandardType.QTwo.qTwoFrontQ_invol_conjTr_smul, conjTr_single, hσ, map_one]
         abel
       rw [hc, add_self_eq_zero]
     have h1 : f (single i j 1 + single j i 1) = 0 := h _ hH1
@@ -197,9 +182,9 @@ private theorem sub_one_mul_sub_one_eq_zero [CharP F 2] {P P' : Matrix (Fin r) (
     (P - 1) * (P' - 1) = 0 := by
   set α : Matrix (Fin r) (Fin r) F := P - 1 with hα
   set β : Matrix (Fin r) (Fin r) F := P' - 1 with hβ
-  have hα2 : α * α = 0 := by rw [hα]; exact sub_one_mul_self_eq_zero hP
-  have hβ2 : β * β = 0 := by rw [hβ]; exact sub_one_mul_self_eq_zero hP'
-  have hcomm : α * β = β * α := by rw [hα, hβ]; exact sub_one_mul_sub_one_comm hPP'
+  have hα2 : α * α = 0 := by rw [hα]; exact mul_self_sub_one_eq_zero hP
+  have hβ2 : β * β = 0 := by rw [hβ]; exact mul_self_sub_one_eq_zero hP'
+  have hcomm : α * β = β * α := by rw [hα, hβ]; exact sub_one_mul_sub_one_comm_of_mul_comm hPP'
   have hhyp : ∀ M, M + conjTr σ M = 0 →
       (1 + β) * (M * conjTr σ α + α * M + α * M * conjTr σ α) * (1 + conjTr σ β) =
       M * conjTr σ α + α * M + α * M * conjTr σ α := by
@@ -292,7 +277,7 @@ private theorem exists_sub_one_eq_smul_sub_one_of_forall [CharP F 2]
     exact hip
   refine ⟨c, ?_, hβ_eq⟩
   · have h0 := congrFun (congrFun (hstep2 (single j j (1 : F))) l) l
-    rw [hβ_eq, conjTr_smul] at h0
+    rw [hβ_eq, StandardType.QTwo.qTwoFrontQ_invol_conjTr_smul] at h0
     simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.add_apply, Matrix.smul_apply,
       smul_eq_mul] at h0
     rw [mul_single_mul_conjTr_apply] at h0
@@ -313,7 +298,7 @@ theorem exists_sub_one_eq_smul_sub_one [CharP F 2] (hσ : ∀ c, σ (σ c) = c)
     ∃ c : F, c + σ c = 0 ∧ P' - 1 = c • (P - 1) := by
   obtain ⟨ζ, hζ⟩ := htr 1 (map_one σ)
   have hγ0 : (P - 1) * (P' - 1) = 0 := sub_one_mul_sub_one_eq_zero hP hP' hPP' h
-  have hcomm : (P - 1) * (P' - 1) = (P' - 1) * (P - 1) := sub_one_mul_sub_one_comm hPP'
+  have hcomm : (P - 1) * (P' - 1) = (P' - 1) * (P - 1) := sub_one_mul_sub_one_comm_of_mul_comm hPP'
   have hHerm : ∀ M, M + conjTr σ M = 0 →
       (P' - 1) * M * conjTr σ (P - 1) + (P - 1) * M * conjTr σ (P' - 1) = 0 :=
     mul_conjTr_add_eq_zero_of_forall hcomm hγ0 (hermitian_condition_sub_one h)
@@ -339,7 +324,7 @@ private theorem exists_kernel_vector_notMem_span [CharP F 2] {P : Matrix (Fin r)
     ∃ (x u y : Fin r → F) (i₀ : Fin r), u = (P - 1) *ᵥ x ∧ u i₀ ≠ 0 ∧
       (P - 1) *ᵥ u = 0 ∧ (P - 1) *ᵥ y = 0 ∧
         y ∉ Submodule.span F {u} := by
-  have hα2 : (P - 1) * (P - 1) = 0 := sub_one_mul_self_eq_zero hP
+  have hα2 : (P - 1) * (P - 1) = 0 := mul_self_sub_one_eq_zero hP
   have hαne : (P - 1 : Matrix (Fin r) (Fin r) F) ≠ 0 := sub_ne_zero.mpr hP1
   obtain ⟨i₀, j₀, hij⟩ : ∃ i j : Fin r, (P - 1) i j ≠ 0 := by
     by_contra h
@@ -375,7 +360,7 @@ private theorem exists_kernel_vector_notMem_span [CharP F 2] {P : Matrix (Fin r)
   have hlt : Submodule.span F {u} < LinearMap.ker (P - 1).mulVecLin :=
     Submodule.lt_of_le_of_finrank_lt_finrank hspan_le
       (by rw [finrank_span_singleton hu_ne]; omega)
-  obtain ⟨y, hyK, hy_span⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨y, hyK, hy_span⟩ := exists_mem_notMem_of_lt hlt
   have hy : (P - 1) *ᵥ y = 0 := by
     rwa [LinearMap.mem_ker, Matrix.mulVecLin_apply] at hyK
   exact ⟨x, u, y, i₀, rfl, hui, hu, hy, hy_span⟩
@@ -427,7 +412,7 @@ private theorem exists_addMonoidHom_hermitian_fixing_aux [CharP F 2]
   have hμherm : ∀ l, μ l + conjTr σ (μ l) = 0 := by
     intro l
     change (l • A + σ l • B) + conjTr σ (l • A + σ l • B) = 0
-    rw [conjTr_add, conjTr_smul, conjTr_smul, conjTr_vecMulVec hσ, conjTr_vecMulVec hσ, hσ]
+    rw [conjTr_add, StandardType.QTwo.qTwoFrontQ_invol_conjTr_smul, StandardType.QTwo.qTwoFrontQ_invol_conjTr_smul, conjTr_vecMulVec hσ, conjTr_vecMulVec hσ, hσ]
     simpa [add_comm, add_left_comm, add_assoc] using add_self_eq_zero (l • A + σ l • B)
   exact ⟨μ, hμherm, hPμ⟩
 

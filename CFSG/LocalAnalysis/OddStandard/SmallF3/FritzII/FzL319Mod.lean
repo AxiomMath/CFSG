@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL319Conj
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -39,37 +40,13 @@ private lemma fzl_pow_add (s : G) (hs : s ^ 2 = 1) (a b : ZMod 2) :
     simp [ZMod.val_add, ZMod.val_zero, ZMod.val_one, ← pow_two, hs]
 
 omit [Finite G] in
-private lemma fzl_three {a b c : G} (hab : a * b = b * a) (hac : a * c = c * a)
-    (hbc : b * c = c * b) (p q r p' q' r' : ℕ) :
-    a ^ p * b ^ q * c ^ r * (a ^ p' * b ^ q' * c ^ r') =
-      a ^ (p + p') * b ^ (q + q') * c ^ (r + r') := by
-  have hab' : Commute a b := hab
-  have hac' : Commute a c := hac
-  have hbc' : Commute b c := hbc
-  have hca : c ^ r * a ^ p' = a ^ p' * c ^ r := ((hac'.symm.pow_left r).pow_right p').eq
-  have hcb : c ^ r * b ^ q' = b ^ q' * c ^ r := ((hbc'.symm.pow_left r).pow_right q').eq
-  have hba : b ^ q * a ^ p' = a ^ p' * b ^ q := ((hab'.symm.pow_left q).pow_right p').eq
-  calc
-    a ^ p * b ^ q * c ^ r * (a ^ p' * b ^ q' * c ^ r')
-        = a ^ p * b ^ q * (c ^ r * a ^ p') * b ^ q' * c ^ r' := by group
-    _ = a ^ p * b ^ q * (a ^ p' * c ^ r) * b ^ q' * c ^ r' := by rw [hca]
-    _ = a ^ p * b ^ q * a ^ p' * c ^ r * b ^ q' * c ^ r' := by group
-    _ = a ^ p * b ^ q * a ^ p' * (c ^ r * b ^ q') * c ^ r' := by group
-    _ = a ^ p * b ^ q * a ^ p' * (b ^ q' * c ^ r) * c ^ r' := by rw [hcb]
-    _ = a ^ p * (b ^ q * a ^ p') * b ^ q' * c ^ r * c ^ r' := by group
-    _ = a ^ p * (a ^ p' * b ^ q) * b ^ q' * c ^ r * c ^ r' := by rw [hba]
-    _ = a ^ p * a ^ p' * (b ^ q * b ^ q') * (c ^ r * c ^ r') := by group
-    _ = a ^ (p + p') * b ^ (q + q') * c ^ (r + r') := by
-      rw [← pow_add a p p', ← pow_add b q q', ← pow_add c r r']
-
-omit [Finite G] in
 private lemma fzlM_add_aux (t tau lam : G) (ht : t ^ 2 = 1) (htau : tau ^ 2 = 1)
     (hlam : lam ^ 2 = 1) (httau : tau * t = t * tau) (htlam : lam * t = t * lam)
     (htaulam : lam * tau = tau * lam) (v w : FzV) :
     fzlM t tau lam (v + w) = fzlM t tau lam v * fzlM t tau lam w := by
   unfold fzlM
   simp only [Prod.fst_add, Prod.snd_add]
-  rw [fzl_three (a := t) (b := tau) (c := lam) httau.symm htlam.symm htaulam.symm
+  rw [mul_axes (a₀ := t) (a₁ := tau) (a₂ := lam) httau.symm htlam.symm htaulam.symm
       v.1.val v.2.1.val v.2.2.val w.1.val w.2.1.val w.2.2.val]
   rw [fzl_pow_add t ht v.1 w.1, fzl_pow_add tau htau v.2.1 w.2.1,
       fzl_pow_add lam hlam v.2.2 w.2.2]

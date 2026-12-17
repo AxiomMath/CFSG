@@ -2,6 +2,10 @@ module
 
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DCal
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -89,21 +93,6 @@ theorem cj_bot (σ : Q) : cj σ (⊥ : Subgroup Q) = ⊥ := by
   unfold cj
   exact Subgroup.map_bot _
 
-theorem inf_eq_bot_of_card_three {A B : Subgroup Q} (hA : Nat.card A = 3) (hB : Nat.card B = 3)
-    (hne : A ≠ B) : A ⊓ B = ⊥ := by
-  have hfA : Finite ↥A := Nat.finite_of_card_ne_zero (by rw [hA]; norm_num)
-  have hfB : Finite ↥B := Nat.finite_of_card_ne_zero (by rw [hB]; norm_num)
-  by_contra hI
-  have hdvd : Nat.card ↥(A ⊓ B) ∣ 3 := hA ▸ Subgroup.card_dvd_of_le (inf_le_left : A ⊓ B ≤ A)
-  have hI1 : Nat.card ↥(A ⊓ B) ≠ 1 := fun h1 => hI (Subgroup.eq_bot_of_card_eq _ h1)
-  have hI3 : Nat.card ↥(A ⊓ B) = 3 := by
-    have := (Nat.dvd_prime Nat.prime_three).1 hdvd
-    omega
-  apply hne
-  have e1 : A ⊓ B = A := Subgroup.eq_of_le_of_card_ge (inf_le_left : A ⊓ B ≤ A) (by omega)
-  have e2 : A ⊓ B = B := Subgroup.eq_of_le_of_card_ge (inf_le_right : A ⊓ B ≤ B) (by omega)
-  exact e1.symm.trans e2
-
 theorem exp_relation {u v : Q} (huv : Commute u v) (α β : ℤ)
     (hE : u = v ^ α * (u ^ α * v ^ β) ^ β) : u ^ (α * β - 1) * v ^ (α + β * β) = 1 := by
   rw [Commute.mul_zpow (huv.zpow_zpow α β), ← zpow_mul, ← zpow_mul] at hE
@@ -157,16 +146,6 @@ theorem three_mul_card_le [Finite Q] {C : Subgroup Q} {x : Q}
   calc 3 * 3 ^ j = 3 ^ (j + 1) := by ring
     _ ≤ 3 ^ k := Nat.pow_le_pow_right (by norm_num) hlt
 
-theorem comm_mul_central {x y z : Q} (hxz : x * z = z * x) : ⁅x, y * z⁆ = ⁅x, y⁆ := by
-  have h1 : z * x⁻¹ = x⁻¹ * z := by
-    calc z * x⁻¹ = x⁻¹ * (x * z) * x⁻¹ := by group
-      _ = x⁻¹ * (z * x) * x⁻¹ := by rw [hxz]
-      _ = x⁻¹ * z := by group
-  simp only [commutatorElement_def]
-  calc x * (y * z) * x⁻¹ * (y * z)⁻¹ = x * y * (z * x⁻¹) * z⁻¹ * y⁻¹ := by group
-    _ = x * y * (x⁻¹ * z) * z⁻¹ * y⁻¹ := by rw [h1]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
 theorem mem_Zc_of_closure {R : Subgroup Q} {a b x : Q} (hcl : Subgroup.closure {a, b} = R)
     (hx : x ∈ R) (hxa : ⁅x, a⁆ = 1) (hxb : ⁅x, b⁆ = 1) : x ∈ Zc R := by
   refine mem_Zc.2 ⟨hx, fun r hr => ?_⟩
@@ -190,18 +169,6 @@ theorem zpowers_le_cent {x y : Q} (hxy : x * y = y * x) :
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
   rw [Subgroup.mem_centralizer_singleton_iff]
   exact (Commute.zpow_left (show Commute x y from hxy) k).eq
-
-theorem zpowers_le_cent_zpowers {x y : Q} (hxy : x * y = y * x) :
-    Subgroup.zpowers x ≤ Subgroup.centralizer (Subgroup.zpowers y : Set Q) := by
-  intro g hg
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-  rw [Subgroup.mem_centralizer_iff]
-  intro z hz
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-  exact ((Commute.zpow_zpow (show Commute x y from hxy) k m).eq).symm
-
-theorem isElemAbelian_zpowers {x : Q} (hx : x ^ 3 = 1) : IsElemAbelian 3 (Subgroup.zpowers x) :=
-  CFSG.Open.isElemAbelian_zpowers hx
 
 namespace Triple
 
@@ -329,7 +296,7 @@ theorem rel [Finite Q] {a₁ b₁ : Q} (ha₁ : a₁ ∈ R₁) (hb₁ : b₁ ∈
       have : Finite ↥(Zc R₁) := inferInstance
       exact hZ12 (Subgroup.eq_of_le_of_card_ge hle (by omega)).symm
     have hsup9 : Nat.card ↥(Zc R₁ ⊔ Zc (cj σ R₁)) = 9 := by
-      rw [hZ₂, card_sup_zpowers_of_pow_three_eq_one hz₂3 hnot
+      rw [hZ₂, card_sup_zpowers_three hz₂3 hnot
         (fun z hz => (hc.c12 z (Zc_le _ hz) _ (Zc_le _ hz₂m))), hcard₁]
     have hWeq : Zc R₁ ⊔ Zc (cj σ R₁) = W σ R₁ := by
       have : Finite ↥(W σ R₁) := inferInstance
@@ -340,7 +307,7 @@ theorem rel [Finite Q] {a₁ b₁ : Q} (ha₁ : a₁ ∈ R₁) (hb₁ : b₁ ∈
       rw [hWeq]; exact Subgroup.mem_sup_right hz₃m
     have hAB : Zc R₁ ≤ Subgroup.centralizer (Zc (cj σ R₁) : Set Q) := fun z hz y hy =>
       (hc.c12 z (Zc_le _ hz) y (Zc_le _ hy)).symm
-    obtain ⟨x, hx, y, hy, hxy⟩ := exists_mul_of_mem_sup hAB hz₃W
+    obtain ⟨x, hx, y, hy, hxy⟩ := exists_mul_of_mem_sup_of_le_centralizer' hAB hz₃W
     rw [hZ₁] at hx
     rw [hZ₂] at hy
     obtain ⟨α, hα⟩ := Subgroup.mem_zpowers_iff.1 hx
@@ -440,9 +407,6 @@ theorem R₁_le_R : R₁ ≤ R σ R₁ := le_sup_left.trans le_sup_left
 theorem R₂_le_R : cj σ R₁ ≤ R σ R₁ := le_sup_right.trans le_sup_left
 theorem R₃_le_R : cj σ (cj σ R₁) ≤ R σ R₁ := le_sup_right
 
-omit h in
-theorem W_le_R' : W σ R₁ ≤ R σ R₁ := W_le_R
-
 theorem comm_eq₁ {x₁ x₂ x₃ y : Q} (hx₁ : x₁ ∈ R₁) (hx₂ : x₂ ∈ cj σ R₁)
     (hx₃ : x₃ ∈ cj σ (cj σ R₁)) (hy : y ∈ R₁) : ⁅x₁ * x₂ * x₃, y⁆ = ⁅x₁, y⁆ := by
   have := h.comm3.comm_prod3 hx₁ hy hx₂ (one_mem _) hx₃ (one_mem _)
@@ -510,7 +474,7 @@ theorem exists_section [Finite Q] (hW : Nat.card (W σ R₁) ≤ 9) {a : Q} (ha 
       ⁅x₁ * x₂ * x₃, a⁆ = ⁅x₁, a₁⁆ * ⁅x₂, a₂⁆ * ⁅x₃, a₃⁆ := by
     intro x₁ x₂ x₃ hx₁ hx₂ hx₃
     rw [haeq, hc.comm_prod3 hx₁ ha₁ hx₂ hA₂ hx₃ hA₃,
-      comm_mul_central (((mem_Zc.1 hζ₂).2 x₂ hx₂).symm), comm_mul_central (((mem_Zc.1 hζ₃).2 x₃ hx₃).symm)]
+      comm_mul_of_commute (((mem_Zc.1 hζ₂).2 x₂ hx₂).symm), comm_mul_of_commute (((mem_Zc.1 hζ₃).2 x₃ hx₃).symm)]
   have hS_mem : ∀ {x₁ x₂ x₃ : Q}, x₁ ∈ R₁ → x₂ ∈ cj σ R₁ → x₃ ∈ cj σ (cj σ R₁) →
       ⁅x₁, a₁⁆ * ⁅x₂, a₂⁆ * ⁅x₃, a₃⁆ = 1 → ⁅x₁, b₁⁆ = 1 → x₁ * x₂ * x₃ ∈ S σ R₁ a b₁ := by
     intro x₁ x₂ x₃ hx₁ hx₂ hx₃ h1 h2
@@ -757,21 +721,21 @@ theorem exists_section [Finite Q] (hW : Nat.card (W σ R₁) ≤ 9) {a : Q} (ha 
       simp [hD₄, hD₃, hD₂, hD₁]
     have hab4 : IsElemAbelian 3 D₄ := by
       rw [hD₄eq]
-      exact isElemAbelian_sup_of_commute (isElemAbelian_sup_of_commute
-        (isElemAbelian_sup_of_commute (isElemAbelian_zpowers hz₁3) (isElemAbelian_zpowers hz₂3)
-          (zpowers_le_cent_zpowers cz12))
-        (isElemAbelian_zpowers ha₂3)
-        (sup_le (zpowers_le_cent_zpowers cz1a2) (zpowers_le_cent_zpowers cz2a2)))
-        (isElemAbelian_zpowers ha₃3)
-        (sup_le (sup_le (zpowers_le_cent_zpowers cz1a3) (zpowers_le_cent_zpowers cz2a3))
-          (zpowers_le_cent_zpowers ca23))
+      exact AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer (AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer
+        (AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hz₁3) (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hz₂3)
+          (zpowers_le_centralizer cz12))
+        (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube ha₂3)
+        (sup_le (zpowers_le_centralizer cz1a2) (zpowers_le_centralizer cz2a2)))
+        (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube ha₃3)
+        (sup_le (sup_le (zpowers_le_centralizer cz1a3) (zpowers_le_centralizer cz2a3))
+          (zpowers_le_centralizer ca23))
     refine ⟨D₄, ⊥, bot_le, hD₄S, ?_, ?_, ?_, ?_⟩
     · intro g hg k hk
       rw [Subgroup.mem_bot] at hk
       subst hk; simp
     · intro g hg g' hg'
       rw [Subgroup.mem_bot]
-      have hcomm : g * g' = g' * g := elemAbelian_comm hab4 hg hg'
+      have hcomm : g * g' = g' * g := StandardType.a8nr_comm_of_mem hab4 hg hg'
       rw [hcomm]; group
     · intro g hg
       rw [Subgroup.mem_bot]; exact hR4 g hg

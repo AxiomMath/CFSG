@@ -14,7 +14,7 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77.Thompson CFSG.ClassicalInvolution.Asc77.AscP1Nine3
   CFSG.ClassicalInvolution.Disconnected.AschTight.Sec6Gen CFSG.ClassicalInvolution.Q3.Q3NL
 open CFSG.ClassicalInvolution.Q3.Q3AM (nbrLayer exactCore3_le_nbrLayer nbrLayer_le_centralizer
-  conj_mem_nbrLayer conj_mem_oddCoreOf_of_mem_self)
+  conj_mem_nbrLayer)
 open scoped commutatorElement
 
 section Thin
@@ -23,34 +23,12 @@ section Thin
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G} {z t : G}
 
-theorem centralizer_conjSub_eq (hs : Std8 Ω K J S R T W z t) {M : Subgroup G} {a : G}
-    (hM : M ∈ Ω) (ha : IsUniqueInvolution M a) :
-    ∀ g ∈ Subgroup.centralizer ({a} : Set G), conjSub g M = M := by
-  have hΩ : HypOmegaMod Ω := hs.stand.hyp
-  have hnt : ∀ M ∈ Ω, ∀ M' ∈ twinSet Ω M, M' = M := fun M hM =>
-    T8.noTwins_of_mem hΩ.conjInvariant hs.stand.trans hs.noTwins hM
-  exact fun g hg => mem_normalizer_iff_conjSub_eq.mp
-    (T8.centralizer_le_normalizer_of_noTwins hΩ.conjInvariant hM (hnt M hM) ha hg)
-
-theorem centralizer_le_normalizer_layer (hs : Std8 Ω K J S R T W z t) {M : Subgroup G} {a : G}
-    (hM : M ∈ Ω) (ha : IsUniqueInvolution M a) :
-    Subgroup.centralizer ({a} : Set G) ≤
-      Subgroup.normalizer ((nbrLayer Ω M a : Subgroup G) : Set G) := by
-  have hΩ : HypOmegaMod Ω := hs.stand.hyp
-  have hCM := centralizer_conjSub_eq hs hM ha
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => conj_mem_nbrLayer hΩ hCM hg hy, fun hy => ?_⟩
-  have := conj_mem_nbrLayer hΩ hCM (Subgroup.inv_mem _ hg) hy
-  simpa [mul_assoc] using this
-
 theorem T_le_centralizer (hs : Std8 Ω K J S R T W z t) :
     T ≤ Subgroup.centralizer ({z} : Set G) := by
   have hΩ : HypOmegaMod Ω := hs.stand.hyp
   obtain ⟨hRΩ, hRK, hRS⟩ := hs.hR
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
-  have hRsyl : IsSylow2In R K := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hs.stand.mem hRΩ hRK
+  have hRsyl : IsSylow2In R K := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hs.stand.mem hRΩ hRK
   have h8R := hΩ.eight_le_of_mem_RSet hRΩ
   have hzR : z ∈ R := T3.mem_of_isPGroup hs.hz hRK hRsyl.2.1 (by omega)
   have hcomm : Commutes T R :=
@@ -67,7 +45,7 @@ theorem isSylow2In_T_layer (hs : Std8 Ω K J S R T W z t)
     IsSylow2In T (nbrLayer Ω K z) := by
   have hΩ : HypOmegaMod Ω := hs.stand.hyp
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
-  have hTsyl : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hs.hJ.1 hTΩ hTJ
+  have hTsyl : IsSylow2In T J := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hs.hJ.1 hTΩ hTJ
   have hTsyl' : IsSylow2In T (exactCore3 z J) :=
     ⟨T_le_exactCore hs, hTsyl.2.1, fun V hVQ hV2 hTV =>
       hTsyl.2.2 V (hVQ.trans (exactCore3_le_left z J)) hV2 hTV⟩
@@ -85,8 +63,8 @@ theorem exists_conj_of_nbr_thin (hΩ : HypOmegaMod Ω) {K N₀ N : Subgroup G} {
     ∃ y ∈ nbrLayer Ω K z, conjSub y N₀ = N := by
   obtain ⟨hN₀Ω, -, R₀, hR₀, hR₀N₀, hR₀N⟩ := id hN₀
   obtain ⟨hNΩ, -, R₁, hR₁, hR₁N, hR₁N'⟩ := id hN
-  have hR₀syl : IsSylow2In R₀ N₀ := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hN₀Ω hR₀ hR₀N₀
-  have hR₁syl : IsSylow2In R₁ N := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hNΩ hR₁ hR₁N
+  have hR₀syl : IsSylow2In R₀ N₀ := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hN₀Ω hR₀ hR₀N₀
+  have hR₁syl : IsSylow2In R₁ N := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hNΩ hR₁ hR₁N
   have hR₀c : R₀ ≤ exactCore3 z N₀ :=
     le_inf hR₀N₀ (T3.le_centralizer_of_le_normalizer' hz hR₀N)
   have hR₁c : R₁ ≤ exactCore3 z N :=

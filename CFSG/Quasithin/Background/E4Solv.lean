@@ -54,7 +54,7 @@ theorem aSet_two_eq_empty (hW : ∀ w : W, w ^ 2 = 1) {X : Subgroup (MulAut W)}
   have hAO : A ≤ oddCoreIn X := by
     intro x hx
     exact ⟨⟨x, hAX hx⟩, hFo (hAF' (show (⟨x, hAX hx⟩ : ↥X) ∈ A.subgroupOf X from hx)), rfl⟩
-  have hA2 : IsPGroup 2 A := isPGroup_of_isElemAbelian2 hAab
+  have hA2 : IsPGroup 2 A := IsElemAbelian2.isPGroup hAab
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).mp hA2
   have hdvd : Nat.card A ∣ Nat.card (oddCoreIn X) := Subgroup.card_dvd_of_le hAO
   rw [hk] at hdvd
@@ -64,11 +64,6 @@ theorem aSet_two_eq_empty (hW : ∀ w : W, w ^ 2 = 1) {X : Subgroup (MulAut W)}
       (even_iff_two_dvd.mpr ((dvd_pow_self 2 hne).trans hdvd))
   rw [hk0, pow_zero] at hk
   exact hA1 (Subgroup.card_eq_one.mp hk)
-
-omit [Finite W] in
-theorem isElemAbelian2_zpowers {t : MulAut W} (ht : t ^ 2 = 1) :
-    IsElemAbelian2 (Subgroup.zpowers t) :=
-  CFSG.Quasithin.StabLat.isElemAbelian2_zpowers ht
 
 theorem e4_1 (hW : ∀ w : W, w ^ 2 = 1) {X : Subgroup (MulAut W)} (hsolv : Group.IsSolvable ↥X)
     (hO2 : CFSG.Open.pCore 2 ↥X = ⊥) (hev : Even (Nat.card X)) : aParam X = 1 := by
@@ -90,7 +85,7 @@ theorem e4_1 (hW : ∀ w : W, w ^ 2 = 1) {X : Subgroup (MulAut W)} (hsolv : Grou
       have ht2 : t ^ 2 = 1 := by rw [← hto]; exact pow_orderOf_eq_one t
       refine ⟨Subgroup.zpowers t, ?_⟩
       rw [aSet_one]
-      refine ⟨(Subgroup.zpowers_le).2 x.2, ?_, isElemAbelian2_zpowers ht2⟩
+      refine ⟨(Subgroup.zpowers_le).2 x.2, ?_, StabLat.isElemAbelian2_zpowers ht2⟩
       intro h
       have hmem : t ∈ Subgroup.zpowers t := Subgroup.mem_zpowers t
       rw [h, Subgroup.mem_bot] at hmem

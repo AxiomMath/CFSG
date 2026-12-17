@@ -90,7 +90,7 @@ theorem exists_conj_eq_fixedRankOne_of_isPComponent (hp : p ≠ 2)
       (units_map_entrywiseHom_diagramMap (t := t) (iterateFrobenius k p e))
       (diagramMap_pow_order t k)
   have hMG : M ≤ adjointGroup t.tag k :=
-    sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   have hMFle : fixedPointsIn M F ≤ fixedPointsIn (adjointGroup t.tag k) F :=
     inf_le_inf_right _ hMG
   have hMFfin : Finite (fixedPointsIn M F) :=

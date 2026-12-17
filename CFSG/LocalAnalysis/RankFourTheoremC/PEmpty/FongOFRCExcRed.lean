@@ -64,7 +64,7 @@ theorem outerFixedRankCrossAt_of_untwStep {t : StatedLieTag} {τ : Tag}
     ((QuotientGroup.quotientMulEquivOfEq center_adjointGroup_eq_bot).trans QuotientGroup.quotientBot)
   have hβp : MulAut.congr θ α ^ p = 1 := by rw [← map_pow, hαp, map_one]
   have hβin : MulAut.congr θ α ∉ inner (adjointGroup τ M) := fun hin =>
-    hαin ((CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff θ α).mp hin)
+    hαin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).mp hin)
   obtain ⟨hpf, k, hk, hkfin, hkcard, hrank⟩ := hdesc hℓp hp hp5 hℓ hch.1 M hM (MulAut.congr θ α)
     hβp hβin
   obtain ⟨f₀, rfl⟩ := hpf

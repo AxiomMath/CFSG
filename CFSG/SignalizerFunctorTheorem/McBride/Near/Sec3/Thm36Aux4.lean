@@ -2,6 +2,11 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm33bAux3
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.Thm36Aux2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
+import CFSG.Shared.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm211
 
 public section
 
@@ -61,11 +66,11 @@ omit [Finite Γ] in
 theorem W₀_comm {w z : Γ} (hw : w ∈ W₀) (hz : z ∈ Z₂) : w * z = z * w := by
   have hZ₁adm : Admits Z₁ W₀ := Thm33a.le_H.trans S.W₀adm
   have hZ₂adm : Admits Z₁ Z₂ := Thm33a.le_H.trans (Thm33a.pair_admits_H₂ S.pair)
-  have hZ₂Z₁ : Z₂ ≤ Z₁ := Thm32.le_of_mem_iPairsY S.pair
+  have hZ₂Z₁ : Z₂ ≤ Z₁ := Thm33a.pair_le₂ S.pair
   exact (Thm33a.commute_of_inf_eq_bot hZ₁adm hZ₂adm S.W₀Z₁ hZ₂Z₁ S.W₀inf hw hz).eq
 
 theorem admits_A_kOf : Admits A (kOf W) :=
-  S.near.admits.trans (Thm211.normalizer_le_normalizer_kOf W)
+  S.near.admits.trans (Thm52Aux.normalizer_le_normalizer_kOf W)
 
 theorem admits_kOf_k1 :
     Admits (kOf W) (k1 W W₀) := by
@@ -82,19 +87,19 @@ theorem admits_kOf_k1 :
 
 theorem admits_Z₂_k1 : Admits Z₂ (k1 W W₀) := by
   intro z hz
-  have hzW : z ∈ W := (Thm32.le_of_mem_iPairsY S.pair |>.trans S.pair.1.1.1) hz
-  have hzK : z ∈ Subgroup.normalizer (kOf W : Set Γ) := (Nonsolv.le_normalizer_kOf W) hzW
+  have hzW : z ∈ W := (Thm33a.pair_le₂ S.pair |>.trans S.pair.1.1.1) hz
+  have hzK : z ∈ Subgroup.normalizer (kOf W : Set Γ) := (Thm41Aux.le_normalizer_kOf W) hzW
   have hzC : z ∈ Subgroup.centralizer (W₀ : Set Γ) :=
     Subgroup.mem_centralizer_iff.mpr fun w hw => S.W₀_comm hw hz
   exact Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨hzK, Thm211.normalizer_le_normalizer_centralizer W₀
+    ⟨hzK, normalizer_le_centralizer_normalizer W₀
       ((Subgroup.centralizer_le_normalizer (W₀ : Set Γ)) hzC)⟩
 
 theorem admits_A_k1 : Admits A (k1 W W₀) :=
   Lemma213.admits_cenIn S.admits_A_kOf (le_sup_right.trans S.W₀_DA)
 
 theorem admits_D_k1 : Admits (cenIn W (A : Set Γ)) (k1 W W₀) :=
-  Lemma213.admits_cenIn (S.D_le.trans (Nonsolv.le_normalizer_kOf W)) (le_sup_left.trans S.W₀_DA)
+  Lemma213.admits_cenIn (S.D_le.trans (Thm41Aux.le_normalizer_kOf W)) (le_sup_left.trans S.W₀_DA)
 
 omit S [Finite Γ] in
 theorem k1_le : k1 W W₀ ≤ W := inf_le_left.trans (kOf_le W)
@@ -119,7 +124,7 @@ theorem k1_eq_bot
     sup_le (sup_le (hZ₁W.trans hk) (S.D_le.trans hk)) S.admits_A_k1
   have hM : Admits (Z₁ ⊔ cenIn W (A : Set Γ) ⊔ A) (k1 W W₀ ⊓ Z₁) :=
     Admits.inf hHk (Thm33a.pair_admits_H S.pair)
-  rcases Thm33a.chief_dichotomy (Thm33a.pair_chief S.pair) hM inf_le_right with h1 | h1
+  rcases Thm33a.chief_dichotomy (Thm32.chief_of_mem_iPairsY S.pair) hM inf_le_right with h1 | h1
   · exact hle h1
   · refine Thm33a.false_of_commute S.pair inf_le_right S.W₀Z₁ h1 S.W₀sup ?_
     intro m hm w hw
@@ -139,7 +144,7 @@ theorem Z₂_eq_bot
 
 theorem Y_eq_bot
     (hk : k1 W W₀ = ⊥) : Y = ⊥ := by
-  rw [← Thm33a.pair_inf S.pair, S.Z₂_eq_bot hk, bot_inf_eq]
+  rw [← Thm32.inf_eq_of_mem_iPairsY S.pair, S.Z₂_eq_bot hk, bot_inf_eq]
 
 omit [Finite Γ] in
 theorem D_nor_X₂ : cenIn W (A : Set Γ) ≤ Subgroup.normalizer (X₂ : Set Γ) :=
@@ -166,7 +171,7 @@ theorem false_of_inf_le
     apply hi
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
     · have h1 := (Subgroup.mem_normalizer_iff.mp
-        ((Nonsolv.le_normalizer_kOf W) (S.hX₁.1 hg)) y).mp (hD₁K hy)
+        ((Thm41Aux.le_normalizer_kOf W) (S.hX₁.1 hg)) y).mp (hD₁K hy)
       have e : ⁅g, y⁆ = (g * y * g⁻¹) * y⁻¹ := by simp only [commutatorElement_def]
       rw [e]
       exact mul_mem h1 (inv_mem (hD₁K hy))
@@ -177,18 +182,18 @@ theorem false_of_inf_le
       rw [e]
       exact mul_mem hg h1
   have hDD₁ : D ≤ Subgroup.normalizer (D₁ : Set Γ) := by
-    refine Thm32.le_normalizer_inf S.admits_D_k1 ?_
+    refine le_normalizer_inf_of_le S.admits_D_k1 ?_
     exact (inf_le_right : cenIn W (A : Set Γ) ≤ Subgroup.centralizer (A : Set Γ)).trans
       Subgroup.le_normalizer
   have hAD₁ : A ≤ Subgroup.normalizer (D₁ : Set Γ) := by
-    refine Thm32.le_normalizer_inf S.admits_A_k1 ?_
+    refine le_normalizer_inf_of_le S.admits_A_k1 ?_
     intro a ha
     exact Subgroup.le_normalizer (Subgroup.mem_centralizer_iff.mpr fun b hb => S.comm_A hb ha)
   have hX₁X₂D₁ : X₁ ≤ Subgroup.normalizer ((X₂ ⊔ D₁ : Subgroup Γ) : Set Γ) :=
     le_normalizer_sup_of_commutator hD₁n₂ S.X₁_nor_X₂ hcomm1
   have hZ₀ : IsNormalIn (X₂ ⊔ D₁) (X₁ ⊔ D) :=
     ⟨sup_le (hX₂X₁.trans le_sup_left) (hD₁D.trans le_sup_right),
-      sup_le hX₁X₂D₁ (Thm32.le_normalizer_sup S.D_nor_X₂ hDD₁)⟩
+      sup_le hX₁X₂D₁ (le_normalizer_sup' S.D_nor_X₂ hDD₁)⟩
   have hadm₀ : Admits (D ⊔ A) (X₂ ⊔ D₁) :=
     Admits.sup S.hX₂.2 (sup_le hDD₁ hAD₁)
   have hadm : Admits (D ⊔ A) (X₁ ⊔ D) :=
@@ -197,7 +202,7 @@ theorem false_of_inf_le
     refine le_antisymm (fun x hx => ?_) (le_inf (le_inf le_sup_right hD₁K) hD₁D)
     obtain ⟨hxSK, hxD⟩ := Subgroup.mem_inf.mp hx
     obtain ⟨hxS, hxK⟩ := Subgroup.mem_inf.mp hxSK
-    obtain ⟨r, hr, d₁, hd₁, rfl⟩ := (Thm32.mem_sup_iff_mul hD₁n₂).mp hxS
+    obtain ⟨r, hr, d₁, hd₁, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer' hD₁n₂).mp hxS
     have hrD : r ∈ D := by
       have := mul_mem hxD (inv_mem (hD₁D hd₁))
       simpa using this
@@ -206,7 +211,7 @@ theorem false_of_inf_le
       simpa using this
     have hrY : r ∈ Y := S.X₂Y (Subgroup.mem_inf.mpr ⟨hr, hrD⟩)
     have hrZ : r ∈ Z₂ := by
-      rw [← Thm33a.pair_inf S.pair] at hrY
+      rw [← Thm32.inf_eq_of_mem_iPairsY S.pair] at hrY
       exact (Subgroup.mem_inf.mp hrY).1
     have hrk1 : r ∈ k1 W W₀ := Subgroup.mem_inf.mpr ⟨hrK,
       Subgroup.mem_centralizer_iff.mpr fun w hw => S.W₀_comm hw hrZ⟩
@@ -227,7 +232,7 @@ theorem false_of_inf_le
   have hS := Thm33b.isGreatest_scalJoin S.near
   have h1 := lemma216d S.near S.sol_eq S.ne_bot hS S.hX₁.1 S.hX₁.2 hZK
   have hnil : Group.IsNilpotent ↥(s1 W (scalJoin W A (cenIn W (A : Set Γ)))) :=
-    Thm210.isNilpotent_fittingSubgroupOf (s0 W (scalJoin W A (cenIn W (A : Set Γ))))
+    OddStandard.HigherRank.YamadaG23.litFit_nilpotent (s0 W (scalJoin W A (cenIn W (A : Set Γ))))
   have hsolv : Group.IsSolvable ↥X₁ := Thm211.isSolvable_of_le h1 inferInstance
   obtain ⟨n, hn⟩ := (Group.isSolvable_def ↥X₁).mp hsolv
   exact S.nonsolv ⟨n, hn.le.trans bot_le⟩
@@ -253,7 +258,7 @@ theorem admits_W_k1_of
     (hZ₁K : Z₁ ≤ kOf W) (hX₁K : X₁ ≤ kOf W) : Admits W (k1 W P) := by
   have hKk := S.admits_kOf_k1_of hPK hPDA hPperf
   have hD : Admits (cenIn W (A : Set Γ)) (k1 W P) :=
-    Lemma213.admits_cenIn (S.D_le.trans (Nonsolv.le_normalizer_kOf W)) (le_sup_left.trans hPDA)
+    Lemma213.admits_cenIn (S.D_le.trans (Thm41Aux.le_normalizer_kOf W)) (le_sup_left.trans hPDA)
   calc W = Z₁ ⊔ X₁ ⊔ cenIn W (A : Set Γ) := S.hW
     _ ≤ Subgroup.normalizer ((k1 W P : Subgroup Γ) : Set Γ) :=
       sup_le (sup_le (hZ₁K.trans hKk) (hX₁K.trans hKk)) hD
@@ -265,12 +270,12 @@ theorem k1_eq_bot_of_chief {P : Subgroup Γ} (hPK : P ≤ kOf W) (hPne : P ≠ �
   have hZ₁W : Z₁ ≤ W := Thm33a.pair_le S.pair
   have hk1W : k1 W P ≤ W := inf_le_left.trans (kOf_le W)
   refine S.key _ hk1W hN hAN ?_
-  have hchief := Thm33a.pair_chief S.pair
+  have hchief := Thm32.chief_of_mem_iPairsY S.pair
   have hHN : Z₁ ⊔ cenIn W (A : Set Γ) ⊔ A ≤ Subgroup.normalizer ((k1 W P : Subgroup Γ) : Set Γ) :=
     sup_le (sup_le (hZ₁W.trans hN) (S.D_le.trans hN)) hAN
   have hM : IsNormalIn (k1 W P ⊓ Z₁) (Z₁ ⊔ cenIn W (A : Set Γ) ⊔ A) :=
     ⟨inf_le_right.trans Thm33a.le_H,
-      Thm32.le_normalizer_inf hHN (Thm33a.pair_admits_H S.pair)⟩
+      le_normalizer_inf_of_le hHN (Thm33a.pair_admits_H S.pair)⟩
   rcases hchief.2.2.2 (k1 W P ⊓ Z₁) hM (by rw [hZ₂]; exact bot_le) inf_le_right with h1 | h1
   · exact h1.le
   · exfalso
@@ -353,7 +358,7 @@ theorem concl_of_perfect
       unfold k2
       rw [hk1P]
       unfold cenIn
-      rw [Thm211.centralizer_bot, inf_top_eq]
+      rw [centralizer_bot, inf_top_eq]
     rw [hk2] at hb
     left
     intro x hx

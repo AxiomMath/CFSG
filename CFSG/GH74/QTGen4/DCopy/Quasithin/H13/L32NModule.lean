@@ -15,9 +15,6 @@ open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
 
-theorem stmt13_3_2_two_of_stmt13_3_2_F4 (h : Stmt13_3_2_F4) : Stmt13_3_2_two_F4 :=
-  fun G _ _ T L hL K hK => (h G T L hL K hK).2.1
-
 theorem stmtL32NModule_of_inputs_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4) :
     StmtL32NModule_F4 := by
   intro G _ _ T L V hyp hF

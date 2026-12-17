@@ -35,49 +35,49 @@ theorem regs :
     cK = stripMat Max2.r11 ∧ dK = stripMat Max2.r4 := by
   rw [cK, dK, genA₁_eq_stripMat, genA₂_eq_stripMat]
   exact prog_regs_of
-    (sm1 Seeds.wf_A2 Seeds.wf_A1 (by bm_strips CFSG.KC.BM.Max2.cr0 69))
-    (sm1 Seeds.wf_A2 Max2.wf_r0 (by bm_strips CFSG.KC.BM.Max2.cr1 69))
-    (sm1 Max2.wf_r0 Max2.wf_r0 (by bm_strips CFSG.KC.BM.Max2.cr2 69))
-    (sm1 Max2.wf_r2 Max2.wf_r2 (by bm_strips CFSG.KC.BM.Max2.cr3 69))
-    (sm1 Max2.wf_r1 Max2.wf_r3 (by bm_strips CFSG.KC.BM.Max2.cr4 69))
-    (sm1 Max2.wf_r4 Max2.wf_r4 (by bm_strips CFSG.KC.BM.Max2.cr5 69))
-    (sm1 Max2.wf_r5 Max2.wf_r4 (by bm_strips CFSG.KC.BM.Max2.cr6 69))
-    (sm1 Max2.wf_r6 Max2.wf_r6 (by bm_strips CFSG.KC.BM.Max2.cr7 69))
-    (sm1 Max2.wf_r7 Max2.wf_r7 (by bm_strips CFSG.KC.BM.Max2.cr8 69))
-    (sm1 Max2.wf_r8 Max2.wf_r8 (by bm_strips CFSG.KC.BM.Max2.cr9 69))
-    (sm1 Max2.wf_r9 Seeds.wf_A1 (by bm_strips CFSG.KC.BM.Max2.cr10 69))
-    (sm1 Max2.wf_r10 Max2.wf_r10 (by bm_strips CFSG.KC.BM.Max2.cr11 69))
+    (brm1 Seeds.wf_A2 Seeds.wf_A1 (by bm_strips CFSG.KC.BM.Max2.cr0 69))
+    (brm1 Seeds.wf_A2 Max2.wf_r0 (by bm_strips CFSG.KC.BM.Max2.cr1 69))
+    (brm1 Max2.wf_r0 Max2.wf_r0 (by bm_strips CFSG.KC.BM.Max2.cr2 69))
+    (brm1 Max2.wf_r2 Max2.wf_r2 (by bm_strips CFSG.KC.BM.Max2.cr3 69))
+    (brm1 Max2.wf_r1 Max2.wf_r3 (by bm_strips CFSG.KC.BM.Max2.cr4 69))
+    (brm1 Max2.wf_r4 Max2.wf_r4 (by bm_strips CFSG.KC.BM.Max2.cr5 69))
+    (brm1 Max2.wf_r5 Max2.wf_r4 (by bm_strips CFSG.KC.BM.Max2.cr6 69))
+    (brm1 Max2.wf_r6 Max2.wf_r6 (by bm_strips CFSG.KC.BM.Max2.cr7 69))
+    (brm1 Max2.wf_r7 Max2.wf_r7 (by bm_strips CFSG.KC.BM.Max2.cr8 69))
+    (brm1 Max2.wf_r8 Max2.wf_r8 (by bm_strips CFSG.KC.BM.Max2.cr9 69))
+    (brm1 Max2.wf_r9 Seeds.wf_A1 (by bm_strips CFSG.KC.BM.Max2.cr10 69))
+    (brm1 Max2.wf_r10 Max2.wf_r10 (by bm_strips CFSG.KC.BM.Max2.cr11 69))
 
 theorem dK_pow24 : dK ^ 24 = stripMat Max2.R4 := by
   have h2 : stripMat Max2.r4 ^ 2 = stripMat Max2.r4_sq1 := by
-    rw [sq, sm1 Max2.wf_r4 Max2.wf_r4 (by bm_strips CFSG.KC.BM.Max2.cr4_sq1 69)]
+    rw [sq, brm1 Max2.wf_r4 Max2.wf_r4 (by bm_strips CFSG.KC.BM.Max2.cr4_sq1 69)]
   have h4 : stripMat Max2.r4 ^ 4 = stripMat Max2.r4_sq2 :=
-    sq_step h2 (sm1 Max2.wf_r4_sq1 Max2.wf_r4_sq1 (by bm_strips CFSG.KC.BM.Max2.cr4_sq2 69)) rfl
+    sq_step h2 (brm1 Max2.wf_r4_sq1 Max2.wf_r4_sq1 (by bm_strips CFSG.KC.BM.Max2.cr4_sq2 69)) rfl
   have h8 : stripMat Max2.r4 ^ 8 = stripMat Max2.r4_sq3 :=
-    sq_step h4 (sm1 Max2.wf_r4_sq2 Max2.wf_r4_sq2 (by bm_strips CFSG.KC.BM.Max2.cr4_sq3 69)) rfl
+    sq_step h4 (brm1 Max2.wf_r4_sq2 Max2.wf_r4_sq2 (by bm_strips CFSG.KC.BM.Max2.cr4_sq3 69)) rfl
   have h16 : stripMat Max2.r4 ^ 16 = stripMat Max2.r4_sq4 :=
-    sq_step h8 (sm1 Max2.wf_r4_sq3 Max2.wf_r4_sq3 (by bm_strips CFSG.KC.BM.Max2.cr4_sq4 69)) rfl
+    sq_step h8 (brm1 Max2.wf_r4_sq3 Max2.wf_r4_sq3 (by bm_strips CFSG.KC.BM.Max2.cr4_sq4 69)) rfl
   have e : stripMat Max2.r4 ^ 24 = stripMat Max2.r4 ^ 8 * stripMat Max2.r4 ^ 16 := by
     rw [← pow_add]
-  rw [regs.2, e, h8, h16, sm1 Max2.wf_r4_sq4 Max2.wf_r4_sq3 (by bm_strips CFSG.KC.BM.Max2.cR4 69)]
+  rw [regs.2, e, h8, h16, brm1 Max2.wf_r4_sq4 Max2.wf_r4_sq3 (by bm_strips CFSG.KC.BM.Max2.cR4 69)]
 
 theorem dK_pow16 : dK ^ 16 = stripMat Max2.r4_sq4 := by
   have h2 : stripMat Max2.r4 ^ 2 = stripMat Max2.r4_sq1 := by
-    rw [sq, sm1 Max2.wf_r4 Max2.wf_r4 (by bm_strips CFSG.KC.BM.Max2.cr4_sq1 69)]
+    rw [sq, brm1 Max2.wf_r4 Max2.wf_r4 (by bm_strips CFSG.KC.BM.Max2.cr4_sq1 69)]
   have h4 : stripMat Max2.r4 ^ 4 = stripMat Max2.r4_sq2 :=
-    sq_step h2 (sm1 Max2.wf_r4_sq1 Max2.wf_r4_sq1 (by bm_strips CFSG.KC.BM.Max2.cr4_sq2 69)) rfl
+    sq_step h2 (brm1 Max2.wf_r4_sq1 Max2.wf_r4_sq1 (by bm_strips CFSG.KC.BM.Max2.cr4_sq2 69)) rfl
   have h8 : stripMat Max2.r4 ^ 8 = stripMat Max2.r4_sq3 :=
-    sq_step h4 (sm1 Max2.wf_r4_sq2 Max2.wf_r4_sq2 (by bm_strips CFSG.KC.BM.Max2.cr4_sq3 69)) rfl
+    sq_step h4 (brm1 Max2.wf_r4_sq2 Max2.wf_r4_sq2 (by bm_strips CFSG.KC.BM.Max2.cr4_sq3 69)) rfl
   rw [regs.2]
-  exact sq_step h8 (sm1 Max2.wf_r4_sq3 Max2.wf_r4_sq3 (by bm_strips CFSG.KC.BM.Max2.cr4_sq4 69)) rfl
+  exact sq_step h8 (brm1 Max2.wf_r4_sq3 Max2.wf_r4_sq3 (by bm_strips CFSG.KC.BM.Max2.cr4_sq4 69)) rfl
 
 theorem dw_pow : (stripMat Max2.R4 * stripMat Transfer.Wq) ^ 5 = 1 := by
   have hDW : stripMat Max2.R4 * stripMat Transfer.Wq = stripMat Transfer.DW :=
-    sm1 Transfer.wf_Wq Max2.wf_R4 (by bm_strips CFSG.KC.BM.Transfer.cDW 69)
+    brm1 Transfer.wf_Wq Max2.wf_R4 (by bm_strips CFSG.KC.BM.Transfer.cDW 69)
   have h2 : stripMat Transfer.DW ^ 2 = stripMat Transfer.DW_sq1 := by
-    rw [sq, sm1 Transfer.wf_DW Transfer.wf_DW (by bm_strips CFSG.KC.BM.Transfer.cDW_sq1 69)]
+    rw [sq, brm1 Transfer.wf_DW Transfer.wf_DW (by bm_strips CFSG.KC.BM.Transfer.cDW_sq1 69)]
   have h4 : stripMat Transfer.DW ^ 4 = stripMat Transfer.DW_sq2 :=
-    sq_step h2 (sm1 Transfer.wf_DW_sq1 Transfer.wf_DW_sq1
+    sq_step h2 (brm1 Transfer.wf_DW_sq1 Transfer.wf_DW_sq1
       (by bm_strips CFSG.KC.BM.Transfer.cDW_sq2 69)) rfl
   rw [hDW, pow_succ, h4, sm1one Transfer.wf_DW Transfer.wf_DW_sq2
     (by bm_strips CFSG.KC.BM.Transfer.dw5 69)]

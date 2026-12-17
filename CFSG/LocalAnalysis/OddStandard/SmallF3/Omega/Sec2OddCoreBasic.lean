@@ -8,14 +8,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open CFSG.ComponentClassification.UnbalancedCatalog.EvenCatalog
 
-theorem map_oddCore_le {G : Type*} [Group G] [Finite G] (φ : G ≃* G) :
-    (oddCore G).map φ.toMonoidHom ≤ oddCore G := by
-  apply le_oddCore_of_normal (Subgroup.Normal.map (oddCore_normal (G := G)) _ φ.surjective)
-  have hc : Nat.card ((oddCore G).map φ.toMonoidHom) = Nat.card (oddCore G) :=
-    Nat.card_congr ((oddCore G).equivMapOfInjective _ φ.injective).toEquiv.symm
-  rw [hc]
-  exact odd_card_oddCore
-
 theorem oddCore_eq_bot_of_normal {C : Type*} [Group C] [Finite C] (M : Subgroup C) [M.Normal]
     (h : oddCore C = ⊥) : oddCore M = ⊥ := by
   set K : Subgroup C := (oddCore M).map M.subtype with hK
@@ -61,21 +53,13 @@ theorem oddCore_eq_bot_of_isPGroup_two {G : Type*} [Group G] [Finite G] (hG : Is
   rw [hk0, pow_zero] at hk
   exact Subgroup.eq_bot_of_card_eq _ hk
 
-theorem card_subgroupOf_dvd {G : Type*} [Group G] (H K : Subgroup G) :
-    Nat.card (H.subgroupOf K) ∣ Nat.card H := by
-  let f : H.subgroupOf K →* H := ((K.subtype).comp (H.subgroupOf K).subtype).codRestrict H
-    fun x => Subgroup.mem_subgroupOf.mp x.2
-  refine Subgroup.card_dvd_of_injective f fun x y hxy => ?_
-  have h : ((x : K) : G) = ((y : K) : G) := congrArg (fun z : H => (z : G)) hxy
-  exact Subtype.ext (Subtype.ext h)
-
 theorem eq_one_of_mem_oddCore_of_commute {C : Type*} [Group C] [Finite C] {a : C}
     (hA : oddCore ↥(Subgroup.centralizer ({a} : Set C)) = ⊥) {x : C} (hx : x ∈ oddCore C)
     (hxa : x * a = a * x) : x = 1 := by
   set Z : Subgroup C := Subgroup.centralizer ({a} : Set C) with hZ
   have hn : ((oddCore C).subgroupOf Z).Normal := Subgroup.Normal.subgroupOf inferInstance Z
   have hodd : Odd (Nat.card ((oddCore C).subgroupOf Z)) :=
-    Odd.of_dvd_nat (odd_card_oddCore (G := C)) (card_subgroupOf_dvd _ _)
+    Odd.of_dvd_nat (odd_card_oddCore (G := C)) (ComponentClassification.HarrisLit.L219.card_subgroupOf_dvd _ _)
   have hle := le_oddCore_of_normal hn hodd
   rw [hA] at hle
   have hxZ : x ∈ Z := Subgroup.mem_centralizer_singleton_iff.mpr hxa

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5CentA
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -144,7 +145,7 @@ theorem commutator_image_normal_two {Λ OO W₂ : Subgroup X} {w : X} (ψ : ↥�
   have hTp : IsPGroup 2 ↥(T.map ψ) := by
     intro g
     obtain ⟨_, ⟨t, ht, rfl⟩⟩ := g
-    obtain ⟨k, hk⟩ := exists_pow_two_mem_of_mem_sup hW₂OO hW₂ (hTV t ht)
+    obtain ⟨k, hk⟩ := pow_two_mem_of_sup hW₂OO hW₂ (hTV t ht)
     refine ⟨k, ?_⟩
     have htk : t ^ (2 ^ k) ∈ R0 := ⟨T.pow_mem ht _, hk⟩
     have : ψ (t ^ (2 ^ k)) ∈ R0.map ψ := ⟨_, htk, rfl⟩

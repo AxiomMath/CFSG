@@ -168,7 +168,7 @@ theorem mem_Lbar_of_comm_mem (h3 : 3 ≤ finrank (ZMod 2) (Vt S g t)) {h : S.M}
   have hAF : nqSub S g t (S.Lbar ((k₀ : G) * g)) ≤ F := by
     rintro _ ⟨n, hn, rfl⟩
     refine hfixσ n ?_
-    rw [Lbar_comm S (H.mul k₀).conj_mem hyLb hn, mul_inv_cancel_right, mul_inv_cancel]
+    rw [Setting.Lbar_comm S (H.mul k₀).conj_mem hyLb hn, mul_inv_cancel_right, mul_inv_cancel]
     exact one_mem _
   have hdim : finrank (ZMod 2) ↥(nqSub S g t (S.Lbar ((kd : G) * g))) =
       finrank (ZMod 2) ↥(nqSub S g t (S.Lbar ((k₀ : G) * g))) := by

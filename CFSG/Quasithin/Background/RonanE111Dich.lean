@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.RonanE111Semi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -109,12 +110,6 @@ end MinimalQuot
 section Commute
 
 variable {G : Type} [Group G]
-
-theorem conj_mem_of_subgroupOf {N S : Subgroup G} (hSN : S ≤ N)
-    (hSn : (S.subgroupOf N).Normal) : ∀ n ∈ N, ∀ s ∈ S, n * s * n⁻¹ ∈ S := by
-  intro n hn s hs
-  have h := hSn.conj_mem ⟨s, hSN hs⟩ (Subgroup.mem_subgroupOf.mpr hs) ⟨n, hn⟩
-  exact Subgroup.mem_subgroupOf.mp h
 
 theorem commute_of_normal_simple {N K K' : Subgroup G} (hK : K ≤ N) (hK' : K' ≤ N)
     (hKn : ∀ n ∈ N, ∀ k ∈ K, n * k * n⁻¹ ∈ K) (hK'n : ∀ n ∈ N, ∀ k ∈ K', n * k * n⁻¹ ∈ K')
@@ -467,7 +462,7 @@ theorem pGroup_commutator_le [Finite Q] {X Y : Subgroup Q} [X.Normal] [Y.Normal]
       have h3 := inf_le_left (a := W.map (QuotientGroup.mk' Y)) (b := X.map (QuotientGroup.mk' Y))
       rwa [h] at h3
     have : Group.IsSolvable ↥(W.map (QuotientGroup.mk' Y)) :=
-      E1.isSolvable_of_isPGroup_two hW2
+      H13.S126T2.isSolvable_of_isPGroup hW2
     exact hXns (isSolvable_of_map_mk hYX hYsolv
       (Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)
         (Subgroup.inclusion_injective hle)))

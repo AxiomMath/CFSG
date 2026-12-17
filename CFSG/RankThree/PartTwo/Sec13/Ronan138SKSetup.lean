@@ -8,6 +8,9 @@ import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.Sec4.Item423Res5Proof
 import CFSG.RankThree.PartTwo.Sec13.Ronan138SSN
 public import CFSG.RankThree.PartTwo.Sec13.Ronan138SP
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -96,7 +99,7 @@ theorem hcL : c ∉ L := by
   have hL := hD.mem_thetaComponentsAt
   have hq2 := two_lt_of_mulEquiv (Sec6.isQuasisimple_of_mem_thetaComponentsAt hL) hKf hq φ
   exact Sec13.not_mem_of_center_eq_bot hD
-    (Sec13.center_eq_bot_of_mulEquiv φ (Sec13.center_projImage_slPi hKf hq hq2))
+    (GorensteinWalter.center_eq_bot_of_mulEquiv φ (Sec13.center_projImage_slPi hKf hq hq2))
 
 theorem hdc : ⁅x, y⁆ ∉ Subgroup.zpowers c := by
   intro hdc
@@ -231,7 +234,7 @@ theorem three_dvd_or_of_conj_mem {c d t : G} (hc3 : c ^ 3 = 1) (hc1 : c ≠ 1) (
   have hdinv : (d⁻¹) ^ β = d ^ (2 * β) := by
     rw [inv_pow, eq_comm, ← mul_eq_one_iff_eq_inv, ← pow_add,
       show 2 * β + β = 3 * β by ring, pow_mul, hd3, one_pow]
-  rcases eq_of_mem_zpowers_of_pow_three ha3 hta with h | h | h
+  rcases mem_zpowers_cube ha3 hta with h | h | h
   · exact absurd (by simpa [mul_inv_eq_one] using h) h1
   ·
     right

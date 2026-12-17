@@ -67,19 +67,12 @@ theorem eq_of_mem_componentRoots {i j : KernelComponent χ} {α : Fin τ.rank �
   obtain ⟨h', rfl⟩ := hj
   rfl
 
-theorem iform_eq_zero_of_mem_componentRoots {i j : KernelComponent χ} (hij : i ≠ j)
-    {α β : Fin τ.rank → ℤ} (hα : α ∈ componentRoots χ i) (hβ : β ∈ componentRoots χ j) :
-    iform α β = 0 := by
-  obtain ⟨hα', rfl⟩ := hα
-  obtain ⟨hβ', rfl⟩ := hβ
-  exact iform_eq_zero_of_mk_ne hij
-
 theorem rootReflection_smul_eq_of_ne
     {i j : KernelComponent χ} (hij : i ≠ j)
     {β α : Fin τ.rank → ℤ} (hβ : β ∈ componentRoots χ i) (hα : α ∈ componentRoots χ j) :
     rootReflection β • α = α :=
   rootReflection_smul_of_iform_eq_zero (isRoot_of_mem_componentRoots hβ)
-    (iform_eq_zero_of_mem_componentRoots hij hβ hα)
+    (iform_eq_zero_of_ne_class hij hβ hα)
 
 theorem rootReflection_smul_mem_unionRoots
     {β : Fin τ.rank → ℤ}

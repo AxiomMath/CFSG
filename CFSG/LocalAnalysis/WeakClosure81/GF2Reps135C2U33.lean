@@ -31,7 +31,7 @@ theorem u33SmallModules_holds :
   have hirr' : ∀ U : Subgroup W, (∀ l ∈ L, ∀ u ∈ U, l u ∈ U) → U = ⊥ ∨ U = ⊤ :=
     fun U hU => hirr.2.2.2 U hU bot_le le_top
   have hcard : Nat.card W ≤ 2 ^ 12 := by
-    rw [w135_card_eq_two_pow_rk hW]
+    rw [SmithD37.natCard_eq_two_pow_rk hW]
     exact Nat.pow_le_pow_right (by norm_num) hrk
   obtain ⟨-, hnat⟩ := CFSG.Quasithin.H13.L32A.M753.natural_of_irr hW hP hirr' hcard
   exact ⟨hLM', hnat⟩

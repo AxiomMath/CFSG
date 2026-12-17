@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.HSTypeL12f
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -65,7 +67,7 @@ theorem exists_invol_K_not_Q [Finite G] (h : HSSetting z V) :
     exact (hsQ z).one_mem
   have hwz : w ∉ Subgroup.zpowers z := by
     intro hwz
-    rcases eq_one_or_eq_of_mem_zpowers h.orderOf_z hwz with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_z hwz with h1 | h1
     · exact hw1 h1
     · apply hwQ
       rw [h1]

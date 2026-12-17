@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265F5LinBlk
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265F3Lin
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -110,7 +111,7 @@ theorem glaPLayer_ne_bot_of_fieldAut_conjAut_prime [CharP k 2] {p : ℕ} (hp : p
   have hσM : GeneralLinearGroup.map (σ : k →+* k) M' =
       M' * GeneralLinearGroup.scalar (Fin p) lam := by
     rw [← hlam, mul_inv_cancel_left]
-  obtain ⟨ζ, hζ⟩ := CFSG.RankThree.PartOne.CTP.exists_primitiveRoot_of_dvd (F := k₀) hp hpk₀
+  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_of_dvd (K := k₀) hp hpk₀
   have hζk : IsPrimitiveRoot (ζ : k) p := hζ.map_of_injective k₀.subtype.injective
   have hμp : ∀ x : k, x ^ p = 1 → σ x = x := by
     intro x hx
@@ -122,7 +123,7 @@ theorem glaPLayer_ne_bot_of_fieldAut_conjAut_prime [CharP k 2] {p : ℕ} (hp : p
   have hmem : ∀ i j, (M' : Matrix (Fin p) (Fin p) k) i j ∈ k₀ := by
     intro i j
     have := congrArg (fun g : GL (Fin p) k => (g : Matrix (Fin p) (Fin p) k) i j) hσM'
-    simp only [Matrix.GeneralLinearGroup.map_apply, RingEquiv.coe_toRingHom] at this
+    simp only [Matrix.GeneralLinearGroup.map_apply] at this
     exact RingHom.mem_eqLocusField.mpr this
   obtain ⟨M₀, hM₀⟩ := exists_gl_subfield_eq hmem
   have hM₀p : M₀ ^ p = 1 := map_subtype_injective k₀ (by rw [map_pow, hM₀, hM'p, map_one])
@@ -162,7 +163,7 @@ theorem glaPLayer_ne_bot_of_fieldAut_conjAut_prime [CharP k 2] {p : ℕ} (hp : p
   have hcore := glaPLayer_ne_bot_of_diagonal_block hp hp2 hpk₀ hQdiag haa' hda hdc
   have hσQ : GeneralLinearGroup.map (σ : k →+* k) Q = Q := by
     ext i j
-    simp only [hQ, Matrix.GeneralLinearGroup.map_apply, RingEquiv.coe_toRingHom]
+    simp only [hQ, Matrix.GeneralLinearGroup.map_apply]
     exact hσk₀ _ ((R : Matrix (Fin p) (Fin p) k₀) i j).2
   have hfconj : LinearFlag.conjAut p k Q * fieldAut p k σ * (LinearFlag.conjAut p k Q)⁻¹ =
       fieldAut p k σ := by

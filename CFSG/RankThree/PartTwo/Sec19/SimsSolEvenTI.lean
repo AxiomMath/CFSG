@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenLen4
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenComb10
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.CGT.Timmesfeld75.Defs
 
 public section
 
@@ -17,12 +19,6 @@ namespace TI
 section Generic
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_iff_conj {H : Subgroup G} {g : G} :
-    g ∈ Subgroup.normalizer (H : Set G) ↔ conjSubgroup g H = H := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  rfl
 
 omit [Finite G] in
 theorem conj_eq_of_mem_M {M : Subgroup G} {g : G} (hg : g ∈ M) :
@@ -54,7 +50,7 @@ theorem conj_le_TOf {M : Subgroup G}
     hH q hag hq1 (Subgroup.mem_centralizer_singleton_iff.2 (by
       calc k * q = (k * q * k⁻¹) * k := by group
         _ = q * k := by rw [hk]))
-  have hU2 : IsPGroup 2 (conjSubgroup g Q) := (isPGroup_pCoreOf' M).map _
+  have hU2 : IsPGroup 2 (conjSubgroup g Q) := (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M).map _
   have hUC : conjSubgroup g Q ≤
       M ⊓ Subgroup.centralizer ((Subgroup.zpowers a : Subgroup G) : Set G) := by
     intro u hu
@@ -93,7 +89,7 @@ theorem weaklyClosed_of_cent {Q B : Subgroup G} (hBQ : B ≤ Q) (hB : B ≠ ⊥)
   refine ⟨Subgroup.le_normalizer, fun g hg => ?_⟩
   set U : Subgroup G := conjSubgroup g B with hU
   have hUN : U ≤ Subgroup.normalizer (Q : Set G) := hNQB ▸ hg
-  have hU2 : IsPGroup 2 U := (isPGroup_of_le hQ2 hBQ).map _
+  have hU2 : IsPGroup 2 U := (S36_isPGroup_mono hQ2 hBQ).map _
   have hN2 : IsPGroup 2 (Q ⊔ U : Subgroup G) := hQ2.to_sup_of_normal_left' hU2 hUN
   have : Group.IsNilpotent ↥(Q ⊔ U : Subgroup G) := hN2.isNilpotent
   have hQN : Q ≤ Q ⊔ U := le_sup_left
@@ -252,14 +248,14 @@ theorem mem_M_of_len_ne_two (hR : Nat.card ↥(Rc X) ≤ 2)
     have hET : conjSubgroup g C.qB ≤ TOf M h := fun e he =>
       hle (mem_conjSubgroup.2 (C.qB_le_Q (mem_conjSubgroup.1 he)))
     obtain ⟨-, hEq⟩ := D.elem_le_of_len_four hR hh hIc hI hET
-      (isElemAbelian_conjSubgroup (C.isElemAbelian_qB hQ) g)
+      (GF2n.Tim78.isElemAbelian_conjSubgroup (C.isElemAbelian_qB hQ) g)
     have hcardB : Nat.card ↥(conjSubgroup g C.qB) = Nat.card ↥C.qB :=
       Subgroup.card_map_of_injective (MulAut.conj g).injective
     have hgB : g ∈ Subgroup.normalizer ((C.qB : Subgroup G) : Set G) :=
       mem_normalizer_iff_conj.2 (hEq hcardB)
     rw [← C.normalizer_qB_eq hR]
     exact hgB
-  · have hcent := centralizer_singleton_eq_zpowers h
+  · have hcent := y10xA_centralizer_singleton_eq h
     have hTQ : TOf M h ≤ CFSG.Open.pCoreOf 2 M := by
       have h1 := D.pCore_centralizer_le_Q_of_len hR ⟨h, hh⟩ ⟨hlen, hl4⟩
       have h2 : CFSG.Open.pCoreOf 2 (M ⊓ Subgroup.centralizer ({h} : Set G)) ≤
@@ -371,7 +367,7 @@ theorem qB_weaklyClosed (hR : Nat.card ↥(Rc X) ≤ 2)
     (hH : ∀ x ∈ CFSG.Open.pCoreOf 2 M, x ≠ 1 → Subgroup.centralizer ({x} : Set G) ≤ M) :
     WeaklyClosedIn C.qB (Subgroup.normalizer ((C.qB : Subgroup G) : Set G)) := by
   have hQ := C.Q_comm hR
-  refine TI.weaklyClosed_of_cent C.qB_le_Q (TI.qB_ne_bot C hR) (isPGroup_pCoreOf' M) ?_
+  refine TI.weaklyClosed_of_cent C.qB_le_Q (TI.qB_ne_bot C hR) (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) ?_
     ((C.normalizer_qB_eq hR).trans C.S.normalizer_Q_eq.symm)
     (fun _ hg => TI.conj_eq_of_inf_ne_bot C D hR hH hg)
   intro c hc

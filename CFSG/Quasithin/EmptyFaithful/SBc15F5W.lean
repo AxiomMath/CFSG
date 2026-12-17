@@ -19,9 +19,6 @@ theorem left_mul_of_right_eq_one {Q : Type} [Group Q] {a b : D ≀ᵣ Q} (ha : a
   funext z
   simp [RegularWreathProduct.mul_left, ha]
 
-theorem mem_wrPerf {D' : Subgroup D} {x : D ≀ᵣ Multiplicative (ZMod 2)} :
-    x ∈ wrPerf D' ↔ x.right = 1 ∧ ∀ i, x.left i ∈ D' := Iff.rfl
-
 @[expose] def z2gen : Multiplicative (ZMod 2) := Multiplicative.ofAdd 1
 
 theorem z2gen_ne_one : z2gen ≠ 1 := by decide

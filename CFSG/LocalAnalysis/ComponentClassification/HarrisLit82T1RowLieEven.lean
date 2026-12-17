@@ -16,7 +16,7 @@ theorem false_of_lieChar_two
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨τ, n, f, hm⟩ := hS
   have hfree := CatLeaf.involutionCentralizersComponentFree_of_evenLieType
-    ⟨τ, n, f, N36.admissible_of_lieModel' hm, hm⟩
+    ⟨τ, n, f, Blueprint.LieModel.admissible hm, hm⟩
   have hO := N36.EvenOddCore.evenLieInvolutionOddCoreFact_holds S τ n f hm t ht
   set C := centralizer ({t} : Set S)
   set B := J.subgroupOf C

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBc17Diag
 public import CFSG.Quasithin.EmptyFaithful.SBc17FixG2
 public import CFSG.Quasithin.EmptyFaithful.SBc13JM5Quasi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -58,7 +59,7 @@ theorem exists_commuting_five (S : Setting146 G T M) {PQ : Subgroup G} (hp5 : p 
   have hzKK : z ∈ K := hK₁K hzK
   have hz₂KK : z₂ ∈ K := hK₂K hz₂K
   have hzN : z ∈ Subgroup.normalizer (W : Set G) :=
-    SBc14.mem_normalizer_inf (hKN₂ hzKK)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hKN₂ hzKK)
       (normalizer_le_normalizer_pCoreOf 2 K (Subgroup.le_normalizer hzKK))
   have hy : ∀ e ∈ Subgroup.zpowers z, ∃ w ∈ W, e * z₂ * e⁻¹ = z₂ * w := by
     intro e he
@@ -98,7 +99,7 @@ theorem exists_commuting_five (S : Setting146 G T M) {PQ : Subgroup G} (hp5 : p 
   have hx5 : x ^ 5 ∈ O := by
     have hxKK : x ∈ K := hK₂K hxK₂
     have h1 : (QuotientGroup.mk (⟨x, hxKK⟩ : ↥K) : OTwoQuot K) = QuotientGroup.mk ⟨z₂, hz₂KK⟩ := by
-      rw [QuotientGroup.eq, SBc16.mem_pCore_iff_coe]
+      rw [QuotientGroup.eq, ASVolI.burnsideJ7_mem_pCore_iff]
       show (x⁻¹ * z₂) ∈ pCoreOf 2 K
       have : x⁻¹ * z₂ = w⁻¹ := by rw [hx]; group
       rw [this]
@@ -110,7 +111,7 @@ theorem exists_commuting_five (S : Setting146 G T M) {PQ : Subgroup G} (hp5 : p 
       rw [h1, ← QuotientGroup.mk_pow]
       have : (⟨z₂, hz₂KK⟩ : ↥K) ^ 5 = 1 := Subtype.ext (by simpa using hz₂pow)
       rw [this, QuotientGroup.mk_one]
-    rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, SBc16.mem_pCore_iff_coe] at h2
+    rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, ASVolI.burnsideJ7_mem_pCore_iff] at h2
     exact h2
   obtain ⟨n, hn5, hnO⟩ := exists_five_part hO2 hx5 hxO
   refine ⟨x ^ n, (oTwoUpper H₂).pow_mem hxK₂ n, hn5, (Commute.pow_right (hxc : z * x = x * z) n), ?_⟩
@@ -162,7 +163,7 @@ theorem oTwoUpper_le_of_diag (S : Setting146 G T M) {PQ : Subgroup G} (hp5 : p =
   have hsJ : s ∈ Subgroup.normalizer (J : Set G) := hJn hsK₂
   set N₀ := J ⊓ K with hN₀
   have hsN₀ : conjSub s N₀ = N₀ :=
-    conjSub_eq_of_mem_normalizer (SBc14.mem_normalizer_inf hsJ hsN)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hsJ hsN)
   set D := imageOTwoQuot K N₀ with hD
   have hDσ : D.map (SBc16.actHom K ⟨s, hsN⟩).toMonoidHom = D := by
     rw [hD, SBc16.map_actHom_imageOTwoQuot K hsN inf_le_right, hsN₀]
@@ -209,7 +210,7 @@ theorem oTwoUpper_le_of_diag (S : Setting146 G T M) {PQ : Subgroup G} (hp5 : p =
     exact D.pow_mem hdiff 3
   have hu₁ne : u₁ ≠ 1 := by
     intro h1
-    rw [hu₁, QuotientGroup.eq_one_iff, SBc16.mem_pCore_iff_coe] at h1
+    rw [hu₁, QuotientGroup.eq_one_iff, ASVolI.burnsideJ7_mem_pCore_iff] at h1
     exact not_mem_of_isPGroup_two (pCoreOf_isPGroup 2 K) hk₁5 h1
   have hV₁D : imageOTwoQuot K (oTwoUpper H₁) ≤ D := by
     have hle : imageOTwoQuot K (oTwoUpper H₁) ⊓ D ≤ imageOTwoQuot K (oTwoUpper H₁) := inf_le_left
@@ -235,19 +236,19 @@ theorem oTwoUpper_le_of_diag (S : Setting146 G T M) {PQ : Subgroup G} (hp5 : p =
       mem_imageOTwoQuot_iff.mpr ⟨g, hgK, hg, rfl⟩
     obtain ⟨x, hxK, hxN, hxg⟩ := mem_imageOTwoQuot_iff.mp (hV₁D hgV)
     have h1 : (⟨x, hxK⟩ : ↥K)⁻¹ * ⟨g, hgK⟩ ∈ CFSG.Open.pCore 2 ↥K := QuotientGroup.eq.mp hxg
-    have h2 : x⁻¹ * g ∈ O := (SBc16.mem_pCore_iff_coe K _).mp h1
+    have h2 : x⁻¹ * g ∈ O := (ASVolI.burnsideJ7_mem_pCore_iff K _).mp h1
     have e : g = x * (x⁻¹ * g) := by group
     rw [e]
     exact (N₀ ⊔ O).mul_mem (Subgroup.mem_sup_left hxN) (Subgroup.mem_sup_right h2)
   have hON : O ≤ Subgroup.normalizer (N₀ : Set G) := fun o ho =>
-    SBc14.mem_normalizer_inf (hKJ (pCoreOf_le 2 K ho))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hKJ (pCoreOf_le 2 K ho))
       (Subgroup.le_normalizer (pCoreOf_le 2 K ho))
   have hup : oTwoUpper (N₀ ⊔ O) ≤ N₀ :=
     Der6A.oTwoUpper_le_of_normal_sup le_sup_left
       ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
         (sup_le Subgroup.le_normalizer hON))
       (pCoreOf_isPGroup 2 K) le_sup_right le_rfl
-  calc oTwoUpper H₁ = oTwoUpper (oTwoUpper H₁) := (oTwoUpper_idem_P H₁).symm
+  calc oTwoUpper H₁ = oTwoUpper (oTwoUpper H₁) := (S15221.oTwoUpper_idem_eq H₁).symm
     _ ≤ oTwoUpper (N₀ ⊔ O) := oTwoUpper_mono hK₁sup
     _ ≤ N₀ := hup
     _ ≤ J := inf_le_left

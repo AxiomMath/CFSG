@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.S153WAU
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -29,7 +30,7 @@ theorem exists_good {M₀ : Subgroup G} (hC52 : C5.NoCommonNormal S H M₀) (hSM
     by_contra hcon
     push Not at hcon
     exact hne (le_antisymm hSM hcon)
-  have hxN : x ∈ normalizer (S : Set G) := normalizer_of_relIndex_two hSM h2 hxM
+  have hxN : x ∈ normalizer (S : Set G) := le_normalizer_of_relIndex_two hSM h2 hxM
   have hnot := D.not_conj_le_of_mem_diff hC52 hSM h2 hxM hxS
   have hVS : conjR (blockU L) x ≤ S := by
     have := C5.conjSubgroup_mono D.blockU_le_S x
@@ -72,9 +73,9 @@ theorem exists_good {M₀ : Subgroup G} (hC52 : C5.NoCommonNormal S H M₀) (hSM
             ⁅blockU L, conjR (blockU L) (x * t⁻¹)⁆ := by
           have e1 : conjR ⁅blockU2 L t, conjR (blockU L) x⁆ t⁻¹ =
               ⁅conjR (blockU2 L t) t⁻¹, conjR (conjR (blockU L) x) t⁻¹⁆ :=
-            C5.conjSubgroup_commutator _ _ t⁻¹
-          rw [e1, show conjR (blockU2 L t) t⁻¹ = blockU L from WDbl.conjR_conjR_inv (blockU L) t,
-            WDbl.conjR_conjR]
+            E3.conjSubgroup_commutator _ _ t⁻¹
+          rw [e1, show conjR (blockU2 L t) t⁻¹ = blockU L from Dbl.conjR_conjR_inv (blockU L) t,
+            DoubleA3.conjR_conjR_eq]
         rw [hbot] at e
         exact Lin2.conjR_eq_bot_iff.1 e
       have hc : b ∈ centralizer (conjR (blockU L) x : Set G) :=

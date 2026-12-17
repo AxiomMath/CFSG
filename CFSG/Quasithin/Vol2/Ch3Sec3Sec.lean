@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.G64RealizeSec
 public import CFSG.Quasithin.Background.B5FinSp
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -132,19 +133,7 @@ variable {V : Type} [CommGroup V]
 theorem nonempty_mulEquiv_of_realizes {D : FFModel} (hD : D.Faithful) {H : Subgroup (MulAut V)}
     {U Z : Subgroup V} (h : D.Realizes H U Z) : Nonempty (↥H ≃* D.Gam) := by
   obtain ⟨π, hπ⟩ := h
-  exact ⟨(MulEquiv.ofBijective π ⟨G64.RealizesVia.injective_of_faithful' hD hπ, hπ.1⟩).symm⟩
-
-theorem not_isPerfect_perm_six : ¬ Group.IsPerfect (Equiv.Perm (Fin 6)) := by
-  intro hp
-  have hle : commutator (Equiv.Perm (Fin 6)) ≤
-      (Equiv.Perm.sign : Equiv.Perm (Fin 6) →* ℤˣ).ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro g _ h _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm, mul_comm]
-  rw [Group.isPerfect_def.mp hp] at hle
-  have h1 := hle (Subgroup.mem_top (Equiv.swap (0 : Fin 6) 1))
-  rw [MonoidHom.mem_ker, Equiv.Perm.sign_swap (by decide)] at h1
-  exact absurd h1 (by decide)
+  exact ⟨(MulEquiv.ofBijective π ⟨FFModel.RealizesVia.injective_of_faithful_on hD hπ, hπ.1⟩).symm⟩
 
 theorem not_isPerfect_statedSp_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
     ¬ Group.IsPerfect ↥(CFSG.Assembly.LowTwoRank.StatedSp 2 K) := by

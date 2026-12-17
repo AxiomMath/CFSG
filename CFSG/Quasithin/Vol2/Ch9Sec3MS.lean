@@ -119,7 +119,7 @@ theorem isMSPair_M0' (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hT₁M₀ : T₁ ≤ M₀ := le_sup_right.trans le_sup_left
   have hT₁2 : IsPGroup 2 T₁ := hfsu.sylow.1.to_le inf_le_left
   refine ⟨⟨sqtkGroup_of_pCoreOf_ne_bot hfsu.qtke hfsu.simple hfsu.nonabelian hM₀O, hchar, K₀, hK₀,
-    ?_, hr⟩, Or.inl ⟨T₁, ?_, hsyl.2.2, (F6.pCoreOf_eq_self_of_isPGroup hT₁2).symm⟩, ?_⟩
+    ?_, hr⟩, Or.inl ⟨T₁, ?_, hsyl.2.2, (EmptyFaithfulMultiple.L1547.pCoreOf_eq_self hT₁2).symm⟩, ?_⟩
   · rw [hM₀eq]
     exact Subgroup.coe_mul_of_right_le_normalizer_left K₀ T₁
       (le_sup_right.trans (hM₀eq ▸ hK₀n))
@@ -140,7 +140,7 @@ theorem isMSPair_M0' (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     have hCmap : (C.subgroupOf T₁).map T₁.subtype = C := by
       rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hCT₁]
     have hTC : T ≤ Subgroup.normalizer (C : Set G) := by
-      have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
         (C.subgroupOf T₁)
       rw [hCmap] at h1
       exact hTT₁.trans h1

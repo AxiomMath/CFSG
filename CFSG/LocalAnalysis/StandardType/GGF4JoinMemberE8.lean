@@ -213,7 +213,7 @@ private theorem ggActualMember_E8_selected_of_spinMinus (hMinus : ∀ r f : ℕ,
           (fun i j => by
             change Spin.cartanD r i j = Spin.cartanD r j i
             rw [Spin.cartanD_eq]
-            exact (CartanMatrix.D_isSymm r).apply j i)
+            exact (CartanMatrix.D_isSymm r).apply j.rev i.rev)
           rfl hδ
   ·
     have hr4'' : 4 ≤ r := by

@@ -19,7 +19,7 @@ theorem oddLie_unitary_pos {E W : Type} [Field E] [Finite E] [AddCommGroup W] [M
     OddLieCentralQuotient ℓ L := by
   rcases Nat.lt_or_ge (finrank E W) 2 with h1 | h2
   · have := CatalogueBUnitaryIsometry.isometry_one_solvable h (by omega)
-    exact absurd hL (not_isComponent_of_isSolvable L)
+    exact absurd hL (GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable L)
   · exact oddLie_unitary hℓ hℓ2 he hE h2 h hsym hnd hsigma hne hsig hL
 
 theorem oddLie_sesqCentralizer {p f : ℕ} {E : Type} [Field E] (h : UnitaryFieldData p f E)

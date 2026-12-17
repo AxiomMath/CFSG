@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S132
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Basic
 public import CFSG.Quasithin.H13.A5S1327e
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -44,7 +45,7 @@ theorem false_of_oTwoUpper_le_centralizer_V_F4 (h331 : Stmt3_3_1_F4)
   have hloc : ∀ Q : Subgroup G, Q ≠ ⊥ → IsPGroup 2 Q →
       L ⊔ T ≤ Subgroup.normalizer (Q : Set G) → Subgroup.normalizer (Q : Set G) ≤ M := by
     intro Q hQ1 hQ2 hLTQ
-    obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨Q, hQ1, hQ2, rfl⟩ : IsTwoLocal (Subgroup.normalizer (Q : Set G)))
     have hM'M := S.uniqueM.2 M' ⟨hM', hLTQ.trans hM'le⟩
     rw [hM, ← hM'M]
@@ -95,7 +96,7 @@ theorem false_of_oTwoUpper_le_centralizer_V_F4 (h331 : Stmt3_3_1_F4)
       obtain ⟨a, ha, b, hb, rfl⟩ := hw'
       obtain ⟨k, hk⟩ := S.isPGroup_T ⟨b, hBT hb⟩
       have hk' : b ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-      obtain ⟨a', ha', he⟩ := pow_mem_mul_of_normalizes ha (hBX hb) (2 ^ k)
+      obtain ⟨a', ha', he⟩ := exists_pow_eq_mul ha (hBX hb) (2 ^ k)
       rw [hk', mul_one] at he
       exact ⟨k, he ▸ ha'⟩
     · refine (Subgroup.closure_le _).mpr fun w hw => ?_
@@ -184,7 +185,7 @@ theorem normalizer_thompsonJ_le_of_not_le_F4 (h331 : Stmt3_3_1_F4)
   have hloc : ∀ Q : Subgroup G, Q ≠ ⊥ → IsPGroup 2 Q →
       L ⊔ T ≤ Subgroup.normalizer (Q : Set G) → Subgroup.normalizer (Q : Set G) ≤ M := by
     intro Q hQ1 hQ2 hLTQ
-    obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨Q, hQ1, hQ2, rfl⟩ : IsTwoLocal (Subgroup.normalizer (Q : Set G)))
     have hM'M := S.uniqueM.2 M' ⟨hM', hLTQ.trans hM'le⟩
     rw [hM, ← hM'M]
@@ -234,7 +235,7 @@ theorem normalizer_thompsonJ_le_of_not_le_F4 (h331 : Stmt3_3_1_F4)
 
   have hsylXT : IsSylowTwoOf T (X ⊔ T) := isSylowTwoOf_of_le S.h13.sylow le_sup_right
   set R := pCoreOf 2 (X ⊔ T) with hR
-  have hRT : R ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsylXT
+  have hRT : R ≤ T := F53Push.pCoreOf_le_of_sylow hsylXT
   have hR2 : IsPGroup 2 R := pCoreOf_isPGroup 2 _
   have hXTR : X ⊔ T ≤ Subgroup.normalizer (R : Set G) := le_normalizer_pCoreOf 2 _
 
@@ -321,8 +322,8 @@ theorem normalizer_thompsonJ_le_of_not_le_F4 (h331 : Stmt3_3_1_F4)
       ⟨hLTLR hg, B6.le_normalizer_centralizer S.reduced.2.1 hg⟩
   have hJne : thompsonJ R ≠ ⊥ := by
     intro hJ0
-    obtain ⟨A, hA⟩ := GammaExtra.exists_isMaxElemAbelian R
-    have hA1 : A = ⊥ := le_bot_iff.mp ((GammaExtra.le_thompsonJ hA).trans hJ0.le)
+    obtain ⟨A, hA⟩ := exists_isMaxElemAbelian R
+    have hA1 : A = ⊥ := le_bot_iff.mp ((B6.le_thompsonJ hA).trans hJ0.le)
     have h16 := hA.2.2 V hVR S.elemAbelian_V
     rw [S.card_V, hA1, Subgroup.card_bot] at h16
     omega

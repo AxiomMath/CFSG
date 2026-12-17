@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
 import CFSG.LocalAnalysis.QuasithinUnique.CharTwoTransport
 public import CFSG.LocalAnalysis.QuasithinUnique.BenderInterfaces
 public import CFSG.Quasithin.Vol2.Ch1Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
 
 public section
 
@@ -63,16 +65,6 @@ end Basic
 section Normal
 
 variable {Gi L SI U : Subgroup G}
-
-omit [Finite G] in
-theorem mem_normalizer_subgroupOf_iff' {U K : Subgroup G} (hUK : U ≤ K) (x : ↥K) :
-    x ∈ Subgroup.normalizer ((U.subgroupOf K : Subgroup ↥K) : Set ↥K) ↔
-      (x : G) ∈ Subgroup.normalizer (U : Set G) := by
-  have h := Subgroup.comap_normalizer_eq_of_le_range (H := U) (f := K.subtype)
-    (by rw [Subgroup.range_subtype]; exact hUK)
-  change x ∈ Subgroup.normalizer ((U.comap K.subtype : Subgroup ↥K) : Set ↥K) ↔ _
-  rw [← h]
-  rfl
 
 theorem normal_of_rankOne (hR : RankOneLocalSolvable) (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat)
     (S : Setting Gi L SI U) {K : Subgroup G} (hK : K ∈ cComp Gi) (hLK : L ≤ K) :
@@ -177,18 +169,6 @@ section CharTwoPart
 
 variable {Gi L SI U : Subgroup G}
 
-omit [Finite G] in
-theorem isSylowTwoOf_of_le_of_le' {P C A : Subgroup G} (hP : IsSylowTwoOf P A) (hPC : P ≤ C)
-    (hCA : C ≤ A) : IsSylowTwoOf P C := by
-  refine ⟨hPC, hP.2.1, fun hdvd => hP.2.2 ?_⟩
-  have h1 := Subgroup.relIndex_mul_relIndex P C A hPC hCA
-  have h2 : 2 ∣ P.relIndex A := by rw [← h1]; exact Dvd.dvd.mul_right hdvd _
-  exact h2
-
-theorem charTwo_sup {K T : Subgroup G} (hK : CharTwo K) (hT : IsPGroup 2 T)
-    (hTK : T ≤ Subgroup.normalizer (K : Set G)) : CharTwo (K ⊔ T) :=
-  CFSG.QuasithinUnique.CharTwo.sup_of_le_normalizer hK hT hTK
-
 theorem not_charTwo (S : Setting Gi L SI U) {K : Subgroup G} (hK : K ∈ cComp Gi) (hLK : L ≤ K)
     (hKn : (K.subgroupOf Gi).Normal) : ¬ CharTwo K := by
   intro hc
@@ -200,7 +180,7 @@ theorem not_charTwo (S : Setting Gi L SI U) {K : Subgroup G} (hK : K ∈ cComp G
   have hH : CharTwo (K ⊔ T) := charTwo_sup hc hT.2.1 hTK
   have hLSI : L ⊔ SI ≤ K ⊔ T := sup_le (hLK.trans le_sup_left) (hlt.le.trans le_sup_right)
   have hHGi : K ⊔ T ≤ Gi := sup_le hKGi hT.1
-  have hTH : IsSylowTwoOf T (K ⊔ T) := isSylowTwoOf_of_le_of_le' hT le_sup_right hHGi
+  have hTH : IsSylowTwoOf T (K ⊔ T) := Quasithin.ya7_isSylowTwoOf_restrict hT le_sup_right hHGi
   have hstar : L ∈ cComp (K ⊔ T) := S.star (K ⊔ T) T hH hLSI hHGi hTH hlt
   have hLmem : L ∈ cComp K := cComp_mem_of_le hstar hLK le_sup_left
   have hLeq : L = K := by
@@ -222,23 +202,11 @@ section Component
 variable {X K : Subgroup G}
 
 omit [Finite G] in
-theorem mathlib_isSubnormal_of_open_top {H : Subgroup G} (h : CFSG.Open.IsSubnormal H ⊤) :
-    H.IsSubnormal :=
-  CFSG.Open.IsSubnormal.top_iff.1 h
-
-omit [Finite G] in
-theorem subgroupOf_isSubnormal_of_open (h : CFSG.Open.IsSubnormal K X) :
-    (K.subgroupOf X).IsSubnormal := by
-  have := Quasithin.A3.subnormal_comap X.subtype h
-  rw [show X.comap X.subtype = ⊤ from Subgroup.subgroupOf_self X] at this
-  exact mathlib_isSubnormal_of_open_top this
-
-omit [Finite G] in
 theorem isComponentIn_of_mem_cComp (h : K ∈ cComp X) (hq : CFSG.IsQuasisimple ↥K) :
     IsComponentIn K X :=
   ⟨le_of_mem_cComp h,
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe (le_of_mem_cComp h)).symm hq,
-    subgroupOf_isSubnormal_of_open (subnormal_of_mem_cComp h)⟩
+    ClassicalInvolution.Q3.M.isSubnormal_subgroupOf_top' (subnormal_of_mem_cComp h)⟩
 
 end Component
 

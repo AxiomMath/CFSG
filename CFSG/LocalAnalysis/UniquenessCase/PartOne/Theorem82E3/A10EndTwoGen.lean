@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10EndTwoGenAlt
 import CFSG.Adapters.LieModelOrders
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1Aux
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsSeitz3
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
 
 public section
 
@@ -60,7 +61,7 @@ private lemma pRank_top_eq_three_of_sylow_zwr {L : Type} [Group L] [Finite L]
     CFSG.Open.pRank 3 (⊤ : Subgroup L) = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h1 : CFSG.Open.pRank 3 P = CFSG.Open.pRank 3 (⊤ : Subgroup L) :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.pRank_eq_of_isSylowOf3 Nat.prime_three hPsyl
+    RankFourTheoremC.pRank_eq_of_isSylowOf Nat.prime_three hPsyl
   obtain ⟨eP⟩ := hPZ
   have h2 : CFSG.Open.pRank 3 P = 3 := by
     rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup P]
@@ -311,7 +312,7 @@ theorem kFactE27TwoGen_of_k34odd (hK : Theorem82.K34odd) :
     (CFSG.Foundations.SteinbergCA.quasisimple_iff L).2.2.1.mp hQ₀
   have : IsSimpleGroup (L ⧸ Subgroup.center L) := hQ.2
   have hcat : CFSG.Open.IsCatalogGroup (L ⧸ Subgroup.center L) :=
-    CFSG.Open.IsKGroup.isCatalogGroup_of_surjective hKg ⊤ (exists_noncomm_of_isQuasisimple hQ)
+    CFSG.Open.IsKGroup.isCatalogGroup_of_surjective hKg ⊤ (RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hQ)
       ((QuotientGroup.mk' (Subgroup.center L)).comp (⊤ : Subgroup L).subtype)
       (fun y => by
         obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center L) y

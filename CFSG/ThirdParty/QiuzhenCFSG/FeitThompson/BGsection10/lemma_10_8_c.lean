@@ -24,12 +24,3 @@ section Section10
 
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
 
-/-- Lemma 10.8(c). -/
-public theorem CFSG.lemma_10_8_c
-    {M : Subgroup G} (hM : M ∈ section9MaximalSubgroups G) {p : Nat.Primes}
-    (hpM : p ∈ subgroupPrimeSet M) (hpβ : p ∉ section10BetaPrimes M) :
-    HasNormalPComplement p.val (derivedSubgroup M) ∧
-      HasNormalPComplement p.val (section10MsigmaSubgroup M) ∧
-      IsLargestPrimeDivisor p.val (Nat.card (M ⧸ pPrimeCore p.val M)) := by
-  exact section10_normalPComplements_of_not_mem_beta hM hpM hpβ
-

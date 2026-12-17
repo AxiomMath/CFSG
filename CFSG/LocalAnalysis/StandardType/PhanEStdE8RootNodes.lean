@@ -118,7 +118,7 @@ private theorem range_rho_frameE8_seven :
   rw [← MonoidHom.range_comp, rootPairSL2, Subgroup.map_subgroupOf_eq_of_le
     (sup_le (rootSubgroup_le_adjointGroup _) (rootSubgroup_le_adjointGroup _))]
   change (rootSL2 .E8 k (frameE8.root (7 : Fin 8))).range = _
-  rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot (frameE8.isRoot 7),
+  rw [ComponentClassification.ExcSelector.range_rootSL2_eq (frameE8.isRoot 7),
     frameE8_root_seven]
   rfl
 
@@ -195,7 +195,7 @@ theorem e8_actualFieldEmbed_range {f : ℕ}
         (MonoidHom.id (adjointGroup .E8 k)) := by
   let θ : k →+* k := (unitaryInvolution k 2 f : k →+* k)
   have hθ : ∀ c, θ (θ c) = c := fun c => by
-    simpa only [θ, RingEquiv.coe_toRingHom] using unitaryInvolution_involutive hK c
+    simpa only [θ, RingHom.coe_coe] using unitaryInvolution_involutive hK c
   let e := e8FrobFixEquiv θ hθ
     (exists_mul_unitaryInvolution_eq hK) (fqEmbed hK hf)
     (unitaryInvolution_fqEmbed hK hf) (exists_fqEmbed_eq hK hf)
@@ -241,7 +241,7 @@ theorem exists_e8_stdConfig_primitive_node {f : ℕ}
         ((e8StdConfig k f hK hf).S.ι (1 : Fin 8)).range
   let θ : k →+* k := (unitaryInvolution k 2 f : k →+* k)
   have hθ : ∀ c, θ (θ c) = c := fun c => by
-    simpa only [θ, RingEquiv.coe_toRingHom] using unitaryInvolution_involutive hK c
+    simpa only [θ, RingHom.coe_coe] using unitaryInvolution_involutive hK c
   let S := e8StdInput θ hθ (unitaryInvolution_ne hK hf) (exists_mul_unitaryInvolution_eq hK)
   let e : adjointGroup .E8 (GaloisField 2 f) ≃* frobFix S.F :=
     e8FrobFixEquiv θ hθ (exists_mul_unitaryInvolution_eq hK) (fqEmbed hK hf)

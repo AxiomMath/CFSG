@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.AutomorphismRealization
 public import CFSG.Sporadic.Schreier.MathieuOddCoreClasses
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,13 +11,6 @@ namespace CFSG.ClassicalInvolution
 open CFSG.Sporadic.Schreier (centralizerIn mem_centralizerIn)
 open CFSG.LocalAnalysis.ComponentInitial
 open scoped Pointwise
-
-theorem centralizer_mk_eq {M : Type*} [Group M] {H : Subgroup M} {x : M} (hx : x ∈ H) :
-    Subgroup.centralizer {(⟨x, hx⟩ : H)} = (Subgroup.centralizer {x}).subgroupOf H := by
-  ext g
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf,
-    Subgroup.mem_centralizer_singleton_iff]
-  exact Submonoid.commute_coe_coe.symm
 
 theorem centralizerIn_eq_of_orbit {n : ℕ} (P : Subgroup (Equiv.Perm (Fin n)))
     {z : Equiv.Perm (Fin n)}
@@ -27,7 +21,7 @@ theorem centralizerIn_eq_of_orbit {n : ℕ} (P : Subgroup (Equiv.Perm (Fin n)))
     centralizerIn P z = K := by
   have hH : K.subgroupOf P ≤ Subgroup.centralizer {(⟨z, hz⟩ : P)} := by
     intro g hg
-    rw [centralizer_mk_eq hz, Subgroup.mem_subgroupOf]
+    rw [StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf hz, Subgroup.mem_subgroupOf]
     have := hKC (Subgroup.mem_subgroupOf.1 hg)
     rw [mem_centralizerIn] at this
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -52,7 +46,7 @@ theorem index_eq_ncard_orbit {n : ℕ} (P : Subgroup (Equiv.Perm (Fin n))) {z : 
     (K.subgroupOf P).index = (Set.range fun g : P => g • {p : Fin n | z p = p}).ncard := by
   have hH : K.subgroupOf P ≤ Subgroup.centralizer {(⟨z, hz⟩ : P)} := by
     intro g hg
-    rw [centralizer_mk_eq hz, Subgroup.mem_subgroupOf]
+    rw [StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf hz, Subgroup.mem_subgroupOf]
     have := hKC (Subgroup.mem_subgroupOf.1 hg)
     rw [mem_centralizerIn] at this
     rw [Subgroup.mem_centralizer_singleton_iff]

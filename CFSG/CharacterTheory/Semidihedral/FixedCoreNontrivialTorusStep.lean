@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialCore
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialDGroup
 public import CFSG.CharacterTheory.Semidihedral.Principal.TrivialCoreTorusSubgroupsSupport
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -72,7 +73,7 @@ theorem conj_inv_of_three_cycle {g : G} (hgt : g * t * g⁻¹ = s) (hgs : g * s 
 theorem mem_normalizer_V_of_three_cycle [Finite G] {g : G} (hgt : g * t * g⁻¹ = s)
     (hgs : g * s * g⁻¹ = t * s) :
     g ∈ Subgroup.normalizer ((Subgroup.zpowers t ⊔ Subgroup.zpowers s : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro x hx
   have htV : t ∈ (Subgroup.zpowers t ⊔ Subgroup.zpowers s : Subgroup G) :=
     Subgroup.mem_sup_left (Subgroup.mem_zpowers t)
@@ -169,7 +170,7 @@ theorem LocalData.dgroup_step
     rfl
   have hVK : IsKleinFour (Subgroup.zpowers (d' * d') ⊔ Subgroup.zpowers s' : Subgroup F) := by
     have : IsKleinFour V := hV
-    exact isKleinFour_of_mulEquiv ((MulEquiv.subgroupCongr hmapV).symm.trans
+    exact Local.isKleinFour_of_mulEquiv ((MulEquiv.subgroupCongr hmapV).symm.trans
       ((Subgroup.zpowers (d' * d') ⊔ Subgroup.zpowers s').equivMapOfInjective F.subtype
         hinj).symm)
   have hWeq : Nat.card (W.subgroupOf F) = Nat.card W :=

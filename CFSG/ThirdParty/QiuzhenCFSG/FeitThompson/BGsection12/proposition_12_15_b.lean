@@ -107,23 +107,6 @@ private theorem CFSG.section12_inf_sylow_eq_sylow_of_normalizer_le
     simpa [K, Subgroup.mem_subgroupOf] using hxK
   exact le_antisymm hPamb_le_T hTG_le_Pamb
 
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section12_conjBy_eq_of_mem_normalizer
-    {H : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (H : Set G)) :
-    H.conjBy g = H := by
-  ext x
-  constructor
-  · intro hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg y).1 hy
-  · intro hx
-    refine Subgroup.mem_map.mpr ?_
-    refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-    · have hgInv : g⁻¹ ∈ Subgroup.normalizer (H : Set G) :=
-        (Subgroup.normalizer (H : Set G)).inv_mem hg
-      simpa [mul_assoc] using (Subgroup.mem_normalizer_iff.mp hgInv x).1 hx
-    · simp [MulAut.conj_apply, mul_assoc]
-
 /-- Proposition 12.15(b). -/
 public theorem CFSG.proposition_12_15_b
     {M Mstar X : Subgroup G} {q : Nat.Primes}
@@ -185,7 +168,7 @@ public theorem CFSG.proposition_12_15_b
     have hconj :
         (section10AmbientSylowSubgroup M T).conjBy g =
           section10AmbientSylowSubgroup M T :=
-      section12_conjBy_eq_of_mem_normalizer hgT
+      CFSG.conjBy_eq_of_mem_normalizer_local hgT
     exact theorem_10_1_d (G := G) (M := M) (p := q) hM hq T (by
       rw [hconj]
       intro x hx

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.TwD5OE6
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -74,7 +76,7 @@ private theorem exists_spMat_mulVec_eq_fix_prod {k : ℕ} {v w : Fin k → ZMod 
     rw [Finset.prod_insert (Finset.notMem_erase p Finset.univ), mul_comm]
   have hd2 : d * d = 1 := by
     rw [hd, ← Finset.prod_mul_distrib]
-    exact Finset.prod_eq_one fun i _ => mul_self_of_ne_zero (hs_ne i)
+    exact Finset.prod_eq_one fun i _ => sign_sq (hs_ne i)
   have hprod : ∏ i, s' i = 1 := by
     rw [← Finset.prod_erase_mul (Finset.univ : Finset (Fin k)) s' (Finset.mem_univ p)]
     have hErase : (∏ x ∈ Finset.univ.erase p, s' x) =

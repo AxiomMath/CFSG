@@ -31,7 +31,7 @@ theorem isElemAbelian_omegaOne {X : Subgroup G}
       rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
       exact (h1 x hx b hb).symm
     exact (Subgroup.mem_centralizer_singleton_iff.mp (hle hy)).symm
-  rw [SU1.isElemAbelian_iff]
+  rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
   refine ⟨h2, ?_⟩
   intro x hx
   have hx2 : x * x = 1 := by
@@ -81,7 +81,7 @@ theorem omegaOne_eq_of_le (S S₁ : Sylow 2 G)
     omegaOne (S₁ : Subgroup G) = omegaOne (S : Subgroup G) := by
   have hel := isElemAbelian_omegaOne hcomm
   have hsq : ∀ a ∈ omegaOne (S : Subgroup G), a * a = 1 := fun a ha => by
-    have := (SU1.isElemAbelian_iff.mp hel).2 a ha
+    have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hel).2 a ha
     rwa [sq] at this
   have hle' : omegaOne (S : Subgroup G) ≤ omegaOne (S₁ : Subgroup G) := fun a ha =>
     Subgroup.subset_closure ⟨hle ha, hsq a ha⟩
@@ -118,9 +118,9 @@ theorem exists_mem_normalizer_omegaOne (S : Sylow 2 G)
     (hab : g * a * g⁻¹ = b) :
     ∃ n ∈ normalizer ((omegaOne (S : Subgroup G) : Subgroup G) : Set G), n * a * n⁻¹ = b := by
   have hel := isElemAbelian_omegaOne hcomm
-  have hAcomm := (SU1.isElemAbelian_iff.mp hel).1
+  have hAcomm := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hel).1
   have hsq : ∀ x ∈ omegaOne (S : Subgroup G), x * x = 1 := fun x hx => by
-    have := (SU1.isElemAbelian_iff.mp hel).2 x hx
+    have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hel).2 x hx
     rwa [sq] at this
   have hAp : IsPGroup 2 (omegaOne (S : Subgroup G)) := S.isPGroup.to_le (omegaOne_le _)
   have hAC : omegaOne (S : Subgroup G) ≤ centralizer ({b} : Set G) := fun x hx => by

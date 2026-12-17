@@ -255,7 +255,7 @@ theorem ctuc_on_outer_local_quotient_is_graph_or_field :
   set β' : MulAut onM := β.1
   have hβ : β' ∈ liftSet k := β.2
   obtain ⟨i, hi, hβi⟩ := (mem_liftSet_iff k.2).1 hβ
-  have hkcases := lift_record_cases k.2 (getD_mem hi default)
+  have hkcases := lift_record_cases k.2 (AGLEmbedding.MaxD2.getD_mem_of_lt hi default)
   have hlow : ∀ r < 8, ⇑β' = betaFun r → False := by
     intro r hr hβr
     refine hout (inner_of_low_record (lx := lM l x) hr fun m => ?_)

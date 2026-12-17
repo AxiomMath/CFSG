@@ -27,7 +27,7 @@ theorem invChk_sound (h : invChk D O = true) :
     | zero => intro _ l hl; omega
     | succ n ih =>
       intro hn l hl i hi hi64
-      obtain ⟨h1, h2⟩ := andB_split hn
+      obtain ⟨h1, h2⟩ := Spec.andB_split hn
       rcases Nat.lt_succ_iff_lt_or_eq.1 hl with hl | rfl
       · exact ih h2 l hl i hi hi64
       · exact Nat.eq_of_beq_eq_true (allBelow_spec' h1 i hi (by omega))
@@ -62,7 +62,7 @@ theorem pkMat_chainEl (e : ℕ) :
       (D.stepY 3 (bitsN e 24 8) D.ONE)) (D.stepY 2 (bitsN e 16 8) D.ONE))
       (D.stepY 1 (bitsN e 8 8) D.ONE)) (D.stepY 0 (bitsN e 0 8) D.ONE) := by
     unfold chainEl
-    simp only [strictN_eq]
+    simp only [KS.Ord.strictN_eqO]
   rw [e1]
   simp only [DempData.mul, pkMat_mulB hk, pkMat_one hk, Matrix.one_mul]
   rw [pkMat_stepY hF 5 _ (by omega), pkMat_stepY hF 4 _ (by omega), pkMat_stepY hF 3 _ (by omega),
@@ -76,7 +76,7 @@ theorem sp_wordR : ∀ (w : List ℕ) (X : ℕ),
   | r :: w, X => by
     have e : wordR D (cR 5) X (r :: w) = wordR D (cR 5) (mulB (cR 5) D.rm X (D.RB r)) w := by
       change strictN _ _ = _
-      rw [strictN_eq]
+      rw [KS.Ord.strictN_eqO]
       rfl
     rw [e, sp_wordR w, rm_eq hF, cR, sp_mulB, List.map_cons, List.prod_cons, mapM_mul]
 
@@ -86,7 +86,7 @@ theorem lil_wordR : ∀ (w : List ℕ) (X : ℕ), (∀ r ∈ w, ∃ M', pkMat (D
   | r :: w, X, hw, hX => by
     have e : wordR D (cR 5) X (r :: w) = wordR D (cR 5) (mulB (cR 5) D.rm X (D.RB r)) w := by
       change strictN _ _ = _
-      rw [strictN_eq]
+      rw [KS.Ord.strictN_eqO]
       rfl
     rw [e]
     refine lil_wordR w _ (fun r' hr' => hw r' (by simp [hr'])) ?_

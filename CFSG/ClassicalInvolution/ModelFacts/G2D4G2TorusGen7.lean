@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4SL2Torus7
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2TorusGen
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -21,7 +23,7 @@ theorem adjointGroup_le_toralCentralizer_sup_seven (hodd : Odd (Nat.card F)) (h7
     (hinv : ∀ t ∈ torusGroup Tag.G2 F, y * t * y⁻¹ = t⁻¹) :
     adjointGroup Tag.G2 F ≤ toralCentralizer Tag.G2 F ![-1, 1] ⊔
       (adjointGroup Tag.G2 F ⊓ Subgroup.centralizer ({y} : Set (ModGL Tag.G2 F))) := by
-  have hK2 : ringChar F ≠ 2 := ringChar_ne_two_of_odd_nat_card hodd
+  have hK2 : ringChar F ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
   have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero hK2
   set M := toralCentralizer Tag.G2 F ![-1, 1] ⊔
       (adjointGroup Tag.G2 F ⊓ Subgroup.centralizer ({y} : Set (ModGL Tag.G2 F))) with hM
@@ -44,7 +46,7 @@ theorem adjointGroup_le_toralCentralizer_sup_seven (hodd : Odd (Nat.card F)) (h7
   have hy₂ : y ∈ toralCentralizer Tag.G2 F a₂ := by
     rw [mem_toralCentralizer]
     refine ⟨hy, ?_⟩
-    have hd := hinv _ (g2_rootDiagUnit_mem_torusGroup (K := F) a₂)
+    have hd := hinv _ (RankThree.Chevalley.rootDiagUnit_mem_torusGroup_G2 (L := F) a₂)
     have hdinv : (rootDiagUnit Tag.G2 a₂)⁻¹ = rootDiagUnit Tag.G2 a₂ := by
       rw [rootDiagUnit_inv]
       congr 1
@@ -111,7 +113,7 @@ theorem adjointGroup_le_toralCentralizer_sup_seven (hodd : Odd (Nat.card F)) (h7
       ext i j
       fin_cases i <;> fin_cases j <;> simp [B₀, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
     have hglB : glConjSL D B₀ = B₀ :=
-      Subtype.ext (by rw [glConjSL_coe, hcomm, Matrix.mul_assoc, gl_mul_inv, Matrix.mul_one])
+      Subtype.ext (by rw [glConjSL_coe, hcomm, Matrix.mul_assoc, mul_glInv, Matrix.mul_one])
     have hyB : y * rootChart Tag.G2 F 1 g2i0 B₀ = rootChart Tag.G2 F 1 g2i0 B₀ * y := by
       have := hD B₀
       rw [hglB] at this
@@ -123,8 +125,8 @@ theorem adjointGroup_le_toralCentralizer_sup_seven (hodd : Odd (Nat.card F)) (h7
     rw [one_smul, rootChar_single_g2] at hd
     rw [hconj, ← show (fun _ : Fin Tag.G2.rank => s') g2i0 = s' from rfl]
     rw [← hd]
-    exact mul_mem (mul_mem (hTM (g2_rootDiagUnit_mem_torusGroup _)) (hPM hP))
-      (inv_mem (hTM (g2_rootDiagUnit_mem_torusGroup _)))
+    exact mul_mem (mul_mem (hTM (RankThree.Chevalley.rootDiagUnit_mem_torusGroup_G2 _)) (hPM hP))
+      (inv_mem (hTM (RankThree.Chevalley.rootDiagUnit_mem_torusGroup_G2 _)))
   have htop := eq_top_of_normTorus_seven h7 h2 κ hA hB
   have hall : ∀ A : SL2 F, rootChart Tag.G2 F 1 g2i0 A ∈ M := fun A => by
     have : A ∈ M.comap (rootChart Tag.G2 F 1 g2i0) := by rw [htop]; trivial

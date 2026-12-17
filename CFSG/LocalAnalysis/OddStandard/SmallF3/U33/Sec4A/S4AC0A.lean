@@ -70,11 +70,6 @@ theorem twoCore_conj_mem (t : G) {g : G} (hg : g ∈ invCent t) {r : G} (hr : r 
   obtain ⟨o', ho', rfl⟩ := hr
   exact ⟨⟨g, hg⟩ * o' * ⟨g, hg⟩⁻¹, CFSG.pCore_normal.conj_mem o' ho' _, rfl⟩
 
-theorem t_mul_self (h : Hyp G t L) : t * t = 1 := by
-  have h1 := pow_orderOf_eq_one t
-  rw [h.ord_t] at h1
-  simpa [pow_two] using h1
-
 theorem t_ne_one (h : Hyp G t L) : t ≠ 1 := by
   intro ht
   have h2 : orderOf t = 1 := by rw [ht, orderOf_one]
@@ -85,21 +80,6 @@ theorem L_le_invCent (h : Hyp G t L) : L ≤ invCent t := by
   intro l hl
   rw [mem_invCent_iff]
   exact Subgroup.mem_centralizer_iff.mp h.mem_centralizer l hl
-
-theorem twoCore_commute (h : Hyp G t L) : ∀ a ∈ twoCore t, ∀ b ∈ L, a * b = b * a := by
-  intro a ha b hb
-  have ha' : a ∈ Subgroup.centralizer (L : Set G) := by
-    have hmem : a ∈ Subgroup.centralizer (L : Set G) ⊓ invCent t := by
-      rw [h.centralizer_eq]
-      exact ha
-    exact (Subgroup.mem_inf.mp hmem).1
-  exact (Subgroup.mem_centralizer_iff.mp ha' b hb).symm
-
-theorem t_not_mem_L (h : Hyp G t L) : t ∉ L := by
-  intro htL
-  have hmem : t ∈ twoCore t ⊓ L := ⟨h.mem_twoCore, htL⟩
-  rw [h.twoCore_inf, Subgroup.mem_bot] at hmem
-  exact t_ne_one h hmem
 
 theorem generators_mem_L (h : Ctx0 t L S x₁ x₂ lam rho) : x₁ ∈ L ∧ x₂ ∈ L ∧ lam ∈ L := by
   have hmem : ∀ g ∈ ({x₁, x₂, lam} : Set G), g ∈ L := by
@@ -126,7 +106,7 @@ theorem t_commute_z (h : Ctx0 t L S x₁ x₂ lam rho) : t * (x₁ * x₂) ^ 2 =
 theorem mem_closure_t_z (h : Ctx0 t L S x₁ x₂ lam rho) {g : G}
     (hg : g ∈ closure {t, (x₁ * x₂) ^ 2}) :
     g = 1 ∨ g = t ∨ g = (x₁ * x₂) ^ 2 ∨ g = t * (x₁ * x₂) ^ 2 := by
-  have ht2 : t * t = 1 := t_mul_self h.hyp
+  have ht2 : t * t = 1 := S4B.p12a_hyp_t_sq h.hyp
   have hz2 : (x₁ * x₂) ^ 2 * (x₁ * x₂) ^ 2 = 1 := (z_mul_self_ne_one h).1
   have htz : t * (x₁ * x₂) ^ 2 = (x₁ * x₂) ^ 2 * t := t_commute_z h
   let E : Subgroup G :=
@@ -150,7 +130,7 @@ theorem eq_one_or_z_of_mem_closure_t_z_of_mem_L (h : Ctx0 t L S x₁ x₂ lam rh
     (hg : g ∈ closure {t, (x₁ * x₂) ^ 2}) (hgL : g ∈ L) : g = 1 ∨ g = (x₁ * x₂) ^ 2 := by
   rcases mem_closure_t_z h hg with h1 | h1 | h1 | h1
   · exact Or.inl h1
-  · exact absurd (h1 ▸ hgL) (t_not_mem_L h.hyp)
+  · exact absurd (h1 ▸ hgL) (S4B.p12a_hyp_t_not_mem_L h.hyp)
   · exact Or.inr h1
   · exfalso
     have hzL : (x₁ * x₂) ^ 2 ∈ L := (y_z_mem_L h).2
@@ -158,7 +138,7 @@ theorem eq_one_or_z_of_mem_closure_t_z_of_mem_L (h : Ctx0 t L S x₁ x₂ lam rh
     have hmem : (t * (x₁ * x₂) ^ 2) * (x₁ * x₂) ^ 2 ∈ L :=
       Subgroup.mul_mem L (h1 ▸ hgL) hzL
     rw [mul_assoc, hz2, mul_one] at hmem
-    exact t_not_mem_L h.hyp hmem
+    exact S4B.p12a_hyp_t_not_mem_L h.hyp hmem
 
 theorem odd_mem_L (h : Ctx0 t L S x₁ x₂ lam rho) {g : G} (hg : g ∈ invCent t)
     (hodd : ¬ 2 ∣ orderOf g) : g ∈ L := by
@@ -218,5 +198,111 @@ theorem odd_mem_L (h : Ctx0 t L S x₁ x₂ lam rho) {g : G} (hg : g ∈ invCent
     exact orderOf_eq_one_iff.mp hj'
   rw [hgl, hp1, one_mul]
   exact hl
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4A
+
+end
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4A
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G}
+
+public theorem zpowers_t_eq_one_or_t (h : Ctx t L S x₁ x₂ lam rho tau) {p : G}
+    (hp : p ∈ zpowers t) : p = 1 ∨ p = t := by
+  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hp
+  have ht : t * t = 1 := S4B.p12a_hyp_t_sq h.hyp
+  have ht2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two, ht]
+  rcases Int.even_or_odd' k with ⟨m, hm | hm⟩
+  · left
+    rw [← hk, hm, zpow_mul, ht2, one_zpow]
+  · right
+    rw [← hk, hm, zpow_add, zpow_mul, ht2, one_zpow, one_mul, zpow_one]
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4A
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4A
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G}
+
+public lemma mul_self_eq_one_of_mem_closure (h : Ctx0 t L S x₁ x₂ lam rho) {g : G}
+    (hg : g ∈ closure {t, (x₁ * x₂) ^ 2}) : g * g = 1 := by
+  rcases mem_closure_t_z h hg with rfl | rfl | rfl | rfl
+  · exact one_mul 1
+  · exact S4B.p12a_hyp_t_sq h.hyp
+  · exact (z_mul_self_ne_one h).1
+  · have hcomm : Commute t ((x₁ * x₂) ^ 2) := t_commute_z h
+    have ht2 : t ^ 2 = 1 := by rw [pow_two, S4B.p12a_hyp_t_sq h.hyp]
+    have hz2 : ((x₁ * x₂) ^ 2) ^ 2 = 1 := by rw [pow_two, (z_mul_self_ne_one h).1]
+    calc t * (x₁ * x₂) ^ 2 * (t * (x₁ * x₂) ^ 2) = (t * (x₁ * x₂) ^ 2) ^ 2 :=
+          (pow_two _).symm
+      _ = t ^ 2 * ((x₁ * x₂) ^ 2) ^ 2 := hcomm.mul_pow 2
+      _ = 1 := by rw [ht2, hz2, mul_one]
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4A
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4A
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G}
+
+public theorem _root_.CFSG.OddStandard.SmallF3.HarrisU33.S4A.hyp_conj_mem_L (h : Hyp G t L) {g : G} (hg : g ∈ invCent t) {x : G}
+    (hx : x ∈ L) : g * x * g⁻¹ ∈ L := by
+  have hxH : x ∈ invCent t := L_le_invCent h hx
+  have hmem : (⟨g, hg⟩ : ↥(invCent t)) * (⟨x, hxH⟩ : ↥(invCent t)) *
+      (⟨g, hg⟩ : ↥(invCent t))⁻¹ ∈ L.subgroupOf (invCent t) :=
+    h.normal.conj_mem ⟨x, hxH⟩ (Subgroup.mem_subgroupOf.mpr hx) ⟨g, hg⟩
+  simpa using (Subgroup.mem_subgroupOf.mp hmem)
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4A
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4A
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G}
+
+public theorem zpowers_t_eq_one_or (h : Hyp G t L) {p : G} (hp : p ∈ zpowers t) :
+    p = 1 ∨ p = t := by
+  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hp
+  have ht : t * t = 1 := S4B.p12a_hyp_t_sq h
+  have ht2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two, ht]
+  rcases Int.even_or_odd' k with ⟨m, hm | hm⟩
+  · left
+    rw [← hk, hm, zpow_mul, ht2, one_zpow]
+  · right
+    rw [← hk, hm, zpow_add, zpow_mul, ht2, one_zpow, one_mul, zpow_one]
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4A
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4A
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G}
+
+public theorem zpowers_t_sq (h : Hyp G t L) {p : G} (hp : p ∈ zpowers t) : p * p = 1 := by
+  rcases zpowers_t_eq_one_or h hp with rfl | rfl
+  · rw [one_mul]
+  · exact S4B.p12a_hyp_t_sq h
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4A
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4A
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G}
+
+public theorem card_sup_zpowers_of_t_not_mem_of_le_invCent {E : Subgroup G}
+    (h : Ctx t L S x₁ x₂ lam rho tau) (hEH : E ≤ invCent t) (htE : t ∉ E) :
+    Nat.card (E ⊔ zpowers t : Subgroup G) = 2 * Nat.card E := by
+  have hcomm : ∀ a ∈ E, ∀ b ∈ zpowers t, a * b = b * a := by
+    intro a ha b hb
+    have hat : Commute a t := mem_invCent_iff.mp (hEH ha)
+    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hb
+    rw [← hk]
+    exact (hat.zpow_right k).eq
+  have hinf : E ⊓ zpowers t = ⊥ := by
+    rw [Subgroup.eq_bot_iff_forall]
+    intro x hx
+    rw [Subgroup.mem_inf] at hx
+    rcases zpowers_t_eq_one_or h.hyp hx.2 with hx1 | hxt
+    · rw [hx1]
+    · exact absurd (hxt ▸ hx.1) htE
+  have hcard := card_sup_of_commute (A := E) (B := zpowers t) hcomm hinf
+  rw [hcard, Nat.card_zpowers, h.hyp.ord_t, Nat.mul_comm]
 
 end CFSG.OddStandard.SmallF3.HarrisU33.S4A

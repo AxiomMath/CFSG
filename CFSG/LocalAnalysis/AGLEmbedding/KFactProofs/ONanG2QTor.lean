@@ -234,11 +234,6 @@ theorem yq_pow_three : (yq : ModGL .G2 K) ^ 3 = 1 := by
     rw [h2, ht1]
   rw [hy, hs1, ht1, tz_one_one]
 
-theorem torusGroup_le_adjoint : torusGroup .G2 K ≤ adjointGroup .G2 K := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨⟨i, t⟩, rfl⟩
-  exact torusElt_mem_adjointGroup i t
-
 theorem tz_mem_adjointGroup (s t : Kˣ) : (tz s t : ModGL .G2 K) ∈ adjointGroup .G2 K :=
   torusGroup_le_adjoint (tz_mem_torusGroup s t)
 

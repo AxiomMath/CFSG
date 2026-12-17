@@ -16,6 +16,9 @@ public import Mathlib.Tactic.Module
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.FieldSimp
 public import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Sym.NatCard
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -23,25 +26,10 @@ namespace CFSG.StandardType
 
 open scoped Matrix
 
-private lemma l6m1_A_diag (i : Fin 8) : CartanMatrix.A 8 i i = 2 := by
-  simp [CartanMatrix.A]
-
 private lemma l6m1_A_adj {i j : Fin 8} (hij : i ≠ j) (h : i.val + 1 = j.val) :
     CartanMatrix.A 8 i j = -1 := by
   simp only [CartanMatrix.A, Matrix.of_apply]
   rw [ite_eq_right hij, ite_eq_left (Or.inl h)]
-
-private lemma l6m1_sum_smul_single {p : ℕ} (x : Fin 8 → ZMod p) :
-    (∑ j, x j • Pi.single j (1 : ZMod p)) = x := by
-  ext i
-  rw [Finset.sum_apply]
-  simp only [Pi.smul_apply]
-  rw [Finset.sum_eq_single i]
-  · simp
-  · intro k _ hk
-    rw [Pi.single_eq_of_ne (Ne.symm hk), smul_zero]
-  · intro hi
-    exact absurd (Finset.mem_univ i) hi
 
 theorem ggMaxRank_chain_gauge {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] (r : Fin 8 → (V ≃ₗ[ZMod p] V)) (h h' : Fin 8 → V)
@@ -51,13 +39,13 @@ theorem ggMaxRank_chain_gauge {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type
     (hp' : ∀ i j, α' i (h' j) = ((CartanMatrix.A 8 i j : ℤ) : ZMod p)) :
     ∃ c : ZMod p, c ≠ 0 ∧ (∀ i, h' i = c • h i) ∧ ∀ i, α' i = c⁻¹ • α i := by
   classical
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hdiag : ∀ i, α i (h i) = 2 := by
     intro i
-    simpa [l6m1_A_diag i] using hp i i
+    simpa [ggResII_diag_A8 i] using hp i i
   have hdiag' : ∀ i, α' i (h' i) = 2 := by
     intro i
-    simpa [l6m1_A_diag i] using hp' i i
+    simpa [ggResII_diag_A8 i] using hp' i i
   have hh : ∀ i, h i ≠ 0 := by
     intro i hi
     have hc := hdiag i
@@ -145,7 +133,7 @@ theorem ggMaxRank_movedSpan_eq {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Typ
     CFSG.LinearAlgebra.movedSpan (Subgroup.closure (Set.range r)) =
       Submodule.span (ZMod p) (Set.range h) := by
   classical
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   let H : Submodule (ZMod p) V := Submodule.span (ZMod p) (Set.range h)
   have hhH : ∀ i, h i ∈ H := fun i => Submodule.subset_span (Set.mem_range_self i)
   have key : ∀ t : V ≃ₗ[ZMod p] V, t ∈ Subgroup.closure (Set.range r) →
@@ -260,7 +248,7 @@ theorem ggMaxRank_finrank_of_datum {G : Type} [Group G] [Finite G] {p : ℕ} [Fa
             simp [map_smul]
       _ = M *ᵥ (C *ᵥ w) := by
             congr 1
-            exact l6m1_sum_smul_single (C *ᵥ w)
+            exact pjc_sum_smul_single (C *ᵥ w)
       _ = (M * C) *ᵥ w := by rw [Matrix.mulVec_mulVec]
       _ = w := by rw [hMC, Matrix.one_mulVec]
   have hrange : LinearMap.range F = ⊤ := by

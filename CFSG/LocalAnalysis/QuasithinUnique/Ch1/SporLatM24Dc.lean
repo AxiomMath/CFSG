@@ -8,6 +8,9 @@ public import CFSG.Certificates.Kernel.SporLatDcPair
 public import CFSG.Certificates.Kernel.SporLatDcTWSound
 public import CFSG.Certificates.Kernel.SporLatDcTupSound
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicMathieu
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Certificates.Kernel.LocalQTBaseSProved
+import Certificates.Kernel.LocalQT.Base.C4075
 
 set_option maxRecDepth 100000
 
@@ -23,14 +26,6 @@ open CFSG.Open (pCoreOf)
 
 abbrev G : Type := ↥CFSG.Blueprint.NativeSporadic.M24
 
-theorem slp_size : ∀ (l : List (ℕ × ℕ)) (T : Array (Array ℕ)),
-    (l.foldl slpStepA T).size = T.size + l.length
-  | [], T => rfl
-  | p :: l, T => by
-    rw [List.foldl_cons, slp_size l, List.length_cons]
-    simp only [slpStepA, Array.size_push]
-    omega
-
 theorem ta_eq : (tab 24 m24a).toArray = m24ta.toArray := by rw [m24_tab_a]
 
 theorem tb_eq : (tab 24 m24b).toArray = m24tb.toArray := by rw [m24_tab_b]
@@ -44,9 +39,9 @@ theorem tab_node {j : ℕ} (hj : j < m24Prog.length + 2) :
     (by
       intro i hi
       have hi' : i < 2 := by simpa using hi
-      interval_cases i <;> simp) (by simpa using m24_valid)
+      interval_cases i <;> simp) (by simpa using KD.LQT.C4075.v24)
   have hs : j < (m24Prog.foldl slpStepA #[(tab 24 m24a).toArray, (tab 24 m24b).toArray]).size := by
-    rw [slp_size]
+    rw [KC.LQT.BS.Pf.foldl_slpStepA_size]
     simpa [Nat.add_comm] using hj
   have e := hinv.2 j hs
   have e2 : m24Prog.foldl slpStepA #[(tab 24 m24a).toArray, (tab 24 m24b).toArray] = m24SLP := by
@@ -77,7 +72,7 @@ theorem m24K_sGens : genTabs 24 m24SgK = m24STabs ∧
     rw [ta_eq, tb_eq]
     exact m24_cert
   have := sGens_of_baseCertS (n := 24) (List.range 24) (fun b hb => List.mem_range.mp hb)
-    base_of_faithful m24a m24b m24Prog m24_valid m24Qp 162 213 216 214 217 m24Enum.1
+    base_of_faithful m24a m24b m24Prog KD.LQT.C4075.v24 m24Qp 162 213 216 214 217 m24Enum.1
     m24Enum.2.1 m24Enum.2.2 10 hc
   refine ⟨?_, this.2⟩
   rw [m24SgK, this.1, ta_eq, tb_eq]
@@ -371,7 +366,7 @@ theorem m24K_o2OK : O2OK (codeSetAct 24) m24LatK m24OtK := by
       have e := (hrows r hr).2 x hx
       change x < 512
       exact e) (fun r hr => (hrows r hr).1) l (by omega) k hk,
-    getElem!_eq_getD_omL, getElem!_eq_getD_omL]
+    arr_getD, arr_getD]
   simp only [Rs, Om, omL, List.getD_eq_getElem?_getD, List.getElem?_take_of_lt hl4,
     List.toList_toArray, List.getElem?_map]
   cases (J.Om[j]?.getD default).2.1[l]? <;> rfl

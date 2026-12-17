@@ -64,3 +64,14 @@ theorem stmt12_7_1_of_lemmas (h1274 : Lemma12_7_4_one) (h1277 : Theorem12_7_7)
   · exact Or.inr (h1277 G T L V hH' t ht ht18 hGt)
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13.S127.L5
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {L : Subgroup G} {V : Subgroup G}
+
+public theorem le_normalizer_V (h : Hyp1271 G T L V) : L ≤ Subgroup.normalizer (V : Set G) :=
+  h.hyp.irrPlus.2.2.1
+
+end CFSG.Quasithin.H13.S127.L5

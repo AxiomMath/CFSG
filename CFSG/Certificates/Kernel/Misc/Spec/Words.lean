@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Misc.G24
 public import CFSG.LieType.Multipliers.G24Data
 import CFSG.Certificates.Kernel.Spor.PK.MiscBase
+import CFSG.Init.Prelude
 
 public section
 
@@ -246,17 +247,6 @@ theorem listRec_app {α : Type} (b a : List α) :
     rw [ih]
     rfl
 
-theorem listRec_map {α β : Type} (f : α → β) (l : List α) :
-    List.rec (motive := fun _ => List β) List.nil (fun r _ ih => List.cons (f r) ih) l =
-      l.map f := by
-  induction l with
-  | nil => rfl
-  | cons x l ih =>
-    show f x :: List.rec (motive := fun _ => List β) List.nil
-      (fun r _ ih => List.cons (f r) ih) l = _
-    rw [ih]
-    rfl
-
 theorem natRec_flat {α : Type} (f : ℕ → List α) (m : ℕ) :
     Nat.rec (motive := fun _ => List α) List.nil (fun i acc =>
       List.rec (motive := fun _ => List α → List α) (fun a => a)
@@ -274,12 +264,6 @@ theorem natRec_flat {α : Type} (f : ℕ → List α) (m : ℕ) :
 
 theorem range_six_eq : List.range 6 = (List.finRange 6).map (fun i : Fin 6 => i.val) := by
   rfl
-
-theorem flatMap_singleton_eq {α β : Type} (f : α → β) (l : List α) :
-    l.flatMap (fun a => [f a]) = l.map f := by
-  induction l with
-  | nil => rfl
-  | cons x l ih => simp [List.flatMap_cons, ih]
 
 theorem coverK_eq (RS : List (List ℕ)) (PS : List (List (List ℕ × List ℕ))) :
     CFSG.KC.Misc.G24.coverK RS PS =
@@ -301,7 +285,7 @@ theorem coverK_eq (RS : List (List ℕ)) (PS : List (List (List ℕ × List ℕ)
     have e : ([Nat.add (Nat.mul 2 a.val) 1] : List ℕ) = encG [(a, true)] := by
       simp [encG, encL]
     rw [e, commK_enc]
-  · rw [flatMap_singleton_eq]
+  · rw [flatMap_single_map]
     refine List.map_congr_left fun a _ => ?_
     simp only [Function.comp_apply, encG, List.map_cons, encL]
     rw [nthP_eq, commsK_eq]

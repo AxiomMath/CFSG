@@ -15,13 +15,6 @@ open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus Sta
 open CFSG.Quasithin.MS93.S4A CFSG.Quasithin.MS93.S46.I464 CFSG.Quasithin.MS93.S46.I466b
 open scoped Matrix commutatorElement
 
-theorem relIndex_ne_zero_of_finite {𝔾 : Type*} [Group 𝔾] {H K : Subgroup 𝔾} [Finite K] :
-    H.relIndex K ≠ 0 := by
-  intro h0
-  have := Subgroup.relIndex_mul_card (H := H) (K := K)
-  rw [h0, zero_mul] at this
-  exact Nat.card_pos.ne' this.symm
-
 section Main
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G} (h : PUHyp M T L)
@@ -64,7 +57,7 @@ theorem not_bloc_le_centerOf_of_isMVtx {α x : Vtx (puAmalgam h.le)} (hα : IsMV
     ¬ Bloc h.le L x ≤ centerOf (Vv 𝔛 x) := by
   obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ hα hx
   rw [show Vv 𝔛 (g • α) = Vi _ (g • α) 2 from rfl, vi_smul,
-    PU.centerOf_map (MulAut.conj g).injective, bloc_smul h g α, map_conj_le_map_conj_iff]
+    AGLEmbedding.KFactProofs.Sp48.centerOf_map (MulAut.conj g).injective, bloc_smul h g α, map_conj_le_map_conj_iff]
   exact hne
 
 theorem exists_not_bloc_le_qv {α : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α)

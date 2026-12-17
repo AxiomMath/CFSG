@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage1.Main.P49HD
 public import CFSG.GH74.GLS.Stage1.Main.P49T
 public import CFSG.GH74.GLS.Stage1.Main.P49HBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -31,18 +33,6 @@ theorem unique_invol_of_quat {Q : Subgroup Y} {n : ℕ} (hQ : IVK.IsQuaternionTw
   have h2 := (CFSG.Semidihedral.QuaternionAutomorphismLifting.unique_involution (2 ^ (n - 2))
     (by positivity) (e ⟨y, hy⟩)).mp (by rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk]; exact hy2)
   exact congrArg Subtype.val (e.injective (h1.trans h2.symm))
-
-theorem map_center_eq_inf_centralizer (Kb : Subgroup Y) :
-    (center ↥Kb).map Kb.subtype = Kb ⊓ centralizer (Kb : Set Y) := by
-  ext x
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    refine ⟨z.2, Subgroup.mem_centralizer_iff.2 fun h hh => ?_⟩
-    have := Subgroup.mem_center_iff.1 hz ⟨h, hh⟩
-    exact congrArg Subtype.val this
-  · rintro ⟨hx, hxc⟩
-    refine ⟨⟨x, hx⟩, Subgroup.mem_center_iff.2 fun g => Subtype.ext ?_, rfl⟩
-    exact (Subgroup.mem_centralizer_iff.1 hxc) g g.2
 
 end Aux
 
@@ -104,7 +94,7 @@ theorem not_le_of_isFour [Finite Y] {Kb : Subgroup Y} (hKn : Kb.Normal) {T : Sub
   have hV2 : IsPGroup 2 ↥V := by
     have := hV.1
     exact IsElementaryAbelian.isPGroup 2 ↥V
-  obtain ⟨P0, hP0⟩ := exists_sylow_eq_of_isSylowOf_top hT
+  obtain ⟨P0, hP0⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hT
   obtain ⟨P', hP'⟩ := hV2.exists_le_sylow
   obtain ⟨y, hy⟩ := MulAction.exists_smul_eq Y P' P0
   have hconj : ∀ x ∈ V, y * x * y⁻¹ ∈ T := by
@@ -186,7 +176,7 @@ theorem kd_main (Kb : Subgroup Y) (hKn : Kb.Normal) (hKq : IsQuasisimple ↥Kb)
   have hPc : Nat.card ↥(T ⊓ Kb) = 2 ^ n := card_of_quat hP
   have hQc : Nat.card ↥(T ⊓ D) = 2 ^ n := card_of_quat hQ
   have hZ' : Nat.card ↥(Kb ⊓ D) = 2 := by
-    rw [← map_center_eq_inf_centralizer, Subgroup.card_map_of_injective Kb.subtype_injective]
+    rw [← map_center, Subgroup.card_map_of_injective Kb.subtype_injective]
     exact hZ
   have hKX : Kb ≤ X := le_oPrimeResidual_of_quasisimple hKq
   have hT2 : IsPGroup 2 ↥T := hT.isPGroup
@@ -233,7 +223,7 @@ theorem kd_main (Kb : Subgroup Y) (hKn : Kb.Normal) (hKq : IsQuasisimple ↥Kb)
     obtain ⟨ζ, hζ⟩ := exists_prime_orderOf_dvd_card' (G := ↥(center ↥Kb)) 2 (by rw [hZ])
     have hζK : ((ζ : ↥Kb) : Y) ∈ Kb ⊓ D := by
       have : ((ζ : ↥Kb) : Y) ∈ (center ↥Kb).map Kb.subtype := Subgroup.mem_map.2 ⟨(ζ : ↥Kb), ζ.2, rfl⟩
-      rwa [map_center_eq_inf_centralizer] at this
+      rwa [map_center] at this
     have hζ2 : orderOf (⟨((ζ : ↥Kb) : Y), hζK.2⟩ : ↥D) = 2 := by
       rw [Subgroup.orderOf_mk, Subgroup.orderOf_coe, Subgroup.orderOf_coe, hζ]
     have := huniq _ hζ2
@@ -245,7 +235,7 @@ theorem kd_main (Kb : Subgroup Y) (hKn : Kb.Normal) (hKq : IsQuasisimple ↥Kb)
     obtain ⟨k₂, hk₂, d₂, hd₂, hkd₂⟩ := Subgroup.mem_sup_of_normal_left.1 hs2
     set P : Subgroup ↥D := pCore 2 ↥D with hPdef
     have hP'n : (P.map D.subtype).Normal :=
-      map_normal_of_characteristic D.subtype D.subtype_injective
+      CFSG.LocalAnalysis.SteinbergBK.map_normal_of_characteristic D.subtype D.subtype_injective
         (by rw [Subgroup.range_subtype]; infer_instance)
     let e' : ↥(P.map D.subtype) ≃* QuaternionGroup 2 :=
       (P.equivMapOfInjective D.subtype D.subtype_injective).symm.trans e8
@@ -347,7 +337,7 @@ theorem kd_main (Kb : Subgroup Y) (hKn : Kb.Normal) (hKq : IsQuasisimple ↥Kb)
     have : (⟨x, hx⟩ : ↥D) ∈ M := hMtop ▸ Subgroup.mem_top _
     exact (Subgroup.mem_subgroupOf.1 this).1
   have hKDX : Kb ⊔ D ≤ X := sup_le hKX hDX
-  have hTX : T ≤ X := isPGroup_le_oPrimeResidual hT2
+  have hTX : T ≤ X := Main.pgroup_le_oPrimeResidual hT2
   have hXeq : X = (Kb ⊔ D) ⊔ T := le_antisymm hres (sup_le hKDX hTX)
   refine ⟨rfl, D, ⟨iso.trans (specialLinearGroupEquivStatedSL 2 (ZMod 3))⟩,
     fun a ha b hb => (Subgroup.mem_centralizer_iff.1 hb) a ha, hZ', hKDX, ?_⟩

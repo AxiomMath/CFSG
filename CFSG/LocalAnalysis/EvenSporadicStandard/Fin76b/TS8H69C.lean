@@ -119,7 +119,7 @@ theorem W_norm_U {w : G} (hw : w ∈ L ⊓ centralizer ({t} : Set G)) {u : G} (h
       _ = (s * w) * e * w⁻¹ := by rw [h.W_cent_S hw hs]
       _ = s * (w * e * w⁻¹) := by group
   rw [h1]
-  exact mul_mem (mem_sup_left hs) (mem_sup_right (h.W_norm_E hw he))
+  exact mul_mem (Subgroup.mem_sup_left hs) (Subgroup.mem_sup_right (h.W_norm_E hw he))
 
 theorem W_mem_M {w : G} (hw : w ∈ L ⊓ centralizer ({t} : Set G)) :
     w ∈ normalizer ((S ⊔ E : Subgroup G) : Set G) := by

@@ -59,7 +59,7 @@ theorem extK_reflection_plane {p q : W7 F} (hpq : polar (quadOdd 3 F) p q = 0) {
       (TauCeti.QuadraticMap.reflection (quadOdd 3 F) w).toLinearMap (emb z) =
       emb z - algebraMap F K (polar (quadOdd 3 F) w z / quadOdd 3 F w) •
         (algebraMap F K s • emb p + algebraMap F K t • emb q) := fun z => by
-    rw [extK_emb, LinearEquiv.coe_coe, hrefl, emb_sub, emb_smul, hw, emb_add, emb_smul, emb_smul]
+    rw [extK_emb, LinearEquiv.coe_toLinearMap, hrefl, A0.emb_sub, A0.emb_smul, hw, A0.emb_add, A0.emb_smul, A0.emb_smul]
   rw [map_add, map_smul, hmap, hmap]
   have hS : algebraMap F K (s ^ 2 + t ^ 2) =
       algebraMap F K s * algebraMap F K s + algebraMap F K t * algebraMap F K t := by
@@ -74,7 +74,7 @@ theorem extK_reflection_self {p q : W7 F} (hpq : polar (quadOdd 3 F) p q = 0)
     [Invertible (quadOdd 3 F p)] :
     extK (K := K) (TauCeti.QuadraticMap.reflection (quadOdd 3 F) p).toLinearMap
         (emb p - D.θ • emb q) = -(emb p + D.θ • emb q) := by
-  rw [map_sub, map_smul, extK_emb, extK_emb, LinearEquiv.coe_coe,
+  rw [map_sub, map_smul, extK_emb, extK_emb, LinearEquiv.coe_toLinearMap,
     TauCeti.QuadraticMap.reflection_apply_self,
     TauCeti.QuadraticMap.reflection_apply_of_polar_eq_zero _ p hpq, emb_neg]
   module

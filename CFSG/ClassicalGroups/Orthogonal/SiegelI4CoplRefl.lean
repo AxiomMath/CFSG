@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.SiegelI4FamilyPi
+import Mathlib.Tactic.LinearCombination
 
 public section
 

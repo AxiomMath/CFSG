@@ -47,7 +47,7 @@ theorem lemma9_15_of_hyps (h19 : B_signalizer_19_9) (h512 : IG_5_12) (h118 : IG_
 end L915
 
 theorem lemma9_15_of (h916 : Lemma9_16) (h911 : Prop9_11) : Lemma9_15 :=
-  L915.lemma9_15_of_hyps CFSG.GH74.GLS.Stage2.Signalizer.L199.ig_19_9 ig_5_12_thm ig_11_8_thm
+  L915.lemma9_15_of_hyps CFSG.GH74.GLS.Stage2.Signalizer.L199.ig_19_9 CFSG.GH74.GLS.Stage2.Bender.Thm2.IG512Proof.ig_5_12_thm ig_11_8_thm
     oddNoncyclicPlane_thm ivk33 h916 h911
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm2

@@ -54,7 +54,7 @@ theorem PSLLayer.injOn_fund' (hq : 5 ≤ p ^ f) (P : T7Z.PSLLayer p f Φ)
     {R : Subgroup (modelUniv .PSL 4 p f Fact.out).K}
     (hR : R ∈ fundamentalSubgroups .PSL (modelUniv .PSL 4 p f Fact.out).D) :
     ∀ x ∈ R, P.ψ x = 1 → x = 1 := fun x hx hψ =>
-  fund_noncentral_modelUniv (p := p) (e := f) (t := .PSL) (n := 4) (by trivial)
+  S28.fund_noncentral_center (p := p) (f := f) (t := .PSL) (n := 4) (by trivial)
     (T7Z.admissible_psl4 hq) (by rintro ⟨-, h⟩; omega) R hR x hx
     (P.ker_le (MonoidHom.mem_ker.mpr hψ))
 
@@ -160,7 +160,7 @@ theorem sup_eq_of_chain (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (P : T7Z.PSLLayer p f
   obtain ⟨⟨W₁, hW₁⟩, -⟩ := pair_of_member_ne hp2 hq P hRK hRL' hKR hKR' hL'R hzK htL' ha hb haa
     hcomm he hec htab hne' hnc'
   exact T7Z.PSLLayer.sup_eq_omegaGen hp2 hq P hRL' hKR hLR hL'R
-    ⟨W₁, linearBlockStandardPair_symm hW₁⟩ h1 hcomm'
+    ⟨W₁, Generic.linearBlockStandardPair_symm hW₁⟩ h1 hcomm'
 
 end Abstract
 

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixLSixSevenA3OmEntry
 public import CFSG.LocalAnalysis.StandardType.GGPsiDiagInnerSp
 public import CFSG.LocalAnalysis.StandardType.SpTwoLocalRankLower
 public import CFSG.LocalAnalysis.StandardType.SpRangeEightCover
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -34,7 +35,7 @@ theorem ggSixLSixSevenConjA3At_PSp : GGSixLSixSevenConjA3At .PSp := by
   have hF : Nat.card (GaloisField 2 f) = 2 ^ f := GaloisField.card 2 f (by omega)
   subst hp3
   have hn : n ≤ 4 ∨ (n = 5 ∧ 3 ∣ Nat.card (GaloisField 2 f) + 1) := by
-    rcases three_dvd_two_pow_pred_or_succ f with h | h
+    rcases ltqS1_three_dvd f with h | h
     · left
       have h1 := SpRank.le_largeEvenTwoLocalRank_statedSp (F := GaloisField 2 f) hp hp2
         (by rw [hF]; exact h) (by omega) ψ hψinj

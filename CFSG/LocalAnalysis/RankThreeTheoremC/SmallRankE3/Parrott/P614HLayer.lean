@@ -5,29 +5,14 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614HBasi
 import CFSG.GroupTheory.PCore.PrimeSetCore
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614H
 
 open CFSG.Open Subgroup
-
-theorem mulAut_comm_of_isCyclic {C : Type*} [Group C] [IsCyclic C] (σ τ : MulAut C) :
-    σ * τ = τ * σ :=
-  (IsCyclic.mulAutMulEquiv C).injective (by rw [map_mul, map_mul, mul_comm])
-
-theorem commutator_le_centralizer_of_isCyclic {Y : Type*} [Group Y] (E : Subgroup Y) [E.Normal]
-    [IsCyclic E] : commutator Y ≤ centralizer (E : Set Y) := by
-  have : IsMulCommutative (MulAut E) := ⟨⟨mulAut_comm_of_isCyclic⟩⟩
-  intro g hg
-  have h := Group.Abelianization.commutator_le_ker (MulAut.conjNormal (H := E)) hg
-  rw [MonoidHom.mem_ker] at h
-  rw [mem_centralizer_iff]
-  intro e he
-  have h1 := congrArg (fun φ : MulAut E => ((φ ⟨e, he⟩ : E) : Y)) h
-  simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h1
-  calc e * g = g * e * g⁻¹ * g := by rw [h1]
-    _ = g * e := by group
 
 theorem false_of_isComponent {Y : Type*} [Group Y] [Finite Y] (hcore : CFSG.pPrimeCore 3 Y = ⊥)
     (hrank : CFSG.Open.pRank 3 (⊤ : Subgroup Y) ≤ 1) {E : Subgroup Y} [E.Normal]
@@ -84,7 +69,7 @@ theorem false_of_isComponent {Y : Type*} [Group Y] [Finite Y] (hcore : CFSG.pPri
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hb
       exact (Commute.zpow_zpow (show Commute (u : Y) w from huw.symm) i j).eq
     have hel : IsElemAbelian 3 (zpowers (u : Y) ⊔ zpowers w) :=
-      (CFSG.Open.isElemAbelian_zpowers hu3).sup_of_commute (CFSG.Open.isElemAbelian_zpowers hw3)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hu3).sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hw3)
         hc
     have hnorm : zpowers w ≤ normalizer (zpowers (u : Y) : Set Y) := by
       rw [zpowers_le]
@@ -119,7 +104,7 @@ theorem false_of_isComponent {Y : Type*} [Group Y] [Finite Y] (hcore : CFSG.pPri
     intro g
     exact Subtype.ext (mem_centralizer_iff.mp (hWcent g.2) w hwE).symm
   have hw'3 : w' ^ 3 = 1 := Subtype.ext (by simpa [hw'def] using hw3)
-  obtain ⟨S₃, hS₃⟩ := ((CFSG.Open.isElemAbelian_zpowers hw'3).isPGroup).exists_le_sylow
+  obtain ⟨S₃, hS₃⟩ := ((Quasithin.isElemAbelian_zpowers_of_pow_eq_one hw'3).isPGroup).exists_le_sylow
   have hS₃c : IsCyclic ((S₃ : Subgroup (normalClosure (L : Set Y))).map
       (normalClosure (L : Set Y)).subtype) :=
     isCyclic_of_pRank_le_one Nat.prime_three (by norm_num) (S₃.isPGroup.map _)

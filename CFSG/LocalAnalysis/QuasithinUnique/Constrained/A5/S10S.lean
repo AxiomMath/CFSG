@@ -84,7 +84,7 @@ theorem rg_S_cases {s : G} (hs : s ∈ S) :
   have ha2 : a2 ∈ ρS.range := ⟨⟨X.s01, X.s01_mem_S⟩, by rw [hrg]⟩
   have ha3 : a3 ∈ ρS.range :=
     ⟨⟨C.t1 * X.s01, S.mul_mem C.t1_mem_S X.s01_mem_S⟩, by rw [hrg]⟩
-  obtain ⟨d01, d02, d03, d12, d13, d23⟩ := S4_distinct
+  obtain ⟨d01, d02, d03, d12, d13, d23⟩ := CertificateChecks.Batch17027.S4_distinct_14
   have hne : ∀ {a b : GL (Fin 4) (ZMod 2)}, (a : Mat4) ≠ (b : Mat4) → a ≠ b := fun h hab =>
     h (congrArg Units.val hab)
   have n01 : (1 : GL (Fin 4) (ZMod 2)) ≠ a1 := hne (by rw [X.rg_t1]; exact d01)

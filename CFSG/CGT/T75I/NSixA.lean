@@ -1,37 +1,15 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3A6Orbits
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.CGT.T75I
 
 open Equiv Equiv.Perm Subgroup
-
-theorem index_eq_one_of_simple_aux {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
-    (S : Subgroup G) (h : (S.index).factorial < Nat.card G) : S.index = 1 := by
-  classical
-  let φ := MulAction.toPermHom G (G ⧸ S)
-  rcases (MonoidHom.normal_ker φ).eq_bot_or_eq_top with hk | hk
-  · exfalso
-    have hinj : Function.Injective φ := (MonoidHom.ker_eq_bot_iff φ).mp hk
-    have h1 := Nat.card_le_card_of_injective φ hinj
-    rw [Nat.card_perm] at h1
-    change Nat.card G ≤ S.index.factorial at h1
-    omega
-  · rw [Subgroup.index_eq_one, eq_top_iff]
-    intro g _
-    have hg : g ∈ φ.ker := hk ▸ Subgroup.mem_top g
-    have h1 : φ g (QuotientGroup.mk 1 : G ⧸ S) = QuotientGroup.mk 1 := by
-      rw [MonoidHom.mem_ker.mp hg]
-      rfl
-    have h2 : φ g (QuotientGroup.mk 1 : G ⧸ S) = QuotientGroup.mk g := by
-      change g • (QuotientGroup.mk 1 : G ⧸ S) = _
-      rw [MulAction.Quotient.smul_mk, smul_eq_mul, mul_one]
-    rw [h2] at h1
-    have h3 := QuotientGroup.eq.mp h1
-    rw [mul_one] at h3
-    exact inv_mem_iff.mp h3
 
 theorem orbit_card_one_or_six (K : Subgroup (alternatingGroup (Fin 8)))
     (eK : K ≃* alternatingGroup (Fin 6)) (ω : Fin 8) :
@@ -41,7 +19,7 @@ theorem orbit_card_one_or_six (K : Subgroup (alternatingGroup (Fin 8)))
   have hsimple : IsSimpleGroup ↥K := eK.isSimpleGroup
   have hcard : Nat.card ↥K = 360 := by
     rw [Nat.card_congr eK.toEquiv]
-    exact CFSG.QuasithinUnique.Setup.X3.card_alt6
+    exact ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   set S := MulAction.stabilizer ↥K ω with hS
   have hidx : S.index = (MulAction.orbit ↥K ω).ncard := MulAction.index_stabilizer ↥K ω
   have hprod : S.index * Nat.card S = 360 := by
@@ -62,7 +40,7 @@ theorem orbit_card_one_or_six (K : Subgroup (alternatingGroup (Fin 8)))
       by_contra hlt
       push Not at hlt
       apply h1
-      refine index_eq_one_of_simple_aux S ?_
+      refine index_eq_one_of_simple S ?_
       rw [hcard]
       have : S.index.factorial ≤ Nat.factorial 5 := Nat.factorial_le (by omega)
       have h5 : Nat.factorial 5 = 120 := rfl
@@ -91,7 +69,7 @@ theorem exists_two_fixed (K : Subgroup (alternatingGroup (Fin 8)))
   classical
   have hcard : Nat.card ↥K = 360 := by
     rw [Nat.card_congr eK.toEquiv]
-    exact CFSG.QuasithinUnique.Setup.X3.card_alt6
+    exact ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hsmul : ∀ (k : ↥K) (x : Fin 8),
       k • x = ((k : alternatingGroup (Fin 8)) : Perm (Fin 8)) x := fun k x => rfl
   have hsz := orbit_card_one_or_six K eK
@@ -192,7 +170,7 @@ theorem mem_of_fix (K : Subgroup (alternatingGroup (Fin 8)))
   classical
   have hcard : Nat.card ↥K = 360 := by
     rw [Nat.card_congr eK.toEquiv]
-    exact CFSG.QuasithinUnique.Setup.X3.card_alt6
+    exact ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   let β := {x : Fin 8 // x ≠ p ∧ x ≠ q}
   have hβcard : Fintype.card β = 6 := by
     rw [Fintype.card_subtype]

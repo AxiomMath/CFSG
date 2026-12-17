@@ -10,26 +10,6 @@ namespace CFSG.HardMathSupport.Curtis.Coordinator
 open CFSG.Quasithin CFSG.Quasithin.MS93.S32 CFSG.Assembly.LowTwoRank
 open scoped Matrix commutatorElement
 
-private theorem conj_mem_statedSL {F : Type} [Field F] (a : GL (Fin 3) F) {γ : GL (Fin 3) F}
-    (hγ : γ ∈ StatedSL 3 F) : a * γ * a⁻¹ ∈ StatedSL 3 F := by
-  induction hγ using Subgroup.closure_induction with
-  | mem x hx =>
-    refine Subgroup.subset_closure ?_
-    have h : (x : Matrix (Fin 3) (Fin 3) F).det = 1 := hx
-    show ((a * x * a⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det = 1
-    rw [← Matrix.GeneralLinearGroup.val_det_apply, map_mul, map_mul, map_inv,
-      mul_comm (Matrix.GeneralLinearGroup.det a), mul_assoc, mul_inv_cancel, mul_one,
-      Matrix.GeneralLinearGroup.val_det_apply, h]
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have : a * (x * y) * a⁻¹ = (a * x * a⁻¹) * (a * y * a⁻¹) := by group
-    rw [this]
-    exact Subgroup.mul_mem _ hx hy
-  | inv x _ hx =>
-    have : a * x⁻¹ * a⁻¹ = (a * x * a⁻¹)⁻¹ := by group
-    rw [this]
-    exact Subgroup.inv_mem _ hx
-
 section Coord
 
 variable {V : Type} [CommGroup V] {F : Type} [Field F]
@@ -110,16 +90,6 @@ section Normalize
 
 variable {V : Type} [CommGroup V] {K : Subgroup (MulAut V)}
 
-private theorem apply_mem_commV_of_normalizes {p : MulAut V} (hn : ∀ k ∈ K, p * k * p⁻¹ ∈ K)
-    {u : V} (hu : u ∈ commV K) : p u ∈ commV K :=
-  CFSG.Quasithin.commV_apply_mem_of_normalizes hn hu
-
-private theorem apply_mem_fixV_of_normalizes {p : MulAut V} (hn : ∀ k ∈ K, p⁻¹ * k * p ∈ K)
-    {z : V} (hz : z ∈ fixV K) : p z ∈ fixV K := fun k hk => by
-  have h := hz _ (hn k hk)
-  apply p⁻¹.injective
-  simpa [MulAut.mul_apply] using h
-
 private def trivSec (U F : Subgroup V) : Subgroup (MulAut V) where
   carrier := {g | (∀ v, g v ∈ U ↔ v ∈ U) ∧ ∀ u ∈ U, g u * u⁻¹ ∈ F}
   one_mem' := ⟨fun _ => Iff.rfl, fun u _ => by simp⟩
@@ -190,11 +160,11 @@ theorem commutator_trivial_of_natural_diag {K P : Subgroup (MulAut V)} {F : Type
   have hnormP' : ∀ p ∈ P, ∀ k ∈ K, p⁻¹ * k * p ∈ K := fun p hp k hk => by
     simpa using hnormP p⁻¹ (P.inv_mem hp) k hk
   have hPU : ∀ p ∈ P, ∀ u ∈ commV K, p u ∈ commV K := fun p hp u hu =>
-    apply_mem_commV_of_normalizes (hnormP p hp) hu
+    CGT.PushingUpLit.CGT6.commV_invariant_norm (hnormP p hp) hu
   have hPUiff : ∀ p ∈ P, ∀ v, p v ∈ commV K ↔ v ∈ commV K := fun p hp v =>
     ⟨fun h => by simpa using hPU p⁻¹ (P.inv_mem hp) _ h, hPU p hp v⟩
   have hPZ : ∀ p ∈ P, ∀ z ∈ fixV K ⊓ commV K, p z ∈ fixV K ⊓ commV K := fun p hp z hz =>
-    ⟨apply_mem_fixV_of_normalizes (hnormP' p hp) hz.1, hPU p hp z hz.2⟩
+    ⟨QuasithinUnique.Setup.X1.Tight.fixV_stable (hnormP' p hp) hz.1, hPU p hp z hz.2⟩
   choose! D hD using fun p (hp : p ∈ P) => c.exists_induced (hPU p hp) (hPZ p hp)
   have hscal : ∀ p ∈ P, ∃ s : F, ∀ x, D p x =
       s • (((A p : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ x) := by

@@ -39,13 +39,6 @@ theorem nonempty_bar_map_conj (Y : Subgroup G) (c : G) :
     norm_num
   exact GSThmB.OddQuot.nonempty_pPrimeCore_equiv_of_surjective _ (conjEquiv Y c).symm.surjective hk
 
-omit [Finite G] in
-theorem map_conj_inf_centralizer' (a b c : G) :
-    (centralizer ({a} : Set G) ⊓ centralizer {b}).map (MulAut.conj c).toMonoidHom =
-      centralizer ({c * a * c⁻¹} : Set G) ⊓ centralizer {c * b * c⁻¹} := by
-  rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj c).injective, map_conj_centralizer,
-    map_conj_centralizer]
-
 end HarrisEnd
 
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {p f : ℕ} {S : Subgroup X}
@@ -80,7 +73,7 @@ theorem lemma44_conj (hFC : AutPSL2FieldCentralizerInput) (hKC : AutPSL2Centrali
       rw [hσ'] at h1
       calc σ = g * (g⁻¹ * σ * g) * g⁻¹ := by group
         _ = 1 := by rw [h1]; group))⟩
-  obtain ⟨S', hS', hσ'S'⟩ := exists_isSylowOf_ge hz2 (zpowers_le.mpr hσ'H)
+  obtain ⟨S', hS', hσ'S'⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hz2 (zpowers_le.mpr hσ'H)
   obtain ⟨h, hh, hhS⟩ := hs.sylow.exists_mem_conj hS'
   set σ'' := h⁻¹ * σ' * h with hσ''
   have hσ''S : σ'' ∈ S := (hhS σ').mp (hσ'S' (mem_zpowers σ'))

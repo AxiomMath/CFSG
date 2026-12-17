@@ -32,7 +32,6 @@ import CFSG.CGT.Timmesfeld75.Sec4Three
 import CFSG.CGT.Timmesfeld75.Sec5FiveEng
 import CFSG.CGT.Timmesfeld75.Step511Card
 import CFSG.CGT.Timmesfeld75.Step57Reduction
-import CFSG.Foundations
 import CFSG.Goldschmidt.Statements
 import CFSG.Goldschmidt.StatementsG4
 import CFSG.Goldschmidt.StatementsH
@@ -56,7 +55,6 @@ import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 import CFSG.Milestones.CL_LIT_Goldschmidt_strongly_closed_abelian_models
 import CFSG.Monster.Code.Weights
 import CFSG.Quasithin.Background.A1cModuleCoprime
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3Structure312
 import CFSG.Quasithin.Background.B1Restrict
 import CFSG.Quasithin.Background.B4Statement
@@ -67,9 +65,7 @@ import CFSG.Quasithin.Background.OrderingMax
 import CFSG.Quasithin.EmptyFaithful.Setting
 import CFSG.Quasithin.Vol2.Ch1Local
 import CFSG.Sporadic.Schreier.J4SSylow
-import CFSG.Walter.J1Recog
 import CFSG.Walter.Ree.Thompson2.BaseFin
-import CFSG.Walter.ReeOrder.WardLocal
 import CFSG.Walter.W67.Section8.Prop83
 import CFSG.Walter.W67.W2Lemma26A
 import Certificates.Certificate7000
@@ -84,7 +80,8 @@ import Certificates.Certificate7008
 import Certificates.Certificate7009
 import Certificates.Certificate7010
 import Certificates.Certificate7011
-import Certificates.Certificate8026Base
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -101,21 +98,6 @@ theorem isSolvable_psu3Model_zero : Group.IsSolvable (BenderSuzuki.PSU3Model 0) 
   exact CFSG.GroupTheory.groups_order_below_sixty_solvable
     (CFSG.ProperTwoGeneratedCore.Lemma37.UnitaryOuter.card_psu3Model_zero_le.trans_lt
       (by norm_num))
-
-private theorem not_three_dvd_card_suzukiMatrixGroup_formula (m : ℕ) :
-    ¬ 3 ∣ ((2 ^ (2 * m + 1)) ^ 2 + 1) * (2 ^ (2 * m + 1)) ^ 2 * (2 ^ (2 * m + 1) - 1) := by
-  have hq : 2 ^ (2 * m + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  generalize 2 ^ (2 * m + 1) = q at hq ⊢
-  have hq2 : q ^ 2 % 3 = 1 := by rw [Nat.pow_mod, hq]
-  intro h
-  rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h with h | h
-  · rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h with h | h
-    · omega
-    · have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
-      omega
-  · omega
 
 section Chain
 
@@ -141,7 +123,7 @@ theorem DeltaSetup.two_le_and_card_eq_of_psu3 (hH : Th91Hyp D hC) (hU : DeltaSet
     interval_cases n
     · have := isSolvable_psu3Model_zero
       exact Group.isSolvable_of_isSolvable_injective (f := eH.toMonoidHom) eH.injective
-    · exact CFSG.SignalizerFunctorTheorem.CatalogBridge.isSolvable_of_natCard_two_three
+    · exact QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three
         (a := 3) (b := 2) (by
           rw [hcard, CFSG.ProperTwoGeneratedCore.Lemma37.UnitaryOuter.card_psu3Model_one]
           norm_num)
@@ -155,12 +137,12 @@ theorem DeltaSetup.two_le_and_card_eq_of_psu3 (hH : Th91Hyp D hC) (hU : DeltaSet
     rw [← hcard, Nat.card_congr e.toEquiv,
       (show CFSG.Theory.Comparator.SzModel _ = _ from CFSG.BenderSuzuki.szModel_eq_suzukiMatrixGroup _),
       CFSG.Quasithin.opq4d_card_suzukiMatrixGroup (by omega)] at h3
-    exact not_three_dvd_card_suzukiMatrixGroup_formula m h3
+    exact not_three_dvd_sz_order m h3
   · obtain ⟨r, hr, hrn⟩ := CFSG.CGT.T75E.exists_odd_card_psu3Model (f := n) (by omega)
     obtain ⟨s, hs, hsf⟩ := CFSG.CGT.T75E.exists_odd_card_psu3Model (f := f) (by omega)
     have he : Nat.card (BenderSuzuki.PSU3Model n) = Nat.card (BenderSuzuki.PSU3Model f) :=
       hcard.symm.trans (Nat.card_congr e.toEquiv)
-    have h := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hr hs (hrn.symm.trans (he.trans hsf))
+    have h := eq_of_pow_mul_odd hr hs (hrn.symm.trans (he.trans hsf))
     rw [hUf, show f = n by omega]
 
 theorem center_Halpha_eq_zpowers_of_centralizer (h3 : Conclusion9_3 D hC)
@@ -768,7 +750,7 @@ private theorem exists_hermitianCoords_of_benderType {K : Type}
   constructor
   · rintro ⟨z, hz, hzx⟩
     have hz' : z = (CFSG.ShultStronglyClosedTI.unitaryCoverRootEquiv A hA).symm (θ₀ x) :=
-      CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective A hA (hzx.trans hθ.symm)
+      Converse.hUPSU_injective A hA (hzx.trans hθ.symm)
     change ((CFSG.ShultStronglyClosedTI.unitaryCoverRootEquiv A hA).symm (θ₀ x)).1.1 = 0
     rw [← hz']
     exact hz

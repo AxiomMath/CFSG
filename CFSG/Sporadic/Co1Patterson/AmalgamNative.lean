@@ -3,10 +3,11 @@ module
 public import CFSG.Sporadic.Co1Patterson.GraphTits
 public import CFSG.Sporadic.Co1Patterson.AmalgamLocal
 public import CFSG.Sporadic.Co1Patterson.AmalgamInputs
-public import Certificates.Certificate21157
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bDefs
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo1Cen2AData
 public import CFSG.Sporadic.Co1Block.XFix
+import Certificates.Kernel.Co1P.C21157
+import Certificates.Kernel.Co1P.PinEGlue
 
 public section
 
@@ -22,14 +23,12 @@ open CFSG.Blueprint (NativeSporadic.Co1)
 
 local notation "C[" x "]" => Subgroup.centralizer ({x} : Set _)
 
-theorem amalgam_check : amalgamCheck = true := Certificates.certificate21157
-
 theorem amalgamCheck_parts :
     orbE.c.pts[triRoots.getD 2 0]! = Native.mul iotaARows (repRows 1) ∧
     1 ≤ gensKe.getD 4 0 ∧ gensKe.getD 4 0 ≤ 190 ∧
     Native.mul (Native.mul (gEl (gensKe.getD 4 0)) (wRows (triW.getD 2 0)))
       (gElInv (gensKe.getD 4 0)) = wRows (triW.getD 0 0) := by
-  have h := amalgam_check
+  have h := CertificateChecks.KernelCo1P.amalgam
   unfold amalgamCheck at h
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
@@ -70,7 +69,7 @@ theorem wT_mem_cent_vE (j : Fin 3) : (wT j : NativeSporadic.Co1) ∈ C[(vE : Nat
   mem_centralizer_singleton_iff.2 (mem_centralizer_singleton_iff.1 (vE_mem_cent_wT j)).symm
 
 theorem uT_two_eq : (uT 2 : NativeSporadic.Co1) = aNC * vE := by
-  have hk : triRoots.getD 2 0 < orbE.c.pts.size := by rw [size_orbE]; decide
+  have hk : triRoots.getD 2 0 < orbE.c.pts.size := by rw [CertificateChecks.KernelCo1P.orbE_size']; decide
   have h1 := nrep_cV hk
   rw [amalgamCheck_parts.1] at h1
   exact NRep.unique h1 (nrep_aNC.mul (nrep_repV (show 1 < 10 by norm_num)))

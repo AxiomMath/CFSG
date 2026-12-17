@@ -11,20 +11,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique S127.L5 CFSG.LieType.BorelTit
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem le_normalizer_thetaOf (K : Subgroup G) :
-    K ≤ Subgroup.normalizer (thetaOf K : Set G) := by
-  intro k hk
-  refine Subgroup.mem_normalizer_fintype fun x hx => ?_
-  have hle : thetaOf K ≤ (thetaOf K).comap (MulAut.conj k).toMonoidHom := by
-    rw [thetaOf, Subgroup.closure_le]
-    rintro y ⟨hyK, hy3⟩
-    refine Subgroup.subset_closure ⟨K.mul_mem (K.mul_mem hk hyK) (K.inv_mem hk), ?_⟩
-    have := MulEquiv.orderOf_eq (MulAut.conj k) y
-    rw [MulAut.conj_apply] at this
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rw [this, hy3]
-  exact hle hx
-
 namespace Set77
 
 variable {T L V : Subgroup G} {t : G} (s : Set77 G T L V t)
@@ -39,7 +25,7 @@ theorem thetaOf_Kt : thetaOf (Kt L t) = Kt L t := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hn : ((thetaOf (Kt L t)).subgroupOf (Kt L t)).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer thetaOf_le]
-    exact le_normalizer_thetaOf _
+    exact Mod.le_normalizer_thetaOf _
   have hq : CFSG.IsQuasisimple ↥(Kt L t) :=
     CFSG.Fischer.Classification.Recognition.localCores_isQuasisimple s.comp.2.2
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hq hn with htop | hcen
@@ -111,7 +97,7 @@ theorem centralizer_L_eq_bot (h331 : Stmt3_3_1) :
         _ = τ * (w * (τ⁻¹ * l * τ)) * τ⁻¹ := by rw [hc]
         _ = τ * w * τ⁻¹ * l := by group
   have hWp : IsPGroup 2 W := hT2.to_le inf_le_left
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge (L := Subgroup.normalizer (W : Set G))
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer (W : Set G))
     ⟨W, hne, hWp, rfl⟩
   have hM'eq : M' = Subgroup.normalizer (L : Set G) := huniq M' hM' ((sup_le hLW hTW).trans hle)
   apply s.not_le_M

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4ST1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4ST2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbTSyl
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4Stmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -24,12 +25,12 @@ theorem P0_le : closure ({t, tau} : Set G) ≤
   rintro g (hg1 | hg1)
   · rw [hg1]
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
-    · exact S4A.mem_normalizer_of_conj_mem (fun q hq => hg.normal_Q.2 t hg.t_mem_M q hq)
+    · exact HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (fun q hq => hg.normal_Q.2 t hg.t_mem_M q hq)
     · rw [Subgroup.mem_centralizer_singleton_iff]
       exact hg.rho_comm_t.symm
   · rw [hg1]
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
-    · exact S4A.mem_normalizer_of_conj_mem (fun q hq => hg.normal_Q.2 tau hg.tau_mem_M q hq)
+    · exact HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (fun q hq => hg.normal_Q.2 tau hg.tau_mem_M q hq)
     · rw [Subgroup.mem_centralizer_singleton_iff]
       exact hg.rho_comm_tau.symm
 
@@ -38,7 +39,7 @@ theorem isPGroup_P0 : IsPGroup 2 (closure ({t, tau} : Set G)) := by
   refine ⟨1, ?_⟩
   have hmem : (g : G) ∈ closure ({t, tau} : Set G) := g.2
   have hsq : (g : G) * (g : G) = 1 := by
-    rcases (S4B.mem_closure_pair_of_invol hg.t_mul_self hg.tau_mul_self hg.t_comm_tau).mp hmem with
+    rcases (mem_closure_pair_of_invol hg.t_mul_self hg.tau_mul_self hg.t_comm_tau).mp hmem with
       h | h | h | h
     · rw [h]; group
     · rw [h]; exact hg.t_mul_self
@@ -56,7 +57,7 @@ theorem mem_M_of_conj_fix {n : G}
     (hn : n ∈ normalizer ((ctxQ t tau x₁ x₂ rho : Subgroup G) : Set G))
     (ht : n * t * n⁻¹ = t) (htau : n * tau * n⁻¹ = tau) : n ∈ ctxM t tau x₁ x₂ := by
   unfold ctxM
-  apply S4A.mem_normalizer_of_conj_mem
+  apply HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem
   intro x hx
   have hfour : fourGrp x₁ x₂ ≤ ctxX t tau x₁ x₂ := by
     rw [fourGrp, Subgroup.closure_le]
@@ -78,11 +79,11 @@ theorem mem_M_of_conj_fix {n : G}
     · rw [hg1]
       change (MulAut.conj n) (x₁ ^ 2) ∈ ctxX t tau x₁ x₂
       rw [MulAut.conj_apply]
-      exact hfour (hg.toZ4Pre.conj_V hn CFSG.OddStandard.SmallF3.HarrisU33.Ctx4Q.y_mem_V)
+      exact hfour (hg.toZ4Pre.conj_V hn FritzII.x1sq_mem)
     · rw [hg1]
       change (MulAut.conj n) ((x₁ * x₂) ^ 2) ∈ ctxX t tau x₁ x₂
       rw [MulAut.conj_apply]
-      exact hfour (hg.toZ4Pre.conj_V hn CFSG.OddStandard.SmallF3.HarrisU33.Ctx4Q.z_mem_V)
+      exact hfour (hg.toZ4Pre.conj_V hn FritzII.z3_mem)
   exact hK hx
 
 theorem tt_sylow : IsSylowIn 2 (closure {t, tau})

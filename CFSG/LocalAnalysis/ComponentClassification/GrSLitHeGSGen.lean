@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeGSLayer
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.HLF
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public noncomputable section
 
@@ -112,14 +114,14 @@ theorem rep_heGSG : Rep 8330 heGSGTab heGSG := by
 
 
 theorem rep_heGSG_inv : Rep 8330 (CFSG.Monster.B.Co2.Native.invCand 8330 heGSGTab) heGSG⁻¹ := by
-  have h := permChk_spec heGS_gen_check.2.1
+  have h := permChk_spec Certificates.certificate22702.2.1
   rw [h.1.unique rep_heGSG] at h
   exact h.2
 
 theorem heGSG_conj : heGSG * heGenPerm 0 * heGSG⁻¹ = (heGSV : Equiv.Perm (Fin 8330)) := by
   have h1 := rep_comp rep_heGSG (rep_heGen (k := 0) (by norm_num))
   have h2 := rep_comp tabRep_heGSVTab.2 rep_heGSG
-  rw [heGS_gen_check.2.2.1] at h1
+  rw [Certificates.certificate22702.2.2.1] at h1
   rw [h1.unique h2, mul_inv_cancel_right]
 
 theorem gsFixedLayer_v : gsFixedLayer heP (heGSV : Equiv.Perm (Fin 8330)) =
@@ -158,7 +160,7 @@ theorem regIn_heGSInit : ∀ k < heGSInit.size,
       rw [rho0_heGSE]; exact heDPerm_mem_D (Nat.mod_lt _ (by norm_num)))
   by_cases h5 : k < 5
   · rw [heGSInit_get_lt h5]
-    refine ⟨heGSKW (heDWords.getD (k % 5) []), mem_sup_left hEK, ?_, ?_⟩
+    refine ⟨heGSKW (heDWords.getD (k % 5) []), Subgroup.mem_sup_left hEK, ?_, ?_⟩
     · dsimp only
       exact hE.2
     · dsimp only
@@ -169,7 +171,7 @@ theorem regIn_heGSInit : ∀ k < heGSInit.size,
     have hinv : heGSG * (heGSKW (heDWords.getD (k % 5) []))⁻¹ * heGSG⁻¹ =
         (heGSG * heGSKW (heDWords.getD (k % 5) []) * heGSG⁻¹)⁻¹ := by group
     rw [hinv] at hc2
-    refine ⟨heGSG * heGSKW (heDWords.getD (k % 5) []) * heGSG⁻¹, mem_sup_right ?_, ?_, ?_⟩
+    refine ⟨heGSG * heGSKW (heDWords.getD (k % 5) []) * heGSG⁻¹, Subgroup.mem_sup_right ?_, ?_, ?_⟩
     · rw [gsFixedLayer_v]
       exact ⟨_, hEK, rfl⟩
     · dsimp only
@@ -178,7 +180,7 @@ theorem regIn_heGSInit : ∀ k < heGSInit.size,
       exact hc2
 
 theorem sup_gsFixedLayer_v : heK0 ⊔ gsFixedLayer heP (heGSV : Equiv.Perm (Fin 8330)) = heP := by
-  obtain ⟨hok, -, -, h0, h1⟩ := heGS_gen_check
+  obtain ⟨hok, -, -, h0, h1⟩ := Certificates.certificate22702
   have hrun := regIn_run (H := heK0 ⊔ gsFixedLayer heP (heGSV : Equiv.Perm (Fin 8330)))
     heGSProg heGSInit (by rw [heGSInit, Array.size_ofFn]; exact hok) regIn_heGSInit
   have hsize : (heGSRun 8330 heGSInit heGSProg).size = 135 := by
@@ -201,7 +203,7 @@ theorem exists_conj_d1
     {d : Equiv.Perm (Fin 105)} (hd : d ∈ genGroup 105 heDGens heDPerm)
     (h1 : d ≠ 1) (h2 : d * d = 1) :
     ∃ c ∈ genGroup 105 heDGens heDPerm, c * heDPerm 1 * c⁻¹ = d := by
-  obtain ⟨l, hl⟩ := classFunS_surjective tabRep_heDGens heD_cert (ConjClasses.mk ⟨d, hd⟩)
+  obtain ⟨l, hl⟩ := classFunS_surjective tabRep_heDGens CertificateChecks.KernelLQT.He4148.d_cert (ConjClasses.mk ⟨d, hd⟩)
   rw [classFunS, ConjClasses.mk_eq_mk_iff_isConj, isConj_iff] at hl
   obtain ⟨⟨c, hcD⟩, hc⟩ := hl
   have hc' : c * classRepPerm heDPerm heDClassWords l * c⁻¹ = d := by
@@ -215,7 +217,7 @@ theorem exists_conj_d1
     calc _ = c⁻¹ * (c * (classRepPerm heDPerm heDClassWords l *
           classRepPerm heDPerm heDClassWords l) * c⁻¹) * c := by group
       _ = 1 := by rw [e]; group
-  have hT := tabRep_classRep tabRep_heDGens heD_cert l.2
+  have hT := tabRep_classRep tabRep_heDGens CertificateChecks.KernelLQT.He4148.d_cert l.2
   obtain ⟨l, hl10⟩ := l
   have hcases : l = 0 ∨ l = 1 ∨ l ∈ [2, 3, 4, 5, 6, 7, 8, 9] := by
     simp only [List.mem_cons, List.not_mem_nil, or_false]
@@ -231,7 +233,7 @@ theorem exists_conj_d1
     show c * heDPerm 1 * c⁻¹ = c * (([1] : List ℕ).map heDPerm).prod * c⁻¹
     simp
   · exfalso
-    exact heGS_layer_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2 l hl
+    exact Certificates.certificate22701.2.2.2.2.2.2.2.2.2.2.2.2.2.2 l hl
       (((hT.comp hT).eq_iff TabRep.idTab).2 hrep2)
 
 section Classes
@@ -239,7 +241,7 @@ section Classes
 
 theorem mem_heZ0_of_mem_ker {k : ↥(centralizerIn heP (heGenPerm 0))}
     (hk : k ∈ HeLay.rho0.ker) : (k : Equiv.Perm (Fin 8330)) ∈ heZ0 := by
-  rw [heZ0, LocalAnalysis.ComponentInitial.mem_map_center_iff]
+  rw [heZ0, Quasithin.SteinbergBQ.mem_map_center_subtype]
   refine ⟨mem_map_of_mem _ (ker_le_layer hk), fun e he => ?_⟩
   obtain ⟨e', he', rfl⟩ := he
   exact congrArg Subtype.val (layer_comm_ker he' hk)
@@ -277,7 +279,7 @@ theorem exists_conj_v {w : Equiv.Perm (Fin 8330)} (hwK : w ∈ heK0)
       rw [hw', coe_mul, coe_mul, coe_inv, hc'']
       group
     rw [e, fixCard_conj, fixCard_heA0]
-  obtain ⟨-, -, -, -, -, -, -, -, -, hf1, hf2, hf3, -⟩ := heGS_layer_check
+  obtain ⟨-, -, -, -, -, -, -, -, -, hf1, hf2, hf3, -⟩ := Certificates.certificate22701
   have hU := coe_heGSU
   have he1 : ((heGSE 1 : ↥(centralizerIn heP (heGenPerm 0))) : Equiv.Perm (Fin 8330)) =
       heGSKW (heDWords.getD 1 []) := rfl

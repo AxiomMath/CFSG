@@ -11,7 +11,7 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] {A C0 V : Subgroup G} {a₁ b₁ a₂ b₂ z t d : G}
 
-private lemma y7a_t_inv (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) : t⁻¹ = t :=
+public lemma y7a_t_inv (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) : t⁻¹ = t :=
   inv_eq_of_mul_eq_one_right (y7a_t_sq h)
 
 private lemma y7a_V_ab (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) {v w : G}
@@ -58,18 +58,6 @@ private lemma y7a_dt_pow (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) :
         rwa [y7a_t_inv h] at hh
       rw [pow_succ, hveq, show (v * t) * (d * t) = v * (t * d * t) by group, htdt]
       exact V.mul_mem hv (V.mul_mem (y7a_z_mem_V h) (y7a_d_mem_V h))
-
-private lemma y7a_C0_elems (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) :
-    ∀ c ∈ C0, c ∈ V ∨ ∃ v ∈ V, c = v * t := by
-  intro c hc
-  rw [h.cfg.hC0] at hc
-  rcases y6_d8_elems h.cfg.u_ord h.cfg.t_ord h.cfg.t_inv c hc with ⟨i, hi | hi⟩
-  · rcases y7a_dt_pow h i with hv | ⟨v, hv, hveq⟩
-    · left; rw [hi]; exact hv
-    · right; exact ⟨v, hv, by rw [hi, hveq]⟩
-  · rcases y7a_dt_pow h i with hv | ⟨v, hv, hveq⟩
-    · right; exact ⟨(d * t) ^ i, hv, hi⟩
-    · left; rw [hi, hveq, mul_assoc, y7a_t_sq h, mul_one]; exact hv
 
 private lemma y7a_cent_C0_V (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) :
     ∀ c ∈ C0, ((∀ v ∈ V, c * v = v * c) ↔ c ∈ V) := by
@@ -210,7 +198,7 @@ theorem y7a_cen_AV (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) :
     rw [← h.cfg.hA]; exact ha
   have hcomm_A' : ∀ b ∈ (closure {a₁, b₁, a₂, b₂} : Subgroup G), a * b = b * a :=
     fun b hb => hcomm_A b (by rw [h.cfg.hA]; exact hb)
-  rcases y6q8_cen h.cfg.rel h.cfg.z_ne (h.cfg.hA ▸ h.cfg.card_A) a haA hcomm_A' with ha1 | haz
+  rcases y6q8_cen_aux h.cfg.rel h.cfg.z_ne (h.cfg.hA ▸ h.cfg.card_A) a haA hcomm_A' with ha1 | haz
   · rw [ha1, one_mul]; exact hv
   · rw [haz]; exact V.mul_mem (y7a_z_mem_V h) hv
 

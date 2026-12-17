@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FBase
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Inputs103
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Setup
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267Trans
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,7 +25,7 @@ theorem closureIn_eq_self_of_le {G : Type} [Group G] [Finite G] {L B : Subgroup 
     intro y hy
     obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.1 hy
     exact (Subgroup.mem_normalizer_iff.1 (h ha) z).1 hz
-  · exact le_closureIn_self L B
+  · exact T173S.le_closureIn_self L B
 
 section Core
 
@@ -63,8 +65,8 @@ theorem i263_core (hF : T263FactGen) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   set S : Subgroup (↥H ⧸ N₀) := K₀.map π with hSdef
   have hSn : S.Normal := hK₀n.map π (QuotientGroup.mk'_surjective N₀)
   set Bh : Subgroup ↥H := B.subgroupOf H with hBhdef
-  have hBhel : CFSG.Open.IsElemAbelian p Bh := isElemAbelian_subgroupOf hBel H
-  have hBhp : IsPGroup p Bh := isPGroup_of_isElemAbelian hBhel
+  have hBhel : CFSG.Open.IsElemAbelian p Bh := IsElemAbelian.subgroupOf hBel H
+  have hBhp : IsPGroup p Bh := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBhel
   have hBhcard : Nat.card Bh = Nat.card B :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBH).toEquiv
   set Bb : Subgroup (↥H ⧸ N₀) := Bh.map π with hBbdef
@@ -141,7 +143,7 @@ theorem i263_core (hF : T263FactGen) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     · rw [glaTwoLocal_eq, glaTwoLocal_eq]
       exact twoLocalPrimeRank_quot_le hp hp2 H N₀ hNp
     · have hK : CFSG.Open.IsTwoLocal (Subgroup.normalizer (Tb : Set (↥H ⧸ N₀))) := ⟨Tb, hTbne, hTb2, rfl⟩
-      have hk := le_pRank hBbN hBbel hBbrank
+      have hk := RankThreeTheoremC.le_pRank_of_elemAbelian_card hBbN hBbel hBbrank
       have := le_twoLocal_of_pRank hK hk
       rw [glaTwoLocal_eq]
       exact this
@@ -158,8 +160,8 @@ theorem i263_core (hF : T263FactGen) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     intro E hEB hEel hEcard hElay
     set Eh : Subgroup ↥H := Bh ⊓ E.comap π with hEhdef
     have hEhBh : Eh ≤ Bh := inf_le_left
-    have hEhel : CFSG.Open.IsElemAbelian p Eh := isElemAbelian_mono hBhel hEhBh
-    have hEhp : IsPGroup p Eh := isPGroup_of_isElemAbelian hEhel
+    have hEhel : CFSG.Open.IsElemAbelian p Eh := MovingAround.l1110_isElemAbelian_of_le hBhel hEhBh
+    have hEhp : IsPGroup p Eh := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEhel
     have hEhmap : Eh.map π = E := by
       apply le_antisymm
       · rintro _ ⟨x, hx, rfl⟩
@@ -201,8 +203,8 @@ theorem i263_core (hF : T263FactGen) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   by_cases hC : p ^ 3 ≤ Nat.card ↥(Bb ⊓ Subgroup.centralizer (S : Set (↥H ⧸ N₀)))
   · left
     have hCb : CFSG.Open.IsElemAbelian p (Bb ⊓ Subgroup.centralizer (S : Set (↥H ⧸ N₀))) :=
-      isElemAbelian_mono hBbel inf_le_left
-    obtain ⟨j, hj⟩ := (isPGroup_of_isElemAbelian hCb).exists_card_eq
+      MovingAround.l1110_isElemAbelian_of_le hBbel inf_le_left
+    obtain ⟨j, hj⟩ := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hCb).exists_card_eq
     have hdvd : p ^ 3 ∣ Nat.card ↥(Bb ⊓ Subgroup.centralizer (S : Set (↥H ⧸ N₀))) := by
       rw [hj]
       apply pow_dvd_pow
@@ -216,7 +218,7 @@ theorem i263_core (hF : T263FactGen) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       (Subgroup.map_subtype_le K3).trans inf_le_right
     have hEel : CFSG.Open.IsElemAbelian p
         (K3.map (Bb ⊓ Subgroup.centralizer (S : Set (↥H ⧸ N₀))).subtype) :=
-      isElemAbelian_mono hCb (Subgroup.map_subtype_le K3)
+      MovingAround.l1110_isElemAbelian_of_le hCb (Subgroup.map_subtype_le K3)
     have hEcard : Nat.card (K3.map (Bb ⊓ Subgroup.centralizer (S : Set (↥H ⧸ N₀))).subtype) = p ^ 3 := by
       rw [Subgroup.card_map_of_injective (Bb ⊓ Subgroup.centralizer (S : Set (↥H ⧸ N₀))).subtype_injective, hK3]
     exact transport_a _ hEB hEel hEcard (layer_centralizes_ne_bot hp hSq hSp hEC)
@@ -261,7 +263,7 @@ theorem i263_of_facts' (hF : T263FactGen) (G : Type) [Group G] [Finite G] {m : �
     {p : ℕ} (hp : p ∈ Mu G m) : I263UsedAt G p := by
   have := hctx.1.simple
   exact i263_of_facts hF G hctx.1.kProper
-    (CFSG.StandardType.center_eq_bot_of_isSimpleGroup_of_nonabelian hctx.1.nonabelian) p hp.1.1 hp.1.2.1
+    (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hctx.1.nonabelian) p hp.1.1 hp.1.2.1
     (hp.2.1 ▸ hctx.1.four_le)
 
 end CFSG.LocalAnalysis.GLTheoremA.T263

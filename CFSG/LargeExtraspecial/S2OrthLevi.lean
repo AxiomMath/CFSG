@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.S2OrthGeom
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
 
 public section
 
@@ -52,7 +55,7 @@ theorem exists_mem_map_eq_one_of_lt (hq : q.polarBilin.Nondegenerate)
     (hT : T ≤ perp q F) (hlt : finrank (ZMod 2) (perp q F) < 2 * finrank (ZMod 2) T) :
     ∃ x ∈ T, q x = 1 := by
   by_contra! h
-  have h0 : ∀ x ∈ T, q x = 0 := fun x hx => (zmod2_eq_zero_or_eq_one _).resolve_right (h x hx)
+  have h0 : ∀ x ∈ T, q x = 0 := fun x hx => (A2Mod.zmodTwo_eq_zero_or_one _).resolve_right (h x hx)
   have hiso : ∀ x ∈ T, ∀ y ∈ T, polar q x y = 0 := by
     intro x hx y hy
     have := h0 (x + y) (T.add_mem hx hy)
@@ -77,7 +80,7 @@ theorem exists_common_nonorth (hq : q.polarBilin.Nondegenerate) {F : Submodule (
     (hpF : p ∈ perp q F) (hp'F : p' ∈ perp q F) (hp0 : p ≠ 0) (hp'0 : p' ≠ 0) (hp : q p = 0)
     (hp' : q p' = 0) :
     ∃ p'' ∈ perp q F, q p'' = 0 ∧ polar q p'' p = 1 ∧ polar q p'' p' = 1 := by
-  rcases zmod2_eq_zero_or_eq_one (polar q p p') with h0 | h1
+  rcases A2Mod.zmodTwo_eq_zero_or_one (polar q p p') with h0 | h1
   ·
     obtain ⟨x, hxF, hxp, hxp'⟩ : ∃ x ∈ perp q F, polar q x p = 1 ∧ polar q x p' = 1 := by
       by_cases hpp' : p = p'
@@ -88,7 +91,7 @@ theorem exists_common_nonorth (hq : q.polarBilin.Nondegenerate) {F : Submodule (
           (linearIndependent_pair_iff.mpr ⟨hp0, hp'0, hpp'⟩)
     refine ⟨x + q x • p, Submodule.add_mem _ hxF (Submodule.smul_mem _ _ hpF), ?_, ?_, ?_⟩
     · rw [map_add_eq, map_smul_zmod2, hp, mul_zero, add_zero, polar_smul_right, hxp,
-        smul_eq_mul, mul_one, zmod2_add_self]
+        smul_eq_mul, mul_one, Quasithin.G11.g12_add_self]
     · rw [polar_add_left, polar_smul_left, polar_self_eq_zero, smul_zero, add_zero, hxp]
     · rw [polar_add_left, polar_smul_left, h0, smul_zero, add_zero, hxp']
   ·
@@ -199,7 +202,7 @@ theorem exists_eq_eichler_of_not_isTypeA (hq : q.polarBilin.Nondegenerate)
     ∃ u ∈ perp q F, polar q p u = 0 ∧ q u = 1 ∧ t = eichler q p u := by
   obtain ⟨u, huF, hpu, rfl⟩ := (mem_radFix_iff hq hp0 hp hpF).mp ht
   refine ⟨u, huF, hpu, ?_, rfl⟩
-  rcases zmod2_eq_zero_or_eq_one (q u) with hu | hu
+  rcases A2Mod.zmodTwo_eq_zero_or_one (q u) with hu | hu
   · exfalso
     have hun : u ∉ (ZMod 2) ∙ p := fun h => ht1 ((eichler_eq_one_iff hq hp0 hp hpu).mpr h)
     have hli : LinearIndependent (ZMod 2) ![p, u] := by
@@ -221,7 +224,7 @@ theorem polar_eichler_apply_self {p p₁ u : V} (hp₁ : q p₁ = 0) (hp₁u : p
   rw [eichler_apply_zmod2 hp₁ hp₁u, hpp₁, hu, one_smul, mul_one, polar_add_left, polar_add_left,
     polar_self_eq_zero, polar_smul_left, polar_comm q p₁ p, hpp₁, smul_eq_mul, mul_one,
     polar_comm q u p]
-  rcases zmod2_eq_zero_or_eq_one (polar q p u) with h | h <;> rw [h] <;> decide
+  rcases A2Mod.zmodTwo_eq_zero_or_one (polar q p u) with h | h <;> rw [h] <;> decide
 
 theorem polar_apply_eq_one_of_not_isTypeA (hq : q.polarBilin.Nondegenerate)
     {F : Submodule (ZMod 2) V} {p p₁ : V} (hp₁F : p₁ ∈ perp q F) (hp₁0 : p₁ ≠ 0)

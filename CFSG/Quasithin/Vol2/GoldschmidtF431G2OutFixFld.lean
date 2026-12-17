@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -28,8 +30,6 @@ end Fixed
 section CharTwo
 
 variable {K : Type} [Field K] [CharP K 2] (σ : K ≃+* K)
-
-theorem add_self_K (a : K) : a + a = 0 := CharTwo.add_self_eq_zero a
 
 theorem add_comm_eq_zero_iff (t : K) : σ t + t = 0 ↔ σ t = t := by
   constructor

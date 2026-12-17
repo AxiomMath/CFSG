@@ -205,7 +205,7 @@ theorem mixFactor_split [Finite F] (h2 : (2 : F) ≠ 0) {ι : Fˣ} (hι : (ι : 
       have h1 : slConj g (adjSL g) = (adjSL g)⁻¹ * sl2D (-d⁻¹) := by
         rw [← hAA]
         group
-      rw [h1, mul_inv_rev, inv_inv, t2A_sl2D_inv, inv_neg, inv_inv]
+      rw [h1, mul_inv_rev, inv_inv, SP.Local.sl2D_inv', inv_neg, inv_inv]
     have e : (sl2D d : SL2 F) = negOne F * sl2D (-d) := by
       rw [← sl2D_neg_one, sl2D_mul]
       congr 1

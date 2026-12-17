@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUnitaryRows
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUnitaryBlock
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -257,14 +258,6 @@ variable {G : Type} [Group G] {L : Subgroup G} {K₀ : Type} [Field K₀] [CharP
   {hC₀ : (C₀ : Matrix (Fin (2 * m)) (Fin (2 * m)) K') = blockSwapJ (2 * m) m}
   {ι' : K₀ ≃+* h.fixedField}
 
-theorem mem_center_of_mulEquiv_mem_center {A B : Type*} [Group A] [Group B] (ψ : A ≃* B) {x : A}
-    (hx : ψ x ∈ center B) : x ∈ center A := by
-  rw [mem_center_iff] at hx ⊢
-  intro y
-  apply ψ.injective
-  rw [map_mul, map_mul]
-  exact hx (ψ y)
-
 @[expose] noncomputable def ctuParamOfUnitary (θ : F ≃+* K') (hθι : ∀ c, θ (ι c) = (ι' c : K'))
     (P : UnitaryNeighbourParam h e t k hC hC₀ ι') :
     CtuParam 0 (Nat.zero_le 1) (unitaryInvolution F 2 f) ι hι e k where
@@ -272,7 +265,7 @@ theorem mem_center_of_mulEquiv_mem_center {A B : Type*} [Group A] [Group B] (ψ 
     (ctuGramEquiv h hC₀ θ)).toMonoidHom)
   ker_le := by
     intro x hx
-    exact mem_center_of_mulEquiv_mem_center _ (P.ker_le hx)
+    exact mem_center_of_equiv _ (P.ker_le hx)
   range_eq := by
     rw [MonoidHom.range_comp, MonoidHom.range_eq_top.2 (MulEquiv.surjective _),
       ← MonoidHom.range_eq_map, P.range_eq]

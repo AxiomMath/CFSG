@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec16.KSL3TwoTailProofParab
 import CFSG.RankThree.PartTwo.Sec16.KSL3TwoTailProofSU3
+import CFSG.Mathlib.ModelTheory.Algebra.Field.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -80,34 +82,6 @@ theorem dZero_val (τ : F) (hτ : τ ^ 3 = 1) :
 theorem proj_dZero_mem_leviP (τ : F) (hτ : τ ^ 3 = 1) :
     proj 3 F (dZero τ hτ) ∈ leviP F :=
   ⟨diagTwo τ hτ, rfl⟩
-
-theorem dZero_entries_ne {τ : F} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {i j : Fin 3} (hij : i ≠ j) :
-    (![τ, τ ^ 2, 1] : Fin 3 → F) i ≠ ![τ, τ ^ 2, 1] j := by
-  have hτ0 : τ ≠ 0 := by
-    rintro rfl
-    norm_num at hτ
-  have h12 : τ ≠ τ ^ 2 := by
-    intro h
-    apply hτ1
-    have : τ * τ = τ * 1 := by rw [← sq, ← h, mul_one]
-    exact mul_left_cancel₀ hτ0 this
-  have h2 : τ ^ 2 ≠ 1 := by
-    intro h
-    apply hτ1
-    calc τ = τ ^ 3 * (τ ^ 2)⁻¹ := by field_simp
-      _ = 1 := by rw [hτ, h, inv_one, one_mul]
-  fin_cases i <;> fin_cases j
-  all_goals first
-    | exact absurd rfl hij
-    | (simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-       first
-        | exact h12
-        | exact h12.symm
-        | exact hτ1
-        | exact Ne.symm hτ1
-        | exact h2
-        | exact Ne.symm h2)
 
 theorem pow_three_isDiag {τ : F} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {h : SpecialLinearGroup (Fin 3) F}
     (hc : proj 3 F (dZero τ hτ) * proj 3 F h = proj 3 F h * proj 3 F (dZero τ hτ)) :
@@ -278,37 +252,6 @@ theorem exists_le_leviP [Finite F] {τ : F} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
   have hp1 := hp.one_lt
   nlinarith
 
-theorem pow_three_ne_of_not_nine_dvd [Finite F] (h9 : ¬ 9 ∣ Nat.card F - 1) {c : F}
-    (hc3 : c ^ 3 = 1) (hc1 : c ≠ 1) (r : F) : r ^ 3 ≠ c := by
-  intro hr
-  have := Fintype.ofFinite F
-  have hr0 : r ≠ 0 := by
-    rintro rfl
-    rw [zero_pow (by norm_num)] at hr
-    rw [← hr, zero_pow (by norm_num)] at hc3
-    exact zero_ne_one hc3
-  have h9r : r ^ 9 = 1 := by
-    rw [show 9 = 3 * 3 by rfl, pow_mul, hr, hc3]
-  have hq : r ^ (Fintype.card F - 1) = 1 := FiniteField.pow_card_sub_one_eq_one r hr0
-  rw [← Nat.card_eq_fintype_card] at hq
-  have hg : r ^ Nat.gcd 9 (Nat.card F - 1) = 1 := pow_gcd_eq_one.mpr ⟨h9r, hq⟩
-  have hgd : Nat.gcd 9 (Nat.card F - 1) ∣ 3 := by
-    have hd : Nat.gcd 9 (Nat.card F - 1) ∣ 9 := Nat.gcd_dvd_left _ _
-    have hne : Nat.gcd 9 (Nat.card F - 1) ≠ 9 := fun he =>
-      h9 (he ▸ Nat.gcd_dvd_right 9 (Nat.card F - 1))
-    have hdiv : Nat.gcd 9 (Nat.card F - 1) ∈ Nat.divisors 9 := by
-      rw [Nat.mem_divisors]; exact ⟨hd, by norm_num⟩
-    have h9d : Nat.divisors 9 = {1, 3, 9} := by decide
-    rw [h9d] at hdiv
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hdiv
-    rcases hdiv with h1 | h1 | h1
-    · rw [h1]; exact one_dvd 3
-    · rw [h1]
-    · exact absurd h1 hne
-  obtain ⟨k, hk⟩ := hgd
-  have h3r : r ^ 3 = 1 := by rw [hk, pow_mul, hg, one_pow]
-  exact hc1 (hr ▸ h3r)
-
 theorem exists_conj_dZero [Finite F] [CharP F 2] (hq1 : Nat.card F % 3 = 1)
     (hq9 : ¬ 9 ∣ Nat.card F - 1) {b : projectiveSL 3 F} (hb : orderOf b = 3) :
     ∃ (τ : F) (hτ : τ ^ 3 = 1), τ ≠ 1 ∧ ∃ g : SpecialLinearGroup (Fin 3) F,
@@ -351,7 +294,7 @@ theorem exists_conj_dZero [Finite F] [CharP F 2] (hq1 : Nat.card F % 3 = 1)
     have hM : B.val ^ 3 = (c : F) • 1 := by
       rw [show B.val ^ 3 = (B ^ 3).val from rfl, hBc, scalar_apply, smul_one_eq_diagonal]
     have hdet := ProofKS1623SU3.det_eq_of_pow_three_eq_smul B.val (c : F) hM
-      (pow_three_ne_of_not_nine_dvd hq9 hc3' hc1)
+      (pow_three_ne hq9 hc3' hc1)
     rw [B.prop] at hdet
     exact hc1 hdet.symm
   have hB3 : B.val ^ 3 = 1 := by

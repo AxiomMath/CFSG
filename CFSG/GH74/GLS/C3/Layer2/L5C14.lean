@@ -93,28 +93,6 @@ end Iota
 
 section PGroups
 
-theorem exists_normalizer_gt {S' P : Subgroup G} (hS' : IsPGroup 2 ↥S') (hP : P ≤ S')
-    (hne : P ≠ S') : ∃ b ∈ S', b ∈ normalizer (P : Set G) ∧ b ∉ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent ↥S' := hS'.isNilpotent
-  have hlt : P.subgroupOf S' < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro htop
-    apply hne
-    apply le_antisymm hP
-    intro y hy
-    have : (⟨y, hy⟩ : ↥S') ∈ P.subgroupOf S' := by rw [htop]; exact Subgroup.mem_top _
-    exact this
-  have hnc : NormalizerCondition ↥S' := Group.normalizerCondition_of_isNilpotent
-  have hlt2 : P.subgroupOf S' < normalizer ((P.subgroupOf S' : Subgroup ↥S') : Set ↥S') :=
-    hnc _ hlt
-  obtain ⟨b, hbN, hbP⟩ := (IsConcreteLE.lt_iff_le_and_exists.1 hlt2).2
-  refine ⟨(b : G), b.2, ?_, fun hb => hbP (Subgroup.mem_subgroupOf.2 hb)⟩
-  have hbsub : b ∈ (normalizer (P : Set G)).subgroupOf S' := by
-    rw [Subgroup.subgroupOf_normalizer_eq hP]
-    exact hbN
-  exact Subgroup.mem_subgroupOf.1 hbsub
-
 theorem exists_S2 {S' S₁ : Subgroup G} (hS' : IsPGroup 2 ↥S') (h1 : S₁ ≤ S') (hne : S₁ ≠ S')
     (hcard : Nat.card S₁ = 128) :
     ∃ S₂ : Subgroup G, S₁ ≤ S₂ ∧ S₂ ≤ S' ∧ Nat.card S₂ = 256 := by

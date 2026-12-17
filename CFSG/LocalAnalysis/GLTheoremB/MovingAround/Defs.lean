@@ -431,3 +431,260 @@ variable {G : Type} [Group G] [Finite G] {m p : ℕ} {B M E A : Subgroup G}
 end Assembly
 
 end CFSG.LocalAnalysis.GLTheoremB.MovingAround
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1110
+open CFSG.LocalAnalysis.GLTheoremB
+open CFSG.LocalAnalysis.GLTheoremB.MovingAround
+open CFSG.HardMathSupport.Solomon.Coordinator (IsEkIn)
+variable {G : Type} [Group G]
+
+public theorem isKConnStep_symm {p k : ℕ} {X U V : Subgroup G} (h : IsKConnStep p k X U V) :
+    IsKConnStep p k X V U :=
+  ⟨h.2.1, h.1, Subgroup.le_centralizer_iff.1 h.2.2⟩
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1110
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims126b
+open CFSG.LocalAnalysis.GLTheoremB
+open CFSG.LocalAnalysis.GLTheoremB.MovingAround
+variable {G : Type} [Group G]
+
+public theorem dinf_le (H : Subgroup G) : derivedInf H ≤ H := by
+  intro x hx
+  have h0 := (Subgroup.mem_iInf.1 hx) 0
+  obtain ⟨y, -, rfl⟩ := Subgroup.mem_map.1 h0
+  exact y.2
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims126b
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims126b
+open CFSG.LocalAnalysis.GLTheoremB
+open CFSG.LocalAnalysis.GLTheoremB.MovingAround
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem exists_sylow_of_isSylowIn' {p : ℕ} [Fact p.Prime] {X R : Subgroup G}
+    (hR : IsSylowIn p X R) : ∃ S : Sylow p ↥X, (S : Subgroup ↥X).map X.subtype = R := by
+  obtain ⟨S, hS⟩ := (hR.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hR.1).symm :
+    IsPGroup p ↥(R.subgroupOf X)).exists_le_sylow
+  refine ⟨S, hR.2.2 _ (Subgroup.map_subtype_le _) (S.isPGroup.map _) ?_⟩
+  intro r hr
+  exact ⟨⟨r, hR.1 hr⟩, hS (Subgroup.mem_subgroupOf.2 hr), rfl⟩
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims126b
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround
+open CFSG.LocalAnalysis.GLTheoremB
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma113b.exists_sylow_map_eq' {p : ℕ} {Y X : Subgroup G} (hX : IsSylowIn p Y X) :
+    ∃ S : Sylow p ↥Y, (S : Subgroup ↥Y).map Y.subtype = X := by
+  have hXY : IsPGroup p ↥(X.subgroupOf Y) :=
+    hX.2.1.comap_of_injective Y.subtype Subtype.val_injective
+  obtain ⟨S, hS⟩ := IsPGroup.exists_le_sylow hXY
+  refine ⟨S, ?_⟩
+  have hmap : IsPGroup p ↥((S : Subgroup ↥Y).map Y.subtype) := S.isPGroup.map Y.subtype
+  have hle : X ≤ (S : Subgroup ↥Y).map Y.subtype := fun x hx =>
+    ⟨⟨x, hX.1 hx⟩, hS (Subgroup.mem_subgroupOf.2 hx), rfl⟩
+  exact hX.2.2 _ (Subgroup.map_subtype_le _) hmap hle
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+open CFSG.HardMathSupport.Solomon.Coordinator (IsEkIn)
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem kconn_mono {p k : ℕ} {R A B : Subgroup G} (h : IsKConnectedIn p k R A B) :
+    IsKConnectedIn p k ⊤ A B := by
+  obtain ⟨-, hAab, hAc, -, hBab, hBc, hcases⟩ := h
+  refine ⟨le_top, hAab, hAc, le_top, hBab, hBc, ?_⟩
+  rcases hcases with hc | ⟨U, V, hU, hV, hAU, hrtg, hVB⟩
+  · exact Or.inl hc
+  · refine Or.inr ⟨U, V, ⟨le_top, hU.2.1, hU.2.2⟩, ⟨le_top, hV.2.1, hV.2.2⟩, hAU, ?_, hVB⟩
+    have hstep : ∀ x y : Subgroup G, IsKConnStep p k R x y → IsKConnStep p k ⊤ x y :=
+      fun x y hxy => ⟨⟨le_top, hxy.1.2.1, hxy.1.2.2⟩, ⟨le_top, hxy.2.1.2.1, hxy.2.1.2.2⟩, hxy.2.2⟩
+    have key : ∀ x y : Subgroup G, Relation.ReflTransGen (IsKConnStep p k R) x y →
+        Relation.ReflTransGen (IsKConnStep p k ⊤) x y := by
+      intro x y hxy
+      induction hxy with
+      | refl => exact Relation.ReflTransGen.refl
+      | tail _ hbc ih => exact ih.tail (hstep _ _ hbc)
+    exact key U V hrtg
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Sec13g
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem le_L1of {p : ℕ} {M D L0 : Subgroup G} : L0 ≤ L1of p M D L0 := by
+  refine le_iSup₂_of_le (1 : G) (Istar p M D).one_mem ?_
+  exact le_of_eq (gLBConj_eq_of_mem_normalizer (one_mem _)).symm
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Sec13g
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Sec13f
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped MatrixGroups
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Sec13f
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1316
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem centerOf_le (R : Subgroup G) : centerOf R ≤ R := Subgroup.map_subtype_le _
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1316
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1316
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem omegaOne_le (p : ℕ) (Y : Subgroup G) : omegaOne p Y ≤ Y :=
+  (Subgroup.closure_le _).2 fun _ hx => hx.1
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1316
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma1111
+open CFSG.LocalAnalysis.GLTheoremB
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma1314b.mem_centerOf_iff_aux (H : Subgroup G) (z : G) :
+    z ∈ centerOf H ↔ z ∈ H ∧ ∀ h ∈ H, h * z = z * h := by
+  unfold centerOf
+  constructor
+  · intro hz
+    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hz
+    refine ⟨x.2, fun h hh => ?_⟩
+    have := congrArg Subtype.val ((Subgroup.mem_center_iff.1 hx) ⟨h, hh⟩)
+    simpa using this
+  · rintro ⟨hz, hcomm⟩
+    refine Subgroup.mem_map.2 ⟨⟨z, hz⟩, ?_, rfl⟩
+    rw [Subgroup.mem_center_iff]
+    intro g
+    apply Subtype.ext
+    simpa using (hcomm g.1 g.2)
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma1111
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims11x
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+variable {G : Type} [Group G] [Finite G]
+
+public theorem ddKey_le_of {p : ℕ} {E A E' A' : Subgroup G}
+    (h1 : CFSG.Open.pRank p (E ⊓ A) ≤ CFSG.Open.pRank p (E' ⊓ A'))
+    (h2 : min (CFSG.Open.pRank p E) (CFSG.Open.pRank p A) ≤
+      min (CFSG.Open.pRank p E') (CFSG.Open.pRank p A'))
+    (h3 : CFSG.Open.pRank p E ≤ CFSG.Open.pRank p E') (h4 : CFSG.Open.pRank p A ≤ CFSG.Open.pRank p A')
+    (h5 : IsPGroup p ↥(E' ⊔ A')) : ddKey p E A ≤ ddKey p E' A' := by
+  classical
+  unfold ddKey
+  have h6 : (if IsPGroup p ↥(E ⊔ A) then 1 else 0) ≤ (if IsPGroup p ↥(E' ⊔ A') then 1 else 0) := by
+    rw [ite_eq_left h5]
+    split_ifs <;> norm_num
+  exact Prod.Lex.toLex_mono (Prod.mk_le_mk.2 ⟨h1, Prod.Lex.toLex_mono (Prod.mk_le_mk.2 ⟨h2,
+    Prod.Lex.toLex_mono (Prod.mk_le_mk.2 ⟨h3, Prod.Lex.toLex_mono (Prod.mk_le_mk.2 ⟨h4, h6⟩)⟩)⟩)⟩)
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims11x
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma129
+open CFSG.LocalAnalysis.GLTheoremB
+variable {G : Type} [Group G] [Finite G] {p : ℕ}
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1110.exists_sylowIn_above'' {p : ℕ} [Fact p.Prime] {X P : Subgroup G} (hPX : P ≤ X)
+    (hP : IsPGroup p ↥P) : ∃ Q : Subgroup G, IsSylowIn p X Q ∧ P ≤ Q := by
+  obtain ⟨Q, hPQ, hQmax⟩ :=
+    (Set.toFinite {R : Subgroup G | R ≤ X ∧ IsPGroup p ↥R}).exists_le_maximal ⟨hPX, hP⟩
+  exact ⟨Q, ⟨hQmax.1.1, hQmax.1.2, fun R' hR'X hR'p hQR' =>
+    le_antisymm (hQmax.2 ⟨hR'X, hR'p⟩ hQR') hQR'⟩, hPQ⟩
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma129
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims135
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+open CFSG.LocalAnalysis.GLTheoremB.MovingAround
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem lstarsub_le {M D L : Subgroup G} (hDM : D ≤ M) (hLM : L ≤ M) : Lstarsub D L ≤ M :=
+  iSup₂_le fun _ hd => Lemma136.l136_gLBConj_le hLM (hDM hd)
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims135
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma135
+
+public theorem sylow_above3 {G : Type} [Group G] [Finite G] {M P : Subgroup G} (hPM : P ≤ M)
+    (hP : IsPGroup 3 ↥P) : ∃ R : Subgroup G, IsSylowIn 3 M R ∧ P ≤ R := by
+  obtain ⟨R, hPR, hRmax⟩ :=
+    (Set.toFinite {R : Subgroup G | R ≤ M ∧ IsPGroup 3 ↥R}).exists_le_maximal ⟨hPM, hP⟩
+  exact ⟨R, ⟨hRmax.1.1, hRmax.1.2, fun R' hR'M hR'p hRR' =>
+    le_antisymm (hRmax.2 ⟨hR'M, hR'p⟩ hRR') hRR'⟩, hPR⟩
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma135
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims135
+open CFSG.LocalAnalysis.GLTheoremB
+open CFSG.LocalAnalysis.GLTheoremB.MovingAround
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mem_centerOf_iff {R : Subgroup G} {z : G} :
+    z ∈ centerOf R ↔ z ∈ R ∧ ∀ y ∈ R, y * z = z * y := by
+  unfold centerOf
+  constructor
+  · rintro ⟨w, hw, rfl⟩
+    exact ⟨w.2, fun y hy => congrArg Subtype.val (Subgroup.mem_center_iff.1 hw ⟨y, hy⟩)⟩
+  · rintro ⟨hzR, hz⟩
+    exact ⟨⟨z, hzR⟩, Subgroup.mem_center_iff.2 fun y => Subtype.ext (hz y y.2), rfl⟩
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims135
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1110
+open CFSG.LocalAnalysis.GLTheoremB
+open CFSG.LocalAnalysis.GLTheoremB.MovingAround
+variable {G : Type} [Group G]
+
+public theorem comm_of_mem_centerOf {R : Subgroup G} {z : G} (hz : z ∈ centerOf R) {r : G} (hr : r ∈ R) :
+    r * z = z * r := by
+  obtain ⟨w, hw, rfl⟩ := Subgroup.mem_map.1 hz
+  exact congrArg Subtype.val (Subgroup.mem_center_iff.1 hw ⟨r, hr⟩)
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1110
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma113f
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+open CFSG.HardMathSupport.Solomon.LocalBalance (barOf barAut)
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mem_centBar_iff {p : ℕ} {X L : Subgroup G} {g : G} :
+    g ∈ centBar p X L ↔ g ∈ X ∧ ∃ h : g ∈ Subgroup.normalizer (L : Set G),
+      barAut p L ⟨g, h⟩ = 1 := by
+  unfold centBar
+  rw [Subgroup.mem_inf, Subgroup.mem_map]
+  constructor
+  · rintro ⟨⟨n, hn, hng⟩, hX⟩
+    subst hng
+    exact ⟨hX, n.2, MonoidHom.mem_ker.1 hn⟩
+  · rintro ⟨hX, h, hb⟩
+    exact ⟨⟨⟨g, h⟩, MonoidHom.mem_ker.2 hb, rfl⟩, hX⟩
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma113f

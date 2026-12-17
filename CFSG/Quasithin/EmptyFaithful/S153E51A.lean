@@ -17,7 +17,7 @@ section Basic
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ : Subgroup G} {t : G}
 
 theorem Q_le_T (cx : Ctx15350 T Mc M V₁ V₂ t) : pCoreOf 2 Mc ≤ T :=
-  pCoreOf_two_le_of_isSylowTwoOf cx.hF.sylow_H
+  F53Push.pCoreOf_le_of_sylow cx.hF.sylow_H
 
 theorem U_le_Q (cx : Ctx15350 T Mc M V₁ V₂ t) : UH153 T M V₁ Mc ≤ pCoreOf 2 Mc :=
   cx.hF.conjClosure_Vp_le_pCoreOf
@@ -48,7 +48,7 @@ theorem Z_le_centralizer (cx : Ctx15350 T Mc M V₁ V₂ t) :
   intro z hz
   rw [Subgroup.mem_centralizer_iff]
   intro v hv
-  exact B2F.isElemAbelian_comm cx.c.hyp.elemAbelian hv (cx.c.hyp.Z_le_VZ hz)
+  exact LocalAnalysis.RankThreeTheoremC.parity_comm cx.c.hyp.elemAbelian hv (cx.c.hyp.Z_le_VZ hz)
 
 theorem ZS_le_U (_cx : Ctx15350 T Mc M V₁ V₂ t) : ZS153 T M V₁ ≤ UH153 T M V₁ Mc :=
   le_conjClosure _ _
@@ -146,7 +146,7 @@ theorem not_le_pCoreOf (cx : Ctx15350 T Mc M V₁ V₂ t) (hn : NonabelianVH153 
     intro y hy
     exact (Subgroup.mem_centralizer_iff.mp (h4 hy) v hv).symm
   obtain ⟨a, ha, b, hb, hne⟩ := hn
-  exact hne (B2F.isElemAbelian_comm hab ha hb)
+  exact hne (LocalAnalysis.RankThreeTheoremC.parity_comm hab ha hb)
 
 theorem four_Q (cx : Ctx15350 T Mc M V₁ V₂ t) : ⁅VZ T M, pCoreOf 2 Mc⁆ ≤ VZ T M ⊓ pCoreOf 2 Mc :=
   F7.commutator_le_inf_of_normalizes
@@ -200,3 +200,62 @@ end Parts
 end S153E
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.S153E55
+open scoped commutatorElement Pointwise
+open CFSG.Quasithin.S153E
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {Mc : Subgroup G} {M : Subgroup G} {V₁ : Subgroup G} {V₂ : Subgroup G} {t : G}
+
+public theorem T_le_normalizer_U (cx : Ctx15350 T Mc M V₁ V₂ t) :
+    T ≤ Subgroup.normalizer (UH153 T M V₁ Mc : Set G) :=
+  (T_le_Mc cx).trans (le_normalizer_conjClosure _ _)
+
+end CFSG.Quasithin.S153E55
+
+namespace CFSG.Quasithin.S153E55
+open scoped commutatorElement Pointwise
+open CFSG.Quasithin.S153E
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {Mc : Subgroup G} {M : Subgroup G} {V₁ : Subgroup G} {V₂ : Subgroup G} {t : G}
+
+public theorem T_le_normalizer_Y (cx : Ctx15350 T Mc M V₁ V₂ t) :
+    T ≤ Subgroup.normalizer (Y153 Mc M : Set G) :=
+  (T_le_M cx).trans (le_normalizer_Y153 Mc M)
+
+end CFSG.Quasithin.S153E55
+
+namespace CFSG.Quasithin.S153E55
+open scoped commutatorElement Pointwise
+open CFSG.Quasithin.S153E
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {Mc : Subgroup G} {M : Subgroup G} {V₁ : Subgroup G} {V₂ : Subgroup G} {t : G}
+
+public theorem U_le_normalizer_Y (cx : Ctx15350 T Mc M V₁ V₂ t) :
+    UH153 T M V₁ Mc ≤ Subgroup.normalizer (Y153 Mc M : Set G) :=
+  ((U_le_T cx).trans (T_le_M cx)).trans (le_normalizer_Y153 Mc M)
+
+end CFSG.Quasithin.S153E55
+
+namespace CFSG.Quasithin.S153E54
+open CFSG.Quasithin.S153E
+open scoped commutatorElement Pointwise MatrixGroups
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {Mc : Subgroup G} {M : Subgroup G} {V₁ : Subgroup G} {V₂ : Subgroup G} {t : G}
+
+public theorem T_le_normalizer_YU (cx : Ctx15350 T Mc M V₁ V₂ t) :
+    T ≤ Subgroup.normalizer ((Y153 Mc M ⊔ UH153 T M V₁ Mc : Subgroup G) : Set G) := fun _ hx =>
+  Subgroup.inf_normalizer_le_normalizer_sup (Y153 Mc M) (UH153 T M V₁ Mc)
+    (Subgroup.mem_inf.2 ⟨(T_le_M cx).trans (le_normalizer_Y153 Mc M) hx,
+      S153E55.T_le_normalizer_U cx hx⟩)
+
+end CFSG.Quasithin.S153E54
+
+namespace CFSG.Quasithin.S153E56a
+open CFSG.Open
+open scoped commutatorElement Pointwise
+open CFSG.Quasithin.S153E
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {Mc : Subgroup G} {M : Subgroup G} {V₁ : Subgroup G} {V₂ : Subgroup G} {t : G}
+
+public theorem Z_le_U (cx : Ctx15350 T Mc M V₁ V₂ t) : quasithinOmegaOneCenter T ≤ UH153 T M V₁ Mc :=
+  (Z_le_ZS cx).trans (ZS_le_U cx)
+
+end CFSG.Quasithin.S153E56a

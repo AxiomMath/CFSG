@@ -53,3 +53,18 @@ theorem all_range'_add (f : Nat → Bool) (lo a b : Nat) :
 end CFSG.KD.Co1Odd
 
 end
+
+namespace CertificateChecks.KernelCo1M
+open CFSG.KD.Co1Odd
+set_option maxRecDepth 400000
+
+public theorem c71_all1344 (f : Nat → Bool) (h0 : (List.range' 0 336).all f = true)
+    (h1 : (List.range' 336 336).all f = true) (h2 : (List.range' 672 336).all f = true)
+    (h3 : (List.range' 1008 112).all f = true) (h4 : (List.range' 1120 112).all f = true)
+    (h5 : (List.range' 1232 112).all f = true) : (List.range' 0 1344).all f = true := by
+  have e : (1344 : Nat) = 336 + 336 + 336 + 112 + 112 + 112 := rfl
+  rw [e, all_range'_add, all_range'_add, all_range'_add, all_range'_add, all_range'_add]
+  simp only [Bool.and_eq_true]
+  exact ⟨⟨⟨⟨⟨h0, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩
+
+end CertificateChecks.KernelCo1M

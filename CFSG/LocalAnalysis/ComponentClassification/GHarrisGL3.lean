@@ -3,6 +3,9 @@ module
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BinaryThreeSpaceFixedCodimensions
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public noncomputable section
 
@@ -12,29 +15,11 @@ open Subgroup Matrix
 open scoped MatrixGroups
 
 theorem card_GL32_gh : Nat.card (GL (Fin 3) (ZMod 2)) = 168 :=
-  CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.FixedCodim.card_GL3
-
-theorem isSimpleGroup_GL32_gh : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := by
-  have := (CFSG.LinearGroups.linear_projective_simple (K := ZMod 2) (n := 3) (by norm_num)
-    (Or.inl le_rfl)).2.1
-  let e₁ : Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 2) ≃*
-      Matrix.ProjGenLinGroup (Fin 3) (ZMod 2) :=
-    MulEquiv.ofBijective Matrix.ProjectiveSpecialLinearGroup.toPGL
-      ⟨Matrix.ProjectiveSpecialLinearGroup.toPGL_injective,
-        Matrix.ProjectiveSpecialLinearGroup.toPGL_surj_of_roots fun r =>
-          ⟨1, Subsingleton.elim _ _⟩⟩
-  have hZ : Subgroup.center (GL (Fin 3) (ZMod 2)) = ⊥ := by
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar, eq_bot_iff]
-    rintro _ ⟨r, rfl⟩
-    rw [Subsingleton.elim r 1, map_one]
-    exact Subgroup.one_mem _
-  let e₂ : Matrix.ProjGenLinGroup (Fin 3) (ZMod 2) ≃* GL (Fin 3) (ZMod 2) :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  exact (e₁.trans e₂).symm.isSimpleGroup
+  card_GL_three_two
 
 theorem eq_top_of_dvd_card_GL32 {R : Subgroup (GL (Fin 3) (ZMod 2))} (h : 56 ∣ Nat.card R) :
     R = ⊤ := by
-  have hs := isSimpleGroup_GL32_gh
+  have hs := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   have hd : Nat.card R ∣ 168 := card_GL32_gh ▸ Subgroup.card_subgroup_dvd_card R
   have hmul : Nat.card R * R.index = 168 := by rw [R.card_mul_index, card_GL32_gh]
   obtain ⟨k, hk⟩ := h
@@ -68,7 +53,7 @@ variable {G : Type*} [Group G]
 theorem nonempty_mulAut_equiv_GL32 {V : Subgroup G} [Finite V] (hV : CFSG.Open.IsElemAbelian 2 V)
     (h8 : Nat.card V = 8) : Nonempty (MulAut ↥V ≃* GL (Fin 3) (ZMod 2)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (W := ↥V) (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (W := ↥V) (p := 2)
     (n := 3) (fun a b => hV.1.is_comm.comm a b) (fun a => Subtype.ext (hV.2 a a.2))
     (by rw [h8]; norm_num)
   exact ⟨CFSG.SectionRank.Ccomm.elemAutEquivGL e⟩

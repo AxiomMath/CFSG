@@ -50,7 +50,7 @@ theorem s1YClause_lin (hExact : S1LiftExactProp) (hC : S1CompNormal)
     (hy2 : orderOf y = 2) (hyc : ∀ a ∈ symJ (symX x u) 1, a * y = y * a) :
     centralizer ({y} : Set G) ≤ normalizer ((⨆ i, symJ (symX x u) i : Subgroup G) : Set G) := by
   have h4 : 3 < Nat.card F := three_lt_card_of_largeModel hbigK hF (sym_model_four hfront hlin)
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card (Nat.odd_iff.2 (by omega))
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (Nat.odd_iff.2 (by omega))
   obtain ⟨-, -, hXc, -, -⟩ := symX_facts hset.shape.2 hset.inv hf
   have hw : ∀ e j, symX x u (e.succAbove j) ∈ centralizer ({symX x u e} : Set G) := fun e j =>
     mem_centralizer_singleton_iff.2 (hXc _ _)
@@ -167,7 +167,7 @@ theorem s1YClause_q3 (hC3 : S1CompNormal3)
     (hodd : S1FrameOddFree x u) {y : G} (hyJ : y ∈ symJ3 (symX x u) 1) (hy2 : orderOf y = 2)
     (hyc : ∀ a ∈ symJ3 (symX x u) 1, a * y = y * a) :
     centralizer ({y} : Set G) ≤ normalizer ((⨆ i, symJ3 (symX x u) i : Subgroup G) : Set G) := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card (by rw [hF3]; exact ⟨1, rfl⟩)
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (by rw [hF3]; exact ⟨1, rfl⟩)
   obtain ⟨-, -, hXc, -, -⟩ := symX_facts hset.shape.2 hset.inv hf
   have hw : ∀ e j, symX x u (e.succAbove j) ∈ centralizer ({symX x u e} : Set G) := fun e j =>
     mem_centralizer_singleton_iff.2 (hXc _ _)

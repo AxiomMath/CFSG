@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMFiveEmb
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.TwoBLocalBound
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabBFive
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -70,7 +71,7 @@ theorem exists_hom_of_card_center_two [Finite G] {Q : Type*} [Group Q] {X : Subg
   · have hcard := card_centralizer_le_mul (center ↥X) e x
     have hZx : Nat.card ↥(center ↥X ⊓ centralizer ({x} : Set ↥X)) ≤ 2 :=
       hZ ▸ card_le_of_le inf_le_left
-    rw [card_centralizer_subtype] at hcard
+    rw [card_centralizer_singleton] at hcard
     exact hcard.trans (Nat.mul_le_mul_right _ hZx)
 
 theorem exists_hom_of_twoA (hE : MonsterExistenceStatement G) {t : G} (ht : orderOf t = 2)
@@ -110,9 +111,9 @@ theorem card_centralizer_lt_of_seven_dvd
   obtain ⟨c, hc, g, h | h⟩ := hconj y hy
   · exfalso
     apply hR.2
-    rw [← h, TabMSeven.card_centralizer_conj, centralizer_pow_eq_of_five orderOf_zFive hc] at h7
+    rw [← h, natCard_centralizer_conj, centralizer_pow_eq_of_five orderOf_zFive hc] at h7
     exact h7
-  · rw [← h, TabMSeven.card_centralizer_conj, centralizer_pow_eq_of_five orderOf_sFiveA hc]
+  · rw [← h, natCard_centralizer_conj, centralizer_pow_eq_of_five orderOf_sFiveA hc]
     exact hR.1
 
 variable {G : Type} [Group G]

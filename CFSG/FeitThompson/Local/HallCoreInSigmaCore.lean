@@ -43,11 +43,6 @@ theorem mem_sigmaPrimes_of_dvd_natCard_hallCore [IsSimpleGroup G] (hM : IsCoatom
   · exact le_of_eq h.symm
   · exact absurd (hM.2 _ h) hlt.ne
 
-omit [Finite G] in
-theorem subgroupOf_hallCoreIn_eq (M : Subgroup G) :
-    (hallCoreIn M).subgroupOf M = hallCore ↥M :=
-  Subgroup.comap_map_eq_self_of_injective M.subtype_injective _
-
 theorem isNilpotent_hallCoreIn (M : Subgroup G) : Group.IsNilpotent ↥(hallCoreIn M) :=
   Group.nilpotent_of_mulEquiv ((hallCore ↥M).equivMapOfInjective _ M.subtype_injective)
 

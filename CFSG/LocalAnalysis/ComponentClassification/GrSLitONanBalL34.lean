@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitONanBalZ
 public import CFSG.LocalAnalysis.OddStandard.ONanIdL34
+import Certificates.Kernel.ONanF2K.Glue
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,19 +20,19 @@ local notation "𝔵" => xel v1 v2 v3
 
 theorem isPGroup_v1_quot (D : FusCtx G v1 v2 v3 s t) :
     IsPGroup 2 (zpowers (πQ 𝔵 ⟨v1, D.v1_mem_Cx⟩)) :=
-  isPGroup_zpowers_of_pow_two (k := 2) (by
+  HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 2) (by
     rw [show (2 : ℕ) ^ 2 = 4 by norm_num, ← D.orderOf_v1_quot, pow_orderOf_eq_one])
 
 theorem isPGroup_s2_quot (D : FusCtx G v1 v2 v3 s t) :
     IsPGroup 2 (zpowers (πQ 𝔵 ⟨s ^ 2, D.s2_mem_Cx⟩)) :=
-  isPGroup_zpowers_of_pow_two (k := 2) (by
+  HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 2) (by
     rw [show (2 : ℕ) ^ 2 = 4 by norm_num, ← D.orderOf_s2_quot, pow_orderOf_eq_one])
 
 theorem lieModel_quot_core
     (D : FusCtx G v1 v2 v3 s t) (hF : ThmC.ThmCFull) (hone : OneClass G) :
     CFSG.Blueprint.LieModel (KQO 𝔵) .PSL 3 2 2 := by
   obtain ⟨hO, hodd⟩ := pPrimeCore_two_facts (X := KQ 𝔵)
-  obtain ⟨T, hT⟩ := D.exists_sylow_quot f2QuotCheck_cert
+  obtain ⟨T, hT⟩ := D.exists_sylow_quot KC.ONanF2K.f2QuotCheck_true
   obtain ⟨T', hT'⟩ := exists_sylow_quot_equiv hodd T hT
   have hone' := isConj_mk_of_oneClass hodd (D.oneClass_quot hone)
   obtain ⟨K, hKn, hKL, -, hidx⟩ :=

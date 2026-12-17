@@ -24,18 +24,6 @@ theorem mem_inner_of_pow_eq_one {S : Type*} [Group S] {q : ℕ} (hq : q.Prime)
   rw [hj0, pow_zero, orderOf_eq_one_iff] at hj
   exact (QuotientGroup.eq_one_iff _).1 hj
 
-theorem conj_injective_of_center_eq_bot' {S : Type*} [Group S] (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [injective_iff_map_eq_one]
-  intro a ha
-  have hmem : a ∈ Subgroup.center S := Subgroup.mem_center_iff.mpr fun g => by
-    have h := DFunLike.congr_fun ha g
-    rw [MulAut.conj_apply, MulAut.one_apply] at h
-    calc g * a = a * g * a⁻¹ * a := by rw [h]
-      _ = a * g := by group
-  rw [hZ, Subgroup.mem_bot] at hmem
-  exact hmem
-
 theorem five_le_of_dvd_sq_add_one {p r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hr : r.Prime)
     (hdvd : r ∣ p ^ 2 + 1) (hndvd : ¬ r ∣ p ^ 2 - 1) : 5 ≤ r := by
   have hpodd : Odd p := hp.odd_of_ne_two hp2

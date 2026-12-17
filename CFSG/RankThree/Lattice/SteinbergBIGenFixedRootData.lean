@@ -320,7 +320,7 @@ theorem finite_thetaOrbit {α : Fin τ.rank → ℤ} (hα : α ∈ kernelRoots D
 
 theorem pairwise_commute_thetaOrbit {α : Fin τ.rank → ℤ} (hα : α ∈ kernelRoots D.χ) :
     (thetaOrbit D.θ α).Pairwise fun β γ => Commute (rootReflection β) (rootReflection γ) :=
-  fun β hβ γ hγ hne => commute_rootReflection_of_iform_eq_zero
+  fun β hβ γ hγ hne => LieType.Chevalley.rootReflection_commute
     (D.thetaOrbit_subset_kernelRoots hα hβ).1 (D.thetaOrbit_subset_kernelRoots hα hγ).1
     (D.orbit_orthogonal α hα β hβ γ hγ hne)
 
@@ -355,3 +355,29 @@ theorem card_orbitField {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) :
 end GenFixedRootDatum
 
 end CFSG.RankThree.Lattice
+
+end
+
+namespace CFSG.RankThree.PartOne.KD4L
+open CFSG.Blueprint.Chevalley
+open CFSG.RankThree.Lattice
+open scoped commutatorElement
+variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀] [IsAlgClosed k] {M : Type} [CommGroup M] (D : GenFixedRootDatum τ p₀ k M)
+
+public theorem _root_.CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2.orbitY_mem_orbitGroup' {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) (c : D.orbitField O) :
+    D.orbitY O c ∈ D.orbitGroup :=
+  Subgroup.subset_closure ⟨O, hO, c, Or.inr rfl⟩
+
+end CFSG.RankThree.PartOne.KD4L
+
+namespace CFSG.RankThree.PartOne.KD4L
+open CFSG.Blueprint.Chevalley
+open CFSG.RankThree.Lattice
+open scoped commutatorElement
+variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀] [IsAlgClosed k] {M : Type} [CommGroup M] (D : GenFixedRootDatum τ p₀ k M)
+
+public theorem _root_.CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2.orbitX_mem_orbitGroup' {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) (c : D.orbitField O) :
+    D.orbitX O c ∈ D.orbitGroup :=
+  Subgroup.subset_closure ⟨O, hO, c, Or.inl rfl⟩
+
+end CFSG.RankThree.PartOne.KD4L

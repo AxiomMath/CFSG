@@ -51,27 +51,11 @@ theorem uc22p22v_le_normalizer_conjClosure (N E : Subgroup G) :
   · exact ⟨g⁻¹ * x, N.mul_mem (N.inv_mem hg) hx, z, hz, by group⟩
 
 omit [Finite G] in
-theorem uc22p22v_le_conjClosure (N E : Subgroup G) : E ≤ conjClosure N E := by
-  intro z hz
-  have hle : E.map (MulAut.conj (1 : G)).toMonoidHom ≤ conjClosure N E :=
-    le_iSup₂_of_le (f := fun K (_ : K ∈ conjSetOf N E) => K) _ ⟨1, N.one_mem, rfl⟩ le_rfl
-  exact hle ⟨z, hz, by simp⟩
-
-omit [Finite G] in
 theorem uc22p22v_conjClosure_mono {N₁ N₂ : Subgroup G} (h : N₁ ≤ N₂) (E : Subgroup G) :
     conjClosure N₁ E ≤ conjClosure N₂ E := by
   refine iSup₂_le fun K hK => ?_
   obtain ⟨x, hx, rfl⟩ := hK
   exact le_iSup₂_of_le (f := fun K (_ : K ∈ conjSetOf N₂ E) => K) _ ⟨x, h hx, rfl⟩ le_rfl
-
-omit [Finite G] in
-theorem uc22p22v_conjClosure_le {N E F : Subgroup G} (hN : N ≤ normalizer (F : Set G)) (hE : E ≤ F) :
-    conjClosure N E ≤ F := by
-  refine iSup₂_le fun K hK => ?_
-  obtain ⟨x, hx, rfl⟩ := hK
-  rintro _ ⟨z, hz, rfl⟩
-  have := (Subgroup.mem_normalizer_iff.1 (hN hx) z).1 (hE hz)
-  simpa [MulAut.conj_apply] using this
 
 omit [Finite G] in
 theorem uc22p22v_internalDirect_conj {m : ℕ} {H : Subgroup G} {Hs : Fin m → Subgroup G}
@@ -107,7 +91,7 @@ theorem uc22p22v_not_dvd_iSup {ι : Type} [DecidableEq ι] (K : ι → Subgroup 
     intro hdvd
     have hle : (⨆ i ∈ s, K i : Subgroup G) ≤ normalizer (K a : Set G) :=
       (iSup₂_le fun i _ => le_iSup K i).trans (hK a)
-    have hprod := CFSG.LocalAnalysis.EvenBN.Tits.N.card_sup_mul_card_inf' hle
+    have hprod := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hle
     have hd : p ∣ Nat.card ↥(⨆ i ∈ s, K i : Subgroup G) * Nat.card ↥(K a) :=
       hprod ▸ Dvd.dvd.mul_right hdvd _
     rcases (Nat.Prime.dvd_mul hp).1 hd with h | h

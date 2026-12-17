@@ -48,7 +48,7 @@ public theorem firstCase_klein_no_centralizing_involution_of_inverted_card_three
       hsV hsI.1 hsCent
   · have hXinf : X ⊓ B = ⊥ := by
       simpa [B] using
-        firstCase_klein_inverted_subgroup_inf_VU_eq_bot
+        probe_X_inf_B_bot
           hmin c hfirst hklein hy hyH hXle hXinv
     let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     obtain ⟨xX, hxXorder⟩ :=
@@ -141,7 +141,7 @@ public theorem firstCase_klein_no_centralizing_involution_of_inverted_card_three
     obtain ⟨e⟩ := firstCase_klein_quotient_d6 hmin c hfirst hklein
     let e0 : (H ⧸ N0) ≃* DihedralGroup 3 := by
       simpa [H, N0] using e
-    exact dihedralGroup_three_orderOf_ne_six (e0 (qs * qx)) (by
+    exact probe_dihedral_three_no_order_six (e0 (qs * qx)) (by
       rw [MulEquiv.orderOf_eq]
       exact hqprod)
 

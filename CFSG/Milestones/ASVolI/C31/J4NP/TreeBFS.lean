@@ -288,30 +288,4 @@ theorem burnsideJ4NP_card_orbit_bfs {gens : List J} (hgH : ∀ g ∈ gens, g ∈
 
 end Enc
 
-theorem burnsideJ4NP_closure_elemAb {G : Type*} [Group G] {s : Set G}
-    (hc : ∀ a ∈ s, ∀ b ∈ s, a * b = b * a) (hs : ∀ a ∈ s, a * a = 1) :
-    (∀ x ∈ Subgroup.closure s, ∀ y ∈ Subgroup.closure s, x * y = y * x) ∧
-      ∀ x ∈ Subgroup.closure s, x * x = 1 := by
-  have hcomm : ∀ x ∈ Subgroup.closure s, ∀ y ∈ Subgroup.closure s, x * y = y * x := by
-    have hle : Subgroup.closure s ≤ Subgroup.centralizer s :=
-      (Subgroup.closure_le _).mpr fun a ha => Subgroup.mem_centralizer_iff.mpr fun b hb =>
-        (hc a ha b hb).symm
-    intro x hx y hy
-    have hx' : x ∈ Subgroup.centralizer (Subgroup.closure s : Set G) := by
-      rw [Subgroup.centralizer_closure]
-      exact hle hx
-    exact (Subgroup.mem_centralizer_iff.mp hx' y hy).symm
-  refine ⟨hcomm, fun x hx => ?_⟩
-  induction hx using Subgroup.closure_induction with
-  | mem a ha => exact hs a ha
-  | one => simp
-  | mul a b ha hb iha ihb =>
-    calc a * b * (a * b) = a * (b * a) * b := by group
-      _ = a * (a * b) * b := by rw [hcomm b hb a ha]
-      _ = (a * a) * (b * b) := by group
-      _ = 1 := by rw [iha, ihb, one_mul]
-  | inv a ha iha =>
-    calc a⁻¹ * a⁻¹ = (a * a)⁻¹ := by group
-      _ = 1 := by rw [iha, inv_one]
-
 end CFSG.ASVolI

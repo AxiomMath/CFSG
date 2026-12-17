@@ -117,8 +117,8 @@ theorem heisCoord_r (b z : L) :
         Qθ Tag.F4 L ∧
       heisCoord Tag.F4 L (pinnedX Tag.F4 L rS b * pinnedX Tag.F4 L pS (Fr b) *
         pinnedX Tag.F4 L (highRoot Tag.F4) z) = fv Fr rS b := by
-  have h1 := pinnedX_mem_Qθ_of_mem_Deg1 (K := L) rS_mem_Deg1 b
-  have h2 := pinnedX_mem_Qθ_of_mem_Deg1 (K := L) pS_mem_Deg1 (Fr b)
+  have h1 := IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 (F := L) rS_mem_Deg1 b
+  have h2 := IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 (F := L) pS_mem_Deg1 (Fr b)
   have h3 : pinnedX Tag.F4 L (highRoot Tag.F4) z ∈ Qθ Tag.F4 L :=
     pinnedX_mem_rootSpan ((CoordAux.mem_radRoots_iff _).2 (Or.inr rfl)) z
   refine ⟨mul_mem (mul_mem h1 h2) h3, ?_⟩

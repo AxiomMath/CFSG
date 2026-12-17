@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153WCent
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCS2Cent2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -201,11 +202,11 @@ theorem frattiniOf_blockD : CFSG.QuasithinUnique.DoubleA3.frattiniOf (blockD S L
     exact mem_normalizer_frattiniOf (hD.H_le_normalizer_blockD hh)
   · intro m hm
     by_cases hmS : m ∈ S
-    · exact mem_normalizer_frattiniOf (R := blockD S L) (S_le_normalizer_blockD (L := L) hmS)
+    · exact mem_normalizer_frattiniOf (R := blockD S L) (AppD.GCfg.S_le_N_D (L := L) hmS)
     · have hs : x⁻¹ * m ∈ S := inv_mul_mem_of_relIndex_two X.h2 X.hxM X.hxS hm hmS
       have hxN : x ∈ normalizer ((CFSG.QuasithinUnique.DoubleA3.frattiniOf (blockD S L) :
           Subgroup G) : Set G) := Lin2.conjR_eq_self_iff.1 X.conjR_frattiniOf_blockD
-      have hsN := mem_normalizer_frattiniOf (R := blockD S L) (S_le_normalizer_blockD (L := L) hs)
+      have hsN := mem_normalizer_frattiniOf (R := blockD S L) (AppD.GCfg.S_le_N_D (L := L) hs)
       have e : m = x * (x⁻¹ * m) := by group
       rw [e]
       exact (normalizer ((CFSG.QuasithinUnique.DoubleA3.frattiniOf (blockD S L) :

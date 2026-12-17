@@ -54,3 +54,12 @@ namespace CFSG.KC.SporCov
 end CFSG.KC.SporCov
 
 end
+
+namespace CFSG.KD.SporCovLane.HN.Rec
+open CFSG.KC.SporCov
+set_option Elab.async false
+
+public theorem forceR_eq (x : Nat) (k : Nat → Bool) : forceR x k = k x := by
+  cases x <;> rfl
+
+end CFSG.KD.SporCovLane.HN.Rec

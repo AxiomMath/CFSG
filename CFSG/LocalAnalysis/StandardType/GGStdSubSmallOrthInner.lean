@@ -78,10 +78,10 @@ theorem ggStdSubTwoTorusInnerSmall_of_elt {p r : ℕ} (hp : p.Prime) {R : Type} 
     hEn g (fun y hy => C.mul_mem (C.mul_mem hg hy) (C.inv_mem hg))
       (fun y hy => C.mul_mem (C.mul_mem (C.inv_mem hg) hy) hg)
   set D := E.map ψ with hD
-  have hEq : CFSG.IsQuasisimple E := (isQuasisimple_iff _).mp hEcomp'.2.2
+  have hEq : CFSG.IsQuasisimple E := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hEcomp'.2.2
   have hEperf : ⁅E, E⁆ = E := Subgroup.isPerfect_iff.1 hEq.1
   have hDq : CFSG.IsQuasisimple D :=
-    (isQuasisimple_iff _).mp (SURepair.isQuasisimple_map_of_isQuasisimple hker hEq)
+    (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp (SURepair.isQuasisimple_map_of_isQuasisimple hker hEq)
   have hDC : D ≤ Subgroup.centralizer ({χ a₀} : Set R) := by
     rintro _ ⟨e, he, rfl⟩
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hEcomp'.1 he)

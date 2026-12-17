@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGCoxeterLabel
 import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLFaithful
 import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLWeyl
 import CFSG.LocalAnalysis.StandardType.GGSecFiveTier1WeylE
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -132,10 +133,6 @@ private lemma hdRo7DSmE8Aux_L_inj : Function.Injective hdRo7DSmE8Aux_L := by
     rwa [TauCeti.DynkinType.cartanMatrix_E8] at h
   exact ggCartanFaithful_of_isFiniteType (p := 3) (hα := hdRo7DSmE8Aux_hα) (hP := hdRo7DSmE8Aux_hP)
     (by decide) hFT ggIntCartan_E₈ hdRo7DSmE8Aux_linIndep
-
-private lemma hdRo7DSmE8Aux_reindex_refl {ι : Type*} (M : CoxeterMatrix ι) :
-    M.reindex (Equiv.refl ι) = M :=
-  CoxeterMatrix.ext (Matrix.ext fun _ _ => rfl)
 
 private lemma hdRo7DSmE8Aux_H_mem (i : Fin 8) : hdRo7DSmE8Aux_H i ∈ dPhiE8 1 := by
   fin_cases i <;> (simp only [dPhiE8, Set.mem_ofPred_eq]; decide)
@@ -314,7 +311,7 @@ private lemma hdRo7DSmE8Aux_linWeyl1 (hGen : DSmGenLeaf) (hT : DSmTransLeaf) :
     obtain ⟨x, hx⟩ := ha
     exact ⟨x, Subtype.ext hx⟩
   refine ⟨Fin 8, CoxeterMatrix.E₈, GGIsWeylMatrixE.isWeylMatrix
-      (Or.inr (Or.inr ⟨Equiv.refl _, (hdRo7DSmE8Aux_reindex_refl CoxeterMatrix.E₈).symm⟩)), ?_⟩
+      (Or.inr (Or.inr ⟨Equiv.refl _, (ggBCDE_reindex_refl CoxeterMatrix.E₈).symm⟩)), ?_⟩
   have hF_bij : Function.Bijective F := ⟨hF_inj, hF_surj⟩
   refine ⟨MulEquiv.ofBijective F hF_bij, ?_⟩
   intro i

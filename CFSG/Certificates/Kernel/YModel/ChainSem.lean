@@ -7,6 +7,12 @@ import CFSG.Certificates.Kernel.YModel.SchCard
 import CFSG.Certificates.Kernel.YModel.BfsSem
 public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Order.Interval.Finset.Box
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -93,8 +99,8 @@ theorem bitB_eq (x b : Nat) : bitB x b = x.testBit b := by
 theorem testBit_fixedSet {k N : Nat} (hv : StagesValid k N) (p : Nat) :
     (fixedSet k (apK k N (idP k))).testBit p = (decide (p < 2 ^ k) && (benesPerm k N p == p)) := by
   unfold fixedSet
-  rw [shl1, nxor, Nat.testBit_xor, testBit_ones']
-  have hrec := testBit_orRec (fun b => Nat.land (Nat.xor (Nat.shiftRight (apK k N (idP k))
+  rw [shl1, nxor, Nat.testBit_xor, E8TenTwoBits.ones_testBit]
+  have hrec := orRec_bit (fun b => Nat.land (Nat.xor (Nat.shiftRight (apK k N (idP k))
     (Nat.mul b (2 ^ k))) (idPlane (2 ^ k) b)) (ones (2 ^ k))) p k
   by_cases hp : p < 2 ^ k
   · rw [decide_eq_true hp, Bool.true_and, Bool.true_xor]
@@ -104,7 +110,7 @@ theorem testBit_fixedSet {k N : Nat} (hv : StagesValid k N) (p : Nat) :
           (ones (2 ^ k)))) k).testBit p = true ↔ benesPerm k N p ≠ p := by
       rw [hrec]
       simp only [nland, nxor, nshr, nmul, Nat.testBit_and, Nat.testBit_xor, Nat.testBit_shiftRight,
-        testBit_ones', decide_eq_true hp, Bool.and_true]
+        E8TenTwoBits.ones_testBit, decide_eq_true hp, Bool.and_true]
       constructor
       · rintro ⟨b, hb, h⟩ e
         unfold apK at h
@@ -116,7 +122,7 @@ theorem testBit_fixedSet {k N : Nat} (hv : StagesValid k N) (p : Nat) :
         by_contra hall
         push Not at hall
         apply hne
-        apply eq_of_bits hpi hp
+        apply eq_of_testBit_lt hpi hp
         intro b hb
         have h := hall b hb
         unfold apK at h
@@ -138,7 +144,7 @@ theorem testBit_fixedSet {k N : Nat} (hv : StagesValid k N) (p : Nat) :
           (ones (2 ^ k)))) k).testBit p
     · rfl
     · obtain ⟨b, -, h⟩ := hrec.mp h
-      simp only [nland, Nat.testBit_and, testBit_ones', decide_eq_false hp,
+      simp only [nland, Nat.testBit_and, E8TenTwoBits.ones_testBit, decide_eq_false hp,
         Bool.and_false] at h
       exact absurd h Bool.false_ne_true
 
@@ -188,12 +194,12 @@ theorem orbitOK_spec {k : Nat} {Ns : List Nat} {b R M : Nat} (hv : ∀ N ∈ Ns,
       (∀ p < 2 ^ k, ∀ N ∈ Ns, M.testBit (benesPerm k N p) = true → M.testBit p = true) ∧
       ∀ C : Nat → Prop, C b → (∀ p < 2 ^ k, ∀ N ∈ Ns, C (benesPerm k N p) → C p) →
         ∀ p, M.testBit p = true → C p := by
-  obtain ⟨h1, h2⟩ := andB_eq h
+  obtain ⟨h1, h2⟩ := KS.Fi24FreeK.and_t h
   have e1 := Nat.eq_of_beq_eq_true h1
   have e2 := Nat.eq_of_beq_eq_true h2
   set X : Nat → Nat := fun r => Nat.rec (motive := fun _ => Nat) (Nat.shiftLeft 1 b)
     (fun _ X => strictN (orbStep k Ns X) (fun Y => Y)) r with hXd
-  have hXs : ∀ r, X (r + 1) = orbStep k Ns (X r) := fun r => Benes.strictN_eq _ _
+  have hXs : ∀ r, X (r + 1) = orbStep k Ns (X r) := fun r => KS.Ord.strictN_eqO _ _
   have hb' : ∀ p, (X 0).testBit p = true ↔ p = b := by
     intro p
     change (Nat.shiftLeft 1 b).testBit p = true ↔ _
@@ -258,10 +264,6 @@ theorem mem_levelNets {k : Nat} {T : Nat → Nat} {B i N : Nat} : ∀ s,
           exact Or.inl h2.symm
         · exact Or.inr ⟨j, by omega, h1, h2⟩
 
-theorem brec_iff (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = true ↔
-    a = true ∧ b = true := by
-  cases a <;> simp
-
 theorem fixesK_iff {k : Nat} {T : Nat → Nat} {B j : Nat} (hv : StagesValid k (T j)) : ∀ i,
     (∀ t < i, fieldAt 32 B t < 2 ^ k) →
       (fixesK k T B j i = true ↔ ∀ t < i, benesPerm k (T j) (fieldAt 32 B t) = fieldAt 32 B t)
@@ -271,7 +273,7 @@ theorem fixesK_iff {k : Nat} {T : Nat → Nat} {B j : Nat} (hv : StagesValid k (
   | i + 1, hB => by
     change andB (bitB (fixedSet k (apK k (T j) (idP k))) (fieldAt 32 B i))
       (fixesK k T B j i) = true ↔ _
-    rw [andB, brec_iff, fixesK_iff hv i (fun t ht => hB t (by omega)), bitB_eq,
+    rw [andB, bAnd_eq_true, fixesK_iff hv i (fun t ht => hB t (by omega)), bitB_eq,
       testBit_fixedSet hv, decide_eq_true (hB i (by omega)), Bool.true_and, beq_iff_eq]
     constructor
     · rintro ⟨h1, h2⟩ t ht
@@ -288,8 +290,8 @@ theorem codesOK_spec {w j : Nat} : ∀ len P, codesOK w j P len = true →
     change andB (Nat.blt 1 (fieldAt w P 0))
       (andB (Nat.ble (Nat.shiftRight (fieldAt w P 0) 1) j) (codesOK w j (Nat.shiftRight P w) len))
       = true at h
-    obtain ⟨h1, h2⟩ := andB_eq h
-    obtain ⟨h2, h3⟩ := andB_eq h2
+    obtain ⟨h1, h2⟩ := KS.Fi24FreeK.and_t h
+    obtain ⟨h2, h3⟩ := KS.Fi24FreeK.and_t h2
     rw [codesL_succ] at hx
     rcases List.mem_cons.mp hx with rfl | hx
     · exact ⟨Nat.blt_eq.mp h1, Nat.le_of_ble_eq_true h2⟩
@@ -299,8 +301,8 @@ theorem wordOK_spec {k w m i : Nat} {T WP WL : Nat → Nat} (h : wordOK k w m T 
     StagesValid k (T (m + i)) ∧ codesOK w (m + i) (WP i) (WL i) = true ∧
       wordNet k (wordNets k w T (WP i) (WL i)) (T (m + i)) = true := by
   unfold wordOK at h
-  obtain ⟨h1, h⟩ := andB_eq h
-  obtain ⟨h2, h3⟩ := andB_eq h
+  obtain ⟨h1, h⟩ := KS.Fi24FreeK.and_t h
+  obtain ⟨h2, h3⟩ := KS.Fi24FreeK.and_t h
   exact ⟨stagesValid_of_ymodel h1, h2, h3⟩
 
 theorem word_good {k n w m i : Nat} {T WP WL : Nat → Nat} (hn : n ≤ 2 ^ k)
@@ -349,13 +351,6 @@ theorem rep_wordA {k n J : Nat} {T : Nat → Nat} {S Sinv : Array (Array Nat)}
     exact Co2.rep_compA (rep_letterA hS (h x List.mem_cons_self))
       (rep_wordA hS cs fun y hy => h y (List.mem_cons_of_mem _ hy))
 
-theorem getElem!_push' {α : Type} [Inhabited α] (a : Array α) (v : α) {i : Nat} (hi : i < a.size) :
-    (a.push v)[i]! = a[i]! := by
-  rw [getElem!_pos (a.push v) i (by simp; omega), getElem!_pos a i hi, Array.getElem_push_lt hi]
-
-theorem getElem!_push_eq' {α : Type} [Inhabited α] (a : Array α) (v : α) : (a.push v)[a.size]! = v := by
-  rw [getElem!_pos (a.push v) a.size (by simp), Array.getElem_push_eq]
-
 @[expose] def StrongQ (k n m : Nat) (T : Nat → Nat) (O : Array (Array Nat)) (j : Nat)
     (p : Array (Array Nat) × Array (Array Nat)) : Prop :=
   p.1.size = m + j ∧ p.2.size = m + j ∧ ∀ i < m + j, Good k n (T i) ∧
@@ -401,16 +396,16 @@ theorem strong_spec {k n m nw w : Nat} {T WP WL : Nat → Nat} {O : Array (Array
       by_cases hj' : j < m + i
       · obtain ⟨r1, r2, r3, r4⟩ := q3 j hj'
         dsimp only
-        rw [getElem!_push' _ _ (by rw [q1]; exact hj'), getElem!_push' _ _ (by rw [q2]; exact hj')]
+        rw [get!_push_lt _ _ (by rw [q1]; exact hj'), get!_push_lt _ _ (by rw [q2]; exact hj')]
         exact ⟨r1, r2, r3, r4⟩
       · have e : j = m + i := by omega
         subst e
         dsimp only
         have e1 : (p.1.push (wordA n p.1 p.2 wd))[m + i]! = wordA n p.1 p.2 wd := by
-          rw [← q1, getElem!_push_eq']
+          rw [← q1, get!_push_eq]
         have e2 : (p.2.push (invCand n (wordA n p.1 p.2 wd)))[m + i]! =
             invCand n (wordA n p.1 p.2 wd) := by
-          rw [← q2, getElem!_push_eq']
+          rw [← q2, get!_push_eq]
         rw [e1, e2]
         exact ⟨hG, hrep, rfl, fun h => by omega⟩
   apply key W.toList 0 _ (by simp [hWs]) (fun t ht => by
@@ -427,8 +422,8 @@ theorem levelOK_spec {k n s : Nat} {T : Nat → Nat} {B : Nat} {R M Z : Nat → 
     fieldAt 32 B i < n ∧ orbitOK k (levelNets k T B s i) (fieldAt 32 B i) (R i) (M i) = true ∧
       popc k (M i) = Z i := by
   unfold levelOK at h
-  obtain ⟨h1, h⟩ := andB_eq h
-  obtain ⟨h2, h3⟩ := andB_eq h
+  obtain ⟨h1, h⟩ := KS.Fi24FreeK.and_t h
+  obtain ⟨h2, h3⟩ := KS.Fi24FreeK.and_t h
   exact ⟨Nat.blt_eq.mp h1, h2, Nat.eq_of_beq_eq_true h3⟩
 
 theorem decI_spec {x : Nat} (hx : 1 < x) :

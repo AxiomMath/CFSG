@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sz32SharedFocal
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5Quot
 public import CFSG.LocalAnalysis.AGLEmbedding.NongenerationTransfer
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Defs
+import CFSG.Shared.LocalAnalysis.RankThreeTheoremC.GL83Generic5Quot
 
 public section
 
@@ -123,24 +124,6 @@ end Transport
 
 section Quot
 
-theorem szh2_injOn_mk {p : ℕ} {H : Type*} [Group H] [Finite H] (hp : p.Prime) (O : Subgroup H)
-    [O.Normal] (hO : p.Coprime (Nat.card O)) {A : Subgroup H} (hA : IsPGroup p A) :
-    Set.InjOn (QuotientGroup.mk' O) (A : Set H) := by
-  intro a ha b hb hab
-  have h1 : a⁻¹ * b ∈ O := QuotientGroup.eq.mp hab
-  have h2 : a⁻¹ * b ∈ A ⊓ O := ⟨A.mul_mem (A.inv_mem ha) hb, h1⟩
-  rw [CFSG.AGLEmbedding.inf_eq_bot_of_isPGroup hp hA hO, Subgroup.mem_bot, inv_mul_eq_one] at h2
-  exact h2
-
-theorem szh2_rank_quot {p : ℕ} {G : Type} [Group G] [Finite G] (hp : p.Prime) (M : Subgroup G)
-    (hrank : CFSG.Open.pRank p M ≤ 3) :
-    CFSG.Open.pRank p (⊤ : Subgroup (↥M ⧸ primeComplementCore (G := ↥M) p)) ≤ 3 := by
-  have h1 := CFSG.AGLEmbedding.pRank_map_mk_eq_pRank_map_subtype hp
-    (primeComplementCore (G := ↥M) p) (primeComplementCore_coprime p) ⊤
-  rw [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h1
-  rw [h1, Subgroup.map_top, Subgroup.range_subtype]
-  exact hrank
-
 theorem szh2_wc_mk {p : ℕ} {H : Type*} [Group H] [Finite H] [Fact p.Prime]
     (O : Subgroup H) [O.Normal] {P : Subgroup H} (hP : CFSG.ABGLocalTools.IsSylowOf p P ⊤) {A : Subgroup H}
     (hA : IsPGroup p A)
@@ -197,67 +180,6 @@ theorem szh2_wc_mk {p : ℕ} {H : Type*} [Group H] [Finite H] [Fact p.Prime]
       (f := (MulAut.conj (π g₁)).toMonoidHom) (MulAut.conj (π g₁)).injective).symm
 
 end Quot
-
-theorem szh2_centSeries_quot {p : ℕ} {G : Type} [Group G] [Finite G] (hp : p.Prime) {M P N : Subgroup G}
-    {x : G} (hxM : x ∈ M) (hx : orderOf x = p)
-    (hser : CentSeries p (M ⊓ Subgroup.centralizer ({x} : Set G)) P N) :
-    ∃ N' : Subgroup (↥M ⧸ primeComplementCore (G := ↥M) p),
-      CentSeries p (Subgroup.centralizer
-          ({QuotientGroup.mk' (primeComplementCore (G := ↥M) p) ⟨x, hxM⟩} :
-            Set (↥M ⧸ primeComplementCore (G := ↥M) p)))
-        ((P.subgroupOf M).map (QuotientGroup.mk' (primeComplementCore (G := ↥M) p))) N' := by
-  have hao : orderOf (⟨x, hxM⟩ : ↥M) = p := by rw [Subgroup.orderOf_mk]; exact hx
-  have hPM : P ≤ M := fun y hy => (hser.P_le hy).1
-  have hNM : N ≤ M := fun y hy => (hser.N_le hy).1
-  have himg : ∀ c : ↥M, (c : G) ∈ Subgroup.centralizer ({x} : Set G) →
-      QuotientGroup.mk' (primeComplementCore (G := ↥M) p) c ∈ Subgroup.centralizer
-        ({QuotientGroup.mk' (primeComplementCore (G := ↥M) p) ⟨x, hxM⟩} :
-          Set (↥M ⧸ primeComplementCore (G := ↥M) p)) := by
-    intro c hc
-    rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
-    rw [Commute, SemiconjBy] at hc
-    rw [Commute, SemiconjBy, ← map_mul, ← map_mul]
-    exact congrArg _ (Subtype.ext hc)
-  have hlift : ∀ c ∈ Subgroup.centralizer
-        ({QuotientGroup.mk' (primeComplementCore (G := ↥M) p) ⟨x, hxM⟩} :
-          Set (↥M ⧸ primeComplementCore (G := ↥M) p)),
-      ∃ c₀ : ↥M, (c₀ : G) ∈ M ⊓ Subgroup.centralizer ({x} : Set G) ∧
-        QuotientGroup.mk' (primeComplementCore (G := ↥M) p) c₀ = c := by
-    intro c hc
-    obtain ⟨c₀, hc₀, rfl⟩ := centralizer_mk_le_map hp hao hc
-    refine ⟨c₀, ⟨c₀.2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩, rfl⟩
-    exact congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hc₀)
-  refine ⟨((N.subgroupOf M).map (QuotientGroup.mk' (primeComplementCore (G := ↥M) p))), ?_⟩
-  exact {
-    P_le := by
-      rintro _ ⟨c, hc, rfl⟩
-      exact himg c (hser.P_le (show (c : G) ∈ P from hc)).2
-    N_le := by
-      rintro _ ⟨c, hc, rfl⟩
-      exact himg c (hser.N_le (show (c : G) ∈ N from hc)).2
-    N_norm := by
-      intro c hc n hn
-      obtain ⟨c₀, hc₀, rfl⟩ := hlift c hc
-      obtain ⟨n₀, hn₀, rfl⟩ := hn
-      refine ⟨c₀ * n₀ * c₀⁻¹, ?_, by simp⟩
-      exact hser.N_norm (c₀ : G) hc₀ (n₀ : G) hn₀
-    PN_norm := by
-      intro c hc q hq
-      obtain ⟨c₀, hc₀, rfl⟩ := hlift c hc
-      have hPN : (P.subgroupOf M).map (QuotientGroup.mk' (primeComplementCore (G := ↥M) p)) ⊔
-          (N.subgroupOf M).map (QuotientGroup.mk' (primeComplementCore (G := ↥M) p)) =
-          ((P ⊔ N).subgroupOf M).map (QuotientGroup.mk' (primeComplementCore (G := ↥M) p)) := by
-        rw [← Subgroup.map_sup, ← Subgroup.subgroupOf_sup hPM hNM]
-      rw [hPN] at hq ⊢
-      obtain ⟨q₀, hq₀, rfl⟩ := hq
-      exact ⟨c₀ * q₀ * c₀⁻¹, hser.PN_norm (c₀ : G) hc₀ (q₀ : G) hq₀, by simp⟩
-    N_cop := by
-      rintro _ ⟨n₀, hn₀, rfl⟩
-      have h1 : orderOf (QuotientGroup.mk' (primeComplementCore (G := ↥M) p) n₀) ∣
-          orderOf (n₀ : G) := by
-        rw [Subgroup.orderOf_coe]
-        exact orderOf_map_dvd _ n₀
-      exact Nat.Coprime.coprime_dvd_right h1 (hser.N_cop (n₀ : G) hn₀) }
 
 
 
@@ -339,11 +261,6 @@ theorem szh2_swap_Y {O : Subgroup ↥M} [O.Normal] {a c y : G}
     exact hY
 
 
-theorem szh2_Z_eq {a c y : G} (hP : Sz32Struct P x J a c y) :
-    (Subgroup.zpowers (a ^ 5) ⊔ Subgroup.zpowers x : Subgroup G) = sz32Z a c := by
-  unfold sz32Z
-  rw [hP.facts.x_eq]
-
 theorem szh2_Z_le_P {a c y : G} (hP : Sz32Struct P x J a c y) : sz32Z a c ≤ (P : Subgroup G) := by
   have hpres := hP.pres_P
   exact sup_le (Subgroup.zpowers_le.mpr ((P : Subgroup G).pow_mem hpres.a_mem 5))
@@ -379,7 +296,7 @@ theorem szh2_wc_Y {O : Subgroup ↥M} [O.Normal] (_hO : Nat.Coprime 5 (Nat.card 
   have hZ' : IsPGroup 5 ((sz32Z a c).subgroupOf M) :=
     (P.isPGroup.to_le hZP).comap_subtype
   have hZwc := hZ.Z_wc
-  rw [szh2_Z_eq hP] at hZwc
+  rw [szj_Z_eq hP] at hZwc
   have hwcM : ∀ g : ↥M, ((sz32Z a c).subgroupOf M).map (MulAut.conj g).toMonoidHom ≤
       (P : Subgroup G).subgroupOf M →
       ((sz32Z a c).subgroupOf M).map (MulAut.conj g).toMonoidHom = (sz32Z a c).subgroupOf M := by
@@ -423,7 +340,7 @@ theorem szh2_irr_Y {O : Subgroup ↥M} [O.Normal] {a c y : G}
     rw [Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers, ← map_pow, ← map_pow]
   have hZirr := hZ.Z_irr
   have hNZ := hZ.NZ_le
-  rw [szh2_Z_eq hP] at hZirr hNZ
+  rw [szj_Z_eq hP] at hZirr hNZ
   set Z' : Subgroup ↥M := (sz32Z a c).subgroupOf M with hZ'
   rw [← hZY] at hL hnorm ⊢
   set L' : Subgroup ↥M := L.comap (QuotientGroup.mk' O) ⊓ Z' with hL'
@@ -526,7 +443,7 @@ theorem szh2_series_Y {a c y : G} (hP : Sz32Struct P x J a c y) {N : Subgroup G}
     exact h1.symm
   have hser' : CentSeries 5 (M ⊓ Subgroup.centralizer ({c ^ 5} : Set G)) (P : Subgroup G) N := by
     rw [hCeq]; exact hser
-  obtain ⟨N', hN'⟩ := szh2_centSeries_quot (by norm_num) (M.pow_mem hcM 5) hc5 hser'
+  obtain ⟨N', hN'⟩ := GL83P3U3RemarkAux.centSeries_quot (by norm_num) (M.pow_mem hcM 5) hc5 hser'
   refine ⟨N', ?_⟩
   have hx5 : (⟨c ^ 5, M.pow_mem hcM 5⟩ : M) = (⟨c, hcM⟩ : M) ^ 5 := Subtype.ext (by simp)
   rwa [hx5, map_pow] at hN'

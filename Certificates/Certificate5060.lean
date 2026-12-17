@@ -29,7 +29,7 @@ open CFSG.Certificates.Kernel CFSG.Certificates.Kernel.PkCV CFSG.KD.L5 CFSG.KD.L
 open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Prop121 CFSG.GH74.GLS.C3.Layer2 CFSG.GH74.GLS.C3.Layer2.Model
 
 private theorem tr1_eq (v : Fin 16) : tr1 v = ev (trC v) := by
-  rw [trC, ← getD_map_ev, map_cOf_ev]
+  rw [trC, ← getD_map_ev, Gs03.map_ev_cOf]
   rfl
 
 private theorem ovC_eq (s : CV 16) : overV4 tr1 (ev s) = ovC s := by
@@ -38,13 +38,13 @@ private theorem ovC_eq (s : CV 16) : overV4 tr1 (ev s) = ovC s := by
 
 private theorem S0L1_eq : S0L1 = SC.map ev := by
   have e3 : Sh1L = (closureList (sh1Gens.map cOf) 12).map ev := by
-    rw [← closureList_map_ev, map_cOf_ev]
+    rw [← closureList_map_ev, Gs03.map_ev_cOf]
     rfl
   rw [S0L1, e3, List.filter_map, SC]
   exact congrArg (List.map ev) (List.filter_congr fun s _ => ovC_eq s)
 
 private theorem gensS0_eq : gensS0 = gC.map ev := by
-  rw [gensS0, map_nrm, gC, map_cOf_ev]
+  rw [gensS0, map_nrm, gC, Gs03.map_ev_cOf]
 
 private theorem tabS0_eq : tabS0 = tabC.map evP := by
   rw [tabS0, gensS0_eq, wBfsTab_map_ev]
@@ -101,7 +101,7 @@ private theorem fails {c₁ c₂ : CV 16} (hc₁ : c₁ ∈ SC) (hc₂ : c₂ �
     rw [holds_t1]
     simpa using ha
 
-private theorem noCHatChk_true_0 : noCHatChk S0L1 = true := by
+public theorem noCHatChk_true_0 : noCHatChk S0L1 = true := by
   unfold noCHatChk
   simp only [map_nrm, Bool.and_eq_true]
   refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
@@ -145,7 +145,7 @@ private theorem noCHatChk_true_0 : noCHatChk S0L1 = true := by
     simp only [decide_eq_true_eq, decide_eq_false_iff_not] at hr hne
     have himg : [tr1 (cHat 1), tr1 (cHat 2), tr1 (cHat 4), tr1 (cHat 8), ev c₁, ev c₂] =
         (fixC ++ [c₁, c₂]).map ev := by
-      simp only [fixC, List.map_append, map_cOf_ev]
+      simp only [fixC, List.map_append, Gs03.map_ev_cOf]
       rfl
     have hfst : (tabC.map evP).map Prod.fst = (tabC.map Prod.fst).map ev := by
       simp [evP, Function.comp_def]
@@ -164,15 +164,5 @@ end CertificateChecks.Batch5060
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG in
-open CFSG.GH74 in
-open CFSG.GH74.GLS in
-open CFSG.GH74.GLS.C3 in
-open CFSG.GH74.GLS.C3.Layer2 in
-open CFSG.GH74.GLS.C3.Layer2.L5 in
-open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Prop121 CFSG.GH74.GLS.C3.Layer2 CFSG.GH74.GLS.C3.Layer2.Model in
-theorem certificate5060 : noCHatChk S0L1 = true := by
-  exact CertificateChecks.Batch5060.noCHatChk_true_0
 
 end Certificates

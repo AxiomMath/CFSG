@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4E3S3GenA
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3GenDefs
 public import CFSG.ClassicalInvolution.Q3.TL4E3C269GU
 public import CFSG.ClassicalInvolution.Q3.TL4MFMuZ2Cl
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -33,7 +34,7 @@ end E3S3Gen
 theorem e3S3GenU3_proved : E3S3GenU3 := by
   intro X _ _ hsimp p f hp hp2 hl t s ht hs htN hsN hts hne
   have := hsimp
-  have : (genFittingFStar X).Normal := genFittingFStar_normal X
+  have : (genFittingFStar X).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
   obtain ⟨-, hf, K, _, _, hK, ⟨e₀⟩⟩ := CFSG.GH74.Generic.lieModel_psu_data hl
   have h : UnitaryFieldData p f K := ⟨hp, hf, by rw [hK, ← pow_mul, mul_comm]⟩
   have : Fact p.Prime := ⟨hp⟩

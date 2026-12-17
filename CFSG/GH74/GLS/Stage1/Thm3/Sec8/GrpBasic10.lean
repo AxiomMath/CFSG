@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic
 public import Mathlib.Combinatorics.Matroid.Init
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -143,33 +145,6 @@ end Abstract
 section Transport
 
 variable {G : Type*} [Group G]
-
-theorem subgroupOf_normal_of_conj_mem (W A : Subgroup G)
-    (hAn : ∀ w ∈ W, ∀ a ∈ A, w * a * w⁻¹ ∈ A) : (A.subgroupOf W).Normal :=
-  ⟨fun n hn g => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    simpa using hAn g g.2 n hn⟩
-
-theorem exists_conjQ (W A : Subgroup G) [(A.subgroupOf W).Normal] (c d : G) (hcd : c * d = 1)
-    (hW : ∀ w ∈ W, c * w * d ∈ W) (hA : ∀ a ∈ A, c * a * d ∈ A) :
-    ∃ f : (↥W ⧸ A.subgroupOf W) →* (↥W ⧸ A.subgroupOf W),
-      ∀ w w' : ↥W, (w' : G) = c * w * d →
-        f (QuotientGroup.mk w) = QuotientGroup.mk w' := by
-  obtain ⟨σ, hσ⟩ : ∃ σ : ↥W →* ↥W, ∀ w : ↥W, ((σ w : ↥W) : G) = c * w * d := by
-    have hd : d = c⁻¹ := eq_inv_of_mul_eq_one_right hcd
-    refine ⟨{ toFun := fun w => ⟨c * w * d, hW w w.2⟩
-              map_one' := Subtype.ext (by simpa using hcd)
-              map_mul' := fun a b => Subtype.ext (by
-                subst hd
-                simp only [Subgroup.coe_mul]
-                group) }, fun w => rfl⟩
-  refine ⟨QuotientGroup.map _ _ σ (fun a ha => ?_), fun w w' hw' => ?_⟩
-  · show ((σ a : ↥W) : G) ∈ A
-    rw [hσ]
-    exact hA a ha
-  · have : w' = σ w := Subtype.ext (by rw [hσ]; exact hw')
-    rw [this]
-    rfl
 
 theorem card_map_comap_quot [Finite G] (W A : Subgroup G) [(A.subgroupOf W).Normal] (hAW : A ≤ W)
     (K : Subgroup (↥W ⧸ A.subgroupOf W)) :

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherConjAutInner
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.InverseTranspose
 
 public noncomputable section
 
@@ -53,24 +55,6 @@ theorem burnsideF411a_map_w0 (σ : K ≃+* K) :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [burnsideF411a_w0]
 
-theorem burnsideF411a_coordImage_flagSpace (σ : K ≃+* K) (d : ℕ) :
-    coordImage σ (flagSpace 3 K d) = flagSpace 3 K d := by
-  ext v
-  rw [mem_coordImage, mem_flagSpace, mem_flagSpace]
-  exact forall₂_congr fun j _ => by simp
-
-theorem burnsideF411a_single_zero_mem : (Pi.single 0 1 : Fin 3 → K) ∈ flagSpace 3 K 1 := by
-  rw [mem_flagSpace]
-  intro j hj
-  have hj0 : j ≠ 0 := fun h => by subst h; simp at hj
-  simp [hj0]
-
-theorem burnsideF411a_single_one_mem : (Pi.single 1 1 : Fin 3 → K) ∈ flagSpace 3 K 2 := by
-  rw [mem_flagSpace]
-  intro j hj
-  have hj1 : j ≠ 1 := fun h => by subst h; simp at hj
-  simp [hj1]
-
 theorem burnsideF411a_flagSpace_one_le : flagSpace 3 K 1 ≤ flagSpace 3 K 2 := fun v hv =>
   mem_flagSpace.2 fun j hj => mem_flagSpace.1 hv j (by omega)
 
@@ -83,7 +67,7 @@ theorem burnsideF411a_w0_dotOrth_one :
   constructor
   · rintro ⟨u, hu, rfl⟩ j hj
     rw [mem_dotOrth] at hu
-    have h0 := hu _ burnsideF411a_single_zero_mem
+    have h0 := hu _ burnsideF45_single_mem_flag_one
     rw [dotProduct_single, mul_one] at h0
     have hj2 : j = 2 := Fin.ext (by have := j.2; omega)
     subst hj2
@@ -110,8 +94,8 @@ theorem burnsideF411a_w0_dotOrth_two :
   constructor
   · rintro ⟨u, hu, rfl⟩ j hj
     rw [mem_dotOrth] at hu
-    have h0 := hu _ (burnsideF411a_flagSpace_one_le burnsideF411a_single_zero_mem)
-    have h1 := hu _ burnsideF411a_single_one_mem
+    have h0 := hu _ (burnsideF411a_flagSpace_one_le burnsideF45_single_mem_flag_one)
+    have h1 := hu _ RankThree.PartTwo.Sec19.Step1910Proof.single_one_mem_flagSpace_two
     rw [dotProduct_single, mul_one] at h0 h1
     rw [mulVecLin_apply, burnsideF411a_w0_mulVec]
     have hj' : j = 1 ∨ j = 2 := by
@@ -151,7 +135,7 @@ theorem burnsideF411a_L3zeta_map_flag_one (τ : K ≃+* K) :
       projStabilizer (flagSpace 3 K 2) := by
   obtain ⟨-, -, -, -, -, -, hc, hf, hd, -⟩ := standard_automorphism_transport (K := K) (n := 3)
   rw [burnsideF411a_L3zeta_coe, ← Subgroup.map_map, ← Subgroup.map_map, hf,
-    burnsideF411a_coordImage_flagSpace, hd, hc, burnsideF411a_w0_dotOrth_one]
+    burnsideF411_coordImage_flagSpace, hd, hc, burnsideF411a_w0_dotOrth_one]
 
 theorem burnsideF411a_L3zeta_map_flag_two (τ : K ≃+* K) :
     (projStabilizer (flagSpace 3 K 2)).map
@@ -159,7 +143,7 @@ theorem burnsideF411a_L3zeta_map_flag_two (τ : K ≃+* K) :
       projStabilizer (flagSpace 3 K 1) := by
   obtain ⟨-, -, -, -, -, -, hc, hf, hd, -⟩ := standard_automorphism_transport (K := K) (n := 3)
   rw [burnsideF411a_L3zeta_coe, ← Subgroup.map_map, ← Subgroup.map_map, hf,
-    burnsideF411a_coordImage_flagSpace, hd, hc, burnsideF411a_w0_dotOrth_two]
+    burnsideF411_coordImage_flagSpace, hd, hc, burnsideF411a_w0_dotOrth_two]
 
 theorem burnsideF411a_dualAut_inv : (dualAut 3 K)⁻¹ = dualAut 3 K :=
   inv_eq_of_mul_eq_one_right (standard_automorphism_transport (K := K) (n := 3)).2.2.2.1
@@ -241,25 +225,12 @@ theorem burnsideF411a_L3zeta_conj_dualAut (τ : K ≃+* K) :
           (conjAut 3 K (burnsideF411a_w0 K))⁻¹ := by rw [hfd]
     _ = dualAut 3 K := by rw [h4, one_mul, hcd]
 
-theorem burnsideF411a_det_map (τ : K ≃+* K) (A : GL (Fin 3) K) :
-    GeneralLinearGroup.det (GeneralLinearGroup.map (τ : K →+* K) A) =
-      Units.map (τ : K →* K) (GeneralLinearGroup.det A) := by
-  exact GeneralLinearGroup.map_det (τ : K →+* K) A
-
-theorem burnsideF411a_det_inverseTranspose (B : GL (Fin 3) K) :
-    GeneralLinearGroup.det (GeneralLinearGroup.inverseTranspose B) =
-      (GeneralLinearGroup.det B)⁻¹ := by
-  rw [← map_inv]
-  apply Units.ext
-  rw [GeneralLinearGroup.val_det_apply, GeneralLinearGroup.coe_inverseTranspose, det_transpose,
-    GeneralLinearGroup.val_det_apply]
-
 theorem burnsideF411a_det_L3zeta (τ : K ≃+* K) (A : GL (Fin 3) K) :
     GeneralLinearGroup.det (burnsideF411a_w0 K *
         GeneralLinearGroup.inverseTranspose (GeneralLinearGroup.map (τ : K →+* K) A) *
           (burnsideF411a_w0 K)⁻¹) =
       (Units.map (τ : K →* K) (GeneralLinearGroup.det A))⁻¹ := by
-  rw [map_mul, map_mul, map_inv, burnsideF411a_det_inverseTranspose, burnsideF411a_det_map,
+  rw [map_mul, map_mul, map_inv, burnsideA315h_det_invT, burnsideF411a_det_map,
     mul_comm (GeneralLinearGroup.det (burnsideF411a_w0 K)), mul_assoc, mul_inv_cancel, mul_one]
 
 theorem burnsideF411a_frob_comm [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] (σ : K ≃+* K) :

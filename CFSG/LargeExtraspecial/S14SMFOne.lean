@@ -79,13 +79,13 @@ theorem isConj_of_mem_J (S : Setting G) {g y : G} (hxM : g * S.z * g⁻¹ ∈ S.
     (hyx : Commute (g * S.z * g⁻¹) y) (hyQx : y ∈ S.Qa g) :
     IsConj S.z y ∨ IsConj (g * S.z * g⁻¹ * S.z) y := by
   have hzT0 : g⁻¹ * S.z * g ∉ S.QG := conj_z_not_mem_QG S hxQ
-  have hyQx' : g⁻¹ * y * g ∈ S.QG := (SME.mem_Qa_iff S g y).mp hyQx
+  have hyQx' : g⁻¹ * y * g ∈ S.QG := (Quasithin.H13.AS91.mem_Qa_iff_conj S g y).mp hyQx
   set T := S.conjBy g with hT
   set x := g * S.z * g⁻¹ with hx
   have hTz : T.z = x := rfl
   have hyT : y ∈ T.QG := hyQx
   have hxT : x ∈ T.QG := T.z_mem_QG
-  have hzT : S.z ∉ T.QG := fun h => hzT0 ((SME.mem_Qa_iff S g S.z).mp h)
+  have hzT : S.z ∉ T.QG := fun h => hzT0 ((Quasithin.H13.AS91.mem_Qa_iff_conj S g S.z).mp h)
   have hx2 : x ^ 2 = 1 := by rw [hx, conj_pow, S.z_sq, mul_one, mul_inv_cancel]
   have hxx : x * x = 1 := by rw [← sq, hx2]
   have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hxx

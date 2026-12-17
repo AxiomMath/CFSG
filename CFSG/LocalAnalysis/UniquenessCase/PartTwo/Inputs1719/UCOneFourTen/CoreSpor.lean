@@ -9,16 +9,30 @@ import CFSG.HardMathSupport.Solomon.Coordinator.SporOrders
 import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineCatThreeSporGenInputs
 import CFSG.HardMathSupport.Solomon.Proving.ThreeCoverRank
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.B
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.Co1
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.Fi22
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.Fi23
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.Fi24prime
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.Suz
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.Th
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
 public import CFSG.Sporadic.Bridge.RuSurj
 import CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicRankData
+import Certificates.Kernel.LocalQT.SR.Co1
+import Certificates.Kernel.LocalQT.SR.Fi22
+import Certificates.Kernel.LocalQT.SR.Fi23
+import Certificates.Kernel.LocalQT.SR.Suz
+import Certificates.Kernel.LocalQT.SR.Th
+public import CFSG.Certificates.Kernel.BabyMonster.E35B
+public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF2Fast
+public import Certificates.Data.CFSGNative.SectionRank.B
+public meta import Certificates.Data.CFSGNative.SectionRank.B
+public import Certificates.Data.CFSGNative.SectionRank.Co1
+public meta import Certificates.Data.CFSGNative.SectionRank.Co1
+public import Certificates.Data.CFSGNative.SectionRank.Fi22
+public meta import Certificates.Data.CFSGNative.SectionRank.Fi22
+public import Certificates.Data.CFSGNative.SectionRank.Fi23
+public meta import Certificates.Data.CFSGNative.SectionRank.Fi23
+public import Certificates.Data.CFSGNative.SectionRank.Suz
+public meta import Certificates.Data.CFSGNative.SectionRank.Suz
+public import Certificates.Data.CFSGNative.SectionRank.Th
+public meta import Certificates.Data.CFSGNative.SectionRank.Th
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -148,8 +162,8 @@ theorem coreSporSlice :
         (CFSG.HardMathSupport.Solomon.Proving.threeCover_Suz_rank ↥K h.quasisimple e hZ3)
     · exact spurFalseOfRankFour h
         (spurFourLePRank
-          (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Suz)
-          CFSG.SectionRank.Suz_elementary_three_rank_four e
+          (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Suz)
+          CertificateChecks.KernelLocalQT.suz_elem e
           (spurCenterEqBot h e hZ3))
   · have hn : n = 3 := sporOrderTestRu hoddn hn3 hdiv
     subst n
@@ -171,16 +185,16 @@ theorem coreSporSlice :
         norm_num [CFSG.RankThree.PartTwo.Sec4.Census.sporadicMultiplierOrder])
     exact spurFalseOfRankFour h
       (spurFourLePRank
-        (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Co1)
-        CFSG.SectionRank.Co1_elementary_three_rank_four e hZ)
+        (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Co1)
+        CertificateChecks.KernelLocalQT.co1_elem e hZ)
   · by_cases hZ3 : Nat.card (center ↥K) = 3
     · have h6 :=
         CFSG.HardMathSupport.Solomon.Proving.threeCover_Fi22_rank ↥K h.quasisimple e hZ3
       exact spurFalseOfRankFour h (by omega)
     · exact spurFalseOfRankFour h
         (spurFourLePRank
-          (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Fi22)
-          CFSG.SectionRank.Fi22_elementary_three_rank_four e
+          (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Fi22)
+          CertificateChecks.KernelLocalQT.fi22_elem e
           (spurCenterEqBot h e hZ3))
   · have hZ : center ↥K = ⊥ := by
       refine spurCenterEqBot h e ?_
@@ -191,15 +205,15 @@ theorem coreSporSlice :
         norm_num [CFSG.RankThree.PartTwo.Sec4.Census.sporadicMultiplierOrder])
     exact spurFalseOfRankFour h
       (spurFourLePRank
-        (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Fi23)
-        CFSG.SectionRank.Fi23_elementary_three_rank_four e hZ)
+        (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Fi23)
+        CertificateChecks.KernelLocalQT.fi23_elem e hZ)
   · by_cases hZ3 : Nat.card (center ↥K) = 3
     · have h8 :=
         CFSG.HardMathSupport.Solomon.Proving.threeCover_Fi24_rank ↥K h.quasisimple e hZ3
       exact spurFalseOfRankFour h (by omega)
     · exact spurFalseOfRankFour h
         (spurFourLePRank
-          (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Fi24Prime)
+          (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Fi24Prime)
           CFSG.SectionRank.Fi24prime_elementary_three_rank_four e
           (spurCenterEqBot h e hZ3))
   · have hZ : center ↥K = ⊥ := by
@@ -211,8 +225,8 @@ theorem coreSporSlice :
         norm_num [CFSG.RankThree.PartTwo.Sec4.Census.sporadicMultiplierOrder])
     exact spurFalseOfRankFour h
       (spurFourLePRank
-        (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Th)
-        CFSG.SectionRank.Th_elementary_three_rank_four e hZ)
+        (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Th)
+        CertificateChecks.KernelLocalQT.th_elem e hZ)
   · have hZ : center ↥K = ⊥ := by
       refine spurCenterEqBot h e ?_
       intro hc
@@ -222,8 +236,8 @@ theorem coreSporSlice :
         norm_num [CFSG.RankThree.PartTwo.Sec4.Census.sporadicMultiplierOrder])
     exact spurFalseOfRankFour h
       (spurFourLePRank
-        (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .B)
-        CFSG.SectionRank.B_elementary_three_rank_four e hZ)
+        (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .B)
+        CFSG.KC.BM.E35Group.elemAbelian_three_four_B e hZ)
   · have hZ : center ↥K = ⊥ := by
       refine spurCenterEqBot h e ?_
       intro hc

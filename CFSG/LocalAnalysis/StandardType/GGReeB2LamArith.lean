@@ -1,38 +1,16 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGReeB2SigmaOrder
+import CFSG.Mathlib.Data.Fin.Parity
 
 public section
 
 namespace CFSG.StandardType.ReeB2Fixed
 
-private theorem two_pow_e_eq_one (e : ℕ) (_he : Odd e) :
-    (2 : ZMod (2 ^ e - 1)) ^ e = 1 := by
-  have h1 : 1 ≤ 2 ^ e := Nat.one_le_two_pow
-  have hcast : ((2 ^ e : ℕ) : ZMod (2 ^ e - 1)) = 1 := by
-    have hsplit : 2 ^ e = (2 ^ e - 1) + 1 := by omega
-    rw [hsplit, Nat.cast_add, Nat.cast_one, ZMod.natCast_self, zero_add]
-  rw [show (2 : ZMod (2 ^ e - 1)) = ((2 : ℕ) : ZMod (2 ^ e - 1)) by norm_num,
-    ← Nat.cast_pow]
-  exact hcast
-
-private theorem r_sq_local (e : ℕ) (he : Odd e) : r e ^ 2 = 2 := by
-  obtain ⟨m, rfl⟩ := odd_iff_exists_bit1.mp he
-  have h0 := two_pow_e_eq_one (2 * m + 1) he
-  have h2h : (2 * m + 1 + 1) / 2 * 2 = 2 * m + 1 + 1 := by omega
-  calc r (2 * m + 1) ^ 2
-      = ((2 : ZMod (2 ^ (2 * m + 1) - 1)) ^ ((2 * m + 1 + 1) / 2)) ^ 2 := by rfl
-    _ = (2 : ZMod (2 ^ (2 * m + 1) - 1)) ^ ((2 * m + 1 + 1) / 2 * 2) :=
-          (pow_mul _ _ _).symm
-    _ = (2 : ZMod (2 ^ (2 * m + 1) - 1)) ^ (2 * m + 1 + 1) := by rw [h2h]
-    _ = 2 := by
-          simp only [pow_succ, h0]
-          ring
-
 private theorem two_pow_succ_sigma (e : ℕ) (he : Odd e) (p : Fin e) :
     (2 : ZMod (2 ^ e - 1)) ^ ((succσ e p : Fin e) : ℕ)
       = (2 : ZMod (2 ^ e - 1)) ^ (p : ℕ) * r e := by
-  have h0 := two_pow_e_eq_one e he
+  have h0 := CFSG.two_pow_e_eq_one e he
   have hval : ((succσ e p : Fin e) : ℕ) = ((p : ℕ) + (e + 1) / 2) % e := by
     simp only [succσ, Fin.val_mk]
   rw [hval]
@@ -73,7 +51,7 @@ private theorem two_mul_two_pow_div (e : ℕ) (he : Odd e) :
 
 private theorem units_add_mul (e : ℕ) (he : Odd e) {u : ZMod (2 ^ e - 1)} (hu : u ∈ units e) :
     ∃ x ∈ units e, ∃ y ∈ units e, u = x + r e * y := by
-  have hr : r e ^ 2 = 2 := r_sq_local e he
+  have hr : r e ^ 2 = 2 := r_sq e he
   have hR : R e = r e - 1 := rfl
   have hRR : R e + r e * R e = 1 := by
     rw [hR]

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec5ZV
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -18,19 +19,6 @@ open CFSG.ComponentClassification
 namespace S125Aut
 
 local notation "SL5" => Matrix.SpecialLinearGroup (Fin 5) (ZMod 2)
-
-theorem proj_injective : Function.Injective (proj 5 (ZMod 2)) := by
-  have hscal : scalars 5 (ZMod 2) = ⊥ := by
-    have h := card_scalars_dvd (K := ZMod 2) (n := 5) (by norm_num)
-    rw [Nat.card_zmod] at h
-    exact Subgroup.eq_bot_of_card_eq _ (Nat.dvd_one.mp h)
-  rw [← MonoidHom.ker_eq_bot_iff, ker_proj, hscal]
-
-theorem ringEquiv_eq_one (σ : ZMod 2 ≃+* ZMod 2) : σ = 1 := by
-  ext x
-  fin_cases x
-  · exact map_zero σ
-  · exact map_one σ
 
 theorem exists_sl_of_gl (A : GL (Fin 5) (ZMod 2)) : ∃ a : SL5, SpecialLinearGroup.toGL a = A := by
   have hdet : (A : Matrix (Fin 5) (Fin 5) (ZMod 2)).det = 1 := by
@@ -58,9 +46,9 @@ theorem sl5_aut (β : MulAut SL5) :
   obtain ⟨A, σ, ε, hε, hα⟩ := hgen (descendAut 5 (ZMod 2) β)
   obtain ⟨a, rfl⟩ := exists_sl_of_gl A
   refine ⟨a, ε, hε, fun g => ?_⟩
-  apply proj_injective
+  apply S126C.proj_injective_l52
   have h1 := DFunLike.congr_fun hα (proj 5 (ZMod 2) g)
-  rw [descendAut_proj, ringEquiv_eq_one σ, map_one, mul_one] at h1
+  rw [descendAut_proj, field_trivial σ, map_one, mul_one] at h1
   rw [h1]
   have hδ : (dualAut 5 (ZMod 2) ^ ε) (proj 5 (ZMod 2) g) =
       proj 5 (ZMod 2) ((CatalogueBGraphForm.slGraphAut 5 (ZMod 2) ^ ε) g) := by
@@ -128,19 +116,14 @@ theorem coe_graph_gB :
   rw [inv_eq_of_mul_eq_one_right gB_mul_self, SpecialLinearGroup.coe_transpose]
   rfl
 
-theorem wedgeRep_mul_apply (g h : SL5) (x : Fin 10 → ZMod 2) :
-    JonesParshall.wedgeRep (g * h) x = JonesParshall.wedgeRep g (JonesParshall.wedgeRep h x) := by
-  rw [map_mul]
-  rfl
-
 theorem wedgeRep_inv_apply (g : SL5) (x : Fin 10 → ZMod 2) :
     JonesParshall.wedgeRep g⁻¹ (JonesParshall.wedgeRep g x) = x := by
-  rw [← wedgeRep_mul_apply, inv_mul_cancel, map_one]
+  rw [← L3319.wedgeRep_mul_apply, inv_mul_cancel, map_one]
   rfl
 
 theorem wedgeRep_apply_inv (g : SL5) (x : Fin 10 → ZMod 2) :
     JonesParshall.wedgeRep g (JonesParshall.wedgeRep g⁻¹ x) = x := by
-  rw [← wedgeRep_mul_apply, mul_inv_cancel, map_one]
+  rw [← L3319.wedgeRep_mul_apply, mul_inv_cancel, map_one]
   rfl
 
 theorem not_outer (E : (Fin 10 → ZMod 2) ≃+ (Fin 10 → ZMod 2)) (a : SL5)
@@ -185,7 +168,7 @@ theorem not_outer (E : (Fin 10 → ZMod 2) ≃+ (Fin 10 → ZMod 2)) (a : SL5)
             E.symm (JonesParshall.wedgeRep a x.1) := by
         intro g hg
         apply E.injective
-        rw [hE, AddEquiv.apply_symm_apply, wedgeRep_mul_apply, wedgeRep_mul_apply,
+        rw [hE, AddEquiv.apply_symm_apply, L3319.wedgeRep_mul_apply, L3319.wedgeRep_mul_apply,
           wedgeRep_inv_apply, hfixδ x.1 x.2 g hg]
       exact hvan _ (hfix g0 (Set.mem_insert _ _)) (hfix gB (Set.mem_insert_of_mem _ rfl))⟩
   have hf : Function.Injective f := by
@@ -279,7 +262,7 @@ theorem eq_wedgeRep_of_intertwines (E : (Fin 10 → ZMod 2) ≃+ (Fin 10 → ZMo
     have hC : ∀ (g : SL5) x, C (JonesParshall.wedgeRep g x) = JonesParshall.wedgeRep g (C x) := by
       intro g x
       simp only [C, AddMonoidHom.coe_mk, ZeroHom.coe_mk]
-      rw [hE, hβ, pow_zero, MulAut.one_apply, ← wedgeRep_mul_apply, ← wedgeRep_mul_apply,
+      rw [hE, hβ, pow_zero, MulAut.one_apply, ← L3319.wedgeRep_mul_apply, ← L3319.wedgeRep_mul_apply,
         show a⁻¹ * (a * g * a⁻¹) = g * a⁻¹ by group]
     intro x
     have h := eq_self_of_commute C hCi hC x

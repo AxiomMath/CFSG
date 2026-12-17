@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitComponents
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -96,7 +97,7 @@ theorem twin_comap {ψ : X →* G} (hψ : Function.Injective ψ) {t : X} {Y : Su
   have eq₂ : S₂.comap ψ ≃* S₂ := ((S₂.comap ψ).equivMapOfInjective ψ hψ).trans
     (MulEquiv.subgroupCongr hmap₂)
   have hCmap : (centralizer ({ū} : Set X)).map ψ = ψ.range ⊓ centralizer ({ψ ū} : Set G) :=
-    map_centralizer_singleton_of_injective hψ ū
+    map_cen_eq hψ ū
   have hle : ∀ {S : Subgroup G}, S ≤ ψ.range → S ≤ centralizer ({ψ ū} : Set G) →
       S.comap ψ ≤ centralizer ({ū} : Set X) := by
     intro S hS hSu x hx

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.OddOrderClosure
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -9,14 +10,6 @@ namespace CFSG.RankThree.GF2n.Stroth78.Sec4PSU
 open CFSG.Open (IsElemAbelian pCoreOf)
 
 variable {G : Type*} [Group G]
-
-theorem pCoreOf_two_le (H : Subgroup G) : pCoreOf 2 H ≤ H := by
-  rw [pCoreOf]
-  exact Subgroup.map_subtype_le _
-
-theorem isPGroup_pCoreOf_two (H : Subgroup G) : IsPGroup 2 (pCoreOf 2 H) := by
-  rw [pCoreOf]
-  exact CFSG.pCore_isPGroup.map _
 
 theorem le_normalizer_pCoreOf_two (H : Subgroup G) :
     H ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) := by
@@ -32,41 +25,13 @@ theorem le_normalizer_pCoreOf_two (H : Subgroup G) :
   have := key g⁻¹ (inv_mem hg) _ h
   simpa [mul_assoc] using this
 
-theorem le_pCoreOf_two_of_le_normalizer {N H : Subgroup G} (hNH : N ≤ H)
-    (hnorm : H ≤ Subgroup.normalizer (N : Set G)) (hp : IsPGroup 2 N) : N ≤ pCoreOf 2 H := by
-  have hN : (N.subgroupOf H).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hNH).mpr hnorm
-  have hsub : IsPGroup 2 (N.subgroupOf H) :=
-    hp.of_equiv (Subgroup.subgroupOfEquivOfLe hNH).symm
-  have hcore : N.subgroupOf H ≤ CFSG.pCore 2 ↥H := by
-    rw [CFSG.pCore_eq_iSup]
-    exact le_iSup_of_le (N.subgroupOf H) (le_iSup_of_le hN (le_iSup_of_le hsub le_rfl))
-  rw [pCoreOf, ← Subgroup.map_subgroupOf_eq_of_le hNH]
-  exact Subgroup.map_mono hcore
-
-theorem mem_zpowers_iff_of_mul_self {w g : G} (hw : w * w = 1) (hw1 : w ≠ 1) :
-    g ∈ Subgroup.zpowers w ↔ g = 1 ∨ g = w := by
-  constructor
-  · intro hg
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-    have hord : orderOf w = 2 := orderOf_eq_prime (by rw [sq, hw]) hw1
-    rw [← zpow_mod_orderOf, hord]
-    rcases Int.emod_two_eq_zero_or_one k with h | h
-    · left
-      rw [Nat.cast_ofNat, h, zpow_zero]
-    · right
-      rw [Nat.cast_ofNat, h, zpow_one]
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact Subgroup.mem_zpowers _
-
 theorem normalizer_zpowers_of_mul_self {w : G} (hw : w * w = 1) (hw1 : w ≠ 1) :
     Subgroup.normalizer (Subgroup.zpowers w : Set G) = Subgroup.centralizer {w} := by
   ext g
   rw [Subgroup.mem_normalizer_iff, Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
-    rcases (mem_zpowers_iff_of_mul_self hw hw1).1 ((h _).1 (Subgroup.mem_zpowers _)) with h1 | h1
+    rcases (ClassicalInvolution.FourCentralizer.mem_zpowers_iff_of_mul_self_eq_one hw hw1).1 ((h _).1 (Subgroup.mem_zpowers _)) with h1 | h1
     · exfalso
       apply hw1
       have := congrArg (fun x => g⁻¹ * x * g) h1
@@ -91,11 +56,11 @@ theorem normalizer_zpowers_of_mul_self {w : G} (hw : w * w = 1) (hw1 : w ≠ 1) 
           _ = w := by group
     constructor
     · intro hx
-      rw [hcomm x ((mem_zpowers_iff_of_mul_self hw hw1).1 hx)]
+      rw [hcomm x ((ClassicalInvolution.FourCentralizer.mem_zpowers_iff_of_mul_self_eq_one hw hw1).1 hx)]
       exact hx
     · intro hx
       have e : x = g⁻¹ * (g * x * g⁻¹) * g := by group
-      rw [e, hcomm' _ ((mem_zpowers_iff_of_mul_self hw hw1).1 hx)]
+      rw [e, hcomm' _ ((ClassicalInvolution.FourCentralizer.mem_zpowers_iff_of_mul_self_eq_one hw hw1).1 hx)]
       exact hx
 
 variable {G' : Type*} [Group G'] (φ : G →* G')
@@ -224,11 +189,11 @@ theorem pCoreOf_centralizer_le_map [Finite G] (hφ : Function.Surjective φ)
     · rintro _ ⟨h, ⟨hP, -⟩, rfl⟩
       exact hP
     · intro y hy
-      have hyC : y ∈ C.map φ := hC ▸ pCoreOf_two_le _ hy
+      have hyC : y ∈ C.map φ := hC ▸ StandardType.RCKC1.rckGL1_pCoreOf_le _ hy
       obtain ⟨c, hcC, rfl⟩ := hyC
       exact ⟨c, ⟨hy, hcC⟩, rfl⟩
   obtain ⟨S, hSH, hS2, hSmap, hSall⟩ := exists_twoPart φ hker (H := H)
-    (by rw [hHmap]; exact isPGroup_pCoreOf_two _)
+    (by rw [hHmap]; exact ASVolI.burnsideI23x_pCoreOf_isPGroup _)
   have hconj : ∀ c ∈ C, ∀ s ∈ S, c * s * c⁻¹ ∈ S := by
     intro c hc s hs
     have hsH := hSH hs
@@ -243,7 +208,7 @@ theorem pCoreOf_centralizer_le_map [Finite G] (hφ : Function.Surjective φ)
     rw [conj_pow, show s ^ 2 ^ k = 1 by simpa using congrArg Subtype.val hk, mul_one,
       mul_inv_cancel]
   have hSO : S ≤ pCoreOf 2 C := by
-    refine le_pCoreOf_two_of_le_normalizer (hSH.trans inf_le_right) (fun c hc => ?_) hS2
+    refine QuasithinUnique.C1.le_pCoreOf_of_normalized (hSH.trans inf_le_right) (fun c hc => ?_) hS2
     rw [Subgroup.mem_normalizer_iff]
     intro s
     refine ⟨hconj c hc s, fun h => ?_⟩
@@ -292,12 +257,12 @@ theorem map_coreProperties [Finite G] (hφ : Function.Surjective φ)
     rintro ⟨y, hy⟩
     refine ⟨1, Subtype.ext ?_⟩
     have hy2 : y ^ 2 = 1 := by
-      rcases (mem_zpowers_iff_of_mul_self hz hz1).1 hy with h | h
+      rcases (ClassicalInvolution.FourCentralizer.mem_zpowers_iff_of_mul_self_eq_one hz hz1).1 hy with h | h
       · rw [h, one_pow]
       · rw [h, sq, hz]
     simpa using hy2
   have hZO : Subgroup.zpowers z ≤ pCoreOf 2 C := by
-    refine le_pCoreOf_two_of_le_normalizer ((Subgroup.zpowers_le).2 hzC) ?_ hZ2
+    refine QuasithinUnique.C1.le_pCoreOf_of_normalized ((Subgroup.zpowers_le).2 hzC) ?_ hZ2
     rw [← hN]
   have hO := pCoreOf_centralizer_le_map φ hφ hker hodd hz
   have hlift : ∀ E : Subgroup G', E ≤ Subgroup.centralizer {φ z} →
@@ -377,7 +342,7 @@ theorem map_coreProperties [Finite G] (hφ : Function.Surjective φ)
           s⁻¹).1 (inv_mem hsO)
         simpa using this
       have h0 : y⁻¹ * (x⁻¹ * s⁻¹ * x * s) = 1 :=
-        eq_one_of_mem_ker_of_isPGroup φ hodd (isPGroup_pCoreOf_two C)
+        eq_one_of_mem_ker_of_isPGroup φ hodd (ASVolI.burnsideI23x_pCoreOf_isPGroup C)
           (mul_mem (inv_mem (hZO hy)) ht) (by
             rw [map_mul, map_inv, hyeq, map_mul, map_mul, map_mul, map_inv, map_inv]
             group)

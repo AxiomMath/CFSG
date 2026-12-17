@@ -8,6 +8,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.PreambleHSU
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma27Infra
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma27IndexTwo
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG
 end CFSG
@@ -35,51 +37,6 @@ universe u v
 private local instance fact_prime_two : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
 /-! ## Quotient and transport infrastructure -/
-
-/-- The quotient image of an involution is an involution when the kernel has
-odd order. -/
-private theorem quotient_involution_of_involution
-    {Q : Type u} [Group Q] [Finite Q]
-    (N : Subgroup Q) [N.Normal] (hNodd : Odd (Nat.card N))
-    {x : Q} (hx : IsInvolution x) :
-    IsInvolution (QuotientGroup.mk' N x) := by
-  constructor
-  · intro hqx
-    have hxN : x ∈ N :=
-      (QuotientGroup.eq_one_iff (N := N) x).mp hqx
-    let xN : N := ⟨x, hxN⟩
-    have hxNI : IsInvolution xN := by
-      constructor
-      · intro hone
-        exact hx.1 (congrArg Subtype.val hone)
-      · exact Subtype.ext hx.2
-    have hxNOrder : orderOf xN = 2 :=
-      orderOf_eq_prime hxNI.2 hxNI.1
-    have htwo : 2 ∣ Nat.card N := by
-      rw [← hxNOrder]
-      exact orderOf_dvd_natCard xN
-    exact hNodd.not_two_dvd_nat htwo
-  · simpa using congrArg (QuotientGroup.mk' N) hx.2
-
-/-- A subgroup centralizing `t` maps into the centralizer of its image under
-an equivalence. -/
-private theorem centralizer_map_le
-    {Q : Type u} {S : Type v} [Group Q] [Group S]
-    (e : Q ≃* S) {P : Subgroup Q} {t : Q}
-    (hP : P ≤ Subgroup.centralizer ({t} : Set Q)) :
-    P.map e.toMonoidHom ≤ Subgroup.centralizer ({e t} : Set S) := by
-  intro y hy
-  rcases Subgroup.mem_map.mp hy with ⟨x, hx, rfl⟩
-  have hxcent : x ∈ Subgroup.centralizer ({t} : Set Q) := hP hx
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  have hcomm : x * t = t * x :=
-    Subgroup.mem_centralizer_singleton_iff.mp hxcent
-  calc
-    (e.toMonoidHom x) * (e.toMonoidHom t) = e.toMonoidHom (x * t) := by
-      rw [map_mul]
-    _ = e.toMonoidHom (t * x) := by rw [hcomm]
-    _ = (e.toMonoidHom t) * (e.toMonoidHom x) := by
-      rw [map_mul]
 
 /-- An involutive element of a quotient, lying in the image of a Sylow
 `2`-subgroup, lifts to an involution in that Sylow subgroup when the quotient
@@ -309,137 +266,12 @@ private theorem quotient_fixedSylow_transport_t
 
 /-! ## Odd-order and inverted-element infrastructure -/
 
-/-- Every element of the odd core `U = O(H)` has odd order. -/
-private theorem odd_order_of_mem_U
-    {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G) : ∀ x : G, x ∈ c.U → Odd (orderOf x) := by
-  intro x hx
-  rcases Subgroup.mem_map.mp hx with ⟨y, hy, hxy⟩
-  have hdvd : orderOf y ∣ Nat.card (pPrimeCore 2 c.H) :=
-    Subgroup.orderOf_dvd_natCard (pPrimeCore 2 c.H) hy
-  have hoddcard : Odd (Nat.card (pPrimeCore 2 c.H)) :=
-    Nat.coprime_two_left.mp (pPrimeCore_coprime_card (p := 2) (G := c.H))
-  have hoddY : Odd (orderOf y) := Odd.of_dvd_nat hoddcard hdvd
-  have hordEq : orderOf (c.H.subtype y) = orderOf y :=
-    orderOf_injective c.H.subtype c.H.subtype_injective y
-  rw [← hxy, hordEq]
-  exact hoddY
-
 /-- The image of an element of odd order under a homomorphism has odd
 order. -/
 private theorem odd_order_of_map_of_odd_order {A : Type u} {B : Type v}
     [Group A] [Group B] (f : A →* B) {x : A} (hx : Odd (orderOf x)) :
     Odd (orderOf (f x)) :=
   Odd.of_dvd_nat hx (orderOf_map_dvd f x)
-
-/-- An element of `U ∩ M` inverted by `s` lies in the component `E`: modulo
-`E`, conjugation by `s` is trivial while inversion gives an element of order
-two, and oddness of `U` forces that quotient image to be trivial. -/
-private theorem mem_E_of_inverted
-    {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G) (w : SecondCaseWitness c)
-    (d : SecondCaseComponentData w)
-    (SM : Sylow 2 (↥w.M))
-    (hSMcent : ((SM : Subgroup w.M).map w.M.subtype) ≤
-      Subgroup.centralizer ({c.t} : Set G))
-    (SE : Sylow 2 (↥d.E))
-    (hSEamb : (SE : Subgroup d.E).map d.E.subtype =
-      ((SM : Subgroup w.M).map w.M.subtype) ⊓ d.E)
-    {s : d.E} (hsSE : s ∈ (SE : Subgroup d.E))
-    {y : G} (hyU : y ∈ c.U) (hyM : y ∈ w.M)
-    (hyinv : (s : G) * y * (s : G)⁻¹ = y⁻¹) :
-    y ∈ d.E := by
-  classical
-  let sG : G := s
-  have hsmap : sG ∈ (SE : Subgroup d.E).map d.E.subtype :=
-    Subgroup.mem_map.mpr ⟨s, hsSE, rfl⟩
-  have hsSM : sG ∈ ((SM : Subgroup w.M).map w.M.subtype) := by
-    rw [hSEamb] at hsmap
-    exact hsmap.1
-  have hsM : sG ∈ w.M := (Subgroup.map_subtype_le (SM : Subgroup w.M)) hsSM
-  have hsH : sG ∈ c.H := by
-    rw [c.H_eq_centralizer]
-    exact hSMcent hsSM
-  let Esub : Subgroup (↥w.M) := d.E.subgroupOf w.M
-  have hEsubNormal : Esub.Normal :=
-    Subgroup.normal_subgroupOf_of_le_normalizer (H := w.M) (N := d.E)
-      (le_normalizer_of_isNormalIn d.E_normal)
-  let : Esub.Normal := hEsubNormal
-  let p : w.M →* w.M ⧸ Esub := QuotientGroup.mk' Esub
-  let yM : w.M := ⟨y, hyM⟩
-  let sM : w.M := ⟨sG, hsM⟩
-  have hconjM : sM * yM * sM⁻¹ = yM⁻¹ := by
-    apply Subtype.ext
-    change sG * y * sG⁻¹ = y⁻¹
-    exact hyinv
-  have hsq : (p yM) ^ 2 = 1 := by
-    have hp1 : p (sM * yM * sM⁻¹) = p yM := by
-      calc
-        p (sM * yM * sM⁻¹) = p sM * p yM * (p sM)⁻¹ := by
-          rw [map_mul, map_mul, map_inv]
-        _ = 1 * p yM * 1 := by
-          have hs1 : p sM = 1 := by
-            apply (QuotientGroup.eq_one_iff (N := Esub) sM).mpr
-            exact Subgroup.mem_subgroupOf.mpr (s : d.E).2
-          rw [hs1, one_mul, inv_one, mul_one]
-        _ = p yM := by simp
-    have hp2 : p (sM * yM * sM⁻¹) = (p yM)⁻¹ := by
-      simpa using congrArg p hconjM
-    have h : p yM = (p yM)⁻¹ := hp1.symm.trans hp2
-    rw [pow_two]
-    calc
-      p yM * p yM = (p yM)⁻¹ * p yM := congrArg (fun z => z * p yM) h
-      _ = 1 := by simp
-  have hordY : Odd (orderOf y) := odd_order_of_mem_U c y hyU
-  have hordYdiv : orderOf (p yM) ∣ orderOf y := by
-    have h1 : orderOf (p yM) ∣ orderOf yM := orderOf_map_dvd p yM
-    have h2 : orderOf yM = orderOf y :=
-      (orderOf_injective w.M.subtype w.M.subtype_injective yM).symm
-    rwa [h2] at h1
-  have hordOdd : Odd (orderOf (p yM)) := Odd.of_dvd_nat hordY hordYdiv
-  have hp1' : p yM = 1 := by
-    have hdvd2 : orderOf (p yM) ∣ 2 :=
-      (orderOf_dvd_iff_pow_eq_one (x := p yM) (n := 2)).2 hsq
-    have hcop : Nat.Coprime 2 (orderOf y) := Nat.coprime_two_left.mpr hordY
-    have hdvd1 : orderOf (p yM) ∣ 1 := by
-      simpa [hcop.gcd_eq_one] using (Nat.dvd_gcd hdvd2 hordYdiv)
-    exact (orderOf_eq_one_iff (x := p yM)).1 (Nat.dvd_one.mp hdvd1)
-  have hyEsub : yM ∈ Esub :=
-    (QuotientGroup.eq_one_iff (N := Esub) yM).mp hp1'
-  exact (Subgroup.mem_subgroupOf.mp hyEsub)
-
-/-- Powers of an element inverted by `s` are inverted by `s`. -/
-private theorem zpow_inverted_of_generator_inverted
-    {G : Type u} [Group G] {s z : G} (h : s * z * s⁻¹ = z⁻¹) (k : ℤ) :
-    s * z ^ k * s⁻¹ = (z ^ k)⁻¹ := by
-  calc
-    s * z ^ k * s⁻¹ = (MulAut.conj s) (z ^ k) := (MulAut.conj_apply s (z ^ k)).symm
-    _ = ((MulAut.conj s) z) ^ k := by rw [map_zpow]
-    _ = (z⁻¹) ^ k := by rw [MulAut.conj_apply, h]
-    _ = (z ^ k)⁻¹ := by
-      rw [← zpow_neg]
-      simp
-
-/-- Membership in `centralizerIn X s`, unfolded as membership in `X` plus
-fixing `s` by conjugation. -/
-private theorem mem_centralizerIn_local {G : Type u} [Group G]
-    (X : Subgroup G) (s x : G) :
-    x ∈ centralizerIn X s ↔ x ∈ X ∧ s * x * s⁻¹ = x := by
-  constructor
-  · intro hx
-    refine ⟨hx.1, ?_⟩
-    have hcomm : s * x = x * s :=
-      (Subgroup.mem_centralizer_iff.mp hx.2) s (by simp)
-    rw [hcomm]
-    group
-  · rintro ⟨hxX, hxfix⟩
-    refine ⟨hxX, ?_⟩
-    change x ∈ Subgroup.centralizer ({s} : Set G)
-    rw [Subgroup.mem_centralizer_iff]
-    intro z hz
-    have hzs : z = s := by simpa using hz
-    rw [hzs]
-    exact mul_inv_eq_iff_eq_mul.mp (by simpa [mul_assoc] using hxfix)
 
 /-! ## The aligned-Sylow decomposition -/
 
@@ -566,7 +398,7 @@ public theorem secondCase_psl2_alignedSylow_decomposition
       · apply Subtype.ext
         simpa [pow_two] using c.t_involution.2
     change IsInvolution (QuotientGroup.mk' (Subgroup.center d.E) ⟨c.t, d.t_mem_E⟩)
-    exact quotient_involution_of_involution (Subgroup.center d.E) d.center_odd htE
+    exact quotient_involution_of_odd_kernel (Subgroup.center d.E) d.center_odd htE
   have hPcentQ : (P : Subgroup Q) ≤
       Subgroup.centralizer ({tQ} : Set Q) := by
     intro y hy
@@ -768,7 +600,7 @@ public theorem secondCase_psl2_alignedSylow_decomposition
   have hsX : ∀ x : G, x ∈ X → sG * x * sG⁻¹ ∈ X := by
     intro x hx
     rw [Subgroup.mem_inf] at hx ⊢
-    refine ⟨(centralizerSetup_U_isNormalIn_H c).2 sG hsH x hx.1, ?_⟩
+    refine ⟨(U_isNormalIn_H c).2 sG hsH x hx.1, ?_⟩
     exact w.M.mul_mem (w.M.mul_mem hsM hx.2) (w.M.inv_mem hsM)
   -- cyclic generator of the quotient image and a lift
   have hcycUEbar : IsCyclic UEbar := hUEbar_cyclic
@@ -797,7 +629,7 @@ public theorem secondCase_psl2_alignedSylow_decomposition
   have hzU : (zE : G) ∈ c.U := by
     change sG * (xE : G) * sG⁻¹ * (xE : G) ∈ c.U
     exact c.U.mul_mem
-      ((centralizerSetup_U_isNormalIn_H c).2 sG hsH (xE : G) hxU) hxU
+      ((U_isNormalIn_H c).2 sG hsH (xE : G) hxU) hxU
   -- choose the odd square root of `z⁻¹` inside `U ∩ Z(E)`
   let ZU : Subgroup d.E := c.U.subgroupOf d.E ⊓ Subgroup.center d.E
   have hZUodd : Odd (Nat.card ZU) := by
@@ -907,7 +739,7 @@ public theorem secondCase_psl2_alignedSylow_decomposition
       exact ⟨hK_le_X hyK, by
         rcases Subgroup.mem_zpowers_iff.mp hyK with ⟨n, hn⟩
         subst y
-        exact zpow_inverted_of_generator_inverted hkinvG n⟩
+        exact inverts_zpow hkinvG n⟩
     · rintro ⟨hyX, hys⟩
       have hyU : y ∈ c.U := hyX.1
       have hyM : y ∈ w.M := hyX.2
@@ -964,7 +796,7 @@ public theorem secondCase_psl2_alignedSylow_decomposition
           _ = y⁻¹ * ((y * kG ^ (-n)) * y) := by rw [h']
           _ = kG ^ (-n) * y := by group
       have hk_neg_inv : sG * kG ^ (-n) * sG⁻¹ = (kG ^ (-n))⁻¹ :=
-        zpow_inverted_of_generator_inverted hkinvG (-n)
+        inverts_zpow hkinvG (-n)
       have hs_inv : sG * rG * sG⁻¹ = rG⁻¹ := by
         rw [hr_def]
         calc
@@ -1081,7 +913,7 @@ public theorem secondCase_psl2_alignedSylow_decomposition
     exact hx.1
   have hB_le_NK : B ≤ Subgroup.normalizer (K : Set G) := by
     intro b hbB
-    exact le_normalizer_of_isNormalIn hKnormal (hB_le_X hbB)
+    exact le_normalizer_of_isNormalIn_local hKnormal (hB_le_X hbB)
   have hcarrier : (↑(K ⊔ B) : Set G) = (K : Set G) * (B : Set G) :=
     Subgroup.coe_mul_of_right_le_normalizer_left K B hB_le_NK
   have hBK_eq : (B : Set G) * (K : Set G) = (K : Set G) * (B : Set G) :=
@@ -1112,7 +944,7 @@ public theorem secondCase_psl2_alignedSylow_decomposition
     change IsNormalIn ((fittingSubgroup (↥c.U)).map c.U.subtype) c.H
     exact map_characteristic_isNormalIn_of_isNormalIn
       (K := fittingSubgroup (↥c.U)) (hKchar := by infer_instance)
-      (hHnormal := centralizerSetup_U_isNormalIn_H c)
+      (hHnormal := U_isNormalIn_H c)
   have hYleU : Y ≤ c.U := by
     intro y hy
     exact fittingSubgroupOf_le c.U hy.1
@@ -1155,17 +987,17 @@ public theorem secondCase_psl2_alignedSylow_decomposition
     · intro hxF
       have hxB : x ∈ B := hxF.2
       have hxfix : sG * x * sG⁻¹ = x :=
-        (mem_centralizerIn_local X sG x).mp (by simpa [B] using hxB) |>.2
+        (mem_centralizerIn_iff X sG x).mp (by simpa [B] using hxB) |>.2
       have hxM : x ∈ w.M :=
-        (mem_centralizerIn_local X sG x).mp (by simpa [B] using hxB) |>.1 |>.2
-      exact (mem_centralizerIn_local Y sG x).mpr ⟨⟨hxF.1, hxM⟩, hxfix⟩
+        (mem_centralizerIn_iff X sG x).mp (by simpa [B] using hxB) |>.1 |>.2
+      exact (mem_centralizerIn_iff Y sG x).mpr ⟨⟨hxF.1, hxM⟩, hxfix⟩
     · intro hxC
-      have hxY : x ∈ Y := (mem_centralizerIn_local Y sG x).mp hxC |>.1
+      have hxY : x ∈ Y := (mem_centralizerIn_iff Y sG x).mp hxC |>.1
       have hxfix : sG * x * sG⁻¹ = x :=
-        (mem_centralizerIn_local Y sG x).mp hxC |>.2
+        (mem_centralizerIn_iff Y sG x).mp hxC |>.2
       have hxU : x ∈ c.U := fittingSubgroupOf_le c.U hxY.1
       have hxB : x ∈ B := by
-        simpa [B] using (mem_centralizerIn_local X sG x).mpr
+        simpa [B] using (mem_centralizerIn_iff X sG x).mpr
           ⟨Subgroup.mem_inf.mpr ⟨hxU, hxY.2⟩, hxfix⟩
       exact Subgroup.mem_inf.mpr ⟨hxY.1, hxB⟩
   -- `K0 ⊔ F = Y` by Fact 1.5(ii)/(iii), exactly as for `K ⊔ B = X`
@@ -1178,13 +1010,13 @@ public theorem secondCase_psl2_alignedSylow_decomposition
     exact this.1
   have hF_le_Y : F ≤ Y := by
     intro x hx
-    exact (mem_centralizerIn_local Y sG x).mp (by simpa [hF_eq] using hx) |>.1
+    exact (mem_centralizerIn_iff Y sG x).mp (by simpa [hF_eq] using hx) |>.1
   have hK0normal : IsNormalIn K0 Y :=
     (fact_1_5_iii_inverted_subgroup_abelian_normal (X := Y) (s := sG)
       hsIG hcopY hsY (I := K0) hK0_carrier).2.1
   have hF_le_NK0 : F ≤ Subgroup.normalizer (K0 : Set G) := by
     intro f hf
-    exact le_normalizer_of_isNormalIn hK0normal (hF_le_Y hf)
+    exact le_normalizer_of_isNormalIn_local hK0normal (hF_le_Y hf)
   have hcarrierY : (↑(K0 ⊔ F) : Set G) = (K0 : Set G) * (F : Set G) :=
     Subgroup.coe_mul_of_right_le_normalizer_left K0 F hF_le_NK0
   have hFK0_eq : (F : Set G) * (K0 : Set G) = (K0 : Set G) * (F : Set G) :=

@@ -48,7 +48,7 @@ theorem eq_inf_fixV_of_isChiefFac_commV (hN : H ≤ Subgroup.normalizer (L : Set
     by_contra hc
     obtain ⟨Y₀, Y₁, hY, hY₁, hYL⟩ := exists_isChiefFac_of_perfect hL hU.stab₀ hc
     exact hone Y₀ Y₁ U'' hU hY hY₁ hYL
-  rcases hU.eq_or_eq (le_stabSub_inf (le_stabSub_commV hN) (le_stabSub_fixV hN))
+  rcases hU.eq_or_eq (le_stabSub_inf (le_stabSub_commV hN) (FixVLat.le_stabSub_fixV_of_le_normalizer hN))
       (le_inf hU.le hU''L) inf_le_left with h | h
   · exact h.symm
   · exact absurd (inf_eq_left.1 h)

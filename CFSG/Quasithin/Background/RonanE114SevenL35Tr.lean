@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.RonanE114SevenL35Defs
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtAsc80L3Main
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -55,7 +56,7 @@ theorem exists_equiv_conj35 {G : Type} [Group G] [Finite G] {L T : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨e⟩ := E2P.Asc80.exists_equiv_psl3 (p := 5) hP
   let φ₀ : ↥L ≃* SL(3, ZMod 5) :=
-    e.trans ((QuotientGroup.quotientMulEquivOfEq center_SL35).trans QuotientGroup.quotientBot)
+    e.trans ((QuotientGroup.quotientMulEquivOfEq center_specialLinear_three_zmod_five_eq_bot).trans QuotientGroup.quotientBot)
   set PL : Sylow 2 ↥L := hSyl.toSylow with hPL
   let PK : Sylow 2 SL(3, ZMod 5) := PL.mapSurjective (f := φ₀.toMonoidHom) φ₀.surjective
   obtain ⟨k, hk⟩ := MulAction.exists_smul_eq SL(3, ZMod 5) PK sylowS35

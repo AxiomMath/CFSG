@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.EvenBN.TrialityD4.Sylow
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import Mathlib.GroupTheory.Nilpotent
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -41,27 +45,10 @@ theorem map_upperCentralSeries_succ {H T T' : Subgroup G} {n : ℕ}
     have hw'' : w = ⁅(⟨x, hx⟩ : H), y⁆ := Subtype.ext hw'
     rwa [← hw'']
 
-theorem map_upperCentralSeries_zero (H : Subgroup G) :
-    (Subgroup.upperCentralSeries H 0).map H.subtype = ⊥ := by
-  rw [Subgroup.upperCentralSeries_zero, Subgroup.map_bot]
-
 theorem mul_mul_self_eq_commutatorElement {g f : G} (hg : g * g = 1) :
     g * f * (g * f) = ⁅g, f⁆ * (f * f) := by
   rw [commutatorElement_def, inv_eq_of_mul_eq_one_right hg]
   group
-
-theorem isElementaryAbelian_two_of_forall {E : Subgroup G}
-    (hc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (h2 : ∀ x ∈ E, x * x = 1) :
-    IsElementaryAbelian 2 E := CFSG.IsElementaryAbelian.two_of_forall_mul_self hc h2
-
-theorem conj_mul_conj (w₁ w₂ n : G) :
-    w₁ * w₂ * n * (w₁ * w₂)⁻¹ = w₁ * (w₂ * n * w₂⁻¹) * w₁⁻¹ := by
-  group
-
-theorem conj_conj_of_mul_self {w : G} (hw : w * w = 1) (y : G) :
-    w * (w * y * w⁻¹) * w⁻¹ = y := by
-  calc w * (w * y * w⁻¹) * w⁻¹ = (w * w) * y * (w * w)⁻¹ := by group
-    _ = y := by rw [hw]; group
 
 end Generic
 
@@ -341,7 +328,7 @@ theorem U₄_le_commutator_M : d.U₄ ≤ ⁅d.M, d.M⁆ := by
     exact one_mem _
   · obtain ⟨h, hh⟩ := d.exists_torus_conj_x₄ hc hδ
     rw [← hh]
-    exact conj_mem_commutator (d.J_le_normalizer_M ⟨h, rfl⟩) h₀
+    exact conj_mem_commutator_of_mem_normalizer (d.J_le_normalizer_M ⟨h, rfl⟩) h₀
 
 theorem commutator_M_eq : ⁅d.M, d.M⁆ = d.W := by
   refine le_antisymm d.commutator_M_M (sup_le d.U₄_le_commutator_M (sup_le d.U₅_le_commutator_M
@@ -399,7 +386,7 @@ theorem u_conj_x₂ (a : d.Γ₀) : d.u * d.x₂ a * d.u⁻¹ = d.x₅ a := by
   rw [d.u_inv, d.u_x₂]
 
 theorem u_conj_x₅ (a : d.Γ₀) : d.u * d.x₅ a * d.u⁻¹ = d.x₂ a := by
-  rw [← d.u_conj_x₂ a, conj_conj_of_mul_self d.u_mul_self]
+  rw [← d.u_conj_x₂ a, conj_conj_of_sq d.u_mul_self]
 
 theorem u_conj_x₆ (a : d.Γ₀) : d.u * d.x₆ a * d.u⁻¹ = d.x₆ a := by
   rw [d.u_inv, d.u_x₆]
@@ -408,7 +395,7 @@ theorem v_conj_x₁ (a : d.Γ) : d.v * d.x₁ a * d.v⁻¹ = d.x₃ a := by
   rw [d.v_inv, d.v_x₁]
 
 theorem v_conj_x₃ (a : d.Γ) : d.v * d.x₃ a * d.v⁻¹ = d.x₁ a := by
-  rw [← d.v_conj_x₁ a, conj_conj_of_mul_self d.v_mul_self]
+  rw [← d.v_conj_x₁ a, conj_conj_of_sq d.v_mul_self]
 
 theorem v_conj_x₄ (a : d.Γ) : d.v * d.x₄ a * d.v⁻¹ = d.x₄ a := by
   rw [d.v_inv, d.v_x₄]
@@ -417,7 +404,7 @@ theorem v_conj_x₅ (a : d.Γ₀) : d.v * d.x₅ a * d.v⁻¹ = d.x₆ a := by
   rw [d.v_inv, d.v_x₅]
 
 theorem v_conj_x₆ (a : d.Γ₀) : d.v * d.x₆ a * d.v⁻¹ = d.x₅ a := by
-  rw [← d.v_conj_x₅ a, conj_conj_of_mul_self d.v_mul_self]
+  rw [← d.v_conj_x₅ a, conj_conj_of_sq d.v_mul_self]
 
 theorem uv_cube : d.u * d.v * d.u * d.v * d.u * d.v = d.v * d.u * d.v * d.u * d.v * d.u := by
   have h6 : (d.u * d.v) ^ 6 = 1 := d.orderOf_u_mul_v ▸ pow_orderOf_eq_one (d.u * d.v)

@@ -15,14 +15,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroup
   fun j => if x = 0 then -(((k0DiagOf T).marks.getD (j.val + 1) 0 : ℕ) : ℤ)
     else if j.val + 1 = x then 1 else 0
 
-private theorem lk0xlqroots_marks_length (T : GGKacType) :
-    (k0DiagOf T).marks.length = (absTag T).rank + 1 := by
-  cases T <;> rfl
-
-private theorem lk0xlqroots_marks_pos (T : GGKacType) (i : Fin (k0DiagOf T).marks.length) :
-    0 < (k0DiagOf T).marks.getD i.val 0 := by
-  cases T <;> fin_cases i <;> decide
-
 private theorem lk0xlqroots_lqExtRoot_zero' (T : GGKacType) (j : Fin (absTag T).rank) :
     ((lqExtRoot (absTag T) T 0 j : ℤ) : ℚ) =
       -(((k0DiagOf T).marks.getD (j.val + 1) 0 : ℕ) : ℚ) := by
@@ -43,7 +35,7 @@ private theorem lk0xlqroots_lqExtRoot_zero (T : GGKacType) (x : ℕ) (hx : x ≠
 private theorem lk0xlqroots_elem_coord (T : GGKacType) (y : ℕ)
     (hy : y ≠ 0) (hy_lt : y < (k0DiagOf T).marks.length) :
     ∃ j : Fin (absTag T).rank, j.val + 1 = y := by
-  have hlen := lk0xlqroots_marks_length T
+  have hlen := GGK0MarkedKacIface1587.k0Kac_marks_length T
   rw [hlen] at hy_lt
   refine ⟨⟨y - 1, by omega⟩, ?_⟩
   rw [Fin.val_mk]

@@ -35,18 +35,6 @@ theorem commute_of_tightInO2 {X : Type} [Group X] [Finite X] {x : X}
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem hyp51At_of_centralizes {B : Subgroup G} {c b : G} (hB : IsElemAbelian 2 B) (hcB : c ∈ B)
-    (hc1 : c ≠ 1) (hbB : b ∈ B) (hb1 : b ≠ 1) (hbc : b ≠ c)
-    (hbC : b ∈ Subgroup.centralizer ({c} : Set G))
-    (h : ∀ L : Subgroup (OddQuot c), CFSG.IsComponent L →
-      ∀ y ∈ L, oddQuotMk c ⟨b, hbC⟩ * y = y * oddQuotMk c ⟨b, hbC⟩) : Hyp51At B c := by
-  have hnot : ∀ L : Subgroup (OddQuot c), CFSG.IsComponent L → ¬ MovedByAll B c L := by
-    intro L hL hm
-    obtain ⟨y, hyL, hy⟩ := hm _ (oddQuotMk_mem_modOdd hbB hbC)
-      (Lemma52Proof.oddQuotMk_not_mem_zpowers hB hcB hc1 hbB hb1 hbc hbC)
-    exact hy (h L hL y hyL)
-  exact ⟨fun L L' hL _ hm _ => absurd hm (hnot L hL), fun L hL hm => absurd hm (hnot L hL)⟩
-
 end Comp
 
 end Three

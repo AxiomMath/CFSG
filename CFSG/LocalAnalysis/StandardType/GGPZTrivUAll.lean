@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyUModel
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyU
 public import CFSG.LocalAnalysis.StandardType.GGSixA6InsideSpFrame
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -186,7 +187,7 @@ theorem ggTorusPermEltSCAll_unitary {K : Type} [Field K] [Finite K] {n d p : ℕ
         mul_left_cancel₀ c.ne_zero (e1.symm.trans e2)
       have e4 := crd_eq_of_uvec_eq hu hord (Units.ext e3)
       rw [crd_rootV_left hne, crd_rootV_right hne] at e4
-      exact SpCoord.coord_two_ne_zero hp hp2 (by
+      exact two_ne_zero_zmod hp hp2 (by
         rw [← one_add_one_eq_two]
         nth_rewrite 2 [e4]
         exact add_neg_cancel 1)

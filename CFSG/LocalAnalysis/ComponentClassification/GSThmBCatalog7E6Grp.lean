@@ -5,6 +5,7 @@ public import Mathlib.GroupTheory.Archimedean
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 public section
 
@@ -15,30 +16,6 @@ open CFSG Subgroup
 namespace Cat7E6
 
 variable {G : Type*} [Group G]
-
-theorem mem_sup_zpowers_iff {I : Subgroup G} {a : G} (ha : a ∈ normalizer (I : Set G))
-    {x : G} : x ∈ I ⊔ zpowers a ↔ ∃ n ∈ I, ∃ k : ℤ, x = n * a ^ k := by
-  have hk : ∀ k : ℤ, ∀ n ∈ I, a ^ k * n * (a ^ k)⁻¹ ∈ I := fun k n hn =>
-    (mem_normalizer_iff.mp (zpow_mem ha k) n).mp hn
-  constructor
-  · intro hx
-    let T : Subgroup G :=
-      { carrier := {x | ∃ n ∈ I, ∃ k : ℤ, x = n * a ^ k}
-        mul_mem' := by
-          rintro _ _ ⟨n, hn, k, rfl⟩ ⟨n', hn', k', rfl⟩
-          refine ⟨n * (a ^ k * n' * (a ^ k)⁻¹), I.mul_mem hn (hk k n' hn'), k + k', ?_⟩
-          rw [zpow_add]
-          group
-        one_mem' := ⟨1, I.one_mem, 0, by simp⟩
-        inv_mem' := by
-          rintro _ ⟨n, hn, k, rfl⟩
-          refine ⟨a ^ (-k) * n⁻¹ * (a ^ (-k))⁻¹, hk (-k) _ (I.inv_mem hn), -k, ?_⟩
-          group }
-    have hle : I ⊔ zpowers a ≤ T :=
-      sup_le (fun n hn => ⟨n, hn, 0, by simp⟩) (zpowers_le.mpr ⟨1, I.one_mem, 1, by simp⟩)
-    exact hle hx
-  · rintro ⟨n, hn, k, rfl⟩
-    exact mul_mem (mem_sup_left hn) (mem_sup_right (zpow_mem (mem_zpowers a) k))
 
 theorem zpow_mem_iff_even {I : Subgroup G} {a : G} (ha2 : a * a ∈ I) (haI : a ∉ I) (k : ℤ) :
     a ^ k ∈ I ↔ Even k := by
@@ -60,10 +37,10 @@ theorem zpow_mem_iff_even {I : Subgroup G} {a : G} (ha2 : a * a ∈ I) (haI : a 
 theorem relIndex_sup_zpowers_eq_two {I : Subgroup G} {a : G} (ha : a ∈ normalizer (I : Set G))
     (ha2 : a * a ∈ I) (haI : a ∉ I) : I.relIndex (I ⊔ zpowers a) = 2 := by
   rw [Subgroup.relIndex, Subgroup.index_eq_two_iff]
-  refine ⟨⟨a, mem_sup_right (mem_zpowers a)⟩, fun b => ?_⟩
+  refine ⟨⟨a, Subgroup.mem_sup_right (mem_zpowers a)⟩, fun b => ?_⟩
   rw [mem_subgroupOf, mem_subgroupOf]
   simp only [Subgroup.coe_mul]
-  obtain ⟨n, hn, k, hb⟩ := (mem_sup_zpowers_iff ha).mp b.2
+  obtain ⟨n, hn, k, hb⟩ := (EvenSmallLie.OmegaEight.Stage0.mem_sup_zpowers_iff ha).mp b.2
   have hiff : ∀ j : ℤ, (n * a ^ j ∈ I ↔ Even j) := fun j => by
     rw [← zpow_mem_iff_even ha2 haI j]
     exact ⟨fun h => by simpa using I.mul_mem (I.inv_mem hn) h, fun h => I.mul_mem hn h⟩
@@ -97,17 +74,17 @@ theorem relIndex_sup_zpowers_eq_four {I : Subgroup G} {a : G} (ha : a ∈ normal
     intro x
     have hk : ∀ y, y ∈ I ⊔ zpowers (a ^ 2) → a * y * a⁻¹ ∈ I ⊔ zpowers (a ^ 2) := by
       intro y hy
-      obtain ⟨n, hn, k, rfl⟩ := (mem_sup_zpowers_iff ha2n).mp hy
+      obtain ⟨n, hn, k, rfl⟩ := (EvenSmallLie.OmegaEight.Stage0.mem_sup_zpowers_iff ha2n).mp hy
       have e : a * (n * (a ^ 2) ^ k) * a⁻¹ = (a * n * a⁻¹) * (a ^ 2) ^ k := by
         rw [show a * (n * (a ^ 2) ^ k) * a⁻¹ = (a * n * a⁻¹) * (a * (a ^ 2) ^ k * a⁻¹) by group]
         congr 1
         rw [(((Commute.refl a).pow_right 2).zpow_right k).eq, mul_inv_cancel_right]
       rw [e]
-      exact mul_mem (mem_sup_left ((mem_normalizer_iff.mp ha n).mp hn))
-        (mem_sup_right (zpow_mem (mem_zpowers _) k))
+      exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.mp ha n).mp hn))
+        (Subgroup.mem_sup_right (zpow_mem (mem_zpowers _) k))
     have hk' : ∀ y, y ∈ I ⊔ zpowers (a ^ 2) → a⁻¹ * y * a⁻¹⁻¹ ∈ I ⊔ zpowers (a ^ 2) := by
       intro y hy
-      obtain ⟨n, hn, k, rfl⟩ := (mem_sup_zpowers_iff ha2n).mp hy
+      obtain ⟨n, hn, k, rfl⟩ := (EvenSmallLie.OmegaEight.Stage0.mem_sup_zpowers_iff ha2n).mp hy
       have hai : a⁻¹ ∈ normalizer (I : Set G) := inv_mem ha
       have e : a⁻¹ * (n * (a ^ 2) ^ k) * a⁻¹⁻¹ = (a⁻¹ * n * a⁻¹⁻¹) * (a ^ 2) ^ k := by
         rw [show a⁻¹ * (n * (a ^ 2) ^ k) * a⁻¹⁻¹ = (a⁻¹ * n * a⁻¹⁻¹) * (a⁻¹ * (a ^ 2) ^ k * a) by
@@ -115,17 +92,17 @@ theorem relIndex_sup_zpowers_eq_four {I : Subgroup G} {a : G} (ha : a ∈ normal
         congr 1
         rw [((((Commute.refl a).pow_right 2).zpow_right k).inv_left).eq, inv_mul_cancel_right]
       rw [e]
-      exact mul_mem (mem_sup_left ((mem_normalizer_iff.mp hai n).mp hn))
-        (mem_sup_right (zpow_mem (mem_zpowers _) k))
+      exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.mp hai n).mp hn))
+        (Subgroup.mem_sup_right (zpow_mem (mem_zpowers _) k))
     constructor
     · exact hk x
     · intro hx
       have := hk' _ hx
       rwa [show a⁻¹ * (a * x * a⁻¹) * a⁻¹⁻¹ = x by group] at this
-  have haJ2 : a * a ∈ I ⊔ zpowers (a ^ 2) := mem_sup_right (by rw [← sq]; exact mem_zpowers _)
+  have haJ2 : a * a ∈ I ⊔ zpowers (a ^ 2) := Subgroup.mem_sup_right (by rw [← sq]; exact mem_zpowers _)
   have haJn : a ∉ I ⊔ zpowers (a ^ 2) := by
     intro h
-    obtain ⟨n, hn, k, hk⟩ := (mem_sup_zpowers_iff ha2n).mp h
+    obtain ⟨n, hn, k, hk⟩ := (EvenSmallLie.OmegaEight.Stage0.mem_sup_zpowers_iff ha2n).mp h
     have h1 : a ^ (1 - 2 * k) ∈ I := by
       have e2 : (a ^ 2) ^ k = a ^ (2 * k) := by
         rw [← zpow_natCast, ← zpow_mul]
@@ -141,27 +118,8 @@ theorem relIndex_sup_zpowers_eq_four {I : Subgroup G} {a : G} (ha : a ∈ normal
   have hsup : I ⊔ zpowers (a ^ 2) ⊔ zpowers a = I ⊔ zpowers a := by
     rw [sup_assoc, sup_eq_right.mpr (zpowers_le.mpr (pow_mem (mem_zpowers a) 2))]
   rw [← Subgroup.relIndex_mul_relIndex I (I ⊔ zpowers (a ^ 2)) (I ⊔ zpowers a) le_sup_left
-    (sup_le le_sup_left (zpowers_le.mpr (mem_sup_right (pow_mem (mem_zpowers a) 2)))), hJ,
+    (sup_le le_sup_left (zpowers_le.mpr (Subgroup.mem_sup_right (pow_mem (mem_zpowers a) 2)))), hJ,
     ← hsup, hJ2]
-
-theorem mem_normalizer_of_conj_mem [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : H.map (MulAut.conj g).toMonoidHom = H := by
-    apply Subgroup.eq_of_le_of_card_ge hle
-    rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  rw [mem_normalizer_iff]
-  intro n
-  refine ⟨h n, fun hn => ?_⟩
-  rw [← heq] at hn
-  obtain ⟨x, hx, hxn⟩ := hn
-  have : x = n := by
-    have := hxn
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
-    exact mul_left_cancel (mul_right_cancel this)
-  rwa [← this]
 
 theorem conj_mem_sup_zpowers {H : Subgroup G} {g a b : G} (ha : g * a * g⁻¹ ∈ H)
     (hb : g * b * g⁻¹ ∈ H) : ∀ x ∈ zpowers a ⊔ zpowers b, g * x * g⁻¹ ∈ H := by
@@ -170,18 +128,6 @@ theorem conj_mem_sup_zpowers {H : Subgroup G} {g a b : G} (ha : g * a * g⁻¹ �
     rw [Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
     exact sup_le (zpowers_le.mpr ha) (zpowers_le.mpr hb)
   exact hle ⟨x, hx, rfl⟩
-
-theorem card_sup_of_commute {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    (hinf : A ⊓ B = ⊥) : Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  have comm : ∀ (a : A) (b : B), Commute (A.subtype a) (B.subtype b) :=
-    fun a b => hAB a a.2 b b.2
-  have hinj : Function.Injective (MonoidHom.noncommCoprod A.subtype B.subtype comm) := by
-    rw [MonoidHom.noncommCoprod_injective]
-    refine ⟨A.subtype_injective, B.subtype_injective, ?_⟩
-    rw [Subgroup.range_subtype, Subgroup.range_subtype, disjoint_iff, hinf]
-  have hrange : (MonoidHom.noncommCoprod A.subtype B.subtype comm).range = A ⊔ B := by
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  rw [← hrange, ← Nat.card_prod, Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm]
 
 @[expose] def bpow (x : G) (b : Bool) : G := if b then x else 1
 
@@ -368,7 +314,7 @@ theorem exists_inf_eq_sup_zpowers {I : Subgroup G} {a : G} (ha : a ∈ normalize
   obtain ⟨n₀, hn₀, hr₀⟩ := hmS
   refine ⟨n₀ * a ^ m, hr₀, le_antisymm ?_ ?_⟩
   · rintro x ⟨hxR, hxH⟩
-    obtain ⟨n, hn, k, rfl⟩ := (mem_sup_zpowers_iff ha).mp hxH
+    obtain ⟨n, hn, k, rfl⟩ := (EvenSmallLie.OmegaEight.Stage0.mem_sup_zpowers_iff ha).mp hxH
     have hkS : k ∈ S := ⟨n, hn, hxR⟩
     rw [hm, AddSubgroup.mem_closure_singleton] at hkS
     obtain ⟨j, rfl⟩ := hkS
@@ -377,8 +323,8 @@ theorem exists_inf_eq_sup_zpowers {I : Subgroup G} {a : G} (ha : a ∈ normalize
       rw [hpow, smul_eq_mul]
       group
     rw [hx]
-    refine mul_mem (mem_sup_left ⟨?_, I.mul_mem hn (I.inv_mem hn')⟩)
-      (mem_sup_right (zpow_mem (mem_zpowers _) j))
+    refine mul_mem (Subgroup.mem_sup_left ⟨?_, I.mul_mem hn (I.inv_mem hn')⟩)
+      (Subgroup.mem_sup_right (zpow_mem (mem_zpowers _) j))
     have h1 : n * n'⁻¹ = n * a ^ (j • m) * ((n₀ * a ^ m) ^ j)⁻¹ := by
       rw [hpow, smul_eq_mul]
       group
@@ -386,7 +332,7 @@ theorem exists_inf_eq_sup_zpowers {I : Subgroup G} {a : G} (ha : a ∈ normalize
     exact R.mul_mem hxR (R.inv_mem (zpow_mem hr₀ j))
   · apply sup_le (inf_le_inf_left R le_sup_left)
     rw [zpowers_le]
-    exact ⟨hr₀, mul_mem (mem_sup_left hn₀) (mem_sup_right (zpow_mem (mem_zpowers a) m))⟩
+    exact ⟨hr₀, mul_mem (Subgroup.mem_sup_left hn₀) (Subgroup.mem_sup_right (zpow_mem (mem_zpowers a) m))⟩
 
 theorem exists_finset_card_le_four {a₁ a₂ a₃ a₄ : G}
     (h₂ : a₂ ∈ normalizer ((zpowers a₁ : Subgroup G) : Set G))

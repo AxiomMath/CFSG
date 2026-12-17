@@ -258,7 +258,7 @@ theorem exists_fpf_three_of_setting (h526 : Stmt5_2_6)
       norm_num
     exact (hβs.bijective_of_nat_card_le hc).1
   have h2 : (2 : F) = 0 := by
-    have h4 := FiniteField.cast_card_eq_zero F
+    have h4 := Nat.cast_card_eq_zero F
     rw [hF] at h4
     have h4' : (2 : F) ^ 2 = 0 := by exact_mod_cast h4
     exact pow_eq_zero_iff (by norm_num) |>.mp h4'

@@ -36,11 +36,6 @@ theorem psi_sq_cancel {E : Type*} [Group E] (l : Cover →* E)
     push_cast
     ring
 
-theorem map_mem_zpowers {E F : Type*} [Group E] [Group F] (f : E →* F) {a x : E}
-    (hx : x ∈ zpowers a) : f x ∈ zpowers (f a) := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  exact ⟨k, (map_zpow f a k).symm⟩
-
 theorem not_mem_of_le_comap {E : Type*} [Group E] {q : E →* Equiv.Perm (Fin 42)}
     {H : Subgroup E} {K : Subgroup (Equiv.Perm (Fin 42))}
     (hH : H ≤ K.comap q) {x : E} (hx : q x ∉ K) : x ∉ H := fun hxH => hx (hH hxH)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Steinberg.CentralExt.PerfectLift
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.SLTwo
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -38,10 +39,6 @@ theorem conj_mem_of_mem_map_conj (htt : t * t = 1) {y : G}
     rw [ht, ← mul_assoc, ← mul_assoc, htt, one_mul, mul_assoc, htt, mul_one]
   rw [e]
   exact hk
-
-theorem conj_mem_map_conj {x : G} (hx : x ∈ Kh) :
-    t * x * t⁻¹ ∈ Kh.map (MulAut.conj t).toMonoidHom :=
-  ⟨x, hx, rfl⟩
 
 include hKt
 
@@ -131,7 +128,7 @@ omit hKt in
   ((((MulAut.conj t).toMonoidHom.comp (Kh.map (MulAut.conj t).toMonoidHom).subtype).codRestrict
       Kh fun k => conj_mem_of_mem_map_conj htt k.2).comp (MonoidHom.snd _ _)).prod
     ((((MulAut.conj t).toMonoidHom.comp Kh.subtype).codRestrict _
-      fun k => conj_mem_map_conj k.2).comp (MonoidHom.fst _ _))
+      fun k => conj_mem_map_conj_t k.2).comp (MonoidHom.fst _ _))
 
 theorem swapMulHom_swapConjHom (htt : t * t = 1) (x : Kh × Kh.map (MulAut.conj t).toMonoidHom) :
     swapMulHom hKt (swapConjHom htt x) = t * swapMulHom hKt x * t⁻¹ := by
@@ -216,7 +213,7 @@ theorem conj_swapParamHom (htt : t * t = 1) (x y : S) :
     rw [ht]
     calc t * (φ x * (t * φ y * t)) * t = t * φ x * t * φ y * (t * t) := by group
       _ = t * φ x * t * φ y := by rw [htt, mul_one]
-  rw [e, (commute_of_mem_of_mem_map_conj hKt (hφK y) (conj_mem_map_conj (hφK x))).symm.eq]
+  rw [e, (commute_of_mem_of_mem_map_conj hKt (hφK y) (conj_mem_map_conj_t (hφK x))).symm.eq]
 
 theorem range_swapParamHom :
     (swapParamHom hKt hφK).range = φ.range ⊔ φ.range.map (MulAut.conj t).toMonoidHom := by
@@ -228,7 +225,7 @@ theorem ker_swapParamHom_le_center (htt : t * t = 1) (hφ : Function.Injective �
   have h1 : φ x * (t * φ y * t⁻¹) = 1 := hxy
   have hx : φ x ∈ Kh.map (MulAut.conj t).toMonoidHom := by
     rw [eq_inv_of_mul_eq_one_left h1]
-    exact inv_mem (conj_mem_map_conj (hφK y))
+    exact inv_mem (conj_mem_map_conj_t (hφK y))
   have hy : φ y ∈ Kh.map (MulAut.conj t).toMonoidHom := by
     have h2 : t * φ y * t⁻¹ = (φ x)⁻¹ := eq_inv_of_mul_eq_one_right h1
     have ht : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
@@ -237,7 +234,7 @@ theorem ker_swapParamHom_le_center (htt : t * t = 1) (hφ : Function.Injective �
       calc φ y = (t * t) * φ y * (t * t) := by rw [htt, one_mul, mul_one]
         _ = t * (t * φ y * t) * t := by group
     rw [h3]
-    exact conj_mem_map_conj (inv_mem (hφK x))
+    exact conj_mem_map_conj_t (inv_mem (hφK x))
   have hc : ∀ {u : S}, φ u ∈ Kh.map (MulAut.conj t).toMonoidHom → u ∈ center S := fun {u} hu =>
     mem_center_iff.2 fun z => hφ (by
       rw [map_mul, map_mul]

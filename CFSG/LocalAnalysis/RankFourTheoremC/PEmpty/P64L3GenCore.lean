@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64L3GenMat
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64AsmTwoDefs
 public import CFSG.Adapters.StatedClassicalOrders
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Open.StatedAPI_2
 
 public section
 
@@ -10,20 +15,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64L3Gen
 
 open CFSG.Open CFSG.Assembly.LowTwoRank Matrix Subgroup
 open scoped Pointwise
-
-theorem not_dvd_pow_sub_one' {p k : ℕ} (hp : p.Prime) (hk : 1 ≤ k) : ¬ p ∣ p ^ k - 1 := by
-  intro h
-  have h1 : p ∣ p ^ k := dvd_pow_self p (by omega)
-  have h2 : p ∣ p ^ k - (p ^ k - 1) := Nat.dvd_sub h1 h
-  rw [Nat.sub_sub_self (Nat.one_le_pow _ _ hp.pos)] at h2
-  exact hp.one_lt.ne' (Nat.dvd_one.1 h2)
-
-theorem scalar_injective_fin3 {F : Type} [Field F] :
-    Function.Injective (Matrix.GeneralLinearGroup.scalar (Fin 3) (R := F)) := by
-  intro u v h
-  apply Units.ext
-  have := congrArg (fun g : GL (Fin 3) F => (g : Matrix (Fin 3) (Fin 3) F) 0 0) h
-  simpa [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply] using this
 
 theorem factorization_PSL3 {F : Type} [Field F] [Finite F] {p : ℕ} (hp : p.Prime)
     (hF : Nat.card F = p) : (Nat.card (PSL3 F)).factorization p = 3 := by
@@ -46,7 +37,7 @@ theorem factorization_PSL3 {F : Type} [Field F] [Finite F] {p : ℕ} (hp : p.Pri
       Subgroup.card_map_of_injective (Subgroup.subtype_injective _)
     have hcard2 : Nat.card (StatedScalars (Fin 3) F) = p - 1 := by
       rw [StatedScalars, ← Nat.card_congr
-        (MonoidHom.ofInjective (scalar_injective_fin3 (F := F))).toEquiv, Nat.card_units, hF]
+        (MonoidHom.ofInjective (RankThree.PartTwo.Sec4.scalar_injective_three (K := F))).toEquiv, Nat.card_units, hF]
     rw [← hcard1, ← hcard2]
     exact Subgroup.card_dvd_of_le hle
   have hcop : Nat.Coprime p (Nat.card Z) := by
@@ -60,8 +51,8 @@ theorem factorization_PSL3 {F : Type} [Field F] [Finite F] {p : ℕ} (hp : p.Pri
   have hM : ¬ p ∣ (p ^ 2 - 1) * (p ^ 3 - 1) := by
     intro h
     rcases (Nat.Prime.dvd_mul hp).1 h with h | h
-    · exact not_dvd_pow_sub_one' hp (by norm_num) h
-    · exact not_dvd_pow_sub_one' hp (by norm_num) h
+    · exact burnsideA315y_not_dvd_pow_sub_one hp (by norm_num) h
+    · exact burnsideA315y_not_dvd_pow_sub_one hp (by norm_num) h
   have hdvd3 : p ^ 3 ∣ Nat.card (PSL3 F) := by
     have h1 : p ^ 3 ∣ Nat.card (PSL3 F) * Nat.card Z := by
       rw [← hGZ, hSL]
@@ -129,20 +120,6 @@ theorem S2_le_Ubar {F : Type} [Field F] : S2 F ≤ Ubar F := by
   obtain ⟨t, rfl⟩ := MonoidHom.mem_range.1 hx
   exact MonoidHom.mem_range.2
     ⟨⟨_, e2SL_mem_uniT (Multiplicative.toAdd t).1 (Multiplicative.toAdd t).2⟩, rfl⟩
-
-theorem mem_normalizer_equiv_iff {G H : Type*} [Group G] [Group H] (e : G ≃* H) (S : Subgroup G)
-    (x : G) :
-    e x ∈ normalizer ((S.map e.toMonoidHom : Subgroup H) : Set H) ↔
-      x ∈ normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h n
-    have := h (e n)
-    simpa only [Subgroup.mem_map_equiv, MulEquiv.coe_toMonoidHom, map_mul, map_inv,
-      MulEquiv.symm_apply_apply] using this
-  · intro h m
-    simpa only [Subgroup.mem_map_equiv, MulEquiv.coe_toMonoidHom, map_mul, map_inv,
-      MulEquiv.symm_apply_apply] using h (e.symm m)
 
 theorem core_U {F : Type} [Field F] (Y : Subgroup (PSL3 F))
     (h1 : normalizer ((S1 F : Subgroup (PSL3 F)) : Set (PSL3 F)) ≤ Y)
@@ -224,7 +201,7 @@ theorem core_G {F : Type} [Field F] [Finite F] {p : ℕ} (hp : p.Prime) (hF : Na
     have hS2' : 2 ≤ CFSG.Open.pRank p (S.map (MulAut.conj g).toMonoidHom) :=
       le_trans hS2 (CFSG.SectionRank.pRank_le_map hp.one_lt (MulAut.conj g).toMonoidHom
         (MulAut.conj g).injective S)
-    have hx' := (mem_normalizer_equiv_iff (MulAut.conj g) S x).2 hx
+    have hx' := (mem_normalizer_map_iff (MulAut.conj g) S x).2 hx
     exact hY _ hSP hS2' hx'
   have hYc : Y.comap (MulAut.conj g).toMonoidHom = ⊤ :=
     core_U _ (hsub _ S1_le_Ubar (two_le_pRank_S1 hp hF))
@@ -263,7 +240,7 @@ theorem kdi278L3_holds : KDI278L3 := by
     have hS₀2 : 2 ≤ CFSG.Open.pRank p (S.map e.symm.toMonoidHom) :=
       le_trans hS2 (CFSG.SectionRank.pRank_le_map hp.one_lt e.symm.toMonoidHom
         e.symm.injective S)
-    have hx₀ := (mem_normalizer_equiv_iff e.symm S x).2 hx
+    have hx₀ := (CFSG.mem_normalizer_map_iff e.symm S x).2 hx
     have hmem : e.symm x ∈ Y := hY _ hS₀P hS₀2 hx₀
     have := Subgroup.mem_map_of_mem e.toMonoidHom hmem
     simpa using this

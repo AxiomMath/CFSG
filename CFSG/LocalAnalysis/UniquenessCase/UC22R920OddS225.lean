@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3Close16Opp
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2251j
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Delta5
 import CFSG.Quasithin.Background.F1Models
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S22c
 
 public section
 
@@ -71,7 +72,7 @@ theorem s22_5_1K1_of_inputs_r920odd (D : Data G) (Ch : Choice2011 G) (hx : DataE
   have hYN : K ⊓ centralizer (A : Set G) ≤ normalizer (A : Set G) :=
     inf_le_right.trans (Subgroup.centralizer_le_normalizer _)
   rcases hbs with h2 | h3
-  · obtain ⟨e5⟩ := BadShape22.nonempty_mulEquiv_alt_five_of_isL2Ev_two h2
+  · obtain ⟨e5⟩ := P2251f.nonempty_mulEquiv_alt_five h2
     have h60 : Nat.card (Bar2 K) = 60 :=
       (Nat.card_congr e5.toEquiv).trans CFSG.QuasithinUnique.A5.Delta5.a5_card
     have hi : IsL2Ev ↥(Nb i) 2 ∨ IsS5 ↥(Nb i) := by
@@ -85,7 +86,7 @@ theorem s22_5_1K1_of_inputs_r920odd (D : Data G) (Ch : Choice2011 G) (hx : DataE
         exfalso
         omega
       · exact Or.inr h
-    have hX := PartTwo.close16_opp_le 3 (K ⊓ centralizer (A : Set G))
+    have hX := F09.opp_le_self 3 (K ⊓ centralizer (A : Set G))
     have hN := h923 K hK hKM hKN ⟨e5⟩ (uc22p2251j_uniqueMax D Ch h211 hH c.toCtx21 hk hKM hKN e5)
       (fun P hP => uc22p2251j_sylow_mem D hk hKM (by rw [h60]; norm_num) hP)
       (Opp 3 (K ⊓ centralizer (A : Set G))) (PartTwo.close16_opp_idem 3 _)

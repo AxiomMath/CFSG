@@ -1,42 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightTailPThreeSpULie
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.Quasithin Subgroup
-
-private lemma spUCited_conjSubgroup_map {L L' : Type} [Group L] [Group L'] (φ : L ≃* L')
-    (K : Subgroup L) (g : L) :
-    conjSubgroup (K.map φ.toMonoidHom) (φ g) = (conjSubgroup K g).map φ.toMonoidHom := by
-  have hhom : (MulAut.conj ((φ g)⁻¹)).toMonoidHom.comp φ.toMonoidHom
-      = φ.toMonoidHom.comp (MulAut.conj (g⁻¹)).toMonoidHom := by
-    ext y
-    simp
-  unfold conjSubgroup
-  simp only [Subgroup.map_map]
-  rw [hhom]
-
-private lemma spUCited_map_map_congr {L L' : Type} [Group L] [Group L'] (φ : L ≃* L')
-    (α : MulAut L) (K : Subgroup L) :
-    (K.map φ.toMonoidHom).map (MulAut.congr φ α).toMonoidHom
-      = (K.map α.toMonoidHom).map φ.toMonoidHom := by
-  have hhom : (MulAut.congr φ α).toMonoidHom.comp φ.toMonoidHom
-      = φ.toMonoidHom.comp α.toMonoidHom := by
-    ext y
-    simp [MulAut.congr]
-  simp only [Subgroup.map_map]
-  rw [hhom]
-
-private lemma spUCited_map_inf_normalizer {L L' : Type} [Group L] [Group L'] (φ : L ≃* L')
-    (H X : Subgroup L) :
-    (H ⊓ Subgroup.normalizer (X : Set L)).map φ.toMonoidHom
-      = H.map φ.toMonoidHom
-        ⊓ Subgroup.normalizer ((X.map φ.toMonoidHom : Subgroup L') : Set L') := by
-  rw [Subgroup.map_inf H (Subgroup.normalizer (X : Set L)) φ.toMonoidHom φ.injective,
-    Subgroup.map_equiv_normalizer_eq]
 
 theorem rootParabolic_of_mulEquiv {L L' : Type} [Group L] [Group L'] (φ : L ≃* L')
     {R Sy X₂ Pα : Subgroup L} {e : ℕ}
@@ -61,7 +33,7 @@ theorem rootParabolic_of_mulEquiv {L L' : Type} [Group L] [Group L'] (φ : L ≃
     obtain ⟨⟨g', hg'⟩, hle'⟩ := hmem
     refine ⟨⟨φ.symm g', ?_⟩, ?_⟩
     · apply Subgroup.map_injective (f := φ.toMonoidHom) φ.injective
-      rw [← spUCited_conjSubgroup_map φ R (φ.symm g'), φ.apply_symm_apply, hg']
+      rw [← spUFix_conjSubgroup_map φ R (φ.symm g'), φ.apply_symm_apply, hg']
     · exact (Subgroup.map_le_map_iff_of_injective (f := φ.toMonoidHom) φ.injective).mp hle'
   · have hrel : (Subgroup.normalizer ((X₂.map φ.toMonoidHom : Subgroup L') : Set L')).relIndex
           (Sy.map φ.toMonoidHom)
@@ -117,13 +89,13 @@ theorem rootParabolic_of_mulEquiv {L L' : Type} [Group L] [Group L'] (φ : L ≃
   · intro α hSy hR
     have hSy' : Subgroup.map (MulAut.congr φ α).toMonoidHom (Subgroup.map φ.toMonoidHom Sy)
         = Subgroup.map φ.toMonoidHom Sy := by
-      rw [spUCited_map_map_congr, hSy]
+      rw [map_map_congr, hSy]
     have hR' : Subgroup.map (MulAut.congr φ α).toMonoidHom (Subgroup.map φ.toMonoidHom R)
         = Subgroup.map φ.toMonoidHom R := by
-      rw [spUCited_map_map_congr, hR]
+      rw [map_map_congr, hR]
     have hP' := h.invariant (MulAut.congr φ α) hSy' hR'
     apply Subgroup.map_injective (f := φ.toMonoidHom) φ.injective
-    rw [← spUCited_map_map_congr φ α Pα]
+    rw [← map_map_congr φ α Pα]
     exact hP'
 
 theorem rootParabolic_exists_of_mulEquiv {L L' : Type} [Group L] [Group L'] (φ : L ≃* L')

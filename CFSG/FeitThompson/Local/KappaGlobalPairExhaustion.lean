@@ -13,6 +13,7 @@ import CFSG.FeitThompson.OddOrder.SigmaCentralizerTransitivity
 import CFSG.FeitThompson.Foundations.SolvableHallExistence
 import CFSG.FeitThompson.Local.ThreePrimeComplementDecomposition
 import CFSG.FeitThompson.Local.TwoCoreMixedSaturationMeasure
+import CFSG.Shared.FeitThompson.Statements.KappaCandidateStatements_2
 
 public section
 
@@ -107,10 +108,6 @@ theorem isHallPiOf_conjSub (h : IsHallPiOf π Y X) (c : G) :
 theorem sigmaCore_conjSub [Finite G] (M : Subgroup G) (c : G) :
     sigmaCore (conjSub M c) = conjSub (sigmaCore M) c :=
   sigmaCore_conj_smul M c⁻¹
-
-theorem sigmaPrimes_conjSub [Finite G] (M : Subgroup G) (c : G) :
-    sigmaPrimes (conjSub M c) = sigmaPrimes M :=
-  sigmaPrimes_conj_smul M c⁻¹
 
 theorem isCoatom_conjSub (hM : IsCoatom X) (c : G) : IsCoatom (conjSub X c) :=
   isCoatom_conj_smul hM c⁻¹

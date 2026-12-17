@@ -10,6 +10,8 @@ import CFSG.ClassicalInvolution.Asc77.AscSCH19
 import CFSG.ClassicalInvolution.Asc77.AscSCH03
 import CFSG.RankThree.CentralLift.ClassicalScalarCover
 import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
+import CFSG.Shared.LieType.BorelTits.UnitaryForm_2
+import CFSG.Shared.OddTranspositions.HalphaQuotient
 
 public section
 
@@ -227,13 +229,13 @@ theorem natCard_SUid_le_of_marked {F : Type} [Field F] [Finite F] [CharP F 2] {f
   classical
   have hσ : IsUnitaryInvolution (unitaryInvolution F 2 f) :=
     isUnitaryInvolution_unitaryInvolution hF
-  obtain ⟨lam, hlam, hlam0, hlam1⟩ := exists_unitaryInvolution_eq_self_ne_zero_ne_one hF hf
+  obtain ⟨lam, hlam, hlam0, hlam1⟩ := StandardType.LieKnownR2.Short.su_exists_fixed_ne_zero_ne_one hF hf
   have hscal : ∀ l : F, unitaryInvolution F 2 f l * l = 1 → l ^ 4 = 1 → l = 1 := fun l _ h => by
     have h2 : l ^ 2 = 1 := frobenius_inj F 2 (by
       rw [frobenius_def, frobenius_def, ← pow_mul, one_pow]; exact h)
     exact frobenius_inj F 2 (by rw [frobenius_def, frobenius_def, h2, one_pow])
   have hq : Nat.card {c : F // unitaryInvolution F 2 f c = c} = 2 ^ f := by
-    rw [← natCard_trace_eq hF (t := 0) (map_zero _)]
+    rw [← Timmesfeld.Transvection.ModelRank.natCard_add_unitaryInvolution_eq hF (y := 0) (map_zero _)]
     refine Nat.card_congr (Equiv.subtypeEquivRight fun x => ?_)
     constructor
     · intro h

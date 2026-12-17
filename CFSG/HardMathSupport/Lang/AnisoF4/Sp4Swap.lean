@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.K71Sp48Graph
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 set_option linter.unusedSectionVars false
 
@@ -161,22 +162,12 @@ section Swap
 
 variable [Finite F]
 
-theorem map_conj_inv_conj {G : Type*} [Group G] (g : G) (H : Subgroup G) :
-    (H.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩
-    simpa [mul_assoc] using hy
-  · intro hx
-    exact ⟨g⁻¹ * x * g, ⟨x, hx, by simp [mul_assoc]⟩, by simp [mul_assoc]⟩
-
 theorem symplecticBlockStandardPair_swap {X : Type} [Group X] {W U V : Subgroup X}
     (h : SymplecticBlockStandardPair F W U V) : SymplecticBlockStandardPair F W V U := by
   obtain ⟨θ, c, hrange, hker, -, -, hU, hV⟩ := h
   have hθ : Function.Injective θ := by
     rw [← MonoidHom.ker_eq_bot_iff, ← le_bot_iff]
-    exact hker.trans (center_statedSp_eq_bot (F := F)).le
+    exact hker.trans (LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.sp6_center_sp2 (F := F)).le
   let γe : MulAut (StatedSp 2 F) :=
     (MulAut.conj c).trans ((sp4Graph F).trans (MulAut.conj c⁻¹))
   set γ : StatedSp 2 F →* StatedSp 2 F := γe.toMonoidHom with hγ
@@ -196,8 +187,8 @@ theorem symplecticBlockStandardPair_swap {X : Type} [Group X] {W U V : Subgroup 
       (longBlock_injective (K := F) (n := 2) 1)))
   · exact hθ.comp (hγinj.comp ((MulAut.conj c⁻¹).injective.comp
       (shortBlock_injective (K := F) (zero_ne_one : (0 : Fin 2) ≠ 1))))
-  · rw [← Subgroup.map_map, hmapγ, map_conj_inv_conj, map_sp4Graph_longBlock_range, hV]
-  · rw [← Subgroup.map_map, hmapγ, map_conj_inv_conj, map_sp4Graph_shortBlock_range, hU]
+  · rw [← Subgroup.map_map, hmapγ, map_conj_map_conj_inv_self, map_sp4Graph_longBlock_range, hV]
+  · rw [← Subgroup.map_map, hmapγ, map_conj_map_conj_inv_self, map_sp4Graph_shortBlock_range, hU]
 
 end Swap
 

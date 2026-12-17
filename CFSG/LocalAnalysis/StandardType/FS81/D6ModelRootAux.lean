@@ -217,7 +217,7 @@ theorem isOrthA2_genGL_empty_conj {a b : Fin 6} (hab : a ≠ b) :
   · rw [show lin (genGL hab ∅) * lin (genGL hab.symm ∅) * lin (genGL hab ∅) =
       lin (genGL hab ∅) * lin (genGL hab.symm ∅) * (lin (genGL hab ∅))⁻¹ by rw [hxinv],
       commSpace_conj, (isOrthA2_genGL_symm_empty hab).2, Submodule.map_span, Set.image_pair]
-    simp only [LinearEquiv.coe_coe]
+    simp only [LinearEquiv.coe_toLinearMap]
     rw [lin_genGL_empty_apply_vecE_other hab, lin_genGL_empty_apply_vecF_other hab,
       show vecE b + vecE a = vecE a + vecE b by abel]
 

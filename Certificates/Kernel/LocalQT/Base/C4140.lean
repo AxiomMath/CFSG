@@ -1,12 +1,9 @@
 module
 
-public import CFSG.Certificates.Kernel.LocalQTBaseWSound
-public import CFSG.Certificates.Kernel.SporSch.RuVOrbSound
 public import Certificates.Kernel.VecCert.HS
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicHSInputs
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -19,6 +16,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicBaseVec
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicRep
 public import CFSG.Sporadic.HS
 public import Certificates.Certificate113
+import CFSG.Certificates.Kernel.SporSch.RuVOrbProved
+public import CFSG.Certificates.Kernel.LocalQTBaseWProved
+public import CFSG.Foundations.Catalog
 
 set_option maxRecDepth 400000
 set_option maxHeartbeats 0
@@ -53,13 +53,11 @@ theorem hsort : ∀ h < (hsData ()).n, sortAt (hsData ()).n Pt S IP SP h = true 
 theorem tables : ∀ i < 1100,
     CFSG.Sporadic.Th.Native.ap (hsData.orbit ()).alpha i = lk AT 32 i ∧
       CFSG.Sporadic.Th.Native.ap (hsData.orbit ()).beta i = lk BT 32 i :=
-  vOrbit_tables (hsData ()) hA hB seed (by quickRfl) p0 horb hbfs hsort
+  KC.VecK.vOrbit_tables_proved (hsData ()) hA hB seed (by quickRfl) p0 horb hbfs hsort
 
 @[expose] noncomputable def ta : List Nat := (List.range 1100).map (lk AT 32)
 
 @[expose] noncomputable def tb : List Nat := (List.range 1100).map (lk BT 32)
-
-theorem n_eq : (hsData ()).n = 1100 := rfl
 
 theorem ta_eq : hsTa = ta.toArray := by
   unfold hsTa ta
@@ -80,7 +78,7 @@ theorem bk : baseWK 1100 11 hsB ta tb hsProg hsQp 164 202 206 204 208 9 100000 5
 
 theorem cert : BaseCertS (hsData ()).n hsB hsSLP hsQp 164 202 206 204 208
     hsEnum.1 hsEnum.2.1 hsEnum.2.2 9 := by
-  have h := baseW_sound (by norm_num) _ _ _ _ _ _ _ _ _ _ _ _ _ bk
+  have h := CFSG.KC.LQT.BW.baseW_sound_proved (by norm_num) _ _ _ _ _ _ _ _ _ _ _ _ _ bk
   rw [← ta_eq, ← tb_eq] at h
   exact h
 

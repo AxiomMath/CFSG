@@ -472,7 +472,7 @@ theorem MinBad.commute_of_commute (hS : Sec6Hyp M V) (h64 : OmegaM M V)
     rcases hbad with hdvd | hodd
     · have hx2 : x * x = 1 := eu_involution hS hx
       have hy2 : y * y = 1 := eu_involution hS hy
-      exact (commute_iff_mul_sq_eq_one hx2 hy2).mpr (orderOf_dvd_iff_pow_eq_one.mp hdvd)
+      exact (commute_iff_sq_eq_one hx2 hy2).mpr (orderOf_dvd_iff_pow_eq_one.mp hdvd)
     · by_cases hp1 : orderOf (x * y) = 1
       · have hxy1 : x * y = 1 := orderOf_eq_one_iff.mp hp1
         have hy2 : y * y = 1 := eu_involution hS hy
